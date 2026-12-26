@@ -117,21 +117,129 @@
   background: var(--night);
   clip-path: polygon(0 75%,25% 43%,14% 45%,90% 0,65% 37%,100% 23%,27% 99%,42% 66%);
 }
-.vd-cast { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: .65cqw; }
-#versus .vd-choice { position: relative; min-height: var(--tap); background: #240e39; border-bottom: 3px solid #aea1d3; }
-.vd-choice img { display: block; width: 100%; object-fit: cover; aspect-ratio: 1; }
-#versus .vd-choice[aria-pressed="true"] { border-color: var(--pink); outline: 3px solid var(--pink); z-index: 1; background: #f6cedb; }
-#versus [data-side="1"] .vd-choice[aria-pressed="true"] { border-color: var(--gold); outline-color: var(--gold); background: #fff2bd; }
-/* 同キャラ対戦も両席の札を残す。太い枠は現在変更する側だけに使う。 */
+/* 対戦台の名札は顔・キャラ名・味の印。プレイヤー名は入力欄と入場ポスターに置く。 */
+.vd-select .vd-body { gap: clamp(5px,1cqh,10px); padding-block: 1cqh; }
+.vd-select header { padding-right: 2cqw; }
+.vd-select header h1 {
+  font-size: max(14px,5.1cqw);
+  letter-spacing: -.075em;
+  color: var(--yellow);
+  text-shadow: -.07em .07em #cd184d, -.13em .13em #682261;
+}
+.vd-select .vd-art { inset-block-end: max(44px,23%); }
+.vd-select .vd-art img { --head: min(76cqw,87cqh); }
+.vd-select .vd-side { font-style: italic; }
+.vd-style {
+  position: absolute;
+  inset: auto 0 0;
+  height: max(44px,23%);
+  display: grid;
+  align-content: center;
+  padding-right: 12%;
+  background: #190c2c;
+  border-bottom: 3px solid var(--p);
+  line-height: 1.15;
+  color: var(--p);
+}
+[data-side="1"] .vd-style { padding: 0 0 0 12%; }
+.vd-style > b {
+  font: italic 900 max(15px,min(5.35cqw,3.5cqh))/1.17 var(--font);
+  color: white;
+  text-shadow: .07em .07em #742985;
+}
+.vd-style > span {
+  display: flex;
+  gap: .28em;
+  justify-content: center;
+  align-items: center;
+  font: 900 max(12px,3.2cqw)/1.3 var(--font);
+}
+.vd-style i {
+  display: flex;
+  align-items: center;
+  color: #ffdf70;
+  letter-spacing: -.05em;
+  font-style: normal;
+}
+.vd-style i:last-child { color: #d4bdfa; }
+.vd-style i span:nth-child(2) { color: #fff9ee; }
+.vd-player:is([data-char="naru"],[data-char="adam"]) .vd-style svg { display: none; }
+.vd-style strong { order: -1; }
+.vd-style svg { display: block; width: 1.21em; color: var(--ink); }
+.vd-cast {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  grid-auto-rows: max(var(--tap),min(17cqw,9.6cqh));
+  gap: 4px;
+  padding: 4px;
+  background: #190b2c;
+  box-shadow: 0 2px #a872ef, 0 -2px #a872ef;
+}
+#versus .vd-choice {
+  position: relative;
+  min-height: var(--tap);
+  background: #6747a2;
+  box-shadow: inset 0 2px #aa86dd,inset 0 -3px #3c2755;
+}
+.vd-choice span {
+  position: absolute;
+  inset: 2px 0;
+  overflow: hidden;
+  background: var(--screentone), #482573;
+  clip-path: polygon(0 0,85% 0,56% 100%,0 100%);
+}
+.vd-choice img { position: absolute; left: -1%; top: -18%; height: 123%; }
+.vd-choice b {
+  position: absolute;
+  right: .2em;
+  bottom: .1em;
+  font: italic 900 max(12px,3.6cqw)/1.5 var(--font);
+  color: white;
+  text-shadow: .08em .1em #180c23, -.08em .08em #180c23;
+}
+#versus .vd-choice:not([data-one=""]) { --mark: var(--pink); }
+#versus .vd-choice:not([data-two=""]) { --mark: var(--gold); }
+#versus .vd-choice[aria-pressed="true"] { --mark: var(--pink); }
+#versus [data-side="1"] .vd-choice[aria-pressed="true"] { --mark: var(--gold); }
+#versus .vd-choice:is(:not([data-one=""]),:not([data-two=""])) {
+  background: var(--mark);
+  box-shadow: inset 0 2px #ffffffaa, inset 0 -3px #5a203e55;
+}
+.vd-choice:is(:not([data-one=""]),:not([data-two=""])) b { color: var(--night); text-shadow: 0 1px #fff6; }
+#versus .vd-choice[aria-pressed="true"] { outline: 2px solid white; z-index: 1; }
+.vd-choice[aria-pressed="true"] span { background: var(--screentone), var(--mark); }
+@media (prefers-reduced-motion: no-preference) {
+  .vd-choice[aria-pressed="true"] img { animation: vd-pick .18s ease-out; }
+  @keyframes vd-pick { from { scale: 1.23; } }
+}
+/* 同じ選手を選んだ時も、それぞれの色でカーソルを残す。 */
 .vd-choice::before, .vd-choice::after {
   position: absolute;
-  bottom: -3px;
-  color: var(--night);
-  padding: 2px 4px;
-  font: italic 900 12px/1 var(--font);
+  top: 0;
+  right: 0;
+  z-index: 1;
+  color: var(--pink);
+  background: var(--night);
+  padding: 2px 4px 2px 7px;
+  clip-path: polygon(14% 0,100% 0,100% 100%,0 100%);
+  font: italic 900 max(12px,3.6cqw)/1 var(--font);
 }
-.vd-choice:not([data-one=""])::before { content: attr(data-one); left: 0; background: var(--pink); }
-.vd-choice:not([data-two=""])::after { content: attr(data-two); right: 0; background: var(--gold); }
+.vd-choice:not([data-one=""])::before { content: attr(data-one); }
+.vd-choice:not([data-two=""])::after { content: attr(data-two); color: var(--gold); }
+.vd-choice:not([data-one=""]):not([data-two=""])::before { right: 2em; }
+@container versus (width < 370px) {
+  .vd-style i span:first-child { display: none; }
+  .vd-style > span { letter-spacing: -.04em; }
+}
+@container versus (height < 548px) {
+  .vd-select .vd-body { gap: 5px; padding-block: 4px; }
+  .vd-select .vd-cast { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 2px; padding: 2px; }
+  .vd-select .vd-choice b { display: none; }
+  .vd-select .vd-choice span { clip-path: none; }
+  .vd-select .vd-choice img { width: 100%; height: 100%; object-fit: cover; top: 0; }
+  .vd-select .vd-choice::before,.vd-select .vd-choice::after { inset-block: auto 0; padding: 2px 3px; }
+  .vd-select .vd-choice:not([data-one=""]):not([data-two=""])::before { left: 0; right: auto; }
+}
 .vd-name { position: relative; }
 .vd-name > b { color: var(--pink); }
 .vd-name > b[data-side="1"] { color: var(--gold); }
@@ -429,7 +537,6 @@
   .vd-menu .vd-pair { flex-basis: 94px; }
   .vd-menu .vd-venue { height: var(--tap); }
   .vd-menu .vd-tag b { font-size: 12px; }
-  .vd-menu .vd-choice img { height: 41px; width: 100%; object-fit: contain; }
   .vd-menu .vd-code { min-height: 54px; }
   .vd-lobby .vd-code strong { font-size: 7cqw; }
 }
@@ -515,4 +622,64 @@
 @container vtshell (width < 365px) {
   .vd-opponent .vs-foe-say { flex-direction: column; gap: 0; line-height: 1.25; }
   .vd-opponent .vs-foe-say b { padding-block: 0; }
+}
+
+/* 選手名の帯は読み比べ用。タップの要る道具帳はヘッダーに分ける。 */
+#versus .vd-select .vd-info {
+  min-height: var(--tap);
+  padding: .2em .5em;
+  font-size: max(12px,3.45cqw);
+  font-weight: 900;
+  color: white;
+  background: #532997;
+  clip-path: polygon(7% 12%,100% 12%,93% 88%,0 88%);
+}
+#versus .vd-select .vd-mode { padding-inline: 1cqw; font-size: max(13px,3.9cqw); }
+.vd-profile {
+  --night: #201134;
+  --gold: #ffe477;
+  color: var(--night);
+  background: #fff9ec;
+  border: 3px solid var(--night);
+  box-shadow: 0 0 0 2px white, 0 6px var(--night);
+  border-radius: 0;
+  padding: 0;
+  width: min(92vw,386px);
+  max-width: none;
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);
+  margin: auto;
+  font: 700 clamp(13px,3.75vw,16px)/1.45 var(--font);
+  text-align: center;
+}
+.vd-profile::backdrop { background: #190730db; }
+.vd-profile header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .8em;
+  background: var(--night);
+  color: white;
+}
+.vd-profile h2 { margin: 0; font: italic 900 1.55em/1.15 var(--font); }
+.vd-profile header img { height: 4.4em; }
+.vd-profile section { padding: .7em 1em; background: #51238e; color: white; }
+.vd-rating { display: flex; justify-content: center; gap: 1em; color: var(--gold); }
+.vd-rating b:last-child { color: #e0cdfd; }
+.vd-profile p { text-align: left; margin: .35em 0 0; }
+.vd-tools { display: grid; grid-template-columns: repeat(3,1fr); gap: .2em; padding: .7em .25em 0; }
+.vd-tools figure { margin: 0; font-weight: 900; }
+.vd-tools figure img { display: block; width: 100%; height: min(14vh,7em); object-fit: contain; }
+.vd-tools figure:not(:last-child) img { rotate: -30deg; }
+.vd-tools small { display: block; font-size: 12px; color: #6623a4; }
+.vd-done {
+  font: 900 1.1em var(--font);
+  margin: 1em auto;
+  padding: .5em 2em;
+  border: none;
+  border-radius: 0;
+  color: var(--night);
+  background: var(--gold);
+  min-height: 44px;
+  cursor: pointer;
+  clip-path: polygon(7% 0,100% 0,93% 100%,0 100%);
 }

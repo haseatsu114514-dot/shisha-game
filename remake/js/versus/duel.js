@@ -10,7 +10,8 @@ import { createJudgeData } from "./judge-data.js";
 import { rivalTools } from "./duel-tools.js";
 import { chooseEquipment } from "./equipment.js";
 import { runVersusCraft } from "./craft.js";
-import { compareEntries, makeCpuEntry } from "./duel-rules.js";
+import { GENRES } from "../core/flavor-genres.js";
+import { compareEntries, makeCpuEntry, SPECIALTIES } from "./duel-rules.js";
 import { showDuelResult } from "./duel-result.js";
 import { openRoom, savedRoom, validCode } from "./duel-room.js";
 
@@ -44,6 +45,19 @@ function nameTag(p) {
     p && p.name !== names[p.character] && el("small", names[p.character])]);
 }
 
+// 選手の得手不得手は、配合棚と同じ印で両席に示す。来店客の好みは別。
+function styleTag(id) {
+  const tastes = SPECIALTIES[id];
+  const traits = tastes ? tastes.map((key, i) => {
+    const { icon, color, name } = GENRES[key];
+    return el("i", { style: { "--ink": color }, title: name + (i ? "が苦手" : "が得意") }, [
+      el("span", { "aria-hidden": "true", html: `<svg viewBox="0 0 24 24">${icon}</svg>` }),
+      el("span", name), el("strong", { "aria-label": i ? "苦手" : "得意" }, i ? "▼" : "▲"),
+    ]);
+  }) : "バランス型";
+  return el("span.vd-style", [el("b", names[id]), el("span", traits)]);
+}
+
 function poster(players, { cpu = false, select, side, preview = false } = {}) {
   return el("div.vd-versus", [
     ...players.map((p, i) => {
@@ -55,7 +69,7 @@ function poster(players, { cpu = false, select, side, preview = false } = {}) {
         el("span.vd-art", char ? [fighterArt(char, i)] : "？"),
         el("b.vd-side", preview ? (i === side ? "あなた" : "相手") : [(i + 1) + "P", i === 1 && cpu ? " CPU" : "",
           i === side && (select ? " 選択中" : " あなた")]),
-        nameTag(p),
+        p && (preview || select) ? styleTag(char) : nameTag(p),
       ]);
     }),
     el("em", "VS"),
@@ -79,6 +93,39 @@ function venue(rival, change, sound) {
   ]);
 }
 
+// 選手データを押した時だけ道具と補正を詳しく見る。数値は両プレイヤーに共通。
+function profileSheet(id, sound) {
+  const tools = rivalTools(id);
+  const tastes = SPECIALTIES[id];
+  const close = button("vd-done", "閉じる", () => dialog.close());
+  const items = tools && [
+    ["トング", tools.tongs.name, `img/tongs/${tools.tongs.id}.webp`],
+    ["ホース", tools.hose.name, `img/hoses/${tools.hose.id}.webp`],
+    ["マウスピース", tools.mouthpiece.name, tools.mouthpiece.image],
+  ];
+  const dialog = el("dialog.vd-profile", { "aria-label": names[id] + "の選手データ" }, [
+    el("header", [el("img", { src: faceIconUrl(id), alt: "" }), el("h2", names[id])]),
+    el("section", [
+      tastes ? el("div.vd-rating", tastes.map((key, i) => el("b", [
+        el("span", i ? "▼" : "▲"), GENRES[key].label,
+      ]))) : el("b", "バランス型"),
+      el("p", tastes ? "得意な葉が多いほど味に最大＋3点。苦手な葉は最大−3点。印が2つの葉は半分ずつ。"
+        : "どの系統でも味の補正はゼロ。常連の好みに合わせて自由に配合しよう。"),
+      id === "adam" && el("p", "ダブルアップルは特別。全量が得意な味になる。"),
+    ]),
+    tools && el("div.vd-tools", items.map(([label, name, src]) => el("figure", [
+      el("img", { src, alt: "", onerror: e => { e.target.hidden = true; } }),
+      el("figcaption", [el("small", label), name]),
+    ]))),
+    close,
+  ]);
+  dialog.addEventListener("close", () => { sound("cursor"); dialog.remove(); }, { once: true });
+  sound("confirm");
+  document.body.append(dialog);
+  dialog.showModal();
+  close.focus({ preventScroll: true });
+}
+
 function setup(ui, config) {
   const { show, sound, friends } = ui;
   return new Promise(resolve => {
@@ -99,6 +146,8 @@ function setup(ui, config) {
     });
     clear.setAttribute("aria-label", "合言葉を消す");
     const notice = el("p.vd-notice", { role: "status" });
+    const info = button("vd-info", "選手データ", () => profileSheet(info.dataset.char, sound));
+    info.setAttribute("aria-haspopup", "dialog");
     const board = el("div.vd-pair");
     const cast = el("div.vd-cast", { role: "group", "aria-label": "キャラを選ぶ" });
     const room = el("div.vd-online");
@@ -129,10 +178,10 @@ function setup(ui, config) {
       enter.classList.toggle("vd-join", join);
       enter.textContent = !config.friend ? "勝負開始" : join ? "参加する" : "部屋を作る";
       delete notice.dataset.warning;
-      notice.textContent = !config.friend ? "1P・2Pの絵を押してキャラを変更"
+      notice.textContent = !config.friend ? "1P・2Pの絵で切替　▲得意　▼苦手"
         : join ? "相手のお店で対戦！" : "招待を受けたら合言葉を入力";
     }
-    const heading = el("h1");
+    const heading = el("h1", "PLAYER SELECT");
     const mode = friends && button("vd-mode", "", () => {
       config.friend = !config.friend;
       side = 0;
@@ -173,7 +222,8 @@ function setup(ui, config) {
       updateLevel();
       difficulty.hidden = config.friend;
       room.hidden = !config.friend;
-      heading.textContent = config.friend ? "FRIEND BATTLE" : "FREE BATTLE";
+      info.dataset.char = target.character;
+      info.setAttribute("aria-label", names[target.character] + "の選手データ");
       if (mode) mode.textContent = config.friend ? "CPUと" : "友達と";
       updateAction();
     }
@@ -185,19 +235,31 @@ function setup(ui, config) {
           else config.player.character = id;
           refresh();
         },
-      }, [el("img", { src: faceIconUrl(id), alt: "" })]);
+      }, [el("span", [el("img", { src: faceIconUrl(id), alt: "" })]),
+        el("b", id === "dr_charcoal" ? "博士" : label)]);
       cast.append(pick);
     }
+    // 縦に余裕のある時は三列、短い画面では横一列。実際の列数に合わせて移動する。
+    cast.addEventListener("keydown", event => {
+      if (!event.key.startsWith("Arrow") || event.isComposing) return;
+      const choices = [...cast.children];
+      const columns = getComputedStyle(cast).gridTemplateColumns.split(" ").length;
+      const delta = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: columns, ArrowUp: -columns }[event.key];
+      if (!delta) return;
+      event.preventDefault();
+      const next = choices[(choices.indexOf(event.target) + delta + choices.length) % choices.length];
+      next.focus();
+      next.click();
+    });
     code.oninput = codeChanged;
     name.oninput = () => {
       if (notice.hasAttribute("data-warning")) updateAction();
-      board.querySelectorAll(".vd-tag")[ownSeat].replaceWith(nameTag(playerInfo()));
     };
     room.append(el("label.vd-pass", [el("b", "参加"), code]), clear);
     const seat = savedRoom();
     if (seat && friends) room.append(button("vd-resume", "部屋に戻る　" + seat.code, () => start("state")));
-    const screen = el("section.vd-menu", [
-      el("header", [heading, mode]),
+    const screen = el("section.vd-menu.vd-select", [
+      el("header", [heading, info, mode]),
       el("div.vd-body", [board, cast, el("label.vd-row.vd-name", [owner, name]), difficulty, stage, room, notice]),
       el("footer", [button("sv-back", "戻る", () => { sound("cursor"); resolve(null); }), enter]),
     ]);
