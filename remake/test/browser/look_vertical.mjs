@@ -395,7 +395,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(await available.count(), 7);
     await said.waitFor();
     const comment = await said.locator("p").innerText();
-    assert.match(comment, /課題の葉が67％、残りは清涼系/, "好みを持たない博士は配合を話す");
+    assert.match(comment, /これは好きですね/, "博士も、好みに合った一台は好みの話を先にする");
     assert.doesNotMatch(comment, /レモン|ミント/);
     assert.equal(await available.count(), 5);
     add(picks[1].dr_charcoal);
@@ -2481,7 +2481,10 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await page.locator(t("sheet-setup-compare")).tap();
     const resume = page.locator(t("sheet-setup-compare-close"));
     await resume.waitFor();
-    assert.match(await body.locator(".s-dm-compare-key").innerText(), /葉10g/);
+    const [compareKey, swapGuide, ...extraKeys] = await body.locator(".s-dm-compare-key").allInnerTexts();
+    assert.match(compareKey, /葉10g/);
+    assert.equal(swapGuide, "交換は「選択に戻る」→「装備」");
+    assert.deepEqual(extraKeys, []);
     assert.equal(await body.locator(".s-dm-compare-stats").count(), 4);
     assert.equal(await body.locator(".s-equipment-guide").count(), 0, "最初は性能一覧だけを表示");
     await menu("compare-details").tap();
@@ -2522,9 +2525,18 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await menu("level").waitFor();
     assert.equal(await menu("board-wisdom").count(), 0);
     assert.equal(await body.locator(".s-dm-attribute").count(), 4);
-    const note = await body.locator(".s-dm-attribute .s-dm-reward-info").first().boundingBox();
+    // 次のレベルの予告にも能力の説明が付く。開いた画面では予告の説明が全部、送ると伸びた能力の説明が、欠けずに見える。
     const statusArea = await body.boundingBox();
-    assert(note.y >= statusArea.y && note.y + note.height <= statusArea.y + statusArea.height + 1, "能力の説明が見える");
+    const inStatusArea = async node => {
+      const box = await node.boundingBox();
+      return box.y >= statusArea.y && box.y + box.height <= statusArea.y + statusArea.height + 1;
+    };
+    const forecasts = await body.locator(".s-dm-forecast .s-dm-reward-info > :nth-child(2)").all();
+    assert.equal(forecasts.length, 2);
+    for (const forecast of forecasts) assert(await inStatusArea(forecast), "予告の能力の説明が見える");
+    const note = body.locator(".s-dm-attribute .s-dm-reward-info").first();
+    await note.scrollIntoViewIfNeeded();
+    assert(await inStatusArea(note), "能力の説明が見える");
     await menu("perks").tap();
     assert.equal(await menu("perks").getAttribute("aria-expanded"), "false");
     await menu("known").tap();
@@ -2648,7 +2660,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     const card = page.locator(t("vt-dest"));
     const owner = card.locator(".vt-person-name b");
     assert.equal(await owner.textContent(), "ダ・シルヴァ太陽");
-    assert.equal(await card.locator(".vt-perk").textContent(), "6,000円");
+    assert.equal(await card.locator(".vt-perk").textContent(), "料金6,000円");
     const fragments = await owner.evaluate(async el => {
       await document.fonts.ready;
       const range = document.createRange();
@@ -7165,4 +7177,97 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       await fits("打ち上げの会話を読み込めませんでした", "通信を確認して、もう一度お試しください。");
     }, { ...TALL, viewport, pageEntry: entry, pageReadySelector: t("vt-title-new") });
   }
+  // 水煙VSのタイトル主導線（#6289）。「対戦モード」はスタート直下に同幅・同格で置き、サイズ選択から外す。招待兼用も維持する。
+  await check("versus-title-battle-mode", async page => {
+    const measure = () => page.evaluate(() => {
+      const rect = s => {
+        const node = document.querySelector(s);
+        return node && !node.hidden ? node.getBoundingClientRect().toJSON() : null;
+      };
+      const free = document.querySelector(".sv-free");
+      return {
+        inSize: Boolean(free?.closest(".sv-size")),
+        label: free?.querySelector("span")?.textContent ?? "",
+        hash: location.hash,
+        start: rect(".sv-start"),
+        free: rect(".sv-free"),
+        full: rect(".sv-full"),
+        notes: rect(".sv-title-notes"),
+      };
+    });
+    const assertAligned = (m, context) => {
+      assert.equal(m.inSize, false, `${context}: .sv-free must not be inside .sv-size`);
+      assert(Math.abs(m.free.left - m.start.left) <= 1 && Math.abs(m.free.right - m.start.right) <= 1,
+        `${context}: same width as .sv-start ${JSON.stringify({ start: m.start, free: m.free })}`);
+      assert(Math.abs(m.free.height - m.start.height) <= 1,
+        `${context}: same height as .sv-start ${JSON.stringify({ start: m.start, free: m.free })}`);
+      assert(m.free.top >= m.start.bottom + 4 && m.free.top <= m.start.bottom + 24,
+        `${context}: directly below .sv-start ${JSON.stringify({ start: m.start, free: m.free })}`);
+      if (m.full) assert(m.free.bottom <= m.full.top + 1, `${context}: above .sv-full`);
+      assert(m.free.bottom <= m.notes.top + 1, `${context}: above .sv-title-notes`);
+    };
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const initial = await measure();
+    assert.equal(initial.label, "対戦モード");
+    assertAligned(initial, "x-size");
+
+    // 対戦モードへ入って戻っても、ボタンがタイトルに残る。
+    await page.locator(".sv-free").tap();
+    await page.locator(".vd-menu").waitFor({ timeout: 30000 });
+    await page.locator(".vd-menu .sv-back").tap();
+    await page.locator(".sv-free").waitFor();
+    const returned = await measure();
+    assert.equal(returned.label, "対戦モード");
+    assertAligned(returned, "after-return");
+
+    // フル画面設定・全画面ボタン非表示でも同幅・同格のまま重ならない。
+    await page.locator(".sv-settings").tap();
+    await page.locator('.sv-sizing [data-size="normal"]').tap();
+    const normal = await measure();
+    assertAligned(normal, "normal-size");
+    await page.evaluate(() => { document.querySelector(".sv-full").hidden = true; });
+    const standalone = await measure();
+    assertAligned(standalone, "standalone");
+
+    // 招待リンクで新しく開くと「招待を開く」に変わり、消費後は「対戦モード」へ戻る。
+    await page.goto(new URL("versus.html?from=invite#room=ABC123", baseURL).href, { waitUntil: "load", timeout: 30000 });
+    await page.locator(".sv-free").waitFor({ timeout: 30000 });
+    const invited = await measure();
+    assert.equal(invited.label, "招待を開く");
+    assertAligned(invited, "invited");
+    await page.locator(".sv-free").tap();
+    await page.locator(".vd-menu").waitFor({ timeout: 30000 });
+    await page.locator(".vd-menu .vd-clear").tap();
+    await page.locator(".vd-menu .sv-back").tap();
+    await page.locator(".sv-free").waitFor();
+    const consumed = await measure();
+    assert.equal(consumed.label, "対戦モード");
+    assert.equal(consumed.hash, "");
+    assertAligned(consumed, "after-consume");
+  }, { ...TALL, pageEntry: new URL("versus.html", baseURL).href, pageReadySelector: ".sv-free" });
+
+  // 水煙VSの6種上限。絞り込み外の葉を0gにすると、指の下で別の葉の「−」に切り替わる。
+  await check("versus-mix-hold-keeps-next-leaf", async page => {
+    for (const selector of [".sv-free", ".vd-menu .sv-go", ".sv-gear .sv-go", t("vt-water-ok")]) {
+      await page.locator(selector).tap();
+    }
+    const mix = id => page.locator(t("vt-mix-" + id));
+    for (const id of ["blueberry", "mint", "chocolate", "cola", "peach", "rose", "rose"]) {
+      await mix("select-" + id).tap();
+    }
+    await page.locator('.vtc-genres [data-genre="fruit"]').tap();
+    await mix("entry-rose").tap();
+    const box = await mix("minus-rose").boundingBox();
+    const client = await page.context().newCDPSession(page);
+    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }] });
+    try {
+      await mix("minus-blueberry").waitFor();
+    } finally {
+      await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    }
+    assert.equal(await mix("entry-rose").isHidden(), true);
+    assert.equal(await mix("entry-blueberry").isVisible(), true, "離した指でブルーベリーまで減らさない");
+    await mix("minus-blueberry").tap();
+    await mix("entry-blueberry").waitFor({ state: "hidden" });
+  }, { ...TALL, pageEntry: new URL("versus.html", baseURL).href, pageReadySelector: ".sv-free" });
 }, { acknowledgeGrowth: false }); // 盤を自分で操作する（成長のお知らせを自動で閉じる仕組みは、開いた盤をすぐ閉じてしまう）

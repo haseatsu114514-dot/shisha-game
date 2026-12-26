@@ -42,13 +42,14 @@ const other = data.dialogues.find(scene => scene !== source);
 assert.equal(chapterFiveUnrecordedDialogue({}, other), other);
 console.log("ch5 unrecorded ordinary work: ok");
 
-// 自由行動の最初の案内: 店の「！」は今読める場面にだけ付き、遠出の行き先も残す。博士への連絡（勝負の日を決める電話）は、
-// tonari の閉店後の練習と試作を終えてから出す（2026-11-20 オーナー「ある程度ストーリーが進んだら、好きなタイミングで挑める」）。
+// 自由行動の最初の案内: 店の「！」は今読める場面にだけ付き、遠出の行き先も残す。博士への連絡（勝負の日を決める電話）と
+// 研究所の挑戦は初日から出す（2026-12-26 オーナー「挑戦はいつでもできる」）。地図の案内が博士へ向くのは、準備を終えてから。
 globalThis.document ||= { addEventListener() {}, querySelector() { return null; } };
 globalThis.window ||= {};
 const core = await import("../js/core/state.js");
 const progress = await import("../js/chapters/ch5-progress.js");
 const { chapterFiveDailyDefinition, chapterFiveHomeSpots } = await import("../js/chapters/ch5-daily.js");
+const { spotAvailability } = await import("../js/daily/spot-access.js");
 const fresh = core.newState();
 Object.assign(fresh, { chapter: 4, phase: "cleared", day: 60, slot: 0 });
 fresh.flags._ch4_cleared = true;
@@ -61,8 +62,8 @@ const lab = () => def.mapOptions().regions.find(region => region.id === "widehan
 const tonari = spots => spots.find(spot => spot.id === "tonari");
 const before = structuredClone(fresh);
 assert.equal(def.untilDay, 150, "The daily loop ends at the doctor's deadline (chapter day 90 = day 150)");
-assert.match(def.undatedNote, /まずは tonari へ。博士への連絡は、閉店後の練習を終えてから/);
-assert.equal(progress.chapterFiveCallOpen(fresh), false);
+assert.match(def.undatedNote, /いつでもできる。急がなくていい/);
+assert.equal(progress.chapterFiveCallOpen(fresh), true, "The doctor can be challenged from the first day");
 assert.equal(tonari(home()).hasNew?.(), true, "Mashiro's visit is available on the first day");
 assert.equal(tonari(chapterFiveHomeSpots()).hasNew, undefined, "The shared spot isn't mutated");
 assert.equal(tonari(home()).visitTarget, null);
@@ -73,11 +74,12 @@ assert(progress.completeChapterFiveScene(edenRead, "ch5_free_eden_adam"));
 core.setState(edenRead);
 assert(eden().cost > 0 && eden().stamina < 0 && eden().visitTarget === undefined, "読了後は通常のアダムとの交流に戻る");
 core.setState(fresh);
-assert.equal(home().find(spot => spot.id === "ch5_call"), undefined, "The doctor can't be called on the first day");
+const call = () => home().find(spot => spot.id === "ch5_call");
+assert.deepEqual([call()?.kind, call()?.mapObjective], ["ch5_call", null], "The call is open on the first day, without pulling the cursor from tonari");
 assert.equal(def.mapOptions().regions.length, 4, "Other places remain accessible");
 assert.equal(lab()?.destinationType, "lab");
-assert.match(lab().desc, /90日目.*あと89日/);
-assert.equal(lab().mapSummary, lab().desc, "The vertical map card shows the deadline and preparation hint");
+assert.match(lab().desc, /いつでもできる。\n期限の90日目まであと89日/);
+assert.deepEqual([lab().mapFinale.left, lab().mapObjective?.label], [89, "本編のつづき"], "The lab card shows the deadline; the first visit is guided");
 assert.deepEqual(fresh, before, "Showing the map must not consume time or create a visit");
 fresh.slot = 1;
 assert.equal(tonari(home()).hasNew, undefined, "Mashiro's scene waits until daytime");
@@ -88,23 +90,25 @@ assert.equal(progress.completeChapterFiveScene(fresh, "ch5_free_first_visitor"),
 assert.equal(tonari(home()).hasNew, undefined, "The workbench scene waits until night");
 fresh.slot = 1;
 assert.equal(tonari(home()).hasNew?.(), true);
-assert.equal(home().find(spot => spot.id === "ch5_call"), undefined, "Still not before the workbench scene");
-// 練習を読んで試作が途中（試す→返答→直すか）の間も、まだ出さない
+// 練習を読んで試作が途中（試す→返答→直すか）の間も、挑戦はできる。案内はまだ博士へ向けない
 assert(progress.completeChapterFiveScene(fresh, "ch5_free_tonari_practice"));
-assert.equal(home().find(spot => spot.id === "ch5_call"), undefined, "Not while the prep is pending");
 assert(progress.recordChapterFivePrepTrial(fresh, "heat"));
-assert.equal(progress.chapterFiveCallOpen(fresh), false, "The trial alone is not the end of the prep");
-const notYet = await def.performSpot({ id: "ch5_call", kind: "ch5_call" }, {});
-assert.deepEqual(notYet, { used: false, exerted: false }, "A stale button does not call the doctor early");
-assert.equal(fresh.flags._ch5.read.ch5_unrecorded_day, undefined, "Nothing is read by the stale button");
-// 試作を終えたら出る。挑む日は自由に選べるが、博士の期限（章内日90日目・#5525）は最初から立っている
-assert(progress.recordChapterFivePrepAdjustment(fresh, true));
 assert.equal(progress.chapterFiveCallOpen(fresh), true);
-assert.equal(home().find(spot => spot.id === "ch5_call")?.kind, "ch5_call", "The call opens after the prep");
-assert.match(def.undatedNote, /準備ができたらいつでも。急がなくていい/);
-assert.equal(def.untilDay, 150, "The doctor's deadline stands after the call opens");
+assert.equal(call().mapObjective, null, "The trial alone is not the end of the prep");
+// 試作を終えたら、案内が博士へ向く。挑む日は自由に選べるが、博士の期限（章内日90日目・#5525）は最初から立っている
+assert(progress.recordChapterFivePrepAdjustment(fresh, true));
+assert.equal(call().mapObjective?.label, "本編のつづき", "The map points to the doctor after the prep");
+assert.equal(def.untilDay, 150, "The doctor's deadline stands");
 fresh.day += 30;
-assert.equal(home().find(spot => spot.id === "ch5_call")?.kind, "ch5_call", "Still open after a long preparation");
+assert.equal(call()?.kind, "ch5_call", "Still open after a long preparation");
+// 研究所を一度見たら、準備を終えるまで柚ヶ谷の地図を奪わない（行けば挑める）
+const seen = structuredClone(fresh);
+Object.assign(seen.flags._ch5, { read: { ...seen.flags._ch5.read, ch5_lab_intro: true }, prep: { trial: "heat", adjusted: null } });
+core.setState(seen);
+assert.deepEqual([lab().mapObjective, spotAvailability(lab(), {}).ok], [null, true]);
+seen.visitedDay = { ...seen.visitedDay, ch5_lab: seen.day };
+assert.equal(spotAvailability(lab(), {}).ok, true, "The lab stays open on the day it was visited");
+core.setState(fresh);
 // 電話で早めに決めた予定は期限より優先。期限前なら取り消しもできる。
 const early = structuredClone(fresh);
 assert(progress.completeChapterFiveScene(early, "ch5_unrecorded_day"));
@@ -139,7 +143,8 @@ core.setState(fresh);
 fresh.day = 149;
 assert.equal(progress.chapterFiveDeadlineDue(fresh), false);
 assert.equal(progress.chapterFiveCallOpen(fresh), true);
-assert.match(lab().mapSummary, /あと1日/);
+assert.equal(lab().mapFinale.left, 1);
+assert.match(lab().desc, /あと1日/);
 const labVisit = structuredClone(fresh);
 assert(progress.completeChapterFiveScene(labVisit, "ch5_lab_intro"));
 assert.equal(progress.completeChapterFiveScene(labVisit, "ch5_lab_intro"), false);
@@ -233,4 +238,4 @@ for (const [day, alreadyRead, unprepared] of [[150, false], [150, true], [261, f
 for (const id of ["ch5_opening", "ch5_lab_intro", "ch5_lab_challenge", "ch5_deadline"]) {
   assert.doesNotMatch(text(data.dialogues.find(scene => scene.dialogue_id === id)), /棄権/);
 }
-console.log("ch5 home map: local story timing, the doctor's call after the prep (90-day deadline) and free choice passed");
+console.log("ch5 home map: local story timing, the doctor's call from the first day (90-day deadline) and free choice passed");

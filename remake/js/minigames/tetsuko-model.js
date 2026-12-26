@@ -113,7 +113,7 @@ export const PROPS = Object.freeze([
   { id: "ball", name: "ボール", slots: ["floor"], stage: 0, from: "店の奥で転がっていた" },
   { id: "cushion", name: "座布団", slots: ["bench", "bed"], stage: 1, from: "ムカイさんに借りた" },
   { id: "scratcher", name: "爪とぎ", slots: ["floor"], stage: 2, from: "店の奥で見つけた" },
-  { id: "tunnel", name: "小さなトンネル", slots: ["floor"], stage: 2, met: "mashiro", from: "ましろちゃんが持ってきた" },
+  { id: "tunnel", name: "小さなトンネル", slots: ["floor"], stage: 2, met: "mashiro", from: "ましろが持ってきた" },
   { id: "bed", name: "猫ベッド", slots: ["bed"], stage: 3, from: "ムカイさんが買ってきた" },
   { id: "cage", name: "ケージ", slots: ["bed"], stage: 3, from: "扉は開けたまま。出入りはてつこの気分次第" },
 ].map(prop => Object.freeze({ ...prop, slots: Object.freeze(prop.slots) })));
@@ -133,7 +133,7 @@ export const MOMENTS = Object.freeze([
     { id: "hug_toy", name: "じゃらしを抱える", hint: "少し慣れたら、前足が出ても遊びを続けてみよう。", face: "smile", art: "hug",
     memo: "じゃらしは、止まった瞬間に取りにくる。" },
   { id: "brush_bliss", name: "ブラシでうっとり", hint: "ブラシを借りられるようになったら……", face: "smile", art: "loaf",
-    memo: "ブラシは背中から。途中でやめると、しっぽで続けろと言う。" },
+    memo: "ブラシは背中から。手を止めると、前足がちょいと伸びてくる。" },
   { id: "waiting", name: "こちらを待っていた", hint: "何度か通ううちに……", face: "normal", art: "lookback",
     memo: "戸の開く音を、もう覚えているらしい。" },
   { id: "first_rub", name: "はじめてすりすり", hint: "すっかり気を許して、ごきげんな時になでると……", face: "smile", art: "rub",
@@ -245,8 +245,9 @@ export function tetsukoPlayedToday(value) {
 // 最初は店の帰りに紹介される。次の日からは、店で働かない日にもそのまま裏口へ。
 export function tetsukoDropIn(value) {
   if (!tetsukoVisits(value) || tetsukoPlayedToday(value)) return null;
-  const label = hasWaitingGuest(value) ? "てつことお客さんに会う" : "裏口のてつこに会う";
-  return { label: label + "（時間は進まない）", value: "tetsuko", test: "tokyo-mukai-tetsuko" };
+  const guest = hasWaitingGuest(value);
+  return { label: `${guest ? "てつことお客さんに会う" : "裏口のてつこに会う"}（時間は進まない）`, mapLabel: guest ? "てつことお客さん" : "てつこに会う",
+    value: "tetsuko", test: "tokyo-mukai-tetsuko" };
 }
 
 // 「てつこといっしょ」のタイトルでは初回も含めてその日の庭を再現するだけ。来客の記録や食数の変更はこの一時セッションに閉じる。
@@ -322,7 +323,7 @@ export function createSession(value, { visitKey = null } = {}) {
     warned: {}, irk: {}, drops: 0, lost: 0, thawed: false,
     peaks: 0, peakReady: false, pastPeaks: record.peaks,
     sweet: sweetZoneOf(day), sweetFound: false,
-    wish: null, wishAge: 0, nextWishTick: 1, lastWish: null, sessions: record.sessions,
+    wish: null, wishAge: 0, nextWishTick: 1, lastWish: null, stood: false, sessions: record.sessions,
   };
 }
 
@@ -495,7 +496,7 @@ const CAGE_NAP = { text: "てつこは扉の開いたケージで丸くなって
  */
 export function openingReaction(session) {
   const stage = session.stage;
-  if (stage === 0) return react(session, "open", { text: "てつこはベンチの上から、こちらを一度だけ見た。", face: "serious", spot: "bench" });
+  if (stage === 0) return react(session, "open", { text: "ベンチで後ろ足を投げ出したてつこが、こちらを一度だけ見た。", face: "serious", spot: "bench", art: "suko" });
   if (session.mood === "grumpy")
     return react(session, "open", { text: "てつこは、そっぽを向いて座っている。", face: "serious", spot: "bench", flip: true, fx: "tail", pop: "つーん" });
   // 裏路地のケージは出入り自由。前に置いておくと、もう中でくつろいでいる日もある。
@@ -514,7 +515,7 @@ export function openingReaction(session) {
     return react(session, "open", { text: "てつこが、ベンチの端まで出てきている。", spot: "bench", pop: "……" });
   }
   if (stage >= 3) return react(session, "open", { text: "てつこが、すぐそばでこちらを見上げている。", spot: "front", moment: "waiting" });
-  if (stage === 2) return react(session, "open", { text: "てつこが、ベンチの上からこちらを見ている。", spot: "bench", moment: "waiting" });
+  if (stage === 2) return react(session, "open", { text: "てつこが、ベンチの上からこちらを見ている。", spot: "bench", art: "suko", moment: "waiting" });
   return react(session, "open", { text: "てつこはベンチで丸くなったまま、しっぽの先だけ動かした。", face: "sleep", pose: "curl", spot: "bench" });
 }
 
@@ -550,6 +551,27 @@ const ZONE_TEXT = Object.freeze({
   back: "背中のほうまでなでると、しっぽがゆっくり揺れた。",
 });
 
+// 手とブラシは同じ拒否の続き。持ち替えても、もう一度そっぽを向き直さない。
+function refuseTouch(session, irk, spot, tool) {
+  if (irk.level === "warn") {
+    const reach = tool === "手" ? "手を伸ばすと" : "ブラシを近づけると";
+    const surface = spot === "bench" ? "ベンチ" : "床";
+    return { text: `${reach}、しっぽが${surface}をぱたんと打った。今は、だめらしい。`, fx: "tail", pop: "ぱたん" };
+  }
+  if (irk.level === "drop") {
+    const text = session.irk.touch === 1
+      ? `てつこは、${tool}をよけて横を向いた。`
+      : `${tool}が近づいたぶんだけ、てつこが身を引いた。`;
+    return { text, flip: true, pop: "ぷいっ" };
+  }
+  const ignored = [
+    `${tool}を近づけても、もうこちらを見ようとしない。`,
+    "しっぽの先も、ぴくりともしない。",
+    "てつこは、そっぽを向いたまま動かない。",
+  ];
+  return { text: ignored[(session.irk.touch - DROP.limit - 1) % ignored.length], flip: true, pop: "つーん" };
+}
+
 const ACTIONS = {
   pet(session, { zone = "head" } = {}) {
     const at = PET_ZONES.includes(zone) ? zone : "head";
@@ -561,7 +583,7 @@ const ACTIONS = {
       session.petStreak = Math.max(0, session.petStreak - 1);
       const irk = irritate(session, "tail");
       const shape = irk.level === "warn" ? { text: "しっぽに触ると、じろりと見られた。しっぽは、だめらしい。", pop: "じろっ" }
-        : irk.level === "drop" ? { text: "しっぽを引っこめて、ぷいと横を向いた。", flip: true, pop: "ぷいっ" }
+        : irk.level === "drop" ? { text: session.irk.tail === 1 ? "しっぽを引っこめて、ぷいと横を向いた。" : "しっぽを体にぴたりと寄せた。", flip: true, pop: "ぷいっ" }
         : { text: "しっぽは、もう届かない所へしまわれた。", flip: true, pop: "……" };
       return react(session, "pet", { ...shape, face: "serious", ...away, fx: "tail", zone: at, irk });
     }
@@ -569,9 +591,7 @@ const ACTIONS = {
     if (sulky(session)) {
       session.petStreak = Math.max(0, session.petStreak - 1);
       const irk = irritate(session, "touch");
-      const shape = irk.level === "warn" ? { text: "手を伸ばすと、しっぽが床をぱたんと打った。今は、だめらしい。", fx: "tail", pop: "ぱたん" }
-        : irk.level === "drop" ? { text: "てつこは、すっと手をよけて、そっぽを向いた。", flip: true, pop: "ぷいっ" }
-        : { text: "てつこは、そっぽを向いたまま動かない。", flip: true, pop: "つーん" };
+      const shape = refuseTouch(session, irk, away.spot || session.cat.spot, "手");
       return react(session, "pet", { ...shape, face: "serious", ...away, zone: at, irk });
     }
     // なですぎ: 気分ごとの回数（petLimit）目で「もういい」を見せる。それでも続けると、するりと逃げてごきげんが少し下がる。
@@ -646,9 +666,7 @@ const ACTIONS = {
       const moody = sulky(session);
       const irk = irritate(session, moody ? "touch" : "brush");
       const shape = moody
-        ? (irk.level === "warn" ? { text: "ブラシを近づけると、しっぽが床をぱたんと打った。今は、だめらしい。", fx: "tail", pop: "ぱたん" }
-          : irk.level === "drop" ? { text: "てつこは、ブラシをよけて、そっぽを向いた。", flip: true, pop: "ぷいっ" }
-          : { text: "てつこは、そっぽを向いたまま動かない。", flip: true, pop: "つーん" })
+        ? refuseTouch(session, irk, spot, "ブラシ")
         : (irk.level === "warn" ? { text: "ブラシを当てると、前足でぺしっと払われた。今は、遊びたいらしい。", pose: "paw", art: "reach", pop: "ぺしっ" }
           : irk.level === "drop" ? { text: "てつこはブラシの下から、するりと逃げた。", flip: true, pop: "ぷいっ" }
           : { text: "てつこは、ブラシのほうを見もしない。", flip: true, pop: "……" });
@@ -711,7 +729,7 @@ const AUTO = [
   { id: "groom", when: () => true, weight: { calm: 1.4 },
     react: s => ({ text: "てつこが前足をなめて、顔を洗っている。", face: "smile", art: "groom", pop: "ぺろぺろ" }) },
   { id: "lean", when: () => true, weight: { calm: 1.2 },
-    react: s => ({ text: "てつこが壁にもたれて、どっしり座りこんだ。", face: "serious", spot: "bench", art: "loaf" }) },
+    react: s => ({ text: "てつこが壁にもたれて、後ろ足を投げ出した。スコ座りだ。", face: "serious", spot: "bench", art: "suko" }) },
   { id: "door", when: () => true, weight: { clingy: 1.4 },
     react: s => ({ text: "てつこが、裏口の戸のほうを見ている。", flip: true, art: "lookback" }) },
   { id: "sulk", when: s => sulky(s), weight: { grumpy: 4 },
@@ -764,7 +782,7 @@ const AUTO = [
   { id: "tunnel", when: s => has(s, "tunnel"), weight: { playful: 1.4 },
     react: s => ({ text: "トンネルから、しっぽだけが出ている。", spot: "floor", pose: "tunnel", inside: "tunnel", pop: "ごそごそ" }) },
   { id: "mashiro", when: s => s.metMashiro && s.stage >= 1 && !s.mashiroPassed, weight: { calm: 0.6, sleepy: 0.6, playful: 0.6, clingy: 0.6 },
-    react: s => { s.mashiroPassed = true; return { text: "戸の向こうを、ましろちゃんが通った。てつこの耳が、すぐそっちを向く。", face: "surprise", flip: true, art: "lookback", pop: "！" }; } },
+    react: s => { s.mashiroPassed = true; return { text: "戸の向こうを、ましろが通った。てつこの耳が、すぐそっちを向く。", face: "surprise", flip: true, art: "lookback", pop: "！" }; } },
 ];
 export const AUTO_IDS = Object.freeze(AUTO.map(item => item.id));
 
@@ -810,7 +828,14 @@ function ask(session, { keep = false } = {}) {
   const meow = !cat.inside && wish.kind !== "watch" ? { art: "mew" } : {};
   const look = { play: { face: "serious", ...meow }, brush: { flip: true }, decor: { face: "serious", pose: cat.inside ? settled : "paw" }, treat: { face: "surprise", ...meow }, pet: meow }[wish.kind] || {};
   const shape = keep ? { ...cat, moment: session.moment } : { spot: cat.spot, inside: cat.inside, pose: settled, ...look };
-  const reaction = react(session, "auto", { text: WISH_TEXT[wish.kind][session.stage], pop: wish.kind === "watch" ? null : "にゃ", ...shape });
+  let text = WISH_TEXT[wish.kind][session.stage];
+  // おやつをねだった時だけ、1訪問に一度立って袋をのぞく。撮影用の姿や小物の中では立たない。
+  if (wish.kind === "treat" && !keep && !cat.inside && !session.stood) {
+    session.stood = true;
+    shape.art = "stand";
+    text = "おやつの袋をのぞこうと、前足を垂らしてすっと立った。";
+  }
+  const reaction = react(session, "auto", { text, pop: wish.kind === "watch" ? null : "にゃ", ...shape });
   return { ...reaction, id: "ask", wish: { ...wish } };
 }
 /** 手帳で選んだ「このしぐさを探す」。次のおねだりが、そのしぐさの手がかりになる。 */

@@ -59,7 +59,7 @@ const values = {
     SHIFT_SLOTS: 1, SHIFT_STAMINA: 24, shiftOpen: () => true },
   // 家シーシャ（#638）: 寝る前の一服はこのテストの対象外（home_shisha.mjs で確かめる）
   "home-shisha.js": { runHomeShisha: async () => false },
-  "home-rig.js": { showSumiRigAtHome: async () => false },
+  "home-rig.js": { homeRig: (s = state) => { const id = pickHomeRigId(s?.owned || [], s?.equip?.rig); return id ? { id } : null; }, showSumiRigAtHome: async () => false },
   "shop.js": { openShop: async () => null, visitRio: async () => {}, ownsFlavor: () => true, FLAVOR_BOX_GRAMS: 50, flavorPackageArt: elem },
   "minto-cheki.js": { offerMintoCheki: async () => false }, // PEPPERMINTのチェキ（minto_cheki_collection.mjs で確かめる）
   "phone.js": { deliverMorning: () => 0, deliverFirstLime: () => 0, pushNotice: noop, hasUnread: () => false, unreadCount: () => 0,

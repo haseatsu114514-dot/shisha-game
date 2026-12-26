@@ -35,7 +35,7 @@ export function judgeLiking(judge, craft, contestant = "hajime") {
   const likes = JUDGE_TASTING[judge], felt = feltDraw(craft), mix = craft?.failed ? null : craft?.mix;
   const cup = contestant === "hajime" ? { draw: felt, mix } : RIVAL_CUPS[contestant];
   if (!likes || !cup) return { draw: 0, taste: 0 };
-  const shares = likes.taste && mix ? tasteShares(cup.mix) : {};
+  const shares = mix ? tasteShares(cup.mix) : {};
   return {
     draw: felt && cup.draw === likes.draw ? DRAW_MATCH : 0,
     taste: Object.entries(shares).reduce((sum, [taste, share]) => sum + share * (LIKING[likes.taste[taste]] ?? 0), 0),

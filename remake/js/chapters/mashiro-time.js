@@ -30,7 +30,7 @@ export const mashiroTimeSpentToday = (value = state) => record(value).day === va
 export const mashiroTimeScene = (value = state) => MASHIRO_TIME_SCENES[record(value).count % MASHIRO_TIME_SCENES.length];
 
 /**
- * いま mukai で「ましろちゃんと過ごす（恋人）」を選べるか。
+ * いま mukai で「ましろと過ごす（恋人）」時間を持てるか。
  * 今日まだ過ごしていない日と、もう過ごした日でも未読の節目が残っている時。
  * @param opts.milestoneDue 未読の節目があるか（lover-entry.js の loverMilestonesDue(["mashiro"]).length > 0）
  */

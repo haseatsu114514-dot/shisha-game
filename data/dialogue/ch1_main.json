@@ -945,15 +945,20 @@
         {
           "speaker": "",
           "face": "",
+          "text": "今夜の練習は、明日の調整に成功すると加点。短い練習は、★1以上が条件。"
+        },
+        {
+          "speaker": "",
+          "face": "",
           "text": "今夜、どう過ごす？"
         },
         {
           "type": "choice",
-          "prompt": "大会前夜について聞かれている",
+          "prompt": "前夜の過ごし方について聞かれている",
           "id": "night_before_category",
           "choices": [
             {
-              "text": "練習する（明日の調整成功で加点）",
+              "text": "練習する",
               "next": "eve_practice_menu"
             },
             {
@@ -967,7 +972,7 @@
         "eve_practice_menu": [
           {
             "type": "choice",
-            "prompt": "何を練習するかについて聞かれている",
+            "prompt": "練習の方法について聞かれている",
             "id": "night_before_choice",
             "choices": [
               {
@@ -975,7 +980,7 @@
                 "next": "practice"
               },
               {
-                "text": "工程別の短い練習（加点には★1以上）",
+                "text": "苦手な工程だけ短く練習する",
                 "next": "drill"
               }
             ]

@@ -160,7 +160,9 @@ function useLegacyRules(p, version) {
     assert.equal(favorite(heavy, judge), "hajime", "重い吸い感が好みに合う");
     assert.notEqual(favorite(light, judge), "hajime");
   }
-  for (const judge of ["sensu", "dr_charcoal"]) assert.deepEqual(heavy.judged[judge], light.judged[judge], "好みに関わらない吸い感では動かない");
+  assert.equal(favorite(light, "dr_charcoal"), "hajime", "軽い吸い感が好みに合う");
+  assert.notEqual(favorite(heavy, "dr_charcoal"), "hajime");
+  assert.deepEqual(heavy.judged.sensu, light.judged.sensu, "好みに関わらない吸い感では動かない");
   const agreed = drive(entry(), craft(100));
   for (const judge of CH4_JUDGES) {
     const expected = agreed.roundVotes.reduce((sum, r) => {

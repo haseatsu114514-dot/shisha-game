@@ -168,7 +168,13 @@ await suite("mix-temperature", async check => {
     await flavorTab("sweet").tap();
     await tile("white_gummy_bear").click();
     for (let i = 0; i < 7; i++) await plus("white_gummy_bear").click();
+    // 私物の葉を使うまかない練習では、減る量を先に知らせる。私物が減らない練習（DAY7）では、熱の合わせ方を話す。
+    await coach.filter({ hasText: /決定すると私物の葉も合計\d+g使うぞ/ }).waitFor();
+    await page.evaluate(() => { Object.assign(QA.cs, { staffPractice: false, practiceKind: "midcheck" }); });
+    await selector("mix-minus-white_gummy_bear").click();
+    await plus("white_gummy_bear").click();
     await coach.filter({ hasText: "低温向きの葉で緑の帯が広がった" }).waitFor();
+    await page.evaluate(() => { Object.assign(QA.cs, { staffPractice: true, practiceKind: undefined }); });
     await selector("mix-ok").click();
     assert.deepEqual(await page.evaluate(async () => { await QA.run; return QA.cs.mix; }), { white_gummy_bear: 9, death_by_ice: 1, mint: 2 });
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, pageEntry: baseURL + "?look=vertical" });

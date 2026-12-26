@@ -452,7 +452,7 @@ export async function withLoading(prepare, {
       flavor = prepared.item;
       showFlavor(overlay, prepared);
       articleShown = true;
-      articleShownAt = performance.now();
+      articleShownAt = prepared.shownAt ?? performance.now();
       if (activity && !fixed) lastOptionalAt = articleShownAt;
       recordIfVisible();
     } else {
@@ -516,7 +516,10 @@ export async function withLoading(prepare, {
   try {
     if (delayMs <= 0) {
       await Promise.race([show(), aborted]);
-      await Promise.race([new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))), aborted]);
+      // 静的な起動画面から同じ解説を引き継げた場合は、再描画を待たず取得を始める。
+      if (!flavors || !bootNode?.classList.contains("has-flavor") || bootNode.classList.contains("is-preparing")) {
+        await Promise.race([new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))), aborted]);
+      }
       controller.signal.throwIfAborted();
     }
     // Preparation must yield or use a Worker for expensive CPU work.
@@ -531,7 +534,7 @@ export async function withLoading(prepare, {
         // 数字は実測分だけ。準備が済んでも、入力を受け付けるまでは完了表示にしない。
         status.dataset.percent = `${Math.min(99, Math.round(maxProgress * 100))}%`;
         status.setAttribute("aria-label", `${label} ${value} / ${total}`);
-        overlay.style.setProperty("--loading-progress", maxProgress);
+        bar.style.setProperty("--loading-progress", maxProgress);
       } })),
       aborted,
     ]);
@@ -557,19 +560,19 @@ export async function withLoading(prepare, {
       // The bar used to snap to full the moment the comic appeared, then sit at 100% through the
       // whole guard (owner 2026-11-14: it looked finished while still waiting). Creep it from
       // wherever preparation left it to full across the guard instead; it lands on 1 when ready.
-      const from = Math.max(0.12, Math.min(1, parseFloat(overlay.style.getPropertyValue("--loading-progress")) || 0));
+      const from = Math.max(0.12, Math.min(1, parseFloat(bar.style.getPropertyValue("--loading-progress")) || 0));
       // 最後に件数の報告がなかったときは、読む時間の演出に実測の数字を残さない。
       if (maxProgress < 1) delete status.dataset.percent;
       const creepStart = performance.now();
       const creep = () => {
         const t = Math.min(1, (performance.now() - creepStart) / Math.max(1, wait));
-        overlay.style.setProperty("--loading-progress", String(from + (1 - from) * t));
+        bar.style.setProperty("--loading-progress", String(from + (1 - from) * t));
         if (t < 1 && !settled && !controller.signal.aborted) creepFrame = requestAnimationFrame(creep);
       };
       creep();
       await Promise.race([new Promise(resolve => { guardTimer = setTimeout(resolve, wait); }), aborted]);
       cancelAnimationFrame(creepFrame);
-      overlay.style.setProperty("--loading-progress", "1");
+      bar.style.setProperty("--loading-progress", "1");
       overlay.classList.add("is-ready");
       delete status.dataset.percent;
       statusText.textContent = "準備完了";
@@ -625,7 +628,7 @@ function leaveLoading(overlay, { cancelled = false } = {}) {
   if (!visible) { overlay.remove(); return; }
   const haze = el("div.loading-exit-haze", { "aria-hidden": "true" });
   if (overlay.classList.contains("flavor-scene")) haze.classList.add("flavor-scene");
-  if (overlay.classList.contains("has-flavor")) addCityLights(haze);
+  if (overlay.classList.contains("has-flavor")) addCityLights(haze, overlay);
   if (overlay.classList.contains("is-viewport")) haze.classList.add("is-viewport");
   if (overlay.classList.contains("is-column")) haze.classList.add("is-column");
   overlay.replaceWith(haze);

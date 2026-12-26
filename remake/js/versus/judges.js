@@ -19,7 +19,7 @@ export function judgeEntries(rival) {
   });
 }
 
-function feelMark(feel) {
+export function feelMark(feel) {
   return el("span.sv-steps", { "aria-hidden": "true" }, DRAW_LEVELS.map(level => el(level === feel ? "i.on" : "i")));
 }
 
@@ -57,7 +57,7 @@ export function markGenreTabs(judges, tabs) {
     const id = tab.dataset.genre;
     if (!id) continue;
     const [status, label] = demand(judges, id);
-    tab.setAttribute("aria-label", GENRES[id].label + "で絞り込む、" + label);
+    tab.setAttribute("aria-label", GENRES[id].label + "で絞り込む、審査員の人気度は" + label);
     tab.append(tasteIcon(status, label));
   }
 }
@@ -67,14 +67,14 @@ function tasteHeading(judges, id) {
   const { label, color, icon } = GENRES[id];
   return [
     el("span.sv-demand-line", [
-      el("i", { style: { color }, html: `<svg aria-hidden="true" viewBox="0 0 24 24">${icon}</svg>` }),
+      el("i", { style: { "--taste": color }, html: `<svg aria-hidden="true" viewBox="0 0 24 24">${icon}</svg>` }),
       label,
     ]),
     tasteIcon(...demand(judges, id)),
   ];
 }
 
-function judgeTable(judges) {
+function judgeTable(judges, genre) {
   const row = (label, cells, props = {}) => el("tr", props, [el("th", { scope: "row" }, label), ...cells]);
   return el("table", [
     el("thead", [el("tr", [el("td", "人気度"), ...judges.map(guest => el("th", { scope: "col", style: { "--judge-color": guest.color } }, [
@@ -89,7 +89,7 @@ function judgeTable(judges) {
         const level = likingOf(guest, id), score = preference(guest, id);
         const status = score > 1 ? "favorite" : score > 0 ? "liked" : score < 0 ? "low" : "even";
         return el("td", { dataset: { level } }, [tasteIcon(status, level)]);
-      }))),
+      }), id === genre ? { "aria-current": "true" } : {})),
     ]),
   ]);
 }
@@ -116,7 +116,7 @@ function guardRepeatTap(event) {
 function balanceHint(guest) {
   const split = (mix, points) => el("div", [mix, el("strong", points + "点")]);
   return el("section.sv-balance-hint", [
-    el("h3", [guest.alias + "の激辛採点", el("small", "100点満点")]),
+    el("h3", [guest.alias + "の激辛採点", el("small", "この1票だけ・100点満点")]),
     el("div.sv-balance-splits", [
       el("span", "配合"), split("2種を6gずつ", 60), split("7gと5g", 18), split("それ以外", 0),
     ]),
@@ -138,18 +138,54 @@ function balanceHint(guest) {
 }
 
 /** 審査員データの札を開く。closed は閉じるまで待つ約束、working は作業中（作業台を止めている）。 */
-export function openJudgeSheet(rival, { working = false } = {}) {
-  const close = el("button.sv-judges-close", { type: "button", text: working ? "作業に戻る" : "閉じる" });
-  const dialog = el("dialog.sv-judges-sheet", { "aria-label": rival.shop + "の審査員データ" }, [el("div", [
+export function openJudgeSheet(rival, { working = false, maker, genre } = {}) {
+  return judgeDialog(rival.shop + "の審査員データ", [
     el("header", [
       el("h2", "審査員データ"),
       working ? el("b", "一時停止中") : el("span", rival.id === FINAL.id ? "FINAL　" + rival.shop : rival.shop),
     ]),
     rival.seat === "balance" && balanceHint(rival.judges[1]),
-    judgeTable(rival.judges),
+    judgeTable(rival.judges, genre),
     el("div.sv-taste-key", [
-      ["favorite", "大好き"], ["liked", "好き"], ["even", "ふつう"], ["low", "苦手"], ["hot", "大人気"],
+      ["hot", "大人気"], ["favorite", "大好き"], ["liked", "好き"],
+      ["even", "ふつう"], ["mixed", "賛否"], ["low", "苦手"],
     ].map(([status, label]) => el("span", [tasteIcon(status, label), label]))),
+    maker,
+  ], working);
+}
+
+export function openBalanceSheet(guest, table, matches) {
+  const title = matches ? "採点内訳" : "採点合計";
+  return judgeDialog("半分先生の" + title, [
+    el("header", [el("h2", title), el("span", "半分先生")]),
+    matches && balanceHint(guest),
+    table,
+    el("div.sv-dr-rounding", matches ? "各項目は概算。合計は端数を含めて四捨五入"
+      : "この端末の計算と異なるため、対戦で確定した合計だけを表示しています。"),
+  ]);
+}
+
+// アプリの上下バーや安全域で、同じ画面高でも札に使える高さが違う。
+// 通常の余白で収まらないときだけ詰め、まだ足りなければ顔を席名の横に置く。
+function fitJudgeTable(dialog) {
+  const viewport = window.visualViewport ?? window;
+  const fit = () => {
+    if (!dialog.open) return;
+    delete dialog.dataset.fit;
+    if (dialog.scrollHeight <= dialog.clientHeight) return;
+    dialog.dataset.fit = "tight";
+    if (dialog.scrollHeight > dialog.clientHeight) dialog.dataset.fit = "short";
+  };
+  fit();
+  if (document.fonts.status === "loading") document.fonts.ready.then(fit);
+  viewport.addEventListener("resize", fit);
+  dialog.addEventListener("close", () => viewport.removeEventListener("resize", fit), { once: true });
+}
+
+export function judgeDialog(label, content, working = false) {
+  const close = el("button.sv-judges-close", { type: "button", text: working ? "作業に戻る" : "閉じる" });
+  const dialog = el("dialog.sv-judges-sheet", { "aria-label": label }, [el("div", [
+    ...content,
     el("footer", [close]),
   ])]);
   // 札の外を押しても閉じる。中を押した分は通さない。
@@ -168,6 +204,7 @@ export function openJudgeSheet(rival, { working = false } = {}) {
   }, { once: true }));
   document.body.append(dialog);
   dialog.showModal();
+  if (dialog.querySelector(".sv-balance-hint + table")) fitJudgeTable(dialog);
   close.focus({ preventScroll: true });
   return { closed, close: () => dialog.close() };
 }

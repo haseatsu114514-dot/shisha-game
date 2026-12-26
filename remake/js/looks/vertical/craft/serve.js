@@ -17,8 +17,9 @@ export function prepareServing(cs) {
   const equipment = servingGear(name, cs);
   const { model, body, bowl, hms } = servingModel(name, equipment);
   finishRig(body, name, equippedSkin(state, "rig"));
-  if (name !== "c_station") colorHose(body, name, equippedSkin(state, "hose"));
-  mountDeskMouthpiece(body, name, equippedSkin(state, "mouthpiece"), equippedHandleSkin(state));
+  if (name !== "c_station") colorHose(body, name, cs.duelTools?.hose ?? equippedSkin(state, "hose"));
+  mountDeskMouthpiece(body, name, cs.duelTools?.mouthpiece ?? equippedSkin(state, "mouthpiece"),
+    cs.duelTools ? null : equippedHandleSkin(state));
   // 台を置いた瞬間の水面。ガラスの内側だけに、減衰する反射の輪を重ねる。
   if (motionOK()) {
     const surface = el("i.vtc-serve-water", { "aria-hidden": "true", style: {

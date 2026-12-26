@@ -201,7 +201,9 @@ export function createTitleScene(frame) {
       frame.over.append(root);
       frame.over.hidden = false;
       clearTimeout(entryTimer);
-      root.classList.remove("vt-tt-enter", "vt-tt-ready"); void root.offsetWidth;
+      const replay = root.classList.contains("vt-tt-enter");
+      root.classList.remove("vt-tt-enter", "vt-tt-ready");
+      if (replay) void root.offsetWidth;
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !document.body?.classList.contains("reduce-shake")) {
         root.classList.add("vt-tt-enter");
         entryTimer = setTimeout(skipEntry, 1150);

@@ -221,7 +221,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
   assert.equal(played.at(-1), "ch5_chain_mashiro_handle_2");
   assert.deepEqual([state.money, state.stamina], [50000, 100]);
 
-  // RMC05: 第3章で着地しなかったましろは、「ましろちゃんと話す」で問い→締めくくり→休日のお茶（告白）を一本ずつ読む。
+  // RMC05: 第3章で着地しなかったましろは、mukai の「ましろと話す」で問い→締めくくり→休日のお茶（告白）を一本ずつ読む。
   // 判定そのもの（第5章の問い・締めくくり・告白の条件）は affinity_stages.mjs が本物の bonds.js・romance.js で確かめる。
   {
     const due = { question: true, finale: false, eligible: false };
@@ -261,7 +261,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
     state.lovers.push("mashiro"); // 返事（付き合う）は会話の入口の処理が記録する
     assert.equal(tokyo.ns.mashiroBondDue(), null);
     assert.equal(state.flags._ch5_tokyo_talks?.ch5_tokyo_mashiro, undefined, "小会話の巡回は進めない");
-    assert.deepEqual([state.money, state.stamina, affinity.mashiro - love], [50000, 70, 15], "体力と好感度は、ましろちゃんと話す時と同じ");
+    assert.deepEqual([state.money, state.stamina, affinity.mashiro - love], [50000, 70, 15], "体力と好感度は、ましろと話す時と同じ");
     // 第5章以外・会っていない時は出さない
     state.lovers.length = 0; state.met.mashiro = false;
     assert.equal(tokyo.ns.mashiroBondDue(), null);

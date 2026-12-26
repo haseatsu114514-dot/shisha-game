@@ -193,8 +193,8 @@ export const SAKURAI = Object.freeze({
   ]),
   /** ライバルの出来。準備の回は CH1_RIVALS の穴あけ・炭焼き。提供は三人ほぼ並び、最後の調整は、なるが崩れず、みんとが攻めてくる。 */
   rivals: Object.freeze({
-    serve: Object.freeze({ naru: 85, adam: 84.3, minto: 84.7 }),
-    care1: Object.freeze({ naru: 96, adam: 92, minto: 93 }),
+    serve: Object.freeze({ naru: 85, adam: 84.3, minto: 83.7 }),
+    care1: Object.freeze({ naru: 96, adam: 92, minto: 92.5 }),
     care2: Object.freeze({ naru: 97, adam: 91, minto: 98 }),
   }),
 });

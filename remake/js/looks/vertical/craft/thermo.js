@@ -167,7 +167,8 @@ export function createThermo(icon) {
     const goals = (spec.marks || []).map(({ count, temp: to, hurts }) => ({
       count, hurts, at: position(Math.min(1, to)), on: target !== null && Math.abs(to - target) < .0026,
     }));
-    const shift = spreadMarks(goals, scale.clientHeight, root.clientWidth / 5.8);
+    // 配合など目盛りの数字がない工程では、配置のための実寸計測を省く。
+    const shift = goals.length ? spreadMarks(goals, scale.clientHeight, root.clientWidth / 5.8) : [];
     marks.replaceChildren(...goals.map(({ count, hurts, at, on }, i) => el("i", {
       style: { bottom: at * 100 + "%" }, dataset: { count, on: String(on), ...(hurts ? { risk: "" } : {}) },
     }, [el("b", { text: String(count), style: { transform: shift[i] ? `translateY(${-shift[i]}px)` : "" } })])));

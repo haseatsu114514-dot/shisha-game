@@ -362,7 +362,8 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       "青い的をタップ",
       `<div class="choices">${targets.join("")}</div>
       <p>残り ${state.remaining} 回　中心 <b>8点</b> ・ 外側 <b>7点</b><br>
-      ほかは0点。${state.mustRow ? "追加分は反対の高さだけ。" : "当てた段は左右とも閉鎖。"}</p>`,
+      ほかは0点。針も少し速くなる。<br>
+      ${state.mustRow ? "追加分は反対の高さだけ。" : "当てた段は左右とも閉鎖。"}</p>`,
       '<button class="action" data-kill="">宣言しない</button>'
     );
   }

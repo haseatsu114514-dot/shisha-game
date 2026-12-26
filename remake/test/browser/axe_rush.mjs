@@ -190,40 +190,41 @@ async function timedGame(page, mode = 'practice', open = () => enter(page, 'hiyo
     await press();
     const hand = field.locator('.hand');
     const grip = hand.locator('canvas.grip');
+    const reach = hand.locator('canvas.reach');
     const release = hand.locator('canvas.release');
     const throws = await field.getAttribute('data-player-throws');
     const handCenter = () => hand.evaluate(el => {
       const box = el.getBoundingClientRect();
       return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
     });
-    const { width } = await field.boundingBox();
+    const { x: left, width } = await field.boundingBox();
+    await assertDrawn(reach);
+    assert(await grip.isHidden());
     const ready = await handCenter();
     await press();
-    await page.clock.runFor(90);
     await assertDrawn(grip);
-    assert(await release.isHidden());
-    const back = await handCenter();
-    assert(back.x > ready.x, 'the axe draws back over the right shoulder');
-    await page.clock.runFor(76);
+    assert(await reach.isHidden(), 'the open hand closes on the handle in the first frame');
+    await page.clock.runFor(112);
     assert(await grip.isVisible());
     assert(await release.isHidden());
     const top = await handCenter();
-    const board = await field.locator('.board').boundingBox();
-    assert(top.y < back.y && top.y < board.y + board.height / 2 - width * .1, 'the hand lifts above the target');
-    await page.clock.runFor(106);
+    assert(top.x > left + width * .75 && top.y < ready.y - width * .5, 'the axe goes back over the right shoulder');
+    await page.clock.runFor(32);
     assert(await grip.isVisible());
     assert(await release.isHidden());
-    assert((await handCenter()).y > top.y + width * .08, 'the hand drives down while gripping the axe');
-    await page.clock.runFor(48);
+    const chop = await handCenter();
+    assert(chop.x < top.x - width * .05 && chop.y > top.y + width * .03, 'the hand swings over and down while gripping the axe');
+    await page.clock.runFor(32);
     await assertDrawn(release);
     assert(await grip.isHidden());
     await assertDrawn(field.locator('.board canvas + canvas'));
     const open = await handCenter();
+    assert(open.y > top.y + width * .2, 'the hand opens on the way down');
     await page.clock.runFor(64);
     assert(await release.isVisible());
-    assert((await handCenter()).y > open.y + width * .1, 'the open hand follows through downwards');
+    assert((await handCenter()).y > open.y + width * .5, 'the open hand follows through downwards');
     assert.equal(await field.getAttribute('data-player-throws'), throws);
-    await page.clock.runFor(1266);
+    await page.clock.runFor(1274);
     assert.equal(await field.getAttribute('data-phase'), 'result');
     assert(await release.isHidden());
   }
@@ -340,9 +341,11 @@ await suite('axe-rush', async check => {
       await stanceAt(page, { touch: true });
       await phase(page, 'power');
       const cue = root(page).locator('.swipe-cue');
+      const reach = root(page).locator('.hand canvas.reach');
       const grip = root(page).locator('.hand canvas.grip');
-      await assertDrawn(grip);
-      const ready = await grip.boundingBox();
+      await assertDrawn(reach);
+      assert(await grip.isHidden());
+      const ready = await reach.boundingBox();
       assert(ready && ready.height > 0 && ready.y < viewport.height);
       const rest = await handle(page).boundingBox();
       assert.match(await handle(page).innerText(), /上へスワイプして投げる/);
@@ -359,12 +362,15 @@ await suite('axe-rush', async check => {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ ...at, y: at.y - 60 }] });
         assert.equal(await root(page).getAttribute('data-pulling'), 'true');
         assert.equal(await cue.innerText(), '離して投げる');
+        await assertDrawn(grip);
+        assert(await reach.isHidden(), 'the touch closes the hand on the handle');
         assert((await grip.boundingBox()).y < ready.y - 10, 'the hand rises with the swipe');
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
       } finally { await cdp.detach(); }
       assert.equal(await root(page).getAttribute('data-pulling'), 'false');
       assert.equal(await cue.innerText(), '照準固定');
-      assert(Math.abs((await grip.boundingBox()).y - ready.y) <= 1, 'the hand returns on touchCancel');
+      assert(await grip.isHidden());
+      assert(Math.abs((await reach.boundingBox()).y - ready.y) <= 1, 'the open hand returns on touchCancel');
       assert(Math.abs((await handle(page).boundingBox()).y - rest.y) <= 1, 'a cancelled swipe keeps the control in its original position');
       assert.equal(await root(page).getAttribute('data-player-throws'), '0');
       await flickFromHandle(page, { touch: true, rise: 65, duration: 1100 });
@@ -431,6 +437,7 @@ await suite('axe-rush', async check => {
     await throwAt(900, 900);
     await checkOpponentTurn(page, 'maki');
     // 同じキルショットでも、外側の7点では静かに、中心の8点だけ二人が反応する。
+    // 青を宣言した投げは針が1.2倍速い（一往復3.6秒→3.0秒）ので、止める時刻も早い。
     await act('call');
     await page.locator('[data-kill="upper-left"]').tap();
     const cue = field.locator('.board .declaration[data-kill-id="upper-left"]');
@@ -439,7 +446,7 @@ await suite('axe-rush', async check => {
     await page.clock.runFor(1200);
     assert.equal(await cue.count(), 0);
     assert.equal(await field.getAttribute('data-called'), 'upper-left');
-    await throwAt(486, 400);
+    await throwAt(405, 333);
     assert.equal(await field.getAttribute('data-outcome'), 'killshot');
     assert.equal(Number(await field.locator('.total strong').textContent()), 13);
     await assertReaction(field, 'maki', 'player', 7);
@@ -447,7 +454,7 @@ await suite('axe-rush', async check => {
     assert.equal(await field.getAttribute('data-phase'), 'choice');
     await act('call');
     await page.locator('[data-kill="lower-right"]').tap();
-    await throwAt(1337, 1400);
+    await throwAt(1114, 1167);
     assert.equal(await field.getAttribute('data-outcome'), 'killshot');
     assert.equal(Number(await field.locator('.total strong').textContent()), 21);
     await assertReaction(field, 'maki', 'player', 8);
@@ -493,11 +500,11 @@ await suite('axe-rush', async check => {
 
   await check('killshot-combo-and-confirm', async page => {
     const { act, press, throwAt } = await timedGame(page);
-    // 本物の針を止め、左上の青 → ブル → 右下の青と投げる。
+    // 本物の針を止め、左上の青 → ブル → 右下の青と投げる。青は針が1.2倍速い。
     for (const [target, x, y, label] of [
-      ['upper-left', 463, 400, 'KILL SHOT +8'],
+      ['upper-left', 386, 333, 'KILL SHOT +8'],
       [null, 900, 900, 'BULL +6 2 COMBO'],
-      ['lower-right', 1337, 1400, 'KILL SHOT +8 3 COMBO'],
+      ['lower-right', 1114, 1167, 'KILL SHOT +8 3 COMBO'],
     ]) {
       if (target) {
         await act('call');

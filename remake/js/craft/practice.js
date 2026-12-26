@@ -31,20 +31,20 @@ function practiceCareReview(cs, round) {
 }
 
 // 日常の一台勝負と水煙VSが同じ手順で提供する。調整・練習の記録は呼び出し側だけで行う。
-export async function makeToServing(cs, { adjustments = false, checkCurrent = () => {}, onStep, review } = {}) {
+export async function makeToServing(cs, { adjustments = false, checkCurrent = () => {}, onStep, review, signal } = {}) {
   openBench(cs, { steps: adjustments ? CRAFT_STEPS : CRAFT_STEPS.filter(([id]) => !id.startsWith("care")) });
   await waitBenchReady(cs);
   checkCurrent();
   await stepSetup(cs);
   checkCurrent();
-  await stepWater(cs);
+  await stepWater(cs, signal);
   checkCurrent();
-  const confirmed = await stepMix(cs);
+  const confirmed = await stepMix(cs, signal);
   checkCurrent();
   if (confirmed === false) return false;
   if (cs.practiceSpent) notifyPracticeLemon(state, cs.practiceSpent.own);
   onStep?.("mix", cs);
-  await stepPack(cs);
+  await stepPack(cs, signal);
   checkCurrent();
   await runHoles(cs);
   checkCurrent();

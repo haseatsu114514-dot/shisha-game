@@ -776,7 +776,8 @@ async function takeAction() {
   // 廃止前の rest:practice も通常の帰宅として扱う（#783）。
   const [baseId, mode] = String(spotId).split(":");
   // 縦の通常入店は客席へ。仕事ボタンのない旧舞台は従来の店内選択を残す。
-  const work = mode === "work" ? true : mode === "customer" ? false : undefined;
+  // 「side」は、行動を使わない寄り道（mukai の裏口のてつこ）。
+  const work = mode === "work" ? true : mode === "customer" ? false : mode === "side" ? "side" : undefined;
   const spot = chapterDef.spotById?.(baseId) || spotById(baseId);
   if (!spot) throw new Error(`行き先が見つかりません: ${spotId}`);
   const blocked = visitBlock(spot);

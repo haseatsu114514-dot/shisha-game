@@ -310,7 +310,7 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
   return { root, result, stop, cancel, confirm: finish, get seconds() { return seconds(); }, get spilled() { return spilled; } };
 }
 
-export async function stepWater(cs) {
+export async function stepWater(cs, signal) {
   const direct = portraitOnly();
   if (!direct) ensureStyle();
   const ownerState = state;
@@ -345,7 +345,7 @@ export async function stepWater(cs) {
     cs.waterRankPreview = { ...reading, progress };
     refreshBench();
   };
-  view = mountWater(panel, { quantity, coached, lightLesson, direct, isCurrent: () => state === ownerState && !!benchRoot(cs), onLevel(q) {
+  view = mountWater(panel, { signal, quantity, coached, lightLesson, direct, isCurrent: () => state === ownerState && !!benchRoot(cs), onLevel(q) {
     level = q;
     preview();
   } });

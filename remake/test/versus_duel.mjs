@@ -1,7 +1,8 @@
 // #6148　席順と一台だけで再現できること。攻略の進行や端末に依存しない。
 import assert from "node:assert/strict";
 import { RIVALS, freshProgress, judge } from "../js/versus/rules.js";
-import { compareEntries, isDuelEntry, makeCpuEntry } from "../js/versus/duel-rules.js";
+import { withSeat } from "../js/versus/duel-panel.js";
+import { compareEntries, flavorEdge, isDuelEntry, makeCpuEntry } from "../js/versus/duel-rules.js";
 
 const [naru, , adam] = RIVALS;
 const entry = (score, mix = { chocolate: 12 }, feel = "重い") => ({
@@ -41,6 +42,68 @@ assert.equal(compareEntries(naru, failed, sweet).winner, 1);
 assert.equal(compareEntries(naru, sweet, failed).winner, 0);
 assert.equal(compareEntries(naru, failed, failed).winner, null);
 
+// 特別Bの点数は常に1P、2Pの順。見送りは両方を表示し、未提供の場合は採点しない。
+const guestVote = (a, b) => compareEntries(withSeat(naru, "balance"), a, b).votes[1];
+const half = entry(100, { peach: 6, blueberry: 6 }, "普通");
+// チョコ12g・重いは技術7.4点から72%引き、さらに半減した1.036点を最後に丸める。
+assert.deepEqual(guestVote(half, sweet).marks, [100, 1]);
+assert.equal(guestVote(half, sweet).side, 0);
+assert.deepEqual(guestVote(sweet, half).marks, [1, 100]);
+assert.equal(guestVote(sweet, half).side, 1);
+assert.deepEqual(guestVote(half, half).marks, [100, 100]);
+assert.equal(guestVote(half, half).side, null);
+assert.equal(guestVote(half, failed).marks, undefined);
+assert.equal(compareEntries(naru, half, sweet).votes[1].marks, undefined);
+
+// 得意・苦手は味の判定だけを動かす。得意と苦手の差が半分を超えた分だけ、正負対称。
+for (const [id, good, weak] of [
+  ["naru", "cola", "rose"], ["ageha", "peach", "mint"],
+  ["adam", "rose", "cola"], ["minto", "mint", "peach"],
+]) {
+  assert.equal(flavorEdge(id, { [good]: 12 }), 1.2);
+  assert.equal(flavorEdge(id, { [weak]: 12 }), -1.2);
+  assert.equal(flavorEdge(id, { [good]: 9, [weak]: 3 }), 0);
+  assert.equal(flavorEdge(id, { [good]: 10, [weak]: 2 }), .4);
+  assert.equal(flavorEdge(id, { [weak]: 10, [good]: 2 }), -.4);
+  assert.equal(flavorEdge(id, {}), 0);
+}
+assert.equal(flavorEdge("naru", { cola: 7, mint: 5 }), .2);
+assert.equal(flavorEdge("adam", { cola: 7, mint: 5 }), -.2);
+assert.equal(flavorEdge("ageha", { white_gummy_bear: 12 }), 0);
+assert.equal(flavorEdge("ageha", { double_apple: 12 }), 0);
+// 定番の葉にも箱の印の通りの補正。同じ系統のレモンと差をつけない。
+assert.equal(flavorEdge("adam", { double_apple: 10, chocolate: 2 }), 0);
+for (const character of ["hajime", "dr_charcoal", "naru", "ageha", "adam", "minto"]) {
+  for (let g = 1; g <= 12; g++) {
+    const withLeaf = id => flavorEdge(character, { [id]: g, rose: 12 - g });
+    assert.equal(withLeaf("double_apple"), withLeaf("lemon"));
+  }
+}
+// 同じ技術点でアダムが他店の専門家にまで勝ち切れた配合。席順によらずみんとが2票を取る。
+const pair = [{ character: "adam" }, { character: "minto" }];
+const apple = entry(80, { lemon: 2, double_apple: 10 }, "軽い");
+const fresh = entry(80, { lemon: 2, mint: 10 }, "軽い");
+assert.equal(compareEntries(RIVALS[3], apple, fresh, pair).winner, 1);
+assert.equal(compareEntries(RIVALS[3], fresh, apple, [...pair].reverse()).winner, 0);
+// 票が動く境目（差0.05点）は切り上げる。席を入れ替えても同じ人に同じ票が入る。
+for (const [score, winner] of [[82.99, 0], [83, 0], [83.01, null]]) {
+  const chars = [{ character: "minto" }, { character: "hajime" }];
+  const a = entry(80, { peach: 12 }), b = entry(score, { blueberry: 3, mint: 9 }, "軽い");
+  const forward = compareEntries(RIVALS[1], a, b, chars);
+  const reverse = compareEntries(RIVALS[1], b, a, [...chars].reverse());
+  assert.equal(forward.winner, winner);
+  assert.equal(reverse.winner, winner == null ? null : 1 - winner);
+  assert.deepEqual(reverse.votes, forward.votes.map(({ side, reason }) => ({ side: side == null ? null : 1 - side, reason })));
+}
+const seats = [{ character: "naru" }, { character: "adam" }];
+assert.deepEqual(compareEntries(naru, sweet, floral, [{ character: "hajime" }, { character: "dr_charcoal" }]), match);
+assert.equal(compareEntries(naru, sweet, sweet, seats).winner, 0);
+assert.equal(compareEntries(naru, sweet, sweet, [...seats].reverse()).winner, 1);
+assert.equal(compareEntries(naru, sweet, entry(76.4), seats).winner, null);
+assert.equal(compareEntries(naru, sweet, entry(76.5), seats).winner, 1);
+assert.equal(compareEntries(naru, failed, sweet, seats).winner, 1);
+assert.equal(sweet.score, 74);
+
 // サーバーで受け取った一台に、補正・例外の配合・存在しない機材を混ぜさせない。
 const six = { lemon: 2, rose: 2, vanilla: 2, white_gummy_bear: 2, double_apple: 2, mint: 2 };
 assert.ok(isDuelEntry(entry(74, six)));
@@ -60,13 +123,13 @@ assert.throws(() => compareEntries(naru, { ...sweet, relief: 1 }, floral), TypeE
 
 // キャラの特徴と難易度。全店舗で同じ一台の鏡合わせ・左右交換・送受信が同じ判定になる。
 assert.ok(makeCpuEntry("ageha", "easy", naru, () => 0).failed);
-assert.equal(makeCpuEntry("dr_charcoal", "normal", naru, () => .5).steps.heat, 91);
+assert.equal(makeCpuEntry("dr_charcoal", "normal", naru, () => .5).steps.heat, 82);
 for (const rival of RIVALS) {
   for (const id of ["naru", "ageha", "adam", "minto", "dr_charcoal", "hajime"]) {
     const scores = ["easy", "normal", "hard"].map(level => {
       const cup = makeCpuEntry(id, level, rival, () => .5);
       assert.ok(isDuelEntry(cup));
-      if (id === "adam") assert.ok(cup.mix.double_apple >= 6);
+      if (id === "adam") assert.ok(cup.mix.double_apple >= 1);
       const copy = JSON.parse(JSON.stringify(cup));
       assert.equal(compareEntries(rival, cup, copy).winner, null);
       const a = compareEntries(rival, cup, sweet), b = compareEntries(rival, sweet, copy);

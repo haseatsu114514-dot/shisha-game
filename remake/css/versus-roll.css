@@ -1,0 +1,78 @@
+/* 水煙VSのスタッフロール（js/versus/staff-roll.js）。上に勝利のスチル、下の暗がりを文字が流れる。 */
+#versus section.sv-roll {
+  /* 狭い画面では全体が縮む（versus.css）ので、縮んだ後の大きさで読める字と押せる大きさを保つ。 */
+  --roll-label: calc(12px / var(--sv-scale, 1));
+  --roll-key: calc(44px / var(--sv-scale, 1));
+  position: relative;
+  display: block;
+  padding: 0;
+  background: #120a1e;
+  overflow: hidden;
+}
+.sv-roll-stills { position: absolute; inset: 0 0 auto; height: 66cqh; }
+/* 下の暗がりへ溶かす。まとめて包む側に掛けると、縮小表示の時に枠の端へ絵の色が細く残る。 */
+.sv-roll-stills > img { mask-image: linear-gradient(#000 54%, transparent 97%); }
+.sv-roll-stills > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  opacity: 0;
+  transition: opacity 1.2s;
+}
+.sv-roll-stills > .now { opacity: 1; }
+.sv-roll-stills > div { display: grid; place-items: center; background: radial-gradient(circle at 50% 46%, #6a35a8, transparent 68%); }
+.sv-roll-stills > div img { width: 74%; }
+/* 閉店後の店は、端から端までゆっくり見渡す。 */
+.sv-roll-stills > [data-still="tonari"] { width: auto; max-width: none; filter: brightness(.8); }
+.sv-roll-view {
+  position: absolute;
+  inset: 47cqh 0 0;
+  container-type: size;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 22%, #000 90%, transparent);
+}
+.sv-roll-track { display: grid; padding-inline: 3cqw; font-weight: 500; }
+.sv-roll-track > div { display: grid; justify-items: center; margin-bottom: 4em; }
+.sv-roll :is(h2, h3, dl, dd) { margin: 0; }
+.sv-roll h2 { font: 700 8.6cqw/1.35 "Suien Reel", var(--font); letter-spacing: .08em; text-shadow: 0 2px 8px #120a1e; }
+.sv-roll-head h2 { font-size: 6.4cqw; }
+.sv-roll small { font: italic 900 4.6cqw/1.3 "Suien Poster", var(--font); letter-spacing: .1em; color: var(--accent, var(--yellow)); }
+.sv-roll-sign { display: flex; align-items: center; gap: .4em; font-weight: 900; font-size: 4.6cqw; letter-spacing: .06em; }
+.sv-roll-sign img { width: 1.7em; height: 1.7em; object-fit: contain; }
+.sv-roll-alias { font-size: max(var(--roll-label), 3.4cqw); color: var(--accent, #e8d6bd); }
+.sv-roll dl { display: grid; gap: .5em; margin-top: 1.3em; font-size: max(var(--roll-label), 3.55cqw); }
+.sv-roll dl > div { display: grid; grid-template-columns: 6em 13.2em; gap: .9em; white-space: nowrap; }
+.sv-roll dt { text-align: right; color: var(--accent, #e8d6bd); }
+.sv-roll dd { text-align: left; }
+.sv-roll h3 { font-size: max(var(--roll-label), 3.6cqw); letter-spacing: .2em; color: var(--yellow); margin-bottom: .7em; }
+.sv-roll-credit p { font-size: max(var(--roll-label), 3.5cqw); line-height: 1.8; }
+.sv-roll-credit strong { margin-top: .3em; font: 700 7.6cqw/1.4 "Suien Reel", var(--font); letter-spacing: .14em; }
+.sv-roll-notes p { font-size: max(var(--roll-label), 3.3cqw); line-height: 1.75; text-wrap: balance; color: #eadff2; }
+.sv-roll-track > .sv-roll-end { height: 100cqh; margin: 0; align-content: center; gap: 2cqh; }
+.sv-roll-end h2 { font-size: 5cqw; letter-spacing: .03em; }
+.sv-roll-end img { width: 46%; }
+.sv-roll-end p { font-size: max(var(--roll-label), 3.7cqw); }
+#versus .sv-roll-end .sv-go { width: 86%; min-height: var(--roll-key); margin-top: 1cqh; }
+#versus .sv-roll > .sv-film-skip {
+  position: absolute;
+  top: max(1.2cqh, var(--sv-safe-t));
+  right: 4.5cqw;
+  min-height: var(--roll-key);
+  font-size: max(var(--roll-label), 3.6cqw);
+}
+/* 流し終えたら、戻るボタンだけを残す。 */
+#versus .sv-roll[data-ended] > .sv-film-skip { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .sv-roll-stills > .now:not([data-still="title"], [data-still="tonari"]) { animation: sv-roll-near 9s linear both; }
+  .sv-roll-stills > .now[data-still="tonari"] { animation: sv-roll-look 34s ease-in-out both; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sv-roll-view { overflow-y: auto; overscroll-behavior: contain; }
+  .sv-roll-track { padding-top: 12cqh; }
+  .sv-roll-stills > * { transition: none; }
+}
+@keyframes sv-roll-near { to { transform: scale(1.055); } }
+@keyframes sv-roll-look { to { transform: translateX(calc(100cqw - 100%)); } }

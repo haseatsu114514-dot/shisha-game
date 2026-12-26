@@ -7,6 +7,7 @@
 - 参照：`assets/backgrounds/bg_yuzugaya_c_station.webp`（#921採用済み）。
 - [無加工原画](c-station-source.png)：image_gen、1672×941、RGB、2026-10-26 JST。[生成指示](prompt.txt)。外部素材・実在ロゴなし。
 - 本編：`assets/backgrounds/bg_yuzugaya_c_station_night.webp`、1280×720、WebP quality 92。原画をLanczosで縮小して変換。新規PNGの一覧再生成はせず、ネイティブWebP名のみmanifestのbackgroundsへ追加し、既存目録を保持。
+- 2026-12-26：棚の4台だけを採用済みのC.STATIONの台へ描き直した（[記録](../../backgrounds/yuzugaya-c-station-rigs-20261226/GENERATION.md)）。この原画は描き直す前のもの。
 - 接続：`CITY_BACKGROUNDS.c_station_night` → `C_STATION_TASTING_BG` → DAY9。旧イベントID・保存フラグ・報酬は維持。
 
 制作前の構成：人物なし／使用中の台なし／背面の未使用展示機材は参照のまま／HMD・炭・ホース・吸い口の追加なし／同じ客席から右の駅前高架を見る夜の構図。青緑のソファ、木材、曲線カウンター、黒い天井、暖色の照明を維持。

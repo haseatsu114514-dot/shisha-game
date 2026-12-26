@@ -44,10 +44,10 @@ async function feature(page, closeTest, { level = 1 } = {}) {
   assert.equal(await card.getAttribute("data-level"), String(level));
   const text = await card.innerText(), all = await card.textContent();
   if (level === 1) {
-    // 買ったばかり: 強さは「だいたい」の幅、熱の合わせ方・適温幅・温度帯・持ちはまだ分からない
+    // 使い始めの葉: 強さは「だいたい」の幅、熱の合わせ方・適温幅・温度帯・持ちはまだ分からない
     assert(bars.every(bar => /^.+：\d+(\.\d)?〜\d+(\.\d)? \/ 10（だいたい）$/.test(bar.text)), "New leaves show rough ranges, not exact strengths");
     assert.equal(await card.locator(".flavor-axes.is-rough").count(), 1);
-    assert.match(text, /買ったばかり/);
+    assert.match(text, /使い始めの葉/);
     assert.match(await card.locator('[data-test="flavor-heat-note"]').innerText(), /まだ分からない/);
     assert.match(await card.locator('[data-test="flavor-next"]').innerText(), /熟練度★2で：熱の合わせ方が分かる/);
     assert.match(all, /適温幅：熟練度★3で分かる/);

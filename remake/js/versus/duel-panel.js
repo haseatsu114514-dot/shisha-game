@@ -36,7 +36,7 @@ export function withSeat(shop, seat) {
 }
 
 // 2系統の葉は半量ずつ。配合点と加点を合算し、味、吸い感の順に減点して最後に丸める。
-function assessBalance({ mix, feel, score }) {
+export function balanceParts({ mix, feel, score }) {
   const grams = Object.values(mix);
   const gap = grams.length === 2 ? Math.abs(grams[0] - 6) : Infinity;
   const symmetry = gap === 0 ? 60 : gap === 1 ? 18 : 0;
@@ -45,13 +45,14 @@ function assessBalance({ mix, feel, score }) {
     return sum + (tastes.includes("fruit") ? g / tastes.length : 0);
   }, 0);
   const preferred = feel === balance.feel;
-  const base = symmetry + 20 * fruit / 12 + (preferred ? 10 : 0) + score / 10;
+  const fruitPoints = 20 * fruit / 12, draw = preferred ? 10 : 0, technique = score / 10;
+  const base = symmetry + fruitPoints + draw + technique;
   const penalty = (12 - fruit) * balance.penaltyPerGram;
   const mark = Math.round(base * (100 - penalty) / 100 * (preferred ? 1 : .5));
-  return { mark, penalty, preferred, gap };
+  return { mark, penalty, preferred, gap, symmetry, fruit: fruitPoints, draw, technique };
 }
 
-export const balanceScore = entry => assessBalance(entry).mark;
+export const balanceScore = entry => balanceParts(entry).mark;
 
 function balanceComment({ mark, penalty, preferred, gap }) {
   if (mark >= 90) return "地球の傾きが直った";
@@ -63,7 +64,7 @@ function balanceComment({ mark, penalty, preferred, gap }) {
 }
 
 export function balanceVote(a, b) {
-  const left = assessBalance(a), right = assessBalance(b);
+  const left = balanceParts(a), right = balanceParts(b);
   const side = left.mark === right.mark ? null : left.mark > right.mark ? 0 : 1;
   const reason = side === null ? "天秤が動かん…" : balanceComment(side === 0 ? left : right);
   return { side, reason, marks: [left.mark, right.mark] };

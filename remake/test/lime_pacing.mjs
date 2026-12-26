@@ -464,7 +464,7 @@ for (const id of ["tsumugi", "minto"]) {
   dubai.flags._ch2_region = "dubai";
   lover(dubai, 44, "mashiro");
   const dubaiHint = relationshipStatus("mashiro").hint;
-  assert.match(dubaiHint, /東京のmukaiで「ましろちゃんと過ごす」を選べる/);
+  assert.match(dubaiHint, /東京のmukaiに入ると、二人の時間を過ごせる/);
   assert.ok(!dubaiHint.includes("配送便"), "ドバイ滞在中に配送便で東京へとは案内しない");
   // 第3章・東京で同日に過ごした後は、節目が残っていない時だけ「今日は一緒に過ごした」と案内する。
   const tokyo = core.newGame();
@@ -476,11 +476,11 @@ for (const id of ["tsumugi", "minto"]) {
   assert.match(relationshipStatus("mashiro").hint, /今日は一緒に過ごした。また別の日にmukaiで/);
   // #5622: Lv2の後編（lover_mashiro_lv2_b）だけ未読なら、当日まだ mukai で読めるため「また別の日」と案内しない。
   tokyo.loverEventsSeen = ["lover_mashiro_lv1", "lover_mashiro_lv2"];
-  assert.match(relationshipStatus("mashiro").hint, /mukaiの「ましろちゃんと過ごす」で、二人の時間を/);
+  assert.match(relationshipStatus("mashiro").hint, /mukaiに入ると、二人の時間を過ごせる/);
   assert.ok(!relationshipStatus("mashiro").hint.includes("また別の日"), "後編が未読の日は別の日と断定しない");
   // 節目が残っている日は、同日に過ごした後でも mukai の枠が開くため通常の案内を保つ。
   tokyo.loverEventsSeen = ["lover_mashiro_lv1"];
-  assert.match(relationshipStatus("mashiro").hint, /mukaiの「ましろちゃんと過ごす」で、二人の時間を/);
+  assert.match(relationshipStatus("mashiro").hint, /mukaiに入ると、二人の時間を過ごせる/);
   // クラウドの店名は句点ごと括ってから助詞をつなぐ。
   const home = core.newGame();
   Object.assign(home, { chapter: 5, phase: "daily", day: 71, slot: 0 });

@@ -99,7 +99,7 @@ const spot = fields => Object.freeze({ region: TOKYO, kind: "ch3_tokyo", ...fiel
 const visitBg = { mukai: "bg_mukai_shop", enmaku: "bg_yohaku_shop", steve: "bg_steve_shop", volk: "bg_volk_shop", park: "bg_tokyo_park" };
 export const CH3_TOKYO_SPOTS = Object.freeze([
   spot({ id: "ch3_tokyo_mukai", place: "mukai", label: "mukai", area: "高架下の商店街", x: 29.6, y: 62.7, theme: "baito", glyph: "店",
-    face: "mukai_master", teacher: "mashiro", preview: "bg_mukai_shop", desc: "客席で一服したり、ましろちゃんと過ごしたりできる。帰りに裏口のてつこにも会える。" }),
+    face: "mukai_master", teacher: "mashiro", preview: "bg_mukai_shop", desc: "客席で一服したり、ましろと過ごしたりできる。帰りに裏口のてつこにも会える。" }),
   // 東京のライバルの店の定休日（day % 7。2026-11-28 オーナー「東京やドバイの店にも定休日を作って」）。mukai は働いている店なので休まない
   spot({ id: "ch3_tokyo_enmaku", place: "enmaku", label: "煙幕", area: "洞吹の店", x: 45.3, y: 49.7, theme: "rival", glyph: "煙", closedOn: 3,
     face: "ayatori", teacher: "ayatori", freshnessKey: "ayatori", preview: "bg_yohaku_shop", fee: TOKYO_VISIT_COST, desc: "洞吹の店。お茶と、ノートの続き。", met: "ayatori" }),
@@ -159,7 +159,8 @@ export function chapterThreeTokyoSpots() {
     if (entry.place === "shrine") return canReflect(state);
     if (entry.place === "club") return night;
     return true;
-  }).map(entry => entry.place === "mukai" && outingById("mukai_help") ? { ...entry, workShift: { ...mukaiWorkShift(), expKey: MUKAI_SHIFT_EXP.key } }
+  }).map(entry => entry.place === "mukai" && outingById("mukai_help") ? { ...entry, sideVisit: tetsukoDropIn(state),
+    workShift: { ...mukaiWorkShift(), expKey: MUKAI_SHIFT_EXP.key } }
     : entry.place === "kumogama" && kilnPiece(state) ? { ...entry, kind: "shop", noTime: true } : entry);
 }
 
@@ -616,10 +617,14 @@ async function readRivalFinale(who, place, staminaGuard, owner) {
   return { used: true, exerted: true, exp: personExp(who) };
 }
 
-/** 通常入店は客席・ましろちゃんとの時間・作業台など。地図で仕事を選べない旧入口だけ、店内でもシフトを選ぶ。 */
+/**
+ * 客として入った時: ましろとの場面があればそれが客席での一服を兼ねる。ほかに選ぶ物が無ければ聞かずに始める（2026-12-26 オーナー
+ * 「ましろとはなすのも客席で一服すると同じでいい　特別に何しようとか無くても」）。寄り道・作業台などが重なる日だけ選ぶ。
+ * てつこは地図の札のボタンから。地図で仕事を選べない旧入口だけ、店内でシフトとてつこも選ぶ。
+ */
 async function chooseMukai(owner, customer) {
   // 恋人のましろとは、節目が無い日も一日に一度いっしょに過ごせる（BLC03・chapters/mashiro-time.js）。
-  // 締めくくりを友人として迎えた後は、♥5後の場面を「ましろちゃんと話す」で読む（#3693。5本の後は短い汎用）。
+  // 締めくくりを友人として迎えた後は、♥5後の場面を「ましろと話す」で読む（#3693。5本の後は短い汎用）。
   const loverReady = await prepareLoverMilestones(["mashiro"]);
   if (state !== owner) return null;
   if (!loverReady && owner.lovers?.includes("mashiro")) toast("恋人の会話を読み込めませんでした。もう一度お試しください");
@@ -629,8 +634,8 @@ async function chooseMukai(owner, customer) {
   const outings = outingsAt("mukai").filter(outing => !customer || outing.id !== "mukai_help");
   const trials = availableChapterThreeTrials(state);
   const options = [
-    ...(bond ? [{ label: bond === "lover" ? "ましろちゃんと過ごす（恋人）" : ["question", "after"].includes(bond) ? "ましろちゃんと話す" : "ましろちゃんに呼ばれる", value: `bond:${bond}` }] : []),
-    ...(customer ? [MUKAI_SEAT] : []),
+    ...(bond ? [{ label: bond === "lover" ? "ましろと過ごす（恋人）" : ["question", "after"].includes(bond) ? "ましろと話す" : "ましろに呼ばれる", value: `bond:${bond}` }]
+      : customer ? [MUKAI_SEAT] : []),
     ...outings.map(outing => ({
       label: outing.id === "mukai_help" ? `${outing.label}（${mukaiShiftPayText(state)}）`
         : outing.id === "mukai_steve" ? `${outing.label}（会話・日当${outing.money.toLocaleString("ja-JP")}円）` : outing.label,
@@ -640,19 +645,20 @@ async function chooseMukai(owner, customer) {
     ...trials.map(trial => ({ label: `作業台で${trial.label}（時間は進まない）`, value: `trial:${trial.id}` })),
     ...chainOptions("mukai"),
   ];
+  if (customer && options.length === 1) return options[0].value;
   const choices = options.map((option, index) => ({ test: `tokyo-mukai-${index}`, ...option }));
-  const cat = tetsukoDropIn(owner);
-  if (cat) choices.splice(choices.findIndex(item => item.value === (customer ? "seat" : "outing:mukai_help")) + 1, 0, cat);
+  const cat = customer ? null : tetsukoDropIn(owner);
+  if (cat) choices.splice(choices.findIndex(item => item.value === "outing:mukai_help") + 1, 0, cat);
   return modal({ title: "mukai", className: "tokyo-visit-choice", body: "何をしよう。",
     options: [...choices, { label: "やめておく", value: null, test: "tokyo-visit-cancel" }] });
 }
 
 /** 行動を使った帰りに裏口のてつこに会える（行動は使わない・体力が少し戻る。VOL11）。 */
 async function visitMukai(io, owner, { staminaGuard, holdSaveUntilActionEnds, work, confirmVisitExp, key }) {
-  const pick = work === true ? "outing:mukai_help" : await chooseMukai(owner, work === false);
+  const pick = work === true ? "outing:mukai_help" : work === "side" ? "tetsuko" : await chooseMukai(owner, work === false);
   if (!pick || state !== owner) return unused;
-  if (pick === "tetsuko" && tetsukoDropIn(owner)) {
-    await keepDailyHud(() => visitTetsuko(owner));
+  if (pick === "tetsuko") {
+    if (tetsukoDropIn(owner)) await keepDailyHud(() => visitTetsuko(owner));
     if (state === owner && tetsukoPlayedToday(owner)) save();
     return unused;
   }
@@ -678,7 +684,8 @@ async function visitMukai(io, owner, { staminaGuard, holdSaveUntilActionEnds, wo
     if (work === false || !await staminaGuard(MUKAI_SHIFT_STAMINA)) return unused;
     if (await mukaiShift(owner, { holdSaveUntilActionEnds })) result = { used: true, exerted: true, exp: MUKAI_SHIFT_EXP, roamLead: "work" };
   } else result = await goOuting(outing, staminaGuard, owner);
-  if (result.used && state === owner) await offerTetsuko(owner);
+  // 客として入った日は、もう裏口で遊んでいれば聞かない（第5章と同じ）
+  if (result.used && state === owner && !(work === false && tetsukoPlayedToday(owner))) await offerTetsuko(owner);
   return result;
 }
 
@@ -724,7 +731,7 @@ async function readMashiroBond(kind, staminaGuard, owner) {
   let done = false;
   // 恋人の時間は絆も spendMashiroTime が足す（恋人には普通の好感度が入らない。core/stats.js の gainAffinity）。
   if (kind === "lover") {
-    done = await spendMashiroTime({ read: scene => readPlain(scene, "bg_mukai_shop", owner),
+    done = await spendMashiroTime({ read: scene => readPlain(scene, DB.dialogues[scene].metadata?.bg || "bg_mukai_shop", owner),
       milestoneDue: mashiroMilestoneDue, readMilestone: () => readLoverMilestone("mashiro") });
     if (done && state === owner) await petitAfterDate("mashiro"); // プチ修羅場（恋人が2人以上・一度きり。daily/petit-shuraba.js）
   }
@@ -778,16 +785,16 @@ async function offerTetsuko(owner) {
 
 async function visitTetsuko(owner, pick = "game") {
   const outing = outingById("tetsuko");
-  if (!await hearTetsukoName(owner, id => readPlain(id, "bg_mukai_backdoor", owner)) || state !== owner) return;
+  if (!await hearTetsukoName(owner, id => readPlain(id, outing.bg, owner)) || state !== owner) return;
   const visitKey = tetsukoVisitKey(state);
   if (pick === "game") { await playTetsukoTime(outing, visitKey, owner); return; }
-  if (!await readPlain(outingDialogueId(state, outing), outing.bg || "bg_street", owner)) return;
+  if (!await readPlain(outingDialogueId(state, outing), outing.bg, owner)) return;
   settleTetsukoVisit(outing, { meaningful: true, visitKey });
 }
 
 /** 「てつこといっしょ」（#2454）: 段階会話（来訪4回未満だけ）→ ふれあいの画面 → 確定。 */
 async function playTetsukoTime(outing, visitKey, owner) {
-  const bg = outing.bg || "bg_street";
+  const bg = outing.bg;
   const stageRead = (outingCounts(state).tetsuko || 0) < outing.stages.length;
   if (stageRead && !await readPlain(outingDialogueId(state, outing), bg, owner)) return;
   if (state !== owner) return;

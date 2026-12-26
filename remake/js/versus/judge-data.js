@@ -30,7 +30,7 @@ function pauseBench(bench) {
 const seen = new Set();
 const CARD = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8.4" cy="10" r="2.3"/><path d="M4.9 16.4a3.6 3.6 0 0 1 7 0M15 9.6h3.6M15 13.6h3.6"/></svg>';
 
-export function createJudgeData(rival, { sound, onPause } = {}) {
+export function createJudgeData(rival, { sound, onPause, maker } = {}) {
   const faces = rival.judges.map(guest => guest.id).join();
   let sheet = null;
 
@@ -41,7 +41,9 @@ export function createJudgeData(rival, { sound, onPause } = {}) {
     const resume = bench && pauseBench(bench);
     onPause?.(true);
     sound?.("cursor");
-    sheet = openJudgeSheet(rival, { working: !!bench });
+    // 棚で絞った行だけに印を置く。人気順や作り手の得意な味で選ばない。
+    const genre = trigger.closest('.vtc[data-step="mix"]')?.querySelector('.vtc-genres [aria-pressed="true"]')?.dataset.genre;
+    sheet = openJudgeSheet(rival, { working: !!bench, maker: maker?.(), genre });
     await sheet.closed;
     sheet = null;
     sound?.("confirm");

@@ -48,6 +48,11 @@ export const STORE_LOGOS = Object.freeze({ ...BASE_LOGOS,
     name: "mukai", file: "ch3-mukai", ext: "webp", sheet: [640, 358], frame: [0, 0, 640, 358],
     pinArt: { name: "mukai", file: "mukai-sister-map", ext: "webp", sheet: [551, 684] },
   },
+  // 博士の研究所＝SMOKE LAB（第5章の最後の勝負の場所）。9000の登場演出と同じ紋章を、暗い看板に光らせる。
+  ch5_lab: {
+    name: "SMOKE LAB", file: "doctor-lab", ext: "svg", sheet: [640, 480], frame: [0, 0, 640, 480], backdrop: "dark",
+    pinArt: { name: "SMOKE LAB", file: "doctor-lab-map", ext: "svg", sheet: [540, 340] },
+  },
   ch3_club: { name: "SEAM", file: "ch3-seam", ext: "webp", sheet: [768, 512], frame: [20, 191, 728, 130], backdrop: "dark" }, // クラブSEAM（DJS15・#2199）。横長の文字ロゴなので外枠を文字の周りに詰める。白い文字なので暗い札に載せる
 });
 

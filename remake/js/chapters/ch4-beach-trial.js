@@ -5,7 +5,7 @@
 //   chapterFourBeachLoverScene・chapterFourBeachCostume）。本編では好感度・到着で決まる「来る人」と「恋人」を、ここでは押しボタンで選ぶ。
 // - 流れ: 導入 → みんなで遊ぶ一本の場面（来た人の追加セリフだけ）→ 解散 →（来ている恋人がいれば「誰か誘う？」→ 二人の時間）→ 締め
 //   （二人の時間のあとは夕日の続き、誘わなかった・恋人がいない時はそのまま宿へ）。
-import { DB, bgUrl, displayName } from "../core/data.js";
+import { DB, bgUrl, displayName, realName } from "../core/data.js";
 import { el } from "../core/util.js";
 import { setState, state } from "../core/state.js";
 import { showScreen, enterScene, setBg } from "../core/ui.js";
@@ -42,7 +42,7 @@ export async function openBeachTrial({ exitLabel = "タイトルへ戻る" } = {
   document.body.classList.add("ch4-intro");
   playBgm(CH4_DEFAULT_BGM);
 
-  const name = (id, context) => id === "mashiro" ? "ましろちゃん" : displayName(id, state, { context });
+  const name = (id, context) => id === "mashiro" ? realName(id) : displayName(id, state, { context });
   const cast = () => CH4_BEACH_PEOPLE.filter(id => options.present.has(id));
   async function readScene(dialogue, costume) {
     showScreen("none", null);

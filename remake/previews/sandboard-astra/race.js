@@ -47,6 +47,7 @@ export function createGame(course, { rival = null, charge = 1, tier = rival?.tie
     gauge: 0, chargeRate: charge, chargedAt: 0, boostT: 0,
     falls: 0, fallT: 0, fallReason: null, fallAt: -Infinity, preFallGauge: 0,
     airKind: null, air: 0, airTotal: 0, airPeak: 0, lastJumpT: -Infinity, launchRamp: null, landedAt: null,
+    pendingBump: null,
     lastTrick: null, rot: 0, spinDir: 0, spinHold: false, spinArmed: false,
   };
 }
@@ -106,6 +107,7 @@ function resetAir(g) {
   g.air = g.rot = g.spinDir = 0;
   g.airKind = null;
   g.spinArmed = g.spinHold = false;
+  g.pendingBump = null;
 }
 
 function fall(g, reason, x = g.x) {
@@ -173,17 +175,17 @@ function takeoff(g, kind) {
 }
 
 export function press(g) {
-  if (g.finished || g.fallT > 0) return null;
+  if (g.finished || g.fallT > 0 || g.pendingBump) return null;
   if (canJumpBig(g)) {
     // 踏み切りが稜線を少し越えた場合も、跳ねたときの減速を取り消して跳べる。
     if (g.airKind === "bounce") {
       g.speed = Math.max(g.speed, g.beforeBounce);
       g.stats.bounces--;
-    } else {
-      // 台の手前で即着地しても、同じ台で二度跳んだり跳ね返ったりしない。
-      g.launchRamp = nextBump(g);
+      return takeoff(g, "big");
     }
-    return takeoff(g, "big");
+    // 接地中の押下は予約だけにする。大ジャンプの離陸は台の上でだけ起きる。
+    g.pendingBump = nextBump(g);
+    return null;
   }
   if (!g.air) return takeoff(g, "hop");
   if (g.airKind === "bounce") return null;
@@ -293,6 +295,12 @@ function cross(g, prev) {
   for (let i = g.passed.size; i < list.length && list[i].z <= g.z; i++) {
     const f = list[i];
     g.passed.add(f);
+    if (f === g.pendingBump) {
+      // 予約した台は、接地したまま着いた時だけ大ジャンプにする。空中で越えたら予約は消える。
+      g.pendingBump = null;
+      if (f.z >= prev && !g.fallT && !g.air) takeoff(g, "big");
+      continue;
+    }
     if (f === g.launchRamp) {
       g.launchRamp = null;
       continue;

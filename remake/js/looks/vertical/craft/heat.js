@@ -67,7 +67,8 @@ export const heatView = {
   create({ cs } = {}) {
     const { up, hero, judges, pic, stove, ctrl } = heatScene(cs);
     up.append(risingSparks());
-    const effects = heatEffects({ up, hero, stove, judges });
+    cs?.duelTools?.decorate(hero, "heat");
+    const effects = heatEffects({ up, hero, stove, judges, tongs: cs?.duelTools?.tongs });
     let panel = null, coals = [], raf = 0, step = null, stoveOn = null;
     let session;
     /**

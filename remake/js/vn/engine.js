@@ -3,7 +3,7 @@ import { notifyMastery } from "../core/mastery-notice.js";
 import { learnFlavorStory } from "../core/flavor-mastery.js";
 import { awardLoverSceneExp } from "../core/lover-rewards.js";
 import { growthChoiceIndex } from "../core/growth-effects.js";
-import { tournamentFinished } from "../core/story-context.js";
+import { addressHajime, tournamentFinished } from "../core/story-context.js";
 import { basicsExperienced } from "../craft/practice-history.js";
 import { romanceIntent, createRomanceHesitation } from "../core/romance-hesitation.js";
 // 会話エンジン。data/dialogue/*.json のスキーマをそのまま解釈する。
@@ -627,6 +627,9 @@ function sceneStill(id) {
 }
 function collectArt(lines, urls) {
   for (const l of lines || []) {
+    // 実際に進む先の台本にある録音だけ、絵と同じ範囲で用意する。分岐の先は選択後に入る。
+    if (l.type === "sfx") SE.prepareSe?.(l.id);
+    if (l.door === "in") SE.prepareSe?.("doorbell");
     if (!l.type) for (const url of linePortraits(l)) urls.add(url);
     if (l.type === "screen" && CINEMA_SCENES.includes(l.scene)) urls.add(cinemaSceneUrl(l.scene));
     if (l.type === "show_cg") {
@@ -644,6 +647,7 @@ function requestArt(urls, r = running) {
 }
 function prefetch(dlg) {
   if (!dlg) return;
+  SE.prepareSe?.("affinity", "phone");
   const urls = collectArt((dlg.lines || []).slice(0, PREFETCH_AHEAD), new Set());
   requestArt([...urls].slice(0, PREFETCH_FIRST));
 }
@@ -1229,7 +1233,7 @@ async function showLine(line) {
   // シーシャの仕組み解説の図解（#1128）。段階は絶対指定なのでSKIP・連打・LOADでも重ならない。
   // "show" は入場前に先行表示済み（#5954）なので、ここでは二重に出さない。
   if (line.diagram && !lessonShow) applyDiagram(line.diagram);
-  let text = String(line.text || "");
+  let text = addressHajime(String(line.text || ""), speaker, state, DB.characters);
   if (hooks.interpolate) text = hooks.interpolate(text);
   const cue = parseCue(text);
   if (!dom.direct) dom.box.classList.toggle("reward", !!cue);

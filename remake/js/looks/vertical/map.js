@@ -253,6 +253,11 @@ export function createMapScene(frame) {
       event.stopPropagation();
       void current()?.invite?.();
     } });
+  // 行動も時間も使わない寄り道（mukai の「てつこに会う」）。「入る」は客としての入店のまま。
+  const sideButton = el("button.vt-rules-btn.vt-side-btn", { type: "button", hidden: true, dataset: { test: "vt-shop-side" }, onclick: event => {
+    event.stopPropagation();
+    void current()?.side?.run();
+  } });
   // C.STATION の札の「大会の規則」（#4871 オーナー指示 2026-12-09）: 大会の規則は MENU から外したので、C.STATION を選んだ時にここで読み返す。
   // 登録前は出さない（規則を受け取る前に読ませない）。行動・所持金・体力は使わない
   const rulesButton = el("button.vt-rules-btn", { type: "button", text: "大会の規則", hidden: true, dataset: { test: "vt-cstation-rules" }, onclick: (event) => {
@@ -521,7 +526,8 @@ export function createMapScene(frame) {
   // 店とゲームの会場は同じ看板に、採用済みのロゴや施設の絵を収める。
   function signOf(pin, mapK) {
     if (pin.storeSign) {
-      const width = 116 * mapK, height = 76 * mapK;
+      const size = pin.finale ? 1.28 : 1; // 章の最後の勝負の場所は、ひと回り大きい看板で立てる
+      const width = 116 * mapK * size, height = 76 * mapK * size;
       const inset = 4 * mapK;
       const artWidth = width - 2 * inset, artHeight = height - 2 * inset;
       let art;
@@ -569,7 +575,7 @@ export function createMapScene(frame) {
         : pin.badge ? el(`em.vt-pin-badge${pin.hidane ? ".hidane" : pin.badge === "!" ? ".event" : ""}`, { text: pin.badge }) : null;
       const hit = el("button.vt-pin-hit", { type: "button", "aria-label": pin.speech, dataset: { test: `vt-pin-${pin.id}` },
         onclick: (event) => { event.stopPropagation(); if (pin.id === sel && !overview) go(); else select(pin.id); } });
-      return el(`div.vt-pin${pin.off ? ".off" : ""}${pin.closed ? ".closed" : ""}${pin.guide ? ".guide" : ""}${pin.art || pin.storeSign ? ".has-art" : ""}${pin.newActivity ? ".new-activity" : ""}`, {
+      return el(`div.vt-pin${pin.off ? ".off" : ""}${pin.closed ? ".closed" : ""}${pin.guide ? ".guide" : ""}${pin.art || pin.storeSign ? ".has-art" : ""}${pin.newActivity ? ".new-activity" : ""}${pin.finale ? ".finale" : ""}`, {
         style: { left: `${pin.x}%`, top: `${pin.y}%` }, dataset: { spot: pin.id }, "aria-current": String(pin.id === highlight),
       }, [
         el("i.vt-pin-ring"),
@@ -597,6 +603,9 @@ export function createMapScene(frame) {
       ? el("span.vt-visit-first", { text: visit.first === "初回ボーナス" ? "今回は成長↑" : visit.first.replace("ボーナス", "で成長↑"), dataset: { test: "vt-visit-first" } }) : null;
   }
 
+  /** 名前のおおよその横幅（全角の字数。英数字は狭く数える） */
+  const nameWidth = (text) => [...text].reduce((width, ch) => width + (ch.codePointAt(0) > 0xff ? 1.025 : .68), 0);
+
   function renderCard() {
     const pin = current();
     const fresh = !!pin && pin.id === freshSpotId;
@@ -606,45 +615,52 @@ export function createMapScene(frame) {
     renderBattle(pin);
     if (!pin) { name.replaceChildren(); card.replaceChildren(); card.classList.remove("vt-dest-fresh"); return; }
     const [primary, ...guests] = pin.people;
-    const who = primary?.name || pin.area || pin.name;
+    const who = pin.finale?.rival || primary?.name || pin.area || pin.name;
     // 解放直後の紹介（#5247）を読み終えたら、普段は施設の効果を短く見せる。
     const summary = (fresh && spotDef(pin.id)?.desc) || facilitySummary(pin) || pin.summary || pin.shopAction?.sub;
     const [categoryIcon, categoryLabel] = DESTINATION_LABELS[pin.category];
     const type = el("span.vt-dest-type", { html: icon(categoryIcon) }, [categoryLabel]);
     name.dataset.category = pin.category;
+    for (const node of [name, card]) node.toggleAttribute("data-finale", !!pin.finale);
     const buttons = [];
     if (!battleButton.hidden) buttons.push(battleButton);
     if (pin.workShift) buttons.push(renderWork(pin));
     if (pin.id === "ch2_kumicho" && !pin.locked) buttons.push(alleyButton);
     if (pin.id === "ch2_sento" && !pin.locked) buttons.push(bathButton);
     // 長い店名だけ詰める。追加ボタンの幅や右側の文字を縮めない。
-    const nameEms = [...pin.name].reduce((width, ch) => width + (ch.codePointAt(0) > 0xff ? 1.025 : .68), 0);
-    const title = el("b", { text: pin.name, style: { "--map-name-em": String(Math.max(1, nameEms)) } });
+    const title = el("b", { text: pin.name, style: { "--map-name-em": String(Math.max(1, nameWidth(pin.name))) } });
     name.replaceChildren(
       ...(buttons.length ? [el("span.vt-map-action-row", [title, type, ...buttons])] : [title, type]),
       ...(fresh ? [el("span.vt-dest-new", { text: "NEW SPOT", dataset: { test: "vt-map-unlock-new" } })] : []),
-      ...(pin.objective ? [el("small.vt-map-objective", { text: pin.objective })] : []),
+      ...(pin.finale || pin.objective ? [el("small.vt-map-objective", { text: pin.finale?.label || pin.objective })] : []),
     );
     card.classList.toggle("vt-dest-fresh", fresh);
     // tonari の客席では料金を取らない。入店後に有料の別行動を選ぶ場合はそちらで表示する。
     const price = pin.cost > 0 || (pin.id === "tonari" && !pin.locked)
       ? el("span.vt-perk.price", [pin.cost > 0 ? el("small", "料金") : null, el("b", { text: yen(pin.cost) }), el("small", { text: "円" })]) : null;
+    // 章の最後の勝負の場所（博士の研究所）: 左に紋章、真ん中に相手の名前、右に期限まであと何日か
+    const limit = pin.finale?.left > 0
+      ? el("span.vt-finale-limit", { dataset: { test: "vt-finale-limit" } }, [el("small", { text: "期限まで" }), el("b", { text: pin.finale.left }), el("small", { text: "日" })]) : null;
     card.replaceChildren(
       ...(photo ? [photo] : []),
       el(`div.vt-who${pin.activity ? ".with-preview" : ""}`, [
-        primary || !pin.activity ? avatars(pin) : null,
+        pin.finale ? el("span.vt-finale-crest", [storeLogo(pin.id, { width: 70, height: 44, mapPin: true })])
+          : primary || !pin.activity ? avatars(pin) : null,
         el("span.vt-person-name", [
-          !summary || primary ? el("b", { text: who, style: { "--name-length": String(Math.max(1, [...who].length)) } }) : null,
+          !summary || primary || pin.finale ? el("b", { text: who, style: { "--name-length": String(Math.max(1, pin.finale ? nameWidth(who) : [...who].length)) } }) : null,
           summary ? el("span.vt-dest-summary", { text: summary }) : null,
           firstVisitTag(pin),
         ]),
         guests.length ? el("span.sr-only", { text: `ほか在店：${guests.map((person) => person.name).join("、")}` }) : null,
         pin.activity ? playPreview(pin.activity) : null,
       ]),
-      ...(price ? [price] : []),
-      rulesButton, inviteButton,
+      ...(price ? [price] : []), ...(limit ? [limit] : []),
+      rulesButton, sideButton, inviteButton,
     );
     inviteButton.hidden = !pin.invite;
+    sideButton.hidden = !pin.side;
+    sideButton.textContent = pin.side?.text || "";
+    sideButton.setAttribute("aria-label", pin.side?.label || "");
     rulesButton.hidden = !(pin.id === "c_station" && !pin.locked && rulesReadable());
   }
 

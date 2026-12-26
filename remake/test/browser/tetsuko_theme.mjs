@@ -296,15 +296,12 @@ await suite(caseName, async runCheck => {
       return { day, slot, money, stamina, shifts: flags._ch3_outings.mukai_help || 0 };
     });
     const before = await daily();
-    const openMukai = async () => {
-      await pickMapPin(page, "ch3_tokyo_mukai");
-      await page.locator(dt("vt-a")).tap();
-      // 店番は地図の専用ボタンに移った。裏口の有無にかかわらず出る客席を待つ。
-      await page.locator(dt("sheet-tokyo-mukai-seat")).waitFor();
-    };
+    // 裏口へは、店に入らず地図の札から行く。来客がある日は札の文字で分かる。
+    const openMukai = () => pickMapPin(page, "ch3_tokyo_mukai");
     await openMukai();
-    const shortcut = page.locator(dt("sheet-tokyo-mukai-tetsuko"));
-    assert.match(await shortcut.innerText(), /てつことお客さんに会う.*時間は進まない/);
+    const shortcut = page.locator(dt("vt-shop-side"));
+    assert.equal(await shortcut.innerText(), "てつことお客さん");
+    assert.match(await shortcut.getAttribute("aria-label"), /てつことお客さんに会う.*時間は進まない/);
     const savedVisit = () => page.evaluate(() => {
       const { _tetsuko_time, _ch3_outings } = window.__remake.state.flags;
       return { record: _tetsuko_time, visits: _ch3_outings.tetsuko };
@@ -369,7 +366,7 @@ await suite(caseName, async runCheck => {
     assert.equal(record.visitors.servings, 3, "何日空いても一度の訪問で減るのは一食だけ");
     assert.equal(record.visitors.foodDay, before.day + 1);
     await openMukai();
-    assert.equal(await shortcut.count(), 0, "同じ日はもう裏口の選択肢が出ない");
+    assert(await shortcut.isHidden(), "同じ日はもう裏口の札が出ない");
   }, { ...portraitPhone, reducedMotion: "reduce" });
 
   await check("tetsuko-portrait-wraps-visitor-talk-at-phrases", async page => {
@@ -484,7 +481,7 @@ await suite(caseName, async runCheck => {
     assert((await mascot.boundingBox()).x < origin.x, "離れた場所へは跳んで、呼ばれた側に座る");
     assert.equal(await screen.getAttribute("data-title"), "1");
     for (const color of LAVENDER) assert(!look.colors.includes(color), `No daily lavender paper left (${color})`);
-    // 反応の字幕が消えても、道具の名前とふれあいの残り回数が読める。
+    // 反応の字幕が消えても、道具名と今日の遊び、残り回数が読める。
     await startTetsuko(page);
     assert(await page.locator(dt("tetsuko-joy")).isVisible());
     assert(await page.locator(dt("tetsuko-turns")).isVisible());
@@ -496,7 +493,7 @@ await suite(caseName, async runCheck => {
     await page.waitForFunction(() => document.querySelector(".tt-caption")?.dataset.stale === "true"
       && getComputedStyle(document.querySelector(".tt-caption")).opacity === "0", null, { timeout: 20000 });
     const counter = async () => ["ふれあい", `あと${await page.locator(dt("tetsuko-turns")).getAttribute("data-left")}回`];
-    assert.deepEqual((await page.evaluate(visibleTexts)).sort(), [...CONTROLS, ...await counter()].sort(), "道具とふれあいの残り回数が見える");
+    assert.deepEqual((await page.evaluate(visibleTexts)).sort(), [...CONTROLS, "今日の遊び", ...await counter()].sort(), "道具と今日の遊び、ふれあいの残り回数が見える");
     await page.locator(dt("tetsuko-more")).tap();
     await expectTools(page, true);
     // しぐさが移るので、撮影の札の「♥3」と札の状態は同じ瞬間に読む。

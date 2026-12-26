@@ -11,6 +11,7 @@ import { DB, displayName, limeAccountName, faceIconUrl } from "../core/data.js";
 import { customLimeIconUrl } from "./lime-icons.js";
 import { layers, toast } from "../core/ui.js";
 import { state } from "../core/state.js";
+import { addressHajime } from "../core/story-context.js";
 import { TOURNAMENT_DAY } from "../core/rules.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { cinemaDiscovered } from "../core/cinema-discovery.js";
@@ -620,7 +621,11 @@ function receiveItem(m) {
   const blocked = repeated || !!mediaLines(history.at(-1) || {}).length
     || previousMedia.some((old) => !Number.isFinite(old.day) || state.day - old.day < 3);
   let count = 0;
-  const freeze = (value) => hooks.interpolate ? hooks.interpolate(value) : value;
+  // 届いた時の呼び方を保存する。読み返す時には現在の関係で書き換えない。
+  const freeze = (value, sender = m.sender) => {
+    const line = addressHajime(value, sender, state, DB.characters);
+    return hooks.interpolate ? hooks.interpolate(line) : line;
+  };
   item.msg.messages = (m.messages || []).flatMap((line) => {
     const content = messageContent(line);
     if (content && content.kind !== "text") {
@@ -633,7 +638,7 @@ function receiveItem(m) {
       return [{ ...line, ...(line.media_chapters ? { media_chapters: [...line.media_chapters] } : {}) }];
     }
     return [typeof line === "string" ? freeze(line)
-      : typeof line?.text === "string" ? { ...line, text: freeze(line.text) } : { ...line }];
+      : typeof line?.text === "string" ? { ...line, text: freeze(line.text, line.sender) } : { ...line }];
   });
   return item;
 }

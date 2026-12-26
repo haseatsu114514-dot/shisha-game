@@ -93,6 +93,7 @@ async function harness({ step = 0, paid = true, revealed = true, snapshot = null
     withMinigameStyles: async name => assert.equal(name, "tournament"),
     // 心得の盤の章クリアの経験値（#2166）。この検査は背景と報酬の順番だけを見るので、経験値は記録だけ。
     awardChapterClearExp: () => observe("chapter-clear-exp"),
+    levelGrowth: () => true, // 現行本編のレベル制（表示文言のみ）
     play, setBg: setBackground,
     dayCard: async title => {
       assert.equal(title, "翌朝");

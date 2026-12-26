@@ -53,7 +53,7 @@ export const BOND_FINALES = {
   // 告白は日常の予約ではなく、第3章の帰郷後に ch3-romance-entry.js が出す（laterConfession）。
   ageha: { dialogue: "ch2_ageha_bond_finale", gift: "suyaki_ageha", laterConfession: true },
   // ましろ（#2022）: 第3章の場面カードから（chapters/ch3.js）。告白は寄り道 confession_mashiro（#1930・IR20）が担うので予約しない。
-  // 第5章の東京では、mukai の「ましろちゃんと話す」で問い・締めくくり・告白を順に読む（RMC05・chapters/ch5-tokyo.js）。
+  // 第5章の東京では、mukai に客として入ると、問い・締めくくり・告白を順に読む（RMC05・chapters/ch5-tokyo.js）。
   mashiro: { dialogue: "ch3_mashiro_bond_finale", gift: "suyaki_mashiro", question: "bond_q2_mashiro", ownConfession: true },
   // 洞吹（#2028）: 第3章の煙幕への来店（ch3-tokyo-daily.js）・旧行程の場面カード（chapters/ch3.js）・
   // 大会後の寄り道（ch3-aftermath.js）から。恋愛対象外なので友情の着地だけ。条件はほかの人物と同じ♥5（IR22）。

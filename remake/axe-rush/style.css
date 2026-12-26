@@ -883,11 +883,13 @@
       display: none;
       width: 150%;
       height: 150%;
-      transform-origin: 43% 48%;
+      transform-origin: 28.7% 40%;
     }
   }
   [data-actor="player"]:not([data-phase="summary"]) {
-    .play[data-phase="power"] .grip { display: block; }
+    .play[data-phase="power"] .hand {
+      &:not([data-held]) .reach, &[data-held] .grip { display: block; }
+    }
     &[data-reduced-motion="false"] .play[data-phase="flight"] {
       .hand:not([data-released]) .grip, .hand[data-released] .release { display: block; }
     }
@@ -1242,7 +1244,8 @@
     }
     [data-reduced-motion="false"][data-actor="player"] {
       .play[data-phase="power"] {
-        .grip { animation: rush-raise .2s ease-out; }
+        .hand { animation: rush-raise .2s ease-out; }
+        .grip { animation: rush-grab .15s ease-out; }
         .way { animation: rush-enter .2s ease-out; }
         .way svg {
           animation: rush-flow 1.7s linear infinite;
@@ -1812,6 +1815,10 @@
 }
 @keyframes rush-raise {
   from { opacity: 0; }
+}
+@keyframes rush-grab {
+  from { transform: rotate(-7deg) scale(1.08); }
+  55% { transform: rotate(2deg) scale(.97); }
 }
 @keyframes rush-ready {
   from { transform: translate(-3%, 5%) rotate(-4deg); }

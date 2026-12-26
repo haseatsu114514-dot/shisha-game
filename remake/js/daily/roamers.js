@@ -24,7 +24,7 @@ import { gainAffinity, visitAffinity } from "../core/stats.js";
 import { readDialogues } from "../core/chapter-data.js";
 import { play, isPlaying, hooks } from "../vn/engine.js";
 import { on } from "../core/bus.js";
-import { allSpots, isUnlocked, isClosed, isClosedBase, isClosedDay, isTemporaryClosed, hasNewEvent, setEarlyClosure, naruRiftActive } from "./spots.js";
+import { allSpots, bgRef, isUnlocked, isClosed, isClosedBase, isClosedDay, isTemporaryClosed, hasNewEvent, setEarlyClosure, naruRiftActive } from "./spots.js";
 import { hiyoriShopLocation } from "./hiyori.js";
 import { cityGuestVisit } from "./city-guests.js";
 import { ryujiAtMeltyPuff, kuraudoGreetingDue } from "../core/ryuji-visit.js";
@@ -325,6 +325,8 @@ export async function meetRoamer(spot, scheduled, { bg, deferSave = false, lead 
     const pair = chain ? null : await guestPair(entry.id, spot.id, owner);
     if (state !== owner || controller.signal.aborted || isPlaying()) return false;
     const scene = roamerScene(entry.id, owner);
+    // てつこに会うのは一服を終えて店を出た帰り道。公園ではそのまま園内で会う。
+    if (entry.id === "tetsuko") bg = bgRef(spot.place === "park" ? "bg_tokyo_park" : "bg_street");
     // 台本の「なぜここにいるのか」（condition_type "roam_reason"）。早じまい／店の休みで出し分ける
     const previousCondition = hooks.evalCondition;
     const reasonHook = line => line?.condition_type === "roam_reason"

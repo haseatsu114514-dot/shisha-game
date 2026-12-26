@@ -1,8 +1,10 @@
 // #6148 二つの席と、いま作っている一台だけをプロセス内で預かる。攻略のセーブは読まない。
 import { randomBytes, randomInt } from "node:crypto";
+import { MAX_TAPS, STAMP_WINDOW, validStamp } from "../../remake/js/versus/stamps.js";
 import { RIVALS } from "../../remake/js/versus/rules.js";
 import { drawSeat, withSeat } from "../../remake/js/versus/duel-panel.js";
 import { compareEntries, isDuelEntry } from "../../remake/js/versus/duel-rules.js";
+import { nextSeries, scoreSeries, startingSeries } from "../../remake/js/versus/duel-series.js";
 
 const CHARACTERS = ["hajime", ...RIVALS.map(r => r.id), "dr_charcoal"];
 const STEPS = ["water", "mix", "pack", "holes", "heat", "timer", "steam", "pull"];
@@ -30,7 +32,7 @@ function seat({ name, character }, now) {
 }
 
 function resetSeat(p) {
-  Object.assign(p, { ready: false, rematch: false, step: null, entry: null });
+  Object.assign(p, { stamp: null, ready: false, rematch: false, step: null, entry: null });
 }
 function reset(room, rival, now) {
   room.rival = rival;
@@ -47,12 +49,28 @@ function expired(room, now) {
   // 提供後に端末を閉じても、まだ作っている相手を退室させない。
   return now >= room.deadline || room.players.some(p => p && !p.entry && now - p.last >= 5 * MINUTE);
 }
+// 表示する連打数と、種類を変えても共通の送信上限を分ける。回数と時刻はサーバーで決める。
+function recordStamp(self, id, now) {
+  check(validStamp(id));
+  const prev = self.stamp;
+  const inWindow = prev && now - prev.start < 1000;
+  const taps = inWindow ? prev.taps + 1 : 1;
+  check(taps <= MAX_TAPS, 429, "rate");
+  const repeat = prev?.id === id && now - prev.at <= STAMP_WINDOW;
+  self.stamp = {
+    id, at: now, seq: (prev?.seq ?? 0) + 1, count: repeat ? Math.min(prev.count + 1, 99) : 1,
+    start: inWindow ? prev.start : now, taps,
+  };
+}
 function snapshot(room, side, now) {
   const { code, players, round, rival, start, result } = room;
+  const stamp = players[1 - side]?.stamp;
   const countdownMs = Math.max(0, (start ?? now) - now);
   const phase = result ? "result" : start === null ? "lobby" : countdownMs ? "countdown" : "playing";
   return {
     code, side, token: players[side].token, round, shop: rival.id, seat: rival.seat, phase, countdownMs,
+    ...(stamp && now - stamp.at < 2500 && { stamp: { id: stamp.id, seq: stamp.seq, count: stamp.count } }),
+    ...(room.series && { series: room.series }),
     players: players.map(p => p && ({
       name: p.name, character: p.character, ready: p.ready, step: p.step,
       submitted: !!p.entry, rematch: p.rematch, online: now - p.last < ONLINE,
@@ -72,6 +90,8 @@ export function createRooms() {
     if (action === "create") {
       const rival = RIVALS.find(r => r.id === data.shop);
       check(rival);
+      const { bestOf = 1 } = data;
+      check(bestOf === 1 || bestOf === 3);
       sweep(now);
       check(rooms.size < 128, 503, "busy");
       let code;
@@ -79,6 +99,7 @@ export function createRooms() {
         code = Array.from({ length: 6 }, () => LETTERS[randomInt(LETTERS.length)]).join("");
       } while (rooms.has(code));
       const room = { code, round: 0, players: [seat(data, now), null] };
+      if (bestOf === 3) room.series = startingSeries(rival.id);
       reset(room, withSeat(rival, data.seat), now);
       rooms.set(code, room);
       return snapshot(room, 0, now);
@@ -113,6 +134,9 @@ export function createRooms() {
       return { ok: true };
     } else if (action === "ready") {
       self.ready = true;
+    } else if (action === "stamp") {
+      check(room.start !== null && now >= room.start && !self.rematch, 409, "phase");
+      recordStamp(self, data.id, now);
     } else if (action === "rematch") {
       check(room.result, 409, "phase");
       self.rematch = true;
@@ -125,7 +149,8 @@ export function createRooms() {
       } else if (!self.entry) {
         check(isDuelEntry(data.entry));
         if (players[1 - side].entry) {
-          room.result = compareEntries(room.rival, players[0].entry ?? data.entry, players[1].entry ?? data.entry);
+          room.result = compareEntries(room.rival, players[0].entry ?? data.entry, players[1].entry ?? data.entry, players);
+          if (room.series) room.series = scoreSeries(room.series, room.result);
           room.deadline = now + 10 * MINUTE;
         }
         self.entry = data.entry;
@@ -135,14 +160,23 @@ export function createRooms() {
     self.last = now;
     const together = players.every(p => p && now - p.last < ONLINE);
     if (together && room.result && players.every(p => p.rematch)) {
-      const others = RIVALS.filter(r => r.id !== room.rival.id);
-      reset(room, withSeat(others[randomInt(others.length)], drawSeat()), now);
+      let shop;
+      if (room.series) {
+        room.series = nextSeries(room.series, randomInt);
+        shop = RIVALS.find(r => r.id === room.series.shops.at(-1));
+      } else {
+        const others = RIVALS.filter(r => r.id !== room.rival.id);
+        shop = others[randomInt(others.length)];
+      }
+      reset(room, withSeat(shop, drawSeat()), now);
     }
     if (together && room.start === null && players.every(p => p.ready)) {
       room.start = now + COUNTDOWN;
       room.deadline = room.start + 45 * MINUTE;
     }
-    return snapshot(room, side, now);
+    const reply = snapshot(room, side, now);
+    if (action === "stamp") reply.sentStamp = { seq: self.stamp.seq, count: self.stamp.count };
+    return reply;
   }
   return { act, sweep };
 }
