@@ -58,6 +58,18 @@ function patternSvg(id) {
   return `<svg class="vtc-ht-mark" viewBox="0 0 48 48" aria-hidden="true"><circle class="vtc-ht-disc" cx="24" cy="24" r="21"/>${dots}</svg>`;
 }
 
+// ガイドと実際の選択肢で同じ配置図・効果を使う。24穴は今の吸い感を変えない。
+function fillFoilCard(card, template) {
+  const { counts } = template;
+  const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
+  const feel = total > STANDARD_OPENINGS ? "軽く" : total < STANDARD_OPENINGS ? "重く" : "そのまま";
+  const heat = ["遅い", "標準", "早い"][foilWarmupLevel({ ...counts, total }) + 1];
+  card.setAttribute("aria-label", `${template.label}。吸い感は${feel}。温まりは${heat}`);
+  card.append(el("b", `${total}穴`),
+    el("span.vtc-pack-stat", ["吸い感", el("strong", feel)]),
+    el("span.vtc-pack-stat", ["温まり", el("strong", heat)]));
+}
+
 // VSは配置を決める前に、実際に刺す順と各周の穴数を見せる。図も本番の半径から。
 function ringPlan(template) {
   const rings = ringsForTemplate(template);
@@ -232,6 +244,24 @@ export const holesView = {
       active.advance();
     });
 
+    // 初回、選択肢が作られる前の1ページだけ見本を映す。操作・計測はまだ始めない。
+    let showPlans = false;
+    function showControls() {
+      const example = phase === "idle" && showPlans;
+      if (example && !cards.childElementCount) {
+        for (const template of HOLE_TEMPLATES) {
+          if (!cs.availableHoleTemplateIds.includes(template.id)) continue;
+          const card = el("button.vtc-card.vtc-ht-card", { type: "button", tabIndex: -1, inert: true }, [el("span.vtc-ht-art", { html: patternSvg(template.id) })]);
+          fillFoilCard(card, template);
+          attr(card, "aria-pressed", String(template.id === DEFAULT_HOLE_TEMPLATE));
+          cards.append(card);
+        }
+      }
+      choose.hidden = phase !== "choose" && !example;
+      punch.hidden = !choose.hidden;
+      if (info.hidden !== example) info.hidden = start.hidden = example;
+    }
+
     function drawTemplate(step, explaining) {
       if (previewDots !== step.dots) {
         previewDots = step.dots;
@@ -259,15 +289,7 @@ export const holesView = {
             onclick: () => { if (chooser() === step) { step.select(item); sync(); } },
           }, [art]);
           if (versus && !item.reuse) {
-            // 24穴の「普通」は吸い感の確定値ではない。詰め方と同じく、札には変化を載せる。
-            const counts = item.template.counts;
-            const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
-            const feel = total > STANDARD_OPENINGS ? "軽く" : total < STANDARD_OPENINGS ? "重く" : "そのまま";
-            const heat = ["遅い", "標準", "早い"][foilWarmupLevel({ ...counts, total }) + 1];
-            button.setAttribute("aria-label", `${item.template.label}。吸い感は${feel}。温まりは${heat}`);
-            button.append(el("b", item.holes),
-              el("span.vtc-pack-stat", ["吸い感", el("strong", feel)]),
-              el("span.vtc-pack-stat", ["温まり", el("strong", heat)]));
+            fillFoilCard(button, item.template);
           } else {
             button.append(el("b", item.name));
             if (item.holes) button.append(el("small.vtc-ht-holes", { text: item.holes, title: item.label }));
@@ -376,6 +398,10 @@ export const holesView = {
       guideStep(step) {
         // 針を合わせる説明の間は「刺す」。指を離す段でだけ、押し切った金色にする。
         if (phase !== "idle") return;
+        if (versus) {
+          showPlans = [].concat(step?.target).includes("cards");
+          showControls();
+        }
         const release = step?.target === "poke";
         paintPoke(release ? 1 : 0, 0, release ? "good" : "");
       },
@@ -404,8 +430,8 @@ export const holesView = {
           attr(pressArc, "opacity", "0");
         }
         ctrl.dataset.phase = pic.dataset.phase = phase;
-        choose.hidden = phase !== "choose";
-        punch.hidden = phase === "choose";
+        if (!explaining || phase !== "idle") showPlans = false;
+        showControls();
         if (phase === "choose") {
           drawTemplate(step, explaining);
           return;

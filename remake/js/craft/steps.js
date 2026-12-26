@@ -785,6 +785,10 @@ export async function stepPack(cs) {
   const currentDraw = drawResistance(cs);
   const lighten = lightLesson && drawLabel(currentDraw) !== "軽い";
   const panel = stepPanel("pack", "パッキング", lessonHint(cs, "pack", "空気の通り道を作る。詰め方で抜けと熱の入り方が変わる"), { directDraw: true });
+  // VSの初回ガイドでは「ノーマル」の札が選ばれている。確定前の見本にも予想の輪を出す。
+  if (panel.drawGauge && cs.practiceKind === "versus" && cs.mode === "tutorial") {
+    panel.drawGauge.forecast = drawResistance({ ...cs, pack: "normal" });
+  }
   if (!await explainStepOnce(cs, "pack")) return;
   const options = [
     { value: "fluffy", label: "ふんわり", surface: "空気を残す・軽い吸い心地", desc: "温まりやすい・葉が傷みやすい" },
