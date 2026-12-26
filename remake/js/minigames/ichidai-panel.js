@@ -1,54 +1,97 @@
-// 水煙VSの常連と味の分類を共有。注文の系統と葉の味は別物。
+// 常連と味の分類を水煙VSと共有。注文の系統と葉の味は別物。
 import { RIVALS, LEAF_TASTES } from "../versus/rules.js";
-import { CARDS } from "./ichidai-cards.js";
+import { CARDS, LEADERS, COMMON } from "./ichidai-cards.js";
 
 export const guests = RIVALS.flatMap(r => r.judges.map(j => ({ ...j, shop: r.shop })));
 export const tastes = { ...LEAF_TASTES, cardamom: ["deep"] };
 export const leaves = Object.keys(CARDS).filter(id => CARDS[id].kind === "blend");
 export const mixes = leaves.flatMap((a,i) => leaves.slice(i+1).map(b => [a,b]));
+const contract = (shop, leaf, title, hint, text, score) => ({ shop, leaf, title, hint, text, score });
 export const supports = {
-  hajime: ["tonari", "ピーチ", 4, "素直な一服"],
-  minto: ["PEPPERMINT", "ミント", 1, "看板娘の涼風"],
-  tsumugi: ["tonari常連", "バニラ", 4, "煙のキャンバス"],
-  hiyori: ["元tonari", "ピーチ", 1, "儚い白桃"],
-  samechan: ["SHISHARK", "ミント", 4, "潮の勢い"],
-  rio: ["Dr.fookah", "ブルーベリー", 3, "香りの検品"],
-  naru: ["KEMURIYA", "バニラ", 1, "甘さの設計"],
-  ageha: ["MELTY PUFF", "ブルーベリー", 5, "南国の直感"],
-  mashiro: ["mukai", "カルダモン", 5, "夜更けのチャイ"],
-  adam: ["EDEN", "ダブルアップル", 5, "禁断の果実"],
-  sumi: ["tonari", "カルダモン", 3, "炭火の基本"],
+  hajime: contract("tonari", "peach", "素直な一服", "維持と仕上げ＋1〜2",
+    "札の前後で熱が同じで、注文の熱なら＋1。調整もなしなら代わりに＋2。",
+    (r,c,first,mix,from) => r.after === r.heat && r.finish ? (from === r.heat ? 2 : 1) : 0),
+  minto: contract("PEPPERMINT", "mint", "看板娘の涼風", "冷却で＋1",
+    "札で熱を下げると＋1。", r => Number(r.after < r.heat)),
+  tsumugi: contract("tonari常連", "vanilla", "煙のキャンバス", "別系統で＋1",
+    "1枚目と違う系統の札を重ねると＋1。",
+    (r,c,first) => first && CARDS[first.id].suit !== c.suit ? 1 : 0),
+  hiyori: contract("元tonari", "peach", "儚い白桃", "熱を下げて＋1〜2",
+    "2枚目が1枚目より低ければ＋1。2段以上下がれば代わりに＋2。",
+    (r,c,first) => r.after < first?.after ? (first.after-r.after >= 2 ? 2 : 1) : 0),
+  samechan: contract("SHISHARK", "mint", "潮の勢い", "封じ突破・人物追熱＋1",
+    "相手の技で封じられず、人物で追熱ならさらに＋1。", (r,c) => Number(r.echo > 0 && c.kind === "staff")),
+  rio: contract("Dr.fookah", "blueberry", "香りの検品", "配合葉か相性相手",
+    "自分の配合と同じ葉札なら＋2、その相性相手なら＋1。",
+    (r,c,first,mix) => mix.includes(c.id) ? 2 : Number(mix.some(id => CARDS[id].partner === c.id))),
+  naru: contract("KEMURIYA", "vanilla", "甘さの設計", "甘味の札＋1",
+    "甘味の札を出すと＋1。", (r,c) => Number(c.suit === "甘味")),
+  ageha: contract("MELTY PUFF", "blueberry", "南国の直感", "2段加熱＋2",
+    "札で熱を2上げると＋2。", r => r.after - r.heat === 2 ? 2 : 0),
+  mashiro: contract("mukai", "cardamom", "夜更けのチャイ", "熱4以上から4以下",
+    "1枚目を熱4以上に。2枚目が熱4なら＋1、3以下なら代わりに＋2。",
+    (r,c,first) => first?.after >= 4 ? (r.after <= 3 ? 2 : Number(r.after === 4)) : 0),
+  adam: contract("EDEN", "double_apple", "禁断の果実", "熱5以上＋1〜2",
+    "熱5以上に仕上げると＋1。ダブルアップルなら代わりに＋2。",
+    (r,c) => r.after >= 5 ? (c.id === "double_apple" ? 2 : 1) : 0),
+  sumi: contract("tonari", "cardamom", "炭火の基本", "初手の調整±2",
+    "各組1枚目は調整±2。2段調整し、人物か葉で注文の熱に仕上げると＋1。",
+    (r,c,first,mix,from) => !first && c.kind !== "trick" && Math.abs(r.heat-from) === 2 && r.finish ? 1 : 0),
 };
+export const supportHint = id => supports[id].hint;
+export const fits = (id,mix) => mix.includes(supports[id].leaf);
 export function panelFor(random = Math.random) {
   const pool = guests.slice();
   return Array.from({length:5}, () => pool.splice(Math.floor(random()*pool.length),1)[0]);
 }
 export const feel = t => t < 4 ? "軽い" : t === 4 ? "普通" : "重い";
 const weights = { 大好き:2, 好き:1, 苦手:-2 };
-export function matches(j, mix) {
-  const sum = mix.reduce((sum,id) => sum + tastes[id].reduce((n,k) =>
-    n + (weights[j.taste[k]] ?? 0), 0) / tastes[id].length, 0);
-  return sum >= 2 ? 2 : Number(sum > 0);
+const liking = (guest,id) => tastes[id].reduce((n,k) => n + (weights[guest.taste[k]] ?? 0), 0) / tastes[id].length;
+const blooms = (id,t) => CARDS[id].lo <= t && t <= CARDS[id].hi;
+
+// 熱ごとの味を仕込み・表示・実戦・CPUで共用する。片方だけ適温なら香りは3:1。
+export function tasteCurve(guest, mix) {
+  const [a,b] = mix;
+  const x = liking(guest,a), y = liking(guest,b);
+  return Array.from({length:7}, (_,i) => {
+    const share = 2 + Number(blooms(a,i+1)) - Number(blooms(b,i+1));
+    const sum = x*share + y*(4-share);
+    return sum >= 4 ? 2 : Number(sum > 0);
+  });
 }
-export const fits = (id,mix) => mix.some(k => CARDS[k].name === supports[id][1]);
-export function recommend(panel, random = Math.random, shelf) {
-  const pick = list => list[Math.floor(random()*list.length)];
+
+export function expectedTaste(panel, mix) {
+  // 好みの吸い感に合う熱は1通りか3通り。合計まで整数で比較する。
+  let thirds = 0;
+  for (const guest of panel) {
+    const pts = tasteCurve(guest,mix).filter((_,i) => feel(i+1) === guest.feel);
+    thirds += pts.reduce((a,b) => a+b,0) * (3 / pts.length);
+  }
+  return thirds / 3;
+}
+
+function weighted(items, weight, random) {
+  const rates = items.map(weight);
+  let roll = random()*rates.reduce((a,b) => a+b, 0);
+  return items.find((_,i) => (roll -= rates[i]) < 0) ?? items.at(-1);
+}
+
+export function stockFor(random) {
   const pool = leaves.slice();
-  const stock = shelf ?? Array.from({length:3}, () => pool.splice(Math.floor(random()*pool.length),1)[0]);
+  return Array.from({length:3}, () => pool.splice(Math.floor(random()*pool.length),1)[0]);
+}
+
+export function recommendSupport(mix, leaderId, random) {
+  const deck = [...COMMON, ...(LEADERS[leaderId]?.extras ?? [])];
+  return weighted(Object.keys(supports).filter(id => fits(id,mix)), id =>
+    1 + (id === leaderId ? .5 : 0) + (deck.filter(k => k === supports[id].leaf).length === 2 ? .5 : 0), random);
+}
+
+export function recommend(panel, random = Math.random, stock = stockFor(random), leaderId) {
   const options = mixes.filter(m => m.every(k => stock.includes(k)));
-  const rates = options.map(m => panel.reduce((n,j) => n+matches(j,m),0));
-  const mix = pick(options.filter((_,i) => rates[i] === Math.max(...rates)));
-  return { stock, mix, support: pick(Object.keys(supports).filter(id => fits(id,mix))) };
-}
-export function supportBand(id) {
-  const lo = supports[id][2];
-  return { lo, hi: lo + (lo === 1 || lo === 5 ? 2 : 1) };
-}
-export function appraise(recipe, judge, after, card, first) {
-  const {lo,hi} = supportBand(recipe.support);
-  const support = Number(!first?.support && card.kind !== "trick" && fits(recipe.support,recipe.mix)
-    && after >= lo && after <= hi);
-  const taste = first ? matches(judge,recipe.mix) : 0;
-  const draw = 2*Number(!!first && feel(after) === judge.feel);
-  return { support, taste, draw };
+  const mix = weighted(options, m => {
+    const expected = expectedTaste(panel,m) + (leaderId && fits(leaderId,m) ? .5 : 0);
+    return Math.exp(.65*expected);
+  }, random);
+  return { stock, mix, support: recommendSupport(mix,leaderId,random) };
 }

@@ -67,7 +67,8 @@
 #blend .empty-seat .glyph { transform: rotate(-45deg); width: 100%; height: 100%; stroke-width: 1; }
 #blend .target { outline: 2px solid var(--mint); outline-offset: 1px; background-color: #48ffbc2b; box-shadow: 0 0 18px #6affc58a; }
 #blend .target.aim { transform: scale(1.07); background-color: #ffdd9955; outline-color: var(--gold); }
-.target .empty-seat { opacity: .22; }\n.target b { position: absolute; white-space: nowrap; color: var(--mint); font-size: var(--min); text-shadow: 0 1px 3px #04221c; }
+.target .empty-seat { opacity: .22; }
+.target b { position: absolute; white-space: nowrap; color: var(--mint); font-size: var(--min); text-shadow: 0 1px 3px #04221c; }
 .seal {
   position: absolute; right: -17%; top: 41%; width: 1.8em; aspect-ratio: 1; display: grid; place-items: center; color: var(--side);
   font: bold min(4cqw,2.7cqh) var(--num); border: 1px solid #ffdb90; border-radius: 50%; background: #0a2331; box-shadow: 0 2px 5px #000b;
@@ -146,7 +147,6 @@
 .cue strong { color: var(--mint); font-size: 1.11em; }
 .cue span { color: #eddfc5; font-size: clamp(12px,3.51cqw,17px); }
 .cue .inspect { font-size: var(--body); gap: .38em; }
-.cue .inspect small { font-size: var(--min); color: #fce3b7; }
 .cue .inspect .glyph { color: var(--gold); }
 .cue .inspect .suit .glyph { color: inherit; }
 .cue.invalid>span { color: #ffb493; }
@@ -190,12 +190,18 @@
 .pair-bonus small { display: block; color: var(--gold); font-size: .72em; letter-spacing: .25em; }
 @container (height < 700px) {
   .duel { grid-template-rows: 42px 7.3% 9.2% minmax(0,1fr) 11.7% 9.5% 18.7% 47px; }
-  .cue { gap: 0; }\n  .cue .inspect small { display:none; }\n  #blend .request { gap: 1.8cqw; }\n  .degree .desired::after { bottom: -5px; }
+  .cue { gap: 0; }
+  .cue strong { font-size:var(--body); }
+  .cue .inspect { font-size:var(--min); }
+  #blend .request { gap: 1.8cqw; }
   #blend .judgment .royal { min-height: 40px; }
   .judgment { font-size: var(--min); }
-  .judgment .receipt { min-height: 32px; }\n  .progress-line small { margin-top: .05em; }\n  .pipe .vessel { width: 113%; }
+  .judgment .receipt { min-height: 32px; }
+  .progress-line small { margin-top: .05em; }
+  .pipe .vessel { width: 113%; }
   .heat-caption { height: 1.65em; }
   .degree .chosen { scale: 1.09; }
+  .degree [data-echo=true]::before { margin-top:-2px; }
 }
 #blend .faceoff { display: grid; width: 100%; height: 100%; gap: 0; grid-template: 1fr 1fr / 1fr; }
 .cutin, .final-art { position: relative; overflow: hidden; }
@@ -244,8 +250,7 @@
 #blend .contract .jewel { --edge:var(--gold-edge); width:15cqw; height:21cqw; flex:none; }
 .counter h3 { display:flex; align-items:center; justify-content:space-between; font:700 1.1em var(--serif); color:var(--gold); padding:.5em 0; }
 .counter small,.counter p { font:600 var(--min)/1.55 "Suien Gothic"; color:#dae9e8; }
-.guest { display:grid; grid-template-columns:1.6em 1fr 3em 6.5em 3.5em; align-items:center; font-size:var(--min); padding:.32em 0; border-bottom:1px solid #ffdeaa32; }
-.guest strong,.guest b,.contract b { color:var(--mint); }
+.contract b { color:var(--mint); }
 .shelf,.contract { display:flex; gap:3cqw; justify-content:center; align-items:center; }
 #blend .shelf button { flex-direction:column; font-size:var(--min); color:var(--mint); }
 #blend .shelf .jewel { width:min(24cqw,12cqh); height:min(34cqw,17cqh); }
@@ -265,11 +270,32 @@
 .confirm-mix { padding:.7cqh 1cqw; }
 .pairing small { color:var(--gold); font-size:var(--min); }
 .counter { overflow-y:auto; scrollbar-width:thin; padding-bottom:1cqh; }
-.degree [data-echo=true]::before { content:"◆"; position:absolute; left:50%; top:100%; transform:translateX(-50%); font-size:11px; line-height:1; color:var(--mint); text-shadow:0 1px 3px black; }
+.degree [data-echo=true]::before { content:"◆"; position:absolute; left:50%; top:100%; transform:translateX(-50%); font-size:12px; line-height:1; color:var(--mint); text-shadow:0 1px 3px black; }
 .finish .signature { font-size:var(--min); color:var(--gold); }
 .degree .desired { border-bottom:3px solid var(--gold); }
 @media (min-height:790px) {
   .counter h3 { padding:.28em 0; }
-  .counter .guest { padding:.23em 0; }
-  .counter .contract { padding:.5cqh 0; margin-bottom:.3cqh; }
+  #blend .shelf .jewel { width: min(20cqw,9.5cqh); height:min(28cqw,13.5cqh); }
+  #blend .counter .choice { gap:.3cqh; }
+  .counter .portrait { width: min(13cqw,6cqh); }
 }
+
+/* 仕込みと卓の注文票で同じ7段の得点を読めるようにする。 */
+.aroma-row {
+  display:grid; grid-template-columns:minmax(10em,1fr) repeat(7,1.9em);
+  align-items:center; text-align:center; font-size:var(--min);
+  line-height:1.25; padding:.1em 0; color:var(--gold);
+}
+.tastings .aroma-row>:first-child { text-align:left; }
+.aroma-row>span { color:#e9dfc9; }
+.aroma-row>strong { color:#96a9ae; padding:.27em 0; }
+.aroma-row [data-taste="1"] { color:#fff6da; background:#354949; }
+.aroma-row [data-taste="2"] { color:var(--mint); background:#155652; }
+.tastings .aroma-row { border-bottom:1px solid #ffdeaa2e; }
+.counter .shelf { margin-bottom:.55em; }
+@media (max-width:360px) {
+  .aroma-row { grid-template-columns:minmax(0,1fr) repeat(7,1.72em); }
+}
+.confirm-mix .contract { margin-bottom:0; padding-block:.8cqh 0; justify-content:flex-start; }
+#blend .confirm-mix .contract .jewel { width:min(14cqw,7.5cqh); height:min(20cqw,10.7cqh); }
+.confirm-mix .royal { margin-top:1cqh; }

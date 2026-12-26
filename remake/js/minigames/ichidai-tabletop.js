@@ -1,6 +1,6 @@
-import { names, preference, band } from "./ichidai-counter.js";
-import { matches, supports } from "./ichidai-panel.js";
-import { CARDS, createMatch, heats, nextRound, preview, act, choose } from "./ichidai-blend.js";
+import { names, preference, tasting } from "./ichidai-counter.js";
+import { supports } from "./ichidai-panel.js";
+import { CARDS, createMatch, heats, nextRound, preview, act, choose, blocksEcho, echoTarget } from "./ichidai-blend.js";
 import { calmFlash } from "../core/transition-kit.js";
 import { card, detail, face, colors, suitMark, range } from "./ichidai-artwork.js";
 import { who, board, versus, result, heatColors, breakdown, journey } from "./ichidai-field.js";
@@ -36,14 +36,19 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
     root.append(el);
     return el;
   }
+  function explanation(r) {
+    const {support} = g.players[r.side].recipe;
+    const text = r.support ? `<br>${CARDS[support].name}「${supports[support].title}」＋${r.support}` : "";
+    return text + (r.note ? "<br>" + r.note : "");
+  }
   function info(id, r) {
     modal(r ? "出した札" : "手札の詳細", `<div class="library-card">${card(id)}</div>${detail(id)}
-      ${r ? `<p class="board-stats">熱 ${journey(r)}<br>${breakdown(r)} ＝ ${r.points}点</p>` : ""}`);
+      ${r ? `<p class="board-stats">熱 ${journey(r)}<br>${breakdown(r)} ＝ ${r.points}点${explanation(r)}</p>` : ""}`);
   }
   function log(roundOnly) {
     const rows = history.filter(r => !roundOnly || r.round === g.round);
     const html = rows.map(r => `<p><b>注文 ${r.round} ・ ${g.orders[r.round-1].judge.alias}<br>${who(g,r.side)}　${CARDS[r.id].name}</b><br>
-      熱 ${journey(r)}　獲得 ${r.points}点<br>${breakdown(r)}</p>`).join("");
+      熱 ${journey(r)}　獲得 ${r.points}点<br>${breakdown(r)}${explanation(r)}</p>`).join("");
     modal(roundOnly ? "得点の内訳" : "対戦履歴", `<div class="timeline">${html || "まだ札が出ていません"}</div>`);
     if (!roundOnly) {
       const body = panel.querySelector(".panel-body");
@@ -84,12 +89,15 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
       const order = g.orders[g.round-1], next = g.orders[g.round];
       const j = order.judge;
       return modal("今回のご注文", `<div class="timeline">
-        <p><b>${j.shop} ・ ${j.alias}</b>　${j.feel}　${preference(j)}<br>2枚目の熱が相手の1枚目と同じなら追熱＋1。熱1〜3は軽い、4は普通、5〜7は重い。一致で＋2点。</p>
-        ${g.players.map(({recipe:{mix,support}},i)=>`<p><b>${who(g,i)}　味＋${matches(j,mix)}</b><br>${names(mix)}<br>${CARDS[support].name}「${supports[support][3]}」<br>人物か葉の仕上がりが熱${band(support)}なら各組1回＋1</p>`).join("")}
+        <p><b>${j.shop} ・ ${j.alias}</b>　${j.feel}　${preference(j)}<br>2枚目の熱が相手の1枚目と同じなら追熱＋2。初手の技は相手の追熱を封じます（サメちゃんは突破）。<br>熱1〜3は軽い、4は普通、5〜7は重い。一致で＋2点。</p>
+        ${g.players.map(({recipe:{mix,support}},i)=>`<p><b>${who(g,i)} ・ ${names(mix)}</b>
+        ${tasting(j,mix)}
+        ${CARDS[support].name}「${supports[support].title}」<br>${supports[support].text}</p>`).join("")}
+        <p>口火＋1点は先攻の${who(g,order.opener)}だけ。1枚目に自分の配合に入れた葉の札を出すと獲得。</p>
         <p>${suitMark(order.suit)} の札を出すと＋1点</p>
         <p>札を出した直後の熱が ${range(order)} なら＋2点</p>
         <p>1組につき2枚ずつ出します。5組の合計点が高い方が勝ち。同点なら引き分けです。</p>
-        ${next && g.winner === null ? `<p><b>次のご注文　${next.judge.alias}・${next.judge.feel}</b><br>${preference(next.judge)}　味＋${matches(next.judge,me.recipe.mix)}<br>${suitMark(next.suit)}　仕上げ 熱${range(next)}<br>自分の台の熱と手札は次の注文にも引き継ぎます。</p>` : ""}</div>`);
+        ${next && g.winner === null ? `<p><b>次のご注文　${next.judge.alias}・${next.judge.feel}</b><br>${preference(next.judge)}${tasting(next.judge,me.recipe.mix)}${suitMark(next.suit)}　仕上げ 熱${range(next)}<br>自分の台の熱と手札は次の注文にも引き継ぎます。</p>` : ""}</div>`);
     }
     if (busy || finished) return;
     const [what, side, k] = key.split("-");
@@ -176,8 +184,20 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
     }
     if (!await delay(r.side ? 460 : 240)) return false;
     el.remove();
-    act(g,move);
-    history.push({...r, round:g.round});
+    // 履歴は補充前に実際に取れた手を記録する。
+    const other = g.players[1-r.side];
+    let note = "";
+    if (p.plays.length && !r.echo) {
+      if (blocksEcho(CARDS[other.plays[0].id],p.recipe)) note = "相手の技で追熱を封じられた";
+      else if (echoTarget(g) === null) note = "手札から追熱に届かなかった";
+    } else if (r.echo && CARDS[other.plays[0].id].kind === "trick") {
+      note = "サメちゃんが相手の封じを突破";
+    } else if (!p.plays.length && blocksEcho(CARDS[r.id],other.recipe)) {
+      note = "技で相手の追熱を封じた";
+    }
+    const played = act(g,move);
+    played.note = note;
+    history.push({...played, round:g.round});
     heat = me.heat;
     focus = null;
     render();

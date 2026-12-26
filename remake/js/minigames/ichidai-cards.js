@@ -16,7 +16,7 @@ export const CARDS = catalog([
   staff("hiyori", "ひより", "儚いピーチティー", fruit, 2, 4, -1),
   staff("samechan", "サメちゃん", "サメの王の側近", cool, 1, 3, 1),
   staff("rio", "りお", "商店街の魔女", fruit, 3, 5, 1),
-  staff("naru", "なる", "甘さの設計士", sweet, 3, 5, 1),
+  staff("naru", "なる", "甘さの設計士", sweet, 3, 4, 1),
   staff("ageha", "あげは", "トロピカルギャル", fruit, 2, 5, 2),
   staff("mashiro", "ましろ", "夜更けの紅茶", sweet, 4, 7, -1),
   staff("adam", "アダム", "ダブルアップルの伝道師", fruit, 3, 6, 2),
@@ -25,7 +25,7 @@ export const CARDS = catalog([
   blend("mint", "ミント", "涼風のキス", cool, 1, 3, -1, "minto"),
   blend("vanilla", "バニラ", "焼きたての香り", sweet, 2, 5, -1, "naru"),
   blend("blueberry", "ブルーベリー", "秘密の試作品", fruit, 3, 6, 0, "rio"),
-  blend("double_apple", "ダブルアップル", "禁断の果実", fruit, 6, 7, 1, "adam"),
+  blend("double_apple", "ダブルアップル", "禁断の果実", fruit, 5, 7, 0, "adam"),
   blend("peach", "ピーチ", "白桃の夢", sweet, 1, 4, 1, "hiyori"),
   blend("cardamom", "カルダモン", "涼やかなスパイス", cool, 4, 7, -2, "sumi"),
 
@@ -48,5 +48,5 @@ export const LEADERS = catalog([
   leader("adam", "EDENの伝道師", "高温に持ち込み、ダブルアップルで仕上げる",
     ["adam", "double_apple", "rio", "blueberry", "mashiro", "tsumugi", "ageha", "hiyori", "peach", "cardamom"]),
   leader("naru", "甘さの探究者", "中温を保ち、バニラの甘味を引き出す",
-    ["naru", "vanilla", "hiyori", "peach", "tsumugi", "mashiro", "sumi", "cardamom", "samechan", "blueberry"]),
+    ["naru", "vanilla", "hiyori", "ageha", "tsumugi", "mashiro", "sumi", "cardamom", "samechan", "blueberry"]),
 ]);

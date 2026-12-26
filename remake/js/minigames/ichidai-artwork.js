@@ -82,7 +82,7 @@ export function card(id) {
 }
 export function detail(id) {
   const c = CARDS[id], mate = pairFor(c);
-  const combo = c.kind === "trick" ? "技は単体で基本2点。組み合わせの加点はなし。" :
+  const combo = c.kind === "trick" ? "技は基本2点。ペアは成立しません。1枚目に出すと相手の追熱を封じます（専属サメちゃんは突破）。" :
     `${c.kind === "staff" ? "ブレンド" : "キャスト"}と組むと＋1点。${mate ? "「" + mate.name + "」となら代わりに＋2点。" : ""}`;
   return `<div class="info">
     <div class="traits">${suitMark(c.suit)} ・ ${label[c.kind]} ・ ${c.title}</div>

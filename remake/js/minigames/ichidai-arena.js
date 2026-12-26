@@ -28,8 +28,8 @@ if (/^[0-2]$/.test(query.get("level"))) setup.level = +query.get("level");
 if (query.has("seed") && Number.isFinite(+query.get("seed"))) setup.seed = +query.get("seed");
 function prepare() {
   setup.panel = panelFor();
-  const own = recommend(setup.panel);
-  setup.recipes = [own, recommend(setup.panel, Math.random, own.stock)];
+  const own = recommend(setup.panel, Math.random, undefined, setup.hero);
+  setup.recipes = [own, recommend(setup.panel, Math.random, own.stock, setup.foe)];
 }
 prepare();
 let order;
