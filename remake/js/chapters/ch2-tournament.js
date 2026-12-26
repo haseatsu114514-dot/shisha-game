@@ -276,7 +276,7 @@ function renderVotes(owner, final = false, { splash = false } = {}) {
       cardAction,
       button(owner, final ? "結果を受け止める" : p.voted === 1 ? "提供の評価へ" : "続きを作る", "continue", async () => {
         if (!final && p.voted === 1) {
-          castVotes(p, 1, partialQuality(p.craft, 1), null, difficultyForRun(state, difficultyEvidence(state)));
+          castVotes(p, 1, partialQuality(p.craft, 1), difficultyForRun(state, difficultyEvidence(state)));
           checkpoint("votes");
           return drive(owner);
         }
@@ -433,7 +433,7 @@ async function drive(owner) {
         const quality = partialQuality(cs, round);
         // finalizeの完成品と2回のcareを同じcsに残し、追加投票だけを確定する。
         p.craft = clone(cs);
-        castVotes(p, round, quality, null, difficultyForRun(state, difficultyEvidence(state)));
+        castVotes(p, round, quality, difficultyForRun(state, difficultyEvidence(state)));
         p.stage = p.step === STEPS.length ? "tasting" : round === 0 || p.finalOnly ? "craft" : "votes";
         if (p.stage === "tasting") { const result = recordResult(state, cs.total); if (result.rank === 1) notifyMastery(gainBattleMastery(state, cs.mix, DB.flavorById), cs.mix); awardTournamentExp(result.rank, cs); }
       } })) continue;

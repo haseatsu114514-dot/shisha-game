@@ -176,9 +176,13 @@ const WIN_XP = 100, LOSS_XP = 60;
 const STRONG_ASSIST = 4; // 本編は6敗から。短い連戦なので、早めにいちばんやさしい補助へ切り替える
 
 // 同じ周では各相手に一度だけ勝てる。勝利分を除けば以前の記録からも敗戦数を復元できる。
-export function assistLevel(progress) {
+export function lossCount(progress) {
   const lossXp = progress.xp - progress.defeated.length * WIN_XP;
-  const losses = lossXp / LOSS_XP;
+  return lossXp / LOSS_XP;
+}
+
+export function assistLevel(progress) {
+  const losses = lossCount(progress);
   return losses >= STRONG_ASSIST ? RETRY_ASSIST_MAX_LEVEL : retryAssistLevelFor(losses);
 }
 

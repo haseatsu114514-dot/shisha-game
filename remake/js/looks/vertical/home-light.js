@@ -1,5 +1,5 @@
 // 寝る前の台だけに、窓・ランプの映り込みと一口の反応を重ねる。
-import { colorHose } from "./craft/hose.js";
+import { colorHose, finishRig } from "./craft/hose.js";
 import { el } from "../../core/util.js";
 import { rainScene, renderWeatherLayer } from "../../daily/weather.js";
 
@@ -54,11 +54,14 @@ function layMat(rig, id) {
     </g>`);
 }
 
-export function lightHomeRig(rig, held, hose) {
+export function lightHomeRig(rig, held, hose, finish) {
   const head = rig.querySelector('image[data-slot="hms"]');
   if (!head) return;
-  const model = rig.dataset.rigModel;
-  colorHose(rig.querySelector("image[data-held]"), model, hose, held);
+  const model = rig.dataset.rigModel || rig.dataset.homeRig;
+  const stem = { home_rig_set: "tabletop", home_rig_pro: "pro" }[model] || model;
+  const body = rig.querySelector("image[data-held]");
+  finishRig(body, stem, finish);
+  colorHose(body, stem, hose, held);
   const [surface, tip, radius] = GLASS[model] || GLASS.stand_custom;
   const center = rig.viewBox.baseVal.width / 2;
   // 縦の画面と会話の背景は切替時に共存する。塗りの参照先を分ける。

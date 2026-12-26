@@ -126,8 +126,9 @@ assert.deepEqual(withWater.votes, withoutWater.votes, "The pre-service poll cann
 assert(judgesFor(withWater).every(judge => withWater.lastVotes[judge].tactic === null));
 castVotes(withWater, 1, 83);
 castVotes(withoutWater, 1, 83);
-assert.equal(withWater.votes.dr_charcoal.hajime, 0);
-assert.equal(withoutWater.votes.dr_charcoal.hajime, 2);
+// 水を飲めばヴォルク（84）が一番、残り香（＋2）があればはじめが一番になる。
+assert.deepEqual([withWater.votes.dr_charcoal.hajime, withWater.lastVotes.dr_charcoal.first], [2, "volk"]);
+assert.deepEqual([withoutWater.votes.dr_charcoal.hajime, withoutWater.lastVotes.dr_charcoal.first], [3, "hajime"]);
 
 // 4回の票は各審査員10点。投票の再呼出し、JSON保存・再開でも加算しない。
 // 途中の回にも票が入る旧方式（FVO02 より前に始めた試合）の境界。最終評価だけの試合は末尾で確かめる。
@@ -274,10 +275,10 @@ assert.deepEqual(RIVAL_QUALITY, { ayatori: 84.5, steve: 83.5, volk: 86.5 });
   assert.deepEqual(recordResult(copy(reloaded), 0), result);
 }
 {
-  const voteWithAroma = servedAroma => {
+  const voteWithDraw = drawFeel => {
     const value = makeState(); value.weatherSeed = 0;
-    // 審査員ごとの見方を比べる。見せる票を詰める前の配り方（審査の票と同じ）で照合する。
-    const p = startAttempt(value, { ...craft, tournamentStory: { servedAroma } });
+    // 吸い感の好みだけで票が動くかを比べる。見せる票を詰める前の配り方（審査の票と同じ）で照合する。
+    const p = startAttempt(value, { ...craft, waterResult: { drawFeel } });
     delete p.closeRace; delete p.judged; delete p.finalOnly;
     p.comparisonBallot = true;
     p.tastingPlan[1].uezono.waterAfterSaku = true;
@@ -285,13 +286,12 @@ assert.deepEqual(RIVAL_QUALITY, { ayatori: 84.5, steve: 83.5, volk: 86.5 });
     castVotes(p, 1, 85);
     return p.roundVotes;
   };
-  const strong = voteWithAroma(100), faint = voteWithAroma(60);
-  assert.deepEqual(strong[0], faint[0], "Prepared leaf aroma does not affect votes before service");
-  assert.equal(strong[1].uezono.first, "hajime");
-  assert.notEqual(faint[1].uezono.first, "hajime");
-  for (const judge of JUDGES.filter(id => id !== "uezono")) {
-    assert.deepEqual(strong[1][judge], faint[1][judge]);
-  }
+  const liked = voteWithDraw("普通"), light = voteWithDraw("軽い");
+  assert.deepEqual(liked[0], light[0], "The draw does not affect votes before service");
+  assert.equal(liked[1].uezono.first, "hajime");
+  assert.notEqual(light[1].uezono.first, "hajime");
+  // 博士は不問、エミルは重い吸い感が好み。どちらの台でも票は同じ。
+  for (const judge of ["dr_charcoal", "emil"]) assert.deepEqual(liked[1][judge], light[1][judge]);
 }
 {
   const cases = [NaN, Infinity, -Infinity, -1, 101, "90", null];

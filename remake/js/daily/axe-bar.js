@@ -1,5 +1,5 @@
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
-import { recordPlayMastery, syncPlayMastery, masteryLine } from "../core/play-mastery.js";
+import { recordPlayMastery, syncPlayMastery, masteryLine, masteryRecord, PLAY_MASTERY } from "../core/play-mastery.js";
 // 自由来店の斧投げ。正式なひよりイベントの読了・関係には触れない。
 import { state, save } from "../core/state.js";
 import { spendableMoney } from "../core/travel-budget.js";
@@ -106,7 +106,7 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
     // 会話・結果の確定を送った指の click が有料プレイに届かないよう、章クリア時と同じくメニュー上で押したボタンだけを受け付ける。
     guardCompletionCardInput(host);
     // 店のメニュー。投げ終えた後・中止した後も、ここへ戻ってくる（戻った時は「来たね」と迎え直さない）
-    let menuShown = false;
+    let menuShown = false, lastResult = "", lastUnlock = "";
     const chooseMode = () => new Promise(resolve => {
       host.replaceChildren(); host.scrollTop = 0;
       host.hidden = false;
@@ -123,7 +123,10 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
       const updateStatus = () => {
         if (paid) {
           status.replaceChildren(participationTicket("axe_bar", "今夜の追加プレイ"),
-            el("p.sub-lead", { text: "今夜は何度でも投げられる" }));
+            el("p.sub-lead", { role: "status" }, [
+              ...(lastUnlock ? [el("strong", { text: lastUnlock }), el("br")] : []),
+              lastResult || "今夜は何度でも投げられる",
+            ]));
           return;
         }
         const reason = owner.visitedDay.axe_bar === day ? "今日はもう投げ終えた。記録を見ていこう。"
@@ -275,7 +278,7 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
       // 中止したゲームは何も記録せず、店のメニューへ戻る
       if (!result.completed || !available()) continue;
       // マキ戦は対戦の結果画面で完結し、ソロの記録・段・達人には含めない。
-      if (mode === "versus") { settleVisit(); continue; }
+      if (mode === "versus") { lastUnlock = lastResult = ""; settleVisit(); continue; }
       syncPlayMastery(owner);
       const records = owner.flags._axe_bar_records ||= {};
       const entry = { chapter, day, total: result.total, maximum: result.maximum, ruleset: result.ruleset, division: result.division, throws: result.throws,
@@ -297,6 +300,7 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
       // 達人の記録（精算を呼ぶ）より先に確定する
       const clearedTier = axeTierClear(result);
       const unlock = tierUnlockNote("axe", clearedTier ? recordTierClear(owner, "axe", clearedTier) : []);
+      const beforeMastery = masteryRecord(owner, "axe");
       recordPlayMastery(owner, "axe", result, `${owner.cycle || 1}:${chapter}:${day}:${mode}:${records[mode].plays}`);
       settleVisit();
       const outcome = result.total === 0 ? "miss" : previous && (newBest || tierRecordBeaten) ? "record" : "finish";
@@ -304,9 +308,14 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
       // 次の来店で、マキがこの夜の結果に触れる（自己ベスト・一本も刺さらなかった夜だけ）
       if (!arrivalsOff()) leaveArrivalNote("axe_bar", nightOutcome === "finish" ? null : nightOutcome, owner);
       const goals = (result.challenges || []).filter(goal => goal.state === "done").length;
-      const summary = result.rank ? `RANK ${result.rank}・平均 ${result.stats.average.toFixed(2)}・チャレンジ ${goals}/${result.challenges.length}` : "";
-      if (summary) toast(summary, { kind: "good" });
-      if (unlock) toast(unlock, { kind: "good" });
+      const recordLabel = modes[mode] + (newBest && previous?.best ? " ベスト更新！" : " 確定");
+      lastResult = result.rank
+        ? `${recordLabel}　${result.total}点・${result.rank}　チャレンジ ${goals}/${result.challenges.length}`
+        : "";
+      const mastery = masteryRecord(owner, "axe");
+      const progress = mastery.done && !beforeMastery.done ? masteryLine(owner, "axe")
+        : !mastery.done && mastery.count > beforeMastery.count ? `達人まで A以上 ${mastery.count}/${PLAY_MASTERY.axe.goal}` : "";
+      lastUnlock = [unlock, progress].filter(Boolean).join("　");
     }
     // 締めの会話（VAR01）。記録と精算は済んでいるので、読み切れなくても行動は使ったまま。
     if (nightOutcome && current()) {

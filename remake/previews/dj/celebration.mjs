@@ -2,7 +2,13 @@
 // Cue the lights to the deck. Paper and sparks keep flying when the master deck changes.
 const TAU = Math.PI * 2;
 const clamp = n => Math.max(0, Math.min(1, n));
-const cyan = '#36cbff', pink = '#ff3aa5', gold = '#ffae2a';
+const gold = '#ffae2a';
+const lightsByParty = {
+  mirror: ['#ff3aa5', '#36cbff'],
+  festival: ['#ff6337', '#ffcf3b'],
+  rush: ['#00ffc6', '#5988ff'],
+  after: ['#aa72ff', '#669bff'],
+};
 const paper = ['#fff8ad', '#56f4ff', '#ff63c5', '#ffe157', '#fff6dd'];
 const strength = { fix: .26, GOOD: .38, PERFECT: .77, scratch: .66, combo8: .25, combo16: .45, combo24: .68, combo32: .85, A: .75, S: 1 };
 const pieces = [];
@@ -141,7 +147,7 @@ function spray(c, now) {
 }
 
 /** Use the game's render loop and reduced-motion flag. Local pools of light replace full-screen flashes. */
-export function drawCelebration(c, width, height, beat, floor, still, held, combo = 0, flash = 0) {
+export function drawCelebration(c, width, height, beat, floor, still, held, combo = 0, flash = 0, party = 'mirror', mix = null) {
   if (still) {
     resetCelebration();
     beat = flash = combo = 0;
@@ -162,17 +168,26 @@ export function drawCelebration(c, width, height, beat, floor, still, held, comb
   c.save();
   c.scale(width / 640, height / 384);
   c.globalCompositeOperation = 'lighter';
+  const [left, right] = lightsByParty[party] || lightsByParty.mirror;
   for (const side of [-1, 1]) {
-    const accent = side < 0 ? cyan : pink;
+    const accent = side < 0 ? right : left;
     const color = gilded ? gold : accent;
     spotlight(c, 320 - side * 261, side * (.8 + .74 * sweep), color, level, 88 + 80 * energy);
-    spotlight(c, 320 - side * 103, side * (.48 - .82 * sweep), side < 0 ? pink : cyan, level * .82, 72 + 56 * energy);
+    spotlight(c, 320 - side * 103, side * (.48 - .82 * sweep), side < 0 ? left : right, level * .82, 72 + 56 * energy);
     if (energy > .1 && !held) lasers(c, side, color, Math.sin(beat * TAU / 8 + side * .35), energy);
     if (gilded || burst > 0) {
       const x = 320 - side * 300;
       glow(c, color, x, 254, 270, 214, level * (gilded ? .64 : burst * .6));
       glow(c, gold, x, 304, 138, 105, held ? 0 : burst);
     }
+  }
+  // While the fader is in the guide, the two centre beams meet above
+  // the crowd at the player's position. Never move them during a hold.
+  if (!still && !held && mix != null) {
+    const x = 100 + 440 * mix;
+    spotlight(c, 240, (x - 240) / 118, left, .63 * (1 - mix), 64);
+    spotlight(c, 400, (x - 400) / 118, right, .63 * mix, 64);
+    glow(c, gilded ? gold : '#fff2cf', x, 202, 134, 66, .16 + pulse * .12);
   }
   if (gilded || burst > .25) spotlight(c, 320, sweep * .9, gold, level * .83, 130);
   if (gilded && !held) glints(c, beat, 1 + burst * .4);
