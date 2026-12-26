@@ -164,6 +164,9 @@ ch2_tournament_tasteless	other	0	F	old_save	第2章の客席についての二�
 ch3_delivery_ayatori	main	4	T	known	G・Kほか。D2の配達が面識の初回。第2章の客席のヴォルクには名乗りなし。新規開始・引き継ぎとも面識なし。ch3-deliveries.js、core/carry.js
 ch3_delivery_steve	main	4	T	known	G・Kほか。D2の配達が面識の初回。第2章の客席のヴォルクには名乗りなし。新規開始・引き継ぎとも面識なし。ch3-deliveries.js、core/carry.js
 ch3_delivery_volk	main	6	T	known	G・Kほか。D2の配達が面識の初回。第2章の客席のヴォルクには名乗りなし。新規開始・引き継ぎとも面識なし。ch3-deliveries.js、core/carry.js
+ch3_mukai_arrival	eyes_ask_check	0	F	続行	準備D3の別れ際に必ず見るか聞くかを選ぶ。G・StとY・fで両方を確認。両方なしは現行開始から作れない。ch3_departure.json、ch3-progress.js。
+ch3_tsumugi_result	eyes_ask_report_check	0	F	続行	準備D3の別れ際に必ず見るか聞くかを選ぶ。G・StとY・fで両方を確認。両方なしは現行開始から作れない。ch3_departure.json、ch3-progress.js。
+ch3_mukai_after_tournament	sugar_black_check	0	F	続行	東京初日の夜に必ず砂糖を入れるかブラックかを選ぶ。StとKで両方を確認。どちらもない場合は旧保存向け。ch3_double_apple.json、ch3-progress.js。
 ch3_ayatori_first	main	0	F	delivery_new_open	配達が終わるまでD2の本筋を完了できない。自主来店はD8。ch3-deliveries.js、ch3-tokyo-daily.js
 ch3_ayatori_first	main	9	F	delivery_new_greet	配達が終わるまでD2の本筋を完了できない。自主来店はD8。ch3-deliveries.js、ch3-tokyo-daily.js
 ch3_ayatori_bond_finale	main	0	F	before_tournament	D11助言後に連絡先交換・回答と4場面を経て締めくくる枠がない。同日再訪不可、D14は大会。ch3-tokyo-daily.js、ch3-story-wiring.js
@@ -181,9 +184,13 @@ ch4_beach_join_samechan	main	3	T	samechan_swim_known	Stで友人として別便�
 ch4_noor_bond_finale	main	16	T	lover	砂丘の告白には締めくくり済みが必要。交際後に再読不可。ch4-desert-progress.js noorConfessionWaiting、daily/bonds.js
 ch4_desert_sunset_first	main	12	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
 ch4_desert_naru_arrive	main	7	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
+ch4_longlong_first	main	2	T	familiar	台本冒頭にも現行では発生しない旨あり。最初の面識はこの店か前夜祭。前夜祭後は店に戻れず、5章は別の店処理。RとStで両順の行動枠を確認。ch4-longlong.js、ch4-progress.js。
+ch4_longlong_first	first_meeting	11	F	heard_only	第2章D1の配達中に柚ヶ谷のC.STATIONに入ると訪問済みになる。地元を後回しにしたEjでも通算16日に記録済み。Rの店、St・Zの前夜祭ともモニター既読。ch2-progress.js、ch2-deliveries.js。
 ch4_longlong_first	first_meeting	14	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
 ch4_longlong_fifth	main	44	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
 ch4_longlong_bond_finale	main	0	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
+ch4_wang_reception	first_sight	2	F	heard_only	第2章D1の配達中に柚ヶ谷のC.STATIONに入ると訪問済みになる。地元を後回しにしたEjでも通算16日に記録済み。Rの店、St・Zの前夜祭ともモニター既読。ch2-progress.js、ch2-deliveries.js。
+ch4_tournament_morning_close	wang_check_check	0	F	続行	前夜祭は必ず確認か正直のどちらかを保存。Stは確認、Zは正直で大会朝の応答が変化。両方なしは旧保存向け。ch4_main.json、ch4-morning.js。
 ch5_party_seat_lover	main	0	F	met_tsumugi	第1章の取材と配達、第2章の配達と試煙会、第3章の固定場面で面識済み。R・G・u・o・Ri・Ml・Tlの開幕保存を確認。ch5-party-plan.js、core/affinity-stages.js
 ch5_party_seat_lover	met_tsumugi	0	F	met_rio	第1章の取材と配達、第2章の配達と試煙会、第3章の固定場面で面識済み。R・G・u・o・Ri・Ml・Tlの開幕保存を確認。ch5-party-plan.js、core/affinity-stages.js
 ch5_party_seat_lover	met_ageha	0	F	met_mashiro	第1章の取材と配達、第2章の配達と試煙会、第3章の固定場面で面識済み。R・G・u・o・Ri・Ml・Tlの開幕保存を確認。ch5-party-plan.js、core/affinity-stages.js

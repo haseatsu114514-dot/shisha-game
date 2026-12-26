@@ -1101,8 +1101,8 @@ ch4_wang_reception	main	3	choice	0	collar_surprise	{"id":"ch4_naru_collar"}
 ch4_wang_reception	main	3	choice	1	collar_good	{"id":"ch4_naru_collar"}
 ch4_wang_reception	main	15	condition	T	met_at_shop	{"condition_type":"met","char_id":"master_hookah"}
 ch4_wang_reception	main	15	condition	F	first_sight	{"condition_type":"met","char_id":"master_hookah"}
-ch4_wang_reception	main	27	condition	T	wang_first_words_met	{"condition_type":"met","char_id":"master_hookah"}
-ch4_wang_reception	main	27	condition	F	wang_first_words_new	{"condition_type":"met","char_id":"master_hookah"}
+ch4_wang_reception	main	27	condition	T	wang_first_words_met	{"condition_type":"flag","flag":"_ch4_longlong"}
+ch4_wang_reception	main	27	condition	F	wang_first_words_new	{"condition_type":"flag","flag":"_ch4_longlong"}
 ch4_wang_reception	main	33	choice	0	wang_check	{"id":"ch4_wang_answer"}
 ch4_wang_reception	main	33	choice	1	wang_honest	{"id":"ch4_wang_answer"}
 ch4_wang_reception	first_sight	2	condition	T	seen_on_monitor	{"condition_type":"flag","flag":"_ch2_city_visit_c_station"}
