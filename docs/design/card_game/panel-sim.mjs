@@ -154,6 +154,9 @@ for (const stats of Object.values(supportStats)) {
   stats.activationRate = percent(stats.activations, stats.seats * ROUND_LIMIT);
 }
 const ranked = Object.entries(combos).filter(([, r]) => r.seats >= 500).sort((a, b) => b[1].rate - a[1].rate);
+// 仕込める配合×専属の全候補を分母にし、一度も抽選されなかった組も数える。
+const eligible = mixes.reduce((n,mix) => n + Object.values(supports).filter(s => mix.includes(s.leaf)).length, 0);
+const coverage = { eligible, sampled: Object.keys(combos).length, atLeast500: ranked.length };
 const seatRates = wins.slice(0, 2).map(w => percent(w, completed));
 const balanced = rate => rate >= 45 && rate <= 55;
 const spread = data => {
@@ -167,7 +170,7 @@ const checks = {
   supports: Object.values(supportStats).every(r => balanced(r.rate)),
   // 通常の推薦で味点差が出た割合の目安。同配合固定では熱の効果だけを観測する。
   ...(!sameBest && { taste: completed > 0 && tasteGap.tied <= completed / 2 }),
-  combos: ranked.length ? ranked[0][1].rate <= 60 : null,
+  combos: ranked.length ? ranked[0][1].rate <= 60 && ranked.at(-1)[1].rate >= 40 : null,
   turns: turns === n * 20, stuck: stuck === 0, flips: flips >= n * 0.1,
   leaves: spread(leaves), staff: spread(staff), pairs: spread(pairs),
   allPlayed: Object.values(plays).every(count => count > 0),
@@ -186,5 +189,5 @@ console.log(JSON.stringify({
   rescues, flips, flipRate: percent(flips, completed), openings, echo, skills, taste, draw,
   sameMix, sameMixRate: percent(sameMix, completed), tasteGap, echoStats, checks,
   leaves, staff, pairs, plays, leaders, matchups, supportStats,
-  top: ranked[0], bottom: ranked.at(-1), combos,
+  coverage, top: ranked[0], bottom: ranked.at(-1), combos,
 }));

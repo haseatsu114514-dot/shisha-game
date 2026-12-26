@@ -243,12 +243,15 @@ function exposure(g, r) {
 
 export function choose(g, {ignoreEcho = false} = {}) {
   const target = ignoreEcho ? null : rivalTarget(g);
-  const guard = !ignoreEcho && g.level > 0 && g.players[g.turn].recipe && !g.players[g.turn].plays.length;
+  const opening = g.players[g.turn].recipe && !g.players[g.turn].plays.length;
+  const guard = !ignoreEcho && g.level > 0 && opening;
+  // 標準は同じ組の初手だけ、僅差なら残り3枚での仕上げを考慮する。
+  const lookahead = g.level === 2 ? 1 : g.level === 1 && opening ? .1 : 0;
   let best = null, value = -Infinity;
   for (const move of moves(g)) {
     const r = evaluate(g,move,target);
     const points = g.level === 0 ? r.suit : r.points;
-    const future = g.level === 2 ? forecast(g, move, r, target) : 0;
+    const future = lookahead ? lookahead * forecast(g, move, r, target) : 0;
     const total = points + future - (guard ? exposure(g,r) : 0) - Math.abs(r.from - move.heat) * .01;
     if (total > value) { value = total; best = move; }
   }
