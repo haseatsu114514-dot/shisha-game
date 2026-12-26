@@ -94,18 +94,6 @@ function judgeTable(judges, genre) {
   ]);
 }
 
-// 半分先生の配合点と加点。票は特別Bの一票だけ（duel-panel.js の balanceScore）。
-function balanceHint() {
-  return el("div.sv-balance-hint", [
-    el("div.sv-balance-title", [el("b", "特別採点"), "半分先生の1票だけ"]),
-    el("div.sv-balance-mix", [
-      "2種", el("strong", [el("span", "6g"), "＋", el("span", "6g")]), el("b", "60点"),
-      el("span", "7g＋5gは18点"),
-    ]),
-    el("div", "フルーティ最大20点＋吸い感普通10点＋技術点の1割"),
-  ]);
-}
-
 // 「閉じる」の真下に「勝負」や作業台のボタンがある。閉じた位置の連打だけを短く受け止める。
 function guardRepeatTap(event) {
   if (!event.detail) return; // キーボードで閉じた時
@@ -124,6 +112,31 @@ function guardRepeatTap(event) {
   setTimeout(() => guard.abort(), 1000);
 }
 
+// duel-panel.js の計算順に、配合点、加点、合計への減点を示す。
+function balanceHint(guest) {
+  const split = (mix, points) => el("div", [mix, el("strong", points + "点")]);
+  return el("section.sv-balance-hint", [
+    el("h3", [guest.alias + "の激辛採点", el("small", "この1票だけ・100点満点")]),
+    el("div.sv-balance-splits", [
+      el("span", "配合"), split("2種を6gずつ", 60), split("7gと5g", 18), split("それ以外", 0),
+    ]),
+    el("div.sv-balance-extra", [
+      el("span", "加点"),
+      el("div", [
+        "フルーティの割合で", el("b", "最大20点"), "（2系統は半分）", el("br"),
+        "吸い感「" + guest.feel + "」で", el("b", "10点"), " ＋ 技術点の", el("b", "1割"),
+      ]),
+    ]),
+    el("div.sv-balance-extra.sv-balance-penalty", [
+      el("span", "減点"),
+      el("div", [
+        "フルーティ以外は", el("b", "1gにつき−" + guest.penaltyPerGram + "%"), el("br"),
+        "吸い感が「" + guest.feel + "」以外なら", el("b", "さらに半減"),
+      ]),
+    ]),
+  ]);
+}
+
 /** 審査員データの札を開く。closed は閉じるまで待つ約束、working は作業中（作業台を止めている）。 */
 export function openJudgeSheet(rival, { working = false, maker, genre } = {}) {
   return judgeDialog(rival.shop + "の審査員データ", [
@@ -131,7 +144,7 @@ export function openJudgeSheet(rival, { working = false, maker, genre } = {}) {
       el("h2", "審査員データ"),
       working ? el("b", "一時停止中") : el("span", rival.id === FINAL.id ? "FINAL　" + rival.shop : rival.shop),
     ]),
-    rival.seat === "balance" && balanceHint(),
+    rival.seat === "balance" && balanceHint(rival.judges[1]),
     judgeTable(rival.judges, genre),
     el("div.sv-taste-key", [
       ["hot", "大人気"], ["favorite", "大好き"], ["liked", "好き"],
@@ -141,13 +154,32 @@ export function openJudgeSheet(rival, { working = false, maker, genre } = {}) {
   ], working);
 }
 
-export function openBalanceSheet(table) {
-  return judgeDialog("半分先生の採点内訳", [
-    el("header", [el("h2", "採点内訳"), el("span", "半分先生")]),
-    balanceHint(),
+export function openBalanceSheet(guest, table, matches) {
+  const title = matches ? "採点内訳" : "採点合計";
+  return judgeDialog("半分先生の" + title, [
+    el("header", [el("h2", title), el("span", "半分先生")]),
+    matches && balanceHint(guest),
     table,
-    el("div.sv-dr-rounding", "各項目は概算。合計は端数を含めて四捨五入"),
+    el("div.sv-dr-rounding", matches ? "各項目は概算。合計は端数を含めて四捨五入"
+      : "この端末の計算と異なるため、対戦で確定した合計だけを表示しています。"),
   ]);
+}
+
+// アプリの上下バーや安全域で、同じ画面高でも札に使える高さが違う。
+// 通常の余白で収まらないときだけ詰め、まだ足りなければ顔を席名の横に置く。
+function fitJudgeTable(dialog) {
+  const viewport = window.visualViewport ?? window;
+  const fit = () => {
+    if (!dialog.open) return;
+    delete dialog.dataset.fit;
+    if (dialog.scrollHeight <= dialog.clientHeight) return;
+    dialog.dataset.fit = "tight";
+    if (dialog.scrollHeight > dialog.clientHeight) dialog.dataset.fit = "short";
+  };
+  fit();
+  if (document.fonts.status === "loading") document.fonts.ready.then(fit);
+  viewport.addEventListener("resize", fit);
+  dialog.addEventListener("close", () => viewport.removeEventListener("resize", fit), { once: true });
 }
 
 export function judgeDialog(label, content, working = false) {
@@ -172,6 +204,7 @@ export function judgeDialog(label, content, working = false) {
   }, { once: true }));
   document.body.append(dialog);
   dialog.showModal();
+  if (dialog.querySelector(".sv-balance-hint + table")) fitJudgeTable(dialog);
   close.focus({ preventScroll: true });
   return { closed, close: () => dialog.close() };
 }

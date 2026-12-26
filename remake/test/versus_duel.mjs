@@ -45,9 +45,10 @@ assert.equal(compareEntries(naru, failed, failed).winner, null);
 // 特別Bの点数は常に1P、2Pの順。見送りは両方を表示し、未提供の場合は採点しない。
 const guestVote = (a, b) => compareEntries(withSeat(naru, "balance"), a, b).votes[1];
 const half = entry(100, { peach: 6, blueberry: 6 }, "普通");
-assert.deepEqual(guestVote(half, sweet).marks, [100, 7]);
+// チョコ12g・重いは技術7.4点から72%引き、さらに半減した1.036点を最後に丸める。
+assert.deepEqual(guestVote(half, sweet).marks, [100, 1]);
 assert.equal(guestVote(half, sweet).side, 0);
-assert.deepEqual(guestVote(sweet, half).marks, [7, 100]);
+assert.deepEqual(guestVote(sweet, half).marks, [1, 100]);
 assert.equal(guestVote(sweet, half).side, 1);
 assert.deepEqual(guestVote(half, half).marks, [100, 100]);
 assert.equal(guestVote(half, half).side, null);

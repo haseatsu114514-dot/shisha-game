@@ -365,7 +365,23 @@ export function mixFlavorIds(cs) {
   return ids;
 }
 
-export async function stepMix(cs) {
+// 合言葉対戦の部屋が終了したら、未確定の選択を破棄して工程を抜ける。
+async function waitForChoice(signal, setup) {
+  if (!signal) return new Promise(setup);
+  if (signal.aborted) return null;
+  let cancel;
+  try {
+    return await new Promise(resolve => {
+      cancel = () => resolve(null);
+      signal.addEventListener("abort", cancel, { once: true });
+      setup(resolve);
+    });
+  } finally {
+    signal.removeEventListener("abort", cancel);
+  }
+}
+
+export async function stepMix(cs, signal) {
   const owner = state;
   await waitBenchReady(cs, "mix");
   if (state !== owner) throw new DOMException("Mix owner changed", "AbortError");
@@ -510,7 +526,7 @@ export async function stepMix(cs) {
   redraw();
   display?.dock();
   if (!await explainStepOnce(cs, "mix", "mix", { hasRegulation: !!reg })) return;
-  const confirmedMix = await new Promise((resolve) => {
+  const confirmedMix = await waitForChoice(signal, resolve => {
     model.confirm = async () => {
       if (model.disabled || model.done) return;
       const mix = Object.fromEntries(Object.entries(cs.mix).filter(([, g]) => g > 0));
@@ -777,7 +793,7 @@ function packingLeafPreview(cs) {
   ]);
 }
 
-export async function stepPack(cs) {
+export async function stepPack(cs, signal) {
   const owner = state;
   await waitBenchReady(cs, "pack");
   if (state !== owner) throw new DOMException("Packing owner changed", "AbortError");
@@ -811,7 +827,7 @@ export async function stepPack(cs) {
     else updateDrawGauge(gauge, current, forecast);
   };
   // 選択・初回の制約・確定は共通。縦では器の絵と札を縦の作業台にだけ作る。
-  cs.pack = await new Promise(resolve => {
+  const packing = await waitForChoice(signal, resolve => {
     let render;
     const step = {
       id: "pack", options, lighten, selected, done: false,
@@ -845,6 +861,8 @@ export async function stepPack(cs) {
     draw();
     if (autoSkill()) setTimeout(step.confirm, 40);
   });
+  if (!packing) return;
+  cs.pack = packing;
   SE.stamp();
   refreshBench();
 }

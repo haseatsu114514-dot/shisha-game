@@ -199,6 +199,45 @@
 }
 .vtc[data-step="mix"] .vtc-mix-ok:disabled { background: #2e2935; color: #e2dbe8; border-color: #675b70; }
 
+.vtc-mix-selected .fr-package { display: none; }
+/* 機種によっては左右の44pxボタンを確保すると商品名に60pxしか残らない。
+   メーカー・商品・系統を棚幅で一行にし、選択を変えても棚と操作段を動かさない。 */
+@media (max-width: 375px), (max-height: 700px) {
+  .vtc[data-step="mix"] { --cp: calc(39 * var(--u)); }
+  :root[data-vs-size="normal"] .vtc[data-step="mix"] { --cp: calc(42 * var(--u)); }
+  .vtc[data-step="mix"] .vtc-mix-footer {
+    grid-template-columns: auto 1fr auto 1.35fr;
+    gap: 3px 6px;
+    & .vtc-mix-selected { display: contents; }
+    & .vtc-vs-flavor {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: .5em;
+      padding: 2px 4px;
+      background: #352147;
+      font-size: 14px;
+    }
+    & :is(.vtc-vs-maker, .vtc-vs-tastes) { font-size: 13px; }
+    & .vtc-vs-tastes { margin-left: auto; }
+    & .vtc-mix-selected > b {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .4em;
+      font-size: 20px;
+    }
+    & .fr-package {
+      display: grid;
+      place-items: center;
+      width: calc(4.8 * var(--u));
+      height: calc(.84 * var(--mix-key));
+      container-type: size;
+    }
+    & .vtc-packet { height: min(100cqh, 100cqw * var(--packet-h)); }
+  }
+}
+
 /* 箱を二段の棚に並べ、選んだ商品だけを前に出す。 */
 .vtc-mix-shelf {
   position: relative;

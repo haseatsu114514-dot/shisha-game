@@ -3,8 +3,9 @@ import { LEAF_TASTES } from "./rules.js";
 
 const balance = {
   id: "balance", alias: "半分先生", code: "特別B", color: "#ff8870",
-  feel: "普通", taste: { fruit: "大好き" },
-  comment: "激辛！ 2種を6gずつで60点。果物・普通で加点",
+  feel: "普通", taste: { fruit: "大好き", sweet: "苦手", fresh: "苦手", deep: "苦手" },
+  penaltyPerGram: 6,
+  comment: "果物を2種、6gずつ。吸い感は普通。違えば容赦しませんよ",
 };
 const regulars = [
   { id: "brass", alias: "低音の鉄", feel: "重い", flavor: "lavender",
@@ -17,8 +18,9 @@ const regulars = [
 
 export function drawSeat(random = Math.random) {
   const roll = random();
-  if (roll < .2) return balance.id;
-  if (roll < .65) return regulars[Math.floor(random() * regulars.length)].id;
+  // 半分先生5%、飛び入りの常連は各15%、残り50%は店の常連。
+  if (roll < .05) return balance.id;
+  if (roll < .5) return regulars[Math.floor(random() * regulars.length)].id;
   return null;
 }
 
@@ -33,7 +35,7 @@ export function withSeat(shop, seat) {
   return { ...shop, seat, judges: [a, middle, c] };
 }
 
-// 12gの有効な一台だけを採点。1gずれると天秤の60点が18点まで落ちる。
+// 2系統の葉は半量ずつ。配合点と加点を合算し、味、吸い感の順に減点して最後に丸める。
 export function balanceParts({ mix, feel, score }) {
   const grams = Object.values(mix);
   const gap = grams.length === 2 ? Math.abs(grams[0] - 6) : Infinity;
@@ -42,18 +44,28 @@ export function balanceParts({ mix, feel, score }) {
     const tastes = LEAF_TASTES[id];
     return sum + (tastes.includes("fruit") ? g / tastes.length : 0);
   }, 0);
-  return { symmetry, fruit: 20 * fruit / 12, draw: feel === balance.feel ? 10 : 0, technique: score / 10 };
+  const preferred = feel === balance.feel;
+  const fruitPoints = 20 * fruit / 12, draw = preferred ? 10 : 0, technique = score / 10;
+  const base = symmetry + fruitPoints + draw + technique;
+  const penalty = (12 - fruit) * balance.penaltyPerGram;
+  const mark = Math.round(base * (100 - penalty) / 100 * (preferred ? 1 : .5));
+  return { mark, penalty, preferred, gap, symmetry, fruit: fruitPoints, draw, technique };
 }
 
-export function balanceScore(entry) {
-  const { symmetry, fruit, draw, technique } = balanceParts(entry);
-  return Math.round(symmetry + fruit + draw + technique);
+export const balanceScore = entry => balanceParts(entry).mark;
+
+function balanceComment({ mark, penalty, preferred, gap }) {
+  if (mark >= 90) return "地球の傾きが直った";
+  if (mark >= 60) return "六と六。合格";
+  if (penalty >= 50) return "果物不足。大減点";
+  if (!preferred) return "普通以外は半分だ";
+  if (gap === 0) return "果物が足りん！";
+  return gap === 1 ? "天秤が酔ってる" : "傾きすぎ。大減点";
 }
 
 export function balanceVote(a, b) {
-  const left = balanceScore(a), right = balanceScore(b);
-  const best = Math.max(left, right);
-  const reason = best >= 90 ? "地球の傾きが直った" : best >= 60 ? "六と六。合格" :
-    best >= 30 ? "天秤が酔ってる" : "傾きすぎ。大減点";
-  return { side: left === right ? null : left > right ? 0 : 1, reason, marks: [left, right] };
+  const left = balanceParts(a), right = balanceParts(b);
+  const side = left.mark === right.mark ? null : left.mark > right.mark ? 0 : 1;
+  const reason = side === null ? "天秤が動かん…" : balanceComment(side === 0 ? left : right);
+  return { side, reason, marks: [left.mark, right.mark] };
 }

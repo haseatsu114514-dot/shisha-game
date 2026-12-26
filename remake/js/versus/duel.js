@@ -98,16 +98,18 @@ function poster(players, { cpu = false, select, side, preview = false } = {}) {
 
 function venue(rival, change, sound, maker) {
   const bench = judgeEntries(rival);
+  const special = rival.seat === "balance";
+  const label = special ? "レア！採点基準を見る" : "審査員を見る";
   const move = delta => el("button.vd-arrow", { type: "button", class: delta < 0 ? "prev" : "next",
     "aria-label": delta < 0 ? "前のお店" : "次のお店", onclick: () => change(delta) });
   return el("div.vd-venue", [
     change && move(-1),
-    el("button.vd-shop", { type: "button", "aria-label": rival.shop + "の審査員データ" + (rival.seat === "balance" ? "、半分先生の特別採点を見る" : ""), "aria-haspopup": "dialog",
+    el("button.vd-shop", { type: "button", "aria-label": rival.shop + "の審査員データ" + (special ? "、半分先生が登場。" + label : ""), "aria-haspopup": "dialog",
       onclick: () => { sound("cursor"); openJudgeSheet(rival, { maker: maker() }); } }, [
       el("img.vd-scene", { src: bgUrl(rival.bg), alt: "" }),
       el("img.vd-crest", { src: characterCrest(rival.id), alt: "" }),
       el("b", rival.shop), el("span", bench.map(g => el("img", { src: g.portrait, alt: "" }))),
-      el("small", rival.seat === "balance" ? "特別採点を見る" : "審査員を見る"),
+      el("small", label),
     ]),
     change && move(1),
   ]);
@@ -374,7 +376,7 @@ function opponent(other, seat, judges, room, stamps) {
   update();
   const interval = room && setInterval(update, 1000);
   return {
-    root, react() {},
+    root, roomEnded: room?.ended, react() {},
     sync(now) {
       const next = now.step === "dodge" ? "steam" : now.step;
       if (step !== next) stamps.step(next);
@@ -392,7 +394,8 @@ async function make(ui, { players, rival, side, stamps }, room) {
   const id = players[side].character;
   const judges = createJudgeData(rival, { sound: ui.sound, maker: () => makerTag(id, side) });
   try {
-    const equipment = await chooseEquipment(rival, true, ui.sound, judges, { ...players[side], side });
+    const equipment = await chooseEquipment(rival, true, ui.sound, judges, { ...players[side], side }, room?.ended);
+    if (!equipment) return null;
     state.flavors = Object.keys(FLAVORS);
     state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 12]));
     const avatar = { id, mixLabel: makerTag(id), tools: rivalTools(id), name: names[id], face: faceIconUrl(id), intro: castArt(id, ".vd-fighter") };
@@ -558,6 +561,10 @@ function roomPanel(ui, room, action, entry) {
         : series?.draw ? "引き分け。同じお店でもう一度！" : "次の勝負ではお店と審査員が替わります。";
       message.toggleAttribute("data-warning", !!manual && !ended);
       if (message.textContent !== caption) message.textContent = caption;
+      if (ended && !codeButton.hidden) {
+        codeButton.hidden = true;
+        exit.textContent = "対戦設定へ戻る";
+      }
       send.hidden = ended;
       send.disabled = ended || busy || done;
       send.textContent = done ? ({ready:"準備OK", submit:"提供済み", rematch:"申込済み"})[action]
