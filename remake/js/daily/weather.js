@@ -23,7 +23,7 @@ const ch4Abroad = (s, day) => {
  * ドバイには雨を降らせない。雨の抽選が出た日は晴れにする。ドバイにいるのは、第4章・第5章で flags._ch2_region が
  * "dubai"（HUD の街の札と同じ判定）の時と、第4章で日本を発った後。
  */
-const inDryRegion = (s, day = s?.day) => (s?.flags?._ch2_region === "dubai" && (s.chapter === 4 || s.chapter === 5))
+export const inDryRegion = (s, day = s?.day) => (s?.flags?._ch2_region === "dubai" && (s.chapter === 4 || s.chapter === 5))
   || ch4Abroad(s, day);
 
 export function isRainy(day = state?.day) {

@@ -7,12 +7,49 @@ const storage = new Map();
 globalThis.localStorage = { getItem: k => storage.get(k) ?? null, setItem: (k, v) => storage.set(k, String(v)), removeItem: k => storage.delete(k) };
 const core = await import('../js/core/state.js');
 const stats = await import('../js/core/stats.js');
+const { CONSUMABLES, useConsumable } = await import('../js/core/consumables.js');
 const growth = await import('../js/core/growth.js');
 const { CHAR_TYPE } = await import('../js/core/growth-board-data.js');
 const { personalSkill } = await import('../js/core/level-skills.js');
 const MAX = stats.AFFINITY_RANK_PTS[5];
 function fresh() { core.newGame(); core.state.phase = 'daily'; growth.ensureGrowth(); return core.state; }
 const fires = s => ({ ...s.growth.hidane });
+
+// ガムは対面で増えた分だけ。初対面の保証・LIME・♥5・恋人の絆には使わない。
+for (const [id, bonus] of [['heart_gum', 10], ['triple_gum', 20]]) {
+  const s = fresh();
+  s.ramuneStock = { [id]: 1, chai: 1 };
+  assert(useConsumable(CONSUMABLES.find(item => item.id === id)));
+  assert(useConsumable(CONSUMABLES.find(item => item.id === 'chai')));
+  s.affinity.adam = MAX;
+  s.lovers = ['samechan'];
+  stats.gainAffinity('adam', 12);
+  stats.gainAffinity('naru', 12, { firstMeeting: true });
+  stats.gainAffinity('naru', 12, { source: 'lime' });
+  stats.gainAffinity('naru', 12, { remote: true });
+  stats.gainAffinity('naru', 12, { dialogueEnd: AbortSignal.abort() });
+  stats.gainAffinity('naru', 0);
+  const restore = stats.privateBondScope();
+  try { stats.gainAffinity('samechan', 12); } finally { restore(); }
+  assert.equal(s.consumableEffects.gum, bonus);
+  s.met.minto = true;
+  s.affinity.minto = 9;
+  s.affinityCarry.minto = 0.5;
+  core.save(); assert(core.load());
+  const visit = core.state;
+  assert.equal(visit.consumableEffects.gum, bonus);
+  await stats.paidAction(() => {
+    // 同じ交流の会話と来店の報酬。計12 × 0.85で通常は+10。
+    stats.gainAffinity('minto', 6, { dialogueEnd: new AbortController().signal });
+    stats.gainAffinity('minto', 6);
+    assert.equal(stats.gainAffinity('tsumugi', 12), 10, '別の相手には適用しない');
+  });
+  assert.equal(visit.affinity.minto, 9 + (bonus === 10 ? 11 : 12));
+  assert(Math.abs(visit.affinityCarry.minto - (0.5 + (bonus === 10 ? 0.22 : 0.24))) < 1e-9);
+  assert.deepEqual(visit.consumableEffects, { chai: 10 });
+  core.save(); assert(core.load());
+  assert.equal(stats.gainAffinity('minto', 12), 10, '次の交流や再読込で上乗せを重ねない');
+}
 
 // 無料LIMEで♥5。経験値を付けずにその場で習得。保存・LOAD・再精算で重ならない。
 {

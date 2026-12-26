@@ -148,6 +148,27 @@ function paint(c, history, game, called, sudden) {
       }
     }
   }
+  // Keep the declared blue in the light after the brief announcement.
+  // Paint only the wood, so the moving guides and the blade stay bright.
+  const target = called && KILLS.find(k => k.id === called);
+  if (target) {
+    const [x, y] = point(target.x, target.y);
+    const focus = c.createRadialGradient(x, y, 20, x, y, 106);
+    focus.addColorStop(0, "#12365a00");
+    focus.addColorStop(.36, "#11254237");
+    focus.addColorStop(1, "#0d17315c");
+    c.fillStyle = focus;
+    c.fillRect(BOARD.left * R, BOARD.top * R, 2 * BOARD.right * R, 2 * BOARD.bottom * R);
+  }
+}
+
+// Use the same closures and wood as the original turn, before the cut was made.
+// The caller centres the 390-unit square and adds markers in board units.
+export function drawReviewBoard(c, session, index) {
+  const shot = session.shots[index];
+  timber(c, shot.half);
+  paint(c, session.shots.slice(0, index), session, shot.called, false);
+  c.scale(R, R);
 }
 
 // The score is already final. Draw a short ink burst behind the axe, then
@@ -334,6 +355,43 @@ function flare(c, x, y, t, score) {
 const split = new Path2D("M-3 -2L-9 7L-6 6L-13 18L-2 6L-5 7L2 -2Z");
 const chip = new Path2D("M-10 0L-4 -3L5 -2L11 1L2 3Z");
 const facet = new Path2D("M-10 0L-4 -3L5 -2L1 0Z");
+
+// A lip of loose shavings covers the sunken steel. A second, smaller spray
+// follows the grip hitting the floor. Both settle into the same bedding.
+function bedding(c, x, y, ms, handle = false) {
+  if (ms < 0) return;
+  c.save();
+  c.translate(x, y);
+  if (handle) c.scale(.72, .58);
+  for (let i = 0; i < (handle ? 7 : 24); i++) {
+    const side = i % 2 ? -1 : 1;
+    const loose = i >= (handle ? 3 : 10);
+    const duration = 200 + i * 53 % 230;
+    const t = loose ? Math.min(1, ms / duration) : 0;
+    const lift = duration ** 2 * .0015 * t * (1 - t);
+    const dx = side * (i % 10 * 2.8 + t * (30 + i * 29 % 63));
+    const dy = (i * 7 % 9) - 3 + t * (i * 19 % 35 - 18);
+    c.save();
+    c.translate(dx, dy);
+    c.scale(.5 + i % 4 * .14, .42 + i % 3 * .15);
+    c.fillStyle = "#2a1008a0";
+    c.fill(chip);
+    c.restore();
+    c.save();
+    c.translate(dx, dy - lift - 1);
+    c.rotate(side * (i * 2.4 + t * (5 + i % 4)));
+    c.scale(.5 + i % 4 * .15, (.5 + i % 3 * .2) * (.45 + .55 * Math.abs(Math.cos(i + t * 11))));
+    c.fillStyle = i % 3 ? "#9a5b2c" : "#cd914c";
+    c.fill(chip);
+    c.strokeStyle = "#4b230e";
+    c.lineWidth = 1.2;
+    c.stroke(chip);
+    c.fillStyle = i % 2 ? "#ffdf99" : "#f1bd79";
+    c.fill(facet);
+    c.restore();
+  }
+  c.restore();
+}
 
 // The fibres split on contact, even while the blade is held still. Long
 // splinters tumble out to either side, then fall faster than the fine dust.
@@ -638,29 +696,30 @@ export class Board {
   onFloor(shot, project, progress, ms) {
     const c = this.fx;
     const ground = viewOf(shot, R, 1, 600);
-    const head = ground([0, 0, -30]), end = ground([0, 101, -39]);
+    const head = ground([0, 0, -51]), end = ground([0, 101, -39]);
+    const lip = head.y - 5;
     const shade = Math.max(0, 1 - 3 * (1 - progress));
     c.save();
     c.globalAlpha = shade * .56;
-    const slip = 15 * Math.exp(-ms / 105);
-    c.translate(slip, slip * .8);
     c.lineCap = "round";
-    line(c, head.x, head.y + 17, end.x, end.y + 10, "#1b0c06", 12);
+    line(c, head.x, lip, end.x, end.y + 6, "#1b0c06", 12);
     c.fillStyle = "#170a05";
     c.beginPath();
-    c.ellipse(head.x, head.y + 19, 39, 8, -.08, 0, 2 * Math.PI);
+    c.ellipse(head.x, lip, 39, 8, -.08, 0, 2 * Math.PI);
     c.fill();
-    if (ms > 0 && ms < 250) {
-      const t = ms / 250;
-      c.globalAlpha = .8 * (1 - t);
-      for (let i = 0; i < 12; i++) {
-        const x = (i % 2 ? 1 : -1) * (16 + t * (28 + i * 4));
-        const y = 19 - (88 + (i % 4) * 21) * t * (1 - t);
-        disk(c, head.x + x, head.y + y, 1 + i % 3, "#efbd7a");
-      }
-    }
     c.restore();
+    c.save();
+    if (shade > 0) {
+      c.beginPath();
+      c.rect(-390, -390, 780, 390 + lip);
+      c.clip();
+    }
     drawHatchet(c, this.mesh, project, 0);
+    c.restore();
+    if (progress === 1) {
+      bedding(c, head.x, lip, ms);
+      bedding(c, end.x, end.y + 6, ms - 105, true);
+    }
   }
 
   impact(shot, elapsed, hold) {

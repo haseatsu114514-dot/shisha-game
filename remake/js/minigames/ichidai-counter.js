@@ -1,4 +1,4 @@
-import { CARDS, COMMON, LEADERS } from "./ichidai-cards.js";
+import { CARDS, cardFamily, deckFor } from "./ichidai-cards.js";
 import { btn, face, card } from "./ichidai-artwork.js";
 import { supports, fits, tasteCurve, tastes } from "./ichidai-panel.js";
 
@@ -15,8 +15,8 @@ export function tasting(judge, mix) {
   return `<span class="aroma-row">仕上げの熱${heatLabels}</span>
     <span class="aroma-row">味の点${cells(tasteCurve(judge,mix))}</span>`;
 }
-export function counter(panel, { stock, mix, support }, hero) {
-  const deck = [...COMMON, ...LEADERS[hero].extras];
+export function counter(panel, { stock, mix, support }, hero, trick) {
+  const deck = deckFor(hero, trick).map(cardFamily);
   const s = supports[support];
   const shelf = stock.map(id => {
     const remaining = stock.filter(k => k !== id);

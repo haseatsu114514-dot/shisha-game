@@ -40,8 +40,8 @@ export function chooseEquipment(rival, first, sound, judges, player = null) {
     el("div.sv-kit-preview", [kitArt(kit)]),
     el("div.sv-kit-details", [
       el("b", kit.name),
-      el("span", [el("small", "熱管理器"), DB.equipById[kit.hms].name]),
-      el("span", [el("small", "ハガル"), DB.equipById[kit.bowl].name]),
+      el("span", [el("small", "炭を置く熱管理器"), DB.equipById[kit.hms].name]),
+      el("span", [el("small", "葉を詰めるハガル"), DB.equipById[kit.bowl].name]),
     ]),
   ]));
   const items = kits.map((kit, i) => el("button.sv-kit", {

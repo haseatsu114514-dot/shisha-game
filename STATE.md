@@ -161,3 +161,24 @@ Git LFSの容量超過で画像を送れなかったため、画面とログは�
 - Python の check_legacy_terms、check_mashiro_address、check_dialogue_links、check_story_canon、lint_dialogue（ERROR 0、既存WARN 222）、tidy_dialogue_text --dry-run が通過。表現の自動整形は未適用。
 - Node の relationship_digests、affinity_stages、story_context、versus_duel、lime_names、character_birthdays、flavor_data_contract、ch2_followups、flavor_mastery、lime_consistency、ch2_lime、lime_reply_once、bond_after が通過。初回の字数超過を修正し、VMモジュール有効で再検査。
 - Chromium の独立セッションで relationship_memories と browser/relationship_digests 全9ケース（390×844・320×568）が通過。初回の配信素材不足とテスト用舞台の設定を補って再実行。変更6か所は縦390×844でVS最終戦の冒頭と勝利後（通常・短縮）、LIMEの2通、MENUの交流の記録一覧・詳細の表示を確認。該当場面を直接開き、進行の通しプレイは対象外。
+
+## 初見導線のカバー表（基準 0a25d4e）
+
+|範囲|初回|修正後の再プレイ|
+|---|---|---|
+|水煙VS タイトル→相手選択→審査員→会話→初戦の機材選択|済|V1〜3 済|
+|第1章 開始・作り方|未|未|
+|第2章|未|未|
+|第3章|未|未|
+|第4章|未|未|
+|第5章・エンディング|未|未|
+|スロット・くじ・一台勝負・装備・好感度とその他の初回体験|未、遭遇順に分割|未|
+|第1章からの最終通し・自己監査|未|未|
+
+### VS 1周目と再確認
+
+- V1 相手選択で常連の右にある「次へ」を準備に進む操作と誤読。押すとAからBの話になった。「次の審査員」に変更し、話を切り替えてから右下の「勝負」で進めた。
+- V2 審査員データでスイートと刺激系の両方に王冠があり、最多の印と解釈すると合わない。横棒と割れたハートも説明がない。表の下に実際の記号で凡例を置き、大人気の2系統と各人の好みを読み分けて閉じられた。
+- V3 初戦の機材選択で「ハガル」「熱管理器」と商品名だけでは役割が不明。葉を詰める、炭を置くと各見出しに補足。機材の絵と用途を確認し、「初めてならこれ！」の堅実を選んで水入れへ進んだ。
+
+Chromium縦390×844・320×568、専用の新規セーブ。初回は一部素材が404のため画像欠落は集計外。該当画像を取得し両サイズで相手選択・表の開閉・初戦の機材表示を再確認。390で3種の切替と決定。対戦ロジックの変更なし。node remake/test/versus_duel.mjs 成功。判断待ちなし。本編の通しはまだ未実施。

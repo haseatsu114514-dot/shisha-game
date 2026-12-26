@@ -79,7 +79,7 @@ async function loadCss() {
  * 戻り値: 精算（floorResult ＋ rep・repGain）／{ again: "tutorial" }（開店前の札から遊び方を選んだ）／{ tutorial: true, skipped }／null（中断）。
  */
 export async function runVerticalFloor({
-  venue = "tonari", seed = 0, level = 0, chapter = 1, visitor = null, visitorName = null, floorPerks = null, rainy = false, night = false, dusk = false,
+  venue = "tonari", seed = 0, level = 0, chapter = 1, visitor = null, visitorName = null, floorPerks = null, rainy = false, climate = null, night = false, dusk = false,
   staff = null, tutorial = false, offerTutorial = false, kind = null, getAllowances = () => 0, isCurrent = () => true, signal = null, discard = false,
 } = {}) {
   if (signal?.aborted || !isCurrent()) return null;
@@ -199,7 +199,7 @@ export async function runVerticalFloor({
     document.body.append(host);
     fit();
     scene = new FloorScene(phone, kit, {
-      main: { venue, seed, level, chapter, getAllowances, visitor, visitorName, floorPerks, rainy, night, dusk, staff, tutorial, offerTutorial, kind,
+      main: { venue, seed, level, chapter, getAllowances, visitor, visitorName, floorPerks, rainy, climate, night, dusk, staff, tutorial, offerTutorial, kind,
         boardNodes: discard ? [] : (owner?.growth?.nodes || []) },
     });
     el.innerHTML = scene.html();
