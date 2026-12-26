@@ -168,6 +168,8 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   const lineCount = el("small.trpg-line-count", { "aria-hidden": "true" });
   dock.append(lineCount);
   const log = [];
+  // 同じ卓で見立てを開き直しても、読み比べていた2枚を残す。しおりや乱数には触れない。
+  const notePage = { clue: 0, talk: 0 };
   let frames = [], cursor = 0, afterTalk = null, afterFocus = null, busy = false, disposed = false, choiceField = null;
   let overlay = null, modalCloser = null, timer = null, rollTicker = null, settleGuard = false, searchTimer = null;
   let activeRollShow = null, activeRollChoice = null;
@@ -817,8 +819,8 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     const cue = el("div.trpg-stage-cue", [el("div.trpg-kicker", { text: presentation.location }),
       el("h2", { text: copy.title })]);
     const actions = el("div.trpg-stage-action");
-    const pockets = el("div.trpg-stage-pockets", [button("メモ " + state.clues.length, "trpg-compare-notes", openNotes,
-      { class: "trpg-notebook", "aria-label": "調査メモを開く。手がかり" + state.clues.length + "個" })]);
+    const pockets = el("div.trpg-stage-pockets", [button("メモ " + (state.clues.length + state.asked.length), "trpg-compare-notes", openNotes,
+      { class: "trpg-notebook", "aria-label": "メモを開く。調査" + state.clues.length + "件、聞き込み" + state.asked.length + "件" })]);
     // One existing memo button owns the cards: no second memo or new state.
     if (state.clues.length) pockets.querySelector("button").prepend(el("span.trpg-table-clues", { "aria-hidden": "true" },
       state.clues.slice(0, 3).map((id, i) => el("span.trpg-table-clue", {
@@ -1076,6 +1078,43 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       pop.box.focus({ preventScroll: true });
     }
   }
+  // 手に入れたメモだけで、聞いた話と現場の様子を一つずつ照らし合わせる。
+  function evidenceFold() {
+    const { clues, asked } = session.snapshot();
+    const groups = [
+      { kind: "clue", label: "調査", notes: clues.map(id => session.profile.evidence[id]) },
+      { kind: "talk", label: "聞き込み", notes: asked.map(id => session.profile.answers[id]) },
+    ].filter(group => group.notes.length);
+    if (!groups.length) return null;
+    const summary = el("summary", [
+      icon("notes"), el("strong", { text: groups.length > 1 ? "メモを見比べる" : "メモを見る" }),
+      el("span", { text: groups.map(g => g.label + " " + g.notes.length).join(" · ") }),
+    ]);
+    return el("details.trpg-evidence-fold", [summary, ...groups.map(noteStrip)]);
+  }
+  function noteStrip({ kind, label, notes }) {
+    // すべての紙を同じマスに重ね、文の長さが変わっても次の矢印が指の下から動かないようにする。
+    const pages = notes.map((note, i) => el("article", { "aria-hidden": String(i !== notePage[kind]) }, [
+      el("div", [el("b", { text: label + " " + (i + 1) + "/" + notes.length }), el("strong", { text: note.title })]),
+      el("p", { text: note.text }),
+    ]));
+    const paper = el("div.trpg-note-pages", { "aria-live": "polite", "aria-atomic": "true" }, pages);
+    function arrow(step) {
+      if (pages.length === 1) return null;
+      return el("button.trpg-note-turn", {
+        type: "button", "aria-label": (step < 0 ? "前の" : "次の") + label + "メモ",
+        onclick: () => {
+          pages[notePage[kind]].setAttribute("aria-hidden", "true");
+          notePage[kind] = (notePage[kind] + step + pages.length) % pages.length;
+          pages[notePage[kind]].setAttribute("aria-hidden", "false");
+          audio.play("page");
+        },
+      });
+    }
+    return el("div.trpg-note-strip", { dataset: { kind }, role: "group", "aria-label": label }, [
+      arrow(-1), paper, arrow(1),
+    ]);
+  }
   function chooseHypothesis() {
     if (busy || overlay) return;
     let pop, fresh = false;
@@ -1107,7 +1146,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     draw();
     pop = modal(presentation.hypothesisTitle, el("div.trpg-hypothesis-board", [
       cards,
-      el("details.trpg-evidence-fold", [el("summary", { text: "手がかりを見る (" + session.snapshot().clues.length + ")" }), el("div.trpg-notes-grid", noteCards())]),
+      evidenceFold(),
     ]), [button("調査に戻る", "trpg-hypothesis-back", () => pop.close()), slot], { wide: true, skin: "trpg-hypothesis-stage" });
   }
   /**
@@ -1137,7 +1176,10 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
         }, reduced ? 0 : 820);
       }, { class: "trpg-search", title: "成功で2つ、ひと手間で1つ、違いそうな見立てが分かる",
         "aria-label": "じっくり調べる。" + who + "の" + statLabel("eye") + "で判定。一度だけ。" + CHANCE_LABEL + " 約" + passChance(odds) + "%。成功 約" + odds.success + "%で違う見立てが2つ、ひと手間 約" + odds.mixed + "%で1つ分かる。" + modifiers });
-      node.append(el("strong", { text: "じっくり調べる", "aria-hidden": "true" }), el("small", { text: modifiers + (experienceBonus ? " · " : " · 1回 · ") + CHANCE_LABEL + " 約" + passChance(odds) + "%", "aria-hidden": "true" }));
+      node.append(el("strong", { text: "じっくり調べる", "aria-hidden": "true" }), el("small", { "aria-hidden": "true" }, [
+        modifiers + (experienceBonus ? " · " : " · 1回 · "),
+        el("span", { text: CHANCE_LABEL + " 約" + passChance(odds) + "%", style: { whiteSpace: "nowrap" } }),
+      ]));
       return node;
     }
     const label = search.special === "critical" ? SPECIALS.critical : search.special === "fumble" ? SPECIALS.fumble : SEARCH_LABELS[search.grade];
@@ -1672,13 +1714,13 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     return [...clues.map((id, i) => {
       const e = session.profile.evidence[id];
       return el("article.trpg-note-card", [
-        el("small", { text: String(i + 1).padStart(2, "0") + " / " + scenario.spots.find(s => s.id === id).label }),
+        el("small", { text: "調査 " + (i + 1) + " · " + scenario.spots.find(s => s.id === id).label }),
         el("h3", { text: e.title }), el("p", { text: e.text }),
       ]);
-    }), ...asked.map(id => {
+    }), ...asked.map((id, i) => {
       const a = session.profile.answers[id];
       return el("article.trpg-note-card", { dataset: { kind: "talk" } }, [
-        el("small", { text: "話して · " + scenario.interview.topics.find(t => t.id === id).label }),
+        el("small", { text: "聞き込み " + (i + 1) + " · " + scenario.interview.topics.find(t => t.id === id).label }),
         el("h3", { text: a.title }), el("p", { text: a.text }),
       ]);
     })];

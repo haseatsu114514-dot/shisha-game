@@ -446,7 +446,7 @@
         },
         "usual": {
           "title": "薄い紅茶",
-          "text": "いつもは薄い紅茶を、黙って飲むのが好きらしい。",
+          "text": "薄い紅茶を飲みながら、何も考えずに過ごす時間が好きだという。",
           "lines": "trpg_regular_harbor_ask_quiet_usual"
         },
         "today": {
@@ -560,7 +560,7 @@
           "lines": "trpg_regular_harbor_company_window"
         },
         "bag": {
-          "title": "一日ぶりの会話",
+          "title": "朝からひとり",
           "text": "出発地は山の向こうの宿場。オルが最後に誰かと話したのは、朝だった。",
           "lines": "trpg_regular_harbor_company_bag"
         },
@@ -570,7 +570,7 @@
           "lines": "trpg_regular_harbor_company_counter"
         },
         "cup": {
-          "title": "おすすめを聞く",
+          "title": "作り方まで聞く旅人",
           "text": "オルは店番のおすすめを頼むと、今度はその作り方を尋ねた。",
           "lines": "trpg_regular_harbor_company_cup"
         },

@@ -179,19 +179,19 @@
   "hypotheses": [
     {
       "id": "promise",
-      "label": "約束の最後の一曲を、まだ弾いていない",
-      "description": "伯爵は昔、誰かと約束した一曲を残しているのかも。",
+      "label": "まだ弾いていない約束の曲",
+      "description": "伯爵が誰かに約束したのは、どの曲だろう。",
       "discussion": "trpg_moonflower_encore_discuss_promise"
     },
     {
       "id": "names",
-      "label": "幽霊たちは、名前を呼んでほしい",
-      "description": "客席のみんなは、ファンとして覚えていてほしいのかも。",
+      "label": "幽霊たちの名前を呼ぶ声",
+      "description": "客席の一人ひとりを、覚えていてほしいのかも。",
       "discussion": "trpg_moonflower_encore_discuss_names"
     },
     {
       "id": "garden",
-      "label": "月光花が咲く瞬間を、みんなで見たい",
+      "label": "みんなで見る月光花",
       "description": "夜明け前に一度だけ咲く花を、待っているのかも。",
       "discussion": "trpg_moonflower_encore_discuss_garden"
     }
@@ -484,7 +484,7 @@
         },
         "flower": {
           "title": "年に一度の夜明け前",
-          "text": "月光花は年に一度、今夜の夜明け前にだけ咲く。",
+          "text": "月光花は年に一度、夜明け前にだけ咲く。今夜がその日だ。",
           "lines": "trpg_moonflower_encore_ask_garden_flower"
         }
       }
@@ -2972,7 +2972,7 @@
           "speaker": "kuraudo",
           "role": "家令ギルバート／物語",
           "face": "serious",
-          "text": "月光花は年に一度、今夜の夜明け前にだけ咲くのです"
+          "text": "月光花は年に一度、夜明けの直前に咲きます。それが、今宵なのです"
         },
         {
           "speaker": "adam",

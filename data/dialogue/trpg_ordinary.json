@@ -458,7 +458,7 @@
         },
         "usual": {
           "title": "薄い紅茶",
-          "text": "いつもは薄い紅茶を、黙って飲むのが好きらしい。",
+          "text": "薄い紅茶を飲みながら、何も考えずに過ごす時間が好きだという。",
           "lines": "trpg_ordinary_ask_quiet_usual"
         },
         "today": {
@@ -582,7 +582,7 @@
           "lines": "trpg_ordinary_company_counter"
         },
         "cup": {
-          "title": "おすすめを聞く",
+          "title": "あなたならどれにする？",
           "text": "飲み物を勧めると、旅人は『あなたならどれにする？』と身を乗り出した。",
           "lines": "trpg_ordinary_company_cup"
         },

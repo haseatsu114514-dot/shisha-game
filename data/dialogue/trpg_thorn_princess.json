@@ -449,7 +449,7 @@
       },
       "evidence": {
         "gate": {
-          "title": "いばらは城の内側へ",
+          "title": "引き止めるいばら",
           "text": "門のいばらは、城の外ではなく内側へ伸びている。中の人を引き止める形だ。",
           "lines": "trpg_thorn_princess_stay_gate"
         },

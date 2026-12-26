@@ -297,20 +297,20 @@
   "hypotheses": [
     {
       "id": "friend",
-      "label": "一緒に写る友達が、欲しかったのかも",
-      "description": "魔王は写真をきっかけに、隣に並んでくれる相手を探している。",
+      "label": "一緒に写る友達が欲しい",
+      "description": "「隣、空いてるよ」って、誰かに誘ってほしいのかも。",
       "discussion": "trpg_purikura_hero_discuss_friend"
     },
     {
       "id": "pose",
-      "label": "自分の写りに、自信がないのかも",
-      "description": "みんなの盛りを借りて、自分を盛って写ろうとしている。",
+      "label": "写真写りが気になる",
+      "description": "集めた盛りを、自分の顔に使うつもりかも。",
       "discussion": "trpg_purikura_hero_discuss_pose"
     },
     {
       "id": "album",
-      "label": "なくしたプリ帳を、探しているのかも",
-      "description": "魔王は昔の写真を探している。なくしたプリ帳に、その写真があるのかも。",
+      "label": "なくしたプリ帳を探してる",
+      "description": "もう一度見たい一枚が、その中にあるのかも。",
       "discussion": "trpg_purikura_hero_discuss_album"
     }
   ],
@@ -487,7 +487,7 @@
       "evidence": {
         "plaza": {
           "title": "写らない魔王",
-          "text": "魔王の写真はどれも見事な構図。けれど魔王本人は、一枚も写っていない。",
+          "text": "掲示板に並ぶ写真はどれも見事な構図。撮った魔王自身の姿はない。",
           "lines": "trpg_purikura_hero_pose_plaza"
         },
         "showcase": {

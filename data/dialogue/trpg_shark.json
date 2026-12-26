@@ -399,7 +399,7 @@
       "answers": {
         "sighting": {
           "title": "工事中の桟橋",
-          "text": "最初の目撃は、工事中の桟橋の下だった。",
+          "text": "工事中の桟橋の下で、杭を打つたびに背びれが寄ってきたという。",
           "lines": "trpg_shark_ask_vibration_sighting"
         },
         "before": {
@@ -469,7 +469,7 @@
       "answers": {
         "sighting": {
           "title": "灯台の下",
-          "text": "最初の目撃は、灯台の光が回るあたりだった。",
+          "text": "灯台の光が当たるたびに、背びれが跳ねた。",
           "lines": "trpg_shark_ask_light_sighting"
         },
         "before": {

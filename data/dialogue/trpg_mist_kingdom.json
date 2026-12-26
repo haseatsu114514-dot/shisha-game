@@ -180,20 +180,20 @@
   "hypotheses": [
     {
       "id": "garden",
-      "label": "生まれた庭の香りを、もう一度かぎたい",
-      "description": "庭の白い花に覚えがあるなら、あの香りで昔の話を聞いてみよう。",
+      "label": "生まれた庭の香りをもう一度",
+      "description": "白い花の香りで、庭の思い出を聞き出せるかも。",
       "discussion": "trpg_mist_kingdom_discuss_garden"
     },
     {
       "id": "dawn",
-      "label": "霧が晴れるまで、誰かに隣にいてほしい",
-      "description": "霧が晴れるまで香りが続くなら、ミナの隣でゆっくり過ごせそうだ。",
+      "label": "霧が晴れるまで一緒にいたい",
+      "description": "香りが長く続く一台で、ミナの隣にいよう。",
       "discussion": "trpg_mist_kingdom_discuss_dawn"
     },
     {
       "id": "remember",
-      "label": "誰かに、自分を覚えていてほしい",
-      "description": "作り方を教わっておけば、霧の外でもミナの香りを作れる。",
+      "label": "自分を覚えていてほしい",
+      "description": "作り方を教われば、霧の外でもミナの香りを作れる。",
       "discussion": "trpg_mist_kingdom_discuss_remember"
     }
   ],
@@ -399,8 +399,8 @@
       },
       "answers": {
         "reason": {
-          "title": "一人で見送らないように",
-          "text": "ミナは去年最後の霧を一人で見送った。今年は一人で待たなくて済むよう、選手権を開いた。",
+          "title": "去年の霧はひとりで",
+          "text": "去年、最後の霧を一人で見送ったミナが、今年は大勢を招いた。",
           "lines": "trpg_mist_kingdom_ask_dawn_reason"
         },
         "princess": {

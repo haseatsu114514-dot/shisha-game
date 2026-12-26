@@ -338,3 +338,64 @@
 #stage .trpg-choice-cards .trpg-object-choice:not(.trpg-text-choice) .trpg-hint-mark {
   top: calc(var(--art-side) - 29px); padding: 3px 7px; font-size: 21px; line-height: 1.3;
 }
+
+/* 見立ての卓。選択肢を残し、二種類のメモを一枚ずつめくる。 */
+#stage .trpg-root .trpg-hypothesis-stage:has(.trpg-evidence-fold[open]) .trpg-choice-cards:not(:has(.trpg-text-choice)) {
+  --art-side: clamp(82px, calc(var(--stage-h) * .32 - 320px), 158px);
+}
+#stage .trpg-root.trpg-cinematic .trpg-evidence-fold > summary {
+  box-sizing: border-box; width: 100%; min-height: var(--tap); padding: 6px 12px;
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  color: var(--vellum); background: linear-gradient(105deg, #163636f2, #0b2529f5);
+  border: 2px solid #b19461; border-radius: 12px;
+  font-size: 26px; line-height: 1.3; letter-spacing: 0; list-style: none;
+}
+#stage .trpg-evidence-fold > summary::-webkit-details-marker { display: none; }
+#stage .trpg-evidence-fold > summary .trpg-tool-symbol { width: 36px; height: 36px; color: #ffdb91; }
+#stage .trpg-evidence-fold > summary > span:last-child { color: #edd3a5; font-size: 24px; }
+#stage .trpg-evidence-fold > summary::after {
+  content: ""; width: 15px; height: 15px; border: solid var(--rim); border-width: 0 4px 4px 0;
+  rotate: 45deg; margin: 0 6px 8px;
+}
+#stage .trpg-evidence-fold[open] > summary::after { rotate: 225deg; margin: 8px 6px 0; }
+#stage .trpg-note-strip {
+  --note-ink: #12524c;
+  display: grid; grid-template-columns: var(--tap) minmax(0, 1fr) var(--tap); align-items: stretch;
+  margin-top: 8px; border-radius: 12px; border: 2px solid #d8ba7c;
+  background: linear-gradient(100deg, #ede3c8, #fff9e8 45%, #f5e8c9);
+  color: #302518; text-shadow: none; text-align: left;
+}
+#stage .trpg-note-strip[data-kind="talk"] { --note-ink: #843e19; background: linear-gradient(100deg, #efdbc2, #fff4df 45%, #f6dfbf); }
+#stage .trpg-note-pages { display: grid; grid-column: 2; padding: 8px 0; align-items: center; }
+#stage .trpg-note-pages:only-child { grid-column: 1 / -1; padding-inline: 24px; }
+#stage .trpg-note-pages article { grid-area: 1 / 1; }
+#stage .trpg-note-pages article[aria-hidden="true"] { visibility: hidden; }
+#stage .trpg-note-pages article > div { display: flex; align-items: center; gap: 12px; color: var(--note-ink); font-size: 26px; line-height: 1.3; }
+#stage .trpg-note-pages b { flex: none; padding: 2px 8px; border-radius: 6px; color: #fff9e6; background: var(--note-ink); font-size: 24px; }
+#stage .trpg-note-pages p { margin: 4px 0 0; color: #332618; font-size: 25px; font-weight: 500; line-height: 1.34; }
+#stage .trpg-note-turn {
+  display: grid; place-items: center; padding: 0; border: none; border-radius: 10px;
+  background: transparent; color: var(--note-ink); cursor: pointer; touch-action: manipulation;
+}
+#stage .trpg-note-turn::before {
+  content: ""; width: 21px; height: 21px; border: solid currentColor;
+  border-width: 0 5px 5px 0; rotate: 135deg;
+}
+#stage .trpg-note-turn:last-child::before { rotate: -45deg; }
+#stage .trpg-note-turn:active { background: #a78a5540; }
+#stage .trpg-note-turn:focus-visible { outline: 4px solid var(--note-ink); outline-offset: -6px; }
+#stage .trpg-notes-stage .trpg-note-card[data-kind="talk"] { border-left-color: #ac5426; }
+#stage .trpg-notes-stage .trpg-note-card[data-kind="talk"] small { color: #843e19; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) #stage .trpg-note-pages article[aria-hidden="false"] { animation: trpg-note-turn .18s ease-out; }
+  @keyframes trpg-note-turn { from { opacity: .4; translate: 0 6px; } }
+}
+#stage .trpg-root.trpg-cinematic .trpg-hypothesis-stage:has(.trpg-evidence-fold[open]) .trpg-modal-actions {
+  display: grid; grid-template-columns: 29% minmax(0, 1fr); margin-top: 8px;
+}
+#stage .trpg-root.trpg-cinematic .trpg-hypothesis-stage:has(.trpg-evidence-fold[open]) .trpg-modal-actions > *,
+#stage .trpg-root.trpg-cinematic .trpg-hypothesis-stage:has(.trpg-evidence-fold[open]) .trpg-search { padding-inline: 6px; }
+#stage .trpg-hypothesis-stage:has(.trpg-evidence-fold[open]) > h2 { margin-bottom: 8px; }
+#stage .trpg-hypothesis-stage:has(.trpg-evidence-fold[open]) :is(.trpg-search small, .trpg-search-result) {
+  white-space: normal; flex-wrap: wrap; justify-content: center; text-align: center;
+}
