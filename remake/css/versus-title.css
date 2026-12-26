@@ -620,6 +620,11 @@
   filter: drop-shadow(2px 2px #2c0d35);
 }
 .sv-play .sv-sides :nth-child(even) img { --at-x: 52%; }
-.sv-play .sv-sides [data-boss="ageha"] { --at-y: 57%; }
+.sv-play .sv-sides [data-boss="ageha"] { --at-y: 57%; --head: min(70cqw, 70cqh); }
 .sv-play .sv-sides [data-boss="adam"] { --at-y: 48%; }
 .sv-play .sv-sides [data-boss="minto"] { --at-y: 49%; }
+/* 縦長の台はホースが右上まで回る。髪と目の前には通さない。 */
+:root[data-vs-size="normal"] .sv-play .sv-sides [data-boss="minto"] {
+  --at-x: 60%;
+  --head: min(66cqw, 70cqh);
+}

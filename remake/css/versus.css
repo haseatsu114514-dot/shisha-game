@@ -54,7 +54,7 @@ html, body { overscroll-behavior: none; }
   --yellow: #ffe477;
   --night: #211236;
   --violet: #6032b5;
-  --sv-notes-reserve: calc(var(--sv-safe-b) + max(92px, 10cqh));
+  --sv-notes-reserve: calc(var(--sv-safe-b) + max(98px / var(--sv-scale), 10cqh));
   --burst: repeating-conic-gradient(from -9deg at 50% 38%, var(--menu-rays));
   --screentone: radial-gradient(#36156742 1px, transparent 1.5px) 0 0 / 5px 5px;
   position: fixed;
@@ -681,9 +681,9 @@ html, body { overscroll-behavior: none; }
 .sv-judges-title {
   justify-self: center;
   padding: .1em .9em;
-  font-size: max(var(--judge-min), 3cqw);
+  font-size: max(var(--judge-min), 3.55cqw);
   font-weight: 900;
-  letter-spacing: .08em;
+  letter-spacing: .01em;
   color: var(--night);
   background: var(--yellow);
   clip-path: var(--menu-cut);
@@ -827,7 +827,7 @@ html, body { overscroll-behavior: none; }
 /* 勝利報酬の右に、審査員の紹介への入口を置く。 */
 .sv-stakes { display: grid; grid-template-columns: minmax(0,1fr) auto; background: #211236; box-shadow: .8cqw .95cqw var(--night); }
 .sv-stakes .sv-reward { box-shadow: none; }
-#versus .sv-gear header .sv-judges-open, #versus .sv-stakes .sv-judges-open {
+#versus .sv-gear header .sv-judges-open, #versus .sv-select .sv-judges-open {
   background: #f4eaff;
   box-shadow: var(--sv-rim);
 }
@@ -1965,7 +1965,7 @@ html, body { overscroll-behavior: none; }
   z-index: 2;
   left: 0;
   right: 0;
-  bottom: calc(var(--sv-safe-b) + 14px);
+  bottom: calc(var(--sv-safe-b) + 20px / var(--sv-scale));
   padding: 0 3.6cqw;
   text-align: center;
   color: #e4d8f5;
@@ -1977,8 +1977,9 @@ html, body { overscroll-behavior: none; }
   text-wrap: balance;
 }
 #versus .sv-contact-note { margin-top: 5px; color: white; }
-@media (max-width: 356px) {
-  #versus { --sv-notes-reserve: calc(var(--sv-safe-b) + 105px); }
+/* 全体を縮小しても注記は実寸12pxを保つ。折り返す一行と版番号の分も確保する。 */
+@media (max-width: 370px), (max-height: 710px) {
+  #versus { --sv-notes-reserve: calc(var(--sv-safe-b) + 105px / var(--sv-scale)); }
   .sv-title-notes { line-height: 1.26; }
 }
 .sv-title-notes a {
@@ -2185,12 +2186,14 @@ html, body { overscroll-behavior: none; }
 }
 /* 公開版の日時は操作列の外に置く。page-boot の右下固定指定をVS内だけ補う。 */
 .versus #build-tag {
-  bottom: max(1px, env(safe-area-inset-bottom)) !important;
-  font-size: min(11px, 1.8dvh) !important;
+  bottom: max(2px, env(safe-area-inset-bottom)) !important;
+  font: 700 12px/1.2 var(--font) !important;
+  color: #e4d8f5 !important;
 }
 
-/* 店ごとの内装の上で、組み上がった器と熱の違いを見比べる。 */
 .versus:not(:has(.sv-title)) #build-tag { display: none; }
+
+/* 店ごとの内装の上で、組み上がった器と熱の違いを見比べる。 */
 #versus .sv-gear {
   --gear-min: calc(12px / var(--sv-scale));
   padding-block: max(var(--sv-safe-t) + 4px, 2.5cqh) max(var(--sv-safe-b) + 4px, 2.8cqh);

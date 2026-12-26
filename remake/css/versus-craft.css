@@ -1418,16 +1418,16 @@
   9% { transform: rotate(-5deg) scale(1.05); }
   12% { transform: rotate(3deg); }
 }
-/* 相手の一言は次の一言まで残す。出た直後（data-fresh）だけ明るい吹き出しにして目を引く。 */
+/* 発言直後だけ明るい吹き出しにする。文字と地の明暗が途中で逆転しないよう、色は即座に替えて位置だけを動かす。 */
 .vs-foe-say {
   flex: 1; min-width: 0; box-sizing: border-box; margin: 0; padding: 0 5px 0 10px; display: grid; align-content: center;
   color: #efe6ff; background: #211236ed;
   box-shadow: inset 0 -2px #9958c4;
   clip-path: polygon(5px 0, 100% 0, 100% 85%, 95% 100%, 5px 100%, 5px 66%, 0 50%, 5px 34%);
-  font: 700 max(12px, 1.3 * var(--u))/1.38 var(--font); letter-spacing: -.02em; text-wrap: balance; transition: color .3s, background-color .3s;
+  font: 700 max(12px, 1.3 * var(--u))/1.38 var(--font); letter-spacing: -.02em; text-wrap: balance;
 }
 .vs-foe-say:empty::before { content: "……"; }
-.vs-foe-say[data-fresh] { color: #22152f; background: #fffaf0; transition: none; }
+.vs-foe-say[data-fresh] { color: #22152f; background: #fffaf0; }
 .vs-foe-seat { flex: none; width: calc(4.6 * var(--u)); }
 /* 幅の狭い端末では顔と余白を詰め、12pxの一言を2行に収める。 */
 @container vtshell (width < 350px) {
@@ -1455,12 +1455,12 @@
   .vs-foe-card { animation: vs-foe-breathe 3.6s ease-in-out infinite; }
   .vs-foe-card[data-react="nod"] { animation: vs-foe-nod .32s ease-out; }
   .vs-foe-card[data-react="startle"] { animation: vs-foe-startle .42s cubic-bezier(.2, 1.3, .4, 1); }
-  .vs-foe-say[data-fresh] { animation: vs-foe-talk .2s ease-out; transform-origin: 0 50%; }
+  .vs-foe-say[data-fresh] { animation: vs-foe-talk .2s ease-out; }
 }
 @keyframes vs-foe-breathe { 50% { transform: translateY(1px); } }
 @keyframes vs-foe-nod { 40% { transform: translateY(calc(.35 * var(--u))); } }
 @keyframes vs-foe-startle { 0% { transform: scale(1.28); filter: brightness(1.7); } }
-@keyframes vs-foe-talk { from { opacity: 0; transform: scaleX(.86); } }
+@keyframes vs-foe-talk { from { transform: translateX(-.3em); } }
 
 /* パートが変わる時の見出し（versus/part-call.js）。SHISHA MAKE START と同じ墨の帯。上段は隠さず、下の操作も止めない。 */
 .vs-part { position: absolute; z-index: 28; pointer-events: none; inset: 0; overflow: hidden; }
@@ -1513,7 +1513,7 @@
   letter-spacing: .08em;
   text-indent: .08em;
 }
-.vtc .vtc-serve-title strong, .vtc .vtc-serve-blend {
+.vtc .vtc-serve-title strong, .vtc .vtc-serve-blend, .vtc .vtc-serve-equipment {
   font-family: var(--font);
   font-weight: 900;
   letter-spacing: .02em;
