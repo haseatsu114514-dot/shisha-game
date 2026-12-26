@@ -131,8 +131,12 @@ async function checkOpponentTurn(page, rival) {
   assert.equal(await field.getAttribute('data-actor'), 'opponent');
   assert.equal(await field.getAttribute('data-phase'), 'flight');
   assert.equal(await field.getAttribute('data-opponent-throws'), '0');
+  // 自分の振りと飛行が計504msから628msに延びた分、相手のリリースも遅くなる。
+  // 飛行開始の検査はそのままに、斧が手を離れたコマを測り、着弾後の時刻は変えない。
+  const releaseDelay = 628 - 504;
+  await page.clock.runFor(releaseDelay);
   await assertRearPose(field, rival, 'throw');
-  await page.clock.runFor(900);
+  await page.clock.runFor(900 - releaseDelay);
   assert.equal(await field.getAttribute('data-opponent-throws'), '1');
   const points = Number(await field.locator('.rival strong').textContent());
   await assertReaction(field, rival, 'opponent', points);
