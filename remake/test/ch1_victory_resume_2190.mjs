@@ -135,6 +135,7 @@ async function harness({ step = 0, paid = true, revealed = true, snapshot = null
       ...(Array.isArray(attrs) ? { children: attrs } : { ...attrs, children }) }),
     radar: () => ({}),
     chapterGrowthChart: () => ({}), // 章末の伸びのグラフ（心得の盤なら三角。#2166）
+    levelGrowth: () => true, // 本編は常にレベル制。章末の一文の選び分けにだけ使う
     // 章クリアのフレーバーカードの入口（#4793）。保存・共有は別の検査（flavor_card）が見るので、ここではボタンを出さない。
     flavorCardButton: () => null,
   };

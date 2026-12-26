@@ -945,11 +945,16 @@
         {
           "speaker": "",
           "face": "",
+          "text": "今夜の練習は、明日の調整に成功すると加点。短い練習は、★1以上が条件。"
+        },
+        {
+          "speaker": "",
+          "face": "",
           "text": "今夜、どう過ごす？"
         },
         {
           "type": "choice",
-          "prompt": "今夜の練習は、明日の調整に成功すると加点",
+          "prompt": "大会前夜について聞かれている",
           "id": "night_before_category",
           "choices": [
             {
@@ -967,7 +972,7 @@
         "eve_practice_menu": [
           {
             "type": "choice",
-            "prompt": "加点には通し練習か、短い練習で★1以上",
+            "prompt": "何を練習するかについて聞かれている",
             "id": "night_before_choice",
             "choices": [
               {
