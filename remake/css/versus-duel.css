@@ -1032,6 +1032,7 @@ body:has(.vtc[data-step="dodge"]) .vd-stamp-grid .vd-stamp-face { width: clamp(3
 }
 .vd-stamp-face img:not(.sv-cast) { position: absolute; width: 100%; inset: 0; }
 .vd-expression { --head: 94%; --at-x: 50%; --at-y: 52%; }
+.vd-expression[data-character="dr_charcoal"][data-face="smile"] { --at-x: 68%; }
 .vd-sticker b {
   position: relative; margin-top: -7px; padding: .22em .32em; border-radius: 9px;
   color: #241037; background: #fffcee; font: 900 clamp(12px,3.65vw,16px)/1.2 var(--font);
@@ -1077,3 +1078,6 @@ body:has(.vd-bubble[data-seat="0"]:not(:empty)) .sv-dr-player.is-winner[data-sea
 body:has(.vd-bubble[data-seat="1"]:not(:empty)) .sv-dr-player.is-winner[data-seat="1"] .sv-dr-face::after {
   top: clamp(47px,13vw,62px);
 }
+/* 縮小された作業台でも、上下のタッチ領域は約44pxを確保。 */
+.vd-opponent .vd-stamp-open { position: relative; }
+.vd-opponent .vd-stamp-open::after { content: ""; position: absolute; inset: -5px -3px; }
