@@ -14,7 +14,7 @@ export const selectionPortrait = id => {
   return `img/sprites/character_variants/new/handdrawn/${stem}/chr_${stem}_${expressions[id]}.webp`;
 };
 
-const visitors = {
+export const visitors = {
   naru: [
     {
       id: "sumi", name: "スミさん", who: "はじめの師匠",

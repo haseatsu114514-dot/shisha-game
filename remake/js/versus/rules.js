@@ -131,11 +131,10 @@ const byId = id => RIVALS.find(rival => rival.id === id);
 // 博士戦の審査員は、四人の店主。甘い派と刺激派の二人ずつで、片方だけに合わせると2対2の決選になる（2026-12-25 オーナー「好みがバラバラすぎて混乱しそう」）。
 // 吸い感は全員「普通」、苦手な味は無し。好物（flavor）は、自分がはじめに渡した葉。四人ぶん揃えるのが、いちばん確かな一台。
 // treat・hitLoss は自分の味の名前を言うので、その葉が入った一台にだけ使う。
-const FINAL_LINE = 103;
 function owner(id, camp, taste, lines) {
   const rival = byId(id);
   return { id, name: rival.name, who: rival.who, idle: id, flavor: rival.reward, camp,
-    line: FINAL_LINE, color: COLORS[RIVALS.indexOf(rival)], feel: "普通", taste, ...lines };
+    color: COLORS[RIVALS.indexOf(rival)], feel: "普通", taste, ...lines };
 }
 
 export const FINAL = {
@@ -176,7 +175,8 @@ export const level = xp => Math.min(9, 1 + Math.floor(xp / 100));
 export const levelGain = xp => UPGRADES[(level(xp) - 2) % UPGRADES.length]?.[1] ?? "";
 
 const WIN_XP = 100, LOSS_XP = 60;
-const STRONG_ASSIST = 4; // 本編は6敗から。短い連戦なので、早めにいちばんやさしい補助へ切り替える
+// 補助はストーリーの一周単位。序盤は選び方を試せるようにし、最後の店では再挑戦が長引く前に強める。
+const STRONG_ASSIST = 3, FINAL_STRONG_ASSIST = 2;
 
 // 同じ周では各相手に一度だけ勝てる。勝利分を除けば以前の記録からも敗戦数を復元できる。
 export function lossCount(progress) {
@@ -186,7 +186,8 @@ export function lossCount(progress) {
 
 export function assistLevel(progress) {
   const losses = lossCount(progress);
-  return losses >= STRONG_ASSIST ? RETRY_ASSIST_MAX_LEVEL : retryAssistLevelFor(losses);
+  const threshold = progress.defeated.length >= RIVALS.length ? FINAL_STRONG_ASSIST : STRONG_ASSIST;
+  return losses >= threshold ? RETRY_ASSIST_MAX_LEVEL : retryAssistLevelFor(losses);
 }
 
 export function stats(xp) {
@@ -202,9 +203,14 @@ export function nextOpponent({ defeated, challenger }, rivals = RIVALS) {
   return open.find(r => r.id === challenger) ?? open[0] ?? FINAL;
 }
 
-// 票が入る点。撃破した人数で相手の腕が上がり、そのぶん高くなる。同じ店の三人は同じ点。
-const LINES = [74, 86, 91, 95];
-const lineFor = (guest, { defeated }) => guest.line ?? LINES[Math.min(3, defeated.length)];
+// ストーリーの訪問順ごとの合格点。後半は蒸らしも難しくなるので、4店目の上げ幅は小さくする。
+const LINES = [74, 82, 88, 90];
+const FINAL_LINE = 101, FINAL_RETRY_LINE = 98;
+function lineFor(rival, progress) {
+  if (rival.id !== FINAL.id) return LINES[Math.min(LINES.length - 1, progress.defeated.length)];
+  // 博士戦では周内3敗から、四人の好物と吸い感をそろえれば出来80点＋補助4点で届く。
+  return lossCount(progress) >= STRONG_ASSIST ? FINAL_RETRY_LINE : FINAL_LINE;
+}
 
 // 蒸らしの雑念も、撃破した人数で一段ずつ激しくなる（craft/steam-patterns.js の STEAM_STAGES）。
 const STEAM_STAGE = ["practice", "local", "prefectural", "national", "world"];
@@ -273,12 +279,12 @@ const SHARED = {
 export function judge(rival, progress, craft) {
   const { failed, mix } = craft;
   const score = failed ? 0 : craft.score;
+  const need = lineFor(rival, progress);
   // もらった葉が誰かの好物なら、その店がわく。博士戦の店主たちは、隣につられない。
   const lively = rival.id !== FINAL.id && !failed && rival.judges.some(guest => isGift(guest) && treated(guest, mix));
   const ballots = rival.judges.map((guest, i) => {
     const say = mood => guest[mood] ?? SHARED[mood]?.[i] ?? guest.win;
     if (failed) return { ...guest, winner: rival.id, line: say(failed), marks: [] };
-    const need = lineFor(guest, progress);
     const { work, feel, taste, bonus, share, treat } = appraise(guest, { ...craft, score });
     const around = lively && !(treat && isGift(guest)) ? TREAT.around : 0;
     const value = work + feel + taste + bonus + around;
@@ -290,11 +296,11 @@ export function judge(rival, progress, craft) {
       : winner === "hajime" ? (treat ? "treat" : value - around < need ? "swayed" : pleased ? "hit" : "win")
       : spoiled ? "spoiled" : pleased ? "hitLoss" : "lose";
     // 内訳には三つとも出す。出来は、好みも好物も全部合わせても届かない点なら×。好物に当たった票は、味の代わりに「好物」と明かす。
-    // 博士の合格点は満点より上なので、吸い感が合えば足りる点から◎にする。三つとも◎なら、必ず票が入る。
+    // 博士戦では吸い感が合えば足りる点から◎にする。三つとも◎なら、必ず票が入る。
     const most = FEEL[0] + TASTE.best + treatOf(guest) + (isGift(guest) ? 0 : TREAT.around);
     const mark = (points, good, fair) => points >= good ? "◎" : points >= fair ? "△" : "×";
     const marks = [
-      ["出来", mark(work, Math.min(need, FINAL_LINE - FEEL[0]), need - most)],
+      ["出来", mark(work, rival.id === FINAL.id ? need - FEEL[0] : need, need - most)],
       ["吸い感", mark(feel, FEEL[0], 0)],
       treat && taste >= 0 ? ["好物", "◎"] : ["味", mark(taste, 0, -8)],
     ];
