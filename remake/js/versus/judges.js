@@ -5,7 +5,7 @@ import { el } from "../core/util.js";
 import { DRAW_LEVELS } from "../core/judge-preferences.js";
 import { GENRES } from "../core/flavor-genres.js";
 import { judgePortrait } from "./guests.js";
-import { FINAL, favoriteTaste, likingOf, popularity } from "./rules.js";
+import { FINAL, favoriteTaste, likingOf, popularity, preference } from "./rules.js";
 
 /** 選択画面の顔札とひとこと。好みはいちばん好きな味だけを「フルーティ大好き」の形で出し、博士戦は「甘い派・刺激派」で分ける。 */
 export function judgeEntries(rival) {
@@ -19,15 +19,18 @@ export function judgeEntries(rival) {
   });
 }
 
-// 本編の審査員紹介と同じ4段階と印。
-const LIKING = [["苦手", "▼"], ["ふつう", ""], ["好き", "♥"], ["大好き", "♥"]];
-const steps = (count, lit) => el("span.sv-steps", { "aria-hidden": "true" }, Array.from({ length: count }, (_, i) => el(lit(i) ? "i.on" : "i")));
+// 吸い感は3段階の位置。味は一人ずつの好き度と、全員の合計を同じ符号で示す。
+const signed = score => score > 0 ? "+" + score : String(score).replace("-", "−");
+
+function feelMark(feel) {
+  return el("span.sv-steps", { "aria-hidden": "true" }, DRAW_LEVELS.map(level => el(level === feel ? "i.on" : "i")));
+}
 
 // 上段の印と審査員表の行頭で、同じ人気度と色を使う。プラス・マイナスは色だけに頼らない。
 function tasteMark(judges, id) {
   const { label, color, icon } = GENRES[id];
   const score = popularity(judges, id);
-  const value = score > 0 ? "+" + score : String(score).replace("-", "−");
+  const value = signed(score);
   return el("span.sv-demand", {
     title: label + "の人気度 " + value, style: { "--g": color },
     dataset: { popularity: score, sign: score > 0 ? "plus" : score < 0 ? "minus" : "even" },
@@ -50,13 +53,16 @@ function judgeTable(judges) {
     ]))])]),
     el("tbody", [
       row("吸い感", judges.map(guest => el("td", { dataset: { level: "好き" } }, [
-        el("b", "♥" + guest.feel), steps(DRAW_LEVELS.length, i => DRAW_LEVELS[i] === guest.feel),
+        el("b", "♥" + guest.feel), feelMark(guest.feel),
       ])), { class: "sv-feel" }),
       ...Object.entries(GENRES).map(([id, { label, color }]) => row([
         tasteMark(judges, id), label,
       ], judges.map(guest => {
-        const level = likingOf(guest, id), at = LIKING.findIndex(([name]) => name === level);
-        return el("td", { dataset: { level } }, [el("b", LIKING[at][1] + level), steps(LIKING.length, i => i <= at)]);
+        const level = likingOf(guest, id), score = preference(guest, id);
+        return el("td", { dataset: { level } }, [
+          score !== 0 && el("strong", signed(score)),
+          el("b", (score > 0 ? "♥" : score < 0 ? "▼" : "") + level),
+        ]);
       }), { style: { "--taste": color } })),
     ]),
   ]);
