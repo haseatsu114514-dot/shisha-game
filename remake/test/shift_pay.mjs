@@ -1,5 +1,23 @@
 import assert from "node:assert/strict";
-import { shiftAchievement, shiftAchievementBonus, shiftBasePay, shiftPayNote } from "../js/core/shift-pay.js";
+import { shiftAchievement, shiftAchievementBonus, shiftBasePay, shiftPayNote, receiveShiftPay, floorShiftPay, withApplePay } from "../js/core/shift-pay.js";
+
+// バイトを完了して実際に入金された2回だけ。精算画面の再描画・所持金上限では減らさない。
+for (const [bonus, total] of [[20, 12000], [50, 15000]]) {
+  const owner = { money: 0, consumableEffects: { apple: { bonus, remaining: 2 } } };
+  const pay = floorShiftPay(1, 15000, 500);
+  const preview = withApplePay(pay, bonus);
+  assert.equal(preview.total, total);
+  assert.equal(preview.base + preview.commission + preview.allowances, total);
+  receiveShiftPay(owner, pay, () => {});
+  assert.equal(owner.consumableEffects.apple.remaining, 2);
+  const deposit = n => { owner.money += n; };
+  assert.deepEqual(receiveShiftPay(owner, pay, deposit), preview);
+  assert.equal(owner.consumableEffects.apple.remaining, 1);
+  assert.deepEqual(receiveShiftPay(owner, pay, deposit), preview);
+  assert.deepEqual(owner.consumableEffects, {});
+  assert.deepEqual(receiveShiftPay(owner, pay, deposit), pay);
+  assert.equal(owner.money, total * 2 + 10000);
+}
 
 for (const value of [undefined, {}, { flags: null }, { chapter: 5, phase: "daily", baitoCount: 999 },
   { chapter: 1, tournament: { lastRank: 2, attempts: 10 } },

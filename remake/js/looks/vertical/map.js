@@ -9,6 +9,7 @@ import { el } from "../../core/util.js";
 import { setFlag } from "../../core/dom-write.js";
 import { state, timeOfDay } from "../../core/state.js";
 import { gymStaminaBonus, GYM_STAMINA_MAX } from "../../core/stats.js";
+import { activeConsumables } from "../../core/consumables.js";
 import { kilnPiece } from "../../core/rokuro.js";
 import { bgUrl } from "../../core/data.js";
 import { facilityIconLayout } from "../../daily/facility-icons.js";
@@ -975,6 +976,10 @@ export function createMapScene(frame) {
       level: gauge?.level || 0, xp: gauge?.now ?? 0,
       hasStamina: !!hud?.hasStamina, stamina: hud?.stamina ?? 0, track: hud?.track ?? 1, health: hud?.health || "",
       money: hud?.money ? hud.money : "",
+      effects: activeConsumables(state).map(({ id, name, image, remaining, effect }) => {
+        const detail = `${effect}（あと${remaining}回）`;
+        return { id, image, remaining, label: `${name}、${detail}`, show: () => toast(name, { detail }) };
+      }),
     });
     const guiding = tutorial.sync(!revealSpot && !!current());
     // はじめてアワードを取った後の案内（地図の案内の後・award-tutorial.js）

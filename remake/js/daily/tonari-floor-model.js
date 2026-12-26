@@ -12,6 +12,7 @@ import {
   CALL_MISS, byTime, VISITOR_FAVORITES,
 } from "./tonari-floor-data.js";
 import { floorVenue, floorVenueRules, floorVenueShiftPay, resolveVenueVisitor, TONARI_RULES } from "./floor-venues.js";
+import { withApplePay } from "../core/shift-pay.js";
 import { CHAT_STAFF, STAFF_CHAT_PERCENT } from "./floor-chats.js";
 import { weightedGuest } from "./floor-guest-draw.js";
 import { FLOOR_EXTRAS, isExtraVenue } from "./floor-extras.js";
@@ -334,6 +335,7 @@ function floorPerksOf(perks) {
     floorMatch: perks?.floorMatch || 0, floorTop: perks?.floorTop || 0,
     shuffleScale: scale > 0 && scale <= 1 ? scale : 1,
     commission: Math.max(0, Number(perks?.commission) || 0),
+    ...(perks?.apple ? { apple: perks.apple } : {}),
     feverTables: Math.max(0, Math.floor(Number(perks?.feverTables) || 0)),
     ...(perks?.feverEncore === true ? { feverEncore: true } : {}),
     floorRead: perks?.floorRead === true,
@@ -1104,7 +1106,7 @@ export function floorResult(s, allowances = 0) {
     fans: s.fans, score, rank: rank.id, stamp: rank.stamp, comment: rank.line,
     // 歩合の上乗せ（売り上手。SBD157）は営業を開いた時の盤で決める。本編の入金も同じ値を使う
     commissionBonus: s.floorPerks?.commission || 0,
-    pay: floorVenueShiftPay(v, s.chapter, s.sales, allowances, s.floorPerks?.commission || 0),
+    pay: withApplePay(floorVenueShiftPay(v, s.chapter, s.sales, allowances, s.floorPerks?.commission || 0), s.floorPerks?.apple),
     groups, served: groups.filter((row) => !row.left).length, came: groups.length, left,
     stages: Object.fromEntries(MOODS.map((m) => [m.id, groups.filter((row) => row.stage === m.id).length])),
     counts: { ...s.counts }, fevers: s.fevers, shuffles: s.shuffles, streak: s.bestStreak, closing: s.closing, mixes,

@@ -73,7 +73,7 @@ async function assertButtonOnScreen(page, id) {
 
 await suite("stamina-guide", async check => {
   await check("consumable-confirmation-belongs-to-one-save", async page => {
-    await setup(page, { stamina: 30, stock: { on_jelly: 2, heart_gum: 1, triple_gum: 1 } });
+    await setup(page, { stamina: 10, stock: { on_jelly: 2, heart_gum: 1, triple_gum: 1 } });
     await page.evaluate(async () => {
       document.body.dataset.screen = "daily";
       void (await import("./js/daily/menu.js")).openMenu({ tab: "items" });
@@ -85,7 +85,7 @@ await suite("stamina-guide", async check => {
     assert.equal((await resources(page)).stock.on_jelly, 2);
     await item("on_jelly").tap();
     await item("use").evaluate(btn => { btn.click(); btn.click(); });
-    assert.equal((await resources(page)).stamina, 55);
+    assert.equal((await resources(page)).stamina, 85);
     assert.equal((await resources(page)).stock.on_jelly, 1);
     await item("heart_gum").tap();
     await item("use").tap();
@@ -101,7 +101,7 @@ await suite("stamina-guide", async check => {
     });
     await item("use").evaluate(btn => btn.click());
     assert.deepEqual(await page.evaluate(() => [guideTest.previous, guideTest.core.state].map(s =>
-      [s.stamina, s.ramuneStock, s.consumableEffects])), Array(2).fill([55, { on_jelly: 1, triple_gum: 1 }, { gum: 10 }]));
+      [s.stamina, s.ramuneStock, s.consumableEffects])), Array(2).fill([85, { on_jelly: 1, triple_gum: 1 }, { gum: { bonus: 10, remaining: 2 } }]));
   }, { ...portrait, pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href });
 
   await check("first-red-guide-once-without-resource-changes", async page => {
@@ -158,7 +158,7 @@ await suite("stamina-guide", async check => {
     assert.deepEqual(await resources(page), before);
   }, portrait);
 
-  for (const [id, expected] of [["sugoi_ramune", 60], ["totemo_sugoi_ramune", 100]]) {
+  for (const [id, expected] of [["sugoi_ramune", 35], ["totemo_sugoi_ramune", 60]]) {
     await check(`use-${id}-exactly-once`, async page => {
       await setup(page, { tutorial: true, stock: { sugoi_ramune: 2, totemo_sugoi_ramune: 2 } });
       const before = await resources(page);

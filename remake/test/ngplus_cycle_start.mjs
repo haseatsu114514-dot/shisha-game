@@ -402,8 +402,8 @@ growth.setGrowthPreview(false);
   const cur = newState();
   Object.assign(cur, { chapter: 5, phase: "cleared", kujiTickets: 6 });
   cur.flags._kuji_s_ramune = { g10000: true, g20000: true };
-  cur.consumableEffects = { gum: 10, chai: 20 };
-  cur.ramuneStock = { sugoi_ramune: 1, on_jelly: 2 }; // 全回復のラムネは使用済み
+  cur.consumableEffects = { gum: { bonus: 10, remaining: 1 }, chai: { bonus: 20, remaining: 2 } };
+  cur.ramuneStock = { sugoi_ramune: 1, on_jelly: 2 }; // 上位のラムネは使用済み
   cur.owned = [...cur.owned, "stand_custom", "stand_custom_melty", "stand_custom_engraved"];
   cur.equip.rig = "stand_custom";
   cur.kuji = { g10000: { order: [0, 1], drawn: 1, emptyDay: null }, g20000: { order: [0, 1, 2], drawn: 2, emptyDay: null } };
@@ -413,7 +413,7 @@ growth.setGrowthPreview(false);
   assert.equal(kujiNext.kujiTickets, 6, "くじ券は持ち越す");
   assert.deepEqual(kujiNext.flags._kuji_s_ramune, cur.flags._kuji_s_ramune, "限定台の箱をリセットしても初回特典は復活しない");
   assert.deepEqual(kujiNext.ramuneStock, { sugoi_ramune: 1, on_jelly: 2 }, "使い残した消費アイテムだけを持ち越す");
-  assert.deepEqual(kujiNext.consumableEffects, { gum: 10, chai: 20 });
+  assert.deepEqual(kujiNext.consumableEffects, { gum: { bonus: 10, remaining: 1 }, chai: { bonus: 20, remaining: 2 } });
   assert.equal(kujiNext.flags._sumi_rig_returned, true, "自分の台を引き継ぐと卓上台を借りない");
   assert.ok(kujiNext.owned.includes("stand_custom"), "店で買える特注台は従来どおり持ち越す");
   assert.equal(kujiNext.equip.rig, "stand_custom", "持ち越す台の装備は保つ");

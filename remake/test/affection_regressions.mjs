@@ -31,13 +31,13 @@ for (const [id, bonus] of [['heart_gum', 10], ['triple_gum', 20]]) {
   stats.gainAffinity('naru', 0);
   const restore = stats.privateBondScope();
   try { stats.gainAffinity('samechan', 12); } finally { restore(); }
-  assert.equal(s.consumableEffects.gum, bonus);
+  assert.deepEqual(s.consumableEffects.gum, { bonus, remaining: 2 });
   s.met.minto = true;
   s.affinity.minto = 9;
   s.affinityCarry.minto = 0.5;
   core.save(); assert(core.load());
   const visit = core.state;
-  assert.equal(visit.consumableEffects.gum, bonus);
+  assert.deepEqual(visit.consumableEffects.gum, { bonus, remaining: 2 });
   await stats.paidAction(() => {
     // 同じ交流の会話と来店の報酬。計12 × 0.85で通常は+10。
     stats.gainAffinity('minto', 6, { dialogueEnd: new AbortController().signal });
@@ -46,9 +46,12 @@ for (const [id, bonus] of [['heart_gum', 10], ['triple_gum', 20]]) {
   });
   assert.equal(visit.affinity.minto, 9 + (bonus === 10 ? 11 : 12));
   assert(Math.abs(visit.affinityCarry.minto - (0.5 + (bonus === 10 ? 0.22 : 0.24))) < 1e-9);
-  assert.deepEqual(visit.consumableEffects, { chai: 10 });
+  assert.deepEqual(visit.consumableEffects, { gum: { bonus, remaining: 1 }, chai: { bonus: 10, remaining: 2 } });
   core.save(); assert(core.load());
-  assert.equal(stats.gainAffinity('minto', 12), 10, '次の交流や再読込で上乗せを重ねない');
+  assert.equal(stats.gainAffinity('minto', 12), bonus === 10 ? 11 : 12, 'ロード後も残り1回を適用する');
+  assert.deepEqual(core.state.consumableEffects, { chai: { bonus: 10, remaining: 2 } });
+  core.state.affinityCarry.minto = 0;
+  assert.equal(stats.gainAffinity('minto', 12), 10, '3回目の交流は通常どおり');
 }
 
 // 無料LIMEで♥5。経験値を付けずにその場で習得。保存・LOAD・再精算で重ならない。

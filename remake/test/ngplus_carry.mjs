@@ -49,18 +49,25 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
   }
 }
 
-// ---------------------------------------------------------------- A. SCHEMA 37 と後方互換
+// ---------------------------------------------------------------- A. SCHEMA 38 と後方互換
 {
-  assert.equal(SCHEMA, 37);
+  assert.equal(SCHEMA, 38);
   const oldBag = { ...newState(), schema: 36, ramuneStock: { sugoi_ramune: 2 } };
   delete oldBag.consumableEffects;
   localStorage.setItem(SAVE_KEY, JSON.stringify(oldBag));
   const upgradedBag = load();
   assert.deepEqual(upgradedBag.ramuneStock, { sugoi_ramune: 2 });
   assert.deepEqual(upgradedBag.consumableEffects, {});
+  upgradedBag.schema = 37;
   upgradedBag.consumableEffects = { gum: 999, chai: 20, other: 10 };
   localStorage.setItem(SAVE_KEY, JSON.stringify(upgradedBag));
-  assert.deepEqual(load().consumableEffects, { chai: 20 });
+  const migratedBag = load();
+  assert.deepEqual(migratedBag.consumableEffects, { chai: { bonus: 20, remaining: 1 } });
+  migratedBag.consumableEffects = {
+    gum: { bonus: 10, remaining: 3 }, chai: { bonus: 20, remaining: 0 }, apple: { bonus: 50, remaining: 2 },
+  };
+  localStorage.setItem(SAVE_KEY, JSON.stringify(migratedBag));
+  assert.deepEqual(load().consumableEffects, { apple: { bonus: 50, remaining: 2 } });
   const newlyMigratedSource = newState();
   newlyMigratedSource.schema = 28;
   newlyMigratedSource.trpg.cleared = { "ordinary-cup": { ending: "test", plays: 1, chapter: 2, day: 4, gm: "sai", participants: ["hajime"] } };

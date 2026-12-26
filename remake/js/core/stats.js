@@ -532,17 +532,17 @@ export function gainAffinity(id, pts, opts = {}) {
 }
 
 // 同じ相手との一度の外出には、台詞・選択肢と来店精算の両方で好感度が付くことがある。
-// 最初の加算と同時にセーブ上の効果を外し、その行動の中だけ同じ相手に倍率を引き継ぐ。
+// 最初の加算で残りを1回ぶん減らし、その行動の中だけ同じ相手に倍率を引き継ぐ。
 function gumMultiplier(id, opts) {
   // 通常の来店・対面は source 指定なし。LIME など別経路の報酬には使わない。
   if (!state.consumableEffects || opts.remote || opts.source) return 1;
   const action = earningAction?.owner === state ? earningAction : null;
   if (opts.dialogueEnd && !action) return 1; // 自由行動の外の台本報酬
   if (action?.gum) return action.gum.id === id ? action.gum.multiplier : 1;
-  const bonus = state.consumableEffects.gum;
-  if (bonus !== 10 && bonus !== 20) return 1;
-  const multiplier = 1 + bonus / 100;
-  delete state.consumableEffects.gum;
+  const gum = state.consumableEffects.gum;
+  if (!gum) return 1;
+  const multiplier = 1 + gum.bonus / 100;
+  if (--gum.remaining === 0) delete state.consumableEffects.gum;
   if (action) action.gum = { id, multiplier };
   return multiplier;
 }

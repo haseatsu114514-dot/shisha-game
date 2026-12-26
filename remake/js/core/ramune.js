@@ -1,11 +1,11 @@
 // 体力回復用の駄菓子。報酬と持ち物と使用確認で同じ名前・絵・回復量を使う。
-const item = (id, name, recovery, effect) => Object.freeze({
-  id, name, recovery, effect, image: `img/ui/items/${id}.webp`,
+const item = (id, name, recovery, effect, message) => Object.freeze({
+  id, name, recovery, effect, message, image: `img/ui/items/${id}.webp`,
 });
 
 export const RAMUNE = Object.freeze({
-  sugoi_ramune: item("sugoi_ramune", "すごいラムネ", 0.5, "最大体力の半分ぶん回復"),
-  totemo_sugoi_ramune: item("totemo_sugoi_ramune", "とてもすごいラムネ", 1, "体力を全回復"),
+  sugoi_ramune: item("sugoi_ramune", "すごいラムネ", 0.25, "体力が少し回復", "あ、すごい。名前にウソがない。"),
+  totemo_sugoi_ramune: item("totemo_sugoi_ramune", "とてもすごいラムネ", 0.5, "体力が回復", "とても、の三文字って重いな……。"),
 });
 
 export function ownedRamune(save) {

@@ -1,5 +1,5 @@
 import { notifyMastery, notifyPracticeLemon } from "../core/mastery-notice.js";
-import { gainFlavorExperience, gainPracticeMastery, masteryDay } from "../core/flavor-mastery.js";
+import { gainFlavorExperience, masteryDay } from "../core/flavor-mastery.js";
 import { DB } from "../core/data.js";
 // 日常で一台を通して作り、提供後の調整も実際に練習する。
 import { newSession, openBench, waitBenchReady } from "./session.js";
@@ -107,9 +107,7 @@ export async function runFullPractice({ coached = false, adjustments = true, kin
     const own = Object.values(cs.practiceSpent?.own || {}).reduce((a, b) => a + b, 0);
     const total = Object.values(cs.mix).reduce((a, b) => a + b, 0);
     const budget = staffPractice ? 2 + 4 * own / Math.max(1, total) : 2;
-    // 第2章の基礎・中間の確認でもまかないの葉を使う。チャイの対象は自主練習（苺の試作を含む）だけ。
-    const gain = staffPractice && kind === "self" ? gainPracticeMastery : gainFlavorExperience;
-    const gains = gain(state, cs.mix, budget, DB.flavorById);
+    const gains = gainFlavorExperience(state, cs.mix, budget, DB.flavorById);
     cs.masteryGained = gains.some(({ delta }) => delta > 0);
     notifyMastery(gains, cs.mix);
     state.flags[key] = true;
