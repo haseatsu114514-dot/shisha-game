@@ -754,12 +754,14 @@ async function checkPerformance(){
   assert(warned,'continuing to play out of sync explains why the floor cools');
   assert(s.result.transitions.every(t=>t.grade==='PERFECT'&&t.parts[0]<t.parts[2]));
   assert(s.result.floor<50);
+  await page.locator('#result-card.settled').waitFor({timeout:3000});const total=String(s.result.total);
+  assert.equal(await page.locator('#result-num').textContent(),total);assert(await page.locator('#result-medal').evaluate(e=>e.classList.contains('stamp')&&!e.classList.contains('wait')));
+  await page.locator('#result-more').click();
+  await page.locator('#result-info').waitFor();
   assert((await page.locator('.result-mood').innerText()).includes('フロアの熱 50 → '+s.result.floor));
   assert.match(await page.locator('.advice').innerText(),/入りは満点。2曲の拍がズレて熱が下がった.*戻す.*進める.*長押し/s);
   assert.match(await page.locator('.scratch-earned').innerText(),/スクラッチ \+1点/);
   if(s.result.challengeBonus)assert.match(await page.locator('.challenge-earned').innerText(),/挑戦 \+2点/);
-  await page.locator('#result-card.settled').waitFor({timeout:3000});const total=String(s.result.total);
-  assert.equal(await page.locator('#result-num').textContent(),total);assert(await page.locator('#result-medal').evaluate(e=>e.classList.contains('stamp')&&!e.classList.contains('wait')));
   const goal=await page.locator('#result-goal').textContent();assert.match(goal,s.result.rank==='S'?/最高ランク S に届いた/:/次のランク [SAB] まで あと \d+点/);
   assert.match(goal,s.result.total>70?/自己ベスト更新！（これまで 70点）/:s.result.total===70?/自己ベストに並んだ/:/自己ベスト 70点 まで あと \d+点/);
   assert.equal((await snap(page)).fx.lastSfx,'stamp');
@@ -772,6 +774,8 @@ async function checkPerformance(){
   }
   const card=await page.locator('#result-card').boundingBox();
   assert(card.x>=-1&&card.y>=-1&&card.x+card.width<=screens.pc.width+1&&card.y+card.height<=screens.pc.height+1,'score card fits the portrait stage');
+  await page.locator('#result-more').click();
+  await page.locator('#result-info').waitFor({state:'hidden'});
   await page.screenshot({path:path.join(out,'visual-result.png')});
   // 「もう一度」: the first track is back on at once, no tutorial, the best carries over
   await page.locator('#again').click();const again=await until(page,'again',x=>x.running&&x.phase==='cue',errors);
