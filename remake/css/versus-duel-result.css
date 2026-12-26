@@ -1,0 +1,331 @@
+/* 一台勝負。投票札・得票と比較表を同じ席の色で結ぶ。 */
+@media (height < 630px) and (aspect-ratio > 5/8) {
+  :root[data-vs-size="x"] #versus:has(> .sv-duel-result) {
+    --vt-width: min(100vw,calc(var(--sv-height) * .725));
+  }
+}
+#versus .sv-duel-result {
+  --one: #ff83ac;
+  --two: #ffdb5d;
+  --base: #211133;
+  --space: clamp(3px,1.1cqh,12px);
+  padding: env(safe-area-inset-top) 3cqw max(env(safe-area-inset-bottom),var(--space));
+  gap: var(--space);
+  display: grid;
+  grid-template: minmax(0,1fr) minmax(132px,33cqh) max(44px,6cqh) max(44px,7cqh) / 100%;
+  background: var(--screentone), var(--burst);
+}
+#versus .sv-duel-result [hidden] { display: none; }
+.sv-duel-result [data-seat="0"] { --color: var(--one); }
+.sv-duel-result [data-seat="1"] { --color: var(--two); }
+.sv-duel-result [data-seat="null"] { --color: #d1c4ee; }
+.sv-duel-result header {
+  position: relative;
+  margin-inline: -3cqw;
+  display: grid;
+  grid-template: minmax(0,1fr) auto auto / 1fr 1fr;
+  column-gap: 2px;
+  background: var(--base);
+  box-shadow: 0 2px var(--base);
+}
+.sv-dr-player { display: grid; grid-row: 1 / -1; grid-template-rows: minmax(0,1fr) auto auto; grid-template-rows: subgrid; min-width: 0; }
+.sv-dr-face {
+  container: dr-face / size;
+  overflow: hidden;
+  position: relative;
+  background: var(--menu-mark), var(--color);
+}
+.sv-dr-face .sv-cast { --head: min(112cqw,86cqh); --at-x: 50%; --at-y: 40%; }
+.sv-dr-face > div {
+  position: absolute;
+  bottom: 1%;
+  left: 4%;
+  font: italic 900 max(12px,min(12cqw,14cqh))/1 var(--font);
+  color: var(--color);
+  paint-order: stroke fill;
+  -webkit-text-stroke: .28em var(--base);
+}
+.sv-dr-player[data-seat="1"] .sv-dr-face > div { left: auto; right: 4%; }
+.sv-dr-face strong { display: inline-block; font-size: max(17px,min(39cqw,52cqh)); -webkit-text-stroke: .12em var(--base); }
+.sv-dr-tag {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  line-height: 1.45;
+  background: var(--color);
+  font-size: max(12px,3.6cqw);
+  color: var(--base);
+}
+.sv-dr-tag b { padding: 0 .75em 0 .36em; font-style: italic; white-space: nowrap; }
+.sv-dr-player[data-self="true"] .sv-dr-tag b {
+  background: var(--base);
+  color: white;
+  clip-path: polygon(0 0,100% 0,90% 100%,0 100%);
+}
+.sv-dr-player[data-self="true"] .sv-dr-name { color: var(--base); background: var(--color); }
+.sv-dr-tag span { white-space: nowrap; }
+.sv-dr-name {
+  overflow-wrap: anywhere;
+  font-size: clamp(14px,5cqw,24px);
+  line-height: 1.14;
+  padding: .23em 1cqw;
+  align-content: center;
+}
+.sv-duel-result h1 {
+  position: absolute;
+  grid-area: 1 / 1 / 2 / -1;
+  bottom: 7%;
+  justify-self: center;
+  font: 900 min(14cqw,8cqh)/1.1 "Suien Title", var(--font);
+  transform: rotate(-7deg) skewX(-9deg);
+  color: var(--yellow);
+  paint-order: stroke fill;
+  -webkit-text-stroke: .15em var(--base);
+  text-shadow: .05em .06em #d20a4a, .1em .12em var(--base);
+}
+.sv-duel-result h1.is-draw { font-size: min(11cqw,6cqh); }
+.sv-duel-result h1.is-loss { color: white; text-shadow: .05em .06em #7137b4, .1em .12em var(--base); }
+.sv-dr-player.is-winner .sv-dr-face { background: var(--menu-mark), repeating-conic-gradient(at 47% 42%,#fff7 0deg 9deg,transparent 9deg 17deg), var(--color); }
+.sv-dr-player.is-winner .sv-dr-face::after {
+  content: "WIN";
+  position: absolute;
+  top: 0;
+  left: 0;
+  font: italic 900 max(12px,10cqw)/1.25 var(--font);
+  padding-inline: .4em .7em;
+  background: var(--base);
+  color: var(--color);
+  clip-path: polygon(0 0,100% 0,86% 100%,0 100%);
+}
+.sv-dr-player.is-winner[data-seat="1"] .sv-dr-face::after {
+  left: auto;
+  right: 0;
+  clip-path: polygon(14% 0,100% 0,100% 100%,0 100%);
+  padding-inline: .7em .4em;
+}
+.sv-dr-votes {
+  list-style: none;
+  display: grid;
+  grid-template-rows: repeat(3,minmax(0,1fr));
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  color: var(--base);
+}
+/* 札の中央にはいつも同じ順で常連と投票理由を置く。票の色と位置を上の両席に合わせる。 */
+.sv-dr-votes li {
+  --wing: 17cqw;
+  overflow: clip;
+  display: grid;
+  grid-template: 1fr 1.25fr / var(--wing) min(14cqw,7.5cqh) 1fr var(--wing);
+  column-gap: 1.4cqw;
+  align-items: center;
+  background: var(--paper);
+  box-shadow: 0 2px var(--base);
+  font-size: max(12px,3.55cqw);
+  line-height: 1.3;
+  text-align: left;
+}
+.sv-dr-votes img { grid-area: 1 / 2 / -1; width: 100%; max-height: 100%; object-fit: contain; }
+.sv-dr-votes span { grid-area: 1 / 3; color: #61329f; white-space: nowrap; align-self: end; }
+.sv-dr-votes span b { font-weight: 700; margin-left: .45em; }
+.sv-dr-votes strong { grid-area: 2 / 3; font-size: max(13px,4.4cqw); line-height: 1.4; align-self: start; }
+.sv-dr-votes li:not([data-seat])::after { content: "…"; grid-area: 2 / 3; align-self: start; }
+.sv-dr-votes li > b {
+  grid-area: 1 / 4 / -1;
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+  font: italic 900 max(18px,min(7.6cqw,4cqh))/1.14 var(--font);
+  padding-left: 11%;
+  color: var(--base);
+  text-align: center;
+  background: radial-gradient(#36156721 1px,transparent 1.4px) 0 0 / 5px 5px,var(--color);
+  clip-path: polygon(22% 0,100% 0,100% 100%,0 100%);
+}
+.sv-dr-votes li[data-seat="0"] > b {
+  --from: -100%;
+  grid-column: 1;
+  padding: 0 11% 0 0;
+  clip-path: polygon(0 0,100% 0,78% 100%,0 100%);
+}
+.sv-dr-votes em {
+  justify-self: center;
+  padding-inline: .26em;
+  color: var(--color);
+  background: var(--base);
+  font: italic 900 max(12px,3.6cqw)/1.2 var(--font);
+  clip-path: polygon(8% 0,100% 0,92% 100%,0 100%);
+}
+.sv-dr-votes li[data-seat="null"] {
+  background: #eee9f6;
+  color: #4f405f;
+}
+.sv-dr-votes li[data-seat="null"] > span { grid-column-end: -1; margin-left: 4em; }
+.sv-dr-votes li[data-seat="null"] > b {
+  grid-area: 1 / 3;
+  align-self: end;
+  justify-self: start;
+  padding: 0 .3em;
+  clip-path: none;
+  font: inherit;
+  color: white;
+  background: #64547d;
+}
+.sv-dr-compare {
+  color: var(--base);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: 32px;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+  container: comparison / size;
+  font-size: max(12px,3.85cqw);
+  background: var(--paper);
+}
+.sv-dr-compare table {
+  position: relative;
+  table-layout: fixed;
+  width: 100%;
+  height: 100%;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.sv-dr-compare :is(th,td) { padding: .28em .15em; line-height: 1.2; overflow-wrap: anywhere; }
+.sv-dr-compare th { width: 38%; color: #54218d; background: #ebe0ff; font-weight: 900; }
+.sv-dr-compare td { font-weight: 900; }
+/* 箱と最長8文字の名前を横に並べても、1銘柄を1行で読める幅にする。 */
+.sv-dr-compare table:has(.sv-dr-blend:not([hidden],.short)) th { width: 43%; }
+.sv-dr-compare table:has(.sv-dr-work:not([hidden])) th { width: 29%; }
+.sv-dr-compare tr:nth-child(even) td { background: #f6efff; }
+.sv-dr-compare .sv-dr-scores { position: sticky; top: 0; z-index: 1; height: clamp(30px,2.8em,10cqh); }
+.sv-dr-scores td { background: var(--color); font-size: 1.2em; }
+.sv-dr-scores th { color: white; background: var(--base); }
+.sv-dr-compare td i {
+  display: block;
+  margin: .32em 5% 0;
+  height: max(3px,.55cqh);
+  background: #ded6ea;
+}
+.sv-dr-compare td i::after {
+  content: "";
+  display: block;
+  background: var(--color);
+  height: 100%;
+  scale: var(--amount) 1;
+  transform-origin: left;
+}
+.sv-dr-compare td:first-child i::after { transform-origin: right; }
+.sv-dr-compare .best span { background: var(--color); padding-inline: .45em; clip-path: var(--menu-cut); }
+.sv-dr-blend th:has(.shop-product-art) { text-align: left; padding-left: 1.95em; letter-spacing: -.035em; position: relative; }
+.sv-dr-blend .shop-product-art {
+  position: absolute;
+  left: .12em;
+  top: 50%;
+  translate: 0 -50%;
+  width: 1.7em;
+  display: grid;
+  place-items: center;
+}
+/* 配合数が少なければ、数字の横に選んだ商品の箱を大きく置く。 */
+.sv-dr-blend tr:first-child { height: clamp(25px,2.4em,9cqh); }
+/* 2台で最大12銘柄。商品名と配合量の大きさは保ち、上下の余白と分量の棒を寄せる。 */
+@container comparison (height < 32em) {
+  .sv-dr-compare .sv-dr-blend:has(tr:nth-child(9)) {
+    & :is(th,td) { padding-block: .1em; }
+    & td i { margin-top: .14em; }
+    & .shop-product-art { font-size: .9em; }
+  }
+}
+@container comparison (height < 25em) {
+  .sv-dr-compare:has(.sv-dr-blend:not([hidden]) tr:nth-child(12)) {
+    & .sv-dr-scores, & .sv-dr-blend tr:first-child { height: 2em; }
+    & :is(th,td) { padding-block: 0; }
+    & td i { margin-top: .08em; }
+    & .shop-product-art { font-size: .82em; }
+  }
+}
+@container comparison (height > 24em) {
+  .sv-dr-blend.few th:has(.shop-product-art) { padding-left: 0; text-align: center; }
+  .sv-dr-blend.few .shop-product-art { position: static; translate: none; margin: auto; font-size: 1.75em; }
+  .sv-dr-blend.few td:has(i) { font-size: 1.25em; }
+}
+@container comparison (height > 15em) {
+  .sv-dr-blend.short th:has(.shop-product-art) { padding-left: 0; text-align: center; }
+  .sv-dr-blend.short .shop-product-art {
+    position: static;
+    translate: none;
+    margin: auto;
+    font-size: clamp(1.8em,14cqh,3.25em);
+  }
+  .sv-dr-blend.short td:has(i) { font-size: 1.35em; }
+}
+.sv-dr-work tr:nth-last-child(2) > * { border-top: 2px solid var(--violet); }
+.sv-dr-work tr:nth-last-child(-n+2) td { font-size: max(12px,3.6cqw); letter-spacing: -.05em; }
+.sv-dr-work tr:nth-last-child(-n+2) td span span { display: inline-block; }
+#versus .sv-duel-result.is-comparing { grid-template-rows: minmax(0,var(--dr-header,24%)) minmax(0,1fr) max(44px,6cqh) max(44px,7cqh); }
+/* 上下に安全域がある端末でも、2人の顔と名前を残したまま比較中は配合と工程の見出し位置を揃える。 */
+@container versus (width < 372px) and (480px <= height < 630px) {
+  .sv-duel-result:has(.sv-dr-blend tr:nth-child(11)) { --dr-header: clamp(94px,20%,124px); }
+}
+@container versus (height >= 630px) {
+  #versus .sv-duel-result:has(.sv-dr-blend.short:not([hidden])) {
+    grid-template-rows: minmax(0,40%) minmax(0,1fr) max(44px,6cqh) max(44px,7cqh);
+  }
+}
+.sv-duel-result.is-comparing h1 { display: none; }
+.sv-duel-result.is-comparing .sv-dr-player.is-winner .sv-dr-face::after { content: none; }
+.sv-duel-result footer { display: grid; grid-template-columns: 38fr 62fr; gap: 1cqw; }
+#versus .sv-duel-result :is(.sv-go,.sv-back) { height: 100%; }
+#versus .sv-duel-result > .sv-go { grid-row: 3 / 5; align-self: center; height: 60%; }
+.sv-dr-views { display: flex; gap: 1px; background: var(--violet); }
+#versus .sv-dr-views button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .32em;
+  color: white;
+  background: var(--base);
+  font: 900 max(15px,4.4cqw)/1.3 var(--font);
+  letter-spacing: .1em;
+}
+.sv-dr-views small { font-size: max(12px, .7em); letter-spacing: 0; }
+.sv-dr-views button:has(small:not([hidden])) span { display: none; }
+.sv-dr-views svg { display: block; width: 1.28em; height: 1.28em; }
+#versus .sv-dr-views button[aria-pressed="true"] {
+  color: var(--base);
+  background: var(--yellow);
+  clip-path: polygon(0 0,100% 0,100% 78%,90% 100%,0 100%);
+}
+@container versus (height < 525px) {
+  #versus .sv-duel-result { --space: 3px; grid-template-rows: minmax(0,1fr) 132px 44px 44px; }
+  .sv-dr-tag, .sv-dr-name { font-size: 12px; }
+  .sv-dr-votes li { column-gap: 1cqw; font-size: 12px; }
+  .sv-dr-votes strong { font-size: 13px; }
+}
+@container versus (width < 372px) {
+  .sv-dr-tag b { padding-inline: .15em .52em; }
+  .sv-dr-tag { letter-spacing: -.035em; }
+  .sv-dr-name { font-size: max(12px,4.6cqw); }
+  .sv-dr-compare :is(th,td) { padding-block: .2em; }
+}
+@container versus (width < 300px) {
+  .sv-dr-votes li { --wing: 16cqw; grid-template-columns: var(--wing) 23px 1fr var(--wing); column-gap: 2px; }
+  .sv-dr-votes span b { margin-left: 0; }
+  .sv-dr-votes span span { display: none; }
+  .sv-dr-votes li > b { font-size: 17px; }
+  .sv-dr-tag { letter-spacing: -.04em; }
+  .sv-dr-tag b { padding-inline: .15em .4em; margin-right: 0; }
+  .sv-dr-tag span { display: none; }
+  .sv-dr-blend th:has(.shop-product-art) { padding-left: .1em; text-align: center; }
+  .sv-dr-blend .shop-product-art { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sv-duel-result:not(.is-fast) .sv-dr-votes li:not([data-seat="null"]) > b { animation: sv-dr-seal .22s ease-out; }
+  .sv-duel-result:not(.is-fast) h1.is-done { animation: sv-dr-hit .32s both; }
+  .sv-dr-compare td i::after { animation: sv-dr-fill .26s ease-out; }
+  @keyframes sv-dr-fill { from { scale: 0 1; } }
+  @keyframes sv-dr-seal { from { translate: var(--from, 100%) 0; opacity: 0; } }
+  @keyframes sv-dr-hit { from { scale: 1.7; opacity: 0; } 70% { scale: .94; } }
+}

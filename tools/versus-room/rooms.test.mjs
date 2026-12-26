@@ -1,0 +1,134 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { once } from "node:events";
+import { createRoomServer } from "./server.mjs";
+
+const player = { name: "あつし", character: "ageha", shop: "adam" };
+const entry = {
+  mix: { cola: 12 }, feel: "重い", score: 80, failed: false,
+  equipment: { bowl: "hagal_80beat", hms: "tanukish_lid" },
+  steps: { water: null, pack: null, holes: 80, heat: 80, steam: 80, pull: 80 },
+};
+const failed = { ...entry, score: 0, failed: true, feel: null };
+const auth = ({ code, token, round }) => ({ code, token, round });
+
+async function local(t) {
+  let now = 0;
+  const server = createRoomServer({ clock: () => now });
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  t.after(() => server.close());
+  const url = "http://127.0.0.1:" + server.address().port + "/api/versus/";
+  async function post(action, payload, status = 200, headers = {}) {
+    const response = await fetch(url + action, {
+      method: "POST", headers: { "Content-Type": "application/json", ...headers },
+      body: JSON.stringify(payload),
+    });
+    assert.equal(response.status, status, action);
+    assert.equal(response.headers.get("Cache-Control"), "no-store");
+    return response.json();
+  }
+  async function pair() {
+    const a = await post("create", player);
+    const b = await post("join", { ...player, code: a.code.toLowerCase() });
+    return [auth(a), auth(b)];
+  }
+  return { url, post, pair, tick: n => { now += n; } };
+}
+
+test("同キャラ同名の席を区別し、両者の提供まで中身を伏せ、遅れて届いた通知を次戦に持ち越さない", async t => {
+  const { post, pair, tick } = await local(t);
+  const [a, b] = await pair();
+  assert.match(a.code, /^[A-HJ-NP-Z2-9]{6}$/);
+  assert.notEqual(a.token, b.token);
+  assert.equal((await post("join", { ...player, code: a.code }, 409)).error, "full");
+  assert.equal((await post("state", { code: a.code }, 403)).error, "forbidden");
+  assert.equal((await post("ready", a)).phase, "lobby");
+  assert.equal((await post("ready", b)).countdownMs, 3000);
+  tick(2000);
+  assert.equal((await post("ready", b)).countdownMs, 1000);
+  assert.equal((await post("submit", { ...a, entry }, 409)).error, "phase");
+  tick(1000);
+  await post("step", { ...a, step: "mix" });
+  await post("step", { ...a, step: "water" });
+  await post("step", { ...a, step: "bad" }, 400);
+  assert.equal((await post("state", b)).players[0].step, "mix");
+  await post("submit", { ...a, entry: { ...entry, score: 999 } }, 400);
+  await post("submit", { ...a, entry });
+  await post("submit", { ...a, entry: failed });
+  const waiting = await post("state", b);
+  assert.equal(waiting.side, 1);
+  assert.equal(waiting.phase, "playing");
+  assert.ok(waiting.players[0].submitted);
+  assert.equal(waiting.entries, undefined);
+  assert.equal(waiting.result, undefined);
+  assert.ok(!JSON.stringify(waiting).includes(a.token));
+  assert.ok(!JSON.stringify(waiting).includes("cola"));
+  const [x, y] = await Promise.all([post("submit", { ...b, entry }), post("submit", { ...b, entry })]);
+  const z = await post("state", a);
+  assert.equal(z.side, 0);
+  assert.deepEqual(x.result, z.result);
+  assert.deepEqual(y.result, z.result);
+  assert.deepEqual(z.entries, [entry, entry]);
+  assert.equal(x.result.winner, null);
+  assert.equal(x.result.votes.length, 3);
+  assert.equal((await post("rematch", b)).phase, "result");
+  tick(16_000);
+  assert.equal((await post("rematch", a)).phase, "result");
+  const next = await post("state", b);
+  assert.notEqual(next.shop, player.shop);
+  assert.equal(next.round, 2);
+  assert.equal(next.phase, "lobby");
+  assert.equal(next.entries, undefined);
+  assert.ok(next.players.every(p => !p.submitted && !p.ready && !p.rematch && !p.step));
+  const newer = await post("submit", { ...a, entry });
+  assert.equal(newer.round, 2);
+  assert.equal(newer.players[0].submitted, false);
+  assert.equal((await post("leave", b)).round, 2);
+  await post("ready", auth(next));
+  await post("ready", auth(newer));
+  tick(3000);
+  await post("submit", { ...auth(next), entry: failed });
+  const end = await post("submit", { ...auth(newer), entry });
+  assert.equal(end.result.winner, 0);
+  await post("leave", auth(end));
+  assert.equal((await post("state", a, 410)).error, "expired");
+});
+
+test("回線が戻るまで開始を待つ。提供した席は離れても一台を残し、結果を期限で消す", async t => {
+  const { post, pair, tick } = await local(t);
+  const [a, b] = await pair();
+  await post("ready", a);
+  tick(16_000);
+  const lobby = await post("ready", b);
+  assert.equal(lobby.players[0].online, false);
+  assert.equal(lobby.phase, "lobby");
+  assert.equal((await post("state", a)).phase, "countdown");
+  tick(3000);
+  await post("submit", { ...a, entry: failed });
+  tick(200_000);
+  await post("state", b);
+  tick(200_000);
+  assert.equal((await post("submit", { ...b, entry })).result.winner, 1);
+  tick(600_000);
+  await post("state", b, 410);
+  const [c, d] = await pair();
+  tick(299_000);
+  await post("state", c);
+  tick(1000);
+  await post("state", c, 410);
+  await post("state", d, 410);
+});
+
+test("APIは部屋一覧を返さず、意図しない送信元・形式・プロフィールを拒否", async t => {
+  const { post, url } = await local(t);
+  assert.deepEqual(await (await fetch(url + "status")).json(), { ok: true });
+  assert.equal((await fetch(url + "rooms")).status, 404);
+  await post("create", player, 403, { Origin: "https://example.org" });
+  await post("create", player, 415, { "Content-Type": "text/plain" });
+  await post("create", { ...player, name: "x".repeat(5000) }, 413);
+  for (const name of ["", "\u200b", "\u202eabc", "<b>", "あ".repeat(11)]) await post("create", { ...player, name }, 400);
+  await post("create", { ...player, character: "toString" }, 400);
+  await post("create", { ...player, shop: "dr_charcoal" }, 400);
+  await post("create", { ...player, name: "🧋".repeat(10) });
+});

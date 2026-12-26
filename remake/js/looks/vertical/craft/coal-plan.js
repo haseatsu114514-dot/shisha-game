@@ -10,8 +10,8 @@ const COUNT_SAY = { 3: "3個は無難だ", 4: "4個は火力は出やすいが�
 // 浅いHMDにキューブ炭（craft/coal-capacity.js）
 const FULL_SAY = "キューブは3個でいっぱいだ";
 
-function coalPlan() {
-  const { pic, ctrl, stove } = heatScene();
+function coalPlan({ cs } = {}) {
+  const { pic, ctrl, stove } = heatScene(cs);
   ctrl.classList.add("vtc-coal-plan");
   const choices = el("div.vtc-coal-choices", { role: "group", "aria-label": "焼く炭の数" });
   let panel, step, charcoal, count = 3;

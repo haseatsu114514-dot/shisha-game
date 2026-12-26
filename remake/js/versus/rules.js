@@ -253,7 +253,7 @@ function tasteShare(mix) {
 }
 
 /** 一人の採点。味の割合と好物の有無も返し、票のひとことを同じ中身から選ぶ。 */
-function appraise(guest, { score, feel, mix, relief = 0 }) {
+export function appraise(guest, { score, feel, mix, relief = 0 }) {
   const share = tasteShare(mix);
   const liked = Object.keys(share).reduce((sum, taste) => sum + share[taste] * preference(guest, taste), 0);
   const treat = treated(guest, mix), gift = treat && isGift(guest);

@@ -33,9 +33,10 @@ export function retryTip(cs) {
 }
 
 // 水・詰め方・穴はそれぞれ吸い感を動かし、三つの合計が仕上がりになる。どれが正解とは言わず、今の合計と好きな人数だけを伝える。
-function coachFor(cs, { first, retry, judges }) {
+function coachFor(cs, { first, retry, judges, free }) {
   const fans = label => {
     const n = cs.drawWants[DRAW_LEVELS.indexOf(label)].length;
+    if (free) return `好みが合うのは${n}人`;
     if (n) return first ? `好みが合うのは${n}人です♪` : `好みが合うのは${n}人だ`;
     return first ? "好みが合う人はいませんね〜" : "好みが合う人はいないな";
   };
@@ -48,7 +49,7 @@ function coachFor(cs, { first, retry, judges }) {
     return { brief, steps, detail: steps.map(s => s.say).join("。") };
   }
   const lessonHelp = {
-    water: lesson(first ? "点線の間で指を離すッ！ 多ければ「こぼす」！" : "点線の間まで「注ぐ」。多ければ「こぼす」だ", [
+    water: lesson(free ? "「注ぐ」を長押し。点線の間で指を離そう" : first ? "点線の間で指を離すッ！ 多ければ「こぼす」！" : "点線の間まで「注ぐ」。多ければ「こぼす」だ", [
       ["band", first ? "黄色い点線の間が適量です♪ 多いほど、重い吸い感ですッ！" : "水が多いほど吸い感は重くなる"],
       ["suction", first ? "人の印は、その吸い感が好きな審査員ですよ〜♪" : "人の印は、その吸い感が好きな審査員だ"],
       [() => judges.button, first ? "審査員の好みを見たい時は、ここですッ！" : "審査員の好みは、ここでいつでも見られる"],
@@ -59,7 +60,7 @@ function coachFor(cs, { first, retry, judges }) {
       ["genres", mixTip],
       ["selected", first ? `最大${MIX_LIMIT}種類！ ＋と−で合計12gですッ！` : `${MIX_LIMIT}種類まで。＋と−で合計12gにしよう`],
     ]),
-    pack: lesson(first ? "水と詰め方と穴、三つの合わせ技ですッ！" : "吸い感は、水・詰め方・穴の合わせ技だ", [
+    pack: lesson(free ? "ふんわり詰めると軽く、密にすると重くなる" : first ? "水と詰め方と穴、三つの合わせ技ですッ！" : "吸い感は、水・詰め方・穴の合わせ技だ", [
       ["bowl", first ? "葉を入れる器のことを、ハガルって言うんですッ！" : "ハガルに葉を詰めよう"],
       ["cards", first ? "ふんわり詰めると軽く、密にすると重くなりますよ〜♪" : "ふんわり詰めると軽く、密にすると重くなる"],
       ["draw", first ? "金の輪が吸い感の予想ですッ！ 人の印は好みが合う人数です♪" : "金の輪が予想。人の印は好みが合う人数だ"],
@@ -100,12 +101,14 @@ function coachFor(cs, { first, retry, judges }) {
         if (left > 0 && step.rule.atLimit) return first ? `${MIX_LIMIT}種類ですッ！ 入れ替えは−で0gに♪` : `${MIX_LIMIT}種類まで。入れ替えは−で0gにしよう`;
         if (left > 0) return first ? `あと${left}gで決定できますッ！` : `あと${left}g。葉を足そう`;
         if (pickedFlavor && !cs.mix[pickedFlavor]) {
+          if (free) return "内訳から葉を選んで、−で1g減らせる";
           return first ? "入れ替えは内訳から！\n減らす葉を選んで「−」ですッ" : "内訳で減らす葉を選んで、\n「−」で1g空けよう";
         }
         return first ? "ぴったり12g！ 「決定」ですッ！" : "12gぴったり。この配合でいこう";
       }
       if (id === "pack" && step?.selected) {
         const now = drawLabel(drawResistance({ ...cs, pack: step.selected.value, holes: null }));
+        if (free) return `この詰め方なら「${now}」。穴の数でも変えられるよ`;
         return first ? `水と詰め方で「${now}」ですッ！ 次の穴でも動きますよ〜♪` : `水と詰め方で「${now}」。穴でもう一度動かせるぞ`;
       }
       if (id === "holes" && step?.phase === "choose") {
@@ -113,7 +116,7 @@ function coachFor(cs, { first, retry, judges }) {
         if (done) return first ? `予想は「${done}」ですッ！\n${fans(done)}` : `予想は「${done}」。\n${fans(done)}`;
       }
       if (id === "holes" && step?.phase === "punch") {
-        if (step.next === "next") return first ? "一周できましたッ！ 次は内側です♪" : "一周できた。次は内側だ";
+        if (step.next === "next") return free ? "一周できた！ 次は内側へ" : first ? "一周できましたッ！ 次は内側です♪" : "一周できた。次は内側だ";
         if (step.next === "done") return first ? "全部あきました！ 出来はどうかな〜？" : "よし、穴のそろい具合を見よう";
         if (step.holes?.length && !step.ring?.filled) return first ? "次のひし形は内側ですよ〜♪" : "内側のひし形に針を合わせよう";
       }
@@ -146,7 +149,7 @@ function coachFor(cs, { first, retry, judges }) {
   return { lessonCoach, lessonHelp, onMixSelection };
 }
 
-export async function runVersusCraft({ rival, again = false, judges, flavorIds, stats, first, retry, final = false, equipment, assistLevel = 0, stage }) {
+export async function runVersusCraft({ rival, again = false, judges, flavorIds, stats, first, retry, final = false, equipment, assistLevel = 0, stage, duelOpponent, avatar }) {
   // 専用ページの一時状態。連戦しても前の一台の疲労を持ち越さない。
   Object.assign(state.stats, stats);
   state.stamina = maxStamina();
@@ -164,14 +167,31 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
     rankModel: versusRank(craft => computeShisha(craft).craftQuality),
     drawWants: DRAW_LEVELS.map(feel => rival.judges.filter(guest => guest.feel === feel).map(({ id }) => id)),
   });
-  Object.assign(cs, coachFor(cs, { first, retry, judges }));
+  Object.assign(cs, coachFor(cs, { first, retry, judges, free: !!avatar }));
+  if (avatar) {
+    cs.introPortrait = avatar.intro;
+    // はじめだけはトング・ホース・吐煙の専用差分を使う。他の選手は登場時の原画から各工程に切り出す。
+    if (avatar.id && avatar.id !== "hajime") {
+      cs.craftPortrait = avatar.intro;
+      cs.craftPortrait.dataset.character = avatar.id;
+    }
+    cs.lessonCoach.name = avatar.name;
+    cs.lessonCoach.face = avatar.face;
+  }
   // 縦の作業台（looks/vertical/craft.js）が、上段とパートの見出しとして差し込む。
-  const opponent = cs.opponent = createOpponent(rival, again, judges.button);
+  const opponent = cs.opponent = duelOpponent ?? createOpponent(rival, again, judges.button);
   const partCall = cs.partCall = createPartCall();
   try {
     if (!await makeToServing(cs, { onStep: (step, craft) => opponent.react(step, craft) })) throw new Error("Versus craft interrupted");
     const shisha = cs.failed ? null : computeShisha(cs);
     const score = rivalCraftScore(cs, shisha, [cs.steam, cs.pull]);
+    // フリー対戦の審査へ渡すのは完成した一台だけ。攻略の補助や再挑戦情報は入れない。
+    if (duelOpponent) return {
+      mix: Object.fromEntries(Object.entries(cs.mix).filter(([, grams]) => grams > 0)),
+      score, equipment, failed: !!cs.failed, feel: cs.failed ? null : drawFeel(cs),
+      steps: { water: cs.waterResult?.score ?? null, pack: null, holes: cs.holes?.score ?? null,
+        heat: cs.heat?.score ?? null, steam: cs.steam?.score ?? null, pull: cs.pull?.score ?? null },
+    };
     // 再挑戦の補助。本編と同じく、減点の一部を審査でだけ大目に見る（出来の点とランクはそのまま）。
     const { reliefRate, reliefCap } = assistEffect(cs);
     return {
