@@ -4,15 +4,15 @@
 Pages の公開物は 1GB までが目安で、2026-11 に約1.5GB になり警告が出ていた。
 見た目・内容は変えず、次だけを公開物から外す（リポジトリのファイルはそのまま）。
 
-1. WebP 版で表示している画像の元 PNG（assets/ 側）。
+1. 表示用ファイルが別にある原画と重複画像（assets/ 側）。
    ゲームは remake/data/manifest.json の "webp" に載った画像を remake/img/ の WebP で表示し、
    元の PNG は読まない（js/core/data.js の img() など）。ただし、コード・データ・ページが
    assets/ の URL を直接書いている画像は残す（下の「直接の参照」）
-   manifest を通さず img/ の WebP を直接読む UI は UI_SOURCE_DIRS の直下だけ対象にする。
+   manifest 外の UI は UI_SOURCE_DIRS 直下の同名ファイルと UI_EXPORTS に列挙した原画だけを対象にする。
 2. remake/test/ と remake/tools/（開発用。ゲームからもプレビューからも読まない）
 
 直接の参照: 公開物の JS・CSS・HTML・JSON の文字列に出てくる "assets/…" を集め、
-${…} は何にでも合う形にして、合った画像は外さない。WebP の有無を見てから assets/ を読む
+街歩きの昼夜の二択以外の ${…} は何にでも合う形にして、合った画像は外さない。WebP の有無を見てから assets/ を読む
 決まった場所（WEBP_AWARE）だけは、その文字列を数えない。決まった場所が WebP を見なくなったら
 remake/test/slim_deploy.mjs が落ちる。迷う書き方は「残す」側に倒れる（外しすぎて絵が消えることはない）。
 
@@ -96,6 +96,11 @@ def direct_reference_patterns(site: Path) -> list:
                 patterns += [re.compile("^" + re.escape(prefix + name) + "$") for name in re.findall(arg, text)]
                 continue
             rest = literal.split("assets/", 1)[1].rstrip("`\"')")
+            # 街歩きは横長の昼・夜の二択。ここを .* にすると本編の正方形（tall_）まで残る。
+            # 式が変わった場合や、別の箇所からの参照には従来どおりワイルドカードを使う。
+            if source == "experiments/proto/street/street.js" and rest == 'backgrounds/bg_osu_map_${NIGHT ? "night" : "day"}.png':
+                patterns.append(re.compile(r"^backgrounds/bg_osu_map_(?:night|day)\.png$"))
+                continue
             pieces = re.split(r"\$\{.*?\}", rest)
             patterns.append(re.compile("^" + ".*".join(re.escape(p) for p in pieces)))
     return patterns
@@ -105,18 +110,48 @@ def direct_reference_patterns(site: Path) -> list:
 UI_SOURCE_DIRS = (
     "ichidai/card", "ichidai/back", "ichidai/table", "trpg", "axe_throw", "tetsuko",
     "craft-night", "craft-glass", "craft-paper", "craft-rank", "craft-stage",
-    "tournament-show", "paper", "lounge",
+    "tournament-show", "paper", "lounge", "neo", "chapters", "transitions/train",
+    "ichidai/skin-a", "ichidai/skin-b", "camel_race", "camel_race/ui", "camel_race/world",
+    "desert_ride", "desert_ride_result",
 )
+
+
+# 名前や形式が異なる原画。切り出した表示用ファイルが全て揃っている場合だけ外す。
+FACILITIES = tuple(f"assets/ui/map-facilities-{name}.webp" for name in ("home", "kannondo", "kohaku"))
+DIALOGUE = tuple(f"remake/img/ui/vn-lounge/{name}.svg" for name in ("dialogue", "controls", "narration"))
+UI_EXPORTS = {
+    "ui/map-facilities-579.png": FACILITIES,
+    "ui/map-facilities-579.webp": FACILITIES,
+    "ui/vn-lounge/approved-reference.png": DIALOGUE,
+    "ui/vn-lounge/empty-source.png": DIALOGUE,
+    "ui/lounge/gauge.png": ("remake/img/ui/lounge/gauge-fill.webp", "remake/img/ui/lounge/gauge-frame.webp"),
+    "ui/lounge/reward.png": ("remake/img/ui/lounge/reward-clean.webp",),
+    "ui/axe_throw/target_board_watl.png": ("remake/img/ui/axe_throw/target_board_watl_c_800.webp",),
+    "ui/axe_throw/target_board_watl_c.png": ("remake/img/ui/axe_throw/target_board_watl_c_800.webp",),
+    "ui/tournament-rules/rule-paper.png": ("assets/ui/tournament-rules/rule-paper.webp",),
+    "ui/trpg/spare-polyhedral-kit-v1.png": ("remake/img/ui/trpg/spare-polyhedral-kit.webp",),
+}
+
+
+def display_ready(site: Path, rel: str) -> bool:
+    if rel in UI_EXPORTS:
+        return all((site / output).is_file() for output in UI_EXPORTS[rel])
+    shown = site / "remake/img" / Path(rel).with_suffix(".webp")
+    if not shown.is_file():
+        return False
+    # 斧投げメニューなど、両方に WebP がある場合はバイト単位で同じことも確認する。
+    return not rel.endswith(".webp") or (site / "assets" / rel).read_bytes() == shown.read_bytes()
 
 
 def source_candidates(site: Path) -> list[str]:
     manifest = json.loads((site / "remake/data/manifest.json").read_text(encoding="utf-8"))
     candidates = set(manifest.get("webp", []))
+    ui = set(UI_EXPORTS)
     for folder in UI_SOURCE_DIRS:
-        for original in (site / "assets/ui" / folder).glob("*.png"):
-            rel = original.relative_to(site / "assets")
-            if (site / "remake/img" / rel.with_suffix(".webp")).is_file():
-                candidates.add(rel.as_posix())
+        for original in (site / "assets/ui" / folder).glob("*"):
+            if original.suffix in {".png", ".webp"}:
+                ui.add(original.relative_to(site / "assets").as_posix())
+    candidates.update(rel for rel in ui if (site / "assets" / rel).is_file() and display_ready(site, rel))
     return sorted(candidates)
 
 
@@ -131,8 +166,7 @@ def slim(site: Path) -> dict:
     removed, kept = [], []
     for rel in source_candidates(site):
         original = site / "assets" / rel
-        shown = site / "remake/img" / (rel.rsplit(".", 1)[0] + ".webp")
-        if not original.is_file() or not shown.is_file():
+        if not original.is_file() or not display_ready(site, rel):
             continue
         if any(p.match(rel) for p in patterns):
             kept.append(rel)
@@ -171,8 +205,8 @@ def main() -> None:
         return
     result = slim(args.site)
     total = sum(p.stat().st_size for p in args.site.rglob("*") if p.is_file())
-    print(f"slim_deploy: 元PNG {len(result['removed'])} 件と開発用フォルダを外し、公開用JSONを圧縮した（計 {result['bytes'] / 1e6:.0f} MB）。"
-          f"直接参照があり残した元PNG {len(result['kept'])} 件。公開物 {total / 1e6:.0f} MB")
+    print(f"slim_deploy: 原画・重複画像 {len(result['removed'])} 件と開発用フォルダを外し、公開用JSONを圧縮した（計 {result['bytes'] / 1e6:.0f} MB）。"
+          f"直接参照があり残した原画・重複画像 {len(result['kept'])} 件。公開物 {total / 1e6:.0f} MB")
 
 
 if __name__ == "__main__":
