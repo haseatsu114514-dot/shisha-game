@@ -20,7 +20,6 @@ const gameScenes = {
 };
 const selectors = Object.keys(gameScenes);
 const games = selectors.join(", ");
-const styledGames = new Set(["camel", "desert", "trpg"]);
 let cleanup;
 
 export function livePortraitScene() {
@@ -63,29 +62,20 @@ export function setLivePortraitScene(name) {
   if (name) stage.dataset.portraitScene = name;
   else delete stage.dataset.portraitScene;
   fitStage(stage);
-  if (name === "equipment") cleanup = mountPortraitEquipment(stage);
-  if (styledGames.has(name)) {
+  if (name === "equipment") {
+    cleanup = mountPortraitEquipment(stage);
+  } else if (name === "trpg") {
     // TRPG の縦配置は卓の本体と同じ CSS バンドルで読み込む。
-    const teardown = name === "trpg" ? [] : [activatePortraitMinigameStyles(name, () => window.dispatchEvent(new Event("resize")))];
-    if (name === "trpg") {
-      const host = stage.querySelector(trpgScene).parentElement;
-      document.documentElement.dataset.layout = "portrait";
-      teardown.push(mountPortraitTable(stage, host));
-    }
-    if (name === "camel") {
-      const resize = new ResizeObserver(() => {
-        const height = stage.clientHeight;
-        const z = Math.max(.92, Math.min(1.2, (height - 430) / 720));
-        stage.style.setProperty("--z", String(z));
-      });
-      resize.observe(stage);
-      teardown.push(() => resize.disconnect());
-    }
+    const host = stage.querySelector(trpgScene).parentElement;
+    document.documentElement.dataset.layout = "portrait";
+    const stop = mountPortraitTable(stage, host);
     cleanup = () => {
-      for (const stop of teardown) stop();
-      if (name === "trpg") delete document.documentElement.dataset.layout;
+      stop();
+      delete document.documentElement.dataset.layout;
       stage.style.removeProperty("--z");
     };
+  } else {
+    cleanup = activatePortraitMinigameStyles(name, stage);
   }
   window.dispatchEvent(new Event("resize"));
 }
