@@ -6,7 +6,7 @@
 // - カメラは座った自分の目の高さから。工程ごとに寄ったり見下ろしたりする
 // 手・道具・案内（金の輪など）は pov.mjs が 2D の canvas に重ねる。WebGL が使えないときは createGL が null を返し、
 // app.mjs は render.mjs の 2D の描き方に戻る。
-import { PHUNNEL, WHEEL_RADIUS, frameForRim, pullWallY, radiusAt, wallShift } from './render.mjs';
+import { PHUNNEL, WHEEL_RADIUS, frameForRim, pullWallY, radiusAt, wallShift, wheelZoom } from './render.mjs';
 
 const VS = `
 attribute vec3 aPos; attribute vec3 aNor; attribute vec3 aAux;
@@ -178,7 +178,7 @@ export const CAMERA = Object.freeze({
   center: { dist: 9.45, elev: 35, ty: 0.55, fov: 36 },
   open: { dist: 9.35, elev: 51, ty: 0.69, fov: 36 },
   pull: { dist: 9.5, elev: 32, ty: 1.33, fov: 36 },
-  shape: { dist: 9.65, elev: 33, ty: 1.49, fov: 36 },
+  shape: { dist: 9.65, elev: 33, ty: 1.66, fov: 36 },
   cut: { dist: 9.7, elev: 24, ty: 0.71, fov: 36 },
   done: { dist: 8.85, elev: 60, ty: 1.05, fov: 36 },
 });
@@ -587,7 +587,7 @@ export function createGL(canvas, { texture, full = false, onMaterialReady } = {}
       const el = cam.elev * Math.PI / 180;
       eye = [0, cam.ty + Math.sin(el) * cam.dist, Math.cos(el) * cam.dist];
       // 縦長でも画面幅を基準に両手と道具が入るようにする。
-      const halfHeight = Math.tan(cam.fov * Math.PI / 360) * Math.max(0.91, H / (W * 1.07));
+      const halfHeight = Math.tan(cam.fov * Math.PI / 360) * Math.max(0.91, H / (W * 1.07)) / wheelZoom(W, H, s, fx, k);
       focal = H / (2 * halfHeight);
       vp = mul(perspective(halfHeight, W / H, 0.5, 40), lookAt(eye, [0, cam.ty, 0]));
       vpBuf.set(vp);

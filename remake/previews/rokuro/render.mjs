@@ -519,6 +519,15 @@ export function drawHand(ctx, x, y, w, h, flip, alpha = 1) {
   ctx.restore();
 }
 
+/** 手と土を一緒に寄せる。指で壁を挟む工程は大きく、親指を開くときは目盛りの分を空ける。 */
+export function wheelZoom(w, h, s, fx, k) {
+  const close = s.step === 'pull' || s.step === 'shape' || s.done;
+  const room = clamp01((h / w - 0.82) / 0.33);
+  const zoom = close ? lerp(1.08, 1.16, room) : s.step === 'open' ? 1.06 : lerp(1.08, 1.11, room);
+  fx.zoom = lerp(fx.zoom ?? zoom, zoom, k);
+  return fx.zoom;
+}
+
 /** 最後の一挽きのうちに、次の形の目印が左手に重ならない高さまで構図を移す。 */
 export function frameForRim(s, p) {
   if (s.step === 'shape') return 1;
@@ -533,11 +542,16 @@ export function draw(view, s, params, fx, drawOverlay, options) {
   const look = s.step === 'open' ? 1 : s.step === 'center' ? 0.65 : 0;
   const k = options.reduced ? 1 : 1 - Math.exp(-options.dt * 5);
   fx.overhead = lerp(fx.overhead ?? look, look, k);
-  // 縦の短い画面では口を仕上げるときに少し引き、左の手首と形の目印を離す。
-  const frameRim = frameForRim(s, params) * clamp01((1.12 - h / w) * 4);
+  // 口を仕上げるときは、形の目印から手の甲までの余白を保ち、脚も画面内に収める。
+  const frameRim = frameForRim(s, params);
   fx.frameRim = lerp(fx.frameRim ?? frameRim, frameRim, k);
-  const U = Math.min(w * 0.176, h * lerp(0.182 - fx.overhead * 0.006, 0.163, fx.frameRim));
-  const baseY = h * (lerp(0.745, 0.655, fx.overhead) + fx.frameRim * 0.059);
+  const unit = Math.min(w * 0.176, h * (0.182 - fx.overhead * 0.006)) * wheelZoom(w, h, s, fx, k);
+  const marks = Math.min(h * 0.22, w * 0.15 + 6);
+  const reach = 3.84; // 脚の底から、内壁に添える左手の甲までの高さ
+  const rimUnit = Math.min(unit, (h * 0.87 - marks) / reach);
+  const U = lerp(unit, rimUnit, fx.frameRim);
+  const base = h * lerp(0.745, 0.665, fx.overhead);
+  const baseY = lerp(base, Math.max(base, marks + reach * rimUnit), fx.frameRim);
   const v = { cx: w / 2, baseY, U, tilt: lerp(0.34, 0.57, fx.overhead) };
   view.cx = v.cx; view.baseY = v.baseY; view.U = U;
   drawWheel(ctx, v, s);
