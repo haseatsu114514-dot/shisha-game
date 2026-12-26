@@ -67,6 +67,15 @@ export function attachAxePullInput({ root, board, handle, signal, canPull, onGes
     const distance = Math.max(0, flick.rise) / Math.max(1, flick.rect.height);
     return Math.min(1, (distance + Math.min(.03, flick.speed * .056)) / .07);
   }
+  // Keep the on-screen cue and the release decision on the same thresholds.
+  function rejection() {
+    if (!flick?.node) return "idle";
+    const minRise = Math.max(16, flick.rect.height * .04);
+    if (flick.rise <= -minRise) return "down";
+    if (flick.rise < minRise) return flick.rise >= minRise / 2 ? "shallow" : "tap";
+    if (Math.abs(flick.dx) > flick.rise * 1.4) return "lean";
+    return null;
+  }
   function finish(e) {
     if (!flick || flick.id !== e.pointerId) return;
     e.preventDefault(); e.stopPropagation();
@@ -76,10 +85,8 @@ export function attachAxePullInput({ root, board, handle, signal, canPull, onGes
       || ["left", "top", "width", "height"].some(key => rect[key] !== flick.rect[key])) { cancel(); return; }
     track(e);
     if (!flick) return;
-    const minRise = Math.max(16, flick.rect.height * .04);
-    if (flick.rise <= -minRise) { cancel("down"); return; }
-    if (flick.rise < minRise) { cancel(flick.rise >= minRise / 2 ? "shallow" : null); return; }
-    if (Math.abs(flick.dx) > flick.rise * 1.4) { cancel("lean"); return; }
+    const reason = rejection();
+    if (reason) { cancel(reason === "tap" ? null : reason); return; }
     const progress = swipeProgress();
     const stroke = { power: power(), touch: flick.touch };
     end();
@@ -123,6 +130,8 @@ export function attachAxePullInput({ root, board, handle, signal, canPull, onGes
   return {
     cancel,
     get pulling() { return flick !== null; },
+    get touch() { return !!flick?.touch; },
+    get rejection() { return rejection(); },
     get swipeProgress() { return swipeProgress(); },
     get power() { return power(); },
     get tilt() { return flick?.rise > 0 ? Math.max(-1, Math.min(1, flick.dx / flick.rise)) : 0; },
