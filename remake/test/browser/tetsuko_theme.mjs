@@ -298,7 +298,8 @@ await suite(caseName, async runCheck => {
     const openMukai = async () => {
       await pickMapPin(page, "ch3_tokyo_mukai");
       await page.locator(dt("vt-a")).tap();
-      await page.locator('[data-test^="sheet-tokyo-mukai-"]', { hasText: "店番ゲームで働く" }).waitFor();
+      // 店番は地図の専用ボタンに移った。裏口の有無にかかわらず出る客席を待つ。
+      await page.locator(dt("sheet-tokyo-mukai-seat")).waitFor();
     };
     await openMukai();
     const shortcut = page.locator(dt("sheet-tokyo-mukai-tetsuko"));
