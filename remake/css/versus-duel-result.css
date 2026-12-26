@@ -227,6 +227,14 @@
 }
 /* 配合数が少なければ、数字の横に選んだ商品の箱を大きく置く。 */
 .sv-dr-blend tr:first-child { height: clamp(25px,2.4em,9cqh); }
+/* 2台で最大10銘柄。比較欄が低いときだけ数字と分量の棒を寄せ、最後の1行のための送りを減らす。 */
+@container comparison (height < 28em) {
+  .sv-dr-compare .sv-dr-blend:has(tr:nth-child(9)) {
+    & :is(th,td) { padding-block: .1em; }
+    & td i { margin-top: .14em; }
+    & .shop-product-art { font-size: .9em; }
+  }
+}
 @container comparison (height > 24em) {
   .sv-dr-blend.few th:has(.shop-product-art) { padding-left: 0; text-align: center; }
   .sv-dr-blend.few .shop-product-art { position: static; translate: none; margin: auto; font-size: 1.75em; }
@@ -245,7 +253,11 @@
 .sv-dr-work tr:nth-last-child(2) > * { border-top: 2px solid var(--violet); }
 .sv-dr-work tr:nth-last-child(-n+2) td { font-size: max(12px,3.6cqw); letter-spacing: -.05em; }
 .sv-dr-work tr:nth-last-child(-n+2) td span span { display: inline-block; }
-#versus .sv-duel-result.is-comparing { grid-template-rows: minmax(0,24%) minmax(0,1fr) max(44px,6cqh) max(44px,7cqh); }
+#versus .sv-duel-result.is-comparing { grid-template-rows: minmax(0,var(--dr-header,24%)) minmax(0,1fr) max(44px,6cqh) max(44px,7cqh); }
+/* 上下に安全域がある端末でも、2人の顔と名前を残したまま比較中は配合と工程の見出し位置を揃える。 */
+@container versus (width < 372px) and (480px <= height < 630px) {
+  .sv-duel-result:has(.sv-dr-blend tr:nth-child(11)) { --dr-header: clamp(94px,20%,124px); }
+}
 @container versus (height >= 630px) {
   #versus .sv-duel-result:has(.sv-dr-blend.short:not([hidden])) {
     grid-template-rows: minmax(0,40%) minmax(0,1fr) max(44px,6cqh) max(44px,7cqh);
