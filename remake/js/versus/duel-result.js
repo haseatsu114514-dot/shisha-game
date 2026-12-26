@@ -385,6 +385,8 @@ export async function showDuelResult({ players, entries, result, rival, side, so
   const screen = el("section.sv-duel-result", [
     strip, el("header", [...faces, title]), list, details, record, skip, views, footer,
   ]);
+  // 結果の操作列に収め、開票中も二人の顔と票を空けておく。
+  stamps.attach(screen);
   show(screen);
   skip.focus({ preventScroll: true });
 
@@ -415,7 +417,8 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     if (pick !== null && !screen.classList.contains("is-fast")) {
       counts[pick].animate?.([{ transform: "scale(1.32)" }, { transform: "scale(1)" }],
         { duration: 240, easing: "ease-out" });
-      if (count < votes.length) title.textContent = totals[0] === totals[1] ? "同票" : "開票";
+      // 最後の票と勝敗の発表の間にも、直前の「同票」を残さない。
+      title.textContent = totals[0] === totals[1] ? "同票" : "開票";
     }
   }
   function finish(fast) {

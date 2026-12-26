@@ -593,3 +593,33 @@
   11% { transform: scale(1) rotate(16deg); }
 }
 @keyframes sv-counter-start { from { translate: 0 2cqh; opacity: .45; } }
+
+/* 店選びと同じ四人を、中央の台とロゴの上下に振り分ける。 */
+.sv-play[data-poster="table"] .sv-sides {
+  inset: 0 -2% auto;
+  height: var(--stage);
+  grid-template: 36% 34% / 38% 38%;
+  place-content: space-between;
+  z-index: 1;
+  pointer-events: none;
+  mask-image: linear-gradient(#000 77%, transparent 100%);
+}
+.sv-play .sv-sides span {
+  container-type: size;
+  background: var(--screentone), linear-gradient(125deg, var(--accent), #381044 112%);
+  clip-path: polygon(0 0, 100% 0, 74% 100%, 0 92%);
+}
+.sv-play .sv-sides span:nth-child(even) { clip-path: polygon(0 0, 100% 0, 100% 92%, 26% 100%); }
+.sv-play .sv-sides span:nth-child(n+3) { rotate: -7deg; }
+.sv-play .sv-sides span:last-child { rotate: 7deg; }
+.sv-play .sv-sides img {
+  --head: min(72cqw, 77cqh);
+  --at-x: 43%;
+  --at-y: 45%;
+  transform: none;
+  filter: drop-shadow(2px 2px #2c0d35);
+}
+.sv-play .sv-sides :nth-child(even) img { --at-x: 55%; }
+.sv-play .sv-sides [data-boss="ageha"] { --at-y: 52%; }
+.sv-play .sv-sides [data-boss="adam"] { --at-y: 48%; }
+.sv-play .sv-sides [data-boss="minto"] { --at-y: 49%; }

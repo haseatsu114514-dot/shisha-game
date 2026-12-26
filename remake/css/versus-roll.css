@@ -34,7 +34,7 @@
   overflow: hidden;
   mask-image: linear-gradient(transparent, #000 22%, #000 90%, transparent);
 }
-.sv-roll-track { display: grid; padding-inline: 3cqw; font-weight: 500; }
+.sv-roll-track { display: grid; padding-inline: 3cqw; font-weight: 700; }
 .sv-roll-track > div { display: grid; justify-items: center; margin-bottom: 4em; }
 .sv-roll :is(h2, h3, dl, dd) { margin: 0; }
 .sv-roll h2 { font: 700 8.6cqw/1.35 "Suien Reel", var(--font); letter-spacing: .08em; text-shadow: 0 2px 8px #120a1e; }
