@@ -76,7 +76,7 @@ export const DRILLS = {
   heat: { label: "炭焼き", desc: "炭がフラッシュする取り頃を見極める", stats: ["sense", "insight"] },
   steam: { label: "蒸らし", desc: "待つ間の雑念を避け続ける", stats: ["guts", "insight"] },
   pull: { label: "吸い出し", desc: "吸い方で熱を適温へ運ぶ", stats: ["technique", "sense"] },
-  care: { label: "熱管理（本番）", desc: "炭の交換と吸い方で適温を保つ", stats: ["technique", "sense"] },
+  care: { label: "熱管理（本番形式）", desc: "炭の交換と吸い方で適温を保つ", stats: ["technique", "sense"] },
 };
 
 export function newSession(mode) {

@@ -516,7 +516,14 @@ async function lastNight() {
     save();
   }
   // 報酬キューは分岐の末尾でVNが一度だけ適用する（コード側では加算しない）。
-  const result = await play({ dialogue_id: `${dialogue.dialogue_id}_${progress.choice}`, lines: dialogue.branches[progress.choice] }, { bg: TONARI_N });
+  let lines = dialogue.branches[progress.choice];
+  if (progress.choice === "drill" && Number.isInteger(progress.drillTier)) {
+    const text = progress.drillTier >= 1
+      ? `自主練 ★${progress.drillTier}。明日の大会で調整に成功すると、総合評価に加点。`
+      : "自主練 ★0。今回は前夜の練習による加点はなし。";
+    lines = [{ speaker: "", text }, ...lines];
+  }
+  const result = await play({ dialogue_id: `${dialogue.dialogue_id}_${progress.choice}`, lines }, { bg: TONARI_N });
   requireCurrent();
   if (!result || result.cancelled) throw new DOMException("Tournament eve interrupted", "AbortError");
   state.flags._last_night = progress.choice;
