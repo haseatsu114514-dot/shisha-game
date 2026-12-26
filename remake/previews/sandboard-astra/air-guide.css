@@ -58,6 +58,7 @@
   mask: radial-gradient(closest-side,transparent 83%,#000 85%);
 }
 #keys [data-key=boost].recovered::after {background:#77fff1}
+#keys .recovered span{font-size:1.26rem;white-space:nowrap}
 #call.rescue {font-size:2.65rem}
 #call.rescue::before {--paint:#b32655}
 #call.recovered {color:#77fff1}

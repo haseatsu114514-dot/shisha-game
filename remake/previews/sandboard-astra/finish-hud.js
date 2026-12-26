@@ -1,4 +1,5 @@
-import { isCloseFinish, toMeters } from "./race.js";
+import { toMeters } from "./race.js";
+import { marginText } from "./menu.js";
 import { rivalName } from "./art.js";
 
 // 全長のバーでは終盤の二人が重なる。残り100mだけ同じ縮尺の上下2本に切り替える。
@@ -15,6 +16,7 @@ export function createFinishHud(nodes, set) {
     firstLead = 0;
     place.classList.remove("leading");
     duel.hidden = true;
+    delete duel.dataset.side;
     duel.dataset.who = who || "";
     if (portrait) defender.src = portrait;
   }
@@ -34,7 +36,7 @@ export function createFinishHud(nodes, set) {
     set(place, ahead ? "1st" : "2nd");
     place.classList.toggle("leading", sprint && ahead);
     if (g.race) {
-      set(gap, g.race.gap ? g.race.gap.toFixed(1) + "秒差" : "僅差");
+      set(gap, marginText(g.timing));
     } else if (rival.finished) {
       set(gap, name + " ゴール");
     } else {
@@ -52,11 +54,13 @@ export function createFinishHud(nodes, set) {
     // 残り60mで最初に先行していた方を記録。並走中の微差では逆転扱いにしない。
     if (!firstLead && remaining <= 60 && distance >= .3) firstLead = Math.sign(lead);
     // 一度並んだら、境界付近の小さな差でカットインを出し直さない。
-    const close = g.race ? isCloseFinish(g.race)
-      : remaining <= 60 && distance <= (duel.hidden ? 8 : 12) && (g.rivalFinishT === null || g.t - g.rivalFinishT < .35);
-    const show = close && challenger.naturalWidth > 0 && defender.naturalWidth > 0;
+    const close = !g.finished && g.rivalFinishT === null && remaining <= 60
+      && distance <= Math.min(duel.hidden ? 8 : 12, 1.5 + remaining*.25);
+    const show = close && g.airKind !== "big" && !g.fallT && challenger.naturalWidth > 0 && defender.naturalWidth > 0;
     if (duel.hidden === show) duel.hidden = !show;
     if (show) {
+      // 最後のカットインも判定と同じ左右に。重なったときは直前の並びを保つ。
+      if (Math.abs(g.x-rival.x) > .04 || !duel.dataset.side) duel.dataset.side = g.x < rival.x ? "left" : "right";
       const offset = reduced ? 0 : Math.max(-24,Math.min(24,Math.round(lead * 9)));
       duel.style.setProperty("--edge", (19.5 + offset / 10) + "rem");
     }

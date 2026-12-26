@@ -2,8 +2,8 @@ import { difference } from "./splits.js";
 import { createFinishHud } from "./finish-hud.js";
 import { signal } from "./start-signal.js";
 import { createChatter } from "./chatter.js";
-import { gradeAt, canJumpBig, canRecover, recoverWindow, JUMP, toKmh, isCloseFinish, BOOST, EDGE, nextBumpDistance, curveAt, PRACTICE_LESSONS as lesson } from "./race.js";
-import { clock, number, label } from "./menu.js";
+import { gradeAt, canJumpBig, canRecover, recoverWindow, JUMP, toKmh, BOOST, EDGE, nextBumpDistance, curveAt, PRACTICE_LESSONS as lesson } from "./race.js";
+import { clock, number, label, marginText } from "./menu.js";
 import { rivalName, scenery } from "./art.js";
 import { icon } from "./icons.js";
 import { SPIN as BASE_SPIN } from "../../js/minigames/desert-ride-model.js";
@@ -17,7 +17,7 @@ function hint(g, recover, held, recovered) {
   if (recovered) return "立て直せたね！ その調子！";
   if (g.airKind === "big") {
     if (g.air <= JUMP.landingWindow) return "今だよ！「着地」を押して！";
-    if (g.spinHold) return g.air <= releaseAt ? "ここで指を離して！" : "いいね！　合図で離してね。";
+    if (g.spinHold) return g.air <= releaseAt ? "次は白線を見てね！" : "いいね！　合図で離してね。";
     if (g.rot || g.air <= releaseAt) return "白線が黄色に入ったら着地！";
     if (g.z >= lesson.trick && !g.spinArmed && g.steer) return "いったん離してから\n左か右を長押し！";
     return g.z < lesson.trick ? "白い線が黄色に入ったら着地だよ！" : "左か右を長押ししてみて！";
@@ -82,7 +82,7 @@ function createAirGuide(call) {
     const firstJump = g.course.practice && g.z < lesson.trick;
     let action = "着地準備";
     if (landingNow) action = "着地！";
-    else if (release) action = "離す！";
+    else if (release) action = g.spinDir < 0 ? "左を離す！" : "右を離す！";
     else if (g.spinHold) action = "回転中";
     else if (g.air > releaseAt && !turns && !firstJump) {
       action = !g.spinArmed && g.steer ? "いったん離す" : "左か右を長押し";
@@ -117,6 +117,7 @@ export function createHud(play) {
   }
 
   function reset(g) {
+    play.classList.remove("finished");
     notice = ""; until = priority = 0; countdown = "";
     set(nodes.count, "");
     chatter.reset(g);
@@ -180,16 +181,17 @@ export function createHud(play) {
     if (message !== countdown) {
       countdown = message;
       nodes.count.innerHTML = signal(message);
-      if (isCloseFinish(g.race)) {
-        const title = document.createElement("b");
-        title.className = "photo";
-        title.textContent = (g.race.won ? "はじめ" : rivalName(g.race.who)) + " WIN!";
-        nodes.count.append(title);
+      play.classList.toggle("finished",g.finished);
+      if (g.finished && g.race) {
+        const result = document.createElement("b");
+        result.className = "goal-place";
+        result.textContent = (g.race.won ? "1位" : "2位") + "　" + marginText(g.timing);
+        nodes.count.append(result);
       }
     }
     const sprint = finish.update(g,r,reduced);
     const duel = !nodes.duel.hidden;
-    const phrase = !message && r && !duel ? chatter.line(g,r) : "";
+    const phrase = !message && r && !duel && !g.fallT && g.t >= recoveredUntil && g.airKind !== "big" ? chatter.line(g,r) : "";
     if (phrase && nodes.voice.hidden) {
       nodes.voice.dataset.mood = chatter.expression;
       set(bubble,phrase);
@@ -204,7 +206,8 @@ export function createHud(play) {
     const angle = Math.round(gradeAt(g.course,g.z));
     set(nodes.angle,angle+"°");
     nodes.pitch.classList.toggle("steep", angle >= 23);
-    set(nodes.power, g.inFlow ? g.boostT ? "MAX BOOST" : "加速中" : g.boostT ? "BOOST" : "");
+    const boostTime = (Math.ceil(g.boostT*10)/10).toFixed(1);
+    set(nodes.power, g.boostT ? (g.inFlow ? "MAX BOOST " : "BOOST ") + boostTime + "秒" : g.inFlow ? "加速中" : "");
     const progress = g.z / g.course.length;
     const recover = canRecover(g);
     const held = recover && buttons.boost.classList.contains("held");
@@ -226,13 +229,13 @@ export function createHud(play) {
     if (split) set(nodes.course, difference(delta));
     else if (sprint && g.finished) set(nodes.course, "FINISH");
     else if (!sprint) set(nodes.course, courseName);
-    set(nodes.time,clock(g.t));
+    set(nodes.time,clock(g.t, !!g.timing));
     set(nodes.chain,r && !phrase && !duel && g.combo >= 2 ? g.combo + " COMBO" : "");
     const jump = canJumpBig(g), hop = g.airKind === "hop", big = g.airKind === "big";
     const landingNow = big && g.air <= JUMP.landingWindow;
     airGuide(g, big && !message && !g.finished, landingNow);
     button("jump", big || hop ? "land" : "jump", big || hop ? "着地" : "ジャンプ");
-    button("boost",recover ? "recover" : "boost", recover ? "復帰" : "BOOST");
+    button("boost",recover ? "recover" : recovered ? "recovered" : "boost", recover ? "復帰" : recovered ? "復帰成功" : "BOOST");
     if (recover) {
       // 練習のスローや一時停止でも判定とずれないよう、ゲーム内の時計で減らす。
       const left = Math.max(0, 1 - (g.t - g.fallAt) / recoverWindow(g));
@@ -240,11 +243,11 @@ export function createHud(play) {
     }
     buttons.boost.classList.toggle("recovered", recovered);
     buttons.jump.classList.toggle("now", jump || landingNow);
-    buttons.jump.classList.toggle("aim",big);
+    buttons.jump.classList.toggle("aim",big && !g.spinHold);
     if (big) buttons.jump.style.setProperty("--ring",Math.max(1,1+(g.air-JUMP.landingWindow)*.32));
     buttons.boost.classList.toggle("charged",recover || (!g.fallT && g.gauge >= BOOST.minGauge));
     nodes.fuel.style.transform = "scaleX(" + g.gauge + ")";
-    set(nodes.percent, Math.floor(g.gauge*100) + "%");
+    set(nodes.percent, (g.boostT ? "次 " : "") + Math.floor(g.gauge*100) + "%");
     nodes.burn.style.transform = "scaleX(" + g.boostT / BOOST.duration + ")";
     nodes.speed.classList.toggle("accelerating",!!(g.boostT || g.inFlow));
     nodes.speed.parentElement.classList.toggle("boosting",g.boostT > 0);

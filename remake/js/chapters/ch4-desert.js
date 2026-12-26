@@ -187,6 +187,7 @@ export async function visitDesert(destination, { day, isCurrent = () => true, si
       naruSlot: naru,
       onResult: result => {
         if (!current()) return null;
+        const xpBefore = owner.growth?.xp ?? 0;
         const saved = recordDesertResult(owner, result, { awardExp: awardActionExp });
         if (!saved) return null;
         save();
@@ -197,8 +198,10 @@ export async function visitDesert(destination, { day, isCurrent = () => true, si
         if (saved.who === "naru") toast(`${naruName}「${firstLine(saved.won ? DESERT_NARU_LINES.win : DESERT_NARU_LINES.lose)}」${best}`, { kind: "good" });
         else toast(`${name}「${firstLine(saved.won ? DESERT_RACE_WIN_LINE : `venue_noor_result_${result.rank}`)}」${best}`, { kind: "good" });
         if (saved.firstClear) toast("初めての完走。砂丘の写真を、ヌールが撮ってくれた", { kind: "good" });
-        // 段のクリア: 開いた段とクリア済みの段をゲームへ返し、結果のカードに一言（上級は経験値の知らせが growth.js から別に出る）
-        return { ...tierState(), note: tierUnlockNote("desert", saved.tierAdded),
+        // 初完走・上級・達人など、今回の記録時に実際に加算された経験値だけを見せる。
+        const xp = (owner.growth?.xp ?? 0) - xpBefore;
+        const note = [tierUnlockNote("desert", saved.tierAdded), xp > 0 && "合計経験値\u00a0+" + xp].filter(Boolean).join("　");
+        return { ...tierState(), note,
           rivals: naru && (!confessionDay || before.naruMet) ? desertRivals(owner) : rivals };
       },
     });

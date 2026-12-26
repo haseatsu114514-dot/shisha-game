@@ -2,7 +2,7 @@ import { finishLine } from "./chatter.js";
 import { createSplits } from "./splits.js";
 import { SANDBOARD_RULES_VERSION } from "../../js/minigames/desert-ride-model.js";
 import { config } from "../../js/core/state.js";
-import { canJumpBig, canRecover, COURSE_PACKS, press, boost, createGame, rivalAt, rivalRun, summary, practiceCourse, buildCourse, step, desertDisplayBests, isCloseFinish } from "./race.js";
+import { canJumpBig, canRecover, COURSE_PACKS, press, boost, createGame, rivalAt, rivalRun, summary, practiceCourse, buildCourse, step, desertDisplayBests } from "./race.js";
 import { createWorld, prepareDunes } from "./world.js";
 import { createHud } from "./hud.js";
 import { prepare } from "./art.js";
@@ -93,7 +93,7 @@ async function start(practice, retry = false) {
     const course = practice ? practiceCourse() : buildCourse({ id: pack.id, tier });
     const rival = practice ? null : rivalRun(course,{ who,tier });
     world = createWorld(canvas,art,texture);
-    camera = rival && createPhotoFinish(canvas,replay,art,texture,sound,who);
+    camera = rival && createPhotoFinish(canvas,replay,art,texture,sound);
     g = createGame(course,{ rival,tier });
     coast = freeze = accumulator = 0;
     note = "";
@@ -134,7 +134,8 @@ function finish() {
   result = summary(g);
   const duel = result.race;
   record = unlocked = false;
-  if (duel && camera.start(g, hud.firstLead, state.reduced)) {
+  if (g.photo) {
+    camera.start(g, hud.firstLead, state.reduced);
     clearKeys();
     play.hidden = true;
   } else sound.cue(!duel ? "finish" : duel.won ? "win" : "lose");
@@ -142,7 +143,7 @@ function finish() {
     if (embedded) send("sandboard-practice");
     return;
   }
-  reply = finishLine(result, splits.finish, reply, hud.firstLead);
+  reply = finishLine(result, splits.finish, reply, hud.firstLead, !!g.photo);
   if (embedded) {
     result.rulesVersion = SANDBOARD_RULES_VERSION;
     send("sandboard-result", { result, run: ++runId });
@@ -160,14 +161,13 @@ function finish() {
 function end() {
   replay.hidden = true;
   play.hidden = true;
-  show("results", results(result, record, unlocked, !!params.get("course"), g.stats, state, note, splits.finish, reply, g.photo));
+  show("results", results(result, record, unlocked, !!params.get("course"), g.stats, state, note, splits.finish, reply, g.timing));
 }
 function render() {
   if (!replay.hidden) return camera.draw(coast);
-  // 接戦ではゴールの瞬間を切り取る。通常の流し撮りでも後続が勝者を抜くことはない。
+  // 通常ゴールはそのまま滑り抜ける。後続だけが勝者を追い越して見えないようにする。
   let rivalTime = g.rivalClock + coast;
-  if (isCloseFinish(g.race)) rivalTime = g.rivalClock;
-  else if (g.race?.won) rivalTime = Math.min(rivalTime,g.rival.finishTime);
+  if (g.race?.won) rivalTime = Math.min(rivalTime,g.rival.finishTime);
   const rival = g.rival && rivalAt(g.rival,rivalTime);
   const message = countdown > 0 ? String(Math.ceil(countdown/beat)) : g.finished ? "GOAL!" :
     g.t < .55 && g.rival ? "GO!" : "";
@@ -208,7 +208,7 @@ function tick(now) {
     for (const ev of g.events) {
       hud.event(ev,g);
       sound.event(ev);
-      world.event(ev);
+      world.event(ev,g.race);
       if (!state.reduced) {
         if (ev.kind === "fall") freeze = .12;
         if (ev.kind === "smash" || ev.grade === "perfect") freeze = .05;

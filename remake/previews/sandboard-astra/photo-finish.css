@@ -1,17 +1,16 @@
 /* ゴールカメラでは操作盤を外し、板先と白線の間には何も置かない。 */
-#replay{isolation:isolate;background:linear-gradient(#220e3b73,transparent 26%,transparent 65%,#220f33d6 93%)}
+#replay{isolation:isolate;background:linear-gradient(#220e3b73,transparent 23%,transparent 65%,#220f33d6 93%)}
 #replay:before,#replay:after{content:"";position:absolute;top:16%;bottom:27%;width:2.2rem;border:solid #fffde4d9;border-width:.26rem 0;z-index:-1}
 #replay:before{left:1rem;border-left-width:.26rem}
 #replay:after{right:1rem;border-right-width:.26rem}
 .camera,.decision{position:absolute;left:0;width:100%;text-align:center;isolation:isolate;transform:rotate(-4deg);font-style:italic;white-space:nowrap}
-.camera{top:max(var(--top),3%);animation:pan-in .21s ease-out}
+.camera{top:max(var(--top),1%);animation:pan-in .21s ease-out}
 .camera:before,.decision:before{content:"";position:absolute;inset:0 -2rem 2.2rem;z-index:-1;background:url(grain.svg),linear-gradient(100deg,#211236 32%,#6235af 95%);mask:url(swash.svg) center/100% 100%}
 .camera-title,.decision div{display:block;font:1000 italic 4.18rem/1.3 Arial;letter-spacing:-.18rem;color:#fffbe2;
   -webkit-text-stroke:.6rem var(--ink);paint-order:stroke fill;text-shadow:0 .29rem #af63ef,.15rem .62rem var(--ink)}
 .camera-title{transform:scaleX(.97)}
 .camera-label{display:inline-block;position:relative;font-size:1.65rem;line-height:1.48;letter-spacing:.2rem;padding:0 3rem;background:var(--yellow);color:var(--ink);mask:url(swash.svg) center/100% 100%}
 .camera-label:before{content:"";display:inline-block;vertical-align:.16rem;margin-right:.7rem;width:1rem;height:1rem;border-radius:50%;background:#d53035;box-shadow:0 0 0 .22rem var(--ink)}
-.solo .camera-title{font-size:5rem;color:var(--yellow)}
 .decision{top:74%;animation:decide .26s cubic-bezier(.2,.8,.2,1.4)}
 .decision:before{inset:0 -3rem 2.4rem;background:url(grain.svg),linear-gradient(110deg,#7b39b7,#231336 60%);z-index:-1}
 .decision:after{content:"";position:absolute;inset:1.1rem -1rem 4rem;z-index:-2;
@@ -20,13 +19,13 @@
 .champion{font:italic 900 4.95rem/1 Suien;color:#fffdec;letter-spacing:-.37rem;-webkit-text-stroke:.78rem var(--ink)}
 .margin,.win-call{display:inline-block;padding:.45rem 1.65rem .7rem;font:900 italic 2.3rem/1.25 Arial,Suien;color:var(--ink);background:var(--yellow);mask:url(swash.svg) center/100% 100%}
 .win-call{font-size:1.7rem;color:white;background:var(--ink);margin-left:-1rem;vertical-align:.2rem}
-#replay button{position:absolute;right:1.5rem;bottom:max(.25rem,env(safe-area-inset-bottom));height:max(44px,5rem);font-size:1.45rem;gap:.6rem;color:#fff5de;text-shadow:0 .1rem .35rem var(--ink)}
+#replay button{position:absolute;right:1.5rem;bottom:max(1.2rem,calc(env(safe-area-inset-bottom) + .35rem));height:max(44px,5rem);font-size:1.65rem;gap:.6rem;padding:0 1.5rem;background:#492473 url(grain.svg);mask:url(swash.svg) center/100% 86% no-repeat;color:#fff5de;text-shadow:0 .1rem .35rem var(--ink)}
 #replay button svg{color:var(--yellow);width:1.6rem}
 @keyframes pan-in{from{translate:-16rem 2rem;opacity:.2}}
 @keyframes decide{from{scale:1.5;opacity:0}62%{scale:.94}}
 @container (aspect-ratio > 1/2){
   .decision{scale:.86;transform-origin:top}
-  .camera{scale:.9;transform-origin:top}
+  .camera{scale:.8;transform-origin:top}
 }
 .race-clock{position:absolute;inset:76% 0 auto;text-align:center;color:#fffbe1}
 .race-clock svg{position:absolute;left:0;top:50%;translate:0 -50%;width:100%;height:4.4rem;stroke:var(--yellow);stroke-width:2.5;fill:none}
@@ -36,3 +35,4 @@
 .race-clock[data-beat="3"]{color:var(--yellow)}
 @keyframes beat-one{from{scale:1.08;color:var(--yellow)}}
 @keyframes beat-two{from{scale:1.12;color:var(--yellow)}}
+.lost .decision div{color:#ffe8ce;font-size:4.55rem}.lost .champion{font-size:4.45rem}.lost .margin{background:#bffff7}

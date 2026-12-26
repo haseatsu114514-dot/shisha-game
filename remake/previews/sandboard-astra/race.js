@@ -2,7 +2,7 @@
 import {
   BOOST as BASE_BOOST, CARVE, CHARGE, EDGE, FALL, FLOW as BASE_FLOW, JUMP as BASE_JUMP, NEAR, PLAYER, PRACTICE_LESSONS, PRACTICE_WALL,
   RIVALS, RIVAL_COAST, RUBBER, SCORE, SPEED as BASE_SPEED, SPIN as BASE_SPIN, STEER, TIER_TUNING,
-  comboMultiplier, curveAt, flowAt, nearReward, recoverWindow as baseRecoverWindow, rubberCaps, tierOf,
+  comboMultiplier, curveAt, flowAt, nearReward, recoverWindow as baseRecoverWindow, rubberCaps, tierOf, toMeters,
 } from "../../js/minigames/desert-ride-model.js";
 
 import { gradeAt } from "./course.js";
@@ -373,8 +373,8 @@ function steer(g, dt) {
   }
 }
 
-// 着順は従来どおり内部時計で決め、演出はリザルトと同じ秒差で揃える。
-export const isCloseFinish = race => race?.gap <= .3;
+// 判定は板ほぼ1枚以内で通過した二人だけ。低速時も長い待ち時間を接戦に含めない。
+export const isCloseFinish = (seconds, meters) => seconds <= .12 && meters <= 1.5;
 
 function finish(g) {
   g.finished = true;
@@ -389,13 +389,10 @@ function finish(g) {
     const won = gap > 0;
     const points = won ? (who === "naru" ? SCORE.raceWinNaru : SCORE.raceWin) : 0;
     g.race = { won, who, gap: Math.round(Math.abs(gap) * 10) / 10, rivalTime: Math.round((g.t + gap) * 10) / 10 };
-    // 本編へ送る結果は0.1秒のまま。写真用に、丸める前の計時と先着時点の板の差を残す。
-    if (isCloseFinish(g.race)) {
-      g.photo = {
-        time: g.t, rivalTime: g.t + gap, gap: Math.abs(gap),
-        distance: won ? g.z - rivalAt(g.rival, g.rivalClock).z : g.trailingDistance,
-      };
-    }
+    // 保存用の0.1秒単位の結果とは別に、演出では先着した瞬間の実測値を使う。
+    const distance = toMeters(won ? g.z - rivalAt(g.rival, g.rivalClock).z : g.trailingDistance);
+    g.timing = { time: g.t, rivalTime: g.t + gap, gap: Math.abs(gap), distance };
+    if (isCloseFinish(g.timing.gap, distance)) g.photo = g.timing;
     g.score += points;
     notify(g, "race", { ...g.race, points });
   }
