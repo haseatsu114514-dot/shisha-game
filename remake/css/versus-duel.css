@@ -1,0 +1,190 @@
+/* 一台勝負。1Pと2Pの色と立ち位置は、選び始めから開票まで共通。 */
+#versus .sv-size .sv-free { top: max(1.6cqh, env(safe-area-inset-top)); left: 4cqw; padding: 0 .95em 0 .54em; gap: .4em; }
+.sv-size .sv-free::before { border-color: #ffbbdc; background: #2c103d; }
+.sv-free i { font: italic 900 1.14em/1 "DejaVu Sans",sans-serif; color: #ffe477; text-shadow: -2px 2px #b41c49; }
+@media (height < 630px) and (aspect-ratio > 5/8) {
+  :root[data-vs-size="x"] #versus:has(> :is(.vd-menu,.vd-splash)) { --vt-width: min(100vw, calc(var(--sv-height) * .725)); }
+}
+#versus .vd-menu, #versus .vd-splash {
+  --pink: #ff6998;
+  --gold: #ffdb5d;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: auto 1fr auto;
+  height: 100%;
+  width: 100%;
+  padding-inline: 0;
+  gap: 0;
+  padding-block: env(safe-area-inset-top) max(8px,env(safe-area-inset-bottom));
+  background: var(--screentone), linear-gradient(164deg, #2d1453 10%, #6834c5 10% 54%, #431691 54%);
+  text-align: center;
+}
+.vd-menu header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 4cqw;
+  height: clamp(44px, 7.8cqh, 67px);
+  background: var(--night);
+  border-bottom: 3px solid #cb97ff;
+}
+.vd-menu h1 { margin: 0; font: italic 900 max(16px,5.65cqw)/1 "DejaVu Sans", sans-serif; letter-spacing: -.06em; text-shadow: 2px 2px #7534da; }
+.vd-menu h1::before { content: ""; display: inline-block; width: .6em; height: .7em; transform: skew(-17deg); background: linear-gradient(90deg,var(--pink) 35%, transparent 35% 48%,var(--gold) 48%); margin-right: .4em; }
+#versus .vd-mode { min-height: 44px; font-weight: 900; color: var(--gold); padding-inline: 8px; }
+.vd-mode::after { content: " ▶"; font-size: .75em; }
+.vd-menu .vd-body {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 1.4cqh 4cqw;
+  gap: clamp(6px,1.4cqh,12px);
+}
+.vd-body > * { flex: none; }
+.vd-body [hidden], #versus .vd-menu button[hidden] { display: none; }
+.vd-body .vd-pair { flex: 1 0 clamp(104px,22cqh,158px); }
+.vd-versus { position: relative; display: flex; width: 100%; height: 100%; }
+#versus .vd-player {
+  --p: var(--pink);
+  position: relative;
+  width: 50%;
+  min-width: 0;
+  display: block;
+  clip-path: polygon(0 0,100% 0,86% 100%,0 100%);
+  background: var(--p);
+  margin-right: -3%;
+  flex: 1;
+  color: var(--night);
+}
+#versus .vd-player[data-side="1"] { --p: var(--gold); clip-path: polygon(14% 0,100% 0,100% 100%,0 100%); margin: 0 0 0 -3%; }
+.vd-art {
+  position: absolute;
+  inset: 3px 3px 24%;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  background: var(--vt-halftone), var(--p);
+  font: italic 900 15cqw/1 var(--font);
+  overflow: hidden;
+}
+.vd-art img { --head: min(69cqw, 92cqh); --at-x: 44%; --at-y: 49%; filter: drop-shadow(1cqw .5cqw #210f3d); }
+[data-side="1"] .vd-art img { --at-x: 56%; }
+[data-char="dr_charcoal"] .vd-art img { --x: 47 !important; --y: 30 !important; --h: 59 !important; }
+.vd-player[aria-pressed="false"] .vd-art { filter: saturate(.6) brightness(.75); }
+.vd-player[aria-pressed="true"] .vd-art { background: var(--vt-halftone), var(--paper); }
+.vd-side { position: absolute; top: 0; left: 0; padding: .27em .64em; color: var(--p); background: var(--night); font: 900 max(12px,3.5cqw)/1.15 var(--font); }
+[data-side="1"] .vd-side { right: 0; left: auto; }
+.vd-tag {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0 14% 0 1%;
+  display: grid;
+  background: var(--night);
+  color: white;
+  justify-items: center;
+  align-content: center;
+  min-height: 24%;
+  line-height: 1.25;
+}
+[data-side="1"] .vd-tag { padding: 0 1% 0 14%; }
+.vd-tag b { font: 900 max(12px,4cqw)/1.3 var(--font); overflow-wrap: anywhere; text-wrap: balance; }
+.vd-tag b.long { font-size: max(12px,3.8cqw); letter-spacing: -.04em; }
+.vd-tag small { color: var(--p); font-weight: 900; font-size: max(12px,3.28cqw); }
+.vd-versus em { position: absolute; left: 50%; top: 49%; transform: translate(-54%,-50%) rotate(-8deg); font: italic 900 11cqw/1 "DejaVu Sans",sans-serif; color: var(--yellow); letter-spacing: -.12em; -webkit-text-stroke: .95cqw var(--night); paint-order: stroke; text-shadow: -2px 3px #cb2146; pointer-events: none; }
+.vd-cast { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: .65cqw; }
+#versus .vd-choice { position: relative; min-height: 44px; background: #240e39; border-bottom: 3px solid #aea1d3; }
+.vd-choice img { display: block; width: 100%; object-fit: cover; aspect-ratio: 1; }
+#versus .vd-choice[aria-pressed="true"] { border-color: var(--pink); outline: 3px solid var(--pink); z-index: 1; background: #f6cedb; }
+#versus [data-side="1"] .vd-choice[aria-pressed="true"] { border-color: var(--gold); outline-color: var(--gold); background: #fff2bd; }
+.vd-row, .vd-online { display: flex; align-items: center; min-height: 44px; background: var(--night); gap: 2px; padding: 0 0 0 2cqw; color: #eee4ff; font-size: max(14px,4cqw); }
+.vd-row > b { width: 3.3em; }
+.vd-body input { min-width: 0; width: 50%; flex: 1; font: 900 16px/1.2 var(--font); color: var(--night); background: #fffaf1; min-height: 44px; border: 0; text-align: center; }
+#versus .vd-level, #versus .vd-join, #versus .vd-resume { flex: 1; min-height: 44px; font-weight: 900; background: #44206e; }
+#versus .vd-level[aria-pressed="true"], #versus .vd-join { background: var(--gold); color: var(--night); }
+.vd-online { padding: 0; flex-wrap: wrap; }
+#versus .vd-resume { flex: 100%; color: var(--gold); }
+.vd-venue { display: flex; align-items: stretch; height: clamp(54px,10cqh,86px); }
+#versus .vd-arrow { flex: none; width: max(44px,12cqw); font-size: max(17px,5cqw); background: #56239b; color: var(--yellow); border-block: 2px solid #a46dea; }
+#versus .vd-shop { flex: 1; display: grid; grid-template-columns: auto 1fr auto; align-content: center; align-items: center; background: var(--night); color: white; padding-inline: 2%; text-align: left; }
+.vd-shop > img { grid-row: 1 / 3; width: 10cqw; margin-right: 1cqw; }
+.vd-shop b { grid-area: 1/2; font: italic 900 max(12px,3.5cqw)/1.2 var(--font); color: var(--yellow); }
+.vd-shop small { grid-area: 2/2; font-size: 12px; }
+.vd-shop span { display: flex; grid-area: 1/3/3/4; margin-right: 1cqw; }
+.vd-shop span img { width: 6.8cqw; height: 6.8cqw; margin-left: -.9cqw; border-radius: 50%; background: #fff; }
+.vd-notice { margin: 0; font: 700 max(12px,3.4cqw)/1.42 var(--font); text-wrap: balance; color: #fff7dc; }
+.vd-menu footer { display: grid; grid-template-columns: 31% 1fr; padding: 0 4cqw; gap: 1cqw; }
+#versus .vd-splash { grid-template-rows: 1fr 48% 1fr; place-items: center; overflow: hidden; }
+.vd-splash > b { font: italic 900 8cqw/1 var(--font); }
+.vd-splash > strong { font: 900 12cqw/1 var(--font); color: var(--yellow); transform: rotate(-5deg); text-shadow: .7cqw .8cqw #250f38; }
+@media (prefers-reduced-motion: no-preference) {
+  .vd-splash .vd-player { animation: vd-rush .27s cubic-bezier(.23,.8,.38,1.13); }
+  .vd-splash [data-side="1"] { --entry: 100%; }
+  .vd-splash em { animation: vd-hit .27s .17s backwards; }
+  @keyframes vd-rush { from { translate: var(--entry,-100%) 0; } }
+  @keyframes vd-hit { from { scale: 2.5; opacity: 0; } }
+}
+@container versus (height < 660px) {
+  .vd-menu header { height: 44px; }
+  .vd-menu .vd-body { gap: 6px; padding-block: 6px; }
+  .vd-side { padding: .16em .3em; }
+  .vd-tag b { font-size: 12px; }
+  .vd-stage .vd-shop > img { display: none; }
+  .vd-stage .vd-shop { grid-template-columns: 0 1fr auto; }
+  .vd-venue { height: 52px; }
+}
+@container versus (width < 295px) {
+  .vd-cast { gap: 0; }
+  .vd-shop span { display: none; }
+  .vd-menu header h1 { font-size: max(14px,5.3cqw); }
+}
+
+/* 合言葉だけを手渡す。入室後も会場と二人の並びを崩さない。 */
+#versus .vd-code { display: grid; justify-items: center; align-content: center; min-height: 73px; padding: 1cqh 0; background: var(--night); }
+.vd-code strong { font: italic 900 10cqw/1.14 "DejaVu Sans",sans-serif; letter-spacing: .1em; color: var(--gold); }
+.vd-code small { font-size: max(12px,3.5cqw); }
+.vd-phase { font-weight: 900; font-size: max(14px,5cqw); color: var(--gold); text-wrap: balance; }
+#versus .vd-menu .sv-go:disabled { color: white; background: #311254; border-color: #915fd5; }
+#versus .vd-menu .sv-go:is(:disabled,[hidden])::after { display:none; }
+/* 原画のポーズに合わせ、視線が中央でぶつかる向きに。 */
+.vd-player[data-side="0"]:is([data-char="ageha"],[data-char="minto"],[data-char="adam"],[data-char="dr_charcoal"]) img,
+.vd-player[data-side="1"][data-char="hajime"] img,
+.vd-player[data-side="0"][data-char="naru"] img { scale: -1 1; }
+
+/* ブラウザの上下バーが残るときは、名前を見出し側へ移す。画面下には会場まで残す。 */
+#versus:has(> .vd-menu) { padding-block: env(safe-area-inset-top) max(8px,env(safe-area-inset-bottom)); }
+#versus .vd-menu { padding-block: 0; position: relative; }
+.vd-menu :is(.vd-body, .vd-pair, .vd-cast) { min-width: 0; }
+.vd-menu .vd-notice[data-warning] { color: var(--yellow); }
+@container versus (height < 490px) {
+  .vd-menu .vd-body { padding-block: 4px; gap: 4px; }
+  .vd-menu .vd-pair { flex-basis: 94px; }
+  .vd-menu .vd-venue { height: 44px; }
+  .vd-menu .vd-tag b { font-size: 12px; }
+  .vd-menu .vd-choice img { height: 41px; width: 100%; object-fit: contain; }
+  .vd-menu .vd-code { min-height: 54px; }
+  .vd-lobby .vd-code strong { font-size: 7cqw; }
+}
+@container versus (height < 412px) {
+  .vd-menu:not(.vd-lobby) header { justify-content: end; }
+  .vd-menu:not(.vd-lobby) h1 { display: none; }
+  .vd-menu .vd-name { position: absolute; inset: 0 auto auto 2%; width: min(67%, 250px); padding: 0; border-bottom: 3px solid #cb97ff; }
+  .vd-name input { background: var(--night); color: white; border-bottom: 2px solid #cb97ff; }
+  .vd-menu .vd-name b { color: var(--gold); width: 2.6em; }
+  .vd-menu .vd-pair { flex-basis: 79px; }
+  .vd-menu .vd-art { inset-block: 0 30%; }
+  .vd-menu .vd-tag { min-height: 30%; line-height: 1.1; }
+  .vd-menu .vd-tag b { line-height: 1.15; }
+  .vd-menu .vd-tag small, .vd-menu .vd-notice:not([data-warning]) { display: none; }
+  .vd-menu .vd-side { padding: .1em .25em; }
+  .vd-menu .vd-stage .vd-shop > img { display: none; }
+  .vd-lobby .vd-code { display: flex; justify-content: space-around; align-items: center; min-height: 44px; padding: 0; }
+  .vd-lobby .vd-code small { font-size: 12px; }
+  .vd-lobby .vd-code strong { font-size: 6.8cqw; }
+}
+@container versus (width < 299px) {
+  .vd-cast { margin-inline: -3cqw; min-width: 0; gap: 0; }
+  .vd-menu .vd-cast { max-width: 100vw; }
+  .vd-shop span { display: none; }
+}

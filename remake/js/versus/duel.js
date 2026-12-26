@@ -1,0 +1,375 @@
+// 一台勝負はタイトルから独立して出入りする。攻略の進行、経験値、時計には触れない。
+import { el } from "../core/util.js";
+import { state } from "../core/state.js";
+import { faceIconUrl } from "../core/data.js";
+import { characterCrest } from "../vn/intro-graphic.js";
+import { FINAL, RIVALS, FLAVORS, stats } from "./rules.js";
+import { castArt } from "./cast.js";
+import { judgeEntries, openJudgeSheet } from "./judges.js";
+import { createJudgeData } from "./judge-data.js";
+import { chooseEquipment } from "./equipment.js";
+import { runVersusCraft } from "./craft.js";
+import { compareEntries, makeCpuEntry } from "./duel-rules.js";
+import { showDuelResult } from "./duel-result.js";
+import { openRoom, savedRoom, validCode } from "./duel-room.js";
+
+const names = { hajime: "はじめ", ...Object.fromEntries([...RIVALS, FINAL].map(r => [r.id, r.name])) };
+const skills = { easy: "やさしい", normal: "ふつう", hard: "強い" };
+const stages = { water: "水入れ", mix: "配合中", pack: "詰めている", holes: "穴あけ", heat: "炭焼き", timer: "時間選び", steam: "蒸らし中", pull: "吸い出し" };
+const errors = {
+  expired: "部屋が閉じました。新しい合言葉で遊べます。", forbidden: "この席には戻れません。",
+  full: "この部屋は満席です。", invalid: "名前と合言葉を確認してください。",
+  busy: "ただいま満室です。少し待ってからお試しください。", phase: "部屋の状況を確認しています。",
+  network: "対戦サーバーに接続できません。通信を確認してください。",
+};
+const key = "suien_versus_player_v1";
+const shopOf = id => RIVALS.find(r => r.id === id);
+const button = (cls, text, onclick) => el("button." + cls, { type: "button", text, onclick });
+const focusOn = node => node.focus({ preventScroll: true });
+const validName = name => name && [...name].length <= 10 && !/[<>\p{Control}\p{Bidi_Control}\p{Surrogate}\p{Zl}\p{Zp}]/u.test(name)
+  && /[^\p{White_Space}\p{Default_Ignorable_Code_Point}]/u.test(name);
+
+function profile() {
+  try {
+    const data = JSON.parse(localStorage.getItem(key));
+    if (typeof data?.name === "string" && validName(data.name) && Object.hasOwn(names, data.character)) return data;
+  } catch { /* 保存不可でもこの一戦は遊べる */ }
+  return { name: "プレイヤー", character: "hajime" };
+}
+
+function poster(players, { cpu = false, select, side } = {}) {
+  return el("div.vd-versus", [
+    ...players.map((p, i) => {
+      const char = p?.character;
+      return el(select ? "button.vd-player" : "div.vd-player", {
+        type: select && "button", "aria-pressed": select && String(i === side),
+        onclick: select && (() => select(i)), dataset: { side: i, char: char ?? "" },
+      }, [
+        el("span.vd-art", char ? [castArt(char)] : "？"),
+        el("b.vd-side", [(i + 1) + "P", i === 1 && cpu ? " CPU" : i === side ? (select ? " 選択中" : " あなた") : ""]),
+        el("span.vd-tag", [el("b", { dir: "auto", class: p && [...p.name].length > 7 && "long", text: p?.name ?? "待機中" }),
+          p && p.name !== names[char] && el("small", names[char])]),
+      ]);
+    }),
+    el("em", "VS"),
+  ]);
+}
+
+function venue(rival, change, sound) {
+  const bench = judgeEntries(rival);
+  return el("div.vd-venue", [
+    change && button("vd-arrow.prev", "◀", () => change(-1)),
+    el("button.vd-shop", { type: "button", "aria-label": rival.shop + "の審査員データ", "aria-haspopup": "dialog",
+      onclick: () => { sound("cursor"); openJudgeSheet(rival); } }, [
+      el("img", { src: characterCrest(rival.id), alt: "" }),
+      el("b", rival.shop), el("span", bench.map(g => el("img", { src: g.portrait, alt: "" }))),
+      el("small", "審査員を見る"),
+    ]),
+    change && button("vd-arrow.next", "▶", () => change(1)),
+  ]);
+}
+
+function setup(ui, config) {
+  const { show, sound, friends } = ui;
+  return new Promise(resolve => {
+    let side = 0;
+    const name = el("input", { type: "text", value: config.player.name, autocomplete: "off",
+      "aria-label": "プレイヤー名", placeholder: "名前を10文字以内で", onfocus: e => e.target.select() });
+    const code = el("input", { type: "text", maxlength: 6, autocapitalize: "characters", autocomplete: "off",
+      value: config.code, placeholder: "合言葉6文字", "aria-label": "合言葉" });
+    const notice = el("p.vd-notice", { role: "status" });
+    const board = el("div.vd-pair");
+    const cast = el("div.vd-cast", { role: "group", "aria-label": "キャラを選ぶ" });
+    const room = el("div.vd-online");
+    const difficulty = el("div.vd-row", [el("b", "強さ"), ...Object.entries(skills).map(([id, label]) =>
+      button("vd-level", label, () => { config.skill = id; sound("cursor"); refresh(); }))]);
+    const stage = el("div.vd-stage");
+    const changes = delta => {
+      config.rival = RIVALS[(RIVALS.indexOf(config.rival) + RIVALS.length + delta) % RIVALS.length];
+      sound("cursor");
+      stage.replaceChildren(venue(config.rival, changes, sound));
+      focusOn(stage.querySelector(delta > 0 ? ".next" : ".prev"));
+    };
+    stage.replaceChildren(venue(config.rival, changes, sound));
+
+    const enter = button("sv-go", "勝負開始", () => start(config.friend ? "create" : "cpu"));
+    const heading = el("h1");
+    const mode = friends && button("vd-mode", "", () => {
+      config.friend = !config.friend;
+      side = 0;
+      sound("cursor");
+      refresh();
+    });
+    function setPair() {
+      const player = { name: [...name.value.trim()].slice(0, 10).join("") || "1P", character: config.player.character };
+      board.replaceChildren(poster([player, config.friend ? null : config.cpu], {
+        cpu: !config.friend, side, select: !config.friend && (i => {
+          side = i; sound("cursor"); refresh();
+          focusOn(board.querySelectorAll("button")[i]);
+        }),
+      }));
+    }
+    function refresh() {
+      setPair();
+      const target = side ? config.cpu : config.player;
+      for (const b of cast.children) b.setAttribute("aria-pressed", String(b.dataset.char === target.character));
+      cast.dataset.side = side;
+      [...difficulty.querySelectorAll("button")].forEach((b, i) => b.setAttribute("aria-pressed", String(config.skill === Object.keys(skills)[i])));
+      difficulty.hidden = config.friend;
+      room.hidden = !config.friend;
+      heading.textContent = config.friend ? "FRIEND BATTLE" : "FREE BATTLE";
+      if (mode) mode.textContent = config.friend ? "CPUと" : "友達と";
+      enter.textContent = config.friend ? "部屋を作る" : "勝負開始";
+      delete notice.dataset.warning;
+      notice.textContent = config.friend ? "参加すると相手のお店で対戦！" : "1P・2Pの絵を押してキャラを変更";
+    }
+    for (const [id, label] of Object.entries(names)) {
+      const pick = el("button.vd-choice", { type: "button", dataset: { char: id }, "aria-label": label,
+        onclick: () => {
+          sound("cursor");
+          if (side) config.cpu = { character: id, name: label };
+          else config.player.character = id;
+          refresh();
+        },
+      }, [el("img", { src: faceIconUrl(id), alt: "" })]);
+      cast.append(pick);
+    }
+    name.oninput = setPair;
+    room.append(code, button("vd-join", "参加する", () => start("join")));
+    const seat = savedRoom();
+    if (seat && friends) room.append(button("vd-resume", "部屋に戻る　" + seat.code, () => start("state")));
+    const screen = el("section.vd-menu", [
+      el("header", [heading, mode]),
+      el("div.vd-body", [board, cast, el("label.vd-row.vd-name", [el("b", "名前"), name]), difficulty, stage, room, notice]),
+      el("footer", [button("sv-back", "戻る", () => { sound("cursor"); resolve(null); }), enter]),
+    ]);
+    function warn(text) {
+      notice.textContent = text;
+      notice.dataset.warning = "";
+      notice.scrollIntoView({ block: "nearest" });
+    }
+    async function start(action) {
+      if (screen.inert) return;
+      const player = { name: name.value.trim().normalize("NFC"), character: config.player.character };
+      config.code = code.value.trim().toUpperCase();
+      if (action !== "state" && !validName(player.name)) {
+        warn("名前は1〜10文字で入力してください。");
+        name.focus();
+        return;
+      }
+      if (action === "join" && !validCode(config.code)) {
+        warn("合言葉は英数字6文字です。");
+        code.focus();
+        return;
+      }
+      sound("confirm");
+      screen.inert = true;
+      try {
+        const result = action === "cpu" ? true : await openRoom(action, action === "state" ? seat :
+          { ...player, ...(action === "join" ? { code: config.code } : { shop: config.rival.id }) });
+        if (action !== "state") {
+          config.player = player;
+          try { localStorage.setItem(key, JSON.stringify(player)); } catch { /* 保存できなくても続行 */ }
+        }
+        resolve(result);
+      } catch (e) {
+        screen.inert = false;
+        warn(errors[e.message] ?? errors.network);
+        if (!savedRoom()) room.querySelector(".vd-resume")?.remove();
+      }
+    }
+    refresh();
+    show(screen);
+    focusOn(enter);
+  });
+}
+
+// 相手の進み具合は工程名だけ。配合と点数は開票まで見せない。
+function opponent(other, seat, judges, room) {
+  const talk = el("p.vs-foe-say");
+  const root = el("div.vs-foe", { style: { "--foe": seat ? "#ffdb5d" : "#ff6395" } }, [
+    el("div.vs-foe-seat", [el("div.vs-foe-card", [el("div.vs-foe-face", [
+      el("img", { src: faceIconUrl(other.character), alt: other.name }),
+    ])])]), talk, judges,
+  ]);
+  let step;
+  function update() {
+    const p = room?.state.players[seat];
+    const status = !room ? names[other.character] : room.error ? (room.error === "network" ? "再接続中" : "部屋終了")
+      : p.submitted ? "提供完了" : !p.online ? "離席中" : stages[p.step] ?? "機材選び";
+    talk.textContent = (seat + 1) + "P " + (room ? "" : "CPU ") + status;
+  }
+  update();
+  const interval = room && setInterval(update, 1000);
+  return {
+    root, react() {},
+    sync(now) {
+      const next = now.step === "dodge" ? "steam" : now.step;
+      if (room && step !== next && Object.hasOwn(stages, next)) {
+        step = next;
+        room.step(step);
+      }
+    },
+    dispose() { clearInterval(interval); root.remove(); },
+  };
+}
+
+async function make(ui, { players, rival, side }, room) {
+  ui.music("craft");
+  const judges = createJudgeData(rival, { sound: ui.sound });
+  try {
+    const equipment = await chooseEquipment(rival, true, ui.sound, judges, players[side]);
+    state.flavors = Object.keys(FLAVORS);
+    state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 12]));
+    return await runVersusCraft({ rival, equipment, judges, flavorIds: state.flavors, stats: stats(400),
+      first: false, retry: true, stage: "local", duelOpponent: opponent(players[1 - side], 1 - side, judges.button, room) });
+  } finally { judges.dispose(); }
+}
+
+async function match(ui, game, room) {
+  const { players, side, rival } = game;
+  ui.sound("enter");
+  const splash = el("button.vd-splash", { type: "button", "aria-label": "対戦開始" }, [
+    el("b", rival.shop), poster(players, { cpu: !room, side }), el("strong", "一台勝負"),
+  ]);
+  ui.show(splash);
+  await new Promise(resolve => {
+    const t = setTimeout(resolve, matchMedia("(prefers-reduced-motion: reduce)").matches ? 450 : 1500);
+    splash.onclick = () => { clearTimeout(t); resolve(); };
+  });
+  return make(ui, game, room);
+}
+
+async function results(ui, game) {
+  ui.music("vote");
+  const action = await showDuelResult({ ...game, sound: ui.sound, show: ui.show });
+  ui.music("select");
+  return action;
+}
+
+async function cpuBattle(ui, { player, cpu, rival, skill }) {
+  const players = [player, cpu], side = 0;
+  do {
+    const cpuEntry = makeCpuEntry(cpu.character, skill, rival);
+    const entries = [await match(ui, { players, side, rival }), cpuEntry];
+    const result = compareEntries(rival, ...entries);
+    if (await results(ui, { players, entries, result, rival, side, friend: false }) !== "rematch") return;
+  } while (true);
+}
+
+export async function playFree(ui) {
+  const config = { player: profile(), cpu: { name: "なる", character: "naru" }, skill: "normal",
+    rival: RIVALS[0], friend: !!ui.invite || (ui.friends && !!savedRoom()), code: ui.invite ?? "" };
+  for (;;) {
+    ui.music("select");
+    const start = await setup(ui, config);
+    if (!start) return;
+    if (start === true) await cpuBattle(ui, config);
+    else await friendBattle(ui, start);
+  }
+}
+
+function roomPanel(ui, room, action, entry) {
+  return new Promise(resolve => {
+    const { code, side, round } = room.state;
+    const rival = shopOf(room.state.shop);
+    const board = el("div.vd-pair");
+    const message = el("p.vd-notice", { role: "status" });
+    const codeButton = button("vd-code", null, async () => {
+      const url = new URL(location.href);
+      url.search = "?friends=1";
+      url.hash = "room=" + code;
+      try {
+        await navigator.clipboard.writeText(url.href);
+        how.textContent = "招待URLをコピーしました";
+      } catch {
+        how.textContent = "この6文字を相手に伝えてね";
+      }
+    });
+    const how = el("small", "招待URLをコピー");
+    codeButton.append(el("small", "合言葉"), el("strong", code), how);
+    const exit = button("sv-back", "退室", () => finish(false));
+    const send = button("sv-go", "", request);
+    const phase = el("div.vd-phase", { role: "status" });
+    const screen = el("section.vd-menu.vd-lobby", [
+      el("header", [el("h1", "FRIEND BATTLE"), el("b", (side + 1) + "P")]),
+      el("div.vd-body", [codeButton, board, venue(rival, null, ui.sound), phase, message]),
+      el("footer", [exit, send]),
+    ]);
+    let busy = false, stopped = false, previous, manual, error;
+    const interval = setInterval(render, 200);
+    function finish(next) {
+      if (stopped) return;
+      stopped = true;
+      clearInterval(interval);
+      screen.inert = true;
+      document.querySelector("dialog.sv-judges-sheet[open]")?.close();
+      resolve(next);
+    }
+    async function request() {
+      if (busy || stopped) return;
+      busy = true;
+      manual = false;
+      error = null;
+      send.disabled = true;
+      try {
+        await room.send(action, entry ? { entry } : {});
+      } catch (e) {
+        error = errors[e.message] ?? "接続できませんでした。もう一度お試しください。";
+        manual = true;
+      } finally {
+        busy = false;
+        if (!stopped) render();
+      }
+    }
+    function render() {
+      const s = room.state, me = s.players[side], other = s.players[1 - side];
+      const ended = ["expired", "forbidden"].includes(room.error);
+      if (!ended && (s.round !== round ||
+          (action === "ready" && s.phase === "playing") || (action === "submit" && s.phase === "result"))) {
+        return finish(true);
+      }
+      if (previous !== !!other) {
+        board.replaceChildren(poster(s.players, { side }));
+        previous = !!other;
+      }
+      const done = action === "ready" ? me.ready : action === "rematch" ? me.rematch : me.submitted;
+      let status = !other ? "もう一人を待っています" : !other.online ? "相手の復帰を待っています"
+        : action === "rematch" ? "相手に再戦を申し込み中" : action === "submit" ? "相手の進み具合　" + (stages[other.step] ?? "機材選び")
+        : other.ready ? "相手は準備完了！" : "相手が入室しました";
+      if (s.phase === "countdown") status = "対戦開始まで　" + Math.ceil(s.countdownMs / 1000);
+      if (room.error === "network") status = "再接続中…";
+      const text = ended ? errors[room.error] : status;
+      if (phase.textContent !== text) phase.textContent = text;
+      const caption = ended ? "" : manual ? error : action === "ready" ? "同じ10種の葉と機材3組で一台勝負。"
+        : action === "submit" ? "二人が提供したら開票！" : "次の勝負ではお店と審査員が替わります。";
+      if (message.textContent !== caption) message.textContent = caption;
+      send.hidden = ended;
+      send.disabled = ended || busy || done;
+      send.textContent = done ? ({ready:"準備OK", submit:"提供済み", rematch:"申込済み"})[action]
+        : busy ? "送信中…" : manual ? "再送する" : "準備完了";
+    }
+    ui.show(screen);
+    render();
+    if (action !== "ready" && !send.disabled) request();
+  });
+}
+
+async function friendBattle(ui, room) {
+  try {
+    for (;;) {
+      const { players, phase, side, shop } = room.state;
+      const rival = shopOf(shop);
+      if (phase === "lobby" || phase === "countdown") {
+        if (!await roomPanel(ui, room, "ready")) break;
+      } else if (phase === "playing") {
+        const entry = players[side].submitted ? null : await match(ui, { players, rival, side }, room);
+        if (!await roomPanel(ui, room, "submit", entry)) break;
+      } else {
+        if (!players[side].rematch && await results(ui, { ...room.state, rival, friend: true }) !== "rematch") break;
+        if (!await roomPanel(ui, room, "rematch")) break;
+      }
+    }
+    room.close();
+  } finally { room.dispose(); }
+}

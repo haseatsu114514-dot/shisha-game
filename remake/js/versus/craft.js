@@ -133,7 +133,7 @@ function coachFor(cs, { first, retry, final, judges }) {
   return { lessonCoach, lessonHelp };
 }
 
-export async function runVersusCraft({ rival, again = false, judges, flavorIds, stats, first, retry, final = false, equipment, assistLevel = 0, stage }) {
+export async function runVersusCraft({ rival, again = false, judges, flavorIds, stats, first, retry, final = false, equipment, assistLevel = 0, stage, duelOpponent }) {
   // 専用ページの一時状態。連戦しても前の一台の疲労を持ち越さない。
   Object.assign(state.stats, stats);
   state.stamina = maxStamina();
@@ -152,12 +152,19 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
   });
   Object.assign(cs, coachFor(cs, { first, retry, final, judges }));
   // 縦の作業台（looks/vertical/craft.js）が、上段とパートの見出しとして差し込む。
-  const opponent = cs.opponent = createOpponent(rival, again, judges.button);
+  const opponent = cs.opponent = duelOpponent ?? createOpponent(rival, again, judges.button);
   const partCall = cs.partCall = createPartCall();
   try {
     if (!await makeToServing(cs, { onStep: (step, craft) => opponent.react(step, craft) })) throw new Error("Versus craft interrupted");
     const shisha = cs.failed ? null : computeShisha(cs);
     const score = rivalCraftScore(cs, shisha, [cs.steam, cs.pull]);
+    // フリー対戦の審査へ渡すのは完成した一台だけ。攻略の補助や再挑戦情報は入れない。
+    if (duelOpponent) return {
+      mix: Object.fromEntries(Object.entries(cs.mix).filter(([, grams]) => grams > 0)),
+      score, equipment, failed: !!cs.failed, feel: cs.failed ? null : drawFeel(cs),
+      steps: { water: cs.waterResult?.score ?? null, pack: null, holes: cs.holes?.score ?? null,
+        heat: cs.heat?.score ?? null, steam: cs.steam?.score ?? null, pull: cs.pull?.score ?? null },
+    };
     // 再挑戦の補助。本編と同じく、減点の一部を審査でだけ大目に見る（出来の点とランクはそのまま）。
     const { reliefRate, reliefCap } = assistEffect(cs);
     return {

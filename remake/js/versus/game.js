@@ -25,6 +25,12 @@ export { bgm };
 export { prepareIntro } from "./story.js";
 export { flavorPackageArt } from "../daily/shop-product-art.js";
 
+export async function freeBattle(options) {
+  unlockAudio({ warm: false });
+  const { playFree } = await import("./duel.js");
+  return playFree(options);
+}
+
 export async function init(earlyAudio = null) {
   initVersusBgm(earlyAudio);
   const [leaves, gear, blends, cast, manifest, broadcast] = await Promise.all(
