@@ -2,7 +2,7 @@
 import { el } from "../core/util.js";
 import { DB, bgUrl } from "../core/data.js";
 import { balanceParts } from "./duel-panel.js";
-import { feelMark, openBalanceSheet } from "./judges.js";
+import { feelMark, judgeDialog, openBalanceSheet } from "./judges.js";
 import { kitArt } from "./equipment.js";
 import { characterCrest } from "../vn/intro-graphic.js";
 import { flavorPackageArt } from "../daily/shop-product-art.js";
@@ -11,7 +11,8 @@ import { seriesWinner } from "./duel-series.js";
 import { flavorEdge } from "./duel-rules.js";
 import { expressionArt } from "./duel-portraits.js";
 import { judgePortrait } from "./guests.js";
-import { FINAL, RIVALS, shortFlavor } from "./rules.js";
+import { GENRES } from "../core/flavor-genres.js";
+import { FINAL, FLAVORS, LEAF_TASTES, RIVALS, shortFlavor } from "./rules.js";
 
 const names = { hajime: "はじめ", ...Object.fromEntries([...RIVALS, FINAL].map(r => [r.id, r.name])) };
 const seat = i => i === null ? "見送り" : (i + 1) + "P";
@@ -168,8 +169,24 @@ function kitName(id) {
   return DB.equipById[id].name.split(/(?=リッド$|ハガル$|ボウル$)/).map(part => el("span", part));
 }
 
+// 記念カードと同じく、一覧の箱を押した時だけ大きく見せる。
+function inspectBlend(id, grams) {
+  const name = FLAVORS[id];
+  judgeDialog(name + "の配合", [
+    el("header", [el("h2", "配合"), el("div.sv-dr-genres", LEAF_TASTES[id].map(key => {
+      const { icon, color, name } = GENRES[key];
+      return el("span", { style: { color }, html: `<svg aria-hidden="true" viewBox="0 0 24 24">${icon}</svg>${name}` });
+    }))]),
+    el("div.sv-dr-package", [
+      flavorPackageArt(id, 1, { unit: "em", fallback: () => el("i") }),
+      el("b", name),
+      el("div", grams.map((g, i) => el("span", [seat(i), el("strong", g + "g")]))),
+    ]),
+  ]);
+}
+
 // 両席の順序、色、技術点は切り替えても不変。配合は12g、工程は100点を満量にする。
-function recipes(entries, players) {
+function recipes(entries, players, sound) {
   const row = (title, cells, { leaf, step, feel, kit } = {}) => {
     function cell(i) {
       const value = cells[i];
@@ -188,7 +205,11 @@ function recipes(entries, players) {
     const art = leaf && flavorPackageArt(leaf, 1.85, { unit: "em", fallback: () => document.createDocumentFragment() });
     const mark = step && el("span", { "aria-hidden": "true",
       html: `<svg viewBox="0 0 24 24"><path d="${step}" fill-rule="evenodd" fill="currentColor"/></svg>` });
-    return el("tr", [cell(0), el("th", { scope: "row" }, [art, mark, title]), cell(1)]);
+    const heading = leaf ? el("button.sv-dr-inspect", {
+      type: "button", "aria-haspopup": "dialog", "aria-label": FLAVORS[leaf] + "の配合を拡大",
+      onclick: () => { sound("cursor"); inspectBlend(leaf, cells); },
+    }, [art, title]) : [mark, title];
+    return el("tr", [cell(0), el("th", { scope: "row" }, heading), cell(1)]);
   }
   const flavors = [...new Set(entries.flatMap(e => Object.keys(e.mix)))];
   const density = flavors.length <= 2 ? "few short" : flavors.length <= 4 ? "few" : flavors.length >= 8 ? "many" : "";
@@ -286,7 +307,7 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     el("span", [el("span", guest.code), el("b", guest.alias)]),
   ]));
   const list = el("ol.sv-dr-votes", { "aria-live": "polite" }, slips);
-  const table = recipes(entries, players);
+  const table = recipes(entries, players, sound);
   const details = el("div.sv-dr-compare", { hidden: true, tabindex: "0" }, [table]);
   const skip = el("button.sv-go", { type: "button", text: "結果を見る", onclick: () => finish(true) });
   // 旧版の部屋への復帰時、過去の得票がなければ通常の投票画面を使う。
