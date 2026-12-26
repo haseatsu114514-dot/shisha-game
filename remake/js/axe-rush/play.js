@@ -120,7 +120,7 @@ export class Play {
       },
       onCancel: (reason) => {
         if (this.life.signal.aborted) return;
-        this.board.hold(this.pending, 0);
+        this.board.hold(this.pending);
         if (this.paused) return;
         this.advice.textContent = reason === "lean" ? "横に流さず、まっすぐ上へ" : "もう少し上へスワイプして離そう";
       },
@@ -447,7 +447,7 @@ export class Play {
     this.$(".board").setAttribute("aria-label", "的 ・ " + label);
     this.speak(phase);
     if (moving(phase)) this.guide();
-    if (phase === "power") this.board.hold(this.pending, 0);
+    if (phase === "power") this.board.hold(this.pending);
   }
   speak(phase, victory) {
     const s = this.session;
