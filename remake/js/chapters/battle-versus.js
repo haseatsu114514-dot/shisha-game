@@ -215,7 +215,7 @@ export async function playDuelResult(rival, match, current) {
     if (!current()) return;
     const winner = match.result === "win" ? "hajime" : rival;
     await showWinnerRoulette({ finalists: ["hajime", rival], winner, duel: true, runoff: match.runoff },
-      "RIVAL BATTLE", id => id === "hajime" ? "はじめ" : realName(id));
+      match.ballots && !match.runoff ? "常連の投票結果" : "RIVAL BATTLE", id => id === "hajime" ? "はじめ" : realName(id));
   } catch (error) {
     // 発表の読み込みに失敗しても、記録済みの勝負をやり直さずに会話を続ける。
     console.warn("一台勝負の発表を省略しました", error);
