@@ -55,13 +55,15 @@ function rotation(pitch, yaw) {
 function shortThrow(shot, radius, t, ms, camera) {
   const near = 1 - t, remaining = 1 - shot.reach;
   const size = 1 + remaining * .62;
-  const slide = 1 - Math.exp(-ms / 105);
-  const bounce = Math.max(0, ms / 135 * (1 - ms / 135)) * 44;
-  const pitch = 2 * Math.PI * near + t * (1.64 + .81 * Math.abs(Math.cos(ms * .015)) * Math.exp(-ms / 100));
+  // The bedding catches the steel first. Let the grip fall onto it a beat
+  // later with just a small rebound, keeping the back corner low as it rolls.
+  const slide = 1 - Math.exp(-ms / 65);
+  const rock = Math.abs(Math.cos(ms * .015)) * (1 - slide);
+  const pitch = 2 * Math.PI * near + t * (1.52 + .93 * rock);
   const rotate = rotation(pitch, side * near - (1.08 + .22 * slide) * t);
   const pivot = rotate(hub);
-  const floorX = 42 + shot.aim.x * radius * .5 - 15 * slide;
-  const floorY = 312 + remaining * 38 - 12 * slide - bounce;
+  const floorX = 36 + shot.aim.x * radius * .5 - 9 * slide;
+  const floorY = 305 + remaining * 38 - 5 * slide - 10 * size * rock;
   const start = gripSpace(hub);
   const origin = closeUp(...start);
   const startY = camera ? camera.b * origin.x + camera.d * origin.y + camera.f : 0;

@@ -1,10 +1,10 @@
 // 常連と味の分類を水煙VSと共有。注文の系統と葉の味は別物。
 import { RIVALS, LEAF_TASTES } from "../versus/rules.js";
-import { CARDS, LEADERS, COMMON } from "./ichidai-cards.js";
+import { CARDS, cardFamily, deckFor } from "./ichidai-cards.js";
 
 export const guests = RIVALS.flatMap(r => r.judges.map(j => ({ ...j, shop: r.shop })));
 export const tastes = { ...LEAF_TASTES, cardamom: ["deep"] };
-export const leaves = Object.keys(CARDS).filter(id => CARDS[id].kind === "blend");
+export const leaves = Object.keys(CARDS).filter(id => CARDS[id].leaf === id);
 export const mixes = leaves.flatMap((a,i) => leaves.slice(i+1).map(b => [a,b]));
 const contract = (shop, leaf, title, hint, text, score) => ({ shop, leaf, title, hint, text, score });
 export const supports = {
@@ -24,7 +24,7 @@ export const supports = {
     (r,c) => Number(r.echo > 0 && r.after <= 5 && c.kind === "staff")),
   rio: contract("Dr.fookah", "blueberry", "香りの検品", "葉札＋1〜2",
     "配合に使った葉で＋2。ほかの葉は自分の2枚目に出すと＋1。",
-    (r,c,first,mix) => mix.includes(c.id) ? 2 : Number(c.kind === "blend" && !!first)),
+    (r,c,first,mix) => mix.includes(c.leaf) ? 2 : Number(c.kind === "blend" && !!first)),
   naru: contract("KEMURIYA", "vanilla", "甘さの設計", "甘味の札＋1〜2",
     "甘味の札で＋1。調整なしで甘味の葉を出すと代わりに＋2。",
     (r,c,first,mix,from) => c.suit === "甘味" ? 1 + Number(c.kind === "blend" && from === r.heat) : 0),
@@ -88,7 +88,7 @@ export function stockFor(random) {
 }
 
 export function recommendSupport(mix, leaderId, random) {
-  const deck = [...COMMON, ...(LEADERS[leaderId]?.extras ?? [])];
+  const deck = deckFor(leaderId).map(cardFamily);
   return weighted(Object.keys(supports).filter(id => fits(id,mix)), id =>
     1 + (id === leaderId ? .5 : 0) + (deck.filter(k => k === supports[id].leaf).length === 2 ? .5 : 0), random);
 }

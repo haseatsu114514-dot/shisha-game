@@ -1327,8 +1327,10 @@ html:root[data-density="phone"] .axe-in-stage .axe-rules .axe-rules-more { font-
   .axe-bar-tier { padding: 4px; font-size: 23px; background: #160a2d77; }
   .axe-bar-tier[aria-pressed="true"] { color: #30104e; background: #d7b8ff; }
   .axe-bar-tier:disabled { color: #dbcdef; opacity: .8; }
-  .axe-bar-tools { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 0; }
+  .axe-bar-tools { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; margin: 0; }
   .axe-bar-tools .btn { font-size: 23px; min-height: 76px; background: #6f459d73; color: #ffebbc; }
+  .axe-bar-tools .axe-bar-lesson { display: grid; align-content: center; line-height: 1.35; }
+  .axe-bar-tools small { font-size: 21px; color: #e2d0ff; }
   .sub-back { top: 20px; right: 26px; padding-inline: 20px; background: #180c2be6; border-radius: 50px; }
   .axe-bar-history summary { text-align: center; color: #e0c4ff; }
   .axe-bar-tier-line, .axe-bar-career { color: #ffd39a; }

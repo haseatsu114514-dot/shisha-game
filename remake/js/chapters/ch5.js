@@ -47,7 +47,7 @@ import { CH5_SCENE_BG, CH5_SCENE_BGM, CH5_DEFAULT_BGM, CH5_MATCH_SCENES, CH5_SCE
   chapterFiveAftermathScene, chapterFiveSceneTail,
   chapterFivePrepScene, chapterFivePreparation, chapterFivePrepPending, chapterFivePrepEcho, chapterFiveLoverEcho, chapterFiveRelationshipDialogue,
   canAffordChapterFivePrepTrial, CH5_PREP_TRIAL_STAMINA_NOTE,
-  recordChapterFivePrepTrial, recordChapterFivePrepAdjustment, chapterFiveCallOpen, CH5_CALL_OPEN_NOTE,
+  recordChapterFivePrepTrial, recordChapterFivePrepAdjustment,
   canAdvanceToChapterFive, advanceToChapterFive, chapterFiveProgress, chapterFiveRead,
   chapterFiveTimeoutPending, recordChapterFiveScheduleDecision, chapterFiveDeadlineDue, chapterFiveDeadlineReached, returnForChapterFiveDeadline,
   beginChapterFiveMatch, chapterFiveMatchOutcome, chapterFiveVoteTally, CH5_FIRST_CUP_VOTES, CH5_LEVEL_VOTE_VERSION, chapterFiveReducedMastery, recordChapterFiveSecondCup,
@@ -474,7 +474,6 @@ async function renderPrep(owner) {
     if (!await readScene(owner, sceneId)) return;
     if (!recordChapterFivePrepAdjustment(state, adjusted)) return;
     save();
-    if (chapterFiveCallOpen(state)) toast(CH5_CALL_OPEN_NOTE);
     await renderStage(owner);
   };
   card(owner, "prep", "もう一台か、このままか", `スミさんの返答: ${trial.point}`, [

@@ -614,12 +614,12 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 .vtc-heat-pic, .vtc-coal-up { position: absolute; inset: 0; }
 .vtc[data-step="heat"] .vtc-say { font-size: calc(1.52 * var(--u)); letter-spacing: 0; }
 /* はじめ（背景なしの人物）。コンロが点くと、下から熱の明かりが差す */
-/* 両袖とトングが入る位置で、頭から胴をコンロの中央に寄せる。説明の枠は人物（原画の x 0..662）の見える範囲に合わせる。 */
+/* 体の絵（1080×1440）は、トングと指の絵（800×1200 の比）より左へ100広い。胴をコンロの中央に寄せ、説明の枠は体の見える範囲（トングの絵の x -72..614）に合わせる。 */
 .vtc-coal-hero { --hw: min(103cqw, calc((100cqh - var(--cp) - 11.8 * var(--u)) * 0.79));
-  position: absolute; left: calc(50% - .405 * var(--hw)); top: calc(3.5 * var(--u)); width: calc(var(--hw) * 662 / 800); height: min(calc(var(--hw) * 1.5), calc(100% - 2.5 * var(--u)));
+  position: absolute; left: calc(50% - .429 * var(--hw)); top: calc(3.5 * var(--u)); width: calc(.858 * var(--hw)); height: min(calc(var(--hw) * 1.5), calc(100% - 2.5 * var(--u)));
   filter: drop-shadow(0 var(--u) calc(1.5 * var(--u)) #09060bd9); pointer-events: none; }
-.vtc-coal-hero > :is(img, i) { position: absolute; left: 0; top: 0; width: var(--hw); aspect-ratio: 2 / 3; max-width: none; height: auto; }
-.vtc-coal-hero > .wide { left: calc(-.06 * var(--hw)); width: calc(1.06 * var(--hw)); aspect-ratio: 848 / 1200; }
+.vtc-coal-hero > :is(img, i) { position: absolute; left: calc(.09 * var(--hw)); top: 0; width: var(--hw); aspect-ratio: 2 / 3; max-width: none; height: auto; }
+.vtc-coal-hero > .wide { --lx: .125; left: calc(-.035 * var(--hw)); width: calc(1.125 * var(--hw)); aspect-ratio: 3 / 4; }
 .vtc-coal-up.on .vtc-coal-hero { --coal-brightness: .96; }
 .vtc-coal-base { filter: url(#vtc-coal-edge) brightness(var(--coal-brightness, .86)); }
 .vtc-coal-inlay svg { display: block; width: 100%; }
@@ -631,10 +631,11 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
   background: radial-gradient(ellipse 11% 6% at 20% 81%, #200919a6 65%, transparent 100%);
 }
 .vtc-coal-light, .vtc-coal-glint { opacity: 0; mix-blend-mode: screen; -webkit-mask: var(--mask) center / contain no-repeat; mask: var(--mask) center / contain no-repeat; }
+/* 顔・腕・腹に差す火の明かり。体と指の絵で同じ所に当たるよう、位置はトングの絵の左上から測る。 */
 .vtc-coal-light { background:
-  radial-gradient(ellipse 15% 10% at 57% 25%, #ff904766, transparent),
-  radial-gradient(ellipse 32% 24% at 21% 72%, #ff5d1299, transparent),
-  radial-gradient(ellipse 45% 22% at 46% 81%, #ffad45cc, #ff551a70 46%, transparent); }
+  radial-gradient(ellipse calc(.16 * var(--hw)) calc(.15 * var(--hw)) at calc((.44 + var(--lx, 0)) * var(--hw)) calc(.35 * var(--hw)), #ff904726, transparent),
+  radial-gradient(ellipse calc(.34 * var(--hw)) calc(.36 * var(--hw)) at calc((.16 + var(--lx, 0)) * var(--hw)) calc(1.08 * var(--hw)), #ff5d1266, transparent),
+  radial-gradient(ellipse calc(.48 * var(--hw)) calc(.33 * var(--hw)) at calc((.43 + var(--lx, 0)) * var(--hw)) calc(1.22 * var(--hw)), #ffad45b3, #ff551a66 46%, transparent); }
 .vtc-coal-up.on .vtc-coal-light { opacity: .86; }
 .vtc-coal-glint { background: linear-gradient(110deg, transparent 40%, #ffd492 48%, #fff 50%, transparent 53%) 100% 0 / 250% 100%; }
 .vtc-heat-pic { background: radial-gradient(ellipse at 48% 37%, transparent 20%, #160f22a1 92%); }
@@ -1114,6 +1115,7 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 .vtc-leaf { position:relative; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:calc(.4 * var(--u)) calc(.25 * var(--u)) calc(.3 * var(--u)); overflow:hidden; border:1px solid #ffffff30; border-radius:var(--u); background:#120c1de0; color:#fff; font-size:calc(var(--leaf-type, 1.03) * var(--u)); line-height:1.15; overflow-wrap:anywhere; }
 /* 葉の名前は細いと読みにくい（#4841）。太字に、暗い札の上でも縁が立つ薄い影を足す */
 .vtc-leaf-name { flex:none; max-width:100%; font-weight:700; letter-spacing:.02em; text-wrap:balance; text-shadow:0 calc(.1 * var(--u)) calc(.3 * var(--u)) #000c; }
+.vtc-leaf-name span { display:inline-block; white-space:nowrap; }
 .vtc-leaves:not([data-overflow]) > .vtc-leaf:only-child { width:50%; justify-self:center; }
 .vtc-leaf[aria-pressed=true] { border-color:var(--acc); background:color-mix(in srgb,var(--acc) 18%,#120c1d); }
 .vtc-leaf:focus-visible { outline:2px solid #ffe5a6; outline-offset:-2px; }

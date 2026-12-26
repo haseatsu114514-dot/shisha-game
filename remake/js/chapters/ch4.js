@@ -2,7 +2,7 @@ import { formatForChapter } from "../craft/tournament-format.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 // 第4章・ドバイ。プロローグ→自由行動→前夜→大会→勝ち側の本線までを、場面単位で保存する。
 // 状態遷移は ch4-progress.js、行き先の計算は ch4-map-model.js。ここは表示と再生だけを持つ。
-import { DB, bgUrl, displayName } from "../core/data.js";
+import { DB, bgUrl, displayName, realName } from "../core/data.js";
 import { el } from "../core/util.js";
 import { hasStoreLogo, storeLogo } from "../core/store-logos.js";
 import { completionActions, createChapterActions } from "../core/chapter-actions.js";
@@ -510,9 +510,8 @@ async function renderEve(owner) {
     return;
   }
   // 到着した恋人・ましろと過ごす夕方（任意で一度・IR18・#3097）。前夜祭が始まると、もう出ない。
-  // ましろはほかの章の入口と同じく「ましろちゃん」と呼ぶ（恋人版・友人版とも）。
   const evenings = chapterFourArrivalEveningsDue(state);
-  const eveningName = id => id === "mashiro" ? "ましろちゃん" : displayName(id, state, { context: "private" });
+  const eveningName = id => id === "mashiro" ? realName(id) : displayName(id, state, { context: "private" }); // 会った記録の無い保存でも名前で出す
   const dusk = evenings.length > 0;
   await enterScene(bgUrl(CH4_SCENE_BG[next.lead || next.id]));
   if (!current(owner)) return;
@@ -554,7 +553,7 @@ async function renderBeach(owner) {
  * 4人までは全員を並べ、5人以上なら3人ずつページをめくる（t503u）。ページを動かしても確定・保存はしない。 */
 async function renderBeachInvite(owner, invitees, page = 0) {
   if (!current(owner) || !chapterFourBeachDue(state)) return renderStage(owner);
-  const name = id => id === "mashiro" ? "ましろちゃん" : displayName(id, state, { context: "private" });
+  const name = id => id === "mashiro" ? realName(id) : displayName(id, state, { context: "private" });
   await enterScene(bgUrl(CH4_BEACH_BG));
   if (!current(owner)) return;
   const paged = invitees.length >= 5;

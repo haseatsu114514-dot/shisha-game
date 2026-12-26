@@ -94,7 +94,7 @@ export const holesView = {
     { target: "foil", say: "穴が多いほど吸いは軽く、少ないほど重くなる" },
     { target: ["cards", "foil"], say: "狙う吸い感に合わせて、配置を選べ" },
     { target: "foil", say: "針先の輪がひし形に重なったら押せ。見送ってもまた狙えるぞ" },
-    { target: "poke", say: "金色で離せ。押す長さを揃えるんだ" },
+    { target: "poke", label: "浅い穴は対象外。GOOD以上を続けるとCOMBOだ", say: "金色で離せ。押す長さを揃えるんだ" },
     { target: "draw", say: "白い点が今の吸い感、点線の輪が完成予想だ" },
   ] : [
     // 一覧の行は、二文以上なら一文ずつの段にする（2行に収める）
@@ -406,7 +406,7 @@ export const holesView = {
         paintPoke(release ? 1 : 0, 0, release ? "good" : "");
       },
       coach: () => panel?.craftStep?.coach || ({
-        choose: "穴が多いほど軽く、少ないほど重くなるぞ。",
+        choose: "穴が多い・大きいと軽く、少ないと重くなるぞ。",
         next: "次はもう一つ内側の目印を狙え。",
         done: "タイミングと穴の揃いを見てみよう。",
       })[ctrlSig.split("|")[0]] || (holeCount === 0 ? "輪をひし形に合わせろ。見送ってもまた狙えるぞ。" : "目印で押せ。毎回同じ長さで離すんだ。"),

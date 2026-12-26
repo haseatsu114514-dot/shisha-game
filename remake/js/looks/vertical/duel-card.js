@@ -1,10 +1,11 @@
 // 申し込み専用の正方形の絵と、初登場の横長の絵を使い分ける。訪問先の店内や対戦開始演出には依存しない。
+import { addressHajime } from "../../core/story-context.js";
 import { state } from "../../core/state.js";
 import { rivalPanel } from "../../daily/rival-ballot.js";
 import { el } from "../../core/util.js";
-import { faceFrame, portraitInfo, realName } from "../../core/data.js";
+import { DB, faceFrame, portraitInfo, realName } from "../../core/data.js";
 import { STORE_LOGOS } from "../../core/store-logos.js";
-import { graphicIntro } from "../../vn/intro-graphic.js";
+import { characterCrest, graphicIntro } from "../../vn/intro-graphic.js";
 
 const posters = {
   naru: { intro: true, latin: "NARU", tint: "#ffc328", shop: "naru" },
@@ -31,17 +32,41 @@ const shopLines = {
   kuraudo: "……この曲で、一台ずつ。聴き比べよう。",
 };
 
+/**
+ * 第5章の最後の相手（博士の研究所の申し込み）。姿は勝負の日まで見せず、紋章と名前だけで出す。
+ * left: 博士の期限（章内日90日目）まであと何日か。期限が無い時は null。
+ */
+export function finaleCard(left) {
+  const who = "SHISHA-9000", title = "最後の勝負";
+  const rule = ["挑めば、勝負は明日。", "今日の残りは準備にあてる。"];
+  const limit = left > 0 ? `期限の90日目まであと${left}日。` : "";
+  const verticalCard = el("article.vt-duel", { dataset: { card: "duel", rival: "shisha_9000", art: "crest" },
+    style: { "--tint": "#a274ff", "--length": 6.6, "--roman": 4 },
+  }, [
+    el("div.vt-duel-art", { "aria-hidden": "true" }, [
+      el("div.vt-duel-motif", { style: { backgroundImage: `url("${graphicIntro("shisha_9000", "vertical-poster")?.background}")` } }),
+      el("b.vt-duel-type", "9000"),
+      el("img.vt-duel-crest", { alt: "", src: characterCrest("shisha_9000") }),
+    ]),
+    el("b.vt-duel-mode", title),
+    el("div.vt-duel-bill", [el("div.vt-duel-store", STORE_LOGOS.ch5_lab.name), el("h2", who)]),
+    el("p.vt-duel-rule", [rule[0], el("br"), rule[1]]),
+    limit ? el("strong", limit) : null,
+  ]);
+  return { title: `${who}との${title}`, body: [...rule, limit].join(""), verticalCard };
+}
+
 export function duelCard(entry, chapter) {
   const id = entry.charId;
   const { latin, tint, shop, label, intro } = posters[id];
   const background = intro ? graphicIntro(id, "vertical-poster")?.background : `img/ui/duel-cards/${id}.webp`;
   const who = entry.name || (id === "master_hookah" ? "王 煙楼" : realName(id));
-  const line = entry.invitation || shopLines[id];
+  const line = addressHajime(entry.invitation || shopLines[id] || "", id, state, DB.characters);
   const title = chapter >= 5 ? "一台勝負" : "練習試合";
   const tastes = rivalPanel(id, state).map(guest => guest.preference).join("・");
   const rule = [`常連3人　${tastes}`, "票が多い方の勝ち。同票は決選。"];
   const rematch = "勝った相手との再戦は、次の周回から。";
-  const note = "大会の出場条件・順位には影響しません。";
+  const note = "無料。大会の出場条件・順位に影響なし。";
   const art = portraitInfo(id, "normal");
   const frame = art && faceFrame(art.folder, art.style);
   const portrait = art && el("img", { alt: "", src: art.src, onerror: e => e.currentTarget.remove(),

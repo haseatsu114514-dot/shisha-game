@@ -2,7 +2,8 @@
 // One mesh per equipped item, including the view before the throw.
 import { drawHatchet, gripPose, inHand } from "./hatchet.js";
 
-// The top of the atlas contains Hajime's two first-person views.
+// Hajime's right hand in first person, top to bottom: closed on the handle,
+// empty after the throw, and open around the handle before the touch.
 let frames;
 export function loadArms() {
   if (!frames || (frames.complete && !frames.naturalWidth)) {
@@ -20,6 +21,21 @@ function underFingers(c, fingers) {
   c.clip(mask, "evenodd");
 }
 
+// Each sleeve ends at the frame. Carry its folds on past both cropped edges
+// in line with the forearm, so a raised arm always reaches out of the view.
+function longSleeve(c, top) {
+  const edge = 750, lean = .65;
+  c.save();
+  c.transform(1, 0, lean, 1, -lean * edge, 0);
+  c.drawImage(frames, 0, top + edge, 752, 1, 0, edge, 752, 900);
+  c.restore();
+  c.save();
+  c.transform(1, 1 / lean, 0, 1, 0, -edge / lean);
+  c.drawImage(frames, edge, top, 1, 752, edge, 0, 900, 752);
+  c.restore();
+  c.drawImage(frames, 0, top, 752, 752, 0, 0, 752, 752);
+}
+
 export function drawHands(hand, mesh) {
   for (const canvas of hand.querySelectorAll("canvas")) {
     const c = canvas.getContext("2d");
@@ -34,16 +50,15 @@ export function drawHands(hand, mesh) {
       c.rotate(.45);
       c.drawImage(frames, 0, 752, 752, 248, 0, 0, 536, 177);
     } else {
-      // Continue the cropped sleeve behind the fist with the same forearm.
-      c.save();
-      c.translate(279, 284);
-      c.rotate(.54);
-      c.drawImage(frames, 370, 854, 382, 146, 0, -53, 315, 112);
-      c.restore();
+      const closed = canvas.classList.contains("grip");
       c.translate(gripPose.x, gripPose.y);
       c.rotate(gripPose.angle);
-      c.drawImage(frames, 0, 0, 752, 752, -69, -79, 271, 271);
-      underFingers(c, "M-34 -36 L-13 -39 Q-1 -46 6 -41 L16 -36 L30 -28 V55 L11 50 L6 47 Q2 53 -10 51 L-34 38Z");
+      c.save();
+      c.translate(-69, -79);
+      c.scale(271 / 752, 271 / 752);
+      longSleeve(c, closed ? 0 : 1000);
+      c.restore();
+      if (closed) underFingers(c, "M-34 -36 L-13 -39 Q-1 -46 6 -41 L16 -36 L30 -28 V55 L11 50 L6 47 Q2 53 -10 51 L-34 38Z");
       drawHatchet(c, mesh, inHand, 0);
     }
     c.restore();

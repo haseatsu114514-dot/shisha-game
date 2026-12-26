@@ -2,7 +2,9 @@
 // 天気は daily/weather.js の weatherOf（くもりは見た目だけ）。
 import { el } from "../core/util.js";
 import { svg } from "../core/transition-kit.js";
+import { state } from "../core/state.js";
 import { WEATHER_LABEL } from "../daily/weather.js";
+import { shopClimate } from "../daily/story-date.js";
 
 const LAV = "#dcd1f4";
 const SUN = "#ffe2a6"; // 朝日の淡い金
@@ -49,6 +51,9 @@ function icon(weather, tint = null) {
 export function weatherBadge(weather, cls = "tr-dawn-weather", tint = null) {
   if (!WEATHER_LABEL[weather]) return null;
   const ic = icon(weather, tint);
-  const badge = el(`div.${cls}`, { dataset: { weather } }, [ic.node, el("span", { text: WEATHER_LABEL[weather] })]);
+  const c = state?.phase === "daily" ? shopClimate(state) : null;
+  const date = c && el("span.sky-date", { text: `${c.label}・${c.name}` });
+  const text = WEATHER_LABEL[weather] + (c ? ` ${c.temperature}℃` : "");
+  const badge = el(`div.${cls}`, { dataset: { weather } }, [date, ic.node, el("span", { text })].filter(Boolean));
   return { badge, parts: ic.parts };
 }

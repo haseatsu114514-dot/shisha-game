@@ -3,7 +3,7 @@ import { ALL_MINTO_CHEKIS } from "./minto-cheki-data.js";
 import { PURIKURA_PHOTOS, PURIKURA_CHAR, purikuraKey } from "./purikura-data.js";
 
 export const GALLERY_TABS = [
-  ["all", "すべて"], ["still", "スチル"], ["cheki", "チェキ"],
+  ["all", "すべて"], ["still", "一枚絵"], ["cheki", "チェキ"],
   ["purikura", "プリクラ"],
 ];
 export const CHAR_LABELS = {
@@ -107,7 +107,7 @@ export function galleryEntries(manifest, progress, seen) {
     ...(id.match(/cg_ch([1-5])_/) ? { chapter: Number(id.match(/cg_ch([1-5])_/)[1]) }
       : Object.hasOwn(cgChapters, id) ? { chapter: cgChapters[id] } : {}),
     kind: cgKindOverrides[id] || (id.includes("cheki") ? "cheki" : id.includes("purikura") ? "purikura" : "still"),
-    title: labels[id] || "物語のスチル " + (i + 1), unlocked: got.has(id),
+    title: labels[id] || "物語の一枚絵 " + (i + 1), unlocked: got.has(id),
   }));
   // 自分でらくがきした写真（VPO22）は、その絵の項目で、いちばん新しい落書きを重ねて見せる（おまかせの絵にも切り替えられる）
   // 神崎との職人プリは、背景抜き版の追加後も旧版の立ち絵で作った分を含め撮影ごとに残す。

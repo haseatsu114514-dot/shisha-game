@@ -20,6 +20,7 @@ import { play, dialogueSequence } from "../vn/engine.js";
 import { visitChar, hasNewStory } from "./spots.js";
 import { DRILLS } from "../craft/session.js";
 import { isRainy } from "./weather.js";
+import { shopClimate } from "./story-date.js";
 import { shiftClose } from "../core/scene-motions.js";
 import { meetHiyoriAtTonari } from "./hiyori.js";
 import { hiyoriAxeReady, hiyoriAxeAffordable, hiyoriAxePrereqsMet, axeThrowExposed } from "./hiyori-axe.js";
@@ -289,7 +290,7 @@ async function baitoShift({ called, story, owner, signal }) {
   if (callingBonus) owner.flags._minto_calling_paid = shiftKey; // 同じ行動枠の再開・再入力で上乗せを重ねない。
   if (callingBonus) toast(`呼び込みの手当 +${callingBonus.toLocaleString("ja-JP")}円`, { kind: "good" });
   if (bonus) toast(`指名ボーナス（魅力）+${bonus.toLocaleString("ja-JP")}円`, { kind: config.statEffectColors !== false ? "charm-bonus" : "good" });
-  if (extra) toast(`急なシフトの上乗せ +${extra.toLocaleString("ja-JP")}円`, { kind: "good" });
+  if (extra) toast(`日当のうち急なシフト手当 ${extra.toLocaleString("ja-JP")}円`, { kind: "good" });
   if (condition.shiftBonus) toast(`仕上げは好調。手当 +${condition.shiftBonus.toLocaleString("ja-JP")}円`, { kind: "good" });
   const commissionExtra = pay.commission - floorShiftPay(owner.chapter, floorNight.sales, 0).commission;
   if (commissionExtra > 0) toast(`売り上手。歩合は売上の${floorCommissionPercent(commissionBonus)}%（+${commissionExtra.toLocaleString("ja-JP")}円）`, { kind: "good" });
@@ -540,8 +541,9 @@ async function serveFloor(owner, signal, getAllowances) {
   }
   if (!current()) return null;
   const floorPerks = growthFloorPerks(owner);
+  const rainy = isRainy(), climate = shopClimate(owner);
   const visitor = drawNamedGuest(owner, seed, progress.nights, view.FLOOR_VISITORS, (floorPerks?.floorRare || 0) + (floorPerks?.calling || 0), {
-    affinityLevel, seenGuests: readGalleryProgress().floorGuests, rainy: isRainy(), // 雨の営業は、なじみの顔が寄りやすい（RNY01）
+    affinityLevel, seenGuests: readGalleryProgress().floorGuests, rainy, // 雨の営業は、なじみの顔が寄りやすい（RNY01）
   });
   // 第5章は、つむぎがスタッフとして店にいる日（出張の日は除く）。雑談の一部がつむぎの話になる（TFL69）
   const staff = owner.chapter >= 5 && tsumugiAtTonari(owner) ? "tsumugi" : null;
@@ -550,7 +552,7 @@ async function serveFloor(owner, signal, getAllowances) {
   for (;;) {
     result = await view.runTonariFloor({
       seed, level: progress.nights, chapter: owner.chapter, fans: progress.fans, topSales: progress.top, getAllowances,
-      visitor, staff, floorPerks, rainy: isRainy(), night: false, dusk: true, art: bgUrl(TONARI_BG, "day"), artNight: bgUrl(TONARI_BG, "night"),
+      visitor, staff, floorPerks, rainy, climate, night: false, dusk: true, art: bgUrl(TONARI_BG, "day"), artNight: bgUrl(TONARI_BG, "night"),
       offerTutorial: true, isCurrent: current, signal,
     });
     if (!current() || !result) return null;

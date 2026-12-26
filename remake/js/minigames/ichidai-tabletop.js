@@ -129,7 +129,7 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
           熱と手札は次の注文に引き継ぎます。</p>` : ""}
         <p>${suitMark(order.suit)} の札で＋1点。札の直後の熱が ${range(order)} なら＋2点。<br>
           熱1〜3は軽い、4は普通、5〜7は重い。2枚目で好みと一致すれば＋2点。</p>
-        <p>口火＋1点は先攻の${who(g,order.opener)}だけ。1枚目に自分の配合に入れた葉の札を出すと獲得。</p>
+        <p>口火＋1点は先攻の${who(g,order.opener)}だけ。1枚目に配合した葉の札を出すと獲得。氷結ミントもミント扱い。</p>
         <p>2枚目の熱が相手の1枚目と同じなら追熱＋2。初手の技は相手の追熱を封じます（サメちゃんは突破）。</p>
         <p>1組につき2枚ずつ出します。5組の合計点が高い方が勝ち。同点なら引き分けです。</p></div>`);
     }
@@ -246,6 +246,10 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
     if (r.support || r.draw || r.taste || r.echo) {
       desk.play("skill");
       animate(node(slot), [{filter:"brightness(1.8)"},{filter:"none"}],380);
+    }
+    if (r.echo && !reduced) {
+      const start = point(node("seat-"+(1-r.side)+"-0"));
+      smoke.trail(start.x,start.y,to.x,to.y,heatColors[r.after]);
     }
     smoke.trail(to.x,to.y,hook.x,hook.y,colors(r.id));
     smoke.haze(hook.x,hook.y,colors(r.id));

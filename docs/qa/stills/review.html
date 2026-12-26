@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>水煙前線　スチル選別</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#101316;--paper:#1a1e22;--line:#373d43;--muted:#b5babe;--main:#f4f1e9;--gold:#f4ce8f;--ok:#9ae2ca;color:var(--main);background:var(--ink);font:15px/1.65 "Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans CJK JP",sans-serif}
+*{box-sizing:border-box}body{max-width:1500px;margin:auto;padding:0 3.5vw 24px}header,nav,.row,footer,.mark,.toolbar,.choices{display:flex;align-items:center;gap:12px}
+header{height:78px;justify-content:space-between}h1,h2,h3,p,figure{margin:0}h1{font:700 24px/1.2 "Yu Mincho","Noto Serif CJK JP",serif;letter-spacing:.08em}
+.mark svg{width:34px;fill:none;stroke:var(--gold);stroke-linecap:round;stroke-width:1.8}
+.mark span{padding-left:16px;border-left:1px solid var(--line);color:var(--muted);font-size:14px}
+small,figcaption,.muted{color:var(--muted);font-size:13px}.row{justify-content:space-between}
+#count{font-variant-numeric:tabular-nums}#progress{height:3px;background:var(--line);border-radius:2px;overflow:hidden}#bar{background:var(--ok);height:100%;transition:width .2s}
+select,button{font:inherit;line-height:1.4;color:inherit;background:var(--paper);padding:9px 12px;border-radius:8px;border:1px solid var(--line);cursor:pointer;min-height:42px}
+button:not(:disabled):hover,select:hover{border-color:var(--gold);background:#303336}button:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.4;cursor:default}select{font-size:14px;max-width:100%;min-width:0}
+nav{padding:19px 0 16px;justify-content:space-between}#still{max-width:min(31vw,420px)}nav .toolbar{min-width:0}#position{font:15px/1.2 monospace;white-space:nowrap}
+#prev,#next{width:44px;font-size:22px;padding:0}#export{font-size:13px;color:var(--gold);background:transparent}
+main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr);gap:clamp(16px,2vw,36px);align-items:start}
+#scene{color:var(--gold);font-size:13px;letter-spacing:.04em}h2{font-size:clamp(19px,1.65vw,26px);line-height:1.5;margin:4px 0}#filename{font:12px/1.6 monospace;color:var(--muted);overflow-wrap:anywhere}
+#summary{font-size:14px;color:#d3d6d7;margin:7px 0 14px;line-height:1.6;min-height:3.2em}
+#views{display:grid;grid-template-columns:1.28fr 1fr;gap:12px}figure{min-width:0}figcaption{margin-bottom:6px}
+.mount{display:flex;height:min(58vh,650px);align-items:center;justify-content:center;border-radius:12px;overflow:hidden;background:#08090b;position:relative}
+.mount img{display:block;width:100%;height:100%;object-fit:contain}#missing{padding:1rem;color:var(--muted);text-align:center}#box{position:absolute;border:2px solid #ffdf87;box-shadow:0 0 0 1px #251b11,0 0 0 999px #0c101535;pointer-events:none}
+section{min-width:0}article{min-width:0;border:1px solid var(--line);padding:clamp(14px,1.7vw,25px);background:var(--paper);border-radius:16px}
+#code{font:14px monospace;color:var(--muted)}#kind{color:var(--gold);font-weight:600}h3{font-size:clamp(17px,1.5vw,21px);line-height:1.5;margin:10px 0 12px}
+#detail,#plan{line-height:1.8;overflow-wrap:anywhere}#target{height:clamp(174px,28vh,340px);margin-bottom:8px;background:#090b0d;border-radius:9px;display:flex;justify-content:center;align-items:center;overflow:auto}
+canvas{max-width:100%;max-height:100%;object-fit:contain}#source{font-size:12px;color:var(--muted)}#detail{margin-top:12px}
+#suggestion{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}#method{font-weight:600;color:var(--ok);margin-bottom:5px}#reason{color:var(--gold)}
+footer{position:sticky;bottom:0;background:var(--ink);padding:16px 0 max(16px,env(safe-area-inset-bottom));margin-top:16px;border-top:1px solid var(--line);justify-content:space-between;z-index:1}
+#message{color:var(--muted);font-size:14px}#message.error{color:#ffaeaa}#message.saved{color:var(--ok)}.choices{flex:0 1 520px}.choices button{flex:1;font-weight:600;min-height:50px}
+.choices button[aria-pressed=true]{color:var(--ink);background:var(--gold);border-color:var(--gold)}
+.choices button:first-child[aria-pressed=true]{background:var(--ok);border-color:var(--ok)}button[aria-pressed=true]::before{content:"✓ ";font-weight:bold}
+[hidden]{display:none!important}#empty{text-align:center;margin:16vh auto}#empty p{margin-bottom:20px}
+@media(max-width:950px){body{padding-inline:20px}#views{grid-template-columns:1fr 1fr;gap:7px}.mount{height:45vw}main{grid-template-columns:minmax(0,1fr) minmax(310px,.84fr)}footer{flex-wrap:wrap}.choices{flex-grow:1}nav{flex-wrap:wrap}#still{max-width:38vw}}
+@media(max-width:740px){body{padding:0 13px 4px;font-size:14px}header{height:60px}h1{font-size:20px}.mark{gap:7px}.mark svg{width:24px}.mark span{display:none}#count{font-size:12px}header .toolbar{gap:7px}#export{padding:6px 9px;min-height:38px}
+main{display:block}nav{gap:9px;padding:12px 0}.toolbar{gap:6px}#filters{width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(85px,.8fr) minmax(85px,.8fr)}#still,select{max-width:100%;width:100%;padding-inline:6px;font-size:13px}
+#steps{width:100%;justify-content:space-between}#views{grid-template-columns:1.25fr 1fr;gap:8px}.mount{height:min(72vw,400px)}
+article{margin-top:14px}#summary{min-height:0;margin-bottom:8px}h3{font-size:17px}footer{padding-top:8px;gap:6px;box-shadow:0 -6px 12px #10131690}
+#message{font-size:12px}.choices{gap:7px}.choices button{font-size:14px;padding:10px 1px;min-height:46px}#target{height:220px}#filename{font-size:11px}}
+#target{height:auto;min-height:150px}
+@media(min-width:951px){.mount{height:clamp(350px,calc(100vh - 446px),680px)}#summary{min-height:0}#detail,#plan{font-size:14px}article{padding:20px}}
+@media(max-width:740px){figcaption{font-size:11px;white-space:nowrap}#steps{gap:5px;width:auto;margin:auto}#prev,#next{width:43px}#message{width:100%}footer{margin-top:10px}#target{min-height:100px}}
+@media(max-width:360px){figcaption{font-size:10px}.mark svg{display:none}.mark h1{font-size:17px}#export{font-size:12px;padding-inline:5px}#count{font-size:11px}}
+</style>
+<header>
+ <div class="mark"><svg viewBox="0 0 34 40" aria-hidden="true"><path d="M6 29c-2-7 16-9 12-16S10 5 16 2M14 32c-3-6 19-10 12-20M4 35q13 5 26 0"/></svg><h1>水煙前線</h1><span>スチル選別</span></div>
+ <div class="toolbar"><span id="count"></span><button id="export" hidden>結果を保存</button></div>
+</header>
+<div id="progress"><div id="bar"></div></div>
+<nav aria-label="問題を選ぶ">
+ <div class="toolbar" id="filters">
+  <select id="still" aria-label="スチル"><option value="">全スチル</option></select>
+  <select id="type" aria-label="種類"><option value="">全種類</option></select>
+  <select id="filter" aria-label="選別結果"><option value="">すべて</option><option>未選別</option><option>直す</option><option>直さない</option><option>保留</option></select>
+ </div>
+ <div id="steps" class="toolbar"><button id="prev" aria-label="前の問題">‹</button><span id="position"></span><button id="next" aria-label="次の問題">›</button></div>
+</nav>
+<main hidden>
+ <section>
+  <div id="scene"></div><h2 id="name"></h2><div id="filename"></div><p id="summary"></p>
+  <div id="views">
+   <figure><figcaption>原画全体</figcaption><div class="mount"><img id="art" alt="スチル全体"><p id="missing" hidden>指定先に原画がありません</p></div></figure>
+   <figure><figcaption>ゲーム画面　390 × 844</figcaption><div class="mount"><img id="view" alt="ゲーム内での表示"></div></figure>
+  </div>
+ </section>
+ <article>
+  <div class="row"><span id="kind"></span><span id="code"></span></div>
+  <h3 id="headline"></h3>
+  <div id="target"><canvas aria-label="問題箇所の拡大"></canvas></div>
+  <div id="source"></div><p id="detail"></p>
+  <div id="suggestion"><div id="method"></div><p id="plan"></p><p id="reason"></p></div>
+ </article>
+</main>
+<div id="empty" hidden><p>選択した条件の問題はありません。</p><button id="clear">全件を表示</button></div>
+<footer>
+ <div id="message" role="status">読み込み中…</div>
+ <div class="choices" hidden><button>直す</button><button>直さない</button><button>保留</button></div>
+</footer>
+<script>
+"use strict";
+const data=/*CATALOG*/null;
+if(!data){document.querySelector("#message").textContent="review.py から起動するか、画像同梱の選別版を開いてください。";throw Error("Missing catalog")}
+const $=s=>document.querySelector(s), set=(s,t)=>$(s).textContent=t;
+const all=data.items, key="suien.stills."+data.audit;
+const buttons=[...document.querySelectorAll(".choices button")];
+const box=document.createElement("div");
+box.id="box";
+let state, matches=[], pos=0, busy=false, loaded=false, source, seq=0;
+const localOnly=data.portable;
+let temporary=false;
+if(localOnly){
+ try{localStorage.getItem(key)}catch{temporary=true}
+}
+const current=()=>matches[pos];
+const notice=(text,cls="")=>{set("#message",text);$("#message").className=cls};
+function progress(){
+ const n=Object.keys(state.choices).length;
+ set("#count",n+" / "+all.length+" 件 選別済み");
+ $("#bar").style.width=(100*n/all.length)+"%";
+ $("#export").disabled=busy||!n;
+}
+function controls(){
+ $("#prev").disabled=busy||pos<=0;
+ $("#next").disabled=busy||pos>=matches.length-1;
+ document.querySelectorAll("select").forEach(s=>s.disabled=busy);
+ for(const b of buttons){
+  b.disabled=busy||!loaded;
+  b.setAttribute("aria-pressed",String(state.choices[current()?.id]===b.textContent));
+ }
+ progress();
+}
+function mark(){
+ if(!source||!loaded)return;
+ const w=source.clientWidth,h=source.clientHeight,W=source.naturalWidth,H=source.naturalHeight;
+ const [x,y,cw,ch]=current().box, k=Math.min(w/W,h/H);
+ source.parentElement.append(box);
+ Object.assign(box.style,{left:(w-k*W)/2+x*k+"px",top:(h-k*H)/2+y*k+"px",width:cw*k+"px",height:ch*k+"px"});
+ const canvas=$("canvas"),target=$("#target"),z=Math.min(target.clientWidth/cw,Math.max(222/ch,k*1.65));
+ canvas.style.width=cw*z+"px";canvas.style.height=ch*z+"px";
+}
+new ResizeObserver(mark).observe($("#views"));
+window.addEventListener("resize",mark);
+async function show(reset=false){
+ const request=++seq,i=current();
+ loaded=false;box.remove();source=null;
+ controls();
+ $("main").hidden=$(".choices").hidden=!i;
+ $("#empty").hidden=!!i;
+ set("#position",(i?pos+1:0)+" / "+matches.length);
+ if(reset)window.scrollTo(0,0);
+ if(!i){notice(localOnly?"「結果を保存」で選別データを取り出せます。":"選別結果は自動保存されています。");return}
+ const c=state.choices[i.id];
+ notice(temporary?(c||"未選別")+"　閉じる前に「結果を保存」。":c?"保存済み　"+c:localOnly?"選ぶと端末に記録。最後に「結果を保存」。":"未選別　選ぶと自動で保存します。",c?"saved":"");
+ set("#name",i.name);set("#scene",i.scene);set("#filename",i.file);set("#summary",i.content);
+ set("#kind",i.type);set("#code",i.id);set("#headline",i.title);set("#detail",i.detail);
+ set("#method","修正案　"+i.method);set("#plan",i.plan);set("#reason",i.review?"要検討　"+i.review:"");
+ const art=$("#art"), view=$("#view"),canvas=$("canvas"),inGame=i.source==="screen";
+ canvas.width=canvas.height=1;
+ art.hidden=i.status==="missing";$("#missing").hidden=!art.hidden;
+ if(!art.hidden)art.src=data.media[i.still];else art.removeAttribute("src");
+ view.src=data.media["view-"+i.screen];
+ set("#source",(inGame?"ゲーム画面":"原画")+"の枠内を拡大");
+ try{
+  await Promise.all((art.hidden?[view]:[art,view]).map(img=>img.decode()));
+  if(request!==seq)return;
+  source=inGame?view:art;
+  const [x,y,w,h]=i.box;
+  if(x<0||y<0||w<1||h<1||x+w>source.naturalWidth||y+h>source.naturalHeight)throw Error();
+  canvas.width=w;canvas.height=h;
+  canvas.getContext("2d").drawImage(source,x,y,w,h,0,0,w,h);
+  loaded=true;mark();controls();
+ }catch{if(request===seq)notice("画像を確認できません。再読み込みしてください。","error")}
+}
+function filter(position=0){
+ matches=all.filter(i=>(!$("#still").value||i.still===$("#still").value)
+  &&(!$("#type").value||i.type===$("#type").value)
+  &&(!$("#filter").value||(state.choices[i.id]||"未選別")===$("#filter").value));
+ pos=Math.min(position,Math.max(0,matches.length-1));return show(true);
+}
+async function choose(choice){
+ if(!loaded||busy)return;
+ const id=current().id,previous=state.choices[id]||null;
+ if(choice===previous)return;
+ busy=true;controls();notice("保存中…");
+ try{
+  if(localOnly){
+   const saved=temporary?state:JSON.parse(localStorage.getItem(key))||{audit:data.audit,choices:{}};
+   if((saved.choices[id]||null)!==previous)throw Error();
+   saved.choices[id]=choice;if(!temporary)localStorage.setItem(key,JSON.stringify(saved));state=saved;
+  }else{
+   const reply=await fetch("/choices",{method:"POST",headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({audit:data.audit,id,choice,previous})});
+   if(!reply.ok)throw Error();
+   state=await reply.json();
+  }
+  if($("#filter").value)await filter(pos);
+  else notice((temporary?"一時記録　":"保存済み　")+choice+(localOnly?"　最後に「結果を保存」。":""),"saved");
+ }catch{notice("保存できません。別タブの更新や保存先を確認し、再読み込みしてください。","error")}
+ finally{busy=false;controls()}
+}
+async function init(){
+ state=localOnly?(temporary?null:JSON.parse(localStorage.getItem(key)))||{audit:data.audit,choices:{}}:await (await fetch("/choices")).json();
+ if(state.audit!==data.audit)throw Error();
+ for(const [id,title] of new Map(all.map(i=>[i.still,i.name])))$("#still").add(new Option(title,id));
+ for(const t of new Set(all.map(i=>i.type)))$("#type").add(new Option(t,t));
+ document.querySelectorAll("select").forEach(s=>s.onchange=()=>filter());
+ $("#clear").onclick=()=>{document.querySelectorAll("select").forEach(s=>s.value="");filter()};
+ $("#next").onclick=()=>{pos++;show(true)};$("#prev").onclick=()=>{pos--;show(true)};
+ buttons.forEach(b=>b.onclick=()=>choose(b.textContent));
+ $("#export").hidden=!localOnly;
+ $("#export").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}));
+  a.download="水煙前線-選別結果.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+ };
+ const start=all.findIndex(i=>!state.choices[i.id]);
+ await filter(start<0?0:start);
+}
+init().catch(()=>notice("選別結果を読み込めません。保存が許可されたブラウザで開いてください。","error"));
+</script>
+</html>

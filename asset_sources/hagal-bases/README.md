@@ -56,6 +56,20 @@ blender --background asset_sources/hagal-bases/hagal-bases.blend \
   --python asset_sources/hagal-bases/build-heat-management.py -- /tmp/craft-hmd
 ```
 
+### タヌキッシュ系の持ち手
+
+本編の持ち手は `tanukish-grip.blend` のC案を使います。通常版は原色、ビッグは琥珀色、金環は深い藍色です。輪郭はラティス、通常色はマテリアルの「地色」と「先端」、上位色は `render-tanukish-grip.py` の `PALETTES` で調整します。
+
+装備・装着見本・提供の正面と俯瞰を作り直すときは、共通原型の書き出し後に持ち手だけを合成します。入力には差し替え前の画像を使います。初回の原画はコミット `b3a0e6494163` の `remake/img/shop/equipment-v2/`、`remake/img/ui/served/`、`remake/img/ui/making/`、`assets/ui/making/` 配下の該当画像です。Git LFS の実体を同じディレクトリ構成で用意してください。
+
+```sh
+# Blender 4.3、ImageMagick 7。第1引数は入力ルート、第2引数は別の出力先。
+blender -b asset_sources/hagal-bases/tanukish-grip.blend \
+  --python-exit-code 1 -P asset_sources/hagal-bases/render-tanukish-grip.py -- original output
+```
+
+出力先の `grips/` に透過レイヤー、`assets/` と `remake/` に合成画像ができます。本体・器・炭の色を保つため、各画像の元の画素を使い、WebP は可逆圧縮で保存します。
+
 ## 大会台・炭・店の機材
 
 - シーン14と15はショップ・装備・くじに使う上位HMDです。ビッグタヌキッシュは金色の胴に七宝と菱形の象嵌、ロートスプラスは青い金属に金縁を組み合わせています。初期のロートスとシリコンボウルには使い込んだ擦れがあります。

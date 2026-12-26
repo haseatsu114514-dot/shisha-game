@@ -1,8 +1,13 @@
 /* 撃破記念の一枚。上はカードと絵柄のタブ、下は持ち帰りと次の行き先。 */
 #versus section.sv-card {
+  /* 黒帯で確保できない分だけ、縮小前の座標に戻して空ける。 */
+  --card-top: calc((env(safe-area-inset-top, 0px) - var(--sv-offset)) / var(--sv-scale));
+  --card-bottom: calc((env(safe-area-inset-bottom, 0px) - var(--sv-offset)) / var(--sv-scale));
+  --card-key: calc(44px / var(--sv-scale, 1));
+  --card-label: calc(12px / var(--sv-scale, 1));
   gap: 1.65cqh;
   --foil: var(--yellow);
-  padding: max(env(safe-area-inset-top), 1.6cqh) 5cqw 0;
+  padding: max(var(--card-top), 1.6cqh) 5cqw 0;
   isolation: isolate;
   background: linear-gradient(166deg, transparent 54%, #33135e 54.1% 54.7%, #a35ded 54.8% 55.1%, #441e77 55.2% 58%, #291247 58.1%),
     var(--screentone), var(--burst);
@@ -40,7 +45,7 @@
   display: flex;
   align-items: center;
   color: var(--yellow);
-  font: 900 8.8cqw/1.25 "Suien Title", var(--font);
+  font: 900 min(8.8cqw, calc(13.5cqw - var(--card-label) * 1.25))/1.25 "Suien Title", var(--font);
   white-space: nowrap;
   transform: skew(-8deg) rotate(-4deg);
   text-shadow: .05em .08em #ba2450;
@@ -59,12 +64,12 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 44px;
+  min-height: var(--card-key);
   height: 6.25cqh;
   gap: .24em;
   padding: 0 2.25cqw 0 4.5cqw;
   color: var(--paper);
-  font-size: max(12px, 3.83cqw);
+  font-size: max(var(--card-label), 3.83cqw);
   white-space: nowrap;
   background: linear-gradient(107deg, var(--foil) 14%, var(--night) 14.7%);
   clip-path: polygon(12% 0,100% 0,97% 100%,0 100%);
@@ -84,7 +89,7 @@
   flex-direction: column;
   flex: 1;
   min-height: 0;
-  max-height: calc(96cqw + max(44px, 6.45cqh) + 1.65cqh);
+  max-height: calc(96cqw + max(var(--card-key), 6.45cqh) + 1.65cqh);
   margin-top: auto;
   gap: max(12px, 1.65cqh);
 }
@@ -92,7 +97,7 @@
   flex: 1;
   min-width: 0;
   min-height: 0;
-  max-height: 93cqw;
+  /* 保存通知が出ても絵柄のボタンは動かさず、余白を先に使う。 */
   margin-inline: -1.5cqw;
   position: relative;
   display: grid;
@@ -115,8 +120,8 @@
 #versus .sv-enlarge {
   display: grid;
   place-content: center;
-  height: max(44px, 6.45cqh);
-  width: max(44px, 12cqw);
+  height: max(var(--card-key), 6.45cqh);
+  width: max(var(--card-key), 12cqw);
   color: var(--foil);
   background: #20103b;
   border-bottom: 2px solid #a16de4;
@@ -195,7 +200,7 @@
   align-items: center;
   justify-content: center;
   gap: .35em;
-  min-height: 44px;
+  min-height: var(--card-key);
   letter-spacing: 0;
 }
 .sv-designs {
@@ -205,7 +210,7 @@
 #versus .sv-designs button {
   position: relative;
   isolation: isolate;
-  font-size: max(15px, 4.4cqw);
+  font-size: max(var(--card-label), 4.4cqw);
   height: 6.45cqh;
 }
 .sv-designs button::before {
@@ -248,8 +253,8 @@
   text-wrap: balance;
 }
 #versus .sv-card [role="status"] {
-  position: absolute;
-  inset: auto 2% 2%;
+  flex: none;
+  font-size: max(var(--card-label), 3.75cqw);
   background: #211236f5;
   color: var(--paper);
   min-height: 44px;
@@ -261,7 +266,7 @@
 #versus .sv-card [role="status"] a {
   margin-left: .9em;
   color: var(--yellow);
-  line-height: 44px;
+  line-height: var(--card-key);
 }
 .sv-export {
   margin-top: auto;
@@ -270,27 +275,30 @@
   filter: drop-shadow(0 3px var(--night));
 }
 #versus :is(.sv-export, .sv-copy-panel) .sv-go::after { content: none; }
-#versus .sv-export .sv-back { font-size: max(16px, 4.65cqw); background: var(--paper); }
+#versus .sv-export .sv-back { font-size: max(var(--card-label), 4.65cqw); background: var(--paper); }
 #versus .sv-export .sv-copy {
   grid-column: 1 / -1;
   color: #f5e3ff;
-  font-size: max(13px,3.85cqw);
+  font-size: max(var(--card-label),3.85cqw);
 }
 .sv-card-tools {
+  grid: auto / auto-flow minmax(var(--card-key), auto);
   margin-top: auto;
   margin-inline: -5cqw;
-  padding: .6cqh 0 max(.8cqh, env(safe-area-inset-bottom));
+  padding: .6cqh 0 max(.8cqh, var(--card-bottom));
   background: #1a0c30;
   border-top: 2px solid #9765e0;
 }
 #versus .sv-card .sv-card-tools button {
   flex-direction: column;
-  font-size: clamp(12px,4cqw,18px);
+  font-size: max(var(--card-label),4cqw);
   gap: .2em;
   padding-block: .45cqh;
 }
 #versus .sv-card .sv-card-tools button + button { border-left: 1px solid #785599; }
 .sv-card-tools svg, .sv-replay-promo small { color: var(--yellow); }
+/* 勝った直後は、まだ見ていないスタッフロールを知らせる。共有のボタンほどは目立たせない。 */
+#versus .sv-card-ending[data-new] { color: var(--yellow); background: linear-gradient(transparent, #8a4bd873); }
 .sv-reset, .sv-copy-panel, .sv-record {
   z-index: 2;
   display: grid;
@@ -493,7 +501,7 @@
   user-select: text;
 }
 @container versus (height < 680px) {
-  #versus section.sv-card { gap: .65cqh; padding-top: max(env(safe-area-inset-top), 1cqh); }
+  #versus section.sv-card { gap: .65cqh; padding-top: max(var(--card-top), 1cqh); }
   .sv-card header { margin-bottom: 4px; padding-block: 0; }
   .sv-card-tools { padding-top: .35cqh; }
   .sv-album { gap: 10px; }

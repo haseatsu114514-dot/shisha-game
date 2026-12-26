@@ -18,7 +18,7 @@ function headerArt(pane, tab) {
       strip.append(flavorPackageArt(leaf.dataset.test.slice(prefix.length), 36));
     }
     if (!strip.childElementCount) {
-      for (const group of pane.querySelectorAll("img.s-dm-group-art")) strip.append(el("img", { src: group.src, alt: "" }));
+      for (const group of [...pane.querySelectorAll("img.s-dm-group-art")].slice(0, 3)) strip.append(el("img", { src: group.src, alt: "" }));
     }
   } else if (tab === "status") {
     strip.append(el("i.vt-ember-portrait"));

@@ -30,7 +30,7 @@ export const WATER_LESSON_LINES = Object.freeze([
  * 抽選・採点・通常練習には影響させず、既存の「?」ガイドを再利用する。
  */
 export const TUTORIAL_STEP_HELP = Object.freeze({
-  lightWater: { detail: "スミ「今回は「軽い」だ。水面が下の黄色い点線に届いたら、指を離して決定だ」" },
+  lightWater: { detail: "スミ「「軽い」が光るまで「注ぐ」を長押し。指を離して決定だ」" },
   water: { brief: "吸い感を見て、狙った水位で離す",
     detail: `スミ「${WATER_LESSON_LINES.join("。")}」` },
   mix: { brief: "葉を選び、＋と−で量を調整。長押しもできる", detail: "スミ「配合は葉の組み合わせと量だ。ダブルアップル9g、ミント3gを試せ」" },

@@ -1,5 +1,5 @@
 import { notifyMastery, notifyPracticeLemon } from "../core/mastery-notice.js";
-import { gainFlavorExperience, masteryDay } from "../core/flavor-mastery.js";
+import { gainFlavorExperience, gainPracticeMastery, masteryDay } from "../core/flavor-mastery.js";
 import { DB } from "../core/data.js";
 // 日常で一台を通して作り、提供後の調整も実際に練習する。
 import { newSession, openBench, waitBenchReady } from "./session.js";
@@ -31,20 +31,20 @@ function practiceCareReview(cs, round) {
 }
 
 // 日常の一台勝負と水煙VSが同じ手順で提供する。調整・練習の記録は呼び出し側だけで行う。
-export async function makeToServing(cs, { adjustments = false, checkCurrent = () => {}, onStep, review } = {}) {
+export async function makeToServing(cs, { adjustments = false, checkCurrent = () => {}, onStep, review, signal } = {}) {
   openBench(cs, { steps: adjustments ? CRAFT_STEPS : CRAFT_STEPS.filter(([id]) => !id.startsWith("care")) });
   await waitBenchReady(cs);
   checkCurrent();
   await stepSetup(cs);
   checkCurrent();
-  await stepWater(cs);
+  await stepWater(cs, signal);
   checkCurrent();
-  const confirmed = await stepMix(cs);
+  const confirmed = await stepMix(cs, signal);
   checkCurrent();
   if (confirmed === false) return false;
   if (cs.practiceSpent) notifyPracticeLemon(state, cs.practiceSpent.own);
   onStep?.("mix", cs);
-  await stepPack(cs);
+  await stepPack(cs, signal);
   checkCurrent();
   await runHoles(cs);
   checkCurrent();
@@ -106,9 +106,11 @@ export async function runFullPractice({ coached = false, adjustments = true, kin
   if (cs.pullDone && !state.flags[key] && !coached && !battleMatch) {
     const own = Object.values(cs.practiceSpent?.own || {}).reduce((a, b) => a + b, 0);
     const total = Object.values(cs.mix).reduce((a, b) => a + b, 0);
-    const before = { ...state.flavorMastery };
-    const gains = gainFlavorExperience(state, cs.mix, staffPractice ? 2 + 4 * own / Math.max(1, total) : 2, DB.flavorById);
-    cs.masteryGained = gains.some(({ id }) => state.flavorMastery[id] > (before[id] || 0));
+    const budget = staffPractice ? 2 + 4 * own / Math.max(1, total) : 2;
+    // 第2章の基礎・中間の確認でもまかないの葉を使う。チャイの対象は自主練習（苺の試作を含む）だけ。
+    const gain = staffPractice && kind === "self" ? gainPracticeMastery : gainFlavorExperience;
+    const gains = gain(state, cs.mix, budget, DB.flavorById);
+    cs.masteryGained = gains.some(({ delta }) => delta > 0);
     notifyMastery(gains, cs.mix);
     state.flags[key] = true;
   }

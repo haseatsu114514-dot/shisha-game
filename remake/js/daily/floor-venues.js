@@ -438,6 +438,9 @@ export const FLOOR_VENUES = Object.freeze({
       coalPerLast: 4,
       tendFrom: 0.35,
       drink: 47,
+      mixPreference: freezeObj({
+        sizes: freezeObj([3]), mood: 8, hint: "東京では3種ミックスが好評",
+      }),
       billGrace: 17,
       sightAt: 1, // 2回目から客の様子を読んで応える
       mood: freezeObj({
@@ -507,6 +510,10 @@ export const FLOOR_VENUES = Object.freeze({
       }),
       richWantBonus: 6, // VIP・語らい組に3種ミックスが合うと大きく加点
       richSingleCut: 8, // VIP・語らい組に単品を出すと減点
+      mixPreference: freezeObj({
+        sizes: freezeObj([1, 2]), mood: 8, hint: "現地の常連は1〜2種、VIP・語らい組は3種",
+        guests: freezeObj(["local_regular", "souq_shopper", "noor", "sheikh"]),
+      }),
       keenCut: freezeObj({ best: 0, good: 10, fair: 9, none: 8 }),
     }),
     introHints: freezeObj([

@@ -38,6 +38,27 @@
   width: 115%; left: -7.5%; top: 4%; max-width: none;
   filter: drop-shadow(0 4cqi 3cqi #010513cc) drop-shadow(0 0 1.8cqi #fff2b473);
 }
+/* 同じ絵を使う札も、手札で並んだときに氷の結晶と炭の残り火で見分けられるようにする。 */
+.jewel[data-art="ice_mint"] .carton {
+  background: radial-gradient(ellipse at 50% 47%, #b1fbff, #12779e 55%, #032142 87%);
+}
+.jewel[data-art="ice_mint"] .carton img {
+  filter: hue-rotate(66deg) brightness(1.23) drop-shadow(0 0 3cqi #d3ffff);
+}
+.jewel[data-art="ice_mint"] .carton::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, #eaffff 22%, #89efffb8 57%, transparent 83%);
+  clip-path: polygon(0 85%, 0 46%, 11% 63%, 3% 31%, 16% 42%, 22% 65%, 25% 55%, 34% 85%,
+    66% 85%, 81% 55%, 80% 69%, 86% 36%, 99% 20%, 91% 60%, 100% 46%, 100% 85%);
+}
+.jewel[data-art="residual_heat"] .note {
+  filter: saturate(.58) hue-rotate(-33deg);
+  transform: scaleX(-1);
+}
+.jewel[data-art="residual_heat"] .note::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(#14264d99, transparent 67%), radial-gradient(ellipse at 50% 82%, #ffb455cd, transparent 42%);
+}
 .jewel .print:has(.carton)::after {
   background: linear-gradient(transparent 58%,#060f1b8a 68%,#080a17 81%,transparent 98%);
 }

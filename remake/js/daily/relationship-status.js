@@ -71,6 +71,9 @@ function finaleHint(id) {
   if (id === "minto" && !(state.flags._minto_identity_revealed && state.flags._minto_name_known)) {
     return "LIMEの私的な約束で、仕事を離れた彼女と話そう。";
   }
+  if (id === "rio" && state.chapter === 1 && state.story?.rio === 4) {
+    return "配合は任意。ローズとライチはDr.fookahの1階で買える。話の続きは夜の2階で。";
+  }
   return "まだ聞いていない話を進めよう。個別の交流が揃うと、特別なイベントへ。";
 }
 
@@ -88,7 +91,7 @@ export function recentMemoryEcho(id) {
 function appointment(id) {
   const pending = state.pendingInvite;
   if (pending?.sender === id && (pending.day ?? state.day) === state.day)
-    return pending.afterClose ? "今夜、仕事のあとに会う約束をしている。" : pending.slot === 1 ? "今夜、会う約束をしている。" : "今日の昼に会う約束をしている。";
+    return pending.afterClose ? "今夜、閉店後に会う約束をしている。仕事を選ばなくても自動で会いに行く。" : pending.slot === 1 ? "今夜、会う約束をしている。" : "今日の昼に会う約束をしている。";
   if (state.inbox?.some(i => !i.done && i.msg?.sender === id && i.msg.type === "invitation" && i.day === state.day))
     return "今日の誘いが届いている。LIMEで返事をしよう。";
   return "";
@@ -117,9 +120,9 @@ function loverHint(id) {
   if (id === "mashiro") {
     if (here === "tokyo") return mashiroTimeSpentToday(state) && !mashiroMilestonePending()
       ? "今日は一緒に過ごした。また別の日にmukaiで。"
-      : "mukaiの「ましろちゃんと過ごす」で、二人の時間を。";
+      : "mukaiに入ると、二人の時間を過ごせる。";
     // 移動手段は滞在地で違う（ドバイからは飛行機、地元からは配送便）ため、手段を断定しない（#5592）。
-    return state.chapter === 5 ? "東京のmukaiで「ましろちゃんと過ごす」を選べる。" : "東京のmukaiでまた会える。";
+    return state.chapter === 5 ? "東京のmukaiに入ると、二人の時間を過ごせる。" : "東京のmukaiでまた会える。";
   }
   if (id === "noor") {
     if (here === "dubai") return "砂丘に出かけて、二人で過ごそう。";
@@ -189,7 +192,7 @@ export function relationshipStatus(id) {
   if (confessionStatusOpen(id)) {
     const wait = state.finales?.[id]?.waitUntil ?? (!state.flags._confession_due || state.flags._confession_due === id ? state.flags._confession_wait : 0);
     if (id === "mashiro") return summary("romance", "告白を選べる", state.chapter === 5
-      ? "東京のmukaiで「ましろちゃんと話す」と、休日にましろの部屋でお茶をする日へ。"
+      ? "東京のmukaiで話すと、休日にましろの部屋でお茶をする日へ。"
       : "寄り道から、休日にましろの部屋でお茶をする日へ。");
     if (id === "noor") {
       // 修羅場が未解決の間は砂丘の招待が無効（ch4-desert-progress.js の noorConfessionWaiting）で告白へ進めない。

@@ -1,11 +1,10 @@
 import { feel, panelFor, supports, tasteCurve } from "./ichidai-panel.js";
 // 一台勝負。熱は各自の台で管理し、act で札と一緒に確定する。勝敗は5組の合計点で決める。
-import { CARDS, COMMON, LEADERS, SUITS } from "./ichidai-cards.js";
+import { CARDS, COMMON, LEADERS, SUITS, cardFamily, deckFor } from "./ichidai-cards.js";
 export { CARDS, COMMON, LEADERS, SUITS };
 export const ROUND_LIMIT = 5, HAND_LIMIT = 4;
 const clamp = t => Math.min(7, Math.max(1, t));
 const inside = (t, band) => band.lo <= t && t <= band.hi;
-const deckFor = id => [...COMMON, ...LEADERS[id].extras];
 
 function shuffle(list, random) {
   for (let i = list.length - 1; i > 0; i--) {
@@ -33,8 +32,8 @@ function orders(random, demo) {
   return queue;
 }
 
-function deal(id, random, initial) {
-  const deck = shuffle(deckFor(id), random);
+function deal(id, trick, random, initial) {
+  const deck = shuffle(deckFor(id, trick), random);
   // 通常の初手には必ず本人の札を含め、残りは異なる3種。指定配札も同じ20枚から引く。
   const hand = (initial || [id]).map(key => {
     const i = deck.indexOf(key);
@@ -42,14 +41,14 @@ function deal(id, random, initial) {
     return deck.splice(i, 1)[0];
   });
   while (hand.length < HAND_LIMIT) {
-    const i = deck.findIndex(key => !hand.includes(key));
+    const i = deck.findIndex(key => !hand.some(held => cardFamily(held) === cardFamily(key)));
     hand.push(deck.splice(i, 1)[0]);
   }
   if (!initial) shuffle(hand, random);
   return { id, hand, deck, heat: 4, total: 0, plays: [], score: 0 };
 }
 
-export function createMatch({ recipes, panel, hero = "hajime", foe = "adam", level = 1, seed = Math.random() * 2 ** 32 } = {}) {
+export function createMatch({ recipes, panel, tricks = [], hero = "hajime", foe = "adam", level = 1, seed = Math.random() * 2 ** 32 } = {}) {
   let rng = seed >>> 0;
   const random = n => {
     rng = (Math.imul(1664525, rng) + 1013904223) >>> 0;
@@ -59,8 +58,8 @@ export function createMatch({ recipes, panel, hero = "hajime", foe = "adam", lev
   if (!Object.hasOwn(LEADERS, foe)) foe = "adam";
   const demo = rng === 5;
   const players = [
-    deal(hero, random, demo && hero === "hajime" && ["minto", "mint", "double_apple", "hajime"]),
-    deal(foe, random, demo && foe === "adam" && ["mint", "tsumugi", "adam", "peach"]),
+    deal(hero, tricks[0], random, demo && hero === "hajime" && ["minto", "mint", "double_apple", "hajime"]),
+    deal(foe, tricks[1], random, demo && foe === "adam" && ["mint", "tsumugi", "adam", "peach"]),
   ];
   if (recipes) panel ??= panelFor(() => random(65536)/65536);
   if (recipes) players.forEach((p,i) => {
@@ -151,7 +150,7 @@ function score(order, heat, card, previous, recipe, target, side, from) {
   const pair = pairing(CARDS[previous?.id], card);
   const result = { id:card.id, heat, after, base, suit, finish, pair, points: base + suit + finish + pair };
   if (recipe) {
-    result.opening = Number(!previous && order.opener === side && recipe.mix.includes(card.id));
+    result.opening = Number(!previous && order.opener === side && recipe.mix.includes(card.leaf));
     result.echo = previous && after === target ? 2 : 0;
     result.taste = previous ? order.taste[side][after-1] : 0;
     result.draw = previous && feel(after) === order.judge.feel ? 2 : 0;
@@ -236,6 +235,16 @@ function forecast(g, move, report, target) {
   return sameOrder ? best : best * .2;
 }
 
+// 強敵の後攻は、公開された相手の熱から各温度へ届く「札とつまみ」の組数を目安にする。
+// 全札共通の早見表。通常の±1だけを数え、手札に依存する救済は予測しない。
+const echoRoutes = Array.from({ length: 8 }, (_, heat) => {
+  const count = Array(8).fill(0);
+  for (const c of Object.values(CARDS)) {
+    for (let t = Math.max(c.lo,heat-1); t <= Math.min(c.hi,heat+1); t++) count[landing(t,c)]++;
+  }
+  return count;
+});
+
 // 1枚目の着地を選ぶ際、相手が注文・吸い感・追熱をまとめて取れる熱を避ける。
 // 相手の手札や次の補充は読まない。技で封じればリスクは消える。
 function exposure(g, r) {
@@ -243,6 +252,10 @@ function exposure(g, r) {
   if (blocksEcho(CARDS[r.id], rival.recipe)) return 0;
   const o = g.orders[g.round-1];
   const fit = Number(inside(r.after,o)) + Number(feel(r.after) === o.judge.feel);
+  if (g.level === 2 && rival.plays.length) {
+    const reach = Math.min(1, echoRoutes[rival.heat][r.after] / 5);
+    return reach * (.5 + .35*fit);
+  }
   const close = Math.abs(r.after - rival.heat) <= 2;
   return .15 + .35*fit + (close ? .25 : 0);
 }

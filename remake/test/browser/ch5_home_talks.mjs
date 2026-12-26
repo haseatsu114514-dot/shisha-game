@@ -62,10 +62,11 @@ async function seed(page, { level = 1, region = "home", met = {}, read = {}, aff
 }
 
 await suite("ch5-home-talks", async check => {
-  for (const mode of ["customer", "work"]) await check(`vertical-mukai-${mode}`, async page => {
+  for (const mode of ["customer", "work", "cat"]) await check(`vertical-mukai-${mode}`, async page => {
     await seed(page, { region: "tokyo", met: { mukai_master: true, mashiro: true },
       flags: { _ch5_tokyo_van: true, _ch5_tokyo_attic: true, _vertical_map_tutorial_done: true, _award_tutorial: 4,
-        _intro_ch5_catering_business: true, _intro_sumi: true, _intro_mashiro: true, _intro_mukai_master: true } });
+        _intro_ch5_catering_business: true, _intro_sumi: true, _intro_mashiro: true, _intro_mukai_master: true,
+        ...(mode === "cat" ? { _ch3_outings: { tetsuko: 5 }, _tetsuko_name_known: true } : {}) } });
     await pickMapPin(page, "ch5_tokyo_mukai");
     await page.locator(dt("vt-work")).waitFor();
     if (mode === "work") {
@@ -76,16 +77,28 @@ await suite("ch5-home-talks", async check => {
       return;
     }
     const before = await get(page);
+    if (mode === "cat") {
+      // 札の「てつこに会う」は行動も時間も使わず、来店にも数えない。その日のうちに客として入れる。
+      await page.evaluate(() => localStorage.setItem("suien_activity_tutorial_tetsuko_time_portrait", "1"));
+      await page.locator(dt("vt-shop-side")).tap();
+      await page.locator(dt("tetsuko-start")).tap();
+      await page.locator(dt("tetsuko-time-back")).tap();
+      await page.locator(dt("tetsuko-quit-confirm")).tap();
+      await pickMapPin(page, "ch5_tokyo_mukai");
+      const after = await get(page);
+      assert.deepEqual([after.day, after.slot, after.money, after.visitedDay.ch5_tokyo_mukai, after.flags._tetsuko_time.playedDay],
+        [before.day, 0, before.money, undefined, before.day], "てつこに会っても行動は残り、今日の分は済む");
+      assert.equal(await page.locator(dt("vt-shop-side")).isVisible(), false, "会うのは一日一回");
+      assert.equal(await page.locator(dt("vt-a")).isEnabled(), true, "客として入れる");
+      return;
+    }
     await page.locator(dt("vt-a")).tap();
-    await page.locator(dt("vt-tokyo-mukai-seat")).waitFor();
-    assert(await page.locator(dt("vt-tokyo-mukai-friend")).isVisible(), "ましろとの会話は残る");
-    assert.equal(await page.locator(dt("vt-tokyo-mukai-shift")).count(), 0);
-    await page.locator(dt("vt-tokyo-mukai-seat")).tap();
+    // 店では選ばせず、そのままましろと話す（2026-12-26 オーナー）。次に出るのは帰りの裏口だけ
     await page.locator(dt("vt-tokyo-tetsuko-no")).tap();
     await page.locator(dt("vt-pin-ch5_tokyo_mukai")).waitFor();
     const after = await get(page);
-    assert.deepEqual([after.slot, after.money, after.flags._mukai_shift_day, after.flags._ch5_tokyo_talks?.ch5_tokyo_mukai],
-      [1, before.money, undefined, undefined], "客席は1行動。勤務の導入会話と日当を進めない");
+    assert.deepEqual([after.slot, after.money, after.flags._mukai_shift_day, after.flags._ch5_tokyo_talks],
+      [1, before.money, undefined, { ch5_tokyo_mashiro: 1 }], "客としての入店は、ましろと話して1行動。勤務の導入会話と日当を進めない");
   }, { pageEntry: new URL("?look=vertical&verticalOnly=1", baseURL).href, pageReadySelector: dt("vt-title-new"),
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
