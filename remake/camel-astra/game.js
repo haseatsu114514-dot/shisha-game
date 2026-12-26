@@ -254,12 +254,44 @@ export function mountRace(host, options = {}) {
     const difference = margin < 0.005 ? "鼻差" : margin.toFixed(2) + " m 差";
     return (s.won ? "2着の" : "先頭の") + other.name + "と " + difference;
   }
-  function showRecord(stats) {
-    $(".show-order").setAttribute("aria-pressed", String(!stats));
-    $(".show-stats").setAttribute("aria-pressed", String(stats));
-    $(".order").hidden = stats;
-    $(".stats").hidden = !stats;
-    set($(".result-note"), stats || !award ? marginText() : award);
+  function showRecord(tab) {
+    for (const name of ["order", "stats", "review"]) {
+      $(".show-" + name).setAttribute("aria-pressed", String(tab === name));
+      $("." + name).hidden = tab !== name;
+    }
+    set($(".result-note"), tab === "order" && award ? award : marginText());
+  }
+
+  function advice() {
+    const lastTurn = s.splits[2];
+    if (s.won) {
+      if (lastTurn.rank > 1) return "最後の直線で" + (lastTurn.rank - 1) + "頭抜いたな。……悪くない。";
+      if (!s.miss && !s.badCalls) return "呼ぶたびに耳が動いてたぞ。……悪くない。";
+      if (s.margin < 1) return "鼻先ひとつでも勝ちは勝ちだ。水をやってこい。";
+      if (s.duelWins) return "並ばれても慌てなかったな。……悪くない。";
+      return "お前の声を覚えたようだな。帰りも呼んでみろ。";
+    }
+    if (s.spam) return "そう何度も呼ぶな。輪が重なる時に、一度だ。";
+    if (s.earlyMiss > s.miss / 2) return "声が早い。白い輪が背中の輪に重なるまで待て。";
+    if (s.miss > s.good + s.perfect) return "まずはムチを置け。輪が重なるたびに呼んでやれ。";
+    if (s.emptyWhip > 1) return "息が切れたらムチを離せ。その方が早く息が戻る。";
+    if (lastTurn.stamina < 20) return "直線の手前でもう息が荒い。次はスタミナを残せ。";
+    if (!s.spurtWhip) return "直線まで脚を残せたな。そこでムチを長押しだ。";
+    if (s.duelLosses) return "並んだらムチを押したまま、輪に合わせて呼べ。";
+    if (Math.abs(s.margin) < 1) return "あと一歩だ。次も最後まで声を届けてやれ。";
+    return "声がぴたりと合うと、あいつはもうひと伸びするぞ。";
+  }
+
+  function showReview() {
+    $(".splits").replaceChildren(...s.splits.map(({ marker, rank, stamina }) => {
+      const point = document.createElement("div");
+      point.innerHTML = `<span>${marker} m</span><strong>${rank}<small>位</small></strong>
+        <meter min="0" max="100" low="20" optimum="100" value="${stamina}" aria-label="スタミナ"></meter>
+        <span>スタミナ ${stamina}</span>`;
+      return point;
+    }));
+    $(".advice img").src = assets("../img/ui/face_icons/new/face_khalil.webp");
+    set($(".advice p"), advice());
   }
   function saddlecloth(index) {
     const { number, cloth, edge, fold } = raceBib(index);
@@ -321,7 +353,8 @@ export function mountRace(host, options = {}) {
       s.duelWins + " / " + (s.duelWins + s.duelLosses),
     ];
     all(".stats dd:not(.best)").forEach((el, i) => set(el, values[i]));
-    showRecord(false);
+    showReview();
+    showRecord("order");
     change("result");
   }
 
@@ -376,6 +409,11 @@ export function mountRace(host, options = {}) {
       if (["perfect", "good", "miss"].includes(event)) {
         judge.dataset.grade = event;
         set(judge, event.toUpperCase() + (event === "miss" ? "" : "!"));
+        if (event === "miss") {
+          const hint = document.createElement("small");
+          set(hint, s.lastEarly ? "早い！ ひと呼吸" : "輪が重なる時に！");
+          judge.append(hint);
+        }
         if (s.combo >= 2) {
           const combo = document.createElement("small");
           set(combo, s.combo + " COMBO");
@@ -600,8 +638,9 @@ export function mountRace(host, options = {}) {
   action(".prev", () => select(level - 1));
   action(".next", () => select(level + 1));
   if (!onExit) action(".start", start);
-  action(".show-order", () => showRecord(false));
-  action(".show-stats", () => showRecord(true));
+  action(".show-order", () => showRecord("order"));
+  action(".show-stats", () => showRecord("stats"));
+  action(".show-review", () => showRecord("review"));
   action(".retry", start);
   action(".pause", pause);
   action(".resume", () => change(previous));

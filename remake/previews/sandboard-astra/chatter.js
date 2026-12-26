@@ -97,3 +97,33 @@ export function createChatter() {
   }
   return { reset, event, line, get expression() { return expression; } };
 }
+
+// ゴール後は勝敗だけでなく、直前の一本からの変化や得意技にも反応する。
+export function finishLine(r, delta, previous) {
+  const reply = reaction(r, delta);
+  if (reply[1] !== previous?.[1]) return reply;
+  const naru = r.race.who === "naru";
+  if (!r.race.won) return ["smile", naru ? "今度はどこで仕掛けてくる？" : "次はどこで私を抜くつもり？"];
+  if (r.maxCombo >= 10) return ["surprise", naru ? `${r.maxCombo}コンボ？　よくつないだな！` : `${r.maxCombo}コンボ！　どこまで続くの？`];
+  return ["serious", naru ? "もう一本！　このまま帰れるかよ。" : "ハジメの通ったとこ、次は私が行く！"];
+}
+
+function reaction(r, delta) {
+  const naru = r.race.who === "naru";
+  const { won, gap } = r.race;
+  if (gap <= .3) return won
+    ? ["surprise", naru ? "うっそ、板の先っぽかよ！" : "えっ、私が先だと思ったのに！"]
+    : ["smile", naru ? "ふぅ……今のは危なかったぜ。" : "ふふっ、最後は息、止めてたよ。"];
+  if (delta < 0) return won
+    ? ["surprise", naru ? "また速くなってる！　もう一本だ！" : "また速くなったの？　ずるい！"]
+    : ["serious", naru ? "タイム縮めたな。次も逃げ切るぜ！" : "さっきより速いね。次は危ないかも。"];
+  if (!won) {
+    if (r.falls > r.recoveries) return ["serious", naru ? "転んだらすぐブーストだ！" : "転んだ瞬間にブースト、押してみて！"];
+    if (!r.boosts) return ["normal", naru ? "金色の砂でブースト、試したか？" : "金色の砂でブーストしてみて！"];
+    if (!r.perfect) return ["normal", naru ? "着地は輪が重なるまで待てよ。" : "輪が重なったら、そこで着地だよ。"];
+    return ["smile", naru ? "ははっ、次も先に着くぜ！" : "もう一本行く？　私、まだ滑れるよ！"];
+  }
+  if (r.bestTrick >= 720) return ["surprise", naru ? "二回転まで決めて勝つのかよ！" : "二回転に見とれちゃった！"];
+  if (!r.falls) return ["smile", naru ? "一度も転ばねえんだもんなあ。" : "一回も転ばなかったね、ハジメ！"];
+  return ["serious", naru ? "もう一本だ。次は負けねえ！" : "悔しい！　もう一回、同じ坂で！"];
+}
