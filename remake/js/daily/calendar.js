@@ -1362,7 +1362,6 @@ async function endDay({ returnedToTonari = false } = {}) {
   if (talked || reunion) { delete state.flags._home_tonight; await bannersIdle(); }
   await chapterDef.beforeHomecoming?.();
   const athome = !!state.flags._home_tonight;
-  delete state.flags._home_tonight;
   // 帰り道と家では、店の曲（tonari・ライバル店など）を持ち帰らない。朝の曲と同じ街の曲へ戻す（第5章も家では店の曲にしない）。
   playBgm(state.chapter === 2 ? "bgm_yuzugaya" : state.chapter === 4 ? "bgm_dubai" : "kansetsu_shomei_to_black_coffee");
   if (!athome) {
@@ -1403,6 +1402,8 @@ async function advanceDay() {
   // 寝ると最終日（大会・勝負の日）の朝になる夜か。判定は日が進む前に一度だけ。
   const eveOfFinal = finalEve();
   const wake = () => {
+    // 就寝前の presentNight で保存する夜には在宅の印を残す。再開時に帰り道を作らない。
+    delete state.flags._home_tonight;
     // 大会の朝に発病しても大会日を飛ばさない。その夜は回復せず、不調の残量で本番へ。
     addStamina(exhausted && eveOfFinal && !chapterDef?.departure ? 0 : SLEEP_RECOVERY, { sleep: true });
     state.day += 1;
