@@ -934,6 +934,10 @@ let livePhase = "";
 /** 会場の会話の共通の指定（舞台の背景＋中継の枠）。場面の名前を渡すと、以後の会話の帯にも残る。 */
 function venue(scene = null, extra = {}) {
   if (scene) livePhase = scene;
+  // 最終票は演出より先に確定する。集計を待つ会話で結果を先に見せない。
+  if (state.tournament?.voteAttempt?.result && livePhase !== "結果発表") {
+    return { bg: STAGE, live: { event: "SMOKE CROWN CUP", phase: livePhase }, ...extra };
+  }
   return { bg: STAGE, live: { event: "SMOKE CROWN CUP", phase: livePhase, standings: ch1LiveStandings(state.tournament) }, ...extra };
 }
 /** 合間のアイキャッチ。いまの順位（票が出ている時だけ）を一行添える。 */
