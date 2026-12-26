@@ -73,7 +73,7 @@ export function pairFor(c) {
 export function card(id) {
   const c = CARDS[id];
   const tone = c.delta > 0 ? "warmer" : c.delta < 0 ? "cooler" : "steady";
-  return `<span class="jewel" style="--tone:${colors(id)}">
+  return `<span class="jewel rank-${c.kind}" style="--tone:${colors(id)}">
     <span class="print">${painting(id)}<i class="foil"></i><i class="corners"></i>
       <b class="cname ${c.name.length > 5 ? "long" : ""}">${c.name}</b></span>
     <b class="band">${range(c)}</b><i class="crest">${icon(c.suit)}</i>

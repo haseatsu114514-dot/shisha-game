@@ -1,3 +1,5 @@
+import { names, preference, band } from "./ichidai-counter.js";
+import { matches } from "./ichidai-panel.js";
 import { CARDS, LEADERS, ROUND_LIMIT, heats, preview } from "./ichidai-blend.js";
 import { btn, test, stars, icon, face, art, card, suitMark, label, range } from "./ichidai-artwork.js";
 
@@ -5,8 +7,8 @@ export const who = (g, i) => LEADERS[g.players[i].id].name;
 export const inBand = (c, t) => c.lo <= t && t <= c.hi;
 export const journey = r => (r.from === r.heat ? "" : r.from + " → ") + r.heat + " → " + r.after;
 export function breakdown(r) {
-  return ["基本" + r.base, r.suit && CARDS[r.id].suit + "＋1", r.finish && "仕上げ＋1",
-    r.pair && (r.pair === 2 ? "相性＋2" : "配合＋1")].filter(Boolean).join("　");
+  return ["基本" + r.base, r.suit && CARDS[r.id].suit + "＋1", r.finish && "仕上げ2", r.support && "専属1", r.taste && "味"+r.taste, r.draw && "吸い感2", r.echo && "追熱1",
+    r.pair && (r.pair === 2 ? "相性＋2" : "配合＋1")].filter(Boolean).join(" ");
 }
 export const heatColors = ["", "#84cdff", "#6fd9f5", "#73eacc", "#ffdc85", "#ffb455", "#ff9054", "#ff6a52"];
 const pipes = ["img/ui/scene_props/shisha_c_station.webp", "img/ui/scene_props/shisha_hideaway.webp"];
@@ -29,7 +31,7 @@ function header(g) {
     ${btn("help", "？", "coin", 'aria-label="遊び方"')}
   </header>
   ${btn("order", `<small>ご注文</small>${suitMark(order.suit)}<i>＋1</i>
-    <span>仕上げ <b>熱 ${range(order)}</b></span><i>＋1</i>${icon("next")}`, "request")}`;
+    <span>仕上げ <b>熱 ${range(order)}</b></span><i>＋2</i>${icon("next")}`, "request")}`;
 }
 
 function contestant(g, i) {
@@ -85,7 +87,7 @@ function meter(g, heat, legal, report) {
       <div class="heat-caption">${caption}</div>
       <div class="degree">${heatColors.slice(1).map((color,i) =>
         `<i class="${i+1===heat ? "chosen" : ""} ${i+1===after ? "forecast" : ""} ${inBand(order,i+1) ? "desired" : ""}"
-          style="--tint:${color}">${i+1}</i>`).join("")}</div>
+          data-echo="${g.players[0].plays.length===1 && g.players[1].plays[0]?.after===i+1}" style="--tint:${color}">${i+1}</i>`).join("")}</div>
     </div>
     ${step(1,"warm","加熱","power")}
   </div>`;
@@ -106,20 +108,22 @@ function tip(g, heat, legal, index, r, hints) {
       const match = me.hand.find(id => CARDS[id].partner === first.id || first.partner === id);
       if (match && legal.some(t => inBand(CARDS[match],t))) copy = `「${CARDS[match].name}」と組むと相性＋2点`;
       else if (first.kind !== "trick") copy = "キャストとブレンドを組むと追加点";
-      else copy = "仕上げの熱も合わせると＋1点";
+      else copy = "仕上げの熱も合わせると＋2点";
     }
-    return `<div class="cue" role="status"><strong>あなたの手番　${count}枚目</strong>
+    return `<div class="cue" role="status"><strong>あなたの手番　${count}枚目${count===2 ? "　追熱"+g.players[1].plays[0].after+"で＋1" : ""}</strong>
       ${hints || !any ? `<span>${copy}</span>` : ""}</div>`;
   }
   const c = CARDS[me.hand[index]];
+  const rival = me.plays.length ? g.players[1].plays[0].after : null;
+  const judge = g.orders[g.round-1].judge;
   const reachable = legal.filter(t => inBand(c,t));
   const need = heat < c.lo ? "加熱" : "冷ます";
   const why = !reachable.length ? "この手では適温に届きません" :
     `「${need}」で熱${heat<c.lo ? reachable[0] : reachable.at(-1)}に調整しよう`;
   return `<div class="cue ${r ? "valid" : "invalid"}" role="status" ${test("preview")}
     data-points="${r?.points ?? 0}" data-after="${r?.after ?? ""}">
-    ${btn("inspect", `${suitMark(c.suit)} ${c.name} <small>${label[c.kind]}</small>　適温 ${range(c)} ${icon("next")}`, "inspect")}
-    <span>${r ? breakdown(r) : why}</span></div>`;
+    ${btn("inspect", `${suitMark(c.suit)} ${c.name}　${judge.feel}${rival ? "・追熱"+rival : ""} ${icon("next")}`, "inspect")}
+    <span class="subtotal">${r ? breakdown(r) : why}</span></div>`;
 }
 
 function spread(g, heat, legal, index) {
@@ -141,7 +145,7 @@ function review(g) {
     <h2>合計　${a.total} 対 ${b.total}</h2>
     <p>${standing(g)}${next ? "　残り" + (ROUND_LIMIT-g.round) + "組" : ""}</p>
     ${btn("receipt","得点の内訳を見る " + icon("next"), "receipt")}
-    ${next ? `<div>次の注文　${suitMark(next.suit)}　仕上げ 熱${range(next)}</div>` : ""}
+    ${next ? `<div>次　${suitMark(next.suit)} 熱${range(next)} ・ ${next.judge.feel}</div>` : ""}
     ${btn("next", next ? "次の注文へ" : "結果を見る", "royal broad")}
   </div>`;
 }
@@ -161,8 +165,9 @@ export function board(g, { heat, index, busy, hints, focus }) {
   const playing = !busy && g.turn===0 && !g.review;
   const legal = playing ? heats(g) : [];
   const r = playing && index !== null ? preview(g,{index,heat}) : null;
+  const j = g.orders[g.round-1].judge, recipe = g.players[0].recipe;
   const footer = index === null
-    ? `<span>${stars()} 5組の合計点が高い方の勝ち ${stars()}</span>`
+    ? btn("guest", `${face(recipe.support)}<span>${j.alias}　${j.feel}　${preference(j)}<br>味＋${matches(j,recipe.mix)}　${CARDS[recipe.support].name} 熱${band(recipe.support)} ${g.players[0].plays.some(r=>r.support)?"発動済":"＋1"}</span>${icon("next")}`, "panel-tip")
     : btn("cancel", icon("close"), "coin", 'aria-label="選択を取り消す"') +
       btn("commit", r ? `この札を出す　＋${r.points}点` : "適温外", "royal", r ? "" : "disabled");
   return `<section class="duel" ${test("board")} data-turn="${g.turn}" data-round="${g.round}"
@@ -195,6 +200,7 @@ export function result(g) {
     <h2>${draw ? "引き分け" : win ? "勝利" : "敗北"}</h2>
     <p>全${g.round}組の合計点${draw ? "が同じです" : "　" + Math.abs(a.total-b.total) + "点差"}</p>
     <div class="total">${face(a.id)} あなた <b>${a.total}</b> 対 <b>${b.total}</b> ${who(g,1)} ${face(b.id)}</div>
+    <p class="signature">${names(a.recipe.mix)} ・ ${CARDS[a.recipe.support].name} ＋${a.supportPoints}点</p>
     ${btn("replay", "もう一度勝負", "royal broad")}
     ${btn("home", "タイトルに戻る", "secondary broad")}</div></section>`;
 }

@@ -1,3 +1,5 @@
+import { panelFor, recommend, fits, supports } from "./ichidai-panel.js";
+import { counter, names } from "./ichidai-counter.js";
 // 一台勝負。対戦の状態は卓の中だけに持ち、本編のデータへ書き込まない。
 import { initSideArea } from "../core/side-area.js";
 import { calmFlash } from "../core/transition-kit.js";
@@ -24,6 +26,31 @@ for (const key of ["hero", "foe"]) if (ids.includes(query.get(key))) setup[key] 
 if (setup.hero === setup.foe) setup.foe = ids.find(id => id !== setup.hero);
 if (/^[0-2]$/.test(query.get("level"))) setup.level = +query.get("level");
 if (query.has("seed") && Number.isFinite(+query.get("seed"))) setup.seed = +query.get("seed");
+function prepare() {
+  setup.panel = panelFor();
+  const own = recommend(setup.panel);
+  setup.recipes = [own, recommend(setup.panel, Math.random, own.stock)];
+}
+prepare();
+let order;
+function editOrder(name) {
+  const [action,id] = name.split("-");
+  if (action === "mix") order = {...setup.recipes[0]};
+  if (action === "omit") {
+    order.mix = order.stock.filter(k=>k!==id);
+    if (!fits(order.support,order.mix)) order.support = Object.keys(supports).find(k=>fits(k,order.mix));
+  }
+  if (action === "staff") order.support = id;
+  if (action === "accept") {
+    setup.recipes[0] = order;
+    close();
+    home();
+    return;
+  }
+  const scroll = panel.querySelector(".counter")?.scrollTop ?? 0;
+  modal("一台を仕込む", counter(setup.panel,order));
+  panel.querySelector(".counter").scrollTop = scroll;
+}
 let table, resume, muted = false, hints = true, music = false;
 try { muted = Boolean(JSON.parse(localStorage.getItem("suien_remake_config"))?.mute); } catch { /* 保存不可でも遊べる */ }
 desk.mute(muted);
@@ -81,9 +108,9 @@ function home() {
     <div class="dust"></div>
     <header class="front-top"><b>水煙前線 <small>− EN:CODE −</small></b>${audioKey()}</header>
     <div class="showcase" aria-hidden="true">${fan.map(id => `<div>${card(id)}</div>`).join("")}</div>
-    <div class="mast"><h1>一台勝負</h1><div>${stars()} 5組の合計点が高い方の勝ち ${stars()}</div></div>
+    <div class="mast"><h1>一台勝負</h1><div>${stars()} ${hero.name} 対 ${foe.name}　5組の合計勝負 ${stars()}</div></div>
     <div class="front-foot">
-      ${btn("duelists", `${face(hero.id)} ${hero.name} <i>VS</i> ${foe.name} ${face(foe.id)} ${icon("next")}`, "pairing")}
+      ${btn("mix", `${face(setup.recipes[0].support)} <span>配合と専属を選ぶ ・ ${CARDS[setup.recipes[0].support].name}<br><small>${names(setup.recipes[0].mix)}</small></span> ${icon("next")}`, "pairing")}
       ${btn("menu-quick", `${icon("star")}対戦開始${icon("star")}`, "royal go")}
       <nav>${btn("decks", icon("cards") + "デッキ選択", "secondary")}${btn("help", icon("book") + "遊び方", "secondary")}</nav>
     </div>
@@ -157,7 +184,8 @@ root.addEventListener("click", event => {
   const name = b.dataset.test.slice(5);
   if (name === "audio") { silence(); return; }
   if (!b.closest(".duel")) desk.play("tap");
-  if (name === "close") close();
+  if (/^(mix|omit|staff|accept)(-|$)/.test(name)) editOrder(name);
+  else if (name === "close") close();
   else if (name === "help") {
     modal("遊び方", '<div class="guide-content"></div>');
     guidebook(panel.querySelector(".guide-content"));
@@ -167,7 +195,7 @@ root.addEventListener("click", event => {
     editor(name === "duelists" ? "foe" : "hero");
   } else if (name === "pause") pause();
   else if (name === "hints") { hints = !hints; table?.refresh(); pause(); }
-  else if (name === "resign" || name === "home") { close(); home(); }
+  else if (name === "resign" || name === "home") { close(); prepare(); home(); }
   else if (table) table.click(name);
   else configure(name);
 });

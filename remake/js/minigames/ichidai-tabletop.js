@@ -1,3 +1,5 @@
+import { names, preference, band } from "./ichidai-counter.js";
+import { matches, supports } from "./ichidai-panel.js";
 import { CARDS, createMatch, heats, nextRound, preview, act, choose } from "./ichidai-blend.js";
 import { calmFlash } from "../core/transition-kit.js";
 import { card, detail, face, colors, suitMark, range } from "./ichidai-artwork.js";
@@ -40,7 +42,7 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
   }
   function log(roundOnly) {
     const rows = history.filter(r => !roundOnly || r.round === g.round);
-    const html = rows.map(r => `<p><b>注文 ${r.round}　${who(g,r.side)}　${CARDS[r.id].name}</b><br>
+    const html = rows.map(r => `<p><b>注文 ${r.round} ・ ${g.orders[r.round-1].judge.alias}<br>${who(g,r.side)}　${CARDS[r.id].name}</b><br>
       熱 ${journey(r)}　獲得 ${r.points}点<br>${breakdown(r)}</p>`).join("");
     modal(roundOnly ? "得点の内訳" : "対戦履歴", `<div class="timeline">${html || "まだ札が出ていません"}</div>`);
     if (!roundOnly) {
@@ -78,12 +80,16 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
       return modal(`残りの山札　${me.deck.length}枚`, `<p>適温が低い順</p><div class="timeline">${remaining.map(id =>
         `<p>${suitMark(CARDS[id].suit)}　${range(CARDS[id])}　${CARDS[id].name} ×${me.deck.filter(k => k === id).length}</p>`).join("")}</div>`);
     }
-    if (key === "order") {
+    if (key === "order" || key === "guest") {
       const order = g.orders[g.round-1], next = g.orders[g.round];
-      return modal("今回のご注文", `<div class="timeline"><p>${suitMark(order.suit)} の札を出すと＋1点</p>
-        <p>札を出した直後の熱が ${range(order)} なら＋1点</p>
+      const j = order.judge;
+      return modal("今回のご注文", `<div class="timeline">
+        <p><b>${j.shop} ・ ${j.alias}</b>　${j.feel}　${preference(j)}<br>2枚目の熱が相手の1枚目と同じなら追熱＋1。熱1〜3は軽い、4は普通、5〜7は重い。一致で＋2点。</p>
+        ${g.players.map(({recipe:{mix,support}},i)=>`<p><b>${who(g,i)}　味＋${matches(j,mix)}</b><br>${names(mix)}<br>${CARDS[support].name}「${supports[support][3]}」<br>人物か葉の仕上がりが熱${band(support)}なら各組1回＋1</p>`).join("")}
+        <p>${suitMark(order.suit)} の札を出すと＋1点</p>
+        <p>札を出した直後の熱が ${range(order)} なら＋2点</p>
         <p>1組につき2枚ずつ出します。5組の合計点が高い方が勝ち。同点なら引き分けです。</p>
-        ${next && g.winner === null ? `<p><b>次のご注文</b><br>${suitMark(next.suit)}　仕上げ 熱${range(next)}<br>自分の台の熱と手札は次の注文にも引き継ぎます。</p>` : ""}</div>`);
+        ${next && g.winner === null ? `<p><b>次のご注文　${next.judge.alias}・${next.judge.feel}</b><br>${preference(next.judge)}　味＋${matches(next.judge,me.recipe.mix)}<br>${suitMark(next.suit)}　仕上げ 熱${range(next)}<br>自分の台の熱と手札は次の注文にも引き継ぎます。</p>` : ""}</div>`);
     }
     if (busy || finished) return;
     const [what, side, k] = key.split("-");
@@ -123,11 +129,20 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
     busy = true;
     render();
     if (g.turn && !g.review) {
-      if (!await delay(500)) return;
+      if (!await delay(120)) return;
       if (!await perform(choose(g))) return;
     }
     busy = false;
     render();
+    const last = history.at(-1);
+    if (last) {
+      const seat = g.players[last.side];
+      if (seat.plays.length) {
+        const landed = node("seat-"+last.side+"-"+(seat.plays.length-1));
+        animate(landed.querySelector(".seal"), [{scale:1.55, color:"#fff"},{scale:1}],360);
+        animate(node("score-"+last.side), [{color:"#ffde88",scale:1.28},{scale:1}],360);
+      }
+    }
     if (g.review) {
       const win = g.review.winner;
       desk.play(win === 0 ? "skill" : "turn");
@@ -155,11 +170,11 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
       const a = { x:root.clientWidth*.5-to.x, y:root.clientHeight*.34-to.y };
       const mid = `translate(${a.x}px,${a.y}px) scale(1.42)`;
       animate(el,[{opacity:0,transform:`translate(${from.x-to.x}px,${from.y-to.y}px) scale(.55)`},
-        {opacity:1,transform:mid,offset:.26},{transform:mid,offset:.68},{transform:"none"}],970);
+        {opacity:1,transform:mid,offset:.26},{transform:mid,offset:.68},{transform:"none"}],460);
     } else {
-      animate(el,[{transform:`translate(${from.x-to.x}px,${from.y-to.y}px) rotate(-6deg)`},{transform:"none"}],325);
+      animate(el,[{transform:`translate(${from.x-to.x}px,${from.y-to.y}px) rotate(-6deg)`},{transform:"none"}],240);
     }
-    if (!await delay(r.side ? 970 : 325)) return false;
+    if (!await delay(r.side ? 460 : 240)) return false;
     el.remove();
     act(g,move);
     history.push({...r, round:g.round});
@@ -167,6 +182,10 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
     focus = null;
     render();
     desk.play(r.pair ? "mix" : "play");
+    if (r.support || r.draw || r.taste || r.echo) {
+      desk.play("skill");
+      animate(node(slot), [{filter:"brightness(1.8)"},{filter:"none"}],380);
+    }
     smoke.trail(to.x,to.y,hook.x,hook.y,colors(r.id));
     smoke.haze(hook.x,hook.y,colors(r.id));
     smoke.burst(to.x,to.y,heatColors[r.after],r.pair ? 1.35 : .72);
@@ -177,10 +196,9 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
     if (r.pair === 2 && !reduced) {
       const line = p.plays.map(x => CARDS[x.id].name).join(" × ");
       const banner = layer("pair-bonus", `${face(p.id)}<span><small>相性抜群　＋2点</small>${line}</span>`);
-      if (!await delay(1030)) return false;
-      banner.remove();
+      setTimeout(() => banner.remove(), 590);
     }
-    return r.side && !g.review ? true : delay(330);
+    return true;
   }
   function begin() {
     if (!intro || signal.aborted) return;

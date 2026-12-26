@@ -77,10 +77,11 @@ function heat(host) {
       `<span class="${n >= c.lo && n <= c.hi ? "safe" : ""} ${n === current ? "now" : ""}">${n}</span>`).join("");
     let result = `<b>熱${before} は適温の外</b>「冷ます」で熱3に合わせよう。`;
     if (report) {
-      const { after, points, base, suit, finish } = report;
+      const { after, base, suit } = report;
+      const finish = report.finish * 2, points = base + suit + finish;
       result = played
         ? `<b>${points}点！　次の自分の番は熱${after}から</b>基本${base} ＋ 系統${suit} ＋ 仕上げ${finish}`
-        : `<b>出す前 ${before} → 仕上げ ${after}</b>${finish ? "注文の範囲に入るので ＋1点" : "仕上げを2〜3にすると ＋1点"}`;
+        : `<b>出す前 ${before} → 仕上げ ${after}</b>${finish ? "注文の範囲に入るので ＋2点" : "仕上げを2〜3にすると ＋2点"}`;
     }
     host.querySelector(".gb-report").innerHTML = result;
     play.disabled = !report;
@@ -96,9 +97,11 @@ function points(host) {
   const blends = Object.values(CARDS).filter(c => c.partner);
   const options = ["mint", "vanilla", "ice_hose"];
   host.innerHTML = `<h3>札を出すたびに合計点が増える</h3>
+    <p>「配合と専属を選ぶ」で棚の3種から2種を等量配合。専属は各組1回、人物か葉の変化後の熱が専属の範囲なら＋1。</p>
+    <p>自分の2枚目を相手の1枚目と同じ熱に仕上げると追熱＋1。2枚目で常連が審査。熱1〜3は軽い、4は普通、5〜7は重い。一致＋2。味は◎2・○1・他0・×−2を葉ごとに平均し、2種の平均が1以上で＋2、0超1未満で＋1。</p>
     <p><b>基本点</b>　キャスト・ブレンドは1点、技は2点。</p>
     <p><b>系統 ＋1点</b>　札の右上と注文のマークが同じ。</p>
-    <p><b>仕上げ ＋1点</b>　札を出した直後の自分の台の熱が、注文の範囲に入る。</p>
+    <p><b>仕上げ ＋2点</b>　札を出した直後の自分の台の熱が、注文の範囲に入る。</p>
     <div class="gb-demo">
       <strong>みんとと組む札を選ぼう</strong>
       <div class="gb-row gb-lineup">${options.map(key =>
