@@ -366,7 +366,7 @@
   .vtc[data-step="timer"] .vtc-preset { max-height: 54px; }
 }
 
-/* 詰め方の札は本編と同じもの（装備中のハガルと実際の葉）。ここでは上の器の置き場所だけを決める。 */
+/* 詰め方。装備中のハガルと実際の葉を、次の穴あけと同じ紫と金の札で見比べる。 */
 .vtc[data-step="pack"] .vtc-pack-pic {
   top: calc(var(--draw-top) + 63px);
   bottom: max(41px, 4.6 * var(--u));
@@ -381,6 +381,63 @@
 .vtc[data-step="pack"] .vtc-veil { top: 45%; opacity: .68; }
 .vtc[data-step="pack"] .vtc-help::after { content: ""; position: absolute; inset: -6px; }
 .vtc[data-step="pack"] .vtc-pack-ok { font-size: max(12px, calc(1.4 * var(--u))); }
+.vtc[data-step="pack"] .vtc-cards { background: none; box-shadow: none; }
+.vtc[data-step="pack"] .vtc-pack .vtc-card {
+  --details: #e5cff7;
+  --value: #fff7df;
+  grid-template-columns: minmax(0, 1fr);
+  border: 0;
+  border-radius: 0;
+  gap: 0;
+  padding: 4px 0 8px;
+  background: #342046;
+  color: #fff7df;
+  box-shadow: inset 0 3px #905cba, inset 0 -3px #23132d;
+  clip-path: polygon(0 0, 100% 0, 100% 92%, 90% 100%, 0 100%);
+}
+.vtc[data-step="pack"] .vtc-pack .vtc-card[aria-pressed="true"] {
+  --details: #642619;
+  --value: #291339;
+  background: #ffdf78;
+  color: #291339;
+  box-shadow: inset 0 3px #fff3c1, inset 0 -3px #dc8942;
+}
+.vtc[data-step="pack"] .vtc-card[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  left: 6px;
+  width: 14px;
+  height: 12px;
+  background: #851344;
+  clip-path: polygon(0 50%, 20% 34%, 41% 57%, 82% 0, 100% 15%, 43% 100%);
+}
+.vtc[data-step="pack"] .vtc-card-vessel {
+  --vessel-slot: max(0px, calc(var(--card-h) - max(71px, 7.3 * var(--u))));
+}
+.vtc[data-step="pack"] .vtc-card-vessel > .pack-vessel-art {
+  filter: drop-shadow(0 2px 2px #150a184d);
+  mask-image: linear-gradient(black 66%, transparent 97%);
+}
+.vtc[data-step="pack"] .vtc-pack .vtc-card b {
+  font-size: max(13px, calc(1.55 * var(--u)));
+  line-height: 1.2;
+  margin-bottom: 2px;
+}
+.vtc[data-step="pack"] .vtc-pack-stat {
+  display: flex;
+  width: 85%;
+  justify-content: space-between;
+  align-items: center;
+  font-size: max(12px, calc(1.25 * var(--u)));
+  line-height: 1.45;
+  color: var(--details);
+  white-space: nowrap;
+}
+.vtc[data-step="pack"] .vtc-pack-stat strong { color: var(--value); font-weight: 900; }
+@container vtshell (width < 350px) {
+  .vtc[data-step="pack"] .vtc-pack-stat { width: 93%; letter-spacing: -.03em; }
+}
 @container vtshell (width < 280px) {
   .vtc[data-step="pack"] .vtc-cards { grid-template-columns: 1fr 1fr 1.24fr; }
   .vtc[data-step="pack"] .vtc-coach .vtc-say { padding-inline: .25em; letter-spacing: -.035em; }
