@@ -38,7 +38,12 @@ function profile() {
   return { name: "プレイヤー", character: "hajime" };
 }
 
-function poster(players, { cpu = false, select, side } = {}) {
+function nameTag(p) {
+  return el("span.vd-tag", [el("b", { dir: "auto", class: p && [...p.name].length > 7 && "long", text: p?.name ?? "待機中" }),
+    p && p.name !== names[p.character] && el("small", names[p.character])]);
+}
+
+function poster(players, { cpu = false, select, side, preview = false } = {}) {
   return el("div.vd-versus", [
     ...players.map((p, i) => {
       const char = p?.character;
@@ -47,10 +52,9 @@ function poster(players, { cpu = false, select, side } = {}) {
         onclick: select && (() => select(i)), dataset: { side: i, char: char ?? "" },
       }, [
         el("span.vd-art", char ? [fighterArt(char, i)] : "？"),
-        el("b.vd-side", [(i + 1) + "P", i === 1 && cpu ? " CPU" : "",
+        el("b.vd-side", preview ? (i ? "相手" : "あなた") : [(i + 1) + "P", i === 1 && cpu ? " CPU" : "",
           i === side && (select ? " 選択中" : " あなた")]),
-        el("span.vd-tag", [el("b", { dir: "auto", class: p && [...p.name].length > 7 && "long", text: p?.name ?? "待機中" }),
-          p && p.name !== names[char] && el("small", names[char])]),
+        nameTag(p),
       ]);
     }),
     el("em", "VS"),
@@ -60,12 +64,13 @@ function poster(players, { cpu = false, select, side } = {}) {
 function venue(rival, change, sound) {
   const bench = judgeEntries(rival);
   const move = delta => el("button.vd-arrow", { type: "button", class: delta < 0 ? "prev" : "next",
-    "aria-label": delta < 0 ? "前のお店" : "次のお店", text: delta < 0 ? "◀" : "▶", onclick: () => change(delta) });
+    "aria-label": delta < 0 ? "前のお店" : "次のお店", onclick: () => change(delta) });
   return el("div.vd-venue", [
     change && move(-1),
     el("button.vd-shop", { type: "button", "aria-label": rival.shop + "の審査員データ", "aria-haspopup": "dialog",
       onclick: () => { sound("cursor"); openJudgeSheet(rival); } }, [
-      el("img", { src: characterCrest(rival.id), alt: "" }),
+      el("img.vd-scene", { src: bgUrl(rival.bg), alt: "" }),
+      el("img.vd-crest", { src: characterCrest(rival.id), alt: "" }),
       el("b", rival.shop), el("span", bench.map(g => el("img", { src: g.portrait, alt: "" }))),
       el("small", "審査員を見る"),
     ]),
@@ -85,8 +90,9 @@ function setup(ui, config) {
     const board = el("div.vd-pair");
     const cast = el("div.vd-cast", { role: "group", "aria-label": "キャラを選ぶ" });
     const room = el("div.vd-online");
-    const difficulty = el("div.vd-row", [el("b", "強さ"), ...Object.entries(skills).map(([id, label]) =>
-      button("vd-level", label, () => { config.skill = id; sound("cursor"); refresh(); }))]);
+    const owner = el("b");
+    const difficulty = el("div.vd-row.vd-cpu", { role: "group", "aria-label": "CPUの強さ" }, [el("b", "CPU"), ...Object.entries(skills).map(([id, label]) =>
+      button("vd-level", label, () => { config.skill = id; sound("cursor"); updateLevel(); }))]);
     const stage = el("div.vd-stage");
     const changes = delta => {
       config.rival = RIVALS[(RIVALS.indexOf(config.rival) + RIVALS.length + delta) % RIVALS.length];
@@ -104,21 +110,34 @@ function setup(ui, config) {
       sound("cursor");
       refresh();
     });
-    function setPair() {
-      const player = { name: [...name.value.trim()].slice(0, 10).join("") || "1P", character: config.player.character };
-      board.replaceChildren(poster([player, config.friend ? null : config.cpu], {
-        cpu: !config.friend, side, select: !config.friend && (i => {
+    function playerInfo() {
+      return { name: [...name.value.trim()].slice(0, 10).join("") || names[config.player.character], character: config.player.character };
+    }
+    function updateLevel() {
+      [...difficulty.querySelectorAll("button")].forEach((b, i) => b.setAttribute("aria-pressed", String(config.skill === Object.keys(skills)[i])));
+    }
+    function refresh() {
+      owner.textContent = config.friend ? "名前" : "1P名";
+      const prevChar = board.querySelectorAll(".vd-player")[side]?.dataset.char;
+      board.replaceChildren(poster([playerInfo(), config.friend ? null : config.cpu], {
+        cpu: !config.friend, preview: config.friend, side, select: !config.friend && (i => {
           side = i; sound("cursor"); refresh();
           focusOn(board.querySelectorAll("button")[i]);
         }),
       }));
-    }
-    function refresh() {
-      setPair();
       const target = side ? config.cpu : config.player;
-      for (const b of cast.children) b.setAttribute("aria-pressed", String(b.dataset.char === target.character));
+      if (prevChar && prevChar !== target.character) board.querySelectorAll(".vd-art")[side].classList.add("is-new");
+      for (const b of cast.children) {
+        const id = b.dataset.char;
+        const one = id === config.player.character ? (config.friend ? "自分" : "1P") : "";
+        const two = !config.friend && id === config.cpu.character ? "2P" : "";
+        b.dataset.one = one;
+        b.dataset.two = two;
+        b.setAttribute("aria-label", [names[id], one, two].filter(Boolean).join(" "));
+        b.setAttribute("aria-pressed", String(id === target.character));
+      }
       cast.dataset.side = side;
-      [...difficulty.querySelectorAll("button")].forEach((b, i) => b.setAttribute("aria-pressed", String(config.skill === Object.keys(skills)[i])));
+      updateLevel();
       difficulty.hidden = config.friend;
       room.hidden = !config.friend;
       heading.textContent = config.friend ? "FRIEND BATTLE" : "FREE BATTLE";
@@ -140,14 +159,14 @@ function setup(ui, config) {
     }
     name.oninput = code.oninput = e => {
       if (notice.hasAttribute("data-warning")) refresh();
-      else if (e.target === name) setPair();
+      else if (e.target === name) board.querySelector(".vd-tag").replaceWith(nameTag(playerInfo()));
     };
     room.append(code, button("vd-join", "参加する", () => start("join")));
     const seat = savedRoom();
     if (seat && friends) room.append(button("vd-resume", "部屋に戻る　" + seat.code, () => start("state")));
     const screen = el("section.vd-menu", [
       el("header", [heading, mode]),
-      el("div.vd-body", [board, cast, el("label.vd-row.vd-name", [el("b", "名前"), name]), difficulty, stage, room, notice]),
+      el("div.vd-body", [board, cast, el("label.vd-row.vd-name", [owner, name]), difficulty, stage, room, notice]),
       el("footer", [button("sv-back", "戻る", () => { sound("cursor"); resolve(null); }), enter]),
     ]);
     function warn(text) {
