@@ -432,8 +432,11 @@ export async function runHomeShisha({ eve = false } = {}) {
     const entries = homeOptions();
     const cost = `葉${HOME_GRAMS}g・${DB.equipById[homeCharcoal(owner)]?.name || "フラット炭"}${HOME_SHISHA_COALS}個（残り${coalStock(homeCharcoal(owner))}個）${growthLesson(owner, "M-B5") ? "。肩の力を抜いて、体力を節約。" : "と体力を使う。"}`;
     const rain = rainy ? "雨の夜は湿気で熱が入りにくい。適温に仕上げると、熟練度が多めに育つ。" : "";
+    const maximum = maxStamina({ forCondition: true });
+    const condition = (n) => conditionForRatio(n / maximum).label;
+    const health = `${condition(owner.stamina)}→${condition(staminaAfter(shishaStamina(owner, HOME_STAMINA)))}`;
     const how = await modal({ title: "寝る前の家シーシャ", className: "home-shisha-dialog",
-      verticalSheet: { home: { mode: "setup", name: rig.name, cost, rain } },
+      verticalSheet: { home: { mode: "setup", name: rig.name, cost, rain, health } },
       body: () => {
         const rigArt = homeRigImage(rig.id);
         return el("div.home-shisha-setup", [

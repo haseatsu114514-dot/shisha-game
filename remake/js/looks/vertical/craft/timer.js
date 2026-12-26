@@ -163,7 +163,8 @@ export const timerView = {
         if (step?.canShorten) {
           const on = !!step.shortened;
           shorten.setAttribute("aria-pressed", String(on));
-          shorten.textContent = on ? "雑念回避：短め" : "雑念回避を短く";
+          const duration = step.dodgeSeconds ? ` 約${step.dodgeSeconds}秒` : "";
+          shorten.textContent = on ? `雑念回避：短め${duration}（戻す）` : `雑念回避${duration}を短く`;
           shorten.disabled = started;
         }
       },
