@@ -573,7 +573,7 @@ async function friendBattle(ui, room) {
         const entry = players[side].submitted ? null : await match(ui, { players, rival, side, series }, room);
         if (!await roomPanel(ui, room, "submit", entry)) break;
       } else {
-        if (!players[side].rematch && await results(ui, { ...room.state, rival, friend: true }) !== "rematch") break;
+        if (!players[side].rematch && await results(ui, { ...room.state, rival, friend: true, roomEnded: room.ended }) !== "rematch") break;
         if (!await roomPanel(ui, room, "rematch")) break;
       }
     }

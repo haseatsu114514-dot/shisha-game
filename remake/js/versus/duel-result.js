@@ -286,7 +286,7 @@ function scorecard(series) {
     }));
 }
 
-export async function showDuelResult({ players, entries, result, rival, side, sound, show, friend, series }) {
+export async function showDuelResult({ players, entries, result, rival, side, sound, show, friend, series, roomEnded }) {
   const { votes, winner } = result;
   const totals = [0, 0];
   const units = players.map(() => document.createTextNode("票"));
@@ -455,11 +455,24 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     const exit = (label, type, action) => el("button." + type, { type: "button", text: label, onclick: () => {
       sound("confirm");
       observer?.disconnect();
+      roomEnded?.removeEventListener("abort", endRoom);
       resolve(action);
     } });
     const next = !series ? "再戦" : seriesWinner(series) !== null ? "もう一度戦う"
       : series.draw ? "同じ店で再戦" : series.shops.length === 2 ? "最終戦へ" : "第2戦へ";
-    footer.append(exit(friend ? "退室" : "選び直す", "sv-back", "back"), exit(next, "sv-go", "rematch"));
+    const back = exit(friend ? "退室" : "選び直す", "sv-back", "back");
+    const again = exit(next, "sv-go", "rematch");
+    footer.append(back, again);
+    function endRoom() {
+      // 開いている配合・採点内訳はそのまま読み返せるようにする。
+      const focused = document.activeElement === again;
+      back.textContent = "戻る";
+      again.replaceWith(el("span.sv-dr-ended", { role: "status" },
+        roomEnded.reason === "forbidden" ? "席に戻れません" : "部屋が閉じました"));
+      if (focused) back.focus({ preventScroll: true });
+    }
+    if (roomEnded?.aborted) endRoom();
+    else roomEnded?.addEventListener("abort", endRoom, { once: true });
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) finish(true);
     else timer = setTimeout(tick, 400);
   });
