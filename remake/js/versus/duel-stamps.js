@@ -1,17 +1,16 @@
 import { el } from "../core/util.js";
-import { faceIconUrl } from "../core/data.js";
-import { expressionArt } from "./duel-portraits.js";
 import { STAMPS, MAX_TAPS, STAMP_WINDOW, validStamp } from "./stamps.js";
 
 const KEY = "suien_vs_stamp_mute";
 
 function sticker(id, character) {
-  const [label, face] = STAMPS[character][id];
-  const icon = el("img", { src: faceIconUrl(character), alt: "" });
-  const art = expressionArt(character, face, ".vd-expression");
-  if (art) art.onload = () => icon.remove();
+  const art = el("img.vd-emote", {
+    src: `img/ui/versus/stamps/${character}-${id}.webp`, alt: "", draggable: "false",
+  });
+  // 回線が不安定でも台詞と連打の操作は残す。
+  art.onerror = () => { art.style.visibility = "hidden"; };
   return el("span.vd-sticker", { dataset: { stamp: id } }, [
-    el("span.vd-stamp-face", [art, icon]), el("b", label),
+    art, el("b", STAMPS[character][id]),
   ]);
 }
 
@@ -47,7 +46,7 @@ export function createStamps(players, side, room) {
   const close = el("button", { type: "button", text: "閉じる" });
   const sheet = el("dialog.vd-stamp-sheet", { "aria-label": "スタンプを選ぶ" }, [
     el("header", [el("strong", "スタンプ"), mute, close]), grid,
-    el("p", "送った吹き出しをタップで連打！"),
+    el("p", "送ったスタンプをタップで連打！"),
   ]);
   close.onclick = () => sheet.close();
   sheet.onclick = e => { if (e.target === sheet) sheet.close(); };
@@ -92,7 +91,7 @@ export function createStamps(players, side, room) {
       const art = sticker(id, players[seat].character);
       const tag = el("small", text);
       if (own) bubble.replaceChildren(el("button.vd-repeat", {
-        type: "button", "aria-label": STAMPS[character][id][0] + "をもう一度送る",
+        type: "button", "aria-label": STAMPS[character][id] + "をもう一度送る",
         onclick: () => send(id),
       }, [tag, art]));
       else bubble.replaceChildren(tag, art);
