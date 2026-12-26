@@ -1,5 +1,5 @@
 // 審査員データ。対戦相手を選ぶ画面・機材を選ぶ画面・作りパート（一時停止つき）の、どこから開いても同じ一枚を見せる。
-// 載せるのは、票の計算（rules.js の appraise）に使う「吸い感」と「四つの味の好き度」だけ（2026-12-25 オーナー）。
+// 吸い感と四つの味の好き度。対戦で専用採点があるときだけ追加条件を添える。
 // 審査員を横に並べ、同じ味を全員ぶん見比べられるようにする。何人いてもスクロールなしで収める。
 import { el } from "../core/util.js";
 import { DRAW_LEVELS } from "../core/judge-preferences.js";
@@ -78,7 +78,7 @@ function judgeTable(judges) {
   const row = (label, cells, props = {}) => el("tr", props, [el("th", { scope: "row" }, label), ...cells]);
   return el("table", [
     el("thead", [el("tr", [el("td", "人気度"), ...judges.map(guest => el("th", { scope: "col", style: { "--judge-color": guest.color } }, [
-      el("span.sv-judge-face", [el("img", { src: judgePortrait(guest), alt: "", class: guest.code ? "shadow" : "" })]),
+      el("span.sv-judge-face", [el("img", { src: judgePortrait(guest), alt: "", class: guest.portrait ? "guest-art" : guest.code ? "shadow" : "" })]),
       el("b", guest.code ?? guest.name), el("small", guest.alias ?? guest.camp),
     ]))])]),
     el("tbody", [
@@ -124,6 +124,7 @@ export function openJudgeSheet(rival, { working = false } = {}) {
     el("div.sv-taste-key", [
       ["favorite", "大好き"], ["liked", "好き"], ["even", "ふつう"], ["low", "苦手"], ["hot", "大人気"],
     ].map(([status, label]) => el("span", [tasteIcon(status, label), label]))),
+    rival.seat === "balance" && el("div.sv-balance-hint", rival.judges[1].comment),
     el("footer", [close]),
   ])]);
   // 札の外を押しても閉じる。中を押した分は通さない。

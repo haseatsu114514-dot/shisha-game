@@ -1,6 +1,7 @@
 // #6148 二つの席と、いま作っている一台だけをプロセス内で預かる。攻略のセーブは読まない。
 import { randomBytes, randomInt } from "node:crypto";
 import { RIVALS } from "../../remake/js/versus/rules.js";
+import { drawSeat, withSeat } from "../../remake/js/versus/duel-panel.js";
 import { compareEntries, isDuelEntry } from "../../remake/js/versus/duel-rules.js";
 
 const CHARACTERS = ["hajime", ...RIVALS.map(r => r.id), "dr_charcoal"];
@@ -51,7 +52,7 @@ function snapshot(room, side, now) {
   const countdownMs = Math.max(0, (start ?? now) - now);
   const phase = result ? "result" : start === null ? "lobby" : countdownMs ? "countdown" : "playing";
   return {
-    code, side, token: players[side].token, round, shop: rival.id, phase, countdownMs,
+    code, side, token: players[side].token, round, shop: rival.id, seat: rival.seat, phase, countdownMs,
     players: players.map(p => p && ({
       name: p.name, character: p.character, ready: p.ready, step: p.step,
       submitted: !!p.entry, rematch: p.rematch, online: now - p.last < ONLINE,
@@ -78,7 +79,7 @@ export function createRooms() {
         code = Array.from({ length: 6 }, () => LETTERS[randomInt(LETTERS.length)]).join("");
       } while (rooms.has(code));
       const room = { code, round: 0, players: [seat(data, now), null] };
-      reset(room, rival, now);
+      reset(room, withSeat(rival, data.seat), now);
       rooms.set(code, room);
       return snapshot(room, 0, now);
     }
@@ -134,8 +135,8 @@ export function createRooms() {
     self.last = now;
     const together = players.every(p => p && now - p.last < ONLINE);
     if (together && room.result && players.every(p => p.rematch)) {
-      const others = RIVALS.filter(r => r !== room.rival);
-      reset(room, others[randomInt(others.length)], now);
+      const others = RIVALS.filter(r => r.id !== room.rival.id);
+      reset(room, withSeat(others[randomInt(others.length)], drawSeat()), now);
     }
     if (together && room.start === null && players.every(p => p.ready)) {
       room.start = now + COUNTDOWN;
