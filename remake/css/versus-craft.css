@@ -15,6 +15,18 @@
 /* 高さの違う器の口を安全域に入れ、底は金の秤に接地したままにする。 */
 .vtc[data-step="mix"] .vtc-scale-vessel > .mix-vessel-art { zoom: calc(var(--scale-w) / 259px); }
 .vtc[data-step="mix"] .vtc-scale-vessel[data-bowl="hagal_80beat"] > .mix-vessel-art { zoom: calc(var(--scale-w) / 235px); }
+/* 黒い器が秤のガラスに沈まないよう、左の反射に合わせて縁と接地影を残す。 */
+.vtc[data-step="mix"] .vtc-scale-vessel[data-bowl="silicone_bowl"] {
+  filter: brightness(1.32) drop-shadow(-1px 0 1px #f0dcff4d) drop-shadow(0 4px 2px #080411a1);
+}
+.vtc[data-step="mix"] .vtc-scale:has([data-bowl="silicone_bowl"])::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 4% 8% 28%;
+  background: radial-gradient(ellipse at 50% 70%, #0007 8%, transparent 28%),
+              radial-gradient(ellipse at 40% 44%, #bca2d844 9%, transparent 69%);
+}
 .vtc[data-step="mix"] .vtc-scale-digits { top: 81%; height: 16.5%; font-size: max(12px, calc(.075 * var(--scale-w))); line-height: 1; }
 .vtc[data-step="mix"] > .vtc-thermo {
   height: calc(var(--weigh) + var(--mix-top) - var(--gauge-top) + var(--th-note));
