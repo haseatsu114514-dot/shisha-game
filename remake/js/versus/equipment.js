@@ -5,6 +5,7 @@ import { imgFileUrl } from "../core/img-file.js";
 import { makingArtwork } from "../core/making-art.js";
 import { mountedBowlArtFile } from "../craft/art.js";
 import { EQUIPMENT_STYLES } from "../craft/equipment-style.js";
+import { warmBenchEntry } from "../craft/session.js";
 import { judgesButton } from "./judges-button.js";
 
 const kits = ["silicone_bowl", "hagal_80beat", "suyaki_hagal"]
@@ -105,5 +106,8 @@ export function chooseEquipment(rival, first, sound, judges, player = null, room
     root.replaceChildren(screen);
     root.hidden = false;
     go.focus({ preventScroll: true });
+    // 機材の見本を先に出し、選んでいる間に作業台と水入れの絵を読む。
+    // 先読みが間に合わなくても、機材決定後の通常の入場処理が待つ。
+    void warmBenchEntry(first && !player ? "tutorial" : "practice", "water").catch(() => {});
   });
 }

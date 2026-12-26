@@ -4,6 +4,7 @@ import { makingArtUrl } from "../core/making-art.js";
 import { timeOfDay } from "../core/state.js";
 import { imageReady } from "../core/ui.js";
 import { imgFileUrl } from "../core/img-file.js";
+import { portraitOnly } from "../core/portrait-mode.js";
 import { coalCount, coalTypes } from "./coals.js";
 import { coalSpriteFiles } from "./heat_view.js";
 import { bowlArtFiles, mountedBowlArtFile } from "./art.js";
@@ -65,6 +66,8 @@ function verticalCraftAssetUrls(step, cs) {
 }
 
 export function craftAssetUrls(mode = "tournament", { step = "setup", cs = null, count = null } = {}) {
+  // VSは機材選択済み。縦の最初の画面は水入れなので、裏の機材選択台の絵は待たない。
+  if (step === "setup" && cs?.practiceKind === "versus" && portraitOnly()) step = "water";
   const care = ["care", "care1", "care2", "care3"].includes(step);
   const kind = care ? "pull" : step;
   const backdrop = bgUrl(cs ? benchBgRef(cs) : mode === "tournament" ? "bg_tournament_stage" : "bg_tonari_inside", cs ? timeOfDay() : undefined);
