@@ -1,15 +1,15 @@
 // 水煙VSのスタッフロール。いちばん最後に、記念カードから開く（途中で閉じられても、予告・特典・共有は見た後。entry.js の finish）。
-// 倒した順に勝利のスチルを見せながら、店主と常連の「それから」、続けて制作の名前を流す。長くしない（45秒まで）。
+// 倒した順に勝利のスチルを見せながら、店主と常連の「それから」、続けて制作の名前を流す。
 import { el } from "../core/util.js";
 import { characterCrest } from "../vn/intro-graphic.js";
 import { FINAL, RIVALS, shortFlavor } from "./rules.js";
 
-const SPEED = 78; // 1秒に送る高さ（px）。一行は4秒ほど見えている
+const TIME = 43; // 流れきるまでの秒数。長くしない（2026-12-26 オーナー）。一行は4秒ほど見えている
 // それぞれの店の会話とドラマ（script.js）の続きになる一言だけにする。常連は席順（rules.js の judges）。
 const REGULARS = {
   naru: ["最前列を、なるに取られた", "みんとの店にも、通い始めた", "三段アイスも、計量済み"],
   ageha: ["応援団、ふたりになった", "アイスの味で、まだ迷ってる", "充電満タン。……容量がない"],
-  adam: ["質問を、アダムに取られた", "南の島の本を、読み終えた", "どっちが勝ったか、まだ知らない"],
+  adam: ["質問を、アダムに取られた", "南の島の本を、読み終えた", "勝ち負けは、まだ知らない"],
   minto: ["今、あなたとも目が合った", "帽子は、頭の上にあった", "七回目で、朝になった"],
 };
 // 博士戦の審査員は四人の店主なので、店主の一言は最後にまとめる。
@@ -61,7 +61,7 @@ export function staffRoll(progress, done, sound) {
     el("div.sv-roll-shop", { dataset: { still: "tonari" } }, [
       el("p.sv-roll-sign", "tonari"), el("p.sv-roll-alias", "はじめのバイト先"), rows(HOME),
     ]),
-    credit("制作", "あつき", "企画・監督　シナリオ　キャラクター原案", "グラフィック　演出　選曲・サウンド　プログラム"),
+    credit("制作", "あつき", "企画・監督　シナリオ", "キャラクター原案　グラフィック　演出", "選曲・サウンド　プログラム"),
     notes("音楽", "Cool Highway／Cool City　MintoDog", "Dark Horse　Centurion_of_war", "Daisy　Kistol", "以上 OpenGameArt（CC0）",
       "Mind Duel　shimtone（OpenTracks）", "火花　音楽生成 OpenAI Sound"),
     notes("効果音（CC0）", "oresamp／Mullnet／DJ_SoMaR", "RutgerMuller／AmberdeMeillon／Jofae", "craigsmith／qubodup（Freesound）",
@@ -103,13 +103,13 @@ export function staffRoll(progress, done, sound) {
 
   let run;
   const hold = () => { if (run?.playState !== "finished") document.hidden ? run?.pause() : run?.play(); };
-  // 画面に載ってから、その高さに合った時間で流す。動きを減らす設定では、指で送ってもらう。
+  // 画面に載ってから流し始める。動きを減らす設定では、指で送ってもらう。
   requestAnimationFrame(() => {
     if (!roll.isConnected) return;
     for (const block of blocks) watcher.observe(block);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return void (view.tabIndex = 0);
     run = track.animate({ transform: ["translateY(72cqh)", "translateY(calc(100cqh - 100%))"] },
-      { duration: (track.offsetHeight / SPEED) * 1000, easing: "linear", fill: "both" });
+      { duration: TIME * 1000, easing: "linear", fill: "both" });
     run.onfinish = () => {
       roll.dataset.ended = "";
       home.focus({ preventScroll: true });

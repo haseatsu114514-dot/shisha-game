@@ -123,7 +123,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
       } }),
     ]);
     openSheet(restart, confirm);
-  } }, [mark("M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"), "最初から遊ぶ"]);
+  } }, [mark("M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"), "最初から"]);
   const tools = el("div.sv-card-tools", [home, preview, ending, restart]);
   let active, flip, art;
   function newSelector(afterSelect) {

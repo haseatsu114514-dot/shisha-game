@@ -282,7 +282,7 @@
   font-size: max(var(--card-label),3.85cqw);
 }
 .sv-card-tools {
-  grid: auto / auto-flow auto;
+  grid: auto / auto-flow minmax(var(--card-key), auto);
   margin-top: auto;
   margin-inline: -5cqw;
   padding: .6cqh 0 max(.8cqh, var(--card-bottom));
