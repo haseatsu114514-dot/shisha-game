@@ -1,6 +1,6 @@
 import { names } from "./ichidai-counter.js";
 import { feel, supportHint } from "./ichidai-panel.js";
-import { CARDS, LEADERS, ROUND_LIMIT, heats, moves, preview, echoTarget, blocksEcho, adjustLimit } from "./ichidai-blend.js";
+import { CARDS, LEADERS, ROUND_LIMIT, heats, rankedPreviews, preview, echoTarget, blocksEcho, adjustLimit } from "./ichidai-blend.js";
 import { btn, test, stars, icon, face, art, card, suitMark, label, range } from "./ichidai-artwork.js";
 
 export const who = (g, i) => LEADERS[g.players[i].id].name;
@@ -113,13 +113,10 @@ function tip(g, heat, legal, index, r, hints, target, options) {
     } else if (opening) {
       copy = `先攻は${route(opening)}を出すと口火＋1`;
     } else if (second) {
-      const echo = options.find(o => o.echo);
-      const pair = options.find(o => o.pair === 2) || options.find(o => o.pair);
-      const finish = options.find(o => o.finish);
-      if (echo) copy = `${route(echo)} → 仕上げ${echo.after}`;
-      else if (pair) copy = `${route(pair)} → ${pair.pair === 2 ? "相性＋2" : "ペア＋1"}`;
-      else if (finish) copy = `${route(finish)} → 仕上げ＋2`;
-      else copy = "札を選んで得点を確認しよう";
+      const best = options[0];
+      copy = target && !best.echo
+        ? `追熱なしでも${route(best)}で＋${best.points}点`
+        : `${route(best)} → 仕上げ${best.after}　＋${best.points}点`;
     }
     const status = target ? `仕上げ${target}で追熱＋2` : blocked ? "相手の技で追熱不可" : "追熱には届きません";
     return `<div class="cue" role="status"><strong>あなたの手番　${second ? "2枚目　"+status : "1枚目"}</strong>
@@ -127,21 +124,21 @@ function tip(g, heat, legal, index, r, hints, target, options) {
   }
   const c = CARDS[me.hand[index]];
   const judge = g.orders[g.round-1].judge;
+  const aim = target ? options.find(o => o.id === c.id && o.echo) : null;
   let effect = "";
   if (second) {
     if (r?.echo) effect = "追熱＋2";
     else if (blocked) effect = "技で封じ";
-    else if (target) {
-      const aim = options.find(o => o.id === c.id && o.echo);
-      effect = "出す熱" + aim.heat + "で追熱";
-    } else effect = options.some(o => o.echo) ? "別札で追熱可" : "追熱圏外";
+    else if (aim) effect = "出す熱" + aim.heat + "で追熱";
+    else effect = options.some(o => o.echo) ? "別札で追熱可" : "追熱圏外";
   } else if (r && c.kind === "trick") {
     effect = blocksEcho(c, other.recipe) ? "相手の追熱を封じる" : "相手が封じを突破";
   }
   const reachable = legal.filter(t => inBand(c,t));
-  const need = heat < c.lo ? "加熱" : "冷ます";
+  const suggested = aim?.heat ?? (heat < c.lo ? reachable[0] : reachable.at(-1));
+  const need = heat < suggested ? "加熱" : "冷ます";
   const why = !reachable.length ? "この手では適温に届きません" :
-    `「${need}」で熱${heat<c.lo ? reachable[0] : reachable.at(-1)}に調整しよう`;
+    `「${need}」で熱${suggested}に調整しよう`;
   return `<div class="cue ${r ? "valid" : "invalid"}" role="status" ${test("preview")}
     data-points="${r?.points ?? 0}" data-after="${r?.after ?? ""}">
     ${btn("inspect", `${suitMark(c.suit)} ${c.name}　客は${judge.feel}${effect ? "・"+effect : ""} ${icon("next")}`, "inspect")}
@@ -220,8 +217,7 @@ export function board(g, { heat, index, busy, hints, focus }) {
   const legal = playing ? heats(g) : [];
   const r = playing && index !== null ? preview(g,{index,heat}) : null;
   const target = playing ? echoTarget(g, index) : null;
-  const options = playing ? moves(g).map(m => preview(g,m)).sort((a,b) =>
-    b.points - a.points || Math.abs(a.heat-heat) - Math.abs(b.heat-heat)) : [];
+  const options = playing ? rankedPreviews(g, heat) : [];
   const footer = index === null
     ? guestTip(g,options,hints)
     : btn("cancel", icon("close"), "coin", 'aria-label="選択を取り消す"') +
@@ -258,6 +254,9 @@ export function result(g) {
     <div class="total">${face(a.id)} あなた <b>${a.total}</b> 対 <b>${b.total}</b> ${who(g,1)} ${face(b.id)}</div>
     <p>うち味の点　あなた ${a.tastePoints} 対 ${b.tastePoints} ${who(g,1)}</p>
     <p class="signature">${names(a.recipe.mix)} ・ ${CARDS[a.recipe.support].name} ＋${a.supportPoints}点</p>
-    ${btn("replay", "もう一度勝負", "royal broad")}
-    ${btn("home", "タイトルに戻る", "secondary broad")}</div></section>`;
+    ${btn("replay", "同じ仕込みで再戦", "royal broad")}
+    <div class="result-actions">
+      ${btn("recap", icon("log") + "勝負の内訳", "secondary")}
+      ${btn("home", "タイトルに戻る", "secondary")}
+    </div></div></section>`;
 }

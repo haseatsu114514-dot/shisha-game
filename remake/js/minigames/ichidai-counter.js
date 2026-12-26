@@ -1,4 +1,4 @@
-import { CARDS } from "./ichidai-cards.js";
+import { CARDS, COMMON, LEADERS } from "./ichidai-cards.js";
 import { btn, face, card } from "./ichidai-artwork.js";
 import { supports, fits, tasteCurve, tastes } from "./ichidai-panel.js";
 
@@ -15,7 +15,8 @@ export function tasting(judge, mix) {
   return `<span class="aroma-row">仕上げの熱${heatLabels}</span>
     <span class="aroma-row">味の点${cells(tasteCurve(judge,mix))}</span>`;
 }
-export function counter(panel, { stock, mix, support }) {
+export function counter(panel, { stock, mix, support }, hero) {
+  const deck = [...COMMON, ...LEADERS[hero].extras];
   const s = supports[support];
   return `<div class="counter">
     <h3>常連の採点 <small>◎ 大好き　○ 好き　× 苦手</small></h3>
@@ -27,9 +28,10 @@ export function counter(panel, { stock, mix, support }) {
     <h3>等量ミックス <small>外す葉をタップ</small></h3>
     <div class="shelf">${stock.map(id => btn("omit-"+id,card(id)+`<span>${tastes[id].map(k=>marks[k]).join("・")}　${mix.includes(id)?"配合中":"未使用"}</span>`,"",`aria-pressed="${mix.includes(id)}"`)).join("")}</div>
     <p>片方だけ適温なら香りは3対1。ほかは半々。</p>
+    ${mix.filter(id => !deck.includes(id)).map(id => `<p class="no-leaf">${CARDS[hero].name}の山に${CARDS[id].name}札なし。味と専属は有効。</p>`).join("")}
     <h3>専属サポート <small>一人を選んで効果を確認</small></h3>
     <div class="choices">${Object.keys(supports).filter(k=>fits(k,mix)).map(k=>btn("staff-"+k,face(k)+`<span>${CARDS[k].name}</span>`,"choice",`aria-pressed="${k===support}"`)).join("")}</div>
     </div><div class="confirm-mix">
-    <div class="contract" aria-live="polite">${card(support)}<div><b>${s.shop} ・ ${s.title}</b><br>${CARDS[s.leaf].name}入りで各組1回<br>${s.text}</div></div>
+    <div class="contract" aria-live="polite">${card(support)}<div><b>${CARDS[support].name} ・ ${s.title}</b><br>${names(mix)}　各組1回<br>${s.text}</div></div>
     ${btn("accept","この一台に決定","royal broad")}</div>`;
 }

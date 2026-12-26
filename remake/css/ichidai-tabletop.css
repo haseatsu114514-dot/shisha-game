@@ -166,6 +166,7 @@
 #blend .move-bar .royal:disabled { opacity: .66; filter: saturate(.3); }
 .timeline p { padding: .6em .32em; border-bottom: 1px solid #8b9f9b4d; }
 .timeline b { color: var(--gold); }
+.timeline small { color: #cededf; font-size: var(--min); }
 .board-stats { color: var(--mint); padding-top: 1em; }
 .judgment {
   grid-row: 6 / -1; width: 100%; display: grid; text-align: center; justify-items: center; align-content: space-evenly;
@@ -299,3 +300,37 @@
 .confirm-mix .contract { margin-bottom:0; padding-block:.8cqh 0; justify-content:flex-start; }
 #blend .confirm-mix .contract .jewel { width:min(14cqw,7.5cqh); height:min(20cqw,10.7cqh); }
 .confirm-mix .royal { margin-top:1cqh; }
+
+/* 結果で点差を見てから同じ配札を試せるようにする。 */
+.result-actions { display:grid; grid-template-columns:1fr 1fr; gap:2.5cqw; margin-top:1em; }
+#blend .result-actions button { min-height:46px; font-size:var(--body); }
+.counter .no-leaf { color:var(--gold); }
+.timeline h3, .recap h3 { font:700 1.14em var(--serif); color:var(--gold); padding:.55em 0 .2em; }
+.panel-body:has(>.recap) { display:grid; grid-template-rows:minmax(0,1fr) auto; overflow:hidden; padding-block:0 2cqh; }
+.recap { overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; padding:1cqh .4em 1cqh 0; }
+.recap table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; text-align:right; }
+.recap :is(th,td) { padding:.22em .52em; }
+.recap th:first-child { text-align:left; }
+.recap :is(thead,tfoot) { font-weight:700; color:var(--gold); }
+.recap tbody tr { border-block:1px solid #d8bd832c; }
+.recap tbody th { font-weight:500; }
+.recap tbody td { font-weight:700; }
+.recap .ahead { color:var(--mint); background:#48ffd411; }
+.recap .behind { color:#ffb496; background:#ff96640e; }
+.recap-tip {
+  padding:.78em .6em; margin-top:.55em; background:var(--line) top/100% 1px no-repeat, #02111d80;
+  font-size:var(--min); line-height:1.6;
+}
+.recap-tip strong { display:block; margin-bottom:.25em; color:var(--mint); font-size:var(--body); }
+.recap-tip b { color:var(--gold); }
+.recap-tip span { display:inline-block; margin-right:.7em; }
+.recap-tip small { display:block; margin-top:.28em; color:#cededf; font-size:inherit; }
+.recap details { border-bottom:1px solid #ffdeaa40; }
+.recap summary { cursor:pointer; padding:.85em .2em; min-height:44px; }
+.recap summary b { float:right; color:var(--mint); }
+.recap .timeline { font-size:var(--min); background:#041820aa; padding-inline:.42em; }
+#blend .retry-deal .royal { margin-top:1cqh; }
+@container (height < 700px) {
+  .recap :is(th,td) { padding:.14em .3em; }
+  .recap-tip { padding:.5em; }
+}

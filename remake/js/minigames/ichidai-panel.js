@@ -30,9 +30,12 @@ export const supports = {
   ageha: contract("MELTY PUFF", "blueberry", "南国の直感", "熱＋2の札かブルーベリー",
     "熱＋2の札で＋2。ブルーベリーなら＋1。",
     (r,c) => c.delta === 2 ? 2 : Number(c.id === "blueberry")),
-  mashiro: contract("mukai", "cardamom", "夜更けのチャイ", "熱4以上から4以下",
-    "1枚目を熱4以上に。2枚目が熱4なら＋1、3以下なら代わりに＋2。",
-    (r,c,first) => first?.after >= 4 ? (r.after <= 3 ? 2 : Number(r.after === 4)) : 0),
+  mashiro: contract("mukai", "cardamom", "夜更けのチャイ", "熱3以上から維持・冷却",
+    "1枚目は熱3以上。次は上げずに4以下で＋1。2段以上下げて3以下なら代わりに＋2。",
+    (r,c,first) => {
+      if (!first || first.after < 3 || r.after > first.after || r.after > 4) return 0;
+      return first.after - r.after >= 2 && r.after <= 3 ? 2 : 1;
+    }),
   adam: contract("EDEN", "double_apple", "禁断の果実", "熱5以上＋1〜2",
     "熱5以上に仕上げると＋1。ダブルアップルなら代わりに＋2。",
     (r,c) => r.after >= 5 ? (c.id === "double_apple" ? 2 : 1) : 0),

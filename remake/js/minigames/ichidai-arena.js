@@ -48,7 +48,7 @@ function editOrder(name) {
     return;
   }
   const scroll = panel.querySelector(".counter")?.scrollTop ?? 0;
-  modal("一台を仕込む", counter(setup.panel,order));
+  modal("一台を仕込む", counter(setup.panel,order,setup.hero));
   panel.querySelector(".counter").scrollTop = scroll;
 }
 let table, resume, muted = false, hints = true, music = false;
@@ -112,7 +112,7 @@ function home() {
     <div class="front-foot">
       ${btn("mix", `${face(setup.recipes[0].support)} <span>配合と専属を選ぶ ・ ${CARDS[setup.recipes[0].support].name}<br><small>${names(setup.recipes[0].mix)}</small></span> ${icon("next")}`, "pairing")}
       ${btn("menu-quick", `${icon("star")}対戦開始${icon("star")}`, "royal go")}
-      <nav>${btn("decks", icon("cards") + "デッキ選択", "secondary")}${btn("help", icon("book") + "遊び方", "secondary")}</nav>
+      <nav>${btn("decks", icon("cards") + "対戦設定・" + levels[setup.level], "secondary")}${btn("help", icon("book") + "遊び方", "secondary")}</nav>
     </div>
   </section>`;
   if (!calmFlash()) smoke.haze(root.clientWidth * .25, root.clientHeight * .46, "#6fffe2");
@@ -164,11 +164,13 @@ function configure(name) {
   } else if (act === "return") close();
   else if (act === "apply") { Object.assign(setup, draft); close(); home(); }
 }
-function start() {
+let lastSeed;
+function start(sameDeal = false) {
   close();
   table?.destroy();
   smoke.clear();
-  table = openTable({ setup: { ...setup }, root, scene, panel, smoke, desk, modal, close, showHints: () => hints });
+  if (!sameDeal) lastSeed = setup.seed ?? Math.floor(Math.random() * 2**32);
+  table = openTable({ setup: { ...setup, seed: lastSeed }, root, scene, panel, smoke, desk, modal, close, showHints: () => hints });
 }
 function pause() {
   const status = () => `<p class="duel-title">${LEADERS[setup.hero].name}　VS　${LEADERS[setup.foe].name}　・　${levels[setup.level]}</p>
@@ -190,6 +192,7 @@ root.addEventListener("click", event => {
     modal("遊び方", '<div class="guide-content"></div>');
     guidebook(panel.querySelector(".guide-content"));
   } else if (name === "menu-quick" || name === "replay") start();
+  else if (name === "retry") start(true);
   else if (name === "decks" || name === "duelists") {
     draft = { ...setup };
     editor(name === "duelists" ? "foe" : "hero");
@@ -202,7 +205,7 @@ root.addEventListener("click", event => {
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && !panel.open && table) {
     e.preventDefault();
-    if (!table.cancel()) pause();
+    if (!table.cancel() && !scene.querySelector(".outcome")) pause();
   }
 });
 home();

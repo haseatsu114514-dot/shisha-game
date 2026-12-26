@@ -177,6 +177,12 @@ export function preview(g, move) {
   return evaluate(g,move,rivalTarget(g));
 }
 
+// 手番ガイドと対戦後の振り返りの両方で、今の手札で確定できる得点だけを比較する。
+export function rankedPreviews(g, heat) {
+  return moves(g).map(m => preview(g,m)).sort((a,b) =>
+    b.points - a.points || Math.abs(a.heat-heat) - Math.abs(b.heat-heat));
+}
+
 const winner = (a, b) => a === b ? 2 : a > b ? 0 : 1;
 export function act(g, move) {
   const report = preview(g, move);
