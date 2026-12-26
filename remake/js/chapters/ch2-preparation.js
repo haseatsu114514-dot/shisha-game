@@ -452,6 +452,7 @@ export async function runChapterTwoPreparation() {
   const startDay = dayOneProgress(state).startDay;
   const nightEvents = chapterTwoNights(startDay);
   let trialNoticeShown = false;
+  let clinicNoticeShown = false;
   // 現行の卓は通常シフト後に集まれる。準備開始だけで旧DAY8の空き予定を追加しない。
   // 保存済みの個別予定・部員・連絡先はそのまま引き継ぐ。
   state.flags._ch2_preparation_started = true;
@@ -474,6 +475,11 @@ export async function runChapterTwoPreparation() {
     mapOptions: () => ({
       regionId: state.flags._ch2_region,
       onShown: () => {
+        if (!clinicNoticeShown && state.day === startDay + 5 && state.flags._ch2_read_ch2_ent_clinic
+            && !state.flags._ch2_read_ch2_lingering_smell) {
+          clinicNoticeShown = true;
+          toast("スミさんへの報告は自動。記録や再診の操作は不要です", { ms: 5500 });
+        }
         // DAY10は夜の本編があるため、昼もtonariに入れない。
         if (!trialNoticeShown && state.day === startDay + 9 && strawberryTrialReady(state, DB.dialogues)) {
           trialNoticeShown = true;

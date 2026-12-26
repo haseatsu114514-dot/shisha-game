@@ -736,6 +736,9 @@ function agenda(seen) {
     }
     for (const [label, time] of bookings) rows.push(row(date, label, time));
     if (day.today && state.chapter === 2 && state.flags?._ch2_preparation_started) {
+      if ([6, 7].includes(chapterDay(state)) && state.flags._ch2_read_ch2_ent_clinic && !state.flags._ch2_read_ch2_lingering_smell) {
+        rows.push(row("DAY7まで", "スミさんに検査の報告（自動）", "夜"));
+      }
       // 当日の固定予定だけ。話の題名は来店前に明かさない。
       const night = CH2_NIGHTS.find(n => n.day === chapterDay(state) && !n.schedule);
       const venue = { tonari: "tonari", naru: "KEMURIYA", ch2_c_station: "C.STATION 柚ヶ谷店" }[night?.pin];
