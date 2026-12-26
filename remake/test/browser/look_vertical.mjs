@@ -7177,6 +7177,75 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       await fits("打ち上げの会話を読み込めませんでした", "通信を確認して、もう一度お試しください。");
     }, { ...TALL, viewport, pageEntry: entry, pageReadySelector: t("vt-title-new") });
   }
+  // 水煙VSのタイトル主導線（#6289）。「対戦モード」はスタート直下に同幅・同格で置き、サイズ選択から外す。招待兼用も維持する。
+  await check("versus-title-battle-mode", async page => {
+    const measure = () => page.evaluate(() => {
+      const rect = s => {
+        const node = document.querySelector(s);
+        return node && !node.hidden ? node.getBoundingClientRect().toJSON() : null;
+      };
+      const free = document.querySelector(".sv-free");
+      return {
+        inSize: Boolean(free?.closest(".sv-size")),
+        label: free?.querySelector("span")?.textContent ?? "",
+        hash: location.hash,
+        start: rect(".sv-start"),
+        free: rect(".sv-free"),
+        full: rect(".sv-full"),
+        notes: rect(".sv-title-notes"),
+      };
+    });
+    const assertAligned = (m, context) => {
+      assert.equal(m.inSize, false, `${context}: .sv-free must not be inside .sv-size`);
+      assert(Math.abs(m.free.left - m.start.left) <= 1 && Math.abs(m.free.right - m.start.right) <= 1,
+        `${context}: same width as .sv-start ${JSON.stringify({ start: m.start, free: m.free })}`);
+      assert(Math.abs(m.free.height - m.start.height) <= 1,
+        `${context}: same height as .sv-start ${JSON.stringify({ start: m.start, free: m.free })}`);
+      assert(m.free.top >= m.start.bottom + 4 && m.free.top <= m.start.bottom + 24,
+        `${context}: directly below .sv-start ${JSON.stringify({ start: m.start, free: m.free })}`);
+      if (m.full) assert(m.free.bottom <= m.full.top + 1, `${context}: above .sv-full`);
+      assert(m.free.bottom <= m.notes.top + 1, `${context}: above .sv-title-notes`);
+    };
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const initial = await measure();
+    assert.equal(initial.label, "対戦モード");
+    assertAligned(initial, "x-size");
+
+    // 対戦モードへ入って戻っても、ボタンがタイトルに残る。
+    await page.locator(".sv-free").tap();
+    await page.locator(".vd-menu").waitFor({ timeout: 30000 });
+    await page.locator(".vd-menu .sv-back").tap();
+    await page.locator(".sv-free").waitFor();
+    const returned = await measure();
+    assert.equal(returned.label, "対戦モード");
+    assertAligned(returned, "after-return");
+
+    // フル画面設定・全画面ボタン非表示でも同幅・同格のまま重ならない。
+    await page.locator(".sv-settings").tap();
+    await page.locator('.sv-sizing [data-size="normal"]').tap();
+    const normal = await measure();
+    assertAligned(normal, "normal-size");
+    await page.evaluate(() => { document.querySelector(".sv-full").hidden = true; });
+    const standalone = await measure();
+    assertAligned(standalone, "standalone");
+
+    // 招待リンクで新しく開くと「招待を開く」に変わり、消費後は「対戦モード」へ戻る。
+    await page.goto(new URL("versus.html?from=invite#room=ABC123", baseURL).href, { waitUntil: "load", timeout: 30000 });
+    await page.locator(".sv-free").waitFor({ timeout: 30000 });
+    const invited = await measure();
+    assert.equal(invited.label, "招待を開く");
+    assertAligned(invited, "invited");
+    await page.locator(".sv-free").tap();
+    await page.locator(".vd-menu").waitFor({ timeout: 30000 });
+    await page.locator(".vd-menu .vd-clear").tap();
+    await page.locator(".vd-menu .sv-back").tap();
+    await page.locator(".sv-free").waitFor();
+    const consumed = await measure();
+    assert.equal(consumed.label, "対戦モード");
+    assert.equal(consumed.hash, "");
+    assertAligned(consumed, "after-consume");
+  }, { ...TALL, pageEntry: new URL("versus.html", baseURL).href, pageReadySelector: ".sv-free" });
+
   // 水煙VSの6種上限。絞り込み外の葉を0gにすると、指の下で別の葉の「−」に切り替わる。
   await check("versus-mix-hold-keeps-next-leaf", async page => {
     for (const selector of [".sv-free", ".vd-menu .sv-go", ".sv-gear .sv-go", t("vt-water-ok")]) {

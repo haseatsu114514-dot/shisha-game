@@ -1,7 +1,23 @@
 /* 一台勝負。1Pと2Pの色と立ち位置は、選び始めから開票まで共通。 */
-#versus .sv-size .sv-free { top: max(1.6cqh, env(safe-area-inset-top)); left: 4cqw; padding: 0 .95em 0 .54em; gap: .4em; }
-.sv-size .sv-free::before { border-color: #ffbbdc; background: #2c103d; }
-.sv-free i { font: italic 900 1.14em/1 "DejaVu Sans",sans-serif; color: #ffe477; text-shadow: -2px 2px #b41c49; }
+#versus .sv-free {
+  color: var(--paper);
+  text-shadow: 0 2px #420724;
+  background: linear-gradient(115deg, #f23c80, #cc1556 58%, #9d0d43);
+  border-top: 1px solid #ffa4c8;
+  border-bottom: .9cqw solid #6d072f;
+}
+#versus .sv-free::after {
+  border-left-color: var(--yellow);
+  filter: drop-shadow(0 1px #420724);
+}
+.sv-free i {
+  font: italic 900 1.08em/1 "DejaVu Sans",sans-serif;
+  letter-spacing: -.04em;
+  color: var(--yellow);
+  -webkit-text-stroke: .14em #380723;
+  paint-order: stroke fill;
+  text-shadow: -2px 2px #380723;
+}
 /* 縦390px基準の縮小分を操作面で補う。フル表示では高さを使える。 */
 #versus :is(.vd-menu,.sv-duel-result) { --tap: clamp(44px, 44px / var(--sv-scale, 1), 54px); }
 :root[data-vs-size="normal"] #versus :is(.vd-menu,.sv-duel-result) { --tap: clamp(44px, 44px / var(--sv-scale, 1), 66px); }

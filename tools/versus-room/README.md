@@ -15,7 +15,7 @@ node tools/versus-room/dev.mjs 8767
 ```
 
 1. 別々のブラウザか、通常とプライベートの2窓で [水煙VSを開く](http://127.0.0.1:8911/remake/versus.html?friends=1)。
-2. タイトルの「フリー対戦」から「友達と」を選び、片方で部屋を作る。
+2. タイトルの「対戦モード」から「友達と」を選び、片方で部屋を作る。
 3. もう一方で合言葉を入力するか、招待URLを開く。例は `http://127.0.0.1:8911/remake/versus.html#room=XYZABC`。末尾6文字を今回の合言葉に入れ替える。
 
 開発用の入口は 127.0.0.1 の8911番に限り、ゲームの指定ファイルだけを中継します。接続確認は `GET /api/versus/status`、部屋の進行テストは `node --test tools/versus-room/rooms.test.mjs` です。
