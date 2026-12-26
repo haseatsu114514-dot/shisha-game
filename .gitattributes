@@ -49,6 +49,8 @@ tools/**/*.webp filter=lfs diff=lfs merge=lfs -text
 tools/**/*.zip filter=lfs diff=lfs merge=lfs -text
 # CI (title-review) reads these generated review copies, so they stay ordinary Git.
 tools/title-review/media/*.webp !filter !diff !merge -text
+# 水煙VSのリンクをXなどに貼った時に出る画像。この1枚だけ通常のGitに置く（2026-12-26 オーナー了承）。
+remake/img/ui/versus/og.jpg !filter !diff !merge -text
 
 
 assets/audio/dj/*.mp3 filter=lfs diff=lfs merge=lfs -text
