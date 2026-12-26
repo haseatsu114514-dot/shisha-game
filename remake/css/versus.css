@@ -331,30 +331,21 @@ html, body { overscroll-behavior: none; }
   right: -10%;
   opacity: .72;
 }
-/* 札の名札を除いた高さに合わせ、四店のカットインは頭の中心をそろえる。 */
+/* 立ち絵の顔の中心と高さ。原画の横幅を100とし、faceFrames.new の目の位置から各表情を調整。 */
+[data-boss="naru"] { --x: 48.9; --y: 16.5; --h: 22.3; }
+[data-boss="ageha"] { --x: 53.6; --y: 33.3; --h: 22.9; }
+[data-boss="adam"] { --x: 48.2; --y: 17; --h: 23.2; }
+[data-boss="minto"] { --x: 46.9; --y: 18; --h: 23.7; }
+[data-boss="dr_charcoal"] { --x: 43.8; --y: 17; --h: 21.9; }
 .sv-portrait {
   --room: calc(100cqh - 48px);
   filter: drop-shadow(1.25cqw 1cqw #211236);
 }
 .sv-face .sv-cast {
-  --head: min(60cqw, var(--room) * .755);
+  --head: min(54cqw, var(--room) * .71);
   --at-x: 50%;
   --at-y: calc(var(--room) * .49);
 }
-/* 博士と読込失敗時の立ち絵は data/manifest.json の faceFrames の目の位置を使う。 */
-.sv-portrait:not(.sv-cast) {
-  position: absolute;
-  left: 50%;
-  top: calc(var(--room) * .55);
-  width: calc(min(38cqw, var(--room) * .47) * var(--zoom));
-  transform: translate(calc(-1 * var(--eye-x)), calc(-1 * var(--eye-y)));
-}
-.sv-backup { position: absolute; left: 50%; top: 0; width: min(174cqw,168cqh); translate: -50% -2%; }
-.sv-rival[data-rival="naru"] { --zoom: 7.73; --eye-x: 48.9%; --eye-y: 14%; }
-.sv-rival[data-rival="ageha"] { --zoom: 7.55; --eye-x: 53.6%; --eye-y: 27.9%; }
-.sv-rival[data-rival="adam"] { --zoom: 7.44; --eye-x: 48.2%; --eye-y: 14.2%; }
-.sv-rival[data-rival="minto"] { --zoom: 7.28; --eye-x: 46.9%; --eye-y: 16.5%; }
-.sv-final { --zoom: 7.9; --eye-x: 43.8%; --eye-y: 14.3%; }
 .sv-rival[aria-pressed="false"][data-cleared="false"] .sv-scene { opacity: .28; }
 .sv-rival[aria-pressed="true"]::after {
   --corner: linear-gradient(#fff79c 0 0);
@@ -834,8 +825,7 @@ html, body { overscroll-behavior: none; }
   .sv-label b::before { background: var(--accent); }
   .sv-label small { padding-top: .35em; font-size: max(11px,2.05cqh); letter-spacing: 0; white-space: nowrap; }
   .sv-portrait { --room: calc(100cqh - 20px); }
-  .sv-face .sv-cast { --head: min(64cqw, var(--room) * .94); --at-y: calc(var(--room) * .465); }
-  .sv-select:not(.is-final) .sv-portrait:not(.sv-cast) { width: calc(min(40cqw, var(--room) * .6) * var(--zoom)); }
+  .sv-face .sv-cast { --head: min(55cqw, var(--room) * .75); --at-y: calc(var(--room) * .46); }
   .sv-select:not(.is-final) .sv-cleared { font-size: min(6cqw,4.15cqh); }
 }
 
@@ -953,7 +943,7 @@ html, body { overscroll-behavior: none; }
 }
 .sv-tape i:nth-child(even) { color: transparent; -webkit-text-stroke: .3cqw #180a2b; }
 .sv-stage .sv-boss {
-  --head: max(49.5cqw, 22.8cqh);
+  --head: max(39cqw, 18cqh);
   --at-x: 50%;
   --at-y: 23.5cqh;
   /* 寄りの絵は斜めの床の低い側まで届かない。切れ目を見せずに消す。 */
@@ -1039,9 +1029,10 @@ html, body { overscroll-behavior: none; }
   visibility: hidden;
 }
 .sv-eyes-art { --head: 105cqw; --at-x: 50%; --at-y: calc(50% - 25cqw); filter: drop-shadow(1.4cqw 0 #120720); }
+.sv-eyes-art[data-boss] { --head: 96cqw; --at-y: calc(50% - 10cqw); }
 /* 博士の白衣は名札の裏まで、目元の帯は眼鏡の光まで入れる。 */
-.sv-stage[data-rival="dr_charcoal"] .sv-boss { --head: clamp(30cqh, 63cqw, 33cqh); --at-y: 27cqh; }
-.sv-stage[data-rival="dr_charcoal"] .sv-eyes-art { --head: 138cqw; --at-y: calc(50% - 23cqw); }
+.sv-stage[data-rival="dr_charcoal"] .sv-boss:not([data-boss]) { --head: clamp(30cqh, 63cqw, 33cqh); --at-y: 27cqh; }
+.sv-stage[data-rival="dr_charcoal"] .sv-eyes-art:not([data-boss]) { --head: 138cqw; --at-y: calc(50% - 23cqw); }
 .sv-flash { inset: 0; background: white; opacity: 0; pointer-events: none; }
 /* 低いアプリ内表示では床を下げ、顔と名前の間を詰める。 */
 @container versus (aspect-ratio > 39/72) {
@@ -1789,7 +1780,6 @@ html, body { overscroll-behavior: none; }
   .is-final::before { animation: sv-dim .23s .24s ease-out backwards; }
   .sv-final { animation: sv-challenge .26s .36s ease-out backwards; }
   .sv-portrait { transition: scale .16s ease-out; }
-  .sv-portrait:not(.sv-cast) { transform-origin: 0 0; }
   .sv-rival[aria-pressed="true"] .sv-portrait { scale: 1.035; }
 }
 @keyframes sv-shutter {
