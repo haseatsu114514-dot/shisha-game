@@ -11,6 +11,7 @@ import { CAST, icon, portrait, rivalPose, setPose, drawCover, titles, help } fro
 import { makiTitle } from "./title.js";
 
 import { wrapSpeech } from "./wrap.js";
+import { rankTargets } from "../minigames/axe-challenges.js";
 import { Session } from "./session.js";
 
 // The venue supplies a locked session. EXTRA and the standalone page get the
@@ -297,17 +298,17 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       busy = false;
     }
   }
-  function goals(s) {
-    if (!s.challenges.length) return "";
-    return (
-      "<h3>チャレンジ</h3>" +
-      s.challenges
-        .map(
-          (g) =>
-            `<p class="goal ${g.state}"><span>${g.label}</span><b>${g.state === "done" ? "達成" : g.state === "failed" ? "―" : g.value + "/" + g.goal}</b></p>`
-        )
-        .join("")
-    );
+  function goals(s, final = false) {
+    const challenges = s.challenges;
+    if (!challenges.length) return "";
+    const count = challenges.filter(g => g.state === "done").length;
+    const all = final && count === challenges.length;
+    const summary = final ? `　${count}/${challenges.length} ${all ? "全達成！" : "達成"}` : "";
+    return `<h3 class="${all ? "all-clear" : ""}">チャレンジ${summary}</h3>` + challenges.map(g => {
+      const progress = g.state === "done" ? "達成"
+        : g.state === "failed" && (g.end || g.goal === 1) ? "未達" : g.value + "/" + g.goal;
+      return `<p class="goal ${g.state}"><span>${g.label}</span><b>${progress}</b></p>`;
+    }).join("");
   }
   function pause() {
     const s = play.session;
@@ -358,6 +359,8 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
 
   function finish(result) {
     const { title, match, series, stats, total, maximum, rank, tutorial, completed } = result;
+    const nextRank = rankTargets(total, maximum)[0];
+    const progress = nextRank ? nextRank.rank + "まであと" + nextRank.need + "点" : "最高ランク達成！";
     const unlock = !locked && !adamUnlocked(storage) && recordAdamUnlock(result, storage);
     const gameResult = series?.games.at(-1);
     const victory = series?.winner || gameResult?.winner;
@@ -380,22 +383,30 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     ${
       completed
         ? `<div class="rank"><strong>${rank}</strong><span>${total}<small> / ${maximum} PT</small></span></div>
-      <b>${title || "マキの1投レッスン"}</b>${!locked && !match && !tutorial ? `<p>${total > best ? "自己ベスト更新！" : "ベスト " + best + "点"}</p>` : ""}`
+      <b class="earned-title">${title || "マキの1投レッスン"}</b>
+      ${!match && !tutorial ? `<p class="rank-next">${progress}</p>` : ""}${!locked && !match && !tutorial ? `<p>${total > best ? "自己ベスト更新！" : "ベスト " + best + "点"}</p>` : ""}`
         : ""
     }
     ${unlock ? "<h3>アダムとの対戦を解放！</h3>" : ""}
     ${match ? `<button class="scorecard" data-action="scores" aria-label="累計点を表示" aria-pressed="false">${scorecard(false)}</button>`
       : `<div class="slots">${tiles(play.session.shots, play.session.rules.throws)}</div>`}
     <p>ブル ${stats.bulls}　キル ${stats.killshots}　平均 ${stats.average} 点</p>
-    <p class="quote"></p></div>${goals(play.session)}`,
+    <p class="quote"></p></div>${goals(play.session, true)}`,
       locked && completed
         ? `<button class="playbtn primary" data-test="axe-action" data-action="confirm">${options.lessonContext ? "本番へ" : tutorial ? "戻る" : "結果を確定"}</button>
-         ${options.allowRetry !== false ? '<button class="playbtn" data-test="axe-retry" data-action="start">もう一度</button>' : '<button class="back" data-test="axe-cancel" data-action="home">中止</button>'}`
+         ${options.allowRetry !== false ? '<button class="playbtn" data-test="axe-retry" data-action="start">もう一度</button>' : `<button class="back" data-test="axe-cancel" data-action="home">${tutorial || match ? "中止" : "記録せず戻る"}</button>`}`
         : completed
           ? '<button class="playbtn" data-action="home">タイトル</button><button class="playbtn primary" data-action="start">もう一度</button>'
           : '<button class="playbtn primary" data-action="next">次のゲーム</button>',
       false
     );
+    if (completed && !reducedMotion && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      modal.querySelector(".rank strong").animate([
+        { transform: "scale(1.45) rotate(-10deg)", opacity: 0 },
+        { transform: "scale(.93)", offset: .72 },
+        { transform: "scale(1)", opacity: 1 },
+      ], { duration: 280, easing: "ease-out" });
+    }
     if (locked) {
       game.querySelector(".exit").removeAttribute("data-test");
       if (!modal.querySelector('[data-test="axe-cancel"]')) {
