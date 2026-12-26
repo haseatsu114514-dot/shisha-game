@@ -174,10 +174,13 @@
 .vtc-coal-up.on .vd-heat-player { filter: brightness(.89); }
 .vd-heat-player .vd-fighter { --head: min(42cqw, 45cqh); --at-x: 56%; --at-y: 29%; }
 .vd-heat-player .vd-fighter[data-character="dr_charcoal"] { --head: min(58cqw, 60cqh); --at-y: 33%; }
+.vtc-coal-up:has(.vd-heat-player) .vtc-coal-judges { left: calc(2.4 * var(--u)); }
+
 /* 左上には「葉の持ち」「口数」が来る。髪の色にかかわらず読めるよう原画の左上だけを抜く。 */
 .vd-pull-player {
   mask-image: radial-gradient(ellipse 43% 31% at 6% 8%, transparent 53%, black),
-              linear-gradient(black 48%, transparent 75%);
+              linear-gradient(black 48%, transparent 75%),
+              linear-gradient(90deg, transparent, black 8% 92%, transparent);
   mask-composite: intersect;
 }
 .vd-pull-player .vd-fighter { --head: 39cqw; --at-x: 55%; --at-y: 23%; }
@@ -190,11 +193,38 @@
 }
 @keyframes vd-exhale { 22% { transform: translateY(-.6%) scale(1.018); } }
 
-.sv-dodge-face:has(.vd-fighter) { container-type: size; }
-.vtc[data-step="dodge"] .sv-dodge-face:has(.vd-fighter)::before {
-  background: radial-gradient(#ffedb658 19%,transparent 21%) 0 0 / 4px 4px, #6334a3;
+/* 心境欄は作り手の顔アイコンと下帯を分け、星盤の絵と役割を変える。 */
+.vtc[data-step="dodge"] .sv-dodge-face:has(.vd-mind) {
+  padding: 0;
+  container-type: size;
+  &::before { background: radial-gradient(#ffedb658 19%,transparent 21%) 0 0 / 4px 4px, #6334a3; }
+  & .vd-mind {
+    position: absolute;
+    height: 90%;
+    width: auto;
+    left: 49%;
+    top: -15%;
+    transform: translateX(-50%);
+    z-index: -1;
+  }
+  & small {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding-inline: .25em;
+    margin: 0;
+    font-size: max(10px, 13cqh);
+    transform: none;
+  }
+  & b {
+    justify-self: stretch;
+    text-align: center;
+    padding: .06em 15% .08em 0;
+    transform: none;
+    border-bottom: 2px solid var(--mood);
+    letter-spacing: .05em;
+  }
 }
-.sv-dodge-face .vd-fighter { --head: 78cqh; --at-x: 55%; --at-y: 32%; z-index: -1; }
 .vd-steam-player {
   position: absolute;
   top: 50%;
@@ -214,6 +244,10 @@
   top: calc(var(--at-y) - var(--w) * var(--y) / 100);
   transform: none;
   mask-image: none;
+}
+/* 博士は胸像なので星盤の内側で途切れる裾を消す。 */
+.vtc[data-step="dodge"] .vd-steam-player [data-character="dr_charcoal"] {
+  mask-image: linear-gradient(black 68%, transparent);
 }
 
 /* ブラウザの上下バーが残るときは、名前を見出し側へ移す。画面下には会場まで残す。 */
