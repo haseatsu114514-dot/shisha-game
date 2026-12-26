@@ -166,7 +166,7 @@ export async function boot() {
     [titleArt] = await Promise.all([art ? prepareTitleArt(art) : null, imageReady(logo, 3000)]);
     // タイトル曲の先読みは、起動に必要な通信と競合しないように最後に始める。
     // 解説を読んでいる間に準備し、タイトルを開く操作で同じプレイヤーを再生する。
-    if (titleNext) void preloadBgm("title");
+    if (titleNext) void preloadBgm("title", { stream: titleFirst });
     else if (peekResumeOnBoot()) void warmInBackground(savedGameJobs()); // すぐ続きへ進む時は、この画面を閉じるまでの間に読み始める
   }, { label: "ゲームを準備しています…", ...bootOptions });
   // 寝る時のオートセーブ（#4716 OPF01）: 同じ日の途中は中断用の控えだけを書く（core/state.js useBedtimeSaves）。
@@ -214,8 +214,9 @@ export async function boot() {
     } catch (error) { console.error("[beach-trial]", error); showTitle(titleArt); }
   }
   else showTitle(titleArt);
-  // 最初の描画を優先する。先に押された場合も setTitlePreparation が同じ読込を待つ。
-  titleReady?.();
+  // タイトルの描画を先に通し、台本の展開や本編CSSの再計算を次のフレームへ回す。
+  // 先に押された場合も setTitlePreparation が同じ読み込みを待つ。
+  if (titleReady) requestAnimationFrame(() => requestAnimationFrame(() => titleReady()));
   // 起動後の動的 import 取得失敗（公開更新で旧版チャンクが消えた場合）への復帰導線（#3463）。
   // 起動中の失敗は index.html の受け皿が担うので、接続は起動が済んでからにする。
   installStaleModuleRecovery({
@@ -291,7 +292,7 @@ async function warmUp() {
     () => loadVnFonts(), // 会話と地図の2書体の、小さい方（計約370KB）
     { light: true, run: () => loadDeferredDialogues() },
     () => Promise.all(FRAME_ART.map((u) => imageReady(u, 15000, { keep: true }))),
-    // 店ロゴ・顔アイコン・地図の部品は、地図を開くときに uiArtReady と storeLogosReady が読む。
+    // 店ロゴ・顔アイコンは、地図を開くときにその地図に出る分を読む。
     () => imageReady(uiThemeFrame(document.documentElement.dataset.uiTheme), 15000, { keep: true }),
     // 制作の枠・札・ゲージの絵（CSSの背景）。初めての作業台で枠が遅れて出ないように（CRN）
     () => import("./craft/skin.js").then(m => m.warmCraftStyleImages()),
@@ -304,8 +305,8 @@ async function warmUp() {
   // Cinema/tournament data and distant chapter art remain demand-loaded at their
   // existing entrances. No all-chapter download on title or a late-game resume.
   await warmInBackground(jobs, { isCurrent });
-  // 書体の全部入り（計約1.4MB）は最後。すぐに始めた時（上が途中で止まった時）も、いま要る読み込みが済んだら読む。
-  await loadRestOfVnFonts(lineQuiet);
+  // 全部入りはプレイ中に限る。未開始のタイトル・設定では小さい方だけで足りる。
+  if (owner) await loadRestOfVnFonts(lineQuiet);
 }
 
 // テスト・デバッグ用フック（見た目を変えてもテストが壊れないよう、ここだけに依存させる）

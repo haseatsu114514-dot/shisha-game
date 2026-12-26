@@ -237,6 +237,8 @@ async function warmPortraitReel(owner) {
  * 戻り値: スポットID（仕事札のある店は :work / :customer 付き）。interruptMap(v) で外から閉じたときは v
  */
 export async function chooseSpot(opts = {}) {
+  // LIME など地図を下敷きにするだけの画面では、入店・行き先の音を取らない。
+  SE.prepareSe?.("door", "doorbell", "birds", "money", "axeImpact", "diceRoll", "desertWind");
   const url = backgroundOf(regionOf(opts), timeOfDay());
   // 縦ではこの地図と看板・人物だけを用意する。横の地図は筐体も出すため従来通り一式を待つ（GUI20・21、#6012）。
   const art = portraitOnly() ? [...new Set([tallMapUrl(url), ...signArtUrls(opts)])].filter(Boolean) : null;

@@ -164,7 +164,7 @@ title.onclick = () => {
   progress = timer.atTitle();
   sound("confirm");
   // タイトルで待っている間は対戦を読まない。選択画面と同時に作業台・曲の準備を始める。
-  void prepare().catch(() => {}); // エラーは既存の battle / free で案内する
+  requestAnimationFrame(() => requestAnimationFrame(() => prepare().catch(() => {})));
   const previous = cardAtTitle;
   cardAtTitle = null;
   if (previous?.progress === progress) {

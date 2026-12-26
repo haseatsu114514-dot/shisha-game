@@ -338,7 +338,10 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
     // 在庫の無いIDへの退出条件で店を出られなくなる事故を防ぐ。
     if (typeof errand !== "string") errand = null;
     const firstErrand = ["mint", "lemon"].includes(errand) && expense && ["_errand_mint_expensed", "_errand_lemon_expensed"].includes(expenseFlag) && !session.flags._errand_shop_done;
-    setBg(background || bgUrl("bg_shop"), { fast: true, ready: [FLAVOR_ART, ...Object.values(SHOP_ART).map(art => art.url), ...new Set(Object.values(CHARACTER_FLAVOR_ART).map(art => art.url))] });
+    // 縦は棚の img が近い商品から読む。背景待ちで遠くの棚の画像まで要求しない。
+    const ready = vertical ? [] : [FLAVOR_ART, ...Object.values(SHOP_ART).map(art => art.url),
+      ...new Set(Object.values(CHARACTER_FLAVOR_ART).map(art => art.url))];
+    setBg(background || bgUrl("bg_shop"), { fast: true, ready });
     playBgm(stockChapter === 2 ? "bgm_yuzugaya" : stockChapter === 4 ? "bgm_dubai" : "kansetsu_shomei_to_black_coffee");
     const body = vertical ? null : el("div.shop-body", { tabindex: "0", "aria-label": "商品一覧" });
     const tabs = el("div.shop-tabs", { "aria-label": "売り場" });

@@ -237,7 +237,7 @@ function warmSe() {
   const first = [...FIRST_SE.flatMap(id => RECORDED_SE[id].files), INTRO_DRUM, ...sceneSe];
   const idle = () => typeof requestIdleCallback === "function" ? new Promise(resolve => requestIdleCallback(resolve, { timeout: 1000 })) : null;
   seWarm = Promise.all(first.map(loadSeBuffer)).then(async () => {
-    // 行き先を自由に選べる地図か、制作を開くまでは関係ない音を読まない。
+    // 制作を開くまでは関係ない音を読まない。
     if (line && !warmAllSe) return;
     for (const file of allSeFiles()) {
       if (seBuffers.has(file) || first.includes(file)) continue;
@@ -1389,9 +1389,8 @@ export const SE = {
     if (!line) return;
     if (name === "title") prepareSe("get", "crowd", "birds"); // ギャラリー・冒頭の歓声・朝の外出
     if (name === "shop" || name === "shop-entry") prepareSe("money", "get");
-    if (name === "map" || name === "bench") {
-      if (name === "map") prepareSe("door", "doorbell", "birds", "money", "axeImpact", "diceRoll", "desertWind");
-      else prepareSe("coalSnip", "bubbling", "foilPunch");
+    if (name === "bench") {
+      prepareSe("coalSnip", "bubbling", "foilPunch");
       warmAllSe = true;
       warmSe();
     }
@@ -2345,6 +2344,7 @@ function retainPacked(url, blobUrl) {
 
 // 要素が止まったら使用中を外し、たまっていた破棄を進める。
 function releasePacked(blobUrl) {
+  titleStreams.get(blobUrl)?.();
   if (blobUrl && packedInUse.delete(blobUrl)) evictPacked();
 }
 
@@ -2444,6 +2444,92 @@ function prepareContinueBgm(url) {
   return prepared.ready;
 }
 
+// タイトルを先に開く起動では、プレイヤーが本編へ進んだ後の曲まで取らない。
+// 元のMP3の連続した区間をそのまま渡す。最初の192KiBには約95KiBのジャケットも含む。
+// iOS・非対応環境、Rangeを返さないサーバーでは従来のURLを同じ要素で再生する。
+const titleStreams = new Map();
+function titleStream(audio, url) {
+  const nav = globalThis.navigator;
+  if (!globalThis.MediaSource?.isTypeSupported?.("audio/mpeg") || !globalThis.URL?.createObjectURL
+      || /iPhone|iPad|iPod/.test(nav?.userAgent) || (nav?.platform === "MacIntel" && nav.maxTouchPoints > 1)) return url;
+  let media, src;
+  try {
+    media = new MediaSource();
+    src = URL.createObjectURL(media);
+  } catch { return url; }
+  const controller = new AbortController();
+  let buffer, offset = 0, size, loading = false;
+  const close = () => {
+    if (!titleStreams.delete(src)) return;
+    clearTimeout(timer);
+    controller.abort();
+    audio.removeEventListener("timeupdate", fill);
+    audio.removeEventListener("waiting", fill);
+    audio.removeEventListener("error", fallback, true);
+    media.removeEventListener("sourceopen", open);
+    media.removeEventListener("sourceclose", close);
+    buffer?.removeEventListener("updateend", appended);
+    buffer?.removeEventListener("error", fallback);
+    URL.revokeObjectURL(src);
+  };
+  function fallback(event) {
+    if (controller.signal.aborted) return;
+    // この要素を使い続ける間だけ、MSEの失敗を通常URLでの再試行に置き換える。
+    if (event?.target === audio) event.stopImmediatePropagation();
+    releasePacked(src);
+    if (audio.src !== src || (audio !== currentEl && preparedBgm.get(url)?.audio !== audio)) return;
+    const time = audio.currentTime;
+    audio.src = url;
+    audio.load();
+    if (time > 0) audio.currentTime = time;
+    if (audio === currentEl && !bgmPaused && !rotateHeld && !document.hidden && audioUnlocked) {
+      audio.play().catch(() => { if (audio === currentEl) pendingBgm = "title"; });
+    }
+  }
+  // sourceopen・取得・追加のいずれかが止まっても先読み全体の期限（8秒）より前に戻す。
+  let timer = setTimeout(fallback, 5000);
+  function open() {
+    try {
+      buffer = media.addSourceBuffer("audio/mpeg");
+      buffer.addEventListener("error", fallback);
+      buffer.addEventListener("updateend", appended);
+      fill();
+    } catch { fallback(); }
+  }
+  async function fill() {
+    if (!buffer || loading || controller.signal.aborted || offset === size) return;
+    try {
+      const ranges = audio.buffered;
+      if (ranges.length && ranges.end(ranges.length - 1) - audio.currentTime > 15) return;
+      loading = true;
+      if (offset) timer = setTimeout(fallback, 5000);
+      const last = offset + (offset ? 512 : 192) * 1024 - 1;
+      const response = await fetch(url, { headers: { Range: "bytes=" + offset + "-" + last }, signal: controller.signal });
+      const range = /^bytes (\d+)-(\d+)\/(\d+)$/i.exec(response.headers.get("Content-Range"));
+      if (response.status !== 206 || !range || +range[1] !== offset || (size && size !== +range[3])) return fallback();
+      size = +range[3];
+      const bytes = await response.arrayBuffer();
+      if (controller.signal.aborted) return;
+      if (!bytes.byteLength || offset + bytes.byteLength !== +range[2] + 1 || +range[2] !== Math.min(last, size - 1)) return fallback();
+      offset += bytes.byteLength;
+      buffer.appendBuffer(bytes);
+    } catch { fallback(); }
+  }
+  function appended() {
+    clearTimeout(timer);
+    loading = false;
+    if (offset < size) return fill();
+    try { media.endOfStream(); } catch { fallback(); }
+  }
+  titleStreams.set(src, close);
+  media.addEventListener("sourceopen", open, { once: true });
+  media.addEventListener("sourceclose", close);
+  audio.addEventListener("timeupdate", fill);
+  audio.addEventListener("waiting", fill);
+  audio.addEventListener("error", fallback, true);
+  return src;
+}
+
 // 圧縮音源のまま最大3曲を保持する。全曲のPCMデコードや一括取得はしない。
 // canplay は再生開始可能の目安。iOSの自動再生許可を得たことにはしない。
 const preparedBgm = new Map();
@@ -2457,7 +2543,7 @@ function discardPrepared(entry) {
 }
 
 /** 必要になった1曲だけ、取得・復号とAudio要素の再生準備まで待つ。失敗は次回再試行。 */
-export function preloadBgm(key) {
+export function preloadBgm(key, { stream = false } = {}) {
   if (!bgmEnabled()) return Promise.resolve(false);
   const url = bgmUrl(key);
   if (!url) return Promise.resolve(false);
@@ -2516,6 +2602,7 @@ export function preloadBgm(key) {
     const turn = key === "title" || !line || url.endsWith(".bgm") ? null : afterSceneArt(5000);
     (turn ? turn.then(() => bgmSource(url)) : bgmSource(url)).then(source => {
       if (settled) return; // タイムアウト/破棄後の遅い完了を再生へ持ち越さない。
+      if (stream && key === "title" && /\.mp3$/i.test(source)) source = titleStream(entry.audio, source);
       packedInUse.add(source);
       entry.audio.src = source;
       entry.audio.load();
