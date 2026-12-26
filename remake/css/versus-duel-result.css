@@ -1,9 +1,4 @@
 /* 一台勝負。投票札・得票と比較表を同じ席の色で結ぶ。 */
-@media (height < 630px) and (aspect-ratio > 5/8) {
-  :root[data-vs-size="x"] #versus:has(> .sv-duel-result) {
-    --vt-width: min(100vw,calc(var(--sv-height) * .725));
-  }
-}
 #versus .sv-duel-result {
   --one: #ff83ac;
   --two: #ffdb5d;
@@ -12,7 +7,7 @@
   padding: env(safe-area-inset-top) 3cqw max(env(safe-area-inset-bottom),var(--space));
   gap: var(--space);
   display: grid;
-  grid-template: minmax(0,1fr) minmax(132px,33cqh) max(44px,6cqh) max(44px,7cqh) / 100%;
+  grid-template: minmax(0,1fr) minmax(132px,33cqh) max(var(--tap),6cqh) max(var(--tap),7cqh) / 100%;
   background: var(--screentone), var(--burst);
 }
 #versus .sv-duel-result [hidden] { display: none; }
@@ -46,7 +41,7 @@
   -webkit-text-stroke: .28em var(--base);
 }
 .sv-dr-player[data-seat="1"] .sv-dr-face > div { left: auto; right: 4%; }
-.sv-dr-face strong { display: inline-block; font-size: max(17px,min(39cqw,52cqh)); -webkit-text-stroke: .12em var(--base); }
+.sv-dr-face strong { display: inline-block; transform-origin: 50% 92%; font-size: max(17px,min(39cqw,52cqh)); -webkit-text-stroke: .12em var(--base); }
 .sv-dr-tag {
   display: flex;
   align-items: center;
@@ -66,11 +61,13 @@
 .sv-dr-tag span { white-space: nowrap; }
 .sv-dr-name {
   overflow-wrap: anywhere;
+  text-wrap: balance;
   font-size: clamp(14px,5cqw,24px);
   line-height: 1.14;
   padding: .23em 1cqw;
   align-content: center;
 }
+.sv-dr-name.long { font-size: clamp(12px,4.55cqw,22px); letter-spacing: -.035em; }
 .sv-duel-result h1 {
   position: absolute;
   grid-area: 1 / 1 / 2 / -1;
@@ -263,14 +260,14 @@
 .sv-dr-work tr:nth-last-child(2) > * { border-top: 2px solid var(--violet); }
 .sv-dr-work tr:nth-last-child(-n+2) td { font-size: max(12px,3.6cqw); letter-spacing: -.05em; }
 .sv-dr-work tr:nth-last-child(-n+2) td span span { display: inline-block; }
-#versus .sv-duel-result.is-comparing { grid-template-rows: minmax(0,var(--dr-header,24%)) minmax(0,1fr) max(44px,6cqh) max(44px,7cqh); }
+#versus .sv-duel-result.is-comparing { grid-template-rows: minmax(0,var(--dr-header,24%)) minmax(0,1fr) max(var(--tap),6cqh) max(var(--tap),7cqh); }
 /* 上下に安全域がある端末でも、2人の顔と名前を残したまま比較中は配合と工程の見出し位置を揃える。 */
 @container versus (width < 372px) and (480px <= height < 630px) {
   .sv-duel-result:has(.sv-dr-blend tr:nth-child(11)) { --dr-header: clamp(94px,20%,124px); }
 }
 @container versus (height >= 630px) {
   #versus .sv-duel-result:has(.sv-dr-blend.short:not([hidden])) {
-    grid-template-rows: minmax(0,40%) minmax(0,1fr) max(44px,6cqh) max(44px,7cqh);
+    grid-template-rows: minmax(0,40%) minmax(0,1fr) max(var(--tap),6cqh) max(var(--tap),7cqh);
   }
 }
 .sv-duel-result.is-comparing h1 { display: none; }
@@ -299,7 +296,7 @@
   clip-path: polygon(0 0,100% 0,100% 78%,90% 100%,0 100%);
 }
 @container versus (height < 525px) {
-  #versus .sv-duel-result { --space: 3px; grid-template-rows: minmax(0,1fr) 132px 44px 44px; }
+  #versus .sv-duel-result { --space: 3px; grid-template-rows: minmax(0,1fr) 132px var(--tap) var(--tap); }
   .sv-dr-tag, .sv-dr-name { font-size: 12px; }
   .sv-dr-votes li { column-gap: 1cqw; font-size: 12px; }
   .sv-dr-votes strong { font-size: 13px; }
@@ -322,7 +319,18 @@
   .sv-dr-blend .shop-product-art { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .sv-duel-result:not(.is-fast) .sv-dr-votes li:not([data-seat="null"]) > b { animation: sv-dr-seal .22s ease-out; }
+  .sv-duel-result:not(.is-fast):has(h1:not(.is-done)) .sv-dr-votes li:not([data-seat="null"]) > b { animation: sv-dr-seal .22s ease-out; }
+  .sv-duel-result:not(.is-fast) .sv-dr-player.is-winner .sv-dr-face::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-conic-gradient(at 50% 42%,#fffce5 0deg 2deg,transparent 2deg 21deg);
+    animation: sv-dr-rays .5s ease-out both;
+  }
+  @keyframes sv-dr-rays {
+    from { scale: .36; }
+    to { scale: 1.4; opacity: 0; }
+  }
   .sv-duel-result:not(.is-fast) h1.is-done { animation: sv-dr-hit .32s both; }
   .sv-dr-compare td i::after { animation: sv-dr-fill .26s ease-out; }
   @keyframes sv-dr-fill { from { scale: 0 1; } }

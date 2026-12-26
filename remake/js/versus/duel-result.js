@@ -60,7 +60,7 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     el("div.sv-dr-face", [fighterArt(character, i), el("div", [counts[i], "票"])]),
     el("div.sv-dr-tag", [el("b", seat(i) + (i === side ? " あなた" : !friend ? " CPU" : " 相手")),
       friend || i === side ? el("span", names[character]) : null]),
-    el("b.sv-dr-name", [el("bdi", name)]),
+    el("b.sv-dr-name", { class: [...name].length >= 10 && "long" }, [el("bdi", name)]),
   ]));
   const title = el("h1", { "aria-live": "polite", text: "開票" });
   const slips = rival.judges.map(guest => el("li", [
@@ -126,20 +126,22 @@ export async function showDuelResult({ players, entries, result, rival, side, so
   show(screen);
   skip.focus({ preventScroll: true });
 
-  let timer, count = 0;
+  let timer, count = 0, leader = null;
   function reveal() {
     const { side: pick, reason } = votes[count];
     const slip = slips[count++];
     slip.dataset.seat = pick;
-    // 技術点の低い一台が選ばれたときだけ逆転の印。比較表と同じ桁で判定する。
-    const upset = pick !== null && entries.every(e => !e.failed)
-      && Number(entries[pick].score.toFixed(1)) < Number(entries[1 - pick].score.toFixed(1));
+    // 同票の間は直前の首位を覚えておく。投票理由と開票の逆転は別。
+    if (pick !== null) counts[pick].textContent = ++totals[pick];
+    const leads = pick !== null && totals[pick] > totals[1 - pick];
+    const comeback = leads && leader !== null && leader !== pick;
+    if (leads) leader = pick;
     slip.append(el("strong", reason),
-      el("b", [upset && el("em", "逆転"), seat(pick)]));
-    if (pick !== null) {
-      counts[pick].textContent = ++totals[pick];
-      if (!screen.classList.contains("is-fast")) counts[pick].animate?.(
-        [{ transform: "scale(1.55)" }, { transform: "scale(1)" }], { duration: 240, easing: "ease-out" });
+      el("b", [comeback && el("em", "逆転"), seat(pick)]));
+    if (pick !== null && !screen.classList.contains("is-fast")) {
+      counts[pick].animate?.([{ transform: "scale(1.32)" }, { transform: "scale(1)" }],
+        { duration: 240, easing: "ease-out" });
+      if (count < votes.length) title.textContent = totals[0] === totals[1] ? "同票" : "開票";
     }
   }
   function finish(fast) {
