@@ -71,6 +71,16 @@ const apple = entry(80, { lemon: 2, double_apple: 10 }, "軽い");
 const fresh = entry(80, { lemon: 2, mint: 10 }, "軽い");
 assert.equal(compareEntries(RIVALS[3], apple, fresh, pair).winner, 1);
 assert.equal(compareEntries(RIVALS[3], fresh, apple, [...pair].reverse()).winner, 0);
+// 票が動く境目（差0.05点）は切り上げる。席を入れ替えても同じ人に同じ票が入る。
+for (const [score, winner] of [[82.99, 0], [83, 0], [83.01, null]]) {
+  const chars = [{ character: "minto" }, { character: "hajime" }];
+  const a = entry(80, { peach: 12 }), b = entry(score, { blueberry: 3, mint: 9 }, "軽い");
+  const forward = compareEntries(RIVALS[1], a, b, chars);
+  const reverse = compareEntries(RIVALS[1], b, a, [...chars].reverse());
+  assert.equal(forward.winner, winner);
+  assert.equal(reverse.winner, winner == null ? null : 1 - winner);
+  assert.deepEqual(reverse.votes, forward.votes.map(({ side, reason }) => ({ side: side == null ? null : 1 - side, reason })));
+}
 const seats = [{ character: "naru" }, { character: "adam" }];
 assert.deepEqual(compareEntries(naru, sweet, floral, [{ character: "hajime" }, { character: "dr_charcoal" }]), match);
 assert.equal(compareEntries(naru, sweet, sweet, seats).winner, 0);

@@ -63,13 +63,13 @@ function vote(guest, a, b, edge) {
   // 工程の出来は技術点に含まれる。全員が同じ技術点を見て、味と吸い感の好みで票が分かれる。
   const left = appraise(guest, a), right = appraise(guest, b);
   const gaps = [
-    [left.taste + left.bonus - right.taste - right.bonus + edge, "味が好みに近い"],
+    [(left.taste + left.bonus) - (right.taste + right.bonus) + edge, "味が好みに近い"],
     [left.feel - right.feel, "吸い感が好みに近い"],
     [left.work - right.work, "技術点が上"],
   ];
-  // 二台の差を0.1点まで見る。配合順による浮動小数点の誤差で同点を崩さない。
+  // 二台の差を0.1点まで見る。0.05点ちょうどが計算誤差で見送りにならないようにする。
   const diff = gaps.reduce((sum, [points]) => sum + points, 0);
-  if (Math.round(Math.abs(diff) * 10) === 0) return { side: null, reason: "甲乙つけがたい" };
+  if (Math.round(Math.abs(diff) * 10 + 1e-9) === 0) return { side: null, reason: "甲乙つけがたい" };
   const sign = Math.sign(diff);
   const [, reason] = gaps.reduce((best, gap) => sign * gap[0] > sign * best[0] ? gap : best);
   return { side: diff > 0 ? 0 : 1, reason };
