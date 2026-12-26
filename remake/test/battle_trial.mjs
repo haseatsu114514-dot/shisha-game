@@ -262,6 +262,36 @@ for (const routeVersion of [1, 3]) {
   assert.equal(assistLevel(freshProgress(1)), 0);
   const unassisted = completeMatch(start, RIVALS[0], true, plain);
   assert.deepEqual(judge(RIVALS[1], assisted, cup(65, plain)), judge(RIVALS[1], unassisted, cup(65, plain)));
+
+  // 初戦の途中で閉じたら挑戦先を選び直せる。勝敗・報酬・使用量にはまだ算入しない。
+  const interrupted = { ...start, challenger: "minto", elapsedMs: 12345 };
+  saveProgress(interrupted);
+  const resumedFirst = loadProgress();
+  assert.deepEqual(resumedFirst, interrupted);
+  const minto = RIVALS.find(r => r.id === "minto");
+  assert.equal(nextOpponent(resumedFirst), minto);
+  for (const won of [true, false]) {
+    const done = completeMatch(resumedFirst, minto, won, plain);
+    assert(!("challenger" in done));
+    saveProgress(done);
+    assert.deepEqual(loadProgress(), done);
+  }
+  assert(!("challenger" in freshProgress(1)));
+  for (const challenger of [RIVALS[0].id, FINAL.id, "unknown", ["minto"]]) {
+    const invalid = { ...unassisted, challenger };
+    saveProgress(invalid);
+    assert.deepEqual(loadProgress(), unassisted, "撃破済み・未解放・不正な挑戦先を捨てる");
+    assert.equal(nextOpponent(invalid), RIVALS[1]);
+  }
+  const finalAttempt = { ...undefeated, challenger: FINAL.id };
+  saveProgress(finalAttempt);
+  assert.deepEqual(loadProgress(), finalAttempt);
+  assert.equal(nextOpponent(loadProgress()), FINAL);
+  const allDone = completeMatch(finalAttempt, FINAL, true, all);
+  saveProgress({ ...allDone, challenger: FINAL.id });
+  assert.deepEqual(loadProgress(), allDone);
+  assert.equal(nextOpponent(loadProgress()), null);
+
   // 補助で大目に見る分は票にだけ効き、一台の出来とランクは変えない。
   const close = judge(FINAL, finals, cup(90, plain)), eased = judge(FINAL, finals, { ...cup(90, plain), relief: 4 });
   assert.deepEqual([close.score, close.grade, winners(close)[2]], [90, "SS", FINAL.id]);
@@ -391,7 +421,7 @@ for (const routeVersion of [1, 3]) {
   });
   assert.deepEqual(loadProgress(), cleared);
 
-  // タイトル、非表示の区間、クリア後を除外。再読込は途中の試合を捨て、計測だけ引き継ぐ。
+  // タイトル、非表示の区間、クリア後を除外。再読込では未確定の配合を捨て、計測を引き継ぐ。
   const { createPlayTimer, formatPlayTime } = await import("../js/versus/timer.js");
   let clock = 10000, run = freshProgress();
   const page = Object.assign(new EventTarget(), {
@@ -408,7 +438,12 @@ for (const routeVersion of [1, 3]) {
   clock += 5000;
   timer.start();
   clock += 2200;
+  assert.equal(timer.challenge("ageha"), true);
+  assert.equal(loadProgress().challenger, "ageha", "離脱通知が来なくても挑戦先は残る");
+  saveProgress({ ...run, challenger: "minto" });
   visible(false);
+  assert.equal(loadProgress().challenger, "minto", "古いタブを閉じても新しいタブの挑戦先を保つ");
+  assert.equal(timer.atTitle().challenger, "minto");
   clock += 30000;
   page.dispatchEvent(new Event("pagehide"));
   run = loadProgress();
@@ -467,6 +502,7 @@ for (const routeVersion of [1, 3]) {
   assert.deepEqual(loadProgress(), otherTab);
   visible(true);
   assert.equal(timer.sync(), false);
+  assert.equal(timer.challenge("naru"), null);
   assert.equal(await timer.save(completeMatch(run, RIVALS[0], false, plain)), null);
   assert.deepEqual(loadProgress(), otherTab, "古いタブの敗戦で別のタブの勝利を消さない");
 
@@ -517,6 +553,45 @@ for (const routeVersion of [1, 3]) {
   } finally { globalThis.localStorage = storage; }
   visible(false);
   assert.deepEqual(loadProgress(), run);
+
+  // 時間だけが保存できなかった時も、同じ勝敗なら別タブの長い記録を巻き戻さない。
+  visible(true);
+  clock += 100;
+  try {
+    globalThis.localStorage = { getItem: storage.getItem, setItem: denied };
+    visible(false);
+  } finally { globalThis.localStorage = storage; }
+  const longer = { ...run, elapsedMs: run.elapsedMs + 9000 };
+  saveProgress(longer);
+  visible(true);
+  clock += 500;
+  visible(false);
+  assert.equal(loadProgress().elapsedMs, longer.elapsedMs + 500);
+
+  // 手元だけで一戦進めた後、別タブが勝った。タイトルで新しい記録に切り替えた後の勝敗は保存できる。
+  const lastSaved = loadProgress();
+  visible(true);
+  try {
+    globalThis.localStorage = { getItem: denied, setItem: denied };
+    const localLoss = completeMatch(run, RIVALS[1], false, plain);
+    assert.equal(await timer.save(localLoss), false);
+    run = localLoss;
+    assert.equal(timer.atTitle(), localLoss, "読めなければ手元の記録を保つ");
+  } finally { globalThis.localStorage = storage; }
+  assert.equal(timer.atTitle(), run, "端末に古い記録しかなければ手元の記録を保つ");
+  const elsewhere = completeMatch(lastSaved, RIVALS[1], true, plain);
+  saveProgress(elsewhere);
+  assert.equal(timer.sync(), false);
+  assert.equal(await timer.save(run), null, "競合中は古い記録を書き込まない");
+  run = timer.atTitle();
+  assert.deepEqual(run, elsewhere);
+  assert.equal(timer.atTitle(), run, "同じ記録なら印刷済みのカードを再利用できる");
+  timer.start();
+  clock += 200;
+  const resumed = completeMatch(run, RIVALS[3], false, plain);
+  assert.equal(await timer.save(resumed), true);
+  assert.equal(loadProgress().elapsedMs, elsewhere.elapsedMs + 200);
+  assert.deepEqual(loadProgress(), resumed);
   assert.equal(localStorage.getItem(core.SAVE_KEY), before);
 
   // 審査員データ（通常4店・周回・博士戦）と、チラ見中の一時停止（プレイ時間・作業台時計）。
@@ -567,6 +642,9 @@ for (const routeVersion of [1, 3]) {
   peekClock += 9000;
   peekPage.document.hidden = true;
   peekPage.document.dispatchEvent(new Event("visibilitychange"));
+  assert.equal(loadProgress().elapsedMs, 3000, "審査員の札を開いたまま閉じても直前までの時間を残す");
+  peekPage.dispatchEvent(new Event("pagehide"));
+  assert.equal(loadProgress().elapsedMs, 3000);
   peekPage.document.hidden = false;
   peekPage.document.dispatchEvent(new Event("visibilitychange"));
   peekClock += 4000;

@@ -120,12 +120,18 @@ function returnToTitle() {
 }
 function resumeLabel() {
   if (!title.isConnected || title.dataset.start === "pending") return;
-  if (!timer.sync()) progress = loadProgress();
+  progress = timer.atTitle();
   const clear = progress.defeated.includes(FINAL.id);
-  const label = clear ? "記念カードを見る" : progress.xp ? "つづきから" : "TAP TO START";
+  const interrupted = progress.challenger && nextOpponent(progress);
+  const resume = interrupted || progress.xp || progress.elapsedMs;
+  const label = clear ? "記念カードを見る" : resume ? "つづきから" : "TAP TO START";
   const start = title.querySelector(".sv-start");
   start.textContent = label;
-  if (!clear && progress.xp) start.append(el("small", "撃破 " + progress.defeated.length + " / " + RIVALS.length));
+  if (!clear && resume) {
+    const name = interrupted?.id === FINAL.id ? "博士" : interrupted?.name;
+    const note = name ? name + "戦の前" : progress.xp ? "撃破 " + progress.defeated.length + " / " + RIVALS.length : "相手選び";
+    start.append(el("small", note));
+  }
   title.setAttribute("aria-label", "水煙VS（シーシャバーサス）　" + title.querySelector(".sv-catch").textContent + "　" + start.textContent);
 }
 resumeLabel();
@@ -133,7 +139,7 @@ window.addEventListener("storage", resumeLabel);
 title.onclick = () => {
   window.removeEventListener("storage", resumeLabel);
   delete title.dataset.start;
-  if (!timer.sync()) progress = loadProgress();
+  progress = timer.atTitle();
   sound("confirm");
   const previous = cardAtTitle;
   cardAtTitle = null;
@@ -426,7 +432,7 @@ async function curtain() {
 
 async function battle(rival, retry = false) {
   try {
-    if (!timer.sync()) return changedElsewhere();
+    if (timer.challenge(rival.id) === null) return changedElsewhere();
     root.querySelectorAll("button").forEach(button => { button.disabled = true; });
     const pending = prepare().then(async game => {
       if (!retry) await game.prepareIntro(rival);
@@ -675,9 +681,11 @@ async function finish(withTrailer) {
       show(reel);
       reel.querySelector(".sv-film-next").focus({ preventScroll: true });
     }
-    const sheet = await showCard(progress, async () => {
+    const sheet = await showCard(progress, async allowUnsaved => {
       const next = freshProgress(progress.clears);
-      if (await timer.save(next) === null) return changedElsewhere();
+      const saved = await timer.save(next);
+      if (saved === null) return changedElsewhere();
+      if (!saved && !allowUnsaved) return false;
       progress = next;
       choose();
     }, sound, returnToTitle, playTrailer);

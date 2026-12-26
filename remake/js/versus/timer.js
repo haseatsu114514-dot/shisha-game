@@ -46,27 +46,50 @@ export function createPlayTimer(current, page = window) {
       since = null;
     }
   }
+  // 勝敗ごとに経験値が増え、周回時はクリア数と撃破順が変わる。
+  const sameProgress = (a, b) => a.xp === b.xp && a.clears === b.clears && a.defeated.join() === b.defeated.join();
   function sync(saved = loadProgress(null)) {
-    const progress = current(), base = unsavedBase ?? progress;
-    // 勝敗ごとに経験値が増え、周回時はクリア数と撃破順が変わる。
-    if (saved && (saved.xp !== base.xp || saved.clears !== base.clears
-        || saved.defeated.join() !== base.defeated.join())) {
+    const progress = current();
+    if (saved && !sameProgress(saved, unsavedBase ?? progress)) {
       playing = false;
       since = null;
       return false;
     }
     // 同じ対戦前の記録なら、重なって表示された区間を足し合わせない。
     checkpoint();
-    if (!unsavedBase && progress.elapsedMs != null && saved?.elapsedMs != null) {
+    if (progress.elapsedMs != null && saved?.elapsedMs != null && sameProgress(saved, progress)) {
       progress.elapsedMs = Math.max(progress.elapsedMs, saved.elapsedMs);
     }
     return true;
+  }
+  // 別タブで進んだ記録を採用するのはタイトルだけ。照合と取り込みには同じ読み取り結果を使う。
+  function atTitle() {
+    const saved = loadProgress(null);
+    if (sync(saved)) return withLatestChallenge(current(), saved);
+    unsavedBase = null;
+    return saved;
+  }
+  function withLatestChallenge(progress, saved) {
+    if (!saved || unsavedBase || saved.challenger === progress.challenger) return progress;
+    const next = { ...progress };
+    if (saved.challenger) next.challenger = saved.challenger;
+    else delete next.challenger;
+    return next;
+  }
+  // 勝負を決めた時点で店を記録する。強制終了で pagehide が届かなくても相手選びに戻れる。
+  function challenge(id) {
+    const progress = current();
+    const status = commit({ ...progress, challenger: id });
+    if (status !== null) progress.challenger = id;
+    return status;
   }
   function commit(next) {
     const saved = loadProgress(null);
     if (!sync(saved)) return null;
     const progress = current();
     if (!progress.defeated.includes(FINAL.id)) next.elapsedMs = progress.elapsedMs;
+    // 古いタブの離脱は経過時間だけを更新し、後から選んだ店を上書きしない。
+    if (next === progress) next = withLatestChallenge(next, saved);
     const written = saved !== null && saveProgress(next);
     unsavedBase = written ? null : unsavedBase ?? progress;
     return written;
@@ -84,12 +107,13 @@ export function createPlayTimer(current, page = window) {
     return commit(next);
   }
   function pause() {
-    if (since === null) return;
+    // 審査員の札で計測を止めた後も、開く直前までの時間はまだ端末に書いていない。
+    if (since === null && !(playing && held)) return;
     commit(current()); // ページ離脱時は非同期処理を待てない。
     since = null;
   }
   page.document.addEventListener("visibilitychange", () => page.document.hidden ? pause() : resume());
   page.addEventListener("pagehide", pause);
   page.addEventListener("pageshow", resume);
-  return { start, checkpoint, sync, save, setPaused };
+  return { start, checkpoint, sync, atTitle, challenge, save, setPaused };
 }

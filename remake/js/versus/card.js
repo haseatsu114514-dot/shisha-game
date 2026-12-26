@@ -105,11 +105,17 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
   ]);
   const restart = el("button.sv-card-reset", { type: "button", onclick: () => {
     sound("cursor");
+    let allowUnsaved = false;
     const confirm = el("div.sv-reset", { role: "dialog", "aria-label": "次の周回", "aria-modal": "true" }, [
       el("p", "今のカードを消して、最初から遊びますか？"),
-      el("button.sv-go", { type: "button", text: "最初から遊ぶ", onclick: () => {
+      el("button.sv-go", { type: "button", text: "最初から遊ぶ", async onclick() {
         confirm.inert = true; // 保存が終わるまで、周回を重ねて開始しない。
-        onRestart();
+        if (await onRestart(allowUnsaved) !== false) return;
+        allowUnsaved = true;
+        confirm.inert = false;
+        confirm.querySelector("p").textContent = "この端末では新しい周回を保存できません。";
+        this.textContent = "保存せずに遊ぶ";
+        confirm.querySelector(".sv-back").focus({ preventScroll: true });
       } }),
     ]);
     openSheet(restart, confirm);
