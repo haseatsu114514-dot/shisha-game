@@ -959,6 +959,15 @@ function dayLabel(item) {
     ? chapterDay({ chapter: 2, day: item.day, flags: state.flags }) : item.day;
   return otherChapter ? `第${item.chapter}章 DAY ${day}` : `DAY ${day}`;
 }
+// 昼が物語で埋まった日に届いた誘いは、地図を開いた時点で返信できない。
+function invitationExpiryText(item) {
+  const note = missedInvitationNote(item);
+  if (!note || item.chapter !== 2 || item.msg.time_slot !== "noon") return note;
+  const day = item.day - state.flags?._ch2_day1?.startDay + 1;
+  if (day === 8 && state.flags._ch2_read_ch2_naru_lunch) return "この昼はKEMURIYAでの食事と重なり、返信できなかった";
+  if (day === 6 && state.flags._ch2_read_ch2_ent_clinic) return "この昼は耳鼻科と重なり、返信できなかった";
+  return note;
+}
 const isPastDay = (item) => {
   if (!item) return false;
   if (item.chapter != null && state.chapter != null && item.chapter !== state.chapter) return item.chapter < state.chapter;
@@ -1351,7 +1360,7 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
   }
   if (!alive()) return;
   if (item.done) {
-    const missed = missedInvitationNote(item);
+    const missed = invitationExpiryText(item);
     if (missed) { ui.note(missed); return; }
     if (needsMissedReplyFallback(item)) { ui.note(MISSED_REPLY_NOTE); return; }
     for (const entry of item.log || []) {
@@ -1367,7 +1376,7 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
       item.done = true;
       item.result = "expired";
       item.replyState = "expired";
-      const note = missedInvitationNote(item);
+      const note = invitationExpiryText(item);
       item.log.push({ note });
       ui.note(note);
       return;
@@ -1480,7 +1489,9 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
       ui.tip("雑談の返事は、届いた日のうちに。", "lime-tutorial-thread");
       state.flags._lime_opened = true;
     }
-    const r = await ui.choose(m.replies);
+    const hint = m.id === "lime_ageha_ch2_badday"
+      ? "雑談なので予約は入りません。会うなら柚ヶ谷のMELTY PUFFへ。" : null;
+    const r = await ui.choose(m.replies, hint);
     if (!r || !alive() || state !== session || item.done) return;
     const action = LIME_REPLY_ACTIONS.get(r.action);
     let detail = null;
@@ -1551,7 +1562,7 @@ function drawHistory(items, ui) {
       for (const msg of it.msg.messages || []) drawMessage(ui, msg, msg?.me === true, accountOf(it), false);
       if (it.msg.id === "lime_naru_day5") ui.note(NARU_PHOTO_NOTE);
       if (!it.done) continue;
-      const missed = missedInvitationNote(it);
+      const missed = invitationExpiryText(it);
       if (missed) { ui.note(missed); continue; }
       if (needsMissedReplyFallback(it)) { ui.note(MISSED_REPLY_NOTE); continue; }
       for (const l of it.log || []) {
