@@ -47,6 +47,26 @@ function cardFor(rival) {
   if (!cards.has(rival.id)) cards.set(rival.id, { face: faceOf(rival.id) });
   return cards.get(rival.id);
 }
+// 報酬の箱が届くまでは、対戦札と同じ店の紋を押しておく。画像が来なくても紋と味の名は残る。
+function rewardBox(slot, rival) {
+  if (slot.box) return slot.box;
+  const box = el("span.sv-box", { "aria-hidden": "true" }, [
+    el("img", { src: characterCrest(rival.id), alt: "" }),
+  ]);
+  slot.box = box;
+  // 一時的な失敗は記憶せず、別の店から戻った時だけ再試行する。
+  const forget = () => { delete slot.box; };
+  // 本番では対戦用の束から描画関数を取り、商品データを二重に読まない。
+  const products = window.SUIEN_BUILD === "dev" ? import("../daily/shop-product-art.js") : import("../bundle/versus.js");
+  products.then(({ flavorPackageArt }) => {
+    const pack = flavorPackageArt(rival.reward, 17.4, { unit: "cqw", fallback: () => el("span") });
+    const image = pack.querySelector("img");
+    if (!image) return forget();
+    image.addEventListener("load", () => box.replaceChildren(pack), { once: true });
+    image.addEventListener("error", forget, { once: true });
+  }).catch(forget);
+  return box;
+}
 const seatName = ({ code }) => code ?? "店主";
 const action = (label, onclick, cls = "sv-go") => el("button." + cls, { type: "button", text: label,
   onclick: () => { sound("confirm"); onclick(); } });
@@ -298,23 +318,14 @@ function choose(withTrailer = false) {
         if (!document.hidden && !judgePanel.contains(document.activeElement)) showJudge(seat + 1);
       }, 4500);
     }
-    const box = el("span.sv-box", { "aria-hidden": "true" });
     // 商品名だけでは味が分からない葉は、味のほうを添える。
     const [reward, taste] = FLAVORS[rival.reward].split(/[（）]/);
     hint.replaceChildren(judgePanel, el("div.sv-stakes", [
       el("strong.sv-reward", [
-        box, el("span", [el("i", "勝利報酬"), taste ? taste + "味" : rival.name + "の得意な味"]),
+        rewardBox(slot, rival), el("span", [el("i", "勝利報酬"), taste ? taste + "味" : rival.name + "の得意な味"]),
         el("b", reward),
       ]), judges,
     ]));
-    // 箱の読み込みを待たずに選択できる。札を替えるたびに同じ画像を作り直さない。
-    // 本番は対戦用の束に入っている同じ描画関数を使い、商品データを二重に取らない。
-    const products = window.SUIEN_BUILD === "dev" ? import("../daily/shop-product-art.js") : import("../bundle/versus.js");
-    products.then(({ flavorPackageArt }) => {
-      if (!box.isConnected) return;
-      slot.box ??= flavorPackageArt(rival.reward, 17.4, { unit: "cqw", fallback: () => el("span") });
-      box.append(slot.box);
-    }).catch(() => {}); // 箱の絵が届かなくても報酬名は読める。
   }
   const menu = el(final ? "section.sv-select.is-final" : "section.sv-select", [
     el("header", [el("h1", { "aria-label": "対戦相手を選べ", text: "BOSS SELECT" }), tally]),
