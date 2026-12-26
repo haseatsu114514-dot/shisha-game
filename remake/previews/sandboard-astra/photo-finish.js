@@ -1,4 +1,5 @@
 // 上空の判定カメラ。通常画面と同じく画面の上が進行方向。着順はレース側で確定済み。
+import { jet } from "./effects.js";
 import { finishGate } from "./world.js";
 import { rivalName } from "./art.js";
 import { rivalAt, toMeters } from "./race.js";
@@ -67,11 +68,20 @@ function trackSurface(c, texture, h, line, scale) {
 
 // 板と選手は一組で縮尺を合わせる。判定点は先端、ブーツは中央寄りの二つの留め具に置く。
 const deck = new Path2D("M0 0Q26 0 23 36Q18 90 23 151Q26 184 0 184Q-26 184 -23 151Q-18 90 -23 36Q-26 0 0 0Z");
-function rider(c, art, who, x, nose, size, scroll) {
+function rider(c, art, who, x, nose, size, time, boost) {
   c.save();
   c.translate(x,nose);
   c.scale(size,size);
   const [light,base,dark] = colors[who];
+  const scroll = time*720;
+  if (boost > 0) {
+    c.save();
+    c.globalAlpha = clamp(boost*8);
+    c.translate(0,163);
+    c.scale(.33,.56);
+    jet(c,time,0,base,0);
+    c.restore();
+  }
   for (const sign of [-1,1]) {
     c.save();
     c.scale(sign,1);
@@ -169,31 +179,53 @@ export function createPhotoFinish(canvas, panel, art, texture, sound) {
   const skip = panel.querySelector("button");
   const timer = panel.querySelector(".race-clock");
   const digits = timer.querySelector("b");
-  let lanes, won, calm, stage, winner, finishTime;
+  let lanes, won, calm, stage, winner, finishTime, span, range;
   const approach = [];
-  // 終盤の抜き返しをそのまま再生するため、前後差と二人の横位置を物理更新ごとに記録する。
+  // 両者の残距離を別々に記録する。先頭の入れ替わりをカメラの基準にしない。
   function track(g) {
     if (g.course.length - g.z > 65 || g.rivalFinishT !== null || g.finished) return;
     const r = rivalAt(g.rival,g.rivalClock);
-    approach.push({ t:g.t, lead:toMeters(g.z-r.z), mid:(g.x+r.x)/2, separation:g.x-r.x });
+    approach.push({
+      t:g.t, player:toMeters(g.course.length-g.z), rival:toMeters(g.course.length-r.z),
+      mid:(g.x+r.x)/2, separation:g.x-r.x, playerBoost:g.boostT, rivalBoost:r.boostT,
+    });
   }
   function positionsAt(time) {
     const i = approach.findIndex(sample => sample.t >= time);
     if (i < 0) return approach.at(-1);
     if (i === 0) return approach[0];
     const a = approach[i-1], b = approach[i];
-    const mix = (x,y) => x+(y-x)*(time-a.t)/(b.t-a.t);
-    return { lead:mix(a.lead,b.lead), mid:mix(a.mid,b.mid), separation:mix(a.separation,b.separation) };
+    const k = (time-a.t)/(b.t-a.t);
+    const mix = (x,y) => x+(y-x)*k;
+    return {
+      player:mix(a.player,b.player), rival:mix(a.rival,b.rival),
+      mid:mix(a.mid,b.mid), separation:mix(a.separation,b.separation),
+      playerBoost:mix(a.playerBoost,b.playerBoost), rivalBoost:mix(a.rivalBoost,b.rivalBoost),
+    };
   }
   function start(g, firstLead, reduced) {
     won = g.race.won;
     calm = reduced;
     winner = won ? "hajime" : g.race.who;
     lanes = ["hajime",g.race.who];
-    const last = approach.at(-1) ?? { mid:0, separation:0 };
+    const last = approach.at(-1) ?? { mid:0, separation:0, playerBoost:0, rivalBoost:0 };
     if (last.separation >= 0) lanes.reverse();
     finishTime = Math.min(g.photo.time, g.photo.rivalTime);
-    approach.push({ ...last, t:finishTime, lead:g.photo.distance*(won ? 1 : -1) });
+    approach.push({
+      ...last, t:finishTime, player:won ? 0 : g.photo.distance, rival:won ? g.photo.distance : 0,
+    });
+    // ゴール直前を等速のスローで映す。逆転が早いときは並ぶ少し前まで戻す。
+    span = .32;
+    for (let i = approach.length-2; i >= 0; i--) {
+      const {t,player,rival} = approach[i];
+      if (finishTime-t >= .64) break;
+      if (won ? player > rival : rival > player) {
+        span = Math.min(.64,Math.max(span,finishTime-t+.14));
+        break;
+      }
+    }
+    const start = positionsAt(finishTime-span);
+    range = Math.max(1,start.player,start.rival);
     stage = 0;
     delete timer.dataset.beat;
     timer.hidden = calm;
@@ -223,30 +255,29 @@ export function createPhotoFinish(canvas, panel, art, texture, sound) {
       }
     }
     skip.hidden = elapsed < skipAt();
-    const remaining = clamp(1-t/shot);
-    const time = finishTime - .64 * remaining**1.45;
+    const time = finishTime - span*clamp(1-t/shot);
     if (!timer.hidden) {
       const reading = clock(time,true);
       if (digits.textContent !== reading) digits.textContent = reading;
     }
-    // 追走から門の上に回り込む。板・ゴール・砂面に共通の倍率を使い、判定時に板だけを拡大しない。
-    const scale = Math.min(.686,h/1120) * (1-.06*remaining);
-    const line = h*(.443-.022*remaining**2);
-    const { lead, mid, separation } = positionsAt(time);
+    // 門の真上にカメラを固定。再生開始時の最後尾の板が時計にかからない範囲で、
+    // 二人の移動と着差に同じ縮尺を使い、先着の瞬間に同時に静止する。
+    const scale = Math.min(.686,h/1120);
+    const line = h*.443;
+    const pixelsPerMeter = (h*.78-line-184*scale)/range;
+    const { player, rival, mid, separation, playerBoost, rivalBoost } = positionsAt(time);
     // 接近しても選手同士を重ねず、端では目元の帯と同じ側にそれぞれの板を収める。
     const half = Math.max(83,Math.min(132,Math.abs(separation)*133.5));
     const room = Math.min(43,164-half);
     const center = Math.max(-room,Math.min(room,mid*267));
-    const leader = line + h*.11*remaining**1.45;
-    const scroll = (1-remaining**1.45)*460;
     c.save();
     trackSurface(c,texture,h,line,scale);
     for (const [i,who] of lanes.entries()) {
       const first = who === winner;
       const x = 195+(center+(i ? half : -half))*scale;
-      const back = who === "hajime" ? -lead : lead;
-      const nose = leader + Math.min(1.5,Math.max(0,back))*82*scale;
-      rider(c,art,who,x,nose,scale,scroll);
+      const self = who === "hajime";
+      const nose = line + (self ? player : rival)*pixelsPerMeter;
+      rider(c,art,who,x,nose,scale,time,self ? playerBoost : rivalBoost);
       if (first && phase === 4) {
         c.fillStyle = ink;
         const y = line-52*scale-3;
