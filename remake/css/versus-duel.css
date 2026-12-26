@@ -1009,3 +1009,126 @@
   & b { font-size: 14px; }
 }
 .sv-judges-sheet .sv-judge-face .guest-art { filter: drop-shadow(2px 0 var(--paper)); }
+
+/* 定型スタンプ。試合のフレームに追従し、作業中だけ相手欄の中に収める。 */
+.vd-stamps {
+  position: fixed; z-index: 1100; pointer-events: none;
+  top: var(--sv-offset); left: 50%; translate: -50% 0;
+  width: var(--sv-width); height: var(--sv-frame);
+  font: 900 16px/1.2 var(--font);
+}
+.vd-stamp-open {
+  appearance: none; cursor: pointer; pointer-events: auto; touch-action: manipulation;
+  flex: none; width: 54px; height: 52px; align-self: center;
+  display: grid; justify-items: center; padding: 3px 0;
+  border: 2px solid #ffdf60; border-radius: 14px; background: #391565;
+  color: #ffeb80; font: 900 12px/1 var(--font); box-shadow: 0 3px #190d2d;
+}
+.vd-stamp-open svg { width: 26px; }
+.vd-stamps > .vd-stamp-open { position: absolute; left: 56%; top: max(6px, env(safe-area-inset-top)); }
+body:has(.sv-duel-result,.vd-lobby) .vd-stamps > .vd-stamp-open { left: 50%; translate: -50%; top: 6%; }
+body:has(.vd-lobby) .vd-stamps > .vd-stamp-open { top: 24%; }
+.vd-opponent .vs-foe-say { flex-direction: column; gap: 0; line-height: 1.2; }
+.vd-opponent .vd-stamp-open { margin-left: 7px; }
+.vtc[data-step="mix"] .vd-stamp-open { order: -1; }
+.vd-stamp-sheet {
+  pointer-events: auto; box-sizing: border-box; width: min(96vw, 420px); max-width: none;
+  padding: 10px; border: 2px solid #b192ff; border-radius: 18px;
+  background:
+    radial-gradient(#ffffff12 1px, transparent 1px) 0 0/5px 5px,
+    radial-gradient(ellipse, #542674, #241039 80%);
+  color: #ffe475; font: 900 17px/1.2 var(--font);
+}
+/* 雑念回避の残り秒数を一覧の上に残す。 */
+body:has(.vtc[data-step="dodge"]) .vd-stamp-sheet {
+  margin-block: auto max(4px,calc(var(--sv-offset) + env(safe-area-inset-bottom)));
+}
+body:has(.vtc[data-step="dodge"]) .vd-stamp-grid .vd-emote { height: min(11dvh, 90px); }
+.vd-stamp-sheet::backdrop { background: #12062487; }
+.vd-stamp-sheet header { display: flex; align-items: center; gap: 9px; }
+.vd-stamp-sheet p { margin: 1em 0 .15em; text-align: center; font-size: 14px; }
+.vd-stamp-sheet strong { margin-right: auto; }
+.vd-stamp-sheet button {
+  cursor: pointer; touch-action: manipulation; font: inherit; color: inherit;
+  background: #502588; padding: 0; border: 1px solid #ab84ed; border-radius: 10px;
+}
+.vd-stamp-sheet header button { min-height: 44px; padding: 0 .65em; color: white; font-size: 14px; }
+.vd-stamp-sheet [aria-pressed="true"] { color: #251039; background: #ffe475; }
+.vd-stamp-grid {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px 4px;
+  margin-top: 12px;
+}
+.vd-stamp-grid button { border: 0; background: none; }
+.vd-stamp-grid button:active { background: #ffffff26; }
+.vd-sticker {
+  display: flex; align-items: center; flex-direction: column;
+  --ink: #ffe272; user-select: none; pointer-events: none;
+  filter: drop-shadow(0 3px 1px #170c30a6);
+}
+.vd-sticker:is([data-stamp="oops"],[data-stamp="wow"]) { --ink: #8df4ff; }
+.vd-sticker:is([data-stamp="gg"],[data-stamp="come"]) { --ink: #ffabcd; }
+.vd-emote {
+  display: block; width: 100%; height: min(29vw, 17dvh, 122px);
+  object-fit: contain; object-position: center bottom;
+}
+.vd-sticker b {
+  position: relative; margin-top: -.55em; rotate: -4deg;
+  color: var(--ink); font: 900 clamp(13px,4vw,17px)/1.25 var(--font);
+  letter-spacing: -.05em; white-space: nowrap;
+  -webkit-text-stroke: .32em #1c0c32; paint-order: stroke fill;
+  text-shadow: 0 2px #1c0c32;
+}
+/* 連打の対象はクリップしない。絵と台詞と回数をまとめて1つのボタンにする。 */
+.vd-bubble:not(:empty) {
+  position: absolute; top: max(6px,env(safe-area-inset-top)); left: 2%;
+  display: flex; flex-direction: column-reverse; align-items: center;
+  width: 34%; color: #fff; text-shadow: 1px 1px 2px #1c0c32;
+}
+.vd-repeat {
+  pointer-events: auto; touch-action: manipulation; cursor: pointer; appearance: none;
+  display: flex; flex-direction: column-reverse; align-items: center; width: 100%;
+  padding: 0; border: 0; color: inherit; background: none; font: inherit;
+}
+.vd-bubble .vd-sticker { width: 100%; }
+.vd-bubble .vd-emote { height: min(calc(var(--sv-width) * .26), 120px); }
+.vd-bubble b { font-size: clamp(14px,calc(var(--sv-width) * .048),21px); }
+.vd-bubble small {
+  position: relative; margin-top: 5px; padding: 2px 7px;
+  font-size: 12px; white-space: nowrap; background: #42186a;
+  border-radius: 9px; box-shadow: 0 1px 3px #14062c88; text-shadow: none;
+}
+.vd-repeat small { background: #ffe475; color: #26113f; }
+.vd-repeat:active .vd-emote { scale: .93; }
+@media (prefers-reduced-motion: no-preference) {
+  .vd-bubble .vd-emote { animation: vd-pop .19s ease-out; }
+  .vd-bubble[data-owner="other"] > * { animation: vd-fade .22s 1.88s forwards; }
+}
+@keyframes vd-pop { from { scale: .65; rotate: -10deg; } 70% { scale: 1.06; rotate: 3deg; } }
+@keyframes vd-fade { to { opacity: 0; } }
+body:has(.vd-stamps) .sv-gear header { padding-left: 13cqw; }
+body:has(.vd-stamps) .sv-gear h1 { font-size: 7.7cqw; }
+body:has(.sv-gear) .vd-stamps > .vd-stamp-open { left: 2%; top: 3%; }
+body:has(.sv-gear) .vd-bubble:not(:empty) { top: 16%; left: 4%; }
+body:has(.vd-bubble:not(:empty)) .vd-opponent :is(.vs-foe-seat,.vs-foe-say) { visibility: hidden; }
+body:has(.vtc) .vd-bubble .vd-emote { height: calc(var(--sv-width) * .195); }
+body:has(.vtc) .vd-bubble b { font-size: clamp(12px,calc(var(--sv-width) * .041),18px); }
+/* 相手欄の下にある計器、開票後の選手の表情を隠さないように横一列に収める。 */
+body:has(.sv-duel-result,.vd-lobby,.vtc:where([data-step="mix"],[data-step="pack"],[data-step="holes"],[data-step="pull"],[data-step="dodge"])) .vd-bubble:not(:empty) {
+  top: max(3px,env(safe-area-inset-top)); left: 1%; width: 38%;
+  & .vd-sticker { flex-direction: row; }
+  & .vd-emote { width: 40%; height: max(42px,calc(var(--sv-width) * .13)); }
+  & b { flex: 1; text-align: center; margin: -1.25em 0 0 -.25em; font-size: clamp(12px,calc(var(--sv-width) * .036),16px); }
+  & small { position: absolute; right: 30%; translate: 50%; bottom: 6%; z-index: 1; padding: 1px 4px; }
+}
+body:has(.vtc[data-step="mix"]) .vd-bubble:not(:empty) { left: auto; right: 1%; }
+body:has(.sv-duel-result .vd-score) .vd-bubble:not(:empty) { top: calc(5.5% + var(--sv-safe-t)); }
+body:has(.vd-lobby) .vd-bubble:not(:empty) { top: 24%; }
+body:has(.sv-duel-result,.vd-lobby) .vd-bubble[data-seat="1"] { left: auto; right: 1%; }
+/* 勝者のスタンプが出ている間も勝利の札を読めるようにする。 */
+body:has(.vd-bubble[data-seat="0"]:not(:empty)) .sv-dr-player.is-winner[data-seat="0"] .sv-dr-face::after,
+body:has(.vd-bubble[data-seat="1"]:not(:empty)) .sv-dr-player.is-winner[data-seat="1"] .sv-dr-face::after {
+  top: 32cqw;
+}
+/* 縮小された作業台でも、上下のタッチ領域は約44pxを確保。 */
+.vd-opponent .vd-stamp-open { position: relative; }
+.vd-opponent .vd-stamp-open::after { content: ""; position: absolute; inset: -5px -3px; }

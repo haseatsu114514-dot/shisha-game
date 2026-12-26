@@ -119,6 +119,8 @@ test("三本勝負は同じ席で二勝先取。引き分けと通信の再送�
     assert.equal((await post("ready", b)).phase, "lobby");
     assert.equal((await post("ready", a)).phase, "countdown");
     tick(3000);
+    await post("stamp", { ...a, id: "hello" });
+    assert.deepEqual((await post("state", b)).stamp, { id: "hello", seq: 1, count: 1 });
     await post("submit", { ...b, entry: winner === 0 ? failed : entry });
     const restored = await post("state", a);
     assert.equal(restored.players[1].submitted, true);
@@ -137,6 +139,7 @@ test("三本勝負は同じ席で二勝先取。引き分けと通信の再送�
     assert.deepEqual(other.series, result.series);
     assert.equal((await post("rematch", a)).phase, "result");
     const next = await post("rematch", b);
+    assert.equal(next.stamp, undefined);
     assert.equal(next.round, a.round + 1);
     assert.equal(next.phase, "lobby");
     assert.equal(next.entries, undefined);
@@ -229,4 +232,152 @@ test("APIは部屋一覧を返さず、意図しない送信元・形式・プ�
   await post("create", { ...player, character: "toString" }, 400);
   await post("create", { ...player, shop: "dr_charcoal" }, 400);
   await post("create", { ...player, name: "🧋".repeat(10) });
+});
+
+test("スタンプは定型6種だけ。相手には最新の一件を届け、次戦には持ち越さない", async t => {
+  const { post, pair, tick } = await local(t);
+  const [a, b] = await pair();
+  const stamp = { ...a, id: "hello" };
+  await post("stamp", stamp, 409);
+  await post("ready", a);
+  await post("ready", b);
+  tick(3000);
+  for (const id of ["自由文", "__proto__", ["hello"], 1, "smoke", "wait"]) await post("stamp", { ...a, id }, 400);
+  const first = await post("stamp", { ...stamp, count: 90, seq: 100, at: 0 });
+  assert.equal(first.stamp, undefined);
+  assert.equal(first.sentStamp.count, 1);
+  const read = async () => (await post("state", b)).stamp;
+  assert.deepEqual(await read(), { id: "hello", seq: 1, count: 1 });
+  tick(2000);
+  assert.equal((await post("stamp", stamp)).sentStamp.count, 2);
+  tick(2001);
+  assert.equal((await post("stamp", stamp)).sentStamp.count, 1);
+  for (const id of ["wow", "ready", "oops", "come"]) {
+    assert.equal((await post("stamp", { ...a, id })).sentStamp.count, 1);
+  }
+  tick(2499);
+  assert.deepEqual(await read(), { id: "come", seq: 7, count: 1 });
+  tick(1);
+  assert.equal(await read(), undefined);
+  await post("submit", { ...a, entry });
+  await post("submit", { ...b, entry: failed });
+  await post("stamp", { ...b, id: "gg" });
+  assert.deepEqual((await post("state", a)).stamp, { id: "gg", seq: 1, count: 1 });
+  await post("rematch", a);
+  await post("stamp", stamp, 409);
+  await post("rematch", b);
+  const stale = await post("stamp", stamp);
+  assert.equal(stale.sentStamp, undefined);
+  assert.equal(stale.stamp, undefined);
+  assert.equal(await read(), undefined);
+});
+
+test("連打を1件にまとめる。表示は99まで、送信上限は席ごとに1秒10回", async t => {
+  const { post, pair, tick } = await local(t);
+  const [a, b] = await pair();
+  await post("ready", a);
+  await post("ready", b);
+  tick(3000);
+  const tap = { ...a, id: "come" };
+  for (let i = 1; i <= 10; i++) assert.equal((await post("stamp", tap)).sentStamp.count, i);
+  tick(999);
+  assert.equal((await post("stamp", { ...a, id: "wow" }, 429)).error, "rate");
+  const other = await post("stamp", { ...b, id: "wow" });
+  assert.equal(other.sentStamp.count, 1);
+  assert.deepEqual(other.stamp, { id: "come", seq: 10, count: 10 });
+  tick(1);
+  assert.equal((await post("stamp", tap)).sentStamp.count, 11);
+  for (let i = 12; i <= 100; i++) {
+    tick(100);
+    await post("stamp", tap);
+  }
+  assert.deepEqual((await post("state", b)).stamp, { id: "come", seq: 100, count: 99 });
+});
+
+test("実クライアントは連打数を一度だけ表示し、ミュート・切断・離席中の回数を含めない", async t => {
+  const { openRoom } = await import("../../remake/js/versus/duel-room.js");
+  const { url, post, pair, tick } = await local(t);
+  const [a, b] = await pair();
+  await post("ready", a);
+  await post("ready", b);
+  tick(3000);
+  const original = globalThis.fetch;
+  let client;
+  globalThis.window = new EventTarget();
+  globalThis.document = new EventTarget();
+  t.after(() => {
+    client?.dispose();
+    globalThis.fetch = original;
+    delete globalThis.window;
+    delete globalThis.document;
+  });
+  let offline = false, onResponse;
+  globalThis.fetch = async (path, options) => {
+    if (offline) throw new Error("offline");
+    const response = await original(new URL(path, url), options);
+    if (onResponse && path === "/api/versus/state") await onResponse();
+    return response;
+  };
+  await post("stamp", { ...a, id: "hello" });
+  client = await openRoom("state", b);
+  const received = [];
+  const listen = (id, count) => received.push([id, count]);
+  client.onStamp(listen);
+  const poll = () => client.send("state");
+  await poll();
+  assert.deepEqual(received, []);
+  assert.deepEqual(await client.stamp("come"), { seq: 1, count: 1 });
+  assert.deepEqual(await client.stamp("come"), { seq: 2, count: 2 });
+  assert.deepEqual((await post("state", a)).stamp, { id: "come", seq: 2, count: 2 });
+  const tap = id => post("stamp", { ...a, id });
+  await tap("hello");
+  await poll();
+  await tap("hello");
+  await tap("hello");
+  await poll();
+  await poll();
+  assert.deepEqual(received, [["hello", 1], ["hello", 3]]);
+  client.onStamp(null);
+  await tap("wow");
+  await tap("wow");
+  await poll();
+  await tap("wow"); // ミュート解除直前、まだ受け取っていない分も既読にする。
+  client.onStamp(listen);
+  await poll();
+  assert.equal(received.length, 2);
+  await tap("wow");
+  await poll();
+  assert.deepEqual(received, [["hello", 1], ["hello", 3], ["wow", 1]]);
+  tick(3000);
+  await tap("ready");
+  await tap("ready");
+  offline = true;
+  await assert.rejects(poll(), /network/);
+  offline = false;
+  await poll();
+  await poll();
+  await tap("ready");
+  await poll();
+  assert.deepEqual(received.at(-1), ["ready", 1]);
+  tick(3000);
+  // タブを隠す前に開始した取得が、復帰後に遅れて届く。
+  onResponse = async () => {
+    document.hidden = true;
+    document.dispatchEvent(new Event("visibilitychange"));
+    await tap("oops");
+    await tap("oops");
+    document.hidden = false;
+    document.dispatchEvent(new Event("visibilitychange"));
+  };
+  await poll();
+  onResponse = null;
+  await poll();
+  await poll();
+  assert.equal(received.length, 4);
+  await tap("oops");
+  await poll();
+  tick(3000);
+  await tap("gg");
+  await poll();
+  assert.deepEqual(received.slice(3), [["ready", 1], ["oops", 1], ["gg", 1]]);
 });
