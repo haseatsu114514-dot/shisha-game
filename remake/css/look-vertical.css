@@ -281,6 +281,22 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 @container vtshell (max-height: 640px) {
   .vt-cg.tall[data-cg="cg_ch4_beach_lover_samechan"] .vt-cg-art { background-position: 50% 45%; }
 }
+/* 砂の線・紙袋・ノート・重ねた手は9:16の絵の下端にある。
+   画面の上段に合わせて縮尺を決め、両脇は元のぼかしへなじませる。 */
+.vt-cg.tall:is(
+  [data-cg="cg_ch4_beach_lover_noor"], [data-cg="cg_ch5_mashiro_tea_visit"],
+  [data-cg="cg_ch5_shop_handoff_notebook"], [data-cg="cg_samechan_epilogue"],
+  [data-cg="cg_mashiro_tea_epilogue"]
+) .vt-cg-art {
+  inset: -2% auto auto 50%; translate: -50% 0;
+  height: 81%; aspect-ratio: 9 / 16;
+  mask-image: linear-gradient(90deg, transparent, black 5% 95%, transparent), linear-gradient(black 94%, transparent);
+  mask-composite: intersect;
+}
+.vt-cg.tall:is([data-cg="cg_ch5_shop_handoff_notebook"], [data-cg="cg_samechan_epilogue"]) .vt-cg-art {
+  top: -6%; height: 92%;
+}
+.vt-cg.tall[data-cg="cg_mashiro_tea_epilogue"] .vt-cg-art { top: -9%; height: 104%; }
 /* ヒロイン同士の百合スチル・ペア2 ひより×みんと（9:16・Issue #4691）。
    画素は切らない。通常の縦（390×844）は顔・肩の手・カップが会話帯の上。
    絵の場所が低い端末（320×568）は下のカップが帯に入るので、上のランプをさらに捨てる。 */
@@ -3324,6 +3340,17 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
 .vt-motion { position: fixed; left: 0; top: 0; z-index: 1000; width: 720px; height: 1280px; overflow: hidden; transform-origin: 0 0; pointer-events: none; font-family: var(--font); }
 .vt-motion:empty { visibility: hidden; }
 .vt-motion > * { pointer-events: auto; }
+/* 前夜祭は舞台の全景から王と龍に寄る。上下には同じ舞台の照明だけをぼかして残す。 */
+.vt-motion .mo-dragon { transform-origin: 68% 50%; }
+.vt-motion .mo-dragon:has(.mo-dragon-cg)::before {
+  content: ""; position: absolute; inset: -8%;
+  background: center / cover no-repeat var(--dragon-stage);
+  filter: blur(52px) brightness(.4);
+}
+.vt-motion .mo-dragon-cg {
+  height: auto; top: 50%; bottom: auto; translate: 0 -50%;
+  mask-image: linear-gradient(transparent, black 5% 93%, transparent);
+}
 /* 夜明けの絵を置く前に、切替直後や全画面表示でも縦の上窓の寸法を読めるようにする。 */
 :root:has(#vt-motion > .tr-dawn) :is(.vt-shell[hidden], .vt-shell[data-layout="full"] .vt-pic) { display: block; visibility: hidden; }
 #vt-motion > .tr-dawn.mo-portrait > .tr-dawn-pic {
