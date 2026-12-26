@@ -191,6 +191,16 @@ ch4_longlong_fifth	main	44	T	after_tournament	第4章の自由行動はD12まで
 ch4_longlong_bond_finale	main	0	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
 ch4_wang_reception	first_sight	2	F	heard_only	第2章D1の配達中に柚ヶ谷のC.STATIONに入ると訪問済みになる。地元を後回しにしたEjでも通算16日に記録済み。Rの店、St・Zの前夜祭ともモニター既読。ch2-progress.js、ch2-deliveries.js。
 ch4_tournament_morning_close	wang_check_check	0	F	続行	前夜祭は必ず確認か正直のどちらかを保存。Stは確認、Zは正直で大会朝の応答が変化。両方なしは旧保存向け。ch4_main.json、ch4-morning.js。
+ch5_tsumugi_lessons	main	3	F	続行	第3章D2夜の必須場面ch3_individuality_doubtで名前を黒塗り。R・Z。ch3-scenes.js、ch3_main.json。
+ch5_tsumugi_third	face_kept_check	0	F	続行	R・Z。つむぎ編で初日の似顔とレッスンの猫は各二択のどちらかが必ず残る。両方未設定は現行の通しプレイでは発生しない。ch5_main.json、ch5-prologue.js。
+ch5_opening	main	2	F	続行	R・Eu・FinTn。現行の第5章開始時は必ずつむぎ編。咳、博士、満席の夜、店の手を読み終えてから挑戦状へ進む。旧保存の並び用。ch5-prologue.js、ch5-progress.js、ch5.js。
+ch5_opening	main	28	F	続行	R・Eu・FinTn。現行の第5章開始時は必ずつむぎ編。咳、博士、満席の夜、店の手を読み終えてから挑戦状へ進む。旧保存の並び用。ch5-prologue.js、ch5-progress.js、ch5.js。
+ch5_opening	main	31	F	続行	第3章D2夜の必須場面ch3_individuality_doubtで名前を黒塗り。R・Z。ch3-scenes.js、ch3_main.json。
+ch5_opening	main	60	F	続行	R・Eu・FinTn。現行の第5章開始時は必ずつむぎ編。咳、博士、満席の夜、店の手を読み終えてから挑戦状へ進む。旧保存の並び用。ch5-prologue.js、ch5-progress.js、ch5.js。
+ch5_match_day_arrival	main	8	F	legacy_sendoff	R・Eu・FinTn。現行の第5章開始時は必ずつむぎ編。咳、博士、満席の夜、店の手を読み終えてから挑戦状へ進む。旧保存の並び用。ch5-prologue.js、ch5-progress.js、ch5.js。
+ch5_match_day_arrival	legacy_sendoff	0	T	sendoff	R・Eu・FinTn。現行の第5章開始時は必ずつむぎ編。咳、博士、満席の夜、店の手を読み終えてから挑戦状へ進む。旧保存の並び用。ch5-prologue.js、ch5-progress.js、ch5.js。
+ch5_match_day_arrival	legacy_sendoff	0	F	続行	R・Eu・FinTn。現行の第5章開始時は必ずつむぎ編。咳、博士、満席の夜、店の手を読み終えてから挑戦状へ進む。旧保存の並び用。ch5-prologue.js、ch5-progress.js、ch5.js。
+ch5_match_day_arrival	cat_dragon_check	0	F	続行	R・Z。つむぎ編で初日の似顔とレッスンの猫は各二択のどちらかが必ず残る。両方未設定は現行の通しプレイでは発生しない。ch5_main.json、ch5-prologue.js。
 ch5_party_seat_lover	main	0	F	met_tsumugi	第1章の取材と配達、第2章の配達と試煙会、第3章の固定場面で面識済み。R・G・u・o・Ri・Ml・Tlの開幕保存を確認。ch5-party-plan.js、core/affinity-stages.js
 ch5_party_seat_lover	met_tsumugi	0	F	met_rio	第1章の取材と配達、第2章の配達と試煙会、第3章の固定場面で面識済み。R・G・u・o・Ri・Ml・Tlの開幕保存を確認。ch5-party-plan.js、core/affinity-stages.js
 ch5_party_seat_lover	met_ageha	0	F	met_mashiro	第1章の取材と配達、第2章の配達と試煙会、第3章の固定場面で面識済み。R・G・u・o・Ri・Ml・Tlの開幕保存を確認。ch5-party-plan.js、core/affinity-stages.js
@@ -201,6 +211,8 @@ ch5_party_seat_lover	check_hiyori	0	F	default	その場で面識のある恋人�
 hiyori_bond_finale	main	3	T	lover	告白の成立には同じ相手の締めくくり済みが必要。交際後に再読不可。daily/romance.js romanceRouteEligible、daily/bonds.js playFinale、core/carry.js
 lover_samechan_lv3	main	1	T	known	kで各段階から秘密の開示へ。泳ぎと名前の印は当該段階の開示先だけで立つ。読了後は次段階。浜辺の試演専用状態は対象外。samechan.json、daily/samechan-bonds.js、ch4-beach-trial-cast.js
 lover_samechan_lv4	main	1	T	known	kで各段階から秘密の開示へ。泳ぎと名前の印は当該段階の開示先だけで立つ。読了後は次段階。浜辺の試演専用状態は対象外。samechan.json、daily/samechan-bonds.js、ch4-beach-trial-cast.js
+remake_midcheck_review	main	2	0	stock	Hz・EkのD12はなるとの対決。中間準備の途中保存からの再開専用で、新規開始では分岐前にnaruDuelへ進む。ch1.js、naru-match.js。
+remake_midcheck_review	main	2	1	full	Hz・EkのD12はなるとの対決。中間準備の途中保存からの再開専用で、新規開始では分岐前にnaruDuelへ進む。ch1.js、naru-match.js。
 remake_ch2_day1_night	main	5	F	visits	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
 remake_ch2_day1_night	visits	0	T	shops	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
 remake_ch2_day1_night	visits	0	F	venue_only	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
