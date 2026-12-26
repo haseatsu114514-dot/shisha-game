@@ -1,7 +1,7 @@
 // 対戦中にいつでも開ける審査員データ。機材選びと作業中で同じ札（judges.js）を開く。
 // 作業中に開くと、閉じるまで作業台と時計を止める。
 import { el } from "../core/util.js";
-import { openJudgeSheet, tasteMarks } from "./judges.js";
+import { openJudgeSheet } from "./judges.js";
 
 /** 作業台と時計を止める。戻り値を呼ぶと、止める前の状態へ戻す。 */
 function pauseBench(bench) {
@@ -55,9 +55,7 @@ export function createJudgeData(rival, { sound, onPause } = {}) {
   // 作業中の上段の右端に置く丸いボタン（opponent.js）。相手の名札に見えないよう、顔と一言から離して置く。
   // 押すまでは時々プルッと動いて気づかせる（data-new）。動くのは中の絵だけで、押せる範囲は動かさない。
   // 押した指は作業台の操作へ渡さない。
-  const tastes = tasteMarks(rival.judges);
   const button = el("button.vs-judges", {
-    "aria-description": Array.from(tastes.children, item => item.title).join("、"),
     type: "button", "aria-label": "審査員を見る（一時停止）", "aria-haspopup": "dialog", dataset: { test: "vs-judges", ...(!seen.has(faces) && { new: "" }) },
     onpointerdown: event => event.stopPropagation(),
     onclick: event => {
@@ -68,14 +66,10 @@ export function createJudgeData(rival, { sound, onPause } = {}) {
       delete button.dataset.new;
       show(event);
     },
-  }, [el("span.vs-judges-face", { html: CARD }, [el("b", "審査員")]), tastes]);
+  }, [el("span.vs-judges-face", { html: CARD }, [el("b", "審査員")])]);
 
   return {
     button, show,
-    // 棚・内訳のどちらで選んでも、その葉に付く印を全て指す。人気度の値は変えない。
-    markTastes(families) {
-      for (const mark of tastes.children) mark.toggleAttribute("data-selected", families.includes(mark.dataset.taste));
-    },
     dispose() {
       sheet?.close();
       button.remove();

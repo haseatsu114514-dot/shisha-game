@@ -19,29 +19,41 @@ export function judgeEntries(rival) {
   });
 }
 
-// 吸い感は3段階の位置。味は一人ずつの好き度と、全員の合計を同じ符号で示す。
-const signed = score => score > 0 ? "+" + score : String(score).replace("-", "−");
-
 function feelMark(feel) {
   return el("span.sv-steps", { "aria-hidden": "true" }, DRAW_LEVELS.map(level => el(level === feel ? "i.on" : "i")));
 }
 
-// 上段の印と審査員表の行頭で、同じ人気度と色を使う。プラス・マイナスは色だけに頼らない。
-function tasteMark(judges, id) {
-  const { label, color, icon } = GENRES[id];
+// 配合のタブと審査員表は同じ集計で示す。隠し好物や勝敗予測は含めない。
+// 合計が同じ0でも全員ふつうと、好き嫌いの分かれる系統は区別する。
+function demand(judges, id) {
   const score = popularity(judges, id);
-  const value = signed(score);
-  return el("span.sv-demand", {
-    title: label + "の人気度 " + value, style: { "--g": color },
-    dataset: { taste: id, popularity: score, sign: score > 0 ? "plus" : score < 0 ? "minus" : "even" },
-  }, [
-    el("i.vtc-genre", { html: `<svg aria-hidden="true" viewBox="0 0 24 24">${icon}</svg>` }),
-    el("strong", value),
-  ]);
+  if (score >= 3) return ["hot", "大人気"];
+  if (score > 0) return ["liked", "人気"];
+  if (score < 0) return ["low", "苦手"];
+  return judges.some(guest => preference(guest, id) < 0) ? ["mixed", "賛否"] : ["even", "ふつう"];
 }
 
-export function tasteMarks(judges) {
-  return el("span.vs-tastes", { "aria-hidden": "true" }, Object.keys(GENRES).map(id => tasteMark(judges, id)));
+function demandLabel(judges, id) {
+  const [status, label] = demand(judges, id);
+  return el("strong.sv-demand", { dataset: { status }, text: label });
+}
+
+export function markGenreTabs(judges, tabs) {
+  for (const tab of tabs.children) {
+    const id = tab.dataset.genre;
+    if (!id) continue;
+    const mark = demandLabel(judges, id);
+    tab.setAttribute("aria-label", GENRES[id].label + "で絞り込む、" + mark.textContent);
+    tab.append(mark);
+  }
+}
+
+function tasteMark(judges, id) {
+  const { color, icon } = GENRES[id];
+  return el("span.sv-demand-line", [
+    el("i.vtc-genre", { style: { "--g": color }, html: `<svg aria-hidden="true" viewBox="0 0 24 24">${icon}</svg>` }),
+    demandLabel(judges, id),
+  ]);
 }
 
 function judgeTable(judges) {
@@ -60,7 +72,6 @@ function judgeTable(judges) {
       ], judges.map(guest => {
         const level = likingOf(guest, id), score = preference(guest, id);
         return el("td", { dataset: { level } }, [
-          score !== 0 && el("strong", signed(score)),
           el("b", (score > 0 ? "♥" : score < 0 ? "▼" : "") + level),
         ]);
       }), { style: { "--taste": color } })),
@@ -89,7 +100,7 @@ function guardRepeatTap(event) {
 /** 審査員データの札を開く。closed は閉じるまで待つ約束、working は作業中（作業台を止めている）。 */
 export function openJudgeSheet(rival, { working = false } = {}) {
   const close = el("button.sv-judges-close", { type: "button", text: working ? "作業に戻る" : "閉じる" });
-  const dialog = el("dialog.sv-judges-sheet", { "aria-label": rival.name + "戦の審査員データ" }, [el("div", [
+  const dialog = el("dialog.sv-judges-sheet", { "aria-label": rival.shop + "の審査員データ" }, [el("div", [
     el("header", [
       el("h2", "審査員データ"),
       working ? el("b", "一時停止中") : el("span", rival.id === FINAL.id ? "FINAL　" + rival.shop : rival.shop),

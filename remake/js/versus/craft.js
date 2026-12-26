@@ -10,6 +10,7 @@ import { evaluationOf } from "../craft/feedback.js";
 import { assistEffect } from "../craft/retry-assist-level.js";
 import { drawFeel, drawLabel, drawResistance } from "../craft/draw-feel.js";
 import { DRAW_LEVELS } from "../core/judge-preferences.js";
+import { markGenreTabs } from "./judges.js";
 import { MIX_LIMIT } from "./rules.js";
 import { versusRank } from "./rank.js";
 import { createOpponent } from "./opponent.js";
@@ -39,8 +40,8 @@ function coachFor(cs, { first, retry, judges, free }) {
     if (n) return first ? `この吸い感が好きな審査員は${n}人です♪` : `この吸い感が好きな審査員は${n}人だ`;
     return first ? "この吸い感が好きな審査員はいませんね〜" : "この吸い感が好きな審査員はいないな";
   };
-  const mixTip = first ? "上の数字は味の人気度！ 苦手な人がいると下がりますッ！"
-    : free ? "上の数字は味の人気度。苦手な人の分はマイナス" : "上の数字は味の人気度。苦手な人の分は引いてあるぞ";
+  const mixTip = first ? "味のタブで絞り込み！ 王冠の味が大人気ですッ♪"
+    : "王冠は人気の味。タブで絞り込もう";
   function lesson(brief, instructions) {
     const lines = retry ? [[instructions[0][0], brief]] : instructions;
     const steps = lines.map(([target, say], i) => i === lines.length - 1 ? { target, say }
@@ -56,7 +57,7 @@ function coachFor(cs, { first, retry, judges, free }) {
     ]),
     mix: lesson(mixTip, [
       ["shelf", first ? "葉を押すと1g！ 箱の印が、味の種類ですよ〜♪" : "葉を押すと1g。箱の印が味の種類だ"],
-      [() => judges.button, mixTip],
+      ["genres", mixTip],
       ["selected", first ? `最大${MIX_LIMIT}種類！ ＋と−で合計12gですッ！` : `${MIX_LIMIT}種類まで。＋と−で合計12gにしよう`],
     ]),
     pack: lesson(free ? "ふんわり詰めると軽く、密にすると重くなる" : first ? "水と詰め方と穴、三つの合わせ技ですッ！" : "吸い感は、水・詰め方・穴の合わせ技だ", [
@@ -132,10 +133,7 @@ function coachFor(cs, { first, retry, judges, free }) {
       return lessonHelp[id]?.brief;
     },
   };
-  function onMixSelection(families, id) {
-    pickedFlavor = id;
-    judges.markTastes(families);
-  }
+  function onMixSelection(id) { pickedFlavor = id; }
   return { lessonCoach, lessonHelp, onMixSelection };
 }
 
@@ -153,6 +151,7 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
     retryAssist: assistLevel > 0, retryAssistLevel: assistLevel,
     previewDuel: !final, previewCup: final,
     orderFlavorIds: [...flavorIds], mixLimit: MIX_LIMIT,
+    setupGenreTabs: tabs => markGenreTabs(rival.judges, tabs),
     rankModel: versusRank(craft => computeShisha(craft).craftQuality),
     drawWants: DRAW_LEVELS.map(feel => rival.judges.filter(guest => guest.feel === feel).map(({ id }) => id)),
   });
