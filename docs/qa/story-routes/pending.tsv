@@ -24,6 +24,7 @@ ch1_tsumugi_bond_finale	main	3	F	finale_no_contest	D1冒頭の取材で初めて
 ch1_tsumugi_bond_finale	main	21	T	lover	告白の成立には同じ相手の締めくくり済みが必要。交際後に再読不可。daily/romance.js romanceRouteEligible、daily/bonds.js playFinale、core/carry.js
 ch1_minto_bond_finale	main	14	T	lover	告白の成立には同じ相手の締めくくり済みが必要。交際後に再読不可。daily/romance.js romanceRouteEligible、daily/bonds.js playFinale、core/carry.js
 ch1_rio_bond_finale	main	22	T	lover	告白の成立には同じ相手の締めくくり済みが必要。交際後に再読不可。daily/romance.js romanceRouteEligible、daily/bonds.js playFinale、core/carry.js
+outing_minto_1	main	4	F	unfamiliar	最初の外出の誘いは正体がつながるまで届かない。daily/phone.js の lime_outing_minto_1。旧保存を除く。
 ch1_meet_rivals	main	4	F	mr_naru_new	D1の偵察とD2の二件の配達で面識済み。みんとは客として入らなくても荷物の受け渡しで知り合う。Tw、daily/calendar.js、daily/spots.js
 ch1_meet_rivals	main	5	F	mr_adam_new	D1の偵察とD2の二件の配達で面識済み。みんとは客として入らなくても荷物の受け渡しで知り合う。Tw、daily/calendar.js、daily/spots.js
 ch1_meet_rivals	main	6	F	mr_minto_new	D1の偵察とD2の二件の配達で面識済み。みんとは客として入らなくても荷物の受け渡しで知り合う。Tw、daily/calendar.js、daily/spots.js
@@ -162,6 +163,7 @@ ch2_tournament_rules	main	6	F	続行	D9夜の試飲は大会前に完読必須�
 ch2_tournament_farewell	main	17	F	farewell_legacy	サメちゃん不在の判定は旧審査員への投票履歴を持つ保存用。ch2-tournament-state.js
 ch2_tournament_farewell	guest_deleted_check	0	F	続行	審査表に関する二択でどちらか必ず記録する。ch2_phone_score_sheet、ch2-story-data.js
 ch2_tournament_tasteless	other	0	F	old_save	第2章の客席についての二択は必須。どちらの印もない場合は旧保存向け。ch2_main.json ch2_audience_choice
+ch4_prep_rio	main	3	F	続行	NextR。最初の相談をドバイ出発前まで残しても、東京2日目の必須配達でヴォルクと面識あり。ch3-deliveries.js
 ch3_delivery_ayatori	main	4	T	known	G・Kほか。D2の配達が面識の初回。第2章の客席のヴォルクには名乗りなし。新規開始・引き継ぎとも面識なし。ch3-deliveries.js、core/carry.js
 ch3_delivery_steve	main	4	T	known	G・Kほか。D2の配達が面識の初回。第2章の客席のヴォルクには名乗りなし。新規開始・引き継ぎとも面識なし。ch3-deliveries.js、core/carry.js
 ch3_delivery_volk	main	6	T	known	G・Kほか。D2の配達が面識の初回。第2章の客席のヴォルクには名乗りなし。新規開始・引き継ぎとも面識なし。ch3-deliveries.js、core/carry.js
@@ -185,6 +187,7 @@ ch3_ayatori_first	main	0	F	delivery_new_open	配達が終わるまでD2の本筋
 ch3_ayatori_first	main	9	F	delivery_new_greet	配達が終わるまでD2の本筋を完了できない。自主来店はD8。ch3-deliveries.js、ch3-tokyo-daily.js
 ch3_ayatori_bond_finale	main	0	F	before_tournament	D11助言後に連絡先交換・回答と4場面を経て締めくくる枠がない。同日再訪不可、D14は大会。ch3-tokyo-daily.js、ch3-story-wiring.js
 ch3_steve_bond_finale	main	0	F	before_tournament	D11夜の後に5場面を経て締めくくる枠がない。同日再訪不可、D14は大会。ch3-tokyo-daily.js、ch3-story-wiring.js
+ch3_steve_two_timers	main	0	F	new	東京の配達で対面済み。来店版・大会後とも台本の前提がスティーブと面識あり。ch3-story-wiring.js、ch3-aftermath-progress.js
 ch3_volk_first	main	0	F	delivery_new_open	D2の固定配達後にD12夜の来店。第2章D3夜に客席も必ず目撃する。ch3-deliveries.js、ch2-story-data.js
 ch3_volk_first	main	8	F	delivery_original_recognition	D2の固定配達後にD12夜の来店。第2章D3夜に客席も必ず目撃する。ch3-deliveries.js、ch2-story-data.js
 ch3_volk_first	main	9	F	delivery_new_question	D2の固定配達後にD12夜の来店。第2章D3夜に客席も必ず目撃する。ch3-deliveries.js、ch2-story-data.js
@@ -241,6 +244,8 @@ lesson_kumicho_zero	main	2	T	after_cup	Mxxの通算66日でM-W3、M-S4、M-W4、
 lesson_kumicho_zero	main	2	F	before_cup	Mxxの通算66日でM-W3、M-S4、M-W4、M-S5は全てnodes・learned両方に保存。成長時に即習得（SBD163）してから未習得の相談を検索するので両枝とも出ない。旧授業を残すか判断待ち。core/growth.jsのsyncLessonFlags・readyLessons、level-skills.js。
 lesson_steve_pizza	main	15	T	night_after	Mxxの通算66日でM-W3、M-S4、M-W4、M-S5は全てnodes・learned両方に保存。成長時に即習得（SBD163）してから未習得の相談を検索するので両枝とも出ない。旧授業を残すか判断待ち。core/growth.jsのsyncLessonFlags・readyLessons、level-skills.js。
 lesson_steve_pizza	main	15	F	night_before	Mxxの通算66日でM-W3、M-S4、M-W4、M-S5は全てnodes・learned両方に保存。成長時に即習得（SBD163）してから未習得の相談を検索するので両枝とも出ない。旧授業を残すか判断待ち。core/growth.jsのsyncLessonFlags・readyLessons、level-skills.js。
+hiyori_meeting	main	2	F	続行	SeeM→DateM。新規開始では斧投げBarの目撃の翌日から初対面が候補。旧保存救済を除く。core/axe-bar-discovery.js、core/hiyori-route.js
+hiyori_axe_reveal	main	4	F	続行	初対面に必要な斧投げBarの目撃記録は同じ周回で消えない。core/axe-bar-discovery.js、hiyori.json
 hiyori_bond_finale	main	3	T	lover	告白の成立には同じ相手の締めくくり済みが必要。交際後に再読不可。daily/romance.js romanceRouteEligible、daily/bonds.js playFinale、core/carry.js
 lover_samechan_lv3	main	1	T	known	kで各段階から秘密の開示へ。泳ぎと名前の印は当該段階の開示先だけで立つ。読了後は次段階。浜辺の試演専用状態は対象外。samechan.json、daily/samechan-bonds.js、ch4-beach-trial-cast.js
 lover_samechan_lv4	main	1	T	known	kで各段階から秘密の開示へ。泳ぎと名前の印は当該段階の開示先だけで立つ。読了後は次段階。浜辺の試演専用状態は対象外。samechan.json、daily/samechan-bonds.js、ch4-beach-trial-cast.js
@@ -272,6 +277,7 @@ tournament_date_samechan	stay	4	T	stay_dubai	S・St。第2章D9夜の試煙会�
 tournament_date_samechan	stay	4	F	stay_tokyo	S・St。第2章D9夜の試煙会後に開店。大会前はD10〜13の4日、一日一訪問。初回→静かな席→閉店確認＋質問→♥4→♥5→締めくくりに最低6日。Sは第3章準備D3で恋愛回答、告白は準備と東京・ドバイ滞在で保留、通算63日にも未交際。恋人限定の前夜に間に合わない。ch2-story-data.js、affinity-stages.js、spot-access.js、samechan.js、romance.js。時期を変えるか判断待ち。
 tournament_date_samechan	home	0	T	home_dubai	S・St。第2章D9夜の試煙会後に開店。大会前はD10〜13の4日、一日一訪問。初回→静かな席→閉店確認＋質問→♥4→♥5→締めくくりに最低6日。Sは第3章準備D3で恋愛回答、告白は準備と東京・ドバイ滞在で保留、通算63日にも未交際。恋人限定の前夜に間に合わない。ch2-story-data.js、affinity-stages.js、spot-access.js、samechan.js、romance.js。時期を変えるか判断待ち。
 tournament_date_samechan	home	0	F	home_tokyo	S・St。第2章D9夜の試煙会後に開店。大会前はD10〜13の4日、一日一訪問。初回→静かな席→閉店確認＋質問→♥4→♥5→締めくくりに最低6日。Sは第3章準備D3で恋愛回答、告白は準備と東京・ドバイ滞在で保留、通算63日にも未交際。恋人限定の前夜に間に合わない。ch2-story-data.js、affinity-stages.js、spot-access.js、samechan.js、romance.js。時期を変えるか判断待ち。
+axe_bar_first_visit	main	6	T	came_before	SeeM。初入店時に目撃から店主の紹介へ続く。素を知るには後日の初対面と交流が必要。daily/axe-bar.js、core/hiyori-route.js。紹介途中の再開は別に扱う。
 bond_after_ayatori_short_a	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
 bond_after_ayatori_short_b	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
 bond_after_ayatori_short_c	main	-	-	全体	大会前に締めくくれず（同人物のbefore_tournament参照）。第5章の東京は5本の後に現地の小会話へ戻す。ch3-tokyo-daily.js、ch5-tokyo.js
