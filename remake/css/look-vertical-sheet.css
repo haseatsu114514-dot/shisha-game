@@ -800,7 +800,7 @@
 .vt-sheet-pane .s-shop-floors { display: flex; flex-direction: column; gap: calc(var(--d) * 5); }
 .vt-sheet-host .vt-sheet-pane .rs-btn.s-shop-floor { flex-direction: column; align-items: stretch; width: 100%; padding: calc(var(--d) * 3); }
 .vt-sheet-pane .s-shop-floor-picture { position: relative; display: block; }
-.vt-sheet-pane .s-shop-floor-picture img { width: 100%; height: calc(var(--d) * 70); object-fit: cover; }
+.vt-sheet-pane .s-shop-floor-picture img { width: 100%; height: min(calc(var(--d) * 70), 11vh); object-fit: cover; }
 .vt-sheet-pane .s-shop-floor-number { position: absolute; left: calc(var(--d) * 3); top: calc(var(--d) * 3); padding: 0 calc(var(--d) * 4); border-radius: .4em; background: var(--r-lilac); color: #fff; font-weight: 800; }
 .vt-sheet-pane .s-shop-floor-caption { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: calc(var(--d) * 3) calc(var(--d) * 8); }
 .vt-sheet-pane .s-shop-floor-arrow { display: none; }

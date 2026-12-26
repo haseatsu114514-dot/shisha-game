@@ -818,6 +818,8 @@ export function createMapScene(frame) {
   }
 
   function renderSelection() {
+    // 全体表示では下端の看板に日常のヒントが重なる。指定の行き先への誘導は残す。
+    setFlag(guide, "hidden", !guide.textContent || (overview && !list.some(pin => pin.guide)));
     renderCard();
     renderPhoto();
     renderSheet();
@@ -951,7 +953,6 @@ export function createMapScene(frame) {
     }
     // 案内（チュートリアルの一言）
     const guideText = panel ? panel.guide : textOf(map.querySelector(".map-guide span")) || textOf(map.querySelector(".map-guide"));
-    setFlag(guide, "hidden", !guideText);
     if (guide.textContent !== guideText) guide.textContent = guideText;
     hud = panel?.hud ?? readHud();
     if (!viewBox) camera(false, null);
