@@ -11,7 +11,7 @@ import { rivalTools } from "./duel-tools.js";
 import { chooseEquipment } from "./equipment.js";
 import { runVersusCraft } from "./craft.js";
 import { GENRES } from "../core/flavor-genres.js";
-import { compareEntries, makeCpuEntry, SPECIALTIES } from "./duel-rules.js";
+import { compareEntries, makeCpuEntry, MAX_FLAVOR_EDGE, SPECIALTIES } from "./duel-rules.js";
 import { showDuelResult } from "./duel-result.js";
 import { openRoom, savedRoom, validCode } from "./duel-room.js";
 
@@ -118,14 +118,19 @@ function profileSheet(id, sound) {
     ["マウスピース", tools.mouthpiece.name, tools.mouthpiece.image],
   ];
   const dialog = el("dialog.vd-profile", { "aria-label": names[id] + "の選手データ" }, [
-    el("header", [el("img", { src: faceIconUrl(id), alt: "" }), el("h2", names[id])]),
+    el("header", [
+      el("img.vd-emblem", { src: characterCrest(id), alt: "" }),
+      el("img.vd-head", { src: faceIconUrl(id), alt: "" }),
+      el("h2", [el("small", "選手データ"), names[id]]),
+    ]),
     el("section", [
-      tastes ? el("div.vd-rating", tastes.map((key, i) => el("b", [
-        el("span", i ? "▼" : "▲"), GENRES[key].label,
-      ]))) : el("b", "バランス型"),
-      el("p", tastes ? "得意な葉が多いほど味に最大＋3点。苦手な葉は最大−3点。印が2つの葉は半分ずつ。"
+      tastes ? el("div.vd-rating", tastes.map((key, i) => el("div", [
+        el("b", [(i ? "▼ " : "▲ ") + GENRES[key].label]),
+        el("span", ["最大 ", el("strong", (i ? "−" : "＋") + MAX_FLAVOR_EDGE), "点"]),
+      ]))) : el("b.vd-even", "バランス型"),
+      el("p", tastes ? ["得意と苦手の差が6gを超えると味に補正。", el("br"), "印が2つの葉は半分ずつ。"]
         : "どの系統でも味の補正はゼロ。常連の好みに合わせて自由に配合しよう。"),
-      id === "adam" && el("p", "ダブルアップルは特別。全量が得意な味になる。"),
+      id === "adam" && el("p.vd-special", "ダブルアップルは全量が得意な味。"),
     ]),
     tools && el("div.vd-tools", items.map(([label, name, src]) => el("figure", [
       el("img", { src, alt: "", onerror: e => { e.target.hidden = true; } }),

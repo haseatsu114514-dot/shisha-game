@@ -41,27 +41,29 @@ assert.equal(compareEntries(naru, failed, sweet).winner, 1);
 assert.equal(compareEntries(naru, sweet, failed).winner, 0);
 assert.equal(compareEntries(naru, failed, failed).winner, null);
 
-// 得意・苦手は味の判定だけを動かす。複合の葉と小数第2位の丸めも正負対称。
+// 得意・苦手は味の判定だけを動かす。得意と苦手の差が半分を超えた分だけ、正負対称。
 for (const [id, good, weak] of [
   ["naru", "cola", "rose"], ["ageha", "peach", "mint"],
   ["adam", "rose", "cola"], ["minto", "mint", "peach"],
 ]) {
-  assert.equal(flavorEdge(id, { [good]: 12 }), 3);
-  assert.equal(flavorEdge(id, { [weak]: 12 }), -3);
-  assert.equal(flavorEdge(id, { [good]: 7, [weak]: 5 }), .5);
+  assert.equal(flavorEdge(id, { [good]: 12 }), 1.2);
+  assert.equal(flavorEdge(id, { [weak]: 12 }), -1.2);
+  assert.equal(flavorEdge(id, { [good]: 9, [weak]: 3 }), 0);
+  assert.equal(flavorEdge(id, { [good]: 10, [weak]: 2 }), .4);
+  assert.equal(flavorEdge(id, { [weak]: 10, [good]: 2 }), -.4);
   assert.equal(flavorEdge(id, {}), 0);
 }
-assert.equal(flavorEdge("naru", { cola: 1, mint: 11 }), .3);
-assert.equal(flavorEdge("adam", { cola: 1, mint: 11 }), -.3);
-assert.equal(flavorEdge("ageha", { white_gummy_bear: 12 }), 1.5);
+assert.equal(flavorEdge("naru", { cola: 7, mint: 5 }), .2);
+assert.equal(flavorEdge("adam", { cola: 7, mint: 5 }), -.2);
+assert.equal(flavorEdge("ageha", { white_gummy_bear: 12 }), 0);
 assert.equal(flavorEdge("ageha", { double_apple: 12 }), 0);
-assert.equal(flavorEdge("adam", { double_apple: 10, chocolate: 2 }), 2);
+assert.equal(flavorEdge("adam", { double_apple: 10, chocolate: 2 }), .4);
 const seats = [{ character: "naru" }, { character: "adam" }];
 assert.deepEqual(compareEntries(naru, sweet, floral, [{ character: "hajime" }, { character: "dr_charcoal" }]), match);
 assert.equal(compareEntries(naru, sweet, sweet, seats).winner, 0);
 assert.equal(compareEntries(naru, sweet, sweet, [...seats].reverse()).winner, 1);
-assert.equal(compareEntries(naru, sweet, entry(80), seats).winner, null);
-assert.equal(compareEntries(naru, sweet, entry(81), seats).winner, 1);
+assert.equal(compareEntries(naru, sweet, entry(76.4), seats).winner, null);
+assert.equal(compareEntries(naru, sweet, entry(76.5), seats).winner, 1);
 assert.equal(compareEntries(naru, failed, sweet, seats).winner, 1);
 assert.equal(sweet.score, 74);
 
@@ -84,13 +86,13 @@ assert.throws(() => compareEntries(naru, { ...sweet, relief: 1 }, floral), TypeE
 
 // キャラの特徴と難易度。全店舗で同じ一台の鏡合わせ・左右交換・送受信が同じ判定になる。
 assert.ok(makeCpuEntry("ageha", "easy", naru, () => 0).failed);
-assert.equal(makeCpuEntry("dr_charcoal", "normal", naru, () => .5).steps.heat, 91);
+assert.equal(makeCpuEntry("dr_charcoal", "normal", naru, () => .5).steps.heat, 82);
 for (const rival of RIVALS) {
   for (const id of ["naru", "ageha", "adam", "minto", "dr_charcoal", "hajime"]) {
     const scores = ["easy", "normal", "hard"].map(level => {
       const cup = makeCpuEntry(id, level, rival, () => .5);
       assert.ok(isDuelEntry(cup));
-      if (id === "adam") assert.ok(cup.mix.double_apple >= 6);
+      if (id === "adam") assert.ok(cup.mix.double_apple >= 1);
       const copy = JSON.parse(JSON.stringify(cup));
       assert.equal(compareEntries(rival, cup, copy).winner, null);
       const a = compareEntries(rival, cup, sweet), b = compareEntries(rival, sweet, copy);
