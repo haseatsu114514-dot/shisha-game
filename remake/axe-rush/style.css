@@ -845,7 +845,8 @@
     width: min(86%, 38cqh);
     aspect-ratio: 1;
     top: 5%;
-    right: -4%;
+    /* 柄の先が、投げる段階の道筋に重ならない位置。 */
+    right: -7%;
     canvas {
       display: none;
       width: 150%;
