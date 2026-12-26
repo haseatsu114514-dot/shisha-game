@@ -7,6 +7,7 @@
   --ink: #28133e;
   --print: radial-gradient(#50207625 .23cqw,transparent .27cqw) 0 0 / 1.25cqw 1.25cqw;
 }
+.versus .sv-ballots::backdrop { background: var(--sv-surround, #160d26); }
 .sv-ballots .ballot-header {
   padding: max(3cqw,env(safe-area-inset-top) + 1.8cqw) 0 3cqw;
   background: var(--print),linear-gradient(112deg,#5422a0 54%,#6f3dc8 54.3% 57%,#361163 57.3% 60%,#221132 60.3%);

@@ -39,7 +39,10 @@ html, body { overscroll-behavior: none; }
 /* X用の上下の余白まで筐体の地を延ばす。画面の比率と操作座標はそのまま。 */
 .versus {
   --sv-print: radial-gradient(#fff1 1px, transparent 1.3px) 0 0 / 5px 5px;
-  --sv-surround: var(--sv-print), repeating-linear-gradient(114deg, #2d1553 0 22px, #351964 22px 28px, #251347 28px 36px, #201137 36px 82px);
+  --sv-surround: var(--sv-print),
+    radial-gradient(ellipse 74% 19% at 12% 0%, #883ffe6b, transparent),
+    radial-gradient(ellipse 74% 19% at 88% 100%, #ca26625c, transparent),
+    repeating-linear-gradient(114deg, #2d1553 0 22px, #351964 22px 28px, #251347 28px 36px, #201137 36px 82px);
   background: var(--sv-surround);
 }
 .versus :is(#versus, .sv-ballots) {
@@ -51,7 +54,7 @@ html, body { overscroll-behavior: none; }
   --yellow: #ffe477;
   --night: #211236;
   --violet: #6032b5;
-  --sv-notes-reserve: calc(var(--sv-safe-b) + max(84px, 9.8cqh));
+  --sv-notes-reserve: calc(var(--sv-safe-b) + max(92px, 10cqh));
   --burst: repeating-conic-gradient(from -9deg at 50% 38%, var(--menu-rays));
   --screentone: radial-gradient(#36156742 1px, transparent 1.5px) 0 0 / 5px 5px;
   position: fixed;
@@ -487,6 +490,11 @@ html, body { overscroll-behavior: none; }
   background: radial-gradient(ellipse at 40% 22%, #fff7b9, #ffe274 55%, #ffb53b 85%);
   border: 3px solid #fff5b8;
   box-shadow: inset 0 -5px #e28c25, inset 0 0 0 2px #f6ac34, 0 0 0 2px #4a1f48, 0 4px 0 2px #140b26;
+  /* 共通の灰色の面を外し、同じ押し込みに合わせて金の縁を反転する。 */
+  &::before { content: none; }
+  &:is(.vt-down, :active) {
+    box-shadow: inset 0 5px 4px #d38327, inset 0 0 0 2px #ffe694, 0 0 0 2px #4a1f48;
+  }
 }
 .sv-pad .vt-a-t {
   font: 900 calc(var(--a) * .26)/1.15 var(--font);
@@ -1348,19 +1356,11 @@ html, body { overscroll-behavior: none; }
 }
 .sv-voters [data-pick="hajime"]::after { transform: scaleX(-1); }
 .sv-voters [data-pick="hold"]::after { clip-path: inset(34% 6%); }
-.sv-score strong {
-  background: var(--paper);
-  color: var(--night);
-  clip-path: var(--menu-cut);
-  font-size: max(12px, 3.8cqw);
-  line-height: 2;
-  white-space: nowrap;
-}
-
-.sv-score strong::after { content: " ▶"; font-size: .76em; }
 /* 勝敗にかかわらず帯全体を押せる。右端に行き先を記した札を置く。 */
 .sv-result .sv-score strong {
   display: flex;
+  white-space: nowrap;
+  clip-path: var(--menu-cut);
   align-items: center;
   justify-content: center;
   min-height: 11.4cqw;
@@ -1375,6 +1375,7 @@ html, body { overscroll-behavior: none; }
 }
 .sv-result .sv-score strong::after {
   content: "";
+  font-size: .76em;
   width: .65em;
   height: .9em;
   background: var(--violet);
@@ -1927,8 +1928,8 @@ html, body { overscroll-behavior: none; }
   gap: .55em;
 }
 #versus .sv-settings {
-  top: max(1.6cqh, env(safe-area-inset-top));
-  right: max(2.7cqw, env(safe-area-inset-right));
+  top: max(2px, var(--sv-safe-t));
+  right: max(1.5cqw, env(safe-area-inset-right));
   width: 44px;
 }
 .sv-size button::before {
@@ -1973,7 +1974,7 @@ html, body { overscroll-behavior: none; }
   line-height: 1.38;
   letter-spacing: 0;
   text-shadow: 0 1px 3px #12061f;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 #versus .sv-contact-note { margin-top: 5px; color: white; }
 @media (max-width: 356px) {

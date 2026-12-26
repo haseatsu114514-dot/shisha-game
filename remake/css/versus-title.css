@@ -383,7 +383,7 @@
 }
 .sv-play[data-poster="table"] .sv-display::after {
   background: radial-gradient(ellipse 48% 2.2% at 50% calc(var(--stage) * .962), #130920de 36%, transparent 94%),
-    linear-gradient(#180727aa,transparent 42%,#18072733 58%,#14091ffa 87%),
+    linear-gradient(#180727bb,transparent 42%,#18072755 52%,#190b2b 65%,#12091f),
     radial-gradient(ellipse at 52% 42%, #ffa352 3%,transparent 69%);
 }
 .sv-play[data-poster="table"] .sv-rig {
@@ -598,11 +598,11 @@
 .sv-play[data-poster="table"] .sv-sides {
   inset: 0 -2% auto;
   height: var(--stage);
-  grid-template: 36% 34% / 38% 38%;
+  grid-template: 36% 35% / 38% 38%;
   place-content: space-between;
   z-index: 1;
   pointer-events: none;
-  mask-image: linear-gradient(#000 77%, transparent 100%);
+  mask-image: linear-gradient(#000 90%, transparent);
 }
 .sv-play .sv-sides span {
   container-type: size;
@@ -619,7 +619,7 @@
   transform: none;
   filter: drop-shadow(2px 2px #2c0d35);
 }
-.sv-play .sv-sides :nth-child(even) img { --at-x: 55%; }
-.sv-play .sv-sides [data-boss="ageha"] { --at-y: 52%; }
+.sv-play .sv-sides :nth-child(even) img { --at-x: 52%; }
+.sv-play .sv-sides [data-boss="ageha"] { --at-y: 57%; }
 .sv-play .sv-sides [data-boss="adam"] { --at-y: 48%; }
 .sv-play .sv-sides [data-boss="minto"] { --at-y: 49%; }

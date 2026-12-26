@@ -1,10 +1,16 @@
 /* 工程帯から手元まで夜の紫と金をつなぐ。長押し・押し込みや水量0%時の主操作の交替は共通盤に従う。 */
-.vtc:is([data-step="water"], [data-step="pack"], [data-step="holes"], [data-step="timer"], [data-step="dodge"]) .vtc-ctrl {
+.vtc:is([data-step="water"], [data-step="pack"], [data-step="holes"], [data-step="timer"], [data-step="dodge"]) .vtc-ctrl::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 calc(-1 * var(--safe-b));
+  /* 回避の金枠は操作の親要素に重なる。背景の起点だけを実際の盤の下端に合わせる。 */
+  height: var(--dodge-end, calc(var(--cp) + var(--safe-b)));
+  pointer-events: none;
   background:
     linear-gradient(105deg, transparent 48%, #be78ff14 48% 58%, transparent 58% 62%, #be78ff14 62% 65%, transparent 65%),
-    radial-gradient(#cf9cf927 1px, transparent 1.3px) 0 0 / 5px 5px,
+    radial-gradient(#cf9cf913 .9px, transparent 1.2px) 0 0 / 6px 6px,
     linear-gradient(#211236cc, #150d24 74%);
-  box-shadow: 0 -3px 12px #1c0e2e80, inset 0 2px #c993fd70;
+  box-shadow: inset 0 2px #c993fd70;
 }
 .vtc .vtc-ok-t:not(.vtc-tool-t) {
   font-family: var(--font);
@@ -13,9 +19,15 @@
   margin-right: 0;
 }
 .vtc .vtc-lab { letter-spacing: .01em; }
-/* 立体感を保つマスクと押した時の陰影には触れずに、操作盤の縁とキー面を紫に寄せる。 */
-.vtc :is(.vtc-ok, .dodge-pad)::before { filter: sepia(.24) hue-rotate(222deg) saturate(2.6); }
-.vtc .vtc-water-ctrl[data-empty] .vtc-w-pour:enabled,
+/* 補助キーは紫の面に。共通の押し込み量に合わせて縁の明暗を反転する。 */
+.vtc :is(.vtc-ok, .dodge-pad)::before {
+  --sink: calc(var(--vt-sink) * 100%);
+  background:
+    radial-gradient(circle closest-side, #513568 0 52%, color-mix(in srgb, #41295a, #261331 var(--sink)) 80%, transparent 83%),
+    linear-gradient(145deg, color-mix(in srgb, #a87acc, #2c173d var(--sink)), #543769 45%,
+      color-mix(in srgb, #271437, #a87acc var(--sink)));
+}
+.versus .vtc .vtc-water-ctrl[data-empty] .vtc-w-pour:enabled,
 .vtc .vtc-water-ctrl:not([data-empty]) .vtc-w-ok:enabled,
 .vtc :is(.vtc-pack-ok, .vtc-ht-ok, .vtc-t-start):enabled {
   background: radial-gradient(ellipse at 42% 21%, #fffad4, #ffe477 47%, #ffb442 79%);
@@ -400,6 +412,7 @@
   padding: 0;
   min-width: 0;
   background: #362643;
+  color: #fff8ec;
   font-variant-numeric: tabular-nums;
   letter-spacing: -.05em;
 }
@@ -424,7 +437,7 @@
     padding-inline: 3px;
   }
   & .fr-package { grid-row: 1 / -1; width: 100%; height: 90%; align-self: center; }
-  & .vtc-mix-name { display: block; align-self: end; color: #fff8ec; font-size: 12px; line-height: 1.35; white-space: nowrap; }
+  & .vtc-mix-name { display: block; align-self: end; font-size: 12px; line-height: 1.35; white-space: nowrap; }
   & b { font-size: 15px; }
 }
 
@@ -524,7 +537,7 @@
 .vtc[data-step="pack"] .vtc-pack-pic {
   top: var(--vs-art-top);
   bottom: var(--vs-art-bottom);
-  background: radial-gradient(ellipse 46% 65% at 50% 62%, #be8deba8, transparent);
+  background: radial-gradient(ellipse 47% 49% at 50% 51%, #be8debbf 15%, transparent);
 }
 .versus .vtc[data-step="pack"] .vtc-pack-pic > .vtc-pack-vessel {
   top: 50%;

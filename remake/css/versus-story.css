@@ -505,7 +505,7 @@
   border-left: 4px solid var(--acc);
   text-shadow: 2px 2px #0c0715;
 }
-.vs-story .vt-where b { font: 900 calc(1.94 * var(--u))/1.25 var(--font); letter-spacing: .02em; }
+.vs-story .vt-where b { font: 900 calc(1.94 * var(--u))/1.25 var(--gothic); letter-spacing: .02em; }
 .vs-story .vs-story-lines .vt-name {
   align-items: center;
   width: fit-content;
