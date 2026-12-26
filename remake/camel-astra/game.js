@@ -4,7 +4,7 @@ import { createTrack, finishLanes, slowFinish, PHOTO, HOME_STRETCH } from "./tra
 import { createAudio } from "./audio.js";
 import { view } from "./view.js";
 
-import { CAMEL_CUPS, scoreRace } from "../js/minigames/camel-race-model.js";
+import { CAMEL_CUPS, PLAYER, scoreRace } from "../js/minigames/camel-race-model.js";
 import { createTraining } from "./training.js";
 import { rivalGuide } from "./rivals.js";
 import { createStable } from "./stable.js";
@@ -101,6 +101,8 @@ export function mountRace(host, options = {}) {
   };
   logo.src = assets("title.webp");
   const track = createTrack($(".race canvas"), assets);
+  const pack = [0, 1, 2, 3].map(saddlecloth);
+  $(".pack").append(...pack);
   const hud = {};
   for (const selector of [
     ".left strong",
@@ -138,7 +140,7 @@ export function mountRace(host, options = {}) {
     previous,
     returnTo;
   let s, frame, last, countdown, carry, showUntil, message, gradeUntil, pulseUntil, finishTime;
-  let skillUntil = 0;
+  let skillUntil = 0, skillAt;
   let pointer = null,
     keyDown = false;
   function sound() {
@@ -199,6 +201,7 @@ export function mountRace(host, options = {}) {
     resetInput();
     s = createRace(Math.max(0, level - 1), seed ?? Math.floor(Math.random() * 2 ** 32), { ...cup, skill: stable.skill });
     skillUntil = 0;
+    skillAt = null;
     carry = gradeUntil = pulseUntil = showUntil = finishTime = 0;
     message = "";
     countdown = 3;
@@ -278,11 +281,30 @@ export function mountRace(host, options = {}) {
       $(".show-" + name).setAttribute("aria-pressed", String(tab === name));
       $("." + name).hidden = tab !== name;
     }
-    set($(".result-note"), tab === "order" && award ? award : marginText());
+    const { rank, timing, stamina } = run.parts;
+    const breakdown = `着順 ${rank}/40　声掛け ${timing}/35　スタミナ ${stamina}/25`;
+    const note = $(".result-note");
+    set(note, tab === "stats" ? breakdown : tab === "order" && award ? award : marginText());
+    const target = tab === "review" && menu.nextTarget?.(run);
+    if (target) {
+      const label = document.createElement("strong");
+      label.textContent = target;
+      note.append(label);
+    }
   }
 
   function advice() {
     const lastTurn = s.splits[2];
+    if (!s.whipTime && !s.perfect && !s.good && !s.badCalls) {
+      return "まずは声を届けよう。白い輪が背中の輪に重なったら、左を一度だ。";
+    }
+    if (s.rank <= 3 && run.stats.spam > (run.cup === "standard" ? 1 : 0)) {
+      return "声が続くと迷うんだ。輪が合うたびに一度だけ呼んでくれ。";
+    }
+    if (s.rank <= 3 && run.parts.stamina < 25) {
+      if (s.stamina > PLAYER.warning) return "まだ走れるぞ。直線でムチを使って、残り30〜40でゴールだ。";
+      if (s.stamina < PLAYER.tired) return "少し飛ばしたな。スタミナを30〜40残してゴールだ。";
+    }
     if (s.won) {
       if (s.counters >= 2 && !s.duelLosses) return "相手が動くたびに、こっちも一歩。……悪くない。";
       if (lastTurn.rank > 1) return "最後の直線で" + (lastTurn.rank - 1) + "頭抜いたな。……悪くない。";
@@ -374,7 +396,14 @@ export function mountRace(host, options = {}) {
       s.duelWins + " / " + (s.duelWins + s.duelLosses),
       s.counters + " 回",
     ];
-    all(".stats dd:not(.best)").forEach((el, i) => set(el, values[i]));
+    all(".stats > :not(.skill-log) dd:not(.best)").forEach((el, i) => set(el, values[i]));
+    set($(".stats .spam"), "連打 " + run.stats.spam + "回");
+    const skill = skills.find(({ id }) => id === s.skill);
+    set($(".skill-log dt"), skill ? "得意技　" + skill.name : "得意技");
+    set($(".skill-log dd"), !skill ? "選択なし"
+      : skillAt != null ? "残り" + skillAt + " mで発動"
+      : s.skill === "grit" ? "未発動（競り負けなし）" : "未発動（スタミナ20超）");
+    $(".skill-log").classList.toggle("used", skillAt != null);
     showReview();
     showRecord("order");
     change("result");
@@ -447,6 +476,7 @@ export function mountRace(host, options = {}) {
       if (event !== "finish") audio.play(event === "skill" ? "ready" : event);
       if (event === "skill") {
         set(hud[".skill-call"], skills.find(({ id }) => id === s.skill).call);
+        skillAt = Math.ceil(s.length - s.distance);
         skillUntil = s.t + 1.65;
       }
       if (["perfect", "good", "miss"].includes(event)) {
@@ -516,12 +546,18 @@ export function mountRace(host, options = {}) {
       return;
     }
     hud[".skill-call"].hidden = !!training || s.t >= skillUntil;
+    hud[".dashboard"].classList.toggle("skill-active", !hud[".skill-call"].hidden);
     const delta = s.cue ? s.cue.at - s.t : Infinity;
     const visible = s.cue && delta <= s.cue.lead;
     const hit = training ? training.canCall() : Math.abs(delta) <= PERFECT;
     const leader = s.rivals.find((r) => r.rank === (s.rank === 1 ? 2 : 1));
     const gap = s.distance - leader.distance;
     set(hud[".place b"], s.rank);
+    // 左から着順。ゼッケン自体は動かさず、追い抜いた時だけ並べ替える。
+    if (pack[0].style.order !== String(s.rank)) pack[0].style.order = s.rank;
+    s.rivals.forEach((r, i) => {
+      if (pack[i + 1].style.order !== String(r.rank)) pack[i + 1].style.order = r.rank;
+    });
     set(hud[".left strong"], Math.max(0, Math.ceil(s.length - s.distance)));
     set(
       hud[".gap"],
@@ -770,8 +806,10 @@ export function mountRace(host, options = {}) {
   listen(document, "visibilitychange", () => {
     if (document.hidden) pause();
   });
+  const menu = meeting(node, { $, assets, action, change, start, train }, options);
   const stable = createStable({
     $, action, change,
+    canEnter: menu.canEnter,
     record: onExit ? options.camelRecord : localBond(),
     save: onExit ? null : (bond) => save("bond", JSON.stringify(bond)),
     onEquip: options.onEquip,
@@ -793,7 +831,6 @@ export function mountRace(host, options = {}) {
     if (!motion.matches) frame = requestAnimationFrame(tick);
   });
   sound();
-  const menu = meeting(node, { $, assets, action, change, start, train }, options);
   change("title");
   if (!onExit) {
     $(".choose").hidden = true;
