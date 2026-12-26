@@ -246,15 +246,28 @@ test("LFS checkout verifies cache hits, batch downloads and fallback before repl
   writeFileSync(batch, "{}");
   const missing = run();
   assert.notEqual(missing.status, 0);
+  assert.ok(missing.stdout.includes(`planned payload bytes=${body.length}\n`));
+  assert.doesNotMatch(missing.stdout, /verified payload bytes=/);
   assert.match(missing.stderr, /falling back to per-file download/);
   assert.equal(readFileSync(join(cwd, image), "utf8"), pointer);
   const asset = join(endpoint, "body");
-  writeFileSync(asset, body);
+  writeFileSync(asset, Buffer.alloc(body.length));
   writeFileSync(batch, JSON.stringify({ objects: [
     { oid, size: body.length, actions: { download: { href: pathToFileURL(asset).href } } },
   ] }));
+  // Two paths with the same OID need one payload.
+  const duplicate = join(cwd, "assets/copy.webp");
+  writeFileSync(duplicate, pointer);
+  const rejected = run();
+  assert.notEqual(rejected.status, 0);
+  assert.match(rejected.stdout, /verified payload bytes=0\n/);
+  assert.equal(readFileSync(join(cwd, image), "utf8"), pointer);
+  writeFileSync(asset, body);
   const first = run();
   assert.equal(first.status, 0, first.stderr);
+  assert.ok(first.stdout.includes(`planned payload bytes=${body.length}\n`));
+  assert.ok(first.stdout.includes(`verified payload bytes=${body.length}\n`));
+  assert.deepEqual(readFileSync(duplicate), body);
   assert.deepEqual(readFileSync(join(cwd, image)), body);
   writeFileSync(join(cwd, image), pointer);
   assert.deepEqual(readFileSync(cache), body, "checkout must not hard-link the cache");
@@ -262,6 +275,7 @@ test("LFS checkout verifies cache hits, batch downloads and fallback before repl
   const hit = run();
   assert.equal(hit.status, 0, hit.stderr);
   assert.match(hit.stdout, /0 object\(s\) to download/);
+  assert.match(hit.stdout, /planned payload bytes=0\n/);
   assert.deepEqual(readFileSync(join(cwd, image)), body);
 
   // Exercise a list larger than Linux's usual ARG_MAX without creating

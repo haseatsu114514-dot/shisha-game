@@ -87,6 +87,7 @@ def download(media, item):
     with os.fdopen(fd, "wb") as f:
         f.write(body)
     os.replace(tmp, os.path.join(folder, oid))
+    return len(body)
 
 
 def fetch(endpoint, media, pointers):
@@ -95,6 +96,8 @@ def fetch(endpoint, media, pointers):
         if pointer and not stored(media, *pointer):
             wanted[pointer[0]] = pointer[1]
     print(f"Git LFS batch: {len(wanted)} object(s) to download")
+    # Unique cache misses, before requests. Retries and smudge are outside this estimate.
+    print(f"Git LFS batch: planned payload bytes={sum(wanted.values())}", flush=True)
     if not wanted:
         return
     if not endpoint:
@@ -106,14 +109,16 @@ def fetch(endpoint, media, pointers):
         payload = json.dumps({"operation": "download", "transfers": ["basic"], "objects": objects[start:start + BATCH]}).encode()
         items += json.loads(request(f"{endpoint}/objects/batch", payload, headers))["objects"]
     failed = 0
+    verified_bytes = 0
     with concurrent.futures.ThreadPoolExecutor(WORKERS) as pool:
         for future in concurrent.futures.as_completed([pool.submit(download, media, item) for item in items]):
             try:
-                future.result()
+                verified_bytes += future.result()
             except Exception as error:  # left for the per-file smudge that follows
                 failed += 1
                 print(f"Git LFS batch: {error}", file=sys.stderr)
     print(f"Git LFS batch: {len(items) - failed} downloaded, {failed} left for per-file download")
+    print(f"Git LFS batch: verified payload bytes={verified_bytes}", flush=True)
 
 
 def require_tracked(paths):

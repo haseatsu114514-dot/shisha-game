@@ -5,3 +5,8 @@ set -euo pipefail
 repo_root="$(git rev-parse --show-toplevel)"
 
 "$repo_root/tools/check_git_safety.sh" >/dev/null
+
+# Advisory only. Keep the safety check above mandatory and LFS uploads in pre-push.
+if ! python3 -I "$repo_root/tools/lfs_staged.py" --warn-only >&2; then
+  printf 'WARN: Git LFS の追加量を集計できませんでした。docs/tools/lfs_usage.md を確認してください。\n' >&2
+fi
