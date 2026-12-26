@@ -12,7 +12,7 @@
 //       ?pilot=auto&shape=tsutsu|wan|hira&rate=1〜6（試験用の自動操縦。上手な人の入力で最後まで挽く）
 //       ?gl=0（立体を使わず 2D で描く）/ ?hq=1（GPU の無い環境でも立体を細かく描く。試験の撮影用）
 import { MAX_RPM, STEPS, STEP_LABELS, SPEED_BANDS, SHAPES, WEIGHTS, createThrow, step, throwResult, pilotInput, nearestShape, shapeMovedEnough, autoPedal,
-  TIERS, TIER_LABEL, ROKURO_CLEAR_GRADE } from './model.mjs';
+  TIERS, TIER_LABEL, ROKURO_CLEAR_GRADE, gradeFor } from './model.mjs';
 import { rokuroKey, rokuroArt } from '../../js/core/rokuro.js';
 import { draw, targetParams, easeParams, spawnSlip, pullBounds, ART, prepareRenderArt } from './render.mjs';
 import { createGL } from './gl.mjs';
@@ -198,7 +198,15 @@ const LINES = {
   twisted: '底までひねくれた。／せっかくだし残そうか',
   cleanCut: 'はい、切れた',
   S: '上手だね。困ったなあ。／ケチをつける仕事がなくなった',
-  A: 'いい器になるよ。／窯の中で猫かぶりが取れる',
+  A: 'ほら、ここに指の跡。／釉薬がたまって、いい青だ',
+  better_center: 'さっきは土が踊ってたのに。／今度はぴたりと止まったね',
+  better_open: '今度はいいところで離したね。／僕の出番、減っちゃったなあ',
+  better_pull: 'ほら、ここ。さっきより／すっと縁まで伸びてる',
+  better_shape: 'さっきより迷いがないねえ。／口の開き方でわかるよ',
+  better_cut: '今度の糸はすっと通ったね。／底まで見せびらかせるよ',
+  repeatS: '二つ並べてみたいなあ。／……片方、僕にくれない？',
+  repeat: '同じ点でも、指の跡は違う。／どっちが好き？',
+  retry: 'もう一つ？　いいよ。／僕も今のと見比べたい',
   B: 'ちゃんと器になった。／指の跡が残ってて、いい',
   C: '癖があるねえ。／僕なら、棚の真ん中に置く',
   finish: 'ここからは窯番の出番。／土より気難しいんだよ、窯は',
@@ -461,7 +469,16 @@ function updateUI() {
     for (const li of $('lamps').children) {
       const i = STEPS.indexOf(li.dataset.step), now = STEPS.indexOf(s.step);
       li.classList.toggle('now', !s.done && i === now);
-      li.classList.toggle('done', s.done || i < now);
+      const done = s.done || i < now;
+      li.classList.toggle('done', done);
+      const score = s.scores[li.dataset.step];
+      if (done) {
+        li.dataset.mark = mark(score);
+        li.setAttribute('aria-label', `${STEP_LABELS[li.dataset.step]} ${score}点`);
+      } else {
+        delete li.dataset.mark;
+        li.removeAttribute('aria-label');
+      }
       if (!s.done && i === now) li.setAttribute('aria-current', 'step');
       else li.removeAttribute('aria-current');
     }
@@ -588,9 +605,30 @@ function heatFrame(now) {
 }
 
 /** 工程ごとの点を、評価の重みと一緒に並べる（いちばん総合点を落とした工程に印） */
-function showSteps(result, weakest, perfect) {
+// 工房を出るまで。同じ段・同じ構造で形を変えても、挽き方を比べられる。
+const previousThrows = new Map();
+const signed = value => value > 0 ? `+${value}` : value < 0 ? `−${-value}` : '±0';
+
+function resultLine(result, previous) {
+  if (!previous) return result.grade;
+  const gain = name => (result.steps[name] - previous.steps[name]) * WEIGHTS[name];
+  const best = STEPS.reduce((a, b) => gain(b) > gain(a) ? b : a);
+  if (gain(best) > 0 && result.steps[best] >= 85) return `better_${best}`;
+  if (result.grade === 'S' && previous.grade === 'S') return 'repeatS';
+  return result.score === previous.score ? 'repeat' : result.grade;
+}
+
+function showSteps(result, weakest, perfect, previous) {
   document.querySelector('.res-score').open = false;
-  $('res-score-head').textContent = `評価${result.grade}（${result.score}点）　工程別の点と配点`;
+  let cue = '工程別の点と配点';
+  if (previous) {
+    cue = `前回比 ${signed(result.score - previous.score)}点`;
+  } else if (result.grade !== 'S') {
+    let target = result.score + 1;
+    while (target < 100 && gradeFor(target) === result.grade) target++;
+    cue = `あと${target - result.score}点で評価${gradeFor(target)}`;
+  }
+  $('res-score-head').textContent = `評価${result.grade}（${result.score}点）　${cue}`;
   $('res-steps').replaceChildren(...STEPS.map(name => {
     const li = document.createElement('li'), label = document.createElement('small'), score = document.createElement('b'), weight = document.createElement('span');
     li.dataset.step = name;
@@ -598,13 +636,25 @@ function showSteps(result, weakest, perfect) {
     label.textContent = STEP_LABELS[name];
     score.textContent = `${mark(result.steps[name])}${result.steps[name]}`;
     weight.textContent = `${Math.round(WEIGHTS[name] * 100)}%`;
-    li.append(label, score, weight);
-    li.setAttribute('aria-label', `${STEP_LABELS[name]} ${result.steps[name]}点（評価の${Math.round(WEIGHTS[name] * 100)}%）`);
+    const bar = document.createElement('i');
+    bar.style.setProperty('--points', `${result.steps[name]}%`);
+    bar.setAttribute('aria-hidden', 'true');
+    li.append(label, score, bar, weight);
+    if (previous) {
+      const diff = result.steps[name] - previous.steps[name];
+      const delta = document.createElement('strong');
+      delta.className = 'step-delta';
+      delta.dataset.change = diff > 0 ? 'up' : diff < 0 ? 'down' : 'same';
+      delta.textContent = signed(diff);
+      li.append(delta);
+    }
+    li.setAttribute('aria-label', `${STEP_LABELS[name]} ${result.steps[name]}点（評価の${Math.round(WEIGHTS[name] * 100)}%）` +
+      (previous ? `、前回比 ${signed(result.steps[name] - previous.steps[name])}点` : ''));
     return li;
   }));
 }
 
-function showPractice(result) {
+function showPractice(result, previous) {
   // いちばん総合点を落とした工程を一つだけ見せる。
   const loss = name => (100 - result.steps[name]) * WEIGHTS[name];
   const weakest = STEPS.reduce((worst, name) => loss(name) > loss(worst) ? name : worst);
@@ -616,7 +666,7 @@ function showPractice(result) {
   document.querySelector('.res-practice').hidden = perfect;
   $('res-practice-score').textContent = perfect ? '' : `${result.steps[weakest]}点`;
   $('res-practice-tip').textContent = perfect ? '' : tip;
-  showSteps(result, weakest, perfect);
+  showSteps(result, weakest, perfect, previous);
 }
 
 function showResult() {
@@ -646,14 +696,17 @@ function showResult() {
   $('res-tier-name').textContent = TIER_LABEL[r.tier];
   $('res-tier-text').textContent = tierNews;
   $('res-tier').dataset.cleared = String(r.cleared);
-  showPractice(r);
+  const key = `${r.tier}/${r.family}`;
+  const previous = previousThrows.get(key);
+  showPractice(r, previous);
+  previousThrows.set(key, r);
   $('res-note').textContent = r.warped ? '少しゆがんだ。それも味' : r.piercedBottom ? '底はメグルがつないだ' : r.twisted ? '底が少しねじれた' : '';
   zoomPiece(false);
   overhead(false);
   $('result').hidden = false;
   $('keep').disabled = false;
   sfx.play('result', r.grade);
-  say(r.grade, { force: true });
+  say(resultLine(r, previous), { force: true });
   if ($('howto').hidden) $('keep').focus({ preventScroll: true });
   scheduleFrame();
 }
@@ -871,7 +924,7 @@ $('again').addEventListener('click', () => {
   $('result').hidden = true;
   $('intro').hidden = false;
   renderTiers();
-  say('ready', { force: true });
+  say('retry', { force: true });
   scheduleFrame();
   $('start').focus({ preventScroll: true });
 });
