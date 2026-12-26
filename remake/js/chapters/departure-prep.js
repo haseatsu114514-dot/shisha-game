@@ -131,7 +131,7 @@ export async function runDeparturePrep(opts) {
   await Promise.all([loadChapterTwoDialogues(), loadPreparationDialogues(), loadDepartureTalks()]);
   if (state !== owner) return;
   // 東京へ発つ前、まだ名乗り合っていない周回・旧保存だけ、tonariへの納品で紹介する。
-  if (state.chapter === 3 && !await ensureRioBeforeTokyo({ bg: bgUrl(`bg_tonari_inside${state.slot >= 1 ? "_night" : ""}`) })) return;
+  if (state.chapter === 3 && !await ensureRioBeforeTokyo({ bg: "bg_tonari_inside" })) return;
   if (state !== owner) return;
   state.phase = "daily";
   save();
