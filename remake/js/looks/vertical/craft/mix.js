@@ -270,7 +270,8 @@ export const mixView = {
               dataset: { test: "vt-mix-select-" + id } }, [pack, label, el("span.vtc-leaf-tags", families.map(key => genre(key, false))), badge]);
             const info = versus ? el("span.vtc-vs-flavor") : control(row.info);
             const caption = el("span.vtc-mix-caption", [el("strong", { text: row.info.label.trim() })]);
-            if (versus) info.append(caption);
+            // 水煙VSは、審査員の好き度と見比べられるように味の名前まで出す。
+            if (versus) info.append(caption, el("small.vtc-vs-tastes", families.map(key => el("span", { text: GENRES[key].label, style: { color: GENRES[key].color } }))));
             else info.replaceChildren(caption, el("span.vtc-mix-feature", { text: "特徴を見る" }));
             const stockText = row.stock.replace(/^残り/, "手持ち ");
             const leaf = DB.flavorById[id];

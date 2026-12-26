@@ -1,5 +1,7 @@
 # ロード画面の2コマ漫画 — 制作規格（正本）
 
+> [整理前の画像](https://github.com/haseatsu114514-dot/shisha-game/tree/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/loading-comics)のうち、全キャラ参戦の2回分で `art-index.json` の判定が `reject` かつ未登録の47話、あげはのモデルの仕事の不採用案、旧PC・スマホの確認画像を整理した。各話の台帳と納品時のファイル一覧・ハッシュは制作当時の記録。
+
 ロード画面（作業台に入るときなどの共通ロード）に出る2コマ漫画の **作り方・寸法・プロンプト・組み込み** を1か所にまとめた正本。
 表示側の仕様は [docs/spec/loading_screen_and_comics.md](../../docs/spec/loading_screen_and_comics.md)、登録先は `remake/js/core/loading-comics.js`、切り出しツールは `tools/loading_comic_cut.py`。
 以前の参照先 `work/loading-comic-ref/REFERENCE.md` はリポジトリに無いので、本書が置き換える。

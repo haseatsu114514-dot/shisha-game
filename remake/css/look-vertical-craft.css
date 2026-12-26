@@ -1566,7 +1566,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   line-height: 1.15;
   pointer-events: none;
 }
-.vtc[data-step="dodge"]:has(.vtc-rank-light[data-grade^="SS"]) .vtc-dodge-status {
+.vtc[data-step="dodge"].vtc-rank-ss .vtc-dodge-status {
   background: linear-gradient(transparent, #100f27b8 22% 85%, #100f2733);
   text-shadow: 0 1px 3px #090719;
 }
@@ -1727,7 +1727,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   border-radius: 50%;
   border: 1.6px solid #fff4cdab;
 }
-.vtc[data-step="dodge"]:has(.dodge-precision[aria-pressed="true"]) .dodge-heart::before {
+.vtc[data-step="dodge"].vtc-dodge-precision .dodge-heart::before {
   outline: 2px solid #89efda;
   outline-offset: 5px;
 }
@@ -1807,18 +1807,18 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   --offset: calc(.7 * var(--u));
 }
 /* 2つの時は親指を斜めに動かせるよう、精密を内側へ寄せる。 */
-.vtc-dodge-input:has(.dodge-slash[data-locked="true"]) {
+.vtc-dodge-input.dodge-slash-locked {
   --diameter: calc(10.5 * var(--u));
   --spread: calc(4.85 * var(--u));
   --offset: var(--side);
 }
-.vtc-dodge-input:has(.dodge-slash[data-locked="true"]) .dodge-precision {
+.vtc-dodge-input.dodge-slash-locked .dodge-precision {
   --offset: calc(8 * var(--u));
 }
 /* 反転しても上の配置切替と下の画面端の両方に余白を残す。 */
 @container vtshell (min-aspect-ratio: 39 / 71) {
   .vtc-dodge-input { --diameter: calc(9.5 * var(--u)); --spread: calc(5.05 * var(--u)); }
-  .vtc-dodge-input:has(.dodge-slash[data-locked="true"]) { --spread: calc(4.55 * var(--u)); }
+  .vtc-dodge-input.dodge-slash-locked { --spread: calc(4.55 * var(--u)); }
 }
 .vtc-dodge-layouts {
   position: absolute;
@@ -1928,7 +1928,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc-dodge-input .dodge-action:active:not(:disabled) { filter: brightness(1.35); }
 .vtc-dodge-input[data-layout="mirror"] .dodge-pad { right: var(--side); left: auto; }
 .vtc-dodge-input[data-layout="mirror"] .dodge-action { left: var(--offset); right: auto; }
-.vtc-dodge-input .slash-control:has([data-locked="true"]) { display: none; }
+.vtc-dodge-input .slash-control.dodge-slash-locked { display: none; }
 .vtc-dodge-input .dodge-action .refresh-emblem { display: none; }
 .vtc-dodge-input .dodge-action:disabled { opacity: .68; }
 .vtc-dodge-input .dodge-action[data-cooling="true"] { opacity: 1; }
@@ -2092,8 +2092,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   }
 }
 
-/* 吸い感の狙い（craft/draw-wants.js）。大会と水煙VSで、目盛りの三つの区間に、その吸い感が好きな審査員を人の印で並べる。
-   水煙VSの店主びいきの常連は薄くし、票を取りに行ける相手と見分ける。 */
+/* 吸い感の狙い（craft/draw-wants.js）。大会と水煙VSで、目盛りの三つの区間に、その吸い感が好きな審査員を人の印で並べる。 */
 .vtc:has(> .draw-feel-gauge > .vtc-want-row) { --draw-wants: 14px; }
 .vtc-wants { display: inline-flex; justify-content: center; gap: 1px; }
 .vtc-wants i {
@@ -2101,7 +2100,6 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   --person: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Ccircle cx='5' cy='3.2' r='2.7'/%3E%3Cpath d='M.4 12c0-3.400 2-5.200 4.600-5.200s4.600 1.800 4.600 5.200z'/%3E%3C/svg%3E");
   -webkit-mask: var(--person) center / contain no-repeat; mask: var(--person) center / contain no-repeat;
 }
-.vtc-wants i[data-seat="loyal"] { background: #a99cc0; }
 .vtc > .draw-feel-gauge:has(.vtc-want-row) { grid-template: "title value" auto "track track" 25px "wants wants" 14px / auto 1fr; padding-bottom: 4px; }
 .vtc-want-row { grid-area: wants; display: grid; grid-template-columns: repeat(3, 1fr); }
 .vtc-suction-row:has(> .vtc-wants > i) > .vtc-suction-name { translate: 0 -.42em; }
@@ -2287,7 +2285,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc[data-verdict][data-step="dodge"] .vtc-body { opacity: .45; }
 .vtc[data-verdict] .vtc-dodge-time { visibility: hidden; }
 .vtc[data-verdict] .vtc-dodge-arena .dodge { opacity: .38; }
-.vtc:has(.vtc-dodge-outcome:not([hidden])) :is(.dodge-heart, .dodge-object, .dodge-line) { visibility: hidden; }
+.vtc.vtc-dodge-outcome-shown :is(.dodge-heart, .dodge-object, .dodge-line) { visibility: hidden; }
 .vtc-result[data-report="steam"] .vtc-result-score-value { font-size: clamp(44px, calc(8 * var(--u)), 88px); }
 /* 短い画面は点を小さくして、盤の中心の言葉との間を空ける。 */
 @media (max-height: 620px) { .vtc-result[data-report="steam"] .vtc-result-score-value { font-size: 34px; } }
@@ -2569,18 +2567,18 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 }
 
 /* 雑念回避。開始後も利き手の変更は可能。精密中は指元と芯の輪を同じ色に。 */
-.vtc[data-step="dodge"]:has(.dodge-active) .vtc-dodge-layouts button[aria-pressed="true"] {
+.vtc[data-step="dodge"].vtc-dodge-active .vtc-dodge-layouts button[aria-pressed="true"] {
   background: #312530;
   color: #ffdfaa;
   box-shadow: inset 0 0 0 1px #e6bb7f;
 }
-.vtc[data-step="dodge"] .dodge-active:has(.dodge-object) .vtc-dodge-dial { opacity: .16; }
+.vtc[data-step="dodge"] .dodge-active.dodge-has-objects .vtc-dodge-dial { opacity: .16; }
 .vtc[data-step="dodge"] .dodge-precision[aria-pressed="true"] {
   --ink: #89efda;
   --enamel: #214f58;
   box-shadow: 0 0 0 calc(.25 * var(--u)) var(--ink), 0 0 var(--u) #89efda77, var(--vt-pad-shadow);
 }
-.vtc-dodge-arena:has(.dodge-heart.shield) .vtc-dodge-status > div:last-child b {
+.vtc[data-step="dodge"].vtc-dodge-shield .vtc-dodge-status > div:last-child b {
   color: #ffab97;
   text-shadow: 0 0 .7em #ff603780;
 }

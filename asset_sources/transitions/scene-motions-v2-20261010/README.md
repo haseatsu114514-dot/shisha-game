@@ -6,8 +6,8 @@
 
 | フォルダ | 配色 |
 |---|---|
-| [mono/](mono/) | 紫1色。濃淡だけで描く（既定） |
-| [free/](free/) | 場面ごとの色（扉＝紺とサーモン、贈り物＝贈り主の色、バイト＝緑と赤、サメちゃん＝水色 など） |
+| [mono/](https://github.com/haseatsu114514-dot/shisha-game/tree/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/transitions/scene-motions-v2-20261010/mono) | 紫1色。濃淡だけで描く（既定） |
+| [free/](https://github.com/haseatsu114514-dot/shisha-game/tree/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/transitions/scene-motions-v2-20261010/free) | 場面ごとの色（扉＝紺とサーモン、贈り物＝贈り主の色、バイト＝緑と赤、サメちゃん＝水色 など） |
 
 | 動画 | 変更点 |
 |---|---|

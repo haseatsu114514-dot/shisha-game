@@ -28,13 +28,18 @@
   bottom: calc(9 * var(--u));
   height: min(calc((100% - 16 * var(--u)) / .8225), calc(49 * var(--u)));
 }
-.vs-story .vt-actor.vs-regular {
-  /* 常連の素材は肩まで。胸元を台詞の枠に合わせ、店主より大きく迫らないようにする。 */
-  bottom: calc(10.6 * var(--u));
-  height: min(calc(100% - 20 * var(--u)), calc(31 * var(--u)));
-  transition-property: opacity;
+/* 初めて出てくるココタンは、台詞の枠の裏から飛び出す。 */
+@media (prefers-reduced-motion: no-preference) {
+  .vs-story .vt-actor.debut {
+    animation: var(--vt-actor-breath) var(--vt-breath-dur) ease-in-out .62s infinite, vs-debut .62s var(--ease-out) backwards;
+  }
 }
-.vs-story .vt-actor.vs-regular.hush:not(.leave) { opacity: .86; }
+@keyframes vs-debut {
+  0% { translate: 0 62%; scale: .72 .6; }
+  46% { translate: 0 -7%; scale: .96 1.07; }
+  72% { translate: 0 1.6%; scale: 1.05 .95; }
+  100% { translate: 0 0; scale: 1; }
+}
 .vs-story .vt-chips {
   /* 小さい画面でも上下の余白を使い、パッドの位置を保ったままタップしやすくする。 */
   --chip-h: max(calc(4.3 * var(--u)), min(44px, calc(var(--chips-h) - 8px)));
@@ -44,6 +49,32 @@
   font-size: max(12px, calc(1.1 * var(--u)));
   letter-spacing: 0;
 }
+/* 会話を全部とばすボタン。早送りとは別に、店名と向かい合う右上へ置き、台詞送りのタップから離す。 */
+.vs-story button.vt-chip.vs-story-leap {
+  position: absolute;
+  z-index: 6;
+  top: max(calc(.9 * var(--u)), env(safe-area-inset-top, 0px));
+  right: calc(1 * var(--u));
+  display: flex;
+  align-items: center;
+  gap: .3em;
+  max-width: none;
+  height: max(44px, calc(4.6 * var(--u)));
+  padding: 0 .7em 0 .95em;
+  color: var(--vt-gold);
+  background: #1b0f2ed9;
+  border-color: #ffe47780;
+  font-size: max(14px, calc(1.5 * var(--u)));
+}
+.vs-story .vs-story-leap .vt-ic { display: block; width: 1.35em; height: 1.35em; }
+/* 名前に添える一言。常連はその人らしさ、名前のある人は、はじめやこの店とのつながり。 */
+.vs-story .vt-name small {
+  min-width: 0;
+  color: #f4ecff;
+  font: 700 max(12px, calc(1.5 * var(--u)))/1.25 var(--font);
+  letter-spacing: .02em;
+}
+.vs-story .vt-name .alias { margin-left: -.9em; font-size: max(13px, calc(1.9 * var(--u))); }
 /* 小さな画面では台詞欄とパッドの間だけをタップ範囲に足す。 */
 .vs-story .vt-chips .vt-chip::after {
   content: "";
@@ -91,13 +122,18 @@
 }
 .vs-story .vt-sheet .vt-ic { display: block; width: 1.2em; height: 1.2em; }
 .vs-story .vt-sheet header > i { color: var(--vt-gold); }
-.vs-story .vt-sheet[data-earlier] header span::after {
-  content: "↑ 上に続く";
-  margin-left: .6em;
-  font: 700 12px/1 var(--font);
+.vs-story .vs-log-range:not(:empty) {
+  display: block;
+  font: 700 12px/1.2 var(--font);
   letter-spacing: 0;
   color: var(--vt-gold);
   white-space: nowrap;
+}
+/* 「↑ 10–13 / 13 ↓」の両端は見出し左右の余白に出し、移動と閉じるの位置を固定する。 */
+.vs-story .vt-sheet:has(.vs-log-line:nth-child(10)) .vs-log-range {
+  margin-inline: -.6em;
+  text-align: center;
+  word-spacing: -.1em;
 }
 .vs-story .vt-sheet header button {
   display: flex;
@@ -112,6 +148,14 @@
   color: var(--vt-plum);
   clip-path: var(--vt-cut);
 }
+.vs-story .vt-sheet header .vs-log-jump[hidden] { display: none; }
+.vs-story .vt-sheet header .vs-log-jump {
+  padding-inline: .7em;
+  letter-spacing: 0;
+  background: var(--vt-gold);
+  white-space: nowrap;
+}
+.vs-story .vt-sheet header button:first-of-type { order: 1; }
 .vs-story .vt-sheet button:active { transform: scale(.97); }
 .vs-story .vt-sheet button:focus-visible { outline: 2px solid var(--vt-violet); outline-offset: -5px; }
 .vs-story .vt-rows {
@@ -144,12 +188,11 @@
   overflow: hidden;
 }
 .vs-story .vs-log-face img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.vs-story .vs-log-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .35em; margin-bottom: .13em; }
+.vs-story .vs-log-name small { font-size: 12px; color: #6d5490; }
 .vs-story .vs-log-line b {
-  display: block;
-  width: fit-content;
   font-weight: 900;
   line-height: 1.35;
-  margin-bottom: .13em;
   padding-inline: .12em .4em;
   background: linear-gradient(transparent 57%, var(--speaker) 57% 90%, transparent 90%);
 }

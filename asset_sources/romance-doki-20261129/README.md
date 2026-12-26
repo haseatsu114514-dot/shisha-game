@@ -5,7 +5,7 @@
 | `originals/cg_samechan_lover_name.webp`・`cg_ageha_lover_no_photo.webp` | 追加の案2枚（2:3・1024×1536）。縦画面の試作 `remake/previews/portrait-stage/`（`?view=play&scene=stills&still=<cg_id>`）が読む。ゲーム側は `remake/img/cgs/portrait/<cg_id>.webp`（品質84）。 |
 | `originals/doki_01〜03_*.webp` | 提案段階の試作3枚（凛想・ヌール・ひより）。**本編にも試作にも未接続**。場面そのものが未実装 |
 | `prompts/` | 実際に渡した文面（参照画像の役割は文面内に記載） |
-| `screens/` | 縦画面（390×844・2倍）の撮影 |
+| `screens/4601/` | 本編での縦・横の撮影。直下にあった初期の確認画像は整理済み |
 | `contact_sheet_trial.png` | 提案段階の3枚の一覧 |
 
 作り方: `GenerateImage`（9:16・生成は720×1280）→ 1080×1920へ拡大 → 中央の2:3を切り出して1024×1536。参照は立ち絵と、既存の縦スチル1枚（画風だけ）。

@@ -16,7 +16,7 @@ const dodgeField = await import('../js/craft/dodge-field.js');
 const deferred = () => { let resolve, reject; const promise = new Promise((a, b) => { resolve = a; reject = b; }); return { promise, resolve, reject }; };
 const flush = async () => { for (let n = 0; n < 16; n++) await Promise.resolve(); };
 
-async function harness({ manual = false, paused = true, craft = {}, lessons = [], skills = [], levels = true, recoveryBonus = 0, refreshRadius = 90, onDraw } = {}) {
+async function harness({ manual = false, paused = true, craft = {}, lessons = [], skills = [], levels = true, recoveryBonus = 0, refreshRadius = 90, onDraw, withVtc = false } = {}) {
   const ready = deferred(), help = deferred(), countdown = deferred(), sleeps = [], frames = new Map();
   const metrics = { score: 0, result: 0, unkey: 0, abort: 0, clockDisposed: 0, countdown: 0, mental: [], rank: [], firing: [] };
   const nodes = new Map();
@@ -29,12 +29,18 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
         toggle: (key, value) => value ? classes.add(key) : classes.delete(key) };
       this.offsetWidth = 36; this.offsetHeight = 24;
     }
-    append() {} setAttribute(key, value) { this.attrs[key] = value; } remove() {} closest() { return null; }
+    append() {} setAttribute(key, value) { this.attrs[key] = value; } remove() {}
+    closest(selector) {
+      if (!withVtc) return null;
+      if (selector === '.vtc') return vtc;
+      if (selector === '.vtc-dodge-input') return dodgeInput;
+      return null;
+    }
     querySelector() { return new Node(); }
     cloneNode() { return new Node(); }
     getBoundingClientRect() { return { left: 0, top: 0, width: 784, height: 414 }; }
   }
-  const guide = new Node(), root = new Node(), panel = new Node();
+  const guide = new Node(), root = new Node(), panel = new Node(), vtc = new Node(), dodgeInput = new Node();
   root.querySelector = () => guide;
   root.craftGuide = guide;
   panel.dataset.step = 'steam';
@@ -108,7 +114,7 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
   await mod.link(link);
   await mod.evaluate();
   const run = mod.namespace.runSteamDodge(cs);
-  return { cs, panel, root, guide, metrics, nodes, sleeps, frames, ready, help, countdown, run, tuning: mod.namespace.STEAM_TUNING,
+  return { cs, panel, root, guide, vtc, dodgeInput, metrics, nodes, sleeps, frames, ready, help, countdown, run, tuning: mod.namespace.STEAM_TUNING,
     setPaused: value => { paused = value; },
     hitNextBullet: () => { nextBulletHits = true; },
     grazeNextBullet: () => { nextBulletGrazes = true; },
@@ -564,4 +570,64 @@ for (const [craft, stage, table, level, pressure] of [
   h.replaceState(); h.countdown.resolve(); await h.run;
   assertCancelled(h);
   assert.equal(h.metrics.mental.at(-1), 'steady', 'cleanup resets the portrait');
+});
+
+test('dodge state classes replace :has() selectors without drift (#6138 item 7)', async () => {
+  const h = await harness({ manual: true, paused: false, levels: false, withVtc: true, refreshRadius: Infinity,
+    craft: { mode: 'practice', chapter: 1, steamSeconds: 300 } });
+  await h.startCountdown();
+  const box = h.nodes.get('div.dodge');
+  const steamPlay = h.nodes.get('div.steam-play');
+  const slashControl = h.nodes.get('div.slash-control');
+  assert.equal(box.classList.contains('dodge-has-objects'), false);
+  assert.equal(h.vtc.classList.contains('vtc-dodge-active'), false);
+  assert.equal(h.vtc.classList.contains('vtc-dodge-precision'), false);
+  assert.equal(h.vtc.classList.contains('vtc-dodge-shield'), false);
+  assert.equal(slashControl.classList.contains('dodge-slash-locked'), true);
+  assert.equal(h.dodgeInput.classList.contains('dodge-slash-locked'), true);
+  assert.equal(steamPlay.dataset.mental, box.dataset.mental);
+
+  h.countdown.resolve(); await flush();
+  assert.equal(h.vtc.classList.contains('vtc-dodge-active'), true);
+  // Advance until the first bullet spawns.
+  for (let i = 0; i < 30 && !box.classList.contains('dodge-has-objects'); i++) h.advanceFrame(50);
+  assert.equal(box.classList.contains('dodge-has-objects'), true, 'dodge-has-objects turns on when bullets appear');
+
+  // Precision toggles vtc-dodge-precision on .vtc.
+  h.key('Shift');
+  assert.equal(h.vtc.classList.contains('vtc-dodge-precision'), true);
+  h.key('Shift');
+  assert.equal(h.vtc.classList.contains('vtc-dodge-precision'), false);
+
+  // Hit sets vtc-dodge-shield and keeps steam-play data-mental synced with box.
+  h.hitNextBullet();
+  h.advanceFrame(50);
+  assert.equal(h.vtc.classList.contains('vtc-dodge-shield'), true);
+  assert.equal(steamPlay.dataset.mental, box.dataset.mental);
+
+  // Full refresh clears all bullets and removes dodge-has-objects immediately.
+  h.key(' ');
+  assert.equal(box.classList.contains('dodge-has-objects'), false, 'full refresh clears dodge-has-objects');
+
+  // Cleanup clears active/shield/has-objects classes.
+  h.replaceState(); h.advanceFrame(0); await h.run;
+  assertCancelled(h);
+  assert.equal(box.classList.contains('dodge-has-objects'), false);
+  assert.equal(h.vtc.classList.contains('vtc-dodge-active'), false);
+  assert.equal(h.vtc.classList.contains('vtc-dodge-shield'), false);
+});
+
+test('dodge CSS rules do not use :has() on dodge/steam containers (#6138 item 7)', async () => {
+  const files = [
+    '../css/look-vertical-craft.css',
+    '../css/astra-steam.css',
+    '../css/versus-craft.css',
+    '../css/steam.css',
+  ];
+  const forbidden = /:has\([^)]*(dodge-object|dodge-active|dodge-precision|dodge-heart|dodge-slash|vtc-dodge-outcome|vtc-rank-light|data-mental|data-locked)/;
+  for (const rel of files) {
+    const css = await readFile(new URL(rel, import.meta.url), 'utf8');
+    const bad = css.split('\n').filter(line => forbidden.test(line));
+    assert.deepEqual(bad, [], `Unexpected dodge :has() selector in ${rel}`);
+  }
 });

@@ -500,7 +500,7 @@
 /* 六つの窓を一枚ずつ入れ替える。店主は選択画面と同じ絵を使い、仕込みの実画面は
    背後に残したまま重ねる。タイトルを外すとアニメーションも止まる。 */
 @media (prefers-reduced-motion: no-preference) {
-  .sv-play[data-poster="table"] .sv-scenes {
+  .sv-play.sv-gallery-ready[data-poster="table"] .sv-scenes {
     & i, & > span:not(:first-child)::after {
       position: absolute;
       inset: 0;

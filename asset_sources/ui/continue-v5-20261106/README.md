@@ -5,7 +5,7 @@
 ## 入っているもの
 
 - [prompts.md](prompts.md): Codex用プロンプト。A = 新版に足りない表情10点（あげは4・ましろ3・凛想3）、B = 新案専用の背景（任意）。
-- `screens/`: 実画面の確認用スクリーンショット（1280×720・横持ちスマホ844×390）。
+- [旧画面の確認画像](https://github.com/haseatsu114514-dot/shisha-game/tree/f26aabc1bd22c3b57b6307c118ac0ff9d2ff4a1a/asset_sources/ui/continue-v5-20261106/screens)（1280×720・横持ちスマホ844×390）は整理前の版を参照。
   - `neon-new-sumi.jpg` / `neon-new-tsumugi.jpg` / `neon-new-samechan.jpg`: 採用中のneon配置で新版立ち絵を使った状態。
   - `inner-pc-sumi.jpg` / `inner-pc-tsumugi.jpg` / `inner-pc-samechan.jpg` / `inner-pc-hiyori.jpg`: 既定の「記憶の暗室」（inner）で新版立ち絵を使った状態。`inner-pc-retry.jpg` / `inner-pc-gameover.jpg` / `inner-phone-sumi.jpg`: 反応・時間切れ・スマホ横持ち（現行立ち絵で撮影した初回の記録）。
 

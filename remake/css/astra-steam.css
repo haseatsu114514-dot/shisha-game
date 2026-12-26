@@ -29,7 +29,7 @@
   line-height: 1.15;
   pointer-events: none;
 }
-.vtc[data-step="dodge"]:has(.vtc-rank-light[data-grade^="SS"]) .astra-status {
+.vtc[data-step="dodge"].vtc-rank-ss .astra-status {
   background:linear-gradient(transparent,#100f27b8 22% 85%,#100f2733);
   text-shadow:0 1px 3px #090719;
 }
@@ -164,7 +164,7 @@
   border-radius: 50%;
   border: 1.6px solid #fff4cdab;
 }
-.vtc[data-step="dodge"]:has(.dodge-precision[aria-pressed="true"]) .dodge-heart::before {
+.vtc[data-step="dodge"].vtc-dodge-precision .dodge-heart::before {
   outline: 2px solid #89efda;
   outline-offset: 5px;
 }

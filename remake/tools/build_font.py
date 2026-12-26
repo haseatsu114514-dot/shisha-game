@@ -198,14 +198,14 @@ def build_core_fonts():
         print(f"{core}: {len(codes)} 字 {(OUT / core).stat().st_size // 1024} KB")
 
 
-# 水煙VS（versus.html）で最初の会話から結果までに出る字の元。本編と共用の作業台・投票・審査員紹介を含む。
+# 水煙VS（versus.html）で最初の会話から結果までに出る字の元。本編と共用の作業台・投票・味と吸い感の名前を含む。
 VERSUS_SOURCES = [
     "versus.html", "js/versus/*.js", "js/looks/vertical/craft/*.js", "js/daily/rival-vote-show.js", "js/chapters/battle-versus.js",
-    "js/judge-introduction-preview.js", *(f"js/craft/{name}.js" for name in (
-        "session", "steps", "holes", "heat", "common", "practice", "feedback", "rank-hud", "cumulative-rank", "pull", "judge-guide",
+    "js/core/flavor-genres.js", "js/core/judge-preferences.js", *(f"js/craft/{name}.js" for name in (
+        "session", "steps", "holes", "heat", "common", "practice", "feedback", "rank-hud", "cumulative-rank", "pull",
         "tournament-show", "bench-ui", "water-view", "steam", "equipment-style")),
 ]
-# 名前の明朝（Suien Name）で出すのは、開幕と決着の名乗り・作業台の数字まわり・審査員データの名前と見出しだけ。
+# 名前の明朝（Suien Name）で出すのは、開幕と決着の名乗り・作業台の数字まわり・審査員データの名前だけ。
 VERSUS_SERIF_SOURCES = ["js/versus/rules.js", "js/chapters/battle-versus.js"]
 
 
@@ -221,15 +221,12 @@ def build_versus_fonts():
     codes = (set(map(ord, files(VERSUS_SOURCES))) & set(TTFont(str(whole)).getBestCmap())
              - set(TTFont(str(OUT / "NotoSansJP-Core.woff2")).getBestCmap()))
     subset_font(whole, codes, OUT / "NotoSansJP-Versus.woff2")
-    set_unicode_range(("versus.css", JUDGE_PAGE), "Suien Gothic", "NotoSansJP-Versus.woff2", css_ranges(codes))
+    set_unicode_range(("versus.css",), "Suien Gothic", "NotoSansJP-Versus.woff2", css_ranges(codes))
     serif = OUT / "ZenOldMincho-Name-Bold.woff2"
-    # 審査席に座るのは、店番の客（tonari）と guests.js の人。
-    judges = (files(["previews/portrait-stage/mob-art.mjs"]).split("tonari: portraits", 1)[1].split("}),", 1)[0]
-              + "".join(re.findall(r'name: "([^"]+)"', files(["js/versus/guests.js"]))) + "属性の好き度技術の重み")
-    names = ((set(map(ord, files(VERSUS_SERIF_SOURCES) + judges + "秒提供")) & set(TTFont(str(serif)).getBestCmap()))
+    names = ((set(map(ord, files(VERSUS_SERIF_SOURCES) + "秒提供")) & set(TTFont(str(serif)).getBestCmap()))
              - set(TTFont(str(OUT / "ZenOldMincho-Name-Core.woff2")).getBestCmap()))
     subset_font(serif, names, OUT / "ZenOldMincho-Versus.woff2")
-    set_unicode_range(("versus.css", JUDGE_PAGE), "Suien Name", "ZenOldMincho-Versus.woff2", css_ranges(names))
+    set_unicode_range(("versus.css",), "Suien Name", "ZenOldMincho-Versus.woff2", css_ranges(names))
     reel = (set(map(ord, files(["js/versus/trailer.js"]))) | set(range(0x20, 0x7F))) & set(TTFont(str(serif)).getBestCmap())
     subset_font(serif, reel, OUT / "ZenOldMincho-Reel.woff2")
     for name, count in (("NotoSansJP-Versus.woff2", len(codes)), ("ZenOldMincho-Versus.woff2", len(names)),

@@ -1,9 +1,7 @@
-// 対戦中にいつでも開ける審査員データ。機材選びと作業中で同じ1枚を使い回す。
-// 中身は対戦前に見るものと同じ、本編の審査員データ（craft/judge-guide.js）。作業中に開くと、閉じるまで作業台と時計を止める。
-import { lineQuiet } from "../core/loading-prefetch.js";
+// 対戦中にいつでも開ける審査員データ。機材選びと作業中で同じ札（judges.js）を開く。
+// 作業中に開くと、閉じるまで作業台と時計を止める。
 import { el } from "../core/util.js";
-import { versusJudgeGuide } from "../craft/judge-guide.js";
-import { judgePanel } from "./introduction.js";
+import { openJudgeSheet } from "./judges.js";
 
 /** 作業台と時計を止める。戻り値を呼ぶと、止める前の状態へ戻す。 */
 function pauseBench(bench) {
@@ -33,25 +31,22 @@ const seen = new Set();
 const CARD = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8.4" cy="10" r="2.3"/><path d="M4.9 16.4a3.6 3.6 0 0 1 7 0M15 9.6h3.6M15 13.6h3.6"/></svg>';
 
 export function createJudgeData(rival, { sound, onPause } = {}) {
-  const guide = versusJudgeGuide(judgePanel(rival));
   const faces = rival.judges.map(guest => guest.id).join();
-  let open = false, gone = false;
-  // 機材を選んでいる間に読んでおき、作業中は押したらすぐ出す。
-  lineQuiet().then(() => { if (!gone) guide.prepare(); });
+  let sheet = null;
 
   async function show(event) {
-    if (open) return;
-    open = true;
+    if (sheet) return;
     const trigger = event.currentTarget, keyboard = event.detail === 0;
     const bench = document.querySelector("#screen > .bench:not(.done)");
     const resume = bench && pauseBench(bench);
     onPause?.(true);
     sound?.("cursor");
-    await guide.open({ working: !!bench });
+    sheet = openJudgeSheet(rival, { working: !!bench });
+    await sheet.closed;
+    sheet = null;
     sound?.("confirm");
     resume?.();
     onPause?.(false);
-    open = false;
     // 指で開いた時はボタンに残さない。続けて押した決定で、また開かないように。
     if (keyboard && trigger.isConnected) trigger.focus({ preventScroll: true });
     else document.activeElement?.blur?.();
@@ -76,8 +71,7 @@ export function createJudgeData(rival, { sound, onPause } = {}) {
   return {
     button, show,
     dispose() {
-      gone = true;
-      guide.dispose();
+      sheet?.close();
       button.remove();
     },
   };

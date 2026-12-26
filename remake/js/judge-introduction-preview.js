@@ -8,10 +8,8 @@ import { characterArtStem, portraitAsset } from "./core/portrait-resolver.js";
 
 import { DRAW_LEVELS, JUDGE_TASTING, TASTING_TIMES, TOURNAMENT_PANELS, UNANNOUNCED_SEAT, stationJudgeSeats } from "./core/judge-preferences.js";
 
-// 水煙VSの一戦ぶん（versus/introduction.js）。親画面の枠が持つ。
-const versus = window.frameElement?.judgePanel;
 // face は立ち絵の表情。絵と顔の位置は本編の会話と同じ manifest から引く（portrait()）。
-const judges = versus?.judges ?? {
+const judges = {
   samechan: {
     name: "サメちゃん", role: "SHISHARK 店主", type: "余韻重視型", icon: "leave", face: "smile", accent: "#93e4ef",
     taste: { deep: "大好き", fresh: "苦手" },
@@ -71,8 +69,6 @@ const manifest = fetch("data/manifest.json").then(response => response.json()).c
  */
 function portrait(id) {
   const img = el("img.portrait", { alt: "", draggable: "false" });
-  // 水煙VSの常連は、投票や会話と同じ影の絵。
-  if (judges[id].image) return el("img.portrait.regular", { src: judges[id].image, alt: "", draggable: "false" });
   manifest.then(data => {
     const asset = portraitAsset(data, id, judges[id].face, portraitStyle);
     const { eye: [x, y] = [448, 200], unit = 118 } = data.faceFrames?.[asset?.style]?.[id] || {};
@@ -154,47 +150,33 @@ function judgeCard(id, index, total) {
     el("p.card-panel.guest-note", "ゲスト審査員の名前と審査の好みは、大会当日の開会で発表されます。"),
   ]);
   const judge = judges[id];
-  const tuning = versus ? judge : JUDGE_TASTING[id];
+  const tuning = JUDGE_TASTING[id];
   return el("article.judge-card", { style: { "--accent": judge.accent }, dataset: { judge: id } }, [
     el("header.card-hero", [
       portrait(id), seatLabel(index, total),
-      el("div.nameplate", [judge.type && el("span.specialty", [glyph(judge.icon), el("b", judge.type)]),
+      el("div.nameplate", [el("span.specialty", [glyph(judge.icon), el("b", judge.type)]),
         el("h3.card-name", { tabindex: "-1", text: judge.name }), el("p.card-role", judge.role)]),
     ]),
     el("section.card-keys", { "aria-label": "試喫の好み" }, [
       keyRow("吸い感の好み", DRAW_LEVELS, tuning.draw, "♥"),
-      !versus && keyRow("重視する時点", TASTING_TIMES, TASTING_TIMES[tuning.round - 1], "◆"),
+      keyRow("重視する時点", TASTING_TIMES, TASTING_TIMES[tuning.round - 1], "◆"),
     ]),
-    tastes(judge), judge.criteria && criteria(judge),
+    tastes(judge), criteria(judge),
   ]);
 }
 
-const fact = (label, ...values) => el("span.lineup-fact", [el("small", label), ...values.map(value =>
-  typeof value === "string" ? el("b", value) : value)]);
-
-/** 水煙VSの1行。作業の途中でも開くので、吸い感と味の好みはカードを開かずに全部読めるようにする。 */
-const versusFacts = ({ draw, taste }) => [
-  fact("吸い感", draw),
-  fact("味の好み", ...Object.entries(taste).map(([id, affinity]) => {
-    const { label, color } = WISHES.find(wish => wish.id === id);
-    return el("b.lineup-taste", { style: { "--ink": color }, dataset: { affinity } }, [
-      glyph(icons[id], "row-icon"), label, el("em", affinity),
-    ]);
-  })),
-];
-
-/** 一覧の1行。顔・氏名・肩書きと、すぐ読みたい項目だけを載せる。 */
+/** 一覧の1行。顔・氏名・肩書きと、すぐ読みたい2項目だけを載せる。 */
 function lineupRow(id, open) {
   const guest = id === UNANNOUNCED_SEAT;
   const judge = guest ? GUEST : judges[id];
-  const tuning = guest || versus ? null : JUDGE_TASTING[id];
+  const tuning = guest ? null : JUDGE_TASTING[id];
+  const fact = (label, value) => el("span.lineup-fact", [el("small", label), el("b", value)]);
   return el("li", [el("button.lineup-row", { type: "button", onclick: open, "aria-label": `${judge.name}の詳細`,
     style: { "--accent": judge.accent }, dataset: { judge: id } }, [
     el("span.avatar", guest ? [el("span.guest-silhouette", { "aria-hidden": true, text: "?" })] : [portrait(id)]),
     el("span.lineup-identity", [el("b.lineup-name", judge.name), el("small.lineup-role", guest ? "大会当日に発表" : judge.role)]),
     el("span.chevron", { "aria-hidden": true, text: "›" }),
     el("span.lineup-facts", guest ? [fact("吸い感の好み", "当日発表"), fact("重視する時点", "当日発表")]
-      : versus ? versusFacts(judge)
       : [fact("吸い感の好み", tuning.draw ?? "不問"), fact("重視する時点", TASTING_TIMES[tuning.round - 1])]),
   ])]);
 }
@@ -219,8 +201,8 @@ function onProfileSwipe(panel, turn) {
 /** 一覧 → カード → 一覧。店頭は「大会規則」のタブを足し、大会当日は会場の背景で見せる。 */
 function renderBoard() {
   const chapter = Number(menu.value);
-  const seats = versus ? versus.seats : savedSeats?.length ? savedSeats : tablet ? stationJudgeSeats(chapter) : TOURNAMENT_PANELS[chapter].seats;
-  const event = versus?.event ?? TOURNAMENT_PANELS[chapter].event;
+  const seats = savedSeats?.length ? savedSeats : tablet ? stationJudgeSeats(chapter) : TOURNAMENT_PANELS[chapter].seats;
+  const event = TOURNAMENT_PANELS[chapter].event;
   const detail = el("section.board-detail", { hidden: true, "aria-label": "審査員の詳細" });
   let current = -1;
   let listPosition = 0;
@@ -231,7 +213,7 @@ function renderBoard() {
     showProfile(index);
   })));
   const listView = el("div.board-list", [
-    el("header.board-heading", [el("p.board-eyebrow", versus ? "この勝負の審査席" : tablet ? "今大会の審査席" : "本日の審査席"), el("h2", event)]),
+    el("header.board-heading", [el("p.board-eyebrow", tablet ? "今大会の審査席" : "本日の審査席"), el("h2", event)]),
     lineup,
   ]);
   const judgesPanel = el("section#board-judges", [listView, detail]);
@@ -270,12 +252,6 @@ function renderBoard() {
     profile.querySelector("h3").focus({ preventScroll: true });
   }
 
-  // 水煙VSは閉じても捨てずに使い回す（craft/judge-guide.js）。
-  if (versus) window.frameElement.addEventListener("judgesopen", () => {
-    listPosition = 0;
-    returnFocus = null;
-    backToList();
-  });
   if (!spotlight) onProfileSwipe(detail, delta => showProfile(current + delta));
   detail.addEventListener("keydown", event => {
     if (spotlight || (event.key !== "ArrowLeft" && event.key !== "ArrowRight")) return;
@@ -284,11 +260,11 @@ function renderBoard() {
   });
 
   const header = menu.closest("header");
-  scene.style.setProperty("--venue", `url("${versus?.venue ?? `../img/backgrounds/${TOURNAMENT_VENUE_BG[chapter]}.webp`}")`);
+  scene.style.setProperty("--venue", `url("../img/backgrounds/${TOURNAMENT_VENUE_BG[chapter]}.webp")`);
   if (!tablet) {
     menu.closest(".broadcast").classList.add("venue");
     if (query.get("view") === "screen") header.querySelector("h1").textContent = "審査員紹介";
-    menu.hidden = !!versus || !!savedSeats?.length;
+    menu.hidden = !!savedSeats?.length;
     scene.replaceChildren(judgesPanel);
     if (seats.includes(spotlight)) showProfile(seats.indexOf(spotlight));
     return;
@@ -317,12 +293,3 @@ function renderBoard() {
 
 if (!tablet) menu.addEventListener("change", renderBoard);
 renderBoard();
-if (versus) {
-  // 閉じたまま先に読み込むので、見えるまで始まらない書体と背景もここで取る。全部入りの書体は、かなで引いて避ける。
-  for (const family of ["Suien Gothic", "Suien Name"]) {
-    document.fonts.load(`700 16px "${family}"`, "あ").catch(() => {});
-    document.fonts.load(`700 16px "${family} VS"`, scene.textContent).catch(() => {});
-  }
-  new Image().src = versus.venue;
-  window.frameElement.dispatchEvent(new Event("judgesready"));
-}

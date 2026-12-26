@@ -385,6 +385,7 @@ export function createCraftScene(frame) {
     rank.hidden = !visible;
     lighting.hidden = !visible || !grade;
     setLighting(grade);
+    root.classList.toggle("vtc-rank-ss", grade.startsWith("SS"));
 
     if (grade !== rankGrade || visible !== wasVisible) {
       const moving = grade && visible && wasVisible && rankMotionAllowed();
