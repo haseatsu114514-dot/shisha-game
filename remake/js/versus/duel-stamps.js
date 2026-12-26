@@ -159,9 +159,10 @@ export function createStamps(players, side, room) {
     cleared = sent;
   }
   document.addEventListener("visibilitychange", clearTransient);
-  return {
-    attach(root) { root.append(trigger); },
-    detach() { layer.prepend(trigger); },
+  const roomEnded = room?.ended;
+  const stamps = {
+    attach(root) { if (!disposed) root.append(trigger); },
+    detach() { if (!disposed) layer.prepend(trigger); },
     step(step) {
       if (phase === step) return;
       phase = step;
@@ -181,7 +182,9 @@ export function createStamps(players, side, room) {
       cpu(sweep ? "wow" : "gg", .72);
     },
     dispose() {
+      if (disposed) return;
       disposed = true;
+      roomEnded?.removeEventListener("abort", stamps.dispose);
       room?.onStamp(null);
       document.removeEventListener("visibilitychange", clearTransient);
       clearTransient();
@@ -190,4 +193,8 @@ export function createStamps(players, side, room) {
       layer.remove();
     },
   };
+  // 一時的な通信断では残し、席が無効になったら画面遷移を待たずに閉じる。
+  if (roomEnded?.aborted) stamps.dispose();
+  else roomEnded?.addEventListener("abort", stamps.dispose, { once: true });
+  return stamps;
 }
