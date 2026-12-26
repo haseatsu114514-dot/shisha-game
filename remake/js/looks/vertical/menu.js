@@ -7,6 +7,7 @@ import { mirrorBackground, textOf, shown, placeOf, cssUrl, icon } from "./frame.
 import { readHud, menuChip } from "./hud.js";
 import { getVerticalTitle } from "../../scenes/title.js";
 import { SE } from "../../core/audio.js";
+import { timeOfDay } from "../../core/state.js";
 
 /** いま写す画面と、その中の部品の読み方。 */
 function liveMenu() {
@@ -118,7 +119,10 @@ export function createMenuScene(frame) {
       const ticket = detail?.classList.contains("participation-ticket");
       const prompt = menu.kind === "dialog" && (words.lead || renderLead || document.body.dataset.screen === "title")
         && !card && (!details || ticket);
-      if (prompt) frame.root.dataset.prompt = ticket ? "ticket" : list.length === 2 ? "confirm" : "choice";
+      // 裏口は3・5章と「本日済み」で選択肢の数が違う。共通の「そっとしておく」で判別。
+      if (prompt && list.some(button => (button.test ?? button.dataset?.test) === "tokyo-tetsuko-no"))
+        frame.root.dataset.prompt = `tetsuko-${timeOfDay()}`;
+      else if (prompt) frame.root.dataset.prompt = ticket ? "ticket" : list.length === 2 ? "confirm" : "choice";
       else delete frame.root.dataset.prompt;
       name.replaceChildren(el("b", { text: words.title }));
       name.hidden = !words.title;

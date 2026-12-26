@@ -135,9 +135,9 @@ for (const style of ["classic", "sakurai"]) {
 // Full vote records with no carry in effect (the F-03 lift stays inactive), including the
 // Sakurai judge evaluations and final standings. The digest also pins the C-20 changes
 // (hajime-first tie-break and the Sakurai rival caps), which apply at every carry level.
-// 2026-12-26（VSF48）: どの審査員も同じ工程の重みで見て、好みだけで分かれるようにしたので取り直した。
-equal(ch1Digest.digest("hex"), "23453de230a7c4ddc374e918c3a18c62830ee4fbb6d5e8b4c6f5feb92155d243");
-equal(oldCh1Digest.digest("hex"), "ede248922c3ae94c6cb4ab0ebbb8b9de8a63ba11392932d161da5693553f95fc");
+// 2026-12-26（VSF48・VSF74）: どの審査員も同じ工程の重みで見て、好みだけで分かれるようにし、桜井式のみんとの出来を合わせ直したので取り直した。
+equal(ch1Digest.digest("hex"), "4814f1286f1e9e697b316f37d93a5b3fe2b50345990a99daaa4567af060bdbf5");
+equal(oldCh1Digest.digest("hex"), "8106574b854c5bb44411672fbe0e914cf9874f64704fb18c5f2de803209160c7");
 
 const harderStyles = new Set();
 const ch1Events = [];

@@ -166,9 +166,8 @@ export async function boot() {
     [titleArt] = await Promise.all([art ? prepareTitleArt(art) : null, imageReady(logo, 3000)]);
     // タイトル曲の先読みは、起動に必要な通信と競合しないように最後に始める。
     // 解説を読んでいる間に準備し、タイトルを開く操作で同じプレイヤーを再生する。
-    if (titleNext) void preloadBgm("title");
+    if (titleNext) void preloadBgm("title", { stream: titleFirst });
     else if (peekResumeOnBoot()) void warmInBackground(savedGameJobs()); // すぐ続きへ進む時は、この画面を閉じるまでの間に読み始める
-    titleReady?.();
   }, { label: "ゲームを準備しています…", ...bootOptions });
   // 寝る時のオートセーブ（#4716 OPF01）: 同じ日の途中は中断用の控えだけを書く（core/state.js useBedtimeSaves）。
   // 自動操作のブラウザ（navigator.webdriver）の検査は、どの時点の保存からも再開できることを調べるため、今までどおり save() のたびに書く。
@@ -179,7 +178,13 @@ export async function boot() {
   } catch { useBedtimeSaves(true); }
   // 省データ時やすぐに開始した時は、タイトルの先読みがひよりの台本まで届かない。
   // 第1・2章の開始／再開時にも取得する。先読み中なら同じ通信を共有し、開始演出は待たせない。
+  let warmAfterTitle = titleFirst;
   on("state-replaced", () => {
+    // 作業台・家の背景・全部入りの書体は、実際に開始／再開してから裏で読む。
+    if (warmAfterTitle && state) {
+      warmAfterTitle = false;
+      void warmUp();
+    }
     if (state?.chapter === 1 || state?.chapter === 2) void loadDeferredDialogues().catch(() => {});
   });
   // ゲーム中にロードした直後は、タイトルを飛ばしてそのデータから再開する
@@ -209,6 +214,9 @@ export async function boot() {
     } catch (error) { console.error("[beach-trial]", error); showTitle(titleArt); }
   }
   else showTitle(titleArt);
+  // 縦タイトルの登場演出中は台本の展開・本編CSSの再計算を避ける。
+  // 行を先に押したときはこのタイマーを待たず、同じ loadRest を直接呼ぶ。
+  if (titleReady) setTimeout(titleReady, 1150);
   // 起動後の動的 import 取得失敗（公開更新で旧版チャンクが消えた場合）への復帰導線（#3463）。
   // 起動中の失敗は index.html の受け皿が担うので、接続は起動が済んでからにする。
   installStaleModuleRecovery({
@@ -222,8 +230,11 @@ export async function boot() {
   // タイトルを描けたことを確認してから、読み込み画面を閉じる。
   delete window.SUIEN_BOOT_FLAVOR;
   delete window.SUIEN_BOOT_READY;
-  $("#boot").classList.add("done");
-  setTimeout(() => $("#boot")?.remove(), 700);
+  const bootScreen = $("#boot");
+  // 解説の下で既に隠れた起動画面にはフェードがない。見えている場合だけ従来通り待つ。
+  bootScreen.classList.add("done");
+  if (bootScreen.classList.contains("is-covered")) bootScreen.remove();
+  else setTimeout(() => bootScreen.remove(), 700);
   if (trial) {
     trial.finished.finally(() => {
       showTitle(titleArt); warmUp();
@@ -231,26 +242,30 @@ export async function boot() {
   } else if (!titleFirst) warmUp();
 }
 
-/** タイトルに要る物がそろったら（titleReady）、残りをタイトルの裏で読む。終わる前に行を押したら、残りがそろってから進める。 */
+/** タイトルを開いたら（titleReady）、残りをタイトルの裏で読む。終わる前に行を押したら、残りがそろってから進める。 */
 function loadBehindTitle(titleReady) {
   let ready = false;
   const load = async () => {
-    await titleReady;
     await loadRest();
     if (ready) return;
     ready = true;
     setTitlePreparation(null);
-    warmUp();
+    // 続き・初めの会話だけを先読み。選ばれた場面の読み込みは各入口でも保証する。
+    void warmInBackground([
+      ...savedGameJobs(),
+      { light: true, run: () => import("./chapters/ch1.js") },
+      () => loadVnFonts(),
+      { light: true, run: () => loadDeferredDialogues() },
+      () => imageReady(uiThemeFrame(document.documentElement.dataset.uiTheme), 15000, { keep: true }),
+    ], { isCurrent: () => !state });
   };
   setTitlePreparation(() => withSceneLoading(load(), "本編を読み込んでいます…").then(() => true, error => {
     toast("本編を読み込めませんでした。通信を確認して、もう一度お試しください。");
     if (isDynamicImportFailure(error)) throw error; // 公開の更新で部品が消えていた時は、再読み込みの案内も出す（stale-module-recovery）
     return false;
   }));
-  // どちらも、失敗したら使う時（行を押した時・章に入る時）に読み直す
-  const chapter = titleReady.then(() => import("./chapters/ch1.js")).catch(() => {});
-  const loading = load().catch(() => {});
-  needNow(Promise.all([loading, chapter]));
+  // 失敗したら行を押した時に読み直す。第1章の先読みは残りのデータに回線を譲る。
+  needNow(titleReady.then(load).catch(() => {}));
 }
 
 const SAVED_CHAPTERS = { 2: () => import("./chapters/ch2.js"), 3: () => import("./chapters/ch3.js"), 4: () => import("./chapters/ch4.js"), 5: () => import("./chapters/ch5.js") };
@@ -279,7 +294,7 @@ async function warmUp() {
     () => loadVnFonts(), // 会話と地図の2書体の、小さい方（計約370KB）
     { light: true, run: () => loadDeferredDialogues() },
     () => Promise.all(FRAME_ART.map((u) => imageReady(u, 15000, { keep: true }))),
-    // 店ロゴ・顔アイコン・地図の部品は、地図を開くときに uiArtReady と storeLogosReady が読む。
+    // 店ロゴ・顔アイコンは、地図を開くときにその地図に出る分を読む。
     () => imageReady(uiThemeFrame(document.documentElement.dataset.uiTheme), 15000, { keep: true }),
     // 制作の枠・札・ゲージの絵（CSSの背景）。初めての作業台で枠が遅れて出ないように（CRN）
     () => import("./craft/skin.js").then(m => m.warmCraftStyleImages()),
@@ -291,9 +306,11 @@ async function warmUp() {
   }
   // Cinema/tournament data and distant chapter art remain demand-loaded at their
   // existing entrances. No all-chapter download on title or a late-game resume.
+  // 本編ごと起動した場合は、設定や会話に使う字を作業台の素材待ちにしない。
+  // タイトル先行時は、実際に開始した時の絵と台本を先に通す。どちらも回線が空いてから1つずつ読む。
+  if (!owner) void loadRestOfVnFonts(lineQuiet);
   await warmInBackground(jobs, { isCurrent });
-  // 書体の全部入り（計約1.4MB）は最後。すぐに始めた時（上が途中で止まった時）も、いま要る読み込みが済んだら読む。
-  await loadRestOfVnFonts(lineQuiet);
+  if (owner) await loadRestOfVnFonts(lineQuiet);
 }
 
 // テスト・デバッグ用フック（見た目を変えてもテストが壊れないよう、ここだけに依存させる）

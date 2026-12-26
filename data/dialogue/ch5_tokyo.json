@@ -593,7 +593,7 @@
     {
       "dialogue_id": "ch5_tokyo_mashiro_c",
       "lines": [
-        { "speaker": "", "face": "", "text": "裏口の戸の向こうで、てつこが伸びをした。" },
+        { "speaker": "", "face": "", "text": "裏口の戸の向こうで、てつこがぐっと前足を伸ばした。片耳だけが店のほうを向く。" },
         { "speaker": "mashiro", "face": "normal", "text": "はじめくん、今の耳、見た？" },
         { "speaker": "hajime", "face": "normal", "text": "動いたね。扉の音かな" },
         { "speaker": "mashiro", "face": "normal", "text": "……湯が沸くときも、同じ方へ向くの" },
@@ -637,12 +637,12 @@
     {
       "dialogue_id": "ch5_tokyo_mashiro_g",
       "lines": [
-        { "speaker": "", "face": "", "text": "mukaiの裏口の光が、床を斜めに切った。" },
+        { "speaker": "", "face": "", "text": "mukaiの裏口から差し込む光が、床を斜めに切った。" },
         { "speaker": "mashiro", "face": "normal", "text": "はじめくん、ここから見ると、床の木が明るいよ" },
         { "speaker": "hajime", "face": "normal", "text": "……いつもより、節までよく見えるね" },
-        { "speaker": "mashiro", "face": "normal", "text": "てつこちゃんも見てる。あそこ、さっきまで暗かったの" },
-        { "speaker": "hajime", "face": "normal", "text": "すぐ移動しそう" },
-        { "speaker": "mashiro", "face": "smile", "text": "うん。光の方が先に動くから、しばらく見てるよぉ" }
+        { "speaker": "mashiro", "face": "normal", "text": "ほら、てつこちゃんも外から見てる。あそこ、さっきまで暗かったの" },
+        { "speaker": "hajime", "face": "normal", "text": "……動いた。今の、光のほうか" },
+        { "speaker": "mashiro", "face": "smile", "text": "うん。てつこちゃん、目だけで追ってるねぇ" }
       ]
     },
     {

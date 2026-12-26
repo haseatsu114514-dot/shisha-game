@@ -142,17 +142,24 @@ function cityScene() {
 }
 
 // 起動画面、本編、退場時のフェードで観覧車の角度と街の明かりを引き継ぐ。
-export function addCityLights(root) {
+export function addCityLights(root, previous) {
   if (root.querySelector(".loading-city-lights")) return;
-  const lights = el("div.loading-city-lights", { "aria-hidden": "true" });
   const frameTime = document.timeline?.currentTime ?? performance.now();
   root.style.setProperty("--city-phase", `-${frameTime}ms`);
+  // 解説と同じく、重ねて描き直さず夜景のSVGを次の表示先へ移す。
+  const scene = previous?.querySelector(".loading-city-scene");
+  const illumination = previous?.querySelector(".loading-city-lights");
+  if (scene && illumination) {
+    root.prepend(scene, illumination);
+    return;
+  }
+  const lights = el("div.loading-city-lights", { "aria-hidden": "true" });
   root.prepend(lights);
   lights.insertAdjacentHTML("beforebegin", cityScene());
 }
 
 export function showFlavor(root, { content }) {
   root.classList.add("has-flavor");
-  addCityLights(root);
+  addCityLights(root, content.closest?.(".boot-gate"));
   root.querySelector(".loading-card").replaceChildren(content);
 }

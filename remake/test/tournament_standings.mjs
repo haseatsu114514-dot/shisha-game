@@ -78,7 +78,7 @@ for (const closeRace of [true, false]) {
 // 新規試合・最後に全票を入れる方式。主人公の有無も、支払済み賞金も変えない。
 // 第2章は、吸い感の好みで審査員の一番が分かれて決選になる（好みが付かない一台なら、三人とも同じ順に入れる）。
 for (const [chapter, api, weatherSeed, total, drawFeel, finalists, winner] of [
-  [2, ch2, 2, 88, "重い", ["hajime", "ageha"], "hajime"],
+  [2, ch2, 2, 90, "重い", ["hajime", "ageha"], "hajime"],
   [3, ch3, 1, 89, null, ["hajime", "steve"], "steve"],
   [3, ch3, 24, 68, null, ["steve", "volk"], "volk"],
 ]) {

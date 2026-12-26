@@ -375,7 +375,7 @@ export function visitNote(session, moments) {
   const care = session.careBy;
   if (care.wish) return pick("今の、通じたよな？", "ちょっと猫語、わかってきたかも。");
   if (care.brush) return pick("この毛で、もう一匹できそうだ。", "あの毛並み、明日まで持つかな。");
-  if (care.treat) return pick("おやつの袋、しまっても見てる。", "食べるの、一瞬だったな。");
+  if (care.treat) return pick("おやつの袋、しまっても見てる。", "顔洗ってるとこ、ずっと見てられるな。");
   if (care.play) return pick("俺のほうが先にバテそうだ。", "明日、右腕だけ筋肉痛かも。");
   if (care.pet) return pick("指に、ちょっと毛がついてる。", "手のひらに、まだ毛の感触が。");
   if (session.night) return pick("店の明かり、ここまで届くんだな。", "夜風、気持ちよかったな。");

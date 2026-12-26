@@ -128,8 +128,9 @@ async function openChapter(advance) {
     }
     if (!current(owner)) return;
     const progress = chapterFourProgress(state);
-    // 到着前（日本のプロローグ）は店の曲。到着済み・本編はドバイの仮曲（CH4_DEFAULT_BGM）。
-    playBgm((progress.part !== "prologue" || chapterFourRead(state, "ch4_opening")) ? CH4_DEFAULT_BGM : openingBgm);
+    // 到着の会話が未読でも、出発済みのセーブなら次の場面と同じドバイの曲から再開する。
+    const inJapan = progress.part === "prologue" && (chapterFourPrepPending(state) || progress.stage < CH4_PREP_SCENES.length);
+    playBgm(inJapan ? openingBgm : CH4_DEFAULT_BGM);
     if (progress.part === "prologue" && !progress.titleSeen) {
       await setBg(bgUrl(CH4_SCENE_BG[CH4_PROLOGUE[0].id]), { instant: true });
       if (!current(owner)) return;
