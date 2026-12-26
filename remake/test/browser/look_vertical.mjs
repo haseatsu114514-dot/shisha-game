@@ -258,8 +258,15 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(await live.locator(".ts-live-chip").count(), 4);
     await live.evaluate(node => { window.liveBug = node; });
     await page.setViewportSize(WIDE.viewport);
-    await page.waitForFunction(() => document.querySelector("#vn > .ts-live-front") === window.liveBug);
+    await page.locator("#rotate-hint").waitFor();
+    assert(await live.evaluate(node => node === window.liveBug));
     await page.setViewportSize(TALL.viewport);
+    await page.locator("#rotate-hint").waitFor({ state: "hidden" });
+    assert(await live.evaluate(node => node === window.liveBug));
+    // 回転では縦の外枠を外さなくなった。外枠を解除したときの後始末も別に確認する。
+    await page.evaluate(async () => (await import("./js/looks/vertical.js")).setActive(false));
+    await page.waitForFunction(() => document.querySelector("#vn > .ts-live-front") === window.liveBug);
+    await page.evaluate(async () => (await import("./js/looks/vertical.js")).setActive(true));
     await live.waitFor();
     assert(await live.evaluate(node => node === window.liveBug));
     await pressA(page);
@@ -540,12 +547,22 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(await dialog.locator(".rt-votes").count(), 4);
     await dialog.locator(".rt-votes").first().evaluate(node => { window.firstVotes = node; });
     await page.setViewportSize(WIDE.viewport);
+    await page.locator("#rotate-hint").waitFor();
+    await page.keyboard.press("Escape");
+    assert.equal(await dialog.locator(".rt-votes").count(), 4);
+    assert(await dialog.locator(".rt-votes").first().evaluate(node => node === window.firstVotes));
+    await page.setViewportSize(SHORT.viewport);
+    await page.locator("#rotate-hint").waitFor({ state: "hidden" });
+    assert(await dialog.locator(".rt-votes").first().evaluate(node => node === window.firstVotes));
+    assert(await advice.evaluate(node => node === window.nextTip));
+    // 縦へ復帰した後、外枠を解除した場合の票・助言の返却と再表示も検査する。
+    await page.evaluate(async () => (await import("./js/looks/vertical.js")).setActive(false));
     await page.waitForFunction(() => !document.documentElement.hasAttribute("data-vt-result"));
     assert.equal(await page.locator(".rt-name .rt-votes").count(), 4);
     assert(await page.locator(".rt-name .rt-votes").first().evaluate(node => node === window.firstVotes));
     assert(await page.locator(".rt-detail-scroll .rt-next-tip").evaluate(node => node === window.nextTip));
     assert.equal(await page.locator("dialog.review").count(), 0);
-    await page.setViewportSize(SHORT.viewport);
+    await page.evaluate(async () => (await import("./js/looks/vertical.js")).setActive(true));
     await waitScene(page, "tournamentResult");
     await page.locator(".review-more").tap();
     await dialog.locator(".rt-judge-comment").waitFor();
@@ -3113,8 +3130,9 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     const originalDate = await date.elementHandle();
     await page.setViewportSize(WIDE.viewport);
     // 縦専用では横持ちの案内中も日付を縦の演出層に保つ。戻す時にも同じカードを使う。
-    const direct = await page.evaluate(() => document.documentElement.dataset.vtOnly === "on");
-    await page.locator(direct ? "#vt-motion > .day-card" : "#fx > .day-card").waitFor();
+    await page.locator("#rotate-hint").waitFor();
+    await page.locator("#vt-motion > .day-card").waitFor();
+    assert(await originalDate.evaluate(node => node === document.querySelector("#vt-motion > .day-card")));
     await page.setViewportSize(SHORT.viewport);
     await waitScene(page, "interlude");
     assert(await originalDate.evaluate(node => node === document.querySelector(".day-card")));
