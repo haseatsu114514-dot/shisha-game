@@ -594,7 +594,7 @@ export async function resultSplash(rank, { event = "SMOKE CROWN CUP", face = nul
       el("div.winner-lockup", [crest, el("h2", { text: win ? "CHAMPION" : `${rank}位` }),
         el("p", { text: win ? "逢縁 はじめ" : "この一台の記録を、次の挑戦へ。" })]),
     ]),
-    el("span.ts-splash-tap", { text: "タップで順位表へ" }),
+    el("span.ts-splash-tap", { text: "自動で結果画面へ" }),
   ]);
   stageLights(node, { beams: win ? 5 : 2, dust: win ? 30 : 8, tone: win ? "gold" : "cool" });
   const previous = document.activeElement;

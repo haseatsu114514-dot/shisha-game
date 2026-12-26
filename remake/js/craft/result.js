@@ -29,6 +29,8 @@ import { tournamentStylesReady, stageLights, voteCeremony, showSting, showConfet
 
 // 採点記録や旧セーブには内訳の数値を残し、表示では末尾の加点だけを言葉にする。
 function effectLabel(note) {
+  if (note === "前日リハーサルの手応え") return "通しリハーサルの好成績";
+  if (note === "前夜の最終調整") return "前夜の通し練習に参加";
   return note.replace(/ \+(\d+(?:\.\d+)?)$/, (_, amount) => Number(amount) >= 2 ? "（大きく上昇）" : "（少し上昇）");
 }
 
@@ -574,6 +576,7 @@ export async function resultTable(cs, rank, attempt = null) {
       tabindex: "0", role: "region", "aria-label": "あなたの一台の評価",
     }, [
       el("h4", { text: "あなたの一台" }),
+      progress ? el("small", { text: "総合は一台の評価です。大会の順位は審査員の投票で決まります。" }) : null,
       progress?.lastPoint && progress.beforeLast ? el("small", { text: `千翠の最後の1点は、${nameOf(progress.lastPoint)}へ。` }) : null,
       Number.isFinite(cs.pull?.temp) && !cs.pull.failed ? actualExpressionCard(cs, cs.pull.temp) : null,
       ...[["水入れ", P.water], ["穴あけ", P.holes], ["炭焼き", P.heat], ["完成品", P.shisha],
