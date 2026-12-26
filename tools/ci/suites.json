@@ -602,6 +602,12 @@
       "run": ["node remake/test/battle_trial.mjs"]
     },
     {
+      "id": "versus-duel-6148",
+      "title": "水煙VS 一台勝負の比較審査、部屋の再接続・再戦、攻略の分離 (#6148)",
+      "kind": "quick",
+      "run": ["node remake/test/versus_duel.mjs", "node --test tools/versus-room/rooms.test.mjs"]
+    },
+    {
       "id": "ch5-dubai-pin-people",
       "title": "Chapter-5 Tokyo flight pin shows no Sheikh presence or VS battle; the Dubai residence keeps both (#5666)",
       "kind": "quick",
