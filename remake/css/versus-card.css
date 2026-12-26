@@ -277,6 +277,7 @@
   font-size: max(13px,3.85cqw);
 }
 .sv-card-tools {
+  grid-template-columns: repeat(4, auto);
   margin-top: auto;
   margin-inline: -5cqw;
   padding: .6cqh 0 max(.8cqh, env(safe-area-inset-bottom));
@@ -291,6 +292,8 @@
 }
 #versus .sv-card .sv-card-tools button + button { border-left: 1px solid #785599; }
 .sv-card-tools svg { color: var(--yellow); }
+/* 勝った直後は、まだ見ていないスタッフロールを知らせる。共有のボタンほどは目立たせない。 */
+#versus .sv-card-ending[data-new] { color: var(--yellow); background: linear-gradient(transparent, #8a4bd873); }
 .sv-reset, .sv-copy-panel, .sv-record {
   z-index: 2;
   display: grid;

@@ -1,5 +1,5 @@
 // 水煙VSの会話の画面。台本は script.js、その回のゲストの掛け合いは guests.js。
-import { bgUrl, faceIconUrl, realName, portraitInfo, preload } from "../core/data.js";
+import { bgUrl, faceFrame, faceIconUrl, realName, portraitInfo, preload } from "../core/data.js";
 import { el } from "../core/util.js";
 import { loadVnFonts } from "../core/vn-fonts.js";
 import { createFrame, icon } from "../looks/vertical/frame.js";
@@ -7,10 +7,11 @@ import { accentOf } from "../looks/vertical/talk.js";
 import { dialoguePages } from "../vn/layout.js";
 import { formatHtml, visibleLength } from "../vn/text.js";
 import { createTypedHtml } from "../vn/typed-html.js";
-import { bodyAxis } from "../looks/vertical/body-axis.js";
+import { headAxis } from "../looks/vertical/body-axis.js";
 import { bgmLevel, setBgmLevel } from "./bgm.js";
-import { judgePortrait } from "./guests.js";
-import { scenes, coach } from "./script.js";
+import { judgePortrait, visitorOf } from "./guests.js";
+import { FINAL, RIVALS, lossesOf } from "./rules.js";
+import { scenes, coach, ending as epilogue } from "./script.js";
 
 // 名前のない常連は、座っている席から呼び名と色を引く。立ち絵は出さず、直前に話していた人を薄くする。
 const SEATS = { a: 0, b: 1, c: 2, all: 0 };
@@ -77,7 +78,35 @@ export function outro(rival, { won, first, still }) {
   return play(rival, first ? [...lines, ...coach[result]] : lines, { leap: "結果へ" });
 }
 
-// 日常の会話と同じ立ち位置（vertical/talk.js）。足元を画面高の138%、身長を118%基準にする。
+/** 全員に勝った夜。leap＝とばした時に始まるもの。 */
+export function ending(progress, leap) {
+  const { regulars, brief, lines, title, ...shop } = epilogue;
+  const judges = [
+    // 四店の常連が混ざるので、「常連A」の代わりに呼び名で呼び、どの店の人かを添える。
+    ...regulars.map(([id, seat]) => {
+      const rival = RIVALS.find(row => row.id === id);
+      const { alias, ...guest } = rival.judges[seat];
+      return { ...guest, code: alias, alias: rival.name + "の店の常連" };
+    }),
+    ...["naru", "ageha"].map(id => visitorOf(id, 0)), // バイト先の二人（スミさん・つむぎ）
+    ...[...RIVALS, FINAL].map(({ id, name }) => ({ id, name, who: "今夜は、お客さん" })),
+  ];
+  const script = lines(lossesOf(progress), progress.defeated);
+  return play({ ...shop, judges }, openingLines(script, brief), { leap, title, introduce: true });
+}
+
+// はじめの視線。店の中を見渡して、一人ずつ目が合う。台本では、表情の場所に見る順の id を並べる。
+const GAZE_MS = 1100;
+const gaze = (rival, ids) => el("div.vs-gaze", { style: { "--beat": GAZE_MS + "ms" } }, [
+  backdrop(rival),
+  ...ids.map((id, seat) => {
+    const person = actor(id, "smile");
+    person.style.setProperty("--seat", seat);
+    return person;
+  }),
+]);
+
+// 高さは日常の会話と同じ（vertical/talk.js）。足元を画面高の138%、身長を118%基準にし、横は顔が中央に来る所に立たせる。
 function actor(speaker, face) {
   // はじめの視点で進める。自分や常連の台詞では、直前の相手を画面に残す。
   if (speaker === "hajime" || speaker in SEATS) return null;
@@ -87,7 +116,8 @@ function actor(speaker, face) {
     const height = 118 * (1 + (info.scale - 1) * .6) / info.h;
     pose.style.height = height + "%";
     pose.style.top = 138 - height * (1 - info.b) + "%";
-    pose.onload = () => pose.style.setProperty("--axis", -bodyAxis(pose, info.ax) * 100 + "%");
+    const frame = faceFrame(info.folder, info.style);
+    pose.onload = () => pose.style.setProperty("--axis", -headAxis(pose, frame, info.ax) * 100 + "%");
   }
   return pose;
 }
@@ -244,15 +274,15 @@ const LEAP_ICON = '<svg class="vt-ic" viewBox="0 0 24 24" aria-hidden="true"><pa
 
 /**
  * 会話を一場面。leap＝全部とばすボタンの行き先、introduce＝店主とはじめも、初めて話すときに肩書きを出す、
- * debut＝初めて出てくる人を飛び込ませる、ready＝先に用意した一枚目。
+ * debut＝初めて出てくる人を飛び込ませる、ready＝先に用意した一枚目、title＝幕が上がる前に暗い画面へ出す一行。
  */
-async function play(rival, lines, { leap, introduce = false, debut = false, ready = null, still = null }) {
+async function play(rival, lines, { leap, introduce = false, debut = false, ready = null, still = null, title = "" }) {
   // 立ち絵は少し先の台詞の分だけ用意する。全員ぶんを一度に頼むと、いま話す人の絵が後回しになる。
   const cast = [];
   function summon(last) {
     for (let n = cast.length; n <= last && n < lines.length; n++) {
       const [speaker, , face] = lines[n];
-      cast.push(n === 0 && ready ? ready.pose : actor(speaker, face));
+      cast.push(n === 0 && ready ? ready.pose : Array.isArray(face) ? gaze(rival, face) : actor(speaker, face));
     }
   }
   summon(3);
@@ -272,7 +302,7 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
     frame.setPad({ a: { face: "ok", label: leap, text: leap } });
     frame.buttonA.parentElement.append(el("strong.sv-cleared", "撃破"));
   } else {
-    frame.setHud("place", { place: rival.shop });
+    frame.setHud("place", { place: rival.shop, sub: rival.sub });
     frame.setPad({ a: { face: "next" } });
   }
   frame.buttonA.classList.add("vs-story-next");
@@ -295,7 +325,8 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
   if (!still) frame.root.append(el("button.vt-chip.vs-story-leap", {
     type: "button", "aria-label": "会話をとばして" + leap, onclick: () => dialog.close(),
   }, [el("span", leap), el("i", { html: LEAP_ICON })]));
-  const dialog = el("dialog.vs-story", { "aria-label": rival.shop }, [frame.root]);
+  const dusk = title && el("button.vs-dusk", { type: "button", text: title, onclick: lift });
+  const dialog = el("dialog.vs-story", { "aria-label": rival.shop }, [frame.root, dusk]);
   const log = [], met = new Set();
   let i = -1, pages = [], pace = null, timer, typing, html, length;
 
@@ -330,7 +361,18 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
     next.hidden = false;
     schedule();
   }
+  // 幕が上がるまでは、どこを押しても「始める」だけにする。
+  function lift() {
+    if (!frame.root.inert) return;
+    clearTimeout(timer);
+    frame.root.inert = false;
+    dusk.classList.add("lift");
+    setTimeout(() => dusk.remove(), 600);
+    frame.buttonA.focus({ preventScroll: true });
+    render();
+  }
   function advance() {
+    if (frame.root.inert) return lift();
     const rushing = pace === FAST;
     if (pace) { setPace(null); clearTimeout(timer); }
     // 早送りを止めた一押しでは進めず、いま出ている台詞から読めるようにする。
@@ -376,10 +418,12 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
     next.hidden = true;
     if (pace === FAST || still) return complete();
     const start = performance.now();
+    const seen = lines[i][2];
+    const watch = Array.isArray(seen) ? seen.length * GAZE_MS : 0; // 全員と目が合うまで、送りの印を出さない
     function tick() {
       const shown = typedCount(start);
-      if (shown >= length) return complete();
-      write(html, shown);
+      if (shown >= length && performance.now() - start >= watch) return complete();
+      write(html, Math.min(shown, length));
       typing = requestAnimationFrame(tick);
     }
     tick();
@@ -401,7 +445,10 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
       dialog.onclose = resolve;
       dialog.showModal();
       document.addEventListener("visibilitychange", schedule);
-      render();
+      if (!dusk) return render();
+      frame.root.inert = true;
+      dusk.focus({ preventScroll: true });
+      timer = setTimeout(lift, 2200);
     });
   } finally {
     clearTimeout(timer);

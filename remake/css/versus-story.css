@@ -80,7 +80,7 @@
 }
 /* 冒頭はすぐ見せ、話者が交代するときだけ二人を同じフレームで入れ替える。 */
 @starting-style {
-  .vs-story .vt-actor.leave + .vt-actor { opacity: 0; }
+  .vs-story :is(.vt-actor, .vs-gaze).leave + .vt-actor { opacity: 0; }
 }
 .vs-story .vt-actor[data-id="pakki"] {
   bottom: calc(9 * var(--u));
@@ -97,6 +97,77 @@
   46% { translate: 0 -7%; scale: .96 1.07; }
   72% { translate: 0 1.6%; scale: 1.05 .95; }
   100% { translate: 0 0; scale: 1; }
+}
+/* はじめの視線。店の中を端から見渡し、五人と一人ずつ目が合う。店の絵は横幅いっぱいまで使って視線と逆へ流し、手前の人はそれより速く動かす。 */
+.vs-gaze { --turn: calc(var(--beat) * .4); position: absolute; inset: 0; transition: opacity .45s ease; }
+.vs-gaze.leave { opacity: 0; }
+.vs-gaze.hush .vt-actor { filter: brightness(.8) saturate(.92); }
+.vs-gaze::after {
+  content: "";
+  position: absolute;
+  inset: 0 -30%;
+  background: url("../img/ui/making/smoke_thick.webp") center bottom / 100% 100% no-repeat;
+  opacity: .34;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.vs-story .vs-gaze .vt-actor {
+  animation:
+    vs-look-in var(--turn) calc(var(--seat) * var(--beat)) both,
+    vs-look-out var(--turn) calc((var(--seat) + 1) * var(--beat)) forwards;
+}
+.vs-story .vs-gaze .vt-actor:last-of-type { animation: vs-look-in var(--turn) calc(var(--seat) * var(--beat)) both; }
+@media (prefers-reduced-motion: reduce) {
+  .vs-story .vs-gaze { --near: 0px; }
+  .vs-story .vs-gaze .vt-actor { animation-timing-function: step-end, step-start; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vs-story .vs-gaze { --near: calc(1.15 * var(--vt-width)); --glide: cubic-bezier(.5, 0, .2, 1); }
+  .vs-gaze .vt-bgimg { right: auto; width: auto; max-width: none; animation: vs-look-room calc(5 * var(--beat)) var(--glide) both; }
+  .vs-story .vs-gaze .vt-actor { animation-timing-function: var(--glide); }
+  .vs-story .vs-gaze .vt-bgimg + .vt-actor { --near-in: calc(-1 * var(--near)); } /* 最初の一人だけは、振り向いた側（左）にいる */
+  .vs-gaze::after { animation: vs-look-smoke calc(5 * var(--beat)) ease-in-out both; }
+  /* 直前に話していた人も、視線が外れるのと一緒に画面の外へ。 */
+  .vs-story .vt-actor.leave:has(+ .vs-gaze) {
+    z-index: 1;
+    opacity: 1;
+    transform: translateX(var(--axis, -50%)) scale(1.03);
+    animation: vs-look-away .44s cubic-bezier(.5, 0, .2, 1) both;
+  }
+}
+@keyframes vs-look-in { from { visibility: hidden; translate: var(--near-in, var(--near)) 0; } 1% { visibility: visible; } }
+@keyframes vs-look-out { to { visibility: hidden; translate: calc(-1 * var(--near)) 0; } }
+@keyframes vs-look-away { to { translate: calc(1.15 * var(--vt-width)) 0; } }
+@keyframes vs-look-smoke { from { translate: 12% 0; } to { translate: -12% 0; } }
+@keyframes vs-look-room {
+  0% { translate: calc((var(--vt-width) - 100%) * .5); }
+  8%, 20% { translate: 0; }
+  28%, 40% { translate: calc((var(--vt-width) - 100%) * .25); }
+  48%, 60% { translate: calc((var(--vt-width) - 100%) * .5); }
+  68%, 80% { translate: calc((var(--vt-width) - 100%) * .75); }
+  88%, 100% { translate: calc(var(--vt-width) - 100%); }
+}
+/* 場面の頭の一行。暗い画面から、店の灯りへ明ける。 */
+.vs-dusk {
+  position: absolute;
+  inset: 0;
+  z-index: 991; /* 外枠（.vt-shell）の上 */
+  width: 100%;
+  border: 0;
+  background: #0b0710;
+  color: #fff1d6;
+  font: 700 max(18px, calc(2.2 * var(--vt-width) / 39))/1.6 "Suien Name", var(--font);
+  letter-spacing: .12em;
+}
+.vs-dusk:focus-visible { outline: none; }
+.vs-dusk.lift { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .vs-dusk { transition: opacity .6s ease; animation: vs-dusk 2.2s ease both; }
+}
+@keyframes vs-dusk {
+  0% { color: transparent; }
+  26%, 82% { color: #fff1d6; }
+  100% { color: transparent; }
 }
 .vs-story .vt-chips {
   /* 小さい画面でも上下の余白を使い、パッドの位置を保ったままタップしやすくする。 */
