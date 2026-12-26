@@ -85,7 +85,17 @@ summary::-webkit-details-marker { display:none }
 .heat small { font:900 3.2cqw Arial,sans-serif; letter-spacing:.08em }
 .heat-bar { flex:1; position:relative; background:#393144; height:2.15cqw; border-radius:2px }
 .heat-bar i { display:block; height:100%; width:100%; background:linear-gradient(90deg,#804bff,#f47dda 55%,#ffb551 84%,#ffff98); clip-path:inset(0 calc(100% - var(--f)*100%) 0 0); transition:clip-path .2s; mask:repeating-linear-gradient(90deg,black 0 3.3%,transparent 3.3% 4%) }
-.heat-goal { position:absolute; left:80%; top:-1.5cqw; border:1cqw solid transparent; border-top-color:var(--gold) }
+#floor-preview {
+  position:absolute; top:0; height:100%; color:var(--ok);
+  background:repeating-linear-gradient(-55deg,currentColor 0 2px,#15172c 2px 4px);
+  box-shadow:0 0 2cqw currentColor; border-right:2px solid currentColor;
+}
+#floor-preview.over { color:var(--gold) }
+#floor-preview::after {
+  content:""; position:absolute; top:50%; right:-1px; transform:translate(50%,-50%) rotate(45deg);
+  width:2.1cqw; aspect-ratio:1; background:currentColor; border:1px solid #160a22; box-shadow:0 0 1.4cqw currentColor;
+}
+.heat-goal { position:absolute; left:80%; translate:-50% 0; top:-1.5cqw; border:1cqw solid transparent; border-top-color:var(--gold) }
 #floor-value { font:900 5.1cqw var(--mono); color:#fff }
 
 .heat-delta { position:absolute; bottom:105%; left:0; opacity:0; font:900 4cqw var(--mono); color:var(--ok); text-shadow:0 1px 4px #000,0 0 5px #000 }
@@ -101,8 +111,12 @@ summary::-webkit-details-marker { display:none }
 @keyframes fade-away { 0%,70%{opacity:1} 100%{opacity:0} }
 .count,.drop { inset:50% auto auto 50%; translate:-50% -50%; font:italic 1000 17cqw/1 Arial,sans-serif; text-shadow:0 .7cqw .5cqw #160d21,0 0 4cqw #ffae31; color:#fff5de }
 .count.beat { animation:punch .23s ease-out }
-.drop { font-size:7cqw; top:37%; white-space:nowrap; opacity:0; color:var(--gold) }
-.drop.finish { opacity:1; top:50%; font-size:9cqw }
+.drop { display:none }
+.drop.finish {
+  display:block; width:100%; color:var(--gold); font-size:5.6cqw; letter-spacing:.08em;
+  background:linear-gradient(90deg,transparent,#572c54 50%,transparent);
+}
+.drop.finish ~ .coach { position:absolute; clip-path:inset(50%) }
 .judge-box { left:50%; top:50%; translate:-50% -50%; text-shadow:0 .4cqw 1cqw #080010,0 0 2cqw black; font-size:3.2cqw }
 .judge { color:#ffdd82; font:italic 1000 8cqw Arial,sans-serif; text-shadow:0 .55cqw #732956,0 0 4cqw #ff944988 }
 .judge[data-grade=PERFECT] { color:#fff2bf }
@@ -110,6 +124,13 @@ summary::-webkit-details-marker { display:none }
 @keyframes punch { from{scale:1.25} }
 .toast:not(:empty) { inset:50% auto auto 50%; translate:-50% -50%; width:94%; display:flex; justify-content:center; align-items:center; gap:2cqw; padding:1.5cqw; background:linear-gradient(90deg,transparent,#0d0719f2 12% 88%,transparent); font-size:4cqw; text-shadow:0 1px 2px black; z-index:2 }
 
+/* Keep the handover rank at the edge, away from the next scratch gesture. */
+#toast:has(.medal.stamp:is(.r-S,.r-A,.r-B,.r-C)) {
+  left:11%; width:12cqw; height:12cqw; border-radius:50%;
+  background:radial-gradient(circle,#27132c 47%,#13101d 48% 60%,#645776 62%,#110d1f 65%);
+  box-shadow:0 0 2cqw #140928; gap:0; padding:0;
+}
+#toast .medal.stamp { font-size:7cqw }
 /* Performance cues float between the HUD and the heat meter. Their colour and
    shape match the one illuminated control, without covering the equipment. */
 .action {
@@ -142,7 +163,7 @@ summary::-webkit-details-marker { display:none }
 .floor[data-action="scratch"] .action { padding-block:2.2cqw }
 .floor[data-action="ok"] .action { --signal:var(--ok) }
 .floor[data-action="release"] .action strong { color:var(--signal) }
-.floor:has(.action:not([hidden])) :is(.voice,.judge-box,.drop) { visibility:hidden }
+.floor:has(.action:not([hidden])) :is(.voice,.judge-box) { visibility:hidden }
 .floor:has(.action:not([hidden])) .toast:not(:empty) { top:27% }
 .toast:not(:empty) + .action { top:54% }
 @container (min-aspect-ratio:1/2) {
@@ -403,6 +424,8 @@ summary::-webkit-details-marker { display:none }
 .pick:has(#pick-fx-off:not([hidden])) #pick-info:not([hidden]) + .pick-cards .pick-art { width:63% }
 .pick-foot { display:flex; align-items:center; justify-content:space-between; gap:2cqw; min-height:13cqw }
 .pick-hint { text-align:left; overflow-wrap:anywhere }
+/* Keep the live announcement, but mark the sample on its sleeve only. */
+.pick:has(.pick-card.listening) .pick-hint { clip-path:inset(50%) }
 .pick-go:enabled { box-shadow:0 0 2.4cqw #ac83ff99,inset 0 -3px #0003 }
 .pick-go,.gold { flex:none; border-radius:1.4cqw; padding:0 4cqw; min-height:max(44px,12cqw); background:linear-gradient(#ffdfa2,#ffb735); color:#281527; font-size:4cqw; box-shadow:inset 0 -3px #0003 }
 .pick-go { color:var(--menu-ink); background:linear-gradient(#e6dcff,var(--menu-lilac)) }
@@ -416,6 +439,17 @@ summary::-webkit-details-marker { display:none }
   background:radial-gradient(ellipse at 22% 21%,var(--key-light,#582b6e),transparent 58%),
     radial-gradient(ellipse at 95% 30%,var(--fill-light,#113958),transparent 60%),#100b20;
 }
+#stop-set {
+  width:min(86cqw,23rem); padding:6cqw; margin:auto; border-radius:4cqw;
+  background:linear-gradient(145deg,#302049,#100c24 80%); color:#fff; text-align:center;
+  border:1px solid #b6a0f4; box-shadow:0 3cqw 14cqw #000a;
+}
+#stop-set::backdrop { background:#060413b8 }
+#stop-set h2 { font-size:5.2cqw }
+#stop-set p { color:#d8cceb; margin:2cqw 0 5cqw; font-size:max(13px,3.7cqw) }
+#stop-set div { display:flex; gap:3cqw }
+#stop-set button { flex:1; min-height:max(46px,12.5cqw); border-radius:2cqw; font-size:4.2cqw; border:1px solid #9f8ebc }
+#continue-set { color:var(--menu-ink); background:linear-gradient(105deg,#eccaff,#93e5ff) }
 .result-card { min-height:0; display:flex; flex-direction:column }
 .result-head { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4cqw }
 .result-record { position:relative; width:80cqw; height:47cqw; filter:drop-shadow(0 3cqw 2cqw #08051799) }
@@ -432,6 +466,8 @@ summary::-webkit-details-marker { display:none }
   @keyframes pull-record { from { transform:translateX(-65%) rotate(-85deg) } }
 }
 .result-total { font-size:4.4cqw; font-variant-numeric:tabular-nums }
+.result-total small { display:none; margin-left:2cqw; color:var(--menu-lilac) }
+.result-card:has(#result-info:not([hidden])) .result-total small { display:inline }
 .result-total b { font:italic 900 15cqw/1 Arial; letter-spacing:-.05em; margin-right:2cqw }
 .record-highlight { color:var(--gold); font-size:4.35cqw; min-height:1.4em }
 .result-card:not(.settled) .record-highlight { visibility:hidden }

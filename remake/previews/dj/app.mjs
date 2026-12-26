@@ -3,7 +3,7 @@ import { titleMusic } from './title-music.mjs';
 import { beatGrid, padCue } from './cues.mjs';
 import { DJAudio, TrackLoadError } from './audio.mjs';
 import { createLibrary } from './library.mjs';
-import { SCRATCH_BEATS, SCRATCH_MAX, round2, scratchStroke, scratchRemaining, finishScratch, beatAt, PHRASE, keyMatch, partyFit, REQUESTS, phaseError, SNAP_BAND, SYNC_FLOOR, mod, gains, releaseAccent, toward, PERFECT_BONUS, quality, followHint, moodOf, floorPercent, MOODS, START_FLOOR, GRADE_FLOOR, RANK_FLOOR, PICK_FLOOR, RANK_LINES, quickEntry, PHONES_ALLOWANCE } from './model.mjs';
+import { FX_PERFECT, SCRATCH_BEATS, SCRATCH_MAX, round2, scratchStroke, scratchRemaining, finishScratch, beatAt, PHRASE, keyMatch, partyFit, REQUESTS, phaseError, SNAP_BAND, SYNC_FLOOR, mod, gains, releaseAccent, toward, PERFECT_BONUS, quality, followHint, moodOf, floorPercent, MOODS, START_FLOOR, GRADE_FLOOR, PICK_FLOOR, RANK_LINES, quickEntry, PHONES_ALLOWANCE } from './model.mjs';
 import { FEEL, applyFeelOverrides } from './feel.mjs';
 import { DJSfx } from './sfx.mjs';
 import { TRACKS, SETS, SET_PARTIES, partyForSet, artUrl, OVERVIEWS, validOpening } from './tracks.mjs';
@@ -191,7 +191,12 @@ export function snapshot() {
     grid: m.grid, best, stuck: !!view.stuck, preview: audio.previewing ? { key: audio.previewing.key, until: audio.previewing.until } : null, pickIndex, fx: { listens: fx.listens, fixes: fx.fixes, nopes: fx.nopes, refusals: fx.refusals, holds: fx.holds, held: !!fx.pending, shakes: fx.shakes, lastShake: fx.lastShake, ticks: fx.tickCount, sfx: sfx.count, lastSfx: sfx.last, afterglow: !!fx.result && !fx.result.shown, counting: !!fx.count, result: !!fx.result?.shown },
     mood: moodOf(m.floor), step: shown.step, navi: message, sub: subMessage, points: shown.points, hint: shown.hint, away: shown.away, arrows: !$('fader-arrows').hidden };
 }
-async function pause() { try { await audio.pause(); status('停止中。▶で再開します。'); } catch (e) { status(`停止処理: ${e.message}`); } }
+async function pause() {
+  shown.sample = null;
+  if (pickIndex != null) shown.ear = undefined;
+  try { await audio.pause(); status('停止中。▶で再開します。'); }
+  catch (e) { status(`停止処理: ${e.message}`); }
+}
 for (const id of [0, 1]) {
   const key = id ? 'b' : 'a';
   const play = $('play-' + key);
@@ -223,7 +228,9 @@ async function startDeck(id) {
   // after an interruption (tab hidden, audio session lost) any ▶ brings back every deck that was playing, in step
   const m = audio.mix, resume = !m.running && m.phase !== 'idle' && m.resumeDecks.length > 0;
   try {
-    const started = await (resume ? player.start() : player.play(id));
+    shown.startingDeck = id;
+    shown.starting = resume ? player.start() : player.play(id);
+    const started = await shown.starting;
     if (player !== audio || disposed) return;
     retryDeck = null;
     if (started) { if (document.hidden || rotated.matches) { await pause(); return; } status(resume ? '再開' : `${key.toUpperCase()} ON AIR`); }
@@ -334,14 +341,31 @@ function renderPick(select) {
       <span class="pick-genre">${t.genre} · 勢い${t.energy}</span>
       <span class="pick-fit">選曲 ${fit.points} / 30</span><span class="pick-sound${harmonic ? '' : ' clash'}">${harmonic ? FEEL_OF[key] : 'キー不一致 −4点'}</span>
       <span class="pick-perk">${crowd ? 'リクエスト' : 'チャレンジ'}</span>
-      <strong>${crowd ? 'FLOOR +' + PICK_FLOOR * 100 : 'PERFECT で ＋' + PERFECT_BONUS + '点'}</strong>`;
+      <strong>${crowd ? '' : 'PERFECT で ＋' + PERFECT_BONUS + '点'}</strong>`;
     button.addEventListener('click', () => listen(index));
     return button;
   }));
-  pickIndex = null; shown.ear = undefined;
+  pickIndex = null; shown.ear = undefined; shown.pickHeat = null;
   $('pick-go').disabled = true;
   put('pick-hint', audio.muted || !audio.volume ? '選曲する（消音中）' : 'タップで試聴');
   $('pick').hidden = false; shownSelect = select;
+}
+// The hatched part is a preview only. Never change the set before confirmation.
+function showPickHeat(m) {
+  const preview = $('floor-preview');
+  const start = floorPercent(m.floor);
+  const active = !$('pick').hidden && pickIndex === m.select?.floorIndex && start < 100;
+  if (preview.hidden === active) preview.hidden = !active;
+  if ($('pick').hidden) return;
+  const end = floorPercent(Math.min(1, m.floor + PICK_FLOOR));
+  if (shown.pickHeat === start && shown.pickEnd === end) return;
+  shown.pickHeat = start; shown.pickEnd = end;
+  const label = $('pick-cards').children[m.select.floorIndex].querySelector('strong');
+  const gain = Math.min(PICK_FLOOR * 100, 100 - start);
+  label.textContent = gain ? 'FLOOR +' + gain : 'FLOOR MAX';
+  preview.style.left = start + '%';
+  preview.style.width = (end - start) + '%';
+  preview.classList.toggle('over', end >= 80);
 }
 async function listen(index) {
   const select = audio.mix.select, key = select?.options[index]; if (!key) return;
@@ -350,7 +374,9 @@ async function listen(index) {
   const title = TRACKS[key].title;
   if (audio.muted || !audio.volume) { put('pick-hint', '選択中　' + title); return; }
   put('pick-hint', '試聴中　' + title);
+  const request = shown.sample = {};
   const started = await audio.preview(key).catch(() => false);
+  if (shown.sample !== request) return; // A new audition or a pause cancelled this load.
   if (!started && audio.mix.select === select && index === pickIndex && !audio.previewing) put('pick-hint', '試聴できません。選曲はできます');
 }
 $('pick-go').addEventListener('click', () => { if (pickIndex != null) commitPick(pickIndex); });
@@ -410,11 +436,50 @@ function resetSet() {
 }
 $('title-start').addEventListener('click', () => showTitle(false));
 $('title-tutorial').addEventListener('click', () => { showTitle(false); djTutorial.open(); });
-$('restart').addEventListener('click', () => { resetSet(); showTitle(true); $('title-start').focus({ preventScroll: true }); });
+const stopDialog = $('stop-set');
+function leaveSet(toTitle) {
+  if (toTitle) {
+    resetSet(); showTitle(true); $('title-start').focus({ preventScroll: true });
+  } else {
+    music.stop(); void audio.pause().catch(() => {}); tell({ type: 'dj-exit' });
+  }
+}
+function askToLeave(toTitle) {
+  const m = audio.mix;
+  // The first press counts as a start even while the two decks are decoding.
+  const openingDeck = m.phase === 'idle' && audio.busy ? shown.startingDeck : null;
+  if (m.phase === 'done' || (m.phase === 'idle' && openingDeck == null)) return leaveSet(toTitle);
+  const shouldResume = m.running || openingDeck != null;
+  void pause();
+  put('confirm-stop', toTitle ? 'タイトルへ' : '終了する');
+  $('confirm-stop').onclick = () => { stopDialog.close(); leaveSet(toTitle); };
+  const resume = async () => {
+    stopDialog.close();
+    if (!shouldResume) return;
+    // Cancelling a load freezes the clock before the decoder releases the deck.
+    if (audio.busy) await shown.starting?.catch(() => {});
+    const deck = openingDeck ?? m.resumeDecks[0];
+    if (deck != null && audio.mix === m && !stopDialog.open && !document.hidden && !disposed) {
+      void startDeck(deck);
+    }
+  };
+  stopDialog.oncancel = event => { event.preventDefault(); resume(); };
+  $('continue-set').onclick = resume;
+  stopDialog.showModal();
+}
+$('restart').addEventListener('click', () => askToLeave(true));
 for (const id of ['exit', 'title-exit']) {
   $(id).hidden = !embedded;
-  if (embedded) $(id).addEventListener('click', async () => { music.stop(); await audio.pause().catch(() => {}); tell({ type: 'dj-exit' }); });
+  if (embedded) $(id).addEventListener('click', () => askToLeave(false));
 }
+// Half-size steps let the range follow the first beat. Keep keyboard travel unchanged.
+$('crossfader').addEventListener('keydown', e => {
+  const direction = { ArrowLeft:-1, ArrowDown:-1, ArrowRight:1, ArrowUp:1 }[e.key];
+  if (!direction) return;
+  e.preventDefault();
+  e.currentTarget.stepUp(direction * 2);
+  e.currentTarget.dispatchEvent(new Event('input', { bubbles:true }));
+});
 $('crossfader').addEventListener('input', e => {
   if (audio.mix.scratch) e.target.value = String(audio.mix.mix);
   else audio.setMix(e.target.value);
@@ -952,12 +1017,12 @@ function faderGuide(m, away) {
 }
 function toast(html, ms = 2600) { $('toast').innerHTML = html; toastUntil = performance.now() + ms; }
 const RANK_LABEL = { S: 'かんぺきなつなぎ！', A: 'いいつなぎ！', B: 'まずまずのつなぎ', C: 'つなぎが荒れた…' };
-function showTransition(t, last = false) {
+function showTransition(t, heat) {
   // DJF05: the moment the track changes over. The medal is stamped on, the room answers by rank (the last one is answered by the set's own finish)
-  if (!last) { impact(t.rank, beatAt(audio.mix.decks[audio.mix.master], audio.now)); buzz(FEEL.buzz[t.rank]); sfx.play('transition', { rank: t.rank }); }
-  if (!last) toast(`<span class="medal stamp r-${t.rank}">${t.rank}</span><span><span class="toast-label">${RANK_LABEL[t.rank]}</span><span class="toast-parts sr">ビート <b>${t.parts[0]}</b>・入り <b>${t.parts[1]}</b>・フェーダー <b>${t.parts[2]}</b><span class="best">（最大 ${t.combo} コンボ）</span></span></span>`);
-  if (!last) say(t.rank, { big: t.rank === 'S' });
-  bump(RANK_FLOOR[t.rank], RANK_LABEL[t.rank].replace(/[！…]/g, ''));
+  impact(t.rank, beatAt(audio.mix.decks[audio.mix.master], audio.now)); buzz(FEEL.buzz[t.rank]); sfx.play('transition', { rank: t.rank });
+  toast(`<span class="medal stamp r-${t.rank}">${t.rank}</span><span><span class="toast-label sr">${RANK_LABEL[t.rank]}</span><span class="toast-parts sr">ビート <b>${t.parts[0]}</b>・入り <b>${t.parts[1]}</b>・フェーダー <b>${t.parts[2]}</b><span class="best">（最大 ${t.combo} コンボ）</span></span></span>`);
+  say(t.rank, { big: t.rank === 'S' });
+  if (Math.round(heat * 100)) bump(heat, RANK_LABEL[t.rank].replace(/[！…]/g, ''));
 }
 // Technique and crowd heat use different timing bands. Explain the biggest
 // source of lost heat before giving unrelated selection or rank advice.
@@ -1010,6 +1075,7 @@ function finishSet(r) {
   tell({ type: 'dj-result', set: setIndex + 1, rank: r.rank, total: r.total, floor: r.floor });
   fx.result = { r, previous, at: perf, until: perf + Math.max(0, reduced.matches ? FEEL.afterglow.reducedMs : FEEL.afterglow.ms), shown: false };
   impact('finish', beatAt(audio.mix.decks[audio.mix.master], audio.now)); buzz(FEEL.buzz.finish); sfx.play('finish', { rank: r.rank });
+  $('heat-delta').classList.remove('show');
   $('voices').replaceChildren(); dropText('finish', 'SET COMPLETE!'); // the banner has the floor to itself (the cheer is the sound)
 }
 function faderStrip(t) {
@@ -1023,6 +1089,13 @@ function entryTiming(t) {
   const ms = Math.round(Math.abs(t.errorMs));
   return ms ? `${ms}ms${t.errorMs < 0 ? '早い' : '遅い'}` : 'ぴったり';
 }
+// The club owns unlocks. Never infer a new one from score or rank alone.
+if (embedded) window.addEventListener('message', event => {
+  if (event.source !== window.parent || event.origin !== location.origin || !fx.result) return;
+  if (event.data?.type !== 'dj-unlocked' || event.data.set !== setIndex + 2 || !SETS[setIndex + 1]) return;
+  fx.result.unlocked = `SET ${event.data.set}　${SETS[setIndex + 1].party.name} 解放`;
+  if (fx.result.shown) put('record-highlight', fx.result.unlocked);
+});
 function showResult() {
   const state = fx.result, r = state.r; state.shown = true; $('drop').className = 'drop'; $('drop').textContent = '';
   const rows = r.transitions.map(t => {
@@ -1037,6 +1110,7 @@ function showResult() {
   const mood = MOODS[moodOf(r.floor / 100)];
   const feedback = floorAdvice(r, audio.mix.cooling);
   const heatPoints = r.bonus === 0 ? '±0' : r.bonus > 0 ? '+' + r.bonus : String(r.bonus);
+  const capped = r.base + r.bonus + r.scratchBonus + r.challengeBonus + r.fxBonus > 100;
   const next = NEXT_RANK[r.rank];
   const highlight = state.previous != null && r.total > state.previous ? '自己ベスト更新！'
     : next ? `${next} まであと ${RANK_LINES[next] - r.total}点` : '最高ランク！';
@@ -1046,8 +1120,8 @@ function showResult() {
         <img src="${flyerUrl(party)}" alt="${party.name}">
         <div class="vinyl"><span class="medal wait r-${r.rank}" id="result-medal">${r.rank}</span></div>
       </div>
-      <div class="result-total"><b id="result-num">0</b>点</div>
-      <strong class="record-highlight">${highlight}</strong>
+      <div class="result-total"><b id="result-num">0</b>点${capped ? '<small>上限100点</small>' : ''}</div>
+      <strong class="record-highlight" id="record-highlight">${state.unlocked || highlight}</strong>
     </div>
     <div id="result-info" role="region" tabindex="0" aria-label="プレイ詳細" hidden>
       <div class="result-mood">フロアの熱 ${floorPercent(START_FLOOR)} → ${r.floor}　${mood}</div>
@@ -1176,7 +1250,12 @@ function actionCue(m, grid, now, n) {
   const name = pad.pad === 'echo' ? 'ECHO　エコー' : 'FLANGER　フランジャー';
   if (pad.kind === 'ready') return { ...pad, label: name, text: '光ったらタップ' };
   if (pad.kind === 'press') return { ...pad, label: name, text: 'タップでON！' };
-  if (pad.kind === 'release') return { ...pad, label: name, text: '今、再タップ！' };
+  if (pad.kind === 'release') {
+    // GOOD is already accepted. Let the visible 0 target the PERFECT band.
+    const left = Math.round(grid.beat / 4) * 4 - grid.beat;
+    if (left > FX_PERFECT) return { ...pad, kind:'hold', label:name, text:'０で再タップ！', beats:1, progress:1 - left / 4 };
+    return { ...pad, label: name, text: '今、再タップ！' };
+  }
   return { ...pad, label: name, text: '０で再タップ！' };
 }
 function showAction(action, n) {
@@ -1195,7 +1274,15 @@ function showAction(action, n) {
   if (!action) return;
   put('action-beats', kind === 'release' ? '0' : action.beats <= 4 ? String(action.beats) : '');
   if (action.progress != null) setVar($('action'), '--fill', action.progress.toFixed(3));
-  put('action-type', action.label);
+  if ($('action-type').textContent !== action.label) {
+    const title = $('action-type');
+    if (action.pad) {
+      const reading = document.createElement('span');
+      reading.className = 'sr';
+      reading.textContent = action.label.slice(action.pad.length);
+      title.replaceChildren(action.pad.toUpperCase(), reading);
+    } else title.textContent = action.label;
+  }
   put('action-text', action.text);
   if (action.pad) {
     n.count = ''; n.untilHead = null;
@@ -1286,15 +1373,21 @@ function render() {
   shown.correcting = correcting;
   if (fx.pending && performance.now() >= fx.holdUntil) release(fx.pending, beatAt(m.decks[m.master], now)); // the held picture lets go
   showScratch(m.running ? m.scratch : null);
-  if (view.transition) { showTransition(view.transition, !!view.finished); missStreak = 0; comboSaid = 0; clashSaid = false; }
+  if (view.transition) {
+    if (!view.finished) showTransition(view.transition, view.transitionHeat);
+    missStreak = 0; comboSaid = 0; clashSaid = false;
+  }
   if (view.finished) finishSet(view.finished);
   if (fx.result && !fx.result.shown && performance.now() >= fx.result.until) showResult();
   countUp(performance.now());
   if (view.slipped) { say('slip'); sfx.play('slip'); buzz(FEEL.buzz.slip); shake('stumble'); }
   if (view.rolled) say('skip'); // the entry line went by without a ▶: the next one is 4 bars on
   showDecks();
-  if (m.phase === 'select' && m.running && m.select && shownSelect !== m.select) renderPick(m.select);
-  if ((m.phase !== 'select' || !m.running) && !$('pick').hidden) { $('pick').hidden = true; shownSelect = null; }
+  // Pausing stops the sample, but the same pair, details and selection survive.
+  const picking = m.phase === 'select' && m.running && !!m.select;
+  if (picking && shownSelect !== m.select) renderPick(m.select);
+  if ($('pick').hidden === picking) $('pick').hidden = !picking;
+  showPickHeat(m);
   const blocked = !$('pick').hidden || !!fx.result?.shown;
   if (!djTutorial.showing && blocked !== shown.blocked) {
     document.querySelector('.console').inert = blocked;

@@ -593,7 +593,7 @@ async function checkLayouts(){
   assert.equal(await page.locator('#score-result').evaluate(e=>e.children.length),0,'set result only after the last transition');
   if(kind!=='pc')await checkReverseTutorial(page,errors);
   // Back to the title stops the music and clears the old performance. The tutorial is available again.
-  await press('restart');const fresh=await until(page,'restart',s=>!s.running&&s.transitions.length===0,errors);assert.deepEqual(fresh.playing,[false,false]);assert.equal(fresh.voices,0);near(fresh.floor,.5);
+  await press('restart');await press('confirm-stop');const fresh=await until(page,'restart',s=>!s.running&&s.transitions.length===0,errors);assert.deepEqual(fresh.playing,[false,false]);assert.equal(fresh.voices,0);near(fresh.floor,.5);
   assert.equal(fresh.effect,null);
   assert(await page.locator('#dj-title').isVisible());assert(await page.locator(tutorial).isHidden());
   assert.equal(fresh.state,'not-started');assert.equal(fresh.mix,0);assert.equal(fresh.result,null);assert.deepEqual(fresh.fx,ready.fx);
@@ -782,7 +782,7 @@ async function checkPerformance(){
   assert.deepEqual(again.playing,[true,false]);assert.equal(again.transitions.length,0);assert.equal(again.cue.start,16);assert.equal(again.best,Math.max(70,s.result.total));near(again.floor,.5);
   assert(await page.locator('#dj-title').isHidden());
   assert(await page.locator(tutorial).isHidden());assert.equal(await page.locator('#score-result').evaluate(e=>e.children.length),0);
-  await page.locator('#restart').click();
+  await page.locator('#restart').click();await page.locator('#confirm-stop').click();
   assert.equal((await page.locator('#title-best').innerText()).replace(/\s+/g,' '),'BEST '+again.best);
   await page.goto(url+'&party=festival');
   assert.equal((await snap(page)).party,'HEAT WAVE');

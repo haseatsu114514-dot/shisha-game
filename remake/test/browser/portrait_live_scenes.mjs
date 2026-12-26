@@ -1040,6 +1040,7 @@ await suite("portrait_live_scenes", async check => {
     await page.setViewportSize({ width: 320, height: 568 });
     await expectPortrait();
     await frame.locator("#exit").tap();
+    await frame.locator("#confirm-stop").tap();
     await page.locator(".dj-frame").waitFor({ state: "detached" });
     assert.deepEqual(await page.evaluate(() => window.djDone), { results: [] });
   }, options);
