@@ -171,6 +171,7 @@ export const view = `
     <div class="result-tabs" role="group" aria-label="表示の切り替え">
       <button class="show-order" aria-controls="finish-order" aria-pressed="true">着順</button>
       <button class="show-stats" aria-controls="finish-stats" aria-pressed="false">走行記録</button>
+      <button class="show-review" aria-controls="finish-review" aria-pressed="false">振り返り</button>
     </div>
     <ol class="order" id="finish-order" aria-label="着順とタイム"></ol>
     <dl class="stats" id="finish-stats" hidden>
@@ -179,6 +180,10 @@ export const view = `
       <div><dt>競り勝ち</dt><dd></dd></div>
       <div><dt>自己ベスト</dt><dd class="best"></dd></div>
     </dl>
+    <div role="region" class="review" id="finish-review" hidden aria-label="ハビーバの通過記録">
+      <div class="splits"></div>
+      <div class="advice"><img alt=""><div><b>調教師　ハリール</b><p></p></div></div>
+    </div>
     <div class="result-note" aria-live="polite"></div>
     <div class="result-actions">
       <div class="choices">
