@@ -850,6 +850,10 @@ html body #viewport #stage[data-portrait-scene="steam"] #screen .bench .bench-wo
   /* SET 選択時に親がスクロールしていても、DJ の戻るボタンを画面外へ押し出さない。 */
   overflow: clip;
 }
+/* 回転案内の裏で拍を進めないよう、DJ内の向き判定にも端末の回転を伝える。 */
+@media (orientation: landscape) and (pointer: coarse) {
+  #stage[data-portrait-scene="dj"] { width: 100dvw; }
+}
 /* 縦が短い端末では、初回ボーナスの星をDJのFLOORゲージから離す。 */
 @media (max-height: 660px) {
   body:has(#stage[data-portrait-scene="dj"]) .vt-reward[data-kind="minigame"] { top: calc(-1.8 * var(--u)); }
