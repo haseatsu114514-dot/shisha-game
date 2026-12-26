@@ -1,6 +1,6 @@
 // 一台勝負の開票。名札・票・一台の比較は常に同じ席順。両端末で同じ側に同じ色を出す。
 import { el } from "../core/util.js";
-import { DB } from "../core/data.js";
+import { DB, faceFrame, portraitInfo } from "../core/data.js";
 import { flavorPackageArt } from "../daily/shop-product-art.js";
 import { fighterArt } from "./cast.js";
 import { judgePortrait } from "./guests.js";
@@ -52,6 +52,29 @@ function recipes(entries) {
   ]);
 }
 
+// 勝敗の発表でだけ、入場ポスターから本編の表情に切り替える。
+const reactions = {
+  hajime: ["excited", "sad"], naru: ["excited", "sad"], ageha: ["smile", "sad"],
+  adam: ["smile", "surprise"], minto: ["wink", "sad"], dr_charcoal: ["evil", "surprise"],
+};
+
+function reaction(character, won, side) {
+  const face = reactions[character]?.[won ? 0 : 1];
+  const info = face && portraitInfo(character, face);
+  const frame = info && faceFrame(character, info.style);
+  if (!frame) return null;
+  const [x, y] = frame.eye;
+  // 博士は勝ち負けのどちらでも、通常顔から眼鏡ひとつぶん身を乗り出す。
+  const eyeX = character === "dr_charcoal" ? x - 43 : x;
+  const [, , size] = frame.box;
+  // 立ち絵の原寸（896×1200）上の目を基準にそろえる。胸元には得票が載る。
+  return el("img.sv-cast.sv-dr-reaction", {
+    alt: "", src: info.src, dataset: { character, face },
+    class: (character === "hajime") === (side === 1) && "vd-mirror",
+    style: { "--x": eyeX * 100 / 896, "--y": y * 100 / 896, "--h": size * 100 / 896 },
+  });
+}
+
 export async function showDuelResult({ players, entries, result, rival, side, sound, show, friend }) {
   const { votes, winner } = result;
   const totals = [0, 0];
@@ -62,6 +85,10 @@ export async function showDuelResult({ players, entries, result, rival, side, so
       friend || i === side ? el("span", names[character]) : null]),
     el("b.sv-dr-name", { class: [...name].length >= 10 && "long" }, [el("bdi", name)]),
   ]));
+  // 画像を待たずに開票を始める。片方でも読めなければ二人とも元の絵を保つ。
+  const portraits = winner === null ? [] : players.map((p, i) => reaction(p.character, i === winner, i));
+  const ready = portraits.length && portraits.every(img => img?.decode)
+    && Promise.all(portraits.map(img => img.decode())).then(() => true, () => false);
   const title = el("h1", { "aria-live": "polite", text: "開票" });
   const slips = rival.judges.map(guest => el("li", [
     el("img", { src: judgePortrait(guest), alt: "" }),
@@ -150,6 +177,9 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     if (fast) screen.classList.add("is-fast");
     while (count < votes.length) reveal();
     if (winner !== null) faces[winner].classList.add("is-winner");
+    if (ready) ready.then(ok => {
+      if (ok && screen.isConnected) portraits.forEach((img, i) => faces[i].querySelector(".vd-fighter").replaceWith(img));
+    });
     title.textContent = winner === null ? "引き分け" : winner === side ? "勝利" : "敗北";
     title.classList.add("is-done", winner === null ? "is-draw" : winner === side ? "is-win" : "is-loss");
     skip.hidden = true;

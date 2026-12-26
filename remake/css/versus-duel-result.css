@@ -31,6 +31,13 @@
   background: var(--menu-mark), var(--color);
 }
 .sv-dr-face .sv-cast { --head: min(112cqw,86cqh); --at-x: 50%; --at-y: 40%; }
+.sv-dr-face .sv-dr-reaction {
+  --head: min(94cqw,73cqh);
+  --at-y: 41%;
+  filter: drop-shadow(2px 1px 0 var(--base));
+}
+.sv-dr-player[data-seat="0"] .sv-dr-reaction { --at-x: 53%; }
+.sv-dr-player[data-seat="1"] .sv-dr-reaction { --at-x: 47%; }
 .sv-dr-face > div {
   position: absolute;
   bottom: 1%;
@@ -319,6 +326,8 @@
   .sv-dr-blend .shop-product-art { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .sv-duel-result:not(.is-fast) .sv-dr-reaction { animation: sv-dr-turn .23s ease-out; }
+  @keyframes sv-dr-turn { from { scale: 1.14; } }
   .sv-duel-result:not(.is-fast):has(h1:not(.is-done)) .sv-dr-votes li:not([data-seat="null"]) > b { animation: sv-dr-seal .22s ease-out; }
   .sv-duel-result:not(.is-fast) .sv-dr-player.is-winner .sv-dr-face::before {
     content: "";
