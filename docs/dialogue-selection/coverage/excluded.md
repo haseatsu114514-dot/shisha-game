@@ -2,7 +2,7 @@
 
 [カバー表](../COVERAGE.md)
 
-一覧作成時に拾った項目のうち、内部例外、旧仕様、重複表示など 125 項目。
+一覧作成時に拾った項目のうち、内部例外、旧仕様、重複表示など 126 項目。
 
 | ファイル | 識別子 | 確認内容 |
 | --- | --- | --- |
@@ -61,7 +61,7 @@
 | `remake/js/chapters/departure-prep.js` | `loadDepartureTalks` | 開発者向けの警告は非表示のため除外。 |
 | `remake/js/chapters/tokyo-mukai.js` | `MUKAI_ORDERS` | 旧二択注文の定数。互換用のデータで現行の店番ゲームでは非表示のため除外。 |
 | `remake/js/core/audio.js` | `audio` | 音声・引き継ぎ・台本読込の内部用記述とエラーは画面に出ないため除外。 |
-| `remake/js/core/carry.js` | `carry` | 音声・引き継ぎ・台本読込の内部用記述とエラーは画面に出ないため除外。 |
+| `remake/js/core/carry.js` | `carry` | 周回引き継ぎ対象を記す内部コメント用データ。新しい消費アイテムと効果を持ち越す。 |
 | `remake/js/core/chapter-data.js` | `chapter-data` | 音声・引き継ぎ・台本読込の内部用記述とエラーは画面に出ないため除外。 |
 | `remake/js/core/growth-board-layout.js` | `growth-board-layout` | 盤の座標や要所の不一致は検証用のエラー。通常画面の文言から除外。 |
 | `remake/js/core/growth-board.js` | `growth-board` | 現行はレベル制に固定。旧盤の重複表示と章冒頭の組み直し通知は本編に出ないため除外。 |
@@ -87,13 +87,13 @@
 | `remake/js/daily/growth-fx.js` | `growth-fx` | 旧盤。growth-mode.jsで本編は常にレベル制のため表示なし。旧セーブ比較用。 |
 | `remake/js/daily/hud.js` | `announceGrowth` | 旧盤専用の火種通知。レベル制は別経路で表示。 |
 | `remake/js/daily/kuji.js` | `previewReveal` | 演出プレビュー用の分岐。 |
-| `remake/js/daily/menu.js` | `boardShortcut` | 心得の盤への旧導線。現在のレベル制では表示なし。 |
-| `remake/js/daily/menu.js` | `statusTab` | 旧版の育成表示。本編はlevelStatusのため表示なし。 |
-| `remake/js/daily/menu.js` | `growthCards` | 旧版の育成カード。レベル制では表示なし。 |
+| `remake/js/daily/menu.js` | `boardShortcut` | レベル制では表示しない旧盤のショートカット。 |
+| `remake/js/daily/menu.js` | `statusTab` | レベル制では使用しない旧盤の能力紹介。 |
+| `remake/js/daily/menu.js` | `growthCards` | レベル制では表示しない旧盤の育成カード。 |
 | `remake/js/daily/reel.js` | `LEGACY_REWARD_GUIDE` | 旧版の報酬案内。本編では表示なし。 |
 | `remake/js/daily/reel.js` | `force` | 検査向けの強制呼び出し。通常時は表示なし。 |
 | `remake/js/daily/status.js` | `boardMeTab` | 旧盤の表示。レベル制では表示なし。 |
-| `remake/js/daily/tonari-floor-view.js` | `recipeNode` | ミックス名の区切り文字「・」のみ。注文画面に含める。 |
+| `remake/js/daily/tonari-floor-view.js` | `recipeNode` | 店番の来店・接客・注文・営業結果と、営業時間、雨・気温・季節の条件を確認。 |
 | `remake/js/looks/index.js` | `index` | コンソール専用。 |
 | `remake/js/looks/vertical/board.js` | `board` | 既定レベル制で旧盤は非表示。 |
 | `remake/js/looks/vertical/hose-preview.js` | `hose-preview` | 絵の色指定のみ。 |
@@ -101,7 +101,7 @@
 | `remake/js/looks/vertical/rig-preview.js` | `rig-preview` | 絵の色指定のみ。 |
 | `remake/js/looks/vertical/tong-preview.js` | `tong-preview` | 絵の色指定のみ。 |
 | `remake/js/minigames/axe-pull-model.js` | `axe-pull-model` | 試作の例外メッセージのみ。 |
-| `remake/js/minigames/ichidai-blend.js` | `ichidai-blend` | 内部の系統指定と配札の例外のみ。 |
+| `remake/js/minigames/ichidai-blend.js` | `ichidai-blend` | 「清涼」は練習時の初回注文として表示。「デッキにない初期札」は内部エラーで、表示文から除外。 |
 | `remake/js/minigames/ichidai-data.js` | `ichidai-data` | 旧内部データ。七口版の台詞の判定にカードIDは残るが、解説の表示なし。 |
 | `remake/js/minigames/ichidai-rules.js` | `ichidai-rules` | 現行対戦から使われない旧ルールの内部ログ。 |
 | `remake/js/minigames/minigame-styles.js` | `minigame-styles` | スタイル取得の内部例外。 |
@@ -131,3 +131,4 @@
 | `remake/css/bundle-trpg.css` | `bundle-trpg` | 結合版CSSにも同文が出力される。元の表示側で集計。 |
 | `remake/css/bundle-ui.css` | `bundle-ui` | 結合版CSSにも同文が出力される。元の表示側で集計。 |
 | `remake/css/continue-encore.css` | `continue-encore` | 旧コンティニュー演出の試作。 |
+| `remake/js/versus/duel-room.js` | `duel-room` | POST は通信方式。通信エラーの識別子は画面へ直出しせず、duel.js の日本語に置き換わる。 |
