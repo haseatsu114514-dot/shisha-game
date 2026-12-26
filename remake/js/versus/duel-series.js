@@ -1,7 +1,7 @@
-// CPU戦と合言葉の部屋で共通の三本勝負。勝ち数は常に1P・2Pの席順。
+// CPU戦と合言葉の部屋で共通の三本勝負。勝ち数も得票も常に1P・2Pの席順。
 import { RIVALS } from "./rules.js";
 
-export const startingSeries = shopId => ({ wins: [0, 0], shops: [shopId] });
+export const startingSeries = shopId => ({ wins: [0, 0], shops: [shopId], rounds: [] });
 
 export function seriesWinner(series) {
   if (series?.wins[0] === 2) return 0;
@@ -9,19 +9,23 @@ export function seriesWinner(series) {
   return null;
 }
 
-export function scoreSeries(series, winner) {
+// 開票済みの店だけ記録する。見送りはどちらの票にも数えず、配合や名前は残さない。
+export function scoreSeries(series, { winner, votes }) {
+  if (winner === null) return { ...series, draw: true };
   const wins = [...series.wins];
-  if (winner !== null) wins[winner]++;
-  return { wins, shops: series.shops, ...(winner === null && { draw: true }) };
+  wins[winner]++;
+  const counts = [0, 0];
+  for (const { side } of votes) if (side !== null) counts[side]++;
+  return { wins, shops: series.shops, rounds: [...series.rounds, { winner, votes: counts }] };
 }
 
 // 引き分けは同じ店で取り直し。二勝後の再戦は直前の店だけを外し、一から始める。
 export function nextSeries(series, pickIndex) {
-  const { wins, shops } = series;
-  if (series.draw) return { wins, shops };
+  const { wins, shops, rounds } = series;
+  if (series.draw) return { wins, shops, rounds };
   const restart = seriesWinner(series) !== null;
   const used = restart ? shops.slice(-1) : shops;
   const choices = RIVALS.filter(r => !used.includes(r.id));
   const id = choices[pickIndex(choices.length)].id;
-  return restart ? startingSeries(id) : { wins, shops: [...shops, id] };
+  return restart ? startingSeries(id) : { wins, shops: [...shops, id], rounds };
 }

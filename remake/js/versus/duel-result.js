@@ -1,6 +1,7 @@
 // 一台勝負の開票。名札・票・一台の比較は常に同じ席順。両端末で同じ側に同じ色を出す。
 import { el } from "../core/util.js";
-import { DB } from "../core/data.js";
+import { DB, bgUrl } from "../core/data.js";
+import { characterCrest } from "../vn/intro-graphic.js";
 import { flavorPackageArt } from "../daily/shop-product-art.js";
 import { fighterArt } from "./cast.js";
 import { seriesWinner } from "./duel-series.js";
@@ -154,12 +155,36 @@ export function matchScore(series, pending = null) {
   return el("div.vd-score", { class: champion !== null && "decided", role: "status" }, [plate(0), el("b", label), plate(1)]);
 }
 
+// 一店ごとの票を両端に残し、左右の席と勝った店を結び付ける。
+function scorecard(series) {
+  return el("ol.sv-dr-record", { "aria-label": "3本勝負の戦績", hidden: true },
+    series.rounds.map(({ winner, votes }, i) => {
+      const shop = RIVALS.find(r => r.id === series.shops[i]);
+      const score = side => el("div", { dataset: { seat: side }, class: side === winner && "won" }, [
+        el("strong", String(votes[side])), "票",
+      ]);
+      const rank = "第" + (i + 1) + "戦";
+      return el("li", {
+        style: { "--order": i },
+        "aria-label": rank + "　" + shop.shop + "　" + votes[0] + "対" + votes[1] + "で" + seat(winner) + "の勝ち",
+      }, [
+        el("img", { src: bgUrl(shop.bg), alt: "" }),
+        score(0),
+        el("div.sv-dr-shop", [
+          el("img", { src: characterCrest(shop.id), alt: "" }), el("small", rank), el("b", shop.shop),
+        ]),
+        score(1),
+      ]);
+    }));
+}
+
 export async function showDuelResult({ players, entries, result, rival, side, sound, show, friend, series }) {
   const { votes, winner } = result;
   const totals = [0, 0];
+  const units = players.map(() => document.createTextNode("票"));
   const counts = players.map(() => el("strong", "0"));
   const faces = players.map(({ character, name }, i) => el("div.sv-dr-player", { dataset: { seat: i, self: String(i === side) } }, [
-    el("div.sv-dr-face", [fighterArt(character, i), el("div", [counts[i], "票"])]),
+    el("div.sv-dr-face", [fighterArt(character, i), el("div", [counts[i], units[i]])]),
     el("div.sv-dr-tag", [el("b", seat(i) + (i === side ? " あなた" : !friend ? " CPU" : " 相手")),
       friend || i === side ? el("span", names[character]) : null]),
     el("b.sv-dr-name", { class: [...name].length >= 10 && "long" }, [el("bdi", name)]),
@@ -177,15 +202,21 @@ export async function showDuelResult({ players, entries, result, rival, side, so
   const table = recipes(entries, players);
   const details = el("div.sv-dr-compare", { hidden: true, tabindex: "0" }, [table]);
   const skip = el("button.sv-go", { type: "button", text: "結果を見る", onclick: () => finish(true) });
-  // 開票箱、葉の箱、炭。選択中の札に合わせてインクの色を反転する。
+  // 旧版の部屋への復帰時、過去の得票がなければ通常の投票画面を使う。
+  const record = seriesWinner(series) !== null && series.rounds?.length === series.shops.length
+    ? scorecard(series) : null;
+  // 開票箱、葉の箱、炭、優勝杯。選択中の札に合わせてインクの色を反転する。
   const symbols = [
     "M3 12h5l-1-2H4L2 15h20l-2-5h-3l-1 2h4 M2 17h20v5H2z M7 6l8-4 3 6-4 5h-4z",
     "M3 5l9-3 9 3-9 3z M3 7l8 3v12l-8-3z M13 10l8-3v12l-8 3z",
     "M2 14h20l-4 7H6z M5 12L3 6l6-2 2 6z M13 10l2-7 6 2-2 7z",
+    "M5 2h14v2h4v4a6 6 0 0 1-6 6h-1l-2 2v3h4v3H6v-3h4v-3l-2-2H7a6 6 0 0 1-6-6V4h4zM5 6H3v2q0 3 3 4zm14 0-1 6q3-1 3-4V6z",
   ];
-  const views = el("div.sv-dr-views", { role: "group", "aria-label": "二人の一台を比べる", hidden: true },
-    ["投票", "配合", "工程"].map((text, i) => el("button", {
-      type: "button", "aria-pressed": String(i === 0), onclick: () => display(i),
+  const labels = ["投票", "配合", "工程"];
+  if (record) labels.push("戦績");
+  const views = el("div.sv-dr-views", { role: "group", "aria-label": record ? "最後の一台と戦績" : "二人の一台を比べる", hidden: true },
+    labels.map((text, i) => el("button", {
+      type: "button", "aria-pressed": String(i === 0), onclick: () => { sound("cursor"); display(i); },
     }, [el("span", { "aria-hidden": "true", html: `<svg viewBox="0 0 24 24"><path d="${symbols[i]}" fill="currentColor"/></svg>` }), text])));
   // 短い画面では、選択中の札をもう一度押して続きを読める。
   const more = el("small", { hidden: true });
@@ -200,10 +231,10 @@ export async function showDuelResult({ players, entries, result, rival, side, so
   observer?.observe(details);
   observer?.observe(table);
   function display(i) {
-    sound("cursor");
+    const comparing = i === 1 || i === 2;
     const button = views.children[i];
     if (button.getAttribute("aria-pressed") === "true") {
-      if (i !== 0 && !more.hidden) {
+      if (comparing && !more.hidden) {
         const step = details.clientHeight - table.tBodies[0].offsetHeight;
         // 最後の行が途中で切れても、次のページでその行を読み直せるように。
         const rows = table.tBodies[i].rows;
@@ -214,21 +245,32 @@ export async function showDuelResult({ players, entries, result, rival, side, so
       }
       return;
     }
-    if (i !== 0) button.append(more);
+    if (comparing) button.append(more);
     else more.remove();
     for (const [j, button] of [...views.children].entries()) button.setAttribute("aria-pressed", String(i === j));
     list.hidden = i !== 0;
-    details.hidden = i === 0;
+    details.hidden = !comparing;
+    if (record) {
+      const overall = i === 3;
+      // 通算と、最後の一台の票数・配合を同じ見出しにしない。
+      screen.querySelector(".vd-score > b").textContent = overall ? seat(winner) + " 総合勝利" : rival.shop;
+      record.hidden = !overall;
+      screen.classList.toggle("is-record", overall);
+      for (const [j, count] of counts.entries()) {
+        count.textContent = overall ? series.wins[j] : totals[j];
+        units[j].data = overall ? "勝" : "票";
+      }
+    }
     table.tBodies[1].hidden = i !== 1;
     table.tBodies[2].hidden = i !== 2;
-    screen.classList.toggle("is-comparing", i !== 0);
+    screen.classList.toggle("is-comparing", comparing);
     details.scrollTop = 0;
     track();
   }
   const footer = el("footer", { hidden: true });
   const strip = series && matchScore(series, winner);
   const screen = el("section.sv-duel-result", [
-    strip, el("header", [...faces, title]), list, details, skip, views, footer,
+    strip, el("header", [...faces, title]), list, details, record, skip, views, footer,
   ]);
   show(screen);
   skip.focus({ preventScroll: true });
@@ -269,7 +311,8 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     title.classList.add("is-done", winner === null ? "is-draw" : winner === side ? "is-win" : "is-loss");
     skip.hidden = true;
     views.hidden = footer.hidden = false;
-    views.firstElementChild.focus({ preventScroll: true });
+    if (record) display(3);
+    views.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
     sound("enter");
   }
   function tick() {

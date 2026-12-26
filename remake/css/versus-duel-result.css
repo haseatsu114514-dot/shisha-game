@@ -376,11 +376,150 @@
 
 #versus .sv-duel-result:has(> .vd-score) {
   position: relative;
-  --score-h: clamp(32px,5.1cqh,48px);
+  --score-h: max(5.1cqh, 29px / var(--sv-scale));
 }
 .sv-duel-result > .vd-score {
   position: absolute;
   inset: var(--sv-safe-t) 0 auto;
   height: var(--score-h);
+  font-size: max(3.9cqw,12px / var(--sv-scale));
 }
 #versus .sv-duel-result:has(.vd-score) footer .sv-go { font-size: max(16px, 4.8cqw); }
+
+/* 二本先取の決着。選手の横は通算の勝ち数、店の横はその一台に入った票。 */
+.sv-dr-record {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 4px;
+}
+.sv-dr-record li {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 24% 1fr 24%;
+  align-items: stretch;
+  overflow: hidden;
+  background: #190d2e;
+  box-shadow: 0 2px #180928;
+}
+.sv-dr-record li > img {
+  z-index: -1;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .73;
+}
+.sv-dr-shop {
+  display: grid;
+  grid-template-columns: 26% minmax(0,1fr);
+  padding-inline: 5.5% 3%;
+  align-content: center;
+  justify-content: center;
+  align-items: center;
+  gap: 2px 1.4cqw;
+  color: white;
+  text-shadow: 1px 2px #140722, 0 0 4px #140722;
+  text-align: left;
+  white-space: nowrap;
+  background: #20102785;
+}
+.sv-dr-shop img {
+  grid-area: 1 / 1 / 3;
+  width: 100%;
+  max-height: 7cqh;
+  filter: drop-shadow(1px 2px #100621);
+}
+.sv-dr-shop small { font: 900 3.6cqw/1.1 var(--font); color: var(--yellow); }
+.sv-dr-shop b { font: italic 900 4.15cqw/1 "DejaVu Sans", sans-serif; letter-spacing: -.04em; }
+.sv-dr-record [data-seat] {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  align-self: center;
+  color: white;
+  font: 900 4cqw/1 var(--font);
+  text-shadow: 1px 2px #160729;
+}
+.sv-dr-record [data-seat]::before {
+  content: "";
+  inset: -12cqh 0;
+  position: absolute;
+  z-index: -1;
+  background: #200e34c9;
+}
+.sv-dr-record [data-seat] strong {
+  font: italic 900 min(8.9cqw,5.3cqh)/1 "DejaVu Sans", sans-serif;
+  margin-right: .13em;
+}
+.sv-dr-record .won {
+  color: #211132;
+  text-shadow: 1px 2px #fffbdb88;
+  padding-top: 1em;
+}
+/* 記号を同じ側に付け、桃と黄の色差が分かりづらい場合も各店の勝者を示す。 */
+.sv-dr-record .won::after {
+  content: "WIN";
+  font: italic 900 .88em/1.1 "DejaVu Sans", sans-serif;
+  position: absolute;
+  top: -.06em;
+  padding-inline: .62em;
+  letter-spacing: .08em;
+  background: #211132;
+  color: white;
+  text-shadow: none;
+  clip-path: polygon(8% 0,100% 0,92% 100%,0 100%);
+}
+.sv-dr-record .won::before {
+  transform: skewX(-11deg);
+  inset-inline: -50% 4%;
+  background: var(--screentone),var(--color);
+  border-right: 3px solid white;
+}
+.sv-dr-record .won[data-seat="1"]::before {
+  transform: skewX(11deg);
+  inset-inline: 4% -50%;
+  border-left: 3px solid white;
+  border-right: 0;
+}
+@media (height <= 650px) {
+  :root[data-vs-size="normal"] .sv-dr-record .sv-dr-shop small { font-size: 4.35cqw; }
+  :root[data-vs-size="normal"] .sv-dr-record .won::after { font-size: 1em; }
+  :root[data-vs-size="normal"] .sv-duel-result .vd-score > span { gap: .21em; }
+}
+.sv-dr-record .won strong { font-size: min(10.6cqw,6.1cqh); }
+.sv-dr-record ~ .sv-dr-views { box-shadow: 0 -2px var(--base); }
+#versus .sv-dr-record ~ .sv-dr-views button { gap: .2em; font-size: max(4cqw,12px / var(--sv-scale)); letter-spacing: 0; }
+#versus .sv-dr-record ~ .sv-dr-views button:has(small:not([hidden])) {
+  flex-direction: column;
+  gap: 0;
+  line-height: 1.1;
+}
+.sv-dr-record ~ .sv-dr-views small { font-size: max(.76em,11px / var(--sv-scale)); }
+@media (height <= 624px) {
+  :root[data-vs-size="normal"] .sv-dr-record ~ .sv-dr-views button span { display: none; }
+}
+.sv-duel-result.is-record > .vd-score {
+  background: repeating-linear-gradient(0deg,#221133 0 2px,#311547 2px 4px);
+  border-bottom: 2px solid #ffcc62;
+}
+.sv-duel-result.is-record .vd-score > b {
+  position: relative;
+  padding: .2em .9em;
+  color: #2f1137;
+  font-size: 1.1em;
+  background: var(--yellow);
+  clip-path: polygon(4% 0, 96% 0, 100% 50%, 96% 100%, 4% 100%, 0 50%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sv-duel-result.is-record:not(.is-fast) .sv-dr-record li {
+    animation: sv-dr-shop .18s ease-out backwards;
+    animation-delay: calc(var(--order) * 85ms);
+  }
+  @keyframes sv-dr-shop { from { opacity: 0; translate: 0 -12px; } }
+}

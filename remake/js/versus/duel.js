@@ -428,7 +428,7 @@ async function cpuBattle(ui, { player, cpu, rival, skill, bestOf }) {
     const cpuEntry = makeCpuEntry(cpu.character, skill, rival);
     const entries = [await match(ui, { players, side, rival, series }), cpuEntry];
     const result = compareEntries(rival, ...entries, players);
-    if (series) series = scoreSeries(series, result.winner);
+    if (series) series = scoreSeries(series, result);
     if (await results(ui, { players, entries, result, rival, side, series, friend: false }) !== "rematch") return;
     if (series) {
       series = nextSeries(series, n => Math.floor(Math.random() * n));

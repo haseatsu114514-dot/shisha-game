@@ -111,10 +111,10 @@ test("三本勝負は同じ席で二勝先取。引き分けと通信の再送�
   const { post, tick } = await local(t);
   const host = await post("create", { ...player, bestOf: 3 });
   const guest = await post("join", { ...player, code: host.code, bestOf: 1 });
-  assert.deepEqual(host.series, { wins: [0, 0], shops: [player.shop] });
+  assert.deepEqual(host.series, { wins: [0, 0], shops: [player.shop], rounds: [] });
   assert.deepEqual(guest.series, host.series);
   let a = auth(host), b = auth(guest);
-  let shops = [player.shop];
+  let shops = [player.shop], rounds = [];
   async function play(winner, wins, champion = null) {
     assert.equal((await post("ready", b)).phase, "lobby");
     assert.equal((await post("ready", a)).phase, "countdown");
@@ -124,10 +124,12 @@ test("三本勝負は同じ席で二勝先取。引き分けと通信の再送�
     assert.equal(restored.players[1].submitted, true);
     assert.equal(restored.result, undefined);
     assert.deepEqual(restored.series.shops, shops);
+    assert.deepEqual(restored.series.rounds, rounds);
     const payload = { ...a, entry: winner === 1 ? failed : entry, series: { wins: [2, 0] } };
     const [result, retry] = await Promise.all([post("submit", payload), post("submit", payload)]);
     assert.equal(result.result.winner, winner);
-    assert.deepEqual(result.series, { wins, shops, ...(winner === null && { draw: true }) });
+    if (winner !== null) rounds.push({ winner, votes: winner ? [0, 3] : [3, 0] });
+    assert.deepEqual(result.series, { wins, shops, rounds, ...(winner === null && { draw: true }) });
     assert.equal(seriesWinner(result.series), champion);
     assert.deepEqual(retry.series, result.series);
     const other = await post("state", b);
@@ -142,12 +144,13 @@ test("三本勝負は同じ席で二勝先取。引き分けと通信の再送�
     if (champion !== null) {
       assert.notEqual(next.shop, shops.at(-1));
       shops = [next.shop];
+      rounds = [];
     } else if (winner !== null) {
       assert.ok(!shops.includes(next.shop));
       shops = [...shops, next.shop];
     }
     assert.equal(next.shop, shops.at(-1));
-    assert.deepEqual(next.series, { wins: champion === null ? wins : [0, 0], shops });
+    assert.deepEqual(next.series, { wins: champion === null ? wins : [0, 0], shops, rounds });
     assert.deepEqual((await post("submit", payload)).series, next.series);
     assert.deepEqual((await post("rematch", b)).series, next.series);
     a = auth(await post("state", a));
@@ -163,12 +166,14 @@ test("三本勝負は同じ席で二勝先取。引き分けと通信の再送�
 
 test("三本勝負の抽選は未使用店だけ。終了後は最初の店も再び候補になる", () => {
   const first = startingSeries("naru");
-  const second = nextSeries(scoreSeries(first, 0), n => n - 1);
-  const third = nextSeries(scoreSeries(second, 1), n => { assert.equal(n, 2); return 0; });
+  const win = winner => ({ winner, votes: [{ side: winner }, { side: null }, { side: winner }] });
+  const second = nextSeries(scoreSeries(first, win(0)), n => n - 1);
+  const third = nextSeries(scoreSeries(second, win(1)), n => { assert.equal(n, 2); return 0; });
   assert.equal(new Set(third.shops).size, 3);
-  assert.deepEqual(nextSeries(scoreSeries(third, null), assert.fail), third);
-  assert.deepEqual(nextSeries(scoreSeries(third, 0), n => { assert.equal(n, 3); return 0; }), first);
-  assert.deepEqual(first, { wins: [0, 0], shops: ["naru"] });
+  assert.deepEqual(nextSeries(scoreSeries(third, { winner: null }), assert.fail), third);
+  assert.deepEqual(nextSeries(scoreSeries(third, win(0)), n => { assert.equal(n, 3); return 0; }), first);
+  assert.deepEqual(first, { wins: [0, 0], shops: ["naru"], rounds: [] });
+  assert.deepEqual(third.rounds, [{ winner: 0, votes: [2, 0] }, { winner: 1, votes: [0, 2] }]);
   assert.deepEqual(third.wins, [1, 1]);
 });
 
