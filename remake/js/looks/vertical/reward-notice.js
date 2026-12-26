@@ -91,7 +91,7 @@ function masteryBand({ name, level, before, total, delta, packageArt }) {
       style: { "--i": i } }));
   return meterBand({
     art: packageArt(), name, title: level === total ? "FLAVOR MASTER!!" : "MASTERY UP!!",
-    label: delta > 0 ? `熟練度 +${delta}` : "熟練度アップ", meter: el("span.vt-ink-stars", stars),
+    label: delta > 0 ? `熟練度 +${delta}pt` : "熟練度アップ", meter: el("span.vt-ink-stars", stars),
   });
 }
 
@@ -124,7 +124,7 @@ export function playRewardCard(host, notice, { onEnd }) {
   const label = level
     ? `レベルアップ Lv.${notice.from} → Lv.${notice.to} ${notice.text || (notice.capped ? "火種は受け取り済み" : "")}`
     : minigame ? `${notice.text}　${minigamePoints(notice)}`
-    : `${notice.name} 熟練度アップ ${notice.delta > 0 ? "+" + notice.delta : ""} 星${notice.level} / ${notice.total}${special ? " 最大" : ""}`;
+    : `${notice.name} 熟練度アップ ${notice.delta > 0 ? "+" + notice.delta + "pt" : ""} 星${notice.level} / ${notice.total}${special ? " 最大" : ""}`;
   const card = el("div.vt-reward.vt-ink-card", {
     class: special ? "special" : "", role: "status", "aria-label": label,
     dataset: { test: `vt-${notice.kind}-reward`, kind: notice.kind },

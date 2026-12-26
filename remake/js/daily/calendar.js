@@ -435,7 +435,7 @@ async function day1Errands() {
       await modal({
         title: "スミさんから受け取った",
         body: el("div", [flavorPackageArt("lemon", 86), el("b", { text: lemon.short_name || lemon.name }),
-          f._errand_lemon_expensed ? el("p", { text: `1箱（${FLAVOR_BOX_GRAMS}g）` }) : null]),
+          f._errand_lemon_expensed ? el("p", { text: `仕入れた1箱（${FLAVOR_BOX_GRAMS}g）` }) : null]),
         options: [{ label: "閉じる", value: true, primary: true, test: "lemon-gift-close" }],
       });
       if (state !== owner) return;
