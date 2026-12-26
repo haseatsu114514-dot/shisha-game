@@ -7,10 +7,10 @@ import { newSession } from "../craft/session.js";
 import { makeToServing } from "../craft/practice.js";
 import { computeShisha, rivalCraftScore } from "../craft/score.js";
 import { evaluationOf } from "../craft/feedback.js";
-import { heatPreference } from "../craft/temperature-model.js";
 import { assistEffect } from "../craft/retry-assist-level.js";
 import { drawFeel, drawLabel, drawResistance } from "../craft/draw-feel.js";
 import { DRAW_LEVELS } from "../core/judge-preferences.js";
+import { MIX_LIMIT } from "./rules.js";
 import { versusRank } from "./rank.js";
 import { createOpponent } from "./opponent.js";
 import { createPartCall } from "./part-call.js";
@@ -32,14 +32,14 @@ export function retryTip(cs) {
 }
 
 // 水・詰め方・穴はそれぞれ吸い感を動かし、三つの合計が仕上がりになる。どれが正解とは言わず、今の合計と好きな人数だけを伝える。
-function coachFor(cs, { first, retry, final, judges }) {
+function coachFor(cs, { first, retry, judges }) {
   const fans = label => {
     const n = cs.drawWants[DRAW_LEVELS.indexOf(label)].length;
     if (n) return first ? `この吸い感が好きな審査員は${n}人です♪` : `この吸い感が好きな審査員は${n}人だ`;
     return first ? "この吸い感が好きな審査員はいませんね〜" : "この吸い感が好きな審査員はいないな";
   };
-  const mixTip = first ? "「審査員」で好みを見て、合わせますッ！"
-    : final ? "甘い派も刺激派も、うなずく一台にしよう" : "葉を選ぶ前に、審査員の好みを見ておこう";
+  const mixTip = first ? "数字は、その味が好きな審査員の人数ですッ！"
+    : "印の横の数字は、その味が好きな人数だ";
   function lesson(brief, instructions) {
     const lines = retry ? [[instructions[0][0], brief]] : instructions;
     const steps = lines.map(([target, say], i) => i === lines.length - 1 ? { target, say }
@@ -54,9 +54,9 @@ function coachFor(cs, { first, retry, final, judges }) {
       ["hold", first ? "「注ぐ」も「こぼす」も長押しですッ！ 離すと止まります" : "長押しで注ぐ。多ければ少しこぼそう"],
     ]),
     mix: lesson(mixTip, [
-      ["shelf", first ? "葉を押すと1g！ 名前の下の印が、味の種類ですよ〜♪" : "葉を押すと1g。名前の下の印が味の種類だ"],
-      ["selected", first ? "＋と−で、合計12gにしてくださいねッ！" : "＋と−で合計12gにしよう"],
-      ["shelf", first ? "「審査員」で好みを見て、好きな味を選びますッ！" : mixTip],
+      ["shelf", first ? "葉を押すと1g！ 箱の印が、味の種類ですよ〜♪" : "葉を押すと1g。箱の印が味の種類だ"],
+      [() => judges.button, mixTip],
+      ["selected", first ? `最大${MIX_LIMIT}種類！ ＋と−で合計12gですッ！` : `${MIX_LIMIT}種類まで。＋と−で合計12gにしよう`],
     ]),
     pack: lesson(first ? "水と詰め方と穴、三つの合わせ技ですッ！" : "吸い感は、水・詰め方・穴の合わせ技だ", [
       ["bowl", first ? "葉を入れる器のことを、ハガルって言うんですッ！" : "ハガルに葉を詰めよう"],
@@ -91,14 +91,9 @@ function coachFor(cs, { first, retry, final, judges }) {
     hint(id, step) {
       if (id === "mix" && step?.rule?.total > 0) {
         const left = step.rule.minimum - step.rule.total;
-        if (left > 0) return first ? `あと${left}gで決定できますッ！` : null;
-        if (first) return "ぴったり12g！ 「決定」ですッ！";
-        // 2段の棚でもはかりを隠さないよう、本編と同じ温度の目安を短く伝える。
-        if (step.bands?.delicateShare > 0) return "低めで出すと香りが伸びるぞ";
-        const pref = heatPreference(step.bands?.t);
-        if (pref === "高温") return "緑の帯は高め。先に熱を入れよう";
-        if (pref === "低温") return "緑の帯は低め。温めすぎに注意だ";
-        return "緑の帯は中ほど。一口ずつ合わせよう";
+        if (left > 0 && step.rule.atLimit) return first ? `${MIX_LIMIT}種類ですッ！ 入れ替えは−で0gに♪` : `${MIX_LIMIT}種類まで。入れ替えは−で0gにしよう`;
+        if (left > 0) return first ? `あと${left}gで決定できますッ！` : `あと${left}g。葉を足そう`;
+        return first ? "ぴったり12g！ 「決定」ですッ！" : "12gぴったり。この配合でいこう";
       }
       if (id === "pack" && step?.selected) {
         const now = drawLabel(drawResistance({ ...cs, pack: step.selected.value, holes: null }));
@@ -146,11 +141,11 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
     practiceKind: "versus", audienceIds: [], stage,
     retryAssist: assistLevel > 0, retryAssistLevel: assistLevel,
     previewDuel: !final, previewCup: final,
-    orderFlavorIds: [...flavorIds],
+    orderFlavorIds: [...flavorIds], mixLimit: MIX_LIMIT,
     rankModel: versusRank(craft => computeShisha(craft).craftQuality),
     drawWants: DRAW_LEVELS.map(feel => rival.judges.filter(guest => guest.feel === feel).map(({ id }) => id)),
   });
-  Object.assign(cs, coachFor(cs, { first, retry, final, judges }));
+  Object.assign(cs, coachFor(cs, { first, retry, judges }));
   // 縦の作業台（looks/vertical/craft.js）が、上段とパートの見出しとして差し込む。
   const opponent = cs.opponent = createOpponent(rival, again, judges.button);
   const partCall = cs.partCall = createPartCall();

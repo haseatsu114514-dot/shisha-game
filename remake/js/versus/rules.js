@@ -6,6 +6,7 @@ import { RETRY_ASSIST_MAX_LEVEL, retryAssistLevelFor } from "../craft/retry-assi
 import { DRAW_LEVELS } from "../core/judge-preferences.js";
 import { GENRES } from "../core/flavor-genres.js";
 
+export const MIX_LIMIT = 6;
 export const FLAVORS = {
   blueberry: "ブルーベリー", lemon: "レモン", peach: "ピーチ",
   cola: "コーラ", rose: "ローズ", chocolate: "チョコレート",
