@@ -1956,12 +1956,12 @@ function introIllustration(bonus, expMode) {
     return el("div.ri-flow", [
       step(el("span.ri-heart", { "aria-hidden": "true", text: "♥" }), "体力を使う"),
       step(el("div.ri-roll", ["bell", "cherry", "replay"].map(symbol)), "自動で回転"),
-      step(el("strong", expMode ? "EXP" : "能力"), "当たると獲得"),
+      step(el("strong", expMode ? "経験値" : "能力"), "当たると獲得"),
     ]);
   }
   return el("div.ri-examples", GUIDE.filter(g => g.head === "BIG" || g.head === "REG").map(g =>
     el("div.ri-example", { role: "img", "aria-label": g.head + " " + g.body }, [
-      el("b", g.head), el("div.ri-roll", g.art.map(symbol)),
+      el("b", expMode ? g.head + (g.head === "BIG" ? "（大）" : "（小）") : g.head), el("div.ri-roll", g.art.map(symbol)),
     ])));
 }
 let installation = null;
@@ -2047,15 +2047,15 @@ function showIntro({ review = false } = {}) {
       const bonus = i === 1;
       panel.classList.toggle("is-bonus", bonus);
       steps.textContent = bonus ? "02 / 02" : "01 / 02";
-      title.textContent = bonus ? "ポワッと光ったら当たり！" : "自由行動のあとに自動で回転！";
+      title.textContent = bonus ? "ポワッと光ったら当たり！" : "体力を使う自由行動のあとに自動で回転！";
       text.textContent = bonus
         ? "体がポワッとオレンジに光ったらボーナス！ 点滅しても当たりだよ。"
         : review ? "ボクはココタン！ 体力を使って行動したら、あとはボクにまかせてね！"
           : "ボクはココタン！ C.STATION公式アプリ『ポワッとココタン』、インストール完了〜！";
       diagram.replaceChildren(introIllustration(bonus, expMode));
       tip.replaceChildren(...(bonus
-        ? [expMode ? "ベルやチェリーでも経験値がもらえるよ！" : "ハズレでも能力は少し伸びるよ！", "記録はメニューの「スロノート」へ！"]
-        : ["止めるのもボクにおまかせ。見ててね！"]).map(line => el("div", line)));
+        ? [expMode ? "ベルが3つ揃うか、左にチェリーで経験値！" : "ハズレでも能力は少し伸びるよ！", "記録はメニューの「スロノート」へ！"]
+        : ["追加の体力は不要。止めるのもボクにおまかせ！"]).map(line => el("div", line)));
       const trial = owner.flags._pakki_first_spin_pending && !owner.reel.count && !owner.reel.pending.length;
       next.textContent = !bonus ? "次へ" : review ? "ノートへ戻る" : trial ? "体力を使わずに1回まわす" : "説明を閉じる";
     };
