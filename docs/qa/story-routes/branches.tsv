@@ -144,8 +144,8 @@ ch1_day5_sumi_story	main	15	choice	0	hand_ask	{"id":"day5_hand"}
 ch1_day5_sumi_story	main	15	choice	1	hand_silent	{"id":"day5_hand"}
 ch1_day5_sumi_story	main	51	condition	T	rest_after_tournament	{"condition_type":"flag","flag":"_rest_after_tournament"}
 ch1_day5_sumi_story	main	51	condition	F	rest_before_tournament	{"condition_type":"flag","flag":"_rest_after_tournament"}
-ch1_day7_last_night	main	17	choice	0	eve_practice_menu	{"id":"night_before_category"}
-ch1_day7_last_night	main	17	choice	1	eve_other_menu	{"id":"night_before_category"}
+ch1_day7_last_night	main	18	choice	0	eve_practice_menu	{"id":"night_before_category"}
+ch1_day7_last_night	main	18	choice	1	eve_other_menu	{"id":"night_before_category"}
 ch1_day7_last_night	eve_practice_menu	0	choice	0	practice	{"id":"night_before_choice"}
 ch1_day7_last_night	eve_practice_menu	0	choice	1	drill	{"id":"night_before_choice"}
 ch1_day7_last_night	eve_other_menu	0	choice	0	talk_sumi	{"id":"night_before_choice"}
