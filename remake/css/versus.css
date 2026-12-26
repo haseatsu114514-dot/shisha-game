@@ -1262,7 +1262,10 @@ html, body { overscroll-behavior: none; }
 .sv-report {
   width: min(96cqw, 96vw);
   max-width: none;
-  max-height: calc(var(--sv-height) - max(env(safe-area-inset-top), 2cqh) - max(env(safe-area-inset-bottom), 2cqh));
+  --safe-top: max(env(safe-area-inset-top), 2cqh);
+  --safe-bottom: max(env(safe-area-inset-bottom), 2cqh);
+  inset: var(--safe-top) 0 calc(100dvh - var(--sv-height) + var(--safe-bottom));
+  max-height: calc(var(--sv-height) - var(--safe-top) - var(--safe-bottom));
   padding: 0 2.6cqw 2.6cqw;
   border: .7cqw solid var(--paper);
   background: var(--violet);
@@ -1335,6 +1338,31 @@ html, body { overscroll-behavior: none; }
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
+.sv-report-actions {
+  display: flex;
+  flex: none;
+  gap: 1cqw;
+}
+#versus .sv-report-actions .sv-more {
+  flex: none;
+  width: 38%;
+  background: var(--yellow);
+  color: var(--night);
+  clip-path: var(--menu-cut);
+  font: 900 max(14px, 4cqw)/1.35 var(--font);
+}
+#versus .sv-report-actions .sv-more[hidden] { display: none; }
+.sv-more::after {
+  content: "";
+  display: inline-block;
+  margin: 0 0 .2em .5em;
+  width: .45em;
+  height: .45em;
+  border: solid;
+  border-width: 0 3px 3px 0;
+  rotate: 45deg;
+}
+.sv-more[data-end="true"]::after { rotate: 225deg; margin-bottom: 0; }
 .sv-report li {
   text-align: left;
   display: grid;

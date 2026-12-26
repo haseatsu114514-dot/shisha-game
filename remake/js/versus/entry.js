@@ -547,7 +547,26 @@ function scorePanel(rival, match, game, reviewing, voice) {
         el("strong", pick === FINAL.id ? "博士に1票" : verdict),
         el("p", [vote.line, marksOf(vote)]),
       ])));
+    // 全員が入らない高さだけ、読めていない最初の一票へ進むボタンを出す。
+    const jump = action("", () => {
+      const edge = list.getBoundingClientRect().bottom;
+      const next = [...list.children].find(row => row.getBoundingClientRect().bottom > edge + 1);
+      const distance = next && next.getBoundingClientRect().top - list.getBoundingClientRect().top;
+      if (next) list.scrollTop += distance > 1 ? distance : list.clientHeight;
+      else list.scrollTop = 0;
+    }, "sv-more");
+    function fit() {
+      const clipped = list.scrollHeight > list.clientHeight + 1;
+      jump.hidden = !clipped;
+      list.tabIndex = clipped ? 0 : -1;
+      const end = list.scrollHeight - list.clientHeight - list.scrollTop <= 1;
+      if (jump.dataset.end === String(end)) return;
+      jump.dataset.end = String(end);
+      jump.textContent = end ? "先頭へ" : "続き";
+    }
+    const observer = typeof ResizeObserver !== "undefined" && new ResizeObserver(fit);
     const report = el("dialog.sv-report", { "aria-label": "投票の内訳", onclose: () => {
+      if (observer) observer.disconnect();
       report.remove();
       panel.focus({ preventScroll: true });
       reviewing(false);
@@ -559,10 +578,16 @@ function scorePanel(rival, match, game, reviewing, voice) {
       runoff && el("p.sv-runoff", [
         "決選ルーレット", el("b", (match.won ? "はじめ" : rival.name) + "の勝ち"),
       ]),
-      list, action("結果に戻る", () => report.close(), "sv-back"),
+      list, el("div.sv-report-actions", [action("結果に戻る", () => report.close(), "sv-back"), jump]),
     ]);
     panel.parentElement.append(report);
     report.showModal();
+    list.onscroll = fit;
+    if (observer) {
+      observer.observe(list);
+      for (const row of list.children) observer.observe(row);
+    }
+    fit();
     reviewing(true);
   }
   return panel;
