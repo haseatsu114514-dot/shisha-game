@@ -32,7 +32,7 @@ export function attackPhase(rival, t) {
   return elapsed < -EPSILON || elapsed >= ATTACK_LENGTH - EPSILON ? null : Math.max(0, elapsed / ATTACK_LENGTH);
 }
 
-export function createRace(level = 1, seed = 1, { id: cup = "practice", length = LENGTH } = {}) {
+export function createRace(level = 1, seed = 1, { id: cup = "practice", length = LENGTH, skill = null } = {}) {
   // 調子の抽選で声掛けの乱数列を変えない。
   const draw = { seed: Math.imul(seed, 0x9e3779b1) };
   const rivals = profiles.map((profile, i) => ({
@@ -66,6 +66,8 @@ export function createRace(level = 1, seed = 1, { id: cup = "practice", length =
     boosting: false,
     exhausted: false,
     surge: 0,
+    skill,
+    skillUsed: false,
     cue: { at: 2, lead: 1.35 },
     perfect: 0,
     good: 0,
@@ -222,6 +224,14 @@ export function pilotInput(s, pilot) {
   else whip(s, s.duel && s.t - s.duel.start > 0.25 && s.stamina > (s.held ? reserve : reserve + 10));
 }
 
+function activateSkill(s, id) {
+  if (s.skillUsed || s.skill !== id) return;
+  s.skillUsed = true;
+  if (id === "breath") recover(s, 12, "skill");
+  else s.surge += id === "grit" ? 3.2 : 2.4;
+  s.events.push("skill");
+}
+
 function stamina(s, dt) {
   s.boosting = s.held && !s.exhausted;
   if (s.boosting) {
@@ -324,6 +334,7 @@ function duel(s) {
   } else {
     s.duelLosses++;
     s.events.push("lose");
+    activateSkill(s, "grit");
   }
   s.lastDuelId = r.id;
   s.duel = null;
@@ -357,6 +368,7 @@ function standings(s) {
 export function step(s, dt) {
   if (s.done || !(dt > 0)) return;
   stamina(s, dt);
+  if (s.stamina <= 20) activateSkill(s, "breath");
   const boost = s.boosting ? (s.final ? 4.9 : 3.6) : 0;
   // 残り20からは足が重くなる。使い切ると30まで回復するのを待つ。
   const fatigue = Math.max(0, 20 - s.stamina) * 0.11;
@@ -417,6 +429,7 @@ export function step(s, dt) {
   if (!s.final && s.distance >= s.length - s.finalFrom) {
     s.final = true;
     s.events.push("final");
+    activateSkill(s, "wind");
   }
   if (s.cue) {
     // ゴール直前、輪が重なる前に走り抜けてしまう合図は出さない。

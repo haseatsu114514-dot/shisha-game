@@ -14,7 +14,7 @@ import { NODES, BOARD_TOTAL_COST } from "./growth-board-layout.js";
 const GROUP_KEYS = {
   stats: ["stats", "statXp", "growth"],
   money: ["money"],
-  items: ["owned", "equip", "goods", "kuji", "kujiTickets", "reel", "trpg", "flavorStock", "coalStock", "keepsakes", "ramuneStock"],
+  items: ["owned", "equip", "goods", "kuji", "kujiTickets", "reel", "trpg", "flavorStock", "coalStock", "keepsakes", "ramuneStock", "consumableEffects"],
   knowledge: ["flavors", "flavorMastery", "flavorLessons", "ownRecipes", "best"],
 };
 

@@ -1,0 +1,686 @@
+/* 一台勝負。投票札・得票と比較表を同じ席の色で結ぶ。 */
+#versus .sv-duel-result {
+  --one: #ff83ac;
+  --two: #ffdb5d;
+  --base: #211133;
+  --space: clamp(3px,1.1cqh,12px);
+  padding: calc(var(--sv-safe-t) + var(--score-h, 0px)) 3cqw max(var(--sv-safe-b),var(--space));
+  gap: var(--space);
+  display: grid;
+  grid-template: minmax(0,1fr) minmax(132px,33cqh) max(var(--tap),6cqh) max(var(--tap),7cqh) / 100%;
+  background: var(--screentone), var(--burst);
+}
+#versus .sv-duel-result [hidden] { display: none; }
+.sv-duel-result [data-seat="0"] { --color: var(--one); }
+.sv-duel-result [data-seat="1"] { --color: var(--two); }
+.sv-duel-result [data-seat="null"] { --color: #d1c4ee; }
+.sv-duel-result header {
+  position: relative;
+  margin-inline: -3cqw;
+  display: grid;
+  grid-template: minmax(0,1fr) auto auto / 1fr 1fr;
+  column-gap: 2px;
+  background: var(--base);
+  box-shadow: 0 2px var(--base);
+}
+.sv-dr-player { display: grid; grid-row: 1 / -1; grid-template-rows: minmax(0,1fr) auto auto; grid-template-rows: subgrid; min-width: 0; }
+.sv-dr-face {
+  container: dr-face / size;
+  overflow: hidden;
+  position: relative;
+  background: var(--menu-mark), var(--color);
+}
+.sv-dr-face .sv-cast { --head: min(112cqw,86cqh); --at-x: 50%; --at-y: 40%; }
+.sv-dr-face .sv-dr-reaction {
+  --head: min(94cqw,73cqh);
+  --at-y: 41%;
+  filter: drop-shadow(2px 1px 0 var(--base));
+}
+.sv-dr-player[data-seat="0"] .sv-dr-reaction { --at-x: 53%; }
+.sv-dr-player[data-seat="1"] .sv-dr-reaction { --at-x: 47%; }
+.sv-dr-face > div {
+  position: absolute;
+  bottom: 1%;
+  left: 4%;
+  font: italic 900 max(12px,min(12cqw,14cqh))/1 var(--font);
+  color: var(--color);
+  paint-order: stroke fill;
+  -webkit-text-stroke: .28em var(--base);
+}
+.sv-dr-player[data-seat="1"] .sv-dr-face > div { left: auto; right: 4%; }
+.sv-dr-face strong { display: inline-block; transform-origin: 50% 92%; font-size: max(17px,min(39cqw,52cqh)); -webkit-text-stroke: .12em var(--base); }
+.sv-dr-tag {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  line-height: 1.45;
+  background: var(--color);
+  font-size: max(12px,3.6cqw);
+  color: var(--base);
+}
+.sv-dr-tag b { padding: 0 .75em 0 .36em; font-style: italic; white-space: nowrap; }
+.sv-dr-player[data-self="true"] .sv-dr-tag b {
+  background: var(--base);
+  color: white;
+  clip-path: polygon(0 0,100% 0,90% 100%,0 100%);
+}
+.sv-dr-player[data-self="true"] .sv-dr-name { color: var(--base); background: var(--color); }
+.sv-dr-tag span { white-space: nowrap; }
+.sv-dr-name {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  font-size: clamp(14px,5cqw,24px);
+  line-height: 1.14;
+  padding: .23em 1cqw;
+  align-content: center;
+}
+.sv-dr-name.long { font-size: clamp(12px,4.55cqw,22px); letter-spacing: -.035em; }
+.sv-duel-result h1 {
+  position: absolute;
+  grid-area: 1 / 1 / 2 / -1;
+  bottom: 7%;
+  justify-self: center;
+  font: 900 min(14cqw,8cqh)/1.1 "Suien Title", var(--font);
+  transform: rotate(-7deg) skewX(-9deg);
+  color: var(--yellow);
+  paint-order: stroke fill;
+  -webkit-text-stroke: .15em var(--base);
+  text-shadow: .05em .06em #d20a4a, .1em .12em var(--base);
+}
+.sv-duel-result h1.is-draw { font-size: min(11cqw,6cqh); }
+.sv-duel-result h1.is-loss { color: white; text-shadow: .05em .06em #7137b4, .1em .12em var(--base); }
+.sv-dr-player.is-winner .sv-dr-face { background: var(--menu-mark), repeating-conic-gradient(at 47% 42%,#fff7 0deg 9deg,transparent 9deg 17deg), var(--color); }
+.sv-dr-player.is-winner .sv-dr-face::after {
+  content: "WIN";
+  position: absolute;
+  top: 0;
+  left: 0;
+  font: italic 900 max(12px,10cqw)/1.25 var(--font);
+  padding-inline: .4em .7em;
+  background: var(--base);
+  color: var(--color);
+  clip-path: polygon(0 0,100% 0,86% 100%,0 100%);
+}
+.sv-dr-player.is-winner[data-seat="1"] .sv-dr-face::after {
+  left: auto;
+  right: 0;
+  clip-path: polygon(14% 0,100% 0,100% 100%,0 100%);
+  padding-inline: .7em .4em;
+}
+.sv-dr-votes {
+  list-style: none;
+  display: grid;
+  grid-template-rows: repeat(3,minmax(0,1fr));
+  grid-template-columns: minmax(0,1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  color: var(--base);
+}
+/* 札の中央にはいつも同じ順で常連と投票理由を置く。票の色と位置を上の両席に合わせる。 */
+.sv-dr-votes li {
+  --wing: 17cqw;
+  overflow: clip;
+  display: grid;
+  grid-template: 1fr 1.25fr / var(--wing) min(14cqw,7.5cqh) minmax(0,1fr) var(--wing);
+  column-gap: 1.4cqw;
+  align-items: center;
+  background: var(--paper);
+  box-shadow: 0 2px var(--base);
+  font-size: max(12px / var(--sv-scale),3.55cqw);
+  line-height: 1.3;
+  text-align: left;
+}
+.sv-dr-votes img { grid-area: 1 / 2 / -1; width: 100%; max-height: 100%; object-fit: contain; }
+.sv-dr-votes span { grid-area: 1 / 3; color: #61329f; white-space: nowrap; align-self: end; }
+.sv-dr-votes span b { font-weight: 700; margin-left: .45em; }
+.sv-dr-votes strong { grid-area: 2 / 3; font-size: max(13px / var(--sv-scale),4.4cqw); line-height: 1.4; align-self: start; }
+/* 紫のインクが決め手、桃・黄の帯が投票先。開票の前にはどちらも出さない。 */
+.sv-dr-votes i {
+  grid-area: 1 / 1 / -1;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  font: 900 max(12px / var(--sv-scale),3.45cqw)/1.15 var(--font);
+  color: #6238a1;
+  white-space: nowrap;
+}
+.sv-dr-votes i svg { display: block; width: min(7.5cqw,3.8cqh); }
+.sv-dr-votes li[data-seat="0"] > i { grid-column: 4; }
+.sv-dr-votes li:not([data-seat])::after { content: "…"; grid-area: 2 / 3; align-self: start; }
+.sv-dr-votes li > b {
+  grid-area: 1 / 4 / -1;
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+  font: italic 900 max(18px,min(7.6cqw,4cqh))/1.14 var(--font);
+  padding-left: 11%;
+  color: var(--base);
+  text-align: center;
+  background: radial-gradient(#36156721 1px,transparent 1.4px) 0 0 / 5px 5px,var(--color);
+  clip-path: polygon(22% 0,100% 0,100% 100%,0 100%);
+}
+.sv-dr-votes li[data-seat="0"] > b {
+  --from: -100%;
+  grid-column: 1;
+  padding: 0 11% 0 0;
+  clip-path: polygon(0 0,100% 0,78% 100%,0 100%);
+}
+.sv-dr-votes em {
+  justify-self: center;
+  padding-inline: .26em;
+  color: var(--color);
+  background: var(--base);
+  font: italic 900 max(12px,3.6cqw)/1.2 var(--font);
+  clip-path: polygon(8% 0,100% 0,92% 100%,0 100%);
+}
+.sv-dr-votes li[data-seat="null"] {
+  background: #eee9f6;
+  color: #4f405f;
+  grid-template-columns: 2cqw min(14cqw,7.5cqh) minmax(0,1fr) var(--wing);
+}
+.sv-dr-votes li[data-seat="null"] > span { margin-left: 4em; }
+.sv-dr-votes li[data-seat="null"] > i { grid-column: 4; color: #64547d; }
+.sv-dr-votes li[data-seat="null"] > i svg { width: min(6.5cqw,3.2cqh); }
+.sv-dr-votes li[data-seat="null"] > b {
+  grid-area: 1 / 3;
+  align-self: end;
+  justify-self: start;
+  padding: 0 .3em;
+  clip-path: none;
+  font: inherit;
+  color: white;
+  background: #64547d;
+}
+/* 特別席では氏名の右に数字を詰めず、両端を得点に使う。 */
+.sv-dr-votes .sv-dr-mark {
+  grid-area: 1 / 1 / -1;
+  text-align: center;
+  color: #674d84;
+}
+.sv-dr-votes .sv-dr-mark[data-seat="1"] { grid-column: 4; }
+.sv-dr-votes .is-scored small {
+  display: block;
+  font: 900 max(12px / var(--sv-scale),3.65cqw)/1.25 var(--font);
+  letter-spacing: -.04em;
+}
+.sv-dr-votes li.is-scored[data-seat="null"] { grid-template-columns: var(--wing) min(14cqw,7.5cqh) minmax(0,1fr) var(--wing); }
+.sv-dr-votes .is-scored[data-seat="null"] span span { display: none; }
+.sv-dr-votes .is-scored[data-seat="null"] span b { margin: 0; }
+@media (height < 680px), (width < 310px) {
+  :root[data-vs-size="normal"] .sv-dr-votes li { column-gap: .85cqw; }
+  :root[data-vs-size="normal"] .sv-dr-votes li > span { letter-spacing: -.045em; }
+  :root[data-vs-size="normal"] .sv-dr-votes .is-scored:not([data-seat="null"]) > b {
+    padding-inline: 0;
+    clip-path: polygon(8% 0,100% 0,92% 100%,0 100%);
+  }
+  :root[data-vs-size="normal"] .sv-dr-votes .is-scored strong { letter-spacing: -.04em; }
+}
+.sv-dr-compare {
+  color: var(--base);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: 36px;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+  container: comparison / size;
+  font-size: max(12px / var(--sv-scale),3.85cqw);
+  background: var(--paper);
+}
+.sv-dr-compare table {
+  position: relative;
+  table-layout: fixed;
+  width: 100%;
+  height: 100%;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.sv-dr-compare :is(th,td) { padding: .16em .1em; line-height: 1.2; }
+.sv-dr-compare th { width: 38%; font-weight: 900; }
+.sv-dr-compare td {
+  --ink: #c41654;
+  --tint: #ffe7ed;
+  font-weight: 900;
+}
+.sv-dr-compare td:last-child { --ink: #b35a06; --tint: #fff1cf; }
+.sv-dr-compare table:has(.sv-dr-work:not([hidden])) th { width: 28%; }
+.sv-dr-compare table:has(.sv-dr-blend:not([hidden],.short)) th { width: 44%; }
+.sv-dr-scores {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: clamp(30px,3em,11cqh);
+  color: white;
+  background: var(--base);
+}
+.sv-dr-scores td { position: relative; font-size: 1.33em; font-style: italic; color: var(--base); }
+.sv-dr-scores td::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--color);
+  clip-path: polygon(0 0,100% 0,90% 100%,0 100%);
+}
+.sv-dr-scores td:last-child::before { scale: -1 1; }
+.sv-dr-scores th { font-style: italic; letter-spacing: .06em; color: #fff6d9; }
+/* 数量は1g刻み、工程は10点刻み。中心からそれぞれの席へ伸ばす。 */
+.sv-dr-compare td > i {
+  display: block;
+  margin: .22em 6% 0;
+  height: clamp(4px,1.45cqh,8px);
+  background: #ded5e6;
+  mask-image: repeating-linear-gradient(90deg,#000 0 calc(var(--tick,10%) - 1px),transparent 0 var(--tick,10%));
+}
+.sv-dr-compare td > i::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--ink);
+  scale: var(--amount) 1;
+  transform-origin: left;
+}
+.sv-dr-compare td:first-child > i { transform: scaleX(-1); }
+.sv-dr-blend th { background: #efdefe; color: #491d75; }
+.sv-dr-blend tr:nth-child(-n+2) th { background: #4b2680; color: white; }
+.sv-dr-blend tr:nth-child(-n+2) { height: clamp(24px,2.3em,10cqh); }
+.sv-dr-blend tr:nth-child(2) > * { border-block: 1px solid #c5b3da; }
+.sv-dr-blend .sv-steps { display: inline-flex; gap: .13em; margin-left: .38em; vertical-align: middle; }
+.sv-dr-blend .sv-steps i { width: .6em; height: .4em; transform: skew(-16deg); background: #d5c9e3; }
+.sv-dr-blend .sv-steps .on { background: #6728a7; }
+.sv-dr-blend tr:nth-child(n+3) td:not(:has(> i)) { color: #87709e; font-weight: 500; }
+.sv-dr-blend td:has(> i) {
+  background: var(--tint);
+  color: var(--base);
+  font-weight: 900;
+}
+.sv-dr-blend tr:nth-child(even):nth-child(n+3) th { background: #e7d4f6; }
+.sv-dr-blend tr:nth-child(even):nth-child(n+3) td { background: #f8f4fa; }
+.sv-dr-blend tr:nth-child(even) td:has(> i) { background: color-mix(in srgb,var(--tint),var(--ink) 6%); }
+.sv-dr-blend td > i { --tick: calc(100% / 12); background: #18092b20; }
+.sv-dr-blend th:has(.shop-product-art) { text-align: left; padding-left: 2.12em; letter-spacing: -.035em; position: relative; }
+.sv-dr-blend .shop-product-art {
+  position: absolute;
+  left: .14em;
+  top: 50%;
+  translate: 0 -50%;
+  width: 1.8em;
+  display: grid;
+  place-items: center;
+}
+/* 一台6種、二台で最大12銘柄。細身のときも箱と最長8文字の名前を一緒に残す。 */
+@container comparison (height < 35em) {
+  .sv-dr-blend.many :is(th,td) { padding-block: .06em; }
+  .sv-dr-blend.many td > i { margin-top: .08em; height: 3px; }
+  .sv-dr-blend.many .shop-product-art { font-size: .86em; }
+  .sv-dr-compare table:has(.many:not([hidden])) .sv-dr-scores { height: 2.2em; }
+  .sv-dr-blend.many tr:nth-child(-n+2) { height: 1.7em; }
+}
+@container comparison (height < 25em) {
+  .sv-dr-blend.many tr:nth-child(n+3) > * { line-height: 1.1; padding-block: 0; }
+  .sv-dr-blend.many td > i { margin-top: 0; }
+  .sv-dr-blend.many .shop-product-art { font-size: .78em; }
+  .sv-dr-work :is(td,th) { padding-block: .1em; }
+  .sv-dr-work th svg { margin-bottom: 0; }
+}
+@container comparison (width < 24em) {
+  .sv-dr-blend:not(.short) th:has(.shop-product-art) { padding-left: 1.84em; font-size: .96em; }
+  .sv-dr-blend:not(.short) .shop-product-art { font-size: .82em; }
+  .sv-dr-compare table:has(.sv-dr-blend:not([hidden],.short)) th { width: 47%; }
+  .sv-dr-blend .sv-steps { display: none; }
+  .sv-dr-compare table:has(.short:not([hidden])) th { width: 43%; }
+}
+@container comparison (height > 21em) {
+  .sv-dr-blend.few th:has(.shop-product-art) { padding-left: 0; text-align: center; }
+  .sv-dr-blend.few .shop-product-art { position: static; translate: none; margin: auto; font-size: min(1.65em,5.6cqh); }
+  .sv-dr-blend.few td:has(> i) { font-size: 1.25em; }
+}
+@container comparison (height > 13em) {
+  .sv-dr-blend.short th:has(.shop-product-art) { padding-left: 0; text-align: center; }
+  #versus .sv-dr-blend.short .sv-dr-inspect { padding-bottom: 3px; }
+  .sv-dr-blend.short .shop-product-art { position: static; translate: none; margin: auto auto .12em; font-size: clamp(1.15em,12cqh,3.25em); }
+  .sv-dr-blend.short td:has(> i) { font-size: 1.35em; }
+}
+/* 5工程を同じ順で並べ、両側に値があるときのみ高い方に印を付ける。 */
+.sv-dr-work th { background: #462079; color: var(--paper); }
+.sv-dr-work th svg { display: block; margin: 0 auto .14em; width: min(1.45em,5cqh); color: #ffe780; }
+.sv-dr-work tr:nth-child(2) th, .sv-dr-work tr:nth-child(4) th { background: #542e8b; }
+.sv-dr-work tr:nth-child(-n+5) td { font-size: 1.15em; font-style: italic; }
+.sv-dr-work tr + tr td { border-top: 1px solid #e1d4ec; }
+.sv-dr-work td.best { background: var(--tint); }
+.sv-dr-work td.best span { display: inline-block; padding-inline: .48em; background: var(--color); clip-path: var(--menu-cut); }
+.sv-dr-work tr:nth-last-child(-n+2) > * { color: #fff6d9; background: var(--base); }
+.sv-dr-work tr:nth-last-child(-n+2) td { font-size: .94em; letter-spacing: -.05em; border-top: none; }
+.sv-dr-work tr:nth-last-child(-n+2) td span span { display: inline-block; }
+.sv-dr-work tr:nth-last-child(-n+2) th { font-size: .92em; color: #e1c4ff; background: #311554; }
+.sv-dr-work tr:nth-last-child(2) > * { border-top: 2px solid var(--violet); vertical-align: bottom; }
+.sv-dr-work tr:last-child > * { vertical-align: top; height: 2em; }
+.sv-dr-kit { display: grid; place-items: center; height: min(3.7em,12cqh); margin-bottom: .28em; }
+.sv-dr-kit:empty { display: none; }
+.sv-dr-kit .art { height: 100%; aspect-ratio: var(--ratio); }
+@container comparison (height < 21em) {
+  .sv-dr-work th svg, .sv-dr-kit { display: none; }
+  .sv-dr-work tr:nth-child(-n+5) td { font-size: 1em; }
+  .sv-dr-work tr:last-child > * { vertical-align: middle; }
+}
+#versus .sv-duel-result.is-comparing { grid-template-rows: minmax(0,var(--dr-header,24%)) minmax(0,1fr) max(var(--tap),6cqh) max(var(--tap),7cqh); }
+/* 上下に安全域がある端末でも、2人の顔と名前を残したまま比較中は配合と工程の見出し位置を揃える。 */
+@container versus (height < 720px) {
+  .sv-duel-result:has(.sv-dr-blend tr:nth-child(12)) { --dr-header: 22%; }
+}
+@container versus (height >= 630px) {
+  #versus .sv-duel-result:has(.sv-dr-blend.short:not([hidden])) {
+    grid-template-rows: minmax(0,40%) minmax(0,1fr) max(var(--tap),6cqh) max(var(--tap),7cqh);
+  }
+}
+.sv-duel-result.is-comparing h1 { display: none; }
+.sv-duel-result.is-comparing .sv-dr-player.is-winner .sv-dr-face::after { content: none; }
+.sv-duel-result footer { display: grid; grid-template-columns: 38fr 62fr; gap: 1cqw; }
+.sv-dr-ended {
+  display: grid;
+  place-items: center;
+  background: var(--base);
+  color: var(--paper);
+  font: 900 max(13px / var(--sv-scale),4cqw)/1.3 var(--font);
+}
+#versus .sv-duel-result :is(.sv-go,.sv-back) { height: 100%; }
+#versus .sv-duel-result > .sv-go { grid-row: 3 / 5; align-self: center; height: 60%; }
+.sv-dr-views { display: flex; gap: 1px; background: var(--violet); }
+#versus .sv-dr-views button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .32em;
+  color: white;
+  background: var(--base);
+  font: 900 max(15px,4.4cqw)/1.3 var(--font);
+  letter-spacing: .1em;
+}
+.sv-dr-views small { font-size: max(12px, .7em); letter-spacing: 0; }
+.sv-dr-views button:has(small:not([hidden])) span { display: none; }
+.sv-dr-views svg { display: block; width: 1.28em; height: 1.28em; }
+#versus .sv-dr-views button[aria-pressed="true"] {
+  color: var(--base);
+  background: var(--yellow);
+  clip-path: polygon(0 0,100% 0,100% 78%,90% 100%,0 100%);
+}
+@container versus (height < 525px) {
+  #versus .sv-duel-result { --space: 3px; grid-template-rows: minmax(0,1fr) 132px var(--tap) var(--tap); }
+  .sv-dr-tag, .sv-dr-name { font-size: 12px; }
+  .sv-dr-votes li { column-gap: 1cqw; }
+}
+@container versus (width < 372px) {
+  .sv-dr-tag b { padding-inline: .15em .52em; }
+  .sv-dr-tag { letter-spacing: -.035em; }
+  .sv-dr-name { font-size: max(12px,4.6cqw); }
+}
+@container versus (width < 300px) {
+  .sv-dr-votes li { --wing: 16cqw; grid-template-columns: var(--wing) 23px 1fr var(--wing); column-gap: 2px; }
+  .sv-dr-votes span b { margin-left: 0; }
+  .sv-dr-votes span span { display: none; }
+  .sv-dr-votes li > b { font-size: 17px; }
+  .sv-dr-tag { letter-spacing: -.04em; }
+  .sv-dr-tag b { padding-inline: .15em .4em; margin-right: 0; }
+  .sv-dr-tag span { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sv-duel-result:not(.is-fast) .sv-dr-reaction { animation: sv-dr-turn .23s ease-out; }
+  @keyframes sv-dr-turn { from { scale: 1.14; } }
+  .sv-duel-result:not(.is-fast):has(h1:not(.is-done)) .sv-dr-votes li:not([data-seat="null"]) > b { animation: sv-dr-seal .22s ease-out; }
+  .sv-duel-result:not(.is-fast) .sv-dr-player.is-winner .sv-dr-face::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-conic-gradient(at 50% 42%,#fffce5 0deg 2deg,transparent 2deg 21deg);
+    animation: sv-dr-rays .5s ease-out both;
+  }
+  @keyframes sv-dr-rays {
+    from { scale: .36; }
+    to { scale: 1.4; opacity: 0; }
+  }
+  .sv-duel-result:not(.is-fast) h1.is-done { animation: sv-dr-hit .32s both; }
+  .sv-dr-compare td > i::after { animation: sv-dr-fill .26s ease-out; }
+  @keyframes sv-dr-fill { from { scale: 0 1; } }
+  @keyframes sv-dr-seal { from { translate: var(--from, 100%) 0; opacity: 0; } }
+  @keyframes sv-dr-hit { from { scale: 1.7; opacity: 0; } 70% { scale: .94; } }
+}
+
+#versus .sv-duel-result:has(> .vd-score) {
+  position: relative;
+  --score-h: max(5.1cqh, 29px / var(--sv-scale));
+}
+.sv-duel-result > .vd-score {
+  position: absolute;
+  inset: var(--sv-safe-t) 0 auto;
+  height: var(--score-h);
+  font-size: max(3.9cqw,12px / var(--sv-scale));
+}
+/* 戦績を離れたときだけ、最後に作った店と第何戦かを一組にして見せる。 */
+.sv-duel-result .vd-score > b:has(small) {
+  display: flex;
+  align-items: center;
+  gap: .35em;
+}
+.sv-duel-result .vd-score small {
+  padding: .12em .5em;
+  font-size: max(.86em,12px / var(--sv-scale));
+  color: var(--base);
+  background: var(--yellow);
+  clip-path: var(--menu-cut);
+}
+@media (height < 678px), (width < 314px) {
+  :root[data-vs-size="normal"] .sv-duel-result .vd-score:has(small) i { display: none; }
+}
+#versus .sv-duel-result:has(.vd-score) footer .sv-go { font-size: max(16px, 4.8cqw); }
+
+/* 二本先取の決着。選手の横は通算の勝ち数、店の横はその一台に入った票。 */
+.sv-dr-record {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 4px;
+}
+.sv-dr-record li {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 24% 1fr 24%;
+  align-items: stretch;
+  overflow: hidden;
+  background: #190d2e;
+  box-shadow: 0 2px #180928;
+}
+.sv-dr-record li > img {
+  z-index: -1;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .73;
+}
+.sv-dr-shop {
+  display: grid;
+  grid-template-columns: 26% minmax(0,1fr);
+  padding-inline: 5.5% 3%;
+  align-content: center;
+  justify-content: center;
+  align-items: center;
+  gap: 2px 1.4cqw;
+  color: white;
+  text-shadow: 1px 2px #140722, 0 0 4px #140722;
+  text-align: left;
+  white-space: nowrap;
+  background: #20102785;
+}
+.sv-dr-shop img {
+  grid-area: 1 / 1 / 3;
+  width: 100%;
+  max-height: 7cqh;
+  filter: drop-shadow(1px 2px #100621);
+}
+.sv-dr-shop small { font: 900 3.6cqw/1.1 var(--font); color: var(--yellow); }
+.sv-dr-shop b { font: italic 900 4.15cqw/1 "DejaVu Sans", sans-serif; letter-spacing: -.04em; }
+.sv-dr-record [data-seat] {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  align-self: center;
+  color: white;
+  font: 900 4cqw/1 var(--font);
+  text-shadow: 1px 2px #160729;
+}
+.sv-dr-record [data-seat]::before {
+  content: "";
+  inset: -12cqh 0;
+  position: absolute;
+  z-index: -1;
+  background: #200e34c9;
+}
+.sv-dr-record [data-seat] strong {
+  font: italic 900 min(8.9cqw,5.3cqh)/1 "DejaVu Sans", sans-serif;
+  margin-right: .13em;
+}
+.sv-dr-record .won {
+  color: #211132;
+  text-shadow: 1px 2px #fffbdb88;
+  padding-top: 1em;
+}
+/* 記号を同じ側に付け、桃と黄の色差が分かりづらい場合も各店の勝者を示す。 */
+.sv-dr-record .won::after {
+  content: "WIN";
+  font: italic 900 .88em/1.1 "DejaVu Sans", sans-serif;
+  position: absolute;
+  top: -.06em;
+  padding-inline: .62em;
+  letter-spacing: .08em;
+  background: #211132;
+  color: white;
+  text-shadow: none;
+  clip-path: polygon(8% 0,100% 0,92% 100%,0 100%);
+}
+.sv-dr-record .won::before {
+  transform: skewX(-11deg);
+  inset-inline: -50% 4%;
+  background: var(--screentone),var(--color);
+  border-right: 3px solid white;
+}
+.sv-dr-record .won[data-seat="1"]::before {
+  transform: skewX(11deg);
+  inset-inline: 4% -50%;
+  border-left: 3px solid white;
+  border-right: 0;
+}
+@media (height <= 650px) {
+  :root[data-vs-size="normal"] .sv-dr-record .sv-dr-shop small { font-size: 4.35cqw; }
+  :root[data-vs-size="normal"] .sv-dr-record .won::after { font-size: 1em; }
+  :root[data-vs-size="normal"] .sv-duel-result .vd-score > span { gap: .21em; }
+}
+.sv-dr-record .won strong { font-size: min(10.6cqw,6.1cqh); }
+.sv-dr-record ~ .sv-dr-views { box-shadow: 0 -2px var(--base); }
+#versus .sv-dr-record ~ .sv-dr-views button { gap: .2em; font-size: max(4cqw,12px / var(--sv-scale)); letter-spacing: 0; }
+#versus .sv-dr-record ~ .sv-dr-views button:has(small:not([hidden])) {
+  flex-direction: column;
+  gap: 0;
+  line-height: 1.1;
+}
+.sv-dr-record ~ .sv-dr-views small { font-size: max(.76em,11px / var(--sv-scale)); }
+@media (height <= 624px) {
+  :root[data-vs-size="normal"] .sv-dr-record ~ .sv-dr-views button span { display: none; }
+}
+.sv-duel-result.is-record > .vd-score {
+  background: repeating-linear-gradient(0deg,#221133 0 2px,#311547 2px 4px);
+  border-bottom: 2px solid #ffcc62;
+}
+.sv-duel-result.is-record .vd-score > b {
+  position: relative;
+  padding: .2em .9em;
+  color: #2f1137;
+  font-size: 1.1em;
+  background: var(--yellow);
+  clip-path: polygon(4% 0, 96% 0, 100% 50%, 96% 100%, 4% 100%, 0 50%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sv-duel-result.is-record:not(.is-fast) .sv-dr-record li {
+    animation: sv-dr-shop .18s ease-out backwards;
+    animation-delay: calc(var(--order) * 85ms);
+  }
+  @keyframes sv-dr-shop { from { opacity: 0; translate: 0 -12px; } }
+}
+
+/* 小さな内訳札でも半分先生の投票行全体を押せる。 */
+.sv-dr-votes .is-scored { position: relative; }
+.sv-dr-votes .is-scored:has(.sv-dr-details) img { height: calc(100% - 1.8em); align-self: start; }
+#versus .sv-dr-details {
+  grid-area: 1 / 2 / -1;
+  place-self: end center;
+  margin-bottom: .3em;
+  white-space: nowrap;
+  padding: 0 .25em;
+  background: #572696;
+  color: white;
+  border-radius: 3px;
+}
+.sv-dr-details::after { content: ""; position: absolute; inset: 0; }
+.sv-dr-votes .is-scored:has(.sv-dr-details:focus-visible) { outline: 3px solid #6436cc; outline-offset: -3px; }
+.sv-judges-sheet .sv-dr-breakdown {
+  font: 900 clamp(14px,4vw,17px)/1.35 var(--font);
+  padding: 8px;
+  & :is(th,td) { text-align: center; padding-block: clamp(4px,1.2dvh,12px); }
+  & tr > :first-child { background: #ffe7ed; color: #881441; }
+  & tr > :last-child { background: #fff1cf; color: #773806; }
+  & tr > :nth-child(2) { background: #48237c; color: white; width: 38%; }
+  & thead tr > :first-child { background: #ff88ad; color: var(--ink); }
+  & thead tr > :last-child { background: var(--gold); color: var(--ink); }
+  & tbody td { border-bottom: 1px solid #cdb8e6; }
+  & tfoot td { font-size: 1.4em; font-style: italic; }
+  & tfoot th { background: var(--ink); color: var(--gold); }
+}
+/* 好み表の行高を引き継ぐと、内訳の6行が閉じるボタンを押し出す。 */
+.sv-judges-sheet[data-fit] .sv-dr-breakdown {
+  & :is(th, td) { height: auto; padding-block: 3px; }
+}
+.sv-judges-sheet[data-fit="short"] .sv-dr-breakdown :is(th, td) { padding-block: 1px; }
+.sv-dr-rounding { font-size: clamp(12px,3.4vw,14px); text-align: center; text-wrap: balance; }
+
+/* 箱と名前の両方を拡大の入口にする。長い一覧の縦送りは残す。 */
+.sv-dr-blend th:has(.sv-dr-inspect) { position: relative; }
+#versus .sv-dr-inspect {
+  width: 100%;
+  text-align: inherit;
+  letter-spacing: inherit;
+  text-decoration: underline dotted #9675b6;
+  text-underline-offset: .2em;
+  touch-action: pan-y;
+}
+.sv-dr-inspect::after { content: ""; position: absolute; inset: 0; }
+#versus .sv-dr-inspect:focus-visible { outline-color: var(--base); }
+.sv-dr-package {
+  display: grid;
+  text-align: center;
+  gap: .6em;
+  padding: .8em;
+  font: 900 clamp(15px,4.5vw,20px)/1.4 var(--font);
+  & .shop-product-art {
+    display: grid;
+    place-items: center;
+    justify-self: center;
+    font-size: min(52vw,32dvh,220px);
+    width: 1em;
+    height: 1em;
+    border-radius: 50%;
+    background: linear-gradient(120deg,#fff5 24%,transparent 24.5%), var(--gold);
+    box-shadow: 0 0 0 3px var(--ink), 0 0 0 5px white;
+  }
+  & > div { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; color: var(--ink); }
+  & > div span { display: flex; align-items: center; justify-content: space-evenly; background: #ff88ad; }
+  & > div span + span { background: var(--gold); }
+  & strong { font-size: 1.5em; font-style: italic; }
+}
+.sv-dr-genres, .sv-dr-genres span { display: flex; align-items: center; }
+.sv-dr-genres { gap: .4em; }
+.sv-dr-genres svg { width: 1.5em; }

@@ -76,5 +76,5 @@ export const STOVE_ART = making("heat_stove");
 const BOWL_ART = { silicone: ["bowl_empty_silicone", "bowl_packed_normal"], funnel: ["bowl_empty_phunnel", "bowl_packed_phunnel_normal"],
   clay: ["bowl_empty_clay", "bowl_packed_clay_normal"], beat80: ["bowl_empty_phunnel", "bowl_packed_phunnel_normal"] };
 export const bowlArt = (bowlId, packed) => making((BOWL_ART[bowlId] || BOWL_ART.clay)[packed ? 1 : 0]);
-const HMD_ART = { lotus: "lotos_hagal", amaburst: "amaburst_hms", tanukish: "tanukish_lid", big_tanukish: "tanukish_lid", one_coal: "one_coal_lid" };
+const HMD_ART = { lotus: "lotos_hagal", amaburst: "amaburst_hms", tanukish: "tanukish_lid", big_tanukish: "winkwink_hagal", one_coal: "one_coal_lid" };
 export const hmdArt = (hmdId) => SHOP_EQUIPMENT_ART[HMD_ART[hmdId]]?.url || equip(HMD_ART[hmdId] || "lotos_hagal");

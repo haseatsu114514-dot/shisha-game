@@ -139,17 +139,18 @@ export function createHomeScene(frame) {
 
   function paintRoom() {
     const url = sceneBg(HOME_SHISHA_BG, "night").url || "";
+    const finish = equippedSkin(state, "rig");
     const hose = equippedSkin(state, "hose");
     const tip = equippedSkin(state, "mouthpiece");
     const handle = equippedHandleSkin(state);
     const skin = equippedSkin(state, "rig");
-    const sig = [url, hose?.id, tip?.id, handle?.id, skin?.id, state?.equip?.rig, state?.equip?.bowl, state?.equip?.hms, state?.equip?.charcoal, ...(state?.owned || [])].join("|");
+    const sig = [url, finish?.id, hose?.id, tip?.id, handle?.id, skin?.id, state?.equip?.rig, state?.equip?.bowl, state?.equip?.hms, state?.equip?.charcoal, ...(state?.owned || [])].join("|");
     if (sig === roomSig) return;
     roomSig = sig;
     renderSceneArt(room, url);
     const rig = room.querySelector("svg[data-home-rig]");
     if (rig) {
-      lightHomeRig(rig, false, hose);
+      lightHomeRig(rig, false, hose, finish);
       addHomeWindowRain(rig.ownerSVGElement);
       const name = rig.dataset.rigModel;
       mountDeskMouthpiece(rig.querySelector("image[data-held]"), name, tip, handle);
@@ -171,12 +172,13 @@ export function createHomeScene(frame) {
     const cost = el("div.vth-cost", { "aria-label": home.cost }, [
       el("span", `葉 ${GRAMS}g`),
       el("span", [`${DB.equipById[coal]?.name || "フラット炭"}${HOME_SHISHA_COALS}個`, el("small", `（残${coalStock(coal)}）`)]),
-      el("span", "体力消費"),
+      el("span", "装備と同じ形"),
+      el("small", { style: { flexBasis: "100%", textAlign: "center" }, text: `体調の変化（体力消費）　${home.health}` }),
     ]);
     const rain = home.rain && el("p.vth-rain", { dataset: { test: "vt-home-rain" },
-      text: "雨で熱が入りにくい。適温に仕上げると熟練度アップ", title: home.rain });
+      text: "雨で熱が入りにくい。「一から作る」の吸い出し終了時に適温なら熟練度↑", title: home.rain });
     const labels = {
-      "home-shisha-mix": ["葉を選んで吸う"],
+      "home-shisha-mix": ["葉を選んで吸う（配合だけ）"],
       "home-shisha-craft": ["一から作る", "shisha"],
       "home-shisha-recipe": ["レシピ帳", "book"],
       "home-shisha-skip": ["今日は寝る", "bed"],

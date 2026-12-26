@@ -59,8 +59,8 @@
   font-size: max(13px, 3.6cqw);
 }
 /* 流し終えたら、戻るボタンだけを残す。 */
+#versus .sv-roll[data-ended] > .sv-film-skip { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
-  #versus .sv-roll:not([data-running]) > .sv-film-skip { visibility: hidden; }
   .sv-roll-stills > .now:not([data-still="title"], [data-still="tonari"]) { animation: sv-roll-near 9s linear both; }
   .sv-roll-stills > .now[data-still="tonari"] { animation: sv-roll-look 34s ease-in-out both; }
 }

@@ -14,7 +14,7 @@ export const selectionPortrait = id => {
   return `img/sprites/character_variants/new/handdrawn/${stem}/chr_${stem}_${expressions[id]}.webp`;
 };
 
-const visitors = {
+export const visitors = {
   naru: [
     {
       id: "sumi", name: "スミさん", who: "はじめの師匠",
@@ -155,4 +155,4 @@ const REGULAR_FRAMES = {
 const shadow = name => mobUrl(`../shadow/${name}.webp`);
 export const regularArt = guest => ({ src: shadow(guest.id + "-body"), ...REGULAR_FRAMES[guest.id] });
 /** 丸い札（選択画面・LOG・投票・結果）。常連は影、博士戦の店主は顔。 */
-export const judgePortrait = guest => guest.code ? shadow(guest.id) : `img/ui/face_icons/new/face_${guest.id}.webp`;
+export const judgePortrait = guest => guest.portrait ?? (guest.code ? shadow(guest.id) : `img/ui/face_icons/new/face_${guest.id}.webp`);

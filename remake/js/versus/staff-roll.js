@@ -108,11 +108,10 @@ export function staffRoll(progress, done, sound) {
     if (!roll.isConnected) return;
     for (const block of blocks) watcher.observe(block);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return void (view.tabIndex = 0);
-    roll.dataset.running = "";
     run = track.animate({ transform: ["translateY(72cqh)", "translateY(calc(100cqh - 100%))"] },
       { duration: (track.offsetHeight / SPEED) * 1000, easing: "linear", fill: "both" });
     run.onfinish = () => {
-      delete roll.dataset.running;
+      roll.dataset.ended = "";
       home.focus({ preventScroll: true });
     };
     document.addEventListener("visibilitychange", hold);

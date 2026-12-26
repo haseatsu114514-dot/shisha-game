@@ -1,0 +1,184 @@
+{
+  "meshes": 31,
+  "textures": 31,
+  "hidden": [],
+  "vertices": 8465,
+  "faces": 7928,
+  "raw_difference": 0,
+  "quality": 98,
+  "source_bytes": 356696,
+  "webp_bytes": 227762,
+  "webp_sha256": "2ca60457790952083e2987ac39c0d07d2c89c1bb1b2d57b16db0a3a58b5a5e69",
+  "difference": {
+    "full": {
+      "rgb": 1.213,
+      "luma": 0.591,
+      "bias": 0.026,
+      "p99": 2.281
+    },
+    "background-390": {
+      "rgb": 0.751,
+      "luma": 0.364,
+      "bias": 0.018,
+      "p99": 1.643
+    },
+    "sumi-390": {
+      "rgb": 0.302,
+      "luma": 0.151,
+      "bias": 0.008,
+      "p99": 1.358
+    },
+    "background-320": {
+      "rgb": 0.579,
+      "luma": 0.289,
+      "bias": 0.027,
+      "p99": 1.29
+    },
+    "sumi-320": {
+      "rgb": 0.263,
+      "luma": 0.135,
+      "bias": 0.013,
+      "p99": 1.068
+    }
+  },
+  "source_views": [
+    {
+      "width": 390,
+      "height": 844,
+      "sha256": "5e5241eedde27e374f3f6c70fa1bea533e8cada84210984eb8132028c6ce8902",
+      "picture": [
+        0,
+        0,
+        390,
+        623.078
+      ],
+      "source": [
+        1672,
+        941
+      ],
+      "size": "xMidYMid slice",
+      "position": "50.000% 50%",
+      "crop": [
+        541.502,
+        0,
+        1130.498,
+        941
+      ],
+      "weather": "none",
+      "windows": 0,
+      "camera": "normal",
+      "props": [
+        "img/ui/scene_props/shisha_hideaway.webp",
+        "img/ui/scene_props/shisha_hideaway.webp",
+        "img/ui/scene_props/shisha_hideaway.webp"
+      ],
+      "filter": "none",
+      "avatar": "img/sprites/character_variants/new/handdrawn/sumi/chr_sumi_normal.webp",
+      "line": "はじめ。\n今日は、フロアを一人で回してみろ"
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "sha256": "5e5241eedde27e374f3f6c70fa1bea533e8cada84210984eb8132028c6ce8902",
+      "picture": [
+        0,
+        0,
+        320,
+        427.344
+      ],
+      "source": [
+        1672,
+        941
+      ],
+      "size": "xMidYMid slice",
+      "position": "50.000% 50%",
+      "crop": [
+        483.684,
+        0,
+        1188.316,
+        941
+      ],
+      "weather": "none",
+      "windows": 0,
+      "camera": "normal",
+      "props": [
+        "img/ui/scene_props/shisha_hideaway.webp",
+        "img/ui/scene_props/shisha_hideaway.webp",
+        "img/ui/scene_props/shisha_hideaway.webp"
+      ],
+      "filter": "none",
+      "avatar": "img/sprites/character_variants/new/handdrawn/sumi/chr_sumi_normal.webp",
+      "line": "はじめ。\n今日は、フロアを一人で回してみろ"
+    }
+  ],
+  "trial_views": [
+    {
+      "width": 390,
+      "height": 844,
+      "sha256": "2ca60457790952083e2987ac39c0d07d2c89c1bb1b2d57b16db0a3a58b5a5e69",
+      "picture": [
+        0,
+        0,
+        390,
+        623.078
+      ],
+      "source": [
+        720,
+        941
+      ],
+      "size": "xMidYMid slice",
+      "position": "50.000% 50%",
+      "crop": [
+        65.502,
+        0,
+        654.498,
+        941
+      ],
+      "weather": "none",
+      "windows": 0,
+      "camera": "normal",
+      "props": [
+        "img/ui/scene_props/shisha_hideaway.webp",
+        "img/ui/scene_props/shisha_hideaway.webp",
+        "img/ui/scene_props/shisha_hideaway.webp"
+      ],
+      "filter": "none",
+      "avatar": "img/sprites/character_variants/new/handdrawn/sumi/chr_sumi_normal.webp",
+      "line": "はじめ。\n今日は、フロアを一人で回してみろ"
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "sha256": "2ca60457790952083e2987ac39c0d07d2c89c1bb1b2d57b16db0a3a58b5a5e69",
+      "picture": [
+        0,
+        0,
+        320,
+        427.344
+      ],
+      "source": [
+        720,
+        941
+      ],
+      "size": "xMidYMid slice",
+      "position": "50.000% 50%",
+      "crop": [
+        7.684,
+        0,
+        712.316,
+        941
+      ],
+      "weather": "none",
+      "windows": 0,
+      "camera": "normal",
+      "props": [
+        "img/ui/scene_props/shisha_hideaway.webp",
+        "img/ui/scene_props/shisha_hideaway.webp",
+        "img/ui/scene_props/shisha_hideaway.webp"
+      ],
+      "filter": "none",
+      "avatar": "img/sprites/character_variants/new/handdrawn/sumi/chr_sumi_normal.webp",
+      "line": "はじめ。\n今日は、フロアを一人で回してみろ"
+    }
+  ]
+}

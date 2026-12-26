@@ -114,7 +114,7 @@ export function playScreen(match, opponent) {
     <header class="hud">
       <button class="square exit" data-action="quit" data-test="axe-cancel" aria-label="戻る">${icon("arrow")}</button><div class="total"></div>
       <div class="round"></div>
-      ${match ? '<div class="rival"></div>' : '<div class="slots"></div>'}
+      ${match ? '<div class="rival"></div><div class="margin" hidden></div>' : '<div class="slots"></div>'}
       <button class="square" data-action="pause" aria-label="一時停止">${icon("pause")}</button>
     </header>
     <div class="lane">
@@ -148,12 +148,13 @@ export const titles = { practice: "3投練習", league: "10投チャレンジ", 
 export const help = `
   <h3>横 → 縦 → 投げる</h3>
   <p>白い線が狙いに重なったら、横・縦の順にタップ。黄色い三角が目安、白い縦棒が予測位置です。</p>
-  <p>的か画面下から上へスワイプして離します。速さや待ち時間は着地点に影響しません。</p>
+  <p>的か画面下から上へスワイプ。短くゆっくり動かすと手前に落ちて0点です。丸いボタンが水色に光り「離して投げる」が出たら的まで届きます。</p>
+  <p>「自由練習」では本番と同じ力加減で何度でも試せます。記録は残りません。</p>
   <p>「構え直す」は投数を使いません。マイ斧なら針の動きが遅くなります。</p>
   <h3>得点と難しさ</h3>
-  <p>外から1・2・3・4点。白は5点、赤は6点。刃が触れた中で最も高い点を獲得。黒線は外側の点、板の外や落下は0点です。</p>
+  <p>外から1・2・3・4点。白は5点、赤（ブル）は6点。刃が触れた中で最も高い点を獲得。黒線は外側の点、板の外や落下は0点です。</p>
   <p>同じ的に再び当てても初級は同じ点。中級は赤が5点、白が下のリングの点に下がり、上級は0点です。10投では5投ごとに的を替え、点が戻ります。</p>
-  <h3>青を宣言して7・8点</h3>
+  <h3>キルショット（青）で7・8点</h3>
   <p>構える前に青を1つ選びます。変更は「構え直す」から。選んだ青の中心は8点、外側は7点、ほかは0点。宣言なしなら通常の点です。</p>
   <p>宣言は2回。外しても1回使います。当てた段は左右とも終了まで閉鎖。最終投以外で落下すると、直前の宣言と反対の段に限り1回増えます。</p>
   <h3>対戦</h3>

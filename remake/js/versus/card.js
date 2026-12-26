@@ -103,7 +103,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
   } }, [
     mark("M3 5h7l2 2 2-2h7v14h-7l-2 2-2-2H3zM12 7v14"), "おまけ",
   ]);
-  const ending = el("button.sv-card-ending", { type: "button", onclick: () => {
+  const ending = onEnding && el("button.sv-card-ending", { type: "button", onclick: () => {
     sound("confirm");
     onEnding();
   } }, [mark("M4 4h16v16H4zM8 4v16M16 4v16M4 9.3h4M4 14.7h4M16 9.3h4M16 14.7h4"), "エンディング"]);
@@ -298,7 +298,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
   const photo = el("button.sv-photo", { type: "button", onclick: enlarge, "aria-haspopup": "dialog",
     "aria-label": "拡大　" + canvas.getAttribute("aria-label") }, [canvas]);
   section.append(el("div.sv-album", [
-    el("div.sv-preview", [photo, status]),
+    el("div.sv-preview", [photo]), status,
     el("div.sv-editions", [selector, inspect]),
   ]), el("div.sv-export", [save, share, copy]), tools);
   return section;

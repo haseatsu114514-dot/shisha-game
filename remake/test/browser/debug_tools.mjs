@@ -848,6 +848,7 @@ await suite("debug-tools", async check => {
     assert.equal((await djFrame.evaluate(async () => (await import("./app.mjs")).snapshot())).running, true);
     await waitTitleStopped();
     await djFrame.locator("#exit").click();
+    await djFrame.locator("#confirm-stop").click();
     await page.locator(t("dj-frame")).waitFor({ state: "detached" });
     await waitTitleRestored();
 

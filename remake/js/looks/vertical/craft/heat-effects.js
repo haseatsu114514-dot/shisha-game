@@ -3,14 +3,33 @@ import { el } from "../../../core/util.js";
 import { state } from "../../../core/state.js";
 import { equippedSkin } from "../../../core/tool-skins.js";
 import { surfaceColors, toolTint } from "../tool-art.js";
+import { fourShopInlay } from "../hose-preview.js";
 import { coalHeroArt, grabCoal } from "./heat-tongs.js";
 import { lightLayer, coalLight } from "./hit-lights.js";
 
 const still = () => document.body.classList.contains("reduce-shake") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// 立ち絵と同じ 800×1200 座標。指と照り返しの下に白・黒の柄と4本の刻みを重ねる。
+function tongInlay(skin) {
+  const black = skin.finish === "黒";
+  const grip = black ? skin.dark : skin.light;
+  const rim = black ? "#e5bd7e" : "#785734";
+  return el("i.vtc-coal-inlay", { "aria-hidden": "true", html: `<svg viewBox="0 0 800 1200">
+    <g transform="translate(270 939) rotate(-19)">
+      <path d="M-76-5H56L61 0 56 5H-76Z" fill="${grip}" stroke="${rim}" stroke-width="1.4"/>
+      ${fourShopInlay(skin, "scale(1.74 .85)")}
+    </g>
+    <g transform="translate(201 982) rotate(-6)">
+      <path d="M0-5H118L123 0 118 5H0Z" fill="${grip}" stroke="${rim}" stroke-width="1.4"/>
+      <path d="M0 1H107" fill="none" stroke="${rim}" stroke-width="1.5"/>
+    </g>
+  </svg>` });
+}
+
 export function coalHero() {
-  const art = coalHeroArt();
-  const tint = toolTint(equippedSkin(state, "tongs"));
+  const skin = equippedSkin(state, "tongs");
+  const art = coalHeroArt(skin);
+  const tint = toolTint(skin);
   // 切り抜きの薄い霞を落として毛先のアンチエイリアスは残す。原画・他の工程には触れない。
   const defs = el("span", { "aria-hidden": "true", html: `<svg width="0" height="0" style="position:absolute">
     <defs><filter id="vtc-coal-edge"><feComponentTransfer>
@@ -21,12 +40,14 @@ export function coalHero() {
   // 体だけは、左袖の外の線まで入る横長の絵（848×1200。左の48pxが描き足した余白）。
   const wide = src => src === art.base ? ".wide" : "";
   const layer = name => el(`img.vtc-coal-${name}${wide(art[name])}`, { src: art[name], alt: "", draggable: "false" });
+  const tongs = layer("tongs");
+  if (skin?.finish === "白") tongs.style.filter = `${tint ? "url(#vtc-coal-paint) " : ""}brightness(var(--coal-brightness, .86)) saturate(.54) brightness(1.12)`;
   const light = (effect, src) => el(`i.vtc-coal-${effect}${wide(src)}`, { style: { "--mask": `url("${src}")` } });
   // 手首から指先まで同じ火の照り返しを入れ、指の下の金属だけを光らせる。
   return el("div.vtc-coal-hero", { style: tint ? { "--tong-tint": "url(#vtc-coal-paint)" } : {} }, [
     defs,
     layer("base"), light("light", art.base),
-    layer("tongs"), light("glint", art.tongs), light("shade", art.tongs),
+    tongs, skin?.moonlight && tongInlay(skin), light("glint", art.tongs), light("shade", art.tongs),
     layer("fingers"), light("light", art.fingers),
   ]);
 }
@@ -105,7 +126,7 @@ function coalTag(kind, stamp, combo, flashText) {
   return tag;
 }
 
-export function heatEffects({ up, hero, stove, judges }) {
+export function heatEffects({ up, hero, stove, judges, tongs }) {
   const reflection = el("i.vtc-heat-reflection", { "aria-hidden": "true" });
   up.append(reflection);
   let previous, lights;
@@ -115,7 +136,7 @@ export function heatEffects({ up, hero, stove, judges }) {
     reflection.style.setProperty("--source", button.style.left);
     reflection.animate([{ opacity: 1 }, { opacity: .55, offset: .35 }, { opacity: 0 }],
       { duration: 310, easing: "ease-out" });
-    hero.querySelector(".vtc-coal-glint").animate([
+    hero.querySelector(".vtc-coal-glint")?.animate([
       { opacity: 0, backgroundPosition: "100% 0" }, { opacity: .95, offset: .36 },
       { opacity: 0, backgroundPosition: "0% 0" },
     ], { duration: 310 });
@@ -139,7 +160,7 @@ export function heatEffects({ up, hero, stove, judges }) {
       // 連打してもトングは一本。次の入力を待たせず、前の持ち上げだけ終える。
       if (previous) previous.hidden = true;
       previous = button;
-      grabCoal(button);
+      grabCoal(button, tongs);
     }
     const sparks = el(`span.vtc-coal-burst.${kind}`, { "aria-hidden": "true",
       style: { left: button.style.left, top: button.style.top } });

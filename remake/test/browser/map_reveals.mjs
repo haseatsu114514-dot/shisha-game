@@ -117,7 +117,7 @@ try {
       // 選択状態の置き場はモードで違う（行き先モードは dataset.selectedSpot、ピンモードは .sel）ので、
       // 本編の縦マップと look_vertical が読むのと同じ式で見る（CI の fixture サーバではピンモードになる）。
       assert.equal(await currentMap.evaluate(m => m.dataset.selectedSpot || m.querySelector('.map-pins > .spot-pin.sel')?.dataset.spot), 'choizap');
-      assert((await page.locator('.vt-dest').innerText()).includes('昼夜使えるジム。アプリでセルフ受付。'), 'the new spot card shows its desc');
+      assert((await page.locator('.vt-dest').innerText()).includes('昼夜営業。入会後すぐ運動。会費の引落なし。体力を使って上限を伸ばす。'), 'the new spot card shows its desc');
       // #5751: 任意の遊び場だけが開いた日は、地図の操作を止めず看板だけを光らせる。
       const playSave = await page.evaluate(() => {
         R.core.state.slot = 1;

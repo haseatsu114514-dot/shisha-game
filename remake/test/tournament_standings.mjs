@@ -57,7 +57,7 @@ assert(tournamentStandings({ votes: {}, baseVotes: initialBaseVotes(many) }, man
   "出場者が審査員の30点を超えても基礎票で最低1票を保つ");
 // 決選は審査の票を見て、確定順位の先頭を発表。接戦用に詰めた見せる票から逆算しない。
 for (const closeRace of [true, false]) {
-  for (const [scores, winner] of [[[99, 73, 94, 80, 72], "adam"], [[83, 97, 78, 85, 90], "hajime"]]) {
+  for (const [scores, winner] of [[[67, 83, 100, 88, 86], "adam"], [[100, 73, 89, 100, 99], "hajime"]]) {
     const attempt = {}, p = beginCh1Votes(attempt, { closeRace });
     const [a, b, c, d, e] = scores;
     const craft = { holes: { score: a }, heat: { score: b }, stats: { craftQuality: c },
@@ -76,13 +76,14 @@ for (const closeRace of [true, false]) {
   }
 }
 // 新規試合・最後に全票を入れる方式。主人公の有無も、支払済み賞金も変えない。
-for (const [chapter, api, weatherSeed, total, finalists, winner] of [
-  [2, ch2, 1, 89, ["hajime", "kuraudo"], "hajime"],
-  [3, ch3, 1, 89, ["hajime", "steve"], "steve"],
-  [3, ch3, 24, 68, ["steve", "volk"], "volk"],
+// 第2章は、吸い感の好みで審査員の一番が分かれて決選になる（好みが付かない一台なら、三人とも同じ順に入れる）。
+for (const [chapter, api, weatherSeed, total, drawFeel, finalists, winner] of [
+  [2, ch2, 2, 88, "重い", ["hajime", "ageha"], "hajime"],
+  [3, ch3, 1, 89, null, ["hajime", "steve"], "steve"],
+  [3, ch3, 24, 68, null, ["steve", "volk"], "volk"],
 ]) {
   const s = Object.assign(newState(), { chapter, weatherSeed, day: chapter === 2 ? 28 : 42, money: 8000 });
-  const p = api.startAttempt(s, { careHistory: [{ score: total }, { score: total }], total });
+  const p = api.startAttempt(s, { careHistory: [{ score: total }, { score: total }], total, waterResult: { drawFeel } });
   p.step = 11;
   for (let i = 0; i < 4; i++) api.castVotes(p, i, total);
   api.recordResult(s, total);

@@ -293,6 +293,44 @@
       "y": 68
     }
   ],
+  "interludes": [
+    {
+      "id": "steam",
+      "title": "湯気の口ひげ",
+      "teaser": "紅茶をひと口。おや、鼻の下に白いものが。",
+      "intro": "trpg_ordinary_steam_intro",
+      "options": [
+        {
+          "id": "mirror",
+          "label": "手鏡を差し出す",
+          "dialogue": "trpg_ordinary_steam_mirror"
+        },
+        {
+          "id": "bow",
+          "label": "うやうやしく頭を下げる",
+          "dialogue": "trpg_ordinary_steam_bow"
+        }
+      ]
+    },
+    {
+      "id": "clock",
+      "title": "帰りたくない時計",
+      "teaser": "閉店まであと一分。何度見ても、あと一分。",
+      "intro": "trpg_ordinary_clock_intro",
+      "options": [
+        {
+          "id": "listen",
+          "label": "時計に耳を寄せる",
+          "dialogue": "trpg_ordinary_clock_listen"
+        },
+        {
+          "id": "sway",
+          "label": "針と一緒に揺れる",
+          "dialogue": "trpg_ordinary_clock_sway"
+        }
+      ]
+    }
+  ],
   "consult": {
     "adam": "trpg_ordinary_consult_adam",
     "tsumugi": "trpg_ordinary_consult_tsumugi"
@@ -458,7 +496,7 @@
         },
         "usual": {
           "title": "薄い紅茶",
-          "text": "いつもは薄い紅茶を、黙って飲むのが好きらしい。",
+          "text": "薄い紅茶を飲みながら、何も考えずに過ごす時間が好きだという。",
           "lines": "trpg_ordinary_ask_quiet_usual"
         },
         "today": {
@@ -582,7 +620,7 @@
           "lines": "trpg_ordinary_company_counter"
         },
         "cup": {
-          "title": "おすすめを聞く",
+          "title": "あなたならどれにする？",
           "text": "飲み物を勧めると、旅人は『あなたならどれにする？』と身を乗り出した。",
           "lines": "trpg_ordinary_company_cup"
         },
@@ -1104,9 +1142,182 @@
       ]
     },
     {
+      "dialogue_id": "trpg_ordinary_steam_intro",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "熱い紅茶をすすった客の鼻の下で、湯気がくるりと巻いた。見事な白い口ひげだ"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "いいな。俺にも、あれと同じものを一杯",
+          "variants": {
+            "regulara": {
+              "text": "あの口ひげ、ちょっとつけてみたいな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……あ、待ってください。右だけ、まだ伸びてます",
+          "variants": {
+            "regularb": {
+              "text": "左右で長さが違いますね。まだ伸びるんでしょうか",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_ordinary_steam_mirror",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "客は鏡をのぞきこんで、くしゅん。ひげは鏡に移った。今なら誰でもひげの紳士だ"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "では、その鏡をこちらへ。今すぐだ",
+          "variants": {
+            "regulara": {
+              "text": "次、鏡を借りてもいいかな？",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_ordinary_steam_bow",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "客も深々と頭を下げた。ふわりと浮いた口ひげが、今度は立派な白い眉になる"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "surprise",
+          "text": "……さっきより、二十歳くらい……あの、貫禄が……",
+          "variants": {
+            "regularb": {
+              "text": "急に何でも相談できそうな顔になりましたね",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_ordinary_clock_intro",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "閉店まであと一分。壁の時計の長針が、ひと目盛り進んでは、そっと元の場所に戻っている"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "あの時計、よほどこの店が気に入ったと見える",
+          "variants": {
+            "regulara": {
+              "text": "あの時計も、もう少し店にいたいのかな",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "normal",
+          "text": "……私も、帰りたくないとき、あんな歩き方になります",
+          "variants": {
+            "regularb": {
+              "text": "行ったり来たり。帰り際のお客さんみたいですね",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_ordinary_clock_listen",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "カチ、コチ、ぐう。時計の小窓をのぞくと、鳩が枕を抱いて眠っていた"
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "……起こさなくて、いいです。私が、鳴きます",
+          "variants": {
+            "regularb": {
+              "text": "これは、代わりに誰かが鳴くしかないですね",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_ordinary_clock_sway",
+      "lines": [
+        {
+          "speaker": "hiyori",
+          "role": "GM／場面",
+          "face": "normal",
+          "text": "右へ、左へ。店中の客が揺れ始めた。長針だけがぴたりと止まって、みんなを見ている"
+        },
+        {
+          "speaker": "adam",
+          "role": "PL／卓の会話",
+          "face": "smile",
+          "text": "なるほど。今夜の振り子は俺たちか",
+          "variants": {
+            "regulara": {
+              "text": "こっちが時計の役になっちゃったよ",
+              "face": "normal",
+              "role": "PL／卓の会話"
+            }
+          }
+        }
+      ]
+    },
+    {
       "dialogue_id": "trpg_ordinary_consult_adam",
       "metadata": {
-        "preview_only": true
+        "preview_only": true,
+        "suggests": [
+          "cup"
+        ]
       },
       "lines": [
         {
@@ -1157,9 +1368,47 @@
       ]
     },
     {
-      "dialogue_id": "trpg_ordinary_consult_tsumugi",
+      "dialogue_id": "trpg_ordinary_consult_adam_review",
       "metadata": {
         "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "adam",
+          "role": "",
+          "face": "smile",
+          "text": "俺なら『普通の一台』でダブルアップルが出てくれば、文句なしだ",
+          "variants": {
+            "regulara": {
+              "text": "『普通』って聞くと、いつもの店で頼む香りが真っ先に浮かぶな",
+              "face": "normal",
+              "role": ""
+            }
+          }
+        },
+        {
+          "speaker": "adam",
+          "role": "",
+          "face": "normal",
+          "text": "さて、オルの頭に浮かんだのは、どんな一晩だろうな",
+          "variants": {
+            "regulara": {
+              "text": "オルはどんな時間を思い浮かべて『普通』って言ったんだろう？",
+              "face": "normal",
+              "role": ""
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_ordinary_consult_tsumugi",
+      "metadata": {
+        "preview_only": true,
+        "suggests": [
+          "window",
+          "counter"
+        ]
       },
       "lines": [
         {
@@ -1189,6 +1438,40 @@
           "variants": {
             "regularb": {
               "text": "オルがどこに座りたそうか、見てみようか",
+              "face": "normal",
+              "role": ""
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dialogue_id": "trpg_ordinary_consult_tsumugi_review",
+      "metadata": {
+        "preview_only": true
+      },
+      "lines": [
+        {
+          "speaker": "tsumugi",
+          "role": "",
+          "face": "normal",
+          "text": "……オルさんの席、隣の椅子まで、絵に入れたいんです",
+          "variants": {
+            "regularb": {
+              "text": "オルさんを席に案内したあと、店番はどこにいましょうか？",
+              "face": "normal",
+              "role": ""
+            }
+          }
+        },
+        {
+          "speaker": "tsumugi",
+          "role": "",
+          "face": "smile",
+          "text": "そこに誰か座ってたほうが、あの人、ほっとするかなって",
+          "variants": {
+            "regularb": {
+              "text": "隣に座るか、少し離れるか。あの人ならどっちがいいでしょうね",
               "face": "normal",
               "role": ""
             }
@@ -3445,8 +3728,8 @@
       "explore": {
         "kicker": "03 / 店内を調べる",
         "title": "旅人の「普通」を探す",
-        "description": "気になる場所を三箇所選ぼう。三つの手がかりから、みんなで仮説を立てよう。",
-        "button": "仮説を話す"
+        "description": "気になる場所を三箇所選ぼう。三つの手がかりをもとに、みんなの見立てを話そう。",
+        "button": "見立てを話す"
       },
       "twist": {
         "kicker": "04 / 思わぬ来客",
@@ -3472,7 +3755,7 @@
         "description": "みんなで考えた一台と、過ごす時間。どんな「普通」になっただろう。"
       }
     },
-    "help": "旅人に二つ質問できます。最初の判定に成功すると三つに増えます。店内で三つの手がかりを見つけて仮説を立て、来客に応じたあと、香り・席・声のかけ方を選びます。相談やメモの読み返しは何度でもできます。",
+    "help": "旅人に二つ質問できます。最初の判定に成功すると三つに増えます。店内で三つの手がかりを見つけて見立てを話し合い、来客に応じたあと、香り・席・声のかけ方を選びます。相談やメモの読み返しは何度でもできます。",
     "exitText": "この卓はここで終わります。遊び直すと、オルがこの店に来た理由が変わることがあります。",
     "endingKicker": "この晩の結末",
     "stats": {

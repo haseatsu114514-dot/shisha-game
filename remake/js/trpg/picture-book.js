@@ -44,10 +44,11 @@ async function loadPageArt(page, portrait, signal) {
 }
 
 /** Cover prologue or shelf reading. The caller owns the game and the sound. */
-export function playPictureBook(root, { scenario, signal, readOnly = false }) {
+export function playPictureBook(root, { scenario, signal, readOnly = false, audio }) {
   if (!hasPictureBook(scenario) || signal?.aborted) return Promise.resolve(false);
   const pages = scenario.pictureBook.pages, last = pages.length - 1;
   const images = new Map(), loads = new AbortController();
+  const shownPages = new Set();
   const previousFocus = document.activeElement;
   const underlying = [...root.children].filter(child => !child.inert);
   let resolveFinished, captionTimer, finished = false, requested = 0, revision = 0, portrait, ready = false, shownAt = 0, art = null;
@@ -91,6 +92,7 @@ export function playPictureBook(root, { scenario, signal, readOnly = false }) {
     art?.remove();
     art = null;
     book.dataset.page = String(index + 1);
+    shownPages.add(index);
     number.textContent = `${index + 1}/${pages.length}`;
     text.textContent = pages[index].text;
     next.textContent = index !== last ? "次へ" : readOnly ? "本棚に戻る" : "物語へ入る";
@@ -102,6 +104,7 @@ export function playPictureBook(root, { scenario, signal, readOnly = false }) {
   }
   async function show(index) {
     const pageRevision = ++revision;
+    if (index !== requested) audio?.play("page");
     requested = index;
     ready = false;
     book.focus({ preventScroll: true });
@@ -165,7 +168,8 @@ export function playPictureBook(root, { scenario, signal, readOnly = false }) {
     book.remove();
     for (const child of underlying) child.inert = false;
     if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
-    resolveFinished(result);
+    // 本棚で途中まで見ただけの場合は、卓の開幕で絵本を省かない。
+    resolveFinished(result && (!readOnly || shownPages.size === pages.length));
   }
 
   signal?.addEventListener("abort", cancel, { once: true });

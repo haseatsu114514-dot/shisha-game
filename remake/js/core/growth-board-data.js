@@ -332,7 +332,7 @@ export const PLAY_REWARDS = [
   { id: "axe-a", game: "axe", rank: "A", label: "斧投げで Aランク", gift: { body: 1 } },
   { id: "trpg-star3", game: "trpg", stars: 3, label: "TRPGで★3の卓", gift: { wisdom: 1 } },
   // DJ は本編のクラブSEAMから接続済み。
-  { id: "dj-a", game: "dj", rank: "A", label: "DJで Aランク", gift: { sense: 1 } },
+  { id: "dj-a", game: "dj", rank: "A", label: "DJで初のA以上", gift: { sense: 1 } },
   // ラクダレース（第4章ドバイ・chapters/ch4-camel-race.js）: 初めて練習レースを走り切ったら1つ（順位は問わない。再プレイでは増えない）
   { id: "camel-finish", game: "camel", clears: 1, label: "ラクダレースを完走", gift: { sense: 1 } },
   { id: "camel-master", game: "camel", master: true, label: "ラクダレース中級認定", gift: { any: 1 } },

@@ -365,7 +365,23 @@ export function mixFlavorIds(cs) {
   return ids;
 }
 
-export async function stepMix(cs) {
+// 合言葉対戦の部屋が終了したら、未確定の選択を破棄して工程を抜ける。
+async function waitForChoice(signal, setup) {
+  if (!signal) return new Promise(setup);
+  if (signal.aborted) return null;
+  let cancel;
+  try {
+    return await new Promise(resolve => {
+      cancel = () => resolve(null);
+      signal.addEventListener("abort", cancel, { once: true });
+      setup(resolve);
+    });
+  } finally {
+    signal.removeEventListener("abort", cancel);
+  }
+}
+
+export async function stepMix(cs, signal) {
   const owner = state;
   await waitBenchReady(cs, "mix");
   if (state !== owner) throw new DOMException("Mix owner changed", "AbortError");
@@ -373,8 +389,9 @@ export async function stepMix(cs) {
   const format = tournamentFormat(cs);
   const cap = bowlCapacity(cs, DB.equipById[cs.equip.bowl]?.capacity || 12);
   const minimum = format?.grams ?? reg?.exact ?? 12;
+  const taskLabel = cs.practiceKind === "rival_battle" ? reg?.label.replace("大会支給", "勝負用に支給") : reg?.label;
   const hint = format ? `合計${cap}gちょうど。1gずつ量ろう。${reg?.label || ""}`
-    : `${cap}gまで詰められるボウル。${reg ? reg.label + (reg.free ? "。" : "が今日の課題。") : ""}${reg?.exact != null ? `合計${reg.exact}gちょうどで決める` : "合計12g以上で決める"}`;
+    : `${cap}gまで詰められるボウル。${taskLabel ? taskLabel + (reg.free ? "。" : "が今日の課題。") : ""}${reg?.exact != null ? `合計${reg.exact}gちょうどで決める` : "合計12g以上で決める"}`;
   const panel = stepPanel("mix", "フレーバーのミックス", lessonHint(cs, "mix", hint));
   const consumes = cs.mode === "tournament";
   const supplyId = reg?.supply || null;
@@ -390,6 +407,8 @@ export async function stepMix(cs) {
   const base = !cs.orderFlavorIds && mixBase(reg, ids, cap, minimum, limit, familyKeyOf);
   let swapping = false;
   const totalOf = () => Object.values(cs.mix).reduce((s, g) => s + g, 0);
+  const kindsOf = () => Object.values(cs.mix).filter(g => g > 0).length;
+  const maxKinds = cs.mixLimit ?? Infinity;
   const rule = { cap, minimum, fixed: !!format };
   if (reg?.min) Object.assign(rule, { flavor: leafName(supplyId || reg.flavor), required: reg.min, exact: reg.exact ?? "" });
   const control = (test, label, run, aria) => ({ test, label, run, aria });
@@ -427,7 +446,7 @@ export async function stepMix(cs) {
       }
       const cur = cs.mix[id] || 0;
       const next = clamp(cur + d, 0, cap);
-      if (d > 0 && totalOf() + d > cap) { SE.error(); return; }
+      if (d > 0 && (totalOf() + d > cap || (!cur && rule.atLimit))) { SE.error(); return; }
       if (d > 0 && cur + d > limit(id)) { SE.error(); toast(`${f?.short_name || f?.name || id}の${consumes ? "持ち込み" : "手持ち"}は残り${limit(id)}gまで`, { kind: "warn" }); return; }
       if (next !== cur) swapping = false; // ベース自体を量り直したら、その量から自由配合。
       cs.mix[id] = next;
@@ -475,6 +494,9 @@ export async function stepMix(cs) {
       swapping = false;
       cs.mix = fitMixToStock(mix, ids, limit, cap);
       redraw();
+      const loaded = Object.entries(cs.mix).filter(([, g]) => g > 0)
+        .map(([id, g]) => `${DB.flavorById[id]?.short_name || DB.flavorById[id]?.name || id} ${g}g`);
+      toast(loaded.join("・") || "手持ちの葉で再現できる分がありません", { ms: 3200 });
     })),
   };
   const display = panel.directCraft ? null : mountMix(cs, panel, model, { reg, supplied, consumes, ids });
@@ -482,8 +504,10 @@ export async function stepMix(cs) {
     const total = totalOf();
     const info = evaluateMix(cs);
     const weightOk = total >= minimum && total <= cap && (reg?.exact == null || total === reg.exact);
-    const singleOk = !single || !cs.singleStyle || Object.values(cs.mix).filter(g => g > 0).length === 1;
-    model.disabled = !(weightOk && info.regOk && singleOk);
+    const kinds = kindsOf();
+    rule.atLimit = kinds >= maxKinds;
+    const singleOk = !single || !cs.singleStyle || kinds === 1;
+    model.disabled = !(weightOk && info.regOk && singleOk && kinds <= maxKinds);
     model.soul = !model.disabled && !!info.soulName;
     if (single) single.pressed = !!cs.singleStyle;
     rule.total = total;
@@ -496,7 +520,8 @@ export async function stepMix(cs) {
     }
     for (const row of rows) {
       row.grams = cs.mix[row.id] || 0;
-      row.plus.disabled = swapping && row.id !== base.id && (cs.singleStyle || !base.canExchange(cs.mix, row.id, 1));
+      row.plus.disabled = (rule.atLimit && !row.grams)
+        || (swapping && row.id !== base.id && (cs.singleStyle || !base.canExchange(cs.mix, row.id, 1)));
     }
     model.bands = temperatureBands(cs);
     display?.draw(total, info, weightOk);
@@ -505,7 +530,7 @@ export async function stepMix(cs) {
   redraw();
   display?.dock();
   if (!await explainStepOnce(cs, "mix", "mix", { hasRegulation: !!reg })) return;
-  const confirmedMix = await new Promise((resolve) => {
+  const confirmedMix = await waitForChoice(signal, resolve => {
     model.confirm = async () => {
       if (model.disabled || model.done) return;
       const mix = Object.fromEntries(Object.entries(cs.mix).filter(([, g]) => g > 0));
@@ -772,7 +797,7 @@ function packingLeafPreview(cs) {
   ]);
 }
 
-export async function stepPack(cs) {
+export async function stepPack(cs, signal) {
   const owner = state;
   await waitBenchReady(cs, "pack");
   if (state !== owner) throw new DOMException("Packing owner changed", "AbortError");
@@ -780,6 +805,10 @@ export async function stepPack(cs) {
   const currentDraw = drawResistance(cs);
   const lighten = lightLesson && drawLabel(currentDraw) !== "軽い";
   const panel = stepPanel("pack", "パッキング", lessonHint(cs, "pack", "空気の通り道を作る。詰め方で抜けと熱の入り方が変わる"), { directDraw: true });
+  // VSの初回ガイドでは「ノーマル」の札が選ばれている。確定前の見本にも予想の輪を出す。
+  if (panel.drawGauge && cs.practiceKind === "versus" && cs.mode === "tutorial") {
+    panel.drawGauge.forecast = drawResistance({ ...cs, pack: "normal" });
+  }
   if (!await explainStepOnce(cs, "pack")) return;
   const options = [
     { value: "fluffy", label: "ふんわり", surface: "空気を残す・軽い吸い心地", desc: "温まりやすい・葉が傷みやすい" },
@@ -802,7 +831,7 @@ export async function stepPack(cs) {
     else updateDrawGauge(gauge, current, forecast);
   };
   // 選択・初回の制約・確定は共通。縦では器の絵と札を縦の作業台にだけ作る。
-  cs.pack = await new Promise(resolve => {
+  const packing = await waitForChoice(signal, resolve => {
     let render;
     const step = {
       id: "pack", options, lighten, selected, done: false,
@@ -836,6 +865,8 @@ export async function stepPack(cs) {
     draw();
     if (autoSkill()) setTimeout(step.confirm, 40);
   });
+  if (!packing) return;
+  cs.pack = packing;
   SE.stamp();
   refreshBench();
 }
@@ -960,10 +991,11 @@ export async function stepPlace(cs) {
   if (!applyCoalTraining(cs, state.flags) && cs.mode !== "home") { useCoalsForTournament(cs); refreshBench(); return; }
   if (cs.mode === "home" && cs.homeCoalTypes?.length) cs.equip.charcoal = cs.homeCoalTypes[0];
   await waitBenchReady(cs, "place");
-  const panel = stepPanel("place", "焼く炭の数", lessonHint(cs, "place", "コンロに載せる個数を選ぶ"));
-  if (!await explainStepOnce(cs, "place")) return;
   // 家では開始時に3個を確定消費済み。大会は選んだ数をここで一度だけ確定する。
   const layouts = availableCoalLayouts(["tutorial", "home"].includes(cs.mode) ? {} : state.flags);
+  const panel = stepPanel("place", "焼く炭の数", cs.mode === "home" ? "家では配合を決めた時に使った3個を焼く"
+    : layouts.length === 1 ? "今回は3個で固定。「焼く」を押そう" : lessonHint(cs, "place", "コンロに載せる個数を選ぶ"));
+  if (!await explainStepOnce(cs, "place")) return;
   const typesFor = count => Array(count).fill(cs.equip.charcoal);
   cs.place = await chooseStove(panel, layouts.map(value => {
     const count = value === "four" ? 4 : 3;

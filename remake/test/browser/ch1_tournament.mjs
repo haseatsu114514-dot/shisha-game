@@ -803,7 +803,7 @@ await suite("ch1-tournament", async check => {
       const result = await import("./js/craft/result.js");
       core.newGame();
       ["naru", "adam", "minto"].forEach(core.markMet);
-      const [a, b, c, d, e] = mode === "normal" ? [90, 90, 90, 90, 90] : mode === "spin" ? [99, 73, 94, 80, 72] : [83, 97, 78, 85, 90];
+      const [a, b, c, d, e] = mode === "normal" ? [90, 90, 90, 90, 90] : mode === "spin" ? [100, 73, 89, 100, 99] : [67, 83, 100, 88, 86];
       const cs = { holes: { score: a }, heat: { score: b }, stats: { craftQuality: c },
         careHistory: [{ score: d }, { score: e }], total: (a + b + c + d + e) / 5 };
       window.attempt = { rulesVersion: 2 };

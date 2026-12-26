@@ -1,0 +1,3105 @@
+{
+  "sha": "c76c8e2cd2796a32591bf78f741a9ea09f1e31e4",
+  "counts": {
+    "entries": 144,
+    "uses": 232,
+    "screenIssues": 11,
+    "images": 247,
+    "primaryAndReuse": 237,
+    "normalVS": 10
+  },
+  "uses": [
+    {
+      "id": "cold_open_still",
+      "source": "data/dialogue/ch1_main.json",
+      "line": 1219,
+      "trigger": "shot:room",
+      "evidence": [
+        "screens/cold_open_still.webp"
+      ]
+    },
+    {
+      "id": "cold_open_tongs",
+      "source": "data/dialogue/ch1_main.json",
+      "line": 1231,
+      "trigger": "shot:hand",
+      "evidence": [
+        "screens/cold_open_tongs.webp"
+      ]
+    },
+    {
+      "id": "cold_open_tongs",
+      "source": "data/dialogue/ch1_main.json",
+      "line": 1249,
+      "trigger": "shot:reach",
+      "evidence": [
+        "screens/opening_reach.webp"
+      ]
+    },
+    {
+      "id": "cold_open_tongs",
+      "source": "data/dialogue/ch1_main.json",
+      "line": 1267,
+      "trigger": "shot:replay",
+      "evidence": [
+        "screens/opening_replay.webp"
+      ]
+    },
+    {
+      "id": "cold_open_tongs",
+      "source": "remake/js/versus/trailer.js",
+      "line": 20,
+      "trigger": "reuse",
+      "evidence": [
+        "screens/trailer_smoke.webp"
+      ]
+    },
+    {
+      "id": "cold_open_face",
+      "source": "data/dialogue/ch1_main.json",
+      "line": 1279,
+      "trigger": "shot:face",
+      "evidence": [
+        "screens/cold_open_face.webp"
+      ]
+    },
+    {
+      "id": "cold_open_face",
+      "source": "remake/js/versus/trailer.js",
+      "line": 20,
+      "trigger": "reuse",
+      "evidence": [
+        "screens/trailer_smoke.webp"
+      ]
+    },
+    {
+      "id": "cold_open_back",
+      "source": "data/dialogue/ch1_main.json",
+      "line": 1285,
+      "trigger": "shot:plume",
+      "evidence": [
+        "screens/cold_open_back.webp"
+      ]
+    },
+    {
+      "id": "cold_open_back",
+      "source": "data/dialogue/ch1_main.json",
+      "line": 1291,
+      "trigger": "shot:silent",
+      "evidence": [
+        "screens/silent_1.webp"
+      ]
+    },
+    {
+      "id": "cold_open_back",
+      "source": "data/dialogue/ch1_main.json",
+      "line": 1297,
+      "trigger": "shot:silent",
+      "evidence": [
+        "screens/silent_2.webp"
+      ]
+    },
+    {
+      "id": "cold_open_back",
+      "source": "data/dialogue/ch1_main.json",
+      "line": 1303,
+      "trigger": "shot:silent",
+      "evidence": [
+        "screens/silent_3.webp"
+      ]
+    },
+    {
+      "id": "cold_open_back",
+      "source": "data/dialogue/ch1_main.json",
+      "line": 1309,
+      "trigger": "shot:silent",
+      "evidence": [
+        "screens/silent_4.webp"
+      ]
+    },
+    {
+      "id": "cold_open_back",
+      "source": "remake/js/versus/trailer.js",
+      "line": 15,
+      "trigger": "reuse",
+      "evidence": [
+        "screens/trailer_preface.webp"
+      ]
+    },
+    {
+      "id": "cold_open_back",
+      "source": "remake/js/versus/trailer.js",
+      "line": 20,
+      "trigger": "reuse",
+      "evidence": [
+        "screens/trailer_smoke.webp"
+      ]
+    },
+    {
+      "id": "cg_oneesan_first_smoke",
+      "source": "data/dialogue/ch1_main.json",
+      "line": 1463,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_oneesan_first_smoke.webp"
+      ]
+    },
+    {
+      "id": "cg_oneesan_first_smoke",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_oneesan_first_smoke.webp"
+      ]
+    },
+    {
+      "id": "cg_ch1_sumi_training",
+      "source": "data/dialogue/ch1_main.json",
+      "line": 563,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch1_sumi_training.webp"
+      ]
+    },
+    {
+      "id": "cg_ch1_sumi_training",
+      "source": "remake/js/scenes/staff-roll-film.js",
+      "line": 11,
+      "trigger": "reuse",
+      "evidence": [
+        "screens/roll_cg_ch1_sumi_training.webp"
+      ]
+    },
+    {
+      "id": "cg_ch1_sumi_training",
+      "source": "remake/js/versus/trailer.js",
+      "line": 24,
+      "trigger": "reuse",
+      "evidence": [
+        "screens/trailer_sumi.webp"
+      ]
+    },
+    {
+      "id": "cg_ch1_sumi_training",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch1_sumi_training.webp"
+      ]
+    },
+    {
+      "id": "cg_ch1_tsumugi_heart_art",
+      "source": "data/dialogue/ch1_tsumugi.json",
+      "line": 1085,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch1_tsumugi_heart_art.webp"
+      ]
+    },
+    {
+      "id": "cg_ch1_tsumugi_heart_art",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch1_tsumugi_heart_art.webp"
+      ]
+    },
+    {
+      "id": "cg_minto_cheki",
+      "source": "data/dialogue/ch1_events.json",
+      "line": 567,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_minto_cheki.webp"
+      ]
+    },
+    {
+      "id": "cg_minto_casual",
+      "source": "data/dialogue/ch1_events.json",
+      "line": 244,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_minto_casual.webp"
+      ]
+    },
+    {
+      "id": "cg_minto_casual",
+      "source": "remake/js/versus/trailer.js",
+      "line": 42,
+      "trigger": "reuse",
+      "evidence": [
+        "screens/trailer_minto.webp"
+      ]
+    },
+    {
+      "id": "cg_minto_casual",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_minto_casual.webp"
+      ]
+    },
+    {
+      "id": "cg_ch1_tournament_battle",
+      "source": "data/dialogue/ch1_tournament.json",
+      "line": 376,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch1_tournament_battle.webp"
+      ]
+    },
+    {
+      "id": "cg_ch1_tournament_battle",
+      "source": "remake/js/scenes/staff-roll-film.js",
+      "line": 12,
+      "trigger": "reuse",
+      "evidence": [
+        "screens/roll_cg_ch1_tournament_battle.webp"
+      ]
+    },
+    {
+      "id": "cg_ch1_tournament_battle",
+      "source": "remake/js/astra/tournament.js",
+      "line": 29,
+      "trigger": "reuse",
+      "evidence": [
+        "screens/astra_cg_ch1_tournament_battle.webp"
+      ]
+    },
+    {
+      "id": "cg_ch1_tournament_battle",
+      "source": "remake/js/minigames/ichidai-artwork.js",
+      "line": 21,
+      "trigger": "reuse",
+      "evidence": [
+        "screens/ichidai_cg_ch1_tournament_battle.webp"
+      ]
+    },
+    {
+      "id": "cg_ch1_tournament_battle",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch1_tournament_battle.webp"
+      ]
+    },
+    {
+      "id": "cg_ch1_sui_smile",
+      "source": "data/dialogue/ch1_tournament.json",
+      "line": 779,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch1_sui_smile.webp"
+      ]
+    },
+    {
+      "id": "cg_ch1_sui_smile",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch1_sui_smile.webp"
+      ]
+    },
+    {
+      "id": "cg_ch2_kanzaki_id_check",
+      "source": "data/dialogue/ch2_deliveries.json",
+      "line": 152,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch2_kanzaki_id_check.webp"
+      ]
+    },
+    {
+      "id": "cg_ch2_kanzaki_id_check",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch2_kanzaki_id_check.webp"
+      ]
+    },
+    {
+      "id": "cg_ch2_sofa_wet_cloth",
+      "source": "data/dialogue/ch2_main.json",
+      "line": 294,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch2_sofa_wet_cloth.webp"
+      ]
+    },
+    {
+      "id": "cg_ch2_sofa_wet_cloth",
+      "source": "remake/js/scenes/staff-roll-film.js",
+      "line": 13,
+      "trigger": "reuse",
+      "evidence": [
+        "screens/roll_cg_ch2_sofa_wet_cloth.webp"
+      ]
+    },
+    {
+      "id": "cg_ch2_sofa_wet_cloth",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch2_sofa_wet_cloth.webp"
+      ]
+    },
+    {
+      "id": "cg_ch2_ageha_lesson",
+      "source": "data/dialogue/ch2_story_extra.json",
+      "line": 367,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch2_ageha_lesson.webp"
+      ]
+    },
+    {
+      "id": "cg_ch2_ageha_lesson",
+      "source": "remake/js/scenes/staff-roll-film.js",
+      "line": 14,
+      "trigger": "reuse",
+      "evidence": [
+        "screens/roll_cg_ch2_ageha_lesson.webp"
+      ]
+    },
+    {
+      "id": "cg_ch2_ageha_lesson",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch2_ageha_lesson.webp"
+      ]
+    },
+    {
+      "id": "cg_naru_after_hours",
+      "source": "data/dialogue/ch2_isolation.json",
+      "line": 823,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_naru_after_hours.webp"
+      ]
+    },
+    {
+      "id": "cg_naru_after_hours",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_naru_after_hours.webp"
+      ]
+    },
+    {
+      "id": "cg_ch2_rei_earphone",
+      "source": "data/dialogue/remake_ch2.json",
+      "line": 368,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch2_rei_earphone.webp"
+      ]
+    },
+    {
+      "id": "cg_ch2_rei_earphone",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch2_rei_earphone.webp"
+      ]
+    },
+    {
+      "id": "cg_ch2_ageha_white_bear",
+      "source": "data/dialogue/ch2_tournament.json",
+      "line": 1446,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch2_ageha_white_bear.webp"
+      ]
+    },
+    {
+      "id": "cg_ch2_ageha_white_bear",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch2_ageha_white_bear.webp"
+      ]
+    },
+    {
+      "id": "cg_ch3_childhood_offered_hand",
+      "source": "data/dialogue/ch3_prologue.json",
+      "line": 12,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch3_childhood_offered_hand.webp"
+      ]
+    },
+    {
+      "id": "cg_ch3_childhood_offered_hand",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch3_childhood_offered_hand.webp"
+      ]
+    },
+    {
+      "id": "cg_mashiro_double_apple",
+      "source": "data/dialogue/ch3_double_apple.json",
+      "line": 299,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_mashiro_double_apple.webp"
+      ]
+    },
+    {
+      "id": "cg_mashiro_double_apple",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_mashiro_double_apple.webp"
+      ]
+    },
+    {
+      "id": "cg_ch3_mukai_latte_cat",
+      "source": "data/dialogue/ch3_mukai.json",
+      "line": 367,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch3_mukai_latte_cat.webp"
+      ]
+    },
+    {
+      "id": "cg_ch3_mukai_latte_cat",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch3_mukai_latte_cat.webp"
+      ]
+    },
+    {
+      "id": "cg_ch3_liars_night",
+      "source": "data/dialogue/ch3_main.json",
+      "line": 1308,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch3_liars_night.webp"
+      ]
+    },
+    {
+      "id": "cg_ch3_liars_night",
+      "source": "remake/js/scenes/staff-roll-film.js",
+      "line": 15,
+      "trigger": "reuse",
+      "evidence": [
+        "screens/roll_cg_ch3_liars_night.webp"
+      ]
+    },
+    {
+      "id": "cg_ch3_liars_night",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch3_liars_night.webp"
+      ]
+    },
+    {
+      "id": "cg_ch3_national_ask_customer",
+      "source": "data/dialogue/ch3_main.json",
+      "line": 1873,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch3_national_ask_customer.webp"
+      ]
+    },
+    {
+      "id": "cg_ch3_national_ask_customer",
+      "source": "remake/js/scenes/staff-roll-film.js",
+      "line": 16,
+      "trigger": "reuse",
+      "evidence": [
+        "screens/roll_cg_ch3_national_ask_customer.webp"
+      ]
+    },
+    {
+      "id": "cg_ch3_national_ask_customer",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch3_national_ask_customer.webp"
+      ]
+    },
+    {
+      "id": "cg_naru_last_chance",
+      "source": "data/dialogue/ch3_main.json",
+      "line": 2733,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_naru_last_chance.webp"
+      ]
+    },
+    {
+      "id": "cg_naru_last_chance",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_naru_last_chance.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_dubai_arrival",
+      "source": "data/dialogue/ch4_main.json",
+      "line": 73,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch4_dubai_arrival.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_dubai_arrival",
+      "source": "remake/js/scenes/staff-roll-film.js",
+      "line": 17,
+      "trigger": "reuse",
+      "evidence": [
+        "screens/roll_cg_ch4_dubai_arrival.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_dubai_arrival",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch4_dubai_arrival.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_traveler_chair",
+      "source": "data/dialogue/ch4_main.json",
+      "line": 717,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch4_traveler_chair.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_traveler_chair",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch4_traveler_chair.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_festa_welcome",
+      "source": "data/dialogue/ch4_main.json",
+      "line": 496,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch4_festa_welcome.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_festa_welcome",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch4_festa_welcome.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_creek_dhow",
+      "source": "data/dialogue/ch4_spots.json",
+      "line": 110,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch4_creek_dhow.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_creek_dhow",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch4_creek_dhow.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_noor_pencil_x",
+      "source": "data/dialogue/noor.json",
+      "line": 900,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch4_noor_pencil_x.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_noor_pencil_x",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch4_noor_pencil_x.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_sheikh_reveal",
+      "source": "data/dialogue/ch4_main.json",
+      "line": 1718,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch4_sheikh_reveal.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_sheikh_reveal",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch4_sheikh_reveal.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_world_handshake",
+      "source": "data/dialogue/ch4_main.json",
+      "line": 2178,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch4_world_handshake.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_world_handshake",
+      "source": "remake/js/scenes/staff-roll-film.js",
+      "line": 18,
+      "trigger": "reuse",
+      "evidence": [
+        "screens/roll_cg_ch4_world_handshake.webp",
+        "screens/roll_cg_ch4_world_handshake__1700.webp",
+        "screens/roll_cg_ch4_world_handshake__4500.webp",
+        "screens/roll_cg_ch4_world_handshake__7650.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_world_handshake",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch4_world_handshake.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_young_sumi_water",
+      "source": "data/dialogue/ch4_main.json",
+      "line": 2496,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch4_young_sumi_water.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_young_sumi_water",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch4_young_sumi_water.webp"
+      ]
+    },
+    {
+      "id": "cg_ch5_shisha_9000",
+      "source": "data/dialogue/ch5_main.json",
+      "line": 5242,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch5_shisha_9000.webp"
+      ]
+    },
+    {
+      "id": "cg_ch5_shisha_9000",
+      "source": "remake/js/scenes/staff-roll-film.js",
+      "line": 19,
+      "trigger": "reuse",
+      "evidence": [
+        "screens/roll_cg_ch5_shisha_9000.webp"
+      ]
+    },
+    {
+      "id": "cg_ch5_shisha_9000",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch5_shisha_9000.webp"
+      ]
+    },
+    {
+      "id": "cg_ch5_cocreation_notes",
+      "source": "data/dialogue/ch5_main.json",
+      "line": 3742,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch5_cocreation_notes.webp"
+      ]
+    },
+    {
+      "id": "cg_ch5_cocreation_notes",
+      "source": "remake/js/scenes/staff-roll-film.js",
+      "line": 20,
+      "trigger": "reuse",
+      "evidence": [
+        "screens/roll_cg_ch5_cocreation_notes.webp"
+      ]
+    },
+    {
+      "id": "cg_ch5_cocreation_notes",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch5_cocreation_notes.webp"
+      ]
+    },
+    {
+      "id": "cg_minto_confession",
+      "source": "data/dialogue/confession.json",
+      "line": 96,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_minto_confession.webp"
+      ]
+    },
+    {
+      "id": "cg_minto_confession",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_minto_confession.webp"
+      ]
+    },
+    {
+      "id": "cg_tsumugi_confession",
+      "source": "data/dialogue/confession.json",
+      "line": 332,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_tsumugi_confession.webp"
+      ]
+    },
+    {
+      "id": "cg_tsumugi_confession",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_tsumugi_confession.webp"
+      ]
+    },
+    {
+      "id": "cg_ageha_confession",
+      "source": "data/dialogue/confession.json",
+      "line": 669,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ageha_confession.webp"
+      ]
+    },
+    {
+      "id": "cg_ageha_confession",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ageha_confession.webp"
+      ]
+    },
+    {
+      "id": "cg_mashiro_confession",
+      "source": "data/dialogue/confession.json",
+      "line": 946,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_mashiro_confession.webp"
+      ]
+    },
+    {
+      "id": "cg_mashiro_confession",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_mashiro_confession.webp"
+      ]
+    },
+    {
+      "id": "cg_rio_confession",
+      "source": "data/dialogue/confession.json",
+      "line": 1114,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_rio_confession.webp"
+      ]
+    },
+    {
+      "id": "cg_rio_confession",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_rio_confession.webp"
+      ]
+    },
+    {
+      "id": "cg_hiyori_confession",
+      "source": "data/dialogue/confession.json",
+      "line": 1592,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_hiyori_confession.webp"
+      ]
+    },
+    {
+      "id": "cg_hiyori_confession",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_hiyori_confession.webp"
+      ]
+    },
+    {
+      "id": "cg_samechan_confession",
+      "source": "data/dialogue/confession.json",
+      "line": 1365,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_samechan_confession.webp"
+      ]
+    },
+    {
+      "id": "cg_samechan_confession",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_samechan_confession.webp"
+      ]
+    },
+    {
+      "id": "cg_ending_tonari_night",
+      "source": "data/dialogue/ending.json",
+      "line": 14,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ending_tonari_night.webp"
+      ]
+    },
+    {
+      "id": "cg_ending_tonari_night",
+      "source": "remake/js/scenes/staff-roll-film.js",
+      "line": 21,
+      "trigger": "reuse",
+      "evidence": [
+        "screens/roll_cg_ending_tonari_night.webp"
+      ]
+    },
+    {
+      "id": "cg_ending_tonari_night",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ending_tonari_night.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_master_keys",
+      "source": "data/dialogue/ch4_main.json",
+      "line": 305,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch4_master_keys.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_tsumugi_watch",
+      "source": "data/dialogue/ch4_morning.json",
+      "line": 409,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch4_tsumugi_watch.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_tsumugi_congrats",
+      "source": "data/dialogue/ch4_morning.json",
+      "line": 469,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch4_tsumugi_congrats.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_tsumugi_congrats",
+      "source": "data/dialogue/ch4_morning.json",
+      "line": 539,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch4_tsumugi_congrats__2.webp"
+      ]
+    },
+    {
+      "id": "cg_ch3_volk_jam",
+      "source": "data/dialogue/ch3_volk.json",
+      "line": 1733,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch3_volk_jam.webp"
+      ]
+    },
+    {
+      "id": "cg_ch3_volk_jam",
+      "source": "data/dialogue/ch5_tokyo.json",
+      "line": 315,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch3_volk_jam__2.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_longlong_pipe",
+      "source": "data/dialogue/ch4_longlong.json",
+      "line": 1793,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch4_longlong_pipe.webp"
+      ]
+    },
+    {
+      "id": "cg_bond_sumi",
+      "source": "data/dialogue/ch1_bonds.json",
+      "line": 561,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_bond_sumi.webp"
+      ]
+    },
+    {
+      "id": "cg_bond_naru",
+      "source": "data/dialogue/ch1_bonds.json",
+      "line": 673,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_bond_naru.webp"
+      ]
+    },
+    {
+      "id": "cg_bond_naru",
+      "source": "data/dialogue/ch5_shops.json",
+      "line": 1545,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_bond_naru__2.webp"
+      ]
+    },
+    {
+      "id": "cg_bond_naru",
+      "source": "remake/js/versus/trailer.js",
+      "line": 29,
+      "trigger": "reuse",
+      "evidence": [
+        "screens/trailer_lesson.webp"
+      ]
+    },
+    {
+      "id": "cg_bond_tsumugi",
+      "source": "data/dialogue/ch1_bonds.json",
+      "line": 1103,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_bond_tsumugi.webp"
+      ]
+    },
+    {
+      "id": "cg_bond_minto",
+      "source": "data/dialogue/ch1_bonds.json",
+      "line": 1367,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_bond_minto.webp"
+      ]
+    },
+    {
+      "id": "cg_bond_minto",
+      "source": "remake/js/versus/trailer.js",
+      "line": 46,
+      "trigger": "reuse",
+      "evidence": [
+        "screens/trailer_date.webp"
+      ]
+    },
+    {
+      "id": "cg_bond_rio",
+      "source": "data/dialogue/ch1_bonds.json",
+      "line": 1593,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_bond_rio.webp"
+      ]
+    },
+    {
+      "id": "cg_bond_kumicho",
+      "source": "data/dialogue/ch2_kumicho.json",
+      "line": 1316,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_bond_kumicho.webp"
+      ]
+    },
+    {
+      "id": "cg_bond_kumicho",
+      "source": "data/dialogue/ch5_shops.json",
+      "line": 1570,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_bond_kumicho__2.webp"
+      ]
+    },
+    {
+      "id": "cg_bond_kuraudo",
+      "source": "data/dialogue/ch2_rei.json",
+      "line": 1735,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_bond_kuraudo.webp"
+      ]
+    },
+    {
+      "id": "cg_bond_kuraudo",
+      "source": "data/dialogue/ch5_shops.json",
+      "line": 1616,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_bond_kuraudo__2.webp"
+      ]
+    },
+    {
+      "id": "cg_bond_samechan",
+      "source": "data/dialogue/samechan.json",
+      "line": 2480,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_bond_samechan.webp"
+      ]
+    },
+    {
+      "id": "cg_bond_ageha",
+      "source": "data/dialogue/ch2_ageha_story.json",
+      "line": 1034,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_bond_ageha.webp"
+      ]
+    },
+    {
+      "id": "cg_bond_ayatori",
+      "source": "data/dialogue/ch3_rivals.json",
+      "line": 1487,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_bond_ayatori.webp"
+      ]
+    },
+    {
+      "id": "cg_bond_ayatori",
+      "source": "data/dialogue/ch5_tokyo.json",
+      "line": 682,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_bond_ayatori__2.webp"
+      ]
+    },
+    {
+      "id": "cg_bond_steve",
+      "source": "data/dialogue/ch3_rivals.json",
+      "line": 1862,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_bond_steve.webp"
+      ]
+    },
+    {
+      "id": "cg_bond_steve",
+      "source": "data/dialogue/ch5_tokyo.json",
+      "line": 170,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_bond_steve__2.webp"
+      ]
+    },
+    {
+      "id": "cg_bond_sheikh",
+      "source": "data/dialogue/sheikh_bond.json",
+      "line": 880,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_bond_sheikh.webp"
+      ]
+    },
+    {
+      "id": "cg_bond_hiyori",
+      "source": "data/dialogue/hiyori.json",
+      "line": 2660,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_bond_hiyori.webp"
+      ]
+    },
+    {
+      "id": "cg_bond_mashiro",
+      "source": "data/dialogue/ch3_mashiro.json",
+      "line": 874,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_bond_mashiro.webp"
+      ]
+    },
+    {
+      "id": "cg_bond_noor",
+      "source": "data/dialogue/ch4_desert.json",
+      "line": 1062,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_bond_noor.webp"
+      ]
+    },
+    {
+      "id": "cg_bond_adam",
+      "source": "data/dialogue/ch1_bonds.json",
+      "line": 961,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_bond_adam.webp"
+      ]
+    },
+    {
+      "id": "cg_bond_taiyo",
+      "source": "data/dialogue/taiyo_bond.json",
+      "line": 1210,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_bond_taiyo.webp"
+      ]
+    },
+    {
+      "id": "cg_rio_lover_desk",
+      "source": "data/dialogue/lover_events.json",
+      "line": 1698,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_rio_lover_desk.webp"
+      ]
+    },
+    {
+      "id": "cg_samechan_lover_pool",
+      "source": "data/dialogue/lover_events.json",
+      "line": 5209,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_samechan_lover_pool.webp"
+      ]
+    },
+    {
+      "id": "cg_hiyori_lover_sento",
+      "source": "data/dialogue/lover_events.json",
+      "line": 4486,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_hiyori_lover_sento.webp"
+      ]
+    },
+    {
+      "id": "cg_tsumugi_lover_peek",
+      "source": "data/dialogue/lover_events.json",
+      "line": 138,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_tsumugi_lover_peek.webp"
+      ]
+    },
+    {
+      "id": "cg_tsumugi_lover_bathpeek",
+      "source": "data/dialogue/lover_events.json",
+      "line": 6292,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_tsumugi_lover_bathpeek.webp"
+      ]
+    },
+    {
+      "id": "cg_tsumugi_lover_rain",
+      "source": "data/dialogue/lover_events.json",
+      "line": 511,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_tsumugi_lover_rain.webp"
+      ]
+    },
+    {
+      "id": "cg_minto_lover_wall",
+      "source": "data/dialogue/lover_events.json",
+      "line": 1042,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_minto_lover_wall.webp"
+      ]
+    },
+    {
+      "id": "cg_minto_lover_balcony",
+      "source": "data/dialogue/lover_events.json",
+      "line": 1445,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_minto_lover_balcony.webp"
+      ]
+    },
+    {
+      "id": "cg_ageha_lover_aan",
+      "source": "data/dialogue/lover_events.json",
+      "line": 2822,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ageha_lover_aan.webp"
+      ]
+    },
+    {
+      "id": "cg_ageha_lover_aan",
+      "source": "remake/js/versus/trailer.js",
+      "line": 47,
+      "trigger": "reuse",
+      "evidence": [
+        "screens/trailer_date.webp"
+      ]
+    },
+    {
+      "id": "cg_ageha_lover_backhug",
+      "source": "data/dialogue/lover_events.json",
+      "line": 3049,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ageha_lover_backhug.webp"
+      ]
+    },
+    {
+      "id": "cg_mashiro_lover_lap",
+      "source": "data/dialogue/lover_events.json",
+      "line": 3280,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_mashiro_lover_lap.webp"
+      ]
+    },
+    {
+      "id": "cg_hiyori_lover_shoulder",
+      "source": "data/dialogue/lover_events.json",
+      "line": 4636,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_hiyori_lover_shoulder.webp"
+      ]
+    },
+    {
+      "id": "cg_hiyori_lover_shoulder",
+      "source": "remake/js/versus/trailer.js",
+      "line": 47,
+      "trigger": "reuse",
+      "evidence": [
+        "screens/trailer_date.webp"
+      ]
+    },
+    {
+      "id": "cg_samechan_lover_cinema",
+      "source": "data/dialogue/lover_events.json",
+      "line": 4923,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_samechan_lover_cinema.webp"
+      ]
+    },
+    {
+      "id": "cg_samechan_lover_cinema",
+      "source": "remake/js/versus/trailer.js",
+      "line": 47,
+      "trigger": "reuse",
+      "evidence": [
+        "screens/trailer_date.webp"
+      ]
+    },
+    {
+      "id": "cg_noor_lover_hose",
+      "source": "data/dialogue/lover_events.json",
+      "line": 5902,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_noor_lover_hose.webp"
+      ]
+    },
+    {
+      "id": "cg_hiyori_lover_stool",
+      "source": "data/dialogue/lover_events.json",
+      "line": 6377,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_hiyori_lover_stool.webp"
+      ]
+    },
+    {
+      "id": "cg_noor_lover_tumble",
+      "source": "data/dialogue/lover_events.json",
+      "line": 6491,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_noor_lover_tumble.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_beach_lover_tsumugi",
+      "source": "data/dialogue/ch4_beach.json",
+      "line": 946,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch4_beach_lover_tsumugi.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_beach_lover_minto",
+      "source": "data/dialogue/ch4_beach.json",
+      "line": 1064,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch4_beach_lover_minto.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_beach_lover_rio",
+      "source": "data/dialogue/ch4_beach.json",
+      "line": 1622,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch4_beach_lover_rio.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_beach_lover_ageha",
+      "source": "data/dialogue/ch4_beach.json",
+      "line": 1144,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch4_beach_lover_ageha.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_beach_lover_mashiro",
+      "source": "data/dialogue/ch4_beach.json",
+      "line": 1234,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch4_beach_lover_mashiro.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_beach_lover_samechan",
+      "source": "data/dialogue/ch4_beach.json",
+      "line": 1320,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch4_beach_lover_samechan.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_beach_lover_hiyori",
+      "source": "data/dialogue/ch4_beach.json",
+      "line": 1391,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch4_beach_lover_hiyori.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_beach_lover_noor",
+      "source": "data/dialogue/ch4_beach.json",
+      "line": 1482,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch4_beach_lover_noor.webp"
+      ]
+    },
+    {
+      "id": "cg_ch5_shuraba_rio",
+      "source": "data/dialogue/relationship_conflicts.json",
+      "line": 576,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch5_shuraba_rio.webp"
+      ]
+    },
+    {
+      "id": "cg_ch5_shuraba_mashiro",
+      "source": "data/dialogue/relationship_conflicts.json",
+      "line": 700,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch5_shuraba_mashiro.webp"
+      ]
+    },
+    {
+      "id": "cg_ch5_shuraba_samechan",
+      "source": "data/dialogue/relationship_conflicts.json",
+      "line": 762,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch5_shuraba_samechan.webp"
+      ]
+    },
+    {
+      "id": "cg_ch5_shuraba_minto",
+      "source": "data/dialogue/relationship_conflicts.json",
+      "line": 452,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch5_shuraba_minto.webp"
+      ]
+    },
+    {
+      "id": "cg_ch5_shuraba_ageha",
+      "source": "data/dialogue/relationship_conflicts.json",
+      "line": 638,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch5_shuraba_ageha.webp"
+      ]
+    },
+    {
+      "id": "cg_ch5_shuraba_hiyori",
+      "source": "data/dialogue/relationship_conflicts.json",
+      "line": 835,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch5_shuraba_hiyori.webp"
+      ]
+    },
+    {
+      "id": "cg_ch5_shuraba_tsumugi",
+      "source": "data/dialogue/relationship_conflicts.json",
+      "line": 514,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch5_shuraba_tsumugi.webp"
+      ]
+    },
+    {
+      "id": "cg_ch5_shuraba_noor",
+      "source": "data/dialogue/relationship_conflicts.json",
+      "line": 903,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch5_shuraba_noor.webp"
+      ]
+    },
+    {
+      "id": "cg_ch5_shuraba_sumi",
+      "source": "data/dialogue/relationship_conflicts.json",
+      "line": 1605,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch5_shuraba_sumi.webp"
+      ]
+    },
+    {
+      "id": "cg_hiyori_minto_seat",
+      "source": "data/dialogue/hiyori.json",
+      "line": 1776,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_hiyori_minto_seat.webp"
+      ]
+    },
+    {
+      "id": "cg_ageha_sofa_epilogue",
+      "source": "data/dialogue/ending.json",
+      "line": 450,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ageha_sofa_epilogue.webp"
+      ]
+    },
+    {
+      "id": "cg_ageha_sofa_epilogue",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ageha_sofa_epilogue.webp"
+      ]
+    },
+    {
+      "id": "cg_mashiro_tea_epilogue",
+      "source": "data/dialogue/ending.json",
+      "line": 556,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_mashiro_tea_epilogue.webp"
+      ]
+    },
+    {
+      "id": "cg_mashiro_tea_epilogue",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_mashiro_tea_epilogue.webp"
+      ]
+    },
+    {
+      "id": "cg_ch5_noor_dawn",
+      "source": "data/dialogue/ch5_noor_calls.json",
+      "line": 42,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch5_noor_dawn.webp"
+      ]
+    },
+    {
+      "id": "cg_ch5_noor_dawn",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch5_noor_dawn.webp"
+      ]
+    },
+    {
+      "id": "cg_ch5_samechan_credits",
+      "source": "data/dialogue/ch5_shops.json",
+      "line": 202,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch5_samechan_credits.webp"
+      ]
+    },
+    {
+      "id": "cg_ch5_samechan_credits",
+      "source": "remake/js/scenes/gallery.js",
+      "line": 499,
+      "trigger": "gallery",
+      "evidence": [
+        "screens/gallery_cg_ch5_samechan_credits.webp"
+      ]
+    },
+    {
+      "id": "cg_tsumugi_lover_lv4b",
+      "source": "data/dialogue/lover_events.json",
+      "line": 6183,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_tsumugi_lover_lv4b.webp"
+      ]
+    },
+    {
+      "id": "cg_minto_lover_lv4b",
+      "source": "data/dialogue/lover_events.json",
+      "line": 1186,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_minto_lover_lv4b.webp"
+      ]
+    },
+    {
+      "id": "cg_rio_lover_lv3b",
+      "source": "data/dialogue/lover_events.json",
+      "line": 1902,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_rio_lover_lv3b.webp"
+      ]
+    },
+    {
+      "id": "cg_ageha_lover_lv3b",
+      "source": "data/dialogue/lover_events.json",
+      "line": 2625,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ageha_lover_lv3b.webp"
+      ]
+    },
+    {
+      "id": "cg_hiyori_lover_lv2b",
+      "source": "data/dialogue/lover_events.json",
+      "line": 4236,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_hiyori_lover_lv2b.webp"
+      ]
+    },
+    {
+      "id": "cg_samechan_lover_lv3b",
+      "source": "data/dialogue/lover_events.json",
+      "line": 5070,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_samechan_lover_lv3b.webp"
+      ]
+    },
+    {
+      "id": "cg_mashiro_lover_lv3b",
+      "source": "data/dialogue/lover_events.json",
+      "line": 3531,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_mashiro_lover_lv3b.webp"
+      ]
+    },
+    {
+      "id": "cg_mashiro_lover_lv4b",
+      "source": "data/dialogue/lover_events.json",
+      "line": 3693,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_mashiro_lover_lv4b.webp"
+      ]
+    },
+    {
+      "id": "cg_noor_lover_lv5b",
+      "source": "data/dialogue/lover_events.json",
+      "line": 6095,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_noor_lover_lv5b.webp"
+      ]
+    },
+    {
+      "id": "cg_ch5_mashiro_tea_visit",
+      "source": "data/dialogue/ch5_main.json",
+      "line": 4108,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch5_mashiro_tea_visit.webp"
+      ]
+    },
+    {
+      "id": "cg_ch5_mashiro_tea_visit",
+      "source": "data/dialogue/ch5_main.json",
+      "line": 4188,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch5_mashiro_tea_visit__2.webp"
+      ]
+    },
+    {
+      "id": "cg_ch2_taste_distant",
+      "source": "data/dialogue/ch2_main.json",
+      "line": 174,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch2_taste_distant.webp"
+      ]
+    },
+    {
+      "id": "cg_ch5_shop_handoff_notebook",
+      "source": "data/dialogue/ch5_main.json",
+      "line": 2027,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_ch5_shop_handoff_notebook.webp"
+      ]
+    },
+    {
+      "id": "cg_samechan_epilogue",
+      "source": "data/dialogue/ending.json",
+      "line": 705,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_samechan_epilogue.webp"
+      ]
+    },
+    {
+      "id": "cg_hiyori_epilogue",
+      "source": "data/dialogue/ending.json",
+      "line": 786,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_hiyori_epilogue.webp"
+      ]
+    },
+    {
+      "id": "cg_rio_epilogue",
+      "source": "data/dialogue/ending.json",
+      "line": 596,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/cg_rio_epilogue.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_dragon_smoke",
+      "source": "data/dialogue/ch4_main.json",
+      "line": 1409,
+      "trigger": "motion:dragon",
+      "evidence": [
+        "screens/cg_ch4_dragon_smoke.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_dragon_smoke",
+      "source": "data/dialogue/ch4_main.json",
+      "line": 1449,
+      "trigger": "motion:dragon",
+      "evidence": [
+        "screens/dragon_seen_on_monitor.webp"
+      ]
+    },
+    {
+      "id": "cg_ch4_dragon_smoke",
+      "source": "data/dialogue/ch4_main.json",
+      "line": 1470,
+      "trigger": "motion:dragon",
+      "evidence": [
+        "screens/dragon_heard_only.webp"
+      ]
+    },
+    {
+      "id": "ending_tonari",
+      "source": "data/dialogue/ending.json",
+      "line": 1588,
+      "trigger": "cue:tonari",
+      "evidence": [
+        "screens/ending_tonari.webp"
+      ]
+    },
+    {
+      "id": "ending_tonari",
+      "source": "data/dialogue/ending.json",
+      "line": 1728,
+      "trigger": "cue:tonari",
+      "evidence": [
+        "screens/ending_tonari__2.webp"
+      ]
+    },
+    {
+      "id": "ending_gallery",
+      "source": "data/dialogue/ending.json",
+      "line": 1614,
+      "trigger": "cue:gallery",
+      "evidence": [
+        "screens/ending_gallery.webp"
+      ]
+    },
+    {
+      "id": "ending_gallery",
+      "source": "data/dialogue/ending.json",
+      "line": 2036,
+      "trigger": "afterCue:gallery",
+      "evidence": [
+        "screens/after_ending_gallery.webp"
+      ]
+    },
+    {
+      "id": "ending_mint",
+      "source": "data/dialogue/ending.json",
+      "line": 1645,
+      "trigger": "cue:mint",
+      "evidence": [
+        "screens/ending_mint.webp"
+      ]
+    },
+    {
+      "id": "ending_mint",
+      "source": "data/dialogue/ending.json",
+      "line": 2051,
+      "trigger": "afterCue:mint",
+      "evidence": [
+        "screens/after_ending_mint.webp"
+      ]
+    },
+    {
+      "id": "ending_sweets",
+      "source": "data/dialogue/ending.json",
+      "line": 1671,
+      "trigger": "cue:sweets",
+      "evidence": [
+        "screens/ending_sweets.webp"
+      ]
+    },
+    {
+      "id": "ending_sea",
+      "source": "data/dialogue/ending.json",
+      "line": 1702,
+      "trigger": "cue:sea",
+      "evidence": [
+        "screens/ending_sea.webp"
+      ]
+    },
+    {
+      "id": "ending_park",
+      "source": "data/dialogue/ending.json",
+      "line": 1739,
+      "trigger": "cue:park",
+      "evidence": [
+        "screens/ending_park.webp"
+      ]
+    },
+    {
+      "id": "ending_door",
+      "source": "data/dialogue/ending.json",
+      "line": 1805,
+      "trigger": "cue:door",
+      "evidence": [
+        "screens/ending_door.webp"
+      ]
+    },
+    {
+      "id": "ending_kumicho",
+      "source": "data/dialogue/ending.json",
+      "line": 1830,
+      "trigger": "cue:kumicho",
+      "evidence": [
+        "screens/ending_kumicho.webp"
+      ]
+    },
+    {
+      "id": "ending_kuraudo",
+      "source": "data/dialogue/ending.json",
+      "line": 1836,
+      "trigger": "cue:kuraudo",
+      "evidence": [
+        "screens/ending_kuraudo.webp"
+      ]
+    },
+    {
+      "id": "ending_ayatori",
+      "source": "data/dialogue/ending.json",
+      "line": 1842,
+      "trigger": "cue:ayatori",
+      "evidence": [
+        "screens/ending_ayatori.webp"
+      ]
+    },
+    {
+      "id": "ending_steve",
+      "source": "data/dialogue/ending.json",
+      "line": 1848,
+      "trigger": "cue:steve",
+      "evidence": [
+        "screens/ending_steve.webp"
+      ]
+    },
+    {
+      "id": "ending_volk",
+      "source": "data/dialogue/ending.json",
+      "line": 1854,
+      "trigger": "cue:volk",
+      "evidence": [
+        "screens/ending_volk.webp"
+      ]
+    },
+    {
+      "id": "ending_da_silva",
+      "source": "data/dialogue/ending.json",
+      "line": 1860,
+      "trigger": "cue:da_silva",
+      "evidence": [
+        "screens/ending_da_silva.webp"
+      ]
+    },
+    {
+      "id": "ending_master_hookah",
+      "source": "data/dialogue/ending.json",
+      "line": 1866,
+      "trigger": "cue:master_hookah",
+      "evidence": [
+        "screens/ending_master_hookah.webp"
+      ]
+    },
+    {
+      "id": "ending_sheikh",
+      "source": "data/dialogue/ending.json",
+      "line": 1872,
+      "trigger": "cue:sheikh",
+      "evidence": [
+        "screens/ending_sheikh.webp"
+      ]
+    },
+    {
+      "id": "ending_magazine",
+      "source": "data/dialogue/ending.json",
+      "line": 1886,
+      "trigger": "cue:magazine",
+      "evidence": [
+        "screens/ending_magazine.webp"
+      ]
+    },
+    {
+      "id": "ending_manual",
+      "source": "data/dialogue/ending.json",
+      "line": 1912,
+      "trigger": "cue:manual",
+      "evidence": [
+        "screens/ending_manual.webp"
+      ]
+    },
+    {
+      "id": "ending_film",
+      "source": "data/dialogue/ending.json",
+      "line": 1938,
+      "trigger": "cue:film",
+      "evidence": [
+        "screens/ending_film.webp"
+      ]
+    },
+    {
+      "id": "ending_axe",
+      "source": "data/dialogue/ending.json",
+      "line": 1964,
+      "trigger": "cue:axe",
+      "evidence": [
+        "screens/ending_axe.webp"
+      ]
+    },
+    {
+      "id": "ending_mukai",
+      "source": "data/dialogue/ending.json",
+      "line": 1990,
+      "trigger": "cue:mukai",
+      "evidence": [
+        "screens/ending_mukai.webp"
+      ]
+    },
+    {
+      "id": "ending_desert",
+      "source": "data/dialogue/ending.json",
+      "line": 2016,
+      "trigger": "cue:desert",
+      "evidence": [
+        "screens/ending_desert.webp"
+      ]
+    },
+    {
+      "id": "cg_ageha_shaky_hand",
+      "source": "data/dialogue/tournament_dates.json",
+      "line": 597,
+      "trigger": "show_cg",
+      "evidence": [
+        "screens/before_cg_ageha_shaky_hand.webp",
+        "screens/cg_ageha_shaky_hand.webp"
+      ]
+    },
+    {
+      "id": "victory_naru",
+      "source": "remake/js/versus/rules.js",
+      "line": 50,
+      "trigger": "match.won",
+      "evidence": [
+        "screens/victory_naru.webp",
+        "screens/normal/victory_naru.webp"
+      ]
+    },
+    {
+      "id": "victory_naru",
+      "source": "remake/js/versus/entry.js",
+      "line": 693,
+      "trigger": "showVictory",
+      "evidence": [
+        "screens/victory_naru__review.webp",
+        "screens/normal/victory_naru__review.webp"
+      ]
+    },
+    {
+      "id": "victory_ageha",
+      "source": "remake/js/versus/rules.js",
+      "line": 69,
+      "trigger": "match.won",
+      "evidence": [
+        "screens/victory_ageha.webp",
+        "screens/normal/victory_ageha.webp"
+      ]
+    },
+    {
+      "id": "victory_ageha",
+      "source": "remake/js/versus/entry.js",
+      "line": 693,
+      "trigger": "showVictory",
+      "evidence": [
+        "screens/victory_ageha__review.webp",
+        "screens/normal/victory_ageha__review.webp"
+      ]
+    },
+    {
+      "id": "victory_adam",
+      "source": "remake/js/versus/rules.js",
+      "line": 88,
+      "trigger": "match.won",
+      "evidence": [
+        "screens/victory_adam.webp",
+        "screens/normal/victory_adam.webp"
+      ]
+    },
+    {
+      "id": "victory_adam",
+      "source": "remake/js/versus/entry.js",
+      "line": 693,
+      "trigger": "showVictory",
+      "evidence": [
+        "screens/victory_adam__review.webp",
+        "screens/normal/victory_adam__review.webp"
+      ]
+    },
+    {
+      "id": "victory_minto",
+      "source": "remake/js/versus/rules.js",
+      "line": 107,
+      "trigger": "match.won",
+      "evidence": [
+        "screens/victory_minto.webp",
+        "screens/normal/victory_minto.webp"
+      ]
+    },
+    {
+      "id": "victory_minto",
+      "source": "remake/js/versus/entry.js",
+      "line": 693,
+      "trigger": "showVictory",
+      "evidence": [
+        "screens/victory_minto__review.webp",
+        "screens/normal/victory_minto__review.webp"
+      ]
+    },
+    {
+      "id": "victory_dr_charcoal",
+      "source": "remake/js/versus/rules.js",
+      "line": 142,
+      "trigger": "match.won",
+      "evidence": [
+        "screens/victory_dr_charcoal.webp",
+        "screens/normal/victory_dr_charcoal.webp"
+      ]
+    },
+    {
+      "id": "victory_dr_charcoal",
+      "source": "remake/js/versus/entry.js",
+      "line": 693,
+      "trigger": "showVictory",
+      "evidence": [
+        "screens/victory_dr_charcoal__review.webp",
+        "screens/normal/victory_dr_charcoal__review.webp"
+      ]
+    }
+  ],
+  "images": [
+    {
+      "file": "screens/after_ending_gallery.webp",
+      "sha256": "f8a08a32e3adec1b85e5883bc1b9fe3394fc35a786249345c7a98aa4555b68c7"
+    },
+    {
+      "file": "screens/after_ending_mint.webp",
+      "sha256": "a8ea2b2e1a228c7e21c2748630e4f72d4413323dd9fd4a78d1796fbab2194faa"
+    },
+    {
+      "file": "screens/astra_cg_ch1_tournament_battle.webp",
+      "sha256": "9ad1528967f6e31ab90ea9e764b31ef0536351fa2f887d857be974dbf02a598b"
+    },
+    {
+      "file": "screens/before_cg_ageha_shaky_hand.webp",
+      "sha256": "52e5f0559552feef152d30fd0c28814d2f9d8130dae2359d814cf813e7e76b5a"
+    },
+    {
+      "file": "screens/cg_ageha_confession.webp",
+      "sha256": "2024f8de77e679978e1a89b5a9d8b9d2b5b65d75933b7bbfd21b8a5ec342f60a"
+    },
+    {
+      "file": "screens/cg_ageha_lover_aan.webp",
+      "sha256": "341638da77d0d7ea7faf5b2427f4549247fae57fe5cf4ca304177b8e7215bdca"
+    },
+    {
+      "file": "screens/cg_ageha_lover_backhug.webp",
+      "sha256": "5ce5a53f56b13b4d2719a15cc26ea9d6d2abfb3bc7cfd5d4fd728aea8a2ff84f"
+    },
+    {
+      "file": "screens/cg_ageha_lover_lv3b.webp",
+      "sha256": "082c5a0165d48fe85115d16c00543f267b86871740d3a4443f6fe1b5e66ddf55"
+    },
+    {
+      "file": "screens/cg_ageha_shaky_hand.webp",
+      "sha256": "4dc5eb8ef7f2f2df456bfea4d16f7121a737bca4539cb670ee24bb0bcaed3860"
+    },
+    {
+      "file": "screens/cg_ageha_sofa_epilogue.webp",
+      "sha256": "f115db3e9c2288f98c8b0f878b26ac9cf6fa39bfca61500425ce66de8aa8a986"
+    },
+    {
+      "file": "screens/cg_bond_adam.webp",
+      "sha256": "3de227849a0d3b332976ca04516aea79247907d92e61caee269bf4414243eb42"
+    },
+    {
+      "file": "screens/cg_bond_ageha.webp",
+      "sha256": "1e0b35d32c9f54429ef93220152fdb3fa343249ebac73a56f2a531b11f54da6b"
+    },
+    {
+      "file": "screens/cg_bond_ayatori.webp",
+      "sha256": "b6fe746a1bf3786ca9d6c82faf4aee090d64b0eca7d5f37cef814eee99a51887"
+    },
+    {
+      "file": "screens/cg_bond_ayatori__2.webp",
+      "sha256": "9e9c9ba6d0aaf4a9d01325d0c9a8accfa7bf1b5c19d188994e323392afb9eb70"
+    },
+    {
+      "file": "screens/cg_bond_hiyori.webp",
+      "sha256": "f6829ad9ca070c0ed07c945b65a0db51c4747c2901cc55d6fe7f6839164e90c1"
+    },
+    {
+      "file": "screens/cg_bond_kumicho.webp",
+      "sha256": "005fa98ebc8f97dfb30c73081982ca68ab2145a95d1635d1cd246ebeb2210149"
+    },
+    {
+      "file": "screens/cg_bond_kumicho__2.webp",
+      "sha256": "3cf1c18faa9b434378c91b87b71d9b7e3f1460730a9a8cf6a1aee45176ca2844"
+    },
+    {
+      "file": "screens/cg_bond_kuraudo.webp",
+      "sha256": "bcbdee0b128a2cab1b43a3c98fb96259ddcbf5978582b981aeba3fc76131ccbc"
+    },
+    {
+      "file": "screens/cg_bond_kuraudo__2.webp",
+      "sha256": "712a0c6906f0e2dbcd6a955aca1a4950333c7ee0681e340b30900b74cf8219e2"
+    },
+    {
+      "file": "screens/cg_bond_mashiro.webp",
+      "sha256": "9b29f8a4b3c923685e005a09fe0777eac688f7bb1a33d9b52323e896d52f07e7"
+    },
+    {
+      "file": "screens/cg_bond_minto.webp",
+      "sha256": "67c3820779a02c51a0219f5e8222b237cf5539fd67b4e331f3509437c15c182b"
+    },
+    {
+      "file": "screens/cg_bond_naru.webp",
+      "sha256": "dc33d3b52512962a7b9dbb069c980ea5291b4cb6e89ea67768af9a312feaa943"
+    },
+    {
+      "file": "screens/cg_bond_naru__2.webp",
+      "sha256": "b15f71f355a505b784647e3af0cb3fbbb995fbc2840c888b5f0740052cb95f0b"
+    },
+    {
+      "file": "screens/cg_bond_noor.webp",
+      "sha256": "6508fe9e9520208526cf0757600e847bfa392a365587a0cc1e5c8c66a71de1fd"
+    },
+    {
+      "file": "screens/cg_bond_rio.webp",
+      "sha256": "6b1261c4d22ebb2757720ff5bd4b58628d16be704a73a7c945903d91dd139f3a"
+    },
+    {
+      "file": "screens/cg_bond_samechan.webp",
+      "sha256": "323efaf802649c7dba4b9e4c7812f694c304f58cbb5c3d7709989cb3d4f7676a"
+    },
+    {
+      "file": "screens/cg_bond_sheikh.webp",
+      "sha256": "16e89c21b8ec9e3dbc87541c8a2c9d3097cb401ec71207dde2afff64833db621"
+    },
+    {
+      "file": "screens/cg_bond_steve.webp",
+      "sha256": "71c0745e16d31ad47b63339b0d355da99950c560a031bdcdaa3f806d7595db85"
+    },
+    {
+      "file": "screens/cg_bond_steve__2.webp",
+      "sha256": "23ee1efc0f40d004ce42e9c9f4e257eebadffaf1ea1c2a0f1d66ba8aebab3e28"
+    },
+    {
+      "file": "screens/cg_bond_sumi.webp",
+      "sha256": "695995aa6fdaefcf9c52a482a66c1b073f81442b986fe5ddec247bea38e4689d"
+    },
+    {
+      "file": "screens/cg_bond_taiyo.webp",
+      "sha256": "2631cea2579b11e3815252eceaa5a846b5b23cce9ab33fd598c2da2186d26abe"
+    },
+    {
+      "file": "screens/cg_bond_tsumugi.webp",
+      "sha256": "ae528062baa095d53a662061da1867573558c8c643ede8336f9ef5e9f9213276"
+    },
+    {
+      "file": "screens/cg_ch1_sui_smile.webp",
+      "sha256": "72d1fa6e4124a7d1e7d0a36d6b0eba094e8cca1b869c89ea2a23458a3fc1b783"
+    },
+    {
+      "file": "screens/cg_ch1_sumi_training.webp",
+      "sha256": "1b9af0079dd59d969c7c39f765c5ba1df0949cdac8a203cd62f3f35f8d8b86b4"
+    },
+    {
+      "file": "screens/cg_ch1_tournament_battle.webp",
+      "sha256": "f8b66b2173e3eff24e7895da72bc623537df7a7e65af4b6e69945b2301077d87"
+    },
+    {
+      "file": "screens/cg_ch1_tsumugi_heart_art.webp",
+      "sha256": "025ba44d8a2e77656d3902df597b47f28f7015fecbc598ac74d652b6a6e5f91f"
+    },
+    {
+      "file": "screens/cg_ch2_ageha_lesson.webp",
+      "sha256": "0a6feb675b319a01836b581834d13a828ae1b8d971e1fe013803f778fad80b9a"
+    },
+    {
+      "file": "screens/cg_ch2_ageha_white_bear.webp",
+      "sha256": "18f7377e8e09261340f5984a97616bd111c731696bc6e136e85ad46fe047fdb8"
+    },
+    {
+      "file": "screens/cg_ch2_kanzaki_id_check.webp",
+      "sha256": "71f468285a1ad69099d1bfc708610c06ada178475f1714f89484f767b88558c7"
+    },
+    {
+      "file": "screens/cg_ch2_rei_earphone.webp",
+      "sha256": "a987730cb503b287860624ab9840bfadad0770489a39b2a24e25dd28d02955eb"
+    },
+    {
+      "file": "screens/cg_ch2_sofa_wet_cloth.webp",
+      "sha256": "ebe9906e208d0d925a85cf002c415bd220624abbdab1e45358c05eaff85cf1a8"
+    },
+    {
+      "file": "screens/cg_ch2_taste_distant.webp",
+      "sha256": "a2b1c9760802777c5da04b3d3ed37bb134c37077195b1e5e0ccc4daf9c470b61"
+    },
+    {
+      "file": "screens/cg_ch3_childhood_offered_hand.webp",
+      "sha256": "119eb176728aa371468369fb89223830d911a7b6fbd6d084451d06a89679814b"
+    },
+    {
+      "file": "screens/cg_ch3_liars_night.webp",
+      "sha256": "2a6dfda27eccef69ae20cfedfe978f174dee785dfc2cf6cf25478fd92f47aba7"
+    },
+    {
+      "file": "screens/cg_ch3_mukai_latte_cat.webp",
+      "sha256": "9bbca31eef05d62f4d04c936d6cafc6f7bee24bca0ce369310661c4ddde00372"
+    },
+    {
+      "file": "screens/cg_ch3_national_ask_customer.webp",
+      "sha256": "263bd4e20c0d784bb63707f6e0100c5bf0fe9c7bdbc9d16cfd7647f2fad84efd"
+    },
+    {
+      "file": "screens/cg_ch3_volk_jam.webp",
+      "sha256": "c665da5054efb4bf5c7ba0e6528a3e3c2ff5f4048ee95699278995c2b5ff8105"
+    },
+    {
+      "file": "screens/cg_ch3_volk_jam__2.webp",
+      "sha256": "62a4a77b21aa3663742352523425d2d49d9a5841494af2e7820183af87bb1e80"
+    },
+    {
+      "file": "screens/cg_ch4_beach_lover_ageha.webp",
+      "sha256": "e79a8ab7d041420696f10c1c4eb4d138a15fd54accc1178ec9a9a0442a9621bb"
+    },
+    {
+      "file": "screens/cg_ch4_beach_lover_hiyori.webp",
+      "sha256": "a7cfa8a78bffab5f8af3f6b880da134e111da940d1f21b81153d971cc79ec983"
+    },
+    {
+      "file": "screens/cg_ch4_beach_lover_mashiro.webp",
+      "sha256": "fc46fbb549e8e9d0a9e0231c36dcbfa61ae7ebeac4945b8786771eb39219961f"
+    },
+    {
+      "file": "screens/cg_ch4_beach_lover_minto.webp",
+      "sha256": "51d241d8b50cc356a761dd9ac378405f3347b6bf4ade7ec0a269bb008ab0ad2e"
+    },
+    {
+      "file": "screens/cg_ch4_beach_lover_noor.webp",
+      "sha256": "67a1320d88c992f6154435fcec19148f5046669873c45420728c5c62d0e6fe15"
+    },
+    {
+      "file": "screens/cg_ch4_beach_lover_rio.webp",
+      "sha256": "c250d16b0fd35b9cf529247813c2a1ba0de3ff3486d4eeb444d732987bd64c81"
+    },
+    {
+      "file": "screens/cg_ch4_beach_lover_samechan.webp",
+      "sha256": "cd9e2d9a575c3d175fcea5c019d4ac8f22adab5e8e9e067c2d4191080902ca31"
+    },
+    {
+      "file": "screens/cg_ch4_beach_lover_tsumugi.webp",
+      "sha256": "09142404da545cf5797213f5f53f5ef3dd8408254f7ab28d2b78720379934b65"
+    },
+    {
+      "file": "screens/cg_ch4_creek_dhow.webp",
+      "sha256": "f8a576facfdc93e3d32f8202e1f0f8e28230653a83bec5b61d4ee200caddd123"
+    },
+    {
+      "file": "screens/cg_ch4_dragon_smoke.webp",
+      "sha256": "85e052f47b2badf2ca852674c983deec1575c6a365874f64bbd12784ada61464"
+    },
+    {
+      "file": "screens/cg_ch4_dubai_arrival.webp",
+      "sha256": "e50c14408543493bf06c650e7b9fd0e5a548210b2a3e921bc055ef0f83601b85"
+    },
+    {
+      "file": "screens/cg_ch4_festa_welcome.webp",
+      "sha256": "0799895d4cd4d76456154d7a373c8d9c38427edcd93f02d9fca56320b2d0fe14"
+    },
+    {
+      "file": "screens/cg_ch4_longlong_pipe.webp",
+      "sha256": "cc0a4b34bebe55947518d85cce55d2ab72b60f07e84cccaa713dec01c98ef106"
+    },
+    {
+      "file": "screens/cg_ch4_master_keys.webp",
+      "sha256": "848384b636353cf76d49ea99784d6c3c825a3ede23d3cf1a2535ad5df3d1e409"
+    },
+    {
+      "file": "screens/cg_ch4_noor_pencil_x.webp",
+      "sha256": "cd3948cf0f47fba9a70591a82fb9eb90550a0c113588b9201b912cd6c50ec153"
+    },
+    {
+      "file": "screens/cg_ch4_sheikh_reveal.webp",
+      "sha256": "c48c3ed6aad217c4d62f5f2ee0d73e877238c1de903590c61b5ea0bae1217cc1"
+    },
+    {
+      "file": "screens/cg_ch4_traveler_chair.webp",
+      "sha256": "960b898747891599719d00e07c880e8e08fe6b09177b6f81f6c5e41db831d92e"
+    },
+    {
+      "file": "screens/cg_ch4_tsumugi_congrats.webp",
+      "sha256": "297680937a49fb7ab1b4ce6a36739d50d11e6a5974aee6a7cc1806e1b1a33b0c"
+    },
+    {
+      "file": "screens/cg_ch4_tsumugi_congrats__2.webp",
+      "sha256": "abf0e9a87d3107430d6040fbac3df253e71ba36c3ad2a2f56f046674a4ac5a30"
+    },
+    {
+      "file": "screens/cg_ch4_tsumugi_watch.webp",
+      "sha256": "424a60bc1fc56ca27a2eb1708335370f9691398d14e41be572b8d31ef7a5b87a"
+    },
+    {
+      "file": "screens/cg_ch4_world_handshake.webp",
+      "sha256": "09cadf89be7413d1c09b460de1c93c508d9293d00e09172bfce44d48b4d22f04"
+    },
+    {
+      "file": "screens/cg_ch4_young_sumi_water.webp",
+      "sha256": "c9693a21e3f0e9db44301b36d7c7a7390bc5cb4fe98f6c6e4136311552c33458"
+    },
+    {
+      "file": "screens/cg_ch5_cocreation_notes.webp",
+      "sha256": "161ee3c26b3f163553060e998e5bb86750e59e46adac5f69763d35e306bf9c8d"
+    },
+    {
+      "file": "screens/cg_ch5_mashiro_tea_visit.webp",
+      "sha256": "e54f851a568c83e30375afd3c655ccc5156470a177b1864d834169cccd472ff2"
+    },
+    {
+      "file": "screens/cg_ch5_mashiro_tea_visit__2.webp",
+      "sha256": "7b25c0794776277a19e6aacab1712f614bba12ce7686fe3ea9623c5e8f76dffe"
+    },
+    {
+      "file": "screens/cg_ch5_noor_dawn.webp",
+      "sha256": "0a556dafed7fe578daad74befbc7c17961c1239e114b841e33324530bf1e4ead"
+    },
+    {
+      "file": "screens/cg_ch5_samechan_credits.webp",
+      "sha256": "acebbe117569b3794a2205db58b4ddf952d35bc0bf866f287d09ac9b5fc45a4b"
+    },
+    {
+      "file": "screens/cg_ch5_shisha_9000.webp",
+      "sha256": "9dd362441639d77b702c6bc7b2239a2ae87ce59b687064731dd894bd91bdebf4"
+    },
+    {
+      "file": "screens/cg_ch5_shop_handoff_notebook.webp",
+      "sha256": "648789786fe81a2e6407dbba3b548921b8683e8ea94c6ae4c63ab90ef7c9c78b"
+    },
+    {
+      "file": "screens/cg_ch5_shuraba_ageha.webp",
+      "sha256": "039f6e6009d18039656ccd0574c4bf64aaab1c474e375a6212e2fe987169bc70"
+    },
+    {
+      "file": "screens/cg_ch5_shuraba_hiyori.webp",
+      "sha256": "a000db79cd4c61035b6a06ebcfa75e66df7d417dea69b4f1e73a2b7b63db4c14"
+    },
+    {
+      "file": "screens/cg_ch5_shuraba_mashiro.webp",
+      "sha256": "eca426467e9364cd077ec29bd74d69c4fe259c66b95c9dec267ebe4d46e2216e"
+    },
+    {
+      "file": "screens/cg_ch5_shuraba_minto.webp",
+      "sha256": "86d1ebe468315d21c72f050bdfe99a1ce195858cd1a9ee53941ee55368304a0b"
+    },
+    {
+      "file": "screens/cg_ch5_shuraba_noor.webp",
+      "sha256": "c7a74bcb1fa83b2aedb163a9064073ab18c321abb125fed2dbb58a6f2becbca7"
+    },
+    {
+      "file": "screens/cg_ch5_shuraba_rio.webp",
+      "sha256": "11c07f10a112a21a66dcfb6dc05a8184f518273ccadb32d7bf7fa29dc0cedb70"
+    },
+    {
+      "file": "screens/cg_ch5_shuraba_samechan.webp",
+      "sha256": "03005e9205df035e220a95c8c7920fe520cdf4fabb21a5ab2ecb676194448d3c"
+    },
+    {
+      "file": "screens/cg_ch5_shuraba_sumi.webp",
+      "sha256": "9ca2685e1c7ba9fd9813f81f8a0f8cf500b04d8ebcede5691c912c7e88a27ae9"
+    },
+    {
+      "file": "screens/cg_ch5_shuraba_tsumugi.webp",
+      "sha256": "53582cdb1e0e578841745814525748da5d276891bde7ec420a4d0b8c080870d5"
+    },
+    {
+      "file": "screens/cg_ending_tonari_night.webp",
+      "sha256": "9d385672ccdcbfe73c722a1b54a5650e4ccfaf550c6e310a2b594e8dcc92c481"
+    },
+    {
+      "file": "screens/cg_hiyori_confession.webp",
+      "sha256": "ce21a5d3d58a4eb39df45369394fb77c2494efd06bd841b8c7e6586f4a022a45"
+    },
+    {
+      "file": "screens/cg_hiyori_epilogue.webp",
+      "sha256": "af220f5e6f14ecbc7aa44be47316ef3e6a50870e3a0dc59423ad6f3c96ee1dde"
+    },
+    {
+      "file": "screens/cg_hiyori_lover_lv2b.webp",
+      "sha256": "e45746972cc46c7038a30881703740a09c851ae596da402668441933807c0e76"
+    },
+    {
+      "file": "screens/cg_hiyori_lover_sento.webp",
+      "sha256": "23d285a8bd4c1295b8774e28e077b3a6efcdc241d4f33ef9b1a96064518eb4fa"
+    },
+    {
+      "file": "screens/cg_hiyori_lover_shoulder.webp",
+      "sha256": "d4c3f7df3719c8f904f21122fdda62ba43b797824cbcdc478fd7b88e56e46805"
+    },
+    {
+      "file": "screens/cg_hiyori_lover_stool.webp",
+      "sha256": "4f20bbcf161ae625f00a038bcf5ee5ec32d60e74e027239b055f23c5042e0e81"
+    },
+    {
+      "file": "screens/cg_hiyori_minto_seat.webp",
+      "sha256": "50b29007b3e2da6fdeccd4f4dbad4a96f71fb161701fdf36d68ae870db915c7c"
+    },
+    {
+      "file": "screens/cg_mashiro_confession.webp",
+      "sha256": "ad63f9e73e3f9b28ec3f10ad00ec98be1f45210435b29d62f4e2ddd5513e5698"
+    },
+    {
+      "file": "screens/cg_mashiro_double_apple.webp",
+      "sha256": "f9cf773ceeb54e3bbc367995eb024154099483961c6c44d3378755d93c6990f2"
+    },
+    {
+      "file": "screens/cg_mashiro_lover_lap.webp",
+      "sha256": "d34e9357fab0956462c0216f6940f97066ff61e70e954f9b0a25fed8e569adcd"
+    },
+    {
+      "file": "screens/cg_mashiro_lover_lv3b.webp",
+      "sha256": "f5adf3abfa015540f51c4d873739b66d1a79de9932f4e3b9cd7d5c1e1017eea3"
+    },
+    {
+      "file": "screens/cg_mashiro_lover_lv4b.webp",
+      "sha256": "a4ca7e01f075bcdb0365a8c0022a90d3806a57882257222c3f9629162dae58de"
+    },
+    {
+      "file": "screens/cg_mashiro_tea_epilogue.webp",
+      "sha256": "8d2b2ca6e8e35e366b7029ec7b12eb920993c97a718791bb60e080bf208e5ec2"
+    },
+    {
+      "file": "screens/cg_minto_casual.webp",
+      "sha256": "2ae1184e9eed31d4ea838e35a2707a9a03632d4c48a715edb8548e579d7bfa00"
+    },
+    {
+      "file": "screens/cg_minto_cheki.webp",
+      "sha256": "e03d7d816c5d018edc1ac13ce42ee946a23ee023f03b94b9471dbcf0ba642f3a"
+    },
+    {
+      "file": "screens/cg_minto_confession.webp",
+      "sha256": "3d0dbe9fe0fc6d49a46a5b24baab34871f53a4573b4d19bc58d29ca3d36aa359"
+    },
+    {
+      "file": "screens/cg_minto_lover_balcony.webp",
+      "sha256": "a2dc39b81a42ad2e68f1d365b9485e8b1e170402a9d6af44a4d001c84ebe1b0f"
+    },
+    {
+      "file": "screens/cg_minto_lover_lv4b.webp",
+      "sha256": "b1c36f027d640b5787af534da3127c2c516cb729109dc85a716284c930f4b124"
+    },
+    {
+      "file": "screens/cg_minto_lover_wall.webp",
+      "sha256": "d3e15268b867042cbf5377e6ec52562ce24665e833f59baed3468a4c17617679"
+    },
+    {
+      "file": "screens/cg_naru_after_hours.webp",
+      "sha256": "088acd6ccf7afe62c4b8fa14c6a766226b7e00d4593b4ec2f08f22eca3867342"
+    },
+    {
+      "file": "screens/cg_naru_last_chance.webp",
+      "sha256": "7baf054b550afeb20f0d2da900c4888de0b7982f9adff52a9de99c5c6400f47b"
+    },
+    {
+      "file": "screens/cg_noor_lover_hose.webp",
+      "sha256": "f03f62744249741d716204e59a9f97b19fbd8419b34e8c6a51b4d47a8636bca0"
+    },
+    {
+      "file": "screens/cg_noor_lover_lv5b.webp",
+      "sha256": "8f6af50c35b4181de76484e5a3b8ab1383aec26f12c97a82991c8a560f9188f2"
+    },
+    {
+      "file": "screens/cg_noor_lover_tumble.webp",
+      "sha256": "c3cc586bdc18d31edc0bbb0ac380a73cf4f32daf702b83b7314f82ee53c8f30d"
+    },
+    {
+      "file": "screens/cg_oneesan_first_smoke.webp",
+      "sha256": "6ee4a0bedbcc0051d3b67aabbd43cab3ffb57ed946926646372b3e640c047161"
+    },
+    {
+      "file": "screens/cg_rio_confession.webp",
+      "sha256": "4a860a00b841c2c0b41947848a746250b08e9eec56789a7dea1214043439b4dd"
+    },
+    {
+      "file": "screens/cg_rio_epilogue.webp",
+      "sha256": "02df48b0c2d20184d4839b31b127591bff8003649982536da1664c3f26047ae3"
+    },
+    {
+      "file": "screens/cg_rio_lover_desk.webp",
+      "sha256": "5b03c5188652ac9cc3e257c10bf73321bc10ccbc2e2b4f6e89d9ed8926d1ca19"
+    },
+    {
+      "file": "screens/cg_rio_lover_lv3b.webp",
+      "sha256": "329529f19cb621223f36c4d460fa0bb4e88e5c4dc2a35643a1fe4923ff7932d5"
+    },
+    {
+      "file": "screens/cg_samechan_confession.webp",
+      "sha256": "a9b478ff300b77a4b01045b649f0e92604ca018a87ced64d5ef46f43870d8ce1"
+    },
+    {
+      "file": "screens/cg_samechan_epilogue.webp",
+      "sha256": "8a0312310da977621241d776ab42d51ef4188b1b3029ebb87ee73a1d19a20fc4"
+    },
+    {
+      "file": "screens/cg_samechan_lover_cinema.webp",
+      "sha256": "42bdcdde09e7e22a2d38045a94041ac67b45fbc458763355718ac84439036cdc"
+    },
+    {
+      "file": "screens/cg_samechan_lover_lv3b.webp",
+      "sha256": "21e22884a3da44bcb44470faa86540c40e0eb0c11eb717646a9dd48af3749797"
+    },
+    {
+      "file": "screens/cg_samechan_lover_pool.webp",
+      "sha256": "312e630a64d56b6719841273deba38a812bfd921993d17f16c7cc819d6d8f72f"
+    },
+    {
+      "file": "screens/cg_tsumugi_confession.webp",
+      "sha256": "b13c949a996dd2e6017481f284ca8d015e071702011821ab19d9fd8a20cf564d"
+    },
+    {
+      "file": "screens/cg_tsumugi_lover_bathpeek.webp",
+      "sha256": "392afa14598d4fad465289844fc071c7388d0e260f2172e57d7e3f7e86dea2c4"
+    },
+    {
+      "file": "screens/cg_tsumugi_lover_lv4b.webp",
+      "sha256": "07213c520d66018e3300e07d21aafbdbf06b7c24f61da71d773cc9a1042c6519"
+    },
+    {
+      "file": "screens/cg_tsumugi_lover_peek.webp",
+      "sha256": "00d2a1b5d2fe10ec73ac215c6b84d705fd8257a28650da2dfd617279ad565978"
+    },
+    {
+      "file": "screens/cg_tsumugi_lover_rain.webp",
+      "sha256": "5536109f8960ae3d714e280ad9703c1c44c640335fc2db41bebafb51c7082e6d"
+    },
+    {
+      "file": "screens/cold_open_back.webp",
+      "sha256": "f7ec15f2b4caa96263358e9e2466b09312ee2bd9ee0528a55b585a6559077906"
+    },
+    {
+      "file": "screens/cold_open_face.webp",
+      "sha256": "dffa1ad0d5f28b6d7ea8e75e1ed3b0fe759ca4a98a8817791b79e45c483592ac"
+    },
+    {
+      "file": "screens/cold_open_still.webp",
+      "sha256": "4a526f324a20e2fc358058449b2d34002eefdbaecee3093c38fced95803a7e67"
+    },
+    {
+      "file": "screens/cold_open_tongs.webp",
+      "sha256": "508210175aa3c9c6f5d5d1d45905446870b6966fd081224799087536b0007f64"
+    },
+    {
+      "file": "screens/dragon_heard_only.webp",
+      "sha256": "ad8d912ebfc76a584502211a257aee169f317a091f2df964bc8d765a474e593d"
+    },
+    {
+      "file": "screens/dragon_seen_on_monitor.webp",
+      "sha256": "b7602049af1f6c576a2f3b767d07d3a5401e245f474dc96fae83c336a2940dd3"
+    },
+    {
+      "file": "screens/ending_axe.webp",
+      "sha256": "bab0fae3ad4a90e35de8121d2bd88f7bf4640bf43ee7ef3f0c18fb9c6d8e6257"
+    },
+    {
+      "file": "screens/ending_ayatori.webp",
+      "sha256": "5c6d9f4821835335dce2422fc534d153ec3f6ee5ac9ed88a44c097eebc271799"
+    },
+    {
+      "file": "screens/ending_da_silva.webp",
+      "sha256": "4eb727637de9dc41be0c060beeeefd61928f1035da1159e3073f7669787092e9"
+    },
+    {
+      "file": "screens/ending_desert.webp",
+      "sha256": "b96dde1841f906117e89f53783742dd5621126a4d38f19cb59fc264a6ba23c1a"
+    },
+    {
+      "file": "screens/ending_door.webp",
+      "sha256": "1d0a37bec2537f0913148aad20a0d6b5449f83daea1103b10e21f65d3109c238"
+    },
+    {
+      "file": "screens/ending_film.webp",
+      "sha256": "36ae0bd72cde0ad89ad4a02302c11df09d15cb2abdd408b23f30c8694ad43f2e"
+    },
+    {
+      "file": "screens/ending_gallery.webp",
+      "sha256": "0db846f773074c9d4b6cb38e134ba3bd0a12370779adde009bc2f1c1ae1ba67e"
+    },
+    {
+      "file": "screens/ending_kumicho.webp",
+      "sha256": "98d4d876a9ca1266c59cfdf82717973cc0c508fefc21df47b35ed7a795d01ad8"
+    },
+    {
+      "file": "screens/ending_kuraudo.webp",
+      "sha256": "a39d9e38ff492a177cea53825b15c3105dc59266ffa58fd445324d430ae9c27d"
+    },
+    {
+      "file": "screens/ending_magazine.webp",
+      "sha256": "71dfced0020fab92676763ee282cc196413cb0563c12ed633e0c51c68a19d5f4"
+    },
+    {
+      "file": "screens/ending_manual.webp",
+      "sha256": "6ecdfcd9dbc9304c9a3e8dc629ab722671a629eaefd6d56e984d2d13a9b5d3f9"
+    },
+    {
+      "file": "screens/ending_master_hookah.webp",
+      "sha256": "11fedc8b542bbdb3b06ea9a5c538fc366f1a4f74d1ee07ca666fed659191c5ad"
+    },
+    {
+      "file": "screens/ending_mint.webp",
+      "sha256": "60008edf9514ec3effb6a47d64de0b888599e829fed3fda16474ed71cb4346bc"
+    },
+    {
+      "file": "screens/ending_mukai.webp",
+      "sha256": "c31b4711806c669801a630029c3ebdf3a20a2d0d15677ec3399daa7d1d398a28"
+    },
+    {
+      "file": "screens/ending_park.webp",
+      "sha256": "3c91afb6360503a404dc812fd2143e20dcb8ed76ae9af294bb117986b9261e31"
+    },
+    {
+      "file": "screens/ending_sea.webp",
+      "sha256": "af5e836da2909f8b35a5a7f388d6d5e34cbcab415dc47fca6b7d72eaf4f7162e"
+    },
+    {
+      "file": "screens/ending_sheikh.webp",
+      "sha256": "f3f50a385db40517b4283ef019a20094cb656d81b5d9c8c7ea259ae012d2a758"
+    },
+    {
+      "file": "screens/ending_steve.webp",
+      "sha256": "ce7e6cdad34d5a4e519af8e0e47a27dd4ca7b13b008c7940776a08b700d9b6bf"
+    },
+    {
+      "file": "screens/ending_sweets.webp",
+      "sha256": "5b61015c85343ce70cb31cb363535e727393fb32fc95b8cb33357c1799f636ed"
+    },
+    {
+      "file": "screens/ending_tonari.webp",
+      "sha256": "847df19bd3cd6bd6633363ae0294222390de75e868d50d6273b4b52e27270534"
+    },
+    {
+      "file": "screens/ending_tonari__2.webp",
+      "sha256": "425320e76303804dd3ceb94632cbcb94f19eb3ef842cb27c167ab547a85bb6fd"
+    },
+    {
+      "file": "screens/ending_volk.webp",
+      "sha256": "a321279049a54eecf883e0085f32607d495d4a24d1a304ac15987ce44c9f622b"
+    },
+    {
+      "file": "screens/gallery_cg_ageha_confession.webp",
+      "sha256": "f57a6d08f644ab5cc0345a2599c1c5dff2270113ee0c8feed48b0f2d4c8036c8"
+    },
+    {
+      "file": "screens/gallery_cg_ageha_sofa_epilogue.webp",
+      "sha256": "d517f33fd9bedb2fd061aac0a4aac195ba1404fff6f295f37ddaf9a20c728bdc"
+    },
+    {
+      "file": "screens/gallery_cg_ch1_sui_smile.webp",
+      "sha256": "a8a2acef7b8144f6d6e686afdac56fc59211fdc1c1f3d719a59c599a9d2e9a98"
+    },
+    {
+      "file": "screens/gallery_cg_ch1_sumi_training.webp",
+      "sha256": "09a93d6b3ace564f44c488cd9ac5465653cd43886bc6b84cf298d2291d832c64"
+    },
+    {
+      "file": "screens/gallery_cg_ch1_tournament_battle.webp",
+      "sha256": "453d0f5c1a1a1d6f63105295160adb8cc28e9a21865965478f759fb714117b35"
+    },
+    {
+      "file": "screens/gallery_cg_ch1_tsumugi_heart_art.webp",
+      "sha256": "e4dfd6ff939df76de36383b180726253a6c0172c6b2739cc31dce1cac0cc4b85"
+    },
+    {
+      "file": "screens/gallery_cg_ch2_ageha_lesson.webp",
+      "sha256": "fbad15888c4b10f3bb60565e9ed68e45a7352a487e4838eb4976ebfc1f21803c"
+    },
+    {
+      "file": "screens/gallery_cg_ch2_ageha_white_bear.webp",
+      "sha256": "084c0fabee4f973d98c99f035b24d891bab059619b3540623be383b1c5f7f434"
+    },
+    {
+      "file": "screens/gallery_cg_ch2_kanzaki_id_check.webp",
+      "sha256": "4e630c849b0ea781dd2df7ea26f5ff40eebf0899e9b8f79ae2f9c4862d56fdbb"
+    },
+    {
+      "file": "screens/gallery_cg_ch2_rei_earphone.webp",
+      "sha256": "ebc4cfcd553b5a03ee1d893113a9881efda53da5fa985875e9e4c33e906d0856"
+    },
+    {
+      "file": "screens/gallery_cg_ch2_sofa_wet_cloth.webp",
+      "sha256": "596f74a5b30ed24606971ea0ca0673051d318f87a73378abb44cd9397a9869e9"
+    },
+    {
+      "file": "screens/gallery_cg_ch3_childhood_offered_hand.webp",
+      "sha256": "e5fb5ecc13b4f217c9bf8991bc0d6ad27e51fd9a116c790881a45d8090744578"
+    },
+    {
+      "file": "screens/gallery_cg_ch3_liars_night.webp",
+      "sha256": "6c362378fa9c794e1d37f891eccbe85a388fc3f86dcdce0c0cb79e0542113dbe"
+    },
+    {
+      "file": "screens/gallery_cg_ch3_mukai_latte_cat.webp",
+      "sha256": "406b669ac4c780c3a431ad7afe81d27e2d28a984d9e7847340ccee3dac63d924"
+    },
+    {
+      "file": "screens/gallery_cg_ch3_national_ask_customer.webp",
+      "sha256": "2d7313bf56406ad66f60ec4c1f9d964f65e33e371083ab4c1e0b6228e8aa004c"
+    },
+    {
+      "file": "screens/gallery_cg_ch4_creek_dhow.webp",
+      "sha256": "8bdbd9d104a0127b51dc56f9863a03d059dcc48ebd57ba5be6c3a7a5417f9414"
+    },
+    {
+      "file": "screens/gallery_cg_ch4_dubai_arrival.webp",
+      "sha256": "bcf5621f8bc94fe0dcfcc7675b217d574fcb872bae4a24d41b3aac388bd4c267"
+    },
+    {
+      "file": "screens/gallery_cg_ch4_festa_welcome.webp",
+      "sha256": "8d99576e40412d4283e52248a85a05b62d0360661c18ad9766c324c901aa586e"
+    },
+    {
+      "file": "screens/gallery_cg_ch4_noor_pencil_x.webp",
+      "sha256": "09b88cb5c25526087bfe07623a4c5b9f69648f591d50fee0c77ea86afa937db1"
+    },
+    {
+      "file": "screens/gallery_cg_ch4_sheikh_reveal.webp",
+      "sha256": "27c50f0d69fcb9ba3ab6d0edcc11d22b65238c461cd63a0f86962f8fb41a7eb0"
+    },
+    {
+      "file": "screens/gallery_cg_ch4_traveler_chair.webp",
+      "sha256": "b88d9cb7550d1aaa71ac94a09add10f110e5f84c09ff3340f1c8ce2ac14de278"
+    },
+    {
+      "file": "screens/gallery_cg_ch4_world_handshake.webp",
+      "sha256": "82620f53d17eb88b8d2c323eb35f1213672bf960269d40cc004a46f1a336c345"
+    },
+    {
+      "file": "screens/gallery_cg_ch4_young_sumi_water.webp",
+      "sha256": "3e363ea68f8125ad16d74b9b0c79f94a3f5de92649a7a98ec6e56efba8af6a9b"
+    },
+    {
+      "file": "screens/gallery_cg_ch5_cocreation_notes.webp",
+      "sha256": "c4eb55e942b886de2ce41579a3c671ace3e3805e2b8942114e12668b846ba4ff"
+    },
+    {
+      "file": "screens/gallery_cg_ch5_noor_dawn.webp",
+      "sha256": "317b1c446015b63a5982f8650ccd20386b2d5e4d15da8a8b087f0c21035085bd"
+    },
+    {
+      "file": "screens/gallery_cg_ch5_samechan_credits.webp",
+      "sha256": "fec09ae29b0a36fcec6430cdf27a99712cf4a6eff80e684834a4d7c055b75400"
+    },
+    {
+      "file": "screens/gallery_cg_ch5_shisha_9000.webp",
+      "sha256": "5fd91a50ab216f4a9d94810fa119439378ed8a9d700ea9feff81a81eadba3353"
+    },
+    {
+      "file": "screens/gallery_cg_ending_tonari_night.webp",
+      "sha256": "ac86bed41bd9e551f172fca2a9b9de0ab00b22057f730b79ec690deab5577a42"
+    },
+    {
+      "file": "screens/gallery_cg_hiyori_confession.webp",
+      "sha256": "451d34f6d2a1226531fd25015718034476d10039dc5d000a5c7d4c81af04600e"
+    },
+    {
+      "file": "screens/gallery_cg_mashiro_confession.webp",
+      "sha256": "b9b22884ec7a1a1111d6effd09120c3c02fb50dd8b7c1e397abb96b15f7d194a"
+    },
+    {
+      "file": "screens/gallery_cg_mashiro_double_apple.webp",
+      "sha256": "33fbfbf5948e603160c555994ea498bbda1421009f365ec32301ff0d76f616ec"
+    },
+    {
+      "file": "screens/gallery_cg_mashiro_tea_epilogue.webp",
+      "sha256": "73ae4f4ae5997fb4de062d375116a905e0c38e0518ff68f18c0b2445ce95cf61"
+    },
+    {
+      "file": "screens/gallery_cg_minto_casual.webp",
+      "sha256": "67f1bd5d6869de4f4ad13923d5dcf62e2f7ef125e6e0b6c611048f3406c2d631"
+    },
+    {
+      "file": "screens/gallery_cg_minto_confession.webp",
+      "sha256": "5170f5c91ab247c7c859dda3862d2bb70dc779ad6866278bb878548f91b4fde5"
+    },
+    {
+      "file": "screens/gallery_cg_naru_after_hours.webp",
+      "sha256": "a0ce766f228857b19410e72cce863d4e72fb59a55ce75a59d20a4c7ef1fcdd1a"
+    },
+    {
+      "file": "screens/gallery_cg_naru_last_chance.webp",
+      "sha256": "734b4eafabeaa3141919872b567e869f9c0f934fab13fe5ac0fd1f61c6080c36"
+    },
+    {
+      "file": "screens/gallery_cg_oneesan_first_smoke.webp",
+      "sha256": "29ec0731813674bfdc47ef41c184ad25ee62eac30a9e99bc0d709e5580b2a789"
+    },
+    {
+      "file": "screens/gallery_cg_rio_confession.webp",
+      "sha256": "684296f0bc1c17b8e87ef1355adbf387b25910386c241547f0fc384f33b701d6"
+    },
+    {
+      "file": "screens/gallery_cg_samechan_confession.webp",
+      "sha256": "285272b69f61182d44e80a63760d75b785d795c6650a94d5c2e36ee4b61a5ce6"
+    },
+    {
+      "file": "screens/gallery_cg_tsumugi_confession.webp",
+      "sha256": "a78c9fe55a64b35a1546f093a1c903628ec625834d86181049222f7149db1e1f"
+    },
+    {
+      "file": "screens/ichidai_cg_ch1_tournament_battle.webp",
+      "sha256": "39b17df4cc12e673d599401e041dbc284692505d823f9a95fa7820c77e043ed6"
+    },
+    {
+      "file": "screens/opening_cheer.webp",
+      "sha256": "e37fb3bfbd835abca13dd81498e9426ec2a8e9fe1437609f783ce7d2a7a4b3e5"
+    },
+    {
+      "file": "screens/opening_learn.webp",
+      "sha256": "550d68e61bd0b20c7a99cf73927fca3a784e8bfb42bf07de47fcde27764910b2"
+    },
+    {
+      "file": "screens/opening_loud.webp",
+      "sha256": "0308d994ffa7511448489481d45925b6f9d7480891e298b5d78b5ac9084a882b"
+    },
+    {
+      "file": "screens/opening_pause.webp",
+      "sha256": "74a80c2d62f340f1665cd7684674593bcb17ca33b721affe7fba43cdcd0a15a1"
+    },
+    {
+      "file": "screens/opening_play.webp",
+      "sha256": "5310aa049c228104d9609cc5d9e3f144ae35f5151d77bbdd9e4d27fe5d4b4316"
+    },
+    {
+      "file": "screens/opening_reach.webp",
+      "sha256": "c624785f3e2a63583f58bd848f931daf29dfe94906f637d3dae27d3cdb10af4c"
+    },
+    {
+      "file": "screens/opening_replay.webp",
+      "sha256": "4ea4eb2d5e360872bae579952ea23a02e8a278275d0e97f4653b8db12b4a87f3"
+    },
+    {
+      "file": "screens/opening_rewind.webp",
+      "sha256": "cc3cb11404e5f5e2f3c714eb87be45bcb336f185679745496a89628c7632b49e"
+    },
+    {
+      "file": "screens/roll_cg_ch1_sumi_training.webp",
+      "sha256": "92696d1f29d6cfd88370b09ab647457ce27a434e217dff150bd54b73952eaf44"
+    },
+    {
+      "file": "screens/roll_cg_ch1_tournament_battle.webp",
+      "sha256": "aca1c577fd7eb560ce51686c313d125113e4e41c9eb4ed41792686f40f7d1c6e"
+    },
+    {
+      "file": "screens/roll_cg_ch2_ageha_lesson.webp",
+      "sha256": "2dda13e012e664de12008d5512c58c7b8446da59fe5cc74ca5fe1bcf290fbe49"
+    },
+    {
+      "file": "screens/roll_cg_ch2_sofa_wet_cloth.webp",
+      "sha256": "c5760694363630d3ec9db18632465cb41507f44cfaf71deead1c896a0d46e785"
+    },
+    {
+      "file": "screens/roll_cg_ch3_liars_night.webp",
+      "sha256": "19f6e7ec7d9a218ace04ccb021b31ca070c9de93e9a5ef6a191d6854b5f7d0d4"
+    },
+    {
+      "file": "screens/roll_cg_ch3_national_ask_customer.webp",
+      "sha256": "ecaf60b59287e87f9f097dfa479a700456a0265f3d26bed8e00f6cae40fca4f2"
+    },
+    {
+      "file": "screens/roll_cg_ch4_dubai_arrival.webp",
+      "sha256": "0d28578921cfd7b6c06baacbc414081827462c1fdf2f7e06b8e677f0c2a2e28a"
+    },
+    {
+      "file": "screens/roll_cg_ch4_world_handshake.webp",
+      "sha256": "99316df1aff0368d4e63f4c58d354a8b9023b35db69350ec408fa9c8bfaac9d5"
+    },
+    {
+      "file": "screens/roll_cg_ch4_world_handshake__1700.webp",
+      "sha256": "0aefd22e742564cbad9b3d202926f12cca3bcdadefaeb788e9714d8b97ebde36"
+    },
+    {
+      "file": "screens/roll_cg_ch4_world_handshake__4500.webp",
+      "sha256": "2390a7269ca0109ba80b0d8257ae100d808a5e58b51627a074cd2cbaf663299f"
+    },
+    {
+      "file": "screens/roll_cg_ch4_world_handshake__7650.webp",
+      "sha256": "cba502e6589abafebf1b101cd79e9a64b3a0543100629097a02a8cb0b4e2c725"
+    },
+    {
+      "file": "screens/roll_cg_ch5_cocreation_notes.webp",
+      "sha256": "d8a430393076d8ba234ab66553e7be4fbb3f804cd5093c0dde576aba4c22b169"
+    },
+    {
+      "file": "screens/roll_cg_ch5_shisha_9000.webp",
+      "sha256": "1e3448921abd74e068b88145ebf85f6ef875125a457f96f03d4d069f66b67339"
+    },
+    {
+      "file": "screens/roll_cg_ending_tonari_night.webp",
+      "sha256": "b005de59cdb3d2beee91ba363e8c41e3ffcf3f408a6a0c31a9d70ff0452c9f26"
+    },
+    {
+      "file": "screens/silent_1.webp",
+      "sha256": "85c3796c419c3406b9b542ccc53414139f3786d3fee22377f9cb8756aa559031"
+    },
+    {
+      "file": "screens/silent_2.webp",
+      "sha256": "bcffcb1ae858e5e5061789f3dddbac4cefa85e2221dc5ddb46b019db21d0b57c"
+    },
+    {
+      "file": "screens/silent_3.webp",
+      "sha256": "034dcacf2df654ea8eb4bfc77ff1972b933f03fd09ce1d6b6931f5c39678600e"
+    },
+    {
+      "file": "screens/silent_4.webp",
+      "sha256": "cd4acc738411737a255bfa031dc1627d64b0629b9a3b32da939b2d4488eae39a"
+    },
+    {
+      "file": "screens/trailer_date.webp",
+      "sha256": "8b1ce9bf43229e2fada55b5e2ce1bfc34b3e73e5ee134cd6a7845e645854070e"
+    },
+    {
+      "file": "screens/trailer_lesson.webp",
+      "sha256": "194aa79ddc6e3f575e51c33cdeee1b45fe4adce66dd155bfd4eeafff254a0b34"
+    },
+    {
+      "file": "screens/trailer_minto.webp",
+      "sha256": "caf105da60f89b2abbe897735ae14c7a663333a7922203399d6f286d3f5b4265"
+    },
+    {
+      "file": "screens/trailer_preface.webp",
+      "sha256": "0e64c053c35b1cc912b144e6a12b2c90ea86d4fe2008419c081e0050f92dd768"
+    },
+    {
+      "file": "screens/trailer_smoke.webp",
+      "sha256": "3d7d32148168d505e1a7e673ac978569834db81e396063854d658bd5ce0906d6"
+    },
+    {
+      "file": "screens/trailer_sumi.webp",
+      "sha256": "30413091672e7d9ed0f8f3c2da1dcff3f90d91d8386cd4b2391adf27ff85df06"
+    },
+    {
+      "file": "screens/victory_adam.webp",
+      "sha256": "320f27b91f02bba183f8b1843453874550b010bd154e8c559d26a0a354f6337e"
+    },
+    {
+      "file": "screens/victory_adam__review.webp",
+      "sha256": "201fdc43b990fa5d3143ec270cf797fa8cd5f2af60e4102cd7ddf8b5c9bb1103"
+    },
+    {
+      "file": "screens/victory_ageha.webp",
+      "sha256": "4420687fcefb1d51271c3d1da1a705d4e28fc0c1168b090c7bd102bd7ea725eb"
+    },
+    {
+      "file": "screens/victory_ageha__review.webp",
+      "sha256": "36571221a1a099168d6f0deb238e465bf10abdbb31670a69cfcd162ceb031275"
+    },
+    {
+      "file": "screens/victory_dr_charcoal.webp",
+      "sha256": "f19180c1c60ffabcedd8d3c87016b6d49f2a4b1e67566ba27f9a7598bff87505"
+    },
+    {
+      "file": "screens/victory_dr_charcoal__review.webp",
+      "sha256": "767d66fc777db8682fb63d39d6611edf993140b3680258f38f4fc800ca97d38b"
+    },
+    {
+      "file": "screens/victory_minto.webp",
+      "sha256": "c8a4fa298e96a6c6fa5bbee17462fe0da68594da431c8d4244b50a9d0dedb6dd"
+    },
+    {
+      "file": "screens/victory_minto__review.webp",
+      "sha256": "7357000f2b9d1f1a3c1c831e1306160b38736fb12ea3a97b239f1ca1b4d8bb1c"
+    },
+    {
+      "file": "screens/victory_naru.webp",
+      "sha256": "32b70d281de271be1c73b373a9b65d81d05546d0b09fd9ef4770d66f685a2aa0"
+    },
+    {
+      "file": "screens/victory_naru__review.webp",
+      "sha256": "951423e9c9d872c6478eb44fc1211c64d779c6468daa422ec8227a78c1f372b4"
+    },
+    {
+      "file": "screens/normal/victory_adam.webp",
+      "sha256": "ac634e26501b9b8d3eee3bfe90eafcfdc84871bc3672d804f610328c18f4f5c8"
+    },
+    {
+      "file": "screens/normal/victory_adam__review.webp",
+      "sha256": "242aa9df4c03f0244c9698cef76014e30c4f88649a39f821956b747329599575"
+    },
+    {
+      "file": "screens/normal/victory_ageha.webp",
+      "sha256": "c9ba38260051a042f41a59b81e459039c7b0eb24704833c37b550ef32703feac"
+    },
+    {
+      "file": "screens/normal/victory_ageha__review.webp",
+      "sha256": "1aa6e94072f51283d607294f6a42dc34f217fe0f7c6b2b4a05cbfa8023c00c76"
+    },
+    {
+      "file": "screens/normal/victory_dr_charcoal.webp",
+      "sha256": "d1cc799a149d481645b64a97092374dd30776196492fdb9f4ae7105889ecbb10"
+    },
+    {
+      "file": "screens/normal/victory_dr_charcoal__review.webp",
+      "sha256": "493d26413d9d5afaf7c83c94fdb1b4119b1c0ab5ed09f1748d63e7dcf8c19ad7"
+    },
+    {
+      "file": "screens/normal/victory_minto.webp",
+      "sha256": "cc0ec86ca70f9c568f7125069912e5fa2f2fb8a6eaa736cf912a6103c2f6295c"
+    },
+    {
+      "file": "screens/normal/victory_minto__review.webp",
+      "sha256": "8179f9e0f7d2e84cb4615bdc661cd8ac8591af367315ee607ec0d75227049458"
+    },
+    {
+      "file": "screens/normal/victory_naru.webp",
+      "sha256": "8dbea3820d98cdc3298fc18117ef1051d3322bd8c0dd902d2876b98b34b9e919"
+    },
+    {
+      "file": "screens/normal/victory_naru__review.webp",
+      "sha256": "1530b2d1f21bb634613aa628ff83ca92281e4e8d0af1f5a29912521669da3e67"
+    }
+  ]
+}

@@ -1073,6 +1073,8 @@ on("prepare-save", owner => {
 on("play-mastery", ({ state: owner, game, newly }) => {
   if (owner !== state) return;
   settleGrowth();
+  // 斧投げは店の参加券の下に、段の解放と一緒に認定・進捗を残す。
+  if (game === "axe") return;
   emit("notice", { text: newly ? `認定：${PLAY_MASTERY[game].title}` : masteryLine(owner, game) });
 });
 

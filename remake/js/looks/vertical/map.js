@@ -14,18 +14,21 @@ import { bgUrl } from "../../core/data.js";
 import { facilityIconLayout } from "../../daily/facility-icons.js";
 import { tallMapUrl, isOsuStationMapUrl } from "../../daily/map-art.js";
 import { storeLogo } from "../../core/store-logos.js";
+import { CITY_BACKGROUNDS } from "../../core/city-locations.js";
+import { BATH_GIFT } from "../../core/gift-code.js";
 import { chapterDayTitle } from "../../core/chapter-clock.js";
 import { SE } from "../../core/audio.js";
 import { gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
 import { icon, escapeHtml, textOf, shown, liveBackground, cssUrl } from "./frame.js";
 import { readHud, menuChip } from "./hud.js";
 import { regionPinPosition, squarePinPosition, osuStationPinPosition, regionSpots } from "./map-places.js";
+import { ALLEY_LOCATION, openBackAlley } from "./back-alley.js";
 import { openMapSave } from "./map-save.js";
 import { createMapTutorial } from "./map-tutorial.js";
 import { playPreview } from "./map-play-preview.js";
 import { awardTutorial } from "./award-tutorial.js";
 import { stationRumorLabel } from "../../daily/station-rumors.js";
-import { battleEntry, markBattleSeen } from "../../daily/battle-trial.js";
+import { BATTLE_SHOPS, battleEntry, markBattleSeen } from "../../daily/battle-trial.js";
 import { modal, toast } from "../../core/ui.js";
 
 const ACC = "#c3b0ff";
@@ -70,13 +73,15 @@ function livePin(id, map = liveMap()) {
 // 体力の増減も、もらえる経験値も、数字で出さない（STN01・STN03・STN04）。
 function facilitySummary(pin) {
   if (pin.locked || pin.guide) return "";
+  if (pin.id === "rest") return "自宅で休んで体力回復（1行動）";
+  if (pin.id === "axe_bar" && state.slot === 0) return "夜から営業。記録の閲覧は無料";
   if (pin.id === "kannon" && pin.category === "board") return "心得の盤を開く。時間消費なし";
   const rumor = stationRumorLabel(state, pin.id);
   if (rumor) return rumor;
   switch (pin.category) {
     case "gym":
-      return !state?.flags?._gym_member ? "入会から半年無料。\n運動で体力がつく。" :
-        gymStaminaBonus(state) < GYM_STAMINA_MAX ? "運動で体力がつく。" : "最大体力は上限到達";
+      return !state?.flags?._gym_member ? "入会後すぐ運動。会費の引落なし。\n体力を使って上限を伸ばす。" :
+        gymStaminaBonus(state) < GYM_STAMINA_MAX ? "運動で体力がつく。体力を使って上限を伸ばす。" : "最大体力は上限到達";
     case "bath": return "体力を回復。刺青OK。";
     case "aquarium": return "水槽を見て回る。";
     case "cinema": return "サメ映画などを紙芝居仕立てで観る。";
@@ -260,6 +265,28 @@ export function createMapScene(frame) {
   const { button: battleButton, label: battleSub, tag: battleNew } = mapActionButton("vt-battle", "VS", "勝負", challenge);
   battleButton.hidden = true;
   battleNew.textContent = "NEW";
+  // 裏路地は入店と別。料金や定休日の影響を受けず、訪問や行動の消費も起こさない。
+  const { button: alleyButton } = mapActionButton("vt-alley", "", "店の裏へ", () => {
+    const map = liveMap();
+    openBackAlley(() => map && map === liveMap() && current()?.id === "ch2_kumicho"
+      && !listOpen && !revealSpot && !document.querySelector("#modal.show"));
+  });
+  alleyButton.setAttribute("aria-label", "店の裏へ（合言葉）");
+  // 湯処の表で読むだけ。入浴の料金や行動、訪問回数には触れない。
+  const { button: bathButton } = mapActionButton("vt-bath-notice", "", "貼り紙", () => {
+    const pin = current();
+    if (!liveMap() || pin?.id !== "ch2_sento" || pin.locked || listOpen || revealSpot || document.querySelector("#modal.show")) return;
+    const note = `${ALLEY_LOCATION}にいる\nフードの男に耳打ちしろ。`;
+    const phrase = `「${BATH_GIFT.phrase}」`;
+    const verticalCard = el("article.vt-bath-note", { dataset: { card: "bath-note", test: "vt-bath-note" } }, [
+      el("div.vt-work-room", { "aria-hidden": "true", style: { "--room": `url("${new URL(CITY_BACKGROUNDS.sento, document.baseURI).href}")` } }),
+      el("div.vt-work-slip", [note, el("strong", phrase)]),
+    ]);
+    SE.card();
+    return modal({ title: `${pin.name}の貼り紙`, body: note + phrase, verticalCard,
+      options: [{ label: "地図へ戻る", value: null, verticalIcon: "back", test: "bath-note-close" }] });
+  });
+  bathButton.setAttribute("aria-label", "貼り紙を読む");
   const actions = el("div.vt-choices.vt-map-actions", { hidden: true });
   const sheet = el("div.vt-sheet", { hidden: true, dataset: { test: "vt-map-list" } });
   const tutorial = createMapTutorial(frame, { name, card, battle: battleButton, select: (id) => select(id),
@@ -567,7 +594,7 @@ export function createMapScene(frame) {
     const visit = pin.growth;
     if (!visit || pin.guide || pin.activity) return null;
     return !visit.count && visit.first && !pin.off && !pin.closed
-      ? el("span.vt-visit-first", { text: visit.first, dataset: { test: "vt-visit-first" } }) : null;
+      ? el("span.vt-visit-first", { text: visit.first === "初回ボーナス" ? "今回は成長↑" : visit.first.replace("ボーナス", "で成長↑"), dataset: { test: "vt-visit-first" } }) : null;
   }
 
   function renderCard() {
@@ -588,6 +615,8 @@ export function createMapScene(frame) {
     const buttons = [];
     if (!battleButton.hidden) buttons.push(battleButton);
     if (pin.workShift) buttons.push(renderWork(pin));
+    if (pin.id === "ch2_kumicho" && !pin.locked) buttons.push(alleyButton);
+    if (pin.id === "ch2_sento" && !pin.locked) buttons.push(bathButton);
     // 長い店名だけ詰める。追加ボタンの幅や右側の文字を縮めない。
     const nameEms = [...pin.name].reduce((width, ch) => width + (ch.codePointAt(0) > 0xff ? 1.025 : .68), 0);
     const title = el("b", { text: pin.name, style: { "--map-name-em": String(Math.max(1, nameEms)) } });
@@ -599,7 +628,7 @@ export function createMapScene(frame) {
     card.classList.toggle("vt-dest-fresh", fresh);
     // tonari の客席では料金を取らない。入店後に有料の別行動を選ぶ場合はそちらで表示する。
     const price = pin.cost > 0 || (pin.id === "tonari" && !pin.locked)
-      ? el("span.vt-perk.price", [el("b", { text: yen(pin.cost) }), el("small", { text: "円" })]) : null;
+      ? el("span.vt-perk.price", [pin.cost > 0 ? el("small", "料金") : null, el("b", { text: yen(pin.cost) }), el("small", { text: "円" })]) : null;
     card.replaceChildren(
       ...(photo ? [photo] : []),
       el(`div.vt-who${pin.activity ? ".with-preview" : ""}`, [
@@ -627,7 +656,8 @@ export function createMapScene(frame) {
     battleButton.disabled = !entry.enabled;
     battleButton.dataset.rival = entry.charId;
     battleNew.hidden = !(entry.fresh && entry.enabled);
-    battleSub.textContent = entry.enabled ? "勝負" : entry.reason;
+    const guest = BATTLE_SHOPS[pin.id] && entry.charId !== BATTLE_SHOPS[pin.id];
+    battleSub.textContent = entry.enabled ? (guest ? "来客" : "勝負") : entry.reason;
     battleButton.setAttribute("aria-label", entry.enabled ? `VS　${entry.name || "店の主"}と勝負` : `VS　勝負（${entry.reason}）`);
   }
 
@@ -689,6 +719,8 @@ export function createMapScene(frame) {
   function renderSheet() {
     if (workButton.inert !== listOpen) workButton.inert = listOpen;
     if (card.inert !== listOpen) card.inert = listOpen;
+    if (alleyButton.inert !== listOpen) alleyButton.inert = listOpen;
+    if (bathButton.inert !== listOpen) bathButton.inert = listOpen;
     if (battleButton.inert !== listOpen) battleButton.inert = listOpen;
     setFlag(sheet, "hidden", !listOpen);
     if (!listOpen) return;
@@ -788,6 +820,8 @@ export function createMapScene(frame) {
   }
 
   function renderSelection() {
+    // 全体表示では下端の看板に日常のヒントが重なる。指定の行き先への誘導は残す。
+    setFlag(guide, "hidden", !guide.textContent || (overview && !list.some(pin => pin.guide)));
     renderCard();
     renderPhoto();
     renderSheet();
@@ -921,7 +955,6 @@ export function createMapScene(frame) {
     }
     // 案内（チュートリアルの一言）
     const guideText = panel ? panel.guide : textOf(map.querySelector(".map-guide span")) || textOf(map.querySelector(".map-guide"));
-    setFlag(guide, "hidden", !guideText);
     if (guide.textContent !== guideText) guide.textContent = guideText;
     hud = panel?.hud ?? readHud();
     if (!viewBox) camera(false, null);

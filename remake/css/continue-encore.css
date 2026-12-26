@@ -125,15 +125,27 @@
 :root[data-vt-continue] #screen > .gameover[data-encore=light]:not([data-timed-out=true]) {
   --ink: #130910;
   --highlight: #ffdb8c;
-  --text-on-cta: #fff9d6;
-  --cta: radial-gradient(ellipse at 50% 115%,#ff942d 0%,transparent 62%),
-    linear-gradient(115deg,#790f21,#cc2719 28%,#d63413 58%,#960e1c 88%,#590b16);
+  --text-on-cta: #391208;
+  --cta: radial-gradient(ellipse at 50% 0%,#fff8be,transparent 75%),
+    linear-gradient(#ffbf42,#ffdb72 48%,#ff9b30);
   --face-y: calc(var(--panel-end) * .47 + (var(--top-margin) - 18px) / 2);
   --zoom: clamp(.57,tan(atan2(100cqh - 405px, 991px)),1);
   --flame: #ff781c;
   --mincho: "Suien Name", "Hiragino Mincho ProN", "Yu Mincho", serif;
   .halo {
     inset: 0; background: radial-gradient(ellipse 66% 40% at 50% 41%,#fff3a8 16%,#ffa438b0 52%,transparent 83%);
+  }
+  /* 火の輪を人物の背後へ。画面の高さに合わせ、顔と同じ中心を使う。 */
+  .halo::before, .halo::after {
+    content: ""; position: absolute; left: 50%; top: var(--face-y);
+    translate: -50% -50%; width: calc(660px * var(--zoom)); aspect-ratio: 1;
+    border: 4px solid #fff7ae; border-radius: 50%;
+    box-shadow: 0 0 10px #ffc34c, 0 0 36px #ff5312, inset 0 0 26px #ff6810;
+    mask: linear-gradient(115deg,black 18%,transparent 38% 51%,black 80%);
+  }
+  .halo::after {
+    width: calc(703px * var(--zoom)); border-width: 2px; rotate: 65deg;
+    animation: light-orbit 16s linear infinite;
   }
   .rays {
     inset: 0; background: repeating-conic-gradient(at 50% 44%,#ffb45044,transparent 5deg 10deg,#ff891633 13deg,transparent 15deg 21deg);
@@ -217,16 +229,27 @@
     width: 11px; height: 11px; background: #ffcb74; box-shadow: 0 0 10px var(--flame);
   }
   .go-retry {
-    border: 4px solid #ffda82; border-radius: 14px; gap: 10px;
-    box-shadow: 0 6px 0 #702110, 0 0 26px #f1460c87, inset 0 0 20px #ff993fba;
-    outline: 1px solid #ffeab8bb; outline-offset: -10px;
-    text-shadow: 0 3px 3px #74120c;
+    border: 4px solid #fff4af; border-radius: 38px 9px; gap: 8px;
+    box-shadow: 0 6px 0 #a13a0a, 0 0 30px #ff660c92, inset 0 0 22px #ff731f;
+    outline: 2px solid #9d3c0b99; outline-offset: -10px;
+    text-shadow: 0 2px 1px #fff6bd;
+  }
+  &[data-phase=speaking] .go-incentive {
+    display: block; color: #ffe5aa; font-size: 24px; letter-spacing: .04em;
+  }
+  .go-retry .go-choice-label { font-weight: 900; letter-spacing: .045em; }
+  .go-retry:not(:disabled):focus-visible {
+    outline: 5px solid white; outline-offset: 5px;
+  }
+  &[data-phase=speaking] .encore-fire {
+    color: #b52d0c; transform-origin: 50% 90%;
+    animation: light-flame 1.35s ease-in-out infinite alternate;
   }
   .go-retry::after {
     content: ""; position: absolute; inset: -1px 8% auto; height: 4px;
     background: linear-gradient(90deg,transparent,#fff9c6,transparent); filter: drop-shadow(0 0 7px #fff47c);
   }
-  .encore-call::before { content: "もう一台、作る"; }
+  .encore-call::before { content: "一緒にもう一台"; }
   .encore-call { font: 700 clamp(42px,4.2cqh,55px)/1 var(--mincho); letter-spacing: -.03em; }
   .encore-fire { display: block; position: absolute; width: 10%; left: 5%; filter: drop-shadow(0 0 7px #ffb33e); }
   .encore-arrow { width: 6%; right: 6%; }
@@ -267,6 +290,8 @@
     .go-clock { top: calc(var(--top-margin) + 82px); }
   }
 }
+@keyframes light-orbit { to { rotate: 425deg; } }
+@keyframes light-flame { to { scale: .92 1.1; rotate: 5deg; color: #e3480a; } }
 @keyframes light-lean {
   32% { transform: translateY(-273px) scale(calc(var(--zoom) * 1.045)); }
 }

@@ -8,9 +8,43 @@ const ease = x => x * x * (3 - 2 * x);
 export function catTravel(cat, body, redraw) {
   const shadow = cat.querySelector(".tt-cat-shadow");
   const walk = cat.querySelector(".tt-walk"), face = cat.querySelector('.tt-cat-img[data-face="normal"]');
+  const head = body.querySelector(".tt-cat-head"), tail = body.querySelector(".tt-cat-tail");
+  const replies = [];
   let frame = 0, boxed = false;
 
+  // 座り絵の首と尾だけで返事をする。両端の値は、その時点の待機モーションに任せる。
+  function settle() {
+    for (const motion of replies) motion.cancel();
+    replies.length = 0;
+  }
+  function gesture(part, duration, ...poses) {
+    const frames = poses.map(([offset, angle, y = 0]) => ({
+      offset, "--tt-move": `rotate(${angle}deg) translateY(${y}px)`, easing: "ease-in-out",
+    }));
+    replies.push(part.animate([{ easing: "ease-out" }, ...frames, {}], { duration }));
+  }
+  function respond({ kind, zone, fx, face, sweet, art, drop, warn, ignored }) {
+    settle();
+    if (art || cat.dataset.walk || cat.dataset.scene === "lap" || !head?.animate ||
+        !head.parentElement.classList.contains("tt-parts") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (fx === "tail") {
+      // じろりと振り向き、しっぽで床を打つ。
+      gesture(head, 740, [.18, -8], [.59, -7]);
+      gesture(tail, 670, [.28, 11], [.48, -15], [.72, 3]);
+    } else if (!drop && !warn && !ignored && (kind === "pet" || (kind === "brush" && face === "smile"))) {
+      // あごなら首を伸ばし、頭なら手に頬を預ける。背中は遅れて尾が動く。
+      if (zone === "chin") {
+        const lift = face === "smile" ? -5 : 0;
+        gesture(head, 1060, [.31, -8, lift], [.62, -7, lift]);
+      } else if (zone === "head") gesture(head, 1080, [.23, 4, 5], [.54, -7, -2], [.74, -6]);
+      else gesture(head, 1150, [.42, 6, 6], [.68, 4, 4]);
+      if (zone === "back" || kind === "brush" || sweet)
+        gesture(tail, 1480, [.15, -2], [.58, 12], [.86, -5]);
+    }
+  }
+
   function stop() {
+    settle();
     cancelAnimationFrame(frame);
     frame = 0;
     boxed = false;
@@ -82,5 +116,5 @@ export function catTravel(cat, body, redraw) {
     }
     tick(start);
   }
-  return { foot, go, stop, get boxed() { return boxed; } };
+  return { foot, go, stop, respond, get boxed() { return boxed; } };
 }

@@ -52,6 +52,8 @@
     <link rel="stylesheet" href="css/look-vertical-kuji.css">
     <link rel="stylesheet" href="css/look-vertical-ink.css">
     <link rel="stylesheet" href="css/look-vertical-craft.css">
+    <link rel="stylesheet" href="css/continue.css">
+    <link rel="stylesheet" href="css/look-vertical-continue.css">
     <link rel="stylesheet" href="css/look-vertical-live.css">
     <link rel="stylesheet" href="css/look-vertical-tournament.css">
     <link rel="stylesheet" href="css/look-vertical-result.css">
@@ -68,17 +70,12 @@
   <link rel="stylesheet" href="css/versus-roll.css">
   <link rel="stylesheet" href="css/versus.css">
   <link rel="stylesheet" href="css/versus-title.css">
+  <link rel="stylesheet" href="css/versus-duel.css">
+  <link rel="stylesheet" href="css/versus-duel-result.css">
 </head>
 <body class="versus craft-stage">
   <template id="poster-shisha">
     <span class="sv-sun"></span>
-  </template>
-  <template id="poster-rig">
-    <span class="sv-rig">
-      <img src="img/ui/served/served_pro.webp" alt="" fetchpriority="high">
-      <img src="img/ui/served/hagal_80beat-deep.webp" alt="">
-      <img src="img/ui/served/tanukish_lid.webp" alt="">
-    </span>
   </template>
   <template id="poster-coals">
     <span class="sv-embers"><i></i><i></i><i></i><i></i><i></i><i></i></span>
@@ -91,17 +88,9 @@
   <template id="poster-mix">
     <span class="sv-mix-scale"><img src="img/ui/making/bowl_packed_phunnel_airy.webp" alt=""></span>
   </template>
-  <template id="poster-rivals">
-    <span class="sv-sides">
-      <span><img class="sv-cast" style="--x:47;--y:19;--h:30" alt="" src="img/ui/character_intros/graphic/naru.webp"></span>
-      <span><img class="sv-cast" style="--x:52;--y:26.8;--h:35.5" alt="" src="img/ui/character_intros/graphic/ageha.webp"></span>
-      <span><img class="sv-cast" style="--x:49;--y:20.8;--h:30.5" alt="" src="img/ui/character_intros/graphic/adam.webp"></span>
-      <span><img class="sv-cast" style="--x:51.5;--y:31.5;--h:41.5" alt="" src="img/ui/character_intros/graphic/minto-vertical.webp"></span>
-    </span>
-  </template>
   <template id="poster-play">
     <span class="sv-scenes">
-      <span><img src="img/ui/versus/ageha-stage.webp" alt=""><i></i><i></i><i></i></span>
+      <span><img src="img/ui/versus/ageha-stage.webp" alt=""><i data-boss="minto"></i><i data-boss="naru"></i><i data-boss="adam"></i></span>
       <span><img src="img/ui/versus/heat.webp" alt=""></span>
       <span><img src="img/ui/versus/mix.webp" alt=""></span>
       <span><img src="img/ui/versus/pour.webp" alt=""></span>
@@ -111,7 +100,13 @@
   </template>
   <main id="versus">
     <button type="button" class="sv-title" aria-label="水煙VS（シーシャバーサス）　一台のシーシャで、ライバル店に挑め！　スタート">
-      <span class="sv-display" aria-hidden="true"></span>
+      <span class="sv-display" aria-hidden="true">
+        <span class="sv-rig">
+          <img src="img/ui/served/served_pro.webp" alt="" fetchpriority="high">
+          <img src="img/ui/served/hagal_80beat-deep.webp" alt="" fetchpriority="high">
+          <img src="img/ui/served/tanukish_lid.webp" alt="" fetchpriority="high">
+        </span>
+      </span>
       <span class="sv-title-mark">
         <img src="img/ui/versus/logo.svg" alt="水煙VS（シーシャバーサス）" fetchpriority="high">
       </span>
@@ -133,15 +128,24 @@
     </div>
     <noscript>水煙VSを遊ぶには JavaScript が必要です。</noscript>
   </main>
+  <!-- template の外で選択用の立ち絵を取得。起動スクリプトやタイトル演出の完了を待たない。 -->
+  <div id="poster-rivals" hidden>
+    <span class="sv-sides">
+      <span><img class="sv-cast" fetchpriority="low" data-boss="naru" alt="" src="img/sprites/character_variants/new/handdrawn/naru/chr_naru_smile.webp"></span>
+      <span><img class="sv-cast" fetchpriority="low" data-boss="ageha" alt="" src="img/sprites/character_variants/new/handdrawn/ageha/chr_ageha_normal.webp"></span>
+      <span><img class="sv-cast" fetchpriority="low" data-boss="adam" alt="" src="img/sprites/character_variants/new/handdrawn/adam/chr_adam_serious.webp"></span>
+      <span><img class="sv-cast" fetchpriority="low" data-boss="minto" alt="" src="img/sprites/character_variants/new/handdrawn/minto/chr_minto_wink.webp"></span>
+    </span>
+  </div>
   <dialog class="sv-sizing" aria-labelledby="sv-sizing-title">
     <h2 id="sv-sizing-title">画面と会話の設定</h2>
     <button type="button" data-size="x" aria-pressed="true">
       <svg viewBox="0 0 40 56" aria-hidden="true"><rect x="4" y="1" width="32" height="54" rx="5"/><path d="M5 9h30M5 47h30M17 51h6M13 23l7-7 7 7M13 33l7 7 7-7M20 17v22"/></svg>
-      <span>画面に合わせる<small>Xなどのアプリ内で遊ぶときに</small></span>
+      <span>X用<small>アプリ内の縦画面に合わせる</small></span>
     </button>
     <button type="button" data-size="normal" aria-pressed="false">
       <svg viewBox="0 0 40 56" aria-hidden="true"><rect x="4" y="1" width="32" height="54" rx="5"/><path d="M17 51h6M9 13h22v30H9zM13 23v-6h6m2 22h6v-6"/></svg>
-      <span>本編サイズ<small>本編と同じ縦横比で遊ぶ</small></span>
+      <span>フル画面<small>本編と同じ縦長の画面で遊ぶ</small></span>
     </button>
     <button type="button" class="sv-quick" aria-pressed="false">
       <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 5h34v23H20l-10 8v-8H3z"/><path d="m12 11 6 6-6 6m9-12 6 6-6 6"/></svg>
@@ -185,22 +189,29 @@
     const titleButton = document.querySelector(".sv-title");
     const poster = new URLSearchParams(location.search).get("title");
     const display = titleButton.querySelector(".sv-display");
-    const showPoster = name => display.append(document.getElementById("poster-" + name).content);
+    const rig = display.querySelector(".sv-rig");
+    const showPoster = name => rig.before(document.getElementById("poster-" + name).content);
     if (["shisha", "mix", "rivals", "lounge"].includes(poster)) {
       titleButton.dataset.poster = poster;
-      if (poster === "mix" || poster === "rivals") showPoster(poster);
+      if (poster === "mix") showPoster("mix");
+      if (poster === "rivals") rig.before(document.querySelector(".sv-sides"));
       if (poster !== "mix") showPoster("shisha");
-      showPoster("rig");
-      showPoster("fruit");
+      display.append(document.getElementById("poster-fruit").content);
     } else {
       titleButton.dataset.poster = poster === "counter" ? "counter" : "table";
       titleButton.classList.add("sv-play");
       showPoster("play");
-      showPoster("rig");
       if (titleButton.dataset.poster === "table") {
-        display.querySelector(".sv-rig").prepend(document.getElementById("poster-coals").content);
+        rig.prepend(document.getElementById("poster-coals").content);
       }
       titleButton.querySelector(".sv-catch").textContent = "一台のシーシャで、ライバル店に挑め！";
+    }
+
+    // 画面の切替時に4人分のデコードをまとめて行わない。タイトルの写真にも同じ絵を使う。
+    for (const owner of document.querySelectorAll(".sv-sides img")) {
+      owner.decode?.().catch(() => {});
+      const guest = display.querySelector(`i[data-boss="${owner.dataset.boss}"]`);
+      if (guest) guest.style.setProperty("--face", `url("${owner.src}")`);
     }
 
     // ページの版を確認中でも、画面と会話の設定をすぐ変えられるようにする。
@@ -223,9 +234,14 @@
       sizing.showModal();
       sizing.querySelector('[data-size][aria-pressed="true"]').focus({ preventScroll: true });
     };
+    function setFrame(mode) {
+      document.documentElement.dataset.vsSize = mode;
+      for (const option of sizeButtons) option.setAttribute("aria-pressed", String(option.dataset.size === mode));
+    }
     for (const button of sizeButtons) button.addEventListener("click", () => {
-      document.documentElement.dataset.vsSize = button.dataset.size;
-      for (const option of sizeButtons) option.setAttribute("aria-pressed", String(option === button));
+      setFrame(button.dataset.size);
+      // X用を明示した人は、開始タップで縦長表示に切り替えない。
+      autoExpand = button.dataset.size === "normal" && !expanded() && !standalone;
       sizing.close();
     });
     // 対応するブラウザでは、版の確認を待たずに最初のタップで全画面にする。
@@ -238,12 +254,21 @@
     const expanded = () => document.fullscreenElement || document.webkitFullscreenElement;
     const standalone = navigator.standalone === true || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
     let autoExpand = !standalone;
+    let beforeExpand;
     full.hidden = standalone;
+    if (standalone) setFrame("normal");
     function updateFull() {
       full.querySelector("span").textContent = expanded() ? "全画面を解除" : supported ? "全画面にする" : "ブラウザで開く";
       if (supported) full.setAttribute("aria-pressed", String(!!expanded()));
       else full.setAttribute("aria-haspopup", "dialog");
-      if (expanded()) autoExpand = false;
+      if (expanded() && !beforeExpand) {
+        autoExpand = false;
+        beforeExpand = page.dataset.vsSize;
+        setFrame("normal");
+      } else if (!expanded() && beforeExpand) {
+        setFrame(beforeExpand);
+        beforeExpand = null;
+      }
     }
     const stay = browserSheet.querySelector(".sv-stay");
     stay.onclick = () => {

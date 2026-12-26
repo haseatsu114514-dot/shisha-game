@@ -99,55 +99,70 @@ export function meeting(node, { $, assets, action, change, start, train }, optio
     ? "操作練習は記録されません。練習レースを完走して戻ると昼の１行動を使います。"
     : "次は４頭で走る、1000 m の練習レース。";
   // 単体版ではタイトル上のコース切り替えを使う。本編の大会記録とは共有しない。
-  if (!options.onExit) return { closeGuide };
+  const canEnter = (id) => open.has(id);
+  if (!options.onExit) return { closeGuide, canEnter };
 
+  const unlockedHere = new Set();
+  const cleared = new Set(CAMEL_CUPS.filter(({ id }) => cupRecords[id]?.qualified).map(({ id }) => id));
+  const mastered = new Set(CAMEL_CUPS.filter(({ id }) => cupRecords[id]?.mastered).map(({ id }) => id));
+  const certification = document.createElement("div");
+  certification.className = "certification";
+  certification.innerHTML = "<strong>中級認定</strong><span>標準大会で3位以内・連打1回以内<br>声掛けとスタミナが各20点以上</span>";
   const buttons = CAMEL_CUPS.map((cup, index) => {
     const button = document.createElement("button");
     button.dataset.test = "camel-cup";
     button.dataset.cup = cup.id;
     const tier = cup.tier || "";
     const caption = tier ? TIER_LABEL[tier] + " · CUP 0" + index : "PRACTICE";
-    button.innerHTML =
-      '<slot name="' +
-      cup.id +
-      '"></slot><small data-test="camel-cup-tier" data-tier="' +
-      tier +
-      '">' +
-      caption +
-      "</small><strong>" +
-      cup.name +
-      "</strong><b>" +
-      cup.length +
-      " m</b><span></span>";
+    button.innerHTML = `
+      <slot name="${cup.id}"></slot>
+      <small data-test="camel-cup-tier" data-tier="${tier}">${caption}</small><em></em>
+      <strong>${cup.name}</strong><b>${cup.length} m</b><span></span>`;
     $(".events").append(button);
+    if (cup.id === "standard") $(".events").append(certification);
     node.append(picture(cup.id, "../img/ui/camel_race/world/cup-" + cup.id + ".webp", "camel-cup-badge"));
     records.set(cup.id, cupRecords[cup.id]?.best?.total ?? (best?.cup === cup.id ? best.total : null));
-    action('[data-cup="' + cup.id + '"]', () => start(index));
+    action('[data-cup="' + cup.id + '"]', () => {
+      unlockedHere.delete(cup.id);
+      start(index);
+    });
     return button;
   });
+  function cupGoal(id, index) {
+    if (!canEnter(id)) return index > 1 ? CAMEL_CUPS[index - 1].name + "で3位以内に入る" : "出走できません";
+    if (id === "practice") return "完走して絆を深めよう";
+    if (id === "expert") return mastered.has(id) ? "称号獲得済み　砂漠の名調教師" : "1着・S評価・連打なしで称号";
+    if (mastered.has(id)) return "クリア済み　中級認定済み";
+    if (cleared.has(id)) return "クリア済み　3位以内";
+    const next = CAMEL_CUPS[index + 1];
+    return canEnter(next.id) ? "3位以内でクリア" : "3位以内で" + next.name + "解放";
+  }
   function choose() {
+    certification.hidden = !canEnter("standard") || mastered.has("standard");
     CAMEL_CUPS.forEach(({ id }, i) => {
       const button = buttons[i];
       const record = records.get(id);
-      button.disabled = !open.has(id);
-      const details = button.disabled
-        ? ""
-        : record != null
-          ? "自己ベスト  " + record + " 点"
-          : ["操作を練習する", "目標は３位以内", "目標は３位以内", "１位・S評価・連打なしで称号"][i];
-      button.querySelector("span").textContent = details;
+      button.disabled = !canEnter(id);
+      const fresh = unlockedHere.has(id);
+      button.classList.toggle("unlocked", fresh);
+      button.querySelector("em").textContent = fresh ? "解放！" : record == null ? "" : "ベスト " + record + "点";
+      button.querySelector("span").textContent = cupGoal(id, i);
     });
     change("cups");
   }
   $(".pick").hidden = true;
   $(".club").hidden = false;
+  if (story) {
+    $(".club").classList.add("practice-note");
+    $(".club span").textContent = "操作練習は記録も昼の消費もなし";
+  }
   $(".leave").hidden = false;
   $(".start span").textContent = "レースを選ぶ";
   if (options.tutorial) $(".learn").autofocus = true;
   action(".start", choose);
   action(".choose", choose);
   $(".cost").textContent = story
-    ? "完走して戻ると昼の１行動を使います。\n同じ昼なら何度でも再挑戦できます。"
+    ? "練習レースも完走すると昼の1行動を消費\n同じ昼なら何度でも再挑戦できます"
     : "本編の記録には残りません。";
   $(".paused .home").textContent = "レースをやめる";
   $(".result .home").textContent = "レースを終える";
@@ -157,6 +172,16 @@ export function meeting(node, { $, assets, action, change, start, train }, optio
   }
   return {
     closeGuide,
+    canEnter,
+    // 毎回ひとつ、次の走りで狙える条件を示す。認定済みなら再度求めない。
+    nextTarget(run) {
+      if (run.cup !== "standard" || mastered.has(run.cup)) return "";
+      if (run.rank > 3) return "中級認定へ　まずは3位以内";
+      if (run.stats.spam > 1) return "中級認定へ　連打をあと" + (run.stats.spam - 1) + "回減らそう";
+      if (run.parts.timing < 20) return "中級認定へ　声掛けあと" + (20 - run.parts.timing) + "点";
+      if (run.parts.stamina < 20) return "中級認定へ　スタミナあと" + (20 - run.parts.stamina) + "点";
+      return "";
+    },
     record(run) {
       const { cup, total } = run;
       const before = records.get(cup);
@@ -167,10 +192,13 @@ export function meeting(node, { $, assets, action, change, start, train }, optio
       $(".result").classList.toggle("new-best", newBest);
       $(".best").textContent = records.get(cup) + " 点";
       if (camelCupQualified(run)) {
+        cleared.add(cup);
+        if (camelExpert(run) || camelMastered(run)) mastered.add(cup);
         if (camelExpert(run)) return "上級クリア　称号「砂漠の名調教師」";
         if (cup === "expert") return "上級クリア";
         const next = cup === "rookie" ? "standard" : "expert";
         const unlocked = !open.has(next);
+        if (unlocked) unlockedHere.add(next);
         open.add(next);
         const badge = cup === "rookie" ? "初級クリア" : camelMastered(run) ? "中級認定" : "中級クリア";
         return unlocked ? badge + "　" + CAMEL_CUPS.find((c) => c.id === next).name + "解放" : badge;

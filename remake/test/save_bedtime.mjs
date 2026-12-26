@@ -6,6 +6,14 @@
 import assert from "node:assert/strict";
 import * as core from "../js/core/state.js";
 import { on } from "../js/core/bus.js";
+import { buildCarryPackage } from "../js/core/carry.js";
+import { KUJI_TICKET_MAX } from "../js/core/rules.js";
+import { checkGiftCode, hasVersusGift, redeemGiftCode } from "../js/core/gift-code.js";
+import { VS_PHRASE, VS_RIG_SKINS } from "../js/core/versus-gift.js";
+import {
+  VS_RIG, VS_HOSE, VS_TONGS, VS_BLACK_SKINS, VS_ALL_SKINS,
+  RIG_SKINS, TOOL_SKINS, claimSkin, ownsSkin, equipSkin, equippedSkin, paletteSkinsFor,
+} from "../js/core/tool-skins.js";
 
 const files = new Map();
 globalThis.localStorage = {
@@ -118,9 +126,181 @@ core.load();
 assert.equal(core.flushPendingSave(), true);
 assert.equal(disk().money, 1, "a load drops the deferred progress");
 
+// あいことばは受け取り成功時だけ即時保存。誤入力・競合・保存失敗は再入力できる。
+{
+  const code = VS_PHRASE;
+  const before = JSON.stringify(core.state);
+  const original = new Map(files);
+  assert.equal(checkGiftCode("ｲｯﾌﾟｸ").ok, true);
+  assert.equal(checkGiftCode(" ｼｮｳﾘ　の イップク ").ok, true, "合言葉を伝えても受け取るまでは所持品もセーブも変わらない");
+  assert.equal(redeemGiftCode("けむりのむこう").reason, "invalid", "旧あいことばは無効");
+  assert.equal(redeemGiftCode(code.slice(0, -1)).reason, "invalid");
+  assert.equal(JSON.stringify(core.state), before);
+  assert.deepEqual(files, original);
+
+  const newer = JSON.stringify({ ...disk(), money: 250 });
+  files.set(core.SAVE_KEY, newer);
+  assert.equal(redeemGiftCode(code).reason, "conflict");
+  assert.equal(files.get(core.SAVE_KEY), newer);
+  assert.equal(core.state.flags._kuji_tool_skins, undefined);
+  assert.deepEqual(core.state.ramuneStock, {});
+  core.load();
+
+  // すでに持っている色・装備・アイテムは、失敗・再入力のどちらでも失わない。
+  claimSkin(core.state, "mint");
+  equipSkin(core.state, "hose", "mint");
+  core.state.ramuneStock = { sugoi_ramune: 2, totemo_sugoi_ramune: 1 };
+  const write = localStorage.setItem;
+  localStorage.setItem = (key, value) => {
+    if (key === core.SAVE_KEY) throw new Error("storage full");
+    write(key, value);
+  };
+  try {
+    assert.equal(redeemGiftCode(code).reason, "save");
+    for (const skin of VS_ALL_SKINS) assert.equal(ownsSkin(core.state, skin.id), false);
+    assert.deepEqual(core.state.ramuneStock, { sugoi_ramune: 2, totemo_sugoi_ramune: 1 });
+    assert.equal(equippedSkin(core.state, "hose").id, "mint");
+    assert.equal(files.get(core.SAVE_KEY), newer);
+  } finally { localStorage.setItem = write; }
+
+  assert.deepEqual(redeemGiftCode(" ｼｮｳﾘ　の イップク "), {
+    ok: true, skins: [VS_RIG, VS_BLACK_SKINS[0]],
+    ramune: { id: "sugoi_ramune", count: 2 },
+  });
+  assert(hasVersusGift(disk()), "受け取りは日中でも即時保存");
+  assert.deepEqual(VS_BLACK_SKINS.map(skin => skin.id), ["raimei_black", "shiden_black", "issen_black"]);
+  for (const skin of VS_ALL_SKINS) assert.equal(ownsSkin(disk(), skin.id), skin.tool === "rig");
+  assert.deepEqual(disk().ramuneStock, { sugoi_ramune: 4, totemo_sugoi_ramune: 1 });
+  assert.equal(equippedSkin(disk(), "rig"), null);
+  assert.equal(equippedSkin(disk(), "hose").id, "mint");
+  assert.equal(equippedSkin(disk(), "tongs"), null);
+  core.load();
+  const received = files.get(core.SAVE_KEY);
+  assert.equal(redeemGiftCode(code).reason, "owned");
+  assert.equal(files.get(core.SAVE_KEY), received);
+  assert.deepEqual(core.state.ramuneStock, disk().ramuneStock);
+  assert.deepEqual(paletteSkinsFor("rig"), [...Object.values(RIG_SKINS), VS_RIG, VS_BLACK_SKINS[0]],
+    "既存の台スキンに宵月の白・黒だけを追加する");
+  assert.equal(equipSkin(core.state, "rig", "mint"), false);
+  for (const skin of VS_RIG_SKINS) {
+    assert.equal(TOOL_SKINS[skin.id], undefined, "くじの色に含めない");
+    for (const tool of ["rig", "hose", "tongs"]) {
+      assert.equal(equipSkin(core.state, tool, skin.id), tool === skin.tool);
+    }
+    assert.equal(equippedSkin(core.state, skin.tool), skin);
+  }
+  const carry = buildCarryPackage(core.state);
+  assert(hasVersusGift(carry));
+  for (const skin of VS_ALL_SKINS) assert.equal(ownsSkin(carry, skin.id), skin.tool === "rig");
+  assert.equal(equippedSkin(carry, "rig"), VS_BLACK_SKINS[0]);
+  assert.equal(equipSkin(core.state, "rig", null), true);
+  assert.equal(equippedSkin(core.state, "rig"), null);
+  assert.deepEqual(carry.ramuneStock, disk().ramuneStock);
+  assert.equal(redeemGiftCode(code).reason, "owned", "標準に戻しても受け取り済み");
+}
+
 // 毎回書く設定（node の検査・自動操作のブラウザの検査）では今までどおり
 core.useBedtimeSaves(false);
 core.state.money = 1234;
 core.save();
 assert.equal(disk().money, 1234, "with bedtime saves off, every save writes");
+
+// 旧3点セットを受け取ったセーブでは、着けていた白を維持し、黒も使える。再保存やラムネの追加はしない。
+{
+  core.newGame();
+  for (const id of ["raimei", "shiden", "issen"]) {
+    const skin = claimSkin(core.state, id);
+    equipSkin(core.state, skin.tool, id);
+  }
+  core.save();
+  core.load();
+  const before = files.get(core.SAVE_KEY);
+  assert(hasVersusGift(core.state));
+  assert.equal(redeemGiftCode(VS_PHRASE).reason, "owned");
+  assert.deepEqual(core.state.ramuneStock, {});
+  assert.equal(files.get(core.SAVE_KEY), before);
+  const carry = buildCarryPackage(core.state);
+  for (const skin of [VS_RIG, VS_HOSE, VS_TONGS]) assert.equal(equippedSkin(carry, skin.tool), skin);
+  for (const skin of VS_BLACK_SKINS) assert(equipSkin(core.state, skin.tool, skin.id));
+  core.save();
+  core.load();
+  for (const skin of VS_BLACK_SKINS) assert.equal(equippedSkin(core.state, skin.tool), skin);
+  assert.equal(redeemGiftCode("つき").ok, true, "旧セットの受取済みでも別の包みを受け取れる");
+  assert.deepEqual(disk().ramuneStock, { sugoi_ramune: 1 });
+}
+
+// 試作版でホースだけを受け取ったセーブは不足分を一度だけ受け取れる。
+{
+  core.newGame();
+  claimSkin(core.state, "shiden");
+  equipSkin(core.state, "hose", "shiden");
+  core.save();
+  core.load();
+  assert.equal(hasVersusGift(core.state), false);
+  for (const skin of VS_BLACK_SKINS) assert.equal(ownsSkin(core.state, skin.id), false);
+  assert.equal(redeemGiftCode(VS_PHRASE).ok, true);
+  for (const skin of VS_ALL_SKINS) {
+    assert.equal(ownsSkin(disk(), skin.id), skin.tool === "rig" || skin === VS_HOSE);
+  }
+  assert.equal(equippedSkin(disk(), "hose"), VS_HOSE);
+  assert.deepEqual(disk().ramuneStock, { sugoi_ramune: 2 });
+  core.state.ramuneStock.sugoi_ramune--;
+  assert.equal(redeemGiftCode(VS_PHRASE).reason, "owned");
+  assert.deepEqual(core.state.ramuneStock, { sugoi_ramune: 1 });
+  delete core.state.ramuneStock.sugoi_ramune;
+  core.save();
+  core.load();
+  assert.equal(redeemGiftCode(VS_PHRASE).reason, "owned", "使いきった後も再配布しない");
+  assert.deepEqual(core.state.ramuneStock, {});
+}
+
+// 侠煙堂の裏。合言葉ごとの受け取りは独立し、消費・読み直し・周回でも復活しない。
+{
+  core.newGame();
+  core.useBedtimeSaves(true);
+  Object.assign(core.state, { phase: "daily", day: 3, kujiTickets: KUJI_TICKET_MAX });
+  core.save();
+  const before = files.get(core.SAVE_KEY);
+  assert.equal(checkGiftCode("つき").ok, true);
+  assert.equal(redeemGiftCode("ゆげ").reason, "full");
+  assert.equal(core.state.flags._gift_claims, undefined);
+  assert.equal(files.get(core.SAVE_KEY), before);
+
+  assert.equal(redeemGiftCode(" ﾋ　バナ ").ok, true);
+  assert.deepEqual(disk().ramuneStock, { totemo_sugoi_ramune: 1 });
+  const claims = disk().flags._gift_claims;
+  assert.ok(claims);
+  const newer = JSON.stringify({ ...disk(), kujiTickets: 0 });
+  files.set(core.SAVE_KEY, newer);
+  assert.equal(redeemGiftCode("つき").reason, "conflict");
+  assert.deepEqual(core.state.flags._gift_claims, claims);
+  assert.deepEqual(core.state.ramuneStock, disk().ramuneStock);
+  assert.equal(files.get(core.SAVE_KEY), newer);
+  core.load();
+  const resume = core.holdActionSave(core.state);
+  try {
+    assert.equal(redeemGiftCode("ゆげ").reason, "save");
+    assert.equal(core.state.kujiTickets, 0);
+    assert.deepEqual(core.state.flags._gift_claims, claims);
+  } finally { resume(); }
+
+  assert.equal(redeemGiftCode("ゆげ").ok, true);
+  assert.equal(disk().kujiTickets, 1);
+  assert.equal(redeemGiftCode("つき").ok, true);
+  assert.deepEqual(disk().ramuneStock, { totemo_sugoi_ramune: 1, sugoi_ramune: 1 });
+  assert.equal(redeemGiftCode(VS_PHRASE).ok, true);
+  assert.equal(redeemGiftCode("しょうりのいっぷく").reason, "owned", "旧表記でも同じ特典を二度渡さない");
+  assert.deepEqual(disk().ramuneStock, { totemo_sugoi_ramune: 1, sugoi_ramune: 3 });
+  assert.doesNotMatch(files.get(core.SAVE_KEY), /つき|ゆげ|ひばな|ﾋ　バナ/, "入力した言葉は保存しない");
+  core.state.kujiTickets = 0;
+  core.state.ramuneStock = {};
+  core.save({ force: true });
+  core.load();
+  const carry = buildCarryPackage(core.state);
+  assert.deepEqual(carry.flags._gift_claims, core.state.flags._gift_claims);
+  Object.assign(core.newGame(), carry);
+  for (const code of ["つき", "ユゲ", "ひばな", VS_PHRASE]) assert.equal(redeemGiftCode(code).reason, "owned");
+  assert.equal(core.state.kujiTickets, 0);
+  assert.deepEqual(core.state.ramuneStock, {});
+}
 console.log("save_bedtime OK: written at night, chapter and tournament turns, the map's save and forced results; not during the day");

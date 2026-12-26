@@ -2,7 +2,8 @@
 import { DB, useManifest, faceIconUrl } from "../core/data.js";
 import { el } from "../core/util.js";
 import { enterEphemeralState, newState, state } from "../core/state.js";
-import { initLayers } from "../core/ui.js";
+import { buildGameOver } from "../chapters/gameover.js";
+import { initLayers, showScreen, clearScreen } from "../core/ui.js";
 import { initStageFit } from "../core/stage-fit.js";
 import { initSideArea } from "../core/side-area.js";
 import { installRotateGuard } from "../core/rotate-guard.js";
@@ -24,6 +25,12 @@ import { createJudgeData } from "./judge-data.js";
 export { bgm };
 export { prepareIntro, ending } from "./story.js";
 export { flavorPackageArt } from "../daily/shop-product-art.js";
+
+export async function freeBattle(options) {
+  unlockAudio({ warm: false });
+  const { playFree } = await import("./duel.js");
+  return playFree(options);
+}
 
 export async function init(earlyAudio = null) {
   initVersusBgm(earlyAudio);
@@ -48,6 +55,15 @@ export async function init(earlyAudio = null) {
   installRotateGuard();
   initLayers();
   await setActive(true, { sceneModule });
+}
+
+// 結果で記録済みの経験値・補助をそのまま使う。VSの結果曲を流したまま選ぶ。
+export function continueMatch(rival, losses, retry, back) {
+  const leave = next => { clearScreen(); next(); };
+  showScreen("end", buildGameOver({
+    opponent: rival.name, context: { lossOrdinal: losses }, soundEffects: false,
+    onRetry: () => leave(retry), onTitle: () => leave(back),
+  }));
 }
 
 export async function fight(rival, progress, retry, sound, onPause) {
@@ -120,5 +136,5 @@ export async function announce(rival, match, first, still) {
   });
   if (match.runoff) await playDuelResult(rival.id, { result: match.won ? "win" : "lose", runoff: true }, isCurrent);
   bgm(final && match.won ? "clear" : "result");
-  await outro(rival, { won: match.won, first, still });
+  await outro(rival, { ...match, first, still });
 }

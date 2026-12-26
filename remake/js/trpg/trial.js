@@ -17,12 +17,14 @@ export { TRPG_TRIAL_PRESETS, trpgTrialState };
  * この時は始め方を選び直せず（ほかの始め方は、まだ買っていない本も並ぶため）、本棚を閉じると出口（finished）になる。
  * 部を作っていないセーブは「部を作ったばかり」の始め方で開く。どちらも元のセーブは書き換えない。
  */
-export function mountTrpgTrial(host, { preset = "ready", exitLabel = "", signal = null, resources: supplied = null, from = null } = {}) {
+export function mountTrpgTrial(host, { preset = "ready", exitLabel = "", signal = null, resources: supplied = null, from = null, feedback = false } = {}) {
   let controller = null, state = null, resources = supplied, disposed = false, resolveFinished;
+  let notes = null;
   const finished = new Promise(resolve => { resolveFinished = resolve; });
   function destroy() {
     if (disposed) return;
     disposed = true; controller?.destroy(); host.replaceChildren();
+    notes = null;
     signal?.removeEventListener("abort", destroy);
     resolveFinished({ exited: true });
   }
@@ -48,12 +50,18 @@ export function mountTrpgTrial(host, { preset = "ready", exitLabel = "", signal 
     // 本編では街で会って誘う。試遊では、まだ誘っていない人がいる時だけ、本棚から会いに行ける。
     const canRecruit = resources.catalog.participants.some(person => person.interested === true && !owner.trpg.club.members[person.id]);
     controller = mountTrpgCampaign(host, {
-      getState: () => owner, save: () => true, closeLabel: from ? (exitLabel || "閉じる") : "試遊の設定へ", signal, resources,
+      getState: () => owner, save: () => true, trialNotes: notes, signal, resources,
+      closeLabel: notes ? "終了" : from ? (exitLabel || "閉じる") : "試遊の設定へ",
       visitMember: canRecruit ? async (personId, shared, visitSignal) =>
         mountTrpgRecruitment(host, { getState: () => owner, personId, ...shared, save: () => true, signal: visitSignal }).finished : null,
     });
     controller.finished.then(result => {
       if (disposed || state !== owner) return;
+      if (notes && !result?.continueTrial) {
+        state = null; controller = null;
+        notes.report(host, destroy);
+        return;
+      }
       // 卓を遊び終えた夜は、本編と同じく終わる。試遊では、そのまま次の夜の本棚へ。
       if (result?.completed) { owner.day++; owner.slot = 1; shelf(); } else if (from) destroy(); else setup();
     });
@@ -80,6 +88,15 @@ export function mountTrpgTrial(host, { preset = "ready", exitLabel = "", signal 
   const ready = (async () => {
     if (!resources?.scenarios) resources = await loadTrpgShelf({ signal, shared: resources });
     if (disposed) return;
+    if (feedback && !from) {
+      const { offerTrialNotes } = await import("./trial-feedback.js");
+      if (!disposed) offerTrialNotes(host, value => {
+        if (disposed || state) return;
+        notes = value;
+        open(notes ? "ready" : preset);
+      });
+      return;
+    }
     if (from) openFrom(from); else open(preset);
     await controller?.ready;
   })();

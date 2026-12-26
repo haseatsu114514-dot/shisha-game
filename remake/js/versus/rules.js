@@ -6,19 +6,25 @@ import { RETRY_ASSIST_MAX_LEVEL, retryAssistLevelFor } from "../craft/retry-assi
 import { DRAW_LEVELS } from "../core/judge-preferences.js";
 import { GENRES } from "../core/flavor-genres.js";
 
+export const MIX_LIMIT = 6;
 export const FLAVORS = {
   blueberry: "ブルーベリー", lemon: "レモン", peach: "ピーチ",
   cola: "コーラ", rose: "ローズ", chocolate: "チョコレート",
+  lavender: "ラベンダー", mountain_mist: "マウンテンミスト",
   vanilla: "バニラ", white_gummy_bear: "しろくまグミ（パイナップル）", double_apple: "ダブルアップル", mint: "ミント",
+  midsummer: "ミッドサマー", blue_guava: "ブルーグァバ", final_free: "ファイナルフリー",
 };
 // 小さな棚や顔札には商品名だけを出し、報酬やカードでは味も明記する。
 export const shortFlavor = id => FLAVORS[id].split("（")[0];
 // 葉の味（core/flavor-genres.js の四つ）。配合の棚に出る印と同じで、印が二つの葉は半分ずつに数える。
 export const LEAF_TASTES = {
   blueberry: ["fruit"], lemon: ["fruit", "fresh"], peach: ["fruit"], cola: ["sweet"], rose: ["deep"], chocolate: ["sweet"],
+  lavender: ["deep"], mountain_mist: ["fruit", "fresh"],
   vanilla: ["sweet"], white_gummy_bear: ["sweet", "fruit"], double_apple: ["fresh", "fruit"], mint: ["fresh"],
+  midsummer: ["fresh"], blue_guava: ["fruit"], final_free: ["deep"],
 };
-const STARTERS = ["blueberry", "lemon", "peach", "cola", "rose", "chocolate"];
+const STARTERS = ["blueberry", "lemon", "peach", "cola", "rose", "chocolate", "lavender", "mountain_mist"];
+export const ONE_PAN = ["midsummer", "blue_guava", "final_free"];
 const COLORS = ["#ff9aca", "#86dcd0", "#f4c684", "#aabfff"];
 const guests = MOB_ART.tonari;
 
@@ -128,11 +134,10 @@ const byId = id => RIVALS.find(rival => rival.id === id);
 // 博士戦の審査員は、四人の店主。甘い派と刺激派の二人ずつで、片方だけに合わせると2対2の決選になる（2026-12-25 オーナー「好みがバラバラすぎて混乱しそう」）。
 // 吸い感は全員「普通」、苦手な味は無し。好物（flavor）は、自分がはじめに渡した葉。四人ぶん揃えるのが、いちばん確かな一台。
 // treat・hitLoss は自分の味の名前を言うので、その葉が入った一台にだけ使う。
-const FINAL_LINE = 103;
 function owner(id, camp, taste, lines) {
   const rival = byId(id);
   return { id, name: rival.name, who: rival.who, idle: id, flavor: rival.reward, camp,
-    line: FINAL_LINE, color: COLORS[RIVALS.indexOf(rival)], feel: "普通", taste, ...lines };
+    color: COLORS[RIVALS.indexOf(rival)], feel: "普通", taste, ...lines };
 }
 
 export const FINAL = {
@@ -173,14 +178,19 @@ export const level = xp => Math.min(9, 1 + Math.floor(xp / 100));
 export const levelGain = xp => UPGRADES[(level(xp) - 2) % UPGRADES.length]?.[1] ?? "";
 
 const WIN_XP = 100, LOSS_XP = 60;
-const STRONG_ASSIST = 4; // 本編は6敗から。短い連戦なので、早めにいちばんやさしい補助へ切り替える
+// 補助はストーリーの一周単位。序盤は選び方を試せるようにし、最後の店では再挑戦が長引く前に強める。
+const STRONG_ASSIST = 3, FINAL_STRONG_ASSIST = 2;
 
 // 同じ周では各相手に一度だけ勝てる。勝利分を除けば以前の記録からも敗戦数を復元できる。
-export const lossesOf = ({ xp, defeated }) => Math.max(0, Math.round((xp - defeated.length * WIN_XP) / LOSS_XP));
+export function lossCount(progress) {
+  const lossXp = progress.xp - progress.defeated.length * WIN_XP;
+  return lossXp / LOSS_XP;
+}
 
 export function assistLevel(progress) {
-  const losses = lossesOf(progress);
-  return losses >= STRONG_ASSIST ? RETRY_ASSIST_MAX_LEVEL : retryAssistLevelFor(losses);
+  const losses = lossCount(progress);
+  const threshold = progress.defeated.length >= RIVALS.length ? FINAL_STRONG_ASSIST : STRONG_ASSIST;
+  return losses >= threshold ? RETRY_ASSIST_MAX_LEVEL : retryAssistLevelFor(losses);
 }
 
 export function stats(xp) {
@@ -196,9 +206,14 @@ export function nextOpponent({ defeated, challenger }, rivals = RIVALS) {
   return open.find(r => r.id === challenger) ?? open[0] ?? FINAL;
 }
 
-// 票が入る点。撃破した人数で相手の腕が上がり、そのぶん高くなる。同じ店の三人は同じ点。
-const LINES = [74, 86, 91, 95];
-const lineFor = (guest, { defeated }) => guest.line ?? LINES[Math.min(3, defeated.length)];
+// ストーリーの訪問順ごとの合格点。後半は蒸らしも難しくなるので、4店目の上げ幅は小さくする。
+const LINES = [74, 82, 88, 90];
+const FINAL_LINE = 101, FINAL_RETRY_LINE = 98;
+function lineFor(rival, progress) {
+  if (rival.id !== FINAL.id) return LINES[Math.min(LINES.length - 1, progress.defeated.length)];
+  // 博士戦では周内3敗から、四人の好物と吸い感をそろえれば出来80点＋補助4点で届く。
+  return lossCount(progress) >= STRONG_ASSIST ? FINAL_RETRY_LINE : FINAL_LINE;
+}
 
 // 蒸らしの雑念も、撃破した人数で一段ずつ激しくなる（craft/steam-patterns.js の STEAM_STAGES）。
 const STEAM_STAGE = ["practice", "local", "prefectural", "national", "world"];
@@ -224,6 +239,9 @@ const treated = (guest, mix) => mix[guest.flavor] >= TREAT.grams;
 const isGift = guest => !STARTERS.includes(guest.flavor);
 const treatOf = guest => !isGift(guest) ? TREAT.starter : guest.code ? TREAT.gift : TREAT.owner;
 export const likingOf = (guest, taste) => guest.taste[taste] ?? "ふつう";
+// 配合時の人気度も、投票と同じ好き度で集計する。好物や配合比、得票の予想は含めない。
+export const preference = (guest, taste) => LIKING[likingOf(guest, taste)];
+export const popularity = (judges, taste) => judges.reduce((sum, guest) => sum + preference(guest, taste), 0);
 /** いちばん好きな味。 */
 export const favoriteTaste = guest => ["大好き", "好き"].flatMap(level => Object.keys(guest.taste).filter(id => guest.taste[id] === level))[0];
 
@@ -238,9 +256,9 @@ function tasteShare(mix) {
 }
 
 /** 一人の採点。味の割合と好物の有無も返し、票のひとことを同じ中身から選ぶ。 */
-function appraise(guest, { score, feel, mix, relief = 0 }) {
+export function appraise(guest, { score, feel, mix, relief = 0 }) {
   const share = tasteShare(mix);
-  const liked = Object.keys(share).reduce((sum, taste) => sum + share[taste] * LIKING[likingOf(guest, taste)], 0);
+  const liked = Object.keys(share).reduce((sum, taste) => sum + share[taste] * preference(guest, taste), 0);
   const treat = treated(guest, mix), gift = treat && isGift(guest);
   return {
     share, treat, work: score + relief,
@@ -264,12 +282,12 @@ const SHARED = {
 export function judge(rival, progress, craft) {
   const { failed, mix } = craft;
   const score = failed ? 0 : craft.score;
+  const need = lineFor(rival, progress);
   // もらった葉が誰かの好物なら、その店がわく。博士戦の店主たちは、隣につられない。
   const lively = rival.id !== FINAL.id && !failed && rival.judges.some(guest => isGift(guest) && treated(guest, mix));
   const ballots = rival.judges.map((guest, i) => {
     const say = mood => guest[mood] ?? SHARED[mood]?.[i] ?? guest.win;
     if (failed) return { ...guest, winner: rival.id, line: say(failed), marks: [] };
-    const need = lineFor(guest, progress);
     const { work, feel, taste, bonus, share, treat } = appraise(guest, { ...craft, score });
     const around = lively && !(treat && isGift(guest)) ? TREAT.around : 0;
     const value = work + feel + taste + bonus + around;
@@ -281,11 +299,11 @@ export function judge(rival, progress, craft) {
       : winner === "hajime" ? (treat ? "treat" : value - around < need ? "swayed" : pleased ? "hit" : "win")
       : spoiled ? "spoiled" : pleased ? "hitLoss" : "lose";
     // 内訳には三つとも出す。出来は、好みも好物も全部合わせても届かない点なら×。好物に当たった票は、味の代わりに「好物」と明かす。
-    // 博士の合格点は満点より上なので、吸い感が合えば足りる点から◎にする。三つとも◎なら、必ず票が入る。
+    // 博士戦では吸い感が合えば足りる点から◎にする。三つとも◎なら、必ず票が入る。
     const most = FEEL[0] + TASTE.best + treatOf(guest) + (isGift(guest) ? 0 : TREAT.around);
     const mark = (points, good, fair) => points >= good ? "◎" : points >= fair ? "△" : "×";
     const marks = [
-      ["出来", mark(work, Math.min(need, FINAL_LINE - FEEL[0]), need - most)],
+      ["出来", mark(work, rival.id === FINAL.id ? need - FEEL[0] : need, need - most)],
       ["吸い感", mark(feel, FEEL[0], 0)],
       treat && taste >= 0 ? ["好物", "◎"] : ["味", mark(taste, 0, -8)],
     ];
@@ -298,8 +316,14 @@ export function judge(rival, progress, craft) {
     perfect: playerVotes === ballots.length }; // 全員の票を取った「完全勝利」。見送りがいれば、ふつうの勝利
 }
 
+// 初戦は店の主な好みを覚える8種。1勝したら、旧セーブからの再開でもONE PANを棚に並べる。
+function storyFlavors(defeated) {
+  const rewards = defeated.map(id => byId(id)?.reward).filter(Boolean);
+  return [...STARTERS, ...rewards, ...(rewards.length ? ONE_PAN : [])];
+}
+
 export function freshProgress(clears = 0) {
-  return { xp: 0, defeated: [], flavors: [...STARTERS], clears, mix: {}, gramsUsed: {}, elapsedMs: 0 };
+  return { xp: 0, defeated: [], flavors: storyFlavors([]), clears, mix: {}, gramsUsed: {}, elapsedMs: 0 };
 }
 
 export function completeMatch(progress, rival, won, mix) {
@@ -311,10 +335,10 @@ export function completeMatch(progress, rival, won, mix) {
     const grams = count(mix[id]);
     if (grams) gramsUsed[id] = (gramsUsed[id] ?? 0) + grams;
   }
+  const defeated = won ? [...progress.defeated, rival.id] : progress.defeated;
   return {
     xp: progress.xp + (won ? WIN_XP : LOSS_XP),
-    defeated: won ? [...progress.defeated, rival.id] : progress.defeated,
-    flavors: won && rival.reward ? [...progress.flavors, rival.reward] : progress.flavors,
+    defeated, flavors: storyFlavors(defeated),
     clears: progress.clears + (won && final ? 1 : 0),
     mix: { ...mix }, gramsUsed,
     elapsedMs: progress.elapsedMs,
@@ -333,7 +357,7 @@ export function loadProgress(unavailable = freshProgress()) {
     if (!Array.isArray(data?.defeated)) return freshProgress();
     // 破損した記録でも、報酬の重複や博士の早期解禁を避ける。味は撃破順から復元できる。
     const defeated = [...new Set(data.defeated)].filter(byId);
-    const flavors = [...STARTERS, ...defeated.map(id => byId(id).reward)];
+    const flavors = storyFlavors(defeated);
     if (defeated.length === 4 && data.defeated.includes(FINAL.id)) defeated.push(FINAL.id);
     const mix = {};
     for (const id of flavors) {

@@ -355,9 +355,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(await ballot.getAttribute("data-judge"), "uezono");
     const said = ballot.locator(".ballot-comment:not(.pending) .ballot-glass");
     await said.waitFor();
-    const comment = await said.locator("p").innerText();
-    assert.match(comment, /課題の葉が67％、残りは清涼系/);
-    assert.doesNotMatch(comment, /レモン|ミント/);
+    assert.match(await said.locator("p").innerText(), /この味は好き/, "好みに合った一台は、好みの話を先にする");
     const lanes = ballot.locator(".ballot-lane:visible");
     const readScores = () => lanes.evaluateAll(items => Object.fromEntries(items.map(item =>
       [item.dataset.contestant, Number(item.querySelector(".ballot-score").textContent)])));
@@ -396,6 +394,9 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.deepEqual(await readScores(), expected, "all four scores carry over before the next vote");
     assert.equal(await available.count(), 7);
     await said.waitFor();
+    const comment = await said.locator("p").innerText();
+    assert.match(comment, /課題の葉が67％、残りは清涼系/, "好みを持たない博士は配合を話す");
+    assert.doesNotMatch(comment, /レモン|ミント/);
     assert.equal(await available.count(), 5);
     add(picks[1].dr_charcoal);
     assert.deepEqual(await readScores(), expected);
@@ -1285,9 +1286,10 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");
       newGame();
-      window.finishShare = null;
+      window.cardIntents = [];
+      window.open = url => { window.cardIntents.push(url); return null; };
       navigator.canShare = () => true;
-      navigator.share = () => new Promise((resolve) => { window.finishShare = resolve; });
+      navigator.share = async () => { throw new Error("unexpected native share"); };
       const { flavorCardButton } = await import("./js/craft/flavor-card-share.js");
       flavorCardButton({ mix: { double_apple: 10, mint: 2 }, event: "SMOKE CROWN CUP", preview: true }).click();
     });
@@ -1302,12 +1304,17 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     const share = page.locator(t("sheet-flavor-card-share")), save = page.locator(t("sheet-flavor-card-save"));
     const status = page.locator(t("sheet-flavor-card-status"));
     assert.equal(await status.getAttribute("role"), "status");
-    await share.tap();
-    await page.waitForFunction(() => typeof window.finishShare === "function");
-    await page.waitForFunction(() => document.querySelector('[data-test="sheet-flavor-card-share"]')?.disabled);
-    assert.equal(await save.isDisabled(), false, "only the pressed button waits");
-    await page.evaluate(() => window.finishShare());
-    await page.waitForFunction(() => document.querySelector('[data-test="sheet-flavor-card-status"]')?.textContent === "共有しました");
+    assert.deepEqual(await pane.locator(".s-fc-row button").allTextContents(), ["保存", "シェア"]);
+    const [, busy] = await Promise.all([page.waitForEvent("download"), share.evaluate(button => {
+      button.click();
+      return { share: button.disabled, save: document.querySelector('[data-test="sheet-flavor-card-save"]').disabled };
+    })]);
+    assert.deepEqual(busy, { share: true, save: false }, "only the pressed button waits");
+    const intents = await page.evaluate(() => window.cardIntents);
+    assert.equal(intents.length, 1);
+    assert.equal(new URL(intents[0]).pathname, "/intent/tweet");
+    await status.filter({ hasText: "保存した画像をXの投稿画面で添付してください" }).waitFor();
+    assert.equal(await save.isDisabled(), false);
     assert.equal(await share.isDisabled(), false, "share can be pressed again");
     await page.locator(t("sheet-flavor-card-close")).tap();
     await waitScene(page, "title");
@@ -1870,7 +1877,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await selectRow("minto");
     await page.waitForFunction(() => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === "minto");
     assert.match(await page.locator(t("vt-dest")).textContent(), /みんと/);
-    assert.equal(await page.locator(".vt-dest .vt-perk.price").textContent(), "3,000円");
+    assert.equal(await page.locator(".vt-dest .vt-perk.price").textContent(), "料金3,000円");
     assert.equal(await page.locator(".vt-dest .vt-dots").count(), 0);
     const photo = page.locator(".vt-dest-photo.ready");
     await photo.waitFor();
@@ -2579,7 +2586,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");
       const s = newGame();
-      Object.assign(s, { phase: "daily", day: 5, ramuneStock: { sugoi_ramune: 2 }, flavors: ["double_apple"] });
+      Object.assign(s, { phase: "daily", day: 5, ramuneStock: { sugoi_ramune: 2 }, owned: [...s.owned, "gear_hatchet"], flavors: ["double_apple"] });
       document.body.dataset.screen = "daily";
       void (await import("./js/daily/menu.js")).openMenu();
     });
@@ -2593,7 +2600,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert(tabs.every((r, i) => r.width >= 44 && r.height >= 44 && r.y === tabs[0].y &&
       (i === 0 || r.x >= tabs[i - 1].x + tabs[i - 1].width - 1)));
     await chip("items").tap();
-    for (const group of ["shisha", "tools", "recipes"]) {
+    for (const group of ["shisha", "consumables", "tools", "recipes"]) {
       const row = control(`menu-group-${group}`);
       assert.equal(await row.getAttribute("aria-expanded"), "false");
       const r = await row.boundingBox();
@@ -3283,7 +3290,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await ticket.waitFor();
     assert.match(await ticket.innerText(), /勤務票/);
     if (chapter === 1) assert.equal(await ticket.locator(".vt-work-exp").innerText(),
-      "注意 基本EXP −20%\n直近4日で4回目の勤務です。\n基本EXPは通常の80%に減ります。");
+      "注意 基本EXP −20%\n直近4日で4回目の勤務です。\n今回の基本経験値は通常の80%。");
     else assert.equal(await ticket.locator(".vt-work-exp").count(), 0, "3回目の勤務は満額");
     assert.doesNotMatch(await ticket.innerText(), /体力/, "勤務票に体力の消費の数字を出さない（体力はゲージとMENUで見る）");
     assert.match(await ticket.innerText(), /基本給\s*[\d,]+円/);
@@ -5881,7 +5888,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.deepEqual(choose.shell, choose.live, "the template cards are the game's");
     assert(choose.planned > 0 && choose.planned === choose.liveDots, `the planned marks are drawn on the foil ${JSON.stringify(choose)}`);
     assert.equal(choose.now, "pack");
-    assert.equal(choose.coach, "穴が多いほど軽く、少ないほど重くなるぞ。");
+    assert.equal(choose.coach, "穴が多い・大きいと軽く、少ないと重くなるぞ。");
     const draw = page.locator(".vtc > .draw-feel-gauge");
     // 完成予想の輪が選択した位置へ移動し終わってから、現在の点と見比べる。
     const waitForRing = () => draw.locator(".draw-gauge-preview").evaluate(async ring => {
@@ -7029,7 +7036,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       await page.waitForFunction(id => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === id, id);
     };
     await select("c_station");
-    assert.equal(await page.locator(t("vt-visit-first")).innerText(), "初来店ボーナス");
+    assert.equal(await page.locator(t("vt-visit-first")).innerText(), "初来店で成長↑");
     await page.evaluate(async () => {
       const s = window.__remake.state;
       const growth = (await import("./js/core/growth.js")).ensureGrowth(s);
@@ -7046,7 +7053,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       assert.equal(await cancel.count(), 0);
       await option.tap();
       await cancel.waitFor();
-      assert.equal(await page.locator(".vt-visit-warning").innerText(), "直近4日で4回目の訪問です。\n基本EXPは通常の80%に減ります。");
+      assert.equal(await page.locator(".vt-visit-warning").innerText(), "直近4日で4回目の訪問です。\n今回の基本経験値は通常の80%。");
       await cancel.tap();
       await waitScene(page, "map");
       assert.deepEqual(await page.evaluate(() => {
@@ -7081,13 +7088,13 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await setupDaily(page, { day: 8, allMapSpots: true, registered: true, recentVisits: true });
     const card = page.locator(t("vt-dest"));
     const heights = [];
-    for (const [id, text] of [["kannon", "境内の小話"], ["choizap", "運動で体力がつく"], ["cafe", "繁華街"], ["naru", "なる"], ["rest", "自宅"], ["c_station", "審査員情報"]]) {
+    for (const [id, text] of [["kannon", "境内の小話"], ["choizap", "体力を使って上限を伸ばす"], ["cafe", "繁華街"], ["naru", "なる"], ["rest", "自宅"], ["c_station", "審査員情報"]]) {
       const pin = page.locator(`.vt-pin[data-spot="${id}"]`);
       if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
       await page.waitForFunction(id => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === id, id);
       assert((await card.innerText()).includes(text), id);
       assert.doesNotMatch(await card.innerText(), /体力\s*[+＋−-]\s*\d|EXP|経験値|\d+%/, `${id}: 体力と経験値の数字は出さない（STN03・STN04）`);
-      if (id === "choizap") assert.equal(await card.locator(t("vt-visit-first")).innerText(), "初訪問ボーナス");
+      if (id === "choizap") assert.equal(await card.locator(t("vt-visit-first")).innerText(), "初訪問で成長↑");
       else assert.equal(await card.locator(t("vt-visit-first")).count(), 0, id);
       const { height, y } = await card.boundingBox();
       heights.push([height, y]);
@@ -7108,7 +7115,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(await title.innerText(), "注意 基本EXP −20%");
     assert(await title.evaluate(el => el.offsetHeight === Math.round(parseFloat(getComputedStyle(el).lineHeight))
       && el.scrollWidth <= el.clientWidth), "減額の警告は見出し1行");
-    const message = "直近4日で4回目の訪問です。\n基本EXPは通常の80%に減ります。";
+    const message = "直近4日で4回目の訪問です。\n今回の基本経験値は通常の80%。";
     assert.equal(await warning.innerText(), message);
     assert(await warning.evaluate(el => el.scrollHeight <= 2 * parseFloat(getComputedStyle(el).lineHeight) + 1), "訪問前の説明は回数と倍率の2行");
     await cancel.tap();
@@ -7158,4 +7165,28 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       await fits("打ち上げの会話を読み込めませんでした", "通信を確認して、もう一度お試しください。");
     }, { ...TALL, viewport, pageEntry: entry, pageReadySelector: t("vt-title-new") });
   }
+  // 水煙VSの6種上限。絞り込み外の葉を0gにすると、指の下で別の葉の「−」に切り替わる。
+  await check("versus-mix-hold-keeps-next-leaf", async page => {
+    for (const selector of [".sv-free", ".vd-menu .sv-go", ".sv-gear .sv-go", t("vt-water-ok")]) {
+      await page.locator(selector).tap();
+    }
+    const mix = id => page.locator(t("vt-mix-" + id));
+    for (const id of ["blueberry", "mint", "chocolate", "cola", "peach", "rose", "rose"]) {
+      await mix("select-" + id).tap();
+    }
+    await page.locator('.vtc-genres [data-genre="fruit"]').tap();
+    await mix("entry-rose").tap();
+    const box = await mix("minus-rose").boundingBox();
+    const client = await page.context().newCDPSession(page);
+    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2 }] });
+    try {
+      await mix("minus-blueberry").waitFor();
+    } finally {
+      await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    }
+    assert.equal(await mix("entry-rose").isHidden(), true);
+    assert.equal(await mix("entry-blueberry").isVisible(), true, "離した指でブルーベリーまで減らさない");
+    await mix("minus-blueberry").tap();
+    await mix("entry-blueberry").waitFor({ state: "hidden" });
+  }, { ...TALL, pageEntry: new URL("versus.html", baseURL).href, pageReadySelector: ".sv-free" });
 }, { acknowledgeGrowth: false }); // 盤を自分で操作する（成長のお知らせを自動で閉じる仕組みは、開いた盤をすぐ閉じてしまう）

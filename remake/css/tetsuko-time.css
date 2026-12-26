@@ -844,3 +844,39 @@
 
 .tt-guest-comment { margin: .4em 0; line-height: 1.5; }
 .tt-guest-comment b { color: #87562e; margin-right: .4em; }
+
+/* おねだりの声が止んだあとも、返事を待って首をかしげる。
+   じゃらしは先を追う動き、なでている間は手に寄りかかる動きを優先。 */
+@media (prefers-reduced-motion: no-preference) {
+  .tetsuko-time[data-reduced="false"][data-wish]:not([data-wish=""], [data-tool="toy"], [data-result="1"])
+    .tt-cat[data-art=""]:not([data-press="1"], [data-walk]) .tt-parts .tt-cat-head {
+    animation: tt-wait-for-you 6.8s ease-in-out infinite;
+  }
+  .tetsuko-time[data-mood="sleepy"] .tt-cat[data-face="normal"] .tt-cat-head::after {
+    animation: tt-drowsy-blink 6.8s ease-in-out infinite;
+  }
+  .tetsuko-time[data-mood="playful"]:not([data-purr="1"]) .tt-cat-tail {
+    animation-duration: 3.1s;
+  }
+  /* 笑顔は右あごの輪郭が胸の上まで下がっている。首を伸ばした時に
+     輪郭を二重に残さず、隙間を同じ絵の肩口（y944〜952）の毛でつなぐ。 */
+  .tetsuko-time:not([data-panel="camera"]) .tt-cat[data-face="smile"][data-art=""]:not([data-walk], [data-scene="lap"]) .tt-parts .tt-cat-img[data-face="smile"] {
+    clip-path: polygon(0 78.2%, 44.4% 78.2%, 46% 76.5%, 50% 77.6%, 53.5% 78.9%, 100% 78.9%, 100% 100%, 0 100%,
+      0 91%, 40% 91%, 40% 88.7%, 40.8% 87.3%, 41.5% 85.8%, 41.5% 84%, 0 84%);
+  }
+  .tetsuko-time:not([data-panel="camera"]) .tt-cat[data-art=""]:not([data-walk], [data-scene="lap"]) .tt-parts::before {
+    content: ""; position: absolute; left: -77.65%; top: -209.25%; width: 250.28%; aspect-ratio: 896 / 1200;
+    background: var(--portrait) 0 0 / 100% 100%; translate: 0 var(--sink, 0px); transition: translate .5s ease;
+    clip-path: polygon(50% 78.7%, 60.5% 78.7%, 60.5% 79.35%, 50% 79.35%);
+    transform-origin: 52% 79.3%; transform: skewX(17deg) scaleY(4);
+  }
+}
+@keyframes tt-wait-for-you {
+  0%, 41%, 86%, 100% { --tt-move: rotate(0deg); }
+  11%, 28% { --tt-move: rotate(-8deg) translateY(-2px); }
+  57%, 70% { --tt-move: rotate(4deg); }
+}
+@keyframes tt-drowsy-blink {
+  0%, 25%, 48%, 78%, 85%, 100% { --tt-blink: 0; }
+  28%, 43%, 80%, 83% { --tt-blink: 1; }
+}
