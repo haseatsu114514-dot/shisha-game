@@ -1016,7 +1016,7 @@
           "id": "victory_interview_pre",
           "choices": [
             {
-              "text": "自分の言葉で答える",
+              "text": "自分の言葉で答える（次に2択）",
               "next": "victory_interview_menu"
             },
             {

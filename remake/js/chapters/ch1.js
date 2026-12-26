@@ -24,6 +24,7 @@ import { gainBattleMastery } from "../core/flavor-mastery.js";
 import { hasRivalWin, recordRivalWin } from "../core/growth-lessons.js";
 import { notifyMastery } from "../core/mastery-notice.js";
 import { awardTournamentExp, awardChapterClearExp } from "../core/growth.js";
+import { levelGrowth } from "../core/growth-mode.js";
 import { playBgm, preloadBgm, stopBgm, SE } from "../core/audio.js";
 import { play, hooks } from "../vn/engine.js";
 import { runDaily } from "../daily/calendar.js";
@@ -1329,7 +1330,7 @@ export async function showClear() {
     el("div.end-body", [
       el("div.end-radar", [chapterGrowthChart(state, 300)]),
       el("div.end-notes", [
-        el("p", { text: "この章で伸びたもの ── 淡い面が章のはじめ、明るい面がいまの自分。" }),
+        el("p", { text: levelGrowth() ? "章のはじめ → いま。レベルと覚えた技は第2章に引き継ぐ。" : "この章で伸びたもの ── 淡い面が章のはじめ、明るい面がいまの自分。" }),
         el("div.next-teaser", [el("small", { text: "NEXT CHAPTER" }), el("b", { text: "第二章『才能の壁』" }), el("span", { text: "ホロウ・クラウン / HAZE: OPEN CLOUD 編" })]),
       ]),
     ]),
