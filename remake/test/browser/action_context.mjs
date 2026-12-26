@@ -161,7 +161,7 @@ await suite('action-context', async check => {
         await C.story.playTsumugiStory(13);
         Object.assign(C.core.state.flags, { _ev_rehearsal: true, _home_tonight: true });
         C.vn.vnTest.choose = (id, labels) => id !== "ch1_day7_last_night" ? index
-          : labels[0] === "練習する" ? Math.floor(index / 2) : index % 2;
+          : labels[0] === "練習する（明日の調整成功で加点）" ? Math.floor(index / 2) : index % 2;
         C.trace = []; C.lines = []; C.start();
       }, index);
       const r = await nextMorning(page, 13);

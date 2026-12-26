@@ -949,11 +949,11 @@
         },
         {
           "type": "choice",
-          "prompt": "今夜の練習は、明日の調整に成功すると加点",
+          "prompt": "大会前夜について聞かれている",
           "id": "night_before_category",
           "choices": [
             {
-              "text": "練習する",
+              "text": "練習する（明日の調整成功で加点）",
               "next": "eve_practice_menu"
             },
             {
@@ -967,7 +967,7 @@
         "eve_practice_menu": [
           {
             "type": "choice",
-            "prompt": "加点には通し練習か、短い練習で★1以上",
+            "prompt": "何を練習するかについて聞かれている",
             "id": "night_before_choice",
             "choices": [
               {
@@ -975,7 +975,7 @@
                 "next": "practice"
               },
               {
-                "text": "苦手な工程だけ短く練習する",
+                "text": "工程別の短い練習（加点には★1以上）",
                 "next": "drill"
               }
             ]

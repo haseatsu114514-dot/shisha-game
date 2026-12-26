@@ -30,7 +30,7 @@ async function setup(page, { fresh = true, day = 13, manual = false, auto = "goo
     E.ui.clearScreen(); E.ch1.setupHooks(); E.vn.vnTest.turbo = !manual;
     if (manual) E.core.config.skipSeenOnly = false; // advanceTo/finish は未読の台詞も SKIP で送る。
     E.chooseEve = index => (id, labels) => id !== "ch1_day7_last_night" ? index
-      : labels[0] === "練習する" ? Math.floor(index / 2) : index % 2;
+      : labels[0] === "練習する（明日の調整成功で加点）" ? Math.floor(index / 2) : index % 2;
     E.vn.vnTest.choose = E.chooseEve(3); // automated compatibility cases choose sleep
     E.session.craftTest.auto = auto;
     E.entries = []; E.steps = []; E.benches = 0;
@@ -55,7 +55,7 @@ async function setup(page, { fresh = true, day = 13, manual = false, auto = "goo
 }
 
 const select = (page, selector, touch = false) => touch ? page.locator(selector).tap() : page.locator(selector).click();
-const categoryChoice = '[data-test="choice-0"]:text-is("練習する")';
+const categoryChoice = '[data-test="choice-0"]:text-is("練習する（明日の調整成功で加点）")';
 async function advanceTo(page, selector, touch = false) {
   const until = Date.now() + 30000;
   while (!(await page.locator(selector).isVisible().catch(() => false))) {

@@ -128,7 +128,9 @@ export async function runSteamDodge(cs) {
     : manualAttack && trained
     ? "アタックはZ／ボタンで上側の前方を斬る。移動中も向きは変わらない。コンボが3・6になると刃が水色→紫→金に変わり、範囲が広がって再使用も早くなる。小さな物体弾も斬れる。空振り・リフレッシュでは維持し、被弾で途切れる。次の蒸らしでは0から始まる。"
     : "";
-  const panel = stepPanel("steam", "蒸らし", dodgeHelp + attackHelp, { brief: "" });
+  const windHelp = extraRefresh && levels && !tutorial
+    ? "返し風で増えた最後の1回は、消せる範囲が半分。それまでにリフレッシュで周りの雑念を一度に3つ以上消すと、最後も通常の範囲に！" : "";
+  const panel = stepPanel("steam", "蒸らし", dodgeHelp + attackHelp + windHelp, { brief: "" });
   const isCurrent = () => state === owner && benchRoot(cs) === root && panel.dataset.step === "steam";
   // 縦は同じ面積（570×570）で、枠の形に合わせた長方形（portraitDodgeSize）。描画・出現位置・接触判定・指の座標がこの寸法を共用する。
   const portrait = root.ownerDocument?.documentElement.dataset.vt === "on";
