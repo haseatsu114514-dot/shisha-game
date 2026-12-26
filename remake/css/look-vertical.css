@@ -266,6 +266,13 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-cg > i { position: absolute; inset: 0; background-repeat: no-repeat; }
 .vt-cg-fill { background-size: cover; background-position: center; filter: blur(calc(2.4 * var(--u))) brightness(0.55); transform: scale(1.1); }
 .vt-cg-art { background-size: contain; background-position: 50% 42%; }
+/* サメちゃんの顔と間に挟まったコロちゃんを、同じ縦画面の台詞より上に収める。 */
+.vt-cg.tall[data-cg="cg_samechan_lover_lv3b"] .vt-cg-art {
+  inset: -1.5% auto auto 50%; translate: -50% 0;
+  height: 84%; aspect-ratio: 9 / 16;
+  mask-image: linear-gradient(90deg, transparent, black 5% 95%, transparent), linear-gradient(black 93%, transparent);
+  mask-composite: intersect;
+}
 /* 下描きは左の紙端と煙を残し、右の色見本と小さな猫も入る幅で上に寄せる。 */
 .vt-cg[data-cg="cg_ch1_tsumugi_sketch_wip"] .vt-cg-art {
   background-size: clamp(100%, calc((var(--top-h) - 27 * var(--u)) * 16 / 9), 103%) auto;
