@@ -1,5 +1,5 @@
 // 第1〜5章の大会リザルトと第1章クリアから、フレーバーカードを保存・共有できる（#4997）。
-// 縦・横画面で、入口の位置、PNG保存、Web Share API、保存＋X投稿画面の代替経路、旧保存との互換性を確かめる。
+// 縦・横画面で、入口の位置、PNG保存、端末の共有機能の有無によらず「シェア」で画像保存とX投稿画面が開くこと、旧保存との互換性を確かめる。
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
@@ -48,12 +48,15 @@ try {
     assert(apart(openBox, saveBox) && apart(openBox, nextBox), `${name}: card button does not cover save/next`);
     await page.screenshot({ path: `${shots}/flavor-card-result-${name}.png` });
 
-    // 小窓を開く時点で端末の共有機能の有無からボタンを決める。
-    await page.evaluate(() => {
-      window.shared = [];
-      navigator.canShare = data => Array.isArray(data.files) && data.files[0] instanceof File;
-      navigator.share = async data => { window.shared.push({ type: data.files[0].type, name: data.files[0].name, size: data.files[0].size, text: data.text }); };
-    });
+    // 端末の共有機能が使えても、カードの「シェア」は画像保存とXの下書きに一本化する。
+    const stubShare = native => page.evaluate(native => {
+      window.nativeShares = 0;
+      navigator.canShare = native ? () => true : undefined;
+      navigator.share = native ? async () => { window.nativeShares++; } : undefined;
+      window.opened = [];
+      window.open = (url, target) => { window.opened.push({ url, target }); return null; };
+    }, native);
+    await stubShare(true);
     await open.click();
     await page.locator('[data-test="flavor-card"], [data-test="sheet-flavor-card"]').first().waitFor({ state: "attached", timeout: 15000 });
     await page.waitForTimeout(300);
@@ -63,7 +66,6 @@ try {
     if (name === "vertical") assert.equal(await page.locator("#modal .flavor-card-modal *").count(), 0, "vertical: no hidden landscape card");
     const preview = fc("preview").first();
     await page.waitForFunction(() => [...document.querySelectorAll('[data-test="flavor-card-preview"], [data-test="sheet-flavor-card-preview"]')].some(img => img.src.startsWith("data:image/png")));
-    const firstSrc = await preview.getAttribute("src");
     const chips = fc("template");
     assert.equal(await chips.count(), 0, `${name}: single template, no template chips`);
     assert(inside(await preview.boundingBox(), viewport), `${name}: preview on screen`);
@@ -80,30 +82,31 @@ try {
     assert.deepEqual(pngSize(png), [1200, 760]);
     await fc("status").filter({ hasText: "画像のダウンロードを開始しました" }).waitFor();
 
-    // 本命: Web Share API に画像ファイルと共有文を渡す。
-    await fc("share").first().click();
-    await page.waitForFunction(() => window.shared.length === 1);
-    const shared = await page.evaluate(() => window.shared[0]);
-    assert.equal(shared.type, "image/png");
-    assert.match(shared.name, /^suien-flavor-card-.*\.png$/);
-    assert(shared.size > 1000);
-    assert.match(shared.text, /SMOKE CROWN CUPで作った一台をフレーバーカードにしました。/);
-    assert.match(shared.text, /#水煙前線/);
-    assert.match(shared.text, /https:\/\/haseatsu114514-dot\.github\.io\/shisha-game\/remake\//);
-
-    // 代わりの経路: 画像を保存して X の投稿画面を開く。
-    await page.evaluate(() => {
-      delete navigator.canShare; navigator.canShare = undefined;
-      window.opened = []; window.open = (url, target) => { window.opened.push({ url, target }); return null; };
-    });
-    const [fallback] = await Promise.all([page.waitForEvent("download", { timeout: 15000 }),
-      fc("share").first().click()]);
-    assert.match(fallback.suggestedFilename(), /^suien-flavor-card-.*\.png$/);
-    await page.waitForFunction(() => window.opened.length === 1);
-    const intent = new URL(await page.evaluate(() => window.opened[0].url));
-    assert.equal(intent.origin + intent.pathname, "https://twitter.com/intent/tweet");
-    assert.match(intent.searchParams.get("text"), /#水煙前線/);
-    await page.waitForFunction(() => [...document.querySelectorAll('[data-test="flavor-card-status"], [data-test="sheet-flavor-card-status"]')].some(status => /Xの投稿画面/.test(status.textContent)));
+    const checkXShare = async (expectedLead, label) => {
+      assert.equal(await fc("x").count(), 0, "no second X button");
+      assert.equal(await fc("share").count(), 1);
+      assert.equal(await fc("share").textContent(), "シェア");
+      const [image] = await Promise.all([page.waitForEvent("download", { timeout: 15000 }), fc("share").click()]);
+      assert.match(image.suggestedFilename(), /^suien-flavor-card-\d{8}-\d{6}\.png$/);
+      const bytes = await readFile(await image.path());
+      assert(bytes.length > 1000);
+      assert.deepEqual(pngSize(bytes), [1200, 760]);
+      const src = await fc("preview").first().getAttribute("src");
+      assert.match(src, /^data:image\/png;base64,/);
+      assert(bytes.equals(Buffer.from(src.split(",")[1], "base64")), "the downloaded image matches the card");
+      const { opened, nativeShares } = await page.evaluate(() => ({ opened: window.opened, nativeShares: window.nativeShares }));
+      assert.equal(nativeShares, 0);
+      assert.equal(opened.length, 1);
+      assert.equal(opened[0].target, "_blank");
+      const intent = new URL(opened[0].url);
+      assert.equal(intent.origin + intent.pathname, "https://twitter.com/intent/tweet");
+      const text = intent.searchParams.get("text");
+      assert.match(text, expectedLead, label);
+      assert.match(text, /#水煙前線/);
+      assert.match(text, /https:\/\/haseatsu114514-dot\.github\.io\/shisha-game\/remake\//);
+      await fc("status").filter({ hasText: "保存した画像をXの投稿画面で添付してください" }).waitFor();
+    };
+    await checkXShare(/^SMOKE CROWN CUPで作った一台をフレーバーカードにしました。/, "ch1-result");
     assert(!requests.some(url => !url.startsWith("data:") && !url.startsWith("blob:") && !url.startsWith(new URL(base).origin)), "no external request");
 
     await fc("close").first().click();
@@ -115,21 +118,13 @@ try {
     const checkCardDialog = async (trigger, expectedLead, label) => {
       await trigger.scrollIntoViewIfNeeded();
       assert(inside(await trigger.boundingBox(), viewport), `${name}: ${label} card button on screen`);
-      await page.evaluate(() => {
-        window.shared = [];
-        navigator.canShare = () => true;
-        navigator.share = async data => { window.shared.push({ type: data.files[0].type, text: data.text }); };
-      });
+      await stubShare(false);
       await trigger.click();
       sheet = name === "vertical" ? "sheet-" : "";
       const cardDialog = page.locator(`[data-test="${sheet}flavor-card"]:visible`).first();
       await cardDialog.waitFor({ timeout: 15000 });
       await page.waitForFunction(() => [...document.querySelectorAll('[data-test="flavor-card-preview"], [data-test="sheet-flavor-card-preview"]')].some(img => img.src.startsWith("data:image/png")));
-      await fc("share").first().click();
-      await page.waitForFunction(() => window.shared.length === 1);
-      const shared = await page.evaluate(() => window.shared[0]);
-      assert.equal(shared.type, "image/png", `${name}: ${label} shares png`);
-      assert.match(shared.text, expectedLead, `${name}: ${label} share text`);
+      await checkXShare(expectedLead, label);
       await fc("close").first().click();
       await cardDialog.waitFor({ state: "detached", timeout: 15000 });
     };
@@ -397,7 +392,7 @@ try {
       const previewDialog = page.getByRole("dialog", { name: "カードを作る" });
       await previewDialog.locator('[data-test="flavor-card-preview"][src^="data:image/png"]').waitFor({ timeout: 15000 });
       const savePreview = previewDialog.getByRole("button", { name: "画像を保存", exact: true });
-      const sharePreview = previewDialog.getByRole("button", { name: "Xで共有", exact: true });
+      const sharePreview = previewDialog.getByRole("button", { name: "シェア", exact: true });
       const compact = { width: 320, height: 568 };
       for (const size of [viewport, compact]) {
         await page.setViewportSize(size);

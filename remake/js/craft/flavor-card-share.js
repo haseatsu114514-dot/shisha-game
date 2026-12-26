@@ -6,8 +6,8 @@ import { modal } from "../core/ui.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { STORE_LOGOS, storeLogoUrl } from "../core/store-logos.js";
 import {
-  IMAGE_DOWNLOAD_STARTED, X_IMAGE_HINT, buildShareText, canShareImageFile, dataUrlToBlob,
-  exportFilename, loadImage, saveImageBlob, shareImageBlob, shareImageOnX,
+  IMAGE_DOWNLOAD_STARTED, X_IMAGE_HINT, buildShareText, dataUrlToBlob,
+  exportFilename, loadImage, saveImageBlob, shareImageOnX,
 } from "../core/share-image.js";
 import { state } from "../core/state.js";
 import { canvasFontReady } from "../core/vn-fonts.js";
@@ -126,19 +126,13 @@ export async function openFlavorCard({ mix, event = "", milestone = "", prepared
   };
   const filename = () => exportFilename("suien-flavor-card");
   const text = buildShareText({ lead: flavorCardShareLead({ event, milestone }) });
-  const native = typeof File === "function" && canShareImageFile(new File([blob], filename(), { type: blob.type }), { text }).supported;
   const actions = [
     { id: "save", label: "画像を保存", short: "保存", act: () => { saveImageBlob(blob, filename()); return IMAGE_DOWNLOAD_STARTED; } },
-    native && { id: "share", label: "シェア", act: async () => {
-      const result = await shareImageBlob(blob, { filename: filename(), text });
-      return result.method === "fallback" ? X_IMAGE_HINT
-        : result.method === "cancelled" ? "" : "共有しました";
-    } },
-    { id: "x", label: "Xで共有", act: () => {
+    { id: "share", label: "シェア", act: () => {
       shareImageOnX(blob, { filename: filename(), text });
       return X_IMAGE_HINT;
     } },
-  ].filter(Boolean);
+  ];
   const run = ({ id, act }) => async () => {
     if (busy) return;
     busy = id;
