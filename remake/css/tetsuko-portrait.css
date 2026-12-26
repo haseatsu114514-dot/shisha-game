@@ -333,7 +333,7 @@
 #stage :where(.tetsuko-time) .tt-text, #stage :where(.tetsuko-time) .tt-line, #stage :where(.tetsuko-time) .tt-toast b { font-size: var(--fs); line-height: 1.45; }
 @media (min-height: 701px) {
   #stage .tetsuko-time .tt-caption .tt-text { font-size: calc(16 * var(--u)); line-height: 1.5; }
-  #stage .tetsuko-time .tt-caption .tt-line { font-size: calc(15 * var(--u)); }
+  /* セリフは --fs のまま。広げると、来客に気づいたましろの一言が幅375・390で3行に割れる。 */
 }
 /* 膝の前足を隠さない。上に余白があれば通知の下へ、短い画面では字幕を詰める。 */
 @media (min-height: 760px) {
