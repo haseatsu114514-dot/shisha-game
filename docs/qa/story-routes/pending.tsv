@@ -1,4 +1,12 @@
 台本	枝	行	結果	遷移先・対象	判断待ちの理由（現行版の新規開始）
+ch1_adam_first	main	0	F	self_open	第1章D2朝の配達中にEDEN初対面。自由行動より先に配達印あり、面識・連絡先なしで無料体験を開始。daily/calendar.js、daily/spots.js、core/carry.js
+ch1_adam_first	main	4	T	known_greet	第1章D2朝の配達中にEDEN初対面。自由行動より先に配達印あり、面識・連絡先なしで無料体験を開始。daily/calendar.js、daily/spots.js、core/carry.js
+ch1_adam_first	main	6	F	self_study	第1章D2朝の配達中にEDEN初対面。自由行動より先に配達印あり、面識・連絡先なしで無料体験を開始。daily/calendar.js、daily/spots.js、core/carry.js
+ch1_adam_first	main	30	F	続行	第1章D2朝の配達中にEDEN初対面。自由行動より先に配達印あり、面識・連絡先なしで無料体験を開始。daily/calendar.js、daily/spots.js、core/carry.js
+ch1_adam_first	main	33	T	続行	第1章D2朝の配達中にEDEN初対面。自由行動より先に配達印あり、面識・連絡先なしで無料体験を開始。daily/calendar.js、daily/spots.js、core/carry.js
+ch1_adam_first	self_study	0	T	study_known	第1章D2朝の配達中にEDEN初対面。自由行動より先に配達印あり、面識・連絡先なしで無料体験を開始。daily/calendar.js、daily/spots.js、core/carry.js
+ch1_adam_first	self_study	0	F	study_new	第1章D2朝の配達中にEDEN初対面。自由行動より先に配達印あり、面識・連絡先なしで無料体験を開始。daily/calendar.js、daily/spots.js、core/carry.js
+ch1_adam_first	dl_can	0	T	dl_can_known	第1章D2朝の配達中にEDEN初対面。自由行動より先に配達印あり、面識・連絡先なしで無料体験を開始。daily/calendar.js、daily/spots.js、core/carry.js
 ch1_minto_bond_question	main	0	F	intro_unknown	W・Mqで両回答。私服初回は名乗りを必ず通る。2回目も未判明なら名乗る。第5章の代替条件にも名前が必要。daily/bonds.js の hostSeen。
 ch1_minto_bond_question	main	3	F	ask_unknown	W・Mqで両回答。私服初回は名乗りを必ず通る。2回目も未判明なら名乗る。第5章の代替条件にも名前が必要。daily/bonds.js の hostSeen。
 ch1_minto_bond_question	ask_unknown	1	0	close	W・Mqで両回答。私服初回は名乗りを必ず通る。2回目も未判明なら名乗る。第5章の代替条件にも名前が必要。daily/bonds.js の hostSeen。
@@ -15,11 +23,29 @@ ch1_minto_bond_finale	main	14	T	lover	告白の成立には同じ相手の締め
 ch1_rio_bond_finale	main	22	T	lover	告白の成立には同じ相手の締めくくり済みが必要。交際後に再読不可。daily/romance.js romanceRouteEligible、daily/bonds.js playFinale、core/carry.js
 ch1_minto_first	cheki_buy	0	F	cheki_short	A・B購入、VM辞退。所持金不足で購入ボタン無効。選択と再判定の間に減額なし。vn/engine.js
 ch1_minto_first	cheki_taken	6	失敗	cheki_short	A・B購入、VM辞退。所持金不足で購入ボタン無効。選択と再判定の間に減額なし。vn/engine.js
+ch1_minto_first	check_known	0	T	known_door	D2朝の配達で荷物だけ渡す。配達印を残したまま任意来店。第4章大会後には配達判定自体を通らない。Db・Ft、daily/spots.js、ch1_minto.json
+ch1_minto_first	check_known	0	F	self_door	D2朝の配達で荷物だけ渡す。配達印を残したまま任意来店。第4章大会後には配達判定自体を通らない。Db・Ft、daily/spots.js、ch1_minto.json
+ch1_minto_first	before_return	0	F	check_known	D2朝の配達で荷物だけ渡す。配達印を残したまま任意来店。第4章大会後には配達判定自体を通らない。Db・Ft、daily/spots.js、ch1_minto.json
 ch1_minto_fifth	main	0	F	wait_new	W・Fの店舗5段階から初の私服へ。4段目は♥3以上で、その前に正体判明が優先。daily/spots.js、daily/phone.js、lime_minto_first_holiday
 ch1_minto_fifth	main	8	F	walk_new	W・Fの店舗5段階から初の私服へ。4段目は♥3以上で、その前に正体判明が優先。daily/spots.js、daily/phone.js、lime_minto_first_holiday
 ch1_minto_fifth	main	12	F	menu_new	W・Fの店舗5段階から初の私服へ。4段目は♥3以上で、その前に正体判明が優先。daily/spots.js、daily/phone.js、lime_minto_first_holiday
 ch1_minto_fifth	main	18	F	identity_new	W・Fの店舗5段階から初の私服へ。4段目は♥3以上で、その前に正体判明が優先。daily/spots.js、daily/phone.js、lime_minto_first_holiday
 ch1_minto_private_1	main	3	F	name_new	W・FのD11。lime_outing_minto_2には私服初回済みが必要。初回は名乗りの後で完了する。旧保存の救済枝は残す。
+ch1_naru_first	main	2	T	staff_known	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
+ch1_naru_first	main	6	T	greet_known	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
+ch1_naru_first	main	9	T	続行	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
+ch1_naru_first	main	38	T	venue_after	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
+ch1_naru_first	main	40	T	続行	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
+ch1_naru_first	scout_honest	0	T	scout_honest_context_after	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
+ch1_naru_first	scout_bluff	3	T	scout_bluff_context_after	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
+ch1_naru_first	early_lime_exchange	0	T	early_lime_exchange_context_after	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
+ch1_naru_first	greet_known	0	T	greet_known_after	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
+ch1_naru_first	greet_known	0	F	greet_known_before	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
+ch1_naru_first	name_intro	0	T	name_after	A・Vで偵察の両回答。第1章D1昼の必須来店が初対面で、ここで連絡先交換。既知・大会後の再初回はない。daily/calendar.js、ch1_naru.json、core/carry.js
+ch1_naru_second	main	12	F	early_lime_exchange	初回偵察で正直・ごまかしのいずれかを記録し、どちらもLIME交換。両方なし・連絡先なしは旧保存向け。ch1_naru.json、daily/spots.js
+ch1_naru_second	cb_check_honest	0	F	cb_none	初回偵察で正直・ごまかしのいずれかを記録し、どちらもLIME交換。両方なし・連絡先なしは旧保存向け。ch1_naru.json、daily/spots.js
+ch1_naru_second	early_lime_exchange	0	T	exchange_after	初回偵察で正直・ごまかしのいずれかを記録し、どちらもLIME交換。両方なし・連絡先なしは旧保存向け。ch1_naru.json、daily/spots.js
+ch1_naru_second	early_lime_exchange	0	F	exchange_before	初回偵察で正直・ごまかしのいずれかを記録し、どちらもLIME交換。両方なし・連絡先なしは旧保存向け。ch1_naru.json、daily/spots.js
 ch2_ageha_bond_finale	secret_check	0	T	続行	締めくくりは第2章と東京出発前だけ。交際は最速でも第3章帰郷後。第5章は問い・告白のみ。daily/bonds.js、ch3-romance-entry.js、ch5-shops.js
 ch2_ageha_bond_finale	not_romance	0	T	lover	締めくくりは第2章と東京出発前だけ。交際は最速でも第3章帰郷後。第5章は問い・告白のみ。daily/bonds.js、ch3-romance-entry.js、ch5-shops.js
 ch2_city_ageha	first	19	0	ch2_city_ageha_farewell	初回配達中は既存のジャンプ行を除き手渡しへ。再訪は既知扱い。ch2.js greetingWithoutFarewell
