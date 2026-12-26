@@ -66,7 +66,11 @@ export async function openRoom(action, body) {
     window.removeEventListener("offline", interrupt);
     document.removeEventListener("visibilitychange", interrupt);
     clearTimeout(timer);
-    window.removeEventListener("online", poll);
+    window.removeEventListener("online", resume);
+  }
+  function resume() {
+    interrupt();
+    poll();
   }
   function poll() {
     send("state").catch(() => {}); // 一時的な切断なら鍵を保持して次回も試す。
@@ -78,15 +82,17 @@ export async function openRoom(action, body) {
     const pending = queue.catch(() => {}).then(async () => {
       if (disposed) throw new Error(error || "expired");
       try {
+        // 通信中の離席を応答で消さない。復帰後に始めた最初の取得で既読にする。
+        const resuming = interrupted || document.hidden || error;
+        interrupted = false;
         const started = performance.now();
         const next = await request(kind, data);
         if (disposed) throw new Error("expired");
         if (state.round !== next.round) seen = 0;
         const stamp = next.stamp;
-        const fresh = stamp && stamp.seq > seen && !interrupted && !error && !document.hidden
+        const fresh = stamp && stamp.seq > seen && !resuming && !interrupted && !document.hidden
           && performance.now() - started < 2500 && next.round === state.round;
         if (stamp) seen = stamp.seq;
-        interrupted = document.hidden;
         state = next;
         if (fresh && listener) {
           const receive = listener;
@@ -110,7 +116,7 @@ export async function openRoom(action, body) {
     queue = pending;
     return pending;
   }
-  window.addEventListener("online", poll);
+  window.addEventListener("online", resume);
   timer = setTimeout(poll, 1200);
   return {
     get state() { return state; },

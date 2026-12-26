@@ -278,10 +278,12 @@ test("実クライアントで同一通知と切断中の通知を捨て、復�
     delete globalThis.window;
     delete globalThis.document;
   });
-  let offline = false;
-  globalThis.fetch = (path, options) => {
+  let offline = false, onResponse;
+  globalThis.fetch = async (path, options) => {
     if (offline) throw new Error("offline");
-    return original(new URL(path, url), options);
+    const response = await original(new URL(path, url), options);
+    if (onResponse && path === "/api/versus/state") await onResponse();
+    return response;
   };
   await post("stamp", { ...a, id: "hello" });
   client = await openRoom("state", b);
@@ -302,6 +304,20 @@ test("実クライアントで同一通知と切断中の通知を捨て、復�
   offline = false;
   await poll();
   await poll();
+  tick(3000);
+  // タブを隠す前に開始した取得が、復帰後に遅れて届く。
+  onResponse = async () => {
+    document.hidden = true;
+    document.dispatchEvent(new Event("visibilitychange"));
+    await post("stamp", { ...a, id: "oops" });
+    document.hidden = false;
+    document.dispatchEvent(new Event("visibilitychange"));
+  };
+  await poll();
+  onResponse = null;
+  await poll();
+  await poll();
+  assert.deepEqual(received, ["smoke"]);
   tick(3000);
   await post("stamp", { ...a, id: "gg" });
   await poll();
