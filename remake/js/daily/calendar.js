@@ -1303,7 +1303,7 @@ async function endDay({ returnedToTonari = false } = {}) {
     const sameVisit = returnedToTonari && ev.pin === "tonari";
     returnedToTonari = false;
     if (rested || state.restDay?.illnessHealth) await beat("今日は休んでいたが、この予定だけは外せない——");
-    else if (restedTonight) await beat("少し横になってから、もう一度出かけた——");
+    else if (restedTonight) await beat("少し横になってから、もう一度出かけた。夜の予定は外せない——");
     if (ev.beat && !sameVisit) await beat(ev.beat);
     return sameVisit ? { returnedToTonari: true } : undefined;
   });
