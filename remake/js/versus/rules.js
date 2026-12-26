@@ -12,6 +12,7 @@ export const FLAVORS = {
   cola: "コーラ", rose: "ローズ", chocolate: "チョコレート",
   lavender: "ラベンダー", mountain_mist: "マウンテンミスト",
   vanilla: "バニラ", white_gummy_bear: "しろくまグミ（パイナップル）", double_apple: "ダブルアップル", mint: "ミント",
+  midsummer: "ミッドサマー", blue_guava: "ブルーグァバ", final_free: "ファイナルフリー",
 };
 // 小さな棚や顔札には商品名だけを出し、報酬やカードでは味も明記する。
 export const shortFlavor = id => FLAVORS[id].split("（")[0];
@@ -20,8 +21,10 @@ export const LEAF_TASTES = {
   blueberry: ["fruit"], lemon: ["fruit", "fresh"], peach: ["fruit"], cola: ["sweet"], rose: ["deep"], chocolate: ["sweet"],
   lavender: ["deep"], mountain_mist: ["fruit", "fresh"],
   vanilla: ["sweet"], white_gummy_bear: ["sweet", "fruit"], double_apple: ["fresh", "fruit"], mint: ["fresh"],
+  midsummer: ["fresh"], blue_guava: ["fruit"], final_free: ["deep"],
 };
 const STARTERS = ["blueberry", "lemon", "peach", "cola", "rose", "chocolate", "lavender", "mountain_mist"];
+export const ONE_PAN = ["midsummer", "blue_guava", "final_free"];
 const COLORS = ["#ff9aca", "#86dcd0", "#f4c684", "#aabfff"];
 const guests = MOB_ART.tonari;
 
@@ -313,8 +316,14 @@ export function judge(rival, progress, craft) {
     perfect: playerVotes === ballots.length }; // 全員の票を取った「完全勝利」。見送りがいれば、ふつうの勝利
 }
 
+// 初戦は店の主な好みを覚える8種。1勝したら、旧セーブからの再開でもONE PANを棚に並べる。
+function storyFlavors(defeated) {
+  const rewards = defeated.map(id => byId(id)?.reward).filter(Boolean);
+  return [...STARTERS, ...rewards, ...(rewards.length ? ONE_PAN : [])];
+}
+
 export function freshProgress(clears = 0) {
-  return { xp: 0, defeated: [], flavors: [...STARTERS], clears, mix: {}, gramsUsed: {}, elapsedMs: 0 };
+  return { xp: 0, defeated: [], flavors: storyFlavors([]), clears, mix: {}, gramsUsed: {}, elapsedMs: 0 };
 }
 
 export function completeMatch(progress, rival, won, mix) {
@@ -326,10 +335,10 @@ export function completeMatch(progress, rival, won, mix) {
     const grams = count(mix[id]);
     if (grams) gramsUsed[id] = (gramsUsed[id] ?? 0) + grams;
   }
+  const defeated = won ? [...progress.defeated, rival.id] : progress.defeated;
   return {
     xp: progress.xp + (won ? WIN_XP : LOSS_XP),
-    defeated: won ? [...progress.defeated, rival.id] : progress.defeated,
-    flavors: won && rival.reward ? [...progress.flavors, rival.reward] : progress.flavors,
+    defeated, flavors: storyFlavors(defeated),
     clears: progress.clears + (won && final ? 1 : 0),
     mix: { ...mix }, gramsUsed,
     elapsedMs: progress.elapsedMs,
@@ -348,7 +357,7 @@ export function loadProgress(unavailable = freshProgress()) {
     if (!Array.isArray(data?.defeated)) return freshProgress();
     // 破損した記録でも、報酬の重複や博士の早期解禁を避ける。味は撃破順から復元できる。
     const defeated = [...new Set(data.defeated)].filter(byId);
-    const flavors = [...STARTERS, ...defeated.map(id => byId(id).reward)];
+    const flavors = storyFlavors(defeated);
     if (defeated.length === 4 && data.defeated.includes(FINAL.id)) defeated.push(FINAL.id);
     const mix = {};
     for (const id of flavors) {

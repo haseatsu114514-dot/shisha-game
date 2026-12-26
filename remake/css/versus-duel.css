@@ -310,8 +310,49 @@
 }
 
 .sv-balance-hint {
-  color: var(--gold);
+  margin: 8px 8px 0;
   text-align: center;
-  font: 900 clamp(11px, 3.3vw, 15px)/1.5 var(--font);
+  background: var(--ink);
+  font-size: clamp(12px, 3.55vw, 15px);
+}
+.sv-balance-hint h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: 3px 9px;
+  background: #b92155;
+  font: italic 900 1.18em/1.35 var(--font);
+}
+.sv-balance-hint b { color: var(--gold); }
+.sv-balance-splits, .sv-balance-extra {
+  display: grid;
+  grid-template-columns: 3em 1fr;
+  gap: 2px;
+}
+.sv-balance-hint span { align-self: center; font-weight: 900; }
+.sv-balance-penalty { background: #831940; margin-top: 4px; padding-block: 3px; }
+.sv-balance-splits {
+  grid-template-columns: 3em repeat(3, 1fr);
+  margin-bottom: 4px;
+  font-weight: 900;
+}
+.sv-balance-splits div { background: var(--paper); color: var(--ink); padding-block: 3px; }
+.sv-balance-splits div:first-of-type { background: var(--gold); }
+.sv-balance-splits strong { display: block; font: 900 1.4em/1.2 var(--font); }
+
+/* 特別席の説明を開いても好みの5行と「作業に戻る」を一緒に見せる。 */
+@media (max-height: 780px) {
+  .sv-judges-sheet:has(.sv-balance-hint) {
+    --face: clamp(32px, 25dvh - 104px, 80px);
+    --row: clamp(32px, 14dvh - 48px, 57px);
+  }
+  .sv-judges-sheet:has(.sv-balance-hint) header { padding-block: 0; }
+  .sv-balance-hint { margin-top: 0; }
+  .sv-balance-extra { letter-spacing: -.035em; }
+  .sv-balance-penalty { margin-top: 2px; padding-block: 1px; }
+  .sv-balance-hint + table { padding-block: 3px; }
+  .sv-balance-hint + table thead th { padding-block: 1px 3px; }
+  .sv-balance-hint ~ footer { padding-bottom: 6px; }
 }
 .sv-judges-sheet .sv-judge-face .guest-art { filter: drop-shadow(2px 0 var(--paper)); }

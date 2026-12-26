@@ -5,6 +5,7 @@ const titles = {
   lavender: "ラベンダー使い", mountain_mist: "山霧使い",
   vanilla: "バニラ職人", white_gummy_bear: "しろくま使い",
   double_apple: "双林檎使い", mint: "ミント使い",
+  midsummer: "ミッドサマー使い", blue_guava: "ブルーグァバ使い", final_free: "ファイナルフリー使い",
 };
 
 export function titleRecord({ elapsedMs, gramsUsed, mix }) {

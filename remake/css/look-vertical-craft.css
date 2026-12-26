@@ -1114,6 +1114,7 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 .vtc-leaf { position:relative; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:calc(.4 * var(--u)) calc(.25 * var(--u)) calc(.3 * var(--u)); overflow:hidden; border:1px solid #ffffff30; border-radius:var(--u); background:#120c1de0; color:#fff; font-size:calc(var(--leaf-type, 1.03) * var(--u)); line-height:1.15; overflow-wrap:anywhere; }
 /* 葉の名前は細いと読みにくい（#4841）。太字に、暗い札の上でも縁が立つ薄い影を足す */
 .vtc-leaf-name { flex:none; max-width:100%; font-weight:700; letter-spacing:.02em; text-wrap:balance; text-shadow:0 calc(.1 * var(--u)) calc(.3 * var(--u)) #000c; }
+.vtc-leaf-name span { display:inline-block; white-space:nowrap; }
 .vtc-leaves:not([data-overflow]) > .vtc-leaf:only-child { width:50%; justify-self:center; }
 .vtc-leaf[aria-pressed=true] { border-color:var(--acc); background:color-mix(in srgb,var(--acc) 18%,#120c1d); }
 .vtc-leaf:focus-visible { outline:2px solid #ffe5a6; outline-offset:-2px; }

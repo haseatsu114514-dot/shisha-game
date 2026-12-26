@@ -795,9 +795,11 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     applyLeafDamage(leaf, wear);
     return leaf.hp > 0 ? temperatureBands({ ...cs, leaf }) : null;
   }
+  // OP主体なら虹が2目盛りになっても両脇の金・緑は各1目盛り。着地点の補助と盤面を揃える。
+  const sideWidth = target => (maker.makerWeights.onepan >= .5 ? 1 / cellCount : target.to - target.from);
   function platinumSideAt(cell, target) {
     if (!target) return "";
-    const width = target.to - target.from;
+    const width = sideWidth(target);
     if (cell.center >= target.from - width && cell.center < target.from) return "low";
     if (cell.center > target.to && cell.center <= target.to + width) return "high";
     return "";
@@ -807,9 +809,9 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     if (rainbowStop) {
       const from = Math.round(rainbowStop.from * cellCount);
       const to = Math.round(rainbowStop.to * cellCount);
-      const size = to - from;
+      const size = Math.round(sideWidth(rainbowStop) * cellCount);
       const stops = [];
-      // 虹と同じ目盛り数を左右に取る。白金へ届かない目盛りがあれば、そこで途切れる。
+      // 白金へ届かない目盛りがあれば、そこで途切れる。
       for (const [side, boundary, step] of [["low", from, -1], ["high", to, 1]]) {
         let edge = boundary;
         for (let i = 0; i < size; i++) {
@@ -836,9 +838,9 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     return Object.values(closest).map(({ stop }) => stop);
   }
   // 緑マス = 白金のすぐ外側の目盛り（2026-12-07 オーナー確認「緑は金のあたりになる」）。
-  // 温度帯や到達温度で割り出すと盤面の離れた場所へ飛ぶので、白金の範囲を虹幅ぶん外へ広げて位置で決める。
+  // 温度帯や到達温度で割り出すと盤面の離れた場所へ飛ぶので、金と同じ目盛り数を外側に取る。
   function greenRangesAt(stops) {
-    const width = rainbowStop ? rainbowStop.to - rainbowStop.from
+    const width = rainbowStop ? sideWidth(rainbowStop)
       : Math.max(0, ...stops.map(([from, to]) => to - from));
     if (!width) return [];
     return stops.map(([from, to, side]) => side === "low" ? [from - width, from] : [to, to + width]);
@@ -1567,6 +1569,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   if (cs.tastingVersion === 1) cs[mode.store].thermal = thermal;
   if (!mode.drift) {
     cs.pull.rankBonus = rankBonus;
+    cs.pull.inRainbow = isRainbowTemperature(T, bands);
     cs.pull.optimalWidth = bands.optimal[1] - bands.optimal[0];
   }
   delete cs.pullRankLive;
@@ -1590,7 +1593,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     // 山場（CFX03・KMR11）: 作業風景のはじめが、口元から煙を吐く。煙の姿が出来を語る:
     // 適温はまとまった煙、最適温・会心はたっぷり長く残って煙の輪もひとつ。ぬるいと薄く小さく、熱すぎるとむせてちぎれる。
     // 煙は作業風景の窓の中だけで、計器や結果の札には掛けない。待たない（結果の確認を遅らせない）
-    const inRainbow = isRainbowTemperature(T, bands);
+    const inRainbow = cs.pull.inRainbow;
     if (!direct) exhale(panel.closest?.(".bench") || panel, { color: mixColor(cs.mix), grand: inZone && (inRainbow || criticals > 0), quality: inZone ? "good" : T > ideal[1] ? "harsh" : "thin" });
     // CRN08・CRN03: ボタンを押す前に、出来（温度の一語）と、この温度がこの後どう効くかを読めるようにする
     const [servedWord] = temperatureWord(T);
@@ -1601,7 +1604,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       summary: [cs.pull.dragonSmoke && "龍の煙で総合評価が少し上昇",
         context.summary, ...(renewal ? [`${servedWord}（${pulls}回吸った）${careFollows ? "。この温度から調整が始まる" : ""}`] : []), attackLine, review?.()].filter(Boolean),
       lines: [
-        inRainbow ? "最適温に合わせられた" : inZone && bands.expressionWeight >= .999 ? "適温で、味の表情を整えられた" : inZone ? "適温に整えられた" : T > ideal[1] ? "少し熱いままだった" : "まだぬるかった",
+        inRainbow && maker.rainbowBonus > 0 ? "OPの一撃！　虹で完成品質アップ"
+          : inRainbow ? "最適温に合わせられた" : inZone && bands.expressionWeight >= .999 ? "適温で、味の表情を整えられた" : inZone ? "適温に整えられた" : T > ideal[1] ? "少し熱いままだった" : "まだぬるかった",
         tasteCard,
         `${pulls}回吸った`,
       ],

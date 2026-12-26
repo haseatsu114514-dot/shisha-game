@@ -112,6 +112,31 @@ function guardRepeatTap(event) {
   setTimeout(() => guard.abort(), 1000);
 }
 
+// duel-panel.js の計算順に、配合点、加点、合計への減点を示す。
+function balanceHint(guest) {
+  const split = (mix, points) => el("div", [mix, el("strong", points + "点")]);
+  return el("section.sv-balance-hint", [
+    el("h3", [guest.alias + "の激辛採点", el("small", "100点満点")]),
+    el("div.sv-balance-splits", [
+      el("span", "配合"), split("2種を6gずつ", 60), split("7gと5g", 18), split("それ以外", 0),
+    ]),
+    el("div.sv-balance-extra", [
+      el("span", "加点"),
+      el("div", [
+        "フルーティの割合で", el("b", "最大20点"), "（2系統は半分）", el("br"),
+        "吸い感「" + guest.feel + "」で", el("b", "10点"), " ＋ 技術点の", el("b", "1割"),
+      ]),
+    ]),
+    el("div.sv-balance-extra.sv-balance-penalty", [
+      el("span", "減点"),
+      el("div", [
+        "フルーティ以外は", el("b", "1gにつき−" + guest.penaltyPerGram + "%"), el("br"),
+        "吸い感が「" + guest.feel + "」以外なら", el("b", "さらに半減"),
+      ]),
+    ]),
+  ]);
+}
+
 /** 審査員データの札を開く。closed は閉じるまで待つ約束、working は作業中（作業台を止めている）。 */
 export function openJudgeSheet(rival, { working = false } = {}) {
   const close = el("button.sv-judges-close", { type: "button", text: working ? "作業に戻る" : "閉じる" });
@@ -120,11 +145,11 @@ export function openJudgeSheet(rival, { working = false } = {}) {
       el("h2", "審査員データ"),
       working ? el("b", "一時停止中") : el("span", rival.id === FINAL.id ? "FINAL　" + rival.shop : rival.shop),
     ]),
+    rival.seat === "balance" && balanceHint(rival.judges[1]),
     judgeTable(rival.judges),
     el("div.sv-taste-key", [
       ["favorite", "大好き"], ["liked", "好き"], ["even", "ふつう"], ["low", "苦手"], ["hot", "大人気"],
     ].map(([status, label]) => el("span", [tasteIcon(status, label), label]))),
-    rival.seat === "balance" && el("div.sv-balance-hint", rival.judges[1].comment),
     el("footer", [close]),
   ])]);
   // 札の外を押しても閉じる。中を押した分は通さない。
