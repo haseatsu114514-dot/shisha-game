@@ -29,7 +29,7 @@ export function equipmentPreview(cs, { candidate = false, create = el, showArt =
     ["アルミの工程", foil ? "あり：アルミを張って、穴を開ける" : "なし：穴あけを飛ばして、通気を選ぶ"],
   ];
   return create("section.equipment-guide.equipment-set-preview", { dataset: { test: "setup-preview" }, "aria-label": "一式の性能プレビュー" }, [
-    create("b", { text: candidate ? "この候補で組む一式" : "いま選んでいる一式" }),
+    create("b", { text: candidate ? "この候補で組む一式" : "装備中の一式" }),
     // 文は「器 ／ HMD ／ 炭」のまま。名前ごとに分けておき、折れる時は「／」の後ろで折る（行の頭に「／」を残さない）
     create("small.flavor-guide-caption", ["bowl", "hms", "charcoal"].map(type => DB.equipById[cs.equip[type]]?.name || cs.equip[type])
       .flatMap((name, i, all) => i < all.length - 1 ? [create("span.equipment-set-name", { text: `${name} ／` }), " "] : [create("span.equipment-set-name", { text: name })])),

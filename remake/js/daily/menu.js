@@ -35,7 +35,7 @@ import { shopClimate } from "./story-date.js";
 import { bowlCapacity, formatForChapter } from "../craft/tournament-format.js";
 import { EQUIPMENT_STYLES, equipmentStyle, matchingEquipmentStyle } from "../craft/equipment-style.js";
 import { equipmentProductArt as productArt, flavorStock, ownedFlavorIds } from "./shop.js";
-import { coalChipText } from "../core/coal-stock.js";
+import { coalChipText, homeCoalsReady, HOME_SHISHA_COALS } from "../core/coal-stock.js";
 import { equippedRigId, homeRigXp, isOwnedRig, ownedRigIds, rigChoices, rigStageName, SUMI_RIG } from "../core/home-rig-pick.js";
 import { rigPerformance } from "../craft/rig-performance.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
@@ -473,6 +473,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {}, stillCurrent }) {
             backButton("選択に戻る", showChoices, "setup-compare-close"),
           ]),
           el("p.dm-compare-key", { text: `晴れ・葉${bowlCapacity(cs, 12)}g・炭3個・8分　▲▼ 装備中比` }),
+          el("p.dm-compare-key", { text: "交換は「選択に戻る」→「装備」" }),
           el("ul.dm-compare-rows", rows),
           menuDetails("details.dm-compare-details",
             el("summary.dm-btn", { text: "機材ごとの詳細", dataset: { test: "menu-compare-details" } }),
@@ -1165,6 +1166,7 @@ function equipmentContents(openGear, seen) {
     el("div.dm-equip-pair", [slot("bowl", bowl), el("span.dm-equip-plus", { text: "＋" }), slot("hms", hms)]),
     pair ? el("p.dm-equip-match", { text: `組み合わせ効果　${pair.name}　${pair.hint}` }) : null,
     slot("charcoal", charcoal),
+    hasRig && !homeCoalsReady(state) ? el("p.dm-note", { text: `家では同じ炭が${HOME_SHISHA_COALS}個必要。炭を替えるか、Dr.fookahで買い足そう。` }) : null,
     rig ? el("button.dm-btn.dm-equip-slot.dm-equip-rig", {
       type: "button", disabled: !hasRig, dataset: { test: "menu-slot-rig" }, onclick: () => openGear("rig"),
     }, [
