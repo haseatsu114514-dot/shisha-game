@@ -1,31 +1,26 @@
 import { el } from "../core/util.js";
 import { faceIconUrl } from "../core/data.js";
 import { expressionArt } from "./duel-portraits.js";
-import { STAMPS, COOLDOWN, validStamp } from "./stamps.js";
+import { STAMPS, MAX_TAPS, STAMP_WINDOW, validStamp } from "./stamps.js";
 
 const KEY = "suien_vs_stamp_mute";
-const variants = {
-  naru: { smug: "excited" },
-  ageha: { smug: "serious", excited: "smile" },
-  adam: { sad: "surprise", smug: "intense", excited: "smile" },
-  minto: { smug: "wink", excited: "wink", serious: "normal" },
-  dr_charcoal: { sad: "surprise", smug: "evil", excited: "evil" },
-};
 
 function sticker(id, character) {
-  const [label, mood] = STAMPS[id];
-  const face = variants[character]?.[mood] ?? mood;
+  const [label, face] = STAMPS[character][id];
   const icon = el("img", { src: faceIconUrl(character), alt: "" });
   const art = expressionArt(character, face, ".vd-expression");
   if (art) art.onload = () => icon.remove();
-  return el("span.vd-sticker", { dataset: { mood } }, [
+  return el("span.vd-sticker", { dataset: { stamp: id } }, [
     el("span.vd-stamp-face", [art, icon]), el("b", label),
   ]);
 }
 
-// 一台ごとに生成。対戦進行やポーズには触れず、開票中だけ最後の受信を保留する。
+// 一台ごとに生成。開票中と自分の連打中は相手の最新の1件だけ保留する。
 export function createStamps(players, side, room) {
-  let muted = false, disposed = false, voting = false, pending, cooldown, hide, reaction;
+  let muted = false, disposed = false, voting = false, pending, hide, reaction;
+  let lastTap = -Infinity, lastId, localCount = 0, taps = 0, windowStart = -Infinity;
+  let sent = 0, cleared = 0, shown = 0;
+  const character = players[side].character;
   let last = -Infinity, phase = "start";
   try { muted = localStorage.getItem(KEY) === "1"; } catch { /* この試合だけ */ }
   const bubble = el("div.vd-bubble", { role: "status" });
@@ -40,6 +35,7 @@ export function createStamps(players, side, room) {
   mute.onclick = () => {
     muted = !muted;
     updateMute();
+    room?.onStamp(muted ? null : receive);
     if (muted) {
       pending = null;
       clearTimeout(reaction);
@@ -51,59 +47,119 @@ export function createStamps(players, side, room) {
   const close = el("button", { type: "button", text: "閉じる" });
   const sheet = el("dialog.vd-stamp-sheet", { "aria-label": "スタンプを選ぶ" }, [
     el("header", [el("strong", "スタンプ"), mute, close]), grid,
+    el("p", "送った吹き出しをタップで連打！"),
   ]);
   close.onclick = () => sheet.close();
   sheet.onclick = e => { if (e.target === sheet) sheet.close(); };
   trigger.onclick = () => {
-    if (!grid.childElementCount) for (const id of Object.keys(STAMPS)) {
-      grid.append(el("button", { type: "button", onclick: () => send(id) }, [sticker(id, players[side].character)]));
+    if (!grid.childElementCount) for (const id of Object.keys(STAMPS[character])) {
+      grid.append(el("button", { type: "button", onclick: () => send(id) }, [sticker(id, character)]));
     }
     sheet.showModal();
   };
   const layer = el("div.vd-stamps", [trigger, bubble, sheet]);
   document.body.append(layer);
 
-  function show(id, own = false) {
-    if (disposed || document.hidden || !validStamp(id) || (!own && muted)) return;
-    if (voting && !own) { pending = id; return; }
+  function receive(id, count = 1) {
+    if (muted || disposed || document.hidden || !validStamp(id)) return;
+    if (voting || bubble.querySelector(".vd-repeat")) { pending = { id, count }; return; }
+    show(id, count, false);
+  }
+  room?.onStamp(muted ? null : receive);
+  function flush() {
+    if (!pending || voting) return;
+    const { id, count } = pending;
+    pending = null;
+    receive(id, count);
+  }
+  function hideAfter(ms) {
+    clearTimeout(hide);
+    hide = setTimeout(() => {
+      bubble.replaceChildren();
+      flush();
+    }, ms);
+  }
+  function show(id, count, own) {
     const seat = own ? side : 1 - side;
     bubble.dataset.owner = own ? "self" : "other";
     bubble.dataset.seat = seat;
-    bubble.replaceChildren(el("small", own ? "自分" : room ? (seat + 1) + "P" : "CPU"), sticker(id, players[seat].character));
-    clearTimeout(hide);
-    hide = setTimeout(() => bubble.replaceChildren(), own ? 1250 : 2100);
+    const label = own ? "自分" : room ? (seat + 1) + "P" : "CPU";
+    const text = label + (count > 1 ? " ×" + count : "") + (own ? " ↻" : "");
+    // 連打中はタッチ対象を作り直さず、次の指が触れていても回数だけ更新する。
+    if (own && bubble.querySelector(".vd-repeat .vd-sticker")?.dataset.stamp === id) {
+      bubble.querySelector("small").textContent = text;
+    } else {
+      const art = sticker(id, players[seat].character);
+      const tag = el("small", text);
+      if (own) bubble.replaceChildren(el("button.vd-repeat", {
+        type: "button", "aria-label": STAMPS[character][id][0] + "をもう一度送る",
+        onclick: () => send(id),
+      }, [tag, art]));
+      else bubble.replaceChildren(tag, art);
+    }
+    hideAfter(own ? STAMP_WINDOW : 2100);
   }
-  room?.onStamp(show);
   function cpu(id, probability, delay = 850) {
     if (room || muted || performance.now() - last < 15000 || Math.random() >= probability) return;
     clearTimeout(reaction);
     reaction = setTimeout(() => {
       if (document.hidden || muted) return;
       last = performance.now();
-      show(id);
+      receive(id);
     }, delay);
   }
   async function send(id) {
-    if (cooldown || disposed) return;
+    if (disposed || document.hidden) return;
     sheet.close();
-    trigger.disabled = true;
-    cooldown = setTimeout(() => { trigger.disabled = false; cooldown = null; }, COOLDOWN);
-    if (room && !await room.stamp(id).catch(() => false)) {
-      if (!disposed) {
-        bubble.textContent = "送信できません";
-        clearTimeout(hide);
-        hide = setTimeout(() => bubble.replaceChildren(), 1600);
+    const now = performance.now();
+    if (now - windowStart >= 1000) { windowStart = now; taps = 0; }
+    if (taps >= MAX_TAPS) return;
+    taps++;
+    const serial = ++sent;
+    let count;
+    if (room) {
+      try {
+        const ack = await room.stamp(id);
+        // 並行した通信の到着順が変わっても、相手と同じサーバーの順序で表示。
+        if (ack) {
+          if (ack.seq <= shown) return;
+          shown = ack.seq;
+          count = ack.count;
+        }
+      } catch (e) {
+        if (e.message === "rate") return;
       }
+    } else {
+      count = id === lastId && now - lastTap <= STAMP_WINDOW ? Math.min(99, localCount + 1) : 1;
+      localCount = count;
+      lastId = id;
+      lastTap = now;
+    }
+    // 遅れて返った確認で、次のスタンプや退室後の画面を上書きしない。
+    if (disposed || document.hidden || serial <= cleared) return;
+    if (!count) {
+      if (serial !== sent) return;
+      bubble.textContent = "送信できません";
+      hideAfter(1600);
       return;
     }
-    if (disposed) return;
-    show(id, true);
-    const reply = ["start", "water"].includes(phase) && id === "hello" ? "hello"
+    show(id, count, true);
+    if (room || count > 1) return;
+    const opening = ["start", "water"].includes(phase);
+    const reply = opening && id === "hello" ? "hello"
       : phase === "end" && id === "gg" ? "gg"
-      : phase !== "end" && ["ready", "show", "win"].includes(id) ? "think"
-      : ["start", "water"].includes(phase) && id === "come" ? "show" : null;
-    if (reply) cpu(reply, .55, 1550);
+      : phase === "pull" && id === "ready" ? "wow"
+      : opening && id === "come" ? "come" : null;
+    if (reply) cpu(reply, .55, 2100);
   }
+  function clearTransient() {
+    pending = null;
+    clearTimeout(reaction);
+    clearTimeout(hide);
+    bubble.replaceChildren();
+    cleared = sent;
+  }
+  document.addEventListener("visibilitychange", clearTransient);
   return {
     attach(root) { root.append(trigger); },
     detach() { layer.prepend(trigger); },
@@ -115,23 +171,21 @@ export function createStamps(players, side, room) {
     vote() {
       phase = "vote";
       voting = true;
-      clearTimeout(reaction);
-      bubble.replaceChildren();
+      clearTransient();
       sheet.close();
     },
     finish(result) {
       voting = false;
       phase = "end";
-      if (pending) show(pending);
+      flush();
       const sweep = result.winner === side && result.votes.every(v => v.side === side);
       cpu(sweep ? "wow" : "gg", .72);
     },
     dispose() {
       disposed = true;
       room?.onStamp(null);
-      clearTimeout(hide);
-      clearTimeout(cooldown);
-      clearTimeout(reaction);
+      document.removeEventListener("visibilitychange", clearTransient);
+      clearTransient();
       sheet.close();
       trigger.remove();
       layer.remove();

@@ -56,6 +56,7 @@ export async function openRoom(action, body) {
   let error = null, disposed = false, timer;
   // 復帰直後は既読位置だけを更新。非表示中・通信断中の発言は再生しない。
   let listener, seen = state.stamp?.seq ?? 0, interrupted = false;
+  let ignoredThrough = seen;
   function interrupt() { interrupted = true; }
   window.addEventListener("offline", interrupt);
   document.addEventListener("visibilitychange", interrupt);
@@ -88,16 +89,18 @@ export async function openRoom(action, body) {
         const started = performance.now();
         const next = await request(kind, data);
         if (disposed) throw new Error("expired");
-        if (state.round !== next.round) seen = 0;
+        if (state.round !== next.round) seen = ignoredThrough = 0;
         const stamp = next.stamp;
         const fresh = stamp && stamp.seq > seen && !resuming && !interrupted && !document.hidden
           && performance.now() - started < 2500 && next.round === state.round;
         if (stamp) seen = stamp.seq;
         state = next;
         if (fresh && listener) {
+          // 受信を切っていた間の連打を、次の一押しに足さない。
+          const count = Math.min(stamp.count, stamp.seq - ignoredThrough);
           const receive = listener;
-          queueMicrotask(() => { if (!disposed && listener === receive) receive(stamp.id); });
-        }
+          queueMicrotask(() => { if (!disposed && listener === receive) receive(stamp.id, count); });
+        } else if (!listener || resuming || interrupted || document.hidden) ignoredThrough = seen;
         error = null;
         return state;
       } catch (e) {
@@ -123,13 +126,18 @@ export async function openRoom(action, body) {
     ended: endedSeat.signal,
     get error() { return error; },
     send,
-    onStamp(fn) { listener = fn; },
+    onStamp(fn) {
+      // ミュート解除の直前に届いた分も含めて既読にする。
+      if (fn && listener === null) resume();
+      listener = fn;
+      if (!fn) ignoredThrough = seen;
+    },
     // 進行の送信列を待たせず、古いスナップショットも反映しない。
     async stamp(id) {
-      if (disposed || error || !navigator.onLine) return false;
+      if (disposed || error || navigator.onLine === false) return false;
       const round = state.round;
       const reply = await request("stamp", { ...seat, round, id });
-      return !disposed && reply.round === round && state.round === round;
+      return !disposed && reply.round === round && state.round === round && reply.sentStamp;
     },
     step(step) { send("step", { step }).catch(() => {}); },
     close() {
