@@ -3,7 +3,13 @@
 // 指を置いた瞬間に .vt-down を付け、離しても MIN_MS は残してから戻す（判定・click の時刻は変えない。見た目だけ）。
 // 十字キーは押した扇に .vt-down を付け、輪（.vt-dpad）の data-press に向きを写して、押した側へ傾ける。見た目は css/look-vertical.css。
 const ROUND = '.vt-a, .vt-chip, .vtc-ok, .vtc-cta, .vtc-dodge-input .dodge-action';
-const PRESSABLE = `${ROUND}, .vt-dp.live, .vt-map-cta`;
+// 本編の紙札も同じ120msを使う。共用の問いやシートは対象を画面で絞る。
+const PRESSABLE = [
+  ROUND, ".vt-dp.live", ".vt-map-cta", ".vt-tt-item", ".vt-tt-pic",
+  '.vt-shell:is([data-page="config"], [data-page="loop"], [data-page="data"], [data-page="rules"]) :is(.rs-btn, .rs-check)',
+  '.vt-shell:is([data-sheet="log"], [data-sheet="lime"], [data-sheet="coach"]) button.rs-btn',
+  '.vt-shell:is([data-scene="vn"], [data-scene="map"], [data-title-dialog], [data-menu="card"], [data-menu="stop"], [data-menu="sub"]:has([data-test="vt-tonari-customer"])) .vt-choice:not([aria-disabled="true"])',
+].join(", ");
 const MIN_MS = 120; // 沈みきって（0.06 秒）一拍おいてから戻る長さ
 
 /** root の中のボタンに押した手応えを付ける（外枠を作る時に一度だけ）。 */
