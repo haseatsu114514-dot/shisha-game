@@ -173,6 +173,17 @@ for (const shape of SHAPE_IDS) {
   assert(s.scores.pull < 80);
 }
 
+// くぼみからすぐ触れ直せる。長押しのままでも勝手に壁が完成せず、離して挽き直せる。
+{
+  const s = advanceTo('pull'), pedal = mid('pull');
+  assert(types(step(s, 0, { pedal, press: true, handY: 0 })).includes('pullStart'));
+  const held = run(s, PULL.duration + .2, { pedal, press: true, handY: .02 });
+  assert(types(held).includes('pullTap'));
+  assert.equal(wallProgress(s), 0);
+  step(s, 0, { pedal });
+  assert(types(step(s, 0, { pedal, press: true, handY: 0 })).includes('pullStart'));
+}
+
 // 指と輪の上下のずれと、回転不足を区別して伝える。
 for (const [issue, pedal, offset] of [
   ['lag', mid('pull'), () => -0.2],

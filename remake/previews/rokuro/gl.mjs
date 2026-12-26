@@ -6,7 +6,7 @@
 // - カメラは座った自分の目の高さから。工程ごとに寄ったり見下ろしたりする
 // 手・道具・案内（金の輪など）は pov.mjs が 2D の canvas に重ねる。WebGL が使えないときは createGL が null を返し、
 // app.mjs は render.mjs の 2D の描き方に戻る。
-import { PHUNNEL, pullWallY, radiusAt, wallShift } from './render.mjs';
+import { PHUNNEL, WHEEL_RADIUS, frameForRim, pullWallY, radiusAt, wallShift, wheelZoom } from './render.mjs';
 
 const VS = `
 attribute vec3 aPos; attribute vec3 aNor; attribute vec3 aAux;
@@ -106,7 +106,7 @@ void main(){
     wet = 0.35 + 0.55 * slip;
     gloss = 0.8;
     float sh = 1.0 - smoothstep(uShadowR * 0.55, uShadowR * 1.3, length(vPos.xz - uShadow));
-    ao = (1.0 - 0.5 * sh) * (1.0 - 0.45 * exp(-max(r - uRb, 0.0) * 10.0)) * mix(1.0, 0.75, smoothstep(1.85, 2.05, r));
+    ao = (1.0 - 0.5 * sh) * (1.0 - 0.45 * exp(-max(r - uRb, 0.0) * 10.0)) * mix(1.0, 0.75, smoothstep(0.9, 1.0, r / ${WHEEL_RADIUS}));
   } else if (kind < 3.5) {
     albedo = lin(vec3(0.3, 0.3, 0.29));
     wet = 0.25; gloss = 0.6;
@@ -115,7 +115,7 @@ void main(){
     // 受け皿（樹脂。動かない）: 飛んだ泥水の跡
     vec2 m = vPos.xz;
     albedo = lin(vec3(0.16, 0.16, 0.17));
-    float sp = (smoothstep(0.6, 0.78, nz(m * 0.33 + 0.4).r) + 0.5 * smoothstep(0.7, 0.9, nz(m * 0.9).g)) * (1.0 - smoothstep(2.8, 2.92, length(m)));
+    float sp = (smoothstep(0.6, 0.78, nz(m * 0.33 + 0.4).r) + 0.5 * smoothstep(0.7, 0.9, nz(m * 0.9).g)) * (1.0 - smoothstep(2.8, 2.92, length(m) * 2.05 / ${WHEEL_RADIUS}));
     albedo = mix(albedo, lin(vec3(0.42, 0.27, 0.2)), clamp(sp, 0.0, 1.0) * 0.85);
     wet = 0.25 + 0.35 * clamp(sp, 0.0, 1.0); gloss = 0.7;
     ao = mix(0.55, 1.0, smoothstep(-0.42, -0.05, y));
@@ -175,12 +175,12 @@ function mul(a, b) {
  */
 export const CAMERA = Object.freeze({
   intro: { dist: 9.2, elev: 30, ty: 0.5, fov: 36 },
-  center: { dist: 7.4, elev: 32, ty: 0.5, fov: 36 },
-  open: { dist: 6.6, elev: 46, ty: 0.65, fov: 36 },
-  pull: { dist: 7.4, elev: 27, ty: 1.2, fov: 36 },
-  shape: { dist: 7.4, elev: 28, ty: 0.95, fov: 36 },
-  cut: { dist: 7.6, elev: 22, ty: 0.6, fov: 36 },
-  done: { dist: 6.9, elev: 64, ty: 1.05, fov: 36 },
+  center: { dist: 9.45, elev: 35, ty: 0.55, fov: 36 },
+  open: { dist: 9.35, elev: 51, ty: 0.69, fov: 36 },
+  pull: { dist: 9.5, elev: 32, ty: 1.33, fov: 36 },
+  shape: { dist: 9.65, elev: 33, ty: 1.66, fov: 36 },
+  cut: { dist: 9.7, elev: 24, ty: 0.71, fov: 36 },
+  done: { dist: 8.85, elev: 60, ty: 1.05, fov: 36 },
 });
 
 // 土の網の大きさ（断面の行 × 周りの列）。行の数は穴の有る無しで変えない（無いときは内側の行を上の真ん中に畳む）
@@ -282,7 +282,7 @@ function lathe(rows, seg) {
 /** 盤（上の面・横）と受け皿 */
 function wheelRows() {
   // 横（下から上）→ 縁 → 上の面（外から真ん中へ）。法線が外・上を向く順
-  const R = 2.05, rows = [{ r: R + 0.03, y: -0.2, kind: 3 }, { r: R + 0.03, y: -0.06, kind: 3 }, { r: R + 0.02, y: -0.02, kind: 2 }];
+  const R = WHEEL_RADIUS, rows = [{ r: R + 0.03, y: -0.2, kind: 3 }, { r: R + 0.03, y: -0.06, kind: 3 }, { r: R + 0.02, y: -0.02, kind: 2 }];
   for (let i = 14; i >= 0; i--) rows.push({ r: R * i / 14, y: 0, kind: 2 });
   return rows;
 }
@@ -292,7 +292,7 @@ function panRows() {
     { r: 2.98, y: -1.4, kind: 4 }, { r: 2.98, y: -0.3, kind: 4 }, { r: 2.96, y: -0.02, kind: 4 }, { r: 2.9, y: 0.03, kind: 4 },
     { r: 2.83, y: 0.02, kind: 4 }, { r: 2.78, y: -0.06, kind: 4 }, { r: 2.72, y: -0.25, kind: 4 }, { r: 2.62, y: -0.38, kind: 4 },
     { r: 2.4, y: -0.42, kind: 4 }, { r: 2.1, y: -0.42, kind: 4 },
-  ];
+  ].map(row => ({ ...row, r: row.r * WHEEL_RADIUS / 2.05 }));
 }
 
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -579,12 +579,15 @@ export function createGL(canvas, { texture, full = false, onMaterialReady } = {}
       const want = camFor(s, phase), k = snap ? 1 : 1 - Math.exp(-dt * (s.done ? 3.6 : 2.2)); // 切った後は結果の札が出る前に覗き込む
       cam.dist = lerp(cam.dist, want.dist, k);
       cam.elev = lerp(cam.elev, want.elev, k);
-      cam.ty = lerp(cam.ty, want.ty, k);
+      // 形の目印を出す前に、手首の上に余白を作る。
+      const margin = Math.min(0.68, Math.max(0, 1.14 - H / W) * 1.85);
+      const targetY = lerp(want.ty, CAMERA.shape.ty + margin, frameForRim(s, p));
+      cam.ty = lerp(cam.ty, targetY, k);
       cam.fov = lerp(cam.fov, want.fov, k);
       const el = cam.elev * Math.PI / 180;
       eye = [0, cam.ty + Math.sin(el) * cam.dist, Math.cos(el) * cam.dist];
-      // 縦長の画面でも左側にペダルと、指の位置を示すしずくの余地を残す。
-      const halfHeight = Math.tan(cam.fov * Math.PI / 360) * Math.max(1, H / (W * 1.35));
+      // 縦長でも画面幅を基準に両手と道具が入るようにする。
+      const halfHeight = Math.tan(cam.fov * Math.PI / 360) * Math.max(0.91, H / (W * 1.07)) / wheelZoom(W, H, s, fx, k);
       focal = H / (2 * halfHeight);
       vp = mul(perspective(halfHeight, W / H, 0.5, 40), lookAt(eye, [0, cam.ty, 0]));
       vpBuf.set(vp);
