@@ -2,7 +2,8 @@
 // One mesh per equipped item, including the view before the throw.
 import { drawHatchet, gripPose, inHand } from "./hatchet.js";
 
-// The top of the atlas contains Hajime's two first-person views.
+// Hajime's right hand in first person, top to bottom: closed on the handle,
+// empty after the throw, and open around the handle before the touch.
 let frames;
 export function loadArms() {
   if (!frames || (frames.complete && !frames.naturalWidth)) {
@@ -40,10 +41,11 @@ export function drawHands(hand, mesh) {
       c.rotate(.54);
       c.drawImage(frames, 370, 854, 382, 146, 0, -53, 315, 112);
       c.restore();
+      const closed = canvas.classList.contains("grip");
       c.translate(gripPose.x, gripPose.y);
       c.rotate(gripPose.angle);
-      c.drawImage(frames, 0, 0, 752, 752, -69, -79, 271, 271);
-      underFingers(c, "M-34 -36 L-13 -39 Q-1 -46 6 -41 L16 -36 L30 -28 V55 L11 50 L6 47 Q2 53 -10 51 L-34 38Z");
+      c.drawImage(frames, 0, closed ? 0 : 1000, 752, 752, -69, -79, 271, 271);
+      if (closed) underFingers(c, "M-34 -36 L-13 -39 Q-1 -46 6 -41 L16 -36 L30 -28 V55 L11 50 L6 47 Q2 53 -10 51 L-34 38Z");
       drawHatchet(c, mesh, inHand, 0);
     }
     c.restore();

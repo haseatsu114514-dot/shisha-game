@@ -123,6 +123,7 @@ export function playScreen(match, opponent) {
       <div class="burst" hidden></div>
     </div>
     <div class="hand" aria-hidden="true">
+      <canvas class="reach" width="720" height="720"></canvas>
       <canvas class="grip" width="720" height="720"></canvas>
       <canvas class="release" width="720" height="720"></canvas>
     </div>

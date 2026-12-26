@@ -94,6 +94,7 @@ export class Play {
       canPull: () => this.phase === "power" && !this.paused,
       onGesture: (progress) => {
         if (this.pull.pulling && this.root.dataset.pulling === "false") {
+          this.sound.play("grab");
           const height = this.root.getBoundingClientRect().height;
           this.minSwipe = Math.max(16, height * 0.04) / (height * 0.3);
         }
@@ -299,7 +300,7 @@ export class Play {
       this.throwSoundPlayed = true;
       this.sound.play("throw");
     }
-    if (airTime < 0) return this.board.swing(this.elapsed);
+    if (airTime < 0) return this.board.swing(this.elapsed, this.pending);
     const flight = this.board.reduced ? 160
       : this.actor === "opponent" ? (this.called ? 820 : 570)
       : this.called ? 385 : FLIGHT_MS;
