@@ -514,10 +514,13 @@ function settle(s, table, { by = "hajime", left = false } = {}) {
   const fans = left ? FANS.left : FANS[stage.id];
   s.fans += fans;
   const bill = table.bill || { charge: 0, shisha: 0, drink: 0, top: 0 };
+  // 仕込み中の卓は、まだ出していない注文ではなく、最後に提供を終えた一台を記録する（#6274）。
+  // 初回が未提供なら servedMix は無く、明細の mix は null にして集計からも省く。
+  const servedMix = table.phase === "prep" ? (table.make?.servedMix ?? null) : table.mix;
   s.results.push({ guestId: guest.id, tableId: table.id, name: guest.name, party: guest.party, mood: left ? 0 : mood, stage: left ? "mad" : stage.id,
-    ...bill, total: billTotal(bill), mix: table.mix, grade: table.grade, fans, left, by, charId: guest.charId || null });
-  if (table.mix && table.grade && !left) {
-    const entry = s.mixes[table.mix] || (s.mixes[table.mix] = { id: table.mix, n: 0, sum: 0 });
+    ...bill, total: billTotal(bill), mix: servedMix, grade: table.grade, fans, left, by, charId: guest.charId || null });
+  if (servedMix && table.grade && !left) {
+    const entry = s.mixes[servedMix] || (s.mixes[servedMix] = { id: servedMix, n: 0, sum: 0 });
     entry.n += 1;
     entry.sum += mood;
   }
@@ -839,7 +842,7 @@ export function floorAct(state, action) {
       const time = floorMixTicks(s, action.mix, r);
       const active = s.tables.filter((x) => x.phase === "prep").length < r.slots; // 仕込みの枠が空いていれば、すぐ作りはじめる
       const refill = table.refill;
-      Object.assign(table, { phase: "prep", waited: s.t - table.since, since: s.t, mix: action.mix, make: { left: time, total: time, active }, line: "" },
+      Object.assign(table, { phase: "prep", waited: s.t - table.since, since: s.t, mix: action.mix, make: { left: time, total: time, active, servedMix: refill ? table.mix : null }, line: "" },
         refill ? {} : { bill: { charge: 0, shisha: 0, drink: 0, top: 0 }, drinks: guest.party });
       const rating = rateMix(action.mix, guest.order);
       const introduced = !s.floorPerks?.autoDeliciousLie && action.deliciousLie === true && canIntroduceMix(s, rating);
