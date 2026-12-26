@@ -15,8 +15,50 @@ export function displayName(characters, id) {
     : nickname ? nickname[1].trim() : outer.replace(/\s+/g, "");
 }
 
+function newHajimePortraitUrl(manifest, face = "normal") {
+  const webp = manifest.webp || [];
+  const base = "sprites/character_variants/new/hajime";
+
+  for (const candidate of new Set([face, "normal"])) {
+    const stem = `${base}/chr_hajime_${candidate}`;
+    const pngRel = `${stem}.png`;
+    const webpRel = `${stem}.webp`;
+
+    // 共通リゾルバと同様、WebP変換前のPNG相対パスにも対応する。
+    if (!webp.includes(pngRel) && !webp.includes(webpRel)) {
+      continue;
+    }
+
+    return new URL(
+      `../../img/${webpRel}`,
+      import.meta.url
+    ).href;
+  }
+
+  // TRPGではclassic版のはじめにフォールバックしない。
+  return "";
+}
+
 export function portraitUrl(manifest, id, face = "normal") {
+  // TRPGでは設定画風・画面方向・lookに関係なく新版を使用する。
+  if (id === "hajime" || id === "hazime") {
+    return newHajimePortraitUrl(manifest, face);
+  }
+
   return portraitAsset(manifest, id, face, portraitStyle())?.src || "";
+}
+
+/**
+ * TRPG 内の立ち絵の解決（枠・頭位置の計測用）。画像URL（portraitUrl）と同じ規則で、
+ * はじめは画風設定・look によらず新版の計測を使う。他の人物は共通リゾルバのまま。
+ */
+function trpgPortrait(manifest, id, face = "normal") {
+  if (id !== "hajime" && id !== "hazime") return resolvePortrait(manifest, id, face, portraitStyle());
+  const variant = manifest.portraitVariants?.new?.hajime;
+  if (!variant) return resolvePortrait(manifest, id, face, portraitStyle());
+  return { folder: "hajime", face: variant.faces?.includes(face) ? face : "normal", style: "new",
+    h: variant.h || 0.85, b: variant.b ?? 0.02, ax: variant.ax ?? 0.5,
+    aspect: variant.aspect || 0.75, topOverhang: variant.topOverhang || 0 };
 }
 
 export const GMPC_TITLE = "GMPC";
@@ -89,7 +131,7 @@ export function npcPortraitUrl(id) {
 }
 
 export function portraitTop(manifest, id, width, headY) {
-  const p = resolvePortrait(manifest, id, "normal", portraitStyle());
+  const p = trpgPortrait(manifest, id, "normal");
   if (!p) return "0px";
   // 常に "normal" 立ち絵を使うため、他表情の掲げた小物分（topOverhang）で頭上に余白を空けない
   return (headY - (1 - p.h - p.b) * width / p.aspect) + "px";
@@ -97,19 +139,19 @@ export function portraitTop(manifest, id, width, headY) {
 
 /** Where the top of the head sits in a standing portrait, as a fraction of the image height (short characters start lower). */
 export function portraitHeadTop(manifest, id) {
-  const p = resolvePortrait(manifest, id, "normal", portraitStyle());
+  const p = trpgPortrait(manifest, id, "normal");
   return p ? Math.max(0, 1 - p.h - p.b) : 0.05;
 }
 
 export function portraitAx(manifest, id) {
-  return resolvePortrait(manifest, id, "normal", portraitStyle())?.ax ?? 0.5;
+  return trpgPortrait(manifest, id, "normal")?.ax ?? 0.5;
 }
 
 /** Frame a standing portrait by measured eye line, cheek scale, and per-expression offset. */
 export function portraitBoxStyle(manifest, id, {
   face = "normal", faceFrac = 0.245, eyeFrac = 0.35, fallbackWidth = 410, fallbackHeadY = 16, fitStandingPortrait = false,
 } = {}) {
-  const resolved = resolvePortrait(manifest, id, face, portraitStyle());
+  const resolved = trpgPortrait(manifest, id, face);
   const style = resolved?.style || portraitStyle();
   const actualFace = resolved?.face || face || "normal";
   const frame = portraitFaceFrame(id, style, manifest);
