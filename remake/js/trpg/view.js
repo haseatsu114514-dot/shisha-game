@@ -1,3 +1,4 @@
+import { AFTERWORDS, afterwordCard } from "./afterword.js";
 import { el } from "../core/util.js";
 import { addActivityTutorial } from "../core/activity-tutorial.js";
 import { openPractice } from "./practice.js";
@@ -884,7 +885,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
           clubGained.growthUp > 0 ? el("i", { text: "はじめの役 能力＋" + clubGained.growth }) : null,
         ].filter(Boolean)) : null,
       ].filter(Boolean)));
-      actions.append(button("この卓を振り返る", "trpg-recap", openRecap, { disabled: busy }), ...(allowReplay ? [button("もう一度、この物語", "trpg-replay", () => finish({ ...result, replayRequested: true }),
+      actions.append(button(AFTERWORDS[scenario.id]?.[result.ending] ? "後日談と振り返り" : "この卓を振り返る", "trpg-recap", openRecap, { disabled: busy }), ...(allowReplay ? [button("もう一度、この物語", "trpg-replay", () => finish({ ...result, replayRequested: true }),
         { disabled: busy })] : []), button(closeLabel, "trpg-finish", () => finish(result), { class: "primary", disabled: busy }));
       idle(presentation.endingIdle);
     }
@@ -1692,6 +1693,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       el("div.trpg-recap-heading", [el("small", { text: scenario.title }),
         el("h3", { text: scenario.endings[result.ending].title }),
         el("p", { text: "手がかり " + result.clues.length + "個 · 判定 " + result.checks.length + "回 · 使った連携札 " + Object.values(state.used).filter(Boolean).length + "枚 · " + result.heat.night + "（盛り上がり " + result.heat.value + "/" + result.heat.max + "）" })]),
+      ...afterwordCard(session, result, presentation, background),
       ...(scenario.twist?.stakes ? [el("div.trpg-plan-summary", { dataset: { test: "trpg-recap-path" } }, [
         el("strong", { text: "聞き込みから結末まで" }),
         ...[
@@ -2062,7 +2064,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     if (overlay) {
       if (event.key === "Escape" && modalCloser) { event.preventDefault(); modalCloser(); }
       if (event.key === "Tab") {
-        const nodes = [...overlay.querySelectorAll("button:not(:disabled),input:not(:disabled),summary,[tabindex='0']")].filter(node => node.getClientRects().length);
+        const nodes = [...overlay.querySelectorAll("button:not(:disabled),input:not(:disabled),select:not(:disabled),summary,[tabindex='0']")].filter(node => node.getClientRects().length);
         if (!nodes.length) { event.preventDefault(); overlay.querySelector(".trpg-modal").focus(); return; }
         const first = nodes[0], last = nodes[nodes.length - 1];
         if (!nodes.includes(document.activeElement)) { event.preventDefault(); (event.shiftKey ? last : first).focus(); }

@@ -585,3 +585,53 @@ body[data-screen="trpg"] #hud { visibility: hidden; }
   html:root .trpg-root.trpg-library .trpg-library-cast { gap: calc(8px / var(--k, 1)); margin-bottom: calc(8px / var(--k, 1)); }
   html:root .trpg-root.trpg-library :is(.trpg-library-copy, .trpg-library-actions) > button { min-height: var(--lib-target); font-size: var(--lib-body); }
 }
+
+/* 終幕の絵葉書と、記録に残らない選び直し */
+.trpg-root .trpg-afterword {
+  margin: 0 0 10px;
+  padding: 5px;
+  background: #fff6df;
+  border: 1px solid #af8852;
+  box-shadow: 0 3px 6px #57331427;
+}
+.trpg-afterword header {
+  background: #283d40 center 48% / cover;
+  display: flex;
+  align-items: end;
+  min-height: clamp(65px, 12dvh, 126px);
+  box-shadow: inset 0 -46px 36px -18px #071a21ed;
+}
+.trpg-afterword header strong {
+  margin: 0 12px 8px;
+  color: #fff1bf;
+  letter-spacing: .24em;
+  text-shadow: 0 1px 4px #09151b;
+}
+.trpg-afterword header strong::before { content: "✦ "; }
+.trpg-root .trpg-modal .trpg-afterword p {
+  margin: 0;
+  padding: 10px;
+  color: #482e20;
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+.trpg-root .trpg-rehearsal { margin-bottom: 16px; color: #45331f; }
+.trpg-rehearsal summary, .trpg-rehearsal button, .trpg-rehearsal select {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px;
+  font: inherit;
+  color: inherit;
+  background: #fff9eb;
+  border: 1px solid #a78452;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.trpg-rehearsal summary { color: #fff4ce; background: #244642; text-align: center; }
+.trpg-rehearsal label { display: grid; grid-template-columns: 1fr auto; gap: 3px; margin: 10px 0; }
+.trpg-rehearsal select { grid-column: 1 / -1; min-width: 0; white-space: normal; }
+.trpg-rehearsal b[data-hit="true"] { color: #14614c; }
+.trpg-rehearsal output { display: block; padding: 9px; margin: 8px 0; background: #e4d2ae; text-align: center; }
+.trpg-rehearsal output[data-changed="true"] { background: #244642; color: #fff4ce; }
+.trpg-rehearsal button:disabled { opacity: .55; cursor: default; }
