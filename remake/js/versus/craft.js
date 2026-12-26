@@ -32,9 +32,10 @@ export function retryTip(cs) {
 }
 
 // 水・詰め方・穴はそれぞれ吸い感を動かし、三つの合計が仕上がりになる。どれが正解とは言わず、今の合計と好きな人数だけを伝える。
-function coachFor(cs, { first, retry, final, judges }) {
+function coachFor(cs, { first, retry, final, judges, free }) {
   const fans = label => {
     const n = cs.drawWants[DRAW_LEVELS.indexOf(label)].length;
+    if (free) return `この吸い感が好きな人は${n}人`;
     if (n) return first ? `この吸い感が好きな審査員は${n}人です♪` : `この吸い感が好きな審査員は${n}人だ`;
     return first ? "この吸い感が好きな審査員はいませんね〜" : "この吸い感が好きな審査員はいないな";
   };
@@ -47,7 +48,7 @@ function coachFor(cs, { first, retry, final, judges }) {
     return { brief, steps, detail: steps.map(s => s.say).join("。") };
   }
   const lessonHelp = {
-    water: lesson(first ? "点線の間で指を離すッ！ 多ければ「こぼす」！" : "点線の間まで「注ぐ」。多ければ「こぼす」だ", [
+    water: lesson(free ? "「注ぐ」を長押し。点線の間で指を離そう" : first ? "点線の間で指を離すッ！ 多ければ「こぼす」！" : "点線の間まで「注ぐ」。多ければ「こぼす」だ", [
       ["band", first ? "黄色い点線の間が適量です♪ 多いほど、重い吸い感ですッ！" : "水が多いほど吸い感は重くなる"],
       ["suction", first ? "人の印は、その吸い感が好きな審査員ですよ〜♪" : "人の印は、その吸い感が好きな審査員だ"],
       [() => judges.button, first ? "審査員の好みを見たい時は、ここですッ！" : "審査員の好みは、ここでいつでも見られる"],
@@ -58,7 +59,7 @@ function coachFor(cs, { first, retry, final, judges }) {
       ["selected", first ? "＋と−で、合計12gにしてくださいねッ！" : "＋と−で合計12gにしよう"],
       ["shelf", first ? "「審査員」で好みを見て、好きな味を選びますッ！" : mixTip],
     ]),
-    pack: lesson(first ? "水と詰め方と穴、三つの合わせ技ですッ！" : "吸い感は、水・詰め方・穴の合わせ技だ", [
+    pack: lesson(free ? "ふんわり詰めると軽く、密にすると重くなる" : first ? "水と詰め方と穴、三つの合わせ技ですッ！" : "吸い感は、水・詰め方・穴の合わせ技だ", [
       ["bowl", first ? "葉を入れる器のことを、ハガルって言うんですッ！" : "ハガルに葉を詰めよう"],
       ["cards", first ? "ふんわり詰めると軽く、密にすると重くなりますよ〜♪" : "ふんわり詰めると軽く、密にすると重くなる"],
     ]),
@@ -94,14 +95,15 @@ function coachFor(cs, { first, retry, final, judges }) {
         if (left > 0) return first ? `あと${left}gで決定できますッ！` : null;
         if (first) return "ぴったり12g！ 「決定」ですッ！";
         // 2段の棚でもはかりを隠さないよう、本編と同じ温度の目安を短く伝える。
-        if (step.bands?.delicateShare > 0) return "低めで出すと香りが伸びるぞ";
+        if (step.bands?.delicateShare > 0) return free ? "低めで出すと香りが伸びるよ" : "低めで出すと香りが伸びるぞ";
         const pref = heatPreference(step.bands?.t);
         if (pref === "高温") return "緑の帯は高め。先に熱を入れよう";
-        if (pref === "低温") return "緑の帯は低め。温めすぎに注意だ";
+        if (pref === "低温") return free ? "緑の帯は低め。温めすぎに注意！" : "緑の帯は低め。温めすぎに注意だ";
         return "緑の帯は中ほど。一口ずつ合わせよう";
       }
       if (id === "pack" && step?.selected) {
         const now = drawLabel(drawResistance({ ...cs, pack: step.selected.value, holes: null }));
+        if (free) return `今は「${now}」。次の穴の数でも変えられるよ`;
         return first ? `水と詰め方で「${now}」ですッ！ 次の穴でも動きますよ〜♪` : `水と詰め方で「${now}」。穴でもう一度動かせるぞ`;
       }
       if (id === "holes" && step?.phase === "choose") {
@@ -109,7 +111,7 @@ function coachFor(cs, { first, retry, final, judges }) {
         if (done) return first ? `仕上がりは「${done}」ですッ！ ${fans(done)}` : `仕上がりは「${done}」。${fans(done)}`;
       }
       if (id === "holes" && step?.phase === "punch") {
-        if (step.next === "next") return first ? "一周できましたッ！ 次は内側です♪" : "一周できた。次は内側だ";
+        if (step.next === "next") return free ? "一周できた！ 次は内側へ" : first ? "一周できましたッ！ 次は内側です♪" : "一周できた。次は内側だ";
         if (step.next === "done") return first ? "全部あきました！ 出来はどうかな〜？" : "よし、穴のそろい具合を見よう";
         if (step.holes?.length && !step.ring?.filled) return first ? "次のひし形は内側ですよ〜♪" : "内側のひし形に針を合わせよう";
       }
@@ -150,7 +152,7 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
     rankModel: versusRank(craft => computeShisha(craft).craftQuality),
     drawWants: DRAW_LEVELS.map(feel => rival.judges.filter(guest => guest.feel === feel).map(({ id }) => id)),
   });
-  Object.assign(cs, coachFor(cs, { first, retry, final, judges }));
+  Object.assign(cs, coachFor(cs, { first, retry, final, judges, free: !!avatar }));
   if (avatar) {
     cs.introPortrait = avatar.intro;
     cs.lessonCoach.name = avatar.name;

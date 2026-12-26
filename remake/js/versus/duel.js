@@ -46,7 +46,8 @@ function poster(players, { cpu = false, select, side } = {}) {
         onclick: select && (() => select(i)), dataset: { side: i, char: char ?? "" },
       }, [
         el("span.vd-art", char ? [fighterArt(char, i)] : "？"),
-        el("b.vd-side", [(i + 1) + "P", i === 1 && cpu ? " CPU" : i === side ? (select ? " 選択中" : " あなた") : ""]),
+        el("b.vd-side", [(i + 1) + "P", i === 1 && cpu ? " CPU" : "",
+          i === side && (select ? " 選択中" : " あなた")]),
         el("span.vd-tag", [el("b", { dir: "auto", class: p && [...p.name].length > 7 && "long", text: p?.name ?? "待機中" }),
           p && p.name !== names[char] && el("small", names[char])]),
       ]);
@@ -136,7 +137,10 @@ function setup(ui, config) {
       }, [el("img", { src: faceIconUrl(id), alt: "" })]);
       cast.append(pick);
     }
-    name.oninput = setPair;
+    name.oninput = code.oninput = e => {
+      if (notice.hasAttribute("data-warning")) refresh();
+      else if (e.target === name) setPair();
+    };
     room.append(code, button("vd-join", "参加する", () => start("join")));
     const seat = savedRoom();
     if (seat && friends) room.append(button("vd-resume", "部屋に戻る　" + seat.code, () => start("state")));
