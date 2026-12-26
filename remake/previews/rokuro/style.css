@@ -151,6 +151,9 @@ html[data-safe-frame] #viewport {padding:0}
   border:1px solid #f6c181;border-radius:1rem;color:#fff8e7;
   background:radial-gradient(ellipse at top,#b65935,#83351f);box-shadow:inset 0 2px #ffd4a04d,0 4px #5b2419}
 #pad.down {background:#71321f;border-color:var(--gold);box-shadow:inset 0 3px .6rem #37130880}
+#board[data-step=pull] .scene::after {background:linear-gradient(#48312733,transparent 9%,transparent 85%,#25191186)}
+.pad-copy {text-align:center;pointer-events:none;white-space:nowrap}
+#aim {color:#ffdfb6;font-size:max(12px,.84rem);letter-spacing:.025em;margin-top:.18rem}
 #coach {font-size:1.18rem;letter-spacing:.05em;pointer-events:none}
 .trail,.motion {pointer-events:none;width:2.35rem;aspect-ratio:1;border-radius:50%;border:2px solid #fff0c8;color:var(--gold)}
 .trail {display:none;position:absolute;z-index:1;transform:translate(-50%,-50%);background:#fff4ca42}
@@ -161,11 +164,19 @@ html[data-safe-frame] #viewport {padding:0}
 .motion i {display:none;position:absolute;left:calc(100% + .62rem);width:1.36rem;height:2px;background:currentColor}
 .motion i::after {position:absolute;content:"";right:0;top:-.32rem;width:.64rem;height:.64rem;border-top:2px solid;border-right:2px solid;transform:rotate(45deg)}
 [data-step=pull] .motion {transform:rotate(-90deg);top:calc(var(--stroke) / 2)}
-[data-step=pull] .motion i,[data-step=shape] .motion i {display:block}
-[data-step=pull] .motion i {width:calc(var(--stroke) - 1.4rem)}
+[data-step=cut] .motion {transform:rotate(90deg);top:calc(var(--stroke) / -2)}
+:is([data-step=pull],[data-step=cut],[data-step=shape]) .motion i {display:block}
+:is([data-step=pull],[data-step=cut]) .motion i {width:calc(var(--stroke) - 1.4rem)}
+:is([data-step=pull],[data-step=cut]) #pad.down .motion::before {transform:translateX(calc(var(--position,0) * var(--stroke)))}
+[data-step=shape] #pad {gap:.75rem}
 [data-step=shape] .motion {margin-inline:2rem}
 [data-step=shape] .motion::after {content:"";position:absolute;right:calc(100% + .72rem);width:.64rem;height:.64rem;border-bottom:2px solid;border-left:2px solid;transform:rotate(45deg)}
-[data-step=shape][data-tier=easy] #pad {display:none}
+[data-step=shape][data-tier=easy]:not([data-release]) #pad {display:none}
+#board[data-release] #pad .motion {top:0;transform:none;margin:0;background:transparent;box-shadow:none;border-style:dashed}
+#board[data-release] #pad .motion i,#board[data-release] #pad .motion::after {display:none}
+#board[data-release] #pad .motion::before {opacity:.5;transform:translateY(-60%) scale(.8)}
+#board[data-phase=finishing] .top-btns {visibility:hidden}
+#board[data-wait-cut] #pad .motion {display:none}
 #board[data-step=done] #pad {visibility:hidden}
 #wheel-info {position:absolute;z-index:1;right:.82rem;bottom:.84rem;display:flex;align-items:center;gap:.32rem;padding:.36rem .65rem;
   color:#fff9e7;background:#211914d9;border-radius:2rem;font-size:.76rem;font-variant-numeric:tabular-nums;pointer-events:none}
@@ -180,6 +191,13 @@ html[data-safe-frame] #viewport {padding:0}
 .pedal {grid-area:5/1;position:relative;display:grid;grid-template-rows:1fr auto;justify-items:center;
   width:max(48px,3.5rem);margin:.4rem 0 .45rem .64rem;cursor:pointer;background:#291c17e0;
   border:1px solid #c8a781;border-radius:1.15rem;touch-action:none}
+#board[data-adjust] .pedal {border-color:var(--gold);box-shadow:0 0 .6rem #ffbe5544}
+#board[data-adjust] .pedal .band {background:#f4b546b5;box-shadow:0 0 0 2px var(--gold)}
+#board[data-adjust] #pad {background:#57382c;box-shadow:none;border-color:#a88158}
+#board[data-adjust] .motion {top:0;transform:none;margin:0;border:0}
+#board[data-adjust] .motion i,#board[data-adjust] .motion::after {display:none}
+#board[data-adjust] #pad .motion::before {width:100%;height:80%;box-shadow:none;border-radius:0;animation:none;
+  clip-path:polygon(0 50%,46% 4%,46% 34%,100% 34%,100% 66%,46% 66%,46% 96%)}
 .pedal-track {position:relative;width:1.2rem;margin:.8rem 0 .62rem;background:repeating-linear-gradient(0deg,#f3d6b165 0 1px,transparent 1px 10%)}
 .pedal .band,.pedal .needle,.pedal .knob {position:absolute;left:-.48rem;right:-.48rem;border-radius:.4rem}
 .pedal .band {bottom:calc(var(--lo,0)*100%);height:calc((var(--hi,1) - var(--lo,0))*100%);border:1px solid #ffdf88;background:#ffce575c;transition:bottom .23s,height .23s}
@@ -213,6 +231,7 @@ html[data-safe-frame] #viewport {padding:0}
 .pop,.toast {position:absolute;bottom:2.5rem;left:0;right:0;margin:auto;max-width:95%;width:fit-content;z-index:3;
   padding:.4rem .86rem;border:1px solid var(--rim);border-radius:.6rem;background:#322119f7;box-shadow:0 4px 12px #110e1977;
   pointer-events:none;text-align:center;opacity:0}
+[data-step=cut] .pop {top:1rem;bottom:auto}
 .pop.bad {border-color:var(--warn);color:#ffd9c6;background:#452733}
 .pop.pull-feedback {font-size:.86rem}
 .pop.show {animation:feedback 1.6s ease both}
@@ -368,7 +387,11 @@ html[data-safe-frame] #viewport {padding:0}
 @media (prefers-reduced-motion:no-preference) {
   .result:not([data-zoom]) .res-image {animation:reveal .38s ease-out both}
   #pad:not(.down) .motion::before {animation:press 2s ease-in-out infinite}
-  [data-step=pull] #pad:not(.down) .motion::before {animation:lift 2s ease-in-out infinite}
+  :is([data-step=pull],[data-step=cut]) #pad:not(.down) .motion::before {animation:lift 2s ease-in-out infinite}
+  [data-step=shape] #pad:not(.down) .motion::before {animation:form 2.6s ease-in-out infinite}
+  @keyframes form {25%{transform:translateX(1.3rem)}75%{transform:translateX(-1.3rem)}}
+  #board[data-adjust] .pedal .band {animation:pedal-pulse 1.4s ease-in-out infinite}
+  @keyframes pedal-pulse {50%{box-shadow:0 0 0 3px #fff4dc,0 0 1rem .3rem #ffc660a6}}
   @keyframes press {50%{transform:scale(.68);opacity:.68}}
   @keyframes lift {15%{transform:none}70%,100%{transform:translateX(var(--stroke))}84%,100%{opacity:0}}
   @keyframes reveal {from{opacity:.25;transform:translateY(.7rem) scale(.9)}}

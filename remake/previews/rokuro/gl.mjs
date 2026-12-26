@@ -178,7 +178,7 @@ export const CAMERA = Object.freeze({
   center: { dist: 7.4, elev: 32, ty: 0.5, fov: 36 },
   open: { dist: 6.6, elev: 46, ty: 0.65, fov: 36 },
   pull: { dist: 7.4, elev: 27, ty: 1.2, fov: 36 },
-  shape: { dist: 7.4, elev: 28, ty: 0.95, fov: 36 },
+  shape: { dist: 7.55, elev: 29, ty: 1.35, fov: 36 },
   cut: { dist: 7.6, elev: 22, ty: 0.6, fov: 36 },
   done: { dist: 6.9, elev: 64, ty: 1.05, fov: 36 },
 });

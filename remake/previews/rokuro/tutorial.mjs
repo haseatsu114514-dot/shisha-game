@@ -6,15 +6,15 @@ const start = document.getElementById("start");
 const intro = document.getElementById("intro");
 const howto = document.getElementById("howto");
 // 中級・上級はペダルを自分で踏む。初級はペダルを出さず自動で回すので、ペダルの段を照らさない。
-const PEDAL_STEP = { target: ".pedal-track", text: "左で回転を調節。白い針を金の帯へ" };
+const PEDAL_STEP = { target: ".pedal-track", text: "まず左の金の帯をタップ。指を離しても回るよ" };
 const PEDAL_STEPS = [
   { target: "#lamps", text: "金色が今の工程だよ" },
   PEDAL_STEP,
   { target: "#pad", text: "このボタンで土を動かすよ。上の合図で押す、離す" },
   { target: '#lamps [data-step="open"]', text: "くぼみは長押し。金の帯で離してね" },
-  { target: '#lamps [data-step="pull"]', text: "金の輪に合わせて、ボタンを上になぞる。三回ね" },
+  { target: '#lamps [data-step="pull"]', text: "金の輪と一緒に上へ。指を離して、全部で三回ね" },
   { target: '#lamps [data-step="shape"]', text: "左右になぞって、好きな形で離そう" },
-  { target: '#lamps [data-step="cut"]', text: "ペダルを下げて、止まったらタップ" },
+  { target: '#lamps [data-step="cut"]', text: "ペダルを下げて、糸を手前へ。下になぞるんだ" },
   { target: "#cue", text: "ここを見て。僕がタイミングを教えるよ" },
 ];
 const EASY_STEPS = [
@@ -24,7 +24,7 @@ const EASY_STEPS = [
   { target: '#lamps [data-step="open"]', text: "くぼみも長押し。「離す」で指を上げてね" },
   { target: '#lamps [data-step="pull"]', text: "ボタンを上になぞって、指を離す。二回ね" },
   { target: '#lamps [data-step="shape"]', text: "好きな形をタップしよう" },
-  { target: '#lamps [data-step="cut"]', text: "最後はタップで糸切り" },
+  { target: '#lamps [data-step="cut"]', text: "糸は手前へ。下になぞるか、タップで切れるよ" },
   PEDAL_STEPS[7],
 ];
 const meguru = {

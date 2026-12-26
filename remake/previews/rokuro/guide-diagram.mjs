@@ -6,7 +6,7 @@ const PAPER = '#fff4df';
 const WHEEL = '#596582';
 
 function label(ctx, text, x, y, align = 'center') {
-  ctx.font = '700 26px "Suien Gothic", "Noto Sans CJK JP", sans-serif';
+  ctx.font = '700 28px "Suien Gothic", "Noto Sans CJK JP", sans-serif';
   ctx.textAlign = align;
   ctx.textBaseline = 'middle';
   ctx.fillStyle = PAPER;
@@ -24,12 +24,12 @@ function line(ctx, points, color, width) {
 
 function arrow(ctx, x, y, toX, toY) {
   const angle = Math.atan2(toY - y, toX - x);
-  line(ctx, [[x, y], [toX, toY]], GOLD, 3.5);
+  line(ctx, [[x, y], [toX, toY]], GOLD, 4.5);
   line(ctx, [
     [toX - Math.cos(angle - 0.58) * 12, toY - Math.sin(angle - 0.58) * 12],
     [toX, toY],
     [toX - Math.cos(angle + 0.58) * 12, toY - Math.sin(angle + 0.58) * 12],
-  ], GOLD, 3.5);
+  ], GOLD, 4.5);
 }
 
 function clay(ctx, outline) {
@@ -63,106 +63,160 @@ function finger(ctx, fromX, fromY, tipX, tipY, width = 21) {
   ctx.strokeStyle = '#784e4b';
   ctx.lineWidth = 2.5;
   ctx.stroke(path);
+  // 爪と関節。指の腹がどちらに向いているかを小さな図でも読めるように。
+  ctx.beginPath();
+  ctx.roundRect(length - width * 1.07, -width * 0.36, width * 0.78, width * 0.56, width * 0.23);
+  ctx.fillStyle = '#ffdeca';
+  ctx.fill();
+  ctx.strokeStyle = '#bd806b';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  line(ctx, [[length * 0.43, -width * 0.47], [length * 0.45, -width * 0.22]], '#a76c58', 2);
   ctx.restore();
 }
 
-// 雲窯の器は差し込み筒が下まで続く。中央の突起はファンネルを挽くときに残す。
-function cupSection(phunnel, wide = false) {
-  const shoulder = wide ? 144 : 174;
-  const inner = shoulder + 21;
-  return `M ${shoulder} 64 Q ${shoulder} 117 231 158 Q 240 164 233 207
-    L 343 207 Q 336 164 345 158 Q ${WIDTH - shoulder} 117 ${WIDTH - shoulder} 64
-    Q ${WIDTH - shoulder - 10} 54 ${WIDTH - inner} 64 Q ${WIDTH - inner} 125 323 138
-    ${phunnel ? 'Q 311 136 308 79 Q 288 72 268 79 Q 265 136 253 138' : 'L 253 138'}
-    Q ${inner} 125 ${inner} 64 Q ${shoulder + 10} 54 ${shoulder} 64 Z`;
+// 金の点が接点。力を加える方向と、実際に動く指を同じ位置で見せる。
+function contact(ctx, x, y) {
+  ctx.beginPath();
+  ctx.arc(x, y, 6, 0, Math.PI * 2);
+  ctx.fillStyle = GOLD;
+  ctx.fill();
+  ctx.strokeStyle = '#754226';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+}
+
+const ease = p => {
+  const t = Math.max(0, Math.min(1, p));
+  return t * t * (3 - 2 * t);
+};
+
+// 挽き上げと形決めは、同じ断面の右の壁を使う。内外の指先・コテは斜面上の位置を共有する。
+function wall(ctx, phunnel, height, spread, thickness, grip) {
+  const rim = 128 - height, slope = spread / height;
+  const inside = 367 + grip * spread, outside = inside + thickness;
+  const inner = 367 + spread, outer = inner + thickness, y = 128 - grip * height;
+  clay(ctx, `M ${576 - outer} ${rim} L ${209 - thickness} 128
+    Q 196 145 222 152 Q 237 158 231 207 L 345 207 Q 339 158 354 152
+    Q 380 145 ${367 + thickness} 128 L ${outer} ${rim}
+    Q ${inner + thickness / 2} ${rim - 12} ${inner} ${rim} L 367 128 Q 365 136 342 136
+    ${phunnel ? 'Q 315 136 312 75 Q 288 64 264 75 Q 261 136 234 136' : 'L 234 136'}
+    Q 211 136 209 128 L ${576 - inner} ${rim}
+    Q ${576 - inner - thickness / 2} ${rim - 12} ${576 - outer} ${rim} Z`);
+  return { inside, outside, y, slope };
 }
 
 const scenes = {
-  center(ctx) {
+  center(ctx, phunnel, t) {
+    const axis = WIDTH / 2;
+    const cx = axis + 20 * Math.sin(5 * Math.PI * t) * (1 - t);
+    const top = 96 - t * 28;
+    const side = cx - 97 + t * 11;
+    clay(ctx, `M ${side - 8} 207 L ${side} 138 Q ${side + 6} ${top} ${cx - 25} ${top}
+      L ${cx + 25} ${top} Q ${cx * 2 - side - 6} ${top} ${cx * 2 - side} 138 L ${cx * 2 - side + 8} 207 Z`);
     ctx.save();
     ctx.setLineDash([5, 8]);
-    line(ctx, [[288, 19], [288, 206]], '#828ca6', 2.5);
+    line(ctx, [[axis, 15], [axis, 206]], '#f1daaeab', 2.5);
     ctx.restore();
-    clay(ctx, `M 201 207 C 206 161 224 89 261 70
-      Q 288 54 315 70 C 352 89 370 161 375 207 Z`);
-    finger(ctx, 104, 172, 221, 144, 29);
-    finger(ctx, 391, 37, 287, 65, 25);
-    arrow(ctx, 152, 124, 213, 124);
-    arrow(ctx, 298, 77, 298, 110);
-    label(ctx, '横から支える', 116, 82);
-    label(ctx, '上を支える', 481, 35);
+    finger(ctx, side - 118, 164, side, 138, 36);
+    finger(ctx, cx + 109, top - 36, cx, top, 34);
+    contact(ctx, side, 138);
+    contact(ctx, cx, top);
+    arrow(ctx, 112, 100, 173, 100);
+    arrow(ctx, 431, 71, 431, 129);
+    label(ctx, '横から', 107, 65);
+    label(ctx, '上から', 486, 38);
   },
 
-  open(ctx, phunnel) {
+  open(ctx, phunnel, t) {
+    const floor = 82 + 76 * ease(t * 1.3);
+    const gap = (phunnel ? 44 : 0) + 16 * ease((t - 0.42) / 0.58);
+    const left = 288 - gap;
+    const x = left - 28;
+    clay(ctx, `M 185 207 Q 165 41 ${x} 70 Q ${x} ${floor} ${left} ${floor}
+      ${phunnel ? `Q 265 ${floor} 265 74 Q 288 65 311 74 Q 311 ${floor} ${576 - left} ${floor}` : `L ${576 - left} ${floor}`}
+      Q ${576 - x} ${floor} ${576 - x} 70 Q 411 41 391 207 Z`);
+    finger(ctx, left - 3, 28, left, floor, 31);
+    contact(ctx, left, floor);
     if (phunnel) {
-      clay(ctx, `M 191 207 Q 167 52 214 73 Q 222 154 245 154
-        Q 264 154 266 78 Q 288 67 310 78 Q 312 154 331 154
-        Q 354 154 362 73 Q 409 52 385 207 Z`);
-      finger(ctx, 214, 24, 243, 126, 29);
-      arrow(ctx, 333, 34, 333, 116);
-      line(ctx, [[309, 79], [397, 43]], GOLD, 2.5);
-      label(ctx, '中央を残す', 474, 43);
-      label(ctx, '周りを押す', 98, 110);
-      return;
+      line(ctx, [[288, 74], [288, 37], [392, 37]], GOLD, 2.5);
+      label(ctx, '中央を残す', 478, 37);
+      label(ctx, '周りを押す', 96, 107);
+    } else {
+      label(ctx, '親指を沈める', 128, 49);
+      label(ctx, '底を残す', 478, 183);
+      line(ctx, [[337, 182], [406, 182]], GOLD, 3);
     }
-    clay(ctx, `M 191 207 C 184 162 178 114 193 86
-      C 208 70 224 68 241 73 C 239 100 246 134 264 151
-      Q 288 171 313 151 C 331 133 338 100 335 73
-      C 352 68 368 70 383 86 C 398 114 392 162 385 207 Z`);
-    finger(ctx, 242, 38, 280, 132, 30);
-    finger(ctx, 468, 157, 390, 145, 25);
-    arrow(ctx, 320, 33, 320, 103);
-    arrow(ctx, 284, 145, 324, 145);
-    line(ctx, [[387, 184], [416, 184]], GOLD, 2.5);
-    label(ctx, '親指を沈める', 114, 48);
-    label(ctx, '底を残す', 485, 183);
+    const arrowX = phunnel ? 196 : 220;
+    arrow(ctx, arrowX, 81, arrowX, 136);
   },
 
-  pull(ctx, phunnel) {
-    clay(ctx, cupSection(phunnel));
-    finger(ctx, phunnel ? 322 : 262, phunnel ? 43 : 96, 358, 110);
-    finger(ctx, 493, 107, 385, 117);
-    arrow(ctx, 337, 133, 337, 76);
-    arrow(ctx, 420, 132, 420, 75);
-    label(ctx, '中の指', 272, 65);
-    label(ctx, '外の指', 479, 70);
-    label(ctx, '一緒に上へ', 474, 166);
+  pull(ctx, phunnel, t) {
+    const { inside, outside, y } = wall(ctx, phunnel, 65 + 26 * t, 11, 29 - 8 * t, 0.12 + 0.76 * t);
+    finger(ctx, 336, 28, inside, y, 24);
+    finger(ctx, 483, y + 7, outside, y, 26);
+    contact(ctx, inside, y);
+    contact(ctx, outside, y);
+    arrow(ctx, 524, 127, 524, 43);
+    label(ctx, '内と外で', 96, 68);
+    label(ctx, '壁を挟む', 96, 105);
+    label(ctx, '一緒に上へ', 462, 178);
   },
 
-  shape(ctx, phunnel) {
-    clay(ctx, cupSection(phunnel, true));
-    finger(ctx, phunnel ? 330 : 292, 84, 389, 98);
-    finger(ctx, 500, 128, 416, 111, 26);
+  shape(ctx, phunnel, t) {
+    const { inside, outside, y, slope } = wall(ctx, phunnel, 91 - 25 * t, 11 + 36 * t, 21, 0.57);
+    finger(ctx, 330, 30, inside, y, 25);
+    finger(ctx, 502, y + 17, outside + 19, y + 5, 28);
     ctx.save();
-    ctx.translate(426, 105);
-    ctx.rotate(0.58);
+    ctx.translate(outside, y);
+    ctx.rotate(Math.atan(slope));
     ctx.beginPath();
-    ctx.roundRect(-8, -31, 16, 62, 7);
+    ctx.roundRect(0, -36, 20, 72, 7);
     ctx.fillStyle = '#d8ac69';
     ctx.fill();
     ctx.strokeStyle = '#75562e';
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.restore();
-    arrow(ctx, 296, 54, 379, 54);
-    label(ctx, '中から支える', 201, 34);
-    label(ctx, 'コテで整える', 470, 165);
+    contact(ctx, inside, y);
+    contact(ctx, outside, y);
+    arrow(ctx, 380, 23, 439, 23);
+    label(ctx, '内から', 77, 71);
+    label(ctx, '広げる', 77, 108);
+    label(ctx, 'コテで整える', 461, 173);
   },
 
-  cut(ctx, phunnel) {
-    clay(ctx, cupSection(phunnel));
-    line(ctx, [[109, 205], [468, 205]], PAPER, 4);
-    line(ctx, [[109, 191], [109, 218]], '#d8ac69', 9);
-    line(ctx, [[468, 191], [468, 218]], '#d8ac69', 9);
-    finger(ctx, 45, 172, 109, 200, 22);
-    finger(ctx, 529, 172, 469, 200, 22);
-    arrow(ctx, 371, 177, 444, 177);
-    label(ctx, '底に沿わせる', 119, 107);
-    label(ctx, '水平に引く', 478, 144);
+  cut(ctx, phunnel, t) {
+    // 真上から。糸は盤に密着し、器の下を通る間はその部分だけが隠れる。
+    const y = 35 + 168 * t;
+    const disk = (r, fill, edge) => {
+      ctx.beginPath();
+      ctx.arc(288, 119, r, 0, Math.PI * 2);
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.strokeStyle = edge;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    };
+    disk(111, '#253149', WHEEL);
+    disk(95, '#334057', WHEEL);
+    line(ctx, [[164, y], [412, y]], PAPER, 4);
+    for (const x of [164, 412]) {
+      line(ctx, [[x, y - 18], [x, y + 18]], '#d8ac69', 12);
+      finger(ctx, x + (x < 288 ? -52 : 52), y + 17, x, y, 23);
+    }
+    disk(73, '#bb7454', '#e5ac86');
+    disk(57, '#7c4132', '#e5ac86');
+    if (phunnel) disk(22, '#bb7454', '#e5ac86');
+    arrow(ctx, 52, 115, 52, 182);
+    arrow(ctx, 524, 115, 524, 182);
+    label(ctx, '糸を', 52, 49);
+    label(ctx, '張る', 52, 82);
+    label(ctx, '手前へ', 524, 82);
   },
 };
 
-export function drawGuide(canvas, key, family = 'straight') {
+export function drawGuide(canvas, key, family = 'straight', progress = 0.68) {
   const ctx = canvas.getContext('2d');
   ctx.save();
   ctx.setTransform(canvas.width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0);
@@ -170,11 +224,13 @@ export function drawGuide(canvas, key, family = 'straight') {
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.fillStyle = '#263146';
-  ctx.fillRect(49, 208, 478, 15);
-  line(ctx, [[49, 208], [527, 208]], WHEEL, 3);
+  if (key !== 'cut') {
+    ctx.fillStyle = '#263146';
+    ctx.fillRect(49, 208, 478, 15);
+    line(ctx, [[49, 208], [527, 208]], WHEEL, 3);
+  }
   const paint = Object.hasOwn(scenes, key) ? scenes[key] : scenes.center;
-  paint(ctx, family === 'phunnel');
+  paint(ctx, family === 'phunnel', ease(progress));
   ctx.restore();
 }
 
