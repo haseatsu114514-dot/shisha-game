@@ -887,9 +887,27 @@
 }
 
 /* LIME の初回の案内・章のクリア（縦長のシート）。その場のレベルアップは上画面の知らせに文字で出る（SBD122） */
-.vt-sheet-pane[data-kind="coach"] .rs-body { justify-content: center; }
-.vt-sheet-host .vt-sheet-pane .rs-btn.s-lc-bubble { flex-direction: column; align-items: stretch; padding: calc(var(--d) * 6) calc(var(--d) * 8); background: var(--r-paper); border: calc(var(--d) * 2) solid var(--r-ink); color: var(--r-ink); }
-.vt-sheet-pane .s-lc-bubble > .rs-inl:first-child { color: var(--r-violet); font-size: calc(var(--d) * 16); line-height: calc(var(--d) * 19); }
+.vt-shell[data-sheet="coach"] .vt-sheet-host {
+  background: none; border: 0; border-radius: 0; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  & .rs-body { justify-content: center; }
+  & .rs-btn.s-lc-bubble {
+    position: relative; flex-direction: column; align-items: stretch; gap: 0;
+    padding: 0; background: var(--vt-page); border: 2px solid var(--vt-plum); border-radius: 2px;
+    color: var(--vt-plum); box-shadow: 2px 3px var(--vt-plum);
+    font: 700 max(14px, calc(1.55 * var(--u)))/1.65 var(--gothic); text-align: left;
+    & > :first-child {
+      padding: .55em 1em; background: var(--vt-bar); color: var(--vt-paper);
+      font-size: max(16px, calc(1.85 * var(--u))); font-weight: 900;
+    }
+    & > :not(:first-child) { padding: 1em 2.4em 1em 1.1em; }
+    &::after {
+      content: ""; position: absolute; right: 1.1em; bottom: 1.6em;
+      width: .65em; height: .65em; border: solid var(--vt-violet); border-width: 3px 3px 0 0; rotate: 45deg;
+    }
+    &:is(:active, .vt-down) { filter: brightness(.9); box-shadow: none; }
+  }
+}
 .vt-sheet-pane[data-kind="end"] .rs-head { flex-direction: column; align-items: flex-start; gap: calc(var(--d) * 2); }
 .vt-sheet-pane .s-end-title { color: var(--r-gold); font-size: calc(var(--d) * 16); line-height: calc(var(--d) * 19); }
 .vt-sheet-pane .s-end-sub, .vt-sheet-pane .s-clear-last-line { color: var(--r-lilac); }
@@ -901,7 +919,7 @@
 .vt-shell .vt-sheet-host[data-kind="log"] {
   inset: 0 0 var(--u); padding-top: env(safe-area-inset-top);
   border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none;
-  background: linear-gradient(105deg, #23132df5, #1b102bed);
+  background: #211236f2;
 }
 .vt-sheet-host[data-kind="log"] .vt-sheet-pane .rs-head {
   position: relative; justify-content: space-between; align-items: center;
@@ -916,15 +934,16 @@
   filter: grayscale(1) brightness(1.8);
 }
 .vt-shell .vt-sheet-host[data-kind="log"] .rs-head .rs-btn {
-  min-height: 44px; padding-inline: .75em; border: 0; border-radius: 0;
-  color: #f9f3ff; background: transparent; box-shadow: none;
-  font: 600 max(14px, calc(1.55 * var(--u)))/1.3 var(--gothic);
+  min-height: 44px; padding: 0 .9em; justify-content: center; align-items: center; border: 0; border-radius: 0;
+  color: var(--vt-plum); background: var(--vt-paper); box-shadow: none; clip-path: var(--vt-cut);
+  font: 800 max(14px, calc(1.55 * var(--u)))/1.3 var(--gothic);
+  &:is(:active, :focus-visible, .vt-down) { background: var(--vt-gold); }
 }
 .vt-sheet-pane[data-kind="log"] .rs-body {
   padding: calc(2 * var(--u)) calc(2.6 * var(--u)); gap: calc(1.6 * var(--u));
 }
 .vt-sheet-pane .s-log-row {
-  flex: none; gap: .3em; color: #faf5ee;
+  flex: none; gap: .3em; color: #faf5ee; font-weight: 700;
   font-size: max(15px, calc(1.72 * var(--u))); line-height: 1.7; letter-spacing: .035em;
 }
 .vt-sheet-pane .s-log-speaker {
@@ -934,6 +953,11 @@
 }
 .vt-sheet-pane .s-log-speaker::after {
   content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, #b89ad2a8, transparent);
+}
+.vt-sheet-pane .s-log-reply {
+  flex-direction: row; gap: .8em; color: var(--vt-gold);
+  & .s-log-speaker { color: inherit; font: inherit; }
+  & .s-log-speaker::after { display: none; }
 }
 .vt-sheet-pane .s-log-inner {
   color: #d6c1e8; border-inline-start: 2px solid #ad8bc9; padding-inline-start: .7em;

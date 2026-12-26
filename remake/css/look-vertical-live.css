@@ -1186,3 +1186,195 @@ body:has(#screen > .axe-bar-menu, #stage .axe-rush),
   bottom: calc(var(--axe-portrait-flick-bottom) + var(--axe-puck-pad) + var(--axe-puck) + min(var(--axe-puck-from, 0px), var(--axe-puck-travel)));
 }
 #stage[data-portrait-scene="axe"] .axe-rules { width: 100%; max-width: 100%; }
+
+/* 記録。収集率はスチルだけの割合。写真を含む「すべて」の件数と取り違えないよう、分母をメーターと対にする。 */
+#stage[data-portrait-scene="gallery"] .gal-overlay.gal-album {
+  & .gal-collection { flex-wrap: wrap; row-gap: calc(.6 * var(--u)); }
+  & .gal-progress { display: flex; flex-wrap: wrap; justify-content: space-between; min-width: 9em; }
+  & .gal-meter { width: 100%; }
+  & .gal-progress span {
+    position: static; width: auto; height: auto; clip-path: none;
+    color: var(--dim); font: 700 var(--t-s)/1.25 var(--font); font-variant-numeric: tabular-nums;
+  }
+  & .gal-characters { max-width: 51%; padding-inline: .65em; }
+  & .gal-characters span { overflow-wrap: anywhere; }
+  & .gal-album-tabs .gal-tab { font-size: var(--t-m); font-weight: 800; }
+  & :is(.gal-note, .gal-lock-group li, .gal-route-record p, .gal-complete-notice) { font-weight: 700; }
+  & .gal-lock-group li b { flex: none; white-space: nowrap; }
+  /* 縦横が混ざる一覧だけは、印画の寸法をそろえる。絵の端は切らない。 */
+  & .gal-grid[data-kind="all"]:has(.gal-cell[data-kind="still"]):has(.gal-cell:not([data-kind="still"])) .gal-cell > img {
+    aspect-ratio: 1; object-fit: contain; background: var(--wash);
+  }
+  & .gal-route-records summary { min-height: calc(44 * var(--dot)); }
+  & .gal-viewer-tools button:focus-visible { outline-color: var(--vt-gold); outline-offset: calc(-2 * var(--dot)); }
+  & :is(button:enabled, summary, .gal-characters):active { filter: brightness(.9); }
+}
+
+/* 章末。第1章は等倍、第2章以降は幅640の舞台。章を跨いでも成長のグラフと送り先を同じ大きさで読む。 */
+:root[data-vt-clear] #stage .end-screen.clear {
+  --dot: 1px;
+  & :is(.end-sub, .end-notes, .next-teaser small, .clear-last-line) { font-weight: 700; letter-spacing: .02em; }
+  & .next-teaser small { color: #ffce84; }
+  & .end-radar .radar { width: clamp(230px, 31dvh, 280px); }
+}
+#stage[data-portrait-scene="clear"] #screen > .chapter-clear {
+  --dot: calc(1px / var(--k, 1));
+  --caption: max(calc(12 * var(--dot)), 22px);
+  gap: 16px; padding: max(28px, env(safe-area-inset-top)) 32px max(24px, env(safe-area-inset-bottom));
+  border: 0; border-radius: 0; background: #110e1c; color: #fff4df;
+  & p { font-size: max(calc(14 * var(--dot)), 26px); line-height: 1.5; font-weight: 700; }
+  & .ch2-contest-header h1 { font-size: 46px; line-height: 1.3; font-weight: 900; color: #ffce84; }
+  & .ch2-contest-header p { font-size: var(--caption); color: #ffce84; }
+  & .ch2-contest-header .btn { flex: none; min-width: 0; padding-inline: 26px; }
+  & :is(.end-radar, .ch2-contest-growth) {
+    flex: 1 0 auto; gap: 8px; margin: 0; padding: 18px 12px;
+    align-content: center; border-block: var(--dot) solid #e2c28a60; background: #221a2b;
+  }
+  & :is(.end-radar, .ch2-contest-growth) .radar {
+    width: min(100%, clamp(230 * var(--dot), var(--stage-h) * .31, 280 * var(--dot))); height: auto;
+  }
+  & .radar[data-test="level-chart"] { margin-block: -16px -32px; }
+  & :is(.ch2-contest-note, .end-radar p) { font-size: var(--caption); color: #d2c5b5; text-wrap: pretty; }
+  & .btn { min-height: calc(44 * var(--dot)); font-size: max(calc(14 * var(--dot)), 26px); }
+  & .btn.primary { font-size: max(calc(16 * var(--dot)), 30px); }
+  & .ch2-contest-actions { gap: calc(6 * var(--dot)); }
+  &:has(.ch2-contest-actions > :nth-child(3)) { gap: 10px; }
+}
+
+/* 終幕。スタッフロールのスキップと名前が重ならないよう、表示窓にも同じ寸法を確保。 */
+#stage[data-portrait-scene="ending"] {
+  --dot: calc(1px / var(--k, 1));
+  & .staff-roll-skip { min-height: calc(44 * var(--dot)); font-size: 26px; font-weight: 700; }
+  & .staff-roll[data-skippable="yes"] .staff-roll-view { bottom: calc(30px + 44 * var(--dot)); }
+  & :is(.staff-roll-role, .staff-roll-inscription span) { font-size: 26px; font-weight: 700; letter-spacing: .02em; text-indent: .02em; }
+  & .ten-years-caption { font-weight: 700; }
+  & .ten-years-more { font-size: 25px; letter-spacing: .02em; }
+  & .ten-years-page:active .ten-years-more { color: white; }
+  & .result-screen {
+    & .result-title { font-size: 46px; letter-spacing: .08em; }
+    & .result-grid { gap: 0; padding-top: 0; }
+    & .result-item {
+      display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; align-items: baseline;
+      padding: 12px 0; text-align: right;
+    }
+    & .result-item + .result-item { border-top: var(--dot) solid #d4c3ea; }
+    & .result-sub { grid-column: 1 / -1; }
+    & :is(.result-label, .result-sub, .result-cycle) {
+      color: #584379; font-size: max(calc(12 * var(--dot)), 23px); font-weight: 700; letter-spacing: .02em;
+    }
+    & .result-item .result-value { margin-block: 0 !important; font-size: 30px; font-weight: 800; }
+    & .result-choices .btn { min-height: calc(44 * var(--dot)); padding-inline: 6px; font-size: max(calc(14 * var(--dot)), 26px); }
+    & .result-choices .btn.primary { flex: 1.36; }
+  }
+}
+:root[data-vt-clear] #stage .end-screen.clear,
+#stage[data-portrait-scene="clear"] .chapter-clear,
+#stage[data-portrait-scene="ending"] .result-screen,
+:root[data-vt-tournament] #stage .ch2-contest:is([data-test="ch5-second-cup"], [data-test="ch5-match"]) {
+  & .radar[data-test="level-chart"] text.radar-label { fill: #fff4df; font-size: 17px; font-weight: 700; }
+  & .btn { border-radius: calc(2 * var(--dot)); font-weight: 800; }
+  & .btn.primary {
+    border-color: #ffe477; background: #ffe477; color: #211236; text-shadow: none;
+    box-shadow: inset 0 calc(-4 * var(--dot)) #ffb032;
+  }
+  & .btn:enabled:active { filter: brightness(.9); }
+}
+
+/* 大会中継。絵の上の局名と得点を同じ下限で見せる。 */
+:root[data-vt] .vt-pic:has(> .ts-live-front) > .ts-live-front {
+  & .ts-live-bug :is(b, span, .tournament-live), & .ts-live-chip :is(b, i, em) {
+    font-size: max(12px, calc(1.25 * var(--u))); font-weight: 800; letter-spacing: .02em;
+  }
+  & .ts-live-rank { padding-inline: 4px 10px; }
+  & .ts-live-chip { padding-inline: 3px; }
+}
+:root[data-vt-tournament] #stage {
+  & dialog.judge-ballot:not([data-test="rival-ballots"]) {
+    & :is(.ballot-event, .ballot-round, .tournament-live, .ballot-name small, .ballot-skip) {
+      font-size: max(12px, calc(1.25 * var(--u))); letter-spacing: .02em;
+    }
+    & :is(.ballot-score, .ballot-name b, .ballot-glass p, .ballot-next) { font-weight: 700; }
+    & .ballot-progress { top: calc(max(38px, 4.2 * var(--u)) + env(safe-area-inset-top)); }
+    & .ballot-skip:active { background: #584379; }
+  }
+  & :is(.count-screen.ts-count:not(.rf), .sui-cut.ts-final, .standings.tournament-board) {
+    --caption: max(21px, 12px / var(--page-scale));
+    & :is(.tournament-eyebrow, .tournament-eyebrow .tournament-live, .rc-skip, .sd-status, .nc-rank, .nc-cut-text small, .nc-cut-text span) {
+      font-size: var(--caption); letter-spacing: .02em; font-weight: 700;
+    }
+    & .tournament-heading p, & .nc-name, & .sd-recognition { font-size: 26px; font-weight: 700; }
+    & :is(.sd-feed .btn, .sd-points) { font-weight: 700; }
+    & .sd-points[data-gain]::after { font-size: var(--caption); }
+    & .rc-card:not(.spot) { filter: none; }
+    & .rc-card:not(.spot) .rc-bust { filter: brightness(.58) saturate(.55); }
+    & .rc-card > span:last-child { font-size: var(--caption); }
+    & .sd-feed .btn:enabled:active { filter: brightness(.9); }
+  }
+  /* 4人目の得点の下からカットインを出す。 */
+  & .sui-cut.ts-final[data-test="final-vote"] .nc-cut { inset: max(624px, 51%) 0 0; }
+  & :is(.count-screen.ts-count:not(.rf), .sui-cut.ts-final) .tournament-heading :is(.tournament-eyebrow, p) {
+    text-shadow: 0 2px 2px #0b0914, 0 0 4px #0b0914; color: #fff4df;
+  }
+  & .ts-eyecatch-copy :is(.ts-eyecatch-sub, small) { font-size: 26px; letter-spacing: .02em; }
+}
+/* 第2～4章の集計票も、選手は顔と票で示す。 */
+html:root[data-vt-tournament] body #stage :is(#screen > .ch2-contest:has(> .ch2-contest-board), #modal > .modal-box.ts-contest-modal:has(.ch4-standings)) {
+  & :is(.ch2-contest-header p, p.ch2-contest-description, .ch4-standings > p.ch2-contest-note, .ch2-contest-reason p, .ch2-contest-reason summary) {
+    font-size: max(23px, 12px / var(--page-scale)); letter-spacing: .02em; font-weight: 700;
+  }
+  & .ch2-contest-rival strong, & .btn.primary, & .tournament-result-reason { font-weight: 700; }
+  & :is(.btn:enabled, summary):active { filter: brightness(.9); }
+}
+
+/* 最終章の観客投票。大会名、挙手の内訳、進行の順で読む。 */
+:root[data-vt-tournament] #stage .ch2-contest:is([data-test="ch5-second-cup"], [data-test="ch5-match"]) {
+  --dot: calc(1px / var(--page-scale));
+  background: #110e1c; color: #fff4df; border: var(--dot) solid #e2c28a60; border-radius: calc(2 * var(--dot));
+  & .ch2-contest-header p { font-size: max(22px, 12px / var(--page-scale)); color: #ffce84; }
+  & .ch2-contest-header h1 { color: #ffce84; font-weight: 900; }
+  & :is(p, summary, .btn) { font-weight: 700; }
+  & .btn { min-height: calc(44 * var(--dot)); }
+  & .ch2-contest-header .btn { flex: none; min-width: 0; font-size: calc(14 * var(--dot)); }
+  & .tournament-result-details {
+    padding-inline: 16px; border-block: var(--dot) solid #e2c28a60; background: #221a2b;
+    font-variant-numeric: tabular-nums;
+  }
+  & .tournament-result-details[open] { padding-bottom: 14px; }
+  /* 全角空白で区切った一台目・二台目・合計を、一台ずつ折り返す。 */
+  & .tournament-result-details p { max-inline-size: 14em; text-wrap: balance; color: #fff4df; }
+  & :is(.btn:enabled, summary):active { filter: brightness(.9); }
+}
+
+/* 表彰後。点と最終票の加点を横に並べ、短い画面でも最下行まで見切れずに収める。 */
+:root[data-vt-result] #stage {
+  & .ts-splash .ts-splash-eyebrow, & .ts-splash .ts-splash-tap { font-size: 13px; letter-spacing: .02em; }
+  & .result-table {
+    --caption: max(12px, 3.3cqw);
+    & .vtr-eyebrow { font-size: var(--caption); letter-spacing: .02em; }
+    & .vtr-tabs button { min-height: 44px; font-size: max(14px, 3.8cqw); }
+    & .vtr-tabs button[aria-pressed="true"] { border-width: 3px; font-weight: 900; }
+    & .vtr-scores > div { font-size: max(14px, 3.8cqw); }
+    & .vtr-scores .vtr-draw-row strong, & .vtr-review > .rt-next-tip { font-size: max(13px, 3.6cqw); }
+    & .vote-breakdown, & .rt-ranking-head::after, & .vtr-standings > .rt-good-point {
+      font-size: var(--caption); letter-spacing: .02em; font-weight: 700;
+    }
+    & .rt-pt { display: flex; align-items: baseline; gap: .3em; font-weight: 700; }
+    & .rt-pt[data-gain]::after { margin: 0; min-width: 2em; font-size: var(--caption); }
+    & .vtr-switch button { padding: 0; border: 1px solid #e2c28a60; font-size: var(--caption); }
+    & .vtr-switch .rt-save [role="status"]:not(:empty) { font-weight: 700; font-size: var(--caption); }
+    & button:enabled:active { filter: brightness(.9); }
+  }
+  & dialog.review {
+    & :is(h2, p, small) { font-weight: 700; }
+    & h2:focus { outline: none; border-bottom: 1px solid #e2c28a60; }
+    & h2:focus-visible { outline: 2px solid #ffce84; outline-offset: 2px; }
+    & p:has(.rt-votes) strong { color: #ffce84; }
+    & .review-body p small.rt-votes { display: block; font-size: 14px; line-height: 1.45; margin: 0; }
+  }
+}
+
+/* 登場札の版が届く前も、同じ寸法で名前を読めるようにする。 */
+:root[data-vt-interlude] #stage .entrance {
+  & .ent-tag-label { font-size: 24px; font-weight: 700; letter-spacing: .02em; }
+  & .ent-ring { font-size: 28px; font-weight: 700; }
+}
