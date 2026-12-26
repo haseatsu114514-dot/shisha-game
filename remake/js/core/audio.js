@@ -699,13 +699,15 @@ export function unlockAudio(options) {
   if (options?.warm !== false) warmSe();
 }
 
-export function applyVolumes() {
+export function applyVolumes({ overrideBgmFade = false } = {}) {
   const muted = config.mute || config.muted;
   if (bgmEnabled() && pendingBgm && !currentEl) playBgm(pendingBgm);
   if (seBus) seBus.gain.value = muted ? 0 : config.seVolume;
   if (versusScore) versusScore.output.gain.value = muted ? 0 : config.bgmVolume * versusHeadroom();
   bgmBus?.gain.cancelScheduledValues?.(ctx.currentTime);
   if (bgmBus) bgmBus.gain.value = muted || bgmPaused || bgmSilences ? 0 : config.bgmVolume * bgmDuck;
+  // 本編の設定でBGM音量を確定した後に、会話前の音量から補間するフレームを残さない。
+  if (overrideBgmFade && currentEl) elFades.get(currentEl)?.(false);
   if (currentEl && (currentEl !== reusableBgmEl || reusableTrackActive)) currentEl.volume = bgmLevel(currentKey);
   // 曲の切替後もフェード中の旧曲は鳴っている。無音設定を即座に反映し、
   // 予約済みのフレームが音量を戻さないようフェードごと終了する。
