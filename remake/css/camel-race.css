@@ -685,7 +685,9 @@ html:root[data-density="phone"] .camel-game .camel-cup strong { font-size: max(2
 .camel-pause { right: calc(1.6cqw + max(var(--q-dot) + 6px, var(--q-hit) / 2 + 7px)); display: grid; place-items: center; min-width: var(--q-hit); padding-inline: 0; }
 .camel-pause svg { width: 1.25em; height: 1.25em; display: block; }
 .camel-pause[hidden] { display: none; }
-.camel-game[data-paused="true"] .camel-controls, .camel-game[data-paused="true"] .camel-close { visibility: hidden; }
+/* 遊び方の再読中は、説明が指す操作盤だけ見せる。入力は案内側で止める。 */
+.camel-game[data-paused="true"]:not(:has(> .activity-tutorial)) .camel-controls,
+.camel-game[data-paused="true"] .camel-close { visibility: hidden; }
 .camel-pause-card { width: min(660px, 100%); text-align: center; }
 /* 最初の1本でムチを教える間、ムチのボタンを声の輪の時と同じ金の光で示す */
 .camel-signal[data-coach="on"] { --remote-edge: #ffd77a; border-color: #ffd77a; box-shadow: inset 0 0 0 2px #120b06, 0 0 0 2px rgba(255,215,122,.4), 0 0 20px rgba(255,215,122,.4); }
