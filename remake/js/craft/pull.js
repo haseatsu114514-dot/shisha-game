@@ -34,6 +34,7 @@ import { attackGuide, attackRange, inAttackRange, attackScore } from "./attack-b
 import { renewalCraft } from "../core/craft-version.js";
 import { DRAW_MS, animateDraw } from "./pull-draw.js";
 import { impact, exhale, smokeRing } from "./fx.js";
+import { coalCount } from "./coals.js";
 import { careCoalLimit, hasCareLid } from "./coal-capacity.js";
 import { mixColor, PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullRainbowStars, pullPlatinumSectors } from "./art.js";
 import { ensureFlavorLife, advanceTastingTime, leafDamageRatio, applyLeafDamage, leafDamageForPull, leafDamageForSwap, restoreLeafForInsurance } from "./flavor-life.js";
@@ -309,7 +310,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     && !auto && !cs.pullDone && !cs.failed && pulls >= mode.min && pulls <= 2 && growthLesson(state, "M-S7");
   // 熱管理だけ: 炭が燃え進んで熱が落ちる速さと、洞察で小さくなる揺らぎ
   const clarity = mode.drift ? skill.clarity(cs) : 1;
-  const baseCool = mode.drift ? rand(0.008, 0.011) * careCoolingRate(cs) : 0;
+  const baseCool = mode.drift ? rand(0.008, 0.011) : 0;
   let coolRate = 0, elapsed = 0;
   const wobblePhase = rand(0, 6.28);
   const wobbleSize = mode.drift ? .014 * (1 - .7 * clarity) * handlingFactor(cs, "wobbleRate") : 0;
@@ -1327,7 +1328,19 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     thermometer.marks = null;
     thermometer.lead = "";
     SE.select();
-    coolRate = baseCool * COAL_COOL[coals] / (1 + (growthPerks(state)?.coal || 0) / 100);
+    // 大会でPROが一組分ないと、同じ形の通常炭に替わる。全交換後の帯と冷却は実際に載せた炭で計算する。
+    let supplied = 0;
+    if (cs.mode === "tournament" && coals) {
+      const type = isCoal(cs.equip?.charcoal) ? cs.equip.charcoal : SUPPLIED_COAL;
+      const used = useTournamentCoals(Array(coals).fill(type));
+      supplied = used.supplied;
+      cs.careCoalsUsed = (cs.careCoalsUsed || 0) + coals;
+      if (coals >= Math.max(coalCount(cs), cs.careCoals?.count || 0)) {
+        cs.coalTypes = used.types;
+        bands = temperatureBands(cs); ideal = bands.ideal;
+      }
+    }
+    coolRate = baseCool * careCoolingRate(cs) * COAL_COOL[coals] / (1 + (growthPerks(state)?.coal || 0) / 100);
     const lidMoved = lidShift() !== 0;
     if (lidMoved) cs.lidOff = !lidOn;
     lidNote = lidMoved && lidOn ? "蓋あり" : cs.lidOff && lidRise ? "蓋なし" : "";
@@ -1362,10 +1375,6 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     }
     // 焼き足した分だけ手持ちを使い、最初の炭焼きの出来を引き継ぐ。
     const { batch, picks } = replacements[coals];
-    // 大会では交換した炭も手持ちから使う。足りない分は同じ形の支給炭（COAL01）。練習は店や会場の炭で減らさない
-    const supplied = cs.mode === "tournament"
-      ? useTournamentCoals(Array(coals).fill(isCoal(cs.equip?.charcoal) ? cs.equip.charcoal : SUPPLIED_COAL)).supplied : 0;
-    if (cs.mode === "tournament") cs.careCoalsUsed = (cs.careCoalsUsed || 0) + coals;
     Object.assign(care, { supplied, fireKeeper, steadyFire });
     const stock = supplied ? `手持ちが足りない${supplied}個は同じ形の支給炭` : "";
     const fireNote = steadyFire ? "。火の番で熱が長持ちする" : fireKeeper ? "。火の番の目で、焼けのいいのを選んだ" : "";
