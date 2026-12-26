@@ -131,6 +131,37 @@ Git LFSの容量超過で画像を送れなかったため、画面とログは�
 - 縦320×568の3投で手前への落下0点、板に刺さった宣言外れ0点、左上の青の外側7点を確認。最初はテスト側の時計を速い投げと同じ間隔で進めていたため弱い投げが8点になり、指の入力と時計をともに80ms間隔にそろえて再確認。追加演出は7点のときのみ。動きの軽減時の8点とブルは追加演出なし。
 - Node 92件成功。既存ブラウザ検査3件（キルショットを含む3連続命中と精算、マキとの対戦、通常得点）で進行と表示を確認。部分チェックアウトの共通音声404により最後のリソース検査で3件とも失敗。実機での描画は未確認。
 
+## 水煙前線 設定の事実照合（2026-12-26）
+
+基点 0a25d4e3c。現行の data、remake/data、remake/js を対象にした。表の件数は軸別の母数。同じ修正を複数の軸で数えない。
+
+|軸|照合した対象と手順|結果|
+|---|---|---|
+|名前|characters.json 47レコード。name・display_name・ルビ・private_name・lime_name を抽出し、台詞、紹介、ダイジェスト、VSの名前札と照合。旧名は check_legacy_terms でも検索|完了。営業名、私的な名乗り、アカウント名を区別|
+|口調|voice 14人の一人称、うち9人の主人公呼称。台詞131ファイル、LIME、補助JSONの話者・本文とJS配列から29,414行の候補を抽出。返信・引用・TRPG配役・腹話術を切り分け、人物キーの友人・恋人・雑談文も別に検索|完了。博士、サメちゃんを修正。神崎は下記判断待ち|
+|所属と店|affiliation 37件。英字の大小・空白とカナ名を検索。紹介、店、地図、VSの shop・who と照合|完了。元勤務先・姉妹店・海外支店は分けた|
+|フレーバーとアイテム|85銘柄、機材64件。名称・短縮名と図鑑、台詞、ロード紹介68件、レシピ516件の系統キーを照合|完了。earlgrey は4銘柄共通の系統。blue_haven は内部ID。店頭用画像 remake/img/shop/forcefect/blue_haven.webp の缶は BLUE HAYVEN|
+|数値|年齢欄35件（不明・対象外含む）、学年・歳・年生の出現箇所、好感度19人の段階と♥5後171場面。master_spec、story_and_structure、affinity-stages、会話、表示を照合|完了。みんとの自称20歳と今年29歳、劇中役の学年を区別|
+|好感度ダイジェスト|514件を dialogue_id で467イベントに結合（枝指定80件、friends の一服を含む）。人物、数、品名、引用語、原文と共通しない語を抽出。分岐は relationship_digests で検査|完了。神崎の第2回を修正|
+|本編とVS|共通17人（対戦相手5、ゲスト10、はじめ、ココタン）、店5、葉12。rules、guests、script、story と本編を照合|完了。博士は口調に計上|
+
+### 修正した3件（6か所）
+
+- remake/js/versus/script.js 159・178。博士の対戦前と勝利後の「はじめくん」を data/characters.json 711 の voice.hajime_address「逢縁くん」に変更。機材自慢の「俺」は定義どおり。
+- data/lime_messages.json 3150・3178。開店連絡と映画の誘いの「はじめ」を「お主」に変更。voice 欄のないサメちゃんは characters.json 1365 の speech_style.samechan と docs/proofreading_recurrence_rules.md C3 が一致。初対面の復唱、恋人時の意図的な言い直しは対象外。
+- data/relationship_digests.json 1132・1134。ch2_kumicho_second の「盃と0分立ち上げ」「蒸らさず」を「盃と炭の動かし方」、蒸らして一口吸ってから炭をずらす記述に変更。正本は data/dialogue/ch2_kumicho.json 317〜357。旧習得者の制作機能は別。
+
+### 判断待ち 1件
+
+神崎が♥5で兄弟の盃を交わした後の呼称。data/characters.json 666〜669 の voice は常に「あんちゃん」、docs/owner_requests.md BAF05（#3695）は盃以降「兄弟」。data/dialogue/ch2_kumicho.json 1387・1397、ch5_shops.json 1579〜1586、bond_after.json 9〜102、remake/data/friends.json 1142〜1270、data/lime_messages.json 3878 などに「兄弟」。bond_after.json 16 の回想だけ「あんたの煙」。盃以降を例外にするかで修正先が変わるため一括保留。章別の分岐も対象（ch2_tournament、ch3_ch4_home、ch3_home_calls、ch4_prep_home、ch4_beach、ch4_guests_dubai、ch4_morning、visit_chains、growth_lessons の「兄弟」）。
+
+### 再照合と完了条件
+
+- 修正後の抽出で博士の「逢縁くん」19件、該当2通に「お主」、神崎の記録に旧手順なし。7軸を再点検し、未分類の矛盾なし。
+- Python の check_legacy_terms、check_mashiro_address、check_dialogue_links、check_story_canon、lint_dialogue（ERROR 0、既存WARN 222）、tidy_dialogue_text --dry-run が通過。表現の自動整形は未適用。
+- Node の relationship_digests、affinity_stages、story_context、versus_duel、lime_names、character_birthdays、flavor_data_contract、ch2_followups、flavor_mastery、lime_consistency、ch2_lime、lime_reply_once、bond_after が通過。初回の字数超過を修正し、VMモジュール有効で再検査。
+- Chromium の独立セッションで relationship_memories と browser/relationship_digests 全9ケース（390×844・320×568）が通過。初回の配信素材不足とテスト用舞台の設定を補って再実行。変更6か所は縦390×844でVS最終戦の冒頭と勝利後（通常・短縮）、LIMEの2通、MENUの交流の記録一覧・詳細の表示を確認。該当場面を直接開き、進行の通しプレイは対象外。
+
 ## 初見導線のカバー表（基準 0a25d4e）
 
 |範囲|初回|修正後の再プレイ|
