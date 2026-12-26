@@ -1,8 +1,9 @@
 // 申し込み専用の正方形の絵と、初登場の横長の絵を使い分ける。訪問先の店内や対戦開始演出には依存しない。
+import { addressHajime } from "../../core/story-context.js";
 import { state } from "../../core/state.js";
 import { rivalPanel } from "../../daily/rival-ballot.js";
 import { el } from "../../core/util.js";
-import { faceFrame, portraitInfo, realName } from "../../core/data.js";
+import { DB, faceFrame, portraitInfo, realName } from "../../core/data.js";
 import { STORE_LOGOS } from "../../core/store-logos.js";
 import { graphicIntro } from "../../vn/intro-graphic.js";
 
@@ -36,7 +37,7 @@ export function duelCard(entry, chapter) {
   const { latin, tint, shop, label, intro } = posters[id];
   const background = intro ? graphicIntro(id, "vertical-poster")?.background : `img/ui/duel-cards/${id}.webp`;
   const who = entry.name || (id === "master_hookah" ? "王 煙楼" : realName(id));
-  const line = entry.invitation || shopLines[id];
+  const line = addressHajime(entry.invitation || shopLines[id] || "", id, state, DB.characters);
   const title = chapter >= 5 ? "一台勝負" : "練習試合";
   const tastes = rivalPanel(id, state).map(guest => guest.preference).join("・");
   const rule = [`常連3人　${tastes}`, "票が多い方の勝ち。同票は決選。"];
