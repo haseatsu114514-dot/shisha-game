@@ -207,6 +207,21 @@ function signArtUrls({ guide, visitBlock, ...opts }) {
   });
 }
 
+// 縦の地図に筐体は出さない。中断分を再生するときと、導入・抽選のある行き先に
+// 出発したときだけ、縦の筐体・図柄とランプ、経験値の顔を本編の読み込みの合間に用意する。
+async function warmPortraitReel(owner) {
+  const urls = ["symbols", "symbols-premium", "symbol-cocotan", "bezel-portrait", "lever-portrait", "lamp-cocotan-lit"]
+    .map(name => `img/ui/pakki-slot/${name}.webp`);
+  if (!owner.reel?.introDone) urls.unshift("img/sprites/characters/pakki/chr_pakki_excited.webp");
+  urls.push(faceIconUrl("pakki"), faceIconUrl("hajime"));
+  for (const url of urls) {
+    if (!url || imageReady.isReady(url)) continue;
+    await lineFree();
+    if (state !== owner) return;
+    await imageReady(url, null, { keep: true });
+  }
+}
+
 /**
  * @param opts.notice   上部に出す一言（「今夜は約束がある」など）
  * @param opts.reminder 右下の「今日はどうする？」に添える一言（心得の盤の組み直しの期限など。ピンに重ならない所に出す）
@@ -222,15 +237,18 @@ function signArtUrls({ guide, visitBlock, ...opts }) {
  * 戻り値: スポットID（仕事札のある店は :work / :customer 付き）。interruptMap(v) で外から閉じたときは v
  */
 export async function chooseSpot(opts = {}) {
-  // 初回だけ: 看板の顔とスロットの図柄が読めてから地図を出す（遅い回線でも最大2秒・GUI20・21）
+  // LIME など地図を下敷きにするだけの画面では、入店・行き先の音を取らない。
+  SE.prepareSe?.("door", "doorbell", "birds", "money", "axeImpact", "diceRoll", "desertWind");
   const url = backgroundOf(regionOf(opts), timeOfDay());
-  // 縦の地図で待つのは、この地図に出る絵だけ。顔アイコンやスロットの絵は、地図がそろってから裏で読む（#6012）。
+  // 縦ではこの地図と看板・人物だけを用意する。横の地図は筐体も出すため従来通り一式を待つ（GUI20・21、#6012）。
   const art = portraitOnly() ? [...new Set([tallMapUrl(url), ...signArtUrls(opts)])].filter(Boolean) : null;
   const artReady = art?.map(u => imageReady(u, 1800, { now: true }));
   const wakingAtHome = state.slot === 0 && !!document.getElementById?.("bg")?.lastElementChild?.dataset.homeScene;
   const backdrop = setBg(shownMap(url), { instant: wakingAtHome, fast: true, brief: true, mapBackdrop: true });
   const assets = Promise.all([...(artReady || [uiArtReady(), storeLogosReady()]), backdrop.assetsReady]);
-  if (art) void uiArtReady();
+  if (art && state.reel?.installed && (state.reel.pending?.length || state.reel.settingNotice)) {
+    void warmPortraitReel(state);
+  }
   // 縦画面の覆いは、この印のある待ちの間は前の背景（前の時間帯の地図など）を出さない（VMC03）
   await Promise.all([backdrop, withSceneLoading(assets, "マップを準備しています…", { test: "map-loading" })]);
   lastBackdrop = url;
@@ -451,7 +469,8 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
         const available = [], unavailable = [];
         for (const s of visible) (availability(s).ok ? available : unavailable).push(s);
         available.sort((a, b) => (b.id === selected?.id) - (a.id === selected?.id));
-        const ordered = [...available, ...unavailable];
+        // 縦は選択のたびにここへ来る。札の写真は renderPhoto が読み、入店用の絵は選択中の行き先だけを読む。
+        const ordered = destinations ? available.filter(s => s.id === selected?.id) : [...available, ...unavailable];
         const queue = [...new Set([
           ...ordered.flatMap(arrivalArt),
           ...ordered.map(spotPortrait).filter(Boolean),
@@ -610,7 +629,7 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
         SE.uiCursor?.();
       }
       selected = s;
-      if (destinations) startWarm(); // 選んだ行き先の絵を先頭にして読み直す
+      if (destinations) startWarm(); // 前の行き先の残りを打ち切り、選び直した先を準備する
       renderInfo(s);
     };
 
@@ -712,6 +731,10 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
         interrupt = null;
         const mode = shift ? "work" : destinations?.get(s.id)?.workShift ? "customer" : null;
         resolve(mode ? `${s.id}:${mode}` : s.id);
+        if (destinations && (owner.reel?.installed || s.id === "c_station")) {
+          // 行き先で使う背景・立ち絵の読み込みを先に開始させる。
+          setTimeout(() => { if (state === owner) void warmPortraitReel(owner); }, 0);
+        }
       } finally {
         moving = false;
       }

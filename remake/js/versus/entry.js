@@ -3,6 +3,7 @@ import { createPlayTimer, formatPlayTime } from "./timer.js";
 import { createEarlyAudioUnlock } from "./audio-prime.js";
 import { installPressFeel } from "../looks/vertical/press-feel.js";
 import { el } from "../core/util.js";
+import { flavorPackageArt } from "../daily/shop-product-art.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { characterCrest, graphicIntro } from "../vn/intro-graphic.js";
 import { judgeEntries, openJudgeSheet } from "./judges.js";
@@ -40,6 +41,17 @@ function cardFor(rival) {
   if (!cards.has(rival.id)) cards.set(rival.id, { face: faceOf(rival.id) });
   return cards.get(rival.id);
 }
+// 選択札を先に描き、対戦の準備で最初の操作を待たせない。
+async function afterPaint() {
+  await new Promise(requestAnimationFrame);
+  // 選択札の読込中に対戦用のCSS・JSを一斉に展開しない。
+  // 遅い回線で絵が届かないときも準備を進める。勝負を押した場合は prepare が即座に始まる。
+  const faces = Array.from(root.querySelectorAll(".sv-face img"), img => img.decode?.());
+  if (faces.length) await Promise.race([
+    Promise.allSettled(faces), new Promise(resolve => setTimeout(resolve, 900)),
+  ]);
+  await new Promise(requestAnimationFrame);
+}
 // 報酬の箱が届くまでは、対戦札と同じ店の紋を押しておく。画像が来なくても紋と味の名は残る。
 function rewardBox(slot, rival) {
   if (slot.box) return slot.box;
@@ -49,15 +61,13 @@ function rewardBox(slot, rival) {
   slot.box = box;
   // 一時的な失敗は記憶せず、別の店から戻った時だけ再試行する。
   const forget = () => { delete slot.box; };
-  // 本番では対戦用の束から描画関数を取り、商品データを二重に読まない。
-  const products = window.SUIEN_BUILD === "dev" ? import("../daily/shop-product-art.js") : import("../bundle/versus.js");
-  products.then(({ flavorPackageArt }) => {
-    const pack = flavorPackageArt(rival.reward, 17.4, { unit: "cqw", fallback: () => el("span") });
-    const image = pack.querySelector("img");
-    if (!image) return forget();
+  // 対戦の準備を待たず、選択中の報酬だけを店と同じ台帳・表示寸法で読む。
+  const pack = flavorPackageArt(rival.reward, 17.4, { unit: "cqw", fallback: () => el("span") });
+  const image = pack.querySelector("img");
+  if (image) {
     image.addEventListener("load", () => box.replaceChildren(pack), { once: true });
     image.addEventListener("error", forget, { once: true });
-  }).catch(forget);
+  } else forget();
   return box;
 }
 const seatName = ({ code }) => code ?? "店主";
@@ -98,7 +108,11 @@ async function warmSelection() {
   await new Promise(requestAnimationFrame);
   requestAnimationFrame(() => {
     title.classList.add("sv-gallery-ready");
-    if (title.isConnected && nextOpponent(progress)) RIVALS.forEach(cardFor);
+    // 札の準備を先に行う。タイトル専用の写真が初めて映るのは3.7秒後。
+    setTimeout(() => {
+      if (title.isConnected && nextOpponent(progress)) RIVALS.forEach(cardFor);
+    }, 450);
+    setTimeout(() => title.classList.add("sv-gallery-photos"), 1300);
   });
 }
 const sizes = root.querySelector(".sv-size");
@@ -163,6 +177,8 @@ title.onclick = () => {
   delete title.dataset.start;
   progress = timer.atTitle();
   sound("confirm");
+  // タイトルで待っている間は対戦を読まない。選択画面と同時に作業台・曲の準備を始める。
+  afterPaint().then(prepare).catch(() => {});
   const previous = cardAtTitle;
   cardAtTitle = null;
   if (previous?.progress === progress) {
@@ -756,8 +772,8 @@ let trailerAttempts = 0, pendingTrailer, readyTrailer;
 async function loadTrailer() {
   if (readyTrailer) return readyTrailer;
   try {
-    const request = trailerAttempts ? import("./trailer.js?retry=" + trailerAttempts) : import("./trailer.js");
-    readyTrailer = (await request).trailer;
+    const src = trailerAttempts ? "./trailer.js?retry=" + trailerAttempts : "./trailer.js";
+    readyTrailer = (await import(src)).trailer;
     return readyTrailer;
   } catch { return null; }
 }
@@ -876,7 +892,6 @@ async function showVictory(rival, still) {
   sound("confirm");
 }
 
-// 入口を描いてから裏で準備。失敗表示は対戦を始める時だけにする。
+// モジュールが届く前に押されていたら、そのまま選択画面を開く。
 if (title.dataset.start === "pending") title.click();
 warmSelection();
-requestAnimationFrame(() => prepare().catch(() => {}));

@@ -1,4 +1,6 @@
 // #5193 試遊。作業台、各工程、得点、途中の評価札は本編を直接動かす。
+import * as vertical from "../looks/vertical.js";
+import * as sceneModule from "../looks/vertical/scenes.js";
 import { newGame, state, timeOfDay } from "../core/state.js";
 import { initLayers, retireScreen } from "../core/ui.js";
 import { initStageFit } from "../core/stage-fit.js";
@@ -113,7 +115,7 @@ export async function boot() {
   installWater(waterSound.sync);
   installDodge();
   installPull();
-  const [vertical] = await Promise.all([import("../looks/vertical.js"), loadBenchData(), document.fonts.ready]);
+  await Promise.all([loadBenchData(), document.fonts.ready]);
   newGame(null);
   state.flavors = ["double_apple", "mint", "blueberry", "lemon"];
   state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 50]));
@@ -171,7 +173,7 @@ export async function boot() {
   const bench = openBench(cs, { steps, entryStep: first });
   promotions = installPromotions(bench);
   await bench.ready;
-  await vertical.setActive(true);
+  await vertical.setActive(true, { sceneModule });
   document.getElementById("trial-loading").hidden = true;
   globalThis.__craftPreview = { cs, step, match, done: false };
 

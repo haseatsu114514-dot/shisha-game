@@ -200,6 +200,21 @@ const allSeFiles = () => [...new Set([...Object.values(RECORDED_SE).flatMap(s =>
 const FIRST_SE = ["uiCursor", "uiDecide", "click", "textAdvance", "select", "cancel", "whoosh", "jingle", "ch1Title", "chapterCall", "loadingReady",
   "card", "save"];
 let seWarm = null;
+const sceneSe = new Set();
+let warmAllSe = false;
+const seKey = id => String(id || "").replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+
+// 解禁前に場面が決まった時は、初回の操作で読む。解禁後は録音をすぐ用意し、再生時刻は変えない。
+function prepareSe(...ids) {
+  if (!line) return;
+  for (const id of ids) {
+    for (const file of RECORDED_SE[seKey(id)]?.files || []) {
+      if (seBuffers.has(file)) continue;
+      sceneSe.add(file);
+      if (seAllowed()) void loadSeBuffer(file);
+    }
+  }
+}
 
 // 回線の順番（core/loading-prefetch.js の lineFree・needNow）。main.js が渡す。
 // 録音SEの先読みは、いま要る読み込みが無くなってから1本ずつ。曲は絵の後に取り、録音SEより先に読む（#6012）。
@@ -218,15 +233,17 @@ export function preloadSe() {
  * 画面操作の数本を先に読み、残りは手の空いた時に1本ずつ読む。読み終わる前に鳴らした音は、今までどおりその場で読みに行く。
  */
 function warmSe() {
-  if (!audioUnlocked || seWarm) return;
-  const first = [...FIRST_SE.flatMap(id => RECORDED_SE[id].files), INTRO_DRUM];
-  const rest = allSeFiles().filter(file => !first.includes(file));
+  if (!seAllowed() || seWarm) return;
+  const first = [...FIRST_SE.flatMap(id => RECORDED_SE[id].files), INTRO_DRUM, ...sceneSe];
   const idle = () => typeof requestIdleCallback === "function" ? new Promise(resolve => requestIdleCallback(resolve, { timeout: 1000 })) : null;
   seWarm = Promise.all(first.map(loadSeBuffer)).then(async () => {
-    for (const file of rest) {
-      if (seBuffers.has(file)) continue;
+    // 制作を開くまでは関係ない音を読まない。
+    if (line && !warmAllSe) return;
+    for (const file of allSeFiles()) {
+      if (seBuffers.has(file) || first.includes(file)) continue;
       await idle();
       await line?.lineFree();
+      if (!seAllowed()) return;
       await loadSeBuffer(file);
     }
   }).finally(() => { seWarm = null; });
@@ -1369,6 +1386,17 @@ function justChime(rate = 1) {
 
 let lastRankImpact = -Infinity;
 export const SE = {
+  prepareSe,
+  prepareScreen(name) {
+    if (!line) return;
+    if (name === "title") prepareSe("get", "crowd", "birds"); // ギャラリー・冒頭の歓声・朝の外出
+    if (name === "shop" || name === "shop-entry") prepareSe("money", "get");
+    if (name === "bench") {
+      prepareSe("coalSnip", "bubbling", "foilPunch");
+      warmAllSe = true;
+      warmSe();
+    }
+  },
   prepareRankImpacts() {
     if (seAllowed() && !rotateHeld) return Promise.all(Object.values(rankImpacts).map(loadSeBuffer));
   },
@@ -1841,7 +1869,7 @@ SE.foilPunch = (info) => {
 };
 
 export function playSe(id, ...args) {
-  const key = String(id || "").replace(/_([a-z])/g, (_, c) => c.toUpperCase());
+  const key = seKey(id);
   (SE[key] || SE[id] || (() => {}))(...args);
 }
 
@@ -2320,6 +2348,7 @@ function retainPacked(url, blobUrl) {
 
 // 要素が止まったら使用中を外し、たまっていた破棄を進める。
 function releasePacked(blobUrl) {
+  mp3Streams.get(blobUrl)?.();
   if (blobUrl && packedInUse.delete(blobUrl)) evictPacked();
 }
 
@@ -2419,6 +2448,104 @@ function prepareContinueBgm(url) {
   return prepared.ready;
 }
 
+// 非表示中に通常URLへ切り替えると load() で曲が止まる。復帰時には同じ再生要求だけを続ける。
+// 待つ間に曲を替えても古い要素や MediaSource を保持しないよう、再生番号と曲名だけを渡す。
+function resumeStreamFallback(seq, key) {
+  if (seq !== bgmPlaySeq || currentKey !== key || !currentEl || !audioUnlocked || bgmPaused || rotateHeld) return;
+  if (document.hidden) {
+    document.addEventListener("visibilitychange", resumeStreamFallback.bind(null, seq, key), { once: true });
+    return;
+  }
+  const audio = currentEl;
+  audio.play().catch(() => {
+    if (seq === bgmPlaySeq && currentEl === audio) pendingBgm = key;
+  });
+}
+
+// 本編タイトルとVSの選択曲では、次の場面に移った後の分まで取らない。
+// 元のMP3の連続した区間をそのまま渡す。タイトルの先頭192KiBには約95KiBのジャケットも含む。
+// iOS・非対応環境、Rangeを返さないサーバーでは従来のURLを同じ要素で再生する。
+const mp3Streams = new Map();
+function streamMp3(audio, url, key) {
+  const nav = globalThis.navigator;
+  if (!globalThis.MediaSource?.isTypeSupported?.("audio/mpeg") || !globalThis.URL?.createObjectURL
+      || /iPhone|iPad|iPod/.test(nav?.userAgent) || (nav?.platform === "MacIntel" && nav.maxTouchPoints > 1)) return url;
+  let media, src;
+  try {
+    media = new MediaSource();
+    src = URL.createObjectURL(media);
+  } catch { return url; }
+  const controller = new AbortController();
+  let buffer, offset = 0, size, loading = false;
+  const close = () => {
+    if (!mp3Streams.delete(src)) return;
+    clearTimeout(timer);
+    controller.abort();
+    audio.removeEventListener("timeupdate", fill);
+    audio.removeEventListener("waiting", fill);
+    audio.removeEventListener("error", fallback, true);
+    media.removeEventListener("sourceopen", open);
+    media.removeEventListener("sourceclose", close);
+    buffer?.removeEventListener("updateend", appended);
+    buffer?.removeEventListener("error", fallback);
+    URL.revokeObjectURL(src);
+  };
+  function fallback(event) {
+    if (controller.signal.aborted) return;
+    // この要素を使い続ける間だけ、MSEの失敗を通常URLでの再試行に置き換える。
+    if (event?.target === audio) event.stopImmediatePropagation();
+    releasePacked(src);
+    if (audio.src !== src || (audio !== currentEl && preparedBgm.get(url)?.audio !== audio)) return;
+    const time = audio.currentTime;
+    audio.src = url;
+    audio.load();
+    if (time > 0) audio.currentTime = time;
+    if (audio === currentEl && currentKey === key) resumeStreamFallback(bgmPlaySeq, key);
+  }
+  // sourceopen・取得・追加のいずれかが止まっても先読み全体の期限（8秒）より前に戻す。
+  let timer = setTimeout(fallback, 5000);
+  function open() {
+    try {
+      buffer = media.addSourceBuffer("audio/mpeg");
+      buffer.addEventListener("error", fallback);
+      buffer.addEventListener("updateend", appended);
+      fill();
+    } catch { fallback(); }
+  }
+  async function fill() {
+    if (!buffer || loading || controller.signal.aborted || offset === size) return;
+    try {
+      const ranges = audio.buffered;
+      if (ranges.length && ranges.end(ranges.length - 1) - audio.currentTime > 15) return;
+      loading = true;
+      if (offset) timer = setTimeout(fallback, 5000);
+      const last = offset + (offset ? 512 : 192) * 1024 - 1;
+      const response = await fetch(url, { headers: { Range: "bytes=" + offset + "-" + last }, signal: controller.signal });
+      const range = /^bytes (\d+)-(\d+)\/(\d+)$/i.exec(response.headers.get("Content-Range"));
+      if (response.status !== 206 || !range || +range[1] !== offset || (size && size !== +range[3])) return fallback();
+      size = +range[3];
+      const bytes = await response.arrayBuffer();
+      if (controller.signal.aborted) return;
+      if (!bytes.byteLength || offset + bytes.byteLength !== +range[2] + 1 || +range[2] !== Math.min(last, size - 1)) return fallback();
+      offset += bytes.byteLength;
+      buffer.appendBuffer(bytes);
+    } catch { fallback(); }
+  }
+  function appended() {
+    clearTimeout(timer);
+    loading = false;
+    if (offset < size) return fill();
+    try { media.endOfStream(); } catch { fallback(); }
+  }
+  mp3Streams.set(src, close);
+  media.addEventListener("sourceopen", open, { once: true });
+  media.addEventListener("sourceclose", close);
+  audio.addEventListener("timeupdate", fill);
+  audio.addEventListener("waiting", fill);
+  audio.addEventListener("error", fallback, true);
+  return src;
+}
+
 // 圧縮音源のまま最大3曲を保持する。全曲のPCMデコードや一括取得はしない。
 // canplay は再生開始可能の目安。iOSの自動再生許可を得たことにはしない。
 const preparedBgm = new Map();
@@ -2432,7 +2559,7 @@ function discardPrepared(entry) {
 }
 
 /** 必要になった1曲だけ、取得・復号とAudio要素の再生準備まで待つ。失敗は次回再試行。 */
-export function preloadBgm(key) {
+export function preloadBgm(key, { stream = false } = {}) {
   if (!bgmEnabled()) return Promise.resolve(false);
   const url = bgmUrl(key);
   if (!url) return Promise.resolve(false);
@@ -2491,6 +2618,7 @@ export function preloadBgm(key) {
     const turn = key === "title" || !line || url.endsWith(".bgm") ? null : afterSceneArt(5000);
     (turn ? turn.then(() => bgmSource(url)) : bgmSource(url)).then(source => {
       if (settled) return; // タイムアウト/破棄後の遅い完了を再生へ持ち越さない。
+      if (stream && key === "title" && /\.mp3$/i.test(source)) source = streamMp3(entry.audio, source, key);
       packedInUse.add(source);
       entry.audio.src = source;
       entry.audio.load();
@@ -2662,7 +2790,8 @@ export function playBgm(key, { resumeFading = false, continueCraft = false } = {
       resetBgmTempo();
       a.playbackRate = key === "bgm_continue_urgent" && !packed ? 1.08 : 1;
       a.preservesPitch = keepBgmPitch(key);
-      a.src = sourceUrl;
+      // VS選択曲は初回タップで解禁した同じ要素に渡す。次の店へ進めば残りの取得も止める。
+      a.src = key === "bgm_vs_select" && /\.mp3$/i.test(sourceUrl) ? streamMp3(a, sourceUrl, key) : sourceUrl;
       reusableTrackActive = true;
       if (prevSrc && prevSrc !== sourceUrl) releasePacked(prevSrc);
       start();

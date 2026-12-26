@@ -13,6 +13,7 @@
 <link rel="preload" as="font" type="font/woff2" href="fonts/Title-Bold.woff2?v=20261224" crossorigin>
 <!-- 起動画面の背景とロゴ（css/loading.css の --loading-backdrop-art / --loading-logo。タイトル背景より先に取り始める） -->
 <link rel="preload" as="image" href="img/ui/loading/flavor-night.webp" fetchpriority="high">
+<link rel="preload" as="style" href="css/look-vertical.css" media="(orientation: portrait)">
 <link rel="preload" as="image" href="img/ui/ui_title_logo_rich.webp">
 <title>水煙前線 -EN:CODE-</title>
 <script>
@@ -242,6 +243,10 @@
       prepared.view.recordFlavor(prepared.entry.item);
     }
     boot.classList.remove("is-preparing");
+    // 同じ解説を本編へ渡す場合は、実際に表示した時間を読み飛ばし防止の待ちに含める。
+    if (prepared) requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!document.hidden && boot.contains(prepared.entry.content)) prepared.entry.shownAt = performance.now();
+    }));
     return prepared?.entry;
   });
 })();

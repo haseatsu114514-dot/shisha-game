@@ -137,11 +137,22 @@ async function buildTo(dir) {
   // #5193 縦画面の制作試遊。共通の採点・温度系を個別に取得しないよう試遊分だけ別にまとめる。
   // 本編のエントリーとチャンク、起動時の依存は変えない。
   const trial = await esbuild.build({
-    ...options, entryPoints: [path.join(REMAKE, "js/astra/main.js")], splitting: false,
-    outfile: path.join(dir, "astra.js"),
+    ...options, entryPoints: { astra: path.join(REMAKE, "js/astra/main.js") },
+    outdir: dir, chunkNames: "astra-[hash]", metafile: true,
   });
   if (trial.warnings.length) throw new Error("制作試遊のビルド時に警告が出ました");
-  // 水煙VSの選択画面を先に出し、重い作業台と審査の依存は1本にまとめて裏で読む。
+  await packEntry(dir, trial.metafile.outputs, "astra.js", "boot");
+  // VSタイトルの静的依存だけをまとめる。公開時に元の位置に置くので、対戦・記念カード等の
+  // 遅延 import と import.meta.url の相対位置は変わらない。
+  const entrance = await esbuild.build({
+    ...options, entryPoints: [path.join(REMAKE, "js/versus/entry.js")], splitting: false,
+    outfile: path.join(dir, "versus-entry.js"),
+    plugins: [{ name: "keep-versus-pages", setup(build) {
+      build.onResolve({ filter: /^\./ }, args => args.kind === "dynamic-import" ? { path: args.path, external: true } : null);
+    } }],
+  });
+  if (entrance.warnings.length) throw new Error("水煙VSの入口のビルド時に警告が出ました");
+  // 選択画面に進んだら、重い作業台と審査の依存は1本にまとめて裏で読む。
   // 対戦では開かない本編の章・ミニゲーム・店番は、本編と同じように別のチャンクへ分ける（1本だと圧縮後で2倍以上になる・#6113）。
   const versus = await esbuild.build({
     ...options, entryPoints: { versus: path.join(REMAKE, "js/versus/game.js") },
