@@ -40,24 +40,31 @@
 
 ## リポジトリ取得の詳細
 
-- 既存checkoutが使えるなら再利用する。新しい作業場所で必要なフォルダだけ取得したい場合は、次の方法も使える。
+- 既存の作業場所では、ファイルを展開するコマンドごとに `GIT_LFS_SKIP_SMUDGE=1` を付ける（例 `GIT_LFS_SKIP_SMUDGE=1 git switch <ブランチ>`）。他の作業者と共有するcheckoutやworktreeでは共通のGit設定を変えない。
+- AI専用の新しいcloneを作る場合は、git-lfsを用意し、次のように最初の展開から自動取得を止める。`--local` の設定はこのcloneとそこから作るworktreeに限られる。
 
   ```bash
-  git clone --depth 1 --filter=blob:none --sparse https://github.com/haseatsu114514-dot/shisha-game.git
+  GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 --filter=blob:none --sparse https://github.com/haseatsu114514-dot/shisha-game.git
   cd shisha-game
-  git sparse-checkout set --no-cone '/*' '!/*/' '/remake/' '/data/' '/assets/' '/promo/' '/tools/' '/brand/' '/experiments/' \
+  git lfs install --local --skip-repo --skip-smudge
+  GIT_LFS_SKIP_SMUDGE=1 git sparse-checkout set --no-cone '/*' '!/*/' '/remake/' '/data/' '/assets/' '/promo/' '/tools/' '/brand/' '/experiments/' \
     '/.claude/' '/.agents/' '/.github/' '/.githooks/' '/docs/' '!/docs/archive/' '!/docs/qa/*/' '/asset_sources/' '!/asset_sources/*/' '/asset_sources/shisha-hardware-reference/'
+  ./tools/enable_git_hooks.sh
+  ./tools/check_git_safety.sh
   ```
 
-- `asset_sources/` や `docs/qa/` の特定フォルダが要るときは `git sparse-checkout add '/asset_sources/<フォルダ>/'` でそのフォルダだけ取る。範囲外に新しいファイルを足すときは `git add --sparse <パス>`。
+- `asset_sources/` や `docs/qa/` の特定フォルダが要るときは `GIT_LFS_SKIP_SMUDGE=1 git sparse-checkout add '/asset_sources/<フォルダ>/'` で対象を広げる。範囲外に新しいファイルを足すときは `git add --sparse <パス>`。
+- リポジトリのルートで `git lfs pull --include="<必要なファイルのパス>"` を使う。上限超過時に範囲を広げて再試行しない。
+- 一問一答の書き出しでは `asset_sources/x-qa/` を作業対象に含め、`git lfs pull --include="asset_sources/x-qa/illust/*.webp"` で挿絵を揃える。ロゴは通常Gitの `promo/img/logo.webp`。フォルダ全体のLFS取得例があっても、原画・過去の出力・ZIPの取得は不要。
+- ポインタのままの素材で画面を判定しない。本編の画像・DJ音声が一式必要な検証では `bash tools/ci/lfs_images.sh fetch` を使う。取得できなければ不足パスと実施できなかった検証を明記する。
 
 ## 画像と Git LFS の運用詳細
 
 - `asset_sources/` の画像（png/jpg/jpeg/webp/gif）・動画（mp4/webm/mov）・zip・pdf は、既存分も含めて Git LFS（2026-11-11 オーナー決定で一括変換。履歴は書き換えていない）。例外は、CIが中身を読むフォルダ（`tools/ci/suites.json` の `sparse` にある `asset_sources/…`）と `asset_sources/shisha-hardware-reference/` で、同じ生成ブロックで通常Gitのまま。
-- `asset_sources/` の原画を見る・加工するときは、そのフォルダだけ `git lfs pull --include="asset_sources/<フォルダ>/**"` で取る。
+- LFSの送信は `.githooks/pre-push` が担う。`--skip-smudge` は自動ダウンロードだけを止める。上限超過時もフックやLFS属性を外して送信しない。
 - 規定以外の一括LFS変換は、オーナーの依頼があるときだけ行う。
-- worktreeは `GIT_LFS_SKIP_SMUDGE=1` で作り、必要な実体だけ `git lfs pull --include="<パス>"` で取得する。
-- 生成した画像・音声は、使う素材を `assets/` 等の所定位置、原画・元データを `asset_sources/` に置いてcommitする。
+- 生成した画像・音声は、使う素材を `assets/` 等の所定位置、原画・元データを `asset_sources/` に置いてcommitする。選定中の候補、保存指定のある比較画像、配布用ZIP、検査入力も残す。
+- 同じ入力から作り直せる試し書き出しや一時ZIPは作業用フォルダに出し、必要なファイルだけパスを指定して追加する。既存の追跡ファイルはこの判断で削除しない。
 
 ## 任意ツール（必須手順にしない）
 

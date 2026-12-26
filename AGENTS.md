@@ -61,7 +61,8 @@ checkout開始時・切替後（worktree含む）・commit/push前に `./tools/c
 ## 画像と Git LFS
 
 - `assets/`・`remake/img/` の png/jpg/jpeg/webp/gif は、`.gitattributes` により**新規追加分だけ** Git LFS。既存画像は `.gitattributes` 末尾の生成ブロック（`tools/gen_lfs_legacy_attributes.sh`）で通常Gitに固定してあり、手で消さない。
-- checkoutでの作業前に一度 `git lfs install --skip-repo`（LFS uploadは `.githooks/pre-push` が担う）。git-lfs が無ければ新規画像の追加前に導入する。`git add` 後は `git lfs ls-files` で新規画像がLFS管理になったことを確認する（運用詳細は [参照レイヤー](docs/tools/agent_rules_reference.md)）。
+- AIは既存の作業場所とキャッシュを再利用する。clone・worktree作成・ブランチ切替・sparse対象の展開には `GIT_LFS_SKIP_SMUDGE=1` を付ける。文書だけの作業で素材を一括取得しない。加工・検証に必要な実体は[取得手順](docs/tools/agent_rules_reference.md#リポジトリ取得の詳細)に沿って取る。
+- 新規素材の追加前にgit-lfsとリポジトリのhooksを用意し、`git add` 後は `git lfs ls-files` でLFS対象を確認する。原画・納品物は残し、[再出力できる一時ファイル](docs/tools/agent_rules_reference.md#画像と-git-lfs-の運用詳細)を一緒に追加しない。
 
 ## 保存・終了・引き継ぎ
 
