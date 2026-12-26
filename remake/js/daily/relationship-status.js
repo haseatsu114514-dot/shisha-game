@@ -91,7 +91,7 @@ export function recentMemoryEcho(id) {
 function appointment(id) {
   const pending = state.pendingInvite;
   if (pending?.sender === id && (pending.day ?? state.day) === state.day)
-    return pending.afterClose ? "仕事を選ばなくても、今夜の閉店後に自動で会いに行く。" : pending.slot === 1 ? "今夜、会う約束をしている。" : "今日の昼に会う約束をしている。";
+    return pending.afterClose ? "今夜、閉店後に会う約束をしている。仕事を選ばなくても自動で会いに行く。" : pending.slot === 1 ? "今夜、会う約束をしている。" : "今日の昼に会う約束をしている。";
   if (state.inbox?.some(i => !i.done && i.msg?.sender === id && i.msg.type === "invitation" && i.day === state.day))
     return "今日の誘いが届いている。LIMEで返事をしよう。";
   return "";
