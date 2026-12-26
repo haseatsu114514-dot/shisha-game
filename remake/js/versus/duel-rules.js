@@ -29,7 +29,7 @@ export function isDuelEntry(value) {
 function vote(guest, a, b) {
   if (a.failed || b.failed) {
     if (a.failed && b.failed) return { side: null, reason: "どちらも提供できず" };
-    return { side: a.failed ? 1 : 0, reason: "最後まで仕上げた一台に" };
+    return { side: a.failed ? 1 : 0, reason: "一台を仕上げた" };
   }
   // 工程の出来は技術点に含まれる。全員が同じ技術点を見て、味と吸い感の好みで票が分かれる。
   const left = appraise(guest, a), right = appraise(guest, b);
