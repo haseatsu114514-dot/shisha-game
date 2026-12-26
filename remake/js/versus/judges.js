@@ -94,6 +94,18 @@ function judgeTable(judges, genre) {
   ]);
 }
 
+// 半分先生の配合点と加点。票は特別Bの一票だけ（duel-panel.js の balanceScore）。
+function balanceHint() {
+  return el("div.sv-balance-hint", [
+    el("div.sv-balance-title", [el("b", "特別採点"), "半分先生の1票だけ"]),
+    el("div.sv-balance-mix", [
+      "2種", el("strong", [el("span", "6g"), "＋", el("span", "6g")]), el("b", "60点"),
+      el("span", "7g＋5gは18点"),
+    ]),
+    el("div", "フルーティ最大20点＋吸い感普通10点＋技術点の1割"),
+  ]);
+}
+
 // 「閉じる」の真下に「勝負」や作業台のボタンがある。閉じた位置の連打だけを短く受け止める。
 function guardRepeatTap(event) {
   if (!event.detail) return; // キーボードで閉じた時
@@ -120,12 +132,12 @@ export function openJudgeSheet(rival, { working = false, maker, genre } = {}) {
       el("h2", "審査員データ"),
       working ? el("b", "一時停止中") : el("span", rival.id === FINAL.id ? "FINAL　" + rival.shop : rival.shop),
     ]),
+    rival.seat === "balance" && balanceHint(),
     judgeTable(rival.judges, genre),
     el("div.sv-taste-key", [
       ["hot", "大人気"], ["favorite", "大好き"], ["liked", "好き"],
       ["even", "ふつう"], ["mixed", "賛否"], ["low", "苦手"],
     ].map(([status, label]) => el("span", [tasteIcon(status, label), label]))),
-    rival.seat === "balance" && el("div.sv-balance-hint", rival.judges[1].comment),
     maker,
     el("footer", [close]),
   ])]);
