@@ -17,7 +17,7 @@ export const PORTRAIT_STILLS = new Set([
   "cg_ch3_mukai_latte_cat", "cg_ch3_liars_night", "cg_ch3_national_ask_customer", "cg_naru_last_chance",
   // 第4章
   "cg_ch4_dubai_arrival", "cg_ch4_traveler_chair", "cg_ch4_festa_welcome", "cg_ch4_creek_dhow", "cg_ch4_noor_pencil_x",
-  "cg_ch4_sheikh_reveal", "cg_ch4_world_handshake", "cg_ch4_young_sumi_water",
+  "cg_ch4_sheikh_reveal", "cg_ch4_world_handshake", "cg_ch4_young_sumi_water", "cg_ageha_shaky_hand",
   // 第5章
   "cg_ch5_shisha_9000", "cg_ch5_cocreation_notes",
   // 告白・結末

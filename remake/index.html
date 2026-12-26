@@ -395,7 +395,7 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("pageshow", (event) => { if (event.persisted) recheck(true); });
 
   (async () => {
-    const info = await latest(3000);
+    const info = await (window.suienInitialBuild ?? latest(3000));
     // 新しい版の URL で開き直しても古いまま（配信の切り替え待ち）なら、繰り返さずにこの版で遊ぶ
     if (info?.build && info.build !== BUILD && new URLSearchParams(location.search).get("v") !== info.build) {
       openBuild(info.build);

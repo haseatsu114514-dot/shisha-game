@@ -97,7 +97,7 @@ async function act(page,id,{touch=false, confirmReducedExp=false}={}) {
     assert(await page.locator(t('visit-exp-cancel')).isVisible());
     const notice = await page.locator('#modal').innerText();
     assert.match(notice, /注意\s*基本EXP\s*−20%/);
-    assert.match(notice, /直近4日で4回目の訪問です。\s*基本EXPは通常の80%に減ります。/);
+    assert.match(notice, /直近4日で4回目の訪問です。\s*今回の基本経験値は通常の80%。/);
     assert.doesNotMatch(notice, /明日|日後|待てば|100%に戻/);
     const pending = await value(page);
     assert.equal(pending.money, before.money);

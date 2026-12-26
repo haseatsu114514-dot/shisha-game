@@ -21,6 +21,9 @@ import { Session } from "./session.js";
 import { Board, DRIVE_MS, SWING_MS, FLIGHT_MS } from "./board.js";
 import { CAST, playScreen, icon, puck, portrait, setPose } from "./ui.js";
 
+// 針が一往復する時間（ms）。青を宣言した投げは速くして、同じ大きさのブルより少し当てにくくする。
+// 的の大きさは公式の寸法なので変えない。
+const SWEEP_MS = 3600, CALLED_SWEEP_MS = 3000;
 const aiming = (phase) => ["x", "y", "power"].includes(phase);
 const moving = (phase) => phase === "x" || phase === "y";
 const phases = { ready: "choice", x: "horizontal", y: "vertical", cpu: "opponent-ready" };
@@ -127,6 +130,7 @@ export class Play {
       canPull: () => this.phase === "power" && !this.paused,
       onGesture: (progress) => {
         if (!this.pull.pulling) this.cued = false;
+        else if (this.root.dataset.pulling === "false") this.sound.play("grab");
         // 指が動くたびに呼ばれる。同じ値を書き直すだけでも画面全体の見た目が計算し直されるので、変わった時だけ書く。
         const pulling = String(this.pull.pulling);
         if (this.root.dataset.pulling !== pulling) this.root.dataset.pulling = pulling;
@@ -236,7 +240,7 @@ export class Play {
     if (moving(this.phase)) {
       // Let the camera finish moving in before the first sweep starts.
       const lead = this.phase === "x" ? AXE_FEEL.tempo.guard : 0;
-      this.aim[this.phase] = axisAt(gaugeAt((this.elapsed - lead) * this.session.steady, 3600));
+      this.aim[this.phase] = axisAt(gaugeAt((this.elapsed - lead) * this.session.steady, this.called ? CALLED_SWEEP_MS : SWEEP_MS));
     }
   }
   setPhase(phase) {
@@ -348,7 +352,7 @@ export class Play {
       this.throwSoundPlayed = true;
       this.sound.play(short ? "weak" : this.releaseAt ? "swing" : "throw");
     }
-    if (airTime < 0) return this.board.swing(this.elapsed);
+    if (airTime < 0) return this.board.swing(this.elapsed, this.pending);
     if (!this.released) {
       this.released = true;
       if (this.actor === "player" && this.touchThrow) this.vibrate?.(short ? 11 : 25);
@@ -560,7 +564,7 @@ export class Play {
       const detail = dialogue.querySelector("p");
       if (this.freePractice) {
         caption.textContent = "自由練習";
-        detail.textContent = result ? "構え直すと狙いを変えられます" : "狙いを決めて何度でも投げよう";
+        detail.textContent = result ? "次の画面で「構え直す」と狙いを変更" : "狙いを決めて何度でも投げよう";
         return;
       }
       const goal = s.challenges.find((g) => g.state === "open");
@@ -576,7 +580,7 @@ export class Play {
         caption.textContent = "目標達成！　" + (target ? target.rank + "まであと" + target.need + "点" : "Sランク");
         detail.textContent = this.clearedNow[0].short + (cleared > 1 ? "　ほか" + (cleared - 1) + "件" : "");
       } else if (goal && phase !== "result") {
-        caption.textContent = "目標";
+        caption.textContent = "目標（右上のⅡで一覧）";
         detail.textContent = goal.label + (goal.goal > 1 ? "　" + goal.value + "/" + goal.goal : "");
       } else {
         caption.textContent = "ランク";
@@ -597,7 +601,10 @@ export class Play {
         summary: lesson ? lesson + "_finish" : "finish_tap",
       }[phase];
       if (phase === "result") {
-        const tip = this.called ? "宣言した青だけが得点だよ" : "刃が触れた一番高いところだよ";
+        const tip = this.pending.dropReason === "short" ? "もっと勢いよく上へスワイプしよう"
+          : this.called ? "宣言した青だけが得点だよ"
+          : this.pending.score === 0 ? "次は黄色い三角に合わせてみよう"
+          : "刃が触れた一番高いところだよ";
         line = { text: "今回は" + this.pending.score + "点！\n" + tip };
       } else line = { text: this.lines[key] };
     } else if (result && !perfect && !streak) {

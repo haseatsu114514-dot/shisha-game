@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>店内背景の比較｜水煙前線</title>
+<style>
+:root {
+  --ink:#201712; --paper:#faf3e4; --brass:#e6b478; --dim:#c2aea0; --line:#503a2b;
+  --font:"Hiragino Kaku Gothic ProN","Yu Gothic Medium","Noto Sans CJK JP",sans-serif;
+  --serif:Georgia,"Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;
+}
+* {box-sizing:border-box}
+body {margin:0; color:var(--paper); background:#18110e;
+  background-image:radial-gradient(ellipse at 30% 0,#33211799,transparent 62vh);
+  min-height:100vh; font:14px/1.55 var(--font); -webkit-text-size-adjust:100%}
+a {color:inherit; text-decoration:none}
+button,select {font:inherit; color:inherit; cursor:pointer; padding:0; border:none; background:none}
+button,a,select {touch-action:manipulation; -webkit-tap-highlight-color:transparent}
+button:focus-visible,select:focus-visible,a:focus-visible {outline:2px solid #ffd39d; outline-offset:3px}
+button:disabled {opacity:.48; cursor:default}
+[hidden] {display:none!important}
+svg {height:19px; width:19px; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round;
+  fill:none; stroke-width:1.6; flex-shrink:0; vertical-align:middle}
+.defs {position:absolute; width:0; height:0}
+.layout {max-width:1276px; margin:auto; display:grid; grid-template-columns:288px minmax(0,1fr);
+  gap:clamp(26px,4.2vw,64px); padding:0 clamp(20px,4vw,48px); align-items:start}
+.navigation {position:sticky; top:0; padding:32px 0; max-height:100vh; overflow-y:auto; scrollbar-width:thin}
+.brand {display:flex; align-items:center; gap:15px; padding:0 0 25px; border-bottom:1px solid var(--line)}
+.mark {width:42px; height:66px; color:var(--brass); stroke-width:1.3}
+.brand p {margin:0; font:bold 14px/1.8 var(--serif); color:var(--brass); letter-spacing:.34em}
+h1 {font:600 24px/1.5 var(--serif); letter-spacing:.07em; margin:0}
+.picker {margin:26px 0 17px}
+.label {display:flex; justify-content:space-between; align-items:center; margin-bottom:9px; color:var(--dim); font-size:13px}
+.counter {color:var(--brass); font-family:Georgia,serif; font-size:17px; font-variant-numeric:tabular-nums; letter-spacing:.04em}
+.select {display:block; position:relative; min-width:0}
+select {width:100%; max-width:100%; appearance:none; -webkit-appearance:none; background:#34251e; border:1px solid #70503b;
+  text-overflow:ellipsis; height:48px; padding:0 36px 0 12px; border-radius:9px}
+.select svg {position:absolute; top:50%; transform:translateY(-50%) rotate(-90deg); right:10px; color:var(--brass); pointer-events:none}
+.pager {display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:10px}
+.pager button {border:1px solid var(--line); color:var(--paper); background:#271c16; border-radius:8px;
+   display:flex; align-items:center; justify-content:center; gap:10px; height:42px}
+.pager svg {color:var(--brass)}
+.next {transform:rotate(180deg)}
+.hint {margin:10px 0 0; color:var(--dim); font-size:12px}
+.thumbs {display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; margin:19px 3px 32px}
+.thumbs button {border-radius:5px; overflow:hidden; opacity:.67; aspect-ratio:3/4}
+.thumbs img {width:100%; height:100%; object-fit:cover; display:block}
+.thumbs [aria-current=true] {outline:2px solid var(--brass); outline-offset:2px; opacity:1}
+.scene {border-top:1px solid var(--line); padding-top:22px}
+.scene h2 {font:400 28px/1.4 var(--serif); margin:0; overflow-wrap:anywhere}
+#detail {font-size:13px; color:var(--brass); margin-left:10px; display:inline-block}
+#id {display:block; font:13px/1.5 monospace; color:var(--dim); margin:4px 0 17px; overflow-wrap:anywhere}
+.files {display:grid; gap:4px}
+.file {display:flex; gap:10px; align-items:center; padding:9px 0; font-size:13px}
+.file svg {color:var(--brass)}
+.file small {margin-left:auto; color:var(--dim); font-size:12px}
+main {min-width:0; padding-bottom:32px}
+.toolbar {position:sticky; top:0; z-index:1; padding:29px 0 13px; background:linear-gradient(#211610 70%,#211610f7);
+   box-shadow:0 0 0 100vmax #211610; clip-path:inset(0 -12px)}
+.tabs {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding:4px; gap:2px; background:#33241c;
+  border:1px solid #50392d; border-radius:12px}
+.tabs button {border-radius:8px; min-height:41px; color:#e1cbbb; font-weight:500; font-size:14px; font-variant-numeric:tabular-nums}
+.tabs [aria-selected=true] {background:#f2d3a7; color:#311e11; font-weight:bold}
+.tabs button:focus-visible {outline-offset:0}
+.help {display:flex; margin-top:11px; justify-content:space-between; gap:6px; align-items:center; min-height:28px;
+  color:var(--dim); font-size:13px}
+.help span {min-width:0}
+.help button {display:flex; align-items:center; gap:4px; color:var(--brass); flex-shrink:0; min-height:28px}
+.help svg {height:16px; width:16px; transform:rotate(-90deg)}
+.help .up svg {transform:rotate(90deg)}
+#panel {margin:0 auto; display:grid; justify-items:center; gap:18px; max-width:100%}
+#panel a {display:block; max-width:100%; cursor:zoom-in; border-radius:6px; overflow:hidden; box-shadow:0 8px 24px #0003}
+#panel img {display:block; max-width:100%; height:auto}
+#panel .error {padding:28px; background:#34251e; color:var(--paper)}
+.note {margin:17px 0 4px; color:var(--dim); font-size:12px; text-align:center}
+@media (hover:hover) {
+  .pager button:hover,select:hover {border-color:var(--brass)}
+  .thumbs button:hover {opacity:1}
+  .file:hover,.help button:hover {color:#ffdaab; text-decoration:underline}
+  .tabs button[aria-selected=false]:hover {background:#493226}
+}
+@media (max-width:1000px) {
+  .layout {grid-template-columns:246px minmax(0,1fr); padding:0 20px; gap:30px}
+  .toolbar {padding-top:24px}
+  .brand {gap:10px}
+  h1 {font-size:22px}
+}
+@media (max-width:800px) {
+  .layout {display:flex; flex-direction:column; padding:0 14px; gap:0; align-items:stretch}
+  .navigation {position:static; overflow:visible; max-height:none; display:contents}
+  .brand {padding:14px 0 11px; border-bottom:0}
+  .brand div {display:flex; gap:10px; align-items:center}
+  .brand p {font-size:12px; letter-spacing:.12em}
+  .mark {width:24px; height:37px}
+  h1 {font-size:19px; letter-spacing:.04em}
+  .picker {margin:0; display:grid; gap:8px; grid-template-columns:minmax(0,1fr) auto; align-items:center}
+  .pager {margin:0; gap:6px}
+  .pager button {height:46px; width:42px}
+  .pager span,.hint,.thumbs,.label label {display:none}
+  .label {position:absolute; right:14px; top:20px; margin:0}
+  .counter {font-size:15px}
+  .scene {order:2; padding:16px 0 32px}
+  .scene h2 {font-size:22px}
+  .files {display:flex; flex-wrap:wrap; column-gap:30px}
+  select {font-size:16px; height:46px}
+  main {padding-bottom:17px}
+  .toolbar {padding:14px 0 8px; background:#201610; box-shadow:0 0 0 100vmax #201610; clip-path:inset(0 -14px)}
+  .tabs {padding:3px; border-radius:10px}
+  .tabs button {font-size:clamp(11px,3.2vw,14px); min-height:39px}
+  .help {font-size:12px; margin-top:7px}
+  .help button {min-height:31px; gap:2px}
+  #panel {gap:12px}
+}
+@media (max-width:370px) {
+  .brand {gap:7px}
+  .brand div {gap:7px}
+  .brand p {font-size:11px}
+  h1 {font-size:16px}
+  .counter {font-size:13px}
+  .help {font-size:11px}
+  .pager button {width:36px}
+}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></symbol>
+  <symbol id="picture" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m3 16 5-5 5 5 3-3 5 5"/><circle cx="15.5" cy="8" r="1.6"/></symbol>
+  <symbol id="box" viewBox="0 0 24 24"><path d="M3 7 12 2l9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10"/></symbol>
+</svg>
+<div class="layout">
+  <header class="navigation">
+    <div class="brand">
+      <svg class="mark" aria-hidden="true" viewBox="0 0 44 68">
+        <path d="M22 1v8m-3 3 3-3 3 3-3 3zM11 23h22L22 15zM11 23C0 33 0 38 11 47h22c11-9 11-14 0-24M11 47l11 8 11-8M22 55v6m0-1-2 6m2-6 2 6"/>
+        <path d="M16 23Q6 35 16 47M28 23q10 12 0 24M22 23l9 12-9 12-9-12zM4 35h9m18 0h9"/>
+        <path fill="currentColor" stroke="none" d="M22 28q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7"/>
+      </svg>
+      <div><p>水煙前線</p><h1>店内背景の比較</h1></div>
+    </div>
+    <nav aria-label="背景の選択" class="picker">
+      <div class="label"><label for="scene">背景を選ぶ</label><span class="counter" id="counter"></span></div>
+      <div class="select"><select id="scene" aria-label="背景を選ぶ"></select><svg aria-hidden="true"><use href="#arrow"/></svg></div>
+      <div class="pager">
+        <button id="prev" aria-label="前の背景" aria-keyshortcuts="ArrowLeft"><svg aria-hidden="true"><use href="#arrow"/></svg><span>前へ</span></button>
+        <button id="next" aria-label="次の背景" aria-keyshortcuts="ArrowRight"><span>次へ</span><svg class="next" aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+      <p class="hint">キーボードの ← → でも切り替えられます。</p>
+    </nav>
+    <div class="thumbs" id="thumbs"></div>
+    <section class="scene" aria-live="polite">
+      <h2><span id="title"></span><span id="detail"></span></h2>
+      <code id="id"></code>
+      <div class="files">
+        <a id="webp" class="file" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#picture"/></svg>背景画像を開く<small></small></a>
+        <a id="blend" class="file" download><svg aria-hidden="true"><use href="#box"/></svg>Blender データ<small></small></a>
+      </div>
+    </section>
+  </header>
+  <main>
+    <div class="toolbar">
+      <div class="tabs" role="tablist" aria-label="表示内容">
+        <button role="tab" aria-controls="panel" id="game390">390 × 844</button>
+        <button role="tab" aria-controls="panel" id="game320">320 × 568</button>
+        <button role="tab" aria-controls="panel" id="full">背景全体</button>
+        <button role="tab" aria-controls="panel" id="geometry">形状</button>
+      </div>
+      <div class="help"><span id="guide"></span>
+        <button id="jump"><span>立ち絵へ</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+    </div>
+    <div role="tabpanel" id="panel" tabindex="0"></div>
+    <p class="note">画像を選ぶと、別のタブで原寸を確認できます。</p>
+    <noscript>この比較ページを表示するには、ブラウザで JavaScript を有効にしてください。</noscript>
+  </main>
+</div>
+<script>
+'use strict';
+const scenes = [{"id":"tonari_inside_day","shop":"tonari","detail":"昼","screens":[["evidence/background-390.png","evidence/sumi-390.png"],["evidence/background-320.png","evidence/sumi-320.png"],["evidence/full.png"],["evidence/geometry.png"]],"webp":{"file":"render/tonari-day.webp","size":138102},"blend":{"file":"render/tonari-day.blend","size":3887162},"frame":[720,940]},{"id":"tonari_inside_night","shop":"tonari","detail":"夜","screens":[["shops/tonari_inside_night/game-390.webp"],["shops/tonari_inside_night/game-320.webp"],["shops/tonari_inside_night/full.webp"],["shops/tonari_inside_night/geometry.webp"]],"webp":{"file":"shops/tonari_inside_night/portrait.webp","size":135344},"blend":{"file":"shops/tonari_inside_night/room.blend","size":3869042},"frame":[720,940]},{"id":"tonari_inside_overcast_day","shop":"tonari","detail":"曇りの昼","screens":[["shops/tonari_inside_overcast_day/game-390.webp"],["shops/tonari_inside_overcast_day/game-320.webp"],["shops/tonari_inside_overcast_day/full.webp"],["shops/tonari_inside_overcast_day/geometry.webp"]],"webp":{"file":"shops/tonari_inside_overcast_day/portrait.webp","size":117736},"blend":{"file":"shops/tonari_inside_overcast_day/room.blend","size":3774489},"frame":[720,940]},{"id":"tonari_inside_overcast_night","shop":"tonari","detail":"曇りの夜","screens":[["shops/tonari_inside_overcast_night/game-390.webp"],["shops/tonari_inside_overcast_night/game-320.webp"],["shops/tonari_inside_overcast_night/full.webp"],["shops/tonari_inside_overcast_night/geometry.webp"]],"webp":{"file":"shops/tonari_inside_overcast_night/portrait.webp","size":137676},"blend":{"file":"shops/tonari_inside_overcast_night/room.blend","size":3871111},"frame":[720,940]},{"id":"kemurikusa","shop":"KEMURIYA","detail":"","screens":[["shops/kemurikusa/game-390.webp"],["shops/kemurikusa/game-320.webp"],["shops/kemurikusa/full.webp"],["shops/kemurikusa/geometry.webp"]],"webp":{"file":"shops/kemurikusa/portrait.webp","size":274852},"blend":{"file":"shops/kemurikusa/room.blend","size":2328042},"frame":[828,1080]},{"id":"kemurikusa_special","shop":"KEMURIYA","detail":"なるの会話","screens":[["shops/kemurikusa_special/game-390.webp"],["shops/kemurikusa_special/game-320.webp"],["shops/kemurikusa_special/full.webp"],["shops/kemurikusa_special/geometry.webp"]],"webp":{"file":"shops/kemurikusa_special/portrait.webp","size":296632},"blend":{"file":"shops/kemurikusa_special/room.blend","size":2052851},"frame":[920,1080]},{"id":"eden_shop","shop":"EDEN","detail":"","screens":[["shops/eden_shop/game-390.webp"],["shops/eden_shop/game-320.webp"],["shops/eden_shop/full.webp"],["shops/eden_shop/geometry.webp"]],"webp":{"file":"shops/eden_shop/portrait.webp","size":301920},"blend":{"file":"shops/eden_shop/room.blend","size":2837579},"frame":[756,1344]},{"id":"peppermint","shop":"PEPPERMINT","detail":"","screens":[["shops/peppermint/game-390.webp"],["shops/peppermint/game-320.webp"],["shops/peppermint/full.webp"],["shops/peppermint/geometry.webp"]],"webp":{"file":"shops/peppermint/portrait.webp","size":151710},"blend":{"file":"shops/peppermint/room.blend","size":1701841},"frame":[828,1080]},{"id":"c_station_day","shop":"C.STATION","detail":"昼","screens":[["shops/c_station_day/game-390.webp"],["shops/c_station_day/game-320.webp"],["shops/c_station_day/full.webp"],["shops/c_station_day/geometry.webp"]],"webp":{"file":"shops/c_station_day/portrait.webp","size":163846},"blend":{"file":"shops/c_station_day/room.blend","size":2040841},"frame":[828,1080]},{"id":"c_station_night","shop":"C.STATION","detail":"夜","screens":[["shops/c_station_night/game-390.webp"],["shops/c_station_night/game-320.webp"],["shops/c_station_night/full.webp"],["shops/c_station_night/geometry.webp"]],"webp":{"file":"shops/c_station_night/portrait.webp","size":129062},"blend":{"file":"shops/c_station_night/room.blend","size":1925108},"frame":[828,1080]},{"id":"c_station_overcast_day","shop":"C.STATION","detail":"曇りの昼","screens":[["shops/c_station_overcast_day/game-390.webp"],["shops/c_station_overcast_day/game-320.webp"],["shops/c_station_overcast_day/full.webp"],["shops/c_station_overcast_day/geometry.webp"]],"webp":{"file":"shops/c_station_overcast_day/portrait.webp","size":124452},"blend":{"file":"shops/c_station_overcast_day/room.blend","size":1907646},"frame":[828,1080]},{"id":"c_station_overcast_night","shop":"C.STATION","detail":"曇りの夜","screens":[["shops/c_station_overcast_night/game-390.webp"],["shops/c_station_overcast_night/game-320.webp"],["shops/c_station_overcast_night/full.webp"],["shops/c_station_overcast_night/geometry.webp"]],"webp":{"file":"shops/c_station_overcast_night/portrait.webp","size":129094},"blend":{"file":"shops/c_station_overcast_night/room.blend","size":1892256},"frame":[828,1080]},{"id":"c_station_lobby","shop":"C.STATION","detail":"ロビー","screens":[["shops/c_station_lobby/game-390.webp"],["shops/c_station_lobby/game-320.webp"],["shops/c_station_lobby/full.webp"],["shops/c_station_lobby/geometry.webp"]],"webp":{"file":"shops/c_station_lobby/portrait.webp","size":163846},"blend":{"file":"shops/c_station_lobby/room.blend","size":2037726},"frame":[828,1080]},{"id":"ageha_shop","shop":"MELTY PUFF","detail":"再会","screens":[["shops/ageha_shop/game-390.webp"],["shops/ageha_shop/game-320.webp"],["shops/ageha_shop/full.webp"],["shops/ageha_shop/geometry.webp"]],"webp":{"file":"shops/ageha_shop/portrait.webp","size":294350},"blend":{"file":"shops/ageha_shop/room.blend","size":2051761},"frame":[722,941]},{"id":"ch2_ageha_entry","shop":"MELTY PUFF","detail":"来店","screens":[["shops/ch2_ageha_entry/game-390.webp"],["shops/ch2_ageha_entry/game-320.webp"],["shops/ch2_ageha_entry/full.webp"],["shops/ch2_ageha_entry/geometry.webp"]],"webp":{"file":"shops/ch2_ageha_entry/portrait.webp","size":185262},"blend":{"file":"shops/ch2_ageha_entry/room.blend","size":1948782},"frame":[552,720]},{"id":"ch2_kumicho_entry","shop":"侠煙堂","detail":"","screens":[["shops/ch2_kumicho_entry/game-390.webp"],["shops/ch2_kumicho_entry/game-320.webp"],["shops/ch2_kumicho_entry/full.webp"],["shops/ch2_kumicho_entry/geometry.webp"]],"webp":{"file":"shops/ch2_kumicho_entry/portrait.webp","size":138516},"blend":{"file":"shops/ch2_kumicho_entry/room.blend","size":985672},"frame":[552,720]},{"id":"ch2_rei_entry","shop":"貴方ノ為ノ此ノ煙。","detail":"","screens":[["shops/ch2_rei_entry/game-390.webp"],["shops/ch2_rei_entry/game-320.webp"],["shops/ch2_rei_entry/full.webp"],["shops/ch2_rei_entry/geometry.webp"]],"webp":{"file":"shops/ch2_rei_entry/portrait.webp","size":136506},"blend":{"file":"shops/ch2_rei_entry/room.blend","size":831697},"frame":[552,720]},{"id":"ch2_ageha_closed_night","shop":"MELTY PUFF","detail":"閉店後・夜","screens":[["shops/ch2_ageha_closed_night/game-390.webp"],["shops/ch2_ageha_closed_night/game-320.webp"],["shops/ch2_ageha_closed_night/full.webp"],["shops/ch2_ageha_closed_night/geometry.webp"]],"webp":{"file":"shops/ch2_ageha_closed_night/portrait.webp","size":119022},"blend":{"file":"shops/ch2_ageha_closed_night/room.blend","size":1755164},"frame":[552,720]},{"id":"yuzugaya_c_station","shop":"C.STATION 柚ヶ谷店","detail":"昼","screens":[["shops/yuzugaya_c_station/game-390.webp"],["shops/yuzugaya_c_station/game-320.webp"],["shops/yuzugaya_c_station/full.webp"],["shops/yuzugaya_c_station/geometry.webp"]],"webp":{"file":"shops/yuzugaya_c_station/portrait.webp","size":146102},"blend":{"file":"shops/yuzugaya_c_station/room.blend","size":1483499},"frame":[551,720]},{"id":"yuzugaya_c_station_rain","shop":"C.STATION 柚ヶ谷店","detail":"昼・雨天","screens":[["shops/yuzugaya_c_station_rain/game-390.webp"],["shops/yuzugaya_c_station_rain/game-320.webp"],["shops/yuzugaya_c_station_rain/full.webp"],["shops/yuzugaya_c_station_rain/geometry.webp"]],"webp":{"file":"shops/yuzugaya_c_station_rain/portrait.webp","size":149440},"blend":{"file":"shops/yuzugaya_c_station_rain/room.blend","size":1345275},"frame":[559,720]},{"id":"yuzugaya_c_station_night","shop":"C.STATION 柚ヶ谷店","detail":"夜","screens":[["shops/yuzugaya_c_station_night/game-390.webp"],["shops/yuzugaya_c_station_night/game-320.webp"],["shops/yuzugaya_c_station_night/full.webp"],["shops/yuzugaya_c_station_night/geometry.webp"]],"webp":{"file":"shops/yuzugaya_c_station_night/portrait.webp","size":136674},"blend":{"file":"shops/yuzugaya_c_station_night/room.blend","size":1441856},"frame":[552,720]},{"id":"yuzugaya_c_station_night_rain","shop":"C.STATION 柚ヶ谷店","detail":"夜・雨天","screens":[["shops/yuzugaya_c_station_night_rain/game-390.webp"],["shops/yuzugaya_c_station_night_rain/game-320.webp"],["shops/yuzugaya_c_station_night_rain/full.webp"],["shops/yuzugaya_c_station_night_rain/geometry.webp"]],"webp":{"file":"shops/yuzugaya_c_station_night_rain/portrait.webp","size":140380},"blend":{"file":"shops/yuzugaya_c_station_night_rain/room.blend","size":1307170},"frame":[560,720]},{"id":"hideaway","shop":"隠れ家ラウンジ","detail":"","screens":[["shops/hideaway/game-390.webp"],["shops/hideaway/game-320.webp"],["shops/hideaway/full.webp"],["shops/hideaway/geometry.webp"]],"webp":{"file":"shops/hideaway/portrait.webp","size":227762},"blend":{"file":"shops/hideaway/room.blend","size":1560577},"frame":[720,941]},{"id":"mukai_shop","shop":"mukai","detail":"夜","screens":[["shops/mukai_shop/game-390.webp"],["shops/mukai_shop/game-320.webp"],["shops/mukai_shop/full.webp"],["shops/mukai_shop/geometry.webp"]],"webp":{"file":"shops/mukai_shop/portrait.webp","size":108760},"blend":{"file":"shops/mukai_shop/room.blend","size":889764},"frame":[552,720]},{"id":"mukai_shop_day","shop":"mukai","detail":"昼","screens":[["shops/mukai_shop_day/game-390.webp"],["shops/mukai_shop_day/game-320.webp"],["shops/mukai_shop_day/full.webp"],["shops/mukai_shop_day/geometry.webp"]],"webp":{"file":"shops/mukai_shop_day/portrait.webp","size":235088},"blend":{"file":"shops/mukai_shop_day/room.blend","size":1350202},"frame":[722,941]},{"id":"steve_shop","shop":"Smoke & Glory","detail":"夜","screens":[["shops/steve_shop/game-390.webp"],["shops/steve_shop/game-320.webp"],["shops/steve_shop/full.webp"],["shops/steve_shop/geometry.webp"]],"webp":{"file":"shops/steve_shop/portrait.webp","size":253638},"blend":{"file":"shops/steve_shop/room.blend","size":1393114},"frame":[828,1080]},{"id":"steve_shop_rain","shop":"Smoke & Glory","detail":"夜・雨天","screens":[["shops/steve_shop_rain/game-390.webp"],["shops/steve_shop_rain/game-320.webp"],["shops/steve_shop_rain/full.webp"],["shops/steve_shop_rain/geometry.webp"]],"webp":{"file":"shops/steve_shop_rain/portrait.webp","size":201720},"blend":{"file":"shops/steve_shop_rain/room.blend","size":1450325},"frame":[820,1080]},{"id":"steve_shop_day","shop":"Smoke & Glory","detail":"昼","screens":[["shops/steve_shop_day/game-390.webp"],["shops/steve_shop_day/game-320.webp"],["shops/steve_shop_day/full.webp"],["shops/steve_shop_day/geometry.webp"]],"webp":{"file":"shops/steve_shop_day/portrait.webp","size":210072},"blend":{"file":"shops/steve_shop_day/room.blend","size":1296411},"frame":[720,941]},{"id":"steve_shop_day_rain","shop":"Smoke & Glory","detail":"昼・雨天","screens":[["shops/steve_shop_day_rain/game-390.webp"],["shops/steve_shop_day_rain/game-320.webp"],["shops/steve_shop_day_rain/full.webp"],["shops/steve_shop_day_rain/geometry.webp"]],"webp":{"file":"shops/steve_shop_day_rain/portrait.webp","size":239088},"blend":{"file":"shops/steve_shop_day_rain/room.blend","size":1420731},"frame":[722,941]},{"id":"volk_shop","shop":"鉄の煙","detail":"夜","screens":[["shops/volk_shop/game-390.webp"],["shops/volk_shop/game-320.webp"],["shops/volk_shop/full.webp"],["shops/volk_shop/geometry.webp"]],"webp":{"file":"shops/volk_shop/portrait.webp","size":187346},"blend":{"file":"shops/volk_shop/room.blend","size":1223165},"frame":[828,1080]},{"id":"volk_shop_rain","shop":"鉄の煙","detail":"夜・雨天","screens":[["shops/volk_shop_rain/game-390.webp"],["shops/volk_shop_rain/game-320.webp"],["shops/volk_shop_rain/full.webp"],["shops/volk_shop_rain/geometry.webp"]],"webp":{"file":"shops/volk_shop_rain/portrait.webp","size":225142},"blend":{"file":"shops/volk_shop_rain/room.blend","size":1560375},"frame":[820,1080]},{"id":"volk_shop_day","shop":"鉄の煙","detail":"昼","screens":[["shops/volk_shop_day/game-390.webp"],["shops/volk_shop_day/game-320.webp"],["shops/volk_shop_day/full.webp"],["shops/volk_shop_day/geometry.webp"]],"webp":{"file":"shops/volk_shop_day/portrait.webp","size":162982},"blend":{"file":"shops/volk_shop_day/room.blend","size":1128950},"frame":[720,941]},{"id":"volk_shop_day_rain","shop":"鉄の煙","detail":"昼・雨天","screens":[["shops/volk_shop_day_rain/game-390.webp"],["shops/volk_shop_day_rain/game-320.webp"],["shops/volk_shop_day_rain/full.webp"],["shops/volk_shop_day_rain/geometry.webp"]],"webp":{"file":"shops/volk_shop_day_rain/portrait.webp","size":218290},"blend":{"file":"shops/volk_shop_day_rain/room.blend","size":1439745},"frame":[722,941]},{"id":"yohaku_shop","shop":"煙幕","detail":"夜","screens":[["shops/yohaku_shop/game-390.webp"],["shops/yohaku_shop/game-320.webp"],["shops/yohaku_shop/full.webp"],["shops/yohaku_shop/geometry.webp"]],"webp":{"file":"shops/yohaku_shop/portrait.webp","size":87498},"blend":{"file":"shops/yohaku_shop/room.blend","size":788507},"frame":[552,720]},{"id":"yohaku_shop_day","shop":"煙幕","detail":"昼","screens":[["shops/yohaku_shop_day/game-390.webp"],["shops/yohaku_shop_day/game-320.webp"],["shops/yohaku_shop_day/full.webp"],["shops/yohaku_shop_day/geometry.webp"]],"webp":{"file":"shops/yohaku_shop_day/portrait.webp","size":143202},"blend":{"file":"shops/yohaku_shop_day/room.blend","size":1083375},"frame":[720,941]},{"id":"dubai_alley_cafe_night","shop":"路地裏のカフェ","detail":"夜","screens":[["shops/dubai_alley_cafe_night/game-390.webp"],["shops/dubai_alley_cafe_night/game-320.webp"],["shops/dubai_alley_cafe_night/full.webp"],["shops/dubai_alley_cafe_night/geometry.webp"]],"webp":{"file":"shops/dubai_alley_cafe_night/portrait.webp","size":175554},"blend":{"file":"shops/dubai_alley_cafe_night/room.blend","size":1357526},"frame":[552,720]},{"id":"dubai_cafe_day","shop":"カフェ・ランタン","detail":"昼","screens":[["shops/dubai_cafe_day/game-390.webp"],["shops/dubai_cafe_day/game-320.webp"],["shops/dubai_cafe_day/full.webp"],["shops/dubai_cafe_day/geometry.webp"]],"webp":{"file":"shops/dubai_cafe_day/portrait.webp","size":171162},"blend":{"file":"shops/dubai_cafe_day/room.blend","size":1242614},"frame":[552,720]},{"id":"dubai_cafe_salim_day","shop":"カフェ・オアシス","detail":"昼","screens":[["shops/dubai_cafe_salim_day/game-390.webp"],["shops/dubai_cafe_salim_day/game-320.webp"],["shops/dubai_cafe_salim_day/full.webp"],["shops/dubai_cafe_salim_day/geometry.webp"]],"webp":{"file":"shops/dubai_cafe_salim_day/portrait.webp","size":187504},"blend":{"file":"shops/dubai_cafe_salim_day/room.blend","size":1330126},"frame":[552,720]},{"id":"longlong_shop","shop":"龍々水煙館","detail":"","screens":[["shops/longlong_shop/game-390.webp"],["shops/longlong_shop/game-320.webp"],["shops/longlong_shop/full.webp"],["shops/longlong_shop/geometry.webp"]],"webp":{"file":"shops/longlong_shop/portrait.webp","size":401108},"blend":{"file":"shops/longlong_shop/room.blend","size":2039717},"frame":[828,1080]},{"id":"longlong_shop_rain","shop":"龍々水煙館","detail":"雨天","screens":[["shops/longlong_shop_rain/game-390.webp"],["shops/longlong_shop_rain/game-320.webp"],["shops/longlong_shop_rain/full.webp"],["shops/longlong_shop_rain/geometry.webp"]],"webp":{"file":"shops/longlong_shop_rain/portrait.webp","size":399400},"blend":{"file":"shops/longlong_shop_rain/room.blend","size":2029476},"frame":[820,1080]},{"id":"shop","shop":"Dr.fookah","detail":"1階","screens":[["shops/shop/game-390.webp"],["shops/shop/game-320.webp"],["shops/shop/full.webp"],["shops/shop/geometry.webp"]],"webp":{"file":"shops/shop/portrait.webp","size":181604},"blend":{"file":"shops/shop/room.blend","size":1308708},"frame":[828,1080]},{"id":"fookah_showroom","shop":"Dr.fookah","detail":"ショールーム","screens":[["shops/fookah_showroom/game-390.webp"],["shops/fookah_showroom/game-320.webp"],["shops/fookah_showroom/full.webp"],["shops/fookah_showroom/geometry.webp"]],"webp":{"file":"shops/fookah_showroom/portrait.webp","size":94850},"blend":{"file":"shops/fookah_showroom/room.blend","size":2294907},"frame":[756,1344]},{"id":"fookah_tokyo","shop":"Dr.fookah","detail":"東京店","screens":[["shops/fookah_tokyo/game-390.webp"],["shops/fookah_tokyo/game-320.webp"],["shops/fookah_tokyo/full.webp"],["shops/fookah_tokyo/geometry.webp"]],"webp":{"file":"shops/fookah_tokyo/portrait.webp","size":265824},"blend":{"file":"shops/fookah_tokyo/room.blend","size":1665944},"frame":[720,941]},{"id":"fookah_dubai","shop":"Dr.fookah","detail":"ドバイ店","screens":[["shops/fookah_dubai/game-390.webp"],["shops/fookah_dubai/game-320.webp"],["shops/fookah_dubai/full.webp"],["shops/fookah_dubai/geometry.webp"]],"webp":{"file":"shops/fookah_dubai/portrait.webp","size":218348},"blend":{"file":"shops/fookah_dubai/room.blend","size":1698026},"frame":[720,941]},{"id":"yuzugaya_shop","shop":"Dr.fookah","detail":"柚ヶ谷店","screens":[["shops/yuzugaya_shop/game-390.webp"],["shops/yuzugaya_shop/game-320.webp"],["shops/yuzugaya_shop/full.webp"],["shops/yuzugaya_shop/geometry.webp"]],"webp":{"file":"shops/yuzugaya_shop/portrait.webp","size":110212},"blend":{"file":"shops/yuzugaya_shop/room.blend","size":918801},"frame":[552,720]},{"id":"yuzugaya_shop_rain","shop":"Dr.fookah","detail":"柚ヶ谷店・雨天","screens":[["shops/yuzugaya_shop_rain/game-390.webp"],["shops/yuzugaya_shop_rain/game-320.webp"],["shops/yuzugaya_shop_rain/full.webp"],["shops/yuzugaya_shop_rain/geometry.webp"]],"webp":{"file":"shops/yuzugaya_shop_rain/portrait.webp","size":147604},"blend":{"file":"shops/yuzugaya_shop_rain/room.blend","size":891199},"frame":[555,720]},{"id":"cafe_day","shop":"喫茶こはく","detail":"昼","screens":[["shops/cafe_day/game-390.webp"],["shops/cafe_day/game-320.webp"],["shops/cafe_day/full.webp"],["shops/cafe_day/geometry.webp"]],"webp":{"file":"shops/cafe_day/portrait.webp","size":232274},"blend":{"file":"shops/cafe_day/room.blend","size":2189961},"frame":[756,1344]},{"id":"cafe_night","shop":"喫茶こはく","detail":"夜","screens":[["shops/cafe_night/game-390.webp"],["shops/cafe_night/game-320.webp"],["shops/cafe_night/full.webp"],["shops/cafe_night/geometry.webp"]],"webp":{"file":"shops/cafe_night/portrait.webp","size":197026},"blend":{"file":"shops/cafe_night/room.blend","size":2040770},"frame":[756,1344]},{"id":"cafe_overcast_day","shop":"喫茶こはく","detail":"曇りの昼","screens":[["shops/cafe_overcast_day/game-390.webp"],["shops/cafe_overcast_day/game-320.webp"],["shops/cafe_overcast_day/full.webp"],["shops/cafe_overcast_day/geometry.webp"]],"webp":{"file":"shops/cafe_overcast_day/portrait.webp","size":190892},"blend":{"file":"shops/cafe_overcast_day/room.blend","size":1459487},"frame":[720,941]},{"id":"ramen_counter_night","shop":"ラーメン店","detail":"夜","screens":[["shops/ramen_counter_night/game-390.webp"],["shops/ramen_counter_night/game-320.webp"],["shops/ramen_counter_night/full.webp"],["shops/ramen_counter_night/geometry.webp"]],"webp":{"file":"shops/ramen_counter_night/portrait.webp","size":203216},"blend":{"file":"shops/ramen_counter_night/room.blend","size":1413652},"frame":[720,941]},{"id":"ramen_counter_night_rain","shop":"ラーメン店","detail":"夜・雨天","screens":[["shops/ramen_counter_night_rain/game-390.webp"],["shops/ramen_counter_night_rain/game-320.webp"],["shops/ramen_counter_night_rain/full.webp"],["shops/ramen_counter_night_rain/geometry.webp"]],"webp":{"file":"shops/ramen_counter_night_rain/portrait.webp","size":232548},"blend":{"file":"shops/ramen_counter_night_rain/room.blend","size":1359609},"frame":[722,941]},{"id":"ageha_cafe_day","shop":"あげはとのカフェ","detail":"昼","screens":[["shops/ageha_cafe_day/game-390.webp"],["shops/ageha_cafe_day/game-320.webp"],["shops/ageha_cafe_day/full.webp"],["shops/ageha_cafe_day/geometry.webp"]],"webp":{"file":"shops/ageha_cafe_day/portrait.webp","size":289410},"blend":{"file":"shops/ageha_cafe_day/room.blend","size":2933798},"frame":[720,941]},{"id":"ageha_cafe_day_rain","shop":"あげはとのカフェ","detail":"昼・雨天","screens":[["shops/ageha_cafe_day_rain/game-390.webp"],["shops/ageha_cafe_day_rain/game-320.webp"],["shops/ageha_cafe_day_rain/full.webp"],["shops/ageha_cafe_day_rain/geometry.webp"]],"webp":{"file":"shops/ageha_cafe_day_rain/portrait.webp","size":363806},"blend":{"file":"shops/ageha_cafe_day_rain/room.blend","size":2940350},"frame":[722,941]},{"id":"axe_lounge_night","shop":"斧投げBar","detail":"夜","screens":[["shops/axe_lounge_night/game-390.webp"],["shops/axe_lounge_night/game-320.webp"],["shops/axe_lounge_night/full.webp"],["shops/axe_lounge_night/geometry.webp"]],"webp":{"file":"shops/axe_lounge_night/portrait.webp","size":170174},"blend":{"file":"shops/axe_lounge_night/room.blend","size":1145153},"frame":[720,941]},{"id":"axe_lounge_night_rain","shop":"斧投げBar","detail":"夜・雨天","screens":[["shops/axe_lounge_night_rain/game-390.webp"],["shops/axe_lounge_night_rain/game-320.webp"],["shops/axe_lounge_night_rain/full.webp"],["shops/axe_lounge_night_rain/geometry.webp"]],"webp":{"file":"shops/axe_lounge_night_rain/portrait.webp","size":173996},"blend":{"file":"shops/axe_lounge_night_rain/room.blend","size":1198359},"frame":[772,941]},{"id":"yuzugaya_trpg","shop":"ボドゲカフェ","detail":"柚ヶ谷","screens":[["shops/yuzugaya_trpg/game-390.webp"],["shops/yuzugaya_trpg/game-320.webp"],["shops/yuzugaya_trpg/full.webp"],["shops/yuzugaya_trpg/geometry.webp"]],"webp":{"file":"shops/yuzugaya_trpg/portrait.webp","size":176794},"blend":{"file":"shops/yuzugaya_trpg/room.blend","size":1595614},"frame":[552,720]},{"id":"club_seam","shop":"クラブ SEAM","detail":"","screens":[["shops/club_seam/game-390.webp"],["shops/club_seam/game-320.webp"],["shops/club_seam/full.webp"],["shops/club_seam/geometry.webp"]],"webp":{"file":"shops/club_seam/portrait.webp","size":129742},"blend":{"file":"shops/club_seam/room.blend","size":803520},"frame":[552,720]},{"id":"kumogama_studio_day","shop":"雲窯 東京工房","detail":"昼","screens":[["shops/kumogama_studio_day/game-390.webp"],["shops/kumogama_studio_day/game-320.webp"],["shops/kumogama_studio_day/full.webp"],["shops/kumogama_studio_day/geometry.webp"]],"webp":{"file":"shops/kumogama_studio_day/portrait.webp","size":282788},"blend":{"file":"shops/kumogama_studio_day/room.blend","size":1864433},"frame":[828,1080]},{"id":"kumogama_studio_day_rain","shop":"雲窯 東京工房","detail":"昼・雨天","screens":[["shops/kumogama_studio_day_rain/game-390.webp"],["shops/kumogama_studio_day_rain/game-320.webp"],["shops/kumogama_studio_day_rain/full.webp"],["shops/kumogama_studio_day_rain/geometry.webp"]],"webp":{"file":"shops/kumogama_studio_day_rain/portrait.webp","size":291398},"blend":{"file":"shops/kumogama_studio_day_rain/room.blend","size":1823826},"frame":[820,1080]},{"id":"kumogama_studio_night","shop":"雲窯 東京工房","detail":"夜","screens":[["shops/kumogama_studio_night/game-390.webp"],["shops/kumogama_studio_night/game-320.webp"],["shops/kumogama_studio_night/full.webp"],["shops/kumogama_studio_night/geometry.webp"]],"webp":{"file":"shops/kumogama_studio_night/portrait.webp","size":222662},"blend":{"file":"shops/kumogama_studio_night/room.blend","size":1658779},"frame":[828,1080]},{"id":"kumogama_studio_night_rain","shop":"雲窯 東京工房","detail":"夜・雨天","screens":[["shops/kumogama_studio_night_rain/game-390.webp"],["shops/kumogama_studio_night_rain/game-320.webp"],["shops/kumogama_studio_night_rain/full.webp"],["shops/kumogama_studio_night_rain/geometry.webp"]],"webp":{"file":"shops/kumogama_studio_night_rain/portrait.webp","size":211504},"blend":{"file":"shops/kumogama_studio_night_rain/room.blend","size":1565759},"frame":[820,1080]}];
+const get = id => document.getElementById(id);
+const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+const two = n => String(n).padStart(2,'0');
+const label = s => [s.shop,s.detail].filter(Boolean).join('　');
+const panel = get('panel'), jump = get('jump'), selector = get('scene');
+const toolbar = document.querySelector('.toolbar');
+let current = -1, mode = -1;
+scenes.forEach((s,i) => selector.add(new Option(label(s),i)));
+function setFile(kind, asset, name) {
+  const link = get(kind);
+  link.hidden = !asset;
+  if (!asset) { link.removeAttribute('href'); return; }
+  link.href = asset.file;
+  if (kind === 'blend') link.download = name + '.blend';
+  const size = asset.size >= 1048576 ? (asset.size / 1048576).toFixed(1) + ' MiB' : Math.ceil(asset.size / 1024) + ' KiB';
+  link.querySelector('small').textContent = (kind === 'blend' ? '.blend' : 'WebP') + ' · ' + size;
+}
+function navigation() {
+  const scene = scenes[current];
+  selector.selectedIndex = current;
+  document.title = label(scene) + '｜店内背景の比較｜水煙前線';
+  get('counter').textContent = two(current+1) + ' / ' + two(scenes.length);
+  get('title').textContent = scene.shop;
+  get('detail').textContent = scene.detail;
+  get('id').textContent = scene.id;
+  setFile('webp',scene.webp,scene.id);
+  setFile('blend',scene.blend,scene.id);
+  get('thumbs').replaceChildren();
+  const start = Math.max(0,Math.min(scenes.length-5,current-2));
+  scenes.slice(start,start+5).forEach((s,k) => {
+    if (!s.webp) return;
+    const button = document.createElement('button');
+    const image = new Image();
+    image.alt = button.title = label(s);
+    image.loading = 'lazy';
+    image.src = s.webp.file;
+    button.setAttribute('aria-current',String(start+k === current));
+    button.append(image);
+    button.onclick = () => show(start+k,mode);
+    get('thumbs').append(button);
+  });
+}
+function show(index,tab) {
+  const n = (index+scenes.length)%scenes.length;
+  if (n !== current) {
+    current = n;
+    navigation();
+  }
+  mode = (tab+tabs.length)%tabs.length;
+  const scene = scenes[current], game = mode < 2;
+  tabs.forEach((button,i) => {
+    button.setAttribute('aria-selected',String(i===mode));
+    button.tabIndex = i===mode ? 0 : -1;
+  });
+  panel.setAttribute('aria-labelledby',tabs[mode].id);
+  const size = scene.frame ? '　' + scene.frame.join(' × ') + ' px' : '';
+  get('guide').textContent = mode === 3 ? '彩色前の Blender モデル' :
+    '左　旧アニメ版　／　右　Blender 試作' + (game ? '' : size);
+  jump.hidden = !game;
+  jump.disabled = true;
+  panel.replaceChildren();
+  const files = scene.screens[mode];
+  files.forEach((file,i) => {
+    const a = document.createElement('a');
+    a.href = file;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    const img = new Image();
+    img.alt = label(scene) + '　' + tabs[mode].textContent + (game ?
+      files.length === 1 ? '　背景と立ち絵の比較' : i ? '　立ち絵の比較' : '　背景の比較' : '');
+    img.onload = () => {
+      if (img.isConnected && game && panel.querySelectorAll('img').length === files.length &&
+          Array.from(panel.querySelectorAll('img')).every(el => el.naturalHeight > 0)) {
+        jump.disabled = false;
+        updateJump();
+      }
+    };
+    img.onerror = () => {
+      a.className = 'error';
+      a.textContent = '画像が見つかりません。ZIP をフォルダごと展開してください。 ' + file;
+    };
+    a.append(img);
+    panel.append(a);
+    img.src = file;
+  });
+  window.scrollTo(0,0);
+  updateJump();
+  const hash = '#' + scene.id + '/' + tabs[mode].id;
+  if (location.hash !== hash) {
+    try { history.replaceState(null,'',hash); }
+    catch { location.replace(hash); }
+  }
+}
+function fromHash() {
+  const [id,tab] = location.hash.slice(1).split('/');
+  show(Math.max(0,scenes.findIndex(s => s.id === id)), Math.max(0,tabs.findIndex(t => t.id === tab)));
+}
+function secondTop() {
+  const [a,b] = panel.children;
+  if (b) return b.getBoundingClientRect().top;
+  const img = a.querySelector('img');
+  // review.py stacks a second label (40 px), full game screenshot, then 14 px margin.
+  const bottom = (mode===0 ? 844 : 568) + 54;
+  return img.getBoundingClientRect().bottom - bottom * img.clientHeight / img.naturalHeight;
+}
+function updateJump() {
+  if (jump.hidden) return;
+  const up = !jump.disabled && secondTop() < toolbar.offsetHeight + (innerHeight - toolbar.offsetHeight)*.42 &&
+    panel.getBoundingClientRect().top < toolbar.offsetHeight - 35;
+  if (jump.classList.contains('up') !== up) {
+    jump.classList.toggle('up',up);
+    jump.firstElementChild.textContent = up ? '背景へ' : '立ち絵へ';
+  }
+}
+jump.onclick = () => window.scrollTo(0,jump.classList.contains('up') ? 0 : scrollY + secondTop() - toolbar.offsetHeight - 6);
+get('prev').onclick = () => show(current-1,mode);
+get('next').onclick = () => show(current+1,mode);
+selector.onchange = () => show(selector.selectedIndex,mode);
+tabs.forEach((button,i) => button.onclick = event => {
+  show(current,i);
+  // After a pointer selection, arrow keys keep browsing scenes. With keyboard
+  // focus inside this tab list, the arrow keys instead move between its tabs.
+  if (event.detail) button.blur();
+});
+window.addEventListener('scroll',updateJump,{passive:true});
+window.addEventListener('resize',updateJump);
+window.addEventListener('hashchange',fromHash);
+document.addEventListener('keydown',e => {
+  if (e.altKey || e.ctrlKey || e.shiftKey || e.metaKey || e.target === selector) return;
+  const direction = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+  if (direction) {
+    e.preventDefault();
+    if (tabs.includes(e.target)) { show(current,mode+direction); tabs[mode].focus(); }
+    else show(current+direction,mode);
+  } else if (['Home','End'].includes(e.key) && tabs.includes(e.target)) {
+    e.preventDefault();
+    show(current,e.key === 'Home' ? 0 : tabs.length-1);
+    tabs[mode].focus();
+  } else if (/^[1-4]$/.test(e.key)) {
+    show(current,Number(e.key)-1);
+    if (tabs.includes(e.target)) tabs[mode].focus();
+  }
+});
+fromHash();
+</script>
+</body>
+</html>

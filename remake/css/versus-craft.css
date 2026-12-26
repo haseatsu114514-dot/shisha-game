@@ -10,6 +10,8 @@
 @container vtshell (max-aspect-ratio: 39 / 80) {
   .vtc[data-step="mix"] { --cp: calc(39 * var(--u)); }
 }
+/* 13〜15箱は5列3段。味を絞っている間も棚の高さを保ち、タブの位置を動かさない。 */
+.vtc[data-step="mix"]:has(.vtc-leaf:nth-child(13)) { --cp: calc(42 * var(--u)); }
 .vtc[data-step="mix"] .vtc-scale {
   left: 44%;
   bottom: calc(var(--scale-bottom) - var(--coach-gap) - var(--band));
@@ -133,7 +135,6 @@
 }
 .vtc[data-step="mix"] .vtc-leaf-tags i { width: var(--tag); height: var(--tag); }
 .vtc[data-step="mix"] .vtc-leaf-name { grid-column: 1 / -1; grid-row: 3; line-height: 1.28; letter-spacing: -.045em; }
-.vtc-leaf-name span { display: inline-block; white-space: nowrap; }
 .vtc[data-step="mix"] .vtc-leaves:not(:has(.vtc-leaf:nth-child(7 of :not([hidden])))) .vtc-leaf {
   font-size: calc(1.47 * var(--u));
   padding-inline: 3px;
@@ -199,6 +200,45 @@
 }
 .vtc[data-step="mix"] .vtc-mix-ok:disabled { background: #2e2935; color: #e2dbe8; border-color: #675b70; }
 
+.vtc-mix-selected .fr-package { display: none; }
+/* 機種によっては左右の44pxボタンを確保すると商品名に60pxしか残らない。
+   メーカー・商品・系統を棚幅で一行にし、選択を変えても棚と操作段を動かさない。 */
+@media (max-width: 375px), (max-height: 700px) {
+  .vtc[data-step="mix"] { --cp: calc(39 * var(--u)); }
+  :root[data-vs-size="normal"] .vtc[data-step="mix"] { --cp: calc(42 * var(--u)); }
+  .vtc[data-step="mix"] .vtc-mix-footer {
+    grid-template-columns: auto 1fr auto 1.35fr;
+    gap: 3px 6px;
+    & .vtc-mix-selected { display: contents; }
+    & .vtc-vs-flavor {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: .5em;
+      padding: 2px 4px;
+      background: #352147;
+      font-size: 14px;
+    }
+    & :is(.vtc-vs-maker, .vtc-vs-tastes) { font-size: 13px; }
+    & .vtc-vs-tastes { margin-left: auto; }
+    & .vtc-mix-selected > b {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .4em;
+      font-size: 20px;
+    }
+    & .fr-package {
+      display: grid;
+      place-items: center;
+      width: calc(4.8 * var(--u));
+      height: calc(.84 * var(--mix-key));
+      container-type: size;
+    }
+    & .vtc-packet { height: min(100cqh, 100cqw * var(--packet-h)); }
+  }
+}
+
 /* 箱を二段の棚に並べ、選んだ商品だけを前に出す。 */
 .vtc-mix-shelf {
   position: relative;
@@ -218,6 +258,11 @@
 .vtc-mix-shelf .vtc-leaves {
   padding-block: 0 4px;
   background: linear-gradient(#a67246,#422b18) center calc(50% - 2px) / 100% 2px no-repeat;
+}
+.vtc-mix-shelf .vtc-leaves:has(.vtc-leaf:nth-child(13 of :not([hidden]))) {
+  --vs-columns: 5;
+  background: linear-gradient(#a67246,#422b18) center 33% / 100% 2px no-repeat,
+              linear-gradient(#a67246,#422b18) center 66% / 100% 2px no-repeat;
 }
 .vtc-mix-shelf .vtc-leaves:not(:has(.vtc-leaf:nth-child(5 of :not([hidden])))) {
   background: none;
@@ -1323,3 +1368,10 @@
 @keyframes vs-part-word { from { opacity: 0; transform: scale(1.7); } }
 @keyframes vs-part-now { from { scale: 1; background: #2a1744; } }
 @keyframes vs-part-out { to { transform: translateX(-105%); } }
+
+/* 6種とも絞り込みの外なら、内訳で選択中の葉の「−」から枠を空ける。 */
+.vtc[data-step="mix"] .vtc-mix-controls.at-limit .vtc-mix-selected button:nth-child(2):enabled {
+  background: #ffdf70;
+  border-color: #fff3ba;
+  color: #341046;
+}

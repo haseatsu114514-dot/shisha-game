@@ -70,7 +70,7 @@ export async function runChapterFourCraft({ isCurrent, menuButton }) {
     save();
   }
   while (live() && !p.result) {
-    playBgm("bgm_tournament_craft");
+    playBgm("bgm_tournament_craft", { continueCraft: true });
     // 制作中の掛け合い（#2031）。工程の前に一度だけ読み、既読は制作保存に残す（再挑戦では最初から）。
     // 作り始める直前（開始前）と吸い出しの前（審査員への提供開始）の掛け合い（#3060）。
     // 吸い出しの前は、4人の心の声（interlude_pull。#3097 第2弾）の後に提供の掛け合い。

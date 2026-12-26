@@ -25,7 +25,7 @@ const module = new vm.SourceTextModule(source, { context, identifier: new URL(".
 const cues = await import("../js/trpg/audio-cues.js");
 await module.link(specifier => {
   const exports = specifier.endsWith("state.js") ? { config }
-    : specifier.endsWith("core/audio.js") ? { playBgm: key => { played.push(key); current = key; }, currentBgm: () => current }
+    : specifier.endsWith("core/audio.js") ? { playBgm: key => { played.push(key); current = key; }, currentBgm: () => current, silenceBgm: () => () => {}, stopBgm: () => { current = null; } }
     : { ...cues };
   return new vm.SyntheticModule(Object.keys(exports), function () { for (const [k, v] of Object.entries(exports)) this.setExport(k, v); }, { context });
 });

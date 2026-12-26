@@ -1,0 +1,1182 @@
+{
+  "issues": [
+    {
+      "type": "設定",
+      "box": [
+        173,
+        1015,
+        851,
+        354
+      ],
+      "title": "つむぎが向かいの椅子に座って見える",
+      "detail": "手前の机の向こうで膝を曲げ、画面右には背もたれがある。直前の地の文では、帰り支度中のはじめの席の「すぐ横」に立ち、そのまま画面を向ける（1056〜1085行）。",
+      "method": "部分修正",
+      "plan": "顔と両手、端末の位置を保ち、腰下のスカートを縦に落とす。椅子の背を外して机の角を片側に寄せると、席の横に立つ姿に読める。",
+      "still": "cg_ch1_tsumugi_heart_art",
+      "screen": "cg_ch1_tsumugi_heart_art",
+      "source": "art",
+      "id": "S117"
+    },
+    {
+      "type": "設定",
+      "box": [
+        0,
+        142,
+        337,
+        399
+      ],
+      "title": "つむぎの背後の窓が青いぼかしに埋もれる",
+      "detail": "左奥に青い帯はあるが、ランプの下に窓枠や外の灯りが読み取れない。この絵は「背景は窓にしたい」という指定が残っている（オーナー要望 STS03）。端末内の窓は見えている。",
+      "method": "部分修正",
+      "plan": "人物と端末の外側、左奥にだけ夜のtonariの木の窓枠と向かいの建物の灯りを薄く足す。2階らしい高さを示し、今のぼかしを保つ。",
+      "still": "cg_ch1_tsumugi_heart_art",
+      "screen": "cg_ch1_tsumugi_heart_art",
+      "source": "art",
+      "id": "S118"
+    },
+    {
+      "type": "設定",
+      "box": [
+        233,
+        826,
+        102,
+        101
+      ],
+      "title": "窓辺の猫が起きて両前足を揃えている",
+      "detail": "端末の絵では目を開いた猫が窓際に座っている。同じ絵を説明する1170行では「片方の前足だけ、顔の下に隠して」眠っている。",
+      "method": "部分修正",
+      "plan": "端末の窓際だけで姿勢を丸め、目を閉じて片方の前足を顎の下に隠す。猫の毛色と場所は維持できる。",
+      "still": "cg_ch1_tsumugi_heart_art",
+      "screen": "cg_ch1_tsumugi_heart_art",
+      "source": "art",
+      "id": "S119"
+    },
+    {
+      "type": "設定",
+      "box": [
+        344,
+        769,
+        321,
+        214
+      ],
+      "title": "絵のはじめがシーシャを渡す手が見えない",
+      "detail": "黒い帽子の人影がカウンターに両腕を置き、手元も提供する一台も隠れている。初見では「客にシーシャを出す」姿、既読では「俺の手も、ちゃんとここにある」と同じ絵を指す（1201・1233・1248行）。",
+      "method": "部分修正",
+      "plan": "端末内のはじめの肩から先を伸ばし、客側に差し出す手と一台が並んで読めるようにする。帽子と後ろ姿、端末の外は保てる。",
+      "still": "cg_ch1_tsumugi_heart_art",
+      "screen": "cg_ch1_tsumugi_heart_art",
+      "source": "art",
+      "id": "S120"
+    },
+    {
+      "type": "小物・構造",
+      "box": [
+        145,
+        638,
+        615,
+        427
+      ],
+      "title": "ひびが端末の縁で止まり、煙とつながらない",
+      "detail": "端末の四隅にはひびがあるが、絵の中央の白い煙は無傷の窓を上る。本文は絵を斜めに横切るひびを煙の通り道にしたと明示する（1175・1238・1258行）。",
+      "method": "部分修正",
+      "plan": "角のひびから細い亀裂を絵の中へ斜めに延ばし、煙の一部をその線に沿わせる。端末の外形や支える指を変えずに傷と煙の関係を示せる。",
+      "still": "cg_ch1_tsumugi_heart_art",
+      "screen": "cg_ch1_tsumugi_heart_art",
+      "source": "art",
+      "id": "S121"
+    },
+    {
+      "type": "画風",
+      "box": [
+        193,
+        674,
+        431,
+        203
+      ],
+      "title": "煙の細い線がほどける白い余白がない",
+      "detail": "端末の絵は夜景とランプで上端まで濃く塗られ、煙も太い帯のまま切れる。初見の1223行では細い線が白い余白に溶ける。人物資料439行でも白地と細い墨線がつむぎの作風。",
+      "method": "部分修正",
+      "plan": "端末内の煙の上端に絞って、細い描線がほどけて白地に抜ける余白をつくる。夜景全体を描き直さずにこの特徴を見せられる。",
+      "still": "cg_ch1_tsumugi_heart_art",
+      "screen": "cg_ch1_tsumugi_heart_art",
+      "source": "art",
+      "id": "S122"
+    },
+    {
+      "type": "キャラ",
+      "box": [
+        0,
+        527,
+        547,
+        697
+      ],
+      "title": "十年後のニットが明るいラベンダー色",
+      "detail": "背中から袖まで薄紫のニットが大きく写る。十年後は専用の後ろ姿だが、ラベンダーをローズ系へ移す方針（TSG40）と、現行の赤みの強いプラムの服から色が離れている。フードはない。",
+      "method": "部分修正",
+      "plan": "ニットの地色だけを落ち着いた赤みのプラムに寄せる。大人の髪形、花刺繍、襟、指輪、カウンターの暖色光を保ち、十年後の衣装の形は変えない。",
+      "still": "ending_tonari",
+      "screen": "ending_tonari",
+      "source": "art",
+      "id": "S123"
+    },
+    {
+      "type": "設定",
+      "box": [
+        392,
+        542,
+        247,
+        169
+      ],
+      "title": "紙の猫に葉の枝と煙の尾が残っている",
+      "detail": "カウンターのスケッチでは猫の頭から枝葉が伸び、尾の先から煙が続く。人物資料439・464行で、葉の耳や煙の尾を外し、記憶にある飼い猫の姿で描く設定に変わっている。",
+      "method": "部分修正",
+      "plan": "紙の中だけで頭上の枝と尾の先の煙を外し、毛並みのある普通の尾に整える。眠る姿と鉛筆線、紙を押さえる手は残せる。",
+      "still": "ending_tonari",
+      "screen": "ending_tonari",
+      "source": "art",
+      "id": "S124"
+    },
+    {
+      "type": "キャラ",
+      "box": [
+        36,
+        791,
+        274,
+        489
+      ],
+      "title": "個展の後ろ姿にもラベンダー色の服が残る",
+      "detail": "画面左下の花刺繍のニットとスカートが明るい紫と濃い紫の組み合わせ。十年後の店内と同じ後ろ姿で、ラベンダーをローズ系へ移す方針（TSG40）と現行の赤みの強いプラム、紺の配色から離れている。",
+      "method": "部分修正",
+      "plan": "額の中のS098とは別に、ニットの地色を赤みのプラム、スカートを紺に寄せる。後ろ姿、白い襟、花刺繍、筆、会場の明るさを保ち、色だけで合わせられる。",
+      "still": "ending_gallery",
+      "screen": "ending_gallery",
+      "source": "art",
+      "id": "S125"
+    },
+    {
+      "box": [
+        485,
+        0,
+        505,
+        280
+      ],
+      "title": "上のランプが大きな色の塊に見える",
+      "detail": "上端の赤や青の照明が完全に溶けている。同じtonariの絵を見せるつむぎのスチルでは、少しぼけてもモザイクの模様まで分かる。",
+      "method": "部分修正",
+      "type": "画風",
+      "plan": "煙は今の半透明を守り、その奥だけに正本の青・赤の吊り灯を薄く入れる。木枠とガラスの色がわずかに分かる程度にすれば、顔に視線を残せる。",
+      "still": "cg_oneesan_first_smoke",
+      "screen": "cg_oneesan_first_smoke",
+      "source": "art",
+      "id": "S126"
+    },
+    {
+      "box": [
+        650,
+        9,
+        359,
+        348
+      ],
+      "title": "スミの背後の灯りが単色の丸になっている",
+      "detail": "棚の辺りが一様にぼけて、赤や緑の光だけが浮かぶ。暖かい木目と多色ガラスの灯りが同居するtonariの背景との差が大きい。",
+      "method": "部分修正",
+      "type": "画風",
+      "plan": "顔と瓶の位置を固定し、背後の一灯を正本の鎖とガラスの模様がかすかに見える描き方に寄せる。上隅だけでも店が伝わる。",
+      "still": "cg_ch1_sumi_training",
+      "screen": "cg_ch1_sumi_training",
+      "source": "art",
+      "id": "S127"
+    },
+    {
+      "box": [
+        840,
+        548,
+        184,
+        467
+      ],
+      "title": "撮影する席だけ背もたれがピンク一色",
+      "detail": "通常の窓際の長椅子と、ひよりが休む席や水煙VSで見えるソファはミント色のボタン留め。ここでは画面を横断する背もたれがピンク色の縦割りになっている。",
+      "method": "部分修正",
+      "type": "設定",
+      "plan": "みんとの輪郭を保ち、背もたれを淡いミント色の菱形ボタン留めにする。ピンクはクッションに少量残せば配色を保てる。",
+      "still": "cg_minto_cheki",
+      "screen": "cg_minto_cheki",
+      "source": "art",
+      "id": "S128"
+    },
+    {
+      "box": [
+        0,
+        0,
+        239,
+        342
+      ],
+      "title": "チェキの奥のランプが輪郭のない丸に見える",
+      "detail": "くっきりした前景に対し、奥は花形の灯具もアーチも読めないほど一様にぼけている。ひよりと過ごす同じ店のカットより距離感がつかみにくい。",
+      "method": "部分修正",
+      "type": "画風",
+      "plan": "左上に花の縁を持つ小さなランプ、奥にミント色の枠の形を薄く出す。顔の近景なので細かい陳列は不要。",
+      "still": "cg_minto_cheki",
+      "screen": "cg_minto_cheki",
+      "source": "art",
+      "id": "S129"
+    },
+    {
+      "box": [
+        0,
+        542,
+        200,
+        692
+      ],
+      "title": "ソファのヒョウ柄がなくなっている",
+      "detail": "閉店後の店内と同じソファに座るカット。縁以外の背面・座面まで無地の赤で、同店の白クマの山のカットとの違いが目立つ。",
+      "method": "部分修正",
+      "type": "設定",
+      "plan": "輪郭、人物とグミを保ち、座面と背の内側だけ正本どおり少し暗いピンクのヒョウ柄にする。奥は暗くぼかしたままでよい。",
+      "still": "cg_ch2_ageha_white_bear",
+      "screen": "cg_ch2_ageha_white_bear",
+      "source": "art",
+      "id": "S130"
+    },
+    {
+      "box": [
+        0,
+        1054,
+        1024,
+        302
+      ],
+      "title": "離れていた対戦卓が一続きになる",
+      "detail": "直前の研究室背景では独立した木の机が間を空けて二つ並ぶ。スチルでは二台の台と秤が一枚の天板に乗り、中央の通路と内側の脚が消える。",
+      "method": "部分修正",
+      "type": "設定",
+      "plan": "人物や秤に触れず、台の間の狭い帯だけ天板を二つに分けて内側の脚を描き、背景からカメラが寄ったように合わせる。",
+      "still": "cg_ch5_shisha_9000",
+      "screen": "cg_ch5_shisha_9000",
+      "source": "art",
+      "id": "S131"
+    },
+    {
+      "box": [
+        595,
+        0,
+        429,
+        384
+      ],
+      "title": "グラスを伏せるスミの後ろが全面的な玉ぼけ",
+      "detail": "頭の左右に大きな赤・緑・青の色面があり、棚や窓の線がまったく見えない。引き継ぎの夜と同じ店のカウンター越しにもかかわらず、背景の描き方が大きく変わる。",
+      "method": "部分修正",
+      "type": "画風",
+      "plan": "背後に木枠と丸いモザイク灯の輪郭だけを戻し、細部を弱くぼかす。グラスと手元を最も鮮明に保つ。",
+      "still": "cg_ending_tonari_night",
+      "screen": "cg_ending_tonari_night",
+      "source": "art",
+      "id": "S132"
+    },
+    {
+      "box": [
+        0,
+        1133,
+        459,
+        403
+      ],
+      "title": "鉄の煙の角卓が丸い木卓になっている",
+      "detail": "本編は金属感の強い四角い卓が黒いソファの前に並ぶが、紅茶のカットは手前が大きな丸い茶色の木卓になる。",
+      "method": "部分修正",
+      "type": "設定",
+      "plan": "グラスと手の位置、影を保ち、卓の手前と奥の縁を直線にして低彩度の金属色に合わせる。",
+      "still": "cg_ch3_volk_jam",
+      "screen": "cg_ch3_volk_jam",
+      "source": "art",
+      "id": "S133"
+    },
+    {
+      "box": [
+        715,
+        946,
+        309,
+        504
+      ],
+      "title": "木枠のソファが丸い総革張りに見える",
+      "detail": "右下の肘掛け全体が丸く光る濃い緑の革。背もたれにも縦の深い縫い目が並ぶ。tonariの席は四角い木の肘掛けとオリーブの張り地で、焦げ跡を押さえる場面とも形が違う。",
+      "method": "部分修正",
+      "type": "設定",
+      "plan": "スミの姿勢と腕を残して、右下に角形の木枠を通し、背もたれは光沢を弱めた布の面にする。肘掛けと背だけで店の席に合わせられる。",
+      "still": "cg_bond_sumi",
+      "screen": "cg_bond_sumi",
+      "source": "art",
+      "id": "S134"
+    },
+    {
+      "box": [
+        659,
+        0,
+        360,
+        246
+      ],
+      "title": "なるとはじめの背後が青灰色の厚い幕",
+      "detail": "二人を頭上から見下ろす画面では、カウンターの代わりに上端に灰色の幕、下端に無地の床が写る。暖色の瓶棚と木の長いカウンターがある店とのつながりが弱い。",
+      "method": "部分修正",
+      "type": "設定",
+      "plan": "背景を大きく見せなくても、二人の拳のすぐ下に木の天板を少し入れ、上端に薄くぼかした琥珀色の瓶棚を置けば場所を示せる。",
+      "still": "cg_bond_naru",
+      "screen": "cg_bond_naru",
+      "source": "art",
+      "id": "S135"
+    },
+    {
+      "box": [
+        404,
+        0,
+        613,
+        228
+      ],
+      "title": "座面の柄が頭上の壁になっている",
+      "detail": "ハートの壁飾りの後ろに橙色のヒョウ柄が見える。正本はピンクのタイル壁で、ヒョウ柄はソファの張地。",
+      "method": "部分修正",
+      "type": "設定",
+      "plan": "上端の柄だけをピンクのタイルの色にしてぼかす。飾りや衣装の柄は残す。",
+      "still": "cg_bond_ageha",
+      "screen": "cg_bond_ageha",
+      "source": "art",
+      "id": "S136"
+    },
+    {
+      "box": [
+        0,
+        1087,
+        603,
+        294
+      ],
+      "title": "路地裏のカフェの木卓が丸くなっている",
+      "detail": "店内背景では分厚い四角の天板と四角い編み座の椅子が並ぶ。スチルは大きな丸卓で、左下も木製の丸い椅子。",
+      "method": "部分修正",
+      "type": "設定",
+      "plan": "壺と手元の位置を保ち天板の縁を角に合わせる。左端の座面も四角い編み座の一部に寄せれば、背景は現状のぼけで足りる。",
+      "still": "cg_bond_sheikh",
+      "screen": "cg_bond_sheikh",
+      "source": "art",
+      "id": "S137"
+    },
+    {
+      "box": [
+        710,
+        0,
+        314,
+        360
+      ],
+      "title": "ひよりの横で青い光が大きく浮く",
+      "detail": "上端の青と赤の照明が輪郭のない発光面になっており、同じ店のつむぎのカットと背景の鮮明さが大きく違う。",
+      "method": "部分修正",
+      "type": "画風",
+      "plan": "ポニーテール、鞄と手前の小物を保持し、上隅の色ガラスと背後の木枠だけをぼかし気味に描く。カウンターの距離を示しやすい。",
+      "still": "cg_bond_hiyori",
+      "screen": "cg_bond_hiyori",
+      "source": "art",
+      "id": "S138"
+    },
+    {
+      "box": [
+        0,
+        0,
+        570,
+        33
+      ],
+      "title": "夜の窓の上端に細い明るい筋が残る",
+      "detail": "暗い背景の最上段に、窓や壁を横切る明るい灰色の線が約2px幅で続く。下端にも同様に色が浮いている。",
+      "method": "部分修正",
+      "type": "構図・品質",
+      "plan": "人物と机の画角を変えず、端の数ピクセルだけ近接する色になじませる。",
+      "still": "cg_rio_lover_desk",
+      "screen": "cg_rio_lover_desk",
+      "source": "art",
+      "id": "S139"
+    },
+    {
+      "box": [
+        0,
+        1180,
+        311,
+        356
+      ],
+      "title": "カフェの白い大理石卓が木目になっている",
+      "detail": "店内の客席は白い石目の丸卓で統一されているが、スチルでは手前を占める天板が茶色の木目。",
+      "method": "部分修正",
+      "type": "設定",
+      "plan": "食器・人物・手を保って天板のみ明るい石目へ。画面端の壁画も彩度を少し下げれば、背景を足さず店の雰囲気に寄せられる。",
+      "still": "cg_ageha_lover_aan",
+      "screen": "cg_ageha_lover_aan",
+      "source": "art",
+      "id": "S140"
+    },
+    {
+      "box": [
+        0,
+        0,
+        212,
+        765
+      ],
+      "title": "階段の反対側が丸卓の席から陳列棚に変わる",
+      "detail": "窓の右に階段がくる画角では、左は黄緑の長椅子と丸卓。スチルは背の高い棚に長い木製カウンターとスツールが並び、逆側の壁が店の作業場に見える。",
+      "method": "部分修正",
+      "type": "設定",
+      "plan": "左奥の高い棚を壁灯の下の青灰の壁と長椅子に置き換え、窓と階段を残して柔らかくぼかす。台のホースは別の選別項目で扱う。",
+      "still": "cg_mashiro_tea_epilogue",
+      "screen": "cg_mashiro_tea_epilogue",
+      "source": "art",
+      "id": "S141"
+    },
+    {
+      "box": [
+        0,
+        18,
+        276,
+        437
+      ],
+      "title": "閉店後の星形照明と機械が明るい",
+      "detail": "本編の閉店後背景では星の照明は消え、左奥は暗いカーテンの撮影ブース。スチルでは白いクマの入った光るガラス扉と明るい星が目立つ。",
+      "method": "部分修正",
+      "type": "設定",
+      "plan": "左の機械を暗い幕と光る縁だけで示し、星と棚の光量を抑えて人物を際立たせる。クマとソファはそのまま。",
+      "still": "cg_ageha_lover_lv3b",
+      "screen": "cg_ageha_lover_lv3b",
+      "source": "art",
+      "id": "S142"
+    },
+    {
+      "box": [
+        0,
+        210,
+        302,
+        653
+      ],
+      "title": "投げる位置と的の間にソファとテーブルがある",
+      "detail": "正本の斧投げレーンは家具がなく、横の見学席は金網で区切られている。構える二人はソファの前で、テーブルの先に投擲線と的が見えている。",
+      "method": "部分修正",
+      "type": "設定",
+      "plan": "手前のソファと卓は画角から外し、左右の網と木の床が的まで続くようにする。構えと的自体は別の選別項目に従う。",
+      "still": "cg_hiyori_lover_lv2b",
+      "screen": "cg_hiyori_lover_lv2b",
+      "source": "art",
+      "id": "S143"
+    },
+    {
+      "box": [
+        7,
+        0,
+        234,
+        637
+      ],
+      "title": "ましろの足元から地上の歩道が続く",
+      "detail": "鉢植えが並ぶ舗装路がそのまま戸のすぐ外まで続く。tonariは2階の角部屋で、1階は別の店と階段口（内装方針MSV06、STS04）。",
+      "method": "部分修正",
+      "type": "設定",
+      "plan": "扉と人物の縁を保ち、開口からのぞく路面だけを2階の踊り場と階下へ向かう手すりに替える。奥は昼の逆光で軽くぼかす。",
+      "still": "cg_ch5_mashiro_tea_visit",
+      "screen": "cg_ch5_mashiro_tea_visit",
+      "source": "art",
+      "id": "S144"
+    },
+    {
+      "box": [
+        40,
+        227,
+        249,
+        368
+      ],
+      "title": "ソファの奥に地上の店のシャッターが接している",
+      "detail": "左の窓のすぐ向こうに街路灯で照らされた金属シャッターがあり、横の2階の手すりや夜景と高さが合わない。内装方針STS04でもこの窓が対象。",
+      "method": "部分修正",
+      "type": "設定",
+      "plan": "左の木枠を保ち、シャッターを短い手すりと対面の建物の上階に替える。室内の暗さを残し、外の窓灯りはぼかす。",
+      "still": "cg_ch2_taste_distant",
+      "screen": "cg_ch2_taste_distant",
+      "source": "art",
+      "id": "S145"
+    },
+    {
+      "box": [
+        118,
+        95,
+        203,
+        416
+      ],
+      "title": "引き継ぎの夜の戸がシャッター前の路面に直結する",
+      "detail": "左手奥の戸から、向かいのシャッターと平らな舗装路が見える。2階のtonariを1階に見せる構図で、台本からもシャッターを下ろす描写は削除済み（STS04・05）。",
+      "method": "部分修正",
+      "type": "設定",
+      "plan": "戸の内側に見える部分だけを、手すりのある薄暗い2階の踊り場と向かいの上階にする。レジと手前の引き出しは保てる。",
+      "still": "cg_ch5_shop_handoff_notebook",
+      "screen": "cg_ch5_shop_handoff_notebook",
+      "source": "art",
+      "id": "S146"
+    },
+    {
+      "box": [
+        190,
+        0,
+        530,
+        430
+      ],
+      "title": "雨粒とショーケースの奥行きが写真に近い",
+      "detail": "窓の雨粒がひとつずつガラスのように屈折し、向かいの店の照明や路面の反射も細密。室内や雨の他カットと比べて写実に寄る。",
+      "method": "部分修正",
+      "type": "画風",
+      "plan": "向かいの緑の庇とケーキの色を残し、雨粒の映り込みと路面の反射を簡略化する。近くの皿を主役にする。",
+      "still": "ending_ayatori",
+      "screen": "ending_ayatori",
+      "source": "art",
+      "id": "S147"
+    },
+    {
+      "box": [
+        294,
+        0,
+        425,
+        429
+      ],
+      "title": "奥の蜂蜜瓶とミルクの反射が写真に近い",
+      "detail": "ガラスの縁や粒々の写り込み、窓の細かな光と影が強く、同じ店のカウンターで水を渡す絵よりも写真に寄っている。",
+      "method": "部分修正",
+      "type": "画風",
+      "plan": "雑誌の切り抜きは維持し、窓と卓上の瓶の反射を大きな色面に整理して奥に軽いぼかしをかける。",
+      "still": "ending_magazine",
+      "screen": "ending_magazine",
+      "source": "art",
+      "id": "S148"
+    },
+    {
+      "still": "cg_bond_sumi",
+      "screen": "cg_bond_sumi",
+      "source": "art",
+      "id": "S149",
+      "type": "小物・構造",
+      "box": [
+        0,
+        817,
+        164,
+        370
+      ],
+      "title": "スミの左の管が水に深く沈んでいる",
+      "detail": "画面の左端で、ガラス瓶の中の管が水面から瓶底にかけてほぼ最後まで伸びている。受け皿の有無とは別の箇所。",
+      "method": "部分修正",
+      "plan": "瓶の形と水面の反射を残し、管の先を瓶の底から高さの44%ほどの位置まで戻す。先端が水面下に少しだけ浸かるよう、水面の位置を合わせる。"
+    },
+    {
+      "still": "cg_ch4_beach_lover_tsumugi",
+      "screen": "compact-cg_ch4_beach_lover_tsumugi",
+      "source": "screen",
+      "id": "S150",
+      "type": "構図・品質",
+      "box": [
+        113,
+        0,
+        207,
+        98
+      ],
+      "title": "小さい縦画面でつむぎの前髪まで見切れる",
+      "detail": "320×568では頭頂がすべて枠外に出て、画面の上端が目のすぐ上に重なる。390×844でも髪の上が切れる。",
+      "method": "部分修正",
+      "plan": "手を重ねた位置と白い紙、夕景を残し、この場面だけ縮尺を少し下げて上に余白を戻す。水着を直すS061とは別に表示で調整できる。",
+      "dimensions": [
+        320,
+        568
+      ]
+    },
+    {
+      "still": "cg_tsumugi_lover_bathpeek",
+      "screen": "compact-cg_tsumugi_lover_bathpeek",
+      "source": "screen",
+      "id": "S151",
+      "type": "構図・品質",
+      "box": [
+        45,
+        294,
+        144,
+        96
+      ],
+      "title": "入浴後の洗濯籠と床が台詞の裏に入る",
+      "detail": "320×568では籠の縁だけが名前の横に残り、布と床が読めない。390×844では籠が少し出るが、床はやはり隠れる。",
+      "method": "部分修正",
+      "plan": "人物とタオルはそのままで、扉、洗濯籠、足元の床が台詞枠の上に入る倍率に調整。染みの色を直すS052とは別に表示だけで対応できる。",
+      "dimensions": [
+        320,
+        568
+      ]
+    },
+    {
+      "still": "cg_hiyori_minto_seat",
+      "screen": "compact-cg_hiyori_minto_seat",
+      "source": "screen",
+      "id": "S152",
+      "type": "構図・品質",
+      "box": [
+        113,
+        0,
+        183,
+        105
+      ],
+      "title": "隣席のみんとの頭頂と片側の髪飾りが枠外に出る",
+      "detail": "320×568ではみんとの頭頂と髪飾りの上側が画面の端で切れ、右の髪飾りはほとんど見えない。390×844では二人の頭の上に余白がある。コースターと手を直す前から同じ位置で切れていた。",
+      "method": "部分修正",
+      "plan": "この場面の小さい縦画面だけ縮尺と上下の位置を整える。二人の顔と頭頂、肩に添えた手とカップが会話欄の上に残るようにする。原画には手を加えない。",
+      "dimensions": [
+        320,
+        568
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "still": "cg_ch1_tsumugi_heart_art",
+      "note": "前開きのリブとボタン、白い丸首、紺のスカートが通常立ち絵と一致。暗いプラム色のカーディガンでフードなし。台本は ch1_tsumugi.json 1056〜1258行。初見・既読とも同じ端末の絵を参照する。",
+      "backgrounds": []
+    },
+    {
+      "still": "cg_tsumugi_confession",
+      "note": "confession.json 332行。裾をつかむ手、ひびの端末、白い丸首、プラムのカーディガン。フードがなく、茶の瞳にも白い反射点はない。",
+      "backgrounds": []
+    },
+    {
+      "still": "cg_ch4_tsumugi_watch",
+      "note": "ch4_morning.json 409行。最後列で白紙を抱える横顔。丸首にプラムのニットでフードはない。瞳の反射点は決勝2枚のみの指定どおり（人物資料426行）。",
+      "backgrounds": []
+    },
+    {
+      "still": "cg_ch4_tsumugi_congrats",
+      "note": "ch4_morning.json 469・539行。正面の笑顔に前開きのニットと白い丸首が見える。決勝後の瞳の反射点は友人・恋人どちらでも残す（人物資料426行）。",
+      "backgrounds": []
+    },
+    {
+      "still": "cg_bond_tsumugi",
+      "note": "ch1_bonds.json 1103行。窓を望むソファの横顔は STS01 採用版。長いリブと前開きのプラムのニット、白い丸首でフードなし。S036は「直さない」。膝、両手、絵や端末の追加は対象外。",
+      "backgrounds": []
+    },
+    {
+      "still": "cg_tsumugi_lover_peek",
+      "note": "lover_events.json 138行。S051は白い折り襟を丸首にする判断。前開きカーディガンにフードはない。顔を隠す黒いスケッチブックは ART61 の指定どおり。",
+      "backgrounds": []
+    },
+    {
+      "still": "cg_tsumugi_lover_bathpeek",
+      "note": "lover_events.json 6288・6292行。入浴後のタオル姿は台本どおり。S052は籠と床の紫の汚れを土に替える判断。本人の服装は対象外。",
+      "backgrounds": []
+    },
+    {
+      "still": "cg_tsumugi_lover_rain",
+      "note": "lover_events.json 497・511・517行。白ブラウスに借りた黒いパーカーを掛ける場面。S053ははじめの前腕、S054は余った袖と肩に掛ける着方。黒いフードは必要で、通常のカーディガンには替えない。",
+      "backgrounds": []
+    },
+    {
+      "still": "cg_ch4_beach_lover_tsumugi",
+      "note": "ch4_beach.json 59・942・946行。S061は白い上着の下の帯状のトップを現行水着の赤紫のフリルと中央の結びに合わせる判断。薄い上着、白紙、重ねた両手は台本どおり。",
+      "backgrounds": []
+    },
+    {
+      "still": "cg_ch5_shuraba_tsumugi",
+      "note": "relationship_conflicts.json 514行。ひびの端末を抱え、プラムの前開きニットに丸首のインナー。打ち上げは非番でエプロンなしと明示（ch5_party.json 76・256行）。バイト立ち絵の胸当ては不要。",
+      "backgrounds": []
+    },
+    {
+      "still": "cg_tsumugi_lover_lv4b",
+      "note": "lover_events.json 6183行。S079ははじめの帽子、S080は頬への距離。つむぎの丸首とプラムのリブ袖、端末、暗い瞳は通常立ち絵に沿う。黒いフードははじめの服。",
+      "backgrounds": []
+    },
+    {
+      "still": "ending_tonari",
+      "note": "ending.json 1588・1728行。STL03で大人のつむぎと明記された後ろ姿。低い位置のひとつ結び、白い襟、花刺繍のニット。フードはなく、顔も出ていない。衣装の形と色、紙の絵を別に確認。",
+      "backgrounds": []
+    },
+    {
+      "still": "ending_gallery",
+      "note": "ending.json 1614・2036行。大人のつむぎが背を向け、顔は隠れる。S098で採用された範囲は額の中の「灯り」と二客のカップ。衣装は別に判断する。",
+      "backgrounds": []
+    },
+    {
+      "still": "cg_oneesan_first_smoke",
+      "note": "窓を左に、オリーブ色の席と柄クッションを手前に置く。昼の背景と画角が合い、煙と顔の輪郭が明瞭。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_tonari_inside_day.webp"
+      ]
+    },
+    {
+      "still": "cg_ch1_sumi_training",
+      "note": "カウンター越し。木の天板と橙色の光が合う。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_tonari_inside_night.webp"
+      ]
+    },
+    {
+      "still": "cg_ch1_tsumugi_heart_art",
+      "note": "窓の青、オリーブ色の椅子、赤と青の色ガラスの形がぼけても読め、端末が一番鮮明な近景。プラム色の前開きカーディガンでフードなし。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_tonari_inside_night.webp"
+      ]
+    },
+    {
+      "still": "cg_minto_cheki",
+      "note": "店内の昼の明るさとみんとの接写の距離は適切。",
+      "backgrounds": [
+        "remake/img/backgrounds/peppermint.webp"
+      ]
+    },
+    {
+      "still": "cg_ch2_kanzaki_id_check",
+      "note": "身分証を受け取る近景。背後に木壁と右の金屏風、手前に黒大理石の卓があり、強めのぼかしにも場所が残る。",
+      "backgrounds": [
+        "assets/backgrounds/bg_ch2_kumicho_entry.webp"
+      ]
+    },
+    {
+      "still": "cg_ch2_sofa_wet_cloth",
+      "note": "座面に寄った低い視点で木の肘掛けとオリーブ色の張り地、奥の三灯が残る。人物から奥へ段階的にぼけている。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_tonari_inside_night.webp"
+      ]
+    },
+    {
+      "still": "cg_ch2_ageha_lesson",
+      "note": "柚ヶ谷店の試煙会。夜の大窓・手前の青緑の席、茶色の卓が読める。三人と台が主役の構図で遠景のぼかしは許容。",
+      "backgrounds": [
+        "assets/backgrounds/bg_yuzugaya_c_station_night.webp"
+      ]
+    },
+    {
+      "still": "cg_ch2_ageha_white_bear",
+      "note": "閉店後。椅子の色と丸い卓は合うが、座席の広く見える部分で張地が異なる。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_ch2_ageha_closed_night.webp"
+      ]
+    },
+    {
+      "still": "cg_mashiro_double_apple",
+      "note": "オリーブ色の背と丸い天板、青い窓と左右の灯りが正本どおり。手元と台に絞った近景。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_mukai_shop.webp"
+      ]
+    },
+    {
+      "still": "cg_ch3_mukai_latte_cat",
+      "note": "正面の窓を青い面にぼかし暖色灯が両側に残る。カウンターを横長に使う芝居に無理はない。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_mukai_shop.webp"
+      ]
+    },
+    {
+      "still": "cg_ch4_festa_welcome",
+      "note": "黄青緑のフラッグ、模様入り丸卓、座面と絨毯の色が一致し、奥の聴衆も自然にぼける。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_dubai_festa.webp"
+      ]
+    },
+    {
+      "still": "cg_ch4_noor_pencil_x",
+      "note": "地図と鉛筆に寄った構図で、黄土色の壁の奥に空が抜ける。客席のぼけも自然。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_dubai_cafe_salim_day.webp"
+      ]
+    },
+    {
+      "still": "cg_ch4_young_sumi_water",
+      "note": "回想の店専用背景なし。木卓越しに水を渡す二人に絞った画角で、奥の暖色灯は暗めの色面。",
+      "backgrounds": []
+    },
+    {
+      "still": "cg_ch5_shisha_9000",
+      "note": "左窓、奥の出入口、右の試料棚と日差しは同じ。中央の対戦卓の形に相違。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_smoke_lab_duel_day.webp"
+      ]
+    },
+    {
+      "still": "cg_ch5_cocreation_notes",
+      "note": "片づけ後、減光した室内。左のモニターと奥の暖色灯以外ほぼ見せないが、手記に焦点を当てる場面として妥当。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_smoke_lab_duel_day.webp"
+      ]
+    },
+    {
+      "still": "cg_ending_tonari_night",
+      "note": "閉店後のカウンター。グラスの反射と天板の暖色は背景に一致。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_tonari_inside_night.webp"
+      ]
+    },
+    {
+      "still": "cg_ch4_master_keys",
+      "note": "当時の店専用背景なし。暖色の灯りと木製のカウンター以外は省略し、鍵の形に視線を集める。",
+      "backgrounds": []
+    },
+    {
+      "still": "cg_ch3_volk_jam",
+      "note": "左の窓、計器の位置と台の輪郭は夜背景に合う。場面限定の布と炭は既出の選別項目。卓に相違。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_volk_shop.webp",
+        "remake/img/backgrounds/bg_volk_shop_day.webp"
+      ]
+    },
+    {
+      "still": "cg_ch4_longlong_pipe",
+      "note": "木と赤い布、暖色の提灯が柔らかい色面に残る。窓が写らない寄りでパイプが主役。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_longlong_shop.webp"
+      ]
+    },
+    {
+      "still": "cg_bond_sumi",
+      "note": "煙と指の寄りで、照明がほどよくぼける。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_tonari_inside_night.webp"
+      ]
+    },
+    {
+      "still": "cg_bond_naru",
+      "note": "第1・5章いずれもカウンターでの会話。S034の作り直しとS035の塗りの調整が既に採用済み。",
+      "backgrounds": [
+        "remake/img/backgrounds/kemurikusa.webp"
+      ]
+    },
+    {
+      "still": "cg_bond_tsumugi",
+      "note": "窓の向きと手すり、壁際のソファ、夜景は2階の店と一致。S036の膝と両手には手を付けない。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_tonari_inside_night.webp"
+      ]
+    },
+    {
+      "still": "cg_bond_rio",
+      "note": "照明レール、工具用の有孔板と左の棚の見え方が合う。陳列品の管は既出。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_fookah_showroom.webp"
+      ]
+    },
+    {
+      "still": "cg_bond_kumicho",
+      "note": "神棚を見上げる角度、左右の肖像と黒い革張りソファ・大理石卓の並びが正本どおり。",
+      "backgrounds": [
+        "assets/backgrounds/bg_ch2_kumicho_entry.webp"
+      ]
+    },
+    {
+      "still": "cg_bond_kuraudo",
+      "note": "手前のCDとテーブルの奥に、赤黒の壁とギター、暖色灯のシルエット。手元主体の画角では十分。",
+      "backgrounds": [
+        "assets/backgrounds/bg_ch2_rei_entry.webp"
+      ]
+    },
+    {
+      "still": "cg_bond_samechan",
+      "note": "本編素材は外観。窓越しの青い背もたれと卓上の暖色灯がスチルにもあり、近景の色と配置は合う。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_shishark.webp"
+      ]
+    },
+    {
+      "still": "cg_bond_ageha",
+      "note": "近景に絞り、ピンクの内装とハートの光が残る。奥のヒョウ柄の位置が本編と異なる。",
+      "backgrounds": [
+        "assets/backgrounds/bg_ch2_ageha_entry.webp"
+      ]
+    },
+    {
+      "still": "cg_bond_ayatori",
+      "note": "近景。木の卓、えんじの席と暖色の灯りが抽象的に残る。帳面の文字は不採用につき別扱い。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_yohaku_shop.webp",
+        "remake/img/backgrounds/bg_yohaku_shop_day.webp"
+      ]
+    },
+    {
+      "still": "cg_bond_steve",
+      "note": "赤いシート、チェッカーの床、暖色の吊り灯がぼかし越しに読める。伝票の棚に焦点が来る。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_steve_shop.webp",
+        "remake/img/backgrounds/bg_steve_shop_day.webp"
+      ]
+    },
+    {
+      "still": "cg_bond_sheikh",
+      "note": "屋敷で始まるが該当カットは路地裏のカフェ。灯りをぼかして手元に寄った角度では天板差が見える。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_dubai_alley_cafe_night.webp"
+      ]
+    },
+    {
+      "still": "cg_bond_hiyori",
+      "note": "カウンター越しで鞄を載せた緑の丸椅子は正本に合う。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_tonari_inside_night.webp"
+      ]
+    },
+    {
+      "still": "cg_bond_mashiro",
+      "note": "閉店後の壁灯と青い夜景をぼかした近景。棚はシルエットだけで間取りの矛盾は見えない。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_mukai_shop.webp"
+      ]
+    },
+    {
+      "still": "cg_bond_noor",
+      "note": "通りに開いた席、左の壁灯と花、木製の椅子、奥の風塔の位置が昼の背景と一致。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_dubai_cafe_salim_day.webp"
+      ]
+    },
+    {
+      "still": "cg_bond_adam",
+      "note": "右奥にある大きな投げ斧の的は既存S046で採用済み。カウンター越しの肩の後ろに深緑の腰壁、暖色のランプか蔦を弱くぼかして見せれば十分。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_eden_shop.webp"
+      ]
+    },
+    {
+      "still": "cg_rio_lover_desk",
+      "note": "夜の事務机。暗い窓際の棚と書類のシルエットは許容。画像の上下端だけに別の明度が出る。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_fookah_showroom.webp"
+      ]
+    },
+    {
+      "still": "cg_hiyori_lover_sento",
+      "note": "本編は浴場を示す。スチルは別室の休憩所で、木組みと暖色灯、湯気越しのぼけに違和感はない。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_yuzugaya_sento.webp"
+      ]
+    },
+    {
+      "still": "cg_ageha_lover_aan",
+      "note": "人物に大きく寄せた構図で奥の額は色面のみに簡略化。手前の卓に相違。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_ageha_cafe_day.webp"
+      ]
+    },
+    {
+      "still": "cg_mashiro_lover_lap",
+      "note": "窓の左の木箱、傾斜した梁、畳と布団の位置が合い、背景も自然にぼけている。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_mukai_attic.webp"
+      ]
+    },
+    {
+      "still": "cg_samechan_lover_cinema",
+      "note": "上映中の光、赤い席と奥側のぼけは本編と整合。人物を見下ろすため壁が画角外。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_rojiura_cinema.webp"
+      ]
+    },
+    {
+      "still": "cg_hiyori_lover_stool",
+      "note": "転んだひよりを受け止める距離。色ガラスのランプ、棚と丸い踏み台は少しぼけても判別できる。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_tonari_inside_night.webp"
+      ]
+    },
+    {
+      "still": "cg_ch5_shuraba_sumi",
+      "note": "腕を組んだスミと伏せた頭に絞る場面。暗い壁と木の天板の縁だけの画角で成立。壁の粒と衣服の陰影は既存S071の範囲。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_tonari_inside_night.webp"
+      ]
+    },
+    {
+      "still": "cg_hiyori_minto_seat",
+      "note": "ランプを暗くした窓際の席。花形の灯り、ハート、レース窓、ミントのソファを同じ形でやや軟らかく見せる。店内とぼけの両方が自然。",
+      "backgrounds": [
+        "remake/img/backgrounds/peppermint.webp"
+      ]
+    },
+    {
+      "still": "cg_mashiro_tea_epilogue",
+      "note": "奥の建物、階段は合う。窓の左の作り付け家具に相違。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_mukai_shop_day.webp"
+      ]
+    },
+    {
+      "still": "cg_ch5_samechan_credits",
+      "note": "赤い座席の色、腕置き、暖色灯は本編どおり。列の問題は既出。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_rojiura_cinema.webp"
+      ]
+    },
+    {
+      "still": "cg_ageha_lover_lv3b",
+      "note": "ヒョウ柄ソファ、クマの棚、ミラーボールが読める程度のぼけ。左の機械と点灯状態は異なる。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_ch2_ageha_closed_night.webp"
+      ]
+    },
+    {
+      "still": "cg_hiyori_lover_lv2b",
+      "note": "照明と木・フェンスは合う。台詞と的のずれは既出。レーンと客席の位置に相違。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_axe_lounge_night.webp",
+        "remake/img/backgrounds/bg_axe_lane.webp"
+      ]
+    },
+    {
+      "still": "cg_samechan_lover_lv3b",
+      "note": "壁の波柄と照明が外観の窓越しの意匠に合う。台詞で新たなソファを入れたと説明があり、張地差は問題視しない。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_shishark.webp"
+      ]
+    },
+    {
+      "still": "cg_mashiro_lover_lv3b",
+      "note": "左の勾配天井、右上の窓と電線、畳の向きが一貫。煎る場面の足元が見える。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_mukai_attic.webp"
+      ]
+    },
+    {
+      "still": "cg_mashiro_lover_lv4b",
+      "note": "背伸びする棚から狭く抜いたアングル。暖色壁灯、灰青の切替壁、窓と椅子が本編と揃う。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_mukai_shop.webp"
+      ]
+    },
+    {
+      "still": "cg_ch5_mashiro_tea_visit",
+      "note": "開店時の明るさと木枠は昼の店に合う。入口を中から見た構図。S088・089の手元から離れた店外だけを検討。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_tonari_inside_day.webp"
+      ]
+    },
+    {
+      "still": "cg_ch2_taste_distant",
+      "note": "オリーブのソファ、木枠、閉店後の暗さは合う。S090の台とは別に左奥を確認。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_tonari_inside_night.webp"
+      ]
+    },
+    {
+      "still": "cg_ch5_shop_handoff_notebook",
+      "note": "木のカウンターと丸椅子、鉢植えは一致。S091の表示調整から独立した左奥の問題。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_tonari_inside_night.webp"
+      ]
+    },
+    {
+      "still": "cg_samechan_epilogue",
+      "note": "青い客席とサメの小物は外観・他の同店カットと一貫。スクリーンの向きは既出。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_shishark.webp"
+      ]
+    },
+    {
+      "still": "cg_rio_epilogue",
+      "note": "左のガラスケース、背後の有孔板と機材の配置、床の反射が同じ店として読める。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_fookah_showroom.webp"
+      ]
+    },
+    {
+      "still": "ending_tonari",
+      "note": "木のカウンター、緑の丸座、高い窓の向かいの建物が合う。塗り直し後の店のため棚の中身までは固定しない。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_tonari_inside_day.webp"
+      ]
+    },
+    {
+      "still": "ending_mint",
+      "note": "花弁状のピンクのランプとミントの内装が本編と合い、後輩の顔も出ない。全国展開した別店舗の可能性もあり椅子の形は許容。",
+      "backgrounds": [
+        "remake/img/backgrounds/peppermint.webp"
+      ]
+    },
+    {
+      "still": "ending_sweets",
+      "note": "新店舗で比較できる本編背景なし。瓶や菓子のある木のカウンター、雨の窓越しの街並みで無理のない画角。",
+      "backgrounds": []
+    },
+    {
+      "still": "ending_kumicho",
+      "note": "独立した三軒には専用背景なし。木棚と湯呑みの寄り。元の店の家具と異なっていてもよい。",
+      "backgrounds": [
+        "assets/backgrounds/bg_ch2_kumicho_entry.webp"
+      ]
+    },
+    {
+      "still": "ending_ayatori",
+      "note": "ケーキ屋を窓越しに見る設定で現店舗との同一性は不明。緑の天板よりも水滴の細かい光沢に注意。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_yohaku_shop_day.webp"
+      ]
+    },
+    {
+      "still": "ending_volk",
+      "note": "左窓と計器で店を示す。十年後の配管を含む壁面は本編との時差を考慮。紅茶の反射は既出。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_volk_shop.webp"
+      ]
+    },
+    {
+      "still": "ending_sheikh",
+      "note": "窓の高さとカウンター、灯りは既出の選別項目。椅子の脚元に床材の違いも残る。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_tonari_inside_night.webp"
+      ]
+    },
+    {
+      "still": "ending_magazine",
+      "note": "木製卓・木棚と左からの光は同店として整合。奥に写る小物の質感が人物のある場面より写実的。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_tonari_inside_day.webp"
+      ]
+    },
+    {
+      "still": "ending_film",
+      "note": "サメ照明と木棚・上映作品のポスターが主で、窓越しに分かる店の意匠と整合。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_shishark.webp"
+      ]
+    },
+    {
+      "still": "ending_mukai",
+      "note": "左の丸卓と長椅子、正面の窓と右奥の階段を正確に残す。店自体を見せるカットのため遠景は軽いぼけでよい。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_mukai_shop.webp"
+      ]
+    },
+    {
+      "still": "victory_naru",
+      "note": "床近くのなるに寄った縦構図。赤茶の地紋と木張りのカウンターの暖色が正本に沿う。近接した壁や床の光沢は自然。",
+      "backgrounds": [
+        "remake/img/backgrounds/kemurikusa.webp"
+      ]
+    },
+    {
+      "still": "victory_ageha",
+      "note": "ハート横の大窓、街路樹と向かいの建物、ピンクのソファの柄は対戦用の昼背景と整合。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_ageha_shop.webp"
+      ]
+    },
+    {
+      "still": "victory_adam",
+      "note": "真上からの視点。赤と金の絨毯、左上にのぞくヘリンボーンの床板が正本の形と一致。人物とほぼ同じ面なので床の模様が読めても自然。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_eden_shop.webp"
+      ]
+    },
+    {
+      "still": "victory_minto",
+      "note": "低い視線で窓の裾、ミントの鋲留め、ハートクッション、斑点床、真鍮脚が一致。人物のすぐ背後の席なので輪郭が残るのも自然。",
+      "backgrounds": [
+        "remake/img/backgrounds/peppermint.webp"
+      ]
+    },
+    {
+      "still": "victory_dr_charcoal",
+      "note": "対戦後。外の街並みと窓の向き、戸棚の木と白の色調、窓枠の影が昼の研究所と一致。",
+      "backgrounds": [
+        "remake/img/backgrounds/bg_smoke_lab.webp",
+        "remake/img/backgrounds/bg_smoke_lab_duel_day.webp"
+      ]
+    }
+  ],
+  "screens": {
+    "compact-cg_ch4_beach_lover_tsumugi": "b8dfb119dc9398e6530a3b663399fdfdf9a373210356288cc835bf4b261400f7",
+    "compact-cg_tsumugi_lover_bathpeek": "55dfcaa3f3eb268fd52606ea1d07b4219986c08092a2adbe612ddf01319c2284",
+    "compact-cg_hiyori_minto_seat": "58aa23f2ae2eed23cbb3999d00f3e5fb77e40b1646714380866a2083d3a41a11"
+  }
+}

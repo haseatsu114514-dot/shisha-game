@@ -724,7 +724,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     if (!resumed && !pictureBookRead && hasPictureBook(scenario)) {
       pictureBook = new AbortController();
       root.dataset.phase = "picturebook";
-      const reading = playPictureBook(root, { scenario, signal: pictureBook.signal });
+      const reading = playPictureBook(root, { scenario, audio, signal: pictureBook.signal });
       warmDialogue(introductions.length ? introductions : opening, 0);
       // 転生では選択済みの役だけを使う。絵本を読む時間に衣装を用意する。
       costumeArt().forEach(images.load);

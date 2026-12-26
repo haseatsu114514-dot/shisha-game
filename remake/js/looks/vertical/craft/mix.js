@@ -12,7 +12,7 @@ import { GENRES } from "./art.js";
 import { heatPreference, MAKER_SPECS, usesCraftEquipment } from "../../../craft/temperature-model.js";
 import { sessionAtBench } from "../../../craft/session.js";
 import { state } from "../../../core/state.js";
-import { masteryLevel } from "../../../core/flavor-mastery.js";
+import { masteryLevel, staffStock } from "../../../core/flavor-mastery.js";
 import { step } from "../../../core/stats.js";
 import { canSeeLeafHeat } from "../../../core/stat-step-tables.js";
 import { growthFeature } from "../../../core/growth-effects.js";
@@ -41,12 +41,12 @@ function packageCrop(id) {
 }
 
 // 判定は本編のまま。決定できないときは、量を足すか、入れ替えるかをスミさんの一言で示す。
-function mixAdvice(rule) {
+function mixAdvice(rule, onboarding) {
   const { flavor, required, exact, singleConflict } = rule;
   const total = Number(rule.total), missing = rule.required ? rule.required - rule.grams : 0;
   if (!total) {
     if (exact) return `${flavor}だけを${exact}g量る`;
-    const weight = `合計${rule.minimum}g${rule.fixed ? "" : "以上"}`;
+    const weight = `合計${rule.minimum}g${rule.fixed || (onboarding && rule.minimum === rule.cap) ? "" : "以上"}`;
     return flavor ? `${flavor}${required}g以上、${weight}` : weight + "で配合を決める";
   }
   if (singleConflict) return "葉を1種類にするか「単体で勝負」を解除";
@@ -78,6 +78,17 @@ function versusSummary(ctrl, spots, ok, { mixLimit, onMixSelection }) {
     target, bar, list,
   ]);
   ctrl.prepend(spots.summary);
+  // 長押しで0gになると「−」が次の葉のボタンに差し替わる。
+  // 離した指の click が同じ位置の別のボタンに来ても、そちらを1g減らさない。
+  let pressed;
+  ctrl.addEventListener("pointerdown", event => { pressed = event.target.closest("button"); }, true);
+  ctrl.addEventListener("click", event => {
+    if (event.detail && pressed && !pressed.isConnected && event.target.closest("button") !== pressed) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    pressed = null;
+  }, true);
   ok.classList.remove("vtc-ok");
   return {
     select(item, selected) {
@@ -172,6 +183,8 @@ export const mixView = {
     const prev = arrow(-1, "前の葉"), next = arrow(1, "次の葉");
     const shelfRow = el("div.vtc-mix-shelf", [prev, shelf, next]);
     function edges() {
+      // VSは全件を段組みで表示する。横送りのために棚を測り直さない。
+      if (summary) return;
       setFlag(prev, "disabled", shelf.scrollLeft < 1);
       setFlag(next, "disabled", shelf.scrollLeft + shelf.clientWidth >= shelf.scrollWidth - 1);
     }
@@ -216,7 +229,7 @@ export const mixView = {
         selected.replaceChildren(item.info, item.minus, item.amount, item.plus);
       }
       summary?.select(item, true);
-      if (!item.tile.hidden) item.tile.scrollIntoView({ block: "nearest", inline: "nearest" });
+      if (!summary && !item.tile.hidden) item.tile.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
     function filter(genre, focus = chosen) {
       selection.genre = genre;
@@ -228,7 +241,7 @@ export const mixView = {
       shelf.style.setProperty("--shelf-columns", Math.max(1, Math.min(visible.length, 3)));
       shelf.toggleAttribute("data-overflow", visible.length > 3);
       prev.hidden = next.hidden = visible.length <= 3;
-      shelf.scrollLeft = 0;
+      if (!summary) shelf.scrollLeft = 0;
       // 6種を使い切って棚が全部グレーでも、内訳にある葉の「−」は操作できるようにする。
       const choices = summary ? visible.filter(item => !item.tile.disabled) : visible;
       if (choices.length) select(choices.includes(focus) ? focus : choices[0]);
@@ -258,7 +271,12 @@ export const mixView = {
         }
         const live = panel?.craftStep;
         if (!live?.rule) return bench.craftHint || "";
-        if (live.disabled) return mixAdvice(live.rule);
+        if (live.disabled) return mixAdvice(live.rule, sessionAtBench(bench)?.onboarding);
+        const session = sessionAtBench(bench);
+        if (session?.staffPractice) {
+          const own = Object.entries(session.mix).reduce((sum, [id, grams]) => sum + Math.max(0, grams - staffStock(state, id)), 0);
+          if (own > 0) return `決定すると私物の葉も合計${own}g使うぞ`;
+        }
         const full = rows.length > 1 && live.rule.total >= live.rule.cap;
         return mixHeatPlan(sessionAtBench(bench)) || (full ? "入れ替えは先に−で減らす" : "このまま決められるぞ");
       },
@@ -307,7 +325,7 @@ export const mixView = {
             const families = leafTastes(id);
             const name = f?.full || row.info.label;
             const label = el("span.vtc-leaf-name", { text: name });
-            if (versus) {
+            if (versus || DB.flavorById[id]?.maker === "onepan") {
               const parts = id === "blueberry" ? ["ブルー", "ベリー"] : id === "chocolate" ? ["チョコ", "レート"] : f?.fullParts;
               if (parts?.length > 1) label.replaceChildren(...parts.map(text => el("span", { text })));
             }
@@ -335,6 +353,8 @@ export const mixView = {
             const minus = control(row.minus, true), plus = control(row.plus, true);
             const grams = el("span"), ratio = el("small");
             const item = { id, families, tile, info, minus, plus, row, badge, amount: el("b", [grams, ratio]), grams, ratio, limit: row.limit };
+            // 小さい画面では商品名と増減操作が別の段になる。量の横にも同じ箱を出す。
+            if (versus) item.amount.prepend(pack.cloneNode(true));
             if (summary) item.summary = summary.add(item, name, pack, () => {
               // 上限で別の系統と入れ替えるときは、次に足す葉の棚を閉じない。
               if (item.tile.hidden && !live.rule.atLimit && live.rule.total < live.rule.cap) filter("", item);
@@ -370,6 +390,8 @@ export const mixView = {
           setText(baseButton, baseSource.label);
           setAttr(baseButton, "aria-pressed", String(swapping));
         }
+        const returnToShelf = summary && chosen?.tile.hidden && !chosen.row.grams;
+        const moveFocus = returnToShelf && document.activeElement === chosen.minus;
         const ratios = rule.fixed && total === cap ? mixPercents(cs.mix) : null;
         for (const item of rows) {
           const amount = `${item.row.grams}g`;
@@ -390,7 +412,11 @@ export const mixView = {
           if (full) holds.get(item.plus).end();
         }
         // 棚外の葉が0gになったら、解禁された棚へ戻す。長押しは上で停止済み。
-        if (summary && chosen?.tile.hidden && !chosen.row.grams) filter(selection.genre);
+        if (returnToShelf) {
+          filter(selection.genre);
+          if (moveFocus) chosen.tile.focus({ preventScroll: true });
+        }
+        if (summary) ctrl.classList.toggle("at-limit", !!rule.atLimit && !!chosen?.tile.hidden);
         for (const { source, button } of extras) {
           setFlag(button, "disabled", !!source.disabled);
           if ("pressed" in source) setAttr(button, "aria-pressed", String(source.pressed));
