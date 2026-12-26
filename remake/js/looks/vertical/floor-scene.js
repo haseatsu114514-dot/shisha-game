@@ -1823,7 +1823,7 @@ export class FloorScene {
         <strong style="--reward-order:0">日当合計 <b>${yen(pay.total)}</b></strong>
         <span style="--reward-order:1">基本給 <b>${yen(pay.base)}</b></span>
         <span style="--reward-order:2">歩合${result.commissionBonus ? `（${floorVenueCommissionPercent(this.venue, result.commissionBonus)}%）` : ""} <b>${yen(pay.commission)}</b></span>
-        ${pay.allowances ? `<span style="--reward-order:3">手当 <b>${yen(pay.allowances)}</b></span>` : ""}
+        ${pay.allowances ? `<span style="--reward-order:3">${pay.apple ? (pay.allowances === pay.apple ? "アップル" : "手当＋アップル") : "手当"} <b>${yen(pay.allowances)}</b></span>` : ""}
       </p>
     </section>`;
   }

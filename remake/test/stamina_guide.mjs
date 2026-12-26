@@ -86,9 +86,11 @@ try {
     s.phase = "tournament";
     assert.equal(use("on_jelly"), false);
     s.phase = "daily";
-    assert(use("on_jelly")); assert.equal(s.stamina, 35);
+    assert(use("on_jelly")); assert.equal(s.stamina, 85);
     assert.equal(use("on_jelly"), false);
-    assert(use("gold_jelly")); assert.equal(s.stamina, 75);
+    s.stamina = 0;
+    assert(use("gold_jelly")); assert.equal(s.stamina, 100);
+    s.stamina = 75;
     assert(use("sugoi_ramune")); assert.equal(s.stamina, 100);
     assert.equal(use("sugoi_ramune"), false);
     assert.deepEqual(s.ramuneStock, { sugoi_ramune: 1 });
@@ -100,12 +102,12 @@ try {
   });
 
   await check("最後の1個の効果を保持。同系統の上書きと赤ゲージの提案はしない", async () => {
-    const s = fresh({ tutorial: true, stock: { heart_gum: 1, triple_gum: 1, chai: 1, super_chai: 1, gold_jelly: 1 } });
+    const s = fresh({ tutorial: true, stock: { heart_gum: 1, triple_gum: 1, chai: 1, super_chai: 1, gold_jelly: 1, okyuryo_apple: 1, okyuryo_double_apple: 1 } });
     assert.equal(guide.needsLowStaminaPrompt(), false);
-    for (const item of CONSUMABLES.filter(i => i.kind)) assert.equal(useConsumable(item), item.bonus === 10);
+    for (const item of CONSUMABLES.filter(i => i.kind)) assert.equal(useConsumable(item), ["heart_gum", "chai", "okyuryo_apple"].includes(item.id));
     core.save(); const loaded = core.load();
-    assert.deepEqual(loaded.ramuneStock, { triple_gum: 1, super_chai: 1, gold_jelly: 1 });
-    assert.deepEqual(activeConsumables(loaded).map(i => i.id), ["heart_gum", "chai"]);
+    assert.deepEqual(loaded.ramuneStock, { triple_gum: 1, super_chai: 1, gold_jelly: 1, okyuryo_double_apple: 1 });
+    assert.deepEqual(activeConsumables(loaded).map(i => [i.id, i.remaining]), [["heart_gum", 2], ["chai", 2], ["okyuryo_apple", 2]]);
   });
 
   await check("red boundary, acknowledgement once, and no resource change", async () => {
@@ -152,7 +154,7 @@ try {
     assert.deepEqual(resources(), before);
   });
 
-  for (const [id, expected] of [["sugoi_ramune", 60], ["totemo_sugoi_ramune", 100]]) {
+  for (const [id, expected] of [["sugoi_ramune", 35], ["totemo_sugoi_ramune", 60]]) {
     await check(`${id} recovers the exact amount and consumes one item`, async () => {
       const s = fresh({ tutorial: true, stock: { sugoi_ramune: 2, totemo_sugoi_ramune: 2 } }), before = resources();
       const task = guide.showLowStamina(), offer = await nextDialog();
