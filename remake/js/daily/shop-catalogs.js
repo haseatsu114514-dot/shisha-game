@@ -20,7 +20,9 @@ export const TOKYO_FLAVORS = ["spring_water", "black_tea", "nightside_blast_mint
   // エキストラ募集の推しフレーバー（AIU34）
   "geki_mint", "blue_haven",
   // リラックスの葉を各章に置く（AIU38）
-  "flower_mix"];
+  "flower_mix",
+  // ONE PAN「BANGBANG」
+  "midsummer", "blue_guava", "final_free"];
 export const TOKYO_SHOP_NAME = "Dr.fookah 東京店";
 // ナイトサイドの正式品（ヴォルクの店の葉）。第3章は、mukaiの配達で「鉄の煙」へ届けた後（DAY2）から東京店に並ぶ（#1657）。
 // 配達の既読フラグが無い旧保存でも、DAY2の場面（ch3_mukai_intro＝東京の行程の3番目）を終えていれば並べる。第5章の東京では最初から並ぶ。

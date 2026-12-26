@@ -340,7 +340,12 @@ export async function resultCountdown(cs, kind, attempt = null, opts = {}) {
   screen.addEventListener("pointerdown", doSkip);
   window.addEventListener("keydown", onKey, true);
   const tickSleep = () => skipped ? Promise.resolve() : new Promise((resolve) => { const timer = setTimeout(resolve, tick); skipWaiters.push(() => { clearTimeout(timer); resolve(); }); });
-  const endSkip = () => { window.removeEventListener("keydown", onKey, true); screen.classList.remove("is-counting"); };
+  const stopRoll = SE.drumroll(fast ? 0.5 : 5.5);
+  const endSkip = () => {
+    stopRoll?.();
+    window.removeEventListener("keydown", onKey, true);
+    screen.classList.remove("is-counting");
+  };
   // 光の巡り: 左から1・3・2・4番目の順（はじめは右端なので、最後に照らされる）。残り1〜0は全員を照らす。
   const spotOrder = [0, 2, 1, 3];
   const mainLeaf = Object.entries(cs.mix || {}).filter(([, g]) => Number.isFinite(g) && g > 0).sort((a, b) => b[1] - a[1])[0]?.[0];
@@ -349,7 +354,6 @@ export async function resultCountdown(cs, kind, attempt = null, opts = {}) {
     "アルミ穴あけ", cs.heat?.flash ? "白い灰をまとった炭" : "炭の赤熱", cs.heat?.just ? "ジャスト炭" : "炭の熱", "立ちのぼる煙",
     `${leafName}の香り`, "審査員の目元", "会場のざわめき", "スミさんの背中", "tonariのカウンター",
   ];
-  SE.drumroll(fast ? 0.5 : 5.5);
   let countMotion;
   num.classList.add("pop");
   for (let n = 10; n >= 0; n--) {
@@ -375,22 +379,19 @@ export async function resultCountdown(cs, kind, attempt = null, opts = {}) {
       cuts.append(c);
       setTimeout(() => c.remove(), 900);
     }
-    if (kind === "premium" && n === 3) { endSkip(); await puchun(screen, true); return; }
-    if (n === 1 && kind === "close") {
-      endSkip();
-      screen.classList.add("almost");
-      SE.puchun();
-      await sleep(tick);
-      await parin(screen, false);
-      return;
-    }
+    if ((kind === "premium" && n === 3) || (kind === "close" && n === 1)) break;
     await tickSleep();
     if (skipped) break;
   }
   endSkip();
-  // ここへ来る premium／close は、タップで飛ばされた時だけ（自然な到達はループ内で return 済み）。
+  // カウントを飛ばしても、結果音の間隔は通常時と同じにする。
   if (kind === "premium") await puchun(screen, true);
-  else if (kind === "close") { screen.classList.add("almost"); SE.puchun(); await parin(screen, false); }
+  else if (kind === "close") {
+    screen.classList.add("almost");
+    SE.puchun();
+    await sleep(tick);
+    await parin(screen, false);
+  }
   else if (kind === "win") await puchun(screen, false);
   else if (kind === "disaster") await parin(screen, true);
   else await parin(screen, false);

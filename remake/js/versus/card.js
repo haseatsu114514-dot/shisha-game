@@ -294,7 +294,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
   const photo = el("button.sv-photo", { type: "button", onclick: enlarge, "aria-haspopup": "dialog",
     "aria-label": "拡大　" + canvas.getAttribute("aria-label") }, [canvas]);
   section.append(el("div.sv-album", [
-    el("div.sv-preview", [photo, status]),
+    el("div.sv-preview", [photo]), status,
     el("div.sv-editions", [selector, inspect]),
   ]), el("div.sv-export", [save, share, copy]),
     el("div.sv-card-tools", [home, preview, restart]));

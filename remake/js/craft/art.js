@@ -44,6 +44,7 @@ export const FLAVOR_COLORS = {
   lychee: "#f2c6d0", nightside_earlgrey: "#8c7aa8",
   lemongrass: "#b9d36a", panrazna: "#5fa463", dulce: "#d9a066", geki_mint: "#6fd3d8", blue_haven: "#4a63c4",
   pomegranate: "#c22f4a", dubai_chocolate: "#6f4a2c", flower_mix: "#e3b3cc",
+  midsummer: "#f04450", blue_guava: "#269bec", final_free: "#28bb81",
 };
 
 export const PULL_DIAL_CELLS = 31;

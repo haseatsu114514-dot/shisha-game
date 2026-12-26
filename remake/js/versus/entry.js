@@ -666,7 +666,10 @@ function result(rival, match, prev, saved, game, still) {
     scorePanel(rival, match, game, reviewing, voice),
     won && rival.reward && el("div.sv-prize", [
       game.flavorPackageArt(rival.reward, 19, { unit: "cqw", fallback: () => document.createDocumentFragment() }),
-      el("div", [el("small", rival.name + "の得意な味を獲得！"), el("strong", FLAVORS[rival.reward])]),
+      el("div", [
+        el("small", rival.name + "の得意な味を獲得！"), el("strong", FLAVORS[rival.reward]),
+        progress.defeated.length === 1 && el("small", "ONE PANの3種も解禁！"),
+      ]),
     ]),
     clear && el("div.sv-time", [
       el("ol.sv-honors", { "aria-label": "撃破順" }, progress.defeated.map((id, i) =>

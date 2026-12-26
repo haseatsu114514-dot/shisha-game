@@ -106,11 +106,20 @@ export async function dragonSmoke() {
   cg.alt = "";
   node.append(cg, el("div.mo-dragon-dim"));
   await covering(node, async () => {
-    move(cg, [{ opacity: 0, transform: "scale(1)" }, { opacity: 1, transform: "scale(1.015)", offset: 0.18 }, { opacity: 1, transform: "scale(1.07)" }], 2600, { easing: "ease-out", fill: "forwards" });
+    const portrait = frameOf(node).portrait;
+    if (portrait) node.style.setProperty("--dragon-stage", `url("${cg.src}")`);
+    // 縦では全景を一拍見せてから、上下の照明も一緒に動かす。
+    const art = portrait ? node : cg;
+    move(art, [
+      { opacity: 0, transform: "scale(1)" },
+      { opacity: 1, transform: portrait ? "scale(1)" : "scale(1.015)", offset: 0.18 },
+      ...(portrait ? [{ opacity: 1, transform: "scale(1)", offset: 0.5 }] : []),
+      { opacity: 1, transform: portrait ? "scale(1.42)" : "scale(1.07)" },
+    ], 2600, { easing: "ease-out", fill: "forwards" });
     await sleep(500);
     hazeRise(node, 2100);
     await sleep(1600);
-    await move(cg, [{ opacity: 1 }, { opacity: 0 }], 800, { easing: "ease-in" });
+    await move(art, [{ opacity: 1 }, { opacity: 0 }], 800, { easing: "ease-in" });
   });
 }
 

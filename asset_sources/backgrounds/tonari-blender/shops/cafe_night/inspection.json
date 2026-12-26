@@ -1,0 +1,168 @@
+{
+  "meshes": 34,
+  "textures": 34,
+  "hidden": [],
+  "vertices": 10793,
+  "faces": 9418,
+  "raw_difference": 0,
+  "quality": 94,
+  "source_bytes": 174508,
+  "webp_bytes": 197026,
+  "webp_sha256": "5fe0d9b0766a3a85b794fdd7f3c5a63f490b26c8a84e168a0b9027db1ada7d3d",
+  "difference": {
+    "full": {
+      "rgb": 0.978,
+      "luma": 0.674,
+      "bias": 0.025,
+      "p99": 3.063
+    },
+    "background-390": {
+      "rgb": 0.594,
+      "luma": 0.398,
+      "bias": 0.023,
+      "p99": 1.928
+    },
+    "sumi-390": {
+      "rgb": 0.237,
+      "luma": 0.159,
+      "bias": 0.011,
+      "p99": 1.571
+    },
+    "background-320": {
+      "rgb": 0.476,
+      "luma": 0.307,
+      "bias": 0.02,
+      "p99": 1.434
+    },
+    "sumi-320": {
+      "rgb": 0.214,
+      "luma": 0.139,
+      "bias": 0.011,
+      "p99": 1.213
+    }
+  },
+  "source_views": [
+    {
+      "width": 390,
+      "height": 844,
+      "sha256": "6134cf06288e9d0b529d8d8d910c6d61abe1b6350839b5c16bb74d3056c805f5",
+      "picture": [
+        0,
+        0,
+        390,
+        623.078
+      ],
+      "source": [
+        756,
+        1344
+      ],
+      "size": "cover",
+      "position": "50% 40%",
+      "crop": [
+        0,
+        54.475,
+        756,
+        1262.288
+      ],
+      "weather": "none",
+      "windows": 0,
+      "camera": "normal",
+      "props": [],
+      "filter": "none",
+      "avatar": "img/sprites/character_variants/new/handdrawn/sumi/chr_sumi_normal.webp",
+      "line": "はじめ。\n今日は、フロアを一人で回してみろ"
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "sha256": "6134cf06288e9d0b529d8d8d910c6d61abe1b6350839b5c16bb74d3056c805f5",
+      "picture": [
+        0,
+        0,
+        320,
+        427.344
+      ],
+      "source": [
+        756,
+        1344
+      ],
+      "size": "cover",
+      "position": "50% 40%",
+      "crop": [
+        0,
+        133.76,
+        756,
+        1143.36
+      ],
+      "weather": "none",
+      "windows": 0,
+      "camera": "normal",
+      "props": [],
+      "filter": "none",
+      "avatar": "img/sprites/character_variants/new/handdrawn/sumi/chr_sumi_normal.webp",
+      "line": "はじめ。\n今日は、フロアを一人で回してみろ"
+    }
+  ],
+  "trial_views": [
+    {
+      "width": 390,
+      "height": 844,
+      "sha256": "5fe0d9b0766a3a85b794fdd7f3c5a63f490b26c8a84e168a0b9027db1ada7d3d",
+      "picture": [
+        0,
+        0,
+        390,
+        623.078
+      ],
+      "source": [
+        756,
+        1344
+      ],
+      "size": "cover",
+      "position": "50% 40%",
+      "crop": [
+        0,
+        54.475,
+        756,
+        1262.288
+      ],
+      "weather": "none",
+      "windows": 0,
+      "camera": "normal",
+      "props": [],
+      "filter": "none",
+      "avatar": "img/sprites/character_variants/new/handdrawn/sumi/chr_sumi_normal.webp",
+      "line": "はじめ。\n今日は、フロアを一人で回してみろ"
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "sha256": "5fe0d9b0766a3a85b794fdd7f3c5a63f490b26c8a84e168a0b9027db1ada7d3d",
+      "picture": [
+        0,
+        0,
+        320,
+        427.344
+      ],
+      "source": [
+        756,
+        1344
+      ],
+      "size": "cover",
+      "position": "50% 40%",
+      "crop": [
+        0,
+        133.76,
+        756,
+        1143.36
+      ],
+      "weather": "none",
+      "windows": 0,
+      "camera": "normal",
+      "props": [],
+      "filter": "none",
+      "avatar": "img/sprites/character_variants/new/handdrawn/sumi/chr_sumi_normal.webp",
+      "line": "はじめ。\n今日は、フロアを一人で回してみろ"
+    }
+  ]
+}

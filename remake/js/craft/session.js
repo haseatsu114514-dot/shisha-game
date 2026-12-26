@@ -10,7 +10,7 @@ import { craftContext, craftMode, craftModeNote } from "./context.js";
 import { el, sleep } from "../core/util.js";
 import { showScreen, setBg, retire, layers, flash, shake, imageReady, toast } from "../core/ui.js";
 import { createRankMusic } from "./rank-music.js";
-import { SE, createCraftRankCue, mountCraftMusic } from "../core/audio.js";
+import { SE, craftMusicActive, createCraftRankCue, mountCraftMusic } from "../core/audio.js";
 import { bgUrl, DB } from "../core/data.js";
 import { equippedRigId, pickHomeRigId } from "../core/home-rig-pick.js";
 import { state, timeOfDay, save } from "../core/state.js";
@@ -213,6 +213,13 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
       Promise.all([bench.ready.assetsReady, background.assetsReady]));
     return bench;
   }
+  // 工程ごとに保存から一台を複製する大会では、連続する作業台に曲と停止処理を引き継ぐ。
+  const carry = !cs.preview && cs.mode === "tournament" && bench?.owner === state &&
+    bench.cs.mode === cs.mode && bench.cs.chapter === cs.chapter && !bench.disposed &&
+    bench.releaseMusic && craftMusicActive(bench.music);
+  const music = carry ? bench.music : null;
+  const releaseMusic = carry ? bench.releaseMusic : null;
+  if (carry) bench.releaseMusic = null;
   bench?.dispose();
   const entry = cs.preview ? null : new AbortController();
   const stylesReady = craftStylesReady(cs.mode, entry?.signal);
@@ -300,8 +307,8 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
     root.craftRank = bench.rankHud.state;
     const query = globalThis.location?.search;
     if (!cs.preview) {
-      b.music = createRankMusic();
-      b.releaseMusic = mountCraftMusic(b.music);
+      b.music = music ?? createRankMusic();
+      b.releaseMusic = releaseMusic ?? mountCraftMusic(b.music);
     }
     b.rankCue = createCraftRankCue(query && new URLSearchParams(query).get("rankVoice"));
     updateBenchRank();

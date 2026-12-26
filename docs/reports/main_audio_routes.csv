@@ -1,0 +1,1131 @@
+場面ファイル,行・データ位置,操作と音指定
+remake/js/astra/arena.js,54,const sound = createTournamentAudio();
+remake/js/astra/arena.js,58,const leave = () => { cancel(); sound.stop(); };
+remake/js/astra/duel.js,75,if (selected !== r.id) { selected = r.id; SE.select(); load(); }
+remake/js/astra/duel.js,130,stage.sound.judge(index);
+remake/js/astra/duel.js,131,"stage.after(475, () => stage.sound.vote(1, j.winner === ""hajime""));"
+remake/js/astra/duel.js,145,"el(""b"", { dataset: { choice: j.winner === ""hajime"" ? ""mine"" : ""other"" } }, names[j.winner]), el(""span"", ""›"")], () => { stage.sound.start(); reveal(i); }, ""ad-verdict"")),"
+remake/js/astra/duel.js,151,"stage.sound.result(winner === ""hajime"" ? 1 : 4);"
+remake/js/astra/duel.js,153,stage.sound.start();
+remake/js/astra/main.js,102,"if (!sample) playBgm(""tonari"");"
+remake/js/astra/opening.js,58,"const impact = setTimeout(() => SE.introImpact({ brief: true }), 330);"
+remake/js/astra/promotion.js,44,"if (previous != null && bgmDuckLevel() === lowered) duckBgm(previous, 240);"
+remake/js/astra/promotion.js,102,"duckBgm(lowered, 65);"
+remake/js/astra/result.js,23,"text, onclick() { SE.click(); select(index); },"
+remake/js/astra/result.js,58,if (!cs.failed) SE.twinkle();
+remake/js/astra/tournament-audio.js,20,export function createTournamentAudio() {
+remake/js/astra/tournament-audio.js,72,playBgm(WAIT);
+remake/js/astra/tournament-audio.js,73,"duckBgm(.74, 420);"
+remake/js/astra/tournament-audio.js,76,"if (audible() && !play(DRUM, .64, .94)) SE.stamp();"
+remake/js/astra/tournament-audio.js,83,"if (!play(RUSH, .19, .91 + step(index, 2) * .11)) SE.swish();"
+remake/js/astra/tournament-audio.js,90,"if (!play(LAMP, .19, .94 + step(index, 3) * .09)) SE.tick();"
+remake/js/astra/tournament-audio.js,96,"stopRoll = SE.drumroll(Math.min(2, seconds));"
+remake/js/astra/tournament-audio.js,106,if (!voteVoice) SE.kujiNote(mine ? i + 2 : i);
+remake/js/astra/tournament-audio.js,114,"if (!play(CHORD, .55, [587, 784, 1047, 1175][step(index, 3)] / 1109)) SE.good();"
+remake/js/astra/tournament-audio.js,122,if (!previous) return stopBgm(.25);
+remake/js/astra/tournament-audio.js,123,"playBgm(previous, { resumeFading: true });"
+remake/js/astra/tournament-audio.js,124,"duckBgm(previousLevel, 140);"
+remake/js/astra/tournament-audio.js,131,playBgm(FINAL);
+remake/js/astra/tournament-audio.js,134,"duckBgm(.32, 180);"
+remake/js/astra/tournament-audio.js,136,"if (!closed && requestedBgm() === FINAL) duckBgm(1, 600);"
+remake/js/astra/tournament-audio.js,140,"if (!play(BRASS, .83, 2 ** (-3 / 12))) SE.levelUp(true);"
+remake/js/astra/tournament-audio.js,143,"if (!play(GLASS, .67, 2 ** (2 / 12))) SE.levelUp();"
+remake/js/astra/tournament-audio.js,145,"if (!play(PLUCK, .29, 440 / 1318)) SE.good();"
+remake/js/astra/tournament-audio.js,157,if ((ended || started) && requestedBgm() === (ended ? FINAL : WAIT)) stopBgm(.25);
+remake/js/astra/tournament.js,92,stage.sound.judge(i);
+remake/js/astra/tournament.js,122,"stage.after(200 + 105 * i, () => stage.sound.vote(row.delta, row.id === ""hajime""));"
+remake/js/astra/tournament.js,139,stage.sound.spotlight(2);
+remake/js/astra/tournament.js,140,stage.sound.roll(1);
+remake/js/astra/tournament.js,141,"stage.after(1100, () => stage.sound.score(3));"
+remake/js/astra/tournament.js,178,stage.sound.result(result.rank);
+remake/js/astra/tournament.js,187,if (end < 3) stage.sound.leave();
+remake/js/astra/tournament.js,193,"champion(stage, match, finish, () => { stage.sound.start(); play(0); }));"
+remake/js/astra/tournament.js,201,const begin = () => { stage.sound.start(); play(from); };
+remake/js/axe-rush/main.js,61,sound.destroy();
+remake/js/axe-rush/main.js,84,"on(root, ""pointerdown"", () => sound.unlock());"
+remake/js/axe-rush/main.js,95,sound.pause(true);
+remake/js/axe-rush/main.js,278,"sound.play(""start"");"
+remake/js/axe-rush/main.js,380,"sound.play((match ? victory === ""player"" : rank !== ""D"") ? ""win"" : ""lose"");"
+remake/js/axe-rush/main.js,442,sound.mute(muted);
+remake/js/axe-rush/main.js,444,sound.unlock();
+remake/js/axe-rush/main.js,445,"sound.play(""tap"");"
+remake/js/axe-rush/main.js,525,sound.pause(false);
+remake/js/axe-rush/main.js,601,sound.pause(false);
+remake/js/axe-rush/main.js,606,sound.pause(document.hidden);
+remake/js/axe-rush/play.js,172,this.sound.unlock();
+remake/js/axe-rush/play.js,252,"this.sound.play(""switch"");"
+remake/js/axe-rush/play.js,279,"this.sound.play(""call"");"
+remake/js/axe-rush/play.js,295,"else this.sound.play(""tap"");"
+remake/js/axe-rush/play.js,301,"this.sound.play(""tap"");"
+remake/js/axe-rush/play.js,305,"this.sound.play(""lock"");"
+remake/js/axe-rush/play.js,325,"this.sound.play(short ? ""weak"" : this.releaseAt ? ""swing"" : ""throw"");"
+remake/js/axe-rush/play.js,346,"this.sound.play(shot.dropReason === ""short"" ? ""floor"" : hitKind(shot));"
+remake/js/axe-rush/play.js,349,"if (heat >= 2) this.sound.play(""combo"", heat);"
+remake/js/chapters/battle-versus.js,289,audio.start();
+remake/js/chapters/battle-versus.js,294,audio.announce(impact / 1000);
+remake/js/chapters/battle-versus.js,296,"later(() => audio.entrance(1, gate / 1000), gate - 200);"
+remake/js/chapters/battle-versus.js,307,audio?.stop();
+remake/js/chapters/ch1-title-motion.js,105,SE.ch1Title();
+remake/js/chapters/ch1.js,176,stopBgm();
+remake/js/chapters/ch1.js,186,"playBgm(""bgm_cold_open""); // 博士の場面の間だけ鳴らす（#4999）。続く詩の残響に重ならないよう、下で必ず止める。"
+remake/js/chapters/ch1.js,188,stopBgm(0.4); // 詩でミュートする前に、600msの暗転の中で曲を消し切る。
+remake/js/chapters/ch1.js,196,"if (state === owner) playBgm(""tonari"");"
+remake/js/chapters/ch1.js,203,"playBgm(""tonari"");"
+remake/js/chapters/ch1.js,692,"playBgm(""tonari"");"
+remake/js/chapters/ch1.js,696,playBgm(TOWN_BGM);
+remake/js/chapters/ch1.js,718,if (state === owner) playBgm(TOWN_BGM);
+remake/js/chapters/ch1.js,727,"playBgm(""bgm_rival_shop"");"
+remake/js/chapters/ch1.js,747,"playBgm(""tonari"");"
+remake/js/chapters/ch1.js,857,"playBgm(""kansetsu_shomei_to_black_coffee"");"
+remake/js/chapters/ch1.js,1006,"await smokeWipe(() => playBgm(""bgm_tournament_wait""), { color: ""dark"" });"
+remake/js/chapters/ch1.js,1011,"playBgm(""bgm_tournament_edm"");"
+remake/js/chapters/ch1.js,1027,"playBgm(""bgm_tournament_craft"");"
+remake/js/chapters/ch1.js,1104,"playBgm(""bgm_judging"");"
+remake/js/chapters/ch1.js,1131,"playBgm(""bgm_aftermath"");"
+remake/js/chapters/ch1.js,1254,"playBgm(""bgm_aftermath"");"
+remake/js/chapters/ch1.js,1288,"playBgm(""bgm_aftermath"");"
+remake/js/chapters/ch1.js,1351,stopBgm();
+remake/js/chapters/ch1.js,1352,SE.miss();
+remake/js/chapters/ch2-preparation.js,301,"const release = scene === ""ch2_kuraudo_sixth"" ? silenceBgm() : null;"
+remake/js/chapters/ch2-tournament.js,252,"playBgm(""bgm_judging"");"
+remake/js/chapters/ch2-tournament.js,255,if (final) { SE.crowd?.(2.4); if (progress().result?.rank === 1) SE.fanfare?.(); }
+remake/js/chapters/ch2-tournament.js,256,else SE.stamp?.();
+remake/js/chapters/ch2-tournament.js,382,"playBgm(""bgm_standby"");"
+remake/js/chapters/ch2-tournament.js,386,"playBgm(""bgm_tournament_edm"");"
+remake/js/chapters/ch2-tournament.js,406,"playBgm(""bgm_tournament_craft"");"
+remake/js/chapters/ch2-tournament.js,442,"playBgm(""bgm_judging"");"
+remake/js/chapters/ch2-tournament.js,469,"playBgm(""bgm_judging""); renderVotes(owner, true, { splash: reveal }); return;"
+remake/js/chapters/ch2-tournament.js,473,"playBgm(""bgm_aftermath"");"
+remake/js/chapters/ch2.js,99,"playBgm(!preparing && [""departure"", ""tonari"", ""complete""].includes(progress().stage) ? ""tonari"" : CITY_BGM);"
+remake/js/chapters/ch2.js,117,if (current(owner) && owner.bgmRequest === request) playBgm(key);
+remake/js/chapters/ch3-aftermath.js,91,"playBgm(""bgm_aftermath"");"
+remake/js/chapters/ch3-tournament.js,336,"playBgm(""bgm_judging"");"
+remake/js/chapters/ch3-tournament.js,339,if (final) { SE.crowd?.(2.4); if (progress().result?.rank === 1) SE.fanfare?.(); }
+remake/js/chapters/ch3-tournament.js,340,else SE.stamp?.();
+remake/js/chapters/ch3-tournament.js,448,"playBgm(""bgm_aftermath"");"
+remake/js/chapters/ch3-tournament.js,480,"playBgm(""bgm_standby"");"
+remake/js/chapters/ch3-tournament.js,482,"playBgm(""bgm_tournament_edm"");"
+remake/js/chapters/ch3-tournament.js,490,"playBgm(""bgm_tournament_craft"");"
+remake/js/chapters/ch3-tournament.js,541,"playBgm(""bgm_judging"");"
+remake/js/chapters/ch3-tournament.js,558,"playBgm(""bgm_judging"");"
+remake/js/chapters/ch3-tournament.js,577,"playBgm(""bgm_judging""); renderVotes(owner, true, { splash: true }); return;"
+remake/js/chapters/ch3-tournament.js,587,"playBgm(""bgm_aftermath"");"
+remake/js/chapters/ch3.js,214,stopBgm();
+remake/js/chapters/ch3.js,229,"playBgm(""tonari"");"
+remake/js/chapters/ch3.js,287,"playBgm(""tonari"");"
+remake/js/chapters/ch3.js,328,"playBgm(""tonari"");"
+remake/js/chapters/ch3.js,346,stopBgm();
+remake/js/chapters/ch3.js,353,"playBgm(""tonari"");"
+remake/js/chapters/ch4-beach-trial.js,43,playBgm(CH4_DEFAULT_BGM);
+remake/js/chapters/ch4-tournament.js,73,"playBgm(""bgm_tournament_craft"");"
+remake/js/chapters/ch4.js,126,stopBgm();
+remake/js/chapters/ch4.js,132,"playBgm((progress.part !== ""prologue"" || chapterFourRead(state, ""ch4_opening"")) ? CH4_DEFAULT_BGM : openingBgm);"
+remake/js/chapters/ch4.js,172,playBgm(bgm);
+remake/js/chapters/ch4.js,430,playBgm(CH4_DEFAULT_BGM);
+remake/js/chapters/ch4.js,437,playBgm(CH4_DEFAULT_BGM); // 店のBGMを街の曲へ戻す
+remake/js/chapters/ch4.js,448,playBgm(CH4_DEFAULT_BGM);
+remake/js/chapters/ch4.js,667,const reaction = () => { if (!result.failure) { SE.crowd?.(2.4); if (result.rank === 1) SE.fanfare?.(); } };
+remake/js/chapters/ch5-party.js,110,"setSceneMood(""""); playBgm(STORY_BGM.shopHome); // 修羅場の空気はお開きまで。スミさんとの二人は店の曲に戻す"
+remake/js/chapters/ch5-party.js,113,"if (conflict && id === ""ch5_party_shuraba_open"") { stopBgm(0.2); setSceneMood(""dread""); }"
+remake/js/chapters/ch5-party.js,114,if (conflict && id === plan.reactions[0]) playBgm(conflictBgm);
+remake/js/chapters/ch5-party.js,122,if (state === owner) playBgm(STORY_BGM.shopHome); // 中断（LOAD）した時は、読み込んだ側の曲に任せる
+remake/js/chapters/ch5-shops.js,237,"if (entry.talkWith === ""adam"") playBgm(""bgm_rival_shop"");"
+remake/js/chapters/ch5-shops.js,272,"if (id === ""minto"") playBgm(""bgm_rival_shop"");"
+remake/js/chapters/ch5.js,187,stopBgm();
+remake/js/chapters/ch5.js,192,playBgm(CH5_DEFAULT_BGM); // 仮置き: 第5章専用BGMが無いので既存曲を流用（#1177 で差し替え）
+remake/js/chapters/ch5.js,252,playBgm(arrival ? CH5_DEFAULT_BGM : bgm);
+remake/js/chapters/ch5.js,254,"if (arrival) duckBgm(SENDOFF_VOLUME, 240);"
+remake/js/chapters/ch5.js,256,if (current(owner) && bgUrl(ref) === bgUrl(CH5_SCENE_BG[CH5_MATCH_SCENES.firstCup])) playBgm(bgm);
+remake/js/chapters/ch5.js,285,if (arrival && requestedBgm() === CH5_DEFAULT_BGM && bgmDuckLevel() === SENDOFF_VOLUME) duckBgm(previousLevel);
+remake/js/chapters/ch5.js,498,playBgm(CH5_DEFAULT_BGM);
+remake/js/chapters/ch5.js,623,"playBgm(""bgm_ch5_duel"");"
+remake/js/chapters/ch5.js,748,playBgm(STORY_BGM.ending);
+remake/js/chapters/ch5.js,755,stopBgm();
+remake/js/chapters/ch5.js,778,stopBgm(0);
+remake/js/chapters/continue-context.js,61,"const lines = script.cues.flatMap(({ follow = [], ...cue }) => [cue, ...follow]);"
+remake/js/chapters/continue-context.js,65,let cues = script.cues.map(cue => ({ ...cue }));
+remake/js/chapters/gameover.js,112,"const faces = script.cues.flatMap(cue => [cue.face, ...(cue.follow || []).map(line => line.face)]);"
+remake/js/chapters/gameover.js,159,const audio = createContinueAudio({ enabled: soundEffects });
+remake/js/chapters/gameover.js,164,onType: () => { if (active && started && !pauseReasons.size) audio.voice(speaker); } });
+remake/js/chapters/gameover.js,200,audio.pause();
+remake/js/chapters/gameover.js,210,audio.resume();
+remake/js/chapters/gameover.js,259,"const index = Math.max(0, script.cues.findLastIndex(c => c.at <= elapsed));"
+remake/js/chapters/gameover.js,273,if (sound && (encore ? accent : index > 0 && turn)) audio.beat();
+remake/js/chapters/gameover.js,277,audio.quiet();
+remake/js/chapters/gameover.js,294,if (remaining > 5) audio.tick();
+remake/js/chapters/gameover.js,295,else if (timed) audio.count(remaining);
+remake/js/chapters/gameover.js,323,audio.expire();
+remake/js/chapters/gameover.js,340,audio.cleanup();
+remake/js/chapters/gameover.js,349,audio.cleanup();
+remake/js/chapters/gameover.js,435,"audio.choose(value, script.reactions[value].effect);"
+remake/js/chapters/gameover.js,453,audio.start();
+remake/js/chapters/gameover.js,456,"entry = window.setTimeout(() => { if (available() && !choice) audio.title(); }, 400);"
+remake/js/chapters/gameover.js,498,const at = script.cues.find(c => c.at > elapsed + .05)?.at ?? script.duration;
+remake/js/chapters/tournament-entrance.js,127,me ? SE.fanfare() : SE.select();
+remake/js/core/award-notice.js,56,"if (item.award.tier === ""platinum"" || item.award.tier === ""gold"") SE.jingle?.(); else SE.get?.();"
+remake/js/core/loading.js,582,"import(""./audio.js"").then(({ SE }) => { if (awaitingProceed && !settled) SE.loadingReady?.(); }).catch(() => {});"
+remake/js/core/scene-motions.js,137,SE.train(rideMs / 1000);
+remake/js/core/store-arrival.js,46,if (!fast) SE.door?.(); // 店のロゴが出るのに合わせて扉の音（早送り中は鳴らさない）
+remake/js/core/story-audio.js,49,export function chapterHubBgm(chapter) {
+remake/js/core/story-audio.js,57,export function cityBgm(chapter) {
+remake/js/core/story-audio.js,62,export function homeBgm(chapter) {
+remake/js/core/transition-moves.js,209,SE.tick();
+remake/js/core/transitions.js,45,"return { cued, commitArrival: createEntrySound(cued?.kind === ""place"" ? cued.opts : null, state?.chapter, () => SE.doorbell()) };"
+remake/js/core/transitions.js,467,"if (weather === ""sun"") SE.birds?.();"
+remake/js/core/transitions.js,485,SE.tick();
+remake/js/core/transitions.js,491,"if (weather === ""sun"") SE.birds?.();"
+remake/js/core/ui.js,51,"window.addEventListener(""pagehide"", () => setRainAmbience(null));"
+remake/js/core/ui.js,321,"if (expected && (file === `${expected}.png` || file === `${expected}.webp`) && weatherOf() === ""sun"") SE.outdoorBirds?.();"
+remake/js/core/ui.js,431,"setRainAmbience(rain ? ""indoor"" : null, ""home"");"
+remake/js/core/ui.js,436,"setRainAmbience(weather?.mode, weather?.place, quiet);"
+remake/js/core/ui.js,509,stopBgm(0.15);
+remake/js/core/ui.js,527,stopBgm(TITLE_BGM_FADE_SEC);
+remake/js/core/ui.js,540,SE.whoosh();
+remake/js/core/ui.js,562,stopBgm(TITLE_BGM_FADE_SEC);
+remake/js/core/ui.js,591,if (se) SE[se]?.(); // 通知と一緒に鳴らす効果音（「お金が足りない」のブザーなど）
+remake/js/core/ui.js,808,"if (o.source === ""slot"") SE.slotBonus();"
+remake/js/core/ui.js,809,else SE.select();
+remake/js/core/ui.js,815,"(o.chime === ""up"" ? SE.affinityUp : SE.affinity)();"
+remake/js/core/ui.js,979,if (!o.disabled && !settled && !signal?.aborted && box.isConnected) { SE[confirmSe]?.(); close(o.value); }
+remake/js/core/ui.js,1103,SE.tick();
+remake/js/core/ui.js,1112,SE.select();
+remake/js/core/ui.js,1181,SE.chapterCall();
+remake/js/core/ui.js,1211,SE.chapterCall();
+remake/js/core/ui.js,1246,SE.card();
+remake/js/core/ui.js,1259,SE.whoosh();
+remake/js/craft/common.js,60,SE.select();
+remake/js/craft/common.js,94,SE.stamp();
+remake/js/craft/demo.js,80,const cue = demo.cues.find(item => video.currentTime >= item.from && video.currentTime < item.to);
+remake/js/craft/heat.js,163,"if (g === ""just"") { SE.coalJust(streak, streak === count); tickerSay(""ココタン「出たーッ！ EXCELLENT！ ばっちり焼けたーッ！」""); }"
+remake/js/craft/heat.js,164,"else if (g === ""pre"" || g === ""hot"") SE.good();"
+remake/js/craft/heat.js,165,else SE.miss();
+remake/js/craft/heat.js,171,if (!automatic) SE.coalSnip();
+remake/js/craft/heat.js,213,SE.coalEmber(c.p);
+remake/js/craft/heat.js,231,if (c.pikan) SE.tick();
+remake/js/craft/heat.js,258,SE.crackle();
+remake/js/craft/holes.js,92,SE.good();
+remake/js/craft/holes.js,150,SE.good();
+remake/js/craft/holes.js,300,SE.foilPunchWarm?.(); // 刺す音に重ねる既存の録音を先に読んでおく
+remake/js/craft/holes.js,601,drawMarkers(); hud(); drawNeedle(clockNow()); SE.whoosh();
+remake/js/craft/holes.js,619,SE.perfect();
+remake/js/craft/holes.js,686,"SE.foilPunch({ depth, kind }); // 深さと判定で音の組み方を変える（#4874・audio.js の FOIL_VOICING。録音は既存のものだけ）"
+remake/js/craft/judge-ballot.js,246,if (moved) SE.whoosh?.();
+remake/js/craft/judge-ballot.js,299,SE.money?.();
+remake/js/craft/judge-ballot.js,304,if (spent) SE.stamp?.();
+remake/js/craft/pull.js,940,"if (pulls > safeLimit && !isIdealTemperature(T, bands)) { SE.hit(); shake(undefined, 380); }"
+remake/js/craft/pull.js,947,if (T >= harshTemp) SE.miss();
+remake/js/craft/pull.js,1024,SE.click?.();
+remake/js/craft/pull.js,1061,"if (runawayLanding) { SE.runaway(); shake(undefined, 380); if (!direct) play.dataset.runawayStop = ""1""; }"
+remake/js/craft/pull.js,1065,stopBubbles = strength > 0 ? startBubbling({ strength }) : () => {};
+remake/js/craft/pull.js,1329,SE.select();
+remake/js/craft/pull.js,1382,SE.coalSnip();
+remake/js/craft/pull.js,1390,SE.coalPlace();
+remake/js/craft/pull.js,1398,"SE.hit(); shake(undefined, 380);"
+remake/js/craft/pull.js,1578,SE.fanfare();
+remake/js/craft/rank-voice-trial.js,37,bench.rankCue.stop();
+remake/js/craft/rank-voice-trial.js,45,if (next) void bench.rankCue.warm(next);
+remake/js/craft/result.js,192,"if (ceremony.moved && !ceremony.closeup) { SE.whoosh(); showSting(layers.fx, { eyebrow: `ROUND ${round}`, title: ""JUDGES' VOTE"", sub: ""審査員の票が入ります"", ms: 720 }); }"
+remake/js/craft/result.js,193,else if (!ceremony.moved) SE.crowd(1.6);
+remake/js/craft/result.js,233,SE.select();
+remake/js/craft/result.js,255,SE.crowd(1.6);
+remake/js/craft/result.js,310,stopBgm(0.4);
+remake/js/craft/result.js,318,stopBgm(0.4);
+remake/js/craft/result.js,352,SE.drumroll(fast ? 0.5 : 5.5);
+remake/js/craft/result.js,365,SE.count();
+remake/js/craft/result.js,366,if (n <= 4) SE.heartbeat();
+remake/js/craft/result.js,382,SE.puchun();
+remake/js/craft/result.js,393,"else if (kind === ""close"") { screen.classList.add(""almost""); SE.puchun(); await parin(screen, false); }"
+remake/js/craft/result.js,402,SE.puchun();
+remake/js/craft/result.js,412,SE.crack();
+remake/js/craft/result.js,414,SE.crack();
+remake/js/craft/result.js,419,SE.parin();
+remake/js/craft/result.js,480,SE.crowd(2);
+remake/js/craft/result.js,489,SE.just();
+remake/js/craft/result.js,510,SE.fanfare();
+remake/js/craft/result.js,533,SE.stamp();
+remake/js/craft/result.js,597,"const btn = el(""button.btn.primary"", { dataset: { test: ""result-next"" }, onclick: () => { SE.select(); retireScreen(); resolve(); } }, ["
+remake/js/craft/rival-windows.js,67,"if (cheered++ === 0 && fxMode() !== ""off"") SE.crowd?.();"
+remake/js/craft/session.js,274,b.rankCue?.stop();
+remake/js/craft/session.js,304,b.releaseMusic = mountCraftMusic(b.music);
+remake/js/craft/session.js,346,"if (bench === b && root.isConnected && !root.classList.contains(""done"") && b.rankGrade === ""D"") void b.rankCue.play(""D"");"
+remake/js/craft/session.js,823,SE.burst();
+remake/js/craft/session.js,828,"if (kind === ""cold"") SE.miss(); else { SE.crack(); shake(undefined, 380); }"
+remake/js/craft/session.js,961,if (before && order(progress.grade) < order(before)) bench.rankCue.stop();
+remake/js/craft/session.js,962,if (before && order(progress.grade) > order(top ?? before)) void bench.rankCue.play(progress.grade);
+remake/js/craft/session.js,966,bench.rankCue.warm?.(CRAFT_GRADES[order(progress.grade) + 1]);
+remake/js/craft/steam.js,96,SE.coalPlace();
+remake/js/craft/steam.js,401,SE.click();
+remake/js/craft/steam.js,561,SE.whoosh(); SE.just(); refreshLabel();
+remake/js/craft/steam.js,633,"SE.steamSlash(hit, after.tier);"
+remake/js/craft/steam.js,739,"SE.steamFire(kind, accent);"
+remake/js/craft/steam.js,821,SE.prepareSteam();
+remake/js/craft/steam.js,826,SE.prepareSteam();
+remake/js/craft/steam.js,894,"if (warning.line === ""laser"") SE.steamFire(""charge"");"
+remake/js/craft/steam.js,981,SE.steamHit();
+remake/js/craft/steam.js,1014,SE.steamGraze();
+remake/js/craft/steps.js,90,const select = value => { SE.select(); resolve(value); };
+remake/js/craft/steps.js,402,SE.select();
+remake/js/craft/steps.js,414,SE.select();
+remake/js/craft/steps.js,425,if (d > 0) SE.mixGram(mix[id] / base.grams);
+remake/js/craft/steps.js,426,else SE.click();
+remake/js/craft/steps.js,432,if (d > 0 && (totalOf() + d > cap || (!cur && rule.atLimit))) { SE.error(); return; }
+remake/js/craft/steps.js,433,"if (d > 0 && cur + d > limit(id)) { SE.error(); toast(`${f?.short_name || f?.name || id}の${consumes ? ""持ち込み"" : ""手持ち""}は残り${limit(id)}gまで`, { kind: ""warn"" }); return; }"
+remake/js/craft/steps.js,437,if (d > 0) SE.mixGram(totalOf() / cap);
+remake/js/craft/steps.js,438,else if (d < 0) SE.click();
+remake/js/craft/steps.js,466,SE.select();
+remake/js/craft/steps.js,537,SE.select();
+remake/js/craft/steps.js,631,SE.click();
+remake/js/craft/steps.js,821,SE.select();
+remake/js/craft/steps.js,848,SE.stamp();
+remake/js/craft/timer.js,37,SE.select();
+remake/js/craft/timer.js,51,SE.click();
+remake/js/craft/tournament-show.js,358,SE.card?.();
+remake/js/craft/tournament-show.js,376,SE.money?.();
+remake/js/craft/tournament-show.js,412,if (swapped) { SE.whoosh?.(); await wait(640); }
+remake/js/craft/tournament-show.js,420,SE.perfect?.();
+remake/js/craft/tournament-show.js,471,"if (sting && !ceremony.closeup) { SE.whoosh?.(); showSting(document.getElementById(""fx""), { ...sting, ms: 700 }); }"
+remake/js/craft/tournament-show.js,564,SE.whoosh?.();
+remake/js/craft/tournament-show.js,605,"if (win) { SE.fanfare?.(); SE.crowd?.(2.6); showConfetti(node, { count: 150, ms: 5200 }); flash(""gold""); }"
+remake/js/craft/tournament-show.js,606,else SE.stamp?.();
+remake/js/craft/water-pour-view.js,105,if (on && !holdingPour) { pours++; sound.click?.(); }
+remake/js/craft/water-pour-view.js,167,if (holdingPour && random() < dt * 9) sound.pour?.();
+remake/js/craft/water-pour-view.js,230,if (random() < dt * 7) sound.pour?.();
+remake/js/craft/water-pour-view.js,449,sound.select?.();
+remake/js/craft/water-view.js,199,"if (flow === ""pour"") closeFaucet = startFaucet();"
+remake/js/craft/water-view.js,200,else if (q > 0) { SE.pour(); nextWaterSound = last + 260; }
+remake/js/craft/water-view.js,286,SE.pour(); nextWaterSound = now + 260;
+remake/js/craft/winner-roulette.js,83,if (!skipped) SE.stamp();
+remake/js/craft/winner-roulette.js,88,stopRoll = SE.drumroll(3.5);
+remake/js/craft/winner-roulette.js,105,if (moving && !skipped) { SE.stamp(); await wait(900); }
+remake/js/craft/winner-roulette.js,114,SE.fanfare();
+remake/js/craft/winner-roulette.js,115,SE.crowd(1.4);
+remake/js/daily/axe-bar.js,64,"const bgmBefore = currentBgm() || ""kansetsu_shomei_to_black_coffee""; playBgm(""bgm_axe""); // #788 入店中は斧投げ曲"
+remake/js/daily/axe-bar.js,334,"if (state === owner && currentBgm() === ""bgm_axe"") playBgm(bgmBefore); // #788 退店・中断で元の曲へ"
+remake/js/daily/calendar.js,260,"if (state.chapter === 1) playBgm(""kansetsu_shomei_to_black_coffee"");"
+remake/js/daily/calendar.js,273,"playBgm(state.chapter === 2 ? ""bgm_yuzugaya"" : state.chapter === 4 ? ""bgm_dubai"" : state.chapter === 5 ? ""tonari"" : ""kansetsu_shomei_to_black_coffee"");"
+remake/js/daily/calendar.js,312,SE.error();
+remake/js/daily/calendar.js,316,SE.select();
+remake/js/daily/calendar.js,1367,"playBgm(state.chapter === 2 ? ""bgm_yuzugaya"" : state.chapter === 4 ? ""bgm_dubai"" : ""kansetsu_shomei_to_black_coffee"");"
+remake/js/daily/dj-club.js,141,stopBgm(0.4);
+remake/js/daily/dj-club.js,160,if (bgmBefore) playBgm(bgmBefore);
+remake/js/daily/dj-club.js,177,if (bgmBefore && state === owner && currentBgm() !== bgmBefore) playBgm(bgmBefore);
+remake/js/daily/floor-shift.js,100,if (v.bgm) playBgm(v.bgm);
+remake/js/daily/floor-shift.js,170,"playBgm(previousBgm, { resumeFading: true });"
+remake/js/daily/growth-board-help.js,153,"const go = (i) => { index = Math.max(0, Math.min(HELP_PAGES.length - 1, i)); SE.click?.(); draw(); };"
+remake/js/daily/growth-board-screen.js,327,SE.click?.();
+remake/js/daily/growth-board-screen.js,696,"dataset: { test: `board-bar-${p.key}` }, onclick: () => { barOpen = barOpen === key ? null : key; SE.click?.(); keepFocus(() => renderSide(view())); } }, ["
+remake/js/daily/growth-board-screen.js,797,pending = []; armed = null; SE.cancel?.(); render();
+remake/js/daily/growth-board-screen.js,856,if (sound) SE.click?.();
+remake/js/daily/growth-board-screen.js,862,if (sound) SE.click?.();
+remake/js/daily/growth-board-screen.js,912,SE.boardLight?.(chain);
+remake/js/daily/growth-board-screen.js,976,if (i) SE.boardLight?.(chain + i); // 続けて灯す時は、火が入るたびに一段ずつ上がる
+remake/js/daily/growth-board-screen.js,1006,SE.cancel?.();
+remake/js/daily/growth-board-screen.js,1051,if (owner === state && committed.length && !showFx) SE.boardCommit?.();
+remake/js/daily/growth-board-screen.js,1117,SE.boardSpark?.(i);
+remake/js/daily/growth-board-screen.js,1128,SE.boardCommit?.();
+remake/js/daily/growth-board-screen.js,1173,const releaseAudio = createGrowthBoardAudio();
+remake/js/daily/hiyori-axe.js,39,"const bgmBefore = currentBgm() || ""tonari""; playBgm(""bgm_axe""); // #788 実プレイ中だけ斧投げ曲。終了・中断でtonariの曲へ"
+remake/js/daily/hiyori-axe.js,40,"const restoreBgm = () => { if (state === owner && currentBgm() === ""bgm_axe"") playBgm(bgmBefore); };"
+remake/js/daily/hud.js,143,SE.money();
+remake/js/daily/kuji-reveal.js,150,"if (rank === ""LAST"") sounds.play(""finale"");"
+remake/js/daily/kuji-reveal.js,151,"else if (rank === ""S"") sounds.play(""fanfare"");"
+remake/js/daily/kuji-reveal.js,152,"else if (rank === ""A"") sounds.play(""lock"");"
+remake/js/daily/kuji-reveal.js,153,"else sounds.play(""bell"", rank === ""B"" ? 1.1 : 0.88, 0.55);"
+remake/js/daily/kuji-reveal.js,168,const sounds = createKujiAudio();
+remake/js/daily/kuji-reveal.js,172,const stage = { end() { sounds.stop(); fx?.destroy(); back.remove(); card.remove(); } };
+remake/js/daily/kuji-reveal.js,233,SE.click();
+remake/js/daily/kuji-reveal.js,245,const sounds = createKujiAudio();
+remake/js/daily/kuji-reveal.js,250,sounds.stop();
+remake/js/daily/kuji-reveal.js,290,"sounds.play(""rattle"", 1.68, .57);"
+remake/js/daily/kuji-reveal.js,291,"if (rank === ""A"") sounds.play(""lock"", 1.15, .74);"
+remake/js/daily/kuji-reveal.js,308,"if (best !== ""C"" && best !== ""B"") sounds.play(""bell"", 1.25);"
+remake/js/daily/kuji-reveal.js,312,const prizeSounds = createKujiAudio();
+remake/js/daily/kuji-reveal.js,321,prizeSounds.stop();
+remake/js/daily/kuji-reveal.js,326,layer.onclick = (e) => { e.stopPropagation(); SE.click(); end(); };
+remake/js/daily/kuji.js,333,SE.select();
+remake/js/daily/kuji.js,680,"onclick: (event) => { event.stopPropagation(); SE.select(); openKujiGuide(stock[0]); },"
+remake/js/daily/kuji.js,741,"picked.set(g.id, to); SE.select(); rerender();"
+remake/js/daily/kuji.js,874,"goods.splice(idx, 1); addMoney(g.sell); SE.money(); rerender();"
+remake/js/daily/levelup.js,147,if (level) SE.levelUp(item.milestone);
+remake/js/daily/levelup.js,148,else SE.select();
+remake/js/daily/map.js,610,SE.uiCursor?.();
+remake/js/daily/map.js,623,SE.uiCursor?.();
+remake/js/daily/map.js,649,SE.uiDecide?.(); updateHud();
+remake/js/daily/map.js,704,SE.uiDecide?.();
+remake/js/daily/map.js,899,SE.pon?.();
+remake/js/daily/menu.js,80,SE.click();
+remake/js/daily/menu.js,130,SE.uiDecide?.();
+remake/js/daily/menu.js,270,SE.uiDecide?.();
+remake/js/daily/menu.js,273,const close = () => { SE.cancel(); finish(null); };
+remake/js/daily/menu.js,302,SE.cancel();
+remake/js/daily/menu.js,314,SE.select();
+remake/js/daily/menu.js,341,SE.uiDecide?.();
+remake/js/daily/menu.js,347,SE.cancel();
+remake/js/daily/menu.js,394,const select = id => { SE.select(); equip(id); };
+remake/js/daily/menu.js,492,SE.select();
+remake/js/daily/menu.js,507,SE.uiDecide?.();
+remake/js/daily/menu.js,541,if (target !== active) SE.uiCursor?.();
+remake/js/daily/menu.js,553,"run() { if (active !== id) { SE.uiCursor?.(); show(id); } },"
+remake/js/daily/menu.js,576,"onclick: () => { if (active !== t.id) { SE.uiCursor?.(); show(t.id); } },"
+remake/js/daily/menu.js,654,SE.click();
+remake/js/daily/menu.js,766,SE.click();
+remake/js/daily/menu.js,1122,"onclick: () => { SE.click(); openRecipe(r.id); },"
+remake/js/daily/phone.js,857,SE.phoneReceive();
+remake/js/daily/phone.js,1147,if (animate) { (mine ? SE.phoneSend : SE.phoneReceive)(); await sleep(mine ? 260 : 380); }
+remake/js/daily/phone.js,1161,if (animate) SE.phoneReceive();
+remake/js/daily/phone.js,1213,SE.select(); ui.setReplies([]); ui.cancel = null; resolve(o);
+remake/js/daily/phone.js,1604,"run: () => { SE.click(); chosenShortcut = shortcut; resolveClose(); },"
+remake/js/daily/phone.js,1633,"test: `lime-chat-${sender === ""???"" ? ""unknown"" : sender}`, run: () => { SE.click(); showThread(sender); },"
+remake/js/daily/phone.js,1659,run: () => { if (!contactView) SE.cancel(); resolveClose(); } }]);
+remake/js/daily/phone.js,1670,back: item ? null : () => { if (!contactView) SE.cancel(); showList(); } });
+remake/js/daily/phone.js,1673,run: () => { if (!contactView) SE.click(); showList(); } };
+remake/js/daily/phone.js,1711,SE.click();
+remake/js/daily/phone.js,1762,SE.select(); onOpen();
+remake/js/daily/phone.js,1764,SE.phoneReceive();
+remake/js/daily/phone.js,1783,SE.select(); coach.remove(); onOpen();
+remake/js/daily/phone.js,1799,SE.phoneReceive();
+remake/js/daily/preparation.js,28,"run: () => { SE.select(); retire(root); resolve(id); },"
+remake/js/daily/purikura-studio.js,42,const sound = (name) => { try { SE[name]?.(); } catch { /* 音が出せなくても描ける */ } };
+remake/js/daily/purikura-studio.js,769,try { void preloadBgm(music); playBgm(music); } catch { /* 音が出せなくても描ける */ }
+remake/js/daily/purikura-studio.js,787,try { if (requestedBgm() === music) playBgm(previousMusic); } catch { /* 音が出せなくても閉じる */ }
+remake/js/daily/reel.js,882,if (fast) SE.puka();
+remake/js/daily/reel.js,883,"else SE.slotPeka(pattern !== ""gold"");"
+remake/js/daily/reel.js,1000,SE.reelWin();
+remake/js/daily/reel.js,1003,SE.puka();
+remake/js/daily/reel.js,1018,SE.slotLever();
+remake/js/daily/reel.js,1068,if (!fast) SE.slotStop(i);
+remake/js/daily/reel.js,1100,const CUE_SE = { red: () => SE.puka() };
+remake/js/daily/reel.js,1149,if (r.ceilingRemain <= 2) SE.puka();
+remake/js/daily/reel.js,1162,"widget?.classList.add(""flash-blue""); SE.slotPrize(r.role);"
+remake/js/daily/reel.js,1166,"bubble(""……もう1回転！"", 1000); SE.puka();"
+remake/js/daily/reel.js,1171,if (!fast) SE.slotPrize(r.role);
+remake/js/daily/reel.js,1204,SE.pugo();
+remake/js/daily/reel.js,1238,SE.slotStop(0);
+remake/js/daily/reel.js,1239,SE.pugo();
+remake/js/daily/reel.js,1250,SE.slotStop(i);
+remake/js/daily/reel.js,1406,"if (mode === ""post"") SE.slotLever();"
+remake/js/daily/reel.js,1454,SE.slotStop(i);
+remake/js/daily/reel.js,1463,SE.slotReach();
+remake/js/daily/reel.js,1465,SE.heartbeat();
+remake/js/daily/reel.js,1467,if (performance.now() - firstBeat >= 350) SE.heartbeat();
+remake/js/daily/reel.js,1484,SE.slotStop(2);
+remake/js/daily/reel.js,1497,"if (bonus !== ""freeze"" && config.seVolume > 0) restoreBgm = silenceBgm();"
+remake/js/daily/reel.js,1498,SE.slotFinale(bonus);
+remake/js/daily/reel.js,1522,SE.stopSlotMusic();
+remake/js/daily/reel.js,1570,SE.pugo();
+remake/js/daily/reel.js,1575,SE.heartbeat();
+remake/js/daily/reel.js,1594,const restoreBgm = silenceBgm();
+remake/js/daily/reel.js,1620,SE.slotPowerLoss();
+remake/js/daily/reel.js,1630,SE.slotBoot();
+remake/js/daily/reel.js,1634,SE.slotFlight();
+remake/js/daily/reel.js,1641,SE.stopSlotMusic();
+remake/js/daily/reel.js,1870,SE.click?.();
+remake/js/daily/reel.js,1893,SE.cancel?.();
+remake/js/daily/reel.js,1898,SE.click?.();
+remake/js/daily/reel.js,1913,"onclick: () => { SE.cancel?.(); close(); } }),"
+remake/js/daily/reel.js,1930,SE.click?.();
+remake/js/daily/reel.js,2076,if (i < 2) { render(); SE.puka(); return; }
+remake/js/daily/reel.js,2093,SE.phone();
+remake/js/daily/rokuro-workshop.js,106,stopBgm(0.3);
+remake/js/daily/rokuro-workshop.js,113,if (before && current()) playBgm(before);
+remake/js/daily/shop.js,286,destination ? SE.select() : SE.cancel();
+remake/js/daily/shop.js,342,"playBgm(stockChapter === 2 ? ""bgm_yuzugaya"" : stockChapter === 4 ? ""bgm_dubai"" : ""kansetsu_shomei_to_black_coffee"");"
+remake/js/daily/shop.js,372,SE.error();
+remake/js/daily/shop.js,412,"SE.click(); render(`${delta < 0 && n ? ""minus"" : ""buy""}-${id}`);"
+remake/js/daily/shop.js,495,if (sellEquipment(e.id)) { save(); SE.money(); }
+remake/js/daily/shop.js,496,"else { SE.error(); toast(""これは売れない"", { kind: ""warn"" }); }"
+remake/js/daily/shop.js,571,"if (purchaseBudget(cart.get(errand) || 0) < total) { SE.error(); toast(""お金が足りない"", { kind: ""warn"" }); render(); return; }"
+remake/js/daily/shop.js,584,cart.clear(); save(); SE.money();
+remake/js/daily/shop.js,619,"SE.error(); tab = ""flavor""; category = ""all""; render();"
+remake/js/daily/shop.js,631,finished = true; SE.cancel(); retire(root); resolve(null);
+remake/js/daily/shop.js,643,tab = id; if (body) body.scrollTop = 0; SE.click(); render();
+remake/js/daily/shop.js,649,"filters.append(el(""button.shop-filter"", { text: label, dataset: { category: id }, onclick: () => { if (!live()) return; category = id; if (body) body.scrollTop = 0; SE.click(); render(); } }));"
+remake/js/daily/spots.js,768,"playBgm(""bgm_rival_shop"");"
+remake/js/daily/spots.js,805,"playBgm(""bgm_rival_shop"");"
+remake/js/daily/spots.js,879,"playBgm(state.chapter === 2 ? ""bgm_yuzugaya"" : state.chapter === 4 ? ""bgm_dubai"" : ""kansetsu_shomei_to_black_coffee"");"
+remake/js/daily/tonari-floor-view.js,400,if (feverBgm) playBgm(feverBgm);
+remake/js/daily/tonari-floor-view.js,558,SE.doorbell();
+remake/js/daily/tonari-floor-view.js,561,"if (e.rare) { SE.jingle(); log(`${guest.name}が遊びに来た！ ${e.tableId}卓へ`, ""good""); }"
+remake/js/daily/tonari-floor-view.js,565,"SE.miss(); hit(e.tableId, ""off""); flashNow(""bad""); pop(e.tableId, ""帰った…"", ""off"", ""anger"");"
+remake/js/daily/tonari-floor-view.js,569,"SE.click(); log(`${e.tableId}卓　${e.refill ? ""おかわりに"" : """"}${mixName(e.mix)}を仕込みはじめた`);"
+remake/js/daily/tonari-floor-view.js,570,"if (e.refill) { SE.money(); showBanner(""トップ替え、いただきました！"", `おかわり ＋${yen(venuePrice.top)}`); }"
+remake/js/daily/tonari-floor-view.js,572,"case ""shuffle"": SE.whoosh(); log(`ミックスを入れ替える（${seconds(e.ticks)}秒かかる）`); break;"
+remake/js/daily/tonari-floor-view.js,573,"case ""shuffleDone"": SE.select(); log(""新しいミックスが並んだ"", ""good""); break;"
+remake/js/daily/tonari-floor-view.js,579,"if (e.grade === ""best"") SE.chain(e.streak || 1); else if (e.grade === ""off"") SE.miss(); else SE.good();"
+remake/js/daily/tonari-floor-view.js,585,"case ""tend"": SE.good(); hit(e.tableId, ""tend""); pop(e.tableId, ""いい調整"", ""best"", ""best""); log(`${e.tableId}卓　炭を整えた`, ""good""); break;"
+remake/js/daily/tonari-floor-view.js,586,"case ""call"": SE.tick(); log(e.coal ? `${e.tableId}卓　炭を見てほしそうです` : `${e.tableId}卓で、お客さんの様子が変わりました`, e.coal ? ""bad"" : """"); break;"
+remake/js/daily/tonari-floor-view.js,588,"if (e.ok) { SE.perfect(); hit(e.tableId, ""good""); pop(e.tableId, ""いいケア"", ""best"", ""best""); } else { SE.miss(); hit(e.tableId, ""off""); pop(e.tableId, ""ちがった…"", ""off"", ""bad""); }"
+remake/js/daily/tonari-floor-view.js,593,"case ""callLate"": SE.miss(); pop(e.tableId, ""見逃した"", ""off""); log(`${e.tableId}卓の頼みを見逃しました`, ""bad""); break;"
+remake/js/daily/tonari-floor-view.js,595,SE.money();
+remake/js/daily/tonari-floor-view.js,602,SE.perfect();
+remake/js/daily/tonari-floor-view.js,608,"case ""refillMissed"": SE.miss(); pop(e.tableId, ""おかわり逃した"", ""off""); log(`${e.tableId}卓　おかわりを聞きそびれて、お会計に`, ""bad""); break;"
+remake/js/daily/tonari-floor-view.js,609,"case ""billReady"": SE.tick(); log(`${e.tableId}卓がお会計です`); break;"
+remake/js/daily/tonari-floor-view.js,611,SE.money();
+remake/js/daily/tonari-floor-view.js,616,"case ""feverReady"": SE.jingle(); log(""フィーバーが使えます"", ""good""); break;"
+remake/js/daily/tonari-floor-view.js,623,"case ""feverStart"": SE.just(); SE.whoosh(); flashNow(""fever""); break;"
+remake/js/daily/tonari-floor-view.js,803,if (up) SE.select(); else SE.cancel();
+remake/js/daily/tonari-floor-view.js,812,"if (leftSec <= 10 && leftSec < lastFinal && !state.done && mode === ""live"") { lastFinal = leftSec; if (!calm()) SE.tick(); }"
+remake/js/daily/tonari-floor-view.js,815,"if (leftTicks > venueLastCall - 4) { SE.count(); showBanner(""ラストオーダー"", ""新しい来店は、ここまで""); log(""ラストオーダーです"", """"); }"
+remake/js/daily/tonari-floor-view.js,869,if (!ok) { SE.error(); coachNudge(); return; }
+remake/js/daily/tonari-floor-view.js,872,"if (tap === ""order"" && floorShuffleLeft(state) > 0) { SE.error(); pop(id, ""リロード中…""); return; }"
+remake/js/daily/tonari-floor-view.js,877,SE.click();
+remake/js/daily/tonari-floor-view.js,890,"if (!target) { SE.error(); log(""注文待ちの卓がありません""); return; }"
+remake/js/daily/tonari-floor-view.js,892,"if (!perform({ type: ""order"", tableId: target.id, mix: mixId })) SE.error();"
+remake/js/daily/tonari-floor-view.js,896,"if (!perform({ type: ""shuffle"", tableId: selected })) { SE.error(); return; }"
+remake/js/daily/tonari-floor-view.js,906,"if (!perform({ type: ""feverStop"" })) SE.error();"
+remake/js/daily/tonari-floor-view.js,909,"if (!perform({ type: ""fever"" })) { SE.error(); return; }"
+remake/js/daily/tonari-floor-view.js,914,playBgm(FEVER_BGM);
+remake/js/daily/tonari-floor-view.js,929,playBgm(feverBgm);
+remake/js/daily/tonari-floor-view.js,963,if (cancel) SE.cancel();
+remake/js/daily/tonari-floor-view.js,986,if (!perform(action)) { SE.error(); return; }
+remake/js/daily/tonari-floor-view.js,1172,SE.select();
+remake/js/daily/tonari-floor-view.js,1187,SE.select();
+remake/js/daily/tonari-floor-view.js,1194,SE.select();
+remake/js/daily/tonari-floor-view.js,1221,"offerTutorial ? option(""店番の練習"", ""スミさんと一通りやってみる"", () => { SE.select(); settle({ again: ""tutorial"" }); }, { key: ""tutorial"", icon: ""practice"" }) : null,"
+remake/js/daily/tonari-floor-view.js,1279,"() => { speed = speed === 1 ? 0.6 : 1; SE.select(); renderLayer(); layer.querySelector('[data-test=""tonari-floor-option-speed""]')?.focus({ preventScroll: true }); }, { key: ""speed"" }),"
+remake/js/daily/tonari-floor-view.js,1289,if (feverBgm) { playBgm(feverBgm); feverBgm = null; }
+remake/js/daily/tonari-floor-view.js,1294,SE.doorbell();
+remake/js/daily/tonari-floor-view.js,1300,"setTimeout(() => { if (active) { SE.stamp(); if (result.rank === ""S"") SE.fanfare(); else if (result.rank === ""A"") SE.jingle(); } }, 380);"
+remake/js/daily/tonari-floor-view.js,1311,if (n !== beat && k < 1) { beat = n; SE.tick(); }
+remake/js/daily/tonari-floor-view.js,1312,"if (k < 1) requestAnimationFrame(step); else { total.dataset.done = ""true""; SE.money(); }"
+remake/js/daily/tonari-floor-view.js,1417,"if (next) { event.preventDefault(); SE.click(); select(next, true); }"
+remake/js/daily/tonari.js,116,"playBgm(""tonari"");"
+remake/js/daily/tonari.js,138,run: () => { SE.select(); pickIt(value); } };
+remake/js/daily/tonari.js,164,"back: { label: ""← マップに戻る"", test: ""sub-back"", run: () => { SE.cancel(); pickIt(null); } },"
+remake/js/daily/tonari.js,229,"playBgm(""tonari"");"
+remake/js/daily/tonari.js,337,run: () => { if (!settled && current()) { SE.select(); finish(value); } } });
+remake/js/daily/tonari.js,488,if (value === null) SE.cancel(); else SE.select();
+remake/js/daily/trpg-trial.js,19,"showScreen(""trpg"", host); playBgm(""bgm_trpg"");"
+remake/js/daily/trpg.js,100,"showScreen(""trpg"", host); playBgm(""bgm_trpg""); // #788 採用曲。倍率は既定1.0（asset_sources/music/adopted-minigame-bgm-20261020.md）"
+remake/js/daily/trpg.js,177,"showHud(hadHud); playBgm(state.chapter === 2 ? ""bgm_yuzugaya"" : ""kansetsu_shomei_to_black_coffee""); // 街の曲へ戻す（第2章は柚ヶ谷。story-audio.js の cityBgm と同じ）"
+remake/js/ichidai-classic.js,21,"playBgm(""bgm_judging"");"
+remake/js/looks/vertical/affinity-notice.js,76,if (levelUp) SE.affinityUp();
+remake/js/looks/vertical/affinity-notice.js,77,else SE.affinity();
+remake/js/looks/vertical/back-alley.js,53,"onclick: () => { line.textContent = hintLine(owner); SE.select(); },"
+remake/js/looks/vertical/back-alley.js,61,"onclose: () => { dialog.remove(); SE.cancel(); },"
+remake/js/looks/vertical/back-alley.js,138,SE.card();
+remake/js/looks/vertical/back-alley.js,143,SE.get?.();
+remake/js/looks/vertical/back-alley.js,162,SE.select();
+remake/js/looks/vertical/craft/care-swap.js,93,SE.coalSnip();
+remake/js/looks/vertical/craft/care-swap.js,96,land: () => { if (!returning) { SE.coalPlace(); spark(target); } } });
+remake/js/looks/vertical/craft/pull.js,25,"platinum: { rank: 1, sound: () => SE.perfect() },"
+remake/js/looks/vertical/craft/pull.js,26,"optimal: { rank: 2, sound: () => SE.just() },"
+remake/js/looks/vertical/craft/pull.js,256,"afterPaint: dragon ? dragonLight(breaths, { chime: SE.boardCommit, endPose }) : undefined,"
+remake/js/looks/vertical/craft.js,272,"if (event.animationName === ""vtc-intro-slice"") SE.whoosh();"
+remake/js/looks/vertical/craft.js,274,"if (firstLetter || event.animationName === ""vtc-intro-still"") SE.introImpact();"
+remake/js/looks/vertical/craft.js,370,"if (burst) SE.rankImpact(""surge"");"
+remake/js/looks/vertical/craft.js,394,if (visible && grade) SE.prepareRankImpacts();
+remake/js/looks/vertical/craft.js,396,"if (change < 0) SE.rankImpact(""fall"");"
+remake/js/looks/vertical/craft.js,397,"if (leap) SE.rankImpact(""leap"");"
+remake/js/looks/vertical/floor.js,111,"se: (id) => playSe(id),"
+remake/js/looks/vertical/floor.js,116,playBgm(FEVER_BGM);
+remake/js/looks/vertical/floor.js,120,if (state === owner && requestedBgm() === FEVER_BGM) playBgm(restore);
+remake/js/looks/vertical/home-breath.js,63,"playSe(""coalPlace"");"
+remake/js/looks/vertical/home-breath.js,84,"stopWater ??= startBubbling({ gain: 2.5, duck: .3 });"
+remake/js/looks/vertical/loadout.js,190,SE.uiCursor?.();
+remake/js/looks/vertical/map.js,283,SE.card();
+remake/js/looks/vertical/map.js,669,SE.select?.();
+remake/js/looks/vertical/map.js,1057,if (actSel !== before) SE.uiCursor();
+remake/js/looks/vertical/menu.js,173,if (pick !== before) SE.uiCursor?.();
+remake/js/looks/vertical/notebook-motion.js,81,SE.page();
+remake/js/looks/vertical/reward-notice.js,137,if (level) SE.levelUp(special);
+remake/js/looks/vertical/reward-notice.js,138,else if (special) SE.jingle();
+remake/js/looks/vertical/reward-notice.js,139,else SE.perfect();
+remake/js/looks/vertical/scroll-cues.js,75,let cue = cues.get(port);
+remake/js/looks/vertical/scroll-cues.js,79,"cues.set(port, cue);"
+remake/js/looks/vertical/scroll-cues.js,103,cues.delete(port);
+remake/js/looks/vertical/talk.js,439,SE.uiCursor?.();
+remake/js/looks/vertical/tournament-result.js,145,"onclick() { SE.click(); select(index); },"
+remake/js/minigames/axe.js,934,"playAxeSe(""cueDrum"", { rate: 1.18 });"
+remake/js/minigames/axe.js,935,"playAxeSe(""call"");"
+remake/js/minigames/axe.js,936,"} else if (cue.kind === ""retarget"") playAxeSe(""stop"", { rate: 1.35 });"
+remake/js/minigames/axe.js,937,"else if (cue.kind === ""flick"") SE.select();"
+remake/js/minigames/axe.js,939,"if (latest(""player"")?.score > 0) playAxeSe(""goalFanfare"");"
+remake/js/minigames/axe.js,940,"} else playAxeSe(cue.kind === ""goal"" ? ""cueClear"" : cue.kind === ""last"" || cue.kind === ""half"" ? ""cueDrum"" : ""call"");"
+remake/js/minigames/axe.js,990,"if (outcome === ""player"") playAxeSe(""win"");"
+remake/js/minigames/axe.js,991,"else if (outcome === ""opponent"") playAxeSe(""lose"");"
+remake/js/minigames/axe.js,992,else SE.jingle();
+remake/js/minigames/axe.js,1026,"playAxeSe(""throw"");"
+remake/js/minigames/axe.js,1035,"else if (phase === ""choice"") { SE.select(); setPhase(""horizontal""); }"
+remake/js/minigames/axe.js,1036,"else if (phase === ""horizontal"") { aim.x = axisAt(aimNeedle()); playAxeSe(""stop""); setPhase(""vertical""); }"
+remake/js/minigames/axe.js,1037,"else if (phase === ""vertical"") { aim.y = axisAt(aimNeedle()); playAxeSe(""stop""); setPhase(""power""); }"
+remake/js/minigames/axe.js,1521,"playAxeSe(""throw""); setPhase(""flight"");"
+remake/js/minigames/axe.js,1541,"if (tapPull && !hit) playAxeSe(""stop"", { rate: .68 });"
+remake/js/minigames/axe.js,1543,"if (pending.stuck) playAxeSe(pending.outcome === ""killshot"" ? ""killshot"" : ""stick"", { scored: pending.score > 0, rate: gear?.stickRate || 1 });"
+remake/js/minigames/axe.js,1578,"if (!shot.stuck) playAxeSe(""drop"");"
+remake/js/minigames/axe.js,1579,"if (!shot.score) playAxeSe(""miss"");"
+remake/js/minigames/axe.js,1595,"if (shot.score >= 6 && !(tapPull && declareNode?.dataset.kind === ""goal"")) playAxeSe(""cheer"");"
+remake/js/minigames/camel-chase.js,50,let releaseSilence = silenceBgm({ ui: true });
+remake/js/minigames/camel-chase.js,63,playBgm(CAMEL_MENU_BGM);
+remake/js/minigames/camel-chase.js,65,if (requestedBgm() === CAMEL_MENU_BGM) stopBgm(0.3);
+remake/js/minigames/camel-chase.js,66,releaseSilence = silenceBgm({ ui: true });
+remake/js/minigames/camel-chase.js,111,if (previousBgm) playBgm(previousBgm);
+remake/js/minigames/camel-race-model.js,132,"cues.push({ at, state: ""pending"", presses: 0, lead });"
+remake/js/minigames/camel-race-model.js,165,"const cue = state.cues.find(c => c.state === ""pending"" && state.t >= c.at - c.lead);"
+remake/js/minigames/camel-race-model.js,172,"const cue = state.cues.find(c => c.state === ""pending"");"
+remake/js/minigames/camel-race-model.js,184,"const cue = state.cues.find(c => c.state === ""pending"" && Math.abs(t - c.at) <= CUE.good);"
+remake/js/minigames/camel-race-model.js,256,"const cues = state.cues.filter(cue => cue.state !== ""pending"" || cue.at - cue.lead <= state.t + 0.25);"
+remake/js/minigames/camel-race-model.js,257,"let at = Math.max(state.t + 1.2, (cues.at(-1)?.at ?? state.t) + CUE.spurtGapMin);"
+remake/js/minigames/camel-race-model.js,259,"cues.push({ at, state: ""pending"", presses: 0, lead: CUE.leadMin + (CUE.spurtLeadMax - CUE.leadMin) * random() });"
+remake/js/minigames/camel-race.js,185,"const sfx = (name, opts) => { try { if (name === ""select"" || name === ""click"" || name === ""cancel"") SE[name]?.(); else playCamelRaceSe(name, opts); } catch { /* 音は無くても遊べる */ } };"
+remake/js/minigames/camel-race.js,1114,if (currentBgm() === CAMEL_RACE_BGM) playBgm(bgmBefore);
+remake/js/minigames/camel-race.js,1238,playBgm(CAMEL_RACE_BGM);
+remake/js/minigames/camel-race.js,1277,playBgm(CAMEL_RACE_BGM);
+remake/js/minigames/camel-race.js,1443,"say(CALLS.spurt, true); sfx(""slotBonus""); if (Math.random() < 0.3) playCamelRaceSe(""grunt"");"
+remake/js/minigames/desert-ride.js,433,const restoreBgm = () => { if (rideBgm && currentBgm() === rideBgm) playBgm(bgmBefore); };
+remake/js/minigames/desert-ride.js,749,playBgm(RIDE_BGM.practice);
+remake/js/minigames/desert-ride.js,979,playBgm(rideBgm);
+remake/js/minigames/desert-ride.js,1624,"if (event.grade === ""perfect"") { SE.perfect(); if (!big360) showPop(trick ? `${trick.degrees}° PERFECT!` : ""PERFECT"", trick ? ""trick"" : ""perfect""); burst(30, 1.5); }"
+remake/js/minigames/desert-ride.js,1625,"else if (event.grade === ""good"") { SE.good(); if (!big360) showPop(trick ? `${trick.degrees}°! GOOD` : ""GOOD"", trick ? ""trick"" : ""good""); burst(18, 1.1); }"
+remake/js/minigames/desert-ride.js,1642,SE.reelWin(); // 角度は HUD の一か所だけ。人物の横に重複表示しない。
+remake/js/minigames/desert-ride.js,1643,if (event.half >= 2) { SE.just(); if (!reducedMotion) slowT = FEEL.slowTrick; } // カットインの間はゆっくり
+remake/js/minigames/ichidai-arena.js,66,"playBgm(""bgm_judging"");"
+remake/js/minigames/ichidai-arena.js,74,if (muted) { music = false; stopBgm(.14); } else unlock();
+remake/js/minigames/ichidai-help.js,7,try { SE[key]?.(); } catch { /* 音が使えない環境でも続ける */ }
+remake/js/minigames/ichidai-versus.js,17,const sfx = (name) => { try { SE[name]?.(); } catch { /* 音は無くても進む */ } };
+remake/js/minigames/sandboard.js,26,const releaseBgm = silenceBgm();
+remake/js/minigames/tetsuko-high-five.js,17,SE.click?.();
+remake/js/minigames/tetsuko-high-five.js,56,(finish ? SE.twinkle : count === 1 ? SE.pon : SE.good)?.();
+remake/js/minigames/tetsuko-theme.js,88,"timers.push(setTimeout(() => SE.pour?.(), TAPE_SE_MS), setTimeout(end, INTRO_MS));"
+remake/js/minigames/tetsuko-time.js,264,const catVoices = audio.createTetsukoVoices();
+remake/js/minigames/tetsuko-time.js,266,const bgmBefore = audio.currentBgm();
+remake/js/minigames/tetsuko-time.js,518,function syncTetsukoBgm() { audio.playBgm(tetsukoBgmKey()); }
+remake/js/minigames/tetsuko-time.js,964,SE.purr?.();
+remake/js/minigames/tetsuko-time.js,1045,if (reaction.peak) { SE.twinkle?.(); return; }
+remake/js/minigames/tetsuko-time.js,1046,if (reaction.warn || reaction.drop || reaction.ignored || reaction.shy) { SE.cancel?.(); return; }
+remake/js/minigames/tetsuko-time.js,1047,if (reaction.found) SE.perfect?.();
+remake/js/minigames/tetsuko-time.js,1048,"if (reaction.kind === ""pet"") { (reaction.pop === ""ぷいっ"" || reaction.pop === ""ぱたん"" ? SE.cancel : SE.pon)?.(); return; }"
+remake/js/minigames/tetsuko-time.js,1049,"if (reaction.kind === ""catch"") { SE.select?.(); return; }"
+remake/js/minigames/tetsuko-time.js,1050,"if (reaction.kind === ""miss"") { SE.boing?.(); return; }"
+remake/js/minigames/tetsuko-time.js,1051,"if (reaction.kind === ""play"") { if (!reaction.pounce) SE.click?.(); return; }"
+remake/js/minigames/tetsuko-time.js,1052,"if (reaction.kind === ""brush"") { SE.pour?.(); return; }"
+remake/js/minigames/tetsuko-time.js,1054,"if (reaction.id === ""poke"" || reaction.invited) { SE.pon?.(); return; }"
+remake/js/minigames/tetsuko-time.js,1055,if (reaction.granted) SE.good?.();
+remake/js/minigames/tetsuko-time.js,1244,if (outcome.levelUp) { SE.perfect?.(); } else if (outcome.gain > 0) SE.good?.();
+remake/js/minigames/tetsuko-time.js,1254,SE.twinkle?.();
+remake/js/minigames/tetsuko-time.js,1278,if (today.ready) SE.pon?.();
+remake/js/minigames/tetsuko-time.js,1299,SE.click?.();
+remake/js/minigames/tetsuko-time.js,1483,SE.swish?.();
+remake/js/minigames/tetsuko-time.js,1554,SE.pon?.();
+remake/js/minigames/tetsuko-time.js,1736,(SE.shutter || SE.click)?.();
+remake/js/minigames/tetsuko-time.js,1757,SE.click?.();
+remake/js/minigames/tetsuko-time.js,1782,"onclick: () => { SE.cancel?.(); closePanel(); } }),"
+remake/js/minigames/tetsuko-time.js,1792,selected = item.prop; shopOpen = false; SE.click?.(); renderProps(); renderDrawer(); renderSlots();
+remake/js/minigames/tetsuko-time.js,1805,SE.click?.(); selected = selected === item.id ? null : item.id; renderDrawer(); renderSlots();
+remake/js/minigames/tetsuko-time.js,1842,SE.click?.();
+remake/js/minigames/tetsuko-time.js,1893,"if (target && placeProp(session, target, id)) { SE.click?.(); selected = null; renderCat(); renderWish(); renderButtons(); }"
+remake/js/minigames/tetsuko-time.js,1912,SE.click?.();
+remake/js/minigames/tetsuko-time.js,1920,const select = id => { SE.click?.(); bookSel = id; renderBook(); };
+remake/js/minigames/tetsuko-time.js,1924,"dataset: { test: ""tetsuko-panel-close"" }, onclick: () => { SE.cancel?.(); closePanel(); } });"
+remake/js/minigames/tetsuko-time.js,1949,"""aria-pressed"": String(bookSel === moment.id), onclick: () => { SE.click?.(); bookSel = moment.id; renderBook(); } }, ["
+remake/js/minigames/tetsuko-time.js,1961,"onclick: () => { SE.click?.(); bookSel = BLACK_CAT_PHOTO.id; renderBook(); },"
+remake/js/minigames/tetsuko-time.js,1970,"dataset: { test: ""tetsuko-book-bond"", level: String(bondLevel(bondNow)), value: String(bondNow) }, onclick: () => { SE.click?.(); bookSel = ""bond""; renderBook(); } }, ["
+remake/js/minigames/tetsuko-time.js,2045,SE.click?.();
+remake/js/minigames/tetsuko-time.js,2056,"onReplay, onClose: () => { SE.cancel?.(); closePanel(); } }));"
+remake/js/minigames/tetsuko-time.js,2126,SE.select?.();
+remake/js/minigames/tetsuko-time.js,2165,SE.select?.();
+remake/js/minigames/tetsuko-time.js,2205,if (TETSUKO_BGMS.includes(audio.currentBgm())) audio.playBgm(bgmBefore);
+remake/js/motions/cheki.js,242,SE.tick();
+remake/js/motions/cheki.js,295,SE.punch();
+remake/js/motions/cheki.js,304,SE.pour();
+remake/js/motions/cheki.js,357,SE.tick();
+remake/js/motions/cheki.js,370,SE.whoosh();
+remake/js/motions/cheki.js,381,SE.perfect();
+remake/js/motions/cheki.js,513,SE.whoosh();
+remake/js/motions/cheki.js,523,SE.punch();
+remake/js/motions/cheki.js,536,SE.pour();
+remake/js/motions/cheki.js,543,SE.whoosh();
+remake/js/motions/cheki.js,609,SE.select();
+remake/js/motions/cheki.js,632,SE.tick();
+remake/js/motions/cheki.js,657,SE.whoosh();
+remake/js/motions/cheki.js,667,SE.perfect();
+remake/js/motions/cheki.js,748,SE.punch();
+remake/js/motions/cheki.js,750,SE.pour();
+remake/js/motions/cheki.js,773,SE.tick();
+remake/js/motions/cheki.js,793,SE.perfect();
+remake/js/motions/garagara.js,143,const sounds = createKujiAudio();
+remake/js/motions/garagara.js,167,onclick: (e) => { e.stopPropagation(); skipped = true; SE.click(); } });
+remake/js/motions/garagara.js,215,"if (award === ""A"") sounds.play(""bell"", 1.13, .65);"
+remake/js/motions/garagara.js,216,"else sounds.play(opening.includes(award) ? ""rise"" : ""prism"", award === ""LAST"" ? .86 : 1, .83);"
+remake/js/motions/garagara.js,227,"if (ranks.some(isTop)) { poseBell(BELL_X, BELL_Y, 0); bell.style.opacity = ""1""; sounds.play(""bell""); }"
+remake/js/motions/garagara.js,274,"sounds.play(""rattle"", 1.6, .44);"
+remake/js/motions/garagara.js,276,"sounds.play(""bell"", 1.25, .35);"
+remake/js/motions/garagara.js,290,"if (rattle > 220) { rattle = 0; sounds.play(""rattle"", 1 + 0.22 * tremor, .64); }"
+remake/js/motions/garagara.js,316,"if (hit % 2 === 1) once(`bell${i}-${hit}`, 0, 1, () => sounds.play(""bell"", hit === 1 ? 1 : 1.12, hit === 1 ? .84 : .52));"
+remake/js/motions/garagara.js,423,"once(""lever"", T.ant, t, () => sounds.play(""rattle"", .83));"
+remake/js/motions/garagara.js,424,"once(""go"", T.spin + 40, t, () => sounds.play(""rise"", .86, .68));"
+remake/js/motions/garagara.js,425,"once(""stop"", T.stop, t, () => sounds.play(""rattle"", 1.7, .8));"
+remake/js/motions/garagara.js,436,"sounds.play(""bell"", 0.9 + i * 0.25, .70);"
+remake/js/motions/garagara.js,442,"if (finale) { sounds.play(""build"", .92, .75); auraTint = c[0]; auraFlare = all; flashNow(c[1], 0.3, 260); }"
+remake/js/motions/garagara.js,456,"sounds.play(""crash"", .90, .72);"
+remake/js/motions/garagara.js,464,"sounds.play(""rattle"", 1.66, .55);"
+remake/js/motions/garagara.js,468,"if (top || rank === ""A"") sounds.play(""rise"", top ? 1.2 : 1, .7);"
+remake/js/motions/garagara.js,470,"impacts.forEach(([at], i) => once(`hit${i}`, at, t, () => sounds.play(""rattle"", 1.8 + i * .12, .4 / (i + 1))));"
+remake/js/motions/garagara.js,494,"if (rank === ""C"") { sounds.play(""bell"", .82, .45); return; }"
+remake/js/motions/garagara.js,496,"if (rank === ""B"") { sounds.play(""bell"", 1.06, .68); return; }"
+remake/js/motions/garagara.js,501,"sounds.play(""lock"", top ? 1.25 : 1.06, .9);"
+remake/js/motions/garagara.js,504,"sounds.play(""crash"");"
+remake/js/motions/garagara.js,611,"once(""lever"", T.ant, t, () => sounds.play(""rattle"", .83));"
+remake/js/motions/garagara.js,612,"once(""go"", T.spin + 40, t, () => sounds.play(""rise"", .86, .68));"
+remake/js/motions/garagara.js,613,"once(""stop"", LASTPOP + DECEL, t, () => sounds.play(""rattle"", 1.7, .8));"
+remake/js/motions/garagara.js,616,"once(""omen"", T.spin + 160, t, () => { sounds.play(""rise"", best === ""A"" ? 1.1 : .86); });"
+remake/js/motions/garagara.js,645,"sounds.play(""rattle"", 1.66, .55);"
+remake/js/motions/garagara.js,650,"sounds.play(""crash"", 1.15, .80); flashNow(light[1], 0.55, 320); kick(6, all); pulseAt = all; pulseColor = light[0];"
+remake/js/motions/garagara.js,663,"sounds.play(""rattle"", 1.65, .44);"
+remake/js/motions/garagara.js,669,"sounds.play(""lock"", 1.22, .75);"
+remake/js/motions/garagara.js,674,"sounds.play(""bell"", 0.90 + i * 0.06, .50);"
+remake/js/motions/garagara.js,684,"else sounds.play(""rise"", 1.3, .65);"
+remake/js/motions/garagara.js,688,"sounds.play(""bell"", 1.2);"
+remake/js/motions/garagara.js,692,"if (best) sounds.play(""rise"", 1.2);"
+remake/js/motions/garagara.js,719,sounds.stop();
+remake/js/motions/gaze.js,108,SE.hit();
+remake/js/motions/gaze.js,118,SE.heartbeat();
+remake/js/motions/gift.js,94,SE.select();
+remake/js/motions/gift.js,137,SE.pugo();
+remake/js/motions/gift.js,153,SE.puka();
+remake/js/motions/gift.js,257,SE.pugo();
+remake/js/motions/gift.js,261,SE.puka();
+remake/js/motions/gift.js,267,SE.whoosh();
+remake/js/motions/gift.js,272,SE.select();
+remake/js/motions/gift.js,395,if (!turbo) SE.select(); // 受け取りの合図は一回だけ
+remake/js/motions/kuji-draw.js,224,const sounds = createKujiAudio();
+remake/js/motions/kuji-draw.js,263,SE.click();
+remake/js/motions/kuji-draw.js,304,"sounds.play(""rattle"", 0.8 + 0.55 * power, 0.55 + 0.24 * power);"
+remake/js/motions/kuji-draw.js,331,"sounds.play(""lock"", 1.18 + 0.035 * i, multi ? 0.53 : 0.84);"
+remake/js/motions/kuji-draw.js,332,SE.kujiNote(multi ? i : best + 3);
+remake/js/motions/kuji-draw.js,334,SE.kujiImpact();
+remake/js/motions/kuji-draw.js,335,"sounds.play(""crash"", rank === ""S"" ? 1.06 : 0.78, 0.85);"
+remake/js/motions/kuji-draw.js,336,"sounds.play(""bell"", rank === ""S"" ? 1.14 : 0.88, 0.92);"
+remake/js/motions/kuji-draw.js,337,"} else if (rank === ""A"") sounds.play(""bell"", 1.2, 0.69);"
+remake/js/motions/kuji-draw.js,373,const idx = cues.findLastIndex(cue => t >= cue);
+remake/js/motions/kuji-draw.js,387,"sounds.play(""lock"", 0.78, 0.77);"
+remake/js/motions/kuji-draw.js,391,"if (!multi || top(rank) || rank === ""A"") SE.kujiNote(1 + 2 * idx);"
+remake/js/motions/kuji-draw.js,392,"if (top(step)) sounds.play(""prism"", rank === ""LAST"" ? 0.82 : 1, 0.74);"
+remake/js/motions/kuji-draw.js,444,SE.kujiRare();
+remake/js/motions/kuji-draw.js,458,"if (ranks.some(top)) sounds.play(""bell"");"
+remake/js/motions/kuji-draw.js,478,stopWater = startBubbling({ gain: .78 });
+remake/js/motions/kuji-draw.js,479,"sounds.play(""build"", 1.06, 0.73);"
+remake/js/motions/kuji-draw.js,480,"sounds.play(""lock"", 1.2, 0.58);"
+remake/js/motions/kuji-draw.js,500,sounds.stop();
+remake/js/motions/kuji-opening.js,279,"if (phase === ""chance"") sounds.play(""build"", 1, 0.73);"
+remake/js/motions/kuji-opening.js,280,"else sounds.play(""rise"", phase === ""LAST"" ? 0.73 : 1, 0.71);"
+remake/js/motions/kuji-opening.js,306,"if (phase === ""chance"") sounds.play(""bell"", 1.19, 0.28);"
+remake/js/motions/kuji-opening.js,307,"else if (phase === ""A"") sounds.play(""bell"", 0.95, 0.78);"
+remake/js/motions/kuji-opening.js,309,"sounds.play(""prism"", phase === ""LAST"" ? 0.86 : 1, 0.97);"
+remake/js/motions/kuji-opening.js,310,"sounds.play(""crash"", 1.05, 0.39);"
+remake/js/motions/lime.js,234,SE.phone();
+remake/js/motions/lime.js,241,SE.phone();
+remake/js/motions/moments.js,243,"duckBgm(0.35, 500);"
+remake/js/motions/moments.js,249,"duckBgm(1, 500);"
+remake/js/motions/moments.js,252,"} finally { duckBgm(1, 300); }"
+remake/js/motions/moments.js,285,"duckBgm(0.35, 400);"
+remake/js/motions/moments.js,299,"duckBgm(1, 500);"
+remake/js/motions/moments.js,302,"} finally { showDialogue(); duckBgm(1, 300); }"
+remake/js/motions/purikura.js,423,playBgm(music);
+remake/js/motions/purikura.js,445,SE[name]?.();
+remake/js/motions/purikura.js,452,if (state === owner && currentBgm() === music) playBgm(previousMusic);
+remake/js/motions/shark.js,71,SE.whoosh();
+remake/js/motions/shark.js,78,SE.hit();
+remake/js/motions/shark.js,79,SE.punch();
+remake/js/motions/shark.js,102,SE.whoosh();
+remake/js/motions/shark.js,188,SE.whoosh();
+remake/js/motions/shark.js,204,SE.tick();
+remake/js/motions/shark.js,212,SE.punch();
+remake/js/motions/shark.js,213,SE.select();
+remake/js/motions/shark.js,220,SE.whoosh();
+remake/js/motions/shark.js,253,SE.whoosh();
+remake/js/motions/shark.js,261,SE.select();
+remake/js/motions/shift.js,30,SE.whoosh();
+remake/js/motions/shift.js,32,SE.select();
+remake/js/motions/shift.js,58,SE.select();
+remake/js/motions/shift.js,140,SE.whoosh();
+remake/js/motions/shift.js,146,SE.stamp();
+remake/js/motions/shift.js,205,SE.select();
+remake/js/motions/shift.js,209,SE.whoosh();
+remake/js/motions/shift.js,211,SE.select();
+remake/js/motions/shinkansen.js,118,SE.shinkansen?.(TOTAL / 1000);
+remake/js/motions/shinkansen.js,282,SE.shinkansen?.(RUN / 1000);
+remake/js/motions/sketch.js,341,SE.whoosh();
+remake/js/motions/sketch.js,386,SE.pour();
+remake/js/motions/sketch.js,498,SE.whoosh();
+remake/js/motions/sketch.js,539,SE.pour();
+remake/js/motions/train.js,237,SE.train?.(TOTAL / 1000);
+remake/js/motions/train.js,428,SE.train?.((C_IN + C_RIDE + C_OUT) / 1000);
+remake/js/scenes/cat-visitor-book.js,35,SE.click?.();
+remake/js/scenes/cat-visitor-book.js,48,SE.cancel?.();
+remake/js/scenes/chapter-poem.js,84,const OUTGOING_BGM_FADE_MS = 800; // 直前に stopBgm() した曲も、この間に消え切る。
+remake/js/scenes/chapter-poem.js,147,"duckBgm(0, BGM_FADE_MS);"
+remake/js/scenes/chapter-poem.js,152,if (!signal.aborted) releaseBgm = silenceBgm({ ui: true });
+remake/js/scenes/chapter-poem.js,158,"if (bgmDuckLevel() === 0) duckBgm(previousDuck, BGM_FADE_MS);"
+remake/js/scenes/chapter-poem.js,216,SE.textAdvance();
+remake/js/scenes/coldopen.js,25,"play: () => SE.crowd(3.2),"
+remake/js/scenes/coldopen.js,26,"cheer: () => SE.crowd(2.4),"
+remake/js/scenes/coldopen.js,27,"pause: () => SE.click(),"
+remake/js/scenes/coldopen.js,28,"rewind: () => SE.whoosh(),"
+remake/js/scenes/coldopen.js,29,"replay: () => SE.click(),"
+remake/js/scenes/coldopen.js,30,"loud: () => SE.crowd(3.6),"
+remake/js/scenes/coldopen.js,31,"plume: () => SE.crowd(1.6),"
+remake/js/scenes/extra.js,85,"playBgm(""bgm_axe"");"
+remake/js/scenes/extra.js,98,"playBgm(""bgm_trpg"");"
+remake/js/scenes/extra.js,156,stopBgm(0.3);
+remake/js/scenes/extra.js,182,"onclick: () => { SE.click?.(); showShot(index, n); restartTimer(); } }, [el(""img"", { src: shot(path), alt: """", draggable: ""false"", loading: ""lazy"" })]))) : null;"
+remake/js/scenes/extra.js,222,"...(selectable ? { type: ""button"", ""aria-pressed"": String(on), onclick: () => { SE.click?.(); picks[game.id] = chip.pick; renderChips(game, open, row, line); } } : {}),"
+remake/js/scenes/extra.js,256,"const close = el(""button.xs-close"", { type: ""button"", dataset: { test: ""extra-close"" }, ""aria-label"": ""とじる"", onclick: () => { SE.cancel?.(); finish(null); } },"
+remake/js/scenes/extra.js,287,if (sound && to !== current) SE.click?.();
+remake/js/scenes/extra.js,309,"if (!slide.open) { SE.cancel?.(); toast(""本編で遊ぶと開きます""); return; }"
+remake/js/scenes/extra.js,310,SE.select?.();
+remake/js/scenes/extra.js,315,"if (event.key === ""Escape"") { event.preventDefault(); SE.cancel?.(); finish(null); return; }"
+remake/js/scenes/extra.js,365,"playBgm(""title"");"
+remake/js/scenes/floor-guest-book.js,54,SE.cancel(); resolve();
+remake/js/scenes/gallery.js,232,"if (got.length) { SE.get?.(); toast(`受け取った：${got.join(""・"")}`, { kind: ""good"", ms: 3600 }); }"
+remake/js/scenes/gallery.js,241,SE.cancel(); resolve();
+remake/js/scenes/gallery.js,252,closeButton.focus({ preventScroll: true }); SE.card();
+remake/js/scenes/gallery.js,319,"onchange: () => { render(); SE.select(); } }, ["
+remake/js/scenes/gallery.js,363,"dataset: { kind, test: ""gallery-tab-"" + kind }, onclick: () => { tab = kind; render(); SE.select(); } },"
+remake/js/scenes/gallery.js,381,SE.select();
+remake/js/scenes/gallery.js,392,trigger?.focus({ preventScroll: true }); SE.cancel();
+remake/js/scenes/gallery.js,400,resolve(); SE.cancel();
+remake/js/scenes/gallery.js,484,"viewer.classList.add(""show""); drawViewer(); SE.select();"
+remake/js/scenes/gallery.js,567,"character.value = """"; render(); character.focus(); SE.select();"
+remake/js/scenes/gallery.js,579,closeButton.focus({ preventScroll: true }); SE.card(); // 開く音（LIMEの着信音は使わない）
+remake/js/scenes/relationship-digests.js,34,"dataset: { test: `digest-filter-${id || ""all""}` }, onclick: () => { SE.select?.(); filter = id; drawList(); },"
+remake/js/scenes/relationship-digests.js,50,"type: ""button"", dataset: { test: `digest-row-${item.id}` }, onclick: () => { SE.select?.(); drawDetail(item); },"
+remake/js/scenes/relationship-digests.js,68,"const back = el(""button.gal-digest-back"", { type: ""button"", text: ""一覧へ"", dataset: { test: ""digest-back"" }, onclick: () => { SE.cancel(); drawList(); } });"
+remake/js/scenes/relationship-digests.js,86,SE.cancel(); resolve();
+remake/js/scenes/relationship-digests.js,91,if (opened) { SE.cancel(); drawList(); } else close();
+remake/js/scenes/staff-roll.js,338,playBgm(STAFF_ROLL_BGM);
+remake/js/scenes/staff-roll.js,399,stopBgm(FADE_MS / 1000);
+remake/js/scenes/title-bonds.js,76,"onclick: () => { SE.select?.(); close(""all"", { quiet: true }); },"
+remake/js/scenes/title-bonds.js,99,if (!quiet) SE.cancel();
+remake/js/scenes/title.js,231,"if (sound && !node.classList.contains(""is-current"")) SE.uiCursor?.();"
+remake/js/scenes/title.js,320,"playBgm(""title"");"
+remake/js/scenes/title.js,332,"smokeWipe(() => { stopBgm(0); chapter.resumeGame(); }, { color: ""dark"", titleEntry: true });"
+remake/js/scenes/title.js,358,stopBgm(0);
+remake/js/scenes/title.js,415,"smokeWipe(() => { stopBgm(0); chapter.startNewGame(); }, { color: ""dark"", titleEntry: true });"
+remake/js/scenes/title.js,488,SE.uiDecide?.();
+remake/js/scenes/title.js,524,"SE.uiDecide?.(); node.classList.add(""is-picked""); run();"
+remake/js/scenes/trpg-room.js,23,stopBgm(.2);
+remake/js/trpg/audio.js,65,"export function createTrpgAudio(initialTheme = ""harbor"", buffers = new Map()) {"
+remake/js/trpg/audio.js,127,bgmTheme = theme; playBgm(key);
+remake/js/trpg/audio.js,271,if (bgmTheme !== null && currentBgm() === TRPG_THEME_BGM[bgmTheme]) playBgm(bgmBefore || null); // 入る前の曲へ戻す
+remake/js/trpg/campaign-view.js,480,"const audio = createTrpgAudio(scenario.presentation.theme, sampleCache);"
+remake/js/trpg/campaign-view.js,483,audio.setTheme(scenario.presentation.theme);
+remake/js/trpg/campaign-view.js,487,audio.destroy();
+remake/js/trpg/collection.js,27,const audio = createTrpgAudio();
+remake/js/trpg/collection.js,34,controller?.destroy(); audio.destroy(); resources = null;
+remake/js/trpg/collection.js,115,"audioSnapshot: () => audio.snapshot(),"
+remake/js/trpg/library.js,37,audio.setTheme(scenario.presentation.theme);
+remake/js/trpg/library.js,41,if (!disposed) audio.setTheme(SHELF_THEME);
+remake/js/trpg/library.js,45,onclick: async () => { sound.disabled = true; await audio.setEnabled(!audio.enabled); if (!disposed) syncSound(); } });
+remake/js/trpg/library.js,48,"sound.replaceChildren(icon(audio.enabled ? ""soundOn"" : ""soundOff""), el(""span.sr-only"", { text: label }));"
+remake/js/trpg/library.js,49,"sound.title = label; sound.setAttribute(""aria-pressed"", String(audio.enabled)); sound.disabled = !audio.available;"
+remake/js/trpg/library.js,64,"onclick: () => { if (!disposed && !reading) { audio.play(""open""); onChoose(s.id); } },"
+remake/js/trpg/library.js,94,audio.setTheme(SHELF_THEME);
+remake/js/trpg/view.js,152,"const audio = providedAudio || createTrpgAudio(presentation.theme, sampleCache);"
+remake/js/trpg/view.js,153,audio.setTheme(presentation.theme);
+remake/js/trpg/view.js,220,await audio.setEnabled(!audio.enabled);
+remake/js/trpg/view.js,221,"if (!disposed) { setToolLabel(sound, audio.enabled ? ""音 ON"" : ""音 OFF""); sound.setAttribute(""aria-pressed"", String(audio.enabled)); sound.disabled = !audio.available; }"
+remake/js/trpg/view.js,243,"audio.play(""tap"");"
+remake/js/trpg/view.js,249,"onclick: () => { if (!disposed) { audio.play(""tap""); action(); } }, ...attrs });"
+remake/js/trpg/view.js,318,"if (chromePhase && chromePhase !== ""cover"" && state.phase !== chromePhase && state.phase !== ""ending"" && state.phase !== ""cover"") audio.play(""page"");"
+remake/js/trpg/view.js,412,"audio.play(entry.tier ? ""success"" : ""clue"");"
+remake/js/trpg/view.js,535,"audio.play(""page"");"
+remake/js/trpg/view.js,616,"audio.play(""open"");"
+remake/js/trpg/view.js,618,"onFlip: () => audio.play(""card""), onArrive: () => audio.play(""page"") });"
+remake/js/trpg/view.js,624,"audio.play(""trouble"");"
+remake/js/trpg/view.js,736,"audio.play(""open"");"
+remake/js/trpg/view.js,791,"audio.play(clue.fresh ? ""clue"" : ""tap"");"
+remake/js/trpg/view.js,809,"audio.play(""slip"");"
+remake/js/trpg/view.js,1105,"audio.play(""tap""); session.plan(field, option.id);"
+remake/js/trpg/view.js,1181,"audio.play(heard.fresh ? ""clue"" : ""tap"");"
+remake/js/trpg/view.js,1297,"audio.play(""page"");"
+remake/js/trpg/view.js,1359,"audio.play(""roll"");"
+remake/js/trpg/view.js,1365,"audio.play(result.special === ""critical"" || result.special === ""fumble"" ? result.special : result.grade);"
+remake/js/trpg/view.js,1405,"sound: kind => { if (!disposed) audio.play(kind); },"
+remake/js/trpg/view.js,1413,audio.play(special || result.grade);
+remake/js/trpg/view.js,1456,"audio.play(""rethrow"");"
+remake/js/trpg/view.js,1676,"if (support) support.addEventListener(""change"", () => { if (support.checked) audio.play(""card""); updateForecast(); });"
+remake/js/trpg/view.js,1706,"onPick: () => { activeRollChoice = null; support.checked = true; audio.play(""card""); throwDice(true); },"
+remake/js/trpg/view.js,1732,"audio.play(""roll"");"
+remake/js/trpg/view.js,1829,"if (!shown) audio.play(result.special === ""critical"" || result.special === ""fumble"" ? result.special : result.grade);"
+remake/js/trpg/view.js,1860,"audio.play(""rethrow"");"
+remake/js/trpg/view.js,1888,"audio.play(""ending"");"
+remake/js/trpg/view.js,2147,"audio.play(""tap""); render(""trpg-archetype-"" + a.id);"
+remake/js/trpg/view.js,2199,"audio.play(""clue""); render(""trpg-build-random"");"
+remake/js/trpg/view.js,2342,if (providedAudio) audio.silence(); else audio.destroy();
+remake/js/ui/ember-board-ignite.js,75,stopWater = startBubbling({ gain: .65 });
+remake/js/vn/conversation-effects-data.js,157,"spec: ""行に decl。1字あたり約90msで出し、blip の代わりに SE.tick。長い行には使わない（短い宣言向け）。"","
+remake/js/vn/conversation-effects-data.js,235,"spec: ""行に door: \""in\""（その行の人物の入場で SE.doorbell）／exit: 人物ID（SE.whoosh・立ち絵を0.4秒で薄めて外す）。既存の効果音だけ。"","
+remake/js/vn/conversation-effects-demo.js,198,if (active(11) && line.decl) SE.tick();
+remake/js/vn/conversation-effects-demo.js,202,else SE.blip(line.speaker);
+remake/js/vn/conversation-effects-demo.js,228,try { SE.whoosh(); } catch {}
+remake/js/vn/conversation-effects-demo.js,242,try { SE.doorbell(); } catch {}
+remake/js/vn/engine.js,222,"sound: (name) => SE[name]?.(),"
+remake/js/vn/engine.js,566,playBgm(meta.bgm);
+remake/js/vn/engine.js,574,playBgm(cue.key);
+remake/js/vn/engine.js,690,if (active()) playRainDrip();
+remake/js/vn/engine.js,736,"playBgm(r.bgmBefore, { resumeFading: true });"
+remake/js/vn/engine.js,746,if (manual && running.pages && !skipMode && !vnTest.turbo) SE.textAdvance();
+remake/js/vn/engine.js,895,"if (type === ""sfx"") { playSe(line.id); continue; }"
+remake/js/vn/engine.js,997,"if (id === ""shake"") { shake(); SE.hit(); }"
+remake/js/vn/engine.js,1000,"else if (id === ""gold"" || id === ""cutin"") { flash(""gold""); SE.just(); }"
+remake/js/vn/engine.js,1226,"if (line.duck && !skipMode && !vnTest.turbo) { r.ducked = true; duckBgm(DUCK_LEVEL, DUCK_IN_MS); }"
+remake/js/vn/engine.js,1364,"duckBgm(1, DUCK_OUT_MS);"
+remake/js/vn/engine.js,1442,if (blip) SE.blip(r.speaker);
+remake/js/vn/engine.js,1664,SE.uiCursor?.();
+remake/js/vn/engine.js,1722,SE.uiCursor?.();
+remake/js/vn/engine.js,1769,SE.uiDecide?.();
+remake/js/vn/engine.js,1897,SE.select();
+remake/js/vn/engine.js,1916,SE.select();
+remake/js/vn/intro.js,142,SE.introImpact?.({ brief });
+remake/js/vn/intro.js,221,"await holdIntro(host, { brief, motion: motionOf(intro), legacy: true, reveal: () => SE.introImpact?.({ brief }) });"
+data/dialogue/axe_bar_discovery.json,/dialogues/1/lines/1,"{'type': 'sfx', 'id': 'axe_impact'}"
+data/dialogue/bond_after.json,/dialogues/0/lines/4,"{'type': 'sfx', 'id': 'coal_place'}"
+data/dialogue/bond_after.json,/dialogues/38/lines/7,"{'type': 'sfx', 'id': 'page'}"
+data/dialogue/bond_after.json,/dialogues/72/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/bond_after.json,/dialogues/73/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/bond_after.json,/dialogues/74/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/bond_after.json,/dialogues/75/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/bond_after.json,/dialogues/76/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/bond_after.json,/dialogues/77/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/bond_after.json,/dialogues/78/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/bond_after.json,/dialogues/79/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/bond_after.json,/dialogues/80/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/bond_after.json,/dialogues/119/lines/0,"{'type': 'sfx', 'id': 'tick'}"
+data/dialogue/ch1_adam.json,/dialogues/1/lines/1,"{'type': 'sfx', 'id': 'door'}"
+data/dialogue/ch1_events.json,/dialogues/4/lines/0,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch1_events.json,/dialogues/8/lines/0,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch1_interval.json,/dialogues/1/lines/0,"{'type': 'sfx', 'id': 'phone_receive'}"
+data/dialogue/ch1_interval.json,/dialogues/2/lines/0,"{'type': 'sfx', 'id': 'phone_receive'}"
+data/dialogue/ch1_main.json,/dialogues/0/lines/3,"{'type': 'sfx', 'id': 'bubbling'}"
+data/dialogue/ch1_main.json,/dialogues/0/lines/8,"{'type': 'sfx', 'id': 'coal_snip'}"
+data/dialogue/ch1_main.json,/dialogues/1/lines/3,"{'type': 'sfx', 'id': 'door'}"
+data/dialogue/ch1_main.json,/dialogues/1/lines/10,"{'type': 'sfx', 'id': 'crackle'}"
+data/dialogue/ch1_main.json,/dialogues/1/lines/15,"{'type': 'sfx', 'id': 'bubbling'}"
+data/dialogue/ch1_main.json,/dialogues/2/lines/37,"{'type': 'sfx', 'id': 'bubbling'}"
+data/dialogue/ch1_main.json,/dialogues/3/branches/talk_sumi/22,"{'type': 'sfx', 'id': 'bubbling'}"
+data/dialogue/ch1_main.json,/dialogues/6/lines/0,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch1_main.json,/dialogues/7/lines/4,"{'type': 'sfx', 'id': 'door'}"
+data/dialogue/ch1_minto.json,/dialogues/0/lines/39,"{'type': 'sfx', 'id': 'phone_receive'}"
+data/dialogue/ch1_sumi.json,/dialogues/5/lines/4,"{'type': 'sfx', 'id': 'bubbling'}"
+data/dialogue/ch1_sumi.json,/dialogues/8/lines/11,"{'type': 'sfx', 'id': 'bubbling'}"
+data/dialogue/ch1_tournament.json,/dialogues/0/lines/5,"{'type': 'sfx', 'id': 'crowd'}"
+data/dialogue/ch1_tournament.json,/dialogues/1/lines/0,"{'type': 'sfx', 'id': 'crowd'}"
+data/dialogue/ch1_tournament.json,/dialogues/3/lines/8,"{'type': 'sfx', 'id': 'bubbling'}"
+data/dialogue/ch1_tournament.json,/dialogues/4/lines/2,"{'type': 'sfx', 'id': 'jingle'}"
+data/dialogue/ch1_tournament.json,/dialogues/4/lines/27,"{'type': 'sfx', 'id': 'crowd'}"
+data/dialogue/ch1_tournament.json,/dialogues/6/branches/ta_face_goodnight/6,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch1_tournament.json,/dialogues/6/branches/ta_drawing_goodnight/3,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch1_tsumugi.json,/dialogues/1/lines/13,"{'type': 'sfx', 'id': 'bubbling'}"
+data/dialogue/ch1_tsumugi.json,/dialogues/6/lines/18,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch1_tsumugi.json,/dialogues/9/lines/1,"{'type': 'sfx', 'id': 'bubbling'}"
+data/dialogue/ch1_tsumugi.json,/dialogues/13/lines/6,"{'type': 'sfx', 'id': 'bubbling'}"
+data/dialogue/ch2_ageha_story.json,/dialogues/0/lines/0,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch2_ageha_story.json,/dialogues/8/lines/25,"{'type': 'sfx', 'id': 'page'}"
+data/dialogue/ch2_ageha_story.json,/dialogues/9/lines/1,"{'type': 'sfx', 'id': 'door'}"
+data/dialogue/ch2_city.json,/dialogues/0/lines/10,"{'type': 'sfx', 'id': 'phone_receive'}"
+data/dialogue/ch2_deliveries.json,/dialogues/38/lines/0,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch2_home.json,/dialogues/22/lines/18,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch2_home.json,/dialogues/27/lines/7,"{'type': 'sfx', 'id': 'page'}"
+data/dialogue/ch2_home.json,/dialogues/38/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/ch2_home.json,/dialogues/42/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/ch2_home.json,/dialogues/43/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/ch2_home.json,/dialogues/44/lines/10,"{'type': 'sfx', 'id': 'page'}"
+data/dialogue/ch2_home.json,/dialogues/49/lines/10,"{'type': 'sfx', 'id': 'page'}"
+data/dialogue/ch2_kumicho.json,/dialogues/1/lines/18,"{'type': 'sfx', 'id': 'coal_place'}"
+data/dialogue/ch2_main.json,/dialogues/1/metadata,{'bgm': 'bgm_taste_distant'}
+data/dialogue/ch2_main.json,/dialogues/3/lines/0,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch2_main.json,/dialogues/5/lines/0,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch2_main.json,/dialogues/7/branches/coals_return/1,"{'type': 'sfx', 'id': 'coal_place'}"
+data/dialogue/ch2_main.json,/dialogues/14/lines/0,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch2_rei.json,/dialogues/0/metadata,{'bgm': 'bgm_last_row'}
+data/dialogue/ch2_rei.json,/dialogues/1/metadata,{'bgm': 'bgm_last_row'}
+data/dialogue/ch2_tonari_talks.json,/dialogues/7/lines/13,"{'type': 'sfx', 'id': 'door'}"
+data/dialogue/ch2_tonari_talks.json,/dialogues/12/lines/0,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch2_tonari_talks.json,/dialogues/18/lines/0,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch2_tonari_talks.json,/dialogues/19/lines/6,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch2_tournament.json,/dialogues/0/lines/14,"{'type': 'sfx', 'id': 'shutter'}"
+data/dialogue/ch2_tournament.json,/dialogues/6/lines/13,"{'type': 'sfx', 'id': 'phone_receive'}"
+data/dialogue/ch2_tournament.json,/dialogues/6/metadata,{'bgm': 'bgm_taste_distant'}
+data/dialogue/ch3_ch4_home.json,/dialogues/3/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/ch3_ch4_home.json,/dialogues/7/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/ch3_departure.json,/dialogues/3/lines/5,"{'type': 'sfx', 'id': 'phone_receive'}"
+data/dialogue/ch3_double_apple.json,/dialogues/1/lines/26,"{'type': 'sfx', 'id': 'crackle'}"
+data/dialogue/ch3_home_calls.json,/dialogues/1/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch3_home_calls.json,/dialogues/3/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch3_home_calls.json,/dialogues/3/lines/12,"{'type': 'sfx', 'id': 'page'}"
+data/dialogue/ch3_home_calls.json,/dialogues/4/lines/2,"{'type': 'sfx', 'id': 'bubbling'}"
+data/dialogue/ch3_home_calls.json,/dialogues/4/lines/14,"{'type': 'sfx', 'id': 'phone_receive'}"
+data/dialogue/ch3_home_calls.json,/dialogues/5/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch3_home_calls.json,/dialogues/6/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch3_home_calls.json,/dialogues/13/lines/4,"{'type': 'sfx', 'id': 'page'}"
+data/dialogue/ch3_home_calls.json,/dialogues/15/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch3_home_calls.json,/dialogues/18/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch3_main.json,/dialogues/6/lines/4,"{'type': 'sfx', 'id': 'page'}"
+data/dialogue/ch3_main.json,/dialogues/10/lines/18,"{'type': 'sfx', 'id': 'page'}"
+data/dialogue/ch3_main.json,/dialogues/12/lines/12,"{'type': 'sfx', 'id': 'phone_receive'}"
+data/dialogue/ch3_main.json,/dialogues/15/lines/24,"{'type': 'sfx', 'id': 'page'}"
+data/dialogue/ch3_mashiro.json,/dialogues/13/lines/6,"{'type': 'sfx', 'id': 'crackle'}"
+data/dialogue/ch3_mukai.json,/dialogues/4/lines/8,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch3_mukai.json,/dialogues/7/lines/2,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch3_outings.json,/dialogues/12/lines/0,"{'type': 'sfx', 'id': 'page'}"
+data/dialogue/ch3_outings.json,/dialogues/21/branches/play/2,"{'type': 'sfx', 'id': 'mew'}"
+data/dialogue/ch3_outings.json,/dialogues/22/lines/2,"{'type': 'sfx', 'id': 'mew'}"
+data/dialogue/ch3_outings.json,/dialogues/65/lines/17,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch3_rivals.json,/dialogues/20/lines/4,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch3_rivals.json,/dialogues/20/lines/15,"{'type': 'sfx', 'id': 'page'}"
+data/dialogue/ch3_tokyo_daily.json,/dialogues/6/lines/4,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch4_ageha_dubai.json,/dialogues/1/lines/5,"{'type': 'sfx', 'id': 'shutter'}"
+data/dialogue/ch4_arrival_daily.json,/dialogues/3/lines/7,"{'type': 'sfx', 'id': 'page'}"
+data/dialogue/ch4_desert.json,/dialogues/10/lines/7,"{'type': 'sfx', 'id': 'desert_wind'}"
+data/dialogue/ch4_desert.json,/dialogues/12/lines/0,"{'type': 'sfx', 'id': 'desert_wind'}"
+data/dialogue/ch4_dubai_daily.json,/dialogues/17/lines/1,"{'type': 'sfx', 'id': 'coal_place'}"
+data/dialogue/ch4_dubai_daily.json,/dialogues/88/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch4_dubai_daily.json,/dialogues/90/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch4_dubai_story.json,/dialogues/3/metadata,{'bgm': 'bgm_window'}
+data/dialogue/ch4_dubai_story.json,/dialogues/3/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch4_dubai_story.json,/dialogues/6/metadata,{'bgm': 'bgm_window'}
+data/dialogue/ch4_dubai_story.json,/dialogues/6/lines/0,"{'type': 'sfx', 'id': 'phone_receive'}"
+data/dialogue/ch4_dubai_story.json,/dialogues/7/metadata,{'bgm': 'bgm_window'}
+data/dialogue/ch4_home_calls.json,/dialogues/0/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch4_home_calls.json,/dialogues/2/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch4_home_calls.json,/dialogues/4/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch4_home_calls.json,/dialogues/5/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch4_home_calls.json,/dialogues/7/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch4_home_calls.json,/dialogues/10/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch4_home_calls.json,/dialogues/10/lines/11,"{'type': 'sfx', 'id': 'page'}"
+data/dialogue/ch4_home_calls.json,/dialogues/11/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch4_home_calls.json,/dialogues/12/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch4_home_calls.json,/dialogues/13/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch4_home_calls.json,/dialogues/14/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch4_home_calls.json,/dialogues/15/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch4_home_calls.json,/dialogues/17/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch4_home_calls.json,/dialogues/18/lines/6,"{'type': 'sfx', 'id': 'page'}"
+data/dialogue/ch4_home_calls.json,/dialogues/19/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch4_longlong.json,/dialogues/4/lines/18,"{'type': 'sfx', 'id': 'coal_place'}"
+data/dialogue/ch4_longlong.json,/dialogues/10/lines/0,"{'type': 'sfx', 'id': 'crackle'}"
+data/dialogue/ch4_longlong.json,/dialogues/11/lines/0,"{'type': 'sfx', 'id': 'coal_snip'}"
+data/dialogue/ch4_main.json,/dialogues/0/lines/9,"{'type': 'sfx', 'id': 'coal_snip'}"
+data/dialogue/ch4_main.json,/dialogues/11/lines/50,"{'type': 'sfx', 'id': 'phone_receive'}"
+data/dialogue/ch4_main.json,/dialogues/15/lines/32,"{'type': 'sfx', 'id': 'bubbling'}"
+data/dialogue/ch4_main.json,/dialogues/24/lines/0,"{'type': 'sfx', 'id': 'phone_receive'}"
+data/dialogue/ch4_staff_work.json,/dialogues/5/lines/14,"{'type': 'sfx', 'id': 'page'}"
+data/dialogue/ch5_catering.json,/dialogues/72/lines/3,"{'type': 'sfx', 'id': 'page'}"
+data/dialogue/ch5_main.json,/dialogues/0/lines/9,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch5_main.json,/dialogues/1/lines/0,"{'type': 'sfx', 'id': 'door'}"
+data/dialogue/ch5_main.json,/dialogues/1/lines/18,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch5_main.json,/dialogues/3/lines/3,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch5_main.json,/dialogues/5/lines/10,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch5_main.json,/dialogues/7/lines/10,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch5_main.json,/dialogues/7/lines/32,"{'type': 'sfx', 'id': 'bubbling'}"
+data/dialogue/ch5_main.json,/dialogues/11/lines/13,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch5_main.json,/dialogues/12/lines/6,"{'type': 'sfx', 'id': 'bubbling'}"
+data/dialogue/ch5_main.json,/dialogues/14/lines/3,"{'type': 'sfx', 'id': 'bubbling'}"
+data/dialogue/ch5_main.json,/dialogues/21/lines/30,"{'type': 'sfx', 'id': 'coal_place'}"
+data/dialogue/ch5_main.json,/dialogues/22/lines/0,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch5_main.json,/dialogues/30/lines/14,"{'type': 'sfx', 'id': 'coal_place'}"
+data/dialogue/ch5_main.json,/dialogues/69/lines/2,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch5_main.json,/dialogues/69/lines/13,"{'type': 'sfx', 'id': 'coal_place'}"
+data/dialogue/ch5_main.json,/dialogues/70/lines/1,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch5_main.json,/dialogues/72/lines/18,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch5_noor_calls.json,/dialogues/0/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch5_noor_calls.json,/dialogues/1/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch5_noor_calls.json,/dialogues/2/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch5_noor_calls.json,/dialogues/3/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch5_noor_calls.json,/dialogues/7/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch5_noor_calls.json,/dialogues/8/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch5_noor_calls.json,/dialogues/9/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/ch5_party.json,/dialogues/17/lines/0,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch5_shops.json,/dialogues/17/lines/8,"{'type': 'sfx', 'id': 'foil_punch'}"
+data/dialogue/ch5_shops.json,/dialogues/76/lines/1,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ch5_tokyo.json,/dialogues/15/lines/7,"{'type': 'sfx', 'id': 'page'}"
+data/dialogue/cinema.json,/dialogues/0/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/confession.json,/dialogues/9/lines/4,"{'type': 'sfx', 'id': 'pour'}"
+data/dialogue/confession.json,/dialogues/15/metadata,{'bgm': 'bgm_detour'}
+data/dialogue/confession.json,/dialogues/16/metadata,{'bgm': 'bgm_detour'}
+data/dialogue/confession.json,/dialogues/17/metadata,{'bgm': 'bgm_detour'}
+data/dialogue/confession.json,/dialogues/22/lines/10,"{'type': 'sfx', 'id': 'phone_receive'}"
+data/dialogue/confession.json,/dialogues/23/lines/7,"{'type': 'sfx', 'id': 'phone_receive'}"
+data/dialogue/ending.json,/dialogues/11/lines/1,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ending.json,/dialogues/11/lines/18,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ending.json,/dialogues/11/lines/32,"{'type': 'sfx', 'id': 'bubbling'}"
+data/dialogue/ending.json,/dialogues/12/lines/48,"{'type': 'sfx', 'id': 'doorbell'}"
+data/dialogue/ending.json,/dialogues/12/branches/omote_note/0,"{'type': 'sfx', 'id': 'page'}"
+data/dialogue/growth_lessons.json,/dialogues/5/lines/5,"{'type': 'sfx', 'id': 'coal_place'}"
+data/dialogue/growth_lessons.json,/dialogues/5/lines/18,"{'type': 'sfx', 'id': 'foil_punch'}"
+data/dialogue/growth_lessons.json,/dialogues/16/lines/14,"{'type': 'sfx', 'id': 'page'}"
+data/dialogue/hiyori.json,/dialogues/9/lines/20,"{'type': 'sfx', 'id': 'coal_snip'}"
+data/dialogue/hiyori.json,/dialogues/22/lines/2,"{'type': 'sfx', 'id': 'axe_impact'}"
+data/dialogue/hiyori.json,/dialogues/25/lines/11,"{'type': 'sfx', 'id': 'coal_place'}"
+data/dialogue/hiyori.json,/dialogues/25/lines/14,"{'type': 'sfx', 'id': 'bubbling'}"
+data/dialogue/hiyori.json,/dialogues/29/lines/15,"{'type': 'sfx', 'id': 'page'}"
+data/dialogue/hiyori.json,/dialogues/30/lines/0,"{'type': 'sfx', 'id': 'phone_receive'}"
+data/dialogue/hiyori.json,/dialogues/30/lines/15,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/lover_events.json,/dialogues/4/lines/3,"{'type': 'sfx', 'id': 'bubbling'}"
+data/dialogue/lover_events.json,/dialogues/17/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/lover_events.json,/dialogues/25/lines/8,"{'type': 'sfx', 'id': 'shutter'}"
+data/dialogue/lover_events.json,/dialogues/37/lines/10,"{'type': 'sfx', 'id': 'mew'}"
+data/dialogue/lover_events.json,/dialogues/50/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/lover_events.json,/dialogues/51/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/lover_events.json,/dialogues/52/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/lover_events.json,/dialogues/53/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/lover_events.json,/dialogues/54/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/lover_events.json,/dialogues/55/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/lover_events.json,/dialogues/56/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/lover_events.json,/dialogues/57/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/lover_events.json,/dialogues/60/lines/0,"{'type': 'sfx', 'id': 'shutter'}"
+data/dialogue/mukai_shift.json,/dialogues/0/lines/2,"{'type': 'sfx', 'id': 'bubbling'}"
+data/dialogue/noor.json,/dialogues/1/lines/5,"{'type': 'sfx', 'id': 'pour'}"
+data/dialogue/petit_shuraba.json,/dialogues/17/lines/3,"{'type': 'sfx', 'id': 'phone_receive'}"
+data/dialogue/relationship_conflicts.json,/dialogues/12/lines/5,"{'type': 'sfx', 'id': 'hit'}"
+data/dialogue/relationship_conflicts.json,/dialogues/13/lines/4,"{'type': 'sfx', 'id': 'hit'}"
+data/dialogue/relationship_conflicts.json,/dialogues/14/lines/5,"{'type': 'sfx', 'id': 'hit'}"
+data/dialogue/relationship_conflicts.json,/dialogues/15/lines/5,"{'type': 'sfx', 'id': 'hit'}"
+data/dialogue/relationship_conflicts.json,/dialogues/16/lines/4,"{'type': 'sfx', 'id': 'hit'}"
+data/dialogue/relationship_conflicts.json,/dialogues/17/lines/7,"{'type': 'sfx', 'id': 'hit'}"
+data/dialogue/relationship_conflicts.json,/dialogues/18/lines/4,"{'type': 'sfx', 'id': 'hit'}"
+data/dialogue/relationship_conflicts.json,/dialogues/27/lines/0,"{'type': 'sfx', 'id': 'phone'}"
+data/dialogue/remake_ch1.json,/dialogues/7/lines/5,"{'type': 'sfx', 'id': 'page'}"
+data/dialogue/remake_ch1.json,/dialogues/8/lines/0,"{'type': 'sfx', 'id': 'outdoor_birds'}"
+data/dialogue/remake_ch1.json,/dialogues/78/lines/0,"{'type': 'sfx', 'id': 'door'}"
+data/dialogue/roaming_guests.json,/dialogues/68/lines/3,"{'type': 'sfx', 'id': 'mew'}"
+data/dialogue/roaming_guests.json,/dialogues/69/lines/4,"{'type': 'sfx', 'id': 'mew'}"
+data/dialogue/roaming_guests.json,/dialogues/71/lines/6,"{'type': 'sfx', 'id': 'mew'}"
+data/dialogue/samechan.json,/dialogues/0/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/samechan.json,/dialogues/1/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/samechan.json,/dialogues/2/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/samechan.json,/dialogues/2/lines/6,"{'type': 'sfx', 'id': 'coal_snip'}"
+data/dialogue/samechan.json,/dialogues/3/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/samechan.json,/dialogues/3/lines/5,"{'type': 'sfx', 'id': 'pour'}"
+data/dialogue/samechan.json,/dialogues/4/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/samechan.json,/dialogues/5/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/samechan.json,/dialogues/6/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/samechan.json,/dialogues/7/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/samechan.json,/dialogues/8/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/samechan.json,/dialogues/9/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/samechan.json,/dialogues/10/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/samechan.json,/dialogues/11/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/samechan.json,/dialogues/12/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/samechan.json,/dialogues/13/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/samechan.json,/dialogues/14/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/samechan.json,/dialogues/15/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/samechan.json,/dialogues/16/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/samechan.json,/dialogues/17/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/samechan.json,/dialogues/18/metadata,{'bgm': 'sweets_or_sweets'}
+data/dialogue/sheikh_bond.json,/dialogues/3/lines/14,"{'type': 'sfx', 'id': 'coal_place'}"
+data/dialogue/sheikh_bond.json,/dialogues/4/lines/1,"{'type': 'sfx', 'id': 'crackle'}"
+data/dialogue/sheikh_bond.json,/dialogues/5/lines/15,"{'type': 'sfx', 'id': 'bubbling'}"
+data/dialogue/taiyo_bond.json,/dialogues/2/lines/31,"{'type': 'sfx', 'id': 'crowd'}"
+data/dialogue/tournament_dates.json,/dialogues/3/lines/18,"{'type': 'sfx', 'id': 'shutter'}"
+data/dialogue/venue_arrivals.json,/dialogues/0/lines/1,"{'type': 'sfx', 'id': 'axe_impact'}"
+data/dialogue/venue_arrivals.json,/dialogues/13/lines/0,"{'type': 'sfx', 'id': 'axe_impact'}"
+data/dialogue/venue_arrivals.json,/dialogues/14/lines/0,"{'type': 'sfx', 'id': 'axe_impact'}"
+data/dialogue/venue_arrivals.json,/dialogues/28/lines/1,"{'type': 'sfx', 'id': 'dice_roll'}"
+data/dialogue/venue_arrivals.json,/dialogues/33/lines/0,"{'type': 'sfx', 'id': 'dice_roll'}"
+data/dialogue/venue_arrivals.json,/dialogues/42/lines/0,"{'type': 'sfx', 'id': 'pour'}"
+data/dialogue/visit_chains.json,/dialogues/9/lines/8,"{'type': 'sfx', 'id': 'bubbling'}"
+data/dialogue/visit_chains.json,/dialogues/11/lines/3,"{'type': 'sfx', 'id': 'coal_place'}"
+data/dialogue/visit_chains.json,/dialogues/21/lines/0,"{'type': 'sfx', 'id': 'door'}"
+data/dialogue/visit_chains.json,/dialogues/26/lines/3,"{'type': 'sfx', 'id': 'coal_place'}"
+data/dialogue/visit_chains.json,/dialogues/26/branches/come_coffee/0,"{'type': 'sfx', 'id': 'door'}"
+data/dialogue/visit_chains.json,/dialogues/26/branches/come_coal/0,"{'type': 'sfx', 'id': 'door'}"

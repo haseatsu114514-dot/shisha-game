@@ -18,7 +18,7 @@ import { gradeOf, craftRankThresholds } from "./common.js";
 import { grantAwards } from "../core/awards.js";
 import { steamSecondsOf, steamOpening, steamBurnRisk } from "./steam-time.js";
 import { foilHeatProfile, effectiveOpenings } from "./holes_logic.js";
-import { temperatureBands, makerMixProfile, equipSpecOf } from "./temperature-model.js";
+import { temperatureBands, makerMixProfile, equipSpecOf, isRainbowTemperature } from "./temperature-model.js";
 import { bowlAromaBonus, recordedTemperatureState } from "./temperature-records.js";
 import { coalWarmth } from "./coals.js";
 import { waterComfort } from "./water.js";
@@ -124,8 +124,11 @@ export function computeShisha(cs) {
   const duration = clamp(baseHeatStability * 0.55 + extraGrams * 3 + (packFx.duration || 0) + care.score * 0.25 + maker.bonuses.duration, 0, 100);
   // 大会では十分に味が出た先の濃さは個性。濃さの実測値はそのまま残す。
   const flavorQuality = cs.tastingVersion === 1 ? Math.min(50, taste) : taste;
+  // 提供の一口だけで判定。途中のランク予想ではその時点の温度を使う。
+  const rainbowFinish = cs.pull && !cs.failed && !p.failed && !p.skipped
+    && (p.inRainbow ?? isRainbowTemperature(p.temp, bands));
   const rawQuality = aroma * 0.25 + heatStability * 0.15 + (100 - burnRisk) * 0.15 + flavorQuality * 0.10 + smoke * 0.10
-    + duration * 0.05 + draw * 0.05 + mixScore * 0.08 + p.score * 0.07;
+    + duration * 0.05 + draw * 0.05 + mixScore * 0.08 + p.score * 0.07 + (rainbowFinish ? maker.rainbowBonus : 0);
   const craftQuality = Math.round(clamp(rawQuality, 0, 100));
   // 重さ drawWeight（DESIGN-FA）。既存 draw とは独立で、後工程では再補正しない。
   // 水入れ未確定の一台は中立（補正0）、実効開口は穴あけ確定時点の値をそのまま使う。

@@ -403,7 +403,7 @@ async function drive(owner) {
       owner.cs ||= clone(p.craft);
       const cs = owner.cs;
       cs.audienceIds = ["sensu", chapterTwoJudges(p)[0], "dr_charcoal"];
-      playBgm("bgm_tournament_craft");
+      playBgm("bgm_tournament_craft", { continueCraft: true });
       // 吸い出しの前は4人の心の声。提供後と調整後は、発表した票に合わせて掛け合う。
       const interlude = p.step === 8 ? "interlude_pull" : p.step === 9 ? "interlude1" : p.step === 10 ? "interlude2" : null;
       if (interlude && !await commentary(owner, interlude)) return;
