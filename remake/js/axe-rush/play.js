@@ -309,7 +309,7 @@ export class Play {
     // stroke so it peaks as the handle leaves the fingers.
     if (!this.throwSoundPlayed && airTime >= -DRIVE_MS) {
       this.throwSoundPlayed = true;
-      this.sound.play("throw");
+      this.sound.play(this.releaseAt ? "swing" : "throw");
     }
     if (airTime < 0) return this.board.swing(this.elapsed);
     const flight = this.board.reduced ? 160

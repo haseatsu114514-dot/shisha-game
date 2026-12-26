@@ -14,7 +14,7 @@ const DRAW_MS = 150, LOAD_MS = 40;
 const RAISED = .62, EXTRA_DRAW = .1, RAISE_MS = 72;
 export const DRIVE_MS = 108;
 export const SWING_MS = DRAW_MS + LOAD_MS + DRIVE_MS;
-export const FLIGHT_MS = 330;
+export const FLIGHT_MS = 380;
 const point = (x, y) => [x * R, y * R];
 function disk(c, x, y, r, fill, stroke, width = 1) {
   c.beginPath();
@@ -413,6 +413,7 @@ export class Board {
         width: this.playfield.clientWidth,
         height: this.playfield.clientHeight,
         size: hand.offsetWidth,
+        highAim: Math.min(1, Math.max(0, -shot.aim.y)),
       };
       this.aim("power", shot.aim, shot.aim);
     }
@@ -443,14 +444,18 @@ export class Board {
   // Lift past the right shoulder, then drive down from above the target.
   // The elbow leads the downswing and the heavy head turns over last.
   pose({ draw, hinge = 0, drive = 0, follow = 0 }) {
-    const { x, y, width, height, size } = this.rest;
+    const { x, y, width, height, size, highAim } = this.rest;
     const arc = Math.sin(Math.PI * draw);
     // Keep the blade below the score strip as the arm rises.
     const high = .20 * width + .53 * size;
-    const dx = (.77 * width - x) * draw + width * (.09 * arc - .09 * drive - .18 * Math.sin(Math.PI * follow));
-    const reach = .24 * width * drive ** 2;
+    // Release high and to the right. The hand crosses the lane only after
+    // letting go, leaving the steel a clear path down to the target.
+    const dx = (.77 * width - x) * draw + width * (.09 * arc - .035 * drive - .22 * Math.sin(Math.PI * follow));
+    // For the top marks, extend the arm farther so the release and the
+    // landing don't overlap in the player's view.
+    const reach = (.154 + .12 * highAim) * width * drive * (.84 + .16 * drive);
     const dy = (high - y) * draw + reach + (height + size * .4 - high - reach) * follow;
-    const tilt = 16 * draw + 6 * arc + 12 * hinge - 36 * drive ** 3;
+    const tilt = 16 * draw + 6 * arc + 12 * hinge - (26 + 12 * highAim) * drive ** 3;
     const scale = 1 - .03 * draw - .065 * drive ** 2;
     this.hand.style.transform = `translate(${dx}px, ${dy}px) rotate(${tilt}deg) scale(${scale})`;
   }
@@ -469,7 +474,8 @@ export class Board {
   flight(shot, t, ms) {
     this.clear();
     if (this.reduced) return;
-    const progress = shot.called ? (t < 0.45 ? t * 1.38 : 0.621 + ((t - 0.45) * 0.379) / 0.55) : t;
+    // The player's axe turns once at constant angular velocity, even on a call.
+    const progress = this.opponent && shot.called ? (t < 0.45 ? t * 1.38 : 0.621 + ((t - 0.45) * 0.379) / 0.55) : t;
     if (!this.camera) {
       // Sample the exact release pose even if a frame skipped past it.
       if (!this.opponent) this.swing(SWING_MS);
@@ -477,36 +483,49 @@ export class Board {
       if (!this.opponent) this.hand.dataset.released = "true";
     }
     if (!this.opponent) {
-      // Carry the wrist through release at the same downward speed.
-      const drop = Math.min(1, ms / FLIGHT_MS);
+      // Let the arm finish its stroke before the axe reaches the board.
+      const drop = Math.min(1, ms / 320);
       const follow = drop + .32 * drop * drop * (1 - drop);
       this.pose({ draw: 1, hinge: 1, drive: 1, follow });
       this.openHand.style.transform = `rotate(${-48 * Math.sin(follow * Math.PI / 2)}deg)`;
     }
     const at = (p) => viewOf(shot, R, p, 0, this.opponent, this.camera);
     const project = at(progress);
-    // Trace the moving highlights in perspective, fading before impact.
-    if (progress < .9) {
+    // Sweep the grip and cutting edge through the last fraction of a turn.
+    // The smear follows the projected mesh and contracts as the axe recedes.
+    if (progress < .98) {
       const c = this.fx;
-      const span = this.opponent ? .014 : .021;
+      const span = this.opponent ? .014 : .013;
       const trail = Array.from({ length: 6 }, (_, i) => at(Math.max(0, progress - (6 - i) * span)));
       trail.push(project);
       c.save();
       c.lineCap = "round";
-      for (const point of [[0, -13, 0], [0, 99, -42]]) {
-        let end = trail[0](point);
+      for (const [a, b, color] of [
+        [[0, 39, -38], [0, 103, -39], "#271726"],
+        [[0, -13, 0], [0, 13, 0], "#fff4d4"],
+      ]) {
+        c.fillStyle = color;
+        let left = trail[0](a), right = trail[0](b);
         for (let i = 1; i < trail.length; i++) {
-          const start = end;
-          end = trail[i](point);
-          const fade = i / 6;
-          c.globalAlpha = fade * fade * Math.min(.74, (.9 - progress) * 4);
-          line(c, start.x, start.y, end.x, end.y, "#ff9039", 7 * fade);
-          line(c, start.x, start.y, end.x, end.y, "#fff1b4", 2 * fade);
+          const start = right;
+          c.beginPath();
+          c.moveTo(left.x, left.y);
+          c.lineTo(right.x, right.y);
+          left = trail[i](a);
+          right = trail[i](b);
+          c.lineTo(right.x, right.y);
+          c.lineTo(left.x, left.y);
+          const fade = (i / 6) ** 2 * Math.min(1, (.98 - progress) * 8);
+          c.globalAlpha = .34 * fade;
+          c.fill();
+          c.globalAlpha = .65 * fade;
+          line(c, start.x, start.y, right.x, right.y, "#ffdf9d", 2.5);
         }
       }
       c.restore();
     }
-    drawHatchet(this.fx, this.mesh, project, Math.max(0, 1 - (1 - progress) * 4));
+    const shadow = this.opponent ? 1 - (1 - progress) * 4 : 1 - (1 - progress) * 1.85;
+    drawHatchet(this.fx, this.mesh, project, Math.max(0, shadow));
   }
 
   impact(shot, elapsed, hold) {

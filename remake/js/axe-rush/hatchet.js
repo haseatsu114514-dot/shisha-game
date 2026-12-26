@@ -2,7 +2,8 @@
 // Only the display moves. The shot already contains the model's final landing.
 const rad = Math.PI / 180;
 const lens = 540;
-const hub = [0, 16, -30];
+// Most of the mass is in the steel, just ahead of the handle socket.
+const hub = [0, 11, -30];
 const side = -.6;
 // Seen from behind a rival, the edge leads into the lane.
 const away = .5;
@@ -70,20 +71,25 @@ export function viewOf(shot, radius, travel, ms = 0, opponent = false, camera) {
     // Interpolate in depth before dividing by perspective so the axe recedes
     // continuously, including on a short screen or in the smaller lesson view.
     const start = gripSpace(hub), end = rotation(rest, finalYaw)(hub);
-    // Gravity bends the throw away from the straight chord between the two
-    // poses. Apply it in depth space, leaving both endpoints unchanged.
-    const arc = 85 * u * travel;
+    // Let the foreground silhouette linger through the first quarter turn.
+    // Only the perspective blend changes, never the angular velocity.
+    const distance = travel * (.7 + .3 * travel);
+    // Keep the top of the turning grip clear of the scoreboard on high throws.
+    const arc = Math.max(0, 55 + Math.min(0, y)) * distance * (1 - distance);
     const scale = Math.hypot(camera.a, camera.b);
+    // Project the shadow from the actual depth of the flying axe. It closes
+    // the gap to the edge on the last turn and meets it exactly at contact.
+    const clearance = lens * Math.max(0, 1 - 1 / (scale * closeUp(...start).zoom)) * (1 - distance);
     return vertex => {
       const [a, b, c] = rotate(vertex);
       const dx = a - pivot[0], dy = b - pivot[1], dz = c - pivot[2];
       const p = closeUp(start[0] + dx, start[1] + dy, start[2] + dz);
-      const near = u / (scale * p.zoom);
-      const depth = near + travel * (1 + (end[2] + dz) / lens);
+      const near = (1 - distance) / (scale * p.zoom);
+      const depth = near + distance * (1 + (end[2] + dz) / lens);
       return {
-        x: ((camera.a * p.x + camera.c * p.y + camera.e) * near + (x + end[0] + dx) * travel) / depth,
-        y: ((camera.b * p.x + camera.d * p.y + camera.f) * near + (y + end[1] + dy) * travel - arc) / depth,
-        z: p.z * u + c * travel,
+        x: ((camera.a * p.x + camera.c * p.y + camera.e) * near + (x + end[0] + dx) * distance) / depth,
+        y: ((camera.b * p.x + camera.d * p.y + camera.f) * near + (y + end[1] + dy) * distance - arc) / depth,
+        z: p.z * (1 - distance) + c * distance - clearance,
       };
     };
   }
@@ -150,11 +156,11 @@ export function hatchet(gear, halfEdge) {
   const lip = steel(-1.2, 1.2, halfEdge - .2, .4);
   const bevel = steel(-7.5, 2.6, halfEdge + .25, .55, .3, -.9);
   const cut = steel(-9.7, 3.3, 12.3, .9, -.9, -1);
-  const shoulder = steel(-13.8, 4, 9.2, 1, -2, -1.3);
-  const neck = steel(-19, 5.1, 7.8, 1.2, -2.6);
-  const eye = steel(-27, 7.6, 9.6, 1.25, -1.9);
-  const rear = steel(-48, 7.6, 10.2, 1.25, -1.9);
-  const cap = steel(-51, 6.6, 8.7, 1, -2);
+  const shoulder = steel(-13.8, 4.6, 10.2, 1, -2, -1.3);
+  const neck = steel(-19, 5.9, 8.7, 1.2, -2.6);
+  const eye = steel(-27, 8.8, 11.1, 1.25, -1.9);
+  const rear = steel(-48, 8.8, 11.7, 1.25, -1.9);
+  const cap = steel(-51, 7.5, 10.1, 1, -2);
   join(edge, lip, metal("#fffbea"));
   join(lip, bevel, metal(["#fac680", "#fff", blade, shade(blade, .58), "#ebf7ff", "#fdfdff", "#ac9fcc"]));
   join(bevel, cut, metal(shade(head, 1.75)));

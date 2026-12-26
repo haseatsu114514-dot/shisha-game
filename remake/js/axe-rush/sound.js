@@ -69,7 +69,8 @@ const volume = (value, fallback) => Number.isFinite(value) ? Math.max(0, Math.mi
 // before the first gesture without allocating an AudioContext.
 export function createSound(options = {}) {
   let bgm = volume(options.bgm, 1), se = volume(options.se, 1);
-  let ctx, note, musicBus, effectBus, loop, cancelMusic, wood;
+  let ctx, note, musicBus, effectBus, loop, cancelMusic;
+  const samples = new Map();
   let muted = false, paused = false, closed = false;
 
   function setVolume(next = {}) {
@@ -116,15 +117,26 @@ export function createSound(options = {}) {
     if (!quiet && ctx.state !== "running") ctx.resume().catch(() => {});
   }
 
-  async function loadImpact(context) {
+  async function loadEffect(context, name, url) {
     try {
-      const response = await fetch(new URL("../../axe-rush/oak-hit.wav", import.meta.url));
+      const response = await fetch(url);
       if (!response.ok || closed) return;
       const buffer = await context.decodeAudioData(await response.arrayBuffer());
-      if (!closed) wood = buffer;
+      if (!closed) samples.set(name, buffer);
     } catch {
-      // A slow connection or unsupported decoder leaves the local hit available.
+      // The synthesized cues remain available while loading or on failure.
     }
+  }
+
+  function sample(name, time, rate = 1) {
+    const buffer = samples.get(name);
+    if (!buffer) return false;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.playbackRate.value = rate;
+    source.connect(effectBus);
+    source.start(time);
+    return true;
   }
 
   function unlock() {
@@ -138,7 +150,10 @@ export function createSound(options = {}) {
       musicBus.connect(ctx.destination);
       effectBus.connect(ctx.destination);
       note = instruments(effectBus);
-      if (se) loadImpact(ctx);
+      if (se) {
+        loadEffect(ctx, "wood", new URL("../../axe-rush/oak-hit.wav", import.meta.url));
+        loadEffect(ctx, "swing", new URL("../../axe-rush/axe-pass.wav", import.meta.url));
+      }
       queueMusic();
     }
     sync();
@@ -163,8 +178,13 @@ export function createSound(options = {}) {
         break;
       case "start": chime([57, 64, 69, 73], .075, .14); break;
       case "switch": chime([73, 69, 76], .105, .11); break;
+      case "swing":
+        // Air peaks at release, then falls in pitch on the next half turn.
+        if (sample("swing", t)) break;
+        note(t, "noise", 460, .76, .42, 135, .11);
+        note(t + .19, "noise", 330, .44, .28, 104, .10);
+        break;
       case "throw":
-        // Wind peaks as the fingers open. A lower pass follows the turn in flight.
         note(t, "noise", 240, .52, .42, 2250, .106);
         note(t + .08, "noise", 2380, .32, .3, 270, .031);
         note(t + .17, "noise", 540, .23, .295, 172, .087);
@@ -180,13 +200,7 @@ export function createSound(options = {}) {
       case "kill": {
         // The blade, split fibres and timber resonance share one attack.
         const rate = name === "kill" ? .86 : name === "bull" ? .91 : name === "five" ? .96 : 1;
-        if (wood) {
-          const strike = ctx.createBufferSource();
-          strike.buffer = wood;
-          strike.playbackRate.value = rate;
-          strike.connect(effectBus);
-          strike.start(t);
-        } else {
+        if (!sample("wood", t, rate)) {
           // Still hit on time if the sample is loading. Keep some body
           // above 200 Hz for speakers that roll off the fundamental.
           note(t, "noise", 1760, .48, .16, 540, .001);
@@ -229,7 +243,8 @@ export function createSound(options = {}) {
       musicBus?.disconnect();
       effectBus?.disconnect();
       ctx?.close().catch(() => {});
-      ctx = note = musicBus = effectBus = loop = cancelMusic = wood = null;
+      samples.clear();
+      ctx = note = musicBus = effectBus = loop = cancelMusic = null;
     },
   };
 }
