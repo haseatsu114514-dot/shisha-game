@@ -373,7 +373,7 @@
 
 /* 詰め方の札は本編と同じもの（装備中のハガルと実際の葉）。ここでは上の器の置き場所だけを決める。 */
 .vtc[data-step="pack"] .vtc-pack-pic {
-  top: calc(var(--draw-top) + 51px);
+  top: calc(var(--draw-top) + 63px);
   bottom: max(41px, 4.6 * var(--u));
 }
 .versus .vtc[data-step="pack"] .vtc-pack-pic > .vtc-pack-vessel {
@@ -381,7 +381,7 @@
   transform: translate(-50%, -50%);
 }
 .vtc[data-step="pack"] .vtc-pack-vessel > .pack-vessel-art {
-  zoom: min(calc(var(--u) / 7.25px), calc((100cqh - var(--safe-b) - var(--cp) - var(--coach-gap) - var(--band) - var(--draw-top) - 94px) / 220px));
+  zoom: min(calc(var(--u) / 7.25px), calc((100cqh - var(--safe-b) - var(--cp) - var(--coach-gap) - var(--band) - var(--draw-top) - 106px) / 220px));
 }
 .vtc[data-step="pack"] .vtc-veil { top: 45%; opacity: .68; }
 .vtc[data-step="pack"] .vtc-help::after { content: ""; position: absolute; inset: -6px; }
@@ -534,6 +534,31 @@
 }
 .vtc > .draw-feel-gauge[data-forecast]:not([data-forecast=""]) .draw-gauge-now { top: -3px; }
 .vtc > .draw-feel-gauge .draw-gauge-preview { top: 8px; width: 11px; height: 11px; border-style: solid; }
+
+/* 現在と予想は点・輪の凡例を直上に置く。下段は区間ごとに、軽い／普通／重いを好む人数。 */
+.vtc > .draw-feel-gauge:has(.vs-draw-counts) {
+  --draw-gauge-width: max(144px, 15 * var(--u));
+  grid-template: "title value" 16px "track track" 23px "wants wants" 16px / auto 1fr;
+  padding: 3px 7px 4px;
+  & .draw-gauge-value { display: none; }
+  &:is([data-forecast=""], :not([data-forecast])) .vs-draw-key span:last-child { display: none; }
+}
+.vs-draw-key {
+  grid-area: value; display: flex; justify-content: end; gap: 8px;
+  font: 700 12px/1 var(--font); color: white;
+  & span { display: flex; align-items: center; gap: 3px; }
+  & span:last-child { color: var(--draw-gold); }
+  & span::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  & span:last-child::before { border: 2px solid; background: none; }
+}
+.vs-draw-counts {
+  margin-inline: -1px; font: 700 12px/1 var(--font);
+  & .vtc-wants { gap: 2px; color: var(--draw-normal); align-items: center; }
+  & .vtc-wants:first-child { color: var(--draw-light); }
+  & .vtc-wants:last-child { color: var(--draw-heavy); }
+  & b { min-width: 14px; text-align: center; font-weight: 900; line-height: 15px; color: #271435; background: var(--draw-gold); }
+  & b.none { color: #c0b5cb; background: none; }
+}
 
 /* 雑念回避。左の帯はプレイヤーの時間、右上のランクの下は台の時計。弾の通り道には何も重ねない。 */
 .vtc[data-step="dodge"] .vtc-dodge-status {
@@ -947,16 +972,31 @@
     margin-left: calc(-.5 * var(--holes-width));
   }
 }
+@container vtshell (aspect-ratio > .69) or (height < 490px) {
+  /* 小さい台でも札の下に器を押し込まず、左右に並べる。 */
+  .vtc[data-step="pack"] .vtc-pack-pic {
+    left: calc(var(--draw-gauge-left) + 138px);
+    top: calc(var(--draw-top) + 19px);
+    right: var(--draw-gauge-left);
+  }
+  .vtc[data-step="pack"] .vtc-pack-vessel > .pack-vessel-art {
+    zoom: min(calc((100cqw - 162px) / 190px), calc((100cqh - var(--safe-b) - var(--cp) - var(--coach-gap) - var(--band) - var(--draw-top) - 69px) / 220px));
+  }
+  .vtc[data-step="pack"] > .draw-feel-gauge {
+    width: 134px;
+    top: calc(var(--draw-top) + 14px);
+  }
+}
 @container vtshell (aspect-ratio > .69) {
   .vtc[data-step="holes"]:not([data-result]) > .draw-feel-gauge {
     left: var(--draw-gauge-left);
     right: auto;
-    width: 120px;
+    width: 134px;
     top: calc(var(--draw-top) + max(26px, 3.6 * var(--u)) + var(--u));
   }
   .vtc[data-step="holes"]:not([data-result]):has(> .draw-feel-gauge) .vtc-foil {
-    left: calc(50% + 61px);
-    width: calc(100% - 144px);
+    left: calc(50% + 67px);
+    width: calc(100% - 156px);
     max-width: calc(100cqh - var(--cp) - var(--coach-gap) - var(--band) - var(--safe-b) - var(--draw-top) - 8px - 5.6 * var(--u));
   }
 }
@@ -979,11 +1019,11 @@
 /* 作業中の上段（versus/opponent.js）: 相手の顔｜相手のコメント欄｜審査員ボタン。制作ランクの手前までの1段で、どの工程でも同じ場所。
    工程の並び（.vtc-steps）は常には出さず、パートが変わる時だけ見出し（.vs-part）で見せる。 */
 .vtc-steps { display: none; }
-.vtc { --draw-top: calc(max(var(--u), env(safe-area-inset-top, 0px)) + 5 * var(--u)); } /* 吸い感の札は、上段（高さ 4.4u）から少し離す */
+.vtc { --draw-top: calc(max(var(--u), env(safe-area-inset-top, 0px)) + max(38px, 5 * var(--u))); } /* 吸い感の札は、上段（高さ 4.4u）から少し離す */
 .vs-foe {
   position: absolute; z-index: 9; pointer-events: none; display: flex; align-items: stretch; gap: calc(.4 * var(--u));
   left: var(--draw-gauge-left); top: max(var(--u), env(safe-area-inset-top, 0px));
-  width: calc(26.1 * var(--u)); height: calc(4.4 * var(--u));
+  width: calc(26.1 * var(--u)); height: max(34px, 4.4 * var(--u));
 }
 .vs-judges {
   position: relative; flex: none; align-self: center; width: max(40px, 4.4 * var(--u)); aspect-ratio: 1; margin-left: calc(.5 * var(--u));
@@ -1025,13 +1065,15 @@
 .vs-foe-seat { flex: none; width: calc(4.6 * var(--u)); }
 /* 幅の狭い端末では顔と余白を詰め、12pxの一言を2行に収める。 */
 @container vtshell (width < 350px) {
-  .vs-foe { gap: 2px; width: calc(26.5 * var(--u)); }
+  .vs-foe { gap: 2px; width: calc(100% - 11 * var(--u)); }
   .vs-foe-seat { width: 30px; }
   .vs-foe-say { padding: 0 2px 0 7px; letter-spacing: -.045em; }
 }
 /* 背が低くて幅も取れない時は、顔より一言を優先する。 */
 @container vtshell (width < 310px) {
   .vs-foe-seat { display: none; }
+  .vs-foe { width: calc(100% - 10 * var(--u)); }
+  .vs-foe-say { line-height: 1.28; }
 }
 /* 背の低い配合は内訳が画面の上端から始まる。審査員ボタンだけ残す（配合の間は相手の一言も無い）。 */
 @container vtshell (max-height: 535px) and (min-aspect-ratio: 39 / 76) {
