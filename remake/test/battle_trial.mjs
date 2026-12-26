@@ -575,12 +575,14 @@ for (const routeVersion of [1, 3]) {
     globalThis.localStorage = { getItem: storage.getItem, setItem: denied };
     visible(false);
   } finally { globalThis.localStorage = storage; }
-  const longer = { ...run, elapsedMs: run.elapsedMs + 9000 };
+  const available = nextOpponent(run);
+  const longer = { ...run, elapsedMs: run.elapsedMs + 9000, challenger: available.id };
   saveProgress(longer);
   visible(true);
   clock += 500;
   visible(false);
   assert.equal(loadProgress().elapsedMs, longer.elapsedMs + 500);
+  assert.equal(loadProgress().challenger, available.id, "離脱時の保存に失敗した古いタブが新しい挑戦先を消さない");
 
   // 手元だけで一戦進めた後、別タブが勝った。タイトルで新しい記録に切り替えた後の勝敗は保存できる。
   const lastSaved = loadProgress();
@@ -606,6 +608,27 @@ for (const routeVersion of [1, 3]) {
   assert.equal(await timer.save(resumed), true);
   assert.equal(loadProgress().elapsedMs, elsewhere.elapsedMs + 200);
   assert.deepEqual(loadProgress(), resumed);
+
+  // 保存を断って遊んだ次周回が、復旧後の自動保存で元のカードを消さない。
+  run = cleared;
+  saveProgress(run);
+  const temporary = freshProgress(run.clears);
+  try {
+    globalThis.localStorage = { getItem: storage.getItem, setItem: denied };
+    assert.equal(await timer.save(temporary), false);
+  } finally { globalThis.localStorage = storage; }
+  timer.playWithoutSaving();
+  run = temporary;
+  timer.start();
+  clock += 1700;
+  assert.equal(timer.challenge(RIVALS[0].id), false);
+  const ephemeral = completeMatch(run, RIVALS[0], true, plain);
+  assert.equal(await timer.save(ephemeral), false);
+  run = ephemeral;
+  visible(false);
+  assert.equal(timer.atTitle(), run);
+  assert.equal(run.elapsedMs, 1700);
+  assert.deepEqual(loadProgress(), cleared);
   assert.equal(localStorage.getItem(core.SAVE_KEY), before);
 
   // 審査員データ（通常4店・周回・博士戦）と、チラ見中の一時停止（プレイ時間・作業台時計）。

@@ -711,9 +711,12 @@ async function finish(withTrailer) {
     }
     const sheet = await showCard(progress, async allowUnsaved => {
       const next = freshProgress(progress.clears);
-      const saved = await timer.save(next);
-      if (saved === null) return changedElsewhere();
-      if (!saved && !allowUnsaved) return false;
+      if (allowUnsaved) timer.playWithoutSaving();
+      else {
+        const saved = await timer.save(next);
+        if (saved === null) return changedElsewhere();
+        if (!saved) return false;
+      }
       progress = next;
       choose();
     }, sound, returnToTitle, playTrailer);
