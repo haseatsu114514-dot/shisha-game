@@ -62,7 +62,8 @@ function trackSurface(c, texture, h, line, scale) {
   c.transform(1,-.015,-.57,1,0,0);
   c.fillRect(-269,32,534,22);
   c.restore();
-  finishGate(c,207,26);
+  // 寄るほど真上から門を見下ろし、看板を目元の帯より下に保つ。
+  finishGate(c,Math.min(207,h*.19/scale),26);
   c.restore();
 }
 
@@ -255,26 +256,28 @@ export function createPhotoFinish(canvas, panel, art, texture, sound) {
       }
     }
     skip.hidden = elapsed < skipAt();
-    const time = finishTime - span*clamp(1-t/shot);
+    const progress = clamp(t/shot);
+    const time = finishTime - span*(1-progress);
     if (!timer.hidden) {
       const reading = clock(time,true);
       if (digits.textContent !== reading) digits.textContent = reading;
     }
-    // 門の真上にカメラを固定。再生開始時の最後尾の板が時計にかからない範囲で、
-    // 二人の移動と着差に同じ縮尺を使い、先着の瞬間に同時に静止する。
-    const scale = Math.min(.686,h/1120);
+    // 市松の手前に焦点を固定。走路・二人・残距離を同じ倍率で寄せ、撮影と同時に止める。
+    const base = Math.min(.686,h/1120);
+    const zoom = 1+.58*progress*progress*(3-2*progress);
+    const scale = base*zoom;
     const line = h*.443;
-    const pixelsPerMeter = (h*.78-line-184*scale)/range;
+    const pixelsPerMeter = (h*.78-line-184*base)/range*zoom;
     const { player, rival, mid, separation, playerBoost, rivalBoost } = positionsAt(time);
-    // 接近しても選手同士を重ねず、端では目元の帯と同じ側にそれぞれの板を収める。
-    const half = Math.max(83,Math.min(132,Math.abs(separation)*133.5));
-    const room = Math.min(43,164-half);
-    const center = Math.max(-room,Math.min(room,mid*267));
+    // 端の選手の腕とヌールのスカーフまで入るよう、二人を一緒にフレームに収める。
+    const left = 18+48*scale, right = 372-(lanes[1]==="noor" ? 111 : 76)*scale;
+    const half = Math.min((right-left)/2,Math.max(83,Math.min(132,Math.abs(separation)*133.5))*scale);
+    const center = Math.max(left+half, Math.min(right-half,195+Math.max(-43,Math.min(43,mid*267))*base));
     c.save();
     trackSurface(c,texture,h,line,scale);
     for (const [i,who] of lanes.entries()) {
       const first = who === winner;
-      const x = 195+(center+(i ? half : -half))*scale;
+      const x = center+(i ? half : -half);
       const self = who === "hajime";
       const nose = line + (self ? player : rival)*pixelsPerMeter;
       rider(c,art,who,x,nose,scale,time,self ? playerBoost : rivalBoost);
