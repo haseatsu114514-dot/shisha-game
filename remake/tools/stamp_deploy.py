@@ -62,16 +62,43 @@ def build_tag(build: str, built_at: str) -> str:
 
 
 def bundle_versus_styles(html: str, remake: Path) -> str:
-    """入口の連続した CSS だけを同じディレクトリで連結。試合用 template は遅延読み込みのまま。"""
-    links = re.search(r'(?:<link rel="stylesheet" href="css/versus[\w-]*\.css">\s*){2,}</head>', html)
-    if not links:
-        return html
-    files = re.findall(r'href="([^"]+)"', links[0])
-    styles = [(remake / file).read_text(encoding="utf-8") for file in files]
-    if any(re.search(r"@(?:import|namespace|charset)\b", css, re.I) for css in styles):
-        return html
-    (remake / "css/bundle-versus-entry.css").write_text("\n".join(styles), encoding="utf-8")
-    return html[:links.start()] + '<link rel="stylesheet" href="css/bundle-versus-entry.css">\n</head>' + html[links.end():]
+    """入口と対戦用 template を別々に、元の順・同じ階層で連結。CSS は既に版付け済み。"""
+    def combine(match: re.Match) -> str:
+        output = []
+        group = []
+        size = 0
+        section = "entry" if match["entry"] else "match"
+
+        def flush() -> None:
+            if len(group) == 1:
+                output.append(group[0][0])
+            elif group:
+                name = f"css/bundle-versus-{section}-{len(output)}.css"
+                (remake / name).write_text("\n".join(css for _, css in group), encoding="utf-8")
+                output.append(f'<link rel="stylesheet" href="{name}">')
+            group.clear()
+
+        for link in re.finditer(r'<link rel="stylesheet" href="(css/[\w-]+\.css)">', match[0]):
+            css = (remake / link[1]).read_text(encoding="utf-8")
+            # @import 等はファイルの途中に移動できない。大きな塊は並列取得できるよう分割する。
+            if re.search(r"@(?:import|namespace|charset)\b", css, re.I):
+                flush()
+                output.append(link[0])
+                size = 0
+                continue
+            if size + len(css) > 320_000:
+                flush()
+                size = 0
+            group.append((link[0], css))
+            size += len(css)
+        flush()
+        return "\n".join(output) + "\n"
+
+    return re.sub(
+        r'(?P<entry>(?:<link rel="stylesheet" href="css/versus[\w-]*\.css">\s*){2,})(?=</head>)'
+        r'|(?<=<template id="styles-versus">)\s*(?:<link rel="stylesheet" href="css/[\w-]+\.css">\s*){2,}(?=</template>)',
+        combine, html,
+    )
 
 
 def replace_required(text: str, pattern: str, repl: str, what: str) -> str:
