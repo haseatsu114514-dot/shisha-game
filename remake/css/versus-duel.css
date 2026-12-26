@@ -308,3 +308,10 @@
     line-height: 1.25;
   }
 }
+
+.sv-balance-hint {
+  color: var(--gold);
+  text-align: center;
+  font: 900 clamp(11px, 3.3vw, 15px)/1.5 var(--font);
+}
+.sv-judges-sheet .sv-judge-face .guest-art { filter: drop-shadow(2px 0 var(--paper)); }
