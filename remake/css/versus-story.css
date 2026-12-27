@@ -76,7 +76,7 @@
 .vs-story-lines .vt-text { white-space: pre-line; }
 .vs-story .vt-actor {
   left: 50%;
-  transform: translateX(var(--axis, -50%)) scale(1.03);
+  transform: translate(var(--axis, -50%), var(--eye-shift, 0%)) scale(1.03);
 }
 /* 冒頭はすぐ見せ、話者が交代するときだけ二人を同じフレームで入れ替える。 */
 @starting-style {
@@ -131,7 +131,7 @@
   .vs-story .vt-actor.leave:has(+ .vs-gaze) {
     z-index: 1;
     opacity: 1;
-    transform: translateX(var(--axis, -50%)) scale(1.03);
+    transform: translate(var(--axis, -50%), var(--eye-shift, 0%)) scale(1.03);
     animation: vs-look-away .44s cubic-bezier(.5, 0, .2, 1) both;
   }
 }

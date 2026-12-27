@@ -1,5 +1,6 @@
 // 試遊専用。本編のデータベースやセーブには書き込まない。
 import { imgFileUrl } from "../core/img-file.js";
+import { standingFrame } from "../core/standing-frames.js";
 import { portraitAsset } from "../core/portrait-resolver.js";
 import { artUrl, faceUrl } from "./ichidai-art.js";
 import { loadIchidaiLines } from "./ichidai-lines.js";
@@ -15,9 +16,11 @@ export function portrait(id, mood = "normal") {
   manifest.then((data) => {
     const p = data && portraitAsset(data, id, mood);
     const frame = p && data.faceFrames?.[p.style]?.[p.folder];
-    if (frame) {
-      image.style.setProperty("--eye-x", frame.eye[0] / 896 * 100 + "%");
-      image.style.setProperty("--eye-y", frame.eye[1] / 1200 * 100 + "%");
+    const measured = standingFrame(p, p?.src);
+    const eye = measured ? [measured.x, measured.y] : frame?.eye;
+    if (eye) {
+      image.style.setProperty("--eye-x", eye[0] / 896 * 100 + "%");
+      image.style.setProperty("--eye-y", eye[1] / 1200 * 100 + "%");
     }
     image.onerror = () => {
       image.onerror = null;

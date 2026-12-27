@@ -6960,21 +6960,27 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
         const ids = [...document.querySelectorAll(".vt-actors img.vt-actor:not(.leave)")].map((n) => n.dataset.id);
         if (!img || !host) return { ids };
         const { portraitInfo } = await import("./js/core/data.js");
-        const { bodyAxis } = await import("./js/looks/vertical/body-axis.js");
+        // 390×844の実画面で照合した通常表情の原画座標。配布されるフレーム表とは独立に確認する。
+        const isHanddrawn = img.src.includes("/handdrawn/");
+        const reference = {
+          sheikh: isHanddrawn ? [388, -6] : [395, 2],
+          mashiro: [444, 4],
+          minto: isHanddrawn ? [420, 5] : [418, 7],
+        }[id];
         const info = portraitInfo(id, "normal") || {};
         const c = { h: info.h || 0.9, b: info.b ?? 0.05, scale: info.scale || 1, ax: info.ax ?? 0.5 };
         const h = host.clientWidth ? host.clientHeight : 0;
         const body = h * 1.18, feet = h * 1.38;
         const compressed = 1 + (c.scale - 1) * 0.6;
         const expectedH = body * compressed / c.h;
-        const expectedTop = (feet - body * compressed) - (1 - c.b - c.h) * expectedH;
-        const ax = bodyAxis(img, c.ax);
+        const expectedTop = feet - (1 - c.b) * expectedH + reference[1] / 1200 * expectedH;
+        const ax = reference[0] / 896;
         const imgW = parseFloat(img.style.height) * (img.naturalWidth / img.naturalHeight || 896 / 1200);
-        const bodyX = parseFloat(img.style.left) + imgW * ax;
+        const faceX = parseFloat(img.style.left) + imgW * ax;
         return {
           ids,
           height: parseFloat(img.style.height), top: parseFloat(img.style.top), left: parseFloat(img.style.left),
-          expectedH, expectedTop, ax, bodyX, hostW: host.clientWidth, offCenter: bodyX - host.clientWidth / 2,
+          expectedH, expectedTop, ax, faceX, hostW: host.clientWidth, offCenter: faceX - host.clientWidth / 2,
           active: img.classList.contains("active"), hush: img.classList.contains("hush"),
         };
       }, id);
@@ -6990,8 +6996,8 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.deepEqual(sheikh.ids, ["sheikh"], `sheikh's turn should show only sheikh ${JSON.stringify(sheikh)}`);
     assert.ok(sheikh.active && !sheikh.hush, `sheikh should be the live speaker ${JSON.stringify(sheikh)}`);
     assert.ok(Math.abs(sheikh.height - sheikh.expectedH) <= 0.5, `sheikh: height is not 60% compression ${JSON.stringify(sheikh)}`);
-    assert.ok(Math.abs(sheikh.top - sheikh.expectedTop) <= 0.5, `sheikh: top is not 60% compression ${JSON.stringify(sheikh)}`);
-    assert.ok(Math.abs(sheikh.offCenter) <= 8, `sheikh: body axis is off center by ${sheikh.offCenter}px ${JSON.stringify(sheikh)}`);
+    assert.ok(Math.abs(sheikh.top - sheikh.expectedTop) <= 0.5, `sheikh: eye-line offset or height compression changed ${JSON.stringify(sheikh)}`);
+    assert.ok(Math.abs(sheikh.offCenter) <= 8, `sheikh: face center is off center by ${sheikh.offCenter}px ${JSON.stringify(sheikh)}`);
 
     await advance();
     await waitCast("mashiro-turn", 1, "mashiro");
@@ -6999,7 +7005,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.deepEqual(mashiro.ids, ["mashiro"], `mashiro's turn should show only mashiro ${JSON.stringify(mashiro)}`);
     assert.ok(mashiro.active && !mashiro.hush, `mashiro should be the live speaker ${JSON.stringify(mashiro)}`);
     assert.ok(Math.abs(mashiro.height - mashiro.expectedH) <= 0.5, `mashiro: height is not 60% compression ${JSON.stringify(mashiro)}`);
-    assert.ok(Math.abs(mashiro.offCenter) <= 8, `mashiro: body axis is off center by ${mashiro.offCenter}px ${JSON.stringify(mashiro)}`);
+    assert.ok(Math.abs(mashiro.offCenter) <= 8, `mashiro: face center is off center by ${mashiro.offCenter}px ${JSON.stringify(mashiro)}`);
 
     await play([
       { speaker: "minto", face: "normal", text: "minto-line" },
@@ -7010,7 +7016,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.deepEqual(minto.ids, ["minto"], `minto's turn should show only minto ${JSON.stringify(minto)}`);
     assert.ok(minto.active && !minto.hush, `minto should be the live speaker ${JSON.stringify(minto)}`);
     assert.ok(Math.abs(minto.height - minto.expectedH) <= 0.5, `minto: height is not 60% compression ${JSON.stringify(minto)}`);
-    assert.ok(Math.abs(minto.offCenter) <= 8, `minto: body axis is off center by ${minto.offCenter}px ${JSON.stringify(minto)}`);
+    assert.ok(Math.abs(minto.offCenter) <= 8, `minto: face center is off center by ${minto.offCenter}px ${JSON.stringify(minto)}`);
 
     await advance();
     await waitCast("hajime-line", 1, "minto");
@@ -7018,7 +7024,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.deepEqual(kept.ids, ["minto"], `hajime's line should keep the last non-hajime speaker ${JSON.stringify(kept)}`);
     assert.ok(kept.hush && !kept.active, `kept minto should be hushed while hajime speaks ${JSON.stringify(kept)}`);
     assert.ok(Math.abs(kept.height - minto.height) <= 0.5 && Math.abs(kept.top - minto.top) <= 0.5, `kept minto should not change size ${JSON.stringify({ minto, kept })}`);
-    assert.ok(Math.abs(kept.offCenter) <= 8, `kept minto: body axis is off center by ${kept.offCenter}px ${JSON.stringify(kept)}`);
+    assert.ok(Math.abs(kept.offCenter) <= 8, `kept minto: face center is off center by ${kept.offCenter}px ${JSON.stringify(kept)}`);
 
     // 角炭のココタンは全身を大きく見せ、靴先だけを本文枠の上端に重ねる。
     await play([{ speaker: "pakki", face: "normal", text: "cocotan-turn" }], "cocotan");
