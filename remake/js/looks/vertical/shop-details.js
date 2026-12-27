@@ -8,6 +8,7 @@ const cafe = { size: portrait, rect: [140, 620, 104, 76] };
 const sign = { size: wide, rect: [680, 48, 480, 320] };
 export const shopLayout = {
   tonari: { size: [630, 1120] },
+  "tonari-mosaic": { size: [1672, 940] },
   "bg_station_walk_night.png": { size: wide },
   "bg_mukai_shop.png": { size: small },
   "bg_mukai_shop_day.png": { size: wide },
