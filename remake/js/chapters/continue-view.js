@@ -57,7 +57,7 @@ export function createContinueView({ script, speaker, character, chapter, oppone
   framePortrait(portrait);
   const caption = el("p.go-speech-text", { "aria-hidden": "true" });
   const timerLive = el("p.go-a11y.go-time-announcement", { "aria-live": "polite", "aria-atomic": "true" });
-  const description = el("p.go-a11y.go-return-description", { id: "continue-return", text: opponent ? "経験値を引き継いで同じ相手と再戦します。" : "大会の最初から作り直します。在庫と体力は大会開始時に戻ります。救済を選ぶと体力が全回復します。" });
+  const description = !opponent && el("p.go-a11y.go-return-description", { id: "continue-return", text: "大会の最初から作り直します。在庫と体力は大会開始時に戻ります。救済を選ぶと体力が全回復します。" });
   const live = el("p.go-a11y", { "aria-live": "polite", "aria-atomic": "true" });
   const dialogue = el("button.go-dialogue", { type: "button", "aria-label": "台詞を送る", dataset: { test: "continue-caption" } }, [caption]);
   const count = el("span.go-count", { text: "20" });
@@ -69,7 +69,7 @@ export function createContinueView({ script, speaker, character, chapter, oppone
   const next = el("button.go-next", { type: "button", text: "›", "aria-label": "台詞を送る", dataset: { test: "continue-next" } });
   const proceed = el("button.go-proceed", { type: "button", text: "進む →", hidden: true, dataset: { test: "continue-proceed" } });
   // セリフと区別できる2択ボタン。見た目はCSS、文言は実テキストで表示する。
-  const incentive = opponent ? "経験値はそのまま" : assist ? "難易度を選べます" : "";
+  const incentive = assist ? "難易度を選べます" : "";
   const retryLabel = opponent ? `${opponent}と再戦` : chapter === 1 ? `DAY${TOURNAMENT_DAY}の大会から再挑戦` : "最初から再挑戦";
   const retry = el("button.go-choice.go-retry", { type: "button", "aria-label": retryLabel, dataset: { test: "retry" } },
     [...(neon ? choiceFrames() : []),
@@ -84,8 +84,10 @@ export function createContinueView({ script, speaker, character, chapter, oppone
   const actions = el("div.end-actions", [retry, quit]);
   // 1敗目からの「難易度を下げる？」（WIN14）。再挑戦を押した後だけ、同じ画面の中に名前だけの選択肢を出す。
   const picker = el("div.go-difficulty", { hidden: true, role: "group", "aria-label": "難易度を下げる？", dataset: { test: "retry-difficulty" } });
-  retry.setAttribute("aria-describedby", "continue-return");
-  quit.setAttribute("aria-describedby", "continue-return");
+  if (description) {
+    retry.setAttribute("aria-describedby", description.id);
+    quit.setAttribute("aria-describedby", description.id);
+  }
   const effectWord = el("span.go-effect-word", { "aria-hidden": "true" });
   const heading = neon || inner ? "コンティニューする？" : "コンティニュー？";
   const titleLabel = el("span.go-title-label", { text: heading });
@@ -103,14 +105,13 @@ export function createContinueView({ script, speaker, character, chapter, oppone
     ...(bar ? [bar] : []),
     ...(echoLayer ? [echoLayer] : []),
     el("header.go-heading", [title, clock, ...(topActions ? [actions] : [])]),
-    el("p.go-limit-note", { class: incentive ? "go-incentive" : "",
-      text: opponent && !timed ? "0秒でも選べる　◆　" + incentive
-        : incentive ? (timed ? incentive : "時間制限なし　◆　" + incentive) : "初回は時間制限なし（カウントは演出です）",
+    !opponent && el("p.go-limit-note", { class: incentive ? "go-incentive" : "",
+      text: incentive ? (timed ? incentive : "時間制限なし　◆　" + incentive) : "初回は時間制限なし（カウントは演出です）",
       "aria-hidden": "true" }),
     el("div.go-left", [el("div.go-portrait", [image])]),
     el("div.go-right", [
       ...(!topActions ? [actions] : []),
-      dialogue, live, timerLive, description,
+      dialogue, live, (!opponent || timed) && timerLive, description,
       el("div.go-playback", [el("div.go-caption-controls", [next, proceed])]),
     ]),
     el("div.go-effect", { "aria-hidden": "true" }, [effectWord,
