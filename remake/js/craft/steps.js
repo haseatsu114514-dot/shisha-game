@@ -44,7 +44,7 @@ import { waterComfort } from "./water.js";
 export const REGULATION = {
   1: { flavor: "lemon", supply: "lemon", min: 2, label: "課題フレーバー「レモン」を2g以上（大会支給）" },
   // 課題の判定は系統キー。苺の表示と支給には試煙会のアフサールの新作を使う。
-  2: { flavor: "strawberry", supply: "afsahr_strawberry", min: 4, label: "課題フレーバー「ストロベリー」を4g以上" },
+  2: { flavor: "strawberry", supply: "afsahr_strawberry", min: 4, label: "課題フレーバー「ストロベリー」を4g以上。支給品も手持ちの苺も数える" },
   // オーナー決定 10/28：4g以上・大会支給。チョコは通常（chocolate）。メーカーは箱に合わせてAH（AIU41）。
   3: { flavor: "chocolate", supply: "chocolate", min: 4, label: "課題フレーバー「AH チョコレート」を4g以上（大会支給）" },
   // 第5章 SHISHA-9000 戦（brand/story_and_structure.md「同じ葉で二本」）。runner の候補制限に加え、単体12gを判定する。

@@ -50,7 +50,7 @@ export function ruleSheetTree(chapter = state?.chapter || 1, { guestAnnounced = 
     : ["制作", "提供", "調整", "再調整"];
   return { tag: "article", cls: "rule-sheet", test: "rule-sheet", dom: { dataset: { chapter: String(chapter) }, "aria-label": `${tournament}の競技規則` }, children: [
     { tag: "p", cls: "rule-sheet-eyebrow", text: tournament },
-    article("課題", chapter === 2 ? challenge + "（大会支給）" : challenge, "flask"),
+    article("課題", challenge, "flask"),
     article("材料", amount + (hasDetails ? stock : materialNotes), "bag"),
     { tag: "section", cls: "rule-article", icon: "shisha", children: [{ tag: "h3", text: format ? `審査${format.minutes}分・調整${rounds}回（提供後のゲーム内時間）` : "一台の進行" },
       { tag: "ol", cls: "rule-course", row: true, children: course.map(text => ({ tag: "li", cls: "rule-stop", text })) },
@@ -106,11 +106,11 @@ const finalOnlySummary = rounds => `途中の票はなし。${lastAdjustment(rou
 const finalOnlyAllocation = (judges, rounds) =>
   `審査員${judges}人が各10点を持つ。途中の回には入れず、${lastAdjustment(rounds)}まで吸ってから、4台を上から並べて4・3・2・1点を入れる。挑戦ごとにライバルの調子が変わる。新しい試合では全出場者に基礎票1点が入る。`;
 const finalOnlyStandings = order =>
-  `審査で評価が同じなら${order}の順。最終順位は総得票で決め、同点なら一台の総合点（試飲や審査員の好みを反映する前）、それも同じなら審査と同じ順。`;
+  `審査で評価が同じなら${order}の順。最終順位は総得票で決め、同点なら最後の出来栄え（一台の総合点。試飲や審査員の好みを反映する前）、それも同じなら審査と同じ順。`;
 const allocation = (spend, match, judges) =>
   `${pacing(!match?.craft || match.personalBallots, spend.join("・"), judges)}${allocationRule(!match?.craft || match.comparisonBallot, !match?.craft || match.rivalForm)}新しい試合では全出場者に基礎票1点が入る。`;
 const standings = order =>
-  `各回の審査で評価が同じなら${order}の順。最終順位は総得票で決め、同点なら一台の総合点（試飲や審査員の好みを反映する前）、それも同じなら各回の審査と同じ順。`;
+  `各回の審査で評価が同じなら${order}の順。最終順位は総得票で決め、同点なら最終回の出来栄え（一台の総合点。試飲や審査員の好みを反映する前）、それも同じなら各回の審査と同じ順。`;
 
 function laterJudging(chapter, guestAnnounced, rounds) {
   if (chapter === 2) {
