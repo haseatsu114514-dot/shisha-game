@@ -1681,8 +1681,10 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
       const xpChat = items.some(pendingMaxHeartChat);
       const lastContent = [...(last.msg.messages || []), ...(last.read ? last.log || [] : [])]
         .map(messageContent).filter(Boolean).at(-1);
+      // 吹き出しのない通話履歴も、トークを開いた時と同じ記録を見せる。
+      const note = !lastContent && last.read && last.log?.at(-1)?.note;
       const preview = lastContent?.kind === "text" ? plain(lastContent.text)
-        : lastContent?.asset?.preview || lastContent?.fallback || "";
+        : lastContent?.asset?.preview || lastContent?.fallback || (note ? historyNote(last, note) : "");
       ui.contact({
         account: sender, unread, name: limeName(sender), preview, day: dayLabel(last), xp: !openInv && xpChat,
         tag: openInv ? "誘い" : xpChat ? "♥5・経験値" : last.msg.type === "chat" ? "雑談" : null,
