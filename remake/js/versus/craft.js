@@ -7,7 +7,6 @@ import { newSession } from "../craft/session.js";
 import { makeToServing } from "../craft/practice.js";
 import { computeShisha, rivalCraftScore } from "../craft/score.js";
 import { evaluationOf } from "../craft/feedback.js";
-import { assistEffect } from "../craft/retry-assist-level.js";
 import { drawFeel, drawLabel, drawResistance } from "../craft/draw-feel.js";
 import { DRAW_LEVELS } from "../core/judge-preferences.js";
 import { markGenreTabs } from "./judges.js";
@@ -173,7 +172,7 @@ function coachFor(cs, { first, retry, judges, avatar }) {
   return { lessonCoach, lessonHelp, onMixSelection };
 }
 
-export async function runVersusCraft({ rival, again = false, judges, flavorIds, stats, first, retry, final = false, equipment, assistLevel = 0, stage, duelOpponent, avatar }) {
+export async function runVersusCraft({ rival, again = false, judges, flavorIds, stats, first, retry, final = false, equipment, stage, duelOpponent, avatar }) {
   // 専用ページの一時状態。連戦しても前の一台の疲労を持ち越さない。
   Object.assign(state.stats, stats);
   state.stamina = maxStamina();
@@ -184,7 +183,6 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
   Object.assign(cs.equip, equipment);
   Object.assign(cs, {
     practiceKind: "versus", audienceIds: [], stage,
-    retryAssist: assistLevel > 0, retryAssistLevel: assistLevel,
     previewDuel: !final, previewCup: final,
     orderFlavorIds: [...flavorIds], mixLimit: MIX_LIMIT,
     setupGenreTabs: tabs => markGenreTabs(rival.judges, tabs),
@@ -219,19 +217,16 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
     if (!served) throw new Error("Versus craft interrupted");
     const shisha = cs.failed ? null : computeShisha(cs);
     const score = rivalCraftScore(cs, shisha, [cs.steam, cs.pull]);
-    // フリー対戦の審査へ渡すのは完成した一台だけ。攻略の補助や再挑戦情報は入れない。
+    // フリー対戦の審査へ渡すのは完成した一台だけ。
     if (duelOpponent) return {
       mix: Object.fromEntries(Object.entries(cs.mix).filter(([, grams]) => grams > 0)),
       score, equipment, failed: !!cs.failed, feel: cs.failed ? null : drawFeel(cs),
       steps: { water: cs.waterResult?.score ?? null, pack: null, holes: cs.holes?.score ?? null,
         heat: cs.heat?.score ?? null, steam: cs.steam?.score ?? null, pull: cs.pull?.score ?? null },
     };
-    // 再挑戦の補助。本編と同じく、減点の一部を審査でだけ大目に見る（出来の点とランクはそのまま）。
-    const { reliefRate, reliefCap } = assistEffect(cs);
     return {
       mix: cs.mix, failed: cs.failed, tip: retryTip(cs),
-      score, relief: Math.min(reliefCap, (100 - score) * reliefRate),
-      feel: shisha && drawFeel(cs),
+      score, feel: shisha && drawFeel(cs),
     };
   } catch (error) {
     if (roomEnded?.aborted && error.name === "AbortError") return null;

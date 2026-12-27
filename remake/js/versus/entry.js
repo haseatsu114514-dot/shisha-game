@@ -11,7 +11,7 @@ import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { judgesButton } from "./judges-button.js";
 import { castArt } from "./cast.js";
 import { FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, level, levelGain,
-  nextOpponent, completeMatch, lossCount, assistLevel, SSS_SCORE } from "./rules.js";
+  nextOpponent, completeMatch, lossCount, SSS_SCORE } from "./rules.js";
 import { VS_OFFICIAL_X_URL } from "./links.js";
 
 installRotateGuard();
@@ -643,7 +643,6 @@ function result(rival, match, prev, saved, game, still) {
   const { won } = match;
   const lv = level(progress.xp);
   const up = level(prev) < lv;
-  const help = !won && assistLevel(progress);
   const winner = won ? "hajime" : rival.id;
   const clear = won && rival.id === FINAL.id;
   // 最後の結果だけ、ボタンの下の線が尽きたらエンディングへ。見返した直後は改めて8秒取る。
@@ -709,7 +708,6 @@ function result(rival, match, prev, saved, game, still) {
       el("small", up ? levelGain(progress.xp) : lv === 9 ? "はじめのレベルは最大だ" : "レベルアップまで、経験値あと" + (100 - progress.xp % 100)),
     ]),
     !won && (match.failed ? retryGuide(match.failed, advice) : rematchNote(rival, voice, game, advice)),
-    help && el("p.sv-help", [el("b", "再挑戦"), "針が", help === 2 ? "ぐっと" : "少し", "遅く、炭も取りやすい"]),
     won && el("p.sv-tip", advice),
     !saved && el("small.sv-save-warning", { role: "alert", text: "この端末では進行を保存できません" }),
     el("footer", won ? [action(clear ? "エンディングへ" : "次の相手へ", proceed)] :

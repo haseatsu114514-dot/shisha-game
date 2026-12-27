@@ -209,7 +209,7 @@ for (const routeVersion of [1, 3]) {
 // 水煙VSの一台勝負は本編の保存と独立。敗戦、再開、全順路、博士戦と周回の境目を通す。
 {
   const { FLAVORS, LEAF_TASTES, RIVALS, FINAL, freshProgress, loadProgress, saveProgress, completeMatch,
-    level, stats, nextOpponent, judge, assistLevel, steamStage, shortFlavor, favoriteTaste } = await import("../js/versus/rules.js");
+    level, stats, nextOpponent, judge, lossCount, steamStage, shortFlavor, favoriteTaste } = await import("../js/versus/rules.js");
   const { GENRES } = await import("../js/core/flavor-genres.js");
   const { scenes, coach } = await import("../js/versus/script.js");
   const hints = { naru: "歯みがき", ageha: "白いやつ", adam: "南の島", minto: "赤いのを、二つ" };
@@ -276,35 +276,33 @@ for (const routeVersion of [1, 3]) {
   assert.equal(grade(98, all), "SS");
   assert.equal(grade(99, plain), "SSS");
 
-  // ストーリーの補助は周内の累計1敗で開始、3敗で最大。博士に挑むときは2敗で最大。
+  // 博士戦の合格点は再挑戦でも101点。四人の好物と吸い感をそろえると出来に14点が乗る。
   const undefeated = RIVALS.reduce((p, rival) => completeMatch(p, rival, true, plain), start);
-  assert.equal(assistLevel(undefeated), 0);
-  const firstRetry = completeMatch(undefeated, FINAL, false, plain);
-  assert.equal(assistLevel(firstRetry), 1);
-  const secondRetry = completeMatch(firstRetry, FINAL, false, plain);
-  assert.equal(assistLevel(secondRetry), 2);
-  saveProgress(secondRetry);
-  assert.equal(assistLevel(loadProgress()), 2);
-  // 周内3敗で博士戦の合格点も下がる。好みを外した一台や失敗は救済しない。
-  const thirdRetry = completeMatch(secondRetry, FINAL, false, all);
-  saveProgress(thirdRetry);
-  const retryVotes = (progress, mix, feel = "普通") => judge(FINAL, progress, { ...cup(80, mix, feel), relief: 4 });
-  assert.equal(retryVotes(secondRetry, all).rivalVotes, 4);
-  assert.equal(retryVotes(loadProgress(), all).playerVotes, 4);
-  assert.equal(retryVotes(thirdRetry, plain).rivalVotes, 4);
-  assert.equal(retryVotes(thirdRetry, all, "重い").rivalVotes, 4);
-  assert.equal(judge(FINAL, thirdRetry, { ...cup(100, all), failed: "cold" }).rivalVotes, 4);
-  assert.equal(assistLevel(lost), 1);
-  let assisted = completeMatch(lost, RIVALS[0], true, plain);
-  for (let losses = 2; losses <= 6; losses++) {
-    assisted = completeMatch(assisted, RIVALS[1], false, plain);
-    assert.equal(assistLevel(assisted), losses < 3 ? 1 : 2);
+  let finalRun = undefeated;
+  for (let losses = 0; losses <= 6; losses++) {
+    if (losses) finalRun = completeMatch(finalRun, FINAL, false, all);
+    saveProgress(finalRun);
+    const resumed = loadProgress();
+    assert.equal(lossCount(resumed), losses);
+    assert.equal(judge(FINAL, resumed, cup(84, all)).rivalVotes, 4);
+    assert.deepEqual(winners(judge(FINAL, resumed, cup(86, all))), [null, null, null, null]);
+    assert.equal(judge(FINAL, resumed, cup(87, all)).playerVotes, 4);
   }
-  saveProgress(assisted);
-  assert.equal(assistLevel(loadProgress()), 2);
-  assert.equal(assistLevel(freshProgress(1)), 0);
-  const unassisted = completeMatch(start, RIVALS[0], true, plain);
-  assert.deepEqual(judge(RIVALS[1], assisted, cup(65, plain)), judge(RIVALS[1], unassisted, cup(65, plain)));
+  assert.equal(judge(FINAL, finalRun, cup(80, plain)).rivalVotes, 4);
+  assert.equal(judge(FINAL, finalRun, cup(80, all, "重い")).rivalVotes, 4);
+  assert.equal(judge(FINAL, finalRun, { ...cup(100, all), failed: "cold" }).rivalVotes, 4);
+
+  // 通常の店でも、敗戦数は引き継ぐが同じ一台への評価は変わらない。
+  const firstWin = completeMatch(start, RIVALS[0], true, plain);
+  let retried = oneWin;
+  for (let losses = 1; losses <= 6; losses++) {
+    if (losses > 1) retried = completeMatch(retried, RIVALS[1], false, plain);
+    saveProgress(retried);
+    const resumed = loadProgress();
+    assert.equal(lossCount(resumed), losses);
+    assert.deepEqual(judge(RIVALS[1], resumed, cup(65, plain)), judge(RIVALS[1], firstWin, cup(65, plain)));
+  }
+  assert.equal(lossCount(freshProgress(1)), 0);
 
   // 初戦の途中で閉じたら挑戦先を選び直せる。勝敗・報酬・使用量にはまだ算入しない。
   const interrupted = { ...start, challenger: "minto", elapsedMs: 12345 };
@@ -321,9 +319,9 @@ for (const routeVersion of [1, 3]) {
   }
   assert(!("challenger" in freshProgress(1)));
   for (const challenger of [RIVALS[0].id, FINAL.id, "unknown", ["minto"]]) {
-    const invalid = { ...unassisted, challenger };
+    const invalid = { ...firstWin, challenger };
     saveProgress(invalid);
-    assert.deepEqual(loadProgress(), unassisted, "撃破済み・未解放・不正な挑戦先を捨てる");
+    assert.deepEqual(loadProgress(), firstWin, "撃破済み・未解放・不正な挑戦先を捨てる");
     assert.equal(nextOpponent(invalid), RIVALS[1]);
   }
   const finalAttempt = { ...undefeated, challenger: FINAL.id };
@@ -335,10 +333,10 @@ for (const routeVersion of [1, 3]) {
   assert.deepEqual(loadProgress(), allDone);
   assert.equal(nextOpponent(loadProgress()), null);
 
-  // 補助で大目に見る分は票にだけ効き、一台の出来とランクは変えない。
-  const close = judge(FINAL, finals, cup(88, plain)), eased = judge(FINAL, finals, { ...cup(88, plain), relief: 4 });
+  // 旧仕様の審査補正が渡されても、出来・ランク・票のすべてを変えない。
+  const close = judge(FINAL, finalRun, cup(88, plain));
   assert.deepEqual([close.score, close.grade, winners(close)[2]], [88, "S", FINAL.id]);
-  assert.deepEqual([eased.score, eased.grade, winners(eased)[2]], [88, "S", "hajime"]);
+  assert.deepEqual(judge(FINAL, finalRun, { ...cup(88, plain), relief: 4 }), close);
   // 蒸らしの雑念は、撃破した人数で一段ずつ激しくなる。
   assert.deepEqual([0, 1, 2, 3, 4].map(n => steamStage({ defeated: finals.defeated.slice(0, n) })),
     ["practice", "local", "prefectural", "national", "world"]);
@@ -428,7 +426,7 @@ for (const routeVersion of [1, 3]) {
     assert.equal(saveProgress(progress), true);
     const resumed = loadProgress();
     assert.deepEqual(resumed, progress);
-    assert.equal(assistLevel(resumed), 1);
+    assert.equal(lossCount(resumed), 1);
     if (remaining.length) {
       assert(remaining.includes(nextOpponent(resumed)));
       for (const rival of remaining) {
