@@ -247,9 +247,10 @@ function tokyoContactsShortcut() {
   const offers = Object.values(state.tokyoVisits?.offers || {}).filter(offer => !offer.held).length;
   const unread = pendingLoverLime({ senders: state.lovers || [] }).length;
   const reminder = tokyoSocial?.tokyoVisitReminder();
+  const summary = state.contacts?.includes("ageha") ? "地元の恋人との相談・あげはとの雑談" : "地元の恋人との相談・連絡の記録";
   return {
     id: "tokyo_contacts", label: "地元との連絡", icon: "☎",
-    sub: reminder || (offers ? "東京へ来る相談が届いている" : unread ? "恋人から新しいLIME" : "デートの相談・地元の知り合いと話す"),
+    sub: reminder || (offers ? "東京へ来る相談が届いている" : unread ? "恋人から新しいLIME" : summary),
     tag: reminder || offers ? "相談" : null, attention: !!reminder || offers > 0 || unread > 0,
     run: async () => {
       const social = await import("./ch3-social.js");
@@ -387,7 +388,7 @@ function tokyoNightEvent(io) {
   const scene = dueNightScene();
   if (scene) return {
     id: `tokyo-night:${scene.id}`, schedule: "fixed", pin: scene.location === "mukai" ? "ch3_tokyo_mukai" : null,
-    label: scene.label, beat: `夜。${scene.location}へ──`,
+    label: scene.label, beat: scene.id === "ch3_individuality_doubt" ? "夜。全国大会の会場へ──" : `夜。${scene.location}へ──`,
     done: () => !dueNightScene(),
     run: () => readStoryNight(io),
   };

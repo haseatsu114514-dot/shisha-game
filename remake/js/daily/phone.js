@@ -963,10 +963,11 @@ function dayLabel(item) {
   if (item.day >= prep?.startDay && item.day < prep.startDay + prep.days) {
     return `${otherChapter ? `第${item.chapter}章 ` : ""}出発前${item.day - prep.startDay + 1}日目`;
   }
-  // 第2章の履歴は通算日で保存する。章をまたいだ後も当時の開始日から数える。
-  const start = state.flags?._ch2_day1?.startDay;
-  const day = item.chapter === 2 && item.day >= start
-    ? chapterDay({ chapter: 2, day: item.day, flags: state.flags }) : item.day;
+  // 通算日で保存された履歴は、章をまたいだ後も当時の開始日から数える。
+  const start = item.chapter === 2 ? state.flags?._ch2_day1?.startDay
+    : item.chapter === 3 ? state.flags?._ch3_intro?.startDay : null;
+  const day = start && item.day >= start
+    ? chapterDay({ chapter: item.chapter, day: item.day, flags: state.flags }) : item.day;
   return otherChapter ? `第${item.chapter}章 DAY ${day}` : `DAY ${day}`;
 }
 // 昼が物語で埋まった日に届いた誘いは、地図を開いた時点で返信できない。
@@ -1634,6 +1635,10 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
       shortcut, name: shortcut.label, preview: shortcut.sub || "", tag: shortcut.tag, test: `lime-shortcut-${shortcut.id}`,
       run: () => { SE.click(); chosenShortcut = shortcut; resolveClose(); },
     });
+    if (state.chapter === 3 && state.day === state.flags?._ch3_intro?.startDay + 1
+      && state.flags._lime_contact_mashiro && state.flags._lime_contact_mukai_master) {
+      ui.tip("ましろとムカイさんは友だちに追加済み。トークは連絡が届くと表示されます。", "lime-mukai-friends");
+    }
     if (!senders.length) {
       // トークが0件でも交換済みの人数は出す（#5878）。数え方は交換演出（motions/lime.js の earlierFriends）と同じ:
       // 連絡先＋交換フラグの重複なし、私用のみんとは別アカウントで1人分。

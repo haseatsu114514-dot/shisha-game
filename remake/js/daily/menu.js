@@ -1063,6 +1063,9 @@ function peopleTab(choose, seen) {
       if (ownsBondPair(state, id)) gifts.push(...BOND_MOUTHPIECES[id].map(tip => tip.name));
       if (memory) detail.append(el("p.dm-memory", { text: memory }));
       if (hint) detail.append(el("p.dm-hint", { text: hint }));
+      if (state.chapter === 3 && state.flags._ch3_delivery_return && chapterDay(state) === 2 && ["ayatori", "steve", "volk"].includes(id)) {
+        detail.append(el("p.dm-hint", { text: "配達は顔合わせ。お客として訪ねられるようになると、地図に店が出ます。" }));
+      }
       if (gifts.length) detail.append(el("p.dm-gift", { text: `贈り物：${gifts.join("・")}` }));
       if (!detail.childElementCount) detail.append(el("p.dm-hint", { text: "まだ思い出は少ない。" }));
     };
@@ -1087,7 +1090,8 @@ function peopleTab(choose, seen) {
           : heartRow(Array.from({ length: 5 }, (_, i) => i < lv ? 100 : 0), { className: "heart-row", bond: lover, label: lover ? "恋人（♥5）" : `好感度 ♥${lv}` }),
         el(`span.dm-chip.rel-${relation.kind}`, { text: relation.label }),
       ]),
-      state.contacts?.includes(id) ? el("span.dm-chip.lime", { text: "LIME交換済" }) : el("span.dm-chip.blank", { "aria-hidden": "true" }),
+      state.contacts?.includes(id) || state.flags?.[`_lime_contact_${id}`]
+        ? el("span.dm-chip.lime", { text: "LIME交換済" }) : el("span.dm-chip.blank", { "aria-hidden": "true" }),
     ]);
     return el("div.dm-person-item", { role: "listitem" }, [row, detail]);
   });
