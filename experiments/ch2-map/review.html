@@ -1,0 +1,43 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第2章　柚ヶ谷の比較</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#161429;color:#f7f2e9;font:16px/1.6 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:18px}h1{font-size:clamp(21px,3vw,30px);margin:0 0 12px}
+nav,.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button,select{border:1px solid #726789;border-radius:9px;padding:9px 15px;background:#28233d;color:inherit;font:inherit;cursor:pointer}
+[aria-pressed=true]{background:#ffe0a4;color:#2a1a23;border-color:#ffe0a4}
+article{position:relative;overflow:hidden;aspect-ratio:1;width:min(100%,72vh);border-radius:8px}
+#pan{position:absolute;left:0;top:0;width:100%;aspect-ratio:1}
+img{display:block;width:100%;height:100%}
+.before .yuzu{visibility:hidden} .paused .yuzu i{animation-play-state:paused !important}
+section{display:flex;align-items:flex-start;gap:24px}aside{flex:1;min-width:210px}p{color:#d4cfe8;margin:8px 0}small{color:#aba5bd}strong{color:#ffda92}output{position:absolute;top:10px;left:10px;font-size:14px;padding:4px 12px;border-radius:6px;background:#171228df}
+@media(max-width:800px){section{display:block}article{width:100%}aside{margin-top:12px}button,select{padding:8px 10px}}
+</style>
+<main><h1>第2章　柚ヶ谷の比較</h1>
+<nav><button id="orig">現行</button><button id="trial">候補</button><button id="day">昼</button><button id="night">夜</button><button id="pause">動きを止める</button></nav>
+<div class="row"><select id="scene" aria-label="表示箇所"><option>全体</option><option>駅前の車止め</option><option>交差点と車線</option><option>バスの前面</option><option>露天風呂の湯気</option><option>東のビジョン</option></select></div>
+<section><article class="vt-map"><div id="pan"><img class="vt-map-img" alt="柚ヶ谷の背景"></div><output></output></article><aside><strong id="title"></strong><p id="note"></p><small>軽さの審査は未合格です。背景と補修レイヤーを重ねた確認用の画面です。本編の看板と操作パネルは省いています。画面の位置を保ったまま現行と候補を切り替えられます。端末の動き軽減設定が有効な場合、演出は停止します。</small></aside></section></main>
+<script>
+const sources={day:'../../assets/backgrounds/bg_widehanga_map_tall_day.webp',night:'../../assets/backgrounds/bg_widehanga_map_tall_night.webp'};
+const get=id=>document.getElementById(id);
+const img=document.querySelector("img");
+const views=[[.5,.5,1,"全体では動きを休止します。表示箇所を選ぶと、対象を拡大できます。"],[.57,.45,5,"駅の階段脇に車止めを置き、道路と歩行者用の通路の境目を示しました。"],[.63,.5,5,"横断歩道の間に浮いていた光と、車線上の黒い輪郭を確認できます。"],[.51,.53,8,"前面にガラス、反射、車体の帯とライトを追加しました。"],[.206,.287,6,"湯気が5.8秒かけてわずかに右へ上がり、消えていきます。"],[.93,.183,5,"看板の明るさが7.2秒で緩やかに変わります。"]];
+let candidate=true,period="day",paused=false;
+function show(){
+ const [x,y,z,msg]=views[get('scene').selectedIndex];
+ document.querySelector("article").classList.toggle("overview",z===1);
+ get("pause").disabled=z===1||!candidate;
+ const offset=v=>Math.max(1-z,Math.min(0,.5-v*z))*100+"%";
+ Object.assign(get('pan').style,{left:offset(x),top:offset(y),width:z*100+"%"});
+ if(img.dataset.period!==period){img.src=sources[period]+'#bg_widehanga_map_tall_'+period+'.webp';img.dataset.period=period}
+ document.body.classList.toggle('before',!candidate);document.body.classList.toggle('paused',paused);
+ for(const [k,on] of Object.entries({orig:!candidate,trial:candidate,day:period==='day',night:period==='night'}))get(k).setAttribute("aria-pressed",on);
+ get('pause').textContent=paused?'動きを再開':'動きを止める';
+ document.querySelector('output').textContent=(candidate?'候補':'現行')+'　'+(period==='night'?'夜':'昼')+'　×'+z;
+ get('title').textContent=get('scene').selectedOptions[0].textContent;get('note').textContent=msg;
+}
+get('scene').onchange=show; get('day').onclick=()=>{period='day';show()};get('night').onclick=()=>{period='night';show()};
+get('orig').onclick=()=>{candidate=false;show()};get('trial').onclick=()=>{candidate=true;show()};get('pause').onclick=()=>{paused=!paused;show()};
+show();
+</script><script src="candidate.js">
+</script></html>

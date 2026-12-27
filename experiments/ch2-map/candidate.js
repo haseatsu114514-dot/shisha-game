@@ -21,6 +21,7 @@
   .yuzu .mist { animation:yuzu-rise 5.8s ease-out infinite }
   .yuzu .screen { animation:yuzu-screen 7.2s ease-in-out infinite }
 }
+.vt-map.overview .yuzu i { animation:none }
 @keyframes yuzu-rise {
   from { transform:translate(0,15%) scale(.6) }
   38% { opacity:.53 }
