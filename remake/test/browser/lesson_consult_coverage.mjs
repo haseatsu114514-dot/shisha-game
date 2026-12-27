@@ -77,6 +77,10 @@ await suite("lesson-consult-coverage", async (check) => {
     }), 0, "no consult entries");
     await page.locator(t("ch3-aftermath-continue")).click();
     await page.waitForFunction(() => window.__remake.state.flags._ch3_aftermath.stage === 2, null, { timeout: 30000 });
+    for (let turn = 0; turn < 2; turn++) {
+      await page.locator(t("ch3-aftermath-rest")).click();
+      await page.waitForFunction(n => window.__remake.state.flags._ch3_aftermath.tokyoTurns === n, turn + 1);
+    }
     await page.locator(`${t("ch3-aftermath-scene")}[data-scene="ch3_naru_reconcile"]`).waitFor({ timeout: 30000 });
     await page.locator(t("ch3-aftermath-continue")).click();
     await page.locator(t("ch3-aftermath-party-night")).waitFor({ timeout: 30000 });

@@ -528,7 +528,7 @@ async function withLesson(result, who, owner) {
 const outingById = id => chapterThreeOutingCandidates(state).find(outing => outing.id === id) || null;
 
 /** 東京の外出（#1655 の行き先）を一つ。代金・体力・回数・好感度・能力は読み終えた時だけ。 */
-async function goOuting(outing, staminaGuard, owner) {
+export async function goOuting(outing, staminaGuard, owner) {
   if (!outing) return unused;
   if (outing.stamina < 0 && !(await staminaGuard(outing.stamina))) return unused;
   const bg = outing.bg || visitBg[outing.place] || "bg_tokyo_station";

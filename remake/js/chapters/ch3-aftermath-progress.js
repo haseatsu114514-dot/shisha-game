@@ -51,6 +51,11 @@ export const CH3_AFTERMATH_DETOURS = Object.freeze([
     met: ["volk", "steve"] },
   { id: "ch3_rival_volk_steve_seat", file: "ch3_volk", label: "先に座る客", location: "Smoke & Glory", bg: "bg_steve_shop",
     met: ["volk", "steve"], after: ["ch3_rival_volk_steve_greeting"] },
+  // 大会前に交換できず、東京での自由行動で♥が届いた人にも連絡先を残す。
+  { id: "ch3_ayatori_lime", file: "ch3_rivals", label: "返事の欄", location: "煙幕", bg: "bg_yohaku_shop",
+    met: ["ayatori"], heart: { ayatori: 1 }, duringBreak: true, to: "ch3_naru_reconcile" },
+  { id: "ch3_steve_lime", file: "ch3_rivals", label: "スティーブの頼みごと", location: "mukai", bg: "bg_mukai_shop",
+    met: ["steve"], heart: { steve: 2 }, duringBreak: true, to: "ch3_naru_reconcile" },
   // 好感度補充。大会前に読めなかった煙幕・Smoke & Glory の段階を、帰郷前に順に読める。
   { id: "ch3_ayatori_missed", file: "ch3_rivals", label: "外れた予想", location: "煙幕", bg: "bg_yohaku_shop",
     after: ["ch3_ayatori_lime"], heart: { ayatori: 2 } },
@@ -129,7 +134,8 @@ export function availableAftermathDetours(value) {
   const stage = value.flags._ch3_aftermath?.stage;
   if (!Number.isInteger(stage) || stage < DETOUR_FIRST || stage > DETOUR_LAST) return [];
   return CH3_AFTERMATH_DETOURS.filter(scene => !value.flags[detourReadFlag(scene.id)]
-    && (!scene.to || stage <= sceneIndex(scene.to))
+    && (!scene.to || (stage <= sceneIndex(scene.to) && (scene.duringBreak || value.day <= value.flags._ch3_aftermath.winDay + 1)))
+    && (!scene.duringBreak || (Number.isInteger(value.flags._ch3_aftermath.tokyoTurns) && stage < DETOUR_LAST))
     && (scene.met || []).every(who => value.met?.[who])
     && (scene.after || []).every(id => value.flags[detourReadFlag(id)])
     && (!scene.outing || !outingDone(value, scene.outing))
@@ -258,7 +264,7 @@ export function completeChapterThreeAftermathScene(value, sceneId) {
   while (progress.skip?.includes(CH3_AFTERMATH_SCENES[progress.stage]?.id)) progress.stage += 1;
   const next = CH3_AFTERMATH_SCENES[progress.stage];
   if (next) {
-    value.day = Math.max(value.day, progress.winDay + next.dayAfterWin);
+    value.day = Math.max(value.day, progress.winDay + next.dayAfterWin + (progress.tokyoTurns === 4 ? 1 : 0));
     value.slot = next.slot;
     value.phase = "aftermath";
   } else {
@@ -266,5 +272,43 @@ export function completeChapterThreeAftermathScene(value, sceneId) {
     value.phase = "cleared";
   }
   syncTokyoVisits(value);
+  return true;
+}
+
+// ましろの席の後に始める。既に報告・帰郷へ進んだ旧保存では日時を巻き戻さない。
+// 翌日の夜に必ずなるへ報告し、ピザの夜を終えてから二日目へ。
+export function startTokyoBreak(value) {
+  const p = chapterThreeAftermathProgress(value);
+  if (CH3_AFTERMATH_SCENES[p.stage]?.id !== "ch3_mashiro_recovery") return false;
+  if (!completeChapterThreeAftermathScene(value, "ch3_mashiro_recovery")) return false;
+  p.tokyoTurns = 0;
+  value.slot = 0;
+  return true;
+}
+
+export function tokyoBreakOpen(value) {
+  const p = value.flags?._ch3_aftermath;
+  return canRunChapterThreeAftermath(value) && CH3_AFTERMATH_SCENES[p?.stage]?.id === "ch3_naru_reconcile"
+    && Number.isInteger(p.tokyoTurns) && p.tokyoTurns >= 0 && p.tokyoTurns < 4
+    && value.day === p.winDay + 1 + Math.floor(p.tokyoTurns / 2) && value.slot === p.tokyoTurns % 2;
+}
+
+export function finishTokyoReport(value) {
+  const p = chapterThreeAftermathProgress(value);
+  if (p.tokyoTurns === undefined) return completeChapterThreeAftermathScene(value, "ch3_naru_reconcile");
+  if (p.tokyoTurns !== 2) return false;
+  if (value.day !== p.winDay + 1 || value.slot !== 1) return false;
+  value.day++;
+  value.slot = 0;
+  delete value.flags._ch3_naru_party_ready;
+  syncTokyoVisits(value);
+  return true;
+}
+
+export function spendTokyoTurn(value, expected) {
+  const p = chapterThreeAftermathProgress(value);
+  if (!tokyoBreakOpen(value) || p.tokyoTurns !== expected) return false;
+  p.tokyoTurns++;
+  value.slot = 1;
   return true;
 }

@@ -208,6 +208,20 @@ for (let stage = 0; stage < CH3_AFTERMATH_SCENES.length; stage++) {
   assert(next, `continue action at stage ${stage}`);
   await next.props.onclick();
   assert.equal(h.bgm(), "bgm_aftermath");
+  if (stage === 1 || stage === 2) {
+    for (const turn of stage === 1 ? [0, 1] : [2, 3]) {
+      const rest = h.calls.screens.at(-1).root.children.at(-1).children.find(node => node.props.dataset?.test === "ch3-aftermath-rest");
+      assert(rest);
+      assert.equal(continuous.flags._ch3_aftermath.tokyoTurns, turn);
+      await rest.props.onclick();
+      assert.equal(h.bgm(), "bgm_aftermath");
+    }
+  }
+  if (stage === 2) {
+    const cleanup = h.calls.screens.at(-1).root.children.at(-1).children.find(node => node.props.dataset?.test === "ch3-aftermath-cleanup");
+    assert(cleanup);
+    await cleanup.props.onclick();
+  }
   assert.equal(continuous.flags._ch3_aftermath.stage, stage + 1);
 }
 assert.equal(h.calls.errors.length, 0);

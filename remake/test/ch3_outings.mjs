@@ -263,7 +263,7 @@ function nextWindow(value) {
       `${dialogue.dialogue_id}: no reward/meeting control lines`);
     assert(!lines.some(line => line.type === "set_flag" || line.type === "apply"));
   }
-  assert.deepEqual(Object.keys(byId.ch3_outing_enmaku_answer.branches).sort(), ["tried", "untried"]);
+  assert.deepEqual(Object.keys(byId.ch3_outing_enmaku_answer.branches).sort(), ["after_tournament", "before_tournament", "tried", "untried"]);
   // スティーブの味の会話（#2028）。熟練度は台本の metadata、好感度は任意の外出の確定時だけ。
   assert.deepEqual(byId.ch3_outing_steve_timer.metadata.flavor_lesson, { mountain_mist: 1 });
   assert.equal(TOKYO_OUTINGS.find(item => item.id === "steve_timer").affinityWith, "steve");
