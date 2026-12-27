@@ -3,11 +3,11 @@ import { el } from "../core/util.js";
 import { imgFileUrl } from "../core/img-file.js";
 
 const poses = {
-  naru:        { mouth: [354, 216], eyes: [48, 24] },
-  ageha:       { mouth: [366, 249], eyes: [49, 31] },
-  adam:        { mouth: [349, 232], eyes: [50, 26] },
-  minto:       { mouth: [367, 269], eyes: [50, 31] },
-  dr_charcoal: { mouth: [358, 199], eyes: [48, 27] },
+  naru:        { mouth: [357, 231], eyes: [48, 24] },
+  ageha:       { mouth: [353, 266], eyes: [49, 31] },
+  adam:        { mouth: [348, 256], eyes: [50, 26] },
+  minto:       { mouth: [361, 280], eyes: [50, 31] },
+  dr_charcoal: { mouth: [367, 235], eyes: [48, 27] },
 };
 
 export function makerPoses({ id, intro }) {
