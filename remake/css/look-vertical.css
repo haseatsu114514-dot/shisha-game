@@ -370,13 +370,6 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-cg > i { position: absolute; inset: 0; background-repeat: no-repeat; }
 .vt-cg-fill { background-size: cover; background-position: center; filter: blur(calc(2.4 * var(--u))) brightness(0.55); transform: scale(1.1); }
 .vt-cg-art { background-size: contain; background-position: 50% 42%; }
-/* サメちゃんの顔と間に挟まったコロちゃんを、同じ縦画面の台詞より上に収める。 */
-.vt-cg.tall[data-cg="cg_samechan_lover_lv3b"] .vt-cg-art {
-  inset: -1.5% auto auto 50%; translate: -50% 0;
-  height: 84%; aspect-ratio: 9 / 16;
-  mask-image: linear-gradient(90deg, transparent, black 5% 95%, transparent), linear-gradient(black 93%, transparent);
-  mask-composite: intersect;
-}
 /* 下描きは左の紙端と煙を残し、右の色見本と小さな猫も入る幅で上に寄せる。 */
 .vt-cg[data-cg="cg_ch1_tsumugi_sketch_wip"] .vt-cg-art {
   background-size: clamp(100%, calc((var(--top-h) - 27 * var(--u)) * 16 / 9), 103%) auto;
@@ -384,37 +377,26 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 }
 /* 縦に作り直したスチル（2:3・js/looks/vertical/stills.js）: 幅いっぱいに、上をそろえて置く。下は帯の下へ溶かす（VPT12） */
 .vt-cg.tall .vt-cg-art { background-size: cover; background-position: 50% 0%; -webkit-mask-image: linear-gradient(180deg, #000 0, #000 82%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 82%, transparent 100%); }
-/* あげはとヌールの贈り物は机上の手前。2:3の全体を保ち、吸い口が会話欄の上に残る高さにする。 */
-.vt-cg.tall:is([data-cg="cg_bond_ageha"], [data-cg="cg_bond_noor"]) .vt-cg-art {
+/* 手元が画面下に来る縦原画は、台詞帯の上に全体を収める。海辺の8枚も2:3。 */
+.vt-cg.tall:is(
+  [data-cg="cg_bond_ageha"], [data-cg="cg_bond_noor"],
+  [data-cg^="cg_ch4_beach_lover_"], [data-cg="cg_ch5_mashiro_tea_visit"],
+  [data-cg="cg_ch5_shop_handoff_notebook"], [data-cg="cg_samechan_epilogue"],
+  [data-cg="cg_samechan_lover_lv3b"]
+) .vt-cg-art {
   inset: 0 auto auto 50%; translate: -50% 0;
-  height: 83%; aspect-ratio: 2 / 3;
+  height: 83%; aspect-ratio: 2 / 3; max-width: 100%;
+  background-size: contain;
   mask-image: linear-gradient(90deg, transparent, black 4% 96%, transparent), linear-gradient(black 93%, transparent);
   mask-composite: intersect;
 }
-/* 第4章の水着回・二人の時間の絵（9:16・Issue #4481）: 手元・タオル・砂の線が絵の下のほうにあるので、上の空を削って下へ寄せる。
-   帽子のつばが上の端にかかる栞は、途中まで。ひよりも下へ寄せきって、顔を上に残したまま太ももまでできるだけ見せる。絵そのもの（画素）は切らない。 */
-.vt-cg.tall[data-cg^="cg_ch4_beach_lover_"] .vt-cg-art { background-position: 50% 100%; }
-.vt-cg.tall[data-cg="cg_ch4_beach_lover_minto"] .vt-cg-art { background-position: 50% 60%; }
-/* 絵の場所が低い端末（320×568）では、下へ寄せきるとサメちゃんの目が上に切れるので、顔と手元の両方が入る所まで戻す。 */
-@container vtshell (max-height: 640px) {
-  .vt-cg.tall[data-cg="cg_ch4_beach_lover_samechan"] .vt-cg-art { background-position: 50% 45%; }
-}
-/* 砂の線・紙袋・ノート・重ねた手は9:16の絵の下端にある。
-   画面の上段に合わせて縮尺を決め、両脇は元のぼかしへなじませる。 */
-.vt-cg.tall:is(
-  [data-cg="cg_ch4_beach_lover_noor"], [data-cg="cg_ch5_mashiro_tea_visit"],
-  [data-cg="cg_ch5_shop_handoff_notebook"], [data-cg="cg_samechan_epilogue"],
-  [data-cg="cg_mashiro_tea_epilogue"]
-) .vt-cg-art {
-  inset: -2% auto auto 50%; translate: -50% 0;
-  height: 81%; aspect-ratio: 9 / 16;
+/* ましろの紅茶は従来の9:16。手を重ねる位置を保つ。 */
+.vt-cg.tall[data-cg="cg_mashiro_tea_epilogue"] .vt-cg-art {
+  inset: -9% auto auto 50%; translate: -50% 0;
+  height: 104%; aspect-ratio: 9 / 16;
   mask-image: linear-gradient(90deg, transparent, black 5% 95%, transparent), linear-gradient(black 94%, transparent);
   mask-composite: intersect;
 }
-.vt-cg.tall:is([data-cg="cg_ch5_shop_handoff_notebook"], [data-cg="cg_samechan_epilogue"]) .vt-cg-art {
-  top: -6%; height: 92%;
-}
-.vt-cg.tall[data-cg="cg_mashiro_tea_epilogue"] .vt-cg-art { top: -9%; height: 104%; }
 /* ヒロイン同士の百合スチル・ペア2 ひより×みんと（9:16・Issue #4691）。
    画素は切らない。通常の縦（390×844）は顔・肩の手・カップが会話帯の上。
    絵の場所が低い端末（320×568）は下のカップが帯に入るので、上のランプをさらに捨てる。 */

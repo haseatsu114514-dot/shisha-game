@@ -25,10 +25,10 @@
   object-position: var(--face-x, 50%) 36%;
   mask-image: none;
 }
-.vs-story [data-victory="naru"] { --face-x: 18%; }
+.vs-story [data-victory="naru"] { --face-x: 0%; }
 .vs-story [data-victory="ageha"] { --face-x: 33%; }
 .vs-story [data-victory="adam"] { --face-x: 42%; }
-.vs-story [data-victory="minto"] { --face-x: 10%; }
+.vs-story [data-victory="minto"] { --face-x: 32%; }
 /* 一言で締める時は十字キーと早送りの分まで絵を広げ、店の撃破印を押す。 */
 .vs-story .vt-shell.vs-concession > * {
   --bottom-h: calc(max(64px, 8.8 * var(--u)) + var(--sv-safe-b));

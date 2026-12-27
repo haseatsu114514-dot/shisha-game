@@ -2388,11 +2388,14 @@ html, body { overscroll-behavior: none; }
   object-fit: cover;
   mask-image: linear-gradient(black 94%, transparent);
 }
-/* 縦長の画面でも、床についた手、髪飾り、りんご、ミントを残す。 */
-.sv-victory[data-rival="naru"] .sv-victory-art { object-position: 18% center; }
+/* 縦長の画面でも、床についた手、髪飾り、りんご、両側の翼を残す。 */
+.sv-victory[data-rival="naru"] .sv-victory-art { object-position: 0% center; }
 .sv-victory[data-rival="ageha"] .sv-victory-art { object-position: 33% center; }
 .sv-victory[data-rival="adam"] .sv-victory-art { object-position: 42% center; }
-.sv-victory[data-rival="minto"] .sv-victory-art { object-position: 10% center; }
+.sv-victory[data-rival="minto"] .sv-victory-art {
+  max-height: 193cqw;
+  object-position: 32% center;
+}
 .sv-victory .sv-cleared {
   top: auto;
   left: 5cqw;
