@@ -753,6 +753,10 @@
             "speaker": "minto",
             "face": "normal",
             "text": "その顔で手伝われたら、みんと、心配で接客できないもん"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch2_festival_help_offer"
           }
         ],
         "help_sorry": [
@@ -765,6 +769,10 @@
             "speaker": "minto",
             "face": "smile",
             "text": "うん。知ってる。だから、言わなかったの"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch2_festival_help_sorry"
           }
         ]
       }

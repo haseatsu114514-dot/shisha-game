@@ -208,6 +208,8 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_light_smoke_first", "progression"], // 同じく煙の量から見た
   ["_ch2_morning_departed", "progression"],
   ["_ch2_stay_local_since", "progression"],
+  ["_ch2_festival_help_offer", "progression"],
+  ["_ch2_festival_help_sorry", "progression"],
   ["_ch2_naru_hurt", "person"],
   ["_ch2_naru_listened", "person"],
   ["_ch2_naru_warm_customers", "person"],
@@ -285,6 +287,10 @@ export const FLAG_EXACT_RULES = [
   ["_ch3_free_night_guide", "ui"],
   ["_ch3_lime_contact_guide", "ui"],
   ["_ch3_japan_first_representative", "progression"],
+  ["_ch3_birthday_card_thanks", "progression"],
+  ["_ch3_birthday_card_birthday", "progression"],
+  ["_ch3_chalk_board_water", "progression"],
+  ["_ch3_chalk_board_coal", "progression"],
   ["_ch3_mukai_work_intro_read", "person"],
   ["_ch3_opening_read", "progression"],
   ["_ch3_outings", "progression"],
@@ -383,6 +389,10 @@ export const FLAG_EXACT_RULES = [
   ["_overseas_companion", "progression"],
   ["_ch4_strategy", "progression"],
   // 第4章の台本の選択で選んだ答え（#5225）。後日の場面で一言返すための章内の記録
+  ["_ch4_mashiro_chai_sugar", "progression"],
+  ["_ch4_mashiro_chai_cardamom", "progression"],
+  ["_ch4_festa_shop_again", "progression"],
+  ["_ch4_festa_shop_rest", "progression"],
   ["_ch4_chair_offer", "progression"], // 市場で旅装の男にも椅子を引いた → 大会前夜の路地裏
   ["_ch4_chair_sit", "progression"], // 同じく、引かれた椅子に座った
   ["_ch4_gold_coal", "progression"], // スークで金色の箱の炭を一個買った → 宿で割る・帰国後のスミさん

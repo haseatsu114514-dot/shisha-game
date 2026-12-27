@@ -38,8 +38,8 @@ for (const m of memories) (byChar[m.char_id] ||= []).push(m);
 const expected = {
   samechan: { scenes: ['samechan_shop_closing_check', 'samechan_bond_finale'], name: 'サメちゃん' },
   hiyori: { scenes: ['hiyori_work_talk', 'hiyori_axe_reveal_close'], name: 'ひより' },
-  ayatori: { scenes: ['ch3_ayatori_advice'], name: '洞吹' },
-  steve: { scenes: ['ch3_steve_low_heat'], name: 'スティーブ' },
+  ayatori: { scenes: ['ch3_ayatori_advice', 'ch3_ayatori_cleanup', 'ch3_ayatori_liar'], name: '洞吹' },
+  steve: { scenes: ['ch3_steve_low_heat', 'ch3_steve_empty_seat', 'ch3_steve_smokehouse'], name: 'スティーブ' },
 };
 for (const [charId, spec] of Object.entries(expected)) {
   const own = byChar[charId] || [];
@@ -77,7 +77,7 @@ for (const [, scene] of scenes) {
 const people = AFFINITY_CHARACTERS;
 const ch5Reflection = reflections(scenes.get(eveScenes[5]))[0];
 // 人物タブに出ても、第3・4章の前夜に浮かんだ大会の相手は第5章で繰り返さない（ch5_main.json の reflection の comment）。
-// スティーブ（#2028）は♥5の締めくくりがあるので人物タブに出るが、記憶は第3章の前夜に浮かぶ低温の話だけ。
+// スティーブ（#2028）は♥5の締めくくりがあるので人物タブに出るが、第3章の記憶は繰り返さない。
 const eveRivals = ['ayatori', 'steve', 'volk', 'da_silva', 'sheikh', 'master_hookah'];
 assert.deepEqual(ch5Reflection.chars, people.filter((id) => !eveRivals.includes(id)),
   'ch5 reflection must recall the People tab cast (status.js PEOPLE) except the chapter 3/4 eve rivals');
@@ -144,6 +144,24 @@ const echoes = (lines) => lines.filter((t) => Object.values(echoOf).includes(t))
 assert.deepEqual(echoes(ch5), ['sumi_return', 'mashiro_pace'].map((id) => echoOf[id]), 'ch5 recalls the People tab cast, not the rivals');
 for (const earlier of [ch3Eve, ch4Eve]) {
   assert(echoes(ch5).every((t) => !earlier.includes(t)), 'ch5 reflection repeats an earlier eve');
+}
+// #5939 必須場面の直前に交流していても、実際に記録した思い出だけが候補になる。
+for (const chapter of [3, 4, 5]) {
+  const line = lineOf(chapter);
+  const required = (routes[chapter].before_eve || []).flatMap(sceneMemories);
+  for (const id of line.prefer_memories) {
+    const m = memories.find(m => m.id === id);
+    assert(m.dialogue_id.startsWith(`ch${chapter}_`), id);
+    assert(sceneMemories(m.dialogue_id).includes(id), id);
+    Object.assign(reflectionState, {chapter, relationshipMemories: required.slice()});
+    assert(!texts(line).includes(m.echo), id);
+    reflectionState.relationshipMemories.unshift(id);
+    assert(texts(line).includes(m.echo), id);
+    if (chapter < 5 && m.char_id !== 'noor') assert(!texts(lineOf(5)).includes(m.echo), id);
+  }
+}
+for (const id of ['ayatori', 'steve', 'master_hookah', 'da_silva', 'sheikh', 'noor']) {
+  assert.equal(byChar[id].filter(m => [3, 4, 5].some(ch => lineOf(ch).prefer_memories.includes(m.id))).length, 2, id);
 }
 assert.deepEqual(texts({ text: '', close: '', chars: ['nobody'] }), ['（まず、今の一台を確かめよう。急がなくていい）'],
   'no matching memory falls back to the plain line');

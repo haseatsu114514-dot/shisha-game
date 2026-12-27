@@ -566,7 +566,8 @@
           "speaker": "",
           "face": "",
           "text": "シェイクはもう一度ホースを取り、残りの煙を、最後の一口までゆっくり吸った。"
-        }
+        },
+        {"type": "remember", "memory_id": "sheikh_seat"}
       ]
     },
     {
@@ -726,7 +727,8 @@
           "speaker": "",
           "face": "",
           "text": "俺も、ドバイで覚えた「シュクラン」を言うと、使用人は初めて声を立てて笑った。"
-        }
+        },
+        {"type": "remember", "memory_id": "sheikh_coal"}
       ]
     },
     {

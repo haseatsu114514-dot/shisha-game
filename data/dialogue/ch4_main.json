@@ -640,6 +640,10 @@
             "speaker": "hajime",
             "face": "normal",
             "text": "また来るって言った人が、次も来られる店にしたいです"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch4_festa_shop_again"
           }
         ],
         "shop_rest": [
@@ -647,6 +651,10 @@
             "speaker": "hajime",
             "face": "normal",
             "text": "疲れた人が、黙って座っていける店にしたいです"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch4_festa_shop_rest"
           }
         ]
       }
@@ -1101,6 +1109,7 @@
         },
         {
           "type": "reflection",
+          "prefer_memories": ["master_hookah_cup", "master_hookah_bird", "da_silva_water", "noor_board", "noor_star"],
           "text": "重ねられたカップを見ていると、誰かと過ごした時間がふとよみがえった。",
           "comment": "大会前夜の交流の振り返り（前夜の必須場面の最後）。トングは返した直後なので、導入を場面に合わせる"
         }
@@ -2251,6 +2260,13 @@
           "text": "手拍子なくても、フェスタだ。いいフェスタだった！"
         },
         {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch4_festa_shop_again",
+          "next_true": "shop_again_echo",
+          "next_false": "shop_rest_check"
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "次は、トプハーネのエミルだった。マイクを受け取っても、しばらく何も言わない。"
@@ -2420,7 +2436,31 @@
           "face": "smile",
           "text": "帰ったら、まかないは俺が作ります。食いながら、聞いてください"
         }
-      ]
+      ],
+      "branches": {
+        "shop_again_echo": [
+          {
+            "speaker": "da_silva",
+            "face": "smile",
+            "text": "あの客、また来るぞ。お前の店、次も開けとけよ！"
+          }
+        ],
+        "shop_rest_check": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch4_festa_shop_rest",
+            "next_true": "shop_rest_echo"
+          }
+        ],
+        "shop_rest_echo": [
+          {
+            "speaker": "da_silva",
+            "face": "smile",
+            "text": "疲れたやつが、黙って座れる店。お前、もう一席、作ったな！"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch4_ending",
@@ -2747,6 +2787,13 @@
           "speaker": "sumi",
           "face": "smile",
           "text": "……言っただろ"
+        },
+        {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch4_mashiro_chai_cardamom",
+          "next_true": "chai_cardamom_echo",
+          "next_false": "chai_sugar_check"
         },
         {
           "speaker": "",
@@ -3329,6 +3376,38 @@
             "speaker": "sumi",
             "face": "smile",
             "text": "もう採ってるじゃねえか"
+          }
+        ],
+        "chai_cardamom_echo": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "ましろちゃんに、買ってきたカルダモンの袋の写真を送った。"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "すぐに、ぴかぴかに磨いた鍋の写真が返ってきた。"
+          }
+        ],
+        "chai_sugar_check": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch4_mashiro_chai_sugar",
+            "next_true": "chai_sugar_echo"
+          }
+        ],
+        "chai_sugar_echo": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "ましろちゃんから、鍋の隣に砂糖の袋を二つ並べた写真が届いていた。"
+          },
+          {
+            "speaker": "",
+            "face": "",
+            "text": "「ムカイさんの分、多めって言ってたよねぇ。足りる？」"
           }
         ]
       },

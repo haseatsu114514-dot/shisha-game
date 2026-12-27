@@ -1208,6 +1208,7 @@
         },
         {
           "type": "reflection",
+          "prefer_memories": ["ayatori_light", "ayatori_answer", "steve_seat", "steve_lid"],
           "text": "",
           "close": "",
           "comment": "大会前夜の交流の振り返り。直前の地の文が導入を兼ねるので、既定の導入（トングを持つ。…）は出さない。締めの内心も出さず、続くはじめの迷いと「それ全部で作ります」を答えにする"
@@ -3164,6 +3165,13 @@
           "text": "昼、mukaiに戻って荷物をまとめ、鍵を返すと、ムカイさんは引き出しにしまった。"
         },
         {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch3_birthday_card_thanks",
+          "next_true": "card_thanks_echo",
+          "next_false": "card_birthday_check"
+        },
+        {
           "speaker": "mukai_master",
           "face": "normal",
           "text": "鍵は、ここに入れておく。次に使う時も、同じ引き出しだ"
@@ -3187,6 +3195,13 @@
           "speaker": "mukai_master",
           "face": "smile",
           "text": "……ああ。皿洗いからだ"
+        },
+        {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch3_chalk_board_coal",
+          "next_true": "board_coal_echo",
+          "next_false": "board_water_check"
         },
         {
           "speaker": "",
@@ -3215,6 +3230,60 @@
             "speaker": "ayatori",
             "face": "normal",
             "text": "うん。……返事の欄、やっと埋まりそう"
+          }
+        ],
+        "card_thanks_echo": [
+          {
+            "speaker": "mukai_master",
+            "face": "normal",
+            "text": "窓際の常連さんから、はじめくんに伝言だ"
+          },
+          {
+            "speaker": "mukai_master",
+            "face": "normal",
+            "text": "「いつもありがとうは、こっちの台詞だ」ってな"
+          }
+        ],
+        "card_birthday_check": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch3_birthday_card_birthday",
+            "next_true": "card_birthday_echo"
+          }
+        ],
+        "card_birthday_echo": [
+          {
+            "speaker": "mukai_master",
+            "face": "normal",
+            "text": "窓際の常連さん、財布を開くたびに誕生日が来るってさ"
+          },
+          {
+            "speaker": "mukai_master",
+            "face": "normal",
+            "text": "はじめくんの「おめでとう」、まだ入れてるんだ"
+          }
+        ],
+        "board_coal_echo": [
+          {
+            "speaker": "mukai_master",
+            "face": "normal",
+            "text": "……それと、黒板だ。「座る時間は、長めにどうぞ」。あれ、また書いてくれ"
+          }
+        ],
+        "board_water_check": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch3_chalk_board_water",
+            "next_true": "board_water_echo"
+          }
+        ],
+        "board_water_echo": [
+          {
+            "speaker": "mukai_master",
+            "face": "normal",
+            "text": "……それと、黒板だ。「お水は何杯でも」。あれから水差しを一本、増やした"
           }
         ]
       }

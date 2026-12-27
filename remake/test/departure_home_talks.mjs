@@ -162,10 +162,15 @@ assert(talks.every(d => !/発つ前に、.+へ寄った/.test(d.lines[0].text ||
 // 凛想が「吸ってる人の顔を見たことがない」と明かすのは固有会話 ch1_rio_fourth。読む前の分岐では理由を明かさない
 assert(!/見たことがない|見たことない/.test(all.ch3_prep_rio.branches.face_new.map(line => line.text).join("\n")), "ch3 Rio: the secret stays for ch1_rio_fourth");
 // 分岐は既存の記録だけを見る（新しい保存フラグを作らない）
+const festival = dialogueFile("ch2_isolation").find(d => d.dialogue_id === "ch2_minto_warning");
+const answers = ["help_offer", "help_sorry"].map(key => festival.branches[key].find(l => l.type === "set_flag")?.flag);
+assert.deepEqual(answers, ["_ch2_festival_help_offer", "_ch2_festival_help_sorry"]);
+assert.deepEqual([all.ch3_prep_minto.lines, ...Object.values(all.ch3_prep_minto.branches)].flat()
+  .filter(l => l.type === "condition").map(l => l.flag), answers);
 const conditions = talks.flatMap(d => [d.lines, ...Object.values(d.branches || {})].flat()).filter(line => line.type === "condition");
 for (const line of conditions) {
   assert(["flag", "story_seen", "finale_seen"].includes(line.condition_type), line.condition_type);
-  if (line.condition_type === "flag") assert(["_talk_seen_ch2_rio_taste", "_talk_seen_ch3_prep_rio", "_met_volk",
+  if (line.condition_type === "flag") assert([...answers, "_talk_seen_ch2_rio_taste", "_talk_seen_ch3_prep_rio", "_met_volk",
     ...ADDED.map(person => `_talk_seen_ch3_prep_${person}`), "_talk_seen_ch3_prep_kuraudo_live", "_ch3_read_hiyori_tokyo_contact"].includes(line.flag), line.flag);
   if (line.condition_type === "story_seen") assert.equal(line.dialogue, "ch1_rio_fourth");
   if (line.condition_type === "finale_seen") assert.equal(line.char_id, "kumicho");
