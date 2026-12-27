@@ -421,7 +421,8 @@ export function mirrorBackground(host, scene = {}, node = liveBackground()) {
   const interior = room && !art && !black && !/\/(dot|photo2?)\//.test(url)
     ? "tonari-" + (showRain && time === "day" ? "rain" : time) : "";
   const store = !black && !plain && storeView(node?.dataset.sceneBg, baseUrl, {
-    rain: windowFocus != null && artX === windowFocus && !centered, kemuriya, time,
+    // 丼・計器のときも窓側には雨用の絵を使い、カメラは小物の中央に保つ。
+    rain: windowFocus != null && (artX === windowFocus || centered), kemuriya, time,
   });
   const sig = `${store}|${detail}|${interior}|${baseUrl}|${art ? art.outerHTML.length : 0}|${node?.dataset.homeRigs || ""}|${cs?.filter || ""}|${black}|${plain}|${focusX},${focusY}|${kemuriya},${holdingHose}|${boxSig}|${screenSig}|${rainSig}`;
   if (host.dataset.sig === sig) return url;

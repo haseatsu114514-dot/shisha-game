@@ -67,7 +67,7 @@ const frames = {
   yuzugaya_trpg: [1280, 720, 364, 552],
 };
 
-// 制作時と同じ向きのカメラだけ雨・会話用にする。食事や計器の寄りでは通常の絵。
+// 室内の雨と KEMURIYA の会話には専用の構図を使う。
 export function storeView(file, url, { rain, kemuriya, time }) {
   if (!file || !url || /\/(?:dot|photo2?)\//.test(url)) return "";
   let id = file.replace(/^bg_/, "").replace(/\.(?:png|webp)$/, "");
