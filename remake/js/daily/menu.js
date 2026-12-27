@@ -26,7 +26,7 @@ import { chapterDay, chapterFinalDay, chapterDaysLeft, chapterGoalLabel } from "
 import { cycleBadgeText } from "../core/cycle-display.js";
 import { masteryLevel } from "../core/flavor-mastery.js";
 import { HOBBY_GEAR } from "../core/hobby-gear.js";
-import { homeTrials } from "../core/growth-memory.js";
+import { homeTrials, trialDayLabel } from "../core/growth-memory.js";
 import { levelGrowth } from "../core/growth-mode.js";
 import { personalSkill, levelRewards, nextLevelSkill, levelSkillCount, knownLevelSkills, REVIEW_EXP } from "../core/level-skills.js";
 import { MAX_LEVEL, growthEnabled, growthView, gaugeAt, hidaneTotal, openGrowthBoard } from "../core/growth.js";
@@ -1071,6 +1071,9 @@ function peopleTab(choose, seen) {
       if (state.chapter === 3 && state.flags._ch3_delivery_return && chapterDay(state) === 2 && ["ayatori", "steve", "volk"].includes(id)) {
         detail.append(el("p.dm-hint", { text: "配達は顔合わせ。お客として訪ねられるようになると、地図に店が出ます。" }));
       }
+      if (state.chapter === 3 && id === "ayatori" && !lv && state.flags._ch3_read_ch3_ayatori_bakery) {
+        detail.append(el("p.dm-hint", { text: "煙幕では♥が変わらない話もあります。パン屋の話は「交流の記録」の「置いてきた組」で振り返れます。" }));
+      }
       if (gifts.length) detail.append(el("p.dm-gift", { text: `贈り物：${gifts.join("・")}` }));
       if (!detail.childElementCount) detail.append(el("p.dm-hint", { text: "まだ思い出は少ない。" }));
     };
@@ -1371,7 +1374,7 @@ function itemsTab(openRecipe, openGear, openMyShisha, openConsumable, seen, chan
       group("recipes", "レシピ帳", null, () => [
         trials.length ? card("家の試作", trials.map(({ day, mix }, index) => {
           const leaves = Object.entries(mix).map(([id, g]) => `${DB.flavorById[id].short_name || DB.flavorById[id].name} ${g}g`);
-          return el("div.dm-trial", [el("p", { text: `DAY ${day}　${leaves.join(" ／ ")}` }),
+          return el("div.dm-trial", [el("p", { text: `${trialDayLabel(state, day)}　${leaves.join(" ／ ")}` }),
             el("button.dm-btn", { type: "button", text: "オリジナルレシピに残す", dataset: { test: `trial-keep-${index}` }, onclick: () => keepTrial(mix, day) })]);
         }), "menu-home-trials") : null,
         ...recipeBook(seen, openRecipe, card),
