@@ -56,6 +56,10 @@ body:has(.ac-stage) :is(#viewport,.astra-result,.vt-shell,.vt-motion,.vt-scroll-
 .ac-cover:after {content:"";position:absolute;inset:0;background:linear-gradient(#09061122,transparent 32%,#0b06108c 48%,#0d0a1a 68%)}
 .ac-entry {margin-top:auto;position:relative;padding:0 6cqw .65cqh;text-align:center;text-shadow:0 1px 5px #12071b}
 .ac-entry>img {width:min(19cqw,9cqh);filter:drop-shadow(0 0 2cqw #ffbb4266);margin-bottom:-1.15cqh}
+/* 縦が短いときは瓶の底まで見えるよう、王冠はヘッダーだけに残す。 */
+@container (min-aspect-ratio: 10/21) {
+  .ac-entry>img {display:none}
+}
 .ac-entry h1 {font:900 min(11.5cqw,6.5cqh)/1.4 var(--serif);text-shadow:none;letter-spacing:.085em;padding-left:.5em}
 .ac-entry p {font-size:min(4.12cqw,2.32cqh);line-height:1.68}
 .ac-ticket {display:flex;align-items:center;gap:3cqw;padding:0 3cqw;margin:1.7cqh 2cqw 2.4cqh;
