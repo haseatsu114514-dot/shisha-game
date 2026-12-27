@@ -1446,7 +1446,7 @@
         {
           "speaker": "emil",
           "face": "normal",
-          "text": "各審査員の持ち点は十。置くのは、最後の一口の後だ。……道具も、人も、最後に分かる"
+          "text": "各審査員の持ち点は十。……道具も、人も、最後に分かる"
         },
         {
           "speaker": "sensu",
@@ -1964,12 +1964,12 @@
           {
             "speaker": "emil",
             "face": "normal",
-            "text": "まだ何も決めない。道具は、最後まで使ってから評価する"
+            "text": "道具は、最後まで使ってから評価する"
           },
           {
             "speaker": "dr_charcoal",
             "face": "normal",
-            "text": "私も、まだ決めません。……どの台も、話の途中ですから"
+            "text": "……どの台も、話の途中ですから"
           },
           {
             "speaker": "sensu",
@@ -2147,18 +2147,8 @@
         },
         {
           "speaker": "ayatori",
-          "face": "surprise",
-          "text": "……ほんとに？"
-        },
-        {
-          "speaker": "ayatori",
           "face": "wild",
           "text": "一字一句？"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "はい"
         },
         {
           "speaker": "",
@@ -2167,18 +2157,8 @@
         },
         {
           "speaker": "ayatori",
-          "face": "normal",
-          "text": "……もう一回"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "どこからですか"
-        },
-        {
-          "speaker": "ayatori",
           "face": "smile",
-          "text": "「黙ってれば」のとこから"
+          "text": "……もう一回。「黙ってれば」のとこから"
         },
         {
           "speaker": "hajime",
@@ -2847,17 +2827,12 @@
         {
           "speaker": "ayatori",
           "face": "normal",
-          "text": "店を貸してくれた人がね、ゆうべ電話をくれた。客が減らないから、もう少し続けてみないかって"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "大会のあとなのに、お客さん、来てるんですね"
+          "text": "ゆうべ、店を貸してくれた人から電話があってね。もう少し続けないかって"
         },
         {
           "speaker": "ayatori",
           "face": "smile",
-          "text": "大会を見て来た人じゃないよ。前から来てた人が、また来るって。予想、外れた"
+          "text": "大会が終わっても、常連さんがまた来るって。僕の予想、外れた"
         },
         {
           "speaker": "hajime",
@@ -2915,9 +2890,9 @@
           "text": "昔も、最後は一人で片づけてたでしょ。今日は三人、……のつもりだったんだけどなぁ"
         },
         {
-          "speaker": "ayatori",
-          "face": "smile",
-          "text": "しばらく、こっちにいる。延長だって"
+          "speaker": "",
+          "face": "",
+          "text": "ましろちゃんが黒板を見上げた。口が「えんちょう」と動いた。"
         },
         {
           "speaker": "",
@@ -3545,7 +3520,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "スミさんがもう一度湯を沸かし始めて、俺の手元を見た。"
+          "text": "ペンの音に、湯の沸く音が重なった。[pause]スミさんが俺の手元を見た。"
         },
         {
           "speaker": "sumi",

@@ -149,7 +149,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "実は、全国の課題がチョコなんです。洞吹さんなら、どう組みますか"
+          "text": "全国の課題がチョコなんです。……洞吹さんのチョコ、一口だけ試せますか"
         },
         {
           "speaker": "ayatori",
@@ -656,23 +656,9 @@
           "text": "……あれ、君か"
         },
         {
-          "speaker": "",
-          "text": "別の店には「ここのミントが東京の夏を終わらせた」。"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "よその店の宣伝して、何か得するんですか？"
-        },
-        {
-          "speaker": "ayatori",
-          "face": "smile",
-          "text": "シーシャにハマったら、ほかの店も気になるでしょ？"
-        },
-        {
           "speaker": "ayatori",
           "face": "smug",
-          "text": "二軒目はぜひ、煙幕へ"
+          "text": "うん。で、二軒目はぜひ、煙幕へ"
         },
         {
           "speaker": "mukai_master",

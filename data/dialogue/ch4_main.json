@@ -909,7 +909,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "吸い終えると、男はホースを置いて、しばらく台を眺めていた。"
+          "text": "男はホースを置いた。"
         },
         {
           "speaker": "traveler",
@@ -2223,16 +2223,6 @@
         },
         {
           "speaker": "da_silva",
-          "face": "smile",
-          "text": "腹、減った……いい意味で、な"
-        },
-        {
-          "speaker": "naru",
-          "face": "surprise",
-          "text": "……講評、それだけかよ"
-        },
-        {
-          "speaker": "da_silva",
           "face": "normal",
           "text": "ハジメ。お前の客、途中で一回、笑った。本人も、気づいてない顔で"
         },
@@ -2299,12 +2289,7 @@
         {
           "speaker": "sensu",
           "face": "normal",
-          "text": "講評は、片づけのあとで本人に言う。……四人とも、いい客に出した"
-        },
-        {
-          "speaker": "pakki",
-          "face": "surprise",
-          "text": "会長、まさかの持ち越しーッ！ ぷぷぷっ！"
+          "text": "講評は、片づけのあとで本人に言う"
         },
         {
           "speaker": "",
@@ -2728,21 +2713,6 @@
           "speaker": "",
           "face": "",
           "text": "帰国してtonariに入ると、炭の匂いがした。スミさんの目が、ケースの底のクナイに止まった。"
-        },
-        {
-          "speaker": "sumi",
-          "face": "thinking",
-          "text": "……空港で、聞かれたか"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "行きも帰りも、です。帰りは、係の人に顔まで覚えられてました"
-        },
-        {
-          "speaker": "sumi",
-          "face": "smile",
-          "text": "……言っただろ"
         },
         {
           "speaker": "",
@@ -3222,6 +3192,10 @@
           "speaker": "",
           "face": "",
           "text": "スミさんは、奥の席を一度だけ見た。"
+        },
+        {
+          "type": "bg",
+          "bg": "res://assets/backgrounds/bg_tonari_inside_night.png"
         },
         {
           "speaker": "",
@@ -4104,16 +4078,6 @@
           "speaker": "naru",
           "face": "smile",
           "text": "……じゃあ、目の前で言う。顔、見たいしな"
-        },
-        {
-          "speaker": "naru",
-          "face": "smile",
-          "text": "また作り合おうぜ。次の大会でも、その次でも"
-        },
-        {
-          "speaker": "hajime",
-          "face": "smile",
-          "text": "うん。次も、二人とも作ろう"
         },
         {
           "speaker": "",
