@@ -1258,10 +1258,11 @@
     2048,
     2048
    ],
-   "luma": 153,
-   "blob": "91ff0ff25869314683f0d611327fd351a9f5d47b",
+   "luma": 137,
+   "blob": "b5d998fd47ab70698d21d567dde515a7731adc87",
    "accepted": "2026-12-22 #5959 橙須の縦画面用に採用した正方形地図（C案・#6016）。",
-   "prompt": "asset_sources/map-osu-oblique-5959/originals/log.jsonl（day_06.png）"
+   "prompt": "asset_sources/map-osu-oblique-5959/originals/log.jsonl（day_06.png）",
+   "note": "晴れの昼。電車・観覧車は地図表示時に重ねる。編集用素材は asset_sources/map-osu-oblique-5959/station-motion/。"
   },
   "bg_osu_map_tall_station_night.webp": {
    "place": "osu_map_tall_station",
@@ -1271,10 +1272,11 @@
     2048,
     2048
    ],
-   "luma": 109,
-   "blob": "b98d95d0ec5450932b0de5efd3c7ba9f48933399",
+   "luma": 97,
+   "blob": "16ade14460c952f4e88397b7027daa5117ca8b58",
    "accepted": "2026-12-22 #5959 橙須の縦画面用に採用した正方形地図（C案・#6016）。",
-   "prompt": "asset_sources/map-osu-oblique-5959/originals/log.jsonl（night_01.png）"
+   "prompt": "asset_sources/map-osu-oblique-5959/originals/log.jsonl（night_01.png）",
+   "note": "晴れの夜。電車・観覧車は地図表示時に重ねる。編集用素材は asset_sources/map-osu-oblique-5959/station-motion/。"
   },
   "bg_osu_map_tall_station_overcast_day.webp": {
    "place": "osu_map_tall_station",

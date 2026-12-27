@@ -23,6 +23,7 @@ import { gaugeInfo, growthEnabled, growthView } from "../../core/growth.js";
 import { icon, escapeHtml, textOf, shown, liveBackground, cssUrl } from "./frame.js";
 import { readHud, menuChip } from "./hud.js";
 import { regionPinPosition, squarePinPosition, osuStationPinPosition, regionSpots } from "./map-places.js";
+import { createOsuMapMotion } from "./map-osu-motion.js";
 import { ALLEY_LOCATION, openBackAlley } from "./back-alley.js";
 import { openMapSave } from "./map-save.js";
 import { createMapTutorial } from "./map-tutorial.js";
@@ -226,6 +227,7 @@ function mapActionButton(testId, symbol, text, activate) {
 export function createMapScene(frame) {
   const pan = el("div.vt-map-pan");
   const mapImg = el("img.vt-map-img", { alt: "", draggable: "false" });
+  const osuMotion = createOsuMapMotion(mapImg);
   const pins = el("div.vt-map-pins");
   const rain = el("div.vt-weather", { "aria-hidden": "true", hidden: true });
   pan.append(mapImg, rain, pins);
@@ -478,7 +480,8 @@ export function createMapScene(frame) {
         gauge = { key, top: top * shrink, limit: hud.height > 0 ? hud.bottom - box.top : -Infinity };
         if (hud.height > 0 && height > 0) cursorGauges.set(node, gauge); // 上の表示がまだ出ていない時は、次に動いた時に測り直す
       }
-      below = py + gauge.top < gauge.limit;
+      // 橙須の Dr.fookah のすぐ上には観覧車の乗り場がある。選択矢印は店の下に出す。
+      below = py + gauge.top < gauge.limit || (node.dataset.spot === "shop" && osuMotion.hasWheel());
     }
     if (node.classList.contains("cursor-below") !== below) node.classList.toggle("cursor-below", below);
   }
@@ -867,7 +870,7 @@ export function createMapScene(frame) {
 
   function sync() {
     const map = liveMap();
-    if (!map) return;
+    if (!map) { osuMotion.stop(); return; }
     // 通知は本物のボタンごと縦の舞台へ移す。開く相手・表示期限は受信側が管理する。
     for (const notice of document.querySelectorAll("#toasts > .lime-push")) frame.root.append(notice);
     const region = map.dataset.region || "home";
@@ -907,6 +910,7 @@ export function createMapScene(frame) {
       sourcePins = [];
     }
     showMapArt(tall || art);
+    osuMotion.sync(tall || art);
     frame.setAmbient(url);
     const source = allPins.filter(pin => destinations ? !pin.hidden : pin.style.visibility !== "hidden");
     // 選択のクラスが変わるだけなら、看板の採寸や複製は繰り返さない。
@@ -1052,6 +1056,7 @@ export function createMapScene(frame) {
       viewBox = null; cam = null; overview = false; listOpen = false; lastLiveSel = null; sel = null;
     },
     leave() {
+      osuMotion.stop();
       const panel = mapPanel(lastMap);
       if (panel) panel.refresh = null;
       for (const notice of frame.root.querySelectorAll(":scope > .lime-push")) document.getElementById("toasts").append(notice);
