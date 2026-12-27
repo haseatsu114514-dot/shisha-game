@@ -410,6 +410,10 @@ export async function waitBenchReady(cs, step = null, options = {}) {
   await waitForBenchAssets(b, Promise.all([b.ready, assets]), assets);
   prefetchAfter(b, step);
 }
+export function craftBeatDelay(cs) {
+  return bench?.cs === cs ? bench.music?.beatDelay?.() ?? 0 : 0;
+}
+
 export function benchRoot(cs) {
   return bench?.cs === cs && bench.root.isConnected && !bench.root.classList.contains("done") ? bench.root : null;
 }

@@ -182,7 +182,8 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
   const cs = newSession(first ? "tutorial" : "practice");
   Object.assign(cs.equip, equipment);
   Object.assign(cs, {
-    practiceKind: "versus", audienceIds: [], stage,
+    practiceKind: "versus", steamRival: !first && !duelOpponent ? rival.id : null,
+    audienceIds: [], stage,
     previewDuel: !final, previewCup: final,
     orderFlavorIds: [...flavorIds], mixLimit: MIX_LIMIT,
     setupGenreTabs: tabs => markGenreTabs(rival.judges, tabs),

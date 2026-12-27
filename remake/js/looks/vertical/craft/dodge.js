@@ -192,7 +192,7 @@ export const dodgeView = {
           board = direct?.board || steam.querySelector(".dodge");
           const clock = direct?.clock || steam.querySelector(".dodge-timer");
           const controls = direct?.controls || steam.querySelector(".dodge-controls");
-          lights(pic, board.dataset.stage);
+          lights(pic, board.dataset.palette ?? board.dataset.stage);
           move(board, pic);
           move(clock, time);
           move(controls, ctrl);

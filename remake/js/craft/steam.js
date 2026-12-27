@@ -11,7 +11,7 @@ import { tier01, step } from "../core/stats.js";
 import { levelGrowth } from "../core/growth-mode.js";
 import { growthPerks, growthSkill, growthFeature, steamRecoveryBonus, growthLesson, settleGrowthPhase, LESSON_TUNING, SKILL_TUNING } from "../core/growth-effects.js";
 import { REFRESH_RADII, REFRESH_LABELS, refreshRestoresMental } from "../core/stat-step-tables.js";
-import { stepPanel, refreshBench, reactAudience, setPlayerMental, setBenchTemperature, setBenchRankProgress, scoreStep, waitBenchReady, explainTutorialStep, benchRoot } from "./session.js";
+import { craftBeatDelay, stepPanel, refreshBench, reactAudience, setPlayerMental, setBenchTemperature, setBenchRankProgress, scoreStep, waitBenchReady, explainTutorialStep, benchRoot } from "./session.js";
 import { steamSecondsOf, steamDodgeSeconds, steamTimeLabel } from "./steam-time.js";
 import { buildDigitalClock } from "./digital-clock.js";
 import { autoSkill, resultCard, keys, popStamp } from "./common.js";
@@ -31,6 +31,16 @@ import { MIND_LEVELS } from "./steam-mind.js";
 import { effectVisible, effectBadge, effectLine } from "./effect-visual.js";
 import { portraitDodgeSize } from "./dodge-field.js";
 
+// 同じ相手は同じ順番。勝利数に応じた速度で、得意の図案を一つおきに繰り返す。
+const DUETS = new Map([
+  ["naru", ["sugar", "drop", "sugar", "pinwheel"]],
+  ["ageha", ["ribbon", "butterfly", "ribbon", "swallow"]],
+  ["adam", ["apples", "lantern", "apples", "shell"]],
+  ["minto", ["mint", "sprout", "mint", "snowflake"]],
+  ["dr_charcoal", ["turbine", "sunburst", "turbine", "hourglass"]],
+]);
+const VS_LIMIT = 72;
+const VS_BEAT = 60 / 126;
 const OBJECTS = ["coal", "orb", "orb", "smoke"];
 const GRAZE_CUE_INTERVAL = .16;
 
@@ -101,6 +111,8 @@ export async function runSteamDodge(cs) {
   const eased = tutorial || cs.retryAssist;
   // 本番と自主練・リハーサルで章に応じた弾幕を使う。
   const stage = steamStageOf(cs), table = steamTableFor(stage), pace = steamPace(table, eased);
+  const duet = cs.practiceKind === "versus" && !tutorial && DUETS.get(cs.steamRival);
+  if (duet) pace.waveEvery = (table.rank >= 3 ? 6 : 7) * VS_BEAT;
   // 旧「0分立ち上げ」の習得者だけ、待たずに吸い出しへ進める。
   if (cs.zeroSteam && state.growth?.legacyZeroSteam !== true) delete cs.zeroSteam;
   const seconds = steamSecondsOf(cs), min = seconds / 60;
@@ -136,6 +148,7 @@ export async function runSteamDodge(cs) {
   const portrait = root.ownerDocument?.documentElement.dataset.vt === "on";
   const { W, H } = portrait ? portraitDodgeSize() : { W: 784, H: 414 };
   const box = el("div.dodge", { style: { width: `${W}px`, height: `${H}px` }, dataset: { test: "dodge", mental: "steady", refreshRadius: String(effect.radius), stage, table: table.id } });
+  if (duet) box.dataset.palette = cs.steamRival;
   const heart = el(`div.dodge-heart${effectVisible("guts") ? ".guts-visible" : ""}`, { role: "img", "aria-label": "心。中央の白丸が当たり判定", style: { transform: `translate3d(${W / 2 - 14}px, ${H / 2 - 14}px, 0)` } }, [el("span", { html: HEART_ART }), el("i.dodge-core"), effectBadge("guts", "根")]);
   const clock = buildDigitalClock("dodge-timer", { label: "蒸らしの残り時間", test: "steam-clock", countdown: true, textOnly: panel.directCraft });
   const knob = el("i.dodge-knob");
@@ -165,7 +178,7 @@ export async function runSteamDodge(cs) {
   const initialMind = mental.update(0, 0);
   box.dataset.mental = initialMind;
   setPlayerMental(cs, initialMind);
-  const world = buildSteamWorld(W, H, initialMind, stage, cs.craftPortrait);
+  const world = buildSteamWorld(W, H, initialMind, box.dataset.palette ?? stage, cs.craftPortrait);
   const vignette = el("i.dodge-vignette", { "aria-hidden": "true" });
   const renderTemperature = (temp) => { thermometer?.update(temp); setBenchTemperature(cs, temp); };
   renderTemperature(temperatureAfterSteam(cs, 0, heatJitter));
@@ -192,7 +205,7 @@ export async function runSteamDodge(cs) {
   const dur = steveTimer ? steamDodgeSeconds(cs, seconds, true) : patternDuration;
   const random = () => rand(0, 1);
   const nextWaveKind = createWaveSequence(table, random);
-  const chapterWaves = !tutorial && table.rank > 0;
+  const chapterWaves = !tutorial && (table.rank > 0 || !!duet);
   const firstWave = tutorial ? 4 : chapterWaves ? 0 : table.waveEvery;
   const focus = craftCondition(cs).focus;
   const hitR = steamHeartRadius(focus);
@@ -219,12 +232,12 @@ export async function runSteamDodge(cs) {
   let afterglowUntil = 0, afterglows = 0, sharkPulses = 0;
   let warmingUp = false;
   let running = false, precise = false, time = 0, nextSpawn = 0.8, nextWave = firstWave;
-  const beat = pace.waveEvery / 8;
+  const beat = duet ? VS_BEAT : pace.waveEvery / 8;
   const subdivision = beat / 4;
   const pairInterval = subdivision * Math.max(4, Math.round(2 * spawnEvery / subdivision));
   if (chapterWaves) nextSpawn = Math.ceil(nextSpawn / beat) * beat;
   let currentPattern = null, phrase = 0;
-  const firstSide = chapterWaves && random() < .5 ? -1 : 1;
+  const firstSide = duet ? -1 : chapterWaves && random() < .5 ? -1 : 1;
   let peakMind = initialMind, peakMindIndex = MIND_LEVELS.indexOf(initialMind), shownMental = initialMind, clearSeconds = 0;
   let warning = null, grazeCue = null, spawnCount = 0, raf = 0;
   let portraitTimeFill, lastTimeFill = "", lastClockSeconds = -1, nextTemperaturePaint = 0;
@@ -690,10 +703,14 @@ export async function runSteamDodge(cs) {
   };
   const spawn = () => {
     // 一斉射は図案を丸ごと出し切り、弾が多い間は追加の結晶を休ませる。
+    // 予告した隊列の全弾を予約し、途中で欠けさせない。
+    if (duet && bullets.length + (warning ? warning.shots.length - warning.launched : 0) + 2 > VS_LIMIT) return;
     if (bullets.length + Math.max(2, pace.objects) > 90) return;
     pendingNodes.length = 0;
     if (chapterWaves && currentPattern) {
-      for (const p of crystalPair(currentPattern, W, H, 150 * pace.speedScale)) {
+      // 前の波の結晶が次の開口を塞がないよう、VSの結晶は外側の列を通す。
+      const lanes = duet ? { side: currentPattern.side, openingX: W / 2, halfGap: W * .28 - 18 } : currentPattern;
+      for (const p of crystalPair(lanes, W, H, 150 * pace.speedScale)) {
         addBullet({ type: "crystal", ...p }, nextSpawn);
       }
       if (pendingNodes.length) { box.append(...pendingNodes); pendingNodes.length = 0; }
@@ -736,7 +753,7 @@ export async function runSteamDodge(cs) {
   };
   let lastShotSound = -Infinity;
   const shotSound = (kind, accent) => {
-    if (time - lastShotSound < .12) return;
+    if (!(duet && accent) && time - lastShotSound < .12) return;
     lastShotSound = time;
     SE.steamFire(kind, accent);
   };
@@ -882,19 +899,28 @@ export async function runSteamDodge(cs) {
         // 刃の判定は今見えている位置で一度だけ。出現・移動・接触の処理中に弾を抜かない。
         if (iai && !tutorial) slash();
         if (time >= nextWave && time < dur - 2) {
-          const opening = nextWave === 0 && patternDuration >= 2 * pace.waveEvery;
-          const kind = opening ? (random() < .5 ? "fallingStars" : "passingStars") : nextWaveKind();
+          const opening = !duet && nextWave === 0 && patternDuration >= 2 * pace.waveEvery;
+          const kind = duet ? duet[phrase % duet.length] : opening ? (random() < .5 ? "fallingStars" : "passingStars") : nextWaveKind();
           // 切れ目を一節ずつ左右へ渡す。最初の向きだけは回ごとに反転する。
-          const lead = chapterWaves && !opening ? firstSide * (phrase++ % 2 ? -1 : 1) : 0;
-          const cueX = clamp(hx + lead * Math.min(W * (table.rank === 1 ? .10 : .14), 84), 16, W - 16);
-          const plan = planWave(kind, { width: W, height: H, hx: cueX, hy, random });
+          const lead = chapterWaves && !opening ? firstSide * (phrase % 2 ? -1 : 1) : 0;
+          const cueX = duet ? W * (.5 + lead * .115)
+            : clamp(hx + lead * Math.min(W * (table.rank === 1 ? .10 : .14), 84), 16, W - 16);
+          const plan = planWave(kind, { width: W, height: H, hx: cueX, hy, random: duet ? () => .5 : random });
           const { warn, speed } = waveTiming(table, pace, kind);
-          currentPattern = plan;
           const shots = waveBullets(plan, { width: W, height: H, speed });
-          warning = { ...plan, shots: chapterWaves ? groupWaveShots(shots) : shots, launched: 0, due: nextWave + warn };
-          box.dataset.wave = warning.kind;
-          if (warning.line === "laser") SE.steamFire("charge");
-          nextWave += pace.waveEvery;
+          if (duet && bullets.length + shots.length > VS_LIMIT) {
+            // スロー中は図形を切らず、空きができるまで一拍休む。
+            nextWave += beat;
+          } else {
+            if (lead) phrase++;
+            currentPattern = plan;
+            const due = duet ? time + 2 * beat + craftBeatDelay(cs) : nextWave + warn;
+            warning = { ...plan, showGap: !!duet, shots: chapterWaves ? groupWaveShots(shots) : shots, launched: 0, due };
+            box.dataset.wave = warning.kind;
+            if (duet || warning.line === "laser") SE.steamFire("charge");
+            // 次の主拍の2拍半前に予告を開始し、音楽時計で端数を補う。
+            nextWave = duet ? due + pace.waveEvery - 2.5 * beat : nextWave + pace.waveEvery;
+          }
         }
         if (time >= nextSpawn && time < (chapterWaves ? dur : dur - 0.8)) {
           const previousCount = bullets.length;
