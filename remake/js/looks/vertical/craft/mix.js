@@ -7,6 +7,7 @@ import { el } from "../../../core/util.js";
 import { setAttr, setFlag, setText } from "../../../core/dom-write.js";
 import { DB } from "../../../core/data.js";
 import { flavorColor, showMixAmount } from "../../../craft/art.js";
+import { fxMode } from "../../../craft/fx.js";
 import { FLAVORS } from "../../../daily/floor-flavors.js";
 import { GENRES } from "./art.js";
 import { heatPreference, MAKER_SPECS, usesCraftEquipment } from "../../../craft/temperature-model.js";
@@ -80,6 +81,46 @@ function mixWeights(cs) {
   ]);
 }
 
+// 棚の箱から、今足した1gの目盛りに色を運ぶ。伸び途中のバーの幅は参照しない。
+function flyGram(ctrl, bar, grams, item, at, full) {
+  if (!ctrl.animate || fxMode() !== "full") return;
+  const { pack, color } = item.summary;
+  const area = ctrl.getBoundingClientRect(), track = bar.getBoundingClientRect();
+  // 絞り込みで棚の外にある葉も、内訳から選ぶと＋で量を増やせる。
+  const start = (item.tile.hidden ? item.plus : pack).getBoundingClientRect();
+  if (!area.width || !area.height || !start.width) return;
+  const sx = ctrl.clientWidth / area.width, sy = ctrl.clientHeight / area.height;
+  const x = (start.left + start.width / 2 - area.left) * sx;
+  const y = (start.top + start.height * .36 - area.top) * sy;
+  const dx = (track.left + track.width * at - area.left) * sx - x;
+  const dy = (track.top + track.height / 2 - area.top) * sy - y;
+  const curve = x < ctrl.clientWidth / 2 ? 27 : -27;
+  if (!item.tile.hidden) pack.animate({ scale: ["1", "1.12 .76", ".93 1.13", "1"] }, { duration: 215, easing: "ease-out" });
+  grams.animate({ scale: [1, 1.38, 1], color: ["#ffe07c", "#fff", "#ffe07c"] }, { duration: 215 });
+  const flight = el("span.sv-mix-flight", {
+    "aria-hidden": "true", style: { left: x + "px", top: y + "px", color },
+  });
+  ctrl.append(flight);
+  // 一度広がった粒が弧を描いて収束する。連打や長押しの間も操作を止めない。
+  for (const [i, spread] of [0, -16, 14, -8, 7].entries()) {
+    const dot = el("i");
+    flight.append(dot);
+    const frames = Array.from({ length: 9 }, (_, k) => {
+      const t = k / 8, arc = 4 * t * (1 - t);
+      const px = dx * t + (curve + spread) * arc;
+      const py = dy * t - (Math.abs(dy) * .17 + spread * .6) * arc;
+      return { transform: `translate(${px}px, ${py}px) scale(${.38 + arc * .68})`, opacity: t === 0 || t === 1 ? 0 : 1 };
+    });
+    dot.animate(frames, { delay: i * 21, duration: 280, fill: "both" });
+  }
+  const flash = el("b", { style: { left: dx + "px", top: dy + "px" } });
+  flight.append(flash);
+  const hit = flash.animate({ opacity: [0, 1, 0], scale: [.25, 1, .45] },
+    { delay: 236, duration: 182, fill: "backwards" });
+  hit.onfinish = hit.oncancel = () => flight.remove();
+  if (full) bar.classList.add("sv-mix-full");
+}
+
 // 水煙VSは棚の上に6枠の内訳。絞り込み中もここから全ての葉を選び直せる。
 function versusSummary(ctrl, spots, ok, { mixLimit, onMixSelection }) {
   const kinds = el("strong"), grams = el("strong"), capacity = el("b");
@@ -126,23 +167,26 @@ function versusSummary(ctrl, spots, ok, { mixLimit, onMixSelection }) {
       list.append(entry);
       const addLabel = item.tile.getAttribute("aria-label");
       const selectLabel = [name + "を選ぶ", ...item.families.map(key => GENRES[key].name)].join("、");
-      return { name, segment, count, entry, addLabel, selectLabel };
+      return { name, segment, count, entry, addLabel, selectLabel, pack, color };
     },
     sync(rows, total, cap, disabled) {
       const atCapacity = total >= cap;
-      let used = 0;
+      let used = 0, subtotal = 0, added;
       for (const item of rows) {
         const { entry, segment, count, selectLabel, addLabel } = item.summary;
         if (full !== atCapacity) setAttr(item.tile, "aria-label", atCapacity ? selectLabel : addLabel);
         const weight = Number(item.row.grams);
+        subtotal += weight;
         if (weight) used++;
         if (count.textContent !== weight + "g") {
+          if (count.textContent === (weight - 1) + "g") added = { item, at: (subtotal - .5) / cap };
           setText(count, weight + "g");
           setAttr(entry, "aria-label", item.summary.name + "、" + weight + "gを選択");
           segment.style.width = (weight * 100 / cap) + "%";
           entry.hidden = !weight;
         }
       }
+      if (full && !atCapacity) bar.classList.remove("sv-mix-full");
       full = atCapacity;
       setFlag(empty, "hidden", total > 0);
       setText(kinds, String(used));
@@ -155,6 +199,7 @@ function versusSummary(ctrl, spots, ok, { mixLimit, onMixSelection }) {
       const action = disabled ? "あと" + (cap - total) + "gで決定できる" : "この配合で決定";
       setText(ok, action);
       setAttr(ok, "aria-label", action);
+      if (added) flyGram(ctrl, bar, grams, added.item, added.at, full);
     },
   };
 }
@@ -359,6 +404,7 @@ export const mixView = {
             const caption = el("span.vtc-mix-caption", [el("strong", { text: row.info.label.trim() })]);
             const leaf = DB.flavorById[id];
             if (versus) {
+              cs.glintNewFlavor?.(id, tile);
               // メーカー名は選択欄だけ。棚を探すときは商品と系統が目印になる。
               const maker = MAKER_SPECS[leaf?.maker]?.label;
               if (maker) info.append(el("small.vtc-vs-maker", maker));

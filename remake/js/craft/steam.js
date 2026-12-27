@@ -33,6 +33,7 @@ import { portraitDodgeSize } from "./dodge-field.js";
 
 const OBJECTS = ["coal", "orb", "orb", "smoke"];
 const GRAZE_CUE_INTERVAL = .16;
+const GRAZE_CHAIN_SECONDS = 1.2;
 
 // SF63: ストックを使い切ったら8秒でリチャージ。根性は範囲と回復にも効く。
 export const REFRESH_RECHARGE_SECONDS = 8;
@@ -227,6 +228,7 @@ export async function runSteamDodge(cs) {
   const firstSide = chapterWaves && random() < .5 ? -1 : 1;
   let peakMind = initialMind, peakMindIndex = MIND_LEVELS.indexOf(initialMind), shownMental = initialMind, clearSeconds = 0;
   let warning = null, grazeCue = null, spawnCount = 0, raf = 0;
+  let lastGraze = -Infinity, grazeChain = 0;
   let portraitTimeFill, lastTimeFill = "", lastClockSeconds = -1, nextTemperaturePaint = 0;
   const bullets = [], keysDown = new Set();
   const transients = [];
@@ -1002,6 +1004,13 @@ export async function runSteamDodge(cs) {
         if (dim !== shownDim) { shownDim = dim; heart.classList.toggle("shield-dim", dim); }
         const earnedGraze = !inv && grazesThisFrame > 0;
         if (earnedGraze) grazes += grazesThisFrame;
+        // VS の残像の色だけに使う。かすり音をまとめる間も、無傷で抜けた弾は一発ずつ数える。
+        if (earnedGraze && cs.practiceKind === "versus") {
+          if (lastHit > lastGraze || time - lastGraze > GRAZE_CHAIN_SECONDS) grazeChain = 0;
+          grazeChain += grazesThisFrame;
+          lastGraze = time;
+          if (grazeCue) grazeCue.chain = grazeChain;
+        }
         if (earnedGraze || time - rankTick >= .1 || time >= dur) {
           rankTick = time;
           rankProgress = Math.min(1, unhitTime / dur);
@@ -1012,7 +1021,7 @@ export async function runSteamDodge(cs) {
         if (!inv && grazedBullet && time - (grazeCue?.time ?? -Infinity) >= GRAZE_CUE_INTERVAL) {
           const dx = clamp(hx, grazedBullet.x, grazedBullet.x + grazedBullet.w) - hx;
           const dy = clamp(hy, grazedBullet.y, grazedBullet.y + grazedBullet.h) - hy;
-          grazeCue = { time, angle: Math.atan2(dy, dx) };
+          grazeCue = { time, angle: Math.atan2(dy, dx), chain: grazeChain };
           SE.steamGraze();
         }
         if (portrait) {
