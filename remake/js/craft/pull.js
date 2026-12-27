@@ -1261,7 +1261,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       id: "care", thermometer, phase: "coals", forecasts,
       who, face, message: words,
       ask: cs.mode === "tournament" ? "炭は手持ちから。不足は支給だ"
-        : cs.mode === "home" || cs.staffPractice || cs.practiceKind === "rival_battle" ? "調整は2回。交換用の炭は手持ちから減らないぞ" : "炭を何個替える？",
+        : cs.mode === "home" || cs.practiceKind === "rival_battle" || (cs.chapter === 2 && cs.practiceKind === "midcheck") ? "調整は2回。交換用の炭は手持ちから減らないぞ" : "炭を何個替える？",
       select(n) {
         if (care.locked) return;
         care.selected = n;

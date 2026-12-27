@@ -49,7 +49,7 @@ function setup(day, flags = {}) {
 const offer = () => prep.offerCraftPrep(prep.craftPrepDue(state), { staminaGuard: async () => guard, bg: "tonari" });
 
 // 期間: 基礎の確認はDAY2〜4、中間の確認はDAY7〜9、最後の通しはDAY11〜12。第2章の準備期間だけ
-// （DAY5・10は tonari の固定夜。DAY6は検査と「残る匂い」の日なので中間は翌日から。苺の試作より前に終える）
+// （DAY5・10は tonari の固定夜。DAY6は検査と「残る匂い」の日なので中間は翌日から）
 for (const [day, id] of [[1, null], [2, "basics"], [4, "basics"], [5, null], [6, null], [7, "midcheck"], [9, "midcheck"], [10, null],
   [11, "rehearsal"], [12, "rehearsal"], [13, null]]) {
   setup(day); assert.equal(prep.craftPrepDue(state)?.id ?? null, id, `DAY${day}`);
@@ -67,13 +67,13 @@ for (const id of prep.CH2_CRAFT_PREP_IDS.filter(id => !id.startsWith("ch2_prep_r
   assert(cityData.includes(`"${id}"`), `${id} is listed in CH2_HOME_IDS`);
 }
 
-// 基礎の確認: 店の葉（まかない）で一台、調整なし。提供まで終えたら完了。体力16、能力値は付けない
+// 基礎の確認: 店の葉で一台、調整なし。提供まで終えたら完了。体力16、能力値は付けない
 setup(3); picks = ["full"]; practiceResult = { pullDone: true };
 let result = await offer();
 assert.deepEqual(plain(result), { used: true, exerted: true, exp: { key: "tonari_practice", place: "tonari_practice" } });
 assert.deepEqual(played, ["ch2_prep_basics_intro", "ch2_prep_basics_end"]);
-assert.deepEqual(plain(practice[0]).adjustments, false); assert.equal(practice[0].staffPractice, true); assert.equal(practice[0].kind, "early");
-assert.deepEqual(stamina, [-16]); assert.equal(state.flags._ch2_prep_basics_done, true); assert.equal(state.visitedDay.tonari_practice, abs(3));
+assert.deepEqual(plain(practice[0]).adjustments, false); assert.equal(practice[0].staffPractice, undefined); assert.equal(practice[0].kind, "early");
+assert.deepEqual(stamina, [-16]); assert.equal(state.flags._ch2_prep_basics_done, true); assert.equal(state.visitedDay.tonari_practice, undefined);
 // 崩れた一台は別の講評
 setup(3); picks = ["full"]; practiceResult = { pullDone: true, failed: "burnt" };
 await offer(); assert.equal(played.at(-1), "ch2_prep_basics_failed");
@@ -91,7 +91,7 @@ for (const [cs, grade] of [[grades0(90), "good"], [grades0(70), "good"], [grades
   setup(8); picks = ["full"]; practiceResult = cs;
   assert.deepEqual(plain(await offer()), { used: true, exerted: true, exp: { key: "tonari_practice", place: "tonari_practice" } });
   assert.deepEqual(played, ["ch2_prep_midcheck_intro", `ch2_prep_midcheck_${grade}`]);
-  assert.equal(practice[0].kind, "midcheck"); assert.equal(practice[0].adjustments, true); assert.equal(practice[0].staffPractice, true);
+  assert.equal(practice[0].kind, "midcheck"); assert.equal(practice[0].adjustments, true); assert.equal(practice[0].staffPractice, undefined);
   assert.deepEqual(stamina, [-16]); assert.equal(state.flags._ch2_prep_midcheck_done, true);
   assert.equal(state.flags._ch2_prep_rehearsal_result, undefined, "midcheck does not record a rehearsal result");
 }
@@ -113,7 +113,7 @@ for (const [cs, grade] of grades) {
   setup(11); picks = ["full"]; practiceResult = cs;
   assert.equal((await offer()).used, true);
   assert.deepEqual(played, ["ch2_prep_rehearsal_intro", `ch2_prep_rehearsal_${grade}`]);
-  assert.equal(practice[0].adjustments, true); assert.equal(practice[0].staffPractice, false); assert.equal(practice[0].kind, "rehearsal");
+  assert.equal(practice[0].adjustments, true); assert.equal(practice[0].staffPractice, undefined); assert.equal(practice[0].kind, "rehearsal");
   assert.equal(state.flags._ch2_prep_rehearsal_result, grade); assert.equal(state.flags._ch2_prep_rehearsal_done, true);
 }
 // ましろは一台作る練習だけ。風邪の警告にも同じ量を渡す。

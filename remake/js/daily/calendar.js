@@ -45,7 +45,6 @@ import { petitAfterVisit } from "./petit-shuraba.js";
 import { strainMorning, maybeStrainTalk, maybeStrainReunion, strainAfterVisit } from "./lover-strain.js";
 import { restingToday, syncNightQueue, nightPlan, nightOccupied, runNightPlan, fixedNightVisitBlock } from "./night-events.js";
 import { openTrpgBar } from "./trpg.js";
-import { shishaStamina } from "../core/growth-effects.js";
 import { EXP, FRESHNESS_HELP, gainExp, growthEnabled, nextFreshness, presentNight, reflectAtSpot, consultLessons } from "../core/growth.js";
 import { takeChapterBoardNotice, chapterBoardCards, respecMapNotice, takeRespecCloseWarning } from "../core/growth-chapter-notice.js";
 
@@ -910,18 +909,16 @@ async function performSpotAction(spot, saveGate, work, { promise = false } = {})
       // 料金・体力・読了と一緒に行動を保存済み。共通末尾で二重に進めない。
       return { used: completed, exerted: completed, slotsUsed: 0 };
     }
-    const makanai = sub === "practice" || sub === "strawberry";
-    // 旧セーブの苺専用記録も、同じ日のまかないとして扱う。
-    if (state.visitedDay[`tonari_${sub}`] === state.day || makanai &&
-        (state.visitedDay.tonari_practice === state.day || state.visitedDay.tonari_strawberry === state.day)) {
-      toast(makanai ? "今日はもうまかないで練習した" : sub === "baito" ? "今日のシフトはもう終わった" : "今日はもう客席で一服した");
+    if (sub !== "customer" && sub !== "baito") return { used: false, exerted };
+    if (state.visitedDay[`tonari_${sub}`] === state.day) {
+      toast(sub === "baito" ? "今日のシフトはもう終わった" : "今日はもう客席で一服した");
       return { used: false, exerted };
     }
     if (sub === "customer" && !await confirmVisitExp(exp.key)) return { used: false, exerted };
     // シフト（店番）は昼から夜まで、2コマ使う（TFL62）。夜からは入れない。今夜のお誘いの返事しそびれも先に確かめる
     if (sub === "baito" && !shiftOpen()) { toast("シフトは昼から入る。夜からは入れない"); return { used: false, exerted }; }
     if (sub === "baito" && !work && !(await confirmLimeReminder(spot, { slotsUsed: SHIFT_SLOTS }))) return { used: false, exerted };
-    const stamina = sub === "baito" ? -SHIFT_STAMINA : sub === "strawberry" ? shishaStamina(actionOwner, -16) : -16;
+    const stamina = sub === "baito" ? -SHIFT_STAMINA : -16;
     if (!(await staminaGuard(stamina))) return { used: false, exerted };
     if (state !== actionOwner) return { used: false, exerted: false };
     // 店番の途中は保存しない（途中の体力・訪問記録だけが残らないよう、行動の精算まで保存を止める）
@@ -929,14 +926,8 @@ async function performSpotAction(spot, saveGate, work, { promise = false } = {})
       saveGate.release = holdActionSave(actionOwner);
     }
     exerted = true;
-    state.visitedDay[makanai ? "tonari_practice" : `tonari_${sub}`] = state.day;
-    // #2213 B04: 「まかないで練習」はシフト上がりのメニューで選ぶ（tonari.js）。独立の行動としては選べない。
-    if (sub === "strawberry") {
-      const { runStrawberryTrial } = await import("../chapters/ch2-strawberry-trial.js");
-      addStamina(stamina);
-      const { masteryGained } = await runStrawberryTrial({ bg: TONARI_BG, isCurrent: () => state === actionOwner });
-      if (masteryGained) toast("使ったフレーバーの熟練度が育った。持ち物で確認できる", { kind: "good" });
-    } else if (sub === "baito") {
+    state.visitedDay[`tonari_${sub}`] = state.day;
+    if (sub === "baito") {
       // 本編の「常連さんの話」は、その日の店番の開店前に読む（carriedShiftStory）
       if (await doBaito({ story: carriedShiftStory() }) === false || state !== actionOwner) return { used: false, exerted: false };
       slotsUsed = SHIFT_SLOTS;
@@ -1027,8 +1018,6 @@ async function performSpotAction(spot, saveGate, work, { promise = false } = {})
 // 経験値の鍵（SPEC 1.3）: 相手のいる行動は相手のキャラID、相手のいない行動はスポットか行動の種類。
 const TONARI_EXP = {
   baito: { key: "tonari_shift", place: "tonari_shift", shiftSlots: SHIFT_SLOTS },
-  practice: { key: "tonari_practice", place: "tonari_practice" },
-  strawberry: { key: "tonari_practice", place: "tonari_practice" },
   customer: { key: "tonari_seat", place: "tonari_seat" },
 };
 /**

@@ -80,9 +80,9 @@ try {
       Q.shift = Q.tonari.doBaito();
     });
     // 店番（TFL62）はこの検査では回さない（support.mjs）。「今日の注文」は無い（TFL63）
-    await page.locator('[data-test="after-none"]').waitFor();
+    await page.evaluate(() => Q.shift);
     assert.equal(await page.locator('[data-test="after-cube-coals"]').count(), 0);
-    await page.locator('[data-test="after-none"]').click(); await page.evaluate(() => Q.shift);
+    assert.equal(await page.locator('[data-test="after-none"]').count(), 0);
     await page.evaluate(() => { Q.core.state.slot = 0; Q.core.state.affinity.sumi = 20; Q.shift = Q.tonari.doBaito(); });
     await page.locator('[data-test="after-cube-coals"]').waitFor();
     await page.evaluate(() => { Q.vn.vnTest.turbo = false; });

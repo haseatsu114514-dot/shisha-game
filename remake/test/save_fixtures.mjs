@@ -127,7 +127,7 @@ assert.equal(loaded.inbox[0].read, true);
   const migrated = core.load();
   checkInventory(migrated);
   const { flags, tournament } = migrated;
-  assert.deepEqual(migrated.staffPractice.used, { mint: 5 });
+  assert(!("staffPractice" in migrated));
   assert.equal(flags._prep_flavor, 'strawberry');
   assert.equal(flags._home_research, undefined, '廃止した研究ノートは片付ける（RCE08）');
   const attempt = flags._ch2_tournament;

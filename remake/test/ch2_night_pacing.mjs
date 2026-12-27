@@ -29,7 +29,6 @@ const ports = new Map([
   ['remake/js/core/chapter-data.js', fixed({ readDialogues: assert.fail })],
   ['remake/js/core/stats.js', fixed({ maxStamina: assert.fail, addStamina: assert.fail })],
   ['remake/js/chapters/ch2-city-data.js', fixed({ MAP: { night: 'night' }, ROOMS: {} })],
-  ['remake/js/chapters/ch2-strawberry-trial.js', fixed({ grantStrawberrySample: () => {} })],
   ['remake/js/chapters/ch2-lime.js', fixed({ recordSentLime: () => false })],
   ['remake/js/core/affinity-stages.js', fixed({ AGEHA_AFFINITY_VISITS: [] })],
   ['remake/js/core/city-locations.js', fixed({ CITY_BACKGROUNDS: { c_station_night: 'c' }, CH2_SCENE_BACKGROUNDS: {} })],

@@ -160,9 +160,6 @@ async function run(profile, draw, carry) {
           stats.gainAffinity(key, stats.visitAffinity(story ? "story" : "talk"));
         }
         if (story) stats.earnSceneCompletion(`sample:${chapter}:${key}:${visit}`);
-        // まかないは2枠のシフト内。追加の行動・消耗・抽選はなし（daily/tonari.js）。
-        // craft/steps.js の配合報酬は黄金比だけ。効率重視では毎シフト別の黄金比を当てる。
-        if (shift && profile.games === 2) stats.earnRecipeDiscovery(`recipe:${chapter}:${shifts}`, { golden: true });
       }, { exp: target, consumed: () => cafe });
       spin(s, action);
       actions++;

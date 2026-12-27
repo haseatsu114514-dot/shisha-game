@@ -4,7 +4,7 @@ import { flavorFamily, MASTERY_THRESHOLDS } from "./flavor-mastery.js";
 import { gainCard } from "./ui.js";
 import { flavorPackageArt } from "../daily/shop-product-art.js";
 
-// 配合を確定して私物を消費した直後だけ。まかない分や元から空の缶では知らせない。
+// 家シーシャで私物を消費した直後だけ。元から空の缶では知らせない。
 export function notifyPracticeLemon(s, own) {
   if (s.chapter !== 1 || s.phase !== "daily" || s.flags._legacy_mint_tournament) return;
   if (own?.lemon > 0 && s.flavorStock.lemon === 0) {

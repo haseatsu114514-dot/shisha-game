@@ -11,7 +11,7 @@ const resources = page => page.evaluate(() => {
   const s = window.__remake.state, match = s.flags._ch4.match;
   return structuredClone({ ...Object.fromEntries([
     "chapter", "day", "slot", "phase", "money", "stamina", "stats", "statXp", "growth", "affinity", "affinityCarry",
-    "flavorStock", "flavorMastery", "staffPractice", "owned", "equip", "visits", "visitedDay", "lovers", "recipes", "tournament",
+    "flavorStock", "flavorMastery", "owned", "equip", "visits", "visitedDay", "lovers", "recipes", "tournament",
   ].map(key => [key, s[key]])), worldVotes: match ? { votes: match.votes, baseVotes: match.baseVotes, voted: match.voted,
     result: match.result, history: match.history } : null });
 });

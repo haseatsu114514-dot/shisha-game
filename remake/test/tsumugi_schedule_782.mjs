@@ -95,7 +95,7 @@ console.log("[782] 昼夜/固定日/延期/旧セーブ/一度きり: PASS");
     el: (selector, attrs, children) => Array.isArray(attrs)
       ? { selector, attrs: {}, children: attrs.filter(Boolean) }
       : { selector, attrs, children: (children || []).filter(Boolean) },
-    showScreen: (_id, root) => (screen = root), staffFlavors: () => [],
+    showScreen: (_id, root) => (screen = root),
     hiyoriAxeReady: () => false, questionVisitDue: () => false, finaleAtVisit: () => false,
     setStoryAffinityCap: noop, AFFINITY_RANK_PTS: [0, 17, 34, 51, 68, 85],
   };
@@ -129,7 +129,7 @@ console.log("[782] 昼夜/固定日/延期/旧セーブ/一度きり: PASS");
     // シフト（店番）は昼から夜まで。夜からは入れない（TFL62）
     assert.equal(desc("tonari-baito").includes("夜からは入れない"), night);
     assert.equal(desc("tonari-customer").includes("つむぎ"), known);
-    assert.equal(button("tonari-practice"), undefined, "#2213 B04: まかない練習はシフト上がりで選ぶ（独立の行動にしない）");
+    assert.equal(button("tonari-practice"), undefined, "自主練習は選べない");
     button(choose ? `tonari-${choose}` : "sub-back").attrs.onclick();
     assert.equal(await pending, choose);
     assert.equal(JSON.stringify(menuState), before, "メニュー表示・選択で進行や報酬を変更しない");

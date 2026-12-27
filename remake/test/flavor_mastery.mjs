@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { mixBase } from '../js/craft/mix-base.js';
-import { masteryLabel, MASTERY_THRESHOLDS, gainFlavorExperience, gainPracticeMastery, gainBattleMastery, learnFlavorStory, masteryLevel, masteryBonus, staffFlavors, staffStock, spendPracticeMix } from '../js/core/flavor-mastery.js';
+import { masteryLabel, MASTERY_THRESHOLDS, gainFlavorExperience, gainPracticeMastery, gainBattleMastery, learnFlavorStory, masteryLevel, masteryBonus } from '../js/core/flavor-mastery.js';
 globalThis.document = { addEventListener() {}, querySelector() { return null; } };
 globalThis.window = {};
 const storage = new Map();
@@ -192,23 +192,27 @@ for(const file of fs.readdirSync(new URL('../../data/dialogue/',import.meta.url)
  for(const dlg of JSON.parse(fs.readFileSync(new URL('../../data/dialogue/'+file,import.meta.url))).dialogues||[])
   for(const id of Object.keys(dlg.metadata?.flavor_lesson||{}))assert(DB.flavorById[id],`${file}/${dlg.dialogue_id}: unknown flavor ${id}`);
 }
-s.flavorStock={lemon:50};s.weatherSeed=0;
-const [a,b]=staffFlavors(s);s.flavorStock[a]=20;s.flavorStock[b]=20;
-assert.deepEqual(spendPracticeMix(s,{[a]:9,[b]:3}),{staff:{[a]:6,[b]:3},own:{[a]:3,[b]:0}});
-assert.equal(s.flavorStock[a],17);assert.equal(staffStock(s,a),0);
-const snapshot=structuredClone(s);assert.equal(spendPracticeMix(s,{[a]:100}),null);assert.deepEqual(s,snapshot);
-core.save();s=core.load();assert.equal(staffStock(s,a),0);assert.deepEqual(s.flavorMastery,snapshot.flavorMastery);learnFlavorStory(s,d);assert.equal(s.flavorMastery.orange,12);
-s.day++;assert.equal(staffStock(s,staffFlavors(s)[0]),6);
+// #6276: 県大会の基礎・中間は私物がなくても練習でき、通しだけで大会支給の苺を使う。
+s.chapter=2;s.flavorStock={};
+for (const practiceKind of ['early','midcheck']) {
+ const cs = { mode:'rehearsal', practiceKind };
+ assert.equal(regulationFor(cs),null);
+ assert(mixFlavorIds(cs).includes('double_apple'));
+ assert(!mixFlavorIds(cs).includes('afsahr_strawberry'));
+ assert.equal(evaluateMix({...cs,mix:{double_apple:12}}).regOk,true);
+}
+assert.equal(regulationFor({mode:'rehearsal',practiceKind:'rehearsal'}).supply,'afsahr_strawberry');
 {
- // #5751: まかないの6gでは知らせず、私物の最後の1gを使った時だけ知らせる。
+ // #5751: 家シーシャで私物の最後の1gを使った時だけ知らせる。
  const { notifyPracticeLemon } = await import('../js/core/mastery-notice.js');
  const notices = [];
  const off = (await import('../js/core/bus.js')).on('notice', ({ text }) => notices.push(text));
- for (const [stock, grams, count] of [[0, 6, 0], [7, 12, 0], [6, 12, 1]]) {
-   const practice = { chapter: 1, phase: 'daily', day: 3, weatherSeed: 0, flags: {}, flavorStock: { lemon: stock } };
-   const spent = spendPracticeMix(practice, { lemon: grams, double_apple: 12 - grams });
-   assert.equal(spent.staff.lemon, 6);
-   notifyPracticeLemon(practice, spent.own);
+ for (const [stock, grams, count] of [[0, 0, 0], [13, 12, 0], [12, 12, 1]]) {
+   const owner=core.newGame();
+   owner.phase='daily';
+   owner.flavorStock={lemon:stock,double_apple:12};
+   const result=applyHomeShisha(grams ? {lemon:grams} : {double_apple:12},{id:'home_rig_set'},owner);
+   notifyPracticeLemon(owner, result.mix);
    assert.equal(notices.length, count);
  }
  off();
@@ -243,7 +247,7 @@ s=core.newGame();s.flavorStock={lemon:50};s.stamina=80;
 assert(applyHomeShisha({lemon:12},{id:'home_rig_set'},s));assert.equal(s.stamina,56);assert.equal(s.flavorStock.lemon,38);assert.equal(masteryLevel(s,'lemon'),2);
 const once=structuredClone(s);assert.equal(applyHomeShisha({lemon:12},{id:'home_rig_set'},s),null);assert.deepEqual(s,once);
 core.save();s=core.load();assert.equal(applyHomeShisha({lemon:12},{id:'home_rig_set'},s),null);
-console.log('PASS mastery levels, weighting, lessons once, valid flavor data, private/staff stock, SAVE/LOAD, legacy tournament, daily budgets, home settlement once');
+console.log('PASS mastery levels, weighting, lessons once, valid flavor data, private stock and chapter practice, SAVE/LOAD, legacy tournament, daily budgets, home settlement once');
 
 // #6200: チャイは家シーシャで熟練度が増えたときだけ1回ずつ使う。
 {
@@ -286,21 +290,19 @@ for (const [chapter, required] of [[1, 'lemon'], [2, 'afsahr_strawberry'], [3, '
  s=core.newGame();s.chapter=chapter;s.flavorStock={[trial]:50,lemon:50,chocolate:50};
  assert(ownedFlavorIds().includes(trial), '共有在庫・一覧には試作葉が残る');
  const tournament={mode:'tournament',equip:{bowl:'silicone_bowl'}};
- for (const options of [{}, {orderFlavorIds:[trial,required]}, {staffPractice:true}]) {
+ for (const options of [{}, {orderFlavorIds:[trial,required]}]) {
   assert(!mixFlavorIds({...tournament,...options}).includes(trial), `第${chapter}章: 全候補経路で試作葉を除外`);
  }
  assert(mixFlavorIds(tournament).includes(required), '通常の課題葉・支給葉は使える');
  assert.equal(evaluateMix({...tournament,mix:{[required]:12}}).regOk,true,'フラグ欠損の葉は従来どおり許可');
  assert.equal(evaluateMix({...tournament,mix:{[required]:4,[trial]:8}}).regOk,false,
   '容量・課題量を満たしても、注入された試作葉を含む配合は確定不可');
- assert.equal(evaluateMix({...tournament,staffPractice:true,mix:{[trial]:12}}).regOk,false,
-  '大会モードはstaffPractice指定でも使用可否を検査');
  assert.equal(evaluateMix({...tournament,mix:{[required]:12,[trial]:0}}).regOk,true,'0gは配合に含めない');
  assert(mixFlavorIds({...tournament,mode:'rehearsal'}).includes(trial), '購入・所持済みの葉は準備葉に設定しなくてもリハーサルで選べる');
  s.flags._prep_flavor=trial;
- for (const options of [{}, {staffPractice:true}, {orderFlavorIds:[trial,required]}]) {
+ for (const options of [{}, {orderFlavorIds:[trial,required]}]) {
   const rehearsal={...tournament,mode:'rehearsal',...options,mix:{[required]:4,[trial]:8}};
-  assert(mixFlavorIds(rehearsal).includes(trial),'リハーサル・まかない・指定練習では試作葉を選べる');
+  assert(mixFlavorIds(rehearsal).includes(trial),'リハーサル・指定練習では試作葉を選べる');
   assert.equal(evaluateMix(rehearsal).regOk,true,'練習では試作葉を理由に拒否しない');
  }
  assert(preparationFlavors().includes(trial),'preparationに試作葉が残る');
@@ -317,7 +319,7 @@ assert.equal(isTournamentFlavorLegal('lemon', 1), true);
 const tournament = {mode:'tournament',equip:{bowl:'silicone_bowl'}};
 for (const [chapter, required] of [[1, 'lemon'], [2, 'afsahr_strawberry']]) {
  s=core.newGame();s.chapter=chapter;s.flavorStock={[release]:50,lemon:50,chocolate:50};
- for (const options of [{}, {orderFlavorIds:[release,required]}, {staffPractice:true}]) {
+ for (const options of [{}, {orderFlavorIds:[release,required]}]) {
   assert(!mixFlavorIds({...tournament,...options}).includes(release), `第${chapter}章: 発売前の葉は大会候補から除外`);
  }
  assert.equal(evaluateMix({...tournament,mix:{[required]:4,[release]:8}}).regOk,false,`第${chapter}章: 発売前の葉を含む配合は不可`);
@@ -333,7 +335,7 @@ assert.equal(pkg.flavorStock[release],50,'発売品の在庫は持ち越され�
 s=core.newGame();assert.equal(s.chapter,1);s.flavorStock=pkg.flavorStock;
 for (const [chapter, required] of [[1,'lemon'],[2,'afsahr_strawberry']]) {
  s.chapter=chapter;
- for (const options of [{}, {orderFlavorIds:[release,required]}, {staffPractice:true}]) {
+ for (const options of [{}, {orderFlavorIds:[release,required]}]) {
   assert(!mixFlavorIds({...tournament,...options}).includes(release), `NG+ 第${chapter}章: 持ち越し在庫は大会候補から除外`);
  }
  assert.equal(evaluateMix({...tournament,mix:{[required]:4,[release]:8}}).regOk,false,`NG+ 第${chapter}章: 持ち越し在庫の注入配合は不可`);
@@ -388,6 +390,32 @@ console.log('PASS #1279 tournament candidates and injected mixes reject trial an
 // #1924: Chapter 5 promises one leaf and exactly 12g, regardless of bowl capacity.
 const equipment = JSON.parse(fs.readFileSync(new URL('../../data/equipment.json',import.meta.url))).equipment;
 DB.equipById = Object.fromEntries(equipment.map(e=>[e.id,e]));
+// #6276: 家で上げた★を次の大会の得点に使い、勝利・再読込を挟んでも2台目まで効果が残る。
+{
+ const { CONSUMABLES, useConsumable } = await import('../js/core/consumables.js');
+ const { bonusOf } = await import('../js/craft/score.js');
+ const mix = {lemon:12}, rig = {id:'home_rig_set'};
+ for (const [id, xp] of [['chai', 6.6], ['super_chai', 7.2]]) {
+  let p = core.newGame();
+  p.flavorStock = {lemon:36};
+  p.ramuneStock = {[id]:1};
+  assert(useConsumable(CONSUMABLES.find(item => item.id === id)));
+  assert.deepEqual(p.ramuneStock,{});
+  assert.equal(applyHomeShisha(mix, rig, p).masteryGains[0].delta,xp);
+  core.save(); p = core.load();
+  assert.equal(p.consumableEffects.chai.remaining,1);
+  const battle = {mode:'tournament',mix,careHistory:[{score:80},{score:80}]};
+  assert.equal(bonusOf(battle).bonus - bonusOf({...battle,masteryAtStart:{}}).bonus,2);
+  gainBattleMastery(p,mix,DB.flavorById);
+  assert.equal(p.consumableEffects.chai.remaining,1);
+  p.day++;
+  assert.equal(applyHomeShisha(mix, rig, p).masteryGains[0].delta,xp);
+  core.save(); p = core.load();
+  assert.equal(p.consumableEffects.chai,undefined);
+  p.day++;
+  assert.equal(applyHomeShisha(mix, rig, p).masteryGains[0].delta,6);
+ }
+}
 s=core.newGame();s.chapter=5;
 for (const bowl of equipment.filter(e=>e.type==='bowl')) {
  for (const grams of [0,11,11.9,12,12.1,13,15,20]) {
