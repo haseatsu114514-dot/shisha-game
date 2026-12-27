@@ -37,7 +37,8 @@ import { shopClimate } from "./story-date.js";
 import { bowlCapacity, formatForChapter } from "../craft/tournament-format.js";
 import { EQUIPMENT_STYLES, equipmentStyle, matchingEquipmentStyle } from "../craft/equipment-style.js";
 import { equipmentProductArt as productArt, flavorStock, ownedFlavorIds } from "./shop.js";
-import { coalChipText, homeCoalsReady, HOME_SHISHA_COALS } from "../core/coal-stock.js";
+import { hasCoalTraining } from "../craft/coals.js";
+import { coalChipText, coalChoices, coalsInStock, homeCoalsReady, HOME_SHISHA_COALS } from "../core/coal-stock.js";
 import { equippedRigId, homeRigXp, isOwnedRig, ownedRigIds, rigChoices, rigStageName, SUMI_RIG } from "../core/home-rig-pick.js";
 import { rigPerformance } from "../craft/rig-performance.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
@@ -478,6 +479,8 @@ function showMenu(initial, { saveOk, saveRule, seen = {}, stillCurrent }) {
           ]),
           el("p.dm-compare-key", { text: `晴れ・葉${bowlCapacity(cs, 12)}g・炭3個・8分　▲▼ 装備中比` }),
           el("p.dm-compare-key", { text: "交換は「選択に戻る」→「装備」" }),
+          sheet && candidates.some(item => item.id === "silicone_bowl" || item.id === "amaburst_hms")
+            ? el("p.dm-compare-key", { text: type === "bowl" ? "〈月白〉はシリコンボウルと同じ器" : "〈星火〉はアマバーストと同じ機材" }) : null,
           el("ul.dm-compare-rows", rows),
           menuDetails("details.dm-compare-details",
             el("summary.dm-btn", { text: "機材ごとの詳細", dataset: { test: "menu-compare-details" } }),
@@ -1190,6 +1193,8 @@ function equipmentContents(openGear, seen) {
         })),
       ])),
       gifts.length ? el("div.dm-gifts", gifts.map(item => giftNote(item, el))) : null,
+      hasCoalTraining(state.flags) && coalsInStock().some(id => !coalChoices().includes(id))
+        ? el("p.dm-note", { text: "同じ形の炭は、PROがあれば候補はPROのみ。" }) : null,
     ]);
   return [
     el("div.dm-equip-pair", [slot("bowl", bowl), el("span.dm-equip-plus", { text: "＋" }), slot("hms", hms)]),

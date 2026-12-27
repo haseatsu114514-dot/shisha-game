@@ -19,7 +19,7 @@ export function renderVisitorBook(book, { el, yard, selected, page = 0, select, 
   const star = () => el("span.tt-visitor-star", { "aria-hidden": "true", text: "★" });
   const progress = el("p.tt-visitor-progress", { dataset: { test: "tetsuko-visitor-progress" } }, [
     el("span", `出会った猫 ${VISITORS.filter(known).length}/${VISITORS.length}`),
-    el("span.tt-visitor-rare", [star(), `レア ${rare.filter(known).length}/${rare.length}`]),
+    el("span.tt-visitor-rare", [star(), `レア ${rare.filter(known).length}/${rare.length} 会うと追加`]),
   ]);
   const picture = id => el("img.tt-guest-portrait", { src: guestImage(id), alt: visitorById(id).name, draggable: "false" });
   const card = (id, label, image, found, special = false) => el("button.tt-card", { type: "button",

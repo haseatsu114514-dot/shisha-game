@@ -76,6 +76,9 @@ function facilitySummary(pin) {
   if (pin.off && pin.status === "今日はもう行った") return pin.status;
   if (pin.id === "rest") return "自宅で休んで体力回復（1行動）";
   if (pin.id === "ch3_tokyo_room") return "休んで体力を大きく回復（1行動）";
+  if (pin.id === "ch3_tokyo_shop") return "葉・機材・くじ・売却。くじ券も使える。時間消費なし。";
+  if (pin.id === "ch3_tokyo_gym") return gymStaminaBonus(state) < GYM_STAMINA_MAX
+    ? "体力を使って上限を伸ばす（無料・1行動）" : "最大体力は上限到達（無料・1行動）";
   if (pin.id === "ch3_tokyo_shrine") return "時間を使わずに参拝";
   if (pin.id === "ch3_tokyo_park") return "体力回復（無料・1行動）";
   if (pin.id === "ch3_tokyo_club") return state.met?.yoru

@@ -430,6 +430,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       const format = item.type === "bowl" && formatForChapter(state.chapter);
       const currentId = rig ? equippedRigId(state) : state.equip[item.type];
       const current = !flavor && (!rig || isOwnedRig(state, currentId)) && DB.equipById[currentId];
+      const currentRig = rig && current && current.id !== item.id && equipmentUse(current);
       const fGuide = flavor ? flavorThermalGuide(item) : null;
       const guide = vertical ? shopGuideEl : dom;
       shopDialog({ title: shopProductName(item), body: el("div.shop-detail", [
@@ -443,6 +444,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
         // 葉の特徴は熟練度で分かっていく（FMI01〜03）。札の上に今の熟練度
         flavor ? el("p.flavor-info-mastery", { text: masteryLabel(state, item.id, DB.flavorById), dataset: { test: "shop-flavor-mastery" } }) : null,
         current ? el("p.shop-current", { text: `${rig && !state.equip.rig ? "自動選択" : "装備中"}：${current.name}${current.capacity ? `（通常${current.capacity}g）` : ""}` }) : null,
+        currentRig ? el("p.shop-current", { text: `${currentRig.use}。${currentRig.caution}` }) : null,
         backdrop ? el("p", { text: `台のスキンと「マイシーシャ」の撮影背景「${backdrop}」${ownsSkin(state, item.id) ? "は解放済み" : "付き"}` }) : null,
         flavor ? flavorFeatureCard(item, { description: shopText(item.description), makerLabel: shopText(fGuide?.makerLabel || ""), el: guide })
           : equipmentGuide(item, current?.id, undefined, guide),
