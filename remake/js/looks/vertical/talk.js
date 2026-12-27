@@ -9,6 +9,7 @@ import { setData, setFlag } from "../../core/dom-write.js";
 import { DB, portraitInfo } from "../../core/data.js";
 import { icon, mirrorBackground, textOf, cssUrl, placeOf } from "./frame.js";
 import { portraitStillUrl } from "./stills.js";
+import { standingFrame } from "../../core/standing-frames.js";
 import { bodyAxis } from "./body-axis.js";
 import { dialogueBackgroundOptions } from "./dialogue-background.js";
 import { FRAMES } from "../../vn/conversation-cutin.js";
@@ -147,10 +148,11 @@ export function createTalkScene(frame, refresh) {
       const imgH = visibleH / c.h;
       const imgW = imgH * aspect;
       const head = baseline - visibleH;
-      const top = head - (1 - c.b - c.h) * imgH;
+      const measured = standingFrame(info, src);
+      const top = head - (1 - c.b - c.h) * imgH + (measured?.[1] ?? 0) * imgH / 1200;
       const flipped = !view && (source.style.transform.includes("scaleX(-1)") || /matrix\(-/.test(getComputedStyle(source).transform));
       // 長い耳と手のポーズで測った中心が動くので、ココタンは全表情で共通の中心（目録の ax）を使う。
-      const axis = pakki || cat ? c.ax : bodyAxis(art, c.ax);
+      const axis = measured ? measured[0] / 896 : pakki || cat ? c.ax : bodyAxis(art, c.ax);
       const ax = flipped ? 1 - axis : axis;
       img.dataset.face = face;
       img.classList.toggle("flip", flipped);
