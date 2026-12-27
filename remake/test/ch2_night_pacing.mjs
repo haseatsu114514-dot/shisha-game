@@ -25,9 +25,10 @@ const ports = new Map([
   ['remake/js/core/data.js', fixed({ DB: { dialogues: new Proxy({}, { get: () => ({ lines: [{}] }) }) }, bgUrl: id => id })],
   ['remake/js/core/ui.js', fixed({ imageReady: async () => true, setBg: async () => {} })],
   ['remake/js/core/audio.js', fixed({ preloadBgm: () => {} })],
-  ['remake/js/vn/engine.js', fixed({ play: async id => { played.push(id); return {}; } })],
+  ['remake/js/vn/engine.js', fixed({ play: async id => { played.push(id); return { visited: [id, 'ch2_night_talk'] }; } })],
+  ['remake/js/core/chapter-data.js', fixed({ readDialogues: assert.fail })],
+  ['remake/js/core/stats.js', fixed({ maxStamina: assert.fail, addStamina: assert.fail })],
   ['remake/js/chapters/ch2-city-data.js', fixed({ MAP: { night: 'night' }, ROOMS: {} })],
-  ['remake/js/chapters/ch2-strawberry-trial.js', fixed({ grantStrawberrySample: () => {} })],
   ['remake/js/chapters/ch2-lime.js', fixed({ recordSentLime: () => false })],
   ['remake/js/core/affinity-stages.js', fixed({ AGEHA_AFFINITY_VISITS: [] })],
   ['remake/js/core/city-locations.js', fixed({ CITY_BACKGROUNDS: { c_station_night: 'c' }, CH2_SCENE_BACKGROUNDS: {} })],
@@ -36,7 +37,7 @@ const ports = new Map([
 ]);
 async function moduleAt(p) {
   if (ports.has(p)) return ports.get(p);
-  assert(['remake/js/chapters/ch2-story.js', 'remake/js/chapters/ch2-story-data.js', 'remake/js/daily/night-events.js'].includes(p), p);
+  assert(['remake/js/chapters/tournament-eve.js', 'remake/js/chapters/ch2-story.js', 'remake/js/chapters/ch2-story-data.js', 'remake/js/daily/night-events.js'].includes(p), p);
   const m = new vm.SourceTextModule(read(p), { context }); ports.set(p, m);
   await m.link(spec => moduleAt(path.posix.normalize(path.posix.join(path.posix.dirname(p), spec)))); return m;
 }
@@ -87,6 +88,17 @@ async function simulate(restDays = [], visitOn = {}) {
 
 // 一度も店へ行かなければ、固定の夜は従来どおり。アダムとみんとはDAY12の夜に救済（アダム→みんとの順）
 const normal = await simulate();
+assert.equal(played.at(-1), 'ch2_night_plan');
+assert.equal(state.flags._tournament_eve.choice, 'talk');
+const eve = (await moduleAt('remake/js/chapters/tournament-eve.js')).namespace;
+for (let attempt = 0; attempt < 2; ++attempt) {
+  state = JSON.parse(JSON.stringify(state));
+  statePort.setExport('state', state);
+  await eve.runTournamentEve();
+  await eve.recallTournamentEve();
+}
+assert.equal(played.filter(id => id === 'ch2_night_plan').length, 1);
+assert.equal(played.filter(id => id === 'ch2_night_echo').length, 1);
 for (const n of CH2_NIGHTS.filter(n => n.schedule !== 'visit')) assert.deepEqual(normal[n.day], [n.day], `DAY${n.day}`);
 assert.deepEqual(normal[7], [], 'The EDEN visit does not take the DAY7 night');
 assert.deepEqual(normal[8], []);

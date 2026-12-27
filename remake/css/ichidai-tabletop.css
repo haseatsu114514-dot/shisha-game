@@ -235,7 +235,7 @@
   position: absolute; left: 0; width: 100%; top: 0;
   filter: contrast(1.08) saturate(1.16); animation: bl-breathe 2.4s ease-out both;
 }
-.cutin.cut-hajime img { top: -37cqw; width: 126%; left: -10%; }
+.cutin.cut-hajime img { top: 8cqw; }
 .cutin.cut-minto img { top: -10cqw; }
 :is(.cutin,.final-art)::after {
   content: ""; position: absolute; inset: 0; background: linear-gradient(0deg,#05091a 0%,#041421bc 22%,transparent 64%);
@@ -257,7 +257,7 @@
 .effect.flying { width: min(24cqw,13cqh); aspect-ratio: .68; translate: -50% -50%; filter: drop-shadow(0 4px 12px #071621); }
 .outcome { text-align: center; }
 .final-art { height: 65%; mask: linear-gradient(black 45%, transparent); }
-.final-art.cut-hajime img { top: -25%; }
+.final-art.cut-hajime img { width: 108%; left: -5%; top: 4%; mask: linear-gradient(black 70%, transparent); }
 .finish { position: absolute; bottom: max(6%,var(--foot)); left: 7%; right: 7%; animation: bl-pop .46s ease-out; }
 .finish h2 { font: 700 min(14cqw,8cqh)/1.3 var(--serif); color: #ffe2a4; text-shadow: 0 0 24px #e49b32; }
 .tagline { justify-content: center; font: bold 1.1em var(--num); color: var(--gold); letter-spacing: .24em; }

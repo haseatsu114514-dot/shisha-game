@@ -276,7 +276,7 @@ await suite('hiyori-hagal', async allCheck => {
         // Keep the old bowl selection/packing checks using a legacy inventory fixture.
         H.core.state.owned.push('suyaki_hiyori');
         H.shop.addFlavorStock('peach', 50); H.shop.addFlavorStock('mint', 50);
-        H.cs = H.session.newSession('drill'); H.cs.staffPractice = true; await H.session.openBench(H.cs).ready;
+        H.cs = H.session.newSession('rehearsal'); H.cs.practiceKind = 'midcheck'; await H.session.openBench(H.cs).ready;
         H.running = H.steps.pickEquipment(H.session.stepPanel("setup", "機材 ハガル"), H.cs, "bowl").then(id => {
           H.cs.equip.bowl = H.core.state.equip.bowl = id;
           return H.steps.stepSetup(H.cs);

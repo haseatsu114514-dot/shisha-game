@@ -75,7 +75,7 @@ function synthetic(name, exportsObj) {
   instances.set(name, mod);
   return mod;
 }
-// 遅延 import（まかない練習の runner など）も同じ差し替え表から返す。
+// 遅延 importも同じ差し替え表から返す。
 async function dynamicModule(spec) {
   const mod = instances.get(spec.split("/").pop());
   if (!mod) throw new Error(`Unexpected dynamic import: ${spec}`);
@@ -146,23 +146,13 @@ synthetic("tonari-floor-view.js", {
 });
 synthetic("scene-motions.js", { shiftClose: async () => {} });
 synthetic("hiyori.js", { meetHiyoriAtTonari: async () => {} });
-synthetic("attack-lesson.js", { canStudyAttack: () => false, studyAttack: async () => {} });
+let attackAvailable = true;
+synthetic("attack-lesson.js", { canStudyAttack: () => attackAvailable, studyAttack: async () => {} });
 synthetic("coal-lesson.js", { availableSumiTraining: () => [], studySumiTraining: async () => {}, COAL_LESSON: "ch1_sumi_cube_coals" });
 synthetic("growth.js", { readyLessons: () => [], consultLessons: async () => [] });
 synthetic("growth-effects.js", { growthFloorPerks: () => null, callingSalesBonus: () => 0 }); // 盤の店番のスキル（売り上手など）は無しで検査する
 synthetic("tsumugi-schedule.js", { tsumugiAtTonari: () => false });
-synthetic("flavor-mastery.js", { staffFlavors: () => [], staffStock: () => 0 });
 synthetic("axe-bar-discovery.js", { hiyoriFirstMeetingReady: () => false });
-const practiceRuns = [];
-synthetic("practice.js", { runFullPractice: async (opts) => {
-  practiceRuns.push(opts);
-  if (loadAt === "practice") {
-    queueMicrotask(loadSave);
-    return new Promise(() => {});
-  }
-  return { masteryGained: true };
-} });
-
 // ♥5の締めくくりの後の会話（#3693）は実 bond-after.js。台本の読み込みだけ差し替える（読めない日を作れる）
 let bondAfterLoadFails = false;
 synthetic("chapter-data.js", { readDialogues: async (name, ids) => {
@@ -242,23 +232,15 @@ assert(afterMenuTexts.some((text) => text.includes("1つだけ")));
   assert(plays.includes("remake_sumi_after_shift"), "友人ルート以外は定型の一言のまま");
 }
 
-// --- #2213 B04: まかない練習はシフト上がりで選んだ日だけ。選ばなければ練習しない ---
-assert(afterMenuTexts.includes("まかないで練習"), "シフト上がりでまかない練習を選べる");
-assert.equal(practiceRuns.length, 0, "選ばなかった日は練習しない");
-assert.equal(state.visitedDay.tonari_practice, undefined);
-reset(); menuPick = "after-makanai";
-await tonari.doBaito();
-assert.equal(practiceRuns.length, 1, "選んだ日は一台だけ作る");
-assert.equal(practiceRuns[0].staffPractice, true, "旧・独立コマンドと同じまかないの runner で熟練度を育てる");
-assert.equal(practiceRuns[0].kind, "self");
-assert.equal(plays.filter((id) => id === "remake_staff_practice").length, 1);
-assert.equal(state.visitedDay.tonari_practice, 2, "同じ日の苺・まかないとの重複判定に使う記録");
-menuPick = "after-none";
+assert(!afterMenuTexts.includes("まかないで練習"));
+assert(afterMenuTexts.includes("蒸らしアタックの授業を受ける"));
+reset();
+attackAvailable = false;
 const screenCount = screens.length;
 await tonari.doBaito();
-assert.equal(screens.length, screenCount, "まっすぐ上がる以外に選択肢がなければメニューを出さない");
-assert.equal(practiceRuns.length, 1);
-practiceRuns.length = 0;
+assert.equal(screens.length, screenCount, "授業がない日はそのまま上がる");
+assert.equal(state.visitedDay.tonari_practice, undefined);
+attackAvailable = true;
 
 // --- B06: 前提を満たすまでは露出しない ---
 reset({ ...PREREQ_STATE, flags: {} });
@@ -280,23 +262,16 @@ await tonari.doBaito();
 assert(!plays.includes("remake_sumi_axe_hint"), "露出ヒントは一度だけ（次のバイト上がりでは流れない）");
 
 // pack14 B-04/B-05: LOAD で旧シフトを閉じ、同一セーブでの会話・注文中断も続行しない。
-for (const scene of ["ch1_ageha_return_bag", "remake_sumi_after_shift", "remake_sumi_axe_hint", "menu", "remake_staff_practice"]) {
+for (const scene of ["ch1_ageha_return_bag", "remake_sumi_after_shift", "remake_sumi_axe_hint", "menu"]) {
   reset({ ...PREREQ_STATE, day: 4 });
   if (scene === "ch1_ageha_return_bag") reset({ day: 6, flags: { _ev_ageha_cameo: true } });
   loadAt = scene;
-  menuPick = "after-makanai";
   assert.equal(await tonari.doBaito(), false, scene);
   assert.deepEqual(state.flags, {}, scene);
   assert.deepEqual(state.visitedDay, {}, scene);
-  assert.equal(practiceRuns.length, 0, scene);
   if (scene === "menu") assert(screens.at(-1).node.removed);
 }
 reset();
-loadAt = "practice";
-menuPick = "after-makanai";
-assert.equal(await tonari.doBaito(), false, "作業台が入力待ちでも LOAD でシフトは解ける");
-assert.equal(practiceRuns.at(-1).isCurrent(), false);
-assert.deepEqual(state.visitedDay, {});
 for (const [scene, flag, flags] of [
   ["ch1_kuraudo_cameo", "_ev_kuraudo_cameo", {}],
   ["ch1_reviewer_cameo", "_ev_reviewer_cameo", { _ev_kuraudo_cameo: true }],

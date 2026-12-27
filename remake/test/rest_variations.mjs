@@ -178,8 +178,12 @@ for (const [,base,,rest] of cases) for (const suffix of revisits(rest)) {
     const scene = DB.dialogues[id];
     assert(scene?.lines?.length && !scene.metadata, `${id}: a full scene without rewards`);
     // 返事の2択（#5225）は、どちらを選んでも台詞だけの一本道になる。選べる道ごとに同じ条件を確かめる
-    for (const route of choicePaths(scene)) {
-      const lines = route.filter(line => line.type !== 'sfx');
+    for (const [index, route] of choicePaths(scene).entries()) {
+      // #5939 ましろへの返事だけは、帰国時に読む記録を一つ残す。報酬や他の命令は認めない。
+      const records = route.filter(line => line.type === 'set_flag');
+      assert.deepEqual(records, id === 'ch4_home_call_mashiro_chai'
+        ? [{ type: 'set_flag', flag: ['_ch4_mashiro_chai_cardamom', '_ch4_mashiro_chai_sugar'][index] }] : [], id);
+      const lines = route.filter(line => line.type !== 'sfx' && !records.includes(line));
       assert(lines.length >= 10 && lines.every(line => !line.type), `${id}: a full scene without rewards`);
       assert(lines.filter(line => line.speaker === from).length >= 4, `${id}: ${from} talks`);
       const extra = local.HOME_DAY_CALL_EXTRA_SPEAKERS[id] || [];

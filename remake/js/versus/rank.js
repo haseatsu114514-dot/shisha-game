@@ -9,6 +9,8 @@ const FULL = gain(100);
 /** quality は、その吸い出しで仕上げた一台の完成品質（0〜100）を返す。 */
 export const versusRank = quality => ({
   floors: VS_FLOORS,
+  // VSは蒸らしまで満点でも78点（B）。穴あけや炭焼きで曲が進むよう、CとBで切り替える。
+  musicBand: grade => grade === "D" ? 0 : grade === "C" ? 1 : 2,
   parts(cs, live = null) {
     // 点は0〜100、gain の第1引数は「出来×進み具合」。焦げ・冷め・香り切れは結果と同じ0点。
     const best = { holes: FULL, heat: FULL, steam: FULL, pull: 2 * FULL };

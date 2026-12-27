@@ -15,6 +15,7 @@
  * Chapters 1–4 use their regulation weight and tasting time, water level and draw preference. `--craft-ranks` also models post-hit recovery and extra draws.
  * `--board --specialists` adds three legal 14 white + 2 colored builds focused on stage, heat or gauge.
  * It also brackets K21 with an identical mixed build, never triggering it (ringOff) or always triggering it (ringOn).
+ * `--preparation good|great|review` sets the recorded rehearsal or eve choice for chapters 1–4.
  * `--profile C2` selects a single development profile for repeated comparisons.
  * Chapters 2–4 play the current final-only votes (FVO: every judge ranks the four cups once at the end);
  * `--mid-votes` replays the older per-round votes that saves started before 2026-12-12 keep.
@@ -47,6 +48,8 @@ assert([1, 2, 3, 4, 5].includes(chapter), '--chapter must be 1 through 5');
 assert(!(chapter !== 1 && voteStyle !== 'classic'), '--votes sakurai is Chapter 1 only');
 // 2026-12-12 FVO: new matches decide every vote at the final evaluation. `--mid-votes` replays the older per-round votes.
 const finalOnly = !process.argv.includes('--mid-votes');
+const preparation = textOption('--preparation', 'none');
+assert(['none','good','great','review'].includes(preparation) && (chapter < 5 || preparation === 'none'));
 const assistLevel = option('--assist', 0);
 assert(Number.isInteger(assistLevel) && assistLevel >= 0 && assistLevel <= 2, '--assist must be 0, 1 or 2');
 assert(Number.isSafeInteger(samples) && samples > 0, '--n must be a positive integer');
@@ -185,6 +188,18 @@ export const hasSkill = (scenario, id) => scenario.skills?.includes(id) === true
 function setup(profile, build = null) {
   const playStats=Object.fromEntries(keys.map((k,i)=>[k,profile[i]*10]));
   const state=stateModule.setState({cycle:1,chapter,day:14,stats:{...playStats},flags:{_last_night:'sleep_early'},owned:['silicone_bowl','lotos_hagal','flat_charcoal'],goods:[],stamina:100,flavorMastery:{},rehearsal:null});
+  // Set only production records, never inject points into the ballot or score.
+  if (preparation !== 'none') {
+    if (chapter === 1) {
+      if (preparation !== 'review') state.rehearsal = preparation;
+      if (preparation !== 'good') state.flags._last_night = 'practice';
+    } else if (preparation === 'review') state.flags._tournament_eve = {chapter, choice:'review'};
+    else if (chapter === 2) state.flags._ch2_prep_rehearsal_result = preparation;
+    else if (chapter === 3) {
+      state.flags._ch3_trial_ayatori = {result:'good'};
+      if (preparation === 'great') state.flags._ch3_trial_steve = {result:'good'};
+    } else state.flags._ch4_rehearsal = {result:preparation};
+  }
   if(build && !levels.length) state.growth=structuredClone(build);
   // 第2章も第1章と同じ練習量（課題の葉 Lv.2・ミント Lv.1）とし、章の差は相手と課題の葉だけにする。
   const task={ 1:'lemon', 2:'afsahr_strawberry', 3:'chocolate', 4:'peach', 5:'double_apple' }[chapter];
@@ -434,7 +449,7 @@ if (process.argv.includes('--calibrate-poor')) {
       ...(chapter===5?{ties:rows.filter(row=>row.tied).length,scoreSha256:sha(rows.map(row=>row.total))}:{}),
       sha256:sha(rows),repeatSha256:sha(again)});
   }
-  console.log(JSON.stringify({tierMode:mode,seedStart,samples,chapter,...(assistLevel?{assistLevel}:{}),ranking:chapter>1?`ch${chapter}-votes`:voteStyle==='sakurai'?`ch1-votes-sakurai-v3/aim-${aim}`:'ch1-votes-v2',model:levels.length ? "automatic level skills, fixed mastery, simulated inputs, no manual refresh or pull timing bonus" : boardMode
+  console.log(JSON.stringify({tierMode:mode,seedStart,samples,chapter,...(preparation === 'none'?{}:{preparation}),...(assistLevel?{assistLevel}:{}),ranking:chapter>1?`ch${chapter}-votes`:voteStyle==='sakurai'?`ch1-votes-sakurai-v3/aim-${aim}`:'ch1-votes-v2',model:levels.length ? "automatic level skills, fixed mastery, simulated inputs, no manual refresh or pull timing bonus" : boardMode
     ? 'gaussian-input-approximation; legal Lv9/16-fire examples; excludes manual refresh, replacement coal, fatigue and skill input decisions; not integrated acceptance'
     : 'gaussian-input-approximation; legacy-stats-only; no growth-board acceptance',
     ...(boardMode?{builds:Object.fromEntries(Object.entries(boardBuilds).map(([id,g])=>[id,{nodes:g.nodes,remaining:growth.hidaneTotal(g)}]))}:{}),

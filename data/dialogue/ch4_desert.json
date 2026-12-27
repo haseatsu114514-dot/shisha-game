@@ -583,7 +583,8 @@
           "speaker": "",
           "text": "ヌールさんが、地図に集合場所を印してくれた。",
           "face": ""
-        }
+        },
+        {"type": "remember", "memory_id": "noor_board"}
       ]
     },
     {
@@ -834,7 +835,8 @@
           "speaker": "noor",
           "text": "これは、ハジメの通り。名前は、まだ空欄。当日、教えて",
           "face": "normal"
-        }
+        },
+        {"type": "remember", "memory_id": "noor_star"}
       ]
     },
     {

@@ -44,7 +44,8 @@ function inkTargets(button) {
 /** 炭選びから取り出す瞬間まで、同じ作業台を使う。 */
 export function heatScene(cs) {
   const glow = el("i.vtc-heat-glow");
-  const hero = cs?.craftPortrait ? el("div.vd-heat-player", [cs.craftPortrait.cloneNode(false)]) : coalHero();
+  const portrait = cs?.makerPoses?.heat() ?? cs?.craftPortrait?.cloneNode(false);
+  const hero = portrait ? el("div.vd-heat-player", [portrait]) : coalHero();
   const judges = el("div.vtc-coal-judges", { "aria-live": "polite", dataset: { test: "vt-heat-judge" } });
   const up = el("div.vtc-coal-up", [glow, hero, judges]);
   const pic = el("div.vtc-heat-pic", { dataset: { test: "vt-heat-pic" } }, [up]);
@@ -67,7 +68,6 @@ export const heatView = {
   create({ cs } = {}) {
     const { up, hero, judges, pic, stove, ctrl } = heatScene(cs);
     up.append(risingSparks());
-    cs?.duelTools?.decorate(hero, "heat");
     const effects = heatEffects({ up, hero, stove, judges, tongs: cs?.duelTools?.tongs });
     let panel = null, coals = [], raf = 0, step = null, stoveOn = null;
     let session;

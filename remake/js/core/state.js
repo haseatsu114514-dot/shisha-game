@@ -23,7 +23,7 @@ export const SAVE_KEY = "suien_remake_save";
 const INTERRUPTED_KEY = "suien_remake_interrupted";
 const PREVIOUS_KEY = "suien_remake_before_replace";
 export const CONFIG_KEY = "suien_remake_config";
-export const SCHEMA = 38; // 38: 持続アイテムの残り回数 / 37: ガムとチャイの使用中の効果 / 36: サンプルレシピは手に入れた葉だけで決まる（RCE08）。発見・聞いた配合の記録（recipes・研究ノート・ヒントの印）を片付ける / 35: 葉っぱ耳の郵便猫をいばら姫の本へ（TSG38）。棚の本・買った本を付け替え / 34: 交流・思い出レシピの旧セーブ補完（restoreSocialRecipes は schema33 以前の保存へ一度だけ） / 33: ラムネの在庫 / 32: 炭は消耗品（COAL01）。持っていた炭を1種類につき1箱分の個数へ / 31: くじの無料券とくじ券を、どのくじにも使える1つのくじ券（1枚500円分）へ / 30: 廃止した路上イベントの保存記録を整理 / 29: TRPGの完了記録を本棚で閲覧 / 28: 初回の火種6を累計獲得へ計上 / 27: 好感度名簿と既知キャラの初期♥1 / 26: キャラID改名（IDREN01）の旧セーブ付け替え / 25: 盤のデンスパック制限から旧セーブの選択肢を保護 / 24: 凛想の味の話を第4回へ移し、旧セーブの不足分を補う / 23: 味の話を第4回へ移し、読了済みセーブの不足分を補う / 22: 周回（NG+）の周回数・周回ID・開始時能力・引き継ぎ選択 / 21: フレーバー熟練度・まかない在庫 / 20: 東京訪問の旅程と自由時間 / 19: ダブルアップルの受取を卓上台と同時に移す / 18: 第1章の大会開始資源 / 17: 第1章の敗北回数・今回限りの操作補助 / 16: 斧Barの旧保存利用許可 / 15: TRPG部活の設立・入部 / 14: TRPGの入荷・購入・卓の記録 / 13: サメちゃんのID統一 / 12: 当日休養・延期した夜の予定 / 11: チェキ等の記念品 / 10: C.STATIONでスロット導入 / 2: スロット・くじ・恋人 / 3: LIME の受信箱 / 4: グラム在庫・天気 / 5: 交流の記憶 / 6: 好感度の端数・LIME返信と予約 / 7: 恋人の端数・接客履歴 / 8: 隠し恋愛値・交友の締めくくり / 9: 通常1P・成長の端数を進捗率へ
+export const SCHEMA = 39; // 39: 店の自主練習用の記録を整理 / 38: 持続アイテムの残り回数 / 37: ガムとチャイの使用中の効果 / 36: サンプルレシピは手に入れた葉だけで決まる（RCE08）。発見・聞いた配合の記録（recipes・研究ノート・ヒントの印）を片付ける / 35: 葉っぱ耳の郵便猫をいばら姫の本へ（TSG38）。棚の本・買った本を付け替え / 34: 交流・思い出レシピの旧セーブ補完（restoreSocialRecipes は schema33 以前の保存へ一度だけ） / 33: ラムネの在庫 / 32: 炭は消耗品（COAL01）。持っていた炭を1種類につき1箱分の個数へ / 31: くじの無料券とくじ券を、どのくじにも使える1つのくじ券（1枚500円分）へ / 30: 廃止した路上イベントの保存記録を整理 / 29: TRPGの完了記録を本棚で閲覧 / 28: 初回の火種6を累計獲得へ計上 / 27: 好感度名簿と既知キャラの初期♥1 / 26: キャラID改名（IDREN01）の旧セーブ付け替え / 25: 盤のデンスパック制限から旧セーブの選択肢を保護 / 24: 凛想の味の話を第4回へ移し、旧セーブの不足分を補う / 23: 味の話を第4回へ移し、読了済みセーブの不足分を補う / 22: 周回（NG+）の周回数・周回ID・開始時能力・引き継ぎ選択 / 21: フレーバー熟練度・まかない在庫 / 20: 東京訪問の旅程と自由時間 / 19: ダブルアップルの受取を卓上台と同時に移す / 18: 第1章の大会開始資源 / 17: 第1章の敗北回数・今回限りの操作補助 / 16: 斧Barの旧保存利用許可 / 15: TRPG部活の設立・入部 / 14: TRPGの入荷・購入・卓の記録 / 13: サメちゃんのID統一 / 12: 当日休養・延期した夜の予定 / 11: チェキ等の記念品 / 10: C.STATIONでスロット導入 / 2: スロット・くじ・恋人 / 3: LIME の受信箱 / 4: グラム在庫・天気 / 5: 交流の記憶 / 6: 好感度の端数・LIME返信と予約 / 7: 恋人の端数・接客履歴 / 8: 隠し恋愛値・交友の締めくくり / 9: 通常1P・成長の端数を進捗率へ
 
 // 実際の任意交流で好感度を育てられる人物。占い・STATUS・初対面報酬で共用する。
 // ひよりは交流機会が少なくても対象に残す（Issue #2750）。
@@ -130,7 +130,6 @@ export function newState() {
     flavors: [], // 一度でも手に入れたフレーバー（図鑑的な記録）。使えるかどうかは flavorStock で決まる
     flavorMastery: {}, // 味の系統 -> 経験値（Lv.1〜5）
     flavorLessons: [], // 熟練度を受け取った会話
-    staffPractice: null, // その日のまかない使用量
     ramuneStock: {},           // 消費アイテムのID → 個数
     consumableEffects: {},     // 系統ごとに上乗せ率（％）と残り回数
     coalStock: { flat_charcoal: COAL_BOX_PIECES.flat_charcoal }, // 炭の在庫（個数・COAL01）。はじめはフラット炭1箱。家シーシャで3個、大会の立ち上げと調整で使う
@@ -338,7 +337,6 @@ export function migrateFlavorIds(s) {
   if (Array.isArray(s.flavors)) s.flavors = [...new Set(s.flavors.map(currentLeaf))];
   mergeLeafAmounts(s.flavorStock);
   mergeLeafAmounts(s.flavorMastery, true);
-  mergeLeafAmounts(s.staffPractice?.used);
   // 引きかけの旧箱は、景品の順とグラム数を保ったまま受け取る葉を変更する。
   for (const box of Object.values(s.kuji || {})) {
     if (!Array.isArray(box?.prizes)) continue;
@@ -668,6 +666,32 @@ function migrate(s) {
   s.flavorMastery = Object.fromEntries(Object.entries(record(s.flavorMastery))
     .filter(([id, xp]) => /^[a-z0-9_]+$/.test(id) && Number.isFinite(xp) && xp >= 0)
     .map(([id, xp]) => [id, Math.min(MASTERY_THRESHOLDS.at(-1), xp)]));
+  if (oldSchema < 39) {
+    // 店の自主練習だけを整理。試供品を含む手持ちの葉・既読・勤務日・獲得した熟練度は残す。
+    delete s.staffPractice;
+    delete s.visitedDay?.tonari_practice;
+    delete s.visitedDay?.tonari_strawberry;
+    const f = s.flags;
+    delete f._ch2_strawberry_sample_given;
+    delete f._ch2_strawberry_trial;
+    for (const key of Object.keys(f)) {
+      if (/^_mastery_practice_\d+:\d+_self$/.test(key)) delete f[key];
+    }
+    if (Array.isArray(f._craft_practice_runs)) {
+      f._craft_practice_runs = f._craft_practice_runs.filter(run => run?.kind !== "self");
+    }
+    // 前回の配合のキーは [章, 店の専用在庫を使用, 注文]。第2章の大会準備は支給に切り替える。
+    const previous = record(f._craft_last_preparation);
+    for (const key of Object.keys(previous)) {
+      if (/^\[\d+,true,"(?:self|strawberry_trial)"\]$/.test(key)) delete previous[key];
+    }
+    for (const order of ["early", "midcheck"]) {
+      const from = JSON.stringify([2, true, order]);
+      if (!Object.hasOwn(previous, from)) continue;
+      previous[JSON.stringify([2, false, order])] ??= previous[from];
+      delete previous[from];
+    }
+  }
   migrateFlavorIds(s);
   s.flavorLessons = Array.isArray(s.flavorLessons) ? [...new Set(s.flavorLessons.filter(x => typeof x === "string"))] : [];
   // アダムのダブルアップルの話は第3回から第4回へ移した（#1466）。第3回で受け取った旧セーブに第4回で二重付与しない。
@@ -690,9 +714,6 @@ function migrate(s) {
       metadata: { flavor_lesson: { rose: 1, lychee: 1, blueberry: 1 } },
     }, {}, { growth: false });
   }
-  if (!s.staffPractice || typeof s.staffPractice.day !== "string") s.staffPractice = null;
-  else s.staffPractice.used = Object.fromEntries(Object.entries(record(s.staffPractice.used))
-    .filter(([, g]) => Number.isFinite(g) && g >= 0).map(([id, g]) => [id, Math.min(6, g)]));
   if (oldSchema < 21 && s.chapter === 1 && s.phase === "tournament") s.flags._legacy_mint_tournament = true;
   // スキーマ22。周回（NG+）の土台。既存セーブはすべて1周目で、既存の値は変えない。
   // cycleId は欠けているときだけ発行する（移行を冪等に保ち、再読込でIDが揺れないようにする）。

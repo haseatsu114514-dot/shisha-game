@@ -851,7 +851,8 @@
           "speaker": "master_hookah",
           "text": "字は、そのうち追いつく",
           "face": "smile"
-        }
+        },
+        {"type": "remember", "memory_id": "master_hookah_cup"}
       ]
     },
     {
@@ -1089,7 +1090,8 @@
           "speaker": "",
           "text": "帰り際、王煙楼は店の入口まで出てきて、小さく手を上げた。",
           "face": ""
-        }
+        },
+        {"type": "remember", "memory_id": "master_hookah_bird"}
       ],
       "branches": {
         "before_tournament": [

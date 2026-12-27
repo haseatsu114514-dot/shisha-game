@@ -49,9 +49,46 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
   }
 }
 
-// ---------------------------------------------------------------- A. SCHEMA 38 と後方互換
+// ---------------------------------------------------------------- A. SCHEMA 39 と後方互換
 {
-  assert.equal(SCHEMA, 38);
+  assert.equal(SCHEMA, 39);
+  // 第2章の準備も同じ在庫を使っていた。配合を支給用のキーへ移し、旧試作だけを片付ける。
+  for (const { key } of SAVE_SLOTS) {
+    const mix = { mint: 6, lemon: 6 };
+    const effects = { chai: { bonus: 20, remaining: 1 }, gum: { bonus: 10, remaining: 2 }, apple: { bonus: 50, remaining: 1 } };
+    const old = {
+      ...newState(), schema: 38, chapter: 2, day: 20, consumableEffects: effects,
+      staffPractice: { day: "2:20", used: { mint: 4 } }, flavorStock: { mint: 17 }, flavorMastery: { mint: 9 },
+      visitedDay: { tonari_practice: 20, tonari_strawberry: 19, tonari_baito: 20 },
+      flags: {
+        _ch2_read_ch2_strawberry_sample: true, _ch2_strawberry_sample_given: true, _ch2_strawberry_trial: "hot",
+        "_mastery_practice_2:20_self": true, "_mastery_practice_2:20_early": true,
+        _craft_practice_runs: [{ kind: "early", mix }, { kind: "self", mix }],
+        _craft_last_preparation: {
+          '[1,true,"self"]': { mix }, '[2,true,"strawberry_trial"]': { mix },
+          '[2,true,"early"]': { mix }, '[2,true,"midcheck"]': { mix }, '[2,false,"rehearsal"]': { mix },
+        },
+      },
+    };
+    localStorage.setItem(key, JSON.stringify(old));
+    const upgraded = loadFromSlot(key);
+    assert.equal(upgraded.schema, SCHEMA);
+    assert(core.saveToSlot(key));
+    const restored = loadFromSlot(key);
+    assert.deepEqual(restored.consumableEffects, effects);
+    assert.deepEqual(restored.visitedDay, { tonari_baito: 20 });
+    assert(!("staffPractice" in restored));
+    assert.equal(restored.flavorStock.mint, 17);
+    assert.equal(restored.flavorMastery.mint, 9);
+    assert.equal(restored.flags._ch2_read_ch2_strawberry_sample, true);
+    assert.equal(restored.flags["_mastery_practice_2:20_early"], true);
+    for (const flag of ["_ch2_strawberry_sample_given", "_ch2_strawberry_trial", "_mastery_practice_2:20_self"])
+      assert(!(flag in restored.flags));
+    assert.deepEqual(restored.flags._craft_practice_runs, [{ kind: "early", mix }]);
+    assert.deepEqual(restored.flags._craft_last_preparation, {
+      '[2,false,"early"]': { mix }, '[2,false,"midcheck"]': { mix }, '[2,false,"rehearsal"]': { mix },
+    });
+  }
   const oldBag = { ...newState(), schema: 36, ramuneStock: { sugoi_ramune: 2 } };
   delete oldBag.consumableEffects;
   localStorage.setItem(SAVE_KEY, JSON.stringify(oldBag));
@@ -160,7 +197,8 @@ const copy = (v) => JSON.parse(JSON.stringify(v));
     assert.equal(s.chapter, 2);
     assert.equal(s.day, 5);
     const original = legacy();
-    for (const k of ["tokyoVisits", "flavorMastery", "flavorLessons", "flavorStock", "staffPractice"]) {
+    assert(!("staffPractice" in s));
+    for (const k of ["tokyoVisits", "flavorMastery", "flavorLessons", "flavorStock"]) {
       assert.deepEqual(s[k], original[k], `schema 21 の ${k} を保持する`);
     }
   };

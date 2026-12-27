@@ -12,7 +12,6 @@ const STILLS = [
   ["cg_ch1_tsumugi_heart_art", "ch1", "応募する絵", "ch1_main", "ch1_tsumugi_sketch"],
   ["cg_minto_cheki", "ch1", "みんととのツーショット", "ch1_events", "interaction_minto_noon_01"],
   ["cg_minto_casual", "ch1", "私服のみんと", "ch1_events", "outing_minto_1"],
-  ["cg_ch1_tournament_battle", "ch1", "地元大会の一台", "ch1_tournament", "ch1_tournament_match"],
   ["cg_ch1_sui_smile", "ch1", "会長の小さな笑み", "ch1_tournament", "ch1_tournament_reveal"],
   ["cg_ch2_kanzaki_id_check", "ch2", "神崎煙草店の年齢確認", "ch2_deliveries", "remake_ch2_delivery_kumicho"],
   ["cg_ch2_sofa_wet_cloth", "ch2", "焦げ跡と濡れ布", "ch2_main", "ch2_sofa_burn"],

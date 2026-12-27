@@ -4164,21 +4164,6 @@
       ]
     },
     {
-      "dialogue_id": "remake_staff_practice",
-      "lines": [
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "余ってるフレーバーなら、まかないで練習に使っていいぞ。今日の分だけな"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "ほかに試したい味があるなら、自分の葉も混ぜてみろ。使った分は減るからな"
-        }
-      ]
-    },
-    {
       "dialogue_id": "remake_first_brew_care_intro",
       "metadata": {
         "bg": "res://assets/backgrounds/bg_tonari_inside.png"

@@ -1,3 +1,4 @@
+import { runTournamentEve } from "./tournament-eve.js";
 import { shareCatSouvenir } from "../daily/tetsuko-souvenirs.js";
 // 第3章・東京到着から全国大会前夜までを、場面単位で保存する。
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
@@ -503,6 +504,7 @@ async function renderStage(owner) {
         await renderStage(owner);
         return;
       }
+      if (scene.id === "ch3_tournament_eve" && !await runTournamentEve()) return;
       if (!completeChapterThreeScene(state, scene.id)) return;
       save();
       await renderStage(owner);

@@ -124,7 +124,10 @@
   background: #173c47; border: 2px solid #ffe2a0; box-shadow: 0 0 0 2px #673d1f,0 0 0 3px #e8c68688, 1px 5px 8px #0008;
 }
 .portrait img { position: absolute; width: 222%; top: -14%; left: -62%; max-width: none; }
-.portrait-hajime img { width: 280%; left: -56%; top: -78%; }
+.portrait-hajime img { width: 130%; left: -16%; top: -1%; }
+.jewel[data-art="hajime"] .painting, .cut-hajime {
+  background: radial-gradient(ellipse at 48% 48%, #56aca3, #17455a 62%, #07131f);
+}
 .portrait-minto img { top: -63%; left: -95%; width: 238%; }
 .portrait-adam img { top: -9%; }
 .portrait-naru img { top: 0%; left: -51%; width: 177%; }

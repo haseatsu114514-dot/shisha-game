@@ -2350,6 +2350,7 @@
           "text": "君が来る日は、一つだけ、消すのを遅くする。組織の秘密、ってことで",
           "face": "smile"
         },
+        {"type": "remember", "memory_id": "ayatori_light"},
         {
           "type": "apply",
           "affinity": {
@@ -2478,6 +2479,7 @@
           "text": "君が『違う』って返してくれるうちは、僕の嘘は、笑える方のままだ",
           "duck": true
         },
+        {"type": "remember", "memory_id": "ayatori_answer"},
         {
           "type": "apply",
           "affinity": {
@@ -2827,6 +2829,7 @@
           "text": "次から、空の席の秒数は回さない。人が座ってから、置く",
           "face": "serious"
         },
+        {"type": "remember", "memory_id": "steve_seat"},
         {
           "type": "apply",
           "affinity": {
@@ -2997,6 +3000,7 @@
           "face": "smile",
           "text": "オーケー。鳴るまで、蓋は開けるなよ"
         },
+        {"type": "remember", "memory_id": "steve_lid"},
         {
           "type": "apply",
           "affinity": {

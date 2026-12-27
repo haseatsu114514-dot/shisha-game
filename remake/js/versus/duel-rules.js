@@ -1,4 +1,4 @@
-// 水煙VSの一台勝負。CPU戦と合言葉の部屋で同じ審査を行う。進行・抽選・端末の保存には触れない。
+// 水煙VSの対戦モード。CPU戦と合言葉の部屋で同じ審査を行う。進行・抽選・端末の保存には触れない。
 import { DRAW_LEVELS, drawCenter, drawLabel, drawTarget, onDrawScale } from "../core/judge-preferences.js";
 import { EQUIPMENT_STYLES } from "../craft/equipment-style.js";
 import { appraise, favoriteTaste, FLAVORS, LEAF_TASTES, MIX_LIMIT } from "./rules.js";

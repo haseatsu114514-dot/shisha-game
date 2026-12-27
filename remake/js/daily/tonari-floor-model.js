@@ -4,7 +4,7 @@
 //
 // 卓の流れ: empty →（来店・自動で着席）→ order（注文待ち。約10.5秒で怒って帰る）→ prep（仕込み。同時に2台まで）
 //   →（自動で提供）→ enjoy（滞在。炭の調整・客からの頼み・追加ドリンク）→ bill（お会計待ち）→ cool（片付け）→ empty
-//   客は気分（フルーティ／スイート／刺激系／リラックス）を言うだけ。並んでいるミックス（手札）から、合う一台を選んで出す。
+//   客は気分（フルーティ／スイート／刺激／リラックス）を言うだけ。並んでいるミックス（手札）から、合う一台を選んで出す。
 //   炭は、頼まれなくても自分から調整に行く（炭の残りが少なくなったら）。放っておくと、汎用の客から頼まれる。
 //   滞在が終わる時、居心地の良い客は自分からおかわり（トップ替え）を頼むことがある。おかわりも、客が吸いたい気分を言い、並んだミックスから選んで出す。
 import {
@@ -80,7 +80,7 @@ export const mixFlavorParts = (id) => (MIXES[id]?.flavors || []).map((f) => [...
 /** 名前のあとに、使ったフレーバーを（）で添えた書き方。例: カフェモカ（コーヒー・チョコレート）。1種の物は名前だけ（ダブルアップル単）。 */
 export const mixFullName = (id) => (mixIsSingle(id) ? mixName(id) : `${mixName(id)}（${mixFlavorNames(id).join("・")}）`);
 
-// 夏の一般客の「刺激系」には、ミントやアイスが脇役の一台も◎。同じ刺激系でもスパイスだけなら通常どおり。
+// 夏の一般客の「刺激」には、ミントやアイスが脇役の一台も◎。同じ刺激でもスパイスだけなら通常どおり。
 const COOLING = new Set(["mint", "cool_mint", "blueberry_mint", "peppermint_shake", "nightside_blast_mint", "ice_grape", "ice_lemon", "frozen_citrus"]);
 const bestMatch = (mix, wish, cooling) => mix.main === wish || (cooling && wish === "fresh" && mix.flavors.some(f => COOLING.has(f)));
 /**

@@ -1741,7 +1741,7 @@ export class FloorScene {
     return `${this.wishesHtml()}
       ${this.climateHtml()}
       <dl class="fl-help-steps">
-        <div><dt>注文</dt><dd>卓を押してミックスを選ぶ。<br>${this.s.climate?.season === "summer" ? "夏の刺激系はミントやアイスも◎。" : "大きな印と気分が合えば◎。"}</dd></div>
+        <div><dt>注文</dt><dd>卓を押してミックスを選ぶ。<br>${this.s.climate?.season === "summer" ? "夏の「刺激」はミントやアイスも◎。" : "大きな印と気分が合えば◎。"}</dd></div>
         <div><dt>リロード</dt><dd>合う札がなければ引き直す。<br>${seconds(floorVenueShuffleTime(this.s))}秒間は提供できない。</dd></div>
         <div><dt>頼み</dt><dd>呼ばれた卓を押し、ひと言や<br>しぐさに合う接客を選ぶ。</dd></div>
         <div><dt>炭・会計</dt><dd>「整える」「会計」が出たら、<br>その卓を押すだけ。</dd></div>

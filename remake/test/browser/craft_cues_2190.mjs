@@ -35,7 +35,7 @@ await suite("craft-cues-2190", async check => {
         [{ mode: "rehearsal", practiceKind: "rehearsal" }, ["REHEARSAL", "大会前のリハーサル"]],
         [{ mode: "rehearsal", practiceKind: "practice" }, ["PRACTICE", "一台を作る練習"]],
         [{ mode: "tutorial", practiceKind: "early" }, ["LESSON", "レッスン"]],
-        [{ mode: "rehearsal", practiceKind: "practice", eventTitle: "PRACTICE", eventNote: "まかないで練習" }, ["PRACTICE", "まかないで練習"]],
+        [{ mode: "rehearsal", practiceKind: "practice", eventTitle: "PRACTICE", eventNote: "宿での試作" }, ["PRACTICE", "宿での試作"]],
         [{ mode: "rehearsal", practiceKind: "midcheck", retryAssist: true }, ["PRACTICE", "今回のみイージー"]],
         [{ mode: "tournament" }, ["SMOKE CROWN CUP", "大会"]],
       ]) {

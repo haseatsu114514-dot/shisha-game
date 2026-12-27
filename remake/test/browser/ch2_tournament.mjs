@@ -22,7 +22,10 @@ async function seed(page, { known = false, stage = '', auto = 'good', progress =
       keepsakes:['qa_memory'],relationshipMemories:['tsumugi_creature'] });
     // 予告1の自動再生は chapter_preview.mjs が専任で検証する。ここでは既読にして大会本体に集中する。
     s.flags = { _elapsed_calendar:true,_ch1_cleared:true,_ch2_day1:{startDay:15,stage:'complete'},_ch2_eve_done:true,_ch2_taste_distant:true,_ch2_preview_seen:true };
-    if(opts.strawberryTrial)s.flags._ch2_strawberry_trial=opts.strawberryTrial;
+    if(opts.strawberryTrial) {
+      s.schema=38;
+      s.flags._ch2_strawberry_trial=opts.strawberryTrial;
+    }
     s.stats={technique:42,sense:42,guts:42,charm:42,insight:42};
     s.inbox=[{id:'qa_old',originId:'qa_old',day:20,read:true,done:true,replyState:'none',log:[{text:'大切な約束'}],msg:{sender:'minto',type:'message',messages:['また会おうね']}}];
     s.tournament.lastRank=1; s.tournament.lastTotal=88;
@@ -31,6 +34,7 @@ async function seed(page, { known = false, stage = '', auto = 'good', progress =
     if(opts.stage) (await import('./js/chapters/ch2-tournament-state.js')).tournamentProgress(s).stage=opts.stage;
     if(opts.progress) Object.assign((await import('./js/chapters/ch2-tournament-state.js')).tournamentProgress(s),opts.progress);
     Object.assign(core.config,{textSpeed:4,bgmVolume:0,seVolume:0,voiceBlip:false});core.saveConfig();core.save();
+    if(opts.strawberryTrial && !core.load()) throw Error('旧保存の読込に失敗');
     const vn=await import('./js/vn/engine.js'); (await import('./js/chapters/ch1.js')).setupHooks();
     vn.vnTest.turbo=true; vn.vnTest.choose=()=>0;
     window.__texts=[];window.__trace=[];
@@ -245,21 +249,18 @@ async function seedChapterThreeMeeting(page,sceneId,known=[]) {
 await suite('ch2-tournament',async check=>{
   check = onlyPart(check);
   for (const result of [null, 'hot']) await check(`strawberry-stations-${result ?? 'old'}`, async page => {
-    // Save fixture at the stations boundary. Earlier practice itself is covered
-    // by the unit suite; here the add-on is read in the real tournament runner.
+    // 旧版で苺を試作済みでも同じ台詞で進み、再読込後は作業台の場面を繰り返さない。
     await seed(page, { known: true, stage: 'stations', strawberryTrial: result });
     await page.locator(t('craft-start')).waitFor();
     const before = await get(page);
     const trace = await page.evaluate(() => ({ lines: window.__texts.join('\n'), ids: window.__trace }));
     assert.equal(trace.ids.filter(id => id === 'ch2_tournament_stations').length, 1);
     assert.match(trace.lines, /舌は当てにならない/);
-    if (result) assert.match(trace.lines, /青臭さ/);
-    else {
-      assert.match(trace.lines, /同じ速さで作らなくていい/);
-      assert.doesNotMatch(trace.lines, /青臭さ|炭は急がない|足りねえのは別だ/);
-    }
+    assert.match(trace.lines, /同じ速さで作らなくていい/);
+    assert.doesNotMatch(trace.lines, /青臭さ|炭は急がない|足りねえのは別だ/);
     assert.deepEqual([before.money, before.stamina, before.day, before.slot], [23456, 100, 28, 0]);
     assert.equal(before.flags._ch2_tournament.voted, 0);
+    assert.equal(before.flags._ch2_strawberry_trial, undefined);
     await page.reload();
     // 読み込む前に記録の仕掛けを置く（つづきからで読み込んだ直後の場面も記録する）。
     await page.locator(dt('title-continue')).waitFor();
@@ -274,8 +275,8 @@ await suite('ch2-tournament',async check=>{
     assert(!await page.evaluate(() => window.__afterReloadScenes.includes('ch2_tournament_stations')));
     const after = await get(page);
     assert.deepEqual(after.flags._ch2_tournament.votes, before.flags._ch2_tournament.votes);
-    assert.deepEqual([after.money, after.stamina, after.flags._ch2_strawberry_trial],
-      [before.money, before.stamina, before.flags._ch2_strawberry_trial]);
+    assert.deepEqual([after.money, after.stamina], [before.money, before.stamina]);
+    assert.equal(after.flags._ch2_strawberry_trial, undefined);
   }, { reducedMotion: 'reduce' });
 
   // #1922: 本番CONTINUEのMENUからのLOAD失敗で、旧画面の寿命を失わない。
@@ -1023,7 +1024,8 @@ await suite('ch2-tournament',async check=>{
       scene.id === 'ch3_mukai_intro' ? [scene.id, 'ch3_delivery_offer', 'ch3_delivery_ayatori',
         'ch3_delivery_steve', 'ch3_delivery_volk', 'ch3_delivery_return']
         : scene.id === 'ch3_ayatori_mukai_visit' ? [scene.id, 'ch3_ayatori_mukai_served']
-        // 大会前夜の本編からは参拝へ強制移動しない。
+        // 大会前夜の本編からは参拝へ強制移動しない。最後に過ごし方を選ぶ（この検査は先頭の手順確認）。
+        : scene.id === 'ch3_tournament_eve' ? [scene.id, 'ch3_night_plan', 'ch3_night_review']
         : [scene.id]));
     for (const who of ['ayatori', 'steve', 'volk']) assert.equal(s.flags[`_ch3_delivery_${who}`], true);
     assert.equal(await page.getByText(/全国大会・優勝|第三章・完/).count(),0,'The introduction cannot award a national win');

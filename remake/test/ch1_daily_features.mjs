@@ -34,8 +34,6 @@ const ports = {
   readyLessons: () => [],
   on: () => () => {},
   callingSalesBonus: () => 0, growthFloorPerks: () => null, // 盤の店番のスキル（売り上手など）は無しで検査する
-  // #2213 B04: シフト上がりのメニューにまかない練習（今日の葉の表示）が並ぶ
-  staffFlavors: () => [], staffStock: () => 0,
 };
 const ctx = vm.createContext({ console, queueMicrotask, AbortController });
 const actual = new Set(['core/shift-pay.js', 'core/chapter-features.js', 'core/stat-step-tables.js', 'daily/home-rig.js', 'core/home-rig-pick.js', 'core/rules.js', 'daily/tonari.js', 'daily/tsumugi-schedule.js', 'core/tool-skins.js', 'core/bond-after.js', 'core/chapter-data.js']);
