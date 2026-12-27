@@ -2,17 +2,18 @@
 import { el } from "../core/util.js";
 import { imgFileUrl } from "../core/img-file.js";
 
+// 顔と髪飾りが左上の口数表示に隠れないよう、吸い出し枠内の中心と幅を百分率で指定。
 const poses = {
-  naru:        { mouth: [357, 231], eyes: [48, 24] },
-  ageha:       { mouth: [353, 266], eyes: [49, 31] },
-  adam:        { mouth: [348, 256], eyes: [50, 26] },
-  minto:       { mouth: [361, 280], eyes: [50, 31] },
-  dr_charcoal: { mouth: [367, 235], eyes: [48, 27] },
+  naru:        { mouth: [355, 219], eyes: [48, 24], pullX: 56 },
+  ageha:       { mouth: [355, 280], eyes: [49, 31], pullX: 57, pullWidth: 90 },
+  adam:        { mouth: [372, 246], eyes: [50, 26], pullX: 53 },
+  minto:       { mouth: [340, 280], eyes: [50, 31], pullX: 58 },
+  dr_charcoal: { mouth: [299, 241], eyes: [48, 27], pullX: 62.5 },
 };
 
 export function makerPoses({ id, intro }) {
   if (!Object.hasOwn(poses, id)) return null;
-  const { mouth, eyes } = poses[id];
+  const { mouth, eyes, pullX, pullWidth = 95 } = poses[id];
   const portrait = imgFileUrl(`ui/versus/poses/${id}-steam.webp`);
   const atlas = imgFileUrl(`ui/versus/poses/${id}.webp`);
   function frame(action, style) {
@@ -22,16 +23,16 @@ export function makerPoses({ id, intro }) {
     return sheet;
   }
   // 縦画面の吸い出し枠は798×1200。正方形の絵に合わせて煙の起点を移動。
-  const x = 53, y = 3.5, width = 95;
+  const pullY = 3.5;
   return {
     urls: { heat: [atlas], pull: [atlas], steam: [portrait] },
     heat: () => frame("heat"),
     pull: () => el("div.vd-pull-player.vd-breath", { dataset: { character: id } }, [
-      frame("pull", { left: `${x}%`, top: `${y}%`, width: `${width}%` }),
+      frame("pull", { left: `${pullX}%`, top: `${pullY}%`, width: `${pullWidth}%` }),
     ]),
     mouth: {
-      left: `${x + (mouth[0] / 724 - .5) * width}%`,
-      top: `${y + mouth[1] / 724 * width * 798 / 1200}%`,
+      left: `${pullX + (mouth[0] / 724 - .5) * pullWidth}%`,
+      top: `${pullY + mouth[1] / 724 * pullWidth * 798 / 1200}%`,
     },
     steam(closeup = false) {
       const img = el(closeup ? "img.vd-calm.vd-mood" : "img.vd-calm", {

@@ -5,6 +5,7 @@ import { balanceParts } from "./duel-panel.js";
 import { feelMark, judgeDialog, openBalanceSheet } from "./judges.js";
 import { kitArt } from "./equipment.js";
 import { characterCrest } from "../vn/intro-graphic.js";
+import { portraitStillUrl } from "../looks/vertical/stills.js";
 import { flavorPackageArt } from "../daily/shop-product-art.js";
 import { fighterArt } from "./cast.js";
 import { victoryMark } from "./victory-mark.js";
@@ -290,12 +291,20 @@ function scorecard(series) {
     }));
 }
 
-// 自分で選んだ店主の一枚絵。店主が負けた時はストーリーの撃破絵を使う。
+// 勝った選手には本編の縦スチル。引き分けは予告の絵、敗北はストーリーの撃破絵。
+const victoryStills = {
+  naru: "cg_naru_last_chance",
+  ageha: "cg_bond_ageha",
+  adam: "cg_bond_adam",
+  minto: "cg_minto_cheki",
+  [FINAL.id]: "cg_ch5_shisha_9000",
+};
+
 // 大きな画像は「スチル」を開いた時だけ読み、未着でも開票と再戦は待たせない。
-function stillButton(character, lost, sound) {
-  const source = lost ? `img/ui/versus/victory/${character}.webp`
-    : character === FINAL.id ? "img/cgs/portrait/cg_ch5_shisha_9000.webp"
-    : `img/ui/versus/reel/${character}.webp`;
+function stillButton(character, outcome, sound) {
+  const source = outcome === "loss" ? `img/ui/versus/victory/${character}.webp`
+    : outcome === "draw" && character !== FINAL.id ? `img/ui/versus/reel/${character}.webp`
+    : portraitStillUrl(victoryStills[character]);
   const name = names[character];
   const trigger = el("button.sv-dr-still", {
     type: "button", "aria-haspopup": "dialog", "aria-label": name + "のスチルを見る",
@@ -469,13 +478,14 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     if (ready) ready.then(ok => {
       if (ok && screen.isConnected) portraits.forEach((img, i) => faces[i].querySelector(".vd-fighter").replaceWith(img));
     });
-    title.replaceChildren(winner === null ? "引き分け" : winner === side ? victoryMark(swept ? "完全勝利" : "勝利") : "敗北");
-    title.classList.add("is-done", winner === null ? "is-draw" : winner === side ? "is-win" : "is-loss");
+    const outcome = winner === null ? "draw" : winner === side ? "win" : "loss";
+    title.replaceChildren(outcome === "draw" ? "引き分け" : outcome === "win" ? victoryMark(swept ? "完全勝利" : "勝利") : "敗北");
+    title.classList.add("is-done", "is-" + outcome);
     skip.hidden = true;
     stamps.finish(result);
     const character = players[side].character;
     if (character === FINAL.id || RIVALS.some(r => r.id === character)) {
-      faces[side].querySelector(".sv-dr-face").append(stillButton(character, winner !== null && winner !== side, sound));
+      faces[side].querySelector(".sv-dr-face").append(stillButton(character, outcome, sound));
     }
     // 開票中や未提供のときは内訳を開かない。
     const { marks } = votes[1];
