@@ -9,7 +9,7 @@ import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { characterCrest, graphicIntro } from "../vn/intro-graphic.js";
 import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { judgesButton } from "./judges-button.js";
-import { castArt } from "./cast.js";
+import { castArt, castName } from "./cast.js";
 import { victoryMark } from "./victory-mark.js";
 import { FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, level, levelGain,
   nextOpponent, completeMatch, lossCount, SSS_SCORE } from "./rules.js";
@@ -213,7 +213,8 @@ let chatterTimer;
 function show(...nodes) {
   clearInterval(chatterTimer);
   root.replaceChildren(...nodes);
-  root.hidden = false;
+  // 対戦開始では選択・待機画面を片付けて、本編の舞台へ渡す。
+  root.hidden = nodes.length === 0;
 }
 
 function card(rival, select) {
@@ -434,27 +435,27 @@ function entrance(rival) {
   const card = root.querySelector(final ? ".sv-final" : `.sv-rival[data-rival="${rival.id}"]`)?.getBoundingClientRect();
   const page = root.getBoundingClientRect();
   const from = card && [card.top - page.top, page.right - card.right, page.bottom - card.bottom, card.left - page.left];
-  let order = 0;
-  const lines = final ? ["チャコール", "博士"] : [rival.name];
+  const crest = characterCrest(rival.id);
   const boss = castArt(rival.id, ".sv-boss");
   const stage = el("button.sv-stage", {
     type: "button", dataset: { rival: rival.id },
     style: {
       "--scene": `url("${new URL(poster.background, document.baseURI)}")`,
+      "--seal": `url("${new URL(crest, document.baseURI)}")`,
       "--from": from ? from.map((v, i) => Math.max(0, v) * 100 / (i % 2 ? page.width : page.height) + "%").join(" ") : "50% 0",
     },
     "aria-label": rival.shop + "　" + rival.title + "　" + rival.name + "　演出をとばす",
   }, [
     el("span.sv-rush"),
-    el("img.sv-crest", { src: characterCrest(rival.id), alt: "" }),
+    el("img.sv-crest", { src: crest, alt: "" }),
     el("span.sv-tape", Array.from({ length: 8 }, () => el("i", rival.shop))),
     boss,
-    el("span.sv-floor"),
-    el("span.sv-vapor"),
+    el("span.sv-floor", [
+      el("strong.sv-alias", rival.title),
+      castName(rival.id, rival.name),
+      el("small", rival.shop),
+    ]),
     el("span.sv-no", [el("small", final ? "FINAL" : "STAGE"), el("b", final ? "BOSS" : "0" + (progress.defeated.length + 1))]),
-    el("span.sv-name", lines.map(line => el("b", { style: { "--n": Math.max(2.4, line.length) } },
-      [...line].map(letter => el("i", { text: letter, dataset: { letter }, style: { "--i": order++ } }))))),
-    el("span.sv-alias", [el("small", rival.shop), el("strong", rival.title)]),
     el("span.sv-eyes", [
       el("span.sv-gaze", [castArt(rival.id, ".sv-eyes-art")]),
       el("i", rival.shop),

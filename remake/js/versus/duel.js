@@ -1,5 +1,6 @@
 // 対戦モードはタイトルから独立して出入りする。攻略の進行、経験値、時計には触れない。
 import { el } from "../core/util.js";
+import { playBattleVersus } from "../chapters/battle-versus.js";
 import { CRAFT_GRADES } from "../craft/rank-hud.js";
 import { state } from "../core/state.js";
 import { bgUrl, faceIconUrl } from "../core/data.js";
@@ -14,13 +15,13 @@ import { runVersusCraft } from "./craft.js";
 import { GENRES } from "../core/flavor-genres.js";
 import { compareEntries, makeCpuEntry, flavorEdge, MAX_FLAVOR_EDGE, SPECIALTIES } from "./duel-rules.js";
 import { nextSeries, scoreSeries, seriesWinner, startingSeries } from "./duel-series.js";
-import { matchScore, roundLabel, showDuelResult } from "./duel-result.js";
+import { matchScore, showDuelResult } from "./duel-result.js";
 import { drawSeat, withSeat } from "./duel-panel.js";
 import { createStamps } from "./duel-stamps.js";
 import { openRoom, savedRoom, validCode } from "./duel-room.js";
 
 const names = { hajime: "はじめ", ...Object.fromEntries([...RIVALS, FINAL].map(r => [r.id, r.name])) };
-const readyCaption = `葉${Object.keys(FLAVORS).length}種と機材3組は両者共通。`;
+const readyCaption = `1戦勝負　葉${Object.keys(FLAVORS).length}種と機材3組は共通。`;
 const skills = { easy: "やさしい", normal: "ふつう", hard: "強い" };
 const stages = { water: "水入れ", mix: "配合", pack: "詰め", holes: "穴あけ", heat: "炭焼き", timer: "蒸らし", steam: "雑念回避", pull: "吸い出し" };
 const parts = Object.keys(stages);
@@ -80,6 +81,11 @@ function makerTag(id, seat) {
   ]);
 }
 
+// 選手選択と通信対戦の待機画面で使う立ち絵。
+function duelArt(id, seat) {
+  return fighterArt(id, seat, id === "minto" ? "normal" : "serious");
+}
+
 function poster(players, { cpu = false, select, side, preview = false } = {}) {
   return el("div.vd-versus", [
     ...players.map((p, i) => {
@@ -88,7 +94,7 @@ function poster(players, { cpu = false, select, side, preview = false } = {}) {
         type: select && "button", "aria-pressed": select && String(i === side),
         onclick: select && (() => select(i)), dataset: { side: i, char: char ?? "" },
       }, [
-        el("span.vd-art", char ? [fighterArt(char, i)] : "？"),
+        el("span.vd-art", char ? [duelArt(char, i)] : "？"),
         el("b.vd-side", preview ? (i === side ? "あなた" : "相手") : [(i + 1) + "P", i === 1 && cpu ? " CPU" : "",
           i === side && (select ? " 選択中" : " あなた")]),
         p && (preview || select) ? styleTag(char) : nameTag(p),
@@ -475,24 +481,16 @@ async function make(ui, { players, rival, side, stamps }, room) {
 }
 
 async function match(ui, game, room) {
-  const { players, side, rival, series } = game;
-  ui.sound("enter");
-  const announcement = ["対戦開始", rival.shop];
-  if (series) announcement.push(roundLabel(series), ...series.wins.map((n, i) => (i + 1) + "P " + n + "勝"));
-  const splash = el("button.vd-splash", {
-    type: "button", "aria-label": announcement.join("　"),
-    class: series?.shops.length === 3 && "is-final",
-  }, [
-    el("img.vd-interior", { src: bgUrl(rival.bg), alt: "" }),
-    el("b", [el("img", { src: characterCrest(rival.id), alt: "" }), rival.shop]),
-    poster(players, { cpu: !room, side }),
-    series ? matchScore(series) : el("strong", "対戦開始"),
-  ]);
-  ui.show(splash);
-  await new Promise(resolve => {
-    const t = setTimeout(resolve, matchMedia("(prefers-reduced-motion: reduce)").matches ? 450 : 1500);
-    splash.onclick = () => { clearTimeout(t); resolve(); };
-  });
+  const { players, series } = game;
+  // 本編の白い幕と名前のコールは、両端末で同じ1P・2P順。会場の店主は選手とは限らない。
+  ui.show();
+  const score = series && matchScore(series);
+  if (score) document.body.append(score);
+  try {
+    await playBattleVersus(players.map(p => p.character));
+  } finally {
+    score?.remove();
+  }
   return make(ui, game, room);
 }
 
