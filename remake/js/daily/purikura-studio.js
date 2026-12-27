@@ -539,10 +539,12 @@ export function openPurikuraStudio({
         const edge = DOODLE_EDGES.find(e => e.id === pen.e);
         sampleInk.setAttribute("aria-label", [color.label, width.label, edge.label].join("・"));
       }
+      const item = doc.items[selected];
+      const stamp = tab === "stamp" && item?.t === "stamp" && availableStamps.find(st => st.id === item.id);
       tip.textContent = ({
         pen: erasing ? "消しゴムで線をなぞろう" : "指でらくがき！\n2本指で拡大・移動",
         text: "文字を置いたら、指で好きなところへ",
-        stamp: "コマ全体を見ながら\nスタンプを動かせるよ",
+        stamp: stamp ? `${stamp.label}\n指で動かせるよ` : "タップで貼って\n指で動かせるよ",
         bg: "上と下で違う背景にもできるよ",
         rig: photo.fourPanel ? "下の段にシーシャ台を飾ろう" : "下のコマにシーシャ台を飾ろう",
       })[tab];
@@ -616,7 +618,7 @@ export function openPurikuraStudio({
 
     let left = DOODLE_SECONDS;
     function tick() {
-      timer.replaceChildren(...(left ? [el("small", { text: "のこり" }), el("b", { text: String(left) }), "秒", el("small", { text: "自動延長あり" })] : ["延長サービス♡"]));
+      timer.replaceChildren(...(left ? [el("small", { text: "のこり" }), el("b", { text: String(left) }), "秒", el("small", { text: "無料で自動延長" })] : ["延長サービス♡"]));
       if (left === 10) sound("tick");
       if (!left) clearInterval(ticking);
     }
@@ -647,7 +649,7 @@ export function openPurikuraStudio({
       message.hidden = true;
       tabs.hidden = choosing;
       footer.replaceChildren(...buttons);
-      leave.textContent = next === "start" && autoLabel === "おまかせに戻す" ? "おまかせ" : autoLabel;
+      leave.textContent = next === "start" ? "おまかせ見本へ" : autoLabel;
       heading.textContent = label;
       heading.hidden = next === "preview" && !!(result?.items.length || result?.strokes.length || result?.rig);
       compare.hidden = !heading.hidden;

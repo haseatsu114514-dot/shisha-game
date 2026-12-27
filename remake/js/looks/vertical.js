@@ -284,6 +284,7 @@ function start() {
   }
 
   function affinityPlacement() {
+    if (document.querySelector(".reel-widget.setting-change")) return null;
     // 成長札はタブや装備の選択に重ねず、ゲームに戻った時に続きを見せる。
     const reward = affinity.rewardNext;
     // サンドボードの判定前に報酬で勝敗を明かさない。砂丘を下りた後に通知を再開する。

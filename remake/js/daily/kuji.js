@@ -609,7 +609,7 @@ function openKujiGuide({ g, box }) {
   }
   if (box.prizes.some(p => p.type === "stand")) {
     lines.push(paragraph("第1章の大会公式台がⅠ型。Ⅱ型は吸い出しと水入れのどちらかに特化し、Ⅲ型は両方を助ける。手に入れた型から自由に選べる。"));
-    lines.push(paragraph("台が当たると、その外観も手に入る。持ち物の「着せ替え」で好きな台にスキンを付けよう。性能は本体で決まる。"));
+    lines.push(paragraph("台が当たると、その外観も手に入る。「持ち物」→「シーシャ用品」→「着せ替え」で好きな台にスキンを付けよう。性能は本体で決まる。"));
   }
   if (g.extraB?.length) lines.push(paragraph(`最後の1玉を引くと、${DB.kuji.meta.refillDays}日後に新しい箱が届く。B賞の一部はそのたびに入れ替わる。`));
   const ramune = RAMUNE[g.firstSRamune];

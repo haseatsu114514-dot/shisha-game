@@ -1,5 +1,6 @@
 import { el } from "../core/util.js";
 import { STAMPS, MAX_TAPS, STAMP_WINDOW, validStamp } from "./stamps.js";
+import { playStampSound } from "./stamp-sound.js";
 
 const KEY = "suien_vs_stamp_mute";
 
@@ -18,6 +19,7 @@ function sticker(id, character) {
 export function createStamps(players, side, room) {
   let muted = false, disposed = false, voting = false, pending, hide, reaction;
   let lastTap = -Infinity, lastId, localCount = 0, taps = 0, windowStart = -Infinity;
+  let stopSound;
   let sent = 0, cleared = 0, shown = 0;
   const character = players[side].character;
   let last = -Infinity, phase = "start";
@@ -38,23 +40,104 @@ export function createStamps(players, side, room) {
     if (muted) {
       pending = null;
       clearTimeout(reaction);
-      if (bubble.dataset.owner === "other") bubble.replaceChildren();
+      if (bubble.dataset.owner === "other") {
+        stopSound?.();
+        bubble.replaceChildren();
+      }
     }
     try { localStorage.setItem(KEY, muted ? "1" : "0"); } catch { /* 保存不可 */ }
   };
   const grid = el("div.vd-stamp-grid");
   const close = el("button", { type: "button", text: "閉じる" });
+  const unset = el("button", { type: "button", text: "解除", onclick: () => select(null) });
+  const heading = el("strong"), hint = el("p");
   const sheet = el("dialog.vd-stamp-sheet", { "aria-label": "スタンプを選ぶ" }, [
-    el("header", [el("strong", "スタンプ"), mute, close]), grid,
-    el("p", room ? "送ったスタンプをタップで連打！" : "CPUに送信。表示中はタップで連打！"),
+    el("header", [heading, mute, unset, close]), grid, hint,
   ]);
   close.onclick = () => sheet.close();
-  sheet.onclick = e => { if (e.target === sheet) sheet.close(); };
-  trigger.onclick = () => {
-    if (!grid.childElementCount) for (const id of Object.keys(STAMPS[character])) {
-      grid.append(el("button", { type: "button", onclick: () => send(id) }, [sticker(id, character)]));
+  // 長押しの指を離すと背景に click が届く端末がある。背景で押し始めたときだけ閉じる。
+  let backdrop;
+  sheet.onpointerdown = e => { backdrop = e.target === sheet; };
+  sheet.onclick = e => { if (backdrop && e.target === sheet) sheet.close(); };
+  // 未設定なら従来通り選んで送信。長押しで一台の間だけ連打用の一枚を設定する。
+  const defaultIcon = [...trigger.childNodes];
+  let quick, choosing, press, hover, skipClick;
+  function select(id) {
+    quick = id;
+    if (id) {
+      trigger.replaceChildren(sticker(id, character).firstChild, el("b", "長押し"));
+      trigger.setAttribute("aria-label", STAMPS[character][id] + "を送る。長押しか下矢印で変更");
+    } else {
+      trigger.replaceChildren(...defaultIcon);
+      trigger.setAttribute("aria-label", "スタンプ");
     }
+    sheet.close();
+  }
+  function openPicker(change) {
+    if (disposed || document.hidden || sheet.open) return;
+    choosing = change;
+    backdrop = false;
+    heading.textContent = change ? "セット" : "スタンプ";
+    hint.textContent = change ? "選んでセット。次のタップで送信" : "選んで送信。スタンプボタン長押しでセット";
+    unset.hidden = !quick;
+    if (!grid.childElementCount) for (const id of Object.keys(STAMPS[character])) {
+      grid.append(el("button", { type: "button", value: id,
+        onclick: () => choosing ? select(id) : send(id) }, [sticker(id, character)]));
+    }
+    for (const item of grid.children) item.classList.toggle("is-set", item.value === quick);
     sheet.showModal();
+  }
+  function cancelHold() {
+    clearTimeout(press?.timer);
+    press = null;
+    hover?.classList.remove("is-hover");
+    hover = null;
+  }
+  trigger.oncontextmenu = e => e.preventDefault();
+  trigger.onpointerdown = e => {
+    if (e.button || !e.isPrimary || press) return;
+    skipClick = false;
+    trigger.setPointerCapture(e.pointerId);
+    press = { id: e.pointerId, x: e.clientX, y: e.clientY, timer: setTimeout(() => {
+      skipClick = true;
+      if (!trigger.hasPointerCapture(e.pointerId)) return cancelHold();
+      openPicker(true);
+      if (sheet.open) sheet.setPointerCapture(e.pointerId);
+    }, 450) };
+  };
+  trigger.onpointermove = e => {
+    if (press?.id === e.pointerId && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 14) {
+      skipClick = true;
+      cancelHold();
+    }
+  };
+  trigger.onpointerup = trigger.onpointercancel = e => {
+    if (press?.id === e.pointerId) cancelHold();
+  };
+  trigger.onlostpointercapture = e => {
+    if (press?.id === e.pointerId && !sheet.hasPointerCapture(e.pointerId)) cancelHold();
+  };
+  // 長押しから指を滑らせても選べる。その場で離した場合は一覧を残す。
+  sheet.onpointermove = e => {
+    if (press?.id !== e.pointerId) return;
+    hover?.classList.remove("is-hover");
+    hover = document.elementFromPoint(e.clientX, e.clientY)?.closest(".vd-stamp-grid button");
+    hover?.classList.add("is-hover");
+  };
+  sheet.onpointerup = e => {
+    if (press?.id !== e.pointerId) return;
+    const item = hover && document.elementFromPoint(e.clientX, e.clientY)?.closest(".vd-stamp-grid button");
+    cancelHold();
+    if (item) select(item.value);
+  };
+  sheet.onpointercancel = () => { if (press) { cancelHold(); sheet.close(); } };
+  trigger.onkeydown = e => {
+    if (e.key === "ArrowDown") { e.preventDefault(); openPicker(true); }
+  };
+  trigger.onclick = e => {
+    if (sheet.open || (skipClick && e.detail)) return;
+    if (quick) send(quick);
+    else openPicker(false);
   };
   const layer = el("div.vd-stamps", [trigger, bubble, sheet]);
   document.body.append(layer);
@@ -84,19 +167,26 @@ export function createStamps(players, side, room) {
     bubble.dataset.seat = seat;
     const label = own ? "自分" : room ? (seat + 1) + "P" : "CPU";
     const text = label + (count > 1 ? " ×" + count : "") + (own ? " ↻" : "");
+    let tag;
     // 連打中はタッチ対象を作り直さず、次の指が触れていても回数だけ更新する。
-    if (own && bubble.querySelector(".vd-repeat .vd-sticker")?.dataset.stamp === id) {
-      bubble.querySelector("small").textContent = text;
+    const repeating = own && bubble.querySelector(".vd-repeat .vd-sticker")?.dataset.stamp === id;
+    if (repeating) {
+      tag = bubble.querySelector("small");
+      tag.textContent = text;
     } else {
       const art = sticker(id, players[seat].character);
-      const tag = el("small", text);
+      tag = el("small", text);
       if (own) bubble.replaceChildren(el("button.vd-repeat", {
         type: "button", "aria-label": STAMPS[character][id] + "をもう一度送る",
         onclick: () => send(id),
       }, [tag, art]));
       else bubble.replaceChildren(tag, art);
     }
+    tag.dataset.compact = count > 1 ? "×" + count : own ? "自分" : "";
     hideAfter(own ? STAMP_WINDOW : 2100);
+    // 送信成功・相手の受信・CPUの返答で共通。まとめて届いた連打も表示1回につき1音。
+    stopSound?.();
+    stopSound = playStampSound(players[seat].character, id, repeating ? count - 1 : 0);
   }
   function cpu(id, probability, delay = 850) {
     if (room || muted || performance.now() - last < 15000 || Math.random() >= probability) return;
@@ -152,7 +242,11 @@ export function createStamps(players, side, room) {
     if (reply) cpu(reply, .55, 2100);
   }
   function clearTransient() {
+    cancelHold();
+    sheet.close();
     pending = null;
+    stopSound?.();
+    stopSound = null;
     clearTimeout(reaction);
     clearTimeout(hide);
     bubble.replaceChildren();
@@ -161,8 +255,13 @@ export function createStamps(players, side, room) {
   document.addEventListener("visibilitychange", clearTransient);
   const roomEnded = room?.ended;
   const stamps = {
-    attach(root) { if (!disposed) root.append(trigger); },
-    detach() { if (!disposed) layer.prepend(trigger); },
+    attach(root, live) {
+      if (disposed) return;
+      root.append(trigger);
+      // 友達対戦の制作中だけ顔の位置を借りる。工程とランクは残す。
+      if (live) live.append(bubble);
+    },
+    detach() { if (!disposed) layer.prepend(trigger, bubble); },
     step(step) {
       if (phase === step) return;
       phase = step;
@@ -172,7 +271,6 @@ export function createStamps(players, side, room) {
       phase = "vote";
       voting = true;
       clearTransient();
-      sheet.close();
     },
     finish(result) {
       voting = false;
@@ -188,8 +286,8 @@ export function createStamps(players, side, room) {
       room?.onStamp(null);
       document.removeEventListener("visibilitychange", clearTransient);
       clearTransient();
-      sheet.close();
       trigger.remove();
+      bubble.remove();
       layer.remove();
     },
   };

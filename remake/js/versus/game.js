@@ -14,7 +14,7 @@ import { showRivalBallots } from "../daily/rival-vote-show.js";
 import { voteBroadcast } from "./vote.js";
 import { judgePortrait, regularArt } from "./guests.js";
 import { bustOf } from "../craft/tournament-show.js";
-import { FLAVORS, shortFlavor, FINAL, RIVALS, judge, stats, assistLevel, steamStage } from "./rules.js";
+import { FLAVORS, shortFlavor, FINAL, RIVALS, judge, stats, steamStage } from "./rules.js";
 import { intro, meetCoach, beforeVote, outro } from "./story.js";
 import { chooseEquipment } from "./equipment.js";
 import { runVersusCraft } from "./craft.js";
@@ -55,7 +55,7 @@ export async function init(earlyAudio = null) {
   await setActive(true, { sceneModule });
 }
 
-// 結果で記録済みの経験値・補助をそのまま使う。VSの結果曲を流したまま選ぶ。
+// 結果で記録済みの経験値を引き継ぐ。VSの結果曲を流したまま選ぶ。
 export function continueMatch(rival, losses, retry, back) {
   const leave = next => { clearScreen(); next(); };
   showScreen("end", buildGameOver({
@@ -84,7 +84,7 @@ export async function fight(rival, progress, retry, sound, onPause) {
     if (first && !progress.clears) await meetCoach(rival);
     craft = await runVersusCraft({
       rival, judges, again: retry,
-      equipment, assistLevel: assistLevel(progress), stage: steamStage(progress),
+      equipment, stage: steamStage(progress),
       flavorIds: state.flavors, stats: stats(progress.xp), first: learning, retry: learning && !first,
       final: rival.id === FINAL.id,
     });

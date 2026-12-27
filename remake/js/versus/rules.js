@@ -2,7 +2,6 @@
 import { craftRankProgress } from "../craft/rank-hud.js";
 import { visitorOf } from "./guests.js";
 import { MOB_ART } from "../../previews/portrait-stage/mob-art.mjs";
-import { RETRY_ASSIST_MAX_LEVEL, retryAssistLevelFor } from "../craft/retry-assist-level.js";
 import { DRAW_LEVELS, WEIGHTS, judgeWeights, drawMiss } from "../core/judge-preferences.js";
 import { GENRES } from "../core/flavor-genres.js";
 
@@ -178,19 +177,11 @@ export const level = xp => Math.min(9, 1 + Math.floor(xp / 100));
 export const levelGain = xp => UPGRADES[(level(xp) - 2) % UPGRADES.length]?.[1] ?? "";
 
 const WIN_XP = 100, LOSS_XP = 60;
-// 補助はストーリーの一周単位。序盤は選び方を試せるようにし、最後の店では再挑戦が長引く前に強める。
-const STRONG_ASSIST = 3, FINAL_STRONG_ASSIST = 2;
 
 // 同じ周では各相手に一度だけ勝てる。勝利分を除けば以前の記録からも敗戦数を復元できる。
 export function lossCount(progress) {
   const lossXp = progress.xp - progress.defeated.length * WIN_XP;
   return lossXp / LOSS_XP;
-}
-
-export function assistLevel(progress) {
-  const losses = lossCount(progress);
-  const threshold = progress.defeated.length >= RIVALS.length ? FINAL_STRONG_ASSIST : STRONG_ASSIST;
-  return losses >= threshold ? RETRY_ASSIST_MAX_LEVEL : retryAssistLevelFor(losses);
 }
 
 export function stats(xp) {
@@ -208,11 +199,10 @@ export function nextOpponent({ defeated, challenger }, rivals = RIVALS) {
 
 // ストーリーの訪問順ごとの合格点。後半は蒸らしも難しくなるので、4店目の上げ幅は小さくする。
 const LINES = [69, 77, 83, 85];
-const FINAL_LINE = 94, FINAL_RETRY_LINE = 91;
+const FINAL_LINE = 94;
 function lineFor(rival, progress) {
-  if (rival.id !== FINAL.id) return LINES[Math.min(LINES.length - 1, progress.defeated.length)];
-  // 博士戦では周内3敗から、四人の好物と吸い感をそろえれば出来80点＋補助4点で届く。
-  return lossCount(progress) >= STRONG_ASSIST ? FINAL_RETRY_LINE : FINAL_LINE;
+  if (rival.id === FINAL.id) return FINAL_LINE;
+  return LINES[Math.min(LINES.length - 1, progress.defeated.length)];
 }
 
 // 蒸らしの雑念も、撃破した人数で一段ずつ激しくなる（craft/steam-patterns.js の STEAM_STAGES）。
@@ -256,7 +246,7 @@ function tasteShare(mix) {
 }
 
 /** 一人の採点。味の割合と好物の有無も返し、票のひとことを同じ中身から選ぶ。 */
-export function appraise(guest, { score, feel, resistance, mix, relief = 0 }) {
+export function appraise(guest, { score, feel, resistance, mix }) {
   const share = tasteShare(mix);
   const liked = Object.keys(share).reduce((sum, taste) => sum + share[taste] * preference(guest, taste), 0);
   const treat = treated(guest, mix), gift = treat && isGift(guest);
@@ -265,7 +255,7 @@ export function appraise(guest, { score, feel, resistance, mix, relief = 0 }) {
   const draw = gap === 0 && Number.isFinite(resistance) ? FEEL[0] - drawMiss(guest, resistance) : FEEL[gap];
   const taste = gift ? TASTE.best : Math.max(TASTE.worst, Math.min(TASTE.best, TASTE.slope * (liked - TASTE.even)));
   return {
-    share, treat, work: score + relief, feel: draw, taste,
+    share, treat, work: score, feel: draw, taste,
     feelLoss: (FEEL[0] - draw) * w.draw / w.tech,
     tasteLoss: (TASTE.best - taste) * w.taste / w.tech,
     bonus: treat ? treatOf(guest) : 0,
@@ -292,7 +282,7 @@ export function judge(rival, progress, craft) {
   const ballots = rival.judges.map((guest, i) => {
     const say = mood => guest[mood] ?? SHARED[mood]?.[i] ?? guest.win;
     if (failed) return { ...guest, winner: rival.id, line: say(failed), marks: [] };
-    const { work, feel, taste, feelLoss, tasteLoss, bonus, share, treat } = appraise(guest, { ...craft, score });
+    const { work, feel, taste, feelLoss, tasteLoss, bonus, share, treat } = appraise(guest, craft);
     const around = lively && !(treat && isGift(guest)) ? TREAT.around : 0;
     const value = work + FEEL[0] + TASTE.best + bonus + around - (feelLoss + tasteLoss);
     const winner = value >= need ? "hajime" : value > need - 3 ? null : rival.id;

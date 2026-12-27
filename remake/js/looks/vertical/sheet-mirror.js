@@ -452,7 +452,7 @@ export function createSheetMirror(shell) {
   function logNodes(model) {
     if (logs.has(model)) return logs.get(model);
     const part = (tag, kind, cls, value) => {
-      const node = el(tag, { class: cls, text: value == null || value === false ? null : clean(String(value)) });
+      const node = el(tag, { class: cls, text: value == null || value === false ? null : String(value) });
       node.dataset.kind = kind;
       return node;
     };

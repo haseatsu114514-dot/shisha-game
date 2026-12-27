@@ -964,6 +964,15 @@ function dayLabel(item) {
     ? chapterDay({ chapter: 2, day: item.day, flags: state.flags }) : item.day;
   return otherChapter ? `第${item.chapter}章 DAY ${day}` : `DAY ${day}`;
 }
+// 昼が物語で埋まった日に届いた誘いは、地図を開いた時点で返信できない。
+function invitationExpiryText(item) {
+  const note = missedInvitationNote(item);
+  if (!note || item.chapter !== 2 || item.msg.time_slot !== "noon") return note;
+  const day = item.day - state.flags?._ch2_day1?.startDay + 1;
+  if (day === 8 && state.flags._ch2_read_ch2_naru_lunch) return "この昼はKEMURIYAでの食事と重なり、返信できなかった";
+  if (day === 6 && state.flags._ch2_read_ch2_ent_clinic) return "この昼は耳鼻科と重なり、返信できなかった";
+  return note;
+}
 const isPastDay = (item) => {
   if (!item) return false;
   if (item.chapter != null && state.chapter != null && item.chapter !== state.chapter) return item.chapter < state.chapter;
@@ -1341,6 +1350,7 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
       if (!alive()) break;
     }
     if (!alive()) return; // 読み終える前に戻ったら、既読・報酬を付けない
+    if (m.id === "lime_naru_day5") ui.note(NARU_PHOTO_NOTE);
     if (!item.read && !(m.replies?.length) && m.type !== "invitation" && m.type !== "rumor" && isLover(m.sender)) {
       await prepareLoveAffinity([m.sender]);
       if (!alive()) return;
@@ -1355,7 +1365,7 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
   }
   if (!alive()) return;
   if (item.done) {
-    const missed = missedInvitationNote(item);
+    const missed = invitationExpiryText(item);
     if (missed) { ui.note(missed); return; }
     if (needsMissedReplyFallback(item)) { ui.note(MISSED_REPLY_NOTE); return; }
     for (const entry of item.log || []) {
@@ -1371,7 +1381,7 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
       item.done = true;
       item.result = "expired";
       item.replyState = "expired";
-      const note = missedInvitationNote(item);
+      const note = invitationExpiryText(item);
       item.log.push({ note });
       ui.note(note);
       return;
@@ -1398,6 +1408,8 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
       ? `${m.hint}。返事は今日の${deadline}` : m.hint;
     const hint = !forced && date ? `返事は今日の${deadline}。${anniversary ? "今日は記念日。都合が悪ければ別の日にしよう" : "断り続けるとすれ違いに。「別の日にしよう」なら安心"}`
       : st === "busy" ? null : first ? firstHint || `誘いに乗ると行動を${slots}回使う。返事は今日の${deadline}` : `${bondNote}返事は今日の${deadline}`;
+    const returnFare = m.accept_event === "__sumi_baito__" && st === "open" ? state.money - spendableMoney(state) : 0;
+    const travelNote = returnFare > 0 ? `受けると電車でtonariへ（帰りの切符代${yen(returnFare)}）。` : "";
     const pick = await ui.choose(
       [
         st === "busy"
@@ -1407,7 +1419,7 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
         ...(!forced ? [{ text: "あとで返事する（トーク一覧へ）", later: true }] : []),
         ...(date && !forced ? [{ text: "別の日にしよう", postpone: true }] : []),
       ],
-      conflicts ? `${hint}。承諾すると、ほかの誘い${conflicts}件は自動で断る` : hint,
+      conflicts ? `${travelNote}${hint}。承諾すると、ほかの誘い${conflicts}件は自動で断る` : travelNote ? travelNote + hint : hint,
     );
     if (!pick || !alive() || state !== session || item.done) return; // 返事をせずに抜けた（期限内ならまた返事できる）
     if (pick.later) { item.replyState = "waiting"; return "deferred"; }
@@ -1482,7 +1494,9 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
       ui.tip("雑談の返事は、届いた日のうちに。", "lime-tutorial-thread");
       state.flags._lime_opened = true;
     }
-    const r = await ui.choose(m.replies);
+    const hint = m.id === "lime_ageha_ch2_badday"
+      ? "雑談なので予約は入りません。会うなら柚ヶ谷のMELTY PUFFへ。" : null;
+    const r = await ui.choose(m.replies, hint);
     if (!r || !alive() || state !== session || item.done) return;
     const action = LIME_REPLY_ACTIONS.get(r.action);
     let detail = null;
@@ -1540,6 +1554,8 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
   item.replyState = m.replies?.length ? "replied" : "none";
 }
 
+const NARU_PHOTO_NOTE = "このトークに添付写真はありません。確認操作は不要です。";
+
 /** 既読ぶんを履歴として一気に描く（日付の区切りつき） */
 function drawHistory(items, ui) {
   // 同期的に描き切るため途中経過は描画されない。スクロールは最後の1回だけにまとめる。
@@ -1549,8 +1565,9 @@ function drawHistory(items, ui) {
       if (!lastItem || it.day !== lastItem.day || it.chapter !== lastItem.chapter) { ui.note(dayLabel(it), ".day"); lastItem = it; }
       if (!it.read) continue;
       for (const msg of it.msg.messages || []) drawMessage(ui, msg, msg?.me === true, accountOf(it), false);
+      if (it.msg.id === "lime_naru_day5") ui.note(NARU_PHOTO_NOTE);
       if (!it.done) continue;
-      const missed = missedInvitationNote(it);
+      const missed = invitationExpiryText(it);
       if (missed) { ui.note(missed); continue; }
       if (needsMissedReplyFallback(it)) { ui.note(MISSED_REPLY_NOTE); continue; }
       for (const l of it.log || []) {
@@ -1623,6 +1640,9 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
         ui.tip(`友だち${count}人｜まだトークはありません`, "lime-empty-friends");
         ui.tip("友だちはMENU → 人間関係で確認できます", "lime-empty-guide");
       } else ui.tip("まだトークはない");
+    }
+    if (senders.some(sender => thread(sender).some(pendingMaxHeartChat))) {
+      ui.tip("♥5・経験値の雑談は、読むか返信すると好感度の代わりに経験値が入ります。返信を選べる時は好感度が上がる返事が対象です。", "lime-exp-guide");
     }
     for (const sender of senders) {
       const items = thread(sender);

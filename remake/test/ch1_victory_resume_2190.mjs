@@ -7,6 +7,7 @@ import vm from "node:vm";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { paginate } from "../js/vn/text.js";
+import { yen } from "../js/core/util.js";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const copy = value => JSON.parse(JSON.stringify(value));
@@ -87,6 +88,7 @@ async function harness({ step = 0, paid = true, revealed = true, snapshot = null
     return { id: dialogue.dialogue_id, visited: [dialogue.dialogue_id] };
   };
   const ports = {
+    yen,
     CRAFT_STEPS: [], hooks: {}, emit() {}, recordGalleryProgress() {},
     // core/ui.js: resuming a save opens the comic loading screen for players before the chapter continues.
     withChapterLoading: async load => load(),
