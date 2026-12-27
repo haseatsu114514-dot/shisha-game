@@ -27,7 +27,7 @@ import { isLover, romanceRouteOpen } from "./romance.js";
 import { invitationReminderMessages } from "./invitations.js";
 import { VISIT_SEQ, storyCount, hasContact } from "./spots.js";
 import { hiyoriRoute, hiyoriStoriesDone, hiyoriFinaleReady } from "../core/hiyori-route.js";
-import { noorStoriesDone } from "../chapters/ch4-desert-progress.js";
+import { noorBoardLines, noorStoriesDone } from "../chapters/ch4-desert-progress.js";
 import { longlongStoriesDone } from "../chapters/ch4-longlong.js";
 import { DUBAI_BOND_FINALES, dubaiBondStoriesDone } from "../chapters/dubai-bonds.js";
 // #2090: 第2章の対峙（決裂・休業）以降か。spots.js の naruRiftActive と同じ条件（試験の依存を増やさないため写し）
@@ -397,7 +397,8 @@ export async function playFinale(id, { bg = null, deferSave = false, signal = nu
     return scene.branches?.[choice.next] || [];
   });
   const script = answer ? { ...scene, lines: resumeRows(scene.lines),
-    branches: Object.fromEntries(Object.entries(scene.branches || {}).map(([key, rows]) => [key, resumeRows(rows)])) } : dialogue;
+    branches: Object.fromEntries(Object.entries(scene.branches || {}).map(([key, rows]) => [key, resumeRows(rows)])) }
+    : id === "noor" ? { ...scene, lines: noorBoardLines(owner, scene.lines) } : dialogue;
   const result = await play(script, { ...(bg && !scene.metadata?.bg ? { bg } : {}), signal, growthScene: true });
   if (state !== owner || (!result || result.cancelled) || signal?.aborted) return false;
   const route = isLover(id) ? "lover" : romanceChosen(id) ? "romance" : "friend";

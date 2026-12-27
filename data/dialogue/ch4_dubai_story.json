@@ -53,7 +53,7 @@
         {
           "speaker": "pakki",
           "face": "evil",
-          "text": "審査員は三名。お名前は、当日のお楽しみですッ"
+          "text": "審査員は四名。お名前は、当日のお楽しみですッ"
         },
         {
           "speaker": "naru",
@@ -562,11 +562,13 @@
         {
           "speaker": "sumi",
           "face": "normal",
+          "cue": "sumi_bowl",
           "text": "ボウルは、奥の席のやつが洗ってった"
         },
         {
           "speaker": "hajime",
           "face": "surprise",
+          "cue": "sumi_bowl_reply",
           "text": "つむぎちゃんが？"
         },
         {
@@ -901,7 +903,7 @@
           "id": "ch4_press_run",
           "choices": [
             {
-              "text": "走らないと止める",
+              "text": "「走らないよ」と止める",
               "next": "run_no"
             },
             {

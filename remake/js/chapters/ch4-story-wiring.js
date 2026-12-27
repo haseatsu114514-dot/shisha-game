@@ -2,7 +2,32 @@
 // DOMを持たないアダプタ（#1895）。第3章の ch3-story-wiring.js に倣う。再生・保存・UIは ch4.js が担う。
 import { selectStoryEvening } from "../core/story-routes.js";
 import { overseasCompanion } from "../core/overseas-companion.js";
-import { chapterFourProgress } from "./ch4-progress.js";
+import { CH4_GUEST_ARRIVAL_SCENES, CH4_SUMI_CALL, chapterFourProgress } from "./ch4-progress.js";
+
+const GUEST_REPLIES = Object.freeze({
+  [CH4_GUEST_ARRIVAL_SCENES.kumicho]: "俺は今夜、前夜祭に行ってきます",
+  [CH4_GUEST_ARRIVAL_SCENES.kuraudo]: "じゃあ、そのコートが目印ですね",
+  [CH4_GUEST_ARRIVAL_SCENES.ayatori]: "じゃあ、俺は今夜の支度をしてきます",
+  [CH4_GUEST_ARRIVAL_SCENES.steve]: "前夜祭で、時間を忘れないようにします",
+  [CH4_GUEST_ARRIVAL_SCENES.volk]: "じゃあ、俺、ちょっと外に出てきます",
+});
+
+/** つむぎの同行と、前夜祭の予定を話した男の友人の到着は、どちらも既存の記録だけを見る。 */
+export function chapterFourVisitScript(source, value) {
+  const id = source.dialogue_id;
+  if (id === CH4_SUMI_CALL && overseasCompanion(value).companion === "tsumugi") {
+    return { ...source, lines: source.lines.map(line => {
+      if (line.cue === "sumi_bowl") return { ...line, text: "ボウルは、常連が洗ってった" };
+      if (line.cue === "sumi_bowl_reply") return { ...line, text: "うちのお客さんが？" };
+      return line;
+    }) };
+  }
+  if (!GUEST_REPLIES[id]) return source;
+  const { read } = chapterFourProgress(value);
+  if (!Object.values(CH4_GUEST_ARRIVAL_SCENES).some(other => other !== id && read[other] === true)) return source;
+  return { ...source, lines: source.lines.map(line =>
+    line.cue === "festival_plans" ? { ...line, text: GUEST_REPLIES[id] } : line) };
+}
 
 // loadDialogues が読む追加分（ファイル→場面ID）。第4章で再生しうる前夜デート（全員）と、重なった予定の保留。
 // 第3章のスティーブの茶化し（near_conflict）は第4章では選ばれないので読まない。

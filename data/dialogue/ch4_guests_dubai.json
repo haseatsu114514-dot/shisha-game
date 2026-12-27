@@ -159,6 +159,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
+          "cue": "festival_plans",
           "text": "今夜、前夜祭があるんです。少し顔を出してきます"
         },
         {
@@ -220,7 +221,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "コートの下は半袖だった。十二月のドバイは、コートには少し暑い。"
+          "text": "コートの下は半袖だった。八月のドバイで、あの黒いロングコートは見るからに暑そうだ。"
         },
         {
           "speaker": "kuraudo",
@@ -230,6 +231,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
+          "cue": "festival_plans",
           "text": "今夜、前夜祭があるんです。少し顔を出してきます"
         },
         {
@@ -301,6 +303,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
+          "cue": "festival_plans",
           "text": "今夜、前夜祭があるんです。少し顔を出してきます"
         },
         {
@@ -392,6 +395,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
+          "cue": "festival_plans",
           "text": "今夜、前夜祭があるんです。少し顔を出してきます"
         },
         {
@@ -418,12 +422,12 @@
         {
           "speaker": "volk",
           "face": "normal",
-          "text": "……ロビー、室温19度。外は27度。十二月の外気ではない"
+          "text": "……ロビー、室温19度。外気との差は20度以上だ"
         },
         {
           "speaker": "volk",
           "face": "serious",
-          "text": "国の十二月は、零下20度だ。差が47度ある"
+          "text": "国の冬は、外が零下20度だ。ここでは、扉を開けると熱い空気が入る"
         },
         {
           "speaker": "hajime",
@@ -473,6 +477,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
+          "cue": "festival_plans",
           "text": "今夜、前夜祭があるんです。少し顔を出してきます"
         },
         {

@@ -40,10 +40,10 @@ export function chapterFourCraftAdvice(value, step) {
     if (plan) hints.push(`出発前の方針：${plan.label}で${plan.aim}。配合と温度帯を確かめよう。`);
     if (read.ch4_dubai_souq) hints.push("スークで触れた香りを思い出し、混ぜる葉の特徴を見比べる。");
   }
-  if ([6, 9, 10].includes(step) && read.ch4_stranger_second) {
-    hints.push("路地裏では、換気で熱が変わった。同じ手順でも、今の温度と吸い心地を確かめよう。");
+  if (step === 6 && read.ch4_stranger_second) {
+    hints.push("路地裏では換気で熱が変わった。ここでも、今の温度を見よう。");
   }
-  if ([9, 10].includes(step) && read.ch4_stranger_third) hints.push("前夜の『明日の私に、出してくれ』。さっきの一口をそのまま正解にしない。");
+  if (step === 9 && read.ch4_stranger_third) hints.push("前夜の『明日の私に、出してくれ』。さっきの一口にとらわれない。");
   // 練習会場で冷房が止まった時に選んだ手（#5225）。一度目の調整の前に一言だけ返す。
   if (step === 9 && value.flags?._ch4_hall_coal_moved) hints.push(HALL_HINTS.moved);
   else if (step === 9 && value.flags?._ch4_hall_waited) hints.push(HALL_HINTS.waited);

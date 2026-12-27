@@ -253,12 +253,12 @@
           {
             "speaker": "hajime",
             "face": "normal",
-            "text": "ヌールさんは、会場に来てたんですか？"
+            "text": "じゃあ、俺の話も、お父さんの方が詳しかったりして"
           },
           {
             "speaker": "noor",
             "face": "normal",
-            "text": "ううん、行けなかった。昼はガイドで、夜はここの手伝い"
+            "text": "うん。シーシャのことじゃ、まだまだ父には勝てないね"
           },
           {
             "speaker": "noor",
@@ -1010,11 +1010,13 @@
         {
           "speaker": "hajime",
           "face": "surprise",
+          "cue": "noor_board",
           "text": "この板……ヌールさんが、俺に滑り方を教えてくれた時の？"
         },
         {
           "speaker": "noor",
           "face": "normal",
+          "cue": "noor_board_memory",
           "text": "うん。ハジメ、最初はあんなに低いところでも、足が震えてたよね"
         },
         {

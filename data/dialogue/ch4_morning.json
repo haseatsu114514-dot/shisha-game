@@ -304,6 +304,7 @@
         {
           "speaker": "noor",
           "face": "smile",
+          "cue": "noor_cheer",
           "text": "ハジメ！ 砂丘で鍛えた足腰、見せてきて！"
         }
       ]
@@ -572,7 +573,7 @@
         {
           "speaker": "minto",
           "face": "smile",
-          "text": "一番乗りは、みんとね♡ はじめくん、世界一おめでとっ"
+          "text": "はじめくん、世界一おめでとっ♡"
         },
         {
           "speaker": "minto",
@@ -608,7 +609,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "数字で抜かれた時？"
+          "text": "ほかの台で先に拍手が起きた時？"
         },
         {
           "speaker": "minto",
@@ -990,7 +991,7 @@
         {
           "speaker": "ayatori",
           "face": "smile",
-          "text": "おめでとう。予想、外れたよ。君、最後まで客席を見なかった"
+          "text": "おめでとう。予想、外れたよ。君、最初に目の前の客を見たね"
         },
         {
           "speaker": "ayatori",
