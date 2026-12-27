@@ -153,7 +153,7 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots
   function textNode(src) {
     // LIME の名前・プレビュー・本文は、絵文字だけでも意味を持つ（#5662）。本文の強調タグの中も含む。
     const inLime = src.parentElement?.closest(".lime-name, .lcr-name, .lcr-preview, .lime-bubble");
-    const data = inLime ? src.data : clean(src.data);
+    const full = phraseText(src), data = inLime ? full : clean(full);
     let node = cache.get(src);
     if (!node || node.nodeType !== Node.TEXT_NODE) { node = document.createTextNode(data); cache.set(src, node); }
     else if (phraseText(node) !== data) node.data = data;
@@ -210,7 +210,8 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots
     return node;
   }
 
-  const children = (src) => [...src.childNodes].map(mirror).filter(Boolean);
+  // 元の文字が折り直してあっても（core/phrase-wrap.js）、写すのは折る前の1つの文字
+  const children = (src) => [...src.childNodes].map((child) => mirror(phraseSource(child))).filter(Boolean);
 
   function fill(node, src, spec) {
     switch (spec.kind) {

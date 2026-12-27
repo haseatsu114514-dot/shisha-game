@@ -777,9 +777,8 @@ html:root[data-vt-tournament] body:not(:root) #stage :is(#screen > .ch2-contest:
   .rf-hit .rf-socket { box-shadow: 0 0 0 4px #261628,0 0 0 12px var(--sun),0 0 40px 10px #ffd756a3; }
   .rf-banner { margin-top: -24px; width: 85%; }
   .rf-banner span { min-width: 190px; font-size: 27px; }
-  .rf-banner strong { display: block; padding-block: 14px; font-size: 45px; color: var(--paper); line-height: 1.25; white-space: nowrap; }
-  &[data-players="3"] .rf-banner strong { font-size: 31px; }
-  &[data-players="4"] .rf-banner strong { font-size: 25px; }
+  /* 520px は帯の幅から左右の斜めの分を引いた長さ。名前が長い組ほど字を小さくして、1行に収める。 */
+  .rf-banner strong { display: block; padding-block: 14px; font-size: min(45px, 520px / var(--ems, 1)); color: var(--paper); line-height: 1.25; white-space: nowrap; }
   .rf-skip { position: absolute; bottom: var(--foot, 18px); right: 24px; background: transparent;
     border: none; padding: 12px 10px; min-height: 74px; color: #e9d3ff; font: 700 24px "Suien Gothic",sans-serif; }
   &[data-reveal="winner"] {
@@ -806,8 +805,12 @@ html:root[data-vt-tournament] body:not(:root) #stage :is(#screen > .ch2-contest:
 }
 [data-test="rival-ballots"] .ballot-hero::after { background: linear-gradient(0deg, #120c1d, transparent 30%); }
 [data-test="rival-ballots"] .ballot-crown { display: none; }
+/* 名前（チャコール博士・†黒羅雨℃†）に上段の幅を全部使い、得票数はゲージの右へ置く。 */
+[data-test="rival-ballots"] .ballot-lane { grid-template-columns: var(--face) minmax(0, 1fr) auto; }
+[data-test="rival-ballots"] .ballot-lane > :is(.ballot-gauge, .ballot-score) { align-self: center; }
+[data-test="rival-ballots"] .ballot-lane > .ballot-score { grid-area: 2 / 3; }
 [data-test="rival-ballots"] .ballot-contestant-name {
-  grid-column: 2; grid-row: 1; min-width: 0; align-self: start; padding-right: 2.2em;
+  grid-column: 2 / -1; grid-row: 1; min-width: 0; align-self: start;
   line-height: 1.35; font-size: max(12px, calc(1.38 * var(--u))); font-weight: 700;
   white-space: nowrap; text-overflow: ellipsis; overflow: hidden;
 }

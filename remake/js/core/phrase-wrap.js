@@ -11,9 +11,9 @@ const WORTH = /[\u3040-\u30ff\u3400-\u9fff]|[0-9A-Za-z][0-9A-Za-z,.]{4}/;
 // 自分で行を組む文字（会話の本文は vn/text.js の autoWrap。選ぶ場面の問いかけ .ask は組まれない）と、文字として読ませない物
 const OWN_LINES = ".vt-text:not(.ask > .vt-text), .vt-inner, .vn-text, .vn-inner, ph-w, ruby, script, style, textarea, option, noscript, #vt-measure";
 const KATAKANA = /[ァ-ヴー]/, WORD = /[0-9A-Za-z]/;
-// 前の語から離さない数字と記号（「ミント 1」「5 / 9」）。後ろに単位の付く数字（「3個」）は別の語
-const FIGURE_HEAD = /^(\s*[0-9０-９:：=＝×→／/・,.%％]+\s*$|\s*[0-9０-９,.]+\s*[:：／/]\s*(?![0-9０-９]))(.*)$/s;
-const FIGURE_NEXT = /^\s*(?:[0-9０-９,.]+\s*(?:[:：=＝×→／/・,%％]|\s|$)|[:：=＝×→／/・,%％])/;
+// 前の語から離さない数字と記号（「ミント 1」「5 / 9」）と、空白の後ろの金額（「歩合 1,500円・」）。後ろに単位の付く数字（「3個」）は別の語
+const FIGURE_HEAD = /^(\s*[0-9０-９:：=＝×→／/・,.%％]+\s*$|\s*[0-9０-９,.]+\s*[:：／/]\s*(?![0-9０-９])|\s+¥?[0-9０-９,.]+円?\s*(?:[・／]\s*|$))(.*)$/s;
+const FIGURE_NEXT = /^\s*(?:[0-9０-９,.]+\s*(?:[:：=＝×→／/・,%％]|\s|$)|[:：=＝×→／/・,%％])|^\s+¥?[0-9０-９,.]+円?\s*(?:[・／]|\s|$)/;
 const PUNCTUATION = /[\s、。，．・！？!?…‥」』）】〉》♪♡→]/g;
 const LINE_END = /^[、。，．・！？!?…‥ー〜」』）】〉》♪♡]/; // 行の頭に置かない字
 // 閉じかっこ・英数字の後ろに残った助詞（「『設定』／の説明」「（S）／が全3走」）。後ろに平仮名が続く時は語の頭かもしれないので「の」「を」だけ
@@ -54,16 +54,19 @@ const splitter = (katakana) => cached((chunk) => {
 });
 export const wordParts = splitter(katakanaParts);
 const words = splitter((run) => [run]);
-/** 1段だけ細かく分ける。語の境が先で、片仮名の語の中は最後（「育てた／マウンテンミスト専用ハガル」）。 */
-const finer = (piece) => words(piece).length > 1 ? words(piece) : wordParts(piece);
+const AMOUNT = /^(.*\S)(\s+(?:¥[0-9０-９,.]+|[0-9０-９,.]+円)\s*[・／]?\s*)$/s;
+/** 1段だけ細かく分ける。金額の前、語の境の順で、片仮名の語の中は最後（「育てた／マウンテンミスト専用ハガル」）。 */
+const finer = (piece) => AMOUNT.exec(piece)?.slice(1) || (words(piece).length > 1 ? words(piece) : wordParts(piece));
 const dictionary = typeof Intl?.Segmenter === "function" ? new Intl.Segmenter("ja", { granularity: "word" }) : null;
 // 文節の途中で折る時に、次の行の頭へ送ってよい語（「道のり／でした」「待つことも／できる」）
 const HEADS = /^(?:です|でし|だっ|だろ|でき|なら|なっ|なる|いい|いる|くだ|くれ|もら|よう|こと|もの|ほし|みた|みる|みせ|ある|あり|あっ|する|して|しま|され|させ|つい|ため|とき|ところ|うち|どこ|かも)/;
+const COPULA = /^でし[たょ]/; // 辞書は「で・した」と分ける。「道のりで／した？」にしない
 /** 欄より長い文節を、辞書の語の境で2つに分ける。上の語の前か、助詞の後ろを選び、なければ真ん中に近い境。 */
 const halves = cached((piece) => {
   const cuts = (dictionary ? [...dictionary.segment(piece)] : [])
     .map(({ index, segment }) => ({ at: index, head: piece.slice(0, index), rest: piece.slice(index), segment }))
-    .filter(({ head, rest, segment }) => size(head) > 1 && size(rest) > 1 && !LINE_END.test(rest) && !/^(?:[っゃゅょん]|[のをがにはでとへもやかねよ]$)/.test(segment))
+    .filter(({ head, rest, segment }) => size(head) > 1 && size(rest) > 1 && !LINE_END.test(rest) && !/^\s*[×=＝：]/.test(rest) && !/[×=＝]\s*$/.test(head)
+      && (COPULA.test(rest) || !/^(?:[っゃゅょん]|[のをがにはでとへもやかねよ]$)/.test(segment)) && !(/で$/.test(head) && COPULA.test("で" + rest)))
     .sort((a, b) => Math.abs(piece.length / 2 - a.at) - Math.abs(piece.length / 2 - b.at));
   const cut = cuts.find(({ head, rest }) => HEADS.test(rest) || /[のをがにはでとへもか、]$/.test(head) && /^[^ぁ-ゖ]/.test(rest)) || cuts[0];
   return cut ? [cut.head, cut.rest] : [piece];
@@ -76,7 +79,8 @@ export const phrasePieces = cached((text) => (text.match(/[^\n]*\n|[^\n]+$/g) ||
   for (const chunk of sections.flatMap(phraseChunks)) {
     const before = pieces.at(-1) || "";
     const [, tied = "", word = ""] = before && FIGURE_HEAD.exec(chunk)
-      || (/^\s/.test(chunk) || /[」』）】〉》0-9A-Za-z%％]$/.test(before)) && PARTICLE.exec(chunk) || [, , chunk];
+      || (/^\s/.test(chunk) || /[」』）】〉》0-9A-Za-z%％]$/.test(before)) && PARTICLE.exec(chunk)
+      || before && /^(　+)(.*)$/s.exec(chunk) || [, , chunk]; // 全角の空白は行の頭でも幅が残るので、前の行へ付ける
     if (tied) pieces.push(pieces.pop() + tied);
     if (word) pieces.push(word);
   }
@@ -121,7 +125,7 @@ function foldsOf(node, count) {
  */
 function soft(text, at) {
   const before = text.slice(0, at), after = text.slice(at);
-  if (FIGURE_NEXT.test(after) || LINE_END.test(after) || /[」』）】〉》]$/.test(before) && PARTICLE.test(after)) return false;
+  if (FIGURE_NEXT.test(/\s$/.test(before) ? " " + after : after) || LINE_END.test(after) || /[」』）】〉》]$/.test(before) && PARTICLE.test(after)) return false;
   return /^\s/.test(after) || /(?:[\s、。，．／：…！？!?」』）】〉》]|[^\s・（「『]{2}・)$/.test(before);
 }
 /** その折り方を直すか。折ってよい所のほかで折れている時と、最後の行に1字だけ残る時。 */
@@ -151,14 +155,14 @@ export function phraseText(node) {
   return now && node.data === now.head ? now.text : node.data;
 }
 
-/** 入れた部品を外して、元の1つの文字に戻す。持ち主が書き換えた後なら、新しい文字を残す。 */
-function restore(node) {
+/** 入れた部品を外して、元の1つの文字に戻す。持ち主が書き換えた後（changed）なら、先頭の断片と同じ文字でも新しい文字を残す。 */
+function restore(node, changed = false) {
   const { host, text, head, mine } = wrapped.get(node), kept = host.contains(node);
   moved = true;
   wrapped.delete(node);
-  if (node.data === head) node.data = text;
-  for (const part of mine) part.remove();
-  host.replaceWith(...(kept ? [node] : []), ...host.childNodes);
+  if (!changed && node.data === head) node.data = text;
+  for (const part of mine) if (part !== node) part.remove(); // 持ち主がよそへ移した文字は、移した先に残す
+  host.replaceWith(...new Set(kept ? [node, ...host.childNodes] : host.childNodes));
 }
 // 書式は要素に直接付ける。シャドウDOM（ラクダレース・フロア営業）や iframe（DJなど）でも、CSS を足さずに効く
 function make(name, style) {
@@ -200,6 +204,8 @@ function tighten(host) {
   const style = getComputedStyle(host), horizontal = style.writingMode.startsWith("horizontal");
   const box = blockOf(host), inner = getComputedStyle(box), flexible = /flex|grid/.test(inner.display);
   const least = MIN_FONT / (view?.contains(box) ? width(view) / view.offsetWidth : 1);
+  // 札の題のような短い文は、1文節が少しだけ長いなら1割まで縮める（「休みたいの／かも」にしない）
+  const gentle = horizontal && host.textContent.length < 15 && Math.max(least, parseFloat(style.fontSize) * .9);
   const loose = new Set();
   for (let turn = 0; turn < 8; turn++) { // 1つ直すと行がずれて、ほかの断片が新しく折れることがある
     const broken = [...host.childNodes].filter((piece) => {
@@ -207,7 +213,8 @@ function tighten(host) {
       return count > 1 && foldsOf(piece, count).some((at) => !soft(piece.data, at));
     });
     if (!broken.length) return;
-    const room = !horizontal ? 0 : .5 + (flexible ? width(host)
+    // はみ出しを隠す箱は、端数だけ広くても「…」になるので余裕を見ない
+    const room = !horizontal ? 0 : (inner.overflowX === "visible" ? .5 : 0) + (flexible ? width(host)
       : (box.clientWidth - parseFloat(inner.paddingLeft) - parseFloat(inner.paddingRight)) * (width(box) / (box.offsetWidth || 1)));
     for (const piece of broken) {
       const one = make("ph-n", "white-space: nowrap");
@@ -215,6 +222,7 @@ function tighten(host) {
       one.append(piece);
       if (horizontal && width(one) <= room) continue;
       let parts = finer(piece.data);
+      if (parts.length < 2 && gentle && shrink(host, one, room, gentle)) continue;
       if (parts.length < 2 && /[ぁ-ゖ]{2}/.test(piece.data)) parts = halves(piece.data); // 文の途中なら、字は縮めない
       if (parts.length < 2 && horizontal) {
         if (shrink(host, one, room, least)) continue;
@@ -232,7 +240,7 @@ function blockOf(node) {
   while (at && /^(inline|contents)$/.test(getComputedStyle(at).display)) at = at.parentElement;
   return at;
 }
-const ignored = (node) => !(node.parentElement instanceof HTMLElement) || node.length < 4 || !WORTH.test(node.data)
+const ignored = (node) => !(node.parentElement instanceof HTMLElement) || node.length < 2 || !WORTH.test(node.data)
   || !!node.parentElement.closest(OWN_LINES) || (stageHidden && stage?.contains(node));
 function textsIn(root) {
   if (root.nodeType === 3) return ignored(root) ? [] : [root];
@@ -285,14 +293,14 @@ function rest() {
   });
 }
 function collect(records) {
-  const nodes = [];
+  const nodes = [], changed = new Set(records.filter(({ type }) => type === "characterData").map(({ target }) => target));
   for (const { type, target, removedNodes, addedNodes } of records) {
     if (type === "characterData") {
-      if (wrapped.has(target)) quietly(() => restore(target));
+      if (wrapped.has(target)) quietly(() => restore(target, true));
       nodes.push(...textsIn(target));
     }
     // 持ち主が元の文字だけを付け替えたり外したりしたら、残りの断片も片付ける
-    for (const node of removedNodes) if (wrapped.has(node) && !wrapped.get(node).host.contains(node)) quietly(() => restore(node));
+    for (const node of removedNodes) if (wrapped.has(node) && !wrapped.get(node).host.contains(node)) quietly(() => restore(node, changed.has(node)));
     for (const node of addedNodes) if (node.isConnected) nodes.push(...textsIn(node));
   }
   if (nodes.length) ask(nodes);

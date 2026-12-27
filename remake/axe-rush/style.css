@@ -593,7 +593,8 @@
     position: relative;
     z-index: 1;
   }
-  .play[data-phase="ready"] .advice { font-size: max(12px, calc(1.47 * var(--ax))); }
+  /* 「構える」の縁に字が触れないよう、段の中で少し上へ寄せる。 */
+  .play[data-phase="ready"] .advice { bottom: calc(.5 * var(--ax)); font-size: max(12px, calc(1.47 * var(--ax))); }
   .hud .margin {
     position: absolute;
     top: 91%;

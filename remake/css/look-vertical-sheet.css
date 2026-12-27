@@ -93,6 +93,8 @@
 }
 .vt-sheet-host .vt-sheet-pane .rs-btn.rs-row { flex-wrap: wrap; }
 .vt-sheet-host .vt-sheet-pane .rs-btn.rs-col { flex-direction: column; align-items: stretch; }
+/* 売却のボタンは高さ44pxに1行。上へ寄らないよう縦の中央に置く。 */
+.vt-sheet-host .vt-sheet-pane .s-shop-row > .rs-btn.rs-col:not(.s-shop-product) { justify-content: center; }
 .vt-sheet-host .vt-sheet-pane .rs-btn:active:not([disabled]),
 .vt-sheet-host .vt-sheet-pane .rs-check:active:not([disabled]) { transform: translate(calc(var(--d) * 1), calc(var(--d) * 1)); box-shadow: calc(var(--d) * 1) calc(var(--d) * 1) 0 var(--r-black); }
 .vt-sheet-host .vt-sheet-pane .rs-btn.s-primary { background: var(--r-gold); border: calc(var(--d) * 2) solid var(--r-ink); color: var(--r-ink); }
@@ -598,7 +600,8 @@
    店の経費の札（字が長い）の時だけ、名前の下の段に出す */
 .vt-sheet-pane .s-shop-row.s-product .s-shop-unit {
   position: absolute;
-  right: calc(var(--card-pad) + .2 * var(--u));
+  /* 終わりの「）」の右半分は空きなので、そのぶん右へ寄せて値段との間を空ける（320幅の「¥1,000 1箱（54個）」）。 */
+  right: calc(var(--card-pad) + .2 * var(--u) - .4em);
   /* 同じ行高の中で、小さい字を約 (1.75u − 1.15u) × 0.436 下げて値段のベースラインにそろえる。 */
   bottom: calc(var(--card-pad) + var(--step-h) + var(--card-gap) - .24 * var(--u));
   color: var(--r-dim);

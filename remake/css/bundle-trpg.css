@@ -4537,6 +4537,8 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
 #stage .trpg-root { --tap: max(80px, calc(44px / var(--k, 1))); }
 #stage .trpg-root .trpg-overlay { grid-template-rows: minmax(0, 1fr); }
 #stage .trpg-root .trpg-modal-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+/* 送り棒が文の終わりに重ならないよう、紙の右の余白まで広げる（#6356） */
+#stage .trpg-root .trpg-modal:not([class*="-stage"]) .trpg-modal-body { margin-right: -14px; padding-right: 14px; }
 #stage .trpg-root.trpg-cinematic .trpg-modal .trpg-modal-actions .trpg-button { min-height: var(--tap); }
 
 /* 上端は道具と段の進み。縦の手元に合わせて文字とタップ領域を別々に決める。 */
