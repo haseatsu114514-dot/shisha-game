@@ -147,7 +147,7 @@ mashiro	ch3_mashiro_bond_finale_lover	ch3_mashiro_bond_finale	BR,J,MF,MV,RetM,U,
 mashiro	ch3_mashiro_bond_finale_close	ch3_mashiro_bond_finale	BR,J,MF,MV,RetM,U,r,u	J
 mashiro	ch3_mashiro_bond_finale_ask_friend	ch3_mashiro_bond_finale	BR,J,MF,MV,RetM,U,r,u	U
 mashiro	ch3_mashiro_bond_finale_friend	ch3_mashiro_bond_finale	BR,J,MF,MV,RetM,U,r,u	BR,r
-ayatori	ch3_ayatori_first	ch3_ayatori_first	Album,BR,CallAfter,CallBefore,DocD,EndAb,EndCj,EndCk,EndCm,G,H,HonE,J,K,Kc,LateCh,LateG,Mf,Ml,Mxx,R,Rc,Ri,RoadM,S,Sp,St,Ta,Tb,Tc,Tf,Tk,Tl,Uc,X,Xv,f,o,r,u	Album,BR,CallAfter,CallBefore,DocD,EndAb,EndCj,EndCk,EndCm,G,H,HonE,J,K,Kc,LateCh,LateG,Mf,Ml,Mxx,R,Rc,Ri,RoadM,S,Sp,St,Ta,Tb,Tc,Tf,Tk,Tl,Uc,X,Xv,f,o,r,u
+ayatori	ch3_ayatori_first	ch3_ayatori_first	Album,BR,CallAfter,CallBefore,DocD,EndAb,EndCj,EndCk,EndCm,G,H,HonE,J,K,Kc,LateCh,LateG,Mf,Ml,Mxx,R,Rc,Ri,RoadM,S,ShowA,ShowB,Sp,St,Ta,Tb,Tc,Tf,Tk,Tl,Uc,X,Xv,f,o,r,u	Album,BR,CallAfter,CallBefore,DocD,EndAb,EndCj,EndCk,EndCm,G,H,HonE,J,K,Kc,LateCh,LateG,Mf,Ml,Mxx,R,Rc,Ri,RoadM,S,ShowA,ShowB,Sp,St,Ta,Tb,Tc,Tf,Tk,Tl,Uc,X,Xv,f,o,r,u
 ayatori	ch3_ayatori_bakery	ch3_ayatori_bakery	H,R,X,f	H,R,X,f
 ayatori	ch3_ayatori_parcel	ch3_ayatori_parcel	H,R,X	H,R,X
 ayatori	ch3_ayatori_owner_visit	ch3_ayatori_owner_visit	H,R,X	H,R,X
@@ -165,7 +165,7 @@ steve	ch3_steve_tongs	ch3_steve_tongs	G,Lo	G
 steve	ch3_steve_watch	ch3_steve_watch	G	G
 steve	ch3_steve_bond_finale	ch3_steve_bond_finale	G	G
 steve	ch5_steve_bond_finale	ch5_steve_bond_finale	Z,z	Z,z
-volk	ch3_volk_first	ch3_volk_first	Ac,Album,CallAfter,CallBefore,DocD,EndAb,EndCj,EndCk,EndCm,G,H,HonE,J,K,Kc,LateCh,LateG,Mf,Mj,Mk,Ml,Mm,Mn,Mxx,R,Rc,Ri,RoadM,S,St,Tf,Tk,Tl,Uc,X,Xv,f,o,r,u	Ac,Album,CallAfter,CallBefore,DocD,EndAb,EndCj,EndCk,EndCm,G,H,HonE,J,K,Kc,LateCh,LateG,Mf,Mj,Mk,Ml,Mm,Mn,Mxx,R,Rc,Ri,RoadM,S,St,Tf,Tk,Tl,Uc,X,Xv,f,o,r,u
+volk	ch3_volk_first	ch3_volk_first	Ac,Album,CallAfter,CallBefore,DocD,EndAb,EndCj,EndCk,EndCm,G,H,HonE,J,K,Kc,LateCh,LateG,Mf,Mj,Mk,Ml,Mm,Mn,Mxx,R,Rc,Ri,RoadM,S,ShowA,ShowB,St,Tf,Tk,Tl,Uc,X,Xv,f,o,r,u	Ac,Album,CallAfter,CallBefore,DocD,EndAb,EndCj,EndCk,EndCm,G,H,HonE,J,K,Kc,LateCh,LateG,Mf,Mj,Mk,Ml,Mm,Mn,Mxx,R,Rc,Ri,RoadM,S,ShowA,ShowB,St,Tf,Tk,Tl,Uc,X,Xv,f,o,r,u
 volk	ch3_volk_second	ch3_volk_second	R,f	R,f
 volk	ch3_volk_third	ch3_volk_third	Ash,Ln,R	R
 volk	ch3_volk_fourth	ch3_volk_fourth	R	R
@@ -177,8 +177,8 @@ volk	ch5_volk_bond_finale	ch5_volk_bond_finale	Z	Z
 da_silva	ch4_festa_bond_1	ch4_festa_bond_1	DocD,HonE,J,K,Mxx,R,Rc,RoadM,St,Tl,Xv,Z,u	DocD,HonE,J,K,Mxx,R,Rc,RoadM,St,Tl,Xv,Z,u
 da_silva	ch4_festa_bond_2	ch4_festa_bond_2	DocD,HonE,J,K,Mxx,R,Rc,RoadM,St,Tl,Xv,Z,u	DocD,HonE,J,K,Mxx,R,Rc,RoadM,St,Tl,Xv,Z,u
 da_silva	ch4_festa_bond_3	ch4_festa_bond_3	HonE,K,R,RoadM,St,Z,u	HonE,K,R,RoadM,St,Z,u
-da_silva	ch5_taiyo_bond_4	ch5_taiyo_bond_4	z	z
-da_silva	ch5_taiyo_bond_5	ch5_taiyo_bond_5	z	z
+da_silva	ch5_taiyo_bond_4	ch5_taiyo_bond_4	CourtD,z	CourtD,z
+da_silva	ch5_taiyo_bond_5	ch5_taiyo_bond_5	CourtD,z	CourtD,z
 da_silva	ch5_taiyo_bond_6	ch5_taiyo_bond_6	z	z
 da_silva	ch5_taiyo_bond_finale	ch5_taiyo_bond_finale	z	z
 master_hookah	ch4_longlong_first	ch4_longlong_first	G,R,Ri,S,Tl,Wb,Wc	G,R,Ri,S,Tl,Wb,Wc

@@ -245,6 +245,7 @@ ch5_party_seat_lover	met_tsumugi	0	F	met_rio	第1章の取材と配達、第2章
 ch5_party_seat_lover	met_ageha	0	F	met_mashiro	第1章の取材と配達、第2章の配達と試煙会、第3章の固定場面で面識済み。R・G・u・o・Ri・Ml・Tlの開幕保存を確認。ch5-party-plan.js、core/affinity-stages.js
 ch5_party_seat_lover	met_mashiro	0	F	met_samechan	第1章の取材と配達、第2章の配達と試煙会、第3章の固定場面で面識済み。R・G・u・o・Ri・Ml・Tlの開幕保存を確認。ch5-party-plan.js、core/affinity-stages.js
 ch5_party_seat_lover	met_samechan	0	F	met_hiyori	第1章の取材と配達、第2章の配達と試煙会、第3章の固定場面で面識済み。R・G・u・o・Ri・Ml・Tlの開幕保存を確認。ch5-party-plan.js、core/affinity-stages.js
+ch5_party_seat_lover	check_samechan	0	T	samechan	開店から締めくくりまで最少6来店。最速でも第3章出発準備で、準備と遠征中の告白は保留。Sの成立は第5章の打ち上げより後。第5章の店では固有の来店小話は対象外。daily/samechan.js、daily/romance.js、chapters/ch5-shops.js。恋人用の台詞の扱いは判断待ち。
 ch5_party_seat_lover	met_hiyori	0	F	default	その場で面識のある恋人が1人のときだけ読む。全7人のチェックを通らず最後に落ちるのは現行の席割りと両立しない。ch5-party-plan.js、ch5-party.js
 ch5_party_seat_lover	check_hiyori	0	F	default	その場で面識のある恋人が1人のときだけ読む。全7人のチェックを通らず最後に落ちるのは現行の席割りと両立しない。ch5-party-plan.js、ch5-party.js
 confession_mashiro	finale_read	0	F	続行	K・u・BRは締めくくり前、TeaNextは恋愛回答で締めくくり後にinvited。3章は友人回答・交際中を除外し、5章は締めくくりromanceと全回答が恋愛寄りの場合だけ。台本読込済みのこの場面ではromance_openが成立。ch3-romance-entry.js、ch3-story-wiring.js、ch5-tokyo.js、daily/romance.js
@@ -286,8 +287,11 @@ roam_emil_b	main	0	T	met	東京の店での相席は第3章の自由行動のみ
 roam_emil_c	main	0	T	met	東京の店での相席は第3章の自由行動のみ。エミルの面識は大会当日の場面を完了した時点で記録され、周回でも面識はリセット。面識後の台詞の扱いは判断待ち。daily/roamers.js、chapters/ch3-tournament.js、core/carry.js
 samechan_shop_first	not_familiar	0	F	new_guest	Sは店先で初対面、Smは試煙会で初対面。第2章D9夜の試煙会で呼び名が判明してから開店。旧試煙会済みの保存は別。ch2-story-data.js、ch2_main.json、core/affinity-stages.js
 samechan_shop_closing_check	main	22	F	movie	S・g。閉店時の会話は静かな席の完了後。movieの選択肢経由は確認。daily/samechan.js entryEvents
+samechan_shop_own_seat	main	23	T	romance	開店から締めくくりまで最少6来店。最速でも第3章出発準備で、準備と遠征中の告白は保留。Sの成立は第5章の打ち上げより後。第5章の店では固有の来店小話は対象外。daily/samechan.js、daily/romance.js、chapters/ch5-shops.js。恋人用の台詞の扱いは判断待ち。
+samechan_shop_look_away	main	30	T	romance	開店から締めくくりまで最少6来店。最速でも第3章出発準備で、準備と遠征中の告白は保留。Sの成立は第5章の打ち上げより後。第5章の店では固有の来店小話は対象外。daily/samechan.js、daily/romance.js、chapters/ch5-shops.js。恋人用の台詞の扱いは判断待ち。
 samechan_bond_finale	main	14	T	lover	告白の成立には同じ相手の締めくくり済みが必要。交際後に再読不可。daily/romance.js romanceRouteEligible、daily/bonds.js playFinale、core/carry.js
 ch4_festa_bond_3	main	30	T	after_tournament	第4章の自由行動はD12まで。大会後は章末へ。第5章では当該場面を使わない。ch4-progress.js、ch5-dubai.js
+ch5_taiyo_bond_5	main	4	F	chair_unasked	中庭では4話目から順番に読む。4話目の最後で連絡先がなければ交換して同じ旗を記録するため、5話目で未交換となる保存の扱いは判断待ち。core/affinity-stages.js、chapters/dubai-bonds.js、taiyo_bond.json
 tournament_date_samechan	main	0	T	eve_dubai	S・St。第2章D9夜の試煙会後に開店。大会前はD10〜13の4日、一日一訪問。初回→静かな席→閉店確認＋質問→♥4→♥5→締めくくりに最低6日。Sは第3章準備D3で恋愛回答、告白は準備と東京・ドバイ滞在で保留、通算63日にも未交際。恋人限定の前夜に間に合わない。ch2-story-data.js、affinity-stages.js、spot-access.js、samechan.js、romance.js。時期を変えるか判断待ち。
 tournament_date_samechan	main	0	F	eve_tokyo	S・St。第2章D9夜の試煙会後に開店。大会前はD10〜13の4日、一日一訪問。初回→静かな席→閉店確認＋質問→♥4→♥5→締めくくりに最低6日。Sは第3章準備D3で恋愛回答、告白は準備と東京・ドバイ滞在で保留、通算63日にも未交際。恋人限定の前夜に間に合わない。ch2-story-data.js、affinity-stages.js、spot-access.js、samechan.js、romance.js。時期を変えるか判断待ち。
 tournament_date_samechan	main	1	0	stay	S・St。第2章D9夜の試煙会後に開店。大会前はD10〜13の4日、一日一訪問。初回→静かな席→閉店確認＋質問→♥4→♥5→締めくくりに最低6日。Sは第3章準備D3で恋愛回答、告白は準備と東京・ドバイ滞在で保留、通算63日にも未交際。恋人限定の前夜に間に合わない。ch2-story-data.js、affinity-stages.js、spot-access.js、samechan.js、romance.js。時期を変えるか判断待ち。
