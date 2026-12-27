@@ -7,7 +7,8 @@
 //     精算は本編と同じ floorResult（売上・ランク・ファン・歩合の上乗せ）で返す。店の評判は、営業を終えた時にセーブ（flags._floor_rep）へ。
 //   - 中断（LOAD・タイトルへ戻る）と、横持ちの回転案内の間は止める。
 // 横画面の店番（daily/tonari-floor-view.js）は、参照用にそのまま残す（#4626）。
-import { FloorScene } from "./floor-scene.js";
+import { FloorFestival } from "./floor-festival.js";
+import { ServiceFloorScene } from "./floor-service.js";
 import { esc, plain, ICONS, icon } from "./stage-kit.js";
 import { paginateForBox } from "../../vn/layout.js";
 import { floorResult } from "../../daily/tonari-floor-model.js";
@@ -23,7 +24,7 @@ import { playBgm, playSe, preloadBgm, requestedBgm } from "../../core/audio.js";
 import { readGalleryProgress, recordFloorGuest } from "../../core/gallery-progress.js";
 
 const STAGE_DIR = new URL("../previews/portrait-stage/", imgFileUrl(""));
-const SHEETS = ["style.css", "floor.css"];
+const SHEETS = ["style.css", "floor.css", "floor-service.css"];
 let cssText = null; // 置き換え済みの見た目（一度だけ読む）
 
 /** 検査用: いま開いている画面（FloorScene）。scene.s が営業の状態、scene.advance(n) で店の時間を進める */
@@ -104,7 +105,7 @@ export async function runVerticalFloor({
   let feverBgmKey = null; // フィーバー中はプリクラの曲に替える。替える前の曲を覚えて、終わったら戻す
   const FEVER_BGM = "bgm_purikura";
   return new Promise((resolve) => {
-    let done = false, raf = 0, scene = null;
+    let done = false, raf = 0, scene = null, festival = null;
     const phone = {
       el, fixed: false, extOpts: {},
       seVolume: () => config.mute || config.muted ? 0 : config.seVolume,
@@ -172,14 +173,17 @@ export async function runVerticalFloor({
       if (done) return;
       if (!isCurrent() || signal?.aborted) { finish(null); return; }
       // 横持ちの回転案内の間は、店の時間を止める
-      if (document.documentElement.dataset.rotateGuard !== "true") scene.tick(now);
-      else scene.lastAt = now;
+      if (document.documentElement.dataset.rotateGuard !== "true") {
+        scene.tick(now);
+        if (!done) festival.update(now);
+      } else scene.lastAt = now;
       raf = requestAnimationFrame(tick);
     };
     function finish(result) {
       if (done) return;
       done = true;
       cancelAnimationFrame(raf);
+      festival?.destroy();
       scene?.destroy();
       if (verticalFloorTest.scene === scene) verticalFloorTest.scene = null;
       removeEventListener("resize", fit);
@@ -198,12 +202,13 @@ export async function runVerticalFloor({
     showScreen("vt-floor", Object.assign(document.createElement("div"), { className: "vt-floor-slot" }));
     document.body.append(host);
     fit();
-    scene = new FloorScene(phone, kit, {
+    scene = new ServiceFloorScene(phone, kit, {
       main: { venue, seed, level, chapter, getAllowances, visitor, visitorName, floorPerks, rainy, climate, night, dusk, staff, tutorial, offerTutorial, kind,
         boardNodes: discard ? [] : (owner?.growth?.nodes || []) },
     });
     el.innerHTML = scene.html();
     scene.mount();
+    festival = new FloorFestival(scene);
     verticalFloorTest.scene = scene;
     void preloadBgm(FEVER_BGM); // フィーバーに入った時に、曲が遅れて鳴らないよう先に読んでおく
     el.addEventListener("click", onClick);

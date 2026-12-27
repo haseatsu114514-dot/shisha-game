@@ -1,0 +1,201 @@
+/* 縦の店番。座標と大きさは店内の正方形に追従させ、卓のタップは通す。 */
+.fl-stand {
+  position:absolute; z-index:4; aspect-ratio:632 / 1000; transform:translate(-50%,-94%); pointer-events:none;
+}
+.fl-stand::before, .fl-stand::after {
+  content:""; position:absolute; left:-10%; bottom:-2%; width:120%; height:17%;
+  background:radial-gradient(ellipse,#130501bf,transparent 70%);
+}
+.fl-stand > span { position:absolute; inset:0; transform-origin:50% 94%; filter:drop-shadow(0 1px 1px #1607058f); }
+.fl-stand img { position:absolute; inset:0; width:100%; height:100%; }
+.fl-stand img + img {
+  inset:auto; top:var(--bowl-top); left:50%; transform:translate(-50%,-50%);
+  width:auto; height:var(--bowl-size); aspect-ratio:1;
+}
+.fl-stand::after {
+  background:none; border:1px solid #ffedbb; border-radius:50%; opacity:0;
+}
+@keyframes fl-land {
+  0% { opacity:0; transform:translateY(-42%) rotate(-6deg); }
+  30% { opacity:1; transform:translateY(-28%) rotate(-3deg); }
+  53%,84%,100% { transform:none; }
+  69% { transform:translateY(-5%) rotate(1.4deg); }
+  92% { transform:translateY(-1%); }
+}
+@keyframes fl-ring {
+  from { opacity:.94; transform:scale(.45); }
+  to { opacity:0; transform:scale(1.5); }
+}
+
+/* 卓番号を顔の左上に置き、台が透ける中央は空ける。顔のレア度の縁取りは共通のまま。 */
+.phone[data-venue=tonari] { --card-tint:48,30,26; }
+.phone[data-venue=mukai] { --card-tint:9,27,29; }
+.phone[data-venue=dubai] { --card-tint:2,50,67; }
+.fl-table:is([data-phase=enjoy],[data-phase=bill]) {
+  translate:calc(var(--floor-s) * var(--card-dx)) calc(var(--floor-s) * var(--card-dy));
+}
+.phone .fl-table:is([data-phase=enjoy],[data-phase=bill]) .fl-box {
+  display:flex; align-items:center; justify-content:space-between; padding-inline:4%; overflow:visible;
+  -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:0 2px 8px #0006,inset 0 0 0 1px #ffffff28;
+  background:linear-gradient(90deg,rgba(var(--card-tint),.94),rgba(var(--card-tint),.84) 23%,rgba(var(--card-tint),.08) 40%,
+    rgba(var(--card-tint),.015) 53%,rgba(var(--card-tint),.07) 63%,rgba(var(--card-tint),.8) 78%,rgba(var(--card-tint),.92));
+}
+.fl-table:is([data-phase=enjoy],[data-phase=bill]) .fl-who { width:35%; flex:none; z-index:2; }
+.fl-table:is([data-phase=enjoy],[data-phase=bill]) .fl-side { width:31%; flex:none; z-index:2; }
+.fl-table:is([data-phase=enjoy],[data-phase=bill]) .fl-patience { position:absolute; z-index:2; }
+.fl-table:is([data-phase=enjoy],[data-phase=bill]) .fl-cell img { max-width:100%; filter:drop-shadow(0 1px 2px #130b09); }
+.fl-table:is([data-phase=enjoy],[data-phase=bill]) .fl-count { font-size:1.1rem; }
+.fl-table:is([data-phase=enjoy],[data-phase=bill]) .fl-no {
+  position:absolute; left:-.23rem; top:-.46rem; width:1.9rem; height:1.9rem;
+  border-radius:50%; z-index:4; background:var(--night); color:#ffedb3; line-height:1;
+  box-shadow:0 0 0 1px #ffe6b7,0 1px 3px #0009; font-size:1.25rem; display:grid; place-items:center;
+}
+.fl-table:is([data-phase=enjoy],[data-phase=bill]) .fl-no .fl-anger { position:absolute; left:100%; top:0; }
+
+/* 提供後の煙は口元から。3枚の小さい雲を順に流し、1卓ごとの描画ループは持たない。 */
+.fl-breath, .fl-table[data-phase=enjoy] .fl-box::before, .fl-table[data-phase=enjoy] .fl-box::after,
+.fl-table[data-phase=enjoy] .fl-need[data-tone=fine][data-only=icon] { display:none; }
+@media (prefers-reduced-motion:no-preference) {
+  .phone[data-reduced-motion=false] .fl-stand > span { animation:fl-land .44s ease-in; }
+  .phone[data-reduced-motion=false] .fl-stand::after { animation:fl-ring .29s .23s ease-out; }
+  .phone[data-reduced-motion=false] .fl-table[data-phase=enjoy]:not([data-need=care]) .fl-breath {
+    display:block; position:absolute; z-index:3; pointer-events:none; top:calc(var(--ch) * .60); left:21%;
+  }
+}
+.fl-breath i {
+  position:absolute; left:-1.65rem; top:-1.2rem; width:3.3rem; height:2.4rem; opacity:0;
+  background:radial-gradient(ellipse at 65% 55%,#ffffffe0,transparent 51%),
+    radial-gradient(ellipse at 38% 41%,#e9ecffc4,transparent 45%),radial-gradient(ellipse,#ffffff70,transparent 69%);
+  animation:fl-exhale 4.6s ease-out infinite; animation-delay:.55s;
+}
+.fl-breath i:nth-child(2) { animation-delay:.78s; rotate:-22deg; }
+.fl-breath i:nth-child(3) { animation-delay:1s; rotate:17deg; }
+.fl-table:is([data-id="2"],[data-id="5"]) .fl-breath i { animation-duration:5.1s; }
+.phone:not([data-fl-mode=live]) .fl-breath i, .phone[data-band=true] .fl-breath i { animation-play-state:paused; }
+@keyframes fl-exhale {
+  0% { transform:translate(0,0) scale(.1); opacity:0; }
+  6% { transform:translate(2.5rem,-1.55rem) scale(.65); opacity:.65; }
+  16% { transform:translate(4.7rem,-3.6rem) scale(1.2); opacity:.52; }
+  42%,100% { transform:translate(6rem,-7.3rem) scale(1.88); opacity:0; }
+}
+
+/* フィーバー・炭の調整・会計の札を1枚にする。枠ごとボタンを下に広げ、残り秒とゲージは上に残す。 */
+.fl-table[data-sign] {
+  --strip:2.55rem; --r:var(--frame); --flare:255,203,46; --wash:99,54,10;
+  --pen:#fff6a2; --shine:#ffc531; --glow:rgba(var(--flare),.54);
+  height:calc(var(--ch) + var(--strip));
+}
+.phone[data-venue=mukai] .fl-table[data-sign] { --r:.42rem; }
+.phone[data-venue=dubai] .fl-table[data-sign] { --r:1.65rem .7rem .7rem 1.65rem; }
+.fl-table[data-sign=tend] { --flare:255,120,54; --wash:111,35,13; --pen:#ffcc97; --shine:#ff823c; }
+.fl-table[data-sign=bill] { --flare:57,235,189; --wash:3,64,60; --pen:#aaffdf; --shine:#42e4ba; }
+.fl-table[data-sign] .fl-want { display:none; }
+.fl-table[data-sign]::before { display:none; }
+.phone .fl-table[data-sign] .fl-cue {
+  position:absolute; top:var(--ch); bottom:auto; left:0; width:100%; height:var(--strip);
+  display:flex; align-items:center; justify-content:center; padding:0; gap:.3rem; transform:none;
+  font-size:1.32rem; line-height:1; letter-spacing:0; text-shadow:0 1px 2px #18070995;
+  box-shadow:none; border-radius:0; background:none; color:var(--pen); white-space:nowrap;
+}
+.phone .fl-table[data-sign=tend] .fl-cue { padding-inline-end:1.05rem; }
+.phone .fl-table[data-sign=bill] .fl-cue { padding-inline-end:.65rem; letter-spacing:.05em; }
+.fl-table[data-sign] .fl-cue b { font-weight:800; line-height:1.12; }
+.fl-symbol { width:1.77rem; height:1.77rem; flex:none; overflow:visible; filter:drop-shadow(0 1px 1px #0006); }
+.fl-sign-arrow { width:.78rem; height:1.28rem; position:absolute; right:5%; top:25%; opacity:.9; }
+.phone .fl-table[data-sign]:is([data-phase=enjoy],[data-phase=bill]) .fl-box {
+  bottom:var(--strip); outline:none; border-color:transparent; border-radius:var(--r);
+  border-bottom-left-radius:0; border-bottom-right-radius:0; box-shadow:none;
+}
+.fl-table[data-sign] .fl-trim {
+  position:absolute; pointer-events:none; z-index:1; inset:0; border-radius:var(--r); overflow:hidden;
+  box-shadow:0 0 0 .15rem var(--shine),0 0 0 .24rem #21140ed9,0 2px 6px #1208086b,0 0 10px rgba(var(--flare),.32);
+  background:radial-gradient(ellipse at 2% 65%,rgba(var(--flare),.20),transparent 34%),
+    radial-gradient(ellipse at 100% 70%,rgba(var(--flare),.23),transparent 32%),
+    linear-gradient(to bottom,rgba(var(--flare),.18),transparent 25%,transparent 52%,rgba(var(--flare),.09) 70%,transparent 72%);
+}
+.fl-table[data-sign][data-sel=true] .fl-trim {
+  box-shadow:0 0 0 .15rem var(--shine),0 0 0 .27rem #fffbece8,0 2px 6px #12080894,0 0 12px rgba(var(--flare),.48);
+}
+.fl-table[data-sign] .fl-trim::before {
+  content:""; position:absolute; bottom:0; left:0; right:0; height:var(--strip);
+  background:linear-gradient(110deg,rgba(var(--flare),.18),transparent 38%,transparent 70%,rgba(var(--flare),.14)),
+    linear-gradient(rgba(var(--wash),.74),rgba(var(--wash),.87)),#130d1655;
+  box-shadow:inset 0 1px 0 rgba(var(--flare),.68);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .phone[data-reduced-motion=false] .fl-table[data-sign=fever] .fl-trim::after {
+    content:""; position:absolute; bottom:0; left:0; width:100%; height:var(--strip);
+    background:linear-gradient(110deg,transparent 15%,#fffab042 49%,transparent 83%);
+    animation:fl-polish 2.6s ease-in-out infinite;
+  }
+}
+@keyframes fl-polish { 0%,16% { transform:translateX(-100%); } 78%,100% { transform:translateX(100%); } }
+.phone .fl-go[data-need=tend] { padding-inline:0; letter-spacing:0; font-size:1.30rem; white-space:nowrap; }
+@container phone (max-height:71rem) {
+  .fl-table[data-sign=tend] .fl-symbol { width:1.55rem; height:1.55rem; }
+  .phone .fl-table[data-sign=tend] .fl-cue { font-size:max(10px,1.23rem); padding-inline-end:1.25rem; }
+  .phone .fl-table[data-sign=fever] .fl-cue { font-size:max(10px,1.26rem); }
+}
+
+/* 縦の店番。店内と同じ正方形の左上を原点に、背景と卓の間へ光を置く。
+   トナリは天井だけを描くので、画像の縦横比を維持する。 */
+.phone .fl-floor > .fl-festival-light {
+  position: absolute; left: 0; top: 0; display: block; width: 100%; height: auto; pointer-events: none;
+}
+.phone[data-festival="tonari"] .fl-festival-light { mix-blend-mode: screen; }
+.phone[data-festival][data-fl-mode="pause"] .fl-festival-light { visibility: hidden; }
+
+/* 専用の光が出ている間だけ、共通の光線・金片・吊り下げランプを休む。 */
+.phone[data-festival][data-fever="on"]:is([data-fl-mode="live"],[data-fl-mode="panel"]) .fl-room .fl-fever-fx {
+  background: none; box-shadow: none;
+}
+.phone[data-festival] .fl-fever-fx > *,
+.phone[data-festival] .fl-band[data-kind="fever"] :is(.fl-sunburst,.fl-canopy,.fl-sparks) { display: none; }
+
+/* 開店・閉店とは別に、フィーバーは卓の札だけを隠し、店内の画角を変えない。
+   入力と時計は既存の帯が止める。 */
+.phone[data-festival][data-band="true"] :is(.fl-hud,.fl-body,.veil) { visibility: visible; }
+.phone[data-festival][data-band="true"] .fl-room { height: var(--pic); }
+.phone[data-festival][data-band="true"] .fl-floor,
+.phone[data-festival] .fl-band[data-kind="fever"] {
+  inset: var(--floor-top) auto auto var(--floor-left); width: var(--floor-s); height: var(--floor-s);
+  animation: none; background: none;
+}
+.phone[data-festival] .fl-festival {
+  position: absolute; left: 50%; top: 47%; width: 57%; display: block; margin: 0;
+  text-align: center; transform-origin: 50% 52%; transform: translate(-50%,-50%) rotate(-5deg);
+}
+.phone[data-festival] .fl-fever-logo {
+  display: block; width: 100%; height: auto; filter: drop-shadow(0 .3rem .3rem #2c0912ab);
+  transform: none; animation: none;
+}
+.phone[data-festival] .fl-festival strong {
+  display: inline-block; max-width: 100%; margin: 0; padding: .2rem 1.2rem;
+  border: .1rem solid #ffd787; border-radius: 1.4rem; background: #631d1e; color: #ffeab3;
+  font-size: 1.25rem; line-height: 1.4; text-shadow: none; white-space: normal; text-wrap: balance;
+  box-shadow: 0 .3rem .7rem #0006; clip-path: none; animation: none;
+}
+.phone[data-festival="mukai"] .fl-fever-logo { filter: hue-rotate(137deg) drop-shadow(0 0 .7rem #1affdf); }
+.phone[data-festival="mukai"] .fl-festival strong { background: #092b38; color: #d4fff5; border-color: #1affdf; }
+.phone[data-festival="dubai"] .fl-fever-logo { filter: drop-shadow(0 0 .7rem #fff6b1); }
+.phone[data-festival="dubai"] .fl-festival strong { background: #062a46; }
+
+/* 2.1 秒の帯の中で、先に照明を点け、最後にトナリの時計を戻す。 */
+@media (prefers-reduced-motion: no-preference) {
+  .phone[data-festival]:not([data-reduced-motion="true"]) .fl-band[data-on="true"] .fl-festival {
+    animation: fl-festival-title var(--band-time) ease-out both;
+  }
+  .phone[data-festival="tonari"][data-band="true"]:not([data-reduced-motion="true"]) .fl-hud {
+    animation: fl-festival-hud 2.1s ease-in-out both;
+  }
+}
+@keyframes fl-festival-title {
+  0%,10% { opacity: 0; transform: translate(-50%,-50%) rotate(-5deg) scale(0); }
+  17% { opacity: .56; transform: translate(-50%,-50%) rotate(-5deg) scale(1.13); }
+  25%,75% { opacity: 1; transform: translate(-50%,-50%) rotate(-5deg); }
+  92%,100% { opacity: 0; transform: translate(-50%,-50%) rotate(-5deg) scale(.88); }
+}
+@keyframes fl-festival-hud {
+  0%,100% { opacity: 1; }
+  9%,83% { opacity: 0; }
+}
