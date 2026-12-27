@@ -253,7 +253,7 @@ export function bonusOf(cs = null) {
   const preparation = cs?.mode === "tournament" && careKept && !cs.failed
     ? preparationBonus(cs.chapter, state?.flags) : null;
   if (preparation) { b += preparation.points; notes.push(preparation.note); }
-  return { bonus: b, notes, preparation };
+  return preparation ? { bonus: b, notes, preparation } : { bonus: b, notes };
 }
 
 /** 最終採点と暫定表示で同じ重みを使う。 */
