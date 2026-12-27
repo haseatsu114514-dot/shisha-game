@@ -140,7 +140,7 @@ export function createLimeSheet(clean, affinitySlots) {
     view.parts = {
       tall: true, status: ["LIME", [model.time, model.title].map(clean).filter(Boolean).join(" ・ ")],
       head: [{ built: view.head }], body: [{ built: body }], foot: [{ built: view.foot }],
-      identity: view.identity, stick: true,
+      identity: view.identity, stick: model.header?.listTitle == null,
       keys: [
         ...(model.header?.back ? [{ id: "back", label: "もどる", run: model.header.back }] : []),
         ...(close ? [{ id: "close", label: "閉じる", run: close.run }] : []),

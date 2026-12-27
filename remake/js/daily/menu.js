@@ -1,3 +1,5 @@
+import { CH2_NIGHTS } from "../chapters/ch2-story-data.js";
+import { deliveryPending, chapterTwoDeliveriesDone } from "../chapters/ch2-deliveries.js";
 import { giftCase } from "../looks/vertical/keepsakes.js";
 import { renderObject } from "../core/atelier.js";
 // 全画面MENU（DUI03・#2097。設計 docs/design/daily-ui-menu-design.md §4）。
@@ -741,8 +743,25 @@ function agenda(seen) {
       }
     }
     for (const [label, time] of bookings) rows.push(row(date, label, time));
+    if (day.today && state.chapter === 2 && state.flags?._ch2_preparation_started) {
+      if ([6, 7].includes(chapterDay(state)) && state.flags._ch2_read_ch2_ent_clinic && !state.flags._ch2_read_ch2_lingering_smell) {
+        rows.push(row("DAY7まで", "スミさんに検査の報告（自動）", "夜"));
+      }
+      // 当日の固定予定だけ。話の題名は来店前に明かさない。
+      const night = CH2_NIGHTS.find(n => n.day === chapterDay(state) && !n.schedule);
+      const venue = { tonari: "tonari", naru: "KEMURIYA", ch2_c_station: "C.STATION 柚ヶ谷店" }[night?.pin];
+      if (venue && !state.flags[night.doneFlag || `_ch2_night_${night.day}_done`]) rows.push(row(date, `${venue}へ（行動後に自動）`, "夜"));
+    }
     if (day.goal && state.chapter === 1 && state.flags?._c_station_registered) rows.push(row(date, `大会「${plan.goal}」`));
     if (rows.length > prior) booked.add(day.date);
+  }
+  if (state.chapter === 2 && state.flags?._ch2_day1?.stage === "map") {
+    const stops = { ageha: "MELTY PUFF", kumicho: "侠煙堂", kuraudo: "貴方ノ為ノ此ノ煙。" };
+    for (const [id, name] of Object.entries(stops)) {
+      if (deliveryPending(state, id)) rows.push(row("今日", `配達・${name}`));
+    }
+    if (!state.flags._ch2_city_visit_c_station) rows.push(row("今日", "下見・県大会ホール（トロフィーの印）"));
+    else if (chapterTwoDeliveriesDone(state)) rows.push(row("今日", "駅からtonariへ戻る"));
   }
   const heading = el("summary.dm-btn.dm-agenda-heading", { dataset: { test: "menu-schedule" } }, [
     el("img.dm-agenda-art", { src: imgFileUrl("ui/menu-notebook/agenda.webp"), alt: "" }),
