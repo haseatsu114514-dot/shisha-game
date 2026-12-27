@@ -38,7 +38,7 @@ const overrides = {
   chapterFourProgress: value => value.flags._ch4,
   chapterFourSecondAvailable: () => canReadSecond,
   syncChapterFourDay() {},
-  camelDailySpot: () => null, desertDailySpots: () => [], canReflect: () => false,
+  camelDailySpot: () => null, desertDailySpots: () => [],
   dubaiSpotAt: entry => entry, nightVisit: () => null,
   spendableMoney: () => 100000, stallChoices: () => [],
   // カフェ・ランタンの二択（Issue #4254）では客として吸う側を選び、それ以外のモーダルは従来どおり未選択（中止）にする
@@ -66,7 +66,7 @@ for (const place of ["souq", "festa", "center_cafe", "alley_cafe", "longlong", "
   const { id, visitTarget } = spot(place);
   assert.deepEqual({ ...visitTarget }, { key: id, place: id }, place);
 }
-for (const place of ["shop", "mosque", "inn"]) assert.equal(spot(place).visitTarget, null, place);
+for (const place of ["shop", "inn"]) assert.equal(spot(place).visitTarget, null, place);
 function reset() {
   state.flags = { _ch4: { startDay: 49, read: {} } };
   canReadSecond = false; cancelled = false; played.length = 0;

@@ -133,31 +133,22 @@ await suite('play-feedback', async check => {
       const s = F.core.state, can = id => F.spots.isUnlocked(F.spots.spotById(id));
       // 配達で通る実visitCharは面識だけで解放しない。
       await F.spots.visitChar('adam');
-      const tutorial = can('kannon');
-      s.spotVisits = { kannon: 1 };
-      const legacyDay1 = can('kannon');
-      // 観音堂の旧訪問記録では解放しない。
-      s.day = 3;
-      const legacyDay3 = can('kannon');
-      s.day = 1;
-      delete s.spotVisits.kannon;
+      const tutorial = can('cafe');
       for (const char of ['adam', 'naru', 'minto']) {
         s.stamina = 100;
         await F.spots.visitRival(F.spots.spotById(char));
       }
-      const destinations = ['kannon', 'cafe', 'c_station', 'choizap'];
+      const destinations = ['cafe', 'c_station', 'choizap'];
       const day1 = destinations.map(can);
       s.day = 3;
       const unlocked = destinations.map(can);
       F.core.save(); F.core.load();
-      return { tutorial, legacyDay1, legacyDay3, day1, unlocked, restored: destinations.map(can) };
+      return { tutorial, day1, unlocked, restored: destinations.map(can) };
     });
     assert.equal(result.tutorial, false);
-    assert.equal(result.legacyDay1, false);
-    assert.equal(result.legacyDay3, false);
     // #780: 喫茶店は紹介の完読（_cafe_introduced）か訪問後に出る。ライバル訪問だけでは解放しない。
-    assert.deepEqual(result.day1, [false, false, true, true]);
-    assert.deepEqual(result.unlocked, [false, false, true, true]);
+    assert.deepEqual(result.day1, [false, true, true]);
+    assert.deepEqual(result.unlocked, [false, true, true]);
     assert.deepEqual(result.restored, result.unlocked);
     await page.evaluate(() => F.openMap()); await page.locator('[data-spot="choizap"]').waitFor();
     assert.equal(await page.locator('[data-spot="kannon"]').count(), 0);

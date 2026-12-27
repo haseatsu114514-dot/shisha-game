@@ -76,20 +76,16 @@ await suite("town-ties", async check => {
     assert(!r.lines.some(t => t.includes("誰にも言うなよ")));
   });
 
-  await check("naru-feeds-adam-at-the-temple-then-the-box-at-eden", async page => {
+  // 観音堂は行き先から外した（2026-12-27）。前に境内で昼飯を見た保存では、続きの会話だけを店で一度読める
+  await check("old-temple-lunch-save-keeps-the-box-at-eden", async page => {
     await setup(page);
     const r = await page.evaluate(async () => {
-      const s = E.core.state; s.spotVisits = { kannon: 3 };
-      Object.assign(s.flags, { _spot_seen_kannon_adam: true, _spot_follow_adam: true });
-      const before = E.relationship();
-      await E.facility("kannon"); const kannon = { trace: E.trace, lines: E.lines() };
-      const unchanged = before === E.relationship();
-      E.clear(); await E.shop("adam"); const eden = { trace: E.trace, lines: E.lines() };
+      const s = E.core.state; s.spotVisits = { kannon: 4 };
+      Object.assign(s.flags, { _spot_seen_kannon_adam: true, _spot_follow_adam: true, _spot_seen_kannon_adam_lunch: true });
+      await E.shop("adam"); const eden = { trace: E.trace, lines: E.lines() };
       E.clear(); s.day = 11; await E.shop("adam"); const again = E.trace;
-      return { kannon, unchanged, eden, again };
+      return { eden, again };
     });
-    assert.deepEqual(r.kannon.trace, ["kannon_adam_lunch"]); assert(r.unchanged);
-    assert(r.kannon.lines.some(t => t.includes("ダブルアップルの、次に")));
     assert.equal(r.eden.trace[0], "kannon_adam_lunch_followup"); assert(r.eden.lines.some(t => t.includes("鳴切の箱だ")));
     assert(!r.again.includes("kannon_adam_lunch_followup"));
   });

@@ -74,7 +74,7 @@ await suite("growth-levelup", async (runCheck) => {
       (await import("./js/vn/engine.js")).vnTest.turbo=true;
       void (await import("./js/chapters/ch5.js")).resumeChapterFive();
     });
-    // 章クリアの経験値で技と体力が伸びる。参拝は何も消費しない。
+    // 章クリアの経験値で技と体力が伸びる。
     await page.locator(t("ch5-continue")).click();
     const completed = page.locator(t("ch5-complete"));
     const finaleText = page.locator("#vn.active .vn-text");
@@ -835,150 +835,6 @@ await suite("growth-levelup", async (runCheck) => {
     assert.equal(await page.evaluate(() => __remake.state.growth), undefined);
   });
 
-  await check("ordinary-kannon-visit-keeps-slot-setting", async (page) => {
-    await setupDaily(page);
-    await page.evaluate(async () => {
-      const core = await import("./js/core/state.js"), s = core.state;
-      (await import("./js/core/growth.js")).setGrowthPreview(false);
-      Object.assign(s, { day: 5, slot: 0 }); s.met.adam = true;
-      Object.assign(s.flags, { _morning_5: true, _errand_scout_done: true, _delivery_adam_done: true,
-        _delivery_minto_done: true, _lime_tut: true, _lime_opened: true,
-        _tsumugi_contest_research: true, _tsumugi_contest_progress: true,
-        _spot_seen_kannon_adam_pakki: true, _spot_guide_adam: true, pakki_app_installed: true });
-      Object.assign(s.reel, { installed: true, introDone: true, settingGuideDone: true,
-        setting: 6, settingDraws: 4, settingSince: { chapter: 1, day: 5 }, lastChapter: 1 });
-      core.config.textSpeed = 4;
-      (await import("./js/vn/engine.js")).vnTest.turbo = true;
-      (await import("./js/chapters/ch1.js")).setupHooks();
-      window.ordinaryVisit = (await import("./js/daily/calendar.js")).runDaily({ nightEvents: {} });
-    });
-    await page.locator('.map:not(.done)').waitFor();
-    await page.locator(t("pin-kannon")).click();
-    await page.locator(t("map-go")).click();
-    await page.waitForFunction(() => __remake.state.slot === 1, null, { timeout: 30000 });
-    const after = await page.evaluate(() => ({ setting: __remake.state.reel.setting,
-      draws: __remake.state.reel.settingDraws, since: __remake.state.reel.settingSince,
-      visit: __remake.state.visitedDay.kannon, seen: __remake.state.flags._spot_seen_kannon_adam_pakki }));
-    assert.deepEqual(after, { setting: 6, draws: 4, since: { chapter: 1, day: 5 }, visit: 5, seen: true });
-  });
-
-  // #1807: the real map and HUD entry points, with Adam unvisited.
-  for (const [label, options] of [
-    ["pc", { viewport: { width: 1331, height: 760 } }],
-    ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
-    ["portrait", { viewport: { width: 591, height: 1280 } }],
-  ]) {
-    await check(`${label}-reflection-entry`, async (page) => {
-      await useLegacyBoard(page);
-      const tap = async (sel) => {
-        const node = page.locator(sel).first();
-        await node.scrollIntoViewIfNeeded();
-        if (options.hasTouch) await node.tap(); else await node.click();
-      };
-      await setupDaily(page);
-      await page.evaluate(async () => {
-        const core = await import("./js/core/state.js");
-        core.config.textSpeed = 4;
-        Object.assign(core.state, { day: 6, slot: 0 });
-        window.entryMenu = 0;
-        // 観音堂の初回案内前は育成の確認だけ。案内後は手帳からも同じ盤を開ける。
-        const { openMenu } = await import("./js/daily/menu.js");
-        (await import("./js/daily/hud.js")).initHud({ menu: () => { window.entryMenu++; return openMenu(); } });
-        (await import("./js/daily/hud.js")).showHud(true);
-        window.entryMap = async () => {
-          const map = await import("./js/daily/map.js");
-          window.entryFlow = map.chooseSpot().then(async id => {
-            if (id === "kannon") await (await import("./js/core/growth.js")).reflectAtSpot(id);
-          });
-        };
-        await window.entryMap();
-      });
-      await page.locator(".map:not(.done)").waitFor();
-      assert.equal(await page.locator(t("pin-kannon")).count(), 0);
-      await page.evaluate(async () => {
-        const map = await import("./js/daily/map.js");
-        map.interruptMap(null); await window.entryFlow;
-        const growth = await import("./js/core/growth.js");
-        growth.gainExp(205); growth.settleGrowth();
-        __remake.state.stats.guts = 100;
-        __remake.state.stamina = 81;
-        const stats = await import("./js/core/stats.js");
-        window.entryMaximum = stats.maxStamina();
-        window.entryCondition = stats.currentCondition().health;
-        window.entryRawStats = JSON.stringify(__remake.state.stats);
-        window.entryBefore = { day: __remake.state.day, slot: __remake.state.slot, stamina: __remake.state.stamina };
-        Object.assign(__remake.state.reel, { installed: true, introDone: true, settingGuideDone: true,
-          setting: 6, settingDraws: 4, settingSince: { chapter: 1, day: 3 }, settingNotice: false, resetNext: true });
-        window.entryReel = JSON.stringify(__remake.state.reel);
-        await window.entryMap();
-      });
-      await page.locator(t("kannon-hidane")).waitFor();
-      await page.locator('.map[data-revealing="true"]').waitFor({ state: "detached" });
-      assert.equal(await page.evaluate(() => !!__remake.state.flags._spot_guide_adam || !!__remake.state.met.adam), false);
-      await assertFits(page, t("kannon-hidane"));
-      assert.equal(await page.locator(t("hud-status")).count(), 0);
-      await tap(t("hud-menu"));
-      assert.equal(await page.locator(t("menu-board")).count(), 0);
-      await tap(t("menu-tab-status"));
-      await tap(t("menu-board-body"));
-      assert.equal(await page.locator(t("growth-board")).count(), 0);
-      await tap(t("menu-close"));
-      await page.locator(".dmenu").waitFor({ state: "detached" });
-      assert.equal(await page.evaluate(() => __remake.state.growth.hidane.any), 2); // レベル1つで火種2つ（SBD60）
-      assert.equal(await page.evaluate(() => window.entryMenu), 1);
-      await tap(t("pin-kannon")); await tap(t("map-go"));
-      await tap(t("kannon-reflect"));
-      for (let i = 0; i < 60 && !(await page.locator(t("growth-board")).count()); i++) {
-        const next = page.locator(".vn-box");
-        // 登場演出がクリックを受け止める間は、台詞送りのキーを使って入力できるまで待つ。
-        if (await next.isVisible()) await page.keyboard.press("Enter");
-        await page.waitForTimeout(150);
-      }
-      await page.locator(`${t("growth-board")}[data-mode="light"][data-art]`).waitFor();
-      assert.equal(await page.evaluate(() => __remake.state.flags._kannon_growth_intro_done), true);
-      assert.match(await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map(x => x.text).join(" ")), /手を合わせて/, "観音堂の導入は「大事なことの前」の新しい文（2026-12-13 の改修）");
-      for (let i = 0; i < 2; i++) { // 火種2つを使い切る
-        await tap(i === 0 ? t("board-node-B1") : '.gb-node[data-status="available"]');
-        await tap(t("board-light"));
-      }
-      await tap(t("board-decide"));
-      await page.locator(t("growth-board")).waitFor({ state: "detached" });
-      const maximum = await page.evaluate(async () => (await import("./js/core/stats.js")).maxStamina());
-      assert(maximum >= await page.evaluate(() => window.entryMaximum) + 2, "旧最大体力160にもB1の+2を加算する");
-      assert.equal(await page.evaluate(async () => (await import("./js/core/stats.js")).currentCondition().health),
-        await page.evaluate(() => window.entryCondition));
-      assert.equal(await page.evaluate(() => JSON.stringify(__remake.state.stats)), await page.evaluate(() => window.entryRawStats));
-      await page.evaluate(async () => { await window.entryFlow; await window.entryMap(); });
-      await page.locator(".map:not(.done)").waitFor();
-      assert.equal(await page.locator(t("kannon-hidane")).count(), 0);
-      assert.equal(await page.locator(t("hud-hidane")).isVisible(), false);
-      assert.equal(await page.locator(t("pin-kannon")).count(), 1);
-      assert.deepEqual(await page.evaluate(() => ({ day: __remake.state.day, slot: __remake.state.slot, stamina: __remake.state.stamina })),
-        await page.evaluate(() => window.entryBefore));
-      assert.equal(await page.evaluate(() => JSON.stringify(__remake.state.reel)), await page.evaluate(() => window.entryReel));
-      const saved = await page.evaluate(async () => {
-        const core = await import("./js/core/state.js");
-        const before = JSON.stringify(core.state.growth);
-        core.load();
-        return { before, after: JSON.stringify(core.state.growth), intro: core.state.flags._kannon_growth_intro_done,
-          reel: JSON.stringify(core.state.reel) };
-      });
-      assert.equal(saved.before, saved.after);
-      assert.equal(saved.intro, true);
-      assert.equal(saved.reel, await page.evaluate(() => window.entryReel));
-      assert.equal(await page.evaluate(async () => (await import("./js/core/stats.js")).maxStamina()), maximum);
-      await tap(t("hud-menu"));
-      await tap(t("menu-board"));
-      await page.locator(`${t("growth-board")}[data-mode="light"]`).waitFor();
-      assert.deepEqual(await page.evaluate(() => __remake.state.growth.nodes), JSON.parse(saved.after).nodes, "the menu shows the squares lit at Kannon");
-      await tap(t("board-decide"));
-      await page.locator(t("menu-board")).waitFor();
-      await tap(t("menu-close"));
-      await page.locator(".dmenu").waitFor({ state: "detached" });
-      assert.equal(await page.evaluate(() => window.entryMenu), 2);
-    }, options);
-  }
-
   for (const [label, options] of [
     ["pc", { viewport: { width: 1331, height: 760 } }],
     ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
@@ -1094,7 +950,7 @@ await suite("growth-levelup", async (runCheck) => {
       await tap(t("board-close"));
       await board.waitFor({ state: "detached" });
 
-      // 観音堂で内省 → 灯せる。道を1マスずつ灯す（その場で確定。SBD168）→ 閉じる
+      // 場所を渡して開くと灯せる。道を1マスずつ灯す（その場で確定。SBD168）→ 閉じる
       await page.evaluate(() => { window.lit = null; void import("./js/core/growth.js").then((g) => g.openGrowthBoard({ place: "kannon" })).then((r) => { window.lit = r; }); });
       await board.waitFor();
       assert.equal(await board.getAttribute("data-mode"), "light");
@@ -1123,25 +979,6 @@ await suite("growth-levelup", async (runCheck) => {
       await page.locator(".gain-card", { hasText: "能力の火" }).waitFor();
     }, options);
   }
-
-  // 大会前夜の内省（SPEC 2.8・#1690）: 火種が残っていれば一度だけ、場面のあと灯せる盤が開く
-  await check("eve-reflection-once", async (page) => {
-    await useLegacyBoard(page);
-    await setupDaily(page);
-    await page.evaluate(async () => {
-      (await import("./js/vn/engine.js")).vnTest.turbo = true;
-      (await import("./js/core/growth.js")).ensureGrowth().hidane.any = 3;
-      window.eve = null;
-      void (await import("./js/daily/reflection.js")).eveReflection("kannon").then((r) => { window.eve = r; });
-    });
-    const board = page.locator(t("growth-board"));
-    await board.waitFor({ timeout: 15000 });
-    assert.equal(await board.getAttribute("data-mode"), "light");
-    assert.match(await page.locator(t("board-place")).innerText(), /観音堂で内省/);
-    await page.locator(t("board-close")).click();
-    await page.waitForFunction(() => window.eve === true);
-    assert.equal(await page.evaluate(async () => (await import("./js/daily/reflection.js")).eveReflection("kannon")), false, "同じ章の前夜は一度だけ");
-  }, { viewport: { width: 1331, height: 760 } });
 
   // 盤は章で閉じない（SBD159・2026-12-04）: 第1章でも章の鍵のマスは無く、章が進んでも「結界が解けた」は出さない。ご褒美だけの夜は短い帯（SBD39・40）
   await check("chapter-seal-and-gifts", async (page) => {
@@ -1246,131 +1083,6 @@ await suite("growth-levelup", async (runCheck) => {
     });
     assert.deepEqual(legacy, { board: null, grew: true, oldSame: true });
   });
-  // 大会前夜の内省の場所は今いる地域で決まる（地元＝観音堂、東京＝池の弁天堂（id は tokyo_shrine のまま）、柚ヶ谷＝宿の窓辺）
-  await check("eve-place-by-region", async (page) => {
-    await useLegacyBoard(page);
-    await setupDaily(page);
-    const places = await page.evaluate(async () => {
-      const { evePlaceFor } = await import("./js/daily/calendar.js");
-      return ["home", "tokyo", "widehanga", "dubai", undefined].map((region) => evePlaceFor({ flags: region ? { _ch2_region: region } : {} }));
-    });
-    assert.deepEqual(places, ["kannon", "tokyo_shrine", "inn_window", "dubai_waterside", "kannon"]);
-  });
-  // ドバイのモスク（SPEC 2.8・SBD97）: 第4章のドバイの地図（日常ループ・版2）の「風の回廊モスク」から見学して振り返ると、
-  // 灯せる盤が開く。時間・体力・お金は使わない
-  await check("dubai-mosque-lights-board", async (page) => {
-    await useLegacyBoard(page);
-    page.setDefaultTimeout(30000);
-    await page.evaluate(async () => {
-      const core = await import("./js/core/state.js"), progress = await import("./js/chapters/ch4-progress.js");
-      const value = core.newGame();
-      Object.assign(value, { chapter: 3, day: 45, slot: 1, phase: "cleared", money: 50000, stamina: 100, weatherSeed: 5, lovers: [], contacts: ["sumi"] });
-      value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch3_preview_seen: true,
-        _friend_ageha: true, _ch3_tournament_won: true, _lime_opened: true, _lime_tut: 1 };
-      for (const who of ["naru", "da_silva", "hajime", "sumi", "pakki", "sensu", "dr_charcoal"]) value.flags[`_intro_${who}`] = true;
-      if (!progress.advanceToChapterFour(value)) throw new Error("chapter four");
-      value.flags._overseas_companion = { decided: true, companion: null, supports: [] }; value.flags._ch4.titleSeen = true;
-      for (const id of progress.CH4_PREP_SCENES) if (!progress.completeChapterFourScene(value, id)) throw new Error(id);
-      value.day += 3; if (!progress.departChapterFour(value)) throw new Error("departure");
-      value.flags._ch4_tour = { with: "naru" }; // 初日の街回り（DAY1の昼の強制イベント・SPC28）は済ませた。昼の地図から確かめる
-      if (value.day % 7 === 5) throw new Error("金曜午前は見学なし。日付を変えて"); // MOSQUE_VISITING_HOURS
-      Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false }); core.saveConfig();
-      Object.assign(core.state, value);
-      (await import("./js/core/growth.js")).ensureGrowth().hidane.any = 3;
-      core.save();
-    });
-    await page.reload(); await useLegacyBoard(page); await page.locator(t("title-continue")).click();
-    await page.evaluate(async () => { const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = true; vn.vnTest.choose = () => 0; });
-
-    // 到着と宿の場面を送り、ドバイの地図まで（この検査は成長の操作を自分で行う）
-    for (let i = 0; i < 300; i++) {
-      if (await page.evaluate(() => !!document.querySelector('.map:not(.done) [data-test="pin-ch4_dubai_inn"]') && !document.querySelector("#modal.show"))) break;
-      for (const sel of [t("levelup-ok"), ".vn-box", '[data-test^="ch4-continue"]']) {
-        const node = page.locator(sel).first();
-        if (await node.isVisible().catch(() => false)) await node.click().catch(() => {});
-      }
-      await page.waitForTimeout(300);
-    }
-    const before = await page.evaluate(() => ({ day: __remake.state.day, slot: __remake.state.slot, stamina: __remake.state.stamina, money: __remake.state.money, region: __remake.state.flags._ch2_region }));
-    assert.equal(before.region, "dubai"); assert.equal(before.slot, 0);
-    await page.locator(t("pin-ch4_dubai_mosque")).click(); await page.locator(t("map-go")).click();
-    for (let i = 0; i < 80 && !(await page.locator(t("growth-board")).count()); i++) {
-      if (await page.locator(".vn-box").isVisible().catch(() => false)) await page.locator(".vn-box").click().catch(() => {});
-      await page.waitForTimeout(150);
-    }
-    await page.locator(`${t("growth-board")}[data-mode="light"][data-art]`).waitFor();
-    assert.match(await page.locator(t("board-place")).innerText(), /モスクの回廊で内省/);
-    await page.locator(t("board-node-B1")).click(); await page.locator(t("board-light")).click(); await page.locator(t("board-decide")).click();
-    await page.locator(t("growth-board")).waitFor({ state: "detached" });
-    const after = await page.evaluate(() => ({ day: __remake.state.day, slot: __remake.state.slot, stamina: __remake.state.stamina, money: __remake.state.money,
-      region: __remake.state.flags._ch2_region, nodes: __remake.state.growth.nodes, fire: __remake.state.growth.hidane.any }));
-    assert.deepEqual({ day: after.day, slot: after.slot, stamina: after.stamina, money: after.money, region: after.region }, before, "モスクで灯しても時間・体力・お金は変わらない");
-    assert.deepEqual(after.nodes, ["B1"]); assert.equal(after.fire, 2);
-    const saved = await page.evaluate(async () => JSON.parse(localStorage.getItem((await import("./js/core/state.js")).SAVE_KEY)).growth.nodes);
-    assert.deepEqual(saved, ["B1"], "灯した盤は保存される");
-  }, { viewport: { width: 1331, height: 760 } });
-  // 第5章で東京・ドバイに泊まっている間も、池の弁天堂（IR26）・風の回廊モスクで盤を開ける（SBD97。2026-11-02）。
-  // 灯せる火種がある時だけ地図に出て、灯しても時間・体力・お金は変わらない。火種を使い切ると地図から消える。
-  await check("chapter-five-tokyo-shrine-and-dubai-mosque", async (page) => {
-    await useLegacyBoard(page);
-    page.setDefaultTimeout(30000);
-    const seed = (region) => page.evaluate(async (region) => {
-      const core = await import("./js/core/state.js");
-      const value = core.newGame();
-      Object.assign(value, { chapter: 5, day: 51, slot: 0, phase: "daily", money: 60000, stamina: 100, weatherSeed: 5, lovers: [], contacts: ["sumi"] });
-      value.flags = { _elapsed_calendar: true, _ch1_cleared: true, _ch2_cleared: true, _ch3_cleared: true, _ch4_cleared: true,
-        _ch4_sheikh_revealed: true, _ch2_preparation_started: true, _lime_opened: true, _lime_tut: 1, _ch2_region: region, _ch5_region_started: true,
-        _ch5_tokyo_attic: true, _ch5_dubai_letter: true, _ch5_dubai_guest: true, _ch5_dubai_flights: 1,
-        // 帰国後の打ち上げ（ch5-party.js）は読み終えた扱い。席選びの窓が地図より先に出て、ピン待ちで止まらないように。
-        _ch5_after_party: true, _ch5_party_seat: "sumi",
-        _ch5: { startDay: 51, stage: 2, part: "free", titleSeen: true, read: { ch5_bridge_after_return: true, ch5_opening: true },
-          scheduleDecision: null, aftermath: 0, finale: 0, finaleScenes: null, won: null, secondCup: null },
-        _ch5_match_scheduled: false, _ch5_match_started: false };
-      Object.assign(value.met, { steve: true, volk: true, mukai_master: true, sheikh: true });
-      Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false }); core.saveConfig();
-      Object.assign(core.state, value);
-      (await import("./js/core/growth.js")).ensureGrowth().hidane.any = 1;
-      core.save();
-    }, region);
-    const open = async (region, pin, place) => {
-      await seed(region);
-      await page.reload(); await useLegacyBoard(page); await page.locator(t("title-continue")).click();
-      await page.evaluate(async () => { const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = true; vn.vnTest.choose = () => 0; });
-
-      await page.locator(`.map:not(.done)[data-region="${region}"] ${t(`pin-${pin}`)}`).waitFor({ timeout: 60000 });
-      if (region === "tokyo") {
-        // 池の弁天堂は地図の右下の池のお堂に立つ。地図からはみ出さず、ほかの行き先のピンと重ならない（IR26）
-        const layout = await page.evaluate((pin) => {
-          const box = node => { const r = node.getBoundingClientRect(); return { x: r.x, y: r.y, right: r.right, bottom: r.bottom }; };
-          const map = document.querySelector(".map:not(.done) .map-pins"), mine = map.querySelector(`[data-spot="${pin}"]`);
-          return { map: box(map), mine: box(mine), caption: mine.querySelector(".sub-label")?.textContent,
-            others: [...map.querySelectorAll(".spot-pin")].filter(node => node !== mine).map(node => ({ id: node.dataset.spot, ...box(node) })) };
-        }, pin);
-        assert.equal(layout.caption, "池の弁天堂");
-        assert(layout.mine.right <= layout.map.right + 1 && layout.mine.bottom <= layout.map.bottom + 1, `${pin}: 地図からはみ出さない`);
-        for (const other of layout.others) assert(layout.mine.right <= other.x || other.right <= layout.mine.x
-          || layout.mine.bottom <= other.y || other.bottom <= layout.mine.y, `${pin} と ${other.id} が重なる`);
-      }
-      const before = await page.evaluate(() => ({ day: __remake.state.day, slot: __remake.state.slot, stamina: __remake.state.stamina, money: __remake.state.money }));
-      await page.locator(t(`pin-${pin}`)).click(); await page.locator(t("map-go")).click();
-      for (let i = 0; i < 80 && !(await page.locator(t("growth-board")).count()); i++) {
-        if (await page.locator(".vn-box").isVisible().catch(() => false)) await page.locator(".vn-box").click().catch(() => {});
-        await page.waitForTimeout(150);
-      }
-      await page.locator(`${t("growth-board")}[data-mode="light"][data-art]`).waitFor();
-      assert.match(await page.locator(t("board-place")).innerText(), place);
-      await page.locator(t("board-node-B1")).click(); await page.locator(t("board-light")).click(); await page.locator(t("board-decide")).click();
-      await page.locator(t("growth-board")).waitFor({ state: "detached" });
-      await page.locator(`.map:not(.done)[data-region="${region}"]`).waitFor();
-      const after = await page.evaluate(() => ({ day: __remake.state.day, slot: __remake.state.slot, stamina: __remake.state.stamina, money: __remake.state.money,
-        nodes: __remake.state.growth.nodes, region: __remake.state.flags._ch2_region }));
-      assert.deepEqual({ day: after.day, slot: after.slot, stamina: after.stamina, money: after.money }, before, `${pin}: 時間・体力・お金は変わらない`);
-      assert.deepEqual(after.nodes, ["B1"]); assert.equal(after.region, region);
-      assert.equal(await page.locator(t(`pin-${pin}`)).count(), 0, `${pin}: 火種を使い切ると地図から消える`);
-    };
-    await open("tokyo", "ch5_tokyo_shrine", /池の弁天堂/);
-    await open("dubai", "ch5_dubai_mosque", /モスク/);
-  }, { viewport: { width: 1331, height: 760 } });
   // 日常ループ（第3章の版3）の mukai のシフトは、シフトの鍵で経験値を数える（人のマスの相談は SBD163 で無くした）
   await check("tokyo-daily-mukai-shift-exp", async (page) => {
     page.setDefaultTimeout(30000);

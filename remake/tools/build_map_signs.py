@@ -7,7 +7,7 @@
 - 店ロゴ: remake/js/core/store-logos.js の frame（あれば pinFrame）を切り出し、384×256 に収めて
   assets/ui/store_logos/map/<元の名前>.webp に書く。看板専用の絵（pinArt）がある店は、その絵を使うので作らない。
   看板は画面で最大 78×66px。3倍密度の端末で、開いた場所へ地図が寄る瞬間（1.7倍）でも、この大きさで足りる。
-- 施設: 観音堂・自宅・喫茶こはくは、3つ並んだ元絵 assets/ui/map-facilities-579.png から1つずつ切り出し、
+- 施設: 自宅・喫茶こはくは、3つ並んだ元絵 assets/ui/map-facilities-579.png（観音堂は地図で使わない）から1つずつ切り出し、
   ほかの施設と同じ「長辺384px の透過 WebP」にする。
 - 元の絵はそのまま残す。入店の演出のような大きな表示は、今までどおり元の絵を使う。
 - 店ロゴを差し替えたり frame を変えたりした時は、これで作り直す。新しい画像は Git LFS になる。
@@ -26,7 +26,7 @@ LOGO_DIR = ROOT / "assets" / "ui" / "store_logos"
 UI_DIR = ROOT / "assets" / "ui"
 LOGO_BOX = (384, 256)
 FACILITY_SIDE = 384
-FACILITIES = {"kannondo": (21, 87, 815, 561), "home": (842, 125, 663, 556), "kohaku": (1552, 104, 568, 539)}
+FACILITIES = {"home": (842, 125, 663, 556), "kohaku": (1552, 104, 568, 539)}
 
 
 def cut(path, frame, box):

@@ -3,7 +3,7 @@ import "./legacy-board.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-// #1690: 精算と前夜の内省は、就寝・夜明けの演出より前に済ませる。
+// #1690: 夜の精算は、就寝・夜明けの演出より前に済ませる。
 const calendarSource = readFileSync(new URL("../js/daily/calendar.js", import.meta.url), "utf8");
 const nightFlow = calendarSource.match(/^async function endDay\b[^\n]*\{[\s\S]*?^\}/m)?.[0];
 const advanceDayBody = calendarSource.match(/^async function advanceDay\b[^\n]*\{[\s\S]*?^\}/m)?.[0];
@@ -12,12 +12,10 @@ const settlementAt = nightFlow.search(/\bawait\s+presentNight\s*\(/);
 const advanceAt = nightFlow.search(/\bawait\s+advanceDay\s*\(/);
 assert.ok(settlementAt >= 0 && advanceAt > settlementAt, "#1690: 夜の精算を待ってから翌日へ進む");
 // 前夜の判定は finalEve() に一本化した（#2033: 第5章は日程が決まるまで最終日が無い）。
-// 遠出の出発の前夜（第3・4章の準備期間の最後の夜。VOL02）は大会前夜ではないので、内省の場所を渡さない。
-assert.match(nightFlow.slice(0, settlementAt), /\bconst\s+eve\s*=\s*tournamentEve\s*\(\s*\)\s*;/, "#1690: 夜の精算より前に、章の最終日から前夜を判定する");
+// 遠出の出発の前夜（第3・4章の準備期間の最後の夜。VOL02）は大会前夜として扱わない。
 assert.match(calendarSource, /\bconst\s+tournamentEve\s*=\s*\(\s*\)\s*=>\s*finalEve\s*\(\s*\)\s*&&\s*!chapterDef\?\.departure\s*;/, "VOL02: 大会・勝負の前夜だけ（出発の前夜を除く）");
 assert.match(calendarSource, /\bconst\s+finalDayAbs\s*=\s*\(\s*\)\s*=>\s*chapterDef\?\.untilDay\s*\?\?\s*TOURNAMENT_DAY\s*;/, "#1690: 章の大会日（未指定ならTOURNAMENT_DAY）を最終日にする");
 assert.match(calendarSource, /\bconst\s+finalEve\s*=\s*\(\s*\)\s*=>\s*state\.day\s*\+\s*1\s*>=\s*finalDayAbs\s*\(\s*\)\s*;/, "#1690: 寝ると最終日の朝になる夜を前夜とする");
-assert.match(nightFlow.slice(settlementAt, advanceAt), /\bawait\s+presentNight\s*\(\s*\{\s*evePlace\s*:\s*eve\s*\?[^;]*:\s*null\s*\}\s*\)/, "#1690: 大会前夜だけ内省場所evePlaceを精算へ渡す");
 assert.doesNotMatch(advanceDayBody, /\bpresentNight(?:Growth)?\s*\(/, "#1690: advanceDay内で精算せず、夜明けより前に済ませる");
 assert.match(advanceDayBody, /\bawait\s+dayTurn\s*\(/, "#1690: 精算後のadvanceDayで通常日の夜明けを演出する");
 assert.match(advanceDayBody, /\bawait\s+fadeBlack\s*\(/, "#1690: 精算後のadvanceDayで大会当日の暗転を行う");

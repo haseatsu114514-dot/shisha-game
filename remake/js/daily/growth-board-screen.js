@@ -120,7 +120,7 @@ export function loadBoardArt() {
   }))).then((ok) => ok.every(Boolean)).catch(() => false);
   return artReady;
 }
-export const PLACE_JA = { menu: "メニュー", kannon: "観音堂", tokyo_shrine: "池の弁天堂", dubai_mosque: "モスクの回廊", dubai_waterside: "モスクの見える水辺", inn_window: "宿の窓辺" };
+export const PLACE_JA = { menu: "メニュー", kannon: "観音堂", inn_window: "宿の窓辺" };
 
 export { boardControl } from "./growth-board-session.js";
 

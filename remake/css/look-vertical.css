@@ -985,7 +985,6 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-pin-faces .vt-ava i { font-size: calc(1.2 * var(--u)); color: #fff; }
 .vt-pin-badge { min-width: calc(1.9 * var(--u)); height: calc(1.9 * var(--u)); padding: 0 calc(0.3 * var(--u)); display: grid; place-items: center; border-radius: var(--u); font-family: var(--gothic); font-style: normal; font-size: calc(1.15 * var(--u)); font-weight: 900; color: #3a2408; background: #ffe2a6; box-shadow: 0 0 0 calc(0.2 * var(--u)) #0b0812, 0 0 calc(0.8 * var(--u)) #ffcf6b; }
 .vt-pin-badge.off { color: #fff; background: #b5413a; box-shadow: 0 0 0 calc(0.2 * var(--u)) #0b0812; }
-.vt-pin-badge.hidane { color: #fff; background: #ff8a5c; }
 .vt-pin-badge.event {
   min-width: calc(1.75 * var(--u)); height: calc(1.9 * var(--u)); border-radius: calc(0.55 * var(--u));
   border: 1px solid #fff3ce; color: #422000; background: #ffd27b; box-shadow: 0 1px 3px #1b1228dd;

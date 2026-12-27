@@ -99,7 +99,7 @@ try {
       }));
       assert(!pins.some(p => p.id === 'kannon'));
       if (scenario === 'locked') {
-        for (const id of ['kannon', 'cafe', 'choizap', 'c_station']) {
+        for (const id of ['cafe', 'choizap', 'c_station']) {
           assert(!pins.some(p => p.id === id), `${id}: undiscovered facility must be absent`);
         }
       }

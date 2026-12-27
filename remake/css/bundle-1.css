@@ -2561,7 +2561,6 @@ html:root[data-density="phone"] #screen:has(> .chapter-clear:not(.ch2-contest)) 
 .gh-title { margin: 0; font-size: 18px; font-weight: 900; }
 .gh-page { height: 312px; overflow: auto; padding-right: 2px; }
 .modal-box.gboard-help { max-height: 680px; }
-#modal:has(.kannondo-dialog) .modal-backdrop { backdrop-filter: none; } /* 観音堂の昼夜の絵は残す */
 .gh-list, .gh-flow, .gh-gains { display: grid; gap: 8px 16px; margin: 0; padding: 0; list-style: none; }
 .gh-list { grid-template-columns: 1fr 1fr; align-content: start; }
 .gh-row { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 10px; }
@@ -3163,12 +3162,6 @@ body:not(:root) .map .evt-badge {
   width: var(--evt-d); height: var(--evt-d); font-size: calc(var(--evt-d) * 14 / 21); padding-bottom: calc(var(--evt-d) * 2 / 21);
   /* 丸が大きくなっても、看板にかかる左下の角は 21px の時と同じ所（右上から内へ 13px）に置き、右上の外へ伸ばす（ロゴ・顔に重ならない） */
   top: calc(13px - var(--evt-d)); right: calc(13px - var(--evt-d));
-}
-/* 観音堂の火種の数（.hidane-badge）は数字なので、文字は丸の大きさに比例させ（もとの 20px に 12px の比）、
-   丸の大きさを下限に横は数字に合わせて伸ばす（「!」の文字の下限で数字が丸からはみ出さない）。 */
-body:not(:root) .map .evt-badge.hidane-badge {
-  --evt-d: max(21px, calc(var(--mui-text) / .6)); /* スマホでも数字が実寸 11px を割らない丸 */
-  width: auto; min-width: var(--evt-d); height: var(--evt-d); padding: 0 3px; font-size: calc(var(--evt-d) * .6);
 }
 /* 施設の絵の印は、絵の輪郭の目印（--facility-badge-x/y）から丸の中心が右へ 8px・上へ 3px（facility-icons.css の 21px の丸の式）。
    丸の大きさが変わっても中心が同じ所に来るよう、丸の半径で引く（facility_map の検査）。 */

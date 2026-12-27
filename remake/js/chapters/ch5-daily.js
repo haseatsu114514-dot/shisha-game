@@ -24,7 +24,6 @@ import { runDaily, prepareHiyoriRoute } from "../daily/calendar.js";
 import { updateHud } from "../daily/hud.js";
 import { allSpots } from "../daily/spots.js";
 import { openShop } from "../daily/shop.js";
-import { canReflect } from "../daily/reflection.js";
 import { setHiyoriChapterFiveShops } from "../daily/hiyori.js";
 import { trpgSpot } from "../daily/trpg.js";
 import { MAP } from "./ch2-city-data.js";
@@ -250,17 +249,15 @@ const currentRegion = () => ["widehanga", TOKYO, DUBAI].includes(state.flags._ch
  */
 export const chapterFiveTokyoSpots = () => [
   ...tokyoSpotsNow().filter(spot => (!spot.charId || spot.unknownLabel || state.met?.[spot.charId])
-    && (!spot.gym || !!state.flags._gym_member) && (!spot.night || state.slot >= 1) && reflectable(spot)),
+    && (!spot.gym || !!state.flags._gym_member) && (!spot.night || state.slot >= 1)),
   chapterFiveDubaiPin(),
 ];
 /** ドバイの行き先。 */
 // シェイクの屋敷・中庭の太陽は、新しい段階の会話か締めくくりがある時に「！」（chapters/ch5-dubai.js の dubaiBondHasNew）。
-export const chapterFiveDubaiSpots = () => [...DUBAI_SPOTS.filter(reflectable).map(dubaiMapSpot),
+export const chapterFiveDubaiSpots = () => [...DUBAI_SPOTS.map(dubaiMapSpot),
   ...chapterFiveDubaiLeisureSpots()];
 // ドバイにラクダレース（第4章で走っていなければ店先から）・カフェ・オアシス（締めくくりまで）・「ヌールと砂丘へ」（誘われていれば）も出す
 // （chapters/ch5-dubai.js の chapterFiveDubaiLeisureSpots）。
-// 池の弁天堂・モスクへの寄り道は第3・4章と同じ条件で表示する。
-const reflectable = spot => !spot.reflect || canReflect(state);
 
 /** 柚ヶ谷の支店（第2章の「県大会向け」の説明は使わない）。 */
 const CH5_CITY_SHOP = Object.freeze({ ...CITY_SHOP, desc: "隣町の支店。仕入れはここでも。" });

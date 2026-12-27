@@ -1,5 +1,5 @@
 // VOL13: 第2章の地元の会話を足す。
-// ① 施設の寄り道（実 spot-encounters.js）: 喫茶こはく・観音堂・サクッとジム・C.STATIONに第2章だけの回。第1章・第3章では出ない
+// ① 施設の寄り道（実 spot-encounters.js）: 喫茶こはく・サクッとジム・C.STATIONに第2章だけの回。第1章・第3章では出ない
 // ② Dr.fookah 2階の凛想（実 spots.js の visitChar）: 第2章だけの会話2本。味の不調に気づく回を先に、一来店一本・一度だけ
 //    #3097 PR-C: 凛想・アダム・みんとの続きと、なるの1本（DAY3の祝いの後、対峙より前だけ）。台本10本の中身の決まり（④）
 // ③ あげはの通い訪問（実 ch2-preparation.js）: 小会話6種を巡回し、昼夜の店のあいさつを挟む
@@ -22,9 +22,9 @@ const encounters = await import(new URL("remake/js/daily/spot-encounters.js", ro
 // #3097 第1弾: 各施設の第2章の回を1本ずつ足した（既存の回の後ろ）
 // #3097 第2弾: さらに各施設に1本（時計・香炉・首のストレッチ・帰りの飴）
 // #3097 PR-I: 喫茶こはくに上園さんの回（面識がある時だけ・味の回の後ろ）
-// VOL16（#3097 計画 2-9）: 観音堂に老人の五円玉と、マスターの手水。サクッとジムにスタッフの3本（喫茶こはくは昼だけで5本あり、増やさない）
-const VOL16 = { kannon: ["kannon_ch2_coin", "kannon_ch2_temizu"], choizap: ["choizap_ch2_aircon", "choizap_ch2_balance", "choizap_ch2_shoelace"] };
-const CH2 = { cafe: ["cafe_ch2_commute", "cafe_ch2_taste", "cafe_ch2_uezono", "cafe_ch2_foam", "cafe_ch2_clock"], kannon: ["kannon_ch2_wish", "kannon_ch2_omikuji", "kannon_ch2_incense", ...VOL16.kannon],
+// VOL16（#3097 計画 2-9）: サクッとジムにスタッフの3本（喫茶こはくは昼だけで5本あり、増やさない）
+const VOL16 = { choizap: ["choizap_ch2_aircon", "choizap_ch2_balance", "choizap_ch2_shoelace"] };
+const CH2 = { cafe: ["cafe_ch2_commute", "cafe_ch2_taste", "cafe_ch2_uezono", "cafe_ch2_foam", "cafe_ch2_clock"],
   choizap: ["choizap_ch2_numbers", "choizap_ch2_stairs", "choizap_ch2_neck", ...VOL16.choizap], c_station: ["cs_ch2_haze", "cs_ch2_new_staff", "cs_ch2_candy"] };
 const save = (chapter, flags = {}, extra = {}) => ({ chapter, slot: 0, met: { naru: true, adam: true, minto: true, dr_charcoal: true },
   flags: { _gym_member: true, ...flags }, ...extra });
@@ -55,9 +55,8 @@ for (const [spot, ids] of Object.entries(CH2)) {
   assert.deepEqual(end, { type: "set_flag", flag: "_spot_seen_cafe_ch2_shiori_walk" });
   assert.notEqual(encounters.spotEncounterDue("cafe", 4, save(2, { ...flags, [end.flag]: true }), all), id);
 }
-// 味の不調を知る前は、喫茶こはくの味の回を出さない。観音堂は昼だけ
+// 味の不調を知る前は、喫茶こはくの味の回を出さない
 assert.equal(encounters.spotEncounterDue("cafe", 5, save(2, { _spot_seen_cafe_ch2_commute: true }), all) === "cafe_ch2_taste", false);
-assert.equal(encounters.spotEncounterDue("kannon", 5, save(2, {}, { slot: 1 }), all) === "kannon_ch2_wish", false);
 // #3097 PR-I: 上園さんの回は、面識がある時だけ。味の不調の後は、マスターの味の回を先に
 {
   const met = { uezono: true };
@@ -75,19 +74,18 @@ assert.equal(encounters.spotEncounterDue("kannon", 5, save(2, {}, { slot: 1 }), 
 }
 // 台本が読み込まれていない（第2章の準備期間の外）なら出さない
 assert.equal(encounters.spotEncounterDue("cafe", 5, save(2), {}), null);
-// VOL16（#3097 計画 2-9）: 既存の第2章の回を読んだ後に、並びの順で一来店に一本。観音堂は昼だけ、サクッとジムは昼夜どちらでも
+// VOL16（#3097 計画 2-9）: 既存の第2章の回を読んだ後に、並びの順で一来店に一本。サクッとジムは昼夜どちらでも
 {
   const { CH2_HOME_IDS } = await import(new URL("remake/js/chapters/ch2-city-data.js", root));
   for (const [spot, ids] of Object.entries(VOL16)) {
     const seen = Object.fromEntries(CH2[spot].filter(id => !ids.includes(id)).map(id => [`_spot_seen_${id}`, true]));
     for (const id of ids) {
       assert.equal(encounters.spotEncounterDue(spot, 5, save(2, { _ch2_taste_distant: true, ...seen }), all), id, `${spot}: ${id} in order`);
-      assert.equal(encounters.spotEncounterDue(spot, 5, save(2, { _ch2_taste_distant: true, ...seen }, { slot: 1 }), all) === id, spot === "choizap",
-        `${id}: ${spot === "choizap" ? "the gym at night too" : "the temple by day only"}`);
+      assert.equal(encounters.spotEncounterDue(spot, 5, save(2, { _ch2_taste_distant: true, ...seen }, { slot: 1 }), all), id, `${id}: the gym at night too`);
       seen[`_spot_seen_${id}`] = true;
     }
   }
-  const speakers = { kannon_ch2_coin: ["old_man"], kannon_ch2_temizu: ["master_cafe", "old_man"], choizap_ch2_aircon: ["staff_choizap"],
+  const speakers = { choizap_ch2_aircon: ["staff_choizap"],
     choizap_ch2_balance: ["staff_choizap", "old_man"], choizap_ch2_shoelace: ["staff_choizap"] };
   for (const id of Object.values(VOL16).flat()) {
     const scene = all[id], text = scene.lines.map(line => line.text || "").join("\n");
@@ -394,7 +392,7 @@ for (const id of ["cs_ch2_haze", "ch2_rio_strawberry"]) assert(tournamentSafe(id
 // あげはの小会話・あいさつ・凛想の味の回・施設の回は、大会の前後どちらでも成り立つ（出発前の準備期間でも読む）
 for (const id of ["remake_ch2_ageha_repeat_b", "remake_ch2_ageha_repeat_c", "remake_ch2_ageha_repeat_d", "remake_ch2_ageha_repeat_f",
   "remake_ch2_ageha_repeat_g", "remake_ch2_ageha_repeat_h", "remake_ch2_ageha_repeat_i", "venue_ageha_day", "venue_ageha_night",
-  "ch2_rio_taste", "cafe_ch2_commute", "cafe_ch2_taste", "kannon_ch2_wish", "choizap_ch2_numbers"]) {
+  "ch2_rio_taste", "cafe_ch2_commute", "cafe_ch2_taste", "choizap_ch2_numbers"]) {
   assert(!/大会|本番|県大会|優勝/.test(JSON.stringify(all[id])), `${id} does not presuppose the tournament`);
 }
 // 凛想の味の回は、原因を決めつけず、吸って確かめ続けない（物語の正本「味の不調と受診」）
@@ -509,7 +507,7 @@ for (const id of ["remake_ch2_aquarium_repeat", "remake_ch2_aquarium_repeat_b", 
   await spots.restAtHome(spot("rest"));
   assert.deepEqual(calls.map(call => call.id), ["remake_rest"]);
   assert.equal(interrupted.flags._ch2_rest_taken, undefined);
-  // 台本: 読み込み一覧と一致し、自分の既読を記録し、大会・味・報酬の文を書かない。観音堂（心得の盤）には置かない
+  // 台本: 読み込み一覧と一致し、自分の既読を記録し、大会・味・報酬の文を書かない
   const { CH2_RAIN_IDS } = await import(new URL("remake/js/chapters/ch2-city-data.js", root));
   assert.deepEqual([...encounters.CHAPTER_RAIN_IDS], [...CH2_RAIN_IDS], "the chapter 2 loader publishes every rain scene");
   for (const id of encounters.CHAPTER_RAIN_IDS) {
@@ -519,7 +517,6 @@ for (const id of ["remake_ch2_aquarium_repeat", "remake_ch2_aquarium_repeat_b", 
     assert(!/大会|本番|県大会|優勝|味|が(少し|かなり|大きく)?上がった/.test(text), `${id}: any day before or after the taste trouble, no reward text`);
     assert(/雨/.test(text), `${id} is a rainy day scene`);
   }
-  assert(!encounters.CHAPTER_RAIN_IDS.some(id => id.startsWith("kannon")));
   // 実 VN エンジンは、growthKey を渡された時だけその鍵で完読の経験値を数える（実際の再生はブラウザの検査）
   const engineSource = read("remake/js/vn/engine.js");
   assert.match(engineSource, /growthKey: typeof opts\.growthKey === "string" && opts\.growthKey \? opts\.growthKey : null,/);

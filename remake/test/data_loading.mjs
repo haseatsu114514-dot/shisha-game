@@ -46,8 +46,8 @@ function realJSON(url) {
 }
 const fixtureFetch = async (url) => ({ ok: true, status: 200, json: async () => realJSON(url) });
 
-// 起動時は37ファイル（casual_lime.json・巻頭ポエムの chapter_poems.json・交流の記録の relationship_digests.json（#5332）を含む。旧バイトの接客台本 baito_events.json は TFL63 で廃止）を読み、同時接続が8本を超えない。
-const bootFiles = 37;
+// 起動時は36ファイル（casual_lime.json・巻頭ポエムの chapter_poems.json・交流の記録の relationship_digests.json（#5332）を含む。旧バイトの接客台本 baito_events.json は TFL63 で廃止）を読み、同時接続が8本を超えない。
+const bootFiles = 36;
 const requests = [];
 let active = 0, maximum = 0;
 const all = await loader(async (url, options) => {
