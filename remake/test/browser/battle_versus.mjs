@@ -307,9 +307,12 @@ await suite("battle-versus", async check => {
     assert.equal(await page.locator(".entrance").count(), 0);
   }, short);
 
+  // スタンプが出るのは水煙VSのページだけ。本編のページでは、背面のタイトル画面がEnterを先に受け取る。
   await check("duel-external-stamp-keyboard", async page => {
+    await page.locator(".sv-free").tap();
+    await page.locator(".vd-menu").waitFor({ timeout: 30000 });
     await page.evaluate(async () => {
-      (await import("./js/core/state.js")).newGame();
+      document.getElementById("versus").hidden = true; // 選択画面を片付けて舞台を出す
       const { createStamps } = await import("./js/versus/duel-stamps.js");
       const { playBattleVersus } = await import("./js/chapters/battle-versus.js");
       window.stampTest = createStamps([{ character: "hajime" }, { character: "naru" }], 0);
@@ -365,7 +368,7 @@ await suite("battle-versus", async check => {
     } finally {
       await page.evaluate(() => window.stampTest.dispose());
     }
-  }, tall);
+  }, { ...tall, pageEntry: new URL("versus.html", baseURL).href, pageReadySelector: ".sv-free" });
 
   await check("four-store-labels-on-small-screen", async page => {
     await page.evaluate(async () => { (await import("./js/core/state.js")).newGame(); });
