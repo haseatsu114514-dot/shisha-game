@@ -344,7 +344,8 @@ await suite("mix-temperature", async check => {
         QA.session.stepPanel("pull", "幅変更の確認").append(meter.root, gauge.root);
         const read = () => { meter.update(.54); const b = gauge.updateBands(); return { ...b, meter: { ...meter.root.dataset }, gauge: { ...gauge.root.dataset } }; };
         const a = read(); QA.cs.mix = { melon: 12 }; const b = read();
-        QA.cs.equip.charcoal = "cube_charcoal"; const c = read();
+        // 持ち込み制作の幅は、装備欄ではなく実際に置いた炭で決まる。
+        QA.cs.equip.charcoal = "cube_charcoal"; QA.cs.coalTypes = QA.cs.coalTypes.map(() => "cube_charcoal"); const c = read();
         return [a, b, c];
       });
       near(changed[0].center, .767);
