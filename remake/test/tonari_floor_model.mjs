@@ -54,7 +54,7 @@ function toBill(s, tableId = 1) {
 }
 
 test("台本: 気分4つ・ミックスの一覧・ケア・客・夜の種類がそろっている。原価は持たない", () => {
-  assert.deepEqual(WISHES.map((w) => w.label), ["フルーティ", "スイート", "刺激系", "リラックス"]);
+  assert.deepEqual(WISHES.map((w) => w.label), ["フルーティ", "スイート", "刺激", "リラックス"]);
   // 材料は、本編のフレーバー（data/flavors.json）から選ぶ。大会で使えない物・非売品は使わない。属性は本編の系統から、章は本編の解禁から決まる
   const game = Object.fromEntries(JSON.parse(readFileSync(new URL("../../data/flavors.json", import.meta.url), "utf8")).flavors.map((f) => [f.id, f]));
   const wishOfCategory = { fruit: "fruit", sweet: "sweet", cooling: "fresh", spice: "fresh", floral: "deep" };
@@ -673,7 +673,7 @@ test("調整: 炭の残りが少なくなったら、頼まれる前に自分か
   // 持続性の高いミックスほど、調整の間隔が長い
   const span = (mix) => { const x = createFloorNight({ seed: 7, level: 1 }); let y = until(x, (z) => at(z, 1).phase === "order"); y.hand[0] = mix; y = act(y, { type: "order", tableId: 1, mix }); return at(until(y, (z) => at(z, 1).phase === "enjoy"), 1).coalSpan; };
   assert.ok(span("apple") > span("lemonmint"));
-  assert.equal(span("apple"), span("rosejasmine"), "刺激系になったスパイスも花と同じ調整間隔");
+  assert.equal(span("apple"), span("rosejasmine"), "刺激になったスパイスも花と同じ調整間隔");
 });
 
 test("三店舗の一般客は、来店・声かけ・見送りの三つの短い台詞を持つ。連れの話とは重ならない", () => {

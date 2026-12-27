@@ -698,10 +698,10 @@ await suite("portrait_live_scenes", async check => {
       label: card.querySelector(".fl-attr").getAttribute("aria-label"),
     })));
     assert.deepEqual(cards, [
-      { name: "ミント単", icons: ["attr-fresh.webp"], label: "刺激系がメイン" },
+      { name: "ミント単", icons: ["attr-fresh.webp"], label: "刺激がメイン" },
       { name: "ピーチマンゴー", icons: ["attr-fruit.webp"], label: "フルーティがメイン" },
-      { name: "スイカミント", icons: ["attr-fruit.webp", "attr-fresh-sub.webp"], label: "フルーティがメイン、刺激系がサブ" },
-      { name: "チョコミント", icons: ["attr-sweet.webp", "attr-fresh-sub.webp"], label: "スイートがメイン、刺激系がサブ" },
+      { name: "スイカミント", icons: ["attr-fruit.webp", "attr-fresh-sub.webp"], label: "フルーティがメイン、刺激がサブ" },
+      { name: "チョコミント", icons: ["attr-sweet.webp", "attr-fresh-sub.webp"], label: "スイートがメイン、刺激がサブ" },
     ]);
   }, options);
 
@@ -738,7 +738,7 @@ await suite("portrait_live_scenes", async check => {
       scene.advance(scene.s.shuffleAt - scene.s.t);
       const hand = [...scene.s.hand];
       const before = scene.repGain;
-      scene.s.hand[0] = "applemint"; // ダブルアップル入り・刺激系がメイン（アダムの気分に◎）
+      scene.s.hand[0] = "applemint"; // ダブルアップル入り・刺激がメイン（アダムの気分に◎）
       scene.perform({ type: "order", tableId, mix: "applemint" });
       const root = document.querySelector('[data-test="vt-floor"]').shadowRoot;
       return { quote, hand, gain: scene.repGain - before, logs: [...scene.logs], notice: root.querySelector(".fl-notice").textContent };
