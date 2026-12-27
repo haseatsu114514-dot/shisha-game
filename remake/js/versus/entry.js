@@ -380,7 +380,7 @@ function choose(fresh = false) {
     ]));
   }
   const menu = el(final ? "section.sv-select.is-final" : "section.sv-select", [
-    el("header", [el("h1", { "aria-label": "対戦相手を選べ", text: "BOSS SELECT" }), tally]),
+    el("header", [el("h1", final ? "決勝戦" : "対戦相手を選べ"), tally]),
     el("div.sv-roster", [grid, final && finalCard()]), hint, controls,
   ]);
   menu.onkeydown = event => {
@@ -675,8 +675,8 @@ function result(rival, match, prev, saved, game, still) {
   const voice = rematchVoice(rival, match);
   const screen = el("section.sv-result", { class: clear ? "sv-all-clear" : match.perfect ? "sv-perfect" : "", dataset: { result: won ? "win" : "lose" } }, [
     el("div.sv-winner", { style: { "--scene": 'url("' + new URL(art(winner).background, document.baseURI) + '")' } }, [
-      won ? el("img", { src: clear ? "img/ui/conversation_cutin/hajime_resolve.webp" : art(winner).portrait, alt: "" })
-        : castArt(rival.id),
+      clear ? el("img", { src: "img/ui/conversation_cutin/hajime_resolve.webp", alt: "" })
+        : won ? game.victoryPortrait(el("img", { src: art(winner).portrait, alt: "" })) : castArt(rival.id),
       el("span.sv-shop", [el("img", { src: characterCrest(rival.id), alt: "" }), rival.shop]),
       el("h1", [match.runoff ? el("small", "決選ルーレット") : clear && match.perfect && el("small", "完全勝利"),
         clear ? "全員撃破！" : match.perfect ? "完全勝利" : won ? "勝利" : "敗北"]),
