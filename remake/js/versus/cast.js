@@ -4,6 +4,16 @@ import { el } from "../core/util.js";
 import { graphicIntro, headOf } from "../vn/intro-graphic.js";
 import { selectionPortrait } from "./guests.js";
 
+// 名乗りの描き文字。画像が届くまでは名前を文字で表示する。
+export function castName(id, label) {
+  const name = el("span.sv-name", label);
+  const lettering = el("img", {
+    alt: label, onload: () => name.replaceChildren(lettering),
+    src: `img/ui/versus/names/${id}.svg`,
+  });
+  return name;
+}
+
 // 店主は選択・登場・開票で同じ立ち絵を使う。はじめと立ち絵を取得できない時だけ紹介絵。
 export function castArt(id, cls = "") {
   const image = el("img.sv-cast" + cls, { alt: "" });

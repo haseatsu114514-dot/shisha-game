@@ -5,7 +5,7 @@ import { state } from "../core/state.js";
 import { bgUrl, faceIconUrl } from "../core/data.js";
 import { characterCrest } from "../vn/intro-graphic.js";
 import { FINAL, RIVALS, FLAVORS, stats } from "./rules.js";
-import { castArt, fighterArt } from "./cast.js";
+import { castArt, castName, fighterArt } from "./cast.js";
 import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { createJudgeData } from "./judge-data.js";
 import { rivalTools } from "./duel-tools.js";
@@ -46,9 +46,12 @@ function profile() {
   return { name: "プレイヤー", character: "hajime" };
 }
 
-function nameTag(p) {
-  return el("span.vd-tag", [el("b", { dir: "auto", class: p && [...p.name].length > 7 && "long", text: p?.name ?? "待機中" }),
-    p && p.name !== names[p.character] && el("small", names[p.character])]);
+function nameTag(p, splash) {
+  const player = el("b", { dir: "auto", class: p && [...p.name].length > 7 && "long", text: p?.name ?? "待機中" });
+  const distinct = p && p.name !== names[p.character];
+  // 対戦開始時は両席のキャラを名乗り、別に付けたプレイヤー名も残す。
+  if (splash && p) return el("span.vd-tag", [castName(p.character, names[p.character]), distinct && player]);
+  return el("span.vd-tag", [player, distinct && el("small", names[p.character])]);
 }
 
 // 選手の得手不得手は、配合棚と同じ印で両席に示す。来店客の好みは別。
@@ -80,7 +83,7 @@ function makerTag(id, seat) {
   ]);
 }
 
-function poster(players, { cpu = false, select, side, preview = false } = {}) {
+function poster(players, { cpu = false, select, side, preview = false, splash = false } = {}) {
   return el("div.vd-versus", [
     ...players.map((p, i) => {
       const char = p?.character;
@@ -91,7 +94,7 @@ function poster(players, { cpu = false, select, side, preview = false } = {}) {
         el("span.vd-art", char ? [fighterArt(char, i)] : "？"),
         el("b.vd-side", preview ? (i === side ? "あなた" : "相手") : [(i + 1) + "P", i === 1 && cpu ? " CPU" : "",
           i === side && (select ? " 選択中" : " あなた")]),
-        p && (preview || select) ? styleTag(char) : nameTag(p),
+        p && (preview || select) ? styleTag(char) : nameTag(p, splash),
       ]);
     }),
     el("em", "VS"),
@@ -460,7 +463,7 @@ async function match(ui, game, room) {
   }, [
     el("img.vd-interior", { src: bgUrl(rival.bg), alt: "" }),
     el("b", [el("img", { src: characterCrest(rival.id), alt: "" }), rival.shop]),
-    poster(players, { cpu: !room, side }),
+    poster(players, { cpu: !room, side, splash: true }),
     series ? matchScore(series) : el("strong", "一台勝負"),
   ]);
   ui.show(splash);

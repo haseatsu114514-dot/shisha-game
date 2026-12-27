@@ -9,7 +9,7 @@ import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { characterCrest, graphicIntro } from "../vn/intro-graphic.js";
 import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { judgesButton } from "./judges-button.js";
-import { castArt } from "./cast.js";
+import { castArt, castName } from "./cast.js";
 import { FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, level, levelGain,
   nextOpponent, completeMatch, lossCount, SSS_SCORE } from "./rules.js";
 import { VS_OFFICIAL_X_URL } from "./links.js";
@@ -435,12 +435,6 @@ function entrance(rival) {
   const from = card && [card.top - page.top, page.right - card.right, page.bottom - card.bottom, card.left - page.left];
   const crest = characterCrest(rival.id);
   const boss = castArt(rival.id, ".sv-boss");
-  // 名乗りは店主別の描き文字。届くまではゲーム中の呼び名をそのまま読めるようにする。
-  const name = el("b.sv-name", rival.name);
-  const lettering = el("img", {
-    alt: rival.name, onload: () => name.replaceChildren(lettering),
-    src: `img/ui/versus/names/${rival.id}.svg`,
-  });
   const stage = el("button.sv-stage", {
     type: "button", dataset: { rival: rival.id },
     style: {
@@ -456,7 +450,7 @@ function entrance(rival) {
     boss,
     el("span.sv-floor", [
       el("strong.sv-alias", rival.title),
-      name,
+      castName(rival.id, rival.name),
       el("small", rival.shop),
     ]),
     el("span.sv-no", [el("small", final ? "FINAL" : "STAGE"), el("b", final ? "BOSS" : "0" + (progress.defeated.length + 1))]),
