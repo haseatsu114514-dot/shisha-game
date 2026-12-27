@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="ja">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>立ち絵の調整 ｜ 水煙前線</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f5f3ee;
+      color: #272932;
+      font:
+        15px/1.55 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 1100px;
+      margin: auto;
+      padding: 16px 24px;
+    }
+    header,
+    .row,
+    nav,
+    .spread,
+    .bar,
+    .group,
+    .pick {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    header,
+    .spread {
+      justify-content: space-between;
+    }
+    header {
+      padding-bottom: 13px;
+      border-bottom: 1px solid #ddd8d2;
+    }
+    h1 {
+      margin: 0;
+      font-size: 23px;
+      letter-spacing: 0.08em;
+    }
+    h1 span {
+      font: bold 13px system-ui;
+      color: #865377;
+      margin-right: 18px;
+    }
+    button,
+    select,
+    .upload {
+      color: inherit;
+      font: inherit;
+      border: 1px solid #d8d3d0;
+      background: #fff;
+      border-radius: 9px;
+      padding: 8px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 38px;
+    }
+    select {
+      max-width: 100%;
+      min-width: 0;
+    }
+    button:hover,
+    .upload:hover {
+      border-color: #813451;
+    }
+    button:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+    button[aria-pressed="true"],
+    .save {
+      background: #653452;
+      border-color: #653452;
+      color: white;
+    }
+    button,
+    .upload {
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    nav {
+      margin: 14px 0;
+    }
+    nav select {
+      flex: 1;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 22px;
+    }
+    .studio {
+      min-width: 0;
+    }
+    .stage {
+      background: #e7e3df;
+      border-radius: 16px;
+      position: relative;
+      height: clamp(470px, 67vh, 740px);
+      overflow: hidden;
+    }
+    .stage canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+    }
+    .stage span {
+      position: absolute;
+      bottom: 12px;
+      left: 14px;
+      color: #61565e;
+      font-size: 12px;
+      background: #fff9;
+      padding: 3px 9px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+    .bar {
+      margin-top: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .bar button {
+      font-size: 13px;
+    }
+    .panel {
+      border-radius: 16px;
+      min-width: 0;
+      background: #fff;
+      padding: 19px 21px;
+    }
+    .panel h2 {
+      font-size: 17px;
+      margin: 0;
+    }
+    .sub {
+      font-size: 12px;
+      color: #825b74;
+      background: #f7edf3;
+      border-radius: 5px;
+      padding: 3px 7px;
+    }
+    #colors {
+      margin: 8px 0 11px;
+    }
+    .color {
+      display: grid;
+      grid-template-columns: 63px 40px 1fr 36px;
+      gap: 9px;
+      align-items: center;
+      min-height: 41px;
+    }
+    .color input[type="color"] {
+      width: 36px;
+      height: 29px;
+      padding: 0;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+    .color input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    .color input[type="color"]::-webkit-color-swatch {
+      border: 1px solid #0002;
+      border-radius: 7px;
+    }
+    input[type="range"] {
+      accent-color: #874261;
+      cursor: pointer;
+      width: 100%;
+      min-width: 0;
+    }
+    output {
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      font-size: 13px;
+      color: #735269;
+    }
+    hr {
+      margin: 16px 0;
+      border: 0;
+      border-top: 1px solid #eee8e2;
+    }
+    .pick {
+      margin: 14px 0;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .pick button {
+      flex: 1;
+      font-size: 14px;
+      padding: 5px 8px;
+    }
+    .slide {
+      display: grid;
+      grid-template-columns: 73px 1fr 59px;
+      gap: 4px;
+      align-items: center;
+      margin: 12px 0;
+    }
+    small,
+    p {
+      font-size: 13px;
+      color: #726970;
+      margin: 7px 0;
+    }
+    .group {
+      flex-wrap: wrap;
+    }
+    #reset {
+      margin-left: auto;
+    }
+    .status {
+      font-size: 13px;
+      min-height: 24px;
+      color: #276155;
+    }
+    .fail {
+      color: #a0162c;
+    }
+    .panel button,
+    .upload {
+      font-size: 13px;
+    }
+    #hold {
+      touch-action: none;
+    }
+    #hold:active {
+      background: #653452;
+      color: #fff;
+    }
+    .smallbtn {
+      padding: 3px 8px;
+      min-height: 29px;
+    }
+    .color button {
+      font-size: 14px;
+      padding: 4px 0;
+      min-height: 30px;
+      border-color: transparent;
+      text-align: center;
+    }
+    .color button[aria-pressed="true"] {
+      background: #ede0e8;
+      color: #743452;
+    }
+    @media (max-width: 730px) {
+      main {
+        padding: 10px 12px;
+      }
+      h1 {
+        font-size: 19px;
+      }
+      h1 span {
+        display: none;
+      }
+      header {
+        padding-bottom: 8px;
+      }
+      header small {
+        font-size: 11px;
+      }
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+      }
+      nav {
+        gap: 5px;
+        margin: 9px 0;
+      }
+      nav select {
+        padding: 6px 3px;
+        font-size: 13px;
+      }
+      nav button {
+        padding: 4px 10px;
+      }
+      .stage {
+        height: 38svh;
+        min-height: 230px;
+      }
+      .studio {
+        position: sticky;
+        top: 0;
+        background: #f5f3ee;
+        z-index: 3;
+        padding: 3px 0 6px;
+      }
+      .bar {
+        gap: 4px;
+        margin-top: 5px;
+      }
+      .bar button {
+        padding: 5px 9px;
+        min-height: 33px;
+      }
+      .panel {
+        padding: 14px;
+      }
+      .panel h2 {
+        font-size: 16px;
+      }
+      .color {
+        min-height: 37px;
+      }
+      .panel button,
+      .upload {
+        font-size: 12px;
+      }
+      .slide {
+        margin: 10px 0;
+      }
+      .stage span {
+        bottom: 6px;
+        left: 8px;
+      }
+      .group {
+        gap: 5px;
+      }
+      .group button,
+      .upload {
+        padding: 7px 8px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <h1><span>水煙前線</span>立ち絵の調整</h1>
+      <small>29人　/　161シーン</small>
+    </header>
+    <nav>
+      <button id="prev" aria-label="前の表情">←</button
+      ><select id="who" aria-label="登場人物"></select
+      ><select id="face" aria-label="シーン"></select
+      ><button id="next" aria-label="次の表情">→</button>
+    </nav>
+    <div class="layout">
+      <div class="studio">
+        <div class="stage">
+          <canvas id="screen" width="896" height="1200"></canvas
+          ><span id="badge">準備中</span>
+        </div>
+        <div class="bar">
+          <button id="full" aria-pressed="true">全身</button
+          ><button id="zoom">顔</button><button id="mask">範囲を表示</button
+          ><button id="hold">長押しで元に</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="spread">
+          <h2>色の調整</h2>
+          <span class="sub">この人物の全シーンに共通</span>
+        </div>
+        <div id="colors"></div>
+        <p>
+          色見本を押して色を選び、スライダーで強さを調整します。項目名を押すと対象範囲を確認できます。
+        </p>
+        <hr />
+        <div class="spread">
+          <h2>表情の微調整</h2>
+          <span class="sub">このシーンだけ</span>
+        </div>
+        <div class="pick" id="features"></div>
+        <div id="axes"></div>
+        <div class="spread">
+          <small>左右は画面から見た向きです。</small
+          ><button class="smallbtn" id="partReset">選択部位を戻す</button>
+        </div>
+        <hr />
+        <div class="status" id="status" role="status"></div>
+        <div class="group">
+          <button class="save" id="save">設定を保存</button
+          ><label class="upload"
+            >読込<input type="file" id="open" accept=".json" hidden /></label
+          ><button id="png">確認用PNG</button
+          ><button id="reset">リセット</button>
+        </div>
+      </div>
+    </div>
+    <p>
+      正面PNGでの簡易プレビューです。設定は人物ごとに保存できます。色の境界を確認し、最終出力は
+      Blender で行ってください。再読み込みで未保存の変更は消えます。
+    </p>
+  </main>
+  <script src="editor.js"></script>
+</html>
