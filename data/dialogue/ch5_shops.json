@@ -1351,7 +1351,7 @@
     {
       "dialogue_id": "ch5_tonari_sumi",
       "lines": [
-        { "speaker": "", "face": "", "text": "スミさんは、伏せてあったグラスを一つ起こした。" },
+        { "speaker": "", "face": "", "text": "スミさんは、立ててあったグラスを一つ伏せた。" },
         { "speaker": "sumi", "face": "normal", "text": "はじめ、洗った印なら伏せとけ" },
         { "speaker": "hajime", "face": "normal", "text": "立てた方が乾くかと思って" },
         { "speaker": "sumi", "face": "normal", "text": "棚に上げる前まではな。ここでは口を触らねえ" },

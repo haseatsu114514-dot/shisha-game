@@ -624,16 +624,19 @@
         {
           "speaker": "shop_clerk",
           "face": "",
+          "cue": "service_check",
           "text": "最初の希望と、戻したあとの返事。両方、聞けましたね"
         },
         {
           "speaker": "hajime",
           "face": "normal",
+          "cue": "service_check_reply",
           "text": "はい。でも、一回聞けば分かるわけじゃなかったです"
         },
         {
           "speaker": "hajime",
           "face": "normal",
+          "cue": "service_check_lesson",
           "text": "同じ言葉で、もう一度聞いてよかった"
         },
         {
@@ -788,6 +791,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
+          "cue": "service_recall",
           "text": "うん。同じことを、二回聞いた"
         },
         {

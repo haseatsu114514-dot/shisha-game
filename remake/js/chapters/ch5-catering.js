@@ -75,7 +75,7 @@ export function deliverCateringMorning(value = state) {
     if (item && !item.done) {
       item.done = true;
       item.replyState = "expired";
-      (item.log ||= []).push({ note: "返事をしないうちに、依頼の日が過ぎてしまった" });
+      (item.log ||= []).push({ note: "返事をしないまま、締め切りを過ぎてしまった" });
     }
   } else if (expired && !sumiUnread(value)) {
     deliverLimeMessage(lapseMessage(cateringRequestById(expired.id), value));
