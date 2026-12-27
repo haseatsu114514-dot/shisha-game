@@ -1,6 +1,6 @@
 # 本編・水煙VS 表記点検
 
-基準は main の `57a103f`。走査・テスト照合・置換・再走査・関連検査を完了。次の判断は下表の6件。決定が出るまでは原文を維持する。
+基準は main の `57a103f`。走査・テスト照合・置換・再走査・関連検査を完了。判断待ちの5件は原文を維持する。
 
 ## 明確な修正（2語・3か所）
 
@@ -12,11 +12,14 @@
 
 「ぺぱーみんと」は仮名で書くときの正形。台詞（data/dialogue/ch2_city_guests.json:20、bond_after.json:767）、本人の私信（remake/data/casual_lime.json:118）、設定解説（data/characters.json:158,177）は残した。ペパーミントシェークは別の商品（data/flavors.json:1128）。水煙VS側の置換は0件。
 
-## 要判断（変更なし）
+## 確定した読み（変更なし）
+
+主人公は **逢縁（あぶち）はじめ**。オーナーに再確認し、NM12（#5854）の決定を維持する。人物名と登場時のルビ（data/characters.json:5,27）は、テストの期待値（remake/test/intro_cutin.mjs:99–101）と一致している。
+
+## 要判断（5件・変更なし）
 
 | 対象・表記 | 判断に関わる場所 | 選択肢と推奨 |
 |---|---|---|
-| 逢縁の読み「あぶち／おうみ」 | data/characters.json:5,27、remake/test/intro_cutin.mjs:99–101,154、#5854 | 依頼の例は「おうみ」（本編・VSの該当ルビ0件）。NM12 と正本は「あぶち」。**現行維持を推奨**。再決定する場合は人物データ・ルビ・紹介資料を一緒に変更する。99–101行は読みを固定、154行はルビを除いた名前を検査。 |
 | 祝札の「ぺぱーみんと／PEPPERMINT」 | data/dialogue/samechan.json:1785、docs/owner_requests.md の REL03 | 英字にそろえるか、贈り主が書いた「祝開店 ぺぱーみんと」を引用として残すか。**決定記録と一致する札を維持**。 |
 | ダ・シルヴァ太陽／ダ・シルヴァ・太陽 | data/characters.json:850,872、data/dialogue/growth_lessons.json:1656、remake/js/chapters/ch4-standings.js:16、remake/test/intro_cutin.mjs:157 | 短名を中点なしに統一するか、登場時だけフルネーム由来の中点を残すか。**使い分けを維持**。登場時はテストも中点あり。 |
 | NIGHTSIDE／ナイトサイド | data/characters.json:322,324、data/dialogue/ch5_shops.json:432、data/equipment.json:34 | メーカーも英字に統一するか、ロゴと日本語の商品名で分けるか。**後者を推奨**。#1251 の店名方針だけで商品名まで変えない。 |
