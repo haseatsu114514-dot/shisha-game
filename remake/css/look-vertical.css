@@ -966,7 +966,8 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-pin-dot img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
 .vt-pin-dot > .vt-ic { width: 67%; height: 67%; }
 /* 看板（VPN10）: 元の横画面の地図と同じ店のロゴ（クリーム色の札）・施設の絵（シール）を、地図の縮尺で小さく。地点の真上に立てる */
-.vt-pin-body { position: absolute; left: 0; top: 0; transform: translate(-50%, -92%); transform-origin: 50% 100%; transition: transform 0.125s var(--ease-out), filter 0.25s; }
+.vt-pin-body { position: absolute; left: 0; top: 0; transform: translate(-50%, -92%); transform-origin: 50% 100%; transition: transform 0.125s var(--ease-out), filter 0.25s; pointer-events: none; }
+.vt-pin-body > .vt-pin-hit { pointer-events: auto; }
 .vt-pin:not(.has-art) .vt-pin-body { transform: translate(-50%, -50%); transform-origin: 50% 50%; }
 .vt-pin-body .vt-pin-dot { position: relative; left: auto; top: auto; transform: none; }
 .vt-pin[aria-current="true"] .vt-pin-body:has(> .vt-pin-sign.facility) { transform: translate(-50%, -92%) scale(1.22); }
