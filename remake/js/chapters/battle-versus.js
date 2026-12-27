@@ -274,7 +274,9 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
           if (![" ", "Enter", "Escape"].includes(e.key)) return;
           // 水煙VSのスタンプだけは舞台の外側でも操作する。本編の背面のボタンにはキーを渡さない。
           if (document.querySelector(".vd-stamps .vd-stamp-sheet[open]")) return;
-          if (e.target instanceof Element && e.target.closest(".vd-stamps button")) return;
+          // 一覧を閉じたキーの長押しでは飛ばさず、押し直したEscapeで演出を飛ばす。
+          if (e.target instanceof Element && e.target.closest(".vd-stamps button")
+              && (e.key !== "Escape" || e.repeat)) return;
         }
         e.stopPropagation();
         e.preventDefault();

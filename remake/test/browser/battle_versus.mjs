@@ -323,26 +323,44 @@ await suite("battle-versus", async check => {
       const opened = Date.now();
       const trigger = page.locator(".vd-stamp-open");
       const picker = page.locator(".vd-stamp-sheet");
-      await trigger.focus();
-      await page.keyboard.press("Enter");
-      await picker.waitFor();
+      const mute = picker.locator("button[aria-pressed]");
+      await page.keyboard.press("Tab");
+      assert(await trigger.evaluate(el => el === document.activeElement));
+      await page.keyboard.down("Enter");
+      try {
+        await picker.waitFor();
+        assert(await mute.evaluate(el => el === document.activeElement));
+        const before = await mute.getAttribute("aria-pressed");
+        await page.keyboard.down("Enter"); // キーを離す前の2回目はrepeat
+        assert.equal(await mute.getAttribute("aria-pressed"), before, "長押しで受信設定を変えない");
+      } finally {
+        await page.keyboard.up("Enter");
+      }
       assert.equal(await page.locator(vs).count(), 1, "スタンプのキーで対戦開始を飛ばさない");
-      await picker.locator(".vd-stamp-grid button").first().focus();
+      await page.keyboard.press("Tab"); // 閉じる
+      await page.keyboard.press("Tab"); // 先頭のスタンプ
+      assert(await picker.locator(".vd-stamp-grid button").first().evaluate(el => el === document.activeElement));
       await page.keyboard.press("Enter");
       await picker.waitFor({ state: "hidden" });
       assert.equal(await page.locator(".vd-bubble [data-stamp]").count(), 1);
       assert.equal(await page.locator(vs).count(), 1);
 
-      await trigger.focus();
+      assert(await trigger.evaluate(el => el === document.activeElement));
       await page.keyboard.press("Space");
       await picker.waitFor();
-      await page.keyboard.press("Escape");
-      await picker.waitFor({ state: "hidden" });
+      await page.keyboard.down("Escape");
+      try {
+        await picker.waitFor({ state: "hidden" });
+        assert(await trigger.evaluate(el => el === document.activeElement));
+        await page.keyboard.down("Escape"); // 閉じた直後も長押し中
+      } finally {
+        await page.keyboard.up("Escape");
+      }
       assert.equal(await page.locator(vs).count(), 1, "Escapeは開いたスタンプだけを閉じる");
 
       // 自動終了を待つだけではスキップの回帰を見逃すので、直後に舞台の撤去を確認。
       assert(Date.now() - opened < 6000, "自動終了より十分前にスキップを試す");
-      await page.locator(vs).focus();
+      // ボタンへ戻ったフォーカスのまま、改めて押したEscapeは演出に渡る。
       await page.keyboard.press("Escape");
       await page.locator(vs).waitFor({ state: "detached", timeout: 1000 });
       await page.evaluate(() => window.versusDone);
