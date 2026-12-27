@@ -34,13 +34,13 @@ function katakanaParts(run) {
   const tail = run.length > 5 && !TAILS.includes(run) && TAILS.find((word) => run.endsWith(word) && run.length - word.length > 1);
   return tail ? [...katakanaParts(run.slice(0, -tail.length)), tail] : [run];
 }
-/** 1文節の中で、欄に入らない時だけ折ってよい所。短すぎる断片は作らない。 */
-export const wordParts = cached((chunk) => {
+/** 1文節の中で、欄に入らない時だけ折ってよい所。短すぎる断片は作らない。katakana は片仮名の続きの分け方。 */
+const splitter = (katakana) => cached((chunk) => {
   const runs = chunk.match(/[ァ-ヴー]+|[ぁ-ゖ]+|[一-龠々〆]+|[0-9A-Za-z.,]+|\s+|[^ァ-ヴーぁ-ゖ一-龠々〆0-9A-Za-z.,\s]+/g) || [chunk];
   const parts = [];
   let last = "";
   runs.forEach((run, i) => {
-    const [first, ...rest] = KATAKANA.test(run) ? katakanaParts(run) : [run];
+    const [first, ...rest] = KATAKANA.test(run) ? katakana(run) : [run];
     // 送り仮名・助詞・記号・数字の後ろの単位・片仮名に付く1字（「シーシャ台」「レモン味」）は、前の語から離さない
     const starts = KATAKANA.test(run) || /^[（「『〈【A-Za-z]/.test(run)
       || /[一-龠]/.test(run) && (/[のがをにはでとたなへも・＋／：]$/.test(last) || /[ァ-ヴーA-Za-z]$/.test(last) && (run.length > 1 || /^[ぁ-ゖ]/.test(runs[i + 1] || "")));
@@ -51,6 +51,10 @@ export const wordParts = cached((chunk) => {
   });
   return tidy(parts, 2);
 });
+export const wordParts = splitter(katakanaParts);
+const words = splitter((run) => [run]);
+/** 1段だけ細かく分ける。語の境が先で、片仮名の語の中は最後（「育てた／マウンテンミスト専用ハガル」）。 */
+const finer = (piece) => words(piece).length > 1 ? words(piece) : wordParts(piece);
 /** 折ってよい所で区切った断片。数字や記号だけの断片は、前の語に付ける（「ミント 1」「炭は3個」）。 */
 export const phrasePieces = cached((text) => (text.match(/[^\n]*\n|[^\n]+$/g) || [text]).flatMap((line) => {
   const pieces = [];
@@ -156,7 +160,7 @@ function tighten(host) {
   const box = blockOf(host), inner = getComputedStyle(box), flexible = /flex|grid/.test(inner.display);
   const width = (one) => one.getBoundingClientRect().width;
   const loose = new Set();
-  for (let turn = 0; turn < 6; turn++) { // 1つ直すと行がずれて、ほかの断片が新しく折れることがある
+  for (let turn = 0; turn < 8; turn++) { // 1つ直すと行がずれて、ほかの断片が新しく折れることがある
     const broken = [...host.childNodes].filter((piece) => {
       const count = piece.nodeType === 3 && !loose.has(piece) ? rows(piece) : 1;
       return count > 1 && foldsOf(piece, count).some((at) => !soft(piece.data, at));
@@ -169,7 +173,7 @@ function tighten(host) {
       piece.replaceWith(one);
       one.append(piece);
       if (horizontal && width(one) <= room) continue;
-      const parts = wordParts(piece.data), before = host.style.fontSize;
+      const parts = finer(piece.data), before = host.style.fontSize;
       if (parts.length > 1) {
         piece.data = parts[0];
         one.replaceWith(piece, ...parts.slice(1).flatMap((part) => [breakLine(), part]));
