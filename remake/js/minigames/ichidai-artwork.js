@@ -2,7 +2,7 @@
 import { AF_MASTER_ART } from "../daily/shop-art-af-master.js";
 import { CARDS, SUITS } from "./ichidai-cards.js";
 const titles = {
-  hajime: ["", 2.15, 90, 13],
+  hajime: ["", 1.75, 35, 11],
   minto: ["minto_05_mint_cloud", 1.53, 84, 7],
   adam: ["adam_02_twin_apple_throne", 1.43, 51, 3],
   naru: ["naru_01_bakery_morning", 1.2, 62, 0],
