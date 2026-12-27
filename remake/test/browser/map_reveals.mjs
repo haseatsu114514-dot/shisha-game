@@ -91,14 +91,14 @@ try {
       const { ensureGrowth } = await import('./js/core/growth.js');
       ensureGrowth().nodes.push('K05');
       Object.assign(R.core.state.met, { adam: true, minto: true, sumi: true, tsumugi: true });
-      Object.assign(R.core.state.flags, { _spot_guide_adam: true, _spot_guide_minto: true });
+      Object.assign(R.core.state.flags, { _cafe_introduced: true, _spot_guide_minto: true });
       return reopen({ notice: '次の予定を確認しよう', guide: { pin: 'choizap', text: '次はちょいZAPへ' } });
     });
     if (portrait) {
       await page.locator('.vt-pin[data-spot="choizap"].reveal-pop').waitFor({ state: 'attached' });
       const snapshots = await page.evaluate(() => window.revealCamera);
       const focused = [];
-      for (const id of ['kannon', 'choizap']) {
+      for (const id of ['cafe', 'choizap']) {
         const pop = snapshots.findIndex(({ popped }) => popped === id);
         assert(pop >= 0, `${id} pops on the portrait map`);
         const { transform } = snapshots[pop];
@@ -169,7 +169,7 @@ try {
       assert.equal(await page.locator('[data-test="vt-map-unlock-new"]').count(), 0, 'guided destination must not wear the NEW SPOT badge');
       assert.equal(await page.locator('.vt-play-preview, .vt-pin.new-activity').count(), 0, 'no repeated highlight on returning');
       assert.deepEqual(errors, []);
-      results.push({ name, unlocks: ['kannon', 'choizap'], cameraBeforePop: true, guidedSelectionRestored: true });
+      results.push({ name, unlocks: ['cafe', 'choizap'], cameraBeforePop: true, guidedSelectionRestored: true });
       console.log(`PASS unlock: ${name}`);
       await context.close();
       continue;
@@ -179,11 +179,11 @@ try {
     assert.equal(await currentMap.locator('.map-guide').isVisible(), false);
     assert.equal(await currentMap.locator('.map-notice:not(.map-unlock-notice)').isVisible(), false);
     assert.equal(await page.evaluate(() => R.shown), 1, 'onShown waits for the reveal');
-    await page.locator('[data-test="pin-kannon"].newly-revealed').waitFor();
+    await page.locator('[data-test="pin-cafe"].newly-revealed').waitFor();
     assert(await currentMap.locator('.map-unlock-notice').isVisible());
     assert.equal(await currentMap.locator('.map-guide').isVisible(), false);
     assert.equal(await page.evaluate(() => JSON.stringify(R.core.state)), saved, 'presentation must not modify save');
-    assert.deepEqual(await page.locator('.newly-revealed').evaluateAll(p => p.map(n => n.dataset.spot).sort()), ['choizap', 'kannon']);
+    assert.deepEqual(await page.locator('.newly-revealed').evaluateAll(p => p.map(n => n.dataset.spot).sort()), ['cafe', 'choizap']);
     assert.equal(await page.locator('.pin-people').first().evaluate(n => getComputedStyle(n).justifyContent), 'flex-start');
     if (reducedMotion === 'reduce') {
       assert.equal(await page.locator('.newly-revealed .shield').first().evaluate(n => getComputedStyle(n).animationName), 'none');
@@ -229,7 +229,7 @@ try {
     await page.locator('.map:not(.done)').waitFor();
     assert.equal(await page.locator('.newly-revealed').count(), 0, 'history leaked to a new game');
     assert.deepEqual(errors, []);
-    results.push({ name, firstMapQuiet: true, unlocks: ['choizap', 'kannon', 'axe_bar', 'shishark', 'trpg_bar'], selectionAfterAnimation: true, noRepeat: true, stateUnchanged: true, reducedMotion });
+    results.push({ name, firstMapQuiet: true, unlocks: ['choizap', 'cafe', 'axe_bar', 'shishark', 'trpg_bar'], selectionAfterAnimation: true, noRepeat: true, stateUnchanged: true, reducedMotion });
     console.log(`PASS unlock: ${name}`);
     await context.close();
   }

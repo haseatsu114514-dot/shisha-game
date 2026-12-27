@@ -184,12 +184,6 @@ export async function runDaily(def) {
     if (state.chapter === 1 && state.slot < 2 && await reportDeliveryBatch() === false) return;
     await chapterDef.morningDeparture?.();
     if (state !== owner) return;
-    // DAY3の朝、地図へ出る前に観音堂へ。昼枠を使わず、昼より先へ進んだ旧セーブは巻き戻さない。
-    if (state.chapter === 1 && state.day === 3 && state.slot === 0 && !state.flags._ch1_day3_kannon_done) {
-      await reflectAtSpot("kannon", { direct: true, onExit: () => { owner.flags._ch1_day3_kannon_done = true; } });
-      if (state !== owner) return;
-      updateHud();
-    }
     while (state.slot < 2) {
       const story = await chapterDef.slotEvent?.();
       if (story) {

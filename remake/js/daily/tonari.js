@@ -304,18 +304,15 @@ async function baitoShift({ called, story, owner, signal }) {
   return await afterShift(owner, signal) && current();
 }
 
-/** 店の受け取りは実際のシフト後だけ。旧DAY4の既読記録もそのまま使う。 */
+/** 旧セーブで商店街の出会いを読んだ人だけ、後日の紙袋のお返しを残す。 */
 async function afterShiftErrand(owner, signal) {
   const current = () => state === owner && !signal.aborted;
   if (!current()) return false;
-  if (!chapterFeatureEnabled(owner.chapter, "baitoCameos") || owner.day < 4) return true;
-  const returning = !!owner.flags._ev_ageha_cameo;
-  if (returning && (owner.day < 6 || owner.flags._ev_ageha_return_bag)) return true;
-  const scene = returning ? "ch1_ageha_return_bag" : "ch1_ageha_encounter";
-  if (!DB.dialogues[scene]) return true;
-  const result = await play(scene, { signal });
+  if (owner.chapter !== 1 || owner.day < 6 || !owner.flags._ev_ageha_cameo
+    || owner.flags._ev_ageha_kannon || owner.flags._ev_ageha_return_bag) return true;
+  const result = await play("ch1_ageha_return_bag", { signal });
   if (!current() || result?.cancelled) return false;
-  owner.flags[returning ? "_ev_ageha_return_bag" : "_ev_ageha_cameo"] = true;
+  owner.flags._ev_ageha_return_bag = true;
   await setBg(bgUrl(TONARI_BG, timeOfDay()), { fast: true });
   return current();
 }

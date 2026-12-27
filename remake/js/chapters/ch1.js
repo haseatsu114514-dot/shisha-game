@@ -480,6 +480,22 @@ async function lastNight() {
       throw new DOMException("Tournament eve interrupted", "AbortError");
     }
   };
+  // 早寝も含め、前夜の選択より先に参拝。選択済みの旧セーブは巻き戻さない。
+  if (!owner.flags._ch1_eve) {
+    const firstMeeting = !owner.flags._ev_ageha_cameo;
+    const scenes = ["ch1_kannon_eve", ...(firstMeeting ? ["ch1_ageha_encounter"] : []), "ch1_kannon_prayer"];
+    for (const id of scenes) {
+      const result = await play(id);
+      requireCurrent();
+      if (!result || result.cancelled) throw new DOMException("Tournament eve interrupted", "AbortError");
+    }
+    if (firstMeeting) {
+      setFlag("_ev_ageha_cameo");
+      setFlag("_ev_ageha_kannon");
+    }
+    owner.flags._ch1_eve = { kannonDone: true };
+    save();
+  }
   const dialogue = DB.dialogues.ch1_day7_last_night;
   let progress;
   for (;;) {

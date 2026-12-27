@@ -48,13 +48,13 @@ try {
     await page.setViewportSize(size); await page.waitForSelector('[data-test="pin-naru"]');
     await page.waitForTimeout(300);
     const map = await page.evaluate(() => {
-      const keys = ["tonari", "naru", "adam", "minto", "shop", "cafe", "kannon", "choizap", "c_station", "rest"];
+      const keys = ["tonari", "naru", "adam", "minto", "shop", "cafe", "choizap", "c_station", "rest"];
       const pins = keys.map(k => document.querySelector(`[data-test="pin-${k}"]`));
       const rect = n => { const r = n.getBoundingClientRect(); return { x:r.x, y:r.y, right:r.right, bottom:r.bottom }; };
       const overlap = (a,b) => Math.min(a.right,b.right) > Math.max(a.x,b.x) + 1 && Math.min(a.bottom,b.bottom) > Math.max(a.y,b.y) + 1;
       return { labels: pins.map(p => p.querySelector(".sub-label").textContent),
         faces: [...document.querySelectorAll(".pin-face")].map(f => ({ width: f.offsetWidth, owner: f.classList.contains("pin-owner-face"), loaded: f.complete && f.naturalWidth > 0 })),
-        icons: ["shop","cafe","kannon","choizap","c_station","rest"].map(k => {
+        icons: ["shop","cafe","choizap","c_station","rest"].map(k => {
           const p = document.querySelector(`[data-test="pin-${k}"]`), symbol = p.querySelector(".pin-symbol"), name = p.querySelector(".sub-label");
           const logo = p.querySelector(".store-logo"), facility = p.querySelector(".facility-icon");
           return { k, vector: !!symbol?.querySelector("svg"), logo: !!logo, facility: !!facility, below: rect(name).y > rect(symbol || logo || facility).y, oldGlyph: !!p.querySelector(".label") };
@@ -64,7 +64,7 @@ try {
         gym: document.querySelector('[data-test="pin-choizap"] .facility-icon img').src,
         leakedShark: !!document.querySelector('[data-test="pin-shishark"], [data-test="pin-samechan"]') };
     });
-    assert.deepEqual(map.labels, ["tonari","KEMURIYA","EDEN","PEPPERMINT","Dr.fookah","喫茶こはく","観音堂","サクッとジム","C.STATION","家"]);
+    assert.deepEqual(map.labels, ["tonari","KEMURIYA","EDEN","PEPPERMINT","Dr.fookah","喫茶こはく","サクッとジム","C.STATION","家"]);
     assert(map.faces.every(f => f.width === (f.owner ? 32 : 52) && f.loaded), JSON.stringify(map.faces));
     assert(map.icons.every(i => (i.vector || i.logo || i.facility) && i.below && !i.oldGlyph));
     assert(map.badges.length >= 5 && map.badges.every(b => b.text === "!" && b.radius === "50%" && b.width === b.height));

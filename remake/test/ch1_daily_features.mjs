@@ -119,9 +119,9 @@ for (const chapter of chapters) for (const day of [1, 2, 3, 4, 5, 6, 13, 14])
     const ids = plays();
     assert.deepEqual(ids.filter(id => cameoScenes.includes(id)), expected < 0 ? [] : [cameoScenes[expected]]);
     assert(!ids.some(id => /^baito_|remake_baito_routine/.test(id)), 'no old customer events');
-    assert.equal(ids.includes('ch1_ageha_encounter'), chapter === 1 && day >= 4 && agehaScript);
+    assert.equal(ids.includes('ch1_ageha_encounter'), false);
     for (let i = 0; i < 3; i++) assert.equal(!!state.flags[cameoFlags[i]], !!(mask & (1 << i)) || i === expected);
-    assert.equal(!!state.flags._ev_ageha_cameo, chapter === 1 && day >= 4 && agehaScript);
+    assert.equal(!!state.flags._ev_ageha_cameo, false);
     assert.equal(state.baitoCount, count); assert.equal(state.lastBaitoDay, day);
     assert.equal(state.money, 20000 + (baseByChapter[chapter] ?? 8000)); assert.equal(state.stamina, 60); assert.equal(saves.length, 0);
     assert.deepEqual(structuredClone(trace.find(t => t[0] === 'stats')), ['stats', { technique: 2, charm: 2 }]);
