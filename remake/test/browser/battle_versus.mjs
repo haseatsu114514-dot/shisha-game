@@ -307,6 +307,44 @@ await suite("battle-versus", async check => {
     assert.equal(await page.locator(".entrance").count(), 0);
   }, short);
 
+  await check("duel-external-stamp-keyboard", async page => {
+    await page.evaluate(async () => {
+      (await import("./js/core/state.js")).newGame();
+      const { createStamps } = await import("./js/versus/duel-stamps.js");
+      const { playBattleVersus } = await import("./js/chapters/battle-versus.js");
+      window.stampTest = createStamps([{ character: "hajime" }, { character: "naru" }], 0);
+      window.versusDone = playBattleVersus(["hajime", "naru"]);
+    });
+    try {
+      await page.locator(vs).waitFor({ timeout: 20000 });
+      const trigger = page.locator(".vd-stamp-open");
+      const picker = page.locator(".vd-stamp-sheet");
+      await trigger.focus();
+      await page.keyboard.press("Enter");
+      await picker.waitFor();
+      assert.equal(await page.locator(vs).count(), 1, "スタンプのキーで対戦開始を飛ばさない");
+      await picker.locator(".vd-stamp-grid button").first().focus();
+      await page.keyboard.press("Enter");
+      await picker.waitFor({ state: "hidden" });
+      assert.equal(await page.locator(".vd-bubble [data-stamp]").count(), 1);
+      assert.equal(await page.locator(vs).count(), 1);
+
+      await trigger.focus();
+      await page.keyboard.press("Space");
+      await picker.waitFor();
+      await page.keyboard.press("Escape");
+      await picker.waitFor({ state: "hidden" });
+      assert.equal(await page.locator(vs).count(), 1, "Escapeは開いたスタンプだけを閉じる");
+
+      await page.locator(vs).focus();
+      await page.keyboard.press("Escape");
+      await page.evaluate(() => window.versusDone);
+      assert.equal(await page.locator(vs).count(), 0, "舞台のEscapeは従来通りスキップ");
+    } finally {
+      await page.evaluate(() => window.stampTest.dispose());
+    }
+  }, tall);
+
   await check("four-store-labels-on-small-screen", async page => {
     await page.evaluate(async () => { (await import("./js/core/state.js")).newGame(); });
     for (const chapter of [1, 2, 3, 4]) {
