@@ -479,7 +479,8 @@ export function createMapScene(frame) {
         gauge = { key, top: top * shrink, limit: hud.height > 0 ? hud.bottom - box.top : -Infinity };
         if (hud.height > 0 && height > 0) cursorGauges.set(node, gauge); // 上の表示がまだ出ていない時は、次に動いた時に測り直す
       }
-      below = py + gauge.top < gauge.limit;
+      // 橙須の Dr.fookah のすぐ上には観覧車の乗り場がある。選択矢印は店の下に出す。
+      below = py + gauge.top < gauge.limit || (node.dataset.spot === "shop" && osuMotion.hasWheel());
     }
     if (node.classList.contains("cursor-below") !== below) node.classList.toggle("cursor-below", below);
   }

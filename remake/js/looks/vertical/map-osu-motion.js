@@ -66,5 +66,5 @@ export function createOsuMapMotion(image) {
     }
   }
 
-  return { sync, stop };
+  return { sync, stop, hasWheel: () => !!context };
 }

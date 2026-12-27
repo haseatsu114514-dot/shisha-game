@@ -58,14 +58,19 @@ function glint(c, x, y, r, k = 1) {
   c.fill();
   c.restore();
 }
-// 屋上の観覧車。u は回転面内の水平方向、d は軸方向、h は屋上からの高さ。
-// 全部品で同じ投影を使い、支柱4本の基礎を屋上デッキに置く。
+// アーケードに面する外壁を基準にした平行投影。
+// u は窓の横枠、d は壁から伸びる軸、h は軸の中心から上への距離。
 const WHEEL_TURN = 900,
   CAR_COUNT = 18,
-  RADIUS = 56,
-  HUB = 75;
-const at = (u, d, h) => [784 + 0.916 * u + 0.4 * d, 354.5 - 0.244 * u + 0.559 * d - 0.792 * h];
-const point = (p, f = 1, d = 0) => at(RADIUS * f * cos(p), d, HUB - RADIUS * f * sin(p));
+  RADIUS = 65.5;
+const AXLE = 13.4,
+  BACK = AXLE - 5.2,
+  FRONT = AXLE + 5.2;
+const XU = 0.72,
+  YU = -0.461,
+  Z = 0.747;
+const at = (u, d, h) => [812 + XU * u + 0.694 * d, 365.5 + YU * u + 0.454 * d - Z * h];
+const point = (p, f = 1, d = AXLE) => at(RADIUS * f * cos(p), d, -RADIUS * f * sin(p));
 const angle = (t, i) => tau * ((t % WHEEL_TURN) / WHEEL_TURN + i / CAR_COUNT);
 const osuWheelPin = (t, i) => point(angle(t, i));
 
@@ -178,121 +183,191 @@ const osuWheel = (c, t, n) => {
       w * 0.59,
     );
   }
-  // 鉄骨と床の影。床の左側は乗降ロビーに接続。
-  c.save();
-  c.translate(781, 356);
-  c.rotate(-0.31);
-  glow(c, 0, 0, 57, 20, n ? "#201546" : "#17294f", 0.62);
-  c.restore();
-  deck(-38, 31, -10, 16, 0, "#17253e88", "#17253e55", 0.5);
-  deck(-51, -32, -7, 10, 0, "#17253e99", "#17253e44", 0.5);
-  deck(-39, 30, -10.5, 13.5, 0, "#344256");
-  facade(-39, 30, 13.5, 0, 3.3, navy);
-  deck(-39, 30, -10.5, 13.5, 3.3, n ? "#9f7860" : "#e9be88");
-  line(c, [at(-39, 13.5, 2.6), at(30, 13.5, 2.6)], edge, 0.87);
-  for (let u = -36; u < 30; u += 4) line(c, [at(u, -10, 3.4), at(u, 13, 3.4)], "#80523899", 0.52);
-  for (const d of [-8.4, 7.7]) line(c, [at(-33, d, 3.42), at(25, d, 3.42)], metal, 1.1);
-  // 昇降口。奥側の列から乗り、手前側の通路へ降りる。
-  facade(-51, -32, 7, 0, 15, navy);
-  poly([at(-32, 7, 0), at(-32, -8, 0), at(-32, -8, 15), at(-32, 7, 15)], ink);
-  facade(-49, -35, 7.1, 1.2, 11.7, n ? "#ffce65" : "#476189");
-  for (const u of [-45, -40]) line(c, [at(u, 7.1, 1.2), at(u, 7.1, 11.7)], metal, 0.85);
-  deck(-52, -31, -9, 8, 15, n ? "#5876a3" : "#dce7eb");
-  deck(-50, -33, -7, 6, 15.2, n ? "#4b5e91" : "#93b6d7");
-  line(c, [at(-41.5, -7, 15.6), at(-41.5, 6, 15.6)], metal, 0.95);
-  line(c, [at(-50, 0, 15.6), at(-33, 0, 15.6)], metal, 0.95);
-  line(c, [at(-52, 8, 14.4), at(-31, 8, 14.4)], edge, 1.7);
-  function stand(d) {
-    for (const k of [-1, 1]) {
-      const u = k * 23.8;
-      facade(u - 3.6, u + 3.6, d + 2.9, 3.4, 6.8, ink);
-      deck(u - 3.6, u + 3.6, d - 2.9, d + 2.9, 6.8, metal);
-      brace(at(u, d, 6.8), at(0, d, HUB), d < 0 ? 3.6 : 4.2);
-    }
-    line(c, [at(-23.8, d, 7), at(23.8, d, 7)], navy, 1.6);
-  }
-  stand(-9.4);
-  // 前後の輪をピンと交差材で接続
+  const phase = i => angle(t % cycle, i);
+  // ゴンドラの床面を館内から続く乗降デッキに合わせる。
+  const floor = -RADIUS - 11.9 / Z;
+  const glass = n ? "#ffa446" : "#387fac",
+    dark = n ? "#101735" : "#19385d";
+  const floorLight = n ? "#fff7a1" : "#ecfbff";
+  // 壁面に落ちる輪の影。ガラスの上端とアーケードの間に収める。
   function ring(f, d, s, w) {
     c.save();
-    c.translate(...at(0, d, HUB));
-    c.transform(0.916, -0.244, 0, 0.792, 0, 0);
+    c.translate(...at(0, d, 0));
+    c.transform(XU, YU, 0, Z, 0, 0);
     oval(c, 0, 0, f * RADIUS, f * RADIUS, null, s, w);
     c.restore();
   }
-  const phase = i => angle(t % cycle, i);
+  c.save();
+  c.beginPath();
+  c.moveTo(...at(-71, 0, -113));
+  c.lineTo(...at(71, 0, -113));
+  c.lineTo(...at(71, 0, -4));
+  c.lineTo(...at(-71, 0, -4));
+  c.fillStyle = "#09163939";
+  c.fill();
+  c.clip();
+  c.translate(3, 5);
+  for (const [w, a] of [
+    [18, "25"],
+    [10, "28"],
+    [5, "44"],
+  ])
+    ring(0.91, 0, "#0c183a" + a, w);
+  for (let k = 0; k < CAR_COUNT; k++) {
+    const a = phase(k);
+    line(c, [at(0, 0, 0), point(a, 0.92, 0)], "#07173140", 1.45);
+  }
+  c.restore();
+  // 立面の柱と梁。外壁から張り出す軸受を上下の梁に固定。
+  const jamb = 23;
+  facade(-jamb, jamb, 0, -75, 28, dark);
+  poly([at(-jamb, 0, 28), at(-jamb, -12, 28), at(jamb, -12, 28), at(jamb, 0, 28)], n ? "#364b78" : "#dae5eb");
+  poly([at(-jamb, 0, 28), at(-jamb, -12, 28), at(-jamb, -12, -4), at(-jamb, 0, -4)], navy);
+  for (let j = 0; j < 4; j++) {
+    const bottom = 4 - j * 22;
+    facade(
+      -20,
+      20,
+      0.2,
+      bottom,
+      bottom + 20,
+      gradient(
+        c,
+        ...at(0, 0, bottom + 20),
+        ...at(0, 0, bottom),
+        ...(n ? ["#163976", "#487bc6", "#25416e"] : ["#164276", "#80c5e8", "#174881"]),
+      ),
+    );
+    for (let u of [-10, 0, 10]) line(c, [at(u, 0.4, bottom), at(u, 0.4, bottom + 20)], "#bbedfe88", 0.52);
+  }
+  for (const sign of [-1, 1]) {
+    const base = sign * jamb;
+    brace(at(base, 0.8, -63), at(base, 0.8, 28), 3.7);
+    for (const h of [18, -36]) {
+      const foot = at(base, 1, h);
+      facade(base - 4, base + 4, 1, h - 4, h + 4, navy);
+      brace(foot, at(0, 6, 0), 4);
+      oval(c, ...foot, 1.6, 1.6, edge, ink, 0.55);
+    }
+  }
+  for (const sign of [-1, 1]) {
+    const u = sign * 48;
+    // 横梁の端を既存のガラス壁の大柱に留める。
+    brace(at(u, 0, -5), at(u, 0, -61), 2.3);
+    for (const h of [-7, -49]) {
+      brace(at(u, 0, h), at(sign * jamb, 1, h), 2.4);
+      brace(at(u, 0, h), at(sign * jamb, 1, h + 13), 1.5);
+      oval(c, ...at(u, 0.6, h), 1.3, 1.3, edge, navy, 0.5);
+    }
+  }
+  line(c, [at(-jamb, 1, 27), at(jamb, 1, 27)], metal, 1.65);
+  // 通路・両開き扉は壁面と同一平面。手前に張り出す床を階下の方杖で支える。
+  for (const sign of [-1, 1]) {
+    const u = sign * 24;
+    brace(at(u, 0.5, floor - 23), at(u, 21, floor - 3), 2.5);
+    brace(at(u, 1, floor - 3), at(u, 21, floor - 3), 2);
+    const door = sign * 14;
+    facade(door - 10, door + 10, 0, floor, floor + 19, dark);
+    facade(door - 8.4, door + 8.4, 0.5, floor + 1, floor + 17, glass);
+    for (const off of [-7, 7]) facade(door + off - 1.2, door + off + 1.2, 0.8, floor + 5, floor + 16, floorLight);
+    line(c, [at(door, 1, floor + 1), at(door, 1, floor + 17)], ink, 1);
+    line(c, [at(door - 9, 1, floor + 18), at(door + 9, 1, floor + 18)], floorLight, 1.4);
+  }
+  deck(-33, 33, 0, 23, floor, n ? "#995e40" : "#acb9ce");
+  poly([at(-33, 0, floor), at(-33, 23, floor), at(-33, 23, floor - 4), at(-33, 0, floor - 4)], navy);
+  facade(-33, 33, 23, floor - 4, floor, navy);
+  for (let d of [5, 21]) line(c, [at(-32, d, floor), at(32, d, floor)], edge, 1.1);
+  line(c, [at(-33, 23, floor - 2), at(33, 23, floor - 2)], edge, 1.45);
+  for (let u = -30; u < 33; u += 5) {
+    line(c, [at(u, 1, floor), at(u, 22, floor)], "#12244766", 0.42);
+  }
+  line(c, [at(-32, 7, floor), at(32, 7, floor)], metal, 0.58);
+  line(c, [at(-32, 19, floor), at(32, 19, floor)], metal, 0.58);
+  for (let i = 0; i < CAR_COUNT; i++) {
+    const a = phase(i),
+      u = RADIUS * cos(a);
+    if (sin(a) < 0 || Math.abs(u) >= 33) continue;
+    c.save();
+    c.globalAlpha *= Math.min(1, (33 - Math.abs(u)) / 8);
+    c.translate(...at(u, AXLE, floor));
+    c.rotate(-0.52);
+    glow(c, 0, 0, 10, 4, "#10152d", 0.85);
+    if (n) glow(c, 0, 1, 7, 4, "#ffca41", 0.48);
+    c.restore();
+  }
+  // 壁側と表側の軸受の間にスポークを挟む。
+  function bearing(from, to) {
+    for (let d = from; d < to; d++) {
+      c.save();
+      c.translate(...at(0, d, 0));
+      c.transform(XU, YU, 0, Z, 0, 0);
+      const r = d > 4 && d < 9 ? 6 : 9.6;
+      oval(c, 0, 0, r, r, d === 4 || d === 18 ? edge : navy, d === 0 || d === 9 ? ink : navy, 0.61);
+      c.restore();
+    }
+  }
+  bearing(0, 13);
+  // 後輪と前輪を横桁と筋交いで結ぶ。
+
   for (const [d, s, w] of [
-    [-5.8, ink, 4.7],
-    [-5.8, blue, 2.65],
+    [BACK, ink, 4.7],
+    [BACK, blue, 2.65],
   ])
     ring(0.908, d, s, w);
   for (let i = 0; i < CAR_COUNT; i++) {
     const a = phase(i);
-    line(c, [point(a, 0.91, -5.8), point(a + step, 0.91, 5.8)], navy, 1.6);
-    line(c, [point(a, 0.91, -5.8), point(a + step, 0.91, 5.8)], metal, 0.72);
-    line(c, [point(a, 0.91, -5.8), point(a, 0.91, 5.8)], ink, 1.8);
-    line(c, [point(a, 0.15, 0), point(a, 0.897, 0)], ink, 1.85);
-    line(c, [point(a, 0.15, 0), point(a, 0.897, 0)], metal, 1.03);
-    line(c, [point(a, 0.3, 0), point(a + step, 0.9, 0)], blue, 0.65);
+    line(c, [point(a, 0.91, BACK), point(a + step, 0.91, FRONT)], navy, 1.6);
+    line(c, [point(a, 0.91, BACK), point(a + step, 0.91, FRONT)], metal, 0.72);
+    line(c, [point(a, 0.91, BACK), point(a, 0.91, FRONT)], ink, 1.8);
+    line(c, [point(a, 0.15), point(a, 0.897)], ink, 1.85);
+    line(c, [point(a, 0.15), point(a, 0.897)], metal, 1.03);
+    line(c, [point(a, 0.3), point(a + step, 0.9)], blue, 0.65);
   }
-  ring(0.36, 0, navy, 2.28);
-  ring(0.36, 0, metal, 1.1);
-  ring(0.908, 5.8, ink, 5.4);
-  ring(0.908, 5.8, navy, 4.2);
-  ring(0.937, 5.8, blue, 1.05);
-  ring(0.879, 5.8, metal, 0.81);
+  ring(0.36, AXLE, navy, 2.28);
+  ring(0.36, AXLE, metal, 1.1);
+  ring(0.908, FRONT, ink, 5.4);
+  ring(0.908, FRONT, navy, 4.2);
+  ring(0.937, FRONT, blue, 1.05);
+  ring(0.879, FRONT, metal, 0.81);
   for (let i = 0; i < 72; i++) {
     const a = phase(i / 4),
-      [x, y] = point(a, 0.91, 5.8);
+      [x, y] = point(a, 0.91, FRONT);
     oval(c, x, y, 0.58, 0.63, n ? "#fffbc1" : "#ffdf77");
     if (n) glow(c, x, y, 2.3, 2.3, "#4effff", 0.39 + 0.22 * cos(a * 3 - wt));
   }
-  // 前後の支柱を結ぶ水平軸と、スポークを束ねる円筒ハブ。
-  for (let d = -9; d < 10; d += 1) {
-    c.save();
-    c.translate(...at(0, d, HUB));
-    c.transform(0.96, -0.245, 0, 0.85, 0, 0);
-    const collar = Math.abs(d) <= 2;
-    const radius = collar ? 9.2 : 6.35;
-    oval(c, 0, 0, radius, radius, d === -2 || d === 2 ? edge : navy, collar ? ink : navy, 0.45);
-    c.restore();
-  }
+  bearing(13, 21);
   // キャビン両側で軸を持ち、中央から吊る。
   const carriers = Array.from({ length: CAR_COUNT }, (_, i) => i).sort((a, b) => cos(phase(a)) - cos(phase(b)));
   for (const i of carriers) {
     const a = phase(i),
       pin = osuWheelPin(t % cycle, i);
-    const joint = [point(a, 0.91, -5.8), point(a, 1, -5.8), point(a, 1, 5.8), point(a, 0.91, 5.8)];
+    const joint = [point(a, 0.91, BACK), point(a, 1, BACK), point(a, 1, FRONT), point(a, 0.91, FRONT)];
     line(c, joint, ink, 2.15);
     line(c, joint, edge, 1.01);
     passengerCar(c, ...pin, n);
   }
-  stand(9.4);
-  const [cx, cy] = at(0, 10, HUB);
+
+  const [cx, cy] = at(0, FRONT + 2, 0);
   c.save();
   c.translate(cx, cy);
-  c.transform(0.96, -0.245, 0, 0.85, 0, 0);
-  oval(c, 0, 0, 9.2, 9.2, edge, ink, 1.2);
-  oval(c, 0, 0, 7.35, 7.35, navy, metal, 0.95);
+  c.transform(XU, YU, 0, Z, 0, 0);
+  oval(c, 0, 0, 10.7, 10.7, edge, ink, 1.2);
+  oval(c, 0, 0, 8.6, 8.6, navy, metal, 0.95);
   const star = Array.from({ length: 16 }, (_, i) => [
-    sin((i * tau) / 16) * (i % 2 ? 2.45 : 6.5),
-    cos((i * tau) / 16) * (i % 2 ? 2.45 : 6.5),
+    sin((i * tau) / 16) * (i % 2 ? 2.8 : 7.7),
+    cos((i * tau) / 16) * (i % 2 ? 2.8 : 7.7),
   ]);
   poly(star, edge, metal, 0.39);
   oval(c, 0, 0, 1.83, 1.83, metal);
   c.restore();
-  for (const [lo, hi] of [
-    [-38, -7],
-    [7, 30],
-  ]) {
-    for (let i = lo; i <= hi; i += 4) line(c, [at(i, 13, 3.5), at(i, 13, 9)], ink, 0.94);
-    for (let h of [6, 9]) line(c, [at(lo, 13, h), at(hi, 13, h)], h === 9 ? metal : navy, 1.04);
-  }
-  // 乗降デッキの手すりと足元灯。
-  for (let i of [-28, -12, 12, 26]) {
-    const [x, y] = at(i, 13, 9);
-    oval(c, x, y, 1.05, 1.1, metal, ink, 0.42);
-    if (n) glow(c, x, y, 4, 4, "#ffc049", 0.56);
+  // ゴンドラが通る側面を空け、デッキの手前だけにガラスの柵を立てる。
+  facade(-33, 33, 23, floor, floor + 5.8, "#4783aa73");
+  for (let u = -33; u <= 33; u += 5.5) line(c, [at(u, 23, floor), at(u, 23, floor + 5.8)], ink, 0.86);
+  line(c, [at(-33, 23, floor + 6), at(33, 23, floor + 6)], metal, 1.1);
+  for (let u of [-31, -16, 0, 16, 31]) {
+    const [x, y] = at(u, 23, floor - 1.9);
+    oval(c, x, y, 0.9, 0.9, floorLight);
+    if (n) glow(c, x, y, 3.8, 3.8, "#ffc254", 0.7);
   }
   if (n) glow(c, cx, cy, 15, 14, "#ffa334", 0.28 + 0.05 * sin(wt * 2));
   c.restore();
