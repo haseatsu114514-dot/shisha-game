@@ -317,6 +317,7 @@ await suite("battle-versus", async check => {
     });
     try {
       await page.locator(vs).waitFor({ timeout: 20000 });
+      const opened = Date.now();
       const trigger = page.locator(".vd-stamp-open");
       const picker = page.locator(".vd-stamp-sheet");
       await trigger.focus();
@@ -336,10 +337,31 @@ await suite("battle-versus", async check => {
       await picker.waitFor({ state: "hidden" });
       assert.equal(await page.locator(vs).count(), 1, "Escapeは開いたスタンプだけを閉じる");
 
+      // 自動終了を待つだけではスキップの回帰を見逃すので、直後に舞台の撤去を確認。
+      assert(Date.now() - opened < 6000, "自動終了より十分前にスキップを試す");
       await page.locator(vs).focus();
       await page.keyboard.press("Escape");
+      await page.locator(vs).waitFor({ state: "detached", timeout: 1000 });
       await page.evaluate(() => window.versusDone);
-      assert.equal(await page.locator(vs).count(), 0, "舞台のEscapeは従来通りスキップ");
+
+      // 本編の背面にある普通のボタンにフォーカスが移っても、Enterは従来の演出スキップ。
+      await page.evaluate(async () => {
+        const button = document.createElement("button");
+        button.id = "background-test-button";
+        button.textContent = "背面";
+        button.onclick = () => { window.backgroundClicks++; };
+        document.body.append(button);
+        window.backgroundClicks = 0;
+        const { playBattleVersus } = await import("./js/chapters/battle-versus.js");
+        window.versusDone = playBattleVersus(["hajime", "naru"]);
+      });
+      await page.locator(vs).waitFor({ timeout: 20000 });
+      await page.locator("#background-test-button").focus();
+      await page.keyboard.press("Enter");
+      await page.locator(vs).waitFor({ state: "detached", timeout: 1000 });
+      await page.evaluate(() => window.versusDone);
+      assert.equal(await page.evaluate(() => window.backgroundClicks), 0);
+      await page.locator("#background-test-button").evaluate(button => button.remove());
     } finally {
       await page.evaluate(() => window.stampTest.dispose());
     }
