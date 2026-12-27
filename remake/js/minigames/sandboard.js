@@ -7,7 +7,7 @@ import { SANDBOARD_RULES_VERSION, desertDisplayBests, readResult } from "./deser
 
 export function runSandboard({
   host, signal, tutorial = false, tier = "easy", tiers = ["easy"], cleared = [],
-  rivals = ["noor"], naruSlot = true, reducedMotion = !!config.reduceShake, bests, legacyBest, tierNotes, onTier, onResult, onReady,
+  rivals = ["noor"], naruSlot = true, reducedMotion = !!config.reduceShake, bests, legacyBest, tierNotes, onTier, onResult, onReady, beforeNaruRace,
 } = {}) {
   if (!host || signal?.aborted) return Promise.resolve({ results: [], practiced: false });
 
@@ -47,7 +47,8 @@ export function runSandboard({
     function send(type, data) {
       frame.contentWindow?.postMessage({ type, ...data }, src.origin);
     }
-    function listen(event) {
+    let introducing = false;
+    async function listen(event) {
       if (event.origin !== src.origin || event.source !== frame.contentWindow || done) return;
       const data = event.data;
       if (data?.type === "sandboard-ready" && !initialized) {
@@ -60,7 +61,20 @@ export function runSandboard({
           muted: !!config.mute, bgmVolume: config.bgmVolume, seVolume: config.seVolume,
         });
       }
-      if (!initialized) return;
+      if (!initialized || introducing) return;
+      if (data?.type === "sandboard-naru-start" && naruSlot && rivals.includes("naru")) {
+        introducing = true;
+        frame.style.visibility = "hidden";
+        try {
+          if (beforeNaruRace && !await beforeNaruRace()) return finish();
+          if (done) return;
+          frame.style.visibility = "";
+          frame.focus({ preventScroll: true });
+          send("sandboard-naru-ready");
+        } catch { fail(); }
+        finally { introducing = false; }
+        return;
+      }
       if (data?.type === "sandboard-exit") finish();
       if (data?.type === "sandboard-practice") practiced = true;
       if (data?.type === "sandboard-tier" && tiers.includes(data.tier)) onTier?.(data.tier);
