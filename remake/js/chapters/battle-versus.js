@@ -270,7 +270,13 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
       removal.observe(node.parentNode, { childList: true });
       const later = (fn, ms) => timers.push(setTimeout(() => node.isConnected ? fn() : resolve(), ms));
       const skip = e => {
-        if (e.type === "keydown" && ![" ", "Enter", "Escape"].includes(e.key)) return;
+        if (e.type === "keydown") {
+          if (![" ", "Enter", "Escape"].includes(e.key)) return;
+          // 演出の外側にある操作（スタンプなど）と、開いているモーダルのキーを奪わない。
+          if (document.querySelector("dialog:modal")) return;
+          if (e.target instanceof Element && !node.contains(e.target)
+              && e.target.closest("button, a[href], input, select, textarea, [contenteditable], [role=button]")) return;
+        }
         e.stopPropagation();
         e.preventDefault();
         resolve();
