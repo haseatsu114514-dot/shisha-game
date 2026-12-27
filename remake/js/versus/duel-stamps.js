@@ -46,7 +46,7 @@ export function createStamps(players, side, room) {
   const close = el("button", { type: "button", text: "閉じる" });
   const sheet = el("dialog.vd-stamp-sheet", { "aria-label": "スタンプを選ぶ" }, [
     el("header", [el("strong", "スタンプ"), mute, close]), grid,
-    el("p", "送ったスタンプをタップで連打！"),
+    el("p", room ? "送ったスタンプをタップで連打！" : "CPUに送信。表示中はタップで連打！"),
   ]);
   close.onclick = () => sheet.close();
   sheet.onclick = e => { if (e.target === sheet) sheet.close(); };
