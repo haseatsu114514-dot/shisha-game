@@ -11,4 +11,8 @@ cp -r "$here"/{list.json,maps,scripts} .
 mkdir models renders qa
 python3 scripts/make.py "$@"
 blender -t 4 -b --factory-startup --python-exit-code 1 -P scripts/build.py -- "$@"
+python3 scripts/regions.py "$@"
+blender -t 4 -b --factory-startup --python-exit-code 1 -P scripts/controls.py -- "$@"
+mv models base-models
+mv editable models
 blender -t 4 -b --factory-startup --python-exit-code 1 -P scripts/render.py -- "$@"

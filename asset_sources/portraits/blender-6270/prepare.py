@@ -16,10 +16,9 @@ sys.path.insert(0, str(ROOT / "remake/tools"))
 from build_images import encode
 
 
-def export(row, stage):
+def export(row, stage, render):
     src = Path(row["path"])
     dst = Path(row["delivery"])
-    render = HERE / row["render"]
     for path in (src, dst, Path(row["render"])):
         if path.is_absolute() or ".." in path.parts:
             raise ValueError(path)
@@ -44,6 +43,9 @@ def main():
     parser.add_argument("output", type=Path, help="未作成の出力フォルダ")
     parser.add_argument("character", help="人物ID。全員は all")
     parser.add_argument("face", nargs="?", help="表情名。省略時は対象人物の全差分")
+    parser.add_argument(
+        "--renders", type=Path, help="apply.sh で作った編集版の出力フォルダ"
+    )
     args = parser.parse_args()
     rows = [
         r
@@ -63,11 +65,28 @@ def main():
             parser.error(
                 f"制作時の元絵と一致しません。LFSの取得と更新履歴を確認してください: {src}"
             )
+    paths = [HERE / row["render"] for row in rows]
+    if args.renders:
+        from scripts.check_edits import check
+
+        saved = json.loads((args.renders / "passes.json").read_text())
+        keys = [r["id"] + "/" + r["face"] for r in rows]
+        if any(k not in saved or saved[k]["key"] != k for k in keys):
+            parser.error("編集版の出力フォルダに対象の表情が揃っていません。")
+        with tempfile.TemporaryDirectory() as tmp:
+            check(
+                {k: saved[k] for k in keys},
+                HERE / "renders",
+                args.renders,
+                HERE / "masks",
+                Path(tmp) / "report.csv",
+            )
+        paths = [args.renders / (k + ".png") for k in keys]
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
         stage = Path(tmp) / "prepared"
-        for row in rows:
-            export(row, stage)
+        for row, render in zip(rows, paths):
+            export(row, stage, render)
         stage.rename(out)
     print(f"{len(rows)}点を出力しました: {out}")
 
