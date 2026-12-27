@@ -175,6 +175,8 @@
     background-clip: text; -webkit-text-fill-color: transparent;
     filter: drop-shadow(0 3px #451207) drop-shadow(0 0 11px #ff711577);
   }
+  /* 県大会では右上のMENUの手前に、両端の飾りごと収める。 */
+  &[data-test="ch2-tournament-defeat"] .encore-logo { margin-left: 76px; font-size: 42px; }
   .encore-logo::before, .encore-logo::after {
     content: ""; position: absolute; top: 51%; height: 15px; width: 65px; right: calc(100% + 8px);
     background: linear-gradient(90deg,transparent,#ffce73 75%,#fff8b0);

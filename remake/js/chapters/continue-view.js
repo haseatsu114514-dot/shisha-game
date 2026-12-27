@@ -71,7 +71,8 @@ export function createContinueView({ script, speaker, character, chapter, oppone
   // セリフと区別できる2択ボタン。見た目はCSS、文言は実テキストで表示する。
   const incentive = opponent ? "経験値はそのまま" : assist ? "難易度を選べます" : "";
   const retryLabel = opponent ? `${opponent}と再戦` : chapter === 1 && assist ? `DAY${TOURNAMENT_DAY} 在庫・体力を戻して再挑戦`
-    : chapter === 1 ? `DAY${TOURNAMENT_DAY}の大会から再挑戦` : "最初から再挑戦";
+    : chapter === 1 ? `DAY${TOURNAMENT_DAY}の大会から再挑戦`
+    : chapter === 2 && assist ? "在庫・体力を戻して制作から再挑戦" : "最初から再挑戦";
   const retry = el("button.go-choice.go-retry", { type: "button", "aria-label": retryLabel, dataset: { test: "retry" } },
     [...(neon ? choiceFrames() : []),
       el("span.go-choice-label", { text: topActions && chapter !== 1 ? "する" : retryLabel })]);

@@ -77,7 +77,7 @@ function menuButton(owner) {
   return el("button.btn.ch2-tournament-menu", { type: "button", text: "MENU", dataset: { test: id("menu") }, onclick: () => openMenu(owner) });
 }
 const openMenu = createChapterMenu({
-  current: live, test: id, title: "県大会 MENU", body: "途中の工程は、その工程の始めから再開できます。",
+  current: live, test: id, title: "県大会 MENU", body: "再開は中断した工程の始めから。再挑戦は制作の最初からです。",
   rulesAvailable: () => true, rulesLabel: "大会の規則",
   onLeave: owner => owner.continueRoot?.cleanupContinue(),
 });
@@ -281,7 +281,7 @@ function renderVotes(owner, final = false, { splash = false } = {}) {
     verdict ? el("div.ch2-contest-description.tournament-result-reason", { text: verdict, dataset: { test: "tournament-result-reason" } })
       : final ? `はじめは${p.result.rank}位。審査員3人、それぞれの10点が出揃いました。` : ["全台の提供が終わりました。まずは準備工程の得票です。", "提供を終えた一台。次は客席での調整。", "一度目の調整を終え、同じ一台をもう一度確かめます。"][p.voted - 1], [
       cardAction,
-      button(owner, final ? "結果を受け止める" : p.voted === 1 ? "提供の評価へ" : "続きを作る", "continue", async () => {
+      button(owner, final ? (p.result.rank === 1 ? "結果を受け止める" : "再挑戦するか選ぶ") : p.voted === 1 ? "提供の評価へ" : "続きを作る", "continue", async () => {
         if (!final && p.voted === 1) {
           castVotes(p, 1, partialQuality(p.craft, 1), difficultyForRun(state, difficultyEvidence(state)));
           checkpoint("votes");
