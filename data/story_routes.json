@@ -283,6 +283,7 @@
       ],
       "before_match": [
         "ch5_opening",
+        "ch5_doctor_backlash",
         "ch5_unrecorded_day",
         "ch5_free_tonari_practice",
         "ch5_free_mashiro_visit",

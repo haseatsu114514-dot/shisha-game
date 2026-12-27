@@ -1207,6 +1207,12 @@
           "text": "ラボにいます。近ごろは最初に『本日は、どれくらいお時間がありますか』と尋ねるようになりました"
         },
         {
+          "type": "condition",
+          "condition_type": "story_seen",
+          "dialogue": "ch5_doctor_backlash",
+          "next_true": "name_column_after"
+        },
+        {
           "speaker": "dr_charcoal",
           "face": "normal",
           "text": "千翠さんの店の新人が、夜に9000と練習しに来ます。私より、よく尋ねる子たちです"
@@ -1281,7 +1287,26 @@
           "face": "",
           "text": "返事を聞きながら、もう一つハガルを出す。"
         }
-      ]
+      ],
+      "branches": {
+        "name_column_after": [
+          {
+            "speaker": "dr_charcoal",
+            "face": "normal",
+            "text": "名前の欄も、三つ埋まりました。断られた人の分は、外しています"
+          },
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "なるのところ、長かったですね"
+          },
+          {
+            "speaker": "dr_charcoal",
+            "face": "smile",
+            "text": "ええ。『好きにしろ』のあと、二時間、炭の置き方を直されました"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ending_salaryman_name",

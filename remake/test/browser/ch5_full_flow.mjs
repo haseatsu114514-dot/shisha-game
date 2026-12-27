@@ -279,9 +279,11 @@ await suite("ch5-full-flow", async check => {
     assert.equal(resumed.flags._ch5.read.ch5_free_mashiro_visit, true);
     assert.equal(resumed.flags._ch5.stage, 10, "Reload must not replay the prologue");
 
-    // 4. 夜は家で休んで翌日（DAY2）。新人編から入った保存に「初めての客」は無い（#4253）。閉店後の練習は夜だけ。
-    await go(page, "rest");
+    // 4. その夜の tonari は、博士が叩かれる夜（#6376・夜だけ）。読んで翌日（DAY2）。
+    await go(page, "tonari");
+    await committed(page, "ch5_doctor_backlash");
     await mapReady(page, { day: 52, slot: 0 });
+    // 新人編から入った保存に「初めての客」は無い（#4253）。閉店後の練習は夜だけ。
     // 昼は家で休む（練習の場面は夜だけなので、昼の tonari ではいつものメニューになる）。
     await go(page, "rest");
     await mapReady(page, { day: 52, slot: 1 });
@@ -442,7 +444,7 @@ await suite("ch5-full-flow", async check => {
     assert.equal(state.flags._ch4_cleared, true);
     assert.deepEqual(state.flags._ch5.prep, { trial: "heat", adjusted: true }, "The prep record must survive to the end");
     for (const id of ["ch5_tsumugi_interview", "ch5_tsumugi_third", "ch5_shop_hands", "ch5_opening", "ch5_free_mashiro_visit",
-      "ch5_free_tonari_practice", "ch5_unrecorded_day", "ch5_schedule_contact", "ch5_timeout",
+      "ch5_doctor_backlash", "ch5_free_tonari_practice", "ch5_unrecorded_day", "ch5_schedule_contact", "ch5_timeout",
       "ch5_match_day_arrival", "ch5_copy_first_cup", "ch5_relationship_before_second_cup",
       "ch5_second_cup_result", "ch5_second_cup_result_afterglow", "ch5_doctor_after_match", "ch5_doctor_cocreation",
       "ch5_return_to_tonari", "ending_start", "ending_normal", "ending_daily_smoke", "ending_salaryman_name"])

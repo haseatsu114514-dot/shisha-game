@@ -441,6 +441,7 @@ export const FLAG_EXACT_RULES = [
   ["_ch5_cat_dragon", "progression"], // 同じく、龍の煙を尻尾にした猫を選んだ
   ["_ch5_doctor_smoke", "progression"], // C.STATIONで博士に「むせない台」のことを言った（勝負の後の共作で返る）
   ["_ch5_doctor_light", "progression"], // 同じく、器具の青い光のことを聞いた
+  ["_ch5_backlash_read", "progression"], // 博士が無断学習で叩かれる夜を読んだ（#6376。翌朝からのLIMEの引き金。ch5_doctor_backlash）
   ["_ch5_shop_stamps", "progression"], // 第5章の店めぐり帳（判子を押した店・受け取ったくじ券・帳面を開いた印。chapters/ch5-shop-stamps-model.js）。周回では白紙から
   ["_mukai_shift_day", "progression"],
   ["_mashiro_time", "person"],
