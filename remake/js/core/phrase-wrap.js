@@ -1,20 +1,21 @@
 // 画面の文字を、語の途中で折らない（#6356）。
 // base.css の word-break: auto-phrase（文節で折る）は Safari が対応しておらず、iPhone では会話以外の文字がどの字の間でも折れていた。
 // 対応しているブラウザでも、欄より長い片仮名の名前は途中で折れる（「マウンテンミス／ト」）。
-// 表示してみて変な所で折れた文字だけ、折ってよい所に <wbr> を入れた <ph-w> へ置き換え、ほかでは折らせない（base.css の ph-w）。
+// 表示してみて変な所で折れた文字だけ、折ってよい所に <wbr> を入れた <ph-w> へ置き換え、ほかでは折らせない。
 // textContent・innerText は変わらない。1語が欄より長い時は、語の中の切れ目で折り、それでも入らなければ字を少し縮める。
 import { phraseChunks } from "../vn/text.js";
 
 const MIN_FONT = 12; // 読ませる文字の下限（text-style スキル）
 const LONG_CODE = /[0-9A-Za-z]{24}/; // 引き継ぎコードなどの文字列。どこで折れてもよい
 const WORTH = /[\u3040-\u30ff\u3400-\u9fff]|[0-9A-Za-z][0-9A-Za-z,.]{4}/;
-// 自分で行を組む文字（会話の本文は vn/text.js の autoWrap）と、文字として読ませない物
-const OWN_LINES = ".vt-text, .vt-inner, .vn-text, .vn-inner, ph-w, ruby, script, style, textarea, option, noscript, #vt-measure";
+// 自分で行を組む文字（会話の本文は vn/text.js の autoWrap。選ぶ場面の問いかけ .ask は組まれない）と、文字として読ませない物
+const OWN_LINES = ".vt-text:not(.ask > .vt-text), .vt-inner, .vn-text, .vn-inner, ph-w, ruby, script, style, textarea, option, noscript, #vt-measure";
 const KATAKANA = /[ァ-ヴー]/, WORD = /[0-9A-Za-z]/;
 // 前の語から離さない数字と記号（「ミント 1」「5 / 9」）。後ろに単位の付く数字（「3個」）は別の語
 const FIGURE_HEAD = /^(\s*[0-9０-９:：=＝×→／/・,.%％]+\s*$|\s*[0-9０-９,.]+\s*[:：／/]\s*(?![0-9０-９]))(.*)$/s;
 const FIGURE_NEXT = /^\s*(?:[0-9０-９,.]+\s*(?:[:：=＝×→／/・,%％]|\s|$)|[:：=＝×→／/・,%％])/;
 const PUNCTUATION = /[\s、。，．・！？!?…‥」』）】〉》♪♡→]/g;
+const LINE_END = /^[、。，．・！？!?…‥ー〜」』）】〉》♪♡]/; // 行の頭に置かない字
 // 閉じかっこ・英数字の後ろに残った助詞（「『設定』／の説明」「（S）／が全3走」）。後ろに平仮名が続く時は語の頭かもしれないので「の」「を」だけ
 const PARTICLE = /^(\s?(?:[のを]|(?:から|まで|より|[がにはでともへや])(?![ぁ-ゖー]))、?)(.*)$/s;
 // 長い片仮名を分ける、後ろ側の語。
@@ -55,6 +56,17 @@ export const wordParts = splitter(katakanaParts);
 const words = splitter((run) => [run]);
 /** 1段だけ細かく分ける。語の境が先で、片仮名の語の中は最後（「育てた／マウンテンミスト専用ハガル」）。 */
 const finer = (piece) => words(piece).length > 1 ? words(piece) : wordParts(piece);
+const dictionary = typeof Intl?.Segmenter === "function" ? new Intl.Segmenter("ja", { granularity: "word" }) : null;
+// 文節の途中で折る時に、次の行の頭へ送ってよい語（「道のり／でした」「待つことも／できる」）
+const HEADS = /^(?:です|でし|だっ|だろ|でき|なら|なっ|なる|いい|いる|くだ|くれ|もら|よう|こと|もの|ほし|みた|みる|みせ|ある|あり|あっ|する|して|しま|され|させ|つい|ため|とき|ところ|うち|どこ|かも)/;
+/** 欄より長い文節を、辞書の語の境で2つに分ける。上の語の前か、助詞の後ろを選び、なければ真ん中に近い境。 */
+const halves = cached((piece) => {
+  const cuts = (dictionary ? [...dictionary.segment(piece)] : []).map(({ index }) => ({ at: index, head: piece.slice(0, index), rest: piece.slice(index) }))
+    .filter(({ head, rest }) => size(head) > 1 && size(rest) > 1 && !LINE_END.test(rest) && !/^[っゃゅょん]/.test(rest))
+    .sort((a, b) => Math.abs(piece.length / 2 - a.at) - Math.abs(piece.length / 2 - b.at));
+  const cut = cuts.find(({ head, rest }) => HEADS.test(rest) || /[のをがにはでとへもか、]$/.test(head) && /^[^ぁ-ゖ]/.test(rest)) || cuts[0];
+  return cut ? [cut.head, cut.rest] : [piece];
+});
 /** 折ってよい所で区切った断片。数字や記号だけの断片は、前の語に付ける（「ミント 1」「炭は3個」）。 */
 export const phrasePieces = cached((text) => (text.match(/[^\n]*\n|[^\n]+$/g) || [text]).flatMap((line) => {
   const pieces = [];
@@ -69,9 +81,10 @@ export const phrasePieces = cached((text) => (text.match(/[^\n]*\n|[^\n]+$/g) ||
   }
   return tidy(pieces, 1);
 }));
+const size = (part) => part.replace(PUNCTUATION, "").length;
 /** 1字だけの断片は次の語へ、最後の短い断片は前の語へ付ける（「…削り出しの／台」にしない）。 */
 function tidy(parts, shortest) {
-  const size = (part) => part.replace(PUNCTUATION, "").length, out = [];
+  const out = [];
   for (const part of parts) out.push(out.length && size(out.at(-1)) < 2 ? out.pop() + part : part);
   while (out.length > 1 && size(out.at(-1)) <= shortest) out.push(out.splice(-2).join(""));
   return out;
@@ -101,8 +114,15 @@ function foldsOf(node, count) {
   }
   return folds;
 }
-/** 空白や句読点の後ろで折れているか。1字の後の「・」（「ダ・シルヴァ」）と、数字だけを次の行へ送る折り方（「ミント／5」）は数えない。 */
-const soft = (text, at) => (/(?:[\s、。，．／：…！？!?」』）】〉》]|[^\s・（「『]{2}・)$/.test(text.slice(0, at)) || /\s/.test(text[at])) && !FIGURE_NEXT.test(text.slice(at));
+/**
+ * 空白や句読点の後ろで折れているか。1字の後の「・」（「ダ・シルヴァ」）、数字だけや助詞からの行（「ミント／5」「（赤）／は6点」）、
+ * 閉じかっこや句読点からの行（「でした？／』。」）は数えない。
+ */
+function soft(text, at) {
+  const before = text.slice(0, at), after = text.slice(at);
+  if (FIGURE_NEXT.test(after) || LINE_END.test(after) || /[」』）】〉》]$/.test(before) && PARTICLE.test(after)) return false;
+  return /^\s/.test(after) || /(?:[\s、。，．／：…！？!?」』）】〉》]|[^\s・（「『]{2}・)$/.test(before);
+}
 /** その折り方を直すか。折ってよい所のほかで折れている時と、最後の行に1字だけ残る時。 */
 function needsWrap(text, folds) {
   const starts = new Set();
@@ -116,7 +136,8 @@ const sources = new WeakMap(); // <ph-w> → 元の文字
 const seen = new WeakMap(); // 文字を入れた箱 → 前に測った時の幅
 let tries = new WeakMap(); // 箱 → 幅が変わって測り直した回数。隣どうしで幅を取り合って終わらない時は、途中でやめる
 const watched = new Set(); // sizes で見張っている箱
-let observer = null, sizes = null, stage = null, stageHidden = false, moved = false;
+let observer = null, sizes = null, moved = false;
+let stage = null, view = null, stageHidden = false; // 舞台の外枠と、画面に合わせて拡大縮小する中身
 
 // 文字の部品を作り直さずに使い回す所（sheet-mirror.js）が見比べるのに使う。
 /** 元の文字の代わりに置いてある要素。包んでいなければ、その文字自身。 */
@@ -138,11 +159,17 @@ function restore(node) {
   for (const part of mine) part.remove();
   host.replaceWith(...(kept ? [node] : []), ...host.childNodes);
 }
+// 書式は要素に直接付ける。シャドウDOM（ラクダレース・フロア営業）や iframe（DJなど）でも、CSS を足さずに効く
+function make(name, style) {
+  const node = document.createElement(name);
+  node.style.cssText = style;
+  return node;
+}
 const breakLine = () => document.createElement("wbr");
 function fold(node) {
   const text = node.data;
   const pieces = phrasePieces(text);
-  const host = document.createElement("ph-w");
+  const host = make("ph-w", "word-break: keep-all; overflow-wrap: anywhere");
   moved = true;
   node.replaceWith(host);
   node.data = pieces[0];
@@ -151,14 +178,27 @@ function fold(node) {
   wrapped.set(node, { host, text, head: node.data, mine: [...host.childNodes] });
   sources.set(host, node);
 }
+const width = (one) => one.getBoundingClientRect().width;
+/** one が room に入るまで host の字を縮める。least まで縮めても入らなければ、元の大きさに戻す。 */
+function shrink(host, one, room, least) {
+  const before = host.style.fontSize;
+  let size = parseFloat(getComputedStyle(host).fontSize);
+  while (size > least && width(one) > room) {
+    size = Math.max(least, Math.min(size - .3, Math.floor(size * room / width(one) * 10) / 10));
+    host.style.fontSize = `${size}px`;
+  }
+  if (width(one) <= room) return true;
+  host.style.fontSize = before;
+  return false;
+}
 /**
  * まだ途中で折れる断片を直す。1行に入る長さなら、折らせない箱（ph-n）に入れて次の行へ送る。
- * 欄より長ければ語の切れ目で分け、1語でも入らなければ、入るまで字を縮める。
+ * 欄より長ければ語の切れ目で分ける。名前などの1語が入らなければ、入るまで字を縮める。
  */
 function tighten(host) {
   const style = getComputedStyle(host), horizontal = style.writingMode.startsWith("horizontal");
   const box = blockOf(host), inner = getComputedStyle(box), flexible = /flex|grid/.test(inner.display);
-  const width = (one) => one.getBoundingClientRect().width;
+  const least = MIN_FONT / (view?.contains(box) ? width(view) / view.offsetWidth : 1);
   const loose = new Set();
   for (let turn = 0; turn < 8; turn++) { // 1つ直すと行がずれて、ほかの断片が新しく折れることがある
     const broken = [...host.childNodes].filter((piece) => {
@@ -169,25 +209,19 @@ function tighten(host) {
     const room = !horizontal ? 0 : .5 + (flexible ? width(host)
       : (box.clientWidth - parseFloat(inner.paddingLeft) - parseFloat(inner.paddingRight)) * (width(box) / (box.offsetWidth || 1)));
     for (const piece of broken) {
-      const one = document.createElement("ph-n");
+      const one = make("ph-n", "white-space: nowrap");
       piece.replaceWith(one);
       one.append(piece);
       if (horizontal && width(one) <= room) continue;
-      const parts = finer(piece.data), before = host.style.fontSize;
-      if (parts.length > 1) {
-        piece.data = parts[0];
-        one.replaceWith(piece, ...parts.slice(1).flatMap((part) => [breakLine(), part]));
-        continue;
+      let parts = finer(piece.data);
+      if (parts.length < 2 && /[ぁ-ゖ]{2}/.test(piece.data)) parts = halves(piece.data); // 文の途中なら、字は縮めない
+      if (parts.length < 2 && horizontal) {
+        if (shrink(host, one, room, least)) continue;
+        parts = halves(piece.data);
       }
-      let size = horizontal ? parseFloat(style.fontSize) : 0;
-      while (size > MIN_FONT && width(one) > room) {
-        size = Math.max(MIN_FONT, Math.min(size - .3, Math.floor(size * room / width(one) * 10) / 10));
-        host.style.fontSize = `${size}px`;
-      }
-      if (horizontal && width(one) <= room) continue;
-      host.style.fontSize = before;
-      loose.add(piece);
-      one.replaceWith(piece);
+      if (parts.length < 2) loose.add(piece);
+      piece.data = parts[0];
+      one.replaceWith(piece, ...parts.slice(1).flatMap((part) => [breakLine(), part]));
     }
   }
 }
@@ -201,7 +235,7 @@ const ignored = (node) => !(node.parentElement instanceof HTMLElement) || node.l
   || !!node.parentElement.closest(OWN_LINES) || (stageHidden && stage?.contains(node));
 function textsIn(root) {
   if (root.nodeType === 3) return ignored(root) ? [] : [root];
-  if (root.nodeType !== 1 || stageHidden && stage?.contains(root)) return [];
+  if (root.nodeType !== 1 && root.nodeType !== 11 || stageHidden && stage?.contains(root)) return [];
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), found = [];
   while (walker.nextNode()) if (!ignored(walker.currentNode)) found.push(walker.currentNode);
   return found;
@@ -271,10 +305,18 @@ export function wrapPhrases(root) {
   quietly(() => boxes.forEach(settle));
 }
 
-/** 起動時に一度だけ呼ぶ。文字が増えた・変わった時と、箱の幅が変わった時に測り直す。 */
-export function installPhraseWrap() {
-  if (observer || typeof ResizeObserver === "undefined" || !range?.getClientRects) return;
+const roots = new Set(); // 見ている範囲（WeakRef。閉じた遊びのシャドウDOMを残さない）
+/** ページごとに一度呼ぶ。文字が増えた・変わった時と、箱の幅が変わった時に測り直す。シャドウDOMは、作った時にその根を渡す。 */
+export function installPhraseWrap(root = document.body) {
+  if (typeof ResizeObserver === "undefined" || typeof WeakRef === "undefined" || !range?.getClientRects) return;
+  if (!observer) start();
+  observer.observe(root, { subtree: true, childList: true, characterData: true });
+  roots.add(new WeakRef(root));
+  ask(textsIn(root));
+}
+function start() {
   stage = document.getElementById("viewport");
+  view = document.getElementById("stage");
   observer = new MutationObserver(collect);
   sizes = new ResizeObserver((entries) => {
     const boxes = new Set(entries.map((entry) => entry.target));
@@ -288,8 +330,8 @@ export function installPhraseWrap() {
     if (moved) rest();
   });
   if (stage) sizes.observe(stage);
-  observer.observe(document.body, { subtree: true, childList: true, characterData: true });
   addEventListener("resize", () => { tries = new WeakMap(); });
-  document.fonts?.addEventListener?.("loadingdone", () => ask(textsIn(document.body)));
-  ask(textsIn(document.body));
+  document.fonts?.addEventListener?.("loadingdone", () => {
+    for (const ref of roots) if (ref.deref()) ask(textsIn(ref.deref())); else roots.delete(ref);
+  });
 }

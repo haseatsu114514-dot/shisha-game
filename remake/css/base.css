@@ -87,9 +87,6 @@ html, body {
   user-select: none;
   touch-action: manipulation;
 }
-/* 語の途中で折れた文字を包む部品（js/core/phrase-wrap.js・#6356）。中の <wbr>・空白・句読点の後ろでだけ折る。ph-n の中では折らない */
-ph-w { word-break: keep-all; overflow-wrap: anywhere; }
-ph-n { white-space: nowrap; }
 /* 短い文は行の長さをそろえる（TXW04）。pretty は最後の1文節を引き下ろすだけで、「確認して次の／工程へ」のような形が残るため。
    対象はボタンと、2〜3行の一言・注記だけ（長い説明文をそろえると右側が空く）。行数と箱の大きさは変わらない。
    TRPGの台詞（.trpg-speech > p）は対象にしない（#3199）: 台詞は2行に収まる長さが多く、そろえると1行目が早く切れて

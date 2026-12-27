@@ -2515,7 +2515,6 @@ html:root[data-density="phone"] .trpg-campaign[data-view="shelf"] .trpg-page-num
 html:root[data-density="phone"] .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy { top: 10.5%; bottom: 13.6%; gap: 8px; }
 html:root[data-density="phone"] .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > h2 { padding-bottom: 8px; font-size: max(32px, calc(16.5px / var(--k, 1))); line-height: 1.25; -webkit-line-clamp: 3; }
 html:root[data-density="phone"] .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > p { font-size: var(--book-sub); line-height: 1.4; }
-html:root[data-density="phone"] .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > .trpg-campaign-book-tagline { -webkit-line-clamp: 2; }
 html:root[data-density="phone"] .trpg-campaign[data-view="shelf"] .trpg-campaign-book-time { display: none; }
 html:root[data-density="phone"] .trpg-campaign[data-view="shelf"] .trpg-campaign-book-cast[data-ok="true"] { min-height: 66px; }
 html:root[data-density="phone"] .trpg-campaign[data-view="shelf"] .trpg-campaign-book-cast[data-ok="false"] { font-size: var(--book-sub); }
@@ -3549,6 +3548,12 @@ html:root[data-density="phone"][data-layout="portrait"] .trpg-root { --phone-tex
   /* 小さい紙面では写真を縮め、題とひとことが2行ずつでも配役と操作の高さを保つ。 */
   --book-art-height: clamp(12%, calc(87% - 364px), 36%);
   inset: 3.4% 10.8% 11% 2.6%; color: #2a2117; transform-origin: 0 50%; }
+/* 遊べない理由は小さい紙面で2行になる。写真を縮め、星を結末の名前と同じ行に寄せて、題を切らない（#6356） */
+@container (max-width: 520px) {
+  #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book:has(.trpg-campaign-book-cast[data-ok="false"]) { --book-art-height: clamp(12%, calc(87% - 394px), 36%); }
+  #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book:has(.trpg-campaign-book-cast[data-ok="false"]) .trpg-campaign-book-copy { gap: 5px; }
+  #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-memory > strong { flex: 1 1 auto; }
+}
 /* 場面の絵（紙に貼った写真）。かかる時間は、その右下の角の札 */
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-art { left: 9%; right: 5%; width: auto; top: 5%; height: var(--book-art-height); rotate: -.8deg; border-width: 8px 8px 11px; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-art::before { left: -20px; } #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-art::after { right: -20px; }

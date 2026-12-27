@@ -17,7 +17,7 @@ const QUOTE_COST = 1.5;
 const PAGE_BREAK_COST = 3;
 const LONE_PAGE = 0.4, LONE_PAGE_COST = 6;
 const BREAK_AFTER = "、。，．！？…‥」』）】〉》♡♪☆★─―—";
-const NO_LINE_START = "、。，．！？…‥ー〜ぁぃぅぇぉっゃゅょんゎ々ァィゥェォッャュョ」』）】〉》・";
+const NO_LINE_START = "、。，．！？…‥ー〜ぁぃぅぇぉっゃゅょんゎ々ァィゥェォッャュョ」』）】〉》・♪♡♥☆★";
 const OPENERS = "「『（【〈《";
 const CLOSERS = "」』）】〉》";
 const DASHES = "─―—";

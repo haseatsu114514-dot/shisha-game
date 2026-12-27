@@ -18,6 +18,7 @@ import { DB } from "../../core/data.js";
 import { hasMetCharacter } from "../../core/title-art-unlock.js";
 import { showScreen, clearScreen } from "../../core/ui.js";
 import { buildVersioned } from "../../core/asset-version.js";
+import { installPhraseWrap } from "../../core/phrase-wrap.js";
 
 import { imgFileUrl } from "../../core/img-file.js";
 import { playBgm, playSe, preloadBgm, requestedBgm } from "../../core/audio.js";
@@ -100,6 +101,7 @@ export async function runVerticalFloor({
   el.dataset.kind = "floor";
   el.dataset.reducedMotion = String(matchMedia("(prefers-reduced-motion: reduce)").matches || config.reduceShake);
   root.append(el);
+  installPhraseWrap(root);
 
   let pendingRep = null;
   let feverBgmKey = null; // フィーバー中はプリクラの曲に替える。替える前の曲を覚えて、終わったら戻す
