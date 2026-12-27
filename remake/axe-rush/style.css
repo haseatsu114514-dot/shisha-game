@@ -1,6 +1,9 @@
 @import url("title.css");
 @import url("review.css");
 
+@property --zoom-to { syntax: "<length>"; inherits: false; initial-value: 1px; }
+@property --zoom-from { syntax: "<length>"; inherits: false; initial-value: 1px; }
+
 #stage:has(.axe-rush) {
   overflow: clip;
 }
@@ -556,7 +559,10 @@
     --cast: min(44cqh, 38 * var(--ax));
     /* Keep the room and canvases at their wide-shot size. Only their transforms
        animate, so zooming never needs a full layout and repaint per frame. */
-    --zoom: tan(atan2(var(--target), var(--wide-size)));
+    /* px に確定してから割る（look-vertical-continue.css の --page-w と同じ。混ざったままだと的の大きさを誤る Safari がある） */
+    --zoom-to: var(--target);
+    --zoom-from: var(--wide-size);
+    --zoom: tan(atan2(var(--zoom-to), var(--zoom-from)));
     --pan: calc(var(--ceiling) - var(--wide-top) + (var(--target) - var(--wide-size)) / 2);
     display: grid;
     grid-template-rows: var(--wide-top) var(--wide-size) 1fr var(--foot);

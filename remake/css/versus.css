@@ -6,7 +6,9 @@
 /* 単体ページは1画面で完結する。遊んでいる指で引っ張って更新・ページ送りが起きないようにする。 */
 html, body { overscroll-behavior: none; }
 /* 本編の縦画面を基準にフルとXの2面だけを使う。バーの高さや工程ごとに中身を押し縮めない。
-   幅390未満は同じ座標系で全体を等倍比縮小する。ダイアログの当たり判定はブラウザに任せる。 */
+   幅390未満は同じ座標系で全体を等倍比縮小する。ダイアログの当たり判定はブラウザに任せる。
+   --sv-width は px に確定させる（look-vertical-continue.css の --page-w と同じ理由。混ざったままだと --sv-scale を誤る Safari がある）。 */
+@property --sv-width { syntax: "<length>"; inherits: true; initial-value: 390px; }
 :root[data-vs-size] {
   --sv-height: min(100dvh, var(--sv-visible, 100dvh));
   --sv-ratio: 390 / 844;
