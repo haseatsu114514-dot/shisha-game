@@ -1,0 +1,122 @@
+[
+  {
+    "id": "dr_charcoal",
+    "face": "01-heat",
+    "path": "dr_charcoal/01-heat.png",
+    "sha256": "f508a51e6409581f5aa24804e6f9d3edd7df974055facc1b428e5ae8b48136ba"
+  },
+  {
+    "id": "dr_charcoal",
+    "face": "02-steam",
+    "path": "dr_charcoal/02-steam.png",
+    "sha256": "8d0afca39f674a2b2f9726b4bc60bbfc667ad47398bbf1af1b89eee2a7e96291"
+  },
+  {
+    "id": "dr_charcoal",
+    "face": "03-pull",
+    "path": "dr_charcoal/03-pull.png",
+    "sha256": "991bac9be37e7668679c8541619702af45691d1df16a3e89ae843cf3758b8014"
+  },
+  {
+    "id": "dr_charcoal",
+    "face": "04-exhale",
+    "path": "dr_charcoal/04-exhale.png",
+    "sha256": "faf613ea5dd698d36f05e6b7a98658f386c283bf04d296ef61a0cbf73f8bf86b"
+  },
+  {
+    "id": "naru",
+    "face": "01-heat",
+    "path": "naru/01-heat.png",
+    "sha256": "b7878401518f409b3220c4e52250d157e808e5f3b13c557878d82236e9c476e5"
+  },
+  {
+    "id": "naru",
+    "face": "02-steam",
+    "path": "naru/02-steam.png",
+    "sha256": "68d585516951cf3f731bcc5f9cf5de89558e468ca15485af855685d057a2a9e9"
+  },
+  {
+    "id": "naru",
+    "face": "03-pull",
+    "path": "naru/03-pull.png",
+    "sha256": "7b9e53841df970749903ed69b116a3b7cb33b3228b6255349cc21d63ce7d0a39"
+  },
+  {
+    "id": "naru",
+    "face": "04-exhale",
+    "path": "naru/04-exhale.png",
+    "sha256": "cd089f3d373e3e565f43311a33a4d1115598a2d1b62c76c4b6d5cd1b3c188af1"
+  },
+  {
+    "id": "minto",
+    "face": "01-heat",
+    "path": "minto/01-heat.png",
+    "sha256": "b2af72d16ab96c14b47855caf64b3449d5a4f08e1afaae4f375f60b75ea52325"
+  },
+  {
+    "id": "minto",
+    "face": "02-steam",
+    "path": "minto/02-steam.png",
+    "sha256": "73d6c1b0efe3a1978976d6337bcb46d480d62d3f595a935fb5f6452ff3a11404"
+  },
+  {
+    "id": "minto",
+    "face": "03-pull",
+    "path": "minto/03-pull.png",
+    "sha256": "7dba02bd78ab7105a8d460517993dc7b58529dcc29691911c300cf6c49606792"
+  },
+  {
+    "id": "minto",
+    "face": "04-exhale",
+    "path": "minto/04-exhale.png",
+    "sha256": "5bc9b88c2943be5d7ba32fb651b2b1c2d09f4877e4a116d4d9d8b6a185fce17c"
+  },
+  {
+    "id": "adam",
+    "face": "01-heat",
+    "path": "adam/01-heat.png",
+    "sha256": "f374077c8fa87da7409303742c908c6053f02934359962651bd90585a5e987c4"
+  },
+  {
+    "id": "adam",
+    "face": "02-steam",
+    "path": "adam/02-steam.png",
+    "sha256": "8dc0cb2befaee0d9131089956d6f5a6860752cf92118080e4708c400a9dd19cd"
+  },
+  {
+    "id": "adam",
+    "face": "03-pull",
+    "path": "adam/03-pull.png",
+    "sha256": "521f3bd2fba5be6e52d1fdadf1bad4b36b46d2ec8472bfabb2e32d34845d2552"
+  },
+  {
+    "id": "adam",
+    "face": "04-exhale",
+    "path": "adam/04-exhale.png",
+    "sha256": "b1a8c1657e2fe1d7716f268d8717bead89e7874c1384debc7b177b7fe52a05ea"
+  },
+  {
+    "id": "ageha",
+    "face": "01-heat",
+    "path": "ageha/01-heat.png",
+    "sha256": "2cc9473467570ef5c3cc9bcfccdafe713ce8fd1bf0eb0c2a5a04bffc30a443f3"
+  },
+  {
+    "id": "ageha",
+    "face": "02-steam",
+    "path": "ageha/02-steam.png",
+    "sha256": "5b01886f1148dc350616bf57356794ddcb881b9c602a10f4615a38ddbf246368"
+  },
+  {
+    "id": "ageha",
+    "face": "03-pull",
+    "path": "ageha/03-pull.png",
+    "sha256": "bf4c671ef1ad977b84b8bc37195e8aed8f83fe3b638a93413021d6a1b34b376c"
+  },
+  {
+    "id": "ageha",
+    "face": "04-exhale",
+    "path": "ageha/04-exhale.png",
+    "sha256": "27a8802b8e4c07b38342009650b70869748dd2a85a856801a3ea3ce73d3506b0"
+  }
+]

@@ -82,7 +82,7 @@
 [data-side="1"] .vd-art img { --at-x: 56%; }
 .vd-player[aria-pressed="false"] .vd-art { filter: saturate(.83) brightness(.9); }
 @media (prefers-reduced-motion: no-preference) {
-  .vd-art.is-new img { animation: vd-in .2s cubic-bezier(.17,.86,.37,1.17); }
+  .vd-art.is-new img { animation: var(--sv-breath,none), vd-in .2s cubic-bezier(.17,.86,.37,1.17); }
   [data-side="1"] .vd-art.is-new img { --from: 13%; }
   @keyframes vd-in { from { translate: var(--from,-13%) 1%; } }
 }

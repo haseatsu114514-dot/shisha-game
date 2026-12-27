@@ -1151,7 +1151,7 @@ html, body { overscroll-behavior: none; }
   .sv-rush { animation: boss-dim .5s step-end both; }
   .sv-rush::before { animation: boss-ray .4s .5s ease-out both; }
   .sv-tape { animation: boss-tape-in .34s .6s cubic-bezier(.1,.9,.2,1) both; }
-  .sv-stage .sv-boss { animation: boss-land .3s .5s cubic-bezier(.12,.86,.25,1) both; }
+  .sv-stage .sv-boss { animation: var(--sv-breath,none), boss-land .3s .5s cubic-bezier(.12,.86,.25,1) both; }
   .sv-floor { animation: boss-floor .24s .5s cubic-bezier(.1,.9,.2,1) both; }
   .sv-name > img { animation: boss-late .3s .9s both; }
   .sv-name i { animation: boss-stamp .2s calc(.6s + var(--i) * .065s) cubic-bezier(.2,.8,.3,1.25) both; }
@@ -1866,7 +1866,7 @@ html, body { overscroll-behavior: none; }
     animation: sv-shutter .28s var(--beat) cubic-bezier(.48,.08,.27,1) backwards;
   }
   .sv-rival:enabled .sv-label { animation: sv-name-in .145s calc(var(--beat) + .11s) ease-out backwards; }
-  .sv-rival:enabled .sv-portrait { animation: sv-face-in .29s var(--beat) ease-out backwards; }
+  .sv-rival:enabled .sv-portrait { animation: var(--sv-breath,none), sv-face-in .29s var(--beat) ease-out backwards; }
   .sv-rival[aria-pressed="true"]::before { animation: sv-flag .15s ease-out; }
   .sv-cleared.latest { animation: sv-ink .22s .18s ease-out backwards; }
   /* 4店が揃ったら最後の印 → 暗転 → 博士。待ち時間に半透明の札や当たり判定を残さない。 */

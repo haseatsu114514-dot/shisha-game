@@ -280,8 +280,30 @@
 }
 #versus .sv-dr-views button[aria-pressed="false"] { background: #322e37; }
 
+/* 会話の立ち絵は本編の呼吸がすでに付いている。入退場は残して呼吸だけを止める。 */
+body.reduce-shake .vs-story .vt-actor { --vt-actor-breath: none; }
+@media (prefers-reduced-motion: reduce) {
+  .vs-story .vt-actor { --vt-actor-breath: none; }
+}
+
 /* 動かすのは絵と字のみ。入力受付と既存の音の時刻は変えない。 */
 @media (prefers-reduced-motion: no-preference) {
+  /* 本編と同じ呼吸を一番目に加算。二番目の入場、鏡映、選択時の拡大は元のまま。 */
+  @supports (animation-composition: add) {
+    body:not(.reduce-shake) :is(.sv-sides img, .sv-rival:enabled .sv-portrait, .sv-final .sv-portrait,
+      .sv-stage .sv-boss, .vd-art img, .sv-dr-face .sv-cast, .sv-cuts img, .sv-winner > img, .sv-ensemble img) {
+      --sv-breath: var(--vt-breath-name) var(--vt-breath-dur) ease-in-out var(--sv-phase,0s) infinite;
+      animation-composition: add, replace;
+    }
+  }
+  :where(.sv-sides img, .sv-final .sv-portrait, .vd-art img, .sv-dr-face .sv-cast, .sv-winner > img) {
+    animation: var(--sv-breath,none);
+  }
+  .sv-sides span:nth-child(2), .sv-rival:nth-child(2), .sv-ensemble img:nth-child(2) { --sv-phase: -1s; }
+  .sv-sides span:nth-child(3), .sv-rival:nth-child(3), .sv-ensemble img:nth-child(3) { --sv-phase: -2.3s; }
+  .sv-sides span:nth-child(4), .sv-rival:nth-child(4), .sv-ensemble img:nth-child(4) { --sv-phase: -3.1s; }
+  .vd-player[data-side="1"], .sv-dr-player[data-seat="1"], .sv-cuts > div + div { --sv-phase: -1.6s; }
+  .sv-stage .sv-boss { --sv-phase: .8s; }
   body:not(.reduce-shake) .sv-play[data-poster="table"] .sv-title-mark {
     animation: sv-strike-logo .65s linear both;
   }
@@ -291,7 +313,7 @@
   .sv-play .sv-sides span:nth-child(even) { --sv-side: 42%; }
   .sv-play .sv-sides span:nth-child(n+3) { animation-delay: .065s; }
   body:not(.reduce-shake) .sv-rival[aria-pressed="true"] .sv-cast {
-    animation: sv-step-in .25s ease-out;
+    animation: var(--sv-breath,none), sv-step-in .25s ease-out;
   }
   .sv-rival[aria-pressed="true"] .sv-label b { animation: sv-sign .18s ease-out; }
   body:not(.reduce-shake) .vd-splash .vd-versus em {
@@ -314,7 +336,7 @@
   .sv-duel-result:not(.is-fast) h1.is-loss { animation: sv-fall .5s ease-out both; }
   .sv-duel-result:not(.is-fast) h1.is-draw { animation: sv-sign .24s ease-out both; }
   body:not(.reduce-shake) .sv-duel-result:not(.is-fast) .is-winner .sv-dr-reaction {
-    animation: sv-step-in .35s ease-out;
+    animation: var(--sv-breath,none), sv-step-in .35s ease-out;
   }
 }
 @keyframes sv-strike-logo {

@@ -579,7 +579,7 @@
   .sv-known, .sv-burst { display: block; }
   .sv-promo[data-hold] :is(.sv-frame, .sv-caption), .sv-promo[data-hold] :is(.sv-frame, .sv-caption) * { animation-play-state: paused; }
   .sv-frame { animation: sv-page .19s ease-out; }
-  .sv-ensemble img { animation: sv-develop .45s ease-out both; }
+  .sv-ensemble img { animation: var(--sv-breath,none), sv-develop .45s ease-out both; }
   .sv-caption p { animation: sv-dialogue .4s var(--lead) ease-out both; }
   .sv-caption h2 { animation: sv-dialogue .4s var(--title) ease-out both; }
   .sv-reel-tag { animation: sv-dialogue .4s 2.3s ease-out both; }

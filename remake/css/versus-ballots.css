@@ -408,7 +408,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .sv-verdict[data-perfect]::before { animation: sv-rays 40s linear infinite; }
   [data-perfect] .sv-cuts > div:first-child { animation: sv-takeover .3s .42s cubic-bezier(.6,0,.2,1) both; }
-  [data-perfect] .sv-cuts > div:first-child img { --entry: -46%; animation-duration: .7s; }
+  [data-perfect] .sv-cuts > div:first-child img { --entry: -46%; --cut-in: .7s; }
   [data-perfect] .sv-call strong { animation: none; }
   /* 判の落ちる間隔は versus/vote.js の STAMP（音）と同じ。 */
   [data-perfect] .sv-call strong b { animation: sv-perfect-stamp .2s calc(.5s + var(--i) * .17s) ease-in both; }
@@ -441,7 +441,7 @@
   .sv-ballots .ballot-comment:not(.pending) .ballot-glass { animation: vt-ballot-rise .24s ease-out; }
   .sv-slip { animation: sv-cast .32s cubic-bezier(.14,.78,.3,1) both; }
   .sv-verdict { animation: sv-split .19s ease-out both; }
-  .sv-cuts img { animation: sv-face-in .38s ease-out both; }
+  .sv-cuts img { animation: var(--sv-breath,none), sv-cut-in var(--cut-in,.38s) ease-out backwards; }
   .sv-cuts > div + div img { --entry: 30%; }
   /* 判が落ちる瞬間、勝者側の絵だけひと筋光る。決選前は両者とも光らせない。 */
   [data-side="player"] .sv-cuts > div:first-child::after,
@@ -463,7 +463,7 @@
 }
 @keyframes sv-won-point { 40% { transform: translateY(-.7cqw) scale(1.045); } }
 @keyframes sv-split { from { clip-path: polygon(0 56%,100% 41%,100% 41%,0 56%); } to { clip-path: polygon(0 0,100% 0,100% 100%,0 100%); } }
-@keyframes sv-face-in { from { translate: var(--entry); } }
+@keyframes sv-cut-in { from { translate: var(--entry); } }
 @keyframes sv-cut-shine { from { translate: -90%; } to { translate: 90%; } }
 @keyframes sv-takeover { from { clip-path: polygon(0 0, 57% 0, 40% 100%, 0 100%); } to { clip-path: polygon(0 0, 125% 0, 108% 100%, 0 100%); } }
 @keyframes sv-perfect-stamp { from { scale: 1.34; translate: 0 -.18em; opacity: 0; } 55% { opacity: 1; } to { scale: 1; } }

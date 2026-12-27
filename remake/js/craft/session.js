@@ -307,7 +307,7 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
     root.craftRank = bench.rankHud.state;
     const query = globalThis.location?.search;
     if (!cs.preview) {
-      b.music = music ?? createRankMusic();
+      b.music = music ?? createRankMusic(cs.rankModel?.musicBand);
       b.releaseMusic = releaseMusic ?? mountCraftMusic(b.music);
     }
     b.rankCue = createCraftRankCue(query && new URLSearchParams(query).get("rankVoice"));

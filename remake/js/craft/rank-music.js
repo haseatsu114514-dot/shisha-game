@@ -118,12 +118,14 @@ function afterHoursPickup(track) {
   return pre;
 }
 
-export function createRankMusic() {
+const standardBand = grade => grade === "SS" || grade === "SSS" ? 2 : grade === "A" || grade === "S" ? 1 : 0;
+
+export function createRankMusic(bandOf = standardBand) {
   let target = 0,
     syncBand = null;
   return {
     setGrade(grade) {
-      const next = grade === "SS" || grade === "SSS" ? 2 : grade === "A" || grade === "S" ? 1 : 0;
+      const next = bandOf(grade);
       if (next === target) return;
       target = next;
       syncBand?.();
