@@ -26,14 +26,24 @@
   width: .48em;
   background: linear-gradient(90deg,var(--sv-ember) 22%,transparent 22% 38%,var(--sv-brass) 38%);
 }
-.sv-tally b, .sv-stage .sv-no :is(b,small), .sv-alias small, .sv-free i {
+.sv-tally b, .sv-stage .sv-no :is(b,small), .sv-alias small {
   font-family: var(--sv-score-face);
   letter-spacing: .02em;
 }
 .sv-tally b { font-size: 8.3cqw; line-height: .86; }
 .sv-stage .sv-no b { font-size: 12cqw; }
 .sv-alias small { font-size: 5.5cqw; letter-spacing: .09em; }
-.sv-free i { font-size: 1.32em; }
+#versus .sv-start:has(small) {
+  font-size: min(4.65cqw,3.5cqh);
+  letter-spacing: -.025em;
+}
+#versus .sv-start small {
+  font-size: max(11px,3.3cqw);
+  margin-left: .45em;
+  padding: .1em .38em;
+  background: var(--sv-coal);
+  color: var(--sv-edge);
+}
 .sv-rival .sv-label b { letter-spacing: -.04em; }
 .sv-rival .sv-label small {
   font: italic 900 max(var(--judge-min),3.95cqw)/1.12 var(--sv-score-face);
@@ -56,7 +66,7 @@
 .sv-rival:enabled .sv-face { inset: 0; }
 .sv-rival:enabled .sv-cast {
   --head: min(69cqw, var(--room) * .87);
-  --at-y: calc(var(--room) * .49);
+  --at-y: calc(var(--room) * .43);
 }
 .sv-rival[aria-pressed="true"] .sv-cast {
   --head: min(82cqw, var(--room) * .97);
@@ -298,7 +308,8 @@
     animation: sv-sign .18s .14s ease-out backwards;
   }
   body:not(.reduce-shake) .sv-duel-result:not(.is-fast) h1.is-win {
-    animation: sv-clash .5s linear both;
+    --sv-impact: 1.13;
+    animation: sv-clash .5s linear backwards;
   }
   .sv-duel-result:not(.is-fast) h1.is-loss { animation: sv-fall .5s ease-out both; }
   .sv-duel-result:not(.is-fast) h1.is-draw { animation: sv-sign .24s ease-out both; }
@@ -319,7 +330,7 @@
 @keyframes sv-sign { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(-30%); } }
 @keyframes sv-slash { from { scale: .1 1; } 37% { scale: 1.32 1; } }
 @keyframes sv-clash {
-  0% { scale: 1.85; opacity: 0; }
+  0% { scale: var(--sv-impact,1.85); opacity: 0; }
   25% { scale: .94; opacity: 1; }
   38% { scale: .94; }
   52% { scale: 1.08; }
@@ -527,10 +538,147 @@
 .sv-result .sv-report li b { color: #853621; }
 .sv-result .sv-report li b small { color: #644a43; }
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.reduce-shake) .sv-result[data-result="win"] .sv-winner h1 { animation: sv-clash .45s .07s linear backwards; }
+  body:not(.reduce-shake) .sv-result[data-result="win"] .sv-winner h1 {
+    --sv-impact: 1.2;
+    animation: sv-clash .45s .07s linear backwards;
+  }
   .sv-result[data-result="lose"] .sv-winner h1 { animation: sv-fall .38s ease-out; }
   body:not(.reduce-shake) .sv-result .sv-exp[data-up="true"] span b {
     display: inline-block;
     animation: sv-accent .28s .68s ease-out;
   }
+}
+
+/* 勝者だけに贈る月桂冠。手前は磨いた金、裏打ちは炭の赤。 */
+.sv-gilt {
+  --spark-at: .36s;
+  display: inline-block;
+  position: relative;
+  isolation: isolate;
+  white-space: nowrap;
+  line-height: 1.13;
+  letter-spacing: -.04em;
+  pointer-events: none;
+}
+.sv-gilt > b {
+  display: inline-block;
+  position: relative;
+  color: #ffdc55;
+  font: inherit;
+  paint-order: stroke fill;
+  -webkit-text-stroke: .145em #260f20;
+  text-shadow: .025em .06em #ad2312, .05em .12em #3d1320;
+}
+.sv-gilt > b::after {
+  content: attr(data-char);
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  text-shadow: none;
+  -webkit-text-stroke: 0;
+  background:
+    linear-gradient(110deg,transparent 40%,#fff 49% 51%,transparent 60%) 0 0 / 360% 100%,
+    linear-gradient(#fff 7%,#fff8ad 19%,#ffcf3f 44%,#fff8a8 48%,#ce670e 49%,#ffb91e 61%,#ffe163 80%,#fff6b9 93%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.sv-gilt::before, .sv-gilt::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 43% -.6em -8%;
+  background: linear-gradient(#300f1f 0 6%,#fff59f 6% 11%,#a34a0a 11% 15%,#49111d 15% 84%,#ffb52f 84% 91%,#240f1f 91%);
+  clip-path: polygon(0 0,100% 0,93% 50%,100% 100%,0 100%,7% 50%);
+}
+.sv-gilt::after {
+  z-index: -1;
+  inset: 50% -.39em -2%;
+  background: linear-gradient(90deg,#80171d,#e61718 15%,#710f20 32% 68%,#e61718 85%,#80171d);
+}
+.sv-wreath, .sv-glint { position: absolute; inset: 0; }
+.sv-wreath { z-index: -1; }
+.sv-wreath::before, .sv-wreath::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: .76em;
+  height: 1.46em;
+  inset: auto auto -.08em -.65em;
+  background: url("../img/ui/versus/laurel.svg") center / contain no-repeat;
+}
+.sv-wreath::after { left: auto; right: -.68em; scale: -1 1; }
+.sv-gilt.is-grand .sv-wreath::before, .sv-gilt.is-grand .sv-wreath::after { height: 1.62em; width: .86em; }
+.sv-glint::before, .sv-glint::after, .sv-glint i {
+  content: "";
+  position: absolute;
+  width: .38em;
+  height: .5em;
+  top: -.21em;
+  left: -.12em;
+  clip-path: polygon(50% 0,59% 38%,100% 50%,59% 59%,50% 100%,41% 59%,0 50%,41% 38%);
+  background: radial-gradient(#fff 20%,#fff9b2 52%,#ffae11);
+}
+.sv-glint::after { left: auto; right: -.32em; top: .72em; }
+.sv-gilt.is-grand .sv-glint {
+  top: -.59em;
+  background: url("../img/ui/versus/victory-crown.svg") center top / 3.4em auto no-repeat;
+}
+.sv-gilt.is-grand .sv-glint::before { top: .38em; }
+.sv-gilt.is-grand .sv-glint::after { top: 1.31em; }
+.sv-glint i { display: none; }
+
+/* 判を置く幅は両端の票数、スチルの額、講評の投票欄を避けて場面別に決める。 */
+.sv-verdict[data-side="player"]:not([data-perfect]) {
+  background: repeating-conic-gradient(at 46% 40%,#fff2 0 2deg,transparent 2deg 11deg),
+    radial-gradient(ellipse at 46% 42%,#efaf34,#972b19 48%,#200f1c 83%);
+}
+.sv-verdict[data-side="player"] .sv-call strong { padding-right: 0; }
+.sv-verdict[data-perfect] .sv-call strong { font-size: min(17cqw,11.2cqh); }
+.sv-verdict[data-perfect] .sv-gilt { --spark-at: 1.28s; }
+.sv-result[data-result="win"] .sv-winner h1 { bottom: 11%; right: 16%; font-size: min(18cqw,21cqh); }
+.sv-result[data-result="win"].sv-perfect .sv-winner h1 { font-size: min(12.1cqw,16.5cqh); right: 11%; }
+.sv-result[data-result="win"].sv-all-clear .sv-winner h1 { font-size: min(10.5cqw,14cqh); right: 9%; }
+.sv-result[data-result="win"] .sv-winner h1 small { margin-bottom: 5.2cqw; }
+.sv-result[data-result="win"].sv-all-clear .sv-winner h1 small { margin-bottom: 7.8cqw; }
+.sv-duel-result h1.is-win { bottom: 9%; font-size: min(13.5cqw,7.6cqh); }
+.sv-duel-result h1.is-win:has(.is-grand) { font-size: min(10cqw,6.25cqh); }
+.sv-duel-result:has(.sv-gilt.is-grand) .sv-dr-player.is-winner .sv-dr-face {
+  background: radial-gradient(ellipse at 45% 41%,#fffce9,transparent 73%),
+    repeating-conic-gradient(at 45% 41%,#ffc53f 0 7deg,#f89013 7deg 14deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .sv-verdict[data-perfect] .sv-gilt::before,
+  body:not(.reduce-shake) .sv-verdict[data-perfect] .sv-gilt::after {
+    animation: sv-laurel .28s .54s backwards;
+  }
+  body:not(.reduce-shake) :is(.sv-verdict,.sv-result,.sv-duel-result:not(.is-fast)) .sv-wreath {
+    animation: sv-laurel .39s var(--spark-at) cubic-bezier(.18,.68,.26,1.23) backwards;
+  }
+  body:not(.reduce-shake) :is(.sv-verdict,.sv-result,.sv-duel-result:not(.is-fast)) .sv-glint {
+    animation: sv-laurel .3s calc(var(--spark-at) + .16s) ease-out backwards;
+  }
+  body:not(.reduce-shake) :is(.sv-verdict,.sv-result,.sv-duel-result:not(.is-fast)) .sv-gilt > b::after {
+    animation: sv-shine .44s calc(var(--spark-at) + var(--i) * .09s) linear;
+  }
+  body:not(.reduce-shake) :is(.sv-verdict,.sv-result,.sv-duel-result:not(.is-fast)) .sv-glint i {
+    display: block;
+    top: 30%;
+    left: 48%;
+    rotate: var(--angle);
+    animation: sv-flare .63s calc(var(--spark-at) + .23s) ease-out both;
+  }
+  .sv-glint i:nth-child(odd) { --reach: -1.85em; }
+  .sv-gilt.is-grand .sv-glint i { --reach: -2.8em; }
+  .sv-gilt.is-grand .sv-glint i:nth-child(odd) { --reach: -3.4em; }
+}
+@keyframes sv-laurel {
+  from { opacity: 0; scale: .45 .8; }
+  67% { opacity: 1; scale: 1.04 1; }
+}
+@keyframes sv-shine { from { background-position: 100% 0,0 0; } }
+@keyframes sv-flare {
+  from { transform: translateY(-.3em) scale(.1); opacity: 0; }
+  30% { opacity: 1; }
+  42% { transform: translateY(calc(var(--reach,-1.4em) * .72)) scale(.85); }
+  to { transform: translateY(var(--reach,-1.4em)) scale(.2); opacity: 0; }
 }

@@ -126,14 +126,14 @@ export const pullView = {
     const pic = el("div.vtc-pull-art", [el("div.vtc-pull-sky", { "aria-hidden": "true" })]);
     let unmountMouthpiece;
     if (cs?.craftPortrait) {
-      pic.append(el("div.vd-pull-player", [cs.craftPortrait.cloneNode(false)]));
+      pic.append(cs.makerPoses?.pull() ?? el("div.vd-pull-player", [cs.craftPortrait.cloneNode(false)]));
     } else {
       pic.append(portrait("hold", "craft-pull-hajime"), portrait("rest", "craft-pull-hajime-exhale"));
       unmountMouthpiece = mountMouthpiece(pic, equippedSkin(state, "mouthpiece"), equippedHandleSkin(state));
     }
     const smoke = el("div.vtc-pull-smoke");
     pic.append(smoke);
-    if (cs?.craftPortrait) cs.duelTools?.decorate(pic.querySelector(".vd-pull-player"), "pull");
+    if (cs?.makerPoses) Object.assign(smoke.style, cs.makerPoses.mouth);
     const bands = el("div.vtc-pull-bands", { html: meterHtml(undefined, false) });
     bands.firstElementChild?.setAttribute("viewBox", DIAL_BOX);
     const pointer = el("div.vtc-pull-pointer", { "aria-hidden": "true", html: DIAL_HAND });

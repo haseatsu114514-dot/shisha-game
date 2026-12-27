@@ -60,7 +60,7 @@
 .sv-ballots[data-pick="rival"] .ballot-hero { --light: #ff588b88; }
 .sv-ballots .ballot-bust { --ballot-face: min(31cqw, 30cqh); --ballot-eye-y: 40%; }
 
-/* 一台勝負だけ、一人一票の金貨を手元から得票欄へ飛ばす。 */
+/* 対戦の開票時だけ、一人一票の金貨を手元から得票欄へ飛ばす。 */
 .sv-ballots .ballot-purse { top: calc(9 * var(--u) + env(safe-area-inset-top)); }
 .sv-ballots .ballot-tank {
   width: 9.6cqw;

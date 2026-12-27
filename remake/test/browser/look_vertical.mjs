@@ -7258,7 +7258,9 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assertAligned(invited, "invited");
     await page.locator(".sv-free").tap();
     await page.locator(".vd-menu").waitFor({ timeout: 30000 });
-    await page.locator(".vd-menu .vd-clear").tap();
+    await page.locator(".vd-menu .vd-settings").tap();
+    await page.locator(".vd-options .vd-clear").tap();
+    await page.locator(".vd-options .vd-options-close").tap();
     await page.locator(".vd-menu .sv-back").tap();
     await page.locator(".sv-free").waitFor();
     const consumed = await measure();

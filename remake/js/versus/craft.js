@@ -12,6 +12,7 @@ import { DRAW_LEVELS, onDrawScale } from "../core/judge-preferences.js";
 import { markGenreTabs } from "./judges.js";
 import { MIX_LIMIT, ONE_PAN } from "./rules.js";
 import { versusRank } from "./rank.js";
+import { makerPoses } from "./duel-poses.js";
 import { mindPortraits } from "./duel-portraits.js";
 import { createOpponent } from "./opponent.js";
 import { createPartCall } from "./part-call.js";
@@ -194,15 +195,16 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
   if (avatar) {
     cs.duelTools = avatar.tools;
     cs.introPortrait = avatar.intro;
-    // はじめだけはトング・ホース・吐煙の専用差分を使う。他の選手は登場時の原画から各工程に切り出す。
+    // 対戦の立ち絵は選んだ選手に合わせる。はじめは本編と同じ絵。
     if (avatar.id && avatar.id !== "hajime") {
+      cs.makerPoses = makerPoses(avatar);
       cs.craftPortrait = avatar.intro;
       cs.craftPortrait.dataset.character = avatar.id;
     }
     cs.lessonCoach.mixLabel = avatar.mixLabel;
     cs.lessonCoach.name = avatar.name;
     cs.lessonCoach.face = avatar.face;
-    cs.mindPortraits = () => mindPortraits(avatar.id, avatar.face, cs.craftPortrait?.steam);
+    cs.mindPortraits = () => mindPortraits(avatar.id, avatar.face, cs.makerPoses);
   }
   // 縦の作業台（looks/vertical/craft.js）が、上段とパートの見出しとして差し込む。
   const roomEnded = duelOpponent?.roomEnded;

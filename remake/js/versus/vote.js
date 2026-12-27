@@ -1,8 +1,9 @@
-// 一台勝負の投票札と最後のカットイン。確定した票を読み、決選の勝者はルーレットまで伏せる。
+// ストーリーモードの投票札と最後のカットイン。確定した票を読み、決選の勝者はルーレットまで伏せる。
 import { el } from "../core/util.js";
 import { SE } from "../core/audio.js";
 import { castArt } from "./cast.js";
 import { expressionArt } from "./duel-portraits.js";
+import { victoryMark } from "./victory-mark.js";
 
 // 勝利の表情はフリー対戦と共通。立ち絵が届かない場合は従来の紹介絵に戻す。
 export function victoryPortrait(fallback) {
@@ -84,8 +85,7 @@ export function voteBroadcast(rival, match) {
           el("div.sv-cuts", { "aria-hidden": "true" }, cuts),
           perfect && el("div.sv-confetti", { "aria-hidden": "true" }, CONFETTI.map(style => el("i", { style }))),
           el("div.sv-call", [
-            perfect ? el("strong", { role: "img", "aria-label": headline }, [...headline].map((char, i) => el("b", { style: { "--i": i } }, char)))
-              : el("strong", headline),
+            el("strong", side === "player" ? victoryMark(headline) : headline),
             el("div.sv-vote-total", [
               tally("hajime", playerVotes), el("i", { "aria-hidden": "true" }), tally(rival.id, rivalVotes),
               held > 0 && el("small.sv-vote-hold", "見送り " + held + "票"),

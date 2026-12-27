@@ -10,6 +10,7 @@ import { characterCrest, graphicIntro } from "../vn/intro-graphic.js";
 import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { judgesButton } from "./judges-button.js";
 import { castArt } from "./cast.js";
+import { victoryMark } from "./victory-mark.js";
 import { FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, level, levelGain,
   nextOpponent, completeMatch, lossCount, SSS_SCORE } from "./rules.js";
 import { VS_OFFICIAL_X_URL } from "./links.js";
@@ -125,7 +126,7 @@ if (officialX) officialX.href = VS_OFFICIAL_X_URL;
 let invite = /^#room=([a-z0-9]{6})$/i.exec(location.hash)?.[1];
 const friends = !!invite || new URLSearchParams(location.search).get("friends") === "1";
 const free = el("button.sv-free", { type: "button", dataset: invite ? { invite: "1" } : {} }, [
-  el("i", { "aria-hidden": friends ? "true" : null, text: friends ? "VS" : "CPU" }), el("span", invite ? "招待を開く" : "対戦モード"),
+  el("span", invite ? "招待を開く" : "対戦モード"),
 ]);
 title.after(free);
 free.onclick = async () => {
@@ -163,13 +164,13 @@ function resumeLabel() {
   const clear = progress.defeated.includes(FINAL.id);
   const interrupted = progress.challenger && nextOpponent(progress);
   const resume = interrupted || progress.xp || progress.elapsedMs;
-  const label = clear ? "記念カードを見る" : resume ? "つづきから" : "店主に挑戦";
   const start = title.querySelector(".sv-start");
-  start.textContent = label;
-  if (!clear && !resume) start.append(el("small", "解説付き"));
-  if (!clear && resume) {
+  start.textContent = "ストーリーモード";
+  if (clear) {
+    start.append(el("small", "記念カード"));
+  } else if (resume) {
     const name = interrupted?.id === FINAL.id ? "博士" : interrupted?.name;
-    const note = name ? name + "戦の前" : progress.xp ? "撃破 " + progress.defeated.length + " / " + RIVALS.length : "相手選び";
+    const note = name ? name + "戦の前" : "つづき";
     start.append(el("small", note));
   }
   title.setAttribute("aria-label", "水煙VS（シーシャバーサス）　" + title.querySelector(".sv-catch").textContent + "　" + start.textContent);
@@ -679,7 +680,7 @@ function result(rival, match, prev, saved, game, still) {
         : won ? game.victoryPortrait(el("img", { src: art(winner).portrait, alt: "" })) : castArt(rival.id),
       el("span.sv-shop", [el("img", { src: characterCrest(rival.id), alt: "" }), rival.shop]),
       el("h1", [match.runoff ? el("small", "決選ルーレット") : clear && match.perfect && el("small", "完全勝利"),
-        clear ? "全員撃破！" : match.perfect ? "完全勝利" : won ? "勝利" : "敗北"]),
+        won ? victoryMark(clear ? "全員撃破！" : match.perfect ? "完全勝利" : "勝利") : "敗北"]),
     ]),
     scorePanel(rival, match, game, reviewing, voice),
     won && rival.reward && el("div.sv-prize", [

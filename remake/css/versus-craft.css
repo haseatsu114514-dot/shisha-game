@@ -1610,3 +1610,43 @@
   border-color: #fff3ba;
   color: #341046;
 }
+
+/* 炭焼き・吸い出し・吐煙の原画を1コマずつ切り出す。 */
+.vd-pose {
+  position: absolute;
+  overflow: hidden;
+  top: 0;
+  width: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.vd-pose > img { display: block; width: 300%; max-width: none; height: auto; }
+.vd-pose-pull > img { transform: translateX(calc(-100% / 3)); }
+.exhaling .vd-pose-pull > img { transform: translateX(calc(-200% / 3)); }
+/* 左を向く絵では煙だけを吐き出し口で反転する。龍の煙は口元が中央。 */
+.vd-breath + .vtc-pull-smoke canvas:not(.dragon) {
+  transform-origin: 34% 62%;
+  transform: scaleX(-1);
+}
+/* 濃い煙は唇の先から広げ、頬から目にかかる側だけを斜めに薄くする。 */
+.vtc[data-step="pull"] .vd-breath + .vtc-pull-smoke[data-full-plume] canvas {
+  mask-image: linear-gradient(90deg, transparent 33%, black 36%, black 53%, transparent 60%),
+              linear-gradient(151deg, transparent 47%, black 50%);
+  mask-composite: intersect;
+}
+/* 星盤の集中顔を、そのまま無心時の心境欄にも寄せる。 */
+.vtc[data-step="dodge"] :is(.vd-steam-player,.sv-dodge-face) img.vd-calm {
+  position: absolute;
+  width: calc(.79 * var(--dial-size));
+  left: 50%;
+  top: 34%;
+  height: auto;
+  max-width: none;
+  mask-image: none;
+  transform: translate(calc(-1 * var(--eye-x)),calc(-1 * var(--eye-y)));
+}
+.vtc[data-step="dodge"] .sv-dodge-face .vd-mood.vd-calm {
+  width: 200cqh;
+  left: 48%;
+  top: 36%;
+}

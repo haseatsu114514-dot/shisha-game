@@ -6,18 +6,18 @@
   <meta name="theme-color" content="#19151a">
   <meta name="suien-build" content="dev" data-built="">
   <title>水煙VS（シーシャバーサス）</title>
-  <meta name="description" content="シーシャ屋の店主4人と一台勝負。常連のひとことを頼りに、あの店の味を持ち込もう。">
+  <meta name="description" content="シーシャ屋の店主4人に挑戦。常連のひとことを頼りに、あの店の味を持ち込もう。">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://haseatsu114514-dot.github.io/shisha-game/remake/versus.html">
   <meta property="og:title" content="水煙VS（シーシャバーサス）">
-  <meta property="og:description" content="シーシャ屋の店主4人と一台勝負。常連のひとことを頼りに、あの店の味を持ち込もう。">
+  <meta property="og:description" content="シーシャ屋の店主4人に挑戦。常連のひとことを頼りに、あの店の味を持ち込もう。">
   <meta property="og:image" content="https://haseatsu114514-dot.github.io/shisha-game/remake/img/ui/versus/og.jpg?v=2">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="水煙VS　シーシャ対戦ゲーム。ライバル店を撃破せよ！　無料ブラウザゲーム、想定プレイ時間15〜30分">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="水煙VS">
-  <meta name="twitter:description" content="シーシャ屋の店主4人と一台勝負。常連のひとことを頼りに、あの店の味を持ち込もう。">
+  <meta name="twitter:description" content="シーシャ屋の店主4人に挑戦。常連のひとことを頼りに、あの店の味を持ち込もう。">
   <meta name="twitter:image" content="https://haseatsu114514-dot.github.io/shisha-game/remake/img/ui/versus/og.jpg?v=2">
   <link rel="canonical" href="https://haseatsu114514-dot.github.io/shisha-game/remake/versus.html">
   <link rel="icon" href="../icon.svg">
@@ -102,7 +102,7 @@
     </span>
   </template>
   <main id="versus">
-    <button type="button" class="sv-title" aria-label="水煙VS（シーシャバーサス）　一台のシーシャで、ライバル店に挑め！　店主に挑戦　解説付き">
+    <button type="button" class="sv-title" aria-label="水煙VS（シーシャバーサス）　香りと煙で、ライバル店に挑め！　ストーリーモード">
       <span class="sv-display" aria-hidden="true">
         <span class="sv-rig">
           <img src="img/ui/served/served_pro.webp" alt="" fetchpriority="high">
@@ -113,8 +113,8 @@
       <span class="sv-title-mark">
         <img src="img/ui/versus/logo.svg" alt="水煙VS（シーシャバーサス）" fetchpriority="high">
       </span>
-      <span class="sv-catch">一台のシーシャで、ライバル店に挑め！</span>
-      <span class="sv-start">店主に挑戦<small>解説付き</small></span>
+      <span class="sv-catch">香りと煙で、ライバル店に挑め！</span>
+      <span class="sv-start">ストーリーモード</span>
     </button>
     <div class="sv-size">
       <button type="button" class="sv-settings" aria-label="画面と会話の設定" aria-haspopup="dialog" title="画面と会話の設定">
@@ -208,7 +208,6 @@
         rig.before(document.querySelector(".sv-sides"));
         rig.prepend(document.getElementById("poster-coals").content);
       }
-      titleButton.querySelector(".sv-catch").textContent = "一台のシーシャで、ライバル店に挑め！";
     }
 
     // 画面の切替時に4人分のデコードをまとめて行わない。タイトルの写真にも同じ絵を使う。
