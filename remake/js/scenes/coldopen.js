@@ -4,17 +4,17 @@
 // 映すのは手・口元・後ろ姿と煙だけ。目元・会場の全景・客・葉の中身は映さない（オーナー「全部は写しすぎず」）。
 // 場面の切り替えは台詞の shot（data/dialogue/ch1_main.json の ch1_cold_open）で決める。
 // 縦画面はこの要素を複製して data-shot と out だけを写すので、見た目は CSS の [data-shot] だけで組む。
-// 絵は assets/ui/making/ の COLD_OPEN_ART（python3 remake/tools/build_manifest.py --making-only で目録と WebP に入れる）。
-// スチルは仮置き: 本番は同じ名前のファイルを置き換えるだけで差し替わる。絵がまだ無い間は、作業台の手の絵で代わりに見せる。
+// 引きは共通。縦の録画3枚だけ img/ui/making/portrait/ を使い、元の横長の録画は残す。
 import { el } from "../core/util.js";
 import { layers, imageReady } from "../core/ui.js";
 import { makingUrl } from "../core/data.js";
+import { imgFileUrl } from "../core/img-file.js";
 import { hooks } from "../vn/engine.js";
 import { SE } from "../core/audio.js";
 import { lineFree } from "../core/loading-prefetch.js";
 
 export const COLD_OPEN_ART = {
-  still: "cold_open_still.png",  // 引き: 博士の後ろ姿とモニター（仮スチル）
+  still: "cold_open_still.png",  // 引き: 博士の後ろ姿とモニター
   tongs: "cold_open_tongs.png",  // 録画のカット1: トングを持つ手
   face: "cold_open_face.png",    // 録画のカット2: 吸い出しの横顔（映像のアップ）
   back: "cold_open_back.png",    // 録画のカット3: 後ろ姿と爆煙
@@ -32,7 +32,10 @@ const SHOT_SOUND = {
 };
 
 export function mountColdOpen() {
-  const art = Object.fromEntries(Object.entries(COLD_OPEN_ART).map(([key, name]) => [key, makingUrl(name)]));
+  const portrait = document.documentElement.dataset.vt === "on";
+  const art = Object.fromEntries(Object.entries(COLD_OPEN_ART).map(([key, name]) => [
+    key, portrait && key !== "still" ? imgFileUrl(`ui/making/portrait/cold_open_${key}.webp`) : makingUrl(name),
+  ]));
   const hand = art.tongs && art.face ? null : makingUrl("hajime_craft_heat.png");
   // 最初の行で見えるのは引きの絵だけ。録画のカットは、最初の行に要る物（引きの絵と書体）が届いてから読む（#6012）。
   // 縦画面の複製には frame.js の mirrorBackground が、後から入った src を写す。

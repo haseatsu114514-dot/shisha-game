@@ -47,12 +47,11 @@
   height: calc(.37 * var(--stage-h)); object-fit: contain; transform-origin: 50% 0;
   mask-image: linear-gradient(black 96%, transparent);
 }
-/* 十年後。見開きの左端の見出しと右の缶を両方残し、店内は壁の店名を基準にする。 */
-#stage[data-portrait-scene="ending"] .ten-years[data-picture="magazine"] img {
+/* 十年後。切り抜きの見出し、封筒とカップ、紅茶の取っ手まで入れる。 */
+#stage[data-portrait-scene="ending"] .ten-years:is([data-picture="magazine"], [data-picture="mukai"], [data-picture="volk"]) img {
   height: auto; max-height: 100%; bottom: auto; object-fit: contain;
   mask-image: linear-gradient(black 78%, transparent);
 }
-#stage[data-portrait-scene="ending"] .ten-years[data-picture="mukai"] img { object-position: left center; }
 /* ───────── 手帳から続く記録（ギャラリー・アワード・常連図鑑・交流の記録） ─────────
    頭の帯・右上の戻る紙・黄のタブ・斜めの見出し・左が紫の白い札を、手帳と同じ部品で組む。
    幅640の舞台の中なので、手帳と同じ単位（--u ＝ 幅の1/39）と、画面の1px（--dot）で書く。 */
