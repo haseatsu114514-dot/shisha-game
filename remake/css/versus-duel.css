@@ -639,7 +639,7 @@
 .vd-heat-player .vd-pose { width: min(100%, 99cqh); }
 .vd-heat-player .vd-pose[data-character="naru"] { left: 56%; width: min(100%, 106cqh); }
 .vd-heat-player .vd-pose[data-character="adam"] { left: 54%; }
-.vd-heat-player .vd-pose[data-character="dr_charcoal"] { left: 52%; top: 2%; width: min(100%, 103cqh); }
+.vd-heat-player .vd-pose[data-character="dr_charcoal"] { left: 51.5%; top: 2%; width: min(100%, 109cqh); }
 
 /* 左上には「葉の持ち」「口数」が来る。髪の色にかかわらず読めるよう原画の左上だけを抜く。 */
 .vd-pull-player {

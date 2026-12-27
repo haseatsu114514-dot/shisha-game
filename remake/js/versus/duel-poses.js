@@ -7,13 +7,13 @@ const poses = {
   naru:        { mouth: [355, 219], eyes: [48, 24], pullX: 56 },
   ageha:       { mouth: [355, 280], eyes: [49, 31], pullX: 57, pullWidth: 90 },
   adam:        { mouth: [372, 246], eyes: [50, 26], pullX: 53 },
-  minto:       { mouth: [340, 280], eyes: [50, 31], pullX: 58 },
-  dr_charcoal: { mouth: [357, 241], eyes: [48, 27], pullX: 56.5, pullY: 3.8, pullWidth: 98, pullTilt: 5.5 },
+  minto:       { mouth: [340, 280], eyes: [50, 31], pullX: 56.5 },
+  dr_charcoal: { mouth: [357, 241], eyes: [48, 27], pullX: 56.5, pullY: 3.8, pullWidth: 98, tilt: 5.5 },
 };
 
 export function makerPoses({ id, intro }) {
   if (!Object.hasOwn(poses, id)) return null;
-  const { mouth, eyes, pullX, pullY = 3.5, pullWidth = 95, pullTilt = 0 } = poses[id];
+  const { mouth, eyes, pullX, pullY = 3.5, pullWidth = 95, tilt = 0 } = poses[id];
   const portrait = imgFileUrl(`ui/versus/poses/${id}-steam.webp`);
   const atlas = imgFileUrl(`ui/versus/poses/${id}.webp`);
   function frame(action, style) {
@@ -30,7 +30,7 @@ export function makerPoses({ id, intro }) {
     pull: () => el("div.vd-pull-player.vd-breath", { dataset: { character: id } }, [
       frame("pull", {
         left: `${pullX}%`, top: `${pullY}%`, width: `${pullWidth}%`,
-        transformOrigin: `${mouthX * 100}% ${mouthY * 100}%`, rotate: `${pullTilt}deg`,
+        transformOrigin: `${mouthX * 100}% ${mouthY * 100}%`, rotate: `${tilt}deg`,
       }),
     ]),
     // 正方形の絵から縦画面の吸い出し枠（798×1200）へ換算。
@@ -41,7 +41,7 @@ export function makerPoses({ id, intro }) {
     steam(closeup = false) {
       const img = el(closeup ? "img.vd-calm.vd-mood" : "img.vd-calm", {
         src: portrait, alt: "", draggable: "false", dataset: { character: id },
-        style: { "--eye-x": `${eyes[0]}%`, "--eye-y": `${eyes[1]}%` },
+        style: { "--eye-x": `${eyes[0]}%`, "--eye-y": `${eyes[1]}%`, "--calm-tilt": `${tilt}deg` },
       });
       // 心境欄は読込に成功してから通常の顔と切り替える。
       if (!closeup) img.addEventListener("error", () => img.replaceWith(intro.cloneNode(false)), { once: true });

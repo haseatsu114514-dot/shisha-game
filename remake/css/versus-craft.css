@@ -1643,10 +1643,16 @@
   height: auto;
   max-width: none;
   mask-image: none;
-  transform: translate(calc(-1 * var(--eye-x)),calc(-1 * var(--eye-y)));
+  transform-origin: var(--eye-x) var(--eye-y);
+  transform: translate(calc(-1 * var(--eye-x)),calc(-1 * var(--eye-y))) rotate(var(--calm-tilt, 0deg));
+}
+.vtc[data-step="dodge"] .vd-steam-player img.vd-calm[data-character="dr_charcoal"] {
+  width: calc(.8 * var(--dial-size));
+  top: 33.5%;
 }
 .vtc[data-step="dodge"] .sv-dodge-face .vd-mood.vd-calm {
   width: 200cqh;
   left: 48%;
   top: 36%;
+  &[data-character="dr_charcoal"] { width: 203cqh; }
 }
