@@ -36,14 +36,25 @@ html, body { overscroll-behavior: none; }
   height: var(--sv-frame);
   top: var(--sv-offset);
 }
-.versus { background: #160d26; }
+/* X用の上下の余白まで筐体の地を延ばす。画面の比率と操作座標はそのまま。 */
+.versus {
+  --sv-print: radial-gradient(#fff1 1px, transparent 1.3px) 0 0 / 5px 5px;
+  --sv-surround: var(--sv-print),
+    radial-gradient(ellipse 74% 19% at 12% 0%, #883ffe6b, transparent),
+    radial-gradient(ellipse 74% 19% at 88% 100%, #ca26625c, transparent),
+    repeating-linear-gradient(114deg, #2d1553 0 22px, #351964 22px 28px, #251347 28px 36px, #201137 36px 82px);
+  background: var(--sv-surround);
+}
+.versus :is(#versus, .sv-ballots) {
+  box-shadow: 0 2px #e8ae51, 0 -2px #ffe394, 0 0 0 6px #17092e, 0 0 26px 8px #0f031cba;
+}
 #versus {
   --paper: #fffef9;
   --red: #ce153a;
   --yellow: #ffe477;
   --night: #211236;
   --violet: #6032b5;
-  --sv-notes-reserve: calc(env(safe-area-inset-bottom) + 74px);
+  --sv-notes-reserve: calc(var(--sv-safe-b) + max(98px / var(--sv-scale), 10cqh));
   --burst: repeating-conic-gradient(from -9deg at 50% 38%, var(--menu-rays));
   --screentone: radial-gradient(#36156742 1px, transparent 1.5px) 0 0 / 5px 5px;
   position: fixed;
@@ -250,7 +261,7 @@ html, body { overscroll-behavior: none; }
 #versus .sv-free:active { scale: .96; }
 #versus .sv-free:focus-visible { outline-offset: -5px; }
 
-/* 4店を2行2列に並べ、上下左右で選ぶ。勝負の丸ボタンと十字キーは本編と同じ面・押し込み。 */
+/* 4店を2行2列に並べ、上下左右で選ぶ。 */
 .sv-select header { display: flex; align-items: center; justify-content: space-between; }
 #versus .sv-select {
   --u: min(2.56cqw, 1.43cqh);
@@ -435,8 +446,8 @@ html, body { overscroll-behavior: none; }
 .sv-label small {
   text-shadow: 1px 2px #0b0219;
   display: block;
-  font: 900 max(12px,3.08cqw)/1.36 var(--font);
-  letter-spacing: .08em;
+  font: 900 max(var(--judge-min),3.4cqw)/1.3 var(--font);
+  letter-spacing: .015em;
   color: white;
 }
 .sv-rival[aria-pressed="true"] .sv-label small { color: var(--yellow); }
@@ -474,6 +485,24 @@ html, body { overscroll-behavior: none; }
 .sv-pad .vt-dp:not(.vt-down) { background: none; }
 .sv-pad .vt-dpad { left: 0; }
 .sv-pad .vt-a { right: 0; }
+/* 決定だけは金の面。押し込みと十字キーの傾きは既存の動きを使う。 */
+.sv-pad .vt-a.hot, .vs-story .vt-shell:not(.vs-concession) .vs-story-next {
+  background: radial-gradient(ellipse at 40% 22%, #fff7b9, #ffe274 55%, #ffb53b 85%);
+  border: 3px solid #fff5b8;
+  box-shadow: inset 0 -5px #e28c25, inset 0 0 0 2px #f6ac34, 0 0 0 2px #4a1f48, 0 4px 0 2px #140b26;
+  /* 共通の灰色の面を外し、同じ押し込みに合わせて金の縁を反転する。 */
+  &::before { content: none; }
+  &:is(.vt-down, :active) {
+    box-shadow: inset 0 5px 4px #d38327, inset 0 0 0 2px #ffe694, 0 0 0 2px #4a1f48;
+  }
+}
+.sv-pad .vt-a-t {
+  font: 900 calc(var(--a) * .26)/1.15 var(--font);
+  color: var(--night);
+  letter-spacing: .025em;
+  margin: 0;
+  text-shadow: 0 2px #fff6c4;
+}
 .sv-player { width: 21cqw; position: relative; }
 .sv-player span {
   display: block;
@@ -651,9 +680,9 @@ html, body { overscroll-behavior: none; }
 .sv-judges-title {
   justify-self: center;
   padding: .1em .9em;
-  font-size: max(var(--judge-min), 3cqw);
+  font-size: max(var(--judge-min), 3.55cqw);
   font-weight: 900;
-  letter-spacing: .08em;
+  letter-spacing: .01em;
   color: var(--night);
   background: var(--yellow);
   clip-path: var(--menu-cut);
@@ -765,7 +794,7 @@ html, body { overscroll-behavior: none; }
 }
 .sv-icon img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
 .sv-hint strong:not(.sv-judge-pref) { color: var(--yellow); }
-.sv-select:not(.is-final) .sv-hint { gap: 0; }
+.sv-select:not(.is-final) .sv-hint { gap: .85cqh; }
 .sv-comment .sv-line { align-content: center; }
 .sv-reward {
   display: grid;
@@ -780,7 +809,7 @@ html, body { overscroll-behavior: none; }
 }
 .sv-reward > span:nth-child(2) {
   align-self: end;
-  font: 700 max(12px,3.2cqw)/1.3 var(--font);
+  font: 700 max(var(--judge-min),3.35cqw)/1.3 var(--font);
   color: var(--paper);
 }
 .sv-reward i {
@@ -797,6 +826,10 @@ html, body { overscroll-behavior: none; }
 /* 勝利報酬の右に、審査員の紹介への入口を置く。 */
 .sv-stakes { display: grid; grid-template-columns: minmax(0,1fr) auto; background: #211236; box-shadow: .8cqw .95cqw var(--night); }
 .sv-stakes .sv-reward { box-shadow: none; }
+#versus .sv-gear header .sv-judges-open, #versus .sv-select .sv-judges-open {
+  background: #f4eaff;
+  box-shadow: var(--sv-rim);
+}
 #versus .sv-judges-open {
   display: grid;
   align-content: center;
@@ -888,7 +921,7 @@ html, body { overscroll-behavior: none; }
   .sv-rival .sv-label b { font-size: max(14px,2.7cqh); padding: .02em .28em .06em; }
   .sv-rival .sv-portrait { --room: calc(100cqh - 20px); }
   .sv-rival .sv-label b::after { content: none; }
-  .sv-label small { padding-top: .35em; font-size: max(11px,2.05cqh); letter-spacing: 0; white-space: nowrap; }
+  .sv-label small { padding-top: .35em; font-size: max(var(--judge-min),2.05cqh); letter-spacing: 0; white-space: nowrap; }
   .sv-portrait { --room: calc(100cqh - 20px); }
   .sv-face .sv-cast { --head: min(55cqw, var(--room) * .75); --at-y: calc(var(--room) * .46); }
   .sv-select:not(.is-final) .sv-cleared { font-size: min(6cqw,4.15cqh); }
@@ -1125,8 +1158,8 @@ html, body { overscroll-behavior: none; }
   .sv-name > img { animation: boss-late .3s .9s both; }
   .sv-name i { animation: boss-stamp .2s calc(.6s + var(--i) * .065s) cubic-bezier(.2,.8,.3,1.25) both; }
   .sv-stage .sv-no { animation: boss-side .26s .72s cubic-bezier(.1,.9,.2,1) both; }
-  .sv-alias small { animation: boss-late .2s .98s both; }
-  .sv-alias strong { animation: boss-wipe .26s 1.02s cubic-bezier(.1,.9,.2,1) both; }
+  .sv-alias small { animation: boss-late .18s .76s both; }
+  .sv-alias strong { animation: boss-wipe .22s .81s cubic-bezier(.1,.9,.2,1) both; }
   .sv-eyes { animation: boss-eyes .37s .14s both; }
   .sv-eyes-art { animation: boss-gaze .37s .14s linear both; }
   .sv-flash { animation: boss-flash .26s .49s ease-out; }
@@ -1143,7 +1176,7 @@ html, body { overscroll-behavior: none; }
 @keyframes boss-late { from { opacity: 0; } }
 @keyframes boss-stamp { from { transform: scale(2.7) rotate(9deg); opacity: 0; } 40% { opacity: 1; } }
 @keyframes boss-side { from { transform: translateX(-120%); } }
-@keyframes boss-wipe { from { transform: translateX(110cqw) skewX(-24deg); } }
+@keyframes boss-wipe { from { transform: translateY(.55em); opacity: 0; } }
 @keyframes boss-eyes {
   0% { visibility: visible; transform: scaleY(0); }
   24% { transform: scaleY(1); }
@@ -1322,19 +1355,11 @@ html, body { overscroll-behavior: none; }
 }
 .sv-voters [data-pick="hajime"]::after { transform: scaleX(-1); }
 .sv-voters [data-pick="hold"]::after { clip-path: inset(34% 6%); }
-.sv-score strong {
-  background: var(--paper);
-  color: var(--night);
-  clip-path: var(--menu-cut);
-  font-size: max(12px, 3.8cqw);
-  line-height: 2;
-  white-space: nowrap;
-}
-
-.sv-score strong::after { content: " ▶"; font-size: .76em; }
-/* 顔札と得票を含めた帯全体を押せる。右端には行き先を記したメニュー札を置く。 */
-.sv-result[data-result="win"] .sv-score strong {
+/* 勝敗にかかわらず帯全体を押せる。右端に行き先を記した札を置く。 */
+.sv-result .sv-score strong {
   display: flex;
+  white-space: nowrap;
+  clip-path: var(--menu-cut);
   align-items: center;
   justify-content: center;
   min-height: 11.4cqw;
@@ -1347,8 +1372,9 @@ html, body { overscroll-behavior: none; }
   line-height: 1.2;
   letter-spacing: -.045em;
 }
-.sv-result[data-result="win"] .sv-score strong::after {
+.sv-result .sv-score strong::after {
   content: "";
+  font-size: .76em;
   width: .65em;
   height: .9em;
   background: var(--violet);
@@ -1619,7 +1645,7 @@ html, body { overscroll-behavior: none; }
   align-items: center;
   text-align: left;
   font-variant-numeric: tabular-nums;
-  background: var(--menu-ink);
+  background: linear-gradient(112deg, #45227a 17%, #311554 17.3%, #47217b);
   padding: 2.2cqw 3.4cqw;
   border-left: 1cqw solid #cdacff;
 }
@@ -1896,8 +1922,8 @@ html, body { overscroll-behavior: none; }
   gap: .55em;
 }
 #versus .sv-settings {
-  top: max(1.6cqh, env(safe-area-inset-top));
-  right: max(2.7cqw, env(safe-area-inset-right));
+  top: max(2px, var(--sv-safe-t));
+  right: max(1.5cqw, env(safe-area-inset-right));
   width: 44px;
 }
 .sv-size button::before {
@@ -1933,18 +1959,23 @@ html, body { overscroll-behavior: none; }
   z-index: 2;
   left: 0;
   right: 0;
-  bottom: max(14px, calc(env(safe-area-inset-bottom) + 14px));
+  bottom: calc(var(--sv-safe-b) + 20px / var(--sv-scale));
   padding: 0 3.6cqw;
   text-align: center;
   color: #e4d8f5;
-  font-size: 12px;
+  font-size: max(12.5px, 12px / var(--sv-scale));
   font-weight: 700;
   line-height: 1.38;
   letter-spacing: 0;
   text-shadow: 0 1px 3px #12061f;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
-.sv-title-notes .sv-contact-note { margin-top: 3px; }
+#versus .sv-contact-note { margin-top: 5px; color: white; }
+/* 全体を縮小しても注記は実寸12pxを保つ。折り返す一行と版番号の分も確保する。 */
+@media (max-width: 370px), (max-height: 710px) {
+  #versus { --sv-notes-reserve: calc(var(--sv-safe-b) + 105px / var(--sv-scale)); }
+  .sv-title-notes { line-height: 1.26; }
+}
 .sv-title-notes a {
   color: var(--yellow);
   text-decoration: underline;
@@ -2113,7 +2144,7 @@ html, body { overscroll-behavior: none; }
 .sv-browser:has(.sv-manual-url:not([hidden])) a { grid-column: 1/-1; }
 .sv-browser input {
   user-select: text;
-  font-weight: 500;
+  font-weight: 700;
   clip-path: none;
   background: white;
   border: 2px solid #6836b5;
@@ -2149,12 +2180,14 @@ html, body { overscroll-behavior: none; }
 }
 /* 公開版の日時は操作列の外に置く。page-boot の右下固定指定をVS内だけ補う。 */
 .versus #build-tag {
-  bottom: max(1px, env(safe-area-inset-bottom)) !important;
-  font-size: min(11px, 1.8dvh) !important;
+  bottom: max(2px, env(safe-area-inset-bottom)) !important;
+  font: 700 12px/1.2 var(--font) !important;
+  color: #e4d8f5 !important;
 }
 
-/* 店ごとの内装の上で、組み上がった器と熱の違いを見比べる。 */
 .versus:not(:has(.sv-title)) #build-tag { display: none; }
+
+/* 店ごとの内装の上で、組み上がった器と熱の違いを見比べる。 */
 #versus .sv-gear {
   --gear-min: calc(12px / var(--sv-scale));
   padding-block: max(var(--sv-safe-t) + 4px, 2.5cqh) max(var(--sv-safe-b) + 4px, 2.8cqh);
@@ -2274,7 +2307,7 @@ html, body { overscroll-behavior: none; }
   color: white;
   background: var(--night);
   padding: .27em 0;
-  font-size: max(13px,4.6cqw);
+  font-size: max(var(--gear-min),4.4cqw);
   font-weight: 900;
 }
 #versus .sv-kit[aria-pressed="true"] {
@@ -2479,7 +2512,7 @@ html, body { overscroll-behavior: none; }
   background: var(--gold);
   clip-path: polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);
 }
-.sv-judges-sheet header span { color: var(--gold); font-style: italic; letter-spacing: .025em; }
+.sv-judges-sheet header span { color: var(--gold); font-style: italic; letter-spacing: .01em; }
 .sv-judges-sheet header b { display: flex; align-items: center; gap: 7px; }
 .sv-judges-sheet header b::before {
   content: "";

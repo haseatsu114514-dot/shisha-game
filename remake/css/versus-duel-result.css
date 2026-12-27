@@ -2,13 +2,33 @@
 #versus .sv-duel-result {
   --one: #ff83ac;
   --two: #ffdb5d;
-  --base: #211133;
+  --base: var(--night);
+  --caption: calc(12px / var(--sv-scale));
   --space: clamp(3px,1.1cqh,12px);
   padding: calc(var(--sv-safe-t) + var(--score-h, 0px)) 3cqw max(var(--sv-safe-b),var(--space));
   gap: var(--space);
   display: grid;
   grid-template: minmax(0,1fr) minmax(132px,33cqh) max(var(--tap),6cqh) max(var(--tap),7cqh) / 100%;
   background: var(--screentone), var(--burst);
+}
+/* 開票と比較でスタンプを決定の右に固定。部屋終了で外れれば横幅を戻す。 */
+#versus .sv-duel-result:has(> .vd-stamp-open) {
+  grid-template-columns: minmax(0, 1fr) max(16cqw, 56px / var(--sv-scale));
+  column-gap: 1cqw;
+  & > :is(header,ol,.sv-dr-compare,.sv-dr-views) { grid-column: 1 / -1; }
+  & > :is(footer,.sv-go) { grid-column: 1; }
+  & > .vd-stamp-open {
+    grid-area: 4 / 2;
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+    clip-path: var(--sv-notches);
+    font-size: var(--caption);
+    align-content: center;
+    gap: 2px;
+  }
+  & > .vd-stamp-open svg { width: min(6cqw,3.3cqh); }
+  & > .sv-go:not([hidden]) ~ .vd-stamp-open { grid-row: 3 / 5; height: 60%; }
 }
 #versus .sv-duel-result [hidden] { display: none; }
 .sv-duel-result [data-seat="0"] { --color: var(--one); }
@@ -40,14 +60,14 @@
 .sv-dr-player[data-seat="1"] .sv-dr-reaction { --at-x: 47%; }
 .sv-dr-face > div {
   position: absolute;
-  bottom: 1%;
-  left: 4%;
-  font: italic 900 max(12px,min(12cqw,14cqh))/1 var(--font);
+  bottom: 3%;
+  left: 6%;
+  font: italic 900 max(var(--caption),min(12cqw,14cqh))/1 var(--font);
   color: var(--color);
   paint-order: stroke fill;
   -webkit-text-stroke: .28em var(--base);
 }
-.sv-dr-player[data-seat="1"] .sv-dr-face > div { left: auto; right: 4%; }
+.sv-dr-player[data-seat="1"] .sv-dr-face > div { left: auto; right: 6%; }
 .sv-dr-face strong { display: inline-block; transform-origin: 50% 92%; font-size: max(17px,min(39cqw,52cqh)); -webkit-text-stroke: .12em var(--base); }
 .sv-dr-tag {
   display: flex;
@@ -55,7 +75,7 @@
   justify-content: space-evenly;
   line-height: 1.45;
   background: var(--color);
-  font-size: max(12px,3.6cqw);
+  font-size: max(var(--caption),3.6cqw);
   color: var(--base);
 }
 .sv-dr-tag b { padding: 0 .75em 0 .36em; font-style: italic; white-space: nowrap; }
@@ -171,7 +191,7 @@
   padding-inline: .26em;
   color: var(--color);
   background: var(--base);
-  font: italic 900 max(12px,3.6cqw)/1.2 var(--font);
+  font: italic 900 max(var(--caption),3.6cqw)/1.2 var(--font);
   clip-path: polygon(8% 0,100% 0,92% 100%,0 100%);
 }
 .sv-dr-votes li[data-seat="null"] {
@@ -263,7 +283,7 @@
   clip-path: polygon(0 0,100% 0,90% 100%,0 100%);
 }
 .sv-dr-scores td:last-child::before { scale: -1 1; }
-.sv-dr-scores th { font-style: italic; letter-spacing: .06em; color: #fff6d9; }
+.sv-dr-scores th { font-style: italic; letter-spacing: .02em; color: #fff6d9; }
 /* 数量は1g刻み、工程は10点刻み。中心からそれぞれの席へ伸ばす。 */
 .sv-dr-compare td > i {
   display: block;
@@ -292,7 +312,7 @@
 .sv-dr-blend .sv-steps:has(.sv-draw-target) { position: relative; width: calc(100% - 3em); }
 .sv-dr-blend .sv-steps:has(.sv-draw-target) i { flex: 1; }
 .sv-dr-blend .sv-draw-target { bottom: .16em; border-top-width: .6em; }
-.sv-dr-blend tr:nth-child(n+3) td:not(:has(> i)) { color: #87709e; font-weight: 500; }
+.sv-dr-blend tr:nth-child(n+3) td:not(:has(> i)) { color: #634f78; font-weight: 900; -webkit-text-stroke: .055em; }
 .sv-dr-blend td:has(> i) {
   background: var(--tint);
   color: var(--base);
@@ -354,9 +374,9 @@
 .sv-dr-work td.best { background: var(--tint); }
 .sv-dr-work td.best span { display: inline-block; padding-inline: .48em; background: var(--color); clip-path: var(--menu-cut); }
 .sv-dr-work tr:nth-last-child(-n+2) > * { color: #fff6d9; background: var(--base); }
-.sv-dr-work tr:nth-last-child(-n+2) td { font-size: .94em; letter-spacing: -.05em; border-top: none; }
+.sv-dr-work tr:nth-last-child(-n+2) td { font-size: max(var(--caption),.94em); letter-spacing: -.02em; border-top: none; }
 .sv-dr-work tr:nth-last-child(-n+2) td span span { display: inline-block; }
-.sv-dr-work tr:nth-last-child(-n+2) th { font-size: .92em; color: #e1c4ff; background: #311554; }
+.sv-dr-work tr:nth-last-child(-n+2) th { font-size: max(var(--caption),.92em); color: #e1c4ff; background: #311554; }
 .sv-dr-work tr:nth-last-child(2) > * { border-top: 2px solid var(--violet); vertical-align: bottom; }
 .sv-dr-work tr:last-child > * { vertical-align: top; height: 2em; }
 .sv-dr-kit { display: grid; place-items: center; height: min(3.7em,12cqh); margin-bottom: .28em; }
@@ -379,7 +399,7 @@
 }
 .sv-duel-result.is-comparing h1 { display: none; }
 .sv-duel-result.is-comparing .sv-dr-player.is-winner .sv-dr-face::after { content: none; }
-.sv-duel-result footer { display: grid; grid-template-columns: 38fr 62fr; gap: 1cqw; }
+.sv-duel-result footer { display: grid; grid-template-columns: 36fr 64fr; gap: 1cqw; }
 .sv-dr-ended {
   display: grid;
   place-items: center;
@@ -387,7 +407,9 @@
   color: var(--paper);
   font: 900 max(13px / var(--sv-scale),4cqw)/1.3 var(--font);
 }
-#versus .sv-duel-result :is(.sv-go,.sv-back) { height: 100%; }
+#versus .sv-duel-result :is(.sv-go,.sv-back) { height: 100%; clip-path: var(--sv-notches); }
+#versus .sv-duel-result .sv-go { box-shadow: var(--sv-gilt); border: 0; }
+#versus .sv-duel-result footer .sv-back { letter-spacing: .02em; }
 #versus .sv-duel-result > .sv-go { grid-row: 3 / 5; align-self: center; height: 60%; }
 .sv-dr-views { display: flex; gap: 1px; background: var(--violet); }
 #versus .sv-dr-views button {
@@ -399,9 +421,9 @@
   color: white;
   background: var(--base);
   font: 900 max(15px,4.4cqw)/1.3 var(--font);
-  letter-spacing: .1em;
+  letter-spacing: .02em;
 }
-.sv-dr-views small { font-size: max(12px, .7em); letter-spacing: 0; }
+.sv-dr-views small { font-size: max(var(--caption), .7em); letter-spacing: 0; }
 .sv-dr-views button:has(small:not([hidden])) span { display: none; }
 .sv-dr-views svg { display: block; width: 1.28em; height: 1.28em; }
 #versus .sv-dr-views button[aria-pressed="true"] {
@@ -526,7 +548,7 @@
   max-height: 7cqh;
   filter: drop-shadow(1px 2px #100621);
 }
-.sv-dr-shop small { font: 900 3.6cqw/1.1 var(--font); color: var(--yellow); }
+.sv-dr-shop small { font: 900 max(var(--caption),3.6cqw)/1.1 var(--font); color: var(--yellow); }
 .sv-dr-shop b { font: italic 900 4.15cqw/1 "DejaVu Sans", sans-serif; letter-spacing: -.04em; }
 .sv-dr-record [data-seat] {
   position: relative;
@@ -557,11 +579,11 @@
 /* 記号を同じ側に付け、桃と黄の色差が分かりづらい場合も各店の勝者を示す。 */
 .sv-dr-record .won::after {
   content: "WIN";
-  font: italic 900 .88em/1.1 "DejaVu Sans", sans-serif;
+  font: italic 900 max(var(--caption),.88em)/1.1 "DejaVu Sans", sans-serif;
   position: absolute;
   top: -.06em;
   padding-inline: .62em;
-  letter-spacing: .08em;
+  letter-spacing: .02em;
   background: #211132;
   color: white;
   text-shadow: none;
@@ -592,7 +614,7 @@
   gap: 0;
   line-height: 1.1;
 }
-.sv-dr-record ~ .sv-dr-views small { font-size: max(.76em,11px / var(--sv-scale)); }
+.sv-dr-record ~ .sv-dr-views small { font-size: max(.76em,var(--caption)); }
 @media (height <= 624px) {
   :root[data-vs-size="normal"] .sv-dr-record ~ .sv-dr-views button span { display: none; }
 }
