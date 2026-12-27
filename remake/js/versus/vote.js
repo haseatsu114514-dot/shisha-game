@@ -47,9 +47,21 @@ export function voteBroadcast(rival, match) {
       const pane = el("div", [el("b", name(id))]);
       const poster = castArt(id);
       const portrait = id === "hajime" && won && !runoff ? victoryPortrait(poster) : poster;
-      portrait.decode().then(() => pane.replaceChildren(portrait)).catch(() => {
-        if (poster !== portrait) poster.decode().then(() => pane.replaceChildren(poster)).catch(() => {});
-      });
+      // 立ち絵が読めないと castArt が同じ img の src を紹介絵へ差し替える。最初の decode だけでは
+      // 差し替え後の読み込みを拾えないので、load のたびに URL ごと一度だけデコードし直す。
+      // 完了時点で URL が変わっていたり、元のダイアログが表示中でなければ差し込まない（離脱・再戦後の混入防止）。
+      const decoded = new Set();
+      const place = image => {
+        const url = image.currentSrc || image.src;
+        if (!url || decoded.has(url)) return;
+        decoded.add(url);
+        image.decode().then(() => {
+          if ((image.currentSrc || image.src) !== url || !image.naturalWidth || !dialog.isConnected) return;
+          pane.replaceChildren(image);
+        }).catch(() => { if (image !== poster) place(poster); }); // 勝利の表情が読めない時は従来の紹介絵
+      };
+      portrait.addEventListener("load", () => place(portrait));
+      place(portrait);
       return pane;
     });
     return {

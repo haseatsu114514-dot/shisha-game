@@ -57,6 +57,13 @@
   font-size: calc(1.55 * var(--u));
   color: #ffe765;
 }
+/* 柚ヶ谷店は帰りの運賃の案内が長い。店名と景品の欄を残し、金額を一まとまりで下段へ送る。 */
+.vt-sheet-pane:has(.s-kuji-row) .s-shop-money:not(.s-dbg-kuji-wallet) {
+  max-width: max(190px, 20 * var(--u));
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: .12em;
+}
 .vt-sheet-pane:has(.s-kuji-row) .s-shop-money > :first-child { color: #d9defd; font-size: var(--kb-mini); }
 .vt-sheet-pane[data-kind="shop"]:has(.s-kuji-row) .rs-head > .s-shop-tabs {
   margin: 0;

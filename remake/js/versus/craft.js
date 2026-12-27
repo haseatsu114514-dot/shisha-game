@@ -81,8 +81,8 @@ function coachFor(cs, { first, retry, judges, avatar }) {
       ["coal", first ? "炭が白く光った瞬間に、タッチですッ！" : "白く光った瞬間にタッチしよう"],
       ["coals", first ? "早すぎても遅すぎてもダメ。三つとも焼きますよ〜♪" : "三つとも、光った順に取ろう"],
     ]),
-    timer: lesson(first ? "3分・5分・8分から選んで開始ですッ！ 迷ったら5分ですよ〜♪" : "温度計を見て蒸らし時間を決めよう", [
-      ["presets", first ? "3分・5分・8分から選べます。迷ったら5分ですッ！" : "3分・5分・8分から蒸らし時間を選ぼう"],
+    timer: lesson(first ? "3分以上でスタートですッ！ 迷ったら5分ですよ〜♪" : "温度計を見て蒸らし時間を決めよう", [
+      ["presets", first ? "3分以上でスタートできます。迷ったら5分ですッ！" : "3分・5分・8分から蒸らし時間を選ぼう"],
       ["thermo", first ? "長く蒸らすほど熱が入ります。温度計をよく見てくださいね〜♪" : "長く蒸らすほど熱が入る。温度計が目安だ"],
     ]),
     steam: lesson(first ? "ハートの白い丸を守ってくださいッ！" : "ハートの白い丸を守ろう", [
@@ -183,7 +183,8 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
   const cs = newSession(first ? "tutorial" : "practice");
   Object.assign(cs.equip, equipment);
   Object.assign(cs, {
-    practiceKind: "versus", audienceIds: [], stage,
+    practiceKind: "versus", steamRival: !first && !duelOpponent ? rival.id : null,
+    audienceIds: [], stage,
     previewDuel: !final, previewCup: final,
     orderFlavorIds: [...flavorIds], mixLimit: MIX_LIMIT,
     setupGenreTabs: tabs => markGenreTabs(rival.judges, tabs),

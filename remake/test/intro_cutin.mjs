@@ -53,7 +53,13 @@ try {
   for (const id of ids) {
     await page.evaluate((id) => { T.core.state.met[id] = true; T.done = T.intro.playIntro(id); }, id);
     await page.waitForSelector(`.cutin.in[data-char="${id}"]`);
-    await page.waitForTimeout(1900); // 一言とフレーバーが出そろうまで（静の型が最も遅い）
+    // 保持タイマーを止めたまま登場アニメーションの着地点と手動入力を確認する。
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 150));
+    await page.locator(".cutin").evaluate(host => {
+      for (const animation of host.getAnimations({ subtree: true })) {
+        if (Number.isFinite(animation.effect.getComputedTiming().endTime)) animation.finish();
+      }
+    }); // 一言とフレーバーが出そろうまで（静の型が最も遅い）
     const box = await page.evaluate(() => {
       const stage = document.querySelector("#stage").getBoundingClientRect();
       const k = stage.width / 1280;
@@ -81,11 +87,12 @@ try {
     assert(box.name.right <= 1280 - 40, `${id}: 名前「${box.name.text}」が右端に詰まりすぎ`);
     assert.equal(await page.locator('.cutin .ci-full').count(), 0, `${id}: 括弧付きの本名が表示されている`);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/cutin_${id}.png` });
-    await page.locator(".cutin").click();
+    await page.locator(".cutin").click({ force: true });
     await page.keyboard.press("Enter");
     assert.equal(await page.locator(".cutin:not(.out)").count(), 1, `${id}: クリック/Enterで演出を飛ばせてしまう`);
     // 表示と入力を確認した後は、保持時間の残りをテスト時計で進めて自動終了を待つ。
-    await page.clock.fastForward(2000);
+    await page.clock.fastForward(4000);
+    await page.clock.resume();
     await page.evaluate(() => T.done);
     assert.equal(await page.locator(".cutin").count(), 0, `${id}: 自動で閉じない`);
   }

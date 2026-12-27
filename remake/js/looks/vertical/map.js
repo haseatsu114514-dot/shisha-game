@@ -10,7 +10,7 @@ import { setFlag } from "../../core/dom-write.js";
 import { state, timeOfDay } from "../../core/state.js";
 import { gymStaminaBonus, GYM_STAMINA_MAX } from "../../core/stats.js";
 import { activeConsumables } from "../../core/consumables.js";
-import { kilnPiece } from "../../core/rokuro.js";
+import { kilnPiece, ROKURO_FEE } from "../../core/rokuro.js";
 import { bgUrl } from "../../core/data.js";
 import { facilityIconLayout } from "../../daily/facility-icons.js";
 import { tallMapUrl, isOsuStationMapUrl } from "../../daily/map-art.js";
@@ -75,7 +75,20 @@ function livePin(id, map = liveMap()) {
 // 体力の増減も、もらえる経験値も、数字で出さない（STN01・STN03・STN04）。
 function facilitySummary(pin) {
   if (pin.locked || pin.guide) return "";
+  if (pin.off && pin.status === "今日はもう行った") return pin.status;
   if (pin.id === "rest") return "自宅で休んで体力回復（1行動）";
+  if (pin.id === "ch3_tokyo_room") return "休んで体力を大きく回復（1行動）";
+  if (pin.id === "ch3_tokyo_shop") return "葉・機材・くじ・売却。くじ券も使える。時間消費なし。";
+  if (pin.id === "ch3_tokyo_gym") return gymStaminaBonus(state) < GYM_STAMINA_MAX
+    ? "体力を使って上限を伸ばす（無料・1行動）" : "最大体力は上限到達（無料・1行動）";
+  if (pin.id === "ch3_tokyo_shrine") return "時間を使わずに参拝";
+  if (pin.id === "ch3_tokyo_park") return "体力回復（無料・1行動）";
+  if (pin.id === "ch3_tokyo_club") return state.met?.yoru
+    ? "1行動で何度でも。回さず帰ると時間消費なし"
+    : "見学は無料・時間消費なし";
+  if (pin.id === "ch2_rei" && !pin.off && !pin.closed && state.chapter === 2
+    && state.flags?._ch2_preparation_started && !state.flags?._kuraudo_trpg_introduced) return "TRPGの紹介";
+  if (pin.id === "trpg_bar") return state.slot === 0 ? "昼は無料で試遊。\n夜はTRPG。" : "TRPGは本編の予定や約束のない夜に。";
   if (pin.id === "axe_bar" && state.slot === 0) return "夜から営業。記録の閲覧は無料";
   if (pin.id === "kannon" && pin.category === "board") return "心得の盤を開く。時間消費なし";
   const rumor = stationRumorLabel(state, pin.id);
@@ -90,7 +103,9 @@ function facilitySummary(pin) {
     case "sandboard": return "ヌールと合流して、砂丘へ向かう。";
     case "workshop": {
       const piece = kilnPiece(state);
-      if (!piece) return "ろくろでシーシャの器を作る。";
+      if (!piece) return pin.id === "ch3_tokyo_kumogama"
+        ? `ろくろで器作り。窯入れで${ROKURO_FEE.toLocaleString("ja-JP")}円・昼1行動`
+        : "ろくろでシーシャの器を作る。";
       return state.day < piece.readyDay ? "焼成中。焼き上がってから器を受け取る。" : "焼き上がった器を受け取る。";
     }
     default: return "";
@@ -862,7 +877,8 @@ export function createMapScene(frame) {
         dirs: nearestVertical(-1) ? ["up", "down", "left", "right"] : ["down", "left", "right"],
         marks: down ? {} : { down: ["list", "一覧"] },
         a: overview ? { text: "拡大", label: "地図を拡大" }
-          : pin?.workShift && canGo(single) ? { text: "入る", label: `${pin.name}に客として入る` }
+          : (pin?.workShift || (pin?.challenge && pin.id.startsWith("ch3_tokyo_"))) && canGo(single)
+            ? { text: "入る", label: `${pin.name}に客として入る` }
           : pin && canGo(single) ? { text: rest ? "休む" : returning ? "戻る" : "行く", label: rest ? "家で休む" : returning ? pin.name : `${pin.name}へ行く` }
           : { text: "行けない", label: pin?.status || "いまは行けない", disabled: true },
       });

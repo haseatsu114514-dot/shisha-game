@@ -22,7 +22,7 @@ export function diceShop(root, state, { isCurrent, onBought }) {
     if (!isCurrent()) return;
     const money = spendableMoney(state);
     const panel = openShelfPanel(root, { title: "マイダイス", test: "trpg-dice-shop", content: [
-      el("p.trpg-dice-wallet", { text: "使えるお金　" + yen(money) }),
+      el("p.trpg-dice-wallet", { text: "使えるお金　" + yen(money) + (state.money > money ? "（帰りの運賃を除く）" : "") }),
       el("ol.trpg-dice-sets", DICE_SETS.map(item => {
         const active = item.diceTier === tier;
         return el("li", { dataset: { current: String(active), next: String(item === next) } }, [
@@ -33,7 +33,7 @@ export function diceShop(root, state, { isCurrent, onBought }) {
         ]);
       })),
       el("p.trpg-dice-note", { text: "順に買い替えると、次の卓から効果が上がります。出る目は変わりません。" }),
-      el("p.trpg-dice-note", { text: "水晶は最初から勢いが1つ付きます。" }),
+      el("p.trpg-dice-note", { text: "盛り上がりが3・6・10に届くと勢いが付き、次の判定に＋4。水晶は最初から勢いが1つ付きます。" }),
     ] });
     if (!panel || !next) return;
     const ok = gearStatus(state, next.id).ok;

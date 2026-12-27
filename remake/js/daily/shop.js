@@ -254,7 +254,7 @@ export async function openShop(opts = {}) {
       state.flags._recipe_sample_guide = true;
       save();
       await modal({ title: "レシピ帳", className: "shop-dialog", ...guideLines([
-        "葉を手に入れるたび、サンプルレシピが5つ載る。",
+        "新しい系統の葉を手に入れると、サンプルレシピが5つ載る。",
         "使っても使わなくても、評価には関係ない。",
         "家で組んだ一台は、持ち物のレシピ帳→「家の試作」からオリジナルレシピに残せる。",
       ]), options: [{ label: "買い物へ", value: true, primary: true, test: "recipe-sample-guide-go" }] });
@@ -430,6 +430,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       const format = item.type === "bowl" && formatForChapter(state.chapter);
       const currentId = rig ? equippedRigId(state) : state.equip[item.type];
       const current = !flavor && (!rig || isOwnedRig(state, currentId)) && DB.equipById[currentId];
+      const currentRig = rig && current && current.id !== item.id && equipmentUse(current);
       const fGuide = flavor ? flavorThermalGuide(item) : null;
       const guide = vertical ? shopGuideEl : dom;
       shopDialog({ title: shopProductName(item), body: el("div.shop-detail", [
@@ -443,6 +444,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
         // 葉の特徴は熟練度で分かっていく（FMI01〜03）。札の上に今の熟練度
         flavor ? el("p.flavor-info-mastery", { text: masteryLabel(state, item.id, DB.flavorById), dataset: { test: "shop-flavor-mastery" } }) : null,
         current ? el("p.shop-current", { text: `${rig && !state.equip.rig ? "自動選択" : "装備中"}：${current.name}${current.capacity ? `（通常${current.capacity}g）` : ""}` }) : null,
+        currentRig ? el("p.shop-current", { text: `${currentRig.use}。${currentRig.caution}` }) : null,
         backdrop ? el("p", { text: `台のスキンと「マイシーシャ」の撮影背景「${backdrop}」${ownsSkin(state, item.id) ? "は解放済み" : "付き"}` }) : null,
         flavor ? flavorFeatureCard(item, { description: shopText(item.description), makerLabel: shopText(fGuide?.makerLabel || ""), el: guide })
           : equipmentGuide(item, current?.id, undefined, guide),
@@ -611,9 +613,10 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
         const budget = purchaseBudget(cart.get(errand) || 0);
         lines.push(total > budget ? ["不足", priceText(total - budget)] : ["購入後の残金", priceText(session.money - total)]);
       }
-      const orderBody = vertical ? (session.chapter === 1 ? lines.map(pair => pair.join(" ")).join(" ／ ") : lines.flat().join("")).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+      const orderBody = vertical ? lines.map(pair => pair.join(" ")).join(" ／ ").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
         : el("div.shop-order", lines.map(([name, price]) => el("p", [el("span", { text: name }), el("b", { text: price })])));
-      const clear = await modal({ title: "選択した商品", className: "shop-dialog", body: orderBody, options: [{ label: "選択をクリア", value: true, test: "shop-clear" }, { label: "一覧に戻る", value: false, primary: true }] });
+      const title = vertical && !firstErrand ? "内訳（購入は一覧から）" : "選択した商品";
+      const clear = await modal({ title, className: "shop-dialog", body: orderBody, options: [{ label: "選択をクリア", value: true, test: "shop-clear" }, { label: "一覧に戻る", value: false, primary: true }] });
       confirming = false;
       if (!live()) return;
       if (clear) cart.clear(); render();

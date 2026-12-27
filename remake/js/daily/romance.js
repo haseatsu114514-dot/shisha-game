@@ -121,7 +121,7 @@ const gateScene = (id) => ({
     { speaker: "", text: "（この気持ちに、名前をつけるなら——）" },
     { type: "choice", prompt: "告白のタイミングについて聞かれている", choices: [
       { text: "今日、想いを伝えよう", next: "go" },
-      { text: "……まだ、今は胸にしまっておく", next: "wait" },
+      { text: "……まだ、今は胸にしまっておく（後日また選べる）", next: "wait" },
     ] },
   ],
   branches: {
@@ -253,7 +253,9 @@ async function playNightConfession(beat, { busyNight, companion, current }) {
       dialogue_id: "remake_minto_name_before_confession",
       metadata: { bg: "res://assets/backgrounds/bg_street_night.png", private_scene: true },
       lines: [
-        { speaker: "", text: "仕事を終えて、私服の彼女と待ち合わせた。話し始める前に、彼女が小さく息を吸った。" },
+        { speaker: "", text: companion === id
+          ? "私服の彼女が足を止めた。何か言いたそうに、小さく息を吸う。"
+          : "仕事を終えて、私服の彼女と待ち合わせた。話し始める前に、彼女が小さく息を吸った。" },
         { speaker: "minto", face: "ura_normal", text: "……改めて、ちゃんと名乗るね。木成頼栞。お店では『みんと』だけど、2人の時は、栞って呼んでくれたら嬉しい" },
         { type: "set_flag", flag: "_minto_name_known" }, // ここから名前欄も「栞」
         { speaker: "hajime", face: "normal", text: "栞さん。……教えてくれて、ありがとう" },

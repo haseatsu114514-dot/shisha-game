@@ -293,7 +293,7 @@ async function baitoShift({ called, story, owner, signal }) {
   if (extra) toast(`日当のうち急なシフト手当 ${extra.toLocaleString("ja-JP")}円`, { kind: "good" });
   if (condition.shiftBonus) toast(`仕上げは好調。手当 +${condition.shiftBonus.toLocaleString("ja-JP")}円`, { kind: "good" });
   const commissionExtra = pay.commission - floorShiftPay(owner.chapter, floorNight.sales, 0).commission;
-  if (commissionExtra > 0) toast(`売り上手。歩合は売上の${floorCommissionPercent(commissionBonus)}%（+${commissionExtra.toLocaleString("ja-JP")}円）`, { kind: "good" });
+  if (commissionExtra > 0) toast(`売り上手で歩合${floorCommissionPercent(commissionBonus)}%（うち${commissionExtra.toLocaleString("ja-JP")}円がスキル分）`, { kind: "good" });
   if (condition.health === "red" && (bonus > 0 || callingBonus > 0)) {
     toast("疲れで仕上げが不安定。指名・呼び込みのボーナスは半額", { kind: "warn" });
   }

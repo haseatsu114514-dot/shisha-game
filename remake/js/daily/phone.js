@@ -138,6 +138,22 @@ const replySlot = (m) => m.time_slot === "night" ? 1 : storeInvitationSpot(m) ? 
 
 const bookedInvitation = (invite) => [...(state.inbox || [])].reverse().find((item) => item.result === "accepted"
   && (invite.originId ? originId(item) === invite.originId : item.msg?.accept_event === invite.event && item.msg?.sender === invite.sender));
+// 受けた直後の操作案内は、約束が済んだ後のトークでは履歴として読める形にする。
+const INVITE_NOTE = {
+  TONARI_SHIFT: "このあと tonari のシフトに入る",
+  AFTER_CLOSE: "夜の行動を予約。仕事を選ばなくても、閉店後に自動で向かう",
+  DEPART_ON_CLOSE: "トーク一覧に戻ってスマホを閉じると、自動で出発",
+};
+const pastInviteNote = new Map([
+  [INVITE_NOTE.TONARI_SHIFT, "tonari のシフトを引き受けた"],
+  [INVITE_NOTE.AFTER_CLOSE, "閉店後に会う約束をした"],
+  [INVITE_NOTE.DEPART_ON_CLOSE, "このあと向かうことにした"],
+]);
+function historyNote(item, note) {
+  const past = pastInviteNote.get(note);
+  if (!past || state.pendingInvite && bookedInvitation(state.pendingInvite) === item) return note;
+  return past;
+}
 const invitationSource = (invite, item) => DB.lime.find((m) => m.id === (invite.originId || (item && originId(item))))
   || item?.msg || DB.lime.find((m) => m.accept_event === invite.event && m.sender === invite.sender);
 
@@ -958,10 +974,16 @@ function dayLabel(item) {
   const otherChapter = item.chapter != null && item.chapter !== state.chapter;
   if (!otherChapter && item.day === state.day) return "今日";
   if (!otherChapter && item.day === state.day - 1) return "昨日";
-  // 第2章の履歴は通算日で保存する。章をまたいだ後も当時の開始日から数える。
-  const start = state.flags?._ch2_day1?.startDay;
-  const day = item.chapter === 2 && item.day >= start
-    ? chapterDay({ chapter: 2, day: item.day, flags: state.flags }) : item.day;
+  // 出発後も、地元にいた日と現地のDAY1からの日付を区別する。
+  const prep = state.flags?.[`_ch${item.chapter}_prep`];
+  if (item.day >= prep?.startDay && item.day < prep.startDay + prep.days) {
+    return `${otherChapter ? `第${item.chapter}章 ` : ""}出発前${item.day - prep.startDay + 1}日目`;
+  }
+  // 通算日で保存された履歴は、章をまたいだ後も当時の開始日から数える。
+  const start = item.chapter === 2 ? state.flags?._ch2_day1?.startDay
+    : item.chapter === 3 ? state.flags?._ch3_intro?.startDay : null;
+  const day = start && item.day >= start
+    ? chapterDay({ chapter: item.chapter, day: item.day, flags: state.flags }) : item.day;
   return otherChapter ? `第${item.chapter}章 DAY ${day}` : `DAY ${day}`;
 }
 // 昼が物語で埋まった日に届いた誘いは、地図を開いた時点で返信できない。
@@ -1351,6 +1373,7 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
     }
     if (!alive()) return; // 読み終える前に戻ったら、既読・報酬を付けない
     if (m.id === "lime_naru_day5") ui.note(NARU_PHOTO_NOTE);
+    if (m.id?.startsWith("_lover_morning_") && !m.replies?.length) ui.note("朝のひとことは読むだけ。返信の操作は不要。");
     if (!item.read && !(m.replies?.length) && m.type !== "invitation" && m.type !== "rumor" && isLover(m.sender)) {
       await prepareLoveAffinity([m.sender]);
       if (!alive()) return;
@@ -1369,7 +1392,7 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
     if (missed) { ui.note(missed); return; }
     if (needsMissedReplyFallback(item)) { ui.note(MISSED_REPLY_NOTE); return; }
     for (const entry of item.log || []) {
-      if (entry.note) ui.note(entry.note);
+      if (entry.note) ui.note(historyNote(item, entry.note));
       else await drawMessage(ui, entry, entry.me, from, false);
     }
     return;
@@ -1444,12 +1467,12 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
         state.pendingInvite = inv;
         declineConflictingInvites(item, ui.inviteOptions);
       }
-      const t = m.accept_event === "__sumi_baito__" ? "このあと tonari のシフトに入る"
+      const t = m.accept_event === "__sumi_baito__" ? INVITE_NOTE.TONARI_SHIFT
         : m.accept_event === "__mukai_baito__" ? "このあと mukai で店番ゲームを始める"
         : m.temporary_closed ? "臨時休暇の午後に会う約束ができた"
-        : m.after_close ? "夜の行動を予約。仕事を選ばなくても、閉店後に自動で向かう"
+        : m.after_close ? INVITE_NOTE.AFTER_CLOSE
         : m.closed_on != null ? "定休日の午後に会う約束ができた"
-        : night ? "今夜の約束ができた" : forced ? "このあと向かうことにした" : "トーク一覧に戻ってスマホを閉じると、自動で出発";
+        : night ? "今夜の約束ができた" : forced ? "このあと向かうことにした" : INVITE_NOTE.DEPART_ON_CLOSE;
       item.log.push({ note: t });
       await ui.bubble(pick.text, true);
       if (alive() && responseMedia) await drawMessage(ui, responseMedia, false, from);
@@ -1573,7 +1596,7 @@ function drawHistory(items, ui) {
       if (missed) { ui.note(missed); continue; }
       if (needsMissedReplyFallback(it)) { ui.note(MISSED_REPLY_NOTE); continue; }
       for (const l of it.log || []) {
-        if (l.note) ui.note(l.note);
+        if (l.note) ui.note(historyNote(it, l.note));
         else drawMessage(ui, l, l.me, accountOf(it), false);
       }
     }
@@ -1629,6 +1652,10 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
       shortcut, name: shortcut.label, preview: shortcut.sub || "", tag: shortcut.tag, test: `lime-shortcut-${shortcut.id}`,
       run: () => { SE.click(); chosenShortcut = shortcut; resolveClose(); },
     });
+    if (state.chapter === 3 && state.day === state.flags?._ch3_intro?.startDay + 1
+      && state.flags._lime_contact_mashiro && state.flags._lime_contact_mukai_master) {
+      ui.tip("ましろとムカイさんは友だちに追加済み。トークは連絡が届くと表示されます。", "lime-mukai-friends");
+    }
     if (!senders.length) {
       // トークが0件でも交換済みの人数は出す（#5878）。数え方は交換演出（motions/lime.js の earlierFriends）と同じ:
       // 連絡先＋交換フラグの重複なし、私用のみんとは別アカウントで1人分。
@@ -1654,8 +1681,10 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
       const xpChat = items.some(pendingMaxHeartChat);
       const lastContent = [...(last.msg.messages || []), ...(last.read ? last.log || [] : [])]
         .map(messageContent).filter(Boolean).at(-1);
+      // 吹き出しのない通話履歴も、トークを開いた時と同じ記録を見せる。
+      const note = !lastContent && last.read && last.log?.at(-1)?.note;
       const preview = lastContent?.kind === "text" ? plain(lastContent.text)
-        : lastContent?.asset?.preview || lastContent?.fallback || "";
+        : lastContent?.asset?.preview || lastContent?.fallback || (note ? historyNote(last, note) : "");
       ui.contact({
         account: sender, unread, name: limeName(sender), preview, day: dayLabel(last), xp: !openInv && xpChat,
         tag: openInv ? "誘い" : xpChat ? "♥5・経験値" : last.msg.type === "chat" ? "雑談" : null,
@@ -1719,12 +1748,20 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
     if (status) ui.tip(status, "lime-story-contact");
     // 既読ぶんは履歴としてすぐ出す。未読も、開いた時点で届いていた過去分は一括表示し、
     // 開いた後に届いた分だけを順に流す（返事待ちの操作はどちらも従来どおり）
-    if (!item) drawHistory(items.filter((i) => i.read), ui);
-    for (const it of items) {
+    const history = items.filter(it => it.read);
+    if (!item) drawHistory(history, ui);
+    // 物語の履歴より前の未読を後から開いたとき、新しい返事と区別する。
+    const lastRead = items.indexOf(history.at(-1));
+    let previous = history.at(-1);
+    for (const [i, it] of items.entries()) {
       if (!ui.live(g)) return;
       if (it.read && it.done) continue;
-      const previous = items[items.indexOf(it) - 1];
-      if (!item && !it.read && (!previous || it.day !== previous.day || it.chapter !== previous.chapter)) ui.note(dayLabel(it), ".day");
+      if (!item && !it.read) {
+        if (!previous || it.day !== previous.day || it.chapter !== previous.chapter) {
+          ui.note(i < lastRead ? `${dayLabel(it)}（過去の未読）` : dayLabel(it), ".day");
+        }
+        previous = it;
+      }
       const result = await runItem(it, ui, accepted, { tutorial, forced: !!story, onRead: story?.onRead, instant: !!backlog?.has(it) });
       if (active() && it.done) story?.onRead?.();
       if (result === "deferred" && ui.live(g)) { showList(); return; }

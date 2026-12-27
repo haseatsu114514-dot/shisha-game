@@ -4,7 +4,7 @@
 // 本編からは DJ と同じく iframe で重ねて開く（?embed=1）。本編へ送るのは2つだけ:
 //   {type:'rokuro-result', version:2, grade, score, shape, family, tier, cleared, clears, steps, evenness, warped, collapses, piercedBottom, twisted, hagal}
 //     … 結果の札で「窯入れ・翌日受取」を押した時に1回だけ（「もう一度」で挽き直した器は送らない）。clears は、この回
-//       （「もう一度」を含む）にクリアした段。本編は窯に入れた時に段のクリアを記録する（上級を初めてなら白火1つ）
+//       （「もう一度」を含む）にクリアした段。本編は窯に入れた時に段のクリアを記録する
 //   {type:'rokuro-exit'} … 「戻る」か「窯入れ・翌日受取」の後。本編は iframe を片付ける
 // 引数: ?embed=1 / ?mute=1 / ?vol=0〜1 / ?bgm=0〜1 / ?time=night（夜の工房）/ ?style=classic（顔アイコンを現行版の絵に）
 //       ?tiers=easy,normal（選べる段）&tier=normal（はじめに選んでおく段）&cleared=easy（クリア済みの段）
@@ -174,7 +174,7 @@ function renderTiers() {
     });
     return b;
   }));
-  const gift = embedded ? (clearedTier('hard') ? '上級はクリア済み' : '上級を初めてクリアすると白火1つ') : '';
+  const gift = embedded ? (clearedTier('hard') ? '上級はクリア済み' : '上級初クリアの経験値は窯入れで獲得') : '';
   $('tier-note').textContent = `評価${ROKURO_CLEAR_GRADE}以上でクリア。${gift}`;
 }
 renderTiers();
@@ -859,7 +859,7 @@ function clearNews(r) {
   sessionClears.add(r.tier);
   renderTiers();
   if (!first) return 'クリア';
-  if (r.tier === 'hard') return embedded ? 'はじめてのクリア！ 窯に入れると白火が1つ届く' : 'はじめてのクリア！';
+  if (r.tier === 'hard') return embedded ? '初クリア！ 窯に入れると経験値を獲得' : 'はじめてのクリア！';
   return `クリア！ ${TIER_LABEL[TIERS[TIERS.indexOf(r.tier) + 1]]}が開いた`;
 }
 

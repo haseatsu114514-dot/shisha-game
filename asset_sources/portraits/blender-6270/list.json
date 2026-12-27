@@ -1,0 +1,1612 @@
+[
+  {
+    "id": "tsumugi",
+    "face": "baito_bow",
+    "costume": "バイト",
+    "path": "assets/sprites/character_variants/new/tsumugi/chr_tsumugi_baito_bow.png",
+    "name": "つむぎ",
+    "sha256": "249bea598c67dec06f980386d4da1f020f708c0b44cd6a27f44d16866e47a415",
+    "render": "renders/tsumugi/baito_bow.png",
+    "delivery": "remake/img/sprites/character_variants/new/tsumugi/chr_tsumugi_baito_bow.webp"
+  },
+  {
+    "id": "tsumugi",
+    "face": "baito_evil",
+    "costume": "バイト",
+    "path": "assets/sprites/character_variants/new/tsumugi/chr_tsumugi_baito_evil.png",
+    "name": "つむぎ",
+    "sha256": "d6e38f1d282f7ab5234e0264a1c555290b6d578a7ffc09c526324e0de0283952",
+    "render": "renders/tsumugi/baito_evil.png",
+    "delivery": "remake/img/sprites/character_variants/new/tsumugi/chr_tsumugi_baito_evil.webp"
+  },
+  {
+    "id": "tsumugi",
+    "face": "baito_mouthsmile",
+    "costume": "バイト",
+    "path": "assets/sprites/character_variants/new/tsumugi/chr_tsumugi_baito_mouthsmile.png",
+    "name": "つむぎ",
+    "sha256": "17c3b9dbe3be13d06fab54469ae0ee03e146b5c580310717161595c163e61c4b",
+    "render": "renders/tsumugi/baito_mouthsmile.png",
+    "delivery": "remake/img/sprites/character_variants/new/tsumugi/chr_tsumugi_baito_mouthsmile.webp"
+  },
+  {
+    "id": "tsumugi",
+    "face": "baito_normal",
+    "costume": "バイト",
+    "path": "assets/sprites/character_variants/new/tsumugi/chr_tsumugi_baito_normal.png",
+    "name": "つむぎ",
+    "sha256": "13b416a1c9a581d6c852579d71321ba53834cfb6d676362318fc70280badb842",
+    "render": "renders/tsumugi/baito_normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/tsumugi/chr_tsumugi_baito_normal.webp"
+  },
+  {
+    "id": "tsumugi",
+    "face": "baito_sad",
+    "costume": "バイト",
+    "path": "assets/sprites/character_variants/new/tsumugi/chr_tsumugi_baito_sad.png",
+    "name": "つむぎ",
+    "sha256": "c211d920be32cd49167d89cd120f4805f2ffebc450f49fe6f0a5d22ed8f46b47",
+    "render": "renders/tsumugi/baito_sad.png",
+    "delivery": "remake/img/sprites/character_variants/new/tsumugi/chr_tsumugi_baito_sad.webp"
+  },
+  {
+    "id": "tsumugi",
+    "face": "baito_serious",
+    "costume": "バイト",
+    "path": "assets/sprites/character_variants/new/tsumugi/chr_tsumugi_baito_serious.png",
+    "name": "つむぎ",
+    "sha256": "f0ffaafe10f18ae16cd50e703e2a3fdf48fec5de435e688e2762620d04c20ea8",
+    "render": "renders/tsumugi/baito_serious.png",
+    "delivery": "remake/img/sprites/character_variants/new/tsumugi/chr_tsumugi_baito_serious.webp"
+  },
+  {
+    "id": "tsumugi",
+    "face": "baito_smile",
+    "costume": "バイト",
+    "path": "assets/sprites/character_variants/new/tsumugi/chr_tsumugi_baito_smile.png",
+    "name": "つむぎ",
+    "sha256": "1becf9013c3f63855072a1be281b939a1abf36416a1b33446158b42e0d8f9811",
+    "render": "renders/tsumugi/baito_smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/tsumugi/chr_tsumugi_baito_smile.webp"
+  },
+  {
+    "id": "tsumugi",
+    "face": "baito_surprise",
+    "costume": "バイト",
+    "path": "assets/sprites/character_variants/new/tsumugi/chr_tsumugi_baito_surprise.png",
+    "name": "つむぎ",
+    "sha256": "11482912f900b683b9dfb209804cd1b039585fef38d84016f873c0b05e7d9830",
+    "render": "renders/tsumugi/baito_surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/tsumugi/chr_tsumugi_baito_surprise.webp"
+  },
+  {
+    "id": "tsumugi",
+    "face": "baito_yandere",
+    "costume": "バイト",
+    "path": "assets/sprites/character_variants/new/tsumugi/chr_tsumugi_baito_yandere.png",
+    "name": "つむぎ",
+    "sha256": "9d83d935d40c44e4a62eb10a1bdc51b0c74375da46593d7bd5924f6f84b3986d",
+    "render": "renders/tsumugi/baito_yandere.png",
+    "delivery": "remake/img/sprites/character_variants/new/tsumugi/chr_tsumugi_baito_yandere.webp"
+  },
+  {
+    "id": "tsumugi",
+    "face": "swim_normal",
+    "costume": "水着",
+    "path": "assets/sprites/character_variants/new/tsumugi/chr_tsumugi_swim_normal.png",
+    "name": "つむぎ",
+    "sha256": "0a1b07bfb3d694c58c71e6c18124251bb68ba87c81d1101aa723cfd82872382b",
+    "render": "renders/tsumugi/swim_normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/tsumugi/chr_tsumugi_swim_normal.webp"
+  },
+  {
+    "id": "tsumugi",
+    "face": "swim_smile",
+    "costume": "水着",
+    "path": "assets/sprites/character_variants/new/tsumugi/chr_tsumugi_swim_smile.png",
+    "name": "つむぎ",
+    "sha256": "fe8361ad6728a6d6a21c3c61f1acf3e7988f2c9eb99b11e855e6c85f2ee72a72",
+    "render": "renders/tsumugi/swim_smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/tsumugi/chr_tsumugi_swim_smile.webp"
+  },
+  {
+    "id": "ageha",
+    "face": "swim_normal",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/ageha/chr_ageha_swim_normal.webp",
+    "name": "あげは",
+    "sha256": "e1e9e01072fbd4658a9bb68811fec85f1322e28238d063ce83bb01f70fd7e280",
+    "render": "renders/ageha/swim_normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/ageha/chr_ageha_swim_normal.webp"
+  },
+  {
+    "id": "ageha",
+    "face": "swim_smile",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/ageha/chr_ageha_swim_smile.webp",
+    "name": "あげは",
+    "sha256": "9b6fa83b5562aeca4aaeee9611bd6117619f3d49b01a7a091711cebbfa826fe4",
+    "render": "renders/ageha/swim_smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/ageha/chr_ageha_swim_smile.webp"
+  },
+  {
+    "id": "ageha",
+    "face": "swim_surprise",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/ageha/chr_ageha_swim_surprise.webp",
+    "name": "あげは",
+    "sha256": "88f93c14b643b853cb3c71b6f5cbd87fe11e0c5de550a65ddf67c465bdcdd498",
+    "render": "renders/ageha/swim_surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/ageha/chr_ageha_swim_surprise.webp"
+  },
+  {
+    "id": "adam",
+    "face": "swim_normal",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/adam/chr_adam_swim_normal.webp",
+    "name": "アダム",
+    "sha256": "9e350b9911b0403817b11a37dc90035add0d2c51cc12f5f0f35ff294faa949a2",
+    "render": "renders/adam/swim_normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/adam/chr_adam_swim_normal.webp"
+  },
+  {
+    "id": "adam",
+    "face": "swim_serious",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/adam/chr_adam_swim_serious.webp",
+    "name": "アダム",
+    "sha256": "a9500e6076218c96112e64178bea046fac6ace267e0450c09c0e605d7fcd6f82",
+    "render": "renders/adam/swim_serious.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/adam/chr_adam_swim_serious.webp"
+  },
+  {
+    "id": "adam",
+    "face": "swim_smile",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/adam/chr_adam_swim_smile.webp",
+    "name": "アダム",
+    "sha256": "6f2d0aa0fd02f2637c0b7ba70bea9545882498de124012fae6e6342d9cdf2ca6",
+    "render": "renders/adam/swim_smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/adam/chr_adam_swim_smile.webp"
+  },
+  {
+    "id": "adam",
+    "face": "swim_surprise",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/adam/chr_adam_swim_surprise.webp",
+    "name": "アダム",
+    "sha256": "2f57694e6db0e744c201145ecaef64262cf31d5adbe4154d96b9e9e7c81a9cd5",
+    "render": "renders/adam/swim_surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/adam/chr_adam_swim_surprise.webp"
+  },
+  {
+    "id": "hiyori",
+    "face": "swim_normal",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/hiyori/chr_hiyori_swim_normal.webp",
+    "name": "泡沫ひより",
+    "sha256": "1bb1d98420405f04d389bb0fb31baf3a8dc90050e64a3a8b6bfd7b5cbd4d9b40",
+    "render": "renders/hiyori/swim_normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/hiyori/chr_hiyori_swim_normal.webp"
+  },
+  {
+    "id": "hiyori",
+    "face": "swim_sad",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/hiyori/chr_hiyori_swim_sad.webp",
+    "name": "泡沫ひより",
+    "sha256": "25344802582c03b186d4c41da606a22c50405686339dfbb98d3f6b9a82038f50",
+    "render": "renders/hiyori/swim_sad.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/hiyori/chr_hiyori_swim_sad.webp"
+  },
+  {
+    "id": "hiyori",
+    "face": "swim_serious",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/hiyori/chr_hiyori_swim_serious.webp",
+    "name": "泡沫ひより",
+    "sha256": "ced3dbff08818fe8a452da155431de820801f3e7d43bea68c77c5be28454f795",
+    "render": "renders/hiyori/swim_serious.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/hiyori/chr_hiyori_swim_serious.webp"
+  },
+  {
+    "id": "hiyori",
+    "face": "swim_smile",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/hiyori/chr_hiyori_swim_smile.webp",
+    "name": "泡沫ひより",
+    "sha256": "661641f9f7f3be23b189090b3f6e8a202f2b898798ae42fb6c7b4ba3a1402ced",
+    "render": "renders/hiyori/swim_smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/hiyori/chr_hiyori_swim_smile.webp"
+  },
+  {
+    "id": "hiyori",
+    "face": "swim_surprise",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/hiyori/chr_hiyori_swim_surprise.webp",
+    "name": "泡沫ひより",
+    "sha256": "8123ae5837357d8cf108671e431b10ecfe8ee6889cd5d0fe99ce097061936663",
+    "render": "renders/hiyori/swim_surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/hiyori/chr_hiyori_swim_surprise.webp"
+  },
+  {
+    "id": "khalil",
+    "face": "normal",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/khalil/chr_khalil_normal.webp",
+    "name": "ハリール",
+    "sha256": "ffd3eab7c0632aae36fe6b683c0ce0053f6207243a9aadbf7ede47481c714989",
+    "render": "renders/khalil/normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/khalil/chr_khalil_normal.webp"
+  },
+  {
+    "id": "khalil",
+    "face": "smile",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/khalil/chr_khalil_smile.webp",
+    "name": "ハリール",
+    "sha256": "8754320700e76f876aa61fd0653858fd1fc96275970b90e51d1669bfa0e662fa",
+    "render": "renders/khalil/smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/khalil/chr_khalil_smile.webp"
+  },
+  {
+    "id": "mashiro",
+    "face": "normal",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/mashiro/chr_mashiro_normal.webp",
+    "name": "ましろ",
+    "sha256": "fe2d9072fb289153a075f6db749946fc929630fd4d4412cf332fc33302a65772",
+    "render": "renders/mashiro/normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/mashiro/chr_mashiro_normal.webp"
+  },
+  {
+    "id": "mashiro",
+    "face": "sad",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/mashiro/chr_mashiro_sad.webp",
+    "name": "ましろ",
+    "sha256": "66bf6a417fdf275aa29c78c5a8c9dc9248e3fbfc292e83f29b083950f2f68730",
+    "render": "renders/mashiro/sad.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/mashiro/chr_mashiro_sad.webp"
+  },
+  {
+    "id": "mashiro",
+    "face": "serious",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/mashiro/chr_mashiro_serious.webp",
+    "name": "ましろ",
+    "sha256": "a859d1897b068b1333acc0d29cb59c72106a2c81b1794f541baec27cf42d3163",
+    "render": "renders/mashiro/serious.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/mashiro/chr_mashiro_serious.webp"
+  },
+  {
+    "id": "mashiro",
+    "face": "sleep",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/mashiro/chr_mashiro_sleep.webp",
+    "name": "ましろ",
+    "sha256": "fe0fde9f19af587b451844c5fb4c2cbf82a5a8de697e14dcb1cfa027a7692a49",
+    "render": "renders/mashiro/sleep.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/mashiro/chr_mashiro_sleep.webp"
+  },
+  {
+    "id": "mashiro",
+    "face": "smile",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/mashiro/chr_mashiro_smile.webp",
+    "name": "ましろ",
+    "sha256": "8fcbabde0235012f7f037173d6fc797bd5eb947b2a3ed74550c62f690ef313d4",
+    "render": "renders/mashiro/smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/mashiro/chr_mashiro_smile.webp"
+  },
+  {
+    "id": "mashiro",
+    "face": "surprise",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/mashiro/chr_mashiro_surprise.webp",
+    "name": "ましろ",
+    "sha256": "50637d170a540be3dea5ee9cce61dcaeeb35bba934b5884be6d606ffa297bfec",
+    "render": "renders/mashiro/surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/mashiro/chr_mashiro_surprise.webp"
+  },
+  {
+    "id": "mashiro",
+    "face": "yawn",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/mashiro/chr_mashiro_yawn.webp",
+    "name": "ましろ",
+    "sha256": "97b5413020a2fdc49c6e5d66b19d20d9b07536471c9695513647d1008e58c78b",
+    "render": "renders/mashiro/yawn.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/mashiro/chr_mashiro_yawn.webp"
+  },
+  {
+    "id": "mashiro",
+    "face": "swim_normal",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/mashiro/chr_mashiro_swim_normal.webp",
+    "name": "ましろ",
+    "sha256": "56f359fb2fbf226022570e209ca3dbd987db2d9092d6cd4bb04b01b51d4545ac",
+    "render": "renders/mashiro/swim_normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/mashiro/chr_mashiro_swim_normal.webp"
+  },
+  {
+    "id": "mashiro",
+    "face": "swim_sleep",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/mashiro/chr_mashiro_swim_sleep.webp",
+    "name": "ましろ",
+    "sha256": "64cf8331b70d64c0ac53d6c56940656c67c69e8b2253d7264676d8321d2f9d10",
+    "render": "renders/mashiro/swim_sleep.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/mashiro/chr_mashiro_swim_sleep.webp"
+  },
+  {
+    "id": "mashiro",
+    "face": "swim_smile",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/mashiro/chr_mashiro_swim_smile.webp",
+    "name": "ましろ",
+    "sha256": "c19ae6ed292e8a05e0b58a29843609fde7aedfa74810d5a65c816c6e8c5cd4de",
+    "render": "renders/mashiro/swim_smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/mashiro/chr_mashiro_swim_smile.webp"
+  },
+  {
+    "id": "mashiro",
+    "face": "swim_yawn",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/mashiro/chr_mashiro_swim_yawn.webp",
+    "name": "ましろ",
+    "sha256": "e72966da67a351ac2c2ea12ce865591ce0be2f758b1eac81045290ddb54cd5f9",
+    "render": "renders/mashiro/swim_yawn.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/mashiro/chr_mashiro_swim_yawn.webp"
+  },
+  {
+    "id": "minto",
+    "face": "swim_normal",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/minto/chr_minto_swim_normal.webp",
+    "name": "みんと",
+    "sha256": "2baacef512d9c138fd148dad7486e4affa4a6881d48fa6a59cb7dffbeacc73eb",
+    "render": "renders/minto/swim_normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/minto/chr_minto_swim_normal.webp"
+  },
+  {
+    "id": "minto",
+    "face": "swim_smile",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/minto/chr_minto_swim_smile.webp",
+    "name": "みんと",
+    "sha256": "c9eb79839bbf89f24752752a48890a75b20fed324dcce04d59f9a888fe25589d",
+    "render": "renders/minto/swim_smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/minto/chr_minto_swim_smile.webp"
+  },
+  {
+    "id": "minto",
+    "face": "swim_surprise",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/minto/chr_minto_swim_surprise.webp",
+    "name": "みんと",
+    "sha256": "22f072c493e96cc22d1eda49d2d983a41fb982a7072673a84b80c8aabbeb1843",
+    "render": "renders/minto/swim_surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/minto/chr_minto_swim_surprise.webp"
+  },
+  {
+    "id": "minto",
+    "face": "swim_wink",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/minto/chr_minto_swim_wink.webp",
+    "name": "みんと",
+    "sha256": "707158c38afbc1b686aca3d19191e1c2876e279d917039418d062fe24c430542",
+    "render": "renders/minto/swim_wink.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/minto/chr_minto_swim_wink.webp"
+  },
+  {
+    "id": "naru",
+    "face": "swim_normal",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/naru/chr_naru_swim_normal.webp",
+    "name": "なる",
+    "sha256": "2fd67c04a13bc6605bc661948c64a93d23f132378f2f53e7fa05fa0feb80d6db",
+    "render": "renders/naru/swim_normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/naru/chr_naru_swim_normal.webp"
+  },
+  {
+    "id": "naru",
+    "face": "swim_smile",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/naru/chr_naru_swim_smile.webp",
+    "name": "なる",
+    "sha256": "330cf6f640aa7fc7af96df4b1e7a23afc713440058ea3e9a0d5ebec379385097",
+    "render": "renders/naru/swim_smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/naru/chr_naru_swim_smile.webp"
+  },
+  {
+    "id": "naru",
+    "face": "swim_surprise",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/naru/chr_naru_swim_surprise.webp",
+    "name": "なる",
+    "sha256": "dea28bfc989945eadb592059205335b5d58942c5f587872d56915bf81b3383a3",
+    "render": "renders/naru/swim_surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/naru/chr_naru_swim_surprise.webp"
+  },
+  {
+    "id": "sai",
+    "face": "normal",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/sai/chr_sai_normal.webp",
+    "name": "六角 サイ",
+    "sha256": "3bf1fd19c0c325efa0c44645207f24fbcaa4c11187bfb4c06804158a395c80fe",
+    "render": "renders/sai/normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/sai/chr_sai_normal.webp"
+  },
+  {
+    "id": "sai",
+    "face": "serious",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/sai/chr_sai_serious.webp",
+    "name": "六角 サイ",
+    "sha256": "5bf3c32df58a15ad4f209eab88342ad7155873ffba6d0424cc5e9c8250b40eb4",
+    "render": "renders/sai/serious.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/sai/chr_sai_serious.webp"
+  },
+  {
+    "id": "sai",
+    "face": "smile",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/sai/chr_sai_smile.webp",
+    "name": "六角 サイ",
+    "sha256": "5f13dd7a55ee59cbed49c67806efe3ed4c84e4063aa79710bdedb99040501624",
+    "render": "renders/sai/smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/sai/chr_sai_smile.webp"
+  },
+  {
+    "id": "sai",
+    "face": "surprise",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/sai/chr_sai_surprise.webp",
+    "name": "六角 サイ",
+    "sha256": "571fa785e37786dcc039ba25d87aaeff8753c1940fcf0b9e6e177566e040bc52",
+    "render": "renders/sai/surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/sai/chr_sai_surprise.webp"
+  },
+  {
+    "id": "sai",
+    "face": "thinking",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/sai/chr_sai_thinking.webp",
+    "name": "六角 サイ",
+    "sha256": "ce3d4792168ed5855021e8aa5979d33e6b84e6560d4650e1c3ce46731644260e",
+    "render": "renders/sai/thinking.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/sai/chr_sai_thinking.webp"
+  },
+  {
+    "id": "ayatori",
+    "face": "nervous",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/saku/chr_saku_nervous.webp",
+    "name": "洞吹 陣",
+    "sha256": "3ce196ccf1a017a77941c801fd251703836b28d6a483421d0fc622fdf17d546a",
+    "render": "renders/ayatori/nervous.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/saku/chr_saku_nervous.webp"
+  },
+  {
+    "id": "ayatori",
+    "face": "normal",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/saku/chr_saku_normal.webp",
+    "name": "洞吹 陣",
+    "sha256": "3bdcb0826998108f0287c6586b2407fec65c775a6d1b17575bdbd80523b4dab2",
+    "render": "renders/ayatori/normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/saku/chr_saku_normal.webp"
+  },
+  {
+    "id": "ayatori",
+    "face": "sad",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/saku/chr_saku_sad.webp",
+    "name": "洞吹 陣",
+    "sha256": "34b4263582744c62d1a208e8436957961fd1edb57b6ab5f961d9e353668d99bf",
+    "render": "renders/ayatori/sad.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/saku/chr_saku_sad.webp"
+  },
+  {
+    "id": "ayatori",
+    "face": "serious",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/saku/chr_saku_serious.webp",
+    "name": "洞吹 陣",
+    "sha256": "fed486577f408efacdfe44ee431e114f651f392083f193eb4aa2398dc232aa09",
+    "render": "renders/ayatori/serious.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/saku/chr_saku_serious.webp"
+  },
+  {
+    "id": "ayatori",
+    "face": "smile",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/saku/chr_saku_smile.webp",
+    "name": "洞吹 陣",
+    "sha256": "e580714b2836b8119e5994934212a0d527d38c9510f4ecd4577c5307a86b253b",
+    "render": "renders/ayatori/smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/saku/chr_saku_smile.webp"
+  },
+  {
+    "id": "ayatori",
+    "face": "smug",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/saku/chr_saku_smug.webp",
+    "name": "洞吹 陣",
+    "sha256": "f28f961262544053831e5acf09ed6ea1568ac47084d9328de31d2590fc735d56",
+    "render": "renders/ayatori/smug.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/saku/chr_saku_smug.webp"
+  },
+  {
+    "id": "ayatori",
+    "face": "surprise",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/saku/chr_saku_surprise.webp",
+    "name": "洞吹 陣",
+    "sha256": "d3ef767d63c79a5c2485dc7b4271c1450a84c8eb5e591184e705f443ec56147d",
+    "render": "renders/ayatori/surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/saku/chr_saku_surprise.webp"
+  },
+  {
+    "id": "ayatori",
+    "face": "wild",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/saku/chr_saku_wild.webp",
+    "name": "洞吹 陣",
+    "sha256": "e5f8840dc5a37a6dba32b82338801bbb384cbcf80b1227ca5d28e2232b187288",
+    "render": "renders/ayatori/wild.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/saku/chr_saku_wild.webp"
+  },
+  {
+    "id": "ayatori",
+    "face": "swim_normal",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/saku/chr_saku_swim_normal.webp",
+    "name": "洞吹 陣",
+    "sha256": "b9dd51d7322d6ebea3d0128062125b640d02eaa46f164cad9f5bf6f341b48c87",
+    "render": "renders/ayatori/swim_normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/saku/chr_saku_swim_normal.webp"
+  },
+  {
+    "id": "ayatori",
+    "face": "swim_smile",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/saku/chr_saku_swim_smile.webp",
+    "name": "洞吹 陣",
+    "sha256": "804326f757f506d0bd590f51a016a186f41a306725599b60a5360a3f5d4807f3",
+    "render": "renders/ayatori/swim_smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/saku/chr_saku_swim_smile.webp"
+  },
+  {
+    "id": "ayatori",
+    "face": "swim_smug",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/saku/chr_saku_swim_smug.webp",
+    "name": "洞吹 陣",
+    "sha256": "bb2a8946833088d6bd5b508dda5d8bfd916a1b18220de3141876eeead8eaa7d9",
+    "render": "renders/ayatori/swim_smug.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/saku/chr_saku_swim_smug.webp"
+  },
+  {
+    "id": "samechan",
+    "face": "excited",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_excited.webp",
+    "name": "サメちゃん（暑海なぎさ）",
+    "sha256": "5536ee887cb61d4c4a06680d4f1049fb0025e44381417ec9cdb5d27734251399",
+    "render": "renders/samechan/excited.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_excited.webp"
+  },
+  {
+    "id": "samechan",
+    "face": "normal",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_normal.webp",
+    "name": "サメちゃん（暑海なぎさ）",
+    "sha256": "46a6683723dad0cac2d0b4586c5096e050d1462ab2b5b9852626216cbff1cca0",
+    "render": "renders/samechan/normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_normal.webp"
+  },
+  {
+    "id": "samechan",
+    "face": "serious",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_serious.webp",
+    "name": "サメちゃん（暑海なぎさ）",
+    "sha256": "f5bcac646bd2354fd8af003ea0a90889359cffb70b0bcca8a69c2c4bec8e2936",
+    "render": "renders/samechan/serious.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_serious.webp"
+  },
+  {
+    "id": "samechan",
+    "face": "smile",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_smile.webp",
+    "name": "サメちゃん（暑海なぎさ）",
+    "sha256": "f1cf92594279800648d8b9975286895668e180d5aa171500301dd44dd9e8b289",
+    "render": "renders/samechan/smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_smile.webp"
+  },
+  {
+    "id": "samechan",
+    "face": "surprise",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_surprise.webp",
+    "name": "サメちゃん（暑海なぎさ）",
+    "sha256": "bafc42da48241c5a2a2d2a40048305b86fe0f301eadb73454d2c42086358f7fe",
+    "render": "renders/samechan/surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_surprise.webp"
+  },
+  {
+    "id": "samechan",
+    "face": "ventriloquism",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_ventriloquism.webp",
+    "name": "サメちゃん（暑海なぎさ）",
+    "sha256": "fdeebea697151bdc7582ebf5db19b461c2270c7ac0a7c136dcd758f0edadd78a",
+    "render": "renders/samechan/ventriloquism.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_ventriloquism.webp"
+  },
+  {
+    "id": "samechan",
+    "face": "swim_normal",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_swim_normal.webp",
+    "name": "サメちゃん（暑海なぎさ）",
+    "sha256": "58e0d54bb376c3ff5677cefb845dfa4769e14cc2e04ce44b64ed2a53fdc41452",
+    "render": "renders/samechan/swim_normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_swim_normal.webp"
+  },
+  {
+    "id": "samechan",
+    "face": "swim_serious",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_swim_serious.webp",
+    "name": "サメちゃん（暑海なぎさ）",
+    "sha256": "c49764069442bcf12f1d60e1a3b512e132dcb6d86395912fad69b15559b24260",
+    "render": "renders/samechan/swim_serious.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_swim_serious.webp"
+  },
+  {
+    "id": "samechan",
+    "face": "swim_smile",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_swim_smile.webp",
+    "name": "サメちゃん（暑海なぎさ）",
+    "sha256": "59cd5e6ec4c3bebec88f2adc665a7f35d821892c64bd46e4cd70bb8748aaaa63",
+    "render": "renders/samechan/swim_smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_swim_smile.webp"
+  },
+  {
+    "id": "samechan",
+    "face": "swim_surprise",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_swim_surprise.webp",
+    "name": "サメちゃん（暑海なぎさ）",
+    "sha256": "f6de3e95ccb56ed9ae3d4c4f5daba7342a106d2a2a4c3870584935cb09850765",
+    "render": "renders/samechan/swim_surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/samechan/chr_samechan_swim_surprise.webp"
+  },
+  {
+    "id": "steve",
+    "face": "normal",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/steve/chr_steve_normal.webp",
+    "name": "スティーブ",
+    "sha256": "6c548831af73f5edcdb034fee4b9f7ba6638a7d945463426618a641949cb58b9",
+    "render": "renders/steve/normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/steve/chr_steve_normal.webp"
+  },
+  {
+    "id": "steve",
+    "face": "sad",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/steve/chr_steve_sad.webp",
+    "name": "スティーブ",
+    "sha256": "d3670059eb4d5e50d788cfe7f3aad7864d8627a95eeddbffd9dab4148f9e9ae2",
+    "render": "renders/steve/sad.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/steve/chr_steve_sad.webp"
+  },
+  {
+    "id": "steve",
+    "face": "serious",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/steve/chr_steve_serious.webp",
+    "name": "スティーブ",
+    "sha256": "5149db3c59a5e0ffe63b371d39d19aa60e578198280d3ce7fe0f13c846806321",
+    "render": "renders/steve/serious.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/steve/chr_steve_serious.webp"
+  },
+  {
+    "id": "steve",
+    "face": "smile",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/steve/chr_steve_smile.webp",
+    "name": "スティーブ",
+    "sha256": "35b8356be8b4df4949e26ec62fcccb4c57f5baa268f6647e690d01b4ef1d766e",
+    "render": "renders/steve/smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/steve/chr_steve_smile.webp"
+  },
+  {
+    "id": "steve",
+    "face": "surprise",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/steve/chr_steve_surprise.webp",
+    "name": "スティーブ",
+    "sha256": "3c804e8eab8918d7053fe115e7ca032747dbdcfa1f632e102b7ffec8e149ada4",
+    "render": "renders/steve/surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/steve/chr_steve_surprise.webp"
+  },
+  {
+    "id": "steve",
+    "face": "swim_normal",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/steve/chr_steve_swim_normal.webp",
+    "name": "スティーブ",
+    "sha256": "ce11ae18eeb320e440a72f1de5b72b388463a2b08a6ee6d369c5a80111e7f2b4",
+    "render": "renders/steve/swim_normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/steve/chr_steve_swim_normal.webp"
+  },
+  {
+    "id": "steve",
+    "face": "swim_serious",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/steve/chr_steve_swim_serious.webp",
+    "name": "スティーブ",
+    "sha256": "d1058fdd533a9a94bca3754b8482516b38dceea0a8eecc9bcbb5094502f4b4f6",
+    "render": "renders/steve/swim_serious.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/steve/chr_steve_swim_serious.webp"
+  },
+  {
+    "id": "steve",
+    "face": "swim_smile",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/steve/chr_steve_swim_smile.webp",
+    "name": "スティーブ",
+    "sha256": "4b6baa0f64dd463edeaa5600b6456762c51e9ea64d8ffbc2a862b969440a84aa",
+    "render": "renders/steve/swim_smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/steve/chr_steve_swim_smile.webp"
+  },
+  {
+    "id": "faris",
+    "face": "excited",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/faris/chr_faris_excited.webp",
+    "name": "ファーリス",
+    "sha256": "8861b7f5925d4fad4fb3498304fa8ba58bf3df13942250b26587ad614bf879db",
+    "render": "renders/faris/excited.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/faris/chr_faris_excited.webp"
+  },
+  {
+    "id": "faris",
+    "face": "normal",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/faris/chr_faris_normal.webp",
+    "name": "ファーリス",
+    "sha256": "9ce287f1707363c3967b1d48808f3766989e7a6385a275476a6d1a6579196a11",
+    "render": "renders/faris/normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/faris/chr_faris_normal.webp"
+  },
+  {
+    "id": "faris",
+    "face": "smile",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/faris/chr_faris_smile.webp",
+    "name": "ファーリス",
+    "sha256": "c154e9d605754548643891f1924d367cf33847de9bed47dc282fe3dd96c76659",
+    "render": "renders/faris/smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/faris/chr_faris_smile.webp"
+  },
+  {
+    "id": "faris",
+    "face": "surprise",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/faris/chr_faris_surprise.webp",
+    "name": "ファーリス",
+    "sha256": "789c4970ad0a6f496a7ae23d2410baeb906befa11529aea8ff0dc1e42f2afdd3",
+    "render": "renders/faris/surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/faris/chr_faris_surprise.webp"
+  },
+  {
+    "id": "faris",
+    "face": "wink",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/faris/chr_faris_wink.webp",
+    "name": "ファーリス",
+    "sha256": "77cd1fde06d501a3ec30dc3a22005a682b5f28e480b621f1e94480e4c54b269f",
+    "render": "renders/faris/wink.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/faris/chr_faris_wink.webp"
+  },
+  {
+    "id": "volk",
+    "face": "normal",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/volk/chr_volk_normal.webp",
+    "name": "ヴォルク",
+    "sha256": "df3c9c05f7128c95d6cef6349abf1d53e1359cebbb74bfeed50cf712e6276146",
+    "render": "renders/volk/normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/volk/chr_volk_normal.webp"
+  },
+  {
+    "id": "volk",
+    "face": "sad",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/volk/chr_volk_sad.webp",
+    "name": "ヴォルク",
+    "sha256": "e1580dcd6c49114686fc67e9e3b839cda21ef9ea0515bddc8e8056191abf4718",
+    "render": "renders/volk/sad.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/volk/chr_volk_sad.webp"
+  },
+  {
+    "id": "volk",
+    "face": "serious",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/volk/chr_volk_serious.webp",
+    "name": "ヴォルク",
+    "sha256": "a0b13b379eb67d16762db951335165f007793d472169bf27718144ab4c2de3d1",
+    "render": "renders/volk/serious.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/volk/chr_volk_serious.webp"
+  },
+  {
+    "id": "volk",
+    "face": "smile",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/volk/chr_volk_smile.webp",
+    "name": "ヴォルク",
+    "sha256": "9b1e86b6775ba2cb677e14549fc8bf39874c9b46e969be846855aa5d36f70b6c",
+    "render": "renders/volk/smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/volk/chr_volk_smile.webp"
+  },
+  {
+    "id": "volk",
+    "face": "surprise",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/volk/chr_volk_surprise.webp",
+    "name": "ヴォルク",
+    "sha256": "d0ed480accbd2947e7d4b35ebc43ccb6efea926f24882b235647c8d8a187e229",
+    "render": "renders/volk/surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/volk/chr_volk_surprise.webp"
+  },
+  {
+    "id": "volk",
+    "face": "swim_normal",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/volk/chr_volk_swim_normal.webp",
+    "name": "ヴォルク",
+    "sha256": "cb9fedfd22ba270f1c0f40b5772d2dcb0a31efed0304349aea548a2d307c413c",
+    "render": "renders/volk/swim_normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/volk/chr_volk_swim_normal.webp"
+  },
+  {
+    "id": "volk",
+    "face": "swim_serious",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/volk/chr_volk_swim_serious.webp",
+    "name": "ヴォルク",
+    "sha256": "8b0fc149d19d427bdd537e5d790bfc78de8c2e1addc415ab8ea9abb2d52ba561",
+    "render": "renders/volk/swim_serious.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/volk/chr_volk_swim_serious.webp"
+  },
+  {
+    "id": "volk",
+    "face": "swim_smile",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/volk/chr_volk_swim_smile.webp",
+    "name": "ヴォルク",
+    "sha256": "7ab06cc6a133ca46bf6e6481dac336f0f223cb4c8a3ca1feebe011afb6e29152",
+    "render": "renders/volk/swim_smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/volk/chr_volk_swim_smile.webp"
+  },
+  {
+    "id": "kumicho",
+    "face": "normal",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/kumicho/chr_kumicho_normal.webp",
+    "name": "シーシャ組長",
+    "sha256": "2bf7c1b2312977534a9691809ab47b48ba4ef6a467678ad2cdb49c7cde5c76c6",
+    "render": "renders/kumicho/normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/kumicho/chr_kumicho_normal.webp"
+  },
+  {
+    "id": "kumicho",
+    "face": "sad",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/kumicho/chr_kumicho_sad.webp",
+    "name": "シーシャ組長",
+    "sha256": "241057255a6db52e3af7ccea30cda3d2f7f35763da029760f7aec5de29dc3d23",
+    "render": "renders/kumicho/sad.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/kumicho/chr_kumicho_sad.webp"
+  },
+  {
+    "id": "kumicho",
+    "face": "serious",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/kumicho/chr_kumicho_serious.webp",
+    "name": "シーシャ組長",
+    "sha256": "b7a423c60a2a95687e89cd151596e7c67d436498b6fffd1a50cb36f4b7f8bd31",
+    "render": "renders/kumicho/serious.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/kumicho/chr_kumicho_serious.webp"
+  },
+  {
+    "id": "kumicho",
+    "face": "smile",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/kumicho/chr_kumicho_smile.webp",
+    "name": "シーシャ組長",
+    "sha256": "f32e9ce3866baea9be1a7242aae22132f44c44daac37bb47af7a6f7dcf70789f",
+    "render": "renders/kumicho/smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/kumicho/chr_kumicho_smile.webp"
+  },
+  {
+    "id": "kumicho",
+    "face": "smug",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/kumicho/chr_kumicho_smug.webp",
+    "name": "シーシャ組長",
+    "sha256": "f88fa5501a8bf39ed9f02832166346c3605b873ef7281e0d5646d24d7b3d453a",
+    "render": "renders/kumicho/smug.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/kumicho/chr_kumicho_smug.webp"
+  },
+  {
+    "id": "kumicho",
+    "face": "surprise",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/kumicho/chr_kumicho_surprise.webp",
+    "name": "シーシャ組長",
+    "sha256": "809f411efb23298aac5fae80c431cce1ca0c62af7776fc162981bc4a5a2aec59",
+    "render": "renders/kumicho/surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/kumicho/chr_kumicho_surprise.webp"
+  },
+  {
+    "id": "kumicho",
+    "face": "swim_normal",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/kumicho/chr_kumicho_swim_normal.webp",
+    "name": "シーシャ組長",
+    "sha256": "89c51d3e3aede42854841a43d76cdf5367211c4e8609eb640d4d4b864c2197ed",
+    "render": "renders/kumicho/swim_normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/kumicho/chr_kumicho_swim_normal.webp"
+  },
+  {
+    "id": "kumicho",
+    "face": "swim_serious",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/kumicho/chr_kumicho_swim_serious.webp",
+    "name": "シーシャ組長",
+    "sha256": "a50102c3c60433ffaf0571a08254a2413d1539f984c5907836e1beb35868b1e7",
+    "render": "renders/kumicho/swim_serious.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/kumicho/chr_kumicho_swim_serious.webp"
+  },
+  {
+    "id": "kumicho",
+    "face": "swim_smile",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/kumicho/chr_kumicho_swim_smile.webp",
+    "name": "シーシャ組長",
+    "sha256": "96ecb0d3cfbab668cea1f84130d2f98b19ab2f95309bffbeb50ced3c62d253f0",
+    "render": "renders/kumicho/swim_smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/kumicho/chr_kumicho_swim_smile.webp"
+  },
+  {
+    "id": "kuraudo",
+    "face": "normal",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/rei/chr_rei_normal.webp",
+    "name": "†黒羅雨℃†",
+    "sha256": "b0cd1af956064e25ef54fe940bedf74dc60aeeef090de07dd1b9c399fbdd4e8a",
+    "render": "renders/kuraudo/normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/rei/chr_rei_normal.webp"
+  },
+  {
+    "id": "kuraudo",
+    "face": "sad",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/rei/chr_rei_sad.webp",
+    "name": "†黒羅雨℃†",
+    "sha256": "2ceaa60ea30c2f18765ab4261588f5422836f9fcb50c2c0fc4c5ee65c7f617da",
+    "render": "renders/kuraudo/sad.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/rei/chr_rei_sad.webp"
+  },
+  {
+    "id": "kuraudo",
+    "face": "serious",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/rei/chr_rei_serious.webp",
+    "name": "†黒羅雨℃†",
+    "sha256": "07fa8d780c356d439808763f35e3907345864e2d620725d3fbaeb0261affb4c7",
+    "render": "renders/kuraudo/serious.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/rei/chr_rei_serious.webp"
+  },
+  {
+    "id": "kuraudo",
+    "face": "smile",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/rei/chr_rei_smile.webp",
+    "name": "†黒羅雨℃†",
+    "sha256": "0e4504bcba4eea8653762ba620ff5658952d9a8f3634d390ddd7028023244ef2",
+    "render": "renders/kuraudo/smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/rei/chr_rei_smile.webp"
+  },
+  {
+    "id": "kuraudo",
+    "face": "surprise",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/rei/chr_rei_surprise.webp",
+    "name": "†黒羅雨℃†",
+    "sha256": "855482dc72f540ad2192c1b27e3121ec2764c13e04f5f4c4b8b0b68cb3af82f8",
+    "render": "renders/kuraudo/surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/rei/chr_rei_surprise.webp"
+  },
+  {
+    "id": "kuraudo",
+    "face": "swim_normal",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/rei/chr_rei_swim_normal.webp",
+    "name": "†黒羅雨℃†",
+    "sha256": "619d41fc8be99af8edc704d7513fc2c6a3b213e9f0aa221e8aec71ca76765d61",
+    "render": "renders/kuraudo/swim_normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/rei/chr_rei_swim_normal.webp"
+  },
+  {
+    "id": "kuraudo",
+    "face": "swim_smile",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/rei/chr_rei_swim_smile.webp",
+    "name": "†黒羅雨℃†",
+    "sha256": "8b58f6c89b912609369a4797cdeb0c43ed5db6750b788d695122da9e5f2223f7",
+    "render": "renders/kuraudo/swim_smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/rei/chr_rei_swim_smile.webp"
+  },
+  {
+    "id": "emil",
+    "face": "normal",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/emil/chr_emil_normal.webp",
+    "name": "エミル",
+    "sha256": "0b695ae3d237f86c7b9fef538e381efa1627eff8b6e69ac3b566c4b060f87ebb",
+    "render": "renders/emil/normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/emil/chr_emil_normal.webp"
+  },
+  {
+    "id": "emil",
+    "face": "serious",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/emil/chr_emil_serious.webp",
+    "name": "エミル",
+    "sha256": "097e1706adf1df6cd9b7eb0164b1ee9031f1c6a50257d02b7659948a9d2bc76d",
+    "render": "renders/emil/serious.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/emil/chr_emil_serious.webp"
+  },
+  {
+    "id": "emil",
+    "face": "smile",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/emil/chr_emil_smile.webp",
+    "name": "エミル",
+    "sha256": "5b9e8232ae49dadbb47b45db94e190e6a0242f7134c329fb4573ff55a9cbd1d2",
+    "render": "renders/emil/smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/emil/chr_emil_smile.webp"
+  },
+  {
+    "id": "emil",
+    "face": "surprise",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/emil/chr_emil_surprise.webp",
+    "name": "エミル",
+    "sha256": "0b710466f8fde6e4b10d2a4c819ab5a30b5b3f0f2356edf5901131b3c155dc2e",
+    "render": "renders/emil/surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/emil/chr_emil_surprise.webp"
+  },
+  {
+    "id": "emil",
+    "face": "thinking",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/emil/chr_emil_thinking.webp",
+    "name": "エミル",
+    "sha256": "bf7fbef7bcc064ac4683356155aad49f528b0baf42d7e19df11f817492c66752",
+    "render": "renders/emil/thinking.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/emil/chr_emil_thinking.webp"
+  },
+  {
+    "id": "master_hookah",
+    "face": "angry",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/master_hookah/chr_master_hookah_angry.webp",
+    "name": "王 煙楼",
+    "sha256": "9c4c9529b642ba9bdf968589e3d2ac7d633544717c7c80b334ece813bf8d9b64",
+    "render": "renders/master_hookah/angry.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/master_hookah/chr_master_hookah_angry.webp"
+  },
+  {
+    "id": "master_hookah",
+    "face": "laugh",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/master_hookah/chr_master_hookah_laugh.webp",
+    "name": "王 煙楼",
+    "sha256": "560ff5f97057f8e11f6891e01f9d805d4ee4194fb88e9e2b04f8f4b566042674",
+    "render": "renders/master_hookah/laugh.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/master_hookah/chr_master_hookah_laugh.webp"
+  },
+  {
+    "id": "master_hookah",
+    "face": "normal",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/master_hookah/chr_master_hookah_normal.webp",
+    "name": "王 煙楼",
+    "sha256": "92c5083c20707a6cd114dd8c470118230a55bce61c1632ccca3322744dfe16ba",
+    "render": "renders/master_hookah/normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/master_hookah/chr_master_hookah_normal.webp"
+  },
+  {
+    "id": "master_hookah",
+    "face": "sad",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/master_hookah/chr_master_hookah_sad.webp",
+    "name": "王 煙楼",
+    "sha256": "8a7b229cc7c98b561801479eeb6e30b97d24e0a71f301bb4ab276021886d217d",
+    "render": "renders/master_hookah/sad.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/master_hookah/chr_master_hookah_sad.webp"
+  },
+  {
+    "id": "master_hookah",
+    "face": "serious",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/master_hookah/chr_master_hookah_serious.webp",
+    "name": "王 煙楼",
+    "sha256": "aedbbf6944f11533168cae88f8f6f72b92b6751887189cacd30cffc1d7fa86ad",
+    "render": "renders/master_hookah/serious.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/master_hookah/chr_master_hookah_serious.webp"
+  },
+  {
+    "id": "master_hookah",
+    "face": "smile",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/master_hookah/chr_master_hookah_smile.webp",
+    "name": "王 煙楼",
+    "sha256": "1feb11ac1bfe8705b86d12e51ee058095bf13f6efe4d642445f36d601ea0872f",
+    "render": "renders/master_hookah/smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/master_hookah/chr_master_hookah_smile.webp"
+  },
+  {
+    "id": "master_hookah",
+    "face": "surprise",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/master_hookah/chr_master_hookah_surprise.webp",
+    "name": "王 煙楼",
+    "sha256": "c3ed97816bc089c0bd2986335080b76193c5e2cc1e3e493967573e831458e25f",
+    "render": "renders/master_hookah/surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/master_hookah/chr_master_hookah_surprise.webp"
+  },
+  {
+    "id": "mukai_master",
+    "face": "normal",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/mukai_master/chr_mukai_master_normal.webp",
+    "name": "ムカイさん",
+    "sha256": "f3c513aab4408a332c57bd732d50dd91f0550b1a09b3d81b2477978b4b944976",
+    "render": "renders/mukai_master/normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/mukai_master/chr_mukai_master_normal.webp"
+  },
+  {
+    "id": "mukai_master",
+    "face": "sad",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/mukai_master/chr_mukai_master_sad.webp",
+    "name": "ムカイさん",
+    "sha256": "78ac546e3239479080bdff2829febf9828feefd0a0d7ed521f21c196c1c1a613",
+    "render": "renders/mukai_master/sad.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/mukai_master/chr_mukai_master_sad.webp"
+  },
+  {
+    "id": "mukai_master",
+    "face": "serious",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/mukai_master/chr_mukai_master_serious.webp",
+    "name": "ムカイさん",
+    "sha256": "0d84384fd44afca07f520858bd91b89c18e778898bfa2019428af82b5ef581d6",
+    "render": "renders/mukai_master/serious.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/mukai_master/chr_mukai_master_serious.webp"
+  },
+  {
+    "id": "mukai_master",
+    "face": "smile",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/mukai_master/chr_mukai_master_smile.webp",
+    "name": "ムカイさん",
+    "sha256": "91ab3bb3e1f8286571fd6576c839ec673b2b1556f127970e9cb8d3b71cf9d237",
+    "render": "renders/mukai_master/smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/mukai_master/chr_mukai_master_smile.webp"
+  },
+  {
+    "id": "mukai_master",
+    "face": "surprise",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/mukai_master/chr_mukai_master_surprise.webp",
+    "name": "ムカイさん",
+    "sha256": "1ad23da136f59213674092715e269d46ea8aeefe627a7fcc5ab37aefa4f2ef69",
+    "render": "renders/mukai_master/surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/mukai_master/chr_mukai_master_surprise.webp"
+  },
+  {
+    "id": "shisha_9000",
+    "face": "normal",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/shisha_9000/chr_shisha_9000_normal.webp",
+    "name": "SHISHA-9000",
+    "sha256": "e5318080a8d1b2a6b5ee09f78dbea5dda4396ca117e8bfbf80fea876d379dcc7",
+    "render": "renders/shisha_9000/normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/shisha_9000/chr_shisha_9000_normal.webp"
+  },
+  {
+    "id": "tetsuko",
+    "face": "normal",
+    "costume": "通常・固有",
+    "path": "assets/sprites/character_variants/new/tetsuko/chr_tetsuko_normal.png",
+    "name": "てつこ（鉄虎）",
+    "sha256": "284e7a305ff4c27bfd601696b76a0b5243a6d4808317bb3fe6fb918870386d66",
+    "render": "renders/tetsuko/normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/tetsuko/chr_tetsuko_normal.webp"
+  },
+  {
+    "id": "tetsuko",
+    "face": "serious",
+    "costume": "通常・固有",
+    "path": "assets/sprites/character_variants/new/tetsuko/chr_tetsuko_serious.png",
+    "name": "てつこ（鉄虎）",
+    "sha256": "0a61e0d11d4ef3423ff7dbf1fe3a830ccbf3b7f51078224de222265569d7e9a9",
+    "render": "renders/tetsuko/serious.png",
+    "delivery": "remake/img/sprites/character_variants/new/tetsuko/chr_tetsuko_serious.webp"
+  },
+  {
+    "id": "tetsuko",
+    "face": "sleep",
+    "costume": "通常・固有",
+    "path": "assets/sprites/character_variants/new/tetsuko/chr_tetsuko_sleep.png",
+    "name": "てつこ（鉄虎）",
+    "sha256": "f2700fe51f6f68f2d5046758ce6dd7124c7cd58c915122d4befa63d3d520b0fe",
+    "render": "renders/tetsuko/sleep.png",
+    "delivery": "remake/img/sprites/character_variants/new/tetsuko/chr_tetsuko_sleep.webp"
+  },
+  {
+    "id": "tetsuko",
+    "face": "smile",
+    "costume": "通常・固有",
+    "path": "assets/sprites/character_variants/new/tetsuko/chr_tetsuko_smile.png",
+    "name": "てつこ（鉄虎）",
+    "sha256": "94950a678436c67fce6b90f39019f51a136a927c1060fefb977e88dbb7f6a405",
+    "render": "renders/tetsuko/smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/tetsuko/chr_tetsuko_smile.webp"
+  },
+  {
+    "id": "tetsuko",
+    "face": "surprise",
+    "costume": "通常・固有",
+    "path": "assets/sprites/character_variants/new/tetsuko/chr_tetsuko_surprise.png",
+    "name": "てつこ（鉄虎）",
+    "sha256": "5ae980fc5adabf7fab82b7ededcab60c5ab14732bee9b3b248ac58c14cff1d8d",
+    "render": "renders/tetsuko/surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/tetsuko/chr_tetsuko_surprise.webp"
+  },
+  {
+    "id": "yoru",
+    "face": "normal",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/yoru/chr_yoru_normal.webp",
+    "name": "針間 ヨル",
+    "sha256": "008f384ab98cb42e163624a37b1d2517c26aa44efd015b1f1438c9896a5aa9dc",
+    "render": "renders/yoru/normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/yoru/chr_yoru_normal.webp"
+  },
+  {
+    "id": "yoru",
+    "face": "sad",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/yoru/chr_yoru_sad.webp",
+    "name": "針間 ヨル",
+    "sha256": "800f76152b48b0f419de246be62f3454c1461f651b888c1aabf58a38ab600adf",
+    "render": "renders/yoru/sad.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/yoru/chr_yoru_sad.webp"
+  },
+  {
+    "id": "yoru",
+    "face": "serious",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/yoru/chr_yoru_serious.webp",
+    "name": "針間 ヨル",
+    "sha256": "efa638e8913e7192d9387448091118267fc1e66de890acc474eb251c00cd12b5",
+    "render": "renders/yoru/serious.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/yoru/chr_yoru_serious.webp"
+  },
+  {
+    "id": "yoru",
+    "face": "smile",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/yoru/chr_yoru_smile.webp",
+    "name": "針間 ヨル",
+    "sha256": "902d3ed97bf06ec7db39ccdeaadbe95d438d8dac2e3440186c5cc03a251e2376",
+    "render": "renders/yoru/smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/yoru/chr_yoru_smile.webp"
+  },
+  {
+    "id": "yoru",
+    "face": "surprise",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/yoru/chr_yoru_surprise.webp",
+    "name": "針間 ヨル",
+    "sha256": "5b9b6f56177fa5b1ba3c3ff9b4d633a350bf0e7a948cd557272d8caf1432f49b",
+    "render": "renders/yoru/surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/yoru/chr_yoru_surprise.webp"
+  },
+  {
+    "id": "da_silva",
+    "face": "excited",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/da_silva/chr_da_silva_excited.webp",
+    "name": "ダ・シルヴァ太陽",
+    "sha256": "290fadbc3c237c5b337524c0a46d1e35c10da8399b1349422d7c5d1b64da5d1a",
+    "render": "renders/da_silva/excited.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/da_silva/chr_da_silva_excited.webp"
+  },
+  {
+    "id": "da_silva",
+    "face": "normal",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/da_silva/chr_da_silva_normal.webp",
+    "name": "ダ・シルヴァ太陽",
+    "sha256": "2288c92b9a21ce7779664528fcc2bd28e87fac04a03d242c85262ea590ab8787",
+    "render": "renders/da_silva/normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/da_silva/chr_da_silva_normal.webp"
+  },
+  {
+    "id": "da_silva",
+    "face": "serious",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/da_silva/chr_da_silva_serious.webp",
+    "name": "ダ・シルヴァ太陽",
+    "sha256": "46a9da72ec5fbf1988028f1f0b472c7763d74a9e39e0b2af3349fc96ea3f2006",
+    "render": "renders/da_silva/serious.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/da_silva/chr_da_silva_serious.webp"
+  },
+  {
+    "id": "da_silva",
+    "face": "smile",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/da_silva/chr_da_silva_smile.webp",
+    "name": "ダ・シルヴァ太陽",
+    "sha256": "a0965656d6312c56e3203a249926637d454179144b68db8847f35c9fd9a8a6c8",
+    "render": "renders/da_silva/smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/da_silva/chr_da_silva_smile.webp"
+  },
+  {
+    "id": "da_silva",
+    "face": "surprise",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/da_silva/chr_da_silva_surprise.webp",
+    "name": "ダ・シルヴァ太陽",
+    "sha256": "a3e3e795d42bb1394bb89d520acf373e432806d811797aab5e23c3f4b984e47a",
+    "render": "renders/da_silva/surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/da_silva/chr_da_silva_surprise.webp"
+  },
+  {
+    "id": "sheikh",
+    "face": "normal",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/sheikh/chr_sheikh_normal.webp",
+    "name": "シェイク",
+    "sha256": "d4f9e740fd6b4454cbe73ee94c27da9dea24ed7763b2b298287fcec13d9a70ac",
+    "render": "renders/sheikh/normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/sheikh/chr_sheikh_normal.webp"
+  },
+  {
+    "id": "sheikh",
+    "face": "serious",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/sheikh/chr_sheikh_serious.webp",
+    "name": "シェイク",
+    "sha256": "28fae84a20bf4956917ad6fe258b1eebae7b0e3e788db4c2a7129c52f40fbba3",
+    "render": "renders/sheikh/serious.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/sheikh/chr_sheikh_serious.webp"
+  },
+  {
+    "id": "sheikh",
+    "face": "smile",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/sheikh/chr_sheikh_smile.webp",
+    "name": "シェイク",
+    "sha256": "fe37191151833c1444ae73901fde24ff47d868474ca25ae7e5dbb1c90bee65ec",
+    "render": "renders/sheikh/smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/sheikh/chr_sheikh_smile.webp"
+  },
+  {
+    "id": "sheikh",
+    "face": "smug",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/sheikh/chr_sheikh_smug.webp",
+    "name": "シェイク",
+    "sha256": "1d853f22331b48acd6d2de6a2a498f979c01b4a74426585eb63f80e13eed3ecd",
+    "render": "renders/sheikh/smug.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/sheikh/chr_sheikh_smug.webp"
+  },
+  {
+    "id": "sheikh",
+    "face": "surprise",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/sheikh/chr_sheikh_surprise.webp",
+    "name": "シェイク",
+    "sha256": "f1c98f4f800fb322093de27731f9ffb0a805d00706f63289e109fbe81b963062",
+    "render": "renders/sheikh/surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/sheikh/chr_sheikh_surprise.webp"
+  },
+  {
+    "id": "noor",
+    "face": "blush",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/noor/chr_noor_blush.webp",
+    "name": "ヌール",
+    "sha256": "6e8faa7a3a5a446efcffcb5401be487671e2b8ef64d4c5c3e91063509917959b",
+    "render": "renders/noor/blush.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/noor/chr_noor_blush.webp"
+  },
+  {
+    "id": "noor",
+    "face": "normal",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/noor/chr_noor_normal.webp",
+    "name": "ヌール",
+    "sha256": "4b77a37aa8dd60ae449b01ca9a3bcd16fba79852c5d88cb97d6528bd13f1813f",
+    "render": "renders/noor/normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/noor/chr_noor_normal.webp"
+  },
+  {
+    "id": "noor",
+    "face": "sad",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/noor/chr_noor_sad.webp",
+    "name": "ヌール",
+    "sha256": "4d24149e1c067593191f2d4bd1abe54baa5a81d29d614b38d0576e1b352522a2",
+    "render": "renders/noor/sad.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/noor/chr_noor_sad.webp"
+  },
+  {
+    "id": "noor",
+    "face": "serious",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/noor/chr_noor_serious.webp",
+    "name": "ヌール",
+    "sha256": "9532bbb89fbfa5466d5c4558b79f155b684981d23bc0de8c245b953a91427903",
+    "render": "renders/noor/serious.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/noor/chr_noor_serious.webp"
+  },
+  {
+    "id": "noor",
+    "face": "smile",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/noor/chr_noor_smile.webp",
+    "name": "ヌール",
+    "sha256": "7b6e37a3ecca9817e029656cea91d9c0dac7d81c397f67c8c853da967c89a70e",
+    "render": "renders/noor/smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/noor/chr_noor_smile.webp"
+  },
+  {
+    "id": "noor",
+    "face": "surprise",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/noor/chr_noor_surprise.webp",
+    "name": "ヌール",
+    "sha256": "9516490f02504e1e62be606abcd36971a43839c8aedc5b84d828e24fc77fbd5d",
+    "render": "renders/noor/surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/noor/chr_noor_surprise.webp"
+  },
+  {
+    "id": "noor",
+    "face": "swim_normal",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/noor/chr_noor_swim_normal.webp",
+    "name": "ヌール",
+    "sha256": "262b7fb93498aa0a58c8ddf2a87cb57503e5edd8df5743bbe97c83fd39c4b4f3",
+    "render": "renders/noor/swim_normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/noor/chr_noor_swim_normal.webp"
+  },
+  {
+    "id": "noor",
+    "face": "swim_smile",
+    "costume": "水着",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/noor/chr_noor_swim_smile.webp",
+    "name": "ヌール",
+    "sha256": "4102d1350a17a2daed837c9f3d519fac55a89c5198b25da05aff5466574e4faf",
+    "render": "renders/noor/swim_smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/noor/chr_noor_swim_smile.webp"
+  },
+  {
+    "id": "rio",
+    "face": "swim_normal",
+    "costume": "水着",
+    "path": "assets/sprites/character_variants/new/rio/chr_rio_swim_normal.png",
+    "name": "りお",
+    "sha256": "c201582cf1f2a26c149d0398284b605d1665b92acd984015938419246bdc8812",
+    "render": "renders/rio/swim_normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/rio/chr_rio_swim_normal.webp"
+  },
+  {
+    "id": "rio",
+    "face": "swim_smug",
+    "costume": "水着",
+    "path": "assets/sprites/character_variants/new/rio/chr_rio_swim_smug.png",
+    "name": "りお",
+    "sha256": "1ff0f33f096aa7d812e57bb5fd30c609aa643bb25c9dcd68e6827f194acf223b",
+    "render": "renders/rio/swim_smug.png",
+    "delivery": "remake/img/sprites/character_variants/new/rio/chr_rio_swim_smug.webp"
+  },
+  {
+    "id": "regulara",
+    "face": "normal",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/regulara/chr_regulara_normal.webp",
+    "name": "サイの店の常連A",
+    "sha256": "16bf0d1c05ae8df34b418385a1c2f9748c966a65edc458c3752ce9ef792dc885",
+    "render": "renders/regulara/normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/regulara/chr_regulara_normal.webp"
+  },
+  {
+    "id": "regularb",
+    "face": "normal",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/regularb/chr_regularb_normal.webp",
+    "name": "サイの店の常連B",
+    "sha256": "08cdd18cbbacca6c54a84e77e65475dab9df911265cb66e3264ed49749006631",
+    "render": "renders/regularb/normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/regularb/chr_regularb_normal.webp"
+  },
+  {
+    "id": "meguru",
+    "face": "normal",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/meguru/chr_meguru_normal.webp",
+    "name": "瀬戸 メグル",
+    "sha256": "bff1dd4114935bd28681754f6015e570d68ae1aed86858e38fb78eba42beeb21",
+    "render": "renders/meguru/normal.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/meguru/chr_meguru_normal.webp"
+  },
+  {
+    "id": "meguru",
+    "face": "sad",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/meguru/chr_meguru_sad.webp",
+    "name": "瀬戸 メグル",
+    "sha256": "0add827d44dc1b949e63514de7a5018c8d34a4417de08119b4af14dad9c5cc90",
+    "render": "renders/meguru/sad.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/meguru/chr_meguru_sad.webp"
+  },
+  {
+    "id": "meguru",
+    "face": "serious",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/meguru/chr_meguru_serious.webp",
+    "name": "瀬戸 メグル",
+    "sha256": "bb6b4560caddb49fc334e872fbc64c83f54c39def805c1e5f2dd86a317d0d302",
+    "render": "renders/meguru/serious.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/meguru/chr_meguru_serious.webp"
+  },
+  {
+    "id": "meguru",
+    "face": "smile",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/meguru/chr_meguru_smile.webp",
+    "name": "瀬戸 メグル",
+    "sha256": "a68268962a7dfb6fe3e25161222d7024818d484df98aedeecfceee7f429f063f",
+    "render": "renders/meguru/smile.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/meguru/chr_meguru_smile.webp"
+  },
+  {
+    "id": "meguru",
+    "face": "surprise",
+    "costume": "通常・固有",
+    "path": "remake/img/sprites/character_variants/new/handdrawn/meguru/chr_meguru_surprise.webp",
+    "name": "瀬戸 メグル",
+    "sha256": "1ae89db845265f63404e6b4ddc5dea12732570e5e14b67ac70beb891445035bb",
+    "render": "renders/meguru/surprise.png",
+    "delivery": "remake/img/sprites/character_variants/new/handdrawn/meguru/chr_meguru_surprise.webp"
+  }
+]

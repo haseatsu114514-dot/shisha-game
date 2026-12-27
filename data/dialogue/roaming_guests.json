@@ -1476,7 +1476,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "EDENの方は、いいんですか？"
+          "text": "エデンの方は、いいんですか？"
         },
         {
           "type": "condition",
@@ -1609,7 +1609,7 @@
           {
             "speaker": "hajime",
             "face": "surprise",
-            "text": "EDENで、ですか"
+            "text": "エデンで？"
           },
           {
             "speaker": "adam",

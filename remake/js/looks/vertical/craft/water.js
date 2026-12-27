@@ -208,9 +208,12 @@ export const waterView = {
         pic.dataset.zone = live.zone;
       }
       syncScale(live);
-      const amount = `水量 ${Math.floor(live.level * 100)}%`;
+      const outside = cs?.practiceKind === "versus" && live.level > 0 && scale.dataset.out;
+      const prefix = outside ? (outside === "high" ? "多い" : "少ない") : "水量";
+      const amount = `${prefix} ${Math.floor(live.level * 100)}%`;
       if (reading.textContent !== amount) {
         reading.textContent = amount;
+        if (cs?.practiceKind === "versus") ok.setAttribute("aria-label", `${amount}、この水量で進む`);
         ctrl.toggleAttribute("data-empty", live.level < .01);
       }
       const loss = live.flow === "pour" && live.level >= 1 ? `あふれています　${live.spilled}%`

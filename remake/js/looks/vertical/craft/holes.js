@@ -377,10 +377,11 @@ export const holesView = {
     // 判定は操作の上に二つだけ。穴に数字や判定札を重ねない。
     function drawFeedback({ timing: mark, depth, combo: chain }, holes = []) {
       const retry = holes.length >= 2 && holes.at(-1).depth === "shallow" && holes.at(-2).depth === "shallow";
-      const label = retry ? "金色まで長押し" : "押す長さ";
+      const missed = versus && MISSED[mark];
+      const label = missed ? "指を離して" : retry ? "金色まで長押し" : "押す長さ";
       if (lengthLabel.textContent !== label) lengthLabel.textContent = label;
       const position = MISSED[mark] || mark || "◆ で押す";
-      const size = LENGTH[depth] || (MISSED[mark] ? "―" : "金色で離す");
+      const size = missed ? "◆を待つ" : LENGTH[depth] || (MISSED[mark] ? "―" : "金色で離す");
       if (timing.textContent !== position) {
         timing.textContent = position;
         timing.dataset.tone = MISSED[mark] ? "miss" : "hit";

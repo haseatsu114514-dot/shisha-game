@@ -41,9 +41,10 @@ assert.equal(due(save({ day: 15 }), dialogues), null, "DAY1: no shift talk yet")
 assert.equal(due(save({ flags: seen("ch2_shift_talk_fare") }), dialogues), "ch2_shift_talk_student", "DAY2 without the three shops");
 assert.equal(due(save({ met: { ageha: true, kumicho: true, kuraudo: true }, flags: seen("ch2_shift_talk_fare") }), dialogues), "ch2_shift_talk_three_shops");
 assert.equal(due(save({ met: { ageha: true, kumicho: true }, flags: seen("ch2_shift_talk_fare") }), dialogues) === "ch2_shift_talk_three_shops", false);
-// #3922: 三軒の話は第1日に全員が見たこと（配達・店内）だけを語る。吸い方の擬音（MELTY PUFFの通い会話 repeat_f）は、まだ見ていない保存が多い
+// #3922: 三軒の話の共通部分は第1日に全員が見たこと（配達・店内）だけを語る。吸い方の擬音（MELTY PUFFの通い会話 repeat_f）は、まだ見ていない保存が多い
 {
-  const shops = dialogues.ch2_shift_talk_three_shops.lines.map(line => line.text).join("\n");
+  const scene = dialogues.ch2_shift_talk_three_shops;
+  const shops = [...scene.lines, ...Object.values(scene.branches).flat()].map(line => line.text).join("\n");
   assert.doesNotMatch(shops, /ズボー|擬音/, "three_shops does not retell remake_ch2_ageha_repeat_f");
   assert.match(shops, /くまグミ/, "retells the day-one delivery");
 }
@@ -152,6 +153,14 @@ for (const d of file.dialogues) {
     if (line.type === "sfx") {
       assert.deepEqual(Object.keys(line).sort(), ["id", "type"]);
       assert.equal(typeof line.id, "string");
+      continue;
+    }
+    if (line.type === "condition") {
+      assert.equal(d.dialogue_id, "ch2_shift_talk_three_shops");
+      assert.deepEqual(Object.keys(line).sort(), ["condition_type", "flag", "next_false", "next_true", "type"]);
+      assert.equal(line.condition_type, "flag");
+      assert.match(line.flag, /^_ch2_read_ch2_(kumicho|kuraudo)_first$/);
+      assert(d.branches[line.next_true]?.length && d.branches[line.next_false]?.length);
       continue;
     }
     if (line.type === "choice") {

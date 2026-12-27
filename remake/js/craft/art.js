@@ -8,6 +8,12 @@ import { usesFoil } from "./holes_logic.js";
 import { coalShape, coalTypes } from "./coals.js";
 import { equipmentBaseArt, equipmentFinish } from "./equipment-style.js";
 
+// 本編と試遊の結果は、帽子の煙が2本の新版立ち絵にそろえる。
+export function craftResultPortrait(failed) {
+  const face = failed ? "sad" : "smile";
+  return el("img", { src: `img/sprites/character_variants/new/hajime/chr_hajime_${face}.webp`, alt: "はじめ" });
+}
+
 /** 素材の中身（bbox）を幅 w px で置いたときの高さ */
 export function artHeight(name, w) {
   const artwork = makingArtwork(name);

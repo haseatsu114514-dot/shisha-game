@@ -8,6 +8,7 @@ import { accentOf } from "../looks/vertical/talk.js";
 import { dialoguePages } from "../vn/layout.js";
 import { formatHtml, visibleLength } from "../vn/text.js";
 import { createTypedHtml } from "../vn/typed-html.js";
+import { standingFrame } from "../core/standing-frames.js";
 import { headAxis } from "./head-axis.js";
 import { bgmLevel, setBgmLevel } from "./bgm.js";
 import { judgePortrait, visitorOf } from "./guests.js";
@@ -120,6 +121,18 @@ function actor(speaker, face) {
     const height = 118 * (1 + (info.scale - 1) * .6) / info.h;
     pose.style.height = height + "%";
     pose.style.top = 138 - height * (1 - info.b) + "%";
+  }
+  const measured = standingFrame(info, info.src);
+  if (measured) {
+    const axis = measured.x / 896 * 100;
+    pose.style.setProperty("--axis", -axis + "%");
+    // VSは猫も顔の寄り。寝姿のまま床に置く本編と異なり、閉じ目を通常の目線にそろえる。
+    const shiftY = speaker === "tetsuko" && info.face === "sleep"
+      ? ((faceFrame(info.folder, info.style)?.eye?.[1] ?? measured.y) - measured.y) * 1.03
+      : measured.shiftY;
+    pose.style.setProperty("--eye-shift", shiftY / 1200 * 100 + "%");
+    pose.style.transformOrigin = axis + "% 32%";
+  } else if (speaker !== "pakki") {
     const frame = faceFrame(info.folder, info.style);
     pose.onload = () => pose.style.setProperty("--axis", -headAxis(pose, frame, info.ax) * 100 + "%");
   }

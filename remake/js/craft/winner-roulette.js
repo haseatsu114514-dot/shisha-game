@@ -46,7 +46,7 @@ export async function showWinnerRoulette({ finalists, winner, runoff, duel }, ev
   const disc = el("div.rf-disc", { style: { background: "conic-gradient(from " + (-step / 2 + .5) + "deg," + sectors.join(",") + ")" } }, cells);
   const hub = el("div.rf-hub", [face("pakki", "ココタン"), el("i.rf-button")]);
   const banner = el("div.rf-banner", { role: "status" }, [
-    el("span", { text: duel ? "一台勝負" : runoff ? "決選進出" : "出場選手" }),
+    el("span", { text: duel ? "一台勝負" : runoff ? "決選進出" : "審査員の投票結果" }),
     el("strong", { text: finalists.map(id => nameOf(id)).join(" / ") }),
   ]);
   const skip = el("button.rf-skip", { type: "button", text: "発表へ  ›" });

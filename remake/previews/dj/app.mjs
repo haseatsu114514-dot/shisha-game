@@ -1139,11 +1139,12 @@ function showResult() {
       <div class="result-breakdown">操作 ${r.tech}/${audio.mix.set.techMax}　選曲 ${r.selection}/30　FX +${r.fxBonus}　熱 ${heatPoints}点</div>
       <div class="result-extras">${r.scratchBonus ? `<span class="scratch-earned">スクラッチ +${r.scratchBonus}点</span>` : ''}${r.challengeBonus ? `<span class="challenge-earned">挑戦 +${r.challengeBonus}点</span>` : ''}</div>
       <ol class="result-mixes" aria-label="つなぎの評価">${rows}</ol>
+      <div class="result-breakdown">操作はビート20%・入り35%・フェーダー45%で採点し、平均を${audio.mix.set.techMax}点満点に換算</div>
       <p class="advice">${feedback ? `<strong>${feedback.reason}</strong>${feedback.tip}` : advice(r)}</p>
     </div>
     <button id="result-more" type="button" aria-expanded="false" aria-controls="result-info">プレイ詳細</button>
     <div class="result-actions">
-      <button id="result-title" type="button">タイトルへ</button>
+      <button id="result-title" type="button">DJトップへ</button>
       <button id="again" type="button">もう一度</button>
       ${embedded ? '<button id="leave" type="button">店へ戻る</button>' : ''}
     </div>

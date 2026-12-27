@@ -26,7 +26,7 @@ import { chapterDay, chapterFinalDay, chapterDaysLeft, chapterGoalLabel } from "
 import { cycleBadgeText } from "../core/cycle-display.js";
 import { masteryLevel } from "../core/flavor-mastery.js";
 import { HOBBY_GEAR } from "../core/hobby-gear.js";
-import { homeTrials } from "../core/growth-memory.js";
+import { homeTrials, trialDayLabel } from "../core/growth-memory.js";
 import { levelGrowth } from "../core/growth-mode.js";
 import { personalSkill, levelRewards, nextLevelSkill, levelSkillCount, knownLevelSkills, REVIEW_EXP } from "../core/level-skills.js";
 import { MAX_LEVEL, growthEnabled, growthView, gaugeAt, hidaneTotal, openGrowthBoard } from "../core/growth.js";
@@ -37,7 +37,8 @@ import { shopClimate } from "./story-date.js";
 import { bowlCapacity, formatForChapter } from "../craft/tournament-format.js";
 import { EQUIPMENT_STYLES, equipmentStyle, matchingEquipmentStyle } from "../craft/equipment-style.js";
 import { equipmentProductArt as productArt, flavorStock, ownedFlavorIds } from "./shop.js";
-import { coalChipText, homeCoalsReady, HOME_SHISHA_COALS } from "../core/coal-stock.js";
+import { hasCoalTraining } from "../craft/coals.js";
+import { coalChipText, coalChoices, coalsInStock, homeCoalsReady, HOME_SHISHA_COALS } from "../core/coal-stock.js";
 import { equippedRigId, homeRigXp, isOwnedRig, ownedRigIds, rigChoices, rigStageName, SUMI_RIG } from "../core/home-rig-pick.js";
 import { rigPerformance } from "../craft/rig-performance.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
@@ -475,7 +476,11 @@ function showMenu(initial, { saveOk, saveRule, seen = {}, stillCurrent }) {
           const body = details();
           // 各機材の使いどころも、対応サイズ等と一緒に必要な時だけ開く。
           [...body.firstElementChild.children].forEach((section, i) => {
-            if (estimates[i].item.family) section.append(el("p", { text: estimates[i].note }));
+            const { item, note } = estimates[i];
+            if (sheet && (item.id === "silicone_bowl" || item.id === "amaburst_hms")) {
+              section.firstElementChild.after(el("p", { text: item.id === "silicone_bowl" ? "〈月白〉はシリコンボウルと同じ器" : "〈星火〉はアマバーストと同じ機材" }));
+            }
+            if (item.family) section.append(el("p", { text: note }));
           });
           return [body];
         };
@@ -743,6 +748,10 @@ function agenda(seen) {
       }
     }
     for (const [label, time] of bookings) rows.push(row(date, label, time));
+    if (day.prep && state.chapter === 3 && day.number === chapterFinalDay(state)) {
+      if (!state.flags._ch3_prep_clinic) rows.push(row(date, "耳鼻科の再診（自動で向かう）", "昼"));
+      else if (!state.flags._ch3_prep_farewell) rows.push(row(date, "tonariへ（行動後に自動）", "夜"));
+    }
     if (day.today && state.chapter === 2 && state.flags?._ch2_preparation_started) {
       if ([6, 7].includes(chapterDay(state)) && state.flags._ch2_read_ch2_ent_clinic && !state.flags._ch2_read_ch2_lingering_smell) {
         rows.push(row("DAY7まで", "スミさんに検査の報告（自動）", "夜"));
@@ -1067,6 +1076,12 @@ function peopleTab(choose, seen) {
       if (ownsBondPair(state, id)) gifts.push(...BOND_MOUTHPIECES[id].map(tip => tip.name));
       if (memory) detail.append(el("p.dm-memory", { text: memory }));
       if (hint) detail.append(el("p.dm-hint", { text: hint }));
+      if (state.chapter === 3 && state.flags._ch3_delivery_return && chapterDay(state) === 2 && ["ayatori", "steve", "volk"].includes(id)) {
+        detail.append(el("p.dm-hint", { text: "配達は顔合わせ。お客として訪ねられるようになると、地図に店が出ます。" }));
+      }
+      if (state.chapter === 3 && id === "ayatori" && !lv && state.flags._ch3_read_ch3_ayatori_bakery) {
+        detail.append(el("p.dm-hint", { text: "煙幕では♥が変わらない話もあります。パン屋の話は「交流の記録」の「置いてきた組」で振り返れます。" }));
+      }
       if (gifts.length) detail.append(el("p.dm-gift", { text: `贈り物：${gifts.join("・")}` }));
       if (!detail.childElementCount) detail.append(el("p.dm-hint", { text: "まだ思い出は少ない。" }));
     };
@@ -1091,7 +1106,8 @@ function peopleTab(choose, seen) {
           : heartRow(Array.from({ length: 5 }, (_, i) => i < lv ? 100 : 0), { className: "heart-row", bond: lover, label: lover ? "恋人（♥5）" : `好感度 ♥${lv}` }),
         el(`span.dm-chip.rel-${relation.kind}`, { text: relation.label }),
       ]),
-      state.contacts?.includes(id) ? el("span.dm-chip.lime", { text: "LIME交換済" }) : el("span.dm-chip.blank", { "aria-hidden": "true" }),
+      state.contacts?.includes(id) || state.flags?.[`_lime_contact_${id}`]
+        ? el("span.dm-chip.lime", { text: "LIME交換済" }) : el("span.dm-chip.blank", { "aria-hidden": "true" }),
     ]);
     return el("div.dm-person-item", { role: "listitem" }, [row, detail]);
   });
@@ -1111,7 +1127,7 @@ function peopleTab(choose, seen) {
     ]),
     menuDetails("details.dm-reading-key", el("summary.dm-btn", { text: "親しさの見方" }), seen, "peopleHelp", () => [
       state.chapter === 5 ? el("p", { text: "第5章で迎える節目でも、恋愛か友情かを選べる。前の章から持ち越した告白は、帰郷後の夜に。LIMEの「こちらから誘う」で、今日会える友達や恋人を確かめよう。" }) : null,
-      el("p", { text: "♥は親しさ（好感度）。まずは街で相手を訪ねて、話を重ねよう。進み方は相手によって違う。恋愛・友情の分岐がある相手は♥3で方向を選ぶ。特別なイベントと贈り物がある相手は、どちらの道でも♥5で受け取れる。" }),
+      el("p", { text: "♥は親しさ（好感度）。まずは街で相手を訪ねて、話を重ねよう。進み方は相手によって違う。恋愛・友情の分岐がある相手は♥3で方向を選ぶ。恋愛ルートでも、♥5で友達のままを選べる相手がいる。特別なイベントと贈り物がある相手は、どちらの道でも♥5で受け取れる。" }),
       el("p", { text: "恋愛ルートはまだ交際前で、付き合うと「恋人」に変わる。交際後はデートやLIMEで絆がLv5まで深まる。" }),
     ]),
   ];
@@ -1190,6 +1206,8 @@ function equipmentContents(openGear, seen) {
         })),
       ])),
       gifts.length ? el("div.dm-gifts", gifts.map(item => giftNote(item, el))) : null,
+      hasCoalTraining(state.flags) && coalsInStock().some(id => !coalChoices().includes(id))
+        ? el("p.dm-note", { text: "同じ形の炭は、PROがあれば候補はPROのみ。" }) : null,
     ]);
   return [
     el("div.dm-equip-pair", [slot("bowl", bowl), el("span.dm-equip-plus", { text: "＋" }), slot("hms", hms)]),
@@ -1386,7 +1404,7 @@ function itemsTab(openRecipe, openGear, openMyShisha, openConsumable, seen, chan
       group("recipes", "レシピ帳", null, () => [
         trials.length ? card("家の試作", trials.map(({ day, mix }, index) => {
           const leaves = Object.entries(mix).map(([id, g]) => `${DB.flavorById[id].short_name || DB.flavorById[id].name} ${g}g`);
-          return el("div.dm-trial", [el("p", { text: `DAY ${day}　${leaves.join(" ／ ")}` }),
+          return el("div.dm-trial", [el("p", { text: `${trialDayLabel(state, day)}　${leaves.join(" ／ ")}` }),
             el("button.dm-btn", { type: "button", text: "オリジナルレシピに残す", dataset: { test: `trial-keep-${index}` }, onclick: () => keepTrial(mix, day) })]);
         }), "menu-home-trials") : null,
         ...recipeBook(seen, openRecipe, card),

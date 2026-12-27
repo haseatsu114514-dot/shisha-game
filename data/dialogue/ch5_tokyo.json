@@ -541,7 +541,7 @@
         { "speaker": "", "face": "", "text": "ヴォルクが、同じ葉の袋を裏返して並べた。" },
         { "speaker": "volk", "face": "normal", "text": "袋を閉じてから量ってみてくれ" },
         { "speaker": "hajime", "face": "normal", "text": "……片方だけ、軽いです" },
-        { "speaker": "volk", "face": "normal", "text": "空気を抜くつもりで押した。葉まで端に寄った" },
+        { "speaker": "volk", "face": "normal", "text": "空気を抜こうと押した。袋の端が、量りからはみ出して机に触れてる" },
         { "speaker": "hajime", "face": "normal", "text": "量りより、まず袋を広げた方がよさそうですね" },
         { "speaker": "volk", "face": "normal", "text": "ああ。今日は詰め直してから記録する" }
       ]
@@ -630,7 +630,7 @@
         { "speaker": "mashiro", "face": "normal", "text": "この布、裏はちょっと冷たいよぉ" },
         { "speaker": "hajime", "face": "normal", "text": "本当だ。長く触ってると、同じになってくるね" },
         { "speaker": "mashiro", "face": "normal", "text": "うん。最初だけ分かるんだねぇ" },
-        { "speaker": "hajime", "face": "normal", "text": "机のどっちに置く？" },
+        { "speaker": "hajime", "face": "normal", "text": "どっちを上にして置く？" },
         { "speaker": "mashiro", "face": "smile", "text": "今日は冷たい方を上。次の人も触れるように" }
       ]
     },

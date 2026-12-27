@@ -7,8 +7,8 @@ export const MODES = { practice: { throws: 3, max: 22, half: 0 }, league: { thro
 /** Divisions change only what closes after a hit. Scores, calls and drops are shared. */
 export const DIVISIONS = {
   rec: { name: "初級", short: "REC", note: "どこを何度狙ってもいい" },
-  am: { name: "中級", short: "AM", note: "一度当てた的は、5投のあいだ点が下がる" },
-  pro: { name: "上級", short: "PRO", note: "一度当てた的に、5投のうちにもう一度当てると0点" },
+  am: { name: "中級", short: "AM", note: "同じ5投の組で、当てた赤や5点の円は次から減点" },
+  pro: { name: "上級", short: "PRO", note: "同じ5投の組で、赤を含む同じ5点の円に再び当てると0点" },
 };
 // Normalized board units: 1 = radius of the 1 ring (18 in). Sizes are the official inches.
 export const INCH = 1 / 18;

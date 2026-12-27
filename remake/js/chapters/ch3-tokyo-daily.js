@@ -247,9 +247,10 @@ function tokyoContactsShortcut() {
   const offers = Object.values(state.tokyoVisits?.offers || {}).filter(offer => !offer.held).length;
   const unread = pendingLoverLime({ senders: state.lovers || [] }).length;
   const reminder = tokyoSocial?.tokyoVisitReminder();
+  const summary = state.contacts?.includes("ageha") ? "地元の恋人との相談・あげはとの雑談" : "地元の恋人との相談・連絡の記録";
   return {
     id: "tokyo_contacts", label: "地元との連絡", icon: "☎",
-    sub: reminder || (offers ? "東京へ来る相談が届いている" : unread ? "恋人から新しいLIME" : "デートの相談・地元の知り合いと話す"),
+    sub: reminder || (offers ? "東京へ来る相談が届いている" : unread ? "恋人から新しいLIME" : summary),
     tag: reminder || offers ? "相談" : null, attention: !!reminder || offers > 0 || unread > 0,
     run: async () => {
       const social = await import("./ch3-social.js");
@@ -387,7 +388,7 @@ function tokyoNightEvent(io) {
   const scene = dueNightScene();
   if (scene) return {
     id: `tokyo-night:${scene.id}`, schedule: "fixed", pin: scene.location === "mukai" ? "ch3_tokyo_mukai" : null,
-    label: scene.label, beat: `夜。${scene.location}へ──`,
+    label: scene.label, beat: scene.id === "ch3_individuality_doubt" ? "夜。全国大会の会場へ──" : `夜。${scene.location}へ──`,
     done: () => !dueNightScene(),
     run: () => readStoryNight(io),
   };
@@ -596,7 +597,8 @@ async function visitRivalShop(entry, io, staminaGuard, owner) {
   if (short && !finale) { toast(`お金が足りない（${cost.toLocaleString("ja-JP")}円）`, { se: "error" }); return unused; }
   const choices = [...finale ? [{ label: finale.label, value: `finale:${finale.who}` }] : [], ...short ? [] : paid];
   const pick = choices.length === 1 ? choices[0].value : await modal({ title: entry.label, className: "tokyo-visit-choice",
-    body: "何をしに行こう。", options: [...choices.map((choice, index) => ({ ...choice, test: `tokyo-${entry.place}-${index}` })),
+    body: finale ? "何をしに行こう。" : `客として店に入る。どの話も${cost.toLocaleString("ja-JP")}円・1行動。`,
+    options: [...choices.map((choice, index) => ({ ...choice, test: `tokyo-${entry.place}-${index}` })),
       { label: "やめておく", value: null, test: "tokyo-visit-cancel" }] });
   if (!pick || state !== owner) return unused;
   const [kind, id] = pick.split(":");
@@ -641,10 +643,10 @@ async function chooseMukai(owner, customer) {
     ...(customer && !loverTime && !bond ? [MUKAI_SEAT] : []),
     ...outings.map(outing => ({
       label: outing.id === "mukai_help" ? `${outing.label}（${mukaiShiftPayText(state)}）`
-        : outing.id === "mukai_steve" ? `${outing.label}（会話・日当${outing.money.toLocaleString("ja-JP")}円）` : outing.label,
+        : outing.id === "mukai_steve" ? `${outing.label}（会話のみ・日当${outing.money.toLocaleString("ja-JP")}円）` : outing.label,
       value: `outing:${outing.id}`,
     })),
-    ...scenes.map(scene => ({ label: scene.label, value: `scene:${scene.id}` })),
+    ...scenes.map(scene => ({ label: `店の話「${scene.label}」`, value: `scene:${scene.id}` })),
     ...trials.map(trial => ({ label: `作業台で${trial.label}（時間は進まない）`, value: `trial:${trial.id}` })),
     ...chainOptions("mukai"),
   ];
@@ -652,7 +654,8 @@ async function chooseMukai(owner, customer) {
   const choices = options.map((option, index) => ({ test: `tokyo-mukai-${index}`, ...option }));
   const cat = customer ? null : tetsukoDropIn(owner);
   if (cat) choices.splice(choices.findIndex(item => item.value === "outing:mukai_help") + 1, 0, cat);
-  return modal({ title: "mukai", className: "tokyo-visit-choice", body: "何をしよう。",
+  return modal({ title: "mukai", className: "tokyo-visit-choice", body: customer
+    ? "一服も会話も各1行動。店番ゲームは地図の「仕事」から。" : "何をしよう。",
     options: [...choices, { label: "やめておく", value: null, test: "tokyo-visit-cancel" }] });
 }
 

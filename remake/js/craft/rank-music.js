@@ -121,9 +121,12 @@ function afterHoursPickup(track) {
 const standardBand = grade => grade === "SS" || grade === "SSS" ? 2 : grade === "A" || grade === "S" ? 1 : 0;
 
 export function createRankMusic(bandOf = standardBand) {
+  let phase = null;
   let target = 0,
     syncBand = null;
   return {
+    // 休止・無音時はゲーム時計に任せる。ランクが変わっても拍の原点は共通。
+    beatDelay() { return phase?.() ?? null; },
     setGrade(grade) {
       const next = bandOf(grade);
       if (next === target) return;
@@ -151,6 +154,11 @@ export function createRankMusic(bandOf = standardBand) {
           if (controller.signal.aborted) return;
           let rank = target;
           const origin = ctx.currentTime + 0.04;
+          phase = () => {
+            if (ctx.state !== "running") return null;
+            const position = (ctx.currentTime - origin) * rate / beat;
+            return (Math.ceil(position) - position) * beat / rate;
+          };
           const time = (frame) => origin + frame / rate;
           output.gain.setValueAtTime(0, origin);
           output.gain.linearRampToValueAtTime(level, origin + 0.38);
@@ -195,6 +203,7 @@ export function createRankMusic(bandOf = standardBand) {
       return (fade) => {
         clearTimeout(pending);
         controller.abort();
+        phase = null;
         syncBand = null;
         const t = ctx.currentTime;
         const gain = output.gain;

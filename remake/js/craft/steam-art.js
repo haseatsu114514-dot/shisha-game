@@ -22,6 +22,9 @@ export const BULLET_ART = {
 
 export function waveColors(stage) {
   return ({
+    naru: ["#18baff", "#ff882f"], ageha: ["#ac80ff", "#62f5ed"],
+    adam: ["#7278ff", "#ffb436"], minto: ["#00deb1", "#91caff"],
+    dr_charcoal: ["#ff9618", "#00e5cc"],
     local: ["#18baff", "#ff882f"], prefectural: ["#ff386c", "#9ce839"],
     national: ["#605bff", "#ff39a9"], world: ["#ff9618", "#00e5cc"], exhibition: ["#a545ff", "#22d6ff"],
   })[stage] ?? ["#be99ff", "#ffbe7e"];
@@ -102,6 +105,22 @@ function drawDial(ctx, x, y, charge, direction, color) {
 
 function drawEmitters(ctx, wave, width, height, time, reduced, color) {
   const points = wave.emitters ??= waveEmitters(wave, width, height);
+  if (wave.showGap && !wave.launched) {
+    // 予告中だけ、入口の両端に内向きの印。弾と間違えないよう線で描く。
+    const y = wave.side === "bottom" ? height - 32 : 32;
+    ctx.save();
+    ctx.strokeStyle = "#bffaff";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (const sign of [-1, 1]) {
+      const x = wave.openingX + sign * wave.halfGap;
+      ctx.moveTo(x + sign * 12, y - 10);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x + sign * 12, y + 10);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
   const beam = wave.line === "laser";
   if (wave.radius || wave.side === "point") {
     const charge = reduced ? .5 : clamp(1 - (wave.due - time) / .9, 0, 1);

@@ -9,6 +9,7 @@ import { buildVersioned } from "../core/asset-version.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { onStageFit } from "../core/stage-fit.js";
 import { portraitStyle } from "../core/portrait-style.js";
+import { standingFrame } from "../core/standing-frames.js";
 import { portraitAsset } from "../core/portrait-resolver.js";
 import { config } from "../core/state.js";
 import { svg, calmFlash } from "../core/transition-kit.js";
@@ -737,10 +738,12 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
   function showFace(face) {
     const art = faceArt(portraitKey, face);
     if (portrait.src === art.src) return;
-    const focus = art.style === "new"
-      ? { x: art.ax, y: 1 - art.h - art.b + art.h * 0.16 }
-      : portraitFocus(opponent, face);
-    portrait.style.setProperty("--focus-x", focus.x); portrait.style.setProperty("--focus-y", focus.y);
+    const measured = standingFrame(art, art.src);
+    const focus = measured ? { x: measured.x / 896, y: measured.y / 1200 }
+      : art.style === "new" ? { x: art.ax, y: 1 - art.h - art.b + art.h * 0.16 }
+        : portraitFocus(opponent, face);
+    portrait.style.setProperty("--focus-x", focus.x);
+    portrait.style.setProperty("--focus-y", focus.y);
     portrait.src = art.src;
   }
   function openRules() {
@@ -966,7 +969,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
     } else if (next === "choice" && actor === "player" && rules.throws > 1 && shots.length === rules.throws - 1) {
       const gap = versus ? matchResult(match).playerTotal - matchResult(match).opponentTotal : 0;
       showDeclareCue({ label: "LAST THROW", kind: "last", test: "axe-last-cue", duration: C.last,
-        place: !versus ? rankLine(8) || "最後の一投" : gap > 0 ? gap + "点リード · 逃げ切れ" : gap < 0 ? -gap + "点差 · 逆転を狙え" : "同点 · この一投で決まる" });
+        place: !versus ? rankLine(8) || "最後の一投" : gap > 0 ? gap + "点リード · 逃げ切れ" : gap < 0 ? -gap + "点差 · 逆転を狙え" : "同点 · 先にリードを奪え" });
     } else if (next === "result" && actor === "player" && challengeIds.length) {
       const fresh = evaluateChallenges(challengeIds, shots).filter(c => c.state === "done" && !clearedGoals.has(c.id) && !previousGoals.has(c.id));
       fresh.forEach(c => clearedGoals.add(c.id));

@@ -49,6 +49,8 @@ try {
         page.on("pageerror", e => errors.push(e.message));
         page.on("response", r => { if (r.status() >= 400) errors.push(r.status() + " " + r.url()); });
         await page.goto(BASE);
+        // 呼吸や登場の途中の矩形ではなく、静止時の全身枠を比較する。
+        await page.addStyleTag({ content: "#vn .vn-portraits, #vn .vn-portraits * { animation: none !important; transition: none !important; }" });
         await page.waitForSelector('[data-test="title-new"]');
         await page.evaluate(async ({ character, faces, style }) => {
           const state = await import(new URL("js/core/state.js", location.href));
@@ -70,7 +72,6 @@ try {
             const im = document.querySelector('#vn img[data-speaker="' + character + '"]');
             return im && im.src.endsWith(src) && im.complete && im.naturalWidth > 0;
           }, { character, src: expectedSrc(style, character, face) });
-          await page.waitForTimeout(1300);
           const measurement = await page.evaluate(character => {
             const im = document.querySelector('#vn img[data-speaker="' + character + '"]');
             const frame = im.getBoundingClientRect(), stage = document.querySelector("#stage").getBoundingClientRect();
@@ -84,7 +85,8 @@ try {
               top = Math.min(top, y); bottom = Math.max(bottom, y + 1);
               if (!x || x === width - 1 || !y || y === height - 1) edges++;
             }
-            return { width, height, position: im.dataset.pos, frame: frame.toJSON(), edges,
+            const layout = [im.offsetLeft, im.offsetTop, im.offsetWidth, im.offsetHeight];
+            return { width, height, layout, position: im.dataset.pos, frame: frame.toJSON(), edges,
               headTop: frame.top + top * frame.height / height, stageTop: stage.top,
               figureHeight: bottom - top };
           }, character);
@@ -92,7 +94,7 @@ try {
               measurement.position !== "center" || measurement.edges || !measurement.figureHeight ||
               measurement.headTop < measurement.stageTop - .5)
             throw Error("Portrait clipping/loading: " + JSON.stringify({ style, character, face, viewport, ...measurement }));
-          frames.push(JSON.stringify(measurement.frame));
+          frames.push(JSON.stringify(measurement.layout));
           records.push({ viewport, style, character, face, ...measurement });
           if (SHOTS) await page.screenshot({ path: `${SHOTS}/${character}-${style}-${viewport.width}-${face}.png` });
           if (i < faces.length - 1) {

@@ -435,7 +435,7 @@ const removeCateringShift = (value, offer) => {
 };
 
 export const CATERING_ADVICE = [
-  { id: "taste", text: "最初に、好きな香りを聞いてみて", report: "さっぱりした香りが好きだと聞いて、最初の一台は柑橘にしました" },
+  { id: "taste", text: "最初に、好きな香りを聞いてみて", report: "最初に好きな香りを聞いたら、皆さん、いろんな好みを教えてくれました" },
   { id: "quiet", text: "輪の外にいる人にも声をかけてみて", report: "少し離れて見ていた方に声をかけたら、初めてだそうで。吸い方からお話ししました" },
 ];
 

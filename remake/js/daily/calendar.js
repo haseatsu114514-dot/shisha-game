@@ -623,7 +623,8 @@ async function staminaGuard(cost, { mandatory = false, reselect = false } = {}) 
   if (!(cost < 0) || !coldRisk(staminaAfter(cost) / maxStamina({ forCondition: true }))) return true;
   const go = await modal({
     title: tournamentEve() ? "大会前夜の体力に注意" : "行動後の体力に注意",
-    body: (tournamentEve() ? "この行動で体力が赤くなる。風邪をひくと休めずに大会本番だ。" : "この行動で体力が赤くなる。明日は風邪で寝込むかも。")
+    body: (conditionForRatio(staminaRatio({ forCondition: true })).health === "red" ? "体力はすでに赤だ。" : "この行動で体力が赤くなる。")
+      + (tournamentEve() ? "風邪をひくと休めずに大会本番だ。" : "明日は風邪で寝込むかも。")
       + (!tournamentEve() && chapterDef.homeShisha?.() !== false && homeRig(state) ? "<br>家シーシャには帰宅時の「好調」が必要。" : "")
       + (mandatory ? "<br>今日はシフトの日。" : ""),
     options: mandatory ? [{ label: "わかった", value: true, test: "stamina-go" }]

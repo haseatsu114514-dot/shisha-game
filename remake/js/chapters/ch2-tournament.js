@@ -39,6 +39,7 @@ import { computeShisha, finalize } from "../craft/score.js";
 import { evaluationOf, feedbackLine } from "../craft/feedback.js";
 import { craftRecognition } from "../craft/recognition.js";
 import { chapterGrowthChart } from "../daily/status.js";
+import { levelGrowth } from "../core/growth-mode.js";
 import { CRAFT_STEPS } from "../craft/practice.js";
 import * as broadcast from "../craft/broadcast.js";
 import { contestStack, contestScale, judgePanel, judgeLegend, craftReviewBlock, voteReasonBlock } from "../craft/tournament-graphics.js";
@@ -76,7 +77,7 @@ function menuButton(owner) {
   return el("button.btn.ch2-tournament-menu", { type: "button", text: "MENU", dataset: { test: id("menu") }, onclick: () => openMenu(owner) });
 }
 const openMenu = createChapterMenu({
-  current: live, test: id, title: "県大会 MENU", body: "途中の工程は、その工程の始めから再開できます。",
+  current: live, test: id, title: "県大会 MENU", body: "再開は中断した工程の始めから。再挑戦は制作の最初からです。",
   rulesAvailable: () => true, rulesLabel: "大会の規則",
   onLeave: owner => owner.continueRoot?.cleanupContinue(),
 });
@@ -173,7 +174,12 @@ export async function runChapterTwoTournament() {
 }
 
 function renderEntry(owner) {
-  card(owner, "entry", "県大会の朝。", "はじめ・あげは・神崎竜二・クラウド。4人一斉、一台を仕上げる一発勝負。", [
+  const notice = state.inbox.find(item => item.id === "ch2_tournament_sumi_morning");
+  const remaining = notice && [...(notice.requiredMessageIds || []), notice.id]
+    .filter(id => !state.inbox.find(item => item.id === id)?.done).length;
+  const guide = remaining ? `応援のLIMEがあと${remaining}件。トーク一覧から全部読んで、スマホを閉じよう。`
+    : "はじめ・あげは・神崎竜二・クラウド。4人一斉、一台を仕上げる一発勝負。";
+  card(owner, "entry", "県大会の朝。", guide, [
     button(owner, "LIMEを読んで会場へ", "start", async () => { checkpoint("morning"); await drive(owner); }, true),
   ], "課題はストロベリー。アフサールの新作を主催者が支給。制作から提供、その後の調整まで同じ一台で行います。");
 }
@@ -238,6 +244,7 @@ export function voteReason(p, cs, final = false) {
   // 最終評価だけの試合（FVO01）は票が一度きりなので「今回」と言わない。
   const gained = p.finalOnly ? `持ち点 +${got}点。` : `今回 +${got}点。`;
   const lines = [got > 0 ? `${gained}${who ? `${who}推した。` : ""}` : noVotes];
+  if (final && p.finalOnly) lines[0] += "顔の下の目盛りは残りの持ち点。全員が10点を使い切った。";
   const parts = partScores(cs, p.voted - 1);
   if (parts.length) {
     const weakest = parts.reduce((low, part) => part.score < low.score ? part : low);
@@ -274,7 +281,7 @@ function renderVotes(owner, final = false, { splash = false } = {}) {
     verdict ? el("div.ch2-contest-description.tournament-result-reason", { text: verdict, dataset: { test: "tournament-result-reason" } })
       : final ? `はじめは${p.result.rank}位。審査員3人、それぞれの10点が出揃いました。` : ["全台の提供が終わりました。まずは準備工程の得票です。", "提供を終えた一台。次は客席での調整。", "一度目の調整を終え、同じ一台をもう一度確かめます。"][p.voted - 1], [
       cardAction,
-      button(owner, final ? "結果を受け止める" : p.voted === 1 ? "提供の評価へ" : "続きを作る", "continue", async () => {
+      button(owner, final ? (p.result.rank === 1 ? "結果を受け止める" : "再挑戦するか選ぶ") : p.voted === 1 ? "提供の評価へ" : "続きを作る", "continue", async () => {
         if (!final && p.voted === 1) {
           castVotes(p, 1, partialQuality(p.craft, 1), difficultyForRun(state, difficultyEvidence(state)));
           checkpoint("votes");
@@ -356,9 +363,9 @@ function renderComplete(owner) {
     // 第1章のクリア画面と同じ成長レーダー。淡い面が章のはじめ、明るい面がいま。
     el("div.ch2-contest-growth", { dataset: { test: id("growth") } }, [
       chapterGrowthChart(state, 220),
-      el("p.ch2-contest-note", { text: "この章で伸びたもの ── 淡い面が章のはじめ、明るい面がいまの自分。" }),
+      el("p.ch2-contest-note", { text: levelGrowth() ? "章のはじめ → いま。覚えた技は次の章の地図で「MENU」→「育成」へ。" : "この章で伸びたもの ── 淡い面が章のはじめ、明るい面がいまの自分。" }),
     ]),
-    el("p.ch2-contest-note", { text: "出会い、約束、恋人と過ごした日々は、記録に残っています。" }),
+    el("p.ch2-contest-note", { text: "これまでの交流は「人間関係」→「交流の記録」で振り返れます。" }),
   ]);
 }
 function renderError(owner, error) {

@@ -2,13 +2,14 @@ import { focusObject } from "./object-cuts.js";
 // 縦画面「煙の舞台」: 会話と返事。縦専用は会話エンジンからページと絵を直接受け取る。横に戻せる版は #vn から写す。
 // 送る・選ぶは本編の会話へ中継する（進行・判定・報酬・既読・LOG は本編のまま）。
 // 本文の折り返し・2行ごとの改ページ・文字送りのタイミングはどちらの版も本編の会話エンジンが決める。
-// 立ち位置: 今話している人だけを、体の中心で画面の中央に出す（2026-11-29 オーナー「縦画面は話者だけ出して」「センタリングを」）。
+// 立ち位置: 今話している人だけを、顔の中心で画面の中央に出す（2026-11-29 オーナー「縦画面は話者だけ出して」「センタリングを」）。
 // 大きさははじめ172cmを基準に固定（本体 1.18 倍・足元 1.38 倍）。身長差は spriteScale のずれの約6割。話す人が替わると短い出入りで入れ替える。
 import { el } from "../../core/util.js";
 import { setData, setFlag } from "../../core/dom-write.js";
 import { DB, portraitInfo } from "../../core/data.js";
 import { icon, mirrorBackground, textOf, cssUrl, placeOf } from "./frame.js";
 import { portraitStillUrl } from "./stills.js";
+import { standingFrame } from "../../core/standing-frames.js";
 import { bodyAxis } from "./body-axis.js";
 import { dialogueBackgroundOptions } from "./dialogue-background.js";
 import { FRAMES } from "../../vn/conversation-cutin.js";
@@ -105,7 +106,7 @@ export function createTalkScene(frame, refresh) {
     // 大きさは1人のときも2人分の台本のときも同じ（2026-11-29 オーナー「サイズを変えないで」）。
     // 基準: はじめ（spriteScale 1.0＝172cm）の本体の高さを絵の場所の 1.18 倍、足元を 1.38 倍の位置。
     // 身長差は spriteScale の 1.0 からのずれの約6割だけ出す（effective = 1 + (spriteScale - 1) * 0.6）。
-    // 横位置は体の中心（頭〜胴の軸。足元の ax ではない）を画面の中央へ。
+    // 横位置は表示する表情の顔を枠の中央へ。
     const body = h * 1.18;
     const feet = h * 1.38;
     const keep = new Set();
@@ -147,10 +148,11 @@ export function createTalkScene(frame, refresh) {
       const imgH = visibleH / c.h;
       const imgW = imgH * aspect;
       const head = baseline - visibleH;
-      const top = head - (1 - c.b - c.h) * imgH;
+      const measured = standingFrame(info, src);
+      const top = head - (1 - c.b - c.h) * imgH + (measured?.shiftY ?? 0) * imgH / 1200;
       const flipped = !view && (source.style.transform.includes("scaleX(-1)") || /matrix\(-/.test(getComputedStyle(source).transform));
-      // 長い耳と手のポーズで測った中心が動くので、ココタンは全表情で共通の中心（目録の ax）を使う。
-      const axis = pakki || cat ? c.ax : bodyAxis(art, c.ax);
+      // 未測定の素材は従来の配置へ戻す。ココタンとてつこは体の軸の代わりに目録の ax を使う。
+      const axis = measured ? measured.x / 896 : pakki || cat ? c.ax : bodyAxis(art, c.ax);
       const ax = flipped ? 1 - axis : axis;
       img.dataset.face = face;
       img.classList.toggle("flip", flipped);

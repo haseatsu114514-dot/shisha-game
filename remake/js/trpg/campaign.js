@@ -58,7 +58,7 @@ export function tableStatus(state, catalog, { nightBusy = false } = {}) {
   if (!state.trpg?.club?.founded) return { ok: false, reason: "まずは、この店で部活を作ろう" };
   if (state.slot !== 1) return { ok: false, reason: "卓を囲むのは夜の1枠" };
   if (nightBusy || state.pendingInvite && (state.pendingInvite.day ?? state.day) === state.day && state.pendingInvite.slot === 1) {
-    return { ok: false, reason: "今夜は先に決まった予定がある" };
+    return { ok: false, reason: nightBusy ? "今夜は本編のため、卓は別の夜に" : "今夜は先約あり。卓は別の夜に" };
   }
   // #1045 B03: 卓は開けるが、仲間か本が欠けていると遊べない。今の不足と次の目標を一行で示す。
   const hasCompanion = (catalog?.participants || []).some(p => participantStatus(state, p).ok)
@@ -168,12 +168,19 @@ export function materializeTrpgCast(scenario, assignments) {
   for (const block of table.dialogues) {
     // A companion's character-making talk is written in that player's own voice: keep it only when they are at the table.
     if (block.metadata?.making) { block.lines = block.lines.filter(line => present.has(line.speaker)); continue; }
+    let previousSpeaker = null;
     block.lines = block.lines.flatMap(line => {
       const id = assignments[line.speaker];
       if (!id) return [];
       if (id !== line.speaker && !line.variants?.[id]) throw new Error("Missing authored TRPG voice: " + id);
       const updated = { ...line, ...(line.variants?.[id] || {}), speaker: id };
       delete updated.variants;
+      // 代役の組み合わせで話題が変わるときは、実際に直前の台詞を言った人に合わせて返す。
+      if (updated.replies) {
+        updated.text = updated.replies[previousSpeaker]?.text ?? updated.text;
+        delete updated.replies;
+      }
+      previousSpeaker = id;
       if (updated.castIntro) {
         updated.text = table.cast.length < scenario.cast.length ? updated.smallTableText : updated.text;
         delete updated.castIntro; delete updated.smallTableText;
