@@ -126,7 +126,11 @@ function actor(speaker, face) {
   if (measured) {
     const axis = measured.x / 896 * 100;
     pose.style.setProperty("--axis", -axis + "%");
-    pose.style.setProperty("--eye-shift", measured.shiftY / 1200 * 100 + "%");
+    // VSは猫も顔の寄り。寝姿のまま床に置く本編と異なり、閉じ目を通常の目線にそろえる。
+    const shiftY = speaker === "tetsuko" && info.face === "sleep"
+      ? ((faceFrame(info.folder, info.style)?.eye?.[1] ?? measured.y) - measured.y) * 1.03
+      : measured.shiftY;
+    pose.style.setProperty("--eye-shift", shiftY / 1200 * 100 + "%");
     pose.style.transformOrigin = axis + "% 32%";
   } else if (speaker !== "pakki") {
     const frame = faceFrame(info.folder, info.style);

@@ -286,7 +286,7 @@ const frames = {
     tetsuko: {
       normal: [474, 867, -1],
       serious: [503, 871, -4],
-      sleep: [510, 1074, 0],
+      sleep: [525, 1061, 0],
       smile: [468, 870, -4],
       surprise: [466, 868, -2],
     },

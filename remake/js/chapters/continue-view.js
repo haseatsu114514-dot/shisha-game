@@ -5,6 +5,8 @@ import { el } from "../core/util.js";
 import { TOURNAMENT_DAY } from "../core/rules.js";
 import { createNeonClock, createNeonAtmosphere } from "./continue-neon.js";
 import { CONTINUE_LOOKS, decorateContinueLook } from "./continue-looks.js";
+import { standingFrame } from "../core/standing-frames.js";
+import { verticalPortraits } from "../core/portrait-resolver.js";
 import { DB, img, portraitInfo } from "../core/data.js";
 
 // 本編の「最新版」と同じ素材を使う。表示と先読みで同じ画風を指定する。
@@ -13,7 +15,19 @@ export const CONTINUE_PORTRAIT_STYLE = "latest";
 export function continueFraming(info) {
   if (!info) return null;
   const table = info.style && info.style !== "classic" ? DB.manifest.continuePortraitVariants?.[info.style] : DB.manifest.continuePortraits;
-  return table?.[info.folder]?.[info.face] || null;
+  const faces = table?.[info.folder];
+  const frame = faces?.[info.face];
+  if (!frame || !verticalPortraits()) return frame || null;
+  const measured = standingFrame(info, info.src);
+  if (!measured) return frame;
+  // 表情ごとの寄りの大きさを保ち、目が入る高さを通常のカットとそろえる。
+  const normal = portraitInfo(info.folder, "normal", CONTINUE_PORTRAIT_STYLE);
+  const reference = standingFrame(normal, normal?.src);
+  const normalFrame = faces.normal;
+  const eyeHeight = reference && normalFrame
+    ? (reference.y / 1200 - normalFrame.top) / normalFrame.size : null;
+  return { ...frame, cx: measured.x / 896,
+    top: eyeHeight === null ? frame.top : measured.y / 1200 - eyeHeight * frame.size };
 }
 
 const EMPHASIS = ["俺たち全員", "俺たちはまだやれる", "断固反対", "カルダモンが絶滅", "まだ終わってねえ", "お前と勝ちてえ", "勝手に", "ちょっと待て", "ずっと、見てますから", "何枚も何枚も", "もう一回だけ", "ぎゅってする", "次の香り", "ワンチャン", "コンティニュー", "王命じゃ", "もう一度見たい", "もう一台", "俺のシーシャ", "諦める"];
