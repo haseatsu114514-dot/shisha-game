@@ -138,6 +138,22 @@ const replySlot = (m) => m.time_slot === "night" ? 1 : storeInvitationSpot(m) ? 
 
 const bookedInvitation = (invite) => [...(state.inbox || [])].reverse().find((item) => item.result === "accepted"
   && (invite.originId ? originId(item) === invite.originId : item.msg?.accept_event === invite.event && item.msg?.sender === invite.sender));
+// 受けた直後の操作案内は、約束が済んだ後のトークでは履歴として読める形にする。
+const INVITE_NOTE = {
+  TONARI_SHIFT: "このあと tonari のシフトに入る",
+  AFTER_CLOSE: "夜の行動を予約。仕事を選ばなくても、閉店後に自動で向かう",
+  DEPART_ON_CLOSE: "トーク一覧に戻ってスマホを閉じると、自動で出発",
+};
+const pastInviteNote = new Map([
+  [INVITE_NOTE.TONARI_SHIFT, "tonari のシフトを引き受けた"],
+  [INVITE_NOTE.AFTER_CLOSE, "閉店後に会う約束をした"],
+  [INVITE_NOTE.DEPART_ON_CLOSE, "このあと向かうことにした"],
+]);
+function historyNote(item, note) {
+  const past = pastInviteNote.get(note);
+  if (!past || state.pendingInvite && bookedInvitation(state.pendingInvite) === item) return note;
+  return past;
+}
 const invitationSource = (invite, item) => DB.lime.find((m) => m.id === (invite.originId || (item && originId(item))))
   || item?.msg || DB.lime.find((m) => m.accept_event === invite.event && m.sender === invite.sender);
 
@@ -1357,6 +1373,7 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
     }
     if (!alive()) return; // 読み終える前に戻ったら、既読・報酬を付けない
     if (m.id === "lime_naru_day5") ui.note(NARU_PHOTO_NOTE);
+    if (m.id?.startsWith("_lover_morning_") && !m.replies?.length) ui.note("朝のひとことは読むだけ。返信の操作は不要。");
     if (!item.read && !(m.replies?.length) && m.type !== "invitation" && m.type !== "rumor" && isLover(m.sender)) {
       await prepareLoveAffinity([m.sender]);
       if (!alive()) return;
@@ -1375,7 +1392,7 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
     if (missed) { ui.note(missed); return; }
     if (needsMissedReplyFallback(item)) { ui.note(MISSED_REPLY_NOTE); return; }
     for (const entry of item.log || []) {
-      if (entry.note) ui.note(entry.note);
+      if (entry.note) ui.note(historyNote(item, entry.note));
       else await drawMessage(ui, entry, entry.me, from, false);
     }
     return;
@@ -1450,12 +1467,12 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
         state.pendingInvite = inv;
         declineConflictingInvites(item, ui.inviteOptions);
       }
-      const t = m.accept_event === "__sumi_baito__" ? "このあと tonari のシフトに入る"
+      const t = m.accept_event === "__sumi_baito__" ? INVITE_NOTE.TONARI_SHIFT
         : m.accept_event === "__mukai_baito__" ? "このあと mukai で店番ゲームを始める"
         : m.temporary_closed ? "臨時休暇の午後に会う約束ができた"
-        : m.after_close ? "夜の行動を予約。仕事を選ばなくても、閉店後に自動で向かう"
+        : m.after_close ? INVITE_NOTE.AFTER_CLOSE
         : m.closed_on != null ? "定休日の午後に会う約束ができた"
-        : night ? "今夜の約束ができた" : forced ? "このあと向かうことにした" : "トーク一覧に戻ってスマホを閉じると、自動で出発";
+        : night ? "今夜の約束ができた" : forced ? "このあと向かうことにした" : INVITE_NOTE.DEPART_ON_CLOSE;
       item.log.push({ note: t });
       await ui.bubble(pick.text, true);
       if (alive() && responseMedia) await drawMessage(ui, responseMedia, false, from);
@@ -1579,7 +1596,7 @@ function drawHistory(items, ui) {
       if (missed) { ui.note(missed); continue; }
       if (needsMissedReplyFallback(it)) { ui.note(MISSED_REPLY_NOTE); continue; }
       for (const l of it.log || []) {
-        if (l.note) ui.note(l.note);
+        if (l.note) ui.note(historyNote(it, l.note));
         else drawMessage(ui, l, l.me, accountOf(it), false);
       }
     }
