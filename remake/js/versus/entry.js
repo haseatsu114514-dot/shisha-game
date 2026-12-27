@@ -247,6 +247,7 @@ function choose(fresh = false) {
   if (!selected) return finish(fresh);
   music("select");
   effectFor("lock");
+  if (!calm()) effectFor("impact");
   timer.start();
   const final = selected.id === FINAL.id;
   if (final) cardFor(FINAL);
@@ -424,7 +425,8 @@ function changedElsewhere() {
   reload.focus({ preventScroll: true });
 }
 
-// 選んだ札がそのまま広がり、目元の寄り → 名乗り、の順で店主が立ちはだかる。演出中も本体の読込を続け、タップで先へ進める。
+// 店の紋 → 目元のカット → 立ち絵と名乗り。演出と並行して対戦を準備する。
+const ENTRANCE_MS = 3050;
 function entrance(rival) {
   const final = rival.id === FINAL.id;
   const poster = art(rival.id);
@@ -434,6 +436,7 @@ function entrance(rival) {
   const from = card && [card.top - page.top, page.right - card.right, page.bottom - card.bottom, card.left - page.left];
   let order = 0;
   const lines = final ? ["チャコール", "博士"] : [rival.name];
+  const boss = castArt(rival.id, ".sv-boss");
   const stage = el("button.sv-stage", {
     type: "button", dataset: { rival: rival.id },
     style: {
@@ -443,17 +446,19 @@ function entrance(rival) {
     "aria-label": rival.shop + "　" + rival.title + "　" + rival.name + "　演出をとばす",
   }, [
     el("span.sv-rush"),
+    el("img.sv-crest", { src: characterCrest(rival.id), alt: "" }),
     el("span.sv-tape", Array.from({ length: 8 }, () => el("i", rival.shop))),
-    castArt(rival.id, ".sv-boss"),
+    boss,
     el("span.sv-floor"),
+    el("span.sv-vapor"),
     el("span.sv-no", [el("small", final ? "FINAL" : "STAGE"), el("b", final ? "BOSS" : "0" + (progress.defeated.length + 1))]),
-    el("span.sv-name", [
-      el("img", { src: characterCrest(rival.id), alt: "" }),
-      ...lines.map(line => el("b", { style: { "--n": Math.max(2.4, line.length) } },
-        [...line].map(letter => el("i", { text: letter, style: { "--i": order++ } })))),
-    ]),
+    el("span.sv-name", lines.map(line => el("b", { style: { "--n": Math.max(2.4, line.length) } },
+      [...line].map(letter => el("i", { text: letter, dataset: { letter }, style: { "--i": order++ } }))))),
     el("span.sv-alias", [el("small", rival.shop), el("strong", rival.title)]),
-    el("span.sv-eyes", [castArt(rival.id, ".sv-eyes-art")]),
+    el("span.sv-eyes", [
+      el("span.sv-gaze", [castArt(rival.id, ".sv-eyes-art")]),
+      el("i", rival.shop),
+    ]),
     el("span.sv-flash"),
   ]);
   // 札が広がりきるまでは、後ろに選択画面を残す。
@@ -464,8 +469,19 @@ function entrance(rival) {
   sound("lock");
   stage.focus({ preventScroll: true });
   return new Promise(resolve => {
-    const timer = setTimeout(resolve, calm() ? 950 : 2350);
-    stage.onclick = () => { clearTimeout(timer); resolve(); };
+    // スキップや画面切替の後に打音だけが残らないよう、着地の瞬間に鳴らす。
+    function impact() {
+      if (stage.isConnected && !isInterrupted()) sound("impact");
+    }
+    function finish() {
+      clearTimeout(timer);
+      boss.removeEventListener("animationstart", impact);
+      stage.onclick = null;
+      resolve();
+    }
+    boss.addEventListener("animationstart", impact, { once: true });
+    const timer = setTimeout(finish, calm() ? 950 : ENTRANCE_MS);
+    stage.onclick = finish;
   });
 }
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -486,7 +502,7 @@ async function battle(rival, retry = false) {
       return game;
     });
     const opening = retry ? Promise.resolve() : entrance(rival);
-    const wait = setTimeout(() => root.append(el("div.sv-wait", { role: "status", text: "勝負の準備中…" })), retry ? 180 : 2400);
+    const wait = setTimeout(() => root.append(el("div.sv-wait", { role: "status", text: "勝負の準備中…" })), retry ? 180 : ENTRANCE_MS + 50);
     const [game] = await Promise.all([pending, opening]).finally(() => clearTimeout(wait));
     await curtain();
     root.hidden = true;

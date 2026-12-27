@@ -303,7 +303,8 @@ body.reduce-shake .vs-story .vt-actor { --vt-actor-breath: none; }
   .sv-sides span:nth-child(3), .sv-rival:nth-child(3), .sv-ensemble img:nth-child(3) { --sv-phase: -2.3s; }
   .sv-sides span:nth-child(4), .sv-rival:nth-child(4), .sv-ensemble img:nth-child(4) { --sv-phase: -3.1s; }
   .vd-player[data-side="1"], .sv-dr-player[data-seat="1"], .sv-cuts > div + div { --sv-phase: -1.6s; }
-  .sv-stage .sv-boss { --sv-phase: .8s; }
+  /* 呼吸は着地（versus.css の boss-land）が終わってから。先に始めると、着地に合わせる打音が早く鳴る。 */
+  .sv-stage .sv-boss { --sv-phase: calc(var(--hit) + .43s); }
   body:not(.reduce-shake) .sv-play[data-poster="table"] .sv-title-mark {
     animation: sv-strike-logo .65s linear both;
   }
