@@ -14,6 +14,7 @@ import { MIX_LIMIT, ONE_PAN } from "./rules.js";
 import { versusRank } from "./rank.js";
 import { mindPortraits } from "./duel-portraits.js";
 import { createOpponent } from "./opponent.js";
+import { glintNewFlavor } from "./prize.js";
 import { createPartCall } from "./part-call.js";
 
 // 本編で△になった操作があれば、再戦の前に一つだけ振り返る。味の正解は教えない。
@@ -191,6 +192,7 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
     judges: rival.judges,
     drawWants: DRAW_LEVELS.map(feel => rival.judges.filter(guest => guest.feel === feel).map(({ id }) => id)),
   });
+  if (!duelOpponent) cs.glintNewFlavor = glintNewFlavor;
   Object.assign(cs, coachFor(cs, { first, retry, judges, avatar }));
   if (avatar) {
     cs.duelTools = avatar.tools;

@@ -422,6 +422,7 @@
 /* 棚の上限と計量を混同しないよう、入っている量を大きく。目盛りは1g刻み。 */
 .vtc-mix-target span { color: #e8d9cc; white-space: nowrap; }
 .vtc-mix-target strong { color: #ffe07c; font: italic 900 1.5em/.95 "Suien Poster", var(--font); }
+.vtc-mix-target span:last-child strong { display: inline-block; }
 .vtc-mix-target b { font-weight: 700; }
 .vtc-mix-bar {
   position: relative;
@@ -438,6 +439,56 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(to right, transparent calc(100% - 1px), #180c22 0) 0 / calc(100% / var(--mix-cap)) 100%;
+}
+/* 水煙VSの配合。手前を通る粒は棚・絞り込み・内訳のタップを遮らない。 */
+.sv-mix-flight {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  & > * {
+    position: absolute;
+    translate: -50% -50%;
+  }
+  & > i {
+    left: 0;
+    top: 0;
+    width: max(6px, .86 * var(--u));
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 33%, white 7%, currentColor 54%);
+    box-shadow: 0 0 2px #fff, 0 0 7px currentColor, 0 0 14px currentColor;
+  }
+  & > i:first-child {
+    width: max(11px, 1.45 * var(--u));
+    border-radius: 65% 12%;
+    border: 1px solid #fffc;
+  }
+  & > b {
+    width: max(26px, 3.4 * var(--u));
+    aspect-ratio: 1;
+    background: radial-gradient(white 18%, currentColor 75%);
+    clip-path: polygon(50% 0, 59% 40%, 100% 50%, 59% 60%, 50% 100%, 41% 60%, 0 50%, 41% 40%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vtc-mix-bar.sv-mix-full {
+    animation: sv-mix-glow .55s .25s ease-out;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(100deg, transparent 28%, #ffe79199 43%, white 50%, #fff0c0aa 57%, transparent 72%);
+      animation: sv-mix-sweep .5s .25s ease-out both;
+    }
+  }
+}
+@keyframes sv-mix-glow {
+  24% { scale: 1 1.55; box-shadow: 0 0 9px #ffdb67, 0 0 2px 1px #fff7cf; }
+}
+@keyframes sv-mix-sweep {
+  from { translate: -80% 0; }
+  to { translate: 80% 0; }
 }
 .vtc[data-step="mix"] .vtc-say {
   font-size: max(12px, calc(1.45 * var(--u)));

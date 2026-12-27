@@ -699,7 +699,13 @@ function result(rival, match, prev, saved, game, still) {
     ]),
     scorePanel(rival, match, game, reviewing, voice),
     won && rival.reward && el("div.sv-prize", [
-      game.flavorPackageArt(rival.reward, 19, { unit: "cqw", fallback: () => document.createDocumentFragment() }),
+      el("span.sv-prize-art", { "aria-hidden": "true" }, [
+        el("img.sv-prize-seal", { src: characterCrest(rival.id), alt: "" }),
+        el("i.sv-prize-smoke"), el("i.sv-prize-smoke"),
+        game.flavorPackageArt(rival.reward, 19, { unit: "cqw",
+          fallback: () => el("img.sv-prize-fallback", { src: characterCrest(rival.id), alt: "" }) }),
+      ]),
+      el("b.sv-prize-tag", { "aria-hidden": "true", text: "NEW FLAVOR" }),
       el("div", [
         el("small", rival.name + "の得意な味を獲得！"), el("strong", FLAVORS[rival.reward]),
         progress.defeated.length === 1 && el("small", "ONE PANの3種も解禁！"),
@@ -773,6 +779,7 @@ function result(rival, match, prev, saved, game, still) {
     updateReview();
     screen.querySelector(".sv-winner").append(review);
   }
+  if (won && rival.reward) game.markNewFlavor(rival.reward);
   show(screen);
   const next = screen.querySelector(".sv-go");
   next.focus({ preventScroll: true });
