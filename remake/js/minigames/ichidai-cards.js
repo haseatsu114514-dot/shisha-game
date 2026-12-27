@@ -47,7 +47,7 @@ export const COMMON = Object.freeze([
 const leader = (id, title, style, extras) =>
   ({ id, name: CARDS[id].name, title, style, extras: Object.freeze(extras) });
 export const LEADERS = catalog([
-  leader("hajime", "tonariの新星", "全6組の相性ペアを狙える万能型",
+  leader("hajime", "tonariの新星", "6組の相性ペアを狙える万能型",
     ["hiyori", "rio", "sumi", "peach", "blueberry", "cardamom", "tsumugi", "mashiro", "ageha", "samechan"]),
   leader("minto", "PEPPERMINTの看板娘", "氷結ミントで熱を3下げ、ミントへつなぐ",
     ["minto", "ice_mint", "samechan", "hiyori", "peach", "tsumugi", "sumi", "cardamom", "ageha", "blueberry"]),

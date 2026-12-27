@@ -236,8 +236,8 @@
           "actor": "adam",
           "sheet": "adam",
           "stat": "talk",
-          "label": "声をかける前に、ひと言添える",
-          "detail": "{pc:adam}が眠る姫に、短い口上を添える",
+          "label": "仲間に、ひと言合図する",
+          "detail": "{pc:adam}が仲間に、短い口上で合図する",
           "declare": "trpg_thorn_princess_declare_serve_speech"
         }
       ]
@@ -660,7 +660,7 @@
       "answers": {
         "night": {
           "title": "紙に書いた夜",
-          "text": "眠る前の晩、姫は小さな紙に何か書いていた。",
+          "text": "眠る前の晩、姫は小さな紙に自分の名前を書いていた。",
           "lines": "trpg_thorn_princess_ask_name_night"
         },
         "princess": {
@@ -1869,10 +1869,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc:adam}が声をかける前に、ひと言だけ口上を添える",
+          "text": "{pc:adam}が、ひと言だけ口上を添えて仲間に合図する",
           "variants": {
             "regularb": {
-              "text": "{pc:adam}が、声をかける前にひと言添えます",
+              "text": "{pc:adam}が、仲間にひと言、合図を送ります",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2784,13 +2784,13 @@
           "speaker": "tsumugi",
           "role": "侍女ロゼ／物語",
           "face": "normal",
-          "text": "眠る前の晩、姫様は小さな紙に、何か書いておられました"
+          "text": "眠る前の晩、姫様は小さな紙に、ご自分のお名前を書いておられました"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "何を書いてたんだろう"
+          "text": "自分の名前を……誰かに読んでほしかったのかな"
         }
       ],
       "metadata": {
@@ -3192,7 +3192,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "あの古株の薔薇で、作ってたのか"
+          "text": "ジャムにできる薔薇が、今年は咲かなかったのかな"
         }
       ],
       "metadata": {
@@ -4121,7 +4121,7 @@
       {
         "id": "rose",
         "label": "ロゼ自身のこと",
-        "description": "ロゼだけが外にいたわけを聞く"
+        "description": "眠りについた夜や、姫との思い出を聞く"
       }
     ]
   },
