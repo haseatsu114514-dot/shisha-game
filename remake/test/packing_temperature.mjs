@@ -59,10 +59,16 @@ assert.equal(reading(24) - reading(36), 1.5);
 assert(reading(60, "firm") < reading(48, "firm"));
 const damage = packs.map(pack => leafDamagePerPull({ ...base, pack }));
 assert.ok(damage[0] > damage[1] && damage[1] > damage[2]);
-// 吸い感が好みどおりの審査員だけ基準点が3点。合わなくても引かない。詰め方を変えると、合う審査員が入れ替わる。
-const likes = pack => Object.keys(JUDGE_TASTING).filter(judge => judgeLiking(judge, { ...normal, pack }).draw === 3);
+// 各区間の中央は全員が狙う位置から0.25離れ、3点から0.375引く。区間が違う場合は0点。
+const likes = pack => Object.keys(JUDGE_TASTING).filter(judge => judgeLiking(judge, { ...normal, pack }).draw === 2.625);
 assert.deepEqual(packs.map(likes), [["samechan", "dr_charcoal"], ["uezono", "sensu"], ["emil", "da_silva"]]);
-for (const judge of Object.keys(JUDGE_TASTING)) for (const pack of packs) assert([0, 3].includes(judgeLiking(judge, { ...normal, pack }).draw));
+for (const judge of Object.keys(JUDGE_TASTING)) for (const pack of packs) assert([0, 2.625].includes(judgeLiking(judge, { ...normal, pack }).draw));
+// 同じ「軽い」の内側で、水量または穴の数で好みに合わせられる。途中保存を経ても同じ位置。
+for (const [water, total, same, doctor] of [[.45, 24, 3, 2.125], [.47, 24, 2.125, 3], [.45, 20, 2.125, 3]]) {
+  const cs = JSON.parse(JSON.stringify({ water, waterResult: evaluateWater(water, 0), holes: { total } }));
+  assert.equal(drawFeel(cs), "軽い");
+  assert.deepEqual(["samechan", "dr_charcoal"].map(judge => judgeLiking(judge, cs).draw), [same, doctor]);
+}
 assert.equal(judgeLiking("uezono", { ...normal, failed: "burn" }).draw, 0);
 assert.equal(judgeLiking("uezono", { ...normal, waterResult: { score: 100 } }).draw, 0);
 assert.equal(drawPreferenceSummary(TOURNAMENT_PANELS[3].seats), "軽い1人　普通2人　重い1人");

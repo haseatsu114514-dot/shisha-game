@@ -1,7 +1,7 @@
-// 好みの基準点。吸い感が好みどおりなら3点、味は入れた割合で好き度を平均して−3〜＋3点。
+// 好みの基準点。吸い感の区間が合えば位置に応じて2〜3点、味は入れた割合で好き度を平均して−3〜＋3点。
 // 出来（tasting.js）は誰が見ても同じ点。好みの重みは投票の評価にだけ掛け、講評には基準点を使う。
-import { DRAW_LEVELS, JUDGE_TASTING, preferenceWeight } from "../core/judge-preferences.js";
-import { drawFeel } from "./draw-feel.js";
+import { DRAW_LEVELS, JUDGE_TASTING, drawCenter, drawMiss, judgeWeights } from "../core/judge-preferences.js";
+import { drawFeel, drawResistance } from "./draw-feel.js";
 import { tasteShares } from "./leaf-tastes.js";
 
 const DRAW_MATCH = 3;
@@ -35,16 +35,30 @@ export function judgeLiking(judge, craft, contestant = "hajime") {
   const cup = contestant === "hajime" ? { draw: felt, mix } : RIVAL_CUPS[contestant];
   if (!likes || !cup) return { draw: 0, taste: 0 };
   const shares = mix ? tasteShares(cup.mix) : {};
+  // 位置を保存していない旧作は双方とも区間だけを見る。相手の持ち味は区間の中央。
+  let draw = 0;
+  if (felt && cup.draw === likes.draw) {
+    draw = DRAW_MATCH;
+    if (Number.isFinite(craft.waterResult.resistance)) {
+      draw -= drawMiss(judge, contestant === "hajime" ? drawResistance(craft) : drawCenter(cup.draw));
+    }
+  }
   return {
-    draw: felt && cup.draw === likes.draw ? DRAW_MATCH : 0,
+    draw,
     taste: Object.entries(shares).reduce((sum, [taste, share]) => sum + share * (LIKING[likes.taste[taste]] ?? 0), 0),
   };
 }
 
-/** 評価に足す点。 */
-export function likingPoints(judge, craft, contestant) {
+/** 技術点と同じ単位にそろえた加減点。票の大小も同点の判定幅も、元の技術点の尺度を保つ。 */
+export function weightedLiking(judge, craft, contestant) {
   const { draw, taste } = judgeLiking(judge, craft, contestant);
-  return (draw + taste) * preferenceWeight(judge);
+  const w = judgeWeights(judge);
+  return { draw: draw * w.draw / w.tech, taste: taste * w.taste / w.tech };
+}
+
+export function likingPoints(judge, craft, contestant) {
+  const { draw, taste } = weightedLiking(judge, craft, contestant);
+  return draw + taste;
 }
 
 /** 好みで話すこと（remake/data/broadcast.json の judgeBallot の項目名）。評価が大きく動いた順。 */

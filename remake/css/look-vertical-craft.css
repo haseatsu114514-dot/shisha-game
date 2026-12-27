@@ -1067,13 +1067,18 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 
 /* 配合のはかりと葉の棚。2026-12-10 の形をもとに、はかりと器を大きくした（AIU32）。 */
 .vtc[data-step="mix"] {
-  --cp:calc(29 * var(--u)); --cp-mix:var(--cp);
+  --mix-shelf-h:calc(29 * var(--u));
+  --cp:calc(var(--mix-shelf-h) + var(--mix-weights-h, 0px)); --cp-mix:var(--cp);
   --mix-top:max(var(--u), env(safe-area-inset-top, 0px));
   /* 工程名とスミさんの一言の間。はかりの幅はここから決め、最も背の高い器まで収める。 */
   --mix-room:calc(100cqh - var(--safe-b) - var(--mix-top) - var(--cp) - 11 * var(--u));
   --scale-w:min(calc(30.6 * var(--u)), calc(.84 * var(--mix-room)));
 }
-.vtc[data-step="mix"]:has(.vtc-mix-tools:not([hidden])) { --cp:calc(32 * var(--u)); }
+.vtc[data-step="mix"]:has(.vtc-mix-tools:not([hidden])) { --mix-shelf-h:calc(32 * var(--u)); }
+.vtc[data-step="mix"]:has(.vtc-mix-weights) {
+  --mix-weights-font:max(calc(12px / var(--sv-scale, 1)), 1.35 * var(--u));
+  --mix-weights-h:calc(1.9 * var(--mix-weights-font));
+}
 .vtc[data-step="mix"] .vtc-weather { top:calc(var(--mix-top) + 3.7 * var(--u)); padding-block:calc(.2 * var(--u)); line-height:1.2; }
 .vtc[data-step="mix"] .vtc-coach:not(.measuring) .vtc-say { flex:0 1 auto; }
 /* 暗い膜は操作の段だけに掛け、はかりの金と数字を沈ませない。 */
@@ -1091,6 +1096,14 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
   color:#c1ffda; font:700 calc(var(--scale-w) * .066) monospace; text-shadow:0 0 .34em #50ff95; }
 /* 試作 VPL78・111。ジャンル、横送りの棚、選んだ葉の計量。 */
 .vtc-mix-controls { display:grid; grid-template-rows:auto minmax(0,1fr) auto; grid-template-columns:minmax(0,1fr); gap:calc(.55 * var(--u)); padding:0 var(--u) var(--low); color:#fff; }
+.vtc-mix-controls:has(.vtc-mix-weights) { grid-template-rows:auto auto minmax(0,1fr) auto; }
+.vtc-mix-weights {
+  display:flex; align-items:center; justify-content:space-evenly; white-space:nowrap;
+  font:700 var(--mix-weights-font)/1.55 var(--font); font-variant-numeric:tabular-nums;
+  color:#f8efff; background:linear-gradient(90deg, transparent, #39243f 15% 85%, transparent);
+}
+.vtc-mix-weights span { color:#dbc9e8; }
+.vtc-mix-weights strong { color:#ffe07c; box-shadow:inset 0 -2px currentColor; }
 .vtc-genres { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:calc(.45 * var(--u)); }
 .vtc-genre { display:flex; align-items:center; justify-content:center; color:var(--g); border:1px solid color-mix(in srgb,var(--g) 55%,transparent); border-radius:calc(1.1 * var(--u)); background:color-mix(in srgb,var(--g) 12%,#120c1d); }
 .vtc-genres button { height:max(40px,calc(4.5 * var(--u))); padding:0; flex-direction:column; line-height:1.15; }
@@ -1156,8 +1169,8 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
   display:grid; gap:.25em; padding:.4em; max-height:calc(16 * var(--u)); overflow:auto; border:1px solid #b59d7355; border-radius:1em; background:#17101e; }
 /* 背の低い端末は、棚を少し詰めてはかりの場所を取る。 */
 @container vtshell (min-aspect-ratio: 39 / 76) {
-  .vtc[data-step="mix"] { --cp:calc(25.6 * var(--u)); --mix-room:calc(100cqh - var(--safe-b) - var(--mix-top) - var(--cp) - 11.4 * var(--u)); }
-  .vtc[data-step="mix"]:has(.vtc-mix-tools:not([hidden])) { --cp:calc(28.6 * var(--u)); }
+  .vtc[data-step="mix"] { --mix-shelf-h:calc(25.6 * var(--u)); --mix-room:calc(100cqh - var(--safe-b) - var(--mix-top) - var(--cp) - 11.4 * var(--u)); }
+  .vtc[data-step="mix"]:has(.vtc-mix-tools:not([hidden])) { --mix-shelf-h:calc(28.6 * var(--u)); }
   .vtc-scale { bottom:calc(4.2 * var(--u)); }
   .vtc-mix-controls { gap:calc(.3 * var(--u)); }
 }
@@ -2107,6 +2120,29 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc-want-row { grid-area: wants; display: grid; grid-template-columns: repeat(3, 1fr); }
 .vtc-suction-row:has(> .vtc-wants > i) > .vtc-suction-name { translate: 0 -.42em; }
 .vtc-suction-row > .vtc-wants { position: absolute; right: .38em; top: calc(50% + .3em); }
+
+/* 三角の先を審査員の好む位置に合わせる。白い現在地と金の予想に重ねず、目盛りの脇に置く。 */
+.vtc-draw-target-key, .vtc-draw-targets { color: #ff9cb7; }
+.vtc-draw-target-key {
+  display: inline-flex; align-items: center; justify-self: center; gap: 2px;
+  font-size: 12px; line-height: 14px; font-weight: 700; letter-spacing: 0;
+}
+.vtc-draw-targets { position: absolute; inset: 0; }
+.vtc-draw-target-key::before, .vtc-draw-target {
+  content: ""; width: 9px; height: 7px; background: currentColor; clip-path: polygon(0 0,100% 0,50% 100%);
+}
+.vtc-draw-target { position: absolute; }
+.draw-gauge-track .vtc-draw-target { left: var(--target); top: -12px; translate: -50% 0; }
+.vtc > .draw-feel-gauge:has(.vtc-draw-target-key) {
+  --draw-gauge-width: max(172px, calc(17.6 * var(--u)));
+  & .draw-gauge-label { display: flex; align-items: center; gap: 6px; }
+  & .draw-gauge-track { margin-top: 6px; }
+}
+.vtc-suction:has(.vtc-draw-target-key) {
+  margin-top: -18px;
+  & .vtc-draw-target-key::before, & .vtc-draw-target { width: 7px; height: 9px; clip-path: polygon(100% 0,100% 100%,0 50%); }
+  & .vtc-draw-target { left: calc(var(--sc-w) + 1px); bottom: var(--target); translate: 0 50%; }
+}
 
 /* 吸い感の3段。上下の灰線は適量の境界、黄枠は注文の吸い感。2026-12-19 の形（AIU40）。 */
 .vtc-suction { --sc-h: clamp(108px, calc(0.84 * var(--bw)), 212px); --sc-w: max(15px, calc(1.7 * var(--u)));

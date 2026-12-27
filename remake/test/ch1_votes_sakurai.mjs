@@ -88,7 +88,7 @@ for (const score of [60, 70, 80, 86, 90, 100]) {
     const common = heavy.views[round].dr_charcoal.hajime;
     for (const judge of CH1_JUDGES) {
       const [match, miss] = judge === "dr_charcoal" ? [light, normal] : [normal, light];
-      const bonus = { uezono: 3.6, dr_charcoal: 2.4, sensu: 3 }[judge];
+      const bonus = { uezono: 3, dr_charcoal: 2.5, sensu: 3 / 1.1 }[judge];
       assert.equal(match.views[round][judge].hajime, common + bonus, "吸い感が好みに合った時の加点は審査員ごとに違う");
       for (const p of [miss, heavy]) assert.equal(p.views[round][judge].hajime, common, "合わなくても出来の点は減らない");
     }

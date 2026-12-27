@@ -1,8 +1,8 @@
 // 審査員データ。対戦相手を選ぶ画面・機材を選ぶ画面・作りパート（一時停止つき）の、どこから開いても同じ一枚を見せる。
-// 好みの倍率と、吸い感と四つの味の好き度。対戦で専用採点があるときだけ追加条件を添える。
+// 技術・吸い感・味の倍率と、吸い感と四つの味の好き度。対戦で専用採点があるときだけ追加条件を添える。
 // 審査員を横に並べ、同じ味を全員ぶん見比べられるようにする。何人いてもスクロールなしで収める。
 import { el } from "../core/util.js";
-import { DRAW_LEVELS, preferenceLabel } from "../core/judge-preferences.js";
+import { DRAW_LEVELS, JUDGE_AXES, drawPosition, drawTarget, judgeWeights, preferenceLabel } from "../core/judge-preferences.js";
 import { GENRES } from "../core/flavor-genres.js";
 import { judgePortrait } from "./guests.js";
 import { FINAL, favoriteTaste, likingOf, popularity, preference } from "./rules.js";
@@ -19,8 +19,13 @@ export function judgeEntries(rival) {
   });
 }
 
-export function feelMark(feel) {
-  return el("span.sv-steps", { "aria-hidden": "true" }, DRAW_LEVELS.map(level => el(level === feel ? "i.on" : "i")));
+export function feelMark(feel, target) {
+  const position = Number.isFinite(target) && drawPosition(target);
+  const props = position ? { role: "img", "aria-label": `軽い端から${Math.round(parseFloat(position))}％` } : { "aria-hidden": true };
+  return el("span.sv-steps", props, [
+    ...DRAW_LEVELS.map(level => el(level === feel ? "i.on" : "i")),
+    position && el("span.sv-draw-target", { style: { left: position } }),
+  ]);
 }
 
 // 配合のタブと審査員表は同じ集計で示す。隠し好物や勝敗予測は含めない。
@@ -76,19 +81,24 @@ function tasteHeading(judges, id) {
 
 function judgeTable(judges, genre) {
   const row = (label, cells, props = {}) => el("tr", props, [el("th", { scope: "row" }, label), ...cells]);
+  const axes = Object.entries(JUDGE_AXES);
+  const weights = judges.map(guest => guest.id === "balance" ? null : judgeWeights(guest));
   return el("table", [
     el("thead", [el("tr", [el("td", "人気度"), ...judges.map(guest => el("th", { scope: "col", style: { "--judge-color": guest.color } }, [
       el("span.sv-judge-face", [el("img", { src: judgePortrait(guest), alt: "", class: guest.portrait ? "guest-art" : guest.code ? "shadow" : "" })]),
       el("b", guest.code ?? guest.name), el("small", guest.alias ?? guest.camp),
     ]))])]),
     el("tbody", [
-      row(["採点基準", el("br"), "好みの倍率"], judges.map(guest => {
-        if (guest.id === "balance") return el("td", [el("b", "特別採点"), "技術1割"]);
-        const label = preferenceLabel(guest.weight);
-        return el("td", { dataset: { weight: guest.weight } }, [el("b", label), "×" + guest.weight.toFixed(1)]);
-      }), { class: "sv-weight" }),
-      row(["吸い感", el("br"), "吸う時の抵抗"], judges.map(guest => el("td", { dataset: { level: "好き" } }, [
-        el("b", "♥" + guest.feel), feelMark(guest.feel),
+      row("採点基準", weights.map(w => {
+        const label = w ? preferenceLabel(w) : "特別採点";
+        return el("td", label.endsWith("重視") ? [label.slice(0, -2), el("wbr"), "重視"] : label);
+      }), { class: "sv-weight sv-priority" }),
+      ...axes.map(([key, label], i) => row(label, weights.map(w => {
+        if (!w) return i === 0 && el("td", { rowspan: axes.length }, "技術1割");
+        return el("td", { class: w[key] > 1 && "emphasis" }, "×" + w[key].toFixed(1));
+      }), { class: "sv-weight" })),
+      row(["吸い感", el("br"), el("span.sv-draw-key", "好み")], judges.map(guest => el("td", [
+        el("b", "♥" + guest.feel), feelMark(guest.feel, guest.id === "balance" ? null : drawTarget(guest)),
       ])), { class: "sv-feel" }),
       ...Object.keys(GENRES).map(id => row(tasteHeading(judges, id), judges.map(guest => {
         const level = likingOf(guest, id), score = preference(guest, id);

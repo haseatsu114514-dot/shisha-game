@@ -1,5 +1,5 @@
-import { DRAW_LEVELS } from "../core/judge-preferences.js";
-import { waterDrawFeel } from "./water.js";
+import { DRAW_LEVELS, drawCenter, drawLabel } from "../core/judge-preferences.js";
+import { waterResistance } from "./water.js";
 import { effectiveOpenings, STANDARD_OPENINGS } from "./holes_logic.js";
 
 export const lightDrawLesson = cs => cs.mode === "tutorial" && cs.onboarding === true && cs.orderDraw === "軽い";
@@ -10,11 +10,12 @@ export const FOIL_DRAW_STEP = 8;
 
 export function drawResistance(cs) {
   const recorded = cs.waterResult?.drawFeel;
-  const water = DRAW_LEVELS.indexOf(DRAW_LEVELS.includes(recorded) ? recorded : waterDrawFeel(cs.water)) - 1;
+  // 確定した水位を引き継ぐ。旧セーブには区間だけが残る。
+  const water = cs.waterResult?.resistance ?? (DRAW_LEVELS.includes(recorded) ? drawCenter(recorded) : waterResistance(cs.water));
   const packing = cs.pack === "firm" ? 1 : cs.pack === "fluffy" ? -1 : 0;
   const foil = (STANDARD_OPENINGS - effectiveOpenings(cs.holes)) / FOIL_DRAW_STEP;
   return water + packing + foil;
 }
 
-export const drawLabel = resistance => DRAW_LEVELS[resistance < -.5 ? 0 : resistance > .5 ? 2 : 1];
+export { drawLabel };
 export const drawFeel = cs => drawLabel(drawResistance(cs));

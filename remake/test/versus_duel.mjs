@@ -89,7 +89,7 @@ const fresh = entry(80, { lemon: 2, mint: 10 }, "軽い");
 assert.equal(compareEntries(RIVALS[3], apple, fresh, pair).winner, 1);
 assert.equal(compareEntries(RIVALS[3], fresh, apple, [...pair].reverse()).winner, 0);
 // 票が動く境目（差0.05点）は切り上げる。席を入れ替えても同じ人に同じ票が入る。
-for (const [score, winner] of [[79.84, 0], [79.85, 0], [79.86, null]]) {
+for (const [score, winner] of [[80.21, 0], [80.22, 0], [80.23, null]]) {
   const chars = [{ character: "minto" }, { character: "hajime" }];
   const a = entry(80, { peach: 12 }), b = entry(score, { blueberry: 3, mint: 9 }, "軽い");
   const forward = compareEntries(RIVALS[1], a, b, chars);
@@ -110,8 +110,13 @@ assert.equal(sweet.score, 74);
 // サーバーで受け取った一台に、補正・例外の配合・存在しない機材を混ぜさせない。
 const six = { lemon: 2, rose: 2, vanilla: 2, white_gummy_bear: 2, double_apple: 2, mint: 2 };
 assert.ok(isDuelEntry(entry(74, six)));
+// 重い中でも、同じ台の吸い感を変えるとAとCの票が分かれる。旧版の提出は区間の中央。
+const heavier = { ...sweet, resistance: 1.25 };
+assert.deepEqual(compareEntries(naru, heavier, sweet).votes.map(v => v.side), [0, null, 1]);
+assert.deepEqual(compareEntries(naru, heavier, { ...sweet, resistance: 1 }).votes, compareEntries(naru, heavier, sweet).votes);
 const bad = [
   { relief: 90 }, { score: 100 }, { score: -1 }, { score: NaN }, { failed: 0 }, { failed: true },
+  { resistance: 0 }, { resistance: 1.51 }, { resistance: null }, { resistance: NaN },
   { feel: null }, { feel: "重め" }, { mix: null }, { mix: [] }, { mix: { cola: 11 } }, { mix: { cola: 13 } },
   { mix: { mint: 6.5, cola: 5.5 } }, { mix: { cola: 12, rose: 0 } }, { mix: { rose: "12" } },
   { mix: { ...six, lemon: 1, cola: 1 } },

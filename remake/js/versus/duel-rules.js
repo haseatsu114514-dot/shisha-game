@@ -1,5 +1,5 @@
 // 水煙VSの一台勝負。CPU戦と合言葉の部屋で同じ審査を行う。進行・抽選・端末の保存には触れない。
-import { DRAW_LEVELS } from "../core/judge-preferences.js";
+import { DRAW_LEVELS, drawCenter, drawLabel, drawTarget, onDrawScale } from "../core/judge-preferences.js";
 import { EQUIPMENT_STYLES } from "../craft/equipment-style.js";
 import { appraise, favoriteTaste, FLAVORS, LEAF_TASTES, MIX_LIMIT } from "./rules.js";
 import { balanceVote } from "./duel-panel.js";
@@ -13,7 +13,14 @@ const stepSum = steps => rated.reduce((sum, k) => sum + steps[k], 0);
 
 /** 送信するのは一台の記録だけ。攻略の救済補正、任意の機材、未定義の葉は受け付けない。 */
 export function isDuelEntry(value) {
-  if (!hasKeys(value, ["mix", "feel", "score", "failed", "equipment", "steps"])) return false;
+  const keys = ["mix", "feel", "score", "failed", "equipment", "steps"];
+  // 旧版の送信には区間だけがある。数値があれば目盛りの範囲内で区間とも一致すること。
+  if (isRecord(value) && Object.hasOwn(value, "resistance")) {
+    const { resistance } = value;
+    if (!Number.isFinite(resistance) || resistance !== onDrawScale(resistance) || drawLabel(resistance) !== value.feel) return false;
+    keys.push("resistance");
+  }
+  if (!hasKeys(value, keys)) return false;
   const { mix, feel, score, failed, equipment, steps } = value;
   if (!hasKeys(equipment, ["bowl", "hms"]) ||
       !EQUIPMENT_STYLES.some(kit => kit.bowl === equipment.bowl && kit.hms === equipment.hms)) return false;
@@ -62,7 +69,6 @@ function vote(guest, a, b, edge) {
     return { side: a.failed ? 1 : 0, reason: "一台を仕上げた" };
   }
   if (guest.id === "balance") return balanceVote(a, b);
-  // 工程の出来は技術点に含まれる。全員が同じ技術点を見て、味と吸い感の好みで票が分かれる。
   const left = appraise(guest, a), right = appraise(guest, b);
   const gaps = [
     [right.tasteLoss - left.tasteLoss + left.bonus - right.bonus + edge, "味が好みに近い"],
@@ -81,7 +87,10 @@ function vote(guest, a, b, edge) {
 export function compareEntries(rival, a, b, players = []) {
   if (!isDuelEntry(a) || !isDuelEntry(b)) throw new TypeError("一台の記録が不正です");
   const edge = flavorEdge(players[0]?.character, a.mix) - flavorEdge(players[1]?.character, b.mix);
-  const votes = rival.judges.map(guest => vote(guest, a, b, edge));
+  // 旧版の提出は区間の中央として扱い、位置を省いても満点にはしない。
+  const left = { ...a, resistance: a.resistance ?? drawCenter(a.feel) };
+  const right = { ...b, resistance: b.resistance ?? drawCenter(b.feel) };
+  const votes = rival.judges.map(guest => vote(guest, left, right, edge));
   const lead = votes.reduce((sum, { side }) => sum + (side === null ? 0 : side === 0 ? 1 : -1), 0);
   return { votes, winner: lead === 0 ? null : lead > 0 ? 0 : 1 };
 }
@@ -126,5 +135,6 @@ export function makeCpuEntry(character, difficulty, rival, random = Math.random)
   const failed = ageha && random() < miss;
   if (failed) steps.pull = 0;
   const score = failed ? 0 : (stepSum(steps) + roll()) / 5;
-  return { mix, feel: failed ? null : feel, score, failed, equipment: { bowl, hms }, steps };
+  const draw = failed ? { feel: null } : { feel, resistance: target ? drawTarget(target) : drawCenter(feel) };
+  return { mix, ...draw, score, failed, equipment: { bowl, hms }, steps };
 }

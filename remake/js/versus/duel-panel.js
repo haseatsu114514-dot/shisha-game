@@ -8,11 +8,11 @@ const balance = {
   comment: "果物を2種、6gずつ。吸い感は普通。違えば容赦しませんよ",
 };
 const regulars = [
-  { id: "brass", alias: "低音の鉄", feel: "重い", flavor: "lavender",
+  { id: "brass", alias: "低音の鉄", offset: .25, feel: "重い", flavor: "lavender",
     taste: { deep: "大好き", fresh: "好き", sweet: "苦手" }, comment: "腹に響く低音だ" },
-  { id: "bun", alias: "双子の鈴", feel: "軽い", flavor: "cola",
+  { id: "bun", alias: "双子の鈴", offset: -.25, feel: "軽い", flavor: "cola",
     taste: { sweet: "大好き", deep: "好き", fruit: "苦手" }, comment: "姉にも一口残して" },
-  { id: "sail", alias: "潮待ち凪", feel: "普通", flavor: "mountain_mist",
+  { id: "sail", alias: "潮待ち凪", offset: 0, feel: "普通", flavor: "mountain_mist",
     taste: { fresh: "大好き", fruit: "好き", deep: "苦手" }, comment: "帆が膨らんだぞ" },
 ];
 
@@ -30,7 +30,7 @@ export function withSeat(shop, seat) {
   if (!guest) return shop;
   const [a, b, c] = shop.judges;
   const code = guest.code ?? b.code;
-  const middle = { code, weight: b.weight, color: b.color, verdict: guest.comment, ...guest, name: code + "（" + guest.alias + "）",
+  const middle = { code, weights: b.weights, color: b.color, verdict: guest.comment, ...guest, name: code + "（" + guest.alias + "）",
     portrait: "img/ui/versus/" + guest.id + ".svg" };
   return { ...shop, seat, judges: [a, middle, c] };
 }

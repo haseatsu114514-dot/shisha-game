@@ -288,6 +288,10 @@
 .sv-dr-blend .sv-steps { display: inline-flex; gap: .13em; margin-left: .38em; vertical-align: middle; }
 .sv-dr-blend .sv-steps i { width: .6em; height: .4em; transform: skew(-16deg); background: #d5c9e3; }
 .sv-dr-blend .sv-steps .on { background: #6728a7; }
+/* 吸い感の実測位置は両席とも左が軽い。区間しか残っていない旧版には印を足さない。 */
+.sv-dr-blend .sv-steps:has(.sv-draw-target) { position: relative; width: calc(100% - 3em); }
+.sv-dr-blend .sv-steps:has(.sv-draw-target) i { flex: 1; }
+.sv-dr-blend .sv-draw-target { bottom: .16em; border-top-width: .6em; }
 .sv-dr-blend tr:nth-child(n+3) td:not(:has(> i)) { color: #87709e; font-weight: 500; }
 .sv-dr-blend td:has(> i) {
   background: var(--tint);
@@ -327,7 +331,7 @@
   .sv-dr-blend:not(.short) th:has(.shop-product-art) { padding-left: 1.84em; font-size: .96em; }
   .sv-dr-blend:not(.short) .shop-product-art { font-size: .82em; }
   .sv-dr-compare table:has(.sv-dr-blend:not([hidden],.short)) th { width: 47%; }
-  .sv-dr-blend .sv-steps { display: none; }
+  .sv-dr-blend .sv-steps:not(:has(.sv-draw-target)) { display: none; }
   .sv-dr-compare table:has(.short:not([hidden])) th { width: 43%; }
 }
 @container comparison (height > 21em) {

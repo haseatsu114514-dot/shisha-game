@@ -2449,7 +2449,7 @@ html, body { overscroll-behavior: none; }
   --paper: #fffdf8;
   --gap: 0;
   --space: calc(var(--sv-height, 100dvh) - max(env(safe-area-inset-top), 8px) - max(env(safe-area-inset-bottom), 8px));
-  --row: clamp(32px, .15 * var(--space) - 35px, 57px);
+  --row: clamp(32px, .15 * var(--space) - 42px, 57px);
   --face: clamp(32px, .2 * var(--space) - 45px, 85px);
   inset: max(env(safe-area-inset-top), 8px) 0 calc(100dvh - var(--sv-height, 100dvh) + max(env(safe-area-inset-bottom), 8px));
   width: min(100vw - 16px, 420px);
@@ -2602,13 +2602,21 @@ html, body { overscroll-behavior: none; }
 }
 .sv-judges-sheet [data-level="好き"] { background: #ffebf2; color: #ad2254; }
 .sv-judges-sheet [data-level="苦手"] { background: #e8e1ff; color: #533297; }
-.sv-judges-sheet .sv-weight td { background: #fff5d6; color: #684110; line-height: 1.2; }
-.sv-judges-sheet .sv-weight [data-weight="0.8"] { background: #dcf7f5; color: #00605c; }
-.sv-judges-sheet .sv-weight [data-weight="1.2"] { background: #ffe1eb; color: #a11654; }
+.sv-judges-sheet .sv-weight td {
+  height: clamp(18px, var(--row) * .4, 24px);
+  color: #5b4772; background: #fffdf8; line-height: 1.15;
+}
+.sv-judges-sheet .sv-priority td { background: #fff5d6; color: #684110; word-break: keep-all; }
+.sv-judges-sheet .sv-weight .emphasis { background: #ffe1eb; color: #a11654; }
 .sv-judges-sheet .sv-feel td { color: var(--ink); background: #f7efff; }
-.sv-judges-sheet .sv-steps { display: flex; justify-content: center; gap: 3px; margin-top: 3px; }
-.sv-judges-sheet .sv-steps i { width: 12px; height: 6px; transform: skewX(-16deg); background: #d2bfea; }
+.sv-judges-sheet .sv-steps { display: flex; position: relative; width: 80%; margin: 6px auto 0; gap: 2px; }
+.sv-judges-sheet .sv-steps i { flex: 1; height: 6px; transform: skewX(-16deg); background: #d2bfea; }
 .sv-judges-sheet .sv-steps .on { background: #6834ac; }
+.sv-judges-sheet .sv-draw-key::before { content: "▼"; margin-right: 3px; color: #ff9cb7; }
+.sv-draw-target {
+  position: absolute; bottom: 1px; transform: translateX(-50%);
+  border: 5px solid transparent; border-top: 8px solid #e21a60; border-bottom: 0; filter: drop-shadow(0 1px 1px white);
+}
 .sv-judges-sheet footer { display: grid; justify-items: center; padding: 4px 8px 12px; }
 .sv-judges-sheet .sv-judges-close {
   appearance: none;
@@ -2635,7 +2643,7 @@ html, body { overscroll-behavior: none; }
   .sv-judges-sheet header span { font-size: 12px; white-space: nowrap; }
   .sv-judges-sheet thead small { letter-spacing: -.055em; }
   .sv-judges-sheet table:has(thead th:nth-child(5)) :is(b, .sv-steps) { letter-spacing: -.03em; font-size: 13px; }
-  .sv-judges-sheet table:has(thead th:nth-child(5)) .sv-steps i { width: 9px; }
+  .sv-judges-sheet table:has(thead th:nth-child(5)) .sv-priority td { font-size: 12px; line-height: 1.2; }
 }
 @media (max-width: 340px) {
   .sv-judges-sheet table { padding-inline: 4px; }
