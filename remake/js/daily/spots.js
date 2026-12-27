@@ -1,6 +1,7 @@
 // 第1章のスポット定義と「行く」の中身（訪問・施設・休む）。
 // どの行動にも必ず報酬（好感度・ステ・体力・お金のどれか）が付く。
 import { state, save, markMet } from "../core/state.js";
+import { emit } from "../core/bus.js";
 import { giveRamune, RAMUNE } from "../core/ramune.js";
 import { EXP, gainExp, growthEnabled, hidaneTotal } from "../core/growth.js";
 import { levelGrowth } from "../core/growth-mode.js";
@@ -656,7 +657,12 @@ export async function visitChar(charId, { welcome = null, signal = null } = {}) 
       const opts = DB.dialogues[scene].metadata?.bg ? {} : { bg };
       // 試供品は完読で受領する。SKIPでは進行を確定せず、次回読み直せるようにする。
       if (charId === "rio" && seq[idx] === "ch1_rio_third") opts.cancelOnSkip = true;
-      if (!await read(scene, opts)) return false;
+      if (!await read(scene, opts)) {
+        if (opts.cancelOnSkip && live() && state.chapter === 1) {
+          emit("notice", { text: "試供品の話を中断。別の夜に2階でSKIPせず最後まで読もう。" });
+        }
+        return false;
+      }
       state.story[charId] = idx + 1;
       gainAffinity(charId, visitAffinity("story"), affinityOptions);
       // 初回読了と通常獲得はここで確定する。後続の質問・勧誘の中断で保証だけを失わない。

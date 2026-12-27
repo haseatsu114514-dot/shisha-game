@@ -7,6 +7,7 @@ import { imgFileUrl } from "../../core/img-file.js";
 import { coalStock } from "../../core/coal-stock.js";
 import { SE } from "../../core/audio.js";
 import { calmFx, reducedMotion } from "../../daily/growth-fx.js";
+import { hasCoalTraining } from "../../craft/coals.js";
 import { formatForChapter } from "../../craft/tournament-format.js";
 import { equipSpecOf, temperatureBands } from "../../craft/temperature-model.js";
 import { equippedRigId, homeRigXp, isOwnedRig, PRO_RIG, RIG_STAGES, rigStage, rigStageName } from "../../core/home-rig-pick.js";
@@ -289,7 +290,9 @@ function loadoutView({ choices, back, auto, compare }) {
     // 使い方は比較の詳細に集約。ゲージに出ない台の効果・数値特典と装備不可の理由は残す。
     const hint = desc || "";
     if (disabled) note.textContent = badge;
-    else if (choosingRig) note.replaceChildren(...hint.split("・").map(text => el("span", { text })));
+    else if (type === "charcoal" && !hasCoalTraining(state.flags) && (coalStock("cube_charcoal") || coalStock("dense_cube_charcoal"))) {
+      note.textContent = "キューブ炭はtonariのシフト後に教わると選べる";
+    } else if (choosingRig) note.replaceChildren(...hint.split("・").map(text => el("span", { text })));
     else if (/[%＋+]/.test(hint)) note.textContent = hint;
     else note.textContent = format ? `大会は全ハガル共通 ${format.grams}g` : "";
     ok.textContent = choosingRig && !gear.rig ? "固定" : "装備";
