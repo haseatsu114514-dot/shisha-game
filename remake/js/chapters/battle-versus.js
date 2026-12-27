@@ -270,7 +270,14 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
       removal.observe(node.parentNode, { childList: true });
       const later = (fn, ms) => timers.push(setTimeout(() => node.isConnected ? fn() : resolve(), ms));
       const skip = e => {
-        if (e.type === "keydown" && ![" ", "Enter", "Escape"].includes(e.key)) return;
+        if (e.type === "keydown") {
+          if (![" ", "Enter", "Escape"].includes(e.key)) return;
+          // 水煙VSのスタンプだけは舞台の外側でも操作する。本編の背面のボタンにはキーを渡さない。
+          if (document.querySelector(".vd-stamps .vd-stamp-sheet[open]")) return;
+          // 一覧を閉じたキーの長押しでは飛ばさず、押し直したEscapeで演出を飛ばす。
+          if (e.target instanceof Element && e.target.closest(".vd-stamps button")
+              && (e.key !== "Escape" || e.repeat)) return;
+        }
         e.stopPropagation();
         e.preventDefault();
         resolve();
