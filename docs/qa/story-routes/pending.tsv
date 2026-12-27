@@ -25,6 +25,7 @@ ch1_tsumugi_bond_finale	main	21	T	lover	告白の成立には同じ相手の締�
 ch1_minto_bond_finale	main	14	T	lover	告白の成立には同じ相手の締めくくり済みが必要。交際後に再読不可。daily/romance.js romanceRouteEligible、daily/bonds.js playFinale、core/carry.js
 ch1_rio_bond_finale	main	22	T	lover	告白の成立には同じ相手の締めくくり済みが必要。交際後に再読不可。daily/romance.js romanceRouteEligible、daily/bonds.js playFinale、core/carry.js
 outing_minto_1	main	4	F	unfamiliar	最初の外出の誘いは正体がつながるまで届かない。daily/phone.js の lime_outing_minto_1。旧保存を除く。
+interval_day5_eve	main	6	T	続行	客と会った印はこの判定の偽側で初めて記録。周回時も進行をリセット。再読時の予備処理か判断待ち。ch1_interval.json、core/carry.js
 ch1_meet_rivals	main	4	F	mr_naru_new	D1の偵察とD2の二件の配達で面識済み。みんとは客として入らなくても荷物の受け渡しで知り合う。Tw、daily/calendar.js、daily/spots.js
 ch1_meet_rivals	main	5	F	mr_adam_new	D1の偵察とD2の二件の配達で面識済み。みんとは客として入らなくても荷物の受け渡しで知り合う。Tw、daily/calendar.js、daily/spots.js
 ch1_meet_rivals	main	6	F	mr_minto_new	D1の偵察とD2の二件の配達で面識済み。みんとは客として入らなくても荷物の受け渡しで知り合う。Tw、daily/calendar.js、daily/spots.js
@@ -116,6 +117,8 @@ remake_ch2_ageha_tasting	main	13	F	kumicho_first	第2章初日の配達を必ず
 remake_ch2_ageha_tasting	main	14	F	kuraudo_first	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
 remake_ch2_ageha_tasting	ageha_first	0	T	ageha_first_cameo	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
 remake_ch2_ageha_tasting	ageha_first	0	F	ageha_first_new	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
+remake_ch2_eve_choices	listened	2	F	listened_promise	対峙で聞いた場合、翌12日夜は訪問の有無にかかわらず窓の話を補完。13日の前夜まで未読の保存は旧進行用か判断待ち。chapters/ch2-story-data.js
+remake_ch2_eve_choices	check_hurt	0	F	続行	現行の第2章11日夜の対峙では聞くか傷つけるかの二択で、聞く側は直前で分岐。旧保存用か判断待ち。ch2_isolation.json、ch2_tournament.json
 ch2_city_ageha	first	19	0	ch2_city_ageha_farewell	初回配達中は既存のジャンプ行を除き手渡しへ。再訪は既知扱い。ch2.js greetingWithoutFarewell
 ch2_city_kumicho	first	19	0	ch2_city_kumicho_farewell	初回配達中は既存のジャンプ行を除き手渡しへ。再訪は既知扱い。ch2.js greetingWithoutFarewell
 ch2_city_kuraudo	first	24	0	ch2_city_kuraudo_farewell	初回配達中は既存のジャンプ行を除き手渡しへ。再訪は既知扱い。ch2.js greetingWithoutFarewell
@@ -124,6 +127,8 @@ ch2_city_return	main	2	F	続行	D1は3店の配達と大会ホールへの訪問
 ch2_city_return	main	3	F	続行	D1は3店の配達と大会ホールへの訪問が帰宅条件。ch2.js canReturn
 ch2_city_return	main	4	F	first_step	D1は3店の配達と大会ホールへの訪問が帰宅条件。ch2.js canReturn
 ch2_city_return	main	7	F	report_arrival	D1は3店の配達と大会ホールへの訪問が帰宅条件。ch2.js canReturn
+cs_ch2_haze	main	1	T	haze_after	C.STATIONの抽選は第2章に限り、大会後の自由行動は次章の出発準備。大会後の言い方を残すか判断待ち。daily/spot-encounters.js、core/story-context.js
+ch2_rio_strawberry	main	1	T	after	章の来店会話は第2章のdailyのみ。大会終了は同章ならaftermathかclearedで成立。大会後の言い方を残すか判断待ち。daily/spots.js、core/story-context.js
 ch2_naru_warm	main	6	T	warm_flavor	第2章D3の夜、開始前の保存では両回答の印なし。値が付くのはこの場面内の二択。翌日以降の再読なし。ch2_isolation.json、ch2-story-data.js
 ch2_naru_warm	warm_customer_check	0	T	warm_customers	第2章D3の夜、開始前の保存では両回答の印なし。値が付くのはこの場面内の二択。翌日以降の再読なし。ch2_isolation.json、ch2-story-data.js
 ch2_naru_confrontation	main	6	F	続行	D3夜の祝福は必須。D11決裂で未読には戻らない。ch2-story-data.js
@@ -131,6 +136,7 @@ ch2_naru_confrontation	warm_customer_memory_check	0	F	続行	D3に祝福を読�
 ch2_kumicho_first	main	0	F	first_meeting	D1の配達で既に面識あり。自主来店より前に必須。ch2.js confirmDeliveryIdentity、chapterTwoDeliveriesDone
 ch2_kumicho_first	first_meeting	6	T	introduction_after	D1の配達で既に面識あり。自主来店より前に必須。ch2.js confirmDeliveryIdentity、chapterTwoDeliveriesDone
 ch2_kumicho_first	first_meeting	6	F	introduction_before	D1の配達で既に面識あり。自主来店より前に必須。ch2.js confirmDeliveryIdentity、chapterTwoDeliveriesDone
+ch2_kumicho_fourth	taste_check_distant	0	F	taste_back	この段階自体が味覚の変化を示す旗を要求。全国大会後のLateChでは直前の条件からtaste_backへ直接進む。core/affinity-stages.js、ch2-story-data.js
 ch2_kumicho_after_ch2_firstshop	main	0	0	ch2_kumicho_after_ch2	旧IDからの転送専用。帰国後初来店のYpでは転送先を直接再生。ch5-first-talks.js、ch5-shops.js
 ch2_sofa_burn	main	1	F	続行	D3の夜に半分残した客はD4より前に必ず読む。ch2-story-data.js、calendar.tsv
 ch2_kumicho_greeting	main	2	F	first	D1の配達で面識確定。D5の挨拶では全周回known。ch2.js、ch2-story-data.js
@@ -266,6 +272,7 @@ remake_midcheck_review	main	2	1	full	Hz・EkのD12はなるとの対決。中間
 remake_delivery_report	main	3	F	続行	A・Ej・Ek。配達時に受け渡しを記録してから完了。初日の偵察で受付解放、2店完了後にC.STATION登録、続けて報告。勤務済みフラグは引継ぎ分類だけ残り現行の設定箇所なし。daily/calendar.js、spots.js、core/carry.js。
 remake_delivery_report	main	4	F	続行	A・Ej・Ek。配達時に受け渡しを記録してから完了。初日の偵察で受付解放、2店完了後にC.STATION登録、続けて報告。勤務済みフラグは引継ぎ分類だけ残り現行の設定箇所なし。daily/calendar.js、spots.js、core/carry.js。
 remake_delivery_report	main	5	T	rep_after_shift	A・Ej・Ek。配達時に受け渡しを記録してから完了。初日の偵察で受付解放、2店完了後にC.STATION登録、続けて報告。勤務済みフラグは引継ぎ分類だけ残り現行の設定箇所なし。daily/calendar.js、spots.js、core/carry.js。
+remake_ch2_departure	main	3	F	続行	現行の第1章優勝後はinterval_day5_eveを通り、客の印がなければ記録する。追加前の保存用か判断待ち。chapters/ch1.js、ch1_interval.json
 remake_ch2_day1_night	main	5	F	visits	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
 remake_ch2_day1_night	visits	0	T	shops	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
 remake_ch2_day1_night	visits	0	F	venue_only	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
@@ -273,6 +280,10 @@ remake_ch2_eve_arrival	main	3	F	first	第2章初日の配達を必ず引き受�
 remake_ch2_eve_arrival	first	0	T	first_cameo	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
 remake_ch2_eve_arrival	first	0	F	first_new	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
 remake_ch2_eve_kuraudo	main	1	F	first	第2章初日の配達を必ず引き受け、3店の挨拶と配達が済むまで帰れない。R・K・Xvの配達順を変えても同夜とD3偵察・D9試煙会・前夜は全員面識済み。ch2.js、ch2-deliveries.js
+roam_emil_first	main	0	T	met	東京の店での相席は第3章の自由行動のみ。エミルの面識は大会当日の場面を完了した時点で記録され、周回でも面識はリセット。面識後の台詞の扱いは判断待ち。daily/roamers.js、chapters/ch3-tournament.js、core/carry.js
+roam_emil_a	main	0	T	met	東京の店での相席は第3章の自由行動のみ。エミルの面識は大会当日の場面を完了した時点で記録され、周回でも面識はリセット。面識後の台詞の扱いは判断待ち。daily/roamers.js、chapters/ch3-tournament.js、core/carry.js
+roam_emil_b	main	0	T	met	東京の店での相席は第3章の自由行動のみ。エミルの面識は大会当日の場面を完了した時点で記録され、周回でも面識はリセット。面識後の台詞の扱いは判断待ち。daily/roamers.js、chapters/ch3-tournament.js、core/carry.js
+roam_emil_c	main	0	T	met	東京の店での相席は第3章の自由行動のみ。エミルの面識は大会当日の場面を完了した時点で記録され、周回でも面識はリセット。面識後の台詞の扱いは判断待ち。daily/roamers.js、chapters/ch3-tournament.js、core/carry.js
 samechan_shop_first	not_familiar	0	F	new_guest	Sは店先で初対面、Smは試煙会で初対面。第2章D9夜の試煙会で呼び名が判明してから開店。旧試煙会済みの保存は別。ch2-story-data.js、ch2_main.json、core/affinity-stages.js
 samechan_shop_closing_check	main	22	F	movie	S・g。閉店時の会話は静かな席の完了後。movieの選択肢経由は確認。daily/samechan.js entryEvents
 samechan_bond_finale	main	14	T	lover	告白の成立には同じ相手の締めくくり済みが必要。交際後に再読不可。daily/romance.js romanceRouteEligible、daily/bonds.js playFinale、core/carry.js
