@@ -8,12 +8,12 @@ const poses = {
   ageha:       { mouth: [355, 280], eyes: [49, 31], pullX: 57, pullWidth: 90 },
   adam:        { mouth: [372, 246], eyes: [50, 26], pullX: 53 },
   minto:       { mouth: [340, 280], eyes: [50, 31], pullX: 58 },
-  dr_charcoal: { mouth: [357, 241], eyes: [48, 27], pullX: 58.5 },
+  dr_charcoal: { mouth: [357, 241], eyes: [48, 27], pullX: 56.5, pullY: 3.8, pullWidth: 98, pullTilt: 5.5 },
 };
 
 export function makerPoses({ id, intro }) {
   if (!Object.hasOwn(poses, id)) return null;
-  const { mouth, eyes, pullX, pullWidth = 95 } = poses[id];
+  const { mouth, eyes, pullX, pullY = 3.5, pullWidth = 95, pullTilt = 0 } = poses[id];
   const portrait = imgFileUrl(`ui/versus/poses/${id}-steam.webp`);
   const atlas = imgFileUrl(`ui/versus/poses/${id}.webp`);
   function frame(action, style) {
@@ -22,17 +22,21 @@ export function makerPoses({ id, intro }) {
     img.addEventListener("error", () => sheet.replaceWith(intro.cloneNode(false)), { once: true });
     return sheet;
   }
-  // 縦画面の吸い出し枠は798×1200。正方形の絵に合わせて煙の起点を移動。
-  const pullY = 3.5;
+  // 博士の肩を中央に寄せる。口元を回転の中心にして、吸い出しと吐煙で煙の起点を固定する。
+  const mouthX = mouth[0] / 724, mouthY = mouth[1] / 724;
   return {
     urls: { heat: [atlas], pull: [atlas], steam: [portrait] },
     heat: () => frame("heat"),
     pull: () => el("div.vd-pull-player.vd-breath", { dataset: { character: id } }, [
-      frame("pull", { left: `${pullX}%`, top: `${pullY}%`, width: `${pullWidth}%` }),
+      frame("pull", {
+        left: `${pullX}%`, top: `${pullY}%`, width: `${pullWidth}%`,
+        transformOrigin: `${mouthX * 100}% ${mouthY * 100}%`, rotate: `${pullTilt}deg`,
+      }),
     ]),
+    // 正方形の絵から縦画面の吸い出し枠（798×1200）へ換算。
     mouth: {
-      left: `${pullX + (mouth[0] / 724 - .5) * pullWidth}%`,
-      top: `${pullY + mouth[1] / 724 * pullWidth * 798 / 1200}%`,
+      left: `${pullX + (mouthX - .5) * pullWidth}%`,
+      top: `${pullY + mouthY * pullWidth * 798 / 1200}%`,
     },
     steam(closeup = false) {
       const img = el(closeup ? "img.vd-calm.vd-mood" : "img.vd-calm", {
