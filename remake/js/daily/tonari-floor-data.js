@@ -512,10 +512,10 @@ export const MOODS = Object.freeze([
 
 /** 営業の評価。min＝全組の満足の平均。 */
 export const RANKS = Object.freeze([
-  Object.freeze({ id: "S", stamp: "大入り", min: 88, line: "文句なしだ。一人で、店じゅうをいい顔にして帰した" }),
+  Object.freeze({ id: "S", stamp: "大入り", min: 88, line: "文句なしだ。一人で、店じゅうをいい顔にして帰した", staffLine: "文句なしだ。どの客も、いい顔で帰っていったぞ" }),
   Object.freeze({ id: "A", stamp: "上々", min: 74, line: "いい営業だった。卓の様子が、よく見えていたぞ" }),
   Object.freeze({ id: "B", stamp: "まずまず", min: 56, line: "回せてはいた。次は、待たせている卓から先に見ろ" }),
-  Object.freeze({ id: "C", stamp: "ばたばた", min: 0, line: "ばたついたな。まあ、一人で回せば最初はこうだ" }),
+  Object.freeze({ id: "C", stamp: "ばたばた", min: 0, line: "ばたついたな。まあ、一人で回せば最初はこうだ", staffLine: "ばたついたな。まずは一卓ずつ、落ち着いていけ" }),
 ]);
 
 /**

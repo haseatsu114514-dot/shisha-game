@@ -778,7 +778,7 @@ function agenda(seen) {
     el("small.dm-group-count", { text: `${rows.length}件` }),
   ]);
   const section = menuDetails("details.dm-card.dm-agenda", heading, seen, "schedule", () => [
-    rows.length ? el("ul.dm-appointments", rows) : el("p.dm-empty", { text: "決まっている予定はありません。" }),
+    rows.length ? el("ul.dm-appointments", rows) : el("p.dm-empty", { text: "手帳に載る予定はまだありません。" }),
   ], true);
   section.dataset.test = portraitOnly() ? "sheet-menu-agenda" : "menu-agenda";
   if (!portraitOnly() || !plan.days.length) return section;
@@ -1247,7 +1247,7 @@ function recipeBook(seen, openRecipe, card) {
     card("オリジナルレシピ", [own.length ? el("div.dm-recipe-list", own.map(row))
       : el("p.dm-empty", { text: "家で組んだ一台に名前をつけると、ここに載る。" })], "menu-own-recipes"),
     card("サンプルレシピ", [
-      el("p.dm-note", { text: "葉を手に入れると、その葉の5つが載る。数字は葉を混ぜる割合の目安。使わなくても、評価は変わらない。" }),
+      el("p.dm-note", { text: "新しい系統の葉を手に入れると、サンプルレシピが5つ載る。数字は葉を混ぜる割合の目安。使わなくても、評価は変わらない。" }),
       ...groups.map(({ leaf, recipes }) => menuDetails("details.dm-leaf-samples",
         el("summary.dm-btn", { text: recipeLeafName(leaf), dataset: { test: `sample-leaf-${leaf}` } }),
         seen, `samples-${leaf}`, () => [el("div.dm-recipe-list", recipes.map(row))])),

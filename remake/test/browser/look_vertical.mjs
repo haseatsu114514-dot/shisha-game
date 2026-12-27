@@ -1322,7 +1322,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     const share = page.locator(t("sheet-flavor-card-share")), save = page.locator(t("sheet-flavor-card-save"));
     const status = page.locator(t("sheet-flavor-card-status"));
     assert.equal(await status.getAttribute("role"), "status");
-    assert.deepEqual(await pane.locator(".s-fc-row button").allTextContents(), ["保存", "シェア"]);
+    assert.deepEqual(await pane.locator(".s-fc-row button").allTextContents(), ["保存", "Xでシェア"]);
     const [, busy] = await Promise.all([page.waitForEvent("download"), share.evaluate(button => {
       button.click();
       return { share: button.disabled, save: document.querySelector('[data-test="sheet-flavor-card-save"]').disabled };
@@ -2265,7 +2265,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       assert.equal(await page.locator(t("sheet-menu-level")).count(), 0);
     };
     await open();
-    assert.match(await book.innerText(), /決まっている予定はありません/);
+    assert.match(await book.innerText(), /手帳に載る予定はまだありません/);
     assert.doesNotMatch(await book.innerText(), /出場者説明会|SMOKE CROWN CUP|つむぎ/);
     await page.locator(t("vt-a")).tap();
     await waitScene(page, "map");

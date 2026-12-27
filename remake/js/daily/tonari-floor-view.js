@@ -161,7 +161,8 @@ export function runTonariFloor({
   const tableCount = r.tableCount;
   const visitorName = namedGuestAlias(gameState, visitor) ?? (gameState && visitor === "samechan" ? displayName(visitor, gameState) : null);
   const seenGuests = mount || tutorial ? undefined : readGalleryProgress().floorGuests;
-  const openNight = () => createFloorNight({ venue, seed, level, chapter, rainy, climate, daytime: !night, visitor, visitorName, night: kind, dusk, floorPerks, staff, seenGuests });
+  const visitedDunes = !mount && gameState?.flags?._ch4_desert?.outings > 0;
+  const openNight = () => createFloorNight({ venue, seed, level, chapter, rainy, climate, daytime: !night, visitor, visitorName, night: kind, dusk, floorPerks, staff, visitedDunes, seenGuests });
   if (!mount && instantFloor()) {
     if (tutorial) return Promise.resolve({ tutorial: true, skipped: true });
     const opened = openNight();
@@ -170,7 +171,7 @@ export function runTonariFloor({
   // 縦画面は、縦画面の試作と同じ画面で遊ぶ（2026-12-02 #4639・looks/vertical/floor.js）。デバッグの試遊の箱（mount）は今の画面のまま
   if (!mount && globalThis.document?.documentElement?.dataset.look === "vertical") {
     return import("../looks/vertical/floor.js").then((m) => m.runVerticalFloor({
-      venue, seed, level, chapter, visitor, visitorName, floorPerks, rainy, climate, night, dusk, staff, tutorial, offerTutorial, kind,
+      venue, seed, level, chapter, visitor, visitorName, floorPerks, rainy, climate, night, dusk, staff, visitedDunes, tutorial, offerTutorial, kind,
       getAllowances, isCurrent, signal,
     })).catch(() => null);
   }
@@ -1209,7 +1210,7 @@ export function runTonariFloor({
       ]).map(([icon, text]) => [icon, text.replace("{shuffle}", shuffleCost)]);
       return el("section.tf-intro", { role: "dialog", "aria-modal": "true", "aria-labelledby": "tf-intro-title", dataset: test("intro") }, [
         el("div.tf-intro-card", {}, [
-          el("p.tf-eyebrow", { text: v.subtitle }),
+          el("p.tf-eyebrow", { text: state.staff && v.staffSubtitle ? v.staffSubtitle : v.subtitle }),
           el("h2#tf-intro-title", { text: plan.title }),
           el("p.tf-forecast", { text: `今日の予報：${plan.forecast}${fans > 0 ? `　／　店のファン ${fans}人` : ""}` }),
           // 気分（＝ミックスの属性）の色と印の見本

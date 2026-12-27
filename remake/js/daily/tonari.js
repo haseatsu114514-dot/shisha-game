@@ -160,7 +160,7 @@ export function tonariMenu({ talks = [], customerOnly = false } = {}) {
         // 第5章の斧投げは「ひよりと相席する」から（RMC04・daily/hiyori.js の playHiyoriChapterFiveStep）
         state.chapter !== 5 && hiyoriAxeReady() && axeThrowExposed() ? opt("ひよりと斧投げへ", hiyoriAxeAffordable()
           ? "参加3000円。3投を一緒に楽しむ"
-          : "参加には3000円と体力が必要。先にLIMEの約束を済ませよう", "hiyori_axe", "tonari-hiyori-axe") : null,
+          : "参加費3,000円と体力が必要。同じ時間のLIMEの約束があれば先に済ませよう", "hiyori_axe", "tonari-hiyori-axe") : null,
       ],
       back: { label: "← マップに戻る", test: "sub-back", run: () => { SE.cancel(); pickIt(null); } },
     }));

@@ -81,7 +81,7 @@ async function loadCss() {
  */
 export async function runVerticalFloor({
   venue = "tonari", seed = 0, level = 0, chapter = 1, visitor = null, visitorName = null, floorPerks = null, rainy = false, climate = null, night = false, dusk = false,
-  staff = null, tutorial = false, offerTutorial = false, kind = null, getAllowances = () => 0, isCurrent = () => true, signal = null, discard = false,
+  staff = null, visitedDunes = false, tutorial = false, offerTutorial = false, kind = null, getAllowances = () => 0, isCurrent = () => true, signal = null, discard = false,
 } = {}) {
   if (signal?.aborted || !isCurrent()) return null;
   const owner = state;
@@ -203,7 +203,7 @@ export async function runVerticalFloor({
     document.body.append(host);
     fit();
     scene = new ServiceFloorScene(phone, kit, {
-      main: { venue, seed, level, chapter, getAllowances, visitor, visitorName, floorPerks, rainy, climate, night, dusk, staff, tutorial, offerTutorial, kind,
+      main: { venue, seed, level, chapter, getAllowances, visitor, visitorName, floorPerks, rainy, climate, night, dusk, staff, visitedDunes, tutorial, offerTutorial, kind,
         boardNodes: discard ? [] : (owner?.growth?.nodes || []) },
     });
     el.innerHTML = scene.html();

@@ -128,7 +128,7 @@ export async function openFlavorCard({ mix, event = "", milestone = "", prepared
   const text = buildShareText({ lead: flavorCardShareLead({ event, milestone }) });
   const actions = [
     { id: "save", label: "画像を保存", short: "保存", act: () => { saveImageBlob(blob, filename()); return IMAGE_DOWNLOAD_STARTED; } },
-    { id: "share", label: "シェア", act: () => {
+    { id: "share", label: "Xでシェア", act: () => {
       shareImageOnX(blob, { filename: filename(), text });
       return X_IMAGE_HINT;
     } },
