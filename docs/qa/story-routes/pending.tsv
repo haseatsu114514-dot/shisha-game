@@ -234,6 +234,7 @@ ch5_party_seat_lover	met_mashiro	0	F	met_samechan	第1章の取材と配達、�
 ch5_party_seat_lover	met_samechan	0	F	met_hiyori	第1章の取材と配達、第2章の配達と試煙会、第3章の固定場面で面識済み。R・G・u・o・Ri・Ml・Tlの開幕保存を確認。ch5-party-plan.js、core/affinity-stages.js
 ch5_party_seat_lover	met_hiyori	0	F	default	その場で面識のある恋人が1人のときだけ読む。全7人のチェックを通らず最後に落ちるのは現行の席割りと両立しない。ch5-party-plan.js、ch5-party.js
 ch5_party_seat_lover	check_hiyori	0	F	default	その場で面識のある恋人が1人のときだけ読む。全7人のチェックを通らず最後に落ちるのは現行の席割りと両立しない。ch5-party-plan.js、ch5-party.js
+confession_mashiro	finale_read	0	F	続行	K・u・BRは締めくくり前、TeaNextは恋愛回答で締めくくり後にinvited。3章は友人回答・交際中を除外し、5章は締めくくりromanceと全回答が恋愛寄りの場合だけ。台本読込済みのこの場面ではromance_openが成立。ch3-romance-entry.js、ch3-story-wiring.js、ch5-tokyo.js、daily/romance.js
 ending_salaryman_name	main	9	F	続行	Rで既読表とノート表示1回を確認。現行つむぎ編は初日を読み、旧版のノート単独回は読まない。ch5-progress.js、daily/spots.jsのstorySeen。
 ending_salaryman_name	main	10	T	omote_note	Rで既読表とノート表示1回を確認。現行つむぎ編は初日を読み、旧版のノート単独回は読まない。ch5-progress.js、daily/spots.jsのstorySeen。
 lesson_naru_watch	main	2	T	consult_after	Mxxの通算66日でM-W3、M-S4、M-W4、M-S5は全てnodes・learned両方に保存。成長時に即習得（SBD163）してから未習得の相談を検索するので両枝とも出ない。旧授業を残すか判断待ち。core/growth.jsのsyncLessonFlags・readyLessons、level-skills.js。

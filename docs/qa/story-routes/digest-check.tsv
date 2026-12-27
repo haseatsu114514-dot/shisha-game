@@ -30,11 +30,11 @@ naru	ch1_naru_first_after	ch1_naru_first	A,Ei,Ek,El,Or,Ou,V,VisitA,VisitB,VisitC
 naru	ch1_naru_second	ch1_naru_second	A,B,Ej,Ek,El,Pine,V,VisitA,VisitB,VisitD	B,Ej,Ek,El,Pine,V,VisitA,VisitB,VisitD
 naru	ch1_naru_second_lime	ch1_naru_second	A,B,Ej,Ek,El,Pine,V,VisitA,VisitB,VisitD	未確認
 naru	ch1_naru_third	ch1_naru_third	Ej,Ek,El,H,Hi,Hu,Hy,V,VisitA,VisitD	Ej,Ek,El,H,Hi,Hu,Hy,V,VisitA,VisitD
-naru	ch1_naru_group_regulars	ch1_naru_group_regulars	Ej,Ek,El,H,Hi,V,VisitD	Ej,Ek,El,H,Hi,V,VisitD
-naru	ch1_naru_fourth	ch1_naru_fourth	Ej,Ek,H,N,P,V	Ej,Ek,H,N,P,V
-naru	ch1_naru_fifth_before	ch1_naru_fifth	Ek,H,N,P,V	Ek,N,P,V
-naru	ch1_naru_fifth_after	ch1_naru_fifth	Ek,H,N,P,V	H
-naru	ch1_naru_bond_finale	ch1_naru_bond_finale	P,T,t	P,T,t
+naru	ch1_naru_group_regulars	ch1_naru_group_regulars	CofA,Ej,Ek,El,H,Hi,V,VisitD	CofA,Ej,Ek,El,H,Hi,V,VisitD
+naru	ch1_naru_fourth	ch1_naru_fourth	CofA,CofD,Ej,Ek,H,N,P,V	CofA,CofD,Ej,Ek,H,N,P,V
+naru	ch1_naru_fifth_before	ch1_naru_fifth	CofA,CofD,Ek,H,N,P,V	Ek,N,P,V
+naru	ch1_naru_fifth_after	ch1_naru_fifth	CofA,CofD,Ek,H,N,P,V	CofA,CofD,H
+naru	ch1_naru_bond_finale	ch1_naru_bond_finale	CofD,P,T,t	CofD,P,T,t
 naru	ch5_naru_bond_finale	ch5_naru_bond_finale	Nw,Seat5	Nw,Seat5
 adam	ch1_adam_first	ch1_adam_first	A,E1,E3,Ej,Ek,El,Ou,V,VisitA,VisitB,VisitC,VisitD	E1,E3,Ej,Ek,El,Ou,V,VisitA,VisitB,VisitC,VisitD
 adam	ch1_adam_second	ch1_adam_second	A,Al,B,D,Ea,Eb,Ec,El,Hv,Hz,Hzz,V,VisitA,VisitB,VisitC,VisitD	Al,B,D,Ea,Eb,Ec,El,Hv,Hz,Hzz,V,VisitA,VisitB,VisitC,VisitD
@@ -91,8 +91,8 @@ samechan	samechan_shop_heart4_friend	samechan_shop_heart4	S,Seat5,Sh,Sq,Ti,Tm,Tn
 samechan	samechan_shop_heart5_romance	samechan_shop_heart5	S,Seat5,Sh,Ti,Tm,Tn,g	S,Ti,Tm,Tn,g
 samechan	samechan_shop_heart5_friend	samechan_shop_heart5	S,Seat5,Sh,Ti,Tm,Tn,g	Seat5,Sh
 samechan	samechan_first_encounter	samechan_first_encounter	S,Sc,VisitA,VisitC	S,Sc,VisitA,VisitC
-samechan	samechan_shop_first_return	samechan_shop_first	DocD,Mxx,S,Sm,VisitA	DocD,Mxx,S,Sm,VisitA
-samechan	samechan_shop_first	samechan_shop_first	DocD,Mxx,S,Sm,VisitA	未確認
+samechan	samechan_shop_first_return	samechan_shop_first	DocD,HonE,Mxx,RoadM,S,Sm,VisitA	DocD,HonE,Mxx,RoadM,S,Sm,VisitA
+samechan	samechan_shop_first	samechan_shop_first	DocD,HonE,Mxx,RoadM,S,Sm,VisitA	未確認
 samechan	samechan_shop_quiet_seat	samechan_shop_quiet_seat	G,S,Seat5,Sm,Ti,Tm,Tn,VisitA	G,S,Seat5,Sm,Ti,Tm,Tn,VisitA
 samechan	samechan_shop_closing_check	samechan_shop_closing_check	S,Seat5,Sh,Sm,Ti,Tm,Tn,g	S,Seat5,Sh,Sm,Ti,Tm,Tn,g
 samechan	samechan_shop_bond_question_romance	samechan_shop_bond_question	S,Seat5,Sh,Sm,Ti,Tm,Tn,g	S,Ti,Tm,Tn,g
@@ -147,7 +147,7 @@ mashiro	ch3_mashiro_bond_finale_lover	ch3_mashiro_bond_finale	BR,J,MF,MV,RetM,U,
 mashiro	ch3_mashiro_bond_finale_close	ch3_mashiro_bond_finale	BR,J,MF,MV,RetM,U,r,u	J
 mashiro	ch3_mashiro_bond_finale_ask_friend	ch3_mashiro_bond_finale	BR,J,MF,MV,RetM,U,r,u	U
 mashiro	ch3_mashiro_bond_finale_friend	ch3_mashiro_bond_finale	BR,J,MF,MV,RetM,U,r,u	BR,r
-ayatori	ch3_ayatori_first	ch3_ayatori_first	Album,BR,DocD,EndAb,EndCj,EndCk,EndCm,G,H,J,K,Kc,Mf,Ml,Mxx,R,Rc,Ri,S,Sp,St,Ta,Tb,Tc,Tf,Tk,Tl,Uc,X,Xv,f,o,r,u	Album,BR,DocD,EndAb,EndCj,EndCk,EndCm,G,H,J,K,Kc,Mf,Ml,Mxx,R,Rc,Ri,S,Sp,St,Ta,Tb,Tc,Tf,Tk,Tl,Uc,X,Xv,f,o,r,u
+ayatori	ch3_ayatori_first	ch3_ayatori_first	Album,BR,DocD,EndAb,EndCj,EndCk,EndCm,G,H,HonE,J,K,Kc,LateCh,LateG,Mf,Ml,Mxx,R,Rc,Ri,RoadM,S,Sp,St,Ta,Tb,Tc,Tf,Tk,Tl,Uc,X,Xv,f,o,r,u	Album,BR,DocD,EndAb,EndCj,EndCk,EndCm,G,H,HonE,J,K,Kc,LateCh,LateG,Mf,Ml,Mxx,R,Rc,Ri,RoadM,S,Sp,St,Ta,Tb,Tc,Tf,Tk,Tl,Uc,X,Xv,f,o,r,u
 ayatori	ch3_ayatori_bakery	ch3_ayatori_bakery	H,R,X,f	H,R,X,f
 ayatori	ch3_ayatori_parcel	ch3_ayatori_parcel	H,R,X	H,R,X
 ayatori	ch3_ayatori_owner_visit	ch3_ayatori_owner_visit	H,R,X	H,R,X
@@ -165,7 +165,7 @@ steve	ch3_steve_tongs	ch3_steve_tongs	G,Lo	G
 steve	ch3_steve_watch	ch3_steve_watch	G	G
 steve	ch3_steve_bond_finale	ch3_steve_bond_finale	G	G
 steve	ch5_steve_bond_finale	ch5_steve_bond_finale	Z,z	Z,z
-volk	ch3_volk_first	ch3_volk_first	Ac,Album,EndAb,EndCj,EndCk,EndCm,G,H,J,K,Kc,Mf,Mj,Mk,Ml,Mm,Mn,Mxx,R,Rc,Ri,S,St,Tf,Tk,Tl,Uc,X,Xv,f,o,r,u	Ac,Album,EndAb,EndCj,EndCk,EndCm,G,H,J,K,Kc,Mf,Mj,Mk,Ml,Mm,Mn,Mxx,R,Rc,Ri,S,St,Tf,Tk,Tl,Uc,X,Xv,f,o,r,u
+volk	ch3_volk_first	ch3_volk_first	Ac,Album,DocD,EndAb,EndCj,EndCk,EndCm,G,H,J,K,Kc,LateCh,LateG,Mf,Mj,Mk,Ml,Mm,Mn,Mxx,R,Rc,Ri,S,St,Tf,Tk,Tl,Uc,X,Xv,f,o,r,u	Ac,Album,DocD,EndAb,EndCj,EndCk,EndCm,G,H,J,K,Kc,LateCh,LateG,Mf,Mj,Mk,Ml,Mm,Mn,Mxx,R,Rc,Ri,S,St,Tf,Tk,Tl,Uc,X,Xv,f,o,r,u
 volk	ch3_volk_second	ch3_volk_second	R,f	R,f
 volk	ch3_volk_third	ch3_volk_third	Ash,Ln,R	R
 volk	ch3_volk_fourth	ch3_volk_fourth	R	R
@@ -297,8 +297,8 @@ minto	bond_after_minto_short_a	bond_after_minto_short_a	未確認	未確認
 minto	bond_after_minto_short_b	bond_after_minto_short_b	未確認	未確認
 minto	bond_after_minto_short_c	bond_after_minto_short_c	未確認	未確認
 minto	bond_after_minto_short_d	bond_after_minto_short_d	未確認	未確認
-naru	bond_after_naru_1	bond_after_naru_1	EarlyN,EarlyP,Nw,Seat5	EarlyN,EarlyP,Nw,Seat5
-naru	bond_after_naru_2	bond_after_naru_2	EarlyN,EarlyP,Nw	EarlyN,EarlyP,Nw
+naru	bond_after_naru_1	bond_after_naru_1	CofD,EarlyN,EarlyP,Nw,Seat5	CofD,EarlyN,EarlyP,Nw,Seat5
+naru	bond_after_naru_2	bond_after_naru_2	CofD,EarlyN,EarlyP,Nw	CofD,EarlyN,EarlyP,Nw
 naru	bond_after_naru_3	bond_after_naru_3	EarlyN,EarlyP,Nw	EarlyN,EarlyP,Nw
 naru	bond_after_naru_4	bond_after_naru_4	EarlyN,EarlyP,Nw	EarlyN,EarlyP,Nw
 naru	bond_after_naru_5	bond_after_naru_5	EarlyP,Nw	EarlyP,Nw
