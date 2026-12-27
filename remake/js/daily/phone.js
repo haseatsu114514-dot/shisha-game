@@ -1719,12 +1719,20 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
     if (status) ui.tip(status, "lime-story-contact");
     // 既読ぶんは履歴としてすぐ出す。未読も、開いた時点で届いていた過去分は一括表示し、
     // 開いた後に届いた分だけを順に流す（返事待ちの操作はどちらも従来どおり）
-    if (!item) drawHistory(items.filter((i) => i.read), ui);
-    for (const it of items) {
+    const history = items.filter(it => it.read);
+    if (!item) drawHistory(history, ui);
+    // 物語の履歴より前の未読を後から開いたとき、新しい返事と区別する。
+    const lastRead = items.indexOf(history.at(-1));
+    let previous = history.at(-1);
+    for (const [i, it] of items.entries()) {
       if (!ui.live(g)) return;
       if (it.read && it.done) continue;
-      const previous = items[items.indexOf(it) - 1];
-      if (!item && !it.read && (!previous || it.day !== previous.day || it.chapter !== previous.chapter)) ui.note(dayLabel(it), ".day");
+      if (!item && !it.read) {
+        if (!previous || it.day !== previous.day || it.chapter !== previous.chapter) {
+          ui.note(i < lastRead ? `${dayLabel(it)}（過去の未読）` : dayLabel(it), ".day");
+        }
+        previous = it;
+      }
       const result = await runItem(it, ui, accepted, { tutorial, forced: !!story, onRead: story?.onRead, instant: !!backlog?.has(it) });
       if (active() && it.done) story?.onRead?.();
       if (result === "deferred" && ui.live(g)) { showList(); return; }
