@@ -1,0 +1,274 @@
+人物	台本	♥	判定（同じ列は前から読む）	ダイジェスト
+sumi	ch1_sumi_tutorial	別進行	story.sumi=0	ch1_sumi_tutorial
+sumi	ch1_sumi_basics	別進行	story.sumi=1	ch1_sumi_basics
+sumi	ch1_sumi_training	別進行	story.sumi=2	ch1_sumi_training
+sumi	ch1_sumi_secret	別進行	story.sumi=3	ch1_sumi_secret_before,ch1_sumi_secret_after
+sumi	ch1_sumi_closing	別進行	story.sumi=4	ch1_sumi_closing
+sumi	ch1_sumi_final	別進行	story.sumi=5	ch1_sumi_final
+tsumugi	ch1_tsumugi_first	0	story.tsumugi=0	ch1_tsumugi_first_before,ch1_tsumugi_first_after
+tsumugi	ch1_tsumugi_second	1	story.tsumugi=1	ch1_tsumugi_second_cat,ch1_tsumugi_second_lime,ch1_tsumugi_second_sketch
+tsumugi	ch1_tsumugi_third	2	story.tsumugi=2	ch1_tsumugi_third
+tsumugi	ch1_tsumugi_fourth	3	story.tsumugi=3	ch1_tsumugi_fourth
+tsumugi	ch1_tsumugi_fifth	4	story.tsumugi=4	ch1_tsumugi_fifth_before,ch1_tsumugi_fifth_after
+tsumugi	ch1_tsumugi_smoke_color	5	story.tsumugi=5	ch1_tsumugi_smoke_color_before,ch1_tsumugi_smoke_color_after
+naru	ch1_naru_first	0	story.naru=0	ch1_naru_first_before,ch1_naru_first_after
+naru	ch1_naru_second	1	story.naru=1	ch1_naru_second,ch1_naru_second_lime
+naru	ch1_naru_third	2	story.naru=2	ch1_naru_third
+naru	ch1_naru_group_regulars	3	story.naru=3	ch1_naru_group_regulars
+naru	ch1_naru_fourth	4	story.naru=4	ch1_naru_fourth
+naru	ch1_naru_fifth	5	story.naru=5	ch1_naru_fifth_before,ch1_naru_fifth_after
+adam	ch1_adam_first	0	story.adam=0	ch1_adam_first
+adam	ch1_adam_second	1	story.adam=1	ch1_adam_second
+adam	ch1_adam_group_soutoku	2	story.adam=2	ch1_adam_group_soutoku
+adam	ch1_adam_third	3	story.adam=3	ch1_adam_third
+adam	ch1_adam_fourth	4	story.adam=4	ch1_adam_fourth
+adam	ch1_adam_fifth	5	story.adam=5	ch1_adam_fifth_before,ch1_adam_fifth_after
+minto	ch1_minto_first	0	story.minto=0	ch1_minto_first
+minto	ch1_minto_second	1	story.minto=1	ch1_minto_second
+minto	ch1_minto_third	2	story.minto=2	ch1_minto_third
+minto	ch1_minto_group_regulars	3	story.minto=3	ch1_minto_group_regulars
+minto	ch1_minto_fourth	4	story.minto=4	ch1_minto_fourth
+minto	ch1_minto_phantom_smell	5	story.minto=5	ch1_minto_phantom_smell
+rio	ch1_rio_first	0	story.rio=0	ch1_rio_first
+rio	ch1_rio_second	1	story.rio=1	ch1_rio_second
+rio	ch1_rio_third	2	story.rio=2	ch1_rio_third_before,ch1_rio_third_after
+rio	ch1_rio_fourth	3	story.rio=3	ch1_rio_fourth
+rio	ch1_rio_fifth	4	story.rio=4	ch1_rio_fifth
+rio	ch1_rio_sixth	5	story.rio=5	ch1_rio_sixth
+sumi	ch1_sumi_basics_followup	別進行	story.sumi=1 + _ch1_opening.lectureDone で講座に代替	ch1_sumi_basics_followup
+kumicho	remake_ch2_kumicho_followup	1	_ch2_followup_done.kumicho 未読 	remake_ch2_kumicho_followup
+kumicho	ch2_kumicho_first	1	_ch2_read_ch2_kumicho_first 未読 	ch2_kumicho_first
+kumicho	ch2_kumicho_second	1	_ch2_read_ch2_kumicho_second 未読 	ch2_kumicho_second
+kumicho	remake_ch2_kumicho_revisit	2	_ch2_revisit_done.kumicho 未読 	remake_ch2_kumicho_revisit
+kumicho	ch2_kumicho_third	2	_ch2_read_ch2_kumicho_third 未読 	ch2_kumicho_third
+kumicho	ch2_kumicho_fourth	3	_ch2_read_ch2_kumicho_fourth 未読 _ch2_taste_distant	ch2_kumicho_fourth
+kumicho	ch2_kumicho_fifth	4	_ch2_read_ch2_kumicho_fifth 未読 	ch2_kumicho_fifth
+kumicho	ch2_kumicho_sixth	5	_ch2_read_ch2_kumicho_sixth 未読 	ch2_kumicho_sixth
+kuraudo	remake_ch2_kuraudo_followup	1	_ch2_followup_done.kuraudo 未読 	remake_ch2_kuraudo_followup
+kuraudo	ch2_kuraudo_first	1	_ch2_read_ch2_kuraudo_first 未読 	ch2_kuraudo_first
+kuraudo	ch2_kuraudo_second	1	_ch2_read_ch2_kuraudo_second 未読 	ch2_kuraudo_second
+kuraudo	remake_ch2_kuraudo_revisit	2	_ch2_revisit_done.kuraudo 未読 	remake_ch2_kuraudo_revisit
+kuraudo	ch2_kuraudo_third	2	_ch2_read_ch2_kuraudo_third 未読 	ch2_kuraudo_third
+kuraudo	ch2_kuraudo_group_concert_prep	2	_ch2_read_ch2_kuraudo_group_concert_prep 未読 	ch2_kuraudo_group_concert_prep
+kuraudo	ch2_kuraudo_fourth	3	_ch2_read_ch2_kuraudo_fourth 未読 	ch2_kuraudo_fourth
+kuraudo	ch2_kuraudo_fifth	4	_ch2_read_ch2_kuraudo_fifth 未読 	ch2_kuraudo_fifth
+kuraudo	ch2_kuraudo_sixth	5	_ch2_read_ch2_kuraudo_sixth 未読 	ch2_kuraudo_sixth
+ageha	remake_ch2_ageha_gyaru	2	_ch2_read_remake_ch2_ageha_gyaru 未読	remake_ch2_ageha_gyaru
+ageha	remake_ch2_ageha_newcomer	3	_ch2_read_remake_ch2_ageha_newcomer 未読	remake_ch2_ageha_newcomer
+ageha	remake_ch2_ageha_magazine	4	_ch2_read_remake_ch2_ageha_magazine 未読	remake_ch2_ageha_magazine
+ageha	remake_ch2_ageha_gummy	5	_ch2_read_remake_ch2_ageha_gummy 未読	remake_ch2_ageha_gummy
+mashiro	ch3_mashiro_play_1	0	_ch3_read_ch3_mashiro_play_1 未読	ch3_mashiro_play_1
+mashiro	ch3_mashiro_play_2	1	_ch3_read_ch3_mashiro_play_2 未読	ch3_mashiro_play_2
+mashiro	ch3_mashiro_practice	2	_ch3_read_ch3_mashiro_practice 未読	ch3_mashiro_practice
+mashiro	ch3_mashiro_play_3	3	_ch3_read_ch3_mashiro_play_3 未読	ch3_mashiro_play_3
+mashiro	ch3_mashiro_black_tea	4	_ch3_read_ch3_mashiro_black_tea 未読	ch3_mashiro_black_tea
+master_hookah	ch4_longlong_first	0	_ch4_longlong.read 未読	ch4_longlong_first
+master_hookah	ch4_longlong_second	1	_ch4_longlong.read 未読	ch4_longlong_second
+master_hookah	ch4_longlong_third	2	_ch4_longlong.read 未読	ch4_longlong_third
+master_hookah	ch4_longlong_fourth	3	_ch4_longlong.read 未読	ch4_longlong_fourth
+master_hookah	ch4_longlong_fifth	4	_ch4_longlong.read 未読	ch4_longlong_fifth
+samechan	samechan_shop_heart4	4	_samechan_heart4_done 未読・関係確定前	samechan_shop_heart4_romance,samechan_shop_heart4_friend
+samechan	samechan_shop_heart5	5	_samechan_heart5_done 未読・関係確定前	samechan_shop_heart5_romance,samechan_shop_heart5_friend
+da_silva	ch4_festa_bond_1	1	festa _dubai_bonds.read 未読	ch4_festa_bond_1
+da_silva	ch4_festa_bond_2	2	festa _dubai_bonds.read 未読	ch4_festa_bond_2
+da_silva	ch4_festa_bond_3	3	festa _dubai_bonds.read 未読	ch4_festa_bond_3
+da_silva	ch5_taiyo_bond_4	2	courtyard _dubai_bonds.read 未読	ch5_taiyo_bond_4
+da_silva	ch5_taiyo_bond_5	3	courtyard _dubai_bonds.read 未読	ch5_taiyo_bond_5
+da_silva	ch5_taiyo_bond_6	4	courtyard _dubai_bonds.read 未読	ch5_taiyo_bond_6
+sheikh	ch5_sheikh_bond_1	1	residence _dubai_bonds.read 未読	ch5_sheikh_bond_1
+sheikh	ch5_sheikh_bond_2	1	residence _dubai_bonds.read 未読	ch5_sheikh_bond_2
+sheikh	ch5_sheikh_bond_3	2	residence _dubai_bonds.read 未読	ch5_sheikh_bond_3
+sheikh	ch5_sheikh_bond_4	3	residence _dubai_bonds.read 未読	ch5_sheikh_bond_4
+sheikh	ch5_sheikh_bond_5	4	residence _dubai_bonds.read 未読	ch5_sheikh_bond_5
+noor	ch4_noor_meet	0	_ch4_desert.talks=0	ch4_noor_meet
+noor	ch4_noor_talk2	1	_ch4_desert.talks=1	ch4_noor_talk2
+noor	ch4_noor_cafe_3	2	_ch4_desert.talks=2	ch4_noor_cafe_3
+noor	ch4_noor_invite	3	_ch4_desert.talks=3	ch4_noor_invite
+noor	ch4_noor_bond_question	3	_ch4_desert.talks=4	ch4_noor_bond_question_personal,ch4_noor_bond_question_friend
+noor	ch4_noor_cafe_4	4	_ch4_desert.talks=5	ch4_noor_cafe_4
+hiyori	hiyori_meeting	0	{"id":"meeting","chapters":[1,2],"flag":"_hiyori_meeting_done","requires":[],"affinity":10}	hiyori_meeting
+hiyori	hiyori_sumi_message	0	{"id":"sumi_message","chapters":[1,2,5],"flag":"_hiyori_sumi_message_done","requires":["_hiyori_meeting_done"],"met":true}	hiyori_sumi_message
+hiyori	hiyori_shop_message	0	{"id":"relay","chapters":[1,2,5],"flag":"_hiyori_message_delivered","requires":["_hiyori_sumi_message_done"],"met":true,"affinity":10}	hiyori_shop_message
+hiyori	hiyori_cracks	1	{"id":"cracks","chapters":[1,2,5],"flag":"_hiyori_cracks_done","requires":["_hiyori_message_delivered"],"met":true,"affinity":10}	hiyori_cracks
+hiyori	hiyori_clockout	2	{"id":"clockout","chapters":[1,2,5],"flag":"_hiyori_clockout_done","requires":["_hiyori_cracks_done"],"met":true,"affinity":10,"lateAdded":true,"skipIf":["_hiyori_tonari_return_done","_hiyori_work_talk_done"]}	hiyori_clockout
+hiyori	hiyori_axe_reveal	3	{"id":"axe_reveal","chapters":[1,2,5],"flag":"_hiyori_real_self_known","requires":["_hiyori_cracks_done","_hiyori_tonari_return_done","_hiyori_tonari_followup_done","_hiyori_tonari_afterwork_done"],"met":true,"affinity":10,"outro":"hiyori_axe_reveal_close","slot":1,"cost":3000,"staminaCost":10}	hiyori_axe_reveal
+hiyori	hiyori_work_talk	2	{"id":"work_talk","chapters":[1,2,5],"flag":"_hiyori_work_talk_done","requires":["_hiyori_real_self_known"],"met":true,"affinity":10,"slot":1}	hiyori_work_talk
+hiyori	hiyori_tonari_afterwork	3	{"id":"tonari_afterwork","chapters":[1,2,5],"flag":"_hiyori_tonari_afterwork_done","requires":["_hiyori_tonari_followup_done"],"met":true,"affinity":5}	hiyori_tonari_afterwork
+hiyori	hiyori_tonari_return	3	{"id":"tonari_return","chapters":[1,2,5],"flag":"_hiyori_tonari_return_done","requires":["_hiyori_sumi_message_done","_hiyori_message_delivered","_hiyori_cracks_done"],"met":true,"affinity":10}	hiyori_tonari_return
+hiyori	hiyori_tonari_followup	0	{"id":"tonari_followup","chapters":[1,2,5],"flag":"_hiyori_tonari_followup_done","requires":["_hiyori_tonari_return_done"],"met":true,"affinity":5}	hiyori_tonari_followup
+hiyori	hiyori_shop_charm	0	{"id":"shop_charm","chapters":[1,2],"flag":"_hiyori_charm_done","requires":["_hiyori_tonari_return_done"],"met":true,"affinity":5}	なし
+hiyori	hiyori_peach_talk	4	{"id":"peach_talk","chapters":[1,2,3,5],"flag":"_hiyori_peach_talk_done","requires":["_hiyori_work_talk_done","_hiyori_bond_question_done"],"met":true,"affinity":10,"untilFinale":true}	hiyori_peach_talk
+hiyori	hiyori_promise	5	{"id":"promise","chapters":[1,2,3,5],"flag":"_hiyori_promise_done","requires":["_hiyori_peach_talk_done"],"met":true,"affinity":10,"slot":1,"untilFinale":true}	hiyori_promise
+hiyori	hiyori_tokyo_contact	0	{"id":"tokyo_contact","chapters":[3],"flag":"_ch3_read_hiyori_tokyo_contact","requires":["_hiyori_work_talk_done"],"met":true,"contact":true}	なし
+hiyori	hiyori_feelings_spoken	0	{"id":"feelings_spoken","chapters":[1,2,3,5],"flag":"_hiyori_feelings_spoken","requires":["_hiyori_work_talk_done"],"met":true,"relationship":"lover","minLoveLevel":2}	なし
+kumicho	bond_after_kumicho_1	5	友人・締めくくり後 1本目 _bond_after 未読・贈り物必須	bond_after_kumicho_1
+kumicho	bond_after_kumicho_2	5	友人・締めくくり後 2本目 _bond_after 未読	bond_after_kumicho_2
+kumicho	bond_after_kumicho_3	5	友人・締めくくり後 3本目 _bond_after 未読	bond_after_kumicho_3
+kumicho	bond_after_kumicho_4	5	友人・締めくくり後 4本目 _bond_after 未読	bond_after_kumicho_4
+kumicho	bond_after_kumicho_5	5	友人・締めくくり後 5本目 _bond_after 未読	bond_after_kumicho_5
+kumicho	bond_after_kumicho_short_a	5	友人・後日談消化後の巡回	bond_after_kumicho_short_a
+kumicho	bond_after_kumicho_short_b	5	友人・後日談消化後の巡回	bond_after_kumicho_short_b
+kumicho	bond_after_kumicho_short_c	5	友人・後日談消化後の巡回	bond_after_kumicho_short_c
+kumicho	bond_after_kumicho_short_d	5	友人・後日談消化後の巡回	bond_after_kumicho_short_d
+kuraudo	bond_after_kuraudo_1	5	友人・締めくくり後 1本目 _bond_after 未読	bond_after_kuraudo_1
+kuraudo	bond_after_kuraudo_2	5	友人・締めくくり後 2本目 _bond_after 未読	bond_after_kuraudo_2
+kuraudo	bond_after_kuraudo_3	5	友人・締めくくり後 3本目 _bond_after 未読	bond_after_kuraudo_3
+kuraudo	bond_after_kuraudo_4	5	友人・締めくくり後 4本目 _bond_after 未読	bond_after_kuraudo_4
+kuraudo	bond_after_kuraudo_5	5	友人・締めくくり後 5本目 _bond_after 未読	bond_after_kuraudo_5
+kuraudo	bond_after_kuraudo_short_a	5	友人・後日談消化後の巡回	bond_after_kuraudo_short_a
+kuraudo	bond_after_kuraudo_short_b	5	友人・後日談消化後の巡回	bond_after_kuraudo_short_b
+kuraudo	bond_after_kuraudo_short_c	5	友人・後日談消化後の巡回	bond_after_kuraudo_short_c
+kuraudo	bond_after_kuraudo_short_d	5	友人・後日談消化後の巡回	bond_after_kuraudo_short_d
+naru	bond_after_naru_1	5	友人・締めくくり後 1本目 _bond_after 未読・贈り物必須	bond_after_naru_1
+naru	bond_after_naru_2	5	友人・締めくくり後 2本目 _bond_after 未読	bond_after_naru_2
+naru	bond_after_naru_3	5	友人・締めくくり後 3本目 _bond_after 未読	bond_after_naru_3
+naru	bond_after_naru_4	5	友人・締めくくり後 4本目 _bond_after 未読	bond_after_naru_4
+naru	bond_after_naru_5	5	友人・締めくくり後 5本目 _bond_after 未読	bond_after_naru_5
+naru	bond_after_naru_short_a	5	友人・後日談消化後の巡回	bond_after_naru_short_a
+naru	bond_after_naru_short_b	5	友人・後日談消化後の巡回	bond_after_naru_short_b
+naru	bond_after_naru_short_c	5	友人・後日談消化後の巡回	bond_after_naru_short_c
+naru	bond_after_naru_short_d	5	友人・後日談消化後の巡回	bond_after_naru_short_d
+adam	bond_after_adam_1	5	友人・締めくくり後 1本目 _bond_after 未読・贈り物必須	bond_after_adam_1
+adam	bond_after_adam_2	5	友人・締めくくり後 2本目 _bond_after 未読	bond_after_adam_2
+adam	bond_after_adam_3	5	友人・締めくくり後 3本目 _bond_after 未読	bond_after_adam_3
+adam	bond_after_adam_4	5	友人・締めくくり後 4本目 _bond_after 未読	bond_after_adam_4
+adam	bond_after_adam_5	5	友人・締めくくり後 5本目 _bond_after 未読	bond_after_adam_5
+adam	bond_after_adam_short_a	5	友人・後日談消化後の巡回	bond_after_adam_short_a
+adam	bond_after_adam_short_b	5	友人・後日談消化後の巡回	bond_after_adam_short_b
+adam	bond_after_adam_short_c	5	友人・後日談消化後の巡回	bond_after_adam_short_c
+adam	bond_after_adam_short_d	5	友人・後日談消化後の巡回	bond_after_adam_short_d
+tsumugi	bond_after_tsumugi_1	5	友人・締めくくり後 1本目 _bond_after 未読・贈り物必須	bond_after_tsumugi_1
+tsumugi	bond_after_tsumugi_2	5	友人・締めくくり後 2本目 _bond_after 未読	bond_after_tsumugi_2
+tsumugi	bond_after_tsumugi_3	5	友人・締めくくり後 3本目 _bond_after 未読	bond_after_tsumugi_3
+tsumugi	bond_after_tsumugi_4	5	友人・締めくくり後 4本目 _bond_after 未読	bond_after_tsumugi_4
+tsumugi	bond_after_tsumugi_5	5	友人・締めくくり後 5本目 _bond_after 未読	bond_after_tsumugi_5
+tsumugi	bond_after_tsumugi_short_a	5	友人・後日談消化後の巡回	bond_after_tsumugi_short_a
+tsumugi	bond_after_tsumugi_short_b	5	友人・後日談消化後の巡回	bond_after_tsumugi_short_b
+tsumugi	bond_after_tsumugi_short_c	5	友人・後日談消化後の巡回	bond_after_tsumugi_short_c
+tsumugi	bond_after_tsumugi_short_d	5	友人・後日談消化後の巡回	bond_after_tsumugi_short_d
+sumi	bond_after_sumi_1	5	友人・締めくくり後 1本目 _bond_after 未読・贈り物必須	bond_after_sumi_1
+sumi	bond_after_sumi_2	5	友人・締めくくり後 2本目 _bond_after 未読	bond_after_sumi_2
+sumi	bond_after_sumi_3	5	友人・締めくくり後 3本目 _bond_after 未読	bond_after_sumi_3
+sumi	bond_after_sumi_4	5	友人・締めくくり後 4本目 _bond_after 未読	bond_after_sumi_4
+sumi	bond_after_sumi_5	5	友人・締めくくり後 5本目 _bond_after 未読	bond_after_sumi_5
+sumi	bond_after_sumi_short_a	5	友人・後日談消化後の巡回	bond_after_sumi_short_a
+sumi	bond_after_sumi_short_b	5	友人・後日談消化後の巡回	bond_after_sumi_short_b
+sumi	bond_after_sumi_short_c	5	友人・後日談消化後の巡回	bond_after_sumi_short_c
+sumi	bond_after_sumi_short_d	5	友人・後日談消化後の巡回	bond_after_sumi_short_d
+minto	bond_after_minto_1	5	友人・締めくくり後 1本目 _bond_after 未読・贈り物必須	bond_after_minto_1
+minto	bond_after_minto_2	5	友人・締めくくり後 2本目 _bond_after 未読	bond_after_minto_2
+minto	bond_after_minto_3	5	友人・締めくくり後 3本目 _bond_after 未読	bond_after_minto_3
+minto	bond_after_minto_4	5	友人・締めくくり後 4本目 _bond_after 未読	bond_after_minto_4
+minto	bond_after_minto_5	5	友人・締めくくり後 5本目 _bond_after 未読	bond_after_minto_5
+minto	bond_after_minto_short_a	5	友人・後日談消化後の巡回	bond_after_minto_short_a
+minto	bond_after_minto_short_b	5	友人・後日談消化後の巡回	bond_after_minto_short_b
+minto	bond_after_minto_short_c	5	友人・後日談消化後の巡回	bond_after_minto_short_c
+minto	bond_after_minto_short_d	5	友人・後日談消化後の巡回	bond_after_minto_short_d
+rio	bond_after_rio_1	5	友人・締めくくり後 1本目 _bond_after 未読・贈り物必須	bond_after_rio_1
+rio	bond_after_rio_2	5	友人・締めくくり後 2本目 _bond_after 未読	bond_after_rio_2
+rio	bond_after_rio_3	5	友人・締めくくり後 3本目 _bond_after 未読	bond_after_rio_3
+rio	bond_after_rio_4	5	友人・締めくくり後 4本目 _bond_after 未読	bond_after_rio_4
+rio	bond_after_rio_5	5	友人・締めくくり後 5本目 _bond_after 未読	bond_after_rio_5
+rio	bond_after_rio_short_a	5	友人・後日談消化後の巡回	bond_after_rio_short_a
+rio	bond_after_rio_short_b	5	友人・後日談消化後の巡回	bond_after_rio_short_b
+rio	bond_after_rio_short_c	5	友人・後日談消化後の巡回	bond_after_rio_short_c
+rio	bond_after_rio_short_d	5	友人・後日談消化後の巡回	bond_after_rio_short_d
+samechan	bond_after_samechan_1	5	友人・締めくくり後 1本目 _bond_after 未読・贈り物必須	bond_after_samechan_1
+samechan	bond_after_samechan_2	5	友人・締めくくり後 2本目 _bond_after 未読	bond_after_samechan_2
+samechan	bond_after_samechan_3	5	友人・締めくくり後 3本目 _bond_after 未読	bond_after_samechan_3
+samechan	bond_after_samechan_4	5	友人・締めくくり後 4本目 _bond_after 未読	bond_after_samechan_4
+samechan	bond_after_samechan_5	5	友人・締めくくり後 5本目 _bond_after 未読	bond_after_samechan_5
+samechan	bond_after_samechan_short_a	5	友人・後日談消化後の巡回	bond_after_samechan_short_a
+samechan	bond_after_samechan_short_b	5	友人・後日談消化後の巡回	bond_after_samechan_short_b
+samechan	bond_after_samechan_short_c	5	友人・後日談消化後の巡回	bond_after_samechan_short_c
+samechan	bond_after_samechan_short_d	5	友人・後日談消化後の巡回	bond_after_samechan_short_d
+hiyori	bond_after_hiyori_1	5	友人・締めくくり後 1本目 _bond_after 未読	bond_after_hiyori_1
+hiyori	bond_after_hiyori_2	5	友人・締めくくり後 2本目 _bond_after 未読	bond_after_hiyori_2_tonari,bond_after_hiyori_2_other
+hiyori	bond_after_hiyori_3	5	友人・締めくくり後 3本目 _bond_after 未読	bond_after_hiyori_3
+hiyori	bond_after_hiyori_4	5	友人・締めくくり後 4本目 _bond_after 未読	bond_after_hiyori_4
+hiyori	bond_after_hiyori_5	5	友人・締めくくり後 5本目 _bond_after 未読	bond_after_hiyori_5
+hiyori	bond_after_hiyori_short_a	5	友人・後日談消化後の巡回	bond_after_hiyori_short_a
+hiyori	bond_after_hiyori_short_b	5	友人・後日談消化後の巡回	bond_after_hiyori_short_b
+hiyori	bond_after_hiyori_short_c	5	友人・後日談消化後の巡回	bond_after_hiyori_short_c
+hiyori	bond_after_hiyori_short_d	5	友人・後日談消化後の巡回	bond_after_hiyori_short_d
+ageha	bond_after_ageha_1	5	友人・締めくくり後 1本目 _bond_after 未読・贈り物必須	bond_after_ageha_1
+ageha	bond_after_ageha_2	5	友人・締めくくり後 2本目 _bond_after 未読	bond_after_ageha_2
+ageha	bond_after_ageha_3	5	友人・締めくくり後 3本目 _bond_after 未読	bond_after_ageha_3
+ageha	bond_after_ageha_4	5	友人・締めくくり後 4本目 _bond_after 未読	bond_after_ageha_4
+ageha	bond_after_ageha_5	5	友人・締めくくり後 5本目 _bond_after 未読	bond_after_ageha_5
+ageha	bond_after_ageha_short_a	5	友人・後日談消化後の巡回	bond_after_ageha_short_a
+ageha	bond_after_ageha_short_b	5	友人・後日談消化後の巡回	bond_after_ageha_short_b
+ageha	bond_after_ageha_short_c	5	友人・後日談消化後の巡回	bond_after_ageha_short_c
+ageha	bond_after_ageha_short_d	5	友人・後日談消化後の巡回	bond_after_ageha_short_d
+mashiro	bond_after_mashiro_1	5	友人・締めくくり後 1本目 _bond_after 未読・贈り物必須	bond_after_mashiro_1
+mashiro	bond_after_mashiro_2	5	友人・締めくくり後 2本目 _bond_after 未読	bond_after_mashiro_2
+mashiro	bond_after_mashiro_3	5	友人・締めくくり後 3本目 _bond_after 未読	bond_after_mashiro_3
+mashiro	bond_after_mashiro_4	5	友人・締めくくり後 4本目 _bond_after 未読	bond_after_mashiro_4
+mashiro	bond_after_mashiro_5	5	友人・締めくくり後 5本目 _bond_after 未読	bond_after_mashiro_5
+mashiro	bond_after_mashiro_short_a	5	友人・後日談消化後の巡回	bond_after_mashiro_short_a
+mashiro	bond_after_mashiro_short_b	5	友人・後日談消化後の巡回	bond_after_mashiro_short_b
+mashiro	bond_after_mashiro_short_c	5	友人・後日談消化後の巡回	bond_after_mashiro_short_c
+mashiro	bond_after_mashiro_short_d	5	友人・後日談消化後の巡回	bond_after_mashiro_short_d
+ayatori	bond_after_ayatori_1	5	友人・締めくくり後 1本目 _bond_after 未読・贈り物必須	bond_after_ayatori_1
+ayatori	bond_after_ayatori_2	5	友人・締めくくり後 2本目 _bond_after 未読	bond_after_ayatori_2
+ayatori	bond_after_ayatori_3	5	友人・締めくくり後 3本目 _bond_after 未読	bond_after_ayatori_3
+ayatori	bond_after_ayatori_4	5	友人・締めくくり後 4本目 _bond_after 未読	bond_after_ayatori_4
+ayatori	bond_after_ayatori_5	5	友人・締めくくり後 5本目 _bond_after 未読	bond_after_ayatori_5
+ayatori	bond_after_ayatori_short_a	5	友人・後日談消化後の巡回	bond_after_ayatori_short_a
+ayatori	bond_after_ayatori_short_b	5	友人・後日談消化後の巡回	bond_after_ayatori_short_b
+ayatori	bond_after_ayatori_short_c	5	友人・後日談消化後の巡回	bond_after_ayatori_short_c
+ayatori	bond_after_ayatori_short_d	5	友人・後日談消化後の巡回	bond_after_ayatori_short_d
+steve	bond_after_steve_1	5	友人・締めくくり後 1本目 _bond_after 未読・贈り物必須	bond_after_steve_1
+steve	bond_after_steve_2	5	友人・締めくくり後 2本目 _bond_after 未読	bond_after_steve_2
+steve	bond_after_steve_3	5	友人・締めくくり後 3本目 _bond_after 未読	bond_after_steve_3
+steve	bond_after_steve_4	5	友人・締めくくり後 4本目 _bond_after 未読	bond_after_steve_4
+steve	bond_after_steve_5	5	友人・締めくくり後 5本目 _bond_after 未読	bond_after_steve_5
+steve	bond_after_steve_short_a	5	友人・後日談消化後の巡回	bond_after_steve_short_a
+steve	bond_after_steve_short_b	5	友人・後日談消化後の巡回	bond_after_steve_short_b
+steve	bond_after_steve_short_c	5	友人・後日談消化後の巡回	bond_after_steve_short_c
+steve	bond_after_steve_short_d	5	友人・後日談消化後の巡回	bond_after_steve_short_d
+volk	bond_after_volk_1	5	友人・締めくくり後 1本目 _bond_after 未読・贈り物必須	bond_after_volk_1
+volk	bond_after_volk_2	5	友人・締めくくり後 2本目 _bond_after 未読	bond_after_volk_2
+volk	bond_after_volk_3	5	友人・締めくくり後 3本目 _bond_after 未読	bond_after_volk_3
+volk	bond_after_volk_4	5	友人・締めくくり後 4本目 _bond_after 未読	bond_after_volk_4
+volk	bond_after_volk_5	5	友人・締めくくり後 5本目 _bond_after 未読	bond_after_volk_5
+volk	bond_after_volk_short_a	5	友人・後日談消化後の巡回	bond_after_volk_short_a
+volk	bond_after_volk_short_b	5	友人・後日談消化後の巡回	bond_after_volk_short_b
+volk	bond_after_volk_short_c	5	友人・後日談消化後の巡回	bond_after_volk_short_c
+volk	bond_after_volk_short_d	5	友人・後日談消化後の巡回	bond_after_volk_short_d
+master_hookah	bond_after_master_hookah_1	5	友人・締めくくり後 1本目 _bond_after 未読・贈り物必須	bond_after_master_hookah_1
+master_hookah	bond_after_master_hookah_2	5	友人・締めくくり後 2本目 _bond_after 未読	bond_after_master_hookah_2
+master_hookah	bond_after_master_hookah_3	5	友人・締めくくり後 3本目 _bond_after 未読	bond_after_master_hookah_3
+master_hookah	bond_after_master_hookah_4	5	友人・締めくくり後 4本目 _bond_after 未読	bond_after_master_hookah_4
+master_hookah	bond_after_master_hookah_5	5	友人・締めくくり後 5本目 _bond_after 未読	bond_after_master_hookah_5
+master_hookah	bond_after_master_hookah_short_a	5	友人・後日談消化後の巡回	bond_after_master_hookah_short_a
+master_hookah	bond_after_master_hookah_short_b	5	友人・後日談消化後の巡回	bond_after_master_hookah_short_b
+master_hookah	bond_after_master_hookah_short_c	5	友人・後日談消化後の巡回	bond_after_master_hookah_short_c
+master_hookah	bond_after_master_hookah_short_d	5	友人・後日談消化後の巡回	bond_after_master_hookah_short_d
+noor	bond_after_noor_1	5	友人・締めくくり後 1本目 _bond_after 未読・贈り物必須	bond_after_noor_1
+noor	bond_after_noor_2	5	友人・締めくくり後 2本目 _bond_after 未読	bond_after_noor_2
+noor	bond_after_noor_3	5	友人・締めくくり後 3本目 _bond_after 未読	bond_after_noor_3
+noor	bond_after_noor_4	5	友人・締めくくり後 4本目 _bond_after 未読	bond_after_noor_4
+noor	bond_after_noor_5	5	友人・締めくくり後 5本目 _bond_after 未読	bond_after_noor_5
+noor	bond_after_noor_short_a	5	友人・後日談消化後の巡回	bond_after_noor_short_a
+noor	bond_after_noor_short_b	5	友人・後日談消化後の巡回	bond_after_noor_short_b
+noor	bond_after_noor_short_c	5	友人・後日談消化後の巡回	bond_after_noor_short_c
+noor	bond_after_noor_short_d	5	友人・後日談消化後の巡回	bond_after_noor_short_d
+da_silva	bond_after_da_silva_1	5	友人・締めくくり後 1本目 _bond_after 未読・贈り物必須	bond_after_da_silva_1
+da_silva	bond_after_da_silva_2	5	友人・締めくくり後 2本目 _bond_after 未読	bond_after_da_silva_2
+da_silva	bond_after_da_silva_3	5	友人・締めくくり後 3本目 _bond_after 未読	bond_after_da_silva_3
+da_silva	bond_after_da_silva_4	5	友人・締めくくり後 4本目 _bond_after 未読	bond_after_da_silva_4
+da_silva	bond_after_da_silva_5	5	友人・締めくくり後 5本目 _bond_after 未読	bond_after_da_silva_5
+da_silva	bond_after_da_silva_short_a	5	友人・後日談消化後の巡回	bond_after_da_silva_short_a
+da_silva	bond_after_da_silva_short_b	5	友人・後日談消化後の巡回	bond_after_da_silva_short_b
+da_silva	bond_after_da_silva_short_c	5	友人・後日談消化後の巡回	bond_after_da_silva_short_c
+da_silva	bond_after_da_silva_short_d	5	友人・後日談消化後の巡回	bond_after_da_silva_short_d
+sheikh	bond_after_sheikh_1	5	友人・締めくくり後 1本目 _bond_after 未読・贈り物必須	bond_after_sheikh_1
+sheikh	bond_after_sheikh_2	5	友人・締めくくり後 2本目 _bond_after 未読	bond_after_sheikh_2
+sheikh	bond_after_sheikh_3	5	友人・締めくくり後 3本目 _bond_after 未読	bond_after_sheikh_3
+sheikh	bond_after_sheikh_4	5	友人・締めくくり後 4本目 _bond_after 未読	bond_after_sheikh_4
+sheikh	bond_after_sheikh_5	5	友人・締めくくり後 5本目 _bond_after 未読	bond_after_sheikh_5
+sheikh	bond_after_sheikh_short_a	5	友人・後日談消化後の巡回	bond_after_sheikh_short_a
+sheikh	bond_after_sheikh_short_b	5	友人・後日談消化後の巡回	bond_after_sheikh_short_b
+sheikh	bond_after_sheikh_short_c	5	友人・後日談消化後の巡回	bond_after_sheikh_short_c
+sheikh	bond_after_sheikh_short_d	5	友人・後日談消化後の巡回	bond_after_sheikh_short_d

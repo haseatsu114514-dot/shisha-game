@@ -84,22 +84,10 @@ await suite("issue439", async (check) => {
         I.run = (await import("./js/daily/calendar.js")).runDaily({ nightEvents: {}, onQuit() {} });
       });
       const press = selector => options.hasTouch ? page.locator(selector).tap() : page.locator(selector).click();
-      await press('[data-test="pin-kannon"]');
-      await press('[data-test="map-go"]');
+      await page.locator('[data-test="pin-choizap"]').waitFor();
+      assert.equal(await page.locator('[data-test="pin-kannon"]').count(), 0);
+      assert.deepEqual(await page.evaluate(() => I.facilityState()), await page.evaluate(() => I.beforeFacility));
       const board = await page.evaluate(async () => (await import("./js/core/growth-mode.js")).growthEnabled());
-      if (board) {
-        await page.locator('[data-test="kannon-visit"]').waitFor();
-        assert.deepEqual(await page.locator("#modal.show .modal-actions button").allTextContents(), ["境内の小話を読む", "戻る"]);
-        assert.equal(await page.locator('[data-test="kannon-reflect"],[data-test="growth-board"]').count(), 0);
-        await press('[data-test="kannon-back"]');
-        await page.locator("#screen .map:not(.done)").waitFor();
-        assert.deepEqual(await page.evaluate(() => I.facilityState()), await page.evaluate(() => I.beforeFacility));
-      } else {
-        await page.waitForFunction(() => I.core.state.slot === 1 && !!document.querySelector("#screen .map:not(.done)"));
-        const legacy = await page.evaluate(() => I.facilityState());
-        assert.equal(legacy.guts, 12);
-        assert.equal(legacy.count, 0);
-      }
       const first = await page.evaluate(() => I.facilityState());
       await press('[data-test="pin-choizap"]');
       await press('[data-test="map-go"]');
@@ -135,17 +123,17 @@ await suite("issue439", async (check) => {
 
   await check("slow-map-preview", async (page) => {
     await setup(page);
-    await page.route("**/backgrounds/bg_kannon*.webp", async route => { await new Promise(resolve => setTimeout(resolve, 1200)); await route.continue(); });
+    await page.route("**/backgrounds/bg_choizap*.webp", async route => { await new Promise(resolve => setTimeout(resolve, 1200)); await route.continue(); });
     await page.evaluate(async () => {
-      I.core.state.met.adam = true; I.core.state.flags._spot_guide_adam = true;
+      I.core.state.met.minto = true; I.core.state.flags._spot_guide_minto = true;
       I.map = (await import("./js/daily/map.js")).chooseSpot();
     });
-    await page.locator('[data-test="pin-kannon"]').click();
+    await page.locator('[data-test="pin-choizap"]').click();
     // #2761 で詳細パネルは写真とスポット名だけになり、読み込み中の案内は画面の文字ではなく読み上げのラベルになった。
     assert.match(await page.locator(".mi-preview.loading").getAttribute("aria-label"), /写真を読み込んでいます/);
     assert.equal(await page.locator(".mi-preview").innerText(), "", "The panel shows only the photo and the spot name");
     await page.locator(".mi-preview:not(.loading)").waitFor();
-    assert.match(await page.locator(".mi-preview").evaluate(node => getComputedStyle(node).backgroundImage), /bg_kannon/);
+    assert.match(await page.locator(".mi-preview").evaluate(node => getComputedStyle(node).backgroundImage), /bg_choizap/);
   });
 
   await check("flashback-and-return", async page => {

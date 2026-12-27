@@ -1,5 +1,6 @@
 // #6148 二つの席と、いま作っている一台だけをプロセス内で預かる。攻略のセーブは読まない。
 import { randomBytes, randomInt } from "node:crypto";
+import { CRAFT_GRADES } from "../../remake/js/craft/rank-hud.js";
 import { MAX_TAPS, STAMP_WINDOW, validStamp } from "../../remake/js/versus/stamps.js";
 import { RIVALS } from "../../remake/js/versus/rules.js";
 import { drawSeat, withSeat } from "../../remake/js/versus/duel-panel.js";
@@ -32,7 +33,7 @@ function seat({ name, character }, now) {
 }
 
 function resetSeat(p) {
-  Object.assign(p, { stamp: null, ready: false, rematch: false, step: null, entry: null });
+  Object.assign(p, { stamp: null, ready: false, rematch: false, step: null, grade: null, entry: null });
 }
 function reset(room, rival, now) {
   room.rival = rival;
@@ -73,6 +74,7 @@ function snapshot(room, side, now) {
     ...(room.series && { series: room.series }),
     players: players.map(p => p && ({
       name: p.name, character: p.character, ready: p.ready, step: p.step,
+      ...(phase === "playing" && !p.entry && now - p.last < ONLINE && p.grade && { grade: p.grade }),
       submitted: !!p.entry, rematch: p.rematch, online: now - p.last < ONLINE,
     })),
     ...(result && { result, entries: players.map(p => p.entry) }),
@@ -129,6 +131,8 @@ export function createRooms() {
       check(Number.isSafeInteger(data.round) && data.round > 0 && data.round <= room.round);
       if (data.round < room.round) return snapshot(room, side, now);
     }
+    // 離席や再読み込みからの復帰後、最初の工程通知までは前の評価を出さない。
+    if (now - self.last >= ONLINE || (action === "state" && data.resume === true)) self.grade = null;
     if (action === "leave") {
       rooms.delete(code);
       return { ok: true };
@@ -144,8 +148,12 @@ export function createRooms() {
       check(room.start !== null && now >= room.start, 409, "phase");
       if (action === "step") {
         const index = STEPS.indexOf(data.step);
-        check(index !== -1);
-        if (!self.entry && index > STEPS.indexOf(self.step)) self.step = data.step;
+        check(index !== -1 && (data.grade === undefined || CRAFT_GRADES.includes(data.grade)));
+        // 工程は戻さない。同じ工程でのランクの上昇・下降はどちらも表示する。
+        if (!self.entry && index >= STEPS.indexOf(self.step)) {
+          self.step = data.step;
+          self.grade = data.grade ?? null;
+        }
       } else if (!self.entry) {
         check(isDuelEntry(data.entry));
         if (players[1 - side].entry) {

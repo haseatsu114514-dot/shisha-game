@@ -1,4 +1,6 @@
+import { installStandaloneRotateGuard } from "../../js/core/rotate-guard.js";
 import { GENRES, portraitTools, meterHtml } from "../../js/looks/vertical/craft/art.js";
+installStandaloneRotateGuard();
 // 縦画面C案「煙の舞台」の試作（2026-11-27・#4134・要望台帳 VPL03〜）。
 // 第1章の場面（橙須の地図→入店→会話→返事／tonari の2人会話／シーシャ作り3工程）で、配置と動きを確かめる。
 // 方針: その場面で要るものだけを出す。説明は文字より、顔・絵記号・光で伝える（VPL12・VPL13）。

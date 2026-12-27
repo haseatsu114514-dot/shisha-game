@@ -1,3 +1,4 @@
+import { isInterrupted, watchGameVisibility } from "../core/rotate-guard.js";
 // 水煙VSの会話の画面。台本は script.js、その回のゲストの掛け合いは guests.js。
 import { bgUrl, faceFrame, faceIconUrl, realName, portraitInfo, preload } from "../core/data.js";
 import { el } from "../core/util.js";
@@ -362,7 +363,7 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
   }
   function schedule() {
     clearTimeout(timer);
-    if (!pace || next.hidden || !dialog.open || document.hidden || frame.root.querySelector("dialog[open]")) return;
+    if (!pace || next.hidden || !dialog.open || isInterrupted() || frame.root.querySelector("dialog[open]")) return;
     timer = setTimeout(render, pace === FAST ? FAST_MS : (1050 + length * 40) * [1.5, 1, .6][speed.auto]);
   }
   function complete() {
@@ -461,11 +462,11 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
   };
   if (!ready) await loadVnFonts().catch(() => {});
   document.body.append(dialog);
+  const stopWatching = watchGameVisibility(schedule);
   try {
     await new Promise(resolve => {
       dialog.onclose = resolve;
       dialog.showModal();
-      document.addEventListener("visibilitychange", schedule);
       if (!dusk) return render();
       frame.root.inert = true;
       dusk.focus({ preventScroll: true });
@@ -474,7 +475,7 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
   } finally {
     clearTimeout(timer);
     cancelAnimationFrame(typing);
-    document.removeEventListener("visibilitychange", schedule);
+    stopWatching();
     if (still) still.removeEventListener("load", reveal);
     dialog.remove();
   }

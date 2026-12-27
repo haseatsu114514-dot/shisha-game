@@ -9,10 +9,9 @@ import { createChapterCard } from "../core/chapter-card.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { createChapterMenu } from "../core/chapter-menu.js";
 import { chapterGrowthNight } from "../core/chapter-growth.js";
-import { awardChapterClearExp, awardFinalPreparationExp, awardTournamentExp, awardSceneExp, presentNight, reflectAtSpot, consultLessons } from "../core/growth.js";
+import { awardChapterClearExp, awardFinalPreparationExp, awardTournamentExp, awardSceneExp, presentNight, consultLessons } from "../core/growth.js";
 import { gainBattleMastery } from "../core/flavor-mastery.js";
 import { notifyMastery } from "../core/mastery-notice.js";
-import { canReflect } from "../daily/reflection.js";
 import { loverMilestonesDue, prepareLoverMilestones, readLoverMilestone } from "./lover-entry.js";
 import { state, save } from "../core/state.js";
 import { layers, showScreen, setBg, enterScene, chapterTitle, modal, withSceneLoading, toast } from "../core/ui.js";
@@ -891,7 +890,6 @@ function renderComplete(owner) {
       return showResult(owner);
     }));
   }
-  actions.push(...reflectionActions(owner)); // 時間を使わない参拝はスタッフロールの前後どちらでも出す
   card(owner, "complete", "第五章・完", "SHISHA-9000 の勝負は終わった。店の明かりが、いつもの夜に戻っていく。", actions,
     `ここまでが、この物語の終わりです。${nextCycle ? `タイトルの「つづきから」で「クリア後のデータ」を選ぶと、${nextCycle}周目をはじめられます。` : ""}`, "",
     // 他の章と同じ比較。淡い面が第5章のはじめ、明るい面がいま。
@@ -899,13 +897,6 @@ function renderComplete(owner) {
       chapterGrowthChart(state, 300),
       el("p", { text: "この章で伸びたもの ── 淡い面が章のはじめ、明るい面がいまの自分。" }),
     ])]);
-}
-
-function reflectionActions(owner) {
-  return canReflect() ? [button(owner, "観音堂に参拝する（時間は進まない）", "reflect", async () => {
-    await reflectAtSpot("kannon");
-    if (current(owner)) await renderStage(owner);
-  })] : [];
 }
 
 function renderError(owner, error) {

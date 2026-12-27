@@ -57,8 +57,8 @@ const otherLeaves = ["biscuit", "biscuit", "pistachio", "mountain_mist"];
 const tokyoTen = [S, B, C, C, B, "flare_amaburst", ...otherLeaves]; // 東京のB賞は3口。6枚目はA賞の紅炎
 
 // S賞の初回特典。通常の本店・柚ヶ谷は案内なし。限定台は3種で1つの特典を共有する。
-const half = { id: "sugoi_ramune", name: "すごいラムネ", effect: "最大体力の半分ぶん回復" };
-const full = { id: "totemo_sugoi_ramune", name: "とてもすごいラムネ", effect: "体力を全回復" };
+const ramune = { id: "sugoi_ramune", name: "すごいラムネ", effect: "体力が少し回復" };
+const bigRamune = { id: "totemo_sugoi_ramune", name: "とてもすごいラムネ", effect: "体力が回復" };
 async function checkRamune(reward, item) {
   const note = await reward.innerText();
   assert(note.includes(item.name), note);
@@ -466,9 +466,9 @@ await suite("kuji-gacha", async check => {
     for (const [chapter, branch, grade, stands, bonus] of [
       [1, "home", "g1000", ["home_rig_pro"], null],
       [2, "widehanga", "g3000", ["stand_stainless"], null],
-      [3, "tokyo", "g5000", [S], half],
-      [4, "dubai", "g10000", ["stand_custom"], half],
-      [5, "home", "g20000", ["stand_custom_melty", "stand_custom_tosu", "stand_custom_engraved"], full],
+      [3, "tokyo", "g5000", [S], ramune],
+      [4, "dubai", "g10000", ["stand_custom"], ramune],
+      [5, "home", "g20000", ["stand_custom_melty", "stand_custom_tosu", "stand_custom_engraved"], bigRamune],
     ]) {
       await page.evaluate(([chapter, branch]) => {
         G.core.state.chapter = chapter;
@@ -513,7 +513,7 @@ await suite("kuji-gacha", async check => {
     });
     await tap(page, "sheet-shop-tab-kuji");
     await page.locator('[data-test="sheet-kuji-g5000"]').waitFor();
-    await checkFirstS(page, "g5000", half);
+    await checkFirstS(page, "g5000", ramune);
     await stack(page, "g5000", [S, C]);
     const { size, lastId, lastSkin } = await page.evaluate(async () => {
       // 残り2玉を金→白にし、必ず月食予告とS・ラストワンの両方の大札を通る。
@@ -544,7 +544,7 @@ await suite("kuji-gacha", async check => {
       const win = page.locator(`.kj-showcase[data-rank="${rank}"] .kuji-card.rank-${rank}`);
       await win.waitFor({ timeout: 16000 });
       const reward = win.locator(".kuji-first-s");
-      if (rank === "S") await checkRamune(reward, half);
+      if (rank === "S") await checkRamune(reward, ramune);
       else assert.equal(await reward.count(), 0);
       await win.locator(".kuji-close").tap();
     }

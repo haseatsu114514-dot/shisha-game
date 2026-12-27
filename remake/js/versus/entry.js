@@ -1,4 +1,5 @@
 // タイトルと選択画面は、作業台や会話のデータが届く前から操作できる。
+import { installRotateGuard, isInterrupted, watchGameVisibility } from "../core/rotate-guard.js";
 import { createPlayTimer, formatPlayTime } from "./timer.js";
 import { createEarlyAudioUnlock } from "./audio-prime.js";
 import { installPressFeel } from "../looks/vertical/press-feel.js";
@@ -10,9 +11,10 @@ import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { judgesButton } from "./judges-button.js";
 import { castArt } from "./cast.js";
 import { FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, level, levelGain,
-  nextOpponent, completeMatch, lossCount, assistLevel, SSS_SCORE } from "./rules.js";
+  nextOpponent, completeMatch, lossCount, SSS_SCORE } from "./rules.js";
 import { VS_OFFICIAL_X_URL } from "./links.js";
 
+installRotateGuard();
 const root = document.getElementById("versus");
 let progress = loadProgress();
 const timer = createPlayTimer(() => progress);
@@ -123,7 +125,7 @@ if (officialX) officialX.href = VS_OFFICIAL_X_URL;
 let invite = /^#room=([a-z0-9]{6})$/i.exec(location.hash)?.[1];
 const friends = !!invite || new URLSearchParams(location.search).get("friends") === "1";
 const free = el("button.sv-free", { type: "button", dataset: invite ? { invite: "1" } : {} }, [
-  el("i", { "aria-hidden": "true", text: "VS" }), el("span", invite ? "招待を開く" : "対戦モード"),
+  el("i", { "aria-hidden": friends ? "true" : null, text: friends ? "VS" : "CPU" }), el("span", invite ? "招待を開く" : "対戦モード"),
 ]);
 title.after(free);
 free.onclick = async () => {
@@ -161,9 +163,10 @@ function resumeLabel() {
   const clear = progress.defeated.includes(FINAL.id);
   const interrupted = progress.challenger && nextOpponent(progress);
   const resume = interrupted || progress.xp || progress.elapsedMs;
-  const label = clear ? "記念カードを見る" : resume ? "つづきから" : "TAP TO START";
+  const label = clear ? "記念カードを見る" : resume ? "つづきから" : "店主に挑戦";
   const start = title.querySelector(".sv-start");
   start.textContent = label;
+  if (!clear && !resume) start.append(el("small", "解説付き"));
   if (!clear && resume) {
     const name = interrupted?.id === FINAL.id ? "博士" : interrupted?.name;
     const note = name ? name + "戦の前" : progress.xp ? "撃破 " + progress.defeated.length + " / " + RIVALS.length : "相手選び";
@@ -364,7 +367,7 @@ function choose(fresh = false) {
     showJudge(0);
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
       chatterTimer = setInterval(() => {
-        if (!document.hidden && !judgePanel.contains(document.activeElement)) showJudge(seat + 1);
+        if (!isInterrupted() && !judgePanel.contains(document.activeElement)) showJudge(seat + 1);
       }, 4500);
     }
     // 商品名だけでは味が分からない葉は、味のほうを添える。
@@ -640,12 +643,11 @@ function result(rival, match, prev, saved, game, still) {
   const { won } = match;
   const lv = level(progress.xp);
   const up = level(prev) < lv;
-  const help = !won && assistLevel(progress);
   const winner = won ? "hajime" : rival.id;
   const clear = won && rival.id === FINAL.id;
   // 最後の結果だけ、ボタンの下の線が尽きたらエンディングへ。見返した直後は改めて8秒取る。
   const bar = clear && el("i.sv-bonus-time", { "aria-hidden": "true" });
-  let countdown;
+  let countdown, stopWatching;
   function reviewing(open) {
     if (!clear) return;
     countdown?.cancel();
@@ -654,17 +656,17 @@ function result(rival, match, prev, saved, game, still) {
     countdown = bar.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }],
       { duration: 8000, fill: "forwards" });
     countdown.onfinish = event => {
-      if (event.target === countdown && screen.isConnected && !screen.inert && !document.hidden) proceed();
+      if (event.target === countdown && screen.isConnected && !screen.inert && !isInterrupted()) proceed();
     };
-    if (document.hidden) countdown.pause();
+    if (isInterrupted()) countdown.pause();
   }
   function visibility() {
     if (!countdown) return;
-    if (document.hidden) countdown.pause();
+    if (isInterrupted()) countdown.pause();
     else if (countdown.playState === "paused") countdown.play();
   }
   function proceed() {
-    document.removeEventListener("visibilitychange", visibility);
+    stopWatching?.();
     countdown?.cancel();
     choose(clear);
   }
@@ -706,7 +708,6 @@ function result(rival, match, prev, saved, game, still) {
       el("small", up ? levelGain(progress.xp) : lv === 9 ? "はじめのレベルは最大だ" : "レベルアップまで、経験値あと" + (100 - progress.xp % 100)),
     ]),
     !won && (match.failed ? retryGuide(match.failed, advice) : rematchNote(rival, voice, game, advice)),
-    help && el("p.sv-help", [el("b", "再挑戦"), "針が", help === 2 ? "ぐっと" : "少し", "遅く、炭も取りやすい"]),
     won && el("p.sv-tip", advice),
     !saved && el("small.sv-save-warning", { role: "alert", text: "この端末では進行を保存できません" }),
     el("footer", won ? [action(clear ? "エンディングへ" : "次の相手へ", proceed)] :
@@ -762,7 +763,7 @@ function result(rival, match, prev, saved, game, still) {
   if (clear) {
     next.append(bar);
     reviewing(false);
-    document.addEventListener("visibilitychange", visibility);
+    stopWatching = watchGameVisibility(visibility);
     // 撃破の表示後、おまけに進むまでの間に予告の依存も読んでおく。
     pendingTrailer = loadTrailer();
   }

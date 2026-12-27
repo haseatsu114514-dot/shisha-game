@@ -1,12 +1,5 @@
 import { el } from "../core/util.js";
-import { drawLabel } from "./draw-feel.js";
-
-// 棒の左端は軽い、右端は重い。中央の1/3が「普通」の範囲。
-function position(value) {
-  const distance = Math.min(4, Math.abs(value));
-  const offset = distance <= .5 ? distance / .5 / 6 : 1 / 6 + (distance - .5) / 3.5 / 3;
-  return `${50 + 100 * Math.sign(value) * offset}%`;
-}
+import { drawLabel, drawPosition } from "../core/judge-preferences.js";
 
 export function createDrawGauge() {
   return el("span.draw-feel-gauge", { hidden: true, role: "img" }, [
@@ -33,6 +26,6 @@ export function updateDrawGauge(gauge, current, forecast = null) {
   const change = next && now && forecast !== current && predicted === feel
     ? (forecast < current ? "（さらに軽く）" : "（さらに重く）") : "";
   gauge.setAttribute("aria-label", `現在の吸い感　${now ? feel : "未設定"}${predicted ? "。完成予想　" + predicted + change : ""}`);
-  if (now) gauge.style.setProperty("--draw-now", position(current));
-  if (next) gauge.style.setProperty("--draw-next", position(forecast));
+  if (now) gauge.style.setProperty("--draw-now", drawPosition(current));
+  if (next) gauge.style.setProperty("--draw-next", drawPosition(forecast));
 }

@@ -73,11 +73,11 @@ await suite("tournament-rules", async check => {
     assert.match(rules.secondBefore, /ゲスト審査員は大会当日発表/);
     assert.doesNotMatch(rules.secondBefore, /サメちゃん/);
     for (const sheet of [rules.second, rules.legacySecond]) assert.doesNotMatch(sheet, /ゲスト審査員は大会当日発表/);
-    // 出来の見方は全員同じで、審査員の違いは吸い感と味の好みだけ（VSF48）。人ごとの重み・加点は書かない。
+    // 技術・吸い感・味の比重は審査員ごとに違い、吸い感は同じ区間でも目印に近いほど高い（#6292）。名指しの加点は書かない。
     for (const [name, sheet] of Object.entries(rules)) {
-      if (["legacyJudging", "legacyFourth"].includes(name)) { assert.doesNotMatch(sheet, /好みに合う台/, name); continue; }
-      assert.match(sheet, /出来の見方は全員同じ。吸い感と味が好みに合う台ほど、その審査員の評価が上がり/, name);
-      assert.doesNotMatch(sheet, /重み|香りも見る|(?:あげは|神崎竜二|クラウド)に\d点/, name);
+      if (["legacyJudging", "legacyFourth"].includes(name)) { assert.doesNotMatch(sheet, /比重は審査員ごとに違う|目印に近いほど/, name); continue; }
+      assert.match(sheet, /技術・吸い感・味の比重は審査員ごとに違う。吸い感は同じ「軽い」でも目印に近いほど高評価.*味は好きな葉の割合が多いほど上がり、苦手な味で下がる/, name);
+      assert.doesNotMatch(sheet, /出来の見方は全員同じ|重み|香りも見る|(?:あげは|神崎竜二|クラウド)に\d点/, name);
     }
     assert.match(rules.third, /試喫順.*水を挟まず洞吹の直後.*エミルなら2点、上園なら1点下がり、博士なら2点上がる.*千翠は毎回飲む.*審査員4人が各10点/);
     assert.match(rules.legacyThird, /エミルなら2点下がり、博士なら2点上がる.*審査員3人が各10点/);
