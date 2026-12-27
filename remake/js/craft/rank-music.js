@@ -124,7 +124,7 @@ export function createRankMusic() {
     syncBand = null;
   return {
     // 休止・無音時はゲーム時計に任せる。ランクが変わっても拍の原点は共通。
-    beatDelay() { return phase?.() ?? 0; },
+    beatDelay() { return phase?.() ?? null; },
     setGrade(grade) {
       const next = grade === "SS" || grade === "SSS" ? 2 : grade === "A" || grade === "S" ? 1 : 0;
       if (next === target) return;
@@ -153,7 +153,7 @@ export function createRankMusic() {
           let rank = target;
           const origin = ctx.currentTime + 0.04;
           phase = () => {
-            if (ctx.state !== "running") return 0;
+            if (ctx.state !== "running") return null;
             const position = (ctx.currentTime - origin) * rate / beat;
             return (Math.ceil(position) - position) * beat / rate;
           };

@@ -66,7 +66,7 @@ async function harness({ manual = false, paused = true, craft = {}, lessons = []
     '../core/audio.js': { SE: new Proxy({ steamFire: (kind, accent = true) => metrics.firing.push({ kind, accent, now }) }, { get: (sounds, key) => sounds[key] || noop }) },
     '../core/stats.js': { tier01: () => 0, step: () => 1 },
     '../core/stat-step-tables.js': { REFRESH_RADII: [refreshRadius], REFRESH_LABELS: ['小さな範囲'], refreshRestoresMental: () => false },
-    './session.js': { craftBeatDelay: () => 0, benchRoot: () => activeRoot, stepPanel: (_step, _title, hint) => { metrics.hint = hint; return panel; }, waitBenchReady: () => ready.promise,
+    './session.js': { craftBeatDelay: () => null, benchRoot: () => activeRoot, stepPanel: (_step, _title, hint) => { metrics.hint = hint; return panel; }, waitBenchReady: () => ready.promise,
       explainTutorialStep: () => help.promise, refreshBench: noop, reactAudience: noop, setPlayerMental: (_cs, level) => metrics.mental.push(level),
       setBenchTemperature: noop, setBenchRankProgress: (_cs, live) => metrics.rank.push(live), scoreStep: () => metrics.score++ },
     './attack-training.js': { hasAttackTraining: () => false, ATTACK_LOCK_REASON: 'locked' },

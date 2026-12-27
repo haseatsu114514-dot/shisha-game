@@ -244,6 +244,10 @@ export async function runSteamDodge(cs) {
   const bullets = [], keysDown = new Set();
   const transients = [];
   const flights = new Set();
+  // VSの丸・星・結晶は2D移動に揃え、独立した合成レイヤーを弾ごとに作らない。
+  const bulletTransform = duet
+    ? ({ x, y }) => `translate(${x}px, ${y}px)`
+    : ({ x, y }) => `translate3d(${x}px, ${y}px, 0)`;
   const pendingNodes = [];
   const reduceMotion = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   const bulletPool = new Map(), linePool = new Map(), fxPool = new Map(), bulletShapes = new Map(), flightNodePool = [];
@@ -696,7 +700,7 @@ export async function runSteamDodge(cs) {
     } else {
       if (chapterWaves) launchMotion(b, speed, center);
       if (path) { b.baseX = b.x; b.baseY = b.y; }
-      node.style.transform = `translate3d(${b.x}px, ${b.y}px, 0)`;
+      node.style.transform = bulletTransform(b);
       pendingNodes.push(node);
     }
     bullets.push(b);
@@ -914,7 +918,10 @@ export async function runSteamDodge(cs) {
           } else {
             if (lead) phrase++;
             currentPattern = plan;
-            const due = duet ? time + 2 * beat + craftBeatDelay(cs) : nextWave + warn;
+            // BGM未再生時はゲーム時計の2.5拍。発射周期が半拍ずつ縮むのを防ぐ。
+            const delay = duet ? craftBeatDelay(cs) : null;
+            const due = !duet ? nextWave + warn
+              : delay == null ? nextWave + 2.5 * beat : time + 2 * beat + delay;
             warning = { ...plan, showGap: !!duet, shots: chapterWaves ? groupWaveShots(shots) : shots, launched: 0, due };
             box.dataset.wave = warning.kind;
             if (duet || warning.line === "laser") SE.steamFire("charge");
@@ -957,7 +964,7 @@ export async function runSteamDodge(cs) {
             if (flight.mounted) flight.node.remove();
             flight.detached = true;
           } else {
-            flight.node.style.transform = `translate3d(${flight.x}px,${flight.y}px,0)`;
+            flight.node.style.transform = bulletTransform(flight);
             if (!flight.mounted) { pendingNodes.push(flight.node); flight.mounted = true; }
           }
         }
@@ -992,7 +999,7 @@ export async function runSteamDodge(cs) {
             } else {
               b.x += dx; b.y += dy;
             }
-            if (dx || dy) b.node.style.transform = `translate3d(${b.x}px, ${b.y}px, 0)`;
+            if (dx || dy) b.node.style.transform = bulletTransform(b);
           }
           if (!inv && heartTouchesBullet(b, hx, hy, hitR)) {
             hits++; lastHit = time; inv = true;

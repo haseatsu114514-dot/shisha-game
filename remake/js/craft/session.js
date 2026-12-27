@@ -411,7 +411,7 @@ export async function waitBenchReady(cs, step = null, options = {}) {
   prefetchAfter(b, step);
 }
 export function craftBeatDelay(cs) {
-  return bench?.cs === cs ? bench.music?.beatDelay?.() ?? 0 : 0;
+  return bench?.cs === cs ? bench.music?.beatDelay?.() ?? null : null;
 }
 
 export function benchRoot(cs) {
