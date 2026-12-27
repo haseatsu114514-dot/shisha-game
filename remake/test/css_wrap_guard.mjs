@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const ALLOWED = [
+  { file: "remake/css/base.css", selector: "ph-w", reason: "core/phrase-wrap.js が、折ってよい所に <wbr> を入れた文字だけを包む（#6356）" },
   { file: "remake/css/vn.css", selector: ".vn-text", reason: "会話の本文は vn/text.js の autoWrap が改行を入れる" },
   { file: "remake/css/craft.css", selector: ".audience-note", reason: "審査員の一言は craft/audience.js が autoWrap で改行を入れる（シーシャ作りは保留中）" },
   { file: "remake/css/daily.css", selector: ".xfer-text", reason: "セーブの引っ越しの英数字の文字列。どこで折れてもよい" },

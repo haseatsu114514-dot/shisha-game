@@ -883,7 +883,7 @@
   font-weight: 700;
   line-height: 1.38;
   letter-spacing: 0;
-  text-wrap: pretty;
+  text-wrap: var(--tidy);
 }
 .sv-gift-help {
   display: flex;

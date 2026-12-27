@@ -39,12 +39,13 @@ assert.deepEqual(groupShopFlavors([]), []);
 assert.equal(shopText('AHのミント。アルファヘブン。アルファーヘブン。'), 'アルファーヘブンのミント。アルファーヘブン。アルファーヘブン。');
 assert.equal(shopProductName({name:'AH ミント'}), 'アルファーヘブン ミント');
 assert.equal(shopProductName({name:'AF ミント'}), 'アルファーヘブン ミント');
-assert.equal(shopProductName({short_name:'アルファヘブン ミント'}), 'アルファーヘブン ミント');
+assert.equal(shopProductName({name:'アルファヘブン ミント', short_name:'ミント'}), 'アルファーヘブン ミント');
 assert.equal(shopText('アルファーヘブン'), 'アルファーヘブン');
 assert.equal(shopProductName({name:'ドバジ バニラ'}), 'ドバジ バニラ');
-assert.equal(shopListName({name:'AF ミント'}), 'AH ミント');
-assert.equal(shopListName({name:'アルファーヘブン ミント'}), 'AH ミント');
-assert.equal(shopListName({name:'アフサール ライチ'}), 'AS ライチ');
-assert.equal(shopListName({name:'ドバジ バニラ'}), 'ドバジ バニラ');
+// 売り場の札はメーカー名なし（2026-12-27）。同じ味の葉が2つある時だけ、片方にメーカー名を残して見分ける。
+assert.equal(shopListName({name:'アルファーヘブン ミント', short_name:'ミント'}), 'ミント');
+const makers = /^(アルファーヘブン|アフサール|フォースフェクタ|ナイトサイド|ドバジ|フワリ|OP|ONE PAN|AH|AS|NS) /;
+assert.deepEqual(catalog.flavors.map(shopListName).filter(name => makers.test(name)).sort(), ['アフサール ストロベリー', 'ナイトサイド アールグレイ']);
+assert.equal(new Set(catalog.flavors.map(shopListName)).size, catalog.flavors.length, 'メーカー名を外しても同じ名前の葉は無い');
 assert.equal(JSON.stringify(catalog), before, 'all ID/maker/price/performance fields unchanged');
 console.log(JSON.stringify({status:'PASS', checks:['all/fruit/sweet grouping','maker and product stability','original references','display labels','catalog unchanged','production syntax'], results}, null, 2));

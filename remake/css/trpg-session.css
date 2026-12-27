@@ -532,7 +532,7 @@
 #stage .trpg-next-story strong { color: #ffdc9a; font-size: 26px; letter-spacing: .05em; }
 #stage .trpg-next-story strong::before { content: "◆"; margin-right: 12px; font-size: .72em; }
 #stage .trpg-next-story small { color: #f4daf1; font-size: 24px; }
-#stage .trpg-next-story span { grid-column: 1 / -1; text-wrap: pretty; }
+#stage .trpg-next-story span { grid-column: 1 / -1; text-wrap: var(--tidy); }
 #stage .trpg-root.trpg-cinematic .trpg-ending .trpg-ending-heat { flex-wrap: wrap; gap: 6px 14px; white-space: nowrap; }
 #stage .trpg-root.trpg-cinematic .trpg-ending .trpg-ending-finale { margin-left: 0; }
 #stage .trpg-root.trpg-cinematic .trpg-ending .trpg-ending-club :is(b, i) { text-shadow: none; }

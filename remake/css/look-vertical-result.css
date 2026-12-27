@@ -159,7 +159,7 @@
 
 #stage .vtr-review > .rt-next-tip {
   display: block; margin: 0 0 min(3.4cqw, 1.6cqh); padding: 0; border: 0; background: none; box-shadow: none;
-  color: #ffdb9f !important; font: 700 3.6cqw/1.45 var(--font); text-wrap: pretty;
+  color: #ffdb9f !important; font: 700 3.6cqw/1.45 var(--font); text-wrap: var(--tidy);
 }
 
 /* 最終順位タブ内の順位表（本編のノードをそのまま配置）。 */
@@ -215,7 +215,7 @@
 #stage .vtr-standings > .rt-good-point {
   display: block; margin: 0; padding: calc(.65 * var(--u)) calc(1 * var(--u));
   border: 1px solid #ffffff22; border-radius: calc(1 * var(--u)); background: #1e163288;
-  color: #f5eddf !important; font: 600 calc(1.32 * var(--u))/1.45 var(--font); text-wrap: pretty;
+  color: #f5eddf !important; font: 600 calc(1.32 * var(--u))/1.45 var(--font); text-wrap: var(--tidy);
 }
 
 /* 進行ボタン（金色の主ボタン）と下段の保存・審査員評リンク。 */

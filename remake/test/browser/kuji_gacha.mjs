@@ -337,13 +337,13 @@ await suite("kuji-gacha", async check => {
     const bundle = item("ピスタチオ菓子 3種セット");
     assert.match(await bundle.innerText(), /合計120g・¥4,080相当/);
     assert.match(await bundle.innerText(), /残り\s*1\/1/);
-    assert.match(await bundle.innerText(), /ピスタチオ・AH チョコレート・ドバジ ビスケット/);
+    assert.match(await bundle.innerText(), /ピスタチオ・チョコレート・ビスケット/);
     assert.equal(await item("3種セット").count(), 3);
     await tap(page, "sheet-kuji-catalog-C");
-    // 切替前のB賞セットの内訳にも「AH ライム」がある。C賞の明細に替わってから単品を確認する。
+    // 切替前のB賞セットの内訳にも「ライム」がある。C賞の明細に替わってから単品を確認する。
     await page.locator(".vt-sheet-pane .s-kuji-catalog.s-rank-C").waitFor();
-    const lime = item("AH ライム");
-    assert.match(await lime.innerText(), /AH ライム（20g）/);
+    const lime = item("ライム（20g）");
+    assert.match(await lime.innerText(), /^ライム（20g）/m);
     await lime.locator(".s-kuji-lineup-art img").waitFor();
     assert.equal(await item("ラムネ").count(), 0);
     assert.equal(await page.locator(".s-kuji-catalog .s-kuji-ramune-art").count(), 0);
@@ -700,7 +700,7 @@ await suite("kuji-gacha", async check => {
     assert.equal(await page.locator(".kuji-card.reveal").count(), 0, "札はガラガラのあとに開く");
     assert((await page.locator('[data-test="kuji-skip"]').boundingBox()).height >= 40);
     await page.locator(".kuji-card.reveal.rank-C").waitFor({ timeout: 9000 });
-    assert.match(await page.locator(".kuji-card.reveal").innerText(), /C賞[\s\S]*AH ライム（20g）/);
+    assert.match(await page.locator(".kuji-card.reveal").innerText(), /C賞\s*ライム（20g）/);
     assert.equal(await page.locator(".kuji-card.reveal .kj-banner").count(), 0, "大当たりの帯はS賞だけ");
     assert((await page.locator(".kuji-card.reveal .kj-art").locator("img, .kj-gift").count()) >= 1, "景品の絵（無ければ包み）が載る");
     // 札の地は描いた絵（C賞は白い箔の札）

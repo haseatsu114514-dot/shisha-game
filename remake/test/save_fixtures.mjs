@@ -79,14 +79,14 @@ const legacy = core.newState();
 const oldMint = JSON.parse(fs.readFileSync(new URL('./fixtures/kuji-legacy.json', import.meta.url))).grades.g500.prizes
   .find(prize => prize.flavorId === 'mint');
 legacy.kuji.g500 = { prizes: [{ ...oldMint, desc: 'AF ミントの葉。' }], order: [0, 0], drawn: 1, price: 500 };
-// メーカーを箱に合わせた葉（AIU41）は、引きかけの箱の商品名も今の名前になる。
+// 葉の景品名からメーカー名を外したので（2026-12-27）、引きかけの箱の商品名も今の名前になる。
 const madeBy = desc => ({ type: 'flavor', flavors: [{ id: 'rose', grams: 15 }], desc });
 legacy.kuji.g3000 = { prizes: [madeBy('アフサール ジャスミン・アフサール ローズ・AH ピスタチオ・AH 桜を各15g。')], order: [0], drawn: 0, price: 3000 };
 legacy.inbox = [{ id: 'lime_fookah_promo_1', read: true, msg: { sender: 'rio', messages: [{ text: '『AF グレープ』' }] } }];
 files.set(core.SAVE_KEY, JSON.stringify(legacy));
 const loaded = core.load();
-assert.deepEqual(loaded.kuji.g500, { ...legacy.kuji.g500, prizes: [{ ...oldMint, name: 'AH ミント（お試し3g）', desc: 'AH ミントの葉。' }] });
-assert.deepEqual(loaded.kuji.g3000.prizes, [madeBy('アフサール ジャスミン・AH ローズ・フワリ ピスタチオ・フォースフェクタ 桜を各15g。')]);
+assert.deepEqual(loaded.kuji.g500, { ...legacy.kuji.g500, prizes: [{ ...oldMint, name: 'ミント（お試し3g）', desc: 'ミントの葉。' }] });
+assert.deepEqual(loaded.kuji.g3000.prizes, [madeBy('ジャスミン・ローズ・ピスタチオ・桜を各15g。')]);
 assert.equal(loaded.inbox[0].msg.messages[0].text, '『AH グレープ』');
 assert.equal(loaded.inbox[0].read, true);
 
@@ -116,7 +116,7 @@ assert.equal(loaded.inbox[0].read, true);
     assert.deepEqual(save.flavors, ['double_apple', 'mint', 'strawberry', 'afsahr_strawberry', 'cool_mint']);
     assert.deepEqual(save.flavorMastery, { double_apple: 18, mint: 36, strawberry: 48 });
     assert.deepEqual(save.kuji.g1000, { order: [1, 0], drawn: 1, prizes: [
-      { type: 'flavor', flavorId: 'strawberry', name: 'AH ストロベリー（5g）', grams: 5 },
+      { type: 'flavor', flavorId: 'strawberry', name: 'ストロベリー（5g）', grams: 5 },
       { type: 'flavor', flavors: [{ id: 'mint', grams: 6 }, { id: 'mint', grams: 3 }] },
     ] });
     assert.deepEqual(save.growth.memory.lastMix, merged);

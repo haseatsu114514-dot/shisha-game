@@ -249,7 +249,7 @@ dialog.judge-ballot {
 }
 .judge-ballot .ballot-glass p {
   margin: 0; font-size: calc(1.8 * var(--u)); font-weight: 600; line-height: 1.6; letter-spacing: .03em;
-  text-wrap: pretty; word-break: auto-phrase; text-shadow: 0 1px calc(.4 * var(--u)) #000a;
+  text-wrap: var(--tidy); word-break: auto-phrase; text-shadow: 0 1px calc(.4 * var(--u)) #000a;
 }
 .ballot-comment.pending .ballot-glass { display: none; }
 
@@ -493,7 +493,7 @@ dialog.judge-ballot {
   .sd-status .craft-evaluation { font-size: calc(1.6 * var(--u)); }
   .sd-recognition {
     margin: 0; padding: 0 calc(1 * var(--u)); border: 0; background: none; text-align: center;
-    font-size: calc(1.6 * var(--u)); line-height: 1.6; color: #e9dcc0; text-wrap: pretty;
+    font-size: calc(1.6 * var(--u)); line-height: 1.6; color: #e9dcc0; text-wrap: var(--tidy);
   }
   .sd-feed { display: flex; justify-content: flex-end; margin: 0; padding: 0; overflow: visible; background: none; border: 0; }
   .sd-feed :is(.sd-feed-tag, .sd-feed-lines) { display: none; }
@@ -628,7 +628,7 @@ html:root[data-vt-tournament] body:not(:root) #stage :is(#screen > .ch2-contest:
   /* 板の下: 審査員の一言（速報の1行目は票のゲージで分かるので出さない）・最後の解説（開いて読む）・振り返り。 */
   > div.ch2-contest-reason:not(.craft-review) { order: 1; display: block; padding: 0 calc(1 * var(--u)); border: 0; background: none; box-shadow: none; text-align: center; }
   > div.ch2-contest-reason:not(.craft-review) :is(.ch2-contest-reason-tag, p:first-of-type) { display: none; }
-  > .ch2-contest-reason p { margin: 0; font-size: calc(1.5 * var(--u)); line-height: 1.6; color: #e9dcc0; text-wrap: pretty; }
+  > .ch2-contest-reason p { margin: 0; font-size: calc(1.5 * var(--u)); line-height: 1.6; color: #e9dcc0; text-wrap: var(--tidy); }
   > .ch2-contest-reason p + p { margin-top: calc(.4 * var(--u)); }
   > details.ch2-contest-reason { order: 1; align-self: center; display: block; max-width: 100%; padding: 0; border: 0; background: none; box-shadow: none; text-align: center; }
   > details.ch2-contest-reason[open] summary { margin-bottom: calc(.6 * var(--u)); }
@@ -646,7 +646,7 @@ html:root[data-vt-tournament] body:not(:root) #stage :is(#screen > .ch2-contest:
   /* 第4章の最終: 順位・総合・振り返りの行は板の下に（見出しの下は決め手の一文だけ）。 */
   [data-test="ch4-result"] > .ch2-contest-note {
     order: 1; width: auto; padding: 0 calc(1 * var(--u)); border: 0; background: none;
-    font-size: calc(1.5 * var(--u)); line-height: 1.6; color: #e9dcc0; text-wrap: pretty;
+    font-size: calc(1.5 * var(--u)); line-height: 1.6; color: #e9dcc0; text-wrap: var(--tidy);
   }
   .modal-body, .ch4-standings { display: flex; flex-direction: column; gap: var(--gap); min-height: 0; max-height: none; margin: 0; padding: 0; overflow: visible; }
 

@@ -613,7 +613,7 @@ body[data-screen="trpg"] #hud { visibility: hidden; }
   padding: 10px;
   color: #482e20;
   line-height: 1.8;
-  text-wrap: pretty;
+  text-wrap: var(--tidy);
 }
 .trpg-root .trpg-rehearsal { margin-bottom: 16px; color: #45331f; }
 .trpg-rehearsal summary, .trpg-rehearsal button, .trpg-rehearsal select {

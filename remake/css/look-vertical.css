@@ -2553,7 +2553,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   & .rs-btn.s-dm-consumable:is(:active, :focus-visible) { background: var(--wash); }
   & .s-dm-item-info {
     display: flex; flex-direction: column; gap: 1px; min-width: 0; line-height: 1.4;
-    font-size: 13px; font-weight: 700; letter-spacing: 0; text-wrap: pretty;
+    font-size: 13px; font-weight: 700; letter-spacing: 0; text-wrap: var(--tidy);
     & > :first-child { font-size: clamp(13px, 4vw, 15px); text-wrap: balance; }
   }
   & .s-dm-item-duration { color: var(--violet); font-size: 13px; font-weight: 700; }
@@ -3186,7 +3186,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   & .s-xfer-stamp { font-size: max(12px, .9em); font-weight: 700; color: var(--vt-paper); letter-spacing: 0; }
   & .s-xfer-section { gap: var(--u); padding: calc(1.35 * var(--u)); border: 1px solid var(--hairline); border-radius: 2px; background: white; }
   & .s-xfer-purpose { min-width: 0; white-space: normal; word-break: auto-phrase; color: var(--r-dim); font: 700 max(12px, calc(1.25 * var(--u)))/1.4 var(--gothic); }
-  & :is(.s-xfer-lead, .s-xfer-note, .s-xfer-status) { color: var(--r-dim); font-size: max(13px, calc(1.4 * var(--u))); text-wrap: pretty; }
+  & :is(.s-xfer-lead, .s-xfer-note, .s-xfer-status) { color: var(--r-dim); font-size: max(13px, calc(1.4 * var(--u))); text-wrap: var(--tidy); }
   & .s-xfer-btns { display: grid; gap: var(--u); }
   & [data-test="sheet-save-transfer-file"] .s-xfer-btns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   & .s-xfer-status:empty { display: none; }
@@ -4069,7 +4069,7 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
   font: 900 min(18cqw, calc(87cqw / var(--length))) / 1.24 var(--mincho);
   letter-spacing: -.04em; -webkit-text-stroke: .018em;
 }
-.vt-duel-quote { font-size: 4.3cqw; margin: 0; line-height: 1.55; text-wrap: pretty; }
+.vt-duel-quote { font-size: 4.3cqw; margin: 0; line-height: 1.55; text-wrap: var(--tidy); }
 .vt-duel-bill::after {
   content: ""; position: absolute; inset: auto -6cqw 0; height: 1cqw; transform: rotate(-2deg);
   background: linear-gradient(110deg,var(--tint) 31%,#ffd38b 31% 33%,transparent 33% 34%,#ffcb7e 34% 35%,#ffcb7e66 35%);
@@ -4657,9 +4657,13 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
       width: .5em; height: .5em; border: solid var(--vt-violet); border-width: 2px 2px 0 0; rotate: 45deg;
     }
   }
+  /* 売却の行。絵の無い品（パイプ・小物）も、名前と値段のボタンは同じ列に置く */
   & .s-shop-row:not(.s-product) {
     grid-template-columns: auto minmax(0, 1fr) auto;
+    & > .s-shop-main { grid-column: 2; }
+    & > :is(.rs-btn, .s-shop-owned) { grid-column: 3; white-space: nowrap; }
     & .rs-btn { padding-inline: .6em; font-size: max(12px, 1.4 * var(--u)); background: var(--vt-violet); color: var(--vt-paper); }
+    & .s-shop-main > :first-child { font-size: max(14px, 1.55 * var(--u)); }
     & .s-shop-main > :last-child { color: var(--r-dim); font-size: max(12px, 1.25 * var(--u)); }
   }
   & .s-shop-detail { background: none; }

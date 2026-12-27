@@ -497,7 +497,7 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
   const confirm = async () => {
     await advance("home-shisha-recipe", "recipe");
     await advance("home-recipe-sumi_basic", "sumi_basic");
-    assert.match(text(pending[0].body), /12g.*ダブルアップル：8g使用 → 残り12g.*AH クールミント：4g使用 → 残り26g/);
+    assert.match(text(pending[0].body), /12g.*ダブルアップル：8g使用 → 残り12g クールミント：4g使用 → 残り26g/);
     assert.match(text(pending[0].body), /体調：好調 → 通常/);
     assert.match(text(pending[0].body), /炭は3個（残り54個 → 51個）/, "炭の個数も確認に出す");
     assert.doesNotMatch(text(pending[0].body), /体力\s*\d|63|39/);

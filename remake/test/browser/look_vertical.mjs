@@ -3064,7 +3064,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await bundle.waitFor();
     assert.equal(await items.filter({ hasText: bonus }).count(), 3);
     assert((await bundle.innerText()).includes(bonus), "B賞のセットにもくじ券20枚付き");
-    for (const [rank, name] of [["C", "AH バニラ"], ["S", "MELTY PUFF柄の特注台"]]) {
+    for (const [rank, name] of [["C", /^バニラ/], ["S", "MELTY PUFF柄の特注台"]]) {
       await page.locator(t(`sheet-kuji-catalog-${rank}`)).tap();
       await items.locator(".s-kuji-catalog-name").filter({ hasText: name }).waitFor();
       assert.equal(await items.filter({ hasText: /くじ券\d+枚付き/ }).count(), 0, `${rank}賞にくじ券は付かない`);
@@ -4471,7 +4471,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/4422-first-mix-${viewport.height}.png` });
     }
     const lemonDetail = page.locator(`${t("vt-flavor-info-lemon")} strong`);
-    assert.equal((await lemonDetail.textContent()).trim(), "AH レモン");
+    assert.equal((await lemonDetail.textContent()).trim(), "レモン");
     assert(Number(await lemonDetail.evaluate(node => getComputedStyle(node).fontWeight)) >= 700);
     assert(!/酸味/.test(await page.locator(t("vt-flavor-info-lemon")).innerText()));
     const icon = page.locator(`${t("vt-mix-select-lemon")} .vtc-leaf-tags i`).first();

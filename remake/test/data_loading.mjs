@@ -76,7 +76,7 @@ await all.loadAll((p) => progress.push(p));
 const vanilla = all.DB.flavorById.vanilla;
 assert.equal(vanilla.maker, "af");
 assert.equal(vanilla.name, "アルファーヘブン バニラ");
-assert.equal(vanilla.short_name, "AH バニラ");
+assert.equal(vanilla.short_name, "バニラ");
 assert.equal(vanilla.price, 1700);
 const vanillaReward = Object.values(realJSON("../data/kuji.json").grades).flatMap(grade => grade.prizes).find(item => item.flavorId === "vanilla");
 assert(vanillaReward.name.startsWith(vanilla.short_name));

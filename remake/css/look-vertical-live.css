@@ -1259,7 +1259,7 @@ body:has(#screen > .axe-bar-menu, #stage .axe-rush),
     width: min(100%, clamp(230 * var(--dot), var(--stage-h) * .31, 280 * var(--dot))); height: auto;
   }
   & .radar[data-test="level-chart"] { margin-block: -16px -32px; }
-  & :is(.ch2-contest-note, .end-radar p) { font-size: var(--caption); color: #d2c5b5; text-wrap: pretty; }
+  & :is(.ch2-contest-note, .end-radar p) { font-size: var(--caption); color: #d2c5b5; text-wrap: var(--tidy); }
   & .btn { min-height: calc(44 * var(--dot)); font-size: max(calc(14 * var(--dot)), 26px); }
   & .btn.primary { font-size: max(calc(16 * var(--dot)), 30px); }
   & .ch2-contest-actions { gap: calc(6 * var(--dot)); }

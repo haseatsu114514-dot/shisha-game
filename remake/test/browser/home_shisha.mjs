@@ -261,7 +261,7 @@ await suite("home-shisha", async check => {
     await openLeaf(page, "mint");
     assert.deepEqual(await page.locator(`${t("sheet-menu-samples")} [data-recipe]`).evaluateAll(rows => rows.map(row => row.dataset.recipe)), samplesOf("mint").map(r => r.id));
     await hit("sheet-recipe-own_1");
-    assert.match(await page.locator(t("sheet-recipe-detail")).innerText(), /AH レモン 7g ／ AH バニラ 5g[\s\S]*レモン 7：バニラ 5[\s\S]*DAY 6/);
+    assert.match(await page.locator(t("sheet-recipe-detail")).innerText(), /(?<!AH )レモン 7g ／ バニラ 5g[\s\S]*レモン 7：バニラ 5[\s\S]*DAY 6/);
     await hit("sheet-own-recipe-rename");
     await page.locator(`input${t("own-rename-name")}`).fill("冬休み"); await hit("sheet-own-rename-ok");
     await page.locator(t("sheet-recipe-detail")).filter({ hasText: "冬休み" }).waitFor();
@@ -557,7 +557,7 @@ await suite("home-shisha", async check => {
     };
     const before = await snapshot(page), storage = await storageSnapshot(page);
     await choose();
-    assert.equal(flavorById.cool_mint.short_name, "AH クールミント");
+    assert.equal(flavorById.cool_mint.short_name, "クールミント");
     await checkLeaf(page, "cool_mint", 4, 26);
     await checkLeaf(page, "double_apple", 8, 12);
     assert.match(await page.locator(".vth-note").innerText(), /体調：好調 → 通常/);
