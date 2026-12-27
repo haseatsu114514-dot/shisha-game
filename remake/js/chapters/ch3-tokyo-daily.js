@@ -642,10 +642,10 @@ async function chooseMukai(owner, customer) {
     ...(customer && !loverTime && !bond ? [MUKAI_SEAT] : []),
     ...outings.map(outing => ({
       label: outing.id === "mukai_help" ? `${outing.label}（${mukaiShiftPayText(state)}）`
-        : outing.id === "mukai_steve" ? `${outing.label}（会話・日当${outing.money.toLocaleString("ja-JP")}円）` : outing.label,
+        : outing.id === "mukai_steve" ? `${outing.label}（会話のみ・日当${outing.money.toLocaleString("ja-JP")}円）` : outing.label,
       value: `outing:${outing.id}`,
     })),
-    ...scenes.map(scene => ({ label: scene.label, value: `scene:${scene.id}` })),
+    ...scenes.map(scene => ({ label: `店の話「${scene.label}」`, value: `scene:${scene.id}` })),
     ...trials.map(trial => ({ label: `作業台で${trial.label}（時間は進まない）`, value: `trial:${trial.id}` })),
     ...chainOptions("mukai"),
   ];
@@ -653,7 +653,8 @@ async function chooseMukai(owner, customer) {
   const choices = options.map((option, index) => ({ test: `tokyo-mukai-${index}`, ...option }));
   const cat = customer ? null : tetsukoDropIn(owner);
   if (cat) choices.splice(choices.findIndex(item => item.value === "outing:mukai_help") + 1, 0, cat);
-  return modal({ title: "mukai", className: "tokyo-visit-choice", body: "何をしよう。",
+  return modal({ title: "mukai", className: "tokyo-visit-choice", body: customer
+    ? "一服も会話も各1行動。店番ゲームは地図の「仕事」から。" : "何をしよう。",
     options: [...choices, { label: "やめておく", value: null, test: "tokyo-visit-cancel" }] });
 }
 

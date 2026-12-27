@@ -489,7 +489,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       { target: dockButtons.play, text: "じゃらしは指で動かせるよ。先っぽを追いかけてくるの" },
       { target: joyBar, text: "ハートは今日のごきげん。吹き出しをそのまま押しても応えられるよぉ" },
       { target: () => [turnBar, today.ticket], text: "「ふれあい」は残りの回数だよ。左上の札に肉球を3つ集めると、ハイタッチできるの" },
-      { target: shot, text: `「ほか」を開いてね。ハートが${PHOTO_HEARTS}つあれば撮影できるよぉ` },
+      { target: shot, text: `「ほか」を開いてね。ハートが${PHOTO_HEARTS}つあれば、手帳に載るしぐさを撮影できるよぉ` },
       { target: bookButton, text: "しぐさはてつこ手帳に、会った猫は猫図鑑に残るよ" },
       { target: joyBar, text: "帰る時のハートが多いほど、てつこちゃんと仲良くなれるよぉ" },
       { target: pantryButton, text: "ごはんを買って置いとくとね、今度は誰かに似た子が来るよぉ" },
@@ -2055,7 +2055,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
           tab("猫図鑑", session.yard.mealGuest || "calico"), bondRow]),
           el("p.tt-book-count", { text: masteryLine(value, "tetsuko"), dataset: { test: "tetsuko-mastery" } }),
           el("div.tt-book-summary", [el("p.tt-book-count", [`見つけたしぐさ　${count} / ${MOMENTS.length}`,
-            peaks > 0 ? el("span.tt-book-joy", { dataset: { test: "tetsuko-book-joy" } }, [el("i.tt-book-heart", { "aria-hidden": "true", html: HEART_SVG }), `ごきげん　${peaks}回`]) : null]), guestCard]),
+            peaks > 0 ? el("span.tt-book-joy", { dataset: { test: "tetsuko-book-joy" } }, [el("i.tt-book-heart", { "aria-hidden": "true", html: HEART_SVG }), `とっておき　${peaks}回`]) : null]), guestCard]),
           el("div.tt-cards", cards)]),
         el("div.tt-page.right", [detail]),
         keyClue ? el("p.tt-clue-key", [

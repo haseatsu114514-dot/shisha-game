@@ -37,7 +37,8 @@ import { shopClimate } from "./story-date.js";
 import { bowlCapacity, formatForChapter } from "../craft/tournament-format.js";
 import { EQUIPMENT_STYLES, equipmentStyle, matchingEquipmentStyle } from "../craft/equipment-style.js";
 import { equipmentProductArt as productArt, flavorStock, ownedFlavorIds } from "./shop.js";
-import { coalChipText, homeCoalsReady, HOME_SHISHA_COALS } from "../core/coal-stock.js";
+import { hasCoalTraining } from "../craft/coals.js";
+import { coalChipText, coalChoices, coalsInStock, homeCoalsReady, HOME_SHISHA_COALS } from "../core/coal-stock.js";
 import { equippedRigId, homeRigXp, isOwnedRig, ownedRigIds, rigChoices, rigStageName, SUMI_RIG } from "../core/home-rig-pick.js";
 import { rigPerformance } from "../craft/rig-performance.js";
 import { relationshipStatus, recentMemoryEcho, prepareRelationshipStatus } from "./relationship-status.js";
@@ -475,7 +476,11 @@ function showMenu(initial, { saveOk, saveRule, seen = {}, stillCurrent }) {
           const body = details();
           // 各機材の使いどころも、対応サイズ等と一緒に必要な時だけ開く。
           [...body.firstElementChild.children].forEach((section, i) => {
-            if (estimates[i].item.family) section.append(el("p", { text: estimates[i].note }));
+            const { item, note } = estimates[i];
+            if (sheet && (item.id === "silicone_bowl" || item.id === "amaburst_hms")) {
+              section.firstElementChild.after(el("p", { text: item.id === "silicone_bowl" ? "〈月白〉はシリコンボウルと同じ器" : "〈星火〉はアマバーストと同じ機材" }));
+            }
+            if (item.family) section.append(el("p", { text: note }));
           });
           return [body];
         };
@@ -1198,6 +1203,8 @@ function equipmentContents(openGear, seen) {
         })),
       ])),
       gifts.length ? el("div.dm-gifts", gifts.map(item => giftNote(item, el))) : null,
+      hasCoalTraining(state.flags) && coalsInStock().some(id => !coalChoices().includes(id))
+        ? el("p.dm-note", { text: "同じ形の炭は、PROがあれば候補はPROのみ。" }) : null,
     ]);
   return [
     el("div.dm-equip-pair", [slot("bowl", bowl), el("span.dm-equip-plus", { text: "＋" }), slot("hms", hms)]),
