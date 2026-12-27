@@ -108,7 +108,7 @@ const grades = [[{ ...grades0(84), mixInfo: { soulName: "夕風" } }, "great"],
   [{ pullDone: true, holes: { score: 90 }, heat: { score: 90 }, quality: 90, careHistory: [{ score: 90 }, { score: 90 }] }, "great"],
   [{ pullDone: true, holes: { score: 70 }, heat: { score: 70 }, quality: 70, careHistory: [{ score: 70 }, { score: 70 }] }, "good"],
   [{ pullDone: true, holes: { score: 40 }, heat: { score: 40 }, quality: 40, careHistory: [{ score: 40 }, { score: 40 }] }, "rough"],
-  [{ pullDone: true, failed: "burnt" }, "burnt"]];
+  [{ pullDone: true, failed: "burnt", pull: { failed: "burnt" } }, "burnt"]];
 for (const [cs, grade] of grades) {
   setup(11); picks = ["full"]; practiceResult = cs;
   assert.equal((await offer()).used, true);

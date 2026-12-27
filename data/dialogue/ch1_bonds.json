@@ -1207,7 +1207,7 @@
           },
           {
             "type": "choice",
-            "prompt": "絵の感想について聞かれている",
+            "prompt": "贈り物への返事について聞かれている",
             "id": "bond_q2_tsumugi",
             "romance_char": "tsumugi",
             "choices": [

@@ -66,12 +66,12 @@ export async function offerCraftPrep(prep, { staminaGuard, bg, trial = false }) 
   }
   const stamina = drill ? -16 : shishaStamina(owner, -16);
   if (!(await staminaGuard(stamina)) || state !== owner) return { used: false, exerted: false };
-  const read = async id => {
-    const result = await play(id, { bg });
+  const read = async script => {
+    const result = await play(script, { bg });
     return state === owner && !!result && !result.cancelled;
   };
   const isCurrent = () => state === owner;
-  let result;
+  let result, otherFailure = false;
   if (drill) {
     // 体力は作業の前に引く（作業中の疲れの表情に出す・まかない練習と同じ）。中断なら保存せず行動にもしない。
     addStamina(stamina);
@@ -94,8 +94,12 @@ export async function offerCraftPrep(prep, { staminaGuard, bg, trial = false }) 
       // 中間は第1章の中間講評と同じく good / rough の二択（境界68）。崩れた一台は別の講評。
       result = !mid ? grade : grade === "burnt" ? "failed" : grade === "rough" ? "rough" : "good";
     }
+    // 評価・既読は従来どおり。焦げた匂いの講評は、吸い出しで実際に焦がした時だけ。
+    otherFailure = result === "burnt" && cs.pull?.failed !== "burnt";
   }
-  if (!await read(`ch2_prep_${prep.id}_${result}`)) return { used: false, exerted: false };
+  const id = `ch2_prep_${prep.id}_${result}`;
+  const scene = DB.dialogues[id];
+  if (!await read(otherFailure ? { ...scene, lines: scene.branches.other_failure } : id)) return { used: false, exerted: false };
   owner.visitedDay.tonari_practice = owner.day;
   owner.flags[craftPrepDoneKey(prep.id)] = true;
   if (prep.id === "rehearsal") owner.flags._ch2_prep_rehearsal_result = result;

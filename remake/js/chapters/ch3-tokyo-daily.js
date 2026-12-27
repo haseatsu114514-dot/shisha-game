@@ -30,7 +30,7 @@ import { chapterDay } from "../core/chapter-clock.js";
 import { tokyoTime, TOKYO_FREE_TIMES_V3, timeNumber } from "../core/tokyo-clock.js";
 import { dueTokyoVisit, completeTokyoVisitAction, visitContacts, syncTokyoVisits, visitingTokyo } from "../core/tokyo-visits.js";
 import { CH3_DAILY_PLAN, chapterThreeScenes, chapterThreeProgress, completeChapterThreeScene } from "./ch3-progress.js";
-import { OUTING_DIALOGUE_IDS, outingCounts, outingDialogueId, outingAffinity, outingReason, chapterThreeOutingCandidates, recordChapterThreeOuting,
+import { OUTING_DIALOGUE_IDS, outingCounts, outingDialogueId, outingScript, outingAffinity, outingReason, chapterThreeOutingCandidates, recordChapterThreeOuting,
   hearTetsukoName, roomRestId, recordRoomRest, ROOM_REST_IDS, homeCallId, recordHomeCall, HOME_CALL_IDS } from "./ch3-outing-progress.js";
 import { availableChapterThreeTrials } from "./ch3-trial-progress.js";
 import { runMukaiDeliveryWork } from "./ch3-deliveries.js";
@@ -179,10 +179,10 @@ async function keepDailyHud(task) {
 }
 
 /** 読み終えたら true。中断・LOADは false（代金・体力・既読を残さない）。 */
-async function readPlain(id, bg, owner) {
+async function readPlain(id, bg, owner, options) {
   if (bg) await setBg(BG(bg));
   if (state !== owner) return false;
-  const result = await play(DB.dialogues[id], bg ? { bg: BG(bg) } : {});
+  const result = await play(outingScript(owner, DB.dialogues[id], options), bg ? { bg: BG(bg) } : {});
   return state === owner && !!result && !result.cancelled;
 }
 
@@ -701,7 +701,7 @@ async function mukaiShift(owner, { called = false, holdSaveUntilActionEnds = nul
   if (!help || state !== owner) return false;
   const sceneId = outingDialogueId(state, help);
   holdSaveUntilActionEnds?.();
-  const intro = () => readPlain(sceneId, "bg_mukai_shop", owner);
+  const intro = () => readPlain(sceneId, "bg_mukai_shop", owner, { shift: true });
   const done = await runMukaiShift({ called, intro });
   if (!done || state !== owner) return false;
   earnSceneCompletion(sceneId, owner); // 手伝いの導入（味が戻る前・後）の初完読は X5。店番を完走した時だけ確定

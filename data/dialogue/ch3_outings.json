@@ -39,7 +39,15 @@
           "speaker": "",
           "text": "閉店まで手伝い、ムカイさんから日当を受け取った。"
         }
-      ]
+      ],
+      "branches": {
+        "shift_start": [
+          {
+            "speaker": "",
+            "text": "注文を受けるため、客席へ戻った。"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_outing_mukai_help",
@@ -80,7 +88,15 @@
           "speaker": "",
           "text": "閉店まで手伝い、ムカイさんから日当を受け取った。"
         }
-      ]
+      ],
+      "branches": {
+        "shift_start": [
+          {
+            "speaker": "",
+            "text": "ましろにうなずき、次の席へ向かった。"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_outing_mukai_help_lost_b",
@@ -131,7 +147,16 @@
           "face": "",
           "text": "閉店まで手伝い、ムカイさんから日当を受け取った。"
         }
-      ]
+      ],
+      "branches": {
+        "shift_start": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "次の席でも、まずは煙の量を見よう。"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_outing_mukai_help_lost_c",
@@ -177,7 +202,16 @@
           "face": "",
           "text": "閉店まで手伝い、ムカイさんから日当を受け取った。"
         }
-      ]
+      ],
+      "branches": {
+        "shift_start": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "洗い上がったホースを片づけ、次の注文を取りに行った。"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_outing_mukai_help_b",
@@ -218,7 +252,16 @@
           "face": "",
           "text": "閉店まで手伝い、ムカイさんから日当を受け取った。"
         }
-      ]
+      ],
+      "branches": {
+        "shift_start": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "俺は自分の吸い口を外し、ホースをましろに返して客席へ戻った。"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_outing_mukai_help_c",
@@ -264,7 +307,16 @@
           "face": "",
           "text": "閉店まで手伝い、ムカイさんから日当を受け取った。"
         }
-      ]
+      ],
+      "branches": {
+        "shift_start": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "次の席でも、まずは好みを聞いてみよう。"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_outing_mukai_help_lost_d",
@@ -330,7 +382,16 @@
           "face": "",
           "text": "閉店まで手伝い、ムカイさんから日当を受け取った。"
         }
-      ]
+      ],
+      "branches": {
+        "shift_start": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "ほかの席も、座る人に合わせて整えておいた。"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_outing_mukai_help_lost_e",
@@ -391,7 +452,16 @@
           "face": "",
           "text": "閉店まで手伝い、ムカイさんから日当を受け取った。"
         }
-      ]
+      ],
+      "branches": {
+        "shift_start": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "最後の箱を片づけて、客席へ向かった。"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_outing_mukai_help_lost_f",
@@ -462,7 +532,16 @@
           "face": "",
           "text": "閉店まで手伝い、ムカイさんから日当を受け取った。"
         }
-      ]
+      ],
+      "branches": {
+        "shift_start": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "考えているうちに、また一人、客が入ってきた。"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_outing_mukai_help_d",
@@ -528,7 +607,16 @@
           "face": "",
           "text": "閉店まで手伝い、ムカイさんから日当を受け取った。"
         }
-      ]
+      ],
+      "branches": {
+        "shift_start": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "吸い口を外し、次の注文を聞きに行った。"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_outing_mukai_help_e",
@@ -594,7 +682,16 @@
           "face": "",
           "text": "閉店まで手伝い、ムカイさんから日当を受け取った。"
         }
-      ]
+      ],
+      "branches": {
+        "shift_start": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "奥の席の注文を伝えて、次の客を迎えた。"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_outing_mukai_help_f",
@@ -603,7 +700,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "閉店の少し前。ムカイさんが、珍しく自分から客席に座った。"
+          "text": "客足が途切れた時、ムカイさんが、珍しく自分から客席に座った。"
         },
         {
           "speaker": "mukai_master",
@@ -650,7 +747,16 @@
           "face": "",
           "text": "閉店まで手伝い、ムカイさんから日当を受け取った。"
         }
-      ]
+      ],
+      "branches": {
+        "shift_start": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "俺もつられて笑い、次の席へ向かった。"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_outing_enmaku_notes",
@@ -751,6 +857,20 @@
         }
       ],
       "branches": {
+        "tried_rough": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "mukaiで一台作りました。途中から少し重くなりました"
+          }
+        ],
+        "tried_failed": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "mukaiで一台作りました。後半の甘さ、炭を置く順番から考え直してます"
+          }
+        ],
         "tried": [
           {
             "speaker": "hajime",
