@@ -1,3 +1,4 @@
+import { addStoreView, storeView } from "./store-view.js";
 import { addBackgroundDetail, backgroundDetail, tonariRoom } from "./background-details.js";
 // 縦画面「煙の舞台」（C案）の外枠。土台は上画面6：下画面4（VPN09）。上画面＝絵（背景・立ち絵・地図・盤）と、その下端に重ねる
 // テロップ・札・返事。下画面＝補助ボタンの段と輪の十字キー・丸ボタンで、どの場面でも同じ位置に置く（指を置いたまま遊べるように）。
@@ -419,7 +420,10 @@ export function mirrorBackground(host, scene = {}, node = liveBackground()) {
   const time = room?.[1] || (state?.slot ? "night" : "day");
   const interior = room && !art && !black && !/\/(dot|photo2?)\//.test(url)
     ? "tonari-" + (showRain && time === "day" ? "rain" : time) : "";
-  const sig = `${detail}|${interior}|${baseUrl}|${art ? art.outerHTML.length : 0}|${node?.dataset.homeRigs || ""}|${cs?.filter || ""}|${black}|${plain}|${focusX},${focusY}|${kemuriya},${holdingHose}|${boxSig}|${screenSig}|${rainSig}`;
+  const store = !black && !plain && storeView(node?.dataset.sceneBg, baseUrl, {
+    rain: windowFocus != null && artX === windowFocus && !centered, kemuriya, time,
+  });
+  const sig = `${store}|${detail}|${interior}|${baseUrl}|${art ? art.outerHTML.length : 0}|${node?.dataset.homeRigs || ""}|${cs?.filter || ""}|${black}|${plain}|${focusX},${focusY}|${kemuriya},${holdingHose}|${boxSig}|${screenSig}|${rainSig}`;
   if (host.dataset.sig === sig) return url;
   host.dataset.sig = sig;
   const layer = el("div.vt-bgimg");
@@ -452,7 +456,16 @@ export function mirrorBackground(host, scene = {}, node = liveBackground()) {
   }
   if (cs?.filter && cs.filter !== "none") layer.style.filter = cs.filter;
   if (black) layer.classList.add("black");
-  if (interior) layer.append(tonariRoom(interior));
+  if (store && interior) {
+    // 冒頭の夕景とは別の構図。立ち絵へのピント移動は光も含めて一緒に行う。
+    const roomArt = el("div.atelier-shot", {
+      "aria-hidden": "true", dataset: { object: interior, ready: "yes" },
+    });
+    addStoreView(roomArt, store, artX, focusY);
+    addBackgroundDetail(roomArt, "lights", artX, focusY, "tonari-mosaic");
+    layer.append(roomArt);
+  } else if (store) addStoreView(layer, store, artX, focusY);
+  else if (interior) layer.append(tonariRoom(interior));
   if (detail) addBackgroundDetail(layer, detail, artX, focusY, node.dataset.sceneBg);
   host.replaceChildren(layer);
   if (showRain && art && node.dataset.sceneBg === "bg_home_shisha_night.png") {
@@ -470,7 +483,7 @@ export function mirrorBackground(host, scene = {}, node = liveBackground()) {
       rain.style.setProperty("--glass-x", `${focusX}%`);
       rain.style.setProperty("--glass-y", `${art ? 50 : focusY}%`);
     }
-    if (interior && weather.dataset.mode === "indoor") {
+    if (interior && !store && weather.dataset.mode === "indoor") {
       // 縦の店内では右の2枚の窓だけに水滴を重ねる。画像と同じ位置で切り抜く。
       rain.dataset.format = "portrait";
       rain.style.setProperty("--glass-x", "50%");

@@ -2,7 +2,7 @@
 """公開用に組んだ _site/ から、ゲームが読まないファイルを外す（GitHub Pages の配備が呼ぶ）。
 
 Pages の公開物は 1GB までが目安で、2026-11 に約1.5GB になり警告が出ていた。
-見た目・内容は変えず、次だけを公開物から外す（リポジトリのファイルはそのまま）。
+Blender 立ち絵を配信用 WebP に変換し、次を公開物から外す（リポジトリのファイルはそのまま）。
 
 1. 表示用ファイルが別にある原画と重複画像（assets/ 側）。
    ゲームは remake/data/manifest.json の "webp" に載った画像を remake/img/ の WebP で表示し、
@@ -155,8 +155,37 @@ def source_candidates(site: Path) -> list[str]:
     return sorted(candidates)
 
 
+def pack_portraits(site: Path) -> int:
+    """作業用の PNG は公開しない。絵の枠・表情名・配信先は変更しない。"""
+    folder = site / "remake/img/sprites/character_variants/new"
+    sources = sorted(folder.rglob("chr_*.blender.png"))
+    if not sources:
+        return 0
+    if site.resolve() == Path(__file__).resolve().parents[2]:
+        raise ValueError("立ち絵の変換先には公開用コピーを指定してください")
+    from PIL import Image
+    from build_images import encode
+
+    saved = 0
+    for src in sources:
+        dest = src.with_suffix("").with_suffix(".webp")
+        old_size = dest.stat().st_size
+        with Image.open(src) as image:
+            if image.mode != "RGBA" or image.size != (896, 1200):
+                raise ValueError(f"立ち絵の形式・寸法が不正です: {src}")
+            # 制作時の prepare.py と同じく、手描き版は可逆、新版は本編の設定で出力する。
+            if "handdrawn" in src.relative_to(folder).parts:
+                image.save(dest, "WEBP", lossless=True, exact=True)
+            else:
+                dest.write_bytes(encode(src, dest.relative_to(site / "remake/img").as_posix()))
+        saved += src.stat().st_size + old_size - dest.stat().st_size
+        src.unlink()
+    print(f"Blender 立ち絵 {len(sources)} 点を配信用 WebP に変換")
+    return saved
+
+
 def slim(site: Path) -> dict:
-    size = 0
+    size = pack_portraits(site)
     for rel in DEV_ONLY:
         target = site / rel
         if target.is_dir():
