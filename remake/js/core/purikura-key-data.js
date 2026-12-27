@@ -32,7 +32,7 @@ export const PURIKURA_KEY_PANELS = Object.freeze({
   cg_purikura_solo_ageha_kanshu: [[10, 55, 620, 470], [10, 537, 620, 469]],
   cg_purikura_solo_first: [[0, 61, 640, 473], [0, 549, 640, 474]],
   cg_purikura_solo_kiai: [[2, 60, 637, 476], [2, 562, 637, 464]],
-  cg_purikura_solo_kimegao: [[0, 71, 640, 463], [0, 544, 640, 487]],
+  cg_purikura_solo_kimegao: [[0, 72, 640, 462], [0, 544, 640, 486]],
   cg_purikura_solo_morisugi: [[0, 70, 640, 496], [0, 579, 640, 450]],
   cg_purikura_solo_yubiheart: [[6, 54, 629, 480], [6, 548, 629, 477]],
   cg_purikura_tsumugi_lover_kata: [[0, 52, 640, 475], [0, 543, 640, 469]],
