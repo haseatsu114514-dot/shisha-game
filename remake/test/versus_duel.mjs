@@ -9,7 +9,7 @@ const entry = (score, mix = { chocolate: 12 }, feel = "重い") => ({
   mix, feel, score, failed: false, equipment: { bowl: "hagal_80beat", hms: "tanukish_lid" },
   steps: { water: 100, pack: null, holes: score, heat: score, steam: score, pull: score },
 });
-const sweet = entry(74), floral = entry(88, { rose: 12 });
+const sweet = entry(74), floral = entry(81, { rose: 12 });
 const arcade = freshProgress();
 const before = judge(naru, arcade, sweet);
 
@@ -20,6 +20,9 @@ assert.deepEqual(match.votes.map(v => v.side), [0, 1, 0]);
 assert.match(match.votes[0].reason, /味/);
 assert.equal(compareEntries(adam, sweet, floral).winner, 1);
 assert.equal(compareEntries(naru, sweet, entry(74, sweet.mix, "軽い")).winner, 0);
+
+// 同じ味が好きなAとCでも、技術差が好みの差を上回る境目が違う。14点差なら技術で逆転。
+assert.deepEqual(compareEntries(naru, sweet, entry(88, floral.mix)).votes.map(v => v.side), [0, 1, 1]);
 
 // 技術点・配合・吸い感が同じなら、どの工程で稼いでも全店で同票。
 for (const rival of RIVALS) {
@@ -60,15 +63,15 @@ for (const [id, good, weak] of [
   ["naru", "cola", "rose"], ["ageha", "peach", "mint"],
   ["adam", "rose", "cola"], ["minto", "mint", "peach"],
 ]) {
-  assert.equal(flavorEdge(id, { [good]: 12 }), 1.2);
-  assert.equal(flavorEdge(id, { [weak]: 12 }), -1.2);
+  assert.equal(flavorEdge(id, { [good]: 12 }), .6);
+  assert.equal(flavorEdge(id, { [weak]: 12 }), -.6);
   assert.equal(flavorEdge(id, { [good]: 9, [weak]: 3 }), 0);
-  assert.equal(flavorEdge(id, { [good]: 10, [weak]: 2 }), .4);
-  assert.equal(flavorEdge(id, { [weak]: 10, [good]: 2 }), -.4);
+  assert.equal(flavorEdge(id, { [good]: 10, [weak]: 2 }), .2);
+  assert.equal(flavorEdge(id, { [weak]: 10, [good]: 2 }), -.2);
   assert.equal(flavorEdge(id, {}), 0);
 }
-assert.equal(flavorEdge("naru", { cola: 7, mint: 5 }), .2);
-assert.equal(flavorEdge("adam", { cola: 7, mint: 5 }), -.2);
+assert.equal(flavorEdge("naru", { cola: 7, mint: 5 }), .1);
+assert.equal(flavorEdge("adam", { cola: 7, mint: 5 }), -.1);
 assert.equal(flavorEdge("ageha", { white_gummy_bear: 12 }), 0);
 assert.equal(flavorEdge("ageha", { double_apple: 12 }), 0);
 // 定番の葉にも箱の印の通りの補正。同じ系統のレモンと差をつけない。
@@ -86,7 +89,7 @@ const fresh = entry(80, { lemon: 2, mint: 10 }, "軽い");
 assert.equal(compareEntries(RIVALS[3], apple, fresh, pair).winner, 1);
 assert.equal(compareEntries(RIVALS[3], fresh, apple, [...pair].reverse()).winner, 0);
 // 票が動く境目（差0.05点）は切り上げる。席を入れ替えても同じ人に同じ票が入る。
-for (const [score, winner] of [[82.99, 0], [83, 0], [83.01, null]]) {
+for (const [score, winner] of [[79.84, 0], [79.85, 0], [79.86, null]]) {
   const chars = [{ character: "minto" }, { character: "hajime" }];
   const a = entry(80, { peach: 12 }), b = entry(score, { blueberry: 3, mint: 9 }, "軽い");
   const forward = compareEntries(RIVALS[1], a, b, chars);
@@ -99,8 +102,8 @@ const seats = [{ character: "naru" }, { character: "adam" }];
 assert.deepEqual(compareEntries(naru, sweet, floral, [{ character: "hajime" }, { character: "dr_charcoal" }]), match);
 assert.equal(compareEntries(naru, sweet, sweet, seats).winner, 0);
 assert.equal(compareEntries(naru, sweet, sweet, [...seats].reverse()).winner, 1);
-assert.equal(compareEntries(naru, sweet, entry(76.4), seats).winner, null);
-assert.equal(compareEntries(naru, sweet, entry(76.5), seats).winner, 1);
+assert.equal(compareEntries(naru, sweet, entry(75.2), seats).winner, null);
+assert.equal(compareEntries(naru, sweet, entry(75.3), seats).winner, 1);
 assert.equal(compareEntries(naru, failed, sweet, seats).winner, 1);
 assert.equal(sweet.score, 74);
 

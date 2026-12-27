@@ -59,10 +59,10 @@ assert.equal(reading(24) - reading(36), 1.5);
 assert(reading(60, "firm") < reading(48, "firm"));
 const damage = packs.map(pack => leafDamagePerPull({ ...base, pack }));
 assert.ok(damage[0] > damage[1] && damage[1] > damage[2]);
-// 吸い感が好みどおりの審査員だけ4点。合わなくても引かない。詰め方を変えると、合う審査員が入れ替わる。
-const likes = pack => Object.keys(JUDGE_TASTING).filter(judge => judgeLiking(judge, { ...normal, pack }).draw === 4);
+// 吸い感が好みどおりの審査員だけ基準点が3点。合わなくても引かない。詰め方を変えると、合う審査員が入れ替わる。
+const likes = pack => Object.keys(JUDGE_TASTING).filter(judge => judgeLiking(judge, { ...normal, pack }).draw === 3);
 assert.deepEqual(packs.map(likes), [["samechan", "dr_charcoal"], ["uezono", "sensu"], ["emil", "da_silva"]]);
-for (const judge of Object.keys(JUDGE_TASTING)) for (const pack of packs) assert([0, 4].includes(judgeLiking(judge, { ...normal, pack }).draw));
+for (const judge of Object.keys(JUDGE_TASTING)) for (const pack of packs) assert([0, 3].includes(judgeLiking(judge, { ...normal, pack }).draw));
 assert.equal(judgeLiking("uezono", { ...normal, failed: "burn" }).draw, 0);
 assert.equal(judgeLiking("uezono", { ...normal, waterResult: { score: 100 } }).draw, 0);
 assert.equal(drawPreferenceSummary(TOURNAMENT_PANELS[3].seats), "軽い1人　普通2人　重い1人");

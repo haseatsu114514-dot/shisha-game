@@ -34,8 +34,8 @@ export const SPECIALTIES = {
   adam: ["deep", "sweet"], minto: ["fresh", "fruit"],
 };
 
-// 12gのうち、得意と苦手を相殺して半分を超えた分だけ。1gで0.2点、最大1.2点。
-export const MAX_FLAVOR_EDGE = 1.2;
+// 12gのうち、得意と苦手を相殺して半分を超えた分だけ。1gで0.1点、最大0.6点。
+export const MAX_FLAVOR_EDGE = .6;
 
 /** 定番の葉を含め、全員が棚に出る系統を等分して数える。 */
 export function flavorEdge(character, mix) {
@@ -65,8 +65,8 @@ function vote(guest, a, b, edge) {
   // 工程の出来は技術点に含まれる。全員が同じ技術点を見て、味と吸い感の好みで票が分かれる。
   const left = appraise(guest, a), right = appraise(guest, b);
   const gaps = [
-    [(left.taste + left.bonus) - (right.taste + right.bonus) + edge, "味が好みに近い"],
-    [left.feel - right.feel, "吸い感が好みに近い"],
+    [right.tasteLoss - left.tasteLoss + left.bonus - right.bonus + edge, "味が好みに近い"],
+    [right.feelLoss - left.feelLoss, "吸い感が好みに近い"],
     [left.work - right.work, "技術点が上"],
   ];
   // 二台の差を0.1点まで見る。0.05点ちょうどが計算誤差で見送りにならないようにする。

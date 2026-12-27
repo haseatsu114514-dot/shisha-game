@@ -3,6 +3,7 @@ import { CH1_CONTESTANTS, CH1_JUDGES, CH1_RIVALS, beginCh1Votes, castCh1Votes,
   ch1Parts, ch1Views, ch1BeforeLastStandings } from "../craft/ch1-votes.js";
 import { drawRivalForm, voteTotals } from "../chapters/tournament-ballot.js";
 import { computeShisha } from "../craft/score.js";
+import { preferenceWeight } from "../core/judge-preferences.js";
 import { judgeLiking } from "../craft/judge-liking.js";
 import { judgeDeductionReason, judgeComment, feedbackLine, commentaryLine, evaluationOf } from "../craft/feedback.js";
 import { ballotFlavorComment, ballotTemperatureComment, ballotRankComment, ballotLikingComment } from "../craft/judge-ballot-comment.js";
@@ -57,10 +58,12 @@ function review(id, round, craft, progress, votes, scores) {
     .filter(row => Number.isFinite(row.score));
   const pick = progress.picks[round - 1][id];
   const points = Object.fromEntries(CH1_CONTESTANTS.map(player => [player, pick.points[player] ?? 0]));
+  const { draw, taste } = judgeLiking(id, craft);
+  const weight = preferenceWeight(id);
   return {
     id, line: comment(id, round, craft, points),
     points, spent: sum(Object.values(points)), remaining: 10 - sum(Object.values(votes[id])),
-    scores, liking: round > 1 ? judgeLiking(id, craft) : null, breakdown, deduction: judgeDeductionReason(craft, id).text,
+    scores, liking: round > 1 ? { draw: draw * weight, taste: taste * weight } : null, breakdown, deduction: judgeDeductionReason(craft, id).text,
   };
 }
 

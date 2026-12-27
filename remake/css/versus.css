@@ -2449,7 +2449,7 @@ html, body { overscroll-behavior: none; }
   --paper: #fffdf8;
   --gap: 0;
   --space: calc(var(--sv-height, 100dvh) - max(env(safe-area-inset-top), 8px) - max(env(safe-area-inset-bottom), 8px));
-  --row: clamp(32px, .15 * var(--space) - 32px, 57px);
+  --row: clamp(32px, .15 * var(--space) - 35px, 57px);
   --face: clamp(32px, .2 * var(--space) - 45px, 85px);
   inset: max(env(safe-area-inset-top), 8px) 0 calc(100dvh - var(--sv-height, 100dvh) + max(env(safe-area-inset-bottom), 8px));
   width: min(100vw - 16px, 420px);
@@ -2602,6 +2602,9 @@ html, body { overscroll-behavior: none; }
 }
 .sv-judges-sheet [data-level="好き"] { background: #ffebf2; color: #ad2254; }
 .sv-judges-sheet [data-level="苦手"] { background: #e8e1ff; color: #533297; }
+.sv-judges-sheet .sv-weight td { background: #fff5d6; color: #684110; line-height: 1.2; }
+.sv-judges-sheet .sv-weight [data-weight="0.8"] { background: #dcf7f5; color: #00605c; }
+.sv-judges-sheet .sv-weight [data-weight="1.2"] { background: #ffe1eb; color: #a11654; }
 .sv-judges-sheet .sv-feel td { color: var(--ink); background: #f7efff; }
 .sv-judges-sheet .sv-steps { display: flex; justify-content: center; gap: 3px; margin-top: 3px; }
 .sv-judges-sheet .sv-steps i { width: 12px; height: 6px; transform: skewX(-16deg); background: #d2bfea; }

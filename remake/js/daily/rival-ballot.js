@@ -64,16 +64,18 @@ export function castRivalBallots({ who, cs, shisha, score, baseline, margin, sta
   const tastes = panel.map(guest => tasteOf(guest.kind)).filter(Number.isFinite);
   const tasteMean = tastes.reduce((sum, gap) => sum + gap, 0) / (tastes.length || 1);
   const ballots = panel.map(guest => {
-    // 出来と好みを半々で比較。好みの記録がない場合だけ、両者とも出来だけで比べる。
     const kind = guest.kind;
     const tasteGap = tasteOf(kind);
-    // steady では3人の好みを平均0にならし、1票の幅より小さく足す。出来で上回った側に必ず1票以上入り、相手には入らない。
-    const lean = Number.isFinite(tasteGap) ? Math.round(clamp(tasteGap - tasteMean, 1 - margin, margin - 1) * 100) / 100 : 0;
-    const diff = steady ? workGap + lean : Number.isFinite(tasteGap) ? (workGap + tasteGap) / 2 : workGap;
+    // 出来の差はそのまま。好みは±9点を±5点に縮め、記録がなければ加減なし。
+    // 第1章のなる戦だけは従来どおり3人の平均を引き、補正を1票の幅より小さく抑える。
+    const lean = !Number.isFinite(tasteGap) ? 0 : steady
+      ? Math.round(clamp(tasteGap - tasteMean, 1 - margin, margin - 1) * 100) / 100
+      : tasteGap * (margin + 1) / limit;
+    const diff = workGap + lean;
     // 従来の僅差の幅は一人ごと。点が並んでも挑戦者に加票しない。
     const winner = diff >= margin ? "hajime" : diff <= -margin ? who : null;
     const line = !winner ? "どっちもいいね。今日は選べないな。"
-      : (steady ? lean : tasteGap - workGap) * Math.sign(diff) > 0 ? guests[kind][1] : "一台のまとまりで、こっちかな。";
+      : (steady ? lean : lean - workGap) * Math.sign(diff) > 0 ? guests[kind][1] : "一台のまとまりで、こっちかな。";
     return { ...guest, winner, line };
   });
   const hajime = ballots.filter(v => v.winner === "hajime").length;

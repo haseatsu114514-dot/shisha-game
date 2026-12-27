@@ -1,12 +1,11 @@
-// 審査員の好みの分。吸い感が好みどおりなら4点、味は入れた割合で好き度を平均して−4〜＋4点。
-// 出来（tasting.js）は誰が見ても同じ点なので、審査員ごとに評価が分かれるのはここだけ。
-// 同じ腕前で葉だけを替えた時の出来の差（第1〜3章で1〜3点、熱に強いミントを使う第4章で4〜6点）に埋もれない大きさにする。
-import { DRAW_LEVELS, JUDGE_TASTING } from "../core/judge-preferences.js";
+// 好みの基準点。吸い感が好みどおりなら3点、味は入れた割合で好き度を平均して−3〜＋3点。
+// 出来（tasting.js）は誰が見ても同じ点。好みの重みは投票の評価にだけ掛け、講評には基準点を使う。
+import { DRAW_LEVELS, JUDGE_TASTING, preferenceWeight } from "../core/judge-preferences.js";
 import { drawFeel } from "./draw-feel.js";
 import { tasteShares } from "./leaf-tastes.js";
 
-const DRAW_MATCH = 4;
-const LIKING = { 大好き: 4, 好き: 2, 苦手: -4 };
+const DRAW_MATCH = 3;
+const LIKING = { 大好き: 3, 好き: 1.5, 苦手: -3 };
 const NOTICED = 1; // 味の分がこれより小さい時は、審査員も話題にしない。
 
 // 相手の一台も、はじめと同じ好みで見る。葉は本人の持ち味（data/characters.json の得意なフレーバー）。課題の葉は全員同じなので数えない。
@@ -45,7 +44,7 @@ export function judgeLiking(judge, craft, contestant = "hajime") {
 /** 評価に足す点。 */
 export function likingPoints(judge, craft, contestant) {
   const { draw, taste } = judgeLiking(judge, craft, contestant);
-  return draw + taste;
+  return (draw + taste) * preferenceWeight(judge);
 }
 
 /** 好みで話すこと（remake/data/broadcast.json の judgeBallot の項目名）。評価が大きく動いた順。 */

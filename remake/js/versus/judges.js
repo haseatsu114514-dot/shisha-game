@@ -1,8 +1,8 @@
 // 審査員データ。対戦相手を選ぶ画面・機材を選ぶ画面・作りパート（一時停止つき）の、どこから開いても同じ一枚を見せる。
-// 吸い感と四つの味の好き度。対戦で専用採点があるときだけ追加条件を添える。
+// 好みの倍率と、吸い感と四つの味の好き度。対戦で専用採点があるときだけ追加条件を添える。
 // 審査員を横に並べ、同じ味を全員ぶん見比べられるようにする。何人いてもスクロールなしで収める。
 import { el } from "../core/util.js";
-import { DRAW_LEVELS } from "../core/judge-preferences.js";
+import { DRAW_LEVELS, preferenceLabel } from "../core/judge-preferences.js";
 import { GENRES } from "../core/flavor-genres.js";
 import { judgePortrait } from "./guests.js";
 import { FINAL, favoriteTaste, likingOf, popularity, preference } from "./rules.js";
@@ -82,6 +82,11 @@ function judgeTable(judges, genre) {
       el("b", guest.code ?? guest.name), el("small", guest.alias ?? guest.camp),
     ]))])]),
     el("tbody", [
+      row(["採点基準", el("br"), "好みの倍率"], judges.map(guest => {
+        if (guest.id === "balance") return el("td", [el("b", "特別採点"), "技術1割"]);
+        const label = preferenceLabel(guest.weight);
+        return el("td", { dataset: { weight: guest.weight } }, [el("b", label), "×" + guest.weight.toFixed(1)]);
+      }), { class: "sv-weight" }),
       row(["吸い感", el("br"), "吸う時の抵抗"], judges.map(guest => el("td", { dataset: { level: "好き" } }, [
         el("b", "♥" + guest.feel), feelMark(guest.feel),
       ])), { class: "sv-feel" }),
@@ -204,7 +209,7 @@ export function judgeDialog(label, content, working = false) {
   }, { once: true }));
   document.body.append(dialog);
   dialog.showModal();
-  if (dialog.querySelector(".sv-balance-hint + table")) fitJudgeTable(dialog);
+  if (dialog.querySelector(".sv-weight")) fitJudgeTable(dialog);
   close.focus({ preventScroll: true });
   return { closed, close: () => dialog.close() };
 }

@@ -1,15 +1,25 @@
-// 審査員の好み。一台の出来は全員が同じ見方で採点し、人ごとに違うのは吸い感（draw）と味（taste）の好みだけ（VSF48）。
+// 一台の出来は全員が同じ見方で採点し、吸い感（draw）と味（taste）の好みと、その重み（weight）が人ごとに違う。
 // 章による傾向は、その大会で実際に座る審査員の組み合わせで決まる。
 export const DRAW_LEVELS = Object.freeze(["軽い", "普通", "重い"]);
 // taste は四つの味（core/flavor-genres.js）の好き度で、書いていない味は「ふつう」。全員に、吸い感と「大好き」な味を一つ持たせる（VSF74）。
 export const JUDGE_TASTING = Object.freeze({
-  uezono: { draw: "普通", taste: { fruit: "大好き", fresh: "好き" } },
-  samechan: { draw: "軽い", taste: { deep: "大好き", fresh: "苦手" } },
-  dr_charcoal: { draw: "軽い", taste: { fresh: "大好き", sweet: "好き" } },
-  sensu: { draw: "普通", taste: { deep: "大好き" } },
-  emil: { draw: "重い", taste: { sweet: "大好き", deep: "好き", fresh: "苦手" } },
-  da_silva: { draw: "重い", taste: { fruit: "大好き" } },
+  uezono: { weight: 1.2, draw: "普通", taste: { fruit: "大好き", fresh: "好き" } },
+  samechan: { weight: 1.2, draw: "軽い", taste: { deep: "大好き", fresh: "苦手" } },
+  dr_charcoal: { weight: 0.8, draw: "軽い", taste: { fresh: "大好き", sweet: "好き" } },
+  sensu: { weight: 1, draw: "普通", taste: { deep: "大好き" } },
+  emil: { weight: 1, draw: "重い", taste: { sweet: "大好き", deep: "好き", fresh: "苦手" } },
+  da_silva: { weight: 1.2, draw: "重い", taste: { fruit: "大好き" } },
 });
+
+/** 好みの点に掛ける倍率。どの大会も技術重視と好み重視が一人ずつで、平均は1。 */
+export function preferenceWeight(judge) {
+  return JUDGE_TASTING[judge]?.weight ?? 1;
+}
+
+/** 本編と水煙VSで共通の採点基準の呼び名。 */
+export function preferenceLabel(weight) {
+  return weight < 1 ? "技術重視" : weight > 1 ? "好み重視" : "標準";
+}
 
 export const TOURNAMENT_PANELS = Object.freeze({
   1: { event: "SMOKE CROWN CUP", seats: ["uezono", "dr_charcoal", "sensu"] },

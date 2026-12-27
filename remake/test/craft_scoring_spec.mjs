@@ -325,19 +325,20 @@ delete s.flags._legacy_mint_tournament;
 assert.equal(isSuyakiBowl("suyaki_hagal"), true);
 assert.equal(isSuyakiBowl("silicone_bowl"), false);
 
-// 5. 審査員の評価は、全員共通の出来＋その人の好み（VSF48）。吸い感が合えば4点、味は入れた割合で −4〜＋4点
+// 5. 全員共通の出来に、吸い感と味の基準点を審査員ごとの重みで足す。
 const cupOf = (mix, pack = "normal") => ({ mix, pack, waterResult: { drawFeel: "普通" } });
-for (const [judge, cs, draw, taste, why] of [
-  ["uezono", cupOf({ peach: 12 }), 4, 4, "吸い感もフルーティも好みどおり"],
-  ["uezono", cupOf({ peach: 6, chocolate: 6 }), 4, 2, "好きな味が半分なら半分"],
-  ["samechan", cupOf({ mint: 12 }, "fluffy"), 4, -4, "軽い吸い感は好き、刺激は苦手"],
-  ["emil", cupOf({ chocolate: 9, mint: 3 }, "firm"), 4, 2, "スイート大好きと刺激苦手を割合で足す"],
-  ["da_silva", cupOf({ peach: 12 }), 0, 4, "吸い感が合わなくても引かない"],
-  ["sensu", cupOf({ mint: 12 }), 4, 0, "千翠は味を問わない"],
-  ["dr_charcoal", cupOf({ peach: 12 }), 0, 0, "博士は味も吸い感も問わない"],
+for (const [judge, cs, draw, taste, weight, why] of [
+  ["uezono", cupOf({ peach: 12 }), 3, 3, 1.2, "吸い感もフルーティも好みどおり"],
+  ["uezono", cupOf({ peach: 6, chocolate: 6 }), 3, 1.5, 1.2, "好きな味が半分なら半分"],
+  ["samechan", cupOf({ mint: 12 }, "fluffy"), 3, -3, 1.2, "軽い吸い感は好き、刺激は苦手"],
+  ["emil", cupOf({ chocolate: 9, mint: 3 }, "firm"), 3, 1.5, 1, "スイート大好きと刺激苦手を割合で足す"],
+  ["da_silva", cupOf({ peach: 12 }), 0, 3, 1.2, "吸い感が合わなくても引かない"],
+  ["sensu", cupOf({ mint: 12 }), 3, 0, 1, "千翠は刺激系に加点しない"],
+  ["dr_charcoal", cupOf({ peach: 12 }), 0, 0, 0.8, "博士はフルーティに加点しない"],
+  ["dr_charcoal", cupOf({ chocolate: 12 }, "fluffy"), 3, 1.5, 0.8, "技術重視でも好きな味と吸い感を評価"],
 ]) {
   assert.deepEqual(judgeLiking(judge, cs), { draw, taste }, `${judge}: ${why}`);
-  assert.equal(likingPoints(judge, cs), draw + taste);
+  assert.equal(likingPoints(judge, cs), (draw + taste) * weight);
 }
 
 // 6. 廃止パイプの返金・移行（非所有セーブは書き換えない）
