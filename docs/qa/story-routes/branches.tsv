@@ -382,8 +382,8 @@ cs_uezono_taste	see_before	0	condition	T	see_before_met	{"condition_type":"flag"
 cs_uezono_taste	see_before	0	condition	F	see_before_poster	{"condition_type":"flag","flag":"_met_uezono"}
 cs_pakki_rehearsal	main	0	condition	T	microphone_after	{"condition_type":"tournament_finished","tournament_chapter":1}
 cs_pakki_rehearsal	main	0	condition	F	microphone_before	{"condition_type":"tournament_finished","tournament_chapter":1}
-cafe_uezono_break	main	1	condition	T	known	{"condition_type":"flag","flag":"_met_uezono"}
-cafe_uezono_break	main	1	condition	F	intro	{"condition_type":"flag","flag":"_met_uezono"}
+cafe_uezono_break	main	1	condition	T	known	{"condition_type":"met","char_id":"uezono"}
+cafe_uezono_break	main	1	condition	F	intro	{"condition_type":"met","char_id":"uezono"}
 cafe_naru_followup	main	0	condition	T	shared	{"condition_type":"flag","flag":"_spot_choice_naru_cafe_share"}
 cafe_naru_followup	main	0	condition	F	next_time	{"condition_type":"flag","flag":"_spot_choice_naru_cafe_share"}
 kannon_adam_followup	main	1	condition	T	prayed	{"condition_type":"flag","flag":"_spot_choice_adam_pray"}

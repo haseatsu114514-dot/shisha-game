@@ -948,6 +948,17 @@ VS選択は初回7,480 ms・再訪5,243 ms。表示時間の超過が残るた�
 - 回帰検査は13本すべて成功。mashiro_time、hiyori_chapter_visits、sandboard_naru_intro、night_home_resume、ch4_longlong、bond_after、ngplus_carry、leaf_carry、bonds、relationship_digests、story_routes、dubai_bonds、affinity_stages。
 - 中間集計。表示1,674種、表示・保存431/514、遷移1,521/2,014。判断待ちは遷移302件と台本41本。未確認191件はすべて条件分岐。
 
+## 喫茶こはくの上園の挨拶と、ひよりの第2章での交流
+
+- 修正前。Hd5-67-0は大会などで上園と面識あり（met.uezono）、喫茶の自己紹介の印（_met_uezono）はなし。67日昼に喫茶こはくへ入ると、上園もはじめも初対面の自己紹介をした。Ej1-9-0はどちらもなく、9日昼に同じ自己紹介。喫茶での遭遇は一度限りで、従来の条件は初対面の枝の中で初めて付く印を参照していた。
+- 修正。data/dialogue/ch1_spots.json の cafe_uezono_break 冒頭だけ、面識の判定を他の登場人物と同じ met に変更。台詞と、初対面のときに喫茶での名乗りを記録する処理はそのまま。remake/test/town_ties.mjs の追加検査は変更前に失敗、変更後は12件すべて成功。
+- 修正後。同じ2本のセーブでReHdは「上園さん、こんにちは」、ReEjは初対面の自己紹介。ともに来店後の保存で面識と喫茶の既読を確認。名乗りの印が新しく付いたのはReEjのみ。修正前に読んだHd・Ej・EdCsの当該場面は現行の再生集計から除外した。
+- EdCsはEj1-4-1から。昼に喫茶、夜にC.STATIONへ通い、9日昼に上園と自己紹介した後、12日昼にC.STATIONのsee_before_met。第2章のFarDはCofD2-19-0から19日の喫茶を見送り、23日に味覚の話を読んでから、25日に上園のtaste_far・close_far。CofDの19日昼は両方near。
+- 施設関連の確認。town_ties、growth_effects、story_routes、relationship_digestsとブラウザのspot_encounters（23件）を再実行し成功。修正前と後のJSONを比較し、挨拶の条件以外に差分なし。
+- ひより。AxHi1-13-0からQuickHで大会を終え、16日のバイト後にスミの案内。QuickH2-17-0からAcrossHで17日夜に斧投げ、20日夜に仕事の話と友人回答、21日夜に桃・約束・締めくくり。翌朝に再開する保存で締めくくり日21と友人を確認。以前のnより4日早い。
+- AcrossH2-22-0からAfterHiで22日夜にPEPPERMINTの相席でshop_charm。地元に残ると25日夜・27日夜のC.STATIONで健康診断、カプセルトイ。AfterHi2-24-0からWideHiで24日夜に柚ヶ谷の侠煙堂に寄るとそこで健康診断、25日夜・27日夜のC.STATIONでカプセルトイ、鏡。daily/hiyori.jsのHIYORI_CH2_TALKSはこの後に通勤の話もあり、通常の相席より先に読む。両周回とも第2章内に後日談2話目のother_shopは未確認。
+- 中間集計。表示1,676種、表示・保存431/514、遷移1,525/2,014。判断待ちは遷移302件と台本41本、未確認は条件分岐187件。
+
 # 本編の音声監査
 
 ## 音 R1　設計と原音
