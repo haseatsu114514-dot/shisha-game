@@ -248,7 +248,7 @@
 .ichi-bust {
   position: absolute; inset: -5% 0 -6%; overflow: hidden; mask-image: linear-gradient(black 79%, transparent);
 }
-.ichi-bust img { width: min(105cqw, 50cqh); top: 33%; left: 48%; filter: drop-shadow(0 3px 4px #211229aa); }
+.ichi-bust img { width: min(105cqw, 50cqh); top: 33%; left: 50%; filter: drop-shadow(0 3px 4px #211229aa); }
 .ichi-rival-name, .ichi-hint {
   position: absolute;
   left: 0;
