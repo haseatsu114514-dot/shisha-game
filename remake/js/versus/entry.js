@@ -435,6 +435,12 @@ function entrance(rival) {
   const from = card && [card.top - page.top, page.right - card.right, page.bottom - card.bottom, card.left - page.left];
   const crest = characterCrest(rival.id);
   const boss = castArt(rival.id, ".sv-boss");
+  // 名乗りは店主別の描き文字。届くまではゲーム中の呼び名をそのまま読めるようにする。
+  const name = el("b.sv-name", rival.name);
+  const lettering = el("img", {
+    alt: rival.name, onload: () => name.replaceChildren(lettering),
+    src: `img/ui/versus/names/${rival.id}.svg`,
+  });
   const stage = el("button.sv-stage", {
     type: "button", dataset: { rival: rival.id },
     style: {
@@ -450,7 +456,7 @@ function entrance(rival) {
     boss,
     el("span.sv-floor", [
       el("strong.sv-alias", rival.title),
-      el("b.sv-name", rival.name),
+      name,
       el("small", rival.shop),
     ]),
     el("span.sv-no", [el("small", final ? "FINAL" : "STAGE"), el("b", final ? "BOSS" : "0" + (progress.defeated.length + 1))]),
