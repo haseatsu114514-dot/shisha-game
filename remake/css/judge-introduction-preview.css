@@ -48,15 +48,25 @@ select { min-height: 44px; background: #1b3539; color: var(--ivory); border: 0; 
 .board-heading h2 { color: var(--gold); font: 700 17px/1.35 var(--sans); letter-spacing: .04em; overflow-wrap: anywhere; }
 .lineup { display: grid; gap: 8px; }
 .lineup-row {
-  display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; grid-template-areas: "avatar id chev" "facts facts facts";
-  align-items: center; gap: 7px 10px; width: 100%; padding: 8px; border: 1px solid var(--line); border-left: 3px solid var(--accent);
+  display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; grid-template-areas: "avatar id chev" "facts facts facts";
+  align-items: center; gap: 4px 10px; width: 100%; padding: 7px 8px; border: 1px solid var(--line); border-left: 3px solid var(--accent);
   border-radius: 5px; color: var(--ivory); text-align: start; background: linear-gradient(110deg, var(--panel-hi), var(--panel) 55%);
 }
 .lineup-row:hover { background: #22454a; }
+.lineup-row:has(.judging-style) { grid-template-areas: "avatar id chev" "weights weights weights" "facts facts facts"; }
 .lineup-row .avatar { grid-area: avatar; }
 .lineup-identity { grid-area: id; display: grid; min-width: 0; }
 .lineup-name { font: 700 19px/1.3 var(--serif); overflow-wrap: anywhere; }
 .lineup-role { color: var(--muted); font-size: 12px; font-weight: 700; }
+.judging-style {
+  display: grid; grid-template-columns: 5em auto auto auto; justify-content: space-between; align-items: baseline;
+  font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.lineup-row .judging-style { grid-area: weights; }
+.judging-style b { color: var(--accent); }
+.judging-style .emphasis { color: var(--heart); }
+.card-keys .scoring { grid-template-columns: 1fr; }
+.card-keys .judging-style { padding: 4px 6px; border-radius: 3px; background: var(--ink-deep); font-size: clamp(12px, 4.4cqi, 14px); }
 .chevron { grid-area: chev; padding-inline: 4px; color: var(--accent); font-size: 26px; line-height: 1; }
 .lineup-facts { grid-area: facts; display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 5px; }
 .lineup-fact { display: flex; flex-wrap: wrap; align-content: start; gap: 0 9px; padding: 3px 8px 4px; border-radius: 3px; background: var(--ink-deep); }
@@ -71,7 +81,7 @@ select { min-height: 44px; background: #1b3539; color: var(--ivory); border: 0; 
 .portrait { max-width: none; transform: translate(calc(-1 * var(--eye-x, 50%)), calc(-1 * var(--eye-y, 17%))); }
 .portrait:not([src]) { visibility: hidden; }
 .avatar {
-  position: relative; display: block; width: 56px; height: 56px; overflow: hidden; border-radius: 4px;
+  position: relative; display: block; width: 48px; height: 48px; overflow: hidden; border-radius: 4px;
   background: radial-gradient(circle at 50% 38%, #3c6566, #1a3236 72%); box-shadow: inset 0 0 0 1px #ffffff1c;
 }
 .avatar .portrait { position: absolute; left: 50%; top: 46%; width: calc(38% * var(--portrait-scale, 7.6)); }
@@ -129,6 +139,15 @@ select { min-height: 44px; background: #1b3539; color: var(--ivory); border: 0; 
 }
 .choices > .selected { color: #132224; border-color: transparent; background: var(--accent); font-size: 14px; box-shadow: 0 0 0 1px #ffffff40 inset, 0 2px 6px #050d0f70; }
 .selected i { font: 700 10px/1 system-ui, sans-serif; font-style: normal; }
+.draw-key::before { content: "▼"; margin-right: 3px; color: #ff9cb7; }
+.draw-meter {
+  display: block; position: relative; width: 100%; height: 4px; margin-top: 7px;
+  background: repeating-linear-gradient(to right, #8ba7a7 0 calc(100% / 3 - 2px), transparent calc(100% / 3 - 2px) calc(100% / 3));
+}
+.draw-meter::after {
+  content: ""; position: absolute; bottom: 1px; left: var(--target); transform: translateX(-50%);
+  border: 5px solid transparent; border-top: 7px solid #ff729f; border-bottom: 0; filter: drop-shadow(0 1px 1px var(--ink-deep));
+}
 .choices.pending {
   display: flex; align-items: baseline; justify-content: space-between; min-height: 30px; padding: 4px 9px; border-radius: 3px; background: var(--ink-deep);
 }
@@ -198,6 +217,9 @@ select { min-height: 44px; background: #1b3539; color: var(--ivory); border: 0; 
 .station-tablet .rule-sheet-foot { margin-top: 10px; color: var(--muted); font-size: 12px; text-align: end; }
 @media (max-width: 300px) {
   #scene { padding-inline: 6px; }
+  .venue .board-heading { margin-inline: -6px; }
+  .lineup-row { column-gap: 6px; }
+  .chevron { padding-inline: 0; }
   .station-tablet .bar h1 { font-size: 14px; letter-spacing: .03em; gap: 6px; }
   .tablet-tabs button { padding: 0 8px; font-size: 12px; }
   .lineup-name { font-size: 17px; }

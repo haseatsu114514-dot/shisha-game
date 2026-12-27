@@ -349,9 +349,11 @@
             "text": "ドアの前で足を止めた時、覚えのある甘い匂いがした。"
           },
           {
-            "speaker": "ageha",
-            "face": "surprise",
-            "text": "……あれ？ あーーっ！ 荷物の人！ 商店街で袋ぶちまけてた！"
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ev_ageha_kannon",
+            "next_true": "first_cameo_kannon",
+            "next_false": "first_cameo_street"
           },
           {
             "speaker": "hajime",
@@ -362,6 +364,20 @@
             "speaker": "ageha",
             "face": "smile",
             "text": "いいって！ けがなかったなら、それで優勝っしょ"
+          }
+        ],
+        "first_cameo_kannon": [
+          {
+            "speaker": "ageha",
+            "face": "surprise",
+            "text": "……あれ？ あーーっ！ 観音堂で袋ぶちまけてた人！"
+          }
+        ],
+        "first_cameo_street": [
+          {
+            "speaker": "ageha",
+            "face": "surprise",
+            "text": "……あれ？ あーーっ！ 荷物の人！ 商店街で袋ぶちまけてた！"
           }
         ],
         "first_new": [
@@ -404,7 +420,7 @@
           {
             "speaker": "hajime",
             "face": "smile",
-            "text": "その匂い、しろくまグミだったんですね"
+            "text": "あの時の匂い、やっぱりホワイトグミベアだったんですね"
           }
         ],
         "first_gummy_new": [

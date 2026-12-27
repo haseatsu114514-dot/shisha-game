@@ -69,14 +69,15 @@ export function createContinueView({ script, speaker, character, chapter, oppone
   const next = el("button.go-next", { type: "button", text: "›", "aria-label": "台詞を送る", dataset: { test: "continue-next" } });
   const proceed = el("button.go-proceed", { type: "button", text: "進む →", hidden: true, dataset: { test: "continue-proceed" } });
   // セリフと区別できる2択ボタン。見た目はCSS、文言は実テキストで表示する。
-  const incentive = assist ? "難易度を選べます" : "";
-  const retryLabel = opponent ? `${opponent}と再戦` : chapter === 1 ? `DAY${TOURNAMENT_DAY}の大会から再挑戦` : "最初から再挑戦";
+  const retryLabel = opponent ? `${opponent}と再戦` : chapter === 1 && assist ? `DAY${TOURNAMENT_DAY} 在庫・体力を戻して再挑戦`
+    : chapter === 1 ? `DAY${TOURNAMENT_DAY}の大会から再挑戦`
+    : chapter === 2 && assist ? "在庫・体力を戻して制作から再挑戦" : "最初から再挑戦";
   const retry = el("button.go-choice.go-retry", { type: "button", "aria-label": retryLabel, dataset: { test: "retry" } },
     [...(neon ? choiceFrames() : []),
       el("span.go-choice-label", { text: topActions && chapter !== 1 ? "する" : retryLabel })]);
   const quit = el("button.go-choice.go-quit", { type: "button", "aria-label": opponent ? "相手選択に戻る" : "諦める・タイトルへ戻る", dataset: { test: "game-over-title" } },
     [...(neon ? choiceFrames() : []),
-      el("span.go-choice-label", { text: opponent ? "相手選択に戻る" : "諦める" })]);
+      el("span.go-choice-label", { text: opponent ? "相手選択に戻る" : layout === "manga" ? "タイトルへ戻る" : "諦める" })]);
   function choiceFrames() {
     return [el("img.go-choice-frame", { src: art("neon_quit_frame"), alt: "", "aria-hidden": "true", draggable: "false" }),
       el("img.go-choice-frame.go-choice-frame-selected", { src: art("neon_retry_frame"), alt: "", "aria-hidden": "true", draggable: "false" })];
@@ -105,8 +106,9 @@ export function createContinueView({ script, speaker, character, chapter, oppone
     ...(bar ? [bar] : []),
     ...(echoLayer ? [echoLayer] : []),
     el("header.go-heading", [title, clock, ...(topActions ? [actions] : [])]),
-    !opponent && el("p.go-limit-note", { class: incentive ? "go-incentive" : "",
-      text: incentive ? (timed ? incentive : "時間制限なし　◆　" + incentive) : "初回は時間制限なし（カウントは演出です）",
+    !opponent && el("p.go-limit-note", { class: assist ? "go-incentive" : "",
+      text: assist ? (timed ? "時間切れでタイトルへ ◆ 難易度選択可" : "初回はカウント後も難易度を選べます")
+        : "初回は時間制限なし（カウントは演出です）",
       "aria-hidden": "true" }),
     el("div.go-left", [el("div.go-portrait", [image])]),
     el("div.go-right", [

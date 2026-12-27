@@ -7,17 +7,17 @@ export const PLAN = [
   // 喫茶は体力を回復し、スロットが回らない。休養明けの昼は、なるの店で解放したC.STATIONへ。
   "c_station", "minto",
   // 店番は昼夜を通して1回転。誘いのシフトの間には、体力を使う一コマの外出も入れる。
-  "kannon", "choizap",
-  // 観音堂の小話は時間を使わないため、ジムの次は既に夜。昼限定の喫茶には行かず休む。
-  "rest", "kannon",
+  "choizap",
+  // ジムの次は既に夜。昼限定の喫茶には行かず休む。
+  "rest",
   "c_station", "customer",
   "adam", "baito:sumi",
-  "rio", "kannon",
+  "rio",
   "choizap", "rest",
   "naru", "choizap",
   "rio", "baito:sumi",
   // 休養では回らないため、後半にも消耗する外出を残して20回以上の実回転を検証する。
-  "adam", "kannon",
+  "adam",
   "baito:steam", "customer",
   "minto", "customer", "rest", "rest",
 ];

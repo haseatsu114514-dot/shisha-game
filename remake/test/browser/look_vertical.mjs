@@ -1695,7 +1695,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       const time = slot ? "night" : "day";
       await check(`ch1-elevated-map-${weather}-${time}`, async (page) => {
         await setupDaily(page, { weatherSeed, slot, allMapSpots: true });
-        const placeIds = ["shop", "minto", "cafe", "choizap", "axe_bar", "tonari", "kannon", "naru", "adam", "c_station", "rest"];
+        const placeIds = ["shop", "minto", "cafe", "choizap", "axe_bar", "tonari", "naru", "adam", "c_station", "rest"];
         assert.deepEqual((await page.locator(".vt-pin").evaluateAll(nodes => nodes.map(node => node.dataset.spot))).sort(), [...placeIds].sort());
         const snapshot = () => page.evaluate(async () => {
           const { state } = await import("./js/core/state.js");
@@ -1746,7 +1746,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await setupDaily(page, { weatherSeed: 0, allMapSpots: true });
     const places = await page.evaluate(async () => {
       const { osuStationPinPosition } = await import("./js/looks/vertical/map-places.js");
-      return ["station", "minto", "choizap", "cafe", "axe_bar", "shishark", "tonari", "kannon", "shop", "naru", "adam", "ch5_to_tokyo", "rest", "c_station", "ch5_call"]
+      return ["station", "minto", "choizap", "cafe", "axe_bar", "shishark", "tonari", "shop", "naru", "adam", "ch5_to_tokyo", "rest", "c_station", "ch5_call"]
         .map(id => [id, ...osuStationPinPosition(id)]).concat([["work", ...osuStationPinPosition("", "work")]]);
     });
     // 同じ作り方で描き直した街も、端に置かず、どの2か所も全体表示で指1本ぶん離れる（横幅の11.3%で44px）
@@ -1819,10 +1819,10 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       await page.locator(t("vt-row-" + id)).tap();
       assert.equal(await page.locator(t("vt-map-list")).isVisible(), false, "choosing a row closes the list");
     };
-    // 斜め下の PEPPERMINT より、Dr.fookah の下に並ぶ観音堂を優先する。
+    // 観音堂は地図に出ず、下の PEPPERMINT へ移動する。
     await selectRow("shop");
     await pad(page, "down");
-    assert.deepEqual(await selected(), { mine: "kannon", live: "kannon" });
+    assert.deepEqual(await selected(), { mine: "minto", live: "minto" });
     await pad(page, "up");
     assert.deepEqual(await selected(), { mine: "shop", live: "shop" });
     await selectRow("adam");
@@ -2094,7 +2094,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await page.locator(t("vt-chip-wide")).click();
     await assertSignLayout();
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-sign-overview.png` });
-    for (const [id, label] of [["shop", "ショップ"], ["kannon", "参拝"], ["axe_bar", "ミニゲーム"], ["rest", "自宅"]]) {
+    for (const [id, label] of [["shop", "ショップ"], ["axe_bar", "ミニゲーム"], ["rest", "自宅"]]) {
       await openMapList(page);
       await page.locator(t(`vt-row-${id}`)).click();
       assert.equal(await category.textContent(), label);
@@ -7121,7 +7121,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await setupDaily(page, { day: 8, allMapSpots: true, registered: true, recentVisits: true });
     const card = page.locator(t("vt-dest"));
     const heights = [];
-    for (const [id, text] of [["kannon", "境内の小話"], ["choizap", "体力を使って上限を伸ばす"], ["cafe", "繁華街"], ["naru", "なる"], ["rest", "自宅"], ["c_station", "審査員情報"]]) {
+    for (const [id, text] of [["choizap", "体力を使って上限を伸ばす"], ["cafe", "繁華街"], ["naru", "なる"], ["rest", "自宅"], ["c_station", "審査員情報"]]) {
       const pin = page.locator(`.vt-pin[data-spot="${id}"]`);
       if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
       await page.waitForFunction(id => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === id, id);

@@ -62,7 +62,7 @@ export const CH2_NIGHTS = [
     // #1650: 帰り際に試供品の苺を受け取り、tonariのまかないで熱だけを試す導線にする
     { id: "ch2_strawberry_sample", file: "ch2_main", bg: C_STATION_TASTING_BG, sample: true },
   ] },
-  { day: 10, pin: "tonari", label: "スミさんの沈黙", beat: "夜。配合ノートを受け取りに、tonariへ──", steps: [
+  { day: 10, pin: "tonari", label: "スミさんの沈黙", beat: "夜。配合ノートのある、閉店間際のtonariへ──", steps: [
     // #1733: ノートを受け取りに寄った閉店間際にあげはが来る→駅まで送って店へ戻り、半分灯りの落ちた店でスミさんの話を聞く
     { id: "remake_ch2_ageha_slump", file: "ch2_ageha_story" },
     { id: "ch2_sumi_silence", file: "ch2_main" },

@@ -485,6 +485,7 @@ export const FLAG_EXACT_RULES = [
   ["_errand_shop_told", "progression"],
   ["_lemon_gift_read", "progression"], // 第1章初日のレモン贈答の場面を読み終えた（daily/calendar.js）
   ["_ev_ageha_cameo", "person"],
+  ["_ev_ageha_kannon", "person"],
   ["_ev_ageha_return_bag", "person"],
   ["_ev_baito_regular_02", "progression"],
   ["_ev_day5", "progression"],

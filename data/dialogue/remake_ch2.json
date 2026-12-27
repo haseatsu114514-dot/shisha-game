@@ -312,14 +312,30 @@
         ],
         "first_cameo": [
           {
-            "speaker": "ageha",
-            "face": "smile",
-            "text": "……あ！ 商店街で、荷物ばらまいてた子じゃん"
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ev_ageha_kannon",
+            "next_true": "first_cameo_kannon",
+            "next_false": "first_cameo_street"
           },
           {
             "speaker": "hajime",
             "face": "normal",
             "text": "あの時の……。逢縁はじめです。tonariで働いてます"
+          }
+        ],
+        "first_cameo_kannon": [
+          {
+            "speaker": "ageha",
+            "face": "smile",
+            "text": "……あ！ 観音堂で、荷物ばらまいてた子じゃん"
+          }
+        ],
+        "first_cameo_street": [
+          {
+            "speaker": "ageha",
+            "face": "smile",
+            "text": "……あ！ 商店街で、荷物ばらまいてた子じゃん"
           }
         ],
         "first_new": [

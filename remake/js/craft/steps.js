@@ -44,7 +44,7 @@ import { waterComfort } from "./water.js";
 export const REGULATION = {
   1: { flavor: "lemon", supply: "lemon", min: 2, label: "課題フレーバー「レモン」を2g以上（大会支給）" },
   // 課題の判定は系統キー。苺の表示と支給には試煙会のアフサールの新作を使う。
-  2: { flavor: "strawberry", supply: "afsahr_strawberry", min: 4, label: "課題フレーバー「ストロベリー」を4g以上" },
+  2: { flavor: "strawberry", supply: "afsahr_strawberry", min: 4, label: "課題フレーバー「ストロベリー」を4g以上。支給品も手持ちの苺も数える" },
   // オーナー決定 10/28：4g以上・大会支給。チョコは通常（chocolate）。メーカーは箱に合わせてAH（AIU41）。
   3: { flavor: "chocolate", supply: "chocolate", min: 4, label: "課題フレーバー「AH チョコレート」を4g以上（大会支給）" },
   // 第5章 SHISHA-9000 戦（brand/story_and_structure.md「同じ葉で二本」）。runner の候補制限に加え、単体12gを判定する。
@@ -254,6 +254,7 @@ const leafName = (id) => String(DB.flavorById?.[id]?.short_name || DB.flavorById
 export const goldenLabel = (recipe) => Object.entries(recipe?.golden || {}).map(([id, w]) => `${leafName(id)}${w}`).join("：");
 
 export const MIX_BASE_SCORE = 90;
+const CARDAMOM_LESSON_NOTE = "カルダモンの一つまみ。全体の2割以内に収めた";
 
 /** 配合の基礎点は一律。大会の課題と黄金比は、品質とは別に判定する。recipe は黄金比に届いた一台だけ。 */
 export function evaluateMix(cs, owner = state) {
@@ -264,7 +265,7 @@ export function evaluateMix(cs, owner = state) {
   let score = total > 0 ? MIX_BASE_SCORE : 0;
   const cardamom = flavorFamilyGrams(mix, "cardamom");
   if (state.flags?._sumi_cardamom_learned === true && cardamom > 0 && cardamom / total <= .2) {
-    score += LESSON_TUNING.mix; notes.push("カルダモンの一つまみ。全体の2割以内に収めた");
+    score += LESSON_TUNING.mix; notes.push(CARDAMOM_LESSON_NOTE);
   }
   if (total > 0 && growthLesson(state, "M-S6") && flavorFamilyGrams(mix, "blueberry") / total >= .2) {
     score += LESSON_TUNING.mix; notes.push("ブルーベリーに帰る。全体の2割以上を使った");
@@ -591,6 +592,9 @@ export async function stepMix(cs, signal) {
   const r = cs.mixInfo.recipe;
   if (cs.mixInfo.golden === "hit" && !["tutorial", "tournament", "home"].includes(cs.mode)) {
     earnRecipeDiscovery(r.id, { golden: true });
+  }
+  if (cs.practiceKind !== "versus" && cs.mixInfo.notes.includes(CARDAMOM_LESSON_NOTE)) {
+    toast("カルダモンが全体の2割以内。配合に加点", { kind: "good" });
   }
   // 黄金比（#627）: 配合中は出さず、確定したあとだけ知らせる（＋−を押すだけで答えが探せないように）
   if (cs.mixInfo.golden === "hit") toast(`✨ 黄金比！ ${goldenLabel(r)}`, { kind: "good", se: "twinkle" });

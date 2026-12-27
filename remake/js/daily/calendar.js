@@ -184,12 +184,6 @@ export async function runDaily(def) {
     if (state.chapter === 1 && state.slot < 2 && await reportDeliveryBatch() === false) return;
     await chapterDef.morningDeparture?.();
     if (state !== owner) return;
-    // DAY3の朝、地図へ出る前に観音堂へ。昼枠を使わず、昼より先へ進んだ旧セーブは巻き戻さない。
-    if (state.chapter === 1 && state.day === 3 && state.slot === 0 && !state.flags._ch1_day3_kannon_done) {
-      await reflectAtSpot("kannon", { direct: true, onExit: () => { owner.flags._ch1_day3_kannon_done = true; } });
-      if (state !== owner) return;
-      updateHud();
-    }
     while (state.slot < 2) {
       const story = await chapterDef.slotEvent?.();
       if (story) {
@@ -629,7 +623,8 @@ async function staminaGuard(cost, { mandatory = false, reselect = false } = {}) 
   if (!(cost < 0) || !coldRisk(staminaAfter(cost) / maxStamina({ forCondition: true }))) return true;
   const go = await modal({
     title: tournamentEve() ? "大会前夜の体力に注意" : "行動後の体力に注意",
-    body: (tournamentEve() ? "この行動で体力が赤くなる。風邪をひくと休めずに大会本番だ。" : "この行動で体力が赤くなる。明日は風邪で寝込むかも。")
+    body: (conditionForRatio(staminaRatio({ forCondition: true })).health === "red" ? "体力はすでに赤だ。" : "この行動で体力が赤くなる。")
+      + (tournamentEve() ? "風邪をひくと休めずに大会本番だ。" : "明日は風邪で寝込むかも。")
       + (!tournamentEve() && chapterDef.homeShisha?.() !== false && homeRig(state) ? "<br>家シーシャには帰宅時の「好調」が必要。" : "")
       + (mandatory ? "<br>今日はシフトの日。" : ""),
     options: mandatory ? [{ label: "わかった", value: true, test: "stamina-go" }]
@@ -1303,7 +1298,7 @@ async function endDay({ returnedToTonari = false } = {}) {
     const sameVisit = returnedToTonari && ev.pin === "tonari";
     returnedToTonari = false;
     if (rested || state.restDay?.illnessHealth) await beat("今日は休んでいたが、この予定だけは外せない——");
-    else if (restedTonight) await beat("少し横になってから、もう一度出かけた——");
+    else if (restedTonight) await beat("少し横になってから、もう一度出かけた。夜の予定は外せない——");
     if (ev.beat && !sameVisit) await beat(ev.beat);
     return sameVisit ? { returnedToTonari: true } : undefined;
   });

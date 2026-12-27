@@ -19,7 +19,7 @@ export const careView = {
     .map(line => ({
       target: THERMO_LINE.test(line.say) ? "thermo" : "ctrl",
       ...line,
-      label: line.say.includes("炭を選ぶ間") ? "下の炭をタップで交換。もう一度押すと取り消せる" : line.label,
+      label: line.say.includes("炭を選ぶ間") ? "下の炭をタップで交換・取消。替えない時も「決定」" : line.label,
     })),
   create() {
     const time = el("b.vtc-care-time", { hidden: true, dataset: { test: "vt-care-time" } });

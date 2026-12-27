@@ -74,6 +74,9 @@ function finaleHint(id) {
   if (id === "rio" && state.chapter === 1 && state.story?.rio === 4) {
     return "配合は任意。ローズとライチはDr.fookahの1階で買える。話の続きは夜の2階で。";
   }
+  if (id === "rio" && state.chapter <= 2) {
+    return "地元のDr.fookahで、凛想がいる夜に2階へ。話を重ねると、特別なイベントへ。";
+  }
   return "まだ聞いていない話を進めよう。個別の交流が揃うと、特別なイベントへ。";
 }
 
@@ -136,6 +139,8 @@ function loverHint(id) {
   if (state.chapter === 3 || state.chapter === 4) return "遠出の間はLIMEや、旅先での約束を確かめよう。";
   if (here === "tokyo" || here === "dubai") return "地元に帰ると、デートの約束ができる。";
   if (id === "minto" && !state.limeRead?.includes("_lover_private_account_minto")) return "まずは私用のLIMEに届く、栞さんからの挨拶を読もう。";
+  if (id === "rio" && state.chapter <= 2 && !state.loverEventsSeen?.includes("lover_rio_lv1"))
+    return "初デートの約束はLIMEで。今は自分から誘えない。夜の予定が空いている日の朝に、凛想からの誘いを待とう。";
   if (id !== "samechan" && !state.loverEventsSeen?.includes(`lover_${id}_lv1`))
     return state.chapter === 5 ? "初デートの約束はLIMEで。「こちらから誘う」も確認しよう。" : "初デートの約束はLIMEで。最初の誘いを待とう。";
   return state.chapter === 5 ? "LIMEの「こちらから誘う」で、デートに誘える日がある。" : "次のデートの誘いはLIMEに届く。";
@@ -206,7 +211,7 @@ export function relationshipStatus(id) {
       ? "出発前と遠出のあいだは胸にしまっておく。帰ってから、夜の帰り道で伝えられる。"
       : wait > state.day
       ? "今は想いを胸にしまっている。後日の夜、もう一度伝えられる。"
-      : "予定の合う夜の帰り道で、想いを伝えるか選べる。");
+      : "予定の合う夜の帰り道で、想いを伝えるか選べる。LIMEでの約束は不要。夜に休んだり、早く寝たりすると後日に。");
   }
 
   if (pastRoute(id)) {

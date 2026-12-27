@@ -121,7 +121,7 @@ const gateScene = (id) => ({
     { speaker: "", text: "（この気持ちに、名前をつけるなら——）" },
     { type: "choice", prompt: "告白のタイミングについて聞かれている", choices: [
       { text: "今日、想いを伝えよう", next: "go" },
-      { text: "……まだ、今は胸にしまっておく", next: "wait" },
+      { text: "……まだ、今は胸にしまっておく（後日また選べる）", next: "wait" },
     ] },
   ],
   branches: {

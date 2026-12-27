@@ -58,7 +58,7 @@ export function tableStatus(state, catalog, { nightBusy = false } = {}) {
   if (!state.trpg?.club?.founded) return { ok: false, reason: "まずは、この店で部活を作ろう" };
   if (state.slot !== 1) return { ok: false, reason: "卓を囲むのは夜の1枠" };
   if (nightBusy || state.pendingInvite && (state.pendingInvite.day ?? state.day) === state.day && state.pendingInvite.slot === 1) {
-    return { ok: false, reason: "今夜は先に決まった予定がある" };
+    return { ok: false, reason: nightBusy ? "今夜は本編のため、卓は別の夜に" : "今夜は先約あり。卓は別の夜に" };
   }
   // #1045 B03: 卓は開けるが、仲間か本が欠けていると遊べない。今の不足と次の目標を一行で示す。
   const hasCompanion = (catalog?.participants || []).some(p => participantStatus(state, p).ok)

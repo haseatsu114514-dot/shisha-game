@@ -257,8 +257,8 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-bar { position: relative; display: inline-block; width: calc(4.6 * var(--u) * var(--track, 1)); min-width: calc(2.4 * var(--u)); height: calc(0.7 * var(--u)); border-radius: var(--u); overflow: hidden; background: #ffffff2e; }
 .vt-bar > i { position: absolute; inset: 0 auto 0 0; width: var(--v, 80%); border-radius: inherit; background: linear-gradient(90deg, #6fe0a0, #c3f7d6); box-shadow: 0 0 calc(0.6 * var(--u)) #6fe0a0; }
 .vt-bar.xp { width: calc(3.6 * var(--u)); } .vt-bar.xp > i { background: linear-gradient(90deg, #f1d79a, #fff1cc); box-shadow: 0 0 calc(0.6 * var(--u)) #f1d79a; }
-.vt-bar.st[data-health="tired"] > i, .vt-bar.st[data-health="low"] > i { background: linear-gradient(90deg, #ffb36b, #ffd9a6); box-shadow: none; }
-.vt-bar.st[data-health="exhausted"] > i, .vt-bar.st[data-health="danger"] > i { background: linear-gradient(90deg, #ff6b5e, #ffa59b); box-shadow: none; }
+.vt-bar.st[data-health="yellow"] > i { background: linear-gradient(90deg, #ffd45c, #ffeca6); box-shadow: none; }
+.vt-bar.st[data-health="red"] > i { background: linear-gradient(90deg, #ff6b5e, #ffa59b); box-shadow: none; }
 
 /* ───────── 立ち絵と一枚絵 ───────── */
 /* 立ち絵の呼吸アニメ（#4809）。独立プロパティ translate / scale を使い、既存の transform（enter / leave / active / back）と合成する。

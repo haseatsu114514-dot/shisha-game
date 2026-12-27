@@ -78,6 +78,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
       el("span.ballot-round", { dataset: { round: String(round) } }, [
         finalOnly ? null : el("i.ballot-round-pips", { "aria-hidden": "true" }, ROUNDS.slice(0, finalRound).map((_, i) => el(i < round ? "b.on" : "b"))),
         regulars ? noun + "の投票" : round === finalRound ? ROUNDS.at(-1) : ROUNDS[round - 1],
+        chapter === 2 && finalOnly && contestants.every(id => base[id] === 1) ? "（各台に基礎票1点）" : null,
       ].filter(Boolean)),
     ]),
   ]);

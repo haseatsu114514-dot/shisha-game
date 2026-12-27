@@ -753,11 +753,11 @@
           "id": "ch2_score_sheet_guest",
           "choices": [
             {
-              "text": "一字を消して、保存する",
+              "text": "「客」の欄を消して保存する",
               "next": "guest_delete"
             },
             {
-              "text": "空欄のまま、残しておく",
+              "text": "「客」の欄は残し、空欄で保存する",
               "next": "guest_keep"
             }
           ]

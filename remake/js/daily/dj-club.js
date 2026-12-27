@@ -1,4 +1,4 @@
-import { masteryLine } from "../core/play-mastery.js";
+import { masteryLine, masteryRecord } from "../core/play-mastery.js";
 import { tierLine, TIER_LABEL } from "../core/play-tiers.js";
 // 東京の路地の地下のクラブ「SEAM」（第3章の夜の自由時間・DJS10/DJS12。第5章の東京に泊まっている夜も同じ・#2033）。店主は針間ヨル（characters.json の yoru）。
 // 初めて入る夜だけ出会いの場面（名乗るまで → 登場カットイン → ch3_club_first_after）、初めてAランク以上を出した夜だけヨルとの会話（ch3_club_a_talk）、通算3セット目の常連のリクエスト（ch3_club_request）、全セットA以上の夜の閉店前の交代（ch3_club_last_set）を一度ずつ流す（dj.js の djTalkAfterSet・SPC26）。
@@ -119,19 +119,19 @@ export async function visitDjClub({ isCurrent = () => true, signal = null, usesA
           return button;
         }));
         host.append(el("header.dj-bill-head", [
-          el("button.sub-back", { type: "button", text: "‹ 地図に戻る", dataset: { test: "dj-club-back" }, onclick: () => resolve(null) }),
+          el("button.sub-back", { type: "button", text: usesAction && playedTonight ? "今夜のDJを終える" : "‹ 地図に戻る", dataset: { test: "dj-club-back" }, onclick: () => resolve(null) }),
           el("span", { text: "クラブSEAM" }),
         ]), el("h2", { text: "パーティを選ぶ" }), bills,
           participationTicket("ch3_club", playedTonight ? "今夜の追加プレイ" : "DJプレイ", { action: showActionCost ? "夜1回" : "なし" }),
           // さっき話したばかりの夜は「おかえり」を繰り返さず、セットを尋ねる一言にする
           venueHost("yoru", played && arrivalGreeted("club_seam", owner) && firstLine(DB.dialogues, "venue_yoru_menu")
             || firstLine(dialogues, played ? "venue_yoru_return" : "venue_yoru_greet"), DB),
-          el("p.sub-lead", { text: showActionCost ? "パーティごとに選曲できます。1行動で、今夜は何度でも回せる" : "パーティごとに選曲できます。今夜は何度でも回せる" }),
+          el("p.sub-lead", { text: showActionCost ? "1行動で、今夜は何度でも回せる。選曲はパーティごと。完走せず帰れば時間消費なし。" : "パーティごとに選曲できます。今夜は何度でも回せる" }),
           // モニターヘッドホン（VOL07）: ヨルの店で一度だけ買える。▶の判定の幅が前後¼拍広くなる（DJK07）。
           gearOffer(owner, "gear_headphones", { isCurrent: current, onBought: item => {
             save(); toast(`「${item.name}」を買った。${item.effect}`, { kind: "good" });
           } }),
-          el("p", { text: masteryLine(owner, "dj"), dataset: { test: "dj-mastery" } }),
+          el("p", { text: (masteryRecord(owner, "dj").done ? "" : "認定条件　") + masteryLine(owner, "dj"), dataset: { test: "dj-mastery" } }),
           // 三段階（#3779）: SET 1・2・3＝初級・中級・上級。B 以上で回しきるとその段をクリア、上級クリアで火種1つ
           el("p", { text: tierLine(owner, "dj"), dataset: { test: "dj-tiers" } }));
         showScreen("dj-club", host);

@@ -39,7 +39,7 @@ function steamPractice(steam) {
 
 function temperaturePractice(cs, label, result, hot, cold) {
   if (!hot && !cold) return `次に変える一つ：${label}は温度計が適温帯に入ったところで仕上げよう。`;
-  if (label === "提供") return `次に変える一つ：提供は${hot ? "下げ吸いを一口して、少し下げて" : "上げ吸いを一口して、少し熱を戻して"}から仕上げよう。`;
+  if (label === "提供") return `次に変える一つ：提供は${hot ? "左の青で下げ吸いを一口。少し下げて" : "右の赤で上げ吸いを一口。少し熱を戻して"}から仕上げよう。`;
   const count = result.coals;
   if (hot && count === 0) return `次に変える一つ：${label}は温度計が適温帯まで下がるのを待ってから、一口吸おう。`;
   if (hot) return `次に変える一つ：${label}は少し下げて仕上げられるよう、交換する炭を一つ減らそう。`;

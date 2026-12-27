@@ -177,7 +177,10 @@ export const pullView = {
       alertKey = key;
       clearAlertTimers();
       runawayAlert.classList.remove("leaving");
-      setText(runawayAlert, key ? `蒸らし被弾 ${hits}回 → 暴走マス ${cells}個` : "");
+      const warning = !versus && runawayDesign() === "a"
+        ? `被弾${hits}回 → 暴走${cells}個　！を避けろ`
+        : `蒸らし被弾 ${hits}回 → 暴走マス ${cells}個`;
+      setText(runawayAlert, key ? warning : "");
       if (!key) return;
       alertTimers.push(setTimeout(() => runawayAlert.classList.add("leaving"), RUNAWAY_ALERT_MS));
       alertTimers.push(setTimeout(() => { runawayAlert.classList.remove("leaving"); setText(runawayAlert, ""); },
@@ -375,7 +378,7 @@ export const pullView = {
           const ready = !care && canServe && (tone === "optimal" || tone === "platinum");
           setText(statusWord, step.word);
           setClass(statusTarget, "ready", ready);
-          const finish = care ? "完了" : cs.mode === "home" ? "完成" : "提供";
+          const finish = care ? "終了可" : cs.mode === "home" ? "完成" : "提供";
           setText(statusTarget, ready ? `${finish}できます` : remaining > 0 ? `あと${remaining}口で${finish}` : `残り ${Math.max(0, limit - completed)} 口`);
         }
         setData(statusWord, "tone", tone);

@@ -469,7 +469,8 @@ export function createTalkScene(frame, refresh) {
     if (front) diagram.after(front);
     frame.picture.classList.toggle("vt-live-hidden", vn.matches(".flashback, .sepia") || !cg.hidden || diagramOn);
     // 上の表示: 場所の名前だけ（VPL12）
-    frame.setHud("place", { place: placeOf(url) });
+    const naruAway = !cg.hidden && cg.dataset.cg === "cg_naru_after_hours";
+    frame.setHud("place", { place: naruAway ? "海沿いの町" : placeOf(url) });
   }
 
   function move(by) {

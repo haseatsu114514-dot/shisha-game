@@ -280,9 +280,9 @@ await tonari.doBaito();
 assert(!plays.includes("remake_sumi_axe_hint"), "露出ヒントは一度だけ（次のバイト上がりでは流れない）");
 
 // pack14 B-04/B-05: LOAD で旧シフトを閉じ、同一セーブでの会話・注文中断も続行しない。
-for (const scene of ["ch1_ageha_encounter", "remake_sumi_after_shift", "remake_sumi_axe_hint", "menu", "remake_staff_practice"]) {
+for (const scene of ["ch1_ageha_return_bag", "remake_sumi_after_shift", "remake_sumi_axe_hint", "menu", "remake_staff_practice"]) {
   reset({ ...PREREQ_STATE, day: 4 });
-  db.dialogues.ch1_ageha_encounter = { lines: [] };
+  if (scene === "ch1_ageha_return_bag") reset({ day: 6, flags: { _ev_ageha_cameo: true } });
   loadAt = scene;
   menuPick = "after-makanai";
   assert.equal(await tonari.doBaito(), false, scene);
