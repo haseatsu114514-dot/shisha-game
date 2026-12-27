@@ -521,7 +521,7 @@ await suite("play-spots", async runCheck => {
 
   async function nextMorning(page) {
     await hit(page, "trpg-campaign-close");
-    await page.locator('.vt-choice[aria-current="true"]').filter({ hasText: "地元" }).waitFor();
+    await page.locator('.vt-choice[aria-current="true"]').filter({ hasText: "橙須（以後は駅から）" }).waitFor();
     await hit(page, "vt-a");
     await page.locator(".vt-map").waitFor();
     assert.equal(await page.locator(".vt-map").getAttribute("data-region"), "home");

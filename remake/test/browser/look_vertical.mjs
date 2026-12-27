@@ -1115,7 +1115,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(await page.locator(t("vt-sheet-pane-head")).getByText("会話ログ", { exact: true }).count(), 1);
     assert.deepEqual(await page.locator(".vt-sheet-pane .s-log-speaker").allTextContents(), ["？？？", "▶", "はじめ"]);
     const rows = await page.locator(".vt-sheet-pane .s-log-row").evaluateAll((nodes) => nodes.map((node) => node.innerText.replace(/\s+/g, " ").trim()));
-    assert.deepEqual(rows, ["地の文", "？？？ ひよりの台詞 （本心の声）", "▶ 返事その一", "はじめ 最後の行"]);
+    assert.deepEqual(rows, ["☕ 地の文", "？？？ ひよりの台詞 （本心の声）", "▶ 返事その一", "はじめ 最後の行"]);
     // 中の「閉じる」で閉じ、もう一度開いて丸ボタンで閉じる。閉じても会話は進まない
     await page.locator('[data-test="vt-sheet-pane-head"] button').tap();
     await waitScene(page, "vn");
