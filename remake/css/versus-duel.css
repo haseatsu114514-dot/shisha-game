@@ -14,7 +14,7 @@
 #versus :is(.vd-menu,.sv-duel-result) { --tap: clamp(44px, 44px / var(--sv-scale, 1), 54px); }
 :root[data-vs-size="normal"] #versus :is(.vd-menu,.sv-duel-result) { --tap: clamp(44px, 44px / var(--sv-scale, 1), 66px); }
 
-#versus .vd-menu, #versus .vd-splash {
+#versus .vd-menu {
   --pink: #ff6998;
   --gold: #ffdb5d;
   display: grid;
@@ -510,132 +510,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .vd-options[open] { animation: vd-open .16s ease-out; }
   @keyframes vd-open { from { translate: 0 12px; opacity: .5; } }
-}
-/* 対戦開始。縦画面の対角線で二人をぶつけ、顔の向かい側に名前を残す。 */
-#versus .vd-splash {
-  display: block;
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  background: #100919;
-}
-.vd-contender {
-  --tint: #ff4276;
-  --deep: #ac113c;
-  --entry: -95%;
-  position: absolute;
-  inset: 0;
-  clip-path: polygon(0 0,100% 0,100% 40%,0 60%);
-  background: radial-gradient(ellipse 95% 32% at 16% 34%, var(--tint) 12%, var(--deep) 56%, #100919 100%);
-}
-.vd-contender[data-side="1"] {
-  --tint: #ffd24a;
-  --deep: #d9650d;
-  --entry: 95%;
-  clip-path: polygon(0 60%,100% 40%,100% 100%,0 100%);
-  background: radial-gradient(ellipse 95% 32% at 84% 66%, var(--tint) 12%, var(--deep) 56%, #100919 100%);
-}
-.vd-contender::before, .vd-contender::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-.vd-contender::before {
-  background: radial-gradient(circle, #11081791 32%, transparent 34%) 0 0 / 1.6cqw 1.6cqw;
-  mask-image: linear-gradient(135deg, transparent 14%,black 23% 77%, transparent 86%);
-}
-.vd-contender::after {
-  background: repeating-conic-gradient(from 5deg, transparent 0 4deg, #100518 4.15deg 5.3deg, transparent 5.4deg 6deg, #100518 6.1deg 6.35deg, transparent 6.5deg 12deg, #100518 12deg 12.4deg, transparent 12.5deg 17deg);
-  mask: radial-gradient(ellipse 58% 45%, transparent 35%, #0008 77%, #000);
-  z-index: -1;
-}
-.vd-closeup {
-  position: absolute;
-  inset: 0;
-  mask-image: linear-gradient(90deg, black 54%, transparent 87%);
-}
-.vd-contender[data-side="1"] .vd-closeup { mask-image: linear-gradient(-90deg, black 54%, transparent 87%); }
-.vd-closeup .sv-cast {
-  --head: min(74cqw, 36cqh);
-  --at-x: 26%;
-  --at-y: 28%;
-}
-.vd-contender[data-side="1"] .sv-cast {
-  --at-x: 76%;
-  --at-y: 66%;
-}
-/* 眼鏡の位置に合わせ、博士が名札に潜らないようにする。 */
-.vd-closeup [data-boss="dr_charcoal"] { --x: 39.4; }
-.vd-contender[data-side="0"] [data-boss="ageha"] { --at-y: 25%; }
-.vd-sign {
-  position: absolute;
-  z-index: 1;
-  top: max(12.5cqh, var(--sv-safe-t) + 7.5cqh);
-  right: 5%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  width: 46%;
-  justify-items: end;
-  gap: .6cqh;
-  color: var(--paper);
-  rotate: -7deg;
-  text-align: right;
-}
-.vd-contender[data-side="1"] .vd-sign { top: 74%; left: 5%; justify-items: start; text-align: left; }
-.vd-sign::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -15% -35% -18% -12%;
-  background: #100919;
-  clip-path: polygon(8% 24%,69% 4%,40% 7%,97% 0,85% 26%,99% 23%,95% 67%,100% 70%,95% 85%,26% 100%,43% 92%,5% 94%,15% 82%,1% 79%,9% 65%,4% 66%,14% 42%,0 47%,26% 21%);
-}
-.vd-contender[data-side="1"] .vd-sign::before { inset-inline: -35% -12%; rotate: 180deg; }
-.vd-sign > span:first-child {
-  display: flex;
-  gap: .45em;
-  align-items: center;
-  color: var(--tint);
-  font-size: 3.55cqw;
-}
-.vd-sign i { font: italic 900 6.8cqw/1 "DejaVu Sans", sans-serif; letter-spacing: -.05em; }
-.vd-sign .sv-name { width: 100%; height: 8.4cqh; font: 700 6.6cqw/1.2 "Suien Name", var(--font); }
-.vd-sign img { object-position: right center; }
-.vd-contender[data-side="1"] .vd-sign img { object-position: left center; }
-.vd-sign > b { font: 700 3.7cqw/1.25 var(--font); overflow-wrap: anywhere; }
-.vd-strike { position: absolute; inset: 35% 0; background: url("../img/ui/versus/strike.svg") center / 100% 100%; }
-.vd-vs { position: absolute; width: 48%; left: 26%; top: 50%; translate: 0 -50%; }
-.vd-location {
-  position: absolute;
-  top: max(var(--sv-safe-t), 1.8cqh);
-  left: 4cqw;
-  display: flex;
-  gap: 2cqw;
-  align-items: center;
-  font: 800 3.7cqw/1 "DejaVu Sans", sans-serif;
-  letter-spacing: .12em;
-  color: var(--paper);
-}
-.vd-location img { width: 9.5cqw; }
-@media (prefers-reduced-motion: no-preference) {
-  .vd-closeup { animation: vd-rush .29s cubic-bezier(.25,.85,.22,1.08) both; }
-  .vd-closeup img { animation: vd-focus 1.25s .22s ease-out both; }
-  .vd-contender::after { animation: vd-lines .4s .15s ease-out backwards; }
-  .vd-sign .sv-name { animation: boss-name .23s .25s ease-out backwards; }
-  .vd-vs { animation: vd-hit .25s .19s ease-out both; }
-  .vd-strike { animation: vd-flare .35s .18s ease-out both; }
-  @keyframes vd-rush { from { translate: var(--entry) 0; } }
-  @keyframes vd-focus { from { scale: .94; } }
-  @keyframes vd-lines { from { scale: .64; opacity: .25; } }
-  @keyframes vd-hit {
-    from { scale: 2; opacity: 0; }
-    45% { scale: .88; opacity: 1; }
-    70% { scale: 1.06; }
-  }
-  @keyframes vd-flare {
-    from { scale: .08; opacity: 0; }
-    35% { scale: 1.1 1.5; opacity: 1; filter: brightness(2); }
-  }
 }
 @container versus (height < 660px) {
   .vd-menu header { height: var(--tap); }
@@ -1136,27 +1010,20 @@
 }
 .vd-score .lit { background: currentColor; border-color: currentColor; box-shadow: inset 2px 2px #ffffff87; }
 .vd-score.decided { box-shadow: inset 0 -2px #ffbf42; }
-/* 三本勝負の印は画面の下端に固定し、名乗りと分ける。 */
-.vd-splash:has(.vd-score) [data-side="1"] .vd-sign { top: calc(73% - var(--sv-safe-b)); }
-.vd-splash .vd-score {
-  position: absolute;
-  inset: auto 0 0;
-  height: calc(7cqh + var(--sv-safe-b));
-  padding-bottom: var(--sv-safe-b);
-  background: #100919ef;
-  border-top: 1px solid #ffffff45;
+/* 対戦開始だけは本編と同じ縦の舞台。2Pの店名より下の7%に勝ち数を収める。 */
+body > .vd-score {
+  position: fixed;
+  z-index: 995;
+  pointer-events: none;
+  left: 50%;
+  translate: -50% 0;
+  bottom: 0;
+  width: var(--sv-width);
+  height: 7dvh;
+  padding-bottom: min(env(safe-area-inset-bottom), 3dvh);
+  font-size: clamp(14px, calc(var(--sv-width) * .039), 22px);
 }
-.vd-splash .vd-score > b { font-size: 5.4cqw; }
-.vd-splash.is-final .vd-score .lit { box-shadow: 0 0 0 2px var(--night), 0 0 0 3px var(--yellow); }
-@media (prefers-reduced-motion: no-preference) {
-  .vd-splash .vd-score > b { animation: vd-round .23s .32s backwards; }
-  .vd-splash.is-final .vd-score .lit { animation: vd-point .32s .45s ease-out; }
-  @keyframes vd-round {
-    from { scale: 1.07 1.5; translate: 0 -2cqw; opacity: 0; }
-    70% { scale: .94; }
-  }
-  @keyframes vd-point { 45% { scale: 1.45; background: white; } }
-}
+body > .vd-score > b { font-size: 1.3em; }
 .vd-lobby .vd-score { width: 100%; height: 78%; }
 
 .sv-balance-hint {
@@ -1249,7 +1116,7 @@
 }
 .vd-stamp-open svg { width: 26px; }
 .vd-stamps > .vd-stamp-open { position: absolute; left: 56%; top: max(6px, env(safe-area-inset-top)); }
-body:has(.vd-splash) .vd-stamps > .vd-stamp-open { left: auto; right: 3%; }
+body:has(.battle-vs) .vd-stamps > .vd-stamp-open { left: auto; right: 3%; }
 body:has(.vd-lobby) .vd-stamps > .vd-stamp-open { left: 50%; translate: -50%; top: 24%; }
 .vd-opponent .vs-foe-say { flex-direction: column; gap: 0; line-height: 1.2; }
 .vd-opponent .vd-stamp-open { margin-left: 7px; }

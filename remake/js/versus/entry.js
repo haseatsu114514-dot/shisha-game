@@ -213,7 +213,8 @@ let chatterTimer;
 function show(...nodes) {
   clearInterval(chatterTimer);
   root.replaceChildren(...nodes);
-  root.hidden = false;
+  // 対戦開始では選択・待機画面を片付けて、本編の舞台へ渡す。
+  root.hidden = nodes.length === 0;
 }
 
 function card(rival, select) {
