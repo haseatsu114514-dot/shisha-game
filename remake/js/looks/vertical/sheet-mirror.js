@@ -955,7 +955,12 @@ export function createSheetMirror(shell) {
       }
       render(parts, { fresh, stick: !!parts.stick });
       if (fresh) syncTransferDialog(sheet.model);
-      if (fresh && sheet.root.verticalMenu) {
+      if (fresh && kind === "lime" && parts.stick) {
+        // トークに直行する時は sheet.js が全画面に切り替え、吹き出しの改行も変わる。
+        queueMicrotask(() => {
+          if (live === sheet.root && identity === parts.identity) body.scrollTop = body.scrollHeight;
+        });
+      } else if (fresh && sheet.root.verticalMenu) {
         // 全画面から手帳へ戻るときは、sheet.js が外枠を縮めてからでないと送れる距離が足りない。
         queueMicrotask(() => {
           if (live !== sheet.root || identity !== parts.identity) return;

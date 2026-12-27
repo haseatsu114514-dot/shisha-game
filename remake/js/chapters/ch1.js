@@ -1001,7 +1001,7 @@ async function tournamentDay({ retry = false } = {}) {
   // 再挑戦の操作から来たときだけ選ぶ。セーブ復帰・初戦は従来の入場から。
   const direct = retry && await modal({
     title: "大会に再挑戦",
-    body: "どこから始める？",
+    body: "「制作から」は準備の最初から。「入場から」は審査員紹介と規定も見られます。",
     options: [
       { label: "制作から", value: true, primary: true, test: "retry-craft" },
       { label: "入場から", value: false, test: "retry-entrance" },
@@ -1045,7 +1045,7 @@ async function tournamentDay({ retry = false } = {}) {
   // 開始前の掛け合い（#3060）。入場のあと、4台の前で合図を待つ。
   if (!direct) await playTournamentEvent(cs, "prestart", venue("ROUND 1 ／ 準備"));
   await roundCut("ROUND 1", "準備");
-  await playLive("remake_round1_intro", venue());
+  await playLive("remake_round1_intro", venue("ROUND 1 ／ 準備"));
   await playTournamentEvent(cs, "opening", venue());
   openTournamentBench(cs);
   await waitBenchReady(cs);

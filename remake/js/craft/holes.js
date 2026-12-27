@@ -295,7 +295,7 @@ export async function runHoles(cs) {
   // 桜井版（CRN16）: リニューアル前のとおり「次のリングへ」「穴あけを終えて結果へ」のボタン・判定は右の札・小さな火の粉だけ。
   const renewal = renewalCraft(cs);
   stepPanel("holes", "アルミ穴あけ", renewal ? "針が目印に重なったら押し、少し押し込んで離す。見送っても同じ目印を狙える。リングが埋まると次へ進む"
-    : "針が目印に重なったら押し、少し押し込んでから離す。見送っても同じ目印を狙える。リングが完成したら「次のリングへ」", { directDraw: true });
+    : "針が目印に重なったら押し、少し押し込んでから離す。見送っても同じ目印を狙える。次の輪があれば「次のリングへ」。全て開けたら「結果へ」", { directDraw: true });
   const rings = ringsForTemplate(template);
   SE.foilPunchWarm?.(); // 刺す音に重ねる既存の録音を先に読んでおく
   const slow = skill.slow(cs) * (tutorial ? HOLES_TUNING.lessonSlow : 1);

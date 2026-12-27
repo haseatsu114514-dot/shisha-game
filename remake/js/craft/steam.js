@@ -1077,7 +1077,7 @@ export async function runSteamDodge(cs) {
   // CRN10: 雑念よけの出来が、次の吸い出しの針と芯にどう効くかを、ボタンを押す前に読めるようにする
   const focusNote = renewal ? steamFocusNote(cs) : null; // 桜井版は出さない（CRN16）
   await resultCard(panel, {
-    title: "蒸らし 結果",
+    title: "雑念回避 結果",
     report: {
       score: cs.steam.score,
       status: outcome,

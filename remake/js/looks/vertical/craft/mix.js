@@ -271,8 +271,11 @@ export const mixView = {
         }
         const live = panel?.craftStep;
         if (!live?.rule) return bench.craftHint || "";
-        if (live.disabled) return mixAdvice(live.rule, sessionAtBench(bench)?.onboarding);
         const session = sessionAtBench(bench);
+        if (session?.practiceOrder === "strawberry_trial" && !Number(live.rule.total)) {
+          return `苺1g以上で計${live.rule.minimum}g以上。試供品はアフサール、AHでも可`;
+        }
+        if (live.disabled) return mixAdvice(live.rule, session?.onboarding);
         if (session?.staffPractice) {
           const own = Object.entries(session.mix).reduce((sum, [id, grams]) => sum + Math.max(0, grams - staffStock(state, id)), 0);
           if (own > 0) return `決定すると私物の葉も合計${own}g使うぞ`;

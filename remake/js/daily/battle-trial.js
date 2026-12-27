@@ -108,9 +108,10 @@ export function battleEntry(s, pin, { on = battleTrialOn(), storage = storageOf(
   // ノートの話をする前のなるは、ノートに触れずに受けて立つ。
   const invitation = charId === "naru" && !s.flags._battle_promises?.naru ? "力試しだって？　手加減はしねえぞ。" : invitations[charId];
   const base = { charId, name, invitation, fresh: !seenBattle(charId, storage) };
+  if (pin.closed) return { ...base, enabled: false, reason: pin.status || "休業中" };
   if (tasteDistant(s)) return { ...base, enabled: false, reason: "今の舌じゃ、勝負にならない" };
   if (battleBeatenThisCycle(s, charId)) return { ...base, enabled: false, reason: "勝利済み" };
-  if ((pin.duelOff ?? pin.off) || pin.closed) return { ...base, enabled: false, reason: pin.status || "今は店に入れない" };
+  if (pin.duelOff ?? pin.off) return { ...base, enabled: false, reason: pin.status || "今は店に入れない" };
   return { ...base, enabled: true, reason: "" };
 }
 

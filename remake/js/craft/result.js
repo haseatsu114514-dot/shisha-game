@@ -622,7 +622,7 @@ export async function resultTable(cs, rank, attempt = null) {
         ["配合", cs.stats?.mixScore ?? cs.mixInfo?.score],
         ["穴あけ", cs.holes?.skipped || cs.foilSkipped ? null : (cs.holes?.score ?? P.holes)],
         ["炭焼き", cs.heat?.score ?? P.heat],
-        ["蒸らし", cs.steam?.score],
+        [cs.steam?.zeroSteam ? "蒸らし" : "雑念回避", cs.steam?.score],
         ["吸い出し", cs.pull?.score],
         ...Array.from({ length: careRounds(cs) }, (_, i) => [`調整 ${i + 1}`, cs.careHistory?.[i]?.score ?? P[`care${i + 1}`]]),
       ],

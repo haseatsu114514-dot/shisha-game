@@ -39,7 +39,7 @@ export function servedTasteLine(cs) {
   const [main, second] = dom.groups;
   const mainName = aromaName(main.topId);
   // 主役がはっきり立つ一台（単葉、または主役が7割以上）。
-  if (!second || main.grams / dom.total >= 0.7) return `${mainName}の香りが、まっすぐ立つ。今日は、この香りで出す。`;
+  if (!second || main.grams / dom.total >= 0.7) return `${mainName}の香りが、まっすぐ立つ一台を狙った。`;
   return `${mainName}に、${aromaName(second.topId)}が重なる。さっき自分で選んだ香りだ。`;
 }
 
@@ -50,7 +50,7 @@ export function servedStateLine(cs) {
   const bands = temperatureBands(cs);
   if (isIdealTemperature(temp, bands)) return "熱は落ち着いている。もう一口、確かめたくなる。";
   if (temp > bands.ideal[1]) return "香りと一緒に、熱が前へ出る。次の調整で、落ち着かせたい。";
-  return "香りはまだ遠い。次の調整で、もう少し立たせたい。";
+  return "香りはまだ遠い。次の調整で、もう少し熱を入れたい。";
 }
 
 // 優勝の夜、スミさんに「本番は何で行った」と聞かれた時の答え（#3916）。多い順に3系統まで、残りは数だけ。
