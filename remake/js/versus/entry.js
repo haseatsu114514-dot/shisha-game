@@ -129,24 +129,30 @@ const free = el("button.sv-free", { type: "button", dataset: invite ? { invite: 
   el("span", invite ? "招待を開く" : "対戦モード"),
 ]);
 title.after(free);
-free.onclick = async () => {
-  sound("confirm");
+function clearInviteHash() {
+  try { history.replaceState(history.state, "", location.pathname + location.search); } catch { /* 埋め込み時は画面だけ戻す */ }
+}
+function consumeInvite() {
+  if (!invite) return;
+  invite = null;
+  delete free.dataset.invite;
+  free.lastElementChild.textContent = "対戦モード";
+  if (/^#room=/i.test(location.hash)) clearInviteHash();
+}
+free.onclick = () => startFree();
+async function startFree(ghostHash) {
+  if (ghostHash) consumeInvite();
+  else sound("confirm");
   window.removeEventListener("storage", resumeLabel);
-  show(el("div.sv-wait", { role: "status", text: "対戦の準備中…" }));
+  show(el("div.sv-wait", { role: "status", text: ghostHash ? "挑戦状を開いています…" : "対戦の準備中…" }));
   try {
     const game = await prepare();
-    await game.freeBattle({ show, sound, music, friends, invite, consumeInvite() {
-      if (!invite) return;
-      invite = null;
-      delete free.dataset.invite;
-      free.lastElementChild.textContent = "対戦モード";
-      if (/^#room=/i.test(location.hash)) {
-        try { history.replaceState(history.state, "", location.pathname + location.search); } catch { /* 埋め込み時は画面だけ戻す */ }
-      }
-    } });
+    const mode = ghostHash ? { ghostHash, friends: false } : { friends, invite, consumeInvite };
+    await game.freeBattle({ show, sound, music, ...mode });
+    if (ghostHash && location.hash === ghostHash) clearInviteHash();
     returnToTitle();
   } catch (error) { failed(error); }
-};
+}
 let cardAtTitle;
 function returnToTitle() {
   // 選んだ絵柄と印刷済みの画像を、このタイトル滞在中だけ持つ。
@@ -919,6 +925,19 @@ async function showVictory(rival, still) {
   sound("confirm");
 }
 
-// モジュールが届く前に押されていたら、そのまま選択画面を開く。
+// 同じタブのタイトルにURLを貼り付けても、進行中の勝負には割り込ませない。
+function openChallenge() {
+  if (!location.hash.startsWith("#ghost=")) return;
+  // 別の挑戦状を貼り直した場合は、先の受諾待ちごと破棄する。
+  if (root.querySelector(".vg-invalid, .vg-invite")) {
+    location.reload();
+    return;
+  }
+  if (!title.isConnected) return;
+  delete title.dataset.start;
+  void startFree(location.hash);
+}
+window.addEventListener("hashchange", openChallenge);
+openChallenge();
 if (title.dataset.start === "pending") title.click();
 warmSelection();

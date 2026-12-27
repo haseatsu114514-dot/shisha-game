@@ -74,6 +74,7 @@
   <link rel="stylesheet" href="css/versus-title.css">
   <link rel="stylesheet" href="css/versus-duel.css">
   <link rel="stylesheet" href="css/versus-duel-result.css">
+  <link rel="stylesheet" href="css/versus-ghost.css">
   <link rel="stylesheet" href="css/versus-ember.css">
 </head>
 <body class="versus craft-stage">
@@ -190,6 +191,8 @@
   <script>
     // タイトルの比較用。選んだ案の絵だけを先に配置し、ゲーム側の状態には残さない。
     const titleButton = document.querySelector(".sv-title");
+    // 挑戦状の版確認中に、背後のストーリーモードを誤って始めない。
+    if (location.hash.startsWith("#ghost=")) document.getElementById("versus").hidden = true;
     const poster = new URLSearchParams(location.search).get("title");
     const display = titleButton.querySelector(".sv-display");
     const rig = display.querySelector(".sv-rig");

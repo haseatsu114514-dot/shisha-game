@@ -1,8 +1,11 @@
 // #6148　席順と一台だけで再現できること。攻略の進行や端末に依存しない。
 import assert from "node:assert/strict";
+import { waterResistance } from "../js/craft/water.js";
 import { RIVALS, freshProgress, judge } from "../js/versus/rules.js";
 import { withSeat } from "../js/versus/duel-panel.js";
-import { compareEntries, flavorEdge, isDuelEntry, makeCpuEntry } from "../js/versus/duel-rules.js";
+import { compareEntries, compareGhost, flavorEdge, ghostBoost, ghostVenue, isDuelEntry, makeCpuEntry } from "../js/versus/duel-rules.js";
+import { ghostUrl, readGhost } from "../js/versus/ghost-link.js";
+import { nextGhostSeries, nextSeries, scoreSeries, seriesWinner, startingSeries } from "../js/versus/duel-series.js";
 
 const [naru, , adam] = RIVALS;
 const entry = (score, mix = { chocolate: 12 }, feel = "重い") => ({
@@ -57,6 +60,73 @@ assert.deepEqual(guestVote(half, half).marks, [100, 100]);
 assert.equal(guestVote(half, half).side, null);
 assert.equal(guestVote(half, failed).marks, undefined);
 assert.equal(compareEntries(naru, half, sweet).votes[1].marks, undefined);
+
+// 挑戦用URLには発行者の一台だけを残す。元の部屋を引き継がず、不完全なリンクでは開戦しない。
+{
+  const data = { name: "はせあつ👻", icon: "adam", character: "naru", line: 4, reveal: false,
+    shop: naru.id, entry: { ...sweet, resistance: waterResistance(.53) } };
+  const base = "https://user:pass@example.org/game/versus.html?friends=1#room=ABCD23";
+  const url = new URL(ghostUrl({ ...data, opponent: "相手", room: "ABCD23" }, base));
+  assert.equal(url.href, "https://example.org/game/versus.html" + url.hash);
+  assert.deepEqual(readGhost(url.hash), data);
+  const reveal = { ...data, reveal: true, entry: sweet };
+  assert.deepEqual(readGhost(new URL(ghostUrl(reveal)).hash), reveal);
+  for (const invalid of [{ name: "a\nb" }, { icon: "unknown" }, { line: 5 }, { entry: failed }]) {
+    assert.throws(() => ghostUrl({ ...data, ...invalid }), TypeError);
+  }
+  const fields = JSON.parse(Buffer.from(url.hash.split(".")[1], "base64url").toString());
+  fields[6] = { chocolate: 13 };
+  const badMix = "#ghost=1." + Buffer.from(JSON.stringify(fields)).toString("base64url");
+  for (const bad of ["#room=ABCD23", "#ghost=2.abc", url.hash.slice(0, -1), url.hash + "=", badMix]) {
+    assert.equal(readGhost(bad), null);
+  }
+}
+
+// #6325　ゴーストの1敗だけで本気に切り替える。同じ投稿を何度対戦に使っても補正は積み重ならない。
+{
+  const ghost = { ...entry(80), resistance: waterResistance(.53) };
+  const original = structuredClone(ghost);
+  const close = { ...entry(80.3), resistance: ghost.resistance };
+  const start = startingSeries(adam.id);
+  const first = compareGhost(ghostVenue(adam), close, ghost, [], start);
+  assert.equal(ghostBoost(start), .2);
+  assert.deepEqual(first.votes.map(v => v.side), [0, 1, 0]);
+  assert.match(first.votes[1].reason, /推し/);
+  const even = { ...entry(81.2), resistance: ghost.resistance };
+  assert.equal(compareGhost(ghostVenue(adam), even, ghost, [], start).votes[1].side, null);
+  assert.deepEqual(compareEntries(adam, close, ghost).votes.map(v => v.side), [0, 0, 0]);
+  assert.equal(ghostBoost(scoreSeries(start, compareGhost(ghostVenue(adam), failed, ghost, [], start))), .2);
+  const serious = nextSeries(scoreSeries(start, first), () => 0);
+  assert.equal(ghostBoost(serious), .5);
+  const venue = ghostVenue(withSeat(naru, "balance"));
+  assert.equal(venue.judges[1].id, naru.judges[1].id);
+  const play = cup => compareGhost(venue, cup, ghost, [], serious);
+  assert.equal(play(close).winner, 1);
+  const draw = play({ ...entry(80, { chocolate: 6, cola: 6 }), resistance: waterResistance(.54) });
+  assert.equal(draw.winner, null);
+  assert.deepEqual(nextSeries(scoreSeries(serious, draw), () => 0), serious);
+
+  // なるの店ではBの応援を味で覆し、同じ「重い」でも水量を1%動かしてAの票を取れる。
+  const cup = entry(79.8, { chocolate: 6, cola: 4, mint: 2 });
+  assert.deepEqual(play({ ...cup, resistance: waterResistance(.54) }).votes.map(v => v.side), [1, 0, 1]);
+  const win = play({ ...cup, resistance: waterResistance(.55) });
+  assert.deepEqual(win.votes.map(v => v.side), [0, 0, 1]);
+  assert.match(win.votes[0].reason, /吸い感/);
+  const decided = scoreSeries(serious, win);
+  assert.equal(seriesWinner(decided), 0);
+  assert.deepEqual(nextGhostSeries(decided), start);
+  assert.equal(ghostBoost(nextGhostSeries(decided)), .2);
+  for (const [i, shop] of RIVALS.entries()) {
+    const round2 = nextGhostSeries(scoreSeries(startingSeries(shop.id), first));
+    const round3 = nextGhostSeries(scoreSeries(round2, play(close)));
+    assert.deepEqual(round3.shops, [0, 1, 2].map(n => RIVALS[(i + n) % RIVALS.length].id));
+    assert.deepEqual(nextGhostSeries(scoreSeries(round3, draw)), round3);
+  }
+  assert.deepEqual(ghost, original);
+  assert.equal(compareGhost(venue, half, half, [], serious).winner, 1);
+  assert.throws(() => compareGhost(venue, close, failed, [], start), TypeError);
+  assert.throws(() => compareGhost(venue, close, { ...ghost, score: 101 }, [], start), TypeError);
+}
 
 // 得意・苦手は味の判定だけを動かす。得意と苦手の差が半分を超えた分だけ、正負対称。
 for (const [id, good, weak] of [
