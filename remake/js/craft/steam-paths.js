@@ -6,6 +6,7 @@ const fraction = t => Math.max(0, Math.min(1, t));
 // 盤の中ほどから端までに回る角度。左右で逆転し、花芯は輪郭に逆らって回る。
 // 翼や砂時計など向きに意味のあるものは、縦の軸を保ったまま開閉する。
 const TURNS = {
+  sugar: 1.55, turbine: -2.6,
   pinwheel: 2.2, shell: -2.1, snowflake: 1.8, sunburst: -2.1,
   crescent: -1.6, ring: 2, lotus: -1.9,
 };
@@ -16,7 +17,7 @@ export function bloomPath(plan, sign, x, y, inner) {
   return { sign, dir: plan.side === "bottom" ? -1 : 1,
     cx: plan.openingX + sign * (plan.halfGap + 16 + rx),
     rx, ry: plan.radius, x, y, turn: turn && turn * (inner ? -.82 : 1),
-    wings: plan.kind === "butterfly" || plan.kind === "swallow" || plan.kind === "sprout" };
+    wings: plan.kind === "ribbon" || plan.kind === "mint" || plan.kind === "butterfly" || plan.kind === "swallow" || plan.kind === "sprout" };
 }
 
 // 各層の中心が縁を通る時を ±1、中央で揃う時を 0 とする。大きさを変えるのは
