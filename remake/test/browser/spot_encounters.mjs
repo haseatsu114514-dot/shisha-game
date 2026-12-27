@@ -371,7 +371,7 @@ await suite("spot-encounters", async check => {
   });
 
   for (const [platform, options] of [["pc", {}], ["touch", touch]]) {
-    await run(`${platform}-kannon-map-opens-courtyard-without-rewards`, async page => {
+    await run(`${platform}-old-kannon-save-keeps-history-without-pin`, async page => {
       await setup(page);
       await page.evaluate(async () => {
         const s = E.core.state;
@@ -390,39 +390,13 @@ await suite("spot-encounters", async check => {
         E.before = E.kannonState();
         E.calendar.runDaily({ nightEvents: {}, onQuit: () => {} }).catch(error => { E.error = error.stack; });
       });
-      const press = selector => options.hasTouch ? page.locator(selector).tap() : page.locator(selector).click();
-      const map = ".map:not(.done)";
-      await press(`${map} [data-spot="kannon"]`);
-      await press('[data-test="map-go"]');
-      await page.locator('[data-test="kannon-back"]').waitFor();
-      assert.deepEqual(await page.locator("#modal.show .modal-actions button").allTextContents(), ["戻る"]);
-      await assertFits(page, "#modal.show .modal-actions button");
+      await page.locator(".map:not(.done)").waitFor();
+      assert.equal(await page.locator('[data-spot="kannon"]').count(), 0);
       assert.equal(await page.locator('[data-test="kannon-reflect"], [data-test="growth-board"]').count(), 0);
-      await press('[data-test="kannon-back"]');
-      await page.locator(map).waitFor();
       const result = await page.evaluate(() => ({ before: E.before, after: E.kannonState(), trace: E.trace, error: E.error }));
       assert.equal(result.error, undefined);
       assert.deepEqual(result.trace, [], "一度訪ねた日は前の施設会話に入らない");
       assert.deepEqual(result.after, result.before);
-      // 境内の小話もコマ・報酬なし。既存の会話と訪問記録は保つ。
-      await page.evaluate(() => {
-        delete E.core.state.visitedDay.kannon;
-        E.vn.vnTest.choose = () => 0;
-      });
-      await press(`${map} [data-spot="kannon"]`);
-      await press('[data-test="map-go"]');
-      await press('[data-test="kannon-visit"]');
-      await page.waitForFunction(() => E.core.state.spotVisits.kannon === 2 && document.querySelector(".map:not(.done)"));
-      const courtyard = await page.evaluate(() => ({ ...E.kannonState(), trace: E.trace }));
-      assert(courtyard.trace.includes("kannon_adam"));
-      assert.deepEqual(courtyard, { ...result.before, visits: 2, seen: true, picked: true, trace: courtyard.trace });
-      await press(`${map} [data-spot="kannon"]`);
-      await press('[data-test="map-go"]');
-      await page.locator('[data-test="kannon-back"]').waitFor();
-      assert.equal(await page.locator('[data-test="kannon-visit"]').count(), 0, "小話は1日1回");
-      await press('[data-test="kannon-back"]');
-      await page.locator(map).waitFor();
-
     }, options);
   }
 

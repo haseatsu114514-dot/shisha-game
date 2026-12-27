@@ -1,12 +1,12 @@
 // 縦持ちが基本（VPO01）と、モーショングラフィックスの縦の舞台（VPO02〜）。2026-11-28 オーナー「モーショングラフィックスも縦画面に最適化して
 // あと基本は縦画面で遊ぶ仕様にしていって　今開くと横向きにしろとか出るけど」。
 // 確かめること:
-//   起動: 縦画面を縦持ちで開くと、起動画面からタイトルまで回転案内（「スマホは横向きで…」）が一度も出ない。ホーム画面版は縦向き（manifest）。
-//         旧版を選んだ端末を縦に持った時だけ、今までどおり回転案内が出る。
+//   起動: 縦画面を縦持ちで開くと、起動画面からタイトルまで回転案内が一度も出ない。ホーム画面版は縦向き（manifest）。
+//         旧画面の回帰テスト用ページだけは、縦に持つと検査用の案内が出る。
 //   演出: 縦持ちの縦画面では、演出は本編の見えない画面（#fx）ではなく、画面いっぱいの縦の舞台（#vt-motion・論理の幅 720）に出る。
 //         縦の構図を持つ演出（LIME の連絡先交換・タロット）は縦の舞台の大きさで組まれ、画面の中に収まる。縦の構図がまだ無い演出は、
 //         横長（1280×720）のまま縦の舞台の真ん中に幅いっぱいで出る（.vt-mo-wide）。演出の間は回転案内を出さず、終われば舞台は空になる。
-//   横持ち: 縦画面を選んでいても横持ちなら、演出は今までどおり #fx（1280×720）に出る。
+//   横持ち: 回転案内の下で縦の舞台を維持する。
 // 自動操作のブラウザの既定は旧版なので ?look=vertical を付けて選ぶ。
 import assert from "node:assert/strict";
 import { suite, baseURL } from "./support.mjs";
@@ -53,7 +53,7 @@ await suite("look-vertical-motion", async (check) => {
     // 旧版（横画面だけの前の仕様）を選んだ端末を縦に持った時は、今までどおり回転案内で覆う
     await page.waitForFunction(() => document.documentElement.dataset.look === "classic");
     assert.equal(await hintShown(page), true, "旧版の縦持ちは回転案内");
-    assert.match(await page.locator("#rotate-hint").innerText(), /スマホは横向きでお楽しみください/);
+    assert.match(await page.locator("#rotate-hint").innerText(), /回転ガードの検査中/);
   }, { ...TALL, pageEntry: withLook("classic") });
 
   await check("motions-play-on-the-portrait-stage", async (page) => {
@@ -257,7 +257,8 @@ await suite("look-vertical-motion", async (check) => {
       await stagePlay("probe-land", async (node) => { seen = { frame: frameOf(node), parent: node.parentElement?.id }; }, { portrait: true });
       return { ...seen, layer: !!document.getElementById("vt-motion") };
     });
-    assert.deepEqual([placed.frame.W, placed.frame.H, placed.frame.portrait, placed.parent, placed.layer], [1280, 720, false, "fx", false],
-      "横持ちでは縦画面を選んでいても演出は今までどおり本編のステージ（#fx）");
+    assert.deepEqual([placed.frame.W, placed.frame.H, placed.frame.portrait, placed.parent, placed.layer], [720, 1100, true, "vt-motion", true],
+      "横持ちの回転案内の下でも縦の舞台を維持する");
+    assert.equal(await hintShown(page), true);
   }, { ...WIDE, pageEntry: withLook("vertical") });
 }, { initScript: watchHint });

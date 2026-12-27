@@ -11,7 +11,7 @@ const scene = JSON.parse(read("data/dialogue/ch1_main.json")).dialogues.find(sce
 const drillSource = read("remake/js/craft/session.js").match(/export const DRILLS = (\{[\s\S]*?\n\});/)[1];
 const drills = vm.runInNewContext(`(${drillSource})`);
 const copy = value => JSON.parse(JSON.stringify(value));
-const flush = async () => { for (let i = 0; i < 10; i++) await Promise.resolve(); };
+const flush = async () => { for (let i = 0; i < 24; i++) await Promise.resolve(); };
 const fresh = () => ({ chapter: 1, day: 13, slot: 2, stamina: 57, money: 10000, flags: {}, best: { holes: 1 },
   flavorStock: { lemon: 50 }, stats: { sense: 10 }, growth: { xp: 30 }, reel: { count: 0 } });
 
@@ -37,7 +37,7 @@ async function harness(initial = fresh(), { cancelEnding = false, holdDrill = fa
     showScreen: (name, node) => { screen = name; menu = node; return node; }, retire: node => node.classList.add("done"),
     runDrill: id => { drillRuns.push(id); return holdDrill ? new Promise(resolve => { finishDrill = resolve; }) : Promise.resolve(2); },
     play: dialogue => {
-      entries.push(dialogue);
+      entries.push(typeof dialogue === "string" ? { dialogue_id: dialogue } : dialogue);
       if (dialogue.dialogue_id === scene.dialogue_id) return new Promise(resolve => choices.push({ dialogue, resolve }));
       return Promise.resolve({ id: dialogue.dialogue_id, ...(cancelEnding ? { cancelled: true } : {}) });
     },
@@ -168,7 +168,24 @@ for (const interruption of ["load", "day", "slot", "checkpoint"]) {
   const h = await harness(), task = h.run(); await flush();
   h.choices[0].resolve({ cancelled: true });
   await assert.rejects(task, { name: "AbortError" });
+  assert.deepEqual(h.entries.map(x => x.dialogue_id), ["ch1_kannon_eve", "ch1_ageha_encounter", "ch1_kannon_prayer", scene.dialogue_id]);
+  assert.deepEqual(copy(h.state()), { ...fresh(), flags: { _ev_ageha_cameo: true, _ev_ageha_kannon: true, _ch1_eve: { kannonDone: true } } });
+  assert.deepEqual(h.saves, [copy(h.state())]);
+  const resumed = await harness(h.saves[0]), next = resumed.run(); await flush();
+  assert.deepEqual(resumed.entries.map(x => x.dialogue_id), [scene.dialogue_id]);
+  resumed.choose("sleep_early"); await next;
+}
+{
+  const h = await harness(fresh(), { cancelEnding: true });
+  await assert.rejects(h.run(), { name: "AbortError" });
   assert.deepEqual(copy(h.state()), fresh()); assert.equal(h.saves.length, 0);
+}
+{
+  const old = fresh(); old.flags._ev_ageha_cameo = true;
+  const h = await harness(old), task = h.run(); await flush();
+  assert.deepEqual(h.entries.map(x => x.dialogue_id), ["ch1_kannon_eve", "ch1_kannon_prayer", scene.dialogue_id]);
+  h.choose("sleep_early"); await task;
+  assert.equal(h.state().flags._ev_ageha_kannon, undefined);
 }
 {
   const initial = fresh(); initial.flags._ch1_eve = { choice: "drill", drill: "heat" };

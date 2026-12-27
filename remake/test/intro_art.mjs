@@ -1,4 +1,4 @@
-// 採用した登場イラスト・DAY4の未知あげは・新人物PNG・昼夜マップの本編接続。
+// 採用した登場イラスト・前夜の未知あげは・新人物PNG・昼夜マップの本編接続。
 // 8123でpreviewを起動後: CHROME_EXECUTABLE_PATH=/usr/bin/chromium node remake/test/intro_art.mjs
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
@@ -42,7 +42,7 @@ try {
     return Object.fromEntries(["hajime", "adam", "naru", "dr_charcoal", "samechan"].map((id) => [id, DB.manifest.portraits[id].faces]));
   });
 
-  // DAY4 の実台本で、SKIP を止めて正体を伏せた初登場を通常どおり見せる。
+  // 大会前夜の実台本で、SKIP を止めて正体を伏せた初登場を通常どおり見せる。
   await page.evaluate(() => {
     const watch = new MutationObserver(() => {
       const host = document.querySelector('.cutin.in[data-char="ageha"][data-variant="unknown"]');
@@ -200,9 +200,10 @@ try {
     await page.waitForFunction((tod) => [...document.querySelectorAll("#bg > div")].some((node) => node.style.backgroundImage.includes(`bg_osu_map_tall_${tod}.webp`) && node.classList.contains("show")), tod);
     await page.waitForFunction(() => !document.querySelector(".scene-curtain") && getComputedStyle(document.querySelector("#bg > div:last-child")).opacity === "1");
     assert.deepEqual(wideMaps, [], "先読みや移動中にも橙須の横長地図を要求しない");
-    for (const pin of pins) {
+    assert.equal(await page.locator('.map [data-spot="kannon"]').count(), 0);
+    for (const pin of pins.filter(p => p.id !== "kannon")) {
       const position = await page.locator(`.map [data-spot="${pin.id}"]`).evaluate((node) => ({ x: parseFloat(node.style.left), y: parseFloat(node.style.top) }));
-      const moved = { cafe: { x: 72, y: 45 }, kannon: { x: 18, y: 57 }, choizap: { x: 20, y: 24 }, minto: { x: 32, y: 59 }, rest: { x: 89, y: 44 } }; // minto は MAP04〜07 で観音堂から離した現行座標
+      const moved = { cafe: { x: 72, y: 45 }, choizap: { x: 20, y: 24 }, minto: { x: 32, y: 59 }, rest: { x: 89, y: 44 } }; // minto は MAP04〜07 で観音堂から離した現行座標
       const expected = moved[pin.id] || { x: pin.x_percent, y: pin.y_percent }; // mainでHUDを避けて移動済みの施設を反映。
       assert.deepEqual(position, expected, `${tod}:${pin.id}の座標が変わった`);
     }
@@ -211,5 +212,5 @@ try {
     await page.evaluate(() => T.mapTask);
   }
   assert.deepEqual(errors, []);
-  console.log(`OK intro_art: DAY4未知版・別既読/ロード・第2章用normal・小画面/静止・${count}表情・昼夜マップの全ピン`);
+  console.log(`OK intro_art: 前夜の未知版・別既読/ロード・第2章用normal・小画面/静止・${count}表情・昼夜マップの全ピン`);
 } finally { await browser.close(); }

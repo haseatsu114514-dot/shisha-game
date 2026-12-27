@@ -47,7 +47,7 @@
 }
 
 /* ───────── 本編側の調整（縦画面を使っている間だけ） ───────── */
-@media (orientation: landscape) {
+@media (orientation: landscape) and (not (any-pointer: coarse)) {
   /* PC の本編全体を縦列へ。body 直下の固定枠や iframe も同じ原点・幅を使う。 */
   :root[data-vt="on"] { --game-width: var(--vt-width); }
   :root[data-vt="on"] body { width: var(--game-width); margin-inline: auto; contain: layout size; }
@@ -56,7 +56,6 @@
 }
 :root[data-look="vertical"][data-vt-shell="on"] #viewport { opacity: 0; }
 /* 従来の舞台と外枠の両方より前に読み込み画面を置く。ゲートが薄れても横の舞台は見せない。 */
-:root[data-vt="on"] body:has(> :is(#boot, .loading-gate).is-viewport) #rotate-hint { display: none; }
 :root[data-vt="on"] body > #boot.is-viewport { z-index: 1001; }
 :root[data-vt="on"] body > :is(.loading-gate, .loading-exit-haze).is-viewport { z-index: 1002; }
 /* 縦専用では舞台のレイアウト・描画・CSS アニメーションを起動しない。 */
@@ -95,7 +94,9 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
   --deep: #0b0812;
   /* 会話・地図・選択肢など、同じパッドを使う場面では指の位置を揃える。 */
   --ring-scale: .73;
-  --pad-gap: max(calc(.4 * var(--u)), calc(var(--safe-b) * .5));
+  /* ホームインジケータの分は操作ボタンの下にまとめて確保する。 */
+  --pad-gap: calc(.4 * var(--u));
+  --pad-bottom: max(var(--pad-gap), var(--safe-b));
   --shell-h: min(100dvh, calc(92 * var(--u)));
   --chips-h: calc(6.4 * var(--u));
   --chip-h: calc(4.3 * var(--u));
@@ -104,7 +105,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
   --a: calc(14.6 * var(--u));
   --pad-top: calc(var(--chips-h) + var(--pad-gap));
   --safe-b: env(safe-area-inset-bottom, 0px);
-  --bottom-h: calc(var(--pad-top) + var(--ring) + var(--pad-gap));
+  --bottom-h: calc(var(--pad-top) + var(--ring) + var(--pad-bottom));
   --top-h: calc(var(--shell-h) - var(--bottom-h));
   container: vtshell / size;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -224,6 +225,21 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-where small { font-size: calc(1.2 * var(--u)); font-weight: 700; letter-spacing: 0.14em; color: #ffffffcc; font-variant-numeric: tabular-nums; }
 .vt-where small[data-long] { letter-spacing: 0.03em; }
 .vt-stats { display: grid; grid-template-columns: minmax(0, auto); justify-items: end; min-width: 0; }
+/* 持続中の持ち物。最後の1回は絵だけを薄くし、残り回数はくっきり見せる。 */
+.vt-map-effects { display: flex; gap: 3px; margin-top: 4px; }
+.vt-map-effect {
+  position: relative; display: grid; place-items: center; pointer-events: auto;
+  width: clamp(36px, calc(4.2 * var(--u)), 48px); aspect-ratio: 1;
+  border: 1px solid #fff7; border-radius: 50%; background: #211534ed; box-shadow: 0 2px 5px #10081d55;
+}
+.vt-map-effect img { width: 78%; height: 78%; object-fit: contain; }
+.vt-map-effect b {
+  position: absolute; bottom: -1px; right: -1px; min-width: 1.35em; font-size: max(12px, calc(1.3 * var(--u)));
+  line-height: 1.35; border-radius: 1em; background: #fff; color: #251539;
+}
+.vt-map-effect[data-remaining="1"] img { opacity: .5; }
+.vt-map-effect[data-remaining="1"] b { background: #ffdf73; }
+.vt-shell[data-sheet] .vt-map-effects { display: none; }
 /* 「出発前 N日目・夜」のように日付が長く、所持金の桁も多い時は、経験値と体力の棒を縮めて入れる（縮めないと所持金の右端が画面の外へ出る） */
 .vt-pill { min-width: 0; max-width: 100%; box-sizing: border-box; }
 .vt-pill > * { flex: none; }
@@ -778,6 +794,9 @@ body[data-screen="boot"] :is(.vt-dpad, .vt-a) { background-image: none; }
   .vt-shell > .lime-push { transition: none; }
 }
 .vt-notices { position: absolute; z-index: 30; left: calc(2 * var(--u)); right: calc(2 * var(--u)); top: calc(7.4 * var(--u) + env(safe-area-inset-top, 0px)); display: grid; justify-items: center; gap: calc(0.6 * var(--u)); pointer-events: none; }
+.vt-shell[data-scene="map"]:not([data-sheet]):has(.vt-map-effects) .vt-notices {
+  top: calc(7.4 * var(--u) + 36px + env(safe-area-inset-top, 0px));
+}
 .vt-notice {
   max-width: 100%; min-width: min(100%, calc(15 * var(--u))); text-align: center;
   padding: max(9px, .75em) max(18px, 1.65em) max(6px, .5em);
@@ -949,12 +968,13 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-map.revealing .vt-map-pan { transition-duration: 0.34s; }
 .vt-map-pan.no-anim { transition: none; }
 .vt-map-img { width: 100%; height: 100%; transition: opacity 0.25s ease-out; }
+.vt-map-osu-motion { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 /* 地図の絵が替わる間（昼⇔夜・別の街・遅い回線）は、前の地図を出さずに暗い地図の台で待ち、読めたら薄く出す（VMC03） */
 .vt-map.map-loading .vt-map-img { opacity: 0; transition: none; }
 .vt-map.map-loading .vt-map-pan::before { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(ellipse at 50% 42%, #3a2d55 0, #1d1529 55%, #110c18 100%); animation: vt-map-wait 1.2s ease-in-out infinite alternate; }
 @keyframes vt-map-wait { from { opacity: 0.55; } to { opacity: 1; } }
-.vt-map:not(.overview) .vt-map-img { mask-image: linear-gradient(#000 86%, transparent); }
+.vt-map:not(.overview) :is(.vt-map-img, .vt-map-osu-motion) { mask-image: linear-gradient(#000 86%, transparent); }
 .vt-map.rain .vt-map-img:not([src*="_rain_"]) { filter: saturate(.65) brightness(.87); }
 .vt-map:not(.overview) .vt-weather { mask-image: linear-gradient(#000 74%, transparent); }
 .vt-map-pins { position: absolute; inset: 0; }
@@ -1750,6 +1770,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
 }
 
 /* タイトルから開くデータ選択と上書き確認。キービジュアルを残し、下端を手帳の濃紫で受ける。 */
+.vt-shell[data-title-dialog][data-prompt] .vt-telop { margin-bottom: max(calc(1.2 * var(--u)), var(--safe-b)); }
 .vt-shell[data-title-dialog][data-prompt] .vt-veil { background: linear-gradient(transparent 42%, #190731ca 64%, #0d061b 90%); }
 .vt-shell[data-title-dialog] .vt-veil::before { content: none; }
 .vt-shell[data-title-dialog] .vt-name:has(+ .vt-glass[hidden]) { margin-bottom: 0; }
@@ -2524,26 +2545,34 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .s-dm-item-group > .rs-btn.s-dm-btn[aria-expanded="true"] { background: var(--index-ink); box-shadow: 0 4px var(--highlight); }
 .vt-shell[data-sheet="menu"] .s-dm-item-group { gap: 8px; }
-/* 消費アイテム。残りの在庫と、使い切った後も続く効果を分けて見せる。 */
+/* 消費アイテム。絵・名前から詳細、右のボタンで続けて使用。 */
 .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane {
-  & .s-dm-stock, & .s-dm-effects { gap: 0; background: var(--paper); border: 1px solid var(--hairline); }
-  & .s-dm-effects {
-    padding: 8px; background: var(--wash);
-    & > :first-child { width: fit-content; padding: 2px 16px; color: white; background: var(--menu-ink); clip-path: var(--menu-cut); }
+  & .s-dm-stock { gap: 0; background: var(--paper); border: 1px solid var(--hairline); }
+  & :is(.s-dm-stock,.s-dm-item-detail) .s-dm-health {
+    display: flex; flex-direction: row; align-items: center; gap: 10px; font-size: 13px; font-weight: 700;
   }
-  & .s-dm-effect, & .rs-btn.s-dm-consumable {
-    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
-    width: 100%; gap: 8px; padding: 6px 8px; color: var(--plum); text-align: left;
-    background: transparent; border: 0; border-radius: 0; box-shadow: none; white-space: normal;
+  & .s-dm-stock .s-dm-health { padding: 7px 14px; background: var(--wash); }
+  & .s-dm-stock-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0; padding-right: 7px;
     & + * { border-top: 1px dashed var(--hairline); }
-    & .s-dm-item-art { width: clamp(46px, 5.2 * var(--u), 60px); aspect-ratio: 1; object-fit: contain; }
   }
-  & .s-dm-effect { grid-template-columns: auto minmax(0, 1fr); padding-inline: 0; }
+  & .rs-btn.s-dm-quick-use {
+    display: grid; place-items: center; text-align: center; width: 54px; min-height: 44px; padding: 2px; font-size: 14px; font-weight: 900;
+    background: var(--menu-ink); color: white; border: none; border-radius: 5px; box-shadow: 0 3px var(--highlight);
+    &:disabled { background: var(--wash); color: var(--violet); font-size: 12px; box-shadow: none; opacity: 1; }
+    &:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+  }
+  & .rs-btn.s-dm-consumable {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; min-width: 0;
+    width: 100%; gap: 5px; padding: 6px; color: var(--plum); text-align: left;
+    background: transparent; border: 0; border-radius: 0; box-shadow: none; white-space: normal;
+    & .s-dm-item-art { width: clamp(42px, 5.2 * var(--u), 60px); aspect-ratio: 1; object-fit: contain; }
+  }
   & .rs-btn.s-dm-consumable:is(:active, :focus-visible) { background: var(--wash); }
   & .s-dm-item-info {
     display: flex; flex-direction: column; gap: 1px; min-width: 0; line-height: 1.4;
     font-size: 13px; font-weight: 700; letter-spacing: 0; text-wrap: pretty;
-    & > :first-child { font-size: 15px; }
+    & > :first-child { font-size: clamp(13px, 4vw, 15px); text-wrap: balance; }
   }
   & .s-dm-item-duration { color: var(--violet); font-size: 13px; font-weight: 700; }
   & .s-dm-item-qty { font-weight: 900; color: var(--violet); max-width: 5em; overflow-wrap: anywhere; }
@@ -2554,7 +2583,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
     & .s-dm-item-title { font-size: 18px; line-height: 1.4; color: white; padding: 4px 18px; background: var(--menu-ink); clip-path: var(--menu-cut); }
     & .s-dm-item-description { font-size: 15px; line-height: 1.6; text-align: left; padding: 8px; border-bottom: 1px dashed var(--hairline); }
     & .s-dm-item-reason { color: #a52551; font-weight: 700; }
-    & .s-dm-health { width: 84%; display: flex; flex-direction: row; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; }
+    & .s-dm-health { width: 84%; }
     & .s-dm-item-actions { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     & .rs-btn { justify-content: center; min-height: 46px; }
     & .rs-btn.s-dm-item-use { background: var(--highlight); color: var(--plum); }
@@ -3254,11 +3283,11 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
    上と下の高さは外枠の直下の層ごとに計算し直す（外枠に書いた式は外枠の値で決まってしまうため） */
 @container vtshell (min-aspect-ratio: 39 / 80) {
   .vt-shell > * { --chips-h: calc(5.8 * var(--u)); --chip-h: calc(4.2 * var(--u)); --ring: calc(18.2 * var(--u) * var(--ring-scale, 1)); --a: calc(13.2 * var(--u)); --pad-top: calc(var(--chips-h) + var(--pad-gap));
-    --bottom-h: calc(var(--pad-top) + var(--ring) + var(--pad-gap)); --top-h: calc(var(--shell-h) - var(--bottom-h)); }
+    --bottom-h: calc(var(--pad-top) + var(--ring) + var(--pad-bottom)); --top-h: calc(var(--shell-h) - var(--bottom-h)); }
 }
 @container vtshell (min-aspect-ratio: 39 / 71) {
   .vt-shell > * { --chips-h: calc(5.1 * var(--u)); --chip-h: calc(4.1 * var(--u)); --chip-pad-top: calc(0.8 * var(--u)); --ring: calc(15.4 * var(--u) * var(--ring-scale, 1)); --a: calc(11.2 * var(--u)); --pad-top: calc(var(--chips-h) + var(--pad-gap));
-    --bottom-h: calc(var(--pad-top) + var(--ring) + var(--pad-gap)); --top-h: calc(var(--shell-h) - var(--bottom-h)); }
+    --bottom-h: calc(var(--pad-top) + var(--ring) + var(--pad-bottom)); --top-h: calc(var(--shell-h) - var(--bottom-h)); }
   .vt-glass { min-height: calc(9.8 * var(--u)); padding: calc(1.2 * var(--u)) calc(1.6 * var(--u)) calc(1.3 * var(--u)); }
   .vt-name { min-height: calc(2.6 * var(--u)); margin-bottom: calc(0.6 * var(--u)); } .vt-name b { font-size: calc(2.2 * var(--u)); }
   .vt-choice { min-height: calc(4.3 * var(--u)); font-size: calc(1.6 * var(--u)); } .vt-choices { gap: calc(0.6 * var(--u)); margin-top: calc(0.7 * var(--u)); }
@@ -3613,6 +3642,10 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
    縦持ちの間、モーショングラフィックスは本編の画面（見えなくしてある）ではなく、ここで画面いっぱいに見せる。
    論理の幅 720 × 高さ（data-h）の箱を、画面に収まる倍率で真ん中に当てる（倍率と位置は JS が transform で入れる）。外枠（990）と回転案内（2000）の間 */
 .vt-motion { position: fixed; left: 0; top: 0; z-index: 1000; width: 720px; height: 1280px; overflow: hidden; transform-origin: 0 0; pointer-events: none; font-family: var(--font); }
+/* 幅720のプリ機の内側で、表示倍率を戻した分だけ上下を空ける。 */
+.vt-motion > .pks {
+  inset-block: calc(env(safe-area-inset-top, 0px) / var(--k, 1)) calc(env(safe-area-inset-bottom, 0px) / var(--k, 1));
+}
 .vt-motion:empty { visibility: hidden; }
 .vt-motion > * { pointer-events: auto; }
 /* 前夜祭は舞台の全景から王と龍に寄る。上下には同じ舞台の照明だけをぼかして残す。 */

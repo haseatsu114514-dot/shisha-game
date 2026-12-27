@@ -1,3 +1,4 @@
+import { isInterrupted, watchGameVisibility } from "../core/rotate-guard.js";
 import { openMinigamePause } from "./minigame-pause.js";
 import { recordPlayMastery, syncPlayMastery, masteryLine } from "../core/play-mastery.js";
 import { withMinigameStyles } from "./minigame-styles.js";
@@ -1140,7 +1141,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       let index = 0;
       const next = () => {
         if (done) return;
-        if (panel || tutorial?.showing || document.hidden) { stepTimer = setTimeout(next, 250); return; }
+        if (panel || tutorial?.showing || isInterrupted()) { stepTimer = setTimeout(next, 250); return; }
         if (index < steps.length) {
           const step = steps[index++];
           session.cat = { spot: step.spot, pose: step.pose, face: step.face, inside: null, flip: false, art: step.art || null };
@@ -1442,7 +1443,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       }
       clearTimeout(stillTimer);
       stillTimer = setTimeout(() => {
-        if (done || panel || leaving || document.hidden || tool !== "toy" || held || pouncing || !toyOut(session) || !toyTip) return;
+        if (done || panel || leaving || isInterrupted() || tool !== "toy" || held || pouncing || !toyOut(session) || !toyTip) return;
         const c = catCenter();
         if (Math.hypot(toyTip.x - c.x, toyTip.y - c.y) <= TOY_CATCH_PX) pounce({ sure: true });
       }, TOY_STILL_MS);
@@ -1490,7 +1491,13 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       renderProps();
       renderButtons();
       SE.swish?.();
-      pounceTimer = setTimeout(() => { travel.stop(); pouncing = false; onLand(); }, ms);
+      function land() {
+        if (isInterrupted()) { pounceTimer = setTimeout(land, 250); return; }
+        travel.stop();
+        pouncing = false;
+        onLand();
+      }
+      pounceTimer = setTimeout(land, ms);
     }
     function holdToy() {
       held = true;
@@ -1548,7 +1555,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       delete fingerMark.dataset.spot;
     }
     function offerFinger(zone) {
-      if (done || leaving || wrapping || panel || tool !== "hand" || tutorial?.showing || document.hidden) return;
+      if (done || leaving || wrapping || panel || tool !== "hand" || tutorial?.showing || isInterrupted()) return;
       clearFinger();
       noteInput();
       const reply = fingerReply(session, zone);
@@ -1647,7 +1654,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       const framing = !wrapping && photoUntil > Date.now() && session.newFound.includes(session.moment)
         && canPhoto(session) && !albumEntry(session.moment)
         && !(session.stage >= 3 && (session.moment === "first_rub" || session.cat.pose === "lap"));
-      if (framing || panel || tutorial?.showing || pouncing || held || document.hidden) { peakTimer = setTimeout(firePeak, 400); return; }
+      if (framing || panel || tutorial?.showing || pouncing || held || isInterrupted()) { peakTimer = setTimeout(firePeak, 400); return; }
       const reaction = peakReaction(session);
       if (!reaction) return;
       clearTimeout(stepTimer);
@@ -1669,7 +1676,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     }
     function fireWrapUp() {
       if (done || leaving) return;
-      if (panel || tutorial?.showing || pouncing || held || document.hidden) { peakTimer = setTimeout(fireWrapUp, 400); return; }
+      if (panel || tutorial?.showing || pouncing || held || isInterrupted()) { peakTimer = setTimeout(fireWrapUp, 400); return; }
       const reaction = wrapUpReaction(session);
       if (!reaction) return;
       clearTimeout(stepTimer);
@@ -1696,7 +1703,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       // LOAD などで画面が差し替わったら、ここで閉じる（確定しない）。
       if (host.isConnected) mounted = true;
       if (!isCurrent() || (mounted && !host.isConnected)) { finish(true); return; }
-      if (leaving || wrapping || panel || tutorial?.showing || held || pouncing || stroke || document.hidden || Date.now() < quietUntil) { schedule(); return; }
+      if (leaving || wrapping || panel || tutorial?.showing || held || pouncing || stroke || isInterrupted() || Date.now() < quietUntil) { schedule(); return; }
       // 見つけたばかりのしぐさは、写真を撮れるようにしばらく保つ（その間も体は小さく動き、おねだりは出る）。
       const now = Date.now();
       const reaction = autonomous(session, { idle: now - lastInputAt >= WATCH_IDLE_MS, holding: now < photoUntil, resting: now < restUntil });
@@ -1891,7 +1898,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       source.removeEventListener("pointermove", movePropDrag);
       source.removeEventListener("pointerup", endPropDrag);
       source.removeEventListener("pointercancel", cancelPropDrag);
-      source.releasePointerCapture?.(pointerId);
+      if (source.hasPointerCapture?.(pointerId)) source.releasePointerCapture(pointerId);
       ghost?.remove();
       for (const slot of SLOTS) slotHits[slot].dataset.hover = "";
       drag = null;
@@ -1905,6 +1912,15 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     }
     function endPropDrag(event) { finishPropDrag(event, false); }
     function cancelPropDrag(event) { finishPropDrag(event, true); }
+    function onInterruption() {
+      if (!isInterrupted()) return;
+      stroke = null;
+      cancelHold();
+      unlean();
+      clearTimeout(stillTimer);
+      toyTravel = 0;
+      if (drag) cancelPropDrag(drag);
+    }
 
     // -- てつこ手帳: 左に12のしぐさ、右に選んだしぐさ（写真・てつこメモ）。
     // タイトルでは記録済みの猫だけを表示。訪問開始後はその日に来た子を優先する。
@@ -2158,7 +2174,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     }
     function onFarewellTimer() {
       if (done) return;
-      if (camera || (wrapping && panel)) { farewellTimer = setTimeout(onFarewellTimer, 400); return; }
+      if (isInterrupted() || camera || (wrapping && panel)) { farewellTimer = setTimeout(onFarewellTimer, 400); return; }
       finish();
     }
     function finishFarewellAfter(ms) {
@@ -2210,6 +2226,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       mascot.stop();
       window.removeEventListener("pagehide", abort);
       window.removeEventListener("keydown", onKey);
+      stopWatchingVisibility();
       signal?.removeEventListener?.("abort", abort);
       if (layers.screen?.firstElementChild === host) showScreen("none", null);
       if (TETSUKO_BGMS.includes(audio.currentBgm())) audio.playBgm(bgmBefore);
@@ -2220,6 +2237,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
 
     window.addEventListener("pagehide", abort, { once: true });
     window.addEventListener("keydown", onKey);
+    const stopWatchingVisibility = watchGameVisibility(onInterruption);
     // overflow: clip の無い古いブラウザでも、画面がスクロールしてずれたら戻す（画面の外の物へのフォーカスで起きる）。
     host.addEventListener("scroll", () => { if (host.scrollLeft || host.scrollTop) host.scrollTo(0, 0); });
     signal?.addEventListener?.("abort", abort, { once: true });

@@ -232,7 +232,10 @@ export function buildAudience(cs, { direct = false } = {}) {
         const evaluation = evaluationOf(score ?? (kind === "just" || kind === "perfect" ? 100 : positive ? 75 : 40));
         mark.hidden = false; mark.textContent = evaluation.mark;
         mark.setAttribute("aria-label", evaluation.label); root.dataset.tone = evaluation.tone;
-        caption.textContent = [id === "hajime" ? "心の声" : "", title.replace(/\s*結果$/, "")].filter(Boolean).join("・");
+        // レッスンの小さな札はスミさんの名前と同じ行に収める。結果カードの見出しは「雑念回避」のまま。
+        const label = title.replace(/\s*結果$/, "");
+        const captionLabel = cs.mode === "tutorial" && label === "雑念回避" ? "回避" : label;
+        caption.textContent = [id === "hajime" ? "心の声" : "", captionLabel].filter(Boolean).join("・");
         // 穴あけのレッスンから深さの助言が届いたら、札の最初のページに直し方まで収める。
         const shallowLesson = cs.mode === "tutorial" && id === "sumi" && step === "holes"
           && text && cs.holes?.holeSizes?.shallow > 0;

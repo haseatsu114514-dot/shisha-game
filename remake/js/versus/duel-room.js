@@ -43,7 +43,7 @@ async function request(action, data) {
 export async function openRoom(action, body) {
   let state;
   try {
-    state = await request(action, body);
+    state = await request(action, action === "state" ? { ...body, resume: true } : body);
   } catch (e) {
     if (action === "state" && ended(e.message)) forget(body);
     throw e;
@@ -53,7 +53,7 @@ export async function openRoom(action, body) {
 
   // 一時的な切断では開票後も再戦できる。席が無効になった時だけ結果画面に知らせる。
   const endedSeat = new AbortController();
-  let error = null, disposed = false, timer;
+  let error = null, disposed = false, timer, progress;
   // 復帰直後は既読位置だけを更新。非表示中・通信断中の発言は再生しない。
   let listener, seen = state.stamp?.seq ?? 0, interrupted = false;
   let ignoredThrough = seen;
@@ -74,7 +74,8 @@ export async function openRoom(action, body) {
     poll();
   }
   function poll() {
-    send("state").catch(() => {}); // 一時的な切断なら鍵を保持して次回も試す。
+    // 制作中は定期取得を兼ねて最新の工程と暫定ランクを知らせる。切断時も次回で追いつく。
+    send(progress ? "step" : "state", progress).catch(() => {});
   }
   // 取得と操作は一つずつ送る。遅い応答で提出や開票が巻き戻らないようにする。
   function send(kind, payload = {}) {
@@ -90,6 +91,7 @@ export async function openRoom(action, body) {
         const next = await request(kind, data);
         if (disposed) throw new Error("expired");
         if (state.round !== next.round) seen = ignoredThrough = 0;
+        if (state.round !== next.round || next.players[next.side]?.submitted) progress = null;
         const stamp = next.stamp;
         const fresh = stamp && stamp.seq > seen && !resuming && !interrupted && !document.hidden
           && performance.now() - started < 2500 && next.round === state.round;
@@ -139,7 +141,12 @@ export async function openRoom(action, body) {
       const reply = await request("stamp", { ...seat, round, id });
       return !disposed && reply.round === round && state.round === round && reply.sentStamp;
     },
-    step(step) { send("step", { step }).catch(() => {}); },
+    step(step, grade) {
+      // パート移動は即送信。工程内のランク変動は次の定期取得までの一件にまとめる。
+      const moved = step !== progress?.step;
+      progress = { step, grade: grade || undefined };
+      if (moved) poll();
+    },
     close() {
       if (endedSeat.signal.aborted) return;
       dispose();

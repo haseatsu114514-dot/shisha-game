@@ -1,7 +1,7 @@
 // 店番ゲーム（フロア営業）の本編シフト共通ランナー（mukai・ドバイのカフェ・ランタン共用。Issue #4254）。
 // 画面の呼び出し・手当計算・レベル補正（floorRare / floorTop / floorMatch と店番のスキル。SBD157）・進み具合の保存・日当支給・中断/LOAD時の巻き戻しを揃える。
 // tonari.js の既存境界テスト（remake/test/tonari_floor_shift.mjs）に影響させないため、別モジュールとして切り出している。
-import { shiftPayBreakdown } from "../core/shift-pay.js";
+import { shiftPayBreakdown, receiveShiftPay } from "../core/shift-pay.js";
 import { CHARM_BONUS } from "../core/stat-step-tables.js";
 import { callingSalesBonus, growthFloorPerks } from "../core/growth-effects.js";
 import { on } from "../core/bus.js";
@@ -85,7 +85,7 @@ export async function runVenueFloorShift({
 
     const seed = venueShiftSeed(owner, v.id);
     const progress = floorVenueProgress(owner, v);
-    const floorPerks = growthFloorPerks(owner);
+    const floorPerks = { ...growthFloorPerks(owner), apple: owner.consumableEffects?.apple?.bonus };
     const rainy = v.nightPool?.rain ? isRainy() : false; // 雨の営業がある店（tonari・mukai）の雨の日
     const visitor = floorVenueVisitor(owner, v, seed, progress.nights, (floorPerks?.floorRare || 0) + (floorPerks?.calling || 0), {
       affinityLevel,
@@ -150,8 +150,8 @@ export async function runVenueFloorShift({
     const detail = getAllowances();
     // 売り上手（K28。SBD157）: 歩合の率に足す。営業の精算と同じ値（営業を開いた時の盤）を使う
     const commissionBonus = result.fallback ? 0 : result.commissionBonus || 0;
-    const pay = floorVenueShiftPay(v, owner.chapter, result.sales || 0, detail.total, commissionBonus);
-    addMoney(pay.total);
+    const basePay = floorVenueShiftPay(v, owner.chapter, result.sales || 0, detail.total, commissionBonus);
+    const pay = receiveShiftPay(owner, basePay, addMoney);
     if (detail.callingBonus) owner.flags._minto_calling_paid = shiftKey;
     if (detail.callingBonus) toast(`呼び込みの手当 +${detail.callingBonus.toLocaleString("ja-JP")}円`, { kind: "good" });
     if (detail.bonus) toast(`指名ボーナス（魅力）+${detail.bonus.toLocaleString("ja-JP")}円`, { kind: config.statEffectColors !== false ? "charm-bonus" : "good" });

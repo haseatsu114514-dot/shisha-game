@@ -38,7 +38,6 @@ export function chapterPlanner(game, { nights = {}, tonight, mornings = {}, invi
     // #4822: DAY2の朝は二軒へ届けてから、その帰りに参加登録
     if (!flags._delivery_report_done && !(flags._delivery_adam_done && flags._delivery_minto_done)) local(2, 0, "二軒への配達");
     if (!flags._c_station_registered) local(2, 0, "大会の参加登録");
-    if (!flags._ch1_day3_kannon_done) local(3, 0, "観音堂へ", "morning");
   } else if (chapter === 2) {
     for (const scene of CH2_DAY_SCENES) {
       if (!flags[`_ch2_read_${scene.id}`] && (start + scene.day - 1 > day || !scene.when || scene.when(game)))

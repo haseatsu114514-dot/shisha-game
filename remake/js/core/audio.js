@@ -593,9 +593,9 @@ document.addEventListener?.("visibilitychange", () => {
   if (document.hidden) { stopActiveSe(); versusScore?.stop(); }
   syncRain();
 });
-// 縦持ちの回転ガード中（#2941・core/rotate-guard.js が <html data-rotate-guard> と "rotateguardchange" で知らせる）は、
-// 制作の時計と同じく音も止める。効果音・合成BGM・雨は大元の音量を0に、曲のファイルは一時停止し、横に戻すと同じ所から続ける。
-let rotateHeld = false;
+// 横持ちの回転ガード中（#2941・core/rotate-guard.js が <html data-rotate-guard> と "rotateguardchange" で知らせる）は、
+// 制作の時計と同じく音も止める。効果音・合成BGM・雨は大元の音量を0に、曲のファイルは一時停止し、縦に戻すと同じ所から続ける。
+let rotateHeld = document.documentElement?.dataset?.rotateGuard === "true";
 document.addEventListener?.("rotateguardchange", () => {
   rotateHeld = document.documentElement?.dataset?.rotateGuard === "true";
   if (master) master.gain.value = rotateHeld ? 0 : 1;
@@ -1033,7 +1033,7 @@ function playSynthWithGain(level, play, ...args) {
   }
 }
 
-function tone({ freq = 440, to = null, type = "sine", dur = 0.12, vol = 0.25, delay = 0, attack = 0.005 }) {
+function tone({ freq = 440, to = null, type = "sine", dur = 0.12, vol = 0.25, delay = 0, attack = 0.005, destination = null }) {
   const c = ensureCtx();
   if (!c) return;
   const t = c.currentTime + delay;
@@ -1045,9 +1045,18 @@ function tone({ freq = 440, to = null, type = "sine", dur = 0.12, vol = 0.25, de
   g.gain.setValueAtTime(0, t);
   g.gain.linearRampToValueAtTime(vol * synthGain, t + attack);
   g.gain.exponentialRampToValueAtTime(0.0001 * synthGain, t + dur);
-  o.connect(g).connect(seBus);
+  o.connect(g).connect(destination ?? seBus);
   o.start(t);
   o.stop(t + dur + 0.02);
+}
+
+// 短い組み音をまとめて消音する。連打で次の音に移るときも波形を急に切らない。
+export function playSePhrase(notes) {
+  if (!seEnabled() || rotateHeld) return;
+  const output = ctx.createGain();
+  output.connect(seBus);
+  for (const note of notes) tone({ ...note, destination: output });
+  return () => output.gain.setTargetAtTime(0, ctx.currentTime, .003);
 }
 
 function noise({ dur = 0.3, vol = 0.2, delay = 0, filter = 1200, q = 0.8, type = "bandpass", sweepTo = null, destination = null }) {
@@ -2770,7 +2779,7 @@ export function playBgm(key, { resumeFading = false, continueCraft = false } = {
     }
     const start = () => {
       if (!isCurrent()) return; // 読み込み中に別曲へ移った場合、古い曲を鳴らさない。
-      if (rotateHeld) { a.volume = bgmLevel(key); return; } // 回転ガード中に替わった曲は、横に戻した時に鳴らし始める
+      if (rotateHeld) { a.volume = bgmLevel(key); return; } // 回転ガード中に替わった曲は、縦に戻した時に鳴らし始める
       a.play().catch(() => {
         if (!fallBackContinue() && isCurrent()) {
           pendingBgm = key;

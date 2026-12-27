@@ -10,7 +10,7 @@ fs.mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ headless: true,
   ...(process.env.CHROME_EXECUTABLE_PATH ? { executablePath: process.env.CHROME_EXECUTABLE_PATH } : {}) });
 const results = [];
-const expected = { kannon: 'kannondo', rest: 'home', cafe: 'kohaku', choizap: 'choizap', axe_bar: 'axe_bar' };
+const expected = { rest: 'home', cafe: 'kohaku', choizap: 'choizap', axe_bar: 'axe_bar' };
 const protectedLogos = ['tonari', 'naru', 'adam', 'minto', 'shop', 'c_station'];
 async function selectVisiblePin(page, pin, touch) {
   await pin.scrollIntoViewIfNeeded();
@@ -97,6 +97,7 @@ try {
           target: { x: r.x, y: r.y, width: r.width, height: r.height },
           anchorDelta, logicalTarget: [pin.offsetWidth, pin.offsetHeight], people: [...pin.querySelectorAll('.pin-person')].map(p => p.getAttribute('alt') || p.getAttribute('aria-label')) };
       }));
+      assert(!pins.some(p => p.id === 'kannon'));
       if (scenario === 'locked') {
         for (const id of ['kannon', 'cafe', 'choizap', 'c_station']) {
           assert(!pins.some(p => p.id === id), `${id}: undiscovered facility must be absent`);

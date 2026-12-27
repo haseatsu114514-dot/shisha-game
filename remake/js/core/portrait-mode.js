@@ -1,7 +1,7 @@
 // 本編は古い URL から開いても縦専用。横の部品を使えるのは回帰テスト用のサーバーだけ。
 // テスト側でも verticalOnly=1 なら本編と同じ経路を通す。
 export function usePortraitRenderer() {
-  return !document.documentElement.hasAttribute("data-source-stage-fixture")
+  return globalThis.navigator?.webdriver !== true || !document.documentElement.hasAttribute("data-source-stage-fixture")
     || new URLSearchParams(location.search).get("verticalOnly") === "1";
 }
 

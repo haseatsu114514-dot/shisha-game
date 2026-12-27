@@ -7,7 +7,7 @@
 // ラクダ・ロボット騎手・SUV・車輪は Codex の絵（assets/ui/camel_race・2026-11-02 採用。原画は asset_sources/ch4-camel-race）。
 // 絵が読めない環境では Canvas の描画に戻す。砂漠・柵・砂煙・合図の輪・HUD は Canvas で描く。
 import { withMinigameStyles } from "./minigame-styles.js";
-import { installRotateGuard, rotateGuarded as rotateGuardedNow, rotateHintVisible } from "../core/rotate-guard.js";
+import { installRotateGuard, rotateGuarded, rotateHintVisible } from "../core/rotate-guard.js";
 import { el } from "../core/util.js";
 import { TIER_LABEL } from "../core/play-tiers.js";
 import { levelGrowth } from "../core/growth-mode.js";
@@ -567,7 +567,6 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
   layout = "auto" } = {}) {
   const portraitNow = () => layout === "portrait" || (layout === "auto" && verticalPortraits());
   let portrait = portraitNow();
-  const rotateGuarded = () => !portrait && rotateGuardedNow();
   if (!host?.isConnected) return Promise.reject(new Error("Connected game host required"));
   if (active.has(host)) return active.get(host);
   const pilotPolicy = typeof pilot === "function" ? pilot : pilot ? POLICIES[pilot] : null;
@@ -582,7 +581,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
     return { completed, cancelled: !completed, runs: runs.map(run => ({ ...run })), best: bestRun ? { ...bestRun } : null, last: runs.length ? { ...runs.at(-1) } : null };
   };
   if (signal?.aborted) return Promise.resolve(summary(false));
-  if (!portrait) installRotateGuard();
+  installRotateGuard();
   let finish;
   const promise = new Promise(resolve => { finish = resolve; });
   active.set(host, promise);
@@ -626,7 +625,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
   const hudNode = el("div.camel-hud", { hidden: true }, [progressNode, clockNode, standingsNode]);
   const signalCost = el("small.camel-signal-note", { text: "押している間" });
   const voiceLabel = el("strong", { text: "声をかける" });
-  // スマホ横持ちでは名前の文字を隠してアイコン（🔊・⚡）とゲージだけにするので、読み上げ名は aria-label に持たせる（#2836）。
+  // アイコン（🔊・⚡）とゲージだけの表示でも、読み上げ名は aria-label に持たせる（#2836）。
   const voiceButton = el("button.camel-control.camel-voice", { type: "button", "aria-label": "声をかける", dataset: { test: "camel-voice", cue: "off" } }, [
     el("span.camel-control-icon", { html: ICONS.voice }),
     el("span.camel-control-text", [voiceLabel,
@@ -1046,7 +1045,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
       return;
     }
     // CSS が回転案内を表示してから resize が届くまでの Enter も、背後の再開ボタンへ渡さない。
-    if (!portraitNow() && rotateHintVisible()) {
+    if (rotateHintVisible()) {
       if (ours(event) || isPauseKey(event) || event.key === "Enter") {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -1066,7 +1065,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
   // タブを離れた・画面を切り替えた時は、自動で一時停止にする（自動操作のデモ・検査では止めない）。
   const onHide = () => { if (document.hidden && !pilotPolicy) openPause(); };
   document.addEventListener("visibilitychange", onHide);
-  // 回転案内の停止は手動ポーズと独立させる。横に戻しても、隠れていた時間や押しっぱなしは持ち越さない。
+  // 回転案内の停止は手動ポーズと独立させる。縦に戻しても、隠れていた時間や押しっぱなしは持ち越さない。
   const onRotateGuardChange = () => {
     last = null;
     root.inert = rotateGuarded();

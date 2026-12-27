@@ -891,7 +891,8 @@ await suite("ch1-tournament", async check => {
       const { judgeRivalBattle, rivalBaseline } = await import("./js/daily/rival-battle.js");
       const { playDuelResult } = await import("./js/chapters/battle-versus.js");
       const match = chapter => {
-        const state = { chapter, day: 8, growth: { level: 5 }, weatherSeed: 1240 };
+        // 常連は甘い香り・軽さ・一口目の3人になる。一口目82点は好みの加減なしで、出来が並べば見送る（#6292）
+        const state = { chapter, day: 8, growth: { level: 5 }, weatherSeed: 1272 };
         const score = rivalBaseline("naru", state);
         const cs = { holes: { score }, heat: { score }, careHistory: [{ score }, { score }],
           pull: { score: 82, impression: { sweetness: small ? 1 : 4.5 } } };
