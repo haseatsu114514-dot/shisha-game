@@ -21,3 +21,6 @@
 
 ### 再プレイ 1
 2を解消。初戦のチョコレート12g→ノーマル→12穴で連打を再現。[空打ち直後](docs/vs-flow/fixedhole.png)から指を離し、ひし形に重なるのを待って押し直すと[完走](docs/vs-flow/holeok.png)。炭焼きへ遷移。最初の空打ちから案内する。
+
+### 再プレイ 2
+1を解消。タイトル→なる→堅実で[21%](docs/vs-flow/low.png)、[65%](docs/vs-flow/high.png)、[49%](docs/vs-flow/ideal.png)の順に確認。過不足が決定の下にも出て、適量で消えた。[320×568](docs/vs-flow/shortwater.png)で再度注ぐ→こぼす→決定→配合まで確認。
