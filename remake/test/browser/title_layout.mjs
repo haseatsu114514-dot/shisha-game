@@ -119,6 +119,8 @@ try {
         assert.equal(await p.locator("#rotate-hint").isVisible(), true, "portrait title shows only the guard");
         assert.equal(await p.evaluate(() => { const g = document.querySelector("#rotate-hint"); const h = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return g === h || g.contains(h); }), true);
         await p.setViewportSize({ width: 844, height: 390 });
+        // 案内の解除は画面サイズの変更が届いてから。それまでのキー入力は案内が止める。
+        await p.waitForFunction(() => !document.documentElement.dataset.rotateGuard);
       }
       // Native keyboard activation remains available.
       await button(p, "title-config").focus(); await p.keyboard.press("Enter");
