@@ -611,7 +611,8 @@ assert(files.length > 100, "走査が働いている");
 const RULES = [
   // shop-equipment-art.js は tools/build_shop_equipment_art.py が作る絵の対応表（絵の場所だけで、性能・入手の判定は無い）
   // scene-art.js は自室に置く絵の対応（#3418。置く台の見た目だけで、性能・入手の判定は無い）
-  [new RegExp(`\\b(${[...onlyIds, "g20000"].join("|")})\\b`), ["data/equipment.json", "data/kuji.json", "remake/js/core/rules.js", "remake/js/daily/shop-equipment-art.js", "remake/js/core/scene-art.js"]],
+  // versus/duel-tools.js は水煙VSの選手が使う台の見た目（あげはの MELTY PUFF だけ。性能・入手の判定は無い）
+  [new RegExp(`\\b(${[...onlyIds, "g20000"].join("|")})\\b`), ["data/equipment.json", "data/kuji.json", "remake/js/core/rules.js", "remake/js/daily/shop-equipment-art.js", "remake/js/core/scene-art.js", "remake/js/versus/duel-tools.js"]],
   [/\b(KUJI_LIMITED_GRADES|KUJI_ONLY_EQUIPMENT)\b/, ["remake/js/core/rules.js", "remake/js/core/carry.js", "remake/js/core/cycle-start.js", "remake/js/core/growth.js", "remake/js/core/growth-board-data.js"]],
   // くじ券を渡してよい所: アワードの報酬（core/award-rewards.js）・侠煙堂の合言葉（core/gift-code.js）・
   // Dr.fookah の買い物のサービス（daily/shop.js・GCH27）・

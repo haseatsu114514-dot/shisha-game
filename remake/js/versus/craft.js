@@ -12,6 +12,8 @@ import { DRAW_LEVELS, onDrawScale } from "../core/judge-preferences.js";
 import { markGenreTabs } from "./judges.js";
 import { MIX_LIMIT, ONE_PAN } from "./rules.js";
 import { versusRank } from "./rank.js";
+import { DUEL_LINES } from "./duel-lines.js";
+import { makerPoses } from "./duel-poses.js";
 import { mindPortraits } from "./duel-portraits.js";
 import { createOpponent } from "./opponent.js";
 import { glintNewFlavor } from "./prize.js";
@@ -35,61 +37,61 @@ export function retryTip(cs) {
 
 // 水・詰め方・穴はそれぞれ吸い感を動かし、三つの合計が仕上がりになる。どれが正解とは言わず、今の合計と好きな人数だけを伝える。
 function coachFor(cs, { first, retry, judges, avatar }) {
-  const free = !!avatar;
-  const fans = label => {
+  const voice = avatar && DUEL_LINES[avatar.id];
+  const line = (key, intro, solo) => voice?.[key] ?? (first ? intro : solo);
+  const prediction = label => {
     const n = cs.drawWants[DRAW_LEVELS.indexOf(label)].length;
-    if (free) return `好みが合うのは${n}人`;
-    if (n) return first ? `好みが合うのは${n}人です♪` : `好みが合うのは${n}人だ`;
-    return first ? "好みが合う人はいませんね〜" : "好みが合う人はいないな";
+    if (voice) return voice.predict(label, n);
+    if (first) return `予想は「${label}」ですッ！\n` + (n ? `好みが合うのは${n}人です♪` : "好みが合う人はいませんね〜");
+    return `予想は「${label}」。\n` + (n ? `好みが合うのは${n}人だ` : "好みが合う人はいないな");
   };
-  const mixTip = free ? "ハートは常連の好み" : first ? "ハートは好きな味！ 王冠がイチ押しですッ♪"
-    : "ハートは好きな味。タブで絞り込もう";
-  function lesson(brief, instructions, compact = retry) {
+  const mixTip = line("mix", "ハートは好きな味！ 王冠がイチ押しですッ♪", "ハートは好きな味。タブで絞り込もう");
+  function lesson(brief, instructions, compact = retry || !!voice) {
     const lines = compact ? [[instructions[0][0], brief]] : instructions;
     const steps = lines.map(([target, say], i) => i === lines.length - 1 ? { target, say }
       : { target, say, skippable: true, startLabel: "とばす" });
-    return { brief, steps, detail: steps.map(s => s.say).join("。") };
+    return { brief, steps, detail: steps.map(s => s.say).join(voice ? " " : "。") };
   }
   const lessonHelp = {
-    water: lesson(free ? "「注ぐ」を長押し。点線の間で指を離そう" : first ? "点線の間で指を離すッ！ 多ければ「こぼす」！" : "点線の間まで「注ぐ」。多ければ「こぼす」だ", [
+    water: lesson(line("water", "点線の間で指を離すッ！ 多ければ「こぼす」！", "点線の間まで「注ぐ」。多ければ「こぼす」だ"), [
       ["band", first ? "黄色い点線の間が適量です♪ 多いほど、重い吸い感ですッ！" : "水が多いほど吸い感は重くなる"],
       ["suction", first ? "三角の印に近いほど、審査員好みの吸い感ですッ♪" : "三角の印に近いほど、審査員好みの吸い感だ"],
       [() => judges.button, first ? "審査員の好みを見たい時は、ここですッ！" : "審査員の好みは、ここでいつでも見られる"],
       ["hold", first ? "「注ぐ」も「こぼす」も長押しですッ！ 離すと止まります" : "長押しで注ぐ。多ければ少しこぼそう"],
     ]),
-    mix: lesson(mixTip, free ? [
-      ["shelf", "葉を押すと1g。箱の印は味の系統。合計12gにしよう"],
-      ["genres", "ハートは常連の好み。系統を押すと棚を絞れる"],
-      ...(avatar.mixEdge ? [["summary", "▲は得意、▼は苦手。差が6gを超えると、味に補正がつく"]] : []),
-      ["summary", `最大${MIX_LIMIT}種類。内訳で葉を選んで、−で0gにすると外せる`],
+    mix: lesson(mixTip, voice ? [
+      ["shelf", voice.shelf],
+      ["genres", voice.genres],
+      ...(avatar.mixEdge ? [["summary", voice.edge]] : []),
+      ["summary", voice.summary(MIX_LIMIT)],
     ] : [
       ["shelf", first ? "葉を押すと1g！ 箱の印が、味の種類ですよ〜♪" : "葉を押すと1g。箱の印が味の種類だ"],
       ["genres", mixTip],
       ["selected", first ? `最大${MIX_LIMIT}種類！ ＋と−で合計12gですッ！` : `${MIX_LIMIT}種類まで。＋と−で合計12gにしよう`],
-    ], retry && !free),
-    pack: lesson(free ? "ふんわり詰めると軽く、密にすると重くなる" : first ? "水と詰め方と穴、三つの合わせ技ですッ！" : "吸い感は、水・詰め方・穴の合わせ技だ", [
+    ], !voice && retry),
+    pack: lesson(line("pack", "水と詰め方と穴、三つの合わせ技ですッ！", "吸い感は、水・詰め方・穴の合わせ技だ"), [
       ["bowl", first ? "葉を入れる器のことを、ハガルって言うんですッ！" : "ハガルに葉を詰めよう"],
       ["cards", first ? "ふんわり詰めると軽く、密にすると重くなりますよ〜♪" : "ふんわり詰めると軽く、密にすると重くなる"],
       ["draw", first ? "金の輪が吸い感の予想ですッ！ 三角の印が狙い目ですよ〜♪" : "金の輪が予想。三角の印に近づけよう"],
     ]),
-    holes: lesson(first ? "針と目印が重なったら押して、金色で離しますッ！" : "ひし形で押して金色で離そう", [
+    holes: lesson(line("holes", "針と目印が重なったら押して、金色で離しますッ！", "ひし形で押して金色で離そう"), [
       [["cards", "foil"], first ? "穴が多いほど軽く、少ないほど重くなりますよ〜♪" : "まずは配置を選ぼう。穴が多いほど軽く吸える"],
       ["foil", first ? "針の輪がひし形に重なったら「刺す」を長押しですッ！" : "針の輪がひし形に重なったら押そう"],
       ["poke", first ? "ボタンが金色になったら離してくださいね〜♪" : "金色で離す。押す長さをそろえよう"],
     ]),
-    heat: lesson(first ? "白く光ったらタッチですッ！" : "白く光った炭をタッチしよう", [
+    heat: lesson(line("heat", "白く光ったらタッチですッ！", "白く光った炭をタッチしよう"), [
       ["coal", first ? "炭が白く光った瞬間に、タッチですッ！" : "白く光った瞬間にタッチしよう"],
       ["coals", first ? "早すぎても遅すぎてもダメ。三つとも焼きますよ〜♪" : "三つとも、光った順に取ろう"],
     ]),
-    timer: lesson(first ? "3分以上でスタートですッ！ 迷ったら5分ですよ〜♪" : "温度計を見て蒸らし時間を決めよう", [
+    timer: lesson(line("timer", "3分以上でスタートですッ！ 迷ったら5分ですよ〜♪", "温度計を見て蒸らし時間を決めよう"), [
       ["presets", first ? "3分以上でスタートできます。迷ったら5分ですッ！" : "3分・5分・8分から蒸らし時間を選ぼう"],
       ["thermo", first ? "長く蒸らすほど熱が入ります。温度計をよく見てくださいね〜♪" : "長く蒸らすほど熱が入る。温度計が目安だ"],
     ]),
-    steam: lesson(first ? "ハートの白い丸を守ってくださいッ！" : "ハートの白い丸を守ろう", [
+    steam: lesson(line("steam", "ハートの白い丸を守ってくださいッ！", "ハートの白い丸を守ろう"), [
       ["core", first ? "ハートの白い丸に、雑念を当てないでくださいね〜♪" : "白い丸に雑念が当たると減点だ"],
       ["pad", first ? "スティックを指で動かして、よけるんですッ！" : "スティックを動かしてよけよう"],
     ]),
-    pull: lesson(first ? "「吸う」で針を止めて、虹を狙いますッ！" : "「吸う」で針を止めて、虹を狙おう", [
+    pull: lesson(line("pull", "「吸う」で針を止めて、虹を狙いますッ！", "「吸う」で針を止めて、虹を狙おう"), [
       ["gauge", first ? "「吸う」で針を止めますッ！ 左で冷めて、右で温まります♪" : "左で冷めて、右で温まる。「吸う」で針を止めよう"],
       ["thermo", first ? "白い矢印が今の温度。 虹の帯が最適温ですッ！" : "白い矢印を虹の帯に合わせよう"],
       ["actions", first ? "2口から提供できます♪ 最適温で「提供する」ですッ！" : "2口から提供できる。虹に届いたら「提供する」だ"],
@@ -97,26 +99,27 @@ function coachFor(cs, { first, retry, judges, avatar }) {
   };
   let pickedFlavor, outsideShelf;
   const lessonCoach = {
-    name: first ? "ココタン" : "はじめ",
-    face: imgFileUrl(`ui/face_icons/new/face_${first ? "pakki" : "hajime"}.webp`),
+    name: avatar?.name ?? (first ? "ココタン" : "はじめ"),
+    mixLabel: avatar?.mixLabel,
+    face: avatar?.face ?? imgFileUrl(`ui/face_icons/new/face_${first ? "pakki" : "hajime"}.webp`),
     // 配合中だけ、選んだ葉の特徴を案内する。満量・種類の上限では入れ替えの操作を優先。
     get text() {
       if (cs.mixInfo || outsideShelf || !ONE_PAN.includes(pickedFlavor)) return;
       const amounts = Object.values(cs.mix).filter(Boolean);
       if (amounts.length < MIX_LIMIT && amounts.reduce((sum, g) => sum + g, 0) < 12) {
-        return "OPは虹で提供すると高得点！\n虹は広く、金と緑は狭い";
+        return voice?.special ?? "OPは虹で提供すると高得点！\n虹は広く、金と緑は狭い";
       }
     },
     hint(id, step) {
-      if (free && id === "mix" && step?.rule?.total > 0) {
+      if (voice && id === "mix" && step?.rule?.total > 0) {
         const { total, minimum, atLimit } = step.rule;
-        if (outsideShelf && atLimit) return "内訳を選び「−」で0gに";
-        if (total < minimum && atLimit) return "入れ替えは「−」で0gに";
-        if (total < minimum) return `あと${minimum - total}g。葉を足そう`;
-        if (pickedFlavor && !cs.mix[pickedFlavor]) return "内訳から1g減らそう";
-        if (!avatar.mixEdge) return "12gぴったり！";
+        if (outsideShelf && atLimit) return voice.remove;
+        if (total < minimum && atLimit) return voice.swap;
+        if (total < minimum) return voice.add(minimum - total);
+        if (pickedFlavor && !cs.mix[pickedFlavor]) return voice.makeRoom;
+        if (!avatar.mixEdge) return voice.full;
         const edge = avatar.mixEdge(cs.mix);
-        return edge ? `味の補正　${edge > 0 ? "＋" : "−"}${Math.abs(edge)}点` : "味の補正　±0点";
+        return voice.bonus(edge ? `${edge > 0 ? "＋" : "−"}${Math.abs(edge)}点` : "±0点", edge);
       }
       if (id === "mix" && step?.rule?.total > 0) {
         const left = step.rule.minimum - step.rule.total;
@@ -132,38 +135,40 @@ function coachFor(cs, { first, retry, judges, avatar }) {
       }
       if (id === "pack" && step?.selected) {
         const now = drawLabel(drawResistance({ ...cs, pack: step.selected.value, holes: null }));
-        if (free) return `この詰め方なら「${now}」。穴の数でも変えられるよ`;
+        if (voice) return voice.packed(now);
         return first ? `水と詰め方で「${now}」ですッ！ 次の穴でも動きますよ〜♪` : `水と詰め方で「${now}」。穴でもう一度動かせるぞ`;
       }
       if (id === "holes" && step?.phase === "choose") {
         const [, done] = step.draw?.split("：") ?? [];
-        if (done) return first ? `予想は「${done}」ですッ！\n${fans(done)}` : `予想は「${done}」。\n${fans(done)}`;
+        if (done) return prediction(done);
       }
       if (id === "holes" && step?.phase === "punch") {
-        if (step.next === "next") return free ? "一周できた！ 次は内側へ" : first ? "一周できましたッ！ 次は内側です♪" : "一周できた。次は内側だ";
-        if (step.next === "done") return first ? "全部あきました！ 出来はどうかな〜？" : "よし、穴のそろい具合を見よう";
-        if (step.holes?.length && !step.ring?.filled) return first ? "次のひし形は内側ですよ〜♪" : "内側のひし形に針を合わせよう";
+        if (step.next === "next") return line("nextRing", "一周できましたッ！ 次は内側です♪", "一周できた。次は内側だ");
+        if (step.next === "done") return line("pierced", "全部あきました！ 出来はどうかな〜？", "よし、穴のそろい具合を見よう");
+        if (step.holes?.length && !step.ring?.filled) return line("inner", "次のひし形は内側ですよ〜♪", "内側のひし形に針を合わせよう");
       }
       // 時計はゲーム内の時間。実際に雑念をよける秒数は本編タイマーの案内を使う。
       if (id === "timer" && step?.main && !step.disabled.start) {
+        if (voice) return voice.timed(step.dodgeSeconds);
         return step.main + (first ? "「スタート」ですッ！" : "温度の目安も見ておこう");
       }
       if (id === "pull" && step) {
         // 吸っている間は実際の手応え（暴走・会心を含む）を優先する。
-        if (step.drawStatus) return step.drawStatus;
+        if (step.drawStatus) return voice?.draw[step.drawCue] ?? step.drawStatus;
         if (step.canServe && step.tone === "optimal") {
-          return first ? "虹に届きましたッ！ 「提供する」を押しましょう♪" : "虹に届いた！「提供する」で仕上げよう";
+          return line("serve", "虹に届きましたッ！ 「提供する」を押しましょう♪", "虹に届いた！「提供する」で仕上げよう");
         }
         if (step.canServe && !step.canPull) {
-          return first ? "吸い出しはここまでですッ！ 「提供する」を押しましょう" : "吸い出しはここまでだ。「提供する」で仕上げよう";
+          return line("last", "吸い出しはここまでですッ！ 「提供する」を押しましょう", "吸い出しはここまでだ。「提供する」で仕上げよう");
         }
         if (step.rainbowStops?.length) {
-          if (step.completed && step.tone === "optimal") return first ? "そのまま虹の星でもう一口ですッ！" : "虹をキープ。星でもう一口だ";
-          return first ? "虹の星に針が来たら「吸う」ですッ！" : "虹の星に針が来たら「吸う」を押そう";
+          if (step.completed && step.tone === "optimal") return line("again", "そのまま虹の星でもう一口ですッ！", "虹をキープ。星でもう一口だ");
+          return line("star", "虹の星に針が来たら「吸う」ですッ！", "虹の星に針が来たら「吸う」を押そう");
         }
         // 右端の赤枠は暴走マス。温める側の色と取り違えないようにする。
-        if (step.tone === "cool" || step.tone === "cold") return first ? "右のオレンジで「吸う」ですッ！" : "右のオレンジで吸って温めよう";
-        if (step.tone === "hot" || step.tone === "danger") return first ? "左の青で冷ましましょうッ！" : "左の青で吸って、虹に近づけよう";
+        if (step.tone === "cool" || step.tone === "cold") return line("warm", "右のオレンジで「吸う」ですッ！", "右のオレンジで吸って温めよう");
+        if (step.tone === "hot" || step.tone === "danger") return line("cool", "左の青で冷ましましょうッ！", "左の青で吸って、虹に近づけよう");
+        if (voice) return step.tone === "platinum" ? voice.close : voice.pull;
         if (!first) return null;
       }
       return lessonHelp[id]?.brief;
@@ -197,15 +202,13 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
   if (avatar) {
     cs.duelTools = avatar.tools;
     cs.introPortrait = avatar.intro;
-    // はじめだけはトング・ホース・吐煙の専用差分を使う。他の選手は登場時の原画から各工程に切り出す。
+    // 対戦の立ち絵は選んだ選手に合わせる。はじめは本編と同じ絵。
     if (avatar.id && avatar.id !== "hajime") {
+      cs.makerPoses = makerPoses(avatar);
       cs.craftPortrait = avatar.intro;
       cs.craftPortrait.dataset.character = avatar.id;
     }
-    cs.lessonCoach.mixLabel = avatar.mixLabel;
-    cs.lessonCoach.name = avatar.name;
-    cs.lessonCoach.face = avatar.face;
-    cs.mindPortraits = () => mindPortraits(avatar.id, avatar.face, cs.craftPortrait?.steam);
+    cs.mindPortraits = () => mindPortraits(avatar.id, avatar.face, cs.makerPoses);
   }
   // 縦の作業台（looks/vertical/craft.js）が、上段とパートの見出しとして差し込む。
   const roomEnded = duelOpponent?.roomEnded;

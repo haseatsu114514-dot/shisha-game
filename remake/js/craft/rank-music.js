@@ -118,7 +118,9 @@ function afterHoursPickup(track) {
   return pre;
 }
 
-export function createRankMusic() {
+const standardBand = grade => grade === "SS" || grade === "SSS" ? 2 : grade === "A" || grade === "S" ? 1 : 0;
+
+export function createRankMusic(bandOf = standardBand) {
   let phase = null;
   let target = 0,
     syncBand = null;
@@ -126,7 +128,7 @@ export function createRankMusic() {
     // 休止・無音時はゲーム時計に任せる。ランクが変わっても拍の原点は共通。
     beatDelay() { return phase?.() ?? null; },
     setGrade(grade) {
-      const next = grade === "SS" || grade === "SSS" ? 2 : grade === "A" || grade === "S" ? 1 : 0;
+      const next = bandOf(grade);
       if (next === target) return;
       target = next;
       syncBand?.();

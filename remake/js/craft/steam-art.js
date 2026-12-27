@@ -236,9 +236,9 @@ export function buildSteamWorld(width, height, initialLevel = "steady", stage, c
     style: { "--mist": `url("${smokeUrl(key)}")` }, "aria-hidden": "true",
   }));
   const painting = el("div.dodge-world-art", { style: { backgroundImage: `url("${makingUrl("steam_mind_world.png")}")` }, dataset: { test: "steam-world-art" } });
-  // 弾幕の間、目を閉じたはじめが背景にうっすら浮かぶ（オーナー指定の見せ方）。
+  // 弾幕の間、目を閉じた作り手が背景にうっすら浮かぶ。
   const hajimeBg = el("div.dodge-hajime-bg", { "aria-hidden": "true", dataset: { test: "steam-hajime-bg" }, style: { willChange: "opacity" } },
-    [craftPortrait ? el("div.vd-steam-player", [craftPortrait.cloneNode(false)]) :
+    [craftPortrait ? el("div.vd-steam-player", [craftPortrait]) :
       el("img", { src: makingUrl("hajime_steam_wait.png"), alt: "", draggable: false })]);
   const root = el("div.dodge-world-layers", { "aria-hidden": "true" }, [painting, hajimeBg, sky, canvas, ...mist]);
   const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;

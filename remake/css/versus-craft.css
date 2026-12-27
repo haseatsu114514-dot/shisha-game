@@ -1,3 +1,30 @@
+/* 本編のランク照明を、対戦の手元と弾幕の縁にも回す。Dは店内の色のまま。 */
+.vtc[data-rank="C"]   { --vs-light: #afe6ff; --vs-glow: #5293bd; }
+.vtc[data-rank="B"]   { --vs-light: #46dbff; --vs-glow: #005aff; }
+.vtc[data-rank="A"]   { --vs-light: #e58aff; --vs-glow: #941dff; }
+.vtc[data-rank="S"]   { --vs-light: #ffde6a; --vs-glow: #ff7311; }
+.vtc[data-rank="SS"]  { --vs-light: #ffc651; --vs-glow: #be52ff; }
+.vtc[data-rank="SSS"] { --vs-light: #81ffff; --vs-glow: #ff70b8; }
+.vtc .vtc-rank-light[data-grade="C"] {
+  --mist: .62;
+  background: linear-gradient(120deg, #97e1ff8c, #44658d40 47%, #092043b8);
+}
+.vtc .vtc-rank-light[data-grade="B"] {
+  background: radial-gradient(ellipse 63% 65% at 0 47%, #008bffed, transparent),
+              radial-gradient(ellipse 60% 69% at 100% 52%, #0058ffec, transparent), #070d37a6;
+}
+/* 吸い出しの暗幕は照明の後ろに置く。温度計側のマスクは共通盤に従う。 */
+.vtc[data-step="pull"]:not([data-result]) .vtc-pic::before { z-index: -1; }
+.vtc[data-step="pull"] .vtc-pull-sky {
+  box-shadow: 0 0 calc(1.6 * var(--u)) color-mix(in srgb, var(--vs-light, transparent) 45%, transparent);
+}
+/* 弾・ハート・予告のコントラストは保ち、盤面の両端のみ染める。 */
+.vtc[data-step="dodge"] .dodge-world-art::after {
+  box-shadow: inset calc(4 * var(--u)) 0 calc(6 * var(--u)) calc(-3 * var(--u)) var(--vs-glow, transparent),
+              inset calc(-4 * var(--u)) 0 calc(6 * var(--u)) calc(-3 * var(--u)) var(--vs-light, transparent);
+  opacity: .68;
+}
+
 /* 工程帯から手元まで夜の紫と金をつなぐ。長押し・押し込みや水量0%時の主操作の交替は共通盤に従う。 */
 .vtc:is([data-step="water"], [data-step="pack"], [data-step="holes"], [data-step="timer"], [data-step="dodge"]) .vtc-ctrl::before {
   content: "";
@@ -9,8 +36,9 @@
   background:
     linear-gradient(105deg, transparent 48%, #be78ff14 48% 58%, transparent 58% 62%, #be78ff14 62% 65%, transparent 65%),
     radial-gradient(#cf9cf913 .9px, transparent 1.2px) 0 0 / 6px 6px,
+    radial-gradient(ellipse 82% 74% at 50% 0, color-mix(in srgb, var(--vs-glow, transparent) 34%, transparent), transparent),
     linear-gradient(#211236cc, #150d24 74%);
-  box-shadow: inset 0 2px #c993fd70;
+  box-shadow: inset 0 2px var(--vs-light, #c993fd70);
 }
 .vtc .vtc-ok-t:not(.vtc-tool-t) {
   font-family: var(--font);
@@ -1658,4 +1686,59 @@
   background: #ffdf70;
   border-color: #fff3ba;
   color: #341046;
+}
+
+/* 炭焼き・吸い出し・吐煙の原画を1コマずつ切り出す。 */
+.vd-pose {
+  position: absolute;
+  overflow: hidden;
+  top: 0;
+  width: 100%;
+  left: 50%;
+  translate: -50% 0;
+}
+.vd-pose > img { display: block; width: 300%; max-width: none; height: auto; }
+.vd-pose-pull > img { transform: translateX(calc(-100% / 3)); }
+.exhaling .vd-pose-pull > img { transform: translateX(calc(-200% / 3)); }
+/* 左を向く絵では煙だけを吐き出し口で反転する。龍の煙は口元が中央。 */
+.vd-breath + .vtc-pull-smoke canvas:not(.dragon) {
+  transform-origin: 34% 62%;
+  transform: scaleX(-1);
+}
+/* 濃い煙は唇の先から広げ、頬から目にかかる側だけを斜めに薄くする。 */
+.vtc[data-step="pull"] .vd-breath + .vtc-pull-smoke[data-full-plume] canvas {
+  mask-image: linear-gradient(90deg, transparent 33%, black 36%, black 53%, transparent 60%),
+              linear-gradient(151deg, transparent 47%, black 50%);
+  mask-composite: intersect;
+}
+/* 星盤の集中顔を、そのまま無心時の心境欄にも寄せる。 */
+.vtc[data-step="dodge"] :is(.vd-steam-player,.sv-dodge-face) img.vd-calm {
+  position: absolute;
+  width: calc(.79 * var(--dial-size));
+  left: 50%;
+  top: 34%;
+  height: auto;
+  max-width: none;
+  mask-image: none;
+  transform-origin: var(--eye-x) var(--eye-y);
+  transform: translate(calc(-1 * var(--eye-x)),calc(-1 * var(--eye-y))) rotate(var(--calm-tilt, 0deg));
+}
+.vtc[data-step="dodge"] .vd-steam-player img.vd-calm[data-character="dr_charcoal"] {
+  width: calc(.8 * var(--dial-size));
+  top: 33.5%;
+}
+.vtc[data-step="dodge"] .sv-dodge-face .vd-mood.vd-calm {
+  width: 200cqh;
+  left: 48%;
+  top: 36%;
+  &[data-character="dr_charcoal"] { width: 203cqh; }
+}
+
+/* 作業中は本編の呼吸を人物の親に一度だけ掛ける。手元の道具と煙の起点も一緒に動く。 */
+.vs-pull-actor { position: absolute; inset: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  body.versus:not(.reduce-shake) .vtc:not([data-result], [data-verdict])
+    :is(.vtc-coal-hero, .vd-heat-player, .dodge-hajime-bg, .vs-pull-actor) {
+    animation: var(--vt-breath-name) var(--vt-breath-dur) ease-in-out infinite;
+  }
 }

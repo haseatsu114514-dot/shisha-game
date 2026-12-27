@@ -8,7 +8,7 @@ import { servingGear, servingModel, ZOOM_LENS } from "./serve-gear.js";
 import { soulBonus } from "../../../core/recipe-book.js";
 import { servedMixWords } from "../../../craft/served-eval.js";
 import { servingFlavors } from "./serve-flavors.js";
-import { rigModelName } from "./rig-model.js";
+import { rigFinishSkin, rigModelName } from "./rig-model.js";
 import { colorHose, finishRig, mountDeskMouthpiece } from "./hose.js";
 
 export function prepareServing(cs) {
@@ -16,7 +16,7 @@ export function prepareServing(cs) {
   const name = rigModelName(cs) || "c_station";
   const equipment = servingGear(name, cs);
   const { model, body, bowl, hms } = servingModel(name, equipment);
-  finishRig(body, name, equippedSkin(state, "rig"));
+  finishRig(body, name, rigFinishSkin(cs));
   if (name !== "c_station") colorHose(body, name, cs.duelTools?.hose ?? equippedSkin(state, "hose"));
   mountDeskMouthpiece(body, name, cs.duelTools?.mouthpiece ?? equippedSkin(state, "mouthpiece"),
     cs.duelTools ? null : equippedHandleSkin(state));

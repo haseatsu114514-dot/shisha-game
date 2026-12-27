@@ -1,5 +1,5 @@
 // tonari フロア営業（ワンオペ・ミックスを一覧から選ぶ形）: 勤務札→導入→営業→締め→日当の流れ、実画面の操作（PC／横持ちタッチ）、時計の停止、LOAD の境界。
-// 客は気分（フルーティ／スイート／刺激系／リラックス）を言うだけ。注文待ち・頼みの卓を押すと「接客の画面」へ替わる（左に大きな選択肢、右に卓の様子。店内の札や帯は隠れる）。
+// 客は気分（フルーティ／スイート／刺激／リラックス）を言うだけ。注文待ち・頼みの卓を押すと「接客の画面」へ替わる（左に大きな選択肢、右に卓の様子。店内の札や帯は隠れる）。
 // 右にミックスの一覧（ひと押しでも出せる・シャッフルは2秒かかる）。ミックスの札には属性の印（メインが大きく、サブが小さい）。
 // 炭の調整（頼まれる前に）と会計は卓を押すだけ。卓の札は、押すと進む用件の時だけ見出しを出し、手応えの言葉は見出しの所に出す（UI の上に UI を重ねない）。
 import assert from "node:assert/strict";
@@ -159,7 +159,7 @@ await suite("tonari-floor", async (check) => {
     await page.locator(t("intro")).waitFor();
     assert.match(await page.locator(t("intro")).innerText(), /はじめてのワンオペ/);
     assert.deepEqual(await page.locator(`${t("intro-wishes")} .tf-wish`).evaluateAll((list) => list.map((n) => [n.dataset.wish, n.textContent.trim(), !!n.querySelector("svg")])),
-      [["fruit", "フルーティ", true], ["sweet", "スイート", true], ["fresh", "刺激系", true], ["deep", "リラックス", true]], "気分（＝属性）の色と印の見本");
+      [["fruit", "フルーティ", true], ["sweet", "スイート", true], ["fresh", "刺激", true], ["deep", "リラックス", true]], "気分（＝属性）の色と印の見本");
     assert.equal(await page.locator(".tf-how li").count(), 4, "はじめての営業は、進め方を出す");
     assert.match(await page.locator(".tf-how").innerText(), /フィーバーはもう一度押すと終了。残りは次に使える/);
     assert.equal(await page.locator(t("option-tutorial")).count(), 1, "遊び方は、開店前の札からいつでも見られる");
@@ -938,9 +938,9 @@ await suite("tonari-floor", async (check) => {
             n.dataset.main, n.dataset.sub, n.querySelectorAll(".tf-attr-main, .tf-attr-sub").length, n.getAttribute("aria-label"),
           ]));
           assert.deepEqual(badges, [
-            ["fresh", "", 1, "刺激系がメイン"], ["fruit", "", 1, "フルーティがメイン"],
-            ["fruit", "fresh", 2, "フルーティがメイン、刺激系がサブ"], ["sweet", "fresh", 2, "スイートがメイン、刺激系がサブ"],
-            ["fresh", "", 1, "刺激系がメイン"],
+            ["fresh", "", 1, "刺激がメイン"], ["fruit", "", 1, "フルーティがメイン"],
+            ["fruit", "fresh", 2, "フルーティがメイン、刺激がサブ"], ["sweet", "fresh", 2, "スイートがメイン、刺激がサブ"],
+            ["fresh", "", 1, "刺激がメイン"],
           ]);
         }
         // 接客の画面の札: 名前の下に材料（1行）。1種の物は名前だけ
@@ -1248,12 +1248,12 @@ await suite("tonari-floor", async (check) => {
     const spot = page.locator('.tf-spot[data-id="3"]');
     assert.equal(await spot.getAttribute("data-rare"), "true");
     assert.match(await spot.locator(".tf-tag-who img").getAttribute("src"), /face_adam/);
-    assert.equal(await spot.locator(".tf-bubble").evaluate((tag) => { tag.querySelectorAll(".tf-pop").forEach((n) => n.remove()); return tag.innerText.replace(/\s+/g, " ").trim(); }), "注文 刺激系 3 13");
+    assert.equal(await spot.locator(".tf-bubble").evaluate((tag) => { tag.querySelectorAll(".tf-pop").forEach((n) => n.remove()); return tag.innerText.replace(/\s+/g, " ").trim(); }), "注文 刺激 3 13");
     await page.locator(t("table-3")).click();
     await page.locator(t("sheet")).waitFor();
     assert.equal(await page.locator(".tf-visit-info > b").innerText(), "アダム");
     assert.equal(await page.locator(".tf-sheet-quote").innerText(), "「……はじめよ。刺激を一台。宇宙の原点に届くやつを」");
-    // 合い方はモブと同じ気分の物差し: 刺激系がメインの一台が◎（ダブルアップルが入っているかは関係ない）
+    // 合い方はモブと同じ気分の物差し: 刺激がメインの一台が◎（ダブルアップルが入っているかは関係ない）
     const marks = await page.locator(".tf-mix-option").evaluateAll((list) => list.map((n) => [n.dataset.mix, n.dataset.rating]));
     const mainOf = await page.evaluate((ids) => Object.fromEntries(ids.map((id) => [id, C.floorData.MIXES[id].main])), marks.map(([id]) => id));
     for (const [id, rating] of marks) assert.equal(rating === "best", mainOf[id] === "fresh", id);
@@ -1324,7 +1324,7 @@ await suite("tonari-floor", async (check) => {
       await startVisitorOrder(page, expected);
       const spot = page.locator('.tf-spot[data-id="3"]');
       assert.match(await spot.locator(".tf-tag-who img").getAttribute("src"), /face_minto_private/);
-      assert.equal(await spot.locator(".tf-tag-req").innerText(), "刺激系", "札は気分（ミントは名指ししない・#5048）");
+      assert.equal(await spot.locator(".tf-tag-req").innerText(), "刺激", "札は気分（ミントは名指ししない・#5048）");
       await page.locator(t("table-3")).click();
       assert.equal(await page.locator(".tf-visit-info > b").innerText(), expected);
       assert.match(await page.locator(".tf-visit-who img").getAttribute("src"), /face_minto_private/);

@@ -8,14 +8,12 @@
 // 説明の間（チュートリアルの初回の説明は本編が部品を出す前、「？」は本編が作業台を止めている）は、説明が指すボタンを押せる形で見せる
 // （押しても本編へは届かない）。説明のスポットライト（craft/tutorial.js・VPN32）は、ボトル→目安の線→注ぐ・こぼす→決定の順に明るく抜く。
 import { imgFileUrl } from "../../../core/img-file.js";
-import { state } from "../../../core/state.js";
-import { equippedSkin } from "../../../core/tool-skins.js";
 import { el } from "../../../core/util.js";
 import { WATER, waterDrawFeel, waterDrawScale } from "../../../craft/water.js";
 import { TUTORIAL_STEP_HELP, WATER_LESSON_LINES } from "../../../craft/bench-ui.js";
 import { sessionAtBench } from "../../../craft/session.js";
 import { rigPerformance } from "../../../craft/rig-performance.js";
-import { rigModelName } from "./rig-model.js";
+import { rigFinishSkin, rigModelName } from "./rig-model.js";
 import { waterReflections } from "./water-reflections.js";
 import { bottleLiquid, spillStream } from "./water-tilt.js";
 import { waterBottle, waterBottleFinish } from "./water-bottle.js";
@@ -86,7 +84,7 @@ export const waterView = {
     // 未所持やレッスンでも公式台の Blender 素材を使う。所持・採点には影響させない。
     const model = rigModelName(cs) || "pro";
     const shape = waterBottle(model);
-    const finish = equippedSkin(state, "rig");
+    const finish = rigFinishSkin(cs);
     const skin = finish?.moonlight && model !== "tabletop" ? finish : null;
     const src = imgFileUrl(`ui/served/water_${model}.webp`);
     const { upright: waterY, pose } = bottleLiquid(shape);

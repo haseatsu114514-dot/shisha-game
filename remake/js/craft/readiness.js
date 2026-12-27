@@ -54,9 +54,11 @@ function verticalCraftAssetUrls(step, cs) {
   if (doc?.documentElement?.dataset?.vt !== "on") return [];
   const artStep = ["care", "care1", "care2", "care3"].includes(step) ? "pull" : step;
   const props = (VERTICAL_PROPS[artStep] || []).map(file => imgFileUrl(`ui/vertical-craft/${file}.webp`));
+  if (artStep === "water" && cs?.duelTools?.rig) props.push(servedArt("water_" + (rigModelName(cs) || "pro")));
+  // 炭を取る瞬間のトングも選手の絵と一緒に読み込む。
+  if (artStep === "heat" && cs?.duelTools?.tongs) props.push(coalHeroArt(cs.duelTools.tongs).jaw);
+  if (cs?.makerPoses?.urls[artStep]) return [...props, ...cs.makerPoses.urls[artStep]];
   if (cs?.craftPortrait && ["heat", "pull"].includes(artStep)) {
-    // 一台勝負は選手の立ち絵を使い、炭をつかむ瞬間のトングだけ別に描く。
-    if (artStep === "heat" && cs.duelTools?.tongs) props.push(coalHeroArt(cs.duelTools.tongs).jaw);
     return [...props, cs.craftPortrait.src];
   }
   return [
