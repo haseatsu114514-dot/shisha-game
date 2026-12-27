@@ -11,9 +11,28 @@ const { DB } = await import('../js/core/data.js');
 const flavors = JSON.parse(fs.readFileSync(new URL('../../data/flavors.json', import.meta.url))).flavors;
 DB.flavorById = Object.fromEntries(flavors.map(f => [f.id, f]));
 DB.recipes = [];
-const { SHOP_FLAVORS, DUBAI_FLAVORS, releasedFlavor } = await import('../js/daily/shop.js');
+const { SHOP_FLAVORS, DUBAI_FLAVORS, releasedFlavor, homeShopFlavors } = await import('../js/daily/shop.js');
 const { WIDEHANGA_FLAVORS, TOKYO_FLAVORS, DUBAI_LOCAL_FLAVORS, DUBAI_SHOP_NAME } = await import('../js/daily/shop-catalogs.js');
 const { isTournamentFlavorLegal } = await import('../js/craft/steps.js');
+
+// 旧保存・再訪でも章の最初から解禁済みの葉を買える。初回の買い出しが遅れた場合も元の棚を維持。
+const local = day => homeShopFlavors({ chapter: 1, day });
+assert.deepEqual(homeShopFlavors({ chapter: 1, day: 7 }, true), local(1));
+assert.deepEqual([1, 2, 3, 4, 6, 7].map(day => local(day).length), [29, 35, 35, 41, 41, 46]);
+assert(local(2).includes('yuzu') && local(4).includes('popcorn') && local(7).includes('basil'));
+assert.deepEqual(homeShopFlavors({ chapter: 2, day: 1 }), local(7));
+assert.deepEqual(homeShopFlavors({ chapter: 5, day: 1 }), [...local(7), 'tiramisu', 'matcha']);
+assert(!DUBAI_FLAVORS.includes('tiramisu') && !DUBAI_FLAVORS.includes('matcha'));
+const { flavorAttribute } = await import('../js/daily/shop-display.js');
+const bought = new Set();
+const totals = [[15, 11, 10, 10], [21, 19, 16, 16], [25, 23, 20, 20], [26, 24, 22, 22], [26, 25, 22, 23]];
+for (const [i, shelf] of [local(7), WIDEHANGA_FLAVORS, TOKYO_FLAVORS, DUBAI_FLAVORS, homeShopFlavors({ chapter: 5 })].entries()) {
+  for (const id of shelf) if (releasedFlavor(id, i + 1)) bought.add(id);
+  const attributes = [...bought].map(id => flavorAttribute(DB.flavorById[id]));
+  assert.deepEqual(['fruit', 'sweet', 'fresh', 'deep'].map(key => attributes.filter(a => a === key).length), totals[i]);
+}
+assert.equal(bought.size, 96);
+assert(!bought.has('hazelnut'));
 
 // 発売章: みんとの新作の材料は第1章、柚ヶ谷の新入荷は第2章、東京の新入荷は第3章。
 const RELEASE = { grapefruit: 1, honey: 1, milk: 2, cherry: 2, passion_fruit: 2, lime: 3, biscuit: 3 };

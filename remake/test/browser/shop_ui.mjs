@@ -214,7 +214,7 @@ await suite("shop-ui", async check => {
       await setup(page);
       // A real pre-gram-inventory save: viewing art must not rewrite it.
       await page.evaluate(() => {
-        const old = { schema: 5, chapter: 1, phase: "daily", day: 5, slot: 0,
+        const old = { schema: 5, chapter: 1, phase: "daily", day: 1, slot: 0,
           money: 12800, stamina: 100, seed: 1234, weatherSeed: 4,
           stats: { technique: 10, sense: 10, guts: 10, charm: 10, insight: 10 },
           owned: ['silicone_bowl', 'lotos_hagal', 'flat_charcoal', 'hagal_80beat'],
@@ -261,7 +261,7 @@ await suite("shop-ui", async check => {
         assert(row.url.endsWith(cartonPaths[row.id]), row.url);
         assert.deepEqual([row.width, row.height], [512, 512], row.id);
       }
-      for (const id of await page.evaluate(() => S.shop.SHOP_FLAVORS)) {
+      for (const id of await page.evaluate(() => S.shop.homeShopFlavors(S.core.state))) {
         const button = page.locator(`[data-test="detail-${id}"]`);
         // 一覧では2社を略し、旧セーブでも商品IDと採用済みの絵はそのまま使う。
         const expectedName = await page.evaluate(id => {
@@ -455,14 +455,14 @@ await suite("shop-ui", async check => {
     }, options);
     await run(`${platform}-batch`, async page => {
       await setup(page); await open(page);
-      assert.equal(await page.locator('.shop-row.product').count(), 29);
+      assert.equal(await page.locator('.shop-row.product').count(), 41); // DAY5 は2回目の入荷まで
       assert.equal(await page.locator('[data-test="shop-upstairs"]').count(), 0);
       await tap(page, 'buy-mint'); await tap(page, 'buy-mint'); await tap(page, 'buy-blueberry');
       assert.deepEqual(await page.locator('.shop-summary > *').allTextContents(), ['合計', '¥5,100']);
       assert.equal((await snapshot(page)).money, 12800, 'Quantity selection spent money');
       await assertFits(page, '.shop-back, .shop-checkout, .shop-summary, .shop-tabs');
       await page.locator('[data-category="deep"]').click();
-      assert.equal(await page.locator('.shop-row.product').count(), 4);
+      assert.equal(await page.locator('.shop-row.product').count(), 9);
       await tap(page, 'shop-summary'); assert.match(await page.locator('.shop-order').innerText(), /AH ミント × 2/);
       await page.getByRole('button', { name: '一覧に戻る', exact: true }).click();
       await tap(page, 'shop-checkout');

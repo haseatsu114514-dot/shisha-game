@@ -54,13 +54,26 @@ export const SHOP_FLAVORS = [
   "lemongrass",
   // リラックスの葉を各章に置く（AIU38）
   "chamomile",
+  "oolong", "green_tea", "yuzu", "yogurt", "butter", "cucumber",
+  "linden_tea", "almond_tofu", "maple_syrup", "brown_sugar", "pancake", "popcorn",
+  "kashmir", "cactus", "peanut_butter", "basil", "sansho",
 ];
+const HOME_FINAL = ["tiramisu", "matcha"];
 /** 第4章ドバイ店: 現地で初めて買える葉と、地元・柚ヶ谷・東京の各店で扱ってきた葉を全部（発売章の絞り込みは店頭で行う） */
 export const DUBAI_FLAVORS = [...new Set([...DUBAI_LOCAL_FLAVORS, ...SHOP_FLAVORS, ...WIDEHANGA_FLAVORS, ...TOKYO_FLAVORS])];
 /** 店頭には発売済みの販売品だけを並べる。持ち越しの在庫や支給品はそのまま使える。 */
 export function releasedFlavor(id, chapter = state?.chapter) {
   const flavor = DB.flavorById[id];
   return !!flavor && !flavor.not_for_sale && (flavor.chapter_min || 1) <= (chapter || 1);
+}
+// 最初の買い出しは元の棚。章を進めた旧保存には初日の制限を掛けない。
+function inStockToday(id, s) {
+  return releasedFlavor(id, s.chapter)
+    && (s.chapter !== 1 || (DB.flavorById[id].day_min || 1) <= (s.day || 1));
+}
+export function homeShopFlavors(s, firstErrand = false) {
+  const date = firstErrand ? { chapter: 1, day: 1 } : s;
+  return [...SHOP_FLAVORS, ...HOME_FINAL].filter(id => inStockToday(id, date));
 }
 const CAT_LABEL = { fruit: "フルーティ", sweet: "スイート", fresh: "刺激", deep: "リラックス" };
 const flavorFamily = flavorAttribute;
@@ -85,7 +98,7 @@ function bargainFlavors(catalog, s) {
     for (const char of id) value = Math.imul(value ^ char.charCodeAt(0),16777619);
     return value >>> 0;
   };
-  return [...new Set(catalog)].filter(id => releasedFlavor(id, s.chapter))
+  return [...new Set(catalog)].filter(id => inStockToday(id, s))
     .sort((a, b) => hash(a) - hash(b) || a.localeCompare(b)).slice(0, 2);
 }
 function priceWithBargain(item, deals) {
@@ -326,7 +339,7 @@ function chooseShopFloor() {
 }
 
 /** 1階物販。数量選択だけでは支払わず、確定時に価格・在庫・経費を再確認する。 */
-function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag = "_errand_mint_expensed", flavorIds = SHOP_FLAVORS, stockChapter = 1, shopName = "Dr.fookah", background = null,
+function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag = "_errand_mint_expensed", flavorIds = null, stockChapter = 1, shopName = "Dr.fookah", background = null,
   subtitle = stockChapter === 2 ? "柚ヶ谷店・県大会の仕入れ" : "1F ショップ", branded = stockChapter === 2, kuji = true, kujiShop = "home" } = {}) {
   return new Promise((resolve) => {
     const session = state;
@@ -353,6 +366,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
     const errandName = errand ? shopListName(DB.flavorById[errand] || {}) : "";
     const errandBox = errand ? el("div.shop-errand", { role: "status" }) : null;
     const live = () => !finished && state === session && root.isConnected;
+    flavorIds ??= homeShopFlavors(session, firstErrand);
     const deals = bargainFlavors(flavorIds, session);
     const priceOf = item => priceWithBargain(item, deals);
     const errandPrice = priceOf(DB.flavorById[errand]) || 0;
