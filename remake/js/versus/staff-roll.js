@@ -1,5 +1,6 @@
 // 水煙VSのスタッフロール。いちばん最後に、記念カードから開く（途中で閉じられても、予告・特典・共有は見た後。entry.js の finish）。
 // 倒した順に勝利のスチルを見せながら、店主と常連の「それから」、続けて制作の名前を流す。
+import { isInterrupted, watchGameVisibility } from "../core/rotate-guard.js";
 import { el } from "../core/util.js";
 import { characterCrest } from "../vn/intro-graphic.js";
 import { FINAL, RIVALS, shortFlavor } from "./rules.js";
@@ -50,7 +51,7 @@ export function staffRoll(progress, done, sound) {
     sound("confirm");
     run?.cancel();
     watcher.disconnect();
-    document.removeEventListener("visibilitychange", hold);
+    stopWatching?.();
     done();
   };
   const skip = el("button.sv-film-skip", { type: "button", text: "とばす", onclick: leave });
@@ -101,8 +102,8 @@ export function staffRoll(progress, done, sound) {
     if (now) for (const item of stills.children) item.classList.toggle("now", item.dataset.still === now.dataset.still);
   }, { root: view, rootMargin: "0px 0px -47%" });
 
-  let run;
-  const hold = () => { if (run?.playState !== "finished") document.hidden ? run?.pause() : run?.play(); };
+  let run, stopWatching;
+  const hold = () => { if (run?.playState !== "finished") isInterrupted() ? run?.pause() : run?.play(); };
   // 画面に載ってから流し始める。動きを減らす設定では、指で送ってもらう。
   requestAnimationFrame(() => {
     if (!roll.isConnected) return;
@@ -114,7 +115,7 @@ export function staffRoll(progress, done, sound) {
       roll.dataset.ended = "";
       home.focus({ preventScroll: true });
     };
-    document.addEventListener("visibilitychange", hold);
+    stopWatching = watchGameVisibility(hold);
     hold();
   });
   return roll;

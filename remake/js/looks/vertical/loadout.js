@@ -134,7 +134,7 @@ function rigPath(choices, current, makeCard) {
   }
   const skin = equippedSkin(state, "rig");
   path.append(el("div.vt-rig-finish", [
-    "外観", el("b", { text: skin?.name || "標準" }), "持ち物の「着せ替え」で変更",
+    "外観", el("b", { text: skin?.name || "標準" }), "シーシャ用品の「着せ替え」へ",
   ]));
   return path;
 }

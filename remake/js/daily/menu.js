@@ -1,3 +1,5 @@
+import { CH2_NIGHTS } from "../chapters/ch2-story-data.js";
+import { deliveryPending, chapterTwoDeliveriesDone } from "../chapters/ch2-deliveries.js";
 import { giftCase } from "../looks/vertical/keepsakes.js";
 import { renderObject } from "../core/atelier.js";
 // 全画面MENU（DUI03・#2097。設計 docs/design/daily-ui-menu-design.md §4）。
@@ -274,7 +276,10 @@ function showMenu(initial, { saveOk, saveRule, seen = {}, stillCurrent }) {
     const close = () => { SE.cancel(); finish(null); };
 
     const show = (id, { focus = false } = {}) => {
-      if (active !== id) delete seen.recipe;
+      if (active !== id) {
+        delete seen.recipe;
+        delete seen.consumableIds;
+      }
       active = id;
       seen.tab = id;
       if (!vertical) root.dataset.tab = id;
@@ -333,27 +338,32 @@ function showMenu(initial, { saveOk, saveRule, seen = {}, stillCurrent }) {
       focusItem("recipe-back");
     };
 
-    const openConsumable = item => {
-      if (!stillCurrent() || !root.isConnected) return;
-      SE.click();
+    const openConsumable = (item, quickButton = null) => {
+      if (!stillCurrent() || !root.isConnected || active !== "items") return;
+      if (!quickButton) SE.click();
       const position = rememberPosition();
       const finishItem = use => {
         // 前の確認ボタンの連打や、ロード・タブ移動の後に届いた操作は無効。
-        if (!stillCurrent() || !root.isConnected || !view.isConnected || (sheet && sheet.identity !== "consumable")) return;
+        if (!stillCurrent() || !root.isConnected || !view.isConnected) return;
+        if (sheet && sheet.identity !== (quickButton ? "items" : "consumable")) return;
         const used = use && useConsumable(item);
         if (used) {
           if (saveOk) save();
           SE.select();
-          toast(item.recovery ? `${item.name}で体力が回復した` : `${item.name}を使った`);
+          // 連続で使っても、通知を積み上げて次のボタンを隠さない。
+          layers.toasts.querySelector(".toast.consumable")?.remove();
+          toast(`${item.name}　${item.effect}`, { kind: "consumable", detail: `「${item.message}」`, ms: 3400 });
         } else {
           SE.cancel();
           if (use) toast(cannotUse(item));
         }
         show("items");
         restorePosition(position);
-        focusItem(owner.ramuneStock[item.id] ? `consumable-${item.id}` : "menu-group-consumables", used);
+        const target = quickButton && !cannotUse(item) ? "quick-use" : "consumable";
+        focusItem(`${target}-${item.id}`, used);
       };
-      const view = consumableDetail(item, finishItem);
+      const view = quickButton || consumableDetail(item, finishItem);
+      if (quickButton) return finishItem(true);
       present([view], { page: "consumable" });
       restorePosition();
       focusItem("consumable-cancel");
@@ -733,8 +743,25 @@ function agenda(seen) {
       }
     }
     for (const [label, time] of bookings) rows.push(row(date, label, time));
+    if (day.today && state.chapter === 2 && state.flags?._ch2_preparation_started) {
+      if ([6, 7].includes(chapterDay(state)) && state.flags._ch2_read_ch2_ent_clinic && !state.flags._ch2_read_ch2_lingering_smell) {
+        rows.push(row("DAY7まで", "スミさんに検査の報告（自動）", "夜"));
+      }
+      // 当日の固定予定だけ。話の題名は来店前に明かさない。
+      const night = CH2_NIGHTS.find(n => n.day === chapterDay(state) && !n.schedule);
+      const venue = { tonari: "tonari", naru: "KEMURIYA", ch2_c_station: "C.STATION 柚ヶ谷店" }[night?.pin];
+      if (venue && !state.flags[night.doneFlag || `_ch2_night_${night.day}_done`]) rows.push(row(date, `${venue}へ（行動後に自動）`, "夜"));
+    }
     if (day.goal && state.chapter === 1 && state.flags?._c_station_registered) rows.push(row(date, `大会「${plan.goal}」`));
     if (rows.length > prior) booked.add(day.date);
+  }
+  if (state.chapter === 2 && state.flags?._ch2_day1?.stage === "map") {
+    const stops = { ageha: "MELTY PUFF", kumicho: "侠煙堂", kuraudo: "貴方ノ為ノ此ノ煙。" };
+    for (const [id, name] of Object.entries(stops)) {
+      if (deliveryPending(state, id)) rows.push(row("今日", `配達・${name}`));
+    }
+    if (!state.flags._ch2_city_visit_c_station) rows.push(row("今日", "下見・県大会ホール（トロフィーの印）"));
+    else if (chapterTwoDeliveriesDone(state)) rows.push(row("今日", "駅からtonariへ戻る"));
   }
   const heading = el("summary.dm-btn.dm-agenda-heading", { dataset: { test: "menu-schedule" } }, [
     el("img.dm-agenda-art", { src: imgFileUrl("ui/menu-notebook/agenda.webp"), alt: "" }),
@@ -1233,43 +1260,65 @@ function recipeBook(seen, openRecipe, card) {
   return [search, list];
 }
 
-const effectText = item => item.recovery ? `すぐに${item.effect}` : item.effect;
-
-function consumableList(stock, active, open) {
-  const row = (item, inUse) => el(inUse ? "div.dm-effect" : "button.dm-consumable", inUse ? {} : {
-    type: "button", dataset: { test: `consumable-${item.id}` }, onclick: () => open(item),
-  }, [
-    el("img.dm-item-art", { src: item.image, alt: "" }),
-    el("span.dm-item-info", [
-      el("b", { text: item.name }),
-      el("small", { text: effectText(item) }),
-      item.duration ? el("small.dm-item-duration", { text: item.duration }) : null,
-    ]),
-    inUse ? null : el("span.dm-item-qty", { text: `×${state.ramuneStock[item.id]}` }),
+function consumableHealth() {
+  return el(`div.dm-health.h-${currentCondition().health}`, [
+    el("span", { text: "今の体力" }),
+    el("span.dm-energy", { role: "meter", "aria-label": "今の体力",
+      "aria-valuemin": 0, "aria-valuemax": maxStamina(), "aria-valuenow": state.stamina }),
   ]);
+}
+
+function consumableDuration(item, current) {
+  if (!item.duration) return null;
+  return el("small.dm-item-duration", { text: current ? `${item.target} あと${current.remaining}回` : item.duration });
+}
+
+function consumableList(stock, active, open, seen) {
+  // 最後の1個を使っても、連打中の指の下に別の品が移動しないよう行を残す。
+  const ids = seen.consumableIds ||= new Set();
+  for (const item of stock) ids.add(item.id);
+  const items = CONSUMABLES.filter(item => ids.has(item.id));
+  if (!items.length) return [el("p.dm-empty", { text: "消費アイテムは持っていません。" })];
+  const row = item => {
+    const count = state.ramuneStock[item.id] || 0;
+    const current = active.find(a => a.id === item.id);
+    const reason = cannotUse(item);
+    const label = current ? "効果中" : !count ? "なし" : !reason ? "使う"
+      : item.kind ? "併用不可" : state.phase === "tournament" ? "大会中" : "満タン";
+    return el("div.dm-stock-row", [
+      el("button.dm-consumable", {
+        type: "button", dataset: { test: `consumable-${item.id}` }, onclick: () => open(item),
+      }, [
+        el("img.dm-item-art", { src: item.image, alt: "" }),
+        el("span.dm-item-info", [
+          el("b", { text: item.name }),
+          el("small", { text: item.effect }),
+          consumableDuration(item, current),
+        ]),
+        el("span.dm-item-qty", { text: `×${count}` }),
+      ]),
+      el("button.dm-quick-use", { type: "button", text: label, disabled: !!reason,
+        "aria-label": `${item.name}　${current ? label : reason || label}`, dataset: { test: `quick-use-${item.id}` },
+        onclick: event => open(item, event.currentTarget) }),
+    ]);
+  };
   return [
-    active.length ? el("div.dm-effects", [
-      el("b", { text: "効果中" }), ...active.map(item => row(item, true)),
-    ]) : null,
-    stock.length ? el("p.dm-note", { text: "使いたい品を押すと、効果を確認してから使えるよ。" }) : null,
-    stock.length ? el("div.dm-stock", stock.map(item => row(item, false)))
-      : el("p.dm-empty", { text: "消費アイテムは持っていません。" }),
+    // 案内も、行と同じく在庫が尽きるまでではなくタブを移るまで残す（連打中に行の位置を動かさない）。
+    el("p.dm-note", { text: "使いたい品を押すと、効果を確認してから使えるよ。" }),
+    el("div.dm-stock", [items.some(item => item.recovery) ? consumableHealth() : null, ...items.map(row)]),
   ];
 }
 
 function consumableDetail(item, finish) {
   const reason = cannotUse(item);
+  const current = activeConsumables(state).find(a => a.id === item.id);
   return el("section.dm-item-detail", [
     el("img.dm-item-art", { src: item.image, alt: "" }),
-    el("b.dm-item-title", { text: `${item.name} ×${state.ramuneStock[item.id]}` }),
+    el("b.dm-item-title", { text: `${item.name} ×${state.ramuneStock[item.id] || 0}` }),
     el("p.dm-item-description", { text: item.description }),
-    el("b", { text: effectText(item) }),
-    item.duration ? el("small.dm-item-duration", { text: item.duration }) : null,
-    item.recovery ? el(`div.dm-health.h-${currentCondition().health}`, [
-      el("span", { text: "今の体力" }),
-      el("span.dm-energy", { role: "meter", "aria-label": "今の体力",
-        "aria-valuemin": 0, "aria-valuemax": maxStamina(), "aria-valuenow": state.stamina }),
-    ]) : null,
+    el("b", { text: item.effect }),
+    consumableDuration(item, current),
+    item.recovery ? consumableHealth() : null,
     reason ? el("p.dm-item-reason", { role: "status", text: reason }) : null,
     el("div.dm-item-actions", [
       el("button.dm-btn", { type: "button", text: "やめる", dataset: { test: "consumable-cancel" }, onclick: () => finish(false) }),
@@ -1286,8 +1335,8 @@ function itemsTab(openRecipe, openGear, openMyShisha, openConsumable, seen, chan
   const flavors = known.filter((f) => flavorStock(f.id) > 0);
   const emptyFlavors = known.filter((f) => !(flavorStock(f.id) > 0));
   const gear = [...new Set(state.owned || [])].map((id) => HOBBY_GEAR[id]).filter(Boolean);
-  const stock = CONSUMABLES.filter(item => state.ramuneStock?.[item.id] > 0);
   const active = activeConsumables(state);
+  const stock = CONSUMABLES.filter(item => state.ramuneStock?.[item.id] > 0 || active.some(a => a.id === item.id));
   // 名前をつけた一台は「オリジナルレシピ」に並ぶので、試作の方には出さない
   const own = ownRecipes(state, DB.flavorById);
   const trials = homeTrials(state, DB.flavorById).filter(({ mix }) => !own.some(entry => sameMix(entry.mix, mix)));
@@ -1329,8 +1378,8 @@ function itemsTab(openRecipe, openGear, openMyShisha, openConsumable, seen, chan
             seen, "emptyFlavors", () => [el("div.dm-flavors.dm-flavors-empty", { dataset: { test: "menu-flavors-empty" } }, emptyFlavors.map(flavorRow))]) : null,
         ], "menu-flavors"),
       ]),
-      group("consumables", "消費アイテム", `${stock.length}種`, () => consumableList(stock, active, openConsumable),
-        imgFileUrl("ui/items/on_jelly.svg")),
+      group("consumables", "消費アイテム", `${stock.length}種`, () => consumableList(stock, active, openConsumable, seen),
+        imgFileUrl("ui/items/on_jelly.webp")),
       gear.length ? group("tools", "遊びの道具", `${gear.length}種`, () => [
         el("div.dm-chips", { dataset: { test: "menu-hobby-gear" } }, gear.map((g) => el("span.dm-chip", [g.short, el("small", { text: g.effect })]))),
       ]) : null,

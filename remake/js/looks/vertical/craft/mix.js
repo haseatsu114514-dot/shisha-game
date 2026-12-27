@@ -12,6 +12,8 @@ import { GENRES } from "./art.js";
 import { heatPreference, MAKER_SPECS, usesCraftEquipment } from "../../../craft/temperature-model.js";
 import { sessionAtBench } from "../../../craft/session.js";
 import { state } from "../../../core/state.js";
+import { JUDGE_AXES, panelWeights } from "../../../core/judge-preferences.js";
+import { craftJudges } from "./draw-wants.js";
 import { masteryLevel, staffStock } from "../../../core/flavor-mastery.js";
 import { step } from "../../../core/stats.js";
 import { canSeeLeafHeat } from "../../../core/stat-step-tables.js";
@@ -62,6 +64,21 @@ const mixInks = {
 };
 // 内訳の幅が狭いときも、棚と読み上げには元の銘柄名を残す。
 const compactNames = { mountain_mist: "ミスト", white_gummy_bear: "しろくま", double_apple: "アップル" };
+
+function mixWeights(cs) {
+  const weights = panelWeights(craftJudges(cs));
+  if (!weights) return null;
+  // 1.075 も 1.0750000000000002 も 1.08 とし、表示上の同率首位をそろえる。
+  const format = new Intl.NumberFormat("ja-JP", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const values = Object.entries(JUDGE_AXES).map(([key, label]) => [label, format.format(weights[key])]);
+  const highest = format.format(Math.max(weights.tech, weights.draw, weights.taste));
+  const equal = values.every(([, value]) => value === highest);
+  return el("div.vtc-mix-weights", { role: "group", "aria-label": "審査員の平均倍率" }, [
+    el("span", weights.special ? "通常平均" : "審査全体"),
+    ...values.map(([label, value]) => el(!equal && value === highest ? "strong" : "b", label + "×" + value)),
+    weights.special ? el("span", "別枠" + weights.special + "人") : null,
+  ]);
+}
 
 // 水煙VSは棚の上に6枠の内訳。絞り込み中もここから全ての葉を選び直せる。
 function versusSummary(ctrl, spots, ok, { mixLimit, onMixSelection }) {
@@ -271,8 +288,11 @@ export const mixView = {
         }
         const live = panel?.craftStep;
         if (!live?.rule) return bench.craftHint || "";
-        if (live.disabled) return mixAdvice(live.rule, sessionAtBench(bench)?.onboarding);
         const session = sessionAtBench(bench);
+        if (session?.practiceOrder === "strawberry_trial" && !Number(live.rule.total)) {
+          return `苺1g以上で計${live.rule.minimum}g以上。試供品はアフサール、AHでも可`;
+        }
+        if (live.disabled) return mixAdvice(live.rule, session?.onboarding);
         if (session?.staffPractice) {
           const own = Object.entries(session.mix).reduce((sum, [id, grams]) => sum + Math.max(0, grams - staffStock(state, id)), 0);
           if (own > 0) return `決定すると私物の葉も合計${own}g使うぞ`;
@@ -301,6 +321,8 @@ export const mixView = {
             }));
             cs.setupGenreTabs(genres);
           }
+          const weights = mixWeights(cs);
+          if (weights) ctrl.prepend(weights);
           baseSource = live.base;
           if (baseSource) {
             baseButton = control(baseSource);

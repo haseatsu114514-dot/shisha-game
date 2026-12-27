@@ -199,7 +199,7 @@ function recipes(entries, players, sound) {
       return el("td", { dataset: { seat: i }, class: best ? "best" : "" }, [
         kit && el("span.sv-dr-kit", [kitArt(entries[i].equipment)]),
         el("span", label),
-        feel && value !== "─" && feelMark(value),
+        feel && value !== "─" && feelMark(value, entries[i].resistance),
         amount !== null && (!leaf || value > 0) && el("i", {
           "aria-hidden": "true", style: { "--amount": amount },
         }),

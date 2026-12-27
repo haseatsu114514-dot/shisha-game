@@ -1,3 +1,4 @@
+import { isInterrupted, watchGameVisibility } from '../../js/core/rotate-guard.js';
 import { addActivityTutorial } from '../../js/core/activity-tutorial.js';
 import { el } from '../../js/core/util.js';
 import { gradeOf } from './model.mjs';
@@ -33,8 +34,6 @@ function showRhythm(stage, player) {
   overlay.append(panel);
 
   const events = new AbortController(), { signal } = events;
-  const rotated = matchMedia('(orientation: landscape) and (pointer: coarse)');
-  const visible = () => !document.hidden && !rotated.matches;
   let context = null, frame = 0, unavailable = !globalThis.AudioContext, tryEntry = null;
   let metronome = false; // Opt-in lasts only for retries on this page.
   const muted = () => player.muted || !player.volume;
@@ -76,7 +75,7 @@ function showRhythm(stage, player) {
     });
     let previous;
     const update = () => {
-      if (!visible() || (context && muted())) return stop();
+      if (isInterrupted() || (context && muted())) return stop();
       const elapsed = now() - start, index = Math.floor(elapsed / interval);
       const ms = (elapsed - 4 * interval) * 1000;
       const cue = perfect(ms) ? (ms < 0 ? 'ready' : 'now') : 'wait';
@@ -98,7 +97,7 @@ function showRhythm(stage, player) {
     update();
   }
   function press() {
-    if (!visible()) return;
+    if (isInterrupted()) return;
     if (tryEntry) tryEntry();
     else if (!context) void replay();
   }
@@ -116,7 +115,7 @@ function showRhythm(stage, player) {
     metronome = !context && !muted() && !unavailable;
     const stopping = !!context;
     stop();
-    if (!stopping && visible()) void replay();
+    if (!stopping && !isInterrupted()) void replay();
   }, { signal });
   async function replay() {
     if (!metronome || muted() || unavailable) return count();
@@ -131,7 +130,7 @@ function showRhythm(stage, player) {
       unavailable = true;
       stop();
     }
-    if (visible()) count();
+    if (!isInterrupted()) count();
     else stop();
   }
   // Include the example controls in the shared focus loop on this page.
@@ -143,11 +142,10 @@ function showRhythm(stage, player) {
     const i = buttons.indexOf(document.activeElement) + (event.shiftKey ? -1 : 1);
     buttons[(i + buttons.length) % buttons.length].focus({ preventScroll: true });
   }, { signal, capture: true });
-  document.addEventListener('visibilitychange', stop, { signal });
-  rotated.addEventListener('change', stop, { signal });
+  watchGameVisibility(stop, { signal });
   window.addEventListener('pagehide', stop, { signal });
   stop();
-  if (visible()) count();
+  if (!isInterrupted()) count();
   return () => { events.abort(); stop(); panel.remove(); };
 }
 

@@ -53,7 +53,7 @@ export function actualExpressionCard(cs, temp) {
     cs.waterResult?.drawFeel ? el("span.flavor-guide-caption", { text: `吸い感　${drawFeel(cs)}` }) : null,
     flavorAxes([["sweetness", "甘い印象"], ["cooling", "清涼感"], ["body", "煙の量"]].map(([key, label]) =>
       ({ key, label, value: expression.values[key] }))),
-    el("small.flavor-guide-caption", { text: "提供時の味の傾向。強さと品質は別です。" }),
+    el("small.flavor-guide-caption", { text: "配合と提供時の温度で感じる強さ（0〜10）。強さと品質は別です。" }),
   ]);
 }
 

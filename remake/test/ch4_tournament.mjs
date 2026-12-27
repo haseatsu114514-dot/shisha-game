@@ -151,7 +151,7 @@ function useLegacyRules(p, version) {
 }
 // 同じ出来の一台でも、吸い感が好みに合う審査員の票だけが動く（VSF48）。一律に高い記録では一致する。
 {
-  const cup = drawFeel => drive(entry(), { ...craft(90), waterResult: { drawFeel } });
+  const cup = drawFeel => drive(entry(), { ...craft(91), waterResult: { drawFeel } });
   const heavy = cup("重い"), light = cup("軽い");
   assert.equal(heavy.result.rulesVersion, CH4_RULES_VERSION);
   // 審査の票（順位を決める票）。接戦の配り方（VBD04）で見せる票は、この順位のまま差を詰める。

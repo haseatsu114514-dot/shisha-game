@@ -25,6 +25,17 @@ function check(name, run) {
   catch (e) { console.error(`FAIL ${name}\n${e.stack}`); process.exitCode = 1; }
 }
 
+check("喫茶こはくでは大会などで既に知り合った上園と自己紹介を繰り返さない", () => {
+  const scene = dialogues.cafe_uezono_break;
+  // 喫茶での名乗りの印は、大会の回想とC.STATION用。初来店前の面識は別に記録される。
+  const greeting = scene.lines.find(line => line.type === "condition");
+  assert.deepEqual(greeting, {
+    type: "condition", condition_type: "met", char_id: "uezono", next_true: "known", next_false: "intro",
+  });
+  assert.ok(scene.branches.intro.some(line => line.type === "set_flag" && line.flag === "_met_uezono"));
+  assert.ok(scene.branches.known.length > 0);
+});
+
 const SCENES = {
   cafe_naru_rio: { cast: ["naru", "rio"], end: "_spot_seen_cafe_naru_rio" },
   cafe_naru_rio_followup: { cast: ["naru"], end: "_spot_follow_naru_rio" },

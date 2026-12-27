@@ -21,6 +21,7 @@ const server = http.createServer((req, res) => {
     // Exercise the legacy coal lesson on the same stage as the CI preview fixtures.
     const response = pathname === "/remake/" || pathname === "/remake/index.html"
       ? body.toString("utf8").replace("<html ", "<html data-source-stage-fixture ")
+          .replace("</head>", '<link rel="stylesheet" href="test/browser/fixtures/source-stage.css"></head>')
       : body;
     res.writeHead(200, { "Content-Type": mime[path.extname(file)] }).end(response);
   }

@@ -3,7 +3,7 @@ import { CH1_CONTESTANTS, CH1_JUDGES, CH1_RIVALS, beginCh1Votes, castCh1Votes,
   ch1Parts, ch1Views, ch1BeforeLastStandings } from "../craft/ch1-votes.js";
 import { drawRivalForm, voteTotals } from "../chapters/tournament-ballot.js";
 import { computeShisha } from "../craft/score.js";
-import { judgeLiking } from "../craft/judge-liking.js";
+import { weightedLiking } from "../craft/judge-liking.js";
 import { judgeDeductionReason, judgeComment, feedbackLine, commentaryLine, evaluationOf } from "../craft/feedback.js";
 import { ballotFlavorComment, ballotTemperatureComment, ballotRankComment, ballotLikingComment } from "../craft/judge-ballot-comment.js";
 import { tournamentResultReason } from "../craft/tournament-result-reason.js";
@@ -60,7 +60,7 @@ function review(id, round, craft, progress, votes, scores) {
   return {
     id, line: comment(id, round, craft, points),
     points, spent: sum(Object.values(points)), remaining: 10 - sum(Object.values(votes[id])),
-    scores, liking: round > 1 ? judgeLiking(id, craft) : null, breakdown, deduction: judgeDeductionReason(craft, id).text,
+    scores, liking: round > 1 ? weightedLiking(id, craft) : null, breakdown, deduction: judgeDeductionReason(craft, id).text,
   };
 }
 

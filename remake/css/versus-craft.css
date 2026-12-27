@@ -45,7 +45,7 @@
 
 /* 水煙VSの配合。上は秤のために空け、内訳・味のタブ・棚・計量操作はすべて解説の下に置く。 */
 .vtc[data-step="mix"] {
-  --cp: calc(36.3 * var(--u));
+  --mix-shelf-h: calc(36.3 * var(--u));
   --mix-top: max(var(--u), var(--vs-safe-top));
   --mix-key: calc(44px / var(--sv-scale, 1));
   --scale-bottom: max(66px, 7.6 * var(--u));
@@ -53,10 +53,10 @@
   --scale-w: min(calc(26 * var(--u)), calc(.9 * var(--weigh)));
 }
 @container vtshell (max-aspect-ratio: 39 / 80) {
-  .vtc[data-step="mix"] { --cp: calc(39 * var(--u)); }
+  .vtc[data-step="mix"] { --mix-shelf-h: calc(39 * var(--u)); }
 }
 /* 13〜15箱は5列3段。味を絞っている間も棚の高さを保ち、タブの位置を動かさない。 */
-.vtc[data-step="mix"]:has(.vtc-leaf:nth-child(13)) { --cp: calc(42 * var(--u)); }
+.vtc[data-step="mix"]:has(.vtc-leaf:nth-child(13)) { --mix-shelf-h: calc(42 * var(--u)); }
 .vtc[data-step="mix"] .vtc-scale {
   left: 44%;
   bottom: calc(var(--scale-bottom) - var(--coach-gap) - var(--band));
@@ -86,6 +86,16 @@
   gap: calc(.45 * var(--u));
   background: linear-gradient(#211236, #120a1e 78%, #29183c);
   box-shadow: 0 -2px #c894f799;
+}
+.vtc[data-step="mix"] .vtc-mix-controls:has(.vtc-mix-weights) { grid-template-rows: auto auto auto minmax(0,1fr) auto; }
+/* フル表示を短い端末に縮めたときも、倍率は一行のまま残し、両端の見出しだけ折り返す。 */
+@media (max-height: 670px) {
+  :root[data-vs-size="normal"] .vtc[data-step="mix"]:has(.vtc-mix-weights) {
+    --mix-weights-h: calc(2.6 * var(--mix-weights-font));
+  }
+  :root[data-vs-size="normal"] .vtc-mix-weights span {
+    width: 2.05em; line-height: 1.14; text-align: center; white-space: normal;
+  }
 }
 .vtc[data-step="mix"] .vtc-mix-arrow { display: none; }
 .vtc[data-step="mix"] .vtc-genres {
@@ -267,8 +277,8 @@
 /* 機種によっては左右の44pxボタンを確保すると商品名に60pxしか残らない。
    メーカー・商品・系統を棚幅で一行にし、選択を変えても棚と操作段を動かさない。 */
 @media (max-width: 375px), (max-height: 700px) {
-  .vtc[data-step="mix"] { --cp: calc(39 * var(--u)); }
-  :root[data-vs-size="normal"] .vtc[data-step="mix"] { --cp: calc(42 * var(--u)); }
+  .vtc[data-step="mix"] { --mix-shelf-h: calc(39 * var(--u)); }
+  :root[data-vs-size="normal"] .vtc[data-step="mix"] { --mix-shelf-h: calc(42 * var(--u)); }
   .vtc[data-step="mix"] .vtc-mix-footer {
     grid-template-columns: auto 1fr auto 1.35fr;
     gap: 3px 6px;
@@ -757,6 +767,12 @@
   background: linear-gradient(#301b49eb, #130b21f5);
   box-shadow: inset 0 2px #ffe477, inset 0 0 0 1px #cfb0ef80, 0 4px 12px #04031155;
 }
+/* 決勝の4人が同じ区間に並んでも、好みの三角と人数の印を離す。 */
+.vtc-suction:has(.vtc-wants i:nth-child(3)) {
+  left: auto; right: max(calc(.8 * var(--u)), env(safe-area-inset-right, 0px));
+  & .vtc-suction-bands { min-width: calc(var(--sc-w) + 60px); }
+  & .vtc-suction-name { justify-self: center; }
+}
 .vtc-suction-title { font-size: max(14px, calc(1.5 * var(--u))); font-weight: 900; letter-spacing: .01em; color: #ffe477; }
 .vtc-suction-name { font-size: max(13px, calc(1.4 * var(--u))); }
 /* 本編の「少ない」と同じ欄で離すタイミングを示す。 */
@@ -776,14 +792,16 @@
 
 /* 吸い感。点と輪の上下を分け、予想と同じ区間の人数だけ札ごと金色にする。 */
 .vtc > .draw-feel-gauge:has(.vs-draw-counts) {
-  --draw-gauge-width: calc(22.2 * var(--u));
-  grid-template: "title value" 19px "track track" 22px "wants wants" 21px / auto 1fr;
+  --draw-gauge-width: calc(24 * var(--u));
+  grid-template: "title value" 19px "track track" 30px "wants wants" 21px / auto 1fr;
   padding: 2px 7px 4px;
   border-radius: 0;
   background: #20112e;
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
   & .draw-gauge-value { display: none; }
   & .draw-gauge-label { color: #f9e8ff; font: 900 14px/1.35 var(--font); }
+  & .draw-gauge-track { margin-top: 8px; }
+  & .vtc-draw-target { top: -15px; }
   & .draw-gauge-now { top: 2px; box-shadow: 0 0 0 1.5px #200d32; }
   & .draw-gauge-preview { width: 10px; height: 10px; border-style: solid; top: 2px; }
   &:not([data-forecast=""]) .draw-gauge-now { top: -4px; }
@@ -821,7 +839,7 @@
 }
 .vtc:is([data-step="pack"], [data-step="holes"]) {
   --draw-top: calc(max(var(--u), var(--vs-safe-top)) + 5 * var(--u));
-  --vs-art-top: calc(var(--draw-top) + 68px + .65 * var(--u));
+  --vs-art-top: calc(var(--draw-top) + 76px + .65 * var(--u));
   --vs-art-bottom: calc(4.35 * var(--u));
   --vs-art-room: calc(100cqh - var(--cp) - var(--coach-gap) - var(--band) - var(--safe-b) - var(--vs-art-bottom) - var(--vs-art-top));
 }

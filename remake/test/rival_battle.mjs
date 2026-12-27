@@ -127,9 +127,10 @@ assert.deepEqual(early.counts, { hajime: 3, rival: 0, abstain: 0 });
   const run = (sweetness, drawFeel, gap = 0) => M.judgeRivalBattle({
     ...craft(base + gap), pull: { score: 82, impression: { sweetness } },
   }, { craftQuality: base + gap, drawFeel }, "naru", s);
+  // 出来の差が4点なら、好みが中立の一口目も票を入れる。
   const win = run(6, "軽い", 4);
-  assert.deepEqual(win.ballots.map(b => b.winner), ["hajime", "hajime", null]);
-  assert.deepEqual(win.counts, { hajime: 2, rival: 0, abstain: 1 });
+  assert.deepEqual(win.ballots.map(b => b.winner), ["hajime", "hajime", "hajime"]);
+  assert.deepEqual(win.counts, { hajime: 3, rival: 0, abstain: 0 });
   assert.equal(win.result, "win");
   assert.equal(run(6, "軽い").result, "win");
   assert.equal(run(1, "重い").result, "lose");
@@ -144,7 +145,7 @@ assert.deepEqual(early.counts, { hajime: 3, rival: 0, abstain: 0 });
     for (const [roll, expected] of [[.4999, "win"], [.5, "lose"]]) {
       let draws = 0;
       Math.random = () => { draws++; return roll; };
-      for (const [sweet, gap, hajime, rival, result] of [[6, 4, 1, 0, "win"], [1, 0, 0, 1, "lose"]]) {
+      for (const [sweet, gap, hajime, rival, result] of [[6, 3, 1, 0, "win"], [1, 0, 0, 1, "lose"]]) {
         const lead = run(sweet, "普通", gap);
         assert.deepEqual(lead.counts, { hajime, rival, abstain: 2 });
         assert.equal(lead.runoff, false);

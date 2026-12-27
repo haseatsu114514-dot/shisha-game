@@ -237,13 +237,35 @@ async function showChapterPoem(key, { owner = null, current = () => true }, quie
   const onKeyUp = (event) => { if (event.key === " " || event.key === "Enter") swallow(event); };
   window.addEventListener("keyup", onKeyUp, true);
 
-  const wait = (ms, ...others) => Promise.race([sleep(ms), aborted, fastSignal, ...others]);
+  const root = document.documentElement;
+  // 横持ち中に行送りや全文の表示時間を使い切らない。スキップ・中断時にも監視を外す。
+  const wait = async (remaining, ...others) => {
+    let timer, started, finish;
+    const elapsed = new Promise(resolve => { finish = resolve; });
+    function sync() {
+      const now = performance.now();
+      if (timer != null) {
+        clearTimeout(timer);
+        timer = null;
+        remaining -= now - started;
+      }
+      if (root.dataset.rotateGuard === "true") return;
+      started = now;
+      timer = setTimeout(finish, remaining);
+    }
+    document.addEventListener("rotateguardchange", sync);
+    sync();
+    try { await Promise.race([elapsed, aborted, fastSignal, ...others]); }
+    finally {
+      clearTimeout(timer);
+      document.removeEventListener("rotateguardchange", sync);
+    }
+  };
   // 縦持ちでも同じ札を使う。top layer に載せると横用の舞台の縮尺を受けず、
   // 回転しても全文の表示状態と入力待ちを引き継げる。
-  const root = document.documentElement;
   function fitOrientation() {
     if (!card.showPopover || !card.isConnected) return;
-    if (root.dataset.vt === "on") {
+    if (root.dataset.vt === "on" && root.dataset.rotateGuard !== "true") {
       card.popover = "manual";
       if (!card.matches(":popover-open")) card.showPopover();
     } else if (card.hasAttribute("popover")) {
@@ -255,7 +277,7 @@ async function showChapterPoem(key, { owner = null, current = () => true }, quie
   let afterlight;
   try {
     layers.fx.append(card);
-    orientation.observe(root, { attributes: true, attributeFilter: ["data-vt"] });
+    orientation.observe(root, { attributes: true, attributeFilter: ["data-vt", "data-rotate-guard"] });
     fitOrientation();
     void card.offsetWidth;
     if (vnTest.turbo) {

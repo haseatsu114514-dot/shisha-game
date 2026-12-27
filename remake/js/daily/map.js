@@ -136,7 +136,8 @@ function actionPreview(s) {
   if (!target) return null;
   const visit = nextFreshness(target.key);
   const first = firstVisitExp(target);
-  const label = target.person ? (state.met[target.person] ? "初回" : "初交流") : ["c_station", "ch2_c_station", "cafe"].includes(s.id) ? "初来店" : "初訪問";
+  const label = target.person ? (state.met[target.person] ? "初回" : "初交流") :
+    s.id === "ch2_c_station" ? "初利用" : ["c_station", "cafe"].includes(s.id) ? "初来店" : "初訪問";
   return { ...visit, first: first ? `${label}ボーナス` : "" }; // 経験値の数字は出さない（STN04）
 }
 
@@ -804,7 +805,7 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
           off: !av.ok && !av.guided || !!guide && guide.pin !== s.id,
           guide: guide?.pin === s.id, closed, locked, storeSign: !!logo || activitySign,
           badge: badge?.text || "", hidane: !!badge?.hidane,
-          lesson: lessons.length ? "相談" : "", people: residents, summary: locked ? "" : s.mapSummary || "",
+          lesson: lessons.length ? "相談" : "", people: residents, summary: locked ? "" : av.mapSummary || s.mapSummary || "",
           ...effects,
           speech: pinLabel(residents),
           x: s.x, y: s.y, artwork: facility || logo,
@@ -847,7 +848,7 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
         style: { left: `${s.x}%`, top: `${s.y}%` },
         ...(objective ? { "data-objective": objective.label, "data-objective-order": objective.order } : {}),
         dataset: { test: `pin-${s.id}`, spot: s.id, cost: locked ? 0 : cost, destinationType: category,
-          summary: locked ? "" : s.mapSummary || "", storeSign: !!logo || activitySign },
+          summary: locked ? "" : av.mapSummary || s.mapSummary || "", storeSign: !!logo || activitySign },
         ...(activity ? { "data-activity": activity, "data-new-activity": String(fresh) } : {}),
         "aria-label": pinLabel(people),
         onclick: () => (selected === s && av.ok ? go(s) : select(s, btn)),

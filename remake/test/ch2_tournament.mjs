@@ -130,8 +130,8 @@ function finalDrawBallot(water) {
   delete match.closeRace; delete match.judged;
   match.rivalForm = null;
   match.comparisonBallot = false;
-  for (let round = 0; round < 4; round++) assert.equal(castVotes(match, round, 85), true);
-  assert.equal(castVotes(match, 3, 85), false);
+  for (let round = 0; round < 4; round++) assert.equal(castVotes(match, round, 86), true);
+  assert.equal(castVotes(match, 3, 86), false);
   return match.lastVotes;
 }
 const lightBallot = finalDrawBallot(.2), normalBallot = finalDrawBallot(.5);

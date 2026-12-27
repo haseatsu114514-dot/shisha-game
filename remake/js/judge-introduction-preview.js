@@ -1,12 +1,13 @@
 // 審査員データ。C.STATION の店頭タブレットと大会当日の「審査員データ」は、同じ一覧とカードを同じ順番で見せる。
-// 載せるのは吸い感と味の好みだけで、大会の採点と同じデータを使う（core/judge-preferences.js）。試合やセーブを起動しない。
+// 技術・吸い感・味の倍率と好みは、大会の採点と同じデータを使う（core/judge-preferences.js）。試合やセーブを起動しない。
 import { el } from "./core/util.js";
 import { WISHES } from "./daily/tonari-floor-data.js";
 import { glyph } from "./daily/tonari-floor-art.js";
 import { TOURNAMENT_VENUE_BG } from "./core/tournament-venues.js";
 import { characterArtStem, portraitAsset } from "./core/portrait-resolver.js";
 
-import { DRAW_LEVELS, JUDGE_TASTING, TOURNAMENT_PANELS, UNANNOUNCED_SEAT, stationJudgeSeats } from "./core/judge-preferences.js";
+import { DRAW_LEVELS, JUDGE_AXES, JUDGE_TASTING, TOURNAMENT_PANELS, UNANNOUNCED_SEAT,
+  drawPosition, drawTarget, judgeWeights, preferenceLabel, stationJudgeSeats } from "./core/judge-preferences.js";
 
 // face は立ち絵の表情。絵と顔の位置は本編の会話と同じ manifest から引く（portrait()）。
 const judges = {
@@ -57,11 +58,30 @@ function portrait(id) {
   return img;
 }
 
-function drawRow(selected) {
-  return el("div.key-row", { role: "img", "aria-label": `吸い感の好み、${selected}` }, [
-    el("span.key-label", "吸い感の好み"),
-    el("span.choices", { "aria-hidden": true }, DRAW_LEVELS.map(level =>
-      el(level === selected ? "b.selected" : "span", level === selected ? [el("i", "♥"), level] : level))),
+function judgingStyle(id) {
+  const weights = judgeWeights(id);
+  return el("span.judging-style", [
+    el("b", preferenceLabel(weights)),
+    ...Object.entries(JUDGE_AXES).map(([key, label]) =>
+      el("span", { class: weights[key] > 1 && "emphasis" }, label + "×" + weights[key].toFixed(1))),
+  ]);
+}
+
+// 吸い感の三つの帯に合わせ、同じ「普通」でも好みが軽めか重めかを示す。
+function drawMeter(id) {
+  const target = drawPosition(drawTarget(id));
+  return el("span.draw-meter", { role: "img", "aria-label": `軽い端から${Math.round(parseFloat(target))}％`,
+    style: { "--target": target } });
+}
+
+function drawRow(id, selected) {
+  return el("div.key-row", [
+    el("span.key-label.draw-key", "吸い感の好み"),
+    el("span", [
+      el("span.choices", { role: "img", "aria-label": selected }, DRAW_LEVELS.map(level =>
+        el(level === selected ? "b.selected" : "span", level === selected ? [el("i", "♥"), level] : level))),
+      drawMeter(id),
+    ]),
   ]);
 }
 
@@ -93,7 +113,7 @@ function judgeCard(id, index, total) {
       el("div.nameplate", [el("span.specialty", [el("b", "ゲスト枠")]),
         el("h3.card-name", { tabindex: "-1", text: GUEST.name }), el("p.card-role", GUEST.role)]),
     ]),
-    el("section.card-keys", { "aria-label": "審査の好み" }, ["吸い感の好み", "味の好み"].map(label =>
+    el("section.card-keys", { "aria-label": "審査の好み" }, ["採点基準", "吸い感の好み", "味の好み"].map(label =>
       el("div.key-row", [el("span.key-label", label), el("span.choices.pending", [el("b", "当日発表")])]))),
     el("p.card-panel.guest-note", "ゲスト審査員の名前と審査の好みは、大会当日の開会で発表されます。"),
   ]);
@@ -103,22 +123,28 @@ function judgeCard(id, index, total) {
       portrait(id), seatLabel(index, total),
       el("div.nameplate", [el("h3.card-name", { tabindex: "-1", text: judge.name }), el("p.card-role", judge.role)]),
     ]),
-    el("section.card-keys", [drawRow(draw)]), tastes(taste),
+    el("section.card-keys", [
+      el("div.key-row.scoring", [el("span.key-label", "採点基準"), judgingStyle(id)]),
+      drawRow(id, draw),
+    ]), tastes(taste),
   ]);
 }
 
 const fact = (label, ...values) => el("span.lineup-fact", [el("small", label), ...values.map(value => typeof value === "string" ? el("b", value) : value)]);
-/** 一覧の1行。顔・氏名・肩書きと、吸い感・味の好み。書いていない味は「ふつう」。 */
+/** 一覧の1行。顔・氏名・肩書きと、採点基準・吸い感・味の好み。書いていない味は「ふつう」。 */
 function lineupRow(id, open) {
   const guest = id === UNANNOUNCED_SEAT;
   const judge = guest ? GUEST : judges[id];
   const { draw, taste } = guest ? {} : JUDGE_TASTING[id];
-  return el("li", [el("button.lineup-row", { type: "button", onclick: open, "aria-label": `${judge.name}の詳細`,
+  const style = !guest && judgingStyle(id);
+  if (style) style.id = `weight-${id}`;
+  return el("li", [el("button.lineup-row", { type: "button", onclick: open, "aria-label": `${judge.name}の詳細`, "aria-describedby": style?.id,
     style: { "--accent": judge.accent }, dataset: { judge: id } }, [
     el("span.avatar", guest ? [el("span.guest-silhouette", { "aria-hidden": true, text: "?" })] : [portrait(id)]),
     el("span.lineup-identity", [el("b.lineup-name", judge.name), el("small.lineup-role", guest ? "大会当日に発表" : judge.role)]),
     el("span.chevron", { "aria-hidden": true, text: "›" }),
-    el("span.lineup-facts", [fact("吸い感", draw ?? GUEST.role), fact("味の好み", ...taste ? Object.entries(taste).map(([wish, affinity]) => {
+    style,
+    el("span.lineup-facts", [fact("吸い感", draw ?? GUEST.role, !guest && drawMeter(id)), fact("味の好み", ...taste ? Object.entries(taste).map(([wish, affinity]) => {
       const { label, color } = WISHES.find(entry => entry.id === wish);
       return el("b.lineup-taste", { style: { "--ink": color }, dataset: { affinity } }, [glyph(icons[wish], "row-icon"), label, el("em", affinity)]);
     }) : [GUEST.role])]),

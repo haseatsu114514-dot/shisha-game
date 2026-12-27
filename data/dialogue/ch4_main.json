@@ -1307,8 +1307,8 @@
         },
         {
           "type": "condition",
-          "condition_type": "met",
-          "char_id": "master_hookah",
+          "condition_type": "flag",
+          "flag": "_ch4_longlong",
           "next_true": "wang_first_words_met",
           "next_false": "wang_first_words_new"
         },

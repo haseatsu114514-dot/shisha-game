@@ -1,3 +1,4 @@
+import { isInterrupted } from "../core/rotate-guard.js";
 // ゲーム内のカメラ。庭の絵だけを撮る。端末カメラや画面の共有権限は使わない。
 import { IMAGE_DOWNLOAD_STARTED, canvasToBlob, exportFilename, saveImageBlob } from "../core/share-image.js";
 
@@ -232,7 +233,7 @@ export function openCatCamera({ host, yard, el, title, guest, group, onShutter, 
     y: group ? .61 : ((target.top + bottom) / 2 - area.top) / area.height };
   let waitingSince = 0;
   function view() {
-    if (root.dataset.mode !== "live" || closed || document.hidden) return;
+    if (root.dataset.mode !== "live" || closed || isInterrupted()) return;
     shutter.disabled = !paint(finder, center, zoom);
     if (shutter.disabled && !waitingSince) {
       waitingSince = Date.now();
