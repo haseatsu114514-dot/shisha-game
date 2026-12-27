@@ -53,7 +53,7 @@ function explain({ once = false, begin = null } = {}) {
     if (begin) begin();
     else replay.focus({ preventScroll: true });
   };
-  if (!tutorial.open({ once, onClose: done, finishLabel: begin ? "やってみる" : "遊び方に戻る" })) return false;
+  if (!tutorial.open({ once, onClose: done, finishLabel: begin ? "やってみる" : "手びきに戻る" })) return false;
   if (atIntro) {
     intro.hidden = true;
     board.dataset.phase = "play";
