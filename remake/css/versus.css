@@ -2606,7 +2606,8 @@ html, body { overscroll-behavior: none; }
   height: clamp(18px, var(--row) * .4, 24px);
   color: #5b4772; background: #fffdf8; line-height: 1.15;
 }
-.sv-judges-sheet .sv-priority td { background: #fff5d6; color: #684110; word-break: keep-all; }
+/* 「技術｜重視」は judges.js の <wbr> だけで折る。keep-all は auto-phrase 非対応の Safari 向けの予備。 */
+.sv-judges-sheet .sv-priority td { background: #fff5d6; color: #684110; word-break: keep-all; word-break: auto-phrase; }
 .sv-judges-sheet .sv-weight .emphasis { background: #ffe1eb; color: #a11654; }
 .sv-judges-sheet .sv-feel td { color: var(--ink); background: #f7efff; }
 .sv-judges-sheet .sv-steps { display: flex; position: relative; width: 80%; margin: 6px auto 0; gap: 2px; }
