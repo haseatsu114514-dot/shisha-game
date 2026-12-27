@@ -33,7 +33,7 @@ function loadStyles() {
  */
 export function addActivityTutorial(root, {
   id, speaker, name = speaker, face, steps, mount = root, signal, onClose, auto = true, remember = true,
-  isPortrait = activityTutorialPortrait, holdOnRotate = document.documentElement.dataset.look === "vertical",
+  isPortrait = activityTutorialPortrait,
 }) {
   const key = `suien_activity_tutorial_${id}`;
   const portrait = window.matchMedia("(orientation: portrait)");
@@ -126,12 +126,7 @@ export function addActivityTutorial(root, {
       if (active !== run) return;
       if (!root.isConnected || !overlay.isConnected) { close(); return; }
       const vertical = isPortrait();
-      // 本編は回転案内の間だけ停止する。横でも遊べる試遊は説明を閉じて操作に戻す。
-      if (!vertical && !holdOnRotate) {
-        close();
-        run.onClose?.();
-        return;
-      }
+      // 回転しても説明の位置を保ち、縦に戻ったら同じ手順から再開する。
       const shown = run.ready && vertical;
       overlay.style.setProperty("--u", `${mount.clientWidth / 39}px`);
       const wasHidden = overlay.style.visibility === "hidden";

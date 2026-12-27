@@ -3,8 +3,7 @@ const ART_STEMS = Object.freeze({ kuraudo: "rei", uezono: "maezono", ayatori: "s
 export const characterArtStem = id => Object.hasOwn(ART_STEMS, id) ? ART_STEMS[id] : id;
 
 // 縦レイアウトでは先読みと表示の両方で全員を新版にそろえる。
-export const verticalPortraits = () => globalThis.document?.documentElement?.dataset?.look === "vertical"
-  && !globalThis.matchMedia?.("(orientation: landscape) and (pointer: coarse)").matches;
+export const verticalPortraits = () => globalThis.document?.documentElement?.dataset?.look === "vertical";
 
 export function characterPortraitStyle(folder, style) {
   if (verticalPortraits()) return "new";

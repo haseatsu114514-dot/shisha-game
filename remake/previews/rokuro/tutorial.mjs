@@ -29,7 +29,6 @@ const EASY_STEPS = [
 ];
 const meguru = {
   speaker: "meguru", name: "瀬戸メグル", face: document.getElementById("face").src, auto: false,
-  holdOnRotate: parent.document.documentElement.dataset.look === "vertical",
 };
 // 旧版の既読には段の区別がない。初級では引き継ぎ、手動の初回だけ中級・上級で共通に記録する。
 const easy = addActivityTutorial(board, { ...meguru, id: "rokuro", steps: EASY_STEPS });

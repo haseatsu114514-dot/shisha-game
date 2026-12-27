@@ -1,4 +1,4 @@
-import { DRAW_LEVELS } from "../core/judge-preferences.js";
+import { DRAW_LEVELS, onDrawScale } from "../core/judge-preferences.js";
 import { rigPerformance } from "./rig-performance.js";
 
 // 実水量だけを扱う。波・入力・温度・得点は保存値に含めない。
@@ -31,12 +31,15 @@ export function waterQuantity(value) {
   return typeof value === "number" && Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : WATER.neutral;
 }
 
-/** 吸い感の目盛り（黄色い点線の間を下0〜上1）での水位の位置と、点線の外にいる側。見せるだけで採点には使わない。 */
+// 4%の水位差で1区間。0.48と0.52の両方を「普通」に含めるため、先に百分率へ換算する。
+export const waterResistance = quantity => onDrawScale((waterQuantity(quantity) * 100 - WATER.neutral * 100) / 4);
+
+/** 吸い感の目盛り（黄色い点線の間を下0〜上1）での水位の位置と、点線の外にいる側。採点と同じ位置を表示する。 */
 export function waterDrawScale(q) {
   const value = waterQuantity(q);
   const band = waterComfort(value).band;
   return {
-    position: Math.max(0, Math.min(1, (value - WATER.low) / (WATER.high - WATER.low))),
+    position: (waterResistance(value) + 1.5) / 3,
     outside: band === "none" ? "none" : band === "shallow" ? "low" : band === "deep" ? "high" : null,
   };
 }
@@ -70,7 +73,8 @@ export function evaluateWater(quantity, seconds, spilled = 0, rig) {
   const lost = Number.isFinite(spilled) ? Math.max(0, spilled) : 0;
   const penaltyRate = 1 - rigPerformance(rig).spillCutPct / 100;
   const spillPenalty = Math.min(100, Math.max(0, Math.ceil(lost * 130 * penaltyRate - 1e-8)));
-  return { zone, drawFeel: waterDrawFeel(quantity), seconds, spilled: lost, spillPenalty, score: Math.max(0, 100 - timePenalty - spillPenalty) };
+  const resistance = waterResistance(quantity);
+  return { zone, drawFeel: waterDrawFeel(quantity), resistance, seconds, spilled: lost, spillPenalty, score: Math.max(0, 100 - timePenalty - spillPenalty) };
 }
 
 export function waterBand(q) {

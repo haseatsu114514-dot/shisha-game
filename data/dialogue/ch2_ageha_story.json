@@ -186,14 +186,30 @@
         ],
         "first_cameo": [
           {
-            "speaker": "ageha",
-            "face": "surprise",
-            "text": "あれ？ この匂い……ううん、この顔だ！ 前に荷物ばらまいてた人じゃん"
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ev_ageha_kannon",
+            "next_true": "first_cameo_kannon",
+            "next_false": "first_cameo_street"
           },
           {
             "speaker": "hajime",
             "face": "surprise",
-            "text": "あ……あの時の！ あのくまグミの匂い、香水じゃなかったんですね"
+            "text": "あの時の！ やっぱり、ホワイトグミベアの匂いだったんですね"
+          }
+        ],
+        "first_cameo_kannon": [
+          {
+            "speaker": "ageha",
+            "face": "surprise",
+            "text": "あれ？ この匂い……ううん、この顔だ！ 観音堂で荷物ばらまいてた人じゃん"
+          }
+        ],
+        "first_cameo_street": [
+          {
+            "speaker": "ageha",
+            "face": "surprise",
+            "text": "あれ？ この匂い……ううん、この顔だ！ 前に荷物ばらまいてた人じゃん"
           }
         ],
         "first_new": [
@@ -1998,14 +2014,30 @@
         ],
         "ageha_first_cameo": [
           {
-            "speaker": "ageha",
-            "face": "surprise",
-            "text": "あれ？ 商店街で荷物ばらまいてた子じゃん"
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ev_ageha_kannon",
+            "next_true": "ageha_first_cameo_kannon",
+            "next_false": "ageha_first_cameo_street"
           },
           {
             "speaker": "hajime",
             "face": "surprise",
             "text": "あ……あの時の……。tonariの逢縁はじめです"
+          }
+        ],
+        "ageha_first_cameo_kannon": [
+          {
+            "speaker": "ageha",
+            "face": "surprise",
+            "text": "あれ？ 観音堂で荷物ばらまいてた子じゃん"
+          }
+        ],
+        "ageha_first_cameo_street": [
+          {
+            "speaker": "ageha",
+            "face": "surprise",
+            "text": "あれ？ 商店街で荷物ばらまいてた子じゃん"
           }
         ],
         "ageha_first_new": [

@@ -63,12 +63,11 @@ export function gainFlavorExperience(s, mix, budget, flavors = {}, { growth = tr
     return { id, before, level: masteryLevel(s, id), delta };
   });
 }
-// まかないの自主練習と家シーシャだけ。配合で分ける前に倍率を掛け、全て★5なら次の一台に残す。
+// チャイの対象は家シーシャだけ。配合で分ける前に倍率を掛け、全て★5なら次の一台に残す。
 export function gainPracticeMastery(s, mix, budget, flavors = {}) {
-  const bonus = s.consumableEffects?.chai;
-  const boosted = bonus === 10 || bonus === 20;
-  const gains = gainFlavorExperience(s, mix, boosted ? budget * (100 + bonus) / 100 : budget, flavors);
-  if (boosted && gains.some(({ delta }) => delta > 0)) delete s.consumableEffects.chai;
+  const chai = s.consumableEffects?.chai;
+  const gains = gainFlavorExperience(s, mix, chai ? budget * (100 + chai.bonus) / 100 : budget, flavors);
+  if (chai && gains.some(({ delta }) => delta > 0) && --chai.remaining === 0) delete s.consumableEffects.chai;
   return gains;
 }
 export const BATTLE_MASTERY_PER_GRAM = 0.2;

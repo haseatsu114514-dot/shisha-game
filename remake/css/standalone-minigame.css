@@ -1,0 +1,24 @@
+/* タブレットでも縦の舞台に操作部が収まるよう、本編の外枠の幅に合わせる。 */
+:root[data-vt="on"] #viewport {
+  max-width: min(var(--vt-width), 600px);
+  margin-inline: auto;
+  contain: layout;
+  overflow: clip;
+}
+
+/* 試遊の入口だけは縮小せず、画面の実寸で組む。開始後は本編と同じ幅640の舞台。 */
+#stage[data-portrait-scene]:not(:has(.axe-game, .camel-game, .desert-ride)) {
+  width: 100%;
+  height: calc(100% - var(--cut-top) - var(--cut-bottom));
+  transform: translate(-50%, -50%);
+}
+#stage[data-portrait-scene]:not(:has(.axe-game, .camel-game, .desert-ride)) > main {
+  --k: 1;
+  overflow-y: auto;
+}
+
+/* 320px幅でも順位の2段を、時計までの112px（舞台上）に収める。 */
+#stage[data-portrait-scene="camel"] .camel-standings {
+  --row-h: min(2.5em, 50px);
+  --row-gap: min(.35em, 7px);
+}

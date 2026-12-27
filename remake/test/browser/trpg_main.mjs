@@ -882,7 +882,7 @@ await suite("trpg-main", async run => {
     await hit(page, "trpg-campaign-close"); await open(page);
     assert(await button(page, "trpg-play-shark-last-order").isDisabled());
     await hit(page, "trpg-campaign-close"); await open(page, { nightBusy: true });
-    assert((await button(page, "trpg-campaign-notice").textContent()).includes("予定"));
+    assert.match(await button(page, "trpg-campaign-notice").textContent(), /今夜は本編のため、卓は別の夜に/);
     await hit(page, "trpg-buy-ordinary-cup"); assert(await button(page, "trpg-play-ordinary-cup").isDisabled());
   });
   await check("retained-shelf-module-is-read-only-without-title-entry", async page => {

@@ -13,6 +13,12 @@ Issue #514 / PR #524 / 2026-10-13 JST。4地点の挨拶の後で「店内をの
 | 貴方ノ為ノ此ノ煙。 | 黒とワインレッド、羽と煙の意匠の鉄格子、閉じた小舞台、ベルベット。CDのケース・ジャケットと銀のディスク、黒と赤のエレキギター2本、レース・銀アクセサリー・鋲・ピックの飾りを追加 | [原画](rei/source.png) / [当時の生成指示](rei/prompt.txt) / [WebP](../../assets/backgrounds/bg_ch2_rei_entry.webp) |
 | 鉄の煙・技術展示 | コンクリート、ステンレスの作業台と計器、運搬ケース、仮設展示台。旧容器棚を不透明な扉付き収納へ改め、民間の精度と一時展示の性格を保持 | [原画](volk/source.png) / [指示](volk/prompt.txt) / [WebP](../../assets/backgrounds/bg_ch2_volk_entry.webp) |
 
+### クラウドの店の縦構図
+
+[舞台を中央にした Blender 原本](rei/stage.blend) と [部品の配置](rei/stage.json) は、[旧構図の比較用データ](../backgrounds/tonari-blender/shops/ch2_rei_entry/scene.json) から派生したもの。Blender 4.3 で開いて F12 で再出力できる。左右のギターと手前の客席を含む範囲は、横 1280 px の原画の左から 432 px、幅 560 px。
+
+本編は [縦画面の切り抜き位置](../../remake/js/looks/vertical/frame.js) を 60% にして、同じ原画から端末の幅に合わせて表示する。舞台の照明 4 灯も同じ位置に合わせて重ねる。地図のプレビューには全幅の原画を残す。
+
 ## 原画と編集履歴
 
 生成は `image_gen.imagegen`。原画は変更せずコピーし、配布だけImageMagickで全体を1280×720へ縮小したlossless WebP。写真の貼り込み・実在バンドのジャケット・実ロゴ・店名文字・器具を描く指示は使わない。りゅうじの肖像画は背景装飾として匿名の架空人物を指定した。

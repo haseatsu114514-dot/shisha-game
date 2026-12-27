@@ -575,7 +575,7 @@ await suite("save-transfer", async run => {
     await assertSizes(page, '[data-test="sheet-a2hs-help"]');
     await page.locator('[data-test="sheet-a2hs-help"]').click();
     const t = await page.locator('[data-test="sheet-a2hs-notice"]').textContent();
-    for (const w of ["ホーム画面に追加", "ツールバーを非表示", "横向きのタブバー", "先にここで「書き出し」"]) assert(t.includes(w), w);
+    for (const w of ["ホーム画面に追加", "ツールバーを非表示", "端末を縦向きに", "先にここで「書き出し」"]) assert(t.includes(w), w);
   }, { userAgent: iphone, viewport: tall, hasTouch: true, isMobile: true });
 
   await check("standalone-hides-notice", async page => {

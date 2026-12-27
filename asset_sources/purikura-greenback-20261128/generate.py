@@ -160,19 +160,22 @@ def key_out(im, screen="green"):
     return Image.fromarray(np.dstack([r, g, b, alpha * 255]).astype(np.uint8), "RGBA")
 
 
-# #5999 で差し替えた写真は印刷された仕切りの位置を実測。人物が端を覆うと、透過領域からは境界が分からない。
+# 印刷された仕切りの位置を実測。人物が端を覆うと、透過領域からは境界が分からない。
 # 背景の計測と編集時の切り分けで同じ y 座標を使う。再採用時は仕切りの位置も確認する。
 FRAME_SPLITS = {
     "cg_purikura_ageha_bikkuri": 560,
     "cg_purikura_ageha_gyarupi": 551,
     "cg_purikura_ageha_half_heart": 561,
     "cg_purikura_ageha_henkao": 564,
+    "cg_purikura_ageha_kumamimi": 543,
     "cg_purikura_ageha_lover_backhug": 547,
     "cg_purikura_ageha_lover_chu": 554,
     "cg_purikura_ageha_lover_heart": 538,
-    "cg_purikura_ageha_lover_odeko": 546,
+    "cg_purikura_ageha_lover_odeko": 545,
     "cg_purikura_ageha_mori": 547,
+    "cg_purikura_ageha_peace_takasa": 548,
     "cg_purikura_ageha_senaka": 577,
+    "cg_purikura_hiyori_lover_heart": 536,
     "cg_purikura_hiyori_lover_ude": 565,
     "cg_purikura_hiyori_naisho": 573,
     "cg_purikura_hiyori_otsukare": 552,
@@ -182,10 +185,12 @@ FRAME_SPLITS = {
     "cg_purikura_minto_p57": 560,
     "cg_purikura_minto_p58": 535,
     "cg_purikura_minto_p59": 532,
+    "cg_purikura_minto_p86": 560,
     "cg_purikura_minto_p87": 573,
     "cg_purikura_solo_ageha_kanshu": 531,
     "cg_purikura_solo_first": 541,
     "cg_purikura_solo_kiai": 555,
+    "cg_purikura_solo_kimegao": 538,
     "cg_purikura_solo_morisugi": 573,
     "cg_purikura_solo_yubiheart": 541,
     "cg_ryuji_purikura": 539,

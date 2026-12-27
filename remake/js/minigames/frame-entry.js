@@ -13,6 +13,7 @@ export function watchFrameEntry(frame, label, cancel, prepare = null) {
     clearTimeout(timer);
     frame.removeEventListener("load", loaded);
     frame.removeEventListener("error", fail);
+    document.removeEventListener("rotateguardchange", ready);
   }
   function fail() {
     if (!active) return;
@@ -22,6 +23,13 @@ export function watchFrameEntry(frame, label, cancel, prepare = null) {
   }
   function ready() {
     if (!active) return;
+    // 回転案内中に読み込みが済んでも、親画面が縦に戻るまでは入力を受け付けない。
+    if (document.documentElement.dataset.rotateGuard === "true") {
+      clearTimeout(timer);
+      frame.inert = true;
+      document.addEventListener("rotateguardchange", ready, { once: true });
+      return;
+    }
     stop();
     frame.inert = false;
     frame.focus({ preventScroll: true });

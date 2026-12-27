@@ -28,11 +28,26 @@ export function preparePortraitMinigameStyles(name) {
   if (verticalPortraits()) return portraitStyle(name).ready;
 }
 
-export function activatePortraitMinigameStyles(name, onReady) {
+// 単体の試遊から本編の機材選びやTRPGを読み込まずに、同じ縦配置を使う。
+export function activatePortraitMinigameStyles(name, stage) {
+  if (name !== "camel" && name !== "desert") return null;
   const { link, ready } = portraitStyle(name);
   link.media = "all";
-  void ready.then(() => { if (link.isConnected && link.media === "all") onReady(); });
-  return () => { link.media = "not all"; };
+  void ready.then(() => { if (link.isConnected && link.media === "all") window.dispatchEvent(new Event("resize")); });
+  let resize;
+  if (name === "camel") {
+    resize = new ResizeObserver(() => {
+      const height = stage.clientHeight;
+      const z = Math.max(.92, Math.min(1.2, (height - 430) / 720));
+      stage.style.setProperty("--z", String(z));
+    });
+    resize.observe(stage);
+  }
+  return () => {
+    link.media = "not all";
+    resize?.disconnect();
+    stage.style.removeProperty("--z");
+  };
 }
 
 // 挿入前の link を監視する。template を使わない Shadow DOM も同じ期限で待てるようにする。

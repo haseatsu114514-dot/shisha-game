@@ -11,6 +11,7 @@
 //       … 本編が渡す。単体で開いた時（embed なし・tiers なし）は全部の段を選べて、はじめは初級
 //       ?pilot=auto&shape=tsutsu|wan|hira&rate=1〜6（試験用の自動操縦。上手な人の入力で最後まで挽く）
 //       ?gl=0（立体を使わず 2D で描く）/ ?hq=1（GPU の無い環境でも立体を細かく描く。試験の撮影用）
+import { installStandaloneRotateGuard, isInterrupted, watchGameVisibility } from '../../js/core/rotate-guard.js';
 import { MAX_RPM, STEPS, STEP_LABELS, SPEED_BANDS, SHAPES, WEIGHTS, createThrow, step, throwResult, pilotInput, nearestShape, shapeMovedEnough, autoPedal,
   TIERS, TIER_LABEL, ROKURO_CLEAR_GRADE, gradeFor } from './model.mjs';
 import { ROKURO_FEE, rokuroKey, rokuroArt } from '../../js/core/rokuro.js';
@@ -22,6 +23,8 @@ import { drawGuide } from './guide-diagram.mjs';
 import { prepareFinishing, drawFinishing, drawKiln, KILN_REVEAL, PUNCH_START, PUNCH_COMPLETE, FINISH_STILLS, FINISH_SOUND_CUES } from './finish-drawing.mjs';
 import { createPunch } from './punch.mjs';
 import { createFiredViewer } from './fired-view.mjs';
+
+installStandaloneRotateGuard();
 
 const params = new URLSearchParams(location.search);
 const embedded = params.get('embed') === '1' && window.parent !== window;
@@ -36,6 +39,7 @@ function audioLevel(name, fallback) {
 }
 const volume = audioLevel('vol', 0.6);
 const sfx = createSfx({ muted: params.get('mute') === '1', volume, musicVolume: audioLevel('bgm', audioLevel('vol', 0.5)) });
+sfx.setHidden(isInterrupted());
 const tell = message => { try { if (embedded) window.parent.postMessage(message, location.origin); } catch { /* 本編が無くても遊べる */ } };
 
 const $ = id => document.getElementById(id);
@@ -54,7 +58,7 @@ function ensurePlayResources() {
       texture: ART.clay, full: fullQuality, onMaterialReady() {
         // 初めて素材を描くときにシェーダーを準備する端末でも、長押しの開始と重ならないようにする。
         // ゲームの時計は進めず、見本を選んでいる間に非表示の盤で小さく一度だけ試し描きする。
-        if (phase === 'intro' && !document.hidden) {
+        if (phase === 'intro' && !isInterrupted()) {
           gl3d?.render({ w: 32, h: 32 }, s, targetParams(s), fx, { phase, snap: true, night });
         }
         scheduleFrame();
@@ -1188,7 +1192,7 @@ addEventListener('pagehide', event => {
   if (event.persisted) sfx.setHidden(true);
   else { sfx.stop(); gl3d?.dispose(); }
 });
-addEventListener('pageshow', event => { if (event.persisted) sfx.setHidden(document.hidden); });
+addEventListener('pageshow', event => { if (event.persisted) sfx.setHidden(isInterrupted()); });
 
 /**
  * 描くのが遅い端末: 毎秒24コマに届かない状態が続いたら、立体の画素を段階的に減らす（0.75 倍ずつ、半分まで）。
@@ -1219,7 +1223,7 @@ function fallBack2D() {
 let last = 0;
 let frameId = 0;
 function scheduleFrame() {
-  if (!frameId && !document.hidden) frameId = requestAnimationFrame(frame);
+  if (!frameId && !isInterrupted()) frameId = requestAnimationFrame(frame);
 }
 
 const FINISH_DURATION = 8300;
@@ -1424,9 +1428,9 @@ function frame(now) {
 }
 new ResizeObserver(fit).observe(canvas);
 addEventListener('resize', fit);
-document.addEventListener('visibilitychange', () => {
-  sfx.setHidden(document.hidden);
-  if (document.hidden) {
+watchGameVisibility(() => {
+  sfx.setHidden(isInterrupted());
+  if (isInterrupted()) {
     releaseControls();
     cancelAnimationFrame(frameId);
     frameId = last = 0;
@@ -1440,7 +1444,7 @@ else {
   say('ready');
   // 見本画面の初回表示・load を妨げないタイミングで、ろくろ本体の描画資源を先読みしておく。
   const warm = () => {
-    const run = () => { if (!playReady && !document.hidden) ensurePlayResources(); };
+    const run = () => { if (!playReady && !isInterrupted()) ensurePlayResources(); };
     if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 1200 });
     else setTimeout(run, 300);
   };

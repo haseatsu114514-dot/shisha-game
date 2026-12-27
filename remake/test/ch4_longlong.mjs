@@ -136,6 +136,14 @@ assert.deepEqual([firstCondition.condition_type, firstCondition.char_id, firstCo
   ["met", "master_hookah", "met_at_shop", "first_sight"], "先に店で会っていれば顔見知りの分岐");
 const setFlagAt = reception.lines.findIndex(line => line.type === "set_flag" && line.flag === "_met_master_hookah");
 assert(setFlagAt > reception.lines.indexOf(firstCondition), "面識の判定は、前夜祭で面識を付ける前");
+const firstWords = reception.lines.find(line => line.next_false === "wang_first_words_new");
+assert.equal(firstWords.next_true, "wang_first_words_met");
+assert.equal(firstWords.condition_type, "flag");
+assert.equal(firstWords.flag, LONGLONG_FLAG, "前夜祭で名乗った後も、店で会っていた人だけが顔見知り");
+const guest = newState();
+assert.equal(!!guest.flags[firstWords.flag], false);
+recordLonglongVisit(guest, nextLonglongVisit(guest));
+assert.equal(!!guest.flags[firstWords.flag], true);
 assert.deepEqual(reception.branches.first_sight.filter(line => line.type === "condition")
   .map(({ condition_type, flag, next_true, next_false }) => [condition_type, flag, next_true, next_false]),
   [["flag", "_ch2_city_visit_c_station", "seen_on_monitor", "heard_only"]], "日本語の説明後も、モニターの既読で初登場を分ける");

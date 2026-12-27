@@ -49,8 +49,8 @@ export async function showLowStamina() {
       title: items.length === 1 ? `${items[0].name}を使いますか？` : "どのラムネを使いますか？",
       body: el("div.ramune-list", items.map(item => ramuneRow(item, owner.ramuneStock[item.id]))),
       options: [
-        ...items.map(({ id, recovery }, index) => ({
-          label: items.length === 1 ? "使う" : recovery === 1 ? "全回復する" : "半分回復する",
+        ...items.map(({ id, name }, index) => ({
+          label: items.length === 1 ? "使う" : name,
           value: id, primary: index === 0, test: `use-${id}`,
         })),
         { label: "今は使わない", value: false, test: "ramune-skip" },
@@ -61,7 +61,7 @@ export async function showLowStamina() {
     owner.flags._ramune_offer_seen = true;
     const item = RAMUNE[choice];
     if (item && redGauge() && useConsumable(item)) {
-      toast(`${item.name}を食べた。${item.recovery === 1 ? "体力が全回復した" : "体力が回復した"}`);
+      toast(`${item.name}　${item.effect}`, { detail: `「${item.message}」`, ms: 3400 });
     }
     save({ quiet: true });
   } finally {

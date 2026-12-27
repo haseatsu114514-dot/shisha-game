@@ -164,10 +164,20 @@ export async function visitDesert(destination, { day, isCurrent = () => true, si
     // 締めくくりで「二人で見たい」と答えた後の砂丘: 滑ったあと夕日で告白（DSR20）。この日はなるを呼ばない
     // 第5章（帰国後にまたドバイへ来た日・naru: false）は、なるは地元の KEMURIYA にいるので砂丘に来ない。ヌールとだけ滑る
     const rivals = !naru || (confessionDay && !before.naruMet) ? ["noor"] : desertRivals(owner);
-    // 上級をクリアした後の最初の外出: なるが砂丘に来て勝負を持ちかける（一度だけ。DSR107 より前は、ヌールに一度勝った後）
-    if (rivals.includes("naru") && !before.naruMet) {
-      if (!await read(DESERT_SCENES.naruArrive, bgUrl(DESERT_BG))) return changed;
+    // 解放した外出中にEXへ進む場合も、初対戦より先に登場を読む。
+    // 滑走画面の親を置き換えないよう、外出中は prepare（showScreen）を通さない。
+    const meetNaru = async () => {
+      if (!current()) return false;
+      if (desertRecords(owner).naruMet) return true;
+      await setBg(bgUrl(DESERT_BG), { fast: true });
+      if (!current()) return false;
+      const result = await play(DB.dialogues[DESERT_SCENES.naruArrive], { signal });
+      if (!current() || !result || result.cancelled) return false;
       if (markNaruMet(owner)) save();
+      return true;
+    };
+    if (rivals.includes("naru") && !before.naruMet) {
+      if (!await meetNaru()) return changed;
       showScreen("none", null);
     }
     let firstWin = false, firstNaruWin = false, thirdWin = false;
@@ -184,7 +194,7 @@ export async function visitDesert(destination, { day, isCurrent = () => true, si
       reducedMotion: (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches) || !!config.reduceShake,
       rivals,
       // なるの札（段の札の4枚目。開くまでは「？？？」）: 第5章はなるが砂丘に来ないので、札ごと出さない
-      naruSlot: naru,
+      naruSlot: naru, beforeNaruRace: meetNaru,
       onResult: result => {
         if (!current()) return null;
         const xpBefore = owner.growth?.xp ?? 0;
