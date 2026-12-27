@@ -40,11 +40,11 @@ await suite("tournament-rules", async check => {
     });
     for (const rulesText of [rules.first, rules.second, rules.third, rules.fourth]) assert.match(rulesText, /ライバルの調子/);
     for (const rulesText of [rules.legacyJudging, rules.legacyFourth]) assert.doesNotMatch(rulesText, /ライバルの調子/);
-    assert.match(rules.first, /全員10g。1g単位.*審査15分・調整1回/);
-    assert.match(rules.second, /全員15g。1g単位.*審査30分・調整2回/);
-    assert.match(rules.third, /全員20g。1g単位.*審査45分・調整3回/);
-    assert.match(rules.fourth, /全員20g。1g単位.*審査60分・調整3回/);
-    assert.doesNotMatch(rules.legacyThird, /調整3回/);
+    assert.match(rules.first, /全員10g。1g単位.*第三条　調整（ゲーム内時間）提供から15分後に1回/);
+    assert.match(rules.second, /全員15g。1g単位.*第三条　調整（ゲーム内時間）提供から15分・30分後の2回/);
+    assert.match(rules.third, /全員20g。1g単位.*第三条　調整（ゲーム内時間）提供から15分・30分・45分後の3回/);
+    assert.match(rules.fourth, /全員20g。1g単位.*第三条　調整（ゲーム内時間）提供から20分・40分・60分後の3回/);
+    assert.doesNotMatch(rules.legacyThird, /調整3回|45分後の3回/);
     assert.match(rules.first, /レモン.*2g以上.*大会支給/);
     // 課題フレーバーは全章で大会が支給（無制限）。事前の練習が有利なことも短く伝える。
     assert.match(rules.first, /課題の葉は大会が用意.*好きなだけ使える/);
@@ -63,7 +63,7 @@ await suite("tournament-rules", async check => {
     }
     // 第2〜4章の新しい試合は最終評価だけで決める（FVO01〜FVO03）。試合中の旧セーブは開始時の方式のまま。
     for (const sheet of [rules.second, rules.third, rules.fourth]) {
-      assert.match(sheet, /途中の票はなし.*一度だけ投票/);
+      assert.match(sheet, /最後の調整後に一度だけ投票し、総得票で順位を決める/);
       assert.match(sheet, /第四条　審査.*各10点.*途中の回には入れず.*4・3・2・1点.*基礎票1点/);
       assert.match(sheet, /評価が同じなら.*最終順位は総得票で決め、同点なら.*最後の出来栄え/);
       assert.doesNotMatch(sheet, /比較票|どこで何点入れるか/);

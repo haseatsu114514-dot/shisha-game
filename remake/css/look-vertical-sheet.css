@@ -277,9 +277,6 @@
 .vt-sheet-pane .s-rule-sheet-eyebrow { color: var(--r-gold); font: 700 13px/1.4 var(--gothic); letter-spacing: .09em; }
 .vt-sheet-pane .s-rule-article { padding-block: 6px; border-top: 1px solid #c6a97d66; }
 .vt-sheet-pane .s-rule-article .rs-h { color: var(--r-gold); font-weight: 700; }
-.vt-sheet-pane .s-rule-course { display: flex; flex-direction: row; align-items: center; gap: 6px; }
-.vt-sheet-pane .s-rule-stop { display: inline-flex; align-items: center; flex: 1; white-space: nowrap; gap: 4px; }
-.vt-sheet-pane .s-rule-stop + .s-rule-stop::before { content: "›"; color: var(--r-gold); }
 .vt-sheet-pane .s-rule-fine-print { border-top: 1px solid #c6a97d66; }
 .vt-sheet-host .s-rule-fine-print .rs-btn { min-height: 44px; }
 
