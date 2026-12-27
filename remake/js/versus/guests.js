@@ -9,9 +9,9 @@ import { mobUrl } from "../../previews/portrait-stage/mob-art.mjs";
 
 // 選択画面と記念カードは、会話でも見せる表情をそろえる。
 const expressions = { naru: "smile", ageha: "normal", adam: "serious", minto: "wink", dr_charcoal: "serious" };
-export const selectionPortrait = id => {
+export const selectionPortrait = (id, face = expressions[id]) => {
   const stem = characterArtStem(id);
-  return `img/sprites/character_variants/new/handdrawn/${stem}/chr_${stem}_${expressions[id]}.webp`;
+  return `img/sprites/character_variants/new/handdrawn/${stem}/chr_${stem}_${face}.webp`;
 };
 
 export const visitors = {

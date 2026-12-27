@@ -387,6 +387,7 @@ html, body { overscroll-behavior: none; }
   opacity: .46;
 }
 /* 立ち絵の顔の中心と高さ。原画の横幅を100とし、faceFrames.new の目の位置から各表情を調整。 */
+[data-boss="hajime"] { --x: 55.1; --y: 17.8; --h: 23.5; }
 [data-boss="naru"] { --x: 48.9; --y: 16.5; --h: 22.3; }
 [data-boss="ageha"] { --x: 53.6; --y: 33.3; --h: 22.9; }
 [data-boss="adam"] { --x: 48.2; --y: 17; --h: 23.2; }

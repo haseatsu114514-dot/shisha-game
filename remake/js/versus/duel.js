@@ -1,4 +1,4 @@
-// 一台勝負はタイトルから独立して出入りする。攻略の進行、経験値、時計には触れない。
+// 対戦モードはタイトルから独立して出入りする。攻略の進行、経験値、時計には触れない。
 import { el } from "../core/util.js";
 import { CRAFT_GRADES } from "../craft/rank-hud.js";
 import { state } from "../core/state.js";
@@ -20,7 +20,7 @@ import { createStamps } from "./duel-stamps.js";
 import { openRoom, savedRoom, validCode } from "./duel-room.js";
 
 const names = { hajime: "はじめ", ...Object.fromEntries([...RIVALS, FINAL].map(r => [r.id, r.name])) };
-const readyCaption = `同じ${Object.keys(FLAVORS).length}種の葉と機材3組で一台勝負。`;
+const readyCaption = `1戦勝負　葉${Object.keys(FLAVORS).length}種と機材3組は共通。`;
 const skills = { easy: "やさしい", normal: "ふつう", hard: "強い" };
 const stages = { water: "水入れ", mix: "配合", pack: "詰め", holes: "穴あけ", heat: "炭焼き", timer: "蒸らし", steam: "雑念回避", pull: "吸い出し" };
 const parts = Object.keys(stages);
@@ -46,12 +46,9 @@ function profile() {
   return { name: "プレイヤー", character: "hajime" };
 }
 
-function nameTag(p, splash) {
-  const player = el("b", { dir: "auto", class: p && [...p.name].length > 7 && "long", text: p?.name ?? "待機中" });
-  const distinct = p && p.name !== names[p.character];
-  // 対戦開始時は両席のキャラを名乗り、別に付けたプレイヤー名も残す。
-  if (splash && p) return el("span.vd-tag", [castName(p.character, names[p.character]), distinct && player]);
-  return el("span.vd-tag", [player, distinct && el("small", names[p.character])]);
+function nameTag(p) {
+  return el("span.vd-tag", [el("b", { dir: "auto", class: p && [...p.name].length > 7 && "long", text: p?.name ?? "待機中" }),
+    p && p.name !== names[p.character] && el("small", names[p.character])]);
 }
 
 // 選手の得手不得手は、配合棚と同じ印で両席に示す。来店客の好みは別。
@@ -83,7 +80,12 @@ function makerTag(id, seat) {
   ]);
 }
 
-function poster(players, { cpu = false, select, side, preview = false, splash = false } = {}) {
+// 選手を選んだ時点で、対戦開始に使う同じ画風の真剣な表情を読み込む。
+function duelArt(id, seat) {
+  return fighterArt(id, seat, id === "minto" ? "normal" : "serious");
+}
+
+function poster(players, { cpu = false, select, side, preview = false } = {}) {
   return el("div.vd-versus", [
     ...players.map((p, i) => {
       const char = p?.character;
@@ -91,10 +93,10 @@ function poster(players, { cpu = false, select, side, preview = false, splash = 
         type: select && "button", "aria-pressed": select && String(i === side),
         onclick: select && (() => select(i)), dataset: { side: i, char: char ?? "" },
       }, [
-        el("span.vd-art", char ? [fighterArt(char, i)] : "？"),
+        el("span.vd-art", char ? [duelArt(char, i)] : "？"),
         el("b.vd-side", preview ? (i === side ? "あなた" : "相手") : [(i + 1) + "P", i === 1 && cpu ? " CPU" : "",
           i === side && (select ? " 選択中" : " あなた")]),
-        p && (preview || select) ? styleTag(char) : nameTag(p, splash),
+        p && (preview || select) ? styleTag(char) : nameTag(p),
       ]);
     }),
     el("em", "VS"),
@@ -452,6 +454,21 @@ async function make(ui, { players, rival, side, stamps }, room) {
   } finally { judges.dispose(); }
 }
 
+// 縦の対峙。1Pを左上、2Pを右下に固定し、視線と名乗りを対角に置く。
+function contender(player, seat, side, cpu) {
+  const { character, name } = player;
+  const label = names[character];
+  const role = seat === side ? "あなた" : cpu ? "CPU" : "相手";
+  return el("span.vd-contender", { dataset: { side: seat, char: character } }, [
+    el("span.vd-closeup", [duelArt(character, seat)]),
+    el("span.vd-sign", [
+      el("span", [el("i", (seat + 1) + "P"), role]),
+      castName(character, label),
+      name !== label && el("b", { dir: "auto", text: name }),
+    ]),
+  ]);
+}
+
 async function match(ui, game, room) {
   const { players, side, rival, series } = game;
   ui.sound("enter");
@@ -461,10 +478,11 @@ async function match(ui, game, room) {
     type: "button", "aria-label": announcement.join("　"),
     class: series?.shops.length === 3 && "is-final",
   }, [
-    el("img.vd-interior", { src: bgUrl(rival.bg), alt: "" }),
-    el("b", [el("img", { src: characterCrest(rival.id), alt: "" }), rival.shop]),
-    poster(players, { cpu: !room, side, splash: true }),
-    series ? matchScore(series) : el("strong", "一台勝負"),
+    ...players.map((p, i) => contender(p, i, side, !room)),
+    el("span.vd-strike"),
+    el("img.vd-vs", { src: "img/ui/versus/clash.svg", alt: "VS" }),
+    el("b.vd-location", [el("img", { src: characterCrest(rival.id), alt: "" }), rival.shop]),
+    series && matchScore(series),
   ]);
   ui.show(splash);
   await new Promise(resolve => {
