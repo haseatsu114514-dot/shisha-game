@@ -1,3 +1,4 @@
+import { runTournamentEve, recallTournamentEve } from "./tournament-eve.js";
 import { formatForChapter } from "../craft/tournament-format.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 // 第4章・ドバイ。プロローグ→自由行動→前夜→大会→勝ち側の本線までを、場面単位で保存する。
@@ -501,6 +502,7 @@ async function renderEve(owner) {
   if (!next) {
     // 必須場面の後、大会日へ進む前に、前夜の過ごし方を一度だけ確定する（#1895）。
     if (!state.flags._ch4_evening) { await renderEvening(owner); return; }
+    if (!await runTournamentEve() || !current(owner)) return;
     // 夜の会話も経験に含め、精算してから内省する。既読の前夜をLOADしてもXPは積み増さない。
     await presentNight({ evePlace: "dubai_waterside" });
     if (!current(owner)) return;
@@ -733,6 +735,7 @@ async function runTournament(owner) {
   // 入場カットインは一度だけ（制作の途中から再開したときは出さない）。
   if (!chapterFourProgress(state).match?.craft) {
     await playEntrance(4);
+    if (!current(owner) || !await recallTournamentEve()) return;
     if (!current(owner)) return;
   }
   const result = await runChapterFourCraft({ isCurrent: () => current(owner), menuButton: () => menuButton(owner) });

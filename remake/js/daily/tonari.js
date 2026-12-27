@@ -7,7 +7,6 @@ import { on } from "../core/bus.js";
 import { grantAward } from "../core/awards.js";
 import { readGalleryProgress } from "../core/gallery-progress.js";
 import { drawNamedGuest } from "./floor-guest-draw.js";
-import { staffFlavors, staffStock } from "../core/flavor-mastery.js";
 // tonari（バイト先）: 客として一服／シフトに入る（昼から夜まで店番＝フロア営業→シフト後にスミさん）。
 // シーシャ作りの練習は店の練習イベントで行う（#783）。chooseDrill は第1章の準備イベントで使う。
 import { el } from "../core/util.js";
@@ -32,11 +31,6 @@ import { tsumugiAtTonari } from "./tsumugi-schedule.js";
 import { bondAfterNext, markBondAfterRead, loadBondAfterScenes } from "../core/bond-after.js";
 
 const TONARI_BG = "res://assets/backgrounds/bg_tonari_inside.png";
-/** tonari に入ったときのサブメニュー。戻るなら null */
-// ch2-story-data.js の strawberryTrialReady と同じ条件。日常の共通画面へ第2章の台本データを読み込ませない。
-const strawberryTrialOpen = () => state.chapter === 2 && !!state.flags._ch2_read_remake_ch2_ageha_tasting
-  && !state.flags._ch2_strawberry_trial && !!DB.dialogues.ch2_strawberry_trial_intro?.lines?.length;
-
 // バイト（2026-11-25 オーナー「最近追加した接客ゲームを本編に組み込んで　バイトに出るとあれが始まる形にする　ちなみにあれは昼から始めて2コマ使う」
 // 「既存のバイトシステムは廃止」・TFL62・63）: シフトに入ると、昼から夜まで店番（フロア営業・tonari-floor-*.js）で、注文（気分に合うミックスを選ぶ）・
 // 炭の調整・ケア・会計を一人で回す。入れるのは昼だけで、昼と夜の2コマを使う（calendar.js）。日当は章ごとの基本給に売上歩合と手当が付く。
@@ -125,12 +119,10 @@ export function tonariMenu({ talks = [], customerOnly = false } = {}) {
     // 今日もう済ませた行動は押せない札にして理由を見せる（押すとメニューが閉じて地図へ戻っていた・#3555）。
     // 体力の消費は数字で見せない（ゲージでなんとなく把握するゲーム性・MAP04）。
     const today = state.visitedDay;
-    const makanaiDone = today.tonari_practice === state.day || today.tonari_strawberry === state.day;
     const DONE = {
       customer: today.tonari_customer === state.day ? "今日はもう客席で一服した" : null,
       // シフトは昼から夜まで（2コマ）。夜からは入れない（TFL62）
       baito: shiftBlock(),
-      strawberry: makanaiDone ? "今日はもうまかないで練習した" : null,
     };
     const opt = (title, desc, value, test) => {
       const done = DONE[value] || null;
@@ -152,9 +144,6 @@ export function tonariMenu({ talks = [], customerOnly = false } = {}) {
       choices: [
         opt(customerTitle, `${customerStory ? "【新しい話】" : ""}${!tsumugiPresent ? "客席でゆっくり一服する"
           : manager ? "客席でゆっくり。つむぎが接客をしている" : tsumugiKnown ? "客席でゆっくり。常連席にはつむぎがいる" : "客席でゆっくり。常連席にはいつもの子がいる"}`, "customer", "tonari-customer"),
-        // #2213 B04: 「まかないで練習」はシフト上がりのメニューへ移した（独立の行動にしない）
-        // #1650: 第2章の試煙会のあと、一度だけ。試供品の苺で熱を確かめ、スミさんに吸ってもらう
-        strawberryTrialOpen() ? opt("苺を試す（まかない）", "試煙会の苺で一台。熱だけ確かめる", "strawberry", "tonari-strawberry") : null,
         shiftCard,
         ...talks.map(({ id, label, hasNew, sub }) => opt(label, sub ?? `${hasNew?.(state) ? "【新しい話】" : ""}1行動。体力は使わない`, id, id)),
         // 第5章の斧投げは「ひよりと相席する」から（RMC04・daily/hiyori.js の playHiyoriChapterFiveStep）
@@ -317,7 +306,7 @@ async function afterShiftErrand(owner, signal) {
   return current();
 }
 
-/** シフト後: スミ会話（必須）のあと、授業か練習を一つ選ぶ。 */
+/** シフト後: スミ会話（必須）のあと、受けられる授業があれば一つ選べる。 */
 function afterShiftMenu(owner, signal) {
   const current = () => state === owner && !signal.aborted;
   if (!current()) return false;
@@ -337,7 +326,6 @@ function afterShiftMenu(owner, signal) {
       canStudyAttack() ? opt("蒸らしアタックの授業を受ける", "スミさんと蒸らしアタックを練習する", "attack", "after-attack") : null,
       ...availableSumiTraining().map(l => opt(`${l.name}を教わる`, l.text, `lesson:${l.scene}`,
         l.scene === COAL_LESSON ? "after-cube-coals" : `after-${l.scene}`)),
-      makanaiOpen() ? opt("まかないで練習", `空いた台で一台作る。今日の葉：${staffFlavors(state).map(id => `${DB.flavorById?.[id]?.short_name || id} ${staffStock(state, id)}g`).join("、")}。私物も使える`, "makanai", "after-makanai") : null,
     ].filter(Boolean);
     if (!choices.length) { resolve("none"); return; }
     const root = actionMenu({
@@ -349,40 +337,6 @@ function afterShiftMenu(owner, signal) {
   });
 }
 
-// 旧セーブの苺専用記録も、同じ日のまかないとして扱う。
-const makanaiOpen = () => state.visitedDay?.tonari_practice !== state.day && state.visitedDay?.tonari_strawberry !== state.day;
-
-/** #2213 B04: まかないの練習はシフトの中で選んだ日だけ。熟練度は旧・独立コマンドと同じ runner で育つ。
- * 行動枠・行動の体力・行動の学びはシフトの分だけで、旧・独立コマンドの分を重ねない。 */
-async function makanaiPractice(owner, signal) {
-  const current = () => state === owner && !signal.aborted;
-  if (!current()) return false;
-  owner.visitedDay.tonari_practice = owner.day;
-  const result = await play("remake_staff_practice", { bg: TONARI_BG, signal });
-  if (!current() || result?.cancelled) return false;
-  const { runFullPractice } = await import("../craft/practice.js");
-  if (!current()) return false;
-  // LOAD で作業台が外れたとき、操作待ちの工程が残ってもシフトの待機は解く。
-  let abort;
-  const interrupted = new Promise((resolve) => {
-    abort = () => resolve(false);
-    signal.addEventListener("abort", abort, { once: true });
-  });
-  let cs;
-  try {
-    cs = await Promise.race([interrupted, runFullPractice({ kind: "self", staffPractice: true, isCurrent: current })]);
-  }
-  catch (error) {
-    if (!current() && error?.name === "AbortError") return false;
-    throw error;
-  } finally {
-    signal.removeEventListener("abort", abort);
-  }
-  if (!current()) return false;
-  if (cs?.masteryGained) toast("使ったフレーバーの熟練度が育った。持ち物で確認できる", { kind: "good" });
-  return true;
-}
-
 async function afterShift(owner, signal) {
   const current = () => state === owner && !signal.aborted;
   if (!await afterShiftSumiTalk(owner, signal) || !current()) return false;
@@ -391,8 +345,7 @@ async function afterShift(owner, signal) {
   const pickAfter = await afterShiftMenu(owner, signal);
   if (!pickAfter || !current()) return false;
   let result;
-  if (pickAfter === "makanai") result = await makanaiPractice(owner, signal);
-  else if (pickAfter === "attack") result = await studyAttack({ signal });
+  if (pickAfter === "attack") result = await studyAttack({ signal });
   else if (pickAfter.startsWith("lesson:")) result = await studySumiTraining(pickAfter.slice(7), { signal });
   return current() && result !== false;
 }

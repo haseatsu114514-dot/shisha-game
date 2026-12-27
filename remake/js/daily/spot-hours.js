@@ -8,7 +8,7 @@ const slotsFor = spot => spot.openSlots || null;
 export const MOSQUE_VISITING_HOURS = Object.freeze({
   openSlots: Object.freeze([0]),
   closedWeekSlots: Object.freeze({ 5: Object.freeze([0]) }),
-  closedWhy: "金曜午前は見学できません",
+  closedWhy: "金曜は昼の見学ができません",
 });
 
 export function openingStatus(spot, save) {

@@ -132,7 +132,7 @@ function tip(g, heat, legal, index, r, hints, target, options) {
   const blocked = second && blocksEcho(CARDS[other.plays[0].id], me.recipe);
   if (index === null) {
     const reach = adjustLimit(g);
-    let copy = reach === 2 ? "スミさんの炭火で熱を2段まで調整できます" : "札の左上が適温。熱は一段ずつ調整できます";
+    let copy = reach === 2 ? "スミさんの炭火で熱を2段まで調整できます" : "札の左上が適温。出す前に熱を上下1段まで調整できます";
     const opening = options.find(o => o.opening);
     if (!any) {
       const extra = legal.some(t => Math.abs(t-me.heat)>reach);
@@ -189,7 +189,7 @@ function spread(g, heat, legal, index) {
 
 // 4手が出そろってから、相手が実際に起きた駆け引きに反応する。
 const replies = {
-  hajime: { both:"お互い、相手の熱を読んでたんだね。", read:"こっちの熱、読まれてたかあ。", echo:"よし、同じ熱で仕上がった！", sealed:"うわ、先に技を出されたか。", seal:"先に技を出しておいてよかった。", ahead:"よし、この一台は自信があったんだ。", behind:"その仕上げ、僕も試してみたいな。", tie:"この組はぴったり同点だね。" },
+  hajime: { both:"お互い、相手の熱を読んでたんだね。", read:"こっちの熱、読まれてたかあ。", echo:"よし、同じ熱で仕上がった！", sealed:"うわ、先に技を出されたか。", seal:"先に技を出しておいてよかった。", ahead:"よし、この一台は自信があったんだ。", behind:"その仕上げ、俺も試してみたいな。", tie:"この組はぴったり同点だね。" },
   minto: { both:"ふたりとも追熱！ 気が合うね♪", read:"あっ、みんとの熱に合わせてきた！", echo:"その熱、いただきまーす♪", sealed:"あーっ、追熱を封じたな〜？", seal:"追熱はおあずけでーす♪", ahead:"この一台はみんとの勝ちっ♪", behind:"くやし〜！ いい一台だね。", tie:"この組は同点！ いい勝負じゃん♪" },
   adam: { both:"互いの熱を読み切ったな。", read:"俺の熱を読んだか。見事だ。", echo:"お前の熱、いただいたぞ。", sealed:"俺の追熱を封じるとはな。", seal:"そう簡単に追わせんぞ。", ahead:"この一台は俺のものだ。", behind:"やるな。その一台、覚えておこう。", tie:"この一台は互角か。" },
   naru: { both:"どっちも読み通りってわけか。", read:"俺の初手、見てたんだな。", echo:"その熱に来ると思ったよ。", sealed:"先に技か。うまく封じたな。", seal:"先に技を出して正解だったな。", ahead:"この一台は計算通りだ。", behind:"なるほど、そう仕上げるのか。", tie:"この組は同点か。いい勝負だな。" },

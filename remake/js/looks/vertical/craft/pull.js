@@ -124,16 +124,19 @@ export const pullView = {
       return el("div.vtc-pull-pose." + pose, [image, portraitHose(image, pose, skin)]);
     }
     const pic = el("div.vtc-pull-art", [el("div.vtc-pull-sky", { "aria-hidden": "true" })]);
+    // VSでは背後の目盛りを固定し、人物とホースと煙をひとまとめに呼吸させる。
+    const actor = versus ? el("div.vs-pull-actor") : pic;
+    if (versus) pic.append(actor);
     let unmountMouthpiece;
     if (cs?.craftPortrait) {
-      pic.append(el("div.vd-pull-player", [cs.craftPortrait.cloneNode(false)]));
+      actor.append(cs.makerPoses?.pull() ?? el("div.vd-pull-player", [cs.craftPortrait.cloneNode(false)]));
     } else {
-      pic.append(portrait("hold", "craft-pull-hajime"), portrait("rest", "craft-pull-hajime-exhale"));
+      actor.append(portrait("hold", "craft-pull-hajime"), portrait("rest", "craft-pull-hajime-exhale"));
       unmountMouthpiece = mountMouthpiece(pic, equippedSkin(state, "mouthpiece"), equippedHandleSkin(state));
     }
     const smoke = el("div.vtc-pull-smoke");
-    pic.append(smoke);
-    if (cs?.craftPortrait) cs.duelTools?.decorate(pic.querySelector(".vd-pull-player"), "pull");
+    actor.append(smoke);
+    if (cs?.makerPoses) Object.assign(smoke.style, cs.makerPoses.mouth);
     const bands = el("div.vtc-pull-bands", { html: meterHtml(undefined, false) });
     bands.firstElementChild?.setAttribute("viewBox", DIAL_BOX);
     const pointer = el("div.vtc-pull-pointer", { "aria-hidden": "true", html: DIAL_HAND });

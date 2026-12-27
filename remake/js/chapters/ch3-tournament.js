@@ -1,3 +1,4 @@
+import { recallTournamentEve } from "./tournament-eve.js";
 import { playEntrance } from "./tournament-entrance.js";
 import { defeatFade } from "../core/transitions.js";
 import { sceneMoment } from "../core/scene-motions.js";
@@ -482,6 +483,7 @@ async function drive(owner) {
       playBgm("bgm_tournament_edm");
       await playEntrance(3);
       if (!live(owner)) return;
+      if (!await recallTournamentEve() || !live(owner)) return;
       checkpoint("ready");
     } else if (p.stage === "ready") { renderReady(owner); return; }
     else if (p.stage === "craft") {

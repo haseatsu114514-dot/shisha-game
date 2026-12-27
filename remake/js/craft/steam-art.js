@@ -12,7 +12,8 @@ const MIND_WORLD = {
   shaken: { halo: "#ef879533", rings: ringStyles([239, 135, 149]) },
 };
 
-export const HEART_ART = '<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 24C9 20 2.5 15.5 2.5 9.5a6 6 0 0 1 11.5-2 6 6 0 0 1 11.5 2C25.5 15.5 19 20 14 24Z" fill="currentColor" stroke="#eefaff" stroke-width="1.6"/></svg>';
+const HEART_PATH = "M14 24C9 20 2.5 15.5 2.5 9.5a6 6 0 0 1 11.5-2 6 6 0 0 1 11.5 2C25.5 15.5 19 20 14 24Z";
+export const HEART_ART = `<svg viewBox="0 0 28 28" aria-hidden="true"><path d="${HEART_PATH}" fill="currentColor" stroke="#eefaff" stroke-width="1.6"/></svg>`;
 export const BULLET_ART = {
   crystal: '<svg viewBox="0 0 24 24"><path d="m12 1 9 10-9 12L3 11Z" fill="#bb83d9" stroke="#fff2ff" stroke-width="1.2"/><path d="m12 3 2 8-2 9-4-9Z" fill="#fbe7ff"/><path d="M4 11h16" fill="none" stroke="#e5b7f4"/></svg>',
   coal: '<svg viewBox="0 0 24 24"><path d="m12 1 10 7-2 12-11 3L1 13 4 4Z" fill="#53222c" stroke="#ffbe78" stroke-width="1.2"/><path d="m4 4 8 4 10 0-7 7 5 5M12 8l-3 15M1 13l8 2 6 0" fill="none" stroke="#ff915b" stroke-width="1.4"/><path d="m6 6 5 3-2 4-4-1Z" fill="#ffbf73" fill-opacity=".75"/></svg>',
@@ -22,6 +23,9 @@ export const BULLET_ART = {
 
 export function waveColors(stage) {
   return ({
+    naru: ["#18baff", "#ff882f"], ageha: ["#ac80ff", "#62f5ed"],
+    adam: ["#7278ff", "#ffb436"], minto: ["#00deb1", "#91caff"],
+    dr_charcoal: ["#ff9618", "#00e5cc"],
     local: ["#18baff", "#ff882f"], prefectural: ["#ff386c", "#9ce839"],
     national: ["#605bff", "#ff39a9"], world: ["#ff9618", "#00e5cc"], exhibition: ["#a545ff", "#22d6ff"],
   })[stage] ?? ["#be99ff", "#ffbe7e"];
@@ -102,6 +106,22 @@ function drawDial(ctx, x, y, charge, direction, color) {
 
 function drawEmitters(ctx, wave, width, height, time, reduced, color) {
   const points = wave.emitters ??= waveEmitters(wave, width, height);
+  if (wave.showGap && !wave.launched) {
+    // 予告中だけ、入口の両端に内向きの印。弾と間違えないよう線で描く。
+    const y = wave.side === "bottom" ? height - 32 : 32;
+    ctx.save();
+    ctx.strokeStyle = "#bffaff";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (const sign of [-1, 1]) {
+      const x = wave.openingX + sign * wave.halfGap;
+      ctx.moveTo(x + sign * 12, y - 10);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x + sign * 12, y + 10);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
   const beam = wave.line === "laser";
   if (wave.radius || wave.side === "point") {
     const charge = reduced ? .5 : clamp(1 - (wave.due - time) / .9, 0, 1);
@@ -172,6 +192,34 @@ function trailImage(scale, color) {
   return image;
 }
 
+// VS のかすりだけ、60ms おきの実際の位置に心の外形を残す。白い芯は本体だけ。
+function drawGrazeTrail(ctx, history, heart, color, fade) {
+  const head = history[0];
+  let index = 1, lastX = head.x, lastY = head.y;
+  for (let i = 1; i <= 3; i++) {
+    const at = head.time - i * .06;
+    while (index < history.length && history[index].time > at) index++;
+    const a = history[index], b = history[index - 1];
+    if (!a || a.time === -Infinity || b.time - a.time > .15) break;
+    const t = (at - a.time) / (b.time - a.time);
+    const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
+    if (Math.hypot(x - lastX, y - lastY) < 6) continue;
+    lastX = x; lastY = y;
+    ctx.save();
+    ctx.translate(x, y);
+    const size = 1.22 - i * .15;
+    ctx.scale(size, size);
+    ctx.translate(-14, -14);
+    ctx.globalAlpha = fade * (.62 - i * .15);
+    ctx.fillStyle = color;
+    ctx.fill(heart);
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 1.4;
+    ctx.stroke(heart);
+    ctx.restore();
+  }
+}
+
 export function buildSteamWorld(width, height, initialLevel = "steady", stage, craftPortrait) {
   const canvas = el("canvas.dodge-world", { "aria-hidden": "true", dataset: { test: "steam-world" } });
   const scale = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -188,12 +236,14 @@ export function buildSteamWorld(width, height, initialLevel = "steady", stage, c
     style: { "--mist": `url("${smokeUrl(key)}")` }, "aria-hidden": "true",
   }));
   const painting = el("div.dodge-world-art", { style: { backgroundImage: `url("${makingUrl("steam_mind_world.png")}")` }, dataset: { test: "steam-world-art" } });
-  // 弾幕の間、目を閉じたはじめが背景にうっすら浮かぶ（オーナー指定の見せ方）。
+  // 弾幕の間、目を閉じた作り手が背景にうっすら浮かぶ。
   const hajimeBg = el("div.dodge-hajime-bg", { "aria-hidden": "true", dataset: { test: "steam-hajime-bg" }, style: { willChange: "opacity" } },
-    [craftPortrait ? el("div.vd-steam-player", [craftPortrait.cloneNode(false)]) :
+    [craftPortrait ? el("div.vd-steam-player", [craftPortrait]) :
       el("img", { src: makingUrl("hajime_steam_wait.png"), alt: "", draggable: false })]);
   const root = el("div.dodge-world-layers", { "aria-hidden": "true" }, [painting, hajimeBg, sky, canvas, ...mist]);
   const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  const heartHistory = Array.from({ length: 7 }, () => ({ time: -Infinity, x: 0, y: 0 }));
+  let trailHeart, grazeStar;
   // 専用の固定シード。背景の粒で、弾や気候のMath.randomの順序を変えない。
   let seed = 314159;
   const random = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
@@ -245,6 +295,12 @@ export function buildSteamWorld(width, height, initialLevel = "steady", stage, c
     // 直前のフレームは一度だけ消す。芯はDOMで動かし、速度に応じた尾を奥に描く。
     if (hasContent) ctx.clearRect(0, 0, width, height);
     hasContent = !!(hasWarning || hasGraze || bursts.length);
+    const canTrail = !reduced && !lightEffects && typeof Path2D !== "undefined";
+    if (canTrail) {
+      const sample = heartHistory.pop();
+      sample.time = time; sample.x = hx; sample.y = hy;
+      heartHistory.unshift(sample);
+    }
     if (bullets?.length) {
       const maxX = width + 30, maxY = height + 30;
       for (let i = 0; i < bullets.length; i++) {
@@ -274,10 +330,15 @@ export function buildSteamWorld(width, height, initialLevel = "steady", stage, c
     if (hasGraze) {
       const progress = (time - graze.time) / .3;
       const radius = 16 + (reduced ? 0 : progress * 11);
-      const { angle } = graze;
+      const { angle, chain } = graze;
+      const color = chain >= 2 ? "#ffcf64" : "#7bf5ff";
+      if (chain && canTrail) {
+        trailHeart ??= new Path2D(HEART_PATH);
+        drawGrazeTrail(ctx, heartHistory, trailHeart, color, 1 - progress);
+      }
       ctx.save();
       ctx.globalAlpha = reduced ? .8 : 1 - progress;
-      ctx.strokeStyle = "#a5fff2"; ctx.lineWidth = 2;
+      ctx.strokeStyle = chain ? color : "#a5fff2"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(hx, hy, radius, angle - .83, angle + .83); ctx.stroke();
       ctx.fillStyle = "#f2fffa";
       for (let i = -1; i <= 1; i++) {
@@ -285,6 +346,13 @@ export function buildSteamWorld(width, height, initialLevel = "steady", stage, c
         ctx.beginPath();
         ctx.arc(hx + Math.cos(direction) * distance, hy + Math.sin(direction) * distance, i === 0 ? 2 : 1.2, 0, TAU);
         ctx.fill();
+      }
+      if (chain && canTrail) {
+        grazeStar ??= new Path2D("M0 -10Q1 -1 8 0Q1 1 0 10Q-1 1 -8 0Q-1 -1 0 -10Z");
+        ctx.translate(hx + Math.cos(angle) * (radius + 8), hy + Math.sin(angle) * (radius + 8));
+        ctx.lineJoin = "round";
+        ctx.stroke(grazeStar);
+        ctx.fill(grazeStar);
       }
       ctx.restore();
     }

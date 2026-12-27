@@ -287,7 +287,7 @@ export function runIchidai({ host, signal, seed, config, settings = { assist: tr
         target.caller != null ? "相手が勝負宣言！ 一票の点が倍になります" :
         best ? "「" + CARDS[best.id].name + "」なら熱" + best.heat + "で" + best.points + "点" :
         game.round === 1 && canCall(game) ? "勝負宣言で一票の点が倍に。使えるのは一度だけ" :
-        me.bonus ? "前の一口から ＋" + me.bonus + "点" : me.doubles ? "1〜2枚を選んで「出す」で確定。長押しで拡大" : "選んだ1枚を出すか、交換できます";
+        me.bonus ? "前の一口から ＋" + me.bonus + "点" : me.doubles ? "1〜2枚を選んで「出す」で確定。長押しで拡大" : "1枚選んで出そう。交換は残り回数があるときだけ。";
       const gap = target.heat - me.heat;
       box.replaceChildren(
         el("b", [gap ? "熱を" + Math.abs(gap) + (gap > 0 ? "上げる" : "下げる") : "熱を保つ",

@@ -29,7 +29,7 @@ body:has(.astra-result) #viewport { visibility:hidden; }
   position:relative; flex:1; overflow:hidden;
   background:linear-gradient(#13132073,#100e1ded),url("../img/backgrounds/bg_tonari_inside_night.webp") center/cover;
 }
-.ar-finish>img { position:absolute; width:min(42em,108cqw); right:-21%; top:max(-19cqw,-10cqh); }
+.ar-finish>img { position:absolute; width:min(42em,108cqw); right:-27%; top:-4cqw; }
 .ar-finish>div {
   position:absolute; inset:5% auto 6% 5%; width:53%; display:flex; flex-direction:column;
   align-items:center; justify-content:center; text-align:center;

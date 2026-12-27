@@ -307,7 +307,7 @@ export function openBench(cs, { steps = [], entryStep = steps[0]?.[0] || "setup"
     root.craftRank = bench.rankHud.state;
     const query = globalThis.location?.search;
     if (!cs.preview) {
-      b.music = music ?? createRankMusic();
+      b.music = music ?? createRankMusic(cs.rankModel?.musicBand);
       b.releaseMusic = releaseMusic ?? mountCraftMusic(b.music);
     }
     b.rankCue = createCraftRankCue(query && new URLSearchParams(query).get("rankVoice"));
@@ -410,6 +410,10 @@ export async function waitBenchReady(cs, step = null, options = {}) {
   await waitForBenchAssets(b, Promise.all([b.ready, assets]), assets);
   prefetchAfter(b, step);
 }
+export function craftBeatDelay(cs) {
+  return bench?.cs === cs ? bench.music?.beatDelay?.() ?? null : null;
+}
+
 export function benchRoot(cs) {
   return bench?.cs === cs && bench.root.isConnected && !bench.root.classList.contains("done") ? bench.root : null;
 }

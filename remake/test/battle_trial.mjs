@@ -696,7 +696,7 @@ for (const routeVersion of [1, 3]) {
       assert(entries.every(e => e.portrait.endsWith(`/shadow/${e.id}.webp`)));
       // 札の好みは投票に使う好みと同じ。隠しステータスの好物は、どこにも出さない。
       for (const [j, { preference }] of entries.entries()) {
-        const [, label, liking] = preference.match(/^(フルーティ|スイート|刺激系|リラックス)(大好き|好き)$/);
+        const [, label, liking] = preference.match(/^(フルーティ|スイート|刺激|リラックス)(大好き|好き)$/);
         const taste = Object.keys(GENRES).find(id => GENRES[id].label === label);
         assert.equal(rival.judges[j].taste[taste], liking);
       }

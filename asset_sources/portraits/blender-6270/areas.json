@@ -1,0 +1,5872 @@
+{
+  "tsumugi/baito_bow": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        389.5,
+        487.5
+      ],
+      "eyeR": [
+        445.5,
+        477.0
+      ],
+      "browL": [
+        377.0,
+        461.0
+      ],
+      "browR": [
+        441.0,
+        450.0
+      ],
+      "mouth": [
+        424.0,
+        506.5
+      ]
+    }
+  },
+  "tsumugi/baito_evil": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        402.0,
+        435.0
+      ],
+      "eyeR": [
+        470.5,
+        429.5
+      ],
+      "browL": [
+        395.5,
+        405.0
+      ],
+      "browR": [
+        464.0,
+        398.0
+      ],
+      "mouth": [
+        440.0,
+        463.0
+      ]
+    }
+  },
+  "tsumugi/baito_mouthsmile": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        401.5,
+        432.5
+      ],
+      "eyeR": [
+        471.0,
+        426.0
+      ],
+      "browL": [
+        395.5,
+        403.0
+      ],
+      "browR": [
+        464.0,
+        395.5
+      ],
+      "mouth": [
+        440.5,
+        461.0
+      ]
+    }
+  },
+  "tsumugi/baito_normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        401.5,
+        432.5
+      ],
+      "eyeR": [
+        471.0,
+        426.0
+      ],
+      "browL": [
+        395.5,
+        402.0
+      ],
+      "browR": [
+        464.0,
+        395.0
+      ],
+      "mouth": [
+        440.0,
+        462.0
+      ]
+    }
+  },
+  "tsumugi/baito_sad": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        402.5,
+        443.0
+      ],
+      "eyeR": [
+        469.5,
+        435.5
+      ],
+      "browL": [
+        397.0,
+        414.5
+      ],
+      "browR": [
+        463.5,
+        406.5
+      ],
+      "mouth": [
+        440.5,
+        468.0
+      ]
+    }
+  },
+  "tsumugi/baito_serious": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        401.5,
+        431.5
+      ],
+      "eyeR": [
+        472.0,
+        426.0
+      ],
+      "browL": [
+        395.5,
+        403.5
+      ],
+      "browR": [
+        464.0,
+        400.0
+      ],
+      "mouth": [
+        440.0,
+        461.0
+      ]
+    }
+  },
+  "tsumugi/baito_smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        401.5,
+        435.0
+      ],
+      "eyeR": [
+        470.5,
+        429.0
+      ],
+      "browL": [
+        395.5,
+        405.0
+      ],
+      "browR": [
+        464.0,
+        397.5
+      ],
+      "mouth": [
+        440.0,
+        463.5
+      ]
+    }
+  },
+  "tsumugi/baito_surprise": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        402.5,
+        434.0
+      ],
+      "eyeR": [
+        471.0,
+        428.0
+      ],
+      "browL": [
+        396.5,
+        403.0
+      ],
+      "browR": [
+        464.0,
+        394.5
+      ],
+      "mouth": [
+        440.0,
+        465.0
+      ]
+    }
+  },
+  "tsumugi/baito_yandere": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        402.0,
+        434.0
+      ],
+      "eyeR": [
+        470.5,
+        428.0
+      ],
+      "browL": [
+        396.0,
+        401.0
+      ],
+      "browR": [
+        464.0,
+        395.0
+      ],
+      "mouth": [
+        440.5,
+        460.5
+      ]
+    }
+  },
+  "tsumugi/swim_normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        399.5,
+        427.0
+      ],
+      "eyeR": [
+        460.0,
+        417.0
+      ],
+      "browL": [
+        393.5,
+        399.5
+      ],
+      "browR": [
+        451.0,
+        390.5
+      ],
+      "mouth": [
+        435.5,
+        450.5
+      ]
+    }
+  },
+  "tsumugi/swim_smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        399.5,
+        428.0
+      ],
+      "eyeR": [
+        460.0,
+        418.0
+      ],
+      "browL": [
+        393.5,
+        400.5
+      ],
+      "browR": [
+        451.0,
+        391.5
+      ],
+      "mouth": [
+        435.5,
+        450.5
+      ]
+    }
+  },
+  "ageha/swim_normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        448.5,
+        341.0
+      ],
+      "eyeR": [
+        507.5,
+        327.5
+      ],
+      "browL": [
+        442.5,
+        319.0
+      ],
+      "browR": [
+        493.0,
+        302.0
+      ],
+      "mouth": [
+        487.0,
+        366.5
+      ]
+    }
+  },
+  "ageha/swim_smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        452.5,
+        343.5
+      ],
+      "eyeR": [
+        505.5,
+        329.0
+      ],
+      "browL": [
+        442.5,
+        319.0
+      ],
+      "browR": [
+        493.0,
+        302.0
+      ],
+      "mouth": [
+        486.5,
+        366.5
+      ]
+    }
+  },
+  "ageha/swim_surprise": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        449.0,
+        341.0
+      ],
+      "eyeR": [
+        507.5,
+        326.5
+      ],
+      "browL": [
+        442.5,
+        319.0
+      ],
+      "browR": [
+        493.0,
+        302.0
+      ],
+      "mouth": [
+        487.5,
+        371.5
+      ]
+    }
+  },
+  "adam/swim_normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        403.0,
+        170.5
+      ],
+      "eyeR": [
+        454.5,
+        169.0
+      ],
+      "browL": [
+        402.5,
+        162.5
+      ],
+      "browR": [
+        452.0,
+        159.0
+      ],
+      "mouth": [
+        430.0,
+        209.5
+      ]
+    }
+  },
+  "adam/swim_serious": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        404.0,
+        171.0
+      ],
+      "eyeR": [
+        454.5,
+        169.0
+      ],
+      "browL": [
+        403.5,
+        163.0
+      ],
+      "browR": [
+        450.5,
+        161.0
+      ],
+      "mouth": [
+        430.0,
+        209.5
+      ]
+    }
+  },
+  "adam/swim_smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        403.5,
+        171.0
+      ],
+      "eyeR": [
+        454.5,
+        169.0
+      ],
+      "browL": [
+        402.5,
+        162.0
+      ],
+      "browR": [
+        451.5,
+        159.0
+      ],
+      "mouth": [
+        432.5,
+        206.0
+      ]
+    }
+  },
+  "adam/swim_surprise": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        403.0,
+        170.5
+      ],
+      "eyeR": [
+        454.0,
+        168.5
+      ],
+      "browL": [
+        402.5,
+        154.0
+      ],
+      "browR": [
+        453.0,
+        151.0
+      ],
+      "mouth": [
+        430.0,
+        208.0
+      ]
+    }
+  },
+  "hiyori/swim_normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        476.5,
+        284.0
+      ],
+      "eyeR": [
+        524.5,
+        266.5
+      ],
+      "browL": [
+        470.0,
+        269.0
+      ],
+      "browR": [
+        510.0,
+        253.5
+      ],
+      "mouth": [
+        514.0,
+        301.5
+      ]
+    }
+  },
+  "hiyori/swim_sad": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        476.5,
+        284.0
+      ],
+      "eyeR": [
+        526.5,
+        271.5
+      ],
+      "browL": [
+        470.0,
+        269.0
+      ],
+      "browR": [
+        516.0,
+        259.5
+      ],
+      "mouth": [
+        514.0,
+        306.0
+      ]
+    }
+  },
+  "hiyori/swim_serious": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        476.5,
+        284.0
+      ],
+      "eyeR": [
+        526.5,
+        266.0
+      ],
+      "browL": [
+        470.0,
+        269.0
+      ],
+      "browR": [
+        519.5,
+        258.5
+      ],
+      "mouth": [
+        514.0,
+        303.5
+      ]
+    }
+  },
+  "hiyori/swim_smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        476.5,
+        284.0
+      ],
+      "eyeR": [
+        527.0,
+        265.5
+      ],
+      "browL": [
+        470.0,
+        269.0
+      ],
+      "browR": [
+        510.0,
+        253.5
+      ],
+      "mouth": [
+        514.0,
+        299.5
+      ]
+    }
+  },
+  "hiyori/swim_surprise": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        476.5,
+        284.0
+      ],
+      "eyeR": [
+        526.0,
+        264.5
+      ],
+      "browL": [
+        470.0,
+        269.0
+      ],
+      "mouth": [
+        512.5,
+        305.0
+      ]
+    }
+  },
+  "khalil/normal": {
+    "colors": [
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        388.0,
+        171.0
+      ],
+      "eyeR": [
+        431.0,
+        163.0
+      ],
+      "browL": [
+        383.0,
+        163.0
+      ],
+      "browR": [
+        427.0,
+        153.0
+      ],
+      "mouth": [
+        417.0,
+        209.0
+      ]
+    }
+  },
+  "khalil/smile": {
+    "colors": [
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        388.0,
+        171.0
+      ],
+      "eyeR": [
+        431.0,
+        163.0
+      ],
+      "browL": [
+        383.0,
+        161.0
+      ],
+      "browR": [
+        428.0,
+        152.0
+      ],
+      "mouth": [
+        418.0,
+        206.0
+      ]
+    }
+  },
+  "mashiro/normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        403,
+        202
+      ],
+      "eyeR": [
+        480,
+        198
+      ],
+      "browL": [
+        401,
+        168
+      ],
+      "browR": [
+        478,
+        166
+      ],
+      "mouth": [
+        446,
+        240
+      ]
+    }
+  },
+  "mashiro/sad": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        403,
+        217
+      ],
+      "eyeR": [
+        482,
+        211
+      ],
+      "browL": [
+        398,
+        181
+      ],
+      "browR": [
+        480,
+        173
+      ],
+      "mouth": [
+        448,
+        250
+      ]
+    }
+  },
+  "mashiro/serious": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        403,
+        208
+      ],
+      "eyeR": [
+        482,
+        206
+      ],
+      "browL": [
+        410,
+        188
+      ],
+      "browR": [
+        470,
+        186
+      ],
+      "mouth": [
+        448,
+        248
+      ]
+    }
+  },
+  "mashiro/sleep": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        400,
+        234
+      ],
+      "eyeR": [
+        470,
+        205
+      ],
+      "browL": [
+        385,
+        191
+      ],
+      "browR": [
+        460,
+        165
+      ],
+      "mouth": [
+        449,
+        250
+      ]
+    }
+  },
+  "mashiro/smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        404,
+        204
+      ],
+      "eyeR": [
+        482,
+        198
+      ],
+      "browL": [
+        399,
+        168
+      ],
+      "browR": [
+        480,
+        162
+      ],
+      "mouth": [
+        448,
+        238
+      ]
+    }
+  },
+  "mashiro/surprise": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        403,
+        197
+      ],
+      "eyeR": [
+        482,
+        192
+      ],
+      "browL": [
+        402,
+        162
+      ],
+      "browR": [
+        477,
+        158
+      ],
+      "mouth": [
+        446,
+        240
+      ]
+    }
+  },
+  "mashiro/yawn": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        387,
+        210
+      ],
+      "eyeR": [
+        461,
+        200
+      ],
+      "browL": [
+        381,
+        170
+      ],
+      "browR": [
+        456,
+        160
+      ],
+      "mouth": [
+        430,
+        240
+      ]
+    }
+  },
+  "mashiro/swim_normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        406,
+        197
+      ],
+      "eyeR": [
+        482,
+        192
+      ],
+      "browL": [
+        404,
+        164
+      ],
+      "browR": [
+        480,
+        161
+      ],
+      "mouth": [
+        448,
+        234
+      ]
+    }
+  },
+  "mashiro/swim_sleep": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        408,
+        200
+      ],
+      "eyeR": [
+        482,
+        194
+      ],
+      "browL": [
+        404,
+        164
+      ],
+      "browR": [
+        480,
+        161
+      ],
+      "mouth": [
+        448,
+        235
+      ]
+    }
+  },
+  "mashiro/swim_smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        406,
+        196
+      ],
+      "eyeR": [
+        482,
+        191
+      ],
+      "browL": [
+        404,
+        164
+      ],
+      "browR": [
+        480,
+        161
+      ],
+      "mouth": [
+        448,
+        232
+      ]
+    }
+  },
+  "mashiro/swim_yawn": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        406,
+        198
+      ],
+      "eyeR": [
+        482,
+        192
+      ],
+      "browL": [
+        404,
+        164
+      ],
+      "browR": [
+        480,
+        161
+      ],
+      "mouth": [
+        448,
+        236
+      ]
+    }
+  },
+  "minto/swim_normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        389.0,
+        199.0
+      ],
+      "eyeR": [
+        447.5,
+        185.0
+      ],
+      "browL": [
+        383.5,
+        179.5
+      ],
+      "browR": [
+        438.0,
+        164.5
+      ],
+      "mouth": [
+        428.0,
+        223.5
+      ]
+    }
+  },
+  "minto/swim_smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        389.0,
+        199.0
+      ],
+      "eyeR": [
+        447.5,
+        185.0
+      ],
+      "browL": [
+        383.5,
+        179.5
+      ],
+      "browR": [
+        438.0,
+        164.5
+      ],
+      "mouth": [
+        428.5,
+        226.5
+      ]
+    }
+  },
+  "minto/swim_surprise": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        389.0,
+        199.0
+      ],
+      "eyeR": [
+        447.5,
+        185.0
+      ],
+      "browL": [
+        383.5,
+        179.5
+      ],
+      "browR": [
+        438.0,
+        164.5
+      ],
+      "mouth": [
+        425.5,
+        230.5
+      ]
+    }
+  },
+  "minto/swim_wink": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        389.0,
+        199.0
+      ],
+      "eyeR": [
+        447.0,
+        188.0
+      ],
+      "browL": [
+        383.5,
+        179.5
+      ],
+      "browR": [
+        438.0,
+        164.5
+      ],
+      "mouth": [
+        429.0,
+        226.5
+      ]
+    }
+  },
+  "naru/swim_normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        404.5,
+        173.0
+      ],
+      "eyeR": [
+        451.5,
+        162.0
+      ],
+      "browL": [
+        400.5,
+        162.5
+      ],
+      "browR": [
+        444.0,
+        154.5
+      ],
+      "mouth": [
+        438.0,
+        199.5
+      ]
+    }
+  },
+  "naru/swim_smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        404.5,
+        173.0
+      ],
+      "eyeR": [
+        451.5,
+        162.0
+      ],
+      "browL": [
+        400.5,
+        162.5
+      ],
+      "browR": [
+        444.0,
+        154.5
+      ],
+      "mouth": [
+        439.5,
+        197.0
+      ]
+    }
+  },
+  "naru/swim_surprise": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        405.5,
+        171.5
+      ],
+      "eyeR": [
+        453.5,
+        163.0
+      ],
+      "browR": [
+        447.5,
+        147.5
+      ],
+      "mouth": [
+        433.5,
+        200.5
+      ]
+    }
+  },
+  "sai/normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        466.0,
+        154.0
+      ],
+      "eyeR": [
+        511.0,
+        166.0
+      ],
+      "browL": [
+        471.0,
+        142.0
+      ],
+      "browR": [
+        515.0,
+        154.0
+      ],
+      "mouth": [
+        479.0,
+        193.0
+      ]
+    }
+  },
+  "sai/serious": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        465.0,
+        157.0
+      ],
+      "eyeR": [
+        509.0,
+        164.0
+      ],
+      "browL": [
+        472.0,
+        144.0
+      ],
+      "browR": [
+        513.0,
+        151.0
+      ],
+      "mouth": [
+        481.0,
+        197.0
+      ]
+    }
+  },
+  "sai/smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        465.0,
+        155.0
+      ],
+      "eyeR": [
+        510.0,
+        164.0
+      ],
+      "browL": [
+        471.0,
+        142.0
+      ],
+      "browR": [
+        514.0,
+        151.0
+      ],
+      "mouth": [
+        481.0,
+        195.0
+      ]
+    }
+  },
+  "sai/surprise": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        465.0,
+        157.0
+      ],
+      "eyeR": [
+        510.0,
+        164.0
+      ],
+      "browL": [
+        469.0,
+        142.0
+      ],
+      "browR": [
+        513.0,
+        149.0
+      ],
+      "mouth": [
+        482.0,
+        198.0
+      ]
+    }
+  },
+  "sai/thinking": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        466.0,
+        159.0
+      ],
+      "eyeR": [
+        510.0,
+        166.0
+      ],
+      "browL": [
+        474.0,
+        150.0
+      ],
+      "browR": [
+        512.0,
+        157.0
+      ],
+      "mouth": [
+        481.0,
+        198.0
+      ]
+    }
+  },
+  "ayatori/nervous": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        392,
+        207
+      ],
+      "eyeR": [
+        449,
+        190
+      ],
+      "browL": [
+        390,
+        189
+      ],
+      "browR": [
+        438,
+        176
+      ],
+      "mouth": [
+        434,
+        229
+      ]
+    }
+  },
+  "ayatori/normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        392,
+        206
+      ],
+      "eyeR": [
+        449,
+        188
+      ],
+      "browL": [
+        390,
+        186
+      ],
+      "browR": [
+        438,
+        172
+      ],
+      "mouth": [
+        434,
+        228
+      ]
+    }
+  },
+  "ayatori/sad": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        392,
+        216
+      ],
+      "eyeR": [
+        449,
+        201
+      ],
+      "browL": [
+        390,
+        200
+      ],
+      "browR": [
+        437,
+        187
+      ],
+      "mouth": [
+        432,
+        242
+      ]
+    }
+  },
+  "ayatori/serious": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        394,
+        208
+      ],
+      "eyeR": [
+        450,
+        195
+      ],
+      "browL": [
+        392,
+        195
+      ],
+      "browR": [
+        441,
+        187
+      ],
+      "mouth": [
+        431,
+        237
+      ]
+    }
+  },
+  "ayatori/smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        392,
+        206
+      ],
+      "eyeR": [
+        449,
+        188
+      ],
+      "browL": [
+        390,
+        186
+      ],
+      "browR": [
+        438,
+        172
+      ],
+      "mouth": [
+        433,
+        228
+      ]
+    }
+  },
+  "ayatori/smug": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        336,
+        222
+      ],
+      "eyeR": [
+        389,
+        196
+      ],
+      "browL": [
+        329,
+        206
+      ],
+      "browR": [
+        372,
+        186
+      ],
+      "mouth": [
+        384,
+        238
+      ]
+    }
+  },
+  "ayatori/surprise": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        393,
+        206
+      ],
+      "eyeR": [
+        448,
+        190
+      ],
+      "browL": [
+        390,
+        184
+      ],
+      "browR": [
+        436,
+        171
+      ],
+      "mouth": [
+        432,
+        234
+      ]
+    }
+  },
+  "ayatori/wild": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        478,
+        262
+      ],
+      "eyeR": [
+        543,
+        225
+      ],
+      "browL": [
+        468,
+        245
+      ],
+      "browR": [
+        522,
+        210
+      ],
+      "mouth": [
+        542,
+        283
+      ]
+    }
+  },
+  "ayatori/swim_normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        390,
+        194
+      ],
+      "eyeR": [
+        442,
+        179
+      ],
+      "browL": [
+        386,
+        176
+      ],
+      "browR": [
+        428,
+        168
+      ],
+      "mouth": [
+        427,
+        216
+      ]
+    }
+  },
+  "ayatori/swim_smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        390,
+        194
+      ],
+      "eyeR": [
+        442,
+        179
+      ],
+      "browL": [
+        386,
+        176
+      ],
+      "browR": [
+        428,
+        168
+      ],
+      "mouth": [
+        426,
+        217
+      ]
+    }
+  },
+  "ayatori/swim_smug": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        390,
+        194
+      ],
+      "eyeR": [
+        442,
+        178
+      ],
+      "browL": [
+        386,
+        177
+      ],
+      "browR": [
+        430,
+        164
+      ],
+      "mouth": [
+        426,
+        214
+      ]
+    }
+  },
+  "samechan/excited": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        423,
+        231
+      ],
+      "eyeR": [
+        492,
+        204
+      ],
+      "browL": [
+        412,
+        205
+      ],
+      "browR": [
+        472,
+        177
+      ],
+      "mouth": [
+        471,
+        252
+      ]
+    }
+  },
+  "samechan/normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        422,
+        232
+      ],
+      "eyeR": [
+        490,
+        204
+      ],
+      "browL": [
+        411,
+        205
+      ],
+      "browR": [
+        471,
+        179
+      ],
+      "mouth": [
+        467,
+        251
+      ]
+    }
+  },
+  "samechan/serious": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        424,
+        240
+      ],
+      "eyeR": [
+        496,
+        212
+      ],
+      "browL": [
+        415,
+        216
+      ],
+      "browR": [
+        474,
+        188
+      ],
+      "mouth": [
+        471,
+        263
+      ]
+    }
+  },
+  "samechan/smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        425,
+        240
+      ],
+      "eyeR": [
+        493,
+        214
+      ],
+      "browL": [
+        412,
+        213
+      ],
+      "browR": [
+        472,
+        186
+      ],
+      "mouth": [
+        470,
+        258
+      ]
+    }
+  },
+  "samechan/surprise": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        415,
+        235
+      ],
+      "eyeR": [
+        482,
+        210
+      ],
+      "browL": [
+        406,
+        204
+      ],
+      "browR": [
+        464,
+        178
+      ],
+      "mouth": [
+        466,
+        263
+      ]
+    }
+  },
+  "samechan/ventriloquism": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [],
+    "centers": {}
+  },
+  "samechan/swim_normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        419,
+        216
+      ],
+      "eyeR": [
+        490,
+        189
+      ],
+      "browL": [
+        410,
+        190
+      ],
+      "browR": [
+        470,
+        165
+      ],
+      "mouth": [
+        467,
+        236
+      ]
+    }
+  },
+  "samechan/swim_serious": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        420,
+        214
+      ],
+      "eyeR": [
+        489,
+        190
+      ],
+      "browL": [
+        414,
+        198
+      ],
+      "browR": [
+        469,
+        186
+      ],
+      "mouth": [
+        464,
+        240
+      ]
+    }
+  },
+  "samechan/swim_smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        422,
+        217
+      ],
+      "eyeR": [
+        489,
+        190
+      ],
+      "browL": [
+        410,
+        190
+      ],
+      "browR": [
+        470,
+        165
+      ],
+      "mouth": [
+        466,
+        236
+      ]
+    }
+  },
+  "samechan/swim_surprise": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        421,
+        212
+      ],
+      "eyeR": [
+        490,
+        187
+      ],
+      "browL": [
+        408,
+        184
+      ],
+      "browR": [
+        470,
+        163
+      ],
+      "mouth": [
+        467,
+        236
+      ]
+    }
+  },
+  "steve/normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        452,
+        152
+      ],
+      "eyeR": [
+        500,
+        166
+      ],
+      "browL": [
+        458,
+        140
+      ],
+      "browR": [
+        502,
+        153
+      ],
+      "mouth": [
+        466,
+        191
+      ]
+    }
+  },
+  "steve/sad": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        458,
+        180
+      ],
+      "eyeR": [
+        500,
+        190
+      ],
+      "browL": [
+        464,
+        166
+      ],
+      "browR": [
+        504,
+        174
+      ],
+      "mouth": [
+        467,
+        214
+      ]
+    }
+  },
+  "steve/serious": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        460,
+        163
+      ],
+      "eyeR": [
+        500,
+        172
+      ],
+      "browL": [
+        463,
+        153
+      ],
+      "browR": [
+        506,
+        162
+      ],
+      "mouth": [
+        474,
+        203
+      ]
+    }
+  },
+  "steve/smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        452,
+        156
+      ],
+      "eyeR": [
+        500,
+        168
+      ],
+      "browL": [
+        458,
+        142
+      ],
+      "browR": [
+        502,
+        154
+      ],
+      "mouth": [
+        466,
+        193
+      ]
+    }
+  },
+  "steve/surprise": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        451,
+        158
+      ],
+      "eyeR": [
+        496,
+        170
+      ],
+      "browL": [
+        458,
+        142
+      ],
+      "browR": [
+        504,
+        146
+      ],
+      "mouth": [
+        466,
+        205
+      ]
+    }
+  },
+  "steve/swim_normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        454,
+        141
+      ],
+      "eyeR": [
+        498,
+        152
+      ],
+      "browL": [
+        460,
+        130
+      ],
+      "browR": [
+        500,
+        142
+      ],
+      "mouth": [
+        466,
+        178
+      ]
+    }
+  },
+  "steve/swim_serious": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        452,
+        146
+      ],
+      "eyeR": [
+        498,
+        152
+      ],
+      "browL": [
+        458,
+        137
+      ],
+      "browR": [
+        500,
+        140
+      ],
+      "mouth": [
+        470,
+        180
+      ]
+    }
+  },
+  "steve/swim_smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        454,
+        141
+      ],
+      "eyeR": [
+        498,
+        152
+      ],
+      "browL": [
+        460,
+        130
+      ],
+      "browR": [
+        500,
+        142
+      ],
+      "mouth": [
+        466,
+        178
+      ]
+    }
+  },
+  "faris/excited": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        361.0,
+        180.0
+      ],
+      "eyeR": [
+        408.0,
+        162.0
+      ],
+      "browL": [
+        354.0,
+        165.0
+      ],
+      "browR": [
+        400.0,
+        147.0
+      ],
+      "mouth": [
+        402.0,
+        210.0
+      ]
+    }
+  },
+  "faris/normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        361.0,
+        181.0
+      ],
+      "eyeR": [
+        409.0,
+        162.0
+      ],
+      "browL": [
+        353.0,
+        167.0
+      ],
+      "browR": [
+        401.0,
+        148.0
+      ],
+      "mouth": [
+        400.0,
+        207.0
+      ]
+    }
+  },
+  "faris/smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        363.0,
+        183.0
+      ],
+      "eyeR": [
+        408.0,
+        166.0
+      ],
+      "browL": [
+        353.0,
+        168.0
+      ],
+      "browR": [
+        401.0,
+        150.0
+      ],
+      "mouth": [
+        401.0,
+        209.0
+      ]
+    }
+  },
+  "faris/surprise": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        361.0,
+        178.0
+      ],
+      "eyeR": [
+        407.0,
+        162.0
+      ],
+      "browL": [
+        354.0,
+        161.0
+      ],
+      "browR": [
+        399.0,
+        145.0
+      ],
+      "mouth": [
+        402.0,
+        213.0
+      ]
+    }
+  },
+  "faris/wink": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        361.0,
+        182.0
+      ],
+      "eyeR": [
+        407.0,
+        167.0
+      ],
+      "browL": [
+        353.0,
+        169.0
+      ],
+      "browR": [
+        399.0,
+        152.0
+      ],
+      "mouth": [
+        401.0,
+        211.0
+      ]
+    }
+  },
+  "volk/normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        461,
+        141
+      ],
+      "eyeR": [
+        499,
+        148
+      ],
+      "browL": [
+        466,
+        136
+      ],
+      "browR": [
+        502,
+        143
+      ],
+      "mouth": [
+        473,
+        182
+      ]
+    }
+  },
+  "volk/sad": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        468,
+        167
+      ],
+      "eyeR": [
+        504,
+        173
+      ],
+      "browL": [
+        474,
+        161
+      ],
+      "browR": [
+        507,
+        168
+      ],
+      "mouth": [
+        474,
+        202
+      ]
+    }
+  },
+  "volk/serious": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        461,
+        142
+      ],
+      "eyeR": [
+        499,
+        148
+      ],
+      "browL": [
+        466,
+        137
+      ],
+      "browR": [
+        502,
+        144
+      ],
+      "mouth": [
+        474,
+        182
+      ]
+    }
+  },
+  "volk/smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        461,
+        141
+      ],
+      "eyeR": [
+        499,
+        148
+      ],
+      "browL": [
+        466,
+        136
+      ],
+      "browR": [
+        502,
+        143
+      ],
+      "mouth": [
+        472,
+        180
+      ]
+    }
+  },
+  "volk/surprise": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        460,
+        140
+      ],
+      "eyeR": [
+        500,
+        148
+      ],
+      "browL": [
+        466,
+        131
+      ],
+      "browR": [
+        502,
+        136
+      ],
+      "mouth": [
+        474,
+        184
+      ]
+    }
+  },
+  "volk/swim_normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        464,
+        136
+      ],
+      "eyeR": [
+        500,
+        142
+      ],
+      "browL": [
+        470,
+        130
+      ],
+      "browR": [
+        504,
+        136
+      ],
+      "mouth": [
+        476,
+        176
+      ]
+    }
+  },
+  "volk/swim_serious": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        464,
+        136
+      ],
+      "eyeR": [
+        500,
+        142
+      ],
+      "browL": [
+        470,
+        130
+      ],
+      "browR": [
+        504,
+        136
+      ],
+      "mouth": [
+        476,
+        176
+      ]
+    }
+  },
+  "volk/swim_smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        464,
+        136
+      ],
+      "eyeR": [
+        500,
+        142
+      ],
+      "browL": [
+        470,
+        130
+      ],
+      "browR": [
+        504,
+        136
+      ],
+      "mouth": [
+        472,
+        172
+      ]
+    }
+  },
+  "kumicho/normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "browL": [
+        448,
+        147
+      ],
+      "browR": [
+        499,
+        156
+      ],
+      "mouth": [
+        462,
+        205
+      ]
+    }
+  },
+  "kumicho/sad": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "browL": [
+        448,
+        160
+      ],
+      "browR": [
+        498,
+        170
+      ],
+      "mouth": [
+        460,
+        215
+      ]
+    }
+  },
+  "kumicho/serious": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "browL": [
+        448,
+        147
+      ],
+      "browR": [
+        499,
+        156
+      ],
+      "mouth": [
+        462,
+        205
+      ]
+    }
+  },
+  "kumicho/smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "browL": [
+        448,
+        147
+      ],
+      "browR": [
+        499,
+        156
+      ],
+      "mouth": [
+        456,
+        202
+      ]
+    }
+  },
+  "kumicho/smug": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "browL": [
+        448,
+        140
+      ],
+      "browR": [
+        498,
+        155
+      ],
+      "mouth": [
+        456,
+        200
+      ]
+    }
+  },
+  "kumicho/surprise": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "browL": [
+        452,
+        136
+      ],
+      "browR": [
+        498,
+        146
+      ],
+      "mouth": [
+        460,
+        206
+      ]
+    }
+  },
+  "kumicho/swim_normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "browL": [
+        447,
+        136
+      ],
+      "browR": [
+        498,
+        148
+      ],
+      "mouth": [
+        462,
+        194
+      ]
+    }
+  },
+  "kumicho/swim_serious": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "browL": [
+        448,
+        138
+      ],
+      "browR": [
+        496,
+        148
+      ],
+      "mouth": [
+        463,
+        194
+      ]
+    }
+  },
+  "kumicho/swim_smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "browL": [
+        452,
+        134
+      ],
+      "browR": [
+        496,
+        143
+      ],
+      "mouth": [
+        458,
+        190
+      ]
+    }
+  },
+  "kuraudo/normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        446,
+        161
+      ],
+      "eyeR": [
+        492,
+        178
+      ],
+      "browL": [
+        454,
+        152
+      ],
+      "browR": [
+        494,
+        170
+      ],
+      "mouth": [
+        462,
+        206
+      ]
+    }
+  },
+  "kuraudo/sad": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        455,
+        184
+      ],
+      "eyeR": [
+        494,
+        196
+      ],
+      "browL": [
+        462,
+        173
+      ],
+      "browR": [
+        501,
+        185
+      ],
+      "mouth": [
+        464,
+        222
+      ]
+    }
+  },
+  "kuraudo/serious": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        446,
+        169
+      ],
+      "eyeR": [
+        492,
+        182
+      ],
+      "browL": [
+        454,
+        159
+      ],
+      "browR": [
+        494,
+        175
+      ],
+      "mouth": [
+        459,
+        214
+      ]
+    }
+  },
+  "kuraudo/smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        444,
+        169
+      ],
+      "eyeR": [
+        491,
+        185
+      ],
+      "browL": [
+        454,
+        160
+      ],
+      "browR": [
+        494,
+        176
+      ],
+      "mouth": [
+        458,
+        214
+      ]
+    }
+  },
+  "kuraudo/surprise": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        446,
+        166
+      ],
+      "eyeR": [
+        492,
+        183
+      ],
+      "browL": [
+        456,
+        156
+      ],
+      "browR": [
+        495,
+        174
+      ],
+      "mouth": [
+        460,
+        214
+      ]
+    }
+  },
+  "kuraudo/swim_normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        447,
+        155
+      ],
+      "eyeR": [
+        492,
+        172
+      ],
+      "browL": [
+        456,
+        148
+      ],
+      "browR": [
+        495,
+        164
+      ],
+      "mouth": [
+        460,
+        198
+      ]
+    }
+  },
+  "kuraudo/swim_smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        447,
+        156
+      ],
+      "eyeR": [
+        492,
+        172
+      ],
+      "browL": [
+        456,
+        148
+      ],
+      "browR": [
+        495,
+        164
+      ],
+      "mouth": [
+        458,
+        196
+      ]
+    }
+  },
+  "emil/normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        450.0,
+        144.0
+      ],
+      "eyeR": [
+        491.0,
+        150.0
+      ],
+      "browL": [
+        453.0,
+        136.0
+      ],
+      "browR": [
+        496.0,
+        142.0
+      ],
+      "mouth": [
+        468.0,
+        186.0
+      ]
+    }
+  },
+  "emil/serious": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        450.0,
+        144.0
+      ],
+      "eyeR": [
+        491.0,
+        150.0
+      ],
+      "browL": [
+        452.0,
+        137.0
+      ],
+      "browR": [
+        495.0,
+        142.0
+      ],
+      "mouth": [
+        468.0,
+        186.0
+      ]
+    }
+  },
+  "emil/smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        449.0,
+        144.0
+      ],
+      "eyeR": [
+        490.0,
+        150.0
+      ],
+      "browL": [
+        452.0,
+        135.0
+      ],
+      "browR": [
+        495.0,
+        141.0
+      ],
+      "mouth": [
+        466.0,
+        186.0
+      ]
+    }
+  },
+  "emil/surprise": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        451.0,
+        145.0
+      ],
+      "eyeR": [
+        492.0,
+        150.0
+      ],
+      "browL": [
+        453.0,
+        134.0
+      ],
+      "browR": [
+        496.0,
+        138.0
+      ],
+      "mouth": [
+        469.0,
+        188.0
+      ]
+    }
+  },
+  "emil/thinking": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        447.0,
+        146.0
+      ],
+      "eyeR": [
+        488.0,
+        154.0
+      ],
+      "browL": [
+        451.0,
+        138.0
+      ],
+      "browR": [
+        492.0,
+        147.0
+      ],
+      "mouth": [
+        465.0,
+        189.0
+      ]
+    }
+  },
+  "master_hookah/angry": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        389.0,
+        158.0
+      ],
+      "eyeR": [
+        429.0,
+        144.0
+      ],
+      "browL": [
+        383.0,
+        149.0
+      ],
+      "browR": [
+        424.0,
+        136.0
+      ],
+      "mouth": [
+        418.0,
+        192.0
+      ]
+    }
+  },
+  "master_hookah/laugh": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        386.0,
+        150.0
+      ],
+      "eyeR": [
+        427.0,
+        132.0
+      ],
+      "browL": [
+        382.0,
+        139.0
+      ],
+      "browR": [
+        423.0,
+        121.0
+      ],
+      "mouth": [
+        416.0,
+        184.0
+      ]
+    }
+  },
+  "master_hookah/normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        389.0,
+        154.0
+      ],
+      "eyeR": [
+        430.0,
+        141.0
+      ],
+      "browL": [
+        384.0,
+        145.0
+      ],
+      "browR": [
+        425.0,
+        130.0
+      ],
+      "mouth": [
+        418.0,
+        185.0
+      ]
+    }
+  },
+  "master_hookah/sad": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        385.0,
+        169.0
+      ],
+      "eyeR": [
+        420.0,
+        158.0
+      ],
+      "browL": [
+        375.0,
+        157.0
+      ],
+      "browR": [
+        415.0,
+        145.0
+      ],
+      "mouth": [
+        414.0,
+        200.0
+      ]
+    }
+  },
+  "master_hookah/serious": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        390.0,
+        155.0
+      ],
+      "eyeR": [
+        429.0,
+        144.0
+      ],
+      "browL": [
+        385.0,
+        146.0
+      ],
+      "browR": [
+        425.0,
+        137.0
+      ],
+      "mouth": [
+        418.0,
+        190.0
+      ]
+    }
+  },
+  "master_hookah/smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        390.0,
+        157.0
+      ],
+      "eyeR": [
+        430.0,
+        143.0
+      ],
+      "browL": [
+        385.0,
+        145.0
+      ],
+      "browR": [
+        425.0,
+        130.0
+      ],
+      "mouth": [
+        419.0,
+        187.0
+      ]
+    }
+  },
+  "master_hookah/surprise": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        387.0,
+        154.0
+      ],
+      "eyeR": [
+        425.0,
+        140.0
+      ],
+      "browL": [
+        380.0,
+        138.0
+      ],
+      "browR": [
+        421.0,
+        121.0
+      ],
+      "mouth": [
+        417.0,
+        194.0
+      ]
+    }
+  },
+  "mukai_master/normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        362.0,
+        176.0
+      ],
+      "eyeR": [
+        407.0,
+        166.0
+      ],
+      "browL": [
+        356.0,
+        166.0
+      ],
+      "browR": [
+        401.0,
+        156.0
+      ],
+      "mouth": [
+        394.0,
+        210.0
+      ]
+    }
+  },
+  "mukai_master/sad": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        363.0,
+        186.0
+      ],
+      "eyeR": [
+        405.0,
+        176.0
+      ],
+      "browL": [
+        357.0,
+        176.0
+      ],
+      "browR": [
+        399.0,
+        166.0
+      ],
+      "mouth": [
+        395.0,
+        217.0
+      ]
+    }
+  },
+  "mukai_master/serious": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        362.0,
+        176.0
+      ],
+      "eyeR": [
+        407.0,
+        166.0
+      ],
+      "browL": [
+        356.0,
+        168.0
+      ],
+      "browR": [
+        401.0,
+        160.0
+      ],
+      "mouth": [
+        394.0,
+        210.0
+      ]
+    }
+  },
+  "mukai_master/smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        361.0,
+        177.0
+      ],
+      "eyeR": [
+        406.0,
+        167.0
+      ],
+      "browL": [
+        357.0,
+        170.0
+      ],
+      "browR": [
+        401.0,
+        161.0
+      ],
+      "mouth": [
+        394.0,
+        211.0
+      ]
+    }
+  },
+  "mukai_master/surprise": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        361.0,
+        177.0
+      ],
+      "eyeR": [
+        405.0,
+        166.0
+      ],
+      "browL": [
+        356.0,
+        164.0
+      ],
+      "browR": [
+        400.0,
+        153.0
+      ],
+      "mouth": [
+        392.0,
+        213.0
+      ]
+    }
+  },
+  "shisha_9000/normal": {
+    "colors": [
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR"
+    ],
+    "centers": {
+      "eyeL": [
+        448.0,
+        174.0
+      ],
+      "eyeR": [
+        489.0,
+        181.0
+      ]
+    }
+  },
+  "tetsuko/normal": {
+    "colors": [
+      "hair",
+      "iris"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        446.0,
+        855.0
+      ],
+      "eyeR": [
+        501.0,
+        877.0
+      ],
+      "mouth": [
+        458.0,
+        900.0
+      ]
+    }
+  },
+  "tetsuko/serious": {
+    "colors": [
+      "hair",
+      "iris"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        467.0,
+        862.0
+      ],
+      "eyeR": [
+        523.0,
+        878.0
+      ],
+      "mouth": [
+        494.0,
+        902.0
+      ]
+    }
+  },
+  "tetsuko/sleep": {
+    "colors": [
+      "hair"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        497.0,
+        1049.0
+      ],
+      "eyeR": [
+        555.0,
+        1075.0
+      ],
+      "mouth": [
+        510.0,
+        1093.0
+      ]
+    }
+  },
+  "tetsuko/smile": {
+    "colors": [
+      "hair",
+      "iris"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        434.0,
+        858.0
+      ],
+      "eyeR": [
+        498.0,
+        881.0
+      ],
+      "mouth": [
+        456.0,
+        897.0
+      ]
+    }
+  },
+  "tetsuko/surprise": {
+    "colors": [
+      "hair",
+      "iris"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        436.0,
+        857.0
+      ],
+      "eyeR": [
+        496.0,
+        877.0
+      ],
+      "mouth": [
+        450.0,
+        906.0
+      ]
+    }
+  },
+  "yoru/normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        402.0,
+        184.0
+      ],
+      "eyeR": [
+        453.0,
+        165.0
+      ],
+      "browL": [
+        400.0,
+        168.0
+      ],
+      "browR": [
+        443.0,
+        151.0
+      ],
+      "mouth": [
+        440.0,
+        206.0
+      ]
+    }
+  },
+  "yoru/sad": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        402.0,
+        193.0
+      ],
+      "eyeR": [
+        453.0,
+        181.0
+      ],
+      "browL": [
+        399.0,
+        172.0
+      ],
+      "browR": [
+        443.0,
+        162.0
+      ],
+      "mouth": [
+        438.0,
+        217.0
+      ]
+    }
+  },
+  "yoru/serious": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        402.0,
+        189.0
+      ],
+      "eyeR": [
+        452.0,
+        174.0
+      ],
+      "browL": [
+        401.0,
+        177.0
+      ],
+      "browR": [
+        444.0,
+        164.0
+      ],
+      "mouth": [
+        437.0,
+        217.0
+      ]
+    }
+  },
+  "yoru/smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        402.0,
+        184.0
+      ],
+      "eyeR": [
+        453.0,
+        165.0
+      ],
+      "browL": [
+        400.0,
+        168.0
+      ],
+      "browR": [
+        443.0,
+        151.0
+      ],
+      "mouth": [
+        440.0,
+        208.0
+      ]
+    }
+  },
+  "yoru/surprise": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        401.0,
+        184.0
+      ],
+      "eyeR": [
+        452.0,
+        164.0
+      ],
+      "browL": [
+        399.0,
+        166.0
+      ],
+      "browR": [
+        441.0,
+        148.0
+      ],
+      "mouth": [
+        438.0,
+        211.0
+      ]
+    }
+  },
+  "da_silva/excited": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        483.0,
+        155.0
+      ],
+      "eyeR": [
+        527.0,
+        173.0
+      ],
+      "browL": [
+        491.0,
+        145.0
+      ],
+      "browR": [
+        531.0,
+        161.0
+      ],
+      "mouth": [
+        492.0,
+        195.0
+      ]
+    }
+  },
+  "da_silva/normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        484.0,
+        154.0
+      ],
+      "eyeR": [
+        528.0,
+        171.0
+      ],
+      "browL": [
+        491.0,
+        142.0
+      ],
+      "browR": [
+        531.0,
+        158.0
+      ],
+      "mouth": [
+        494.0,
+        194.0
+      ]
+    }
+  },
+  "da_silva/serious": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        485.0,
+        150.0
+      ],
+      "eyeR": [
+        528.0,
+        167.0
+      ],
+      "browL": [
+        490.0,
+        139.0
+      ],
+      "browR": [
+        532.0,
+        155.0
+      ],
+      "mouth": [
+        497.0,
+        192.0
+      ]
+    }
+  },
+  "da_silva/smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        483.0,
+        145.0
+      ],
+      "eyeR": [
+        528.0,
+        163.0
+      ],
+      "browL": [
+        491.0,
+        136.0
+      ],
+      "browR": [
+        531.0,
+        150.0
+      ],
+      "mouth": [
+        493.0,
+        185.0
+      ]
+    }
+  },
+  "da_silva/surprise": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        481.0,
+        157.0
+      ],
+      "eyeR": [
+        527.0,
+        174.0
+      ],
+      "browL": [
+        489.0,
+        144.0
+      ],
+      "browR": [
+        530.0,
+        158.0
+      ],
+      "mouth": [
+        489.0,
+        202.0
+      ]
+    }
+  },
+  "sheikh/normal": {
+    "colors": [
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        372.0,
+        148.0
+      ],
+      "eyeR": [
+        410.0,
+        139.0
+      ],
+      "browL": [
+        368.0,
+        141.0
+      ],
+      "browR": [
+        404.0,
+        132.0
+      ],
+      "mouth": [
+        398.0,
+        180.0
+      ]
+    }
+  },
+  "sheikh/serious": {
+    "colors": [
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        372.0,
+        148.0
+      ],
+      "eyeR": [
+        410.0,
+        139.0
+      ],
+      "browL": [
+        368.0,
+        142.0
+      ],
+      "browR": [
+        405.0,
+        134.0
+      ],
+      "mouth": [
+        398.0,
+        181.0
+      ]
+    }
+  },
+  "sheikh/smile": {
+    "colors": [
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        372.0,
+        150.0
+      ],
+      "eyeR": [
+        410.0,
+        142.0
+      ],
+      "browL": [
+        368.0,
+        142.0
+      ],
+      "browR": [
+        404.0,
+        135.0
+      ],
+      "mouth": [
+        399.0,
+        182.0
+      ]
+    }
+  },
+  "sheikh/smug": {
+    "colors": [
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        372.0,
+        149.0
+      ],
+      "eyeR": [
+        409.0,
+        141.0
+      ],
+      "browL": [
+        367.0,
+        142.0
+      ],
+      "browR": [
+        404.0,
+        134.0
+      ],
+      "mouth": [
+        399.0,
+        181.0
+      ]
+    }
+  },
+  "sheikh/surprise": {
+    "colors": [
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        368.0,
+        147.0
+      ],
+      "eyeR": [
+        406.0,
+        137.0
+      ],
+      "browL": [
+        364.0,
+        135.0
+      ],
+      "browR": [
+        400.0,
+        126.0
+      ],
+      "mouth": [
+        396.0,
+        182.0
+      ]
+    }
+  },
+  "noor/blush": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        383,
+        187
+      ],
+      "eyeR": [
+        434,
+        170
+      ],
+      "browL": [
+        372,
+        170
+      ],
+      "browR": [
+        420,
+        154
+      ],
+      "mouth": [
+        420,
+        210
+      ]
+    }
+  },
+  "noor/normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        382,
+        180
+      ],
+      "eyeR": [
+        430,
+        164
+      ],
+      "browL": [
+        374,
+        164
+      ],
+      "browR": [
+        416,
+        150
+      ],
+      "mouth": [
+        416,
+        206
+      ]
+    }
+  },
+  "noor/sad": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        388,
+        194
+      ],
+      "eyeR": [
+        439,
+        178
+      ],
+      "browL": [
+        378,
+        176
+      ],
+      "browR": [
+        427,
+        162
+      ],
+      "mouth": [
+        422,
+        220
+      ]
+    }
+  },
+  "noor/serious": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        390,
+        188
+      ],
+      "eyeR": [
+        444,
+        176
+      ],
+      "browL": [
+        388,
+        174
+      ],
+      "browR": [
+        430,
+        164
+      ],
+      "mouth": [
+        424,
+        220
+      ]
+    }
+  },
+  "noor/smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        387,
+        188
+      ],
+      "eyeR": [
+        438,
+        168
+      ],
+      "browL": [
+        374,
+        170
+      ],
+      "browR": [
+        422,
+        152
+      ],
+      "mouth": [
+        425,
+        210
+      ]
+    }
+  },
+  "noor/surprise": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        381,
+        190
+      ],
+      "eyeR": [
+        434,
+        172
+      ],
+      "browL": [
+        372,
+        162
+      ],
+      "browR": [
+        413,
+        150
+      ],
+      "mouth": [
+        417,
+        221
+      ]
+    }
+  },
+  "noor/swim_normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        378,
+        180
+      ],
+      "eyeR": [
+        428,
+        164
+      ],
+      "browL": [
+        369,
+        162
+      ],
+      "browR": [
+        413,
+        150
+      ],
+      "mouth": [
+        414,
+        206
+      ]
+    }
+  },
+  "noor/swim_smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        378,
+        180
+      ],
+      "eyeR": [
+        428,
+        164
+      ],
+      "browL": [
+        369,
+        162
+      ],
+      "browR": [
+        413,
+        150
+      ],
+      "mouth": [
+        414,
+        206
+      ]
+    }
+  },
+  "rio/swim_normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        389.5,
+        173.5
+      ],
+      "eyeR": [
+        439.0,
+        156.5
+      ],
+      "browL": [
+        382.0,
+        159.0
+      ],
+      "browR": [
+        430.0,
+        142.5
+      ],
+      "mouth": [
+        426.5,
+        193.0
+      ]
+    }
+  },
+  "rio/swim_smug": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        391.5,
+        180.5
+      ],
+      "eyeR": [
+        439.0,
+        164.0
+      ],
+      "browL": [
+        382.0,
+        159.0
+      ],
+      "browR": [
+        430.0,
+        142.5
+      ],
+      "mouth": [
+        426.5,
+        194.0
+      ]
+    }
+  },
+  "regulara/normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        391.0,
+        161.0
+      ],
+      "eyeR": [
+        439.0,
+        157.0
+      ],
+      "browL": [
+        388.0,
+        148.0
+      ],
+      "browR": [
+        436.0,
+        145.0
+      ],
+      "mouth": [
+        424.0,
+        201.0
+      ]
+    }
+  },
+  "regularb/normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        425.0,
+        156.0
+      ],
+      "eyeR": [
+        467.0,
+        147.0
+      ],
+      "browL": [
+        424.0,
+        139.0
+      ],
+      "browR": [
+        463.0,
+        130.0
+      ],
+      "mouth": [
+        450.0,
+        184.0
+      ]
+    }
+  },
+  "meguru/normal": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        404.0,
+        166.0
+      ],
+      "eyeR": [
+        447.0,
+        159.0
+      ],
+      "browL": [
+        399.0,
+        153.0
+      ],
+      "browR": [
+        442.0,
+        145.0
+      ],
+      "mouth": [
+        432.0,
+        201.0
+      ]
+    }
+  },
+  "meguru/sad": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        405.0,
+        185.0
+      ],
+      "eyeR": [
+        446.0,
+        175.0
+      ],
+      "browL": [
+        398.0,
+        173.0
+      ],
+      "browR": [
+        437.0,
+        162.0
+      ],
+      "mouth": [
+        442.0,
+        212.0
+      ]
+    }
+  },
+  "meguru/serious": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        407.0,
+        176.0
+      ],
+      "eyeR": [
+        447.0,
+        170.0
+      ],
+      "browL": [
+        400.0,
+        167.0
+      ],
+      "browR": [
+        442.0,
+        161.0
+      ],
+      "mouth": [
+        437.0,
+        210.0
+      ]
+    }
+  },
+  "meguru/smile": {
+    "colors": [
+      "hair",
+      "skin",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        405.0,
+        166.0
+      ],
+      "eyeR": [
+        448.0,
+        157.0
+      ],
+      "browL": [
+        399.0,
+        153.0
+      ],
+      "browR": [
+        442.0,
+        143.0
+      ],
+      "mouth": [
+        436.0,
+        200.0
+      ]
+    }
+  },
+  "meguru/surprise": {
+    "colors": [
+      "hair",
+      "skin",
+      "iris",
+      "clothes",
+      "ornament"
+    ],
+    "parts": [
+      "eyeL",
+      "eyeR",
+      "browL",
+      "browR",
+      "mouth"
+    ],
+    "centers": {
+      "eyeL": [
+        403.0,
+        166.0
+      ],
+      "eyeR": [
+        447.0,
+        158.0
+      ],
+      "browL": [
+        397.0,
+        146.0
+      ],
+      "browR": [
+        440.0,
+        142.0
+      ],
+      "mouth": [
+        432.0,
+        204.0
+      ]
+    }
+  }
+}

@@ -15,7 +15,7 @@ export function craftContext(cs) {
   if(cs.previewCup || (cs.mode==="tournament"&&cs.chapter!==5))return {...service,summary:"審査員へシーシャを提供した",recipient:"審査員",returned:"審査員へ戻せた",waiting:"審査員が吸ううちに"};
   if(cs.mode==="tutorial")return {title:"仕上がりの確認",summary:"スミさんと仕上がりを確かめる",recipient:"スミさん",returned:"スミさんと確かめられた",waiting:"試し吸いをするうちに"};
   if (practice) {
-    const summary = cs.practiceOrder === "strawberry_trial" || (cs.chapter === 2 && cs.practiceKind === "rehearsal")
+    const summary = cs.chapter === 2 && cs.practiceKind === "rehearsal"
       ? "2回調整してから、スミさんに味を見てもらおう"
       : cs.chapter === 2 && cs.practiceKind === "early"
       ? "スミさんに仕上がりを見てもらう"

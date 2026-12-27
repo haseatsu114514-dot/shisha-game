@@ -1066,9 +1066,6 @@ html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-ver
 }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .flavor-row .fr-name > small.fr-reg { color: #ffd98a; }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .flavor-row .fr-name > small .fr-reg-supply { display: none; }
-/* まかないの練習: 「まかない○g ／ 私物○g」は2行ぶんの場所を取る */
-html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .flavor-row .fr-name > small.fr-stock-staff { white-space: normal; overflow-wrap: anywhere; }
-html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .flavor-row:has(.fr-stock-staff) .fr-feature { padding-bottom: calc(var(--ph-sub) * 3.6 + 8px) !important; }
 /* 熟練度（★）は補助文の下の行に。葉ごとの慣れが一覧で分かる（特徴のダイアログにも出す） */
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .flavor-row .fr-name > small.fr-mastery { grid-area: 3 / 2 / 4 / 3 !important; margin: 0 0 6px !important; color: #d9b979; white-space: nowrap !important; letter-spacing: -.05em; overflow: visible !important; text-overflow: clip !important; }
 html[data-density="phone"] body.craft-stage #stage #screen .bench[data-craft-version="sakurai"] .flavor-row .fr-name:has(> .fr-stock ~ .fr-stock) > .fr-stock:first-of-type,

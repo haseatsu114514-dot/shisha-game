@@ -969,7 +969,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
     } else if (next === "choice" && actor === "player" && rules.throws > 1 && shots.length === rules.throws - 1) {
       const gap = versus ? matchResult(match).playerTotal - matchResult(match).opponentTotal : 0;
       showDeclareCue({ label: "LAST THROW", kind: "last", test: "axe-last-cue", duration: C.last,
-        place: !versus ? rankLine(8) || "最後の一投" : gap > 0 ? gap + "点リード · 逃げ切れ" : gap < 0 ? -gap + "点差 · 逆転を狙え" : "同点 · この一投で決まる" });
+        place: !versus ? rankLine(8) || "最後の一投" : gap > 0 ? gap + "点リード · 逃げ切れ" : gap < 0 ? -gap + "点差 · 逆転を狙え" : "同点 · 先にリードを奪え" });
     } else if (next === "result" && actor === "player" && challengeIds.length) {
       const fresh = evaluateChallenges(challengeIds, shots).filter(c => c.state === "done" && !clearedGoals.has(c.id) && !previousGoals.has(c.id));
       fresh.forEach(c => clearedGoals.add(c.id));

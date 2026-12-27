@@ -151,4 +151,4 @@ for (const rival of RIVALS) {
 }
 assert.deepEqual(arcade, freshProgress());
 assert.deepEqual(judge(naru, arcade, sweet), before);
-console.log("水煙VS 一台勝負の比較審査・引き分け・提出記録・攻略の分離 OK");
+console.log("水煙VS 対戦モードの比較審査・引き分け・提出記録・攻略の分離 OK");

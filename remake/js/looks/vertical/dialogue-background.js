@@ -3,6 +3,7 @@
 import { activeDialogueBackdrop, activeDialogueId, isActiveDialogueLine } from "../../vn/engine.js";
 
 const TOURNAMENT_STAGE_OPENERS = new Set([
+  "ch1_tournament_match",
   "ch1_tournament_served",
   "tournament_craft_1_serve",
   "ch1_tournament_r3_end",
@@ -12,7 +13,7 @@ const TOURNAMENT_STAGE_OPENERS = new Set([
 
 export function dialogueBackgroundOptions() {
   const dialogueId = activeDialogueId();
-  // 会場へ入った所（第2章）と、提供・二回の調整の直後は、場面を開く行で立ち絵を外し、舞台の四台を見せる。
+  // 会場へ入った所（第2章）と、蒸らし・提供・二回の調整の直後は、場面を開く行で立ち絵を外し、舞台の四台を見せる。
   const wideTournamentStage = TOURNAMENT_STAGE_OPENERS.has(dialogueId) && isActiveDialogueLine(0);
   // スタンプカードをもらう帰り際には、カウンターに空の器が残る。
   const finishedMeal = dialogueId === "lover_hiyori_lv2" && (isActiveDialogueLine(13) || isActiveDialogueLine(14));

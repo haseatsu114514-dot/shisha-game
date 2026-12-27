@@ -1,4 +1,4 @@
-// 一台勝負はタイトルから独立して出入りする。攻略の進行、経験値、時計には触れない。
+// 対戦モードはタイトルから独立して出入りする。攻略の進行、経験値、時計には触れない。
 import { el } from "../core/util.js";
 import { CRAFT_GRADES } from "../craft/rank-hud.js";
 import { state } from "../core/state.js";
@@ -20,7 +20,7 @@ import { createStamps } from "./duel-stamps.js";
 import { openRoom, savedRoom, validCode } from "./duel-room.js";
 
 const names = { hajime: "はじめ", ...Object.fromEntries([...RIVALS, FINAL].map(r => [r.id, r.name])) };
-const readyCaption = `同じ${Object.keys(FLAVORS).length}種の葉と機材3組で一台勝負。`;
+const readyCaption = `葉${Object.keys(FLAVORS).length}種と機材3組は両者共通。`;
 const skills = { easy: "やさしい", normal: "ふつう", hard: "強い" };
 const stages = { water: "水入れ", mix: "配合", pack: "詰め", holes: "穴あけ", heat: "炭焼き", timer: "蒸らし", steam: "雑念回避", pull: "吸い出し" };
 const parts = Object.keys(stages);
@@ -123,6 +123,7 @@ function profileSheet(id, sound) {
   const tastes = SPECIALTIES[id];
   const close = button("vd-done", "閉じる", () => dialog.close());
   const items = tools && [
+    ["台", tools.rig.shortName ?? tools.rig.name, tools.rig.image],
     ["トング", tools.tongs.name, `img/tongs/${tools.tongs.id}.webp`],
     ["ホース", tools.hose.name, `img/hoses/${tools.hose.id}.webp`],
     ["マウスピース", tools.mouthpiece.name, tools.mouthpiece.image],
@@ -178,6 +179,7 @@ function setup(ui, config) {
       focusOn(code);
     });
     clear.setAttribute("aria-label", "合言葉を消す");
+    const guide = el("p.vd-notice");
     const notice = el("p.vd-notice", { role: "status" });
     const info = button("vd-info", "", () => profileSheet(info.dataset.char, sound));
     const badge = el("b");
@@ -226,10 +228,12 @@ function setup(ui, config) {
       clear.hidden = !join;
       enter.classList.toggle("vd-join", join);
       enter.textContent = !config.friend ? "勝負開始" : join ? "参加する" : "部屋を作る";
+      guide.textContent = !config.friend ? "1P・2Pの絵で切替　▲得意　▼苦手"
+        : join ? "招待を受けたお店で対戦" : "合言葉の入力は「設定」から";
       delete notice.dataset.warning;
       notice.textContent = join ? "相手のお店とルールで対戦！"
         : config.bestOf === 3 ? "先に2勝！　引き分けは同じ店で再戦"
-        : config.friend ? "招待を受けたら合言葉を入力" : "1P・2Pの絵で切替　▲得意　▼苦手";
+        : config.friend ? "招待を受けたら合言葉を入力" : "左右の矢印で対戦するお店を変更";
     }
     const heading = el("h1", "選手選択");
     const mode = friends && button("vd-mode", "", () => {
@@ -310,12 +314,32 @@ function setup(ui, config) {
     room.append(el("label.vd-pass", [el("b", "参加"), code]), clear);
     const seat = savedRoom();
     if (seat && friends) room.append(button("vd-resume", "部屋に戻る　" + seat.code, () => start("state")));
+    // 選択はその場で反映。名前の欄へ自動フォーカスしてキーボードを出さない。
+    const close = button("vd-options-close", "閉じる", () => options.close());
+    close.autofocus = true;
+    const options = el("dialog.vd-options", { "aria-label": "対戦設定" }, [
+      el("h2", "対戦設定"),
+      el("div.vd-fields", [el("label.vd-row.vd-name", [owner, name]), difficulty, format, stage, room, notice]),
+      close,
+    ]);
+    const settings = button("vd-settings", "設定", () => {
+      sound("confirm");
+      options.showModal();
+    });
+    settings.setAttribute("aria-haspopup", "dialog");
+    options.addEventListener("close", () => {
+      if (screen.inert || !screen.isConnected) return;
+      sound("cursor");
+      focusOn(settings);
+    });
     const screen = el("section.vd-menu.vd-select", [
       el("header", [heading, info, mode]),
-      el("div.vd-body", [board, cast, el("label.vd-row.vd-name", [owner, name]), difficulty, format, stage, room, notice]),
-      el("footer", [button("sv-back", "戻る", () => { sound("cursor"); resolve(null); }), enter]),
+      el("div.vd-body", [board, cast, guide]),
+      el("footer", [button("sv-back", "戻る", () => { sound("cursor"); resolve(null); }), settings, enter]),
+      options,
     ]);
     function warn(text) {
+      if (!options.open) options.showModal();
       notice.textContent = text;
       notice.dataset.warning = "";
       notice.scrollIntoView({ block: "nearest" });
@@ -336,6 +360,7 @@ function setup(ui, config) {
       }
       sound("confirm");
       screen.inert = true;
+      if (options.open) options.close();
       try {
         const result = action === "cpu" ? true : await openRoom(action, action === "state" ? seat :
           { ...player, ...(action === "join" ? { code: config.code } : { shop: config.rival.id, seat: config.rival.seat, bestOf: config.bestOf }) });
@@ -462,7 +487,7 @@ async function match(ui, game, room) {
     el("img.vd-interior", { src: bgUrl(rival.bg), alt: "" }),
     el("b", [el("img", { src: characterCrest(rival.id), alt: "" }), rival.shop]),
     poster(players, { cpu: !room, side }),
-    series ? matchScore(series) : el("strong", "一台勝負"),
+    series ? matchScore(series) : el("strong", "対戦開始"),
   ]);
   ui.show(splash);
   await new Promise(resolve => {

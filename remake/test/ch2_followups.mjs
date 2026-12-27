@@ -88,7 +88,7 @@ const mocks = {
   "./ch2-craft-prep.js": { craftPrepDue: () => null, offerCraftPrep: async () => null },
   "./visit-chain-play.js": { chainVisitDue: async () => null, playChainStage: async () => false }, // 通いの続き（#3097）は visit_chains.mjs・ch2_story_visits.mjs
   // あげはの店に通う回は ch2_ageha_story.mjs で確認する。ここでは従来の chat/followup/repeat だけを見る
-  "./ch2-story-data.js": { strawberryTrialReady: () => false, agehaStoryScene: () => agehaStory, agehaLaterScene: () => agehaLater, AGEHA_BADDAY: { id: "remake_ch2_ageha_badday", fromDay: 7 }, AGEHA_LATER_SCENES, chapterTwoDaySceneDue: () => null, syncAgehaVibes: () => 0 },
+  "./ch2-story-data.js": { agehaStoryScene: () => agehaStory, agehaLaterScene: () => agehaLater, AGEHA_BADDAY: { id: "remake_ch2_ageha_badday", fromDay: 7 }, AGEHA_LATER_SCENES, chapterTwoDaySceneDue: () => null, syncAgehaVibes: () => 0 },
   // 心得の盤の授業の相談（SBD70）。盤が無効な時と同じく何もしない
   "../core/growth.js": { consultLessons: async () => [], gainExp() {} },
   // 第5章の柚ヶ谷の通い訪問（#2033）が小会話を読み込む。ここでは第2章の訪問だけを見る
@@ -324,10 +324,10 @@ const loaderContext = vm.createContext({ console, AbortController, setTimeout, c
     return name === "ch2_preparation" ? fixture : JSON.parse(fs.readFileSync(new URL(`data/dialogue/${name}.json`, root)));
   } }) });
 const loader = new vm.SourceTextModule(fs.readFileSync(new URL("remake/js/chapters/ch2-city-data.js", root), "utf8"), { context: loaderContext });
-await loader.link(async spec => spec.includes("chapter-data") ? new vm.SourceTextModule(fs.readFileSync(new URL("remake/js/core/chapter-data.js", root), "utf8"), { context: loaderContext }) : spec.includes("affinity-stages") ? new vm.SourceTextModule(stagesSource, { context: loaderContext }) : new vm.SyntheticModule(spec.includes("city-locations") ? ["CITY_BACKGROUNDS"] : spec.includes("core/data") ? ["DB"] : ["CH2_NIGHTS", "CH2_DAY_SCENES", "AGEHA_VISITS", "AGEHA_BADDAY", "STRAWBERRY_TRIAL_IDS"], function () {
+await loader.link(async spec => spec.includes("chapter-data") ? new vm.SourceTextModule(fs.readFileSync(new URL("remake/js/core/chapter-data.js", root), "utf8"), { context: loaderContext }) : spec.includes("affinity-stages") ? new vm.SourceTextModule(stagesSource, { context: loaderContext }) : new vm.SyntheticModule(spec.includes("city-locations") ? ["CITY_BACKGROUNDS"] : spec.includes("core/data") ? ["DB"] : ["CH2_NIGHTS", "CH2_DAY_SCENES", "AGEHA_VISITS", "AGEHA_BADDAY"], function () {
   if (spec.includes("city-locations")) this.setExport("CITY_BACKGROUNDS", { kumicho: "room" });
   else if (spec.includes("core/data")) this.setExport("DB", loaderDB);
-  else { this.setExport("CH2_NIGHTS", []); this.setExport("CH2_DAY_SCENES", []); this.setExport("AGEHA_VISITS", []); this.setExport("AGEHA_BADDAY", null); this.setExport("STRAWBERRY_TRIAL_IDS", []); }
+  else { this.setExport("CH2_NIGHTS", []); this.setExport("CH2_DAY_SCENES", []); this.setExport("AGEHA_VISITS", []); this.setExport("AGEHA_BADDAY", null); }
 }, { context: loaderContext }));
 await loader.evaluate();
 const validatedIds = [

@@ -250,6 +250,17 @@ await suite("ch3-full-flow", async check => {
     const after = ["ch3_abyss_hotel", "ch3_mashiro_recovery", "ch3_naru_reconcile", "ch3_enmaku_cleanup",
       "ch3_ageha_reunion", "ch3_tsumugi_result", "ch3_home_customer"]; // STK23: 帰郷した夜の最後が帰郷の客
     for (const [index, id] of after.entries()) {
+      // 全国優勝の翌日は、ましろの席の後に昼夜、なるへの報告を挟んで翌日にも昼夜の自由時間。
+      if (index === 2 || index === 3) {
+        for (const turn of index === 2 ? [0, 1] : [2, 3]) {
+          const rest = page.locator('[data-test="ch3-aftermath-rest"]');
+          await rest.waitFor();
+          assert.equal((await get(page)).flags._ch3_aftermath.tokyoTurns, turn);
+          await rest.click();
+          await page.waitForFunction(n => window.__remake.state.flags._ch3_aftermath.tokyoTurns === n, turn + 1);
+        }
+        if (index === 3) await page.locator('[data-test="ch3-aftermath-cleanup"]').click();
+      }
       await page.locator(aftermath(id)).waitFor();
       await page.locator(dt("ch3-aftermath-continue")).click();
       if (index === 0) {

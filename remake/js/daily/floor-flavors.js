@@ -1,7 +1,7 @@
 // 作業台でも使う棚の名前と属性。店番専用の会話や品書きはここから読まない。
 // 店の棚のフレーバー。**本編のフレーバー（data/flavors.json。大会で使える物）から選ぶ**（2026-11-20 オーナー「このゲームの大会とかで使えるフレーバーでの組み合わせで」）。
 // id は本編と同じ。label＝ミックスの名前に使う短い呼び名（メーカー名は付けない）、family＝属性（本編の系統から決まる: fruit→フルーティ／sweet→スイート／
-// 清涼と刺激のあるスパイス→刺激系／花と茶葉→リラックス）、also＝本編の配合棚で表示する追加のジャンル（柑橘の爽やかさや茶葉の落ち着きなど）、chapter＝本編で出回る章。
+// 清涼と刺激のあるスパイス→刺激／花と茶葉→リラックス）、also＝本編の配合棚で表示する追加のジャンル（柑橘の爽やかさや茶葉の落ち着きなど）、chapter＝本編で出回る章。
 // 本編のデータとの食い違い（無い id・系統のずれ・章のずれ・大会で使えない物）は、remake/test/tonari_floor_model.mjs が止める。
 // 本編でのフレーバー名（メーカー名を除いた部分）。ミックス名の後ろの（）に、使ったフレーバーとして出す（TFL44）。
 // label はミックス名を組むための短い呼び名なので、本編の名前と違う物と、長くて折れ目が要る物をここに書く
@@ -23,7 +23,7 @@ const flavor = (id, label, family, also = [], chapter = 1) => {
 };
 
 export const FLAVORS = Object.freeze(Object.fromEntries([
-  // 清涼・スパイス（刺激系）
+  // 清涼・スパイス（刺激）
   flavor("mint", "ミント", "fresh"), flavor("cool_mint", "クールミント", "fresh"), flavor("blueberry_mint", "ベリーミント", "fresh", ["fruit"]),
   flavor("ice_grape", "アイスグレープ", "fresh", ["fruit"]), flavor("ice_lemon", "アイスレモン", "fresh", ["fruit"]),
   flavor("peppermint_shake", "ミントシェーク", "fresh", ["sweet"]), flavor("frozen_citrus", "フローズンシトラス", "fresh", ["fruit"]),

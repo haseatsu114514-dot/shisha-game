@@ -1,3 +1,4 @@
+import { runTournamentEve } from "./tournament-eve.js";
 import { DB, bgUrl } from "../core/data.js";
 import { state, save, markMet } from "../core/state.js";
 import { imageReady, setBg } from "../core/ui.js";
@@ -5,7 +6,6 @@ import { play } from "../vn/engine.js";
 import { preloadBgm } from "../core/audio.js";
 import { MAP, ROOMS } from "./ch2-city-data.js";
 import { CH2_NIGHTS, CH2_FREE_NIGHTS, C_STATION_TASTING_BG, chapterTwoDaySceneDue, syncAgehaVibes } from "./ch2-story-data.js";
-import { grantStrawberrySample } from "./ch2-strawberry-trial.js";
 import { CITY_BACKGROUNDS } from "../core/city-locations.js";
 import { recordSentLime } from "./ch2-lime.js";
 
@@ -48,7 +48,6 @@ async function readStep(step) {
     // 台本で交換した連絡先は、読み終えた時点で連絡先一覧にも記録する（daily/spots.js の hasContact と同じ）
     if (owner.flags[`_lime_contact_${step.met}`] && !owner.contacts.includes(step.met)) owner.contacts.push(step.met);
   }
-  if (step.sample) grantStrawberrySample(owner);
   recordSentLime(owner);
   syncAgehaVibes(owner.flags);
   save();
@@ -92,6 +91,7 @@ export function chapterTwoNights(startDay) {
       done: () => !!state.flags[flag],
       run: async () => {
         for (const step of night.steps) await readStep(step);
+        if (night.day === 13 && !await runTournamentEve()) throw new Error("大会前夜の選択を中断しました");
         state.flags[flag] = true;
       },
     }];

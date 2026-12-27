@@ -440,7 +440,9 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   const { dial, needle, currentZone, currentZoneLabel, justs$, senseExtras, drawArc, rainbowAim, rainbowId,
     tags, destination, omen, readout, drawStatus, summary, pips, pullCount, counter, serveStatus, serveBtn, pullBtn,
     deepBtn, pullLabel, pullIdle, runawayAlert, lifeLeaves, play, main } = direct ? { play: panel } : buildPullPanel(sourceThermo);
-  const setDrawStatus = text => {
+  // 画面の文言を解析せずに、水煙VSの選手ごとの一言を選べるようにする。
+  const setDrawStatus = (text, cue = "") => {
+    step.drawCue = cue;
     step.drawStatus = text;
     if (drawStatus) drawStatus.textContent = text;
   };
@@ -1061,8 +1063,9 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       pullLabel.textContent = "吸っている…";
     }
     emit("pull-inhale", { at: landed, tone: stopTone });
-    setDrawStatus(runawayLanding ? `暴走！ 温度が${landed >= .5 ? "急上昇" : "急降下"}、葉が傷んだ`
-      : `${z.label}で吸っている…`);
+    if (runawayLanding) {
+      setDrawStatus(`暴走！ 温度が${landed >= .5 ? "急上昇" : "急降下"}、葉が傷んだ`, landed >= .5 ? "overheat" : "chill");
+    } else setDrawStatus(`${z.label}で吸っている…`, z.id);
     if (runawayLanding) { SE.runaway(); shake(undefined, 380); if (!direct) play.dataset.runawayStop = "1"; }
     setBenchDraw(cs, z.id, duration);
     const strength = (z.id === "keep" ? .65 : 1) * waterComfort(cs.water).bubble;
@@ -1112,7 +1115,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         return;
       }
       if (isJust) justs++;
-      if (critical) { criticals++; setDrawStatus("会心の一服"); }
+      if (critical) { criticals++; setDrawStatus("会心の一服", "critical"); }
       if (runawayLanding) {
         if (cs.leaf.hp <= 0) { fail("leaf"); return; }
       }
@@ -1261,7 +1264,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       id: "care", thermometer, phase: "coals", forecasts,
       who, face, message: words,
       ask: cs.mode === "tournament" ? "炭は手持ちから。不足は支給だ"
-        : cs.mode === "home" || cs.staffPractice || cs.practiceKind === "rival_battle" ? "調整は2回。交換用の炭は手持ちから減らないぞ" : "炭を何個替える？",
+        : cs.mode === "home" || cs.practiceKind === "rival_battle" || (cs.chapter === 2 && cs.practiceKind === "midcheck") ? "調整は2回。交換用の炭は手持ちから減らないぞ" : "炭を何個替える？",
       select(n) {
         if (care.locked) return;
         care.selected = n;

@@ -826,7 +826,7 @@
       "lines": [
         {
           "speaker": "",
-          "text": "昼の煙幕。洞吹は客席を拭きながら、こちらに手を振った。"
+          "text": "煙幕。洞吹は客席を拭きながら、こちらに手を振った。"
         },
         {
           "speaker": "ayatori",
@@ -835,15 +835,10 @@
         },
         {
           "type": "condition",
-          "condition_type": "flag",
-          "flag": "_ch3_trial_ayatori",
-          "next_true": "tried",
-          "next_false": "untried"
-        },
-        {
-          "speaker": "ayatori",
-          "face": "normal",
-          "text": "大会の日は、最初の一口だけで決めないでね"
+          "condition_type": "tournament_finished",
+          "tournament_chapter": 3,
+          "next_true": "after_tournament",
+          "next_false": "before_tournament"
         },
         {
           "speaker": "hajime",
@@ -909,6 +904,42 @@
             "face": "smile",
             "text": "その代わり、僕からも一つ"
           }
+        ],
+        "before_tournament": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch3_trial_ayatori",
+            "next_true": "tried",
+            "next_false": "untried"
+          },
+          {
+            "speaker": "ayatori",
+            "face": "normal",
+            "text": "大会の日は、最初の一口だけで決めないでね"
+          }
+        ],
+        "after_tournament": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "はい。俺、お客さんが二口目を吸うまで、隣にいたいです"
+          },
+          {
+            "speaker": "ayatori",
+            "face": "smile",
+            "text": "へえ。優勝した人の答えにしては、ずいぶん地味だね"
+          },
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "一口目で帰ったら、後から甘くなった時の顔、見逃しますから"
+          },
+          {
+            "speaker": "ayatori",
+            "face": "smile",
+            "text": "……その顔、君もちゃんと僕に見せてよね"
+          }
         ]
       }
     },
@@ -923,7 +954,7 @@
       "lines": [
         {
           "speaker": "",
-          "text": "Smoke & Glory。昼の店に、ピザの箱が積んである。"
+          "text": "Smoke & Glory。店の奥に、ピザの箱が積んである。"
         },
         {
           "speaker": "steve",
@@ -1002,16 +1033,34 @@
           "text": "スティーブはキッチンタイマーを一つ、俺の手に載せた。"
         },
         {
-          "speaker": "steve",
-          "face": "smile",
-          "text": "予備。大会で鳴らしたら、俺のせいにしていい"
+          "type": "condition",
+          "condition_type": "tournament_finished",
+          "tournament_chapter": 3,
+          "next_true": "after_tournament",
+          "next_false": "before_tournament"
         },
         {
           "speaker": "hajime",
           "face": "smile",
           "text": "……ありがとうございます。借ります"
         }
-      ]
+      ],
+      "branches": {
+        "before_tournament": [
+          {
+            "speaker": "steve",
+            "face": "smile",
+            "text": "予備。大会で鳴らしたら、俺のせいにしていい"
+          }
+        ],
+        "after_tournament": [
+          {
+            "speaker": "steve",
+            "face": "smile",
+            "text": "予備。今度は君の店で鳴らしてくれ。俺が二口目を吸う時にね"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_outing_mukai_steve",

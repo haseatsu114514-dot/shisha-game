@@ -352,7 +352,7 @@ export function openPurikuraStudio({
     });
     const leave = button("pks-leave", "pks-auto", autoLabel, () => {
       if (phase === "start") preview(null);
-      else confirm("おまかせに戻す？", "今の背景とらくがきは消えるよ", "おまかせにする", "pks-auto-confirm", () => preview(null));
+      else confirm("おまかせに戻す？", "今の背景も小道具も、らくがきも消えるよ", "おまかせにする", "pks-auto-confirm", () => preview(null));
     });
     const back = button("pks-leave", "pks-back", "戻る", () => go("start"));
     const edit = button("pks-leave", "purikura-doodle-self", "描き直す", () => go(result ? "edit" : "background"));

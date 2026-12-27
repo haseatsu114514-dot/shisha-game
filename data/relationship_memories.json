@@ -325,6 +325,78 @@
       "echo": "（砂を見て、その日の線を決める。ヌールさんの言葉が、炭の前でよみがえる）"
     },
     {
+      "id": "ayatori_light",
+      "char_id": "ayatori",
+      "dialogue_id": "ch3_ayatori_cleanup",
+      "echo": "（洞吹さんが、俺の来る日は一つだけ、電気を消すのを遅くしてくれる）"
+    },
+    {
+      "id": "ayatori_answer",
+      "char_id": "ayatori",
+      "dialogue_id": "ch3_ayatori_liar",
+      "echo": "（洞吹さんには、違うと思ったら「違う」って返そう。俺の台で確かめて）"
+    },
+    {
+      "id": "steve_seat",
+      "char_id": "steve",
+      "dialogue_id": "ch3_steve_empty_seat",
+      "echo": "（空の席で鳴ったタイマー。スティーブと二人で、炭を下ろした）"
+    },
+    {
+      "id": "steve_lid",
+      "char_id": "steve",
+      "dialogue_id": "ch3_steve_smokehouse",
+      "echo": "（「鳴るまで、蓋は開けるなよ」。スティーブの声が、耳に残ってる）"
+    },
+    {
+      "id": "master_hookah_cup",
+      "char_id": "master_hookah",
+      "dialogue_id": "ch4_longlong_fourth",
+      "echo": "（王煙楼から最初に届いたのは、湯気の立つ杯の写真だった。文字より先に）"
+    },
+    {
+      "id": "master_hookah_bird",
+      "char_id": "master_hookah",
+      "dialogue_id": "ch4_longlong_fifth",
+      "echo": "（王煙楼の話に出てきた、木で彫ったように静かな鶏。あの人も、まだ途中だって）"
+    },
+    {
+      "id": "da_silva_water",
+      "char_id": "da_silva",
+      "dialogue_id": "ch4_festa_bond_3",
+      "echo": "（幕の陰の椅子に、水を一杯。太陽さんが次に休む時の分だ）"
+    },
+    {
+      "id": "da_silva_clap",
+      "char_id": "da_silva",
+      "dialogue_id": "ch5_taiyo_bond_5",
+      "echo": "（俺が一度だけ手を叩いたら、太陽さんの手拍子まで、ゆっくりになった）"
+    },
+    {
+      "id": "sheikh_seat",
+      "char_id": "sheikh",
+      "dialogue_id": "ch5_sheikh_bond_4",
+      "echo": "（路地裏のあの人が、俺の一台で眠った。「客の椅子は、こんなに深かったか」）"
+    },
+    {
+      "id": "sheikh_coal",
+      "char_id": "sheikh",
+      "dialogue_id": "ch5_sheikh_bond_5",
+      "echo": "（路地裏のあの人が、俺の代わりに聞いてくれた。炭を返す順番まで）"
+    },
+    {
+      "id": "noor_board",
+      "char_id": "noor",
+      "dialogue_id": "ch4_noor_invite",
+      "echo": "（ヌールさんの板の傷。転んだ跡も、お客さんの最初の一回だ）"
+    },
+    {
+      "id": "noor_star",
+      "char_id": "noor",
+      "dialogue_id": "ch4_noor_cafe_4",
+      "echo": "（ヌールさんがリストの一番上に付けた星。俺は、どの通りを案内しよう）"
+    },
+    {
       "id": "tofu_regular_throat",
       "char_id": "customer",
       "dialogue_id": "ch3_chain_tofu_3",

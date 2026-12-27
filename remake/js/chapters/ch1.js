@@ -94,8 +94,16 @@ export function setupHooks() {
     .replace(/\{tsumugiContestTheme\}/g, DB.characters.tsumugi?.art_contest?.theme || "光");
   // 交友の締めくくり: lover / romance_open。story_seen は固有会話を読んだか（約束・既知の話の分岐）
   // taste_distant は物語の味覚不調の間か（daily/taste-distant.js。#5258）
-  hooks.evalCondition = (line) => line.condition_type === "story_seen" ? storySeen(line.dialogue)
-    : line.condition_type === "taste_distant" ? tasteDistant() : bondCondition(line);
+  hooks.evalCondition = (line) => {
+    if (line.condition_type === "first_brew_still_dry") {
+      // 初回も調整後も煙を出せなかった時だけ、褒め言葉の代わりに返事を待ったことを思い出す。
+      const brew = state.flags._ch1_opening?.firstBrew;
+      return brew?.finish === "dry" && ["dry", "failed"].includes(brew.adjustment?.finish);
+    }
+    if (line.condition_type === "story_seen") return storySeen(line.dialogue);
+    if (line.condition_type === "taste_distant") return tasteDistant();
+    return bondCondition(line);
+  };
   hooks.onChoice = (dialogueId, choiceId, branch, nextId, choice, line) => {
     // 途中の質問・締めくくりの最後の質問（choice.romance＝隠し恋愛値。選択肢 id ごとに一度だけ）
     recordRomanceChoice(line, choice);

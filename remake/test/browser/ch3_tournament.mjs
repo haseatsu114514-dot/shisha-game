@@ -304,6 +304,17 @@ await suite("ch3-tournament", async check => {
     const scenes = ["ch3_abyss_hotel", "ch3_mashiro_recovery", "ch3_naru_reconcile", "ch3_enmaku_cleanup",
       "ch3_ageha_reunion", "ch3_tsumugi_result", "ch3_home_customer"]; // STK23: 帰郷した夜の最後が帰郷の客
     for (const [index, scene] of scenes.entries()) {
+      // 全国優勝の翌日は、ましろの席の後に昼夜、なるへの報告を挟んで翌日にも昼夜の自由時間。
+      if (index === 2 || index === 3) {
+        for (const turn of index === 2 ? [0, 1] : [2, 3]) {
+          const rest = page.locator('[data-test="ch3-aftermath-rest"]');
+          await rest.waitFor();
+          assert.equal((await get(page)).flags._ch3_aftermath.tokyoTurns, turn);
+          await rest.click();
+          await page.waitForFunction(n => window.__remake.state.flags._ch3_aftermath.tokyoTurns === n, turn + 1);
+        }
+        if (index === 3) await page.locator('[data-test="ch3-aftermath-cleanup"]').click();
+      }
       await page.locator(aftermath(scene)).waitFor();
       if (index === 0) assert(await page.locator('#bg > .bg-img').last().evaluate(node =>
         node.style.backgroundImage.includes('bg_mukai_shop')),
@@ -333,8 +344,8 @@ await suite("ch3-tournament", async check => {
     assert.equal(state.phase, "cleared");
     assert.equal(state.flags._ch3_tournament.history.length, 1);
     await page.reload();
-    // STK23: あげはの再会を帰郷した夜へ移したので、第3章は帰郷した夜（DAY 16）で終わる。
-    assert.match(await page.locator('[data-test="title-continue"]').innerText(), /第3章\s*DAY 16/);
+    // STK23: あげはの再会を帰郷した夜へ移したので、第3章は帰郷した夜（DAY 17）で終わる。
+    assert.match(await page.locator('[data-test="title-continue"]').innerText(), /第3章\s*DAY 17/);
   }, { reducedMotion: "reduce" });
   // 結果発表（TSH10）: その場で優勝が決まると 10カウント → 板（票）→ CHAMPION → 板に紙吹雪。押す所へフォーカスが戻る。
   await check("result-reveal-champion-splash-and-confetti", async page => {

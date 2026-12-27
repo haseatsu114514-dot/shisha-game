@@ -38,7 +38,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "指を伸ばしかけて、封筒を抱え直した。"
+          "text": "紙の端から、ようやく目を離した。"
         },
         {
           "speaker": "",
@@ -595,7 +595,7 @@
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "……なるの置き方。KEMURIYAの",
+          "text": "……なるの置き方。ケムリヤの",
           "portrait": "hajime",
           "portrait_face": "smile"
         },
@@ -2055,7 +2055,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "……C.STATIONで、ですか"
+          "text": "……C.STATIONの新人が？"
         },
         {
           "speaker": "sumi",
@@ -2279,11 +2279,6 @@
         {
           "speaker": "dr_charcoal",
           "face": "normal",
-          "text": "名人の日も、ひどい日も、同じ一台が出る。そんな道具が作りたい"
-        },
-        {
-          "speaker": "dr_charcoal",
-          "face": "normal",
           "text": "世界大会の動画は、ご覧になりましたか"
         },
         {
@@ -2393,12 +2388,7 @@
         {
           "speaker": "dr_charcoal",
           "face": "normal",
-          "text": "ええ。今日を一日目として、九十日目まで。日取りは君にお任せします"
-        },
-        {
-          "speaker": "dr_charcoal",
-          "face": "normal",
-          "text": "日が決まっていなければ、九十日目の朝に私から電話します。その日に勝負です"
+          "text": "今日を含めて九十日。未定なら、最終日の朝に電話して当日勝負です"
         },
         {
           "speaker": "hajime",
@@ -2786,7 +2776,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "では、吸い出しも早めにして、最初から軽めに吸えるようにしますね。吸ってみて気になるところがあれば、教えてください"
+          "text": "では、吸い出しを早めて、最初から軽めにしますね。気になるところは教えてください"
         },
         {
           "speaker": "",
@@ -2820,11 +2810,6 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "それがあると、助かる日もあると思います"
-        },
-        {
-          "speaker": "dr_charcoal",
-          "face": "normal",
-          "text": "ええ。作れない日に来た客にも、一台を出せる"
         },
         {
           "speaker": "",
@@ -3072,6 +3057,7 @@
         },
         {
           "type": "reflection",
+          "prefer_memories": ["da_silva_clap", "sheikh_seat", "sheikh_coal"],
           "chars": [
             "sumi",
             "tsumugi",
@@ -3087,7 +3073,7 @@
             "mashiro",
             "noor"
           ],
-          "comment": "勝負の前の振り返り。第5章は交流した相手（人物タブの顔ぶれ）だけを思い出す。第3・4章の前夜に浮かんだ大会の相手を繰り返さない。未交流でもスミさんの記憶は第1章の必須場面で残る（正本: story_and_structure 第5章「回想は本当にプレイした交流だけ」）"
+          "comment": "勝負の前の振り返り。第5章は交流した相手（人物タブの顔ぶれ）だけを思い出す。第3・4章の前夜の記憶は繰り返さず、第5章で新たに経験した屋敷の交流だけを別に拾う。未交流でもスミさんの記憶は第1章の必須場面で残る（正本: story_and_structure 第5章「回想は本当にプレイした交流だけ」）"
         },
         {
           "speaker": "",
@@ -3554,7 +3540,7 @@
         {
           "speaker": "dr_charcoal",
           "face": "normal",
-          "text": "鉄の煙の、ヴォルクさんの計器の記録も借りました。数字の隣に、客の一言まで書いてあった"
+          "text": "ヴォルクさんに借りた記録には、計器の数字の隣に客の一言まで"
         },
         {
           "speaker": "",
@@ -3651,7 +3637,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "二人ともです"
+          "text": "二人ともです。博士の手も、机の上で同じだけ"
         },
         {
           "speaker": "",
@@ -5331,17 +5317,7 @@
         {
           "speaker": "dr_charcoal",
           "face": "normal",
-          "text": "ボウルは、こちらとこちら。炭も同じ箱から"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "ホースの長さも、合わせてもらっていいですか"
-        },
-        {
-          "speaker": "dr_charcoal",
-          "face": "normal",
-          "text": "ええ、もちろん"
+          "text": "ボウルは同じ型、ホースも同じ長さです。炭はこの箱から"
         },
         {
           "speaker": "hajime",

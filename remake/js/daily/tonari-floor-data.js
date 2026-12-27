@@ -3,12 +3,18 @@
 // 提供は、並んでいるミックスの一覧から選ぶ（原作の、キャストを卓に着ける所にあたる。一覧はシャッフルできる）。
 // 売上は店のお金。はじめには tonari.js が日当（基本給・売上歩合・手当）を渡す。
 // 原価・仕入れ・利益は扱わない（「ただ満足させて売上をいかに上げるかのゲームにする」。東京編・ドバイ編のバイトでも同じ遊びを使う）。
+import { GENRES } from "../core/flavor-genres.js";
 import { FLAVORS } from "./floor-flavors.js";
 import { CHAT_COMMON } from "./floor-chats.js";
 
 // 単価（2026-11-20 オーナー指定）: 基本（シーシャ一台）2,000円・チャージ700円（ひとり）・
 // トップ替え（おかわり）が入ると＋1,500円・ドリンクは1杯600円（初回の1杯は必ず注文。追加は居心地しだい）。
 export const PRICE = Object.freeze({ shisha: 2000, charge: 700, top: 1500, drink: 600 });
+
+function wish(id, say) {
+  const { label, color } = GENRES[id];
+  return Object.freeze({ id, label, color, say: Object.freeze(say) });
+}
 
 /**
  * 客の気分（どんな一台が吸いたいか）＝ミックスの属性。原作の「見た目のタイプ」にあたり、どの一台にも、第1属性（◎）と第2属性（第1と異なる場合は○）がある。
@@ -19,22 +25,22 @@ export const PRICE = Object.freeze({ shisha: 2000, charge: 700, top: 1500, drink
 // フレーバーの名前は言わない（本編の人物も名指ししない・#5048）。24字以内・末尾に「。」を付けない。おかわりでは前置きの後に続くので、「お願いします」で頼む形にしない。
 // say[0]・say[1] はチュートリアルが番号で使う（createFloorTutorial）ので、順番を変えない
 export const WISHES = Object.freeze([
-  Object.freeze({ id: "fruit", label: "フルーティ", color: "#ff8f6b", say: Object.freeze([
+  wish("fruit", [
     "フルーツ系が吸いたいな", "果物っぽいのが吸いたいです", "フルーツ系の気分です", "フルーティなのがいいな",
     "甘酸っぱい果物系がいいな", "フルーツっぽい香りが欲しいな", "みずみずしい果物系がいいです", "果物系の気分なんですよね",
-  ]) }),
-  Object.freeze({ id: "sweet", label: "スイート", color: "#f7a8d8", say: Object.freeze([
+  ]),
+  wish("sweet", [
     "お菓子系が吸いたい", "甘いのが吸いたい気分です", "甘めのがいいな", "デザートみたいなのがいいです",
     "甘いのにしようかな", "スイーツっぽいのが吸いたいな", "とびきり甘いのがいいです", "お菓子みたいな香りがいいな",
-  ]) }),
-  Object.freeze({ id: "fresh", label: "刺激系", color: "#7fd8e8", say: Object.freeze([
+  ]),
+  wish("fresh", [
     "ピリッとしたのがいいな", "爽快な刺激が欲しいです", "スーッとするのが吸いたいな", "すっきりするのがいいな",
     "刺激強めの気分なんです", "ひんやり爽快なのがいいな", "キリッとしたのが吸いたいです", "清涼感が欲しいです",
-  ]) }),
-  Object.freeze({ id: "deep", label: "リラックス", color: "#b9a6ff", say: Object.freeze([
+  ]),
+  wish("deep", [
     "まったりできるのがいいな", "落ち着くのが吸いたいです", "のんびりできるのがいいな", "ゆったりした香りがいいです",
     "ほっとするのが吸いたいな", "ゆっくりしたい気分です", "くつろげるのが吸いたいです", "気持ちが休まるのがいいな",
-  ]) }),
+  ]),
 ]);
 export const WISH_IDS = Object.freeze(WISHES.map((w) => w.id));
 

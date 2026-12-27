@@ -1,4 +1,4 @@
-import { notifyMastery, notifyPracticeLemon } from "../core/mastery-notice.js";
+import { notifyMastery } from "../core/mastery-notice.js";
 import { gainFlavorExperience, masteryDay } from "../core/flavor-mastery.js";
 import { DB } from "../core/data.js";
 // 日常で一台を通して作り、提供後の調整も実際に練習する。
@@ -42,7 +42,6 @@ export async function makeToServing(cs, { adjustments = false, checkCurrent = ()
   const confirmed = await stepMix(cs, signal);
   checkCurrent();
   if (confirmed === false) return false;
-  if (cs.practiceSpent) notifyPracticeLemon(state, cs.practiceSpent.own);
   onStep?.("mix", cs);
   await stepPack(cs, signal);
   checkCurrent();
@@ -63,7 +62,7 @@ export async function makeToServing(cs, { adjustments = false, checkCurrent = ()
   return true;
 }
 
-export async function runFullPractice({ coached = false, adjustments = true, kind = "practice", orderId = kind, staffPractice = false, isCurrent = null, note = null, onStep = null } = {}) {
+export async function runFullPractice({ coached = false, adjustments = true, kind = "practice", orderId = kind, isCurrent = null, note = null, onStep = null } = {}) {
   // 呼出し元が指定した制作だけを中断判定する。既存の自由練習等は従来どおり。
   const owner = state;
   const checkCurrent = () => {
@@ -74,12 +73,11 @@ export async function runFullPractice({ coached = false, adjustments = true, kin
   const cs = newSession(coached ? "tutorial" : "rehearsal");
   cs.practiceKind = kind;
   cs.practiceOrder = orderId;
-  cs.staffPractice = staffPractice;
   // 通しのリハーサルだけ、その章の本番と同じ葉量・経過時間・調整回数で行う。
-  if (kind === "rehearsal" && !coached && !staffPractice) applyTournamentFormat(cs, owner.chapter);
-  const preparationKey = JSON.stringify([owner.chapter, staffPractice, orderId]);
+  if (kind === "rehearsal" && !coached) applyTournamentFormat(cs, owner.chapter);
+  // 2番目の値は旧セーブの配合と同じキーで呼び出すために残す。
+  const preparationKey = JSON.stringify([owner.chapter, false, orderId]);
   if (!coached) cs.preparation = { previous: owner.flags._craft_last_preparation?.[preparationKey] };
-  if (staffPractice) { cs.eventTitle = "PRACTICE"; cs.eventNote = "まかないで練習"; }
   if (note) cs.eventNote = note;
   const served = await makeToServing(cs, {
     adjustments, checkCurrent, onStep,
@@ -102,13 +100,8 @@ export async function runFullPractice({ coached = false, adjustments = true, kin
   // 対象試合（ライバル戦・なる戦）は勝敗前の先行加算をせず、勝利確定時にだけ加える（#5902）。
   const battleMatch = kind === "rival_battle" || orderId === "naru_match";
   const key = !coached && !battleMatch && `_mastery_practice_${masteryDay(state)}_${kind}`;
-  cs.masteryGained = false;
-  if (cs.pullDone && !state.flags[key] && !coached && !battleMatch) {
-    const own = Object.values(cs.practiceSpent?.own || {}).reduce((a, b) => a + b, 0);
-    const total = Object.values(cs.mix).reduce((a, b) => a + b, 0);
-    const budget = staffPractice ? 2 + 4 * own / Math.max(1, total) : 2;
-    const gains = gainFlavorExperience(state, cs.mix, budget, DB.flavorById);
-    cs.masteryGained = gains.some(({ delta }) => delta > 0);
+  if (key && cs.pullDone && !state.flags[key]) {
+    const gains = gainFlavorExperience(state, cs.mix, 2, DB.flavorById);
     notifyMastery(gains, cs.mix);
     state.flags[key] = true;
   }

@@ -26,7 +26,7 @@ const plus = n => n ? "+" + n : "―";
 // 開始前にだけ出す見本の表紙。通常プレイでは吸い出しからそのまま得票を見せる。
 function invitation(stage, cs, begin) {
   stage.show("cover",
-    el("div.ac-cover", [img("img/cgs/portrait/cg_ch1_tournament_battle.webp"), shine()]),
+    el("div.ac-cover", [img("img/backgrounds/bg_tournament_stage.webp"), shine()]),
     title(el("em", "見本の一台")),
     el("div.ac-entry", [
       img(showArt("crown.svg")),

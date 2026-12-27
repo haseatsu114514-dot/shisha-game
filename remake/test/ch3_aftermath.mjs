@@ -6,7 +6,7 @@ import { playerRegion } from "../js/core/tokyo-visits.js";
 import { CH3_AFTERMATH_SCENES, CH3_AFTERMATH_DETOURS, canRunChapterThreeAftermath, beginChapterThreeAftermath,
   chapterThreeAftermathProgress, completeChapterThreeAftermathScene, availableAftermathDetours,
   completeAftermathDetour, CH3_AFTERMATH_LESSONS, availableAftermathLessons, CH3_AFTERMATH_FINALES,
-  availableAftermathFinales, AFTERMATH_HEART_PTS } from "../js/chapters/ch3-aftermath-progress.js";
+  startTokyoBreak, spendTokyoTurn, finishTokyoReport, tokyoBreakOpen, availableAftermathFinales, AFTERMATH_HEART_PTS } from "../js/chapters/ch3-aftermath-progress.js";
 import { agehaConfessionDue, beginAgehaConfessionDay, AGEHA_CONFESSION_DAY_AFTER_WIN, AGEHA_HEART_MAX_PTS } from "../js/chapters/ch3-romance-entry.js";
 import { AFFINITY_RANK_PTS } from "../js/core/stats.js";
 import { classifyFlag } from "../js/core/carry.js";
@@ -150,7 +150,7 @@ const MASHIRO_EXTRAS = ["ch3_mashiro_timer_side", "ch3_mashiro_cup_warm", "ch3_m
   "ch3_mashiro_leaf_rest", "ch3_mashiro_bench_tea", "ch3_mashiro_toolbox", "ch3_mashiro_doze", "ch3_mashiro_heavy_room"];
 const detourIds = ["ch3_mukai_after_tournament", "ch3_cigarman_trace", "ch3_emil_workshop", ...VOLK_VISITS, "ch3_volk_after_ch3",
   "ch3_volk_lime", "ch3_volk_nightside", "ch3_volk_fifth", "ch3_volk_revisit", "ch3_rival_volk_steve_greeting",
-  "ch3_rival_volk_steve_seat",
+  "ch3_rival_volk_steve_seat", "ch3_ayatori_lime", "ch3_steve_lime",
   "ch3_ayatori_missed", "ch3_ayatori_cleanup", "ch3_ayatori_liar", "ch3_ayatori_first_reply",
   "ch3_steve_two_timers", "ch3_steve_empty_seat", "ch3_steve_smokehouse", "ch3_steve_tongs", "ch3_steve_watch", "ch3_ayatori_steve_notes",
   "ch3_mashiro_mukai_syrup_shelf", "ch3_mashiro_mukai_shelf_tags",
@@ -797,3 +797,37 @@ console.log("PASS: Chapter 3 victory aftermath saves seven scenes once, crosses 
   assert.equal(party.chapterThreePartyWindow(visitor), false, "a lit timer does not schedule another invitation");
 }
 console.log("PASS: post-tournament party preserves dates, reservations and old checkpoints; guests, award and reload are guarded");
+
+// #5939。大会翌日のましろ・なるの時刻を保ったまま、帰郷日の前に昼夜4枠。
+{
+  let s = winningSave();
+  beginChapterThreeAftermath(s);
+  assert(completeChapterThreeAftermathScene(s, "ch3_abyss_hotel"));
+  assert(startTokyoBreak(s));
+  assert(!startTokyoBreak(s));
+  for (let turn = 0; turn < 4; turn++) {
+    s = JSON.parse(JSON.stringify(s));
+    assert(tokyoBreakOpen(s));
+    assert.equal(playerRegion(s), "tokyo");
+    assert.deepEqual([s.day, s.slot], [43 + Math.floor(turn / 2), turn % 2]);
+    assert(spendTokyoTurn(s, turn));
+    assert(!spendTokyoTurn(s, turn));
+    if (turn === 1) {
+      assert(!tokyoBreakOpen(s));
+      assert.deepEqual([s.day, s.slot], [43, 1]);
+      assert(finishTokyoReport(s));
+      assert(!finishTokyoReport(s));
+    }
+  }
+  assert(!tokyoBreakOpen(s));
+  Object.assign(s.met, { ayatori: true, steve: true });
+  Object.assign(s.affinity, { ayatori: 9, steve: 20 });
+  const last = availableAftermathDetours(s).map(scene => scene.id);
+  assert(last.includes("ch3_ayatori_lime") && last.includes("ch3_steve_lime"));
+  assert(!last.includes("ch3_ayatori_steve_notes"));
+  assert(completeChapterThreeAftermathScene(s, "ch3_naru_reconcile"));
+  assert.deepEqual([s.day, s.slot, s.flags._ch3_aftermath.stage], [45, 0, 3]);
+  assert(completeChapterThreeAftermathScene(s, "ch3_enmaku_cleanup"));
+  assert.equal(playerRegion(s), "home");
+  assert.deepEqual([s.day, s.slot], [45, 1]);
+}

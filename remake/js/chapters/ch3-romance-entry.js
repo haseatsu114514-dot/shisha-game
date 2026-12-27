@@ -52,7 +52,7 @@ export function beginAgehaConfessionDay(value) {
   if (!agehaConfessionDue(value)) return false;
   const winDay = value.flags._ch3_aftermath?.winDay;
   if (!Number.isInteger(winDay)) return false;
-  const day = winDay + AGEHA_CONFESSION_DAY_AFTER_WIN;
+  const day = winDay + AGEHA_CONFESSION_DAY_AFTER_WIN + (value.flags._ch3_aftermath.tokyoTurns === 4 ? 1 : 0);
   if (value.day >= day) return false;
   value.day = day;
   value.slot = 0;

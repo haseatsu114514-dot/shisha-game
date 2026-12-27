@@ -6,6 +6,7 @@ import { el } from "../core/util.js";
 import { state, save, loadFromSlot, requestResumeOnBoot, flushPendingSave } from "../core/state.js";
 import { completionActions, createChapterActions } from "../core/chapter-actions.js";
 import { createChapterMenu } from "../core/chapter-menu.js";
+import { addStamina } from "../core/stats.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { layers, showScreen, setBg, enterScene, toast, withChapterLoading, withSceneLoading } from "../core/ui.js";
 import { playBgm } from "../core/audio.js";
@@ -20,7 +21,7 @@ import { awardChapterClearExp, readyLessons, consultLessons } from "../core/grow
 import { chapterGrowthNight } from "../core/chapter-growth.js";
 import { chapterThreePartyGuests, chapterThreePartyUnlocked } from "./ch3-party-progress.js";
 import { finaleDue, playFinale } from "../daily/bonds.js";
-import { CH3_AFTERMATH_SCENES, CH3_AFTERMATH_DETOURS, CH3_AFTERMATH_FINALES, canRunChapterThreeAftermath, beginChapterThreeAftermath,
+import { startTokyoBreak, tokyoBreakOpen, spendTokyoTurn, finishTokyoReport, CH3_AFTERMATH_SCENES, CH3_AFTERMATH_DETOURS, CH3_AFTERMATH_FINALES, canRunChapterThreeAftermath, beginChapterThreeAftermath,
   chapterThreeAftermathProgress, completeChapterThreeAftermathScene, availableAftermathDetours,
   completeAftermathDetour, availableAftermathLessons, availableAftermathFinales } from "./ch3-aftermath-progress.js";
 import { createChapterCard } from "../core/chapter-card.js";
@@ -139,7 +140,10 @@ async function renderDetours(owner) {
 async function readDetour(owner, id) {
   // 押した時点で条件を引き直す。古い画面・二重クリックで再読しない。
   const scene = availableAftermathDetours(state).find(item => item.id === id);
-  if (scene && !await readScene(owner, scene)) return;
+  // 自由行動中は本筋の次の場面（なるへの報告）の時刻ではなく、いまの昼夜で店を描く。
+  const visit = Number.isInteger(state.flags._ch3_aftermath.tokyoTurns)
+    ? { ...scene, slot: state.slot } : scene;
+  if (scene && !await readScene(owner, visit)) return;
   if (scene && completeAftermathDetour(state, id)) save();
   // 鉄の煙の寄り道を読んだその場で、灯した授業をヴォルクに相談する（大会前の寄り道の鉄の煙と同じ）
   if (scene?.location === "鉄の煙" && live(owner)) await consultAftermathLesson(owner, "volk");
@@ -154,8 +158,7 @@ async function readAftermathFinale(owner, who) {
   // 押した時点で条件を引き直す。古い画面・二重クリックで再読しない。
   const entry = availableAftermathFinales(state, finaleDue).find(item => item.who === who);
   if (!entry || !live(owner)) return;
-  const scene = CH3_AFTERMATH_SCENES[chapterThreeAftermathProgress(state).stage];
-  const background = bgUrl(entry.bg, scene?.slot ? "night" : "day");
+  const background = bgUrl(entry.bg, state.slot ? "night" : "day");
   await enterScene(background);
   if (!live(owner)) return;
   showScreen("none", null);
@@ -175,8 +178,7 @@ async function consultAftermathLesson(owner, who) {
   // 押した時点で条件を引き直す。古い画面・二重クリック・相談済みでは何もしない。
   const entry = availableAftermathLessons(state, readyLessons).find(item => item.who === who);
   if (!entry || !live(owner)) return;
-  const scene = CH3_AFTERMATH_SCENES[chapterThreeAftermathProgress(state).stage];
-  const background = bgUrl(entry.bg, scene?.slot ? "night" : "day");
+  const background = bgUrl(entry.bg, state.slot ? "night" : "day");
   await enterScene(background);
   if (!live(owner)) return;
   showScreen("none", null);
@@ -276,11 +278,62 @@ function renderAgehaConfession(owner) {
   ], "帰郷してから", "confession_ageha");
 }
 
+async function finishReport(owner) {
+  const day = state.day;
+  if (!finishTokyoReport(state)) return;
+  if (state.day !== day && tokyoBreakOpen(state)) {
+    addStamina(55, { sleep: true });
+  }
+  save();
+  await renderStage(owner);
+}
+
 async function renderStage(owner) {
   if (!live(owner)) return;
   if (!await chapterGrowthNight(owner, () => live(owner))) return;
   const progress = chapterThreeAftermathProgress(state);
   const scene = CH3_AFTERMATH_SCENES[progress.stage];
+  if (tokyoBreakOpen(state)) {
+    const turn = progress.tokyoTurns;
+    const finish = async () => {
+      if (!live(owner)) return;
+      if (spendTokyoTurn(state, turn)) save();
+      await renderStage(owner);
+    };
+    await enterScene(bgUrl("bg_mukai_shop", state.slot ? "night" : "day"));
+    if (!live(owner)) return;
+    card(owner, "tokyo", `DAY ${chapterDay(state)}・${state.slot ? "夜" : "昼"} ／ 東京・残り${4 - turn}行動`,
+      turn < 2 ? "煙幕の片づけまで、あと二日。今なら、あの人の店に客として座れる。"
+        : "明日は煙幕の片づけだ。帰る前に、もう一度会っておこう。", [
+        button(owner, "東京の地図を開く", "map", async () => {
+          const { visitAfterVictory } = await withSceneLoading(import("./ch3-tokyo-break.js"), "東京の地図を準備しています…");
+          if (!live(owner)) return;
+          if (await visitAfterVictory()) await finish();
+          else if (live(owner)) await renderStage(owner);
+        }, true),
+        button(owner, "mukaiの奥の部屋で休む", "rest", async () => {
+          addStamina(55);
+          await finish();
+        }),
+        ...detourActions(owner),
+      ], `体力 ${state.stamina} ／ ${state.money.toLocaleString("ja-JP")}円`);
+    return;
+  }
+  // 最後の来店で上がった好感度も、東京を発つ前に回収できる。
+  if (scene?.id === "ch3_naru_reconcile" && progress.tokyoTurns === 4) {
+    await enterScene(bgUrl("bg_mukai_shop", "night"));
+    if (!live(owner)) return;
+    card(owner, "last-night", `DAY ${chapterDay(state)}・夜 ／ 東京で最後の夜`,
+      "明日の朝、煙幕の片づけに行く。まだ、顔を見ておきたい人はいたかな。", [
+        button(owner, "片づけの朝へ", "cleanup", async () => {
+          if (!completeChapterThreeAftermathScene(state, scene.id)) return;
+          save();
+          await renderStage(owner);
+        }, true),
+        ...detourActions(owner),
+      ], "寄り道をしても、予定は進みません。");
+    return;
+  }
   if (scene?.id === "ch3_naru_reconcile" && state.flags._ch3_naru_party_ready) {
     const actions = [];
     if (chapterThreePartyGuests(state).length >= 2) actions.push(button(owner, "ピザとシーシャの夜を開く", "party", async () => {
@@ -293,14 +346,11 @@ async function renderStage(owner) {
       finally { if (owner.controller === controller) owner.controller = null; }
       if (live(owner)) await renderStage(owner);
     }, true));
-    actions.push(button(owner, "翌朝へ進む", "party-next", async () => {
-      if (!completeChapterThreeAftermathScene(state, scene.id)) return;
-      save(); await renderStage(owner);
-    }, !actions.length));
+    actions.push(button(owner, "翌朝へ進む", "party-next", () => finishReport(owner), !actions.length));
     await enterScene(bgUrl("bg_mukai_shop", "night"));
     if (!live(owner)) return;
     card(owner, "party-night", `DAY ${chapterDay(state)}・夜 ／ 帰郷の前に`,
-      state.flags._ch3_pizza_party ? "仲間と過ごした夜の話を胸に、明日の帰り支度をする。"
+      state.flags._ch3_pizza_party ? "仲間と過ごした夜の話を胸に、mukaiへ戻る。"
         : "なるへの報告は終わった。東京にいる仲間を、スティーブの店に誘える。",
       actions, "開催できるのは、この夜に予定が重ならない、前回と違う仲間が2人以上いる時です。");
     return;
@@ -338,7 +388,9 @@ async function renderStage(owner) {
         state.flags._ch3_naru_party_ready = true;
         save(); await renderStage(owner); return;
       }
-      if (!completeChapterThreeAftermathScene(state, scene.id)) return;
+      if (scene.id === "ch3_naru_reconcile") return finishReport(owner);
+      if (scene.id === "ch3_mashiro_recovery") startTokyoBreak(state);
+      else if (!completeChapterThreeAftermathScene(state, scene.id)) return;
       if (state.flags._ch3_cleared) awardChapterClearExp();
       save();
       await renderStage(owner);

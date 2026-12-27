@@ -254,7 +254,7 @@ export async function openShop(opts = {}) {
       state.flags._recipe_sample_guide = true;
       save();
       await modal({ title: "レシピ帳", className: "shop-dialog", ...guideLines([
-        "葉を手に入れるたび、サンプルレシピが5つ載る。",
+        "新しい系統の葉を手に入れると、サンプルレシピが5つ載る。",
         "使っても使わなくても、評価には関係ない。",
         "家で組んだ一台は、持ち物のレシピ帳→「家の試作」からオリジナルレシピに残せる。",
       ]), options: [{ label: "買い物へ", value: true, primary: true, test: "recipe-sample-guide-go" }] });

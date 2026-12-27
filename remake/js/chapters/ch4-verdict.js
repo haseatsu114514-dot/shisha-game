@@ -23,14 +23,13 @@ const HALL_HINTS = Object.freeze({
   moved: "冷房が止まった練習会場では、重くなりかけた所で炭を一つ離すと、重さが止まった。",
   waited: "冷房が止まった練習会場では、五分で一口目が重くなった。照明の下は、もっと早い。",
 });
-// 調整の前に「吸い心地を聞く」を選んだ回数で、作業着の客の最後の一言を足す（#5225・customerChecks）。
+// 調整中の感想は香りを尋ねる前に返し、どの回数でも「また頼む」で締める（#5225）。
 const CUSTOMER_LAST_WORDS = Object.freeze({
   thrice: "三度とも、俺の返事を待ってから炭を見たな。……気が楽だったよ",
   twice: "途中で二度、聞いてくれたな。答えるのも、悪くなかった",
   once: "途中で一度、聞いてくれたな。あれで、一息つけた",
   none: "途中、何も聞かれなかった。なのに、重くなる前に直ってた",
 });
-const CUSTOMER_LAST_LINE = "そうか。……札がなくても、また頼む";
 
 export function chapterFourCraftAdvice(value, step) {
   const plan = PLANS[value.flags?._ch4_strategy];
@@ -107,12 +106,12 @@ export function chapterFourFinalDialogue(source, value, cs) {
   const words = chapterFourCustomerLastWords(cs);
   return { ...source, lines: lines.flatMap(row => {
     if (row.cue === "ch4_customer_mix" && mix) return { ...row, text: `${mix}です` };
-    if (row.text === CUSTOMER_LAST_LINE && words) return [row, line(words, "customer")];
+    if (row.cue === "ch4_customer_aroma_question" && words) return [line(words, "customer"), row];
     return row;
   }) };
 }
 
-/** 調整の前に吸い心地を聞いた回数から、作業着の客の最後の一言を選ぶ。記録の無い保存は空（台本どおり）。 */
+/** 調整の前に吸い心地を聞いた回数から、作業着の客の感想を選ぶ。記録の無い保存は空（台本どおり）。 */
 export function chapterFourCustomerLastWords(cs) {
   const checks = (cs?.customerChecks || []).filter(value => typeof value === "boolean");
   if (!checks.length) return "";

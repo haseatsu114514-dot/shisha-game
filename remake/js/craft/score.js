@@ -173,6 +173,30 @@ export function volkStepBonus(cs, result, grape = grapeReceptionBonus(state, cs,
 }
 
 /** 章のボーナス（前日リハーサル・前夜の過ごし方・贈られたハガル） */
+// 本番の一台だけを対象に、各章で確定した講評を読む。再計算や再挑戦で点数を蓄積しない。
+export function preparationBonus(chapter, flags = {}) {
+  const sources = [];
+  const cap = chapter === 4 ? 3 : 1;
+  let points = 0;
+  if (chapter === 3) {
+    for (const [key, name] of [["_ch3_trial_ayatori", "洞吹"], ["_ch3_trial_steve", "スティーブ"]]) {
+      if (flags[key]?.result === "good") { points += .5; sources.push(name + "の試作"); }
+    }
+  } else if (chapter === 2 || chapter === 4) {
+    const grade = chapter === 2 ? flags._ch2_prep_rehearsal_result : flags._ch4_rehearsal?.result;
+    if (grade === "great" || grade === "good") {
+      points = grade === "great" ? cap : cap / 2;
+      sources.push(chapter === 2 ? "最後の通し" : "前日リハーサル");
+    }
+  } else return null;
+  const eve = flags._tournament_eve;
+  if (points < cap && eve?.chapter === chapter && eve.choice === "review") {
+    points = Math.min(cap, points + .5);
+    sources.push("前夜の手順確認");
+  }
+  return points ? { points, note: sources.join("・") + " +" + points + "点" } : null;
+}
+
 export function bonusOf(cs = null) {
   let b = 0;
   const notes = [];
@@ -225,7 +249,11 @@ export function bonusOf(cs = null) {
     ? mixMasteryProfile(cs.masteryAtStart ? { flavorMastery: cs.masteryAtStart } : state, cs.mix, DB.flavorById).bonus
       * (cs.levelFinal ? .5 : 1) : 0;
   if (mastery > 0) { b += mastery; notes.push(`フレーバーの熟練度 +${mastery.toFixed(1)}`); }
-  return { bonus: b, notes };
+  // 審査も読む総合点へ一度だけ加える。第4章では総合点が最終評価の一部を占める。
+  const preparation = cs?.mode === "tournament" && careKept && !cs.failed
+    ? preparationBonus(cs.chapter, state?.flags) : null;
+  if (preparation) { b += preparation.points; notes.push(preparation.note); }
+  return preparation ? { bonus: b, notes, preparation } : { bonus: b, notes };
 }
 
 /** 最終採点と暫定表示で同じ重みを使う。 */
@@ -340,7 +368,7 @@ export function climbingCraftScore(cs, steps = null, thresholds = [0, 50, 65, 80
 
 export function finalize(cs) {
   cs.stats = cs.stats || computeShisha(cs);
-  const { bonus, notes } = bonusOf(cs);
+  const { bonus, notes, preparation } = bonusOf(cs);
   const parts = {
     ...(Number.isFinite(cs.waterResult?.score) ? { water: cs.waterResult.score } : {}),
     ...(cs.holes?.skipped ? {} : { holes: cs.holes?.score ?? 0 }),
@@ -371,6 +399,8 @@ export function finalize(cs) {
   cs.parts = parts;
   cs.foilSkipped = foilSkipped;
   cs.bonusNotes = notes;
+  if (preparation) cs.preparationNote = preparation.note;
+  else delete cs.preparationNote;
   rememberGrowthCraft(state, cs, DB.flavorById);
   // アワード「煙の一つ星・二つ星・三つ星」（#4619）: 完成した一台の最終制作ランク（結果表の「総合」と同じ求め方）が S・SS・SSS 以上。
   // 試遊・確認用のページ（craft-preview.html など）は core/awards.js が記録しない。

@@ -149,7 +149,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "実は、全国の課題がチョコなんです。洞吹さんなら、どう組みますか"
+          "text": "全国の課題がチョコなんです。……洞吹さんのチョコ、一口だけ試せますか"
         },
         {
           "speaker": "ayatori",
@@ -656,23 +656,9 @@
           "text": "……あれ、君か"
         },
         {
-          "speaker": "",
-          "text": "別の店には「ここのミントが東京の夏を終わらせた」。"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "よその店の宣伝して、何か得するんですか？"
-        },
-        {
-          "speaker": "ayatori",
-          "face": "smile",
-          "text": "シーシャにハマったら、ほかの店も気になるでしょ？"
-        },
-        {
           "speaker": "ayatori",
           "face": "smug",
-          "text": "二軒目はぜひ、煙幕へ"
+          "text": "うん。二軒目はぜひ、煙幕へ"
         },
         {
           "speaker": "mukai_master",
@@ -2364,6 +2350,7 @@
           "text": "君が来る日は、一つだけ、消すのを遅くする。組織の秘密、ってことで",
           "face": "smile"
         },
+        {"type": "remember", "memory_id": "ayatori_light"},
         {
           "type": "apply",
           "affinity": {
@@ -2492,6 +2479,7 @@
           "text": "君が『違う』って返してくれるうちは、僕の嘘は、笑える方のままだ",
           "duck": true
         },
+        {"type": "remember", "memory_id": "ayatori_answer"},
         {
           "type": "apply",
           "affinity": {
@@ -2841,6 +2829,7 @@
           "text": "次から、空の席の秒数は回さない。人が座ってから、置く",
           "face": "serious"
         },
+        {"type": "remember", "memory_id": "steve_seat"},
         {
           "type": "apply",
           "affinity": {
@@ -3011,6 +3000,7 @@
           "face": "smile",
           "text": "オーケー。鳴るまで、蓋は開けるなよ"
         },
+        {"type": "remember", "memory_id": "steve_lid"},
         {
           "type": "apply",
           "affinity": {

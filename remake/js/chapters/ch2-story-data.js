@@ -59,8 +59,6 @@ export const CH2_NIGHTS = [
     // 2-5 A（SPC28）: 試煙会の終わりに、あげはが初めての二人組へ吸い方を教える。苺を受け取った保存には足さない
     { id: "ch2_ageha_lesson", file: "ch2_story_extra", bg: C_STATION_TASTING_BG, when: ({ flags }) =>
       !flags._ch2_read_ch2_strawberry_sample },
-    // #1650: 帰り際に試供品の苺を受け取り、tonariのまかないで熱だけを試す導線にする
-    { id: "ch2_strawberry_sample", file: "ch2_main", bg: C_STATION_TASTING_BG, sample: true },
   ] },
   { day: 10, pin: "tonari", label: "スミさんの沈黙", beat: "夜。配合ノートのある、閉店間際のtonariへ──", steps: [
     // #1733: ノートを受け取りに寄った閉店間際にあげはが来る→駅まで送って店へ戻り、半分灯りの落ちた店でスミさんの話を聞く
@@ -116,24 +114,6 @@ export function chapterTwoDaySceneDue(save, day, dialogues, { keepsAction = fals
   return CH2_DAY_SCENES.find(scene => scene.day === day && !!scene.keepsAction === keepsAction
     && !save.flags?.[`_ch2_read_${scene.id}`]
     && (!scene.when || scene.when(save)) && !!dialogues?.[scene.id]?.lines?.length) || null;
-}
-
-// 試作の講評を読んだ時にだけ残る結果を、県大会の作業台に立った瞬間に返す（第2章・#2020）。
-// 試供品所持や試煙会の既読だけでは、試作をしたことにしない。会話の中で思い返すだけで票は動かさない。
-export function strawberryTournamentMemory(source, value) {
-  if (source?.dialogue_id !== "ch2_tournament_stations" || value?.chapter !== 2) return source;
-  const result = value.flags?._ch2_strawberry_trial;
-  const memory = ["gentle", "hot", "thin"].includes(result) ? source.branches?.[`strawberry_${result}`] : null;
-  if (!memory?.length) return source;
-  return { ...source, lines: source.lines.flatMap(line => line.cue === "strawberry_trial_memory" ? memory : [line]) };
-}
-
-// まかない練習で一度だけ読む苺の試作（#1650）。結果は熱の一点で gentle / hot / thin、苺なしはやり直し。
-export const STRAWBERRY_TRIAL_IDS = ["ch2_strawberry_trial_intro", ...["gentle", "hot", "thin", "no_berry"].map(r => `ch2_strawberry_trial_${r}`)];
-/** 試煙会のあと、まだ試作の感想を聞いていない第2章だけ。台本が読めない時は出さない。 */
-export function strawberryTrialReady(s, dialogues) {
-  return s.chapter === 2 && !!s.flags?._ch2_read_remake_ch2_ageha_tasting && !s.flags._ch2_strawberry_trial
-    && STRAWBERRY_TRIAL_IDS.every(id => dialogues?.[id]?.lines?.length);
 }
 
 // あげはの店に通う回（初回・続編のあと、この順に一度ずつ）。第2章の7日目以降は先に「ダメな日」を挟む。

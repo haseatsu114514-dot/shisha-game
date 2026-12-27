@@ -2,6 +2,7 @@
 // 保存には触れない演出だけの部品。通常は自動送り。会話のSKIP中はタップでも1枚ずつ送れる。
 import { playBattleVersus } from "./battle-versus.js";
 import { realName } from "../core/data.js";
+import { state } from "../core/state.js";
 import { el, sleep } from "../core/util.js";
 import { layers, imageReady } from "../core/ui.js";
 import { SE, createEntryCalls, preloadVersusAudio } from "../core/audio.js";
@@ -35,6 +36,13 @@ export const ENTRANCE_CARDS = Object.freeze({
     { id: "sheikh", ring: "世界王者", note: "あれだけ歓声が上がっても、王者は自分の間で歩くんだな" },
     { id: "hajime", ring: "日本を背負う職人", note: "ここまで来た。俺の一台、吸ってもらおう" },
   ],
+});
+
+// ミント2gが課題の旧セーブでだけ、ライバルの入場時に思い浮かべる香りを変える。
+const MINT_NOTES = Object.freeze({
+  naru: "なるさんなら、ミントの清涼感をどこまで引き出すだろう",
+  adam: "ダブルアップルにミントか。俺ならどっちを立てるだろう",
+  minto: "甘い煙であれだけ評判の人だ。清涼感をどう使うんだろう",
 });
 
 const NAME = { master_hookah: "王 煙楼" };
@@ -87,7 +95,10 @@ function holdEntryCard(card) {
 export async function playEntrance(chapterOrCards, { auto = Boolean(window.__remake?.craftTest?.auto || vnTest.turbo), heroNote = null } = {}) {
   const styles = tournamentStylesReady();
   if (styles) await styles;
-  const cards = Array.isArray(chapterOrCards) ? chapterOrCards : ENTRANCE_CARDS[chapterOrCards];
+  const cards = Array.isArray(chapterOrCards) ? chapterOrCards
+    : chapterOrCards === 1 && state.flags?._legacy_mint_tournament
+      ? ENTRANCE_CARDS[1].map(card => MINT_NOTES[card.id] ? { ...card, note: MINT_NOTES[card.id] } : card)
+      : ENTRANCE_CARDS[chapterOrCards];
   if (!cards?.length || !layers?.fx) return;
   const chapter = Array.isArray(chapterOrCards) ? null : chapterOrCards;
   const calls = auto ? null : createEntryCalls(cards.map(c => c.face || c.id));
