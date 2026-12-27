@@ -565,7 +565,7 @@ async function openImportWith(text) {
   const picking = `読み込むセーブ　${progressLabel(entry.s)}`, stamp = savedAt ? `保存日時　${savedAt}` : "";
   const overwrite = replacing ? `この端末のオートセーブ${hasDay ? `（${progressLabel(old)}）` : ""}を上書きします。残す場合は先にバックアップしてください。`
     : "この端末のオートセーブに保存し、タイトルに戻ります。";
-  const merge = slots.config ? "コードに含まれる設定も置き換えます。CG・写真・ルート・周回などの共通記録は今の記録と統合します。"
+  const merge = slots.config ? "この端末のゲーム設定のうち、コードに含まれる項目だけを上書きします。CG・写真・ルート・周回などの共通記録は今の記録と統合します。"
     : slots.progress ? "CG・写真・ルート・周回の記録は今の記録と統合。設定と本文の既読は変えません。"
       : "旧形式のため、今のCG・ルート・周回記録は変えません。";
   const ok = await modal({ title: "読み込みの確認", className: "xfer-modal", focusTest: "import-abort",

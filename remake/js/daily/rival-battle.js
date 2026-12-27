@@ -166,7 +166,7 @@ const GENERIC_LINES = {
   draw: [[null, "一台勝負は、引き分けだった。"]],
 };
 /** 勝敗のあとの場面の行（{ speaker, text } の配列）。 */
-export function rivalBattleResultLines(who, result, s = state) {
+export function rivalBattleResultLines(who, result, s = state, failed = false) {
   const rows = who === "naru" && s && !s.flags?._battle_promises?.naru && NARU_BEFORE_NOTE[result]
     || RESULT_LINES[who]?.[result] || GENERIC_LINES[result] || [];
   // あげはは初デート（lover_ageha_lv1）で「さん」を外す約束をしている（#5272）。
@@ -176,6 +176,9 @@ export function rivalBattleResultLines(who, result, s = state) {
     && (s?.loverEventsSeen || []).includes("lover_ageha_lv1")
     ? "あげは" : "あげはさん";
   return rows.map(([speaker, text]) => {
+    if (failed && speaker === "ageha" && result === "lose") {
+      return { speaker, text: "うちの勝ちー。でも、ハジメっちの一台、うちの友達も楽しみにしてたよ！" };
+    }
     const fixed = speaker === "hajime" ? text.replaceAll("あげはさん", agehaCall) : text;
     return speaker ? { speaker, text: fixed } : { text: fixed };
   });
@@ -234,7 +237,7 @@ export async function runRivalBattle(who, { isCurrent = null, bg = null, onDecid
     }
   }
   if (!current()) return null;
-  const lines = [...(resultLines?.(match) || rivalBattleResultLines(who, match.result))];
+  const lines = [...(resultLines?.(match) || rivalBattleResultLines(who, match.result, owner, cs.failed))];
   if (match.counts) {
     const { hajime, rival, abstain } = match.counts;
     lines.push({ text: `はじめ ${hajime}票 ／ ${realName(who)} ${rival}票${abstain ? "　見送り " + abstain + "票" : ""}` });

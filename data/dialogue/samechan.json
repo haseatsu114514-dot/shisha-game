@@ -1693,16 +1693,6 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "次は、サメちゃんの好きな場面も教えてください"
-        },
-        {
-          "speaker": "samechan",
-          "face": "smile",
-          "text": "うむ、お主の感想をもろうたからの。今度は、わしが泣いた回の話をするのじゃ"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
           "text": "じゃあ俺からも。白黒の探偵映画、『鍵と沈黙』はどうです？"
         },
         {
@@ -1743,6 +1733,16 @@
             "speaker": "samechan",
             "face": "surprise",
             "text": "……コロちゃん。あのサメは、ただ糸で吊られておっただけじゃ"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "次は、サメちゃんの好きな場面も教えてください"
+          },
+          {
+            "speaker": "samechan",
+            "face": "smile",
+            "text": "うむ、お主の感想をもろうたからの。今度は、わしが泣いた回の話をするのじゃ"
           }
         ],
         "other_film": [
@@ -1765,6 +1765,16 @@
             "speaker": "samechan",
             "face": "smile",
             "text": "あれは必ず観るのじゃ。糸が見えてなお、応援してしまうからの"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "次は、サメちゃんの好きな場面も教えてください"
+          },
+          {
+            "speaker": "samechan",
+            "face": "smile",
+            "text": "うむ。今度は、わしが泣いた場面の話をするのじゃ"
           }
         ]
       }
