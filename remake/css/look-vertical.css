@@ -3226,31 +3226,26 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   & .s-xfer-help > [data-test="sheet-save-transfer-help"] { align-self: center; border: 0; background: none; box-shadow: none; color: var(--vt-violet); }
   & .s-xfer-help > [data-test="sheet-save-transfer-help"]::after { content: "›"; font: bold 18px/1 sans-serif; }
 
-  /* 大会の規則: 大会名の斜めの札と、左の紫に印を置いた白い札。流れは線でつないだ点で見せる。 */
+  /* 大会の規則。大会名の札の下に四つの条文を続けて載せる。 */
   & .s-modal-body > .s-rule-sheet { flex: 1 1 0; }
-  & .s-rule-sheet { gap: calc(1.1 * var(--u)); color: var(--vt-plum); font-size: max(14px, calc(1.5 * var(--u))); line-height: 1.6; }
+  & .s-rule-sheet {
+    gap: 0; padding: calc(1.4 * var(--u)); color: var(--vt-plum); background: white;
+    border: 1px solid var(--hairline); box-shadow: 2px 3px var(--hairline);
+    font-size: max(14px, calc(1.6 * var(--u))); line-height: 1.6;
+  }
   & .s-rule-sheet-eyebrow {
     align-self: flex-start; width: fit-content; padding: .16em 1.3em .18em .85em; color: white; background: var(--vt-bar); clip-path: var(--vt-cut);
     font: 700 max(15px, calc(1.7 * var(--u)))/1.45 var(--gothic); letter-spacing: .04em;
   }
   & .s-rule-article {
-    --mark: calc(4.6 * var(--u));
-    position: relative; isolation: isolate; gap: .1em; padding: calc(.9 * var(--u)) calc(1.3 * var(--u)) calc(1.1 * var(--u)) calc(var(--mark) + 1.1 * var(--u));
-    border: 1px solid var(--hairline); border-radius: 2px; background: white; box-shadow: 2px 3px var(--hairline);
-    &::before { content: ""; position: absolute; z-index: -1; inset: 0 auto 0 0; width: var(--mark); background: var(--vt-halftone), var(--vt-violet); clip-path: polygon(0 0, 100% 0, calc(100% - 1.3 * var(--u)) 100%, 0 100%); }
-    & > .vt-ic { position: absolute; left: calc(.95 * var(--u)); top: calc(1.05 * var(--u)); width: 1em; height: 1em; font-size: calc(2.3 * var(--u)); stroke-width: 1.9; color: var(--vt-gold); }
-    & .rs-h { color: var(--vt-violet); font: 700 max(14px, calc(1.6 * var(--u)))/1.5 var(--gothic); letter-spacing: .03em; }
+    gap: 0; padding-block: clamp(6px, 1.55cqh, 16px); border: 0;
+    & + .s-rule-article { border-top: 1px solid var(--hairline); }
+    & .rs-h { margin-bottom: .15em; }
   }
-  & .s-rule-course { position: relative; gap: 0; margin: .45em calc(-.4 * var(--u)) 0 calc(-1 * var(--u)); }
-  & .s-rule-stop {
-    position: relative; flex: 1 1 0; flex-flow: column; align-items: center; gap: .35em; font-weight: 700; line-height: 1.3;
-    &::before { content: ""; width: .8em; height: .8em; border: 3px solid var(--vt-violet); border-radius: 50%; background: white; }
-    & + .s-rule-stop::before { content: ""; }
-    & + .s-rule-stop::after { content: ""; position: absolute; top: calc(.4em + 1.5px); right: calc(50% + .4em + 3px); width: calc(100% - .8em - 6px); height: 3px; background: linear-gradient(90deg, var(--vt-violet), #b79cf0); }
-    &:last-child::before { background: var(--vt-gold); }
-  }
+  & .s-rule-sheet .rs-h { color: var(--vt-violet); font: 700 max(14px, calc(1.6 * var(--u)))/1.45 var(--gothic); }
   & .s-rule-fine-print {
-    border: 0; gap: .5em;
+    border: 0; gap: .4em;
+    & .rs-h { margin-top: .6em; }
     & > .rs-btn { justify-content: center; align-items: center; min-height: 48px; border: 1px solid var(--hairline); border-radius: 2px; background: white; color: var(--vt-violet); box-shadow: 2px 3px var(--hairline); font: 700 max(14px, calc(1.5 * var(--u)))/1.4 var(--gothic); flex-flow: row; gap: .6em; }
     & > .rs-btn::after { content: "−" / ""; }
     & > .rs-btn:only-child::after { content: "＋" / ""; }
