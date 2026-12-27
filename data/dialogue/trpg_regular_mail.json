@@ -223,8 +223,8 @@
           "actor": "regularb",
           "sheet": "regularb",
           "stat": "talk",
-          "label": "声をかける前に、ひと言添える",
-          "detail": "{pc:regularb}が眠る姫に、短い口上を添える",
+          "label": "仲間に、ひと言合図する",
+          "detail": "{pc:regularb}が仲間に、短い口上で合図する",
           "declare": "trpg_regular_mail_declare_serve_speech"
         }
       ]
@@ -647,7 +647,7 @@
       "answers": {
         "night": {
           "title": "紙に書いた夜",
-          "text": "眠る前の晩、姫は小さな紙に何か書いていた。",
+          "text": "眠る前の晩、姫は小さな紙に自分の名前を書いていた。",
           "lines": "trpg_regular_mail_ask_name_night"
         },
         "princess": {
@@ -1015,7 +1015,7 @@
       {
         "id": "rose",
         "label": "ローラン自身のこと",
-        "description": "ローランだけが外にいたわけを聞く"
+        "description": "眠りについた夜や、姫との思い出を聞く"
       }
     ]
   },
@@ -1801,7 +1801,7 @@
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc:regularb}が、声をかける前にひと言添えます"
+          "text": "{pc:regularb}が、仲間にひと言、合図を送ります"
         },
         {
           "speaker": "sai",
@@ -2485,13 +2485,13 @@
           "speaker": "sai",
           "role": "従者ローラン／物語",
           "face": "normal",
-          "text": "眠る前の晩、姫様は小さな紙に、何か書いておられました"
+          "text": "眠る前の晩、姫様は小さな紙に、ご自分のお名前を書いておられました"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "何を書いてたんだろう"
+          "text": "自分の名前を……誰かに読んでほしかったのかな"
         }
       ],
       "metadata": {
@@ -2837,7 +2837,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "あの古株の薔薇で、作ってたのか"
+          "text": "ジャムにできる薔薇が、今年は咲かなかったのかな"
         }
       ],
       "metadata": {

@@ -168,12 +168,19 @@ export function materializeTrpgCast(scenario, assignments) {
   for (const block of table.dialogues) {
     // A companion's character-making talk is written in that player's own voice: keep it only when they are at the table.
     if (block.metadata?.making) { block.lines = block.lines.filter(line => present.has(line.speaker)); continue; }
+    let previousSpeaker = null;
     block.lines = block.lines.flatMap(line => {
       const id = assignments[line.speaker];
       if (!id) return [];
       if (id !== line.speaker && !line.variants?.[id]) throw new Error("Missing authored TRPG voice: " + id);
       const updated = { ...line, ...(line.variants?.[id] || {}), speaker: id };
       delete updated.variants;
+      // 代役の組み合わせで話題が変わるときは、実際に直前の台詞を言った人に合わせて返す。
+      if (updated.replies) {
+        updated.text = updated.replies[previousSpeaker]?.text ?? updated.text;
+        delete updated.replies;
+      }
+      previousSpeaker = id;
       if (updated.castIntro) {
         updated.text = table.cast.length < scenario.cast.length ? updated.smallTableText : updated.text;
         delete updated.castIntro; delete updated.smallTableText;

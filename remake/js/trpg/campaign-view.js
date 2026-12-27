@@ -25,7 +25,7 @@ import { participantStatus, recruitmentStatus, foundTrpgClub, tableStatus, syncT
 // 店の決まりは画面に常に出さず、右上の「？」で読む（#2719・ミニゲーム共通のUI方針）。
 const SHOP_HELP = [
   ["夜の卓", "本編の予定や約束がない夜に遊べます（夜の1枠）。中断した本はしおりから続きを、結末を迎えた本ももう一度遊べます。"],
-  ["部のランク", "部の実績は1冊ごとに、遊び終えると＋2、見た結末1つで＋1、星1つで＋1。ランクが上がると、はじめの役の能力に成長点が付きます（ランク2で＋1、ランク4で＋2）。"],
+  ["部のランク", "本ごとに、初クリアで＋2、見た結末1種類につき＋1、最高記録の星1つにつき＋1。部のランクが上がると、はじめが演じる役の成長点がランク2で＋1、ランク4で＋2になります。"],
   ["本を買う", "入荷したシナリオ本を買うと、仲間と遊べます。買い物は時間を使いません。"],
   ["9冊の物語", "部員の物語が1冊ずつ。部員なしで遊べる2冊は、サイと店の常連が卓を囲みます。部員の6冊を終えると、サイの最後の物語が入荷します。空いた席は常連が手伝います。"],
   ["部活と勧誘", "相手から部活の話を聞いたら、好感度に関係なく対面で誘えます。追加の時間はかかりません。"],
@@ -36,7 +36,7 @@ const SHOP_HELP = [
 export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy = () => false,
   readOnly = false, campaignEndings = false, closeLabel = "街へ戻る", signal, resources: suppliedResources = null, visitMember = null, greeted = false, trialNotes = null } = {}) {
   const help = campaignEndings || readOnly ? [...SHOP_HELP, ["三つのエンド",
-    "見立てを当てる、望みに合う提案をする、判定に2回成功する。一つにつき星が一つ付きます。星3つでトゥルー、1〜2つでノーマル、0でバッド。どれでもクリアです。見た結末は自動で記録。遊んだ回を本棚で再生するには、終了時に「保存する」を選びます。"]] : SHOP_HELP;
+    "物語の結末とは別に、星の数でエンドが決まります。見立ての的中、望みに合う提案、判定に2回以上成功で星が1つずつ付きます。星3つでトゥルー、1〜2つでノーマル、0でバッド。どれでもクリアです。見た結末は自動で記録。遊んだ回を本棚で再生するには、終了時に「保存する」を選びます。"]] : SHOP_HELP;
   const abort = new AbortController();
   const sampleCache = new Map(); // 録音だけを本棚を閉じるまで共有。AudioContext は卓ごとに閉じる。
   const images = createImageBank(); // 本棚と卓で同じ絵（部屋・顔）を使うので、閉じるまで共有する。

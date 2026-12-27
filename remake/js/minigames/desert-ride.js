@@ -325,7 +325,7 @@ const TUTORIAL = {
   recoverNow: "すぐ「BOOST」で立て直して",
   recoverDone: "立て直したら、そのまま加速",
   recoverLate: "当たった直後に押せば、立て直せるよ",
-  recoverSmash: "ブーストがないときは、当たった直後に「BOOST」",
+  recoverSmash: "ゲージが少しあれば、ぶつかった直後に「BOOST」",
   recoverDodge: "当たっちゃった時は、直後に「BOOST」",
   curve: "矢印の向きに合わせて「左へ」を押して、切り込んで",
   carveOn: "切り込むほど熱が高まるよ",

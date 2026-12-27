@@ -120,7 +120,7 @@ function reaction(r, delta, firstLead, photo) {
     ? ["surprise", naru ? "また速くなってる！　もう一本だ！" : "また速くなったの？　ずるい！"]
     : ["serious", naru ? "タイム縮めたな。次も逃げ切るぜ！" : "さっきより速いね。次は危ないかも。"];
   if (!won) {
-    if (r.falls > r.recoveries) return ["serious", naru ? "転んだらすぐブーストだ！" : "転んだ瞬間にブースト、押してみて！"];
+    if (r.falls > r.recoveries) return ["serious", naru ? "転んだらすぐ「復帰」だ！" : "転んだ瞬間に「復帰」、押してみて！"];
     if (!r.boosts) return ["normal", naru ? "金色の砂でブースト、試したか？" : "金色の砂でブーストしてみて！"];
     if (!r.perfect) return ["normal", naru ? "白線が黄色に入るまで待てよ。" : "白線が黄色に入ったら着地だよ。"];
     return ["smile", naru ? "ははっ、次も先に着くぜ！" : "もう一本行く？　私、まだ滑れるよ！"];

@@ -63,7 +63,7 @@ export const HELP = Object.freeze([
 export const HELP_NOTE = "なかよしは次の日に引き継がれる。節目で、てつこが何かを置いていく。";
 
 const FOOD_HELP = Object.freeze([
-  Object.freeze({ id: "food", icon: "treat", name: "置きごはん", text: "買っておくと、次に地元の知り合いに似た猫が来る。" }),
+  Object.freeze({ id: "food", icon: "treat", name: "置きごはん", text: "買った翌日以降、次にのぞくと地元の誰かに似た猫が来る。" }),
   Object.freeze({ id: "stock", icon: "watch", name: "買い置き", text: "裏口をのぞいた日に一食ずつ。" }),
 ]);
 export const VISITOR_HELP = Object.freeze({
