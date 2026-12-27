@@ -12,12 +12,12 @@ import { rigPreview } from "../looks/vertical/rig-preview.js";
 const cuts = [
   // 前置き。VSの続きではなく、制作中の別の作品の予告だと先に伝える（#6113 の15）。
   {
-    id: "preface", backdrop: "img/ui/making/cold_open_back",
+    id: "preface", backdrop: "img/ui/making/portrait/cold_open_back",
     title: "『水煙VS』の先に\n広がる物語。", lead: "ここから流れるのは、いま制作中の本編\n『水煙前線 -EN:CODE-』の予告です",
   },
   {
     id: "smoke", backdrop: "story/tonari-night-s",
-    panels: ["img/ui/making/cold_open_tongs", "img/ui/making/cold_open_face", "img/ui/making/cold_open_back"],
+    panels: ["img/ui/making/portrait/cold_open_tongs", "img/ui/making/portrait/cold_open_face", "img/ui/making/portrait/cold_open_back"],
     lead: "『水煙VS』のシーシャ作りと対戦が進化！", title: "シーシャバトルRPG",
   },
   {

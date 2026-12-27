@@ -90,7 +90,7 @@
 }
 #stage .vtr-finish > img {
   position: absolute; width: min(42em, 108cqw); max-width: none; height: auto;
-  right: -21%; top: max(-19cqw, -10cqh); pointer-events: none;
+  right: -27%; top: -4cqw; pointer-events: none;
 }
 #stage .vtr-finish > div {
   position: absolute; inset: 5% auto 6% 5%; width: 53%;

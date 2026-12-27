@@ -8,16 +8,16 @@ const jelly = (id, name, recovery, effect, description, message) => ({
 });
 const uses = 2;
 const boosts = {
-  gum: { type: "ガム", target: "対面の交流", effect: "好感度が", change: "上がりやすくなる" },
-  chai: { type: "チャイ", target: "家シーシャ", effect: "熟練度の経験値が", change: "増える" },
+  gum: { type: "ガム", target: "対面の交流", durationTarget: "好感度が上がる対面の交流", effect: "好感度が", change: "上がりやすくなる" },
+  chai: { type: "チャイ", target: "家シーシャ", durationTarget: "熟練度の経験値が入る家シーシャ", effect: "熟練度の経験値が", change: "増える" },
   apple: { type: "アップル", target: "バイト", effect: "バイト代が", change: "上がる" },
 };
 const boost = (id, name, kind, bonus, description, message) => {
-  const { target, effect, change } = boosts[kind];
+  const { target, durationTarget = target, effect, change } = boosts[kind];
   const small = bonus === (kind === "apple" ? 20 : 10);
   return {
     id, name, image: `img/ui/items/${id}.${kind === "apple" ? "webp" : "svg"}`, kind, bonus, description, message,
-    effect: `${effect}${small ? "少し" : ""}${change}`, target, duration: `${target}${uses}回分`,
+    effect: `${effect}${small ? "少し" : ""}${change}`, target, duration: `${durationTarget}${uses}回分`,
   };
 };
 

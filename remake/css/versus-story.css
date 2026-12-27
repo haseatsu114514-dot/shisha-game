@@ -12,7 +12,8 @@
   border: 0;
   background: transparent;
 }
-.vs-story::backdrop { background: #000; }
+.vs-story::backdrop { background: var(--sv-surround, #160d26); }
+.vs-story .vs-story-next .vt-glyph { stroke: #211236; stroke-width: 3.2; filter: none; }
 .vs-story .vt-bgimg { width: 100%; height: 100%; object-fit: cover; }
 /* 短い勝利会話では上の一枚に寄せる。下にある台詞枠をまたがない。 */
 .vs-story [data-victory] > .sv-victory-art {
@@ -24,10 +25,10 @@
   object-position: var(--face-x, 50%) 36%;
   mask-image: none;
 }
-.vs-story [data-victory="naru"] { --face-x: 18%; }
+.vs-story [data-victory="naru"] { --face-x: 0%; }
 .vs-story [data-victory="ageha"] { --face-x: 33%; }
 .vs-story [data-victory="adam"] { --face-x: 42%; }
-.vs-story [data-victory="minto"] { --face-x: 10%; }
+.vs-story [data-victory="minto"] { --face-x: 32%; }
 /* 一言で締める時は十字キーと早送りの分まで絵を広げ、店の撃破印を押す。 */
 .vs-story .vt-shell.vs-concession > * {
   --bottom-h: calc(max(64px, 8.8 * var(--u)) + var(--sv-safe-b));
@@ -504,7 +505,7 @@
   border-left: 4px solid var(--acc);
   text-shadow: 2px 2px #0c0715;
 }
-.vs-story .vt-where b { font-size: calc(1.94 * var(--u)); letter-spacing: .045em; }
+.vs-story .vt-where b { font: 900 calc(1.94 * var(--u))/1.25 var(--gothic); letter-spacing: .02em; }
 .vs-story .vs-story-lines .vt-name {
   align-items: center;
   width: fit-content;
@@ -518,8 +519,8 @@
 }
 .vs-story-lines .vt-name::after { content: none; }
 .vs-story-lines .vt-name b { letter-spacing: .045em; }
-.vs-story-lines .vt-glass {
-  border-radius: 0;
+.vs-story .vs-story-lines .vt-glass {
+  border-radius: 4px;
   border-color: #361854;
   background: repeating-linear-gradient(0deg, #180e3900 0 2px,#13073221 2px 4px),
     linear-gradient(#51237f 0 6%, #471f79 6% 14%, #401b6d 14% 25%, #3b1a67 25% 40%, #311757 40% 59%, #2b134f 59% 79%, #241144 79%);

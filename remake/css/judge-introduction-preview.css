@@ -210,10 +210,13 @@ select { min-height: 44px; background: #1b3539; color: var(--ivory); border: 0; 
 .station-tablet .rule-sheet-eyebrow { color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .02em; }
 .station-tablet .rule-sheet h2 { color: var(--ivory); font: 700 21px/1.45 var(--serif); }
 .station-tablet .rule-sheet-lead { color: var(--muted); font-size: 13px; line-height: 1.5; }
-.station-tablet .rule-article { margin-top: 10px; padding-top: 7px; border-top: 1px solid var(--line); }
+.station-tablet .rule-article { margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--line); }
 .station-tablet .rule-article h3 { margin-bottom: 3px; color: var(--gold); font: 700 15px/1.4 var(--serif); }
-.station-tablet .rule-article p { font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; }
-.station-tablet .rule-article p + p { margin-top: 8px; }
+.station-tablet .rule-article p { font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+.station-tablet .rule-fine-print { margin-top: 10px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.65; }
+.station-tablet .rule-fine-print summary { padding: 11px 0; color: var(--gold); cursor: pointer; }
+.station-tablet .rule-fine-print h4 { margin: 10px 0 4px; color: var(--gold); }
+.station-tablet .rule-fine-print p + p { margin-top: 5px; }
 .station-tablet .rule-sheet-foot { margin-top: 10px; color: var(--muted); font-size: 12px; text-align: end; }
 @media (max-width: 300px) {
   #scene { padding-inline: 6px; }

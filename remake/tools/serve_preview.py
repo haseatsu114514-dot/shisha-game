@@ -13,6 +13,12 @@ class PreviewServer(ThreadingHTTPServer):
 
 
 class PreviewHandler(SimpleHTTPRequestHandler):
+    # Reuse Chromium connections across module requests instead of starting
+    # a thread per file. Send small responses promptly and bound idle workers.
+    protocol_version = "HTTP/1.1"
+    disable_nagle_algorithm = True
+    timeout = 30
+
     def __init__(self, *args, test_source_stage=False, test_no_cloud_save=False, **kwargs):
         self.test_source_stage = test_source_stage
         self.test_no_cloud_save = test_no_cloud_save

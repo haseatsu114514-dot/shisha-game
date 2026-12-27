@@ -202,11 +202,6 @@
           "text": "数値を覚えるだけでは足りない。次に来た日の条件も確かめろ"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "（正確さって、同じ動きを続けることだけじゃないんだ）"
-        },
-        {
           "type": "remember",
           "memory_id": "volk_measure"
         },
@@ -1929,7 +1924,7 @@
         },
         {
           "speaker": "hajime",
-          "text": "LIMEで、ですか",
+          "text": "LIMEで送ればいいですか？",
           "face": "normal"
         },
         {

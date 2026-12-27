@@ -1,30 +1,31 @@
 # 本編・水煙VS 表記点検
 
-基準は main の `57a103f`。走査・テスト照合・置換・再走査・関連検査を完了。判断待ちの5件は原文を維持する。
+前回（#6327）の保留5件を `d1eac0563` で再確認した。店名の記録を1か所直し、残る4件は既存の使い分けを確認した。**要判断は残り0件**。
 
-## 明確な修正（2語・3か所）
+## 明確な修正（累計3語・4か所）
 
 | 対象 | 変更前 → 変更後 | 場所 | 根拠 |
 |---|---|---|---|
 | みんとの店 | ぺぱーみんと → PEPPERMINT | data/dialogue/ending.json:1644 | 話者なしの結末の地の文。#1251 の英字方針、data/characters.json:156 の所属。 |
 | みんとの肩書き | ぺぱーみんと → PEPPERMINT | remake/js/minigames/ichidai-cards.js:52 | 「一台勝負」の紹介。#1350 と data/characters.json:186 の登場肩書き、水煙VSの remake/js/versus/rules.js:109 に合わせた。 |
 | 博士の研究所の説明 | シーシャ9000 → SHISHA-9000 | remake/js/chapters/ch5-daily.js:89 | data/characters.json:206 と同ファイル102行の対戦相手名。初期値のみで、地図では103行の期限案内が優先される。 |
+| ヴォルクの最初の店（今回） | ナイトサイド → NIGHTSIDE | data/relationship_digests.json:1635 | 「夜の側の店」の話題欄。元の店名は brand/character_profiles.md:214 と data/dialogue/ch3_volk.json:1213 で英字。#1251 に沿って店名だけを修正した。 |
 
 「ぺぱーみんと」は仮名で書くときの正形。台詞（data/dialogue/ch2_city_guests.json:20、bond_after.json:767）、本人の私信（remake/data/casual_lime.json:118）、設定解説（data/characters.json:158,177）は残した。ペパーミントシェークは別の商品（data/flavors.json:1128）。水煙VS側の置換は0件。
 
 ## 確定した読み（変更なし）
 
-主人公は **逢縁（あぶち）はじめ**。オーナーに再確認し、NM12（#5854）の決定を維持する。人物名と登場時のルビ（data/characters.json:5,27）は、テストの期待値（remake/test/intro_cutin.mjs:99–101）と一致している。
+主人公は **逢縁（あぶち）はじめ**。オーナーに再確認し、NM12（#5854）の決定を維持する。人物名と登場時のルビ（data/characters.json:5,27）は、テストの期待値（remake/test/intro_cutin.mjs:106–108）と一致している。
 
-## 要判断（5件・変更なし）
+## 前回の保留5件をどう扱ったか
 
-| 対象・表記 | 判断に関わる場所 | 選択肢と推奨 |
+| 対象 | 結論 | 場所と根拠 |
 |---|---|---|
-| 祝札の「ぺぱーみんと／PEPPERMINT」 | data/dialogue/samechan.json:1785、docs/owner_requests.md の REL03 | 英字にそろえるか、贈り主が書いた「祝開店 ぺぱーみんと」を引用として残すか。**決定記録と一致する札を維持**。 |
-| ダ・シルヴァ太陽／ダ・シルヴァ・太陽 | data/characters.json:850,872、data/dialogue/growth_lessons.json:1656、remake/js/chapters/ch4-standings.js:16、remake/test/intro_cutin.mjs:157 | 短名を中点なしに統一するか、登場時だけフルネーム由来の中点を残すか。**使い分けを維持**。登場時はテストも中点あり。 |
-| NIGHTSIDE／ナイトサイド | data/characters.json:322,324、data/dialogue/ch5_shops.json:432、data/equipment.json:34 | メーカーも英字に統一するか、ロゴと日本語の商品名で分けるか。**後者を推奨**。#1251 の店名方針だけで商品名まで変えない。 |
-| ハガル／ボウル | data/equipment.json:7,20,69、remake/js/versus/craft.js:70、duel-result.js:234 | 器の一般名をハガルに統一するか併用するか。**商品名を保ち、VSの項目名はハガルのまま併用**。#1251 でも同義語として保留。 |
-| アルミ／フォイル | data/equipment.json:69、data/dialogue/ch1_tournament.json:1925、ch5_shops.json:240,242,321 | 器に張るものを「アルミ」にそろえるか、素材名とシートの呼称を分けるか。**併用を推奨**。第5章の「フォイル係」とのつながりがある。 |
+| NIGHTSIDE／ナイトサイド | 「交流の記録」の店名だけを英字に修正。はじめの発話、メーカーの和名、商品名は維持。 | data/dialogue/ch3_volk.json:1213,1223 では店主の命名と聞き返す発話が並ぶ。docs/dialogue-selection/coverage/01.md:1042 と 02.md:1042 が両表記の使い分けを確認。data/flavors.json:619,623 でも商品名はカナ、メーカーの説明は英字。 |
+| 祝札のぺぱーみんと／PEPPERMINT | 「祝開店 ぺぱーみんと」は札に書かれた文字の引用なので維持。 | data/dialogue/samechan.json:1785 は docs/owner_requests.md の REL03 と一致。docs/dialogue-selection/coverage/03.md:803 に署名は仕様と明記。 |
+| ダ・シルヴァ太陽／ダ・シルヴァ・太陽 | 通常の短名は「ダ・シルヴァ太陽」。初登場時は本名からエンリケを省いた「ダ・シルヴァ・太陽」。 | data/characters.json:850,872 と #2626。通常の審査員名は remake/test/browser/ch4_full_flow.mjs:613、登場時は remake/test/intro_cutin.mjs:164 でそれぞれ固定。 |
+| ハガル／ボウル | 同じ器の呼び名。シリコンボウル、80beatハガルなどの商品名と、水煙VSの項目「ハガル」を維持。 | docs/shisha_reference.md:9、data/equipment.json:7,20。remake/js/looks/vertical/craft/pack.js:27 で「ボウルとも呼ぶ」と説明。remake/js/versus/duel-result.js:172,234 も両方の語尾に対応。 |
+| アルミ／フォイル | 同じシートを指す。工程名「アルミ穴あけ」と台本の「フォイル」を維持。 | #6099 に「アルミ（フォイル）」と明記。#4471 で「ホイル」を「フォイル」に修正済み。remake/js/craft/session.js:75、data/dialogue/ch1_tournament.json:1925、data/dialogue/ch5_shops.json:240,242,320,321,331,345。 |
 
 ## 明確な使い分け（変更なし）
 
@@ -35,6 +36,16 @@
 - LIME（アプリ）とライム（果物）、ムカイさん（人）と mukai（店）、アフサールとフラグ名中の afsahr は一括置換しない。
 
 ## 走査・検証記録
+
+### 保留5件の再点検（基準 `d1eac0563`）
+
+- 前回と同じ範囲の1,662ファイル、633,150行を再走査し、下の索引を更新。対象の5組について台本・UI・説明文を既存の決定と照合した。
+- 置換前に remake/test/ 全体で「ナイトサイド」「NIGHTSIDE」と要約の前後の文を grep。旧文を固定する期待値はない。変更は「夜の側の店」の talk 内1語のみ。台詞・内部ID・保存データ・テストは変更なし。
+- 交流の記録514件を変更前と照合し、上記1語のみの差分と確認。索引の1,745か所も元ファイルの行と照合した。
+- Node 11本合格（relationship_digests、relationship_memory_coverage、affection_fill、data_loading、ch3_aftermath、ch3_deliveries、shop_tokyo_nightside、flavor_data_contract、versus_duel、text_of_br、text_wrap 38,834件）。Python 5本合格（check_story_canon、check_char_consistency、check_legacy_terms、check_typo_regressions、lint_dialogue）。台詞 ERROR 0、WARN 220。
+- Chromium 縦390×844・320×568で「夜の側の店」を開き、店名が一行に収まり、話題が2行で読めることと一覧へ戻る操作を確認。remake/test/browser/relationship_digests.mjs はローカルに不足していた画像を取得して失敗分を再実行し、全9ケース合格。
+
+### 初回（#6327、基準 `57a103f`）
 
 - Git 管理の data/ と remake/ の JSON・JS・MJS・HTML・CSS・webmanifest・SVG・テキスト資料（md、txt、csv）計1,661ファイル、631,959行を走査。remake の test、tools、vendor、fonts は本文集計外。プレビュー、台本、説明、代替テキスト、VSの共有文も含む。画像に焼き込まれた字・音声は対象外。
 - 人物・所属・商品・機材の正本、英字の大小・空白・記号、仮名と長音、カタカナ語の1字違い、旧名・既知誤字を照合。候補は話者・用途と決定履歴で判定。全ファイルの機械走査であり、全場面の実機通読ではない。
@@ -64,7 +75,7 @@
 - `data/dialogue/chapter_poems.json:157`
 - `remake/img/ui/character_intros/crests/shisha_9000.svg:2`
 - `remake/js/chapters/ch5-daily.js:89,102`
-- `remake/js/chapters/ch5.js:69,415,626,895`
+- `remake/js/chapters/ch5.js:68,414,625,893`
 - `remake/js/core/loading-comics.js:779,781,782,794,795,1341,1342`
 - `remake/js/looks/vertical/duel-card.js:40`
 - `remake/js/scenes/result.js:75`
@@ -80,7 +91,7 @@
 - `remake/img/ui/character_intros/crests/da_silva.svg:2`
 - `remake/js/chapters/ch4-standings.js:16`
 - `remake/js/core/awards-data.js:87`
-- `remake/js/judge-introduction-preview.js:18`
+- `remake/js/judge-introduction-preview.js:19`
 - `remake/js/minigames/ichidai-data.js:121`
 
 </details>
@@ -109,7 +120,7 @@
 
 - `data/characters.json:440`
 - `data/dialogue/bond_after.json:1644,1656,1670,1681,1722`
-- `data/dialogue/ch2_city.json:836`
+- `data/dialogue/ch2_city.json:852`
 - `data/dialogue/ch4_dubai_daily.json:507`
 - `data/dialogue/ch4_longlong.json:38,67,110,187,194,220,270,290,360,376,406,466,541,566,586,718,763,828,833,863,873,918,934,949,993,1023,1043,1090,1128,1138,1158,1169,1189,1194,1199,1220,1256,1276,1322,1367,1469,1514,1542,1585,1589,1629,1639,1653,1668,1743,1785,1798,1807,1811,1819,1859,1898,1905,1916`
 - `data/dialogue/ch4_main.json:1210,1276,1306,1328,1362,1431,1582,1587,1629,1705,1758,1892,1902,2007,2198,2261,2346,2351,2366,2575,3359`
@@ -133,12 +144,12 @@
 - `remake/js/chapters/ch5-progress.js:64`
 - `remake/js/chapters/ch5-shops.js:339`
 - `remake/js/core/awards-data.js:87`
-- `remake/js/core/carry.js:393,592`
+- `remake/js/core/carry.js:393,593`
 - `remake/js/core/growth-board-data.js:302`
 - `remake/js/core/loading-comics.js:349,351,352,1261,1263,1264`
 - `remake/js/core/purikura-character-stamps.js:240,246`
 - `remake/js/daily/floor-venues.js:282`
-- `remake/js/daily/relationship-status.js:161`
+- `remake/js/daily/relationship-status.js:166`
 - `remake/previews/portrait-stage/stills.mjs:51`
 
 </details>
@@ -250,7 +261,7 @@
 - `remake/js/core/keepsakes.js:10`
 - `remake/js/core/minto-cheki-data.js:12`
 - `remake/js/core/store-logos.js:10`
-- `remake/js/daily/calendar.js:507`
+- `remake/js/daily/calendar.js:501`
 - `remake/js/daily/invitations.js:30,31`
 - `remake/js/daily/relationship-status.js:18,54,56`
 - `remake/js/daily/spots.js:73`
@@ -277,7 +288,7 @@
 - `data/dialogue/samechan.json:1785`
 - `remake/README.md:346`
 - `remake/data/casual_lime.json:118`
-- `remake/js/core/carry.js:548,763`
+- `remake/js/core/carry.js:549,764`
 
 </details>
 
@@ -291,7 +302,7 @@
 - `data/dialogue/ch1_naru.json:29,1153,1468`
 - `data/dialogue/ch1_spots.json:664,716,862,3378,3520`
 - `data/dialogue/ch1_tournament.json:1603`
-- `data/dialogue/ch2_ageha_story.json:1458`
+- `data/dialogue/ch2_ageha_story.json:1474`
 - `data/dialogue/ch2_home.json:4380,4485,5596`
 - `data/dialogue/ch2_isolation.json:13,270,782`
 - `data/dialogue/ch2_story_extra.json:176`
@@ -309,13 +320,13 @@
 - `remake/css/look-neo.css:904`
 - `remake/data/friends.json:203`
 - `remake/data/lover.json:1069`
-- `remake/js/chapters/ch1.js:82,455,456,737,743`
+- `remake/js/chapters/ch1.js:82,455,456,753,759`
 - `remake/js/chapters/ch2-story-data.js:19,72,108`
 - `remake/js/chapters/ch5-shop-stamps-model.js:48`
 - `remake/js/core/store-logos.js:8`
-- `remake/js/daily/calendar.js:454`
-- `remake/js/daily/menu.js:752`
-- `remake/js/daily/phone.js:972`
+- `remake/js/daily/calendar.js:448`
+- `remake/js/daily/menu.js:761`
+- `remake/js/daily/phone.js:994`
 - `remake/js/daily/planner.js:36`
 - `remake/js/daily/relationship-status.js:17`
 - `remake/js/daily/spots.js:69`
@@ -345,7 +356,7 @@
 - `data/dialogue/ch1_main.json:266,1924`
 - `data/dialogue/ch1_spots.json:669,721`
 - `data/dialogue/ch1_tournament.json:991`
-- `data/dialogue/ch2_ageha_story.json:1468`
+- `data/dialogue/ch2_ageha_story.json:1484`
 - `data/dialogue/ch2_city_guests.json:105,220`
 - `data/dialogue/ch2_home.json:2360,2510,4109,4232,4707,5129`
 - `data/dialogue/ch2_isolation.json:553`
@@ -371,7 +382,7 @@
 - `remake/js/chapters/ch5-shop-stamps-model.js:48`
 - `remake/js/core/purikura-character-stamps.js:49`
 - `remake/js/core/store-logos.js:9`
-- `remake/js/daily/calendar.js:508,613`
+- `remake/js/daily/calendar.js:502,607`
 - `remake/js/daily/relationship-status.js:17`
 - `remake/js/daily/spots.js:71`
 - `remake/js/looks/vertical/frame.js:492`
@@ -398,8 +409,8 @@
 
 - `data/characters.json:555`
 - `data/dialogue/bond_after.json:1152`
-- `data/dialogue/ch1_ageha.json:155,400`
-- `data/dialogue/ch2_ageha_story.json:141,1235,1836`
+- `data/dialogue/ch1_ageha.json:212,457`
+- `data/dialogue/ch2_ageha_story.json:141,1251,1852`
 - `data/dialogue/ch2_city.json:226`
 - `data/dialogue/ch2_deliveries.json:15,1804`
 - `data/dialogue/ch2_home.json:2116`
@@ -425,7 +436,7 @@
 - `remake/data/broadcast.json:573`
 - `remake/data/friends.json:1821`
 - `remake/js/chapters/ch2-city-data.js:14`
-- `remake/js/chapters/ch2-tournament.js:495`
+- `remake/js/chapters/ch2-tournament.js:502`
 - `remake/js/chapters/ch3-aftermath-progress.js:12`
 - `remake/js/chapters/ch3-aftermath.js:258`
 - `remake/js/chapters/ch5-shop-stamps-model.js:52`
@@ -434,11 +445,11 @@
 - `remake/js/core/keepsakes.js:9`
 - `remake/js/core/store-logos.js:15`
 - `remake/js/core/tool-skins.js:87`
-- `remake/js/daily/menu.js:759`
-- `remake/js/daily/phone.js:1498`
+- `remake/js/daily/menu.js:768`
+- `remake/js/daily/phone.js:1521`
 - `remake/js/daily/purikura-attract.js:31`
 - `remake/js/daily/purikura-studio.js:741`
-- `remake/js/daily/relationship-status.js:18,224,225,257`
+- `remake/js/daily/relationship-status.js:18,229,230,262`
 - `remake/js/daily/roamers.js:160,161`
 - `remake/js/minigames/ichidai-panel.js:31`
 - `remake/js/scenes/staff-roll-memories.js:16`
@@ -456,7 +467,7 @@
 </details>
 
 <details>
-<summary>SHISHARK（58行）</summary>
+<summary>SHISHARK（59行）</summary>
 
 - `data/background_catalog.json:1209`
 - `data/characters.json:1372,1374`
@@ -481,9 +492,10 @@
 - `remake/js/chapters/continue-lovers.js:129`
 - `remake/js/core/affinity-stages.js:102,104`
 - `remake/js/core/store-logos.js:33`
-- `remake/js/daily/relationship-status.js:18,252`
+- `remake/js/daily/phone.js:1523`
+- `remake/js/daily/relationship-status.js:18,257`
 - `remake/js/daily/weather.js:134,140,141`
-- `remake/js/judge-introduction-preview.js:13`
+- `remake/js/judge-introduction-preview.js:14`
 - `remake/js/minigames/ichidai-panel.js:22`
 - `remake/js/motions/shark.js:234`
 - `remake/js/versus/guests.js:34`
@@ -547,7 +559,7 @@
 </details>
 
 <details>
-<summary>NIGHTSIDE（23行）</summary>
+<summary>NIGHTSIDE（24行）</summary>
 
 - `data/characters.json:322,325,518,520`
 - `data/dialogue/ch1_rio.json:211,399,1365,2517,2561,2691`
@@ -557,12 +569,13 @@
 - `data/equipment.json:43`
 - `data/flavors.json:623,655`
 - `data/kuji.json:366,755,1207,1734,2339`
+- `data/relationship_digests.json:1635`
 - `remake/js/daily/shop-catalogs.js:29,33`
 
 </details>
 
 <details>
-<summary>ナイトサイド（37行）</summary>
+<summary>ナイトサイド（36行）</summary>
 
 - `data/characters.json:322,324,325,326,327,520`
 - `data/dialogue/ch3_ch4_home.json:478`
@@ -574,7 +587,6 @@
 - `data/equipment.json:34,606`
 - `data/flavors.json:318,319,322,619,651,2074`
 - `data/kuji.json:427,1369,1447,1495,1505,2334`
-- `data/relationship_digests.json:1635`
 - `remake/js/craft/flavor-card.js:27`
 - `remake/js/craft/served-eval.js:9`
 - `remake/js/craft/temperature-model.js:379`
@@ -608,7 +620,7 @@
 <details>
 <summary>ハガル（127行）</summary>
 
-- `data/dialogue/ch2_ageha_story.json:830`
+- `data/dialogue/ch2_ageha_story.json:846`
 - `data/dialogue/ch2_home.json:1004,5631`
 - `data/dialogue/ch2_isolation.json:28,275`
 - `data/dialogue/ch2_kumicho.json:1302`
@@ -633,16 +645,16 @@
 - `remake/js/craft/equipment-preview.js:23`
 - `remake/js/craft/flavor-guide.js:141,142`
 - `remake/js/craft/session.js:671`
-- `remake/js/craft/steps.js:144,166,356,915`
+- `remake/js/craft/steps.js:144,166,357,919`
 - `remake/js/craft/temperature-model.js:480,539,567,661`
 - `remake/js/craft/worker-scenes.js:9,10`
 - `remake/js/daily/kuji.js:622`
-- `remake/js/daily/menu.js:1132`
+- `remake/js/daily/menu.js:1145`
 - `remake/js/daily/rokuro-workshop.js:102`
-- `remake/js/daily/shop.js:441`
+- `remake/js/daily/shop.js:442`
 - `remake/js/looks/vertical/craft/equipment.js:20`
 - `remake/js/looks/vertical/craft/pack.js:27`
-- `remake/js/looks/vertical/home.js:95`
+- `remake/js/looks/vertical/home.js:96`
 - `remake/js/looks/vertical/loadout.js:17,203,294`
 - `remake/js/looks/vertical/shisha-photo.js:38`
 - `remake/js/minigames/ichidai-data.js:39,40,41,46`
@@ -659,7 +671,7 @@
 </details>
 
 <details>
-<summary>ボウル（185行）</summary>
+<summary>ボウル（186行）</summary>
 
 - `data/background_catalog.json:1753,1767,1781,1795,1809,1847,1861,1875,1889`
 - `data/dialogue/bond_after.json:436`
@@ -709,9 +721,10 @@
 - `remake/js/chapters/ch4-dubai-daily.js:898`
 - `remake/js/chapters/visit-chains.js:103`
 - `remake/js/craft/bench-ui.js:9,37`
-- `remake/js/craft/steps.js:394`
+- `remake/js/craft/steps.js:395`
 - `remake/js/craft/temperature-model.js:480,481,514,550,556,562,567,573,579,585,591,597,602,713`
 - `remake/js/daily/kuji.js:305`
+- `remake/js/daily/menu.js:481`
 - `remake/js/daily/shop.js:66`
 - `remake/js/looks/vertical/craft/pack.js:27`
 - `remake/js/minigames/ichidai-data.js:20,21,26,27,38,120`
@@ -727,7 +740,7 @@
 <details>
 <summary>熱管理器（5行）</summary>
 
-- `remake/js/daily/menu.js:1169`
+- `remake/js/daily/menu.js:1182`
 - `remake/js/looks/vertical/craft/serve.js:31`
 - `remake/js/versus/duel-result.js:235`
 - `remake/js/versus/equipment.js:44,98`
@@ -806,7 +819,7 @@
 - `remake/css/craft-paper.css:428`
 - `remake/css/craft-phone.css:586,636`
 - `remake/data/broadcast.json:447,480,489,600,754`
-- `remake/js/chapters/ch2-tournament.js:218,244`
+- `remake/js/chapters/ch2-tournament.js:224,251`
 - `remake/js/chapters/ch3-tournament.js:86,316`
 - `remake/js/craft/equipment-preview.js:29`
 - `remake/js/craft/flavor-guide.js:147`
@@ -833,21 +846,23 @@
 </details>
 
 <details>
-<summary>吸い感（82行）</summary>
+<summary>吸い感（83行）</summary>
 
 - `data/characters.json:331`
 - `data/dialogue/ch1_spots.json:498,684`
 - `data/dialogue/ch2_deliveries.json:1938`
+- `data/dialogue/ch2_home.json:739`
 - `data/dialogue/remake_ch1.json:3851,3856,3872`
 - `remake/README.md:139,141`
 - `remake/css/look-vertical-craft.css:36,39`
-- `remake/css/versus-craft.css:1250`
+- `remake/css/versus-craft.css:1268`
 - `remake/data/broadcast.json:12,34,77,99,121`
 - `remake/js/astra/tournament.js:43`
-- `remake/js/chapters/ch1.js:1170`
+- `remake/js/chapters/ch1.js:1186`
 - `remake/js/chapters/first-brew.js:17`
+- `remake/js/core/judge-preferences.js:2`
 - `remake/js/craft/bench-ui.js:7,25,34,37,38`
-- `remake/js/craft/draw-gauge.js:13,35`
+- `remake/js/craft/draw-gauge.js:6,28`
 - `remake/js/craft/feedback.js:213`
 - `remake/js/craft/flavor-guide.js:53`
 - `remake/js/craft/holes.js:139,311,878,887,892`
@@ -855,10 +870,10 @@
 - `remake/js/craft/result.js:281,588`
 - `remake/js/craft/water-view.js:30,159,188,320`
 - `remake/js/daily/station-rumors.js:11`
-- `remake/js/judge-introduction-preview.js:61,62,96,121`
+- `remake/js/judge-introduction-preview.js:79,116,147`
 - `remake/js/looks/vertical/craft/holes.js:67,69,95,98`
 - `remake/js/looks/vertical/craft/pack.js:28,92,97`
-- `remake/js/looks/vertical/craft/water.js:121,218,363`
+- `remake/js/looks/vertical/craft/water.js:122,225,370`
 - `remake/js/looks/vertical/tournament-result.js:120`
 - `remake/js/minigames/ichidai-field.js:11`
 - `remake/js/minigames/ichidai-guidebook.js:74,141`
@@ -867,9 +882,9 @@
 - `remake/js/versus/craft.js:54,55,69,72`
 - `remake/js/versus/duel-panel.js:8`
 - `remake/js/versus/duel-result.js:114,115,146,155,167,224`
-- `remake/js/versus/duel-rules.js:69`
-- `remake/js/versus/judges.js:85,127,134`
-- `remake/js/versus/rules.js:297`
+- `remake/js/versus/duel-rules.js:75`
+- `remake/js/versus/judges.js:100,142,149`
+- `remake/js/versus/rules.js:303`
 - `remake/js/versus/script.js:160,192,206,229`
 
 </details>
@@ -889,7 +904,7 @@
 - `remake/js/craft/feedback.js:113,115,148`
 - `remake/js/craft/result.js:589`
 - `remake/js/craft/score.js:43`
-- `remake/js/craft/steps.js:814,816`
+- `remake/js/craft/steps.js:818,820`
 - `remake/js/daily/station-rumors.js:24`
 - `remake/js/mix-quiz/quiz.js:115`
 - `remake/js/scenes/rule-sheet.js:41`
@@ -919,7 +934,7 @@
 <summary>水煙VS（23行）</summary>
 
 - `remake/img/ui/versus/logo.svg:1`
-- `remake/js/chapters/continue-view.js:97`
+- `remake/js/chapters/continue-view.js:114`
 - `remake/js/core/gift-code.js:23`
 - `remake/js/versus/card-art.js:33,122`
 - `remake/js/versus/card.js:20,178`

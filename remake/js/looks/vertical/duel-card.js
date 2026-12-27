@@ -62,7 +62,7 @@ export function duelCard(entry, chapter) {
   const background = intro ? graphicIntro(id, "vertical-poster")?.background : `img/ui/duel-cards/${id}.webp`;
   const who = entry.name || (id === "master_hookah" ? "王 煙楼" : realName(id));
   const line = addressHajime(entry.invitation || shopLines[id] || "", id, state, DB.characters);
-  const title = chapter >= 5 ? "一台勝負" : "練習試合";
+  const title = chapter >= 5 ? "一台勝負" : chapter === 3 ? "練習試合　チョコ4g以上" : "練習試合";
   const tastes = rivalPanel(id, state).map(guest => guest.preference).join("・");
   const rule = [`常連3人　${tastes}`, "票が多い方の勝ち。同票は決選。"];
   const rematch = "勝った相手との再戦は、次の周回から。";

@@ -8,7 +8,7 @@ export const PLAY_MASTERY = Object.freeze({
   camel: { title: 'ラクダレース中級認定', goal: 1, hint: '標準で3位以内・声20点・スタミナ20点・連打1回以内' },
   desert: { title: '砂丘の乗り手', goal: 3, hint: '中級以上でヌールに1勝、またはA以上を累計3回' },
   trpg: { title: '物語の読み手', goal: 2, hint: '異なる2冊で見立てと提案を達成（出目不問）' },
-  tetsuko: { title: 'てつこの友だち', goal: 3, hint: '気を許してくれたら、思い出を3種類' },
+  tetsuko: { title: 'てつこの友だち', goal: 3, hint: '「気を許す」まで仲良くなり、てつこ手帳にしぐさを3種類記録' },
 });
 const object = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
 const count = x => Number.isInteger(x) && x > 0 ? x : 0;

@@ -350,12 +350,15 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   assert.equal(mixReply(cs), "桜です");
   assert.equal(mixReply({ ...cs, mix: { mint: 4, lemon: 8, sakura: 0 } }), "レモンとミントです");
   assert.equal(mixReply({ ...cs, mix: {} }), "今日の配合、紙に書いてお渡ししますね");
-  // 調整の前に吸い心地を聞いた回数（customerChecks・#5225）は、最後の「札がなくても、また頼む」の後ろに一言だけ返る。
+  // 調整中の感想（customerChecks・#5225）は香りの質問の直前。記録の有無にかかわらず客の再注文で終わる。
   const lastWords = checks => {
     const rows = chapterFourFinalDialogue(finalScene, value, { ...cs, customerChecks: checks }).lines;
-    const at = rows.findIndex(row => row.text === "そうか。……札がなくても、また頼む");
-    assert(at > 0, "The customer's last request stays in the script");
-    return rows[at + 1].speaker === "customer" ? rows[at + 1].text : null;
+    assert.equal(rows.at(-1).text, "そうか。……札がなくても、また頼む");
+    assert.equal(rows.at(-1).speaker, "customer");
+    assert.equal(rows.at(-2).speaker, "hajime");
+    assert.equal(rows.at(-3).text, "……それで、何の香りだ");
+    const feedback = rows.at(-4);
+    return feedback.speaker === "customer" ? feedback.text : null;
   };
   assert.equal(lastWords(undefined), null, "An old save without the record reads the script as written");
   assert.match(lastWords([true, true, true]), /三度とも/);
@@ -366,7 +369,7 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   const plain = chapterFourFinalDialogue(finalScene, value, { ...cs, customerChecks: [] }).lines.length;
   for (const checks of [[true, true], [true, false], [false, false]]) {
     const added = chapterFourFinalDialogue(finalScene, value, { ...cs, customerChecks: checks }).lines.length - plain;
-    assert.equal(added, 1, "Exactly one line is added after the customer's request");
+    assert.equal(added, 1, "Exactly one line is added before the customer's question");
   }
   const failedPull = chapterFourFinalDialogue(finalScene, value, { ...cs, pull: { failed: "burnt" } });
   assert(!failedPull.lines.some(row => /まっすぐ立つ|熱は落ち着いている/.test(row.text)), "No invented taste for a failed pull");

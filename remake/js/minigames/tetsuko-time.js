@@ -1179,7 +1179,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       const card = el("div.tt-toast", { dataset: { kind } }, [
         thumb(momentId, { photo: kind === "photo" ? albumEntry(momentId) : null, compact: true }),
         el("p", { dataset: { test: "tetsuko-note" } }, [
-          el("small", { text: kind === "photo" ? "写真に残した" : "しぐさ図鑑に記録" }),
+          el("small", { text: kind === "photo" ? "写真に残した" : "てつこ手帳に記録" }),
           el("b", { text: momentById(momentId)?.name || "" }),
         ]),
         kind === "found" ? el("i.tt-stamp", { "aria-hidden": "true" }) : null,

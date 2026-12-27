@@ -261,19 +261,11 @@
           "text": "スミさんは、少しだけ眉を上げた。"
         },
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "神崎さんの店は、入るといきなり金の屏風で。でも、煙はすごく穏やかで"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "あいつは昔からそうだ。顔で損して、煙で取り返す"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "湯呑みでお茶を出してくれるんです。シーシャの横に、緑茶"
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch2_read_ch2_kumicho_first",
+          "next_true": "kumicho_smoke",
+          "next_false": "kumicho_delivery"
         },
         {
           "speaker": "sumi",
@@ -289,14 +281,11 @@
         {"speaker": "hajime", "face": "surprise", "text": "星座、ですか"},
         {"speaker": "sumi", "face": "normal", "text": "知らねえ。客はみんな、それで少し長居する"},
         {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "クラウドさんの店は、ずっと曲が流れてて"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "煙を吐く間まで、曲に合ってる気がしました"
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch2_read_ch2_kuraudo_first",
+          "next_true": "kuraudo_smoke",
+          "next_false": "kuraudo_delivery"
         },
         {
           "speaker": "sumi",
@@ -350,6 +339,64 @@
         }
       ],
       "branches": {
+        "kumicho_smoke": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "神崎さんの店は、入るといきなり金の屏風で。でも、煙はすごく穏やかで"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "あいつは昔からそうだ。顔で損して、煙で取り返す"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "湯呑みでお茶を出してくれるんです。シーシャの横に、緑茶"
+          }
+        ],
+        "kumicho_delivery": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "神崎さんの店は、入るといきなり金の屏風で。でも、中はすごく静かで、匂いも残ってなくて"
+          },
+          {
+            "speaker": "sumi",
+            "face": "normal",
+            "text": "あいつは昔からそうだ。顔で損して、店の居心地で取り返す"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "台はまだだからって、湯呑みでお茶を出してくれたんです"
+          }
+        ],
+        "kuraudo_smoke": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "クラウドさんの店は、ずっと曲が流れてて"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "煙を吐く間まで、曲に合ってる気がしました"
+          }
+        ],
+        "kuraudo_delivery": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "クラウドさんの店は、CDがずらっと並んでて"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "音が鳴ってる時に来てほしいって。煙と一緒に聴いたら、どんな感じなんでしょうね"
+          }
+        ],
         "words_change": [
           {
             "speaker": "hajime",
@@ -1586,42 +1633,42 @@
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "十数えるまで、出すな"
+          "text": "流水で冷やせ"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "……十、数えました"
+          "text": "……もういいですか"
         },
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "もう十だ"
+          "text": "まだだ。しっかり冷やせ"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "引き出しから、蓋の固い軟膏が出てきた。ラベルが、すっかりかすれている。"
+          "text": "しばらく水を流していると、スミさんが救急箱を持ってきた。"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "これ、いつのですか"
+          "text": "手慣れてますね"
         },
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "知らねえ。効く"
+          "text": "……そりゃな"
         },
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "知らないのに、効くんですか"
+          "text": "スミさんも、やったんですか"
         },
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "俺で試した。何回もな"
+          "text": "何回もな"
         },
         {
           "speaker": "",
@@ -1656,7 +1703,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "軟膏を塗った指に、スミさんが絆創膏を一枚、雑に巻いた。"
+          "text": "十分に冷やした指に、スミさんが絆創膏を一枚、雑に巻いた。"
         },
         {
           "speaker": "hajime",
@@ -1985,7 +2032,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "隣ではスミさんも、同じ流しで、ホースの口を一本ずつ洗っている。指の節が太い。"
+          "text": "隣ではスミさんも、同じ流しで瓶を一本ずつ洗っている。指の節が太い。"
         },
         {
           "speaker": "tsumugi",
@@ -2000,7 +2047,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "しばらくして、画面に二組の手が並んだ。瓶を持つ手と、ホースを持つ手。"
+          "text": "しばらくして、画面に二組の手が並んだ。どちらも、瓶を洗っている。"
         },
         {
           "speaker": "tsumugi",

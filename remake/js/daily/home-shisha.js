@@ -19,7 +19,7 @@ import { emit } from "../core/bus.js";
 import { play, vnTest } from "../vn/engine.js";
 import { flavorStock, addFlavorStock, ownedFlavorIds } from "./shop.js";
 import { evaluateMix, goldenLabel, MIX_BASE_SCORE } from "../craft/steps.js";
-import { homeTrials, rememberHomeTrial } from "../core/growth-memory.js";
+import { homeTrials, rememberHomeTrial, trialDayLabel } from "../core/growth-memory.js";
 import { ownRecipes, ownRecipeOf, sameMix } from "../core/own-recipes.js";
 import { keepOwnRecipe } from "./own-recipe.js";
 import { homeMixIdea, settleHomeMixIdea } from "./mix-ideas.js";
@@ -242,13 +242,16 @@ export { tasteDistant };
 /** 場面の台本（地の文＋はじめの心の声）。全角48字以内・手動改行なし */
 export function homeShishaDialogue(result, rig, random = Math.random, { distant = false, rainy = false, idea = null } = {}) {
   // くじ限定の台（KJ05）は元の台（base）の地の文を使う
-  const intros = INTROS[rig.id] || INTROS[DB.equipById?.[rig.id]?.base] || INTROS.home_rig_set;
+  const base = INTROS[rig.id] ? rig.id : DB.equipById?.[rig.id]?.base;
+  const intros = INTROS[base] || INTROS.home_rig_set;
+  const intro = Math.floor(random() * intros.length);
   const impressions = distant ? ["（……香りが遠い。今は味の輪郭をうまく受け取れない）"]
     : Object.entries(result.mix || {}).filter(([, g]) => Number.isFinite(g) && g > 0)
       .map(([id]) => `（${leafName(id)}。${FLAVOR_IMPRESSIONS[id] || "どんな味か、またゆっくり確かめたい"}）`);
   // 縦画面の一服は吸い口の動きに合わせて炭と水を鳴らす。文字送りでは重ねない。
   const timed = globalThis.document?.documentElement?.dataset?.vt === "on";
-  const lines = [{ speaker: "", face: "", text: intros[Math.floor(random() * intros.length)] },
+  const lines = [{ speaker: "", face: "", text: distant && base === "stand_stainless" && intro === 0
+    ? "ステンレスの台に今日の葉を詰める。引きが軽く、すっと煙が通る。" : intros[intro] },
     ...(timed ? [] : [{ type: "sfx", id: "coalPlace" }, { type: "sfx", id: "bubbling" }]),
     ...(impressions.length ? impressions : ["（今夜の味を、またゆっくり確かめたい）"]).map(text => ({ speaker: "hajime", face: "normal", text }))];
   // 続きを組みたくなる思いつきの夜（RCE06・daily/mix-ideas.js）。独り言が長くならないよう、雨の一言は次の夜に回す
@@ -327,7 +330,7 @@ function homeOptions() {
   const inStock = ({ mix }) => Object.entries(mix).every(([id, g]) => owned.includes(id) && flavorStock(id) >= g);
   const own = ownRecipes(state, DB.flavorById).reverse();
   const options = homeTrials(state, DB.flavorById).filter(inStock)
-    .map(({ day, mix }, index) => ({ name: `家の試作 DAY ${day}`, id: `trial-${index}`, mix, trial: true }))
+    .map(({ day, mix }, index) => ({ name: `家の試作 ${trialDayLabel(state, day)}`, id: `trial-${index}`, mix, trial: true }))
     .filter(({ mix }) => !own.some(entry => sameMix(entry.mix, mix)));
   // 自分で名前をつけた一台。銘柄もそのまま戻す
   for (const { id, name, mix, soul } of own.filter(inStock)) {
