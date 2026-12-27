@@ -27,7 +27,7 @@ export const CH5_LEGACY_PROLOGUE = Object.freeze([
 
 // 同じ店で続く新人編を一度の「続きを読む」で読む。保存上の場面番号は変えない。
 const CONTINUOUS_SCENES = new Set([
-  "ch5_tsumugi_lessons", "ch5_tsumugi_cough", "ch5_tsumugi_full_house", "ch5_tsumugi_third",
+  "ch5_tsumugi_lessons", "ch5_tsumugi_cough", "ch5_tsumugi_full_house",
 ]);
 
 /** 保存（_ch5）が読む冒頭の並び。 */

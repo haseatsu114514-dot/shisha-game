@@ -1300,12 +1300,12 @@
           "face": "normal",
           "text": "うん。勝っても負けても、店の片づけは手伝ってね"
         },
+        {"type": "show_cg", "cg_id": "cg_ch3_liars_night"},
         {
           "speaker": "",
           "face": "",
-          "text": "三人は別々の道へ歩き出した。言わなかったことはまだある。それでも、今夜は黙ったまま別れなかった。"
+          "text": "三人は別々の道へ歩き出した。角で振り返ると、二人も笑っていた。"
         },
-        {"type": "show_cg", "cg_id": "cg_ch3_liars_night"},
         {
           "speaker": "",
           "face": "",
