@@ -38,6 +38,7 @@ async function harness(chapter, value) {
     // core/ui.js: the wait for the chapter's script (the comic loading screen for players) passes the result through.
     withSceneLoading: task => task, withChapterLoading: load => load(),
     play: async dialogue => { calls.plays.push(dialogue?.id ?? dialogue?.dialogue_id); return {}; },
+    recallTournamentEve: async () => true,
     playEntrance: async () => { calls.plays.push("entrance"); },
     formatForChapter: () => ({ grams: 12, minutes: 10, rounds: 3 }),
     JUDGES: ["emil", "dr_charcoal", "sensu", "uezono"],

@@ -1,0 +1,137 @@
+{
+  "dialogues": [
+    {
+      "dialogue_id": "ch2_night_plan",
+      "metadata": {"bg": "res://assets/backgrounds/bg_home_night.png"},
+      "lines": [
+        {"speaker": "", "face": "", "text": "家に着くと、つむぎからもう一通、LIMEが届いた。"},
+        {"speaker": "", "face": "", "text": "『……はじめさん、もう寝ますか』"},
+        {"type": "choice", "id": "ch2_night_plan", "prompt": "今夜の過ごし方について聞かれている", "choices": [
+          {"text": "手順をさらう", "next_id": "ch2_night_review"},
+          {"text": "誰かと話す", "next_id": "ch2_night_talk"},
+          {"text": "早く寝る", "next_id": "ch2_night_sleep"}
+        ]}
+      ]
+    },
+    {
+      "dialogue_id": "ch2_night_review",
+      "lines": [
+        {"speaker": "", "face": "", "text": "『もう少しだけ』と返して、手順を書いた紙を裏返す。"},
+        {"speaker": "hajime", "face": "serious", "text": "苺を量って、残りを合わせて……"},
+        {"speaker": "", "face": "", "text": "指先だけで十五グラムの一台を作った。二度目の調整まで、もう紙を見なかった。"}
+      ]
+    },
+    {
+      "dialogue_id": "ch2_night_talk",
+      "lines": [
+        {"speaker": "", "face": "", "text": "『少しだけ、話せる？』。送ってすぐ、電話がかかってきた。"},
+        {"speaker": "hajime", "face": "normal", "text": "つむぎちゃん。今日の絵、あの赤いとこ、塗り直した？"},
+        {"speaker": "tsumugi", "face": "normal", "text": "……いいえ、……残しました"},
+        {"speaker": "hajime", "face": "surprise", "text": "昨日と同じ灰色にしたかったんじゃ……"},
+        {"speaker": "tsumugi", "face": "smile", "text": "……今日の絵だって、分かるので"}
+      ]
+    },
+    {
+      "dialogue_id": "ch2_night_sleep",
+      "lines": [
+        {"speaker": "", "face": "", "text": "『うん。今日はもう寝るよ』。おやすみのスタンプが一つ返ってきた。紙を畳んで、明日の鞄にしまった。"}
+      ]
+    },
+    {
+      "dialogue_id": "ch2_night_echo",
+      "lines": [
+        {"speaker": "", "face": "", "text": "苺、と聞いて、昨夜のつむぎの声がよみがえった。紙の端の、小さな赤。"},
+        {"speaker": "", "face": "", "text": "「……今日の絵だって、分かるので」"},
+        {"speaker": "hajime", "face": "normal", "text": "（……俺なら、あの赤、塗り直してただろうな）"}
+      ]
+    },
+    {
+      "dialogue_id": "ch3_night_plan",
+      "metadata": {"bg": "res://assets/backgrounds/bg_mukai_backdoor_night.png"},
+      "lines": [
+        {"speaker": "", "face": "", "text": "mukaiの裏口に明かりが残っている。ポケットを探る。鍵を出す前に、戸が開いた。"},
+        {"speaker": "mukai_master", "face": "normal", "text": "おかえり。まだ起きてるか？"},
+        {"type": "choice", "id": "ch3_night_plan", "prompt": "今夜の過ごし方について聞かれている", "choices": [
+          {"text": "手順をさらう", "next_id": "ch3_night_review"},
+          {"text": "誰かと話す", "next_id": "ch3_night_talk"},
+          {"text": "早く寝る", "next_id": "ch3_night_sleep"}
+        ]}
+      ]
+    },
+    {
+      "dialogue_id": "ch3_night_review",
+      "lines": [
+        {"speaker": "hajime", "face": "normal", "text": "四十五分。三回目の調整で、まだチョコが残っててほしいんだよな"},
+        {"speaker": "", "face": "", "text": "ノートの端に線を一本引いた。最後の一口から逆にたどって、炭を替えるところに印を打つ。"}
+      ]
+    },
+    {
+      "dialogue_id": "ch3_night_talk",
+      "lines": [
+        {"speaker": "hajime", "face": "normal", "text": "ムカイさん。明日、店の鍵、置いていきますね"},
+        {"speaker": "mukai_master", "face": "normal", "text": "持っていけ。帰りに俺が寝てたらどうする"},
+        {"speaker": "hajime", "face": "surprise", "text": "……帰り、何時になるか分かんないですよ"},
+        {"speaker": "mukai_master", "face": "normal", "text": "何時でも、いつもの裏口から帰ってこい"}
+      ]
+    },
+    {
+      "dialogue_id": "ch3_night_sleep",
+      "lines": [
+        {"speaker": "", "face": "", "text": "鍵を枕元に置く。奥の部屋で聞く電車の音にも、すっかり慣れた。今夜は早めに電気を消そう。"}
+      ]
+    },
+    {
+      "dialogue_id": "ch3_night_echo",
+      "lines": [
+        {"speaker": "", "face": "", "text": "作業台の前で、ポケットの中の鍵に指が触れた。"},
+        {"speaker": "", "face": "", "text": "「何時でも、いつもの裏口から帰ってこい」"},
+        {"speaker": "hajime", "face": "smile", "text": "（ムカイさん、起こしちゃうかもしれないですよ）"}
+      ]
+    },
+    {
+      "dialogue_id": "ch4_night_plan",
+      "metadata": {"bg": "res://assets/backgrounds/bg_dubai_inn_night.png"},
+      "lines": [
+        {"speaker": "", "face": "", "text": "宿の廊下で鍵を出していると、隣の部屋からなるが顔を出した。"},
+        {"speaker": "naru", "face": "normal", "text": "お前、このあとどうする？"},
+        {"type": "choice", "id": "ch4_night_plan", "prompt": "今夜の過ごし方について聞かれている", "choices": [
+          {"text": "手順をさらう", "next_id": "ch4_night_review"},
+          {"text": "誰かと話す", "next_id": "ch4_night_talk"},
+          {"text": "早く寝る", "next_id": "ch4_night_sleep"}
+        ]}
+      ]
+    },
+    {
+      "dialogue_id": "ch4_night_review",
+      "lines": [
+        {"speaker": "", "face": "", "text": "部屋の机に道具を並べた。目を閉じて、葉を量るところから手を動かす。"},
+        {"speaker": "hajime", "face": "normal", "text": "……トング、こっちだ。いつも置いてるほう"},
+        {"speaker": "", "face": "", "text": "もう一度。今度は指がまっすぐ柄にかかった。"}
+      ]
+    },
+    {
+      "dialogue_id": "ch4_night_talk",
+      "lines": [
+        {"speaker": "hajime", "face": "normal", "text": "なるさん。明日、俺の台、そっちから見えますよね"},
+        {"speaker": "naru", "face": "normal", "text": "ああ。俺の台も丸見えだぞ"},
+        {"speaker": "hajime", "face": "smile", "text": "見ますよ。今度は、俺も隠すとこないですから"},
+        {"speaker": "naru", "face": "smile", "text": "じゃあ、先に目ぇそらしたほうが負けな"},
+        {"speaker": "hajime", "face": "surprise", "text": "それじゃ二人とも作れないですよ"}
+      ]
+    },
+    {
+      "dialogue_id": "ch4_night_sleep",
+      "lines": [
+        {"speaker": "", "face": "", "text": "なると小さく手を振り合って、部屋に戻った。朝のアラームを一つだけかけて、スマホを伏せる。"}
+      ]
+    },
+    {
+      "dialogue_id": "ch4_night_echo",
+      "lines": [
+        {"speaker": "", "face": "", "text": "なるの台が見えた。昨夜、廊下で笑った声が耳に戻る。"},
+        {"speaker": "", "face": "", "text": "「先に目ぇそらしたほうが負けな」"},
+        {"speaker": "", "face": "", "text": "目が合った。どっちからともなく笑って、同時に自分の台へ向き直った。"}
+      ]
+    }
+  ]
+}

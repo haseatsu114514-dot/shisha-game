@@ -198,6 +198,7 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_commute_window_sent", "person"],
   ["_ch2_day1", "progression"],
   ["_ch2_deliveries", "progression"],
+  ["_tournament_eve", "progression"], // 第2〜4章、直近の前夜の選択と大会直前の想起
   ["_ch2_eve_done", "progression"],
   ["_ch2_followup_done", "progression"],
   ["_ch2_kanzaki_rule_alone", "progression"], // 神崎の「炭替えは二人で」に一人で回すと返した（ch2_kumicho_greeting）。DAY6の炭替えで返す
@@ -218,7 +219,7 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_no_audience", "progression"],
   ["_ch2_notebook_pocket", "progression"], // DAY4の満席の手伝いで、ノートをポケットに差した（ch2_full_house_help）
   ["_ch2_notebook_shelf", "progression"], // 同じく棚に置いたまま手伝った
-  ["_ch2_prep_rehearsal_result", "progression"], // 第2章の最後の通しの講評（chapters/ch2-craft-prep.js）。大会の加点にはしない
+  ["_ch2_prep_rehearsal_result", "progression"], // 第2章の最後の通しの講評（chapters/ch2-craft-prep.js）
   ["_ch2_preparation_started", "progression"],
   ["_ch2_preview_seen", "progression"],
   ["_ch2_read_ch2_coal_together", "progression"],

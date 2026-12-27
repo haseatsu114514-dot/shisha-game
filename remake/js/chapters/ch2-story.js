@@ -1,3 +1,4 @@
+import { runTournamentEve } from "./tournament-eve.js";
 import { DB, bgUrl } from "../core/data.js";
 import { state, save, markMet } from "../core/state.js";
 import { imageReady, setBg } from "../core/ui.js";
@@ -92,6 +93,7 @@ export function chapterTwoNights(startDay) {
       done: () => !!state.flags[flag],
       run: async () => {
         for (const step of night.steps) await readStep(step);
+        if (night.day === 13 && !await runTournamentEve()) throw new Error("大会前夜の選択を中断しました");
         state.flags[flag] = true;
       },
     }];

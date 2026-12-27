@@ -57,6 +57,7 @@ const mocks = {
   "remake/js/daily/bonds.js": { BOND_QUESTIONS: { ageha: {} }, BOND_FINALES: {}, playQuestionVisit: async () => true,
     questionVisitDue: () => false, finaleAtVisit: () => false, playFinale: async () => true },
   "remake/js/core/trpg-discovery.js": { knowsTrpgBar: value => !!value?.flags?._kuraudo_trpg_introduced },
+  "remake/js/chapters/tournament-eve.js": { runTournamentEve: async () => true },
   "remake/js/chapters/ch2-city-data.js": { MAP: { day: "map", night: "night" }, STOPS: [],
     ROOMS: { ageha: "room_ageha", kumicho: "room_kumicho", kuraudo: "room_kuraudo" } },
   "remake/js/chapters/ch2-progress.js": { dayOneProgress: () => ({ startDay: START }), recordCityVisit: () => {} },
