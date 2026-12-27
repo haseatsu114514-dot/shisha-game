@@ -8,7 +8,7 @@ const poses = {
   ageha:       { mouth: [355, 280], eyes: [49, 31], pullX: 57, pullWidth: 90 },
   adam:        { mouth: [372, 246], eyes: [50, 26], pullX: 53 },
   minto:       { mouth: [340, 280], eyes: [50, 31], pullX: 58 },
-  dr_charcoal: { mouth: [299, 241], eyes: [48, 27], pullX: 62.5 },
+  dr_charcoal: { mouth: [357, 241], eyes: [48, 27], pullX: 58.5 },
 };
 
 export function makerPoses({ id, intro }) {
