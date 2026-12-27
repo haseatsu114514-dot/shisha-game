@@ -134,6 +134,14 @@ export async function runChapterFourStaffNight(value, { read: readScene, adjust,
   return finish(CH4_STAFF_IDS.serviceBreak);
 }
 
+// 作り直しを頼んだ時は、台を戻す代わりに水を運び、事情を伝えている。休憩から再開しても同じ記録を使う。
+const FAILED_SERVICE = Object.freeze({
+  service_check: "最初のご希望を聞いてからも、お客さんの様子を確かめていましたね",
+  service_check_reply: "はい。最初に聞くだけじゃ、分からないこともありました",
+  service_check_lesson: "途中でも、短い言葉で確かめるのが大事ですね",
+  service_recall: "うん。途中でも、お客さんと話したよ",
+});
+
 /** 中断後の実選択だけを復元し、後日の記憶も完了した体験から組み立てる。読み取りでは保存を変えない。 */
 export function chapterFourStaffDialogue(value, source) {
   const record = chapterFourStaffWork(value), prep = record?.preparation, service = record?.service;
@@ -146,6 +154,7 @@ export function chapterFourStaffDialogue(value, source) {
     if (line.id === "ch4_staff_do_preparation" && prep?.introRead) return branch(prep.choice);
     if (line.id === "ch4_staff_notebook_entry" && prep?.workDone) return branch(prep.choice);
     if (line.id === "ch4_staff_service_result" && service?.careDone) return branch(service.result);
+    if (service?.result === "failed" && FAILED_SERVICE[line.cue]) return { ...line, text: FAILED_SERVICE[line.cue] };
     if (line.id === "ch4_staff_order_memory" && service?.read) return branch(service.choice);
     if (line.id === "ch4_staff_care_memory" && service?.read) {
       const adjustment = service.adjustment;

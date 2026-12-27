@@ -185,7 +185,7 @@ await suite("ch4-full-flow", async check => {
       await readToPortrait(page, "serious", samechanArt("serious"));
       const before = await get(page);
       // 到着を読み終えると、そのまま砂浜の一本の場面へ（「〜と遊ぶ」の札は無い）。導入の間は通常の立ち絵のまま。
-      await readToText(page, "十二月なのに");
+      await readToText(page, "裸足では熱いくらいだ");
       assert.equal(await page.locator('[data-test^="ch4-beach-"]').count(), 0, "No 'play with X' buttons");
       assert.equal(swimRequests.size, 0, "Arrival and the beach opening use regular artwork");
       // サメちゃんの追加セリフ（来ている人みんなが水着の場面）

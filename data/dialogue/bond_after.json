@@ -1197,7 +1197,7 @@
         {"speaker": "", "face": "", "text": "カウンターの奥に、段ボールがひとつ。「沖縄」と大きく書いてあった。"},
         {"speaker": "ageha", "face": "smile", "text": "実家から！ ちんすこうと、黒糖。ハジメっち、ひとつどーぞ"},
         {"speaker": "ageha", "face": "surprise", "text": "ねえ、これさ、煙にしたら、甘さのあとに焦げたのが来ると思わない？"},
-        {"speaker": "hajime", "face": "normal", "text": "それなら、甘い葉を下に、黒糖っぽいのを上に詰めると、順番が出せるかもしれません"},
+        {"speaker": "hajime", "face": "normal", "text": "それなら、甘い葉を上に、黒糖っぽいのを下に詰めると、順番が出せるかもしれません"},
         {"speaker": "ageha", "face": "smile", "text": "それ！ うちの『来ると思わない？』が、もう手順になってる"},
         {"speaker": "ageha", "face": "normal", "text": "ハジメっちって、すぐ手順にするよね。……うちは、手が先に動く派"},
         {"speaker": "ageha", "face": "smile", "text": "次の新作、黒糖ね。名前は、うちが付けるから"}

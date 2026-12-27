@@ -394,7 +394,7 @@ await suite("ch5-catering", async check => {
     assert.deepEqual([item.done, item.replyState], [true, "expired"]);
     await page.locator(dt("hud-phone")).click();
     await page.locator(dt("lime-chat-sumi")).click();
-    await page.locator(".lime-chat .lime-note", { hasText: "返事をしないうちに" }).waitFor();
+    await page.locator(".lime-chat .lime-note", { hasText: "返事をしないまま、締め切りを過ぎてしまった" }).waitFor();
     assert.equal(await page.getByRole("button", { name: "引き受けます", exact: true }).count(), 0, "no reply buttons after the deadline");
     await page.locator(dt("phone-next")).click();
     await page.locator(dt("phone-close")).click();

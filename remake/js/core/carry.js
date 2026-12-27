@@ -222,6 +222,7 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_read_ch2_coal_together", "progression"],
   ["_ch2_read_ch2_ent_clinic", "progression"], // 耳鼻科（DAY6昼）。朝のメモ（ch2_morning_notes）と採点表（ch2_phone_score_sheet）の条件（VOL17）
   ["_ch2_read_ch2_kumicho_fifth", "person"],
+  ["_ch2_read_ch2_kumicho_first", "person"], // 神崎の店で吸ったか。配達のあとスミさんへ話す感想（ch2_tonari_talks）を分ける
   ["_ch2_read_ch2_kumicho_sixth", "person"],
   ["_ch2_read_ch2_kumicho_third", "person"],
   ["_ch2_read_ch2_lingering_smell", "progression"], // スミさんの飯の接客回（baito_ch2_staff_meal）の条件
@@ -232,6 +233,7 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_read_ch2_naru_window", "person"], // 前夜の振り返りで、休みの店の前に送ったLIMEの返事を待つか（#2720）
   ["_ch2_read_ch2_pre_tournament_realisation", "progression"],
   ["_ch2_read_ch2_kuraudo_fifth", "person"],
+  ["_ch2_read_ch2_kuraudo_first", "person"], // クラウドの店で吸ったか。同じ会話の感想を分ける
   ["_ch2_read_ch2_kuraudo_fourth", "person"],
   ["_ch2_read_ch2_kuraudo_second", "person"], // 最初の「同士」の回。♥3の外出の誘い lime_outing_kuraudo_1 の条件（daily/phone.js）
   ["_ch2_read_ch2_kuraudo_sixth", "person"],
