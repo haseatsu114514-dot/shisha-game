@@ -8,7 +8,7 @@ import { imgFileUrl } from "../../core/img-file.js";
 export const PORTRAIT_STILLS = new Set([
   // 第1章
   "cg_oneesan_first_smoke", "cg_ch1_sumi_training", "cg_ch1_tsumugi_heart_art", "cg_minto_cheki",
-  "cg_minto_casual", "cg_ch1_tournament_battle", "cg_ch1_sui_smile",
+  "cg_minto_casual", "cg_ch1_sui_smile",
   // 第2章
   "cg_ch2_kanzaki_id_check", "cg_ch2_sofa_wet_cloth", "cg_ch2_ageha_lesson", "cg_naru_after_hours",
   "cg_ch2_rei_earphone", "cg_ch2_ageha_white_bear",

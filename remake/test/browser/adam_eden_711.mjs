@@ -10,7 +10,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const BASE = process.env.BASE_URL || 'http://127.0.0.1:8123/remake/';
 const OUT = path.resolve(process.env.ARTIFACT_DIR || '.codex/artifacts/adam-eden-711');
 const FACES = ['normal', 'intense', 'serious', 'smile', 'surprise'];
-const CASES = ['expressions', 'intro', 'map-and-entry', 'eden-visit', 'tournament-cg', 'preserved-title'];
+const CASES = ['expressions', 'intro', 'map-and-entry', 'eden-visit', 'tournament-stage', 'preserved-title'];
 // These two adopted files were already correct at main 8a5bb15. #711 must
 // preserve them. A future intentional adoption must update this baseline.
 const PRESERVED = {
@@ -253,20 +253,15 @@ async function runScene(page, row, touch) {
     assert.equal(row.background.layers.length, 1, 'EDEN visit must show only the adopted background');
     await page.waitForTimeout(1300);
     row.screenshots.push(await shot(page, prefix));
-  } else if (row.name === 'tournament-cg') {
+  } else if (row.name === 'tournament-stage') {
     await page.evaluate(() => {
-      const source = A711.data.DB.dialogues.ch1_tournament_match;
-      const i = source.lines.findIndex(x => x.type === 'show_cg' && x.cg_id === 'cg_ch1_tournament_battle');
-      if (i < 0) throw new Error('Canonical tournament CG cue missing');
-      A711.task = A711.vn.play({ dialogue_id: '__issue711_tournament_cg', lines: source.lines.slice(i, i + 2) });
+      A711.task = A711.vn.play('ch1_tournament_match', { bg: 'res://assets/backgrounds/bg_tournament_stage.png' });
     });
-    await page.waitForFunction(() => {
-      const node = document.querySelector('.vn-cg.show[data-cg="cg_ch1_tournament_battle"]');
-      return node && Number(getComputedStyle(node).opacity) >= .99 && document.querySelector('.vn-text')?.textContent.length;
-    });
-    row.cg = await background(page, '.vn-cg.show');
-    assert(row.cg.src.endsWith('/cg_ch1_tournament_battle.webp'));
-    assert.deepEqual([row.cg.width, row.cg.height], [1920, 1080]);
+    await page.waitForFunction(() => document.querySelector('.vn-text')?.textContent.includes('蒸らしを終えた一台'));
+    assert.equal(await page.locator('.vn-cg.show').count(), 0);
+    row.background = await background(page, '#bg');
+    assert(row.background.src.endsWith('/bg_tournament_stage.webp'));
+    assert.deepEqual([row.background.width, row.background.height], [1024, 2048]);
     row.text = await textFits(page, '.vn-text');
     row.screenshots.push(await shot(page, prefix));
   } else if (row.name === 'preserved-title') {

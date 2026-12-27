@@ -2,7 +2,7 @@
 import { AF_MASTER_ART } from "../daily/shop-art-af-master.js";
 import { CARDS, SUITS } from "./ichidai-cards.js";
 const titles = {
-  hajime: ["", 1.75, 35, 11],
+  hajime: ["", 1.23, 38, -10],
   minto: ["minto_05_mint_cloud", 1.53, 84, 7],
   adam: ["adam_02_twin_apple_throne", 1.43, 51, 3],
   naru: ["naru_01_bakery_morning", 1.2, 62, 0],
@@ -18,7 +18,7 @@ const titles = {
 const trickX = { ice_hose: ".73%", buyout: "50%", add_coal: "99.27%", residual_heat: "99.27%" };
 export const palette = ["#ff8563", "#68ffea", "#ffa6e4"];
 export const colors = id => palette[SUITS.indexOf(CARDS[id].suit)];
-export const art = id => id === "hajime" ? "img/cgs/portrait/cg_ch1_tournament_battle.webp" :
+export const art = id => id === "hajime" ? "img/ui/conversation_cutin/hajime_resolve.webp" :
   `img/ui/title_arts/title_art_${titles[id][0]}.webp`;
 export const coverArt = "img/ui/title_arts/title_art_minto_01_cafe_welcome.webp";
 export const label = { staff: "キャスト", blend: "ブレンド", trick: "技" };
@@ -60,7 +60,7 @@ export function painting(id) {
     return `<span class="painting note" style="background-position-x:${trickX[id]}"></span>`;
   }
   const [, scale, x, y] = titles[id];
-  return `<span class="painting"><img src="${art(id)}" style="width:${scale * 100}%;left:${(1 - scale) * x}%;top:-${y}%" alt="" draggable="false"></span>`;
+  return `<span class="painting"><img src="${art(id)}" style="width:${scale * 100}%;left:${(1 - scale) * x}%;top:${-y}%" alt="" draggable="false"></span>`;
 }
 export const face = id => `<i class="portrait portrait-${id}"><img draggable="false" alt="" src="${art(id)}"></i>`;
 export const back = '<span class="engraved-back"><i>✧</i></span>';

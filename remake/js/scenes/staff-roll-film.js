@@ -9,7 +9,7 @@ const SHOTS = [
   // 開始秒、章、絵、短い画面で残したい高さ（%）
   [0, 0, imgFileUrl("ui/title_arts/title_art_scene_opening.webp"), 44],
   [6, 1, portraitStillUrl("cg_ch1_sumi_training"), 14],
-  [15, 1, portraitStillUrl("cg_ch1_tournament_battle"), 17],
+  [15, 1, imgFileUrl("backgrounds/bg_tournament_stage.webp"), 52],
   [24, 2, portraitStillUrl("cg_ch2_sofa_wet_cloth"), 19],
   [34, 2, portraitStillUrl("cg_ch2_ageha_lesson"), 20],
   [44, 3, portraitStillUrl("cg_ch3_liars_night"), 29],
