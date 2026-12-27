@@ -55,6 +55,9 @@ export function growthCraftMemo(s, id) {
   return Object.keys(mix).length ? { ...record, mix } : null;
 }
 
+// 試作には章番号がなく、記録日は通算日。章をまたいだ後も当時の日付と取り違えないようにする。
+export const trialDayLabel = (s, day) => s.chapter > 1 ? `通算${day}日目` : `DAY ${day}`;
+
 // 自分で量った家の試作。レシピの有無と独立に、銘柄・量が違う直近3件を残す。
 export function homeTrials(s, flavors) {
   const trials = s?.growth?.memory?.homeTrials;
@@ -80,7 +83,7 @@ export function growthRecallOptions(s, flavors, allowed) {
   // 名前をつけた一台は、名前の方だけを出す
   const own = ownRecipes(s, flavors).reverse();
   for (const [index, { day, mix }] of homeTrials(s, flavors).entries()) {
-    if (available(mix) && !sameMix(mix, last) && !own.some(entry => sameMix(entry.mix, mix))) options.push({ id: `home-${index}`, name: `家の試作 DAY ${day}`, mix });
+    if (available(mix) && !sameMix(mix, last) && !own.some(entry => sameMix(entry.mix, mix))) options.push({ id: `home-${index}`, name: `家の試作 ${trialDayLabel(s, day)}`, mix });
   }
   for (const { id, name, mix, soul } of own) {
     if (!available(mix)) continue;

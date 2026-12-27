@@ -19,7 +19,7 @@ import { emit } from "../core/bus.js";
 import { play, vnTest } from "../vn/engine.js";
 import { flavorStock, addFlavorStock, ownedFlavorIds } from "./shop.js";
 import { evaluateMix, goldenLabel, MIX_BASE_SCORE } from "../craft/steps.js";
-import { homeTrials, rememberHomeTrial } from "../core/growth-memory.js";
+import { homeTrials, rememberHomeTrial, trialDayLabel } from "../core/growth-memory.js";
 import { ownRecipes, ownRecipeOf, sameMix } from "../core/own-recipes.js";
 import { keepOwnRecipe } from "./own-recipe.js";
 import { homeMixIdea, settleHomeMixIdea } from "./mix-ideas.js";
@@ -327,7 +327,7 @@ function homeOptions() {
   const inStock = ({ mix }) => Object.entries(mix).every(([id, g]) => owned.includes(id) && flavorStock(id) >= g);
   const own = ownRecipes(state, DB.flavorById).reverse();
   const options = homeTrials(state, DB.flavorById).filter(inStock)
-    .map(({ day, mix }, index) => ({ name: `家の試作 DAY ${day}`, id: `trial-${index}`, mix, trial: true }))
+    .map(({ day, mix }, index) => ({ name: `家の試作 ${trialDayLabel(state, day)}`, id: `trial-${index}`, mix, trial: true }))
     .filter(({ mix }) => !own.some(entry => sameMix(entry.mix, mix)));
   // 自分で名前をつけた一台。銘柄もそのまま戻す
   for (const { id, name, mix, soul } of own.filter(inStock)) {

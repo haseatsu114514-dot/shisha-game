@@ -204,6 +204,7 @@
       titleButton.classList.add("sv-play");
       showPoster("play");
       if (titleButton.dataset.poster === "table") {
+        rig.before(document.querySelector(".sv-sides"));
         rig.prepend(document.getElementById("poster-coals").content);
       }
       titleButton.querySelector(".sv-catch").textContent = "一台のシーシャで、ライバル店に挑め！";

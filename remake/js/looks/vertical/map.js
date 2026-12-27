@@ -10,7 +10,7 @@ import { setFlag } from "../../core/dom-write.js";
 import { state, timeOfDay } from "../../core/state.js";
 import { gymStaminaBonus, GYM_STAMINA_MAX } from "../../core/stats.js";
 import { activeConsumables } from "../../core/consumables.js";
-import { kilnPiece } from "../../core/rokuro.js";
+import { kilnPiece, ROKURO_FEE } from "../../core/rokuro.js";
 import { bgUrl } from "../../core/data.js";
 import { facilityIconLayout } from "../../daily/facility-icons.js";
 import { tallMapUrl, isOsuStationMapUrl } from "../../daily/map-art.js";
@@ -103,7 +103,9 @@ function facilitySummary(pin) {
     case "sandboard": return "ヌールと合流して、砂丘へ向かう。";
     case "workshop": {
       const piece = kilnPiece(state);
-      if (!piece) return "ろくろでシーシャの器を作る。";
+      if (!piece) return pin.id === "ch3_tokyo_kumogama"
+        ? `ろくろで器作り。窯入れで${ROKURO_FEE.toLocaleString("ja-JP")}円・昼1行動`
+        : "ろくろでシーシャの器を作る。";
       return state.day < piece.readyDay ? "焼成中。焼き上がってから器を受け取る。" : "焼き上がった器を受け取る。";
     }
     default: return "";
@@ -875,7 +877,8 @@ export function createMapScene(frame) {
         dirs: nearestVertical(-1) ? ["up", "down", "left", "right"] : ["down", "left", "right"],
         marks: down ? {} : { down: ["list", "一覧"] },
         a: overview ? { text: "拡大", label: "地図を拡大" }
-          : pin?.workShift && canGo(single) ? { text: "入る", label: `${pin.name}に客として入る` }
+          : (pin?.workShift || (pin?.challenge && pin.id.startsWith("ch3_tokyo_"))) && canGo(single)
+            ? { text: "入る", label: `${pin.name}に客として入る` }
           : pin && canGo(single) ? { text: rest ? "休む" : returning ? "戻る" : "行く", label: rest ? "家で休む" : returning ? pin.name : `${pin.name}へ行く` }
           : { text: "行けない", label: pin?.status || "いまは行けない", disabled: true },
       });

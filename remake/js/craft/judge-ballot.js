@@ -252,7 +252,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   function nextLabel() {
     if (index < gifts.length - 1) return { text: `次の${noun}へ`, kind: "next" };
     if (broadcast) return { text: "開票結果へ", kind: "last" };
-    if (regulars) return { text: "講評へ", kind: "last" };
+    if (regulars) return { text: "結果へ", kind: "last" };
     return { text: chapter === 1 && round === finalRound ? "最後の1点へ" : "集計へ", kind: "last" };
   }
   function showComment() {

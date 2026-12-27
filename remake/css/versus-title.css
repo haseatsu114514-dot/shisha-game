@@ -266,14 +266,21 @@
 @keyframes lounge-drift { to { opacity: .84; transform: scale(1.15) skewX(-8deg); } }
 
 /* 対戦と仕込みの実画面を、メニューと同じ紫の奥に沈める。 */
+/* カウンターの絵は画面の端まで続け、上隅の設定と下の注記には安全域を残す。 */
+#versus:has(> .sv-play[data-poster="table"]) {
+  --bleed: calc(var(--sv-offset) / var(--sv-scale));
+  --lower: min(56px, max(0px, var(--bleed) - env(safe-area-inset-bottom) / var(--sv-scale)));
+  overflow: visible;
+  box-shadow: none;
+}
 #versus:has(.sv-play) :is(.sv-play, .sv-free) {
   --cta-h: max(44px, 7.2cqh);
   --cta-gap: max(8px, 1.15cqh);
-  --free: calc(var(--foot) + max(50px, 6.4cqh));
+  --free: calc(var(--foot) + max(50px, 6.4cqh) - var(--lower, 0px) * .45);
   --start: calc(var(--free) + var(--cta-h) + var(--cta-gap));
 }
 #versus:has(.sv-full[hidden]) :is(.sv-play, .sv-free) {
-  --free: calc(var(--sv-notes-reserve) + 12px);
+  --free: calc(var(--sv-notes-reserve) + 12px - var(--lower, 0px) * .45);
 }
 #versus .sv-play {
   --stage: calc(100% - var(--start) - 9cqh);
@@ -347,9 +354,10 @@
   font-size: 5.6cqw;
 }
 #versus .sv-play[data-poster="table"] {
-  --stage: calc(100cqh - var(--start) - var(--cta-h) - max(25px,4.8cqh));
-  --mark-width: min(98cqw, 49cqh, calc(var(--stage) * .77));
-  --pipe-height: min(152cqw, calc(var(--stage) * .925 - env(safe-area-inset-top)));
+  overflow: visible;
+  --stage: calc(100cqh + var(--bleed) - var(--start) - var(--cta-h) - max(25px,4.8cqh));
+  --mark-width: min(95cqw, 51cqh, calc(var(--stage) * .78));
+  --pipe-height: min(151cqw, calc(var(--stage) * .91 - var(--sv-safe-t)));
   background: linear-gradient(36deg, #39206b, #942a99 65%, #53217f);
 }
 .sv-play[data-poster="table"] .sv-catch {
@@ -376,6 +384,12 @@
   clip-path: polygon(0 37%, 66% 37%, 100% 0, 85% 66%, 48% 66%, 18% 100%, 31% 62%);
 }
 .sv-play[data-poster="table"] .sv-catch::after { scale: -1 1; }
+.sv-play[data-poster="table"] .sv-display {
+  inset: calc(-1 * var(--bleed)) 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #12091f;
+}
 .sv-play[data-poster="table"] .sv-scenes {
   rotate: 9deg;
   transform: none;
@@ -383,7 +397,9 @@
 }
 .sv-play[data-poster="table"] .sv-display::after {
   background: radial-gradient(ellipse 48% 2.2% at 50% calc(var(--stage) * .962), #130920de 36%, transparent 94%),
-    linear-gradient(#180727aa,transparent 42%,#18072733 58%,#14091ffa 87%),
+    /* 背景を動かしても作業中の文字が操作列に残らないよう、台の下端で暗転する。 */
+    linear-gradient(#180727bb, transparent calc(var(--stage) * .62),
+      #18072755 calc(var(--stage) * .78), #190b2b calc(var(--stage) * .92), #12091f),
     radial-gradient(ellipse at 52% 42%, #ffa352 3%,transparent 69%);
 }
 .sv-play[data-poster="table"] .sv-rig {
@@ -391,7 +407,8 @@
 }
 /* 炭火のカウンター。火の位置を台に固定し、画面の高さが変わっても煙の根元を離さない。 */
 .sv-play[data-poster="table"] .sv-title-mark {
-  top: calc(var(--stage) * .529 - var(--mark-width) * .265);
+  top: calc(var(--stage) * .505 - var(--bleed) - var(--mark-width) * .265);
+  pointer-events: none;
   filter: drop-shadow(0 1.1cqw .65cqw #2307298c);
 }
 .sv-play[data-poster="table"] .sv-display::before {
@@ -436,7 +453,7 @@
     --mark-width: min(94cqw, calc((100cqh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .57));
   }
   .sv-play[data-poster="table"] .sv-title-mark {
-    top: calc(var(--stage) * .548 + env(safe-area-inset-top) * .452 - var(--mark-width) * .265);
+    top: calc(var(--stage) * .548 - var(--bleed) + var(--sv-safe-t) * .452 - var(--mark-width) * .265);
   }
   .sv-play[data-poster="table"] .sv-catch { font-size: max(13px,min(4.32cqw,2.95cqh)); letter-spacing: .04em; }
   .sv-play[data-poster="table"] .sv-start,
@@ -593,3 +610,60 @@
   11% { transform: scale(1) rotate(16deg); }
 }
 @keyframes sv-counter-start { from { translate: 0 2cqh; opacity: .45; } }
+
+/* 店選びと同じ四人を、中央の台とロゴの上下に振り分ける。 */
+.sv-play[data-poster="table"] .sv-sides {
+  inset: 0 -2% auto;
+  height: var(--stage);
+  grid-template: 41% 39% / 40% 40%;
+  place-content: space-between;
+  z-index: 1;
+  pointer-events: none;
+  mask-image: linear-gradient(#000 86%, transparent 98%);
+}
+.sv-play .sv-sides span {
+  container-type: size;
+  background: radial-gradient(ellipse at 40% 60%, var(--accent), transparent 90%), #160f38;
+  clip-path: polygon(0 0, 100% 0, 74% 100%, 0 92%);
+}
+.sv-play .sv-sides span:nth-child(even) { clip-path: polygon(0 0, 100% 0, 100% 92%, 26% 100%); }
+.sv-play .sv-sides span:nth-child(n+3) { rotate: -7deg; }
+.sv-play .sv-sides span:last-child { rotate: 7deg; }
+.sv-play .sv-sides img {
+  --head: min(80cqw, 79cqh);
+  --at-x: 43%;
+  --at-y: 48%;
+  transform: none;
+  filter: drop-shadow(1px 1px #160e33) drop-shadow(0 3px 6px #20083188);
+}
+.sv-play .sv-sides :nth-child(even) img { --at-x: 52%; }
+.sv-play .sv-sides [data-boss="ageha"] { --at-x: 46%; --at-y: 49%; --head: min(73cqw, 70cqh); }
+.sv-play .sv-sides [data-boss="minto"] { --at-x: 58%; }
+/* 短い画面では右上の髪飾りと設定ボタン、口元と題字の間を空ける。 */
+@media (max-width: 370px), (max-height: 710px) {
+  .sv-play .sv-sides [data-boss="ageha"] { --at-x: 41%; --head: min(65cqw, 57cqh); }
+}
+/* 縦長の台はホースが右上まで回る。髪と目の前には通さない。 */
+:root[data-vs-size="normal"] .sv-play .sv-sides [data-boss="minto"] {
+  --at-x: 60%;
+  --head: min(66cqw, 70cqh);
+}
+
+#versus:has(.sv-play[data-poster="table"]) .sv-settings {
+  top: calc(max(6px, env(safe-area-inset-top) / var(--sv-scale)) - var(--bleed));
+}
+#versus:has(.sv-play[data-poster="table"]) .sv-full {
+  translate: -50% calc(var(--lower) * .64);
+}
+#versus:has(.sv-play) .sv-full::before {
+  inset-inline: 9%;
+  transform: none;
+  border: 1px solid #9380bd;
+  border-radius: 24px;
+  background: #241c40;
+}
+#versus:has(.sv-play) .sv-title-notes {
+  bottom: calc(var(--sv-safe-b) + 20px / var(--sv-scale) - var(--lower, 0px));
+  padding-top: 1.1cqh;
+  background: linear-gradient(90deg, transparent 8%, #826595, transparent 92%) center top / 100% 1px no-repeat;
+}
