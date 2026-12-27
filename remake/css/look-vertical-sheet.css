@@ -162,6 +162,8 @@
 .vt-sheet-pane .s-lcr-dot { position: absolute; right: calc(var(--d) * -2); top: calc(var(--d) * -2); width: calc(var(--d) * 6); height: calc(var(--d) * 6); background: #ff5a6e; border: calc(var(--d) * 1) solid var(--r-black); }
 .vt-sheet-pane .s-lcr-main { flex: 1 1 auto; min-width: 0; }
 .vt-sheet-pane .s-lcr-name { color: var(--r-gold); }
+/* 写した箱は flex になり「…」が出ないので、1行で略す文字だけ block に戻す */
+.vt-sheet-pane :is(.s-lcr-name, .s-lcr-preview, .s-lime-name, .s-dm-name) { display: block; }
 .vt-sheet-pane .s-lcr-preview { color: var(--r-lilac); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vt-sheet-pane .s-lcr-side { flex: none; align-items: flex-end; color: var(--r-dim); }
 .vt-sheet-pane .s-lcr-tag { padding: 0 calc(var(--d) * 2); background: var(--r-gold); color: var(--r-ink); }

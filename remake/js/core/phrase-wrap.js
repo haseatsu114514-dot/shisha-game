@@ -15,6 +15,8 @@ const KATAKANA = /[ァ-ヴー]/, WORD = /[0-9A-Za-z]/;
 const FIGURE_HEAD = /^(\s*[0-9０-９:：=＝×→／/・,.%％]+\s*$|\s*[0-9０-９,.]+\s*[:：／/]\s*(?![0-9０-９]))(.*)$/s;
 const FIGURE_NEXT = /^\s*(?:[0-9０-９,.]+\s*(?:[:：=＝×→／/・,%％]|\s|$)|[:：=＝×→／/・,%％])/;
 const PUNCTUATION = /[\s、。，．・！？!?…‥」』）】〉》♪♡→]/g;
+// 閉じかっこ・英数字の後ろに残った助詞（「『設定』／の説明」「（S）／が全3走」）。後ろに平仮名が続く時は語の頭かもしれないので「の」「を」だけ
+const PARTICLE = /^(\s?(?:[のを]|(?:から|まで|より|[がにはでともへや])(?![ぁ-ゖー]))、?)(.*)$/s;
 // 長い片仮名を分ける、後ろ側の語。
 const TAILS = ("ペパーミント ミント ミスト シェーク シェイク ウォーター シトラス フロスト ローズ キャンディ フルーツ ペッパー ミックス ムスク ヘイヴン サマー フリー グァバ " +
   "ティー グレープ レモン オレンジ チェリー グミ シナモン アップル グラス チョコ チョコレート ナッツ バニラ ミルク コーヒー コーラ ラテ スパイス ハニー " +
@@ -55,8 +57,10 @@ export const phrasePieces = cached((text) => (text.match(/[^\n]*\n|[^\n]+$/g) ||
   // 見出しの「：」の後ろは切れ目（「10：00」のように数字が続く時は切らない）
   const sections = line.match(/(?:[^：]|：(?=[0-9０-９\s]))*：?/g).filter(Boolean);
   for (const chunk of sections.flatMap(phraseChunks)) {
-    const [, figure = "", word = ""] = pieces.length && FIGURE_HEAD.exec(chunk) || [, , chunk];
-    if (figure) pieces.push(pieces.pop() + figure);
+    const before = pieces.at(-1) || "";
+    const [, tied = "", word = ""] = before && FIGURE_HEAD.exec(chunk)
+      || (/^\s/.test(chunk) || /[」』）】〉》0-9A-Za-z%％]$/.test(before)) && PARTICLE.exec(chunk) || [, , chunk];
+    if (tied) pieces.push(pieces.pop() + tied);
     if (word) pieces.push(word);
   }
   return tidy(pieces, 1);
@@ -93,8 +97,8 @@ function foldsOf(node, count) {
   }
   return folds;
 }
-/** 空白や句読点の後ろで折れているか。数字だけを次の行へ送る折り方（「ミント／5」）は数えない。 */
-const soft = (text, at) => (/[\s、。，．・／：…！？!?」』）】〉》]/.test(text[at - 1]) || /\s/.test(text[at])) && !FIGURE_NEXT.test(text.slice(at));
+/** 空白や句読点の後ろで折れているか。1字の後の「・」（「ダ・シルヴァ」）と、数字だけを次の行へ送る折り方（「ミント／5」）は数えない。 */
+const soft = (text, at) => (/(?:[\s、。，．／：…！？!?」』）】〉》]|[^\s・（「『]{2}・)$/.test(text.slice(0, at)) || /\s/.test(text[at])) && !FIGURE_NEXT.test(text.slice(at));
 /** その折り方を直すか。折ってよい所のほかで折れている時と、最後の行に1字だけ残る時。 */
 function needsWrap(text, folds) {
   const starts = new Set();
@@ -107,7 +111,8 @@ const wrapped = new WeakMap(); // 元の文字（<ph-w> の先頭の断片にし
 const sources = new WeakMap(); // <ph-w> → 元の文字
 const seen = new WeakMap(); // 文字を入れた箱 → 前に測った時の幅
 let tries = new WeakMap(); // 箱 → 幅が変わって測り直した回数。隣どうしで幅を取り合って終わらない時は、途中でやめる
-let observer = null, sizes = null, stage = null, stageHidden = false;
+const watched = new Set(); // sizes で見張っている箱
+let observer = null, sizes = null, stage = null, stageHidden = false, moved = false;
 
 // 文字の部品を作り直さずに使い回す所（sheet-mirror.js）が見比べるのに使う。
 /** 元の文字の代わりに置いてある要素。包んでいなければ、その文字自身。 */
@@ -123,6 +128,7 @@ export function phraseText(node) {
 /** 入れた部品を外して、元の1つの文字に戻す。持ち主が書き換えた後なら、新しい文字を残す。 */
 function restore(node) {
   const { host, text, head, mine } = wrapped.get(node), kept = host.contains(node);
+  moved = true;
   wrapped.delete(node);
   if (node.data === head) node.data = text;
   for (const part of mine) part.remove();
@@ -133,6 +139,7 @@ function fold(node) {
   const text = node.data;
   const pieces = phrasePieces(text);
   const host = document.createElement("ph-w");
+  moved = true;
   node.replaceWith(host);
   node.data = pieces[0];
   host.append(node, ...pieces.slice(1).flatMap((piece) => [breakLine(), piece]));
@@ -162,14 +169,19 @@ function tighten(host) {
       piece.replaceWith(one);
       one.append(piece);
       if (horizontal && width(one) <= room) continue;
-      const parts = wordParts(piece.data), size = parseFloat(style.fontSize);
+      const parts = wordParts(piece.data), before = host.style.fontSize;
       if (parts.length > 1) {
         piece.data = parts[0];
         one.replaceWith(piece, ...parts.slice(1).flatMap((part) => [breakLine(), part]));
         continue;
       }
-      if (horizontal && size > MIN_FONT) host.style.fontSize = `${Math.max(MIN_FONT, Math.floor(size * room / width(one) * 10 - 1) / 10)}px`;
+      let size = horizontal ? parseFloat(style.fontSize) : 0;
+      while (size > MIN_FONT && width(one) > room) {
+        size = Math.max(MIN_FONT, Math.min(size - .3, Math.floor(size * room / width(one) * 10) / 10));
+        host.style.fontSize = `${size}px`;
+      }
       if (horizontal && width(one) <= room) continue;
+      host.style.fontSize = before;
       loose.add(piece);
       one.replaceWith(piece);
     }
@@ -193,7 +205,7 @@ function textsIn(root) {
 
 function settle(box) {
   const width = box.clientWidth;
-  if (!box.isConnected) { sizes.unobserve(box); return; }
+  if (!box.isConnected) { sizes.unobserve(box); watched.delete(box); return; }
   if (!width || seen.get(box) === width) return;
   const count = (tries.get(box) || 0) + 1;
   tries.set(box, count);
@@ -222,8 +234,16 @@ function ask(nodes) {
     tries.delete(box);
     sizes.unobserve(box);
     sizes.observe(box);
+    watched.add(box);
   }
   return boxes;
+}
+/** 折り直すと箱の大きさが変わる。見張ったまま変えるとブラウザが「ResizeObserver loop」のエラーを出すので、次の描画まで見張りを外す。 */
+function rest() {
+  for (const box of watched) sizes.unobserve(box);
+  requestAnimationFrame(() => {
+    for (const box of watched) if (box.isConnected) sizes.observe(box); else watched.delete(box);
+  });
 }
 function collect(records) {
   const nodes = [];
@@ -259,7 +279,9 @@ export function installPhraseWrap() {
       stageHidden = !stage.clientWidth;
       ask(textsIn(stage));
     }
+    moved = false;
     quietly(() => boxes.forEach(settle));
+    if (moved) rest();
   });
   if (stage) sizes.observe(stage);
   observer.observe(document.body, { subtree: true, childList: true, characterData: true });
