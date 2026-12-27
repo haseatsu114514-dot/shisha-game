@@ -372,10 +372,6 @@
       },
       "lines": [
         {
-          "type": "show_cg",
-          "cg_id": "cg_ch1_tournament_battle"
-        },
-        {
           "speaker": "",
           "face": "",
           "text": "蒸らしを終えた一台から、甘い香りがゆっくり立ち上る。"
@@ -431,9 +427,6 @@
           "speaker": "",
           "face": "",
           "text": "ここだけは、tonariと同じ香りがした。"
-        },
-        {
-          "type": "hide_cg"
         }
       ],
       "branches": {

@@ -7,7 +7,6 @@ import { suite, storageSnapshot, assertFits } from "./browser/support.mjs";
 const cases = [
   ["cg_ch1_sumi_training", "ch1_day5_sumi_story"],
   ["cg_ch1_tsumugi_heart_art", "ch1_tsumugi_fifth"],
-  ["cg_ch1_tournament_battle", "ch1_tournament_match"],
   ["cg_ch1_sui_smile", "ch1_tournament_reveal"],
   ["cg_oneesan_first_smoke", "ch1_tutorial_oneesan"],
   ["cg_minto_casual", "outing_minto_1"],
@@ -138,8 +137,8 @@ await suite("ch1-cg-art", async check => {
   await check("unused-placeholder-still-excluded", async page => {
     const result = await page.evaluate(async () => {
       const data = await import("./js/core/data.js");
-      return ["cg_ch1_sumi_secret", "cg_ch1_tournament_tension"].map(data.cgUrl);
-    }); assert.deepEqual(result, [null, null]);
+      return ["cg_ch1_sumi_secret", "cg_ch1_tournament_tension", "cg_ch1_tournament_battle"].map(data.cgUrl);
+    }); assert.deepEqual(result, [null, null, null]);
   });
   await check("touch-portrait-rotation", async page => {
     await prepare(page); await showFixture(page, "cg_oneesan_first_smoke", "ch1_tutorial_oneesan");
