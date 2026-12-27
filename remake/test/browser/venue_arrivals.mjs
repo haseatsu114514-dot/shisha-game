@@ -270,12 +270,12 @@ await suite("venue-arrivals", async check => {
     assert.deepEqual(await page.evaluate(() => V.ids()), ["trpg_night_lamp"]);
     assert.match(await hostLine(page), /今夜の一冊と顔ぶれ/);
     await page.locator(t("trpg-campaign-close")).click(); await page.evaluate(() => V.flow);
-    // 先に決まった予定のある夜: 席の話はしない
+    // 本編の予定がある夜: 席の話はしない
     await page.evaluate(() => { const s = V.core.state; s.day += 1; V.busy = true; V.lines.length = 0; V.flow = V.open(); });
     await readScene(page);
     await page.locator(t("trpg-campaign-notice")).waitFor();
     assert.deepEqual(await page.evaluate(() => V.ids()), ["trpg_night_idle"]);
-    assert.match(await page.locator(t("trpg-campaign-notice")).first().innerText(), /先に決まった予定/);
+    assert.match(await page.locator(t("trpg-campaign-notice")).first().innerText(), /今夜は本編のため、卓は別の夜に/);
     assert.equal(await page.evaluate(() => V.flags()._venue_arrival_turn_trpg_night), 1, "卓を囲めない夜は巡回を進めない");
     await page.locator(t("trpg-campaign-close")).click(); await page.evaluate(() => V.flow);
   });
