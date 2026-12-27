@@ -31,9 +31,10 @@ const CARTONS = {
   dobaj: ['melon', 'lavender', 'cola', 'cotton_candy', 'honey'],
   afsahr: ['lychee', 'raspberry', 'bombshell'],
   fuwari: ['lemongrass'],
+  onepan: ['oolong'],
 };
 const cartonPaths = Object.fromEntries(Object.entries(CARTONS).flatMap(([folder, ids]) =>
-  ids.map(id => [id, `/img/shop/${folder}/${id}.webp`])));
+  ids.map(id => [id, `/img/shop/${folder}/${id}.${folder === "onepan" ? "svg" : "webp"}`])));
 const HMD = ['tanukish_lid', 'amaburst_hms']; // 2026-11-11 オーナー採用の絵（#2741）。絵が無いときの「HMD」の札は equipment-art-fallback で見る
 const artifacts = path.resolve(process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser');
 fs.mkdirSync(artifacts, { recursive: true });
@@ -251,7 +252,7 @@ await suite("shop-ui", async check => {
         }
         return rows;
       };
-      const flavors = await decodeRows(29); // 25種＋第1章の新入荷（グレープフルーツ・ハニー、NF02）＋レモングラス（AIU34）＋カモミール（AIU38）。ホワイトムスクは第4章の現地品にし、コットンキャンディを柚ヶ谷から移した（AIU35・AIU38）
+      const flavors = await decodeRows(30); // 25種＋第1章の新入荷（グレープフルーツ・ハニー、NF02）＋レモングラス（AIU34）＋カモミール（AIU38）＋ウーロン。ホワイトムスクは第4章の現地品にし、コットンキャンディを柚ヶ谷から移した（AIU35・AIU38）
       const generatedIds = new Set(flavors.filter(row => row.kind === 'generated').map(row => row.id));
       for (const id of [...ADOPTED, ...CHARACTER_CARTONS]) assert(generatedIds.has(id), `${id} has generated carton art`);
       assert.deepEqual(flavors.filter(row => row.kind === 'botanical').map(row => row.id), []);
@@ -261,7 +262,7 @@ await suite("shop-ui", async check => {
         assert(row.url.endsWith(cartonPaths[row.id]), row.url);
         assert.deepEqual([row.width, row.height], [512, 512], row.id);
       }
-      for (const id of await page.evaluate(() => S.shop.SHOP_FLAVORS)) {
+      for (const id of await page.evaluate(() => S.shop.SHOP_FLAVORS.filter(id => S.shop.releasedFlavor(id)))) {
         const button = page.locator(`[data-test="detail-${id}"]`);
         // 一覧では2社を略し、旧セーブでも商品IDと採用済みの絵はそのまま使う。
         const expectedName = await page.evaluate(id => {
@@ -455,7 +456,7 @@ await suite("shop-ui", async check => {
     }, options);
     await run(`${platform}-batch`, async page => {
       await setup(page); await open(page);
-      assert.equal(await page.locator('.shop-row.product').count(), 29);
+      assert.equal(await page.locator('.shop-row.product').count(), 30);
       assert.equal(await page.locator('[data-test="shop-upstairs"]').count(), 0);
       await tap(page, 'buy-mint'); await tap(page, 'buy-mint'); await tap(page, 'buy-blueberry');
       assert.deepEqual(await page.locator('.shop-summary > *').allTextContents(), ['合計', '¥5,100']);
@@ -501,7 +502,7 @@ await suite("shop-ui", async check => {
     const allState = () => page.evaluate(() => JSON.stringify(S.core.state));
     await open(page, { errand: 'mint', expense: true });
     await page.evaluate(() => S.ui.setBg(S.data.bgUrl('bg_shop'), { fast: true }));
-    assert.equal(await page.locator('.shop-row.product').count(), 29, '他の商品を一覧から消さない');
+    assert.equal(await page.locator('.shop-row.product').count(), 30, '他の商品を一覧から消さない');
     assert.equal(await page.locator('.shop-errand').getAttribute('data-guide-step'), 'select');
     assert.equal(await page.locator('[data-test="buy-mint"]').getAttribute('data-errand-target'), 'true');
     await assertFits(page, '.shop-errand, [data-test="buy-mint"], .shop-foot');

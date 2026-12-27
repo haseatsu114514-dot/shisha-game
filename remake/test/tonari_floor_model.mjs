@@ -1007,6 +1007,9 @@ test("おかわりの仕込み中の閉店: 未提供のおかわりではなく
     ];
     for (const [t, type, tableId, value] of steps) {
       s = floorTick(s, t - s.t);
+      // 閉店時の集計を調べるため、品ぞろえの増減に左右されないよう注文に使う手札を固定する。
+      if (t === 81) s.hand = ["rosejasmine", "mint", "minttea"];
+      if (t === 212) s.hand = ["fruittea", "tropical", "mojito"];
       s = act(s, { type, tableId, ...(type === "order" ? { mix: value } : type === "care" ? { verb: value } : {}) });
     }
     assert.equal(at(s, 3).phase, "prep", "3卓のおかわり（モヒート）は仕込み中のまま閉店を迎える");

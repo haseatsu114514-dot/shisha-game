@@ -36,7 +36,7 @@ DB.recipes = recipes;
 DB.characters = Object.fromEntries(characters.map((c) => [c.id, c]));
 
 // 1. データ整合性: メーカー7社・表記統一・禁止語チェック
-assert.equal(flavors.length, 88); // 推しフレーバー5種（AIU34）・現地のザクロとドバイチョコ（AIU38）・ONE PANの3種を含む。
+assert.equal(flavors.length, 93); // 推しフレーバー5種（AIU34）・現地のザクロとドバイチョコ（AIU38）・ONE PANの8種を含む。
 const expectedPrefixToMaker = {
   "アルファーヘブン": "af",
   "ドバジ": "dobaj",

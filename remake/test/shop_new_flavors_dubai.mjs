@@ -16,8 +16,9 @@ const { WIDEHANGA_FLAVORS, TOKYO_FLAVORS, DUBAI_LOCAL_FLAVORS, DUBAI_SHOP_NAME }
 const { isTournamentFlavorLegal } = await import('../js/craft/steps.js');
 
 // 発売章: みんとの新作の材料は第1章、柚ヶ谷の新入荷は第2章、東京の新入荷は第3章。
+const TEAS = { oolong: 1, osmanthus: 2, yuzu: 3, hojicha: 4, matcha: 5 };
 const RELEASE = { grapefruit: 1, honey: 1, milk: 2, cherry: 2, passion_fruit: 2, lime: 3, biscuit: 3 };
-for (const [id, chapter] of Object.entries(RELEASE)) {
+for (const [id, chapter] of Object.entries({ ...RELEASE, ...TEAS })) {
   const f = DB.flavorById[id];
   assert(f, `${id} がデータにある`);
   assert.equal(f.chapter_min, chapter, `${id} の発売章`);
@@ -31,11 +32,11 @@ assert(SHOP_FLAVORS.includes('grapefruit') && SHOP_FLAVORS.includes('honey'), '�
 for (const id of ['milk', 'cherry', 'passion_fruit']) assert(WIDEHANGA_FLAVORS.includes(id), `柚ヶ谷店に ${id}`);
 for (const id of ['lime', 'biscuit']) assert(TOKYO_FLAVORS.includes(id) && WIDEHANGA_FLAVORS.includes(id), `東京店と第5章の柚ヶ谷店に ${id}`);
 // 既存の店頭品はどれも、その店を開く章で発売済み（絞り込みで今の品揃えが消えない）。
-for (const [list, chapter] of [[SHOP_FLAVORS.filter(id => !(id in RELEASE)), 1], [WIDEHANGA_FLAVORS.filter(id => !(id in RELEASE)), 2], [TOKYO_FLAVORS.filter(id => !(id in RELEASE)), 3]]) {
+for (const [list, chapter] of [[SHOP_FLAVORS.filter(id => !(id in RELEASE) && id !== 'matcha'), 1], [WIDEHANGA_FLAVORS.filter(id => !(id in RELEASE)), 2], [TOKYO_FLAVORS.filter(id => !(id in RELEASE)), 3]]) {
   for (const id of list) assert(releasedFlavor(id, chapter), `${id} は第${chapter}章の店頭に残る`);
 }
 
-// ドバイ店: 現地で初めて買える葉と、日本の各店で扱ってきた葉を全部、重複なしで。第4章では全品が発売済み。
+// ドバイ店: 現地で初めて買える葉と、日本の各店で扱ってきた葉を全部、重複なしで。抹茶のみ第5章発売。
 assert.equal(DUBAI_SHOP_NAME, 'Dr.fookah ドバイ店');
 const japanShops = new Set([...SHOP_FLAVORS, ...WIDEHANGA_FLAVORS, ...TOKYO_FLAVORS]);
 for (const id of DUBAI_LOCAL_FLAVORS) {
@@ -56,7 +57,8 @@ assert.equal(isTournamentFlavorLegal('afsahr_strawberry', 2), true, '県大会�
 assert.equal(DUBAI_FLAVORS.length, everyShop.size, 'ドバイ店は重複なし');
 for (const id of everyShop) assert(DUBAI_FLAVORS.includes(id), `ドバイ店に ${id}`);
 for (const id of Object.keys(RELEASE)) assert(DUBAI_FLAVORS.includes(id), `ドバイ店に新フレーバー ${id}`);
-for (const id of DUBAI_FLAVORS) assert(releasedFlavor(id, 4), `${id} は第4章で並ぶ`);
+assert.deepEqual(DUBAI_FLAVORS.filter(id => !releasedFlavor(id, 4)), ['matcha']);
+for (const id of DUBAI_FLAVORS) assert(releasedFlavor(id, 5), id);
 assert(!DUBAI_FLAVORS.some(id => DB.flavorById[id].leaf !== 'blond'), 'はじめはブロンドリーフのみ');
 
 // NF04: 7種の箱絵は各メーカーの箱に合わせた512角WebP。文字の箱へ落ちない。

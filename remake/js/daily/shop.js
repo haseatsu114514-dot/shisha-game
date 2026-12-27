@@ -52,7 +52,7 @@ export const SHOP_FLAVORS = [
   // エキストラ募集の推しフレーバー（AIU34）。店ごとの内訳は shop-catalogs.js も
   "lemongrass",
   // リラックスの葉を各章に置く（AIU38）
-  "chamomile",
+  "chamomile", "oolong", "matcha", // 抹茶は第5章から
 ];
 /** 第4章ドバイ店: 現地で初めて買える葉と、地元・柚ヶ谷・東京の各店で扱ってきた葉を全部（発売章の絞り込みは店頭で行う） */
 export const DUBAI_FLAVORS = [...new Set([...DUBAI_LOCAL_FLAVORS, ...SHOP_FLAVORS, ...WIDEHANGA_FLAVORS, ...TOKYO_FLAVORS])];

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512">
+  <title>ONE PAN BANGBANG  —  ウーロン</title>
+  <defs>
+    <linearGradient id="silver" x1=".07" y1="0" x2=".82" y2="1">
+      <stop stop-color="#caccd4"/><stop offset=".26" stop-color="#f6f6f8"/>
+      <stop offset=".55" stop-color="#cdced3"/><stop offset=".78" stop-color="#eeeef1"/><stop offset="1" stop-color="#bdbec5"/>
+    </linearGradient>
+    <linearGradient id="fold" x2=".65" y2=".9">
+      <stop stop-color="#6a6b73"/><stop offset=".42" stop-color="#b4b5bc"/><stop offset=".63" stop-color="#909197"/><stop offset="1" stop-color="#777780"/>
+    </linearGradient>
+    <linearGradient id="foil" x1="0" x2="1" y2=".55">
+      <stop stop-color="#785320"/><stop offset=".43" stop-color="#be8747"/><stop offset="1" stop-color="#785320"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#fold)" d="M128 74L181 53V459L128 443Z"/>
+  <path fill="url(#silver)" d="M181 53L384 76V446L181 459Z"/>
+  <path fill="none" stroke="#64646c" opacity=".5" stroke-width="2" d="M128 442L181 458L383 445V76"/>
+  <path fill="none" stroke="#fff" opacity=".9" stroke-width="2" d="M129 75L181 54L383 77M181 54V458"/>
+  <path fill="url(#foil)" d="M128 160L181 146L249 149Q300 151 302 204C303 242 283 262 249 261L181 260L128 264Z"/>
+  <path fill="#0b0519" opacity=".28" d="M128 160L181 146V260L128 264Z"/>
+  <path stroke="#fff" opacity=".28" d="M181 146V260"/>
+  <path fill="#785320" d="M346 157L384 159V264L346 263Z"/>
+  <g font-family="Arial, sans-serif" font-weight="900" text-anchor="middle">
+    <text transform="translate(371 211) rotate(-90)" fill="white" font-size="17" textLength="86" lengthAdjust="spacingAndGlyphs">OOLONG</text>
+    <text transform="translate(250 140) skewY(4)" fill="#131217" font-size="15" stroke="#131217" stroke-width=".4" textLength="92" lengthAdjust="spacingAndGlyphs">BANGBANG</text>
+  </g>
+  <!-- ONE PAN -->
+  <g fill="#101015" fill-rule="evenodd" transform="translate(202 76) skewY(5)">
+    <path id="opO" d="M0 12Q0 0 13 0T26 12V34Q26 46 13 46T0 34ZM10 12V34Q10 37 13 37T16 34V12Q16 9 13 9T10 12Z"/>
+    <path id="opN" d="M30 45V1H39L47 22V1H56V45H47L39 24V45Z"/>
+    <path d="M60 1H80V10H70V18H79V27H70V36H80V45H60Z"/>
+    <path id="opP" d="M90 45V1H103Q115 1 115 13V19Q115 30 103 30H100V45ZM100 10V22H102Q105 22 105 18V14Q105 10 102 10Z"/>
+    <path d="M111 45L118 1H132L139 45H129L128 37H121L120 45ZM122 29H127L125 12Z"/>
+    <use xlink:href="#opN" x="111"/>
+  </g>
+  <g transform="translate(348 423) skewY(-4) scale(.44 .35)">
+    <use xlink:href="#opO" fill-rule="evenodd"/><use xlink:href="#opP" x="-59" fill-rule="evenodd"/>
+  </g>
+  <!-- 拳のエンブレム -->
+  <ellipse cx="242" cy="205" rx="42" ry="43" fill="none" stroke="white" stroke-width="5"/>
+  <g fill="white" transform="rotate(-9 242 205)">
+    <path d="M212 200Q212 190 223 190Q229 179 239 184Q247 173 256 184Q269 179 271 191L267 211Q265 218 259 218Q252 218 253 211L256 193Q252 190 251 199L249 213Q249 219 242 219Q235 219 236 211L237 193Q232 191 232 200V213Q232 219 226 219Q221 219 221 213L220 198Q217 198 217 203L218 213Q218 217 214 216Z"/>
+    <path d="M272 206Q277 215 271 225L264 235L244 232Q237 230 238 226Q239 220 247 221L260 222Q268 222 272 206Z"/>
+  </g>
+  <g transform="translate(278 344)">
+    <circle r="68" fill="#785320"/>
+    <circle r="62" fill="#be8747" stroke="#fff5cc" stroke-width="2"/>
+    <path d="M-54 17Q0 -12 54 17Q0 73 -54 17" fill="#785320"/>
+    <path fill="#fff4d4" d="M-46 -6H46Q42 28 15 33V39H-15V33Q-42 28 -46 -6"/>
+    <ellipse cy="-6" rx="46" ry="10" fill="#fff4d4"/>
+    <ellipse cy="-5" rx="39" ry="7" fill="#785320"/>
+    <path fill="#fff4d4" d="M-4 -18Q-44 -14 -37 -45Q-7 -48 -4 -18M1 -17Q-3 -55 40 -49Q36 -19 1 -17"/>
+  </g>
+</svg>

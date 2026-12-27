@@ -45,6 +45,11 @@ export const FLAVORS = Object.freeze(Object.fromEntries([
   flavor("milk", "ミルク", "sweet", [], 2), flavor("white_gummy_bear", "グミ", "sweet", ["fruit"], 2),
   flavor("red_gummy_bear", "あかくまグミ", "sweet", ["fruit"], 2),
   flavor("spring_water", "スプリングウォーター", "deep", [], 2),
+  flavor("oolong", "ウーロン", "deep", [], 1),
+  flavor("osmanthus", "金木犀", "deep", ["sweet"], 2),
+  flavor("yuzu", "ゆず", "deep", ["fruit"], 3),
+  flavor("hojicha", "ほうじ茶", "deep", [], 4),
+  flavor("matcha", "抹茶", "deep", [], 5),
   // 花・茶葉（リラックス）。ブラックティーの本編カテゴリは spice。
   flavor("black_tea", "ティー", "deep"), flavor("absal_earlgrey", "アールグレイ", "deep", ["fresh"]),
   flavor("rose", "ローズ", "deep"), flavor("jasmine", "ジャスミン", "deep"), flavor("lavender", "ラベンダー", "deep"), flavor("chamomile", "カモミール", "deep"),

@@ -9,7 +9,7 @@ export const WIDEHANGA_FLAVORS = [
   // エキストラ募集の推しフレーバー（AIU34）
   "panrazna", "dulce",
   // 家でレシピ帳の配合を試せるように、ほかの国内店舗にはない葉も扱う（#5265）。
-  "guava", "peppermint_shake", "ginger", "coffee", "hazelnut",
+  "guava", "peppermint_shake", "ginger", "coffee", "hazelnut", "osmanthus",
 ];
 export const WIDEHANGA_SHOP_NAME = `Dr.fookah ${CH2_CITY_NAME}店`;
 
@@ -20,7 +20,7 @@ export const TOKYO_FLAVORS = ["spring_water", "black_tea", "nightside_blast_mint
   // エキストラ募集の推しフレーバー（AIU34）
   "geki_mint", "blue_haven",
   // リラックスの葉を各章に置く（AIU38）
-  "flower_mix",
+  "flower_mix", "yuzu",
   // ONE PAN「BANGBANG」
   "midsummer", "blue_guava", "final_free"];
 export const TOKYO_SHOP_NAME = "Dr.fookah 東京店";
@@ -33,6 +33,6 @@ export const tokyoShopFlavors = (value) => nightsideOnSale(value) ? TOKYO_FLAVOR
   : TOKYO_FLAVORS.filter((id) => !NIGHTSIDE_RELEASE_FLAVORS.includes(id));
 
 // 第4章ドバイ。日本の各店で扱ってきた葉に、現地で初めて買える葉を足す（品目は shop.js の DUBAI_FLAVORS・AIU35）。
-// フルーティ・スイート・リラックス・刺激を1品ずつ（AIU38）。
-export const DUBAI_LOCAL_FLAVORS = ["pomegranate", "dubai_chocolate", "white_musk", "clove"];
+// フルーティ・スイート・リラックス・刺激を1品ずつと、ほうじ茶（AIU38）。
+export const DUBAI_LOCAL_FLAVORS = ["pomegranate", "dubai_chocolate", "white_musk", "clove", "hojicha"];
 export const DUBAI_SHOP_NAME = "Dr.fookah ドバイ店";

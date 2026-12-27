@@ -2838,7 +2838,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(await page.locator(t("sheet-minus-mint")).isVisible(), true);
     assert.equal(await page.evaluate(() => window.__remake.state.money), 30000, "adding to the cart does not pay");
     const summary = page.locator(t("sheet-shop-summary"));
-    assert.deepEqual(await summary.locator(":scope > *").allTextContents(), ["合計", "¥1,700"]);
+    assert.deepEqual(await summary.locator(":scope > *").allTextContents(), ["内訳›", "¥1,700"]);
     for (const viewport of [TALL.viewport, SHORT.viewport]) {
       await page.setViewportSize(viewport);
       const buttons = await page.locator(".vt-sheet-pane .rs-foot > button").evaluateAll(nodes => nodes.map(node => {
@@ -2864,7 +2864,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await page.locator(t("sheet-shop-detail-close")).tap();
     await page.locator(t("sheet-shop-tab-equip")).and(page.locator('[aria-pressed="true"]')).waitFor();
     assert.deepEqual(await shell(), { layout: "full", sheet: "shop" });
-  }, { ...TALL, pageEntry: entry });
+  }, { ...TALL, pageEntry: entry, pageReadySelector: t("vt-title-new") });
 
   await check("shop-scroll-cues-follow-both-axes", async page => {
     await page.evaluate(async () => {

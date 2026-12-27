@@ -154,6 +154,12 @@ export const MIXES = Object.freeze(Object.fromEntries([
   mix("muskrose", ["white_musk", "rose"]), mix("muskjasmine", ["white_musk", "jasmine"]), mix("muskvanilla", ["white_musk", "vanilla"]),
   mix("orangeclove", ["orange", "clove"]), mix("clovetea", ["clove", "black_tea"]),
   mix("pomegranaterose", ["pomegranate", "rose"]), mix("dubaichocolate", ["dubai_chocolate"]),
+  // お茶と花。刺激の注文にも、清涼・香辛料を主役にした一台を出せる。
+  mix("oolongpeach", ["oolong", "peach"]), mix("mintoolong", ["mint", "oolong"]),
+  mix("osmanthusoolong", ["osmanthus", "oolong"]), mix("gingerosmanthus", ["ginger", "osmanthus"]),
+  mix("yuzuchocolate", ["yuzu", "chocolate"]), mix("gingeryuzu", ["ginger", "yuzu"]),
+  mix("hojichamilk", ["hojicha", "milk"]), mix("clovehojicha", ["clove", "hojicha"]),
+  mix("matchamilk", ["matcha", "milk"]), mix("mintmatcha", ["mint", "matcha"]),
 ].map((m) => [m.id, m])));
 /** ミックスが出回る章（材料のいちばん遅い章）。 */
 export const mixChapter = (id) => Math.max(...MIXES[id].flavors.map((f) => FLAVORS[f].chapter));
