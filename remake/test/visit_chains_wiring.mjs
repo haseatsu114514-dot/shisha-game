@@ -12,6 +12,7 @@ import * as desertRules from "../js/chapters/ch4-desert-progress.js";
 import { recordShopStamp, shopStampsProgress } from "../js/chapters/ch5-shop-stamps-model.js";
 import { chapterFiveTalkIds } from "../js/chapters/ch5-talks.js";
 import * as longlongRules from "../js/chapters/ch4-longlong.js";
+import { outingScript } from "../js/chapters/ch3-outing-progress.js";
 import { newState } from "../js/core/state.js";
 import { advanceToChapterFive, completeChapterFiveScene, CH5_PROLOGUE } from "../js/chapters/ch5-progress.js";
 import { CH5_FIRST_TALKS, chapterFiveFirstTalkDue, chapterFiveFirstTalkSeenFlag } from "../js/chapters/ch5-first-talks.js";
@@ -914,7 +915,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
     TOKYO_VISIT_COST: 3500, spendableMoney: value => value.money, canReflect: () => false, consultLessons: async () => {},
     loadStoryRoutes: async () => ({}), availableOptionalScenes: () => [], chapterThreeOutingCandidates: () => [],
     availableChapterThreeTrials: () => [], loverMilestonesDue: () => [], questionVisitDue: () => false, finaleAtVisit: () => false,
-    OUTING_DIALOGUE_IDS: [], ROOM_REST_IDS: [], OUTINGS_FLAG: "_ch3_outings", outingCounts: value => value.flags._ch3_outings || {}, mukaiShiftPay: () => 10000,
+    OUTING_DIALOGUE_IDS: [], ROOM_REST_IDS: [], OUTINGS_FLAG: "_ch3_outings", outingScript, outingCounts: value => value.flags._ch3_outings || {}, mukaiShiftPay: () => 10000,
     MUKAI_SHIFT_STAMINA: -14, TOKYO_FREE_TIMES_V3: [], CH3_DAILY_PLAN: {}, chapterThreeScenes: () => [], chapterThreeProgress: () => ({ stage: 0, startDay: 1 }),
     chainStageAt: chains.chainStageAt, chainVisitDue, playChainStage,
   });
