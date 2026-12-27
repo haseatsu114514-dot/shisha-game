@@ -958,6 +958,11 @@ function dayLabel(item) {
   const otherChapter = item.chapter != null && item.chapter !== state.chapter;
   if (!otherChapter && item.day === state.day) return "今日";
   if (!otherChapter && item.day === state.day - 1) return "昨日";
+  // 出発後も、地元にいた日と現地のDAY1からの日付を区別する。
+  const prep = state.flags?.[`_ch${item.chapter}_prep`];
+  if (item.day >= prep?.startDay && item.day < prep.startDay + prep.days) {
+    return `${otherChapter ? `第${item.chapter}章 ` : ""}出発前${item.day - prep.startDay + 1}日目`;
+  }
   // 第2章の履歴は通算日で保存する。章をまたいだ後も当時の開始日から数える。
   const start = state.flags?._ch2_day1?.startDay;
   const day = item.chapter === 2 && item.day >= start

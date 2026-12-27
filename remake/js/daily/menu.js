@@ -735,6 +735,10 @@ function agenda(seen) {
       }
     }
     for (const [label, time] of bookings) rows.push(row(date, label, time));
+    if (day.prep && state.chapter === 3 && day.number === chapterFinalDay(state)) {
+      if (!state.flags._ch3_prep_clinic) rows.push(row(date, "耳鼻科の再診（自動で向かう）", "昼"));
+      else if (!state.flags._ch3_prep_farewell) rows.push(row(date, "tonariへ（行動後に自動）", "夜"));
+    }
     if (day.today && state.chapter === 2 && state.flags?._ch2_preparation_started) {
       if ([6, 7].includes(chapterDay(state)) && state.flags._ch2_read_ch2_ent_clinic && !state.flags._ch2_read_ch2_lingering_smell) {
         rows.push(row("DAY7まで", "スミさんに検査の報告（自動）", "夜"));
