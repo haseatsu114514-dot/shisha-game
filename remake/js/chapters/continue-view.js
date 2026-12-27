@@ -104,7 +104,8 @@ export function createContinueView({ script, speaker, character, chapter, oppone
     ...(echoLayer ? [echoLayer] : []),
     el("header.go-heading", [title, clock, ...(topActions ? [actions] : [])]),
     el("p.go-limit-note", { class: incentive ? "go-incentive" : "",
-      text: incentive ? (timed ? incentive : "時間制限なし　◆　" + incentive) : "初回は時間制限なし（カウントは演出です）",
+      text: opponent && !timed ? "0秒でも選べる　◆　" + incentive
+        : incentive ? (timed ? incentive : "時間制限なし　◆　" + incentive) : "初回は時間制限なし（カウントは演出です）",
       "aria-hidden": "true" }),
     el("div.go-left", [el("div.go-portrait", [image])]),
     el("div.go-right", [

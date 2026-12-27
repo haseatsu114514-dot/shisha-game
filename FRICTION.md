@@ -24,3 +24,8 @@
 
 ### 再プレイ 2
 1を解消。タイトル→なる→堅実で[21%](docs/vs-flow/low.png)、[65%](docs/vs-flow/high.png)、[49%](docs/vs-flow/ideal.png)の順に確認。過不足が決定の下にも出て、適量で消えた。[320×568](docs/vs-flow/shortwater.png)で再度注ぐ→こぼす→決定→配合まで確認。
+
+4. [初戦の蒸らし設定](docs/vs-flow/timerlock.png)。博士戦で使えた10秒にしてもスタートできない。候補の3分・5分・8分は出るが初戦で3分以上必要なことが分からない。開始可能な下限を案内する。
+
+### 再プレイ 3
+3を解消。なるに0対3→[初回の再戦](docs/vs-flow/continuefix.png)で0秒でも選べる旨を確認。320×568に切り替え、[∞表示](docs/vs-flow/afterzero.png)を待ってから「なると再戦」を押し[機材選択](docs/vs-flow/returngear.png)に復帰。時間制限のある回には表示しない。
