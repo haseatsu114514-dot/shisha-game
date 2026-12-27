@@ -1,3 +1,4 @@
+import { installStandaloneRotateGuard, isInterrupted, watchGameVisibility } from '../../js/core/rotate-guard.js';
 import { flyerButton, flyerUrl } from './flyers.mjs';
 import { titleMusic } from './title-music.mjs';
 import { beatGrid, padCue } from './cues.mjs';
@@ -14,6 +15,8 @@ import { celebrate, drawCelebration, resetCelebration } from './celebration.mjs'
 //   2. お客さんがどう感じたか — the floor: heat meter with a mood word, the crowd getting brighter and raising hands, voices in speech bubbles.
 //   3. どこまで進んだか — 拍ごとのランプ。読み上げには工程名も残す。
 // Rules and scoring live in model.mjs; nothing here changes them.
+installStandaloneRotateGuard();
+
 const $ = id => document.getElementById(id);
 // The host (main game) picks the set with ?set=1..3 (?stage= is the old name); default SET 1.
 const params = new URLSearchParams(location.search);
@@ -103,7 +106,7 @@ create();
 
 const music = titleMusic($('title-sound'), () => opening[0], audio, !embedded && history.state?.djQuiet);
 function updateMusic() {
-  if (disposed || document.hidden || rotated.matches || !$('library').hidden || $('dj-title').hidden) music.stop();
+  if (disposed || isInterrupted() || !$('library').hidden || $('dj-title').hidden) music.stop();
   else void music.play();
 }
 const library = createLibrary($('dj-title'), {
@@ -172,7 +175,7 @@ const djTutorial = createDjTutorial($('dj-stage'), {
   onClose: () => {
     const player = tutorialAudio;
     tutorialAudio = null;
-    if (player === audio && !document.hidden && player.mix.resumeDecks.length) void startDeck(player.mix.resumeDecks[0]);
+    if (player === audio && !isInterrupted() && player.mix.resumeDecks.length) void startDeck(player.mix.resumeDecks[0]);
   },
 });
 let tutorialAudio = null;
@@ -217,7 +220,7 @@ for (const id of [0, 1]) {
 $('retry-audio').addEventListener('click', () => { if (retryDeck !== null) startDeck(retryDeck); });
 async function startDeck(id) {
   const player = audio;
-  if (!$('dj-title').hidden || rotated.matches || player.busy || djTutorial.showing || (player.mix.phase === 'done' && player.mix.running)) return;
+  if (!$('dj-title').hidden || isInterrupted() || player.busy || djTutorial.showing || (player.mix.phase === 'done' && player.mix.running)) return;
   if (player.mix.phase === 'idle') {
     // Start on the audible side even if the player moved the fader or chose B first.
     $('crossfader').value = String(id);
@@ -233,7 +236,7 @@ async function startDeck(id) {
     const started = await shown.starting;
     if (player !== audio || disposed) return;
     retryDeck = null;
-    if (started) { if (document.hidden || rotated.matches) { await pause(); return; } status(resume ? '再開' : `${key.toUpperCase()} ON AIR`); }
+    if (started) { if (isInterrupted()) { await pause(); return; } status(resume ? '再開' : `${key.toUpperCase()} ON AIR`); }
     else if (!resume) refuse(id);
   } catch (e) {
     if (player !== audio || disposed) return;
@@ -459,7 +462,7 @@ function askToLeave(toTitle) {
     // Cancelling a load freezes the clock before the decoder releases the deck.
     if (audio.busy) await shown.starting?.catch(() => {});
     const deck = openingDeck ?? m.resumeDecks[0];
-    if (deck != null && audio.mix === m && !stopDialog.open && !document.hidden && !disposed) {
+    if (deck != null && audio.mix === m && !stopDialog.open && !isInterrupted() && !disposed) {
       void startDeck(deck);
     }
   };
@@ -733,6 +736,7 @@ for (const [id, dir] of [['nudge-back', -1], ['nudge-fwd', 1]]) {
   el.addEventListener('keyup', e => { if (held?.input === e.key) stop(); });
   el.addEventListener('blur', stop);
   window.addEventListener('blur', stop);
+  watchGameVisibility(stop);
 }
 /** Send what the platters were turned since the last time. A turn that brings the track back in time is the moment (lamp, sound, the room). */
 function flushJogs(perf) {
@@ -778,10 +782,16 @@ function beatMeter(m) {
     for (const [id, key] of ['a', 'b'].entries()) { const mine = off && sync.deck === id, arrows = $('jog-arrows-' + key); arrows.hidden = !mine; arrows.classList.toggle('ccw', mine && sync.error > 0); $('platter-' + key).classList.toggle('off', mine); }
   }
 }
-// A handheld device must be upright. Freeze both the clock and the music under the rotation notice.
-const rotated = matchMedia('(orientation: landscape) and (pointer: coarse)');
-rotated.addEventListener('change', () => { updateMusic(); if (rotated.matches) pause(); });
-document.addEventListener('visibilitychange', () => { updateMusic(); if (document.hidden) pause(); });
+// 一時停止中に触っていた皿の移動量は、復帰後の判定に持ち越さない。
+watchGameVisibility(() => {
+  updateMusic();
+  if (!isInterrupted()) return;
+  for (const jog of jogs) {
+    jog.end();
+    jog.pending = 0;
+  }
+  pause();
+});
 window.addEventListener('pageshow', updateMusic);
 window.addEventListener('pagehide', event => { music.stop(); if (event.persisted) { pause(); return; } disposed = true; cancelAnimationFrame(frame); audio.dispose().catch(() => {}); });
 

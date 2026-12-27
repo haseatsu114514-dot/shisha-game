@@ -86,7 +86,7 @@ await suite("growth-levelup", async (runCheck) => {
     assert.equal(await page.locator(BLOCKING).count(),0);
     assert.deepEqual(await page.evaluate(()=>{const s=JSON.parse(localStorage.getItem(finalCore.SAVE_KEY));return{cleared:s.flags._ch5_cleared,level:s.growth.level,fire:s.growth.hidane.any,xp:s.growth.xp};}),
       {cleared:true,level:7,fire:0,xp:1360});
-    await assertFits(page,t("ch5-reflect"));await page.locator(t("ch5-reflect")).click();
+    assert.equal(await page.locator(t("ch5-reflect")).count(), 0);
     await page.locator(t("ch5-complete")).waitFor();
     assert.equal(await page.locator(BLOCKING + ', [data-test="growth-board"], [data-test="kannon-reflect"]').count(),0);
     const result=await page.evaluate(async()=>{

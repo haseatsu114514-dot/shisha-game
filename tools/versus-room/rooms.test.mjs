@@ -54,13 +54,16 @@ test("同キャラ同名の席を区別し、両者の提供まで中身を伏�
   await post("step", { ...a, step: "water" });
   await post("step", { ...a, step: "bad" }, 400);
   assert.equal((await post("state", b)).players[0].step, "mix");
+  await post("step", { ...a, step: "pull", grade: "SSS" });
   await post("submit", { ...a, entry: { ...entry, score: 999 } }, 400);
   await post("submit", { ...a, entry });
   await post("submit", { ...a, entry: failed });
+  await post("step", { ...a, step: "pull", grade: "S" });
   const waiting = await post("state", b);
   assert.equal(waiting.side, 1);
   assert.equal(waiting.phase, "playing");
   assert.ok(waiting.players[0].submitted);
+  assert.equal(waiting.players[0].grade, undefined);
   assert.equal(waiting.entries, undefined);
   assert.equal(waiting.result, undefined);
   assert.ok(!JSON.stringify(waiting).includes(a.token));
@@ -83,6 +86,7 @@ test("同キャラ同名の席を区別し、両者の提供まで中身を伏�
   assert.equal(next.phase, "lobby");
   assert.equal(next.entries, undefined);
   assert.ok(next.players.every(p => !p.submitted && !p.ready && !p.rematch && !p.step));
+  await post("step", { ...a, step: "pull", grade: "A" });
   const newer = await post("submit", { ...a, entry });
   assert.equal(newer.round, 2);
   assert.equal(newer.players[0].submitted, false);
@@ -90,11 +94,46 @@ test("同キャラ同名の席を区別し、両者の提供まで中身を伏�
   await post("ready", auth(next));
   await post("ready", auth(newer));
   tick(3000);
+  assert.equal((await post("state", auth(next))).players[0].grade, undefined);
   await post("submit", { ...auth(next), entry: failed });
   const end = await post("submit", { ...auth(newer), entry });
   assert.equal(end.result.winner, 0);
   await post("leave", auth(end));
   assert.equal((await post("state", a, 410)).error, "expired");
+});
+
+test("暫定ランクは工程を巻き戻さず、離席や再入室をまたいで表示しない", async t => {
+  const { post, pair, tick } = await local(t);
+  const [a, b] = await pair();
+  await post("ready", a);
+  await post("ready", b);
+  tick(3000);
+  await post("step", { ...a, step: "mix" });
+  const progress = async () => (await post("state", b)).players[0];
+  assert.equal((await progress()).grade, undefined);
+  for (const grade of ["D", "C", "B", "A", "S", "SS", "SSS", "B"]) {
+    await post("step", { ...a, step: "heat", grade, score: 80, mix: entry.mix });
+    const other = await progress();
+    assert.equal(other.grade, grade);
+    assert.ok(!("score" in other || "mix" in other));
+  }
+  for (const grade of ["SSSS", "", "free", ["A"], null, 80]) {
+    await post("step", { ...a, step: "steam", grade }, 400);
+  }
+  await post("step", { ...a, step: "holes", grade: "D" });
+  assert.equal((await progress()).step, "heat");
+  assert.equal((await progress()).grade, "B");
+  tick(15_000);
+  assert.equal((await progress()).grade, undefined);
+  await post("state", a);
+  assert.equal((await progress()).grade, undefined);
+  await post("step", { ...a, step: "heat", grade: "A" });
+  assert.equal((await progress()).grade, "A");
+  await post("state", { code: a.code, token: a.token, resume: true });
+  assert.equal((await progress()).grade, undefined);
+  await post("step", { ...a, step: "heat", grade: "B" });
+  await post("step", { ...a, step: "timer" });
+  assert.equal((await progress()).grade, undefined);
 });
 
 test("本数を決めるのは作成者だけ。一本勝負の応答は従来通り", async t => {
@@ -380,4 +419,22 @@ test("実クライアントは連打数を一度だけ表示し、ミュート�
   await tap("gg");
   await poll();
   assert.deepEqual(received.slice(3), [["ready", 1], ["oops", 1], ["gg", 1]]);
+
+  const other = async () => (await post("state", a)).players[1];
+  client.step("holes", "D");
+  client.step("holes", "C");
+  client.step("holes", "B");
+  await poll();
+  assert.equal((await other()).grade, "D");
+  window.dispatchEvent(new Event("online"));
+  await poll();
+  assert.equal((await other()).grade, "B");
+  offline = true;
+  client.step("heat", "A");
+  await assert.rejects(poll(), /network/);
+  offline = false;
+  window.dispatchEvent(new Event("online"));
+  await poll();
+  assert.equal((await other()).step, "heat");
+  assert.equal((await other()).grade, "A");
 });

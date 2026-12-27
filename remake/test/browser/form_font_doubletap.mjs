@@ -20,6 +20,7 @@ const server = http.createServer(async (req, res) => {
     // These tests exercise the shared stage via its test-only entry point.
     const response = pathname === "/remake/index.html"
       ? body.toString("utf8").replace("<html ", "<html data-source-stage-fixture ")
+          .replace("</head>", '<link rel="stylesheet" href="test/browser/fixtures/source-stage.css"></head>')
       : body;
     res.writeHead(200, { "Content-Type": types[extname(file)] }).end(response);
   }

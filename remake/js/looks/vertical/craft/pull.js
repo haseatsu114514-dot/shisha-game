@@ -177,7 +177,10 @@ export const pullView = {
       alertKey = key;
       clearAlertTimers();
       runawayAlert.classList.remove("leaving");
-      setText(runawayAlert, key ? `蒸らし被弾 ${hits}回 → 暴走マス ${cells}個` : "");
+      const warning = !versus && runawayDesign() === "a"
+        ? `被弾${hits}回 → 暴走${cells}個　！を避けろ`
+        : `蒸らし被弾 ${hits}回 → 暴走マス ${cells}個`;
+      setText(runawayAlert, key ? warning : "");
       if (!key) return;
       alertTimers.push(setTimeout(() => runawayAlert.classList.add("leaving"), RUNAWAY_ALERT_MS));
       alertTimers.push(setTimeout(() => { runawayAlert.classList.remove("leaving"); setText(runawayAlert, ""); },

@@ -1,5 +1,5 @@
 import { shareCatSouvenir } from "./tetsuko-souvenirs.js";
-import { floorShiftPay, floorCommissionPercent, shiftPayBreakdown } from "../core/shift-pay.js";
+import { floorShiftPay, floorCommissionPercent, shiftPayBreakdown, receiveShiftPay } from "../core/shift-pay.js";
 import { CHARM_BONUS } from "../core/stat-step-tables.js";
 import { chapterFeatureEnabled } from "../core/chapter-features.js";
 import { callingSalesBonus, growthFloorPerks } from "../core/growth-effects.js";
@@ -278,7 +278,7 @@ async function baitoShift({ called, story, owner, signal }) {
   const { bonus, total: allowances } = getAllowances();
   // 売り上手（スキル K28。SBD157）: 歩合の率に足す（営業の精算と同じ値。仕事が早いは SBD157 でシャッフルの速さへ移した）
   const commissionBonus = floorNight.commissionBonus || 0;
-  const pay = floorShiftPay(owner.chapter, floorNight.sales, allowances, commissionBonus);
+  const basePay = floorShiftPay(owner.chapter, floorNight.sales, allowances, commissionBonus);
   await shiftClose();
   const closing = state.chapter >= 5 ? { lines: [
     { speaker: "", face: "", text: "今日の仕事を終えて、手取りを帳面に記した。" },
@@ -286,7 +286,7 @@ async function baitoShift({ called, story, owner, signal }) {
   ] } : "remake_baito_end";
   if (!current() || !await read(closing, { bg: TONARI_BG })) return false;
   if (called && !await read("remake_sumi_call_thanks", { bg: TONARI_BG })) return false;
-  addMoney(pay.total);
+  const pay = receiveShiftPay(owner, basePay, addMoney);
   if (callingBonus) owner.flags._minto_calling_paid = shiftKey; // 同じ行動枠の再開・再入力で上乗せを重ねない。
   if (callingBonus) toast(`呼び込みの手当 +${callingBonus.toLocaleString("ja-JP")}円`, { kind: "good" });
   if (bonus) toast(`指名ボーナス（魅力）+${bonus.toLocaleString("ja-JP")}円`, { kind: config.statEffectColors !== false ? "charm-bonus" : "good" });
@@ -304,18 +304,15 @@ async function baitoShift({ called, story, owner, signal }) {
   return await afterShift(owner, signal) && current();
 }
 
-/** 店の受け取りは実際のシフト後だけ。旧DAY4の既読記録もそのまま使う。 */
+/** 旧セーブで商店街の出会いを読んだ人だけ、後日の紙袋のお返しを残す。 */
 async function afterShiftErrand(owner, signal) {
   const current = () => state === owner && !signal.aborted;
   if (!current()) return false;
-  if (!chapterFeatureEnabled(owner.chapter, "baitoCameos") || owner.day < 4) return true;
-  const returning = !!owner.flags._ev_ageha_cameo;
-  if (returning && (owner.day < 6 || owner.flags._ev_ageha_return_bag)) return true;
-  const scene = returning ? "ch1_ageha_return_bag" : "ch1_ageha_encounter";
-  if (!DB.dialogues[scene]) return true;
-  const result = await play(scene, { signal });
+  if (owner.chapter !== 1 || owner.day < 6 || !owner.flags._ev_ageha_cameo
+    || owner.flags._ev_ageha_kannon || owner.flags._ev_ageha_return_bag) return true;
+  const result = await play("ch1_ageha_return_bag", { signal });
   if (!current() || result?.cancelled) return false;
-  owner.flags[returning ? "_ev_ageha_return_bag" : "_ev_ageha_cameo"] = true;
+  owner.flags._ev_ageha_return_bag = true;
   await setBg(bgUrl(TONARI_BG, timeOfDay()), { fast: true });
   return current();
 }
@@ -540,7 +537,7 @@ async function serveFloor(owner, signal, getAllowances) {
     return { sales: 0, fallback: true };
   }
   if (!current()) return null;
-  const floorPerks = growthFloorPerks(owner);
+  const floorPerks = { ...growthFloorPerks(owner), apple: owner.consumableEffects?.apple?.bonus };
   const rainy = isRainy(), climate = shopClimate(owner);
   const visitor = drawNamedGuest(owner, seed, progress.nights, view.FLOOR_VISITORS, (floorPerks?.floorRare || 0) + (floorPerks?.calling || 0), {
     affinityLevel, seenGuests: readGalleryProgress().floorGuests, rainy, // 雨の営業は、なじみの顔が寄りやすい（RNY01）

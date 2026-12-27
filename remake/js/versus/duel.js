@@ -1,5 +1,6 @@
 // 一台勝負はタイトルから独立して出入りする。攻略の進行、経験値、時計には触れない。
 import { el } from "../core/util.js";
+import { CRAFT_GRADES } from "../craft/rank-hud.js";
 import { state } from "../core/state.js";
 import { bgUrl, faceIconUrl } from "../core/data.js";
 import { characterCrest } from "../vn/intro-graphic.js";
@@ -21,7 +22,8 @@ import { openRoom, savedRoom, validCode } from "./duel-room.js";
 const names = { hajime: "はじめ", ...Object.fromEntries([...RIVALS, FINAL].map(r => [r.id, r.name])) };
 const readyCaption = `同じ${Object.keys(FLAVORS).length}種の葉と機材3組で一台勝負。`;
 const skills = { easy: "やさしい", normal: "ふつう", hard: "強い" };
-const stages = { water: "水入れ", mix: "配合中", pack: "詰めている", holes: "穴あけ", heat: "炭焼き", timer: "時間選び", steam: "蒸らし中", pull: "吸い出し" };
+const stages = { water: "水入れ", mix: "配合", pack: "詰め", holes: "穴あけ", heat: "炭焼き", timer: "蒸らし", steam: "雑念回避", pull: "吸い出し" };
+const parts = Object.keys(stages);
 const errors = {
   expired: "部屋が閉じました。新しい合言葉で遊べます。", forbidden: "この席には戻れません。",
   full: "この部屋は満席です。", invalid: "名前と合言葉を確認してください。",
@@ -136,9 +138,10 @@ function profileSheet(id, sound) {
         el("b", [(i ? "▼ " : "▲ ") + GENRES[key].label]),
         el("span", ["最大 ", el("strong", (i ? "−" : "＋") + MAX_FLAVOR_EDGE), "点"]),
       ]))) : el("b.vd-even", "バランス型"),
-      el("p", tastes ? ["得意と苦手の差が6gを超えると味に補正。", el("br"), "印が2つの葉は半分ずつ。"]
+      el("p", tastes ? ["得意と苦手の差が6gを超えると味に補正。", el("br"), "味が2系統の葉は重さを半分ずつ計算。"]
         : "どの系統でも味の補正はゼロ。常連の好みに合わせて自由に配合しよう。"),
     ]),
+    tools && el("div", "下の道具は見た目だけ変わります。"),
     tools && el("div.vd-tools", items.map(([label, name, src]) => el("figure", [
       el("img", { src, alt: "", onerror: e => { e.target.hidden = true; } }),
       el("figcaption", [el("small", label), name]),
@@ -355,34 +358,74 @@ function setup(ui, config) {
   });
 }
 
-// 相手の進み具合は工程名だけ。配合と点数は開票まで見せない。
-function opponent(other, seat, judges, room, stamps) {
-  const progress = el("span");
-  const talk = el("p.vs-foe-say", [el("b", (seat + 1) + "P " + (room ? "相手" : "CPU")), progress]);
-  const root = el("div.vs-foe.vd-opponent", { style: { "--foe": seat ? "#ffdb5d" : "#ff6395" } }, [
-    el("div.vs-foe-seat", [el("div.vs-foe-card", [el("div.vs-foe-face", [
-      el("img", { src: faceIconUrl(other.character), alt: other.name }),
-    ])])]), talk, judges,
+// 工程はパート見出しの順。共有するのは制作中の目安だけで、配合・点数・票は開票まで伏せる。
+function liveStatus(player, error) {
+  if (error) return { text: error === "network" ? "再接続中" : "部屋終了", away: true };
+  if (player.submitted) return { text: "提供完了", part: parts.length };
+  if (!player.online) return { text: "離席中", away: true };
+  const part = parts.indexOf(player.step) + 1;
+  if (!part) return { text: "機材選び" };
+  const grade = CRAFT_GRADES.includes(player.grade) ? player.grade : "";
+  return { text: part + "/" + parts.length + " " + stages[player.step], part, grade };
+}
+
+function liveOpponent(other, seat, room) {
+  const step = el("span.vd-live-step", { role: "status" });
+  const badge = el("b.vd-live-grade");
+  const rail = el("span.vd-live-rail", { "aria-hidden": "true" }, parts.map(() => el("i")));
+  const label = (seat + 1) + "P ";
+  const name = names[other.character];
+  const shortName = other.character === "dr_charcoal" ? "博士" : name;
+  const root = el("div.vd-live", [
+    el("img.vd-live-face", { src: faceIconUrl(other.character), alt: "" }),
+    el("b.vd-live-name", { text: label + shortName, title: label + name }), step, badge, rail,
   ]);
-  stamps.attach(root);
-  let step;
   function update() {
-    const p = room?.state.players[seat];
-    const status = !room ? names[other.character] : room.error ? (room.error === "network" ? "再接続中" : "部屋終了")
-      : p.submitted ? "提供完了" : !p.online ? "離席中" : stages[p.step] ?? "機材選び";
-    if (progress.textContent !== status) progress.textContent = status;
-    talk.classList.toggle("is-away", !!room && (!!room.error || (!p.submitted && !p.online)));
+    const { text, part, grade, away } = liveStatus(room.state.players[seat], room.error);
+    if (text !== step.textContent) {
+      step.textContent = text;
+      root.classList.toggle("is-away", !!away);
+      for (const [i, mark] of [...rail.children].entries()) mark.classList.toggle("is-done", i < part);
+    }
+    const next = grade || "";
+    if (badge.textContent !== next) {
+      const prev = badge.textContent;
+      badge.textContent = next;
+      badge.dataset.grade = next;
+      badge.setAttribute("aria-label", next ? "相手の暫定ランク " + next : "");
+      if (prev && CRAFT_GRADES.indexOf(next) > CRAFT_GRADES.indexOf(prev)
+          && !matchMedia("(prefers-reduced-motion: reduce)").matches && !document.body.classList.contains("reduce-shake")) {
+        badge.animate([{ scale: "1" }, { scale: "1.18" }, { scale: "1" }], { duration: 340 });
+      }
+    }
   }
   update();
-  const interval = room && setInterval(update, 1000);
+  return { root, update };
+}
+
+function opponent(other, seat, judges, room, stamps) {
+  const live = room && liveOpponent(other, seat, room);
+  const root = el("div.vs-foe.vd-opponent", { style: { "--foe": seat ? "#ffdb5d" : "#ff6395" } });
+  if (live) root.append(live.root);
+  else root.append(
+    el("div.vs-foe-seat", [el("div.vs-foe-card", [el("div.vs-foe-face", [
+      el("img", { src: faceIconUrl(other.character), alt: other.name }),
+    ])])]),
+    el("p.vs-foe-say", [el("b", (seat + 1) + "P CPU"), el("span", names[other.character])]),
+  );
+  root.append(judges);
+  stamps.attach(root, live?.root);
+  const interval = live && setInterval(live.update, 1000);
+  let step, grade;
   return {
     root, roomEnded: room?.ended, react() {},
     sync(now) {
       const next = now.step === "dodge" ? "steam" : now.step;
       if (step !== next) stamps.step(next);
-      if (step !== next && Object.hasOwn(stages, next)) {
+      if ((step !== next || grade !== now.grade) && Object.hasOwn(stages, next)) {
         step = next;
-        room?.step(step);
+        grade = now.grade;
+        room?.step(step, grade);
       }
     },
     dispose() { stamps.detach(); clearInterval(interval); root.remove(); },
@@ -546,8 +589,12 @@ function roomPanel(ui, room, action, entry) {
       }
       const done = action === "ready" ? me.ready : action === "rematch" ? me.rematch : me.submitted;
       let status = !other ? "もう一人を待っています" : !other.online ? "相手の復帰を待っています"
-        : action === "rematch" ? (continuing ? "相手の準備を待っています" : "相手に再戦を申し込み中") : action === "submit" ? "相手の進み具合　" + (stages[other.step] ?? "機材選び")
+        : action === "rematch" ? (continuing ? "相手の準備を待っています" : "相手に再戦を申し込み中")
         : other.ready ? "相手は準備完了！" : "相手が入室しました";
+      if (action === "submit" && other?.online) {
+        const { text, grade } = liveStatus(other, room.error);
+        status = "相手　" + text + (grade ? "　暫定 " + grade : "");
+      }
       if (s.phase === "countdown") {
         countdown ??= performance.now() + s.countdownMs;
         const remaining = Math.ceil((countdown - performance.now()) / 1000);

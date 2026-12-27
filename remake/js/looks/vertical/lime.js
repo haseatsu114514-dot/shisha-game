@@ -83,6 +83,11 @@ export function createLimeSheet(clean, affinitySlots) {
       if (item.image) {
         item.image.className = "rs-img";
         item.image.dataset.kind = "img";
+        // 履歴の写真が読み込まれる前に高さを取って、最新の吹き出しを画面内に保つ。
+        if (item.content.kind === "image") {
+          const { width, height } = item.content.asset;
+          item.image.style.aspectRatio = `${width} / ${height}`;
+        }
         content = block(cls, null, [item.image]);
       } else {
         content = row(`${cls} s-lime-media-fallback`, [block("", clean(item.content.fallback))]);
@@ -140,7 +145,7 @@ export function createLimeSheet(clean, affinitySlots) {
     view.parts = {
       tall: true, status: ["LIME", [model.time, model.title].map(clean).filter(Boolean).join(" ・ ")],
       head: [{ built: view.head }], body: [{ built: body }], foot: [{ built: view.foot }],
-      identity: view.identity, stick: true,
+      identity: view.identity, stick: model.header?.listTitle == null,
       keys: [
         ...(model.header?.back ? [{ id: "back", label: "もどる", run: model.header.back }] : []),
         ...(close ? [{ id: "close", label: "閉じる", run: close.run }] : []),

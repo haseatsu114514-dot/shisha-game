@@ -1,0 +1,20 @@
+人物	締めくくり条件と贈り物（全員♥5・未受領の初回を追跡）
+sumi	dialogue: "ch1_sumi_bond_finale", gift: "suyaki_sumi", night: true
+naru	dialogue: "ch1_naru_bond_finale", homeDialogue: "ch5_naru_bond_finale", gift: "suyaki_naru"
+adam	dialogue: "ch1_adam_bond_finale", gift: "suyaki_adam"
+tsumugi	dialogue: "ch1_tsumugi_bond_finale", gift: "suyaki_tsumugi", night: true, question: "bond_q2_tsumugi"
+minto	dialogue: "ch1_minto_bond_finale", gift: "suyaki_minto", invite: "lime_minto_bond_finale", question: "bond_q2_minto"
+rio	dialogue: "ch1_rio_bond_finale", gift: "suyaki_rio", question: "bond_q2_rio"
+kumicho	dialogue: "ch2_kumicho_bond_finale", homeDialogue: "ch5_kumicho_bond_finale", gift: "suyaki_kumicho"
+kuraudo	dialogue: "ch2_kuraudo_bond_finale", homeDialogue: "ch5_kuraudo_bond_finale", gift: "suyaki_rei"
+samechan	dialogue: "samechan_bond_finale", gift: "suyaki_samechan", night: true, question: "bond_q2_samechan"
+ageha	dialogue: "ch2_ageha_bond_finale", gift: "suyaki_ageha", laterConfession: true
+mashiro	dialogue: "ch3_mashiro_bond_finale", gift: "suyaki_mashiro", question: "bond_q2_mashiro", ownConfession: true
+ayatori	dialogue: "ch3_ayatori_bond_finale", tokyoDialogue: "ch5_ayatori_bond_finale", gift: "suyaki_saku"
+noor	dialogue: "ch4_noor_bond_finale", gift: "suyaki_noor", question: "bond_q2_noor", ownConfession: true
+steve	dialogue: "ch3_steve_bond_finale", tokyoDialogue: "ch5_steve_bond_finale", gift: "suyaki_steve"
+volk	dialogue: "ch3_volk_bond_finale", tokyoDialogue: "ch5_volk_bond_finale", gift: "suyaki_volk"
+master_hookah	dialogue: "ch4_longlong_bond_finale", gift: "suyaki_master_hookah"
+da_silva	dialogue: DUBAI_BOND_FINALES.da_silva, gift: "suyaki_da_silva"
+sheikh	dialogue: DUBAI_BOND_FINALES.sheikh, gift: "suyaki_sheikh"
+hiyori	dialogue: "hiyori_bond_finale", gift: "suyaki_hiyori", question: "bond_q2_hiyori", flag: "_hiyori_bond_finale_done", night: true

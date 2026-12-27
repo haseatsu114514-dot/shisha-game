@@ -479,8 +479,8 @@ await suite("save-load", async check => {
       assert.match(await action.getAttribute("aria-label"), /この後、必須の予定あり/);
       assert(await action.isDisabled(), "no earlier paid visit can start");
       assert.deepEqual(await progress(), before, "blocked selection must not charge or consume time/visits");
-      // 320×568 では tonari の「仕事」が全体表示の家に重なる。観音堂を選んでから家の看板を押す。
-      await pin("kannon");
+      // 320×568 では tonari の「仕事」が全体表示の家に重なる。Dr.fookahを選んでから家の看板を押す。
+      await pin("shop");
       await pin("rest");
       assert(await action.isEnabled(), "another destination remains selectable");
       assert.deepEqual(await progress(), before, "choosing another pin is also free");

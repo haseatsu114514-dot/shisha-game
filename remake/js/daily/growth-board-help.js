@@ -48,7 +48,7 @@ const step = (i) => part("span.gh-step", [pic(`flow_${i}.webp`, ".gh-step-pic"),
 export const PERK_HELP = Object.freeze({
   stamina: "最大体力が増える", sleep: "寝た時の体力の戻りが増える", charm: "好感度が上がりやすい", stage: "大会の審査員の第一印象が上がる",
   heat: "炭焼き・熱管理のジャスト帯が広がる", pull: "吸い出しのジャスト帯が広がる", dodge: "蒸らしで雑念に当たりにくくなる", breath: "リフレッシュの範囲が広がる",
-  floorRare: "店番にレア客が来やすくなる", floorTop: "店番でトップ替えを頼まれやすくなる",
+  floorRare: "店番にレア客が来やすくなる", floorTop: "店番でおかわりを頼まれやすくなる",
   floorMatch: "店番のリロードで注文に合うミックスが出やすくなる",
   gauge: "作りのゲージがゆっくりになる", leaf: "吸いすぎても葉が傷みにくい", tongue: "フレーバーの熟練度が伸びやすい", coal: "炭の熱が下がりにくい",
   exp: "もらえる経験値が増える（レベルが早く上がる）", luck: "ココタンスロットで揃った時の経験値が増える",

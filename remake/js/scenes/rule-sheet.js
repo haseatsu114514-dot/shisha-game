@@ -39,7 +39,7 @@ export function ruleSheetTree(chapter = state?.chapter || 1, { guestAnnounced = 
   if (judging && !legacyScore) {
     if (!craft || craft.tastingVersion === 1)
       judging[0] += "提供からは工程の出来が8割、一口の中身が2割。香り・味わい・煙・吸い心地・持ちを確かめる。味は十分に出ればよく、調整で熱を戻せば挽回できる。";
-    if (!legacyFourth(chapter, match)) judging[0] += "出来の見方は全員同じ。吸い感と味が好みに合う台ほど、その審査員の評価が上がり、苦手な味が多いほど下がる。";
+    if (!legacyFourth(chapter, match)) judging[0] += "技術・吸い感・味の比重は審査員ごとに違う。吸い感は同じ「軽い」でも目印に近いほど高評価。水量・詰め方・穴あけで合わせよう。味は好きな葉の割合が多いほど上がり、苦手な味で下がる。";
   }
   const hasDetails = judging && !legacyScore;
   const amount = format ? `全員${format.grams}g。1g単位で配合。` : "";
@@ -106,11 +106,11 @@ const finalOnlySummary = rounds => `途中の票はなし。${lastAdjustment(rou
 const finalOnlyAllocation = (judges, rounds) =>
   `審査員${judges}人が各10点を持つ。途中の回には入れず、${lastAdjustment(rounds)}まで吸ってから、4台を上から並べて4・3・2・1点を入れる。挑戦ごとにライバルの調子が変わる。新しい試合では全出場者に基礎票1点が入る。`;
 const finalOnlyStandings = order =>
-  `審査で評価が同じなら${order}の順。最終順位は総得票で決め、同点なら補正前の最後の出来栄え、それも同じなら審査と同じ順。`;
+  `審査で評価が同じなら${order}の順。最終順位は総得票で決め、同点なら最後の出来栄え（一台の総合点。試飲や審査員の好みを反映する前）、それも同じなら審査と同じ順。`;
 const allocation = (spend, match, judges) =>
   `${pacing(!match?.craft || match.personalBallots, spend.join("・"), judges)}${allocationRule(!match?.craft || match.comparisonBallot, !match?.craft || match.rivalForm)}新しい試合では全出場者に基礎票1点が入る。`;
 const standings = order =>
-  `各回の審査で評価が同じなら${order}の順。最終順位は総得票で決め、同点なら補正前の最終回の出来栄え、それも同じなら各回の審査と同じ順。`;
+  `各回の審査で評価が同じなら${order}の順。最終順位は総得票で決め、同点なら最終回の出来栄え（一台の総合点。試飲や審査員の好みを反映する前）、それも同じなら各回の審査と同じ順。`;
 
 function laterJudging(chapter, guestAnnounced, rounds) {
   if (chapter === 2) {

@@ -3086,8 +3086,8 @@
         },
         {
           "type": "condition",
-          "condition_type": "flag",
-          "flag": "_met_uezono",
+          "condition_type": "met",
+          "char_id": "uezono",
           "next_true": "known",
           "next_false": "intro"
         },

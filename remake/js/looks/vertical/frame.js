@@ -194,7 +194,7 @@ export function createFrame(handlers) {
 
   /**
    * 上の表示。kind "map": 左に章と日付、右に一列でレベル・体力・お金（試作 VPL16）。kind "place": 場所の名前だけ。"none": 出さない。
-   * model: { place, sub, level, xp, stamina, track, health, money }
+   * model: { place, sub, level, xp, stamina, track, health, money, effects }
    */
   function setHud(kind, model = {}) {
     const sig = JSON.stringify([kind, model]);
@@ -217,7 +217,12 @@ export function createFrame(handlers) {
       model.money ? el("span", { html: icon("coin"), class: "vt-coin" }) : null,
       model.money ? el("b.vt-money", { text: model.money }) : null,
     ]);
-    hud.replaceChildren(where, el("div.vt-stats", [stats]));
+    const effects = model.effects?.length ? el("div.vt-map-effects", { role: "group", "aria-label": "効果中" },
+      model.effects.map(({ id, label, image, remaining, show }) => el("button.vt-map-effect", {
+        type: "button", "aria-label": label, dataset: { test: `vt-effect-${id}`, remaining }, onclick: show,
+      }, [el("img", { src: image, alt: "" }), el("b", { text: String(remaining), "aria-hidden": "true" })]))
+    ) : null;
+    hud.replaceChildren(where, el("div.vt-stats", [stats, effects]));
   }
 
   /** 上に重ねる知らせ（トースト・報酬の札）。 */
@@ -339,6 +344,12 @@ export function liveBackground() {
   return layers.at(-1) || null;
 }
 
+// 縦画面の切り抜き位置。原画の中央から外れた見せ場に合わせる。
+const SCENE_FOCUS = {
+  "bg_ch2_kumicho_landing.png": 68, // 侠煙堂の表札・防犯カメラと右の鉄扉
+  "bg_ch2_rei_entry.png": 60, // クラウドの店の赤い幕を中央に、両脇のギターまで
+};
+
 // 原画の中央を切ると外窓が画面の外になる店・部屋。雨の日だけ窓側を少し広く見せる。
 // 画面側が指定する構図（制作中の台など）は常に優先し、別の画風には適用しない。
 const RAIN_WINDOW_FOCUS = {
@@ -393,8 +404,7 @@ export function mirrorBackground(host, scene = {}, node = liveBackground()) {
     && !(weather.dataset.mode === "indoor" && /\/(?:dot|photo2?)\//.test(baseUrl));
   const windowFocus = showRain && weather.dataset.mode === "indoor"
     ? RAIN_WINDOW_FOCUS[node.dataset.sceneBg?.replace(/^bg_/, "").replace(/(?:_day|_night)?\.png$/, "")] : null;
-  // 侠煙堂の踊り場は、表札と防犯カメラの右にある鉄扉まで縦画面に収める。
-  const sceneFocus = node?.dataset.sceneBg === "bg_ch2_kumicho_landing.png" ? 68 : 50;
+  const sceneFocus = SCENE_FOCUS[node?.dataset.sceneBg] ?? 50;
   const detail = backgroundDetail(node?.dataset.sceneBg, baseUrl, scene, state);
   // 食事と計器が主題の時は雨の日もカウンターと壁の中央を見せる。
   const centered = /^(noodles|cloth-|dials-)/.test(detail);

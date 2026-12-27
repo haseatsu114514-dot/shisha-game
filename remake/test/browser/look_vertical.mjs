@@ -258,8 +258,15 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(await live.locator(".ts-live-chip").count(), 4);
     await live.evaluate(node => { window.liveBug = node; });
     await page.setViewportSize(WIDE.viewport);
-    await page.waitForFunction(() => document.querySelector("#vn > .ts-live-front") === window.liveBug);
+    await page.locator("#rotate-hint").waitFor();
+    assert(await live.evaluate(node => node === window.liveBug));
     await page.setViewportSize(TALL.viewport);
+    await page.locator("#rotate-hint").waitFor({ state: "hidden" });
+    assert(await live.evaluate(node => node === window.liveBug));
+    // 回転では縦の外枠を外さなくなった。外枠を解除したときの後始末も別に確認する。
+    await page.evaluate(async () => (await import("./js/looks/vertical.js")).setActive(false));
+    await page.waitForFunction(() => document.querySelector("#vn > .ts-live-front") === window.liveBug);
+    await page.evaluate(async () => (await import("./js/looks/vertical.js")).setActive(true));
     await live.waitFor();
     assert(await live.evaluate(node => node === window.liveBug));
     await pressA(page);
@@ -540,12 +547,22 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(await dialog.locator(".rt-votes").count(), 4);
     await dialog.locator(".rt-votes").first().evaluate(node => { window.firstVotes = node; });
     await page.setViewportSize(WIDE.viewport);
+    await page.locator("#rotate-hint").waitFor();
+    await page.keyboard.press("Escape");
+    assert.equal(await dialog.locator(".rt-votes").count(), 4);
+    assert(await dialog.locator(".rt-votes").first().evaluate(node => node === window.firstVotes));
+    await page.setViewportSize(SHORT.viewport);
+    await page.locator("#rotate-hint").waitFor({ state: "hidden" });
+    assert(await dialog.locator(".rt-votes").first().evaluate(node => node === window.firstVotes));
+    assert(await advice.evaluate(node => node === window.nextTip));
+    // 縦へ復帰した後、外枠を解除した場合の票・助言の返却と再表示も検査する。
+    await page.evaluate(async () => (await import("./js/looks/vertical.js")).setActive(false));
     await page.waitForFunction(() => !document.documentElement.hasAttribute("data-vt-result"));
     assert.equal(await page.locator(".rt-name .rt-votes").count(), 4);
     assert(await page.locator(".rt-name .rt-votes").first().evaluate(node => node === window.firstVotes));
     assert(await page.locator(".rt-detail-scroll .rt-next-tip").evaluate(node => node === window.nextTip));
     assert.equal(await page.locator("dialog.review").count(), 0);
-    await page.setViewportSize(SHORT.viewport);
+    await page.evaluate(async () => (await import("./js/looks/vertical.js")).setActive(true));
     await waitScene(page, "tournamentResult");
     await page.locator(".review-more").tap();
     await dialog.locator(".rt-judge-comment").waitFor();
@@ -1115,7 +1132,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(await page.locator(t("vt-sheet-pane-head")).getByText("会話ログ", { exact: true }).count(), 1);
     assert.deepEqual(await page.locator(".vt-sheet-pane .s-log-speaker").allTextContents(), ["？？？", "▶", "はじめ"]);
     const rows = await page.locator(".vt-sheet-pane .s-log-row").evaluateAll((nodes) => nodes.map((node) => node.innerText.replace(/\s+/g, " ").trim()));
-    assert.deepEqual(rows, ["地の文", "？？？ ひよりの台詞 （本心の声）", "▶ 返事その一", "はじめ 最後の行"]);
+    assert.deepEqual(rows, ["☕ 地の文", "？？？ ひよりの台詞 （本心の声）", "▶ 返事その一", "はじめ 最後の行"]);
     // 中の「閉じる」で閉じ、もう一度開いて丸ボタンで閉じる。閉じても会話は進まない
     await page.locator('[data-test="vt-sheet-pane-head"] button').tap();
     await waitScene(page, "vn");
@@ -1678,7 +1695,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       const time = slot ? "night" : "day";
       await check(`ch1-elevated-map-${weather}-${time}`, async (page) => {
         await setupDaily(page, { weatherSeed, slot, allMapSpots: true });
-        const placeIds = ["shop", "minto", "cafe", "choizap", "axe_bar", "tonari", "kannon", "naru", "adam", "c_station", "rest"];
+        const placeIds = ["shop", "minto", "cafe", "choizap", "axe_bar", "tonari", "naru", "adam", "c_station", "rest"];
         assert.deepEqual((await page.locator(".vt-pin").evaluateAll(nodes => nodes.map(node => node.dataset.spot))).sort(), [...placeIds].sort());
         const snapshot = () => page.evaluate(async () => {
           const { state } = await import("./js/core/state.js");
@@ -1729,7 +1746,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await setupDaily(page, { weatherSeed: 0, allMapSpots: true });
     const places = await page.evaluate(async () => {
       const { osuStationPinPosition } = await import("./js/looks/vertical/map-places.js");
-      return ["station", "minto", "choizap", "cafe", "axe_bar", "shishark", "tonari", "kannon", "shop", "naru", "adam", "ch5_to_tokyo", "rest", "c_station", "ch5_call"]
+      return ["station", "minto", "choizap", "cafe", "axe_bar", "shishark", "tonari", "shop", "naru", "adam", "ch5_to_tokyo", "rest", "c_station", "ch5_call"]
         .map(id => [id, ...osuStationPinPosition(id)]).concat([["work", ...osuStationPinPosition("", "work")]]);
     });
     // 同じ作り方で描き直した街も、端に置かず、どの2か所も全体表示で指1本ぶん離れる（横幅の11.3%で44px）
@@ -1802,10 +1819,10 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       await page.locator(t("vt-row-" + id)).tap();
       assert.equal(await page.locator(t("vt-map-list")).isVisible(), false, "choosing a row closes the list");
     };
-    // 斜め下の PEPPERMINT より、Dr.fookah の下に並ぶ観音堂を優先する。
+    // 観音堂は地図に出ず、下の PEPPERMINT へ移動する。
     await selectRow("shop");
     await pad(page, "down");
-    assert.deepEqual(await selected(), { mine: "kannon", live: "kannon" });
+    assert.deepEqual(await selected(), { mine: "minto", live: "minto" });
     await pad(page, "up");
     assert.deepEqual(await selected(), { mine: "shop", live: "shop" });
     await selectRow("adam");
@@ -2077,7 +2094,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await page.locator(t("vt-chip-wide")).click();
     await assertSignLayout();
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-sign-overview.png` });
-    for (const [id, label] of [["shop", "ショップ"], ["kannon", "参拝"], ["axe_bar", "ミニゲーム"], ["rest", "自宅"]]) {
+    for (const [id, label] of [["shop", "ショップ"], ["axe_bar", "ミニゲーム"], ["rest", "自宅"]]) {
       await openMapList(page);
       await page.locator(t(`vt-row-${id}`)).click();
       assert.equal(await category.textContent(), label);
@@ -3131,8 +3148,9 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     const originalDate = await date.elementHandle();
     await page.setViewportSize(WIDE.viewport);
     // 縦専用では横持ちの案内中も日付を縦の演出層に保つ。戻す時にも同じカードを使う。
-    const direct = await page.evaluate(() => document.documentElement.dataset.vtOnly === "on");
-    await page.locator(direct ? "#vt-motion > .day-card" : "#fx > .day-card").waitFor();
+    await page.locator("#rotate-hint").waitFor();
+    await page.locator("#vt-motion > .day-card").waitFor();
+    assert(await originalDate.evaluate(node => node === document.querySelector("#vt-motion > .day-card")));
     await page.setViewportSize(SHORT.viewport);
     await waitScene(page, "interlude");
     assert(await originalDate.evaluate(node => node === document.querySelector(".day-card")));
@@ -6417,16 +6435,19 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
   }, { ...SHORT, pageEntry: entry });
 
   await check("landscape-blocks-title-input", async (page) => {
-    await page.locator("#rotate-hint .portrait-required").waitFor();
-    await page.locator(t("title-config")).focus();
+    await page.locator('html[data-rotate-guard="true"] #rotate-hint .portrait-required').waitFor();
+    assert.equal(await page.locator("#rotate-hint").innerText(), "縦向きにしてください");
+    await page.locator(t("vt-title-config")).focus();
     await page.keyboard.press("Enter");
-    const box = await page.locator(t("title-config")).boundingBox();
+    const box = await page.locator(t("vt-title-config")).boundingBox();
     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
     assert.equal(await page.locator("#modal.show").count(), 0);
+    assert.equal(await page.locator(".vt-shell").getAttribute("data-scene"), "title");
     await page.setViewportSize(TALL.viewport);
+    await page.locator("#rotate-hint").waitFor({ state: "hidden" });
     await page.locator(t("vt-title-config")).tap();
     await waitScene(page, "sheet");
-  }, { ...WIDE, pageEntry: entry });
+  }, { ...WIDE, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
 
   await check("switching-looks-leaves-no-trace", async (page) => {
     await waitScene(page, "title");
@@ -6443,7 +6464,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       textWidth: document.querySelector("#vn .vn-text") ? document.querySelector("#vn .vn-text").style.width : "",
     }));
     assert.deepEqual(residue, { shells: 0, hints: 0, attrs: [], textWidth: "" });
-    assert((await page.evaluate(() => document.getElementById("rotate-hint").innerText)).includes("横向きでお楽しみください"));
+    assert((await page.evaluate(() => document.getElementById("rotate-hint").innerText)).includes("回転ガードの検査中"));
   }, { ...TALL, pageEntry: entry });
 
   /** 縦の外枠が回転案内へ落ちなかったか（場面転換の間も）を見張る。 */
@@ -7100,7 +7121,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await setupDaily(page, { day: 8, allMapSpots: true, registered: true, recentVisits: true });
     const card = page.locator(t("vt-dest"));
     const heights = [];
-    for (const [id, text] of [["kannon", "境内の小話"], ["choizap", "体力を使って上限を伸ばす"], ["cafe", "繁華街"], ["naru", "なる"], ["rest", "自宅"], ["c_station", "審査員情報"]]) {
+    for (const [id, text] of [["choizap", "体力を使って上限を伸ばす"], ["cafe", "繁華街"], ["naru", "なる"], ["rest", "自宅"], ["c_station", "審査員情報"]]) {
       const pin = page.locator(`.vt-pin[data-spot="${id}"]`);
       if (await pin.getAttribute("aria-current") !== "true") await pin.locator(".vt-pin-hit").evaluate(node => node.click());
       await page.waitForFunction(id => document.querySelector('.vt-pin[aria-current="true"]')?.dataset.spot === id, id);

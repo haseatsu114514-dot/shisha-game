@@ -3,7 +3,7 @@ import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { craftContinueContext, recordContinueContext, clearContinueHistory } from "./continue-context.js";
 // 第1章「煙がつなぐ街（スモーク・アンド・タイズ）」── SMOKE CROWN CUP 編 の台本。
 // 章の流れはこのファイルを上から読めば追えるようにしてある（正史: brand/story_and_structure.md 第1章）。
-import { el, sleep } from "../core/util.js";
+import { el, sleep, yen } from "../core/util.js";
 import { completionActions } from "../core/chapter-actions.js";
 import { playEntrance, CH1_EVE_NOTES } from "./tournament-entrance.js";
 import { playTournamentArrival } from "./ch1-arrival.js";
@@ -480,6 +480,22 @@ async function lastNight() {
       throw new DOMException("Tournament eve interrupted", "AbortError");
     }
   };
+  // 早寝も含め、前夜の選択より先に参拝。選択済みの旧セーブは巻き戻さない。
+  if (!owner.flags._ch1_eve) {
+    const firstMeeting = !owner.flags._ev_ageha_cameo;
+    const scenes = ["ch1_kannon_eve", ...(firstMeeting ? ["ch1_ageha_encounter"] : []), "ch1_kannon_prayer"];
+    for (const id of scenes) {
+      const result = await play(id);
+      requireCurrent();
+      if (!result || result.cancelled) throw new DOMException("Tournament eve interrupted", "AbortError");
+    }
+    if (firstMeeting) {
+      setFlag("_ev_ageha_cameo");
+      setFlag("_ev_ageha_kannon");
+    }
+    owner.flags._ch1_eve = { kannonDone: true };
+    save();
+  }
   const dialogue = DB.dialogues.ch1_day7_last_night;
   let progress;
   for (;;) {
@@ -1001,7 +1017,7 @@ async function tournamentDay({ retry = false } = {}) {
   // 再挑戦の操作から来たときだけ選ぶ。セーブ復帰・初戦は従来の入場から。
   const direct = retry && await modal({
     title: "大会に再挑戦",
-    body: "どこから始める？",
+    body: "「制作から」は準備の最初から。「入場から」は審査員紹介と規定も見られます。",
     options: [
       { label: "制作から", value: true, primary: true, test: "retry-craft" },
       { label: "入場から", value: false, test: "retry-entrance" },
@@ -1045,7 +1061,7 @@ async function tournamentDay({ retry = false } = {}) {
   // 開始前の掛け合い（#3060）。入場のあと、4台の前で合図を待つ。
   if (!direct) await playTournamentEvent(cs, "prestart", venue("ROUND 1 ／ 準備"));
   await roundCut("ROUND 1", "準備");
-  await playLive("remake_round1_intro", venue());
+  await playLive("remake_round1_intro", venue("ROUND 1 ／ 準備"));
   await playTournamentEvent(cs, "opening", venue());
   openTournamentBench(cs);
   await waitBenchReady(cs);
@@ -1326,7 +1342,7 @@ export async function showClear() {
   if (card) actions.splice(1, 0, card);
   const root = el("div.end-screen.clear.chapter-clear", [
     el("div.end-title", { text: "第1章 クリア" }),
-    el("div.end-sub", { text: "SMOKE CROWN CUP 優勝 ── 勝ちは、始まりだった。" }),
+    el("div.end-sub", { text: `SMOKE CROWN CUP 優勝 ・ 賞金${yen(PRIZE)}獲得` }),
     el("div.end-body", [
       el("div.end-radar", [chapterGrowthChart(state, 300)]),
       el("div.end-notes", [

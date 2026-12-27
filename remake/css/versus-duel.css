@@ -914,7 +914,7 @@
 .vd-maker > strong { color: #ff85ad; font: italic 900 1em var(--font); }
 .vd-maker > strong[data-side="1"] { color: #ffdf70; }
 .sv-judges-sheet:has(.vd-maker) {
-  --row: clamp(31px, .15 * var(--space) - 39px, 57px);
+  --row: clamp(31px, .15 * var(--space) - 47px, 57px);
   --face: clamp(29px, .2 * var(--space) - 55px, 85px);
   @media (height <= 680px) {
     & > div > .vd-maker { height: 33px; }
@@ -1057,7 +1057,7 @@
 @media (max-height: 850px) {
   .sv-judges-sheet:has(.sv-balance-hint) {
     --face: clamp(30px, .2 * var(--space) - 85px, 80px);
-    --row: clamp(31px, .15 * var(--space) - 60px, 57px);
+    --row: clamp(31px, .15 * var(--space) - 73px, 51px);
   }
   .sv-judges-sheet:has(.sv-balance-hint) header { padding-block: 0; }
   .sv-balance-hint { margin-top: 0; line-height: 1.22; }
@@ -1081,6 +1081,7 @@
 .sv-judges-sheet[data-fit] {
   --face: 30px;
   --row: 31px;
+  & .sv-weight > * { height: 16px; font-size: 12px; line-height: 1.1; }
   & h2, & .sv-balance-hint h3 { padding-block: 0; }
   & .sv-balance-hint .sv-balance-splits div { padding-block: 1px; }
   & .sv-balance-splits strong { font-size: 1.1em; }
@@ -1196,17 +1197,17 @@ body:has(.vd-stamps) .sv-gear h1 { font-size: 7.7cqw; }
 body:has(.sv-gear) .vd-stamps > .vd-stamp-open { left: 2%; top: 3%; }
 body:has(.sv-gear) .vd-bubble:not(:empty) { top: 16%; left: 4%; }
 body:has(.vd-bubble:not(:empty)) .vd-opponent :is(.vs-foe-seat,.vs-foe-say) { visibility: hidden; }
-body:has(.vtc) .vd-bubble .vd-emote { height: calc(var(--sv-width) * .195); }
-body:has(.vtc) .vd-bubble b { font-size: clamp(12px,calc(var(--sv-width) * .041),18px); }
+body:has(.vtc) .vd-stamps > .vd-bubble .vd-emote { height: calc(var(--sv-width) * .195); }
+body:has(.vtc) .vd-stamps > .vd-bubble b { font-size: clamp(12px,calc(var(--sv-width) * .041),18px); }
 /* 相手欄の下にある計器、開票後の選手の表情を隠さないように横一列に収める。 */
-body:has(.sv-duel-result,.vd-lobby,.vtc:where([data-step="mix"],[data-step="pack"],[data-step="holes"],[data-step="pull"],[data-step="dodge"])) .vd-bubble:not(:empty) {
+body:has(.sv-duel-result,.vd-lobby,.vtc:where([data-step="mix"],[data-step="pack"],[data-step="holes"],[data-step="pull"],[data-step="dodge"])) .vd-stamps > .vd-bubble:not(:empty) {
   top: max(3px,env(safe-area-inset-top)); left: 1%; width: 38%;
   & .vd-sticker { flex-direction: row; }
   & .vd-emote { width: 40%; height: max(42px,calc(var(--sv-width) * .13)); }
   & b { flex: 1; text-align: center; margin: -1.25em 0 0 -.25em; font-size: clamp(12px,calc(var(--sv-width) * .036),16px); }
   & small { position: absolute; right: 30%; translate: 50%; bottom: 6%; z-index: 1; padding: 1px 4px; }
 }
-body:has(.vtc[data-step="mix"]) .vd-bubble:not(:empty) { left: auto; right: 1%; }
+body:has(.vtc[data-step="mix"]) .vd-stamps > .vd-bubble:not(:empty) { left: auto; right: 1%; }
 body:has(.sv-duel-result .vd-score) .vd-bubble:not(:empty) { top: calc(5.5% + var(--sv-safe-t)); }
 body:has(.vd-lobby) .vd-bubble:not(:empty) { top: 24%; }
 body:has(.sv-duel-result,.vd-lobby) .vd-bubble[data-seat="1"] { left: auto; right: 1%; }
@@ -1218,3 +1219,88 @@ body:has(.vd-bubble[data-seat="1"]:not(:empty)) .sv-dr-player.is-winner[data-sea
 /* 縮小された作業台でも、上下のタッチ領域は約44pxを確保。 */
 .vd-opponent .vd-stamp-open { position: relative; }
 .vd-opponent .vd-stamp-open::after { content: ""; position: absolute; inset: -5px -3px; }
+
+/* 友達対戦の相手欄。操作中は上段に固定し、配合ではこれまで通り右に置く。 */
+.vtc:not([data-step="mix"]) .vd-opponent:has(.vd-live) {
+  width: max(230px, 26.1 * var(--u)); max-width: calc(100% - var(--draw-gauge-left) - 8.5 * var(--u));
+}
+.vtc:not([data-step="mix"]) .vd-opponent:has(.vd-live) .vs-judges { margin-left: 2px; }
+.vd-opponent:has(.vd-live) .vd-stamp-open { margin-left: 4px; }
+.vd-live {
+  --portrait: clamp(29px,3.4 * var(--u),43px);
+  --badge: clamp(22px,2.6 * var(--u),32px);
+  position: relative; align-self: center; flex: 1; min-width: 0;
+  height: max(41px,5.1 * var(--u)); box-sizing: border-box;
+  display: grid; grid-template-columns: var(--portrait) minmax(0,1fr) var(--badge);
+  grid-template-rows: 1fr 1fr 5px; gap: 0 2px; padding: 2px;
+  background: linear-gradient(120deg,#321749,#150b25); border: 1px solid var(--foe);
+  border-radius: 8px; text-align: center; white-space: nowrap;
+  font: 900 max(12px,1.47 * var(--u))/1 var(--font); letter-spacing: -.065em; color: white;
+}
+.vtc[data-step="mix"] .vd-live { flex: 0 0 max(134px,15 * var(--u)); margin-left: auto; }
+.vd-live-face { grid-row: 1 / 4; width: 100%; height: 100%; min-height: 0; object-fit: cover; border-radius: 5px; background: var(--foe); }
+.vd-live-name, .vd-live-step { grid-column: 2; align-self: center; overflow: hidden; text-overflow: ellipsis; }
+.vd-live-name { color: var(--foe); grid-row: 1; }
+.vd-live-name::before { content: ""; display: inline-block; margin-right: .18em; width: .48em; height: .48em; border-radius: 50%; background: #75f4df; vertical-align: .08em; }
+.vd-live-step { grid-row: 2; word-spacing: -.1em; }
+.vd-live.is-away .vd-live-name::before { background: #baaccc; }
+.vd-live.is-away .vd-live-face { opacity: .55; }
+.vd-live.is-away .vd-live-step { color: #ffbf9b; }
+.vd-live-grade {
+  grid-row: 1 / 3; grid-column: 3; display: grid; place-items: center;
+  color: #ffdd70; background: #140923; border-radius: 4px; font-size: max(19px,2.4 * var(--u));
+  font-style: italic; letter-spacing: -.08em; padding-right: .1em;
+}
+.vd-live-grade:empty { display: none; }
+.vd-live:has(.vd-live-grade:empty) :is(.vd-live-name,.vd-live-step) { grid-column: 2 / 4; }
+.vd-live-grade[data-grade="D"] { color: #c9c9e4; }
+.vd-live-grade[data-grade="C"] { color: #ddcaff; }
+.vd-live-grade[data-grade="B"] { color: #78cbff; }
+.vd-live-grade[data-grade^="S"] { color: #ff99c5; }
+.vd-live-grade[data-grade^="SS"] { font-size: max(12px,1.4 * var(--u)); }
+.vd-live-rail { grid-column: 2 / 4; display: flex; gap: 2px; padding: 1px; transform: skew(-14deg); }
+.vd-live-rail i { flex: 1; background: #584768; }
+.vd-live-rail .is-done { background: var(--foe); }
+
+/* スタンプは顔と名前だけを置換。連打用ボタンは元の位置に残す。 */
+.vd-live:has(.vd-bubble:not(:empty)) :is(.vd-live-face,.vd-live-name) { visibility: hidden; }
+.vd-live .vd-bubble:not(:empty) {
+  inset: 2px calc(5px + var(--badge)) 2px 2px; width: auto; display: block;
+  font-size: 12px; text-align: right; pointer-events: none;
+}
+.vd-live .vd-repeat { height: 100%; min-height: 42px; }
+.vd-live .vd-bubble .vd-emote { position: absolute; left: 0; top: -1px; width: var(--portrait); height: 100%; object-position: center top; }
+.vd-live .vd-bubble .vd-sticker { filter: none; }
+.vd-live .vd-bubble b {
+  position: absolute; left: calc(var(--portrait) + 1px); top: 0; right: 0; margin: 0;
+  font-size: max(12px,1.38 * var(--u)); text-align: center; rotate: none; -webkit-text-stroke: 0;
+  letter-spacing: -.08em; text-shadow: none;
+}
+.vd-live .vd-bubble small {
+  position: absolute; left: -1px; bottom: -1px; margin: 0; padding: 1px 0; min-width: var(--portrait);
+  text-align: center; color: #241334; font-size: 0; z-index: 1;
+}
+.vd-live .vd-bubble[data-owner="other"] small { background: #75f4df; }
+.vd-live .vd-bubble small::after { content: attr(data-compact); font: 900 12px/1 var(--font); }
+.vd-live .vd-bubble small[data-compact=""] { display: none; }
+
+/* 長押しで一枚をセットし、以後は同じボタンをタップして送る。 */
+.vd-stamp-open {
+  touch-action: none; user-select: none; -webkit-touch-callout: none;
+}
+.vd-stamp-open > .vd-emote {
+  width: 40px; height: 30px; pointer-events: none; object-position: center;
+}
+.vd-stamp-open:has(> .vd-emote) { padding: 1px 0; }
+.vd-stamp-open:has(> .vd-emote):active .vd-emote { scale: .86; }
+.vd-stamp-grid button.is-set { box-shadow: inset 0 0 0 2px #ffe475; }
+.vd-stamp-grid button.is-hover { background: #ffe4754a; box-shadow: inset 0 0 0 2px #fff; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vd-bubble [data-stamp="come"] .vd-emote { animation: vd-wink .38s ease-out; }
+  body:not(.reduce-shake) .vd-bubble [data-stamp="oops"] .vd-emote { animation: vd-flinch .31s ease-out; }
+  body:not(.reduce-shake) .vd-bubble :is([data-stamp="wow"],[data-stamp="ready"]) .vd-emote { animation: vd-hop .32s ease-out; }
+}
+.reduce-shake .vd-bubble .vd-emote { animation: none; }
+@keyframes vd-wink { from { scale: .78; rotate: -12deg; } 44% { rotate: 9deg; } 76% { rotate: -5deg; } }
+@keyframes vd-flinch { from { translate: 0 -9%; } 30% { translate: -6% 3%; } 65% { translate: 5% 0; } }
+@keyframes vd-hop { from { scale: .7; } 50% { translate: 0 -7%; scale: 1.05; } 78% { translate: 0 2%; } }

@@ -46,7 +46,7 @@ export function purikuraAttract({ title, fee = 0 }) {
     ]),
     el("div.pks-call", [
       el("strong", { text: title }),
-      el("span.pks-puff", { text: "スタートをタッチしてね♪" }),
+      el("span.pks-puff", { text: fee ? "受け取り時に1回精算♪" : "スタートをタッチしてね♪" }),
       fee ? el("p.pks-fee", [el("small", { text: "1回" }), el("b", { text: String(fee) }), el("small", { text: "円" })]) : null,
     ]),
   ]);

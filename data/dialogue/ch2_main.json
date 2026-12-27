@@ -589,13 +589,21 @@
           "type": "reflection"
         },
         {
+          "type": "hide_portrait",
+          "char_id": "hajime"
+        },
+        {
+          "type": "hide_portrait",
+          "char_id": "ageha"
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "帰りの電車でLIMEを開くと、つむぎからだった。明日の応援をどうするか、聞かれていた。"
         },
         {
           "type": "choice",
-          "prompt": "応援の相談について聞かれている",
+          "prompt": "つむぎから応援について聞かれている",
           "id": "ch2_audience_choice",
           "choices": [
             {
@@ -612,14 +620,6 @@
           "speaker": "",
           "face": "",
           "text": "送信済みの文字を見つめる。あげはが言いかけたことを、聞き返さなかった。"
-        },
-        {
-          "type": "hide_portrait",
-          "char_id": "hajime"
-        },
-        {
-          "type": "hide_portrait",
-          "char_id": "ageha"
         },
         {
           "type": "bg",
@@ -1353,7 +1353,7 @@
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "一つに絞ったなら、それでいい。配合はいじるな。苺はちゃんと入れとけ"
+          "text": "一つに絞ったなら、それでいい。配合はいつもどおりでいい。苺はちゃんと入れとけ"
         },
         {
           "speaker": "",

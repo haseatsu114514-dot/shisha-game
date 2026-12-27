@@ -1044,7 +1044,7 @@ export class FloorScene {
         return `<ol class="fl-recent">${lines.slice(-2).map((v) => this.voiceHtml(v)).join("")}</ol>`;
       };
     } else if (kind === "care") {
-      sub = s.hint === "said" ? "ひと言に合う接客を選ぼう" : "しぐさを見て、どうする？";
+      sub = s.hint === "said" ? "吹き出しとひと言を見て選ぼう" : "しぐさを見て、どうする？";
       key = `care/${panel.id}/${table.call?.type || ""}/${this.coach?.index ?? ""}`;
       html = () => this.panelOptions().map(({ care, action }, i) => {
         const ok = !this.coach || this.coachExpects(action); // チュートリアル: 今の段でやる一つだけを押せる
@@ -1701,7 +1701,7 @@ export class FloorScene {
       p.floorTop && [perkIcon("floorTop"), SQUARE_PERKS.sense.perks.floorTop.name, `おかわり＋${p.floorTop}pt`],
     ].filter(Boolean);
     if (!rows.length) return "";
-    const label = "習得スキル";
+    const label = p.floorRare || p.floorMatch || p.floorTop ? "習得スキル（＋1ptは確率が1ポイント上昇）" : "習得スキル";
     return `<div class="fl-perks" aria-label="効いている${label}"><small>${label}</small>
       <ul>${rows.map(([icon, name, text]) => `<li><img src="${REMAKE_IMG}ui/growth_board/icons/${icon}.webp" alt=""><span>${esc(name)}</span><b>${esc(text)}</b></li>`).join("")}</ul></div>`;
   }
@@ -1842,7 +1842,7 @@ export class FloorScene {
         <strong style="--reward-order:0">日当合計 <b>${yen(pay.total)}</b></strong>
         <span style="--reward-order:0">基本給 <b>${yen(pay.base)}</b></span>
         <span style="--reward-order:0">歩合${result.commissionBonus ? `（${floorVenueCommissionPercent(this.venue, result.commissionBonus)}%）` : ""} <b>${yen(pay.commission)}</b></span>
-        ${pay.allowances ? `<span style="--reward-order:0">手当 <b>${yen(pay.allowances)}</b></span>` : ""}
+        ${pay.allowances ? `<span style="--reward-order:0">${pay.apple ? (pay.allowances === pay.apple ? "アップル" : "手当＋アップル") : "手当"} <b>${yen(pay.allowances)}</b></span>` : ""}
       </p>
     </section>`;
   }

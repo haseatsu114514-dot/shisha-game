@@ -68,7 +68,7 @@ try {
         const node = document.createElement("div"); node.id = id;
         (id === "modal" ? document.querySelector("#stage") : document.body).append(node);
       }
-      document.querySelector("#rotate-hint").textContent = "横向きにしてください";
+      document.querySelector("#rotate-hint").textContent = "回転ガードの検査中";
       (await import("./js/core/ui.js")).initLayers();
       await document.fonts.ready;
     });

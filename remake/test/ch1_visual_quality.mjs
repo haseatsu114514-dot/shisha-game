@@ -99,7 +99,7 @@ await suite("ch1-visual-quality", async check => {
     assert.equal(result.tournament.url, "img/backgrounds/bg_home_day.webp");
   });
   await check("portrait-rotation-guide", async page => {
-    assert.match(await page.locator("#rotate-hint").textContent(), /横/);
+    assert.match(await page.locator("#rotate-hint").innerText(), /回転ガードの検査中/);
     assert.equal(await page.locator("#rotate-hint").isVisible(), true);
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 });
