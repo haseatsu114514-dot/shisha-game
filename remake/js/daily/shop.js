@@ -611,9 +611,10 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
         const budget = purchaseBudget(cart.get(errand) || 0);
         lines.push(total > budget ? ["不足", priceText(total - budget)] : ["購入後の残金", priceText(session.money - total)]);
       }
-      const orderBody = vertical ? (session.chapter === 1 ? lines.map(pair => pair.join(" ")).join(" ／ ") : lines.flat().join("")).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+      const orderBody = vertical ? lines.map(pair => pair.join(" ")).join(" ／ ").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
         : el("div.shop-order", lines.map(([name, price]) => el("p", [el("span", { text: name }), el("b", { text: price })])));
-      const clear = await modal({ title: "選択した商品", className: "shop-dialog", body: orderBody, options: [{ label: "選択をクリア", value: true, test: "shop-clear" }, { label: "一覧に戻る", value: false, primary: true }] });
+      const title = vertical && !firstErrand ? "内訳（購入は一覧から）" : "選択した商品";
+      const clear = await modal({ title, className: "shop-dialog", body: orderBody, options: [{ label: "選択をクリア", value: true, test: "shop-clear" }, { label: "一覧に戻る", value: false, primary: true }] });
       confirming = false;
       if (!live()) return;
       if (clear) cart.clear(); render();

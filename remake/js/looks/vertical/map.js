@@ -77,6 +77,12 @@ function facilitySummary(pin) {
   if (pin.locked || pin.guide) return "";
   if (pin.off && pin.status === "今日はもう行った") return pin.status;
   if (pin.id === "rest") return "自宅で休んで体力回復（1行動）";
+  if (pin.id === "ch3_tokyo_room") return "休んで体力を大きく回復（1行動）";
+  if (pin.id === "ch3_tokyo_shrine") return "時間を使わずに参拝";
+  if (pin.id === "ch3_tokyo_park") return "体力回復（無料・1行動）";
+  if (pin.id === "ch3_tokyo_club") return state.met?.yoru
+    ? "1行動で何度でも。回さず帰ると時間消費なし"
+    : "見学は無料・時間消費なし";
   if (pin.id === "ch2_rei" && !pin.off && !pin.closed && state.chapter === 2
     && state.flags?._ch2_preparation_started && !state.flags?._kuraudo_trpg_introduced) return "TRPGの紹介";
   if (pin.id === "trpg_bar") return state.slot === 0 ? "昼は無料で試遊。\n夜はTRPG。" : "TRPGは本編の予定や約束のない夜に。";

@@ -378,7 +378,7 @@ export const pullView = {
           const ready = !care && canServe && (tone === "optimal" || tone === "platinum");
           setText(statusWord, step.word);
           setClass(statusTarget, "ready", ready);
-          const finish = care ? "完了" : cs.mode === "home" ? "完成" : "提供";
+          const finish = care ? "終了可" : cs.mode === "home" ? "完成" : "提供";
           setText(statusTarget, ready ? `${finish}できます` : remaining > 0 ? `あと${remaining}口で${finish}` : `残り ${Math.max(0, limit - completed)} 口`);
         }
         setData(statusWord, "tone", tone);

@@ -50,12 +50,12 @@ export function ruleSheetTree(chapter = state?.chapter || 1, { guestAnnounced = 
     : ["制作", "提供", "調整", "再調整"];
   return { tag: "article", cls: "rule-sheet", test: "rule-sheet", dom: { dataset: { chapter: String(chapter) }, "aria-label": `${tournament}の競技規則` }, children: [
     { tag: "p", cls: "rule-sheet-eyebrow", text: tournament },
-    article("課題", challenge, "flask"),
-    article("材料", amount + (hasDetails ? stock : materialNotes), "bag"),
-    { tag: "section", cls: "rule-article", icon: "shisha", children: [{ tag: "h3", text: format ? `審査${format.minutes}分・調整${rounds}回（提供後のゲーム内時間）` : "一台の進行" },
+    article("第一条　課題", challenge, "flask"),
+    article("第二条　材料", amount + (hasDetails ? stock : materialNotes), "bag"),
+    { tag: "section", cls: "rule-article", icon: "shisha", children: [{ tag: "h3", text: format ? `第三条　審査${format.minutes}分・調整${rounds}回（提供後のゲーム内時間）` : "第三条　一台の進行" },
       { tag: "ol", cls: "rule-course", row: true, children: course.map(text => ({ tag: "li", cls: "rule-stop", text })) },
     ] },
-    judging && article(chapter === 1 && !legacyScore ? "審査　総得票で順位を決定" : "審査", summary, "trophy"),
+    judging && article(chapter === 1 && !legacyScore ? "第四条　審査　総得票で順位を決定" : "第四条　審査", summary, "trophy"),
     hasDetails && { tag: "details", cls: "rule-fine-print", children: [
       { tag: "summary", text: "材料と投票の細則" },
       { tag: "h4", text: "第二条　材料" }, { tag: "p", text: materialNotes },
@@ -129,7 +129,7 @@ function laterJudging(chapter, guestAnnounced, rounds) {
     const uezono = judges.includes("uezono"), finalOnly = finalOnlyMatch(progress, 3);
     return [
       `${finalOnly ? "最後の" : "その回までの"}出来栄えを比べる。`,
-      `${finalOnly ? "最後の試喫順は挑戦ごと・審査員ごとに決まり、洞吹は先になりやすい。" : "試喫順は挑戦ごと、審査員と回ごとに決まり、洞吹は先になりやすい。提供以降、"}水を挟まず洞吹の直後に吸った台の評価は、エミルなら${-emil.contrast}点${uezono ? `、上園なら${-guest.contrast}点` : ""}下がり、博士なら${dr_charcoal.contrast}点上がる。洞吹の後に水を飲む割合はエミルが${emil.waterChance * 100}%、博士が${dr_charcoal.waterChance * 100}%${uezono ? `、上園が${guest.waterChance * 100}%` : ""}。千翠は毎回飲む。`,
+      `${finalOnly ? "最後の試喫順は挑戦ごと・審査員ごとに決まり、洞吹は先になりやすい。" : "試喫順は挑戦ごと、審査員と回ごとに決まり、洞吹は先になりやすい。提供以降、"}審査員が水を挟まず洞吹の直後に吸った台の評価は、エミルなら${-emil.contrast}点${uezono ? `、上園なら${-guest.contrast}点` : ""}下がり、博士なら${dr_charcoal.contrast}点上がる。変わるのは投票前の評価点。水を飲むかは自動で決まり、洞吹の後に飲む割合はエミルが${emil.waterChance * 100}%、博士が${dr_charcoal.waterChance * 100}%${uezono ? `、上園が${guest.waterChance * 100}%` : ""}。千翠は毎回飲む。`,
       finalOnly ? finalOnlyAllocation(judges.length, rounds) : allocation(CH3_SPEND, progress, judges.length),
       (finalOnly ? finalOnlyStandings : standings)("はじめ・洞吹・スティーブ・ヴォルク"),
     ];

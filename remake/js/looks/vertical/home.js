@@ -4,6 +4,7 @@ import { portraitOnly, sourceVisible } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { DB, sceneBg } from "../../core/data.js";
 import { state } from "../../core/state.js";
+import { playerRegion } from "../../core/tokyo-visits.js";
 import { equippedHandleSkin, equippedSkin } from "../../core/tool-skins.js";
 import { syncRainSound } from "../../core/ui.js";
 import { renderSceneArt, HOME_SHISHA_BG } from "../../core/scene-art.js";
@@ -169,8 +170,9 @@ export function createHomeScene(frame) {
     caption.replaceChildren(name);
 
     const coal = homeCharcoal();
+    const away = playerRegion(state) === "tokyo";
     const cost = el("div.vth-cost", { "aria-label": home.cost }, [
-      el("span", `自宅では葉 ${GRAMS}g`),
+      el("span", `${away ? "滞在先で" : "自宅では"}葉 ${GRAMS}g`),
       el("span", [`${DB.equipById[coal]?.name || "フラット炭"}${HOME_SHISHA_COALS}個`, el("small", `（残${coalStock(coal)}）`)]),
       el("span", "装備と同じ形"),
       el("small", { style: { flexBasis: "100%", textAlign: "center" }, text: `体調の変化（体力消費）　${home.health}` }),
