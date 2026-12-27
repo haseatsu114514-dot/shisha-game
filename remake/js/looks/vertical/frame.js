@@ -344,6 +344,12 @@ export function liveBackground() {
   return layers.at(-1) || null;
 }
 
+// 縦画面の切り抜き位置。原画の中央から外れた見せ場に合わせる。
+const SCENE_FOCUS = {
+  "bg_ch2_kumicho_landing.png": 68, // 侠煙堂の表札・防犯カメラと右の鉄扉
+  "bg_ch2_rei_entry.png": 60, // クラウドの店の赤い幕を中央に、両脇のギターまで
+};
+
 // 原画の中央を切ると外窓が画面の外になる店・部屋。雨の日だけ窓側を少し広く見せる。
 // 画面側が指定する構図（制作中の台など）は常に優先し、別の画風には適用しない。
 const RAIN_WINDOW_FOCUS = {
@@ -398,8 +404,7 @@ export function mirrorBackground(host, scene = {}, node = liveBackground()) {
     && !(weather.dataset.mode === "indoor" && /\/(?:dot|photo2?)\//.test(baseUrl));
   const windowFocus = showRain && weather.dataset.mode === "indoor"
     ? RAIN_WINDOW_FOCUS[node.dataset.sceneBg?.replace(/^bg_/, "").replace(/(?:_day|_night)?\.png$/, "")] : null;
-  // 侠煙堂の踊り場は、表札と防犯カメラの右にある鉄扉まで縦画面に収める。
-  const sceneFocus = node?.dataset.sceneBg === "bg_ch2_kumicho_landing.png" ? 68 : 50;
+  const sceneFocus = SCENE_FOCUS[node?.dataset.sceneBg] ?? 50;
   const detail = backgroundDetail(node?.dataset.sceneBg, baseUrl, scene, state);
   // 食事と計器が主題の時は雨の日もカウンターと壁の中央を見せる。
   const centered = /^(noodles|cloth-|dials-)/.test(detail);
