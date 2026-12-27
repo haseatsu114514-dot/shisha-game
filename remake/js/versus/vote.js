@@ -2,6 +2,15 @@
 import { el } from "../core/util.js";
 import { SE } from "../core/audio.js";
 import { castArt } from "./cast.js";
+import { expressionArt } from "./duel-portraits.js";
+
+// 勝利の表情はフリー対戦と共通。立ち絵が届かない場合は従来の紹介絵に戻す。
+export function victoryPortrait(fallback) {
+  const image = expressionArt("hajime", "excited", ".sv-cheer");
+  if (!image) return fallback;
+  image.addEventListener("error", () => image.replaceWith(fallback), { once: true });
+  return image;
+}
 
 // 完全勝利の紙吹雪。毎回同じ散り方にして、文字と顔へ重なりすぎない位置・遅れだけを変える。
 const CONFETTI = Array.from({ length: 22 }, (_, i) => ({
@@ -35,8 +44,11 @@ export function voteBroadcast(rival, match) {
     const cuts = ["hajime", rival.id].map(id => {
       // カットインは短いので、表示してからのデコードを避ける。未着時も名前で対決を見せる。
       const pane = el("div", [el("b", name(id))]);
-      const image = castArt(id);
-      image.decode().then(() => pane.replaceChildren(image)).catch(() => {});
+      const poster = castArt(id);
+      const portrait = id === "hajime" && won && !runoff ? victoryPortrait(poster) : poster;
+      portrait.decode().then(() => pane.replaceChildren(portrait)).catch(() => {
+        if (poster !== portrait) poster.decode().then(() => pane.replaceChildren(poster)).catch(() => {});
+      });
       return pane;
     });
     return {

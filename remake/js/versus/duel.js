@@ -228,7 +228,7 @@ function setup(ui, config) {
         : config.bestOf === 3 ? "先に2勝！　引き分けは同じ店で再戦"
         : config.friend ? "招待を受けたら合言葉を入力" : "1P・2Pの絵で切替　▲得意　▼苦手";
     }
-    const heading = el("h1", "PLAYER SELECT");
+    const heading = el("h1", "選手選択");
     const mode = friends && button("vd-mode", "", () => {
       config.friend = !config.friend;
       side = 0;

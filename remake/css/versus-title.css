@@ -630,3 +630,53 @@
   --at-x: 60%;
   --head: min(66cqw, 70cqh);
 }
+
+/* X用の操作位置には触れず、ポスターの上端とカウンター下の陰を余白まで延長。 */
+#versus:has(> .sv-play[data-poster="table"]) {
+  --bleed: calc(var(--sv-offset) / var(--sv-scale));
+  overflow: visible;
+  box-shadow: none;
+}
+#versus .sv-play[data-poster="table"] {
+  overflow: visible;
+  --poster-h: calc(var(--stage) + var(--bleed));
+  --pipe-height: min(151cqw, calc(var(--poster-h) * .91 - var(--sv-safe-t)));
+  --mark-width: min(95cqw, 51cqh, calc(var(--poster-h) * .78));
+}
+.sv-play[data-poster="table"] .sv-display {
+  inset: calc(-1 * var(--bleed)) 0;
+  --stage: var(--art-h);
+  --art-h: calc(100cqh + var(--bleed) - var(--start) - var(--cta-h) - max(25px,4.8cqh));
+  overflow: hidden;
+  pointer-events: none;
+  background: #12091f;
+}
+.sv-play[data-poster="table"] .sv-title-mark {
+  top: calc(var(--poster-h) * .505 - var(--bleed) - var(--mark-width) * .265);
+  pointer-events: none;
+}
+.sv-play[data-poster="table"] .sv-sides {
+  grid-template: 41% 39% / 40% 40%;
+}
+.sv-play .sv-sides span {
+  background: radial-gradient(ellipse at 40% 60%, var(--accent), transparent 90%), #160f38;
+}
+.sv-play .sv-sides img {
+  --head: min(80cqw, 79cqh);
+  --at-y: 48%;
+  filter: drop-shadow(1px 1px #160e33) drop-shadow(0 3px 6px #20083188);
+}
+.sv-play .sv-sides [data-boss="ageha"] { --at-x: 48%; --at-y: 52%; --head: min(76cqw, 72cqh); }
+.sv-play .sv-sides [data-boss="adam"] { --at-y: 50%; }
+.sv-play .sv-sides [data-boss="minto"] { --at-x: 58%; --at-y: 51%; }
+#versus:has(.sv-play) .sv-full::before {
+  inset-inline: 9%;
+  transform: none;
+  border: 1px solid #9380bd;
+  border-radius: 24px;
+  background: #241c40;
+}
+#versus:has(.sv-play) .sv-title-notes {
+  padding-top: 1.1cqh;
+  background: linear-gradient(90deg, transparent 8%, #826595, transparent 92%) center top / 100% 1px no-repeat;
+}

@@ -23,6 +23,7 @@ import { bgm, initVersusBgm } from "./bgm.js";
 import { createJudgeData } from "./judge-data.js";
 
 export { bgm };
+export { victoryPortrait } from "./vote.js";
 export { prepareIntro, ending } from "./story.js";
 export { flavorPackageArt } from "../daily/shop-product-art.js";
 
