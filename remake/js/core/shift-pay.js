@@ -35,10 +35,28 @@ export const floorShiftBasePay = (chapter = 1) => FLOOR_SHIFT_BASE[Math.min(chap
 /** 歩合の率（%）。bonus＝スキル「売り上手」（K28。SBD157）で足すポイント。 */
 export const floorCommissionPercent = (bonus = 0) => FLOOR_COMMISSION_PERCENT + Math.max(0, Number(bonus) || 0);
 
-export function shiftPayBreakdown({ base, commission, allowances }) {
+// 精算画面と入金で同じ金額を計算する。表示・チュートリアルだけでは回数を減らさない。
+export function withApplePay(pay, bonus) {
+  if (!bonus) return pay;
+  const apple = Math.floor(pay.total * bonus / 100);
+  return { ...pay, apple, allowances: pay.allowances + apple, total: pay.total + apple };
+}
+
+export function receiveShiftPay(owner, pay, addMoney) {
+  const apple = owner.consumableEffects?.apple;
+  const result = withApplePay(pay, apple?.bonus);
+  const before = owner.money;
+  addMoney(result.total);
+  // 所持金上限で上乗せ分が全く入らなかったら次回に残す。
+  if (apple && owner.money > before + pay.total && --apple.remaining === 0) delete owner.consumableEffects.apple;
+  return result;
+}
+
+export function shiftPayBreakdown({ base, commission, allowances, apple = 0 }) {
   const yen = n => n.toLocaleString("ja-JP") + "円";
   const lines = [`基本給 ${yen(base)}`, `歩合 ${yen(commission)}`];
-  if (allowances) lines.push(`手当 ${yen(allowances)}`);
+  if (allowances > apple) lines.push(`手当 ${yen(allowances - apple)}`);
+  if (apple) lines.push(`アップル ${yen(apple)}`);
   return lines.join("・");
 }
 

@@ -245,10 +245,11 @@ const once=structuredClone(s);assert.equal(applyHomeShisha({lemon:12},{id:'home_
 core.save();s=core.load();assert.equal(applyHomeShisha({lemon:12},{id:'home_rig_set'},s),null);
 console.log('PASS mastery levels, weighting, lessons once, valid flavor data, private/staff stock, SAVE/LOAD, legacy tournament, daily budgets, home settlement once');
 
-// #6200: チャイは対象の一台で実際に熟練度が増えた時だけ使い切る。
+// #6200: チャイは家シーシャで熟練度が増えたときだけ1回ずつ使う。
 {
  let p = core.newGame();
- p.consumableEffects = { chai: 10, gum: 20 };
+ const gum = { bonus: 20, remaining: 2 };
+ p.consumableEffects = { chai: { bonus: 10, remaining: 2 }, gum: { ...gum } };
  p.flavorStock = { lemon: 30, mint: 12 };
  const mix = { lemon: 9, mint: 3 }, rig = { id: 'home_rig_set' };
  learnFlavorStory(p, d);
@@ -257,19 +258,21 @@ console.log('PASS mastery levels, weighting, lessons once, valid flavor data, pr
  assert.equal(p.flavorMastery.orange, 16.4, '会話・勝利・固定練習は対象外');
  assert(applyHomeShisha(mix, rig, p, { grantMastery: false }));
  core.save(); p = core.load();
- assert.deepEqual(p.consumableEffects, { chai: 10, gum: 20 }, '作りパートの中断でチャイを使い切らない');
+ assert.deepEqual(p.consumableEffects, { chai: { bonus: 10, remaining: 2 }, gum }, '作りパートの中断でチャイを使い切らない');
  p.day++;
  const home = applyHomeShisha(mix, rig, p);
  assert.deepEqual(home.masteryGains.map(g => g.delta), [4.95, 1.65], '卓上台6×1.1を配合比で分ける');
  core.save(); p = core.load();
- assert.deepEqual(p.consumableEffects, { gum: 20 }, '一台でチャイだけ使い切って保存');
- assert.deepEqual(gainPracticeMastery(p, mix, 4).map(g => g.delta), [3, 1], '続くまかないでは倍率なし');
- p.consumableEffects.chai = 20;
+ assert.deepEqual(p.consumableEffects, { chai: { bonus: 10, remaining: 1 }, gum }, '一台目のあとで残り1回を保存');
+ assert.deepEqual(gainPracticeMastery(p, mix, 4).map(g => g.delta), [3.3, 1.1], '二台目にも適用');
+ assert.deepEqual(p.consumableEffects, { gum });
+ assert.deepEqual(gainPracticeMastery(p, mix, 4).map(g => g.delta), [3, 1], '三台目は通常どおり');
+ p.consumableEffects.chai = { bonus: 20, remaining: 1 };
  p.flavorMastery.orange = 60;
  assert.equal(gainPracticeMastery(p, { orange: 12 }, 4)[0].delta, 0);
- assert.equal(p.consumableEffects.chai, 20);
+ assert.deepEqual(p.consumableEffects.chai, { bonus: 20, remaining: 1 });
  assert.deepEqual(gainPracticeMastery(p, mix, 4).map(g => g.delta), [3.6, 1.2]);
- assert.deepEqual(p.consumableEffects, { gum: 20 });
+ assert.deepEqual(p.consumableEffects, { gum });
 }
 
 // #1279: 大会の候補と確定ゲートの両方で試作葉を拒否し、練習には残す。

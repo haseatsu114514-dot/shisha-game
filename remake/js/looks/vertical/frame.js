@@ -194,7 +194,7 @@ export function createFrame(handlers) {
 
   /**
    * 上の表示。kind "map": 左に章と日付、右に一列でレベル・体力・お金（試作 VPL16）。kind "place": 場所の名前だけ。"none": 出さない。
-   * model: { place, sub, level, xp, stamina, track, health, money }
+   * model: { place, sub, level, xp, stamina, track, health, money, effects }
    */
   function setHud(kind, model = {}) {
     const sig = JSON.stringify([kind, model]);
@@ -217,7 +217,12 @@ export function createFrame(handlers) {
       model.money ? el("span", { html: icon("coin"), class: "vt-coin" }) : null,
       model.money ? el("b.vt-money", { text: model.money }) : null,
     ]);
-    hud.replaceChildren(where, el("div.vt-stats", [stats]));
+    const effects = model.effects?.length ? el("div.vt-map-effects", { role: "group", "aria-label": "効果中" },
+      model.effects.map(({ id, label, image, remaining, show }) => el("button.vt-map-effect", {
+        type: "button", "aria-label": label, dataset: { test: `vt-effect-${id}`, remaining }, onclick: show,
+      }, [el("img", { src: image, alt: "" }), el("b", { text: String(remaining), "aria-hidden": "true" })]))
+    ) : null;
+    hud.replaceChildren(where, el("div.vt-stats", [stats, effects]));
   }
 
   /** 上に重ねる知らせ（トースト・報酬の札）。 */
