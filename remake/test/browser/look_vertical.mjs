@@ -7300,4 +7300,33 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await mix("minus-blueberry").tap();
     await mix("entry-blueberry").waitFor({ state: "hidden" });
   }, { ...TALL, pageEntry: new URL("versus.html", baseURL).href, pageReadySelector: ".sv-free" });
+
+  // #6325 壊れたURLを同じタブで開き直せる。攻略の進行や保存済みの部屋には触れない。
+  await check("versus-ghost-link-keeps-progress", async page => {
+    const requests = [];
+    page.on("request", req => { if (req.url().includes("/api/versus/")) requests.push(req.url()); });
+    const saved = JSON.stringify({ code: "ABCD23", token: "a".repeat(32) });
+    const { hash, progress } = await page.evaluate(async room => {
+      const { RIVALS, freshProgress } = await import("./js/versus/rules.js");
+      const { makeCpuEntry } = await import("./js/versus/duel-rules.js");
+      const { ghostUrl } = await import("./js/versus/ghost-link.js");
+      const progress = JSON.stringify({ ...freshProgress(), xp: 20 });
+      localStorage.setItem("suien_versus_v1", progress);
+      sessionStorage.setItem("suien_versus_room_v1", room);
+      const entry = makeCpuEntry("naru", "normal", RIVALS[0], () => .5);
+      const url = ghostUrl({ name: "挑戦者", character: "naru", icon: "adam", line: 0, reveal: false, shop: RIVALS[0].id, entry });
+      return { hash: new URL(url).hash, progress };
+    }, saved);
+    await page.goto(new URL("versus.html?friends=1#ghost=broken", baseURL).href);
+    await page.locator(".vg-invalid").waitFor({ timeout: 30000 });
+    await page.goto(new URL(hash, page.url()).href);
+    await page.locator(".vg-invite .sv-go").tap({ timeout: 30000 });
+    await page.locator(".vg-round .sv-back").tap();
+    await page.locator(".vg-invite .vg-back").tap();
+    await page.locator(".sv-free").waitFor();
+    assert.equal(new URL(page.url()).hash, "");
+    assert.deepEqual(requests, []);
+    assert.deepEqual(await page.evaluate(() => [localStorage.getItem("suien_versus_v1"),
+      sessionStorage.getItem("suien_versus_room_v1")]), [progress, saved]);
+  }, { ...TALL, pageEntry: new URL("versus.html", baseURL).href, pageReadySelector: ".sv-free" });
 }, { acknowledgeGrowth: false }); // 盤を自分で操作する（成長のお知らせを自動で閉じる仕組みは、開いた盤をすぐ閉じてしまう）

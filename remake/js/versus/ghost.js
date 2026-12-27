@@ -1,0 +1,171 @@
+// SNSの挑戦状。見せる顔は自由に選べる。味の得手不得手は実際の作り手のもの。
+import { el } from "../core/util.js";
+import { faceIconUrl } from "../core/data.js";
+import { buildShareText, buildXIntentUrl } from "../core/share-image.js";
+import { castArt } from "./cast.js";
+import { FINAL, RIVALS } from "./rules.js";
+import { ghostUrl } from "./ghost-link.js";
+import { ghostBoost, GHOST_SUPPORT } from "./duel-rules.js";
+
+const fighters = [{ id: "hajime", name: "はじめ" }, ...RIVALS, FINAL];
+const headline = "俺のミックスを倒してみろ！";
+const format = "三本勝負・2本先取";
+// 公開済みURLのひとことが変わらないよう、並び順は固定。
+const voices = {
+  hajime: {
+    faces: ["smug", "serious"], serious: "ここからは、俺だって本気だ！",
+    lines: ["俺の一台、超えられる？", "今までで一番の出来だ！", "最後のひと吸いまで勝負だ！", "一緒に一台、作ってみようよ", "負けたら、皿洗いは俺で！"],
+  },
+  naru: {
+    faces: ["smile", "serious"], serious: "……やるじゃねえか。こっからだぞ",
+    lines: ["おい、勝ち方は考えてきたか？", "こいつはちょっと自信あるぞ", "遠慮すんな。全力で来いよ！", "お前の一台も吸わせてくれよ", "負けたらおやつ抜きかよ……"],
+  },
+  ageha: {
+    faces: ["smile", "serious"], serious: "うち、負けず嫌いなんだよね！",
+    lines: ["うちに勝てるってホント？", "今日のうち、絶好調だよ♪", "真っ向勝負といこうよ！", "どんな香りか楽しみだなっ", "負けたら反省会ね。朝まで！"],
+  },
+  adam: {
+    faces: ["smile", "intense"], serious: "……少し、見くびっていたようだ",
+    lines: ["ほう。勝てると思って来たのか？", "敗北を知りたいものだ", "全力で来い。こちらも全力だ", "君の一台、楽しみにしているぞ", "負けたら今日はもう帰る"],
+  },
+  minto: {
+    faces: ["wink", "normal"], serious: "……もう、手加減しないからねっ",
+    lines: ["みんとに勝つ気で来たの？", "この香り、忘れられないよ♡", "本気の一台、見せてねっ！", "来てくれたんだ。うれしいなっ", "負けたら泣いちゃうかも。うそ♡"],
+  },
+  dr_charcoal: {
+    faces: ["smile", "evil"], serious: "まさかの誤差だ。再計算しようか",
+    lines: ["君にこの一台を超えられるかな？", "勝利は計算済みだよ", "さあ、限界を超えてみたまえ！", "君の仮説を聞かせてくれるかい？", "負けたら論文を書き直すよ"],
+  },
+};
+
+const button = (cls, text, onclick) => el("button." + cls, { type: "button", text, onclick });
+const quote = ghost => "「" + voices[ghost.icon].lines[ghost.line] + "」";
+const portrait = (icon, serious = false) => castArt(icon, ".vg-portrait", voices[icon].faces[Number(serious)]);
+const emblem = () => el("span.vg-mark", { "aria-hidden": "true", html:
+  '<svg viewBox="0 0 40 40" fill="currentColor"><path fill-rule="evenodd" d="M4 36V19a16 16 0 1 1 32 0v17l-8-5-8 6-8-6zM9 14q0 13 10 7v-3zm22 0-10 4v3q10 6 10-7z"/></svg>' });
+
+// 顔札は、送る側ではアイコン、受けた側では自分の選手を選ぶ。
+function faces(label, current, choose) {
+  const group = el("div.vg-faces", { role: "group", "aria-label": label });
+  for (const { id, name } of fighters) {
+    const pick = el("button", { type: "button", "aria-label": name, "aria-pressed": String(id === current),
+      onclick() {
+        for (const item of group.children) item.setAttribute("aria-pressed", String(item === pick));
+        choose(id);
+      },
+    }, [el("img", { src: faceIconUrl(id), alt: "" })]);
+    group.append(pick);
+  }
+  return group;
+}
+
+export function openChallenge(player, entry, shop, sound) {
+  const ghost = { name: player.name, character: player.character, entry, shop, icon: player.character, line: 0, reveal: false };
+  const icons = faces("挑戦状の顔", ghost.icon, id => {
+    ghost.icon = id;
+    update();
+  });
+  const speech = el("b", { "aria-live": "polite" });
+  const number = el("small");
+  const arrow = step => el("button", {
+    type: "button", "aria-label": step < 0 ? "前のひとこと" : "次のひとこと",
+    onclick() {
+      const n = voices[ghost.icon].lines.length;
+      ghost.line = (ghost.line + step + n) % n;
+      update();
+    },
+  }, step < 0 ? "◀" : "▶");
+  const status = el("p.vg-status", { role: "status" });
+  const manual = el("input", { type: "text", readonly: true, "aria-label": "挑戦用URL", hidden: true, onclick: e => e.target.select() });
+  const post = el("a", { target: "_blank", rel: "noopener noreferrer" }, "Xで共有");
+  const copy = button("vg-copy", "URLをコピー", async () => {
+    const url = manual.value;
+    sound("confirm");
+    try {
+      await navigator.clipboard.writeText(url);
+      if (url === manual.value) status.textContent = "挑戦用URLをコピーしました";
+    } catch {
+      manual.hidden = false;
+      manual.select();
+      status.textContent = "上のURLをコピーしてください";
+    }
+  });
+  function update() {
+    sound("cursor");
+    speech.textContent = quote(ghost);
+    number.textContent = "ひとこと　" + (ghost.line + 1) + " / " + voices[ghost.icon].lines.length;
+    const lead = "👻 " + headline + "\n" + ghost.name + " " + speech.textContent + "\n" + format;
+    manual.hidden = true;
+    manual.value = ghostUrl(ghost);
+    post.href = buildXIntentUrl(buildShareText({ lead, hashtag: "#水煙VS", url: manual.value }), "#水煙VS");
+    status.textContent = "";
+  }
+  const close = button("vg-close", "戻る", () => dialog.close());
+  const dialog = el("dialog.vg-editor", { "aria-label": "挑戦状を作る" }, [
+    el("div.vg-editor-head", [emblem(), el("h2", "挑戦状を作る"), close]),
+    el("div.vg-editor-body", [
+      el("b.vg-lead", headline),
+      el("bdi", ghost.name), icons, number, el("div.vg-lines", [arrow(-1), speech, arrow(1)]),
+      el("label", [el("input", { type: "checkbox", onchange(e) { ghost.reveal = e.target.checked; update(); } }),
+        "三本勝負の決着後に配合を公開"]),
+      el("p", "名前と一台の記録をURLに含めます。配合は画面で伏せても、URLを解析すると読めます。"),
+      el("div.vg-share", [post, copy]), manual, status,
+    ]),
+  ]);
+  dialog.addEventListener("close", () => { dialog.remove(); sound("cursor"); }, { once: true });
+  document.body.append(dialog);
+  update();
+  dialog.showModal();
+}
+
+// 店・作り手・審査員は受諾後に初めて見せる。無効なURLも攻略に入らずタイトルへ。
+export function acceptChallenge({ show, sound }, ghost) {
+  return new Promise(resolve => {
+    const back = button("vg-back", "タイトルへ", () => { sound("cursor"); resolve(false); });
+    if (!ghost) {
+      show(el("section.vg-invalid", [emblem(), el("h1", "挑戦状を読み取れません"), el("p", "URLの末尾までコピーして、もう一度開いてください。"), back]));
+      back.focus();
+      return;
+    }
+    const start = button("sv-go", "勝つつもりで来た", () => { sound("enter"); resolve(true); });
+    show(el("section.vg-invite", [
+      el("div.vg-ribbon", [emblem(), "水煙VS", el("b", "ゴーストからの挑戦状")]),
+      el("div.vg-poster", [
+        el("div.vg-burst", [portrait(ghost.icon)]),
+        el("h1", [el("span", "俺のミックスを"), el("strong", "倒してみろ！")]),
+      ]),
+      el("div.vg-speech", [el("bdi", ghost.name), el("p", quote(ghost))]),
+      el("p.vg-format", format), start, back,
+    ]));
+    start.focus({ preventScroll: true });
+  });
+}
+
+export function ghostRound({ show, sound }, { ghost, series, stage, player, makerTag }) {
+  const serious = series.wins[0] > 0;
+  const round = series.shops.length;
+  const owner = fighters.find(f => f.id === ghost.character);
+  return new Promise(resolve => {
+    const current = el("div.vg-maker", [makerTag(player.character, 0)]);
+    const select = round === 1 && faces("自分の選手を選ぶ", player.character, id => {
+      sound("cursor");
+      player.character = id;
+      current.replaceChildren(makerTag(id, 0));
+    });
+    const start = button("sv-go", "勝負開始", () => { sound("confirm"); resolve(true); });
+    const back = button("sv-back", "挑戦状へ", () => { sound("cursor"); resolve(false); });
+    show(el("section.vd-menu.vg-round", { class: serious && "is-serious" }, [
+      el("header", [el("b", round === 3 ? "最終戦" : "第" + round + "戦"), el("span", "あなた　" + series.wins.join(" ─ ") + "　ゴースト")]),
+      el("div.vd-body", [
+        el("div.vg-rival", [el("div.vg-burst", [portrait(ghost.icon, serious)]),
+          el("strong", serious ? "本気モード" : "ゴースト戦")]),
+        el("p.vg-call", serious ? "「" + voices[ghost.icon].serious + "」" : "審査員の好みを読んで、2票を狙え！"),
+        el("p.vg-bonus", ["作り手　" + owner.name + "　技術＋" + ghostBoost(series) + "点", el("br"),
+          "審査員Bだけ、ゴーストにさらに＋" + GHOST_SUPPORT + "点"]),
+        stage, current, select,
+      ]),
+      el("footer", [back, start]),
+    ]));
+    start.focus({ preventScroll: true });
+  });
+}
