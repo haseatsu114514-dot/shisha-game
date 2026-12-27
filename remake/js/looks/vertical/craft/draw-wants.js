@@ -2,22 +2,45 @@
 // [軽い, 普通, 重い] の席の並びを使う。水煙VSは cs.drawWants で渡す。
 // 本編は大会の本番だけ、審査席の顔ぶれから引く。店頭のタブレットと本戦の紹介で見せる好みと同じもので、セーブには書かない。
 import { el } from "../../../core/util.js";
-import { drawLabel } from "../../../craft/draw-feel.js";
 import { state } from "../../../core/state.js";
-import { DRAW_LEVELS, drawFans, tournamentSeats } from "../../../core/judge-preferences.js";
+import { DRAW_LEVELS, drawFans, drawLabel, drawPosition, drawTarget, tournamentSeats } from "../../../core/judge-preferences.js";
 
 const panels = new WeakMap(); // 同じ一台の間は同じ並びを返し、目盛りを作り直さない
+
+// 配合の比重と目印は、実際に好みが票へ反映される試合だけで出す。
+export function craftJudges(cs) {
+  if (cs?.practiceKind === "versus") return cs.judges ?? [];
+  if (cs?.mode !== "tournament" || cs.practiceKind) return [];
+  const first = state.tournament, fourth = state.flags?._ch4?.match;
+  if (cs.chapter === 1 && !first?.voteAttempt && first?.rulesVersion < 2) return [];
+  if (cs.chapter === 4 && fourth?.craft && (fourth.rulesVersion ?? 1) < 3) return [];
+  return tournamentSeats(cs.chapter, state);
+}
 
 export function drawWantsOf(cs) {
   if (cs?.drawWants || cs?.mode !== "tournament" || cs.practiceKind) return cs?.drawWants;
   if (!panels.has(cs)) {
-    const fans = drawFans(tournamentSeats(cs.chapter, state));
+    const fans = drawFans(craftJudges(cs));
     panels.set(cs, fans.some(seats => seats.length) ? fans : undefined);
   }
   return panels.get(cs);
 }
 
 export const wantMarks = seats => el("span.vtc-wants", { "aria-hidden": "true" }, seats.map(() => el("i")));
+
+// 人の印は区間ごとの人数、三角はその中で特に好む位置。半分先生は区間だけで採点する。
+export function drawTargets(cs, wants) {
+  const judges = cs.practiceKind === "versus" ? cs.judges || [] : wants.flat();
+  const points = judges.filter(judge => judge.id !== "balance").map(drawTarget).filter(Number.isFinite);
+  const counts = wants.map((seats, i) => DRAW_LEVELS[i] + seats.length + "人");
+  const positions = points.map(value => Math.round(parseFloat(drawPosition(value))) + "％");
+  return {
+    description: "審査員の好み　" + counts.join("、") + (points.length ? "。軽い端から" + positions.join("、") : ""),
+    key: points.length ? el("small.vtc-draw-target-key", "好み") : null,
+    marks: points.length ? el("span.vtc-draw-targets", points.map(value =>
+      el("span.vtc-draw-target", { style: { "--target": drawPosition(value) } }))) : null,
+  };
+}
 
 /** 横の目盛り（詰め方・穴あけ）の下に、三つの区間とそろえて並べる。 */
 export function syncWantRow(gauge, cs) {
@@ -30,15 +53,22 @@ export function syncWantRow(gauge, cs) {
   gauge.wants = wants;
   gauge.querySelector(".vtc-want-row")?.remove();
   gauge.querySelector(".vs-draw-key")?.remove();
+  gauge.querySelector(".vtc-draw-targets")?.remove();
+  gauge.querySelector(".vtc-draw-target-key")?.remove();
   gauge.removeAttribute("aria-description");
   if (!wants) return;
+  const { description, key, marks } = drawTargets(cs, wants);
+  gauge.setAttribute("aria-description", description);
+  if (marks) {
+    gauge.querySelector(".draw-gauge-label").append(key);
+    gauge.querySelector(".draw-gauge-track").append(marks);
+  }
   if (cs.practiceKind !== "versus") {
     gauge.append(el("span.vtc-want-row", wants.map(wantMarks)));
     return;
   }
   // VSは最大4人。水入れと同じ人の印に人数を添え、吸い感の3区間に揃える。
   const counts = wants.map(seats => seats.length);
-  gauge.setAttribute("aria-description", "審査員の好み　" + counts.map((n, i) => DRAW_LEVELS[i] + n + "人").join("、"));
   const now = el("b"), next = el("b");
   const cells = counts.map((n, i) => el("span.vtc-wants", [
     DRAW_LEVELS[i], el("i"), el("b", String(n)),

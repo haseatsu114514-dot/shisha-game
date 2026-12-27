@@ -19,7 +19,7 @@ import { rigModelName } from "./rig-model.js";
 import { waterReflections } from "./water-reflections.js";
 import { bottleLiquid, spillStream } from "./water-tilt.js";
 import { waterBottle, waterBottleFinish } from "./water-bottle.js";
-import { drawWantsOf, wantMarks } from "./draw-wants.js";
+import { drawTargets, drawWantsOf, wantMarks } from "./draw-wants.js";
 import { speech } from "./tutorial.js";
 
 const ART = imgFileUrl("ui/vertical-craft/");
@@ -117,8 +117,10 @@ export const waterView = {
     // 吸い感の目盛り。読み上げは絵の aria-label（吸い感　〇〇）が受け持つ
     const outTag = el("small.vtc-suction-out", { hidden: true });
     const wants = drawWantsOf(cs);
+    const targets = wants && drawTargets(cs, wants);
     const scale = el("div.vtc-suction", { "aria-hidden": "true", dataset: { test: "vt-water-suction", zone: "short", out: "" } }, [
       el("b.vtc-suction-title", { text: "吸い感" }),
+      targets?.key,
       el("div.vtc-suction-scale", [
         el("div.vtc-suction-bands", [
           ...SCALE_BANDS.map(([band, name], i) => el("div.vtc-suction-row", { dataset: { band } }, [
@@ -126,12 +128,14 @@ export const waterView = {
             wants && wantMarks(wants[2 - i]),
           ])),
           el("i.vtc-suction-now"),
+          targets?.marks,
         ]),
         outTag,
       ]),
     ]);
     let goal = null;
     const pic = el("div.vtc-water-pic", { dataset: { test: "vt-water-pic", zone: "low" }, role: "group", "aria-label": "ボトルの水量" }, [bottle, scale, spillStatus]);
+    if (targets) pic.setAttribute("aria-description", targets.description);
     const round = (cls, key, label, inner, lab) => el(`button.vtc-ok.${cls}`, { type: "button", "aria-label": label, dataset: { key, test: `vt-water-${key}` } }, [
       el("span.vtc-ok-t.vtc-tool-t", { html: inner }), el("small.vtc-lab", { text: lab }), el("small.vtc-long", { text: "長押し" }),
     ]);
@@ -360,7 +364,7 @@ export const waterView = {
       pic, ctrl,
       spots: { bottle, waterStart: [bottle, scale], suction: scale, band: [bottle, scale], hold: [drain, pour], ok },
       coach: bench => (direct ? direct.reading.coach : bench.querySelector(".water-coach")?.textContent) 
-        || (wants ? "人の印は、その吸い感が好きな審査員だ。狙って離せ" : "黄色い点線の間で、狙った吸い感になったら離せ"),
+        || (wants ? "三角が審査員の好みだ。近くで指を離せ" : "黄色い点線の間で、狙った吸い感になったら離せ"),
       thermo: () => null, // 試作の水入れは温度計を出さない（加熱前の帯は配合・詰め方で見る）
       sync(livePanel, bench) {
         const sourceChanged = panel !== livePanel || !liveStep?.isConnected;

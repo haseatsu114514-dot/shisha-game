@@ -824,7 +824,7 @@
 .vd-maker > strong { color: #ff85ad; font: italic 900 1em var(--font); }
 .vd-maker > strong[data-side="1"] { color: #ffdf70; }
 .sv-judges-sheet:has(.vd-maker) {
-  --row: clamp(31px, .15 * var(--space) - 39px, 57px);
+  --row: clamp(31px, .15 * var(--space) - 47px, 57px);
   --face: clamp(29px, .2 * var(--space) - 55px, 85px);
   @media (height <= 680px) {
     & > div > .vd-maker { height: 33px; }
@@ -989,7 +989,7 @@
 @media (max-height: 850px) {
   .sv-judges-sheet:has(.sv-balance-hint) {
     --face: clamp(30px, .2 * var(--space) - 85px, 80px);
-    --row: clamp(31px, .15 * var(--space) - 60px, 57px);
+    --row: clamp(31px, .15 * var(--space) - 73px, 51px);
   }
   .sv-judges-sheet:has(.sv-balance-hint) header { padding-block: 0; }
   .sv-balance-hint { margin-top: 0; line-height: 1.22; }
@@ -1013,6 +1013,7 @@
 .sv-judges-sheet[data-fit] {
   --face: 30px;
   --row: 31px;
+  & .sv-weight > * { height: 16px; font-size: 12px; line-height: 1.1; }
   & h2, & .sv-balance-hint h3 { padding-block: 0; }
   & .sv-balance-hint .sv-balance-splits div { padding-block: 1px; }
   & .sv-balance-splits strong { font-size: 1.1em; }

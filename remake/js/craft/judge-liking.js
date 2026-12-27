@@ -1,12 +1,11 @@
-// 審査員の好みの分。吸い感が好みどおりなら4点、味は入れた割合で好き度を平均して−4〜＋4点。
-// 出来（tasting.js）は誰が見ても同じ点なので、審査員ごとに評価が分かれるのはここだけ。
-// 同じ腕前で葉だけを替えた時の出来の差（第1〜3章で1〜3点、熱に強いミントを使う第4章で4〜6点）に埋もれない大きさにする。
-import { DRAW_LEVELS, JUDGE_TASTING } from "../core/judge-preferences.js";
-import { drawFeel } from "./draw-feel.js";
+// 好みの基準点。吸い感の区間が合えば位置に応じて2〜3点、味は入れた割合で好き度を平均して−3〜＋3点。
+// 出来（tasting.js）は誰が見ても同じ点。好みの重みは投票の評価にだけ掛け、講評には基準点を使う。
+import { DRAW_LEVELS, JUDGE_TASTING, drawCenter, drawMiss, judgeWeights } from "../core/judge-preferences.js";
+import { drawFeel, drawResistance } from "./draw-feel.js";
 import { tasteShares } from "./leaf-tastes.js";
 
-const DRAW_MATCH = 4;
-const LIKING = { 大好き: 4, 好き: 2, 苦手: -4 };
+const DRAW_MATCH = 3;
+const LIKING = { 大好き: 3, 好き: 1.5, 苦手: -3 };
 const NOTICED = 1; // 味の分がこれより小さい時は、審査員も話題にしない。
 
 // 相手の一台も、はじめと同じ好みで見る。葉は本人の持ち味（data/characters.json の得意なフレーバー）。課題の葉は全員同じなので数えない。
@@ -36,15 +35,29 @@ export function judgeLiking(judge, craft, contestant = "hajime") {
   const cup = contestant === "hajime" ? { draw: felt, mix } : RIVAL_CUPS[contestant];
   if (!likes || !cup) return { draw: 0, taste: 0 };
   const shares = mix ? tasteShares(cup.mix) : {};
+  // 位置を保存していない旧作は双方とも区間だけを見る。相手の持ち味は区間の中央。
+  let draw = 0;
+  if (felt && cup.draw === likes.draw) {
+    draw = DRAW_MATCH;
+    if (Number.isFinite(craft.waterResult.resistance)) {
+      draw -= drawMiss(judge, contestant === "hajime" ? drawResistance(craft) : drawCenter(cup.draw));
+    }
+  }
   return {
-    draw: felt && cup.draw === likes.draw ? DRAW_MATCH : 0,
+    draw,
     taste: Object.entries(shares).reduce((sum, [taste, share]) => sum + share * (LIKING[likes.taste[taste]] ?? 0), 0),
   };
 }
 
-/** 評価に足す点。 */
-export function likingPoints(judge, craft, contestant) {
+/** 技術点と同じ単位にそろえた加減点。票の大小も同点の判定幅も、元の技術点の尺度を保つ。 */
+export function weightedLiking(judge, craft, contestant) {
   const { draw, taste } = judgeLiking(judge, craft, contestant);
+  const w = judgeWeights(judge);
+  return { draw: draw * w.draw / w.tech, taste: taste * w.taste / w.tech };
+}
+
+export function likingPoints(judge, craft, contestant) {
+  const { draw, taste } = weightedLiking(judge, craft, contestant);
   return draw + taste;
 }
 

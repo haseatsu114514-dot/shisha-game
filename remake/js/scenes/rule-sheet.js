@@ -39,7 +39,7 @@ export function ruleSheetTree(chapter = state?.chapter || 1, { guestAnnounced = 
   if (judging && !legacyScore) {
     if (!craft || craft.tastingVersion === 1)
       judging[0] += "提供からは工程の出来が8割、一口の中身が2割。香り・味わい・煙・吸い心地・持ちを確かめる。味は十分に出ればよく、調整で熱を戻せば挽回できる。";
-    if (!legacyFourth(chapter, match)) judging[0] += "出来の見方は全員同じ。吸い感と味が好みに合う台ほど、その審査員の評価が上がり、苦手な味が多いほど下がる。";
+    if (!legacyFourth(chapter, match)) judging[0] += "技術・吸い感・味の比重は審査員ごとに違う。吸い感は同じ「軽い」でも目印に近いほど高評価。水量・詰め方・穴あけで合わせよう。味は好きな葉の割合が多いほど上がり、苦手な味で下がる。";
   }
   const hasDetails = judging && !legacyScore;
   const amount = format ? `全員${format.grams}g。1g単位で配合。` : "";
