@@ -88,18 +88,16 @@
 /* 高さの違う器の口を安全域に入れ、底は金の秤に接地したままにする。 */
 .vtc[data-step="mix"] .vtc-scale-vessel > .mix-vessel-art { zoom: calc(var(--scale-w) / 259px); }
 .vtc[data-step="mix"] .vtc-scale-vessel[data-bowl="hagal_80beat"] > .mix-vessel-art { zoom: calc(var(--scale-w) / 235px); }
-/* 口の上辺にも左上からの光を回し、秤のガラスには接地影を残す。 */
+/* シリコンの器は左上の縁取りと秤への接地影だけを残す。 */
 .vtc[data-step="mix"] .vtc-scale-vessel[data-bowl="silicone_bowl"] {
-  filter: brightness(1.58) drop-shadow(-1px -1px 1px #fff2dd) drop-shadow(1px 0 2px #dcbaff)
-          drop-shadow(0 -3px 6px #cb9affad) drop-shadow(0 4px 2px #080411d1);
+  filter: brightness(1.58) drop-shadow(-1px -1px 1px #fff2dd) drop-shadow(0 4px 2px #080411d1);
 }
 .vtc[data-step="mix"] .vtc-scale:has([data-bowl="silicone_bowl"])::before {
   content: "";
   position: absolute;
   pointer-events: none;
   inset: -6% 0 24%;
-  background: radial-gradient(ellipse at 50% 70%, #0007 8%, transparent 28%),
-              radial-gradient(ellipse at 48% 52%, #ffe6c8 12%, #b782e6bd 38%, transparent 70%);
+  background: radial-gradient(ellipse at 50% 70%, #0007 8%, transparent 28%);
 }
 .vtc[data-step="mix"] .vtc-scale-digits { top: 81%; height: 16.5%; font-size: max(12px, calc(.075 * var(--scale-w))); line-height: 1; }
 .vtc[data-step="mix"] > .vtc-thermo {
