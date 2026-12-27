@@ -422,6 +422,32 @@ const evenCup = chapter => ({
   holes: { score: 70 }, heat: { score: 70 }, stats: { craftQuality: 70 },
   careHistory: [{ score: 70 }, { score: 70 }],
 });
+// #5939 復元した前夜・講評から採点し、同じ一台を再計算しても準備は一度だけ。
+for (const [chapter, records, choice, expected] of [
+  [2, { _ch2_prep_rehearsal_result: "great" }, "review", 1],
+  [2, { _ch2_prep_rehearsal_result: "good" }, "talk", .5],
+  [2, { _ch2_prep_rehearsal_result: "drill" }, "sleep", 0],
+  [3, { _ch3_trial_ayatori: { result: "good" }, _ch3_trial_steve: { result: "rough" } }, "review", 1],
+  [3, { _ch3_trial_steve: { result: "good" } }, "sleep", .5],
+  [3, { _ch3_trial_ayatori: { result: "good" }, _ch3_trial_steve: { result: "good" } }, "review", 1],
+  [4, { _ch4_rehearsal: { result: "great" } }, "review", 3],
+  [4, { _ch4_rehearsal: { result: "good" }, _ch4_evening: { kind: "date", participants: ["rio"] } }, "review", 2],
+  [4, { _ch4_rehearsal: { result: "burnt" } }, "talk", 0],
+  [5, {}, "review", 0],
+]) {
+  const saved = newGame();
+  saved.chapter = chapter;
+  Object.assign(saved.flags, records, { _tournament_eve: { chapter, choice } });
+  localStorage.setItem("suien_remake_save", JSON.stringify(saved));
+  load();
+  const craft = evenCup(chapter);
+  for (let n = 0; n < 2; n++) {
+    assert.equal(finalize(craft).total, 70 + expected);
+    assert.equal(craft.bonusNotes.length, expected ? 1 : 0);
+    assert.equal(craft.preparationNote, craft.bonusNotes[0]);
+  }
+  assert.equal(finalize({ ...evenCup(chapter), mode: "practice" }).total, 70);
+}
 const prepared = newGame();
 prepared.rehearsal = "great";
 prepared.flags._last_night = "practice";

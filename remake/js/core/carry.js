@@ -198,6 +198,7 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_commute_window_sent", "person"],
   ["_ch2_day1", "progression"],
   ["_ch2_deliveries", "progression"],
+  ["_tournament_eve", "progression"], // 第2〜4章、直近の前夜の選択と大会直前の想起
   ["_ch2_eve_done", "progression"],
   ["_ch2_followup_done", "progression"],
   ["_ch2_kanzaki_rule_alone", "progression"], // 神崎の「炭替えは二人で」に一人で回すと返した（ch2_kumicho_greeting）。DAY6の炭替えで返す
@@ -208,6 +209,8 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_light_smoke_first", "progression"], // 同じく煙の量から見た
   ["_ch2_morning_departed", "progression"],
   ["_ch2_stay_local_since", "progression"],
+  ["_ch2_festival_help_offer", "progression"],
+  ["_ch2_festival_help_sorry", "progression"],
   ["_ch2_naru_hurt", "person"],
   ["_ch2_naru_listened", "person"],
   ["_ch2_naru_warm_customers", "person"],
@@ -216,7 +219,7 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_no_audience", "progression"],
   ["_ch2_notebook_pocket", "progression"], // DAY4の満席の手伝いで、ノートをポケットに差した（ch2_full_house_help）
   ["_ch2_notebook_shelf", "progression"], // 同じく棚に置いたまま手伝った
-  ["_ch2_prep_rehearsal_result", "progression"], // 第2章の最後の通しの講評（chapters/ch2-craft-prep.js）。大会の加点にはしない
+  ["_ch2_prep_rehearsal_result", "progression"], // 第2章の最後の通しの講評（chapters/ch2-craft-prep.js）
   ["_ch2_preparation_started", "progression"],
   ["_ch2_preview_seen", "progression"],
   ["_ch2_read_ch2_coal_together", "progression"],
@@ -287,6 +290,10 @@ export const FLAG_EXACT_RULES = [
   ["_ch3_free_night_guide", "ui"],
   ["_ch3_lime_contact_guide", "ui"],
   ["_ch3_japan_first_representative", "progression"],
+  ["_ch3_birthday_card_thanks", "progression"],
+  ["_ch3_birthday_card_birthday", "progression"],
+  ["_ch3_chalk_board_water", "progression"],
+  ["_ch3_chalk_board_coal", "progression"],
   ["_ch3_mukai_work_intro_read", "person"],
   ["_ch3_opening_read", "progression"],
   ["_ch3_outings", "progression"],
@@ -385,6 +392,10 @@ export const FLAG_EXACT_RULES = [
   ["_overseas_companion", "progression"],
   ["_ch4_strategy", "progression"],
   // 第4章の台本の選択で選んだ答え（#5225）。後日の場面で一言返すための章内の記録
+  ["_ch4_mashiro_chai_sugar", "progression"],
+  ["_ch4_mashiro_chai_cardamom", "progression"],
+  ["_ch4_festa_shop_again", "progression"],
+  ["_ch4_festa_shop_rest", "progression"],
   ["_ch4_chair_offer", "progression"], // 市場で旅装の男にも椅子を引いた → 大会前夜の路地裏
   ["_ch4_chair_sit", "progression"], // 同じく、引かれた椅子に座った
   ["_ch4_gold_coal", "progression"], // スークで金色の箱の炭を一個買った → 宿で割る・帰国後のスミさん

@@ -106,6 +106,13 @@
           "text": "わかるよ〜。お客さんの顔を見るのが、みんとのお仕事だもん♡"
         },
         {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_ch2_festival_help_offer",
+          "next_true": "help_offer_echo",
+          "next_false": "help_sorry_check"
+        },
+        {
           "speaker": "minto",
           "face": "normal",
           "text": "東京でも、しんどい日は休むんだよ。勝ってても、休んでいいの"
@@ -115,7 +122,41 @@
           "face": "normal",
           "text": "……はい。そうします"
         }
-      ]
+      ],
+      "branches": {
+        "help_offer_echo": [
+          {
+            "speaker": "minto",
+            "face": "smile",
+            "text": "ミント祭り、手伝うって言ってくれた時よりは、いい顔だけどね♡"
+          },
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "……今なら、黒板を持つだけじゃなくて、字も書けますよ"
+          }
+        ],
+        "help_sorry_check": [
+          {
+            "type": "condition",
+            "condition_type": "flag",
+            "flag": "_ch2_festival_help_sorry",
+            "next_true": "help_sorry_echo"
+          }
+        ],
+        "help_sorry_echo": [
+          {
+            "speaker": "minto",
+            "face": "normal",
+            "text": "ミント祭りの時も、手伝えなくてごめんって顔してたでしょ？"
+          },
+          {
+            "speaker": "minto",
+            "face": "smile",
+            "text": "黒板、持ってくれたじゃん。あれ、ひとりだと大変なんだよ〜"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch3_prep_rio",

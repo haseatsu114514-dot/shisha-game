@@ -2100,6 +2100,10 @@
             "speaker": "",
             "face": "",
             "text": "少し考えて、「いつもありがとうございます」とだけ書く。"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch3_birthday_card_thanks"
           }
         ],
         "card_birthday": [
@@ -2107,6 +2111,10 @@
             "speaker": "",
             "face": "",
             "text": "少し考えて、「お誕生日、おめでとうございます」とだけ書く。"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch3_birthday_card_birthday"
           }
         ]
       }
@@ -2207,6 +2215,10 @@
             "speaker": "",
             "face": "",
             "text": "少し考えて、「炭は、ゆっくりめ。座る時間は、長めにどうぞ」と書いた。"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch3_chalk_board_coal"
           }
         ],
         "board_water": [
@@ -2214,6 +2226,10 @@
             "speaker": "",
             "face": "",
             "text": "少し考えて、「お水は何杯でも。窓際の席、今日は明るいです」と書いた。"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch3_chalk_board_water"
           }
         ]
       }

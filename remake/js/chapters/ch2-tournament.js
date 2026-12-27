@@ -1,3 +1,4 @@
+import { recallTournamentEve } from "./tournament-eve.js";
 import { guardCompletionCardInput, trackCompletionTaps } from "./completion-card-input.js";
 import { createChapterCard } from "../core/chapter-card.js";
 import { ROOMS } from "./ch2-city-data.js";
@@ -404,6 +405,7 @@ async function drive(owner) {
       checkpoint("rules");
     } else if (p.stage === "rules") {
       if (!await read(owner, "rules")) return;
+      if (!await recallTournamentEve() || !live(owner)) return;
       checkpoint("ready");
     } else if (p.stage === "ready") { renderReady(owner); return; }
     else if (p.stage === "craft") {

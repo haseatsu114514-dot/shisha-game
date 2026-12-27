@@ -1023,7 +1023,8 @@ await suite('ch2-tournament',async check=>{
       scene.id === 'ch3_mukai_intro' ? [scene.id, 'ch3_delivery_offer', 'ch3_delivery_ayatori',
         'ch3_delivery_steve', 'ch3_delivery_volk', 'ch3_delivery_return']
         : scene.id === 'ch3_ayatori_mukai_visit' ? [scene.id, 'ch3_ayatori_mukai_served']
-        // 大会前夜の本編からは参拝へ強制移動しない。
+        // 大会前夜の本編からは参拝へ強制移動しない。最後に過ごし方を選ぶ（この検査は先頭の手順確認）。
+        : scene.id === 'ch3_tournament_eve' ? [scene.id, 'ch3_night_plan', 'ch3_night_review']
         : [scene.id]));
     for (const who of ['ayatori', 'steve', 'volk']) assert.equal(s.flags[`_ch3_delivery_${who}`], true);
     assert.equal(await page.getByText(/全国大会・優勝|第三章・完/).count(),0,'The introduction cannot award a national win');

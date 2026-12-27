@@ -773,6 +773,10 @@
             "speaker": "hajime",
             "face": "smile",
             "text": "うん。カルダモン、買って帰る"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch4_mashiro_chai_cardamom"
           }
         ],
         "chai_sugar": [
@@ -780,6 +784,10 @@
             "speaker": "hajime",
             "face": "smile",
             "text": "うん。ムカイさんの分は、砂糖多めで"
+          },
+          {
+            "type": "set_flag",
+            "flag": "_ch4_mashiro_chai_sugar"
           }
         ]
       }

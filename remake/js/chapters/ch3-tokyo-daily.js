@@ -1,3 +1,4 @@
+import { runTournamentEve } from "./tournament-eve.js";
 import { shareCatSouvenir } from "../daily/tetsuko-souvenirs.js";
 // 第3章の東京14日を、第1・2章と同じ日常ループ（daily/calendar.js の runDaily）で遊ぶ（VOL03・2026-11-02
 // オーナー「3も4も14日」）。日付・昼夜・体力・睡眠・天気・LIMEの受信箱・地図・育成（上限82）・寝る前の家シーシャは
@@ -404,10 +405,18 @@ function tokyoNightEvent(io) {
 async function readStoryNight(io) {
   const owner = state;
   for (let scene = dueNightScene(); scene; scene = dueNightScene()) {
-    if (!await readStory(io, scene) || state !== owner) return;
+    const eve = scene.id === "ch3_tournament_eve";
+    // 恋人との夜を確定した後でLOADしても、選択を終えるまで日程を進めない。
+    if (!eve || !state.flags._ch3_evening) {
+      if (!await readStory(io, scene) || state !== owner) return;
+      if (eve) {
+        await settleEvening(io);
+        if (state !== owner || !state.flags._ch3_evening) return;
+      }
+    }
+    if (eve && !await keepDailyHud(runTournamentEve)) return;
     if (!completeChapterThreeScene(state, scene.id)) return;
     save();
-    if (scene.id === "ch3_tournament_eve") await settleEvening(io);
   }
   await refreshOptional();
 }
@@ -519,7 +528,7 @@ async function withLesson(result, who, owner) {
 const outingById = id => chapterThreeOutingCandidates(state).find(outing => outing.id === id) || null;
 
 /** 東京の外出（#1655 の行き先）を一つ。代金・体力・回数・好感度・能力は読み終えた時だけ。 */
-async function goOuting(outing, staminaGuard, owner) {
+export async function goOuting(outing, staminaGuard, owner) {
   if (!outing) return unused;
   if (outing.stamina < 0 && !(await staminaGuard(outing.stamina))) return unused;
   const bg = outing.bg || visitBg[outing.place] || "bg_tokyo_station";
