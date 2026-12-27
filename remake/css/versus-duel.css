@@ -162,6 +162,38 @@
   clip-path: polygon(0 0,100% 50%,0 100%);
   background: currentColor;
 }
+/* 絵で席を切り替える時は、操作中の三角に対し、もう一方に往復矢印を置く。 */
+.vd-select button.vd-player[aria-pressed="false"] .vd-side::before {
+  content: "";
+  display: inline-block;
+  width: 1.25em;
+  height: 1em;
+  margin-right: .4em;
+  vertical-align: -.12em;
+  background: currentColor;
+  clip-path: polygon(0 20%,65% 20%,65% 0,100% 30%,65% 60%,65% 40%,0 40%,
+                     0 20%,0 70%,35% 40%,35% 60%,100% 60%,100% 80%,35% 80%,35% 100%,0 70%);
+}
+@container versus (height >= 660px) {
+  /* 顔の上に独立した切替帯。帽子と髪飾りのため、絵は帯の下から描く。 */
+  .vd-select button.vd-player { --seat-h: max(24px, var(--vd-caption) * 1.8); }
+  .vd-select button.vd-player .vd-side {
+    width: 100%;
+    height: var(--seat-h);
+    line-height: var(--seat-h);
+    padding: 0 12% 0 0;
+    clip-path: none;
+  }
+  .vd-select button.vd-player[data-side="1"] .vd-side { padding-inline: 12% 0; }
+  .vd-select button.vd-player[aria-pressed="false"] .vd-side {
+    background: #352e57;
+    box-shadow: inset 0 1px #a99ad1, inset 0 -3px #201937;
+  }
+  .vd-select button.vd-player .vd-art { inset-block-start: var(--seat-h); }
+  .vd-select button.vd-player .vd-art img { --head: min(72cqw,82cqh); --at-y: 50%; }
+  /* はじめだけ帽子を含めた紹介絵なので、他の立ち絵より頭頂に余白を取る。 */
+  .vd-select button.vd-player[data-char="hajime"] .vd-art img { --head: min(66cqw,69cqh); }
+}
 .vd-style {
   position: absolute;
   inset: auto 0 0;
@@ -219,7 +251,7 @@
   overflow: hidden;
   background: linear-gradient(110deg, #61558a 44%, #32284e 44%);
 }
-.vd-choice img { position: absolute; left: 0; bottom: 0; height: 100%; width: 48%; object-fit: contain; object-position: bottom; }
+.vd-choice img { position: absolute; left: 0; bottom: 6%; height: 90%; width: 48%; object-fit: contain; }
 .vd-choice b {
   position: absolute;
   right: 2px;
@@ -250,8 +282,8 @@
 /* 同じ選手を選んだ時も、それぞれの色でカーソルを残す。 */
 .vd-choice::before, .vd-choice::after {
   position: absolute;
-  top: 2px;
-  right: 2px;
+  top: 5px;
+  right: 5px;
   z-index: 1;
   color: var(--pink);
   background: var(--night);
@@ -260,7 +292,7 @@
 }
 .vd-choice:not([data-one=""])::before { content: attr(data-one); }
 .vd-choice:not([data-two=""])::after { content: attr(data-two); color: var(--gold); }
-.vd-choice:not([data-one=""]):not([data-two=""])::before { right: 2.15em; }
+.vd-choice:not([data-one=""]):not([data-two=""])::before { right: calc(5px + 2em); }
 @container versus (width < 370px) {
   .vd-style i span:first-child { display: none; }
   .vd-style > span { letter-spacing: -.04em; }
@@ -271,7 +303,7 @@
   .vd-select .vd-choice b { display: none; }
   .vd-select .vd-choice span { clip-path: none; }
   .vd-select .vd-choice img { width: 100%; height: 100%; object-fit: cover; top: 0; }
-  .vd-select .vd-choice::before,.vd-select .vd-choice::after { inset-block: auto 0; padding: 2px 3px; }
+  .vd-select .vd-choice::before,.vd-select .vd-choice::after { inset: auto 2px 0 auto; padding: 2px 3px; }
   .vd-select .vd-choice:not([data-one=""]):not([data-two=""])::before { left: 0; right: auto; }
 }
 .vd-name { position: relative; }
@@ -303,7 +335,7 @@
 }
 .vd-select .vd-name input:focus { background: #4e3173; outline: 2px solid var(--yellow); outline-offset: -2px; }
 .vd-select .vd-name::after { background: #dcc5ff; }
-.vd-select .vd-cpu:not([hidden]) + .vd-series { margin-top: calc(-1 * clamp(5px,1cqh,10px) + 2px); }
+.vd-select .vd-row { gap: 5px; }
 #versus .vd-level, #versus .vd-series button, #versus .vd-resume {
   flex: 1;
   min-height: var(--tap);
@@ -340,7 +372,7 @@
 }
 .vd-select .vd-shop b { font-size: max(17px,var(--vd-caption)); }
 .vd-select .vd-shop .vd-scene { mask-image: linear-gradient(95deg, #0002 15%, #0006 52%, black 86%); }
-.vd-select .vd-venue { gap: 3px; }
+.vd-select .vd-venue { gap: 6px; }
 #versus .vd-select .vd-shop { box-shadow: inset 0 0 0 1px #aa97de; }
 /* 招待コードを普通の名前欄と区別し、入力・解除を同じ行に保つ。 */
 .vd-online { padding: 0; flex-wrap: wrap; }
@@ -429,7 +461,7 @@
 .vd-splash > b img { width: min(18cqw,13cqh); filter: drop-shadow(.25em .22em var(--night)); }
 .vd-splash .vd-versus { rotate: -4deg; width: 110%; border-block: .9cqw solid var(--paper); box-shadow: 0 1.6cqw var(--night); }
 .vd-splash .vd-art { inset-inline: 0; inset-block-end: 22%; }
-.vd-splash .vd-art img { --head: min(81cqw, 80cqh); --at-y: 44%; --at-x: 51%; }
+.vd-splash .vd-art img { --head: min(76cqw, 77cqh); --at-y: 45%; --at-x: 51%; }
 .vd-splash .vd-tag { min-height: 23%; padding-inline: 14%; }
 .vd-splash .vd-tag b:not(.long) { font-size: max(15px,5cqw); }
 .vd-splash .vd-side { left: 16%; padding-inline: .65em; }
@@ -1098,6 +1130,7 @@ body:has(.vtc[data-step="dodge"]) .vd-stamp-sheet {
 body:has(.vtc[data-step="dodge"]) .vd-stamp-grid .vd-emote { height: min(11dvh, 90px); }
 .vd-stamp-sheet::backdrop { background: #12062487; }
 body:has(.sv-duel-result) .vd-stamp-sheet::backdrop { background: #100928e8; backdrop-filter: blur(5px); }
+body:has(.sv-duel-result) .vd-stamp-grid { column-gap: 10px; }
 .vd-stamp-sheet header { display: flex; align-items: center; gap: 9px; }
 .vd-stamp-sheet p { margin: 1em 0 .15em; text-align: center; font-size: 14px; }
 .vd-stamp-sheet strong { margin-right: auto; }

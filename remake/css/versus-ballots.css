@@ -401,8 +401,9 @@
 }
 [data-perfect] .sv-cuts > div:first-child img { --head: min(54cqw,49cqh); --at-x: 50%; --at-y: 31%; }
 [data-perfect] .sv-cuts > div:first-child .sv-cheer { --head: min(46cqw, 36cqh); --at-y: 34%; }
-[data-perfect] .sv-call strong { font-size: min(21cqw,12.6cqh); letter-spacing: 0; padding-right: 0; white-space: nowrap; }
+[data-perfect] .sv-call strong { font-size: min(20cqw,12cqh); letter-spacing: .035em; padding-right: 0; white-space: nowrap; }
 [data-perfect] .sv-call strong b { display: inline-block; }
+[data-perfect] .sv-vote-total { margin-top: min(8cqw, 4.6cqh); }
 .sv-confetti { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .sv-verdict[data-perfect]::before { animation: sv-rays 40s linear infinite; }

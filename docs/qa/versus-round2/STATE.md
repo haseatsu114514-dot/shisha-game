@@ -15,3 +15,25 @@
 
 - 先に制作の文字と斜め帯を修正、共通外周・選択・投票・勝敗を調整。R0と同じ経路で390×844を全58枚撮影。17組と工程帯2時点を保存。表示文字1,606件に寸法違反なし。
 - 絵を広げたタイトルの歯車、結果の手とスチル、蒸らしの内訳の空きを次に調べる。R1とR0の条件を揃えるため、作業台の配合・決勝までの人数・判定は引き続き同じものを使用。
+
+## R2
+
+- R1の修正・採点を35fb0930で保存。タイトルの絵と下端、選手と席の操作、蒸らしの集計、判定と得点の間隔、勝者の手、半分先生の内訳が再調整の対象。R2の撮影はR0と同じ条件。小画面確認は別に実施する。
+- 設定は起動時X用。攻略で開始した時は既存の自動全画面化で縦長に切り替わる。選手選択・作業台・開票・結果はX用のままでも撮る。全群とも撮影範囲は画面全体の390×844。
+
+## R2 確認結果
+
+- 390×844の58枚と補足8枚。追加の通常勝利は同じ配合で62点、2対1。通常宣言は260/1110ms、勝利報酬は180/740/1480ms。判定は8群の最低でA〜Gが各9/10。並置と減点、変更前後9組は [SCORE.md](SCORE.md) からたどれる。原図、引用元と観察は [REF.md](REF.md)。小画面用を除く採点写真で表示テキスト候補1,770件、寸法違反0。ゲーム内で参照する図版を追加したのは専用の外周SVGだけ。
+- 320×568、動き軽減も確認。X用とフルの切替、みんと選択、審査員データの開閉、あげは選択と3本勝負、選手データの開閉とタイトルへの復帰。主要操作は画面内。スマートフォン実機・実回線の対人戦は含まない。
+- 既存テストの変更なし。水煙VS専用の表示・見出しと個別の検品記録だけを変更。CPUの反応が髪にかかる場合、棚の長い銘柄の折返し、記念カード下端の密度は減点として残した。
+
+### ローカル検証（全通過）
+
+|範囲|実行内容|
+|---|---|
+|対戦と制作|node remake/test/versus_duel.mjs、node --test tools/versus-room/rooms.test.mjs（10件）、node --experimental-vm-modules --test remake/test/steam_lifetime.mjs（31件）、node remake/test/battle_trial.mjs|
+|390×844 ブラウザ|remake/test/browser/look_vertical.mjs を CASE_FILTER で個別実行。versus-title-battle-mode はタイトル・招待・復帰・2モードの配置、versus-mix-hold-keeps-next-leaf は長押し解除時の銘柄維持。Chromiumのタッチ、DPR2、8123の開発用配信。|
+|文字・表記|remake/test の typography_css、css_wrap_guard、natural_wrap、tools の check_legacy_terms.py と check_typo_regressions.py|
+|ビルド・配信|変更JS4本の node --check、remake/tools/build_js_bundle.mjs --check、build_css_bundles.py --check、remake/test の slim_deploy と stamp_deploy、git diff --check|
+
+次は #6300 のブランチに対する第2回のReady PR。作成後のチェック状況はPRの現HEADを参照。マージは行わない。

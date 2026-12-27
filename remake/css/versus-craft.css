@@ -88,9 +88,10 @@
 /* 高さの違う器の口を安全域に入れ、底は金の秤に接地したままにする。 */
 .vtc[data-step="mix"] .vtc-scale-vessel > .mix-vessel-art { zoom: calc(var(--scale-w) / 259px); }
 .vtc[data-step="mix"] .vtc-scale-vessel[data-bowl="hagal_80beat"] > .mix-vessel-art { zoom: calc(var(--scale-w) / 235px); }
-/* 黒い器が秤のガラスに沈まないよう、左の反射に合わせて縁と接地影を残す。 */
+/* 口の上辺にも左上からの光を回し、秤のガラスには接地影を残す。 */
 .vtc[data-step="mix"] .vtc-scale-vessel[data-bowl="silicone_bowl"] {
-  filter: brightness(1.58) drop-shadow(-1px 0 1px #fff2dd) drop-shadow(1px 0 2px #dcbaff) drop-shadow(0 4px 2px #080411d1);
+  filter: brightness(1.58) drop-shadow(-1px -1px 1px #fff2dd) drop-shadow(1px 0 2px #dcbaff)
+          drop-shadow(0 -3px 6px #cb9affad) drop-shadow(0 4px 2px #080411d1);
 }
 .vtc[data-step="mix"] .vtc-scale:has([data-bowl="silicone_bowl"])::before {
   content: "";
@@ -585,7 +586,8 @@
 .versus .vtc[data-step="pack"] .vtc-pack-pic > .vtc-pack-vessel {
   top: 50%;
   transform: translate(-50%, -50%);
-  filter: brightness(1.32) drop-shadow(-1px 0 1px #fff3d9) drop-shadow(0 5px 3px #0d051a88);
+  filter: brightness(1.32) drop-shadow(-1px -1px 1px #fff3d9) drop-shadow(0 -3px 6px #cb9affad)
+          drop-shadow(0 5px 3px #0d051a88);
 }
 .vtc[data-step="pack"] .vtc-pack-vessel > .pack-vessel-art {
   zoom: min(calc(var(--u) / 7.25px), calc(var(--vs-art-room) / 224px));
@@ -1059,16 +1061,22 @@
   inset: calc(-.37 * var(--u)) 0;
 }
 
-/* 終了時は2つの時計を外し、心境と被弾数を残す。使い終わった操作盤の位置で内訳を読む。 */
+/* 終了時だけ操作盤を点数と内訳に置き換え、結果の高さを引いた場所に顔と心境を残す。 */
 .vtc[data-step="dodge"][data-verdict] :is(.sv-dodge-time, .sv-steam-clock, .vtc-body) { display: none; }
+.vtc[data-step="dodge"][data-verdict] > .vtc-pic {
+  height: calc(100% - var(--result-h, var(--dodge-end)) + var(--u));
+}
 .vtc[data-step="dodge"][data-verdict] .vtc-dodge-status { grid-template-columns: 60% 40%; }
 .vtc[data-step="dodge"][data-verdict] .sv-dodge-face::before { background-size: 102% auto, 4px 4px, 100% 100%; }
-.vtc[data-step="dodge"][data-verdict] .vtc-dodge-arena .dodge { opacity: .76; }
+.vtc[data-step="dodge"][data-verdict] .vtc-dodge-arena {
+  --dial-size: min(74cqw, 76cqh);
+}
+.vtc[data-step="dodge"][data-verdict] .vtc-dodge-arena .dodge { opacity: .94; }
 .vtc[data-step="dodge"][data-verdict] .vtc-dodge-arena .dodge::before { display: none; }
 .vtc[data-step="dodge"][data-verdict] .dodge-world-layers { --focus-y: 52%; }
-.vtc[data-step="dodge"][data-verdict] .dodge-hajime-bg { opacity: .75; }
+.vtc[data-step="dodge"][data-verdict] .dodge-hajime-bg { opacity: 1; }
 .vtc[data-step="dodge"][data-verdict] .vtc-dodge-outcome {
-  top: 84%;
+  top: 79%;
   height: auto;
   aspect-ratio: auto;
   max-width: none;
@@ -1079,12 +1087,16 @@
   text-indent: .02em;
 }
 .vtc[data-step="dodge"] .vtc-result[data-report="steam"] {
-  bottom: calc(var(--low) + var(--safe-b) + 1.8 * var(--u));
+  inset: auto 0 0;
+  & .vtc-result-card {
+    height: auto;
+    grid-template-rows: none;
+    gap: calc(.8 * var(--u));
+    padding: var(--u) calc(2 * var(--u)) calc(var(--low) + var(--safe-b));
+  }
+  & .vtc-result-next { margin-top: var(--u); }
 }
-.vtc[data-step="dodge"] .vtc-result[data-report="steam"] .vtc-result-score-value { font-size: clamp(41px, calc(8 * var(--u)), 88px); }
-.vtc[data-step="dodge"] .vtc-result[data-report="steam"] .vtc-result-card { gap: calc(1.5 * var(--u)); }
 .vtc[data-step="dodge"] .vtc-result[data-report="steam"] .vtc-result-stats {
-  grid-row: 2;
   padding-block: max(9px, calc(1.6 * var(--u)));
   border-block: 1px solid #5f427b;
   background: #241630;

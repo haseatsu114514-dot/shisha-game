@@ -38,7 +38,6 @@ html, body { overscroll-behavior: none; }
 }
 /* Xの操作領域は390×690のまま。紙面の外にも煙と店の照明をつなぐ。 */
 .versus {
-  --sv-print: radial-gradient(#fff1 1px, transparent 1.3px) 0 0 / 5px 5px;
   --sv-surround:
     linear-gradient(90deg, #130c30a6, transparent 35% 65%, #130c30a6),
     url("../img/ui/versus/rim.svg") center top / var(--sv-width) var(--sv-offset) no-repeat,
@@ -1224,9 +1223,10 @@ html, body { overscroll-behavior: none; }
   transform: translateX(-50%);
 }
 .sv-result .sv-winner .sv-cheer {
-  --head: min(41cqw, 60cqh);
-  --at-x: 39%;
-  --at-y: 43%;
+  /* 右手の下にスチルの操作面を空ける。 */
+  --head: min(35cqw, 46cqh);
+  --at-x: 41%;
+  --at-y: 34%;
 }
 .sv-shop {
   position: absolute;

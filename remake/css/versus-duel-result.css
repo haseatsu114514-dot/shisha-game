@@ -425,7 +425,7 @@
 #versus .sv-duel-result .sv-go { box-shadow: var(--sv-gilt); border: 0; }
 #versus .sv-duel-result footer .sv-back { letter-spacing: .02em; }
 #versus .sv-duel-result > .sv-go { grid-row: 3 / 5; align-self: center; height: 60%; }
-.sv-dr-views { display: flex; gap: 3px; }
+.sv-dr-views { display: flex; gap: clamp(3px,1.6cqw,8px); }
 #versus .sv-dr-views button {
   flex: 1;
   display: flex;
@@ -645,21 +645,59 @@
   clip-path: polygon(4% 0, 96% 0, 100% 50%, 96% 100%, 4% 100%, 0 50%);
 }
 
-/* 小さな内訳札でも半分先生の投票行全体を押せる。 */
+/* 半分先生の投票行全体が入口。通常の注記と見分けられるよう、内訳に下縁と矢印を置く。 */
 .sv-dr-votes .is-scored { position: relative; }
-.sv-dr-votes .is-scored:has(.sv-dr-details) img { height: calc(100% - 1.8em); align-self: start; }
+.sv-dr-votes .is-scored:has(.sv-dr-details) {
+  --detail-h: clamp(20px,4cqh,30px);
+  box-shadow: inset 0 0 0 2px #b29adf;
+}
+.sv-dr-votes .is-scored:has(.sv-dr-details) img { height: calc(100% - var(--detail-h) - 6px); align-self: start; }
 #versus .sv-dr-details {
   grid-area: 1 / 2 / -1;
   place-self: end center;
-  margin-bottom: .3em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .23em;
+  min-width: 100%;
+  min-height: var(--detail-h);
+  margin-bottom: 4px;
   white-space: nowrap;
   padding: 0 .25em;
-  background: #572696;
+  background: #6545a4;
+  box-shadow: inset 0 -3px #351666;
   color: white;
   border-radius: 3px;
 }
+.sv-dr-details::before {
+  content: "";
+  order: 1;
+  width: .48em;
+  height: .78em;
+  background: currentColor;
+  clip-path: polygon(0 0,100% 50%,0 100%);
+}
 .sv-dr-details::after { content: ""; position: absolute; inset: 0; }
 .sv-dr-votes .is-scored:has(.sv-dr-details:focus-visible) { outline: 3px solid #6436cc; outline-offset: -3px; }
+/* 同じ配点説明を選手選択でも使う。開票後だけ例を抑え、最下段の実得点を強くする。 */
+.sv-judges-sheet:has(.sv-dr-breakdown) {
+  background: #21173a;
+  & .sv-balance-hint { background: #342454; }
+  & .sv-balance-hint h3 { background: #4b3570; }
+  & .sv-balance-splits div { background: #eae4f5; }
+  & .sv-balance-splits strong { font-size: 1.1em; }
+  & .sv-balance-penalty { background: #55243e; }
+  & .sv-balance-hint b { color: #fff2c1; }
+  & .sv-dr-rounding { color: #e1daf4; }
+}
+@media (height >= 760px) {
+  .sv-judges-sheet:has(.sv-dr-breakdown):not([data-fit]) {
+    & .sv-balance-hint { margin-block: 8px 5px; }
+    & .sv-balance-extra { padding-block: 5px; line-height: 1.5; letter-spacing: 0; }
+    & .sv-dr-breakdown tbody th { font-size: 14px; }
+    & .sv-dr-breakdown tbody td { height: 48px; }
+  }
+}
 .sv-judges-sheet .sv-dr-breakdown {
   font: 900 clamp(14px,4vw,17px)/1.35 var(--font);
   padding: 8px;
@@ -670,8 +708,11 @@
   & thead tr > :first-child { background: #ff88ad; color: var(--ink); }
   & thead tr > :last-child { background: var(--gold); color: var(--ink); }
   & tbody td { border-bottom: 1px solid #cdb8e6; }
-  & tfoot td { font-size: 1.4em; font-style: italic; }
-  & tfoot th { background: var(--ink); color: var(--gold); }
+  & tfoot tr > * { border-top: 4px solid #21173a; }
+  & tfoot td { font-size: 1.6em; font-style: italic; }
+  & tfoot td:first-child { background: #ff88ad; color: var(--ink); }
+  & tfoot td:last-child { background: #ffdb5d; color: var(--ink); }
+  & tfoot th:nth-child(2) { background: #37205b; }
 }
 /* 好み表の行高を引き継ぐと、内訳の6行が閉じるボタンを押し出す。 */
 .sv-judges-sheet[data-fit] .sv-dr-breakdown {
