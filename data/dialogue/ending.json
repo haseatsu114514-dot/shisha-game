@@ -1517,6 +1517,11 @@
         {
           "speaker": "",
           "face": "",
+          "text": "手のひらの鍵束が、思ったより重かった。"
+        },
+        {
+          "speaker": "",
+          "face": "",
           "text": "買い物メモの裏に、店の名前を書いた。『tonari』。今度は、最後まで書けた。"
         },
         {
@@ -1528,11 +1533,6 @@
           "speaker": "",
           "face": "",
           "text": "入口の灯りを、一つ点けた。"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "手のひらの鍵束が、思ったより重かった。"
         },
         {
           "type": "sfx",
@@ -1756,22 +1756,12 @@
         {
           "speaker": "adam",
           "face": "normal",
-          "text": "俺の全財産をはたいた。残りは銀行から借りた。会社の借金は、1105億円だ"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "……千百五億！？"
+          "text": "俺の全財産と、会社が銀行から借りた1105億円だ"
         },
         {
           "speaker": "adam",
           "face": "normal",
           "text": "いい、りんご。縁起のいい数字だろう"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "（借金で、縁起をかつがないでほしい）"
         },
         {
           "speaker": "hajime",
