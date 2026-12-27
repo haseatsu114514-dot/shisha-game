@@ -468,7 +468,11 @@ function showMenu(initial, { saveOk, saveRule, seen = {}, stillCurrent }) {
           const body = details();
           // 各機材の使いどころも、対応サイズ等と一緒に必要な時だけ開く。
           [...body.firstElementChild.children].forEach((section, i) => {
-            if (estimates[i].item.family) section.append(el("p", { text: estimates[i].note }));
+            const { item, note } = estimates[i];
+            if (sheet && (item.id === "silicone_bowl" || item.id === "amaburst_hms")) {
+              section.firstElementChild.after(el("p", { text: item.id === "silicone_bowl" ? "〈月白〉はシリコンボウルと同じ器" : "〈星火〉はアマバーストと同じ機材" }));
+            }
+            if (item.family) section.append(el("p", { text: note }));
           });
           return [body];
         };
@@ -479,8 +483,6 @@ function showMenu(initial, { saveOk, saveRule, seen = {}, stillCurrent }) {
           ]),
           el("p.dm-compare-key", { text: `晴れ・葉${bowlCapacity(cs, 12)}g・炭3個・8分　▲▼ 装備中比` }),
           el("p.dm-compare-key", { text: "交換は「選択に戻る」→「装備」" }),
-          sheet && candidates.some(item => item.id === "silicone_bowl" || item.id === "amaburst_hms")
-            ? el("p.dm-compare-key", { text: type === "bowl" ? "〈月白〉はシリコンボウルと同じ器" : "〈星火〉はアマバーストと同じ機材" }) : null,
           el("ul.dm-compare-rows", rows),
           menuDetails("details.dm-compare-details",
             el("summary.dm-btn", { text: "機材ごとの詳細", dataset: { test: "menu-compare-details" } }),
