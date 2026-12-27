@@ -689,7 +689,7 @@ await suite("growth-levelup", async (runCheck) => {
       memory.rememberGrowthMix(memoCore.state,{lemon:9,lime:3});
       memoCore.state.flavors=["lemon","lime"];memoCore.state.flavorStock={lemon:100,lime:100};
       window.memoSession=await import("./js/craft/session.js");memoSession.craftTest.auto=null;
-      window.memoCs=memoSession.newSession("rehearsal");memoCs.staffPractice=true;memoSession.openBench(memoCs);
+      window.memoCs=memoSession.newSession("rehearsal");memoSession.openBench(memoCs);
       window.memoMix=(await import("./js/craft/steps.js")).stepMix(memoCs);
     });
     await page.locator(".mix-recall summary").click();await page.locator(t("mix-recall-last")).click();
@@ -812,7 +812,7 @@ await suite("growth-levelup", async (runCheck) => {
       core.state.flavors=["double_apple","mint"];core.state.flavorStock={double_apple:100,mint:100};
       const raw=JSON.stringify(core.state.stats);
       const mix=()=>stats.paidAction(async()=>{
-        stats.addStamina(-4);const cs=craft.newSession("rehearsal");cs.staffPractice=true;
+        stats.addStamina(-4);const cs=craft.newSession("rehearsal");
         craft.openBench(cs);await steps.stepMix(cs);return cs.mixInfo.recipe?.id;
       });
       const first=await mix(),xp=core.state.growth.xp;

@@ -1461,7 +1461,6 @@
         "node remake/test/practice_shop_only_783.mjs",
         "node --experimental-vm-modules remake/test/reel_hints.mjs",
         "node remake/test/ch2_ageha_story.mjs",
-        "node --experimental-vm-modules remake/test/ch2_strawberry_trial.mjs",
         "node remake/test/ch1_adam_taste_carryover.mjs",
         "node remake/test/lover_dates.mjs",
         "node --experimental-vm-modules remake/test/ch1_practice_resume_836.mjs",

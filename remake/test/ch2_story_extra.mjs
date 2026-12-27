@@ -34,11 +34,11 @@ const night = day => CH2_NIGHTS.find(entry => entry.day === day);
   for (const day of [2, 3, 4, 5, 9, 10, 11, 12, 13]) assert.equal(due(day, { _ch2_taste_distant: true }), null, `DAY${day}`);
   assert.equal(chapterTwoDaySceneDue({ chapter: 3, slot: 0, flags: { _ch2_taste_distant: true } }, 6, dialogues), null, "chapter 2 only");
   assert.equal(chapterTwoDaySceneDue(save(6, { _ch2_taste_distant: true }), 6, {}), null, "not without the script");
-  // 夜の本編: 吸い方講座は試煙会の後・苺の前。読み終えた保存には足さない
+  // 夜の本編: 吸い方講座は試煙会の後。読み終えた保存には足さない
   const ids = day => night(day).steps.map(step => step.id);
   // C（盛りすぎた写真）は 2026-11-15 オーナー指示で外した（SPC29）
   assert.deepEqual(ids(3).slice(0, 2), ["ch2_naru_warm", "remake_ch2_ageha_scout"]);
-  assert.deepEqual(ids(9).slice(-3), ["remake_ch2_ageha_tasting", "ch2_ageha_lesson", "ch2_strawberry_sample"]);
+  assert.deepEqual(ids(9).slice(-2), ["remake_ch2_ageha_tasting", "ch2_ageha_lesson"]);
   const step = (day, id) => night(day).steps.find(entry => entry.id === id);
   assert(step(9, "ch2_ageha_lesson").when({ flags: {} }));
   assert(!step(9, "ch2_ageha_lesson").when({ flags: { _ch2_read_ch2_strawberry_sample: true } }));

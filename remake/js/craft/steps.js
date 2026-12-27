@@ -1,7 +1,7 @@
 import { equipmentFamilyName, matchingEquipmentStyle } from "./equipment-style.js";
 import { updateDrawGauge } from "./draw-gauge.js";
 import { drawLabel, drawResistance, lightDrawLesson } from "./draw-feel.js";
-import { staffFlavors, staffStock, spendPracticeMix, masteryLabel, mixMasteryProfile } from "../core/flavor-mastery.js";
+import { masteryLabel, mixMasteryProfile } from "../core/flavor-mastery.js";
 // 選ぶ工程: 機材・配合・詰め・炭の配置・蒸らし時間。
 import { el, sleep, clamp } from "../core/util.js";
 import { DB } from "../core/data.js";
@@ -61,8 +61,10 @@ function chapterFourRegulation(cs) {
   return id ? { flavor: id, supply: id, min: 0, free: true, label: `自由課題（最高の一台）。持ち込み申請した「${name}」は使い放題` }
     : { flavor: null, supply: null, min: 0, free: true, label: "自由課題（最高の一台）" };
 }
-// DAY7の固定練習は仕入れた葉を試す。大会・前日リハーサルの課題は維持する。
-export const regulationFor = (cs) => cs.staffPractice || (cs.mode === "rehearsal" && cs.practiceKind === "midcheck") ? null : state.chapter === 1 && cs.mode === "tournament" && state.flags._legacy_mint_tournament
+// 基礎・中間の確認には大会の課題を出さない。本番と通しのリハーサルは課題を維持する。
+export const regulationFor = (cs) => cs.mode === "rehearsal" && (cs.practiceKind === "midcheck" || (state.chapter === 2 && cs.practiceKind === "early"))
+  ? null
+  : state.chapter === 1 && cs.mode === "tournament" && state.flags._legacy_mint_tournament
   ? { flavor: "mint", supply: "mint", min: 2, label: "再開中の旧大会：ミント2g以上" }
   : state.chapter === 4 && (cs.mode === "tournament" || cs.mode === "rehearsal") ? chapterFourRegulation(cs)
   : (cs.mode === "tournament" || cs.mode === "rehearsal" ? REGULATION[state.chapter] : null);
@@ -358,10 +360,9 @@ export function mixFlavorIds(cs) {
   if (!consumes) ids = [...new Set(["lemon", "mint", "double_apple", state.flags._prep_flavor,
     ...(cs.mode === "rehearsal" ? ids : [])])].filter(id => DB.flavorById[id]);
   if (supplyId && !ids.includes(supplyId)) ids.unshift(supplyId);
-  if (cs.staffPractice) ids = [...new Set([...staffFlavors(state), ...ownedFlavorIds()])].filter(id => DB.flavorById[id]);
   if (cs.mode === "tutorial") ids = ["double_apple", "mint"];
   if (cs.orderFlavorIds) ids = cs.orderFlavorIds.filter(id => DB.flavorById[id]);
-  // 支給・注文指定・まかないの経路でも、大会使用不可の葉を再混入させない。
+  // 支給・注文指定の経路でも、大会使用不可の葉を再混入させない。
   if (consumes) ids = ids.filter(id => isTournamentFlavorLegal(id));
   return ids;
 }
@@ -398,9 +399,9 @@ export async function stepMix(cs, signal) {
   const supplyId = reg?.supply || null;
   const supplied = (id) => !!reg && id === supplyId;
   const ids = mixFlavorIds(cs);
-  const limit = (id) => cs.staffPractice ? staffStock(state, id) + flavorStock(id) : (consumes && !supplied(id) ? Math.floor(flavorStock(id)) : Infinity);
-  // 第1章で買った葉を、次章以降の規定量まで自動で詰めない。
-  const practiceFlavor = cs.mode === "rehearsal" && !cs.staffPractice && (!format || cs.chapter === 1)
+  const limit = (id) => consumes && !supplied(id) ? Math.floor(flavorStock(id)) : Infinity;
+  // 第1章で買った葉を、第2章の基礎・中間や次章以降の規定量まで自動で詰めない。
+  const practiceFlavor = cs.mode === "rehearsal" && (!format || cs.chapter === 1) && !(cs.chapter === 2 && !reg)
     ? state.flags._prep_flavor : null;
   // DAY7は買い出しで案内したミントを合わせる。前日リハーサルでは課題の葉を確保する。
   const sideFlavor = cs.practiceKind === "midcheck" || practiceFlavor === "lemon" ? "mint" : "lemon";
@@ -462,8 +463,7 @@ export async function stepMix(cs, signal) {
         el("p.flavor-info-mastery", { text: masteryLabel(state, id, DB.flavorById), dataset: { test: "flavor-info-mastery" } })]),
       options: [{ label: "配合に戻る", primary: true, test: "flavor-info-close" }],
     }), `${name}の特徴を見る`);
-    const stock = cs.staffPractice ? `まかない ${staffStock(state, id)}g ／ 私物 ${flavorStock(id)}g（まかない優先）`
-      : supplied(id) ? (reg.free ? "持ち込み申請" : "課題（支給）") : consumes ? `残り${flavorStock(id)}g` : "";
+    const stock = supplied(id) ? (reg.free ? "持ち込み申請" : "課題（支給）") : consumes ? `残り${flavorStock(id)}g` : "";
     return { id, info, stock, limit: limit(id),
       minus: control(`mix-minus-${id}`, "−", () => change(-1), `${name}を1g減らす`),
       plus: control(`mix-plus-${id}`, "＋", () => change(1), `${name}を1g足す`) };
@@ -532,28 +532,9 @@ export async function stepMix(cs, signal) {
   display?.dock();
   if (!await explainStepOnce(cs, "mix", "mix", { hasRegulation: !!reg })) return;
   const confirmedMix = await waitForChoice(signal, resolve => {
-    model.confirm = async () => {
+    model.confirm = () => {
       if (model.disabled || model.done) return;
       const mix = Object.fromEntries(Object.entries(cs.mix).filter(([, g]) => g > 0));
-      if (state === owner && cs.staffPractice) {
-        cs.practiceSpent = spendPracticeMix(state, mix);
-        if (!cs.practiceSpent) {
-          const availableGrams = id => Math.floor(limit(id));
-          if (ids.reduce((grams, id) => grams + availableGrams(id), 0) < minimum) {
-            model.disabled = true;
-            if (display) display.okBtn.disabled = true;
-            await modal({ title: "練習用の葉が足りません", body: "一台分の葉がなくなったため、練習を中止します。",
-              options: [{ label: "練習を終える", primary: true }] });
-            model.done = true;
-            resolve(null);
-            return;
-          }
-          toast("練習用の葉が足りません。残りの葉に合わせて配合を選び直してください", { kind: "warn" });
-          cs.mix = fitMixToStock(mix, ids, availableGrams, cap);
-          redraw();
-          return;
-        }
-      }
       model.done = true;
       SE.select();
       resolve(mix);
@@ -573,7 +554,7 @@ export async function stepMix(cs, signal) {
       if (reg?.flavor === "lemon") cs.mix = { lemon: 3, double_apple: minimum - 3 };
       if (reg?.flavor === "chocolate") cs.mix = { chocolate: 4, double_apple: minimum - 4 };
       if (reg?.free && reg.flavor) cs.mix = { [reg.flavor]: minimum }; // 第4章: 方針の葉だけの一台（持ち込み申請分で足りる）
-      if (cs.staffPractice || consumes || format) cs.mix = fitMixToStock(cs.mix, ids, limit, cap, minimum);
+      if (consumes || format) cs.mix = fitMixToStock(cs.mix, ids, limit, cap, minimum);
       if (cs.orderFlavorIds) cs.mix = fitMixToStock({ lemon: minimum - 3, mint: 3 }, ids, limit, cap, minimum);
       redraw();
       setTimeout(model.confirm, 60);
@@ -744,7 +725,6 @@ function mountMix(cs, panel, model, { reg, supplied, consumes, ids }) {
           : consumes ? el("small.fr-stock", { text: `残り${flavorStock(id)}g${stockTag}` })
           : el("small", { text: tags }),
         el("small.fr-mastery", { text: masteryLabel(state, id, DB.flavorById) }),
-        cs.staffPractice ? el("small.fr-stock.fr-stock-staff", [`まかない ${staffStock(state, id)}g ／ 私物 ${flavorStock(id)}g`, el("span.fr-reg-supply", { text: "（まかない優先）" })]) : null,
         ratio,
       ]),
       holdRepeat(el("button.fr-btn", { text: "−", "aria-label": `${f?.short_name || f?.name || id}を1g減らす`, dataset: { test: `mix-minus-${id}` }, onclick: source.minus.run }), source.minus.run),

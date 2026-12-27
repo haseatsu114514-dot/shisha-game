@@ -2,7 +2,7 @@
 import { DB } from "../core/data.js";
 // 台本の読み込みは core/chapter-data.js（#2035）。この章の読み込みでも使う。
 import { readDialogues } from "../core/chapter-data.js";
-import { CH2_NIGHTS, CH2_DAY_SCENES, AGEHA_VISITS, AGEHA_BADDAY, STRAWBERRY_TRIAL_IDS } from "./ch2-story-data.js";
+import { CH2_NIGHTS, CH2_DAY_SCENES, AGEHA_VISITS, AGEHA_BADDAY } from "./ch2-story-data.js";
 import { CH2_VISIT_STORIES } from "../core/affinity-stages.js";
 
 export const MAP = {
@@ -109,7 +109,6 @@ export async function loadPreparationDialogues(loaded) {
   const agehaVisits = [...(AGEHA_VISITS || []), AGEHA_BADDAY?.id, "ch2_ageha_bond_question", "ch2_ageha_bond_finale",
     ...["b", "c", "d", "g", "h", "i"].map(suffix => `remake_ch2_ageha_repeat_${suffix}`)].filter(Boolean); // g〜i は #3097
   if (agehaVisits.length) (files.ch2_ageha_story ||= []).push(...agehaVisits);
-  if (STRAWBERRY_TRIAL_IDS.length) (files.ch2_main ||= []).push(...STRAWBERRY_TRIAL_IDS); // まかないの苺の試作（#1650）
   // 地元の施設の第2章の寄り道（daily/spot-encounters.js）と凛想の会話（daily/spots.js の CHAPTER_TALKS）（VOL13）
   files.ch2_home = [...CH2_HOME_IDS, ...CH2_RAIN_IDS];
   // 行き帰りの電車の小品（#3097 PR-B）

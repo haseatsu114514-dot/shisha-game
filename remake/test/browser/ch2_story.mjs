@@ -6,8 +6,6 @@ import { travelToCity } from './station_helpers.mjs';
 const t = id => `[data-test="${id}"]`;
 const map = '[data-destination-selection]:not(.done)';
 const end = t('ch2-tournament-entry');
-// DAY9 試煙会で一度だけ渡す苺の試供品（ch2-strawberry-trial.js の STRAWBERRY_SAMPLE、#1650）。まかないで試さなければ残る
-const withStrawberrySample = stock => ({ ...stock, afsahr_strawberry: (stock.afsahr_strawberry || 0) + 12 });
 // 大会の朝・夜の受信箱で、応援・祝福とスミさんの連絡を読む（#4035 D3）。
 async function readPhone(page) {
   for (;;) {
@@ -121,7 +119,7 @@ await suite('ch2-story', async check => {
     const after = await state(page);
     assert(after.flags._ch2_read_remake_ch2_ageha_tasting && after.flags._ch2_night_9_done);
     for (const key of ['money', 'owned']) assert.deepEqual(after[key], before[key], key);
-    assert.deepEqual(after.flavorStock, withStrawberrySample(before.flavorStock), 'flavorStock'); // 試煙会の試供品だけ増える（#1650）
+    assert.deepEqual(after.flavorStock, before.flavorStock, 'flavorStock');
     await reload(page); await atMap(page, 10, 0);
     assert(!await page.evaluate(() => __storyTrace.includes('remake_ch2_ageha_tasting')), '既読の試煙会を再生しない');
   }, { viewport: touch ? { width: 844, height: 390 } : { width: 1280, height: 720 }, isMobile: touch, hasTouch: touch, reducedMotion: 'reduce' });
@@ -165,7 +163,7 @@ await suite('ch2-story', async check => {
       assert(!before.met[id]); assert.equal(s.met[id], true);
       assert.equal(s.flags[`_affinity_first_meeting_pending_${id}`], undefined);
     }
-    assert.deepEqual(s.flavorStock, withStrawberrySample(before.flavorStock), 'flavorStock');
+    assert.deepEqual(s.flavorStock, before.flavorStock, 'flavorStock');
     assert(s.flags._ch2_taste_distant); assert(s.flags._ch2_eve_done); assert(!s.flags.ch2_taste_recovered);
     assert(s.met.ageha); assert(!s.contacts.includes('ageha')); assert(!s.visits.ageha); assert(!s.met.volk);
     const trace = await page.evaluate(() => window.__storyTrace);
@@ -281,7 +279,7 @@ await suite('ch2-story', async check => {
     assert.equal(eve.day, 28); assert.equal(eve.slot, 0); assert.equal(eve.chapter, 2);
     assert(eve.flags._ch2_eve_done && eve.flags._ch2_taste_distant && eve.met.ageha && eve.met.kumicho && eve.met.kuraudo);
     for (const key of ['money', 'stats', 'statXp', 'lovers', 'loverSince']) assert.deepEqual(eve[key], start[key], key);
-    assert.deepEqual(eve.flavorStock, withStrawberrySample(start.flavorStock), 'flavorStock');
+    assert.deepEqual(eve.flavorStock, start.flavorStock, 'flavorStock');
     for (const [who, value] of Object.entries(start.affinity)) assert(eve.affinity[who] >= value, `affinity ${who}`);
     for (const who of Object.keys(start.met)) assert(eve.met[who], `met ${who}`);
     for (const who of start.contacts) assert(eve.contacts.includes(who), `contact ${who}`);
@@ -318,7 +316,7 @@ await suite('ch2-story', async check => {
     // 記録された配合の分だけ減り、それ以外の欠落・巻き戻しがないことを確かめる。
     const usedMix = after.flags._ch2_tournament.craft.mix || {};
     for (const [id, grams] of Object.entries(eve.flavorStock)) {
-      // 課題の支給葉（第2章は afsahr_strawberry、craft/steps.js の supply）は持ち込み在庫を減らさない。試煙会の試供品（#1650）もそのまま残る
+      // 課題の支給葉（第2章は afsahr_strawberry、craft/steps.js の supply）は持ち込み在庫を減らさない。
       const used = id === 'afsahr_strawberry' ? 0 : (usedMix[id] || 0);
       assert.equal(after.flavorStock[id], Math.round((grams - used) * 10) / 10, `flavorStock ${id} は配合の消費分だけ減る`);
     }

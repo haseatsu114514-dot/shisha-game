@@ -45,7 +45,6 @@ export const STATE_KEY_RULES = {
   flavors: { verdict: "carry", note: "図鑑記録（§2.1）" },
   flavorMastery: { verdict: "carry", note: "系統ごとのXP（§2.1）" },
   flavorLessons: { verdict: "carry", note: "受講済みレッスン（§2.1）" },
-  staffPractice: { verdict: "reset", note: "その日のまかない使用量" },
   flavorStock: { verdict: "carry", note: "在庫（§2.1）" },
   coalStock: { verdict: "carry", note: "炭の在庫（個数・COAL01）。フレーバーの在庫と同じく持ち越す" },
   ramuneStock: { verdict: "carry", note: "使い残した消費アイテムを引き継ぐ" },
@@ -252,8 +251,6 @@ export const FLAG_EXACT_RULES = [
   ["_ch2_score_guest_kept", "progression"], // 同じく空欄のまま残した
   ["_ch2_scout_seen", "progression"],
   ["_ch2_scout_tasting", "progression"],
-  ["_ch2_strawberry_sample_given", "progression"],
-  ["_ch2_strawberry_trial", "progression"],
   ["_ch2_talks", "progression"],
   ["_ch2_taste_distant", "progression"],
   ["_ch2_tokyo_invitation", "progression"],

@@ -131,29 +131,4 @@ export function masteryBonus(s, mix, flavors = {}) {
   return mixMasteryProfile(s, mix, flavors).bonus;
 }
 
-// 毎日3種類・各6g。日付と保存済みseedで固定し、出入りやLOADで再抽選しない。
-const LEFTOVERS = ["double_apple", "mint", "blueberry", "orange", "vanilla", "peach", "lemon", "grape"];
-export function staffFlavors(s) {
-  const index = Math.abs((s.weatherSeed || 0) + s.day + (s.chapter || 1) * 3) % LEFTOVERS.length;
-  return [0, 2, 4].map(n => LEFTOVERS[(index + n) % LEFTOVERS.length]);
-}
 export const masteryDay = s => `${s.chapter}:${s.day}`;
-export function staffStock(s, id) {
-  if (!staffFlavors(s).includes(id)) return 0;
-  return Math.max(0, 6 - (s.staffPractice?.day === masteryDay(s) ? s.staffPractice.used?.[id] || 0 : 0));
-}
-export function spendPracticeMix(s, mix) {
-  const staff = {}, own = {};
-  for (const [id, grams] of Object.entries(mix)) {
-    if (!Number.isFinite(grams) || grams < 0) return null;
-    staff[id] = Math.min(grams, staffStock(s, id));
-    own[id] = grams - staff[id];
-    if (own[id] > (s.flavorStock[id] || 0)) return null;
-  }
-  if (s.staffPractice?.day !== masteryDay(s)) s.staffPractice = { day: masteryDay(s), used: {} };
-  for (const id of Object.keys(mix)) {
-    s.staffPractice.used[id] = (s.staffPractice.used[id] || 0) + staff[id];
-    s.flavorStock[id] = Math.max(0, (s.flavorStock[id] || 0) - own[id]);
-  }
-  return { staff, own };
-}

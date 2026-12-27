@@ -60,7 +60,6 @@ const mocks = {
   "remake/js/chapters/ch2-city-data.js": { MAP: { day: "map", night: "night" }, STOPS: [],
     ROOMS: { ageha: "room_ageha", kumicho: "room_kumicho", kuraudo: "room_kuraudo" } },
   "remake/js/chapters/ch2-progress.js": { dayOneProgress: () => ({ startDay: START }), recordCityVisit: () => {} },
-  "remake/js/chapters/ch2-strawberry-trial.js": { grantStrawberrySample: () => {} },
   "remake/js/chapters/ch2-lime.js": { recordSentLime: () => false },
   "remake/js/core/growth.js": { consultLessons: async id => { lessons.push(id); return []; },
     gainExp: (base, { key, tag }) => { state.growth.push([base, key, tag]); } },

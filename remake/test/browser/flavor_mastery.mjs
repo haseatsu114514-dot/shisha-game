@@ -1,37 +1,49 @@
 import assert from 'node:assert/strict';
-import { suite } from './support.mjs';
+import { suite, baseURL } from './support.mjs';
 await suite('flavor-mastery',async check=>{
- for(const touch of [false,true])await check(`private-and-staff-${touch?'touch':'pc'}`,async page=>{
-  await page.evaluate(async()=>{
-   const core=await import('./js/core/state.js');const s=core.newGame();s.flavorStock={lemon:50};s.weatherSeed=0;s.day=8;
-   window.M={core,mastery:await import('./js/core/flavor-mastery.js'),steps:await import('./js/craft/steps.js'),session:await import('./js/craft/session.js')};
-   window.cs=M.session.newSession('rehearsal');cs.staffPractice=true;
-   window.freeId=M.mastery.staffFlavors(s).find(id=>id!=='lemon');
-   M.session.openBench(cs);window.done=false;void M.steps.stepMix(cs).then(()=>done=true);
+ for(const [practiceKind,width,height] of [['early',390,844],['midcheck',320,568]])await check(`chapter-two-${practiceKind}`,async page=>{
+  await page.evaluate(async practiceKind=>{
+   const core=await import('./js/core/state.js');const s=core.newGame();s.chapter=2;s.flavorStock={lemon:1};
+   const session=await import('./js/craft/session.js'),steps=await import('./js/craft/steps.js');
+   const cs=session.newSession('rehearsal');cs.practiceKind=practiceKind;
+   session.openBench(cs);window.practiceMix=steps.stepMix(cs);
+  },practiceKind);
+  const button=id=>page.locator(`[data-test="vt-mix-${id}"]`);
+  await button('select-lemon').waitFor();
+  assert.equal(await button('select-afsahr_strawberry').count(),0);
+  for(const id of ['mint','lemon']){
+   await button('select-'+id).tap();
+   for(let i=1;i<6;i++)await button('plus-'+id).tap();
+  }
+  const lemon=page.locator('[data-test="vt-flavor-info-lemon"]');
+  assert.doesNotMatch(await lemon.innerText(),/私物|まかない/);
+  await lemon.tap();
+  assert.match(await page.locator('[data-test="flavor-info-mastery"]').innerText(),/熟練度 ★☆☆☆☆/);
+  await page.getByRole('button',{name:'配合に戻る'}).tap();
+  assert(await button('ok').isEnabled());
+  await button('ok').tap();
+  const stock=await page.evaluate(async()=>{
+   await practiceMix;
+   const core=await import('./js/core/state.js');
+   core.save();return core.load().flavorStock;
   });
-  await page.locator('[data-test="mix-ok"]').waitFor();
-  const free=await page.evaluate(()=>freeId);
-  for(const id of [free,'lemon'])for(let i=0;i<6;i++)await page.locator(`[data-test="mix-plus-${id}"]`).click();
-  assert.match(await page.locator('.mix-list').innerText(),/熟練度 ★☆☆☆☆/);
-  assert.match(await page.locator('.mix-list').innerText(),/まかない 6g/);
-  assert(await page.locator('[data-test="mix-ok"]').isEnabled());
-  await page.locator('[data-test="mix-ok"]').click();await page.waitForFunction(()=>done);
-  const paid=await page.evaluate(()=>({stock:M.core.state.flavorStock.lemon,own:cs.practiceSpent.own.lemon,free:M.mastery.staffStock(M.core.state,freeId)}));
-  assert.equal(paid.stock,50-paid.own);assert.equal(paid.free,0);assert(paid.own>0);
-  await page.evaluate(()=>{M.core.save();M.core.load();});assert.equal(await page.evaluate(()=>M.mastery.staffStock(M.core.state,freeId)),0);
- },touch?{viewport:{width:844,height:390},isMobile:true,hasTouch:true}:{});
- await check('staff-full-practice-grows-on-completion',async page=>{
+  assert.deepEqual(stock,{lemon:1});
+ },{viewport:{width,height},isMobile:true,hasTouch:true,pageEntry:baseURL+'?look=vertical'});
+ await check('chapter-practice-grows-on-completion',async page=>{
   await page.evaluate(async()=>{
-   const core=await import('./js/core/state.js');const s=core.newGame();s.flavorStock={lemon:50};s.weatherSeed=0;s.day=8;
+   const core=await import('./js/core/state.js');const s=core.newGame();s.chapter=2;s.flavorStock={};
+   s.consumableEffects={chai:{bonus:20,remaining:2}};
    const craft=await import('./js/craft/session.js');craft.craftTest.auto='good';
-   window.practiceDone=false;void (await import('./js/craft/practice.js')).runFullPractice({staffPractice:true,kind:'self'}).then(cs=>{window.finishedPractice=cs;practiceDone=true;});
+   window.practiceDone=false;void (await import('./js/craft/practice.js')).runFullPractice({kind:'midcheck'}).then(cs=>{window.finishedPractice=cs;practiceDone=true;});
   });
   await page.waitForFunction(()=>practiceDone,null,{timeout:120000});
-  const result=await page.evaluate(()=>({xp:__remake.state.flavorMastery,runs:__remake.state.flags._craft_practice_runs,mix:finishedPractice.mix,own:finishedPractice.practiceSpent.own}));
-  assert(Object.values(result.xp).reduce((a,b)=>a+b,0)>=2);assert.equal(result.runs.length,1);assert.equal(result.runs[0].served,true);
-  const total=Object.values(result.mix).reduce((a,b)=>a+b,0),budget=2+4*Object.values(result.own).reduce((a,b)=>a+b,0)/total;
-  for(const [id,g] of Object.entries(result.mix))assert.equal(result.xp[id],Math.round(budget*g/total*1000)/1000,'staff practice divides experience by grams');
- });
+  const result=await page.evaluate(()=>({xp:__remake.state.flavorMastery,runs:__remake.state.flags._craft_practice_runs,mix:finishedPractice.mix,chai:__remake.state.consumableEffects.chai}));
+  assert.deepEqual(result.chai,{bonus:20,remaining:2});
+  assert.equal(result.runs.length,1);assert.equal(result.runs[0].served,true);
+  const total=Object.values(result.mix).reduce((a,b)=>a+b,0);
+  assert.equal(total,12);
+  for(const [id,g] of Object.entries(result.mix))assert.equal(result.xp[id],Math.round(2*g/total*1000)/1000,'chapter practice divides experience by grams');
+ },{viewport:{width:390,height:844},isMobile:true,hasTouch:true,pageEntry:baseURL+'?look=vertical'});
  await check('first-lemon-errand' ,async page=>{
   await page.evaluate(async()=>{
    const core=await import('./js/core/state.js');core.newGame();window.errandDone=false;
@@ -110,7 +122,7 @@ await suite('flavor-mastery',async check=>{
   await page.evaluate(async()=>{
    const s=SW.core.state;s.flavorStock={spring_water:50};
    const craft=await import('./js/craft/session.js');const steps=await import('./js/craft/steps.js');
-   window.cs=craft.newSession('rehearsal');cs.staffPractice=true;craft.openBench(cs);window.mixDone=false;void steps.stepMix(cs).then(()=>mixDone=true);
+   window.cs=craft.newSession('rehearsal');cs.practiceKind="midcheck";craft.openBench(cs);window.mixDone=false;void steps.stepMix(cs).then(()=>mixDone=true);
   });
   const mixRow=page.locator('[data-flavor="spring_water"]');await mixRow.waitFor();
   assert.match(await mixRow.innerText(),/熟練度 ★★☆☆☆/);
