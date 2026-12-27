@@ -50,7 +50,7 @@ export function ruleSheetTree(chapter = state?.chapter || 1, { guestAnnounced = 
     : ["制作", "提供", "調整", "再調整"];
   return { tag: "article", cls: "rule-sheet", test: "rule-sheet", dom: { dataset: { chapter: String(chapter) }, "aria-label": `${tournament}の競技規則` }, children: [
     { tag: "p", cls: "rule-sheet-eyebrow", text: tournament },
-    article("課題", chapter === 2 ? challenge + "（大会支給）" : challenge, "flask"),
+    article("課題", challenge, "flask"),
     article("材料", amount + (hasDetails ? stock : materialNotes), "bag"),
     { tag: "section", cls: "rule-article", icon: "shisha", children: [{ tag: "h3", text: format ? `審査${format.minutes}分・調整${rounds}回（提供後のゲーム内時間）` : "一台の進行" },
       { tag: "ol", cls: "rule-course", row: true, children: course.map(text => ({ tag: "li", cls: "rule-stop", text })) },

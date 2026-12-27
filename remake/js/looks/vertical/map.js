@@ -75,7 +75,11 @@ function livePin(id, map = liveMap()) {
 // 体力の増減も、もらえる経験値も、数字で出さない（STN01・STN03・STN04）。
 function facilitySummary(pin) {
   if (pin.locked || pin.guide) return "";
+  if (pin.off && pin.status === "今日はもう行った") return pin.status;
   if (pin.id === "rest") return "自宅で休んで体力回復（1行動）";
+  if (pin.id === "ch2_rei" && !pin.off && !pin.closed && state.chapter === 2
+    && state.flags?._ch2_preparation_started && !state.flags?._kuraudo_trpg_introduced) return "TRPGの紹介";
+  if (pin.id === "trpg_bar") return state.slot === 0 ? "昼は無料で試遊。\n夜はTRPG。" : "TRPGは本編の予定や約束のない夜に。";
   if (pin.id === "axe_bar" && state.slot === 0) return "夜から営業。記録の閲覧は無料";
   if (pin.id === "kannon" && pin.category === "board") return "心得の盤を開く。時間消費なし";
   const rumor = stationRumorLabel(state, pin.id);

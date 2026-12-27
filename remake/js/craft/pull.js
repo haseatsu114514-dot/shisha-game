@@ -1259,7 +1259,9 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const picked = new Promise(resolve => { pick = resolve; });
     const care = panel.craftStep = {
       id: "care", thermometer, phase: "coals", forecasts,
-      who, face, message: words, ask: cs.mode === "home" || cs.staffPractice || cs.practiceKind === "rival_battle" ? "調整は2回。交換用の炭は手持ちから減らないぞ" : "炭を何個替える？",
+      who, face, message: words,
+      ask: cs.mode === "tournament" ? "交換分も手持ちの炭を使う。足りない分は大会支給だ"
+        : cs.mode === "home" || cs.staffPractice || cs.practiceKind === "rival_battle" ? "調整は2回。交換用の炭は手持ちから減らないぞ" : "炭を何個替える？",
       select(n) {
         if (care.locked) return;
         care.selected = n;

@@ -1684,7 +1684,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       el("p", { text: check.hint }), forecast,
     ])); updateForecast();
     let pop, asking = false;
-    const roll = button("サイコロを振る", "trpg-roll", () => {
+    const roll = button(aidInShow ? "助力を選んで振る" : "サイコロを振る", "trpg-roll", () => {
       if (session.snapshot().pending || asking) return;
       // 劇場の中で助力を選ぶ（VPG29）: 投げる前に、劇場の幕の上で「使う／使わずに振る」。見込みは窓と同じ checkForecast
       if (aidInShow && !support.checked && skillsInShow()) {
@@ -2157,7 +2157,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
           advanced ? el("p.trpg-builder-points", { dataset: { test: "trpg-stat-points", left: String(left) }, "aria-live": "polite" },
             [el("strong", { text: "残り " + left + " 点" }), el("span", { text: " · 合計 " + budget + " 点、各 " + builder.min + "〜" + builder.max }), growthChip()].filter(Boolean))
             : el("p.trpg-builder-easy", ["能力は、選んだ役どころで決まります。数字が大きいほど得意", growthChip()].filter(Boolean)),
-          button(advanced ? "役どころのおすすめに戻す" : "能力を自分で振る（慣れてきたら）", "trpg-builder-advanced", () => {
+          button(advanced ? "役どころのおすすめに戻す" : "能力を自分で割り振る（慣れてきたら）", "trpg-builder-advanced", () => {
             advanced = !advanced;
             if (!advanced) draft.stats = grownStats(builder, preset().stats, session.growth);
             render("trpg-builder-advanced");
@@ -2171,8 +2171,8 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
               { class: "small", disabled: draft.stats[key] >= builder.max || left <= 0, "aria-label": statLabel(key) + "を上げる" }) : null,
             el("small.trpg-builder-stat-help", { text: (builder.statHelp?.[key] || "") + (usedIn(key).length ? " · この物語では「" + usedIn(key).join("」「") + "」" : "") }),
           ].filter(Boolean))])),
-          el("p.trpg-builder-hint", { text: advanced ? (left > 0 ? "残りの点を振り分けよう。余らせても構わない" : "判定は 2d20 ＋ その場面で使う能力値")
-            : "判定は 2d20 ＋ その場面で使う能力値。計算は画面がします" }),
+          el("p.trpg-builder-hint", { text: advanced ? (left > 0 ? "残りの点を振り分けよう。余らせても構わない" : "判定は20面ダイス2個の合計 ＋ その場面で使う能力値")
+            : "判定は20面ダイス2個の合計 ＋ その場面で使う能力値。計算は画面がします" }),
         ]),
       );
       syncConfirm();
@@ -2244,7 +2244,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       if (grid.clientWidth) mark(Math.round(grid.scrollLeft / grid.clientWidth));
     });
     const pop = modal(presentation.sheetTitle || "キャラクターシート", [
-      el("p.trpg-modal-intro", { text: "判定は 2d20 ＋ 宣言した行動の能力値。スキルは一人一度、連携札を1枚使います。" }),
+      el("p.trpg-modal-intro", { text: "判定は20面ダイス2個の合計 ＋ 宣言した行動の能力値。スキルは一人一度、連携札を1枚使います。" }),
       el("div.trpg-sheet-tabs", { role: "group", "aria-label": "役を選ぶ" }, tabs), grid,
     ], [button("卓に戻る", "trpg-sheets-close", () => pop.close(), { class: "primary" })], { wide: true, skin: "trpg-sheet-stage" });
     select(initial);
@@ -2285,7 +2285,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
         el("dt", { text: "見せ場 ＋1" }), el("dd", { text: "その役が初めて前に出る時。自分の役も仲間の役も、卓の盛り上がりが1上がる" }),
         el("dt", { text: "緑の星" }), el("dd", { text: "最後に相談した仲間が気にしている場所。星のついた場所を調べ終えたら、その仲間と推理できる。相談と聞き直しは回数を使わない" }),
         el("dt", { text: "× 合わなそう" }), el("dd", { text: "GMのヒント。今夜の事情に合わない選択肢。選ぶことはできる" }),
-        el("dt", { text: "じっくり調べる" }), el("dd", { text: "見立てを選ぶ前に一度だけ、自分の役の" + statLabel("eye") + "で判定。成功で2つ、ひと手間で1つ、違う見立てに「× 違いそう」が付く" }),
+        el("dt", { text: "じっくり調べる" }), el("dd", { text: "見立てを選ぶ前に一度だけ、自分の役の" + statLabel("eye") + "で判定。勢いは使わず、星の評価にも含めない。成功で2つ、ひと手間で1つ、違う見立てに「× 違いそう」が付く" }),
         el("dt", { text: "あと1……！" }), el("dd", { text: "成功に1〜2足りなかった出目" }),
         el("dt", { text: "会心の印" }), el("dd", { text: "最後の判定に成功した卓。結末に「会心のクライマックス」と出る" }),
       ]),
