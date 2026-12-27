@@ -1553,6 +1553,11 @@
           "text": "……水。一口目、強かったろ"
         },
         {
+          "speaker": "hajime",
+          "face": "serious",
+          "text": "（俺の言葉は、どこにある。味さえ、今はちゃんと分からないのに）"
+        },
+        {
           "type": "sfx",
           "id": "page"
         },
@@ -1595,11 +1600,6 @@
           "speaker": "kumicho",
           "face": "smile",
           "text": "誰の舌も、外れちゃいねえ。同じ苺の、違う所を拾ってるだけでさ"
-        },
-        {
-          "speaker": "hajime",
-          "face": "serious",
-          "text": "（俺の言葉は、どこにある。味さえ、今はちゃんと分からないのに）"
         },
         {
           "speaker": "",

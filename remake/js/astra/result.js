@@ -1,5 +1,6 @@
 import { el } from "../core/util.js";
 import { SE } from "../core/audio.js";
+import { craftResultPortrait } from "../craft/art.js";
 import { blendSummary } from "./blend.js";
 import { improvementOf } from "../craft/advice.js";
 
@@ -34,10 +35,9 @@ export function showResult(cs, step, { cup, duel, again = "astra.html" } = {}) {
 
   const heading = { cold: "冷え切った", burnt: "焦げた", leaf: "葉が尽きた" }[cs.failed]
     || (full ? "一台、完成。" : "練習、終了。");
-  const portrait = cs.failed ? "sad" : "smile";
   const totals = full ? `総合　${cs.total.toFixed(1)}` : "練習区間のランク";
   const finish = el("section.ar-finish", [
-    el("img", { src: `img/sprites/characters/hajime/chr_hajime_${portrait}.webp`, alt: "はじめ" }),
+    craftResultPortrait(cs.failed),
     el("div", [
       el("h1", heading),
       el("img.ar-grade", { src: `img/ui/craft-rank/rank-${cs.rank}.webp`, alt: `ランク ${cs.rank}` }),

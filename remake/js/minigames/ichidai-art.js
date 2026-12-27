@@ -58,8 +58,12 @@ const CARD_ICON = {
   windguard: "perk_dodge", timer: "perk_gauge", ice_hose: "perk_pull", diffuser: "skill_K02",
   hype: "skill_K13", draft: "skill_K05", venue_heat: "perk_stage", go_second: "skill_K04", buyout: "skill_K20", encore: "skill_K10",
 };
-/** 顔アイコン。本編のデータを読んでいれば設定の画風に合わせ、試遊ページでは現行の絵を直接読む */
-export const faceUrl = (charId) => (charId ? faceIconUrl(charId) || imgFileUrl(`ui/face_icons/face_${characterArtStem(charId)}.webp`) : null);
+/** 単体版は本編の顔アイコン一覧を読まない。はじめは立ち絵と同じ新版を使う。 */
+export function faceUrl(charId) {
+  if (!charId) return null;
+  const folder = charId === "hajime" ? "new/" : "";
+  return faceIconUrl(charId) || imgFileUrl(`ui/face_icons/${folder}face_${characterArtStem(charId)}.webp`);
+}
 /** カードの絵。mode: "art"（専用の絵）/"sprite"（炭・コンロ。透過）/"face"（顔）/"icon"（線画）。無ければ null */
 export function cardArt(id) {
   return own("card", id)

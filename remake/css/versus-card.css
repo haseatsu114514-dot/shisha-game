@@ -9,8 +9,7 @@
   --foil: var(--yellow);
   padding: max(var(--card-top), 1.6cqh) 5cqw 0;
   isolation: isolate;
-  background: linear-gradient(166deg, transparent 54%, #33135e 54.1% 54.7%, #a35ded 54.8% 55.1%, #441e77 55.2% 58%, #291247 58.1%),
-    var(--screentone), var(--burst);
+  background: radial-gradient(ellipse at 50% 9%, #5d348f, transparent 65%), #170f31;
 }
 #versus .sv-card[data-design="1"] { --foil: #ffa5e4; }
 #versus .sv-card[data-design="2"] { --foil: #ffdfa0; }
@@ -271,23 +270,25 @@
 .sv-export {
   margin-top: auto;
   grid-template-columns: repeat(2, 1fr);
-  gap: .35cqh 1.5cqw;
+  gap: .7cqh 2.4cqw;
   filter: drop-shadow(0 3px var(--night));
 }
 #versus :is(.sv-export, .sv-copy-panel) .sv-go::after { content: none; }
 #versus .sv-export .sv-back { font-size: max(var(--card-label), 4.65cqw); background: var(--paper); }
 #versus .sv-export .sv-copy {
   grid-column: 1 / -1;
-  color: #f5e3ff;
+  color: #fff7ff;
   font-size: max(var(--card-label),3.85cqw);
+  font-weight: 900;
 }
 .sv-card-tools {
   grid: auto / auto-flow minmax(var(--card-key), auto);
   margin-top: auto;
   margin-inline: -5cqw;
   padding: .6cqh 0 max(.8cqh, var(--card-bottom));
-  background: #1a0c30;
-  border-top: 2px solid #9765e0;
+  background: linear-gradient(#351c58, #180b31);
+  border-top: 1px solid #886ba4;
+  box-shadow: 0 -4px #180b31;
 }
 #versus .sv-card .sv-card-tools button {
   flex-direction: column;

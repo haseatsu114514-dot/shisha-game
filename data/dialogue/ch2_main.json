@@ -1354,11 +1354,6 @@
           "speaker": "sumi",
           "face": "normal",
           "text": "一つに絞ったなら、それでいい。配合はいつもどおりでいい。苺はちゃんと入れとけ"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "確かめるのは、熱だけ。苺を入れて、炭を急がない。"
         }
       ]
     },
@@ -1906,7 +1901,8 @@
         {
           "speaker": "samechan",
           "face": "ventriloquism",
-          "text": "余の尾びれが証拠だ"
+          "text": "余の尾びれが証拠だ",
+          "voice": "korochan"
         },
         {
           "type": "choice",
@@ -1936,7 +1932,8 @@
         {
           "speaker": "samechan",
           "face": "ventriloquism",
-          "text": "余はコロンブレ。七つの海を統べる、サメの王である"
+          "text": "余はコロンブレ。七つの海を統べる、サメの王である",
+          "voice": "korochan"
         },
         {
           "speaker": "sensu",

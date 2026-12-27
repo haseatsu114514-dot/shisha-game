@@ -5,7 +5,7 @@ import { el, sleep, nextFrame } from "../core/util.js";
 import { W, H, EASE, svg, stageSvg, move, reducedMotion } from "../core/transition-kit.js";
 import { holdCover, bgSnapshot, smokeArt, smokeOut } from "../core/transitions.js";
 import { duckBgm } from "../core/audio.js";
-import { mountMotion, frameOf } from "../core/motion-frame.js";
+import { mountMotion, frameOf, portraitMotion } from "../core/motion-frame.js";
 
 const fx = () => document.getElementById("fx");
 const skip = () => reducedMotion() || !!(window.__remake?.vnTest?.turbo || window.__remake?.craftTest?.auto);
@@ -66,14 +66,15 @@ export async function leafWave(mid) {
 // ---------------------------------------------------------------- A5 龍の煙（第4章の前夜祭）
 
 const DRAGON_CG = new URL("../../img/cgs/cg_ch4_dragon_smoke.webp", import.meta.url).href;
+const DRAGON_PORTRAIT = new URL("../../img/cgs/portrait/cg_ch4_dragon_smoke.webp", import.meta.url).href;
 
 /** 龍の煙の一枚絵（TMG53・#3413）を読み込む。失敗しても演出は止めない */
-function loadDragonCg() {
+function loadDragonCg(src) {
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => resolve(img);
     img.onerror = () => resolve(null);
-    img.src = DRAGON_CG;
+    img.src = src;
   });
 }
 
@@ -83,7 +84,8 @@ function loadDragonCg() {
  */
 export async function dragonSmoke() {
   if (skip() || !fx()) return;
-  const cg = await loadDragonCg();
+  const tallCg = portraitMotion() ? await loadDragonCg(DRAGON_PORTRAIT) : null;
+  const cg = tallCg || await loadDragonCg(DRAGON_CG);
   const node = layer("mo-dragon", "dragon");
   if (!cg) {
     const d = "M 120 600 C 300 380, 480 640, 640 420 S 980 200, 1080 360 C 1180 520, 920 600, 840 470 C 780 370, 900 300, 980 340";
@@ -108,13 +110,14 @@ export async function dragonSmoke() {
   await covering(node, async () => {
     const portrait = frameOf(node).portrait;
     if (portrait) node.style.setProperty("--dragon-stage", `url("${cg.src}")`);
-    // 縦では全景を一拍見せてから、上下の照明も一緒に動かす。
+    // 縦原画は王と龍が両端にいる。横原画に戻った時だけ大きく寄る。
+    const zoom = portrait ? (tallCg ? 1.04 : 1.42) : 1.07;
     const art = portrait ? node : cg;
     move(art, [
       { opacity: 0, transform: "scale(1)" },
       { opacity: 1, transform: portrait ? "scale(1)" : "scale(1.015)", offset: 0.18 },
       ...(portrait ? [{ opacity: 1, transform: "scale(1)", offset: 0.5 }] : []),
-      { opacity: 1, transform: portrait ? "scale(1.42)" : "scale(1.07)" },
+      { opacity: 1, transform: `scale(${zoom})` },
     ], 2600, { easing: "ease-out", fill: "forwards" });
     await sleep(500);
     hazeRise(node, 2100);

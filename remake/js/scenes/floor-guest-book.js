@@ -42,7 +42,7 @@ export function openFloorGuestBook() {
         const unlocked = Object.hasOwn(seen, id);
         return el("div.gal-guest-card", { dataset: { seen: String(unlocked) } }, [
           unlocked ? el("img", { src: image, alt: "", loading: "lazy" }) : el("span.gal-guest-placeholder", { text: "?", "aria-hidden": "true" }),
-          unlocked ? el("b", { text: name }) : el("span.sr-only", { text: "未来店" }),
+          unlocked ? el("b", { text: name }) : el("span.sr-only", { text: "まだ来店していません" }),
         ]);
       }));
       if (entries.length && !entries.some(({ id }) => Object.hasOwn(seen, id))) {

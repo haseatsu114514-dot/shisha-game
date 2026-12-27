@@ -1,6 +1,7 @@
 // 表彰と最終リザルトは本編が所有する。縦の外枠を外す時は、動かしたノードを元の位置へ戻す。
 import { el } from "../../core/util.js";
 import { SE } from "../../core/audio.js";
+import { craftResultPortrait } from "../../craft/art.js";
 
 const FAIL_HEADINGS = { cold: "冷え切った", burnt: "焦げた", leaf: "葉が尽きた" };
 
@@ -74,7 +75,6 @@ function arrangeRecord(table) {
 
   // 上段：はじめ立ち絵＋見出し＋ランク紋章＋総合点（本編のランク・総合点をそのまま表示）
   const heading = FAIL_HEADINGS[failed] || "一台、完成。";
-  const portrait = failed ? "sad" : "smile";
   const eyebrow = rank ? `SMOKE CROWN CUP · ${rank === 1 ? "優勝" : `${rank}位`}` : "SMOKE CROWN CUP";
   const gradeNode = rankBadge
     ? keep(rankBadge)
@@ -83,7 +83,7 @@ function arrangeRecord(table) {
       : null;
   const totalText = Number.isFinite(summary?.total) ? `総合　${summary.total.toFixed(1)}` : "";
   const finish = el("section.vtr-finish", [
-    el("img", { src: `img/sprites/characters/hajime/chr_hajime_${portrait}.webp`, alt: "はじめ" }),
+    craftResultPortrait(failed),
     el("div", [
       el("span.vtr-eyebrow", { text: eyebrow }),
       el("h1", { text: heading }),

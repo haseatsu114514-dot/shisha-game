@@ -37,7 +37,7 @@ const pureFunction = (path, name) => {
   assert(third.lines.some(line => line.type === "remember" && line.memory_id === "naru_together"));
   assert(main.includes("……【センス】が少し上がった。"));
   // 判定は既存の tasteDistant（第2章DAY5〜第3章の輪郭まで）。全章共通の条件フックに繋ぐ。
-  assert.match(source("chapters/ch1.js"), /condition_type === "taste_distant" \? tasteDistant\(\)/);
+  assert.match(source("chapters/ch1.js"), /condition_type === "taste_distant"\) return tasteDistant\(\)/);
 }
 
 // クラウド ♥1→♥2: 「俺に、ですか？」への返事を♥1の実回答で三つに。誘いは最後の一度だけ。

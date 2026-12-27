@@ -112,12 +112,15 @@ export function dateScene(id, venue, { choice = null, choiceFlags = null, growth
   const sc = plan.script;
   const name = callName(id, state, { context: "private" });
   const maxed = (state.loveLevel[id] || 0) >= 5;
+  const closing = (option) => ({ speaker: id, face: sc.close.face, text: option?.closeText ?? sc.close.text, inner: sc.close.inner });
+  const branchClosing = sc.optA.closeText || sc.optB.closeText;
   const branches = Object.fromEntries(["a", "b"].map(key => {
     const option = sc[key === "a" ? "optA" : "optB"];
     return [key, [
       ...(choiceFlags ? [{ type: "set_flag", flag: choiceFlags[key] }] : []),
       { speaker: id, face: sc.arrive.face, text: option.line, inner: option.inner },
       ...(growth ? [{ type: "apply", stats: { [option.stat]: 2 } }] : []),
+      ...(branchClosing ? [closing(option)] : []),
     ]];
   }));
   return {
@@ -132,7 +135,7 @@ export function dateScene(id, venue, { choice = null, choiceFlags = null, growth
       ...(choice ? branches[choice] : [{ type: "choice", prompt: sc.choicePrompt, choices: [
         { text: sc.optA.text, next: "a" }, { text: sc.optB.text, next: "b" },
       ] }]),
-      { speaker: id, face: sc.close.face, text: sc.close.text, inner: sc.close.inner },
+      ...(branchClosing ? [] : [closing()]),
       { speaker: "", text: maxed
         ? "（もう何も進めなくていい。ただ隣にいる——それだけの時間が、いちばん贅沢だ）"
         : "（よその店の煙も、隣にこの人がいると、ぜんぶ思い出の味になる）" },

@@ -51,9 +51,9 @@ function addVisitorMeals(dialog, actions, session, el, finish) {
   const record = session.yard.record;
   const stock = record.foodDay > session.day && catMeal(record.meal || "usual");
   dialog.dataset.meal = stock?.id || "usual";
-  let hint = "買うと知り合いに似た猫が必ず来るよ。";
+  let hint = "買うと地元の誰かに似た猫が必ず来るよ。";
   if (stock) {
-    hint = stock.price ? "知り合いに似た猫が必ず来るよ。" : "どんな猫が来るかな？";
+    hint = stock.price ? "地元の誰かに似た猫が必ず来るよ。" : "どんな猫が来るかな？";
     dialog.append(el("strong.tt-pantry-stock", { dataset: { test: "tetsuko-pantry-stock" },
       text: stock.name + "　あと" + (record.servings ?? 1) + "回分" }));
   } else {

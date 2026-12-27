@@ -102,5 +102,13 @@
     "file": "data/dialogue/hiyori.json",
     "issue": 4536,
     "note": "ひよりと紅茶の話をするはじめの台詞。bond_after でも「待つ練習」と言う。"
+  },
+  {
+    "detect": "魔王があのカメラをお前に渡したら",
+    "after": "魔王があのカメラをキミに渡したら",
+    "type": "人物の呼称違い",
+    "file": "data/dialogue/trpg_purikura_hero.json",
+    "issue": 4429,
+    "note": "プリクラ勇者の相談で、クラウド本人がはじめに話す。呼び方は「キミ」（SPC23）。"
   }
 ]

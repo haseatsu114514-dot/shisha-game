@@ -1793,7 +1793,7 @@
           {
             "speaker": "hajime",
             "face": "smile",
-            "text": "PEPPERMINT、それからEDENですね。行ってきます"
+            "text": "二軒ですね。行ってきます"
           }
         ],
         "dl_route_naru": [
@@ -2245,7 +2245,7 @@
         {
           "speaker": "rio",
           "face": "normal",
-          "text": "うん。そっちはPEPPERMINTの店長さんだよね。……ずいぶん親しげだね、彼と"
+          "text": "うん。そっちはぺぱーみんとの店長さんだよね。……ずいぶん親しげだね、彼と"
         },
         {
           "speaker": "minto",
@@ -4018,7 +4018,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "はい。PEPPERMINTもEDENも、ちゃんと受け取ってもらえました"
+          "text": "はい。ぺぱーみんともエデンも、ちゃんと受け取ってもらえました"
         },
         {
           "type": "condition",

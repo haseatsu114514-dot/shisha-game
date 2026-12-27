@@ -1802,6 +1802,19 @@
             "text": "……あの時、初めて作ってくれた一台、覚えてる？"
           },
           {
+            "type": "condition",
+            "condition_type": "first_brew_still_dry",
+            "next_true": "first_brew_dry",
+            "next_false": "first_brew_praised"
+          },
+          {
+            "speaker": "minto",
+            "face": "ura_normal",
+            "text": "だから今日は、こっちを見て話してね"
+          }
+        ],
+        "first_brew_praised": [
+          {
             "speaker": "hajime",
             "face": "normal",
             "text": "うん。褒めてもらった言葉は、全部覚えてる"
@@ -1820,11 +1833,28 @@
             "speaker": "minto",
             "face": "ura_smile",
             "text": "見てたよ、偵察だもん。……でも、あの一台は、ちゃんとおいしかった"
+          }
+        ],
+        "first_brew_dry": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "うん。返事を待ってた時のこと、今も覚えてるよ"
           },
           {
             "speaker": "minto",
-            "face": "ura_normal",
-            "text": "だから今日は、こっちを見て話してね"
+            "face": "ura_smug",
+            "text": "ふふ。気になって、そわそわしてたもんね"
+          },
+          {
+            "speaker": "hajime",
+            "face": "surprise",
+            "text": "……見てたんだ"
+          },
+          {
+            "speaker": "minto",
+            "face": "ura_smile",
+            "text": "見てたよ、偵察だもん。……でも、最後まで一生懸命だったよね"
           }
         ]
       }

@@ -7,9 +7,10 @@
   --ink: #28133e;
   --print: radial-gradient(#50207625 .23cqw,transparent .27cqw) 0 0 / 1.25cqw 1.25cqw;
 }
+.versus .sv-ballots::backdrop { background: var(--sv-surround, #160d26); }
 .sv-ballots .ballot-header {
   padding: max(3cqw,env(safe-area-inset-top) + 1.8cqw) 0 3cqw;
-  background: var(--print),linear-gradient(112deg,#5422a0 54%,#6f3dc8 54.3% 57%,#361163 57.3% 60%,#221132 60.3%);
+  background: linear-gradient(105deg,#30215d, #18112e 80%);
   box-shadow: 0 .55cqw var(--p1),0 1.2cqw #26122d;
 }
 .sv-ballots .ballot-broadcast {
@@ -17,7 +18,8 @@
   border: 0; background: none; clip-path: none;
 }
 .sv-ballots .tournament-live {
-  font: italic 900 3cqw/1.3 "DejaVu Sans",sans-serif;
+  font: italic 900 max(13px, 12px / var(--sv-scale))/1.3 "DejaVu Sans",sans-serif;
+  letter-spacing: .01em;
   color: white; background: #c80e45; border: none; border-radius: 0;
 }
 .sv-ballots .ballot-round {
@@ -31,16 +33,16 @@
 }
 .sv-ballots .ballot-event b { color: var(--p1); font-size: 5.8cqw; }
 .sv-ballots .ballot-progress {
-  z-index: 3; right: 2.3cqw; top: max(1.15cqw,env(safe-area-inset-top));
+  z-index: 3; right: 2.3cqw; top: max(1.6cqw,env(safe-area-inset-top));
   padding: 0; gap: 1.4cqw; background: none; box-shadow: none;
 }
 .sv-ballots .ballot-progress li {
-  width: 7.8cqw; opacity: .62; overflow: visible; background: #9577b3;
+  width: 7.8cqw; opacity: .78; overflow: visible; background: #9577b3;
 }
 .sv-ballots .ballot-progress img { border-radius: inherit; }
 .sv-ballots .ballot-progress li.lit { opacity: 1; background: #c8b0ee; }
 .sv-ballots .ballot-progress li[aria-current] {
-  z-index: 1; opacity: 1; background: var(--paper); box-shadow: 0 0 0 .65cqw white;
+  z-index: 1; opacity: 1; background: var(--paper); box-shadow: 0 0 0 .65cqw var(--p1);
 }
 .sv-ballots .ballot-progress li[data-pick]::after {
   position: absolute; content: ""; bottom: -4cqw; left: 1.25cqw; width: 5.3cqw; height: 3.3cqw;
@@ -50,6 +52,12 @@
 .sv-ballots .ballot-progress li[data-pick="hold"]::after { background: white; clip-path: inset(35% 6%); }
 
 /* 名前のある人も常連も、頭の大きさと目の高さをそろえ、胸から上まで見せる。 */
+/* 中継中は店内を後ろへ引き、開いた札と同じ陣営色を話者の背後に返す。 */
+.sv-ballots .ballot-hero {
+  background: radial-gradient(ellipse at 50% 42%, var(--light, #53268733), #100825a8 90%);
+}
+.sv-ballots[data-pick="player"] .ballot-hero { --light: #ffc73f88; }
+.sv-ballots[data-pick="rival"] .ballot-hero { --light: #ff588b88; }
 .sv-ballots .ballot-bust { --ballot-face: min(31cqw, 30cqh); --ballot-eye-y: 40%; }
 
 /* 一台勝負だけ、一人一票の金貨を手元から得票欄へ飛ばす。 */
@@ -117,7 +125,7 @@
   position: relative;
   justify-self: start;
   isolation: isolate;
-  margin: 0 0 4.2cqw;
+  margin: 0 0 3.1cqw;
   padding: 0 9cqw 0 4cqw;
   height: 13.2cqw;
   rotate: -4deg;
@@ -212,7 +220,8 @@
 .sv-ballots .ballot-seg { background: var(--side); box-shadow: inset -.52cqw 0 #1b0b30; }
 .sv-ballots .ballot-actions { padding: 1.2cqw 2.5cqw max(2.6cqw,env(safe-area-inset-bottom)); }
 .sv-ballots .ballot-skip {
-  border-radius: 0; background: none; border: none; color: #e4d5f9; font-size: max(12px,3.5cqw);
+  border-radius: 0; background: none; border: none; color: #f6ecff;
+  font-size: max(14px, 12px / var(--sv-scale)); font-weight: 900; letter-spacing: .01em;
 }
 .sv-ballots .ballot-next {
   width: 60%; gap: 3cqw; letter-spacing: .03em; font-weight: 900;
@@ -356,8 +365,8 @@
 }
 .sv-vote-total span {
   display: block;
-  margin-top: 1.7cqw;
-  padding: 1.6cqw 0;
+  margin-top: 1.2cqw;
+  padding: 1.8cqw 0;
   background: var(--print),var(--color);
   color: var(--ink);
   font-size: max(12px,4.8cqw);
@@ -387,11 +396,14 @@
 [data-perfect] .sv-cuts > div:first-child {
   z-index: 1;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-  background: var(--print), repeating-conic-gradient(from 3deg at 50% 42%, #fff0a6 0deg 7deg, #ffc93f 7.4deg 14.6deg, #fff0a6 15deg);
+  background: radial-gradient(ellipse at 50% 40%, #fff6b2 10%, transparent 76%),
+    repeating-conic-gradient(from 3deg at 50% 42%, #ffdc65 0deg 7deg, #ffae43 7.4deg 14.6deg, #ffdc65 15deg);
 }
 [data-perfect] .sv-cuts > div:first-child img { --head: min(54cqw,49cqh); --at-x: 50%; --at-y: 31%; }
-[data-perfect] .sv-call strong { font-size: min(21cqw,12.6cqh); letter-spacing: 0; padding-right: 0; white-space: nowrap; }
+[data-perfect] .sv-cuts > div:first-child .sv-cheer { --head: min(46cqw, 36cqh); --at-y: 34%; }
+[data-perfect] .sv-call strong { font-size: min(20cqw,12cqh); letter-spacing: .035em; padding-right: 0; white-space: nowrap; }
 [data-perfect] .sv-call strong b { display: inline-block; }
+[data-perfect] .sv-vote-total { margin-top: min(8cqw, 4.6cqh); }
 .sv-confetti { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .sv-verdict[data-perfect]::before { animation: sv-rays 40s linear infinite; }
@@ -408,7 +420,13 @@
     background: #fffbe0;
     animation: sv-perfect-light .5s 1.18s ease-out both;
   }
-  .sv-confetti { display: block; position: absolute; inset: 0; }
+  /* 紙は左右に流し、表情と得票のある中央を空ける。 */
+  .sv-confetti {
+    display: block;
+    position: absolute;
+    inset: 0;
+    mask-image: linear-gradient(90deg, #000 10%, transparent 26% 74%, #000 90%);
+  }
   .sv-confetti i {
     position: absolute;
     left: var(--x);
@@ -417,7 +435,7 @@
     height: 4.1cqw;
     background: var(--paper);
     box-shadow: 0 0 0 .25cqw #3a104f55;
-    animation: sv-confetti 1.7s calc(1.2s + var(--late)) cubic-bezier(.3,.2,.6,1) both;
+    animation: sv-confetti 1.7s calc(1.35s + var(--late)) cubic-bezier(.3,.2,.6,1) both;
   }
   .sv-ballots .ballot-cell.available { animation: sv-mint .55s ease-out; }
   .sv-ballots .ballot-comment:not(.pending) .ballot-glass { animation: vt-ballot-rise .24s ease-out; }
@@ -448,7 +466,7 @@
 @keyframes sv-face-in { from { translate: var(--entry); } }
 @keyframes sv-cut-shine { from { translate: -90%; } to { translate: 90%; } }
 @keyframes sv-takeover { from { clip-path: polygon(0 0, 57% 0, 40% 100%, 0 100%); } to { clip-path: polygon(0 0, 125% 0, 108% 100%, 0 100%); } }
-@keyframes sv-perfect-stamp { from { scale: 3; opacity: 0; } 55% { opacity: 1; } to { scale: 1; } }
+@keyframes sv-perfect-stamp { from { scale: 1.34; translate: 0 -.18em; opacity: 0; } 55% { opacity: 1; } to { scale: 1; } }
 @keyframes sv-perfect-light { from { opacity: 0; } 12% { opacity: .75; } to { opacity: 0; } }
 @keyframes sv-rays { to { rotate: 360deg; } }
 @keyframes sv-confetti { to { transform: translate(var(--drift), 118cqh) rotate(var(--spin)) rotateX(var(--spin)); } }

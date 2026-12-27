@@ -142,7 +142,7 @@ export const LOVER_CONTINUE_SCRIPTS = {
         { face: "ventriloquism", text: "『今すぐ！ ここで！』", emphasis: "今すぐ！" },
       ] },
       { at: 7, face: "ventriloquism", text: "…コロちゃん！ 命令はなしじゃ！", follow: [
-        { face: "ventriloquism", text: "『では、お願いじゃ！』", emphasis: "お願い" },
+        { face: "ventriloquism", text: "『では、お願いだ！』", emphasis: "お願い" },
       ] },
       { at: 10.3, face: "normal", text: "……わしも、次を見たいだけじゃ", follow: [
         { face: "smile", text: "こっちじゃ、こっち！" },

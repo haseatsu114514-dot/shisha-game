@@ -379,7 +379,7 @@ function showLineup(g, box, initial) {
         el("img.kuji-ramune-art", { src: ramune.image, alt: "" }),
         el("div.kuji-ramune-copy", [
           el("b", { text: `S賞初回　${ramune.name} ×1` }),
-          el("small", { text: received ? "受け取り済み" : `体力が赤いときに使える。${ramune.effect}。` }),
+          el("small", { text: received ? "受け取り済み" : `体力が減ったら持ち物から使える。大会中は使用不可。${ramune.effect}。` }),
         ]),
       ]));
     }
@@ -592,7 +592,7 @@ export function kujiClerkLine(box, { first = false, rio = false, rioName = "凛�
     "出ました！ ……すみません、思わず鐘を鳴らしそうになりました");
   if (kujiDryStreak(box) >= KUJI_DRY_STREAK) return say("dry", "十回続けて、上の賞なし。統計的には、そろそろ……統計は、慰めにならないけど",
     "あの……今日は、もうやめておきます？ いえ、止めはしないですけど");
-  if (first && !rio) return say("first", "", "くじは一回ごとに、この箱から一枚です。引く時は、だいたいみんな無言になります");
+  if (first && !rio) return say("first", "", "ガラガラを一回まわすと、玉が一つ出ます。まわす時は、だいたいみんな無言になります");
   return null;
 }
 

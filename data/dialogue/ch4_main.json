@@ -917,7 +917,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "吸い終えると、男はホースを置いて、しばらく台を眺めていた。"
+          "text": "男はホースを置いた。"
         },
         {
           "speaker": "traveler",
@@ -2093,6 +2093,7 @@
         {
           "speaker": "customer",
           "face": "normal",
+          "cue": "ch4_customer_aroma_question",
           "text": "……それで、何の香りだ"
         },
         {
@@ -2105,11 +2106,6 @@
           "speaker": "customer",
           "face": "normal",
           "text": "そうか。……札がなくても、また頼む"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "（日本って書いた札を外しても、もう一口。……そういう一台に、なってた）"
         }
       ],
       "comment": "成功時。全て同じ一台・同時進行の一試合。なるの敗北受容は最終集計後だけ。なるの成長は、はじめの説明ではなく本人の手元（客を待ってから最後の炭を外周へ）と残る香りで見せる（#2534）。手が炭へ伸びて止まる一拍（STK10）は、ch4-verdict.js が実プレイで差し替える範囲（「俺は普通のブロンドをほぐす」から「ふと視線を感じた」の手前まで）の外に置く。 VOL21（2026-11-27）: 手が止まった後の心の声で、ノートの「いつ？」（客がホースを置いてから寄せる）を回収する。差し替え範囲の外。 VOL21 第2弾（2026-11-27）: 差し替え範囲の前に客の水のグラス、末尾に最後のひと吸いの後の「札がなくても、また頼む」（ch4_strategy の「日本って書いた札を外しても、吸いたくなるか」の回収）。"
@@ -2236,16 +2232,6 @@
         },
         {
           "speaker": "da_silva",
-          "face": "smile",
-          "text": "腹、減った……いい意味で、な"
-        },
-        {
-          "speaker": "naru",
-          "face": "surprise",
-          "text": "……講評、それだけかよ"
-        },
-        {
-          "speaker": "da_silva",
           "face": "normal",
           "text": "ハジメ。お前の客、途中で一回、笑った。本人も、気づいてない顔で"
         },
@@ -2319,12 +2305,7 @@
         {
           "speaker": "sensu",
           "face": "normal",
-          "text": "講評は、片づけのあとで本人に言う。……四人とも、いい客に出した"
-        },
-        {
-          "speaker": "pakki",
-          "face": "surprise",
-          "text": "会長、まさかの持ち越しーッ！ ぷぷぷっ！"
+          "text": "講評は、片づけのあとで本人に言う"
         },
         {
           "speaker": "",
@@ -2774,21 +2755,6 @@
           "text": "帰国してtonariに入ると、炭の匂いがした。スミさんの目が、ケースの底のクナイに止まった。"
         },
         {
-          "speaker": "sumi",
-          "face": "thinking",
-          "text": "……空港で、聞かれたか"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "行きも帰りも、です。帰りは、係の人に顔まで覚えられてました"
-        },
-        {
-          "speaker": "sumi",
-          "face": "smile",
-          "text": "……言っただろ"
-        },
-        {
           "type": "condition",
           "condition_type": "flag",
           "flag": "_ch4_mashiro_chai_cardamom",
@@ -2834,11 +2800,6 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "『名前は吸い終わってから』も、シェイクの家の作法だって"
-        },
-        {
-          "speaker": "hajime",
-          "face": "normal",
-          "text": "砂漠だと、三日もてなしてから聞くそうです"
         },
         {
           "speaker": "sumi",
@@ -3251,11 +3212,6 @@
         },
         {
           "speaker": "sumi",
-          "face": "normal",
-          "text": "客が休む間に、火を直す。鉄仮面さんの二分は、それだろ"
-        },
-        {
-          "speaker": "sumi",
           "face": "smile",
           "text": "ここで覚えろ。お前が休む間、誰に火を任せるか。それはお前が選べ"
         },
@@ -3283,6 +3239,10 @@
           "speaker": "",
           "face": "",
           "text": "スミさんは、奥の席を一度だけ見た。"
+        },
+        {
+          "type": "bg",
+          "bg": "res://assets/backgrounds/bg_tonari_inside_night.png"
         },
         {
           "speaker": "",
@@ -4197,16 +4157,6 @@
           "speaker": "naru",
           "face": "smile",
           "text": "……じゃあ、目の前で言う。顔、見たいしな"
-        },
-        {
-          "speaker": "naru",
-          "face": "smile",
-          "text": "また作り合おうぜ。次の大会でも、その次でも"
-        },
-        {
-          "speaker": "hajime",
-          "face": "smile",
-          "text": "うん。次も、二人とも作ろう"
         },
         {
           "speaker": "",

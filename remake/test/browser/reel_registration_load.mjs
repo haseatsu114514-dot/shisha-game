@@ -273,7 +273,10 @@ await suite('reel-registration-load', async check => {
     }
     const beforeRules = await snapshot(page);
     await tap(page, '[data-test="day2-guide-rules"]', touch);
-    assert.match(await page.locator('[data-test="rule-sheet"]').innerText(), /どこで何点入れるかは審査員次第.*もう一口吸いたい一台/);
+    const rules = page.locator('[data-test="rule-sheet"]');
+    assert.match(await rules.innerText(), /準備・提供・調整に分けて投票。総得票で順位を決める/);
+    await tap(page, '[data-test="rule-sheet"] summary', touch);
+    assert.match(await rules.innerText(), /どこで何点入れるかは審査員次第.*もう一口吸いたい一台/s);
     await tap(page, '[data-test="rule-sheet-close"]', touch);
     await guide.waitFor();
     assert.deepEqual(await snapshot(page), beforeRules);
