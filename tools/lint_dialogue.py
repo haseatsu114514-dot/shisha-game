@@ -7,6 +7,7 @@ data/dialogue/*.json を走査し、以下を検査:
   ERROR（exit 1）:
     - JSON が壊れている
     - speaker が data/characters.json の id にもモブ話者ホワイトリストにも無い
+    - サメちゃんの腹話術でコロちゃんの名札指定が抜けている
     - 旧名・旧設定・旧タイトルの混入（にしお / ましろさん / シーシャ・ステーション /
       地方予選 / ドクター・ケムリ / 煙の向こう側 / 技術力 / 洞察力 など）
     - 略記「DA」（ダブルアップルは略さない）
@@ -237,6 +238,8 @@ def main() -> int:
                 sp = ln.get("speaker")
                 if sp is not None and sp not in file_whitelist:
                     errors.append(f"{where}: 未登録の speaker '{sp}'（characters.json に無い）")
+                if sp == "samechan" and ln.get("face") == "ventriloquism" and ln.get("voice") != "korochan":
+                    errors.append(f'{where}: 腹話術の名札には "voice": "korochan" が必要（{ln.get("text", "")}）')
 
                 if "inner" in ln:
                     if sp != "hiyori" or ln.get("type"):
