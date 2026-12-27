@@ -140,7 +140,10 @@ async function renderDetours(owner) {
 async function readDetour(owner, id) {
   // 押した時点で条件を引き直す。古い画面・二重クリックで再読しない。
   const scene = availableAftermathDetours(state).find(item => item.id === id);
-  if (scene && !await readScene(owner, scene)) return;
+  // 自由行動中は本筋の次の場面（なるへの報告）の時刻ではなく、いまの昼夜で店を描く。
+  const visit = Number.isInteger(state.flags._ch3_aftermath.tokyoTurns)
+    ? { ...scene, slot: state.slot } : scene;
+  if (scene && !await readScene(owner, visit)) return;
   if (scene && completeAftermathDetour(state, id)) save();
   // 鉄の煙の寄り道を読んだその場で、灯した授業をヴォルクに相談する（大会前の寄り道の鉄の煙と同じ）
   if (scene?.location === "鉄の煙" && live(owner)) await consultAftermathLesson(owner, "volk");
@@ -155,8 +158,7 @@ async function readAftermathFinale(owner, who) {
   // 押した時点で条件を引き直す。古い画面・二重クリックで再読しない。
   const entry = availableAftermathFinales(state, finaleDue).find(item => item.who === who);
   if (!entry || !live(owner)) return;
-  const scene = CH3_AFTERMATH_SCENES[chapterThreeAftermathProgress(state).stage];
-  const background = bgUrl(entry.bg, scene?.slot ? "night" : "day");
+  const background = bgUrl(entry.bg, state.slot ? "night" : "day");
   await enterScene(background);
   if (!live(owner)) return;
   showScreen("none", null);
@@ -176,8 +178,7 @@ async function consultAftermathLesson(owner, who) {
   // 押した時点で条件を引き直す。古い画面・二重クリック・相談済みでは何もしない。
   const entry = availableAftermathLessons(state, readyLessons).find(item => item.who === who);
   if (!entry || !live(owner)) return;
-  const scene = CH3_AFTERMATH_SCENES[chapterThreeAftermathProgress(state).stage];
-  const background = bgUrl(entry.bg, scene?.slot ? "night" : "day");
+  const background = bgUrl(entry.bg, state.slot ? "night" : "day");
   await enterScene(background);
   if (!live(owner)) return;
   showScreen("none", null);
