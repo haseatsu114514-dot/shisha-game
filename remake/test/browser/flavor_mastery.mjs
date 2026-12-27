@@ -19,7 +19,7 @@ await suite('flavor-mastery',async check=>{
   assert.doesNotMatch(await lemon.innerText(),/私物|まかない/);
   await lemon.tap();
   assert.match(await page.locator('[data-test="flavor-info-mastery"]').innerText(),/熟練度 ★☆☆☆☆/);
-  await page.getByRole('button',{name:'配合に戻る'}).tap();
+  await page.locator('[data-test="sheet-flavor-info-close"]').tap();
   assert(await button('ok').isEnabled());
   await button('ok').tap();
   const stock=await page.evaluate(async()=>{
