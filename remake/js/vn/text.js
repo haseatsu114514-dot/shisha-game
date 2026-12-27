@@ -76,6 +76,16 @@ const PHRASE_FEATURES = [["UW1", -3, -2], ["UW2", -2, -1], ["UW3", -1, 0], ["UW4
 const HIRAGANA_PAIR_MIN_SCORE = 500;
 const KANJI = /^[\u3400-\u4dbf\u4e00-\u9fff々〆]$/;
 const ASCII_WORD = /^[0-9A-Za-z]$/;
+// 推定も辞書も文節の頭と誤る、語の途中と付属語（境の前｜後ろ）。「駅の方｜へ」「帰る｜ぞ」「急が｜ず」「笑｜おうとして」（#6356）
+const NOT_HEAD = new RegExp([
+  "｜へ(?![ぁぇえーんこっりばたへ])",
+  "｜(?:[ぞよねなわぜ]|よね|よな|わね|わよ|かな)[っぁぃぇぉー〜]*(?=[、。！？!?…‥」』）♡♪ 　]|$)",
+  "｜ず(?![っらいれ])", "｜ぬ(?![ぁ-ゖー])", "｜ぬ[のがじぬ]", "[ぁ-ん]｜げ(?=[なにでさ、。])", "な｜せえ", "[急選]([がば])｜[なずせ]",
+  "は｜み出", "[^ぁ-ん]に｜じ[んみむ]", "[がはもを]に｜じ[んみむ]", "の｜ぞ[きいかけこ]", "ありが｜た", "まと｜[まめ]", "焦が｜し", "(?:しゃ|せ)が｜[まみむめん]", "声が｜け",
+  "[てで]｜た(?:だけ|みたい|ら|り|んだ|の(?![しむみま])|[、。！？」』）]|$)", "ふさい｜だ",
+  "[一-龠]｜おう(?=と[しす、思]|[かぜねよっ、。！？」])", "[一-龠]｜わ[ずんなれせぬ]", "微笑｜[まみむめん]", "[吹泣鳴響輝届咲]｜い[たて]", "寝｜そべ", "綿｜あめ", "火｜おこ",
+  "[一-龠]｜(?:なん[でだ]|なの|だ(?:から|け[どれ]|が|と|よ|ね|な|[、。！？」]|$)|[はよた](?![ぁ-ん])|ごと(?![くき])|ぶん|のみ(?=[、。]|$))",
+].join("|"));
 const words = typeof Intl?.Segmenter === "function"
   ? new Intl.Segmenter("ja", { granularity: "word" }) : null;
 function phraseScore(plain, i) {
@@ -106,7 +116,7 @@ function phraseStarts(tokens) {
     const before = tokens[previousVisible(tokens, k)]?.value || "", after = token.value;
     if (before === after || (ASCII_WORD.test(before) && ASCII_WORD.test(after))) return;
     const score = phraseScore(plain, at);
-    if (score <= 0) return;
+    if (score <= 0 || NOT_HEAD.test(`${plain.slice(Math.max(0, at - 3), at)}｜${plain.slice(at, at + 6)}`)) return;
     weak.add(k);
     if (KANJI.test(before) && KANJI.test(after)) return;
     if (score > (HIRAGANA.test(before) && HIRAGANA.test(after) ? HIRAGANA_PAIR_MIN_SCORE : 0)) strong.add(k);

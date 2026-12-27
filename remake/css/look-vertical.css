@@ -790,7 +790,7 @@ body[data-screen="boot"] :is(.vt-dpad, .vt-a) { background-image: none; }
 .vt-notice[data-kind="good"] { --notice-accent: #c3b0ff; }
 .vt-notice[data-kind="warn"] { --notice-accent: var(--vt-amber); }
 .vt-notice-mark { flex: none; color: var(--notice-accent); font-weight: 900; }
-.vt-notice-text { min-width: 0; overflow-wrap: anywhere; }
+.vt-notice-text { min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
 .vt-notice-text > :is(strong, small) { display: block; }
 .vt-notice-text > small { font-size: max(12px, .9em); font-weight: 700; letter-spacing: .01em; }
 

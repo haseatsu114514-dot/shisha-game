@@ -61,8 +61,9 @@ const dictionary = typeof Intl?.Segmenter === "function" ? new Intl.Segmenter("j
 const HEADS = /^(?:です|でし|だっ|だろ|でき|なら|なっ|なる|いい|いる|くだ|くれ|もら|よう|こと|もの|ほし|みた|みる|みせ|ある|あり|あっ|する|して|しま|され|させ|つい|ため|とき|ところ|うち|どこ|かも)/;
 /** 欄より長い文節を、辞書の語の境で2つに分ける。上の語の前か、助詞の後ろを選び、なければ真ん中に近い境。 */
 const halves = cached((piece) => {
-  const cuts = (dictionary ? [...dictionary.segment(piece)] : []).map(({ index }) => ({ at: index, head: piece.slice(0, index), rest: piece.slice(index) }))
-    .filter(({ head, rest }) => size(head) > 1 && size(rest) > 1 && !LINE_END.test(rest) && !/^[っゃゅょん]/.test(rest))
+  const cuts = (dictionary ? [...dictionary.segment(piece)] : [])
+    .map(({ index, segment }) => ({ at: index, head: piece.slice(0, index), rest: piece.slice(index), segment }))
+    .filter(({ head, rest, segment }) => size(head) > 1 && size(rest) > 1 && !LINE_END.test(rest) && !/^(?:[っゃゅょん]|[のをがにはでとへもやかねよ]$)/.test(segment))
     .sort((a, b) => Math.abs(piece.length / 2 - a.at) - Math.abs(piece.length / 2 - b.at));
   const cut = cuts.find(({ head, rest }) => HEADS.test(rest) || /[のをがにはでとへもか、]$/.test(head) && /^[^ぁ-ゖ]/.test(rest)) || cuts[0];
   return cut ? [cut.head, cut.rest] : [piece];
