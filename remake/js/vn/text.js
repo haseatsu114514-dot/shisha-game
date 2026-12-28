@@ -389,6 +389,23 @@ export function autoWrap(raw, limit = WRAP_LIMIT, layout = {}) {
 }
 
 /**
+ * autoWrap と同じ位置で折った行。折れた所で表示から消える空白を前の行の終わりに残すので、つなげると元の文に戻る。
+ * <br> で折る欄（制作の一言・TRPGの台詞）で、読み上げと照合に使う本文（textContent）を変えないため。
+ */
+export function wrapLines(raw, limit = WRAP_LIMIT, layout = {}) {
+  const text = String(raw), rows = autoWrap(text, limit, layout).split("\n"), out = [];
+  let at = 0;
+  for (const row of rows) {
+    const from = text.indexOf(row, at);
+    if (from < 0) return rows; // タグを行ごとに付け直した文など。元の文とは突き合わせられない
+    if (out.length) out[out.length - 1] += text.slice(at, from).replace("\n", "");
+    out.push(row);
+    at = from + row.length;
+  }
+  return out;
+}
+
+/**
  * ブラウザに折らせる短い文（返事の札など）の、折ってよい位置で区切った断片。台詞と同じ規則で、文末・読点・文節の頭だけを区切りにする。
  * 呼び出し側は断片の間に <wbr> を置き、CSS で他の位置では折らない（word-break: keep-all）。
  * Safari は word-break: auto-phrase に対応しておらず、返事が「相手ってど／んな」のように語の途中で折れた（#4716）。

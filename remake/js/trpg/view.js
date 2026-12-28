@@ -14,7 +14,7 @@ import { playTrpgEntrance } from "./entrance.js";
 import { playIncarnation, playSceneCard, playResultCut, playClueCard, impact } from "./stage-fx.js";
 import { playRollShow, rollShowArt, rollShowReady, showRollChoice, SKILL_LOGO } from "./roll-show.js";
 import { createD20, restPose } from "./dice3d.js";
-import { autoWrap } from "../vn/text.js";
+import { wrapLines } from "../vn/text.js";
 import { hasPictureBook, playPictureBook } from "./picture-book.js";
 import { createImageBank, TABLE_ART } from "./image-bank.js";
 
@@ -679,7 +679,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     if (!overlay && !busy) (focusTest && root.querySelector('[data-test="' + focusTest + '"]') || root).focus({ preventScroll: true });
   }
   /**
-   * 台詞の折り返し（#3199）: 本編の会話と同じ組版（vn/text.js の autoWrap＝文節・禁則・語の保護）で、台詞欄の幅が全角何字分かに
+   * 台詞の折り返し（#3199）: 本編の会話と同じ組版（vn/text.js の wrapLines＝文節・禁則・語の保護）で、台詞欄の幅が全角何字分かに
    * 合わせて折る位置を決め、そこに <br> を入れる。ブラウザ任せ（文節折り＋balance）では、2行をそろえるために1行目が文の途中で
    * 早く切れ（「世界一普通の／一台を」）、文節折りの無い Safari では語の途中でも切れていた。文字は足さない・消さない
    * （textContent は台詞のまま）。測れない時（欄が隠れている・試験の仮のDOM）はブラウザの折り返しのまま。
@@ -698,7 +698,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     const limit = Math.max(6, Math.floor(speech.clientWidth / (size + (parseFloat(style.letterSpacing) || 0))));
     if (speech.dataset.wrapped === raw && speech.dataset.limit === String(limit)) return true;
     let lines;
-    try { lines = autoWrap(raw, limit).split("\n"); } catch { return false; }
+    try { lines = wrapLines(raw, limit); } catch { return false; }
     speech.dataset.wrapped = raw; speech.dataset.limit = String(limit);
     speech.replaceChildren(...lines.flatMap((line, i) => i ? [el("br"), line] : [line]));
     return true;
