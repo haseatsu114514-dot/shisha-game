@@ -221,18 +221,27 @@ test("三本勝負の抽選は未使用店だけ。終了後は最初の店も�
 
 test("提供順や送信時の申告によらず、対戦開始時の席と配合で味を判定する", async t => {
   const { post, tick } = await local(t);
-  const a = auth(await post("create", { ...player, character: "adam" }));
-  const b = auth(await post("join", { ...player, character: "naru", code: a.code }));
-  await post("ready", a);
-  await post("ready", b);
-  tick(3000);
-  await post("submit", { ...b, entry: { ...entry, edge: 3 } }, 400);
-  await post("submit", { ...b, entry, character: "adam" });
-  const end = await post("submit", { ...a, entry, character: "naru" });
+  async function play(cup) {
+    const a = auth(await post("create", { ...player, character: "adam" }));
+    const b = auth(await post("join", { ...player, character: "naru", code: a.code }));
+    await post("ready", a);
+    await post("ready", b);
+    tick(3000);
+    await post("submit", { ...b, entry: { ...cup, edge: 3 } }, 400);
+    await post("submit", { ...b, entry: cup, character: "adam" });
+    const end = await post("submit", { ...a, entry: cup, character: "naru" });
+    assert.deepEqual(end.entries, [cup, cup]);
+    assert.deepEqual((await post("state", b)).result, end.result);
+    return end;
+  }
+  // チョコ単品は甘味だけなので、なるの得意とアダムの苦手で差がつく。
+  const end = await play({ ...entry, mix: { chocolate: 12 } });
   assert.equal(end.result.winner, 1);
   assert.deepEqual(end.result.votes, Array(3).fill({ side: 1, reason: "味が好みに近い" }));
-  assert.deepEqual(end.entries, [entry, entry]);
-  assert.deepEqual((await post("state", b)).result, end.result);
+  // コーラは甘味と刺激が半分ずつ。得意・苦手の補正がどちらにも付かない。
+  const draw = await play(entry);
+  assert.equal(draw.result.winner, null);
+  assert.deepEqual(draw.result.votes.map(v => v.side), [null, null, null]);
 });
 
 test("回線が戻るまで開始を待つ。提供した席は離れても一台を残し、結果を期限で消す", async t => {
