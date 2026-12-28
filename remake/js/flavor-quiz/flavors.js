@@ -14,6 +14,10 @@ const dozaj = (slug, file) => ({
 // 投稿済みのリンクを保つため、公開後は英名を変更しない。
 export const flavorSlug = flavor => flavor.english.toLowerCase().replaceAll(" ", "-");
 
+// 題名は空白の所でだけ折る（「初対面でも な／ぜか幼なじみ」と、語の途中で割れていた）。紹介ページと共用。
+export const titleHtml = ({ title }) => title.includes(" ")
+  ? title.split(" ").map(part => `<span>${part}</span>`).join(" ") : title;
+
 // ひと言や絵を変えたら remake/tools/build_flavor_quiz.mjs でリンク先も更新する。
 // シェア専用の植物画。crop はショップの flavors.webp、tile は ingredients.webp の左上からの順番。
 export const flavors = {

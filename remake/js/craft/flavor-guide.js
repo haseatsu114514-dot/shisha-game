@@ -75,7 +75,7 @@ export function flavorFeatureCard(flavor, { description = "", makerLabel = "", l
     know.thermalNote ? el("p.flavor-guide-note", { dataset: { test: "flavor-thermal-note" }, text: know.thermalNote }) : null,
     know.bandHint ? el("p.flavor-guide-note", { dataset: { test: "flavor-band-hint" }, text: know.bandHint }) : null,
     el("small.flavor-guide-caption", { text: know.rough
-      ? "葉の特徴 使い慣れていないので強さはだいたい 品質点ではありません"
+      ? "葉の特徴 使い慣れていないので強さはおおよその目安 品質点ではありません"
       : "葉の特徴 棒は強さの目安で 品質点ではありません" }),
     el("p.flavor-guide-next", { dataset: { test: "flavor-next" }, text: know.next
       ? `熟練度★${know.next.level}で：${know.next.text}が分かる`

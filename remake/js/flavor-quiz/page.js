@@ -1,5 +1,5 @@
 import { questions, diagnose } from "./quiz.js";
-import { flavors, flavorSlug } from "./flavors.js";
+import { flavors, flavorSlug, titleHtml } from "./flavors.js";
 import { resultImage } from "./cards.js";
 import {
   buildShareText, buildXIntentUrl, canShareImageFile, canvasToBlob, exportFilename,
@@ -108,7 +108,7 @@ async function finish() {
   const flavor = flavors[key];
   $("result").style.setProperty("--accent", flavor.color);
   $("name").textContent = flavor.name;
-  $("title").textContent = flavor.title;
+  $("title").innerHTML = titleHtml(flavor);
   $("story").textContent = flavor.story;
   $("quip").textContent = flavor.quip;
   $("pace").textContent = `${pace}　回答時間の中央値 ${seconds(median)}秒`;

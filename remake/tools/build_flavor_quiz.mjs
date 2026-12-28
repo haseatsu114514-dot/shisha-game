@@ -16,12 +16,12 @@ try {
   await page.route("https://**", route => route.abort());
   await page.goto("http://127.0.0.1:8123/remake/flavor-quiz.html");
   const entries = await page.evaluate(async () => {
-    const { flavors, flavorSlug } = await import("./js/flavor-quiz/flavors.js");
+    const { flavors, flavorSlug, titleHtml } = await import("./js/flavor-quiz/flavors.js");
     const { SHARE_GAME_URL } = await import("./js/core/share-image.js");
-    return Object.values(flavors).map(flavor => ({ flavor, slug: flavorSlug(flavor), root: SHARE_GAME_URL }));
+    return Object.values(flavors).map(flavor => ({ flavor, slug: flavorSlug(flavor), heading: titleHtml(flavor), root: SHARE_GAME_URL }));
   });
 
-  for (const { flavor, slug, root } of entries) {
+  for (const { flavor, slug, heading, root } of entries) {
     const jpeg = await page.evaluate(async flavor => {
       const { drawIngredient } = await import("./js/flavor-quiz/cards.js");
       const logo = document.querySelector(".game-logo img");
@@ -92,7 +92,7 @@ try {
           <span id="brand">${escape(product.brand)}</span>
           <small id="source">出典 ${escape(product.source)} ↗</small>
         </a>
-        <div><h3>${escape(title)}</h3><p id="story">${escape(story)}</p></div>
+        <div><h3>${heading}</h3><p id="story">${escape(story)}</p></div>
       </div>
       <p id="quip">${escape(quip)}</p>
       <p class="meta">全20問　◆　約2分　◆　全30種</p>
