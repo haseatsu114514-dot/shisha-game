@@ -258,11 +258,11 @@ await suite("ch4-staff-work", async check => {
     assert(log.lines.some(line => line.id === "ch4_staff_order" && line.speaker === "shop_clerk"
       && /椅子をずらした|番号を揃えて/.test(line.text)), "the returning staff member must remember the actual work");
     const feedback = text(log, "ch4_staff_returned"), echo = text(log, "ch4_staff_match_echo");
-    assert.match(feedback, spec.result === "good" ? /今は、香りが分かります/ : /まだ少し吸いづらい/);
-    assert.doesNotMatch(feedback, spec.result === "good" ? /まだ少し吸いづらい|作り直す間/ : /今は、香りが分かります|作り直す間/);
+    assert.match(feedback, spec.result === "good" ? /今は 香りが分かります/ : /まだ少し吸いづらい/);
+    assert.doesNotMatch(feedback, spec.result === "good" ? /まだ少し吸いづらい|作り直す間/ : /今は 香りが分かります|作り直す間/);
     assert.match(echo, spec.order ? /先に吸い心地の強さを聞いた/ : /先に甘さの好みを聞いた/);
-    assert.match(echo, spec.coals ? /炭を3個、いつもの位置に替えた/ : /炭を替えずに整えようとした/);
-    assert.match(echo, spec.result === "good" ? /戻してからの返事まで/ : /一度戻しても、整いきらなかった/);
+    assert.match(echo, spec.coals ? /炭を3個 いつもの位置に替えた/ : /炭を替えずに整えようとした/);
+    assert.match(echo, spec.result === "good" ? /戻してからの返事まで/ : /一度戻しても 整いきらなかった/);
     assert.doesNotMatch(echo, /リハーサルでも通した|作り直しを頼んだ/);
     assert.deepEqual(chunks.flatMap(chunk => chunk.warnings), [], "all real VN branches must resolve, including before LOAD");
   }, { reducedMotion: "reduce" });

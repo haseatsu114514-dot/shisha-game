@@ -3,55 +3,55 @@
   "dialogues": [
     {
       "dialogue_id": "craft_inner_holes_watch",
-      "lines": [{ "speaker": "hajime", "face": "normal", "text": "アルミを破らないように、間隔をそろえて開けよう" }]
+      "lines": [{ "speaker": "hajime", "face": "normal", "text": "アルミを破らないように 間隔をそろえて開けよう" }]
     },
     {
       "dialogue_id": "craft_inner_holes_good",
-      "lines": [{ "speaker": "hajime", "face": "smile", "text": "よし、狙ったところに開けられた" }]
+      "lines": [{ "speaker": "hajime", "face": "smile", "text": "よし 狙ったところに開けられた" }]
     },
     {
       "dialogue_id": "craft_inner_holes_bad",
-      "lines": [{ "speaker": "hajime", "face": "serious", "text": "ずれてしまった。力を抜いて、次の位置を見よう" }]
+      "lines": [{ "speaker": "hajime", "face": "serious", "text": "ずれてしまった 力を抜いて 次の位置を見よう" }]
     },
     {
       "dialogue_id": "craft_inner_holes_excellent",
-      "lines": [{ "speaker": "hajime", "face": "smile", "text": "きれいにそろった。熱もむらなく回ってくれそうだ" }]
+      "lines": [{ "speaker": "hajime", "face": "smile", "text": "きれいにそろった 熱もむらなく回ってくれそうだ" }]
     },
     {
       "dialogue_id": "craft_inner_holes_good_result",
-      "lines": [{ "speaker": "hajime", "face": "normal", "text": "だいたいそろった。光に透かすと、間隔の差が見える" }]
+      "lines": [{ "speaker": "hajime", "face": "normal", "text": "だいたいそろった 光に透かすと 間隔の差が見える" }]
     },
     {
       "dialogue_id": "craft_inner_holes_retry",
-      "lines": [{ "speaker": "hajime", "face": "serious", "text": "少しばらついた。押す指に、力が入っていた" }]
+      "lines": [{ "speaker": "hajime", "face": "serious", "text": "少しばらついた 押す指に 力が入っていた" }]
     },
     {
       "dialogue_id": "craft_inner_vent_watch",
-      "lines": [{ "speaker": "hajime", "face": "normal", "text": "蓋を開ければ熱が逃げる。どこまで熱を残そうか" }]
+      "lines": [{ "speaker": "hajime", "face": "normal", "text": "蓋を開ければ熱が逃げる どこまで熱を残そうか" }]
     },
     {
       "dialogue_id": "craft_inner_heat_watch",
-      "lines": [{ "speaker": "hajime", "face": "normal", "text": "黒いところが消えるまで。角まで赤くなるのを待とう" }]
+      "lines": [{ "speaker": "hajime", "face": "normal", "text": "黒いところが消えるまで 角まで赤くなるのを待とう" }]
     },
     {
       "dialogue_id": "craft_inner_heat_good",
-      "lines": [{ "speaker": "hajime", "face": "smile", "text": "取れた。角まで赤い。この色を覚えておこう" }]
+      "lines": [{ "speaker": "hajime", "face": "smile", "text": "取れた 角まで赤い この色を覚えておこう" }]
     },
     {
       "dialogue_id": "craft_inner_heat_bad",
-      "lines": [{ "speaker": "hajime", "face": "serious", "text": "色の変わるところを、もう少し丁寧に見よう" }]
+      "lines": [{ "speaker": "hajime", "face": "serious", "text": "色の変わるところを もう少し丁寧に見よう" }]
     },
     {
       "dialogue_id": "craft_inner_heat_excellent",
-      "lines": [{ "speaker": "hajime", "face": "smile", "text": "芯まで焼けた。いいタイミングで取れたと思う" }]
+      "lines": [{ "speaker": "hajime", "face": "smile", "text": "芯まで焼けた いいタイミングで取れたと思う" }]
     },
     {
       "dialogue_id": "craft_inner_heat_good_result",
-      "lines": [{ "speaker": "hajime", "face": "normal", "text": "悪くない焼け方だ。炭ごとに、赤の濃さが少し違う" }]
+      "lines": [{ "speaker": "hajime", "face": "normal", "text": "悪くない焼け方だ 炭ごとに 赤の濃さが少し違う" }]
     },
     {
       "dialogue_id": "craft_inner_heat_retry",
-      "lines": [{ "speaker": "hajime", "face": "serious", "text": "取りどころがそろわなかった。色より先に、手が動いた" }]
+      "lines": [{ "speaker": "hajime", "face": "serious", "text": "取りどころがそろわなかった 色より先に 手が動いた" }]
     },
     {
       "dialogue_id": "craft_inner_steam_watch",
@@ -67,63 +67,63 @@
     },
     {
       "dialogue_id": "craft_inner_steam_excellent",
-      "lines": [{ "speaker": "hajime", "face": "smile", "text": "落ち着いて待てた。熱も入ってきている" }]
+      "lines": [{ "speaker": "hajime", "face": "smile", "text": "落ち着いて待てた 熱も入ってきている" }]
     },
     {
       "dialogue_id": "craft_inner_steam_good_result",
-      "lines": [{ "speaker": "hajime", "face": "normal", "text": "少し気が散ったけど、最後まで待てた" }]
+      "lines": [{ "speaker": "hajime", "face": "normal", "text": "少し気が散ったけど 最後まで待てた" }]
     },
     {
       "dialogue_id": "craft_inner_steam_retry",
-      "lines": [{ "speaker": "hajime", "face": "serious", "text": "雑念が多かった。気づくと、肩が上がっていた" }]
+      "lines": [{ "speaker": "hajime", "face": "serious", "text": "雑念が多かった 気づくと 肩が上がっていた" }]
     },
     {
       "dialogue_id": "craft_inner_pull_watch",
-      "lines": [{ "speaker": "hajime", "face": "normal", "text": "熱と味を口で確かめて、少しずつ整えよう" }]
+      "lines": [{ "speaker": "hajime", "face": "normal", "text": "熱と味を口で確かめて 少しずつ整えよう" }]
     },
     {
       "dialogue_id": "craft_inner_pull_good",
-      "lines": [{ "speaker": "hajime", "face": "smile", "text": "煙が太くなって、香りが乗ってきた" }]
+      "lines": [{ "speaker": "hajime", "face": "smile", "text": "煙が太くなって 香りが乗ってきた" }]
     },
     {
       "dialogue_id": "craft_inner_pull_bad",
-      "lines": [{ "speaker": "hajime", "face": "serious", "text": "口に来る熱が合ってない。吸い方を変えてみよう" }]
+      "lines": [{ "speaker": "hajime", "face": "serious", "text": "口に来る熱が合ってない 吸い方を変えてみよう" }]
     },
     {
       "dialogue_id": "craft_inner_pull_excellent",
-      "lines": [{ "speaker": "hajime", "face": "smile", "text": "この温度なら、気持ちよく吸ってもらえそうだ" }]
+      "lines": [{ "speaker": "hajime", "face": "smile", "text": "この温度なら 気持ちよく吸ってもらえそうだ" }]
     },
     {
       "dialogue_id": "craft_inner_pull_good_result",
-      "lines": [{ "speaker": "hajime", "face": "normal", "text": "ちゃんとまとまった。一口ごとに、熱が少しだけ揺れた" }]
+      "lines": [{ "speaker": "hajime", "face": "normal", "text": "ちゃんとまとまった 一口ごとに 熱が少しだけ揺れた" }]
     },
     {
       "dialogue_id": "craft_inner_pull_retry",
-      "lines": [{ "speaker": "hajime", "face": "serious", "text": "温度を合わせきれなかった。ホースを握る手が、硬い" }]
+      "lines": [{ "speaker": "hajime", "face": "serious", "text": "温度を合わせきれなかった ホースを握る手が 硬い" }]
     },
     {
       "dialogue_id": "craft_inner_default_watch",
-      "lines": [{ "speaker": "hajime", "face": "normal", "text": "手元を確かめながら、一つずつ進めよう" }]
+      "lines": [{ "speaker": "hajime", "face": "normal", "text": "手元を確かめながら 一つずつ進めよう" }]
     },
     {
       "dialogue_id": "craft_inner_default_good",
-      "lines": [{ "speaker": "hajime", "face": "smile", "text": "よし、落ち着いて続けよう" }]
+      "lines": [{ "speaker": "hajime", "face": "smile", "text": "よし 落ち着いて続けよう" }]
     },
     {
       "dialogue_id": "craft_inner_default_bad",
-      "lines": [{ "speaker": "hajime", "face": "serious", "text": "ひと息ついて、手元を確かめよう" }]
+      "lines": [{ "speaker": "hajime", "face": "serious", "text": "ひと息ついて 手元を確かめよう" }]
     },
     {
       "dialogue_id": "craft_inner_default_excellent",
-      "lines": [{ "speaker": "hajime", "face": "smile", "text": "うまくできた。指が、迷わずに動いた" }]
+      "lines": [{ "speaker": "hajime", "face": "smile", "text": "うまくできた 指が 迷わずに動いた" }]
     },
     {
       "dialogue_id": "craft_inner_default_good_result",
-      "lines": [{ "speaker": "hajime", "face": "normal", "text": "ちゃんと形になった。途中で一度、手が急いだ" }]
+      "lines": [{ "speaker": "hajime", "face": "normal", "text": "ちゃんと形になった 途中で一度 手が急いだ" }]
     },
     {
       "dialogue_id": "craft_inner_default_retry",
-      "lines": [{ "speaker": "hajime", "face": "serious", "text": "慌ててしまった。目が、手より先に次へ行っていた" }]
+      "lines": [{ "speaker": "hajime", "face": "serious", "text": "慌ててしまった 目が 手より先に次へ行っていた" }]
     }
   ]
 }

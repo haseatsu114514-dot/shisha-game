@@ -205,8 +205,10 @@ function validate(rel) {
         const text = typeof page.text === "string" ? page.text.trim() : "";
         if (need(text, where + ".text が空か文字列ではない")) {
           need(Array.from(text).length <= 60, where + ".text は60字以内");
-          const sentences = text.match(/[。！？!?]+/gu) || [];
-          need(text.endsWith("。") && sentences.length <= 2, where + ".text は「。」で終わる2文以内");
+          // 絵本は文の間だけを半角スペースで区切る（#6371）。
+          const sentences = text.split(/[！？!? ]+/u).filter(Boolean);
+          need(!/[。、]|  |[^\S ]/u.test(text) && sentences.length >= 1 && sentences.length <= 2,
+            where + ".text は句読点を使わず半角スペースで区切る2文以内");
         }
       }
     }

@@ -71,8 +71,8 @@ const save = (extra = {}) => ({ chapter: 5, flags: {}, finales: {}, lovers: [], 
   // 台本: 締めくくりの持ち物と、ほかの場面で一度だけ使う言葉を先に使わない
   const body = JSON.stringify(byId("taiyo_bond").ch5_taiyo_bond_6.lines);
   assert.doesNotMatch(body, /カカッテコイ|休憩所|眠れ|祭りのあと|帰りそびれ|もフェスタ|フェスタだ/);
-  assert.match(body, /今の、なし！/);
-  assert.match(body, /……今の、なしで/);
+  assert.match(body, /今の なし！/);
+  assert.match(body, /……今の なしで/);
 }
 
 // ---- MENU の残件: FESTAの段階は第4章だけ、屋敷の段階は第5章だけ。着地後は残さない -----------------
@@ -171,7 +171,7 @@ const save = (extra = {}) => ({ chapter: 5, flags: {}, finales: {}, lovers: [], 
     assert.doesNotMatch(body(sheikh.ch5_sheikh_bond_2), /思ったより苦くて/);
     assert.match(body(sheikh.ch5_sheikh_bond_2), /大会のあとに頂いた時も/);
     // 「友人」は締めくくりで初めて口にする。巡回の手紙で先に使わない
-    assert.match(body(sheikh.ch5_sheikh_bond_finale), /君は、私の友人だ/);
+    assert.match(body(sheikh.ch5_sheikh_bond_finale), /君は 私の友人だ/);
     for (const id of ["ch5_dubai_letter", "ch5_dubai_letter_again", "ch5_dubai_letter_again_b"]) assert.doesNotMatch(body(ch5[id]), /友人/, id);
     // 太陽の出身は、はじめが訊く前に本人が言う
     const festa2 = taiyo.ch4_festa_bond_2.lines.map(line => line.text || "");

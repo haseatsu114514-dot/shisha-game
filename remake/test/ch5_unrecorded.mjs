@@ -31,7 +31,7 @@ for (const selected of choice.choices) {
   const lines = source.lines.flatMap(line => line === choice ? source.branches[selected.next] : [line]);
   assert(lines.some(line => /水/.test(line.text)));
   assert(lines.some(line => /注文/.test(line.text)));
-  assert(lines.some(line => /日を決めるかどうかは、まだこれから/.test(line.text)));
+  assert(lines.some(line => /日を決めるかどうかは まだこれから/.test(line.text)));
 }
 for (const line of [...source.lines, ...Object.values(source.branches).flat()]) {
   assert(!["apply", "set_flag", "remember"].includes(line.type), "Ordinary work must not grant rewards or complete an optional scene");

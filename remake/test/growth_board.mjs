@@ -531,7 +531,7 @@ core.state.affinity.adam = 0;
     assert.match(naru, /なるさん/, `第${chapter}章 ${phase}: 大会前はなるさん`);
     assert.doesNotMatch(naru, /なるって/);
     assert.match(said("lesson_ageha_zuboo", chapter, phase).join("\n"), /ですか/, "大会前のあげはさんには丁寧語");
-    assert(rows("lesson_steve_pizza", chapter, phase).some((l) => l.text === "グッド。大会が終わって、東京にいる最後の夜にしよう"));
+    assert(rows("lesson_steve_pizza", chapter, phase).some((l) => l.text === "グッド 大会が終わって 東京にいる最後の夜にしよう"));
   }
   for (const [chapter, phase] of [[3, "aftermath"], [4, "daily"], [5, "daily"]]) {
     const naru = said("lesson_naru_watch", chapter, phase).join("\n");

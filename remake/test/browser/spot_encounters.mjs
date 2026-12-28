@@ -360,12 +360,12 @@ await suite("spot-encounters", async check => {
       E.clear(); await E.vn.play("ch1_adam_group_soutoku");
       return { first, second, regulars: E.lines(), memories: E.core.state.relationshipMemories };
     });
-    assert(r.first.some(t => t.includes("この袋、どこで")));
-    assert(r.first.some(t => t.includes("在庫は、ダブルアップル")), "Adam tells the visitor which flavor is in stock");
+    assert(r.first.some(t => t.includes("この袋 どこで")));
+    assert(r.first.some(t => t.includes("在庫は ダブルアップル")), "Adam tells the visitor which flavor is in stock");
     assert(r.first.some(t => t.includes("さっぱりしたい")));
     assert(r.first.some(t => t.includes("メニューを見ず")));
     assert(r.second.some(t => t.includes("今は十種類")) && r.second.some(t => t.includes("熱の入り方")));
-    assert(r.second.some(t => t.includes("ミントなど、数種類")));
+    assert(r.second.some(t => t.includes("ミントなど 数種類")));
     assert(r.regulars.some(t => t.includes("変わり種")) && r.regulars.some(t => t.includes("そこは変わらない")));
     assert(r.memories.includes("adam_origin") && r.memories.includes("adam_blend"));
   });

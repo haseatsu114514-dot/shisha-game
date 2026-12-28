@@ -546,7 +546,7 @@ await check('in Tokyo/Dubai, lover notes do not assume hajime is in town; the an
   const filled = (v, n) => JSON.stringify(v.m.map(t => typeof t === 'string' ? t.replace('{n}', n) : t));
   // 文面の決まり: 地元前提の朝のひとことは印だけ付け、どの恋人にも離れていても届く文を残す。離れている日の記念日はいつもの記念日と同じ恋人だけ。
   const hometown = lover.morning.tsumugi.filter(v => v.hometown);
-  same(hometown.map(v => v.m[0]), ['……今日、tonariに行きます']);
+  same(hometown.map(v => v.m[0]), ['……今日 tonariに行きます']);
   for (const [id, pool] of Object.entries(lover.morning)) assert(pool.some(v => !v.hometown), `${id}: an away-safe morning note`);
   const awayIds = Object.keys(lover.anniversary_away).filter(id => !id.startsWith('_'));
   for (const id of ['minto', 'ageha']) assert(awayIds.includes(id), `${id}: the anniversary plans a same-night date, so it needs an away text`);

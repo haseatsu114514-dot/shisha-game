@@ -2,11 +2,11 @@
   "id": "shark-last-order",
   "version": 6,
   "title": "サメは閉店を待たない",
-  "subtitle": "海上ラウンジ、最後の夜",
+  "subtitle": "海上ラウンジ 最後の夜",
   "author": "青瀬マコ",
   "collection": "唐波キネマ・一晩の冒険 02",
   "duration": "約10分",
-  "premise": "海に浮かぶラウンジで、閉店の曲が鳴った。岸まで三百メートル。窓の向こうには背びれ。三人の店番は、何を残し、どう逃げる？",
+  "premise": "海に浮かぶラウンジで 閉店の曲が鳴った 岸まで三百メートル 窓の向こうには背びれ 三人の店番は 何を残し どう逃げる？",
   "fiction": {
     "town": "ベルカ沖",
     "shop": "海上ラウンジ「夜凪」",
@@ -48,7 +48,7 @@
     {
       "id": "samechan",
       "part": "GM",
-      "role": "案内と、海の怪物",
+      "role": "案内と 海の怪物",
       "color": "#73b8df",
       "costumeRole": "mira",
       "costumeSpeaker": "無線のミラ"
@@ -60,7 +60,7 @@
       "color": "#89bbc4",
       "ability": "土壇場のひらめき",
       "abilityType": "reroll",
-      "abilityText": "成功しなかったら、小さい目を一度だけ振り直す",
+      "abilityText": "成功しなかったら 小さい目を一度だけ振り直す",
       "sheet": {
         "name": "レン",
         "title": "新人甲板員",
@@ -70,7 +70,7 @@
           "talk": 2,
           "nerve": 4
         },
-        "trait": "走るのと飛び込むのは速い。考えるのは、あと"
+        "trait": "走るのと飛び込むのは速い 考えるのは あと"
       }
     },
     {
@@ -80,7 +80,7 @@
       "color": "#c8a375",
       "ability": "段取りの確認",
       "abilityType": "prepare",
-      "abilityText": "仕掛けを組むとき、判定に一度だけ＋7",
+      "abilityText": "仕掛けを組むとき 判定に一度だけ＋7",
       "alternatives": {
         "adam": {
           "ability": "舞台の支度",
@@ -100,8 +100,8 @@
           "talk": 2,
           "nerve": 1
         },
-        "trait": "怖いと声が大きくなる。サメの動きを、全部実況してしまう",
-        "likes": "研究室の大鍋カレー。おかわりは三杯"
+        "trait": "怖いと声が大きくなる サメの動きを 全部実況してしまう",
+        "likes": "研究室の大鍋カレー おかわりは三杯"
       }
     },
     {
@@ -111,7 +111,7 @@
       "color": "#d48391",
       "ability": "見せ場の構図",
       "abilityType": "serve",
-      "abilityText": "脱出するとき、判定に一度だけ＋7",
+      "abilityText": "脱出するとき 判定に一度だけ＋7",
       "sheet": {
         "name": "セラ",
         "title": "照明係",
@@ -121,8 +121,8 @@
           "talk": 1,
           "nerve": 5
         },
-        "trait": "暗い場所も高い場所も平気。照明なら任せて",
-        "likes": "暗い部屋と、ローズ色のライト"
+        "trait": "暗い場所も高い場所も平気 照明なら任せて",
+        "likes": "暗い部屋と ローズ色のライト"
       },
       "alternatives": {
         "regularb": {
@@ -180,19 +180,19 @@
     {
       "id": "scent",
       "label": "柑橘の甘い香りを追っている",
-      "description": "保管箱の中身を、こちらの逃げ道から離せそう。",
+      "description": "保管箱の中身を こちらの逃げ道から離せそう",
       "discussion": "trpg_shark_discuss_scent"
     },
     {
       "id": "vibration",
       "label": "低い振動を追っている",
-      "description": "音を止め、床を揺らさずに移動するべきかも。",
+      "description": "音を止め 床を揺らさずに移動するべきかも",
       "discussion": "trpg_shark_discuss_vibration"
     },
     {
       "id": "light",
       "label": "点滅する光を追っている",
-      "description": "光を別の場所に置けば、こちらを見失いそう。",
+      "description": "光を別の場所に置けば こちらを見失いそう",
       "discussion": "trpg_shark_discuss_light"
     }
   ],
@@ -201,19 +201,19 @@
       {
         "id": "citrus",
         "label": "柑橘の香り箱",
-        "description": "店のフレーバーを箱ごと、おとりに使う。",
+        "description": "店のフレーバーを箱ごと おとりに使う",
         "response": "trpg_shark_choice_tool_citrus"
       },
       {
         "id": "sealed",
         "label": "密閉と防振のセット",
-        "description": "香りを閉じ、滑り止めで床の振動を減らす。",
+        "description": "香りを閉じ 滑り止めで床の振動を減らす",
         "response": "trpg_shark_choice_tool_sealed"
       },
       {
         "id": "beacon",
         "label": "点滅する救難灯",
-        "description": "光を遠くへ運ぶ、小さな浮き仕掛け。",
+        "description": "光を遠くへ運ぶ 小さな浮き仕掛け",
         "response": "trpg_shark_choice_tool_beacon"
       }
     ],
@@ -221,19 +221,19 @@
       {
         "id": "pier",
         "label": "救助艇の来る桟橋",
-        "description": "表の桟橋を通って救助艇に乗り込む。三つの中でいちばん近い。",
+        "description": "表の桟橋を通って救助艇に乗り込む 三つの中でいちばん近い",
         "response": "trpg_shark_choice_route_pier"
       },
       {
         "id": "roof",
         "label": "屋根からのロープ",
-        "description": "屋根まで上がり、救助艇へロープを渡す。",
+        "description": "屋根まで上がり 救助艇へロープを渡す",
         "response": "trpg_shark_choice_route_roof"
       },
       {
         "id": "channel",
         "label": "裏の保守水路",
-        "description": "光を遮る壁沿い。回り道でも見つかりにくい。",
+        "description": "光を遮る壁沿い 回り道でも見つかりにくい",
         "response": "trpg_shark_choice_route_channel"
       }
     ],
@@ -241,30 +241,30 @@
       {
         "id": "lure",
         "label": "波が引いたら",
-        "description": "引き波に乗って、香りが沖へ抜ける一瞬。",
+        "description": "引き波に乗って 香りが沖へ抜ける一瞬",
         "response": "trpg_shark_choice_finale_lure",
-        "preview": "泡の筋が沖へ伸びる。その波に合わせる。"
+        "preview": "泡の筋が沖へ伸びる その波に合わせる"
       },
       {
         "id": "silence",
         "label": "機関が止まったら",
-        "description": "スクリューの震えが消え、艇が滑る一瞬。",
+        "description": "スクリューの震えが消え 艇が滑る一瞬",
         "response": "trpg_shark_choice_finale_silence",
-        "preview": "船底の震えが消えたら、手を上げる。"
+        "preview": "船底の震えが消えたら 手を上げる"
       },
       {
         "id": "signal",
         "label": "二度目の消灯で",
-        "description": "艇の灯りが消え、沖の赤だけが残る一瞬。",
+        "description": "艇の灯りが消え 沖の赤だけが残る一瞬",
         "response": "trpg_shark_choice_finale_signal",
-        "preview": "赤、暗闇、赤。次に暗くなったら渡る。"
+        "preview": "赤 暗闇 赤 次に暗くなったら渡る"
       }
     ],
     "tactic": [
       {
         "id": "bucket",
         "label": "みんなで水をかき出す",
-        "description": "水が戻る間隔で、波を読める。",
+        "description": "水が戻る間隔で 波を読める",
         "response": "trpg_shark_choice_tactic_bucket",
         "setup": {
           "approach": "serve_read",
@@ -276,7 +276,7 @@
       {
         "id": "furniture",
         "label": "椅子とテーブルで足場を作る",
-        "description": "椅子の背を手すりにする。",
+        "description": "椅子の背を手すりにする",
         "response": "trpg_shark_choice_tactic_furniture",
         "setup": {
           "approach": "serve_lead",
@@ -288,7 +288,7 @@
       {
         "id": "radio",
         "label": "非常用の無線を直す",
-        "description": "艇に合図を送れるようにする。",
+        "description": "艇に合図を送れるようにする",
         "response": "trpg_shark_choice_tactic_radio",
         "setup": {
           "approach": "serve_dash",
@@ -302,7 +302,7 @@
   "profiles": [
     {
       "id": "scent",
-      "arrival": "海に浮いた荷箱を追ってるように見える。そっちからも確かめてくれ",
+      "arrival": "海に浮いた荷箱を追ってるように見える そっちからも確かめてくれ",
       "likes": {
         "tool": [
           "citrus"
@@ -318,61 +318,61 @@
       "evidence": {
         "radio": {
           "title": "監視員の観測",
-          "text": "無線の記録では、怪物は柑橘の甘い香りの箱が流れた方向へ移動していた。艇は表の桟橋へ来られる。",
+          "text": "無線の記録では 怪物は柑橘の甘い香りの箱が流れた方向へ移動していた 艇は表の桟橋へ来られる",
           "lines": "trpg_shark_clue_scent_radio"
         },
         "leaves": {
           "title": "開いた柑橘の箱",
-          "text": "窓辺の柑橘の箱だけ蓋が開いている。蓋を閉じると、背びれは窓から遠ざかった。",
+          "text": "窓辺の柑橘の箱だけ蓋が開いている 蓋を閉じると 背びれは窓から遠ざかった",
           "lines": "trpg_shark_clue_scent_leaves"
         },
         "fan": {
           "title": "風と背びれ",
-          "text": "送風機は止まっている。海へ風が吹いたとき、柑橘の匂いに引かれるように背びれが曲がった。",
+          "text": "送風機は止まっている 海へ風が吹いたとき 柑橘の匂いに引かれるように背びれが曲がった",
           "lines": "trpg_shark_clue_scent_fan"
         },
         "lamp": {
           "title": "光は見ていない",
-          "text": "救難灯を壁へ向けても、背びれの進路は変わらなかった。灯りより別のものを追っている。",
+          "text": "救難灯を壁へ向けても 背びれの進路は変わらなかった 灯りより別のものを追っている",
           "lines": "trpg_shark_clue_scent_lamp"
         },
         "rope": {
           "title": "表の桟橋へ届く縄",
-          "text": "救命胴衣は三人分。ロープは表の桟橋まで届く。香りのおとりを外側へ流せば、短い移動で艇へ渡れる。",
+          "text": "救命胴衣は三人分 ロープは表の桟橋まで届く 香りのおとりを外側へ流せば 短い移動で艇へ渡れる",
           "lines": "trpg_shark_clue_scent_rope"
         },
         "chart": {
           "title": "沖向きの潮",
-          "text": "今夜の流れは沖向き。香りの箱を桟橋と反対へ流せる。屋根からの迂回より表の艇が近い。",
+          "text": "今夜の流れは沖向き 香りの箱を桟橋と反対へ流せる 屋根からの迂回より表の艇が近い",
           "lines": "trpg_shark_clue_scent_chart"
         }
       },
       "answers": {
         "sighting": {
           "title": "果物の船のそば",
-          "text": "最初の目撃は、果物を運ぶ船の近くだった。",
+          "text": "最初の目撃は 果物を運ぶ船の近くだった",
           "lines": "trpg_shark_ask_scent_sighting"
         },
         "before": {
           "title": "柑橘の荷が落ちた",
-          "text": "夕方、柑橘の箱が一つ海に落ちてから出た。",
+          "text": "夕方 柑橘の箱が一つ海に落ちてから出た",
           "lines": "trpg_shark_ask_scent_before"
         },
         "rumor": {
           "title": "鼻のいいサメ",
-          "text": "港では『鼻のいいサメ』と呼ばれている。",
+          "text": "港では『鼻のいいサメ』と呼ばれている",
           "lines": "trpg_shark_ask_scent_rumor"
         },
         "rescue": {
           "title": "表の桟橋へ",
-          "text": "救助艇は表の桟橋に着ける予定だ。",
+          "text": "救助艇は表の桟橋に着ける予定だ",
           "lines": "trpg_shark_ask_scent_rescue"
         }
       }
     },
     {
       "id": "vibration",
-      "arrival": "そっちの発電機の音が無線にも入ってる。波にさらわれないよう気をつけてくれ",
+      "arrival": "そっちの発電機の音が無線にも入ってる 波にさらわれないよう気をつけてくれ",
       "likes": {
         "tool": [
           "sealed"
@@ -388,61 +388,61 @@
       "evidence": {
         "radio": {
           "title": "低い音の記録",
-          "text": "怪物は低い機械音がした場所へ集まるという。艇は屋根の側にも接岸できる。",
+          "text": "怪物は低い機械音がした場所へ集まるという 艇は屋根の側にも接岸できる",
           "lines": "trpg_shark_clue_vibration_radio"
         },
         "leaves": {
           "title": "香りには無反応",
-          "text": "香り箱の蓋を開けても、背びれは曲がらない。箱を床へ置いた振動には、すぐ向きを変えた。",
+          "text": "香り箱の蓋を開けても 背びれは曲がらない 箱を床へ置いた振動には すぐ向きを変えた",
           "lines": "trpg_shark_clue_vibration_leaves"
         },
         "fan": {
           "title": "床を伝う振動",
-          "text": "送風機の下に防振用のゴムが敷いてある。送風機の台が揺れたとき、背びれが寄ってきた。",
+          "text": "送風機の下に防振用のゴムが敷いてある 送風機の台が揺れたとき 背びれが寄ってきた",
           "lines": "trpg_shark_clue_vibration_fan"
         },
         "lamp": {
           "title": "点滅は無視される",
-          "text": "救難灯が点滅しても、背びれはそのまま泳いでいる。低く軋む桟橋の方へ寄った。",
+          "text": "救難灯が点滅しても 背びれはそのまま泳いでいる 低く軋む桟橋の方へ寄った",
           "lines": "trpg_shark_clue_vibration_lamp"
         },
         "rope": {
           "title": "屋根へ続くロープ",
-          "text": "三人分の救命胴衣と、屋根から艇へ渡す縄がある。乾いた足場なら床の振動を減らせる。",
+          "text": "三人分の救命胴衣と 屋根から艇へ渡す縄がある 乾いた足場なら床の振動を減らせる",
           "lines": "trpg_shark_clue_vibration_rope"
         },
         "chart": {
           "title": "屋根側の接岸場所",
-          "text": "表の桟橋は波で軋む。屋根の側の壁は頑丈で、艇を寄せられる。静かに移動すれば安全そうだ。",
+          "text": "表の桟橋は波で軋む 屋根の側の壁は頑丈で 艇を寄せられる 静かに移動すれば安全そうだ",
           "lines": "trpg_shark_clue_vibration_chart"
         }
       },
       "answers": {
         "sighting": {
           "title": "工事中の桟橋",
-          "text": "工事中の桟橋の下で、杭を打つたびに背びれが寄ってきたという。",
+          "text": "工事中の桟橋の下で 杭を打つたびに背びれが寄ってきたという",
           "lines": "trpg_shark_ask_vibration_sighting"
         },
         "before": {
           "title": "唸る発電機",
-          "text": "今夜、ラウンジの発電機がずっと低く唸っていた。",
+          "text": "今夜 ラウンジの発電機がずっと低く唸っていた",
           "lines": "trpg_shark_ask_vibration_before"
         },
         "rumor": {
           "title": "足音を聞くサメ",
-          "text": "『足音を聞くサメ』という噂がある。",
+          "text": "『足音を聞くサメ』という噂がある",
           "lines": "trpg_shark_ask_vibration_rumor"
         },
         "rescue": {
           "title": "屋根の側から",
-          "text": "表の桟橋は軋むので、屋根の側から乗せたい。",
+          "text": "表の桟橋は軋むので 屋根の側から乗せたい",
           "lines": "trpg_shark_ask_vibration_rescue"
         }
       }
     },
     {
       "id": "light",
-      "arrival": "窓の外を見てくれ。背びれが見えたり、見えなくなったりする",
+      "arrival": "窓の外を見てくれ 背びれが見えたり 見えなくなったりする",
       "likes": {
         "tool": [
           "beacon"
@@ -458,54 +458,54 @@
       "evidence": {
         "radio": {
           "title": "赤い光の観測",
-          "text": "怪物は点滅する灯りを追う。艇は裏の保守水路へ回れる。サメの目を表へ引ければ、裏が空く。",
+          "text": "怪物は点滅する灯りを追う 艇は裏の保守水路へ回れる サメの目を表へ引ければ 裏が空く",
           "lines": "trpg_shark_clue_light_radio"
         },
         "leaves": {
           "title": "箱で遮られた灯り",
-          "text": "保管箱の影で救難灯が隠れた時、背びれが迷った。香りを出しても反応はない。",
+          "text": "保管箱の影で救難灯が隠れた時 背びれが迷った 香りを出しても反応はない",
           "lines": "trpg_shark_clue_light_leaves"
         },
         "fan": {
           "title": "羽根に隠れる赤い光",
-          "text": "風で羽根が回り、救難灯の光を遮るたび、背びれが向きを変えた。",
+          "text": "風で羽根が回り 救難灯の光を遮るたび 背びれが向きを変えた",
           "lines": "trpg_shark_clue_light_fan"
         },
         "lamp": {
           "title": "点滅を追う目",
-          "text": "ランプを外へ向けると背びれが寄り、消すと止まった。光を浮きに載せて遠くへ運べそうだ。",
+          "text": "ランプを外へ向けると背びれが寄り 消すと止まった 光を浮きに載せて遠くへ運べそうだ",
           "lines": "trpg_shark_clue_light_lamp"
         },
         "rope": {
           "title": "浮き灯と救命胴衣",
-          "text": "三人分の救命胴衣と、小さな浮きがある。ランプを縄で浮きへ固定できる。人の移動にも十分な縄が残る。",
+          "text": "三人分の救命胴衣と 小さな浮きがある ランプを縄で浮きへ固定できる 人の移動にも十分な縄が残る",
           "lines": "trpg_shark_clue_light_rope"
         },
         "chart": {
           "title": "影になる保守水路",
-          "text": "裏の水路は壁で外の光を遮れる。表の沖へ灯りを流せば、目を引いた隙に裏から艇へ渡れる。",
+          "text": "裏の水路は壁で外の光を遮れる 表の沖へ灯りを流せば 目を引いた隙に裏から艇へ渡れる",
           "lines": "trpg_shark_clue_light_chart"
         }
       },
       "answers": {
         "sighting": {
           "title": "灯台の下",
-          "text": "灯台の光が当たるたびに、背びれが跳ねた。",
+          "text": "灯台の光が当たるたびに 背びれが跳ねた",
           "lines": "trpg_shark_ask_light_sighting"
         },
         "before": {
           "title": "点滅する電飾",
-          "text": "今夜はラウンジの電飾を点滅させていた。",
+          "text": "今夜はラウンジの電飾を点滅させていた",
           "lines": "trpg_shark_ask_light_before"
         },
         "rumor": {
           "title": "光を追うサメ",
-          "text": "『光を追うサメ』と呼ばれ、漁火に寄ってくる。",
+          "text": "『光を追うサメ』と呼ばれ 漁火に寄ってくる",
           "lines": "trpg_shark_ask_light_rumor"
         },
         "rescue": {
           "title": "暗い裏から",
-          "text": "救助艇は灯りを消し、暗い裏手へ回る。",
+          "text": "救助艇は灯りを消し 暗い裏手へ回る",
           "lines": "trpg_shark_ask_light_rescue"
         }
       }
@@ -514,22 +514,22 @@
   "endings": {
     "last-order": {
       "title": "海へ贈るラストオーダー",
-      "line": "沖へ流れる柑橘の香りを、背びれが追った。三人が乗った艇には、温かいお茶が用意してあった。",
+      "line": "沖へ流れる柑橘の香りを 背びれが追った 三人が乗った艇には 温かいお茶が用意してあった",
       "dialogue": "trpg_shark_ending_last-order"
     },
     "quiet-escape": {
       "title": "世界一静かなエンドロール",
-      "line": "足音を忍ばせ、合図は手で。空の店をサメが回る間に、三人を乗せた艇が岸へ戻った。",
+      "line": "足音を忍ばせ 合図は手で 空の店をサメが回る間に 三人を乗せた艇が岸へ戻った",
       "dialogue": "trpg_shark_ending_quiet-escape"
     },
     "premiere": {
       "title": "海上プレミア上映",
-      "line": "背びれが沖の浮き灯を追う間に、三人は艇に乗った。港からは、赤い灯りが一つだけ見えた。",
+      "line": "背びれが沖の浮き灯を追う間に 三人は艇に乗った 港からは 赤い灯りが一つだけ見えた",
       "dialogue": "trpg_shark_ending_premiere"
     },
     "sequel": {
-      "title": "そして、翌朝の予告編",
-      "line": "仕掛けは外れたが、三人は救助艇で岸へ戻った。翌朝、夜凪の沖に小さな背びれがもう一つ。",
+      "title": "そして 翌朝の予告編",
+      "line": "仕掛けは外れたが 三人は救助艇で岸へ戻った 翌朝 夜凪の沖に小さな背びれがもう一つ",
       "dialogue": "trpg_shark_ending_sequel"
     }
   },
@@ -541,33 +541,33 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "今夜はサメ映画じゃ。全員生還、そこは約束するぞ"
+          "text": "今夜はサメ映画じゃ 全員生還 そこは約束するぞ"
         },
         {
           "speaker": "samechan",
           "face": "normal",
-          "text": "わしが場面を話す。お主たちは店番として動くのじゃ",
+          "text": "わしが場面を話す お主たちは店番として動くのじゃ",
           "castIntro": true,
-          "smallTableText": "わしが場面を話す。お主は店番じゃ。空いた役はわしが兼ねるぞ"
+          "smallTableText": "わしが場面を話す お主は店番じゃ 空いた役はわしが兼ねるぞ"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "全員帰れるって先に聞くと、逆に途中が怖いな"
+          "text": "全員帰れるって先に聞くと 逆に途中が怖いな"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "全員って、窓の外のサメも入るの？",
+          "text": "全員って 窓の外のサメも入るの？",
           "variants": {
             "adam": {
-              "text": "舞台装置は店の道具だけか？ なら、何があるか見ておこう",
+              "text": "舞台装置は店の道具だけか？ なら 何があるか見ておこう",
               "face": "normal"
             },
             "regulara": {
-              "text": "その全員に、サメは入ってます？",
+              "text": "その全員に サメは入ってます？",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -577,10 +577,10 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……閉店の札、サメにも見せておきます？",
+          "text": "……閉店の札 サメにも見せておきます？",
           "variants": {
             "regularb": {
-              "text": "閉店の札、サメにも見せておきます？",
+              "text": "閉店の札 サメにも見せておきます？",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -590,43 +590,43 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "海上ラウンジ「夜凪」。岸までは、三百メートル"
+          "text": "海上ラウンジ「夜凪」 岸までは 三百メートル"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc}は、閉店の曲に合わせて床を拭いている"
+          "text": "{pc}は 閉店の曲に合わせて床を拭いている"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc:hiyori}は、カウンターで今夜の帳簿をつけている"
+          "text": "{pc:hiyori}は カウンターで今夜の帳簿をつけている"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc:tsumugi}は、窓に下がった電飾のスイッチを探している"
+          "text": "{pc:tsumugi}は 窓に下がった電飾のスイッチを探している"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "曲が二番に入ったところで、窓の向こうを背びれが横切った"
+          "text": "曲が二番に入ったところで 窓の向こうを背びれが横切った"
         },
         {
           "speaker": "hajime",
           "role": "{pc}／物語",
           "face": "normal",
-          "text": "すみません、ラストオーダーは終わってます！"
+          "text": "すみません ラストオーダーは終わってます！"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "あやつ、入口の札を読まぬのじゃ"
+          "text": "あやつ 入口の札を読まぬのじゃ"
         },
         {
           "speaker": "samechan",
@@ -639,14 +639,14 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "続編は後。まず、あの背びれは何を追ってるの？",
+          "text": "続編は後 まず あの背びれは何を追ってるの？",
           "variants": {
             "adam": {
-              "text": "続編はまだ早い。まずはあの背びれが何を追うかだ",
+              "text": "続編はまだ早い まずはあの背びれが何を追うかだ",
               "face": "normal"
             },
             "regulara": {
-              "text": "続編は後にして、まず背びれが何を追うか見ましょう",
+              "text": "続編は後にして まず背びれが何を追うか見ましょう",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -661,19 +661,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "無線に、港の監視員ミラの声が混じる"
+          "text": "無線に 港の監視員ミラの声が混じる"
         },
         {
           "speaker": "samechan",
           "role": "無線のミラ／物語",
           "face": "normal",
-          "text": "救助艇を向かわせる。窓の外、何が見える？"
+          "text": "救助艇を向かわせる 窓の外 何が見える？"
         },
         {
           "speaker": "hajime",
           "role": "{pc}／物語",
           "face": "surprise",
-          "text": "背びれが……窓の外を、ぐるぐる回ってます！"
+          "text": "背びれが……窓の外を ぐるぐる回ってます！"
         }
       ]
     },
@@ -684,13 +684,13 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "波が引いた一瞬、窓に背びれがはっきり見えた"
+          "text": "波が引いた一瞬 窓に背びれがはっきり見えた"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "見えた。ミラさん、まだ聞こえますか？"
+          "text": "見えた ミラさん まだ聞こえますか？"
         }
       ]
     },
@@ -701,20 +701,20 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "波が入口を叩き、靴の先に水がかかった"
+          "text": "波が入口を叩き 靴の先に水がかかった"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "足元、滑るわ。誰か布巾取ってくれる？",
+          "text": "足元 滑るわ 誰か布巾取ってくれる？",
           "variants": {
             "adam": {
-              "text": "滑って転ぶのは、まだ早い。布巾を取ってくれ",
+              "text": "滑って転ぶのは まだ早い 布巾を取ってくれ",
               "face": "normal"
             },
             "regulara": {
-              "text": "うわ、靴下まで来た。どこかに布巾、ありません？",
+              "text": "うわ 靴下まで来た どこかに布巾 ありません？",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -729,19 +729,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "閉店の曲が急に大きく鳴る。全員、窓から一歩下がる"
+          "text": "閉店の曲が急に大きく鳴る 全員 窓から一歩下がる"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "今だけは、その曲止めて！"
+          "text": "今だけは その曲止めて！"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "危機が二つ進むぞ。無線はまだつながっておる"
+          "text": "危機が二つ進むぞ 無線はまだつながっておる"
         }
       ]
     },
@@ -752,20 +752,20 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "留め具は外れない。足場も体重をかけて確かめた"
+          "text": "留め具は外れない 足場も体重をかけて確かめた"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "よし。あとは、艇が来るのを待ちましょ",
+          "text": "よし あとは 艇が来るのを待ちましょ",
           "variants": {
             "adam": {
-              "text": "仕掛けはできた。あとは艇が来れば動ける",
+              "text": "仕掛けはできた あとは艇が来れば動ける",
               "face": "normal"
             },
             "regulara": {
-              "text": "これで準備はできましたね。艇はまだかな",
+              "text": "これで準備はできましたね 艇はまだかな",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -780,20 +780,20 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "足場がぐらつく。押さえてもらっている間に留め具を締め直した"
+          "text": "足場がぐらつく 押さえてもらっている間に留め具を締め直した"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "もう手を離していいわ。今度は持ちそう",
+          "text": "もう手を離していいわ 今度は持ちそう",
           "variants": {
             "adam": {
-              "text": "もう支えなくていい。これなら持つぞ",
+              "text": "もう支えなくていい これなら持つぞ",
               "face": "normal"
             },
             "regulara": {
-              "text": "こっちは留まりました。もう手を離せますよ",
+              "text": "こっちは留まりました もう手を離せますよ",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -808,19 +808,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "留め具が一つ手から滑り、濡れた床を転がっていく"
+          "text": "留め具が一つ手から滑り 濡れた床を転がっていく"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "あっ、いま転がってったの、予備じゃない方だ"
+          "text": "あっ いま転がってったの 予備じゃない方だ"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "予備の留め具で直す。作戦は、まだ使えるぞ"
+          "text": "予備の留め具で直す 作戦は まだ使えるぞ"
         }
       ]
     },
@@ -831,16 +831,16 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "三人の靴が、同じ瞬間に床を蹴った"
+          "text": "三人の靴が 同じ瞬間に床を蹴った"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……三人、そろってます",
+          "text": "……三人 そろってます",
           "variants": {
             "regularb": {
-              "text": "ひとり、ふたり……よし、三人そろいました",
+              "text": "ひとり ふたり……よし 三人そろいました",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -850,7 +850,7 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "smile",
-          "text": "三人分の靴音が、今度は艇の上でひとつに重なった"
+          "text": "三人分の靴音が 今度は艇の上でひとつに重なった"
         }
       ]
     },
@@ -861,19 +861,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "出口で靴が引っかかった一人を、残りの二人が引っ張り上げる"
+          "text": "出口で靴が引っかかった一人を 残りの二人が引っ張り上げる"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "助かった。……あ、靴は片方持っていかれた"
+          "text": "助かった ……あ 靴は片方持っていかれた"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "遅れた分は、艇が近くまで寄ってくれたのじゃ"
+          "text": "遅れた分は 艇が近くまで寄ってくれたのじゃ"
         }
       ]
     },
@@ -884,20 +884,20 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "波をかぶって足場が見えない。船べりから救助員が手を振っている"
+          "text": "波をかぶって足場が見えない 船べりから救助員が手を振っている"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "待って、足元見えない！ ……手、貸してくれる？",
+          "text": "待って 足元見えない！ ……手 貸してくれる？",
           "variants": {
             "adam": {
-              "text": "足元が見えない。すまん、手を貸してくれ",
+              "text": "足元が見えない すまん 手を貸してくれ",
               "face": "normal"
             },
             "regulara": {
-              "text": "足元が見えないです。すみません、手を借りても？",
+              "text": "足元が見えないです すみません 手を借りても？",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -907,7 +907,7 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "一本の縄が足元に落ちる。三人で握ったところで、ぐんと張った"
+          "text": "一本の縄が足元に落ちる 三人で握ったところで ぐんと張った"
         }
       ]
     },
@@ -918,7 +918,7 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "誰も触れていないレジから、じりじりと伝票が出てくる。『窓際、一名様』"
+          "text": "誰も触れていないレジから じりじりと伝票が出てくる 『窓際 一名様』"
         },
         {
           "speaker": "hiyori",
@@ -927,12 +927,12 @@
           "text": "ちょっと待って！ 窓の内側にお客さんはいないわよね？",
           "variants": {
             "adam": {
-              "text": "窓の外まで客席とは、ずいぶん広い店だな",
+              "text": "窓の外まで客席とは ずいぶん広い店だな",
               "face": "normal",
               "role": "PL／卓の会話"
             },
             "regulara": {
-              "text": "窓の席は空いてますよね？ まさか、外ですか？",
+              "text": "窓の席は空いてますよね？ まさか 外ですか？",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -942,10 +942,10 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……外の、あれですか。……数え方、一名、でいいんですか？",
+          "text": "……外の あれですか ……数え方 一名 でいいんですか？",
           "variants": {
             "regularb": {
-              "text": "窓の外のお客さんって、一名で数えていいんでしょうか",
+              "text": "窓の外のお客さんって 一名で数えていいんでしょうか",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -960,7 +960,7 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "レジが激しく震えた。『お客様に失礼です』と、赤い字で三十行分の注意が印刷された"
+          "text": "レジが激しく震えた 『お客様に失礼です』と 赤い字で三十行分の注意が印刷された"
         },
         {
           "speaker": "hiyori",
@@ -969,7 +969,7 @@
           "text": "ごめんなさい！ いいから紙を止めて！",
           "variants": {
             "adam": {
-              "text": "接客指導が手厚いな。三行目で十分伝わったぞ",
+              "text": "接客指導が手厚いな 三行目で十分伝わったぞ",
               "face": "normal",
               "role": "PL／卓の会話"
             },
@@ -989,16 +989,16 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "『おしぼり、三百本』。伝票のいちばん下に、小さく『歯一本につき一本』とある"
+          "text": "『おしぼり 三百本』 伝票のいちばん下に 小さく『歯一本につき一本』とある"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "……歯、拭くんですか、……誰が？",
+          "text": "……歯 拭くんですか ……誰が？",
           "variants": {
             "regularb": {
-              "text": "それ、一本ずつ誰が渡すんですか？",
+              "text": "それ 一本ずつ誰が渡すんですか？",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1013,21 +1013,21 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "店のモニターに『特報』の二文字。映っているのは、たった今こちらを見上げた三人だ"
+          "text": "店のモニターに『特報』の二文字 映っているのは たった今こちらを見上げた三人だ"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……映画の予告？ いや、待って。私、今どんな顔してた？",
+          "text": "……映画の予告？ いや 待って 私 今どんな顔してた？",
           "variants": {
             "adam": {
-              "text": "ついに来たな、俺たちの見せ場だ。顔を上げろ",
+              "text": "ついに来たな 俺たちの見せ場だ 顔を上げろ",
               "face": "normal",
               "role": "PL／卓の会話"
             },
             "regulara": {
-              "text": "予告編ですか？ いま映ってるの、私たちですよね？",
+              "text": "予告編ですか？ いま映ってるの 私たちですよね？",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1037,10 +1037,10 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……あの、カメラ、まだ回ってます、……今も",
+          "text": "……あの カメラ まだ回ってます ……今も",
           "variants": {
             "regularb": {
-              "text": "まだカメラが回ってますね。今なら何かできますよ",
+              "text": "まだカメラが回ってますね 今なら何かできますよ",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1055,7 +1055,7 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "三人の後ろで、窓の向こうのひれもひらりと上がった。画面に『友情出演』の四文字"
+          "text": "三人の後ろで 窓の向こうのひれもひらりと上がった 画面に『友情出演』の四文字"
         },
         {
           "speaker": "hiyori",
@@ -1084,16 +1084,16 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "『必ず、全員で……』。声に力がこもったところで、画面は『続きは劇場で』に切り替わった"
+          "text": "『必ず 全員で……』 声に力がこもったところで 画面は『続きは劇場で』に切り替わった"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……最後まで、言わせてもらえないんですね",
+          "text": "……最後まで 言わせてもらえないんですね",
           "variants": {
             "regularb": {
-              "text": "いちばんいいところで切りますね、これ",
+              "text": "いちばんいいところで切りますね これ",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1114,14 +1114,14 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "全部は調べられないのね……。手がかりを比べてみよう",
+          "text": "全部は調べられないのね…… 手がかりを比べてみよう",
           "variants": {
             "adam": {
-              "text": "すべてを追うより、狙いを定めよう。二つの手がかりを比べるんだ",
+              "text": "すべてを追うより 狙いを定めよう 二つの手がかりを比べるんだ",
               "face": "normal"
             },
             "regulara": {
-              "text": "全部は調べられないんですね……。手がかりを比べてみましょう",
+              "text": "全部は調べられないんですね…… 手がかりを比べてみましょう",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1131,10 +1131,10 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "保管箱のそばと送風機の近くで、同じ動きをするのかしら",
+          "text": "保管箱のそばと送風機の近くで 同じ動きをするのかしら",
           "variants": {
             "adam": {
-              "text": "保管箱と送風機だ。背びれはどっちに向いた？",
+              "text": "保管箱と送風機だ 背びれはどっちに向いた？",
               "face": "normal"
             },
             "regulara": {
@@ -1148,7 +1148,7 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "相談とメモは、調査回数を使わぬぞ"
+          "text": "相談とメモは 調査回数を使わぬぞ"
         }
       ]
     },
@@ -1159,15 +1159,15 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "あの背びれが、こっちを向く一秒前。そこだけ巻き戻せないかしら",
+          "text": "あの背びれが こっちを向く一秒前 そこだけ巻き戻せないかしら",
           "variants": {
             "adam": {
-              "text": "映画なら、背びれが映る直前のカットに注目だ。何が起きた？",
+              "text": "映画なら 背びれが映る直前のカットに注目だ 何が起きた？",
               "face": "normal",
               "role": "PL／卓の会話"
             },
             "regulara": {
-              "text": "背びれが向きを変える直前に、何が起きたか思い出してみませんか？",
+              "text": "背びれが向きを変える直前に 何が起きたか思い出してみませんか？",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1188,10 +1188,10 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "あ、……目が向くものを、逃げ道から、遠ざけたいです",
+          "text": "あ ……目が向くものを 逃げ道から 遠ざけたいです",
           "variants": {
             "regularb": {
-              "text": "……目が向くものを、逃げ道から遠ざけたいです",
+              "text": "……目が向くものを 逃げ道から遠ざけたいです",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1201,10 +1201,10 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……光なら、ランプ。渡れる場所なら……海図と、救命具、かな",
+          "text": "……光なら ランプ 渡れる場所なら……海図と 救命具 かな",
           "variants": {
             "regularb": {
-              "text": "光ならランプ。渡れる場所なら、海図と救命具でしょうか",
+              "text": "光ならランプ 渡れる場所なら 海図と救命具でしょうか",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1214,7 +1214,7 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "迷うなら海図を先に見てもよい。近道が載っておるかもな"
+          "text": "迷うなら海図を先に見てもよい 近道が載っておるかもな"
         }
       ]
     },
@@ -1225,10 +1225,10 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……サメの通り道、赤で引きますね。私たちは、青で……",
+          "text": "……サメの通り道 赤で引きますね 私たちは 青で……",
           "variants": {
             "regularb": {
-              "text": "サメの通り道と、私たちの逃げ道を、線で引いてみませんか？",
+              "text": "サメの通り道と 私たちの逃げ道を 線で引いてみませんか？",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1238,10 +1238,10 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "……あっ。ここで線が交わったら、私たち、サメの目の前に……",
+          "text": "……あっ ここで線が交わったら 私たち サメの目の前に……",
           "variants": {
             "regularb": {
-              "text": "途中で交わるところがあったら、そこで鉢合わせですからね",
+              "text": "途中で交わるところがあったら そこで鉢合わせですからね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1256,26 +1256,26 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "店先を漂う柑橘の皮。沖には赤い浮き灯。さて、店の中から何を持ち出す？"
+          "text": "店先を漂う柑橘の皮 沖には赤い浮き灯 さて 店の中から何を持ち出す？"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "道具を一つと、逃げ道だな。あいつが追ってたものを思い出そう"
+          "text": "道具を一つと 逃げ道だな あいつが追ってたものを思い出そう"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "仕掛けを置く場所も、ちゃんと考えた方がよさそうね",
+          "text": "仕掛けを置く場所も ちゃんと考えた方がよさそうね",
           "variants": {
             "adam": {
-              "text": "仕掛けも、立つ場所で輝きが変わる。配置を考えよう",
+              "text": "仕掛けも 立つ場所で輝きが変わる 配置を考えよう",
               "face": "normal"
             },
             "regulara": {
-              "text": "……仕掛けを置く場所も、ちゃんと考えた方がよさそうですね",
+              "text": "……仕掛けを置く場所も ちゃんと考えた方がよさそうですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1285,10 +1285,10 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……仕掛けの位置、図にしておきます",
+          "text": "……仕掛けの位置 図にしておきます",
           "variants": {
             "regularb": {
-              "text": "……仕掛けの位置、図にしておきます",
+              "text": "……仕掛けの位置 図にしておきます",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1303,22 +1303,22 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "救助艇のすぐ後ろで、水面がすうっと割れた。艇の拡声器から、ミラの声が響く"
+          "text": "救助艇のすぐ後ろで 水面がすうっと割れた 艇の拡声器から ミラの声が響く"
         },
         {
           "speaker": "samechan",
           "role": "無線のミラ／物語",
           "face": "serious",
-          "text": "寄せられるのは一度だ！　三人とも、いつ飛べる？"
+          "text": "寄せられるのは一度だ！　三人とも いつ飛べる？"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……三人で、同じものを見ていれば。声が届かなくても、動けます",
+          "text": "……三人で 同じものを見ていれば 声が届かなくても 動けます",
           "variants": {
             "regularb": {
-              "text": "波の音で声が聞こえませんね。目で分かる合図にしましょう",
+              "text": "波の音で声が聞こえませんね 目で分かる合図にしましょう",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1328,7 +1328,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "よし。あいつの気がこっちから逸れる瞬間に、三人いっぺんに行くぞ"
+          "text": "よし あいつの気がこっちから逸れる瞬間に 三人いっぺんに行くぞ"
         }
       ]
     },
@@ -1339,13 +1339,13 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "おしまいじゃ。三人分の救命胴衣は、最初からあったのじゃ"
+          "text": "おしまいじゃ 三人分の救命胴衣は 最初からあったのじゃ"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "次から閉店の曲が流れたら、救命胴衣探しちゃうな"
+          "text": "次から閉店の曲が流れたら 救命胴衣探しちゃうな"
         },
         {
           "speaker": "hiyori",
@@ -1358,7 +1358,7 @@
               "face": "normal"
             },
             "regulara": {
-              "text": "明日の開店前に、避難訓練した方がよさそうですね",
+              "text": "明日の開店前に 避難訓練した方がよさそうですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1368,10 +1368,10 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……エンドロールの絵、描いてもいいですか？ …みんなの分も",
+          "text": "……エンドロールの絵 描いてもいいですか？ …みんなの分も",
           "variants": {
             "regularb": {
-              "text": "最後に港から見た店、絵にしたらよさそうですね",
+              "text": "最後に港から見た店 絵にしたらよさそうですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1381,20 +1381,20 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "よいぞ。サメの目は、少し格好よく頼むのじゃ"
+          "text": "よいぞ サメの目は 少し格好よく頼むのじゃ"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "サメちゃん、途中から本当に窓がある気がしたわ",
+          "text": "サメちゃん 途中から本当に窓がある気がしたわ",
           "variants": {
             "adam": {
-              "text": "サメちゃん、次も監督を頼もうか",
+              "text": "サメちゃん 次も監督を頼もうか",
               "face": "smile"
             },
             "regulara": {
-              "text": "窓の外が気になって、思わず振り返っちゃいました",
+              "text": "窓の外が気になって 思わず振り返っちゃいました",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1415,22 +1415,22 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "香りが流れた方向へ、移動していたらしい"
+          "text": "香りが流れた方向へ 移動していたらしい"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "香りを追ってるのか。なら、香りを囮にできるな"
+          "text": "香りを追ってるのか なら 香りを囮にできるな"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……無線の声、少し震えてました",
+          "text": "……無線の声 少し震えてました",
           "variants": {
             "regularb": {
-              "text": "……無線の声、少し震えてました",
+              "text": "……無線の声 少し震えてました",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1445,20 +1445,20 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "窓辺の柑橘の箱を閉じると、背びれが離れていく"
+          "text": "窓辺の柑橘の箱を閉じると 背びれが離れていく"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "閉めただけで、あんなに離れるのね",
+          "text": "閉めただけで あんなに離れるのね",
           "variants": {
             "adam": {
-              "text": "蓋一枚で背を向けたぞ。目じゃなくて鼻か",
+              "text": "蓋一枚で背を向けたぞ 目じゃなくて鼻か",
               "face": "normal"
             },
             "regulara": {
-              "text": "蓋を閉めた途端に、離れていきましたね",
+              "text": "蓋を閉めた途端に 離れていきましたね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1468,14 +1468,14 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "じゃあ、開ける場所を変えれば誘えるかしら",
+          "text": "じゃあ 開ける場所を変えれば誘えるかしら",
           "variants": {
             "adam": {
-              "text": "なら、蓋を開ける場所を選べばいい",
+              "text": "なら 蓋を開ける場所を選べばいい",
               "face": "normal"
             },
             "regulara": {
-              "text": "これ、沖の方で開けたら、そっちへ行くんですかね",
+              "text": "これ 沖の方で開けたら そっちへ行くんですかね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1490,16 +1490,16 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "送風機は止まっている。窓から甘い匂いが流れると、背びれが曲がった"
+          "text": "送風機は止まっている 窓から甘い匂いが流れると 背びれが曲がった"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……風、こっち。香りも。……向き、描いときます",
+          "text": "……風 こっち 香りも ……向き 描いときます",
           "variants": {
             "regularb": {
-              "text": "……風が香りを運んでる。風向き、描き留めておきます",
+              "text": "……風が香りを運んでる 風向き 描き留めておきます",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1509,7 +1509,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "機械が止まってても、風はあるんだな"
+          "text": "機械が止まってても 風はあるんだな"
         }
       ]
     },
@@ -1520,19 +1520,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "灯りを変えても、進路は同じだ"
+          "text": "灯りを変えても 進路は同じだ"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "灯りは関係ないのか。追ってるのは、別の何かだな"
+          "text": "灯りは関係ないのか 追ってるのは 別の何かだな"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "救難灯は電池式じゃ。灯りが落ちても点くぞ"
+          "text": "救難灯は電池式じゃ 灯りが落ちても点くぞ"
         }
       ]
     },
@@ -1543,20 +1543,20 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "三人分、ちゃんとある。桟橋への縄も届く"
+          "text": "三人分 ちゃんとある 桟橋への縄も届く"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "表の桟橋まで、縄が届くのね……。それなら近道できそう",
+          "text": "表の桟橋まで 縄が届くのね…… それなら近道できそう",
           "variants": {
             "adam": {
-              "text": "表の桟橋まで、縄が届く。最短の花道だな",
+              "text": "表の桟橋まで 縄が届く 最短の花道だな",
               "face": "normal"
             },
             "regulara": {
-              "text": "表の桟橋まで、縄が届くんですね……。それなら近道できそうです",
+              "text": "表の桟橋まで 縄が届くんですね…… それなら近道できそうです",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1566,10 +1566,10 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……三人分。ちゃんと、あります",
+          "text": "……三人分 ちゃんと あります",
           "variants": {
             "regularb": {
-              "text": "……三人分。ちゃんと、あります",
+              "text": "……三人分 ちゃんと あります",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1584,16 +1584,16 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "香りを沖へ流せば、艇との間に距離を作れる"
+          "text": "香りを沖へ流せば 艇との間に距離を作れる"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……潮が沖向き。香りを流す方向、決められそうです",
+          "text": "……潮が沖向き 香りを流す方向 決められそうです",
           "variants": {
             "regularb": {
-              "text": "……潮が沖向き。香りを流す方向、決められそうです",
+              "text": "……潮が沖向き 香りを流す方向 決められそうです",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1603,7 +1603,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "海図が出てくると、作戦っぽくなってきたな"
+          "text": "海図が出てくると 作戦っぽくなってきたな"
         }
       ]
     },
@@ -1614,22 +1614,22 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "低い機械音のある場所を、追っているらしい"
+          "text": "低い機械音のある場所を 追っているらしい"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "機械の音か……。なら、店の機械は止めた方がいいな"
+          "text": "機械の音か…… なら 店の機械は止めた方がいいな"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……無線の声、少し震えてました",
+          "text": "……無線の声 少し震えてました",
           "variants": {
             "regularb": {
-              "text": "……無線の声、少し震えてました",
+              "text": "……無線の声 少し震えてました",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1644,20 +1644,20 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "香りより、箱を置いた振動に反応した"
+          "text": "香りより 箱を置いた振動に反応した"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "箱をごとっと置いたら、窓の方に来たわ……",
+          "text": "箱をごとっと置いたら 窓の方に来たわ……",
           "variants": {
             "adam": {
-              "text": "箱を鳴らしたら寄ってきた。次はそっと置く",
+              "text": "箱を鳴らしたら寄ってきた 次はそっと置く",
               "face": "normal"
             },
             "regulara": {
-              "text": "蓋を開けたときより、箱が床に当たったときですね",
+              "text": "蓋を開けたときより 箱が床に当たったときですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1667,14 +1667,14 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "私、椅子を動かすときも持ち上げるわ",
+          "text": "私 椅子を動かすときも持ち上げるわ",
           "variants": {
             "adam": {
               "text": "椅子の脚も鳴らさない方がいいな",
               "face": "normal"
             },
             "regulara": {
-              "text": "このあと椅子を引くなら、引きずらないようにします",
+              "text": "このあと椅子を引くなら 引きずらないようにします",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1689,16 +1689,16 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "滑り止めを使えば、床の振動を減らせそうだ"
+          "text": "滑り止めを使えば 床の振動を減らせそうだ"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……床の震えを止めたら、静かになる。足元、描き留めておきます",
+          "text": "……床の震えを止めたら 静かになる 足元 描き留めておきます",
           "variants": {
             "regularb": {
-              "text": "……床の震えを止めたら、静かになる。足元、描き留めておきます",
+              "text": "……床の震えを止めたら 静かになる 足元 描き留めておきます",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1708,7 +1708,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "機械の下のゴム、足元にも敷けそうだな"
+          "text": "機械の下のゴム 足元にも敷けそうだな"
         }
       ]
     },
@@ -1719,19 +1719,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "光より、軋む桟橋に近づいている"
+          "text": "光より 軋む桟橋に近づいている"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "光じゃなくて、軋む音か。足元に気をつけないとな"
+          "text": "光じゃなくて 軋む音か 足元に気をつけないとな"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "救難灯は電池式じゃ。灯りが落ちても点くぞ"
+          "text": "救難灯は電池式じゃ 灯りが落ちても点くぞ"
         }
       ]
     },
@@ -1742,20 +1742,20 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "屋根から縄で渡れば、濡れた床を避けられる"
+          "text": "屋根から縄で渡れば 濡れた床を避けられる"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "屋根の上なら、濡れた床を通らずに済むのね……",
+          "text": "屋根の上なら 濡れた床を通らずに済むのね……",
           "variants": {
             "adam": {
-              "text": "屋根伝いの退場か。悪くない見せ場だ",
+              "text": "屋根伝いの退場か 悪くない見せ場だ",
               "face": "normal"
             },
             "regulara": {
-              "text": "屋根の上なら、濡れた床を通らずに済むんですね……",
+              "text": "屋根の上なら 濡れた床を通らずに済むんですね……",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1765,10 +1765,10 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……三人分。ちゃんと、あります",
+          "text": "……三人分 ちゃんと あります",
           "variants": {
             "regularb": {
-              "text": "……三人分。ちゃんと、あります",
+              "text": "……三人分 ちゃんと あります",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1783,16 +1783,16 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "表は軋んでる。屋根の側は、しっかりしてる"
+          "text": "表は軋んでる 屋根の側は しっかりしてる"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……屋根の側、きしみません。……逃げ道、ここに印を",
+          "text": "……屋根の側 きしみません ……逃げ道 ここに印を",
           "variants": {
             "regularb": {
-              "text": "……屋根の側なら、軋まない。逃げ道、印をつけておきます",
+              "text": "……屋根の側なら 軋まない 逃げ道 印をつけておきます",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1802,7 +1802,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "海図が出てくると、作戦っぽくなってきたな"
+          "text": "海図が出てくると 作戦っぽくなってきたな"
         }
       ]
     },
@@ -1813,22 +1813,22 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "点滅する灯りを、追っているらしい"
+          "text": "点滅する灯りを 追っているらしい"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "点滅を追ってるのか。なら、灯りの置き場所が鍵だな"
+          "text": "点滅を追ってるのか なら 灯りの置き場所が鍵だな"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……無線の声、少し震えてました",
+          "text": "……無線の声 少し震えてました",
           "variants": {
             "regularb": {
-              "text": "……無線の声、少し震えてました",
+              "text": "……無線の声 少し震えてました",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1843,20 +1843,20 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "香りではなく、影に隠れた灯りを探している"
+          "text": "香りではなく 影に隠れた灯りを探している"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "香りじゃなくて、灯りを探してるのね……。暗くしていたい",
+          "text": "香りじゃなくて 灯りを探してるのね…… 暗くしていたい",
           "variants": {
             "adam": {
-              "text": "狙いは香りではなく灯りか。照明係が主役だな",
+              "text": "狙いは香りではなく灯りか 照明係が主役だな",
               "face": "normal"
             },
             "regulara": {
-              "text": "香りじゃなくて、灯りを探してるんですね……。暗くしていたいです",
+              "text": "香りじゃなくて 灯りを探してるんですね…… 暗くしていたいです",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1866,14 +1866,14 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "箱を閉じてても、ランプが見えたら来るかしら",
+          "text": "箱を閉じてても ランプが見えたら来るかしら",
           "variants": {
             "adam": {
-              "text": "箱は閉じておこう。光だけで試せる",
+              "text": "箱は閉じておこう 光だけで試せる",
               "face": "normal"
             },
             "regulara": {
-              "text": "保管箱は閉めたまま、ランプの向きを変えてみてもいいですね",
+              "text": "保管箱は閉めたまま ランプの向きを変えてみてもいいですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1888,16 +1888,16 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "羽根の影で光が消えると、曲がっている"
+          "text": "羽根の影で光が消えると 曲がっている"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……影で光が消えると、曲がる。影の形、描き留めておきます",
+          "text": "……影で光が消えると 曲がる 影の形 描き留めておきます",
           "variants": {
             "regularb": {
-              "text": "……影で光が消えると、曲がる。影の形、描き留めておきます",
+              "text": "……影で光が消えると 曲がる 影の形 描き留めておきます",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1907,7 +1907,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "影に入るだけで見失うんだ。壁も使えるな"
+          "text": "影に入るだけで見失うんだ 壁も使えるな"
         }
       ]
     },
@@ -1918,19 +1918,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "……ランプを、おとりの役にできる"
+          "text": "……ランプを おとりの役にできる"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "ランプで引きつけられるなら、その隙に動けるな"
+          "text": "ランプで引きつけられるなら その隙に動けるな"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "救難灯は電池式じゃ。灯りが落ちても点くぞ"
+          "text": "救難灯は電池式じゃ 灯りが落ちても点くぞ"
         }
       ]
     },
@@ -1941,20 +1941,20 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "灯りを浮きへ固定しても、三人分の縄が残る"
+          "text": "灯りを浮きへ固定しても 三人分の縄が残る"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "灯りを浮きに預けても、縄は足りるのね……。安心した",
+          "text": "灯りを浮きに預けても 縄は足りるのね…… 安心した",
           "variants": {
             "adam": {
-              "text": "灯りを浮きに預けても、縄は足りる。舞台は整うな",
+              "text": "灯りを浮きに預けても 縄は足りる 舞台は整うな",
               "face": "normal"
             },
             "regulara": {
-              "text": "灯りを浮きに預けても、縄は足りるんですね……。安心しました",
+              "text": "灯りを浮きに預けても 縄は足りるんですね…… 安心しました",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1964,10 +1964,10 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……三人分。ちゃんと、あります",
+          "text": "……三人分 ちゃんと あります",
           "variants": {
             "regularb": {
-              "text": "……三人分。ちゃんと、あります",
+              "text": "……三人分 ちゃんと あります",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1982,16 +1982,16 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "表を明るく、裏は暗く。逃げる場所を隠せる"
+          "text": "表を明るく 裏は暗く 逃げる場所を隠せる"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……明るい表と、暗い裏。暗い方の道、写しておきます",
+          "text": "……明るい表と 暗い裏 暗い方の道 写しておきます",
           "variants": {
             "regularb": {
-              "text": "……明るい表と、暗い裏。暗い方の道、写しておきます",
+              "text": "……明るい表と 暗い裏 暗い方の道 写しておきます",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2001,7 +2001,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "海図が出てくると、作戦っぽくなってきたな"
+          "text": "海図が出てくると 作戦っぽくなってきたな"
         }
       ]
     },
@@ -2012,14 +2012,14 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "最後の一箱……。香りを流す方向、間違えないようにしよう",
+          "text": "最後の一箱…… 香りを流す方向 間違えないようにしよう",
           "variants": {
             "adam": {
-              "text": "最後の一箱で、香りの幕を開ける。流す方向を確かめよう",
+              "text": "最後の一箱で 香りの幕を開ける 流す方向を確かめよう",
               "face": "normal"
             },
             "regulara": {
-              "text": "最後の一箱……。香りを流す方向、間違えないようにしよう",
+              "text": "最後の一箱…… 香りを流す方向 間違えないようにしよう",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2034,14 +2034,14 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "箱を閉めて、足元も整える。……気づかれずに行きたいね",
+          "text": "箱を閉めて 足元も整える ……気づかれずに行きたいね",
           "variants": {
             "adam": {
-              "text": "密閉して、足元を整える。静かな退場にも、準備が必要だ",
+              "text": "密閉して 足元を整える 静かな退場にも 準備が必要だ",
               "face": "normal"
             },
             "regulara": {
-              "text": "箱を閉めて、足元も整える。……気づかれずに行きたいね",
+              "text": "箱を閉めて 足元も整える ……気づかれずに行きたいね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2056,14 +2056,14 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "灯りを遠くへ運んで……。私たちから、目をそらしてもらうの",
+          "text": "灯りを遠くへ運んで…… 私たちから 目をそらしてもらうの",
           "variants": {
             "adam": {
-              "text": "光の主役を、遠くへ移す。俺らは影を歩こう",
+              "text": "光の主役を 遠くへ移す 俺らは影を歩こう",
               "face": "normal"
             },
             "regulara": {
-              "text": "灯りを遠くへ運んで……。私たちから、目をそらしてもらいましょう",
+              "text": "灯りを遠くへ運んで…… 私たちから 目をそらしてもらいましょう",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2078,10 +2078,10 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……表からだと、艇が着いたあと、ここだけ。……渡る距離、短いです",
+          "text": "……表からだと 艇が着いたあと ここだけ ……渡る距離 短いです",
           "variants": {
             "regularb": {
-              "text": "表なら、艇が来てからすぐ乗れそうですね",
+              "text": "表なら 艇が来てからすぐ乗れそうですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2096,10 +2096,10 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……屋根側なら、濡れた床を避けて通れます",
+          "text": "……屋根側なら 濡れた床を避けて通れます",
           "variants": {
             "regularb": {
-              "text": "屋根を回れば、浸かった床を通らずに済みますね",
+              "text": "屋根を回れば 浸かった床を通らずに済みますね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2114,10 +2114,10 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……裏の水路なら、壁が目隠しになります",
+          "text": "……裏の水路なら 壁が目隠しになります",
           "variants": {
             "regularb": {
-              "text": "裏の水路なら、壁に隠れて動けそうですね",
+              "text": "裏の水路なら 壁に隠れて動けそうですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2132,13 +2132,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "足元の泡を見て。あれが引いたら、せーので行こう"
+          "text": "足元の泡を見て あれが引いたら せーので行こう"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "波が引く。水面に散った柑橘の皮が、一斉に沖へ走った"
+          "text": "波が引く 水面に散った柑橘の皮が 一斉に沖へ走った"
         }
       ]
     },
@@ -2149,13 +2149,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "機関、切ってくれ！　あとは惰性で、ここまで来られるか？"
+          "text": "機関 切ってくれ！　あとは惰性で ここまで来られるか？"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ぶつり。船底の唸りが消え、艇が音もなく横へ滑ってくる"
+          "text": "ぶつり 船底の唸りが消え 艇が音もなく横へ滑ってくる"
         }
       ]
     },
@@ -2166,13 +2166,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "艇の灯りを二度消してくれ。二度目の暗闇で行く！"
+          "text": "艇の灯りを二度消してくれ 二度目の暗闇で行く！"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "一度、そして二度。艇の輪郭が消え、沖の浮きだけが赤く瞬く"
+          "text": "一度 そして二度 艇の輪郭が消え 沖の浮きだけが赤く瞬く"
         }
       ]
     },
@@ -2183,31 +2183,31 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "甘い香りを追って、背びれが艇の真下から沖へ抜けた"
+          "text": "甘い香りを追って 背びれが艇の真下から沖へ抜けた"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "艇へ渡った三人の前に、温かいお茶が置かれる"
+          "text": "艇へ渡った三人の前に 温かいお茶が置かれる"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "ラストオーダー、海にも一つってことか"
+          "text": "ラストオーダー 海にも一つってことか"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "代金は、三人分の帰り道じゃな"
+          "text": "代金は 三人分の帰り道じゃな"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……あのサメ、明日も……閉店ぎりぎりに、来ますか",
+          "text": "……あのサメ 明日も……閉店ぎりぎりに 来ますか",
           "variants": {
             "regularb": {
               "text": "これで毎晩来るようになったら困りますね",
@@ -2225,22 +2225,22 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "手を放しても、三人はしばらく指で話していた"
+          "text": "手を放しても 三人はしばらく指で話していた"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "背びれは空のラウンジを回る。艇は静かに岸を目指す"
+          "text": "背びれは空のラウンジを回る 艇は静かに岸を目指す"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……足音まで消したら、海の音が聞こえました",
+          "text": "……足音まで消したら 海の音が聞こえました",
           "variants": {
             "regularb": {
-              "text": "……足音まで消したら、海の音が聞こえました",
+              "text": "……足音まで消したら 海の音が聞こえました",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2250,14 +2250,14 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "私、艇に乗るまで息を止めてたみたい",
+          "text": "私 艇に乗るまで息を止めてたみたい",
           "variants": {
             "adam": {
-              "text": "やれやれ。拍手の代わりに、今は波の音を聞こう",
+              "text": "やれやれ 拍手の代わりに 今は波の音を聞こう",
               "face": "normal"
             },
             "regulara": {
-              "text": "艇に着くまで、息を止めてたみたいです",
+              "text": "艇に着くまで 息を止めてたみたいです",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2267,7 +2267,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……今だけ、少しそのまま聞いてたいな"
+          "text": "……今だけ 少しそのまま聞いてたいな"
         }
       ]
     },
@@ -2278,22 +2278,22 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "明かりが戻る。船べりに、サメの影はもうない"
+          "text": "明かりが戻る 船べりに サメの影はもうない"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ずっと沖で、赤い点のまわりを小さな三角が回っていた"
+          "text": "ずっと沖で 赤い点のまわりを小さな三角が回っていた"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……最後のカットは、海の灯りだけ",
+          "text": "……最後のカットは 海の灯りだけ",
           "variants": {
             "regularb": {
-              "text": "……最後のカットは、海の灯りだけ",
+              "text": "……最後のカットは 海の灯りだけ",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2303,20 +2303,20 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "港では、沖に浮かぶ赤い灯りだけが見えたそうじゃ"
+          "text": "港では 沖に浮かぶ赤い灯りだけが見えたそうじゃ"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "そこまで映してから、暗転してほしいわ",
+          "text": "そこまで映してから 暗転してほしいわ",
           "variants": {
             "adam": {
-              "text": "そこで岸の灯りを映して暗転だ。いいラストだな",
+              "text": "そこで岸の灯りを映して暗転だ いいラストだな",
               "face": "smile"
             },
             "regulara": {
-              "text": "岸から見てたら、何の灯りか気になりそうですね",
+              "text": "岸から見てたら 何の灯りか気になりそうですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2331,45 +2331,45 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "背びれが急に曲がった。艇と店の間に、ずらりと歯が並ぶ"
+          "text": "背びれが急に曲がった 艇と店の間に ずらりと歯が並ぶ"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "そっちじゃない。……って言っても聞かないよな"
+          "text": "そっちじゃない ……って言っても聞かないよな"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "救助員が三人を引き寄せる。噛みちぎられたのは、閉店の札だった"
+          "text": "救助員が三人を引き寄せる 噛みちぎられたのは 閉店の札だった"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "翌朝。昨日より小さな背びれが、店の向こうにもう一つ"
+          "text": "翌朝 昨日より小さな背びれが 店の向こうにもう一つ"
         },
         {
           "speaker": "samechan",
           "role": "コロちゃん／卓の会話",
           "face": "ventriloquism",
           "voice": "korochan",
-          "text": "余は言った。続編が必要だ、と"
+          "text": "余は言った 続編が必要だ と"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "続編でも、店番三人の救命胴衣は最初から置いておいてね……",
+          "text": "続編でも 店番三人の救命胴衣は最初から置いておいてね……",
           "variants": {
             "adam": {
-              "text": "続編にも、店番三人の救命胴衣を。主役は泳げなくてもいい",
+              "text": "続編にも 店番三人の救命胴衣を 主役は泳げなくてもいい",
               "face": "normal"
             },
             "regulara": {
-              "text": "続編でも、店番三人の救命胴衣は最初から置いておいてくださいね……",
+              "text": "続編でも 店番三人の救命胴衣は最初から置いておいてくださいね……",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2383,13 +2383,13 @@
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
-          "text": "三人の合図が揃ったのう。わしなら途中で声が出ておった"
+          "text": "三人の合図が揃ったのう わしなら途中で声が出ておった"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "怖かったけど、楽しかったな"
+          "text": "怖かったけど 楽しかったな"
         }
       ]
     },
@@ -2399,16 +2399,16 @@
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
-          "text": "いやあ、あの床でよく転ばずに……あ、何度か転んだかの？"
+          "text": "いやあ あの床でよく転ばずに……あ 何度か転んだかの？"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……転んだとこ、予告編に。……きれいに転べたら、です",
+          "text": "……転んだとこ 予告編に ……きれいに転べたら です",
           "variants": {
             "regularb": {
-              "text": "予告編にするなら、足元だけは映さないでくださいね",
+              "text": "予告編にするなら 足元だけは映さないでくださいね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2426,13 +2426,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "{pc}は窓際に寄って、自分の目で確かめる"
+          "text": "{pc}は窓際に寄って 自分の目で確かめる"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "度胸で判定じゃな。窓の向こうは海じゃぞ。目標30"
+          "text": "度胸で判定じゃな 窓の向こうは海じゃぞ 目標30"
         }
       ]
     },
@@ -2446,14 +2446,14 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc:hiyori}は双眼鏡を構えて、背びれの動きを追うわ",
+          "text": "{pc:hiyori}は双眼鏡を構えて 背びれの動きを追うわ",
           "variants": {
             "adam": {
-              "text": "{pc:hiyori}は双眼鏡を構える。背びれの癖を見抜いてやる",
+              "text": "{pc:hiyori}は双眼鏡を構える 背びれの癖を見抜いてやる",
               "face": "normal"
             },
             "regulara": {
-              "text": "{pc:hiyori}は双眼鏡を構えて、背びれの動きを追います",
+              "text": "{pc:hiyori}は双眼鏡を構えて 背びれの動きを追います",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2463,7 +2463,7 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "観察で判定じゃ。目標は30。よく見るのじゃぞ"
+          "text": "観察で判定じゃ 目標は30 よく見るのじゃぞ"
         }
       ]
     },
@@ -2477,10 +2477,10 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……{pc:tsumugi}は救難灯を海へ向けて、照らします",
+          "text": "……{pc:tsumugi}は救難灯を海へ向けて 照らします",
           "variants": {
             "regularb": {
-              "text": "……{pc:tsumugi}は救難灯を海へ向けて、照らします",
+              "text": "……{pc:tsumugi}は救難灯を海へ向けて 照らします",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2490,7 +2490,7 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "excited",
-          "text": "度胸で判定じゃ。照らした先に何がいても知らんぞ。目標30"
+          "text": "度胸で判定じゃ 照らした先に何がいても知らんぞ 目標30"
         }
       ]
     },
@@ -2504,13 +2504,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc}はロープと板で、手早く組み上げます"
+          "text": "{pc}はロープと板で 手早く組み上げます"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "手際で判定じゃ。急いでも結び目は確かめるのじゃぞ。目標30"
+          "text": "手際で判定じゃ 急いでも結び目は確かめるのじゃぞ 目標30"
         }
       ]
     },
@@ -2524,14 +2524,14 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "{pc:hiyori}が組むわ。留め具、もう一つ取ってくれる？",
+          "text": "{pc:hiyori}が組むわ 留め具 もう一つ取ってくれる？",
           "variants": {
             "adam": {
-              "text": "{pc:hiyori}が組む。留め具は先に全部、手元へ",
+              "text": "{pc:hiyori}が組む 留め具は先に全部 手元へ",
               "face": "smile"
             },
             "regulara": {
-              "text": "{pc:hiyori}が組みます。留め具をもう一つ取ってください",
+              "text": "{pc:hiyori}が組みます 留め具をもう一つ取ってください",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2541,7 +2541,7 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "手際で判定じゃ。見立てが合っておれば追い風じゃぞ。目標30"
+          "text": "手際で判定じゃ 見立てが合っておれば追い風じゃぞ 目標30"
         }
       ]
     },
@@ -2555,10 +2555,10 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……{pc:tsumugi}が作業灯を持ちます。手元、見えますか？",
+          "text": "……{pc:tsumugi}が作業灯を持ちます 手元 見えますか？",
           "variants": {
             "regularb": {
-              "text": "{pc:tsumugi}が作業灯で照らします。これで手元は見えますか？",
+              "text": "{pc:tsumugi}が作業灯で照らします これで手元は見えますか？",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2568,7 +2568,7 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "手際で判定じゃ。足元も一度照らしておくとよいぞ。目標30"
+          "text": "手際で判定じゃ 足元も一度照らしておくとよいぞ 目標30"
         }
       ]
     },
@@ -2582,13 +2582,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "excited",
-          "text": "{pc}が先頭で手を上げる。二人とも、その瞬間に飛ぶぞ！"
+          "text": "{pc}が先頭で手を上げる 二人とも その瞬間に飛ぶぞ！"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "serious",
-          "text": "度胸で判定じゃな。合図は一度きりじゃぞ。目標30"
+          "text": "度胸で判定じゃな 合図は一度きりじゃぞ 目標30"
         }
       ]
     },
@@ -2602,10 +2602,10 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "……{pc:tsumugi}が足場を確かめます。ここなら、三人並べます",
+          "text": "……{pc:tsumugi}が足場を確かめます ここなら 三人並べます",
           "variants": {
             "regularb": {
-              "text": "{pc:tsumugi}が足場を確かめます。ここから一緒に飛びましょう",
+              "text": "{pc:tsumugi}が足場を確かめます ここから一緒に飛びましょう",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2615,7 +2615,7 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "excited",
-          "text": "度胸で判定じゃ。ラストシーンじゃぞ。目標は30"
+          "text": "度胸で判定じゃ ラストシーンじゃぞ 目標は30"
         }
       ]
     },
@@ -2629,14 +2629,14 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "{pc:hiyori}が波を読むわ。船べりが上がるよ、膝を柔らかく！",
+          "text": "{pc:hiyori}が波を読むわ 船べりが上がるよ 膝を柔らかく！",
           "variants": {
             "adam": {
-              "text": "{pc:hiyori}が波を読む。艇が上がるぞ、足を合わせよう",
+              "text": "{pc:hiyori}が波を読む 艇が上がるぞ 足を合わせよう",
               "face": "serious"
             },
             "regulara": {
-              "text": "{pc:hiyori}が波を読みます。船べりが上がるので気をつけて",
+              "text": "{pc:hiyori}が波を読みます 船べりが上がるので気をつけて",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2646,7 +2646,7 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "観察で判定じゃ。波の間を外すなよ。目標は30"
+          "text": "観察で判定じゃ 波の間を外すなよ 目標は30"
         }
       ]
     },
@@ -2661,7 +2661,7 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "私の役はオット。研究員よ。……怖いと、声が大きくなるの"
+          "text": "私の役はオット 研究員よ ……怖いと 声が大きくなるの"
         },
         {
           "speaker": "hiyori",
@@ -2679,7 +2679,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "ひよりさん、すごく楽しそう……"
+          "text": "ひよりさん すごく楽しそう……"
         }
       ]
     },
@@ -2709,7 +2709,7 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "オットの声、まだ喉に残ってる。気持ちよかった……じゃなくて、儚くかすれてるの"
+          "text": "オットの声 まだ喉に残ってる 気持ちよかった……じゃなくて 儚くかすれてるの"
         }
       ]
     },
@@ -2724,25 +2724,25 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "sad",
-          "text": "私はミドリ。か弱い研究員で、サメは苦手で……"
+          "text": "私はミドリ か弱い研究員で サメは苦手で……"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "あ、でも斧は持ってく。背中に一本"
+          "text": "あ でも斧は持ってく 背中に一本"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "excited",
-          "text": "出たのじゃ！ サメ映画のヒロインは、だいたい武器を持っておる！"
+          "text": "出たのじゃ！ サメ映画のヒロインは だいたい武器を持っておる！"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "か弱い設定、もう崩れてない？"
+          "text": "か弱い設定 もう崩れてない？"
         }
       ]
     },
@@ -2757,13 +2757,13 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "オットの役は俺が引き受けた。端役の、香りの研究員だ"
+          "text": "オットの役は俺が引き受けた 端役の 香りの研究員だ"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "決めるのは人に任せる。台詞は『了解です』でいい"
+          "text": "決めるのは人に任せる 台詞は『了解です』でいい"
         },
         {
           "speaker": "samechan",
@@ -2775,7 +2775,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "サメ映画なら、本当に降りそうだな"
+          "text": "サメ映画なら 本当に降りそうだな"
         }
       ]
     },
@@ -2790,7 +2790,7 @@
           "speaker": "adam",
           "role": "{pc:hiyori}／物語",
           "face": "normal",
-          "text": "……了解です。あ、でも一つだけ。僕、みんなの後ろを歩くの、けっこう好きなんです"
+          "text": "……了解です あ でも一つだけ 僕 みんなの後ろを歩くの けっこう好きなんです"
         }
       ]
     },
@@ -2805,7 +2805,7 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "端役も、悪くなかった。サメちゃん、次の卓にも端役を一つ空けておいてくれ"
+          "text": "端役も 悪くなかった サメちゃん 次の卓にも端役を一つ空けておいてくれ"
         }
       ]
     },
@@ -2820,13 +2820,13 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "俺の役はマッキン。サメを撮りに来た撮影監督だ"
+          "text": "俺の役はマッキン サメを撮りに来た撮影監督だ"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "intense",
-          "text": "このサメで、最高の一本を撮る。主演は、俺だ"
+          "text": "このサメで 最高の一本を撮る 主演は 俺だ"
         },
         {
           "speaker": "samechan",
@@ -2847,13 +2847,13 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……セラ、です。照明係、です"
+          "text": "……セラ です 照明係 です"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "暗いとこも、高いとこも……灯り、あれば、大丈夫です"
+          "text": "暗いとこも 高いとこも……灯り あれば 大丈夫です"
         },
         {
           "speaker": "samechan",
@@ -2874,31 +2874,31 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……ノア、です。照明係で、こういう映画の、お約束に詳しいです"
+          "text": "……ノア です 照明係で こういう映画の お約束に詳しいです"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "evil",
-          "text": "『ちょっと様子を見てくる』って言った人から、いなくなります"
+          "text": "『ちょっと様子を見てくる』って言った人から いなくなります"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "surprise",
-          "text": "お主、分かっておるのう……！"
+          "text": "お主 分かっておるのう……！"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……なので、誰も、一人にしません。全員で、帰ります"
+          "text": "……なので 誰も 一人にしません 全員で 帰ります"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "つむぎちゃん、意外とノリノリだな"
+          "text": "つむぎちゃん 意外とノリノリだな"
         }
       ]
     },
@@ -2912,7 +2912,7 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "映画の前に、キャラ作りじゃ。役は決まったかの？"
+          "text": "映画の前に キャラ作りじゃ 役は決まったかの？"
         }
       ]
     },
@@ -2926,13 +2926,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "俺は{pc}。{pcTitle}でいく"
+          "text": "俺は{pc} {pcTitle}でいく"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "excited",
-          "text": "役者はそろったのじゃ。では、開演じゃ！"
+          "text": "役者はそろったのじゃ では 開演じゃ！"
         }
       ]
     },
@@ -2946,13 +2946,13 @@
           "speaker": "samechan",
           "role": "無線のミラ／物語",
           "face": "serious",
-          "text": "最初に見たのは、果物を積んだ船のそばだ"
+          "text": "最初に見たのは 果物を積んだ船のそばだ"
         },
         {
           "speaker": "samechan",
           "role": "無線のミラ／物語",
           "face": "normal",
-          "text": "甘い匂いが、港じゅうに漂っててな"
+          "text": "甘い匂いが 港じゅうに漂っててな"
         }
       ]
     },
@@ -2966,7 +2966,7 @@
           "speaker": "samechan",
           "role": "無線のミラ／物語",
           "face": "serious",
-          "text": "夕方、柑橘の箱が一つ海に落ちた。それから、あいつが出た"
+          "text": "夕方 柑橘の箱が一つ海に落ちた それから あいつが出た"
         },
         {
           "speaker": "hajime",
@@ -2986,13 +2986,13 @@
           "speaker": "samechan",
           "role": "無線のミラ／物語",
           "face": "normal",
-          "text": "港じゃ『鼻のいいサメ』って呼ばれてる。屋台の匂いにも寄ってくる"
+          "text": "港じゃ『鼻のいいサメ』って呼ばれてる 屋台の匂いにも寄ってくる"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "匂いで迷わず来るなら、常連より店に詳しいのう"
+          "text": "匂いで迷わず来るなら 常連より店に詳しいのう"
         }
       ]
     },
@@ -3006,7 +3006,7 @@
           "speaker": "samechan",
           "role": "無線のミラ／物語",
           "face": "serious",
-          "text": "救助艇は表の桟橋に着ける。そこまで来られるか？"
+          "text": "救助艇は表の桟橋に着ける そこまで来られるか？"
         },
         {
           "speaker": "hiyori",
@@ -3015,11 +3015,11 @@
           "text": "表の桟橋……救命具のところに縄があったかしら",
           "variants": {
             "adam": {
-              "text": "表の桟橋か。救命具のところに縄がないか見てみよう",
+              "text": "表の桟橋か 救命具のところに縄がないか見てみよう",
               "face": "normal"
             },
             "regulara": {
-              "text": "表の桟橋までの縄、救命具と一緒にないですかね",
+              "text": "表の桟橋までの縄 救命具と一緒にないですかね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3037,13 +3037,13 @@
           "speaker": "samechan",
           "role": "無線のミラ／物語",
           "face": "serious",
-          "text": "最初に見たのは、工事してる桟橋の下だ"
+          "text": "最初に見たのは 工事してる桟橋の下だ"
         },
         {
           "speaker": "samechan",
           "role": "無線のミラ／物語",
           "face": "normal",
-          "text": "杭を打つたびに、背びれが寄ってきたらしい"
+          "text": "杭を打つたびに 背びれが寄ってきたらしい"
         }
       ]
     },
@@ -3057,16 +3057,16 @@
           "speaker": "samechan",
           "role": "無線のミラ／物語",
           "face": "normal",
-          "text": "今夜は、そっちの発電機がよく唸ってたな"
+          "text": "今夜は そっちの発電機がよく唸ってたな"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……ずっと、低い音がしてました",
+          "text": "……ずっと 低い音がしてました",
           "variants": {
             "regularb": {
-              "text": "……ずっと、低い音がしてました",
+              "text": "……ずっと 低い音がしてました",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3084,13 +3084,13 @@
           "speaker": "samechan",
           "role": "無線のミラ／物語",
           "face": "normal",
-          "text": "『足音を聞くサメ』って噂だ。桟橋を走ると、寄ってくる"
+          "text": "『足音を聞くサメ』って噂だ 桟橋を走ると 寄ってくる"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "静かに走らせるのは、どの映画でも難しいのじゃ"
+          "text": "静かに走らせるのは どの映画でも難しいのじゃ"
         }
       ]
     },
@@ -3104,7 +3104,7 @@
           "speaker": "samechan",
           "role": "無線のミラ／物語",
           "face": "serious",
-          "text": "表の桟橋は古くて軋む。屋根の側から乗れないか？"
+          "text": "表の桟橋は古くて軋む 屋根の側から乗れないか？"
         },
         {
           "speaker": "hajime",
@@ -3124,13 +3124,13 @@
           "speaker": "samechan",
           "role": "無線のミラ／物語",
           "face": "serious",
-          "text": "最初に見たのは、灯台の光が回るあたりだ"
+          "text": "最初に見たのは 灯台の光が回るあたりだ"
         },
         {
           "speaker": "samechan",
           "role": "無線のミラ／物語",
           "face": "normal",
-          "text": "光が当たるたびに、背びれが跳ねた"
+          "text": "光が当たるたびに 背びれが跳ねた"
         }
       ]
     },
@@ -3144,7 +3144,7 @@
           "speaker": "samechan",
           "role": "無線のミラ／物語",
           "face": "normal",
-          "text": "そっちの店、今夜は電飾がちかちかしてたろう"
+          "text": "そっちの店 今夜は電飾がちかちかしてたろう"
         },
         {
           "speaker": "hiyori",
@@ -3153,11 +3153,11 @@
           "text": "閉店セールの飾り……スイッチが見つからなかったのよ",
           "variants": {
             "adam": {
-              "text": "閉店セールの電飾か。まだ点滅してたんだな",
+              "text": "閉店セールの電飾か まだ点滅してたんだな",
               "face": "surprise"
             },
             "regulara": {
-              "text": "閉店セールの電飾、店の外からも見えたんですね",
+              "text": "閉店セールの電飾 店の外からも見えたんですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3175,13 +3175,13 @@
           "speaker": "samechan",
           "role": "無線のミラ／物語",
           "face": "normal",
-          "text": "『光を追うサメ』って言われてる。漁火にも寄ってくる"
+          "text": "『光を追うサメ』って言われてる 漁火にも寄ってくる"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "照明係、出番じゃな。サメの目にも眩しいぞ"
+          "text": "照明係 出番じゃな サメの目にも眩しいぞ"
         }
       ]
     },
@@ -3195,16 +3195,16 @@
           "speaker": "samechan",
           "role": "無線のミラ／物語",
           "face": "serious",
-          "text": "救助艇は灯りを消して、裏の暗い方へ回す"
+          "text": "救助艇は灯りを消して 裏の暗い方へ回す"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……暗い方なら、見つからないと思います",
+          "text": "……暗い方なら 見つからないと思います",
           "variants": {
             "regularb": {
-              "text": "……暗い方なら、見つからないと思います",
+              "text": "……暗い方なら 見つからないと思います",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3222,14 +3222,14 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "香りを追うなら……柑橘の箱が、囮になるわね",
+          "text": "香りを追うなら……柑橘の箱が 囮になるわね",
           "variants": {
             "adam": {
-              "text": "香りを追うなら、柑橘の箱が最高の囮だ",
+              "text": "香りを追うなら 柑橘の箱が最高の囮だ",
               "face": "normal"
             },
             "regulara": {
-              "text": "香りを追うなら……柑橘の箱が、囮になりますね",
+              "text": "香りを追うなら……柑橘の箱が 囮になりますね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3239,10 +3239,10 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……沖へ流せるなら、艇に寄らずに済みそうです",
+          "text": "……沖へ流せるなら 艇に寄らずに済みそうです",
           "variants": {
             "regularb": {
-              "text": "箱は沖へ流したいですね。艇と同じ方に行くと困りますし",
+              "text": "箱は沖へ流したいですね 艇と同じ方に行くと困りますし",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3252,7 +3252,7 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "柑橘に一票じゃな。では、逃げ道も考えるのじゃ"
+          "text": "柑橘に一票じゃな では 逃げ道も考えるのじゃ"
         }
       ]
     },
@@ -3269,11 +3269,11 @@
           "text": "床の揺れを追うなら……そっと動きたいわね",
           "variants": {
             "adam": {
-              "text": "床の揺れに寄ってくるなら、椅子を引くのも待とう",
+              "text": "床の揺れに寄ってくるなら 椅子を引くのも待とう",
               "face": "normal"
             },
             "regulara": {
-              "text": "揺れで気づくなら、足元から気をつけないと",
+              "text": "揺れで気づくなら 足元から気をつけないと",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3283,10 +3283,10 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……屋根に、上がれたら。……波できしむ桟橋、通らずに済みます",
+          "text": "……屋根に 上がれたら ……波できしむ桟橋 通らずに済みます",
           "variants": {
             "regularb": {
-              "text": "表が軋むなら、屋根の方を通れませんか",
+              "text": "表が軋むなら 屋根の方を通れませんか",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3296,7 +3296,7 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "静かに逃げるサメ映画、渋いのう"
+          "text": "静かに逃げるサメ映画 渋いのう"
         }
       ]
     },
@@ -3310,14 +3310,14 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "光を追うなら、灯りで引きつけられるわね",
+          "text": "光を追うなら 灯りで引きつけられるわね",
           "variants": {
             "adam": {
-              "text": "光を追うなら、照明で舞台を作れる",
+              "text": "光を追うなら 照明で舞台を作れる",
               "face": "normal"
             },
             "regulara": {
-              "text": "光を追うなら、灯りで引きつけられますね",
+              "text": "光を追うなら 灯りで引きつけられますね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3327,10 +3327,10 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……裏に回って、店の壁に隠れられませんか",
+          "text": "……裏に回って 店の壁に隠れられませんか",
           "variants": {
             "regularb": {
-              "text": "裏手の壁を使えば、こっちは見えなくなりそうです",
+              "text": "裏手の壁を使えば こっちは見えなくなりそうです",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3340,7 +3340,7 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "excited",
-          "text": "光の見せ場、映画らしくて好きじゃぞ"
+          "text": "光の見せ場 映画らしくて好きじゃぞ"
         }
       ]
     },
@@ -3354,32 +3354,32 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "serious",
-          "text": "そのとき、ラウンジの灯りがすべて消えた"
+          "text": "そのとき ラウンジの灯りがすべて消えた"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "床板の継ぎ目から海水が上がり、閉店の曲も途切れた"
+          "text": "床板の継ぎ目から海水が上がり 閉店の曲も途切れた"
         },
         {
           "speaker": "samechan",
           "role": "コロちゃん／卓の会話",
           "face": "ventriloquism",
           "voice": "korochan",
-          "text": "停電、浸水。これで予告に使える場面が二つである"
+          "text": "停電 浸水 これで予告に使える場面が二つである"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "予告の前に、床がもう海なんだけど！"
+          "text": "予告の前に 床がもう海なんだけど！"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "水が入ってきたぞ。まずはこの場をしのぐのじゃ"
+          "text": "水が入ってきたぞ まずはこの場をしのぐのじゃ"
         }
       ]
     },
@@ -3393,13 +3393,13 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "バケツと鍋を総動員して、水を窓の外へ返していく"
+          "text": "バケツと鍋を総動員して 水を窓の外へ返していく"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "excited",
-          "text": "鍋も使おう。洗い物は明日の店番に任せた！"
+          "text": "鍋も使おう 洗い物は明日の店番に任せた！"
         }
       ]
     },
@@ -3413,16 +3413,16 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "テーブルを寄せて、床から一段高い足場を作る"
+          "text": "テーブルを寄せて 床から一段高い足場を作る"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……真ん中、ちょっとぐらつきます。端を踏んで",
+          "text": "……真ん中 ちょっとぐらつきます 端を踏んで",
           "variants": {
             "regularb": {
-              "text": "真ん中は揺れます。端の方を踏んでください",
+              "text": "真ん中は揺れます 端の方を踏んでください",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3440,7 +3440,7 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "非常用の無線に電池を入れ直す。雑音の向こうに、声が戻った"
+          "text": "非常用の無線に電池を入れ直す 雑音の向こうに 声が戻った"
         },
         {
           "speaker": "samechan",
@@ -3460,16 +3460,16 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "smile",
-          "text": "水が来ていない場所まで出た。非常灯が手元を照らしている"
+          "text": "水が来ていない場所まで出た 非常灯が手元を照らしている"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……ちゃんと、みんなの顔が見えます",
+          "text": "……ちゃんと みんなの顔が見えます",
           "variants": {
             "regularb": {
-              "text": "……ちゃんと、みんなの顔が見えます",
+              "text": "……ちゃんと みんなの顔が見えます",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3487,20 +3487,20 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "水が来ていない場所にたどり着いた。三人とも裾までびしょ濡れだ"
+          "text": "水が来ていない場所にたどり着いた 三人とも裾までびしょ濡れだ"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "sad",
-          "text": "冷たい……。でも、まだ動けるわ",
+          "text": "冷たい…… でも まだ動けるわ",
           "variants": {
             "adam": {
-              "text": "冷たいな。だが、見せ場はこれからだ",
+              "text": "冷たいな だが 見せ場はこれからだ",
               "face": "sad"
             },
             "regulara": {
-              "text": "……冷たい。でも、まだ動けます",
+              "text": "……冷たい でも まだ動けます",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3518,7 +3518,7 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "surprise",
-          "text": "椅子が倒れ、大きな音がラウンジに響く"
+          "text": "椅子が倒れ 大きな音がラウンジに響く"
         },
         {
           "speaker": "hajime",
@@ -3530,7 +3530,7 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "serious",
-          "text": "棚の前だけは、まだ濡れておらん。三人ともそっちへ"
+          "text": "棚の前だけは まだ濡れておらん 三人ともそっちへ"
         }
       ]
     },
@@ -3544,13 +3544,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "{pc}が暗闇に踏み出す。みんな、俺の声についてきて！"
+          "text": "{pc}が暗闇に踏み出す みんな 俺の声についてきて！"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "serious",
-          "text": "度胸で判定じゃ。足元は見えんぞ。目標30"
+          "text": "度胸で判定じゃ 足元は見えんぞ 目標30"
         }
       ]
     },
@@ -3564,10 +3564,10 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "{pc:hiyori}は水が上がる隙間を探すわ。布を詰めてみる",
+          "text": "{pc:hiyori}は水が上がる隙間を探すわ 布を詰めてみる",
           "variants": {
             "adam": {
-              "text": "{pc:hiyori}が隙間に布を詰める。手元を照らしてくれ",
+              "text": "{pc:hiyori}が隙間に布を詰める 手元を照らしてくれ",
               "face": "serious"
             },
             "regulara": {
@@ -3581,7 +3581,7 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "手際で判定じゃ。暗くても手は動くかの？ 目標30"
+          "text": "手際で判定じゃ 暗くても手は動くかの？ 目標30"
         }
       ]
     },
@@ -3595,10 +3595,10 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……{pc:tsumugi}は、水の音がする方を探します",
+          "text": "……{pc:tsumugi}は 水の音がする方を探します",
           "variants": {
             "regularb": {
-              "text": "……{pc:tsumugi}は、水の音がする方を探します",
+              "text": "……{pc:tsumugi}は 水の音がする方を探します",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3608,7 +3608,7 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "観察で判定じゃ。水の音が一番大きいところを探すぞ。目標30"
+          "text": "観察で判定じゃ 水の音が一番大きいところを探すぞ 目標30"
         }
       ]
     },
@@ -3622,13 +3622,13 @@
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "今回はオット。実況する研究員を演じます"
+          "text": "今回はオット 実況する研究員を演じます"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "実況が聞こえるなら、サメはもうすぐそこじゃ"
+          "text": "実況が聞こえるなら サメはもうすぐそこじゃ"
         }
       ]
     },
@@ -3642,13 +3642,13 @@
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "今回はミドリ。斧を背負った研究員を演じます"
+          "text": "今回はミドリ 斧を背負った研究員を演じます"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "斧の出番が来るまでは、店の家具を割らんでくれよ"
+          "text": "斧の出番が来るまでは 店の家具を割らんでくれよ"
         }
       ]
     },
@@ -3662,13 +3662,13 @@
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "今回はセラ。照明係を演じます"
+          "text": "今回はセラ 照明係を演じます"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "頼むぞ。店で夜中に暗くなると、ろくなことがないのじゃ"
+          "text": "頼むぞ 店で夜中に暗くなると ろくなことがないのじゃ"
         }
       ]
     },
@@ -3682,13 +3682,13 @@
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "今回はノア。お約束に詳しい照明係を演じます"
+          "text": "今回はノア お約束に詳しい照明係を演じます"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "では聞こう。窓の外を見に行った役者は、帰ってくるかの？"
+          "text": "では聞こう 窓の外を見に行った役者は 帰ってくるかの？"
         }
       ]
     },
@@ -3699,7 +3699,7 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "水をかき出しておったときと同じじゃ。床板が鳴ったら、次の波が来るぞ"
+          "text": "水をかき出しておったときと同じじゃ 床板が鳴ったら 次の波が来るぞ"
         }
       ]
     },
@@ -3710,7 +3710,7 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "並べた椅子の背が、波の下で手すりになる。ここを渡るのじゃな"
+          "text": "並べた椅子の背が 波の下で手すりになる ここを渡るのじゃな"
         }
       ]
     },
@@ -3721,7 +3721,7 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "直した無線にミラの声が入る。『手を上げてくれ。こっちで合わせる！』"
+          "text": "直した無線にミラの声が入る 『手を上げてくれ こっちで合わせる！』"
         }
       ]
     }
@@ -3731,13 +3731,13 @@
     "theme": "shark",
     "number": "02",
     "genre": "サメ映画 / 脱出劇",
-    "tagline": "岸まで三百メートル。迎えの艇はまだ来ない。",
+    "tagline": "岸まで三百メートル 迎えの艇はまだ来ない",
     "image": "../../img/backgrounds/trpg_shark_room.webp",
     "sceneAlt": "海上ラウンジ。無線、保管箱、送風機、救難灯、救命具と海図。窓の外の海にサメの背びれ。",
     "location": "ベルカ沖 / 海上ラウンジ「夜凪」",
-    "atmosphere": "濡れた床。軋む桟橋。外には、背びれ。",
-    "coverHeading": "閉店の曲が鳴っても、背びれが離れない。",
-    "coverRule": "三箇所を調べ、サメの習性を見立てて岸へ帰る。",
+    "atmosphere": "濡れた床 軋む桟橋 外には 背びれ",
+    "coverHeading": "閉店の曲が鳴っても 背びれが離れない",
+    "coverRule": "三箇所を調べ サメの習性を見立てて岸へ帰る",
     "titleLines": [
       "サメは閉店を",
       "待たない"
@@ -3748,62 +3748,62 @@
       "finale": "渡る合図",
       "tactic": "浸水への対処"
     },
-    "prepareTitle": "何を使い、どこから逃げる？",
-    "prepareDescription": "仕掛け一つ、逃げ道一つ。見つけた習性を作戦にしよう。",
+    "prepareTitle": "何を使い どこから逃げる？",
+    "prepareDescription": "仕掛け一つ 逃げ道一つ 見つけた習性を作戦にしよう",
     "serveTitle": "三人が飛び移る合図は？",
-    "serveDescription": "艇が近づくのは一度だけ。背びれがこちらを見失う一瞬を狙う。",
-    "hypothesisTitle": "この映画のサメは、何を追う？",
+    "serveDescription": "艇が近づくのは一度だけ 背びれがこちらを見失う一瞬を狙う",
+    "hypothesisTitle": "この映画のサメは 何を追う？",
     "arrivalRole": "無線のミラ／物語",
-    "exploreIdle": "調査は三箇所までじゃ。メモの再読と相談は、何度でもよいぞ",
-    "listenIdle": "窓の外の背びれじゃ。まずは状況をつかむのじゃ",
-    "prepareIdle": "店にある道具と、艇に乗る場所を一つずつ選ぶのじゃ",
-    "serveIdle": "三人の足がそろうのは一度きりじゃ。合図を決めるのじゃぞ",
-    "endingIdle": "この晩の話は、ここまで。次は、また別の本で会おう",
+    "exploreIdle": "調査は三箇所までじゃ メモの再読と相談は 何度でもよいぞ",
+    "listenIdle": "窓の外の背びれじゃ まずは状況をつかむのじゃ",
+    "prepareIdle": "店にある道具と 艇に乗る場所を一つずつ選ぶのじゃ",
+    "serveIdle": "三人の足がそろうのは一度きりじゃ 合図を決めるのじゃぞ",
+    "endingIdle": "この晩の話は ここまで 次は また別の本で会おう",
     "phases": {
       "listen": {
         "kicker": "01 / 状況をつかむ",
-        "title": "窓の向こうに、背びれ",
-        "description": "閉店の曲に混じって、無線が鳴った。まずは全員、落ち着こう。",
+        "title": "窓の向こうに 背びれ",
+        "description": "閉店の曲に混じって 無線が鳴った まずは全員 落ち着こう",
         "button": "状況をつかむ"
       },
       "interview": {
         "kicker": "02 / 無線で聞く",
-        "title": "無線のミラに、何を聞く？",
-        "description": "電池が残っているうちに、港のミラから情報を得よう。",
-        "button": "無線を切って、ラウンジを調べる"
+        "title": "無線のミラに 何を聞く？",
+        "description": "電池が残っているうちに 港のミラから情報を得よう",
+        "button": "無線を切って ラウンジを調べる"
       },
       "explore": {
         "kicker": "03 / ラウンジを調べる",
         "title": "サメの習性を見抜く",
-        "description": "三箇所を調べて、逃げる作戦を考えよう。",
+        "description": "三箇所を調べて 逃げる作戦を考えよう",
         "button": "見立てを話す"
       },
       "twist": {
         "kicker": "04 / 停電と浸水",
         "title": "灯りが消えた",
-        "description": "暗闇と浸水。全員で切り抜けよう。",
+        "description": "暗闇と浸水 全員で切り抜けよう",
         "button": "この手で切り抜ける"
       },
       "prepare": {
         "kicker": "05 / 仕掛けを組む",
         "title": "道具と逃げ道",
-        "description": "使えるものは、この店にあるものだけ。",
+        "description": "使えるものは この店にあるものだけ",
         "button": "仕掛けを組む"
       },
       "serve": {
         "kicker": "06 / 岸へ逃げる",
         "title": "一度きりの接岸",
-        "description": "背びれと救助艇が交差する。三人で渡る合図を決めよう。",
-        "button": "合図を決めて、艇へ"
+        "description": "背びれと救助艇が交差する 三人で渡る合図を決めよう",
+        "button": "合図を決めて 艇へ"
       },
       "ending": {
         "kicker": "エンドロールのあと",
-        "title": "全員、生還！",
-        "description": "三人で岸に戻った。今夜のラストシーンを振り返ろう。"
+        "title": "全員 生還！",
+        "description": "三人で岸に戻った 今夜のラストシーンを振り返ろう"
       }
     },
-    "help": "無線で最大二つ（最初の判定に成功すると三つ）質問し、ラウンジを最大三箇所調べます。新しい場所を調べるたび危機が一つ進みます。三つの手がかりで習性を見立てたあと、停電と浸水を切り抜け、道具・経路・渡る合図を決めます。相談とメモの再読は無料。見立てが合えば仕掛けに＋5、停電中の工夫を生かす役なら脱出に＋3。",
-    "exitText": "映画をここで中断して、本棚へ戻ります。次に遊ぶと、違う習性のサメが現れるかもしれません。",
+    "help": "無線で最大二つ（最初の判定に成功すると三つ）質問し ラウンジを最大三箇所調べます 新しい場所を調べるたび危機が一つ進みます 三つの手がかりで習性を見立てたあと 停電と浸水を切り抜け 道具・経路・渡る合図を決めます 相談とメモの再読は無料 見立てが合えば仕掛けに＋5 停電中の工夫を生かす役なら脱出に＋3",
+    "exitText": "映画をここで中断して 本棚へ戻ります 次に遊ぶと 違う習性のサメが現れるかもしれません",
     "endingKicker": "TONIGHT’S FEATURE / この映画の結末",
     "stats": {
       "eye": "観察",
@@ -3812,7 +3812,7 @@
       "nerve": "度胸"
     },
     "declareTitle": "どうする？ 行動を宣言せよ",
-    "declareHint": "誰が、どの能力で動くかを決める。宣言すると、GMが目標値を告げる",
+    "declareHint": "誰が どの能力で動くかを決める 宣言すると GMが目標値を告げる",
     "sheetTitle": "キャラクターシート",
     "target": "GMの裁定 · 目標値30（19以上でひと手間）",
     "choiceArt": {
@@ -3825,13 +3825,13 @@
         "hypotheses": 0
       }
     },
-    "twistTitle": "停電と浸水。どうする？",
-    "interviewIdle": "無線で聞けるのは二つまでじゃ。何を聞く？",
-    "twistIdle": "暗闇じゃ。手を選んで、誰が動くか決めるのじゃ",
+    "twistTitle": "停電と浸水 どうする？",
+    "interviewIdle": "無線で聞けるのは二つまでじゃ 何を聞く？",
+    "twistIdle": "暗闇じゃ 手を選んで 誰が動くか決めるのじゃ",
     "planTitle": "みんなの脱出プラン",
     "escape": {
-      "calm": "艇が静かに寄る。足場はまだ持つ。",
-      "rough": "足場が沈む。次の波が来る前に！"
+      "calm": "艇が静かに寄る 足場はまだ持つ",
+      "rough": "足場が沈む 次の波が来る前に！"
     }
   },
   "pictureBook": {
@@ -3840,25 +3840,25 @@
         "image": "../../img/ui/trpg/picturebook/shark-last-order/01.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/shark-last-order/01-portrait.webp",
         "alt": "沖から見たベルカの岸辺。遠くに小さな灯りが並ぶ",
-        "text": "ベルカ沖。岸までは、三百メートル。"
+        "text": "ベルカ沖 岸までは三百メートル"
       },
       {
         "image": "../../img/ui/trpg/picturebook/shark-last-order/02.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/shark-last-order/02-portrait.webp",
         "alt": "海に浮かぶラウンジ「夜凪」と、そこに延びる桟橋",
-        "text": "海に浮かぶラウンジ「夜凪」。桟橋が軋む。"
+        "text": "海に浮かぶラウンジ「夜凪」 桟橋が軋む"
       },
       {
         "image": "../../img/ui/trpg/picturebook/shark-last-order/03.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/shark-last-order/03-portrait.webp",
         "alt": "帳簿を開いたカウンターのそばで、店番が床を拭いている",
-        "text": "閉店の曲が鳴り、店番は濡れた床を拭いている。"
+        "text": "閉店の曲が鳴り 店番は濡れた床を拭いている"
       },
       {
         "image": "../../img/ui/trpg/picturebook/shark-last-order/04.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/shark-last-order/04-portrait.webp",
         "alt": "電飾の下がった窓の向こうを、サメの背びれが横切る",
-        "text": "曲が二番に入ったところで、窓の向こうを背びれが横切った。"
+        "text": "曲が二番に入ったところで 窓の向こうを背びれが横切った"
       }
     ]
   },
@@ -3867,7 +3867,7 @@
   "checks": {
     "listen": {
       "title": "背びれと波を見分ける",
-      "hint": "宣言した店番の能力で判定。どの出目でもミラに質問できます。",
+      "hint": "宣言した店番の能力で判定 どの出目でもミラに質問できます",
       "success": "trpg_shark_listen_success",
       "mixed": "trpg_shark_listen_mixed",
       "trouble": "trpg_shark_listen_trouble",
@@ -3877,8 +3877,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "nerve",
-          "label": "窓際に寄って、直接確かめる",
-          "detail": "{pc}が自分の目で、背びれの動きを見る",
+          "label": "窓際に寄って 直接確かめる",
+          "detail": "{pc}が自分の目で 背びれの動きを見る",
           "declare": "trpg_shark_declare_listen_window"
         },
         {
@@ -3886,8 +3886,8 @@
           "actor": "hiyori",
           "sheet": "hiyori",
           "stat": "eye",
-          "label": "双眼鏡で、背びれを追う",
-          "detail": "{pc:hiyori}が距離を取り、動きの癖を読む",
+          "label": "双眼鏡で 背びれを追う",
+          "detail": "{pc:hiyori}が距離を取り 動きの癖を読む",
           "declare": "trpg_shark_declare_listen_scan"
         },
         {
@@ -3896,14 +3896,14 @@
           "sheet": "tsumugi",
           "stat": "nerve",
           "label": "救難灯を海へ向ける",
-          "detail": "{pc:tsumugi}が光で照らし、波の下を確かめる",
+          "detail": "{pc:tsumugi}が光で照らし 波の下を確かめる",
           "declare": "trpg_shark_declare_listen_lamp"
         }
       ]
     },
     "prepare": {
       "title": "即席の仕掛けを組み立てる",
-      "hint": "宣言した店番の能力で判定。見立てが合えば、さらに＋5。",
+      "hint": "宣言した店番の能力で判定 見立てが合えば さらに＋5",
       "success": "trpg_shark_prepare_success",
       "mixed": "trpg_shark_prepare_mixed",
       "trouble": "trpg_shark_prepare_trouble",
@@ -3914,8 +3914,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "hand",
-          "label": "ロープと板で、手早く組む",
-          "detail": "{pc}が力まかせに。結び目は、たぶん大丈夫",
+          "label": "ロープと板で 手早く組む",
+          "detail": "{pc}が力まかせに 結び目は たぶん大丈夫",
           "declare": "trpg_shark_declare_prepare_rig"
         },
         {
@@ -3933,14 +3933,14 @@
           "sheet": "tsumugi",
           "stat": "hand",
           "label": "手元を照らして組む",
-          "detail": "{pc:tsumugi}が作業灯を持ち、暗がりで手を貸す",
+          "detail": "{pc:tsumugi}が作業灯を持ち 暗がりで手を貸す",
           "declare": "trpg_shark_declare_prepare_wire"
         }
       ]
     },
     "serve": {
       "title": "三人の息を合わせる",
-      "hint": "停電のときに整えた段取りを生かせる役は、判定に＋3。",
+      "hint": "停電のときに整えた段取りを生かせる役は 判定に＋3",
       "success": "trpg_shark_serve_success",
       "mixed": "trpg_shark_serve_mixed",
       "trouble": "trpg_shark_serve_trouble",
@@ -3952,7 +3952,7 @@
           "sheet": "hajime",
           "stat": "nerve",
           "label": "先頭で合図を出す",
-          "detail": "{pc}が手を上げて、残る二人と飛び移る瞬間を合わせる",
+          "detail": "{pc}が手を上げて 残る二人と飛び移る瞬間を合わせる",
           "declare": "trpg_shark_declare_serve_dash"
         },
         {
@@ -3970,14 +3970,14 @@
           "sheet": "hiyori",
           "stat": "eye",
           "label": "波を読む",
-          "detail": "{pc:hiyori}が背びれと波を見て、渡るタイミングを伝える",
+          "detail": "{pc:hiyori}が背びれと波を見て 渡るタイミングを伝える",
           "declare": "trpg_shark_declare_serve_read"
         }
       ]
     },
     "twist": {
       "title": "暗闇の浸水を乗り切る",
-      "hint": "宣言した店番の能力で判定。どの出目でも物語は続きます。",
+      "hint": "宣言した店番の能力で判定 どの出目でも物語は続きます",
       "success": "trpg_shark_twist_success",
       "mixed": "trpg_shark_twist_mixed",
       "trouble": "trpg_shark_twist_trouble",
@@ -3987,8 +3987,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "nerve",
-          "label": "暗い中、先頭で動く",
-          "detail": "{pc}が暗闇に踏み出し、みんなを導く",
+          "label": "暗い中 先頭で動く",
+          "detail": "{pc}が暗闇に踏み出し みんなを導く",
           "declare": "trpg_shark_declare_twist_lead"
         },
         {
@@ -3997,7 +3997,7 @@
           "sheet": "hiyori",
           "stat": "hand",
           "label": "海水が入る隙間に詰め物をする",
-          "detail": "{pc:hiyori}が手探りで隙間を塞ぎ、水の勢いを弱める",
+          "detail": "{pc:hiyori}が手探りで隙間を塞ぎ 水の勢いを弱める",
           "declare": "trpg_shark_declare_twist_patch"
         },
         {
@@ -4005,8 +4005,8 @@
           "actor": "tsumugi",
           "sheet": "tsumugi",
           "stat": "eye",
-          "label": "暗がりで、水の入り口を探す",
-          "detail": "{pc:tsumugi}が水の音を頼りに、入り口を探す",
+          "label": "暗がりで 水の入り口を探す",
+          "detail": "{pc:tsumugi}が水の音を頼りに 入り口を探す",
           "declare": "trpg_shark_declare_twist_listen"
         }
       ]
@@ -4016,7 +4016,7 @@
     {
       "id": "bill",
       "title": "窓際のお客様",
-      "teaser": "無人のレジが、窓際のお客様を一名と数えた。",
+      "teaser": "無人のレジが 窓際のお客様を一名と数えた",
       "intro": "trpg_shark_bill_intro",
       "options": [
         {
@@ -4034,7 +4034,7 @@
     {
       "id": "trailer",
       "title": "勝手に予告編",
-      "teaser": "映画の予告が始まった。主演は、まさかの……。",
+      "teaser": "映画の予告が始まった 主演は まさかの……",
       "intro": "trpg_shark_trailer_intro",
       "options": [
         {
@@ -4063,8 +4063,8 @@
   },
   "campaign": {
     "aftermath": {
-      "true": "港に三人の航路図が貼られた。翌朝の船も、背びれを避けて入港した。",
-      "bad": "翌朝、二つ目の背びれが航路をふさぎ、「夜凪」はしばらく休業になった。"
+      "true": "港に三人の航路図が貼られた 翌朝の船も 背びれを避けて入港した",
+      "bad": "翌朝 二つ目の背びれが航路をふさぎ 「夜凪」はしばらく休業になった"
     },
     "seats": [
       {
@@ -4107,13 +4107,13 @@
     "max": 5,
     "nameMax": 6,
     "title": "あなたのキャラクターを作る",
-    "intro": "この映画で演じる甲板員を決めよう。出自・能力値は、卓のあいだずっと使う",
+    "intro": "この映画で演じる甲板員を決めよう 出自・能力値は 卓のあいだずっと使う",
     "archetypes": [
       {
         "id": "rookie",
         "name": "レン",
         "title": "新人甲板員",
-        "trait": "走るのと飛び込むのは速い。考えるのは、あと",
+        "trait": "走るのと飛び込むのは速い 考えるのは あと",
         "stats": {
           "eye": 2,
           "hand": 3,
@@ -4126,7 +4126,7 @@
         "id": "lifeguard",
         "name": "ナギ",
         "title": "元ライフセーバー",
-        "trait": "海は怖くない。機械と細かい作業は人任せ",
+        "trait": "海は怖くない 機械と細かい作業は人任せ",
         "stats": {
           "eye": 3,
           "hand": 2,
@@ -4138,7 +4138,7 @@
         "id": "radio",
         "name": "ハル",
         "title": "無線係の見習い",
-        "trait": "よく見て、よく聞く。走るのは最後の手段",
+        "trait": "よく見て よく聞く 走るのは最後の手段",
         "stats": {
           "eye": 4,
           "hand": 2,
@@ -4148,10 +4148,10 @@
       }
     ],
     "statHelp": {
-      "eye": "よく見て、気づく力。調べる・様子を見るときに使う",
-      "hand": "手先の器用さ。道具を使う・準備するときに使う",
-      "talk": "話す・聞く力。人と向き合うときに使う",
-      "nerve": "怖がらない力。危ない場面や、勇気が要るときに使う"
+      "eye": "よく見て気づく力 調べる・様子を見るときに使う",
+      "hand": "手先の器用さ 道具を使う・準備するときに使う",
+      "talk": "話す・聞く力 人と向き合うときに使う",
+      "nerve": "怖がらない力 危ない場面や 勇気が要るときに使う"
     }
   },
   "companionBuilds": {
@@ -4161,8 +4161,8 @@
           "id": "otto",
           "name": "オット",
           "title": "実況する研究員",
-          "trait": "怖いと声が大きくなる。サメの動きを、全部実況してしまう",
-          "likes": "研究室の大鍋カレー。おかわりは三杯",
+          "trait": "怖いと声が大きくなる サメの動きを 全部実況してしまう",
+          "likes": "研究室の大鍋カレー おかわりは三杯",
           "stats": {
             "eye": 4,
             "hand": 4,
@@ -4177,8 +4177,8 @@
           "id": "midori",
           "name": "ミドリ",
           "title": "斧を背負った研究員",
-          "trait": "か弱い研究員……のはず。なぜか斧を一本、背負っている",
-          "likes": "斧投げと、夜のラーメン",
+          "trait": "か弱い研究員……のはず なぜか斧を一本 背負っている",
+          "likes": "斧投げと 夜のラーメン",
           "stats": {
             "eye": 3,
             "hand": 5,
@@ -4193,8 +4193,8 @@
           "id": "otto",
           "name": "オット",
           "title": "端役志望の研究員",
-          "trait": "目立つのが苦手。決める役は、いつも人に譲る",
-          "likes": "研究室の隅の席。みんなと同じ紅茶",
+          "trait": "目立つのが苦手 決める役は いつも人に譲る",
+          "likes": "研究室の隅の席 みんなと同じ紅茶",
           "stats": {
             "eye": 4,
             "hand": 4,
@@ -4209,8 +4209,8 @@
           "id": "mackin",
           "name": "マッキン",
           "title": "林檎印の撮影監督",
-          "trait": "サメを撮りに来た監督。危ない場面ほど見せ場だと言い張る",
-          "likes": "林檎と、最高の一枚",
+          "trait": "サメを撮りに来た監督 危ない場面ほど見せ場だと言い張る",
+          "likes": "林檎と 最高の一枚",
           "stats": {
             "eye": 4,
             "hand": 3,
@@ -4225,8 +4225,8 @@
           "id": "otto",
           "name": "オット",
           "title": "実況する研究員",
-          "trait": "怖いと声が大きくなる。サメの動きを、全部実況してしまう",
-          "likes": "研究室の大鍋カレー。おかわりは三杯",
+          "trait": "怖いと声が大きくなる サメの動きを 全部実況してしまう",
+          "likes": "研究室の大鍋カレー おかわりは三杯",
           "stats": {
             "eye": 4,
             "hand": 4,
@@ -4239,8 +4239,8 @@
           "id": "midori",
           "name": "ミドリ",
           "title": "斧を背負った研究員",
-          "trait": "か弱い研究員……のはず。なぜか斧を一本、背負っている",
-          "likes": "斧投げと、夜のラーメン",
+          "trait": "か弱い研究員……のはず なぜか斧を一本 背負っている",
+          "likes": "斧投げと 夜のラーメン",
           "stats": {
             "eye": 3,
             "hand": 5,
@@ -4257,8 +4257,8 @@
           "id": "sera",
           "name": "セラ",
           "title": "照明係",
-          "trait": "暗い場所も高い場所も平気。照明なら任せて",
-          "likes": "暗い部屋と、ローズ色のライト",
+          "trait": "暗い場所も高い場所も平気 照明なら任せて",
+          "likes": "暗い部屋と ローズ色のライト",
           "stats": {
             "eye": 2,
             "hand": 2,
@@ -4271,7 +4271,7 @@
           "id": "noa",
           "name": "ノア",
           "title": "お約束に詳しい照明係",
-          "trait": "こういう映画のお約束を、全部知っている。誰も、一人にしない",
+          "trait": "こういう映画のお約束を 全部知っている 誰も 一人にしない",
           "likes": "全員そろったエンドロール",
           "stats": {
             "eye": 3,
@@ -4287,8 +4287,8 @@
           "id": "sera",
           "name": "セラ",
           "title": "照明係",
-          "trait": "暗い場所も高い場所も平気。照明なら任せて",
-          "likes": "暗い部屋と、ラベンダー色のライト",
+          "trait": "暗い場所も高い場所も平気 照明なら任せて",
+          "likes": "暗い部屋と ラベンダー色のライト",
           "stats": {
             "eye": 2,
             "hand": 2,
@@ -4301,7 +4301,7 @@
           "id": "noa",
           "name": "ノア",
           "title": "お約束に詳しい照明係",
-          "trait": "こういう映画のお約束を、全部知っている。だから生き残る",
+          "trait": "こういう映画のお約束を 全部知っている だから生き残る",
           "likes": "お約束どおりの展開",
           "stats": {
             "eye": 3,
@@ -4319,8 +4319,8 @@
     "close": "trpg_shark_session_zero_close"
   },
   "interview": {
-    "title": "無線のミラに、何を聞く？",
-    "prompt": "無線の電池が切れる前に、聞きたいことを二つ選ぼう",
+    "title": "無線のミラに 何を聞く？",
+    "prompt": "無線の電池が切れる前に 聞きたいことを二つ選ぼう",
     "picks": 2,
     "topics": [
       {
@@ -4330,7 +4330,7 @@
       },
       {
         "id": "before",
-        "label": "今夜、海で変わったこと",
+        "label": "今夜 海で変わったこと",
         "description": "いつもと違ったことを聞く"
       },
       {
