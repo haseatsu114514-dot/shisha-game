@@ -125,7 +125,7 @@ const shops = [
       { person: guests.first[0], alias: "目が合った", flavor: "lemon", comment: "すっぱいと 片目つぶっちゃうの ……今のウインク 見てた？",
         weights: WEIGHTS.draw, offset: .25, feel: "軽い", taste: { fresh: "大好き", fruit: "好き" },
         treat: "レモン 大好き！ ……今 私のために選んだ？", hit: "さっぱりしてて 好き！ ……今 目が合った？",
-        win: "いつもの味じゃないのに 目が離せない", lose: "ごめん 今 みんとちゃんと目が合っちゃった",
+        win: "いつもの味じゃないのに 目が離せない", lose: "すっぱくて片目つぶったら みんとちゃんと目が合っちゃった♡",
         draw: "どっちもよくて 今日は選べないよ" },
       { person: guests.elder[0], alias: "帽子が迷子", flavor: "double_apple", comment: "白雪姫がかじったやつを 毎日二個 元気のもとだよ",
         weights: WEIGHTS.tech, offset: 0, feel: "普通", taste: { deep: "大好き", sweet: "好き" },

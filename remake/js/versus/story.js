@@ -14,7 +14,7 @@ import { bgmLevel, setBgmLevel } from "./bgm.js";
 import { guestPortrait, judgePortrait, selectionPortrait, visitorOf } from "./guests.js";
 import { guestBookButton, rememberGuestLine } from "./story-guests.js";
 import { FINAL, RIVALS, lossCount } from "./rules.js";
-import { scenes, coach, lossLines, ending as epilogue } from "./script.js";
+import { scenes, coach, winLines, lossLines, ending as epilogue } from "./script.js";
 
 // 名前のない常連は、座っている席から呼び名と色を引く。立ち絵は出さず、直前に話していた人を薄くする。
 const SEATS = { a: 0, b: 1, c: 2, all: 0 };
@@ -63,8 +63,9 @@ export function intro(rival) {
   const ready = opening?.id === rival.id ? opening : null;
   opening = null;
   // 勝敗はまだ決まっていない。どちらも最初の表情だけを本編の先読み列に渡す。
-  const { intro: lines, brief, win, loss } = scenes[rival.id];
-  preload([win[0], loss[0]].map(([id, , face]) => actorSource(portraitInfo(id, face))), 0);
+  const { intro: lines, brief, win, briefWin, loss } = scenes[rival.id];
+  const victory = shortMode() && briefWin ? briefWin : win[0];
+  preload([victory, loss[0]].map(([id, , face]) => actorSource(portraitInfo(id, face))), 0);
   return play(rival, withGuest(rival, openingLines(lines, brief), "talk"), { leap: "バトルへ", introduce: true, ready });
 }
 
@@ -75,11 +76,11 @@ export const beforeVote = rival => play(rival, coach.vote, { leap: "投票へ" }
 
 export function outro(rival, outcome) {
   const { won, first, still } = outcome;
-  if (won && shortMode()) {
-    return play(rival, [scenes[rival.id].win[0]], { leap: "結果へ", still });
-  }
-  const result = won ? "win" : "loss";
-  const lines = won ? withGuest(rival, scenes[rival.id].win, "cheer") : lossLines(rival.id, outcome);
+  const brief = won && shortMode();
+  const script = won ? winLines(rival.id, outcome, brief) : lossLines(rival.id, outcome);
+  if (brief) return play(rival, script, { leap: "結果へ", still });
+  const result = won ? "win" : outcome.failed ? "failed" : "loss";
+  const lines = won ? withGuest(rival, script, "cheer") : script;
   return play(rival, first ? [...lines, ...coach[result]] : lines, { leap: "結果へ" });
 }
 
