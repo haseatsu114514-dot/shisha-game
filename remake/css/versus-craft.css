@@ -581,6 +581,8 @@
   --timer-tip: max(calc(8.4 * var(--u)), 50px);
   --preset-h: max(40px, calc(5.2 * var(--u)));
   --cp: calc(var(--low) + var(--ok) + var(--preset-h) + 2.2 * var(--u));
+  --timer-adjust: linear-gradient(#48315a, #2a1837);
+  --timer-go: linear-gradient(#ffe477, #ffb95b);
 }
 .vtc[data-step="timer"] .vtc-timer {
   top: var(--timer-top);
@@ -604,18 +606,34 @@
 /* 本体の寸法に連動するインライン指定に可読下限を設ける。 */
 .vtc-kt-min, .vtc-kt-sec { font-size: max(14px, 8.4cqw) !important; }
 .vtc-kt-reset, .vtc-kt-start { font-size: max(12px, 5cqw) !important; }
+.versus .vtc .vtc-kt {
+  mix-blend-mode: normal;
+  color: #fff7f4;
+  background: var(--timer-adjust);
+  box-shadow: inset 0 0 0 1px #cda7df, inset 0 -2px #211229;
+}
+.versus .vtc :is(.vtc-kt-min, .vtc-kt-sec) { font-size: max(14px, 6.8cqw) !important; }
+.versus .vtc .vtc-kt-reset { background: #261e30; }
+.versus .vtc .vtc-kt-start:enabled {
+  color: #301c14;
+  background: var(--timer-go);
+  box-shadow: inset 0 0 0 1px #fff0bc, inset 0 -2px #ee8c40;
+}
+.versus .vtc .vtc-kt:disabled { opacity: 1; color: #c5bbcd; background: #312837; }
+.versus .vtc[data-step="timer"] :is(.vtc-t-min, .vtc-t-sec)::before { background: var(--timer-adjust); }
+.versus .vtc[data-step="timer"] .vtc-t-start:enabled { background: var(--timer-go); }
 .vtc[data-step="timer"] .vtc-presets { top: var(--u); }
 .vtc[data-step="timer"] .vtc-preset {
   height: var(--preset-h);
   font-size: max(15px, calc(2 * var(--u)));
   border-radius: .65em;
   border-color: #cda7dfaa;
-  background: linear-gradient(#48315a, #2a1837);
+  background: var(--timer-adjust);
   box-shadow: inset 0 1px #ffffff44, 0 2px #150d1d;
 }
 .vtc[data-step="timer"] .vtc-preset[aria-pressed="true"] {
   position: relative;
-  background: linear-gradient(#ffe477, #ffb95b);
+  background: var(--timer-go);
   border-color: #fff0bc;
   box-shadow: inset 0 -2px #ee8c40, 0 2px #533029;
 }
@@ -776,6 +794,7 @@
   box-shadow: 0 0 0 2px #733c92, 0 3px 0 1px #35183e, 0 5px 10px #14091f55;
 }
 .vtc .vtc-tut-say { color: inherit; }
+.versus .vtc-say-text { line-break: strict; overflow-wrap: anywhere; }
 @container vtshell (max-height: 535px) {
   .vtc[data-step] .vtc-say, .vtc .vtc-tut-say, .vtc .vtc-tut-go { font-size: 12px; }
 }

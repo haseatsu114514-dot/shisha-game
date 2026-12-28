@@ -188,9 +188,13 @@ async function startFree(challenge = false) {
   window.removeEventListener("storage", resumeLabel);
   show(el("div.sv-wait", { role: "status", text: challenge ? "挑戦状を開いています…" : "対戦の準備中…" }));
   try {
-    const game = await prepare();
-    const mode = challenge ? { challenge, replaceInviteHash } : { friends, invite, consumeInvite };
-    await game.freeBattle({ show, sound, music, ...mode });
+    if (challenge) {
+      const game = await prepare();
+      await game.freeBattle({ show, sound, music, challenge, replaceInviteHash });
+    } else {
+      const { playDuelMenu } = await import("./duel-menu.js");
+      await playDuelMenu({ show, sound, music, friends, invite, consumeInvite, prepare: prepareFreeBattle });
+    }
     if (challenge && location.hash.startsWith("#ghost=")) replaceInviteHash();
     returnToTitle(free);
   } catch (error) { failed(error); }
@@ -465,6 +469,14 @@ function prepare() {
     });
 }
 
+let freeReady;
+function prepareFreeBattle() {
+  return freeReady ??= prepare().then(async game => {
+    await game.prepareFreeBattle();
+    return game;
+  });
+}
+
 function failed(error) {
   console.error(error);
   show(el("section.sv-error", [el("p", "勝負を続けられませんでした 通信を確認してください"),
@@ -639,6 +651,11 @@ function scorePanel(rival, match, game, reviewing, voice) {
     el("b", [el("span", String(playerVotes)), " − ", el("span", String(rivalVotes))]),
     el("span", rival.name),
   ]);
+  const held = ballots.length - playerVotes - rivalVotes;
+  const decision = () => el("span.sv-runoff", [
+    el("span", held ? "同票・見送り" + held + "票" : "同票"),
+    el("b", "決選ルーレットで" + (match.won ? "はじめ" : rival.name) + "の勝ち"),
+  ]);
   // 開票の顔札と同じ順に残す。黄は左、桃は右、見送りは横線。
   const seats = ballots.map(vote => {
     const src = game.ballotIcon(rival, vote);
@@ -650,7 +667,7 @@ function scorePanel(rival, match, game, reviewing, voice) {
   const panel = el("button.sv-score", {
     type: "button", "aria-haspopup": "dialog", onclick: openReport,
   }, [
-    totals(),
+    el("span.sv-score-top", [totals(), runoff && decision()]),
     el("span.sv-voters", seats.map(({ vote, face, verdict, pick }) =>
       el("span", { class: vote === voice ? "sv-echo" : "", dataset: { pick }, role: "img", "aria-label": vote.name + "　" + verdict }, [face()]))),
     quality,
@@ -693,9 +710,7 @@ function scorePanel(rival, match, game, reviewing, voice) {
         ...["hajime", rival.id].map(id => el("div.sv-report-face", [castArt(id)])),
         el("h2", "投票の内訳"), totals(),
       ]),
-      runoff && el("p.sv-runoff", [
-        "決選ルーレット", el("b", (match.won ? "はじめ" : rival.name) + "の勝ち"),
-      ]),
+      runoff && decision(),
       list, el("div.sv-report-actions", [action("結果に戻る", () => report.close(), "sv-back"), jump]),
     ]);
     panel.parentElement.append(report);
@@ -750,7 +765,7 @@ function result(rival, match, prev, saved, game, still) {
       clear ? el("img", { src: "img/ui/conversation_cutin/hajime_resolve.webp", alt: "" })
         : won ? game.victoryPortrait(el("img", { src: art(winner).portrait, alt: "" })) : castArt(rival.id),
       el("span.sv-shop", [el("img", { src: characterCrest(rival.id), alt: "" }), rival.shop]),
-      el("h1", [match.runoff ? el("small", "決選ルーレット") : clear && match.perfect && el("small", "完全勝利"),
+      el("h1", [clear && match.perfect && el("small", "完全勝利"),
         won ? victoryMark(clear ? "全員撃破！" : match.perfect ? "完全勝利" : "勝利") : "敗北"]),
     ]),
     scorePanel(rival, match, game, reviewing, voice),

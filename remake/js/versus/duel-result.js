@@ -332,7 +332,7 @@ function stillButton(character, outcome, sound) {
   return trigger;
 }
 
-export async function showDuelResult({ players, entries, result, rival, side, sound, show, friend, series, stamps, roomEnded, ghost }) {
+export async function showDuelResult({ players, entries, result, rival, side, sound, show, music, friend, series, stamps, roomEnded, ghost }) {
   const { votes, winner } = result;
   // 見送りも含め全員分を照合。総合成績の欄では個別の試合の満票を表示しない。
   const swept = winner === side && votes.length === rival.judges.length && votes.every(v => v.side === side);
@@ -489,6 +489,8 @@ export async function showDuelResult({ players, entries, result, rival, side, so
       if (ok && screen.isConnected) portraits.forEach((img, i) => faces[i].querySelector(".vd-fighter").replaceWith(img));
     });
     const outcome = winner === null ? "draw" : winner === side ? "win" : "loss";
+    // 票が揃う前に曲で勝敗を知らせない。スキップ時も同じ位置で切り替える。
+    music(outcome === "win" ? "win" : "result");
     title.replaceChildren(outcome === "draw" ? "引き分け" : outcome === "win" ? victoryMark(swept ? "完全勝利" : "勝利") : "敗北");
     title.classList.add("is-done", "is-" + outcome);
     skip.hidden = true;

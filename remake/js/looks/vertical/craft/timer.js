@@ -9,13 +9,14 @@ import { imgFileUrl } from "../../../core/img-file.js";
 import { el } from "../../../core/util.js";
 import { TUTORIAL_STEP_HELP } from "../../../craft/bench-ui.js";
 import { sessionAtBench } from "../../../craft/session.js";
-import { steamPresets, clockTime } from "../../../craft/steam-time.js";
+import { steamPresets, clockTime, steamTimeLabel, STEAM_MINUTE_STEP, STEAM_SECOND_STEP } from "../../../craft/steam-time.js";
 import { speech } from "./tutorial.js";
 
 // 縦長のキッチンタイマーの絵（試作の KTIMER）。液晶＝左・上・幅・高さ（絵に対する %）、ボタン＝中心の横・縦・幅・高さ（%）・字の大きさ（cqw）
 const KTIMER = { ar: [885, 1207], lcd: [12.54, 12.84, 74.58, 29.16],
   keys: { min: [29.49, 58.74, 33.0, 13.58, 8.4], sec: [69.04, 58.91, 32.54, 13.25, 8.4], reset: [29.27, 77.97, 32.55, 13.59, 5], start: [68.81, 77.8, 32.09, 13.25, 4.6] } };
 const KEY_TEXT = { min: ["分"], sec: ["秒"], start: ["スタート", "＆ストップ"], reset: ["リセット"] };
+const INCREMENTS = { min: steamTimeLabel(STEAM_MINUTE_STEP), sec: steamTimeLabel(STEAM_SECOND_STEP) };
 // 液晶の7つの区画（本編 craft/digital-clock.js と同じ形）
 const SEG_DIGITS = ["abcdef", "bc", "abdeg", "abcdg", "bcfg", "acdfg", "acdefg", "abc", "abcdefg", "abcdfg"];
 const SEG_PATHS = { a: "M6 2h28l4 4-4 4H6L2 6Z", b: "m38 8 4 4v20l-4 4-4-4V12Z", c: "m38 38 4 4v20l-4 4-4-4V42Z", d: "M6 64h28l4 4-4 4H6l-4-4Z",
@@ -55,6 +56,7 @@ export const timerView = {
     return [...lines.map((say) => ({ target: "ctrl", say })), ...extra];
   },
   create({ sync, cs, presetMinutes = steamPresets() }) {
+    const versus = cs?.practiceKind === "versus";
     let panel = null, sig = "", started = false, seconds = 0;
     let shownDigits = "";
     const lcd = el("output.vtc-lcd", { "aria-live": "polite", dataset: { test: "vt-timer-lcd" },
@@ -64,8 +66,11 @@ export const timerView = {
     const keys = {};
     for (const [id, [x, y, w, h, fs]] of Object.entries(KTIMER.keys)) {
       // 水煙VSは押すとすぐ雑念回避へ進む。実機の「ストップ」は使わない。
-      const captions = id === "start" && cs?.practiceKind === "versus" ? ["スタート"] : KEY_TEXT[id];
-      keys[id] = el(`button.vtc-kt.vtc-kt-${id}`, { type: "button", dataset: { key: id, test: `vt-timer-key-${id}` },
+      const captions = versus && INCREMENTS[id] ? ["＋" + INCREMENTS[id]]
+        : versus && id === "start" ? ["スタート"] : KEY_TEXT[id];
+      keys[id] = el(`button.vtc-kt.vtc-kt-${id}`, { type: "button",
+        "aria-label": versus && INCREMENTS[id] ? INCREMENTS[id] + "足す" : null,
+        dataset: { key: id, test: `vt-timer-key-${id}` },
         style: { left: pc(x), top: pc(y), width: pc(w), height: pc(h), fontSize: `${fs}cqw` } },
         captions.flatMap((line, i) => (i ? [el("br"), line] : [line])));
     }
@@ -81,8 +86,8 @@ export const timerView = {
     const round = (key, label, text, lab) => el(`button.vtc-ok.vtc-t-${key}`, { type: "button", "aria-label": label, dataset: { key, test: `vt-timer-${key}` } }, [
       el("span.vtc-ok-t", { text }), lab ? el("small.vtc-lab", { text: lab }) : null,
     ]);
-    const tMin = round("min", "1分足す", "分", "＋1分");
-    const tSec = round("sec", "10秒足す", "秒", "＋10秒");
+    const tMin = round("min", INCREMENTS.min + "足す", "分", "＋" + INCREMENTS.min);
+    const tSec = round("sec", INCREMENTS.sec + "足す", "秒", "＋" + INCREMENTS.sec);
     const tStart = round("start", "スタート", "スタート");
     const ctrl = el("div.vtc-timer-ctrl", [presetRow, tMin, tSec, tStart]);
 
@@ -93,8 +98,8 @@ export const timerView = {
       if (!kt) return;
       hitMotion.get(key)?.cancel();
       hitMotion.set(key, kt.animate([
-        { backgroundColor: "#0003", transform: "translate(-50%, calc(-50% + 0.25cqw))" },
-        { backgroundColor: "transparent", transform: "translate(-50%, -50%)" },
+        { ...(versus ? { filter: "brightness(.82)" } : { backgroundColor: "#0003" }), transform: "translate(-50%, calc(-50% + 0.25cqw))" },
+        { ...(versus ? { filter: "none" } : { backgroundColor: "transparent" }), transform: "translate(-50%, -50%)" },
       ], { duration: 200, easing: "ease-out" }));
     };
     function press(key) {

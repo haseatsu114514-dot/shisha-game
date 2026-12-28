@@ -142,11 +142,13 @@ async function buildTo(dir) {
   });
   if (trial.warnings.length) throw new Error("制作試遊のビルド時に警告が出ました");
   await packEntry(dir, trial.metafile.outputs, "astra.js", "boot");
-  // VSタイトルの静的依存だけをまとめる。公開時に元の位置に置くので、対戦・記念カード等の
+  // VSのタイトルと選手選択を別々にまとめる。公開時に元の位置に置くので、
   // 遅延 import と import.meta.url の相対位置は変わらない。
   const entrance = await esbuild.build({
-    ...options, entryPoints: [path.join(REMAKE, "js/versus/entry.js")], splitting: false,
-    outfile: path.join(dir, "versus-entry.js"),
+    ...options, entryPoints: {
+      "versus-entry": path.join(REMAKE, "js/versus/entry.js"),
+      "versus-menu": path.join(REMAKE, "js/versus/duel-menu.js"),
+    }, splitting: false, outdir: dir,
     plugins: [{ name: "keep-versus-pages", setup(build) {
       build.onResolve({ filter: /^\./ }, args => args.kind === "dynamic-import" ? { path: args.path, external: true } : null);
     } }],

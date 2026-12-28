@@ -30,10 +30,12 @@ export { markNewFlavor } from "./prize.js";
 export { prepareIntro, ending } from "./story.js";
 export { flavorPackageArt } from "../daily/shop-product-art.js";
 
-export async function freeBattle(options) {
+export const prepareFreeBattle = () => import("./duel.js");
+
+export async function freeBattle(options, config, start) {
   unlockAudio({ warm: false });
-  const { playFree } = await import("./duel.js");
-  return playFree(options);
+  const { playFree } = await prepareFreeBattle();
+  return playFree(options, config, start);
 }
 
 export async function init(earlyAudio = null) {
@@ -141,6 +143,6 @@ export async function announce(rival, match, first, still) {
     },
   });
   if (match.runoff) await playDuelResult(rival.id, { result: match.won ? "win" : "lose", runoff: true }, isCurrent);
-  bgm(final && match.won ? "clear" : "result");
+  bgm(!match.won ? "result" : final ? "clear" : "win");
   await outro(rival, { ...match, first, still });
 }

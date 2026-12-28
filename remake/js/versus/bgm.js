@@ -1,15 +1,20 @@
-// 水煙VS。選択曲は専用、店や投票などは本編の曲を共用する。
+// 選択・開票・通常勝利は水煙VS専用。店・制作・敗北・エンディングは本編と共用する。
 // 対戦開始の8秒は「火花」、作業台は本編の制作曲が、それぞれこの曲を下げて鳴る。
 import { config } from "../core/state.js";
 import { adoptBgmPlayer, applyVolumes, playBgm, silenceBgm, syncUnlockBgm } from "../core/audio.js";
 import { storyBgm } from "../core/story-audio.js";
 import { createElementPrimer } from "./audio-prime.js";
 
+const VS_TRACKS = {
+  select: "bgm_vs_select",
+  duel: "bgm_vs_duel",
+  vote: "bgm_vs_vote",
+  win: "bgm_vs_win",
+};
 const SCENES = {
   shop: "rivalShop",
   lab: "smokeLab",
   craft: "tournamentCraft",
-  vote: "judging",
   result: "aftermath",
   clear: "ending",
 };
@@ -58,7 +63,7 @@ export function initVersusBgm(early = null) {
   }
 }
 
-export const bgm = scene => playBgm(scene === "select" ? "bgm_vs_select" : storyBgm(SCENES[scene]));
+export const bgm = scene => playBgm(VS_TRACKS[scene] ?? storyBgm(SCENES[scene]));
 
 // 別のアプリやタブへ移ったら曲を黙らせる。
 let release;

@@ -48,7 +48,7 @@ function coachFor(cs, { first, retry, judges, avatar }) {
     if (first) return `予想は「${label}」ですッ！\n` + (n ? `好みが合うのは${n}人です♪` : "好みが合う人はいませんね〜");
     return `予想は「${label}」\n` + (n ? `好みが合うのは${n}人だ` : "好みが合う人はいないな");
   };
-  const mixTip = line("mix", "ハートは好きな味！ 王冠がイチ押しですッ♪", "ハートは好きな味 タブで絞り込もう");
+  const mixTip = line("mix", "ハートは好きな味！\n王冠がイチ押しですッ♪", "ハートは好きな味 タブで絞り込もう");
   function lesson(brief, instructions, compact = retry || !!voice) {
     const lines = compact ? [[instructions[0][0], brief]] : instructions;
     const steps = lines.map(([target, say], i) => i === lines.length - 1 ? { target, say }
@@ -168,6 +168,13 @@ function coachFor(cs, { first, retry, judges, avatar }) {
         }
         if (step.canServe && !step.canPull) {
           return line("last", "吸い出しはここまでですッ！ 「提供する」を押しましょう", "吸い出しはここまでだ 「提供する」で仕上げよう");
+        }
+        if (step.canServe) {
+          const ready = first && !voice ? "このまま提供できますッ！" : "このまま提供できる";
+          if (step.rainbowStops?.length) return ready + "\n最適温を狙うなら虹の星で吸おう";
+          if (step.tone === "cool" || step.tone === "cold") return ready + "\n温めるなら右のオレンジで吸おう";
+          if (step.tone === "hot" || step.tone === "danger") return ready + "\n冷ますなら左の青で吸おう";
+          return ready;
         }
         if (step.rainbowStops?.length) {
           if (step.completed && step.tone === "optimal") return line("again", "そのまま虹の星でもう一口ですッ！", "虹をキープ 星でもう一口だ");

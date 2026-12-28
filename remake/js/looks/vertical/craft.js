@@ -591,6 +591,11 @@ export function createCraftScene(frame) {
   }
 
   function fitCoach() {
+    if (sessionAtBench(bench)?.practiceKind === "versus") {
+      // 短い案内は改行を保ち、折り返しは次の描画に任せる。棚を取り付けた直後に幅を測り直さない。
+      showSpeechLines(sayText, coachText ? [coachText] : [], bench.dataset.mode === "tutorial");
+      return;
+    }
     // 配合の吹き出しは文の長さに縮む。折る位置は、広げた幅で測ってから決める。
     coach.classList.add("measuring");
     if (!coachText) sayText.replaceChildren();
@@ -651,7 +656,7 @@ export function createCraftScene(frame) {
   function syncPartCall() {
     partCall = adopt(partCall, sessionAtBench(bench)?.partCall);
     if (!partCall) return;
-    partCall.onLeave = () => { if (root.isConnected) sync(); }; // 説明と相手の一言を、見出しが引くのと入れ替わりに出す
+    partCall.onLeave = () => { if (root.isConnected) sync(); }; // 見出しが消えてから説明と相手の一言を出す
     partCall.sync(viewDef.id, !intro.hidden || readingJudges());
     // 工程が替わる一瞬は縦の画面が外れる。数えはその間に始まるので、外れても残しておく。
     const { over } = partCall, live = bench;
@@ -674,9 +679,11 @@ export function createCraftScene(frame) {
     bench = nextBench;
     const nextDef = viewFor(bench);
     const nextPanel = bench?.querySelector(".bench-panel") || null;
+    const session = sessionAtBench(bench);
     // 本編の工程の部品を作り直した時（やり直し・同じ工程の2回目）も、外枠の画面を作り直す
     const nextContent = nextPanel?.craftStep || nextPanel?.firstElementChild || null;
-    if (nextDef !== viewDef) backgroundDirty = true; // 工程ごとに背景の切り抜きの寸法が変わる
+    // VSの背景は店内の一枚を通して使う。素材が変わった時は背景の監視で拾う。
+    if (nextDef !== viewDef && session?.practiceKind !== "versus") backgroundDirty = true;
     if (nextDef !== viewDef || nextPanel !== panel || (nextContent !== content && !nextDef?.persist)) mount(nextDef, nextPanel);
     if (nextDef) syncBackground();
     syncComments();
@@ -685,10 +692,9 @@ export function createCraftScene(frame) {
     bench.onCraftCount = syncCount;
     bench.onCraftRank = syncRank;
     panel.onCraftResult = syncResult;
-    syncSteps();
+    if (!session?.partCall) syncSteps(); // VSの工程は切り替え時の帯だけに描く。
     syncRank();
     view.sync(panel, bench);
-    const session = sessionAtBench(bench);
     setData(drawGauge, "order", session?.orderDraw || "");
     thermo.sync(view.thermo?.(bench) || null);
     const draw = panel.drawGauge;
@@ -736,7 +742,12 @@ export function createCraftScene(frame) {
     },
     leave() { disconnectBench(); hideIntro(); hideWeather(); backgroundObserver.disconnect(); badge.stop(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
     sync,
-    relayout() { backgroundDirty = true; fitCoach(); if (!result.hidden) fitResult(); spotlight.relayout(); },
+    relayout() {
+      backgroundDirty = true;
+      if (sessionAtBench(bench)?.practiceKind !== "versus") fitCoach();
+      if (!result.hidden) fitResult();
+      spotlight.relayout();
+    },
     dir() {}, a() { if (!intro.hidden) hideIntro(); }, chip() {}, tap() {},
   };
 }
