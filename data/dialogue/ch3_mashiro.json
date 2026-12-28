@@ -449,7 +449,7 @@
           "id": "ch3_practice_smoke",
           "choices": [
             {
-              "text": "……ありがとう と言う",
+              "text": "「……ありがとう」と言う",
               "next": "smoke_thanks"
             },
             {
@@ -1013,7 +1013,7 @@
           {
             "speaker": "mashiro",
             "face": "surprise",
-            "text": "……二人で って言った"
+            "text": "……「二人で」って言った"
           },
           {
             "speaker": "mashiro",

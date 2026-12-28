@@ -1202,7 +1202,7 @@
           "speaker": "hiyori",
           "role": "GM／場面",
           "face": "surprise",
-          "text": "{pc}がつまずいて 屋上のバケツを蹴飛ばした かん と大きな音"
+          "text": "{pc}がつまずいて 屋上のバケツを蹴飛ばした かーんと大きな音"
         },
         {
           "speaker": "hiyori",
@@ -2461,7 +2461,7 @@
           "speaker": "hiyori",
           "role": "トネリコ先生／物語",
           "face": "normal",
-          "text": "落ちたら使い魔を返される なんて噂もあるけれど そんな決まりはありませんよ"
+          "text": "落ちたら使い魔を返されるなんて噂もあるけれど そんな決まりはありませんよ"
         },
         {
           "speaker": "adam",
@@ -3055,7 +3055,7 @@
           "speaker": "samechan",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "名前で……？ モヤ というのは名前ではないのか？"
+          "text": "名前で……？ 「モヤ」というのは名前ではないのか？"
         },
         {
           "speaker": "hiyori",

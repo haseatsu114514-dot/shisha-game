@@ -180,7 +180,7 @@ await suite("ch1-victory-resume-2190", async check => {
     });
     for (const row of rows.flat()) {
       assert.equal(row.pages.length, 1, `Sentence stays on one page: ${row.text}`);
-      assert.equal(row.pages[0].replaceAll("\n", ""), row.text);
+      assert.equal(row.pages[0].replace(/\s/g, ""), row.text.replace(/\s/g, "")); // 折れた所の空白は表示しない
     }
   }, { viewport: { width: 1180, height: 757 } });
 });

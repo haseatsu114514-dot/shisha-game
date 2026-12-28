@@ -79,7 +79,7 @@
       "lines": [
         { "speaker": "", "face": "", "text": "C.STATIONのカウンター 隣の常連の男性が こちらに気づいて片手を上げた" },
         { "speaker": "old_man", "face": "", "text": "よう 今日は客か ……ここの客席で 昔から言われてる話があってな" },
-        { "speaker": "old_man", "face": "", "text": "いい一台は 吸い終わってもホースがなかなか置けなくなる なるの一台がそうだった ってな" },
+        { "speaker": "old_man", "face": "", "text": "いい一台は 吸い終わってもホースがなかなか置けなくなる なるの一台がそうだったってな" },
         { "speaker": "hajime", "face": "normal", "text": "ホースを 置けなくなる……" },
         { "speaker": "old_man", "face": "", "text": "今は お前の一台でも同じ話をしてるよ" },
         { "speaker": "hajime", "face": "smile", "text": "（……なるの話が こっちにも回ってきたんだ）" }
@@ -342,7 +342,7 @@
         { "speaker": "ageha", "face": "normal", "text": "増やした ……内側の椅子 ずっと一個だったんだよね" },
         { "speaker": "ageha", "face": "normal", "text": "店始めた時に決めたの カウンターの中は うちだけ 震えても 誰にも見られないように" },
         { "speaker": "", "face": "", "text": "あげはは 片方の丸椅子を足で少しだけ引いた" },
-        { "speaker": "ageha", "face": "smile", "text": "でも こないだフォイル張ってもらって 思った ……見られても べつにいっか って" },
+        { "speaker": "ageha", "face": "smile", "text": "でも こないだフォイル張ってもらって 思った ……見られても べつにいっかって" },
         { "speaker": "hajime", "face": "normal", "text": "座っていいの？" },
         { "speaker": "ageha", "face": "smile", "text": "座って ここ ハジメっちの席 客席じゃない方" },
         { "speaker": "", "face": "", "text": "並んで座ると カウンターの向こうの 誰もいない客席がよく見えた" },
@@ -471,7 +471,7 @@
         {"speaker": "rio", "face": "smug", "text": "違う 読んでみて"},
         {"speaker": "", "face": "", "text": "「試香モルモット契約　満了」 下の欄には 凛想さんの字で日付だけが入っていた"},
         {"speaker": "rio", "face": "normal", "text": "世界大会の前に作った書類 出しそびれてたの"},
-        {"speaker": "hajime", "face": "normal", "text": "満了 ってことは"},
+        {"speaker": "hajime", "face": "normal", "text": "満了ってことは"},
         {"speaker": "rio", "face": "smile", "text": "契約は ここで終わり その先は 書類なしで頼みたいの"},
         {"type": "condition", "condition_type": "lover", "char_id": "rio", "next_true": "lover", "next_false": "friend"}
       ],
@@ -812,7 +812,7 @@
         { "speaker": "hajime", "face": "normal", "text": "手前ので あ 風が来ました" },
         { "speaker": "rio", "face": "normal", "text": "そう 風下だと 開ける前から二枚とも同じ匂い" },
         { "speaker": "hajime", "face": "normal", "text": "俺 嗅ぐ順番より座る位置を考えた方がいいですね" },
-        { "speaker": "rio", "face": "smile", "text": "うん 知らずに採った感想も残すよ 風あり って" }
+        { "speaker": "rio", "face": "smile", "text": "うん 知らずに採った感想も残すよ 「風あり」って" }
       ]
     },
     {
@@ -1609,7 +1609,7 @@
         { "speaker": "kuraudo", "face": "normal", "text": "……十字架の真ん中 カシスの色にした キミが来ると いつも作りたくなるから" },
         { "speaker": "hajime", "face": "surprise", "text": "これ 俺がもらっていいんですか" },
         { "speaker": "kuraudo", "face": "normal", "text": "うん キミは 曲の途中でも 俺の方を見てる" },
-        { "speaker": "kuraudo", "face": "normal", "text": "……同志 って言うとかっこいいんだけど" },
+        { "speaker": "kuraudo", "face": "normal", "text": "……同志って言うとかっこいいんだけど" },
         { "speaker": "hajime", "face": "normal", "text": "俺 サビしか知らない曲ばっかりですよ" },
         { "speaker": "kuraudo", "face": "normal", "text": "だから ……友達に 渡したい" },
         { "type": "condition", "condition_type": "contact", "char_id": "kuraudo", "next_false": "lime_exchange" },

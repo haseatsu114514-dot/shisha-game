@@ -150,7 +150,7 @@
     <h2>コミット & プッシュ</h2>
     <p class="stat" style="white-space:pre-wrap" id="commit-status">…</p>
     <label>コミットメッセージ</label>
-    <textarea id="commit-msg" placeholder="例: 台詞の句読点・改行を調整"></textarea>
+    <textarea id="commit-msg" placeholder="例: 台詞の区切り・改行を調整"></textarea>
     <div class="ckrow">
       <label><input type="checkbox" id="commit-push"> リモートへ push する</label>
     </div>
@@ -209,13 +209,11 @@ const esc = s => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replac
 
 /* ---- 警告判定（editor 側の目安。正本は lint_dialogue.py / text-style スキル）---- */
 const width = textWidth;
-function warnsOf(t, sp) {
+function warnsOf(t) {
   const w = [];
   if (width(t) > 48) w.push("全角48字超（ページ区切り・読みやすさを確認）");
-  if (/。(……|…)(?![^。]*。)(?=[^。」』）]{1,8}[」』）]?$)/.test(t)) w.push("「。……＋短い続き」→「、……」を検討");
-  if (/^[「（]?(え|あ|お|わ|うわ|ん)。/.test(t)) w.push("冒頭の間投詞のあとは「、」");
-  if (sp && /。[」』）]?$/.test(t)) w.push("台詞の末尾「。」は取る");
-  if (sp && (t.match(/。/g) || []).length >= 3) w.push("台詞に「。」3個以上（分割を検討）");
+  // 店名「貴方ノ為ノ此ノ煙。」だけは、句点まで含めた正式名
+  if (/[。、]/.test(t.replaceAll("貴方ノ為ノ此ノ煙。", ""))) w.push("句読点は使わない（文末は取る 区切りは半角スペース）");
   if (t.includes("\n")) w.push("手動改行を含む（画面合わせには使わず、演出意図と語中分割を確認）");
   return w;
 }
@@ -272,7 +270,7 @@ function visibleIndices() {
   const idx = [];
   lines.forEach((ln, i) => {
     if (q && !ln.text.includes(q) && !ln.speaker.includes(q) && !(ln.did || "").includes(q)) return;
-    if (warnOnly && warnsOf(ln.text, ln.speaker).length === 0) return;
+    if (warnOnly && warnsOf(ln.text).length === 0) return;
     idx.push(i);
   });
   return idx;
@@ -286,7 +284,7 @@ function renderList() {
     const div = document.createElement("div");
     div.className = "row" + (i === sel ? " sel" : "") + (dirty.has(i) ? " dirty" : "");
     div.dataset.i = i;
-    const w = warnsOf(ln.text, ln.speaker);
+    const w = warnsOf(ln.text);
     div.innerHTML = `<span class="did">${esc((ln.did || "").slice(0, 18))}</span>` +
       `<span class="sp">${esc(ln.speaker || "ナレ")}</span>${esc(ln.text.slice(0, 40))}` +
       (w.length ? `<span class="warn-mark">⚠${w.length}</span>` : "");
@@ -377,7 +375,7 @@ function refresh() {
   const t = $("#src").value; draft = t;
   previewRevision++;
   if (previewReady) $("#pv").contentWindow.postMessage({type:"preview-text", revision:previewRevision, line:{...lines[sel], text:t}}, location.origin);
-  const w = warnsOf(t, lines[sel].speaker);
+  const w = warnsOf(t);
   $("#stat").innerHTML = `全角 <b>${width(t)}</b> 字（装飾を除く・目安）` +
     (w.length ? `<span class="warn"> ⚠ ${w.join(" ／ ")}</span>` : " ✓");
   const changed = t !== lines[sel].text;
@@ -452,7 +450,7 @@ function gotoNextWarn() {
   const start = sel + 1;
   for (let k = 0; k < lines.length; k++) {
     const i = (start + k) % lines.length;
-    if (warnsOf(lines[i].text, lines[i].speaker).length) { selectLine(i); return; }
+    if (warnsOf(lines[i].text).length) { selectLine(i); return; }
   }
   toast("警告のある行はありません");
 }

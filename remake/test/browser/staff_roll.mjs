@@ -311,7 +311,7 @@ await suite("staff-roll", async check => {
     const lines = await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map(row => row.text));
     assert(lines.some(text => text.includes("他にも恋人がいました")), "Hajime tells the one later partner directly");
     assert(lines.some(text => text.includes("考える時間をちょうだい")), "Rio gives her own answer on the call");
-    assert(!lines.some(text => text.includes("説明して って言ったよね")), "There was no earlier request to explain");
+    assert(!lines.some(text => text.includes("「説明して」って言ったよね")), "There was no earlier request to explain");
   });
 
   // 2026-12-05（Issue #4690）: 打ち上げの修羅場のお開きの後にスミさんの締めを読んでいれば、スタッフロールの後には読まない（二度読まない）。

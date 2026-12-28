@@ -372,7 +372,7 @@
       "dialogue_id": "trpg_day_family",
       "lines": [
         { "speaker": "", "face": "", "text": "昼の店は 夜と顔が違う 窓際で 親子がカードを並べて遊んでいた" },
-        { "speaker": "", "face": "", "text": "負けた子が もう一回 と声を上げる サイさんは黙って山札を切り直した" },
+        { "speaker": "", "face": "", "text": "負けた子が 「もう一回」と声を上げる サイさんは黙って山札を切り直した" },
         { "speaker": "sai", "face": "smile", "text": "いらっしゃいませ にぎやかで すみません" },
         { "speaker": "hajime", "face": "smile", "text": "いえ いい声ですね もう一回って" },
         { "speaker": "sai", "face": "normal", "text": "ええ あの一言のために 店を開けているんです" },

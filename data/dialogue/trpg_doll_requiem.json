@@ -1266,7 +1266,7 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "surprise",
-          "text": "闇の中 {pc}の背中に 何かがとん と当たった"
+          "text": "闇の中 {pc}の背中に 何かがとんと当たった"
         },
         {
           "speaker": "hajime",
@@ -1538,7 +1538,7 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "人形たちは そろって小さくお辞儀をした おかえりなさい と言うように"
+          "text": "人形たちは そろって小さくお辞儀をした 「おかえりなさい」と言うように"
         },
         {
           "speaker": "hajime",

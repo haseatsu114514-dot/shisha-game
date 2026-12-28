@@ -67,7 +67,7 @@ python3 tools/lint_dialogue.py trpg_<名前>                             # 台�
 
 ## 台詞のルール（検査ツールとリンタが見る）
 
-- 1行は全角48字以内。改行を入れない。台詞の末尾に「。」を付けない。「。……短い続き」は「、……」に。
+- 1行は全角48字以内。改行を入れない。句読点「。」「、」は使わず、区切りは半角スペース（`text-style` スキル）。
 - 話者は `cast` の人だけ（`making` は本人・GM・はじめだけ）。NPCとナレーションはGMが話す（`role` を「GM／場面」や「<NPC名>／物語」に）。
 - **`role` が見せ方を決める**（TRF10）。「GM／場面」は立ち絵なしの語り。GMの「<NPC名>／物語」は役衣装を着たGM本人と役名、演者名（GMPC）を表示する。PLの「{pc}／物語」「{pc:<席>}／物語」も役衣装と役名になる。空欄や「GM／卓の会話」「PL／卓の会話」では、卓の会話として本人の立ち絵と座席の帯を表示する。物語の中の台詞に「卓の会話」と書くと、部屋の絵が沈んで本人の姿で話してしまう。人物ではないもの（予告状・手紙など）を読む時は名前を「〜状」「〜の手紙」にすると紙の札になる。揺れ・光を入れたい行には `fx: "shake"`／`fx: "flash"`（任意）。
 - 表情は話者に実在するものだけ: はじめ normal/smile/serious/surprise/excited/sad/smug、ひより normal/smile/sad/serious/surprise、アダム normal/smile/serious/surprise/intense、つむぎ normal/smile/serious/surprise/sad/evil/bow、サメちゃん normal/smile/serious/surprise/excited/ventriloquism（コロちゃんの腹話術）。

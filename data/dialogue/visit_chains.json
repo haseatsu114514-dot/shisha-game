@@ -2784,7 +2784,7 @@
           {
             "speaker": "hajime",
             "face": "normal",
-            "text": "仕事を終えた人に かける言葉です 今日もよく働きましたね って"
+            "text": "仕事を終えた人に かける言葉です 「今日もよく働きましたね」って"
           },
           {
             "speaker": "da_silva",
@@ -3554,7 +3554,7 @@
           {
             "speaker": "sheikh",
             "face": "normal",
-            "text": "だから目を閉じた だそうだ"
+            "text": "「だから目を閉じた」だそうだ"
           },
           {
             "speaker": "sheikh",
@@ -5322,12 +5322,12 @@
         {
           "speaker": "master_hookah",
           "face": "normal",
-          "text": "一口で ホースを置いた この炭は誰が起こした と聞いた"
+          "text": "一口で ホースを置いた 「この炭は誰が起こした」と聞いた"
         },
         {
           "speaker": "master_hookah",
           "face": "normal",
-          "text": "家の誰か と答えた だから 炭を起こすところからやらせた"
+          "text": "「家の誰か」と答えた だから 炭を起こすところからやらせた"
         },
         {
           "speaker": "hajime",
