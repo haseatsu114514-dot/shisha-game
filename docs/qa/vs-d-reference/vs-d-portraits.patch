@@ -1,5 +1,5 @@
 diff --git a/remake/css/versus-duel.css b/remake/css/versus-duel.css
-index 304cb5f..3989914 100644
+index 304cb5f..7371a92 100644
 --- a/remake/css/versus-duel.css
 +++ b/remake/css/versus-duel.css
 @@ -142,7 +142,7 @@
@@ -18,7 +18,7 @@ index 304cb5f..3989914 100644
 -  .vd-select button.vd-player[data-char="hajime"] .vd-art img { --head: min(89cqw,63cqh); }
 +  .vd-select button.vd-player[data-char="hajime"] .vd-art img { --head: min(93cqw,66cqh); }
  }
-+/* アゲハの顔を両席とも対戦マークの上に出す。 */
++/* あげはの顔を両席とも対戦マークの上に出す。 */
 +.vd-select button.vd-player[data-char="ageha"] .vd-art img { --at-y: 34%; }
  .vd-style {
    position: absolute;
