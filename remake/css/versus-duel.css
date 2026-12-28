@@ -192,7 +192,7 @@
   /* はじめだけ帽子を含めた紹介絵なので、他の立ち絵より頭頂に余白を取る。 */
   .vd-select button.vd-player[data-char="hajime"] .vd-art img { --head: min(93cqw,66cqh); }
 }
-/* アゲハの顔を両席とも対戦マークの上に出す。 */
+/* あげはの顔を両席とも対戦マークの上に出す。 */
 .vd-select button.vd-player[data-char="ageha"] .vd-art img { --at-y: 34%; }
 .vd-style {
   position: absolute;
