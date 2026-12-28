@@ -1321,7 +1321,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-row .vt-avatars { --face-size: calc(4.5 * var(--u)); }
 .vt-row .vt-ava { box-shadow: 0 0 0 calc(0.12 * var(--u)) #ffffff70; }
 .vt-row-main { display: grid; min-width: 0; }
-.vt-row-main b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mincho); font-size: calc(1.86 * var(--u)); letter-spacing: 0.04em; }
+.vt-row-main b { font-family: var(--mincho); font-size: calc(1.86 * var(--u)); line-height: 1.25; letter-spacing: 0.04em; }
 /* 在店の人が3〜4人重なる日は1行に入らない。行の高さの中で2行まで見せる。 */
 .vt-row-main small { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: calc(1.2 * var(--u)); line-height: 1.25; color: #ffffffb3; }
 .vt-row-side { display: flex; align-items: center; gap: calc(0.7 * var(--u)); }

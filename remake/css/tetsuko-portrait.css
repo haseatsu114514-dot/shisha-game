@@ -797,6 +797,8 @@
 .tt-visitor-book .tt-visitor-rare {
   display: inline-flex; align-items: center; gap: .25em; padding: .1em .55em;
   border-radius: 1em; background: #ffe7a0; color: #713906; font-weight: 800; white-space: nowrap; }
+/* 320幅では「会うと追加」が紙の端で欠けるため、余白と字を詰める。 */
+@media (max-width: 350px) { .tt-visitor-book .tt-visitor-progress { gap: .2em; font-size: calc(12 * var(--book-unit)); letter-spacing: 0; & > .tt-visitor-rare { padding-inline: .35em; gap: .1em; } } }
 .tt-visitor-book h4 .tt-visitor-rare { font-size: .8em; margin-right: .45em; vertical-align: .1em; }
 .tt-visitor-book .tt-visitor-star { color: #954900; line-height: 1; }
 .tt-visitor-book .tt-card[data-rare="true"] > .tt-visitor-star {
