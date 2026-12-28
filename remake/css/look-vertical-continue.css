@@ -8,8 +8,12 @@
 
 /* 大会 CONTINUE。幅640の共通配置。縦の本編は continue-encore.css で「灯火」を重ねる。
    .gameover は #screen に残す。入力・期限・読み上げ・反応の所有者を替えない。 */
+@property --page-w { syntax: "<length>"; inherits: false; initial-value: 0px; }
 :root:is([data-vt-continue], [data-vt-tournament]) #stage {
-  --page-scale: tan(atan2(min(var(--game-width), 66.6667dvh), 640px));
+  /* iPhone の Safari には、画面幅の単位が混ざった tan(atan2()) を誤って計算し、舞台が何倍にもなる版がある。
+     長さを型つきの変数で px に確定してから割る（#6356。versus.css・versus-ballots.css・continue-encore.css・axe-rush も同じ） */
+  --page-w: min(var(--game-width), 66.6667dvh);
+  --page-scale: tan(atan2(var(--page-w), 640px));
   width: 640px; height: min(1390px, calc(100dvh / var(--page-scale)));
   transform: translate(-50%, -50%) scale(var(--page-scale));
 }

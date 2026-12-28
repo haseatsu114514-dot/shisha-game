@@ -41,7 +41,7 @@ async function runner(name,progress,exposed){
   let owner,screen,cancel=false,swap=false,craft,snapshots=[],replacement,nightBefore,pauseAtSave=true;
   const noop=()=>{};
   const ports={chapterFiveUnrecordedDialogue,createChapterMenu: () => () => {}, ...progress,...growth,el:node,DB:{dialogues},bgUrl:x=>x,
-    chapterFourMapModel:map4.chapterFourMapModel,canReflect:()=>false,loverMilestonesDue:()=>[],readLoverMilestone:async()=>false,paidAction:stats.paidAction,
+    chapterFourMapModel:map4.chapterFourMapModel,loverMilestonesDue:()=>[],readLoverMilestone:async()=>false,paidAction:stats.paidAction,
     chapterDay:()=>core.state.day,chapterGrowthNight:async()=>true,createChapterActions:opts=>actions.createChapterActions(opts),
     layers:{hud:{replaceChildren:noop,classList:{remove:noop}}},showScreen:(_id,n)=>{screen=n;},
     setBg:async()=>{},enterScene:async()=>{},playBgm:noop,preloadBgm:noop,toast:noop,hooks:{},
@@ -259,14 +259,13 @@ console.log("PASS: actual chapter 3/4/5 runner commit boundaries save clear/brea
   const module=new vm.SourceTextModule(source,{context});
   await module.link(spec=>new vm.SyntheticModule(spec.endsWith("state.js")?["state"]:["presentNight"],function(){
     if(spec.endsWith("state.js"))this.setExport("state",value);
-    else this.setExport("presentNight",async options=>{calls.push(options);if(replace)current=false;});
+    else this.setExport("presentNight",async()=>{calls.push(value.day);if(replace)current=false;});
   },{context}));await module.evaluate();
-  const run=options=>module.namespace.chapterGrowthNight(owner,()=>current,options);
+  const run=()=>module.namespace.chapterGrowthNight(owner,()=>current);
   assert.equal(await run(),true);assert.equal(calls.length,0);
   value.day=11;assert.equal(await run(),true);assert.equal(calls.length,1);
   await run();assert.equal(calls.length,1);
-  value.day=14;await run({evePlace:"tokyo_shrine"});assert.equal(calls.length,2);
-  assert.equal(calls[1].evePlace,"tokyo_shrine");
+  value.day=14;await run();assert.equal(calls.length,2);
   value.day=9;await run();assert.equal(calls.length,2);
   value.day=10;replace=true;assert.equal(await run(),false);assert.equal(calls.length,3);
   const stamp=owner.growthDay;value.day=12;assert.equal(await run(),false);assert.equal(owner.growthDay,stamp);

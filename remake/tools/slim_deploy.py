@@ -117,7 +117,7 @@ UI_SOURCE_DIRS = (
 
 
 # 名前や形式が異なる原画。切り出した表示用ファイルが全て揃っている場合だけ外す。
-FACILITIES = tuple(f"assets/ui/map-facilities-{name}.webp" for name in ("home", "kannondo", "kohaku"))
+FACILITIES = tuple(f"assets/ui/map-facilities-{name}.webp" for name in ("home", "kohaku"))
 DIALOGUE = tuple(f"remake/img/ui/vn-lounge/{name}.svg" for name in ("dialogue", "controls", "narration"))
 UI_EXPORTS = {
     "ui/map-facilities-579.png": FACILITIES,

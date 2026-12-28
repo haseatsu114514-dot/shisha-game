@@ -196,7 +196,7 @@ await sourceStageSuite("shop-ui", async check => {
     await page.evaluate(() => { S.core.save(); S.core.newGame(); S.core.load(); });
     assert.equal((await snapshot(page)).stock.vanilla, 20, 'Saved vanilla stock keeps its ID and grams');
     await open(page);
-    assert.match(await page.locator('[data-test="detail-vanilla"] b').innerText(), /^AH バニラ/);
+    assert.match(await page.locator('[data-test="detail-vanilla"] b').innerText(), /^バニラ/);
     await tap(page, 'buy-vanilla'); await tap(page, 'shop-checkout');
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem(S.core.SAVE_KEY)));
     assert.equal(saved.flavorStock.vanilla, 70);
@@ -264,11 +264,8 @@ await sourceStageSuite("shop-ui", async check => {
       }
       for (const id of await page.evaluate(() => S.shop.SHOP_FLAVORS)) {
         const button = page.locator(`[data-test="detail-${id}"]`);
-        // 一覧では2社を略し、旧セーブでも商品IDと採用済みの絵はそのまま使う。
-        const expectedName = await page.evaluate(id => {
-          const item = S.data.DB.flavorById[id];
-          return (item.short_name || item.name).replace(/^アフサール /, 'AS ');
-        }, id);
+        // 一覧は味の名前だけ（メーカーは箱の絵で分かる）。旧セーブでも商品IDと採用済みの絵はそのまま使う。
+        const expectedName = await page.evaluate(id => S.data.DB.flavorById[id].name.split(' ').slice(1).join(' '), id);
         assert.equal(await button.locator('b').innerText(), `${expectedName} 1箱（50g）`);
         await button.scrollIntoViewIfNeeded();
         // Every carton is recorded in its real list and detail context.
@@ -464,7 +461,7 @@ await sourceStageSuite("shop-ui", async check => {
       await assertFits(page, '.shop-back, .shop-checkout, .shop-summary, .shop-tabs');
       await page.locator('[data-category="deep"]').click();
       assert.equal(await page.locator('.shop-row.product').count(), 4);
-      await tap(page, 'shop-summary'); assert.match(await page.locator('.shop-order').innerText(), /AH ミント × 2/);
+      await tap(page, 'shop-summary'); assert.match(await page.locator('.shop-order').innerText(), /^(?!.*AH ミント)[\s\S]*ミント × 2/);
       await page.getByRole('button', { name: '一覧に戻る', exact: true }).click();
       await tap(page, 'shop-checkout');
       const after = await snapshot(page);

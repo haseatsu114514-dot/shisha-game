@@ -17,7 +17,7 @@ const QUOTE_COST = 1.5;
 const PAGE_BREAK_COST = 3;
 const LONE_PAGE = 0.4, LONE_PAGE_COST = 6;
 const BREAK_AFTER = "、。，．！？…‥」』）】〉》♡♪☆★─―—";
-const NO_LINE_START = "、。，．！？…‥ー〜ぁぃぅぇぉっゃゅょんゎ々ァィゥェォッャュョ」』）】〉》・";
+const NO_LINE_START = "、。，．！？…‥ー〜ぁぃぅぇぉっゃゅょんゎ々ァィゥェォッャュョ」』）】〉》・♪♡♥☆★";
 const OPENERS = "「『（【〈《";
 const CLOSERS = "」』）】〉》";
 const DASHES = "─―—";
@@ -125,6 +125,16 @@ const PHRASE_FEATURES = [["UW1", -3, -2], ["UW2", -2, -1], ["UW3", -1, 0], ["UW4
 const HIRAGANA_PAIR_MIN_SCORE = 500;
 const KANJI = /^[\u3400-\u4dbf\u4e00-\u9fff々〆]$/;
 const ASCII_WORD = /^[0-9A-Za-z]$/;
+// 推定も辞書も文節の頭と誤る、語の途中と付属語（境の前｜後ろ）。「駅の方｜へ」「帰る｜ぞ」「急が｜ず」「笑｜おうとして」（#6356）
+const NOT_HEAD = new RegExp([
+  "｜へ(?![ぁぇえーんこっりばたへ])",
+  "｜(?:[ぞよねなわぜ]|よね|よな|わね|わよ|かな)[っぁぃぇぉー〜]*(?=[、。！？!?…‥」』）♡♪ 　]|$)",
+  "｜ず(?![っらいれ])", "｜ぬ(?![ぁ-ゖー])", "｜ぬ[のがじぬ]", "[ぁ-ん]｜げ(?=[なにでさ、。])", "な｜せえ", "[急選]([がば])｜[なずせ]",
+  "は｜み出", "[^ぁ-ん]に｜じ[んみむ]", "[がはもを]に｜じ[んみむ]", "の｜ぞ[きいかけこ]", "ありが｜た", "まと｜[まめ]", "焦が｜し", "(?:しゃ|せ)が｜[まみむめん]", "声が｜け",
+  "[てで]｜た(?:だけ|みたい|ら|り|んだ|の(?![しむみま])|[、。！？」』）]|$)", "ふさい｜だ",
+  "[一-龠]｜おう(?=と[しす、思]|[かぜねよっ、。！？」])", "[一-龠]｜わ[ずんなれせぬ]", "微笑｜[まみむめん]", "[吹泣鳴響輝届咲]｜い[たて]", "寝｜そべ", "綿｜あめ", "火｜おこ",
+  "[一-龠]｜(?:なん[でだ]|なの|だ(?:から|け[どれ]|が|と|よ|ね|な|[、。！？」]|$)|[はよた](?![ぁ-ん])|ごと(?![くき])|ぶん|のみ(?=[、。]|$))",
+].join("|"));
 const words = typeof Intl?.Segmenter === "function"
   ? new Intl.Segmenter("ja", { granularity: "word" }) : null;
 function phraseScore(plain, i) {
@@ -156,7 +166,7 @@ function phraseStarts(tokens, gaps) {
     const before = tokens[previousVisible(tokens, k)]?.value || "", after = token.value;
     if (before === after || (ASCII_WORD.test(before) && ASCII_WORD.test(after))) return;
     const score = phraseScore(plain, at);
-    if (score <= 0) return;
+    if (score <= 0 || NOT_HEAD.test(`${plain.slice(Math.max(0, at - 3), at)}｜${plain.slice(at, at + 6)}`)) return;
     weak.add(k);
     if (KANJI.test(before) && KANJI.test(after)) return;
     if (score > (HIRAGANA.test(before) && HIRAGANA.test(after) ? HIRAGANA_PAIR_MIN_SCORE : 0)) strong.add(k);
@@ -395,22 +405,30 @@ export function autoWrap(raw, limit = WRAP_LIMIT, layout = {}) {
   return String(raw).split("\n").map(segment => naturalWrap(segment, limit, layout).join("\n")).join("\n");
 }
 
+// 10字までのかっこ。1行に入るなら中で折らず、丸ごと次の行へ送る（「高級パイプ／（ガラス・真鍮）」）
+const SHORT_GROUP = /[（「『〈【][^（）「」『』〈〉【】。！？!?\n]{1,8}[）」』〉】]/g;
+/** at 字目の前後が、同じ短いかっこの中か。 */
+export const inShortGroup = (text, at) => [...text.matchAll(SHORT_GROUP)].some(({ index, 0: { length } }) => index < at && at < index + length);
+
 /**
  * ブラウザに折らせる短い文（返事の札など）の、折ってよい位置で区切った断片。台詞と同じ規則で、文末・読点・文節の頭だけを区切りにする。
  * 呼び出し側は断片の間に <wbr> を置き、CSS で他の位置では折らない（word-break: keep-all）。
  * Safari は word-break: auto-phrase に対応しておらず、返事が「相手ってど／んな」のように語の途中で折れた（#4716）。
+ * 短いかっこの中は区切らない。1行に入らないかっこを分ける時は inside を true にする。
  */
-export function phraseChunks(raw) {
+export function phraseChunks(raw, inside = false) {
   const text = String(raw);
   const tokens = tokensOf(text);
   if (tokens.length < 2) return [text];
   const info = boundaryInfo(tokens, WRAP_LIMIT, {});
   const chunks = [];
   let from = 0;
-  for (let k = 1; k < tokens.length; k++) {
-    if (tokens[k].tag || boundaryPenalty(tokens, k, info) !== 0) continue;
+  for (let k = 1, at = 0; k < tokens.length; k++) {
+    at += tokens[k - 1].value.length;
+    if (tokens[k].tag || boundaryPenalty(tokens, k, info) !== 0 || !inside && inShortGroup(text, at)) continue;
     let end = k;
     while (end < tokens.length && SPACES.includes(tokens[end].value)) end++; // 区切りの空白は前の断片の終わりに付ける
+    if (end === from) continue;
     chunks.push(tokens.slice(from, end).map((t) => t.value).join(""));
     from = end;
   }

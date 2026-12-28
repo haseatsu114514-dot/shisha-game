@@ -108,29 +108,6 @@ await legacyBoardSuite("growth-fx", async (check) => {
     }, options);
   }
 
-  // 観音堂で振り返る: 内省の場面 → 盤（灯せる）。レベルアップをまとめて見せる画面は挟まない
-  await check("reflection-opens-the-board", async (page) => {
-    await setupDaily(page);
-    await page.evaluate(async () => {
-      const g = await import("./js/core/growth.js");
-      __remake.state.flags._board_starter_given = true; __remake.state.flags._board_tutorial_done = true;
-      g.gainExp(g.totalExpFor(4) + 5);
-    });
-    await shown(page);
-    await gone(page);
-    await page.evaluate(async () => {
-      (await import("./js/vn/engine.js")).vnTest.turbo = true;
-      window.lit = (await import("./js/daily/reflection.js")).reflectAt("kannon");
-    });
-    await page.locator(`${t("growth-board")}[data-mode="light"]`).waitFor({ timeout: 30000 });
-    assert.equal(await page.locator(t("levelup")).count(), 0);
-    assert.match(await page.locator(t("board-wallet")).innerText(), /火種\s*6/);
-    await page.locator(t("board-close")).click();
-    await page.locator(t("growth-board")).waitFor({ state: "detached" });
-    // 火種を使い切れば、内省の入口は出ない（見せるためだけの内省は無い）
-    assert.equal(await page.evaluate(async () => { __remake.state.growth.hidane.any = 0; return (await import("./js/daily/reflection.js")).canReflect(); }), false);
-  }, { viewport: { width: 1331, height: 760 } });
-
   // 受け取りの上限に届いた後のレベルアップは、火種が増えない理由を札の中に一言で出す
   await check("capped-levelup-explains", async (page) => {
     await setupDaily(page);

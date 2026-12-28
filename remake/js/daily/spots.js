@@ -2,8 +2,7 @@
 // どの行動にも必ず報酬（好感度・ステ・体力・お金のどれか）が付く。
 import { state, save, markMet } from "../core/state.js";
 import { giveRamune, RAMUNE } from "../core/ramune.js";
-import { EXP, gainExp, growthEnabled, hidaneTotal } from "../core/growth.js";
-import { levelGrowth } from "../core/growth-mode.js";
+import { EXP, gainExp, growthEnabled } from "../core/growth.js";
 import { refreshPlaceCue } from "../core/transitions.js";
 import { DB } from "../core/data.js";
 import { earnStat, gainAffinity, visitAffinity, addStamina, addMoney, affinityLevel, releaseAffinity, AFFINITY_RANK_PTS, setStoryAffinityCap, ensureAffinityLevel } from "../core/stats.js";
@@ -56,7 +55,7 @@ export const VISIT_BG = {
 
 /**
  * マップのスポット。x/y はマップ（bg_osu_map）上の位置（%）。店舗は看板のしっぽ、施設は絵の中心が指す地点。
- * 施設絵は絵の中心を地点へ合わせる。観音堂は背景のお堂、家は右側の住宅。
+ * 施設絵は絵の中心を地点へ合わせる。家は右側の住宅。
  * kind: tonari（サブメニュー）/ rival（店主に会う）/ shop / spot（施設）/ rest
  * theme: 看板の色 / glyph: 顔ドット絵が無いときの一文字 / face: 看板に出す顔（面識があれば）
  * label: 看板の下の店名・施設名（店は「へ行く」を足す）
@@ -78,14 +77,6 @@ export const SPOTS = [
     first: "ch1_cafe_visit", bg: "bg_cafe",
     pool: ["cafe_herb_tea", "cafe_baked", "cafe_counter_watch", "cafe_terrace", "cafe_record", "cafe_crowd", "cafe_cold_brew", "cafe_naru_break", "cafe_master_quiz"],
     openSlots: [0], desc: "なる行きつけの喫茶。昼に一息ついて、少し体を休める。" },
-  { id: "kannon", kind: "spot", label: "観音堂", area: "古町", x: 18, y: 57, theme: "park", glyph: "観", requiresMet: "adam", stat: "guts",
-    get boardOnly() { return growthEnabled(); }, // 盤と境内の小話はどちらも時間を使わない
-    get stamina() { return this.boardOnly ? 0 : -4; },
-    first: "ch1_kannon_visit", bg: "bg_kannon_day",
-    pool: ["kannon_cat", "kannon_pigeons", "kannon_sweep", "kannon_incense", "kannon_steps", "kannon_banners", "kannon_adam", "kannon_oldman"],
-    nightPool: ["venue_kannon_night", "venue_kannon_night_c", "venue_kannon_night_b", "venue_kannon_night_d"],
-    get mapSummary() { return levelGrowth() ? "境内の小話を読める。時間消費なし" : ""; },
-    get desc() { return this.mapSummary || "心得の盤に火種を灯せる。境内では小話も読める。"; } },
   { id: "choizap", kind: "spot", label: "サクッとジム", area: "ジム", x: 20, y: 24, theme: "gym", glyph: "筋", requiresMet: "minto", stat: "charm", stamina: -8,
     first: "ch1_choizap_first", bg: "bg_choizap",
     pool: ["choizap_lesson", "choizap_scenery", "choizap_mirror", "choizap_dumbbell", "choizap_stretch", "choizap_posture", "choizap_oldman", "choizap_minto"],
@@ -100,13 +91,13 @@ export const SPOTS = [
 /** 行き先の中の様子（マップ右下のプレビュー）。入ったときの背景と同じ絵を指す */
 export const SPOT_PREVIEW = {
   tonari: "bg_tonari_inside", naru: "kemurikusa", adam: "bg_eden_shop", minto: "peppermint",
-  shop: "bg_fookah_showroom", cafe: "bg_cafe", kannon: "bg_kannon", choizap: "bg_choizap",
+  shop: "bg_fookah_showroom", cafe: "bg_cafe", choizap: "bg_choizap",
   c_station: "bg_c_station", rest: "bg_home",
 };
 /** 第2章以降、SHISHARKを追加。保存を切り替えても古いピンを残さない。 */
 /** 好感度の上がらない施設（#621・#784）。自分で選んだ1回の行動で、主な能力1つに2P。
  *  それ以外の行動は従来どおり最大2能力に各1P。 */
-export const FACILITY_GROWTH_SPOTS = Object.freeze(["kannon", "choizap", "cafe", "axe_bar", "rojiura_cinema"]);
+export const FACILITY_GROWTH_SPOTS = Object.freeze(["choizap", "cafe", "axe_bar", "rojiura_cinema"]);
 export const facilityGrowth = (spot) => FACILITY_GROWTH_SPOTS.includes(spot?.id)
   ? { budget: 1, points: 2, primary: spot.stat || null } : {};
 export const allSpots = (region = null) => [...SPOTS, ...[samechanSpot(), trpgSpot(), cinemaSpot()].filter(Boolean)]
@@ -125,7 +116,7 @@ export function quietTurn(spotId, ids, bundle = "") {
   const count = Math.max(0, Math.floor(Number(state.flags[key]) || 0));
   return { id: pool[count % pool.length], key, count };
 }
-/** 夜の束がある施設の夜か（観音堂・サクッとジム）。夜は雨の回を出さない。 */
+/** 夜の束がある施設の夜か（サクッとジム）。夜は雨の回を出さない。 */
 const nightBundle = (spot) => state.slot === 1 && !!spot.nightPool;
 const quietVisit = (spot) => quietTurn(spot.id, quietSpotPool(spot, state.slot), nightBundle(spot) ? "night" : "");
 const rainVisit = (spot) => isRainy() && !nightBundle(spot) ? quietTurn(spot.id, RAIN_SPOT_TEXTS[spot.id], "rain") : null;
@@ -472,12 +463,6 @@ export function shortNormalVisit(spot) {
 /** 店主の固有イベントと、初めて訪れる施設のイベントを同じ印で案内する。 */
 export function hasNewEvent(spot) {
   if (isClosed(spot)) return false;
-  if (spot.boardOnly) {
-    if (!levelGrowth() && !state.flags._kannon_growth_intro_done) return true;
-    if (visitedToday(spot.id)) return false;
-    const next = (state.spotVisits?.[spot.id] || 0) + 1;
-    return next === 1 || !!spotEncounterDue(spot.id, next, state, DB.dialogues, { wide: state.growth?.nodes?.includes("K19") });
-  }
   // 章の側の行き先（第3章の東京など）は、自分で新しい話があるかを返せる。
   if (typeof spot.hasNew === "function") return !!spot.hasNew();
   if (spot.kind === "tonari") return state.slot === 0 && state.visitedDay.tonari_baito !== state.day
@@ -543,12 +528,6 @@ export function visitedToday(spotId) {
 }
 
 export function isUnlocked(spot) {
-  if (spot.boardOnly) {
-    // 観音堂は大会前夜の物語専用。旧盤の再現時だけ当時の解放条件を使う。
-    if (levelGrowth()) return false;
-    if (state.chapter === 1 && state.day < 3 && !state.flags._kannon_growth_intro_done) return false;
-    if (state.flags._kannon_growth_intro_done || state.flags._delivery_adam_done || state.growth?.earned > 0 || hidaneTotal() > 0) return true;
-  }
   if (spot.id === "rojiura_cinema") return cinemaDiscovered(state);
   if (spot.id === "axe_bar" && !axeBarDiscovered(state)) return false;
   if (spot.id === "cafe") return !!state.flags._cafe_introduced || (state.spotVisits?.cafe || 0) > 0;
@@ -833,7 +812,7 @@ export async function visitSpot(spot) {
   const owner = state;
   // 初回は場所の紹介（サクッとジム は入会まで）。再訪と夜は、静かな回を束ごとに順番に読む（quietTurn）。
   let id = spot.first, turn = null;
-  const revisit = spot.id === "choizap" ? !!state.flags._gym_member : n > 1 || spot.id !== "kannon" && nightBundle(spot);
+  const revisit = spot.id === "choizap" ? !!state.flags._gym_member : n > 1 || nightBundle(spot);
   if (revisit) turn = quietVisit(spot);
   const encounter = spotEncounterDue(spot.id, n, state, DB.dialogues, { wide: state.growth?.nodes?.includes("K19") && growthEnabled() });
   if (encounter) turn = null;
@@ -848,7 +827,7 @@ export async function visitSpot(spot) {
   // 第2章の雨の日は、引いた回をその章の雨の台本に差し替えて一度だけ読む（#3097 PR-B）。夜の束の施設は昼だけ。
   // 巡回は引いた回を読んだものとして進め、経験値も引いた回の鍵で数える（差し替えた台本の ID では増やさない）。
   const rain = turn && id === turn.id && !nightBundle(spot) ? chapterRainScene(spot.id, state, DB.dialogues, isRainy()) : null;
-  const result = await play(rain || id, { bg: bgRef(spot.bg), growthScene: !spot.boardOnly, ...(rain ? { growthKey: id } : {}) }); // bgUrl が昼夜差分（_day/_night）を選ぶ
+  const result = await play(rain || id, { bg: bgRef(spot.bg), growthScene: true, ...(rain ? { growthKey: id } : {}) }); // bgUrl が昼夜差分（_day/_night）を選ぶ
   if (state !== owner || !result || result.cancelled) return false;
   // 入会を見送った時はトレーニングしていない。体力・訪問記録・行動枠・経験値を精算せず地図へ戻る。
   if (spot.id === "choizap" && !owner.flags._gym_member) return false;
@@ -863,7 +842,7 @@ export async function visitSpot(spot) {
     state.flags._c_station_registered = true;
     await installReel();
   }
-  if (!spot.boardOnly) earnStat(spot.stat, 4);
+  earnStat(spot.stat, 4);
 }
 
 /** 家で休む小品（SPV03）。順番に読み、雨の日は雨の回。体調を崩した日の「残りを全部休む」は別の一本（remake_rest_day）。 */

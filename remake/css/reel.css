@@ -808,7 +808,7 @@ body.reduce-shake .reel-widget.lamp-lit .rw-halo::before { animation: none; }
 }
 .ri-title { margin: 0; font-size: 32px; font-weight: 900; letter-spacing: -.04em; line-height: 1.4; }
 .ri-title::after { content: ""; display: block; height: 13px; background: #d3afff; margin: -12px auto 0; transform: skew(-20deg); position: relative; z-index: -1; }
-.ri-text { display: grid; align-items: center; min-height: 161px; padding-block: 13px; font-size: 27px; line-height: 1.55; text-wrap: pretty; }
+.ri-text { display: grid; align-items: center; min-height: 161px; padding-block: 13px; font-size: 27px; line-height: 1.55; text-wrap: var(--tidy); }
 .ri-diagram { padding: 16px 10px; color: var(--ri-paper); background: var(--ri-ink); }
 .ri-flow, .ri-examples { display: flex; justify-content: space-evenly; }
 .ri-step { position: relative; display: grid; grid-template-rows: 62px auto; gap: 5px; flex: 1; justify-items: center; align-items: center; font-size: 24px; }

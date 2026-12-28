@@ -3,6 +3,7 @@ import { portraitOnly, usePortraitRenderer } from "./core/portrait-mode.js";
 import { installNoZoom } from "./core/no-zoom.js";
 import { installDoubleTapGuard } from "./core/double-tap-guard.js";
 import { installPcMode } from "./core/pc-mode.js";
+import { installPhraseWrap } from "./core/phrase-wrap.js";
 import { TOURNAMENT_DAY } from "./core/rules.js";
 import { $, sleep } from "./core/util.js";
 import { initStageFit } from "./core/stage-fit.js";
@@ -38,6 +39,7 @@ import { pickTitleArt, prepareTitleArt } from "./scenes/title-art.js";
 import { gainExp, growthView } from "./core/growth.js";
 installNoZoom(); // ダブルタップとピンチによる拡大を止める（#2826・#5383）
 installPcMode(); // PCモードの判定（#4867）: <html data-pc data-input>
+installPhraseWrap(); // 画面の文字を語の途中で折らない（#6356）
 installDoubleTapGuard(); // ダブルタップ拡大の保険（#2852）。no-zoom が入っていれば __suienNoZoom を見て自動で何もしない
 enableSeenLinePersistence();
 enableLogReload();

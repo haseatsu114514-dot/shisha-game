@@ -1481,6 +1481,7 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 .vtc-pull-status strong:is([data-tone="hot"], [data-tone="danger"]) { color: #ff846e; }
 .vtc-pull-status strong[data-tone="platinum"] { color: #ffecad; }
 .vtc-pull-status strong[data-tone="attack"] { color: #ff84c8; }
+.vtc-pull-status > :not(strong) { flex: none; white-space: nowrap; } /* 折れるのは中央の状態だけ */
 .vtc-pull-target { margin-left: auto; color: var(--pull-gold, #ffce84); }
 
 .vtc[data-step="pull"]:not([data-result]) .vtc-telop {

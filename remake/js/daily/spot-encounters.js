@@ -25,24 +25,6 @@ const ENCOUNTERS = {
     { id: "cafe_uezono_break" },
     { id: "cafe_master_quiz" },
   ],
-  kannon: [
-    { id: "kannon_ch2_wish", chapter: 2, slot: 0 },
-    // #3097 第1弾: 老人のおみくじを読む。wish の「半分くらい」を受けるので、その後ろ
-    { id: "kannon_ch2_omikuji", chapter: 2, slot: 0 },
-    // #3097 第2弾: 香炉の煙を手にかける（吸わずに浴びる煙）
-    { id: "kannon_ch2_incense", chapter: 2, slot: 0 },
-    // VOL16（#3097 計画 2-9）: 賽銭の五円玉と十円玉（wish の毎朝の腰のお願いの続き）
-    { id: "kannon_ch2_coin", chapter: 2, slot: 0 },
-    // VOL16: 仕入れ帰りの喫茶こはくのマスターと、柄杓一杯の手水。喫茶こはくは昼だけで第2章の回が5本あり、
-    // 一回おきに読むと昼の空き枠（約10）をほぼ使い切るので、マスターの続きはこちらに置く
-    { id: "kannon_ch2_temizu", chapter: 2, slot: 0 },
-    { id: "kannon_adam", met: "adam", slot: 0 },
-    // 荷が届いた話（EDENでの続き）を聞いた後。なるがアダムに昼飯を食べさせている（REL02）
-    { id: "kannon_adam_lunch", met: ["adam", "naru"], flag: "_spot_follow_adam", slot: 0, rift: true },
-    { id: "kannon_oldman", slot: 0 },
-    // パッキーのアプリ導入後: アダムと携帯を置いて振り返る（既読ID・出現条件は維持）
-    { id: "kannon_adam_pakki", met: "adam", flag: "pakki_app_installed", slot: 0 },
-  ],
   choizap: [
     { id: "choizap_ch2_numbers", chapter: 2 },
     // #3097 第1弾: 柚ヶ谷の駅の階段。numbers の「窓の外を見る」を受けるので、その後ろ
@@ -135,7 +117,7 @@ export function spotFollowupDue(charId, save, dialogues) {
 
 // #3097 PR-B: 地元の雨の回の章ごとの台本。雨の日、巡回が引いた回（施設の雨の回・静かな回、家で休む回）の代わりに一度だけ読む。
 // 巡回は引いた回を読んだものとして一つ進め、初回読了の経験値も引いた回の鍵で数える（daily/spots.js の visitSpot・restAtHome）。新しい場面 ID で経験値を増やさない。
-// 読んだ印は台本末尾の `_spot_seen_<id>`。観音堂の通常の雨の回は weather.js にある。
+// 読んだ印は台本末尾の `_spot_seen_<id>`。
 const CHAPTER_RAIN = {
   2: { cafe: "cafe_ch2_rain", choizap: "choizap_ch2_rain", c_station: "cs_ch2_rain", rest: "ch2_rest_rain" },
 };

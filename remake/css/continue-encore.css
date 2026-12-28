@@ -1,3 +1,4 @@
+@property --art-h { syntax: "<length>"; inherits: false; initial-value: 0px; }
 .encore-art, .encore-logo, .encore-call, .encore-arrow, .encore-motto, .encore-fire, .encore-sparks { display: none; }
 
 /* 時間切れの暗転中にも旧版のコマを出さない。 */
@@ -9,7 +10,8 @@
 :root[data-vt-continue] #screen > .gameover:is([data-encore=rush],[data-encore=beat],[data-encore=light]):not([data-timed-out=true]) {
   --panel-end: calc(100% - clamp(278px, 25cqh, 354px));
   --face-y: calc(var(--panel-end) / 2 - 20px);
-  --zoom: clamp(.66, tan(atan2(100cqh - 390px, 890px)), 1.09);
+  --art-h: calc(100cqh - 390px); /* px に確定してから割る（look-vertical-continue.css の --page-w と同じ） */
+  --zoom: clamp(.66, tan(atan2(var(--art-h), 890px)), 1.09);
   --ink: #0b0815;
   background: var(--ink);
   .go-neon-title, .go-manga-burst { display: none; }
@@ -129,7 +131,8 @@
   --cta: radial-gradient(ellipse at 50% 0%,#fff8be,transparent 75%),
     linear-gradient(#ffbf42,#ffdb72 48%,#ff9b30);
   --face-y: calc(var(--panel-end) * .47 + (var(--top-margin) - 18px) / 2);
-  --zoom: clamp(.57,tan(atan2(100cqh - 405px, 991px)),1);
+  --art-h: calc(100cqh - 405px);
+  --zoom: clamp(.57,tan(atan2(var(--art-h), 991px)),1);
   --flame: #ff781c;
   --mincho: "Suien Name", "Hiragino Mincho ProN", "Yu Mincho", serif;
   .halo {

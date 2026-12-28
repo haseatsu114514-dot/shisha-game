@@ -3,6 +3,7 @@ import { installRotateGuard, isInterrupted, watchGameVisibility } from "../core/
 import { createPlayTimer, formatPlayTime } from "./timer.js";
 import { createEarlyAudioUnlock } from "./audio-prime.js";
 import { installPressFeel } from "../looks/vertical/press-feel.js";
+import { installPhraseWrap } from "../core/phrase-wrap.js";
 import { el } from "../core/util.js";
 import { flavorPackageArt } from "../daily/shop-product-art.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
@@ -16,6 +17,7 @@ import { FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, le
 import { VS_OFFICIAL_X_URL } from "./links.js";
 
 installRotateGuard();
+installPhraseWrap(); // 画面の文字を語の途中で折らない（#6356）
 const root = document.getElementById("versus");
 let progress = loadProgress();
 const timer = createPlayTimer(() => progress);
@@ -900,7 +902,7 @@ async function printSheet(fresh) {
   const ending = sheet.querySelector(".sv-card-ending");
   let unseen = fresh;
   if (ending && fresh) {
-    ending.lastChild.data = "スタッフロール";
+    ending.lastChild.textContent = "スタッフロール";
     ending.dataset.new = "";
   }
   async function playEnding() {
@@ -908,7 +910,7 @@ async function printSheet(fresh) {
     if (!unseen) await drama("スタッフロールへ");
     sheet.inert = false;
     unseen = false;
-    ending.lastChild.data = "エンディング";
+    ending.lastChild.textContent = "エンディング";
     ending.removeAttribute("data-new");
     music("clear");
     const roll = credits.staffRoll(progress, () => back(ending), sound);

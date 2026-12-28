@@ -348,7 +348,7 @@ function showLineup(g, box, initial) {
       const contents = finish?.finish ? `${rigStageName(gear.id)} ＋ ${gear.kuji_only ? "限定" : ""}スキン「${finish.name}」`
         : gear ? equipmentUse(gear).use
         : p.flavors?.map(({ id, grams }) => {
-          const name = (DB.flavorById[id]?.name || id).replace(/^アルファーヘブン /, "AH ");
+          const name = DB.flavorById[id]?.short_name || id;
           return each ? name : `${name} ${grams}g`;
         }).join("・");
       const owned = gear && !coal && state.owned.includes(gear.id);

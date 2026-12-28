@@ -1,5 +1,5 @@
 // 心得の盤のはじめての案内（growth-board-tutorial.js・2026-11-02 オーナー）: キャラの台詞ではなく画面の部品を光らせて説明し、
-// 最初の火種（手元が3つになるまでの火種。SBD153）で実際に灯す。観音堂は火種が0でも初回だけ開ける。済んだら二度と出さない。飛ばすこともできる。
+// 最初の火種（手元が3つになるまでの火種。SBD153）で実際に灯す。済んだら二度と出さない。飛ばすこともできる。
 import assert from "node:assert/strict";
 import { legacyBoardSuite } from "./legacy-board.mjs";
 import { baseURL } from "./support.mjs";
@@ -19,9 +19,8 @@ async function openKannon(page, earned = 0) {
     (await import("./js/vn/engine.js")).vnTest.turbo = true;
     window.T = { core, growth: await import("./js/core/growth.js") };
     if (priorEarned) window.T.growth.ensureGrowth().earned = priorEarned;
-    window.T.run = window.T.growth.reflectAtSpot("kannon", { boardOnly: true });
+    window.T.run = window.T.growth.openGrowthBoard({ place: "kannon" });
   }, earned);
-  await page.locator(t("vt-kannon-reflect")).click();
   await page.locator(t("vt-board-primary")).waitFor({ timeout: 60000 });
   assert.equal(await page.locator("#fx > .gboard, .gb-tutorial").count(), 0, "縦で開いた盤と案内を横の舞台に作らない");
 }
@@ -34,7 +33,7 @@ await legacyBoardSuite("board-tutorial", async (runCheck) => {
   const check = (label, body) => runCheck(label, body, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   await check("first-board-explains-step-by-step-with-starter-fire", async (page) => {
     await openKannon(page);
-    // 火種が0でも、はじめての観音堂では盤が開き、最初の火種を3つもらえる（SBD153「最初あるのは3個」。前は6つ）
+    // 火種が0でも、はじめて灯せる盤では最初の火種を3つもらえる（SBD153「最初あるのは3個」。前は6つ）
     await page.locator(tutorial).waitFor();
     assert.equal(await hidane(page), 3);
     assert.equal(await earned(page), 3);
@@ -80,8 +79,7 @@ await legacyBoardSuite("board-tutorial", async (runCheck) => {
     assert.equal(after.fire, 2, "The rest of the starter fire stays");
     assert.equal(await earned(page), 3, "支払後も累計獲得は3");
     // 二度目は案内も最初の火種も無い
-    await page.evaluate(() => { window.T.run = window.T.growth.reflectAtSpot("kannon", { boardOnly: true }); });
-    await page.locator(t("vt-kannon-reflect")).click();
+    await page.evaluate(() => { window.T.run = window.T.growth.openGrowthBoard({ place: "kannon" }); });
     await page.locator(t("vt-board-primary")).waitFor();
     assert.equal(await page.locator(tutorial).count(), 0, "The tutorial runs once");
     assert.equal(await hidane(page), 2, "The starter fire is given once");

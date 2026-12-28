@@ -468,12 +468,6 @@
       "run": ["node remake/test/typography_css.mjs"]
     },
     {
-      "id": "reflection-routes",
-      "title": "Tokyo/Dubai reflection routes, visiting hours and save/load (#1788 #1801)",
-      "kind": "quick",
-      "run": ["node --experimental-vm-modules remake/test/reflection_routes.mjs"]
-    },
-    {
       "id": "status-steps",
       "title": "Status 10-step conversion and effect tables",
       "kind": "quick",
@@ -483,7 +477,7 @@
       "id": "growth-levelup",
       "title": "Growth EXP, night level-up and hidane behind GROWTH_BOARD",
       "kind": "quick",
-      "run": ["node remake/test/growth_levelup.mjs", "node remake/test/growth_board.mjs", "node --experimental-vm-modules remake/test/slot_exp.mjs", "node --experimental-vm-modules remake/test/kannon_growth.mjs", "node remake/test/growth_effects.mjs", "node remake/test/growth_unique_skills.mjs", "node --experimental-vm-modules remake/test/growth_chapter_rewards.mjs", "node --experimental-vm-modules remake/test/growth_board_screen.mjs", "node remake/test/growth_chapter_notice.mjs", "node remake/test/proto_hmd_mw9.mjs", "node remake/test/outer24_lesson.mjs"]
+      "run": ["node remake/test/growth_levelup.mjs", "node remake/test/growth_board.mjs", "node --experimental-vm-modules remake/test/slot_exp.mjs", "node remake/test/growth_effects.mjs", "node remake/test/growth_unique_skills.mjs", "node --experimental-vm-modules remake/test/growth_chapter_rewards.mjs", "node --experimental-vm-modules remake/test/growth_board_screen.mjs", "node remake/test/growth_chapter_notice.mjs", "node remake/test/proto_hmd_mw9.mjs", "node remake/test/outer24_lesson.mjs"]
     },
     {
       "id": "growth-starter-accounting",
@@ -684,11 +678,9 @@
         "remake/js/core/growth-board.js",
         "remake/js/core/growth-board-data.js",
         "remake/js/daily/growth-board-screen.js",
-        "remake/js/daily/reflection.js",
         "remake/js/daily/spots.js",
         "remake/js/daily/map.js",
         "remake/js/daily/map-reveals.js",
-        "data/dialogue/growth_reflection.json",
         "data/dialogue/growth_lessons.json",
         "remake/js/daily/tonari.js",
         "remake/js/daily/hud.js",
@@ -796,7 +788,6 @@
       "paths": [
         "remake/js/daily/growth-board-tutorial.js",
         "remake/js/daily/growth-board-screen.js",
-        "remake/js/daily/reflection.js",
         "remake/js/core/growth.js",
         "remake/js/core/growth-starter.js",
         "remake/test/browser/board_tutorial.mjs",
@@ -835,7 +826,6 @@
       "paths": [
         "remake/js/chapters/ch1.js",
         "remake/js/daily/calendar.js",
-        "remake/js/daily/reflection.js",
         "remake/js/daily/growth-board-*.js",
         "remake/js/core/growth.js",
         "remake/js/daily/spots.js",

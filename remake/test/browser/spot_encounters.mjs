@@ -53,7 +53,6 @@ async function setup(page, { load = false } = {}) {
     };
     E.facility = id => {
       const spot = E.spots.spotById(id);
-      if (spot.boardOnly) return E.spots.visitSpot(spot);
       // 地図の行き先（daily/calendar.js）と同じく、施設の経験値の鍵も渡す
       return E.stats.paidAction(() => E.spots.visitSpot(spot), {
         ...E.spots.facilityGrowth(spot),
@@ -119,23 +118,24 @@ await sourceStageSuite("spot-encounters", async check => {
     assert.deepEqual(r.grown, r.levelGrowth ? [] : [["guts", 2]], "旧しくみは根性に2P、レベル制は旧能力を書き換えない");
   });
 
-  await run("kannon-rain-defers-and-legacy-visits-do-not-fake-seen", async page => {
+  await run("cafe-rain-defers-and-legacy-visits-do-not-fake-seen", async page => {
     await setup(page);
     const r = await page.evaluate(async () => {
-      const s = E.core.state; s.spotVisits = { kannon: 20 };
-      const before = E.relationship(); E.rain(); await E.facility("kannon");
-      const rain = { trace: E.trace, seen: !!s.flags._spot_seen_kannon_adam, last: s.flags._spot_last_kannon };
-      E.sunny(); E.clear(); await E.facility("kannon"); const adam = E.trace;
-      E.clear(); await E.facility("kannon"); const quiet = E.trace;
-      E.clear(); await E.facility("kannon"); const resident = E.trace;
-      E.clear(); await E.facility("kannon"); const after = E.trace;
-      return { rain, adam, quiet, resident, after, unchanged: before === E.relationship(),
-        money: s.money, visits: s.spotVisits.kannon };
+      const s = E.core.state; s.spotVisits = { cafe: 20 };
+      const before = E.relationship(); E.rain(); await E.facility("cafe");
+      const rain = { trace: E.trace, pool: E.weather.RAIN_SPOT_TEXTS.cafe, seen: !!s.flags._spot_seen_cafe_naru_break, last: s.flags._spot_last_cafe };
+      E.sunny(); E.clear(); await E.facility("cafe"); const naru = E.trace;
+      E.clear(); await E.facility("cafe"); const quiet = E.trace;
+      E.clear(); await E.facility("cafe"); const editor = E.trace;
+      E.clear(); await E.facility("cafe"); const after = E.trace;
+      return { rain, naru, quiet, editor, after, unchanged: before === E.relationship(),
+        money: s.money, visits: s.spotVisits.cafe };
     });
-    assert.deepEqual(r.rain, { trace: ["kannon_rain"], seen: false, last: undefined });
-    assert.deepEqual(r.adam, ["kannon_adam"]); assert.deepEqual(r.resident, ["kannon_oldman"]);
-    assert(!/adam|oldman/.test(r.quiet[0]) && !/adam|oldman/.test(r.after[0]));
-    assert(r.unchanged); assert.equal(r.money, 30000); assert.equal(r.visits, 25);
+    assert.deepEqual(r.rain.trace, [r.rain.pool[0]], "雨の日は雨の回を読み、寄り道の会話は次へ取っておく");
+    assert(!r.rain.seen); assert.equal(r.rain.last, undefined);
+    assert.equal(r.naru[0], "cafe_naru_break"); assert.equal(r.editor[0], "cafe_uezono_break");
+    assert(!/naru|uezono|master/.test(r.quiet[0]) && !/naru|uezono|master/.test(r.after[0]));
+    assert(r.unchanged); assert.equal(r.money, 30000 - 5 * 800); assert.equal(r.visits, 25);
   });
 
   await run("gym-waits-for-actual-identity-and-preserves-private-name", async page => {
@@ -216,15 +216,14 @@ await sourceStageSuite("spot-encounters", async check => {
     const r = await page.evaluate(async () => {
       const s = E.core.state, out = {};
       // 寄り道会話は読み終えた後にして、静かな回だけを見る
-      for (const id of ["cafe_naru_break", "cafe_uezono_break", "cafe_master_quiz", "kannon_adam", "kannon_oldman",
-        "kannon_adam_pakki", "choizap_naru", "choizap_oldman", "choizap_minto"]) s.flags[`_spot_seen_${id}`] = true;
-      s.spotVisits = { cafe: 1, kannon: 1, choizap: 1 };
+      for (const id of ["cafe_naru_break", "cafe_uezono_break", "cafe_master_quiz", "choizap_naru", "choizap_oldman", "choizap_minto"]) s.flags[`_spot_seen_${id}`] = true;
+      s.spotVisits = { cafe: 1, choizap: 1 };
       const visit = async (id, { night = false, rain = false } = {}) => {
         Object.assign(s, { slot: night ? 1 : 0, stamina: 70, money: 30000 });
         if (rain) E.rain(); else E.sunny();
         E.clear(); await E.facility(id); return E.trace[0];
       };
-      for (const id of ["cafe", "kannon", "choizap"]) {
+      for (const id of ["cafe", "choizap"]) {
         const spot = E.spots.spotById(id);
         const pools = { day: E.encounters.quietSpotPool(spot, 0), night: spot.nightPool ? E.encounters.quietSpotPool(spot, 1) : [],
           rain: E.weather.RAIN_SPOT_TEXTS[id] || [] };
@@ -237,9 +236,9 @@ await sourceStageSuite("spot-encounters", async check => {
         out[id] = { pools, seen };
       }
       E.core.saveToSlot("suien_remake_slot1"); E.core.newGame(); E.core.loadFromSlot("suien_remake_slot1");
-      const kannon = E.spots.spotById("kannon");
-      E.sunny(); E.core.state.slot = 0; E.clear(); await E.facility("kannon");
-      return { out, afterLoad: E.trace[0], second: E.encounters.quietSpotPool(kannon, 0)[1] };
+      const gym = E.spots.spotById("choizap");
+      E.sunny(); E.core.state.slot = 0; E.clear(); await E.facility("choizap");
+      return { out, afterLoad: E.trace[0], second: E.encounters.quietSpotPool(gym, 0)[1] };
     });
     for (const [id, { pools, seen }] of Object.entries(r.out)) for (const kind of ["day", "night", "rain"]) {
       if (!pools[kind].length) continue;
@@ -248,9 +247,9 @@ await sourceStageSuite("spot-encounters", async check => {
       assert.equal(seen[kind].at(-1), pools[kind][0], `${id} ${kind}: 一巡してから先頭へ戻る`);
     }
     const count = (id, kind) => r.out[id].pools[kind].length;
-    assert(count("cafe", "day") >= 7 && count("kannon", "day") >= 6 && count("choizap", "day") >= 6, "昼の静かな回は6本以上");
-    assert(count("kannon", "night") >= 4 && count("choizap", "night") >= 4, "夜の静かな回は4本以上");
-    assert(count("cafe", "rain") >= 2 && count("kannon", "rain") >= 2, "雨の回は2本以上");
+    assert(count("cafe", "day") >= 7 && count("choizap", "day") >= 6, "昼の静かな回は6本以上");
+    assert(count("choizap", "night") >= 4, "夜の静かな回は4本以上");
+    assert(count("cafe", "rain") >= 2, "雨の回は2本以上");
     assert.equal(r.afterLoad, r.second, "読んだ本数は保存され、LOAD後は続きから読む");
   });
 
@@ -274,7 +273,8 @@ await sourceStageSuite("spot-encounters", async check => {
 
   const examples = [
     { spot: "cafe", char: "naru", source: "cafe_naru_break", follow: "cafe_naru_followup", positive: "_spot_choice_naru_cafe_share", reply: ["結局俺の方", "まだ食べてない"] },
-    { spot: "kannon", char: "adam", source: "kannon_adam", follow: "kannon_adam_followup", positive: "_spot_choice_adam_pray", reply: ["お願いした甲斐", "代わりがきかない"] },
+    // 観音堂は行き先から外した（2026-12-27）。前に境内でアダムと話した保存では、続きの会話だけを店で一度読める
+    { spot: "kannon", past: true, char: "adam", source: "kannon_adam", follow: "kannon_adam_followup", positive: "_spot_choice_adam_pray", reply: ["お願いした甲斐", "代わりがきかない"] },
     { spot: "choizap", char: "minto", source: "choizap_minto", follow: "choizap_minto_followup", positive: "_spot_choice_minto_extra_minute", reply: ["今日は一回", "一緒に休んで"] },
   ];
   for (const ex of examples) for (const answer of [0, 1]) {
@@ -290,7 +290,9 @@ await sourceStageSuite("spot-encounters", async check => {
           s.keepsakes = [...new Set([...(s.keepsakes || []), ...ALL_MINTO_CHEKIS.map(cheki => cheki.id)])];
         }
         E.vn.vnTest.choose = () => answer;
-        const before = E.relationship(); await E.facility(ex.spot);
+        const before = E.relationship();
+        if (ex.past) Object.assign(s.flags, { [`_spot_seen_${ex.source}`]: true, [ex.positive]: answer === 0 });
+        else await E.facility(ex.spot);
         const facilityUnchanged = before === E.relationship();
         E.core.saveToSlot("suien_remake_slot1"); E.core.newGame(); E.core.loadFromSlot("suien_remake_slot1");
         const source = JSON.stringify(E.core.state), chosen = !!E.core.state.flags[ex.positive];
@@ -402,7 +404,7 @@ await sourceStageSuite("spot-encounters", async check => {
   }
 
   // こはく・ジムの通常自由行動は引き続き、SKIPが選択で止まり、実際に選んだ返事と報酬を保存する。
-  for (const [platform, options] of [["pc", {}], ["touch", touch]]) for (const ex of examples.filter(ex => ex.spot !== "kannon")) {
+  for (const [platform, options] of [["pc", {}], ["touch", touch]]) for (const ex of examples.filter(ex => !ex.past)) {
     await run(`${platform}-${ex.spot}-map-choice-and-normal-reward`, async page => {
       await setup(page);
       await page.evaluate(spot => {

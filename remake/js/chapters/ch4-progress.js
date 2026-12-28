@@ -24,7 +24,6 @@ export const CH4_PRIZE = 300000;
 // ---- 背景の対応表（1か所に集約）----------------------------------------------------
 // 第4章の場所と場面の背景対応。
 export const CH4_PLACE_BG = Object.freeze({
-  mosque: "bg_dubai_map_dusk", // 内省の現行代替背景を維持（#1788 の画像選別は別作業）
   map: "bg_dubai_map",            // クリークと橋のある夕景を、同じ構図のまま昼の光にした版
   mapDusk: "bg_dubai_map_dusk",   // クリークと橋を見下ろす夕景。夜の行動枠と旧行程の前夜日に使う
   souq: "bg_dubai_souq_day",

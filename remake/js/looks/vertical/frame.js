@@ -243,7 +243,9 @@ export function createFrame(handlers) {
       } else {
         const kind = item.classList.contains("good") ? "good" : item.classList.contains("warn") ? "warn" : "";
         const content = item.classList.contains("toast-summary")
-          ? [...item.children].map(node => node.cloneNode(true)) : item.textContent.trim();
+          ? [...item.children].map(node => node.cloneNode(true))
+          // 効果の目印（「魅」「察」）は元の札だけの飾り。文の頭に続けて読ませない
+          : (item.querySelector(".toast-badge + span") || item).textContent.trim();
         row = el("div.vt-notice", { dataset: kind ? { kind } : {} }, [
           kind ? el("span.vt-notice-mark", { text: kind === "good" ? "✓" : "！", "aria-hidden": "true" }) : null,
           el("span.vt-notice-text", content),

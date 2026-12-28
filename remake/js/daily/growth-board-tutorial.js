@@ -70,7 +70,7 @@ const STYLE = `
 .gb-tutorial-spot{position:absolute;border-radius:12px;box-shadow:0 0 0 9999px var(--gb-tutorial-shade,rgba(8,6,16,.55)),0 0 0 3px var(--gold-hi,#ffe2a6),0 0 18px 4px rgba(255,226,166,.55);transition:all .25s ease;pointer-events:none}
 .gb-tutorial-bubble{position:absolute;max-width:min(var(--gb-tutorial-width,420px),calc(100% - 32px));background:var(--panel,rgba(16,12,28,.94));color:var(--text,#f4ede0);border:1px solid var(--panel-edge,rgba(232,194,122,.5));border-radius:12px;padding:14px 16px 12px;box-shadow:0 8px 28px rgba(0,0,0,.45);pointer-events:auto;font-size:15px;line-height:1.6}
 .gb-tutorial-bubble h3{margin:0 0 6px;font-size:16px;color:var(--gold,#e8c27a)}
-.gb-tutorial-bubble p{margin:0;word-break:auto-phrase;text-wrap:pretty}
+.gb-tutorial-bubble p{margin:0;word-break:auto-phrase;text-wrap:var(--tidy)}
 .gb-tutorial-bubble .gb-tutorial-row{display:flex;align-items:center;gap:8px;margin-top:10px}
 .gb-tutorial-bubble .gb-tutorial-count{margin-right:auto;font-size:12px;color:var(--text-dim,#b6aa96)}
 .gb-tutorial-bubble .gb-tutorial-wait{font-size:13px;color:var(--gold-hi,#ffe2a6)}

@@ -702,6 +702,6 @@ export function receiveRioSample() {
   if (!received) {
     addFlavorStock("nightside_earlgrey", FLAVOR_BOX_GRAMS);
     const receipt = { art: () => productArt(DB.flavorById.nightside_earlgrey, true, 48) };
-    toast("限定フレーバー「NS アールグレイ（試作）」を手に入れた", { kind: "good", se: "get", receipt });
+    toast("限定フレーバー「試作 アールグレイ」を手に入れた", { kind: "good", se: "get", receipt });
   }
 }

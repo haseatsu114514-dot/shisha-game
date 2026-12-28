@@ -6,7 +6,7 @@ import { shareCatSouvenir } from "../daily/tetsuko-souvenirs.js";
 //   - 本筋の場面: 昼の行動を使う場面（slotEvent）と夜の予定（nightEvents）。並びと日付は ch3-progress.js の CH3_DAILY_PLAN
 //   - 恋人の東京訪問: 約束した時間帯に、合流・散歩が一つの行動として入る（core/tokyo-visits.js）
 //   - 行き先: mukai（手伝い・ましろちゃんとの時間・店番・作業台・裏口のてつこ）・煙幕・Smoke & Glory・鉄の煙・公園・
-//     東京の店・サクッとジム・池の弁天堂・クラブSEAM・mukaiの奥の部屋（地元との連絡は右上の LIME の一番上の行）
+//     東京の店・サクッとジム・クラブSEAM・mukaiの奥の部屋（地元との連絡は右上の LIME の一番上の行）
 //   - 寄り道（任意の場面）は、その場所を訪ねた時に一つずつ読む（行動を使うので選んで読む。台本の能力報酬も効く）。
 //     遠くからの電話（みんと・つむぎ・ひより）は、本筋の予定が無い夜に一つ届く
 //     地元からの電話（スミさん・アダム・凛想・神崎・サメちゃん・クラウド）は、奥の部屋で休んだ時に一本ずつ届く（#3097 第2弾）
@@ -24,7 +24,6 @@ import { TOKYO_VISIT_COST, quietTurn } from "../daily/spots.js";
 import { TOKYO_GYM_SCENES, TOKYO_GYM_IDS, TOKYO_GYM_TURN } from "./ch3-activity-progress.js";
 import { spendableMoney } from "../core/travel-budget.js";
 import { ROKURO_PLACE, kilnPiece, workshopOpen } from "../core/rokuro.js";
-import { canReflect, reflectAt } from "../daily/reflection.js";
 import { consultLessons } from "../core/growth.js";
 import { readDialogues, loadStoryRoutes } from "../core/chapter-data.js";
 import { chapterDay } from "../core/chapter-clock.js";
@@ -116,9 +115,6 @@ export const CH3_TOKYO_SPOTS = Object.freeze([
     preview: "bg_fookah_tokyo", noTime: true, desc: "東京の店。葉を買える（時間は使わない）。" }),
   spot({ id: "ch3_tokyo_gym", place: "gym", freshnessKey: "tokyo:gym", label: "サクッとジム", area: "高架下のジム", x: 34.9, y: 75.9, theme: "gym", glyph: "体",
     preview: "bg_choizap", stamina: -8, stat: "charm", gym: true, desc: "全国の店で使える会員証で、体を動かす。" }),
-  // 公園の池に浮かぶお堂。id は仮置きの「路地裏の神社」の時のまま（互換）
-  spot({ id: "ch3_tokyo_shrine", place: "shrine", label: "池の弁天堂", area: "公園の池", x: 91, y: 73, theme: "rest", glyph: "弁",
-    preview: "bg_tokyo_benten", noTime: true, desc: "池に浮かぶ小さなお堂に手を合わせる。時間は使わない。" }),
   // 店名は入口で知る（DJS12）。店主の針間ヨルに会うまでは「地下の店」と出す（daily/map.js の charId・unknownLabel）。
   spot({ id: "ch3_tokyo_club", place: "club", label: "クラブSEAM", area: "路地の地下", x: 86, y: 50, theme: "stadium", glyph: "♪",
     charId: "yoru", unknownLabel: "地下の店", unknownDesc: "地下から低い音がする。のぞいてみる。",
@@ -157,7 +153,6 @@ export function chapterThreeTokyoSpots() {
     if (["enmaku", "steve", "volk"].includes(entry.place)) return !!rivalFinaleAt(entry.place) || optionalAt(entry.place).length > 0 || outingsAt(entry.place).length > 0;
     if (entry.place === "kumogama") return workshopOpen(state);
     if (entry.place === "gym") return !!state.flags._gym_member;
-    if (entry.place === "shrine") return canReflect(state);
     if (entry.place === "club") return night;
     return true;
   }).map(entry => entry.place === "mukai" && outingById("mukai_help") ? { ...entry, sideVisit: tetsukoDropIn(state),
@@ -489,7 +484,6 @@ async function performTokyoSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
   await refreshOptional();
   if (state !== owner) return unused;
   if (entry.place === "shop") { await openShop({ branch: "tokyo" }); return unused; }
-  if (entry.place === "shrine") { await keepDailyHud(() => reflectAt("tokyo_shrine")); return unused; }
   if (entry.place === "kumogama") {
     const { visitWorkshop } = await import("../daily/rokuro-workshop.js");
     const used = await keepDailyHud(() => visitWorkshop({ isCurrent: () => state === owner, holdSaveUntilActionEnds }));

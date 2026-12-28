@@ -303,7 +303,7 @@
   padding-left: calc(var(--face) + .65em);
   min-height: var(--face);
   margin: 0;
-  text-wrap: pretty;
+  text-wrap: var(--tidy);
 }
 .vs-story .vs-log-line + p { margin-top: .45em; padding-top: .45em; border-top: 1px solid #d7c5ed; }
 .vs-story .vs-log-face {

@@ -989,34 +989,19 @@ export function settleGrowth() {
 /**
  * 寝る直前の区切り。寝る前のレベルアップ演出は無い（SBD108）。レベルと火種は経験値が届いたその場で入っている（SBD122）。
  * ここでは、前の保存に残っていた分と遊びのご褒美・くじの火種を拾い、今日の覚えを空にして保存する。
- * evePlace（大会前夜）があれば、火種が残っている時だけ内省の場面で盤を開く（2.8・#1690）。
  * 戻り値=settleGrowth の結果（この時に上がった分。ふつうは from＝to）
  */
-export async function presentNight({ evePlace = null } = {}) {
+export async function presentNight() {
   if (!growthEnabled()) return null;
-  const owner = state;
-  // 進行と一緒に先に保存する。内省の途中のLOADでも火種を失わず、別ownerを触らない。
   const result = settleGrowth();
   ensureGrowth().today = newDay();
   save();
-  if (!levelSystem() && evePlace && state === owner) {
-    const { eveReflection } = await import("../daily/reflection.js");
-    if (state === owner) await eveReflection(evePlace);
-  }
-  return state === owner ? result : null;
-}
-
-/** 地元の観音堂の入口。DAY3の案内と、自由行動での参拝に使う。 */
-export async function reflectAtSpot(spotId, options) {
-  if (spotId !== "kannon" || !growthEnabled() || !state) return false;
-  const owner = state;
-  const { visitKannondo } = await import("../daily/reflection.js");
-  return state === owner && visitKannondo(options);
+  return result;
 }
 
 /**
  * 盤の画面を開き、閉じるまで待つ。大会の当日は開かない。
- * 内省の場所と地図のメニューから灯せる。場所の指定がない時は閲覧のみ。
+ * 旧セーブの盤の検査用。通常プレイ（レベル制）では開かない。場所（place）を渡した時だけ灯せる。
  */
 export async function openGrowthBoard({ place = null, board = null, onExit = null } = {}) {
   if (levelSystem() || !growthEnabled() || !state || state.phase === "tournament") return null;
