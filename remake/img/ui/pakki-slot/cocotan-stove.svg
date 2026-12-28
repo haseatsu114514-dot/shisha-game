@@ -71,18 +71,40 @@
     <g id="spark">
       <path d="M0 -2.9Q.36 -.25 2.45 0Q.2 .42 0 2.9Q-.25 .3 -2.45 0Q-.28 -.34 0 -2.9" fill="#ffefb3" stroke="#fffee4" stroke-width=".22"/>
     </g>
-    <g id="hookah">
+    <linearGradient id="hmd-silver">
+      <stop stop-color="#756987"/>
+      <stop offset=".24" stop-color="#fff"/>
+      <stop offset=".5" stop-color="#d7dfee"/>
+      <stop offset=".78" stop-color="#9191b5"/>
+      <stop offset="1" stop-color="#f5e8ff"/>
+    </linearGradient>
+    <!-- ロートスの蓋と側壁。角炭は中に収める。 -->
+    <g id="hmd" stroke="#26152f" stroke-width=".68">
+      <path d="M14 10.6L10 10.1Q8.9 10.1 9 11.7L14 12.2Z" fill="#282039"/>
+      <path d="M9.6 10.4L13 10.8" stroke="#a59bbb" stroke-width=".42"/>
+      <path d="M13.3 11H21.7L22 13.6Q17.5 14.8 13 13.6Z" fill="url(#hmd-silver)"/>
+      <path d="M14 13.15L16.6 13.45M18.4 13.45L21 13.15" stroke-width=".6"/>
+      <path d="M13.2 11.3Q13.7 8.5 17.5 8.5T21.8 11.3Q17.5 12.65 13.2 11.3Z" fill="url(#hmd-silver)"/>
+      <path d="M15.9 9.7L15 10.6M17.5 9.8V10.9M19.1 9.7L20 10.6" stroke-width=".83"/>
+      <rect x="16.4" y="7.9" width="2.2" height="1" rx=".45" fill="#fff4dc" stroke-width=".48"/>
+    </g>
+    <!-- ガラス台の足元を基準に、蓋と上下の金縁の間に余白を取る。 -->
+    <g id="hookah" transform="translate(1.4 7.1) scale(.92 .84)">
       <path d="M-1 37Q3 37 4 41Q6 35 11 35M19 45Q24 36 31 39" stroke="#b38ade" stroke-width=".65" fill="none"/>
       <path d="M14 28C1 17 -4 46 12 44C22 44 34 45 34 37Q34 33 31 30" stroke="#2c1645" stroke-width="3.65" fill="none"/>
       <path d="M14 28C1 17 -4 46 12 44C22 44 34 45 34 37Q34 33 31 30" stroke="#f1c180" stroke-width="1.85" fill="none"/>
       <path d="M14 28C1 17 -4 46 12 44C22 44 34 45 34 37Q34 33 31 30" stroke="#9b6879" stroke-width="1.45" stroke-dasharray=".5 1.8" fill="none"/>
       <g stroke="#361632" stroke-width=".82">
-        <path d="M30 31L26 19L28 18L33 30L32 32Z" fill="url(#gold)"/>
+        <path d="M30 31L28.8 19L30.8 18.6L33 30L32 32Z" fill="url(#gold)"/>
+        <path d="M29 20.7L31.1 20.3" stroke-width=".57"/>
         <path d="M15 29L10 26Q9 24 11 24L16 26M20 29L23 26L24 27L21 30" fill="url(#bronze)"/>
-        <path d="M15.8 19H19.5L18.8 23L20 25L19 27L20 30H15L16 27L15 25L16.4 23Z" fill="url(#bronze)"/>
-        <path d="M12 14Q17 12 23 14L21 17L19.4 18V21H15.7V18L14 17Z" fill="url(#bronze)"/>
-        <path d="M14 14L15 11L17 10.4L18 13L20 10.6L22 11.5L21 14Z" fill="#372138"/>
-        <path d="M10.7 19Q17.5 20 24.5 19Q24.5 21.5 18 21.5Q11 21.5 10.7 19" fill="url(#gold)"/>
+        <path d="M16.3 18H18.7V23L20 25L19 27L20 30H15L16 27L15 25L16.3 23Z" fill="url(#bronze)"/>
+        <path d="M8.1 20.5Q17.5 21.5 26.9 20.5Q25.4 23 17.5 23T8.1 20.5Z" fill="url(#gold)"/>
+        <path d="M9.3 20.7Q17.5 21.6 25.7 20.7" stroke="#fff2bb" stroke-width=".58" fill="none"/>
+        <!-- 段付きのシリコンボウルと細い脚。受け皿との間にポストを見せる。 -->
+        <path d="M12.7 13.7H22.3Q22.4 16.2 19.2 17.3V19.3H15.8V17.3Q12.6 16.2 12.7 13.7Z" fill="#6f294b"/>
+        <path d="M13.4 14.8Q17.5 15.7 21.6 14.8M14.6 16L16.4 16.9" fill="none" stroke="#ffac99" stroke-width=".65"/>
+        <use href="#hmd"/>
         <path d="M14.8 30H20.2Q20 33 22.8 35Q28.6 38 25 42Q23 45 17.5 45Q12 45 10 42Q6.4 38 12.2 35Q15 33 14.8 30Z" stroke-width="1.25"/>
         <rect x="13.6" y="28.6" width="8" height="2.7" rx="1" fill="url(#bronze)"/>
         <path d="M12.8 43.5Q17.5 44.4 22.2 43.5L23 45.8H12Z" fill="url(#gold)"/>
@@ -91,11 +113,9 @@
       <path d="M13 36Q10 39 12.5 41.4M16 32L15.2 34" fill="none" stroke="white" stroke-width="1.14"/>
       <circle cx="19" cy="41" r=".85" fill="#fff7c3"/>
       <circle cx="21.5" cy="39.7" r=".65" fill="#fff7c3"/>
-      <path d="M0 43Q6 49 18 47Q28 48 38 45" stroke="#fad190" fill="none" stroke-width=".8"/>
-      <use href="#spark" x="5.5" y="21"/>
+      <path d="M0 43Q6 50 18 48Q28 49 38 45" stroke="#fad190" fill="none" stroke-width=".8"/>
+      <use href="#spark" x="5.5" y="18"/>
       <use href="#spark" x="32.5" y="14"/>
-      <path d="M17 10C13 5 24 7 20 3Q25 6 19 8L17 10" fill="#f9e5ff" opacity=".85"/>
-      <path d="M26 19Q23 15 27 14Q30 13 28 10" fill="none" stroke="#e9ceff" opacity=".8" stroke-width=".88"/>
     </g>
     <g id="side">
       <rect x="-3" y="57.4" width="10" height="75.4" rx="5" fill="#381e50" stroke="#fed391" stroke-width=".8"/>
