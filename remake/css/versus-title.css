@@ -681,3 +681,132 @@
   padding-top: 1.1cqh;
   background: linear-gradient(90deg, transparent 8%, #826595, transparent 92%) center top / 100% 1px no-repeat;
 }
+
+/* 四店に出かける朝の手紙。対戦相手を選ぶ画面と同じ縦枠に一枚で収める。 */
+.sv-letter {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: var(--sv-width);
+  height: var(--sv-frame);
+  max-width: none;
+  max-height: none;
+  container-type: size;
+  padding: 0;
+  border: 0;
+  background: #291832;
+  color: #fff9e9;
+  font: 700 16px/1.45 var(--font);
+}
+.sv-letter::backdrop { background: var(--sv-surround); }
+.sv-letter form {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  padding: max(1cqh, env(safe-area-inset-top)) 5cqw max(1.5cqh, env(safe-area-inset-bottom));
+  background:
+    linear-gradient(#21133733, #2e133451 33%, #160b2aeb 75%, #130c26),
+    url("../img/backgrounds/bg_tonari_inside_day.webp") 50% center / cover;
+}
+.sv-letter header {
+  align-self: center;
+  color: #ffdc80;
+  background: #1a0d27ed;
+  padding: .5cqh 4cqw;
+  font-size: 3.65cqw;
+  letter-spacing: .1em;
+  border-inline: 3px solid;
+}
+.sv-letter-paper {
+  position: relative;
+  width: 95%;
+  align-self: center;
+  padding: 2.2cqh 3.8cqw 2.6cqh;
+  color: #2a1a30;
+  font: 700 4.3cqw/1.4 "Suien Name", var(--font);
+  background: linear-gradient(165deg, #fffdf3, #fff2d5);
+  box-shadow: 1px 5px 0 #c5a980, 2px 8px 18px #140a28a8;
+  transform: rotate(-2deg);
+}
+.sv-letter-paper::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: .85cqh;
+  background: repeating-linear-gradient(115deg, #b12f3a 0 3cqw, transparent 3cqw 5cqw, #363564 5cqw 8cqw, transparent 8cqw 10cqw);
+}
+.sv-letter-to { font-size: 4cqw; }
+.sv-letter h2 {
+  margin: 0 0 .8cqh;
+  color: #b02030;
+  font: 700 9.5cqw/1.22 "Suien Name", var(--font);
+  letter-spacing: .15em;
+  text-indent: .15em;
+  text-align: center;
+}
+.sv-letter-paper strong {
+  display: block;
+  text-align: center;
+  font: 900 5cqw/1.45 var(--font);
+}
+.sv-letter-rivals {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .8cqw;
+  margin: 1.5cqh 0;
+}
+.sv-letter-rivals span {
+  position: relative;
+  height: 25cqw;
+  overflow: hidden;
+  background: #ffbc14;
+  border: 2px solid #291833;
+}
+.sv-letter-rivals span:nth-child(2) { background: #ff5799; }
+.sv-letter-rivals span:nth-child(3) { background: #e52f41; }
+.sv-letter-rivals span:nth-child(4) { background: #29c999; }
+.sv-letter-rivals .sv-cast { --head: 17cqw; --at-x: 50%; --at-y: 35%; }
+.sv-letter-rivals [data-boss="ageha"] { --at-y: 30%; }
+.sv-letter-rivals b {
+  position: absolute;
+  inset: auto 0 0;
+  background: #291833;
+  color: white;
+  text-align: center;
+  font: 700 3.65cqw/1.5 var(--font);
+}
+.sv-letter-paper p { margin: 0; text-align: center; line-height: 1.55; }
+.sv-letter-paper p + p {
+  border-top: 1px dashed #78533177;
+  margin-top: 1cqh;
+  padding-top: 1cqh;
+}
+.sv-letter-talk {
+  padding: 1.6cqh 3cqw;
+  background: #170e25e8;
+  border-block: 1px solid #d7b6ff80;
+  font-size: 4cqw;
+}
+.sv-letter-talk p {
+  display: grid;
+  grid-template-columns: 3.7em 1fr;
+  gap: 1cqw;
+  margin: 0;
+}
+.sv-letter-talk p + p { margin-top: 1.1cqh; }
+.sv-letter-talk b { color: #ffbb9e; }
+.sv-letter-talk p:nth-child(even) b { color: #ffdf6a; }
+.sv-letter button {
+  appearance: none;
+  border: none;
+  padding: 1.4cqh 1cqw;
+  background: #ffe375;
+  color: #1c102a;
+  font: 900 5.4cqw/1.5 var(--font);
+  cursor: pointer;
+  box-shadow: 0 4px #bf6527;
+  touch-action: manipulation;
+}
+.sv-letter button:active { transform: translateY(2px); }
+.sv-letter button:focus-visible { outline: 3px solid white; outline-offset: 2px; }

@@ -178,9 +178,11 @@ export const scenes = {
     ],
   },
   dr_charcoal: {
-    brief: [0, 1, 2, 3, 4, 5, 6, 15],
+    brief: [0, 3, 4, 5, 6, 7, 8, 15],
     intro: [
-      ["dr_charcoal", "やあ 逢縁くん 四人との勝負 全部記録してあるよ", "smile"],
+      ["dr_charcoal", "やあ 逢縁くん 挑戦状を送ったのは私だよ", "smile"],
+      ["hajime", "一票も取れないって 書いてましたよね？"],
+      ["dr_charcoal", "大外れだね ……まさか四人とも倒すとは", "smile"],
       ["naru", "審査は俺たち四人だ 吸い感は全員 普通で頼むぜ", "smile"],
       ["ageha", "うちは甘い派！ 甘いのが いちばんアガるし♪", "smile"],
       ["naru", "俺も甘い派だ ……バイブスじゃなくて 理論でな", "serious"],
@@ -189,14 +191,12 @@ export const scenes = {
       ["hajime", "（甘い派と刺激派 四人からもらった葉を 一台に……？）"],
       ["dr_charcoal", "ちなみに その道具 それ作ったの 俺だもん", "smile"],
       ["ageha", "えっ ハガルも？ 全部！？", "surprise"],
-      ["dr_charcoal", "四人とも ずっと使ってくれているね", "normal"],
       ["naru", "じゃあ俺ら 全員博士の客じゃねえか", "surprise"],
-      ["minto", "博士 お会計は割り勘でいい？♡", "wink"],
       ["adam", "……博士 ダブルアップル専用は ないのか", "serious"],
       ["dr_charcoal", "前向きに検討しよう", "smile"],
       ["dr_charcoal", "道具は熱を運ぶだけだよ 勝ってきたのは 君の手だ", "normal"],
-      ["dr_charcoal", "今日は記録係じゃない 作り手として 勝ちに来たよ", "serious"],
-      ["hajime", "はい ……お願いします 博士"],
+      ["dr_charcoal", "約束どおり 次は私が相手だ", "serious"],
+      ["hajime", "博士にも 勝ちます！"],
     ],
     win: [
       ["dr_charcoal", "私の負けだ いい熱だったよ 逢縁くん", "smile"],
@@ -248,20 +248,23 @@ const servingHints = {
   burnt: "（焦がした…… 熱くなったら 左の青で冷まそう）",
   leaf: "（香りが飛んだ 次は赤い葉が残ってるうちに出そう）",
 };
-export function lossLines(id, { failed, ballots = [], tip, runoff }) {
-  const [first, second, thought] = scenes[id].loss;
+export function lossLines(id, { failed, ballots = [], tip, runoff, first, playerVotes }) {
+  const [reaction, second, thought] = scenes[id].loss;
   if (servingHints[failed]) {
-    return [[id, failedReplies[id], first[2]], ["hajime", servingHints[failed]]];
+    return [[id, failedReplies[id], reaction[2]], ["hajime", servingHints[failed]]];
   }
   const verdict = runoff && id === "dr_charcoal"
     ? [id, "決選は私の勝ちだ ……同じ四人に 明日も聞いてみたいね", "serious"]
-    : first;
+    : reaction;
   const matched = ballots.filter(({ marks }) =>
     marks.some(([item, grade]) => item === "吸い感" && grade === "◎") &&
     marks.some(([item, grade]) => (item === "味" || item === "好物") && grade === "◎"));
   const keepMix = matched.length > ballots.length / 2;
   const retry = tip ? `（${tip} 今の配合でもう一度）` : "（好みはつかんだ あとは この一台をもっと丁寧に仕上げる）";
-  return [verdict, second, keepMix ? ["hajime", retry] : thought];
+  const lines = [verdict, second];
+  // 初戦で負けても、実際に票をもらったら挑戦状の予想を覆せる。
+  if (first && playerVotes > 0) lines.push(["hajime", "（よし！ 俺にも票が入った！）"]);
+  return [...lines, keepMix ? ["hajime", retry] : thought];
 }
 
 // 作り方を教えるココタン。初戦だけ、水入れの前に自分から名乗る（店の会話を飛ばしても出る）。

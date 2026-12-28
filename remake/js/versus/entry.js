@@ -149,7 +149,7 @@ const sizes = root.querySelector(".sv-size");
 const titleNotes = root.querySelector(".sv-title-notes");
 const officialX = titleNotes?.querySelector(".sv-official-x");
 if (officialX) officialX.href = VS_OFFICIAL_X_URL;
-// 通常のスタートは従来どおり選択画面に直行。対戦モードでは攻略の時計を始めない。
+// 対戦モードでは攻略の時計を始めない。
 let invite = /^#room=([a-z0-9]{6})$/i.exec(location.hash)?.[1];
 const friends = !!invite || new URLSearchParams(location.search).get("friends") === "1";
 const free = el("button.sv-free", { type: "button", dataset: invite ? { invite: "1" } : {} }, [
@@ -455,6 +455,14 @@ function choose(fresh = false) {
     if (menu.isConnected) open.filter(rival => rival !== selected).forEach(warmDetails);
   });
   go.focus({ preventScroll: true });
+  // 新しい周の開店前だけ。札を先に並べ、読み終えると「勝負」にフォーカスが戻る。
+  if (!progress.defeated.length && !progress.xp && !progress.challenger && progress.elapsedMs === 0) {
+    const letter = document.querySelector(".sv-letter");
+    letter.querySelector(".sv-letter-rivals").replaceChildren(...rivals.map(({ id, name }) =>
+      el("span", [castArt(id), el("b", name)])));
+    letter.onclose = () => sound("confirm");
+    letter.showModal();
+  }
 }
 
 let ready;
