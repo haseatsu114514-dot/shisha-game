@@ -1247,7 +1247,7 @@ body:has(.vd-bubble[data-seat="1"]:not(:empty)) .sv-dr-player.is-winner[data-sea
 .vd-live-name, .vd-live-step { grid-column: 2; align-self: center; overflow: hidden; text-overflow: ellipsis; }
 .vd-live-name { color: var(--foe); grid-row: 1; }
 .vd-live-name::before { content: ""; display: inline-block; margin-right: .18em; width: .48em; height: .48em; border-radius: 50%; background: #75f4df; vertical-align: .08em; }
-.vd-live-step { grid-row: 2; word-spacing: -.1em; }
+.vd-live-step { grid-row: 2; --ja-gap: -.1em; }
 .vd-live.is-away .vd-live-name::before { background: #baaccc; }
 .vd-live.is-away .vd-live-face { opacity: .55; }
 .vd-live.is-away .vd-live-step { color: #ffbf9b; }

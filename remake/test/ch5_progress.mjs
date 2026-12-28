@@ -153,7 +153,8 @@ const r5 = routes.chapters["5"];
 assert.deepEqual(CH5_PROLOGUE.slice(0, -1).map(scene => scene.id), r5.opening);
 assert.equal(CH5_PROLOGUE.at(-1).id, r5.before_match[0]);
 assert.equal(CH5_LEGACY_PROLOGUE.at(-1).id, r5.before_match[0]);
-assert.equal(r5.before_match[1], "ch5_unrecorded_day");
+// 未読のまま博士へ挑む時に読む順（ch5-daily.js の readBeforeChallenge）: 博士が叩かれる夜（#6376）→ 記録に残らない一日
+assert.deepEqual(r5.before_match.slice(1, 3), ["ch5_doctor_backlash", "ch5_unrecorded_day"]);
 assert.deepEqual(r5.postpone, ["ch5_timeout"]);
 assert.equal(CH5_MATCH_SCENES.firstCup, r5.first_cup[0]);
 assert.equal(CH5_MATCH_SCENES.beforeSecond, r5.second_cup[0]);
@@ -320,7 +321,7 @@ assert.equal(value.phase, "daily");
 assert.deepEqual(chapterFiveFreeRemaining(value).map(scene => scene.id),
   CH5_FREE_SCENES.map(scene => scene.id).filter(id => !CH5_PROLOGUE_COVERED.includes(id)));
 assert.deepEqual(chapterFiveFreeRemaining(value).map(scene => scene.id),
-  ["ch5_free_mashiro_visit", "ch5_free_tonari_practice", "ch5_tsumugi_counsel", "ch5_free_eden_adam"]);
+  ["ch5_free_mashiro_visit", "ch5_doctor_backlash", "ch5_free_tonari_practice", "ch5_tsumugi_counsel", "ch5_free_eden_adam"]);
 for (const id of CH5_PROLOGUE_COVERED) rejects(value, v => completeChapterFiveScene(v, id));
 rejects(value, v => completeChapterFiveScene(v, "ch5_timeout"));
 rejects(value, v => completeChapterFiveScene(v, "ch5_schedule_contact"));
@@ -329,13 +330,13 @@ assert.equal(value.flags._ch5.scheduleDecision, null);
 assert.equal(completeChapterFiveScene(value, "ch5_free_tonari_practice"), true, "Free scenes are order-free");
 rejects(value, v => completeChapterFiveScene(v, "ch5_free_tonari_practice"));
 assert.deepEqual(chapterFiveFreeRemaining(value).map(scene => scene.id),
-  ["ch5_free_mashiro_visit", "ch5_tsumugi_counsel", "ch5_free_eden_adam"]);
+  ["ch5_free_mashiro_visit", "ch5_doctor_backlash", "ch5_tsumugi_counsel", "ch5_free_eden_adam"]);
 // #1588: EDEN の任意場面も自由行動の一つとして1回だけ読める（tonari の並びとは別の入口）。
 assert.equal(CH5_FREE_SCENES.find(scene => scene.id === "ch5_free_eden_adam")?.location, "EDEN");
 assert.equal(completeChapterFiveScene(value, "ch5_free_eden_adam"), true);
 rejects(value, v => completeChapterFiveScene(v, "ch5_free_eden_adam"));
 assert.deepEqual(chapterFiveFreeRemaining(value).map(scene => scene.id),
-  ["ch5_free_mashiro_visit", "ch5_tsumugi_counsel"]);
+  ["ch5_free_mashiro_visit", "ch5_doctor_backlash", "ch5_tsumugi_counsel"]);
 assert.equal(completeChapterFiveScene(value, "ch5_unrecorded_day"), true);
 rejects(value, v => completeChapterFiveScene(v, "ch5_unrecorded_day"));
 roundTrip(value);

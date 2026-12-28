@@ -57,6 +57,7 @@ import { SUMI_TRIAL_FLAG, SUMI_TRIAL_INTRO, SUMI_TRIAL_STAMINA, sumiTrialOffered
 // 昼と夜の2枠なので、夕方の場面はどちらでも読める。
 const TONARI_SLOTS = Object.freeze({
   ch5_free_mashiro_visit: [0],
+  ch5_doctor_backlash: [1],         // 博士が叩かれる夜（#6376・夜だけ）
   ch5_free_first_visitor: [0, 1],
   ch5_free_tonari_practice: [1],
   ch5_tsumugi_serving: [0, 1],      // 夕方の接客（昼と夜のどちらでも）
@@ -410,8 +411,7 @@ async function visitDoctorLab(io) {
   ] });
   if (state !== owner) return unused;
   if (choice !== "go") return visit;
-  // 電話と同じく、「記録に残らない一日」が未読なら先に読む（Q12）。
-  if (!chapterFiveRead(state, "ch5_unrecorded_day") && !await io.readAndCommit("ch5_unrecorded_day")) return unused;
+  if (!await readBeforeChallenge(io)) return unused; // 電話と同じく、勝負の前の場面が未読なら先に読む
   if (!recordChapterFiveScheduleDecision(state, "decide")) return unused;
   save();
   if (!await io.readAndCommit("ch5_lab_challenge")) return unused;
@@ -419,9 +419,16 @@ async function visitDoctorLab(io) {
   return { used: true, exerted: false };
 }
 
+/** 日程を決める前に必ず読む場面のうち、未読だけを順に読む。博士が叩かれる夜（#6376）→「記録に残らない一日」（Q12）。 */
+async function readBeforeChallenge(io) {
+  for (const id of ["ch5_doctor_backlash", "ch5_unrecorded_day"])
+    if (!chapterFiveRead(state, id) && !await io.readAndCommit(id)) return false;
+  return true;
+}
+
 /** 電話で日程を決める。先送りなら ch5_timeout を続けて読み、自由行動に戻る。 */
 async function contactDoctor(io) {
-  if (!chapterFiveRead(state, "ch5_unrecorded_day") && !await io.readAndCommit("ch5_unrecorded_day")) return { used: false, exerted: false };
+  if (!await readBeforeChallenge(io)) return { used: false, exerted: false };
   if (!await io.readAndCommit("ch5_schedule_contact")) return { used: false, exerted: false };
   const progress = chapterFiveProgress(state);
   if (progress.part === "scheduled") return finishDoctorScheduling();

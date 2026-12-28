@@ -263,7 +263,7 @@
 .vs-story .vt-sheet:has(.vs-log-line:nth-child(10)) .vs-log-range {
   margin-inline: -.6em;
   text-align: center;
-  word-spacing: -.1em;
+  --ja-gap: -.1em;
 }
 .vs-story .vt-sheet header button {
   display: flex;

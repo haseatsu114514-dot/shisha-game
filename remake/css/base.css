@@ -55,6 +55,7 @@
   --stat-insight: #65c9bb;
   --font: "Suien Gothic", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
   --font-dot: "Suien Dot", var(--font);
+  --ja-gap: 0.25em; /* 句読点の代わりの空白に足す幅。下の「* { word-spacing }」 */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-snap: cubic-bezier(0.7, 0, 0.2, 1);
 }
@@ -66,6 +67,16 @@
 /* 場面の段組みは、ゲームに割り当てた表示領域の縦横で決める。 */
 body { container: game-window / size; }
 * { box-sizing: border-box; }
+/* 句読点の代わりの半角スペース（#6371）。書体の空白は0.23字ぶんしかなく区切りに見えないので、足して約半角にする。
+   em は宣言した要素の字の大きさで決まり、px になって子へ伝わるので、要素ごとに掛ける。会話の改ページも同じ幅で測る（vn/layout.js）。
+   幅を変える所は word-spacing ではなく --ja-gap を書く。英字だけの見出しと、位置を決めて置く図の中の字は書体のまま。 */
+*, ::before, ::after { word-spacing: var(--ja-gap); }
+svg, .ti-en, .title-ver, .vt-tt-en, .vt-tt-ver, .gc-top, .lvup-head, .vt-ink-title, .vt-dest-new, .ts-sting, .ts-rankup, .rc-over, .next-teaser > small,
+.vtc-intro-kicker, .axe-menu h1, .axe-menu-lounge, .axe-menu-count, .axe-header h1, .axe-cutin-card, .axe-result-label, .axe-declare > strong,
+.camel-menu h1, .camel-eyebrow, .dr-page h1, .dr-page-kicker, .dr-title, .dr-kicker, .trpg-kicker, .trpg-rs-kicker, .staff-roll-rule,
+.pks-brand, .pks-logo-body, .kuji-pickup, .rn-title, .ri-top > b, .sv-prize-tag {
+  --ja-gap: 0em;
+}
 html, body {
   margin: 0;
   height: 100%;

@@ -558,12 +558,6 @@ export function createSheetMirror(shell) {
       const onOff = (node, on) => { if (node.textContent !== (on ? "ON" : "OFF")) node.textContent = on ? "ON" : "OFF"; };
       const sheetTest = (test) => (test ? { "data-test": `sheet-${test}` } : {});
       const control = (item) => {
-        if (item.toggle) {
-          const { toggle } = item;
-          const node = part("button", "btn", `rs-btn rs-col s-${toggle.className}`, { type: "button", ...sheetTest(toggle.test), "aria-label": toggle.name, onclick: pressed(toggle.run) });
-          refresh.push(() => { const on = toggle.pressed(); node.setAttribute("aria-pressed", String(on)); onOff(node, on); });
-          return node;
-        }
         if (item.range) {
           const { range } = item;
           const node = part("input", "range", "rs-range", { type: "range", ...sheetTest(range.test), min: range.min, max: range.max, step: range.step, "aria-label": item.name || item.label,
@@ -597,10 +591,6 @@ export function createSheetMirror(shell) {
           refresh.push(() => { const on = check.checked(); node.setAttribute("aria-checked", String(on)); onOff(node, on); });
           return node;
         }
-        const { button } = item;
-        const node = part("button", "btn", `rs-btn rs-col ${button.className.split(" ").map((name) => `s-${name}`).join(" ")}`, { type: "button", ...sheetTest(button.test), onclick: pressed(button.run) });
-        refresh.push(() => { const label = clean(button.text()); if (node.textContent !== label) node.textContent = label; });
-        return node;
       };
       // 関数の値は描くたびに読み直し、変わった時だけ書き換える
       const live = (value, apply) => {
@@ -657,7 +647,7 @@ export function createSheetMirror(shell) {
         return node;
       };
       const rows = model.tree ? [treeNode(model.tree)] : model.items.map((item) => item.heading
-        ? part("div", "h", `rs-h rs-h4 s-${model.form}-heading`, { text: clean(item.heading) })
+        ? treeNode({ tag: "h4", cls: `${model.form}-heading`, children: [{ tag: "span", text: item.heading }, item.action] })
         : part("div", "blk", `rs-blk rs-row s-${model.form}-row`, {}, [
           part("div", "blk", "rs-blk rs-col", { html: `${item.icon ? icon(item.icon) : ""}${clean(item.label)}` }), control(item)]));
       const actionClass = model.actionClass ? ` s-${model.actionClass}` : "";

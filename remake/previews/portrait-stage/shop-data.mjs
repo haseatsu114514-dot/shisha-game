@@ -2,13 +2,7 @@
 // 地図の所持金（42,000円）から始まり、ページを開き直すと元に戻る。本編の保存・所持金・在庫には触れない。
 // 商品・機材・くじの中身は正本の data/*.json をそのまま読む（値は写していない。データを直せば、この試作にもそのまま効く）。
 // 商品の絵は本編のショップと同じ採用済みの絵（remake/js/daily/shop-art*.js・shop-equipment-art.js。どれも絵の置き場と窓だけを持つ部品）を読む。
-import { SHOP_ART } from "../../js/daily/shop-art.js";
-import { AF_VANILLA_ART } from "../../js/daily/shop-art-af-vanilla.js";
-import { REMAINING_SHOP_ART } from "../../js/daily/shop-art-remaining.js";
-import { LIMITED_FLAVOR_ART } from "../../js/daily/shop-art-limited.js";
-import { NEW_FLAVOR_ART } from "../../js/daily/shop-art-new-flavors.js";
-import { CHARACTER_FLAVOR_ART } from "../../js/daily/shop-art-character-flavors.js";
-import { FLAVOR_CARTONS_3287_ART } from "../../js/daily/shop-art-flavor-cartons-3287.js";
+import { generatedFlavorArt } from "../../js/daily/shop-product-art.js";
 import { SHOP_EQUIPMENT_ART } from "../../js/daily/shop-equipment-art.js";
 import { shopText, shopProductName, groupShopFlavors } from "../../js/daily/shop-display.js";
 
@@ -66,9 +60,6 @@ export function loadShopData() {
 
 /** 店に並べる機材か（shop.js の forSale。第1章の店） */
 export const forSale = (e, chapter = 1) => !!e && SHOP_EQUIP_TYPES.includes(e.type) && (e.chapter_min || 1) <= chapter && !e.not_for_sale;
-
-const generatedFlavorArt = (id) => AF_VANILLA_ART[id] || SHOP_ART[id] || REMAINING_SHOP_ART[id] || LIMITED_FLAVOR_ART[id]
-  || NEW_FLAVOR_ART[id] || CHARACTER_FLAVOR_ART[id] || FLAVOR_CARTONS_3287_ART[id];
 
 /** 機材に採用済みの絵があるか（くじの景品で、絵の無い物は景品の包みにする） */
 export const hasEquipArt = (id, data) => !!(SHOP_EQUIPMENT_ART[data?.equipById?.[id]?.art || id] || RIG_ART[id] || EQUIP_ART[id]);

@@ -13,7 +13,7 @@ export const PURIKURA_KEY_PANELS = Object.freeze({
   cg_purikura_ageha_mori: [[0, 56, 640, 296], [0, 559, 640, 253]],
   cg_purikura_ageha_peace_takasa: [[0, 86, 640, 455], [0, 557, 640, 460]],
   cg_purikura_ageha_senaka: [[2, 54, 636, 515], [2, 585, 636, 250]],
-  cg_purikura_hiyori_lover_heart: [[4, 72, 633, 395], [4, 543, 633, 470]],
+  cg_purikura_hiyori_lover_heart: [[4, 72, 633, 447], [4, 541, 633, 290]],
   cg_purikura_hiyori_lover_ude: [[5, 54, 630, 479], [5, 570, 630, 287]],
   cg_purikura_hiyori_naisho: [[0, 53, 640, 513], [0, 581, 640, 462]],
   cg_purikura_hiyori_otsukare: [[4, 61, 631, 435], [4, 555, 631, 471]],

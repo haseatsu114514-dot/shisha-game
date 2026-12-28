@@ -1059,7 +1059,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       if (reaction.granted) SE.good?.();
     }
     // 本編と同じ句読点・文節でまとめる。狭い画面でも「てつこちゃん」を一続きで読めるようにする。
-    const phrases = value => phraseChunks(value).map(part => el("span.tt-phrase", { text: part }));
+    const phrases = value => phraseChunks(value).flatMap(part => [el("span.tt-phrase", { text: part.trim() }), / $/.test(part) ? " " : ""]).filter(Boolean);
     function showLine(speaker, value) {
       line.firstElementChild.textContent = speaker;
       line.lastElementChild.replaceChildren(...phrases(value));

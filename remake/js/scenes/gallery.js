@@ -22,6 +22,7 @@ import { flavorPackageArt } from "../daily/shop-product-art.js";
 
 const KEY = "suien_remake_gallery";
 const photoName = id => id === "samechan" ? "サメちゃん" : id === "minto" ? "みんと" : realName(id);
+const ownDoodle = (entry, label = entry.title) => entry.doodle ? doodledPhoto(entry.cg, entry.doodle, label) : null;
 function seen() {
   try {
     const value = parseCastSave(localStorage.getItem(KEY) || "[]");
@@ -311,7 +312,7 @@ export function openGallery() {
   const announceComplete = shouldAnnounceCompletion(stats, progress);
   if (announceComplete) markCompletionAnnounced();
   return new Promise(resolve => {
-    let tab = "all", closed = false, active = null, trigger = null, showAuto = false;
+    let tab = "all", closed = false, active = null, trigger = null;
     let observer;
     let cancelImageLoad = null;
     // 収集率の対象はスチル。各タブでは写真も含め、実際に並ぶ件数を示す。
@@ -475,33 +476,36 @@ export function openGallery() {
     }, { passive: true });
     function show(entry, button) {
       if (!entry.unlocked || closed) return;
-      active = entry; trigger = button; showAuto = false;
+      active = entry; trigger = button;
       nav.hidden = visible.length < 2;
       position.textContent = `${visible.indexOf(active) + 1} / ${visible.length}`;
       box.inert = true;
-      viewer.classList.add("show"); drawViewer(); SE.select();
+      viewer.classList.add("show");
+      drawViewer(ownDoodle(entry, entry.title + "（自分でらくがき）"));
+      SE.select();
     }
-    function drawViewer() {
+    function drawViewer(own, showAuto = false) {
       cancelImageLoad?.();
       content.replaceChildren();
       const back = el("button.btn", { text: "一覧へ戻る", dataset: { test: "gallery-viewer-close" }, onclick: closeViewer });
       const controls = [el("strong", { text: active.title }), back];
       if (active.photo) {
         content.append(printedPurikura(active.photo, photoName));
-      } else if (active.doodle && !showAuto && doodledPhoto(active.cg, active.doodle, active.title)) {
-        // 自分でらくがきした写真（VPO22）。おまかせの落書きの絵にも切り替えられる
-        content.append(doodledPhoto(active.cg, active.doodle, active.title + "（自分でらくがき）"));
-        controls.splice(1, 0, el("button.btn", { text: "おまかせの落書きを見る", dataset: { test: "gallery-doodle-auto" }, onclick: () => { showAuto = true; drawViewer(); } }));
+      } else if (own && !showAuto) {
+        content.append(own);
       } else {
         // 縦画面のスチルは、本編で見たのと同じ縦の絵で開く。写真（チェキ・プリクラ）は横長の絵のまま（ART62）
         const tall = active.kind === "still" && document.documentElement.dataset.vt === "on" && portraitStillUrl(active.cg);
         const img = image(tall || cgUrl(active.cg), active.title);
         content.append(img);
         trackImageLoad(img);
-        if (active.doodle && doodledPhoto(active.cg, active.doodle, active.title)) {
-          controls.splice(1, 0, el("button.btn", { text: "自分の落書きを見る", dataset: { test: "gallery-doodle-own" }, onclick: () => { showAuto = false; drawViewer(); } }));
-        }
       }
+      // おまかせと切り替えても、自分の落書き（VPO22）は同じ一枚を使う。
+      if (own) controls.splice(1, 0, el("button.btn", {
+        text: showAuto ? "自分の落書きを見る" : "おまかせの落書きを見る",
+        dataset: { test: showAuto ? "gallery-doodle-own" : "gallery-doodle-auto" },
+        onclick: () => drawViewer(own, !showAuto),
+      }));
       tools.replaceChildren(...controls);
       if (!nav.contains(document.activeElement)) back.focus({ preventScroll: true });
     }
@@ -545,7 +549,7 @@ export function openGallery() {
         ]);
         const button = el("button.gal-cell", { title: entry.title, "aria-label": entry.title,
           dataset: { test: "gal-" + entry.id, cg: entry.cg, kind: entry.kind }, onclick: () => show(entry, button) });
-        const own = entry.doodle ? doodledPhoto(entry.cg, entry.doodle, entry.title) : null;
+        const own = ownDoodle(entry);
         if (own) { own.classList.add("gal-photo-thumb", "gal-doodle-thumb"); button.append(own); }
         else if (entry.cg) button.append(thumbnail(cgThumbUrl(entry.cg) || cgUrl(entry.cg)));
         else if (entry.photo) {

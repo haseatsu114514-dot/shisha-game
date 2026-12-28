@@ -6,7 +6,7 @@ import { gainPracticeMastery, masteryLabel } from "../core/flavor-mastery.js";
 // サンプルレシピと同じ配合になっても、発見や気づきは出さない（RCE08。正解に着いたように見せない）。
 // 育つのは配合したフレーバーの熟練度だけ。ステータスは増えず、基本の消費体力は24。
 import { homeRigImage } from "../core/scene-art.js";
-import { DB } from "../core/data.js";
+import { DB, leafName } from "../core/data.js";
 import { state, save } from "../core/state.js";
 import { growthLesson, LESSON_TUNING, shishaStamina } from "../core/growth-effects.js";
 import { addStamina, staminaAfter, maxStamina } from "../core/stats.js";
@@ -51,7 +51,6 @@ export const homeRainBonus = (rainy, cs) => !!rainy && !!cs?.pullDone && !cs.fai
 // 寝る前の一服。卓上台は窓辺、ほかはラグの上へ寄る（core/scene-art.js の HOME_SHISHA_BG）
 export const HOME_BG = "res://assets/backgrounds/bg_home_shisha_night.png";
 
-const leafName = (id) => String(DB.flavorById?.[id]?.short_name || DB.flavorById?.[id]?.name || id).split(" ").pop();
 const familyOf = (id) => DB.flavorById?.[id]?.family || id;
 const dayKey = (s) => `${s.chapter || 1}:${s.day}`;
 
@@ -147,6 +146,31 @@ const INTROS = {
 // data/flavors.json の説明に沿った一口の気づき。技法・温度・分量の講評はしない。
 // 銘柄固有の味はfamilyでまとめず、同系統でも別の感想にする。
 const FLAVOR_IMPRESSIONS = {
+  oolong: "後からふわっとお茶が香るんだな",
+  green_tea: "若葉の青さのあとに渋みがくる",
+  yuzu: "すっぱいのに、花みたいな香りもあるんだ",
+  yogurt: "まろやかな甘さの奥に、ちゃんと酸味がある",
+  butter: "甘さは控えめなのに、ずいぶん濃厚だ",
+  cucumber: "みずみずしい青い香りがする",
+  linden_tea: "花のお茶って、蜜みたいに甘く香るんだな",
+  almond_tofu: "口に残る甘い香りが、杏仁そのものだ",
+  maple_syrup: "甘い香りに、少し木の匂いもする",
+  brown_sugar: "焦がした砂糖の苦みが残るんだな",
+  pancake: "焼きたての生地みたいにふんわり甘い",
+  kashmir: "花もスパイスも、一口目から濃いな",
+  cactus: "青い茎を割ったような匂いが残る",
+  peanut_butter: "炒った豆の香りが口いっぱいに広がる",
+  sansho: "鼻へ抜ける香りが柑橘みたいだ",
+  lemon_cake: "最初はケーキで、あとからレモンがくる",
+  mastic: "木の樹脂みたいな涼しい香りが残る",
+  osmanthus: "花の奥から、熟した杏みたいな甘さがする",
+  bergamot: "柑橘の皮をむいた時みたいに華やかだ",
+  white_chocolate: "チョコなのにミルクの甘い香りが先にくる",
+  nightside_hibiscus_tea: "花のお茶で、こんなにすっぱいんだ",
+  chili_sauce: "お酢の酸味のすぐあとに、辛さが突き抜ける",
+  hojicha: "茎を煎った香りが鼻に抜ける",
+  tiramisu: "クリームのあとに、ほろ苦さが残る",
+  matcha: "煙が濃いな。お茶の苦みもはっきりわかる",
   white_gummy_bear: "パイナップルみたいな、やわらかい甘さなんだ",
   red_gummy_bear: "ベリーの甘酸っぱさがあるんだな",
   cola: "スパイスと柑橘がコーラらしく香るんだな",

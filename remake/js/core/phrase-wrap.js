@@ -77,8 +77,10 @@ export const phrasePieces = cached((text) => (text.match(/[^\n]*\n|[^\n]+$/g) ||
   const pieces = [];
   // 見出しの「：」の後ろは切れ目（「10：00」のように数字が続く時は切らない）
   const sections = line.match(/(?:[^：]|：(?=[0-9０-９\s]))*：?/g).filter(Boolean);
-  for (const chunk of sections.flatMap(phraseChunks)) {
-    const before = pieces.at(-1) || "";
+  for (let chunk of sections.flatMap((section) => phraseChunks(section))) {
+    const before = (pieces.at(-1) || "").trimEnd(), gap = (pieces.at(-1) || "").slice(before.length);
+    // 数字や助詞を前の語へ付けるかは、間の空白も合わせて見る
+    if (gap && (FIGURE_HEAD.test(gap + chunk) || PARTICLE.test(gap + chunk))) { pieces[pieces.length - 1] = before; chunk = gap + chunk; }
     const [, tied = "", word = ""] = before && FIGURE_HEAD.exec(chunk)
       || (/^\s/.test(chunk) || /[」』）】〉》0-9A-Za-z%％]$/.test(before)) && PARTICLE.exec(chunk)
       || [, , chunk];

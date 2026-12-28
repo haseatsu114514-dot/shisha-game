@@ -7,7 +7,7 @@
 <!--
   台詞テキストの閲覧・検索・編集・保存・台詞の検査・Git反映を1画面でやる開発ツール（G4）。
   tools/text_editor_server.py から配信される（file:// では動かない）。
-  改行プレビューは /wrap.js ＝ remake/js/vn/text.js の autoWrap 実物なので本編と絶対にズレない。
+  通常レイアウトのプレビューは text_editor_preview.html で本編の組版モジュールを使用。
 -->
 <style>
   :root { --bg:#0e0a16; --panel:#161020; --panel2:#1c1430; --line:#3a2f50; --accent:#f4d27a;
@@ -97,16 +97,43 @@
     border:1px solid var(--accent); color:var(--text); padding:9px 18px; border-radius:8px; font-size:13px;
     opacity:0; transition:opacity 0.25s; pointer-events:none; z-index:60; }
   #toast.show { opacity:1; }
+  #conflict { background:#341c27; border-left:3px solid var(--warn); padding:12px;
+    margin:12px 0; color:var(--warn); overflow-wrap:anywhere; }
+  #conflict p { white-space:pre-wrap; }
+  .branch,.meta { overflow-wrap:anywhere; }
+  #edit { min-width:0; }
+  button:disabled { opacity:.55; cursor:not-allowed; }
+  @media (max-width:780px) {
+    header { padding:8px; gap:5px; }
+    #branch { max-width:calc(100% - 124px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    header .grow { display:none; }
+    .cols { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(160px,36%) minmax(0,1fr); }
+    #left { border-bottom:1px solid var(--accent); }
+    #file { min-width:0; max-width:70%; }
+    #edit { padding:10px; }
+    #edit textarea { min-height:92px; }
+    .leftbar { gap:5px; }
+    .row .did,.row .sp,.row .warn-mark,.count { font-size:12px; }
+    .row { font-size:14px; }
+    #search { min-width:96px; }
+  }
 </style>
+<link rel="stylesheet" href="/review.css">
+<link rel="stylesheet" href="/ledger.css">
 </head>
 <body>
 <header>
   <h1>台詞エディタ</h1>
+  <nav class="modes" aria-label="編集モード">
+    <button id="normal-mode" aria-pressed="true">通常編集</button>
+    <button id="review-mode" aria-pressed="false">レビュー一覧</button>
+  </nav>
   <span class="branch" id="branch">branch: …</span>
   <span class="grow"></span>
-  <button class="tbtn" id="btn-build">🔨 台詞の検査</button>
-  <button class="tbtn accent" id="btn-commit">⬆️ コミット & プッシュ</button>
-  <button class="tbtn" id="btn-help">❓ ヘルプ</button>
+  <button class="tbtn" id="btn-changes">今回の変更 <b id="change-count">0</b></button>
+  <button class="tbtn" id="btn-build">台詞の検査</button>
+  <button class="tbtn accent" id="btn-commit">Git反映</button>
+  <button class="tbtn" id="btn-help">ヘルプ</button>
 </header>
 
 <div class="cols">
@@ -123,16 +150,92 @@
   <div id="edit"><div class="empty">左の一覧から行を選ぶと、ここで編集できます</div></div>
 </div>
 
+<main id="review" hidden>
+  <details id="conditions" open>
+    <summary>抽出条件 <span id="condition-summary"></span></summary>
+    <form id="review-form">
+      <label>対象ファイル<select id="r-file"></select></label>
+      <label>抽出方法<select id="r-rule">
+        <option value="read">通読</option>
+        <option value="punctuation">句読点　#6371</option>
+        <option value="keyword">キーワード</option>
+        <option value="typo">誤字の再出現</option>
+        <option value="ledger">指摘JSON・台帳</option>
+      </select></label>
+      <div id="ledger-tools" hidden>
+        <p class="note" id="ledger-total"></p>
+        <button type="button" id="ledger-import" class="act">指摘JSONを読み込む</button>
+        <button type="button" id="ledger-original" class="act">旧選別の原票を開く</button>
+        <input id="ledger-file" type="file" accept=".json,application/json" hidden>
+        <label>テーマ<select id="r-theme"><option value="">すべてのテーマ</option></select></label>
+        <div class="ledger-actions">
+          <button class="act" type="button" id="ledger-coverage">点検済み</button>
+          <button class="act" type="button" id="ledger-export">書き出す</button>
+        </div>
+      </div>
+      <label>検索<input id="r-query" type="text" placeholder="本文・話者・場面ID"></label>
+      <div class="paired">
+        <label>場面ID<input id="r-scene" type="text" placeholder="一部 / =完全一致"></label>
+        <label>話者<input id="r-speaker" type="text" list="speakers" placeholder="ID・地の文"></label>
+        <datalist id="speakers"><option>地の文</option></datalist>
+      </div>
+      <div class="paired">
+        <label>判断<select id="r-state">
+          <option value="">すべて</option><option>未確認</option><option>保留</option><option>要再確認</option>
+          <option>据え置き</option><option>確認済み</option><option>修正済み</option>
+        </select></label>
+        <label hidden>指摘の状態<select id="r-ledgerState">
+          <option value="">すべて</option><option>未確認</option><option>未選択</option><option>保留</option><option>新規</option><option>変更分</option>
+          <option>一致</option><option>要再確認</option><option>区切り差</option><option>未対応</option><option>採用</option><option>別案で直す</option>
+          <option>見送り</option><option>修正済み</option>
+        </select></label>
+        <label>表示件数<select id="r-size"><option>10</option><option selected>20</option><option>50</option></select></label>
+      </div>
+      <button class="act primary" id="extract">再抽出</button>
+      <button class="act" type="button" id="resume-review" hidden>前回の位置から再開</button>
+      <p class="note" id="r-tip"></p>
+      <p class="note" id="out-of-scope"></p>
+    </form>
+  </details>
+  <div id="reading">
+    <div id="review-bar">
+      <div class="review-line">
+        <strong id="range"></strong>
+        <nav class="page-nav" aria-label="一覧のページ">
+          <button class="tbtn" id="r-prev" aria-label="前の20件">←</button>
+          <button class="tbtn" id="page-number" title="ページを指定して移動" aria-label="ページを指定して移動"></button>
+          <button class="tbtn" id="r-next" aria-label="次の20件">→</button>
+        </nav>
+      </div>
+      <div id="progress" aria-live="polite"></div>
+    </div>
+    <div id="review-feed">
+      <div id="review-error" role="alert" hidden></div>
+      <div id="unlinked"></div>
+      <div id="cards"></div>
+      <button id="r-more" class="act" hidden>次のページへ →</button>
+    </div>
+  </div>
+</main>
+
+<div class="modal" id="changes-modal" role="dialog" aria-labelledby="changes-title">
+  <div class="modal-card">
+    <button class="tbtn close" data-close aria-label="閉じる">✕</button>
+    <h2 id="changes-title">今回の変更</h2>
+    <div id="changed-lines"></div>
+  </div>
+</div>
+
 <!-- コミットモーダル -->
 <div class="modal" id="commit-modal">
   <div class="modal-card">
     <button class="tbtn close" data-close>✕</button>
     <h2>コミット & プッシュ</h2>
-    <p class="stat" id="commit-status">…</p>
+    <p class="stat" style="white-space:pre-wrap" id="commit-status">…</p>
     <label>コミットメッセージ</label>
     <textarea id="commit-msg" placeholder="例: 台詞の句読点・改行を調整"></textarea>
     <div class="ckrow">
-      <label><input type="checkbox" id="commit-push" checked> リモートへ push する</label>
+      <label><input type="checkbox" id="commit-push"> リモートへ push する</label>
     </div>
     <div class="controls">
       <button class="act primary" id="commit-run">検査 → コミット → プッシュ</button>
@@ -147,10 +250,11 @@
   <div class="modal-card">
     <button class="tbtn close" data-close>✕</button>
     <h2>台詞の検査</h2>
-    <div class="ckrow">
-    </div>
+    <p class="note" id="check-state"></p>
+    <p class="note">台詞と分岐の検査はGit反映前にも実行します。組版はNode.jsとPlaywrightを使った通常レイアウトの検査です。縦本編での表示は別途確認してください。</p>
     <div class="controls">
       <button class="act primary" id="build-run">台詞を検査</button>
+      <button class="act" id="layout-run">折り返しと変更分の組版</button>
       <span class="stat" id="build-busy"></span>
     </div>
     <div class="log" id="build-log" style="display:none"></div>
@@ -165,6 +269,12 @@
   </div>
 </div>
 
+<dialog id="ledger-dialog" aria-labelledby="ledger-heading">
+  <button class="tbtn" id="ledger-close" aria-label="閉じる">✕</button>
+  <h2 id="ledger-heading"></h2>
+  <p id="ledger-error" class="alert" role="alert" hidden></p>
+  <div id="ledger-body"></div>
+</dialog>
 <div id="toast"></div>
 
 <script src="/wrap.js"></script>
@@ -172,15 +282,27 @@
 const $ = (s) => document.querySelector(s);
 let lines = [], sel = -1, curFile = "", dirty = new Set(), draft = "";
 
+let saving = false, loading = false;
+async function api(path, body, signal) {
+  const response = await fetch(path, body === undefined ? {} : {
+    method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body), signal
+  });
+  const result = await response.json();
+  if (!response.ok) throw Object.assign(new Error(result.error || "処理に失敗しました"), {status:response.status});
+  return result;
+}
+function mayLeave() {
+  if (saving || loading) return false;
+  return sel < 0 || draft === lines[sel].text || confirm("未保存の変更を破棄して移動しますか？");
+}
+const esc = s => String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+
 /* ---- 警告判定（editor 側の目安。正本は lint_dialogue.py / text-style スキル）---- */
 const width = textWidth;
 function warnsOf(t, sp) {
   const w = [];
   if (width(t) > 48) w.push("全角48字超（ページ区切り・読みやすさを確認）");
-  if (/。(……|…)(?![^。]*。)(?=[^。」』）]{1,8}[」』）]?$)/.test(t)) w.push("「。……＋短い続き」→「、……」を検討");
-  if (/^[「（]?(え|あ|お|わ|うわ|ん)。/.test(t)) w.push("冒頭の間投詞のあとは「、」");
-  if (sp && /。[」』）]?$/.test(t)) w.push("台詞の末尾「。」は取る");
-  if (sp && (t.match(/。/g) || []).length >= 3) w.push("台詞に「。」3個以上（分割を検討）");
+  // #6371 の句読点はレビュー一覧で個別に扱う。旧表記への書き換えを勧めない。
   if (t.includes("\n")) w.push("手動改行を含む（画面合わせには使わず、演出意図と語中分割を確認）");
   return w;
 }
@@ -194,14 +316,15 @@ function toast(msg, ms = 2600) {
 
 /* ---- 起動 ---- */
 async function boot() {
-  const files = await (await fetch("/api/files")).json();
-  $("#file").innerHTML = files.map((f) => `<option>${f}</option>`).join("");
+  const files = await api("/api/files");
+  $("#file").replaceChildren(...files.map(f => new Option(f, f)));
   await refreshBranch();
   loadLines();
 }
 async function refreshBranch() {
   try {
     const g = await (await fetch("/api/git/status")).json();
+    review.ready(g);
     const b = $("#branch");
     b.textContent = "branch: " + g.branch;
     b.classList.toggle("protected", !!g.protected);
@@ -210,11 +333,24 @@ async function refreshBranch() {
   } catch (e) { $("#branch").textContent = "branch: ?"; }
 }
 async function loadLines() {
-  curFile = $("#file").value;
-  lines = await (await fetch(`/api/lines?file=${encodeURIComponent(curFile)}`)).json();
-  sel = -1; dirty = new Set();
-  renderList();
-  $("#edit").innerHTML = '<div class="empty">左の一覧から行を選ぶと、ここで編集できます</div>';
+  if (!mayLeave()) { $("#file").value = curFile; return; }
+  const name = $("#file").value;
+  if (!name) return;
+  loading = true;
+  $(".cols").inert = true;
+  try {
+    lines = await api("/api/lines?file=" + encodeURIComponent(name));
+    curFile = name;
+    sel = -1; dirty = new Set();
+    renderList();
+    $("#edit").innerHTML = '<div class="empty">左の一覧から行を選ぶと、ここで編集できます</div>';
+  } catch (e) {
+    $("#file").value = curFile;
+    toast("読込失敗　" + e.message, 5000);
+  } finally {
+    loading = false;
+    $(".cols").inert = false;
+  }
 }
 
 /* ---- 行リスト ---- */
@@ -239,18 +375,15 @@ function renderList() {
     div.className = "row" + (i === sel ? " sel" : "") + (dirty.has(i) ? " dirty" : "");
     div.dataset.i = i;
     const w = warnsOf(ln.text, ln.speaker);
-    div.innerHTML = `<span class="did">${(ln.did || "").slice(0, 18)}</span>` +
-      `<span class="sp">${ln.speaker || "ナレ"}</span>${ln.text.slice(0, 40).replace(/</g, "&lt;")}` +
+    div.innerHTML = `<span class="did">${esc((ln.did || "").slice(0, 18))}</span>` +
+      `<span class="sp">${esc(ln.speaker || "ナレ")}</span>${esc(ln.text.slice(0, 40))}` +
       (w.length ? `<span class="warn-mark">⚠${w.length}</span>` : "");
     div.onclick = () => selectLine(i);
     box.appendChild(div);
   });
 }
 function selectLine(i) {
-  if (i === sel) return;
-  if (sel >= 0 && draft !== lines[sel].text) {
-    if (!confirm("保存していない変更があります。破棄して移動しますか？（キャンセルで留まる）")) return;
-  }
+  if (i === sel || !mayLeave()) return;
   sel = i; renderList(); renderEdit();
   const r = $(`.row[data-i="${i}"]`); if (r) r.scrollIntoView({ block: "nearest" });
 }
@@ -258,9 +391,12 @@ function selectLine(i) {
 /* ---- エディタ ---- */
 function renderEdit() {
   const ln = lines[sel];
+  $("#edit").scrollTop = 0;
   $("#edit").innerHTML = `
-    <div class="meta">話者: <b>${ln.speaker || "（ナレーション）"}</b> ／ ID: <b>${ln.did || "-"}</b> ／ ${curFile} ${ln.path}</div>
-    <textarea id="src" spellcheck="false"></textarea>
+    <div class="meta">話者: <b>${esc(ln.speaker || "（ナレーション）")}</b> ／ ID: <b>${esc(ln.did || "-")}</b> ／ ${esc(curFile)} ${esc(ln.path)}</div>
+    <div id="original" class="original" hidden></div>
+    <textarea id="src" spellcheck="false" aria-label="台詞の下書き"></textarea>
+    <div id="impact" aria-live="polite" hidden></div>
     <div class="controls">
       <button class="act primary" id="save">保存 <span class="stat">(Ctrl+S)</span></button>
       <button class="act" id="savenext">保存して次へ <span class="stat">(Ctrl+↵)</span></button>
@@ -268,10 +404,12 @@ function renderEdit() {
       <span class="dirtyflag" id="dirtyflag"></span>
       <span class="stat" id="stat"></span>
     </div>
-    <h3>本編プレビュー（同じ書体・枠・改ページ計算）</h3>
+    <div id="conflict" role="alert" hidden></div>
+    <h3>通常レイアウトの組版プレビュー（縦本編とは表示条件が異なります）</h3>
     <div class="controls">
       <label>表示条件 <select id="preview-size"><option value="pc">PC 1280×720</option><option value="mobile">通常スマホ横 844×390</option></select></label>
       <button class="act" id="prev-page">前ページ</button><span id="page-count" class="stat">準備中…</span><button class="act" id="next-page">次ページ</button>
+      <label class="stat"><input type="checkbox" id="crop-preview"> 台詞枠だけ表示</label>
     </div>
     <div id="preview-host" style="position:relative;overflow:hidden;width:100%;background:#000">
       <iframe id="pv" title="本編の台詞枠" src="/preview.html" style="border:0;transform-origin:top left;display:block"></iframe>
@@ -281,13 +419,21 @@ function renderEdit() {
     <div class="grid" id="grid"></div>`;
   const src = $("#src");
   src.value = ln.text; draft = ln.text;
-  src.focus();
+  if (ln.editable === false) {
+    src.readOnly = true;
+    $("#save").disabled = $("#savenext").disabled = $("#reset").disabled = true;
+    $("#conflict").hidden = false;
+    $("#conflict").textContent = "制御・差し込み行のため閲覧専用です";
+  }
+  src.focus({preventScroll:review.active});
   src.addEventListener("input", refresh);
   $("#save").onclick = () => save(false);
   $("#savenext").onclick = () => save(true);
   $("#reset").onclick = () => { src.value = lines[sel].text; refresh(); };
   previewReady = false; previewPages = []; previewIndex = 0;
-  $("#preview-size").onchange = fitPreview;
+  $("#crop-preview").checked = review.active;
+  $("#crop-preview").onchange = fitPreview;
+  $("#preview-size").onchange = () => { fitPreview(); requestAnimationFrame(fitPreview); };
   $("#prev-page").onclick = () => turnPreview(-1);
   $("#next-page").onclick = () => turnPreview(1);
   fitPreview();
@@ -299,8 +445,16 @@ function fitPreview() {
   if (!frame) return;
   const [w, h] = $("#preview-size").value === "mobile" ? [844, 390] : [1280, 720];
   frame.style.width = w + "px"; frame.style.height = h + "px";
-  const scale = Math.min(1, host.clientWidth / w);
-  frame.style.transform = `scale(${scale})`; host.style.height = h * scale + "px";
+  // 本編と比較するiframeの論理寸法は保ち、外側で余白だけを切り取る。
+  const box = frame.contentDocument?.querySelector(".vn-box")?.getBoundingClientRect();
+  const crop = $("#crop-preview").checked && box?.width > 0;
+  const left = crop ? Math.max(0, box.left - 10) : 0;
+  const top = crop ? Math.max(0, box.top - 38) : 0;
+  const right = crop ? Math.min(w, box.right + 10) : w;
+  const bottom = crop ? Math.min(h, box.bottom + 10) : h;
+  const scale = Math.min(1, host.clientWidth / (right - left));
+  frame.style.transform = "scale(" + scale + ") translate(" + (-left) + "px," + (-top) + "px)";
+  host.style.height = (bottom - top) * scale + "px";
 }
 new ResizeObserver(fitPreview).observe($("#edit"));
 function turnPreview(delta) {
@@ -317,7 +471,7 @@ addEventListener("message", e => {
   if (e.origin !== location.origin || e.source !== $("#pv")?.contentWindow) return;
   if (e.data.type === "preview-ready") { previewReady = true; refresh(); }
   if (e.data.type === "preview-result" && e.data.revision === previewRevision) {
-    previewPages = e.data.pages; previewIndex = 0; pageCount();
+    previewPages = e.data.pages; previewIndex = 0; pageCount(); fitPreview();
   }
 });
 function refresh() {
@@ -328,9 +482,11 @@ function refresh() {
   $("#stat").innerHTML = `全角 <b>${width(t)}</b> 字（装飾を除く・目安）` +
     (w.length ? `<span class="warn"> ⚠ ${w.join(" ／ ")}</span>` : " ✓");
   const changed = t !== lines[sel].text;
+  review.draft(lines[sel], t);
   $("#dirtyflag").textContent = changed ? "● 未保存" : "";
   // クリック改行グリッド
   const grid = $("#grid"); grid.innerHTML = "";
+  if (lines[sel].editable === false) return;
   let offset = 0;
   [...t].forEach((ch) => {
     const i = offset; offset += ch.length;
@@ -348,25 +504,55 @@ function refresh() {
     grid.appendChild(s);
   });
 }
+async function showConflict(ln) {
+  const box = $("#conflict");
+  box.hidden = false;
+  box.textContent = "元ファイルが更新されたため保存していません。下書きは上に残しています。";
+  try {
+    const latest = await api("/api/lines?file=" + encodeURIComponent(curFile));
+    const row = latest.find(r => r.path === ln.path && r.did === ln.did);
+    const detail = document.createElement("p");
+    detail.textContent = row ? "同じ位置の最新の本文　" + row.text : "元の位置を特定できません。";
+    const reload = document.createElement("button");
+    reload.className = "act";
+    reload.textContent = "最新の台本を読み直す";
+    reload.onclick = () => review.active ? review.reload() : loadLines();
+    box.append(detail, reload);
+  } catch (e) { box.append("　最新の台本の読込失敗　" + e.message); }
+  box.scrollIntoView({block:"nearest"});
+}
 async function save(goNext) {
   const ln = lines[sel];
+  if (!ln || ln.editable === false || saving || loading) return;
   const text = $("#src").value;
-  if (text === ln.text) { if (goNext) gotoNext(); return; }
-  const res = await (await fetch("/api/save", {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ file: curFile, path: ln.path, text }),
-  })).json();
-  if (res.ok) {
-    ln.text = text; draft = text; dirty.add(sel);
-    renderList(); refresh();
-    toast("保存しました（ゲームを再読み込みで反映）");
-    if (goNext) gotoNext();
-  } else { toast("保存に失敗: " + (res.error || "")); }
-}
-function gotoNext() {
-  const idx = visibleIndices();
-  const pos = idx.indexOf(sel);
-  if (pos >= 0 && pos + 1 < idx.length) selectLine(idx[pos + 1]);
+  const indices = review.active ? [] : visibleIndices();
+  const pos = indices.indexOf(sel);
+  const next = pos < 0 ? undefined : indices[pos + 1];
+  if (text !== ln.text) {
+    saving = true;
+    $("#edit").inert = true;
+    try {
+      if (!await review.beforeSave(ln, text)) return;
+      const res = await api("/api/save", {
+        file: curFile, path: ln.path, version: ln.version, original: ln.text, text, review:review.target(ln)
+      });
+      for (const row of lines) if (!review.active || row.file === curFile) row.version = res.version;
+      ln.text = text; draft = text; dirty.add(sel);
+      refresh();
+      if (!review.active) renderList();
+      if (!await review.saved(ln, res)) return;
+      toast("保存しました");
+    } catch (e) {
+      if (e.status === 409) await showConflict(ln);
+      else toast("保存失敗　" + e.message, 6000);
+      return;
+    } finally {
+      saving = false;
+      $("#edit").inert = false;
+    }
+  }
+  if (goNext && review.active) await review.next(ln);
+  else if (goNext && next !== undefined) selectLine(next);
 }
 function gotoNextWarn() {
   const start = sel + 1;
@@ -378,43 +564,67 @@ function gotoNextWarn() {
 }
 
 /* ---- 台詞検査 ---- */
-$("#btn-build").onclick = () => openModal("build-modal");
-$("#build-run").onclick = async () => {
-  const busy = $("#build-busy"); busy.textContent = "実行中…";
-  const res = await (await fetch("/api/build", {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({}),
-  })).json();
-  busy.textContent = res.ok ? "完了 ✓" : "失敗 ✗";
-  const log = $("#build-log"); log.style.display = "block";
-  log.className = "log" + (res.ok ? "" : " err"); log.textContent = res.log || res.error || "";
-  toast(res.ok ? "台詞の検査完了（ゲームを再読み込みで反映）" : "台詞の検査失敗（ログ参照）");
+$("#btn-build").onclick = async () => {
+  openModal("build-modal");
+  $("#build-log").style.display = "none";
+  $("#build-busy").textContent = "";
+  await review.showChecks();
 };
+async function runChecks(layout) {
+  const busy = $("#build-busy"), log = $("#build-log");
+  busy.textContent = "実行中…"; log.style.display = "none";
+  $("#build-run").disabled = $("#layout-run").disabled = true;
+  try {
+    const res = await api("/api/build", {layout});
+    busy.textContent = res.ok ? "完了" : "要確認";
+    log.className = "log" + (res.ok ? "" : " err"); log.textContent = res.log;
+    await review.showChecks();
+  } catch (error) {
+    busy.textContent = "検査失敗"; log.textContent = error.message;
+  } finally {
+    log.style.display = "block";
+    $("#build-run").disabled = $("#layout-run").disabled = false;
+  }
+}
+$("#build-run").onclick = () => runChecks(false);
+$("#layout-run").onclick = () => runChecks(true);
 
 /* ---- コミット ---- */
+let commitSnapshot = "";
 $("#btn-commit").onclick = async () => {
+  if (saving || loading || (sel >= 0 && draft !== lines[sel].text)) return toast("先に編集中の本文を保存してください");
   openModal("commit-modal");
-  const g = await (await fetch("/api/git/status")).json();
-  $("#commit-status").innerHTML = g.protected
-    ? `<span class="warn">ブランチ '${g.branch}' は保護（PR運用）。作業ブランチへ切り替えてください。</span>`
-    : `branch: <b>${g.branch}</b> ／ 変更 ${g.changed.length} 件（${g.changed.slice(0, 6).join(", ") || "なし"}${g.changed.length > 6 ? " …" : ""}）`
-      + (g.dialogueDirty ? "" : `<br><span class="warn">※ data/dialogue に未コミットの変更がありません。保存してから実行してください。</span>`);
-  $("#commit-run").disabled = !!g.protected || !g.dialogueDirty;
+  $("#commit-run").disabled = true;
+  $("#commit-log").style.display = "none";
+  $("#commit-status").textContent = "変更を確認中…";
+  try {
+    const g = await api("/api/git/status");
+    commitSnapshot = g.snapshot;
+    $("#commit-status").textContent = [g.branch, g.blocked, ...g.files].filter(Boolean).join("\n");
+    $("#commit-run").disabled = !!g.blocked;
+  } catch (e) { $("#commit-status").textContent = e.message; }
 };
+$("#commit-push").onchange = () => {
+  $("#commit-run").textContent = $("#commit-push").checked ? "検査してコミット・プッシュ" : "検査してコミット";
+};
+$("#commit-push").onchange();
 $("#commit-run").onclick = async () => {
-  const busy = $("#commit-busy"); busy.textContent = "実行中…（検査→コミット）";
-  const res = await (await fetch("/api/git/commit", {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      message: $("#commit-msg").value,
-      push: $("#commit-push").checked,
-    }),
-  })).json();
-  busy.textContent = res.ok ? "完了 ✓" : "失敗 ✗";
-  const log = $("#commit-log"); log.style.display = "block";
-  log.className = "log" + (res.ok ? "" : " err"); log.textContent = res.log || res.error || "";
-  if (res.ok) { toast("コミット" + ($("#commit-push").checked ? " & プッシュ" : "") + " 完了"); refreshBranch(); }
-  else toast("失敗（ログ参照）");
+  const busy = $("#commit-busy"), log = $("#commit-log");
+  busy.textContent = "実行中…"; $("#commit-run").disabled = true;
+  try {
+    const res = await api("/api/git/commit", {
+      message: $("#commit-msg").value, push: $("#commit-push").checked, snapshot: commitSnapshot
+    });
+    busy.textContent = res.ok ? "完了" : "中止";
+    log.className = "log" + (res.ok ? "" : " err");
+    log.textContent = res.log;
+    if (res.ok) { dirty.clear(); if (!review.active) renderList(); }
+    refreshBranch();
+  } catch (e) {
+    busy.textContent = "エラー"; log.textContent = e.message;
+  }
+  log.style.display = "block";
+  $("#commit-run").disabled = !!$("#commit-msg").value.trim();
 };
 
 /* ---- ヘルプ ---- */
@@ -455,9 +665,15 @@ document.querySelectorAll(".modal").forEach((m) => m.onclick = (e) => { if (e.ta
 
 /* ---- キーボード ---- */
 document.addEventListener("keydown", (e) => {
+  if (e.isComposing || e.keyCode === 229) return;
+  if ((e.ctrlKey || e.metaKey) && ["s","Enter"].includes(e.key)) {
+    e.preventDefault();
+    if (e.repeat) return;
+  }
+  if (document.querySelector("dialog[open]") || (e.key !== "Escape" && document.querySelector(".modal.show"))) return;
   if ((e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); if (sel >= 0) save(false); }
   else if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); if (sel >= 0) save(true); }
-  else if ((e.ctrlKey || e.metaKey) && e.key === "f") { e.preventDefault(); $("#search").focus(); }
+  else if ((e.ctrlKey || e.metaKey) && e.key === "f") { e.preventDefault(); if (review.active) $("#conditions").open = true; $(review.active ? "#r-query" : "#search").focus(); }
   else if (e.key === "Escape") document.querySelectorAll(".modal.show").forEach((m) => m.classList.remove("show"));
 });
 $("#file").addEventListener("change", loadLines);
@@ -465,7 +681,9 @@ $("#search").addEventListener("input", renderList);
 $("#warnonly").onclick = () => { $("#warnonly").classList.toggle("on"); renderList(); };
 $("#nextwarn").onclick = gotoNextWarn;
 window.addEventListener("beforeunload", (e) => { if (sel >= 0 && draft !== lines[sel].text) { e.preventDefault(); e.returnValue = ""; } });
-boot();
 </script>
+<script src="/review.js"></script>
+<script src="/ledger.js"></script>
+<script>boot().catch(e => toast("起動失敗　" + e.message, 6000));</script>
 </body>
 </html>
