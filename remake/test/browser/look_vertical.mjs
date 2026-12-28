@@ -7,7 +7,7 @@
 // 工程の結果の札も外枠で閉じる・VPN31。初回の説明のスポットライトは工程の部品を順に指す・VPN32）、
 // 専用の縦配置がない場面も縦持ちで操作でき、横持ちは縦への回転案内、様式を替えると何も残らない、
 // 第2〜5章の日常（朝の小窓・地図・駅から隣町・場面カード・東京の地図の小窓・第5章の地図）も縦の外枠のまま。
-// 自動操作のブラウザの既定は旧版なので ?look=vertical を付けて選ぶ。
+// この検査は旧舞台との受け渡しも扱うため、縦画面のケースは ?look=vertical、縦専用の描画はさらに verticalOnly=1 を指定する。
 import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import { finishCountdown } from "./foil_input.mjs";
