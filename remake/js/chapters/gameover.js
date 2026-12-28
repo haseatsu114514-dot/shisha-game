@@ -136,7 +136,14 @@ const DECISION_SECONDS = 20;
 
 let nextScript = 0;
 let previousContinueSpeaker = null;
-// 初回はカウント演出だけを見せ、選択期限を設けない。再挑戦以降は20秒で終了する。
+
+// 水煙VSでは相手を抽選せず必ずスミさん。台本を進めず次の一回分だけ用意する。
+export function nextSumiPortraits() {
+  const script = SUMI_CONTINUE_SCRIPTS[nextScript % SUMI_CONTINUE_SCRIPTS.length];
+  return scriptFaces(script).map(face => portraitInfo("sumi", face, CONTINUE_PORTRAIT_STYLE)?.src);
+}
+
+// 本編・水煙VSともに、初回から20秒以内に再挑戦するかを選ぶ。
 export function buildGameOver({ reason = "rank", rank = 0, variant = null, onRetry, onTitle,
   soundEffects = true, reducedMotion = false, layout = continueLayoutSetting(), background = "stage", context = null, difficulty = 0, opponent = null } = {}) {
   // difficulty: 1敗目からの救済で選べるいちばんやさしい段（0: 聞かない・1: イージーまで・2: ベリーイージーまで。WIN14）。
@@ -153,21 +160,20 @@ export function buildGameOver({ reason = "rank", rank = 0, variant = null, onRet
   const encore = layout === "manga" && isVerticalContinue();
   const script = prepareContinueScript(baseScript, detail, { encore });
   const repeated = detail.lossOrdinal >= 2;
-  const timed = repeated;
   const speaker = script.speaker || "sumi";
   if (variant == null) previousContinueSpeaker = speaker;
   const audio = createContinueAudio({ enabled: soundEffects });
   let active = true, started = false;
   let pauseReasons = new Set(["not-connected"]);
   const view = createContinueView({ script, speaker, character: script.name || "スミさん",
-    lover: speaker !== "sumi", layout, background, chapter: detail.chapter, opponent, timed, assist: encore && difficulty > 0,
+    lover: speaker !== "sumi", layout, background, chapter: detail.chapter, opponent, assist: encore && difficulty > 0,
     onType: () => { if (active && started && !pauseReasons.size) audio.voice(speaker); } });
   const { root } = view;
   const owner = state;
   root.continueVariant = speaker === "sumi" ? SUMI_CONTINUE_SCRIPTS.indexOf(baseScript) : `lover:${speaker}`;
   root.dataset.reason = detail.reason;
   root.dataset.lossOrdinal = String(detail.lossOrdinal);
-  root.dataset.timeLimit = timed ? "20" : "none";
+  root.dataset.timeLimit = String(DECISION_SECONDS);
   root.dataset.skipEntry = String(detail.lossOrdinal >= 3);
   const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
   let reduce = reducedMotion || !!motion?.matches;
@@ -279,20 +285,19 @@ export function buildGameOver({ reason = "rank", rank = 0, variant = null, onRet
     revealCaption(elapsed);
     startCaption();
     const remaining = Math.max(0, Math.ceil(DECISION_SECONDS - countAt));
-    view.setCount(!timed && remaining === 0 ? "∞" : remaining, countAt / DECISION_SECONDS);
-    root.classList.toggle("go-urgent", timed && remaining > 0 && remaining <= 5);
-    root.classList.toggle("go-done", timed && remaining === 0);
+    view.setCount(remaining, countAt / DECISION_SECONDS);
+    root.classList.toggle("go-urgent", remaining > 0 && remaining <= 5);
+    root.classList.toggle("go-done", remaining === 0);
     soundCount(remaining); // 字幕送りのsound=falseでも、期限時計の境界は同じ。
     view.next.disabled = view.dialogue.disabled = index === script.cues.length - 1 && view.isRevealed();
-    if (timed && remaining === 0) expire();
+    if (remaining === 0) expire();
   }
   function soundCount(remaining) {
     if (counted.has(remaining)) return;
     counted.add(remaining);
-    if (!timed && remaining === 0) view.announceTime("初回は時間制限がありません。いつでも選べます。");
-    else if (remaining === 5 && timed) view.announceTime("残り5秒です");
+    if (remaining === 5) view.announceTime("残り5秒です");
     if (remaining > 5) audio.tick();
-    else if (timed) audio.count(remaining);
+    else audio.count(remaining);
   }
   function armBoundary() {
     clearTimeout(boundary);
@@ -304,12 +309,12 @@ export function buildGameOver({ reason = "rank", rank = 0, variant = null, onRet
   function armDeadline() {
     clearTimeout(deadline);
     if (active && started && !choice && !picking && !pauseReasons.size) {
-      if (timed) deadline = window.setTimeout(expire, Math.max(0, DECISION_SECONDS * 1000 - (performance.now() - start)));
+      deadline = window.setTimeout(expire, Math.max(0, DECISION_SECONDS * 1000 - (performance.now() - start)));
       armBoundary();
     }
   }
   function expire() {
-    if (!timed || !available() || !started || choice || picking) return;
+    if (!available() || !started || choice || picking) return;
     if (performance.now() - start < DECISION_SECONDS * 1000) return armDeadline();
     choice = "timeout";
     clearTimeout(entry); clearTimeout(deadline); clearTimeout(boundary); clearInterval(ticker); cancelAnimationFrame(frame); frame = 0;
@@ -400,7 +405,7 @@ export function buildGameOver({ reason = "rank", rank = 0, variant = null, onRet
     if (!available() || choice || picking) return;
     if (!started) begin();
     if (!started) return;
-    if (timed && performance.now() - start >= DECISION_SECONDS * 1000) return expire();
+    if (performance.now() - start >= DECISION_SECONDS * 1000) return expire();
     // 続けると決めた時点でカウントを止める。難易度は時間切れなしで選べる。
     picking = true;
     clearTimeout(entry); clearTimeout(deadline); clearTimeout(boundary); clearInterval(ticker); ticker = 0;
@@ -419,7 +424,7 @@ export function buildGameOver({ reason = "rank", rank = 0, variant = null, onRet
     if (!available() || choice || (picking && !chosenDifficulty)) return;
     if (!started) begin();
     if (!started) return;
-    if (!chosenDifficulty && timed && performance.now() - start >= DECISION_SECONDS * 1000) return expire();
+    if (!chosenDifficulty && performance.now() - start >= DECISION_SECONDS * 1000) return expire();
     choice = value; // どちらのボタンも、この時点で分岐を確定して二重発火を止める。
     clearTimeout(entry); clearTimeout(deadline); clearTimeout(boundary); clearInterval(ticker);
     root.dataset.phase = "reaction";
@@ -451,7 +456,7 @@ export function buildGameOver({ reason = "rank", rank = 0, variant = null, onRet
     observer.disconnect();
     observer.observe(root.parentNode, { childList: true });
     audio.start();
-    view.announceTime(timed ? `20秒以内に選択。時間切れで${opponent ? "相手選択" : "タイトル"}へ戻ります。` : "初回は時間制限がありません。カウント後も選べます。");
+    view.announceTime(`${DECISION_SECONDS}秒以内に選択。時間切れで${opponent ? "相手選択" : "タイトル"}へ戻ります。`);
     sync(0, false);
     entry = window.setTimeout(() => { if (available() && !choice) audio.title(); }, 400);
     ticker = window.setInterval(tick, 70);
@@ -492,7 +497,7 @@ export function buildGameOver({ reason = "rank", rank = 0, variant = null, onRet
     if (!available() || choice || picking) return;
     if (!started) begin();
     if (!started) return;
-    if (timed && performance.now() - start >= DECISION_SECONDS * 1000) return expire();
+    if (performance.now() - start >= DECISION_SECONDS * 1000) return expire();
     if (!view.isRevealed()) { currentInstant = true; view.reveal(); return; }
     const elapsed = (performance.now() - speechStart) / 1000;
     const at = script.cues.find(c => c.at > elapsed + .05)?.at ?? script.duration;

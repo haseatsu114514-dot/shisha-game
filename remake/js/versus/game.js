@@ -1,8 +1,8 @@
 // 単体ページでは本編の起動・設定・セーブを経由しない。
-import { DB, useManifest, faceIconUrl } from "../core/data.js";
+import { DB, useManifest, faceIconUrl, preload } from "../core/data.js";
 import { el } from "../core/util.js";
 import { enterEphemeralState, newState, state } from "../core/state.js";
-import { buildGameOver } from "../chapters/gameover.js";
+import { buildGameOver, nextSumiPortraits } from "../chapters/gameover.js";
 import { initLayers, showScreen, clearScreen } from "../core/ui.js";
 import { initStageFit } from "../core/stage-fit.js";
 import { initSideArea } from "../core/side-area.js";
@@ -75,13 +75,15 @@ export async function fight(rival, progress, retry, sound, onPause) {
   state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 12]));
   bgm(rival.id === FINAL.id ? "lab" : "shop");
   if (!retry) await intro(rival);
-  await playDuel(rival.id);
+  await playDuel(rival.id, undefined, "タップでスキップ");
   bgm("craft");
   // SHISHA MAKE START の風切りと打音。機材を選んでいる間に読んでおく。
   for (const file of ["ui_whoosh.wav", "axe_throw/cue_drum.wav"]) loadSeBuffer(file);
   const judges = createJudgeData(rival, { sound, onPause });
   let craft;
   try {
+    // 作業中にこの店の常連だけを順に読む。決勝の店主は本編の bustOf が描く。
+    preload(rival.judges.filter(guest => guest.code).map(guest => regularArt(guest).src), 0);
     const equipment = await chooseEquipment(rival, first, sound, judges);
     // 二周目の初戦でも作り方は教えるが、もう知っている相手なので名乗らない。
     if (first && !progress.clears) await meetCoach(rival);
@@ -119,6 +121,7 @@ function regularBust(guest, { cls }) {
 export async function announce(rival, match, first, still) {
   const isCurrent = () => true; // 単体ページには対戦を中断するロード・章移動がない。
   const final = rival.id === FINAL.id;
+  if (!match.won) preload(nextSumiPortraits(), 0);
   bgm("vote");
   if (first) await beforeVote(rival);
   const seats = new Map(rival.judges.map(guest => [guest.id, guest]));

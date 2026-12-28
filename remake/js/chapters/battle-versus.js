@@ -201,7 +201,7 @@ export function cupPreview(players, still) {
   return node;
 }
 
-export const playDuel = (rival, canStart) => playBattleVersus(["hajime", rival], null, null, canStart);
+export const playDuel = (rival, canStart, skipLabel) => playBattleVersus(["hajime", rival], null, null, canStart, skipLabel);
 
 // 本編のなる戦と地図の一台勝負。保存済みの勝敗だけを読み、引き分け・提供失敗では従来の講評へ。
 export async function playDuelResult(rival, match, current) {
@@ -222,7 +222,7 @@ export async function playDuelResult(rival, match, current) {
   }
 }
 
-export async function playBattleVersus(ids, entrance, chapter = null, canStart = () => true) {
+export async function playBattleVersus(ids, entrance, chapter = null, canStart = () => true, skipLabel = null) {
   const mode = showMode();
   if (mode === "off" || !layers.fx) return;
   const four = ids.length === 4, still = mode === "still";
@@ -240,6 +240,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
   ].filter(Boolean);
   const audio = still ? null : createVersusAudio(chapter, { rushOnly: true, duel });
   const { node, canvas } = versusStage(cast, mode, intro, duration);
+  if (skipLabel) node.append(el("span.sv-duel-skip", skipLabel));
   const events = new AbortController();
   const timers = [];
   let resize, removal;

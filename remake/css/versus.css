@@ -647,6 +647,11 @@ html, body { overscroll-behavior: none; }
   border: 1.5px solid var(--judge-color, #dfd2ff);
   background: var(--menu-mark), #e8dcff;
 }
+/* 未着・取得失敗でも、空の丸ではなく仮の人影を見せる。 */
+.sv-judge-chip .sv-guest.pending {
+  background: radial-gradient(circle at 50% 37%, var(--night) 23%, transparent 25%),
+    radial-gradient(ellipse 43% 47% at 50% 104%, var(--night) 96%, transparent 100%);
+}
 .sv-judge-tag {
   padding: .08em .45em;
   font-size: max(var(--judge-min), 3.1cqw);
@@ -882,7 +887,7 @@ html, body { overscroll-behavior: none; }
 @media (prefers-reduced-motion: no-preference) {
   .sv-box > .shop-product-art { animation: sv-box-in .25s ease-out; }
 }
-@keyframes sv-box-in { from { opacity: 0; rotate: -23deg; translate: -2cqw 0; } }
+@keyframes sv-box-in { from { rotate: -15deg; } }
 
 /* 札が使える高さには、Xの上下バーと端末の安全域を含めない。 */
 @media (height < 730px) {

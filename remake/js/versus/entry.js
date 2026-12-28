@@ -64,14 +64,33 @@ function rewardBox(slot, rival) {
   slot.box = box;
   // 一時的な失敗は記憶せず、別の店から戻った時だけ再試行する。
   const forget = () => { delete slot.box; };
-  // 対戦の準備を待たず、選択中の報酬だけを店と同じ台帳・表示寸法で読む。
+  // 店と同じ台帳・表示寸法で読む。
   const pack = flavorPackageArt(rival.reward, 17.4, { unit: "cqw", fallback: () => el("span") });
   const image = pack.querySelector("img");
   if (image) {
+    image.decoding = "sync";
+    image.decode?.().catch(() => {});
     image.addEventListener("load", () => box.replaceChildren(pack), { once: true });
     image.addEventListener("error", forget, { once: true });
   } else forget();
   return box;
+}
+// 選択のたびに通信を始めず、店主の札と同じくデコード済みの要素を使い回す。
+function judgeIcons(rival, entries) {
+  const slot = cardFor(rival);
+  return slot.guests ??= entries.map(({ portrait }) => {
+    const image = preload(portrait, "sv-guest.pending", "low");
+    image.addEventListener("load", () => image.classList.remove("pending"), { once: true });
+    image.addEventListener("error", () => {
+      if (slot.guests?.includes(image)) delete slot.guests;
+    }, { once: true });
+    return image;
+  });
+}
+function warmDetails(rival) {
+  if (navigator.connection?.saveData) return;
+  judgeIcons(rival, judgeEntries(rival));
+  if (rival.reward) rewardBox(cardFor(rival), rival);
 }
 const seatName = ({ code }) => code ?? "店主";
 const action = (label, onclick, cls = "sv-go") => el("button." + cls, { type: "button", text: label,
@@ -112,9 +131,11 @@ async function warmSelection() {
   requestAnimationFrame(() => {
     title.classList.add("sv-gallery-ready");
     // 札の準備を先に行う。タイトル専用の写真が初めて映るのは3.7秒後。
-    setTimeout(() => {
-      if (title.isConnected && nextOpponent(progress)) RIVALS.forEach(cardFor);
-    }, 450);
+    const initial = nextOpponent(progress);
+    if (title.isConnected && initial) {
+      RIVALS.forEach(cardFor);
+      warmDetails(initial);
+    }
     setTimeout(() => title.classList.add("sv-gallery-photos"), 1300);
   });
 }
@@ -349,14 +370,15 @@ function choose(fresh = false) {
     go.setAttribute("aria-label", rival.name + "と勝負する");
     for (const button of grid.children) button.setAttribute("aria-pressed", String(button.dataset.rival === rival.id));
     currentEntries = judgeEntries(rival);
+    const icons = judgeIcons(rival, currentEntries);
     if (final) {
       hint.replaceChildren(
         el("p.sv-final-hint", rival.hint),
         el("div.sv-final-judges", [
           el("span.sv-judges-title", "審査員"),
-          el("div.sv-judge-strip.is-final-judges", currentEntries.map(entry =>
+          el("div.sv-judge-strip.is-final-judges", currentEntries.map((entry, i) =>
             el("div.sv-judge-chip.is-owner", { style: { "--judge-color": entry.color, "--taste": entry.taste } }, [
-              el("span.sv-icon", [el("img", { src: entry.portrait, alt: "", class: "sv-guest" })]),
+              el("span.sv-icon", [icons[i]]),
               el("b.sv-owner-name", entry.name),
               el("small.sv-judge-pref", entry.preference),
             ]))),
@@ -365,9 +387,7 @@ function choose(fresh = false) {
       );
       return;
     }
-    // 審査員は選んだ店の三人だけ。再選択では同じ要素を使う。
     const slot = cardFor(rival);
-    slot.guests ??= currentEntries.map(guest => preload(guest.portrait, "sv-guest"));
     judgeStrip.replaceChildren(...currentEntries.map((entry, i) => el("button.sv-judge-chip", {
       type: "button",
       dataset: { seat: String(i) },
@@ -377,7 +397,7 @@ function choose(fresh = false) {
       onclick: () => pickJudge(i),
     }, [
       el("span.sv-judge-who", [
-        el("span.sv-icon", [slot.guests[i]]),
+        el("span.sv-icon", [icons[i]]),
         el("b.sv-judge-tag", entry.role),
       ]),
       // いちばん細い画面でだけ、「リラックス／大好き」と味の名前の後ろで折れる。
@@ -415,6 +435,10 @@ function choose(fresh = false) {
   };
   show(menu);
   select(selected, false);
+  // 最初の札を優先し、まだ選べる店だけを先読みする。
+  requestAnimationFrame(() => {
+    if (menu.isConnected) open.filter(rival => rival !== selected).forEach(warmDetails);
+  });
   go.focus({ preventScroll: true });
 }
 
@@ -532,6 +556,7 @@ async function battle(rival, retry = false) {
     progress = next;
     // 開票中に準備する。絵を待って勝負を止めない。
     const still = match.won && preload(`img/ui/versus/victory/${rival.id}.webp`, "sv-victory-art");
+    if (!match.failed) preload(rankUrl(match.grade), "sv-rank", "low");
     await game.announce(rival, match, first, still);
     result(rival, match, prev, saved, game, still);
   } catch (error) { failed(error); }
@@ -584,6 +609,8 @@ function rematchNote(rival, voice, game, advice) {
 const marksOf = ({ marks }) => marks.length > 0 && el("span.sv-marks", marks.map(([label, mark]) =>
   el("i", { dataset: { mark, label } }, [label, el("b", mark)])));
 
+const rankUrl = grade => `img/ui/craft-rank/rank-${grade}.webp`;
+
 // その場で確定した票を読み返す。見送りは誰の得票にも加えず、決選もやり直さない。
 function scorePanel(rival, match, game, reviewing, voice) {
   const { ballots, playerVotes, rivalVotes, runoff, failed, score, grade } = match;
@@ -591,7 +618,7 @@ function scorePanel(rival, match, game, reviewing, voice) {
     el("span", "一台の出来"),
     el("b", [
       Number(score.toFixed(1)) + "点",
-      el("img", { src: `img/ui/craft-rank/rank-${grade}.webp`, alt: "ランク " + grade }),
+      el("img", { src: rankUrl(grade), alt: "ランク " + grade }),
     ]),
     grade === "SS" && el("small", "SSSまであと" + Number((SSS_SCORE - score).toFixed(1)) + "点"),
   ]);

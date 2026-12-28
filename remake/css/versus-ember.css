@@ -298,7 +298,6 @@ body.reduce-shake .vs-story .vt-actor { --vt-actor-breath: none; }
   body:not(.reduce-shake) .sv-rival[aria-pressed="true"] .sv-cast {
     animation: var(--sv-breath,none), sv-step-in .25s ease-out;
   }
-  .sv-rival[aria-pressed="true"] .sv-label b { animation: sv-sign .18s ease-out; }
   body:not(.reduce-shake) .battle-vs[data-mode="full"] .vs-call {
     animation: sv-announce var(--span) var(--gate) linear both;
   }

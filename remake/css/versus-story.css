@@ -1,3 +1,15 @@
+/* 入場の白い幕の上でも読めるようにする。タップは演出全体で受ける。 */
+.battle-vs .sv-duel-skip {
+  z-index: 7;
+  right: 3cqw;
+  bottom: max(2cqh, var(--sv-safe-b, 0px));
+  padding: .38em .8em;
+  background: #160d26e6;
+  color: white;
+  font: 800 4.4cqw/1.35 var(--font);
+  border-left: .25em solid #ffda58;
+}
+
 /* 日常と共通の縦画面。外側は本編や作業台に入力を渡さないための透明なモーダル。 */
 .vs-story {
   position: fixed;

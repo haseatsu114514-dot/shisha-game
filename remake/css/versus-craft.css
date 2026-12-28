@@ -79,6 +79,9 @@
   font-weight: 800;
   letter-spacing: .01em;
 }
+.vtc .vtc-judges small {
+  font-size: max(12px / var(--sv-scale, 1), 1.4 * var(--u));
+}
 .vtc .vtc-result-score small, .vtc .vtc-result-stats :is(dt, small) {
   font-weight: 800;
   letter-spacing: .01em;
