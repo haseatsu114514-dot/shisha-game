@@ -32,6 +32,21 @@
   & > .vd-stamp-open svg { width: min(6cqw,3.3cqh); }
   & > .sv-go:not([hidden]) ~ .vd-stamp-open { grid-row: 3 / 5; height: 60%; }
 }
+/* 結果では外側の角を使い、内側のスチルと比較中の目元を空ける。 */
+body:has(.sv-duel-result) .vd-stamps > .vd-bubble:not(:empty) {
+  width: 31%;
+  & .vd-emote { width: 29%; object-position: top; }
+  & small { right: auto; left: 0; translate: none; bottom: 0; }
+  & small[data-compact^="×"] {
+    font-size: 0;
+    &::after { content: attr(data-compact); font: 900 12px/1.2 var(--font); }
+  }
+  &[data-seat="1"] {
+    left: auto; right: 1%;
+    & .vd-sticker { flex-direction: row-reverse; }
+    & small { left: auto; right: 0; }
+  }
+}
 #versus .sv-duel-result [hidden] { display: none; }
 .sv-duel-result [data-seat="0"] { --color: var(--one); }
 .sv-duel-result [data-seat="1"] { --color: var(--two); }
