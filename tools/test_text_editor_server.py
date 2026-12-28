@@ -96,6 +96,87 @@ class TextEditorServerTests(unittest.TestCase):
             fresh = work.review.extract(query, [file.name])
             self.assertEqual(fresh["rows"][2]["state"], "要再確認")
 
+    def test_ledger_separates_decision_draft_and_file_write(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(server, "DIALOGUE_DIR", Path(tmp)), patch.object(
+                server, "git_status", return_value={"branch": "test", "head": "head", "changed": [], "staged": []}):
+            file = Path(tmp) / "test.json"
+            raw = {"dialogues": [{"dialogue_id": "scene", "lines": [
+                {"text": "前"}, {"speaker": "yoru", "text": "本文"}, {"text": "後"}]}]}
+            orig = json.dumps(raw, ensure_ascii=False)
+            file.write_text(orig, encoding="utf-8")
+            work = server.Workspace()
+            work.review.db = Path(tmp) / "test.sqlite3"
+            ledger = work.ledger
+            record = {"id": "test", "theme": "説明過多", "file": "data/dialogue/test.json", "scene": "scene",
+                      "speaker": "針間ヨル", "prev": "前", "original": "本文", "next": "後",
+                      "reason": "理由", "proposal": "案", "revision": "test"}
+            entries = [record, dict(record, theme="別件"), dict(record, theme="文脈違い", prev="別の行")]
+            payload = {"source": json.dumps({"format": "suien-dialogue-review", "version": 1, "entries": entries})}
+            plan = ledger.preview(payload)
+            self.assertEqual(plan["counts"]["一致"], 2)
+            self.assertFalse(ledger.entries)
+            ledger.apply(plan)
+            page = ledger.extract({})
+            token = page["token"]
+            request = {"token": token, "index": 0, "ledger": True}
+            ledger.decide(dict(request, decision="採用", reason="採用理由"))
+            self.assertEqual(file.read_text(encoding="utf-8"), orig)
+            row = page["rows"][0]
+            save = {"file": file.name, "path": row["path"], "original": "本文", "text": "案",
+                    "version": row["version"], "review": request}
+            with self.assertRaises(server.data.Conflict):
+                work.save(dict(save, review=dict(request, index=2)))
+            self.assertFalse(work.changes)
+            work.save(save)
+            self.assertEqual(file.read_text(encoding="utf-8"), orig.replace("本文", "案"))
+            self.assertEqual([r["state"] for r in ledger.page(token, 0)["rows"]],
+                             ["修正済み", "要再確認", "要再確認"])
+            previous = ledger.export()
+            plan = ledger.preview(payload)
+            self.assertEqual(plan["counts"]["競合"], 1)
+            with self.assertRaises(ValueError):
+                ledger.apply(plan)
+            self.assertEqual(server.Ledger(work.review).export(), previous)
+
+    def test_revisit_never_applies_an_old_decision_or_writes_the_dialogue(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(server, "DIALOGUE_DIR", Path(tmp)), patch.object(
+                server, "git_status", return_value={"branch": "test", "head": "head", "changed": [], "staged": []}):
+            file = Path(tmp) / "test.json"
+            doc = {"dialogues": [{"dialogue_id": "scene", "lines": [
+                {"text": "前"}, {"speaker": "yoru", "text": "曲を 渡す"}, {"text": "後"}]}]}
+            raw = json.dumps(doc, ensure_ascii=False)
+            file.write_text(raw, encoding="utf-8")
+            work = server.Workspace()
+            work.review.db = Path(tmp) / "marks.sqlite3"
+            ledger = work.ledger
+            record = {"id": "old", "theme": "口調", "file": "data/dialogue/test.json", "scene": "scene",
+                      "speaker": "yoru", "prev": "前。", "original": "曲を、渡す。", "next": "後。",
+                      "reason": "理由", "proposal": "案", "decision": "採用", "revision": "old"}
+            payload = {"source": json.dumps({"format": "suien-dialogue-review", "version": 1, "entries": [record]})}
+            plan = ledger.preview(payload)
+            self.assertEqual(plan["comparable"], 1)
+            ledger.apply(plan)
+            page = ledger.extract({"ledgerState": "区切り差"})
+            row = page["rows"][0]
+            self.assertFalse(row["editable"])
+            request = {"token": page["token"], "index": 0, "hint": row["currentHint"]}
+            with self.assertRaises(server.data.Conflict):
+                ledger.revisit(dict(request, hint=dict(request["hint"], original="別の台詞")))
+            ledger.revisit(request)
+            self.assertEqual(file.read_text(encoding="utf-8"), raw)
+            saved = server.Ledger(work.review).export()["entries"]
+            self.assertEqual([(r["decision"], r["original"]) for r in saved],
+                             [("採用", "曲を、渡す。"), ("未選択", "曲を 渡す")])
+            cover = {"file": file.name, "scene": "scene", "theme": "口調", "version": row["currentHint"]["revision"]}
+            ledger.cover(cover)
+            file.write_text(raw.replace("曲を 渡す", "曲を、渡す"), encoding="utf-8")
+            self.assertEqual(ledger.recheck(cover)["counts"]["区切り差"], 1)
+            with self.assertRaises(server.data.Conflict):
+                ledger.cover(cover)
+            file.write_text(raw.replace("曲を 渡す", "曲を変える"), encoding="utf-8")
+            self.assertEqual(ledger.recheck(cover)["counts"]["変更あり"], 1)
+            self.assertEqual(ledger.extract({"ledgerState": "区切り差"})["total"], 0)
+
     def test_commit_never_takes_another_change(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(server, "ROOT", Path(tmp)):
             directory = Path(tmp) / "data/dialogue"

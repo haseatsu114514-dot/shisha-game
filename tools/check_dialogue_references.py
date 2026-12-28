@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -55,6 +56,19 @@ def literals(source):
         yield value, line, operation, excerpt
 
 
+def source_files(base):
+    """ブラウザ検査の依存パッケージ・生成済みバンドルの重複を除き、読取失敗を通知する。"""
+    def failed(error):
+        raise error
+
+    for folder, dirs, names in os.walk(base, onerror=failed):
+        dirs[:] = sorted(d for d in dirs if d != "node_modules"
+                         and not (base.name == "js" and Path(folder) == base and d == "bundle"))
+        for name in sorted(names):
+            if name.endswith((".js", ".mjs", ".cjs")):
+                yield Path(folder, name)
+
+
 class ReferenceIndex:
     """ファイル別に抽出結果を保持し、索引に対して旧文の接頭辞を照会する。"""
 
@@ -70,9 +84,7 @@ class ReferenceIndex:
             base = self.root / directory
             count = 0
             try:
-                for path in sorted(base.rglob("*")):
-                    if path.suffix not in (".js", ".mjs", ".cjs"):
-                        continue
+                for path in source_files(base):
                     relative = path.relative_to(self.root).as_posix()
                     try:
                         if path.is_symlink():

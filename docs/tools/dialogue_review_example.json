@@ -1,0 +1,23 @@
+{
+  "format": "suien-dialogue-review",
+  "version": 1,
+  "entries": [
+    {
+      "id": "club-explanation-01",
+      "theme": "説明過多",
+      "revision": "7bb0dd0b8d748c92d6f2f7ec2c397453f7f02186",
+      "file": "data/dialogue/ch3_club.json",
+      "scene": "ch3_club_first_after",
+      "branch": null,
+      "speaker": "yoru",
+      "prev": "階段を下りると、暗いフロアの奥で、皿が二枚並んだ機材が光っていた。",
+      "original": "次の曲が載ってる方の▶で入れて、真ん中の横のフェーダーで渡す",
+      "next": "曲には八小節ごとの区切りがある。その頭で入れて、八小節かけて渡すの",
+      "reason": "操作の説明が続く場面。二つの動作が一度で伝わるか、前後と合わせて確認する。",
+      "proposal": "次の曲は▶で入れて 真ん中の横長のフェーダーで渡す",
+      "decision": "未選択",
+      "decisionReason": ""
+    }
+  ],
+  "coverage": []
+}

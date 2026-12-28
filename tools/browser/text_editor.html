@@ -119,6 +119,7 @@
   }
 </style>
 <link rel="stylesheet" href="/review.css">
+<link rel="stylesheet" href="/ledger.css">
 </head>
 <body>
 <header>
@@ -159,10 +160,22 @@
         <option value="punctuation">句読点　#6371</option>
         <option value="keyword">キーワード</option>
         <option value="typo">誤字の再出現</option>
+        <option value="ledger">指摘JSON・台帳</option>
       </select></label>
+      <div id="ledger-tools" hidden>
+        <p class="note" id="ledger-total"></p>
+        <button type="button" id="ledger-import" class="act">指摘JSONを読み込む</button>
+        <button type="button" id="ledger-original" class="act">旧選別の原票を開く</button>
+        <input id="ledger-file" type="file" accept=".json,application/json" hidden>
+        <label>テーマ<select id="r-theme"><option value="">すべてのテーマ</option></select></label>
+        <div class="ledger-actions">
+          <button class="act" type="button" id="ledger-coverage">点検済み</button>
+          <button class="act" type="button" id="ledger-export">書き出す</button>
+        </div>
+      </div>
       <label>検索<input id="r-query" type="text" placeholder="本文・話者・場面ID"></label>
       <div class="paired">
-        <label>場面ID<input id="r-scene" type="text" placeholder="一部でも可"></label>
+        <label>場面ID<input id="r-scene" type="text" placeholder="一部 / =完全一致"></label>
         <label>話者<input id="r-speaker" type="text" list="speakers" placeholder="ID・地の文"></label>
         <datalist id="speakers"><option>地の文</option></datalist>
       </div>
@@ -170,6 +183,11 @@
         <label>判断<select id="r-state">
           <option value="">すべて</option><option>未確認</option><option>保留</option><option>要再確認</option>
           <option>据え置き</option><option>確認済み</option><option>修正済み</option>
+        </select></label>
+        <label hidden>指摘の状態<select id="r-ledgerState">
+          <option value="">すべて</option><option>未確認</option><option>未選択</option><option>保留</option><option>新規</option><option>変更分</option>
+          <option>一致</option><option>要再確認</option><option>区切り差</option><option>未対応</option><option>採用</option><option>別案で直す</option>
+          <option>見送り</option><option>修正済み</option>
         </select></label>
         <label>表示件数<select id="r-size"><option>10</option><option selected>20</option><option>50</option></select></label>
       </div>
@@ -251,6 +269,12 @@
   </div>
 </div>
 
+<dialog id="ledger-dialog" aria-labelledby="ledger-heading">
+  <button class="tbtn" id="ledger-close" aria-label="閉じる">✕</button>
+  <h2 id="ledger-heading"></h2>
+  <p id="ledger-error" class="alert" role="alert" hidden></p>
+  <div id="ledger-body"></div>
+</dialog>
 <div id="toast"></div>
 
 <script src="/wrap.js"></script>
@@ -385,6 +409,7 @@ function renderEdit() {
     <div class="controls">
       <label>表示条件 <select id="preview-size"><option value="pc">PC 1280×720</option><option value="mobile">通常スマホ横 844×390</option></select></label>
       <button class="act" id="prev-page">前ページ</button><span id="page-count" class="stat">準備中…</span><button class="act" id="next-page">次ページ</button>
+      <label class="stat"><input type="checkbox" id="crop-preview"> 台詞枠だけ表示</label>
     </div>
     <div id="preview-host" style="position:relative;overflow:hidden;width:100%;background:#000">
       <iframe id="pv" title="本編の台詞枠" src="/preview.html" style="border:0;transform-origin:top left;display:block"></iframe>
@@ -406,7 +431,9 @@ function renderEdit() {
   $("#savenext").onclick = () => save(true);
   $("#reset").onclick = () => { src.value = lines[sel].text; refresh(); };
   previewReady = false; previewPages = []; previewIndex = 0;
-  $("#preview-size").onchange = fitPreview;
+  $("#crop-preview").checked = review.active;
+  $("#crop-preview").onchange = fitPreview;
+  $("#preview-size").onchange = () => { fitPreview(); requestAnimationFrame(fitPreview); };
   $("#prev-page").onclick = () => turnPreview(-1);
   $("#next-page").onclick = () => turnPreview(1);
   fitPreview();
@@ -418,8 +445,16 @@ function fitPreview() {
   if (!frame) return;
   const [w, h] = $("#preview-size").value === "mobile" ? [844, 390] : [1280, 720];
   frame.style.width = w + "px"; frame.style.height = h + "px";
-  const scale = Math.min(1, host.clientWidth / w);
-  frame.style.transform = `scale(${scale})`; host.style.height = h * scale + "px";
+  // 本編と比較するiframeの論理寸法は保ち、外側で余白だけを切り取る。
+  const box = frame.contentDocument?.querySelector(".vn-box")?.getBoundingClientRect();
+  const crop = $("#crop-preview").checked && box?.width > 0;
+  const left = crop ? Math.max(0, box.left - 10) : 0;
+  const top = crop ? Math.max(0, box.top - 38) : 0;
+  const right = crop ? Math.min(w, box.right + 10) : w;
+  const bottom = crop ? Math.min(h, box.bottom + 10) : h;
+  const scale = Math.min(1, host.clientWidth / (right - left));
+  frame.style.transform = "scale(" + scale + ") translate(" + (-left) + "px," + (-top) + "px)";
+  host.style.height = (bottom - top) * scale + "px";
 }
 new ResizeObserver(fitPreview).observe($("#edit"));
 function turnPreview(delta) {
@@ -436,7 +471,7 @@ addEventListener("message", e => {
   if (e.origin !== location.origin || e.source !== $("#pv")?.contentWindow) return;
   if (e.data.type === "preview-ready") { previewReady = true; refresh(); }
   if (e.data.type === "preview-result" && e.data.revision === previewRevision) {
-    previewPages = e.data.pages; previewIndex = 0; pageCount();
+    previewPages = e.data.pages; previewIndex = 0; pageCount(); fitPreview();
   }
 });
 function refresh() {
@@ -635,7 +670,7 @@ document.addEventListener("keydown", (e) => {
     e.preventDefault();
     if (e.repeat) return;
   }
-  if (e.key !== "Escape" && document.querySelector(".modal.show")) return;
+  if (document.querySelector("dialog[open]") || (e.key !== "Escape" && document.querySelector(".modal.show"))) return;
   if ((e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); if (sel >= 0) save(false); }
   else if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); if (sel >= 0) save(true); }
   else if ((e.ctrlKey || e.metaKey) && e.key === "f") { e.preventDefault(); if (review.active) $("#conditions").open = true; $(review.active ? "#r-query" : "#search").focus(); }
@@ -648,6 +683,7 @@ $("#nextwarn").onclick = gotoNextWarn;
 window.addEventListener("beforeunload", (e) => { if (sel >= 0 && draft !== lines[sel].text) { e.preventDefault(); e.returnValue = ""; } });
 </script>
 <script src="/review.js"></script>
+<script src="/ledger.js"></script>
 <script>boot().catch(e => toast("起動失敗　" + e.message, 6000));</script>
 </body>
 </html>

@@ -4,9 +4,9 @@
 const review = (() => {
   const narrow = matchMedia("(max-width:780px)");
   const feed = $("#review-feed"), cards = $("#cards"), edit = $("#edit");
-  const fields = ["file", "rule", "query", "scene", "speaker", "state", "size"];
+  const fields = ["file", "rule", "query", "scene", "speaker", "state", "size", "ledgerState", "theme"];
   const decisions = ["据え置き", "保留", "確認済み"];
-  const statuses = ["未確認", "要再確認", "保留", "据え置き", "確認済み", "修正済み"];
+  const statuses = ["未確認", "要再確認", "保留", "据え置き", "確認済み", "修正済み", "採用", "別案で直す", "見送り", "未対応"];
   let active = false, page, current, chosen, storageKey, last, beforeMode;
   let countdown, impact, positionTimer, prior;
   const card = i => $("#card-" + i);
@@ -29,8 +29,8 @@ const review = (() => {
   const who = r => r.speaker || "地の文";
   const where = r => [r.file, r.scene, r.branch, r.path].filter(Boolean).join(" ／ ");
   const same = (a,b) => a && b && a.file === b.file && a.path === b.path;
-  const identity = row => ({file:row.file, path:row.path, ordinal:row.ordinal});
-  const position = row => ({token:page.token, index:row.index});
+  const identity = row => ({file:row.file, path:row.path, ordinal:row.ordinal, ledgerKey:row.ledgerKey});
+  const position = row => ({token:page.token, index:row.index, ledger:!!row.finding});
   const endpoint = (action, args) => api("/api/review/" + action, args);
 
   function ready(status) {
@@ -64,6 +64,7 @@ const review = (() => {
   function fill(filters) {
     for (const key of fields) $("#r-" + key).value = filters[key] ?? "";
     hint();
+    ledgerView.conditions(filters.rule === "ledger");
   }
   function read() {
     const output = {};
@@ -77,6 +78,7 @@ const review = (() => {
       read:"台本の収録順に表示します。条件分岐や差し込みの先はつなぎません。",
       keyword:"検索語が本文、話者、場面IDのどれかに含まれる行を表示します。",
       punctuation:"「、」「。」を含む行を色で示します。半角空白にするか、削るか、残すかは前後を読んで判断してください。",
+      ledger:"旧選別の結果か台帳JSONを読み込んでください。判断と本文の保存は別々に行えます。",
       typo:"登録済みの誤字候補を照合します。本心など、ここから編集できない箇所は別にまとめます。"
     }[rule];
   }
@@ -110,7 +112,7 @@ const review = (() => {
 
   async function normal() {
     if (!active || !mayLeave()) return;
-    const target = lines[sel] || chosen || beforeMode;
+    const target = lines[sel] || (chosen?.editable ? chosen : beforeMode);
     $("#file").value = target?.file || beforeMode.file;
     $("#search").value = beforeMode.query;
     closeEdit(); lines = []; mode(false);
@@ -150,8 +152,15 @@ const review = (() => {
     $("#r-prev").setAttribute("aria-label", "前の" + size + "件");
     $("#r-next").setAttribute("aria-label", "次の" + size + "件");
     $("#condition-summary").textContent = (current.file || "全ファイル") + " ／ " + $("#r-rule").selectedOptions[0].textContent;
-    $("#out-of-scope").textContent = "対象は台本の本文のみ。空の差し込み・制御用の本文 " + page.skipped + "件を除外。選択肢や本心、別バージョンは対象外です。";
+    $("#out-of-scope").textContent = current.rule === "ledger" ? "台本と照合できた指摘だけ編集できます。判断、理由と未対応項目も書き出せます。" : "対象は台本の本文のみ。空の差し込み・制御用の本文 " + page.skipped + "件を除外。選択肢や本心、別バージョンは対象外です。";
     progress(counts);
+    if (current.back || current.queue) {
+      const nav = node("div",undefined,"scene-nav");
+      nav.append(node("strong",current.scene.slice(1)));
+      if (current.back) nav.append(button("元の指摘へ戻る",()=>request(current.back.filters,current.back.at)));
+      if (current.queue) ledgerView.queueNav(nav, current, lines);
+      $("#unlinked").replaceChildren(nav);
+    }
     cards.replaceChildren();
     const shown = new Set(lines.map(r => JSON.stringify([r.file, r.path])));
     function nearby(row, list) {
@@ -163,6 +172,13 @@ const review = (() => {
       }
     }
     for (const [i, row] of lines.entries()) {
+      if (row.finding) {
+        const box = node("article",undefined,"r-card");
+        box.id = "card-" + row.index;
+        box.append(ledgerView.renderCard(row, ledgerOpen));
+        cards.append(box);
+        continue;
+      }
       const previous = lines[i-1];
       if (!previous || row.file !== previous.file || row.did !== previous.did || row.segment !== previous.segment) {
         const head = node("div", undefined, "segment");
@@ -201,13 +217,15 @@ const review = (() => {
     scope.inert = true;
     $("#extract").textContent = "読込中…";
     try {
-      const result = pageNo === undefined ? await endpoint("extract", {...filters, resume:at})
-        : await endpoint("page", {token:page.token, page:pageNo});
+      const send = filters.rule === "ledger" ? ledgerView.call : endpoint;
+      const result = pageNo === undefined ? await send("extract", {...filters, resume:at})
+        : await send("page", {token:page.token, page:pageNo});
       if (entering) {
         sel = -1;
         mode(true);
       }
       if (pageNo === undefined) {
+        if (result.summary) ledgerView.summary(result.summary);
         current = filters; fill(filters);
         $("#unlinked").replaceChildren();
         if (result.unlinked?.length) {
@@ -240,7 +258,10 @@ const review = (() => {
   $("#normal-mode").onclick = normal;
   $("#review-mode").onclick = enter;
   $("#review-form").onsubmit = e => { e.preventDefault(); request(read()); };
-  $("#r-rule").onchange = hint;
+  $("#r-rule").onchange = () => {
+    hint();
+    ledgerView.conditions($("#r-rule").value === "ledger",true);
+  };
   $("#resume-review").onclick = () => { if (prior) request(prior.filters,prior.at); };
   $("#page-number").onclick = () => {
     const pages = Math.ceil(page.total / page.size);
@@ -343,7 +364,45 @@ const review = (() => {
     finally { loading = false; }
   }
 
+  function ledgerOpen(row, stage) {
+    if (!mayLeave()) return;
+    if (!stage && row === lines[sel]) return closeEdit();
+    openRow(row);
+    if (stage) {
+      $("#src").value = row.finding.proposal;
+      refresh();
+      $("#src").scrollIntoView({block:"center"});
+      toast("下書きに入れました。確認後に保存してください");
+    }
+  }
+  function ledgerUpdate(row, result) {
+    Object.assign(row,result.row);
+    const box = card(row.index);
+    box.querySelector(".ledger-entry").replaceWith(ledgerView.renderCard(row,ledgerOpen));
+    if (box.classList.contains("open") && row.editable) box.querySelector(".edit-line").textContent = "閉じる";
+    progress(result.counts);
+    chosen = row; remember(row);
+  }
+  function readScene(file, scene, source) {
+    const back = source.finding ? {filters:current, at:identity(source)} : undefined;
+    return request({file, rule:"read", size:20, scene:"="+scene, back, queue:source.queue});
+  }
+  function reopened(item) {
+    return request({rule:"ledger",query:item.id,theme:item.theme,size:20});
+  }
+  function ledgerList(reset) {
+    const config=read();
+    if (reset) Object.assign(config,{file:"",query:"",speaker:"",scene:"",theme:"",ledgerState:""});
+    return request(config);
+  }
+
   function openRow(row) {
+    if (row.editable === false) {
+      closeEdit(); chosen = row; remember(row);
+      card(row.index).scrollIntoView({block:"start"});
+      toast("次の指摘は閲覧専用です");
+      return;
+    }
     const box = card(row.index);
     closeEdit();
     cards.querySelector(".located")?.classList.remove("located");
@@ -352,7 +411,7 @@ const review = (() => {
     box.querySelector(".edit-line").textContent = "閉じる";
     box.append(edit);
     renderEdit(); remember(row);
-    box.scrollIntoView({block:"start"});
+    (row.finding ? edit : box).scrollIntoView({block:"start"});
   }
 
   async function saved(row, result) {
@@ -360,7 +419,8 @@ const review = (() => {
     if (!active) return true;
     let updated;
     try {
-      updated = await endpoint("page", {token:page.token, page:page.page});
+      const send = row.finding ? ledgerView.call : endpoint;
+      updated = await send("page", {token:page.token, page:page.page});
     } catch (e) {
       error("台本は保存済みです。一覧を更新できません。 " + e.message);
       return false;
@@ -368,12 +428,18 @@ const review = (() => {
     for (const [i, value] of updated.rows.entries()) {
       Object.assign(lines[i], value);
       const box = card(value.index);
+      if (row.finding) {
+        box.querySelector(".ledger-entry").replaceWith(ledgerView.renderCard(lines[i], ledgerOpen));
+        if (i === sel && value.editable) box.querySelector(".edit-line").textContent = "閉じる";
+        continue;
+      }
       writeText(box.querySelector(".r-text"),value.text);
       box.querySelectorAll(".expanded").forEach(n=>n.remove());
       box.querySelector(".more-context").textContent = "前後";
       labelState(value);
     }
     progress(updated.counts);
+    if (row.editable === false) closeEdit();
     if (result.warning) {
       error("台本は保存済みです。判断の記録に失敗しました。 " + result.warning);
       return false;
@@ -382,7 +448,8 @@ const review = (() => {
   }
   function next(row) {
     if (row.index + 1 >= page.total) return toast("最後の候補です");
-    if (lines[sel+1]) openRow(lines[sel+1]);
+    const following = lines.find(r => r.index === row.index + 1);
+    if (following) openRow(following);
     else return request(current,null,page.page+1,true);
   }
 
@@ -504,6 +571,7 @@ const review = (() => {
   return {
     get active() { return active; },
     ready, reload, saved, next, showChecks, beforeSave, draft:draftChange,
+    ledgerList, ledgerUpdate, ledgerTarget:position, readScene, reopened,
     target: row => active ? position(row) : undefined
   };
 })();
