@@ -16,6 +16,11 @@ def identity(*fields):
     return data.version(json.dumps(fields, ensure_ascii=False, separators=(",", ":")).encode())
 
 
+def scene_matches(query, scene, display):
+    """「=場面ID」は通読で同名の接頭辞を持つ別場面を含めない。"""
+    return scene == query[1:] if query.startswith("=") else query in display
+
+
 class Book:
     """場面・分岐・実行時の差し込み境界を越えず、絞り込む前の文脈を保つ。"""
 
@@ -178,7 +183,7 @@ class Review:
                 speakers.add(row["speaker"] or "地の文")
                 if query and not any(query in row[k] for k in ("text", "speaker", "did")):
                     continue
-                if scene and scene not in row["did"]:
+                if not scene_matches(scene, row["scene"], row["did"]):
                     continue
                 if speaker and speaker != (row["speaker"] or "地の文"):
                     continue
@@ -264,11 +269,17 @@ class Review:
         snap = self.session(request["token"])
         index = request["index"]
         name, path = snap.keys[index]
+        # 今の一覧で直した隣の行は、連続保存で要再確認に戻さない。
+        previous = self.books[name]
+        adjoining = [r["path"] for group in previous.context(path) for r in group
+                     if self.state(snap.theme, previous, r["path"]) == "修正済み"]
         book = self.book(name)
         if book.version != revision:
             raise data.Conflict("保存直後に台本が更新されました。再抽出してください")
         snap.versions[name] = revision
         self.record(snap.theme, book, path, "修正済み")
+        for adjacent in adjoining:
+            self.record(snap.theme, book, adjacent, "修正済み")
         snap.set_state(index, "修正済み")
         # 前後の確認記録は文脈が変わる。次ページを含め、件数にも反映する。
         for neighbor in (index - 1, index + 1):

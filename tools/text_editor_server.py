@@ -26,6 +26,7 @@ from pathlib import Path
 
 import text_editor_data as data
 from text_editor_review import Review
+from text_editor_ledger import Ledger
 from check_dialogue_references import ReferenceIndex
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -36,6 +37,8 @@ PROTECTED_BRANCHES = {"main", "master", "HEAD", "?"}
 
 # プレビュー専用。リポジトリ全体や任意パスは公開しない。
 PREVIEW_FILES = {
+    "/ledger.js": "tools/browser/text_editor_ledger.js",
+    "/ledger.css": "tools/browser/text_editor_ledger.css",
     "/review.js": "tools/browser/text_editor_review.js",
     "/review.css": "tools/browser/text_editor_review.css",
     "/preview.html": "tools/browser/text_editor_preview.html",
@@ -139,6 +142,13 @@ class Workspace:
         self.references = ReferenceIndex(ROOT)
         self.reset()
         self.review = Review(ROOT, DIALOGUE_DIR, self.start["branch"])
+        self._ledger = None
+
+    @property
+    def ledger(self):
+        if self._ledger is None:
+            self._ledger = Ledger(self.review)
+        return self._ledger
 
     def reset(self):
         self.start = git_status()
@@ -154,7 +164,8 @@ class Workspace:
             raise ValueError("元の台詞とファイルの版が必要です")
         review = body.get("review")
         if review is not None:
-            self.review.validate_save(review, name, path)
+            handler = self.ledger if review.get("ledger") is True else self.review
+            handler.validate_save(review, name, path)
         first = name not in self.versions
         if first:
             state = git_status()
@@ -178,7 +189,7 @@ class Workspace:
         result = {"ok": True, "version": revision, "count": len(self.changes)}
         if review is not None and raw != updated:
             try:
-                self.review.saved(review, revision)
+                handler.saved(review, revision)
             except (ValueError, OSError, data.Conflict) as exc:
                 # 台本の置換は既に完了済み。記録だけに失敗したことを明示する。
                 result["warning"] = str(exc)
@@ -272,9 +283,11 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
-    def _read_json(self):
+    def _read_json(self, ledger_import=False):
         n = int(self.headers.get("Content-Length", 0))
-        if n < 0 or n > 8 * 1024 * 1024:
+        # 指摘JSONは重複キーの検出用に文字列のまま受け取る。外側の引用符のエスケープ分を許容。
+        limit = 16 * 1024 * 1024 + 64 if ledger_import else 8 * 1024 * 1024
+        if n < 0 or n > limit:
             raise ValueError("入力は8MBまでです")
         return json.loads(self.rfile.read(n)) if n else {}
 
@@ -320,7 +333,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get_content_type() != "application/json":
             return self._send({"error": "JSONで送ってください"}, code=415)
         try:
-            body = self._read_json()
+            body = self._read_json(u.path == "/api/ledger/preview")
             if not isinstance(body, dict):
                 raise ValueError("入力形式を確認してください")
             work = self.server.workspace
@@ -337,6 +350,10 @@ class Handler(BaseHTTPRequestHandler):
                     if state["snapshot"] != work.status()["snapshot"]:
                         raise data.Conflict("確認中に保存内容が変わりました。開き直してください")
                 return self._send(dict(state, report=report))
+            if u.path.startswith("/api/ledger/"):
+                with work.lock:
+                    result = work.ledger.api(u.path[len("/api/ledger/"):], body)
+                return self._send(result)
             if u.path.startswith("/api/review/"):
                 review = work.review
                 with work.lock:

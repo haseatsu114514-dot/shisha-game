@@ -1,0 +1,50 @@
+/* 旧選別の指摘、判断理由、台本への保存を別々に示す。 */
+#ledger-tools { display:grid; gap:8px; grid-column:1/-1; min-width:0; }
+#review-form #ledger-tools button { font-size:13px; padding:8px; }
+.ledger-actions { display:grid; gap:5px; grid-template-columns:1fr 1fr; }
+.ledger-entry { line-height:1.65; color:var(--paper); overflow-wrap:anywhere; }
+.ledger-entry .new { color:var(--blue); font-size:12px; }
+.ledger-entry .note { margin:4px 0; }
+.ledger-entry .controls { margin:10px 0 0; }
+.ledger-line { display:grid; grid-template-columns:36px minmax(0,1fr); margin:6px 0; gap:6px; font-size:15px; white-space:pre-wrap; }
+.ledger-line small { color:var(--dim); font-size:12px; padding-top:4px; }
+.ledger-line.ledger-copy,#ledger-body .ledger-copy { color:var(--paper); font-weight:500; font-size:17px; }
+.ledger-line.suggestion { color:var(--accent); }
+.ledger-line.latest { color:var(--ok); }
+.ledger-source { background:var(--bg); color:var(--dim); padding:6px 12px; margin:10px 0; border-radius:6px; }
+.ledger-source .ledger-line:not(.ledger-copy) { font-size:13px; }
+.ledger-entry details { color:var(--dim); font-size:13px; margin-top:8px; }
+.ledger-entry summary,#ledger-dialog summary { color:var(--blue); cursor:pointer; }
+.ledger-entry .note,#ledger-dialog .note { white-space:pre-wrap; }
+#ledger-dialog { background:var(--panel); color:var(--paper); padding:20px; width:min(650px,94vw);
+  max-width:94vw; max-height:90dvh; font-size:14px; line-height:1.65; border-radius:12px;
+  border:1px solid var(--border); overflow-wrap:anywhere; color-scheme:dark; }
+#ledger-dialog::backdrop { background:#030208cb; }
+#ledger-heading { color:var(--accent); margin:0 0 12px; font-size:18px; }
+#ledger-close { float:right; }
+#ledger-dialog label { display:block; color:var(--dim); font-size:13px; margin-block:8px; }
+#ledger-dialog label :is(input[type=text],select,textarea) { display:block; margin-top:4px; width:100%; font-size:15px; line-height:1.6; }
+#ledger-dialog textarea { font-family:inherit; font-size:15px; min-height:86px; }
+#ledger-dialog p { white-space:pre-wrap; }
+#ledger-dialog ul { padding-left:22px; }
+#ledger-dialog code { color:var(--dim); font-size:12px; }
+.ledger-totals { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; }
+.ledger-totals div { background:var(--soft); border:1px solid var(--line); padding:10px; border-radius:6px; font-size:13px; }
+.ledger-totals b { color:var(--accent); font-size:20px; display:block; }
+.cover-row { padding:10px 0; border-top:1px solid var(--line); }
+@media(max-width:780px) {
+  #ledger-dialog { padding:12px; }
+  #ledger-tools { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #ledger-tools .note,#ledger-tools label,.ledger-actions { grid-column:1/-1; }
+  .ledger-line { grid-template-columns:30px minmax(0,1fr); gap:3px; font-size:14px; }
+  .ledger-line.ledger-copy { font-size:16px; }
+  .ledger-source { padding:4px 7px; }
+  .ledger-entry button.act { padding:9px 7px; }
+  .ledger-totals { grid-template-columns:repeat(2,1fr); }
+}
+.scene-nav { margin:4px 0 14px; padding:9px 12px; border:1px solid var(--line); border-radius:8px;
+  display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.scene-nav strong { color:var(--paper); }
+#ledger-dialog .cover-row button { margin-top:6px; }
+#ledger-dialog .ledger-source { color:var(--dim); }
+#ledger-dialog .ledger-source b { color:var(--blue); }
