@@ -388,8 +388,8 @@ html, body { overscroll-behavior: none; }
   right: -9%;
   opacity: .46;
 }
-/* ドット版の立ち絵だけを対象にし、ゲストと読み込み失敗時の紹介絵には適用しない。 */
-img[src*="/versus/dot/"], .vs-foe-face i { image-rendering: pixelated; }
+/* 選手とゲストのドット立ち絵だけ。読み込み失敗時に戻す元絵には適用しない。 */
+img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-face i { image-rendering: pixelated; }
 /* 立ち絵の顔の中心と高さ。原画の横幅を100とし、faceFrames.new の目の位置から各表情を調整。 */
 [data-boss="hajime"] { --x: 55.1; --y: 17.8; --h: 23.5; }
 [data-boss="naru"] { --x: 48.9; --y: 16.5; --h: 22.3; }
