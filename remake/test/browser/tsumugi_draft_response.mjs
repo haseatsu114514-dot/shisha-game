@@ -10,12 +10,12 @@ const WIP = "ch1_tsumugi_work_in_progress", ART = "ch1_tsumugi_sketch";
 const KEYS = ["_tsumugi_contest_draft_window", "_tsumugi_contest_draft_hands"];
 // TSG36（2026-12-19）: 公募は授業の課題「光」になり、出す絵は灯りを落とした夜のtonari。DAY3は何十枚の束（TSG53）。
 const RESPONSES = [
-  "……はい、夜なので",
-  "……はい。炭は、描いてないですけど",
+  "……はい 夜なので",
+  "……はい 炭は 描いてないですけど",
 ];
 // DAY3の選択肢。baseline は v2（店内の下描き）当時の台本、current は TSG53 の何十枚の束。
-const DRAFT_LABELS = { baseline: ["窓辺の煙と猫", "カウンターの手元"], current: ["白く抜けた、窓の灯り", "隅に小さくある、手元"] };
-const NEUTRAL = "つむぎの指が、暗い窓のそばで止まった。";
+const DRAFT_LABELS = { baseline: ["窓辺の煙と猫", "カウンターの手元"], current: ["白く抜けた 窓の灯り", "隅に小さくある 手元"] };
+const NEUTRAL = "つむぎの指が 暗い窓のそばで止まった";
 const artifacts = process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser";
 
 async function prepare(page) {
@@ -50,7 +50,7 @@ async function prepare(page) {
 function assertResponse(lines, answer) {
   assert.equal(lines.includes(NEUTRAL), answer === null);
   RESPONSES.forEach((text, i) => assert.equal(lines.includes(text), answer === i));
-  assert.equal(lines.filter(text => text === "「提出完了」。短い文字を、二人で確かめた。").length, 1);
+  assert.equal(lines.filter(text => text === "「提出完了」 短い文字を 二人で確かめた").length, 1);
 }
 
 function stateDifferences(expected, actual, path = "") {

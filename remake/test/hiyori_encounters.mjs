@@ -238,7 +238,7 @@ await sourceStageSuite("hiyori-encounters", async (check) => {
       await page.evaluate(() => {
         H.core.state.met.hiyori = true; H.vn.vnTest.turbo = false;
         H.visual = H.vn.play({ metadata: { bg: "res://assets/backgrounds/bg_tonari_inside.png" }, lines: [
-          { speaker: "hiyori", face: "normal", text: "ここ、落ち着くね……" },
+          { speaker: "hiyori", face: "normal", text: "ここ 落ち着くね……" },
           { speaker: "hiyori", face: "sad", text: "今日は、少しだけ……" },
           { speaker: "hiyori", face: "smile", text: "ありがとう……" },
           { speaker: "hiyori", face: "surprise", text: "はじめくん……？" },

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { sourceStageSuite } from "./support.mjs";
 
-const CELEBRATION = "祝いに、自分用の一台を作って吸った";
+const CELEBRATION = "祝いに 自分用の一台を作って吸った";
 
 async function setup(page) {
   await page.evaluate(async () => {
@@ -72,7 +72,7 @@ await sourceStageSuite("ch1-story-feedback", async check => {
     assert(result.fresh.some(text => text.includes("画面の亀裂")));
     assert(!result.known.some(text => text.includes("画面の亀裂")));
     assert(result.known.some(text => text.includes("持っていてほしくて")));
-    assert(result.known.some(text => text.includes("タブレットは、まだ使います")));
+    assert(result.known.some(text => text.includes("タブレットは まだ使います")));
     assert(result.known.length <= result.fresh.length - 10);
     assert.equal(result.memories.filter(id => id === "tsumugi_change").length, 1);
   });
@@ -124,7 +124,7 @@ await sourceStageSuite("ch1-story-feedback", async check => {
     assert(!r.report.some(t => t.includes(ECHO)) && !r.report.some(t => t.includes(SAW)));
     assert(!r.none.some(t => t.includes(ECHO)) && !r.none.some(t => t.includes(SAW)));
     // 現行の祝いの流れは、才能ルートでも保たれる
-    assert(r.talent.some(t => t.includes(CELEBRATION)) && r.talent.some(t => t.includes("鞄の留め具が、かちりと鳴った")));
+    assert(r.talent.some(t => t.includes(CELEBRATION)) && r.talent.some(t => t.includes("鞄の留め具が かちりと鳴った")));
     assert(r.none.some(t => t.includes(CELEBRATION)));
   });
   await check("celebration-preserves-interview-and-tsumugi-action", async page => {
@@ -139,7 +139,7 @@ await sourceStageSuite("ch1-story-feedback", async check => {
     assert(r.flags.interview_honest);
     assert(r.lines.some(t => t.includes(CELEBRATION)));
     assert(r.lines.some(t => t.includes("そこまで見ていなかった")));
-    assert(r.lines.some(t => t.includes("鞄の留め具が、かちりと鳴った")));
+    assert(r.lines.some(t => t.includes("鞄の留め具が かちりと鳴った")));
     assert(!r.lines.some(t => t.includes("浮かれて見えました")));
     assert(!r.lines.some(t => t.includes("忘れちゃいけない") || t.includes("意味をまだ半分も")));
   });

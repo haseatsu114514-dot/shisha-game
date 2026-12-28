@@ -68,7 +68,7 @@ await suite("visit-chains", async check => {
       "1・2段目の答えが3段目に返る");
     assert.deepEqual(result.records.tofu, { done: 3, day: 32, picks: { ch3_chain_tofu_1: "wait", ch3_chain_tofu_2: "watch" } });
     assert(result.memories.includes("tofu_regular_throat"), "交流の記憶が残る");
-    assert(result.reflection.some(t => t.includes("喉が、静かだ")), "前夜の振り返りに出る");
+    assert(result.reflection.some(t => t.includes("喉が 静かだ")), "前夜の振り返りに出る");
     assert(result.bowl2.texts.some(t => t.includes("黙っていられる一台")), "読んでいる段の答え（軽い締め）で後半が変わる");
     assert(result.bowl3.texts.some(t => t.includes("締めの一台にしました")), "宿の答えがカフェに返る");
     assert(result.bowl3.texts.some(t => t.includes("冷房の風")), "宿の試作の結果（rough）が返る");

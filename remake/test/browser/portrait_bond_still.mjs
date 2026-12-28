@@ -97,12 +97,12 @@ await sourceStageSuite("portrait-bond-still", async check => {
     return found;
   };
   const cases = [
-    { file: "hiyori", scene: "hiyori_bond_finale", cg: "cg_bond_hiyori", at: "休演の日。儚くする元気もない日に", until: "だから、そこで判定しないでってば" },
-    { file: "ch3_mashiro", scene: "ch3_mashiro_bond_finale", cg: "cg_bond_mashiro", at: "はじめくんの煙は、力を抜いた時が", until: "また違う一割を見つけてほしいの" },
-    { file: "ch4_desert", scene: "ch4_noor_bond_finale", cg: "cg_bond_noor", at: "毎回、思い出しますよ", until: "毎回、思い出しますよ" },
+    { file: "hiyori", scene: "hiyori_bond_finale", cg: "cg_bond_hiyori", at: "休演の日 儚くする元気もない日に", until: "だから そこで判定しないでってば" },
+    { file: "ch3_mashiro", scene: "ch3_mashiro_bond_finale", cg: "cg_bond_mashiro", at: "はじめくんの煙は 力を抜いた時が", until: "また違う一割を見つけてほしいの" },
+    { file: "ch4_desert", scene: "ch4_noor_bond_finale", cg: "cg_bond_noor", at: "毎回 思い出しますよ", until: "毎回 思い出しますよ" },
     // #4622（2026-12-11 オーナー「今の絵をそのままつなぐ」）: 残りのアダム・太陽。アダムは濃い／軽いの分岐が戻った後の行から
-    { file: "ch1_bonds", scene: "ch1_adam_bond_finale", cg: "cg_bond_adam", at: "俺は奥から、お前は隣から", until: "礼には及ばぬ。……ただし、十二頁は" },
-    { file: "taiyo_bond", scene: "ch5_taiyo_bond_finale", cg: "cg_bond_taiyo", at: "はい。椅子は、ちゃんと回しておきます", until: "回廊の奥から、ばらばらの手拍子が返ってきた" },
+    { file: "ch1_bonds", scene: "ch1_adam_bond_finale", cg: "cg_bond_adam", at: "俺は奥から お前は隣から", until: "礼には及ばぬ ……ただし 十二頁は" },
+    { file: "taiyo_bond", scene: "ch5_taiyo_bond_finale", cg: "cg_bond_taiyo", at: "はい 椅子は ちゃんと回しておきます", until: "回廊の奥から ばらばらの手拍子が返ってきた" },
   ];
   for (const { file, scene, cg, at, until } of cases) {
     const data = findScene(read(`../../../data/dialogue/${file}.json`), scene);

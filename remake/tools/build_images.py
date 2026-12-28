@@ -4,7 +4,7 @@
          python3 remake/tools/build_images.py    （WebP だけ作り直すとき）
 - 対象: remake/data/manifest.json に載っている 背景・CG・立ち絵・作業台素材 ＋ タイトル絵・ロゴ
 - 1枚ずつ「可逆（ドット絵の輪郭がにじまない）」と「非可逆 q90」を作り、小さいほうを採る
-- 会話の立ち絵は「可逆」と「非可逆 q92＋劣化なしの透明」の小さいほう（2026-11-13・LD03）
+- 会話の立ち絵は「可逆」と「非可逆 q92＋劣化なしの透明」の小さいほう。細線がにじむ新版の一部は可逆または q99。
 - 作業台素材は長辺 1280px まで縮める（画面上の最大表示より大きい分は通信の無駄）
 - 変換済みで元より新しいファイルは作り直さない。作った一覧は manifest.json の "webp" に書く
   （ゲームは一覧にある画像だけ WebP を使い、無いものは assets/ の PNG を読む）
@@ -52,6 +52,20 @@ def targets(m):
 
 
 PORTRAIT_QUALITY = 92
+# #6365 元PNGからの作り直しと、公開時の Blender 出力の変換で同じ設定を使う。
+# 金色のマイクや猫のひげ、水着の細い縁は品質を上げても色がにじむので可逆にする。
+LOSSLESS_PORTRAITS = (
+    "sprites/character_variants/new/pakki/",
+    "sprites/character_variants/new/tetsuko/",
+    "sprites/character_variants/new/rio/chr_rio_swim_",
+)
+DETAILED_PORTRAITS = (
+    "sprites/character_variants/new/hajime/",
+    "sprites/character_variants/new/tsumugi/chr_tsumugi_swim_",
+    *(f"sprites/character_variants/new/tsumugi/chr_tsumugi_{face}." for face in (
+        "baito_mouthsmile", "bottom", "bow", "dark", "fake_smile", "mouthsmile", "vacant", "vacant_smile",
+    )),
+)
 
 
 def is_portrait(rel: str) -> bool:
@@ -67,17 +81,18 @@ def encode(src: Path, rel: str) -> bytes:
         if rel.startswith(prefix) and max(im.size) > edge:
             k = edge / max(im.size)
             im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
-    # 会話の立ち絵（旧画風・新画風）は、品質92の非可逆＋劣化なしの透明（輪郭の抜けはそのまま）。
+    # 会話の立ち絵（旧画風・新画風）は、原則として品質92の非可逆＋劣化なしの透明（輪郭の抜けはそのまま）。
     # 劣化なしの約3割の大きさで、スマホの回線でも表情の差し替えが間に合う（2026-11-13 オーナー「品質92に落とすの試してみたい」・LD03）。
     # 元の PNG（assets/）は劣化なしのまま残すので、戻すときはここを外して作り直せばよい。
     if is_portrait(rel):
-        best = None
-        for opts in ({"lossless": True, "method": 6, "exact": True}, {"quality": PORTRAIT_QUALITY, "alpha_quality": 100, "method": 6}):
-            b = io.BytesIO()
-            im.save(b, "WEBP", **opts)
-            if best is None or len(b.getvalue()) < len(best):
-                best = b.getvalue()
-        return best
+        lossless = io.BytesIO()
+        im.save(lossless, "WEBP", lossless=True, method=6, exact=True)
+        if rel.startswith(LOSSLESS_PORTRAITS):
+            return lossless.getvalue()
+        quality = 99 if rel.startswith(DETAILED_PORTRAITS) else PORTRAIT_QUALITY
+        lossy = io.BytesIO()
+        im.save(lossy, "WEBP", quality=quality, alpha_quality=100, method=6)
+        return min(lossless.getvalue(), lossy.getvalue(), key=len)
     # 比較用の画風（nanami）・チェキの手書き文字・斧投げの絵は、再ビルド時も可逆で保つ。
     if (rel.startswith("sprites/character_variants/")
             or rel == "cgs/cg_minto_first_cheki.png"

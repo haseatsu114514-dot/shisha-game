@@ -75,14 +75,14 @@ await sourceStageSuite("tsumugi-sketch-timing", async check => {
       if (!await page.evaluate(() => T.still)) {
         // 一枚絵がない間は、描く演出も一枚絵もなく、提出まで一度で読む（途中で読み込む隙もない）。
         assert.deepEqual([result.cgs.length, result.starts.length, result.submitted], [0, 0, true]);
-        assert.equal(result.lines.filter(t => t === "「提出完了」。短い文字を、二人で確かめた。").length, 1);
+        assert.equal(result.lines.filter(t => t === "「提出完了」 短い文字を 二人で確かめた").length, 1);
         return;
       }
       assert.equal(result.submitted, mode !== "load");
       assert.equal(result.cgs.length, mode === "load" ? 0 : 1);
       assert.equal(result.starts.length, mode === "reduced" ? 0 : 1);
-      if (result.starts.length) assert(result.starts[0].includes("……できました。出す、絵"));
-      if (mode !== "load") assert.equal(result.lines.filter(t => t === "「提出完了」。短い文字を、二人で確かめた。").length, 1);
+      if (result.starts.length) assert(result.starts[0].includes("……できました 出す 絵"));
+      if (mode !== "load") assert.equal(result.lines.filter(t => t === "「提出完了」 短い文字を 二人で確かめた").length, 1);
     }, { reducedMotion: mode === "reduced" ? "reduce" : "no-preference" });
   }
 });

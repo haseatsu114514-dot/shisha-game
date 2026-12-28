@@ -150,7 +150,7 @@ await sourceStageSuite("ch5-catering", async check => {
     await (entry.slot === 0 ? mapReady(page, { day: 52, slot: 1 }) : mapReady(page, { day: 53, slot: 0 }));
     state = await get(page);
     const text = await logText(page);
-    assert.match(text, /道具を返しに、tonariへ寄った/, "back at tonari with Sumi after the job");
+    assert.match(text, /道具を返しに tonariへ寄った/, "back at tonari with Sumi after the job");
     assert.equal(state.kujiTickets, fit === "best" ? 10 : 5, `${fit} → tickets`);
     assert.equal(state.money, before.money + entry.payout, "the contract take-home pay is credited once");
     assert.equal(offerOf(state), null, "the request is done");
@@ -341,7 +341,7 @@ await sourceStageSuite("ch5-catering", async check => {
     await (entry.slot === 0 ? mapReady(page, { day: 52, slot: 1 }) : mapReady(page, { day: 53, slot: 0 }));
     const after = await get(page), text = await logText(page);
     assert.match(text, /予約ありがとうございます/);
-    assert.doesNotMatch(text, /道具を返しに、tonariへ寄った/, "リピートでは固有の帰還会話を繰り返さない");
+    assert.doesNotMatch(text, /道具を返しに tonariへ寄った/, "リピートでは固有の帰還会話を繰り返さない");
     assert.equal(after.money, before.money + entry.payout);
     assert.equal(after.flags._ch5_catering.last.repeat, true);
     await reopen(page);

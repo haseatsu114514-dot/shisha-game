@@ -5,287 +5,287 @@
       "dialogue_id": "ch4_souq_talk_b",
       "comment": "スーク再訪（ch4_dubai_souq_revisit の後の想定）。茶の屋台の甘い紅茶。屋台の人は shop_clerk（店員）の単発話者。砂糖を半分にできるか訊いて断られる（朝に鍋でまとめて煮る屋台の都合。甘さと量の教訓は言わせず、三口で空になるグラスで止める。2026-11-11 STK21）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "スークの奥、茶の屋台の前で足が止まった。小さなグラスが、盆に並んでいる。" },
-        { "speaker": "shop_clerk", "face": "", "text": "暑い日は、甘いのを少し。どうぞ" },
-        { "speaker": "", "face": "", "text": "熱い紅茶に、砂糖がたっぷり溶けていた。グラスは、三口で空になる大きさだ。" },
-        { "speaker": "hajime", "face": "surprise", "text": "甘っ……あの、砂糖を半分にって、できますか" },
-        { "speaker": "shop_clerk", "face": "", "text": "朝、鍋でまとめて煮るんです。うちは、この甘さだけで" },
-        { "speaker": "", "face": "", "text": "屋台の人はそれだけ言うと、もう隣の客のグラスを満たしていた。" },
-        { "speaker": "", "face": "", "text": "残りを飲む。三口目で、グラスはちょうど空になった。" }
+        { "speaker": "", "face": "", "text": "スークの奥 茶の屋台の前で足が止まった 小さなグラスが 盆に並んでいる" },
+        { "speaker": "shop_clerk", "face": "", "text": "暑い日は 甘いのを少し どうぞ" },
+        { "speaker": "", "face": "", "text": "熱い紅茶に 砂糖がたっぷり溶けていた グラスは 三口で空になる大きさだ" },
+        { "speaker": "hajime", "face": "surprise", "text": "甘っ……あの 砂糖を半分にって できますか" },
+        { "speaker": "shop_clerk", "face": "", "text": "朝 鍋でまとめて煮るんです うちは この甘さだけで" },
+        { "speaker": "", "face": "", "text": "屋台の人はそれだけ言うと もう隣の客のグラスを満たしていた" },
+        { "speaker": "", "face": "", "text": "残りを飲む 三口目で グラスはちょうど空になった" }
       ]
     },
     {
       "dialogue_id": "ch4_souq_talk_c",
       "comment": "スーク再訪。スパイス屋の乾燥レモン。割り方で香りの出る速さが変わる話を、葉のほぐし方に重ねる。",
       "lines": [
-        { "speaker": "", "face": "", "text": "スパイス屋の籠に、黒く乾いた丸い実が積まれていた。" },
-        { "speaker": "spice_merchant", "face": "", "text": "乾かしたレモンだよ。煮込みに入れる" },
-        { "speaker": "", "face": "", "text": "一つ割ってもらうと、酸っぱさの奥から、焦がしたような香りが立った。" },
-        { "speaker": "spice_merchant", "face": "", "text": "丸ごとだと、ゆっくり出る。割ると、すぐ出る。どっちも同じ実だよ" },
-        { "speaker": "hajime", "face": "normal", "text": "（ほぐし方一つで、香りの出る速さが変わる。葉と同じだ）" },
-        { "speaker": "", "face": "", "text": "割った半分を、紙に包んで渡された。もう半分に目をやると、店主がさっと握った。" },
-        { "speaker": "spice_merchant", "face": "", "text": "そっちは、うちの晩飯だよ" },
-        { "speaker": "", "face": "", "text": "もらった半分は、ポケットの中でしばらく香っていた。" }
+        { "speaker": "", "face": "", "text": "スパイス屋の籠に 黒く乾いた丸い実が積まれていた" },
+        { "speaker": "spice_merchant", "face": "", "text": "乾かしたレモンだよ 煮込みに入れる" },
+        { "speaker": "", "face": "", "text": "一つ割ってもらうと 酸っぱさの奥から 焦がしたような香りが立った" },
+        { "speaker": "spice_merchant", "face": "", "text": "丸ごとだと ゆっくり出る 割ると すぐ出る どっちも同じ実だよ" },
+        { "speaker": "hajime", "face": "normal", "text": "（ほぐし方一つで 香りの出る速さが変わる 葉と同じだ）" },
+        { "speaker": "", "face": "", "text": "割った半分を 紙に包んで渡された もう半分に目をやると 店主がさっと握った" },
+        { "speaker": "spice_merchant", "face": "", "text": "そっちは うちの晩飯だよ" },
+        { "speaker": "", "face": "", "text": "もらった半分は ポケットの中でしばらく香っていた" }
       ]
     },
     {
       "dialogue_id": "ch4_souq_talk_d",
       "comment": "スーク再訪。日が傾いてからの人の流れ。座れる場所の前で人が止まる。祈りの呼びかけは説明せず、聞こえたことだけ書く。",
       "lines": [
-        { "speaker": "", "face": "", "text": "日が傾いてから、スークへ来た。昼に閉まっていた店が、シャッターを上げはじめている。" },
-        { "speaker": "", "face": "", "text": "暑さが引くのを待っていたように、通りが人で埋まっていく。" },
-        { "speaker": "hajime", "face": "surprise", "text": "（昼の倍はいる。……みんな、この時間を待ってたのか）" },
-        { "speaker": "", "face": "", "text": "遠くから、祈りの呼びかけが聞こえてきた。通りの声が、少しだけ低くなる。" },
-        { "speaker": "", "face": "", "text": "人の流れは、角の茶の屋台で必ずゆるむ。店の前に、古い長椅子が一つ置いてあった。" },
-        { "speaker": "", "face": "", "text": "空いた端に腰を下ろすと、隣の男が何も言わずに少し詰めてくれた。" }
+        { "speaker": "", "face": "", "text": "日が傾いてから スークへ来た 昼に閉まっていた店が シャッターを上げはじめている" },
+        { "speaker": "", "face": "", "text": "暑さが引くのを待っていたように 通りが人で埋まっていく" },
+        { "speaker": "hajime", "face": "surprise", "text": "（昼の倍はいる ……みんな この時間を待ってたのか）" },
+        { "speaker": "", "face": "", "text": "遠くから 祈りの呼びかけが聞こえてきた 通りの声が 少しだけ低くなる" },
+        { "speaker": "", "face": "", "text": "人の流れは 角の茶の屋台で必ずゆるむ 店の前に 古い長椅子が一つ置いてあった" },
+        { "speaker": "", "face": "", "text": "空いた端に腰を下ろすと 隣の男が何も言わずに少し詰めてくれた" }
       ]
     },
     {
       "dialogue_id": "ch4_souq_talk_e",
       "comment": "スーク再訪（#3097）。スパイス屋の乳香の香炉。炭で樹脂を溶かして香りを立てる話を、熱の加減に重ねる。",
       "lines": [
-        { "speaker": "", "face": "", "text": "スパイス屋の店先で、小さな素焼きの香炉から細い煙が上がっていた。" },
-        { "speaker": "spice_merchant", "face": "", "text": "乳香だよ。木の樹脂。炭の上で溶かすと、香りになる" },
-        { "speaker": "", "face": "", "text": "香炉の中には小さな炭。その上で黄色い粒が溶けて、甘く乾いた香りが立った。" },
-        { "speaker": "hajime", "face": "normal", "text": "炭で香りを立てるの、シーシャと同じですね" },
-        { "speaker": "spice_merchant", "face": "", "text": "炭が強いと、焦げて煙たいだけ。弱いと、溶けない。……あんたの仕事も、そうかい" },
-        { "speaker": "hajime", "face": "normal", "text": "（ほとんど同じだ。……熱の加減は、どこの国でも難しいんだな）" },
-        { "speaker": "", "face": "", "text": "香炉の煙は、店の奥まで細く流れていった。服に、しばらく香りが残った。" }
+        { "speaker": "", "face": "", "text": "スパイス屋の店先で 小さな素焼きの香炉から細い煙が上がっていた" },
+        { "speaker": "spice_merchant", "face": "", "text": "乳香だよ 木の樹脂 炭の上で溶かすと 香りになる" },
+        { "speaker": "", "face": "", "text": "香炉の中には小さな炭 その上で黄色い粒が溶けて 甘く乾いた香りが立った" },
+        { "speaker": "hajime", "face": "normal", "text": "炭で香りを立てるの シーシャと同じですね" },
+        { "speaker": "spice_merchant", "face": "", "text": "炭が強いと 焦げて煙たいだけ 弱いと 溶けない ……あんたの仕事も そうかい" },
+        { "speaker": "hajime", "face": "normal", "text": "（ほとんど同じだ ……熱の加減は どこの国でも難しいんだな）" },
+        { "speaker": "", "face": "", "text": "香炉の煙は 店の奥まで細く流れていった 服に しばらく香りが残った" }
       ]
     },
     {
       "dialogue_id": "ch4_souq_talk_f",
       "comment": "スーク再訪（#3097）。サフランの量り売り。少ない量から、待って色と香りを引き出す。",
       "lines": [
-        { "speaker": "", "face": "", "text": "スパイス屋の奥のガラスケースに、赤い糸のようなものが入った小瓶があった。" },
-        { "speaker": "spice_merchant", "face": "", "text": "サフラン。一グラムで、この通りの昼ごはん何回分かになる" },
+        { "speaker": "", "face": "", "text": "スパイス屋の奥のガラスケースに 赤い糸のようなものが入った小瓶があった" },
+        { "speaker": "spice_merchant", "face": "", "text": "サフラン 一グラムで この通りの昼ごはん何回分かになる" },
         { "speaker": "hajime", "face": "surprise", "text": "（高い……！）" },
-        { "speaker": "spice_merchant", "face": "", "text": "でも、使うのは数本だけ。お湯に浸けて待つと、色と香りが全部出る" },
-        { "speaker": "", "face": "", "text": "店主がグラスの湯に数本落とすと、金色がゆっくり広がっていった。" },
-        { "speaker": "hajime", "face": "normal", "text": "（量を増やすんじゃなくて、待って引き出す……）" },
-        { "speaker": "hajime", "face": "normal", "text": "（高い葉ほど、少しずつ丁寧に、か。帰ったら、詰める量も見直そう）" }
+        { "speaker": "spice_merchant", "face": "", "text": "でも 使うのは数本だけ お湯に浸けて待つと 色と香りが全部出る" },
+        { "speaker": "", "face": "", "text": "店主がグラスの湯に数本落とすと 金色がゆっくり広がっていった" },
+        { "speaker": "hajime", "face": "normal", "text": "（量を増やすんじゃなくて 待って引き出す……）" },
+        { "speaker": "hajime", "face": "normal", "text": "（高い葉ほど 少しずつ丁寧に か 帰ったら 詰める量も見直そう）" }
       ]
     },
     {
       "dialogue_id": "ch4_souq_talk_g",
       "comment": "スーク再訪（#3097）。路地で迷い、年配の店主にスパイスの匂いのほうへ歩けと教わる。",
       "lines": [
-        { "speaker": "", "face": "", "text": "スークの路地を何本か曲がったら、来た道が分からなくなった。" },
-        { "speaker": "", "face": "", "text": "どの角にも、同じような布と籠が並んでいる。" },
+        { "speaker": "", "face": "", "text": "スークの路地を何本か曲がったら 来た道が分からなくなった" },
+        { "speaker": "", "face": "", "text": "どの角にも 同じような布と籠が並んでいる" },
         { "speaker": "hajime", "face": "normal", "text": "（……完全に迷った）" },
-        { "speaker": "", "face": "", "text": "店先に座っていた年配の男が、こちらの顔を見て、通りの奥を指さした。" },
-        { "speaker": "old_man", "face": "", "text": "スパイスの匂いのほうへ歩け。そっちが大通りだ" },
-        { "speaker": "", "face": "", "text": "言われたとおり、鼻を頼りに歩く。香辛料の匂いが濃くなるにつれて、人の声も増えていった。" },
-        { "speaker": "hajime", "face": "normal", "text": "（匂いで道を覚えるのか。……地元の商店街なら、俺にもできるかもしれない）" },
-        { "speaker": "", "face": "", "text": "大通りに出て振り返ると、さっきの路地は、もうどれだったか分からなかった。" }
+        { "speaker": "", "face": "", "text": "店先に座っていた年配の男が こちらの顔を見て 通りの奥を指さした" },
+        { "speaker": "old_man", "face": "", "text": "スパイスの匂いのほうへ歩け そっちが大通りだ" },
+        { "speaker": "", "face": "", "text": "言われたとおり 鼻を頼りに歩く 香辛料の匂いが濃くなるにつれて 人の声も増えていった" },
+        { "speaker": "hajime", "face": "normal", "text": "（匂いで道を覚えるのか ……地元の商店街なら 俺にもできるかもしれない）" },
+        { "speaker": "", "face": "", "text": "大通りに出て振り返ると さっきの路地は もうどれだったか分からなかった" }
       ]
     },
     {
       "dialogue_id": "ch4_festa_talk_b",
       "comment": "FESTAの出張ブース再訪（ch4_festa の後）。踊り疲れた人の席と、頼まれる前に注ぐ水。店員は shop_clerk。",
       "lines": [
-        { "speaker": "", "face": "", "text": "FESTAのブースを、もう一度のぞいた。前の方では、今日も手拍子が続いている。" },
-        { "speaker": "", "face": "", "text": "裏手の通路に、舞台へ背を向けた椅子が並んでいた。座った客は、みんな目を閉じている。" },
-        { "speaker": "shop_clerk", "face": "", "text": "踊り疲れた人の席です。こっちは、音を少し落としてるんですよ" },
-        { "speaker": "", "face": "", "text": "店員は、空いたグラスに黙って水を足していった。頼んだ客は、一人もいない。" },
-        { "speaker": "hajime", "face": "normal", "text": "頼まれる前に、注ぐんですね" },
-        { "speaker": "shop_clerk", "face": "", "text": "頼む元気が残ってない人が、ここに座るので" },
-        { "speaker": "", "face": "", "text": "店員はこちらの手にも水のグラスを一つ持たせて、次の席へ回っていった。" }
+        { "speaker": "", "face": "", "text": "FESTAのブースを もう一度のぞいた 前の方では 今日も手拍子が続いている" },
+        { "speaker": "", "face": "", "text": "裏手の通路に 舞台へ背を向けた椅子が並んでいた 座った客は みんな目を閉じている" },
+        { "speaker": "shop_clerk", "face": "", "text": "踊り疲れた人の席です こっちは 音を少し落としてるんですよ" },
+        { "speaker": "", "face": "", "text": "店員は 空いたグラスに黙って水を足していった 頼んだ客は 一人もいない" },
+        { "speaker": "hajime", "face": "normal", "text": "頼まれる前に 注ぐんですね" },
+        { "speaker": "shop_clerk", "face": "", "text": "頼む元気が残ってない人が ここに座るので" },
+        { "speaker": "", "face": "", "text": "店員はこちらの手にも水のグラスを一つ持たせて 次の席へ回っていった" }
       ]
     },
     {
       "dialogue_id": "ch4_festa_talk_c",
       "comment": "FESTA再訪。炭を回す店員と、閉店後に最後まで残る太陽の話。太陽は舞台に遠く見えるだけで、はじめとは話さない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "店員が炭の籠を提げて、客席と裏を何度も往復していた。" },
-        { "speaker": "hajime", "face": "normal", "text": "炭、一人で回してるんですか" },
-        { "speaker": "shop_clerk", "face": "", "text": "三人で順番です。太陽さんは、前に出る係なんで" },
-        { "speaker": "", "face": "", "text": "籠の炭は、左右に分けて積まれていた。" },
-        { "speaker": "shop_clerk", "face": "", "text": "舞台の近くは煙の減りが早いので、先にそっち。奥は後です" },
-        { "speaker": "shop_clerk", "face": "", "text": "でも閉めたあと、最後まで残って床を拭くのは、あの人です" },
-        { "speaker": "", "face": "", "text": "舞台の方で、ひときわ大きな歓声が上がった。太陽の煙の輪が、天井の近くでほどけていく。" },
-        { "speaker": "", "face": "", "text": "店員は歓声の方を見もせずに、籠へ次の炭を足した。" }
+        { "speaker": "", "face": "", "text": "店員が炭の籠を提げて 客席と裏を何度も往復していた" },
+        { "speaker": "hajime", "face": "normal", "text": "炭 一人で回してるんですか" },
+        { "speaker": "shop_clerk", "face": "", "text": "三人で順番です 太陽さんは 前に出る係なんで" },
+        { "speaker": "", "face": "", "text": "籠の炭は 左右に分けて積まれていた" },
+        { "speaker": "shop_clerk", "face": "", "text": "舞台の近くは煙の減りが早いので 先にそっち 奥はその後です" },
+        { "speaker": "shop_clerk", "face": "", "text": "でも閉めたあと 最後まで残って床を拭くのは あの人です" },
+        { "speaker": "", "face": "", "text": "舞台の方で ひときわ大きな歓声が上がった 太陽の煙の輪が 天井の近くでほどけていく" },
+        { "speaker": "", "face": "", "text": "店員は歓声の方を見もせずに 籠へ次の炭を足した" }
       ]
     },
     {
       "dialogue_id": "ch4_festa_talk_d",
       "comment": "FESTA再訪。幕の陰で休む太陽を見かける。目が合っても身ぶりだけで、最後の台詞は客席への呼びかけ（はじめとの会話ではない）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "ブースの脇の幕の陰で、太陽が一人で腰を下ろしていた。" },
-        { "speaker": "", "face": "", "text": "汗を拭いて、水をゆっくり飲んでいる。舞台の上の顔とは、少し違って見えた。" },
-        { "speaker": "", "face": "", "text": "目が合うと、太陽は口の前に指を立てて、片目をつぶった。" },
-        { "speaker": "da_silva", "face": "excited", "text": "よし、休憩終わり！ 次の曲いくぞ！" },
-        { "speaker": "", "face": "", "text": "太陽が幕の外へ出ると、手拍子がいっせいに戻った。" },
-        { "speaker": "", "face": "", "text": "幕の陰には、半分残った水のボトルと、畳んだタオルが置いてあった。" }
+        { "speaker": "", "face": "", "text": "ブースの脇の幕の陰で 太陽が一人で腰を下ろしていた" },
+        { "speaker": "", "face": "", "text": "汗を拭いて 水をゆっくり飲んでいる 舞台の上の顔とは 少し違って見えた" },
+        { "speaker": "", "face": "", "text": "目が合うと 太陽は口の前に指を立てて 片目をつぶった" },
+        { "speaker": "da_silva", "face": "excited", "text": "よし 休憩終わり！ 次の曲いくぞ！" },
+        { "speaker": "", "face": "", "text": "太陽が幕の外へ出ると 手拍子がいっせいに戻った" },
+        { "speaker": "", "face": "", "text": "幕の陰には 半分残った水のボトルと 畳んだタオルが置いてあった" }
       ]
     },
     {
       "dialogue_id": "ch4_festa_talk_e",
       "comment": "FESTA再訪。太陽が客席へガンザ（ブラジルの振る楽器）を投げ入れる。太陽は客席全体への呼びかけと身ぶりだけで、はじめとは話さない（ファイル冒頭の決まり）。現地の客は身ぶり、店員は shop_clerk。審査員だと分かる言葉なし。時間帯に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "FESTAの前の方で、太陽が客席へ小さな筒を投げ入れていた。" },
-        { "speaker": "", "face": "", "text": "振ると、中で豆のような音がする。" },
-        { "speaker": "da_silva", "face": "excited", "text": "受け取ったやつ、振れー！ 手拍子の隣の音だ！" },
-        { "speaker": "", "face": "", "text": "一本が、こちらの膝に落ちてきた。拾い上げると、手の中で、しゃらっと鳴る。" },
-        { "speaker": "shop_clerk", "face": "", "text": "ガンザっていう楽器です。振るだけで、ちゃんと音になりますよ" },
-        { "speaker": "", "face": "", "text": "振ってみると、手拍子より半拍遅れた。" },
-        { "speaker": "", "face": "", "text": "隣の客が笑って、こちらの拍に寄せてくれる。言葉は分からないが、親指が立っていた。" },
-        { "speaker": "hajime", "face": "normal", "text": "……すみません、ずれてます" },
-        { "speaker": "", "face": "", "text": "舞台の上で、太陽が両手を大きく振った。ずれた拍の方へ、手拍子ごと寄せていく。" },
-        { "speaker": "shop_clerk", "face": "", "text": "太陽さん、ずれた拍を見つけると、そっちに全部合わせちゃうんです" },
-        { "speaker": "hajime", "face": "surprise", "text": "全部、ですか" },
-        { "speaker": "shop_clerk", "face": "", "text": "「一人で合ってるより、みんなでずれた方がフェスタだ」って" },
-        { "speaker": "", "face": "", "text": "曲が終わると、店員がガンザの籠を持って回ってきた。" },
-        { "speaker": "", "face": "", "text": "返す前に、もう一度だけ振ってみる。" },
-        { "speaker": "hajime", "face": "smile", "text": "（次は、半拍まで合わせよう）" }
+        { "speaker": "", "face": "", "text": "FESTAの前の方で 太陽が客席へ小さな筒を投げ入れていた" },
+        { "speaker": "", "face": "", "text": "振ると 中で豆のような音がする" },
+        { "speaker": "da_silva", "face": "excited", "text": "受け取ったやつ 振れー！ 手拍子の隣の音だ！" },
+        { "speaker": "", "face": "", "text": "一本が こちらの膝に落ちてきた 拾い上げると 手の中で しゃらっと鳴る" },
+        { "speaker": "shop_clerk", "face": "", "text": "ガンザっていう楽器です 振るだけで ちゃんと音になりますよ" },
+        { "speaker": "", "face": "", "text": "振ってみると 手拍子より半拍遅れた" },
+        { "speaker": "", "face": "", "text": "隣の客が笑って こちらの拍に寄せてくれる 言葉は分からないが 親指が立っていた" },
+        { "speaker": "hajime", "face": "normal", "text": "……すみません ずれてます" },
+        { "speaker": "", "face": "", "text": "舞台の上で 太陽が両手を大きく振った ずれた拍の方へ 手拍子ごと寄せていく" },
+        { "speaker": "shop_clerk", "face": "", "text": "太陽さん ずれた拍を見つけると そっちに全部合わせちゃうんです" },
+        { "speaker": "hajime", "face": "surprise", "text": "全部 ですか" },
+        { "speaker": "shop_clerk", "face": "", "text": "「一人で合ってるより みんなでずれた方がフェスタだ」って" },
+        { "speaker": "", "face": "", "text": "曲が終わると 店員がガンザの籠を持って回ってきた" },
+        { "speaker": "", "face": "", "text": "返す前に もう一度だけ振ってみる" },
+        { "speaker": "hajime", "face": "smile", "text": "（次は 半拍まで合わせよう）" }
       ]
     },
     {
       "dialogue_id": "ch4_festa_talk_f",
       "comment": "FESTA再訪。裏で店員がパッションフルーツ（太陽の好物・characters.json）を割る。太陽は出ない。審査員だと分かる言葉なし。時間帯・季節に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "ブースの裏で、店員が丸い紫の実を半分に割っていた。" },
-        { "speaker": "", "face": "", "text": "中から、種の混じった黄色い果肉がのぞく。" },
-        { "speaker": "shop_clerk", "face": "", "text": "パッションフルーツです。太陽さんの飲み物用。合間に、これだけは飲むんですよ" },
-        { "speaker": "hajime", "face": "normal", "text": "シーシャの葉も、パッションフルーツが好きなんですか" },
-        { "speaker": "shop_clerk", "face": "", "text": "好きどころか。「これが無いとフェスタが始まらない」って" },
-        { "speaker": "", "face": "", "text": "店員はスプーンで果肉をすくい、氷の入ったグラスに落とした。種が、底で小さく鳴る。" },
-        { "speaker": "shop_clerk", "face": "", "text": "一つ、飲んでいきます？ 割るのは、手伝ってもらいますけど" },
-        { "speaker": "", "face": "", "text": "渡された実は、思ったより軽かった。皮が、しわしわにしぼんでいる。" },
-        { "speaker": "hajime", "face": "normal", "text": "これ、古くないですか" },
-        { "speaker": "shop_clerk", "face": "", "text": "しわしわの方が、中が甘いんです。太陽さんいわく「笑いじわと一緒」" },
-        { "speaker": "", "face": "", "text": "割った実から、甘酸っぱい匂いが立った。舞台の方で、ちょうど次の手拍子が始まる。" },
-        { "speaker": "hajime", "face": "smile", "text": "（……笑いじわ、か）" }
+        { "speaker": "", "face": "", "text": "ブースの裏で 店員が丸い紫の実を半分に割っていた" },
+        { "speaker": "", "face": "", "text": "中から 種の混じった黄色い果肉がのぞく" },
+        { "speaker": "shop_clerk", "face": "", "text": "パッションフルーツです 太陽さんの飲み物用 合間に これだけは飲むんですよ" },
+        { "speaker": "hajime", "face": "normal", "text": "シーシャの葉も パッションフルーツが好きなんですか" },
+        { "speaker": "shop_clerk", "face": "", "text": "好きどころか 「これが無いとフェスタが始まらない」って" },
+        { "speaker": "", "face": "", "text": "店員はスプーンで果肉をすくい 氷の入ったグラスに落とした 種が 底で小さく鳴る" },
+        { "speaker": "shop_clerk", "face": "", "text": "一つ 飲んでいきます？ 割るのは 手伝ってもらいますけど" },
+        { "speaker": "", "face": "", "text": "渡された実は 思ったより軽かった 皮が しわしわにしぼんでいる" },
+        { "speaker": "hajime", "face": "normal", "text": "これ 古くないですか" },
+        { "speaker": "shop_clerk", "face": "", "text": "しわしわの方が 中が甘いんです 太陽さんいわく「笑いじわと一緒」" },
+        { "speaker": "", "face": "", "text": "割った実から 甘酸っぱい匂いが立った 舞台の方で ちょうど次の手拍子が始まる" },
+        { "speaker": "hajime", "face": "smile", "text": "（……笑いじわ か）" }
       ]
     },
     {
       "dialogue_id": "ch4_festa_talk_g",
       "comment": "FESTA再訪。どの台にも挿す手作りの紙の旗（裏に一本ずつポルトガル語の一語）。はじめのは「Alegria（喜び）」。太陽は舞台で遠く見えるだけで、はじめとは話さない。審査員だと分かる言葉なし。時間帯に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "運ばれてきた一台のボウルの縁に、指ほどの紙の旗が一本挿してあった。" },
-        { "speaker": "", "face": "", "text": "緑と黄色を、手で塗った旗だ。" },
-        { "speaker": "hajime", "face": "normal", "text": "この旗、全部の台に付いてるんですか" },
-        { "speaker": "shop_clerk", "face": "", "text": "付いてます。太陽さんの手作りです。店を開ける前に、一人で作ってるんですよ" },
-        { "speaker": "", "face": "", "text": "旗の裏に、細いペンで小さな字が書いてあった。知らない単語が一つ。" },
-        { "speaker": "shop_clerk", "face": "", "text": "一本ずつ、違う言葉なんです。「乾杯」とか「友だち」とか" },
-        { "speaker": "hajime", "face": "normal", "text": "俺のは、何て書いてあるんですか" },
-        { "speaker": "shop_clerk", "face": "", "text": "……「Alegria」。喜び、です。当たりですよ" },
-        { "speaker": "shop_clerk", "face": "", "text": "いちばん多く書いてる言葉なので、いちばんよく当たるんですけど" },
-        { "speaker": "hajime", "face": "smile", "text": "いちばん多いのに、当たりなんですね" },
-        { "speaker": "shop_clerk", "face": "", "text": "太陽さんいわく、「喜びは、いくつあってもハズレじゃない」" },
-        { "speaker": "", "face": "", "text": "舞台の方で、太陽が煙の輪を三つ続けて吹いた。客席の旗が、いっせいに揺れる。" },
-        { "speaker": "", "face": "", "text": "吸い終えて、旗をノートに挟んだ。緑と黄色の端が、ページから少しはみ出している。" }
+        { "speaker": "", "face": "", "text": "運ばれてきた一台のボウルの縁に 指ほどの紙の旗が一本挿してあった" },
+        { "speaker": "", "face": "", "text": "緑と黄色を 手で塗った旗だ" },
+        { "speaker": "hajime", "face": "normal", "text": "この旗 全部の台に付いてるんですか" },
+        { "speaker": "shop_clerk", "face": "", "text": "付いてます 太陽さんの手作りです 店を開ける前に 一人で作ってるんですよ" },
+        { "speaker": "", "face": "", "text": "旗の裏に 細いペンで小さな字が書いてあった 知らない単語が一つ" },
+        { "speaker": "shop_clerk", "face": "", "text": "一本ずつ 違う言葉なんです 「乾杯」とか「友だち」とか" },
+        { "speaker": "hajime", "face": "normal", "text": "俺のは 何て書いてあるんですか" },
+        { "speaker": "shop_clerk", "face": "", "text": "……「Alegria」 喜び です 当たりですよ" },
+        { "speaker": "shop_clerk", "face": "", "text": "いちばん多く書いてる言葉なので いちばんよく当たるんですけど" },
+        { "speaker": "hajime", "face": "smile", "text": "いちばん多いのに 当たりなんですね" },
+        { "speaker": "shop_clerk", "face": "", "text": "太陽さんいわく 「喜びは いくつあってもハズレじゃない」" },
+        { "speaker": "", "face": "", "text": "舞台の方で 太陽が煙の輪を三つ続けて吹いた 客席の旗が いっせいに揺れる" },
+        { "speaker": "", "face": "", "text": "吸い終えて 旗をノートに挟んだ 緑と黄色の端が ページから少しはみ出している" }
       ]
     },
     {
       "dialogue_id": "ch4_festa_talk_h",
       "comment": "FESTA再訪（#3097 PR-L・計画 4-5）。太陽との小会話。太陽がはじめに煙の輪の吐き方を教える。輪は吐いた本人には見えず、見るのは隣の客。初対面の ch4_festa の後なら成り立つ文にし、段階の会話（taiyo_bond.json）の名前・連絡先・休憩所を前提にしない（はじめを名前で呼ばない）。日本語は taiyo_bond.json の決まりどおり、助詞の抜けと短い区切りまで。審査員だと分かる言葉なし。大会・時間帯に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "曲の切れ目に、太陽が舞台から客席の端へ降りてきた。こちらを見つけて、まっすぐ歩いてくる。" },
-        { "speaker": "da_silva", "face": "excited", "text": "よう、日本の！ ちゃんと、吸ってるか？" },
-        { "speaker": "", "face": "", "text": "手元のホースを持ち上げてみせると、太陽は隣の椅子に、背もたれを抱えて座った。" },
-        { "speaker": "da_silva", "face": "normal", "text": "お前、輪、吐けるか？" },
-        { "speaker": "hajime", "face": "normal", "text": "……やったこと、ないです" },
+        { "speaker": "", "face": "", "text": "曲の切れ目に 太陽が舞台から客席の端へ降りてきた こちらを見つけて まっすぐ歩いてくる" },
+        { "speaker": "da_silva", "face": "excited", "text": "よう 日本の！ ちゃんと 吸ってるか？" },
+        { "speaker": "", "face": "", "text": "手元のホースを持ち上げてみせると 太陽は隣の椅子に 背もたれを抱えて座った" },
+        { "speaker": "da_silva", "face": "normal", "text": "お前 輪 吐けるか？" },
+        { "speaker": "hajime", "face": "normal", "text": "……やったこと ないです" },
         { "speaker": "da_silva", "face": "surprise", "text": "ない！？ 作る人なのに！" },
-        { "speaker": "da_silva", "face": "smile", "text": "口、丸く。で、喉で……ポン、だ" },
-        { "speaker": "", "face": "", "text": "言われたとおりに、口を丸くして吐いた。煙は輪にならず、顔の前でほどけた。" },
-        { "speaker": "", "face": "", "text": "もう一度。いびつな輪が一つだけ浮かんで、すぐに崩れた。" },
-        { "speaker": "", "face": "", "text": "隣の席の客が、それを見て吹き出した。小さな拍手まで付いた。" },
+        { "speaker": "da_silva", "face": "smile", "text": "口 丸く で 喉で……ポン だ" },
+        { "speaker": "", "face": "", "text": "言われたとおりに 口を丸くして吐いた 煙は輪にならず 顔の前でほどけた" },
+        { "speaker": "", "face": "", "text": "もう一度 いびつな輪が一つだけ浮かんで すぐに崩れた" },
+        { "speaker": "", "face": "", "text": "隣の席の客が それを見て吹き出した 小さな拍手まで付いた" },
         { "speaker": "hajime", "face": "sad", "text": "……笑われました" },
         { "speaker": "da_silva", "face": "excited", "text": "笑った！ いい輪だ！" },
-        { "speaker": "da_silva", "face": "normal", "text": "輪はな、吐いたやつには、見えねえ。見るのは、隣だ" },
-        { "speaker": "da_silva", "face": "smile", "text": "だから、いびつでいい。隣が笑えば、それでいい" },
-        { "speaker": "", "face": "", "text": "太陽は自分でも一つ、きれいな輪を隣の客へ送った。客が、また手を叩いた。" },
-        { "speaker": "hajime", "face": "smile", "text": "（作る側も、笑おうぜ、か）" }
+        { "speaker": "da_silva", "face": "normal", "text": "輪はな 吐いたやつには 見えねえ 見るのは 隣だ" },
+        { "speaker": "da_silva", "face": "smile", "text": "だから いびつでいい 隣が笑えば それでいい" },
+        { "speaker": "", "face": "", "text": "太陽は自分でも一つ きれいな輪を隣の客へ送った 客が また手を叩いた" },
+        { "speaker": "hajime", "face": "smile", "text": "（作る側も 笑おうぜ か）" }
       ]
     },
     {
       "dialogue_id": "ch4_festa_talk_i",
       "comment": "FESTA再訪（#3097 PR-L・計画 4-5）。太陽との小会話。客席でノートに温度と客の吸う速さを書くはじめに、太陽が「今日、何が楽しかった」を一行書かせる（ch4_festa の「作る側も、笑おうぜ」）。巡回は順に読むので、旗（_g）と輪（_h）の後。初対面の ch4_festa の後なら成り立つ文にし、段階の会話を前提にしない。審査員だと分かる言葉なし。配合の中身は書かない。大会・時間帯に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "客席の隅でノートを開いた。ブースの温度と、隣の客が吸う速さを書きつけていく。" },
-        { "speaker": "", "face": "", "text": "ページに影が落ちた。太陽が、後ろからのぞきこんでいる。" },
-        { "speaker": "da_silva", "face": "normal", "text": "何、書いてる？" },
-        { "speaker": "hajime", "face": "normal", "text": "ここの温度と、お客さんが吸う速さです。癖で" },
+        { "speaker": "", "face": "", "text": "客席の隅でノートを開いた ブースの温度と 隣の客が吸う速さを書きつけていく" },
+        { "speaker": "", "face": "", "text": "ページに影が落ちた 太陽が 後ろからのぞきこんでいる" },
+        { "speaker": "da_silva", "face": "normal", "text": "何 書いてる？" },
+        { "speaker": "hajime", "face": "normal", "text": "ここの温度と お客さんが吸う速さです 癖で" },
         { "speaker": "da_silva", "face": "serious", "text": "……数字ばっかりだな" },
-        { "speaker": "", "face": "", "text": "太陽は指でページを叩いて、下の空いたところを示した。" },
-        { "speaker": "da_silva", "face": "normal", "text": "ここ。今日、何が楽しかった？ 書け" },
-        { "speaker": "hajime", "face": "surprise", "text": "楽しかったこと、ですか" },
-        { "speaker": "da_silva", "face": "smile", "text": "数字は、明日も取れる。今日の楽しいは、今日だけ" },
-        { "speaker": "", "face": "", "text": "ペンを持ったまま、しばらく考えた。手拍子。旗。隣の客の、小さな拍手。" },
-        { "speaker": "", "face": "", "text": "結局、「隣の客が、笑った」と一行だけ書いた。" },
-        { "speaker": "da_silva", "face": "excited", "text": "いいメモだ！ それ、一番大事なやつ" },
-        { "speaker": "da_silva", "face": "normal", "text": "疲れた日に、読め。数字より、効くぞ" },
-        { "speaker": "", "face": "", "text": "太陽は親指を立てて、舞台へ駆け戻っていった。" },
-        { "speaker": "", "face": "", "text": "数字の並んだページの下で、その一行だけが、ほかの字より大きかった。" }
+        { "speaker": "", "face": "", "text": "太陽は指でページを叩いて 下の空いたところを示した" },
+        { "speaker": "da_silva", "face": "normal", "text": "ここ 今日 何が楽しかった？ 書け" },
+        { "speaker": "hajime", "face": "surprise", "text": "楽しかったこと ですか" },
+        { "speaker": "da_silva", "face": "smile", "text": "数字は 明日も取れる 今日の楽しいは 今日だけ" },
+        { "speaker": "", "face": "", "text": "ペンを持ったまま しばらく考えた 手拍子 旗 隣の客の 小さな拍手" },
+        { "speaker": "", "face": "", "text": "結局 「隣の客が 笑った」と一行だけ書いた" },
+        { "speaker": "da_silva", "face": "excited", "text": "いいメモだ！ それ 一番大事なやつ" },
+        { "speaker": "da_silva", "face": "normal", "text": "疲れた日に 読め 数字より 効くぞ" },
+        { "speaker": "", "face": "", "text": "太陽は親指を立てて 舞台へ駆け戻っていった" },
+        { "speaker": "", "face": "", "text": "数字の並んだページの下で その一行だけが ほかの字より大きかった" }
       ]
     },
     {
       "dialogue_id": "ch4_cafe_talk_b",
       "comment": "中心地の高級カフェ再訪（ch4_dubai_cafe_revisit の後の想定）。強い冷房と、頼まれる前の肩掛け。店員は cafe_staff。",
       "lines": [
-        { "speaker": "", "face": "", "text": "カフェ・ランタン。扉をくぐると、冷えた空気が汗ばんだ肌に張りついた。" },
-        { "speaker": "", "face": "", "text": "奥の席で、店員が客に薄い肩掛けを差し出していた。客は、まだ何も頼んでいない。" },
-        { "speaker": "hajime", "face": "surprise", "text": "（寒いって、言ってなかったのに）" },
-        { "speaker": "", "face": "", "text": "同じ店員が、こちらの席にも肩掛けを持ってきた。" },
-        { "speaker": "cafe_staff", "face": "", "text": "外から来られた方は、汗が引くころにいちばん冷えますので" },
-        { "speaker": "hajime", "face": "normal", "text": "外から来たって、どうして分かるんですか" },
-        { "speaker": "cafe_staff", "face": "", "text": "上着をお持ちでないことと、お席へ着かれてすぐ、腕を組まれたことで" },
-        { "speaker": "", "face": "", "text": "言われて自分の腕に触れると、もう冷たかった。" }
+        { "speaker": "", "face": "", "text": "カフェ・ランタン 扉をくぐると 冷えた空気が汗ばんだ肌に張りついた" },
+        { "speaker": "", "face": "", "text": "奥の席で 店員が客に薄い肩掛けを差し出していた 客は まだ何も頼んでいない" },
+        { "speaker": "hajime", "face": "surprise", "text": "（寒いって 言ってなかったのに）" },
+        { "speaker": "", "face": "", "text": "同じ店員が こちらの席にも肩掛けを持ってきた" },
+        { "speaker": "cafe_staff", "face": "", "text": "外から来られた方は 汗が引くころにいちばん冷えますので" },
+        { "speaker": "hajime", "face": "normal", "text": "外から来たって どうして分かるんですか" },
+        { "speaker": "cafe_staff", "face": "", "text": "上着をお持ちでないことと お席へ着かれてすぐ 腕を組まれたことで" },
+        { "speaker": "", "face": "", "text": "言われて自分の腕に触れると もう冷たかった" }
       ]
     },
     {
       "dialogue_id": "ch4_cafe_talk_c",
       "comment": "高級カフェ再訪。炭籠を提げた係が、吸う間を見て炭を替える。値段の数字は書かない。はじめが作る側の癖で自分の台の炭へ手を伸ばし、係に止められる（客は炭に触れない店。係は自分の仕事をしているだけで、説教はしない。2026-11-11 STK21）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "今日はほとんどの席が埋まっていた。炭籠を提げた係が、席の間を回っている。" },
-        { "speaker": "", "face": "", "text": "係は、煙が薄くなる少し前に炭を替えていく。気づいている客は、たぶん一人もいない。" },
-        { "speaker": "hajime", "face": "normal", "text": "どうして、替えどきが分かるんですか" },
-        { "speaker": "cafe_staff", "face": "", "text": "灰の色と、お客様が吸う間です。お話が弾むと、間が空きますので" },
-        { "speaker": "", "face": "", "text": "自分の台の炭が、少し寄って見えた。つい腰を浮かせて、台の上へ手を伸ばす。" },
-        { "speaker": "cafe_staff", "face": "", "text": "どうぞ、そのままで。炭は、こちらの仕事ですので" },
-        { "speaker": "", "face": "", "text": "慌てて座り直すと、係が少し声を落とした。" },
-        { "speaker": "cafe_staff", "face": "", "text": "同業の方は、皆さま半分ほどお立ちになります" },
-        { "speaker": "", "face": "", "text": "係はトングの先で炭を少しだけ動かし、籠を提げて次の席へ回っていった。" }
+        { "speaker": "", "face": "", "text": "今日はほとんどの席が埋まっていた 炭籠を提げた係が 席の間を回っている" },
+        { "speaker": "", "face": "", "text": "係は 煙が薄くなる少し前に炭を替えていく 気づいている客は たぶん一人もいない" },
+        { "speaker": "hajime", "face": "normal", "text": "どうして 替えどきが分かるんですか" },
+        { "speaker": "cafe_staff", "face": "", "text": "灰の色と お客様が吸う間です お話が弾むと 間が空きますので" },
+        { "speaker": "", "face": "", "text": "自分の台の炭が 少し寄って見えた つい腰を浮かせて 台の上へ手を伸ばす" },
+        { "speaker": "cafe_staff", "face": "", "text": "どうぞ そのままで 炭は こちらの仕事ですので" },
+        { "speaker": "", "face": "", "text": "慌てて座り直すと 係が少し声を落とした" },
+        { "speaker": "cafe_staff", "face": "", "text": "同業の方は 皆さま半分ほどお立ちになります" },
+        { "speaker": "", "face": "", "text": "係はトングの先で炭を少しだけ動かし 籠を提げて次の席へ回っていった" }
       ]
     },
     {
       "dialogue_id": "ch4_cafe_talk_d",
       "comment": "高級カフェ再訪。電話を終えるまで下げに来ない給仕。急かされない時間の値段。",
       "lines": [
-        { "speaker": "", "face": "", "text": "隅の席で、年配の客が一人、ホースを手にしたまま電話で話し込んでいた。" },
-        { "speaker": "", "face": "", "text": "炭はとうに小さくなっている。それでも店員は、下げに来ない。" },
-        { "speaker": "", "face": "", "text": "客が電話を終えてホースを置くと、そこで初めて、店員が近づいた。" },
-        { "speaker": "cafe_staff", "face": "", "text": "新しい炭をお持ちしましょうか。それとも、お水だけにいたしますか" },
-        { "speaker": "", "face": "", "text": "客は笑って水を頼み、また窓の外を眺めはじめた。" },
-        { "speaker": "hajime", "face": "normal", "text": "（tonariなら、炭が小さくなった時に、声をかけてた）" }
+        { "speaker": "", "face": "", "text": "隅の席で 年配の客が一人 ホースを手にしたまま電話で話し込んでいた" },
+        { "speaker": "", "face": "", "text": "炭はとうに小さくなっている それでも店員は 下げに来ない" },
+        { "speaker": "", "face": "", "text": "客が電話を終えてホースを置くと そこで初めて 店員が近づいた" },
+        { "speaker": "cafe_staff", "face": "", "text": "新しい炭をお持ちしましょうか それとも お水だけにいたしますか" },
+        { "speaker": "", "face": "", "text": "客は笑って水を頼み また窓の外を眺めはじめた" },
+        { "speaker": "hajime", "face": "normal", "text": "（tonariなら 炭が小さくなった時に 声をかけてた）" }
       ]
     },
     {
       "dialogue_id": "ch4_cafe_talk_e",
       "comment": "高級カフェ再訪（#3097）。予約の札の席と、時間どおりに来る常連の台を逆算して用意する店員。店員は cafe_staff。",
       "lines": [
-        { "speaker": "", "face": "", "text": "カフェ・ランタン。窓際の一席にだけ、小さな予約の札が立っていた。" },
+        { "speaker": "", "face": "", "text": "カフェ・ランタン 窓際の一席にだけ 小さな予約の札が立っていた" },
         { "type": "sfx", "id": "coal_place" },
-        { "speaker": "", "face": "", "text": "店員が、その席の台に炭を載せはじめた。まだ、誰も座っていない。" },
+        { "speaker": "", "face": "", "text": "店員が その席の台に炭を載せはじめた まだ 誰も座っていない" },
         { "speaker": "hajime", "face": "normal", "text": "もう用意するんですか？" },
-        { "speaker": "cafe_staff", "face": "", "text": "あの方は、いつもこの時間にいらっしゃいます。着いた時に、ちょうどよくなるように" },
-        { "speaker": "", "face": "", "text": "五分ほどして、年配の客が扉を開けた。札が下げられ、温まった台がすぐに運ばれていく。" },
-        { "speaker": "hajime", "face": "normal", "text": "（来る時間から逆算して、炭を置いてるんだ）" },
-        { "speaker": "hajime", "face": "normal", "text": "（待たせないのは、早く作ることじゃなくて、早く始めることか）" }
+        { "speaker": "cafe_staff", "face": "", "text": "あの方は いつもこの時間にいらっしゃいます 着いた時に ちょうどよくなるように" },
+        { "speaker": "", "face": "", "text": "五分ほどして 年配の客が扉を開けた 札が下げられ 温まった台がすぐに運ばれていく" },
+        { "speaker": "hajime", "face": "normal", "text": "（来る時間から逆算して 炭を置いてるんだ）" },
+        { "speaker": "hajime", "face": "normal", "text": "（待たせないのは 早く作ることじゃなくて 早く始めることか）" }
       ]
     },
     {
       "dialogue_id": "ch4_cafe_talk_f",
       "comment": "高級カフェ再訪（#3097）。空調の吹き出しを見て、煙が隣へ流れない席へ案内する店員。",
       "lines": [
-        { "speaker": "", "face": "", "text": "店に入ると、店員がいつもと違う奥の席へ案内してくれた。" },
-        { "speaker": "hajime", "face": "normal", "text": "今日は、窓際じゃないんですね" },
-        { "speaker": "cafe_staff", "face": "", "text": "今日は、空調の風が窓際から奥へ流れます。窓際だと、煙が隣のお席へ参りますので" },
-        { "speaker": "", "face": "", "text": "言われて見上げると、天井の吹き出し口の羽根が、奥へ向けてあった。" },
-        { "speaker": "hajime", "face": "normal", "text": "（煙の行き先まで見て、席を決めてるのか）" },
-        { "speaker": "", "face": "", "text": "奥の席は、たしかに煙がまっすぐ上へ抜けていった。隣の家族連れは、何も気にせず笑っている。" },
-        { "speaker": "hajime", "face": "normal", "text": "（誰も気づかないところで、誰も困らないようにしてる）" }
+        { "speaker": "", "face": "", "text": "店に入ると 店員がいつもと違う奥の席へ案内してくれた" },
+        { "speaker": "hajime", "face": "normal", "text": "今日は 窓際じゃないんですね" },
+        { "speaker": "cafe_staff", "face": "", "text": "今日は 空調の風が窓際から奥へ流れます 窓際だと 煙が隣のお席へ参りますので" },
+        { "speaker": "", "face": "", "text": "言われて見上げると 天井の吹き出し口の羽根が 奥へ向けてあった" },
+        { "speaker": "hajime", "face": "normal", "text": "（煙の行き先まで見て 席を決めてるのか）" },
+        { "speaker": "", "face": "", "text": "奥の席は たしかに煙がまっすぐ上へ抜けていった 隣の家族連れは 何も気にせず笑っている" },
+        { "speaker": "hajime", "face": "normal", "text": "（誰も気づかないところで 誰も困らないようにしてる）" }
       ]
     },
 
@@ -293,38 +293,38 @@
       "dialogue_id": "ch4_alley_talk_c",
       "comment": "路地裏のカフェ再訪。一台を吸い終えたころ、手の空いた店員と茶を一杯。休む時間も店の一部。昼夜どちらも、ほかの客がいても成立する。注文と味わいの後に読む（ch4-dubai-cafe.js の TALKS_AFTER_ORDER）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "吸い終えるころには、店のざわめきも落ち着いていた。" },
-        { "speaker": "", "face": "", "text": "店員が裏口を開けると、風が細く通った。" },
-        { "speaker": "shop_clerk", "face": "", "text": "どうぞ、そのままで。お茶はいかがですか" },
-        { "speaker": "", "face": "", "text": "甘いミントの茶が、小さなグラスで出てきた。店員も自分の分を注いで、向かいに座る。" },
-        { "speaker": "shop_clerk", "face": "", "text": "手が空いたら、これを一杯。台たちと、私の休憩です" },
-        { "speaker": "", "face": "", "text": "棚に戻された台は、どれも炭を下ろされて、静かに冷めていた。" },
-        { "speaker": "", "face": "", "text": "グラスを流しに返し、店員に会釈して席に戻った。" }
+        { "speaker": "", "face": "", "text": "吸い終えるころには 店のざわめきも落ち着いていた" },
+        { "speaker": "", "face": "", "text": "店員が裏口を開けると 風が細く通った" },
+        { "speaker": "shop_clerk", "face": "", "text": "どうぞ そのままで お茶はいかがですか" },
+        { "speaker": "", "face": "", "text": "甘いミントの茶が 小さなグラスで出てきた 店員も自分の分を注いで 向かいに座る" },
+        { "speaker": "shop_clerk", "face": "", "text": "手が空いたら これを一杯 台たちと 私の休憩です" },
+        { "speaker": "", "face": "", "text": "棚に戻された台は どれも炭を下ろされて 静かに冷めていた" },
+        { "speaker": "", "face": "", "text": "グラスを流しに返し 店員に会釈して席に戻った" }
       ]
     },
     {
       "dialogue_id": "ch4_naru_dubai_1",
       "comment": "なると会う1回目（宿のロビー。昼・夜どちらでも読める）。ch4_opening の「吸いながら話す。まずはお前に勝ってからな」を受け、旅の話はまだしない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "宿のロビー。なるが窓際で、紙コップのコーヒーを手にしていた。" },
-        { "speaker": "naru", "face": "normal", "text": "時差、抜けたか？" },
-        { "speaker": "hajime", "face": "normal", "text": "まだ少し。変な時間に眠くなる。なるは？" },
-        { "speaker": "naru", "face": "smile", "text": "走ってきた。昼に外を歩くと、頭が煮える" },
-        { "speaker": "hajime", "face": "normal", "text": "旅先でも、走ってたの？" },
-        { "speaker": "naru", "face": "smile", "text": "それは、勝ってから話す約束だろ" },
-        { "speaker": "naru", "face": "normal", "text": "お前の話なら聞く。……休みの日の話、まだ聞いてねえぞ" },
+        { "speaker": "", "face": "", "text": "宿のロビー なるが窓際で 紙コップのコーヒーを手にしていた" },
+        { "speaker": "naru", "face": "normal", "text": "時差 抜けたか？" },
+        { "speaker": "hajime", "face": "normal", "text": "まだ少し 変な時間に眠くなる なるは？" },
+        { "speaker": "naru", "face": "smile", "text": "走ってきた 昼に外を歩くと 頭が煮える" },
+        { "speaker": "hajime", "face": "normal", "text": "旅先でも 走ってたの？" },
+        { "speaker": "naru", "face": "smile", "text": "それは 勝ってから話す約束だろ" },
+        { "speaker": "naru", "face": "normal", "text": "お前の話なら聞く ……休みの日の話 まだ聞いてねえぞ" },
         { "type": "choice", "prompt": "休みの日について聞かれている", "id": "ch4_naru_holiday", "choices": [{ "text": "何もしない日も作った", "next": "holiday_rest" }, { "text": "店の床を磨いていた", "next": "holiday_floor" }] },
-        { "speaker": "naru", "face": "normal", "text": "その調子で、飯は食えよ。台より先に、自分の腹な" }
+        { "speaker": "naru", "face": "normal", "text": "その調子で 飯は食えよ 台より先に 自分の腹な" }
       ],
       "branches": {
         "holiday_rest": [
-          { "speaker": "hajime", "face": "normal", "text": "……寝て、飯食って。何もしない日も、作ってみた" },
+          { "speaker": "hajime", "face": "normal", "text": "……寝て 飯食って 何もしない日も 作ってみた" },
           { "speaker": "naru", "face": "smile", "text": "上出来だ" }
         ],
         "holiday_floor": [
-          { "speaker": "hajime", "face": "normal", "text": "……tonariの床、磨いてた" },
-          { "speaker": "naru", "face": "serious", "text": "それ、休みじゃねえだろ" },
-          { "speaker": "hajime", "face": "normal", "text": "……次は、何もしない日にする" }
+          { "speaker": "hajime", "face": "normal", "text": "……tonariの床 磨いてた" },
+          { "speaker": "naru", "face": "serious", "text": "それ 休みじゃねえだろ" },
+          { "speaker": "hajime", "face": "normal", "text": "……次は 何もしない日にする" }
         ]
       }
     },
@@ -332,12 +332,12 @@
       "dialogue_id": "ch4_naru_dubai_2",
       "comment": "なると会う2回目（公式練習会場）。葉と配合は互いに見せない。冷房の風向きのような環境の話だけ、なるが惜しまず言う。",
       "lines": [
-        { "speaker": "", "face": "", "text": "公式練習会場。隣の台のなるが、葉のケースの蓋をこちら向きに立てた。" },
+        { "speaker": "", "face": "", "text": "公式練習会場 隣の台のなるが 葉のケースの蓋をこちら向きに立てた" },
         { "speaker": "hajime", "face": "smile", "text": "見ないって" },
-        { "speaker": "naru", "face": "smile", "text": "俺の台は丸見えだ、って言いたいとこだけどな。本番までは無しだ" },
-        { "speaker": "", "face": "", "text": "二人で同時に炭を置いた。天井の吹き出し口から、冷たい風が斜めに下りてくる。" },
-        { "speaker": "naru", "face": "normal", "text": "風、そっちの台に当たってる。向き、少し変えとけ" },
-        { "speaker": "hajime", "face": "normal", "text": "……ありがとう。配合は聞かないから" },
+        { "speaker": "naru", "face": "smile", "text": "俺の台は丸見えだ って言いたいとこだけどな 本番までは無しだ" },
+        { "speaker": "", "face": "", "text": "二人で同時に炭を置いた 天井の吹き出し口から 冷たい風が斜めに下りてくる" },
+        { "speaker": "naru", "face": "normal", "text": "風 そっちの台に当たってる 向き 少し変えとけ" },
+        { "speaker": "hajime", "face": "normal", "text": "……ありがとう 配合は聞かないから" },
         { "speaker": "naru", "face": "smile", "text": "聞かれても言わねえよ" }
       ]
     },
@@ -345,135 +345,135 @@
       "dialogue_id": "ch4_naru_dubai_3",
       "comment": "なると会う3回目（クリーク沿い。昼・夜どちらでも読める）。再開した店の話を短く。旅の話は一つだけで、続きは大会の後。なるはここでも負けを認めない。STK79: 第2章の決裂の夜の苺の親子と、休業の張り紙の「戻ったら、必ず作ります」をここで回収する。はじめが今度は人のことを聞き、なるが決裂の一言（何グラム）を笑って口にする。",
       "lines": [
-        { "speaker": "", "face": "", "text": "クリーク沿い。手すりにもたれたなるが、渡し舟を目で追っていた。" },
-        { "speaker": "hajime", "face": "normal", "text": "再開した日のこと、もう少し聞かせて。……苺の親子は、来た？" },
+        { "speaker": "", "face": "", "text": "クリーク沿い 手すりにもたれたなるが 渡し舟を目で追っていた" },
+        { "speaker": "hajime", "face": "normal", "text": "再開した日のこと もう少し聞かせて ……苺の親子は 来た？" },
         { "speaker": "naru", "face": "surprise", "text": "……覚えてたのか" },
-        { "speaker": "naru", "face": "normal", "text": "一番に来たよ。休んでた理由も聞かずに、「苺で」ってな" },
-        { "speaker": "naru", "face": "normal", "text": "張り紙の「必ず作ります」、娘さんが写真に撮ってたんだと" },
-        { "speaker": "", "face": "", "text": "ポケットでスマホが震えた。俺は手すりに両肘をついて、続きを待った。" },
-        { "speaker": "naru", "face": "smile", "text": "……何グラムか、聞かねえの？" },
-        { "speaker": "hajime", "face": "smile", "text": "聞かない。……お母さん、笑ってた？" },
-        { "speaker": "naru", "face": "smile", "text": "笑ってた。娘さんが、またその顔を撮ってた" },
-        { "speaker": "naru", "face": "normal", "text": "閉めた店に、また客が来る。……親父の店じゃ、見られなかった景色だ" },
-        { "speaker": "", "face": "", "text": "何か言いかけて、やめた。渡し舟が、ゆっくり向こう岸に着いた。" },
-        { "speaker": "naru", "face": "normal", "text": "……旅の話も、一個だけな。客が吸う速さを、ずっと数えてた" },
-        { "speaker": "hajime", "face": "surprise", "text": "……俺も、ノートに同じこと書いてる" },
-        { "speaker": "naru", "face": "smile", "text": "そっか。じゃあ、なおさら負けられねえな" }
+        { "speaker": "naru", "face": "normal", "text": "一番に来たよ 休んでた理由も聞かずに 「苺で」ってな" },
+        { "speaker": "naru", "face": "normal", "text": "張り紙の「必ず作ります」 娘さんが写真に撮ってたんだと" },
+        { "speaker": "", "face": "", "text": "ポケットでスマホが震えた 俺は手すりに両肘をついて 続きを待った" },
+        { "speaker": "naru", "face": "smile", "text": "……何グラムか 聞かねえの？" },
+        { "speaker": "hajime", "face": "smile", "text": "聞かない ……お母さん 笑ってた？" },
+        { "speaker": "naru", "face": "smile", "text": "笑ってた 娘さんが またその顔を撮ってた" },
+        { "speaker": "naru", "face": "normal", "text": "閉めた店に また客が来る ……親父の店じゃ 見られなかった景色だ" },
+        { "speaker": "", "face": "", "text": "何か言いかけて やめた 渡し舟が ゆっくり向こう岸に着いた" },
+        { "speaker": "naru", "face": "normal", "text": "……旅の話も 一個だけな 客が吸う速さを ずっと数えてた" },
+        { "speaker": "hajime", "face": "surprise", "text": "……俺も ノートに同じこと書いてる" },
+        { "speaker": "naru", "face": "smile", "text": "そっか じゃあ なおさら負けられねえな" }
       ]
     },
     {
       "dialogue_id": "ch4_naru_dubai_4",
       "comment": "なると会う（#3097・RLS03）。期限のある3本の後に、地図の「なると会う」で巡回する追加の小会話。旅の話はしない（大会の後の約束）。大会前のドバイ（DAY1〜12）で、結果・前夜祭に触れない。配合は見せ合わない。 スークのルカイマットを割って中を見る（元は菓子の作り手）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "宿のロビー。なるが、紙の舟に盛ったルカイマットを割っていた。" },
-        { "speaker": "", "face": "", "text": "一つずつ、中をのぞいている。" },
+        { "speaker": "", "face": "", "text": "宿のロビー なるが 紙の舟に盛ったルカイマットを割っていた" },
+        { "speaker": "", "face": "", "text": "一つずつ 中をのぞいている" },
         { "speaker": "naru", "face": "normal", "text": "食うか？ 割ったやつで悪いけど" },
         { "speaker": "hajime", "face": "surprise", "text": "なんで割ってるの" },
-        { "speaker": "naru", "face": "smile", "text": "中の気泡の大きさ。……揚げる前の生地、水が多めだな" },
-        { "speaker": "naru", "face": "normal", "text": "外はかりっとしてんのに、中がこれだけ軽い。油の温度、相当高い" },
-        { "speaker": "hajime", "face": "normal", "text": "食べながら、作り方を調べてるんだ" },
-        { "speaker": "naru", "face": "smile", "text": "癖だよ。うまいもんは、割って見る" },
-        { "speaker": "", "face": "", "text": "一つ受け取って、かじる。蜜の甘さの奥で、ほんのりスパイスが香った。" },
-        { "speaker": "naru", "face": "normal", "text": "……甘いもんは、どこの国でも、作った人の手がいちばん出る。覚えとけ" }
+        { "speaker": "naru", "face": "smile", "text": "中の気泡の大きさ ……揚げる前の生地 水が多めだな" },
+        { "speaker": "naru", "face": "normal", "text": "外はかりっとしてんのに 中がこれだけ軽い 油の温度 相当高い" },
+        { "speaker": "hajime", "face": "normal", "text": "食べながら 作り方を調べてるんだ" },
+        { "speaker": "naru", "face": "smile", "text": "癖だよ うまいもんは 割って見る" },
+        { "speaker": "", "face": "", "text": "一つ受け取って かじる 蜜の甘さの奥で ほんのりスパイスが香った" },
+        { "speaker": "naru", "face": "normal", "text": "……甘いもんは どこの国でも 作った人の手がいちばん出る 覚えとけ" }
       ]
     },
     {
       "dialogue_id": "ch4_naru_dubai_5",
       "comment": "なると会う（#3097・RLS03）。期限のある3本の後に、地図の「なると会う」で巡回する追加の小会話。旅の話はしない（大会の後の約束）。大会前のドバイ（DAY1〜12）で、結果・前夜祭に触れない。配合は見せ合わない。 閉めた店の前で常連が撮った写真。待ち受けにする。",
       "lines": [
-        { "speaker": "", "face": "", "text": "宿の中庭のベンチで、なるがスマホの画面をこちらへ向けた。" },
-        { "speaker": "", "face": "", "text": "写っていたのは、シャッターの下りた店の前で、ピースをする常連さんたちだった。" },
-        { "speaker": "naru", "face": "normal", "text": "店の張り紙の前で、勝手に撮ったらしい。「休業」の字が隠れてる" },
-        { "speaker": "hajime", "face": "smile", "text": "みんな、店に来てくれてるんだ" },
-        { "speaker": "naru", "face": "normal", "text": "閉まってるって分かってて、わざわざな。……暇なんだよ、あいつら" },
-        { "speaker": "", "face": "", "text": "文句を言いながら、なるはその写真を、待ち受けに設定していた。" },
+        { "speaker": "", "face": "", "text": "宿の中庭のベンチで なるがスマホの画面をこちらへ向けた" },
+        { "speaker": "", "face": "", "text": "写っていたのは シャッターの下りた店の前で ピースをする常連さんたちだった" },
+        { "speaker": "naru", "face": "normal", "text": "店の張り紙の前で 勝手に撮ったらしい 「休業」の字が隠れてる" },
+        { "speaker": "hajime", "face": "smile", "text": "みんな 店に来てくれてるんだ" },
+        { "speaker": "naru", "face": "normal", "text": "閉まってるって分かってて わざわざな ……暇なんだよ あいつら" },
+        { "speaker": "", "face": "", "text": "文句を言いながら なるはその写真を 待ち受けに設定していた" },
         { "speaker": "hajime", "face": "smile", "text": "待ち受けにするんだ" },
-        { "speaker": "naru", "face": "serious", "text": "うるせえ。……見えるとこに置いとくと、寝坊しねえんだよ" },
-        { "speaker": "naru", "face": "smile", "text": "お前も、tonariの写真くらい持ってこいよ。効くぞ、あれ" }
+        { "speaker": "naru", "face": "serious", "text": "うるせえ ……見えるとこに置いとくと 寝坊しねえんだよ" },
+        { "speaker": "naru", "face": "smile", "text": "お前も tonariの写真くらい持ってこいよ 効くぞ あれ" }
       ]
     },
     {
       "dialogue_id": "ch4_naru_dubai_6",
       "comment": "なると会う（#3097・RLS03）。期限のある3本の後に、地図の「なると会う」で巡回する追加の小会話。旅の話はしない（大会の後の約束）。大会前のドバイ（DAY1〜12）で、結果・前夜祭に触れない。配合は見せ合わない。 宿の洗濯室で縮んだTシャツ。炭は見ていたが乾燥機は見ていなかった。",
       "lines": [
-        { "speaker": "", "face": "", "text": "宿の洗濯室で、なるが乾燥機の前にしゃがみこんでいた。" },
+        { "speaker": "", "face": "", "text": "宿の洗濯室で なるが乾燥機の前にしゃがみこんでいた" },
         { "speaker": "naru", "face": "surprise", "text": "……縮んだ" },
-        { "speaker": "", "face": "", "text": "広げたTシャツは、どう見ても子ども用の大きさになっていた。" },
-        { "speaker": "hajime", "face": "surprise", "text": "それ、よく着てたやつだよね" },
-        { "speaker": "naru", "face": "sad", "text": "言うな。……温度の表示、読めなかったんだよ" },
-        { "speaker": "hajime", "face": "smile", "text": "炭の温度は、いつも完璧なのに" },
-        { "speaker": "naru", "face": "normal", "text": "炭は、俺が見てる。乾燥機は、見てなかった……同じ失敗だな" },
-        { "speaker": "", "face": "", "text": "なるは縮んだTシャツをきれいに畳んで、鞄の底にしまった。" },
-        { "speaker": "naru", "face": "smile", "text": "捨てねえよ。帰ったら、店の雑巾にする……ドバイの記念だ" }
+        { "speaker": "", "face": "", "text": "広げたTシャツは どう見ても子ども用の大きさになっていた" },
+        { "speaker": "hajime", "face": "surprise", "text": "それ よく着てたやつだよね" },
+        { "speaker": "naru", "face": "sad", "text": "言うな ……温度の表示 読めなかったんだよ" },
+        { "speaker": "hajime", "face": "smile", "text": "炭の温度は いつも完璧なのに" },
+        { "speaker": "naru", "face": "normal", "text": "炭は 俺が見てる 乾燥機は 見てなかった……同じ失敗だな" },
+        { "speaker": "", "face": "", "text": "なるは縮んだTシャツをきれいに畳んで 鞄の底にしまった" },
+        { "speaker": "naru", "face": "smile", "text": "捨てねえよ 帰ったら 店の雑巾にする……ドバイの記念だ" }
       ]
     },
     {
       "dialogue_id": "ch4_naru_dubai_7",
       "comment": "なると会う（#3097 PR-K・計画 4-3 の見本①）。期限のある3本の後に、地図の「なると会う」で巡回する追加の小会話。旅の話・配合の見せ合い・前夜祭・大会の結果に触れない。宿のロビーに置いてあるデーツの皿で、元は料理の道にいたなるの視点を出す。背景は訪れた時間帯の宿（ch4-dubai-daily.js の TALK_BG）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "宿のロビーの隅に、小さな皿が置いてある。艶のあるデーツが、いつ見ても山になっていた。" },
-        { "speaker": "", "face": "", "text": "水をもらいに降りると、なるがその皿の前で腕を組んでいた。" },
+        { "speaker": "", "face": "", "text": "宿のロビーの隅に 小さな皿が置いてある 艶のあるデーツが いつ見ても山になっていた" },
+        { "speaker": "", "face": "", "text": "水をもらいに降りると なるがその皿の前で腕を組んでいた" },
         { "speaker": "hajime", "face": "normal", "text": "……まだ食べてなかったの？" },
-        { "speaker": "naru", "face": "serious", "text": "食べた。三つ目だ。……分からねえんだよ" },
+        { "speaker": "naru", "face": "serious", "text": "食べた 三つ目だ ……分からねえんだよ" },
         { "speaker": "hajime", "face": "normal", "text": "何が" },
-        { "speaker": "naru", "face": "normal", "text": "甘いのに、最後に残らねえ。黒糖みたいな顔して、喉の手前で引いていく" },
-        { "speaker": "", "face": "", "text": "なるは四つ目をつまんで、明かりにかざした。種のまわりを、じっと見ている。" },
-        { "speaker": "naru", "face": "normal", "text": "学校で習った菓子は、だいたい甘さを残す方に組むんだよ。バターとか、焼き色とかで" },
-        { "speaker": "naru", "face": "normal", "text": "こいつは逆だ。甘さが、自分から帰っていく" },
-        { "speaker": "hajime", "face": "normal", "text": "（帰っていく甘さ、か）" },
-        { "speaker": "hajime", "face": "normal", "text": "フロントの人、コーヒーと一緒に出してたよ。苦いのと交互に" },
+        { "speaker": "naru", "face": "normal", "text": "甘いのに 最後に残らねえ 黒糖みたいな顔して 喉の手前で引いていく" },
+        { "speaker": "", "face": "", "text": "なるは四つ目をつまんで 明かりにかざした 種のまわりを じっと見ている" },
+        { "speaker": "naru", "face": "normal", "text": "学校で習った菓子は だいたい甘さを残す方に組むんだよ バターとか 焼き色とかで" },
+        { "speaker": "naru", "face": "normal", "text": "こいつは逆だ 甘さが 自分から帰っていく" },
+        { "speaker": "hajime", "face": "normal", "text": "（帰っていく甘さ か）" },
+        { "speaker": "hajime", "face": "normal", "text": "フロントの人 コーヒーと一緒に出してたよ 苦いのと交互に" },
         { "speaker": "naru", "face": "surprise", "text": "……そういうことか" },
-        { "speaker": "", "face": "", "text": "なるはロビーのポットから小さなカップにコーヒーを注いで、デーツをもう一つ口に入れた。" },
-        { "speaker": "naru", "face": "smile", "text": "引いた後に、苦いのが来る。で、また甘いのが欲しくなる……よくできてんな" },
-        { "speaker": "hajime", "face": "smile", "text": "帰ったら、店で試す？" },
-        { "speaker": "naru", "face": "normal", "text": "試さねえよ、まだ。……これは、ここで食うからうまいんだ" },
-        { "speaker": "", "face": "", "text": "そう言いながら、なるはスマホのメモに何か打ち込んでいた。画面は、こちらに向けなかった。" }
+        { "speaker": "", "face": "", "text": "なるはロビーのポットから小さなカップにコーヒーを注いで デーツをもう一つ口に入れた" },
+        { "speaker": "naru", "face": "smile", "text": "引いた後に 苦いのが来る で また甘いのが欲しくなる……よくできてんな" },
+        { "speaker": "hajime", "face": "smile", "text": "帰ったら 店で試す？" },
+        { "speaker": "naru", "face": "normal", "text": "試さねえよ まだ ……これは ここで食うからうまいんだ" },
+        { "speaker": "", "face": "", "text": "そう言いながら なるはスマホのメモに何か打ち込んでいた 画面は こちらに向けなかった" }
       ]
     },
     {
       "dialogue_id": "ch4_naru_dubai_8",
       "comment": "なると会う（#3097 PR-K・計画 4-3）。追加の小会話。旅の話・配合の見せ合い・前夜祭・大会の結果に触れない。時間帯に触れない。白いスニーカー（characters.json の見た目）の縫い目の砂を、古い歯ブラシでかき出す。文句を言いながら、はじめの靴まで丁寧に磨く面倒見。",
       "lines": [
-        { "speaker": "", "face": "", "text": "宿のロビーの隅で、なるが白いスニーカーを膝に載せていた。" },
-        { "speaker": "", "face": "", "text": "手には、古い歯ブラシ。縫い目に入った砂を、一粒ずつかき出している。" },
-        { "speaker": "hajime", "face": "surprise", "text": "砂、そんなに入るんだ" },
-        { "speaker": "naru", "face": "normal", "text": "外を一回歩くと、これだ。靴の中まで、砂漠が付いてくる" },
-        { "speaker": "hajime", "face": "normal", "text": "毎回、そこまでやるの？" },
-        { "speaker": "naru", "face": "smile", "text": "白いのは、手をかけた分しか白くならねえんだよ" },
-        { "speaker": "", "face": "", "text": "ブラシが、縫い目に沿って細かく往復する。台の灰を払うときと、同じ手つきだった。" },
-        { "speaker": "naru", "face": "normal", "text": "……お前のも出せ。ついでだ" },
-        { "speaker": "hajime", "face": "surprise", "text": "え、いいよ。自分でやる" },
-        { "speaker": "naru", "face": "normal", "text": "隣で砂だらけの靴履かれてると、気になるんだよ" },
-        { "speaker": "", "face": "", "text": "差し出した靴を、なるは文句を言いながら、自分のより時間をかけて磨いた。" },
-        { "speaker": "hajime", "face": "smile", "text": "（……こういう所、店でも同じなんだろうな）" }
+        { "speaker": "", "face": "", "text": "宿のロビーの隅で なるが白いスニーカーを膝に載せていた" },
+        { "speaker": "", "face": "", "text": "手には 古い歯ブラシ 縫い目に入った砂を 一粒ずつかき出している" },
+        { "speaker": "hajime", "face": "surprise", "text": "砂 そんなに入るんだ" },
+        { "speaker": "naru", "face": "normal", "text": "外を一回歩くと これだ 靴の中まで 砂漠が付いてくる" },
+        { "speaker": "hajime", "face": "normal", "text": "毎回 そこまでやるの？" },
+        { "speaker": "naru", "face": "smile", "text": "白いのは 手をかけた分しか白くならねえんだよ" },
+        { "speaker": "", "face": "", "text": "ブラシが 縫い目に沿って細かく往復する 台の灰を払うときと 同じ手つきだった" },
+        { "speaker": "naru", "face": "normal", "text": "……お前のも出せ ついでだ" },
+        { "speaker": "hajime", "face": "surprise", "text": "え いいよ 自分でやる" },
+        { "speaker": "naru", "face": "normal", "text": "隣で砂だらけの靴履かれてると 気になるんだよ" },
+        { "speaker": "", "face": "", "text": "差し出した靴を なるは文句を言いながら 自分のより時間をかけて磨いた" },
+        { "speaker": "hajime", "face": "smile", "text": "（……こういう所 店でも同じなんだろうな）" }
       ]
     },
     {
       "dialogue_id": "ch4_naru_dubai_9",
       "comment": "なると会う（#3097 PR-K・計画 4-3）。追加の小会話。旅の話・配合の見せ合い・前夜祭・大会の結果に触れない。時間帯に触れない。点検中のエレベーターの代わりに、部屋の階まで階段で競争する。勝ったなるが、途中で子どもに道を譲ったはじめを認めて水をおごる（負けると本気で悔しがるが、相手を称えることは忘れない・characters.json）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "宿のエレベーターの前に、点検中の札が下がっていた。" },
-        { "speaker": "naru", "face": "smile", "text": "階段だな。……部屋の階まで、競争するか" },
-        { "speaker": "hajime", "face": "surprise", "text": "え、今から？" },
-        { "speaker": "naru", "face": "smile", "text": "負けた方が、水おごりな" },
-        { "speaker": "", "face": "", "text": "言い終わる前に、なるはもう一段目を蹴っていた。" },
-        { "speaker": "", "face": "", "text": "追いかけて二つ目の踊り場を回ると、大きな袋を抱えた子どもが、段の真ん中で立ち止まっていた。" },
-        { "speaker": "", "face": "", "text": "壁に寄って先に通してから、また駆け上がる。" },
-        { "speaker": "", "face": "", "text": "部屋の階の廊下で、なるが手すりにもたれて、肩で息をしていた。" },
+        { "speaker": "", "face": "", "text": "宿のエレベーターの前に 点検中の札が下がっていた" },
+        { "speaker": "naru", "face": "smile", "text": "階段だな ……部屋の階まで 競争するか" },
+        { "speaker": "hajime", "face": "surprise", "text": "え 今から？" },
+        { "speaker": "naru", "face": "smile", "text": "負けた方が 水おごりな" },
+        { "speaker": "", "face": "", "text": "言い終わる前に なるはもう一段目を蹴っていた" },
+        { "speaker": "", "face": "", "text": "追いかけて二つ目の踊り場を回ると 大きな袋を抱えた子どもが 段の真ん中で立ち止まっていた" },
+        { "speaker": "", "face": "", "text": "壁に寄って先に通してから また駆け上がる" },
+        { "speaker": "", "face": "", "text": "部屋の階の廊下で なるが手すりにもたれて 肩で息をしていた" },
         { "speaker": "naru", "face": "smile", "text": "……勝った" },
         { "type": "choice", "prompt": "階段の競争について聞かれている", "id": "ch4_naru_stairs", "choices": [{ "text": "負けを認める", "next": "stairs_lost" }, { "text": "途中で止まったと言う", "next": "stairs_stopped" }] },
-        { "speaker": "naru", "face": "normal", "text": "……下で、子どもに道、譲ってたろ。上から見えた" },
-        { "speaker": "naru", "face": "serious", "text": "あれが無けりゃ、分かんなかった" },
-        { "speaker": "naru", "face": "normal", "text": "……水は、俺が出す" },
-        { "speaker": "", "face": "", "text": "なるは廊下の自販機の前で、二本分の小銭を数えはじめた。" },
-        { "speaker": "hajime", "face": "smile", "text": "（勝ちは譲らないのに、水はおごるんだな）" }
+        { "speaker": "naru", "face": "normal", "text": "……下で 子どもに道 譲ってたろ 上から見えた" },
+        { "speaker": "naru", "face": "serious", "text": "あれが無けりゃ 分かんなかった" },
+        { "speaker": "naru", "face": "normal", "text": "……水は 俺が出す" },
+        { "speaker": "", "face": "", "text": "なるは廊下の自販機の前で 二本分の小銭を数えはじめた" },
+        { "speaker": "hajime", "face": "smile", "text": "（勝ちは譲らないのに 水はおごるんだな）" }
       ],
       "branches": {
         "stairs_lost": [
-          { "speaker": "hajime", "face": "normal", "text": "うん、負けた" }
+          { "speaker": "hajime", "face": "normal", "text": "うん 負けた" }
         ],
         "stairs_stopped": [
-          { "speaker": "hajime", "face": "normal", "text": "……途中で一回、止まったからな" },
+          { "speaker": "hajime", "face": "normal", "text": "……途中で一回 止まったからな" },
           { "speaker": "naru", "face": "normal", "text": "知ってる" }
         ]
       }
@@ -482,16 +482,16 @@
       "dialogue_id": "ch4_naru_dubai_10",
       "comment": "なると会う（#3097 PR-K・計画 4-3）。追加の小会話。旅の話・前夜祭・大会の結果に触れない。配合は見せ合わない（最後の一言で念を押す）。時間帯に触れない。宿のロビーで、日本から来た二人連れに土産の甘いものの選び方を惜しまず教える（「俺の台は丸見えだ」の人柄）。巡回は4本目から順に読むので、ルカイマットを割った _4 とデーツの _7 の後。",
       "lines": [
-        { "speaker": "", "face": "", "text": "宿のロビーで、日本から来たらしい二人連れが、なるに地図を見せていた。" },
-        { "speaker": "customer", "face": "", "text": "お土産の甘いもの、どこで買えばいいですかね" },
-        { "speaker": "naru", "face": "normal", "text": "スークの奥に、丸い揚げ菓子の屋台があります。あれは、その場で食ってください" },
-        { "speaker": "naru", "face": "normal", "text": "揚げたのは、持って帰ると湿気るんで。土産なら、デーツの箱がいいです" },
-        { "speaker": "customer", "face": "", "text": "詳しいですね。こっちに住んでる方ですか" },
-        { "speaker": "naru", "face": "smile", "text": "いえ、日本からです。……ただの、甘いもん好きです" },
-        { "speaker": "", "face": "", "text": "二人連れは何度も頭を下げて、通りへ出ていった。" },
-        { "speaker": "hajime", "face": "smile", "text": "揚げ菓子は割って、デーツは明かりにかざしてたもんね" },
-        { "speaker": "naru", "face": "normal", "text": "聞かれたら、全部言う。隠すほどのもんじゃねえ" },
-        { "speaker": "naru", "face": "smile", "text": "……台の配合は、別だけどな" },
+        { "speaker": "", "face": "", "text": "宿のロビーで 日本から来たらしい二人連れが なるに地図を見せていた" },
+        { "speaker": "customer", "face": "", "text": "お土産の甘いもの どこで買えばいいですかね" },
+        { "speaker": "naru", "face": "normal", "text": "スークの奥に 丸い揚げ菓子の屋台があります あれは その場で食ってください" },
+        { "speaker": "naru", "face": "normal", "text": "揚げたのは 持って帰ると湿気るんで 土産なら デーツの箱がいいです" },
+        { "speaker": "customer", "face": "", "text": "詳しいですね こっちに住んでる方ですか" },
+        { "speaker": "naru", "face": "smile", "text": "いえ 日本からです ……ただの 甘いもん好きです" },
+        { "speaker": "", "face": "", "text": "二人連れは何度も頭を下げて 通りへ出ていった" },
+        { "speaker": "hajime", "face": "smile", "text": "揚げ菓子は割って デーツは明かりにかざしてたもんね" },
+        { "speaker": "naru", "face": "normal", "text": "聞かれたら 全部言う 隠すほどのもんじゃねえ" },
+        { "speaker": "naru", "face": "smile", "text": "……台の配合は 別だけどな" },
         { "speaker": "hajime", "face": "smile", "text": "知ってる" }
       ]
     },
@@ -499,188 +499,188 @@
       "dialogue_id": "ch4_practice_hall_1",
       "comment": "公式練習会場で一台を試す前。冷房と乾いた空気。出場者は四人だけなので、他国の作り手は出展ブースの人。王煙楼は練習枠の表の名前と噂だけ（ch4_wang_reception の「名前だけは、聞いたことがあった」と両立）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "大会の公式練習会場。本番と同じ型の台が、間を空けて並んでいる。" },
-        { "speaker": "", "face": "", "text": "扉をくぐると、外の熱気がぴたりと切れた。冷房が強く、空気が乾いている。" },
-        { "speaker": "hajime", "face": "normal", "text": "（開けた葉の袋は、すぐ口を閉じよう。ここだと、縁から乾く）" },
-        { "speaker": "", "face": "", "text": "天井の吹き出し口の真下を避けて、壁際の台を選んだ。" },
-        { "speaker": "", "face": "", "text": "向かいでは、出展ブースの作り手がボウルにアルミを張っていた。指先だけで、しわ一つ残さない。" },
-        { "speaker": "", "face": "", "text": "練習枠の表に、王煙楼の名前があった。来るのはいつも、まだ誰もいない朝だという。" },
-        { "speaker": "hajime", "face": "normal", "text": "（……まず、この部屋の熱を覚える）" }
+        { "speaker": "", "face": "", "text": "大会の公式練習会場 本番と同じ型の台が 間を空けて並んでいる" },
+        { "speaker": "", "face": "", "text": "扉をくぐると 外の熱気がぴたりと切れた 冷房が強く 空気が乾いている" },
+        { "speaker": "hajime", "face": "normal", "text": "（開けた葉の袋は すぐ口を閉じよう ここだと 縁から乾く）" },
+        { "speaker": "", "face": "", "text": "天井の吹き出し口の真下を避けて 壁際の台を選んだ" },
+        { "speaker": "", "face": "", "text": "向かいでは 出展ブースの作り手がボウルにアルミを張っていた 指先だけで しわ一つ残さない" },
+        { "speaker": "", "face": "", "text": "練習枠の表に 王煙楼の名前があった 来るのはいつも まだ誰もいない朝だという" },
+        { "speaker": "hajime", "face": "normal", "text": "（……まず この部屋の熱を覚える）" }
       ]
     },
     {
       "dialogue_id": "ch4_practice_hall_2",
       "comment": "公式練習会場で一台を試した後。炭の減り方と、ノートに書く部屋の温度（ch4_final の「開場後の温度を書く」の前振り）。配合の中身は書かない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "一台を吸い終えて、炭を下ろした。" },
-        { "speaker": "hajime", "face": "serious", "text": "（tonariより、炭が早く白くなる。壁際でも、冷房の風が片側だけ削ってた）" },
-        { "speaker": "", "face": "", "text": "ノートの吸った時間の横に、この部屋の温度を書き足した。" },
-        { "speaker": "", "face": "", "text": "風の向きも、小さな矢印で添えた。" },
-        { "speaker": "", "face": "", "text": "向かいの作り手が、こちらの煙を見て親指を立てた。言葉は分からないまま、笑い返した。" },
-        { "speaker": "hajime", "face": "normal", "text": "（本番は客が座る。人の熱で、また変わるはずだ）" },
-        { "speaker": "hajime", "face": "normal", "text": "（炭の向きを変えたら、減りはそろうかもしれない）" },
-        { "speaker": "hajime", "face": "normal", "text": "（もう一度、来よう）" }
+        { "speaker": "", "face": "", "text": "一台を吸い終えて 炭を下ろした" },
+        { "speaker": "hajime", "face": "serious", "text": "（tonariより 炭が早く白くなる 壁際でも 冷房の風が片側だけ削ってた）" },
+        { "speaker": "", "face": "", "text": "ノートの吸った時間の横に この部屋の温度を書き足した" },
+        { "speaker": "", "face": "", "text": "風の向きも 小さな矢印で添えた" },
+        { "speaker": "", "face": "", "text": "向かいの作り手が こちらの煙を見て親指を立てた 言葉は分からないまま 笑い返した" },
+        { "speaker": "hajime", "face": "normal", "text": "（本番は客が座る 人の熱で また変わるはずだ）" },
+        { "speaker": "hajime", "face": "normal", "text": "（炭の向きを変えたら 減りはそろうかもしれない）" },
+        { "speaker": "hajime", "face": "normal", "text": "（もう一度 来よう）" }
       ]
     },
     {
       "dialogue_id": "ch4_practice_hall_3",
       "comment": "公式練習会場の再訪（3本目・#3097）。本番と同じ冷えた水と、ボトルの外の水滴を拭く出展ブースの作り手。出場者は四人だけなので他国の作り手は出展ブースの人。言葉は交わさない。配合の中身・太陽・シェイク・王煙楼に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "公式練習会場の隅に、大きな水のタンクが並んでいた。" },
-        { "speaker": "", "face": "", "text": "「ボトル用」と、英語の札が下がっている。" },
-        { "speaker": "", "face": "", "text": "係の人がこちらのボトルを指さして、タンクを手で示した。本番も、この水を使うらしい。" },
-        { "speaker": "", "face": "", "text": "蛇口をひねると、手が痛いくらい冷たい水が出た。" },
-        { "speaker": "hajime", "face": "normal", "text": "（ボトルの水まで、本番とそろえてあるんだ）" },
-        { "speaker": "", "face": "", "text": "いつもの線まで注いで、指を当てて高さを確かめる。" },
-        { "speaker": "", "face": "", "text": "向かいの出展ブースの作り手は、水を入れたあと、ボトルの外側をタオルで拭いていた。" },
-        { "speaker": "", "face": "", "text": "水滴が一つも残らなくなるまで、丁寧に。" },
-        { "speaker": "hajime", "face": "normal", "text": "（冷えた水と冷房の部屋。……外に付いた水滴で、台の下が濡れるのか）" },
-        { "speaker": "", "face": "", "text": "真似をして、ボトルの肩から底まで拭いた。作り手が、こちらを見て小さくうなずいた。" },
-        { "speaker": "hajime", "face": "normal", "text": "（tonariでは、気にしたことがなかった。本番の台も、拭いてから出そう）" }
+        { "speaker": "", "face": "", "text": "公式練習会場の隅に 大きな水のタンクが並んでいた" },
+        { "speaker": "", "face": "", "text": "「ボトル用」と 英語の札が下がっている" },
+        { "speaker": "", "face": "", "text": "係の人がこちらのボトルを指さして タンクを手で示した 本番も この水を使うらしい" },
+        { "speaker": "", "face": "", "text": "蛇口をひねると 手が痛いくらい冷たい水が出た" },
+        { "speaker": "hajime", "face": "normal", "text": "（ボトルの水まで 本番とそろえてあるんだ）" },
+        { "speaker": "", "face": "", "text": "いつもの線まで注いで 指を当てて高さを確かめる" },
+        { "speaker": "", "face": "", "text": "向かいの出展ブースの作り手は 水を入れたあと ボトルの外側をタオルで拭いていた" },
+        { "speaker": "", "face": "", "text": "水滴が一つも残らなくなるまで 丁寧に" },
+        { "speaker": "hajime", "face": "normal", "text": "（冷えた水と冷房の部屋 ……外に付いた水滴で 台の下が濡れるのか）" },
+        { "speaker": "", "face": "", "text": "真似をして ボトルの肩から底まで拭いた 作り手が こちらを見て小さくうなずいた" },
+        { "speaker": "hajime", "face": "normal", "text": "（tonariでは 気にしたことがなかった 本番の台も 拭いてから出そう）" }
       ]
     },
     {
       "dialogue_id": "ch4_practice_hall_4",
       "comment": "公式練習会場の再訪（4本目・#3097）。奥の扉から見えた本番のホールの客席と照明。客席の一番後ろから見た台の遠さ。審査・太陽・シェイク・王煙楼に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "練習会場の奥の扉が開いていて、本番のホールが見えた。" },
-        { "speaker": "", "face": "", "text": "作業着の人たちが、客席の椅子を一列ずつ並べている。数えかけて、途中でやめた。" },
-        { "speaker": "hajime", "face": "surprise", "text": "（……多い。tonariの椅子を全部並べても、一列にも足りない）" },
-        { "speaker": "", "face": "", "text": "舞台の上では、照明の角度を合わせているらしい。光が、台の置かれる位置を何度もなぞった。" },
-        { "speaker": "", "face": "", "text": "光の中に、ほこりが細かく浮いて見える。煙も、あそこではああやって見えるんだろう。" },
-        { "speaker": "hajime", "face": "normal", "text": "（客席の一番後ろからでも、煙は見えるかな）" },
-        { "speaker": "", "face": "", "text": "係の人に止められる前に、一番後ろの列まで歩いて、振り返った。" },
-        { "speaker": "", "face": "", "text": "舞台の台は、指先ほどの大きさだった。" },
-        { "speaker": "hajime", "face": "normal", "text": "（遠い。……でも、俺の一台は、目の前の一人に届けばいい）" },
-        { "speaker": "", "face": "", "text": "扉が閉まる。練習会場の冷房の音が、急に大きく聞こえた。" }
+        { "speaker": "", "face": "", "text": "練習会場の奥の扉が開いていて 本番のホールが見えた" },
+        { "speaker": "", "face": "", "text": "作業着の人たちが 客席の椅子を一列ずつ並べている 数えかけて 途中でやめた" },
+        { "speaker": "hajime", "face": "surprise", "text": "（……多い tonariの椅子を全部並べても 一列にも足りない）" },
+        { "speaker": "", "face": "", "text": "舞台の上では 照明の角度を合わせているらしい 光が 台の置かれる位置を何度もなぞった" },
+        { "speaker": "", "face": "", "text": "光の中に ほこりが細かく浮いて見える 煙も あそこではああやって見えるんだろう" },
+        { "speaker": "hajime", "face": "normal", "text": "（客席の一番後ろからでも 煙は見えるかな）" },
+        { "speaker": "", "face": "", "text": "係の人に止められる前に 一番後ろの列まで歩いて 振り返った" },
+        { "speaker": "", "face": "", "text": "舞台の台は 指先ほどの大きさだった" },
+        { "speaker": "hajime", "face": "normal", "text": "（遠い ……でも 俺の一台は 目の前の一人に届けばいい）" },
+        { "speaker": "", "face": "", "text": "扉が閉まる 練習会場の冷房の音が 急に大きく聞こえた" }
       ]
     },
     {
       "dialogue_id": "ch4_practice_hall_5",
       "comment": "公式練習会場の再訪（5本目・#3097）。換気口に煙がすぐ吸われて、吐いた煙の厚みで炭を読めない。吸った重さで読む。配合の中身・太陽・シェイク・王煙楼に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "練習会場で吐いた煙が、思ったより早く消えた。" },
-        { "speaker": "", "face": "", "text": "見上げると、天井の換気口へ、煙が細い筋になって吸いこまれていく。" },
-        { "speaker": "hajime", "face": "surprise", "text": "（……煙の量が、見えない）" },
-        { "speaker": "", "face": "", "text": "tonariでは、吐いた煙の厚みで、炭の具合をだいたい読んでいた。" },
-        { "speaker": "", "face": "", "text": "ここでは、その目印が先に消える。" },
-        { "speaker": "", "face": "", "text": "目を閉じて、もう一口吸ってみた。喉に当たる温かさと、ホースの重さだけを数える。" },
-        { "speaker": "hajime", "face": "normal", "text": "（軽い。……煙が消えても、吸い心地は残ってる）" },
-        { "speaker": "", "face": "", "text": "ノートに「見ない」と一行書いた。その下に、「吸った重さで読む」と続けた。" },
-        { "speaker": "", "face": "", "text": "向かいの作り手も、目を閉じたまま吸っていた。前から、そうしていたのかもしれない。" },
-        { "speaker": "hajime", "face": "normal", "text": "（本番の部屋も、きっと同じ換気だ。……目に頼るのは、今日でやめよう）" }
+        { "speaker": "", "face": "", "text": "練習会場で吐いた煙が 思ったより早く消えた" },
+        { "speaker": "", "face": "", "text": "見上げると 天井の換気口へ 煙が細い筋になって吸いこまれていく" },
+        { "speaker": "hajime", "face": "surprise", "text": "（……煙の量が 見えない）" },
+        { "speaker": "", "face": "", "text": "tonariでは 吐いた煙の厚みで 炭の具合をだいたい読んでいた" },
+        { "speaker": "", "face": "", "text": "ここでは その目印が先に消える" },
+        { "speaker": "", "face": "", "text": "目を閉じて もう一口吸ってみた 喉に当たる温かさと ホースの重さだけを数える" },
+        { "speaker": "hajime", "face": "normal", "text": "（軽い ……煙が消えても 吸い心地は残ってる）" },
+        { "speaker": "", "face": "", "text": "ノートに「見ない」と一行書いた その下に 「吸った重さで読む」と続けた" },
+        { "speaker": "", "face": "", "text": "向かいの作り手も 目を閉じたまま吸っていた 前から そうしていたのかもしれない" },
+        { "speaker": "hajime", "face": "normal", "text": "（本番の部屋も きっと同じ換気だ ……目に頼るのは 今日でやめよう）" }
       ]
     },
     {
       "dialogue_id": "ch4_practice_hall_6",
       "comment": "公式練習会場の再訪（6本目・#3097）。準備台から台までの歩数と、運ぶ間に当たる冷房の風。係の人が近道を教える（言葉は身ぶり）。配合の中身・太陽・シェイク・王煙楼に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "練習会場の端から端まで、炭の皿を持ったつもりで歩いてみた。" },
-        { "speaker": "", "face": "", "text": "準備台から、本番と同じ型の台まで、二十七歩。" },
-        { "speaker": "hajime", "face": "normal", "text": "（tonariなら、どの席でも十歩もない）" },
-        { "speaker": "", "face": "", "text": "二十七歩の間に、炭の表面は少しだけ冷える。冷房の風が、その間ずっと横から当たる。" },
-        { "speaker": "", "face": "", "text": "皿に見立てたノートを胸の前で持ち、風上の側を手で覆って、もう一度歩いた。" },
-        { "speaker": "hajime", "face": "normal", "text": "（覆えば、風は防げる。……でも、両手がふさがる）" },
-        { "speaker": "", "face": "", "text": "通りかかった係の人が、こちらの歩き方を見て、不思議そうに首をかしげた。" },
-        { "speaker": "", "face": "", "text": "説明する英語が浮かばなくて、ノートを掲げて、炭の皿のふりをしてみせる。" },
-        { "speaker": "", "face": "", "text": "係の人は少し考えて、親指を立てて、台の裏の細い通路を指さした。" },
-        { "speaker": "hajime", "face": "smile", "text": "（……近道があった。十九歩）" },
-        { "speaker": "", "face": "", "text": "ノートに「十九歩・風上を覆う」と書いた。本番も、同じ道を歩こう。" }
+        { "speaker": "", "face": "", "text": "練習会場の端から端まで 炭の皿を持ったつもりで歩いてみた" },
+        { "speaker": "", "face": "", "text": "準備台から 本番と同じ型の台まで 二十七歩" },
+        { "speaker": "hajime", "face": "normal", "text": "（tonariなら どの席でも十歩もない）" },
+        { "speaker": "", "face": "", "text": "二十七歩の間に 炭の表面は少しだけ冷える 冷房の風が その間ずっと横から当たる" },
+        { "speaker": "", "face": "", "text": "皿に見立てたノートを胸の前で持ち 風上の側を手で覆って もう一度歩いた" },
+        { "speaker": "hajime", "face": "normal", "text": "（覆えば 風は防げる ……でも 両手がふさがる）" },
+        { "speaker": "", "face": "", "text": "通りかかった係の人が こちらの歩き方を見て 不思議そうに首をかしげた" },
+        { "speaker": "", "face": "", "text": "説明する英語が浮かばなくて ノートを掲げて 炭の皿のふりをしてみせる" },
+        { "speaker": "", "face": "", "text": "係の人は少し考えて 親指を立てて 台の裏の細い通路を指さした" },
+        { "speaker": "hajime", "face": "smile", "text": "（……近道があった 十九歩）" },
+        { "speaker": "", "face": "", "text": "ノートに「十九歩・風上を覆う」と書いた 本番も 同じ道を歩こう" }
       ]
     },
     {
       "dialogue_id": "ch4_creek_walk_day",
       "comment": "クリーク沿いを歩いて休む（昼）。体力が少し戻る行き先。",
       "lines": [
-        { "speaker": "", "face": "", "text": "クリーク沿いを歩いた。水面の照り返しがまぶしくて、目を細める。" },
-        { "speaker": "", "face": "", "text": "岸のすぐ下を、小さな木の舟が行き交っている。エンジンの音が間延びして聞こえた。" },
-        { "speaker": "", "face": "", "text": "渡し舟が、ゆっくり向こう岸へ離れていく。急いでいる人は、見当たらなかった。" },
-        { "speaker": "", "face": "", "text": "木陰のベンチに座って、水を飲んだ。シャツの背中が、少しずつ乾いていく。" },
-        { "speaker": "", "face": "", "text": "風はぬるいのに、日陰に入るだけでずいぶん楽だった。" },
-        { "speaker": "hajime", "face": "normal", "text": "（……背中、乾いた。もう少しだけ、座っていよう）" }
+        { "speaker": "", "face": "", "text": "クリーク沿いを歩いた 水面の照り返しがまぶしくて 目を細める" },
+        { "speaker": "", "face": "", "text": "岸のすぐ下を 小さな木の舟が行き交っている エンジンの音が間延びして聞こえた" },
+        { "speaker": "", "face": "", "text": "渡し舟が ゆっくり向こう岸へ離れていく 急いでいる人は 見当たらなかった" },
+        { "speaker": "", "face": "", "text": "木陰のベンチに座って 水を飲んだ シャツの背中が 少しずつ乾いていく" },
+        { "speaker": "", "face": "", "text": "風はぬるいのに 日陰に入るだけでずいぶん楽だった" },
+        { "speaker": "hajime", "face": "normal", "text": "（……背中 乾いた もう少しだけ 座っていよう）" }
       ]
     },
     {
       "dialogue_id": "ch4_creek_walk_night",
       "comment": "クリーク沿いを歩いて休む（夜）。体力が少し戻る行き先。",
       "lines": [
-        { "speaker": "", "face": "", "text": "夜のクリーク沿い。向こう岸の明かりが、水の上で長く揺れている。" },
-        { "speaker": "", "face": "", "text": "渡し舟の灯りが、ゆっくり水面を横切っていく。光の筋が細かくちぎれた。" },
-        { "speaker": "", "face": "", "text": "昼の熱が抜けて、川風が少しだけ涼しい。家族連れが、敷物の上で夕食を広げていた。" },
-        { "speaker": "hajime", "face": "normal", "text": "（日本は、もう夜中か）" },
-        { "speaker": "", "face": "", "text": "手すりに肘をついて、しばらく水を眺めた。考えごとが、一つずつ静かになっていく。" },
-        { "speaker": "", "face": "", "text": "深く息を吸って、ゆっくり吐いた。煙のない夜も、悪くない。" }
+        { "speaker": "", "face": "", "text": "夜のクリーク沿い 向こう岸の明かりが 水の上で長く揺れている" },
+        { "speaker": "", "face": "", "text": "渡し舟の灯りが ゆっくり水面を横切っていく 光の筋が細かくちぎれた" },
+        { "speaker": "", "face": "", "text": "昼の熱が抜けて 川風が少しだけ涼しい 家族連れが 敷物の上で夕食を広げていた" },
+        { "speaker": "hajime", "face": "normal", "text": "（日本は もう夜中か）" },
+        { "speaker": "", "face": "", "text": "手すりに肘をついて しばらく水を眺めた 考えごとが 一つずつ静かになっていく" },
+        { "speaker": "", "face": "", "text": "深く息を吸って ゆっくり吐いた 煙のない夜も 悪くない" }
       ]
     },
     {
       "dialogue_id": "ch4_inn_trial_intro",
       "comment": "ドバイDAY3〜8。宿の作業台で持参した葉を使う任意の試作。次の制作操作で一台作る。",
       "lines": [
-        { "speaker": "", "face": "", "text": "宿の机に、持ってきた葉と道具を並べた。窓の向こうでは、夜の街に灯りが増えていく。" },
-        { "speaker": "", "face": "", "text": "冷房の風が、袋の口をかすかに揺らした。乾いた空気の匂いが、日本とは少し違う。" },
-        { "speaker": "hajime", "face": "normal", "text": "（出発前に決めた配合を、こっちの空気で一度作ってみよう）" },
-        { "speaker": "", "face": "", "text": "ボウルに指を沈め、葉の湿り具合を確かめる。分量は、ノートのとおりだ。" },
-        { "speaker": "hajime", "face": "normal", "text": "（焦らなくていい。手が覚えている順番で）" },
-        { "speaker": "", "face": "", "text": "道具を手に取る。いつもの手順を、最初から通そう。" }
+        { "speaker": "", "face": "", "text": "宿の机に 持ってきた葉と道具を並べた 窓の向こうでは 夜の街に灯りが増えていく" },
+        { "speaker": "", "face": "", "text": "冷房の風が 袋の口をかすかに揺らした 乾いた空気の匂いが 日本とは少し違う" },
+        { "speaker": "hajime", "face": "normal", "text": "（出発前に決めた配合を こっちの空気で一度作ってみよう）" },
+        { "speaker": "", "face": "", "text": "ボウルに指を沈め 葉の湿り具合を確かめる 分量は ノートのとおりだ" },
+        { "speaker": "hajime", "face": "normal", "text": "（焦らなくていい 手が覚えている順番で）" },
+        { "speaker": "", "face": "", "text": "道具を手に取る いつもの手順を 最初から通そう" }
       ]
     },
     {
       "dialogue_id": "ch4_inn_trial_good",
       "comment": "宿の試作。工程の平均68以上。大会の加点は付けない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "吸い出すと、狙った香りが先に届いた。冷房の中でも、炭の立ち上がりは読める。" },
-        { "speaker": "", "face": "", "text": "煙は細く、しかし途切れない。窓の外の車の音が、ほんの少し遠のいた気がした。" },
-        { "speaker": "hajime", "face": "smile", "text": "（よし。これなら、明日も同じ手で始められる）" },
-        { "speaker": "", "face": "", "text": "炭を一つ動かして、熱の返りを確かめる。思ったとおりの位置で、ちょうど落ち着いた。" },
-        { "speaker": "", "face": "", "text": "配合と炭の位置をノートに書いて、試した一台を静かに片づけた。" },
-        { "speaker": "", "face": "", "text": "部屋に残った甘い香りが、冷房の風にゆっくりほどけていく。" }
+        { "speaker": "", "face": "", "text": "吸い出すと 狙った香りが先に届いた 冷房の中でも 炭の立ち上がりは読める" },
+        { "speaker": "", "face": "", "text": "煙は細く しかし途切れない 窓の外の車の音が ほんの少し遠のいた気がした" },
+        { "speaker": "hajime", "face": "smile", "text": "（よし これなら 明日も同じ手で始められる）" },
+        { "speaker": "", "face": "", "text": "炭を一つ動かして 熱の返りを確かめる 思ったとおりの位置で ちょうど落ち着いた" },
+        { "speaker": "", "face": "", "text": "配合と炭の位置をノートに書いて 試した一台を静かに片づけた" },
+        { "speaker": "", "face": "", "text": "部屋に残った甘い香りが 冷房の風にゆっくりほどけていく" }
       ]
     },
     {
       "dialogue_id": "ch4_inn_trial_rough",
       "comment": "宿の試作。工程の平均68未満。",
       "lines": [
-        { "speaker": "", "face": "", "text": "香りが出るまで、思ったより時間がかかった。窓を閉めると、炭の熱だけが近い。" },
-        { "speaker": "", "face": "", "text": "冷房の風が強く、台の上の熱が落ち着かない。吸うたびに、香りが出たり引っ込んだりした。" },
-        { "speaker": "hajime", "face": "normal", "text": "（葉はこのままでいい。炭の置き方を、もう少し見よう）" },
-        { "speaker": "", "face": "", "text": "炭の位置をずらして、もう一度だけ吸ってみる。さっきよりは素直に、香りが届いた。" },
-        { "speaker": "", "face": "", "text": "ノートに気づいた点を残し、台を片づけた。" },
-        { "speaker": "", "face": "", "text": "あとで読み返すつもりで、書き足した一行のページの端を折った。" }
+        { "speaker": "", "face": "", "text": "香りが出るまで 思ったより時間がかかった 窓を閉めると 炭の熱だけが近い" },
+        { "speaker": "", "face": "", "text": "冷房の風が強く 台の上の熱が落ち着かない 吸うたびに 香りが出たり引っ込んだりした" },
+        { "speaker": "hajime", "face": "normal", "text": "（葉はこのままでいい 炭の置き方を もう少し見よう）" },
+        { "speaker": "", "face": "", "text": "炭の位置をずらして もう一度だけ吸ってみる さっきよりは素直に 香りが届いた" },
+        { "speaker": "", "face": "", "text": "ノートに気づいた点を残し 台を片づけた" },
+        { "speaker": "", "face": "", "text": "あとで読み返すつもりで 書き足した一行のページの端を折った" }
       ]
     },
     {
       "dialogue_id": "ch4_inn_trial_failed",
       "comment": "宿の試作。制作失敗時も試した記録を残す。",
       "lines": [
-        { "speaker": "", "face": "", "text": "煙が薄くなり、狙った香りまで届かなかった。炭を外して、台を冷ます。" },
-        { "speaker": "", "face": "", "text": "冷房の音だけが、静かな部屋に残っている。窓の外の街は、何も変わらず明るい。" },
-        { "speaker": "hajime", "face": "normal", "text": "（失敗したところは分かった。次は、そこから直せる）" },
-        { "speaker": "", "face": "", "text": "途中の手順を、頭の中で最初から一つずつ辿り直した。どこで熱が逃げたのか、手が覚えている。" },
-        { "speaker": "", "face": "", "text": "ノートに工程を記してから、机の上を元に戻した。" },
-        { "speaker": "", "face": "", "text": "冷めた炭の匂いが、まだ指先に残っている。" }
+        { "speaker": "", "face": "", "text": "煙が薄くなり 狙った香りまで届かなかった 炭を外して 台を冷ます" },
+        { "speaker": "", "face": "", "text": "冷房の音だけが 静かな部屋に残っている 窓の外の街は 何も変わらず明るい" },
+        { "speaker": "hajime", "face": "normal", "text": "（失敗したところは分かった 次は そこから直せる）" },
+        { "speaker": "", "face": "", "text": "途中の手順を 頭の中で最初から一つずつ辿り直した どこで熱が逃げたのか 手が覚えている" },
+        { "speaker": "", "face": "", "text": "ノートに工程を記してから 机の上を元に戻した" },
+        { "speaker": "", "face": "", "text": "冷めた炭の匂いが まだ指先に残っている" }
       ]
     },
     {
       "dialogue_id": "ch4_rehearsal_intro",
       "comment": "ドバイDAY12の任意の前日リハーサル。本番と同じ一台と調整3回を操作する",
       "lines": [
-        { "speaker": "", "face": "", "text": "宿のロビーの隅に、道具を並べた。なるが通りかかって、足を止める。" },
-        { "speaker": "naru", "face": "normal", "text": "本番の分、通すのか？ 俺は見てるだけにしとく" },
-        { "speaker": "hajime", "face": "normal", "text": "うん。調整まで、いつもどおりやってみる" },
-        { "speaker": "", "face": "", "text": "ソファの脇の小さな卓に、ボウルとホースとトングを置く。冷房の風が弱く、葉の匂いが逃げずに残る。" },
-        { "speaker": "naru", "face": "normal", "text": "手順の途中で声はかけない。気になったら、終わってから言う" },
-        { "speaker": "", "face": "", "text": "葉を手に取る。ここから先は、本番と同じ一台だ。" }
+        { "speaker": "", "face": "", "text": "宿のロビーの隅に 道具を並べた なるが通りかかって 足を止める" },
+        { "speaker": "naru", "face": "normal", "text": "本番の分 通すのか？ 俺は見てるだけにしとく" },
+        { "speaker": "hajime", "face": "normal", "text": "うん 調整まで いつもどおりやってみる" },
+        { "speaker": "", "face": "", "text": "ソファの脇の小さな卓に ボウルとホースとトングを置く 冷房の風が弱く 葉の匂いが逃げずに残る" },
+        { "speaker": "naru", "face": "normal", "text": "手順の途中で声はかけない 気になったら 終わってから言う" },
+        { "speaker": "", "face": "", "text": "葉を手に取る ここから先は 本番と同じ一台だ" }
       ]
     },
     {
       "dialogue_id": "ch4_rehearsal_great",
       "comment": "前日リハーサル。六項目平均85以上",
       "lines": [
-        { "speaker": "", "face": "", "text": "最後の調整を終えても、香りの芯が残っている。なるは煙を目で追って、うなずいた。" },
-        { "speaker": "naru", "face": "smile", "text": "いいな。最初だけじゃなく、最後まで煙が揃ってる" },
-        { "speaker": "", "face": "", "text": "吸い込むと、甘さの奥に温かい熱がゆっくり広がる。吐いた煙は、ロビーの空気の中でも形を崩さない。" },
-        { "speaker": "hajime", "face": "smile", "text": "……本番も、この手でいく" },
-        { "speaker": "naru", "face": "normal", "text": "ああ。炭を動かす間も、手が迷ってなかった" },
+        { "speaker": "", "face": "", "text": "最後の調整を終えても 香りの芯が残っている なるは煙を目で追って うなずいた" },
+        { "speaker": "naru", "face": "smile", "text": "いいな 最初だけじゃなく 最後まで煙が揃ってる" },
+        { "speaker": "", "face": "", "text": "吸い込むと 甘さの奥に温かい熱がゆっくり広がる 吐いた煙は ロビーの空気の中でも形を崩さない" },
+        { "speaker": "hajime", "face": "smile", "text": "……本番も この手でいく" },
+        { "speaker": "naru", "face": "normal", "text": "ああ 炭を動かす間も 手が迷ってなかった" },
         { "speaker": "naru", "face": "smile", "text": "あとは寝ろよ" }
       ]
     },
@@ -688,11 +688,11 @@
       "dialogue_id": "ch4_rehearsal_good",
       "comment": "前日リハーサル。六項目平均68以上85未満",
       "lines": [
-        { "speaker": "", "face": "", "text": "調整のあと、香りがもう一度立ち上がった。ホースを置くと、なるが顔を上げた。" },
-        { "speaker": "naru", "face": "normal", "text": "ちゃんと戻せてる。炭を動かす間だけ、もう少し落ち着け" },
-        { "speaker": "", "face": "", "text": "煙は悪くない。ただ、二度目の調整の直後だけ、香りが一瞬ふらついた。自分でも覚えがある。" },
-        { "speaker": "hajime", "face": "normal", "text": "分かった。本番は急がない" },
-        { "speaker": "naru", "face": "normal", "text": "熱が落ち着くのを待てば、あとは今の流れのままでいける" },
+        { "speaker": "", "face": "", "text": "調整のあと 香りがもう一度立ち上がった ホースを置くと なるが顔を上げた" },
+        { "speaker": "naru", "face": "normal", "text": "ちゃんと戻せてる 炭を動かす間だけ もう少し落ち着け" },
+        { "speaker": "", "face": "", "text": "煙は悪くない ただ 二度目の調整の直後だけ 香りが一瞬ふらついた 自分でも覚えがある" },
+        { "speaker": "hajime", "face": "normal", "text": "分かった 本番は急がない" },
+        { "speaker": "naru", "face": "normal", "text": "熱が落ち着くのを待てば あとは今の流れのままでいける" },
         { "speaker": "naru", "face": "smile", "text": "その顔なら大丈夫だ" }
       ]
     },
@@ -700,36 +700,36 @@
       "dialogue_id": "ch4_rehearsal_rough",
       "comment": "前日リハーサル。六項目平均68未満",
       "lines": [
-        { "speaker": "", "face": "", "text": "最後まで調整しても、香りの輪郭がぼやけたままだ。なるが台の前にしゃがむ。" },
-        { "speaker": "naru", "face": "normal", "text": "炭を追いかけすぎたな。本番は、最初の熱から見ろ" },
-        { "speaker": "", "face": "", "text": "吸い込んでも、狙った香りが奥まで届かない。トングを持つ手に、焦りが残っていた。" },
-        { "speaker": "hajime", "face": "normal", "text": "……うん。手順を戻す" },
-        { "speaker": "naru", "face": "normal", "text": "最初の熱が揃えば、後半も楽になる。順番だけ、頭に置いとけ" },
-        { "speaker": "naru", "face": "smile", "text": "今日分かったなら、それでいい" }
+        { "speaker": "", "face": "", "text": "最後まで調整しても 香りの輪郭がぼやけたままだ なるが台の前にしゃがむ" },
+        { "speaker": "naru", "face": "normal", "text": "炭を追いかけすぎたな 本番は 最初の熱から見ろ" },
+        { "speaker": "", "face": "", "text": "吸い込んでも 狙った香りが奥まで届かない トングを持つ手に 焦りが残っていた" },
+        { "speaker": "hajime", "face": "normal", "text": "……うん 手順を戻す" },
+        { "speaker": "naru", "face": "normal", "text": "最初の熱が揃えば 後半も楽になる 順番だけ 頭に置いとけ" },
+        { "speaker": "naru", "face": "smile", "text": "今日分かったなら それでいい" }
       ]
     },
     {
       "dialogue_id": "ch4_rehearsal_burnt",
       "comment": "前日リハーサル。焦げても大会へ進む",
       "lines": [
-        { "speaker": "", "face": "", "text": "途中で、香りが崩れた。炭を外して、台を止める。" },
-        { "speaker": "naru", "face": "normal", "text": "止めどきは合ってた。本番は、崩れる前に動け" },
-        { "speaker": "", "face": "", "text": "焦げた匂いが、ロビーの隅にうっすら残る。ボウルから立つ熱が引くまで、しばらく手を動かさずにいた。" },
-        { "speaker": "hajime", "face": "normal", "text": "俺もそう思う。焦ったところから、やり直す" },
-        { "speaker": "naru", "face": "normal", "text": "あの判断ができるなら、本番でも一台を投げ出さずに済む" },
-        { "speaker": "naru", "face": "smile", "text": "一台で終わりじゃない。今日は片づけて休め" }
+        { "speaker": "", "face": "", "text": "途中で 香りが崩れた 炭を外して 台を止める" },
+        { "speaker": "naru", "face": "normal", "text": "止めどきは合ってた 本番は 崩れる前に動け" },
+        { "speaker": "", "face": "", "text": "焦げた匂いが ロビーの隅にうっすら残る ボウルから立つ熱が引くまで しばらく手を動かさずにいた" },
+        { "speaker": "hajime", "face": "normal", "text": "俺もそう思う 焦ったところから やり直す" },
+        { "speaker": "naru", "face": "normal", "text": "あの判断ができるなら 本番でも一台を投げ出さずに済む" },
+        { "speaker": "naru", "face": "smile", "text": "一台で終わりじゃない 今日は片づけて休め" }
       ]
     },
     {
       "dialogue_id": "ch4_inn_rest",
       "comment": "宿で休む（昼・夜どちらでも読める）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "宿の部屋に戻り、冷房を一段弱めて横になった。" },
-        { "speaker": "hajime", "face": "normal", "text": "（今日は、何も作らない）" },
-        { "speaker": "", "face": "", "text": "机の上の道具の袋は、口を閉じたままだ。今日は、一度も開けなくていい。" },
-        { "speaker": "", "face": "", "text": "天井の隅で、冷房が低く唸っていた。窓の外の音は、カーテンの向こうでぼんやりしている。" },
-        { "speaker": "hajime", "face": "normal", "text": "（炭も、フレーバーも、今は考えなくていい）" },
-        { "speaker": "", "face": "", "text": "目を閉じると、廊下の足音が遠ざかっていった。" }
+        { "speaker": "", "face": "", "text": "宿の部屋に戻り 冷房を一段弱めて横になった" },
+        { "speaker": "hajime", "face": "normal", "text": "（今日は 何も作らない）" },
+        { "speaker": "", "face": "", "text": "机の上の道具の袋は 口を閉じたままだ 今日は 一度も開けなくていい" },
+        { "speaker": "", "face": "", "text": "天井の隅で 冷房が低く唸っていた 窓の外の音は カーテンの向こうでぼんやりしている" },
+        { "speaker": "hajime", "face": "normal", "text": "（炭も フレーバーも 今は考えなくていい）" },
+        { "speaker": "", "face": "", "text": "目を閉じると 廊下の足音が遠ざかっていった" }
       ]
     },
     {
@@ -737,45 +737,45 @@
       "comment": "カフェで一台頼んで味わう（2026-11-02 オーナー「カフェで吸えたりとかにしよう」）。カフェ・ランタン・路地裏のカフェの両方で使うので、店の内装・店員には触れない。ダブルアップルの正史（アニスとリコリスの二つのスパイスで林檎を描く。果汁の林檎味にしない）。",
       "metadata": {"flavor_lesson": {"double_apple": 1}},
       "lines": [
-        { "speaker": "", "face": "", "text": "ダブルアップルを頼み、炭が焼けるのを待った。" },
-        { "speaker": "", "face": "", "text": "ダブルアップルの一台が、卓に置かれた。ボトルの中で、水が静かに揺れている。" },
-        { "speaker": "", "face": "", "text": "一口目で、アニスの香りが鼻に抜けた。後から、リコリスの甘苦さが追いかけてくる。" },
-        { "speaker": "hajime", "face": "normal", "text": "（林檎の果汁じゃない。二つのスパイスで、林檎を描いてるんだ）" },
-        { "speaker": "", "face": "", "text": "tonariで出してきたものより、スパイスの輪郭がはっきりしている。" },
-        { "speaker": "hajime", "face": "smile", "text": "（この街の定番、か。この香りなら、一口でそれと分かる）" }
+        { "speaker": "", "face": "", "text": "ダブルアップルを頼み 炭が焼けるのを待った" },
+        { "speaker": "", "face": "", "text": "ダブルアップルの一台が 卓に置かれた ボトルの中で 水が静かに揺れている" },
+        { "speaker": "", "face": "", "text": "一口目で アニスの香りが鼻に抜けた 後から リコリスの甘苦さが追いかけてくる" },
+        { "speaker": "hajime", "face": "normal", "text": "（林檎の果汁じゃない 二つのスパイスで 林檎を描いてるんだ）" },
+        { "speaker": "", "face": "", "text": "tonariで出してきたものより スパイスの輪郭がはっきりしている" },
+        { "speaker": "hajime", "face": "smile", "text": "（この街の定番 か この香りなら 一口でそれと分かる）" }
       ]
     },
     {
       "dialogue_id": "ch4_dubai_taste_double_apple_again",
       "comment": "同じ一台を二度目からは短く。熟練度は付けない（初めての一台だけ metadata の flavor_lesson）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "またダブルアップルを頼み、蒸らしの間、水を飲んだ。" },
-        { "speaker": "", "face": "", "text": "アニスの香りが、前より早く分かった。最初は、まっすぐ立っている。" },
-        { "speaker": "", "face": "", "text": "吸い進めると、リコリスの甘苦さが前に出てきた。アニスは薄れず、奥へ引いていく。" },
-        { "speaker": "hajime", "face": "smile", "text": "（吸い始めと吸い終わりで、同じ林檎の顔が違う。今日は、その切り替わりが見えた）" },
-        { "speaker": "", "face": "", "text": "灰を落とすころ、口には甘苦さだけが静かに残っていた。" }
+        { "speaker": "", "face": "", "text": "またダブルアップルを頼み 蒸らしの間 水を飲んだ" },
+        { "speaker": "", "face": "", "text": "アニスの香りが 前より早く分かった 最初は まっすぐ立っている" },
+        { "speaker": "", "face": "", "text": "吸い進めると リコリスの甘苦さが前に出てきた アニスは薄れず 奥へ引いていく" },
+        { "speaker": "hajime", "face": "smile", "text": "（吸い始めと吸い終わりで 同じ林檎の顔が違う 今日は その切り替わりが見えた）" },
+        { "speaker": "", "face": "", "text": "灰を落とすころ 口には甘苦さだけが静かに残っていた" }
       ]
     },
     {
       "dialogue_id": "ch4_dubai_taste_double_apple_again_b",
       "comment": "同じ一台の三度目以降（#3097 で _again・_again_b・_again_c を頼んだ回数で巡回）。熟練度は付けない。両方のカフェで使うので店員は出さない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "今日もダブルアップルにした。隣の台から流れてくるアニスの匂いに、つられた気もする。" },
-        { "speaker": "", "face": "", "text": "隣の台の炭が返されるころ、頼んだ一台が来た。" },
-        { "speaker": "", "face": "", "text": "一口目のアニスは、前より細い。炭が、まだ若いのかもしれない。" },
-        { "speaker": "hajime", "face": "normal", "text": "（炭が落ち着くまで、少し待ってから吸おう）" },
-        { "speaker": "", "face": "", "text": "間を置いた三口目で、リコリスの甘苦さが追いついてきた。二つの香りが、並んで届く。" }
+        { "speaker": "", "face": "", "text": "今日もダブルアップルにした 隣の台から流れてくるアニスの匂いに つられた気もする" },
+        { "speaker": "", "face": "", "text": "隣の台の炭が返されるころ 頼んだ一台が来た" },
+        { "speaker": "", "face": "", "text": "一口目のアニスは 前より細い 炭が まだ若いのかもしれない" },
+        { "speaker": "hajime", "face": "normal", "text": "（炭が落ち着くまで 少し待ってから吸おう）" },
+        { "speaker": "", "face": "", "text": "間を置いた三口目で リコリスの甘苦さが追いついてきた 二つの香りが 並んで届く" }
       ]
     },
     {
       "dialogue_id": "ch4_dubai_taste_double_apple_again_c",
       "comment": "同じ一台の三度目以降（#3097 で _again・_again_b・_again_c を頼んだ回数で巡回）。熟練度は付けない。両方のカフェで使うので店員は出さない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "ダブルアップルを頼んだ。炭が焼けるのを待った。" },
-        { "speaker": "", "face": "", "text": "やがて一台が来た。ホースを取って、深く息を吐いた。" },
-        { "speaker": "", "face": "", "text": "吸い込むと、アニスとリコリスが、いつもの順番で現れた。" },
-        { "speaker": "hajime", "face": "smile", "text": "（順番を知ってると、次の香りを待つ間も楽しい）" },
-        { "speaker": "", "face": "", "text": "灰を落とすたびに、甘苦さが少しずつ深くなる。最後の一口まで、スパイスの香りは乾いていた。" }
+        { "speaker": "", "face": "", "text": "ダブルアップルを頼んだ 炭が焼けるのを待った" },
+        { "speaker": "", "face": "", "text": "やがて一台が来た ホースを取って 深く息を吐いた" },
+        { "speaker": "", "face": "", "text": "吸い込むと アニスとリコリスが いつもの順番で現れた" },
+        { "speaker": "hajime", "face": "smile", "text": "（順番を知ってると 次の香りを待つ間も楽しい）" },
+        { "speaker": "", "face": "", "text": "灰を落とすたびに 甘苦さが少しずつ深くなる 最後の一口まで スパイスの香りは乾いていた" }
       ]
     },
     {
@@ -783,51 +783,51 @@
       "comment": "カフェで一台頼んで味わう（2026-11-02 オーナー「カフェで吸えたりとかにしよう」）。カフェ・ランタン・路地裏のカフェの両方で使うので、店の内装・店員には触れない。グレープミント（ぶどうとミントの組み合わせ）。",
       "metadata": {"flavor_lesson": {"grape": 1, "mint": 1}},
       "lines": [
-        { "speaker": "", "face": "", "text": "グレープミントを頼み、炭が焼けるまで水を飲んだ。" },
-        { "speaker": "", "face": "", "text": "グレープミントの一台が運ばれてきた。この街で見たメニューには、どれもこの組み合わせがあった。" },
-        { "speaker": "", "face": "", "text": "ホースを持つ手に、外の熱がまだ残っていた。" },
-        { "speaker": "", "face": "", "text": "ぶどうの甘さの後ろから、ミントの冷たさがすっと抜けていく。" },
-        { "speaker": "hajime", "face": "normal", "text": "（甘さを、ミントが最後に洗ってくれる。暑い街だと、これが効くんだ）" },
-        { "speaker": "", "face": "", "text": "水の音を聞くうちに、肩の力が抜けた。" },
-        { "speaker": "", "face": "", "text": "ホースを置くたびに、口の中が軽くなった。" },
-        { "speaker": "hajime", "face": "normal", "text": "（息を整えるのに、ちょうどいい一台だ）" }
+        { "speaker": "", "face": "", "text": "グレープミントを頼み 炭が焼けるまで水を飲んだ" },
+        { "speaker": "", "face": "", "text": "グレープミントの一台が運ばれてきた この街で見たメニューには どれもこの組み合わせがあった" },
+        { "speaker": "", "face": "", "text": "ホースを持つ手に 外の熱がまだ残っていた" },
+        { "speaker": "", "face": "", "text": "ぶどうの甘さの後ろから ミントの冷たさがすっと抜けていく" },
+        { "speaker": "hajime", "face": "normal", "text": "（甘さを ミントが最後に洗ってくれる 暑い街だと これが効くんだ）" },
+        { "speaker": "", "face": "", "text": "水の音を聞くうちに 肩の力が抜けた" },
+        { "speaker": "", "face": "", "text": "ホースを置くたびに 口の中が軽くなった" },
+        { "speaker": "hajime", "face": "normal", "text": "（息を整えるのに ちょうどいい一台だ）" }
       ]
     },
     {
       "dialogue_id": "ch4_dubai_taste_grape_mint_again",
       "comment": "同じ一台を二度目からは短く。熟練度は付けない（初めての一台だけ metadata の flavor_lesson）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "またグレープミントを頼んだ。" },
-        { "speaker": "", "face": "", "text": "水を飲み終えたころ、一台が運ばれてきた。" },
-        { "speaker": "", "face": "", "text": "今日は、ミントが少し強め。ぶどうの甘さの後ろから、追いついてくる。" },
-        { "speaker": "", "face": "", "text": "ゆっくり吸って、息の速さを合わせる。" },
-        { "speaker": "hajime", "face": "normal", "text": "（同じ名前でも、日によってミントの効きが違う。詰める人の手だ）" },
-        { "speaker": "", "face": "", "text": "吸い進めると、ぶどうの甘さが丸くなった。ミントの冷たさは、水の揺れと一緒に鼻のあたりで続いた。" },
-        { "speaker": "", "face": "", "text": "ホースを置くと、今日の暑さが少し遠くなっていた。" }
+        { "speaker": "", "face": "", "text": "またグレープミントを頼んだ" },
+        { "speaker": "", "face": "", "text": "水を飲み終えたころ 一台が運ばれてきた" },
+        { "speaker": "", "face": "", "text": "今日は ミントが少し強め ぶどうの甘さの後ろから 追いついてくる" },
+        { "speaker": "", "face": "", "text": "ゆっくり吸って 息の速さを合わせる" },
+        { "speaker": "hajime", "face": "normal", "text": "（同じ名前でも 日によってミントの効きが違う 詰める人の手だ）" },
+        { "speaker": "", "face": "", "text": "吸い進めるとぶどうの甘さが丸くなった ミントの冷たさは水の揺れと一緒に鼻の奥で続いた" },
+        { "speaker": "", "face": "", "text": "ホースを置くと 今日の暑さが少し遠くなっていた" }
       ]
     },
     {
       "dialogue_id": "ch4_dubai_taste_grape_mint_again_b",
       "comment": "同じ一台の三度目以降（#3097 で _again・_again_b・_again_c を頼んだ回数で巡回）。熟練度は付けない。両方のカフェで使うので店員は出さない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "グレープミントを頼んだ。" },
-        { "speaker": "", "face": "", "text": "隣の卓の水音を聞いていると、一台が来た。" },
-        { "speaker": "", "face": "", "text": "今日は、ぶどうの甘さが先に、たっぷり立ってくる。" },
-        { "speaker": "", "face": "", "text": "ミントは控えめで、甘さの後ろで涼しさが小さく揺れている。" },
-        { "speaker": "hajime", "face": "normal", "text": "（甘さが勝つ日もある。……暑い日の客には、もう少しミントが欲しいかも）" },
-        { "speaker": "", "face": "", "text": "吸い終わるころには、口の中に、冷えたぶどうの皮のような香りが残った。" }
+        { "speaker": "", "face": "", "text": "グレープミントを頼んだ" },
+        { "speaker": "", "face": "", "text": "隣の卓の水音を聞いていると 一台が来た" },
+        { "speaker": "", "face": "", "text": "今日は ぶどうの甘さが先に たっぷり立ってくる" },
+        { "speaker": "", "face": "", "text": "ミントは控えめで 甘さの後ろで涼しさが小さく揺れている" },
+        { "speaker": "hajime", "face": "normal", "text": "（甘さが勝つ日もある ……暑い日の客には もう少しミントが欲しいかも）" },
+        { "speaker": "", "face": "", "text": "吸い終わるころには 口の中に 冷えたぶどうの皮のような香りが残った" }
       ]
     },
     {
       "dialogue_id": "ch4_dubai_taste_grape_mint_again_c",
       "comment": "同じ一台の三度目以降（#3097 で _again・_again_b・_again_c を頼んだ回数で巡回）。熟練度は付けない。両方のカフェで使うので店員は出さない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "グレープミントを頼んだ。" },
-        { "speaker": "", "face": "", "text": "蒸らしが済むまで、メニューを読み返した。" },
-        { "speaker": "", "face": "", "text": "一口目から、ぶどうとミントが同じ高さで並んでいる。" },
-        { "speaker": "", "face": "", "text": "どちらも前に出すぎない。水の音を聞きながら、ゆっくり吸う。" },
-        { "speaker": "hajime", "face": "smile", "text": "（今日のは、ちょうど半分ずつだ。詰めた人と、息が合ったのかな）" },
-        { "speaker": "", "face": "", "text": "ホースを置くと、甘さも冷たさも、同じ速さで引いていった。" }
+        { "speaker": "", "face": "", "text": "グレープミントを頼んだ" },
+        { "speaker": "", "face": "", "text": "蒸らしが済むまで メニューを読み返した" },
+        { "speaker": "", "face": "", "text": "一口目から ぶどうとミントが同じ高さで並んでいる" },
+        { "speaker": "", "face": "", "text": "どちらも前に出すぎない 水の音を聞きながら ゆっくり吸う" },
+        { "speaker": "hajime", "face": "smile", "text": "（今日のは ちょうど半分ずつだ 詰めた人と 息が合ったのかな）" },
+        { "speaker": "", "face": "", "text": "ホースを置くと 甘さも冷たさも 同じ速さで引いていった" }
       ]
     },
     {
@@ -835,51 +835,51 @@
       "comment": "カフェで一台頼んで味わう（2026-11-02 オーナー「カフェで吸えたりとかにしよう」）。カフェ・ランタン・路地裏のカフェの両方で使うので、店の内装・店員には触れない。レモンミント（レモンとミントの組み合わせ）。",
       "metadata": {"flavor_lesson": {"lemon": 1, "mint": 1}},
       "lines": [
-        { "speaker": "", "face": "", "text": "レモンミントを頼んで、首の汗をぬぐいながら待った。" },
-        { "speaker": "", "face": "", "text": "レモンミントの一台が運ばれてきた。" },
-        { "speaker": "", "face": "", "text": "外の日差しの熱が、まだ首の後ろに残っている。吸う前に、一度息を整えた。" },
-        { "speaker": "", "face": "", "text": "最初はレモンの酸味。吸い込むと、ミントが喉の奥まで冷やしていく。" },
-        { "speaker": "hajime", "face": "surprise", "text": "（酸っぱい。……けど、後味が全部すっきりする）" },
-        { "speaker": "", "face": "", "text": "ゆっくり吸って、ゆっくり吐く。それだけを何度か繰り返した。" },
-        { "speaker": "hajime", "face": "normal", "text": "（汗をかいた後に、ちょうどいい一台だ）" },
-        { "speaker": "", "face": "", "text": "炭の熱さと、ミントの冷たさが、口の中で釣り合った。" }
+        { "speaker": "", "face": "", "text": "レモンミントを頼んで 首の汗をぬぐいながら待った" },
+        { "speaker": "", "face": "", "text": "レモンミントの一台が運ばれてきた" },
+        { "speaker": "", "face": "", "text": "外の日差しの熱が まだ首の後ろに残っている 吸う前に 一度息を整えた" },
+        { "speaker": "", "face": "", "text": "最初はレモンの酸味 吸い込むと ミントが喉の奥まで冷やしていく" },
+        { "speaker": "hajime", "face": "surprise", "text": "（酸っぱい ……けど 後味が全部すっきりする）" },
+        { "speaker": "", "face": "", "text": "ゆっくり吸って ゆっくり吐く それだけを何度か繰り返した" },
+        { "speaker": "hajime", "face": "normal", "text": "（汗をかいた後に ちょうどいい一台だ）" },
+        { "speaker": "", "face": "", "text": "炭の熱さと ミントの冷たさが 口の中で釣り合った" }
       ]
     },
     {
       "dialogue_id": "ch4_dubai_taste_lemon_mint_again",
       "comment": "同じ一台を二度目からは短く。熟練度は付けない（初めての一台だけ metadata の flavor_lesson）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "またレモンミントを頼んだ。" },
-        { "speaker": "", "face": "", "text": "一台が来るまで、水を少しずつ飲んだ。" },
-        { "speaker": "", "face": "", "text": "酸っぱさにはもう驚かない。酸味は通り過ぎ、ミントが喉の奥へ広がる。" },
-        { "speaker": "", "face": "", "text": "喉の奥の冷たさを、息でゆっくり奥へ送る。" },
-        { "speaker": "hajime", "face": "normal", "text": "（酸味が抜けた後の冷たさ。この長さを、覚えておこう）" },
-        { "speaker": "", "face": "", "text": "吸い進めると、レモンの輪郭が柔らかくなった。皮のようなかすかな苦みが、冷たさの後ろに残る。" },
-        { "speaker": "", "face": "", "text": "ホースを置くと、肩のあたりまで涼しくなっていた。" }
+        { "speaker": "", "face": "", "text": "またレモンミントを頼んだ" },
+        { "speaker": "", "face": "", "text": "一台が来るまで 水を少しずつ飲んだ" },
+        { "speaker": "", "face": "", "text": "酸っぱさにはもう驚かない 酸味は通り過ぎ ミントが喉の奥へ広がる" },
+        { "speaker": "", "face": "", "text": "喉の奥の冷たさを 息でゆっくり奥へ送る" },
+        { "speaker": "hajime", "face": "normal", "text": "（酸味が抜けた後の冷たさ この長さを 覚えておこう）" },
+        { "speaker": "", "face": "", "text": "吸い進めると レモンの輪郭が柔らかくなった 皮のようなかすかな苦みが 冷たさの後ろに残る" },
+        { "speaker": "", "face": "", "text": "ホースを置くと 肩のあたりまで涼しくなっていた" }
       ]
     },
     {
       "dialogue_id": "ch4_dubai_taste_lemon_mint_again_b",
       "comment": "同じ一台の三度目以降（#3097 で _again・_again_b・_again_c を頼んだ回数で巡回）。熟練度は付けない。両方のカフェで使うので店員は出さない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "レモンミントを頼んだ。" },
-        { "speaker": "", "face": "", "text": "しばらく水を飲んでいると、一台が来た。" },
-        { "speaker": "", "face": "", "text": "一口目の酸味が、今日は柔らかい。" },
-        { "speaker": "", "face": "", "text": "その分、ミントの冷たさが早く来た。喉の奥が、すっと広がる。" },
-        { "speaker": "hajime", "face": "normal", "text": "（レモンが穏やかな日は、冷たさが主役になる）" },
-        { "speaker": "", "face": "", "text": "吸い進めると、皮のかすかな苦みが、冷たさの後ろから顔を出した。" }
+        { "speaker": "", "face": "", "text": "レモンミントを頼んだ" },
+        { "speaker": "", "face": "", "text": "しばらく水を飲んでいると 一台が来た" },
+        { "speaker": "", "face": "", "text": "一口目の酸味が 今日は柔らかい" },
+        { "speaker": "", "face": "", "text": "その分 ミントの冷たさが早く来た 喉の奥が すっと広がる" },
+        { "speaker": "hajime", "face": "normal", "text": "（レモンが穏やかな日は 冷たさが主役になる）" },
+        { "speaker": "", "face": "", "text": "吸い進めると 皮のかすかな苦みが 冷たさの後ろから顔を出した" }
       ]
     },
     {
       "dialogue_id": "ch4_dubai_taste_lemon_mint_again_c",
       "comment": "同じ一台の三度目以降（#3097 で _again・_again_b・_again_c を頼んだ回数で巡回）。熟練度は付けない。両方のカフェで使うので店員は出さない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "レモンミントを頼んだ。" },
-        { "speaker": "", "face": "", "text": "一台が来るまで、外を歩く人を眺めていた。" },
-        { "speaker": "", "face": "", "text": "外の暑さを抱えたまま座ったので、一口目の酸味がやけにうれしい。" },
-        { "speaker": "", "face": "", "text": "ゆっくり吸うと、酸っぱさの後に、ミントの冷たさが長く続いた。" },
-        { "speaker": "hajime", "face": "smile", "text": "（体が熱い時の一口目は、感じ方まで変わる）" },
-        { "speaker": "", "face": "", "text": "ホースを置くころには、汗が引いて、レモンの香りだけが鼻に残っていた。" }
+        { "speaker": "", "face": "", "text": "レモンミントを頼んだ" },
+        { "speaker": "", "face": "", "text": "一台が来るまで 外を歩く人を眺めていた" },
+        { "speaker": "", "face": "", "text": "外の暑さを抱えたまま座ったので 一口目の酸味がやけにうれしい" },
+        { "speaker": "", "face": "", "text": "ゆっくり吸うと 酸っぱさの後に ミントの冷たさが長く続いた" },
+        { "speaker": "hajime", "face": "smile", "text": "（体が熱い時の一口目は 感じ方まで変わる）" },
+        { "speaker": "", "face": "", "text": "ホースを置くころには 汗が引いて レモンの香りだけが鼻に残っていた" }
       ]
     },
     {
@@ -887,349 +887,349 @@
       "comment": "カフェで一台頼んで味わう（2026-11-02 オーナー「カフェで吸えたりとかにしよう」）。カフェ・ランタン・路地裏のカフェの両方で使うので、店の内装・店員には触れない。ミント。苦手な客は自分から「ミント抜きで」と言う、の規範（gameplay_agent_reference）に沿う。",
       "metadata": {"flavor_lesson": {"mint": 1}},
       "lines": [
-        { "speaker": "", "face": "", "text": "ミントを頼み、炭が焼けるまで水を飲んで待った。" },
-        { "speaker": "", "face": "", "text": "ミントの一台が運ばれてきた。" },
-        { "speaker": "", "face": "", "text": "ホースを口に運ぶ前に、息を一度、深く吐いた。" },
-        { "speaker": "", "face": "", "text": "tonariで出すミントより、ずっと強い。一口で、鼻の奥まで冷たくなった。" },
-        { "speaker": "hajime", "face": "surprise", "text": "（っ……強い。でも、この暑さには、このくらいが合うのかも）" },
-        { "speaker": "", "face": "", "text": "隣の席の客は、平気な顔で長く吸っていた。" },
-        { "speaker": "hajime", "face": "normal", "text": "（ミント抜きで、って頼む人がいるのも分かるな）" },
-        { "speaker": "hajime", "face": "smile", "text": "（息を整えに来たのに、息が止まりかけた。でも悪くない）" }
+        { "speaker": "", "face": "", "text": "ミントを頼み 炭が焼けるまで水を飲んで待った" },
+        { "speaker": "", "face": "", "text": "ミントの一台が運ばれてきた" },
+        { "speaker": "", "face": "", "text": "ホースを口に運ぶ前に 息を一度 深く吐いた" },
+        { "speaker": "", "face": "", "text": "tonariで出すミントより ずっと強い 一口で 鼻の奥まで冷たくなった" },
+        { "speaker": "hajime", "face": "surprise", "text": "（っ……強い でも この暑さには このくらいが合うのかも）" },
+        { "speaker": "", "face": "", "text": "隣の席の客は 平気な顔で長く吸っていた" },
+        { "speaker": "hajime", "face": "normal", "text": "（ミント抜きで って頼む人がいるのも分かるな）" },
+        { "speaker": "hajime", "face": "smile", "text": "（息を整えに来たのに 息が止まりかけた でも悪くない）" }
       ]
     },
     {
       "dialogue_id": "ch4_dubai_taste_mint_again",
       "comment": "同じ一台を二度目からは短く。熟練度は付けない（初めての一台だけ metadata の flavor_lesson）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "またミントを頼んだ。" },
-        { "speaker": "", "face": "", "text": "炭を返す金属音を聞きながら、一台を待った。" },
-        { "speaker": "", "face": "", "text": "二度目は、冷たさを待ち構えて吸った。心づもりがあった分、一度目より角が丸い。" },
-        { "speaker": "", "face": "", "text": "ゆっくり吐いて、ゆっくり吸う。呼吸が揃うと、冷たさも静かに入ってくる。" },
-        { "speaker": "hajime", "face": "normal", "text": "（強さに慣れると、ミントの中の甘さが見えてくる）" },
-        { "speaker": "", "face": "", "text": "吸い進めると、冷たさの底から、草のような甘さがかすかに浮いてくる。" },
-        { "speaker": "", "face": "", "text": "ホースを置いても、鼻の奥にしばらく涼しさが残っていた。" }
+        { "speaker": "", "face": "", "text": "またミントを頼んだ" },
+        { "speaker": "", "face": "", "text": "炭を返す金属音を聞きながら 一台を待った" },
+        { "speaker": "", "face": "", "text": "二度目は 冷たさを待ち構えて吸った 心づもりがあった分 一度目より角が丸い" },
+        { "speaker": "", "face": "", "text": "ゆっくり吐いて ゆっくり吸う 呼吸が揃うと 冷たさも静かに入ってくる" },
+        { "speaker": "hajime", "face": "normal", "text": "（強さに慣れると ミントの中の甘さが見えてくる）" },
+        { "speaker": "", "face": "", "text": "吸い進めると 冷たさの底から 草のような甘さがかすかに浮いてくる" },
+        { "speaker": "", "face": "", "text": "ホースを置いても 鼻の奥にしばらく涼しさが残っていた" }
       ]
     },
     {
       "dialogue_id": "ch4_dubai_taste_mint_again_b",
       "comment": "同じ一台の三度目以降（#3097 で _again・_again_b・_again_c を頼んだ回数で巡回）。熟練度は付けない。両方のカフェで使うので店員は出さない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "ミントを頼んだ。" },
-        { "speaker": "", "face": "", "text": "手の汗が引いたころ、一台が運ばれてきた。" },
-        { "speaker": "", "face": "", "text": "今日は、吸う前から、ボウルの上の冷たい匂いが分かった。" },
-        { "speaker": "", "face": "", "text": "一口目は鋭いのに、二口目からは、するりと喉を通っていく。" },
-        { "speaker": "hajime", "face": "normal", "text": "（最初の鋭さに慣れると、後は細く長い）" },
-        { "speaker": "", "face": "", "text": "吸い終わるまで、冷たさの線は一度も途切れなかった。" }
+        { "speaker": "", "face": "", "text": "ミントを頼んだ" },
+        { "speaker": "", "face": "", "text": "手の汗が引いたころ 一台が運ばれてきた" },
+        { "speaker": "", "face": "", "text": "今日は 吸う前から ボウルの上の冷たい匂いが分かった" },
+        { "speaker": "", "face": "", "text": "一口目は鋭いのに 二口目からは するりと喉を通っていく" },
+        { "speaker": "hajime", "face": "normal", "text": "（最初の鋭さに慣れると 後は細く長い）" },
+        { "speaker": "", "face": "", "text": "吸い終わるまで 冷たさの線は一度も途切れなかった" }
       ]
     },
     {
       "dialogue_id": "ch4_dubai_taste_mint_again_c",
       "comment": "同じ一台の三度目以降（#3097 で _again・_again_b・_again_c を頼んだ回数で巡回）。熟練度は付けない。両方のカフェで使うので店員は出さない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "ミントを頼んだ。" },
-        { "speaker": "", "face": "", "text": "水をひと息に飲んで、炭が焼けるのを待った。" },
-        { "speaker": "", "face": "", "text": "暑さで重たかった頭に、一口目の冷たさがまっすぐ届く。" },
-        { "speaker": "", "face": "", "text": "吐いた煙が、冷房の風にほどけて消えていく。" },
-        { "speaker": "hajime", "face": "normal", "text": "（同じミントでも、疲れてる日の方が、甘さに気づきやすい）" },
-        { "speaker": "", "face": "", "text": "ホースを置くと、草のような甘さが、舌の端にわずかに残った。" }
+        { "speaker": "", "face": "", "text": "ミントを頼んだ" },
+        { "speaker": "", "face": "", "text": "水をひと息に飲んで 炭が焼けるのを待った" },
+        { "speaker": "", "face": "", "text": "暑さで重たかった頭に 一口目の冷たさがまっすぐ届く" },
+        { "speaker": "", "face": "", "text": "吐いた煙が 冷房の風にほどけて消えていく" },
+        { "speaker": "hajime", "face": "normal", "text": "（同じミントでも 疲れてる日の方が 甘さに気づきやすい）" },
+        { "speaker": "", "face": "", "text": "ホースを置くと 草のような甘さが 舌の端にわずかに残った" }
       ]
     },
     {
       "dialogue_id": "ch4_cafe_culture_hose",
       "comment": "カフェ・ランタンの現地のシーシャ文化の話（2026-11-02 オーナー「現地のシーシャ文化の会話」）。一台を味わった後に読む。ホースの渡し方は、隣の席の常連（customer）が「うちではそう教わった」と自分の家の作法として話す（一般論・理由の断定にしない）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "隣の席の客が、連れにホースを渡していた。吸い口を、くるりと自分の方へ折り返してから。" },
-        { "speaker": "hajime", "face": "normal", "text": "今の渡し方、何か決まりがあるんですか" },
-        { "speaker": "customer", "face": "", "text": "吸い口を、相手に向けないんだ。うちでは、そう教わった" },
-        { "speaker": "customer", "face": "", "text": "折り返して渡すか、卓に置いて取ってもらう。理由は、人によって言うことが違うけどね" },
-        { "speaker": "", "face": "", "text": "客は、自分の吸い口を卓に置いた。連れは笑って、それを手に取った。" },
-        { "speaker": "hajime", "face": "normal", "text": "（渡すんじゃなくて、相手が取るのを待つのか）" },
-        { "speaker": "", "face": "", "text": "自分の吸い口を、卓の上で一度だけ折り返してみた。渡す相手は、いなかった。" }
+        { "speaker": "", "face": "", "text": "隣の席の客が 連れにホースを渡していた 吸い口を くるりと自分の方へ折り返してから" },
+        { "speaker": "hajime", "face": "normal", "text": "今の渡し方 何か決まりがあるんですか" },
+        { "speaker": "customer", "face": "", "text": "吸い口を 相手に向けないんだ うちでは そう教わった" },
+        { "speaker": "customer", "face": "", "text": "折り返して渡すか 卓に置いて取ってもらう 理由は 人によって言うことが違うけどね" },
+        { "speaker": "", "face": "", "text": "客は 自分の吸い口を卓に置いた 連れは笑って それを手に取った" },
+        { "speaker": "hajime", "face": "normal", "text": "（渡すんじゃなくて 相手が取るのを待つのか）" },
+        { "speaker": "", "face": "", "text": "自分の吸い口を 卓の上で一度だけ折り返してみた 渡す相手は いなかった" }
       ]
     },
     {
       "dialogue_id": "ch4_cafe_culture_coffee",
       "comment": "カフェ・ランタンの現地の文化の話。一台を吸い終えるころ、カルダモンのコーヒーとデーツでもてなされる。器を小さく揺らすと「もう結構です」の合図（湾岸のもてなしの作法）。理由の説明はしない。はじめは日本の癖で礼を言って器を置くので、合図を教わるまで注がれ続ける（店員は作法どおりに動いているだけ。2026-11-11 STK21）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "吸い終わるころ、店員が小さな器を盆に載せてきた。皿には、艶のあるデーツが三つ。" },
-        { "speaker": "cafe_staff", "face": "", "text": "カルダモンのコーヒーです。この国では、お客様をこれでお迎えします" },
-        { "speaker": "", "face": "", "text": "薄い金色のコーヒーだった。カルダモンの香りが、口に残った煙の甘さをさらっていく。" },
-        { "speaker": "", "face": "", "text": "飲み干して器を置き、礼を言った。店員はうなずいて、二杯目を注いだ。" },
-        { "speaker": "hajime", "face": "surprise", "text": "あ、いえ、もう……ごちそうさまでした" },
-        { "speaker": "", "face": "", "text": "二杯目を空けて頭を下げると、三杯目が注がれた。" },
-        { "speaker": "cafe_staff", "face": "", "text": "おかわりがご不要でしたら、器を小さく揺らしてください" },
-        { "speaker": "", "face": "", "text": "三杯目を飲み終えて、言われたとおりに器を揺らす。店員は目だけで笑って、盆を引いた。" },
-        { "speaker": "hajime", "face": "normal", "text": "（……三杯。デーツは、まだ一つも食べてない）" }
+        { "speaker": "", "face": "", "text": "吸い終わるころ 店員が小さな器を盆に載せてきた 皿には 艶のあるデーツが三つ" },
+        { "speaker": "cafe_staff", "face": "", "text": "カルダモンのコーヒーです この国では お客様をこれでお迎えします" },
+        { "speaker": "", "face": "", "text": "薄い金色のコーヒーだった カルダモンの香りが 口に残った煙の甘さをさらっていく" },
+        { "speaker": "", "face": "", "text": "飲み干して器を置き 礼を言った 店員はうなずいて 二杯目を注いだ" },
+        { "speaker": "hajime", "face": "surprise", "text": "あ いえ もう……ごちそうさまでした" },
+        { "speaker": "", "face": "", "text": "二杯目を空けて頭を下げると 三杯目が注がれた" },
+        { "speaker": "cafe_staff", "face": "", "text": "おかわりがご不要でしたら 器を小さく揺らしてください" },
+        { "speaker": "", "face": "", "text": "三杯目を飲み終えて 言われたとおりに器を揺らす 店員は目だけで笑って 盆を引いた" },
+        { "speaker": "hajime", "face": "normal", "text": "（……三杯 デーツは まだ一つも食べてない）" }
       ]
     },
     {
       "dialogue_id": "ch4_alley_culture_clay",
       "comment": "路地裏のカフェの現地のシーシャ文化の話。一台を味わいながら、店員（shop_clerk）が素焼きのボウルに汁気の多い葉を縁まで盛るのを見る（ch4_stranger_second の「この店の流儀」と同じ）。葉の呼び名は「蜜に漬けた」という意味（モアッセル）とだけ言う。ドバイ店に現地の定番の葉が並ぶことへつなぐ。",
       "lines": [
-        { "speaker": "", "face": "", "text": "吸いながら、店員が次の台を組むのを見ていた。素焼きのボウルに、葉を縁まで盛っていく。" },
-        { "speaker": "hajime", "face": "normal", "text": "そんなに盛って、焦げないんですか" },
-        { "speaker": "shop_clerk", "face": "", "text": "この葉は汁気が多いので。蜜に漬けた、という意味の名前で呼ばれる葉です" },
-        { "speaker": "shop_clerk", "face": "", "text": "アルミをかけて、炭を載せる。この店の台は、昔からずっとこれです" },
-        { "speaker": "", "face": "", "text": "炭が載る。葉の焦げる匂いは、いつまで待ってもしてこなかった。" },
-        { "speaker": "shop_clerk", "face": "", "text": "日本の店では、こうは盛らないでしょう" },
-        { "speaker": "hajime", "face": "smile", "text": "（帰ったら、盛り方から試してみよう）" }
+        { "speaker": "", "face": "", "text": "吸いながら 店員が次の台を組むのを見ていた 素焼きのボウルに 葉を縁まで盛っていく" },
+        { "speaker": "hajime", "face": "normal", "text": "そんなに盛って 焦げないんですか" },
+        { "speaker": "shop_clerk", "face": "", "text": "この葉は汁気が多いので 蜜に漬けた という意味の名前で呼ばれる葉です" },
+        { "speaker": "shop_clerk", "face": "", "text": "アルミをかけて 炭を載せる この店の台は 昔からずっとこれです" },
+        { "speaker": "", "face": "", "text": "炭が載る 葉の焦げる匂いは いつまで待ってもしてこなかった" },
+        { "speaker": "shop_clerk", "face": "", "text": "日本の店では こうは盛らないでしょう" },
+        { "speaker": "hajime", "face": "smile", "text": "（帰ったら 盛り方から試してみよう）" }
       ]
     },
     {
       "dialogue_id": "ch4_alley_culture_majlis",
       "comment": "路地裏のカフェの現地の文化の話。奥の盤の席の年配の常連（old_man）が、自分の家ではマジュリス（客を迎えて座って話す部屋）に人が集まると一台出す、と話す。本人の家の話として書き、湾岸全体の決まりとして断定しない。熱の具合を見ながら丁寧に吸うはじめを、老人は盤に誘い、知らないと言っても笑って負かす（老人は話し相手が欲しいだけ。tonariのカウンターには喩えない。2026-11-11 STK21）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "奥の盤の席から、年配の客がこちらを手招きした。駒を並べ直している。" },
-        { "speaker": "old_man", "face": "", "text": "日本から来たのか。その台、ずいぶん丁寧に吸うね" },
-        { "speaker": "hajime", "face": "smile", "text": "作る仕事をしてるので、つい、熱の具合を見ちゃって" },
-        { "speaker": "old_man", "face": "", "text": "うちでは、マジュリスに人が集まると、まず一台出す" },
+        { "speaker": "", "face": "", "text": "奥の盤の席から 年配の客がこちらを手招きした 駒を並べ直している" },
+        { "speaker": "old_man", "face": "", "text": "日本から来たのか その台 ずいぶん丁寧に吸うね" },
+        { "speaker": "hajime", "face": "smile", "text": "作る仕事をしてるので つい 熱の具合を見ちゃって" },
+        { "speaker": "old_man", "face": "", "text": "うちでは マジュリスに人が集まると まず一台出す" },
         { "speaker": "hajime", "face": "normal", "text": "マジュリス……ですか" },
-        { "speaker": "old_man", "face": "", "text": "客を迎えて、座って話す部屋だ。話が長くなるほど、台が要る" },
-        { "speaker": "", "face": "", "text": "老人は笑って、駒を一つ進めた。どうやら、一局付き合えということらしい。" },
-        { "speaker": "hajime", "face": "normal", "text": "すみません、この盤、やり方を知らなくて" },
-        { "speaker": "old_man", "face": "", "text": "知らなくていい。丁寧に吸われるより、負けながら話してくれ" },
-        { "speaker": "", "face": "", "text": "負けるのは、すぐだった。老人は声を出して笑って、駒をもう一度並べはじめた。" }
+        { "speaker": "old_man", "face": "", "text": "客を迎えて 座って話す部屋だ 話が長くなるほど 台が要る" },
+        { "speaker": "", "face": "", "text": "老人は笑って 駒を一つ進めた どうやら 一局付き合えということらしい" },
+        { "speaker": "hajime", "face": "normal", "text": "すみません この盤 やり方を知らなくて" },
+        { "speaker": "old_man", "face": "", "text": "知らなくていい 丁寧に吸われるより 負けながら話してくれ" },
+        { "speaker": "", "face": "", "text": "負けるのは すぐだった 老人は声を出して笑って 駒をもう一度並べはじめた" }
       ]
     },
     {
       "dialogue_id": "ch4_alley_talk_d",
       "comment": "路地裏のカフェ再訪（#3097）。吸い終えた後、店員が素焼きのボウルを洗って干す。使い込んだボウルの色。注文と味わいの後に読む（TALKS_AFTER_ORDER）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "吸い終えて台を返すと、店員が流しで素焼きのボウルを洗っていた。" },
-        { "speaker": "shop_clerk", "face": "", "text": "素焼きは水を吸うので、洗ったら一晩干します" },
-        { "speaker": "", "face": "", "text": "棚の上には、洗い終えたボウルが逆さに並んでいた。どれも、少しずつ色が違う。" },
-        { "speaker": "hajime", "face": "normal", "text": "使い込むと、色が変わるんですか" },
-        { "speaker": "shop_clerk", "face": "", "text": "ええ。葉の色が少しずつ移ります。この濃いのは、私が来る前からある子です" },
-        { "speaker": "hajime", "face": "normal", "text": "（道具にも、店の年月が染みていくんだな）" },
-        { "speaker": "", "face": "", "text": "店員は濡れたボウルを一つずつ布で拭いて、端から順に並べていった。" }
+        { "speaker": "", "face": "", "text": "吸い終えて台を返すと 店員が流しで素焼きのボウルを洗っていた" },
+        { "speaker": "shop_clerk", "face": "", "text": "素焼きは水を吸うので 洗ったら一晩干します" },
+        { "speaker": "", "face": "", "text": "棚の上には 洗い終えたボウルが逆さに並んでいた どれも 少しずつ色が違う" },
+        { "speaker": "hajime", "face": "normal", "text": "使い込むと 色が変わるんですか" },
+        { "speaker": "shop_clerk", "face": "", "text": "ええ 葉の色が少しずつ移ります この濃いのは 私が来る前からある子です" },
+        { "speaker": "hajime", "face": "normal", "text": "（道具にも 店の年月が染みていくんだな）" },
+        { "speaker": "", "face": "", "text": "店員は濡れたボウルを一つずつ布で拭いて 端から順に並べていった" }
       ]
     },
     {
       "dialogue_id": "ch4_alley_talk_e",
       "comment": "路地裏のカフェ再訪（#3097）。奥の盤の席の年配の常連（ch4_alley_culture_majlis の人）に、駒を一つだけ教わる。注文と味わいの後に読む（TALKS_AFTER_ORDER）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "吸っていると、奥の盤の席の老人が、また手招きした。" },
-        { "speaker": "old_man", "face": "", "text": "今日は、駒を一つだけ教えてやる" },
-        { "speaker": "", "face": "", "text": "老人は駒を一つつまんで、盤の上で動き方を見せた。前へ、それから斜めへ。" },
-        { "speaker": "old_man", "face": "", "text": "全部覚えなくていい。これだけ動かせれば、負け方が変わる" },
-        { "speaker": "", "face": "", "text": "その駒だけを動かして指してみる。負けたのは同じだったが、この前より長く続いた。" },
-        { "speaker": "hajime", "face": "normal", "text": "（一度に全部じゃなくて、一つずつ……）" },
-        { "speaker": "old_man", "face": "", "text": "次に来たら、もう一つ教える。だから、また来い" },
-        { "speaker": "", "face": "", "text": "老人は駒を並べ直しながら、声を出して笑った。" }
+        { "speaker": "", "face": "", "text": "吸っていると 奥の盤の席の老人が また手招きした" },
+        { "speaker": "old_man", "face": "", "text": "今日は 駒を一つだけ教えてやる" },
+        { "speaker": "", "face": "", "text": "老人は駒を一つつまんで 盤の上で動き方を見せた 前へ それから斜めへ" },
+        { "speaker": "old_man", "face": "", "text": "全部覚えなくていい これだけ動かせれば 負け方が変わる" },
+        { "speaker": "", "face": "", "text": "その駒だけを動かして指してみる 負けたのは同じだったが この前より長く続いた" },
+        { "speaker": "hajime", "face": "normal", "text": "（一度に全部じゃなくて 一つずつ……）" },
+        { "speaker": "old_man", "face": "", "text": "次に来たら もう一つ教える だから また来い" },
+        { "speaker": "", "face": "", "text": "老人は駒を並べ直しながら 声を出して笑った" }
       ]
     },
     {
       "dialogue_id": "ch4_alley_talk_f",
       "comment": "路地裏のカフェ再訪（#3097）。会計の後、店員と「ありがとう」と「シュクラン」を交換する。注文と味わいの後に読む（TALKS_AFTER_ORDER）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "会計を済ませると、店員が少し迷ってから、日本語で「ありがとう」と言った。" },
+        { "speaker": "", "face": "", "text": "会計を済ませると 店員が少し迷ってから 日本語で「ありがとう」と言った" },
         { "speaker": "hajime", "face": "normal", "text": "上手ですね" },
-        { "speaker": "shop_clerk", "face": "", "text": "日本のお客さんに習いました。合っていますか？" },
-        { "speaker": "hajime", "face": "normal", "text": "はい。じゃあ、こちらの言葉では、何て言うんですか" },
-        { "speaker": "shop_clerk", "face": "", "text": "シュクラン。短く、軽く" },
+        { "speaker": "shop_clerk", "face": "", "text": "日本のお客さんに習いました 合っていますか？" },
+        { "speaker": "hajime", "face": "normal", "text": "はい じゃあ こちらの言葉では 何て言うんですか" },
+        { "speaker": "shop_clerk", "face": "", "text": "シュクラン 短く 軽く" },
         { "speaker": "hajime", "face": "normal", "text": "シュクラン" },
-        { "speaker": "", "face": "", "text": "店員は、満足そうにうなずいた。" },
-        { "speaker": "hajime", "face": "normal", "text": "（言葉一つで、店を出る時の気分がずいぶん違う）" }
+        { "speaker": "", "face": "", "text": "店員は 満足そうにうなずいた" },
+        { "speaker": "hajime", "face": "normal", "text": "（言葉一つで 店を出る時の気分がずいぶん違う）" }
       ]
     },
     {
       "dialogue_id": "ch4_dubai_night_festa",
       "comment": "夜がにぎわう店（2026-11-02 オーナー「2以外は採用」の1。ch4-dubai-local.js）。夜にFESTAへ行くと、店の場面の前に読む。初めての夜は全部、二度目からは最初の一行だけ（どの再訪の場面・最初の ch4_festa の前にも置けるように、太陽・なるには触れない）。季節・気温は書かない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "夜のFESTAは、人でいっぱいだった。手拍子が、通路の外まで響いている。" },
-        { "speaker": "", "face": "", "text": "仕事を終えた客が、上着を椅子に掛けて座っていく。夜が更けるほど、席は埋まっていった。" },
-        { "speaker": "", "face": "", "text": "通路の奥で、店員が炭の皿を高く掲げ、人の波をよけて進んでいく。" },
-        { "speaker": "", "face": "", "text": "誰かが歌い出すと、隣の席が声を合わせた。笑い声が、天井近くで混ざる。" },
-        { "speaker": "", "face": "", "text": "空いた席を見つけた客が、友人を手招きしていた。" },
-        { "speaker": "hajime", "face": "normal", "text": "（座る前から、足が勝手に拍子を取ってる）" }
+        { "speaker": "", "face": "", "text": "夜のFESTAは 人でいっぱいだった 手拍子が 通路の外まで響いている" },
+        { "speaker": "", "face": "", "text": "仕事を終えた客が 上着を椅子に掛けて座っていく 夜が更けるほど 席は埋まっていった" },
+        { "speaker": "", "face": "", "text": "通路の奥で 店員が炭の皿を高く掲げ 人の波をよけて進んでいく" },
+        { "speaker": "", "face": "", "text": "誰かが歌い出すと 隣の席が声を合わせた 笑い声が 天井近くで混ざる" },
+        { "speaker": "", "face": "", "text": "空いた席を見つけた客が 友人を手招きしていた" },
+        { "speaker": "hajime", "face": "normal", "text": "（座る前から 足が勝手に拍子を取ってる）" }
       ]
     },
     {
       "dialogue_id": "ch4_dubai_night_center_cafe",
       "comment": "夜がにぎわう店。夜にカフェ・ランタンへ行くと、店の場面の前に読む（初めての夜は全部、二度目からは最初の一行だけ）。現地のシーシャカフェは夜遅くまでにぎわう。",
       "lines": [
-        { "speaker": "", "face": "", "text": "夜のカフェ・ランタンは、テラスの席までほとんど埋まっていた。" },
-        { "speaker": "", "face": "", "text": "客の入りは、日付が変わるころまで途切れないらしい。店員が、空いた席を探して回っている。" },
-        { "speaker": "", "face": "", "text": "若い店員が、トレイを片手に席の間を抜けていく。呼ばれても、足は止めない。" },
-        { "speaker": "", "face": "", "text": "テラスの向こうを、車の明かりが流れていく。入口には、席待ちの人も立っていた。" },
-        { "speaker": "hajime", "face": "normal", "text": "（涼しくなってから、街ごと起きてくるみたいだ）" }
+        { "speaker": "", "face": "", "text": "夜のカフェ・ランタンは テラスの席までほとんど埋まっていた" },
+        { "speaker": "", "face": "", "text": "客の入りは 日付が変わるころまで途切れないらしい 店員が 空いた席を探して回っている" },
+        { "speaker": "", "face": "", "text": "若い店員が トレイを片手に席の間を抜けていく 呼ばれても 足は止めない" },
+        { "speaker": "", "face": "", "text": "テラスの向こうを 車の明かりが流れていく 入口には 席待ちの人も立っていた" },
+        { "speaker": "hajime", "face": "normal", "text": "（涼しくなってから 街ごと起きてくるみたいだ）" }
       ]
     },
     {
       "dialogue_id": "ch4_dubai_night_alley_cafe",
       "comment": "夜がにぎわう店。路地裏のカフェは混み合う店ではなく、夜に近所の常連が集まる店。「マルハバ」はあいさつ（ようこそ・こんにちは）で、はじめは文脈から分かる。はじめがアプリを通さず真似て言うと、長い返事が返ってきて聞き取れない（店の人は話さず地の文で。2026-11-11 STK21）。旅装の男には触れない（ch4_stranger_second の前にも置ける）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "夜になると、路地裏のカフェには近所の常連がぽつぽつと集まってくる。" },
-        { "speaker": "", "face": "", "text": "入ってきた客は、店員と「マルハバ」と短く言い交わして、いつもの席に座っていく。" },
-        { "speaker": "", "face": "", "text": "奥の席で常連が新聞を広げ、店員が炭を並べ直す。" },
-        { "speaker": "", "face": "", "text": "真似をして「マルハバ」と言ってみた。倍の長さの返事が、早口で返ってきた。" },
-        { "speaker": "hajime", "face": "surprise", "text": "（……一語も、拾えなかった）" },
-        { "speaker": "", "face": "", "text": "店員は手のひらで、空いた席を示した。そこだけは、分かった。" },
-        { "speaker": "", "face": "", "text": "座ると、話し声が波のように寄せては引いた。" }
+        { "speaker": "", "face": "", "text": "夜になると 路地裏のカフェには近所の常連がぽつぽつと集まってくる" },
+        { "speaker": "", "face": "", "text": "入ってきた客は 店員と「マルハバ」と短く言い交わして いつもの席に座っていく" },
+        { "speaker": "", "face": "", "text": "奥の席で常連が新聞を広げ 店員が炭を並べ直す" },
+        { "speaker": "", "face": "", "text": "真似をして「マルハバ」と言ってみた 倍の長さの返事が 早口で返ってきた" },
+        { "speaker": "hajime", "face": "surprise", "text": "（……一語も 拾えなかった）" },
+        { "speaker": "", "face": "", "text": "店員は手のひらで 空いた席を示した そこだけは 分かった" },
+        { "speaker": "", "face": "", "text": "座ると 話し声が波のように寄せては引いた" }
       ]
     },
     {
       "dialogue_id": "ch4_dubai_night_longlong",
       "comment": "夜がにぎわう店。夜に龍々水煙館へ行くと、店の場面の前に読む（初めての夜は全部、二度目からは最初の一行だけ）。最初の来店（看板を見上げる ch4_longlong_first）と開店前の通い（ch4_longlong_visit_c）の前にも置けるように、通りの明かりまでにして店の中は書かない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "日が落ちると、通りの水煙の店に、次々と明かりが入っていく。" },
-        { "speaker": "", "face": "", "text": "店先の卓では、何人もの客が茶を前に話し込んでいた。この街の水煙は、夜が長い。" },
-        { "speaker": "", "face": "", "text": "角の店では、店員が看板の灯りを点け、重ねた椅子を表へ並べ直している。" },
-        { "speaker": "", "face": "", "text": "通りの先から、炭の匂いがゆるく流れてきた。石畳に、明かりの色が長く伸びる。" },
-        { "speaker": "hajime", "face": "normal", "text": "（昼に歩いた通りと、まるで別の街だ）" }
+        { "speaker": "", "face": "", "text": "日が落ちると 通りの水煙の店に 次々と明かりが入っていく" },
+        { "speaker": "", "face": "", "text": "店先の卓では 何人もの客が茶を前に話し込んでいた この街の水煙は 夜が長い" },
+        { "speaker": "", "face": "", "text": "角の店では 店員が看板の灯りを点け 重ねた椅子を表へ並べ直している" },
+        { "speaker": "", "face": "", "text": "通りの先から 炭の匂いがゆるく流れてきた 石畳に 明かりの色が長く伸びる" },
+        { "speaker": "hajime", "face": "normal", "text": "（昼に歩いた通りと まるで別の街だ）" }
       ]
     },
     {
       "dialogue_id": "ch4_souq_stall_karak",
       "comment": "スークの屋台（2026-11-02 オーナー「2以外は採用」の3。ch4-dubai-local.js の STALL_MENU）。カラクチャイ＝濃く煮出した紅茶にミルクと砂糖、カルダモン。小さな紙コップで出る。体力が少し戻る（コード側）。「シュクラン」はありがとう。",
       "lines": [
-        { "speaker": "", "face": "", "text": "鍋の中で、紅茶とミルクが煮立っている。甘い匂いが漂っていた。" },
-        { "speaker": "", "face": "", "text": "屋台の男が、煮出したミルクティーを小さな紙コップに注いだ。湯気と一緒に、カルダモンが香る。" },
+        { "speaker": "", "face": "", "text": "鍋の中で 紅茶とミルクが煮立っている 甘い匂いが漂っていた" },
+        { "speaker": "", "face": "", "text": "屋台の男が 煮出したミルクティーを小さな紙コップに注いだ 湯気と一緒に カルダモンが香る" },
         { "speaker": "hajime", "face": "smile", "text": "シュクラン" },
-        { "speaker": "", "face": "", "text": "日陰の壁に寄りかかって、紙コップを両手で包んだ。" },
-        { "speaker": "", "face": "", "text": "濃い紅茶に、甘いミルクがたっぷり。スパイスのおかげで、後味は軽い。" },
-        { "speaker": "hajime", "face": "normal", "text": "（甘いのに、するする入る。……毎日でも飲めそうだ）" }
+        { "speaker": "", "face": "", "text": "日陰の壁に寄りかかって 紙コップを両手で包んだ" },
+        { "speaker": "", "face": "", "text": "濃い紅茶に 甘いミルクがたっぷり スパイスのおかげで 後味は軽い" },
+        { "speaker": "hajime", "face": "normal", "text": "（甘いのに するする入る ……毎日でも飲めそうだ）" }
       ]
     },
     {
       "dialogue_id": "ch4_souq_stall_karak_b",
       "comment": "スークの屋台の二度目から（#3097 で品ごとに3本を買った回数で巡回。ch4-dubai-local.js の STALL_TALKS）。体力の文・報酬は書かない（コード側）。時間帯・天気・大会に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "今日もカラクチャイを頼んだ。屋台の男は、こちらの顔を見るなり、もう鍋をかき混ぜていた。" },
-        { "speaker": "", "face": "", "text": "紙コップを受け取ると、男が指を一本立てて、砂糖の瓶を軽く振ってみせた。" },
-        { "speaker": "hajime", "face": "normal", "text": "（……砂糖、少なめにするかって聞いてる？）" },
-        { "speaker": "", "face": "", "text": "首を横に振ると、男はにやりと笑って、いつもの量を入れた。" },
-        { "speaker": "", "face": "", "text": "甘さの奥で、カルダモンが今日もきちんと立っている。" },
-        { "speaker": "hajime", "face": "smile", "text": "シュクラン。……やっぱり、これがいい" }
+        { "speaker": "", "face": "", "text": "今日もカラクチャイを頼んだ 屋台の男は こちらの顔を見るなり もう鍋をかき混ぜていた" },
+        { "speaker": "", "face": "", "text": "紙コップを受け取ると 男が指を一本立てて 砂糖の瓶を軽く振ってみせた" },
+        { "speaker": "hajime", "face": "normal", "text": "（……砂糖 少なめにするかって聞いてる？）" },
+        { "speaker": "", "face": "", "text": "首を横に振ると 男はにやりと笑って いつもの量を入れた" },
+        { "speaker": "", "face": "", "text": "甘さの奥で カルダモンが今日もきちんと立っている" },
+        { "speaker": "hajime", "face": "smile", "text": "シュクラン ……やっぱり これがいい" }
       ]
     },
     {
       "dialogue_id": "ch4_souq_stall_karak_c",
       "comment": "スークの屋台の二度目から（#3097 で品ごとに3本を買った回数で巡回。ch4-dubai-local.js の STALL_TALKS）。体力の文・報酬は書かない（コード側）。時間帯・天気・大会に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "カラクチャイの屋台の前に、作業着の男たちが並んでいた。" },
-        { "speaker": "", "face": "", "text": "小さな紙コップを片手に、みんな立ったまま、一口ずつすすっている。" },
-        { "speaker": "", "face": "", "text": "列の後ろについて、同じように紙コップを受け取った。" },
-        { "speaker": "", "face": "", "text": "熱くて甘い。カルダモンが、鼻の奥へすっと抜ける。" },
-        { "speaker": "", "face": "", "text": "隣の男が、空のコップを軽く掲げてみせた。言葉は分からないが、乾杯らしい。" },
-        { "speaker": "hajime", "face": "smile", "text": "（……乾杯。紙コップ一杯で、知らない人と並べる）" }
+        { "speaker": "", "face": "", "text": "カラクチャイの屋台の前に 作業着の男たちが並んでいた" },
+        { "speaker": "", "face": "", "text": "小さな紙コップを片手に みんな立ったまま 一口ずつすすっている" },
+        { "speaker": "", "face": "", "text": "列の後ろについて 同じように紙コップを受け取った" },
+        { "speaker": "", "face": "", "text": "熱くて甘い カルダモンが 鼻の奥へすっと抜ける" },
+        { "speaker": "", "face": "", "text": "隣の男が 空のコップを軽く掲げてみせた 言葉は分からないが 乾杯らしい" },
+        { "speaker": "hajime", "face": "smile", "text": "（……乾杯 紙コップ一杯で 知らない人と並べる）" }
       ]
     },
     {
       "dialogue_id": "ch4_souq_stall_shawarma",
       "comment": "スークの屋台。シャワルマ＝縦の串で回しながら焼いた肉を薄く削ぎ、薄いパンににんにくのソース・酢漬けの野菜と巻いたもの。体力が少し戻る（コード側）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "屋台の前に立つと、脂の焼ける匂いが先に来た。縦の串で、肉が回っている。" },
-        { "speaker": "", "face": "", "text": "回る肉の塊を、店主が長い包丁で薄く削いでいく。" },
-        { "speaker": "", "face": "", "text": "薄いパンに広げて、にんにくのソースと酢漬けの野菜を足し、くるりと巻いた。" },
-        { "speaker": "", "face": "", "text": "紙に包まれた巻きものは、手のひらに熱い。歩きながら、端にかじりついた。" },
-        { "speaker": "hajime", "face": "surprise", "text": "（熱っ……でも、うまい。腹が減ってたの、今さら気づいた）" },
-        { "speaker": "", "face": "", "text": "酢漬けの酸っぱさが、肉の脂をさっぱり流していく。" }
+        { "speaker": "", "face": "", "text": "屋台の前に立つと 脂の焼ける匂いが先に来た 縦の串で 肉が回っている" },
+        { "speaker": "", "face": "", "text": "回る肉の塊を 店主が長い包丁で薄く削いでいく" },
+        { "speaker": "", "face": "", "text": "薄いパンに広げて にんにくのソースと酢漬けの野菜を足し くるりと巻いた" },
+        { "speaker": "", "face": "", "text": "紙に包まれた巻きものは 手のひらに熱い 歩きながら 端にかじりついた" },
+        { "speaker": "hajime", "face": "surprise", "text": "（熱っ……でも うまい 腹が減ってたの 今さら気づいた）" },
+        { "speaker": "", "face": "", "text": "酢漬けの酸っぱさが 肉の脂をさっぱり流していく" }
       ]
     },
     {
       "dialogue_id": "ch4_souq_stall_shawarma_b",
       "comment": "スークの屋台の二度目から（#3097 で品ごとに3本を買った回数で巡回。ch4-dubai-local.js の STALL_TALKS）。体力の文・報酬は書かない（コード側）。時間帯・天気・大会に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "シャワルマの屋台で、今日は店主が肉を削ぐのを最初から見ていた。" },
-        { "speaker": "", "face": "", "text": "長い包丁が、回る肉の表面の、焼けたところだけを薄くさらっていく。" },
-        { "speaker": "hajime", "face": "normal", "text": "（焼けた面だけを削いで、次が焼けるのを待つ。……炭を返す間と同じだ）" },
-        { "speaker": "", "face": "", "text": "巻いてもらったシャワルマは、今日も手のひらに熱い。" },
-        { "speaker": "", "face": "", "text": "にんにくのソースが、端から垂れそうになる。慌てて紙を折り返した。" }
+        { "speaker": "", "face": "", "text": "シャワルマの屋台で 今日は店主が肉を削ぐのを最初から見ていた" },
+        { "speaker": "", "face": "", "text": "長い包丁が 回る肉の表面の 焼けたところだけを薄くさらっていく" },
+        { "speaker": "hajime", "face": "normal", "text": "（焼けた面だけを削いで 次が焼けるのを待つ ……炭を返す間と同じだ）" },
+        { "speaker": "", "face": "", "text": "巻いてもらったシャワルマは 今日も手のひらに熱い" },
+        { "speaker": "", "face": "", "text": "にんにくのソースが 端から垂れそうになる 慌てて紙を折り返した" }
       ]
     },
     {
       "dialogue_id": "ch4_souq_stall_shawarma_c",
       "comment": "スークの屋台の二度目から（#3097 で品ごとに3本を買った回数で巡回。ch4-dubai-local.js の STALL_TALKS）。体力の文・報酬は書かない（コード側）。時間帯・天気・大会に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "シャワルマを頼むと、店主が酢漬けの瓶を指さして、何か聞いた。" },
-        { "speaker": "", "face": "", "text": "「もっと？」という顔らしい。うなずくと、酢漬けのきゅうりが倍になった。" },
-        { "speaker": "", "face": "", "text": "薄いパンに肉を広げ、ソースと野菜を足して、くるりと巻く。" },
-        { "speaker": "", "face": "", "text": "一口かじると、酸っぱさが先に来て、後から肉の脂が追いかけてくる。" },
-        { "speaker": "hajime", "face": "smile", "text": "（酸っぱいのが多いと、最後まで重くならない……配合と同じだ）" }
+        { "speaker": "", "face": "", "text": "シャワルマを頼むと 店主が酢漬けの瓶を指さして 何か聞いた" },
+        { "speaker": "", "face": "", "text": "「もっと？」という顔らしい うなずくと 酢漬けのきゅうりが倍になった" },
+        { "speaker": "", "face": "", "text": "薄いパンに肉を広げ ソースと野菜を足して くるりと巻く" },
+        { "speaker": "", "face": "", "text": "一口かじると 酸っぱさが先に来て 後から肉の脂が追いかけてくる" },
+        { "speaker": "hajime", "face": "smile", "text": "（酸っぱいのが多いと 最後まで重くならない……配合と同じだ）" }
       ]
     },
     {
       "dialogue_id": "ch4_souq_stall_luqaimat",
       "comment": "スークの屋台。ルカイマット＝小さく丸めて揚げた生地に、デーツの蜜（または蜂蜜）をかけた菓子。生地にサフランやカルダモンを入れることが多い。体力が少し戻る（コード側）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "揚げたての小さな団子が、紙の舟に盛られた。上から、デーツの蜜がたっぷりかけられた。" },
-        { "speaker": "", "face": "", "text": "受け取って「シュクラン」と言うと、店主は胸に手を当てて笑った。" },
-        { "speaker": "", "face": "", "text": "つまようじで一つ刺して、息を吹きかける。蜜が、紙の舟の底へ垂れた。" },
-        { "speaker": "", "face": "", "text": "外はかりっと、中はふわっと軽い。蜜の甘さの奥で、サフランがほのかに香った。" },
-        { "speaker": "hajime", "face": "smile", "text": "（一つのつもりが、手が止まらない）" },
-        { "speaker": "", "face": "", "text": "気づけば、舟の底に蜜だけが残っていた。" }
+        { "speaker": "", "face": "", "text": "揚げたての小さな団子が 紙の舟に盛られた 上から デーツの蜜がたっぷりかけられた" },
+        { "speaker": "", "face": "", "text": "受け取って「シュクラン」と言うと 店主は胸に手を当てて笑った" },
+        { "speaker": "", "face": "", "text": "つまようじで一つ刺して 息を吹きかける 蜜が 紙の舟の底へ垂れた" },
+        { "speaker": "", "face": "", "text": "外はかりっと 中はふわっと軽い 蜜の甘さの奥で サフランがほのかに香った" },
+        { "speaker": "hajime", "face": "smile", "text": "（一つのつもりが 手が止まらない）" },
+        { "speaker": "", "face": "", "text": "気づけば 舟の底に蜜だけが残っていた" }
       ]
     },
     {
       "dialogue_id": "ch4_souq_stall_luqaimat_b",
       "comment": "スークの屋台の二度目から（#3097 で品ごとに3本を買った回数で巡回。ch4-dubai-local.js の STALL_TALKS）。体力の文・報酬は書かない（コード側）。時間帯・天気・大会に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "ルカイマットの屋台では、ちょうど次の生地が油に落とされるところだった。" },
-        { "speaker": "", "face": "", "text": "店主はスプーン二本で生地を丸め、ぽとり、ぽとりと油へ落としていく。" },
-        { "speaker": "", "face": "", "text": "小さな団子は、沈んで、すぐに浮かんで、くるりと回った。" },
+        { "speaker": "", "face": "", "text": "ルカイマットの屋台では ちょうど次の生地が油に落とされるところだった" },
+        { "speaker": "", "face": "", "text": "店主はスプーン二本で生地を丸め ぽとり ぽとりと油へ落としていく" },
+        { "speaker": "", "face": "", "text": "小さな団子は 沈んで すぐに浮かんで くるりと回った" },
         { "speaker": "hajime", "face": "surprise", "text": "（自分で転がってる……）" },
-        { "speaker": "", "face": "", "text": "揚げたてに蜜をかけてもらって、熱いうちに一つ。外はかりっと、中はふわっとしていた。" }
+        { "speaker": "", "face": "", "text": "揚げたてに蜜をかけてもらって 熱いうちに一つ 外はかりっと 中はふわっとしていた" }
       ]
     },
     {
       "dialogue_id": "ch4_souq_stall_luqaimat_c",
       "comment": "スークの屋台の二度目から（#3097 で品ごとに3本を買った回数で巡回。ch4-dubai-local.js の STALL_TALKS）。体力の文・報酬は書かない（コード側）。時間帯・天気・大会に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "ルカイマットを受け取ると、店主がもう一つ、おまけで舟の端に載せた。" },
+        { "speaker": "", "face": "", "text": "ルカイマットを受け取ると 店主がもう一つ おまけで舟の端に載せた" },
         { "speaker": "hajime", "face": "smile", "text": "シュクラン" },
-        { "speaker": "", "face": "", "text": "店主は胸に手を当てて、それからこちらを指さして笑った。「また来たな」ということらしい。" },
-        { "speaker": "", "face": "", "text": "蜜を垂らさないように、紙の舟を傾けながら食べる。デーツの甘さの奥で、サフランが香る。" },
-        { "speaker": "hajime", "face": "normal", "text": "（顔を覚えてもらえるくらい、通ってたんだな）" }
+        { "speaker": "", "face": "", "text": "店主は胸に手を当てて それからこちらを指さして笑った 「また来たな」ということらしい" },
+        { "speaker": "", "face": "", "text": "蜜を垂らさないように 紙の舟を傾けながら食べる デーツの甘さの奥で サフランが香る" },
+        { "speaker": "hajime", "face": "normal", "text": "（顔を覚えてもらえるくらい 通ってたんだな）" }
       ]
     },
     {
       "dialogue_id": "ch4_inn_rest_b",
       "lines": [
-        {"speaker": "", "face": "", "text": "宿に戻って、冷えた水をコップに注いだ。コップに触れた指先が、ほっとする。"},
-        {"speaker": "", "face": "", "text": "冷房の風が、首筋の汗を静かにさらっていった。"},
-        {"speaker": "", "face": "", "text": "一口飲んでから、靴を脱いだ。足の裏に残っていた熱が、少しずつ引いていく。"},
-        {"speaker": "", "face": "", "text": "裸足のまま、床の冷たさをしばらく踏んでいた。"},
-        {"speaker": "hajime", "face": "normal", "text": "（出かける支度は、あとでいいか）"},
-        {"speaker": "", "face": "", "text": "コップを机の奥へ置いて、ベッドに横になった。カーテンの裾が、冷房の風で小さく揺れた。"},
-        {"speaker": "", "face": "", "text": "窓の外では、遠い車の音が、ときどき通りを横切る。"}
+        {"speaker": "", "face": "", "text": "宿に戻って 冷えた水をコップに注いだ コップに触れた指先が ほっとする"},
+        {"speaker": "", "face": "", "text": "冷房の風が 首筋の汗を静かにさらっていった"},
+        {"speaker": "", "face": "", "text": "一口飲んでから 靴を脱いだ 足の裏に残っていた熱が 少しずつ引いていく"},
+        {"speaker": "", "face": "", "text": "裸足のまま 床の冷たさをしばらく踏んでいた"},
+        {"speaker": "hajime", "face": "normal", "text": "（出かける支度は あとでいいか）"},
+        {"speaker": "", "face": "", "text": "コップを机の奥へ置いて ベッドに横になった カーテンの裾が 冷房の風で小さく揺れた"},
+        {"speaker": "", "face": "", "text": "窓の外では 遠い車の音が ときどき通りを横切る"}
       ]
     },
     {
       "dialogue_id": "ch4_inn_rest_c",
       "lines": [
-        {"speaker": "", "face": "", "text": "宿の部屋で、ポケットの中身を机に並べた。鍵と小銭、それから折れたレシート。"},
-        {"speaker": "", "face": "", "text": "鍵の隣に小銭を重ねて、端をそろえた。"},
-        {"speaker": "", "face": "", "text": "レシートを伸ばしかけて、手を止めた。買ったものは、もう鞄に入っている。"},
-        {"speaker": "hajime", "face": "normal", "text": "（片づけは、少し寝てからにしよう）"},
-        {"speaker": "", "face": "", "text": "充電の線を、枕元へ引き寄せた。"},
-        {"speaker": "", "face": "", "text": "灯りを一段落とすと、冷房の低い音だけが残った。"},
-        {"speaker": "", "face": "", "text": "鍵だけ取りやすい所に寄せた。枕に頬をつけると、廊下の話し声が遠くなった。"}
+        {"speaker": "", "face": "", "text": "宿の部屋で ポケットの中身を机に並べた 鍵と小銭 それから折れたレシート"},
+        {"speaker": "", "face": "", "text": "鍵の隣に小銭を重ねて 端をそろえた"},
+        {"speaker": "", "face": "", "text": "レシートを伸ばしかけて 手を止めた 買ったものは もう鞄に入っている"},
+        {"speaker": "hajime", "face": "normal", "text": "（片づけは 少し寝てからにしよう）"},
+        {"speaker": "", "face": "", "text": "充電の線を 枕元へ引き寄せた"},
+        {"speaker": "", "face": "", "text": "灯りを一段落とすと 冷房の低い音だけが残った"},
+        {"speaker": "", "face": "", "text": "鍵だけ取りやすい所に寄せた 枕に頬をつけると 廊下の話し声が遠くなった"}
       ]
     },
     {
       "dialogue_id": "ch4_inn_rest_d",
       "comment": "宿で休む（昼・夜どちらでも読める）。#3097。浴室でシャツを洗って干す。",
       "lines": [
-        { "speaker": "", "face": "", "text": "宿の浴室で、汗を吸ったシャツを手で洗った。" },
-        { "speaker": "", "face": "", "text": "水を替えるたびに、少しずつ濁りが薄くなっていく。三回目で、水はほとんど透明になった。" },
+        { "speaker": "", "face": "", "text": "宿の浴室で 汗を吸ったシャツを手で洗った" },
+        { "speaker": "", "face": "", "text": "水を替えるたびに 少しずつ濁りが薄くなっていく 三回目で 水はほとんど透明になった" },
         { "speaker": "hajime", "face": "normal", "text": "（毎日これだけ汗をかいてるんだな）" },
-        { "speaker": "", "face": "", "text": "絞ったシャツをハンガーに掛けて、冷房の風が当たる所へ吊るした。" },
-        { "speaker": "", "face": "", "text": "ベッドに腰を下ろして、揺れる袖をしばらく眺めていた。" },
-        { "speaker": "hajime", "face": "normal", "text": "（乾くまでの間、何もしなくていい理由ができた）" }
+        { "speaker": "", "face": "", "text": "絞ったシャツをハンガーに掛けて 冷房の風が当たる所へ吊るした" },
+        { "speaker": "", "face": "", "text": "ベッドに腰を下ろして 揺れる袖をしばらく眺めていた" },
+        { "speaker": "hajime", "face": "normal", "text": "（乾くまでの間 何もしなくていい理由ができた）" }
       ]
     },
     {
       "dialogue_id": "ch4_inn_rest_e",
       "comment": "宿で休む（昼・夜どちらでも読める）。#3097。冷房の温度を一度ずつ探る。",
       "lines": [
-        { "speaker": "", "face": "", "text": "宿の部屋の冷房は、強いか弱いかの二つしかないみたいに感じる。" },
-        { "speaker": "", "face": "", "text": "リモコンの表示を一度だけ上げて、しばらく待った。少し暑い。" },
-        { "speaker": "", "face": "", "text": "一度戻して、風の向きだけ変えてみる。今度は、顔にだけ冷たい風が当たる。" },
-        { "speaker": "hajime", "face": "normal", "text": "（……炭を一つ動かすのと、同じくらい難しいな）" },
-        { "speaker": "", "face": "", "text": "風を天井へ向けると、部屋の空気がゆっくり混ざって、やっと落ち着いた。" },
-        { "speaker": "hajime", "face": "normal", "text": "（数字を変えるより、流れを変えるほうが効くこともあるのか）" },
-        { "speaker": "", "face": "", "text": "ちょうどいい部屋で横になると、すぐにまぶたが重くなった。" }
+        { "speaker": "", "face": "", "text": "宿の部屋の冷房は 強いか弱いかの二つしかないみたいに感じる" },
+        { "speaker": "", "face": "", "text": "リモコンの表示を一度だけ上げて しばらく待った 少し暑い" },
+        { "speaker": "", "face": "", "text": "一度戻して 風の向きだけ変えてみる 今度は 顔にだけ冷たい風が当たる" },
+        { "speaker": "hajime", "face": "normal", "text": "（……炭を一つ動かすのと 同じくらい難しいな）" },
+        { "speaker": "", "face": "", "text": "風を天井へ向けると 部屋の空気がゆっくり混ざって やっと落ち着いた" },
+        { "speaker": "hajime", "face": "normal", "text": "（数字を変えるより 流れを変えるほうが効くこともあるのか）" },
+        { "speaker": "", "face": "", "text": "ちょうどいい部屋で横になると すぐにまぶたが重くなった" }
       ]
     },
     {
@@ -1237,49 +1237,49 @@
       "comment": "スミさんからの夜の電話（#3097 PR-K・計画 4-1）。DAY7 の時差の電話（ch4_dubai_story.json の ch4_story_sumi_call）を読んだ後の夜に、宿で休むと _b〜_e を一本ずつ順に読む（一度きり。ch4-dubai-daily.js の SUMI_NIGHT_CALLS）。日本は閉店後の夜中で、スミさんは一人で店を回している。話題は tonari・つむぎ・常連の近況。大会・ほかの選手・審査員・スミさんの過去（ドバイの路地裏の店・シェイク）に触れない。好感度・能力・お金は付けない（休んだ体力はコード側）。 窓際の無口な常連が、はじめの帰りを聞いた。スミさんは客のことを書きつける古いレシートに一行足す（ch2_shift_talk_receipts を読んでいなくても成り立つ書き方）。",
       "lines": [
         { "type": "sfx", "id": "phone" },
-        { "speaker": "", "face": "", "text": "宿の部屋で横になっていると、スマホが鳴った。画面に「tonari」と出ている。" },
-        { "speaker": "", "face": "", "text": "今度は、出たときから閉店後のカウンターが映っていた。" },
-        { "speaker": "hajime", "face": "smile", "text": "映ってます。最初から、ちゃんと" },
-        { "speaker": "sumi", "face": "normal", "text": "立てかけ方は、覚えた" },
-        { "speaker": "", "face": "", "text": "スマホは、たぶんレジの横に立ててある。画面の端で、スミさんがグラスを拭いていた。" },
-        { "speaker": "sumi", "face": "normal", "text": "窓際の、ヘッドホンの客な。いつも一言もしゃべらねえ人だ" },
+        { "speaker": "", "face": "", "text": "宿の部屋で横になっていると スマホが鳴った 画面に「tonari」と出ている" },
+        { "speaker": "", "face": "", "text": "今度は 出たときから閉店後のカウンターが映っていた" },
+        { "speaker": "hajime", "face": "smile", "text": "映ってます 最初から ちゃんと" },
+        { "speaker": "sumi", "face": "normal", "text": "立てかけ方は 覚えた" },
+        { "speaker": "", "face": "", "text": "スマホは たぶんレジの横に立ててある 画面の端で スミさんがグラスを拭いていた" },
+        { "speaker": "sumi", "face": "normal", "text": "窓際の ヘッドホンの客な いつも一言もしゃべらねえ人だ" },
         { "speaker": "hajime", "face": "normal", "text": "ミント少なめの人ですよね" },
-        { "speaker": "sumi", "face": "normal", "text": "今日、帰りがけに、初めて声をかけてきた" },
-        { "speaker": "hajime", "face": "surprise", "text": "あの人が、ですか" },
-        { "speaker": "sumi", "face": "normal", "text": "……あの若いのは、いつ帰るんだ、だと" },
-        { "speaker": "", "face": "", "text": "思わず、ベッドの上で座り直した。" },
+        { "speaker": "sumi", "face": "normal", "text": "今日 帰りがけに 初めて声をかけてきた" },
+        { "speaker": "hajime", "face": "surprise", "text": "あの人が ですか" },
+        { "speaker": "sumi", "face": "normal", "text": "……あの若いのは いつ帰るんだ だと" },
+        { "speaker": "", "face": "", "text": "思わず ベッドの上で座り直した" },
         { "speaker": "hajime", "face": "normal", "text": "何て答えたんですか" },
-        { "speaker": "sumi", "face": "normal", "text": "そのうち帰る、と言った。……うなずいて、帰っていった" },
-        { "speaker": "", "face": "", "text": "スミさんが、レジの下から輪ゴムで留めた紙の束を出した。客のことを書いておく、古いレシートだ。" },
-        { "speaker": "sumi", "face": "normal", "text": "一行、足しとく" },
-        { "speaker": "", "face": "", "text": "裏に何か書いている。画面越しでは、字までは読めなかった。" },
-        { "speaker": "hajime", "face": "smile", "text": "（何て書いたのか、帰ったら聞こう）" },
-        { "speaker": "sumi", "face": "normal", "text": "グラスが、まだ残ってる。……切るぞ" },
-        { "speaker": "", "face": "", "text": "通話が切れた。暗くなった画面を伏せて、目を閉じた。" }
+        { "speaker": "sumi", "face": "normal", "text": "そのうち帰る と言った ……うなずいて 帰っていった" },
+        { "speaker": "", "face": "", "text": "スミさんが レジの下から輪ゴムで留めた紙の束を出した 客のことを書いておく 古いレシートだ" },
+        { "speaker": "sumi", "face": "normal", "text": "一行 足しとく" },
+        { "speaker": "", "face": "", "text": "裏に何か書いている 画面越しでは 字までは読めなかった" },
+        { "speaker": "hajime", "face": "smile", "text": "（何て書いたのか 帰ったら聞こう）" },
+        { "speaker": "sumi", "face": "normal", "text": "グラスが まだ残ってる ……切るぞ" },
+        { "speaker": "", "face": "", "text": "通話が切れた 暗くなった画面を伏せて 目を閉じた" }
       ]
     },
     {
       "dialogue_id": "ch4_sumi_call_c",
       "comment": "スミさんからの夜の電話（#3097 PR-K・計画 4-1。前置きは ch4_sumi_call_b と同じ）。つむぎが入口の黒板に描いていった絵（猫とラクダの足元を薔薇のつるが埋める）を、スミさんがビデオで見せる。閉店の札を裏返し、グラスを重ねていった（恋愛を進めない）。つむぎが同じ便でドバイに来ている保存では読まない（ch4-dubai-daily.js が飛ばす）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "冷房の音を聞きながら目を閉じかけたとき、スマホが震えた。tonariからだ。" },
-        { "speaker": "", "face": "", "text": "出ると、画面いっぱいに、店の入口の黒板が映った。" },
-        { "speaker": "hajime", "face": "surprise", "text": "……黒板、ですか？" },
-        { "speaker": "sumi", "face": "normal", "text": "つむぎが描いてった。お前に見せろ、とさ" },
-        { "speaker": "", "face": "", "text": "今日のおすすめの横に、いつもの猫がいる。その隣に、こぶのある生き物が増えていた。" },
-        { "speaker": "hajime", "face": "normal", "text": "これ、ラクダですか" },
-        { "speaker": "sumi", "face": "normal", "text": "ああ。そいつの足元、見てみろ" },
-        { "speaker": "", "face": "", "text": "猫とラクダの足元を、細い薔薇のつるが埋めている。花びらの間に、小さな目があった。" },
-        { "speaker": "hajime", "face": "smile", "text": "（……これ、目だ。こっちにも、もう一つ）" },
-        { "speaker": "sumi", "face": "normal", "text": "閉める前に、札まで裏返していった。頼んでねえのに" },
-        { "speaker": "sumi", "face": "thinking", "text": "グラスも、流しの横に重ねてあった。客にやらせることじゃねえ" },
-        { "speaker": "hajime", "face": "normal", "text": "つむぎちゃん、何て言ってました？" },
-        { "speaker": "sumi", "face": "normal", "text": "気になると、線が引けないんです、だと" },
-        { "speaker": "", "face": "", "text": "画面が揺れて、黒板からスミさんの顔に戻った。眉間のしわが、いつもより浅い。" },
-        { "speaker": "sumi", "face": "normal", "text": "このラクダ、笑ってるのか" },
+        { "speaker": "", "face": "", "text": "冷房の音を聞きながら目を閉じかけたとき スマホが震えた tonariからだ" },
+        { "speaker": "", "face": "", "text": "出ると 画面いっぱいに 店の入口の黒板が映った" },
+        { "speaker": "hajime", "face": "surprise", "text": "……黒板 ですか？" },
+        { "speaker": "sumi", "face": "normal", "text": "つむぎが描いてった お前に見せろ とさ" },
+        { "speaker": "", "face": "", "text": "今日のおすすめの横に いつもの猫がいる その隣に こぶのある生き物が増えていた" },
+        { "speaker": "hajime", "face": "normal", "text": "これ ラクダですか" },
+        { "speaker": "sumi", "face": "normal", "text": "ああ そいつの足元 見てみろ" },
+        { "speaker": "", "face": "", "text": "猫とラクダの足元を 細い薔薇のつるが埋めている 花びらの間に 小さな目があった" },
+        { "speaker": "hajime", "face": "smile", "text": "（……これ 目だ こっちにも もう一つ）" },
+        { "speaker": "sumi", "face": "normal", "text": "閉める前に 札まで裏返していった 頼んでねえのに" },
+        { "speaker": "sumi", "face": "thinking", "text": "グラスも 流しの横に重ねてあった 客にやらせることじゃねえ" },
+        { "speaker": "hajime", "face": "normal", "text": "つむぎちゃん 何て言ってました？" },
+        { "speaker": "sumi", "face": "normal", "text": "気になると 線が引けないんです だと" },
+        { "speaker": "", "face": "", "text": "画面が揺れて 黒板からスミさんの顔に戻った 眉間のしわが いつもより浅い" },
+        { "speaker": "sumi", "face": "normal", "text": "このラクダ 笑ってるのか" },
         { "speaker": "hajime", "face": "smile", "text": "笑ってますね……たぶん" },
         { "speaker": "sumi", "face": "smile", "text": "……そう伝えとく" },
-        { "speaker": "", "face": "", "text": "通話が切れたあとも、笑っているらしいラクダの顔が、まぶたの裏に残っていた。" }
+        { "speaker": "", "face": "", "text": "通話が切れたあとも 笑っているらしいラクダの顔が まぶたの裏に残っていた" }
       ]
     },
     {
@@ -1287,149 +1287,149 @@
       "comment": "スミさんからの夜の電話（#3097 PR-K・計画 4-1。前置きは ch4_sumi_call_b と同じ）。C.STATIONでシーシャを覚えた学生が、初めての tonari で「辛くなった」と自分から言えた。言ってくれる客には炭が間に合う（スミさんの手仕事）。スミさんは千翠の店を「入口だけは、ちゃんとしてる」とだけ言い、はじめが聞き返すと話を変える（二人の昔の話は第4章の大会後 ch4_sensu_old_rival と帰国後 ch4_sumi_return まで明かさない。千翠を審査・大会の話に出さない）。",
       "lines": [
         { "type": "sfx", "id": "phone" },
-        { "speaker": "", "face": "", "text": "シャワーから戻ると、スマホが鳴っていた。今夜は画面が暗いまま、声だけの電話だった。" },
-        { "speaker": "", "face": "", "text": "向こうで、水を流す音がしている。ボトルを洗っているらしい。" },
-        { "speaker": "sumi", "face": "normal", "text": "今日、初めての客が来た。学生だ" },
-        { "speaker": "sumi", "face": "normal", "text": "シーシャは初めてじゃねえ。C.STATIONで覚えたんだと" },
-        { "speaker": "hajime", "face": "normal", "text": "会長の、チェーンのお店ですね" },
+        { "speaker": "", "face": "", "text": "シャワーから戻ると スマホが鳴っていた 今夜は画面が暗いまま 声だけの電話だった" },
+        { "speaker": "", "face": "", "text": "向こうで 水を流す音がしている ボトルを洗っているらしい" },
+        { "speaker": "sumi", "face": "normal", "text": "今日 初めての客が来た 学生だ" },
+        { "speaker": "sumi", "face": "normal", "text": "シーシャは初めてじゃねえ C.STATIONで覚えたんだと" },
+        { "speaker": "hajime", "face": "normal", "text": "会長の チェーンのお店ですね" },
         { "speaker": "sumi", "face": "normal", "text": "……ああ" },
-        { "speaker": "sumi", "face": "normal", "text": "吸い始めて少しして、辛くなったって、自分から言ってきた" },
-        { "speaker": "hajime", "face": "surprise", "text": "初めての店で、ですか" },
-        { "speaker": "sumi", "face": "normal", "text": "向こうで、言っていいって教わったらしい" },
-        { "speaker": "", "face": "", "text": "水の音が止まった。少しだけ、間が空いた。" },
-        { "speaker": "sumi", "face": "normal", "text": "言ってくれる客には、炭が間に合う。黙って我慢されたら、それまでだ" },
-        { "speaker": "sumi", "face": "thinking", "text": "……あいつの店は、入口だけは、ちゃんとしてる" },
-        { "speaker": "hajime", "face": "normal", "text": "あいつ、って……" },
-        { "speaker": "sumi", "face": "normal", "text": "そっちは、何時だ" },
-        { "speaker": "hajime", "face": "normal", "text": "……まだ、夜の早いうちです" },
-        { "speaker": "sumi", "face": "normal", "text": "なら、もう少し起きてろ。俺は寝る" },
-        { "speaker": "", "face": "", "text": "通話は、それで切れた。聞き返す間は、なかった。" },
-        { "speaker": "hajime", "face": "normal", "text": "（入口だけは、か。……今の、褒めてたよな）" }
+        { "speaker": "sumi", "face": "normal", "text": "吸い始めて少しして 辛くなったって 自分から言ってきた" },
+        { "speaker": "hajime", "face": "surprise", "text": "初めての店で ですか" },
+        { "speaker": "sumi", "face": "normal", "text": "向こうで 言っていいって教わったらしい" },
+        { "speaker": "", "face": "", "text": "水の音が止まった 少しだけ 間が空いた" },
+        { "speaker": "sumi", "face": "normal", "text": "言ってくれる客には 炭が間に合う 黙って我慢されたら それまでだ" },
+        { "speaker": "sumi", "face": "thinking", "text": "……あいつの店は 入口だけは ちゃんとしてる" },
+        { "speaker": "hajime", "face": "normal", "text": "あいつ って……" },
+        { "speaker": "sumi", "face": "normal", "text": "そっちは 何時だ" },
+        { "speaker": "hajime", "face": "normal", "text": "……まだ 夜の早いうちです" },
+        { "speaker": "sumi", "face": "normal", "text": "なら もう少し起きてろ 俺は寝る" },
+        { "speaker": "", "face": "", "text": "通話は それで切れた 聞き返す間は なかった" },
+        { "speaker": "hajime", "face": "normal", "text": "（入口だけは か ……今の 褒めてたよな）" }
       ]
     },
     {
       "dialogue_id": "ch4_sumi_call_e",
       "comment": "スミさんからの夜の電話（#3097 PR-K・計画 4-1。前置きは ch4_sumi_call_b と同じ）。閉店後の tonari に、棚の古いCDラジカセの二枚目の四曲目（閉店が近い合図。ch2_shift_talk_cd_player を読んでいなくても成り立つ書き方）。一人だと片づけがずれて、炭を見る目が減る（帰国後 ch4_sumi_return の「一人で回して分かった」の前振り。人を入れる話はしない）。閉店後にスミさんが一人で吸うカルダモンの一台（ch1_sumi_secret・characters.json の好み）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "ベッドに寝転んで電話に出ると、聞き覚えのある曲が、小さく流れていた。" },
-        { "speaker": "hajime", "face": "surprise", "text": "これ、二枚目の四曲目ですよね" },
+        { "speaker": "", "face": "", "text": "ベッドに寝転んで電話に出ると 聞き覚えのある曲が 小さく流れていた" },
+        { "speaker": "hajime", "face": "surprise", "text": "これ 二枚目の四曲目ですよね" },
         { "speaker": "sumi", "face": "normal", "text": "……よく分かるな" },
-        { "speaker": "hajime", "face": "smile", "text": "閉店の曲ですから。体が覚えてます" },
-        { "speaker": "sumi", "face": "normal", "text": "今日は、片づけが、この曲に間に合わなかった" },
-        { "speaker": "", "face": "", "text": "向こうで、洗ったホースをフックに掛ける音がした。一本、また一本。" },
-        { "speaker": "sumi", "face": "normal", "text": "一人だと、洗い物が後ろへずれる。ずれた分、炭を見る目が減る" },
-        { "speaker": "hajime", "face": "normal", "text": "帰ったら、全部やります" },
-        { "speaker": "sumi", "face": "normal", "text": "全部はいい。半分やれ" },
-        { "speaker": "hajime", "face": "normal", "text": "お客さん、もういないのに、曲はかけてるんですね" },
-        { "speaker": "sumi", "face": "thinking", "text": "……止めると、店が静かすぎる" },
-        { "speaker": "", "face": "", "text": "少しして、こぽ、と水の揺れる音が届いた。閉店後に、スミさんが一人で吸う一台だ。" },
+        { "speaker": "hajime", "face": "smile", "text": "閉店の曲ですから 体が覚えてます" },
+        { "speaker": "sumi", "face": "normal", "text": "今日は 片づけが この曲に間に合わなかった" },
+        { "speaker": "", "face": "", "text": "向こうで 洗ったホースをフックに掛ける音がした 一本 また一本" },
+        { "speaker": "sumi", "face": "normal", "text": "一人だと 洗い物が後ろへずれる ずれた分 炭を見る目が減る" },
+        { "speaker": "hajime", "face": "normal", "text": "帰ったら 全部やります" },
+        { "speaker": "sumi", "face": "normal", "text": "全部はいい 半分やれ" },
+        { "speaker": "hajime", "face": "normal", "text": "お客さん もういないのに 曲はかけてるんですね" },
+        { "speaker": "sumi", "face": "thinking", "text": "……止めると 店が静かすぎる" },
+        { "speaker": "", "face": "", "text": "少しして こぽ と水の揺れる音が届いた 閉店後に スミさんが一人で吸う一台だ" },
         { "speaker": "hajime", "face": "normal", "text": "カルダモンですか" },
         { "speaker": "sumi", "face": "normal", "text": "他に何がある" },
-        { "speaker": "hajime", "face": "smile", "text": "（……匂いまで、届く気がした）" },
-        { "speaker": "sumi", "face": "normal", "text": "曲が終わる。……寝ろ" },
-        { "speaker": "", "face": "", "text": "通話が切れる前に、四曲目の最後の音が、小さく鳴った。" }
+        { "speaker": "hajime", "face": "smile", "text": "（……匂いまで 届く気がした）" },
+        { "speaker": "sumi", "face": "normal", "text": "曲が終わる ……寝ろ" },
+        { "speaker": "", "face": "", "text": "通話が切れる前に 四曲目の最後の音が 小さく鳴った" }
       ]
     },
     {
       "dialogue_id": "ch4_souq_talk_h",
       "comment": "スーク再訪（第4章ボリューム第2便・2026-11-27）。金物屋で予備の吸い口を買う。言い値で払おうとすると店主ががっかりし、やり取りの後で真ん中の値に決まる（店主本人の好みとして書き、国の決まりとして断定しない）。時間帯・大会に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "スークの金物屋の軒先に、真鍮の吸い口が並んでいた。予備を一つ、買っておきたい。" },
-        { "speaker": "", "face": "", "text": "値札は無い。指を一本立てて見せると、店主が通訳アプリに長々と話しかけた。" },
-        { "speaker": "", "face": "", "text": "アプリが「祖父の代からの細工だ。本当なら三倍の値だ」と読み上げる。" },
-        { "speaker": "hajime", "face": "normal", "text": "じゃあ、その値段で" },
-        { "speaker": "", "face": "", "text": "店主の眉が、がっかりしたように下がった。アプリが「それでは、話が終わってしまう」と訳す。" },
-        { "speaker": "hajime", "face": "surprise", "text": "（……言い値で買うと、つまらないのか）" },
-        { "speaker": "", "face": "", "text": "言われた値の半分を言ってみると、店主はうれしそうに天を仰ぎ、少し上の数字を出した。" },
-        { "speaker": "", "face": "", "text": "三度やり取りして、真ん中の値で握手した。店主は紙袋に、頼んでいない小さなブラシを一本足した。" },
-        { "speaker": "shop_clerk", "face": "", "text": "話してくれた、お礼だ" },
-        { "speaker": "hajime", "face": "smile", "text": "（値段を決める時間まで、この店の売り物なんだな）" }
+        { "speaker": "", "face": "", "text": "スークの金物屋の軒先に 真鍮の吸い口が並んでいた 予備を一つ 買っておきたい" },
+        { "speaker": "", "face": "", "text": "値札は無い 指を一本立てて見せると 店主が通訳アプリに長々と話しかけた" },
+        { "speaker": "", "face": "", "text": "アプリが「祖父の代からの細工だ 本当なら三倍の値だ」と読み上げる" },
+        { "speaker": "hajime", "face": "normal", "text": "じゃあ その値段で" },
+        { "speaker": "", "face": "", "text": "店主の眉が がっかりしたように下がった アプリが「それでは 話が終わってしまう」と訳す" },
+        { "speaker": "hajime", "face": "surprise", "text": "（……言い値で買うと つまらないのか）" },
+        { "speaker": "", "face": "", "text": "言われた値の半分を言ってみると 店主はうれしそうに天を仰ぎ 少し上の数字を出した" },
+        { "speaker": "", "face": "", "text": "三度やり取りして 真ん中の値で握手した 店主は紙袋に 頼んでいない小さなブラシを一本足した" },
+        { "speaker": "shop_clerk", "face": "", "text": "話してくれた お礼だ" },
+        { "speaker": "hajime", "face": "smile", "text": "（値段を決める時間まで この店の売り物なんだな）" }
       ]
     },
     {
       "dialogue_id": "ch4_souq_talk_i",
       "comment": "スーク再訪（第4章ボリューム第2便）。香水屋で手首にウードの香油を塗られ、宿でなるに「その手で作るな」と止められる（なるは鼻が利く・第1章の前夜のメモ）。石けんで三回洗っても残る。時間帯・大会の結果・前夜祭に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "スークの香水屋の前で、店主に手招きされた。黒っぽい香油を一滴、手首に塗られる。" },
-        { "speaker": "", "face": "", "text": "甘くて、煙のように重い香り。アプリが「ウード。木の香りだ」と読み上げた。" },
+        { "speaker": "", "face": "", "text": "スークの香水屋の前で 店主に手招きされた 黒っぽい香油を一滴 手首に塗られる" },
+        { "speaker": "", "face": "", "text": "甘くて 煙のように重い香り アプリが「ウード 木の香りだ」と読み上げた" },
         { "speaker": "hajime", "face": "smile", "text": "いい香りですね" },
-        { "speaker": "", "face": "", "text": "店主は満足そうにうなずき、もう片方の手首にも別の瓶を塗った。断る間もなかった。" },
-        { "speaker": "", "face": "", "text": "宿に戻ると、廊下ですれ違ったなるが、足を止めて鼻をひくつかせた。" },
-        { "speaker": "naru", "face": "surprise", "text": "……お前、今日は作るなよ" },
+        { "speaker": "", "face": "", "text": "店主は満足そうにうなずき もう片方の手首にも別の瓶を塗った 断る間もなかった" },
+        { "speaker": "", "face": "", "text": "宿に戻ると 廊下ですれ違ったなるが 足を止めて鼻をひくつかせた" },
+        { "speaker": "naru", "face": "surprise", "text": "……お前 今日は作るなよ" },
         { "speaker": "hajime", "face": "surprise", "text": "えっ" },
-        { "speaker": "naru", "face": "serious", "text": "その手で葉に触ったら、全部その匂いになる。三回は洗え" },
-        { "speaker": "", "face": "", "text": "言われたとおり石けんで三回洗っても、手首の奥に、まだ木の香りが残っていた。" },
-        { "speaker": "hajime", "face": "normal", "text": "（作る日は、手に香りを付けない。……当たり前のことを、忘れてた）" }
+        { "speaker": "naru", "face": "serious", "text": "その手で葉に触ったら 全部その匂いになる 三回は洗え" },
+        { "speaker": "", "face": "", "text": "言われたとおり石けんで三回洗っても 手首の奥に まだ木の香りが残っていた" },
+        { "speaker": "hajime", "face": "normal", "text": "（作る日は 手に香りを付けない ……当たり前のことを 忘れてた）" }
       ]
     },
     {
       "dialogue_id": "ch4_cafe_talk_g",
       "comment": "カフェ・ランタン再訪（第4章ボリューム第2便）。通訳アプリの行き違い。「少し軽く」が「light」と訳され、店員がライターを持ってくる。炭を寄せる仕草で伝わり、店員が炭を一つ外へ動かす（客は炭に触れない店・ch4_cafe_talk_c と同じ）。店員は cafe_staff。時間帯に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "二口目が少し重かった。手を挙げて、通訳アプリに「少し軽くしてください」と話しかける。" },
-        { "speaker": "", "face": "", "text": "画面を見た店員はうなずいて奥へ下がり、ライターを一つ持って戻ってきた。" },
-        { "speaker": "hajime", "face": "surprise", "text": "……あ、いえ、火じゃなくて" },
-        { "speaker": "", "face": "", "text": "アプリの画面をのぞくと、英語の文の真ん中に「light」とある。" },
-        { "speaker": "hajime", "face": "normal", "text": "（軽い、と、火、が同じ言葉なのか）" },
-        { "speaker": "", "face": "", "text": "言葉はあきらめて、指で炭をつまむ形を作り、ボウルの縁へそっと寄せる仕草をした。" },
-        { "speaker": "cafe_staff", "face": "", "text": "ああ、少し離しましょう" },
-        { "speaker": "", "face": "", "text": "店員は笑って、炭を一つだけ外へ動かした。次の一口は、ちょうどよかった。" },
-        { "speaker": "hajime", "face": "normal", "text": "（言葉より、手のほうが早かった。……作る人同士だからかな）" }
+        { "speaker": "", "face": "", "text": "二口目が少し重かった 手を挙げて 通訳アプリに「少し軽くしてください」と話しかける" },
+        { "speaker": "", "face": "", "text": "画面を見た店員はうなずいて奥へ下がり ライターを一つ持って戻ってきた" },
+        { "speaker": "hajime", "face": "surprise", "text": "……あ いえ 火じゃなくて" },
+        { "speaker": "", "face": "", "text": "アプリの画面をのぞくと 英語の文の真ん中に「light」とある" },
+        { "speaker": "hajime", "face": "normal", "text": "（軽い と 火 が同じ言葉なのか）" },
+        { "speaker": "", "face": "", "text": "言葉はあきらめて 指で炭をつまむ形を作り ボウルの縁へそっと寄せる仕草をした" },
+        { "speaker": "cafe_staff", "face": "", "text": "ああ 少し離しましょう" },
+        { "speaker": "", "face": "", "text": "店員は笑って 炭を一つだけ外へ動かした 次の一口は ちょうどよかった" },
+        { "speaker": "hajime", "face": "normal", "text": "（言葉より 手のほうが早かった ……作る人同士だからかな）" }
       ]
     },
     {
       "dialogue_id": "ch4_cafe_talk_h",
       "comment": "カフェ・ランタン再訪（第4章ボリューム第2便）。隣の席の年配の常連のホースの継ぎ目から空気が漏れる音に気づき、店員に知らせる。替わった後、常連がデーツを分けてくれる。常連は old_man、店員は cafe_staff。時間帯に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "隣の席の年配の常連が吸うたびに、ホースのどこかで、小さく空気の鳴る音がした。" },
-        { "speaker": "hajime", "face": "normal", "text": "（継ぎ目から漏れてる。ゴムがやせてるのかな）" },
-        { "speaker": "", "face": "", "text": "常連は気づかないのか、吸い込むたびに首をかしげ、煙の薄さに眉を寄せている。" },
-        { "speaker": "", "face": "", "text": "迷ってから、通りかかった店員を呼び止め、継ぎ目を指さして、口で小さく息を鳴らしてみせた。" },
-        { "speaker": "cafe_staff", "face": "", "text": "……失礼しました。すぐにお取り替えします" },
-        { "speaker": "", "face": "", "text": "新しいホースに替わると、常連は一口吸って、目を丸くした。それから、こちらへ皿を押し出した。" },
-        { "speaker": "", "face": "", "text": "デーツが三つ、きれいに並んでいた。" },
+        { "speaker": "", "face": "", "text": "隣の席の年配の常連が吸うたびに ホースのどこかで 小さく空気の鳴る音がした" },
+        { "speaker": "hajime", "face": "normal", "text": "（継ぎ目から漏れてる ゴムがやせてるのかな）" },
+        { "speaker": "", "face": "", "text": "常連は気づかないのか 吸い込むたびに首をかしげ 煙の薄さに眉を寄せている" },
+        { "speaker": "", "face": "", "text": "迷ってから 通りかかった店員を呼び止め 継ぎ目を指さして 口で小さく息を鳴らしてみせた" },
+        { "speaker": "cafe_staff", "face": "", "text": "……失礼しました すぐにお取り替えします" },
+        { "speaker": "", "face": "", "text": "新しいホースに替わると 常連は一口吸って 目を丸くした それから こちらへ皿を押し出した" },
+        { "speaker": "", "face": "", "text": "デーツが三つ きれいに並んでいた" },
         { "speaker": "old_man", "face": "", "text": "耳のいい客に" },
-        { "speaker": "hajime", "face": "smile", "text": "（音で分かることもある。……クラウドさんなら、もっと早く気づいたかな）" }
+        { "speaker": "hajime", "face": "smile", "text": "（音で分かることもある ……クラウドさんなら もっと早く気づいたかな）" }
       ]
     },
     {
       "dialogue_id": "ch4_alley_talk_g",
       "comment": "路地裏のカフェ再訪（第4章ボリューム第2便）。店の隅のテレビでサッカーのゴール。店じゅうが一度にホースを置いて立ち上がる間に、店員が台を回って炭を足す。注文と味わいの後に読む（TALKS_AFTER_ORDER）。旅装の男は出さない・匂わせない。時間帯に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "店の隅の小さなテレビで、サッカーの試合が流れていた。" },
-        { "speaker": "", "face": "", "text": "常連たちは吸いながら、横目で画面を追っている。" },
-        { "speaker": "", "face": "", "text": "不意に、店じゅうが立ち上がった。ホースがいっせいに置かれ、知らない言葉の歓声が重なる。" },
-        { "speaker": "", "face": "", "text": "つられて立ち上がり、知らない誰かと手を打ち合わせた。ゴールだったらしい。" },
-        { "speaker": "", "face": "", "text": "騒ぎが収まるまでの短い間に、店員が台から台へ回って、炭を一つずつ足していった。" },
-        { "speaker": "hajime", "face": "surprise", "text": "（みんながいっせいにホースを置いた、その間に……）" },
-        { "speaker": "", "face": "", "text": "席に戻った常連たちは、何事もなかったように次の一口を吸った。" },
-        { "speaker": "", "face": "", "text": "炭が替わったことに、誰も気づいていない。" },
-        { "speaker": "shop_clerk", "face": "", "text": "ゴールは、炭を替える時間です" },
-        { "speaker": "hajime", "face": "smile", "text": "（店じゅうが一度に休む瞬間を、待ってたんだ）" }
+        { "speaker": "", "face": "", "text": "店の隅の小さなテレビで サッカーの試合が流れていた" },
+        { "speaker": "", "face": "", "text": "常連たちは吸いながら 横目で画面を追っている" },
+        { "speaker": "", "face": "", "text": "不意に 店じゅうが立ち上がった ホースがいっせいに置かれ 知らない言葉の歓声が重なる" },
+        { "speaker": "", "face": "", "text": "つられて立ち上がり 知らない誰かと手を打ち合わせた ゴールだったらしい" },
+        { "speaker": "", "face": "", "text": "騒ぎが収まるまでの短い間に 店員が台から台へ回って 炭を一つずつ足していった" },
+        { "speaker": "hajime", "face": "surprise", "text": "（みんながいっせいにホースを置いた その間に……）" },
+        { "speaker": "", "face": "", "text": "席に戻った常連たちは 何事もなかったように次の一口を吸った" },
+        { "speaker": "", "face": "", "text": "炭が替わったことに 誰も気づいていない" },
+        { "speaker": "shop_clerk", "face": "", "text": "ゴールは 炭を替える時間です" },
+        { "speaker": "hajime", "face": "smile", "text": "（店じゅうが一度に休む瞬間を 待ってたんだ）" }
       ]
     },
     {
       "dialogue_id": "ch4_naru_dubai_11",
       "comment": "なると会う（第4章ボリューム第2便）。追加の小会話。旅の話・配合の見せ合い・前夜祭・大会の結果に触れない。時間帯に触れない。_6 で縮んだTシャツの代わりに、スークの服屋で襟のある白いシャツを買う（店員の勧める刺繍のシャツは返す）。前夜祭の入口で襟を直す ch4_wang_reception の前振りだが、前夜祭の名は出さない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "スークの服屋の前で、なるが白いシャツを体に当てていた。" },
-        { "speaker": "naru", "face": "normal", "text": "Tシャツ、一枚減ったからな。……人前に出る日用に、襟のあるやつ" },
-        { "speaker": "", "face": "", "text": "店員が奥から、金の刺繍の入った派手なシャツを出してきた。" },
-        { "speaker": "", "face": "", "text": "アプリが「あなたに、王の風格」と読み上げる。" },
+        { "speaker": "", "face": "", "text": "スークの服屋の前で なるが白いシャツを体に当てていた" },
+        { "speaker": "naru", "face": "normal", "text": "Tシャツ 一枚減ったからな ……人前に出る日用に 襟のあるやつ" },
+        { "speaker": "", "face": "", "text": "店員が奥から 金の刺繍の入った派手なシャツを出してきた" },
+        { "speaker": "", "face": "", "text": "アプリが「あなたに 王の風格」と読み上げる" },
         { "speaker": "naru", "face": "surprise", "text": "……王の風格" },
         { "type": "choice", "prompt": "派手なシャツについて聞かれている", "id": "ch4_naru_shirt", "choices": [{ "text": "ちょっとだけ似合うと言う", "next": "shirt_little" }, { "text": "白の方がなるらしい", "next": "shirt_white" }] },
-        { "speaker": "", "face": "", "text": "なるは刺繍のシャツを鏡の前で一度だけ当てて、黙って店員に返した。" },
-        { "speaker": "naru", "face": "normal", "text": "白でいい。煙の色が、ちゃんと見える" },
-        { "speaker": "", "face": "", "text": "包んでもらう間、なるは襟のボタンを留めたり外したりしていた。" },
-        { "speaker": "hajime", "face": "normal", "text": "（着慣れない服に緊張してるのは、俺だけじゃないんだな）" }
+        { "speaker": "", "face": "", "text": "なるは刺繍のシャツを鏡の前で一度だけ当てて 黙って店員に返した" },
+        { "speaker": "naru", "face": "normal", "text": "白でいい 煙の色が ちゃんと見える" },
+        { "speaker": "", "face": "", "text": "包んでもらう間 なるは襟のボタンを留めたり外したりしていた" },
+        { "speaker": "hajime", "face": "normal", "text": "（着慣れない服に緊張してるのは 俺だけじゃないんだな）" }
       ],
       "branches": {
         "shirt_little": [
-          { "speaker": "hajime", "face": "smile", "text": "似合うと思うよ。ちょっとだけ" },
+          { "speaker": "hajime", "face": "smile", "text": "似合うと思うよ ちょっとだけ" },
           { "speaker": "naru", "face": "serious", "text": "ちょっとだけって何だよ" }
         ],
         "shirt_white": [
-          { "speaker": "hajime", "face": "normal", "text": "白の方が、なるらしいと思う" },
+          { "speaker": "hajime", "face": "normal", "text": "白の方が なるらしいと思う" },
           { "speaker": "naru", "face": "normal", "text": "……だよな" },
           { "type": "set_flag", "flag": "_ch4_naru_shirt_white" }
         ]
@@ -1439,23 +1439,23 @@
       "dialogue_id": "ch4_naru_dubai_12",
       "comment": "なると会う（第4章ボリューム第2便）。追加の小会話。旅の話・配合の見せ合い・前夜祭・大会の結果に触れない。時間帯に触れない。ロビーで寝てしまったはじめに、なるが上着を掛けておく。逆さまの新聞で照れを隠す。服の匂いの話はしない（第5章後へ残す回収と重ねない）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "宿のロビーのソファで、いつの間にか眠っていた。冷房の風で、腕がすっかり冷えている。" },
-        { "speaker": "", "face": "", "text": "目を開けると、肩に見覚えのある上着が掛かっていた。" },
-        { "speaker": "", "face": "", "text": "向かいのソファで、なるが知らない国の新聞を広げていた。逆さまだった。" },
-        { "speaker": "hajime", "face": "normal", "text": "……なる、それ、逆" },
+        { "speaker": "", "face": "", "text": "宿のロビーのソファで いつの間にか眠っていた 冷房の風で 腕がすっかり冷えている" },
+        { "speaker": "", "face": "", "text": "目を開けると 肩に見覚えのある上着が掛かっていた" },
+        { "speaker": "", "face": "", "text": "向かいのソファで なるが知らない国の新聞を広げていた 逆さまだった" },
+        { "speaker": "hajime", "face": "normal", "text": "……なる それ 逆" },
         { "speaker": "naru", "face": "surprise", "text": "知ってる……読んでねえからな" },
         { "type": "choice", "prompt": "掛けてくれた上着について聞かれている", "id": "ch4_naru_jacket", "choices": [{ "text": "上着の礼を言う", "next": "jacket_thanks" }, { "text": "なるが冷えないか聞く", "next": "jacket_cold" }] },
-        { "speaker": "naru", "face": "normal", "text": "冷房の真下で寝るやつがあるか。風邪ひいたら、全部ふいになるぞ" },
-        { "speaker": "", "face": "", "text": "なるは新聞を畳んで、上着を取り返した。" },
-        { "speaker": "", "face": "", "text": "それから、ソファの上の冷房の吹き出し口を見上げて、羽根の向きを黙って一つ変えていった。" },
-        { "speaker": "hajime", "face": "smile", "text": "（文句を言いながら、風の向きまで直していくんだ）" }
+        { "speaker": "naru", "face": "normal", "text": "冷房の真下で寝るやつがあるか 風邪ひいたら 全部ふいになるぞ" },
+        { "speaker": "", "face": "", "text": "なるは新聞を畳んで 上着を取り返した" },
+        { "speaker": "", "face": "", "text": "それから ソファの上の冷房の吹き出し口を見上げて 羽根の向きを黙って一つ変えていった" },
+        { "speaker": "hajime", "face": "smile", "text": "（文句を言いながら 風の向きまで直していくんだ）" }
       ],
       "branches": {
         "jacket_thanks": [
-          { "speaker": "hajime", "face": "smile", "text": "上着、ありがとう" }
+          { "speaker": "hajime", "face": "smile", "text": "上着 ありがとう" }
         ],
         "jacket_cold": [
-          { "speaker": "hajime", "face": "normal", "text": "……なるは、寒くないの？" },
+          { "speaker": "hajime", "face": "normal", "text": "……なるは 寒くないの？" },
           { "speaker": "naru", "face": "normal", "text": "俺は走ってきたからいい" }
         ]
       }
@@ -1464,27 +1464,27 @@
       "dialogue_id": "ch4_naru_dubai_13",
       "comment": "なると会う（第4章ボリューム第2便）。追加の小会話。旅の話・配合の見せ合い・前夜祭・大会の結果に触れない。時間帯に触れない。宿の近くのスーパーで日本のカップ麺を見つけ、三倍の値段に迷って一つを半分ずつにする。商品名・実在ブランド名は出さない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "宿の近くのスーパーで、なるが棚の前から動かなくなった。" },
-        { "speaker": "naru", "face": "surprise", "text": "……おい。これ、日本のカップ麺だ" },
-        { "speaker": "", "face": "", "text": "見慣れた容器に、知らない文字の値札が貼ってある。日本で買う値段の、ちょうど三倍だった。" },
+        { "speaker": "", "face": "", "text": "宿の近くのスーパーで なるが棚の前から動かなくなった" },
+        { "speaker": "naru", "face": "surprise", "text": "……おい これ 日本のカップ麺だ" },
+        { "speaker": "", "face": "", "text": "見慣れた容器に 知らない文字の値札が貼ってある 日本で買う値段の ちょうど三倍だった" },
         { "speaker": "hajime", "face": "normal", "text": "高いね" },
         { "speaker": "naru", "face": "serious", "text": "高い……高いけど" },
-        { "speaker": "", "face": "", "text": "二人で値札を見つめたまま、しばらく黙った。" },
+        { "speaker": "", "face": "", "text": "二人で値札を見つめたまま しばらく黙った" },
         { "type": "choice", "prompt": "日本のカップ麺について聞かれている", "id": "ch4_cup_noodle", "choices": [{ "text": "一個を半分ずつにする", "next": "noodle_half" }, { "text": "前祝いに二個買う", "next": "noodle_two" }] },
-        { "speaker": "", "face": "", "text": "宿の給湯器でお湯を入れ、三分を待つ間、二人とも一言もしゃべらなかった。" },
-        { "speaker": "", "face": "", "text": "半分ずつのスープまで飲み干して、なるが長い息を吐いた。" },
+        { "speaker": "", "face": "", "text": "宿の給湯器でお湯を入れ 三分を待つ間 二人とも一言もしゃべらなかった" },
+        { "speaker": "", "face": "", "text": "半分ずつのスープまで飲み干して なるが長い息を吐いた" },
         { "speaker": "naru", "face": "smile", "text": "……二週間ぶんの元気が出た" },
         { "speaker": "hajime", "face": "smile", "text": "三倍の値段だけはあったね" }
       ],
       "branches": {
         "noodle_half": [
-          { "speaker": "hajime", "face": "smile", "text": "一個だけ買って、半分ずつにする？" },
+          { "speaker": "hajime", "face": "smile", "text": "一個だけ買って 半分ずつにする？" },
           { "speaker": "naru", "face": "smile", "text": "それだ" }
         ],
         "noodle_two": [
-          { "speaker": "hajime", "face": "smile", "text": "二個買おう。大会の前祝いで" },
-          { "speaker": "naru", "face": "serious", "text": "……一個だ。三倍だぞ" },
-          { "speaker": "", "face": "", "text": "結局、一個だけ買って、半分ずつにした。" }
+          { "speaker": "hajime", "face": "smile", "text": "二個買おう 大会の前祝いで" },
+          { "speaker": "naru", "face": "serious", "text": "……一個だ 三倍だぞ" },
+          { "speaker": "", "face": "", "text": "結局 一個だけ買って 半分ずつにした" }
         ]
       }
     },
@@ -1492,40 +1492,40 @@
       "dialogue_id": "ch4_naru_dubai_14",
       "comment": "なると会う（第4章ボリューム第2便）。追加の小会話。旅の話・前夜祭・大会の結果に触れない。配合は見せ合わない（背中合わせでノートを書き、同時に振り向いて「見てねえぞ」）。続きは帰ってから（ch4_two_tables でノートを見せ合う）。時間帯に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "宿のロビーの大きなソファで、なると背中合わせに座って、それぞれのノートを開いた。" },
+        { "speaker": "", "face": "", "text": "宿のロビーの大きなソファで なると背中合わせに座って それぞれのノートを開いた" },
         { "speaker": "naru", "face": "serious", "text": "見るなよ" },
-        { "speaker": "hajime", "face": "normal", "text": "見ないよ。そっちこそ" },
-        { "speaker": "", "face": "", "text": "しばらく、ペンの音だけが続いた。ふと、背中越しのなるのペンが止まった。" },
-        { "speaker": "", "face": "", "text": "振り向くと、なるも同じ瞬間に振り向いていた。" },
+        { "speaker": "hajime", "face": "normal", "text": "見ないよ そっちこそ" },
+        { "speaker": "", "face": "", "text": "しばらく ペンの音だけが続いた ふと 背中越しのなるのペンが止まった" },
+        { "speaker": "", "face": "", "text": "振り向くと なるも同じ瞬間に振り向いていた" },
         { "speaker": "naru", "face": "surprise", "text": "……見てねえぞ" },
         { "speaker": "hajime", "face": "surprise", "text": "俺も" },
-        { "speaker": "", "face": "", "text": "二人で前を向き直す。ロビーの係の人が、不思議そうにこちらを見て通り過ぎた。" },
-        { "speaker": "naru", "face": "smile", "text": "……見せるのは、帰ってからだな" },
-        { "speaker": "hajime", "face": "smile", "text": "うん。全部、帰ってから" }
+        { "speaker": "", "face": "", "text": "二人で前を向き直す ロビーの係の人が 不思議そうにこちらを見て通り過ぎた" },
+        { "speaker": "naru", "face": "smile", "text": "……見せるのは 帰ってからだな" },
+        { "speaker": "hajime", "face": "smile", "text": "うん 全部 帰ってから" }
       ]
     },
     {
       "dialogue_id": "ch4_practice_hall_7",
       "comment": "公式練習会場の再訪（第4章ボリューム第2便）。点検で冷房が十分止まる。冷房が止まると何分で一口目が重くなるかを測り、ノートの余白に書く（ch4_strategy の「いつ？」の余白。答えを見つけたかどうかには触れない）。配合の中身・太陽・シェイク・王煙楼に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "練習会場の冷房が、低い音を立てて止まった。係の人が、両手の指を十本立てて回っている。" },
-        { "speaker": "", "face": "", "text": "窓の無い部屋に、外の熱がじわじわと入ってくる。" },
-        { "speaker": "hajime", "face": "normal", "text": "（本番の舞台の暑さに、少しだけ近づく）" },
-        { "speaker": "", "face": "", "text": "台に火を入れ直して、ノートに時刻を書いた。冷房が止まってから、何分で一口目が重くなるか。" },
-        { "speaker": "", "face": "", "text": "三分で、額に汗がにじんだ。五分で、一口目がはっきり重くなった。" },
+        { "speaker": "", "face": "", "text": "練習会場の冷房が 低い音を立てて止まった 係の人が 両手の指を十本立てて回っている" },
+        { "speaker": "", "face": "", "text": "窓の無い部屋に 外の熱がじわじわと入ってくる" },
+        { "speaker": "hajime", "face": "normal", "text": "（本番の舞台の暑さに 少しだけ近づく）" },
+        { "speaker": "", "face": "", "text": "台に火を入れ直して ノートに時刻を書いた 冷房が止まってから 何分で一口目が重くなるか" },
+        { "speaker": "", "face": "", "text": "三分で 額に汗がにじんだ 五分で 一口目がはっきり重くなった" },
         { "type": "choice", "prompt": "重くなった一口について聞かれている", "id": "ch4_hall_heat", "choices": [{ "text": "炭を一つ外へ離す", "next": "heat_move" }, { "text": "冷房が戻るまで測る", "next": "heat_wait" }] },
-        { "speaker": "", "face": "", "text": "十分たって、冷房が戻った。冷たい風が当たると、煙の重さも少しずつ引いていく。" },
-        { "speaker": "hajime", "face": "normal", "text": "（五分か。……tonariの夜なら、十五分は持つのに）" },
-        { "speaker": "", "face": "", "text": "ノートの余白に、「冷房なし：五分で重い」と書き足した。" }
+        { "speaker": "", "face": "", "text": "十分たって 冷房が戻った 冷たい風が当たると 煙の重さも少しずつ引いていく" },
+        { "speaker": "hajime", "face": "normal", "text": "（五分か ……tonariの夜なら 十五分は持つのに）" },
+        { "speaker": "", "face": "", "text": "ノートの余白に 「冷房なし：五分で重い」と書き足した" }
       ],
       "branches": {
         "heat_move": [
-          { "speaker": "", "face": "", "text": "炭を一つ、外側へ離した。重さは、そこで増えなくなった。" },
-          { "speaker": "hajime", "face": "normal", "text": "（離せば止まる。……離すのが遅れたら、たぶん戻らない）" },
+          { "speaker": "", "face": "", "text": "炭を一つ 外側へ離した 重さは そこで増えなくなった" },
+          { "speaker": "hajime", "face": "normal", "text": "（離せば止まる ……離すのが遅れたら たぶん戻らない）" },
           { "type": "set_flag", "flag": "_ch4_hall_coal_moved" }
         ],
         "heat_wait": [
-          { "speaker": "", "face": "", "text": "手を出さずに、一口ごとに重さを数えた。" },
+          { "speaker": "", "face": "", "text": "手を出さずに 一口ごとに重さを数えた" },
           { "type": "set_flag", "flag": "_ch4_hall_waited" }
         ]
       }
@@ -1534,119 +1534,119 @@
       "dialogue_id": "ch4_practice_hall_8",
       "comment": "公式練習会場の再訪（第4章ボリューム第2便）。出展ブースの作り手がガラスのボトルをぶつけ、指の背で叩いてひびを探す。はじめが一か所だけ濁った音に気づき、細いひびが見つかる。言葉は交わさない（身ぶり）。配合の中身・太陽・シェイク・王煙楼に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "出展ブースの作り手が、ガラスのボトルを運ぶ途中で、台の角にぶつけた。鈍い音がした。" },
-        { "speaker": "", "face": "", "text": "作り手はボトルを明かりにかざして、指の背であちこちを軽く叩いた。" },
-        { "speaker": "", "face": "", "text": "澄んだ高い音が続く。" },
-        { "speaker": "", "face": "", "text": "うなずいて棚へ戻しかけた時、底の近くを叩いた音だけ、少し濁っていた気がした。" },
-        { "speaker": "hajime", "face": "normal", "text": "（……今の所だけ、音が違った）" },
-        { "speaker": "", "face": "", "text": "迷ってから近づいて、底を指さし、指の背で同じ所を叩く真似をしてみせた。" },
-        { "speaker": "", "face": "", "text": "作り手はもう一度叩いて、眉を寄せた。" },
-        { "speaker": "", "face": "", "text": "明かりの角度を変えると、底に髪の毛ほどの線が走っていた。" },
-        { "speaker": "", "face": "", "text": "作り手は胸に手を当てて、軽く頭を下げた。ひびの入ったボトルは、そっと箱へしまわれた。" },
-        { "speaker": "hajime", "face": "normal", "text": "（使う前で、よかった）" },
-        { "speaker": "hajime", "face": "normal", "text": "（……宿に戻ったら、自分のボトルも叩いてみよう）" }
+        { "speaker": "", "face": "", "text": "出展ブースの作り手が ガラスのボトルを運ぶ途中で 台の角にぶつけた 鈍い音がした" },
+        { "speaker": "", "face": "", "text": "作り手はボトルを明かりにかざして 指の背であちこちを軽く叩いた" },
+        { "speaker": "", "face": "", "text": "澄んだ高い音が続く" },
+        { "speaker": "", "face": "", "text": "うなずいて棚へ戻しかけた時 底の近くを叩いた音だけ 少し濁っていた気がした" },
+        { "speaker": "hajime", "face": "normal", "text": "（……今の所だけ 音が違った）" },
+        { "speaker": "", "face": "", "text": "迷ってから近づいて 底を指さし 指の背で同じ所を叩く真似をしてみせた" },
+        { "speaker": "", "face": "", "text": "作り手はもう一度叩いて 眉を寄せた" },
+        { "speaker": "", "face": "", "text": "明かりの角度を変えると 底に髪の毛ほどの線が走っていた" },
+        { "speaker": "", "face": "", "text": "作り手は胸に手を当てて 軽く頭を下げた ひびの入ったボトルは そっと箱へしまわれた" },
+        { "speaker": "hajime", "face": "normal", "text": "（使う前で よかった）" },
+        { "speaker": "hajime", "face": "normal", "text": "（……宿に戻ったら 自分のボトルも叩いてみよう）" }
       ]
     },
     {
       "dialogue_id": "ch4_inn_rest_f",
       "comment": "宿で休む（第4章ボリューム第2便。昼・夜どちらでも読める）。売店で絵はがきを買い、tonariの常連あてに書く。タクシーの運転手の「この街は、夜に座る」（ch4_opening）を受ける。届くのは自分の帰国より後だと分かる。大会のことは書かない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "宿の売店で、ラクダの写真の絵はがきを一枚買った。" },
-        { "speaker": "", "face": "", "text": "机に向かって宛名を書く。tonariの住所の下に、少し迷って「常連のみなさま」と足した。" },
-        { "speaker": "", "face": "", "text": "何を書くか、ペンが止まった。大会のことは、まだ何も書けない。" },
-        { "speaker": "hajime", "face": "normal", "text": "（タクシーの運転手さんが言ってた。……この街は、夜に座る）" },
-        { "speaker": "", "face": "", "text": "「こっちの店は、夜遅くまで席が埋まっています。みんな、ゆっくり吸います」とだけ書いた。" },
-        { "speaker": "", "face": "", "text": "受付で切手を頼むと、係の人がアプリに打ち込んで画面を見せてくれた。「届くのは、二週間後くらい」。" },
-        { "speaker": "hajime", "face": "surprise", "text": "……俺の方が、先に帰ってますね" },
-        { "speaker": "", "face": "", "text": "係の人は笑って、それでも丁寧に、はがきを郵便の箱へ入れてくれた。" },
-        { "speaker": "hajime", "face": "smile", "text": "（帰ってから、自分の書いたはがきを店で読むのか……それも悪くない）" }
+        { "speaker": "", "face": "", "text": "宿の売店で ラクダの写真の絵はがきを一枚買った" },
+        { "speaker": "", "face": "", "text": "机に向かって宛名を書く tonariの住所の下に 少し迷って「常連のみなさま」と足した" },
+        { "speaker": "", "face": "", "text": "何を書くか ペンが止まった 大会のことは まだ何も書けない" },
+        { "speaker": "hajime", "face": "normal", "text": "（タクシーの運転手さんが言ってた ……この街は 夜に座る）" },
+        { "speaker": "", "face": "", "text": "「こっちの店は 夜遅くまで席が埋まっています みんな ゆっくり吸います」とだけ書いた" },
+        { "speaker": "", "face": "", "text": "受付で切手を頼むと 係の人がアプリに打ち込んで画面を見せてくれた 「届くのは 二週間後くらい」" },
+        { "speaker": "hajime", "face": "surprise", "text": "……俺の方が 先に帰ってますね" },
+        { "speaker": "", "face": "", "text": "係の人は笑って それでも丁寧に はがきを郵便の箱へ入れてくれた" },
+        { "speaker": "hajime", "face": "smile", "text": "（帰ってから 自分の書いたはがきを店で読むのか……それも悪くない）" }
       ]
     },
     {
       "dialogue_id": "ch4_inn_rest_g",
       "comment": "宿で休む（第4章ボリューム第2便。昼・夜どちらでも読める）。通訳アプリの履歴に何度も残る「ゆっくりどうぞ」を、自分の口で言えるように練習する。発音の確認で「もう少しゆっくり」と言われる。大会の結果・審査員に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "宿のベッドに寝転んで、通訳アプリの履歴をさかのぼった。" },
-        { "speaker": "", "face": "", "text": "この数日、同じ言葉を何度も訳している。" },
-        { "speaker": "", "face": "", "text": "「ゆっくりどうぞ」。カフェでも、路地裏でも、市場でも。" },
-        { "speaker": "hajime", "face": "normal", "text": "（これくらいは、自分の口で言えたほうがいい）" },
-        { "speaker": "", "face": "", "text": "アプリの読み上げを真似して、天井に向かって小さく言ってみる。" },
+        { "speaker": "", "face": "", "text": "宿のベッドに寝転んで 通訳アプリの履歴をさかのぼった" },
+        { "speaker": "", "face": "", "text": "この数日 同じ言葉を何度も訳している" },
+        { "speaker": "", "face": "", "text": "「ゆっくりどうぞ」 カフェでも 路地裏でも 市場でも" },
+        { "speaker": "hajime", "face": "normal", "text": "（これくらいは 自分の口で言えたほうがいい）" },
+        { "speaker": "", "face": "", "text": "アプリの読み上げを真似して 天井に向かって小さく言ってみる" },
         { "speaker": "hajime", "face": "normal", "text": "……テイク・ユア・タイム" },
-        { "speaker": "", "face": "", "text": "発音を確かめる機能に話しかけると、画面に「もう少しゆっくり」と出た。" },
-        { "speaker": "hajime", "face": "surprise", "text": "（ゆっくりどうぞ、を、ゆっくり言えって言われた）" },
-        { "speaker": "", "face": "", "text": "三回目で、やっと丸がついた。" },
-        { "speaker": "hajime", "face": "smile", "text": "（座った人に、これだけは自分の声で言おう）" }
+        { "speaker": "", "face": "", "text": "発音を確かめる機能に話しかけると 画面に「もう少しゆっくり」と出た" },
+        { "speaker": "hajime", "face": "surprise", "text": "（ゆっくりどうぞ を ゆっくり言えって言われた）" },
+        { "speaker": "", "face": "", "text": "三回目で やっと丸がついた" },
+        { "speaker": "hajime", "face": "smile", "text": "（座った人に これだけは自分の声で言おう）" }
       ]
     },
     {
       "dialogue_id": "ch4_souq_talk_j",
       "comment": "スーク再訪（第4章ボリューム第2便）。スパイス屋の台にノートを置き忘れ、出口で気づいて戻る。店主が砂よけの透明な袋に入れて待っていた。店主も自分の帳面を持っている。時間帯・大会に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "スパイス屋の前で財布を出す時、手に持っていたノートを、台の端に置いた。" },
-        { "speaker": "", "face": "", "text": "スークの出口まで来て、手が軽いことに気づいた。" },
+        { "speaker": "", "face": "", "text": "スパイス屋の前で財布を出す時 手に持っていたノートを 台の端に置いた" },
+        { "speaker": "", "face": "", "text": "スークの出口まで来て 手が軽いことに気づいた" },
         { "speaker": "hajime", "face": "surprise", "text": "（……ノート！）" },
-        { "speaker": "", "face": "", "text": "走って戻ると、店主が店先でこちらを待っていた。ノートは、透明な袋に入れてあった。" },
-        { "speaker": "", "face": "", "text": "アプリが「砂が入ると、字が消える」と読み上げる。" },
-        { "speaker": "hajime", "face": "normal", "text": "ありがとうございます。これ、大事なもので" },
-        { "speaker": "", "face": "", "text": "店主は袋ごとノートを渡すと、表紙を指で軽く叩いた。" },
-        { "speaker": "", "face": "", "text": "それから、自分の胸ポケットの小さな帳面を叩いてみせた。" },
-        { "speaker": "hajime", "face": "smile", "text": "（……この人も、毎日何かを書いてるんだ）" },
-        { "speaker": "", "face": "", "text": "袋の口をしっかり閉じて、今度は鞄の一番奥にしまった。" }
+        { "speaker": "", "face": "", "text": "走って戻ると 店主が店先でこちらを待っていた ノートは 透明な袋に入れてあった" },
+        { "speaker": "", "face": "", "text": "アプリが「砂が入ると 字が消える」と読み上げる" },
+        { "speaker": "hajime", "face": "normal", "text": "ありがとうございます これ 大事なもので" },
+        { "speaker": "", "face": "", "text": "店主は袋ごとノートを渡すと 表紙を指で軽く叩いた" },
+        { "speaker": "", "face": "", "text": "それから 自分の胸ポケットの小さな帳面を叩いてみせた" },
+        { "speaker": "hajime", "face": "smile", "text": "（……この人も 毎日何かを書いてるんだ）" },
+        { "speaker": "", "face": "", "text": "袋の口をしっかり閉じて 今度は鞄の一番奥にしまった" }
       ]
     },
     {
       "dialogue_id": "ch4_cafe_talk_i",
       "comment": "カフェ・ランタン再訪（第4章ボリューム第2便。巡回の最後）。店員が顔を覚え、何も聞かずに「いつもの席」へ案内する。注文の中身には触れない（来店のたびに一台を選ぶ流れと食い違わせない）。tonariの常連の側の気持ちを、客の席で初めて知る。店員は cafe_staff。時間帯に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "店に入ると、店員がこちらの顔を見て、何も聞かずに歩き出した。" },
-        { "speaker": "cafe_staff", "face": "", "text": "いつもの席、空いています" },
-        { "speaker": "hajime", "face": "surprise", "text": "……あ、はい" },
-        { "speaker": "", "face": "", "text": "案内されたのは、いつもの窓際の席だった。座る前から、冷たい水が置いてある。" },
-        { "speaker": "", "face": "", "text": "座ってから、少し照れくさくなった。この街に来て、まだ二週間もたっていないのに。" },
-        { "speaker": "hajime", "face": "normal", "text": "（tonariの常連さんたちも、最初にこう言われた時、こんな気持ちだったのかな）" },
-        { "speaker": "hajime", "face": "smile", "text": "（覚えてもらえると、次も来たくなる。……客の席に座って、初めて分かった）" }
+        { "speaker": "", "face": "", "text": "店に入ると 店員がこちらの顔を見て 何も聞かずに歩き出した" },
+        { "speaker": "cafe_staff", "face": "", "text": "いつもの席 空いています" },
+        { "speaker": "hajime", "face": "surprise", "text": "……あ はい" },
+        { "speaker": "", "face": "", "text": "案内されたのは いつもの窓際の席だった 座る前から 冷たい水が置いてある" },
+        { "speaker": "", "face": "", "text": "座ってから 少し照れくさくなった この街に来て まだ二週間もたっていないのに" },
+        { "speaker": "hajime", "face": "normal", "text": "（tonariの常連さんたちも 最初にこう言われた時 こんな気持ちだったのかな）" },
+        { "speaker": "hajime", "face": "smile", "text": "（覚えてもらえると 次も来たくなる ……客の席に座って 初めて分かった）" }
       ]
     },
     {
       "dialogue_id": "ch4_alley_talk_h",
       "comment": "路地裏のカフェ再訪（第4章ボリューム第2便）。奥の盤の席の年配の常連（ch4_alley_talk_e で駒を教わった人）と一局指して負け、負けた者が次の一台を作るというその席の決まりで、常連の一台を作る。考える間に吸う人なので炭は遠め。注文と味わいの後に読む（TALKS_AFTER_ORDER）。旅装の男は出さない・匂わせない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "奥の盤の席の年配の常連に、手招きされた。この前教わった駒で、一局だけ相手をしてもらう。" },
-        { "speaker": "", "face": "", "text": "十手もしないうちに、俺の駒は盤の端に追い詰められていた。" },
-        { "speaker": "old_man", "face": "", "text": "負けた者が、次の一台を作る。この席の決まりだ" },
-        { "speaker": "hajime", "face": "surprise", "text": "……俺が、作っていいんですか" },
-        { "speaker": "", "face": "", "text": "店員がうなずいて、台を一つ運んできた。常連のいつもの葉の缶も、棚から下ろされる。" },
-        { "speaker": "", "face": "", "text": "炭を置いて、常連の吸い方を待つ。一口吸うと、長く盤を眺めて、また一口。間がゆったりしている。" },
-        { "speaker": "hajime", "face": "normal", "text": "（考える間に吸う人だ。炭は、遠めでいい）" },
-        { "speaker": "", "face": "", "text": "常連は半分ほど吸ってから、盤の駒を並べ直した。" },
-        { "speaker": "old_man", "face": "", "text": "もう一局。負けたら、また作れ" },
-        { "speaker": "hajime", "face": "smile", "text": "（勝てる気はしない……でも、作れるなら悪くない）" }
+        { "speaker": "", "face": "", "text": "奥の盤の席の年配の常連に 手招きされた この前教わった駒で 一局だけ相手をしてもらう" },
+        { "speaker": "", "face": "", "text": "十手もしないうちに 俺の駒は盤の端に追い詰められていた" },
+        { "speaker": "old_man", "face": "", "text": "負けた者が 次の一台を作る この席の決まりだ" },
+        { "speaker": "hajime", "face": "surprise", "text": "……俺が 作っていいんですか" },
+        { "speaker": "", "face": "", "text": "店員がうなずいて 台を一つ運んできた 常連のいつもの葉の缶も 棚から下ろされる" },
+        { "speaker": "", "face": "", "text": "炭を置いて 常連の吸い方を待つ 一口吸うと 長く盤を眺めて また一口 間がゆったりしている" },
+        { "speaker": "hajime", "face": "normal", "text": "（考える間に吸う人だ 炭は 遠めでいい）" },
+        { "speaker": "", "face": "", "text": "常連は半分ほど吸ってから 盤の駒を並べ直した" },
+        { "speaker": "old_man", "face": "", "text": "もう一局 負けたら また作れ" },
+        { "speaker": "hajime", "face": "smile", "text": "（勝てる気はしない……でも 作れるなら悪くない）" }
       ]
     },
     {
       "dialogue_id": "ch4_festa_talk_j",
       "comment": "FESTA再訪（第4章ボリューム第2便）。人波の端で暑さに当たった客に、はじめが椅子と水を出す。最初の ch4_festa で見た「椅子と水」の真似。店員（shop_clerk）が気づいて礼を言う。太陽は出さない。審査員だと分かる言葉なし。時間帯に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "FESTAの人波の端で、帽子の女性が柱に手をついていた。顔が赤い。" },
+        { "speaker": "", "face": "", "text": "FESTAの人波の端で 帽子の女性が柱に手をついていた 顔が赤い" },
         { "speaker": "hajime", "face": "normal", "text": "（……暑さに当たってる）" },
-        { "speaker": "", "face": "", "text": "近くの空いた椅子を引いて、冷えた水を一本買って渡した。アプリで「座ってください」と見せる。" },
-        { "speaker": "", "face": "", "text": "女性は座って水を半分飲み、しばらくして、ほっとしたように笑った。" },
-        { "speaker": "", "face": "", "text": "気づいた店員が駆けてきて、うちわで女性をあおぎながら、こちらに親指を立てた。" },
-        { "speaker": "shop_clerk", "face": "", "text": "先に気づいたね。うちの店員みたいだ" },
-        { "speaker": "hajime", "face": "smile", "text": "……最初の日に、ここで見たのを真似しただけです" }
+        { "speaker": "", "face": "", "text": "近くの空いた椅子を引いて 冷えた水を一本買って渡した アプリで「座ってください」と見せる" },
+        { "speaker": "", "face": "", "text": "女性は座って水を半分飲み しばらくして ほっとしたように笑った" },
+        { "speaker": "", "face": "", "text": "気づいた店員が駆けてきて うちわで女性をあおぎながら こちらに親指を立てた" },
+        { "speaker": "shop_clerk", "face": "", "text": "先に気づいたね うちの店員みたいだ" },
+        { "speaker": "hajime", "face": "smile", "text": "……最初の日に ここで見たのを真似しただけです" }
       ]
     },
     {
       "dialogue_id": "ch4_inn_rest_h",
       "comment": "宿で休む（第4章ボリューム第2便。昼・夜どちらでも読める）。部屋のタオルがラクダの形に折ってある。礼のメモを置くと、次に戻った時に子ラクダが増えている。顔を知らない係の人との行き来。",
       "lines": [
-        { "speaker": "", "face": "", "text": "部屋に戻ると、ベッドの上で、タオルがラクダの形に折ってあった。" },
-        { "speaker": "", "face": "", "text": "首を高く上げて、こちらを見ている。目は、小さく丸めたタオルだった。" },
-        { "speaker": "hajime", "face": "normal", "text": "（……崩すのが、もったいない）" },
-        { "speaker": "", "face": "", "text": "写真を一枚撮ってから、そっと首をほどいた。中から、きちんと畳まれたタオルが三枚出てきた。" },
-        { "speaker": "hajime", "face": "normal", "text": "（毎日、誰かが部屋を整えてくれてる。顔も知らない人が）" },
-        { "speaker": "", "face": "", "text": "出かける前に、枕元に小さなメモを置いた。アプリで訳した「ありがとう。ラクダ、かわいかったです」。" },
-        { "speaker": "", "face": "", "text": "次に戻ると、ラクダの隣に、タオルの小さな子ラクダが増えていた。" },
+        { "speaker": "", "face": "", "text": "部屋に戻ると ベッドの上で タオルがラクダの形に折ってあった" },
+        { "speaker": "", "face": "", "text": "首を高く上げて こちらを見ている 目は 小さく丸めたタオルだった" },
+        { "speaker": "hajime", "face": "normal", "text": "（……崩すのが もったいない）" },
+        { "speaker": "", "face": "", "text": "写真を一枚撮ってから そっと首をほどいた 中から きちんと畳まれたタオルが三枚出てきた" },
+        { "speaker": "hajime", "face": "normal", "text": "（毎日 誰かが部屋を整えてくれてる 顔も知らない人が）" },
+        { "speaker": "", "face": "", "text": "出かける前に 枕元に小さなメモを置いた アプリで訳した「ありがとう ラクダ かわいかったです」" },
+        { "speaker": "", "face": "", "text": "次に戻ると ラクダの隣に タオルの小さな子ラクダが増えていた" },
         { "speaker": "hajime", "face": "smile", "text": "（返事が来た）" }
       ]
     },
@@ -1654,13 +1654,13 @@
       "dialogue_id": "ch4_inn_rest_i",
       "comment": "宿で休む（第4章ボリューム第4便・2026-11-27 オーナー「さらに不足分を」。昼・夜どちらでも読める）。洗ったシャツが一時間で乾くのを見て、葉の袋の口を確かめ直す（ch4_story_market の「空気が乾いてるから、葉の水分がすぐ飛ぶ」を受ける。市場の夜を読む前後どちらでも成り立つ）。",
       "lines": [
-        { "speaker": "", "face": "", "text": "汗を吸ったシャツを、部屋の洗面台で洗って、窓際に干した。" },
-        { "speaker": "", "face": "", "text": "一時間ほど横になって起きると、シャツはもう、からからに乾いていた。" },
-        { "speaker": "hajime", "face": "surprise", "text": "（日本なら、一晩かかるのに）" },
-        { "speaker": "", "face": "", "text": "乾いたシャツを畳みながら、ケースの中の葉の袋を思い出した。" },
-        { "speaker": "hajime", "face": "normal", "text": "（この空気なら、葉の水分もすぐ飛ぶ。袋の口を、もう一度確かめておこう）" },
-        { "speaker": "", "face": "", "text": "留め具を開けると、袋の口は、ちゃんと閉じてあった。" },
-        { "speaker": "hajime", "face": "smile", "text": "（よし。……休むのも、準備のうちだ）" }
+        { "speaker": "", "face": "", "text": "汗を吸ったシャツを 部屋の洗面台で洗って 窓際に干した" },
+        { "speaker": "", "face": "", "text": "一時間ほど横になって起きると シャツはもう からからに乾いていた" },
+        { "speaker": "hajime", "face": "surprise", "text": "（日本なら 一晩かかるのに）" },
+        { "speaker": "", "face": "", "text": "乾いたシャツを畳みながら ケースの中の葉の袋を思い出した" },
+        { "speaker": "hajime", "face": "normal", "text": "（この空気なら 葉の水分もすぐ飛ぶ 袋の口を もう一度確かめておこう）" },
+        { "speaker": "", "face": "", "text": "留め具を開けると 袋の口は ちゃんと閉じてあった" },
+        { "speaker": "hajime", "face": "smile", "text": "（よし ……休むのも 準備のうちだ）" }
       ]
     }
   ]

@@ -377,9 +377,9 @@ await suite("trpg-main", async run => {
   }, phone);
   for (const [label, options, choice, reply] of [
     ["club-recruit-pc", desktop,
-      "time", "ええ。お仕事が片づいた夜なら、こちらの準備も手伝ってくださるんですね"],
+      "time", "ええ お仕事が片づいた夜なら こちらの準備も手伝ってくださるんですね"],
     ["club-recruit-touch", compact,
-      "people", "ああ、まずはお一人。そこから手伝ってくださるんですね"],
+      "people", "ああ まずはお一人 そこから手伝ってくださるんですね"],
   ]) await check(label, async page => {
     await prepare(page, { club: false }); const before = await storageSnapshot(page);
     await page.goto(new URL("trpg-campaign-preview.html", baseURL).href);

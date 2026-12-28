@@ -41,7 +41,7 @@ async function advanceDialogue(page, touch, delivery = null) {
   const choices = page.locator('.vn-choice:visible');
   if (await choices.count()) {
     // EDENへの配達では、参加登録に進む前にアダムへ最初の一台を注文する。
-    const reply = choices.filter({ hasText: delivery === 'adam' ? 'じゃあ、ダブルアップルで' : /登録|参加|お願い/ });
+    const reply = choices.filter({ hasText: delivery === 'adam' ? 'じゃあ ダブルアップルで' : /登録|参加|お願い/ });
     assert.equal(await reply.count(), 1, 'Unexpected receipt choice; do not silently choose a branch');
     await (touch ? reply.tap() : reply.click());
   } else if (await page.locator('#vn.active .vn-box').isVisible()) {
@@ -248,7 +248,7 @@ await sourceStageSuite('reel-registration-load', async check => {
       const response = page.waitForResponse(tonariArt);
       releaseBackground();
       assert.equal((await response).status(), 200);
-      await mainText.filter({ hasText: 'カウンターの横に、' }).waitFor({ state: 'attached' });
+      await mainText.filter({ hasText: 'カウンターの横に ' }).waitFor({ state: 'attached' });
       await page.waitForFunction(() => document.querySelector('.vt-where b')?.textContent === 'tonari');
       assert.equal(await page.locator('#bg .bg-img.show').last().getAttribute('data-scene-bg'), 'bg_tonari_inside_overcast_day.png');
     } finally {

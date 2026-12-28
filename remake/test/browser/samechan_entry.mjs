@@ -41,7 +41,7 @@ await sourceStageSuite("samechan-entry", async check => {
       s.flags._samechan_name_known = true;
       K.vn.vnTest.turbo = false;
       K.running = K.vn.play({ dialogue_id: "samechan_profile_display_test", lines: [
-        { speaker: "samechan", face: "normal", text: "お主、サメは好きか？" },
+        { speaker: "samechan", face: "normal", text: "お主 サメは好きか？" },
       ] });
       return { alias, name: K.data.DB.characters.samechan.full_name };
     });

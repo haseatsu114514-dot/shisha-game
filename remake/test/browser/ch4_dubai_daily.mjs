@@ -280,8 +280,8 @@ await sourceStageSuite("ch4-dubai-daily", async check => {
     let state = await get(page);
     assert.deepEqual(state.flags._ch4_tour, { with: "naru" }, "the first-day walk is with Naru");
     const walk = await backlog(page);
-    assert(walk.includes("門前払いだ。通行証は、今夜の説明会で配るんだと"), "Naru comes back from the venue");
-    assert(walk.includes("それが今日の下見だ。合格だな"), "the walk is read to the end");
+    assert(walk.includes("門前払いだ 通行証は 今夜の説明会で配るんだと"), "Naru comes back from the venue");
+    assert(walk.includes("それが今日の下見だ 合格だな"), "the walk is read to the end");
     assert.equal(state.flags._ch4.routeVersion, 2);
     assert.equal(state.flags._ch4.part, "free");
     assert.equal(state.flags._ch2_region, "dubai");
@@ -320,7 +320,7 @@ await sourceStageSuite("ch4-dubai-daily", async check => {
     assert.equal(state.flags._ch4.read.ch4_festa, true);
     assert.equal(state.money, money - 6000, "FESTA charges the Dubai lounge price of one shisha");
     assert.deepEqual(state.flags._ch4_dubai_nights, { festa: 1 }, "The first night at FESTA reads its night scene before the meeting");
-    assert((await backlog(page)).some(text => text.startsWith("夜のFESTAは、人でいっぱいだった。")));
+    assert((await backlog(page)).some(text => text.startsWith("夜のFESTAは 人でいっぱいだった ")));
   });
 
   // #3097 第2弾（VOL20）: 昼に宿で休むと、日本（夜）の地元の人から電話が来る（休む場面の代わり・休む巡回は進めない）。
@@ -346,7 +346,7 @@ await sourceStageSuite("ch4-dubai-daily", async check => {
     assert.deepEqual(state.flags._ch4_home_calls, { ch4_home_call_adam_apple: true }, "Adam calls from Japan");
     assert.equal(state.flags._spot_turn_ch4_dubai_inn, 1, "the call does not advance the rest rotation");
     assert(state.stamina > 40, "the call is still a rest");
-    assert((await backlog(page)).includes("夜の八時だ。ちょうど一台、作るところだ"), "the call is read in the real game");
+    assert((await backlog(page)).includes("夜の八時だ ちょうど一台 作るところだ"), "the call is read in the real game");
   });
 
   // 初日の街回り（SPC28 4-1）: 同じ便で来た恋人がいれば、恋人となるのどちらと回るかを選ぶ（恋人が先）。
@@ -369,10 +369,10 @@ await sourceStageSuite("ch4-dubai-daily", async check => {
     assert.equal(state.affinity.tsumugi, 80, "the walk gives no affinity");
     assert.equal(state.money, 50000, "the walk is free");
     const log = await backlog(page);
-    for (const text of ["……はじめさん。街、見に行きませんか", "……誘いが二つ来たな。お前が決めろ", "つむぎと回る",
-      "だろうな。俺は走ってくる。説明会、遅れんなよ", "……今のは、描かないで、覚えておきます"])
+    for (const text of ["……はじめさん 街 見に行きませんか", "……誘いが二つ来たな お前が決めろ", "つむぎと回る",
+      "だろうな 俺は走ってくる 説明会 遅れんなよ", "……今のは 描かないで 覚えておきます"])
       assert(log.includes(text), `the walk with Tsumugi: ${text}`);
-    assert(!log.includes("それが今日の下見だ。合格だな"), "not the walk with Naru");
+    assert(!log.includes("それが今日の下見だ 合格だな"), "not the walk with Naru");
   });
 
   await check("festa-deadline-label-clears-after-a-daytime-visit", async page => {
@@ -603,10 +603,10 @@ await sourceStageSuite("ch4-dubai-daily", async check => {
     assert.deepEqual(state.flags._ch4_dubai_nights, { center_cafe: 1 });
     assert.equal(state.money, money - 500 - 3000);
     let lines = await backlog(page);
-    const nightLine = "夜のカフェ・ランタンは、テラスの席までほとんど埋まっていた。";
-    const nightMore = "客の入りは、日付が変わるころまで途切れないらしい。店員が、空いた席を探して回っている。";
+    const nightLine = "夜のカフェ・ランタンは テラスの席までほとんど埋まっていた";
+    const nightMore = "客の入りは 日付が変わるころまで途切れないらしい 店員が 空いた席を探して回っている";
     assert(lines.includes(nightLine) && lines.includes(nightMore), "The first night is the short night scene");
-    assert(lines.includes("マルハバ。前と同じ、窓際のお席でよろしいですか"), "The staff greets with marhaba");
+    assert(lines.includes("マルハバ 前と同じ 窓際のお席でよろしいですか"), "The staff greets with marhaba");
     assert(state.growth?.read?.includes("ch4_dubai_night_center_cafe"), "The first night counts as a spot scene (level progression)");
     // 翌日の昼のクリーク沿い（夜ほど休まらない）
     const max = await page.evaluate(async () => (await import("./js/core/stats.js")).maxStamina());
@@ -655,7 +655,7 @@ await sourceStageSuite("ch4-dubai-daily", async check => {
     await page.locator(dt("ch4-continue")).click();
     await page.locator(`${dt("ch4-eve")}[data-scene="ch4_stranger_third"]`).waitFor({ timeout: 60000 });
     const lines = await backlog(page);
-    assert(lines.some(text => text.includes("名前だけは、聞いたことがあった")), "first sight at the reception");
+    assert(lines.some(text => text.includes("名前だけは 聞いたことがあった")), "first sight at the reception");
     assert(!lines.some(text => text.includes("店の時より")), "No shop acquaintance without a visit");
     const after = await get(page);
     assert.equal(after.met.master_hookah, true);
@@ -770,7 +770,7 @@ await sourceStageSuite("ch4-dubai-daily", async check => {
     assert.equal(state.money, money - 6000, "One shisha at the Longlong shop is 6,000 yen (Dubai lounge price)");
     const firstHeart = state.affinity.master_hookah;
     assert(firstHeart >= 9, `The first visit reaches one heart (${firstHeart})`);
-    assert((await backlog(page)).some(text => text.includes("王煙楼だ。この店の主をしている")));
+    assert((await backlog(page)).some(text => text.includes("王煙楼だ この店の主をしている")));
     // SAVE/LOAD: 同じ時間帯から再開しても、記録・好感度は増えない。次の来店は水烟袋の段階。
     await loadSlot(page);
     await dubaiMap(page, { day: 50, slot: 1 });
@@ -785,7 +785,7 @@ await sourceStageSuite("ch4-dubai-daily", async check => {
     state = await get(page);
     assert.deepEqual(state.flags._ch4_longlong.read, { ch4_longlong_first: true, ch4_longlong_second: true });
     assert(state.affinity.master_hookah >= 20, "Two stage talks reach two hearts");
-    assert(!(await backlog(page)).filter(text => text.includes("王煙楼だ。")).slice(1).length, "No second self-introduction");
+    assert(!(await backlog(page)).filter(text => text.includes("王煙楼だ ")).slice(1).length, "No second self-introduction");
   });
 
   // 無料の締めくくりは所持金に関係なく読める。翌日の普通の一台は6,000円に戻る。
@@ -856,8 +856,8 @@ await sourceStageSuite("ch4-dubai-daily", async check => {
     await page.locator(dt("ch4-continue")).click();
     await page.locator(`${dt("ch4-eve")}[data-scene="ch4_stranger_third"]`).waitFor({ timeout: 60000 });
     const lines = await backlog(page);
-    assert(lines.some(text => text.includes("店の時より、客が多いだろう")), "Wang greets a familiar face");
-    assert(!lines.some(text => text.includes("名前だけは、聞いたことがあった") || text.includes("県大会のモニターで見た技")), "No first-sight narration");
+    assert(lines.some(text => text.includes("店の時より 客が多いだろう")), "Wang greets a familiar face");
+    assert(!lines.some(text => text.includes("名前だけは 聞いたことがあった") || text.includes("県大会のモニターで見た技")), "No first-sight narration");
     const state = await get(page);
     assert.equal(state.affinity.master_hookah, 13, "The reception does not add affection");
     assert.equal(state.flags._ch4.read.ch4_wang_reception, true);
@@ -957,7 +957,7 @@ await sourceStageSuite("ch4-dubai-daily", async check => {
     // 恋人が二人（栞さん・ひよりさん）: 誘えるのは一人だけ。ここでは誰も誘わない。
     const beach = await playBeach(page, { invitees: ["minto", "hiyori"], invite: null });
     assert.deepEqual(beach.cast, ["tsumugi", "minto", "mashiro", "hiyori", "naru"]);
-    assert(!(await backlog(page)).some(text => text.includes("……誘うの、遅い")), "declining skips the moment for two");
+    assert(!(await backlog(page)).some(text => text.includes("……誘うの 遅い")), "declining skips the moment for two");
     const state = await get(page);
     assert.equal(state.flags._ch4_lovers_inner, true, "the inner voice is read once before the beach");
     assert.equal(state.flags._petit_seen_dubai, true, "the six o'clock clash counts as a petit shuraba");
@@ -966,9 +966,9 @@ await sourceStageSuite("ch4-dubai-daily", async check => {
     assert.deepEqual({ minto: state.affinity.minto, hiyori: state.affinity.hiyori }, { minto: before.affinity.minto, hiyori: before.affinity.hiyori });
     assert.equal(state.money, before.money);
     const log = await backlog(page);
-    for (const text of ["（栞さん、ひよりさん……みんな、来てくれた）", "（二人とも、この宿の、この廊下のどこかにいる）", "夕方の六時の欄に、約束が二つ並んでいる。",
-      "はじめくん、六時にロビーでお茶しよ。前夜祭の前に、ちょっとだけ", "六時にロビーで、前夜祭の案内を説明するね。全部読んでおいたから",
-      "…砂浜！ みんなで砂浜に行こうって、ちょうど言いに来たところで！"])
+    for (const text of ["（栞さん、ひよりさん……みんな、来てくれた）", "（二人とも この宿の この廊下のどこかにいる）", "夕方の六時の欄に 約束が二つ並んでいる",
+      "はじめくん 六時にロビーでお茶しよ 前夜祭の前に ちょっとだけ", "六時にロビーで 前夜祭の案内を説明するね 全部読んでおいたから",
+      "…砂浜！ みんなで砂浜に行こうって ちょうど言いに来たところで！"])
       assert(log.includes(text), `the lovers scene: ${text}`);
     // 前夜祭の前の地図へ。読み直しはしない（LOADしても出ない）
     await page.locator(`${dt("ch4-eve")}[data-scene="ch4_wang_reception"]`).waitFor({ timeout: 60000 });
@@ -1013,7 +1013,7 @@ await sourceStageSuite("ch4-dubai-daily", async check => {
     // 夕方の場面を読み終えたので、前夜のカードは夜に戻る（砂浜は済ませた・SPC25）。
     assert.match(await page.locator(dt("ch4-eve")).innerText(), /夜になった/);
     assert.equal(await page.locator(dt("ch4-go-beach")).count(), 0, "No optional beach button any more");
-    assert((await backlog(page)).some(text => text.includes("印をつけておいた。夕飯はここ")), "The evening scene was played");
+    assert((await backlog(page)).some(text => text.includes("印をつけておいた 夕飯はここ")), "The evening scene was played");
     let state = await get(page);
     assert.equal(state.flags._ch4.read.ch4_wang_reception, undefined, "The evening does not move the eve");
     assert.equal(state.flags._ch4.part, "eve");
@@ -1067,9 +1067,9 @@ await sourceStageSuite("ch4-dubai-daily", async check => {
       [before.money, before.affinity, before.stats, before.day, "eve"], "The beach pays nothing and keeps the day");
     assert.equal(await page.locator(dt("ch4-go-beach")).count(), 0, "The beach is once");
     const lines = await backlog(page);
-    for (const text of ["裸足では熱いくらいだ", "使用感のテスト", "猫です。丸くなって、寝てるところ", "雲ごしの夕日も、悪くない", "ひとまず解散だ", "さっきのデータの続き", "前夜祭の時間だ"])
+    for (const text of ["裸足では熱いくらいだ", "使用感のテスト", "猫です 丸くなって 寝てるところ", "雲ごしの夕日も 悪くない", "ひとまず解散だ", "さっきのデータの続き", "前夜祭の時間だ"])
       assert(lines.some(line => line.includes(text)), text);
-    for (const text of ["……誘うの、遅い", "ヌールさんが", "温度計を", "首まで砂に"]) assert(!lines.some(line => line.includes(text)), `absent: ${text}`);
+    for (const text of ["……誘うの 遅い", "ヌールさんが", "温度計を", "首まで砂に"]) assert(!lines.some(line => line.includes(text)), `absent: ${text}`);
   });
 });
 

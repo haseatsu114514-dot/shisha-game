@@ -63,7 +63,7 @@ await sourceStageSuite("samechan-milestones", async check => {
         if (level < 3) assert(!/泳|暑海|なぎさ/.test(x.log));
         if (level === 3) assert(x.log.includes("泳ぐのは") && !/暑海|なぎさ/.test(x.log));
         if (level === 4) assert(x.log.includes("暑海なぎさ") && x.log.includes("サメちゃんで十分"));
-        if (level === 5) assert(x.log.includes("声を借りず") && x.log.includes("はじめさんが、好きです"));
+        if (level === 5) assert(x.log.includes("声を借りず") && x.log.includes("はじめさんが 好きです"));
       }
       // 本編は Lv1〜5 の順。追加b（lv2_b / lv3_b / lv4_b）はその段の本編の直後に同じ対面で入る。
       assert.deepEqual(r.events.filter(id => /^lover_samechan_lv/.test(id)), [

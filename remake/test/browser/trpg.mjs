@@ -904,7 +904,7 @@ try {
     { label: "shark-vibration-touch", profile: "vibration", choices: { tool: "sealed", route: "roof", finale: "silence" }, ending: "世界一静かなエンドロール", seed: 14,
       options: PHONE },
     { label: "shark-light-pc", profile: "light", choices: { tool: "beacon", route: "channel", finale: "signal" }, ending: "海上プレミア上映", seed: 4, options: {} },
-    { label: "shark-sequel-small-touch", profile: "scent", choices: { tool: "beacon", route: "roof", finale: "silence" }, ending: "そして、翌朝の予告編", seed: 5,
+    { label: "shark-sequel-small-touch", profile: "scent", choices: { tool: "beacon", route: "roof", finale: "silence" }, ending: "そして 翌朝の予告編", seed: 5,
       options: SMALL_PHONE },
   ];
   for (const movie of movies) await run(movie.label, { scenario: "shark-last-order", traveler: movie.profile, seed: movie.seed }, movie.options, async page => {

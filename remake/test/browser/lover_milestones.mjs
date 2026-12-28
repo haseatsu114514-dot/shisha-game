@@ -213,7 +213,7 @@ await sourceStageSuite("lover-milestones", async check => {
           const s = M.fresh(id), account = id === "minto" ? "minto_private" : id;
           s.lovePts[id] = 19; s.loverEventsSeen = firstLevel;
           const msg = { id: `qa_lime_${id}`, sender: id, lover: true, type: "chat", messages: ["明日も会える？"],
-            replies: [{ text: "うん、会おう", response: "楽しみだね", affinity: 1 }] };
+            replies: [{ text: "うん 会おう", response: "楽しみだね", affinity: 1 }] };
           s.inbox.push({ id: msg.id, originId: msg.id, day: s.day, account, msg,
             read: false, done: false, replyState: "waiting", log: [] });
           M.session = M.phone.openLime({ sender: account });

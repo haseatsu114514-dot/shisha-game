@@ -61,10 +61,10 @@ await suite("first-brew-finish", async check => {
       if (["balanced", "cool", "hot", "rounded-zero"].includes(row.finish)) {
         assert.equal(row.brew.finish, row.finish === "rounded-zero" ? "cool" : row.finish);
         assert.match(text, { balanced: /熱もちょうどよく/, cool: /少し薄い/, hot: /少し熱い/, "rounded-zero": /少し薄い/ }[row.finish]);
-        assert.doesNotMatch(text, /つい、もう一口/);
+        assert.doesNotMatch(text, /つい もう一口/);
       } else {
         assert.equal(row.brew.finish ?? null, null);
-        assert.match(text, /つい、もう一口/);
+        assert.match(text, /つい もう一口/);
         assert.doesNotMatch(text, /少し薄い|少し熱い|熱もちょうどよく/);
       }
     }

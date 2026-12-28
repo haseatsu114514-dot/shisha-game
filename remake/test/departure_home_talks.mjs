@@ -149,7 +149,7 @@ for (const person of ADDED) {
     const dinner = scene.lines.find(line => line.flag === "_ch3_read_hiyori_tokyo_contact");
     assert.equal(dinner?.condition_type, "flag");
     assert.equal(dinner.next_false, "");
-    assert.match(scene.branches[dinner.next_true][0].text, /定時で消えそこねた。豚定、行こ/);
+    assert.match(scene.branches[dinner.next_true][0].text, /定時で消えそこねた 豚定 行こ/);
     assert(!scene.lines.some(line => line.text?.includes("豚定")));
   }
   assert(flags.every(flag => allowed.includes(flag)), `ch4_prep_${person}: ${flags}`);
@@ -158,7 +158,7 @@ for (const person of ADDED) {
 assert(all.ch4_prep_rio.lines.some(line => line.type === "condition" && line.flag === "_talk_seen_ch3_prep_rio" && line.next_true === "faces"));
 assert(/顔/.test(all.ch4_prep_rio.branches.faces.map(line => line.text).join("\n")), "ch4 Rio: Hajime brings back a face");
 // 来店の書き出しを同じ型（「〜へ発つ前に、〜へ寄った。」）にそろえない
-assert(talks.every(d => !/発つ前に、.+へ寄った/.test(d.lines[0].text || "")), "the openings are not one template");
+assert(talks.every(d => !/発つ前に .+へ寄った/.test(d.lines[0].text || "")), "the openings are not one template");
 // 凛想が「吸ってる人の顔を見たことがない」と明かすのは固有会話 ch1_rio_fourth。読む前の分岐では理由を明かさない
 assert(!/見たことがない|見たことない/.test(all.ch3_prep_rio.branches.face_new.map(line => line.text).join("\n")), "ch3 Rio: the secret stays for ch1_rio_fourth");
 // 分岐は既存の記録だけを見る（新しい保存フラグを作らない）

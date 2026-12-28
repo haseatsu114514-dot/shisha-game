@@ -250,7 +250,7 @@ try {
     new MutationObserver((rs) => rs.forEach((r) => r.addedNodes.forEach((n) => n.classList?.contains("cutin") && T.seen.push(n.dataset.char))))
       .observe(document.querySelector("#fx"), { childList: true });
     T.talk = T.vn.play({ dialogue_id: "__intro_test", lines: [
-      { speaker: "naru", face: "normal", text: "お、あんたが4人目？ 俺はなる" },
+      { speaker: "naru", face: "normal", text: "お あんたが4人目？ 俺はなる" },
       { type: "set_flag", flag: "_met_naru" },
       { speaker: "hajime", face: "normal", text: "よろしくお願いします" },
       { speaker: "naru", face: "smile", text: "おう" },

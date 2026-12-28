@@ -130,7 +130,7 @@ test('a repeat helper is marked used even when the last teamwork card is gone', 
 
 test('ordinary-cup compares the two stakes before declaring and shows each actual setback', () => {
   const [scenario] = scenarios;
-  for (const [tactic, summary] of [['back', '椅子がつかえ、戸口で待たせた'], ['mix', '話がはずみ、好みを聞けなかった']]) {
+  for (const [tactic, summary] of [['back', '椅子がつかえ 戸口で待たせた'], ['mix', '話がはずみ 好みを聞けなかった']]) {
     const { api, root, q, drain, roll, declare, interview } = mount(scenario);
     q('trpg-start').click(); drain(); declare('listen'); roll(); q('trpg-settle').click(); drain(); interview();
     for (const spot of scenario.spots.slice(0, 3)) { q('trpg-spot-' + spot.id).click(); drain(); }
@@ -1015,7 +1015,7 @@ test('dialogue warms two upcoming portraits and reuses a repeated speaker image'
     dialogue_id: 'warmup-test', lines: [
       { speaker: 'hiyori', text: 'はじめよう。' },
       { speaker: 'adam', text: 'よろしく。' },
-      { speaker: 'tsumugi', text: '楽しみ。' },
+      { speaker: 'tsumugi', text: '楽しみ ' },
       { speaker: 'adam', face: 'smile', text: '僕も。' },
       { speaker: 'adam', face: 'smile', text: 'さあ行こう。' },
     ],

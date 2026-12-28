@@ -101,7 +101,7 @@ await sourceStageSuite("ch5-noor-calls", async check => {
     await mapReady(page, { day: 60, slot: 0 });
     await rest(page);
     await mapReady(page, { day: 60, slot: 1 });
-    assert((await logText(page)).includes("大きいほう、あげる"));
+    assert((await logText(page)).includes("大きいほう あげる"));
     assert.equal((await get(page)).flags._ch5_noor_calls.ch5_noor_call_toast, 60);
     assert.equal((await get(page)).flags._ch5_noor_calls.filling, "ch5_noor_pick_cheese");
     assert((await logText(page)).includes("端っこからはみ出す"));

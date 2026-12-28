@@ -458,8 +458,8 @@ await sourceStageSuite("ch3-tokyo-daily", async check => {
     checkBondGift(state, "ayatori", "saku");
     assert.equal(state.money, 10000, "being called after closing costs nothing");
     const backlog = await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map(row => row.text).join("\n"));
-    assert.match(backlog, /勝負の話は、今日はなし/, "read before the tournament: the before-tournament branch");
-    assert.doesNotMatch(backlog, /今日の議題は、勝ち負けとは別の話/);
+    assert.match(backlog, /勝負の話は 今日はなし/, "read before the tournament: the before-tournament branch");
+    assert.doesNotMatch(backlog, /今日の議題は 勝ち負けとは別の話/);
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save")));
     assert.equal(saved.finales?.ayatori?.route, "friend", "the finale is saved");
     checkBondGift(saved, "ayatori", "saku");
@@ -542,7 +542,7 @@ await sourceStageSuite("ch3-tokyo-daily", async check => {
     assert.equal(state.flavorStock.nightside_blast_mint, before + 50, "a box of Blast Mint comes with the mouthpieces");
     assert.equal(state.money, 1000, "being called by Volk costs nothing, even short of the shop fee");
     const backlog = await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map(row => row.text).join("\n"));
-    assert.match(backlog, /この時間は、測らない/);
+    assert.match(backlog, /この時間は 測らない/);
     assert.doesNotMatch(backlog, /客の息の間も聞くようにした/, "read before the tournament: the before-tournament branch");
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save")));
     assert.equal(saved.finales?.volk?.route, "friend", "the finale is saved");
