@@ -13,6 +13,7 @@ export function paginateForBox(text, target, split = paginate, maxLines = 2, use
   const normal = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
   const emphasis = `${style.fontStyle} 700 ${style.fontSize} ${style.fontFamily}`;
   const tracking = parseFloat(style.letterSpacing) || 0;
+  const gap = parseFloat(style.wordSpacing) || 0; // 区切りの空白に足す幅（css/base.css の --ja-gap）
   return split(text, {
     maxLines,
     maxWidth: width - 4,
@@ -21,7 +22,7 @@ export function paginateForBox(text, target, split = paginate, maxLines = 2, use
       const regularWidth = measurementContext.measureText(value).width;
       measurementContext.font = emphasis;
       return Math.max(regularWidth, measurementContext.measureText(value).width) +
-        Math.max(0, Array.from(value).length - 1) * tracking;
+        Math.max(0, Array.from(value).length - 1) * tracking + (value.split(" ").length - 1) * gap;
     },
   });
 }
