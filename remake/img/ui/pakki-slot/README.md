@@ -6,7 +6,9 @@
 
 ## 縦画面の筐体
 
-枠 `bezel-orbit.svg` とレバー `lever-orbit.svg` は縦専用に描いたもの。枠の左右の矢印を中段中央に、レバーの回転軸を根元のネジに合わせている。リールは枠より手前に置き、白い面の上下だけに影を落とす。レバーの可動域は `remake/css/look-vertical-live.css`、先読みは `remake/js/daily/map.js` の `warmPortraitReel` で管理する。
+通常盤と拡大盤は幅136を基準に、紫のコンロとホース `cocotan-stove.svg`、吸い口レバー `cocotan-mouthpiece.svg`、焼き網 `cocotan-grate.svg` を組み合わせる。網は上半分が消灯、下半分が点灯。告知に合わせて切り替える。レバーの支点は右下の入賞灯の外側、ホースの口金に合わせている。
+
+`remake/css/reel-stove.css` で各段の左右に入賞灯を置く。リール停止で成立した中段または右下がりの両端だけを光らせる。チェリーは対応するセルだけを表示する。レバーの可動域は `remake/css/look-vertical-live.css`、先読みは `remake/js/daily/map.js` の `warmPortraitReel` で管理する。
 
 ## 旧パッキースロットの生成記録
 

@@ -1,9 +1,10 @@
 @import url("reel-note.css");
 @import url("reel-cabinet.css");
 @import url("reel-premiums.css");
+@import url("reel-stove.css");
 /* ============================================================
    ポワッとココタン（日常スロット）— マップ左下のミニ筐体
-   筐体と図柄の寸法は reel-cabinet.css、縦専用の枠とレバーは look-vertical-live.css。
+   筐体と図柄の寸法は reel-cabinet.css、縦専用の枠は reel-stove.css、レバーは look-vertical-live.css。
    ============================================================ */
 .reel-widget {
   --slot-scale: 1;
@@ -16,7 +17,7 @@
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
   transition: transform 0.25s;
 }
-.reel-widget.lamp-lit { transform: scale(1.06); }
+body:not(.reduce-shake) .reel-widget.lamp-lit { transform: scale(1.06); }
 /* ガックンは予告やボーナスの点灯と区別し、止まった図柄だけを一度揺らす。 */
 .rw-gakkun-sign {
   position: absolute;
@@ -610,8 +611,14 @@
   .rc-boot-bar::before { animation: rc-load 1.12s steps(16) .2s both; }
 }
 body.reduce-shake .reel-cutin.freeze::before,
-body.reduce-shake .reel-widget.power-loss,
-body.reduce-shake .reel-widget.lamp-lit .rw-halo::before { animation: none; }
+body.reduce-shake .reel-widget.power-loss { animation: none; }
+/* 小筐体と揃え中の拡大盤は、橙の顔と告知を残し、点滅と光の回転を止める。 */
+body.reduce-shake :is(.reel-widget, .rc-machine).lamp-lit :is(.rw-wings, .rw-lamp-wrap, .rw-lamp-wrap *),
+body.reduce-shake :is(.reel-widget, .rc-machine).lamp-lit :is(.rw-wings, .rw-lamp-wrap, .rw-lamp-wrap *)::before,
+body.reduce-shake :is(.reel-widget, .rc-machine).lamp-lit :is(.rw-wings, .rw-lamp-wrap, .rw-lamp-wrap *)::after {
+  animation: none;
+  transition: none;
+}
 @keyframes rc-power {
   0% { opacity: .8; scale: 1 24; }
   23% { scale: 1 1; opacity: 1; }
