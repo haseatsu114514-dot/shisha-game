@@ -104,10 +104,15 @@ try {
       } else document.querySelector('[data-test="590-menu-close"]').click();
     }, value);
     await mount({ context: { lossOrdinal: 1 }, soundEffects: false });
-    await page.clock.runFor(22000);
-    assert.equal((await snapshot()).phase, "speaking", "first loss has no automatic timeout");
-    assert.equal((await snapshot()).count, "∞", "first loss keeps the countdown animation before showing no limit");
+    await page.clock.runFor(19900);
+    assert.equal((await snapshot()).phase, "speaking");
+    assert.equal((await snapshot()).count, "1");
     assert(await page.locator('[data-test="retry"],[data-test="game-over-title"]').evaluateAll(buttons => buttons.every(button => !button.disabled)));
+    await page.clock.runFor(100);
+    assert.equal((await snapshot()).phase, "gameover");
+    assert.equal((await snapshot()).count, "0");
+    await page.clock.runFor(2500);
+    assert.deepEqual((await snapshot()).calls, ["title"]);
     if (touch) {
       await page.setViewportSize({ width: 390, height: 844 });
       await mount({ context: { lossOrdinal: 2 } });

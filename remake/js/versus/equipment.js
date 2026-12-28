@@ -1,5 +1,6 @@
 // 本編の相性がよいハガル＋熱管理器を一式で選ぶ。配合の量と炭の数は全員共通。
 import { DB, bgUrl, faceIconUrl } from "../core/data.js";
+import { imageReady } from "../core/ui.js";
 import { el } from "../core/util.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { makingArtwork } from "../core/making-art.js";
@@ -108,6 +109,12 @@ export function chooseEquipment(rival, first, sound, judges, player = null, room
     go.focus({ preventScroll: true });
     // 機材の見本を先に出し、選んでいる間に作業台と水入れの絵を読む。
     // 先読みが間に合わなくても、機材決定後の通常の入場処理が待つ。
+    if (!player) {
+      void imageReady(imgFileUrl("ui/served/water_pro.webp"), null, { keep: true });
+      void imageReady(imgFileUrl("atelier/lamps/opal.webp"), null);
+      void imageReady(faceIconUrl(rival.id), null);
+      void imageReady(imgFileUrl("ui/face_icons/new/face_pakki.webp"), null);
+    }
     void warmBenchEntry(first && !player ? "tutorial" : "practice", "water").catch(() => {});
   });
 }

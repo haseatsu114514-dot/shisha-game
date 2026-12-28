@@ -29,7 +29,7 @@ async function open() {
   return page;
 }
 try {
-  // 初回の実画面ではカウント後も選択可能で、諦めたらタイトルへ戻る。
+  // 初回の実画面でも20秒で終了してタイトルへ戻る。
   let page = await open();
   await page.clock.install();
   // 兄弟スイート（continue_keyboard 等）と同じく時計を止める。performance.now は
@@ -41,12 +41,12 @@ try {
   assert.equal(await page.locator('.gameover').getAttribute('data-layout'), 'manga');
   assert.equal(await page.locator('.go-title').getAttribute('aria-label'), 'コンティニューする？');
   await page.clock.runFor(19050);
-  assert.equal(await page.locator('.gameover').getAttribute('data-phase'), 'speaking');
-  assert.equal(await page.locator('.go-count').textContent(), '∞');
-  await page.locator('[data-test="game-over-title"]').click();
+  assert.equal(await page.locator('.gameover').getAttribute('data-phase'), 'gameover');
+  assert.equal(await page.locator('.go-count').textContent(), '0');
+  assert(await page.locator('[data-test="game-over-title"]').isDisabled());
   await page.clock.runFor(3000);
   await page.waitForSelector('[data-test="title-new"]');
-  console.log('PASS: first continue screen → no timeout → voluntary quit → title');
+  console.log('PASS: first continue screen → 20-second timeout → title');
   await page.close();
 
   // 大会: 焦がした時点で審査へ進まずGAME OVER。再挑戦で大会の頭に戻る。

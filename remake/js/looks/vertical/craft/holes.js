@@ -142,9 +142,10 @@ export const holesView = {
     const count = el("span.vtc-hole-count", { role: "img", dataset: { test: "vt-holes-count" }, html: icon(HOLES_ICON) }, [countNum, countAll, currentRing]);
     const next = el("button.vtc-cta.vtc-hole-next", { type: "button", hidden: true, dataset: { test: "vt-holes-next" } });
     const timing = el("b", { text: "◆ で押す" }), length = el("b", { text: "金色で離す" });
+    const positionLabel = el("small", { text: "押す位置" });
     const lengthLabel = el("small", { text: "押す長さ" });
     const judges = el("div.vtc-judges", { "aria-live": "polite", "aria-atomic": "true", dataset: { test: "vt-holes-judge" } }, [
-      el("span", [el("small", { text: "押す位置" }), timing]),
+      el("span", [positionLabel, timing]),
       el("span", [lengthLabel, length]),
     ]);
     const streak = el("b", { text: "0" });
@@ -375,13 +376,15 @@ export const holesView = {
     }
 
     // 判定は操作の上に二つだけ。穴に数字や判定札を重ねない。
-    function drawFeedback({ timing: mark, depth, combo: chain }, holes = []) {
+    function drawFeedback({ timing: mark, depth, combo: chain }, holes = [], pressing = false) {
       const retry = holes.length >= 2 && holes.at(-1).depth === "shallow" && holes.at(-2).depth === "shallow";
       const missed = versus && MISSED[mark];
-      const label = missed ? "指を離して" : retry ? "金色まで長押し" : "押す長さ";
+      const action = missed ? "空打ち（＋0穴）" : "押す位置";
+      if (positionLabel.textContent !== action) positionLabel.textContent = action;
+      const label = missed ? (pressing ? "指を離して" : "もう一度") : retry ? "金色まで長押し" : "押す長さ";
       if (lengthLabel.textContent !== label) lengthLabel.textContent = label;
       const position = MISSED[mark] || mark || "◆ で押す";
-      const size = missed ? "◆を待つ" : LENGTH[depth] || (MISSED[mark] ? "―" : "金色で離す");
+      const size = missed ? (pressing ? "◆を待つ" : "◆で押す") : LENGTH[depth] || (MISSED[mark] ? "―" : "金色で離す");
       if (timing.textContent !== position) {
         timing.textContent = position;
         timing.dataset.tone = MISSED[mark] ? "miss" : "hit";
@@ -456,8 +459,8 @@ export const holesView = {
         renderCursor(active.cursor);
         const { holes, feedback } = active;
         // 初めて押すまでは説明を残す。タイミングと穴の大きさは一緒に読み上げる。
-        if (hasPressed && (feedback.depth || !active.cursor.pressing)) {
-          drawFeedback(feedback, holes);
+        if (hasPressed && (feedback.depth || !active.cursor.pressing || (versus && MISSED[feedback.timing]))) {
+          drawFeedback(feedback, holes, active.cursor.pressing);
           attr(judges, "aria-busy", "false");
         }
         drawCount(holes, active.planned);

@@ -38,7 +38,7 @@ const HEAD_PADDING = 24;
 const NEON_FACE_PX = 524.8;
 const NEON_FACE_CENTER_Y = 273;
 
-export function createContinueView({ script, speaker, character, chapter, opponent = null, assist = false, timed = false, lover = speaker !== "sumi", layout = "neon", background = "stage", onType = null }) {
+export function createContinueView({ script, speaker, character, chapter, opponent = null, assist = false, lover = speaker !== "sumi", layout = "neon", background = "stage", onType = null }) {
   // C 漫画（manga・灯火の土台）と A 熾火（ember・保留）（CV58〜CV61）。部品の組み方は neon と同じで、飾りと CSS だけが違う。
   const look = CONTINUE_LOOKS.includes(layout) ? layout : null;
   const neon = layout === "neon" || !!look;
@@ -120,14 +120,12 @@ export function createContinueView({ script, speaker, character, chapter, oppone
     ...(bar ? [bar] : []),
     ...(echoLayer ? [echoLayer] : []),
     el("header.go-heading", [title, clock, ...(topActions ? [actions] : [])]),
-    !opponent && el("p.go-limit-note", { class: assist ? "go-incentive" : "",
-      text: assist ? (timed ? "時間切れでタイトルへ ◆ 難易度選択可" : "初回はカウント後も難易度を選べます")
-        : "初回は時間制限なし（カウントは演出です）",
-      "aria-hidden": "true" }),
+    assist && el("p.go-limit-note.go-incentive", {
+      text: "時間切れでタイトルへ ◆ 難易度選択可", "aria-hidden": "true" }),
     el("div.go-left", [el("div.go-portrait", [image])]),
     el("div.go-right", [
       ...(!topActions ? [actions] : []),
-      dialogue, live, (!opponent || timed) && timerLive, description,
+      dialogue, live, timerLive, description,
       el("div.go-playback", [el("div.go-caption-controls", [next, proceed])]),
     ]),
     el("div.go-effect", { "aria-hidden": "true" }, [effectWord,
@@ -143,8 +141,6 @@ export function createContinueView({ script, speaker, character, chapter, oppone
     const text = String(remaining);
     if (count.textContent !== text) {
       count.textContent = text;
-      // 初回の時間制限なしで「∞」になったとき（C 漫画は「あと」「秒」を消す）。
-      clock.classList.toggle("go-count-endless", text === "∞");
       if (neon) {
         count.classList.remove("go-count-tick");
         void count.offsetWidth;
