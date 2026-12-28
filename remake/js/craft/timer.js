@@ -5,7 +5,7 @@ import { stepPanel, explainStepOnce } from "./session.js";
 import { autoSkill } from "./common.js";
 import { artImg } from "./art.js";
 import { buildDigitalClock } from "./digital-clock.js";
-import { MAX_STEAM_SECONDS, normalizeSteamSeconds, steamDodgeSeconds, steamPresets } from "./steam-time.js";
+import { MAX_STEAM_SECONDS, STEAM_MINUTE_STEP, STEAM_SECOND_STEP, normalizeSteamSeconds, steamDodgeSeconds, steamPresets } from "./steam-time.js";
 import { buildSteamTemperature, buildSteamForecast } from "./steam-forecast.js";
 import { state } from "../core/state.js";
 import { growthLesson } from "../core/growth-effects.js";
@@ -42,8 +42,8 @@ export async function runSteamTimer(cs) {
         run();
         return;
       }
-      if (key === "min") seconds = normalizeSteamSeconds(seconds + 60);
-      else if (key === "sec") seconds = normalizeSteamSeconds(seconds + 10);
+      if (key === "min") seconds = normalizeSteamSeconds(seconds + STEAM_MINUTE_STEP);
+      else if (key === "sec") seconds = normalizeSteamSeconds(seconds + STEAM_SECOND_STEP);
       else if (key === "reset") seconds = 0;
       else if (key === "shorten" && canShorten) cs.steamShorten = !cs.steamShorten;
       else if (key.startsWith("p") && presets.includes(Number(key.slice(1)))) seconds = Number(key.slice(1)) * 60;

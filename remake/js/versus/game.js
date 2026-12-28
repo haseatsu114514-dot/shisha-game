@@ -30,10 +30,12 @@ export { markNewFlavor } from "./prize.js";
 export { prepareIntro, ending } from "./story.js";
 export { flavorPackageArt } from "../daily/shop-product-art.js";
 
-export async function freeBattle(options) {
+export const prepareFreeBattle = () => import("./duel.js");
+
+export async function freeBattle(options, config, start) {
   unlockAudio({ warm: false });
-  const { playFree } = await import("./duel.js");
-  return playFree(options);
+  const { playFree } = await prepareFreeBattle();
+  return playFree(options, config, start);
 }
 
 export async function init(earlyAudio = null) {
@@ -78,7 +80,7 @@ export async function fight(rival, progress, retry, sound, onPause) {
   bgm(rival.id === FINAL.id ? "lab" : "shop");
   if (!retry) await intro(rival);
   await playDuel(rival.id, undefined, "タップでスキップ");
-  bgm("craft");
+  bgm("gear");
   // SHISHA MAKE START の風切りと打音。機材を選んでいる間に読んでおく。
   for (const file of ["ui_whoosh.wav", "axe_throw/cue_drum.wav"]) loadSeBuffer(file);
   const judges = createJudgeData(rival, { sound, onPause });
@@ -87,6 +89,7 @@ export async function fight(rival, progress, retry, sound, onPause) {
     // 作業中にこの店の常連だけを順に読む。決勝の店主は本編の bustOf が描く。
     preload(rival.judges.filter(guest => guest.code).map(guest => regularArt(guest).src), 0);
     const equipment = await chooseEquipment(rival, first, sound, judges);
+    bgm("craft");
     // 二周目の初戦でも作り方は教えるが、もう知っている相手なので名乗らない。
     if (first && !progress.clears) await meetCoach(rival);
     craft = await runVersusCraft({
@@ -141,6 +144,7 @@ export async function announce(rival, match, first, still) {
     },
   });
   if (match.runoff) await playDuelResult(rival.id, { result: match.won ? "win" : "lose", runoff: true }, isCurrent);
-  bgm(final && match.won ? "clear" : "result");
+  // 勝利の講評は落ち着いた曲で聞かせ、結果の大見出しで勝利曲に切り替える。
+  bgm(match.won ? "afterglow" : "result");
   await outro(rival, { ...match, first, still });
 }
