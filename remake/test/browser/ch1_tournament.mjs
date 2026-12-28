@@ -1,5 +1,5 @@
 // 一章改修の回帰: 素材待ち、初期/解放済み炭、調整2回、準備・保存、発表画面。
-import { savePortrait } from "./portrait.mjs";
+import { portraitOptions, savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { sourceStageSuite, assertFits, baseURL } from "./support.mjs";
@@ -920,12 +920,13 @@ await sourceStageSuite("ch1-tournament", async check => {
     isMobile: true, hasTouch: true, reducedMotion: small ? "no-preference" : "reduce",
     pageEntry: baseURL + "?look=vertical&verticalOnly=1", pageReadySelector: '[data-test="vt-title-new"]' });
 
-  // 結果発表（TSH03）: カウントは出場者4人に光が巡り、最後の投票は3人の票 → 千翠の最後の1点、順位表の前に大見出し。
-  for (const touch of [true]) await check(`final-vote-and-splash-${touch ? "touch" : "pc"}`, async page => {
+  // 第1章の縦の結果発表。4人のルーレット、最後の投票、優勝演出、順位表を同じ試合で照合する。
+  await check("final-vote-and-splash-touch", async page => {
     await init(page);
     await startVoteBoard(page);
-    await page.locator('[data-test="standings"][data-ceremony="running"]').locator('.tournament-heading h1').click();
-    await page.locator('[data-test="standings-next"]:enabled').click();
+    const skip = page.locator('dialog.judge-ballot[open] .ballot-skip');
+    await skip.tap();
+    await page.locator('[data-test="standings-next"]:enabled').tap();
     const { result, lastRound } = await page.evaluate(async () => {
       await window.standings;
       const votes = await import("./js/craft/ch1-votes.js");
@@ -934,28 +935,31 @@ await sourceStageSuite("ch1-tournament", async check => {
       return { result: attempt.voteAttempt.result, lastRound: attempt.voteAttempt.finalVotes };
     });
     assert.equal(result.rank, 1);
-    await page.locator('[data-test="result-count"]').waitFor();
-    assert.equal(await page.locator('.rc-card').count(), 4);
-    assert.equal(await page.locator('.rc-card .ts-bust img').count(), 4, "Each finalist stands as a portrait");
-    await page.waitForTimeout(1400);
-    assert.equal(await page.locator('.rc-card.spot').count(), 1, "The spotlight visits one finalist per count");
-    await assertFits(page, '.count-screen .tournament-heading, .rc-ring, .rc-pray, .rc-card');
-    await capture(page, `count-finalists-${touch ? "touch" : "pc"}`);
-    await page.locator('[data-test="result-count"]').locator('.tournament-heading h1').click();
-    await page.locator('[data-test="result-count"].puchun').waitFor({ timeout: 2000 });
-    assert.notEqual(await page.locator('[data-test="result-count"]').getAttribute("data-count"), "0");
+    const wheel = page.locator('[data-test="result-count"].rf');
+    await wheel.locator('.rf-skip').tap();
+    await wheel.and(page.locator('[data-reveal="winner"]')).waitFor();
+    assert.equal(await wheel.getAttribute("data-kind"), "tournament");
+    assert.equal(await wheel.locator(".rf-seat img").count(), 12);
+    for (const { id } of result.rows) assert.equal(await wheel.locator(`.rf-seat[data-id="${id}"]`).count(), 3);
+    assert.equal(await wheel.locator(".rf-hit").count(), 1);
+    assert.equal(await wheel.locator(".rf-hit").getAttribute("data-id"), result.rows[0].id);
+    await capture(page, "count-finalists-touch");
+    await wheel.tap();
     await page.evaluate(async () => { await countdown; (await import("./js/core/ui.js")).retireScreen(); window.cut = T.result.sensuCutin(1, attempt); });
     const final = page.locator('[data-test="final-vote"]');
     await final.and(page.locator('.show')).waitFor();
-    const finalPoints = () => final.locator('.nc-row').evaluateAll(rows => Object.fromEntries(rows.map(row => [row.dataset.id, parseInt(row.querySelector('.nc-pt').textContent, 10)])));
+    // 縦専用では、背後の集計表はすでに千翠の最後の1点を除いた状態。
+    // 実際に表示される投票ダイアログで最終審査の開始点と審査員を確認する。
+    const ballot = page.locator("dialog.judge-ballot[open]");
+    const opening = await ballot.locator(".ballot-lane").evaluateAll(rows => Object.fromEntries(
+      rows.map(row => [row.dataset.contestant, Number(row.querySelector(".ballot-score").textContent)])));
     const before4 = Object.fromEntries(result.rows.map(row => [row.id, row.points
       - ["uezono", "dr_charcoal", "sensu"].reduce((n, judge) => n + (lastRound[judge]?.[row.id] || 0), 0)]));
-    assert.deepEqual(await finalPoints(), before4, "The final board starts before the last round's votes");
-    assert.equal(await final.locator('.nc-caller').count(), 3);
-    // 押すと、残りの間を詰めて最後まで進む。
-    await page.waitForTimeout(1200);
-    const area = await final.boundingBox(), at = { x: area.x + area.width * 0.25, y: area.y + area.height * 0.85 };
-    if (touch) await page.touchscreen.tap(at.x, at.y); else await page.mouse.click(at.x, at.y);
+    assert.deepEqual(opening, before4, "The final board starts before the last round's votes");
+    assert.deepEqual(await ballot.locator(".ballot-progress li").evaluateAll(nodes => nodes.map(n => n.dataset.judge)),
+      ["uezono", "dr_charcoal", "sensu"]);
+    await skip.tap();
+    await final.tap();
     await page.evaluate(() => window.cut);
     assert.equal(await page.locator('[data-test="final-vote"], .ts-token').count(), 0);
     await page.evaluate(() => { window.finalResult = T.result.resultTable(cs, 1, attempt); });
@@ -965,17 +969,35 @@ await sourceStageSuite("ch1-tournament", async check => {
     assert.equal(await splash.locator('.ts-crest img').count(), 1);
     assert.equal(await splash.locator('.ts-splash-bust img').count(), 1);
     await page.waitForTimeout(900);
-    await assertFits(page, '[data-test="result-splash"] h2, [data-test="result-splash"] p, .ts-splash-tap');
-    await capture(page, `champion-splash-${touch ? "touch" : "pc"}`);
-    if (touch) await splash.tap(); else await splash.click();
+    // 縦の金文字は行の高さより書体の上下余白が大きい。見出し全体の中で文字の実寸を測る。
+    await assertFits(page, '[data-test="result-splash"] p, .ts-splash-tap');
+    assert(await splash.locator("h2").evaluate(title => {
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      const text = range.getBoundingClientRect(), box = title.closest(".winner-lockup").getBoundingClientRect();
+      return box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight
+        && text.width > 0 && text.height > 0 && text.left >= box.left - 1 && text.right <= box.right + 1
+        && text.top >= box.top - 1 && text.bottom <= box.bottom + 1 && title.scrollWidth <= title.clientWidth + 1;
+    }), "CHAMPION fits the portrait heading");
+    await capture(page, "champion-splash-touch");
+    await splash.tap();
     await splash.waitFor({ state: "detached" });
     await page.locator('.result-table.ts-revealed').waitFor();
+    await page.locator('[data-tab="standings"]').tap();
     assert.deepEqual(await page.locator('.rt-row').evaluateAll(rows => rows.map(row => [row.dataset.id, parseInt(row.querySelector('.rt-pt').textContent, 10)])),
       result.rows.map(row => [row.id, row.points]));
-    await assertFits(page, '.result-table, .rt-layout, .rt-row, .rt-detail, [data-test="result-next"]');
-    await page.locator('[data-test="result-next"]').click();
+    // 順位表は左から入る。全員が定位置に着いてから収まりを測る。
+    await page.locator(".rt-row").evaluateAll(rows => Promise.allSettled(rows.flatMap(row => row.getAnimations()).map(a => a.finished)));
+    await assertFits(page, '.result-table, .vtr-review, .vtr-tabs, .rt-row, [data-test="result-next"]');
+    await capture(page, "final-ranking-touch");
+    await page.locator('.review-more').tap();
+    const review = page.locator('dialog.review[open]');
+    await review.locator('.rt-judge-comment').first().waitFor();
+    await review.getByRole('button', { name: '閉じる' }).tap();
+    await page.locator('[data-test="result-next"]').tap();
     await page.evaluate(() => window.finalResult);
-  }, touch ? { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } : {});
+  }, { viewport: portraitOptions.viewport, isMobile: true, hasTouch: true,
+    pageEntry: portraitOptions.entry, pageReadySelector: portraitOptions.readySelector });
 
   await check("standings-load-cancels-old-tournament", async page => {
     await init(page);
