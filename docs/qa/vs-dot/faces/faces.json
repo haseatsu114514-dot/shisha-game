@@ -1,0 +1,86 @@
+[
+  {
+    "id": "adam",
+    "face": "serious",
+    "source": "remake/img/ui/versus/dot/adam_serious.webp",
+    "sourceHash": "b8045c3c046774514b6bb2333ff330162376e3ba2c74e38d6617fe61fc174af7",
+    "sourceBox": [
+      404,
+      37,
+      300
+    ],
+    "out": "remake/img/ui/versus/faces/adam.webp",
+    "hash": "da37d95c7109d8d05bf391801038688d3299ab779cadbb052bce3fcaa8dd1901",
+    "bytes": 37448
+  },
+  {
+    "id": "ageha",
+    "face": "normal",
+    "source": "remake/img/ui/versus/dot/ageha_normal.webp",
+    "sourceHash": "bae560fdf107847d6ec5dc4278be4db7346b2c6ec516b9ac1aaa8fece4c751d0",
+    "sourceBox": [
+      528,
+      258,
+      321
+    ],
+    "out": "remake/img/ui/versus/faces/ageha.webp",
+    "hash": "d5b072c443668beea6897ff54762a9c5b4ed0654f1c204c31f935a4ff495a0f9",
+    "bytes": 38626
+  },
+  {
+    "id": "dr_charcoal",
+    "face": "serious",
+    "source": "remake/img/ui/versus/dot/dr_charcoal_serious.webp",
+    "sourceHash": "853058d66ed8fcbcf56571f198a70da3bb100618bd4bb5209ceab4b94ed25ff7",
+    "sourceBox": [
+      339,
+      39,
+      285
+    ],
+    "out": "remake/img/ui/versus/faces/dr_charcoal.webp",
+    "hash": "69a2392b401456e27f2a086e809b46f9c7a4ad735001d51f3d7bceb7a2db86ee",
+    "bytes": 37814
+  },
+  {
+    "id": "hajime",
+    "face": "serious",
+    "source": "remake/img/ui/versus/dot/hajime_serious.webp",
+    "sourceHash": "16fbb0b973e6c4e180651da6df9b979366962a18d4f00ddb482919453c7e84ea",
+    "sourceBox": [
+      447,
+      35,
+      307
+    ],
+    "out": "remake/img/ui/versus/faces/hajime.webp",
+    "hash": "3311ff8207e9da3adf845f90b16d78830f006b8ada96e1d8b80080f7a2ba82fd",
+    "bytes": 27554
+  },
+  {
+    "id": "minto",
+    "face": "wink",
+    "source": "remake/img/ui/versus/dot/minto_wink.webp",
+    "sourceHash": "84b727f17823da9c80e2eadc80e0bd520b96ce09a7791933c1afedb31901cc0c",
+    "sourceBox": [
+      375,
+      34,
+      317
+    ],
+    "out": "remake/img/ui/versus/faces/minto.webp",
+    "hash": "4f29cf3ab116a5660362b370fba99b94a96d794efdc8ff135f3d0128f803631a",
+    "bytes": 30242
+  },
+  {
+    "id": "naru",
+    "face": "smile",
+    "source": "remake/img/ui/versus/dot/naru_smile.webp",
+    "sourceHash": "64a2bd131f70b48fe6248aacbcf4bedeeb44ec8e92a77a484bc21277e314f753",
+    "sourceBox": [
+      401,
+      24,
+      298
+    ],
+    "out": "remake/img/ui/versus/faces/naru.webp",
+    "hash": "e15d19b211d60b07140c810dbc0739c5193cc9b48f3171cc49b628c8607a9023",
+    "bytes": 34980
+  }
+]

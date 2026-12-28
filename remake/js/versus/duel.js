@@ -1,5 +1,6 @@
 // 対戦モードはタイトルから独立して出入りする。攻略の進行、経験値、時計には触れない。
 import { el } from "../core/util.js";
+import { duelFaceUrl } from "./duel-face.js";
 import { playBattleVersus } from "../chapters/battle-versus.js";
 import { CRAFT_GRADES } from "../craft/rank-hud.js";
 import { state } from "../core/state.js";
@@ -71,12 +72,12 @@ function styleTag(id) {
 }
 
 // 審査員が好む系統はハート、作り手の得意・苦手は選手選択と同じ矢印。
-function makerTag(id, seat) {
+function makerTag(id, seat, inMatch = false) {
   const marks = tasteMarks(id);
   const side = seat == null ? "" : (seat + 1) + "P";
   return el("span.vd-maker", { role: "img", "aria-label": side + names[id] + "　" + marks.getAttribute("aria-label") }, [
     side && el("strong", { dataset: { side: seat } }, side),
-    side && el("img", { src: faceIconUrl(id), alt: "" }),
+    side && el("img", { src: inMatch ? duelFaceUrl(id) : faceIconUrl(id), alt: "" }),
     el("b", names[id]), marks,
   ]);
 }
@@ -408,7 +409,7 @@ function liveOpponent(other, seat, room) {
   const name = names[other.character];
   const shortName = other.character === "dr_charcoal" ? "博士" : name;
   const root = el("div.vd-live", [
-    el("img.vd-live-face", { src: faceIconUrl(other.character), alt: "" }),
+    el("img.vd-live-face", { src: duelFaceUrl(other.character), alt: "" }),
     el("b.vd-live-name", { text: label + shortName, title: label + name }), step, badge, rail,
   ]);
   function update() {
@@ -440,7 +441,7 @@ function opponent(other, seat, judges, room, stamps, ghost) {
   if (live) root.append(live.root);
   else root.append(
     el("div.vs-foe-seat", [el("div.vs-foe-card", [el("div.vs-foe-face", [
-      el("img", { src: faceIconUrl(other.character), alt: other.name }),
+      el("img", { src: duelFaceUrl(other.character), alt: other.name }),
     ])])]),
     el("p.vs-foe-say", [el("b", ghost ? "ゴースト" : (seat + 1) + "P CPU"), el("span", names[other.character])]),
   );
@@ -466,13 +467,13 @@ function opponent(other, seat, judges, room, stamps, ghost) {
 async function make(ui, { players, rival, side, stamps }, room) {
   ui.music("craft");
   const id = players[side].character;
-  const judges = createJudgeData(rival, { sound: ui.sound, maker: () => makerTag(id, side) });
+  const judges = createJudgeData(rival, { sound: ui.sound, maker: () => makerTag(id, side, true) });
   try {
     const equipment = await chooseEquipment(rival, true, ui.sound, judges, { ...players[side], side }, room?.ended);
     if (!equipment) return null;
     state.flavors = Object.keys(FLAVORS);
     state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 12]));
-    const avatar = { id, mixLabel: makerTag(id), tools: rivalTools(id), name: names[id], face: faceIconUrl(id), intro: castArt(id, ".vd-fighter") };
+    const avatar = { id, mixLabel: makerTag(id), tools: rivalTools(id), name: names[id], face: duelFaceUrl(id), intro: castArt(id, ".vd-fighter") };
     // 未完成の配合を12gに換算しない。正負の幅は投票と同じ計算のみを使う。
     if (SPECIALTIES[id]) avatar.mixEdge = mix => flavorEdge(id, mix);
     return await runVersusCraft({ rival, equipment, judges, avatar, flavorIds: state.flavors, stats: stats(400),
