@@ -3,7 +3,8 @@
 // 相手は、こちらの出来に表情と短い一言で応える。操作は受けず、工程も止めない。
 // 相手の出来や進みの速さは出さない（勝敗は投票で決まるため、優劣の予告に見せない）。台詞の土台は #6078（選曲待ち）の「作業中のライバルの一言」。
 import { el } from "../core/util.js";
-import { faceFrame, faceIconUrl, portraitInfo } from "../core/data.js";
+import { faceIconUrl } from "../core/data.js";
+import { expressionFrame } from "./duel-portraits.js";
 import { accentOf } from "../looks/vertical/talk.js";
 import { shortFlavor } from "./rules.js";
 
@@ -64,17 +65,17 @@ const FOES = {
 
 /** 顔札と同じ枠で、立ち絵から表情だけを切り抜く。届くまではふだんの顔のまま。 */
 function expression(id, face, ratio) {
-  const info = portraitInfo(id, face);
-  const frame = info && faceFrame(id, info.style);
+  const frame = expressionFrame(id, face);
   if (!frame) return null;
-  const [x, y, side] = frame.box, tall = side * ratio;
+  const { src, eye: [x, y], side } = frame;
+  const tall = side * ratio;
   const image = new Image();
   image.fetchPriority = "low";
-  image.src = info.src;
+  image.src = src;
   const node = el("i", { hidden: true, dataset: { face }, style: {
-    backgroundImage: `url("${info.src}")`,
+    backgroundImage: `url("${src}")`,
     backgroundSize: `${896 / side * 100}% auto`,
-    backgroundPosition: `${x / (896 - side) * 100}% ${(y + (side - tall) * .72) / (1200 - tall) * 100}%`,
+    backgroundPosition: `${(x - side / 2) / (896 - side) * 100}% ${(y - tall * .55) / (1200 - tall) * 100}%`,
   } });
   image.decode().then(() => { node.dataset.ready = "true"; }, () => {});
   return node;
