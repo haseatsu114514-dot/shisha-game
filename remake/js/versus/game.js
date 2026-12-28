@@ -13,6 +13,7 @@ import { playDuel, playDuelResult } from "../chapters/battle-versus.js";
 import { showRivalBallots } from "../daily/rival-vote-show.js";
 import { voteBroadcast } from "./vote.js";
 import { judgePortrait, regularArt } from "./guests.js";
+import { expressionFrame } from "./duel-portraits.js";
 import { bustOf } from "../craft/tournament-show.js";
 import { FLAVORS, shortFlavor, FINAL, RIVALS, judge, stats, steamStage } from "./rules.js";
 import { intro, meetCoach, beforeVote, outro } from "./story.js";
@@ -104,9 +105,12 @@ export async function fight(rival, progress, retry, sound, onPause) {
 export const ballotIcon = (rival, guest) =>
   rival.id === FINAL.id ? faceIconUrl(guest.id) : judgePortrait(guest);
 
-// 名前のある審査員（bustOf の closeup）と同じ目の位置・同じ顔の大きさに、常連の全身の絵を置く。
-function regularBust(guest, { cls }) {
-  const { src, eye: [x, y], unit } = regularArt(guest);
+// 博士戦の店主と常連の影絵を、目の位置と顔の大きさを合わせて置く。
+function judgeBust(guest, options) {
+  const { cls, face = "normal" } = options;
+  const art = guest.code ? regularArt(guest) : expressionFrame(guest.id, face);
+  if (!art) return bustOf(guest.id, options);
+  const { src, eye: [x, y], unit } = art;
   return el("span.ts-bust" + cls, { "aria-hidden": "true", dataset: { who: guest.id } }, [
     el("img", { src, alt: "", decoding: "async", draggable: "false", style: {
       width: `calc(var(--ballot-face, min(39cqw, 38cqh)) * ${896 / unit})`,
@@ -129,10 +133,7 @@ export async function announce(rival, match, first, still) {
       noun: final ? "店主" : "審査員",
       portrait: id => ballotIcon(rival, seats.get(id)),
       // 右上は顔札、投票中は大会と同じ目の位置で立ち絵を見せる。
-      bustOf: (id, options) => {
-        const guest = seats.get(id);
-        return guest.code ? regularBust(guest, options) : bustOf(id, options);
-      },
+      bustOf: (id, options) => judgeBust(seats.get(id), options),
     },
   });
   if (match.runoff) await playDuelResult(rival.id, { result: match.won ? "win" : "lose", runoff: true }, isCurrent);

@@ -11,8 +11,8 @@ const cases = [
   { name: "gain", before: 80, role: "bell", gain: 15 },
   { name: "boundary", before: 190, role: "bell", gain: 15 },
   { name: "multiple-levels", before: 200, role: "big", actionXp: 250, gain: 500 },
-  { name: "auto-reg", before: 80, role: "reg", actionXp: 70, gain: 70, width: 320, height: 568 },
-  { name: "auto-freeze", before: 80, role: "freeze", actionXp: 30, gain: 90 },
+  { name: "auto-reg", before: 80, role: "reg", actionXp: 70, gain: 90, width: 320, height: 568 },
+  { name: "auto-freeze", before: 80, role: "freeze", actionXp: 30, gain: 200 },
   { name: "max-level", before: "max", role: "bell", gain: 15 },
   { name: "reduced-motion", before: 190, role: "bell", gain: 15, reduced: true },
   { name: "short-portrait", before: 190, role: "bell", gain: 15, height: 664 },
@@ -50,6 +50,12 @@ await sourceStageSuite("slot-growth", async check => {
       Object.assign(state.reel, { installed: true, introDone: true, settingGuideDone: true, seed: 1,
         lock: { count: 0, role: test.role, overlap: null, cue: "green" } });
       reel.onAction({ spent: 10, ...(test.actionXp == null ? {} : { xp: test.actionXp }) });
+      if (test.name === "multiple-levels") {
+        // 旧セーブで抽選済みの大きな上乗せを読み戻し、複数レベルの補間も引き続き検査。
+        const [old] = state.reel.pending;
+        delete old.slotXp;
+        old.actionXp = test.actionXp;
+      }
       window.slotGrowthProbe = { core, reel, growth, before, samples: [] };
       // 実際のフレームでリング・Lvと回転中のXPを観測する。
       const sample = () => {

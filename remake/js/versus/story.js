@@ -11,7 +11,7 @@ import { createTypedHtml } from "../vn/typed-html.js";
 import { standingFrame } from "../core/standing-frames.js";
 import { headAxis } from "./head-axis.js";
 import { bgmLevel, setBgmLevel } from "./bgm.js";
-import { judgePortrait, visitorOf } from "./guests.js";
+import { judgePortrait, selectionPortrait, visitorOf } from "./guests.js";
 import { guestBookButton, rememberGuestLine } from "./story-guests.js";
 import { FINAL, RIVALS, lossCount } from "./rules.js";
 import { scenes, coach, lossLines, ending as epilogue } from "./script.js";
@@ -63,7 +63,7 @@ export function intro(rival) {
   opening = null;
   // 勝敗はまだ決まっていない。どちらも最初の表情だけを本編の先読み列に渡す。
   const { intro: lines, brief, win, loss } = scenes[rival.id];
-  preload([win[0], loss[0]].map(([id, , face]) => portraitInfo(id, face).src), 0);
+  preload([win[0], loss[0]].map(([id, , face]) => actorSource(portraitInfo(id, face))), 0);
   return play(rival, withGuest(rival, openingLines(lines, brief), "talk"), { leap: "バトルへ", introduce: true, ready });
 }
 
@@ -111,12 +111,15 @@ const gaze = (rival, ids) => el("div.vs-gaze", { style: { "--beat": GAZE_MS + "m
   }),
 ]);
 
+// 会話の配置は standingFrame が参照する元絵のまま、先読みと表示で同じ差分を引く。
+const actorSource = info => selectionPortrait(info.folder, info.face) ?? info.src;
+
 // 高さは日常の会話と同じ（vertical/talk.js）。足元を画面高の138%、身長を118%基準にし、横は顔が中央に来る所に立たせる。
 function actor(speaker, face) {
   // はじめの視点で進める。自分や常連の台詞では、直前の相手を画面に残す。
   if (speaker === "hajime" || speaker in SEATS) return null;
   const info = portraitInfo(speaker, face);
-  const pose = el("img.vt-actor", { src: info.src, alt: "", dataset: { id: speaker } });
+  const pose = el("img.vt-actor", { src: actorSource(info), alt: "", dataset: { id: speaker } });
   if (speaker !== "pakki") {
     const height = 118 * (1 + (info.scale - 1) * .6) / info.h;
     pose.style.height = height + "%";

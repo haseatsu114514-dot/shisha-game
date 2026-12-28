@@ -204,8 +204,8 @@ function signArtUrls({ guide, visitBlock, ...opts }) {
 // 縦の地図に筐体は出さない。中断分を再生するときと、導入・抽選のある行き先に
 // 出発したときだけ、縦の筐体・図柄とランプ、経験値の顔を本編の読み込みの合間に用意する。
 async function warmPortraitReel(owner) {
-  const urls = ["symbols", "symbols-premium", "symbol-cocotan", "bezel-portrait", "lever-portrait", "lamp-cocotan-lit"]
-    .map(name => `img/ui/pakki-slot/${name}.webp`);
+  const urls = ["symbols.webp", "symbols-premium.webp", "symbol-cocotan.webp", "bezel-orbit.svg",
+    "lever-orbit.svg", "powa-wings.svg", "lamp-cocotan-lit.webp"].map(name => `img/ui/pakki-slot/${name}`);
   if (!owner.reel?.introDone) urls.unshift("img/sprites/characters/pakki/chr_pakki_excited.webp");
   urls.push(faceIconUrl("pakki"), faceIconUrl("hajime"));
   for (const url of urls) {

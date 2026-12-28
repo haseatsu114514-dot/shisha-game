@@ -570,7 +570,7 @@ eq(summary.history.map((h) => h.ren), s.reel.pending.filter((r) => reel.core.PEK
   assert.equal(run.reel.pending.at(-1).games, 3, "天井のカウントは持ち越す");
   const now = run.reel.note.periods[1];
   eq(now, { since: run.reel.settingSince, spins: 1, big: 0, reg: 1, bell: 0, cherry: 1, replay: 0,
-    freeze: 0, current: 0, maxGap: 1, history: [{ ...run.reel.settingSince, kind: "REG", games: 1, ren: false }] });
+    freeze: 0, current: 0, maxGap: 1, history: [{ ...run.reel.settingSince, kind: "REG", games: 1, ren: false, spin: 4, period: 1, chain: 1 }] });
   spin("cherry", "big"); spin("miss");
   const beforeLoad = plain(reel.noteSummary(run.reel));
   core.save(); core.load(); run = core.state;
@@ -613,6 +613,7 @@ eq(summary.history.map((h) => h.ren), s.reel.pending.filter((r) => reel.core.PEK
   run.day += 7;
   for (let i = 0; i < 12; i++) spin("big");
   const summary = reel.noteSummary(run.reel);
+  assert.equal(summary.partial, true, "累計へ追記した後も旧版の未記録項目は不明のまま");
   assert.equal(summary.big, 13);
   assert.equal(summary.history.length, 10);
   assert.equal(summary.periodStats.current.big, 12);
