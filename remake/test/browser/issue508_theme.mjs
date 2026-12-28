@@ -1,7 +1,8 @@
 // Approved scene additions: compare actual VN state effects with saved main scenes.
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 const baseline = JSON.parse(fs.readFileSync(new URL("../../../docs/qa/issue508-theme/baseline-scenes.json", import.meta.url)));
 const shotDir = process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser";
 async function prepare(page) {
@@ -76,7 +77,7 @@ async function snapshotPortrait(page, face) {
   assert(info.decoded && info.src.endsWith(`chr_salaryman_${face}.webp`), JSON.stringify(info));
   return info.frame;
 }
-await suite("issue508-theme", async checkAll => {
+await sourceStageSuite("issue508-theme", async checkAll => {
   const check = (...args) => !process.env.CASE_FILTER || args[0] === process.env.CASE_FILTER
     ? checkAll(...args) : Promise.resolve();
   await check("six-scenes-branches-old-save-and-state-effects", async page => {
@@ -191,7 +192,7 @@ await suite("issue508-theme", async checkAll => {
       assert.equal(await page.locator(".tonari-opening").count(), 1);
       assert.equal(await page.locator('img[data-speaker="salaryman"]').count(), 0);
       assert.equal(await page.locator(".vn-name.show").count(), 0);
-      await page.screenshot({ path: `${shotDir}/${label}-opening-faceless.png` });
+      await savePortrait(page, { path: `${shotDir}/${label}-opening-faceless.png` });
       const skip = page.getByRole("button", { name: "SKIP", exact: true });
       if (touch) await skip.tap(); else await skip.click();
       // SKIP preserves native choice interaction.
@@ -209,7 +210,7 @@ await suite("issue508-theme", async checkAll => {
         T.vn.play("ch1_salaryman_regular").then(() => { window.finished = true; }); });
       await advanceTo(page, "いつもの鉄仮面さんが、いつもの席に座る。襟元に指を入れて、無言でメニューを指さした。", touch);
       await snapshotPortrait(page, "normal");
-      await page.screenshot({ path: `${shotDir}/${label}-salaryman-regular.png` });
+      await savePortrait(page, { path: `${shotDir}/${label}-salaryman-regular.png` });
       const skip = page.getByRole("button", { name: "SKIP", exact: true });
       const pressSkip = () => touch ? skip.tap() : skip.click();
       const readIntro = async (character) => {
@@ -241,15 +242,15 @@ await suite("issue508-theme", async checkAll => {
         T.vn.play("ch1_salaryman_change").then(() => { window.finished = true; }); });
       await advanceTo(page, "夜のtonari。いつもの時間に、いつもの鉄仮面さんが来た。……でも、今日は少し違う。", touch);
       const normal = await snapshotPortrait(page, "normal");
-      await page.screenshot({ path: `${shotDir}/${label}-salaryman-change-normal.png` });
+      await savePortrait(page, { path: `${shotDir}/${label}-salaryman-change-normal.png` });
       await advanceTo(page, "小さく笑って電話を切り、スマホをしまった。肩がほんの少しだけ下がっていた。", touch);
       const smile = await snapshotPortrait(page, "smile");
       assert.deepEqual(smile, normal, "Portrait frame moved on expression change");
       await assertFits(page, ".vn-box");
-      await page.screenshot({ path: `${shotDir}/${label}-salaryman-change-smile.png` });
+      await savePortrait(page, { path: `${shotDir}/${label}-salaryman-change-smile.png` });
       await advanceTo(page, "奥の席で、つむぎが画面から顔を上げていた。", touch);
       assert.equal(await page.locator('img[data-speaker="salaryman"]').count(), 0, "Salaryman remained after departure");
-      await page.screenshot({ path: `${shotDir}/${label}-salaryman-departed.png` });
+      await savePortrait(page, { path: `${shotDir}/${label}-salaryman-departed.png` });
       await pressSkip();
       await readIntro("tsumugi");
       await pressSkip();
@@ -266,7 +267,7 @@ await suite("issue508-theme", async checkAll => {
           T.vn.play(id).then(() => { window.finished = true; }); }, id);
         await advanceTo(page, text, touch); await snapshotPortrait(page, face);
         await assertFits(page, ".vn-box");
-        await page.screenshot({ path: `${shotDir}/${label}-${id}.png` });
+        await savePortrait(page, { path: `${shotDir}/${label}-${id}.png` });
         await pressSkip();
         await page.waitForFunction(() => window.finished, null, { timeout: 20000 });
       }

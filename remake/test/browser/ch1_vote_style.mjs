@@ -1,6 +1,6 @@
 // 第1章大会の審査方式を切り替え、共通の作業台で試合を進める。
 import assert from "node:assert/strict";
-import { suite, baseURL } from "./support.mjs";
+import { sourceStageSuite, baseURL } from "./support.mjs";
 
 const CONFIG_KEY = "suien_remake_config";
 const t = (id) => `[data-test="${id}"]`;
@@ -35,7 +35,7 @@ async function startTournament(page, { aim = null, auto = "good" } = {}) {
 const voteAttempt = (page) => page.evaluate(() => structuredClone(window.__remake.state.tournament?.voteAttempt ?? null));
 const ruleText = (page) => page.evaluate(async () => (await import("./js/scenes/rule-sheet.js")).ruleSheetPanel(1).textContent);
 
-await suite("ch1-vote-style", async (check) => {
+await sourceStageSuite("ch1-vote-style", async (check) => {
   await check("defaults-and-choice-persist", async (page) => {
     await page.locator(t("title-config")).click();
     assert.equal(await page.locator(t("cfg-craft-version")).count(), 0, "審査方式は設定画面に出さない（DBG で切り替える）");

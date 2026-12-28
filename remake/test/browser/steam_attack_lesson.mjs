@@ -1,9 +1,10 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { suite, assertFits } from './support.mjs';
+import { sourceStageSuite, assertFits } from './support.mjs';
 const shots = process.env.SHOTS || '.codex/artifacts/remake-browser/steam';
 fs.mkdirSync(shots, {recursive:true});
-await suite('attack-lesson', async check => {
+await sourceStageSuite('attack-lesson', async check => {
   await check('shift-menu', async page => {
     await page.evaluate(async()=>{
       // 旧5能力でスミさん♥3からシフト後の特訓を選べるか検査する。
@@ -98,7 +99,7 @@ await suite('attack-lesson', async check => {
       await page.evaluate(()=>A.padPressed=false);
       assert.equal(await button.getAttribute('data-uses'),'0');
       assert.equal(await page.locator('.dodge-slash-fx').count(),0);
-      await page.screenshot({path:`${shots}/attack-locked-${name}-${mode}.png`});
+      await savePortrait(page, {path:`${shots}/attack-locked-${name}-${mode}.png`});
       await page.locator('.result-card.show').waitFor();
       await page.locator('[data-test="step-next"]').click(); await page.evaluate(()=>A.running);
       assert.equal(await page.evaluate(()=>A.cs.steam.slashesUsed),0);
@@ -144,7 +145,7 @@ await suite('attack-lesson', async check => {
     if(mobile) { const r=await button.boundingBox(); await page.touchscreen.tap(r.x+r.width/2,r.y+r.height/2); }
     else await page.keyboard.press('z');
     assert.equal(await button.getAttribute('data-uses'),'2');
-    await page.screenshot({path:`${shots}/attack-learned-${name}.png`});
+    await savePortrait(page, {path:`${shots}/attack-learned-${name}.png`});
     await page.locator('.result-card.show').waitFor();
     await page.locator('[data-test="step-next"]').click(); await page.evaluate(()=>A.running);
     assert.equal(await page.evaluate(()=>A.cs.steam.slashesUsed),2);

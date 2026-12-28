@@ -1,4 +1,5 @@
 // 実ブラウザで、回転中のマップ再表示と夜の行動の演出を検証する。
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import fs from "node:fs";
@@ -380,7 +381,7 @@ try {
       const night = document.querySelector('.reel-night.show');
       return !!night && Number(getComputedStyle(night).opacity) >= .99;
     });
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/first-spin-${touch ? "touch" : "pc"}.png` });
+    if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/first-spin-${touch ? "touch" : "pc"}.png` });
     await finish();
     const after = await page.evaluate(() => installSnapshot());
     assert.equal(after.count, expected.count, "通常抽選と回転数が違う");

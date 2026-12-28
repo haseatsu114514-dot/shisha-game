@@ -1,6 +1,7 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
-import { suite, storageSnapshot } from "./support.mjs";
+import { sourceStageSuite, storageSnapshot } from "./support.mjs";
 import { KILLS } from "../../js/minigames/axe-model.js";
 import { TARGET } from "../../js/minigames/axe-flight.js";
 
@@ -15,7 +16,7 @@ async function capture(page, name) {
   await fs.mkdir(output, { recursive: true });
   // CSS arrival animation uses the browser animation timeline, not the controlled game clock.
   await page.waitForTimeout(350);
-  await page.screenshot({ path: `${output}/polish-${name}.png` });
+  await savePortrait(page, { path: `${output}/polish-${name}.png` });
 }
 async function start(page, options = {}) {
   await page.goto(new URL("axe-throw.html?input=gauges", page.url()).href);
@@ -80,7 +81,7 @@ async function cancel(page, before) {
   return result;
 }
 
-await suite("axe-polish", async check => {
+await sourceStageSuite("axe-polish", async check => {
   for (const [label, context, touch, minimum] of [
     ["pc", { viewport: { width: 1280, height: 800 } }, false, 300],
     ["touch-landscape", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, true, 145],

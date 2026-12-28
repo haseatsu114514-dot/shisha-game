@@ -1,8 +1,9 @@
 // #640: 実描画・所持品取得・保存境界。本体/成長/セーブのルールは変更しない。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { execFileSync } from "node:child_process";
-import { suite, assertFits, baseURL } from "./support.mjs";
+import { sourceStageSuite, assertFits, baseURL } from "./support.mjs";
 
 const out = process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser";
 const baseline = process.env.HOME_RIG_BASELINE === "1";
@@ -16,11 +17,11 @@ const hit = (page, label, selector) => label === "touch" ? page.locator(selector
 // DOMの背景枚数だけでは縮小stageの鏡像反復を検出できない。
 // タッチの実モーダルを、同じ場面のぼかしなし参照と画素で照合する。
 async function assertTouchModalBackground(page) {
-  const actual = await page.screenshot({ path: `${out}/home-rig-backgrounds-touch-bedtime.png`, animations: "disabled" });
+  const actual = await savePortrait(page, { path: `${out}/home-rig-backgrounds-touch-bedtime.png`, animations: "disabled" });
   const control = await page.addStyleTag({ content: ".modal-backdrop { backdrop-filter: none !important; }" });
   let reference;
   try {
-    reference = await page.screenshot({ path: `${out}/home-rig-backgrounds-touch-bedtime-reference.png`, animations: "disabled" });
+    reference = await savePortrait(page, { path: `${out}/home-rig-backgrounds-touch-bedtime-reference.png`, animations: "disabled" });
   } finally { await control.evaluate(node => node.remove()); }
   const difference = await page.evaluate(async ([actual, reference]) => {
     const decode = async base64 => {
@@ -79,7 +80,7 @@ async function homeOvercastNight(page, owned) {
   await page.evaluate(async () => HQ.ui.setBg(HQ.data.img("backgrounds/bg_home_overcast_night.png"), { instant: true }));
 }
 
-await suite("home-rig-backgrounds", async check => {
+await sourceStageSuite("home-rig-backgrounds", async check => {
   if (!baseline) await check("portrait-blender-rigs", async page => {
     await setup(page);
     // 以降で使う通常の自室と、最初の帰宅会話の背景を揃える。実写版は別の配置・縮尺。
@@ -225,7 +226,7 @@ await suite("home-rig-backgrounds", async check => {
       assert.deepEqual(await rigs(page), expectedRigs(variants[1]));
       assert.equal(await page.locator("#bg > :last-child").getAttribute("data-scene-bg"), "bg_home_night.png");
       await assertFits(page, ".vn-box");
-      await page.screenshot({ path: `${out}/tabletop-first-night-${label}.png`, animations: "disabled" });
+      await savePortrait(page, { path: `${out}/tabletop-first-night-${label}.png`, animations: "disabled" });
       assert.equal(await page.evaluate(() => HQ.rig.showSumiRigAtHome()), false, "表示中の再入室でも再生しない");
       const during = await page.evaluate(() => {
         HQ.core.saveToSlot("suien_remake_slot1");
@@ -325,7 +326,7 @@ await suite("home-rig-backgrounds", async check => {
       await assertFits(page, ".home-rig-gift h3, .home-rig-gift img, .home-rig-gift .modal-actions button");
       assert.deepEqual(await page.evaluate(() => HQ.core.state.owned), await page.evaluate(() => HQ.beforeGift.owned));
       assert.equal(await page.evaluate(() => HQ.giftDone), false, "クリック前は受取を確定しない");
-      await page.screenshot({ path: `${out}/tabletop-gift-${label}.png`, animations: "disabled" });
+      await savePortrait(page, { path: `${out}/tabletop-gift-${label}.png`, animations: "disabled" });
       await hit(page, label, '[data-test="home-rig-gift-close"]');
       assert.equal(await page.evaluate(() => HQ.giftTask), true);
       assert.equal(await page.locator(".home-rig-gift").count(), 0);
@@ -371,7 +372,7 @@ await suite("home-rig-backgrounds", async check => {
         const preloads = await page.evaluate(() => HQ.art.sceneArtUrls(HQ.data.bgUrl("bg_home", HQ.core.timeOfDay())));
         assert.equal(preloads.length, 1 + want.length);
         assert.equal(await page.evaluate(() => JSON.stringify(HQ.core.state)), before, "Rendering must not mutate game state");
-        await page.screenshot({ path: `${out}/${baseline ? "before" : "after"}-${label}-${tod}-${names[i]}.jpg`, type: "jpeg", quality: 82 });
+        await savePortrait(page, { path: `${out}/${baseline ? "before" : "after"}-${label}-${tod}-${names[i]}.jpg`, type: "jpeg", quality: 82 });
         // 同じURLで所持品だけ変わる場合も、setBgのキャッシュに古い台を残さない。
         await page.evaluate(async () => { HQ.core.state.owned = [...HQ.core.STARTER_EQUIPMENT]; await HQ.ui.setBg(HQ.data.bgUrl("bg_home", HQ.core.timeOfDay()), { instant: true }); });
         assert.deepEqual(await rigs(page), []);
@@ -491,7 +492,7 @@ await suite("home-rig-backgrounds", async check => {
         await page.locator("#vn.active .vn-box").waitFor();
         assert.deepEqual(await rigs(page), expectedRigs(variants[3]), id);
         await assertFits(page, ".vn-box");
-        await page.screenshot({ path: `${out}/${label}-${id}.jpg`, type: "jpeg", quality: 82 });
+        await savePortrait(page, { path: `${out}/${label}-${id}.jpg`, type: "jpeg", quality: 82 });
         await page.evaluate(async () => { homeAbort.abort(); await homeScene; });
       }
       // 寝る前の一服の実モーダル。消費前にキャンセルする。
@@ -503,7 +504,7 @@ await suite("home-rig-backgrounds", async check => {
       await page.locator('[data-test="home-shisha-skip"]').waitFor();
       assert.deepEqual(await rigs(page), expectedRigs(variants[3]));
       await assertFits(page, ".home-shisha-dialog .modal-actions button");
-      await page.screenshot({ path: `${out}/${label}-bedtime.jpg`, type: "jpeg", quality: 82, animations: "disabled" });
+      await savePortrait(page, { path: `${out}/${label}-bedtime.jpg`, type: "jpeg", quality: 82, animations: "disabled" });
       if (label === "touch") await assertTouchModalBackground(page);
       await hit(page, label, '[data-test="home-shisha-skip"]');
       await page.evaluate(async () => {
@@ -528,7 +529,7 @@ await suite("home-rig-backgrounds", async check => {
         if (wantPreview.length) await page.waitForFunction(() => document.querySelectorAll(".mi-preview [data-home-rig]").length === 1);
         assert.deepEqual(await rigs(page, ".mi-preview"), wantPreview);
         await assertFits(page, '[data-test="map-go"]');
-        await page.screenshot({ path: `${out}/${label}-preview-${tod}.jpg`, type: "jpeg", quality: 82 });
+        await savePortrait(page, { path: `${out}/${label}-preview-${tod}.jpg`, type: "jpeg", quality: 82 });
         await page.evaluate(() => homeMap.interruptMap("rest"));
       }
       await page.evaluate(async () => {

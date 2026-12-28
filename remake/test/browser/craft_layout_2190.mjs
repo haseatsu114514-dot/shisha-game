@@ -1,12 +1,12 @@
 // #2190 P02/P11/P21: horizontal desktop observations, using current UI/data.
 import assert from "node:assert/strict";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 
 const viewport = { width: 1180, height: 740 };
 const inside = (inner, outer) => inner.left >= outer.left - 1 && inner.right <= outer.right + 1
   && inner.top >= outer.top - 1 && inner.bottom <= outer.bottom + 1;
 
-await suite("craft-layout-2190", async check => {
+await sourceStageSuite("craft-layout-2190", async check => {
   await check("mix-recipe-and-classic-scrollbar", async page => {
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js"); core.newGame();

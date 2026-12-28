@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 async function setup(page) {
   await page.evaluate(async () => {
@@ -16,7 +16,7 @@ async function setup(page) {
   });
 }
 
-await suite("ch1-arrival", async check => {
+await sourceStageSuite("ch1-arrival", async check => {
   // #2025: 第1章で恋人になれる4人（ひよりを含む）の全組み合わせ。
   const heroines = ["hiyori", "minto", "rio", "tsumugi"];
   const combinations = Array.from({ length: 1 << heroines.length }, (_, bits) => heroines.filter((_, i) => bits & (1 << i)));

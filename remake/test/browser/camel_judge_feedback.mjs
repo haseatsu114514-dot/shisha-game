@@ -1,6 +1,6 @@
 // 試遊ページの声かけ判定: 説明がない表示に余分な文字やノードを出さず、既存のコンボ説明は残す。
 import assert from "node:assert/strict";
-import { suite, baseURL } from "./support.mjs";
+import { sourceStageSuite, baseURL } from "./support.mjs";
 
 const quick = '[data-test="camel-menu-quick"]';
 
@@ -44,7 +44,7 @@ function withoutDetail(entry, label) {
   assert.equal(entry.sub, null, `${label} に説明要素を作らない`);
 }
 
-await suite("camel-judge-feedback", async check => {
+await sourceStageSuite("camel-judge-feedback", async check => {
   for (const phase of ["countdown", "race"]) {
     await check(`portrait-guard-holds-${phase}`, async page => {
       const landscape = { width: 844, height: 390 };

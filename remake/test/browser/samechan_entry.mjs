@@ -1,6 +1,6 @@
 // #431 / old #337: chapter-2 fixtures exercise the live VN and saves, not chapter reachability.
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 async function setup(page, { restore = false } = {}) {
   page.setDefaultTimeout(30000);
@@ -32,7 +32,7 @@ async function setup(page, { restore = false } = {}) {
   }, restore);
 }
 
-await suite("samechan-entry", async check => {
+await sourceStageSuite("samechan-entry", async check => {
   await check("name-and-portrait", async page => {
     await setup(page);
     const profile = await page.evaluate(() => {

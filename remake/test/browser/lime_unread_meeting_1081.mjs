@@ -2,12 +2,12 @@
 // 予約済みだが本文が未読の誘いは、面会の台本の前に該当トークを自動で開いて読ませる。
 // 自動で承諾・返信したことにはせず、好感度ペナルティも足さない。目的地・移動費は一度だけ確定。
 import assert from "node:assert/strict";
-import { baseURL, suite } from "./support.mjs";
+import { baseURL, sourceStageSuite } from "./support.mjs";
 
 const entry = new URL("?look=vertical&verticalOnly=1", baseURL).href;
 const readySelector = '.vt-tt-ready [data-test="vt-title-new"]';
 
-await suite("lime-unread-meeting-1081", async check => {
+await sourceStageSuite("lime-unread-meeting-1081", async check => {
   for (const [platform, options] of [
     ["pc", { viewport: { width: 390, height: 844 } }],
     ["touch", { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true }],

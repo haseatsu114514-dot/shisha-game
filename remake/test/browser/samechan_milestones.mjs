@@ -1,6 +1,6 @@
 // #457 / old #339: real VN/conditions/saves. Chapter-2 reachability and date copy are separate work.
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 async function setup(page, restore = false) {
   page.setDefaultTimeout(30000);
@@ -27,7 +27,7 @@ async function setup(page, restore = false) {
   }, restore);
 }
 
-await suite("samechan-milestones", async check => {
+await sourceStageSuite("samechan-milestones", async check => {
   for (const [mode, opts] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     const options = { ...opts, reducedMotion: "reduce" };
     await check(`${mode}-live-private-growth-in-order`, async page => {

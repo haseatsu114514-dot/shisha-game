@@ -13,7 +13,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { baseURL, suite } from "./support.mjs";
+import { baseURL, sourceStageSuite } from "./support.mjs";
 import { onlyPart } from "./part.mjs";
 
 const dt = name => `[data-test="${name}"]`;
@@ -191,7 +191,7 @@ async function leaveAndSettle(page) {
 
 const standard = { width: 390, height: 844 };
 const small = { width: 320, height: 568 };
-await suite("tetsuko-feel", async run => {
+await sourceStageSuite("tetsuko-feel", async run => {
   run = onlyPart(run);
   const check = (label, body, options = {}) => run(label, body, {
     pageEntry: baseURL + "?look=vertical", pageReadySelector: '[data-test="vt-title-menu"]',

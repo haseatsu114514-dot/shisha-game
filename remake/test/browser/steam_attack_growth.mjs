@@ -1,3 +1,4 @@
+import { savePortrait } from "./portrait.mjs";
 import { installSteamGeometry } from './steam_geometry.mjs';
 // #356: production bullets, controlled RAF/monotonic clock; no edits to #380's refresh suite.
 import assert from 'node:assert/strict';
@@ -30,7 +31,7 @@ const shot=async(page,name)=>{
     window.shotAnimations=[...document.querySelectorAll('.dodge-crystal-cut,.dodge-slash-fx,.dodge-slash-impact')].flatMap(n=>n.getAnimations({subtree:true}));
     for(const animation of shotAnimations){animation.pause();animation.currentTime=100;}
   });
-  await page.screenshot({path:`${shots}/${name}.png`});
+  await savePortrait(page, {path:`${shots}/${name}.png`});
   await page.evaluate(()=>shotAnimations.forEach(a=>a.play()));
 };
 try {

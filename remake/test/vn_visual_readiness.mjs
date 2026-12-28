@@ -1,6 +1,6 @@
 // SKIPでも未読込の表情を出さず、CGと場面転換が終わってから次へ進む。
 import assert from "node:assert/strict";
-import { baseURL, suite } from "./browser/support.mjs";
+import { baseURL, sourceStageSuite } from "./browser/support.mjs";
 
 async function prepare(page) {
   await page.evaluate(async () => {
@@ -20,7 +20,7 @@ async function prepare(page) {
   });
 }
 
-await suite("vn-visual-readiness", async (check) => {
+await sourceStageSuite("vn-visual-readiness", async (check) => {
   for (const [label, viewport] of [["portrait-pc", { width: 1280, height: 720 }], ["portrait-mobile", { width: 844, height: 390 }]]) {
     await check(label, async page => {
       await prepare(page);

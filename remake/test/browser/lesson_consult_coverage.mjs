@@ -2,7 +2,7 @@
 // 第3章の大会後・第5章の東京・通い店・ドバイで、相談の入口を出さず、来店・締めくくり・寄り道は今までどおり動くことを実DOMで確かめる。
 // 「待たせたピザ」を読めば、スティーブのタイマーとは別に大会の翌夜のピザの夜につながる。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const t = (id) => `[data-test="${id}"]`;
 
@@ -67,7 +67,7 @@ async function chapterFive(page, { region = "home", met = {}, affinity = {}, lit
   }, { region, met, affinity, lit, finales, money, flags });
 }
 
-await suite("lesson-consult-coverage", async (check) => {
+await sourceStageSuite("lesson-consult-coverage", async (check) => {
   // (a) 大会の翌日: 「待たせたピザ」を読めば、盤を灯していなくてもなるへの報告のあとピザの夜を開ける
   await check("ch3-aftermath-steve-pizza-scene-opens-the-party-night", async (page) => {
     await openAftermath(page, { stage: 1, lit: [], extra: "pizza" });

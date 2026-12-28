@@ -81,7 +81,7 @@ const context = vm.createContext({});
 const leaves = new vm.SourceTextModule(fs.readFileSync(new URL("./browser/home_practice_leaves.mjs", import.meta.url), "utf8"), { context });
 await leaves.link(name => {
   const exports = name === "node:assert/strict" ? { default: assert }
-    : name === "./support.mjs" ? { suite: async (_name, register) => register(async (name, fn, opts) => tests.set(name, { fn, opts })) }
+    : name === "./support.mjs" ? { sourceStageSuite: async (_name, register) => register(async (name, fn, opts) => tests.set(name, { fn, opts })) }
     : name === "./water_setup.mjs" ? { confirmWaterSetup }
     : { confirmAppearanceSetup, prepareAppearanceCatalog: () => {} };
   return new vm.SyntheticModule(Object.keys(exports), function () {

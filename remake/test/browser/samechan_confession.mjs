@@ -1,6 +1,6 @@
 // #442 / old #338. Real chapter-2 modules/VN/save fixtures; later-chapter reachability is not implemented.
 import assert from "node:assert/strict";
-import { baseURL, suite, assertFits } from "./support.mjs";
+import { baseURL, sourceStageSuite, assertFits } from "./support.mjs";
 
 function checkGift(state, received = true) {
   assert(!state.owned.includes("suyaki_samechan"));
@@ -47,7 +47,7 @@ async function setup(page, restore = false) {
   }, restore);
 }
 
-await suite("samechan-confession", async check => {
+await sourceStageSuite("samechan-confession", async check => {
   const run = check;
   check = (...args) => !process.env.TEST_CASES || args[0].includes(process.env.TEST_CASES) ? run(...args) : Promise.resolve();
   await check("samechan-confession-bgm", async page => {

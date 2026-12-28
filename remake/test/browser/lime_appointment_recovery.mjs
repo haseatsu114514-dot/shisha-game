@@ -1,6 +1,6 @@
 // #485: 本番LIME・買い物・日常行動・営業後・旧セーブで約束の消失を検証する。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 async function setup(page, day = 5, slot = 0) {
   page.setDefaultTimeout(60000);
@@ -40,7 +40,7 @@ async function go(page, id) {
   await page.locator('[data-test="map-go"]').click();
 }
 
-await suite("lime-appointment-recovery", async check => {
+await sourceStageSuite("lime-appointment-recovery", async check => {
   for (const [platform, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await check(`${platform}-accepted-shopping-shortfall`, async page => {
       await setup(page);

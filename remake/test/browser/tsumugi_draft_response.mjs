@@ -1,8 +1,9 @@
 // #452 B: actual draft answers, neutral legacy saves, and production VN inputs.
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { isDeepStrictEqual } from "node:util";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 
 const baseline = JSON.parse(fs.readFileSync(new URL("../../../docs/qa/issue452-tsumugi/baseline-scenes.json", import.meta.url)));
 const WIP = "ch1_tsumugi_work_in_progress", ART = "ch1_tsumugi_sketch";
@@ -106,7 +107,7 @@ async function finishByInput(page, { touch, answer = 0, snapshot = false, labels
       await assertFits(page, ".vn-box, .vn-text");
       // 旧い完成画（葉っぱ耳の猫）は、新しい絵（#5690）が届くまで出さない（2026-12-19 オーナー）。
       assert.equal(await page.locator(".vn-cg.show").count(), 0, "The old contest still was shown");
-      await page.screenshot({ path: `${artifacts}/${touch ? "touch" : "pc"}-tsumugi-answer-${answer}.png` });
+      await savePortrait(page, { path: `${artifacts}/${touch ? "touch" : "pc"}-tsumugi-answer-${answer}.png` });
       snapshot = false;
     }
     await input(page.locator(".vn-box"), touch); clicks++;
@@ -116,7 +117,7 @@ async function finishByInput(page, { touch, answer = 0, snapshot = false, labels
   throw Error("VN did not finish");
 }
 
-await suite("tsumugi-draft-response", async check => {
+await sourceStageSuite("tsumugi-draft-response", async check => {
   await check("answers-neutral-routes-known-art-and-idempotence", async page => {
     await prepare(page);
     const rows = await page.evaluate(async ({ baseline, WIP, ART, KEYS }) => {

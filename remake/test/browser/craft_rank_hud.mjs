@@ -1,6 +1,6 @@
 // Isolated display preparation. This is not gameplay/scoring or approved-art acceptance.
 import assert from "node:assert/strict";
-import { suite, baseURL, assertFits } from "./support.mjs";
+import { sourceStageSuite, baseURL, assertFits } from "./support.mjs";
 import { assertCraftProgress } from "./craft_progress_assertions.mjs";
 
 const rects = page => page.locator(".bench-top").evaluate(top => {
@@ -17,7 +17,7 @@ async function prepare(page) {
   });
 }
 
-await suite("craft-rank-hud", async check => {
+await sourceStageSuite("craft-rank-hud", async check => {
   await check("manual-preview-and-unmeasured", async page => {
     assert.equal(await page.locator('.craft-rank').getAttribute('data-grade'), 'unavailable');
     assert.equal(await page.locator('.craft-rank-meter:visible').count(), 0);

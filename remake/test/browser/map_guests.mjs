@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 
 async function prepareCityGuest(page, id) {
   return page.evaluate(async id => {
@@ -35,7 +35,7 @@ const facesAnchored = page => page.locator('.pin-people').evaluateAll(rows => ro
   return edge <= 10 && Math.abs(first.bottom - shield.top) <= 14;
 }));
 
-await suite("map-guests", async check => {
+await sourceStageSuite("map-guests", async check => {
   for (const id of ["ageha", "kumicho", "kuraudo"]) {
     await check(`city-${id}-schedule-first-repeat`, async page => {
       const chosen = await prepareCityGuest(page, id);

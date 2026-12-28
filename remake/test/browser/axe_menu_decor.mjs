@@ -1,12 +1,13 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
-import { suite, storageSnapshot } from "./support.mjs";
+import { sourceStageSuite, storageSnapshot } from "./support.mjs";
 
 const output = process.env.COMPARISON_DIR;
 async function capture(page, name) {
   if (!output) return;
   await fs.mkdir(output, { recursive: true });
-  await page.screenshot({ path: `${output}/${name}.png` });
+  await savePortrait(page, { path: `${output}/${name}.png` });
 }
 async function entrance(page) {
   await page.goto(new URL("axe-throw.html?input=gauges", page.url()).href);
@@ -55,7 +56,7 @@ async function useSettingsAndRules(page, touch) {
   await press('[data-test="axe-rules-close"]');
   assert.equal(await page.locator('[data-test="axe-menu-rules"]').evaluate(n => n === document.activeElement), true);
 }
-await suite("axe-menu-decor", async check => {
+await sourceStageSuite("axe-menu-decor", async check => {
   for (const [w, h, touch] of [[1280,720,false],[800,600,false],[390,844,true],[844,390,true],[812,375,true]]) {
     await check(`${w}x${h}-live-controls`, async page => {
       await entrance(page);

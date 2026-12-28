@@ -1,8 +1,9 @@
 // 実module/実VN/実ch1入口を使う。素材待ち・LOADと共有章題の契約を混同しない。
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { suite, storageSnapshot } from './support.mjs';
+import { sourceStageSuite, storageSnapshot } from './support.mjs';
 const out = path.resolve(process.env.ARTIFACT_DIR || '.codex/artifacts/ch1-title-motion');
 fs.mkdirSync(out, { recursive: true });
 
@@ -82,7 +83,7 @@ async function gatedImage(page, broken = false) {
   void seen; return release;
 }
 
-await suite('ch1-title-motion', async check => {
+await sourceStageSuite('ch1-title-motion', async check => {
   for (const [label, options] of [
     ['pc', { viewport: { width: 1440, height: 900 } }],
     ['touch', { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
@@ -95,14 +96,14 @@ await suite('ch1-title-motion', async check => {
       const early = await page.locator('.ch1-title-motion img').getAttribute('src');
       assert.equal(await page.locator('.ch1-title-motion img').count(),1);
       assert.equal(await page.locator('.ch1-title-motion canvas,.ch1-title-fx').count(),0);
-      await page.screenshot({ path: path.join(out, `${label}-early.png`) });
+      await savePortrait(page, { path: path.join(out, `${label}-early.png`) });
       await send(page, label === 'touch');
       assert.equal(await page.evaluate(() => T.done), false, '送り入力で自然な章題が中断された');
       assert.equal(await page.evaluate(() => T.underClicks), 0);
       await page.waitForTimeout(1000);
       await fitAndPixels(page);
       assert.equal(await page.locator('.ch1-title-motion img').getAttribute('src'), early, '途中で絵や構図を切り替えない');
-      await page.screenshot({ path: path.join(out, `${label}-full-title.png`) });
+      await savePortrait(page, { path: path.join(out, `${label}-full-title.png`) });
       await done(page);
       const result = await page.evaluate(() => ({ duration: T.finished - T.started, ended: T.finished,
         shownAt: T.shownAt, result: T.result, jingles: T.jingles, artAtJingle: T.artAtJingle, titleSeFiles: T.titleSeFiles }));

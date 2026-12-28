@@ -1,8 +1,8 @@
 // Actual browser/VN and isolated storage; no existing player's SAVE is opened.
 import assert from 'node:assert/strict';
-import {suite, assertFits} from './support.mjs';
+import {sourceStageSuite, assertFits} from './support.mjs';
 
-await suite('naru-chapter-context', async check => {
+await sourceStageSuite('naru-chapter-context', async check => {
   for (const [label, options] of [['pc', {}], ['touch', {viewport:{width:844,height:390},isMobile:true,hasTouch:true}]]) {
     await check(`${label}-all-late-visits-native-context`, async page => {
       const results = await page.evaluate(async () => {

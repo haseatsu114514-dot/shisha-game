@@ -1,6 +1,6 @@
 // 実際の画面写真から復元する。サーバーは使わず、鍵はテスト専用の値。
 import assert from "node:assert/strict";
-import { baseURL, suite } from "./support.mjs";
+import { baseURL, sourceStageSuite } from "./support.mjs";
 
 const key = "0123456789abcdeffedcba9876543210";
 const pageEntry = new URL("?look=vertical", baseURL).href;
@@ -10,7 +10,7 @@ const start = (page, show) => page.evaluate(async secret => {
 }, show ? key : null);
 const result = page => page.evaluate(() => window.cardResult);
 
-await suite("recovery-card", async check => {
+await sourceStageSuite("recovery-card", async check => {
   for (const [width, height, deviceScaleFactor] of [[320, 568, 1], [390, 844, 3]]) {
     await check("photo-" + width, async page => {
       const dialog = page.locator("dialog.recovery-card");

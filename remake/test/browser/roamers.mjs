@@ -1,6 +1,6 @@
 // よその店に居合わせる人（daily/roamers.js）: 保存の種で決まる居場所・地図の顔・来店後の会話・一日一度・LOAD。
 import assert from "node:assert/strict";
-import { baseURL, suite } from "./support.mjs";
+import { baseURL, sourceStageSuite } from "./support.mjs";
 
 // 第1章の5日目の昼。会える人を全員そろえ、指定の人が居合わせる種を探す。
 // hidden: 地図に顔を出さない回（ゲリラ）を探す。reason: 店を持つ人の理由（"closed"／"early"）を指定する。
@@ -50,7 +50,7 @@ async function prepareRioVisit(page) {
   });
 }
 
-await suite("roamers", async check => {
+await sourceStageSuite("roamers", async check => {
   await check("plan-is-stable-shown-on-map-and-read-only", async page => {
     const plan = await prepare(page, { id: "uezono", met: false });
     assert(plan, "上園さんが居合わせる種が見つからない");

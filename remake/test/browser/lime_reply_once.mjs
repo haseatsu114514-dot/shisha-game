@@ -1,8 +1,9 @@
 // #673: normal replies through the production HUD/thread, using real click/tap only.
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { suite, assertFits } from './support.mjs';
+import { sourceStageSuite, assertFits } from './support.mjs';
 
 const id = 'lime_minto_day5';
 const replyText = 'お店では余裕なんですね';
@@ -55,7 +56,7 @@ function assertOnce(value) {
 }
 
 try {
-  await suite('lime-reply-once', async check => {
+  await sourceStageSuite('lime-reply-once', async check => {
     await check('max-heart-chat-exp-without-points', async page => {
       await page.evaluate(async () => {
         const core = await import('./js/core/state.js'), data = await import('./js/core/data.js');
@@ -151,7 +152,7 @@ try {
       assert.equal(after.peer.filter(x => x === responseText).length, 1);
       assert.equal(after.notes.filter(x => x === expectedNote).length, mode === 'single' || mode === 'abandon' ? 1 : 0);
       assert.equal(await page.getByRole('button', { name: replyText, exact: true }).count(), 0);
-      await page.screenshot({ path: path.join(out, name + '.png') });
+      await savePortrait(page, { path: path.join(out, name + '.png') });
       await act(control(page, 'phone-next')); await act(control(page, 'lime-chat-minto'));
       await control(page, 'phone-next').waitFor();
       const reopened = await snap(page);

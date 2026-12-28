@@ -1,13 +1,14 @@
 // 一章改修の回帰: 素材待ち、初期/解放済み炭、調整2回、準備・保存、発表画面。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { suite, assertFits, baseURL } from "./support.mjs";
+import { sourceStageSuite, assertFits, baseURL } from "./support.mjs";
 import { assertCraftProgress } from "./craft_progress_assertions.mjs";
 import { prepareAppearanceCatalog } from "./appearance_setup.mjs";
 prepareAppearanceCatalog();
 const shots = process.env.SHOTS;
 if (shots) fs.mkdirSync(shots, { recursive: true });
-const capture = async (page, name) => { if (shots) await page.screenshot({ path: `${shots}/${name}.png` }); };
+const capture = async (page, name) => { if (shots) await savePortrait(page, { path: `${shots}/${name}.png` }); };
 
 async function init(page) {
   await page.evaluate(async () => {
@@ -36,7 +37,7 @@ async function init(page) {
   });
 }
 
-await suite("ch1-tournament", async check => {
+await sourceStageSuite("ch1-tournament", async check => {
   await check("morning-cheers-reload", async page => {
     await init(page);
     await page.evaluate(() => {
@@ -632,7 +633,7 @@ await suite("ch1-tournament", async check => {
       return legend.bottom <= n.querySelector('.sd-rows').getBoundingClientRect().top;
     }), 'Judge legend overlaps the ranking rows');
     await capture(page, `standings-${label}`);
-    await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/night-standings-${viewport.width}x${viewport.height}.png` });
+    await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/night-standings-${viewport.width}x${viewport.height}.png` });
     if (label === "portrait") {
       // Keep the portrait layout checks, then follow the guide to rotate before tapping.
       assert(await page.locator("#rotate-hint").isVisible());

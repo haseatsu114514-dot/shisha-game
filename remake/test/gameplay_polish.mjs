@@ -1,5 +1,6 @@
 // 必修チュートリアル・無言の会釈・HUD回復・実際のスマホ弾幕操作を検証。
 // サーバーを8123で起動後: node remake/test/gameplay_polish.mjs
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -53,7 +54,7 @@ try {
     intros: !!T.core.state.flags._intro_tsumugi }));
   // つむぎは開始時から顔見知り（#2765 KNOWN_AT_START）。一瞬の登場では名前もカットインも出さない
   assert.deepEqual(cameo, { met: true, named: false, intros: false });
-  if (shots) await page.screenshot({ path: `${shots}/tsumugi-bow.png` });
+  if (shots) await savePortrait(page, { path: `${shots}/tsumugi-bow.png` });
   await page.evaluate(() => { __remake.vnTest.turbo = true; });
   await page.keyboard.press('Enter'); await page.keyboard.press('Enter');
   await page.evaluate(() => window.cameoRun);
@@ -108,7 +109,7 @@ try {
   geometry.coals.forEach(([x, y], i) => { const [bx, by] = geometry.baseSpots[i];
     assert(Math.abs(x - bx) <= 1.9, `coal ${i} left ${x} vs base ${bx}`);
     assert(Math.abs(y - by) <= 1.3, `coal ${i} top ${y} vs base ${by}`); });
-  if (shots) await page.screenshot({ path: `${shots}/centered-coals.png` });
+  if (shots) await savePortrait(page, { path: `${shots}/centered-coals.png` });
   await page.evaluate(() => window.heatRun);
   await page.evaluate(async () => {
     const { runHoles } = await import('./js/craft/holes.js'); const session = await import('./js/craft/session.js');
@@ -136,7 +137,7 @@ try {
   assert.equal(feedback.count, 1);
   assert(feedback.text && feedback.right > feedback.left, `the verdict has visible ink: ${JSON.stringify(feedback)}`);
   assert(feedback.left > feedback.foilRight, `visible verdict ink stays outside the foil: ${JSON.stringify(feedback)}`);
-  if (shots) await page.screenshot({ path: `${shots}/foil-feedback.png` });
+  if (shots) await savePortrait(page, { path: `${shots}/foil-feedback.png` });
   await page.evaluate(() => window.holesRun);
   console.log('[polish] PASS: large static worker scene replaces the separate rig, coals form a centered triangle, foil feedback stays outside the targets');
 
@@ -176,7 +177,7 @@ try {
   // E11(#1196): 半径は根性★連動で初期Lv1は90。所持は1回分・使用後8秒リチャージ、残数は data-remaining で見る。
   assert.equal(await phone.locator('.dodge').getAttribute('data-refresh-radius'), '90');
   assert.equal(await phone.locator('.dodge-refresh').getAttribute('data-remaining'), '0');
-  if (shots) await phone.screenshot({ path: `${shots}/mobile-refresh.png` });
+  if (shots) await savePortrait(phone, { path: `${shots}/mobile-refresh.png` });
   await phone.keyboard.down('Space'); await phone.waitForTimeout(100);
   await phone.evaluate(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', repeat: true })));
   await phone.keyboard.up('Space');

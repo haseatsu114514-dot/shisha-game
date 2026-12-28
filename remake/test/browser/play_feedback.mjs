@@ -1,6 +1,6 @@
 // #733: 実配合の寸法・自主訪問解放・台の有無・イベント終端のスロット。
 import assert from 'node:assert/strict';
-import { suite } from './support.mjs';
+import { sourceStageSuite } from './support.mjs';
 async function setup(page) {
   await page.evaluate(async () => {
     const core = await import('./js/core/state.js'); core.newGame(); core.state.phase = 'daily';
@@ -17,7 +17,7 @@ async function setup(page) {
   });
 }
 const devices = [['pc', {}], ['touch', { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]];
-await suite('play-feedback', async check => {
+await sourceStageSuite('play-feedback', async check => {
   for (const [device, options] of devices) {
     const press = (page, selector) => options.hasTouch ? page.locator(selector).tap() : page.locator(selector).click();
     await check(`${device}-mix-reserves-ratio-space`, async page => {

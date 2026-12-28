@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { suite, baseURL, storageSnapshot, assertFits } from "./support.mjs";
+import { sourceStageSuite, baseURL, storageSnapshot, assertFits } from "./support.mjs";
 
 async function commandGeometry(page) {
   return page.evaluate(()=>{
@@ -38,7 +38,7 @@ async function paintedAttachment(page) {
 }
 
 const themes = ["smoke", "smoke-purple", "cut-paper", "amber", "tissue", "classic", "paper"];
-await suite("ui-themes-preview", async check => {
+await sourceStageSuite("ui-themes-preview", async check => {
   await check("wide-two-choices-conventional-center", async page => {
     await page.selectOption("#preview-scene", "choices");
     await page.locator(".vn-next.show").waitFor();
@@ -285,7 +285,7 @@ await suite("ui-themes-preview", async check => {
   });
 },{entry:new URL("conversation-preview.html?theme=smoke",baseURL).href,readySelector:".vn-box"});
 
-await suite("ui-themes-config",async check=>{
+await sourceStageSuite("ui-themes-config",async check=>{
   await check("persist-and-revert",async page=>{
     const key="suien_remake_save";
     await page.evaluate(async()=>{

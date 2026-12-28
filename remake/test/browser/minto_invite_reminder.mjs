@@ -1,8 +1,8 @@
 // #368: 会場一致と最後の返信機会を、未読・保留・旧セーブ・実操作で確認する。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
-await suite("venue-invite-reminder", async (check) => {
+await sourceStageSuite("venue-invite-reminder", async (check) => {
   for (const [label, options, read] of [
     ["pc-unread", {}, false],
     ["touch-waiting", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, true],

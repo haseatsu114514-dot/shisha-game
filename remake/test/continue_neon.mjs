@@ -1,5 +1,6 @@
 // 参照UI専用: 1080p/720p/スマホ、顔の保護、実時計HUD、軽減・停止・キーボード。
 // CHROME_EXECUTABLE_PATH=/usr/bin/chromium node remake/test/continue_neon.mjs
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -154,7 +155,7 @@ try {
       assert(await page.locator(".go-letter").evaluateAll(letters => letters.every(n => n.classList.contains("go-on"))));
       if (process.env.SHOTS && choice === "retry" && !reducedMotion) {
         fs.mkdirSync(process.env.SHOTS, { recursive: true });
-        await page.screenshot({ path: `${process.env.SHOTS}/proceed-${viewport.width}.png` });
+        await savePortrait(page, { path: `${process.env.SHOTS}/proceed-${viewport.width}.png` });
       }
       await page.evaluate(() => document.querySelector(".go-proceed").click());
       assert.equal(await page.locator(".gameover").getAttribute("data-phase"), "leaving", "next press leaves after the full reaction");

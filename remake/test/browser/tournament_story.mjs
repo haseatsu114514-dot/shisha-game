@@ -1,12 +1,13 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { suite, assertFits, baseURL } from './support.mjs';
+import { sourceStageSuite, assertFits, baseURL } from './support.mjs';
 const shots=path.resolve(fileURLToPath(new URL('../../../',import.meta.url)),process.env.ARTIFACT_DIR||'.codex/artifacts/remake-browser');
 fs.mkdirSync(shots,{recursive:true});
 
-await suite('tournament-story',async check=>{
+await sourceStageSuite('tournament-story',async check=>{
   for(const touch of [false,true]) await check(`${touch?'touch':'pc'}-dialogue-pause-cancel-and-json-resume`,async page=>{
     await page.evaluate(async()=>{
       const core=await import('./js/core/state.js');core.newGame();
@@ -35,7 +36,7 @@ await suite('tournament-story',async check=>{
     assert.equal(await page.evaluate(()=>cs.steam.temp),.52,'Dialogue must not advance temperature');
     assert.equal(await page.evaluate(()=>cs.tournamentStory.seen.length),0,'Incomplete conversation is not read');
     // Record a representative VN screenshot before cancellation.
-    await page.screenshot({path:path.join(shots,`tournament-story-packed-${touch?'touch':'pc'}.png`)});
+    await savePortrait(page, {path:path.join(shots,`tournament-story-packed-${touch?'touch':'pc'}.png`)});
     await page.evaluate(()=>controller.abort());
     assert.equal(await page.evaluate(()=>pending),false);
     assert.equal(await page.evaluate(()=>cs.tournamentStory.seen.length),0);
@@ -80,7 +81,7 @@ await suite('tournament-story',async check=>{
     assert.equal(await card.locator('.ts-eyecatch-sub').textContent(),'ROUND 1 → ROUND 2');
     assert.equal(await page.locator('#vn.active').count(),0,'The conversation waits for the eyecatch');
     await page.waitForTimeout(450);
-    await page.screenshot({path:path.join(shots,`tournament-story-eyecatch-${touch?'touch':'pc'}.png`)});
+    await savePortrait(page, {path:path.join(shots,`tournament-story-eyecatch-${touch?'touch':'pc'}.png`)});
     if(touch)await card.tap();else await card.click();
     await page.locator('.ts-eyecatch').waitFor({state:'detached'});
     // 中継の枠: LIVE の帯・場面・いまの順位（はじめの札に印）。光は立ち絵の後ろ、帯は立ち絵の手前。
@@ -97,7 +98,7 @@ await suite('tournament-story',async check=>{
     assert.equal(await page.locator('#vn .ts-live').evaluateAll(nodes=>nodes.every(node=>getComputedStyle(node).pointerEvents==='none')),true,'The frame never takes input');
     await page.waitForTimeout(700);
     await assertFits(page,'#vn .ts-live-bug, #vn .ts-live-rank, .vn-box');
-    await page.screenshot({path:path.join(shots,`tournament-story-live-${touch?'touch':'pc'}.png`)});
+    await savePortrait(page, {path:path.join(shots,`tournament-story-live-${touch?'touch':'pc'}.png`)});
     // 読み終えたら枠は残らない（次の、大会ではない会話に持ち越さない）。
     await page.evaluate(()=>{T.vn.vnTest.turbo=true;});
     await page.keyboard.press('Enter');

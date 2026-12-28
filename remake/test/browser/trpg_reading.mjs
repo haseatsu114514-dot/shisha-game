@@ -2,7 +2,7 @@
 // 試遊ページ（trpg-preview.html）と本編（index.html）の使い捨ての状態だけを使い、プレイヤーの保存は開かない。
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { suite, baseURL, assertFits } from "./support.mjs";
+import { sourceStageSuite, baseURL, assertFits } from "./support.mjs";
 import { revealTrpgSpot, startTrpgStory } from "./trpg_start.mjs";
 
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" };
@@ -93,7 +93,7 @@ async function assertReadable(page, scope, label, { taps = true } = {}) {
   return found;
 }
 
-await suite("trpg-reading", async check => {
+await sourceStageSuite("trpg-reading", async check => {
   await check("picture-book-controls-phone", async page => {
     await hit(page, "trpg-start");
     const overlay = control(page, "trpg-picturebook");

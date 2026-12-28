@@ -1,5 +1,6 @@
 // 凛想の腰・中央配置修正の回帰。manifest の数値だけでなく、実際に描画した
 // WebP の頭部中心と画面中央、全5表情の配置枠と見切れをPC／スマホで確認する。
+import { savePortrait } from "./browser/portrait.mjs";
 import { createRequire } from "module";
 import fs from "node:fs";
 const require = createRequire(import.meta.url);
@@ -76,7 +77,7 @@ try {
         throw Error("Rio portrait alignment/clipping: " + JSON.stringify({ face, viewport, ...m }));
       frames.push(JSON.stringify(m.frame));
       records.push({ viewport: viewport.width, face, offsetPx: Number(m.offset.toFixed(2)) });
-      if (SHOTS) await page.screenshot({ path: SHOTS + "/rio-" + viewport.width + "-" + face + ".png" });
+      if (SHOTS) await savePortrait(page, { path: SHOTS + "/rio-" + viewport.width + "-" + face + ".png" });
       if (i < faces.length - 1) {
         await page.keyboard.press("Enter");
         await page.waitForTimeout(150);

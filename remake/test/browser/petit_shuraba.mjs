@@ -1,7 +1,7 @@
 // プチ修羅場（SRB10〜）: 恋人が2人以上いる間の、バレかける小さな場面。実際の画面で、デートの後・店の訪問の後・LIMEの誤爆・
 // 視線のカットインの短い版・最後の修羅場に返る一行を確かめる。決まりと台本の検査は remake/test/petit_shuraba.mjs。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 async function setup(page, { turbo = true } = {}) {
   page.setDefaultTimeout(30000);
@@ -25,7 +25,7 @@ async function setup(page, { turbo = true } = {}) {
   }, turbo);
 }
 
-await suite("petit-shuraba", async check => {
+await sourceStageSuite("petit-shuraba", async check => {
   // デートの終わりに一つずつ: 着信 → その人の気づきかけ。同じ日・翌日には続けて起きない。報酬は無い。
   await check("a-date-with-two-lovers-reads-one-petit-scene-at-a-time", async page => {
     await setup(page);

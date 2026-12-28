@@ -1,7 +1,7 @@
 // LIME先行の絆Lvと旧セーブでも、未読の恋愛場面を実対面の後に順番に読む。
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const { dialogues } = JSON.parse(readFileSync(new URL("../../../data/dialogue/lover_events.json", import.meta.url), "utf8"));
 const chapterTwoScenes = new Set(dialogues.filter(scene => (scene.metadata?.min_chapter ?? 1) <= 2).map(scene => scene.dialogue_id));
@@ -42,7 +42,7 @@ async function setup(page, restore = false) {
   }, restore);
 }
 
-await suite("lover-milestones", async check => {
+await sourceStageSuite("lover-milestones", async check => {
   await check("normal-play-exp-without-board-or-notice", async page => {
     await setup(page);
     const result = await page.evaluate(async () => {

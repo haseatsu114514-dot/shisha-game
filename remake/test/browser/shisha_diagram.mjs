@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 // スミさんの「シーシャの仕組み」解説（ch1_sumi_basics）に付いた図解（#1128 / #4583）。
 // 本編と同じエンジンで会話プレビューを再生し、段階表示・位置・SKIP/再開・低減モーションを確かめる。
@@ -43,7 +43,7 @@ async function advanceTo(page, substr) {
 const stepOf = page => page.evaluate(() => document.querySelector(".sd-diagram")?.dataset.step || null);
 const count = page => page.locator(".sd-diagram").count();
 
-await suite("shisha-diagram", async check => {
+await sourceStageSuite("shisha-diagram", async check => {
   await check("experienced-full-explanation", async page => {
     await selectScene(page);
     const before = await page.evaluate(async () => {

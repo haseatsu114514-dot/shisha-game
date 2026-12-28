@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const CELEBRATION = "祝いに、自分用の一台を作って吸った";
 
@@ -17,7 +17,7 @@ async function setup(page) {
     F.lines = () => F.vn.backlog().map(line => line.text);
   });
 }
-await suite("ch1-story-feedback", async check => {
+await sourceStageSuite("ch1-story-feedback", async check => {
   for (const [id, remote, name] of [["interval_day1_naru_lime", "naru", "なる"], ["interval_day2_adam_lime", "adam", "アダム"]]) {
     await check(`contact-channel-${remote}-1180`, async page => {
       await setup(page);

@@ -3,14 +3,14 @@
 // 縦画面が止まるのは「横持ち＋粗いポインター」の端末だけ（looks/vertical.js）で、
 // この検査はタッチ無しのPC条件でその正を確かめる。
 import assert from "node:assert/strict";
-import { suite, baseURL } from "./support.mjs";
+import { sourceStageSuite, baseURL } from "./support.mjs";
 
 const tall = { width: 390, height: 844 };
 const wide = { width: 1280, height: 720 };
 const sceneId = "ch1_tsumugi_bond_finale";
 const cgId = "cg_bond_tsumugi";
 
-await suite("portrait-bond-still", async check => {
+await sourceStageSuite("portrait-bond-still", async check => {
   await check("rotate-and-read", async page => {
     const images = [];
     page.on("request", request => {

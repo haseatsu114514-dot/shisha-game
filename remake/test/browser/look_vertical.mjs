@@ -8,9 +8,10 @@
 // 専用の縦配置がない場面も縦持ちで操作でき、横持ちは縦への回転案内、様式を替えると何も残らない、
 // 第2〜5章の日常（朝の小窓・地図・駅から隣町・場面カード・東京の地図の小窓・第5章の地図）も縦の外枠のまま。
 // 自動操作のブラウザの既定は旧版なので ?look=vertical を付けて選ぶ。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import { finishCountdown } from "./foil_input.mjs";
-import { suite, baseURL, openVerticalMapList, checkMapActionLayout } from "./support.mjs";
+import { sourceStageSuite, baseURL, openVerticalMapList, checkMapActionLayout } from "./support.mjs";
 import { onlyPart } from "./part.mjs";
 import { arm, seedChapterTwoDaily, seedChapterTwoDelivery, seedChapterThree, seedChapterFive } from "./look_chapter_seeds.mjs";
 
@@ -220,7 +221,7 @@ const typed = (page) => page.waitForFunction(() => document.querySelector(
 
 // CIは登録順で組に分ける（--part=1/4・part.mjs）。直接実行時は全件。組ごとに記録の名前を変える
 const part = process.argv.find(arg => arg.startsWith("--part="))?.match(/\d+/)?.[0];
-await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
+await sourceStageSuite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
   check = onlyPart(check);
   await check("exhibition-audience-vote-details-and-next", async page => {
     await seedChapterFive(page);
@@ -1378,7 +1379,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
         }, { selectors: targets[index], index });
         const lines = await tutorial.locator(".vtc-tut-text").evaluate(node => node.offsetHeight / parseFloat(getComputedStyle(node).lineHeight));
         assert(lines < 2.1, `step ${index + 1} fits in two lines`);
-        if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-tutorial-${skip ? "short" : "tall"}-${index + 1}.png` });
+        if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/map-tutorial-${skip ? "short" : "tall"}-${index + 1}.png` });
         if (index < targets.length - 1 && (!skip || index === 0)) {
           await next.tap();
         }
@@ -1475,7 +1476,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await lit("vt-award-list-tutorial", '[data-test="gal-award-claim-all"]', 1);
     await list.getByRole("button", { name: "つぎへ", exact: true }).click();
     await lit("vt-award-list-tutorial", ".gal-award-summary", 2);
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/award-tutorial-list.png` });
+    if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/award-tutorial-list.png` });
     await list.getByRole("button", { name: "やってみる" }).click();
     await page.locator(t("vt-award-list-tutorial")).waitFor({ state: "detached" });
     assert.equal(await flag(), 4, "the tutorial is done");
@@ -1901,7 +1902,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     const photo = page.locator(".vt-dest-photo.ready");
     await photo.waitFor();
     assert.match(await photo.getAttribute("src"), /\/peppermint\.webp$/);
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-destination-price.png` });
+    if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/map-destination-price.png` });
     await page.locator(t("vt-chip-wide")).tap();
     await page.waitForFunction(() => document.querySelector(".vt-map.overview"));
     const action = page.locator(t("vt-a"));
@@ -2069,7 +2070,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.deepEqual(await pin.locator(".vt-ava img").evaluateAll(faces => faces.map(face => face.src.split("/").at(-1))), ["face_sumi.webp"]);
     await pin.locator(".vt-pin-hit").hover();
     assert.doesNotMatch(await pin.innerText(), /来客|つむぎ/);
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-one-guest.png` });
+    if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/map-one-guest.png` });
 
     const more = await page.evaluate(() => window.openGuestMap(true));
     assert.equal(more.length, 3);
@@ -2092,17 +2093,17 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
         && logo.y + logo.height < plate.y + plate.height, "the plate has padding around the logo");
     };
     await assertSignLayout();
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-two-guests.png` });
+    if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/map-two-guests.png` });
     await page.locator(t("vt-chip-wide")).click();
     await assertSignLayout();
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-sign-overview.png` });
+    if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/map-sign-overview.png` });
     for (const [id, label] of [["shop", "ショップ"], ["axe_bar", "ミニゲーム"], ["rest", "自宅"]]) {
       await openMapList(page);
       await page.locator(t(`vt-row-${id}`)).click();
       assert.equal(await category.textContent(), label);
       assert.equal(await category.locator("svg").count(), 1);
       await assertFits(page, "map");
-      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-type-${id}.png` });
+      if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/map-type-${id}.png` });
     }
   }, { ...SHORT, hasTouch: false, isMobile: false, pageEntry: entry });
 
@@ -2113,7 +2114,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     const chips = await page.locator(".vt-chips .vt-chip").evaluateAll(nodes => nodes.map(node => node.dataset.id));
     assert(chips.includes("save") && !chips.includes("list"), `map chips: ${chips.join(",")}`);
     assert.equal((await page.locator(t("vt-chip-save")).innerText()).trim(), "セーブ");
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-save-chip.png` });
+    if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/map-save-chip.png` });
     const saved = () => page.evaluate(async () => (await import("./js/core/state.js")).peekSave()?.money);
     const setMoney = money => page.evaluate(async money => {
       const core = await import("./js/core/state.js");
@@ -2146,7 +2147,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     });
     assert.deepEqual(leadLines, saveLines);
     assert.deepEqual(await page.locator(`${t("vt-menu-choices")} .vt-choice b`).allInnerTexts(), ["セーブする", "ロードする", "閉じる"]);
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-save-sheet.png` });
+    if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/map-save-sheet.png` });
     await page.locator(t("vt-map-save-now")).tap();
     await waitScene(page, "map");
     assert.equal(await saved(), 51234, "the map save writes the current progress");
@@ -2280,7 +2281,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.match(await book.innerText(), /つむぎと閉店後に会う/);
     assert.match(await book.innerText(), /今日・夜/);
     assert.equal(await book.getByText("LIME・返事待ち").count(), 0);
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/chapter-planner.png` });
+    if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/chapter-planner.png` });
     await page.locator(t("vt-a")).tap();
     await book.waitFor({ state: "hidden" });
     assert.deepEqual(await page.evaluate(async () => {
@@ -2773,10 +2774,10 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     }
     assert.equal(await plus.getAttribute("data-errand-target"), "true");
     await assertLemonFits({ wholeCard: true });
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/4425-lemon-plus-844.png` });
+    if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/4425-lemon-plus-844.png` });
     await page.setViewportSize(SHORT.viewport);
     await assertLemonFits();
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/4425-lemon-plus-664.png` });
+    if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/4425-lemon-plus-664.png` });
     const button = await plus.boundingBox();
     await page.touchscreen.tap(button.x + button.width / 2, button.y + button.height - 4);
     await page.locator(t("sheet-quantity-lemon")).filter({ hasText: /^1$/ }).waitFor();
@@ -2833,7 +2834,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(grid.filterRows, 1, "the flavor kinds stay on one row");
     assert(grid.overflow <= 1, "no sideways overflow");
     assert.deepEqual(grid.badges, ["sheet-detail-mint"], "only owned flavors show the stock badge");
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/4801-shop-grid-844.png` });
+    if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/4801-shop-grid-844.png` });
     // 「＋」でかごに入れると、札は選んだ見た目になり「− 数 ＋」の段に変わる（払うのは下の購入ボタン）
     await page.locator(t("sheet-buy-mint")).tap();
     await page.locator(t("sheet-quantity-mint")).filter({ hasText: /^1$/ }).waitFor();
@@ -2862,7 +2863,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     const art = await page.locator(".vt-sheet-pane .s-shop-detail > .s-shop-product-art").boundingBox();
     assert(art && art.width >= 80 && art.height >= 80, `the detail shows the product art ${JSON.stringify(art)}`);
     assert.equal(await page.locator('.vt-sheet-host[data-tone="shop"]').count(), 1, "the detail uses the shop colors");
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/4801-shop-detail-844.png` });
+    if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/4801-shop-detail-844.png` });
     await page.locator(t("sheet-shop-detail-close")).tap();
     await page.locator(t("sheet-shop-tab-equip")).and(page.locator('[aria-pressed="true"]')).waitFor();
     assert.deepEqual(await shell(), { layout: "full", sheet: "shop" });
@@ -3033,7 +3034,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     // 抽選器の絵は帯の上に見える（帯は絵の下の余白に重ねるだけ）。当たる物の行の後ろに、回数と引くボタンが重ならない
     assert(at.hero.bottom - at.ribbon.top <= 15, `S賞の帯が絵に深く重ならない ${JSON.stringify(at)}`);
     assert(at.last.bottom <= at.count.top + 1, `ラストワン賞の行が回数の段に隠れない ${JSON.stringify(at)}`);
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/gch-kuji-844.png` });
+    if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/gch-kuji-844.png` });
     // 回数を − で減らして ＋ で戻す（写しのボタンが元のボタンを押す）
     await page.locator(t("sheet-kuji-g20000-less")).tap();
     await page.locator(t("sheet-kuji-g20000-count")).filter({ hasText: "2連" }).waitFor();
@@ -3044,7 +3045,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await page.locator(".vt-sheet-pane .rs-body").evaluate(body => { body.scrollTop = 0; });
     const low = await layout();
     for (const part of ["count", "draws"]) assert(inside(low[part], low.view), `${part} は低い画面でも開いてすぐ見える ${JSON.stringify(low)}`);
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/gch-kuji-664.png` });
+    if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/gch-kuji-664.png` });
     await page.setViewportSize(TALL.viewport);
     // A賞のHMD2種とB賞にはくじ券20枚、A賞の炭には30枚が付く。
     await page.locator(t("sheet-kuji-g20000-lineup-A")).tap();
@@ -3933,7 +3934,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       assert(await clock.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1));
       assert.equal(await page.locator("#stage .care-coals, #stage .pull-care").count(), 0);
       await page.locator(t("vt-care-fresh-0")).tap();
-      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/judging-${minutes}.png` });
+      if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/judging-${minutes}.png` });
       await page.locator(t("vt-care-confirm")).tap();
       await page.locator(t("vt-care-return")).tap();
       await page.locator(t("vt-craft-result-next")).tap();
@@ -4469,7 +4470,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
         assert(row.hit && row.right <= layout.shelfRight + 1 && row.bottom <= Math.min(layout.shelfBottom, layout.footerTop),
           `${viewport.height}px: ${row.id} is fully visible above the confirm button ${JSON.stringify(layout)}`);
       }
-      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/4422-first-mix-${viewport.height}.png` });
+      if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/4422-first-mix-${viewport.height}.png` });
     }
     const lemonDetail = page.locator(`${t("vt-flavor-info-lemon")} strong`);
     assert.equal((await lemonDetail.textContent()).trim(), "AH レモン");
@@ -5415,7 +5416,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     }
     assert(await page.locator(t("vt-craft-intro")).isHidden());
     assert.equal(await page.locator(t("water-pour")).count(), 0);
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/water-light-briefing.png` });
+    if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/water-light-briefing.png` });
     await briefing.getByRole("button", { name: "注水スタート" }).tap();
     await page.locator(t("vt-craft-intro")).waitFor();
     await waitForWater(page);
@@ -5458,7 +5459,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     }
     if (process.env.SHOTS) {
       await page.locator(t("vt-craft-intro")).waitFor({ state: "hidden" });
-      await page.screenshot({ path: `${process.env.SHOTS}/water-empty-lines.png` });
+      await savePortrait(page, { path: `${process.env.SHOTS}/water-empty-lines.png` });
     }
     await holdShell(page, "vt-water-pour", 400);
     const shallow = await level();
@@ -5507,7 +5508,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await page.waitForFunction(() => document.querySelector(".vtc-say-text")?.textContent === "軽めに入った。「決定」を押してくれ");
     assert.equal(await confirm.isDisabled(), false);
     assert.equal(await page.locator(".vtc-suction").getAttribute("data-zone"), "low");
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/water-light-lines.png` });
+    if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/water-light-lines.png` });
     await confirm.tap();
     await page.waitForFunction(() => window.vtStepDone);
     const water = await page.evaluate(() => window.vtCraft.water);
@@ -5745,7 +5746,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
         return { dx: origin.x - (sink.left + sink.width * 573 / 1152), dy: origin.y - (sink.top + sink.height * 168 / 1010),
           rotation: parseFloat(document.querySelector(".vtc-glass").style.transform.slice(7)) };
       });
-      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/water-under-faucet.png` });
+      if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/water-under-faucet.png` });
       assert(Math.abs(geometry.dx) < 2 && Math.abs(geometry.dy) < 2 && geometry.rotation === 0, JSON.stringify(geometry));
       await page.waitForFunction(() => document.querySelector('[data-test="vt-water-pic"]').dataset.zone === "ideal");
     });
@@ -5796,7 +5797,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
         });
         assert(spill.mouth > spill.upright && spill.right > 0, `water falls to the right of the tilted mouth: ${JSON.stringify(spill)}`);
         assert(spill.gap > 0, `the gauge leaves the spill visible: ${JSON.stringify(spill)}`);
-        if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/water-spills-right.png` });
+        if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/water-spills-right.png` });
       });
     } finally { await page.clock.resume(); }
     assert(shortAngle > 0 && longAngle > shortAngle + 3, `the bottle tilts farther right: ${shortAngle}° → ${longAngle}°`);
@@ -6577,7 +6578,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.deepEqual([file, height], [`hose_${stem}.webp`, 1000], "本体と同じ原寸のホースを読み込める");
   }
   const homeShot = async (page, name, width) => {
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/home-${name}-${width}.png`, scale: "css" });
+    if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/home-${name}-${width}.png`, scale: "css" });
   };
   async function inspectHomeRig(page, model, skin) {
     const rig = page.locator(`${t("vt-home-room")} [data-home-rig]`);

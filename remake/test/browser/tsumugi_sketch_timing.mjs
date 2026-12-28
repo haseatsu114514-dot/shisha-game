@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 async function setup(page) {
   await page.evaluate(async () => {
@@ -29,7 +29,7 @@ async function setup(page) {
   });
 }
 
-await suite("tsumugi-sketch-timing", async check => {
+await sourceStageSuite("tsumugi-sketch-timing", async check => {
   for (const mode of ["normal", "skip", "auto", "reduced", "load"]) {
     await check(mode, async page => {
       await setup(page);

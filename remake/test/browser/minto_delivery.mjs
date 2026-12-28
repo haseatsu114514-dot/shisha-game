@@ -1,9 +1,10 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { suite } from './support.mjs';
+import { sourceStageSuite } from './support.mjs';
 const shots=process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser'; fs.mkdirSync(shots,{recursive:true});
 const scene='remake_delivery_minto_handoff';
-await suite('minto-delivery',async check=>{
+await sourceStageSuite('minto-delivery',async check=>{
  for(const [device,touch,opts] of [['touch',true,{viewport:{width:844,height:390},isMobile:true,hasTouch:true}]]) {
   for(const legacy of [false,true]) for(const mode of ['normal','auto','skip']) await check(`${device}-${mode}-${legacy?'legacy-resume':'new'}-indoors`,async page=>{
    page.setDefaultTimeout(30000);
@@ -57,7 +58,7 @@ await suite('minto-delivery',async check=>{
       await page.waitForFunction(()=>document.querySelector('.vn-text')?.textContent.includes('いらっしゃい'));
       await page.locator('#vn').evaluate(async root=>Promise.all(root.getAnimations({subtree:true}).map(a=>a.finished.catch(()=>{}))));
      }
-     await page.screenshot({path:`${shots}/${device}-${mode}-${legacy?"legacy":"new"}-delivery-inside.png`});captured=true;
+     await savePortrait(page, {path:`${shots}/${device}-${mode}-${legacy?"legacy":"new"}-delivery-inside.png`});captured=true;
     }
     if(r.done) { await page.evaluate(()=>D.inHandoff=false); break; }
     if(mode==='normal') {

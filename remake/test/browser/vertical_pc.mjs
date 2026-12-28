@@ -1,7 +1,7 @@
 // VPC01: 横長のPCでも起動からフレーバーのロード画面まで縦の列に出し、タイトルをマウスで操作できる。
 // 横持ちのスマホは回転案内のまま、ロード画面だけ画面いっぱいに置く。
 import assert from "node:assert/strict";
-import { suite, baseURL } from "./support.mjs";
+import { sourceStageSuite, baseURL } from "./support.mjs";
 import { installLoadingComicReader } from "./loading_reader.mjs";
 import { installGrowthAcknowledger } from "./growth_ack.mjs";
 import { installShopGreetingReader } from "./shop_greeting_reader.mjs";
@@ -118,7 +118,7 @@ async function gameplayLayout(page) {
   return boxes;
 }
 
-await suite("vertical-pc", async (check) => {
+await sourceStageSuite("vertical-pc", async (check) => {
   await check("pc-cold-boot-starts-in-the-column", async (page) => {
     // 本体（main.js）が届く前の起動画面。最初から列に置き、横の舞台に漫画を出さない。
     let release;

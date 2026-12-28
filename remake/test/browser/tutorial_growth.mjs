@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const phone = { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true };
 const button = (page, id) => page.locator(`[data-test="${id}"]`);
@@ -10,7 +10,7 @@ async function go(page, id, touch = false) {
   }
 }
 
-await suite("tutorial-growth", async check => {
+await sourceStageSuite("tutorial-growth", async check => {
   await check("scout-settlement-and-legacy-reload", async page => {
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");

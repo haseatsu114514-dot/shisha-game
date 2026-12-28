@@ -4,8 +4,9 @@
 // 2. 「今回は見送ります」→ 何も減らず、地図にも出ない。次の依頼は数日後。
 // 3. 期限: 引き受けたまま日が過ぎたら、スミさんの「気にすんな」が届いて地図から消える。返事をしないまま締め切られた依頼は、返事のボタンが出ない。
 // 4. 縦の地図の tonari から未返信の依頼をつむぎに任せ、再開後も予約を確かめる。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
-import { artifacts, baseURL, checkMapActionLayout, pickMapPin, suite } from "./support.mjs";
+import { artifacts, baseURL, checkMapActionLayout, pickMapPin, sourceStageSuite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
@@ -77,7 +78,7 @@ async function replyToSumi(page, text, note, advice = null) {
 }
 const offerOf = state => state.flags._ch5_catering?.offer ?? null;
 
-await suite("ch5-catering", async check => {
+await sourceStageSuite("ch5-catering", async check => {
   await check("business-origin-skip-and-save-load-once", async page => {
     // 第5章ではスミさんの初登場は通過済み。未見だとカットインがSKIPを止める（#4875）。
     await seed(page, { day: START, turbo: false, flags: { _intro_sumi: true } });
@@ -187,7 +188,7 @@ await suite("ch5-catering", async check => {
     await page.locator(dt("vt-work-dispatch")).waitFor();
     assert.equal(await page.locator(dt("vt-work-shift") + " b").innerText(), "店に立つ");
     assert.equal(await page.locator(dt("vt-work-dispatch") + " b").innerText(), "出張シーシャ");
-    await page.screenshot({ path: `${artifacts}/shop-tonari-work-menu.png` });
+    await savePortrait(page, { path: `${artifacts}/shop-tonari-work-menu.png` });
     await tap("vt-work-back");
     await selectTonari(page);
     await tap("vt-work");

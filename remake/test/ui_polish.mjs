@@ -1,4 +1,5 @@
 // 全体配置、タイトルの整理、イベントと実スロットのレベル進化通知。
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -41,7 +42,7 @@ try {
       await page.waitForTimeout(450);
       assert.notEqual(await smoke.evaluate(e => getComputedStyle(e).transform), before, "タイトルの煙が動いていない");
     }
-    if (shots) await page.screenshot({ path: `${shots}/title-${size.width}.png` });
+    if (shots) await savePortrait(page, { path: `${shots}/title-${size.width}.png` });
     await page.locator('[data-test="title-new"]').click();
     await page.waitForTimeout(350);
     const offset = await page.evaluate(() => {
@@ -51,7 +52,7 @@ try {
     });
     assert((await page.locator(".modal-actions > button").first().innerText()).includes("はじめから"));
     assert(offset < 1, `確認ボタンが中央から${offset}pxずれる`);
-    if (shots) await page.screenshot({ path: `${shots}/confirm-${size.width}.png` });
+    if (shots) await savePortrait(page, { path: `${shots}/confirm-${size.width}.png` });
     await page.getByRole("button", { name: "やめる", exact: true }).click();
   }
   await page.setViewportSize({ width: 1331, height: 760 });
@@ -79,7 +80,7 @@ try {
     return { actual: getComputedStyle(e).bottom, expected: `${expected}px` };
   });
   assert.equal(choicesBottom.actual, choicesBottom.expected);
-  if (shots) await page.screenshot({ path: `${shots}/choices.png` });
+  if (shots) await savePortrait(page, { path: `${shots}/choices.png` });
   await page.locator(".vn-choice").first().click();
   await page.evaluate(async () => {
     // 旧5能力の通知カード（STEP UP・進化）とスロットの能力報酬を検査する。
@@ -106,10 +107,10 @@ try {
         effectInside: fx.left >= b.left && fx.right <= b.right + 1 && fx.bottom <= b.bottom + 1 };
     });
     assert(card.inside && card.unclipped && card.effectInside, JSON.stringify(card));
-    if (shots) await page.screenshot({ path: `${shots}/compact-level-${size.width}.png` });
+    if (shots) await savePortrait(page, { path: `${shots}/compact-level-${size.width}.png` });
   }
   await page.setViewportSize({ width: 1331, height: 760 });
-  if (shots) await page.screenshot({ path: `${shots}/level-event.png` });
+  if (shots) await savePortrait(page, { path: `${shots}/level-event.png` });
   await page.evaluate(() => T.ui.bannersIdle());
   await page.evaluate(async () => { (await import("./js/daily/status.js")).openStatus(); });
   await page.waitForSelector('[data-test="st-technique"] .st-rank');
@@ -158,7 +159,7 @@ try {
   assert.equal(await page.locator(".gain-card.stat .gc-sub").count(), 0);
   assert.match(await page.locator(".gc-next").getAttribute("title"), /。.+/);
   assert.equal(await page.locator(".gc-evolution, .gc-fx").count(), 0);
-  if (shots) await page.screenshot({ path: `${shots}/level-slot.png` });
+  if (shots) await savePortrait(page, { path: `${shots}/level-slot.png` });
   await page.evaluate(() => window.presenting);
   assert.deepEqual(await page.evaluate(() => ({ ...T.core.state.stats })), reward.stats);
   await page.emulateMedia({ reducedMotion: "reduce" });

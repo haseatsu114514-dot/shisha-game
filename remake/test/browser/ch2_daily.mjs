@@ -1,7 +1,8 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { suite, assertFits } from './support.mjs';
+import { sourceStageSuite, assertFits } from './support.mjs';
 import { onlyPart } from './part.mjs';
 import { travelToCity, stationFares, recordReturnFare } from './station_helpers.mjs';
 const evidence = (process.env.COMPARISON_DIR || fileURLToPath(new URL('../../../docs/qa/ch2-daily/', import.meta.url))).replace(/\/?$/, '/');
@@ -128,9 +129,9 @@ async function reloadSave(page) {
   await page.locator(`${map}, ${t('ch2-tournament-entry')}`).first().waitFor();
   await page.evaluate(() => { window.__remake.vnTest.turbo = true; });
 }
-async function capture(page,file) { await page.waitForTimeout(700); await page.screenshot({path:evidence+file}); }
+async function capture(page,file) { await page.waitForTimeout(700); await savePortrait(page, {path:evidence+file}); }
 
-await suite('ch2-daily',async check=>{
+await sourceStageSuite('ch2-daily',async check=>{
   check=onlyPart(check);
   // #1045 B02: DAY8の柚ヶ谷。実際のスポットと地図を使い、画像失敗でも入店できる。
   for (const failImage of [false, true]) await check(`boardgame-preview-${failImage ? 'failed' : 'normal'}`, async page => {
@@ -191,7 +192,7 @@ await suite('ch2-daily',async check=>{
     assert.equal(await page.evaluate(() => JSON.stringify(window.__remake.state)), await page.evaluate(() => __b02.before));
     const enter = page.locator(t('map-go'));
     assert(await enter.isVisible() && await enter.isEnabled());
-    await page.screenshot({ path: evidence + `boardgame-preview-${failImage ? 'failed' : 'normal'}.png` });
+    await savePortrait(page, { path: evidence + `boardgame-preview-${failImage ? 'failed' : 'normal'}.png` });
     await enter.click();
     await page.locator(t('trpg-campaign-close')).waitFor();
     assert.equal(await page.evaluate(() => __b02.selected), 'trpg_bar');

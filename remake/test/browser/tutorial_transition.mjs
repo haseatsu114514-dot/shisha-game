@@ -1,6 +1,6 @@
 // #308: same-background dialogue loading, input protection, legacy saves and timeout recovery.
 import assert from "node:assert/strict";
-import { suite, storageSnapshot } from "./support.mjs";
+import { sourceStageSuite, storageSnapshot } from "./support.mjs";
 
 async function prepare(page, legacy = false) {
   await page.evaluate(async legacy => {
@@ -24,7 +24,7 @@ async function prepare(page, legacy = false) {
   }, legacy);
 }
 
-await suite("tutorial-transition", async check => {
+await sourceStageSuite("tutorial-transition", async check => {
   for (const [name, legacy, options] of [
     ["slow-pc-new-save", false, {}],
     ["slow-mobile-legacy-save", true, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],

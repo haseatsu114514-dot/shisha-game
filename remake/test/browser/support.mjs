@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { savePortrait } from "./portrait.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
@@ -14,6 +15,7 @@ export const baseURL = process.env.BASE_URL || "http://127.0.0.1:8123/remake/";
 export const artifacts = path.resolve(root, process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser");
 
 // Each case uses a new browser context: no existing player's storage is opened.
+export { suite as sourceStageSuite };
 export async function suite(name, run, {
   entry = baseURL,
   readySelector = process.env.READY_SELECTOR || '[data-test="title-new"]',
@@ -83,12 +85,12 @@ export async function suite(name, run, {
       await body(page);
       assert.deepEqual(errors, [], "Unexpected browser errors");
       assert.deepEqual(failedResources.filter(failure => !ignoreFailedResource(failure)), [], "Failed resource requests");
-      await page.screenshot({ path: `${prefix}.png` });
+      await savePortrait(page, { path: `${prefix}.png` });
       results.push({ label, status: "passed" });
       console.log(`[${name}] PASS: ${label}`);
     } catch (error) {
       results.push({ label, status: "failed", error: error.stack || String(error), errors, failedResources });
-      await page.screenshot({ path: `${prefix}-failed.png` }).catch(() => {});
+      await savePortrait(page, { path: `${prefix}-failed.png` }).catch(() => {});
       console.error(`[${name}] FAIL: ${label}\n${error.stack || error}`);
     } finally {
       await context.close();
@@ -281,8 +283,8 @@ export async function checkMapActionLayout(page, spot, actionId) {
       });
       assert(signClip, `${context}: the selected shop's decoded sign settles inside the viewport`);
     }
-    await page.screenshot({ path: path.join(artifacts, `shop-${spot}-${viewport.width}.png`) });
-    if (signClip) await page.screenshot({ path: path.join(artifacts, `shop-${spot}-map-sign.png`), clip: signClip });
+    await savePortrait(page, { path: path.join(artifacts, `shop-${spot}-${viewport.width}.png`) });
+    if (signClip) await savePortrait(page, { path: path.join(artifacts, `shop-${spot}-map-sign.png`), clip: signClip });
   }
   await page.setViewportSize(original);
   await page.emulateMedia({ reducedMotion: reducedMotion ? "reduce" : "no-preference" });

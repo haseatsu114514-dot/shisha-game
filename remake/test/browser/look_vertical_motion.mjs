@@ -9,7 +9,7 @@
 //   横持ち: 回転案内の下で縦の舞台を維持する。
 // 自動操作のブラウザの既定は旧版なので ?look=vertical を付けて選ぶ。
 import assert from "node:assert/strict";
-import { suite, baseURL } from "./support.mjs";
+import { sourceStageSuite, baseURL } from "./support.mjs";
 
 const withLook = (look) => `${baseURL}${baseURL.includes("?") ? "&" : "?"}look=${look}`;
 const TALL = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true };
@@ -40,7 +40,7 @@ const stageView = (page) => page.evaluate(() => {
   };
 });
 
-await suite("look-vertical-motion", async (check) => {
+await sourceStageSuite("look-vertical-motion", async (check) => {
   await check("opening-in-portrait-shows-no-landscape-guard", async (page) => {
     await waitScene(page, "title");
     assert.deepEqual(await page.evaluate(() => window.__hintSeen), [], "縦画面を縦持ちで開いた時、起動画面からタイトルまで回転案内が出ない");

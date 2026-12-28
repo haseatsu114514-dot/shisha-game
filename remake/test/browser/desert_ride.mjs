@@ -1,7 +1,7 @@
 // DESERT RIDE（第4章ドバイ・サンドボード）: 単体ページ（PCの鍵盤・スマホのタッチ・動き軽減）と、
 // 第4章の本編接続（デスクで3日話す→砂丘へ→練習→本番→記録→夕日→同じ日は二度行けない→SAVE/LOAD→中断）。
 import assert from "node:assert/strict";
-import { baseURL, suite } from "./support.mjs";
+import { baseURL, sourceStageSuite } from "./support.mjs";
 
 // 第4章の本編は iframe の新コース。単体版の旧コースは従来どおり別に検査。
 // ヌールとの勝敗を再現できるコースで、実ゲームの操作と時刻だけを自動化する。
@@ -66,7 +66,7 @@ const assertSpeedo = async page => {
   assert.equal(flameLoads, 0, "boost does not load the screen-obscuring flame effects");
 };
 
-await suite("desert-ride", async check => {
+await sourceStageSuite("desert-ride", async check => {
   await check("sandboard-astra-menu-and-practice-audio", async page => {
     const mood = name => page.locator(`.noor[data-expression="${name}"] img`).waitFor();
     await mood("smile");

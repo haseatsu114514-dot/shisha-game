@@ -1,4 +1,5 @@
 // Actual deadline → GAME OVER, in stage coordinates; no mocked timeout DOM.
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { chromium } from 'playwright';
@@ -45,7 +46,7 @@ try {
       assert.equal(normal.title.left, '58px');
       assert.equal(normal.portrait.top, '0px');
       assert.equal(normal.portrait.height, '720px');
-      if (mode === 'normal') await page.screenshot({ path: `${out}/continue-${width}.png` });
+      if (mode === 'normal') await savePortrait(page, { path: `${out}/continue-${width}.png` });
       if (mode === 'fast') await page.evaluate(() => {
         for (let i = 0; i < 40; i++) document.querySelector('.go-dialogue').click();
       });
@@ -68,7 +69,7 @@ try {
           controlsHidden: [...root.querySelectorAll('.go-clock,.go-count-back,.end-actions')].every(e => e.hidden),
           calls: [...window.__decisions] };
       });
-      await page.screenshot({ path: `${out}/gameover-${mode}-${width}.png` });
+      await savePortrait(page, { path: `${out}/gameover-${mode}-${width}.png` });
       await page.clock.runFor(2500);
       assert.deepEqual(await page.evaluate(() => window.__decisions), ['title']);
       assert.equal(await page.evaluate(() => localStorage.getItem('suien_remake_save')), 'center-regression-sentinel');

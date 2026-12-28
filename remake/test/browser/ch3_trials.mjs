@@ -1,6 +1,6 @@
 // 第3章の回復後の試作（#1654）を本番の場面カードから通す。制作→講評→カードへ戻り、本筋の予定は進めない。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const t = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
@@ -45,7 +45,7 @@ async function finishTrial(page) {
   throw new Error("Trial did not return to the scene card");
 }
 
-await suite("ch3-trials", async check => {
+await sourceStageSuite("ch3-trials", async check => {
   await check("before-recovery-has-no-trial", async page => {
     await seed(page, "ch3_ayatori_advice");
     assert.equal(await page.locator(t("ch3-intro-trial-open")).count(), 0);

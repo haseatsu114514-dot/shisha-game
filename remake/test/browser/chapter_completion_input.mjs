@@ -1,7 +1,7 @@
 // A native touch can finish the VN on pointerup, then dispatch its click to the
 // button now under the finger. These fixtures enter the actual chapters' last VN.
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const profile = { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true };
 const dt = id => `[data-test="${id}"]`;
@@ -51,7 +51,7 @@ async function openLastScene(page, chapter, tap = (...point) => page.touchscreen
   assert.fail(`Chapter ${chapter} did not reach its last line`);
 }
 
-await suite("chapter-completion-input", async check => {
+await sourceStageSuite("chapter-completion-input", async check => {
   for (const [chapter, method] of [[2, "touch"], [3, "touch"], [2, "keyboard"], [3, "mouse"], [3, "forced-guard-touch"]]) {
     await check(`chapter-${chapter}-native-touch-does-not-dismiss-clear-card-then-${method}-works`, async page => {
       const point = await openLastScene(page, chapter);

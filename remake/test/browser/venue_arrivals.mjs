@@ -1,7 +1,7 @@
 // 遊び場の来店のやり取り（VAR・daily/venue-arrivals.js）を、実際の入店経路で確かめる。
 // 既定のブラウザテストは来店のやり取りを止めている（suien_roamers=off）ので、ここだけ "suien_venue_arrivals"="on" で外す。
 import assert from "node:assert/strict";
-import { baseURL, suite } from "./support.mjs";
+import { baseURL, sourceStageSuite } from "./support.mjs";
 import { flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
 const t = id => `[data-test="${id}"]`;
 const touch = { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true };
@@ -42,7 +42,7 @@ async function readScene(page, mode = "normal") {
 }
 const hostLine = page => page.locator(t("venue-host-line")).first().innerText();
 
-await suite("venue-arrivals", async check => {
+await sourceStageSuite("venue-arrivals", async check => {
   for (const [venue, width, height] of [["axe_bar", 320, 568], ["trpg_day", 320, 568], ["trpg_day", 390, 844]]) {
     await check(`save-data-${venue}-reentry-${width}`, async page => {
       const axe = venue === "axe_bar";

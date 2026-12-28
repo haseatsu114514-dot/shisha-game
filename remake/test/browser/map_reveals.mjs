@@ -1,3 +1,4 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -192,7 +193,7 @@ try {
     }
     if (name === 'pc') {
       await page.evaluate(() => document.querySelectorAll('.newly-revealed').forEach(pin => pin.getAnimations({ subtree: true }).forEach(a => { a.pause(); a.currentTime = 280; })));
-      await page.screenshot({ path: `${out}/unlock-pop.jpg`, type: 'jpeg', quality: 80 });
+      await savePortrait(page, { path: `${out}/unlock-pop.jpg`, type: 'jpeg', quality: 80 });
       await page.evaluate(() => document.querySelectorAll('.newly-revealed').forEach(pin => pin.getAnimations({ subtree: true }).forEach(a => a.play())));
     }
     // After the unlock label, keep a quiet pause before guides and callbacks.

@@ -1,3 +1,4 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -112,7 +113,7 @@ try {
     assert.deepEqual(errors, []); assert.deepEqual(failed, []);
     // Let Chrome's transient tap highlight finish before recording the artwork.
     await page.waitForTimeout(400);
-    await page.screenshot({ path: new URL(`${label}.jpg`, out).pathname, fullPage: true, type: 'jpeg', quality: 80 });
+    await savePortrait(page, { path: new URL(`${label}.jpg`, out).pathname, fullPage: true, type: 'jpeg', quality: 80 });
     results.push({ label, passed: true, geometry, errors, failed, saveUnchanged: true });
     console.log(`PASS: ${label} — delivery stage without asset_sources, assets URL, every icon selected, crop geometry, save unchanged, no resource/page errors`);
     await context.close();

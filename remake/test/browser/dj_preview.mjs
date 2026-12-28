@@ -1,5 +1,6 @@
 // Portrait DJ booth in Chromium. Real Web Audio, two decks, tap-to-toggle effects,
 // manual beat matching, 8-bar crossfader, track selection, crowd and scoring.
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import fs from 'node:fs';
@@ -171,7 +172,7 @@ async function checkScratch(page,kind,press,errors,done) {
  const played=await until(page,'back and forth',s=>s.scratchBonus===expected&&!s.scratch?.sounding,errors);
  assert.deepEqual(played.playing,[false,true]);near(played.mix,done.mix);assert(played.beats[1]>done.beats[1]);
  assert.equal(played.scratch.points,expected);
- await page.screenshot({path:path.join(out,'scratch-'+kind+'.png')});
+ await savePortrait(page, {path:path.join(out,'scratch-'+kind+'.png')});
  if(kind!=='reduced')await press('scratch-skip');
  const selected=await until(page,'choose after scratching',s=>s.phase==='select',errors,8000);
  assert.equal(selected.scratch,null);assert.equal(selected.scratchBonus,expected);
@@ -319,7 +320,7 @@ async function checkLayouts(){
   for(const selector of ['#play-a','#crossfader','#help','#restart']) {
    assert(await page.locator(selector).evaluate(el=>!!el.closest('[inert]')),selector+' is blocked behind the title');
   }
-  await page.screenshot({path:path.join(out,`title-${kind}.png`),animations:'disabled'});
+  await savePortrait(page, {path:path.join(out,`title-${kind}.png`),animations:'disabled'});
   const line=page.locator('#yoru-line'),portrait=page.locator('#yoru-face');
   const welcome=await line.textContent(),face=await portrait.getAttribute('src');
   await press('yoru');
@@ -547,7 +548,7 @@ async function checkLayouts(){
   assert.equal(await page.locator('.pick-genre').count(),2);
   assert.equal(await page.locator('.pick-fit').count(),2);
   assert(await page.locator('#pick-go').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
-  await page.screenshot({path:path.join(out,'pick-'+kind+'.png')});
+  await savePortrait(page, {path:path.join(out,'pick-'+kind+'.png')});
   assert.doesNotMatch(await page.locator('#pick').innerText(),/[◎○△]/);
   assert.equal(await page.locator('#pick-current').textContent(),'Sewer Nightclub');
   const routes=await page.locator('.pick-card').evaluateAll(cards=>cards.map(c=>c.dataset.route));
@@ -602,7 +603,7 @@ async function checkLayouts(){
   assert.equal((await snap(page)).state,'not-started');
   assert.match(await page.locator('#coaching').textContent(),/左の ▶ を押して/);
   assert.deepEqual(errors,[]);
-  await page.screenshot({path:path.join(out,`visual-${kind}.png`),fullPage:true});
+  await savePortrait(page, {path:path.join(out,`visual-${kind}.png`),fullPage:true});
   results.push({kind,ready,started,entered,mixed,done,picked,passed:true,limits:'Real WebAudio/UI only; physical listening/capture excluded'});await context.close();
  }
  return results;
@@ -711,7 +712,7 @@ async function checkPerformance(){
   assert.match(await page.locator('#heat-delta').textContent(),/^\+3　ズレを直した$/);assert(await page.locator('#voices .voice[data-kind=fix]').count()>=1);assert.deepEqual(fixed.bpms,slip.bpms,'manual correction preserves tempo');
   for(;;){s=await snap(page);if(s.phase!=='mix')break;near(s.sync.error,0,1e-6);await ride(s);await page.waitForTimeout(20);}
   const t=s.transitions[0];assert.equal(t.fixes,1);assert(t.parts[0]>=60,`ビート ${t.parts[0]} (${t.sync})`);assert.match(await page.locator('#toast').textContent(),/ビート/);
-  await page.screenshot({path:path.join(out,'visual-slip.png')});assert.deepEqual(errors,[]);results.push({kind:'slip',slip:slip.sync,transition:t,passed:true});await context.close();
+  await savePortrait(page, {path:path.join(out,'visual-slip.png')});assert.deepEqual(errors,[]);results.push({kind:'slip',slip:slip.sync,transition:t,passed:true});await context.close();
  }
  // DJF06〜08: one whole SET 1 to the end (PC; the fader is driven by script here, native input is covered above). The afterglow, the result card
  // that counts up and is stamped, the next goal, and 「もう一度」 putting the first track straight back on.
@@ -776,7 +777,7 @@ async function checkPerformance(){
   assert(card.x>=-1&&card.y>=-1&&card.x+card.width<=screens.pc.width+1&&card.y+card.height<=screens.pc.height+1,'score card fits the portrait stage');
   await page.locator('#result-more').click();
   await page.locator('#result-info').waitFor({state:'hidden'});
-  await page.screenshot({path:path.join(out,'visual-result.png')});
+  await savePortrait(page, {path:path.join(out,'visual-result.png')});
   // 「もう一度」: the first track is back on at once, no tutorial, the best carries over
   await page.locator('#again').click();const again=await until(page,'again',x=>x.running&&x.phase==='cue',errors);
   assert.deepEqual(again.playing,[true,false]);assert.equal(again.transitions.length,0);assert.equal(again.cue.start,16);assert.equal(again.best,Math.max(70,s.result.total));near(again.floor,.5);

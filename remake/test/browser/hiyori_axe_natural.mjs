@@ -1,5 +1,6 @@
 // One natural New Game run through the formal axe event, the work talk and the bond gift. Only seeds are fixed.
 // 以前は斧投げ編・仕事編・贈り物編（PC／タッチ）の4本に分かれていたが、贈り物編が前の2つを全部通るので1本にした（#5195）。
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -70,12 +71,12 @@ try {
     }
     try {
       await boot(page);
-      await page.screenshot({ path: path.join(out, `${label}-cold-title.png`) });
+      await savePortrait(page, { path: path.join(out, `${label}-cold-title.png`) });
       cachePhase = 'warm';
       await page.reload();
       await page.locator('[data-test="title-new"]').waitFor({ timeout: 30000 });
       await page.locator('#boot').waitFor({ state: 'detached' });
-      await page.screenshot({ path: path.join(out, `${label}-warm-title.png`) });
+      await savePortrait(page, { path: path.join(out, `${label}-warm-title.png`) });
       assert(cache.warm + revalidated.warm > 0, 'Warm reload must actually reuse cached resources');
       await page.evaluate(async () => {
         const core = await import('./js/core/state.js'), vn = await import('./js/vn/engine.js');
@@ -137,7 +138,7 @@ try {
           assert.notEqual(snap.screen, 'axe-bar', 'The free sighting must not start a paid solo game or its lesson');
           const { phase, tutorial } = snap.axe;
           if (!tutorial && !seen.has('actual-axe') && phase === 'choice') {
-            await page.screenshot({ path: path.join(out, `${label}-actual-axe.png`) });
+            await savePortrait(page, { path: path.join(out, `${label}-actual-axe.png`) });
             seen.add('actual-axe');
           }
           // AXR08: when Maki is already known, her one-throw lesson comes first. Read it through like a player.
@@ -152,7 +153,7 @@ try {
         if (snap.cutin) {
           if (!seen.has('intro')) {
             await page.waitForTimeout(1700);
-            await page.screenshot({ path: path.join(out, `${label}-intro.png`) });
+            await savePortrait(page, { path: path.join(out, `${label}-intro.png`) });
             seen.add('intro');
           }
           await click('.cutin.in');
@@ -163,7 +164,7 @@ try {
           if (await accepting.isVisible()) {
             const target = (await accepting.innerText()).includes('顔を出');
             if (target) {
-              await page.screenshot({ path: path.join(out, `${label}-sumi-lime.png`) });
+              await savePortrait(page, { path: path.join(out, `${label}-sumi-lime.png`) });
               row.beforeReply = { day: snap.day, slot: snap.slot, money: snap.money, affinity: snap.affinity };
             }
             await click(target ? '[data-test="reply-0"]' : '[data-test="reply-1"]');
@@ -196,7 +197,7 @@ try {
             if (!seen.has(shot)) {
               await page.locator('.vn-next.show').waitFor();
               await page.waitForTimeout(150);
-              await page.screenshot({ path: path.join(out, `${label}-${shot}.png`) });
+              await savePortrait(page, { path: path.join(out, `${label}-${shot}.png`) });
               seen.add(shot);
             }
             await click('.vn-box');
@@ -338,13 +339,13 @@ try {
       assert.equal(final.state.flags._hiyori_affinity_released_pts || 0, 0);
       assert(seen.has('intro'));
       assert.deepEqual(errors, []); assert.deepEqual(failedResources, []);
-      await page.screenshot({ path: path.join(out, `${label}-complete-map.png`) });
+      await savePortrait(page, { path: path.join(out, `${label}-complete-map.png`) });
       row.status = 'passed';
       console.log(`[hiyori-axe-natural] PASS ${label}: DAY${final.state.day}, affinity ${final.state.affinity.hiyori}, rescue ${final.state.flags._hiyori_affinity_released_pts}`);
     } catch (e) {
       row.status = 'failed'; row.error = e.stack; row.errors = errors; row.failedResources = failedResources; row.actions = actions;
       row.diagnostic = await page.evaluate(() => window.Q ? { state: Q.core.state, events: Q.events, current: Q.current } : null).catch(() => null);
-      await page.screenshot({ path: path.join(out, `${label}-failed.png`) });
+      await savePortrait(page, { path: path.join(out, `${label}-failed.png`) });
       console.error(e.stack);
     } finally { row.elapsedMs = Date.now() - Date.parse(row.startedAt); await context.close(); }
     // Preserve each completed device result if a later device is interrupted.

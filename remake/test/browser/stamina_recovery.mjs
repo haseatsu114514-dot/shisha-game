@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { suite } from './support.mjs';
-await suite('stamina-recovery', async check => {
+import { sourceStageSuite } from './support.mjs';
+await sourceStageSuite('stamina-recovery', async check => {
   for (const [name, options] of [['pc', {}], ['touch', {viewport:{width:844,height:390},isMobile:true,hasTouch:true}]]) {
     await check(name, async page => {
       await page.evaluate(async () => {

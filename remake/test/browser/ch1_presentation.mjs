@@ -1,6 +1,7 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 import { assertParkedThermometer } from "./craft_temperature_assertions.mjs";
 const shots = process.env.SHOTS || ".codex/artifacts/remake-browser/presentation";
 fs.mkdirSync(shots, { recursive: true });
@@ -16,7 +17,7 @@ async function setup(page) {
     V.core.newGame(); V.ui.clearScreen();
   });
 }
-await suite("ch1-presentation", async check => {
+await sourceStageSuite("ch1-presentation", async check => {
   for (const [device, touch, options] of [["pc", false, { reducedMotion: "reduce" }],
     ["touch", true, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" }]]) {
     await check(`${device}-cold-open`, async page => {
@@ -66,7 +67,7 @@ await suite("ch1-presentation", async check => {
         }
         if (["room", "off"].includes(shot)) assert.equal(shown.feed, 0, `${shot}: the monitor is dark`);
         if (["pause", "rewind"].includes(shot)) assert.equal(shown.state, shot === "pause" ? '"❚❚"' : '"◀◀ REW"');
-        if (["room", "hand", "face", "silent"].includes(shot)) await page.screenshot({ path: `${shots}/${device}-cold-${shot}.png` });
+        if (["room", "hand", "face", "silent"].includes(shot)) await savePortrait(page, { path: `${shots}/${device}-cold-${shot}.png` });
       }
       await page.evaluate(() => V.vn.hooks.onLine("other-scene", { text: "1年前", shot: "out" }));
       assert.equal(await page.locator(".cold-open.out").count(), 0);
@@ -150,7 +151,7 @@ await suite("ch1-presentation", async check => {
         await assertFits(page, ".mix-taste");
       }
       assert.match(await page.locator('[data-test="mix-taste"]').textContent(), /アニス.*ミント/);
-      await page.screenshot({ path: `${shots}/${device}-mix-basic.png` });
+      await savePortrait(page, { path: `${shots}/${device}-mix-basic.png` });
       await assertParkedThermometer(page, { selected: true });
       await select(page, '[data-test="mix-ok"]', touch); await page.evaluate(() => V.running);
       await page.evaluate(() => { V.running = V.steps.stepPack(V.cs); });
@@ -249,7 +250,7 @@ await suite("ch1-presentation", async check => {
       }
       assert.deepEqual(packed.geometry, empty.geometry, "Packed leaves must keep the bowl's crop and dimensions");
       await assertFits(page, ".mix-vessel-art > .art");
-      await page.screenshot({ path: `${shots}/${device}-mix-gift-bowl.png` });
+      await savePortrait(page, { path: `${shots}/${device}-mix-gift-bowl.png` });
     }, options);
     await check(`${device}-recognition-keeps-votes`, async page => {
       await setup(page);
@@ -262,7 +263,7 @@ await suite("ch1-presentation", async check => {
       await assertFits(page, ".sd-recognition");
       assert.match(await page.locator('[data-test="standings-recognition"]').textContent(), /コンロの上で、炭は角まで赤く焼けていた/);
       assert.equal(await page.locator('.sd-row[data-id="hajime"] .sd-points').textContent(), "1pt");
-      await page.waitForTimeout(100); await page.screenshot({ path: `${shots}/${device}-recognition.png` });
+      await page.waitForTimeout(100); await savePortrait(page, { path: `${shots}/${device}-recognition.png` });
       await select(page, '[data-test="standings-next"]', touch);
       await page.evaluate(() => V.running);
       assert(await page.evaluate(() => V.table === JSON.stringify(V.result.pointTable(1))));

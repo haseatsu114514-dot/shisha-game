@@ -1,8 +1,9 @@
 // シーシャ作りの版（CRN16）: 桜井版はリニューアル前の作業台、リニューアルは新しい作業台で動くこと。
 // 試遊ページ（craft-preview.html）の ?craft= で版を選ぶ。本編の設定の切替と大会の審査は ch1_vote_style.mjs。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { suite, baseURL } from "./support.mjs";
+import { sourceStageSuite, baseURL } from "./support.mjs";
 import { SCHEMA } from "../../js/core/state.js";
 
 const t = (id) => `[data-test="${id}"]`;
@@ -38,7 +39,7 @@ const secondCountdown = (page) => page.evaluate(async () => {
   return window.__seen.countdown.filter((text) => text !== "|").join(" ");
 });
 
-await suite("craft-version", async (check) => {
+await sourceStageSuite("craft-version", async (check) => {
   await check("all-game-session-entries-and-old-save", async (page) => {
     const evidence = await page.evaluate(async () => {
       const core = await import("./js/core/state.js"), sessions = await import("./js/craft/session.js");
@@ -117,7 +118,7 @@ await suite("craft-version", async (check) => {
       return r.width > 0 && r.height > 0 && r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
     });
     assert(fits, "大会と同じランクがPC・横持ち画面内に収まる");
-    await page.screenshot({ path: path.join(process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser", `3795-tutorial-${touch ? "touch" : "pc"}.png`) });
+    await savePortrait(page, { path: path.join(process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser", `3795-tutorial-${touch ? "touch" : "pc"}.png`) });
     await page.evaluate(() => window.tutorialRun);
     assert.equal(await page.evaluate(() => window.__remake.state.flags._tutorial_done), true);
     const s = await seen(page);

@@ -1,8 +1,9 @@
 // 冒頭の実台本・通常送り・中断・SKIP・画像欠落とプレビューの保存非干渉。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { suite, baseURL, assertFits, storageSnapshot as rawStorageSnapshot } from "./support.mjs";
+import { sourceStageSuite, baseURL, assertFits, storageSnapshot as rawStorageSnapshot } from "./support.mjs";
 // #1950: 既読SKIP用の既読記録は端末設定として意図して保存される。セーブ・スロット・セッションの不変だけを確かめる。
 const SEEN_LINES_KEY = "suien_remake_seen_dialogue_lines";
 async function storageSnapshot(page) { const snap = await rawStorageSnapshot(page); delete snap.local[SEEN_LINES_KEY]; return snap; }
@@ -45,7 +46,7 @@ async function assertClean(page) {
   assert(await page.evaluate(() => O531.vn.hooks.onLine === O531.previous), "Previous line hook was not restored");
 }
 
-await suite("tonari-opening", async check => {
+await sourceStageSuite("tonari-opening", async check => {
 
   const portraitEntry = new URL(baseURL);
   portraitEntry.searchParams.set("look", "vertical");
@@ -114,7 +115,7 @@ await suite("tonari-opening", async check => {
           await page.evaluate(() => O531.data.portraitInfo("hajime", "smile").src));
         assert.equal(await page.locator(".vn-text").textContent(), text, "Art switching does not advance the scene");
       }
-      await page.screenshot({ path: path.join(captures, `${label}-hajime-before-intro.png`) });
+      await savePortrait(page, { path: path.join(captures, `${label}-hajime-before-intro.png`) });
       // The long thought has two pages on some layouts. Advance only until the actual cut-in begins.
       for (let n = 0; n < 5 && !await page.locator('.cutin[data-char="hajime"]').count(); n++) {
         const previousText = await page.locator(".vn-text").textContent();
@@ -175,7 +176,7 @@ await suite("tonari-opening", async check => {
           assert.equal(await page.locator(".tonari-opening .to-room").evaluate(node => getComputedStyle(node).transform), "none",
             `The room must not zoom on the ${cue} cut`);
           if (["bowl", "hose", "empty", "lamps"].includes(cue)) {
-            await page.screenshot({ path: path.join(captures, `${label}-${cue}.png`) });
+            await savePortrait(page, { path: path.join(captures, `${label}-${cue}.png`) });
           }
           if (cue === "bowl") {
             // LOGは冒頭のカットや本文を進めず、閉じた後に同じ場面へ戻る。

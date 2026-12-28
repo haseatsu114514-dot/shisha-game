@@ -1,3 +1,4 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -33,10 +34,10 @@ try {
    if(!rotates) assert(hud.operations.every(b=>b.left>=hud.card.right || b.top>=hud.card.bottom),'HUD overlaps LIME/status/menu');
   }
   assert.equal(await page.evaluate(()=>JSON.stringify(H.core.state)),saved);
-  await page.screenshot({path:`${out}/${phase}-${device}-${layout}.jpg`,type:'jpeg',quality:80});
+  await savePortrait(page, {path:`${out}/${phase}-${device}-${layout}.jpg`,type:'jpeg',quality:80});
   if(device==='pc' && layout==='normal') {
    const r=await page.locator('.hud-card').boundingBox();
-   await page.screenshot({path:`${out}/${phase}-hud.png`,clip:{x:r.x-4,y:r.y-4,width:r.width+8,height:r.height+8}});
+   await savePortrait(page, {path:`${out}/${phase}-hud.png`,clip:{x:r.x-4,y:r.y-4,width:r.width+8,height:r.height+8}});
   }
   assert.deepEqual(errors,[]);results.push({device,layout,hud,errors});await context.close();console.log(`PASS HUD ${phase}: ${device}/${layout}`);
  }

@@ -1,6 +1,6 @@
 // 東京の地図と、会員資格を引き継ぐ一度きりの自由行動を本番LOADから確認する。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const t = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
@@ -54,7 +54,7 @@ const resources = value => ({ money: value.money, stamina: value.stamina, stats:
   visitedDay: value.visitedDay, spotVisits: value.spotVisits,
   gymStamina: value.flags._gym_stamina, closed: value.tokyoVisits.closedSlots });
 
-await suite("ch3-map-activities", async check => {
+await sourceStageSuite("ch3-map-activities", async check => {
   for (const touch of [false, true]) await check(touch ? "map-and-gym-touch" : "map-and-gym-pc", async page => {
     await seed(page);
     const before = await get(page);
