@@ -12,8 +12,8 @@ import { rigPreview } from "../looks/vertical/rig-preview.js";
 const lab = {
   id: "lab", backdrop: "img/backgrounds/bg_smoke_lab",
   shots: ["img/sprites/character_variants/new/dr_kemuri/chr_dr_kemuri_serious"],
-  lead: "「私が負けた一台だ 君なら作れるかい？」",
-  title: "あの人の手元を もう一度見せてください",
+  lead: "私が負けた一台だ",
+  title: "……君なら作れるかい？",
 };
 const cuts = [
   lab,
@@ -356,10 +356,7 @@ export function trailer(done, sound, canvas, timed) {
       title.setAttribute("aria-label", [cut.title, ...examples].join("　"));
     }
     const lead = el("p", cut.lead);
-    if (cut === lab) {
-      const model = el("b.sv-lab-model", ["SHISHA-9", el("i", { "aria-hidden": "true" }), el("span", "学習中")]);
-      copy.replaceChildren(lead, model, title);
-    } else if (preface) copy.replaceChildren(title, lead, el("b.sv-reel-tag", "本編・制作中　予告映像"));
+    if (preface) copy.replaceChildren(title, lead, el("b.sv-reel-tag", "本編・制作中　予告映像"));
     else copy.replaceChildren(lead, title);
     if (!at && document.activeElement === back) forward.focus({ preventScroll: true });
     back.disabled = at === 0;
