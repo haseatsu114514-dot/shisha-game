@@ -257,7 +257,7 @@ export function openAwards(canSave = () => true) {
 
 // 種別と送りの印（core/ui-icons.js の名前）
 const GALLERY_ICONS = { gift: "gift", still: "photo", cheki: "photos", purikura: "film", awards: "trophy", character: "user", prev: "prev", next: "next" };
-const galleryIcon = name => uiIconNode(GALLERY_ICONS[name], "gal-icon");
+const galleryIcon = name => uiIconNode(GALLERY_ICONS[name], "ui-ic gal-icon");
 
 // 未解放の絵を出さず、元の札にある種別とヒントだけを集計する。
 function lockedGalleryGroups(items) {
