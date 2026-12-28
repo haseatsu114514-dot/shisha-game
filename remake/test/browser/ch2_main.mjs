@@ -167,6 +167,17 @@ async function visit(page, id) {
   assert.equal(await statusOf(page, id), id === 'c_station' ? '今は用がない' : 'お届け済み');
 }
 
+// 駅からの帰路、tonariでの配達報告、帰宅・就寝を経て翌朝の行き先が出る。
+// 途中のオートセーブと翌朝の操作を個別に確認し、どこで止まったかを区別する。
+async function returnAfterDeliveries(page) {
+  await go(page, 'station');
+  await page.waitForFunction(() => {
+    const saved = JSON.parse(localStorage.getItem('suien_remake_save'));
+    return saved?.flags._ch2_deliveries?.reported && saved.flags._ch2_day1.stage === 'complete';
+  });
+  await page.locator(home).waitFor();
+}
+
 async function checkStation(page, guidance) {
   await selectSpot(page, 'station');
   const button = page.locator(action);
@@ -289,8 +300,7 @@ await suite('ch2-main', async check => {
     for (const id of ['remake_ch2_kuraudo_trpg', 'remake_ch2_ageha_aquarium', 'remake_ch2_kumicho_sento']) assert(!intros.includes(id), `${id} waits for the first own visit`);
     await screenshot(page, 'city-after-deliveries.png');
     await checkStation(page);
-    await page.locator(action).tap();
-    await page.locator(home).waitFor();
+    await returnAfterDeliveries(page);
     assert.equal(await musicOf(page), 'bgm_yuzugaya');
     const value = await page.evaluate(() => window.__remake.state);
     assert.equal(value.chapter, 2); assert.equal(value.day, 16); assert.equal(value.slot, 0);
@@ -329,7 +339,7 @@ await suite('ch2-main', async check => {
     await checkStation(page, '配達あと2件');
     await visit(page, 'ageha');
     await visit(page, 'kuraudo');
-    await go(page, 'station');
+    await returnAfterDeliveries(page);
     await page.locator(home).tap();
     await page.locator('.vt-map[data-region="home"]').waitFor();
     // Restore the isolated snapshot to check that the city route still resumes.
