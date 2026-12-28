@@ -1,6 +1,7 @@
 // 着せ替え済みの一台を撮影する。背景とカードの編集はこの画面だけの設定。
 import { el } from "../../core/util.js";
 import { imgFileUrl } from "../../core/img-file.js";
+import { uiIcon } from "../../core/ui-icons.js";
 import { cleanOwnName } from "../../core/recipe-book.js";
 import { RIG_SKINS, TOOL_SERIES, ownsSkin } from "../../core/tool-skins.js";
 import {
@@ -11,8 +12,7 @@ import { LOCATIONS, SWATCH_COLS, photoKit, photoProps, paintPhoto } from "./shis
 import { cardFonts, TIP_WINDOW } from "./shisha-card.js";
 
 const test = id => ({ test: "my-shisha-" + id });
-const glyph = path => el("span", { "aria-hidden": "true", html:
-  `<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">${path}</svg>` });
+const glyph = name => el("span", { "aria-hidden": "true", html: uiIcon(name) });
 
 // 一覧では22枚の原寸画像を一度に開かず、見本を1枚にまとめた画像を使う。
 function thumbnail({ index }) {
@@ -41,7 +41,7 @@ export function myShisha(owner, back) {
   const retry = el("button", { type: "button", text: "もう一度撮る", hidden: true, onclick: render });
   const loading = el("span", { text: "撮影中…" });
   const save = el("button.vt-ms-save", { type: "button", dataset: test("save"), onclick: () => send("save") }, [
-    glyph('<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>'), "画像を保存",
+    glyph("export"), "画像を保存",
   ]);
   const share = el("button.vt-ms-share", { type: "button", dataset: test("share"), hidden: true, text: "シェア", onclick: () => send("share") });
   const post = el("button.vt-ms-x", { type: "button", dataset: test("x"), text: "Xで共有", onclick: () => send("x") });
@@ -57,14 +57,14 @@ export function myShisha(owner, back) {
   const preview = el("i");
   const gallery = el("button.vt-ms-gallery", { type: "button", dataset: test("gallery"), onclick: openGallery }, [
     preview, el("span", [el("small", "背景　" + count), sceneName]),
-    glyph('<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>'),
+    glyph("tiles"),
     "一覧",
   ]);
   function arrow(id, label, step) {
     return el("button", { type: "button", dataset: test(id), "aria-label": label, onclick: () => {
       const index = (available.indexOf(theme) + step + available.length) % available.length;
       choose(available[index]);
-    } }, [glyph(step < 0 ? '<path d="m15 5-7 7 7 7"/>' : '<path d="m9 5 7 7-7 7"/>')]);
+    } }, [glyph(step < 0 ? "prev" : "next")]);
   }
   const scenes = [arrow("prev", "前の背景", -1), gallery, arrow("next", "次の背景", 1)];
   const toggle = el("button.vt-ms-labels", { type: "button", dataset: test("labels"), onclick: () => {
@@ -73,14 +73,14 @@ export function myShisha(owner, back) {
   const edit = el("button", {
     type: "button", dataset: test("edit"), "aria-haspopup": "dialog", onclick: openEditor,
   }, [
-    glyph('<path d="M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1ZM14 6l4 4"/>'), "カード編集",
+    glyph("pen"), "カード編集",
   ]);
   const part = tip ? "マウスピース" : "トング";
   const inspect = el("button", {
     type: "button", dataset: test(tip ? "mouthpiece" : "tongs"), "aria-haspopup": "dialog",
     "aria-label": part + "「" + kit.sampleName + "」を拡大", onclick: openDetail,
   }, [
-    glyph('<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/>'),
+    glyph("zoom"),
     part,
   ]);
   const root = el("section.vt-my-shisha", { dataset: { test: "my-shisha" }, "aria-label": "マイシーシャ" }, [
@@ -210,7 +210,7 @@ export function myShisha(owner, back) {
         "aria-pressed": String(scene === theme), onclick: () => choose(scene),
       }, [
         el("i", { style: thumbnail(scene) }), el("b", scene.name),
-        locked ? el("small", [glyph('<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'), skin.shortName ?? skin.name]) : null,
+        locked ? el("small", [glyph("lock"), skin.shortName ?? skin.name]) : null,
       ]);
     });
     const locked = cards.filter(card => card.disabled);

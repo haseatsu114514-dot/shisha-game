@@ -1,4 +1,5 @@
 import { el } from "./util.js";
+import { uiIcon } from "./ui-icons.js";
 import { buildVersioned } from "./asset-version.js";
 import { prepareImage } from "./loading-prefetch.js";
 import { addCityLights, prepareFlavor, recordFlavor, showFlavor, warmNextFlavor } from "./loading-flavor-view.js";
@@ -267,15 +268,7 @@ export async function withLoading(prepare, {
   };
   const showNudge = () => {
     if (!awaitingProceed || !overlay.isConnected || nudge) return;
-    const arrow = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    arrow.setAttribute("class", "loading-nudge-arrow");
-    arrow.setAttribute("viewBox", "0 0 24 24");
-    arrow.setAttribute("aria-hidden", "true");
-    for (const d of ["M5 5.5l7 6 7-6", "M5 12.5l7 6 7-6"]) {
-      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      path.setAttribute("d", d); arrow.append(path);
-    }
-    nudge = el("div.loading-nudge", { "aria-hidden": "true" }, [arrow]);
+    nudge = el("div.loading-nudge", { "aria-hidden": "true", html: uiIcon("down2", "loading-nudge-arrow") });
     overlay.append(nudge);
     placeNudge();
     overlay.classList.add("is-idle");

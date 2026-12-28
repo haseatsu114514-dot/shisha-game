@@ -41,7 +41,7 @@ async function fixture() {
  ['vn/engine.js',fixed('vn/engine.js',{play:async(id,opts)=>{log.push({kind:'play',id,opts});return playImpl(id,opts);}})]
  ]);
  const modules=new Map(ports);
- const real=['chapters/ch2-purikura.js','core/participation.js','core/resource-icons.js','core/keepsakes.js','core/minto-cheki-data.js','core/purikura-data.js','core/travel-budget.js','core/purikura-photo.js','core/purikura-doodle.js','core/purikura-character-stamps.js','core/purikura-key-data.js','core/rules.js','core/ryuji-visit.js','core/chapter-clock.js'];
+ const real=['chapters/ch2-purikura.js','core/participation.js','core/ui-icons.js','core/keepsakes.js','core/minto-cheki-data.js','core/purikura-data.js','core/travel-budget.js','core/purikura-photo.js','core/purikura-doodle.js','core/purikura-character-stamps.js','core/purikura-key-data.js','core/rules.js','core/ryuji-visit.js','core/chapter-clock.js'];
  // 縦のプリ機を操作する部分だけを制御する。実際の写真・料金・中断の判定は本編と同じ。
  const studio=fixed("daily/purikura-studio.js",{preloadPurikuraAttract:()=>{},openPurikuraStudio:async ({title,signal,renderPhoto,receiveLabel})=>{
   const received=await ports.get("core/ui.js").namespace.modal({title,signal,body:renderPhoto(null),

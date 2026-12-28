@@ -661,8 +661,12 @@ export async function openConfig(opts = {}) {
   if (portraitOnly()) {
     const full = fullscreenAction();
     const range = (key, test) => ({ test, min: 0, max: 1, step: 0.05, value: () => config[key], set: (v) => setVolume(key, v) });
-    return modal({
-      title: "設定",
+    // 小窓は重ねて出せないので、設定を一度閉じて「使用素材」を開き、戻ったら設定を開き直す。
+    const leave = new AbortController();
+    let credits = null;
+    const openCredits = async () => { credits = await import("./credits.js"); leave.abort(); };
+    const result = await modal({
+      title: "設定", signal: leave.signal,
       verticalSheet: { form: "cfg", items: [
         { heading: "音", action: { tag: "button", cls: "cfg-mute", test: "cfg-mute", label: "ミュート", text: muteLabel, pressed: () => !!config.mute, run: toggleMute } },
         { icon: "note", label: "BGM", name: "BGM 音量", range: range("bgmVolume", "cfg-bgm-volume") },
@@ -672,9 +676,13 @@ export async function openConfig(opts = {}) {
         { icon: "shake", label: "揺れ・閃光を減らす", check: { test: "cfg-reduce-shake", checked: () => !!config.reduceShake, set: setReduceShake } },
         { icon: "film", label: "一度見た演出を短く", check: { test: "cfg-short-seen", checked: () => !!(config.shortSeen || config.fastDaily), set: setShortSeen } },
         ...(full ? [{ heading: "画面", action: { tag: "button", cls: "btn small xfer-btn", test: full.test, text: full.label, run: full.run } }] : []),
+        { heading: "クレジット", action: { tag: "button", cls: "btn small xfer-btn", test: "cfg-credits", text: "使用素材", run: openCredits } },
       ] },
       options, className: "cfg-modal", confirmSe: "uiDecide",
     });
+    if (!credits) return result;
+    await credits.openCredits();
+    return openConfig(opts);
   }
   const row = (label, input) => el("label.cfg-row", [el("span", { text: label }), input]);
   const range = (key, min, max, step, test) =>

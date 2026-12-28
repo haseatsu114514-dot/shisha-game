@@ -1,8 +1,10 @@
 // 大会の提供と家シーシャの拡大。正面と俯瞰で同じ台・炭・装備を使う。
 import { el } from "../../../core/util.js";
+import { uiIcon } from "../../../core/ui-icons.js";
 import { rigProjection, servedArt, servedLayout, servedPart, swapArt } from "../../../craft/served-art.js";
 
-export const ZOOM_LENS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path d="M10 7v6"/></svg>';
+// 拡大すると虫めがねの＋が−に替わる（どちらを出すかは CSS が決める）
+export const ZOOM_LENS = uiIcon("zoom") + uiIcon("unzoom");
 
 // 限定色の蓋を上から見たとき、開口部だけは元の色で重ねて炭の赤を保つ。
 // detail_ の原画に対する割合。金環リッドの口は炭の配置を変えても同じ。

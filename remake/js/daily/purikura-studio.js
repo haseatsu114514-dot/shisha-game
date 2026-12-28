@@ -7,6 +7,7 @@ import { SE, playBgm, requestedBgm, preloadBgm } from "../core/audio.js";
 import { on } from "../core/bus.js";
 import { trapModalTab } from "../core/ui.js";
 import { svg, calmFlash } from "../core/transition-kit.js";
+import { uiIconNode } from "../core/ui-icons.js";
 import { createMotionLayer } from "../looks/vertical/motion-layer.js";
 import { bindPurikuraGestures } from "./purikura-gestures.js";
 import { photoZoom } from "./purikura-zoom.js";
@@ -20,15 +21,13 @@ import {
 export { preloadPurikuraAttract } from "./purikura-attract.js";
 
 const TABS = [
-  ["pen", "お絵描き", "M5 19l4-1 12-12-4-4L5 14z M14 5l4 4 M3 22h18"],
-  ["stamp", "スタンプ", "M12 21C-8 8 6-2 12 6C18-2 32 8 12 21Z"],
-  ["text", "もじ", "M4 8V4h16v4 M12 4v16 M8 20h8"],
-  ["bg", "背景", "M2 4h20v16H2z M2 18l7-8 5 5 3-3 5 6 M16 8h1"],
-  ["rig", "小道具", "M4 20h16L12 3z M9 10h6 M7 15h10 M17 4h5 M19.5 1.5v5"],
+  ["pen", "お絵描き", "pen"],
+  ["stamp", "スタンプ", "bonds"],
+  ["text", "もじ", "text"],
+  ["bg", "背景", "photo"],
+  ["rig", "小道具", "shisha"],
 ];
-const icon = d => svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" }, [
-  svg("path", { d, fill: "none", stroke: "currentColor", "stroke-width": 2.3, "stroke-linecap": "round", "stroke-linejoin": "round" }),
-]);
+const icon = name => uiIconNode(name, "pks-icon");
 const button = (cls, test, label, onclick) => el("button." + cls, { type: "button", dataset: { test }, onclick }, [label]);
 
 // プリクラの曲（motions/purikura.js の PURIKURA_BGM と同じ3曲。演出の部品は読み込まない）
@@ -143,7 +142,7 @@ export function openPurikuraStudio({
       if (tab === "bg") target = id === "whole" ? "both" : id;
       showView(id);
     }, "pks-views", "pks-view", ({ id, label }) => el("span.pks-frame-label", [
-      id === "whole" ? icon("M5 2h14v20H5z M5 12h14") :
+      id === "whole" ? icon("rows") :
         el("span.pks-snap", { "aria-hidden": "true", style: cropStyle(id) }, [purikuraDoodleImage(photo, "")]),
       photo.fourPanel ? ROW_LABELS[id] : label,
     ]));
@@ -208,7 +207,7 @@ export function openPurikuraStudio({
       pen: el("div.pks-panel", { dataset: { tab: "pen" } }, [el("div.pks-row.pks-pen-options", [pick.pen, eraser]), pick.penColor, pick.penEdge]),
     };
     const toolPanels = el("div.pks-tool-panels", Object.values(panels));
-    const tabs = el("div.pks-tabs", { role: "tablist", "aria-label": "らくがきの道具" }, TABS.map(([id, label, path]) =>
+    const tabs = el("div.pks-tabs", { role: "tablist", "aria-label": "らくがきの道具" }, TABS.map(([id, label, mark]) =>
       el("button.pks-tab", { type: "button", role: "tab", dataset: { id, test: "pks-tab-" + id },
         onclick: () => {
           const switching = tab !== id;
@@ -227,7 +226,7 @@ export function openPurikuraStudio({
           sync();
           toolPanels.scrollTop = 0;
         },
-      }, [icon(path), label])));
+      }, [icon(mark), label])));
 
     function closeShelf() {
       if (phase !== "edit" || !shelfOpen) return;
@@ -322,7 +321,7 @@ export function openPurikuraStudio({
       zoom.apply();
       sync();
     });
-    expand.prepend(icon("M9 3H3v6 M15 3h6v6 M9 21H3v-6 M15 21h6v-6"));
+    expand.prepend(icon("wide"));
     expand.setAttribute("aria-pressed", "false");
     const pan = button("pks-choice", "pks-pan", "移動", () => zoom.togglePan());
     const smaller = button("pks-tool", "pks-zoom-out", "−", () => zoom.step(-0.25));
@@ -332,9 +331,9 @@ export function openPurikuraStudio({
     const percent = button("pks-tool", "pks-zoom-reset", "100%", () => zoom.reset());
     percent.setAttribute("aria-label", "等倍に戻す");
     const zoomBar = el("div.pks-zoom", [smaller, percent, larger, pan]);
-    undoButton.prepend(icon("M10 5L3 11l7 6 M4 11h10q7 0 7 8"));
-    redoButton.prepend(icon("M14 5l7 6-7 6 M20 11H10q-7 0-7 8"));
-    clearButton.prepend(icon("M4 6h16 M6 6l1 15h10l1-15 M10 3h4 M10 10v7 M14 10v7"));
+    undoButton.prepend(icon("undo"));
+    redoButton.prepend(icon("redo"));
+    clearButton.prepend(icon("erase"));
     const history = el("div.pks-history", [undoButton, redoButton, clearButton]);
     const viewBar = el("div.pks-viewbar", [viewRow, expand]);
     const toolbar = el("div.pks-toolbar", [history, zoomBar, guide]);
@@ -345,7 +344,7 @@ export function openPurikuraStudio({
     const intro = purikuraAttract({ title, fee });
     const start = button("pks-done", "pks-start", "スタート", () => go("background"));
     const shoot = button("pks-done", "pks-shoot", "撮影する", takePhotos);
-    shoot.prepend(icon("M2 7h5l2-3h6l2 3h5v13H2z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"));
+    shoot.prepend(icon("camera"));
     const done = button("pks-done", "pks-done", "できた！", () => {
       if (input.value.trim() && tab === "text" && !addText()) return;
       preview(normalizeDoodle(doc));

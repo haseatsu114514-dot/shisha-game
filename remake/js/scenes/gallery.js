@@ -1,7 +1,7 @@
 // タイトルのコレクション。見たCG・受取写真とアワード。
 import { parseCastSave } from "../core/legacy-cast-save.js";
 import { el } from "../core/util.js";
-import { svg } from "../core/transition-kit.js";
+import { uiIconNode } from "../core/ui-icons.js";
 import { DB, cgUrl, cgThumbUrl, realName } from "../core/data.js";
 import { portraitStillUrl } from "../looks/vertical/stills.js";
 import { layers, loadingNotice, toast } from "../core/ui.js";
@@ -255,20 +255,9 @@ export function openAwards(canSave = () => true) {
   });
 }
 
-const GALLERY_ICONS = {
-  gift: "M3 10H29V16H3Z M5 16V28H27V16 M16 10V28 M16 10C4 10 4 3 9 3Q13 3 16 10C28 10 28 3 23 3Q19 3 16 10Z",
-  still: "M3 6H29V26H3Z M3 22L11 14L18 21L22 17L29 24 M24 12a2 2 0 1 1-4 0a2 2 0 1 1 4 0",
-  cheki: "M8 5H28V30H8Z M11 8H25V23H11Z M5 25L2 3L22 1 M13 21L17 17L20 20L22 18L25 21",
-  purikura: "M9 2H23V30H9Z M9 11H23M9 20H23 M16 9L13 6Q13 3 16 5Q19 3 19 6Z M14 15H18M16 13V17 M14 25H18",
-  awards: "M8 4H24V11Q24 19 16 21Q8 19 8 11Z M8 7H3Q3 16 10 16 M24 7H29Q29 16 22 16 M16 21V27M10 28H22",
-  character: "M22 10a6 6 0 1 1-12 0a6 6 0 1 1 12 0 M5 28Q5 20 16 20Q27 20 27 28Z",
-  prev: "M20 6L10 16L20 26", next: "M12 6L22 16L12 26",
-};
-function galleryIcon(name) {
-  return svg("svg", { viewBox: "0 0 32 32", width: "1.3em", height: "1.3em", "aria-hidden": "true", class: "gal-icon", fill: "none",
-    stroke: "currentColor", "stroke-width": "1.7", "stroke-linejoin": "round", "stroke-linecap": "round" },
-  [svg("path", { d: GALLERY_ICONS[name] })]);
-}
+// 種別と送りの印（core/ui-icons.js の名前）
+const GALLERY_ICONS = { gift: "gift", still: "photo", cheki: "photos", purikura: "film", awards: "trophy", character: "user", prev: "prev", next: "next" };
+const galleryIcon = name => uiIconNode(GALLERY_ICONS[name], "gal-icon");
 
 // 未解放の絵を出さず、元の札にある種別とヒントだけを集計する。
 function lockedGalleryGroups(items) {

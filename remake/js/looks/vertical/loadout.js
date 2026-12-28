@@ -4,6 +4,7 @@ import { el } from "../../core/util.js";
 import { DB, img } from "../../core/data.js";
 import { state } from "../../core/state.js";
 import { imgFileUrl } from "../../core/img-file.js";
+import { uiIcon } from "../../core/ui-icons.js";
 import { coalStock } from "../../core/coal-stock.js";
 import { SE } from "../../core/audio.js";
 import { calmFx, reducedMotion } from "../../daily/growth-fx.js";
@@ -25,17 +26,8 @@ const MODELS = new Map([
 const modelUrl = id => imgFileUrl(`shop/equipment-v2/${id}_seikan.webp`);
 
 // 見出しに同じピクトを使い、交換前後でも数値の意味を追えるようにする。
-const MARK = {
-  bowl: "M3 7h18l-3 8H6L3 7Zm9 8v5m-4 0h8M7 4h10",
-  hms: "M3 12h5l2-7 4 14 2-7h5",
-  charcoal: "M12 2c0 6-7 7-7 13a7 7 0 0 0 14 0c0-4-2-7-3-8 0 3-1 4-2 4 1-4 0-7-2-9Z",
-  rig: "M3 11l9-8 9 8m-16 0v10h14V11m-7 1v6m-3-3h6",
-  width: "M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0Zm3-5v9m6-12h3m-3 4h2",
-  pair: "M10 8H7a5 5 0 0 0 0 10h3m4-10h3a5 5 0 0 1 0 10h-3M8 13h8",
-  compare: "M4 20V10m7 10V4m7 16v-6",
-};
-const mark = key => el("span.vt-loadout-mark", { html:
-  `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MARK[key]}"/></svg>` });
+const MARK = { bowl: "bowl", hms: "pulse", charcoal: "flame", rig: "home", width: "thermo", pair: "link", compare: "chart" };
+const mark = key => el("span.vt-loadout-mark", { html: uiIcon(MARK[key]) });
 
 // 比較前は現在値だけを、候補に差があれば変化した項目を同じ縮尺で表示。
 function equipmentStats(type, gear, current, item) {

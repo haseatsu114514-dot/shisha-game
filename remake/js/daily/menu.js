@@ -10,6 +10,7 @@ import { renderObject } from "../core/atelier.js";
 // 日常パート（calendar.js の runDaily）の HUD の MENU から開く。章別のMENUもここへ寄せていく。
 import { portraitOnly, syncMeasurePark } from "../core/portrait-mode.js";
 import { imgFileUrl } from "../core/img-file.js";
+import { uiIcon } from "../core/ui-icons.js";
 import { el as dom, yen } from "../core/util.js";
 import { menuPart, menuPips } from "../looks/vertical/menu-sheet.js";
 import { toolColors } from "../looks/vertical/tool-colors.js";
@@ -1382,8 +1383,7 @@ function itemsTab(openRecipe, openGear, openMyShisha, openConsumable, seen, chan
       group("shisha", "シーシャ用品", `葉 ${flavors.length}種`, () => [
         portraitOnly() ? dom("button.vt-my-shisha-open", {
           type: "button", dataset: { test: "my-shisha-open" }, onclick: openMyShisha,
-          html: '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">'
-            + '<path d="M4 6.5h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>',
+          html: uiIcon("camera"),
         }, [
           dom("span", [dom("b", "マイシーシャ"), dom("small", "今の装備を撮影・シェア")]),
           dom("i", { "aria-hidden": "true", text: "›" }),

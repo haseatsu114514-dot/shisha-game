@@ -9,6 +9,20 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2026-12-28 無料のUI素材へ差し替え、見た目も整える（UIK01〜07、#6372）
+
+世界観を表す絵は残し、操作を伝える印を共通の組（Phosphor Icons・MIT）に替える。素材の一覧とライセンスは [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)。
+
+| ID | 状態 | オーナー要望・対応 |
+|---|---|---|
+| UIK01 | 🔧 Issueへ掲載 | **「これ差し替えモックを見てみたい　全部　その上で判断する　イシューにモックを追加してもらって」** → 対応表34行の今の画面・候補・推奨案を並べた比較画像を作る |
+| UIK02 | ✅ 本PR | **「推奨案で全部差し替え　見た目も整えて」**（共通アイコン①〜⑧） → 設定・音量・セーブ・戻る・閉じる・ホーム・ハート・星・硬貨・再生・スキップの印を1つの組にそろえた。文の中の矢印・ハート・星・三角・チェックも同じ形になる。読み込み中は輪が回る。設定に「使用素材」を足した |
+| UIK03 | 📥 次のPR | **同上**（枠・パネル・ゲージ⑨〜⑫） |
+| UIK04 | 📥 次のPR | **同上**（アワード・シーシャ作り・ランク・育成・完成・店番⑬〜⑳） |
+| UIK05 | 📥 次のPR | **同上**（ミニゲーム㉑〜㉙） |
+| UIK06 | 📥 次のPR | **同上**（対戦・申し込み札・LIME・タイトル・章㉚〜㉞） |
+| UIK07 | 📥 次のPR | **「見た目も整えて」**の横断確認。全画面を縦390×844と320×568で見直す |
+
 ## 2026-12-28 句読点を使わず、半角スペースで区切る（TXP01〜04、#6371）
 
 | ID | 状態 | オーナー要望・対応 |

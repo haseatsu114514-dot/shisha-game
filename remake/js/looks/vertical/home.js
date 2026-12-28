@@ -21,8 +21,6 @@ import { mountDeskMouthpiece } from "./craft/hose.js";
 import { addHomeWindowRain, lightHomeRig } from "./home-light.js";
 import { icon } from "./frame.js";
 
-const MOON = '<svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M24 22A12 12 0 0 1 11 3a12.5 12.5 0 1 0 13 19Z"/><path d="m20 3 1.4 5.5L26 10l-4.6 1.5L20 17l-1.4-5.5L14 10l4.6-1.5ZM27 14l.9 3 2.6 1-2.6 1-.9 3-.9-3-2.6-1 2.6-1Z"/></svg>';
-
 /**
  * 葉を詰める段の頁の切れ端: 今の葉が、名前をつけた一台（オリジナルレシピ）と同じなら書く（無ければ ""）。
  * サンプルレシピとの一致は知らせない。自分で組んでいる途中に、従う見本があるように見せないため（RCE08）。
@@ -103,7 +101,7 @@ function createDial() {
 
 export function createHomeScene(frame) {
   const room = el("div.vth-room", { dataset: { test: "vt-home-room" } });
-  const chip = el("div.vth-chip", { html: MOON }, [el("b")]);
+  const chip = el("div.vth-chip", { html: icon("night") }, [el("b")]);
   const dial = createDial();
   const gearName = el("span.vth-gear-name");
   const lens = el("span.vth-lens", { html: ZOOM_LENS });
