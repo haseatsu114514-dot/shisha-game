@@ -1,6 +1,7 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 async function setup(page, turbo = true) {
   await page.evaluate(async (turbo) => {
@@ -17,7 +18,7 @@ async function setup(page, turbo = true) {
   }, turbo);
 }
 
-await suite("issue439", async (check) => {
+await sourceStageSuite("issue439", async (check) => {
   for (const [label, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await check(`intro-after-speech-${label}`, async (page) => {
       await setup(page, false);
@@ -189,7 +190,7 @@ await suite("issue439", async (check) => {
     await page.waitForFunction(() => getComputedStyle(document.querySelector(".mo-lime-toast")).opacity === "1");
     // LIMEの演出はアカウント名で出す（LNM01〜06。なるは「鳴切亮太」）
     assert.match(await page.locator(".mo-lime").innerText(), /鳴切亮太.*友だちに追加しました/s);
-    await page.screenshot({ path: path.join(process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser", "issue439-lime.png") });
+    await savePortrait(page, { path: path.join(process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser", "issue439-lime.png") });
     await page.locator(".mo-lime").waitFor({ state: "detached" });
     await page.locator(".vn-next.show").waitFor(); await page.keyboard.press("Enter"); await page.evaluate(() => I.talk);
     // 交換演出の既読キーを持たない旧セーブでも、既存の連絡先を交換し直さない。

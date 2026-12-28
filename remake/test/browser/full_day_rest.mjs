@@ -1,8 +1,9 @@
 // #367: production calendar, actual chapter scenes, save/load and PC/touch input.
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 const artifacts = path.resolve(fileURLToPath(new URL("../../../", import.meta.url)), process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser");
 
 async function setup(page) {
@@ -40,7 +41,7 @@ async function goHome(page, touch) {
   await select('[data-test="pin-rest"]'); await select('[data-test="map-go"]');
 }
 
-await suite("full-day-rest", async check => {
+await sourceStageSuite("full-day-rest", async check => {
   const run = check;
   check = (...args) => !process.env.TEST_CASES || args[0].includes(process.env.TEST_CASES) ? run(...args) : Promise.resolve();
   for (const [label, options, touch] of [["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, true]]) {
@@ -51,7 +52,7 @@ await suite("full-day-rest", async check => {
       await page.locator('[data-test="rest-full"]').waitFor();
       await page.getByText(/今は昼。残り2枠/).waitFor();
       await assertFits(page, ".rest-modal, .rest-modal .btn");
-      await page.screenshot({ path: path.join(artifacts, `full-day-rest-${label}-rest-dialog.png`), animations: "disabled" });
+      await savePortrait(page, { path: path.join(artifacts, `full-day-rest-${label}-rest-dialog.png`), animations: "disabled" });
       const before = await page.evaluate(() => ({ day: R.core.state.day, slot: R.core.state.slot, stamina: R.core.state.stamina }));
       assert.deepEqual(before, { day: 2, slot: 0, stamina: 10 });
       await page.locator('[data-test="rest-cancel"]').click(); await mapAt(page, 2, 0);

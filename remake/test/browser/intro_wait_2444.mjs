@@ -4,7 +4,7 @@
 // - 紹介の絵は、本人が話した時点で取り始める（読んでいる間に届けば、送った後に待たない）
 // 本人が話した後の紹介（読み進めて出す紹介）と、台本の intro 行で出す紹介（はじめ）の両方を見る。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const INTRO_ART = /\/img\/ui\/character_intros\//;
 
@@ -54,7 +54,7 @@ async function assertPendingIntro(page, { art, char, advance, before, after }) {
   assert.deepEqual(await page.evaluate(() => W.lines), after);
 }
 
-await suite("intro-wait-2444", async (check) => {
+await sourceStageSuite("intro-wait-2444", async (check) => {
   for (const [device, options] of [
     ["pc", {}],
     ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],

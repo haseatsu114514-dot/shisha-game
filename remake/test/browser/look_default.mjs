@@ -1,6 +1,6 @@
 // 通常の入口では、自動ブラウザでも旧設定を縦版へ移す。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { baseURL, suite } from "./support.mjs";
 
 const PORTRAIT = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true };
 const CONFIG_KEY = "suien_remake_config";
@@ -25,25 +25,18 @@ async function asPlayer(page, saved) {
     const body = (await response.text()).replace(" data-source-stage-fixture", "");
     await route.fulfill({ response, body });
   });
-  await reopenWith(page, saved);
+  await reopenWith(page, saved, true);
 }
-async function reopenWith(page, saved) {
+async function reopenWith(page, saved, resetUrl = false) {
   await page.evaluate(([key, value]) => {
     if (value === undefined) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(value));
   }, [CONFIG_KEY, saved]);
-  await page.reload();
+  if (resetUrl) await page.goto(baseURL);
+  else await page.reload();
   await titleReady(page);
 }
 
 await suite("look-default", async (check) => {
-  await check("source-stage-is-available-for-regression-tests", async (page) => {
-    assert.equal(await page.evaluate(() => navigator.webdriver), true, "この検査は自動操作のブラウザで動く");
-    const state = await look(page);
-    assert.deepEqual([state.look, state.choice], ["classic", "classic"], "テスト用サーバーでは共通の舞台を検査できる");
-    await page.locator(t("title-config")).click();
-    assert.equal(await page.locator(t("cfg-look")).count(), 0);
-  });
-
   await check("automation-uses-portrait-even-with-legacy-urls", async (page) => {
     await asPlayer(page, { look: "classic", lookVersion: 3, bgmVolume: 0.2 });
     assert.equal(await page.evaluate(() => navigator.webdriver), true);
@@ -65,7 +58,7 @@ await suite("look-default", async (check) => {
     await page.locator('.vt-shell[data-scene="sheet"]').waitFor();
     assert.equal(await page.locator(t("cfg-look")).count(), 0);
     assert.equal(await page.locator(t("sheet-cfg-look")).count(), 0);
-  });
+  }, { isMobile: false, hasTouch: false, viewport: { width: 1280, height: 720 } });
 
   // URL に様式を指定せず、保存された設定だけで移行を確認する。
   await check("saved-look-migrates-once", async (page) => {

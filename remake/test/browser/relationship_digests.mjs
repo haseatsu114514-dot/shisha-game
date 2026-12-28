@@ -3,8 +3,9 @@
 // 残ること、縦画面の MENU（人間関係 →「交流の記録」）で新しい順の一覧と3項目の詳細が読めること、
 // タイトルの BONDS（再開するセーブに記録があるときだけ）で前回の1件と好感度が、セーブを読み込まずに見られることを確かめる。
 // 縦画面 390×844 と 320×568。原稿の決まりは remake/test/relationship_digests.mjs。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
-import { baseURL, suite } from "./support.mjs";
+import { baseURL, sourceStageSuite } from "./support.mjs";
 
 const t = id => `[data-test="${id}"]`;
 const entry = `${baseURL}${baseURL.includes("?") ? "&" : "?"}look=vertical&verticalOnly=1`;
@@ -62,7 +63,7 @@ async function partLines(page) {
     Math.round(node.offsetHeight / parseFloat(getComputedStyle(node).lineHeight))));
 }
 
-await suite("relationship-digests", async check => {
+await sourceStageSuite("relationship-digests", async check => {
   await check("engine-records-read-branch", async page => {
     await arm(page);
     const result = await page.evaluate(async () => {
@@ -226,7 +227,7 @@ await suite("relationship-digests", async check => {
         const box = await row.boundingBox();
         assert(box.x >= 0 && box.x + box.width <= size.viewport.width + 1, `一覧の行が画面に収まる: ${JSON.stringify(box)}`);
       }
-      await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/relationship-digests-${size.viewport.width}-list.png` }).catch(() => {});
+      await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/relationship-digests-${size.viewport.width}-list.png` }).catch(() => {});
       // 相手で絞る。絞った時は「前回」を付けない。
       await page.locator(t("digest-filter-rio")).tap();
       assert.equal(await rows.count(), 2);
@@ -261,7 +262,7 @@ await suite("relationship-digests", async check => {
       const back = page.locator(t("digest-back"));
       const box = await back.boundingBox();
       assert(box.y + box.height <= size.viewport.height + 1, "一覧へ戻るボタンが画面に収まる");
-      await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/relationship-digests-${size.viewport.width}-detail.png` }).catch(() => {});
+      await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/relationship-digests-${size.viewport.width}-detail.png` }).catch(() => {});
       await back.tap();
       await page.locator(t("digest-row-ch1_sumi_secret_before")).waitFor();
       // 閉じると人間関係のタブへ戻る。
@@ -286,7 +287,7 @@ await suite("relationship-digests", async check => {
       assert.equal(await bonds.locator(".vt-tt-note").textContent(), "前回 つむぎ「窓辺の猫」");
       const menuBox = await page.locator(t("vt-title-menu")).boundingBox();
       assert(menuBox.y + menuBox.height <= size.viewport.height + 1, `タイトルの行が画面に収まる: ${JSON.stringify(menuBox)}`);
-      await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/relationship-digests-${size.viewport.width}-title.png` }).catch(() => {});
+      await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/relationship-digests-${size.viewport.width}-title.png` }).catch(() => {});
       const bootDay = await page.evaluate(async () => (await import("./js/core/state.js")).state?.day ?? null);
       await bonds.tap();
       const card = page.locator(t("title-bonds-last"));
@@ -320,7 +321,7 @@ await suite("relationship-digests", async check => {
       assert.equal(await people.count(), 6);
       assert.equal(await page.locator(`${t("title-bonds-person-tsumugi")} .gal-bonds-hearts`).getAttribute("aria-label"), "好感度 ♥2");
       assert.equal(await page.locator(`${t("title-bonds-person-rio")} .gal-bonds-hearts`).getAttribute("aria-label"), "恋人（♥5）");
-      await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/relationship-digests-${size.viewport.width}-title-bonds.png` }).catch(() => {});
+      await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/relationship-digests-${size.viewport.width}-title-bonds.png` }).catch(() => {});
       // 全件は MENU と同じ一覧。閉じると前回の画面へ、もう一度閉じるとタイトルへ戻る。
       const all = page.locator(t("title-bonds-all"));
       await all.scrollIntoViewIfNeeded();

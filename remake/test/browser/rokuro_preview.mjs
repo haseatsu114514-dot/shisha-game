@@ -2,6 +2,7 @@
 // 手で芯出しを進められる、立体（WebGL）の手と道具の絵・2D に戻した時も遊べる、本編から開いた時（iframe・?embed=1）に「これにする」で結果を1回だけ送って閉じる、画像が読める。
 // 合図とゲージは操作面の上の帯（押す指で隠れない所）に出し、工程の目安・仕上げの流れ・結果の工程ごとの点を読める（Issue #5149）。
 // サーバーを8123で起動後: node remake/test/browser/rokuro_preview.mjs（ARTIFACT_DIR に画面を保存）
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
@@ -60,7 +61,7 @@ try {
     assert(await page.locator('#exit').isHidden(), '← は本編から開いた時だけ');
     assert(await page.locator('#intro').isVisible());
     assert.equal(await page.locator('#say').getAttribute('data-line'), 'ready', '始める前もメグルが一言');
-    await page.screenshot({ path: `${out}/phone-intro.png` });
+    await savePortrait(page, { path: `${out}/phone-intro.png` });
     // 立体（WebGL）で描けるブラウザでは、自分の目から見た手と道具の絵が読める（描けない時は 2D の描き方に戻る）。
     // 芯出しの持ち時間を使わないよう、始める前に確かめる
     if ((await snap(page)).gl) {
@@ -78,7 +79,7 @@ try {
     await page.locator('#help').tap();
     assert(await page.locator('#howto').isVisible());
     assert.equal(await page.locator('#howto li').count(), 5, '5工程の説明');
-    await page.screenshot({ path: `${out}/phone-help.png` });
+    await savePortrait(page, { path: `${out}/phone-help.png` });
     await page.locator('#howto-close').tap();
     assert(await page.locator('#howto').isHidden());
     // ペダルを踏んで、画面上の合図だけを見ながら押す・離すを繰り返す。
@@ -157,7 +158,7 @@ try {
     await turntable.waitFor();
     await frame.getByRole('button', { name: '右に回す' }).click();
     assert.equal(await turntable.getAttribute('data-angle'), '30', '焼き上がりを別の角度から見られる');
-    await page.screenshot({ path: `${out}/embed-result-${shape}.png` });
+    await savePortrait(page, { path: `${out}/embed-result-${shape}.png` });
     if (shape === 'tsutsu') {
       // 2作目はファンネル。棚から1作目に戻しても選択だけでは送信しない。
       await frame.locator('#again').click();
@@ -257,7 +258,7 @@ try {
       return { bottom: card.bottom, talk: talk.top };
     });
     assert(fit.bottom <= fit.talk + 1, `はじめの札がメグルの一言にかからない ${JSON.stringify(fit)}`);
-    await page.screenshot({ path: `${out}/tiers-again.png` });
+    await savePortrait(page, { path: `${out}/tiers-again.png` });
     await page.locator('[data-test="rokuro-tier-normal"]').click();
     assert(await page.locator('#tier-picker').isHidden());
     assert.equal(await page.locator('#tier-select').innerText(), '中級');
@@ -291,7 +292,7 @@ try {
     assert(box.keep.height >= 40 && box.again.height >= 40, `ボタンは40px以上 ${JSON.stringify(box.keep)}`);
     assert(box.keep.bottom <= 568 && box.card.bottom <= box.talk.top + 1, `札はメグルの一言の上に収まる ${JSON.stringify(box)}`);
     assert(box.steps.bottom <= box.keep.top, '工程ごとの点はボタンの上');
-    await page.screenshot({ path: `${out}/small-result.png` });
+    await savePortrait(page, { path: `${out}/small-result.png` });
     assert.deepEqual(errors, []);
     await context.close();
   }
@@ -328,7 +329,7 @@ try {
     await touch('touchStart', x, y);
     await touch('touchMove', x, y - stroke / 2);
     await until(page, '押した位置から相対的に動く', s => Math.abs(s.handY - .5) < .03);
-    await page.screenshot({ path: `${out}/small-pull.png` });
+    await savePortrait(page, { path: `${out}/small-pull.png` });
     await touch('touchCancel');
     assert.deepEqual((await snap(page)).pulls, []);
     for (const start of [x, pad.x + pad.width * .26]) {
@@ -391,7 +392,7 @@ try {
     await touch('touchEnd');
     const preview = await snap(page);
     assert(preview.shapeX > .5 && preview.shape === null, '広げた口を確認してから札を選べる');
-    await page.screenshot({ path: `${out}/phone-night.png` });
+    await savePortrait(page, { path: `${out}/phone-night.png` });
     await page.locator('[data-easy-shape="tsutsu"]').tap();
     await until(page, '糸切り', s => s.step === 'cut');
     await touch('touchStart', x, y);
@@ -412,14 +413,14 @@ try {
     await punchAt(1, -1);
     assert.equal(await page.locator('#finish-count').getAttribute('aria-valuenow'), '1', '同じ場所を二度抜かない');
     await punchAt(-1, 1);
-    await page.screenshot({ path: `${out}/phone-punch.png` });
+    await savePortrait(page, { path: `${out}/phone-punch.png` });
     await punchAt(0, 0);
     await punchAt(1, 1);
     await punchAt(-1, -1);
     assert.equal(await page.locator('#finish-count').getAttribute('aria-valuenow'), '5');
     await page.locator('#finishing[data-finishing-stage="kiln"]').waitFor();
     await page.waitForTimeout(800);
-    await page.screenshot({ path: `${out}/phone-kiln.png` });
+    await savePortrait(page, { path: `${out}/phone-kiln.png` });
     await page.locator('#keep').tap();
     const end = await snap(page);
     assert(end.kept && end.result.shape === 'tsutsu' && !end.result.twisted, '選んだ器を決定');

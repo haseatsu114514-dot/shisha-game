@@ -1,4 +1,5 @@
 // Real title/gallery UI.
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -12,7 +13,7 @@ const t = id => '[data-test="' + id + '"]';
 const results = [];
 async function shot(page, file) {
   await page.locator(".gal-viewer.show").evaluateAll(nodes => Promise.all(nodes.flatMap(n => n.getAnimations().map(a => a.finished.catch(() => {})))));
-  await page.screenshot({ path: path.join(out, file) });
+  await savePortrait(page, { path: path.join(out, file) });
 }
 async function open(page) { await page.locator(t("title-gallery")).click(); await page.locator(".gal").waitFor(); }
 async function close(page) { await page.locator(t("gallery-close")).click(); await page.locator(".gal-overlay").waitFor({ state: "detached" }); }
@@ -118,7 +119,7 @@ async function initialLegacyLoad(name, options, malformed) {
     assert(!requests.some(url => url.includes("asset_sources/short-comics")));
     assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_slot1")), fixture.rawSlot);
     assert.deepEqual(errors, [], `${name}: no LOAD error may be swallowed by the test`);
-    await page.screenshot({ path: path.join(out, name + ".png") });
+    await savePortrait(page, { path: path.join(out, name + ".png") });
     results.push({ name, passed: true }); console.log("PASS: gallery " + name);
   } finally { await context.close(); }
 }
@@ -147,7 +148,7 @@ async function adoptedPurikura(name, viewport, random, variant) {
     const backgrounds = await page.locator(".mo-pk-half.cg.strip").evaluateAll(nodes => nodes.map(n => getComputedStyle(n).backgroundImage));
     assert.equal(backgrounds.length, 2);
     for (const background of backgrounds) assert.match(background, /\/img\/cgs\/cg_ch2_ageha_purikura_strip\.webp(?:[?][^"]*)?"\)$/);
-    await page.screenshot({ path: path.join(out, name + "-adopted-printed.png") });
+    await savePortrait(page, { path: path.join(out, name + "-adopted-printed.png") });
     await page.waitForFunction(() => window.pkDone, { timeout: 15000 });
     await page.evaluate(() => window.pkRun);
     assert.equal(await page.locator(".mo-purikura").count(), 0);
@@ -209,7 +210,7 @@ async function routeRecordNames() {
     for (const name of ["ひより", "サメちゃん", "ヌール"]) assert(names.includes(name), `route record names ${name}`);
     assert(!names.some(name => name.includes("暑海")), "the gallery must not disclose her unlearned full name");
     assert.deepEqual(errors, []);
-    await page.screenshot({ path: path.join(out, "route-record-names.png") });
+    await savePortrait(page, { path: path.join(out, "route-record-names.png") });
     results.push({ name: "route-record-names", passed: true });
     console.log("PASS: gallery route-record-names");
   } finally { await context.close(); }
@@ -390,7 +391,7 @@ try {
     assert.equal(await page.locator(t("gallery-tab-comic")).count(), 0);
     assert.match(await page.locator(t("gallery-tab-all")).textContent(), /\d+\/\d+$/);
     assert.equal(await page.locator("video").count(), 0);
-    await page.screenshot({ path: path.join(out, name + "-empty.png") });
+    await savePortrait(page, { path: path.join(out, name + "-empty.png") });
     assert(!requests.some(url => url.includes("asset_sources/short-comics")), "unadopted comic images are never requested");
     await close(page);
 

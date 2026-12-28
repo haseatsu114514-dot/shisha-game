@@ -1,4 +1,5 @@
 // #4884: 縦画面の実ボタンで、炭交換→0口で戻す／針で吸う、保存再開、全章の大会を確認。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import { suite, baseURL } from "./support.mjs";
 const t = id => `[data-test="${id}"]`;
@@ -129,9 +130,9 @@ await suite("first-brew-care", async check => {
     assert.equal(say, "スミさんの一言　温度を見て、炭を足せ。");
     assert.match(face, /face_sumi/);
     await page.waitForFunction(() => document.querySelector(".vtc-say").textContent.trim() === "炭を何個替える？");
-    if (process.env.ARTIFACT_DIR) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/first-care-coals-${draw}.png` });
+    if (process.env.ARTIFACT_DIR) await savePortrait(page, { path: `${process.env.ARTIFACT_DIR}/first-care-coals-${draw}.png` });
     await exchange(page, 1);
-    if (process.env.ARTIFACT_DIR) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/first-care-choice-${draw}.png` });
+    if (process.env.ARTIFACT_DIR) await savePortrait(page, { path: `${process.env.ARTIFACT_DIR}/first-care-choice-${draw}.png` });
     if (draw) {
       await page.locator(t("vt-care-pull")).tap();
       await page.locator(`${t("vt-pull-stop")}:not([disabled])`).tap();
@@ -139,7 +140,7 @@ await suite("first-brew-care", async check => {
     } else await page.locator(t("vt-care-return")).tap();
     await page.locator(t("vt-craft-result-next")).waitFor();
     if (draw) await resultKeepsTools(page, ".vtc-pull-dial, .vtc-thermo");
-    if (process.env.ARTIFACT_DIR) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/first-care-result-${draw}.png` });
+    if (process.env.ARTIFACT_DIR) await savePortrait(page, { path: `${process.env.ARTIFACT_DIR}/first-care-result-${draw}.png` });
     await page.locator(t("vt-craft-result-next")).tap();
     assert.equal(await page.evaluate(() => serving), true);
     const result = await page.evaluate(async () => {
@@ -227,7 +228,7 @@ await suite("first-brew-care", async check => {
     assert(await stop.evaluate(node => node.classList.contains("leaf-risk")));
     assert.equal(await stop.evaluate(node => node.classList.contains("double")), care);
     assert(!await serve.evaluate(node => node.classList.contains("leaf-risk")));
-    if (process.env.ARTIFACT_DIR) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/${care ? "care" : "pull"}-leaf-risk.png` });
+    if (process.env.ARTIFACT_DIR) await savePortrait(page, { path: `${process.env.ARTIFACT_DIR}/${care ? "care" : "pull"}-leaf-risk.png` });
     await serve.tap();
     await page.locator(t("vt-craft-result-next")).tap();
   }, portrait);
@@ -266,16 +267,16 @@ await suite("first-brew-care", async check => {
       assert.equal(say, (chapter === 5 ? "お客さん" : "審査員") + "の一言　" + (chapter !== 5 && round === rounds ? "まだ香りが残っています。"
         : round === 1 ? "少し煙が軽くなりました。" : "また煙が軽くなりました。"));
       assert.match(face, chapter === 5 ? /^data:image\/svg/ : /face_(?!sumi)/);
-      if (process.env.ARTIFACT_DIR && chapter === 1) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/tournament-care${round}-coals.png` });
+      if (process.env.ARTIFACT_DIR && chapter === 1) await savePortrait(page, { path: `${process.env.ARTIFACT_DIR}/tournament-care${round}-coals.png` });
       await exchange(page, count);
-      if (process.env.ARTIFACT_DIR && chapter === 1) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/tournament-care${round}-choice.png` });
+      if (process.env.ARTIFACT_DIR && chapter === 1) await savePortrait(page, { path: `${process.env.ARTIFACT_DIR}/tournament-care${round}-choice.png` });
       await page.locator(t("vt-care-return")).tap();
       await page.locator(t("vt-craft-result-next")).waitFor();
       // 吸わずに戻した結果は、炭を替えた台を見せたまま出す。吸い出しの盤へ差し替えず、台詞も入れない。
       assert.equal(await page.locator(".vtc-care-rig:visible, .vtc-care-carrier:visible").count(), 2);
       assert.equal(await page.locator(".vtc-pull-art").count(), 0);
       await resultKeepsTools(page, ".vtc-care-rig, .vtc-care-carrier, .vtc-thermo");
-      if (process.env.ARTIFACT_DIR && chapter === 1) await page.screenshot({ path: `${process.env.ARTIFACT_DIR}/tournament-care${round}-result.png` });
+      if (process.env.ARTIFACT_DIR && chapter === 1) await savePortrait(page, { path: `${process.env.ARTIFACT_DIR}/tournament-care${round}-result.png` });
       await page.locator(t("vt-craft-result-next")).tap();
     }
     const result = await page.evaluate(async () => { await running; return { history: cs.careHistory, used: cs.careCoalsUsed }; });

@@ -2,8 +2,9 @@
 // 客は気分（フルーティ／スイート／刺激／リラックス）を言うだけ。注文待ち・頼みの卓を押すと「接客の画面」へ替わる（左に大きな選択肢、右に卓の様子。店内の札や帯は隠れる）。
 // 右にミックスの一覧（ひと押しでも出せる・シャッフルは2秒かかる）。ミックスの札には属性の印（メインが大きく、サブが小さい）。
 // 炭の調整（頼まれる前に）と会計は卓を押すだけ。卓の札は、押すと進む用件の時だけ見出しを出し、手応えの言葉は見出しの所に出す（UI の上に UI を重ねない）。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 import { TUTORIAL as C_TUTORIAL } from "../../js/daily/tonari-floor-data.js";
 
 const touch = { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true };
@@ -116,7 +117,7 @@ async function startVisitorOrder(page, name) {
   assert(ordered, "3卓が注文待ちになる");
 }
 
-await suite("tonari-floor", async (check) => {
+await sourceStageSuite("tonari-floor", async (check) => {
   const selected = process.env.TEST_CASES?.split(",");
   const run = (label, body, options = {}) => (!selected || selected.includes(label)
     ? check(label, body, { reducedMotion: "reduce", ...options }) : Promise.resolve());
@@ -168,7 +169,7 @@ await suite("tonari-floor", async (check) => {
     assert.equal(await page.evaluate(() => C.view.floorTest.api.state().dusk > 0), true, "昼から夜まで通しの店番");
     await page.evaluate(() => C.drive({ pace: 2, leaveResult: true }));
     const payLines = await page.locator(`${t("pay")} > *`).allTextContents();
-    await page.screenshot({ path: `${shots}/tonari-floor-pc-shift-result.png` });
+    await savePortrait(page, { path: `${shots}/tonari-floor-pc-shift-result.png` });
     await page.locator(t("option-continue")).click();
     await page.waitForFunction(() => C.core.state.slot === 2 || C.core.state.day === 5, null, { timeout: 60000 });
     const after = await page.evaluate(() => ({ money: C.core.state.money, stamina: C.core.state.stamina, floor: C.core.state.flags._tonari_floor,
@@ -263,7 +264,7 @@ await suite("tonari-floor", async (check) => {
       await tick(4); // 待つ段だけ、時間が流れる
       assert.equal(await coach(), "wish");
       assert.equal(await page.locator('.tf-spot[data-id="1"]').getAttribute("data-coach"), "true", "指している卓が光る");
-      await page.screenshot({ path: `${shots}/tonari-floor-${platform}-tutorial-wish.png` }).catch(() => {});
+      await savePortrait(page, { path: `${shots}/tonari-floor-${platform}-tutorial-wish.png` }).catch(() => {});
       await press(t("coach-next"));
       assert.equal(await coach(), "open");
       const frozen = await page.evaluate(() => C.view.floorTest.api.state().t);
@@ -278,7 +279,7 @@ await suite("tonari-floor", async (check) => {
       assert.equal(await page.locator(`${t("sheet-coach")} span`).innerText(), C_TUTORIAL.pick);
       const options = await page.locator(".tf-mix-option").evaluateAll((list) => list.map((n) => [n.dataset.rating, n.disabled]));
       assert.deepEqual(options.filter(([, off]) => !off).map(([r]) => r), ["best"], "◎の一台だけ押せる");
-      await page.screenshot({ path: `${shots}/tonari-floor-${platform}-tutorial-pick.png` }).catch(() => {});
+      await savePortrait(page, { path: `${shots}/tonari-floor-${platform}-tutorial-pick.png` }).catch(() => {});
       await press('.tf-mix-option[data-rating="best"]');
       assert.equal(await coach(), "prep");
       await tick(30);
@@ -327,7 +328,7 @@ await suite("tonari-floor", async (check) => {
         return [...document.querySelectorAll(".tf-presets, .tf-spot .tf-tag-box")].filter((n) => hit(r(n))).map((n) => n.className);
       });
       assert.deepEqual(overlap, []);
-      await page.screenshot({ path: `${shots}/tonari-floor-${platform}-tutorial-done.png` }).catch(() => {});
+      await savePortrait(page, { path: `${shots}/tonari-floor-${platform}-tutorial-done.png` }).catch(() => {});
       await press(t("coach-next"));
       await page.waitForFunction(() => window.result !== undefined);
       assert.deepEqual(await page.evaluate(() => window.result), { tutorial: true, skipped: false });
@@ -560,7 +561,7 @@ await suite("tonari-floor", async (check) => {
       assert.equal(await lastLog(), "ミックスを入れ替える（2秒かかる）");
       assert.equal(await page.locator(t("shuffle-notice")).innerText(), "注文タイマー再開・入れ替え後は1卓へ");
       assert(await page.locator(t("shuffle-notice")).isVisible());
-      if (platform === "pc") await page.screenshot({ path: `${shots}/tonari-floor-shuffle-notice.png` });
+      if (platform === "pc") await savePortrait(page, { path: `${shots}/tonari-floor-shuffle-notice.png` });
       // その間は、注文待ちの卓を押しても列は開かない（客は待っている）
       await table(1).click();
       assert.equal(await api((a) => a.mode()), "live");
@@ -587,7 +588,7 @@ await suite("tonari-floor", async (check) => {
       assert(second.every((m) => !first.some((x) => x.id === m.id)), "並んでいた物は出てこない");
       await table(1).click();
       assert.deepEqual(await page.locator(".tf-mix-option").evaluateAll((list) => list.map((n) => n.dataset.mix)), second.map((m) => m.id));
-      if (platform === "pc") await page.screenshot({ path: `${shots}/tonari-floor-pc-order.png` }).catch(() => {});
+      if (platform === "pc") await savePortrait(page, { path: `${shots}/tonari-floor-pc-order.png` }).catch(() => {});
       // いちばん合う一台を選ぶ → 仕込みが始まり、出した枠は消える（リロードで並べ直すまで戻らない。#5373）
       const pick = await api((a) => C.bot.bestMix(a.state(), a.state().guests[a.state().tables[0].guestId].order));
       await page.locator(`.tf-mix-option[data-mix="${pick.id}"]`).click();
@@ -715,7 +716,7 @@ await suite("tonari-floor", async (check) => {
       const verdictMark = page.locator(".tf-verdict .tf-icon");
       assert.match(await verdictMark.evaluate((n) => getComputedStyle(n).maskImage), /floor\/mark-best\.webp/);
       assert.equal(await verdictMark.evaluate((n) => getComputedStyle(n).backgroundColor), "rgb(255, 217, 138)");
-      await page.screenshot({ path: `${shots}/tonari-floor-${platform}-verdict.png`, animations: "disabled" });
+      await savePortrait(page, { path: `${shots}/tonari-floor-${platform}-verdict.png`, animations: "disabled" });
       await page.locator(t(`option-${verb}`)).click();
       await page.evaluate(() => { C.view.floorTest.verdictMs = null; });
       assert.equal(await api((a) => a.mode()), "live");
@@ -769,7 +770,7 @@ await suite("tonari-floor", async (check) => {
         await new Promise((resolve) => requestAnimationFrame(resolve));
         return img.naturalWidth;
       }) > 0);
-      await page.screenshot({ path: `${shots}/tonari-floor-${platform}-fever-cutin.png` }).catch(() => {});
+      await savePortrait(page, { path: `${shots}/tonari-floor-${platform}-fever-cutin.png` }).catch(() => {});
       await afterBand(page);
       const affected = await api((a) => a.state().tables.filter((x) => x.fever).map((x) => [x.id, x.mood]));
       assert.equal(affected.length, 2, "発動は2卓まで");
@@ -782,7 +783,7 @@ await suite("tonari-floor", async (check) => {
         const text = range.getBoundingClientRect(); return text.left >= box.left && text.right <= box.right && text.bottom <= box.bottom; }), true);
       assert.equal(await page.evaluate(() => C.audio.requestedBgm()), "bgm_purikura");
       assert.notEqual(bgmBefore, "bgm_purikura");
-      if (platform === "pc") await page.screenshot({ path: `${shots}/tonari-floor-pc-fever.png` }).catch(() => {});
+      if (platform === "pc") await savePortrait(page, { path: `${shots}/tonari-floor-pc-fever.png` }).catch(() => {});
       await tick(1);
       // 休止→ゆっくり→つづける→早じまい→精算
       await page.locator(t("pause")).click();
@@ -821,7 +822,7 @@ await suite("tonari-floor", async (check) => {
       assert.match(slip.fans, /^店のファン [＋−]\d+人（合計 \d+人）$/);
       assert(slip.mixes >= 1 && slip.inside, "精算の札が舞台に収まる");
       assert(slip.recipes.every((r) => r && r[0] && r[1]), `好評だったミックスにも、使ったフレーバーが切れずに出る（1種の物は「〜単」）: ${JSON.stringify(slip.recipes)}`);
-      await page.screenshot({ path: `${shots}/tonari-floor-${platform}-result.png` }).catch(() => {});
+      await savePortrait(page, { path: `${shots}/tonari-floor-${platform}-result.png` }).catch(() => {});
       await page.locator(t("option-continue")).click();
       await page.waitForFunction(() => window.result !== undefined);
       const result = await page.evaluate(() => window.result);
@@ -1138,7 +1139,7 @@ await suite("tonari-floor", async (check) => {
       const idle = await page.locator('.tf-spot[data-id="4"] .tf-who img').first().getAttribute("src");
       await api((a) => { a.state().tables[3].mood = 95; a.tick(1); });
       assert.equal(await page.locator('.tf-spot[data-id="4"] .tf-who img').first().getAttribute("src"), idle);
-      await page.screenshot({ path: `${shots}/tonari-floor-${platform}-seated.png` }).catch(() => {});
+      await savePortrait(page, { path: `${shots}/tonari-floor-${platform}-seated.png` }).catch(() => {});
     }, options);
   }
 
@@ -1289,7 +1290,7 @@ await suite("tonari-floor", async (check) => {
       const { lines } = await line.evaluate((n) => ({ lines: Math.round(n.getBoundingClientRect().height / parseFloat(getComputedStyle(n).lineHeight)) }));
       assert(lines <= 2, "吹き出しは2行まで");
     }
-    await page.screenshot({ path: `${shots}/tonari-floor-pc-visitor-talk.png`, animations: "disabled" }).catch(() => {});
+    await savePortrait(page, { path: `${shots}/tonari-floor-pc-visitor-talk.png`, animations: "disabled" }).catch(() => {});
     await page.locator(t("option-chat")).click();
     await page.waitForFunction(() => C.view.floorTest.api.mode() === "live");
     await api((a) => { a.state().tables[2].nextCall = a.state().t; });
@@ -1304,7 +1305,7 @@ await suite("tonari-floor", async (check) => {
     await api((a) => a.act({ type: "finish" }));
     await page.locator(t("result")).waitFor();
     assert.equal(await page.locator(t("visitor")).innerText(), "今日は、アダムが遊びに来た");
-    await page.screenshot({ path: `${shots}/tonari-floor-pc-visitor.png` }).catch(() => {});
+    await savePortrait(page, { path: `${shots}/tonari-floor-pc-visitor.png` }).catch(() => {});
     await page.locator(t("option-continue")).click();
     await page.waitForFunction(() => window.result !== undefined);
     const done = await page.evaluate(() => ({ visitor: window.result.visitor, row: window.result.groups.find((g) => g.charId === "adam"), same: JSON.stringify(C.core.state.affinity) === window.affinityBefore }));

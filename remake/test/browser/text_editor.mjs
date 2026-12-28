@@ -1,4 +1,5 @@
 // 実エディタと実VNエンジンを同一書体・通常レイアウトで比較。ゲーム全体の起動や素材取得は不要。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -86,8 +87,8 @@ try {
         assert.deepEqual(actual, preview, `${label}/${fixture.id}/${k}: engine vs editor`);
         assert(actual.fits, `${label}/${fixture.id}/${k}: overflow`);
         if ((fixture.id === "short-tail" || fixture.id === "inner") && k === pages.length - 1) {
-          await game.screenshot({ path:path.join(artifacts, `${label}-${fixture.id}-${k + 1}-game.png`) });
-          await editor.locator("#preview-host").screenshot({ path:path.join(artifacts, `${label}-${fixture.id}-${k + 1}-editor.png`) });
+          await savePortrait(game, { path:path.join(artifacts, `${label}-${fixture.id}-${k + 1}-game.png`) });
+          await savePortrait(editor.locator("#preview-host"), { path:path.join(artifacts, `${label}-${fixture.id}-${k + 1}-editor.png`) });
         }
       }
       await game.keyboard.press("Enter");
@@ -168,7 +169,7 @@ try {
     await baseline.goto(editorURL); await baseline.locator(".row").nth(2).click();
     for (const [label, viewport] of [["pc", {width:1280,height:720}], ["mobile", {width:844,height:390}]]) {
       await baseline.setViewportSize(viewport);
-      await baseline.screenshot({ path:path.join(artifacts, `${label}-short-tail-before.png`), fullPage:true });
+      await savePortrait(baseline, { path:path.join(artifacts, `${label}-short-tail-before.png`), fullPage:true });
     }
     await baseline.close();
   }
@@ -192,7 +193,7 @@ try {
           const plain = actual.text.replaceAll("<br>", "\n").replace(/<[^>]*>/g, "");
           assert.equal(plain, expected[k].text.replace(/\[\/?[a-z]+\]/g, "").replace(/\n$/, ""), `${label}/${id}: before-engine split changed`);
         }
-        await before.screenshot({ path:path.join(artifacts, `${label}-${id}-before-game.png`) });
+        await savePortrait(before, { path:path.join(artifacts, `${label}-${id}-before-game.png`) });
         await before.keyboard.press("Enter"); await before.locator(".vn-choices.show").waitFor();
         await before.evaluate(async () => { controller.abort(); await played; });
       }

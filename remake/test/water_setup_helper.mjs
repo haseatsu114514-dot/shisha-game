@@ -18,7 +18,7 @@ const homeText = fs.readFileSync(new URL("./browser/home_practice_leaves.mjs", i
 const home = new vm.SourceTextModule(homeText, { context });
 await home.link(name => {
   if (name === "node:assert/strict") return exportsModule({ default: assert });
-  if (name === "./support.mjs") return exportsModule({ suite: async (_name, register) => register(async (name, fn, opts) => tests.set(name, { fn, opts })) });
+  if (name === "./support.mjs") return exportsModule({ sourceStageSuite: async (_name, register) => register(async (name, fn, opts) => tests.set(name, { fn, opts })) });
   if (name === "./appearance_setup.mjs") return exportsModule({ confirmAppearanceSetup, prepareAppearanceCatalog: () => {} });
   if (name === "./water_setup.mjs") return exportsModule({ confirmWaterSetup });
   throw new Error(`Unexpected home import: ${name}`);

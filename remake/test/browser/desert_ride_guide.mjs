@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { baseURL, suite } from "./support.mjs";
+import { baseURL, sourceStageSuite } from "./support.mjs";
 
 const t = name => `[data-test="desert-${name}"]`;
-await suite("desert-ride-guide", async check => {
+await sourceStageSuite("desert-ride-guide", async check => {
   for (const [suffix, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }]]) {
     await check(`return-direction-and-reset-${suffix}`, async page => {
       await page.locator(t("page-start")).click();

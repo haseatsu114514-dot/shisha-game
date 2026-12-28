@@ -1,8 +1,9 @@
 // 実描画・自然な章入口・保存不変・遅延/失敗を確認。第3章E「交わらない視線」を含む。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { suite, storageSnapshot } from "./support.mjs";
+import { sourceStageSuite, storageSnapshot } from "./support.mjs";
 
 const out = path.resolve(process.env.ARTIFACT_DIR || ".codex/artifacts/chapter-titles");
 fs.mkdirSync(out, { recursive: true });
@@ -108,7 +109,7 @@ async function advanceManually(page, finished, touch = false) {
   assert.fail('Manual advance did not finish');
 }
 
-await suite('chapter-titles', async check => {
+await sourceStageSuite('chapter-titles', async check => {
   for (const [label, options] of [
     ['pc', {}], ['touch', { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
   ]) {
@@ -124,7 +125,7 @@ await suite('chapter-titles', async check => {
       const state = await page.evaluate(() => JSON.stringify(__remake.state));
       for (const entry of selected) {
         await start(page, entry); await drawn(page, entry);
-        await page.screenshot({ path: path.join(out, `${label}-chapter-${entry.chapter}.png`) });
+        await savePortrait(page, { path: path.join(out, `${label}-chapter-${entry.chapter}.png`) });
         await done(page);
       }
       assert.deepEqual(await storageSnapshot(page), before);
@@ -184,7 +185,7 @@ await suite('chapter-titles', async check => {
     assert.equal(await page.locator('.ch1-title-motion img').count(), 1);
     assert.equal(await page.locator('.ch1-title-motion canvas,.ch1-title-fx').count(),0);
     assert.equal(await page.locator('.chapter-card').count(), 0);
-    await page.screenshot({ path: path.join(out, 'new-game-chapter-1.png') });
+    await savePortrait(page, { path: path.join(out, 'new-game-chapter-1.png') });
     await page.locator('.ch1-title-motion').waitFor({ state: 'detached' });
     await page.waitForFunction(() => __remake.state.flags._ch1_opening?.introDone, null, { timeout: 60000 });
   });
@@ -200,7 +201,7 @@ await suite('chapter-titles', async check => {
     });
     await page.locator('[data-test="end-chapter2"]').click();
     await drawn(page, (await entries(page)).find(x => x.chapter === 2));
-    await page.screenshot({ path: path.join(out, 'clear-to-chapter-2.png') });
+    await savePortrait(page, { path: path.join(out, 'clear-to-chapter-2.png') });
     await page.locator('[data-test="ch2-main-map"]').waitFor({ timeout: 30000 });
     const state = await page.evaluate(() => __remake.state);
     assert.equal(state.chapter, 2); assert.equal(state.day, 15);

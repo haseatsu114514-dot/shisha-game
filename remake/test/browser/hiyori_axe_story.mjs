@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 import { assertAxeStuck, flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
 const required=["_hiyori_cracks_done","_hiyori_tonari_return_done","_hiyori_tonari_followup_done","_hiyori_tonari_afterwork_done"];
 async function setup(page) {
@@ -44,7 +44,7 @@ async function finish(page,touch=false) {
 }
 async function start(page){await page.evaluate(()=>{S.started=S.before();S.run=S.daily.playHiyoriEvent("axe_reveal");});await phase(page,"choice");}
 async function unchanged(page){assert.deepEqual(await page.evaluate(()=>S.before()),await page.evaluate(()=>S.started));}
-await suite("hiyori-axe-story",async check=>{
+await sourceStageSuite("hiyori-axe-story",async check=>{
   // AXR08: with Maki already met, her one-throw lesson sits where the script says the staff explained.
   await check("owner-lesson-before-three-throws-only-when-maki-is-known",async page=>{
     await setup(page);

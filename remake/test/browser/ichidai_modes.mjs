@@ -1,9 +1,9 @@
 // 1対1の通しと本編からの独立は ichidai.mjs。遊び方・人数・デッキ・入門をここで確認する。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 import { trial, id, ui, hand, tap, phase, start, settle, checkBoxes, playRound } from "./ichidai_support.mjs";
 
-await suite("ichidai-modes", async check => {
+await sourceStageSuite("ichidai-modes", async check => {
   await check("setup-and-four-players", async page => {
     const values = name => ui(page, name).locator("option").evaluateAll(list => list.map(o => o.value));
     await tap(page, "menu-start");

@@ -2,7 +2,7 @@
 // their text, growth radar and buttons, like the chapter 1 clear screen (#3945). Each case keeps the HUD
 // subscribed as in uninterrupted play and awards the real chapter-clear EXP; later notices must use the same space.
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const PREFIX = { 2: "ch2-tournament", 3: "ch3-aftermath", 4: "ch4", 5: "ch5" };
@@ -113,7 +113,7 @@ function expectedReward(chapter, short) {
   return { to, label: `LEVEL UP Lv.${to}　${label}`, xp: Math.round(CLEAR_EXP[chapter] * 1.025) };
 }
 
-await suite("chapter-clear-levelup-3938", async check => {
+await sourceStageSuite("chapter-clear-levelup-3938", async check => {
   for (const chapter of [2, 3, 4, 5]) for (const [label, options, short, later] of VIEWS) {
     await check(`ch${chapter}-${label}`, async page => {
       page.setDefaultTimeout(60000);

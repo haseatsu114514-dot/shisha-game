@@ -620,4 +620,4 @@ await suite("save-transfer", async run => {
     assert.equal(await page.locator('meta[name="apple-mobile-web-app-status-bar-style"]').getAttribute("content"), "black-translucent");
     assert.equal(await page.locator('link[rel="apple-touch-icon"]').count(), 1);
   });
-}, { entry: portraitEntry.href, readySelector: '[data-test="vt-title-new"]' });
+}, { isMobile: false, hasTouch: false, entry: portraitEntry.href, readySelector: '[data-test="vt-title-new"]' });

@@ -456,4 +456,4 @@ await suite("battle-versus", async check => {
     await page.locator("#vn.active").waitFor({ state: "attached" });
     assert.equal(await page.locator(vs).count(), 0);
   }, { ...short, reducedMotion: "reduce" });
-}, { entry: baseURL + "?look=vertical", readySelector: '[data-test="vt-title-new"]' });
+}, { isMobile: false, hasTouch: false, entry: baseURL + "?look=vertical", readySelector: '[data-test="vt-title-new"]' });

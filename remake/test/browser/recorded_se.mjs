@@ -1,11 +1,12 @@
 // Actual WAV decoding, output samples and held-loop cleanup in Chromium.
+import { portraitOptions } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 const browser = await chromium.launch({ headless: true,
   ...(process.env.CHROME_EXECUTABLE_PATH ? { executablePath: process.env.CHROME_EXECUTABLE_PATH } : {}) });
 try {
   for (const mobile of [false, true]) {
-    const context = await browser.newContext({ viewport: mobile ? { width: 390, height: 844 } : { width: 1280, height: 720 }, hasTouch: mobile, isMobile: mobile });
+    const context = await browser.newContext({ viewport: portraitOptions.viewport, hasTouch: mobile, isMobile: mobile });
     const page = await context.newPage(), errors = [], seFailures = [];
     page.on("pageerror", e => errors.push(e.message));
     page.on("response", r => { if (r.url().includes("/assets/audio/se/") && r.status() >= 400) seFailures.push(r.url()); });
@@ -37,15 +38,8 @@ try {
         return node;
       };
     });
-    const entry = new URL(process.env.BASE_URL || "http://127.0.0.1:8123/remake/");
-    if (mobile) {
-      // 縦持ちで最初のタップを通すため、本編と同じ縦画面で音を検査する。
-      entry.searchParams.set("look", "vertical");
-      entry.searchParams.set("verticalOnly", "1");
-    }
-    await page.goto(entry.href, { waitUntil: "domcontentloaded" });
-    const vertical = new URL(page.url()).searchParams.get("look") === "vertical";
-    await page.locator(vertical ? '[data-test="vt-title-menu"]' : '[data-test="title-new"]').waitFor();
+    await page.goto(portraitOptions.entry, { waitUntil: "domcontentloaded" });
+    await page.locator('[data-test="vt-title-menu"]').waitFor();
     assert.equal(await page.locator("#rotate-hint").isVisible(), false);
     await page.evaluate(async () => {
       window.audio = await import("./js/core/audio.js"); window.config = (await import("./js/core/state.js")).config;

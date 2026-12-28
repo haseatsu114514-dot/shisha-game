@@ -2,10 +2,11 @@
 // 喫茶こはく（なると凛想）→ KEMURIYAと2階の続き、観音堂（なるとアダム）→ EDENの続き、
 // SHISHARK（みんとの開店祝い）→ ぺぱーみんとの続き、第5章の Dr.fookah の2階（凛想がなるにお茶を出す）、
 // ぺぱーみんとのひよりの相席。施設の遭遇は好感度を動かさず、店の来店はいつもの来店と同じだけ。どれも一度きり。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const shots = path.resolve(process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser/town-ties");
 fs.mkdirSync(shots, { recursive: true });
@@ -41,7 +42,7 @@ async function setup(page) {
   });
 }
 
-await suite("town-ties", async check => {
+await sourceStageSuite("town-ties", async check => {
   await check("naru-and-rio-at-the-cafe-then-both-shops-once", async page => {
     await setup(page);
     const r = await page.evaluate(async () => {
@@ -219,7 +220,7 @@ await suite("town-ties", async check => {
       await page.keyboard.press("Enter"); await page.waitForTimeout(350);
     }
     await page.waitForTimeout(900);
-    await page.screenshot({ path: path.join(shots, "cafe_naru_rio.png") });
+    await savePortrait(page, { path: path.join(shots, "cafe_naru_rio.png") });
     await page.evaluate(async () => { E.vn.vnTest.turbo = true; });
     for (let i = 0; i < 60; i++) {
       if (await page.evaluate(() => !!E.core.state.flags._spot_seen_cafe_naru_rio)) break;

@@ -1,7 +1,8 @@
 // Actual authored puppet lines, including branches, must use the adopted face-covering pose.
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
-import { suite, assertFits } from "./browser/support.mjs";
+import { sourceStageSuite, assertFits } from "./browser/support.mjs";
 const data = JSON.parse(await fs.readFile(new URL("../../data/dialogue/samechan.json", import.meta.url), "utf8"));
 const lines = [];
 function collect(value, scene) {
@@ -15,7 +16,7 @@ function collect(value, scene) {
 }
 data.dialogues.forEach(scene => collect(scene, scene.dialogue_id));
 assert(lines.length >= 7, "Keep the original puppet passages and inspect every added line");
-await suite("samechan-portrait", async check => {
+await sourceStageSuite("samechan-portrait", async check => {
   for (const [label, viewport] of [["desktop", { width: 1280, height: 720 }], ["mobile", { width: 844, height: 390 }]]) {
     await check(label, async page => {
       // Production asset readiness may wait 15 seconds; a cold CI cache needs that full budget.
@@ -41,7 +42,7 @@ await suite("samechan-portrait", async check => {
         assert(await img.evaluate(i => i.complete && i.naturalWidth === 896 && i.naturalHeight === 1200));
         await assertFits(page, ".vn-box, .vn-text, .vn-controls");
         if (scene === "samechan_first_encounter" && line.text === lines[0].line.text) {
-          if (process.env.COMPARISON_DIR) await page.screenshot({ path: `${process.env.COMPARISON_DIR}/after-${label}.png` });
+          if (process.env.COMPARISON_DIR) await savePortrait(page, { path: `${process.env.COMPARISON_DIR}/after-${label}.png` });
         }
         await page.keyboard.press("Enter");
         await page.waitForFunction(() => document.querySelector('img[data-speaker="samechan"]')?.src.endsWith("chr_samechan_normal.webp"));

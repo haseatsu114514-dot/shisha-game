@@ -3,9 +3,10 @@
 // 軽い型・決意は自分から消える）。相手の行の型は台詞が出切ってから出る。LOG・SKIP で即座に消え、SKIP 中は出さない。
 // 置き場と条件の表は remake/test/conversation_cutin.mjs が見る。
 // #3417: 同じ型の別場面（第2〜5章へ広げた置き場など）も、実際の台本の再生で出て次の行で片付くことを1件ずつ確かめる。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { suite, baseURL } from "./support.mjs";
+import { sourceStageSuite, baseURL } from "./support.mjs";
 
 const SHOTS = process.env.SHOTS ? path.resolve(process.env.SHOTS) : null;
 
@@ -109,7 +110,7 @@ function assertPlaced(add) {
 const decodes = (page, src) => page.evaluate((src) => new Promise((r) => { const i = new Image(); i.onload = () => r(i.naturalWidth > 0); i.onerror = () => r(false); i.src = src; }), src);
 const firstAdd = (page) => page.evaluate(() => cutinQA.events.find((e) => e.type === "add"));
 
-await suite("conversation-cutin-2990", async (check) => {
+await sourceStageSuite("conversation-cutin-2990", async (check) => {
   for (const [dialogue, width, height, reducedMotion, ratio, mark] of [
     ["ch1_adam_first", 390, 844, "no-preference", .53, "vn-cutin-startle"],
     ["ch1_adam_first", 320, 568, "reduce", .53, "vn-cutin-startle"],
@@ -154,7 +155,7 @@ await suite("conversation-cutin-2990", async (check) => {
       assertPlaced(add);
       if (SHOTS && !["2c", "3"].includes(id)) {
         await page.waitForFunction(() => document.querySelector(".vn-cutin")?.getAnimations({ subtree: true }).every((a) => a.playState === "finished"));
-        await page.screenshot({ path: path.join(SHOTS, `cutin-${id}.png`) });
+        await savePortrait(page, { path: path.join(SHOTS, `cutin-${id}.png`) });
       }
       // 軽い型・決意は送らなくても消える。ほかは次の行で消える
       if (!["2c", "3"].includes(id)) await page.locator(".vn-box").click();
@@ -199,7 +200,7 @@ await suite("conversation-cutin-2990", async (check) => {
   await check("沈む：次の行で0.3秒かけて薄れて消える", async (page) => {
     await start(page, "4");
     await reachCue(page);
-    if (SHOTS) { await page.waitForFunction(() => document.querySelector(".vn-cutin img")?.complete); await page.screenshot({ path: path.join(SHOTS, "cutin-4.png") }); }
+    if (SHOTS) { await page.waitForFunction(() => document.querySelector(".vn-cutin img")?.complete); await savePortrait(page, { path: path.join(SHOTS, "cutin-4.png") }); }
     await page.locator(".vn-box").click();
     await page.waitForFunction(() => cutinQA.events.some((e) => e.type === "remove"));
     const ev = await page.evaluate(() => cutinQA.events);

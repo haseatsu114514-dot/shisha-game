@@ -1,11 +1,12 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
-import { suite, storageSnapshot } from "./support.mjs";
+import { sourceStageSuite, storageSnapshot } from "./support.mjs";
 const root = page => page.locator('[data-test="axe-game"]');
 const phase = (page, value) => page.waitForFunction(value => document.querySelector('[data-test="axe-game"]')?.dataset.phase === value, value);
 const captureDir = process.env.COMPARISON_DIR;
 async function capture(page, name) {
-  if (captureDir) { await fs.mkdir(captureDir, { recursive: true }); await page.screenshot({ path: `${captureDir}/${name}.png` }); }
+  if (captureDir) { await fs.mkdir(captureDir, { recursive: true }); await savePortrait(page, { path: `${captureDir}/${name}.png` }); }
 }
 async function fit(page) {
   const checks = await page.locator('.axe-header, .axe-panel, .axe-button, .axe-comment, .axe-note, .axe-match-score, .axe-match-records').evaluateAll(nodes => nodes.map(n => {
@@ -107,7 +108,7 @@ async function start(page, difficulty = "normal", options = {}) {
   await page.evaluate(() => { window.matchPromise = import("./js/minigames/axe.js").then(m => m.runAxeThrow({ inputMode: "gauges", host:document.getElementById("axe-app")})); });
   await phase(page, "choice"); await fit(page);
 }
-await suite("axe-versus", async check => {
+await sourceStageSuite("axe-versus", async check => {
   for (const [label, options, context, difficulty] of [
     ["pc", {}, {}, "normal"],
     ["touch-landscape", { touch: true }, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, "easy"],

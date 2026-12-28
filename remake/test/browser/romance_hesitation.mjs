@@ -1,5 +1,6 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 
 const ids = ["minto", "tsumugi", "rio", "ageha", "mashiro", "samechan", "hiyori", "noor"];
 async function prepare(page, id = "ageha", many = false, start = true) {
@@ -57,19 +58,19 @@ const choose = async (page, index) => {
   await readToChoice(page);
 };
 
-await suite("romance-hesitation", async check => {
+await sourceStageSuite("romance-hesitation", async check => {
   for (const id of ids) await check(`${id}-real-accept-transition-and-seven-memories`, async page => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await prepare(page, id, true); await readToChoice(page); await choose(page, 0);
     assert.match(await page.locator(".vn-choice").first().innerText(), /言葉を飲み込む/);
-    await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/romance-${id}-remember.png` });
+    await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/romance-${id}-remember.png` });
     await assertFits(page, ".vn-choice");
     assert(await page.evaluate(() => H.before === JSON.stringify(H.core.state)));
     const pictured = await page.evaluate(() => [...new Set(H.pictures)]);
     for (const partner of ids.filter(other => other !== id)) assert(pictured.includes(partner), `missing real portrait: ${partner}`);
     await choose(page, 1);
     assert.match(await page.locator(".vn-choice").last().innerText(), /付き合うと伝える/);
-    await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/romance-${id}-decide.png` });
+    await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/romance-${id}-decide.png` });
     assert(await page.evaluate(() => H.before === JSON.stringify(H.core.state)));
     await choose(page, 1);
     await page.waitForFunction(id => H.enter.includes(`confession_${id}_accept`), id);

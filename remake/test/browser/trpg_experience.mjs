@@ -1,3 +1,4 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -227,7 +228,7 @@ async function begin(page, { keyboard = false } = {}) {
   }
   assert(await page.locator(".trpg-dock").evaluate(n => n.checkVisibility({ opacityProperty: true, visibilityProperty: true })),
     "Conversation appears as subtitles while a character speaks");
-  if (keyboard) await page.screenshot({ path: path.join(artifacts, "ordinary-conversation-pc.png") });
+  if (keyboard) await savePortrait(page, { path: path.join(artifacts, "ordinary-conversation-pc.png") });
   await currentStep(page);
   await dialogue(page);
   await declare(page);
@@ -319,7 +320,7 @@ async function compare(page, count, screenshot = null) {
       "Holding Tab never escapes the modal");
   }
   await page.keyboard.up("Tab");
-  if (screenshot) await page.screenshot({ path: path.join(artifacts, screenshot + ".png") });
+  if (screenshot) await savePortrait(page, { path: path.join(artifacts, screenshot + ".png") });
   await page.keyboard.press("Escape");
   assert.equal(await page.locator('[role="dialog"]').count(), 0);
   assert.equal(await page.evaluate(() => document.activeElement.dataset.test), "trpg-compare-notes",
@@ -375,7 +376,7 @@ async function ordinary(page, keyboard) {
   await hotspots(page, keyboard);
   await compare(page, 0);
   assert.equal(await control(page, "trpg-interpret").count(), 0, "The next action appears when three clues have been discovered");
-  await page.screenshot({ path: path.join(artifacts, keyboard ? "ordinary-exploration-pc.png" : "ordinary-exploration-touch.png") });
+  await savePortrait(page, { path: path.join(artifacts, keyboard ? "ordinary-exploration-pc.png" : "ordinary-exploration-touch.png") });
   for (const id of ["menu", "window", "counter"]) await inspect(page, id, { focus: keyboard });
   assert(await control(page, "trpg-interpret").isEnabled());
   assert.match(await control(page, "trpg-investigation").textContent(), /手がかり 3\/3.*見立て/);
@@ -397,7 +398,7 @@ async function ordinary(page, keyboard) {
   await hit(page, "trpg-interpret");
   await choiceArtwork(page);
   await fits(page);
-  if (keyboard) await page.screenshot({ path: path.join(artifacts, "ordinary-hypothesis-pc.png") });
+  if (keyboard) await savePortrait(page, { path: path.join(artifacts, "ordinary-hypothesis-pc.png") });
   await hit(page, "trpg-hypothesis-quiet");
   await dialogue(page);
   assert.equal((await state(page)).phase, "twist");
@@ -407,7 +408,7 @@ async function ordinary(page, keyboard) {
   await compare(page, 3);
   await choiceGroup(page, "aroma");
   if (keyboard) await choiceDetails(page);
-  if (keyboard) await page.screenshot({ path: path.join(artifacts, "ordinary-aroma-choice-pc.png") });
+  if (keyboard) await savePortrait(page, { path: path.join(artifacts, "ordinary-aroma-choice-pc.png") });
   if (keyboard) {
     await control(page, "trpg-plan-aroma-tea").focus();
     await page.keyboard.down("Enter");
@@ -428,7 +429,7 @@ async function ordinary(page, keyboard) {
   const summary = await control(page, "trpg-plan-summary").textContent();
   assert.match(summary, /穏やかな紅茶/);
   assert.match(summary, /雨を眺める窓辺/);
-  await page.screenshot({ path: path.join(artifacts, keyboard ? "ordinary-plan-pc.png" : "ordinary-plan-touch.png") });
+  await savePortrait(page, { path: path.join(artifacts, keyboard ? "ordinary-plan-pc.png" : "ordinary-plan-touch.png") });
   await hit(page, "trpg-prepare-open");
   await declare(page);
   await closedDetails(page);
@@ -448,7 +449,7 @@ async function ordinary(page, keyboard) {
     // スキルは劇場の中で選ぶ（2026-11-27 オーナー決定）: 窓に助力の札は無く、振ると劇場の幕の上で「スキルを使う？」。
     // 札には ＋7・連携札1枚と、窓の見通しと同じ計算の見込み（使わない時 → 使った時）。札はキーでも押せる（Space）。
     assert.equal(await control(page, "trpg-support-adam").count(), 0, "The aid is chosen in the show, not in the window");
-    if (keyboard) await page.screenshot({ path: path.join(artifacts, "ordinary-roll-stage-pc.png") });
+    if (keyboard) await savePortrait(page, { path: path.join(artifacts, "ordinary-roll-stage-pc.png") });
     await forecast(page);
     const aidOdds = await aidOddsOf(page);
     await roll(page, { support: "adam", aidOdds, keyboard });
@@ -471,7 +472,7 @@ async function ordinary(page, keyboard) {
   const recap = await page.locator(".trpg-modal-body").textContent();
   assert.match(recap, /穏やかな紅茶/);
   assert.match(recap, /目を止めた紅茶/);
-  await page.screenshot({ path: path.join(artifacts, keyboard ? "ordinary-recap-pc.png" : "ordinary-recap-touch.png") });
+  await savePortrait(page, { path: path.join(artifacts, keyboard ? "ordinary-recap-pc.png" : "ordinary-recap-touch.png") });
   const readable = page.locator('.trpg-modal-body[role="region"][tabindex="0"]');
   assert.equal(await readable.count(), 1, "The recap offers a focusable reading region");
   assert.match(await readable.getAttribute("aria-label"), /内容/);
@@ -498,7 +499,7 @@ async function shark(page, correct) {
   await inspect(page, "radio");
   assert.equal((await state(page)).pressure, collected.pressure, "Rereading a clue spends no pressure");
   await compare(page, 3);
-  await page.screenshot({ path: path.join(artifacts, correct ? "shark-exploration-pc.png" : "shark-exploration-alternate.png") });
+  await savePortrait(page, { path: path.join(artifacts, correct ? "shark-exploration-pc.png" : "shark-exploration-alternate.png") });
   await hit(page, "trpg-interpret");
   await hit(page, "trpg-hypothesis-scent");
   await dialogue(page);
@@ -579,11 +580,11 @@ async function run(label, params, options, body) {
       manual: window.__originalStorageGet.call(localStorage, "suien_remake_slot1"),
       session: window.__originalStorageGet.call(sessionStorage, "trpg-experience-sentinel") }));
     assert.deepEqual(storage, { touches: [], save: '{"sentinel":"existing-save"}', manual: "existing-manual-save", session: "existing-session" });
-    await page.screenshot({ path: path.join(artifacts, label + ".png") });
+    await savePortrait(page, { path: path.join(artifacts, label + ".png") });
     results.push({ label, status: "passed" });
     console.log("PASS " + label);
   } catch (error) {
-    await page.screenshot({ path: path.join(artifacts, label + "-failed.png") }).catch(() => {});
+    await savePortrait(page, { path: path.join(artifacts, label + "-failed.png") }).catch(() => {});
     results.push({ label, status: "failed", error: error.stack, errors });
     console.error("FAIL " + label + "\n" + error.stack);
   } finally { await context.close(); }

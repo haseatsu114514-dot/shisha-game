@@ -1,11 +1,12 @@
 // Caller-run only. No real profile, save writes, external services or audio assertions weakened.
+import { portraitOptions } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 const browser = await chromium.launch({ headless: true,
   ...(process.env.CHROME_EXECUTABLE_PATH ? { executablePath: process.env.CHROME_EXECUTABLE_PATH } : {}) });
 try {
   for (const touch of [false, true]) {
-    const context = await browser.newContext({ viewport: touch ? { width: 390, height: 844 } : { width: 1280, height: 720 }, hasTouch: touch, isMobile: touch });
+    const context = await browser.newContext({ viewport: portraitOptions.viewport, hasTouch: touch, isMobile: touch });
     const page = await context.newPage();
     await page.addInitScript(() => {
       window.audioTrace = []; window.audioContexts = []; window.audioGains = []; let serial = 0, active = 0;
@@ -31,14 +32,8 @@ try {
         const node = gain.call(this); audioGains.push({ node, context: this }); return node;
       };
     });
-    const entry = new URL(process.env.BASE_URL || 'http://127.0.0.1:8123/remake/');
-    if (touch) {
-      // スマホは縦画面専用。旧画面で開くと回転の案内が最前面でタップを止めるので、本編と同じ縦表示で検査する。
-      entry.searchParams.set('look', 'vertical');
-      entry.searchParams.set('verticalOnly', '1');
-    }
-    await page.goto(entry.href, { waitUntil: 'domcontentloaded' });
-    await page.locator(touch ? '[data-test="vt-title-menu"]' : '[data-test="title-new"]').waitFor();
+    await page.goto(portraitOptions.entry, { waitUntil: "domcontentloaded" });
+    await page.locator('[data-test="vt-title-menu"]').waitFor();
     assert.equal(await page.locator('#rotate-hint').isVisible(), false);
     await page.evaluate(async () => {
       window.qaAudio = await import('./js/core/audio.js');

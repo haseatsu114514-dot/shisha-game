@@ -1,6 +1,6 @@
 // Isolated saves, then the normal title LOAD UI. No tournament or player save is replayed.
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const contexts = [
   [0, "bg_c_station_lobby", false],
@@ -12,7 +12,7 @@ const contexts = [
   [10, "bg_tonari_inside_night", false],
 ];
 
-await suite("ch1-victory-resume-2190", async check => {
+await sourceStageSuite("ch1-victory-resume-2190", async check => {
   for (const [step, background, phone] of contexts) {
     await check(`load-step-${step}`, async page => {
       const before = await page.evaluate(async step => {

@@ -2,7 +2,7 @@
 // 第1章の詩は序詩を兼ね、コールドオープンの後に出る（序詩は独立させない）。
 // 台本・文書との一致と接続点の静的な検査は ../chapter_poems.mjs。ここでは実際の表示順・操作・再開を見る。
 import assert from "node:assert/strict";
-import { suite, baseURL } from "./support.mjs";
+import { sourceStageSuite, baseURL } from "./support.mjs";
 
 const POEM = '[data-test="chapter-poem"]';
 
@@ -42,7 +42,7 @@ const timeline = async page => (await page.evaluate(() => window.TL.slice().sort
   .map(({ kind, id, seen }) => ({ token: `${kind}:${id}`, seen }));
 const tokens = async page => (await timeline(page)).map(entry => entry.token).filter((token, i, all) => token !== all[i - 1]);
 
-await suite("chapter-poems", async check => {
+await sourceStageSuite("chapter-poems", async check => {
   await check("poem-fades-playing-and-outgoing-bgm", async page => {
     await page.mouse.click(4, 4);
     await page.evaluate(async () => {

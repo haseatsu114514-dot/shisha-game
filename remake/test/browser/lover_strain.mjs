@@ -1,7 +1,7 @@
 // すれ違い（恋人の裏の数値・台帳 STR）: 実際の画面で、朝の予兆（LIMEと、はじめの独り言）・夜の帰り道の別れ話と3つの答え・遠くの恋人の電話（STR12）・
 // 友達に戻った後の扱い・実際の一日の流れ（朝と夜）へのつながりを確かめる。決まりと台本の検査は remake/test/lover_strain.mjs。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 async function setup(page) {
   page.setDefaultTimeout(30000);
@@ -37,7 +37,7 @@ async function setup(page) {
   assert.deepEqual(firstSave.notices, ["このブラウザに保存しました。"]);
 }
 
-await suite("lover-strain", async check => {
+await sourceStageSuite("lover-strain", async check => {
   // 朝の予兆: 段ごとに一度、本人のLIMEと、理由の分かる独り言。未読が残っている相手からは重ねて届かない。
   await check("morning-signs-arrive-as-lime-and-a-monologue", async page => {
     await setup(page);

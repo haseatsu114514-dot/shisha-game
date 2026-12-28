@@ -13,7 +13,7 @@
 //   隣り合う道具の間が 12px（ステージ上）以上
 // 遊び・確定（回復12・来訪1回）は ch3_tokyo_daily.mjs と tetsuko_time.mjs が見る。
 import assert from "node:assert/strict";
-import { baseURL, pickMapPin, suite } from "./support.mjs";
+import { baseURL, pickMapPin, sourceStageSuite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 // CIの旧画面用サーバーでも、本編と同じ「仕事」ボタンと客席のある縦マップを使う。
@@ -224,7 +224,7 @@ async function expectCatalogHeader(page) {
 const group = process.argv.find(argument => argument.startsWith("--group="))?.slice(8);
 if (group !== undefined && !["theme", "photo"].includes(group)) throw new Error("Use --group=theme or --group=photo");
 const caseName = group === "photo" ? "tetsuko-photo-flow" : "tetsuko-theme";
-await suite(caseName, async runCheck => {
+await sourceStageSuite(caseName, async runCheck => {
   const check = (label, ...options) => {
     const photo = label.startsWith("tetsuko-discover-choose-place-photograph-");
     if (!group || photo === (group === "photo")) return runCheck(label, ...options);

@@ -1,12 +1,7 @@
 // #451 A: real chapter/VN/bench, choices before making, legacy flags and interrupted saves.
 import assert from "node:assert/strict";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 import { onlyPart } from "./part.mjs";
-const shots = path.resolve(process.env.SHOTS || fileURLToPath(new URL("../../../.codex/artifacts/remake-browser", import.meta.url)));
-fs.mkdirSync(shots, { recursive: true });
 
 async function setup(page, { fresh = true, day = 13, manual = false, auto = "good" } = {}) {
   page.setDefaultTimeout(30000);
@@ -97,7 +92,7 @@ async function choose(page, index, touch = false) {
   await select(page, `[data-test="choice-${index % 2}"]`, touch);
 }
 
-await suite("ch1-eve", async check => {
+await sourceStageSuite("ch1-eve", async check => {
   const run = onlyPart(check);
   check = (...args) => !process.env.TEST_CASES || args[0].includes(process.env.TEST_CASES) ? run(...args) : Promise.resolve();
   for (const [device, touch, options] of [["touch", true, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
@@ -106,13 +101,10 @@ await suite("ch1-eve", async check => {
         await setup(page, { manual: true }); await page.evaluate(() => E.run());
         await advanceTo(page, categoryChoice, touch);
         await page.waitForTimeout(500); // Both category choices have finished animating.
-        await page.screenshot({ path: `${shots}/eve-${device}-${branch}-menu.png` });
         await choose(page, index, touch);
         if (branch === "drill") {
           await page.locator('[data-test="drill-heat"]').waitFor();
           await assertFits(page, ".big-choice");
-          await page.waitForTimeout(550); // Let the existing screen/VN fade finish before recording it.
-          await page.screenshot({ path: `${shots}/eve-${device}-drill-menu.png` });
           await select(page, '[data-test="drill-heat"]', touch);
         }
         await finish(page, touch);
@@ -183,7 +175,6 @@ await suite("ch1-eve", async check => {
       assert.equal(returned.state.flags._ev_last_night, undefined);
       assert.equal(returned.benches, 0);
       await assertFits(page, ".vn-choice");
-      await page.screenshot({ path: `${shots}/eve-${device}-drill-back.png` });
       // Reload after Back must resume the category choice without replaying the introduction.
       await page.evaluate(() => E.core.saveToSlot("suien_remake_slot2"));
       await reload(page, { manual: true, auto: null });

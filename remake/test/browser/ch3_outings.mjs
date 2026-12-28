@@ -1,6 +1,6 @@
 // 東京の自由時間（#1655）: 会員でなくても地図から行き先を選び、読了後に一枠だけ使う。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const t = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
@@ -51,7 +51,7 @@ async function choose(page, place, action) {
   await page.locator(t(`ch3-map-action-${action}`)).click();
 }
 
-await suite("ch3-outings", async check => {
+await sourceStageSuite("ch3-outings", async check => {
   await check("nonmember-visits-ayatori-from-the-map", async page => {
     await seed(page, "d8-night");
     assert.match(await page.locator(t("ch3-intro-map")).innerText(), /行き先を選ぶ/);

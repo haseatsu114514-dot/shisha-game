@@ -1,9 +1,10 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
-import { suite, assertFits } from './support.mjs';
+import { sourceStageSuite, assertFits } from './support.mjs';
 async function forecastSummary(page) {
  return page.locator('[data-test="mix-taste"]').locator('[data-test="mix-mastery-summary"]');
 }
-await suite('mastery-display', async check => {
+await sourceStageSuite('mastery-display', async check => {
  for (const touch of [false,true]) await check(touch?'touch':'pc', async page => {
   // 遅い端末でも2枚を読み終えるまで退場タイマーが進まないようにする。
   await page.clock.install();
@@ -42,7 +43,7 @@ await suite('mastery-display', async check => {
     return r.left >= box.left && r.right <= box.right && r.top >= box.top && r.bottom <= box.bottom;
    });
   })));
-  await page.screenshot({path:`/tmp/1081-mastery-${touch?'touch':'pc'}.png`});
+  await savePortrait(page, {path:`/tmp/1081-mastery-${touch?'touch':'pc'}.png`});
   await page.evaluate(()=>{
    MD.n.notifyMastery(MD.m.gainFlavorExperience(MD.core.state,{mint:1},6,MD.DB.flavorById));
    MD.n.notifyMastery(MD.m.gainFlavorExperience(MD.core.state,{lemon:1},0,MD.DB.flavorById));

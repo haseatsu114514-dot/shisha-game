@@ -1,7 +1,7 @@
 // 2回目からのプリクラを、実際の縦専用画面でスタートから受け取りまで操作する。
 // おまかせ・描き直し・ギャラリーを含め、料金と写真の記録は最後の受け取りで一度だけ確定する。
 import assert from "node:assert/strict";
-import { suite, baseURL } from "./support.mjs";
+import { sourceStageSuite, baseURL } from "./support.mjs";
 
 const t = (id) => `[data-test="${id}"]`;
 const TALL = {
@@ -152,7 +152,7 @@ async function pinchAndDraw(page) {
   assert.equal(await zoom(), 1, "全体は2コマを収める");
 }
 
-await suite("purikura-studio", async (check) => {
+await sourceStageSuite("purikura-studio", async (check) => {
   await check("portrait-studio-text-stamp-pen", async (page) => {
     await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title", null, { timeout: 20000 });
     await openStudio(page, { owned: ["home_rig_pro"] });

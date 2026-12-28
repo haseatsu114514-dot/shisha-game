@@ -1,8 +1,9 @@
 // 本編のレベル習得と保存を確認する。盤自体の回帰検査だけ旧仕様を指定。
+import { savePortrait } from "./portrait.mjs";
 import { useLegacyBoard } from "./legacy-board.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { suite, baseURL, assertFits } from "./support.mjs";
+import { sourceStageSuite, baseURL, assertFits } from "./support.mjs";
 
 const out = process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser";
 fs.mkdirSync(out, { recursive: true });
@@ -31,7 +32,7 @@ async function setupDaily(page) {
 // 操作を止めるレベルアップの画面（前の仕様の全面の札・OK）。その場の短い札（[data-test="levelup"]・SBD122）は飾りなので数えない
 const BLOCKING = '.levelup-backdrop, .levelup-band, [data-test="levelup-ok"]';
 const levelCard = (page) => page.locator(`${t("levelup")}.show`);
-await suite("growth-levelup", async (runCheck) => {
+await sourceStageSuite("growth-levelup", async (runCheck) => {
   // ケースごとに独立したBrowserContext。検査の増加後も既存の5分枠へ収まるよう最大2件ずつ動かす。
   const cases=[];
   const check=(...args)=>{cases.push(args);};
@@ -278,7 +279,7 @@ await suite("growth-levelup", async (runCheck) => {
     await page.waitForTimeout(350); // modalの既存pop-inが完了した実寸で測る。
     await assertFits(page,'[data-test^="ch3-party-guest-"]');
     assert.equal(await page.locator(".modal-backdrop").evaluate(n=>getComputedStyle(n).backdropFilter),"none");
-    await page.screenshot({path:`${out}/pizza-invitation.png`});
+    await savePortrait(page, {path:`${out}/pizza-invitation.png`});
     await page.locator(t("ch3-party-guest-mashiro")).click();
     await page.locator(t("ch3-party-cancel")).click();
     await page.locator(t("ch3-aftermath-party")).waitFor();
@@ -1008,7 +1009,7 @@ await suite("growth-levelup", async (runCheck) => {
       assert(await fill.evaluate(node => parseFloat(node.style.width)) > previousFill);
       assert.match(await exp.getAttribute("title"), /次のレベルまで EXP 135/);
       await page.waitForTimeout(400);
-      await page.screenshot({ path: `${out}/growth-levelup-${label}-gauge.png` });
+      await savePortrait(page, { path: `${out}/growth-levelup-${label}-gauge.png` });
 
       // 満タンを越えたら、その場でレベルが上がって火種が手持ちに入る（SBD108・SBD122）。画面の上に短い札が出て、操作は止まらない
       await page.evaluate(async () => (await import("./js/core/growth.js")).gainExp(400));
@@ -1026,7 +1027,7 @@ await suite("growth-levelup", async (runCheck) => {
       assert.match(await exp.innerText(), /Lv\.3/);
       assert.doesNotMatch(await exp.innerText(), /Lv UP/, "ためておく印は出さない");
       await page.waitForTimeout(500);
-      await page.screenshot({ path: `${out}/growth-levelup-${label}-full.png` });
+      await savePortrait(page, { path: `${out}/growth-levelup-${label}-full.png` });
       assert.equal(await page.locator(BLOCKING).count(), 0);
       await page.locator(t("levelup")).waitFor({ state: "detached", timeout: 15000 });
       assert.equal(await chip.count(), 0);
@@ -1114,7 +1115,7 @@ await suite("growth-levelup", async (runCheck) => {
       assert.equal(await page.locator(t("board-node-K01")).count(), 1, "札で理論盤へ");
       await assertFits(page, '[data-test="board-decide"], [data-test="board-close"], [data-test="board-tab-body"], [data-test="board-tab-wisdom"]');
       await page.waitForTimeout(300);
-      await page.screenshot({ path: `${out}/growth-board-${label}.png` });
+      await savePortrait(page, { path: `${out}/growth-board-${label}.png` });
       await tap(t("board-decide"));
       await board.waitFor({ state: "detached" });
       await page.waitForFunction(() => Array.isArray(window.lit));
@@ -1762,7 +1763,7 @@ await suite("growth-levelup", async (runCheck) => {
       await page.locator(t("board-node-B1")).scrollIntoViewIfNeeded(); await page.locator(t("board-node-B1")).click();
       await page.locator(t("board-light")).click();
       await assertFits(page, ".gb-actions .btn");
-      await page.screenshot({ path: `${out}/respec-${label}-pending.png` });
+      await savePortrait(page, { path: `${out}/respec-${label}-pending.png` });
       await page.locator(t("board-close")).click(); await page.locator(t("board-confirm-no")).click();
       await page.locator(t("growth-board")).waitFor({ state: "detached" });
       assert.equal(await page.evaluate(() => { const g = respecCore.state.growth; return JSON.stringify({ nodes: g.nodes, paid: g.paid, fire: g.hidane }) === respecBefore; }), true);

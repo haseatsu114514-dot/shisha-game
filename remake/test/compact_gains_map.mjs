@@ -1,4 +1,5 @@
 // 実際の通知とマップをPC・スマホ縦横で検証。SHOTSで確認画像を保存。
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -70,7 +71,7 @@ try {
     assert(map.badges.length >= 5 && map.badges.every(b => b.text === "!" && b.radius === "50%" && b.width === b.height));
     assert(map.badges.every(b => Math.abs(b.ink.x)<.75 && Math.abs(b.ink.y)<.75), JSON.stringify(map.badges));
     assert.match(map.gym, /ui\/map-facilities-extra-579\.webp/); assert.deepEqual(map.collisions, []); assert(!map.leakedShark);
-    if (shots) await page.screenshot({ path: `${shots}/map-${size.width}.png` });
+    if (shots) await savePortrait(page, { path: `${shots}/map-${size.width}.png` });
 
     // 煙なしの金枠の札（原画）は「これまでのゴージャス」（classic）の素材。既定の紙テーマ（#2136）ではテーマの色で描くため、札の確認だけ classic で行う。
     await page.evaluate(async () => {
@@ -105,7 +106,7 @@ try {
     assert(card.frame.includes("reward-clean.webp") && card.mask.includes("reward-clean.webp") && card.badgeFrame.includes("panel.webp") && card.enabled);
     assert(card.inside && card.noOverflow && card.noSub && card.sameSize && card.smaller && card.pointGap < 8,JSON.stringify(card));
     assert(Math.abs(card.badgeInk.x)<.75 && Math.abs(card.badgeInk.y)<.75,JSON.stringify(card));
-    if (shots) await page.screenshot({ path: `${shots}/gain-${size.width}.png` });
+    if (shots) await savePortrait(page, { path: `${shots}/gain-${size.width}.png` });
     await page.evaluate(() => { T.ui.bannersIdle(); document.documentElement.dataset.uiTheme = T.theme; });
   }
   await page.setViewportSize(sizes[0]);

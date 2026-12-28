@@ -1,9 +1,10 @@
 // 正式な台本・店の行動・LIME・セーブ・表示を本番モジュールで通す。
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 const artifacts = path.resolve(fileURLToPath(new URL("../../", import.meta.url)), process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser");
-import { suite, assertFits } from "./browser/support.mjs";
+import { sourceStageSuite, assertFits } from "./browser/support.mjs";
 
 async function setup(page) {
   await page.evaluate(async () => {
@@ -54,7 +55,7 @@ async function setup(page) {
   });
 }
 
-await suite("hiyori-encounters", async (check) => {
+await sourceStageSuite("hiyori-encounters", async (check) => {
   const run = check;
   check = (...args) => !process.env.TEST_CASES || args[0].includes(process.env.TEST_CASES) ? run(...args) : Promise.resolve();
   await check("all-shops-and-prerequisites", async (page) => {
@@ -252,7 +253,7 @@ await suite("hiyori-encounters", async (check) => {
         await page.waitForFunction((f) => document.querySelector('img[data-speaker="hiyori"]')?.src.includes(`_${f}.webp`), face);
         await assertFits(page, ".vn-box, .vn-text, .vn-controls");
         await page.waitForFunction(() => { const i = document.querySelector('img[data-speaker="hiyori"]'); return i.complete && i.naturalWidth > 0; });
-        await page.screenshot({ path: path.join(artifacts, `${label}-${face}.png`) });
+        await savePortrait(page, { path: path.join(artifacts, `${label}-${face}.png`) });
         frames.push(await page.locator('img[data-speaker="hiyori"]').evaluate((i) => ({ h: i.style.height, b: i.style.bottom, ax: i.style.getPropertyValue("--ax"), loaded: i.complete && i.naturalWidth > 0 })));
         await page.locator(".vn-box").click();
       }

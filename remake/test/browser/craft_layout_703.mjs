@@ -1,7 +1,8 @@
 // Isolated production session fixture; real gram/puff/help input, not NEW GAME coverage.
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { suite, assertFits } from './support.mjs';
+import { sourceStageSuite, assertFits } from './support.mjs';
 import { assertParkedThermometer } from './craft_temperature_assertions.mjs';
 import { rotateThroughGuard } from './rotate_guard.mjs';
 const shots = process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser';
@@ -80,7 +81,7 @@ async function fullRig(page) {
   assert(Math.abs(bowl.center-base.center)<=1,'The bowl must be centered on the stand');
   assert(bowl.bottom>=base.top-1 && bowl.bottom<=base.top+base.height*.05,'The bowl must meet the stand without a gap');
 }
-await suite('craft-layout-703', async check => {
+await sourceStageSuite('craft-layout-703', async check => {
   // DS風（pc-ds・touch-ds）は廃止（横画面一本化）。
   for(const [name,options,portrait] of [
     ['touch',{viewport:{width:844,height:390},isMobile:true,hasTouch:true}],
@@ -100,7 +101,7 @@ await suite('craft-layout-703', async check => {
       assert.equal(await page.locator('.mix-footer .mix-temperature-preview').count(),0);
       await assertFits(page,'.mix-temperature-preview, .mix-temperature-legend');
       const mixRect=await page.locator('.mix-temperature .thermo-housing').boundingBox();
-      await page.screenshot({path:path.join(shots,`${name}-mix.png`)});
+      await savePortrait(page, {path:path.join(shots,`${name}-mix.png`)});
       const before=await page.evaluate(()=>JSON.stringify(QA.cs));
       await setGuide(page, true, options.hasTouch);
       assert(await page.locator('.bench-panel').evaluate(n=>n.inert));
@@ -111,7 +112,7 @@ await suite('craft-layout-703', async check => {
       const pullRect=await page.locator('.pull .thermo-housing').boundingBox();
       for(const key of ['x','y','width','height'])assert(Math.abs(mixRect[key]-pullRect[key])<1,`${key}: ${JSON.stringify({mixRect,pullRect})}`);
       await overlap(page);await fullRig(page);
-      await page.screenshot({path:path.join(shots,`${name}-pull.png`)});
+      await savePortrait(page, {path:path.join(shots,`${name}-pull.png`)});
       await test(page,'pull-stop').waitFor({state:'visible'});
       await page.waitForFunction(()=>!document.querySelector('[data-test="pull-stop"]').disabled);
       // #2941: 吸い出しの針が動いている最中に縦へ回すと、ガードの間は針（時間で進む工程）が止まり、横へ戻すと動き出す。
@@ -168,7 +169,7 @@ await suite('craft-layout-703', async check => {
           }
           await overlap(page);
         }
-        await page.screenshot({path:path.join(shots,`${name}-lesson-${phase}-pull.png`)});
+        await savePortrait(page, {path:path.join(shots,`${name}-lesson-${phase}-pull.png`)});
       }
     },options);
     await check(`timer-minimum-${name}`,async page=>{

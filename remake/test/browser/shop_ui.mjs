@@ -1,8 +1,9 @@
 // #505: 本番UIから購入・案内・行動枠・セーブ境界を検証する。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { suite, assertFits, baseURL } from "./support.mjs";
+import { sourceStageSuite, assertFits, baseURL } from "./support.mjs";
 
 async function setup(page, values = {}) {
   await page.evaluate(async values => {
@@ -37,11 +38,11 @@ const cartonPaths = Object.fromEntries(Object.entries(CARTONS).flatMap(([folder,
 const HMD = ['tanukish_lid', 'amaburst_hms']; // 2026-11-11 オーナー採用の絵（#2741）。絵が無いときの「HMD」の札は equipment-art-fallback で見る
 const artifacts = path.resolve(process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser');
 fs.mkdirSync(artifacts, { recursive: true });
-const capture = (page, name) => page.screenshot({ path: path.join(artifacts, `shop-art-${name}.png`) });
+const capture = (page, name) => savePortrait(page, { path: path.join(artifacts, `shop-art-${name}.png`) });
 const tap = (page, test) => page.locator(`[data-test="${test}"]`).click();
 const snapshot = page => page.evaluate(() => ({ money: S.core.state.money, stock: S.core.state.flavorStock, slot: S.core.state.slot, stamina: S.core.state.stamina }));
 
-await suite("shop-ui", async check => {
+await sourceStageSuite("shop-ui", async check => {
   const selected = process.env.TEST_CASES?.split(",");
   const run = (name, body, options = {}) => !selected || selected.includes(name) ? check(name, body, { reducedMotion: "reduce", ...options }) : Promise.resolve();
   await run("portrait-shop-without-hidden-counter", async page => {

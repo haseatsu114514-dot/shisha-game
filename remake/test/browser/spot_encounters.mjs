@@ -1,8 +1,9 @@
 // #509: 実際の施設訪問・会話・セーブ・マップ操作で、開示順と報酬の境界を検証。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 
 const touch = { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true };
 const shots = path.resolve(process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser/spot-encounters");
@@ -64,7 +65,7 @@ async function setup(page, { load = false } = {}) {
   }, load);
 }
 
-await suite("spot-encounters", async check => {
+await sourceStageSuite("spot-encounters", async check => {
   const selected = process.env.TEST_CASES?.split(",");
   const run = (label, body, options = {}) => !selected || selected.includes(label)
     ? check(label, body, { reducedMotion: "reduce", ...options }) : Promise.resolve();
@@ -426,7 +427,7 @@ await suite("spot-encounters", async check => {
         name: document.querySelector(".vn-name").textContent }));
       assert.equal(selected.trace[0], ex.source);
       if (ex.char === "minto") { assert.equal(selected.name, "栞"); assert(selected.text.some(t => t.includes("栞さんだ"))); }
-      await page.screenshot({ path: path.join(shots, `spot-${platform}-${ex.spot}-choices.png`) });
+      await savePortrait(page, { path: path.join(shots, `spot-${platform}-${ex.spot}-choices.png`) });
       // 実際のSKIPでは、選択肢を自動選択しない。
       assert.equal(await page.locator(".vn-choice").count(), 2);
       await page.locator(`[data-test="choice-${platform === "pc" ? 0 : 1}"]`).click();

@@ -1,7 +1,8 @@
 // Actual DAY4 LIME acceptance and saved appointment reach the cheki scene.
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { suite, storageSnapshot, assertFits } from "./browser/support.mjs";
+import { sourceStageSuite, storageSnapshot, assertFits } from "./browser/support.mjs";
 
 const id = "cg_minto_cheki";
 const artifacts = path.resolve(process.env.ARTIFACT_DIR || ".codex/artifacts/minto-cheki-cg");
@@ -42,7 +43,7 @@ async function stopAtPhoto(page) {
   assert.equal(result.money, 30000, "The store invitation is not charged before the scene is read");
 }
 
-await suite("minto-cheki-cg", async check => {
+await sourceStageSuite("minto-cheki-cg", async check => {
   const run = check;
   check = (...args) => !process.env.TEST_CASES || args[0].includes(process.env.TEST_CASES) ? run(...args) : Promise.resolve();
   for (const [device, options] of [["pc", { viewport: { width: 1920, height: 1080 } }],
@@ -76,7 +77,7 @@ await suite("minto-cheki-cg", async check => {
       if (!await close.isVisible()) await page.locator('[data-test="lime-back"]').click();
       await close.click();
       await stopAtPhoto(page);
-      await page.screenshot({ path: path.join(artifacts, device + "-photo-vn.png") });
+      await savePortrait(page, { path: path.join(artifacts, device + "-photo-vn.png") });
       assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_slot1") === manualBefore), true);
       await page.locator('[data-test="vn-skip"]').click();
       await page.waitForFunction(() => K.core.state.slot === 1 && !!document.querySelector('[data-test="pin-minto"]'));
@@ -84,7 +85,7 @@ await suite("minto-cheki-cg", async check => {
       await page.evaluate(() => { void K.gallery.openGallery(); });
       await page.locator('[data-test="gal-cg_minto_cheki"]').click();
       assert.match(await page.locator(".gal-viewer.show .gal-media-image").getAttribute("src"), /cg_minto_cheki\.webp/);
-      await page.screenshot({ path: path.join(artifacts, device + "-gallery.png") });
+      await savePortrait(page, { path: path.join(artifacts, device + "-gallery.png") });
       const loaded = await page.evaluate(() => {
         K.core.loadFromSlot("suien_remake_slot1");
         return { day: K.core.state.day, slot: K.core.state.slot, money: K.core.state.money,
@@ -108,7 +109,7 @@ await suite("minto-cheki-cg", async check => {
       });
       assert.equal(loaded.day, 4); assert.equal(loaded.event, "interaction_minto_noon_01");
       await stopAtPhoto(page);
-      await page.screenshot({ path: path.join(artifacts, device + "-legacy-photo-vn.png") });
+      await savePortrait(page, { path: path.join(artifacts, device + "-legacy-photo-vn.png") });
       assert.equal(await page.evaluate(() => localStorage.getItem("suien_remake_slot2") === legacyBefore), true);
       await page.locator('[data-test="vn-skip"]').click();
       await page.waitForFunction(() => K.core.state.slot === 1 && !!document.querySelector('[data-test="pin-minto"]'));
@@ -140,7 +141,7 @@ await suite("minto-cheki-cg", async check => {
       assert.equal(await page.locator(".vn-text").textContent(), "写真を読み込む。");
       assert.equal(await page.locator(".vn-cg.show").count(), 0);
       assert.deepEqual(await storageSnapshot(page), saved);
-      await page.screenshot({ path: path.join(artifacts, device + "-loading.png") });
+      await savePortrait(page, { path: path.join(artifacts, device + "-loading.png") });
       release(); await page.locator('[data-test="choice-0"]').waitFor();
       assert(await page.evaluate(() => { photoAudit.stop = true; return photoAudit.maxOpacity >= .95; }), "SKIP hid the photo before it was visible");
       assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_gallery")).includes("cg_minto_cheki")), true);

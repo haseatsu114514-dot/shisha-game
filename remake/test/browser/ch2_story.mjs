@@ -1,6 +1,7 @@
 // Production DAY4–13 calendar: real rest inputs, story checkpoints, reload and failure recovery.
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
-import { suite, assertFits } from './support.mjs';
+import { sourceStageSuite, assertFits } from './support.mjs';
 import { onlyPart } from './part.mjs';
 import { travelToCity } from './station_helpers.mjs';
 const t = id => `[data-test="${id}"]`;
@@ -97,7 +98,7 @@ async function reload(page) {
   });
 
 }
-await suite('ch2-story', async check => {
+await sourceStageSuite('ch2-story', async check => {
   check = onlyPart(check); // 長い2つ（DAY4〜前夜・入口〜大会後）が別の組になる順に並べてある
   for (const touch of [true]) await check(`day9-yuzugaya-tasting-night-${touch ? 'touch' : 'pc'}`, async page => {
     await seed(page, { day: 9, slot: 2, pause: 'remake_ch2_ageha_tasting' });
@@ -112,7 +113,7 @@ await suite('ch2-story', async check => {
     assert(bg.url.endsWith('/assets/backgrounds/bg_yuzugaya_c_station_night.webp'), bg.url);
     assert.equal(bg.width, 1280); assert.equal(bg.height, 720);
     await assertFits(page, '#vn.active .vn-box');
-    await page.screenshot({ path: `${process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser'}/ch2-story-day9-night-${touch ? 'touch' : 'pc'}-conversation.png` });
+    await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser'}/ch2-story-day9-night-${touch ? 'touch' : 'pc'}-conversation.png` });
     // 未完読の保存から実LOADし、試煙会を完了して翌朝へ。追加の費用・在庫付与はない。
     const before = await state(page);
     await reload(page); await atMap(page, 10, 0);

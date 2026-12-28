@@ -1,6 +1,6 @@
 // ロートスでは蓋の通気を選び、アルミ付きの台では従来通り穴あけをする。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 async function init(page) {
   await page.evaluate(async () => {
@@ -19,7 +19,7 @@ async function init(page) {
   });
 }
 
-await suite("foil-skip", async run => {
+await sourceStageSuite("foil-skip", async run => {
   await run("lotus-skips-foil", async page => {
     await init(page);
     await page.evaluate(() => T.start());

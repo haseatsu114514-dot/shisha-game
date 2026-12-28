@@ -4,7 +4,7 @@
 // →真エンドを確定するスタッフロール→タイトル復帰までを、
 // 1本のセーブで実UI・実saveだけで通す。自由行動の途中で実セーブ→リロード→再開し、進行が壊れないことも確認する。
 import assert from "node:assert/strict";
-import { baseURL, checkMapActionLayout, pickMapPin, suite } from "./support.mjs";
+import { baseURL, checkMapActionLayout, pickMapPin, sourceStageSuite } from "./support.mjs";
 import { onlyPart } from "./part.mjs";
 import { seedChapterFive } from "./look_chapter_seeds.mjs";
 import { readTenYears } from "./ten_years.mjs";
@@ -128,7 +128,7 @@ const watchArrival = page => page.evaluateHandle(async () => {
 });
 const isSendoff = text => text === "……確かめて きてください どっちになっても 私 明日もここで作るので";
 
-await suite("ch5-full-flow", async check => {
+await sourceStageSuite("ch5-full-flow", async check => {
   check = onlyPart(check);
   for (const [width, height, action] of [[390, 844, "retry"], [320, 568, "later"]]) {
     await check(`cold-booked-date-${action}`, async page => {

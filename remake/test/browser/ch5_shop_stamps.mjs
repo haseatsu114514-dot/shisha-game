@@ -4,7 +4,7 @@
 // 2. 帳面の最後の一店（C.STATION）で判子 → 地元がそろった20枚＋全部そろった20枚＝くじ券40枚（くじ券は1枚500円分・GCH25）。
 // 3. LIME の一番上の「店めぐり帳」の行 → 帳面が開き、地域ごとの判子と「判子 10/10」が見える（時間は使わない）。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
@@ -76,7 +76,7 @@ async function visit(page, id) {
 }
 const book = state => state.flags._ch5_shop_stamps ?? null;
 
-await suite("ch5-shop-stamps", async check => {
+await sourceStageSuite("ch5-shop-stamps", async check => {
   await check("first-stamp-then-repeat-visit", async page => {
     await seed(page);
     await mapReady(page, { day: 51, slot: 0 });

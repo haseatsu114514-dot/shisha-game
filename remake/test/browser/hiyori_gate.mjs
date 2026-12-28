@@ -1,6 +1,6 @@
 // #320: 本番の好感度・台本・LIME・日常・保存をPCとタッチで検証。
 import assert from 'node:assert/strict';
-import { suite, assertFits } from './support.mjs';
+import { sourceStageSuite, assertFits } from './support.mjs';
 async function setup(page) {
   page.setDefaultTimeout(30000);
   await page.evaluate(async () => {
@@ -26,7 +26,7 @@ async function setup(page) {
     H.fresh();
   });
 }
-await suite('hiyori-gate', async check => {
+await sourceStageSuite('hiyori-gate', async check => {
   for (const [label, options] of [['pc', {}], ['touch', { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await check(`${label}-gate-rescue-save`, async page => {
       await setup(page);

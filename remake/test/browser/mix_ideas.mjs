@@ -7,7 +7,7 @@
 // 5) 初めての買い物の案内（RCE08）と、葉を手に入れた後のレシピ帳。
 // 店を訪ねるほかの検査では support.mjs が居合わせる人と一緒に止めているので、この検査だけ "suien_mix_ideas" を "on" にする。
 import assert from "node:assert/strict";
-import { suite, baseURL } from "./support.mjs";
+import { sourceStageSuite, baseURL } from "./support.mjs";
 
 const t = name => `[data-test="${name}"]`;
 const PHONE = { pageEntry: `${baseURL}${baseURL.includes("?") ? "&" : "?"}look=vertical`,
@@ -79,7 +79,7 @@ async function prepareDirect(page) {
   });
 }
 
-await suite("mix-ideas", async check => {
+await sourceStageSuite("mix-ideas", async check => {
   await check("ask-at-eden-from-the-map-then-a-gap", async page => {
     await arm(page);
     await seedDaily(page);

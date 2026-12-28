@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { suite } from "./browser/support.mjs";
+import { sourceStageSuite } from "./browser/support.mjs";
 
 const dialogue = { dialogue_id: "accessibility-1914", lines: [
   { text: "一行目。" }, { text: "未読の二行目。" }, { text: "三行目。" },
 ] };
 
-await suite("vn-accessibility-1914", async check => {
+await sourceStageSuite("vn-accessibility-1914", async check => {
   await check("unread-skip-stops-at-reply", async page => {
     await page.evaluate(async dlg => {
       const core = await import("./js/core/state.js");

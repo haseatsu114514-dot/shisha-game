@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
-await suite("tournament-rules", async check => {
+await sourceStageSuite("tournament-rules", async check => {
   await check("rules-follow-current-and-legacy-challenges", async page => {
     const rules = await page.evaluate(async () => {
       const core = await import('./js/core/state.js');
