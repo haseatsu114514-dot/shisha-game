@@ -95,7 +95,14 @@ def js_literals(path):
     """JS の文字列リテラル（'…' "…" `…`）の中身を取り出す。コメントは対象外。"""
     with open(path, encoding="utf-8", errors="ignore") as f:
         src = f.read()
-    out = []
+    return [value for value, _, _ in js_literal_spans(src)]
+
+
+def js_literal_spans(src, *, static=False):
+    """値・開始位置・終了位置。既存検査では従来の抽出規則を維持する。
+
+    参照調査だけはテンプレート式を含む値を除外し、正規表現の引用符を読み飛ばす。
+    """
     i, n = 0, len(src)
     while i < n:
         ch = src[i]
@@ -105,7 +112,24 @@ def js_literals(path):
         elif ch == "/" and i + 1 < n and src[i + 1] == "*":
             j = src.find("*/", i + 2)
             i = n if j < 0 else j + 2
+        elif static and ch == "/" and re.search(
+                r"(?:^|[({\[=,:!?&|;]|\b(?:return|case))\s*$", src[max(0, i-48):i]):
+            # /…/ は完全なJS構文解析ではなく、直前の記号から判別できる範囲。
+            i += 1
+            bracket = False
+            while i < n and src[i] != "\n":
+                c = src[i]
+                i += 1
+                if c == "\\":
+                    i += 1
+                elif c == "[":
+                    bracket = True
+                elif c == "]":
+                    bracket = False
+                elif c == "/" and not bracket:
+                    break
         elif ch in "'\"`":
+            start, dynamic = i, False
             quote = ch
             buf = []
             i += 1
@@ -113,7 +137,14 @@ def js_literals(path):
                 c = src[i]
                 if c == "\\" and i + 1 < n:
                     esc = src[i + 1]
-                    if esc == "n":
+                    if static and esc in "rtbfv0":
+                        buf.append(dict(r="\r", t="\t", b="\b", f="\f", v="\v").get(esc, "\0"))
+                    elif static and esc == "\n":
+                        pass
+                    elif static and esc == "x" and re.match(r"[\da-fA-F]{2}", src[i+2:i+4]):
+                        buf.append(chr(int(src[i+2:i+4], 16)))
+                        i += 2
+                    elif esc == "n":
                         buf.append("\n")
                     elif esc == "u" and i + 5 < n:
                         try:
@@ -129,6 +160,7 @@ def js_literals(path):
                     break
                 elif quote == "`" and c == "$" and i + 1 < n and src[i + 1] == "{":
                     # テンプレートの式はコードとして読み飛ばす（文字列部分だけが対象）
+                    dynamic = True
                     depth = 1
                     i += 2
                     while i < n and depth:
@@ -141,10 +173,10 @@ def js_literals(path):
                 else:
                     buf.append(c)
                     i += 1
-            out.append("".join(buf))
+            if not (static and dynamic):
+                yield "".join(buf), start, i
         else:
             i += 1
-    return out
 
 
 def collect():
