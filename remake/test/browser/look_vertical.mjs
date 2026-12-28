@@ -7308,27 +7308,51 @@ await sourceStageSuite(part ? `look_vertical_${part}` : "look_vertical", async (
     const requests = [];
     page.on("request", req => { if (req.url().includes("/api/versus/")) requests.push(req.url()); });
     const saved = JSON.stringify({ code: "ABCD23", token: "a".repeat(32) });
-    const { hash, progress } = await page.evaluate(async room => {
+    const { hash, nextHash, progress, player } = await page.evaluate(async room => {
       const { RIVALS, freshProgress } = await import("./js/versus/rules.js");
       const { makeCpuEntry } = await import("./js/versus/duel-rules.js");
       const { ghostUrl } = await import("./js/versus/ghost-link.js");
       const progress = JSON.stringify({ ...freshProgress(), xp: 20 });
+      const player = JSON.stringify({ name: "テスト", character: "minto" });
       localStorage.setItem("suien_versus_v1", progress);
+      localStorage.setItem("suien_versus_player_v1", player);
       sessionStorage.setItem("suien_versus_room_v1", room);
       const entry = makeCpuEntry("naru", "normal", RIVALS[0], () => .5);
-      const url = ghostUrl({ name: "挑戦者", character: "naru", icon: "adam", line: 0, reveal: false, shop: RIVALS[0].id, entry });
-      return { hash: new URL(url).hash, progress };
+      const link = name => new URL(ghostUrl({ name, character: "naru", icon: "adam", line: 0, reveal: false, shop: RIVALS[0].id, entry })).hash;
+      return { hash: link("挑戦者"), nextHash: link("次の挑戦者"), progress, player };
     }, saved);
     await page.goto(new URL("versus.html?friends=1#ghost=broken", baseURL).href);
     await page.locator(".vg-invalid").waitFor({ timeout: 30000 });
     await page.goto(new URL(hash, page.url()).href);
     await page.locator(".vg-invite .sv-go").tap({ timeout: 30000 });
+    const pick = page.locator('.vg-faces button[aria-label="あげは"]');
+    await pick.tap();
+    await page.goto(new URL(nextHash, page.url()).href);
+    await page.locator(".vg-notice").waitFor();
+    assert.equal(new URL(page.url()).hash, hash);
+    assert.equal(await pick.getAttribute("aria-pressed"), "true");
     await page.locator(".vg-round .sv-back").tap();
+    const sender = page.locator(".vg-speech bdi");
+    assert.equal(await sender.textContent(), "次の挑戦者");
+    assert.equal(new URL(page.url()).hash, nextHash);
+    await page.reload();
+    assert.equal(await sender.textContent(), "次の挑戦者");
+    // 無効な貼り直しと退出が重なっても、先に受け取った有効な挑戦状を開く。
+    await page.locator(".vg-invite .sv-go").tap();
+    await page.goto(new URL(hash, page.url()).href);
+    await page.locator(".vg-notice").waitFor();
+    await page.locator(".vg-round .sv-back").evaluate(back => {
+      location.hash = "#ghost=broken";
+      back.click();
+    });
+    assert.equal(await sender.textContent(), "挑戦者");
+    assert.equal(new URL(page.url()).hash, hash);
     await page.locator(".vg-invite .vg-back").tap();
     await page.locator(".sv-free").waitFor();
     assert.equal(new URL(page.url()).hash, "");
+    assert.equal(new URL(page.url()).search, "?friends=1");
     assert.deepEqual(requests, []);
     assert.deepEqual(await page.evaluate(() => [localStorage.getItem("suien_versus_v1"),
-      sessionStorage.getItem("suien_versus_room_v1")]), [progress, saved]);
+      localStorage.getItem("suien_versus_player_v1"), sessionStorage.getItem("suien_versus_room_v1")]), [progress, player, saved]);
   }, { ...TALL, pageEntry: new URL("versus.html", baseURL).href, pageReadySelector: ".sv-free" });
 }, { acknowledgeGrowth: false }); // 盤を自分で操作する（成長のお知らせを自動で閉じる仕組みは、開いた盤をすぐ閉じてしまう）
