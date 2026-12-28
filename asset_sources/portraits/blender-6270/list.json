@@ -195,7 +195,7 @@
     "costume": "水着",
     "path": "remake/img/sprites/character_variants/new/handdrawn/hiyori/chr_hiyori_swim_sad.webp",
     "name": "泡沫ひより",
-    "sha256": "4bf651be0759a1d48e4f415d1839167b2f911ebdd77c1c111fb31a488e92e83a",
+    "sha256": "568aea6a18bebe918ab63db7ad30bc22a07e704dcdafbe543124f3e73ad9e7ae",
     "render": "renders/hiyori/swim_sad.png",
     "delivery": "remake/img/sprites/character_variants/new/handdrawn/hiyori/chr_hiyori_swim_sad.webp"
   },
@@ -205,7 +205,7 @@
     "costume": "水着",
     "path": "remake/img/sprites/character_variants/new/handdrawn/hiyori/chr_hiyori_swim_serious.webp",
     "name": "泡沫ひより",
-    "sha256": "6db59ee31dbc9663c7a1b0d7e0f102548eb8c10fed5ffcb91d9a134e4f32d6af",
+    "sha256": "b49b47b3fbf8268abe3c122ad60cb9f079cbad39629973dd9262ddd241693302",
     "render": "renders/hiyori/swim_serious.png",
     "delivery": "remake/img/sprites/character_variants/new/handdrawn/hiyori/chr_hiyori_swim_serious.webp"
   },
@@ -215,7 +215,7 @@
     "costume": "水着",
     "path": "remake/img/sprites/character_variants/new/handdrawn/hiyori/chr_hiyori_swim_smile.webp",
     "name": "泡沫ひより",
-    "sha256": "eccda6f4bd582c969fcb9d57b3205b92dd0931ccd5d2f32499ccda16dd029d47",
+    "sha256": "71ee5e1b9db8e643a1232a281da7919ebaaa7335f06b39218361237413cf818e",
     "render": "renders/hiyori/swim_smile.png",
     "delivery": "remake/img/sprites/character_variants/new/handdrawn/hiyori/chr_hiyori_swim_smile.webp"
   },
@@ -225,7 +225,7 @@
     "costume": "水着",
     "path": "remake/img/sprites/character_variants/new/handdrawn/hiyori/chr_hiyori_swim_surprise.webp",
     "name": "泡沫ひより",
-    "sha256": "c839ef7885569b7f92da809da20b92d07234d1a748114ff94791411757421629",
+    "sha256": "1cc14e187f83c38bd3226128187b1852b697b7c736a59e5d6cfd1f4e9d7b915a",
     "render": "renders/hiyori/swim_surprise.png",
     "delivery": "remake/img/sprites/character_variants/new/handdrawn/hiyori/chr_hiyori_swim_surprise.webp"
   },
