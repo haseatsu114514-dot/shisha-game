@@ -161,7 +161,7 @@ try {
   assert(report.carrySaved); assert.equal(report.invitationSpent, 10); assert.equal(report.invitationXp, 2);
   assert.equal(report.zeroXp, 0); assert.equal(report.zeroSpins, 0); assert.equal(report.smallXp, 1);
   assert.equal(report.mixed.xp, 0); assert(report.mixed.affinity > 0);
-  assert.match(report.mixed.text, /【好感度】が少し上がった。/);
+  assert.equal(report.mixed.text, "……【好感度】が少し上がった 次の場面へ。");
   assert.doesNotMatch(report.mixed.text, /【技術】/);
   assert.deepEqual(errors, []);
   if (process.env.REPORT) fs.writeFileSync(process.env.REPORT, JSON.stringify(report, null, 2));

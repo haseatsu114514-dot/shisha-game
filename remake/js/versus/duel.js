@@ -23,15 +23,15 @@ import { createStamps } from "./duel-stamps.js";
 import { openRoom, savedRoom, validCode } from "./duel-room.js";
 
 const names = { hajime: "はじめ", ...Object.fromEntries([...RIVALS, FINAL].map(r => [r.id, r.name])) };
-const readyCaption = `1戦勝負　葉${Object.keys(FLAVORS).length}種と機材3組は共通。`;
+const readyCaption = `1戦勝負　葉${Object.keys(FLAVORS).length}種と機材3組は共通`;
 const skills = { easy: "やさしい", normal: "ふつう", hard: "強い" };
 const stages = { water: "水入れ", mix: "配合", pack: "詰め", holes: "穴あけ", heat: "炭焼き", timer: "蒸らし", steam: "雑念回避", pull: "吸い出し" };
 const parts = Object.keys(stages);
 const errors = {
-  expired: "部屋が閉じました。新しい合言葉で遊べます。", forbidden: "この席には戻れません。",
-  full: "この部屋は満席です。", invalid: "名前と合言葉を確認してください。",
-  busy: "ただいま満室です。少し待ってからお試しください。", phase: "部屋の状況を確認しています。",
-  network: "対戦サーバーに接続できません。通信を確認してください。",
+  expired: "部屋が閉じました 新しい合言葉で遊べます", forbidden: "この席には戻れません",
+  full: "この部屋は満席です", invalid: "名前と合言葉を確認してください",
+  busy: "ただいま満室です 少し待ってからお試しください", phase: "部屋の状況を確認しています",
+  network: "対戦サーバーに接続できません 通信を確認してください",
 };
 const key = "suien_versus_player_v1";
 const shopOf = id => RIVALS.find(r => r.id === id);
@@ -145,10 +145,10 @@ function profileSheet(id, sound) {
         el("b", [(i ? "▼ " : "▲ ") + GENRES[key].label]),
         el("span", ["最大 ", el("strong", (i ? "−" : "＋") + MAX_FLAVOR_EDGE), "点"]),
       ]))) : el("b.vd-even", "バランス型"),
-      el("p", tastes ? ["得意と苦手の差が6gを超えると味に補正。", el("br"), "味が2系統の葉は重さを半分ずつ計算。"]
-        : "どの系統でも味の補正はゼロ。常連の好みに合わせて自由に配合しよう。"),
+      el("p", tastes ? ["得意と苦手の差が6gを超えると味に補正", el("br"), "味が2系統の葉は重さを半分ずつ計算"]
+        : "どの系統でも味の補正はゼロ 常連の好みに合わせて自由に配合しよう"),
     ]),
-    tools && el("div", "下の道具は見た目だけ変わります。"),
+    tools && el("div", "下の道具は見た目だけ変わります"),
     tools && el("div.vd-tools", items.map(([label, name, src]) => el("figure", [
       el("img", { src, alt: "", onerror: e => { e.target.hidden = true; } }),
       el("figcaption", [el("small", label), name]),
@@ -238,7 +238,7 @@ function setup(ui, config) {
         : join ? "招待を受けたお店で対戦" : "合言葉の入力は「設定」から";
       delete notice.dataset.warning;
       notice.textContent = join ? "相手のお店とルールで対戦！"
-        : config.bestOf === 3 ? "先に2勝！　引き分けは同じ店で再戦"
+        : config.bestOf === 3 ? "先に2勝！ 引き分けは同じ店で再戦"
         : config.friend ? "招待を受けたら合言葉を入力" : "左右の矢印で対戦するお店を変更";
     }
     const heading = el("h1", "選手選択");
@@ -355,12 +355,12 @@ function setup(ui, config) {
       const player = { name: name.value.trim().normalize("NFC"), character: config.player.character };
       config.code = code.value.trim().toUpperCase();
       if (action !== "state" && !validName(player.name)) {
-        warn("名前は1〜10文字で入力してください。");
+        warn("名前は1〜10文字で入力してください");
         name.focus();
         return;
       }
       if (action === "join" && !validCode(config.code)) {
-        warn("合言葉は英数字6文字です。");
+        warn("合言葉は英数字6文字です");
         code.focus();
         return;
       }
@@ -608,7 +608,7 @@ function roomPanel(ui, room, action, entry) {
       try {
         await room.send(action, entry ? { entry } : {});
       } catch (e) {
-        error = errors[e.message] ?? "接続できませんでした。もう一度お試しください。";
+        error = errors[e.message] ?? "接続できませんでした もう一度お試しください";
         manual = true;
       } finally {
         busy = false;
@@ -650,7 +650,7 @@ function roomPanel(ui, room, action, entry) {
       if (phase.textContent !== text) phase.textContent = text;
       const caption = ended ? "" : manual ? error : action === "ready" ? (series ? "3本勝負　先に2勝で決着！" : readyCaption)
         : action === "submit" ? "二人が提供したら開票！"
-        : series?.draw ? "引き分け。同じお店でもう一度！" : "次の勝負ではお店と審査員が替わります。";
+        : series?.draw ? "引き分け 同じお店でもう一度！" : "次の勝負ではお店と審査員が替わります";
       message.toggleAttribute("data-warning", !!manual && !ended);
       if (message.textContent !== caption) message.textContent = caption;
       if (ended && !codeButton.hidden) {

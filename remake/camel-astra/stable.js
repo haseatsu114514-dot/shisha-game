@@ -8,10 +8,10 @@ const marks = {
   wind: '<path d="M3 8q12 2 26-4-1 6-11 9l8-1q-2 6-12 7h7q-4 8-14 6ZM5 29l12-14"/>',
 };
 const reactions = [
-  "手のひらに、そっと鼻先をのせた。",
-  "くすぐったそうに耳をぴくり。",
-  "ふうっ。あったかい息が手にかかった。",
-  "もう一度、と頭をすり寄せてきた。",
+  "手のひらに そっと鼻先をのせた",
+  "くすぐったそうに耳をぴくり",
+  "ふうっ あったかい息が手にかかった",
+  "もう一度と 頭をすり寄せてきた",
 ];
 
 export const stableView = (icon) => `
@@ -75,8 +75,8 @@ export function createStable({ $, action, change, record, save, onEquip, canEnte
     learned = skills.find((skill) => skill.plays === bond.plays);
     featured = gained.at(-1) ?? bond.habiba.medals.at(-1);
     selected = featured;
-    postRace = run.rank === 1 ? "胸を張って、歓声のほうを見ている。"
-      : run.rank === 4 ? "息が整うと、そっと肩に顔を寄せた。" : "砂を払うと、満足そうに目を細めた。";
+    postRace = run.rank === 1 ? "胸を張って 歓声のほうを見ている"
+      : run.rank === 4 ? "息が整うと そっと肩に顔を寄せた" : "砂を払うと 満足そうに目を細めた";
     const level = bondLevel(bond.plays);
     $(".bond-reward strong").textContent = "絆 Lv." + level + (learned ? " ↑" : "");
     const next = skills[level - 1];
@@ -93,12 +93,12 @@ export function createStable({ $, action, change, record, save, onEquip, canEnte
     if (id === "steps") return "あと" + (3 - bond.plays) + "回完走で獲得";
     if (id === "crown") {
       if (!canEnter("expert")) return "標準大会の3位以内で上級大会が開くよ";
-      const lead = lastRun?.cup === "expert" ? "前走は" + lastRun.rank + "着。" : "上級大会に挑戦！ ";
+      const lead = lastRun?.cup === "expert" ? "前走は" + lastRun.rank + "着" : "上級大会に挑戦！ ";
       return lead + "最後の直線でムチを使おう";
     }
-    if (id === "star") return lastRun ? "前走は" + lastRun.rank + "着。次は先頭を狙おう" : "まずは短い入門大会で挑戦しよう";
+    if (id === "star") return lastRun ? "前走は" + lastRun.rank + "着 次は先頭を狙おう" : "まずは短い入門大会で挑戦しよう";
     if (id === "bell") return lastRun ? "前走の最大コンボ　" + lastRun.bestCombo + " / 5" : "輪が重なるたびに1回ずつ声をかけよう";
-    return lastRun ? "前走の応戦成功　" + lastRun.counters + " / 2" : "金色のムチを押すか、押し直そう";
+    return lastRun ? "前走の応戦成功　" + lastRun.counters + " / 2" : "金色のムチを押すか 押し直そう";
   }
 
   function showMedal(id) {
@@ -139,8 +139,8 @@ export function createStable({ $, action, change, record, save, onEquip, canEnte
     $(".bond i").style.width = Math.min(1, plays / max) * 100 + "%";
     $(".bond small").textContent = next ? "通算 " + plays + " / " + max + " 走" : "全技習得";
     $(".pet").classList.remove("happy");
-    $(".skill-hint").textContent = plays ? "得意技をひとつ選ぼう。発動は1レースに1回。" : "着順にかかわらず、完走するたびに絆が深まるよ。";
-    $(".reaction").textContent = origin === "result" ? postRace : plays ? "こちらに気づいて、耳を立てた。" : "ハビーバが、じっとこちらを見ている。";
+    $(".skill-hint").textContent = plays ? "得意技をひとつ選ぼう 発動は1レースに1回" : "着順にかかわらず 完走するたびに絆が深まるよ";
+    $(".reaction").textContent = origin === "result" ? postRace : plays ? "こちらに気づいて 耳を立てた" : "ハビーバが じっとこちらを見ている";
     $(".show-medals b").textContent = habiba.medals.length === medals.length ? "全種達成！" : habiba.medals.length + "/" + medals.length;
     for (const { id, name } of medals) {
       const owned = habiba.medals.includes(id);

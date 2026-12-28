@@ -93,12 +93,14 @@ try {
   console.log("PASS: classic composition and bottom spacing, all 9 portraits on PC/phone, reactions unchanged");
   await page.setViewportSize({ width: 1280, height: 720 });
   await mount("lover:ageha", { layout: "bottom-back-count", background: "stage", context: { lossOrdinal: 1 } });
-  await page.clock.runFor(22000);
+  await page.clock.runFor(19900);
   assert.equal(await page.locator(".gameover").getAttribute("data-phase"), "speaking");
-  assert.equal((await measurements()).count, "∞");
+  assert.equal((await measurements()).count, "1");
   assert(await page.locator(".go-retry,.go-quit").evaluateAll(els => els.every(el => !el.disabled)));
   await page.locator(".go-quit").click();
   assert.equal(await page.locator(".gameover").getAttribute("data-phase"), "reaction");
+  await page.clock.runFor(8000);
+  assert.deepEqual(await page.evaluate(() => window.__decisions), ["quit"]);
   await mount("lover:ageha", { layout: "back-count", background: "stage" });
   await page.clock.runFor(5200);
   const top = await measurements();

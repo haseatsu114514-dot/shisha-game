@@ -701,7 +701,7 @@ function tickOnce(s) {
     if (table.phase === "order") {
       if (table.refill && s.t - table.since >= orderWait(s)) {
         // おかわりを聞いてもらえなかった客は、あきらめて会計にする（怒って帰りはしないが、居心地は下がる）
-        Object.assign(table, { phase: "bill", refill: false, since: s.t, mood: clamp(table.mood + r.mood.careLate), line: ownLine(s, guest, "skip") || "……やっぱり、お会計で" });
+        Object.assign(table, { phase: "bill", refill: false, since: s.t, mood: clamp(table.mood + r.mood.careLate), line: ownLine(s, guest, "skip") || "……やっぱり お会計で" });
         note(s, { type: "refillMissed", tableId: table.id, guestId: guest.id });
         noteBillReady(s, table);
         continue;
@@ -783,12 +783,12 @@ function tickOnce(s) {
         guest.order = who ? personalOrder(who.refill) : makeOrder(() => roll(s), guest, s.climate); // 本編の人物は、その人のおかわり（TFL66）
         Object.assign(table, { phase: "order", refill: true, extended: true, since: s.t, call: null, wants: [] });
         s.counts.extend += 1;
-        // おかわりの前置きと気分の一言は、文として区切る（「〜いきたいな。フルーツ系が吸いたいな」。「？」で終わる前置きはそのまま続ける。VPM35）
+        // おかわりの前置きと気分の一言は、空白で区切る（「〜いきたいな フルーツ系が吸いたいな」。「？」で終わる前置きはそのまま続ける。VPM35）
         const lead = lineFor(s, v.sendLines.extend, table.id);
-        table.line = who ? guest.order.quote : `${lead}${/[？！…]$/.test(lead) ? "" : "。"}${guest.order.quote}`;
+        table.line = who ? guest.order.quote : `${lead}${/[？！…]$/.test(lead) ? "" : " "}${guest.order.quote}`;
         note(s, { type: "extend", tableId: table.id, guestId: guest.id, line: table.line, wish: guest.order.wish });
       } else {
-        Object.assign(table, { phase: "bill", since: s.t, line: ownLine(s, guest, "check") || "お会計、お願いします" });
+        Object.assign(table, { phase: "bill", since: s.t, line: ownLine(s, guest, "check") || "お会計 お願いします" });
         noteBillReady(s, table);
       }
     }
@@ -1047,23 +1047,23 @@ export const floorFeverReady = (s) => s.feverResume > 0 || s.fever >= FEVER.cost
 /** はじめの心の声（今いちばん先に見るところ）。 */
 export function floorHint(s) {
   if (s.done) return { kind: "done", tableId: null, text: "（終わった……）" };
-  if (s.feverLeft > 0) return { kind: "fever", tableId: null, text: "（店じゅうが、いい空気だ。今のうちに回ろう）" };
+  if (s.feverLeft > 0) return { kind: "fever", tableId: null, text: "（店じゅうが いい空気だ 今のうちに回ろう）" };
   const urgent = (list) => list.sort((a, b) => floorUrgency(s, b.id) - floorUrgency(s, a.id))[0];
   const ordering = urgent(s.tables.filter((x) => x.phase === "order"));
   // 手札が空では、注文に応えられない。ほかの用件より先に、リロードを促す
-  if (ordering && !s.hand.length && s.t >= s.shuffleAt) return { kind: "reload", tableId: ordering.id, text: "（並べるミックスが無い。リロードしよう）" };
+  if (ordering && !s.hand.length && s.t >= s.shuffleAt) return { kind: "reload", tableId: ordering.id, text: "（並べるミックスが無い リロードしよう）" };
   // 入れ替えの最中は、ミックスを出せない。その間に、ほかの用件へ回る
-  if (ordering && s.t >= s.shuffleAt) return { kind: "order", tableId: ordering.id, text: `（${ordering.id}卓、注文を聞かないと）` };
+  if (ordering && s.t >= s.shuffleAt) return { kind: "order", tableId: ordering.id, text: `（${ordering.id}卓 注文を聞かないと）` };
   const calling = urgent(s.tables.filter((x) => x.call));
   if (calling) return { kind: "call", tableId: calling.id, text: `（${calling.id}卓の様子を見にいこう）` };
   const billing = urgent(s.tables.filter((x) => x.phase === "bill"));
   if (billing) return { kind: "bill", tableId: billing.id, text: `（${billing.id}卓のお会計だ）` };
   const tending = s.tables.filter((x) => tendDue(s, x)).sort((a, b) => coalLeft(s, a) - coalLeft(s, b))[0];
-  if (tending) return { kind: "tend", tableId: tending.id, text: `（${tending.id}卓、そろそろ炭を見にいこう）` };
-  if (ordering) return { kind: "shuffle", tableId: null, text: "（リロード中だ。ほかの卓を見よう）" };
-  if (floorFeverReady(s) && s.tables.filter((x) => x.phase === "enjoy").length >= 2) return { kind: "feverReady", tableId: null, text: "（いい空気だ。フィーバー、いける）" };
-  if (s.tables.some((x) => x.phase === "prep")) return { kind: "idle", tableId: null, text: "（いま仕込んでる。その間に卓を見ておこう）" };
-  return { kind: "idle", tableId: null, text: s.tables.some((x) => x.phase === "enjoy") ? "（いい調子だ。卓の様子を見ておこう）" : "（次のお客さんまで、少し間がある）" };
+  if (tending) return { kind: "tend", tableId: tending.id, text: `（${tending.id}卓 そろそろ炭を見にいこう）` };
+  if (ordering) return { kind: "shuffle", tableId: null, text: "（リロード中だ ほかの卓を見よう）" };
+  if (floorFeverReady(s) && s.tables.filter((x) => x.phase === "enjoy").length >= 2) return { kind: "feverReady", tableId: null, text: "（いい空気だ フィーバー いける）" };
+  if (s.tables.some((x) => x.phase === "prep")) return { kind: "idle", tableId: null, text: "（いま仕込んでる その間に卓を見ておこう）" };
+  return { kind: "idle", tableId: null, text: s.tables.some((x) => x.phase === "enjoy") ? "（いい調子だ 卓の様子を見ておこう）" : "（次のお客さんまで 少し間がある）" };
 }
 
 /** 店内の時計（夜は18:00〜22:00、昼は12:00〜16:00）。 */
@@ -1162,7 +1162,7 @@ export function floorTutorialCue(state, cue, tableId = null) {
   if (cue === "cough" && table?.phase === "enjoy" && !table.call) openCall(s, table, "cough");
   else if (cue === "coal" && table?.phase === "enjoy") table.coalAt = s.t + Math.floor(table.coalSpan * 0.3);
   else if (cue === "bill" && table?.phase === "enjoy") {
-    Object.assign(table, { phase: "bill", since: s.t, call: null, line: "お会計、お願いします" });
+    Object.assign(table, { phase: "bill", since: s.t, call: null, line: "お会計 お願いします" });
     noteBillReady(s, table);
   } else if (cue === "fever" && !floorFeverReady(s)) {
     s.fever = FEVER.cost;

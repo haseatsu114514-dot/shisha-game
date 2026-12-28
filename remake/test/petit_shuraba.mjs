@@ -100,7 +100,7 @@ const walk = dialogue => [...dialogue.lines, ...Object.values(dialogue.branches 
 for (const [id, dialogue] of Object.entries(dialogues)) {
   for (const line of walk(dialogue)) {
     assert(!["apply", "set_flag", "jump", "game_over"].includes(line.type) && !line.affinity && !line.stats, `${id}: no reward, flag or jump lines`);
-    assert(!/【[^】]+】[^。]*上がった/.test(line.text || ""), `${id}: no reward phrasing`);
+    assert(!/【[^】]+】.*上がった/.test(line.text || ""), `${id}: no reward phrasing`);
     if (line.speaker) assert(characters.some(character => character.id === line.speaker), `${id}: speaker ${line.speaker}`);
   }
   for (const line of dialogue.lines.filter(line => line.type === "choice")) {
@@ -140,7 +140,7 @@ assert(dialogues.petit_cross_host_minto.lines.every(line => !line.face.startsWit
 assert.equal(typeof lover.misfire.sent, "string");
 assert.deepEqual(Object.keys(lover.misfire.to).sort(), [...routes.heroine_ids].sort());
 for (const [id, lines] of Object.entries(lover.misfire.to)) {
-  assert(lines.m.length >= 1 && lines.m.every(text => typeof text === "string" && !text.endsWith("。")), `${id}: her reply`);
+  assert(lines.m.length >= 1 && lines.m.every(text => typeof text === "string" && !/[。、]/.test(text)), `${id}: her reply`);
   assert.equal(lines.r.length, 3, `${id}: three excuses`);
   for (const reply of lines.r) assert(reply.text && reply.response && reply.affinity === 0, `${id}: an excuse earns no bond`);
 }

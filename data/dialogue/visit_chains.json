@@ -155,7 +155,7 @@
           {
             "speaker": "shop_clerk",
             "face": "",
-            "text": "……借りる か それなら 言えるかも"
+            "text": "……「借りる」か それなら 言えるかも"
           }
         ],
         "own": [
@@ -1257,7 +1257,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "（一つ目の続き か 宿の台で やってみよう）"
+          "text": "（一つ目の続きか 宿の台で やってみよう）"
         },
         {
           "speaker": "",
@@ -1693,7 +1693,7 @@
           {
             "speaker": "spice_merchant",
             "face": "",
-            "text": "甘さに負けない か なるほどな"
+            "text": "「甘さに負けない」か なるほどな"
           }
         ],
         "lemon": [
@@ -1705,7 +1705,7 @@
           {
             "speaker": "spice_merchant",
             "face": "",
-            "text": "軽くする か 暑い日にはいいな"
+            "text": "軽くするか 暑い日にはいいな"
           }
         ]
       }
@@ -2320,7 +2320,7 @@
           {
             "speaker": "steve",
             "face": "normal",
-            "text": "待たなくなった か 俺には まだ難しい話だ"
+            "text": "待たなくなったか 俺には まだ難しい話だ"
           }
         ],
         "card_listen": [
@@ -2784,7 +2784,7 @@
           {
             "speaker": "hajime",
             "face": "normal",
-            "text": "仕事を終えた人に かける言葉です 今日もよく働きましたね って"
+            "text": "仕事を終えた人に かける言葉です 「今日もよく働きましたね」って"
           },
           {
             "speaker": "da_silva",
@@ -3554,7 +3554,7 @@
           {
             "speaker": "sheikh",
             "face": "normal",
-            "text": "だから目を閉じた だそうだ"
+            "text": "「だから目を閉じた」だそうだ"
           },
           {
             "speaker": "sheikh",
@@ -4010,7 +4010,7 @@
           {
             "speaker": "master_hookah",
             "face": "normal",
-            "text": "母の店の茶と同じだ と"
+            "text": "「母の店の茶と同じだ」と"
           },
           {
             "speaker": "",
@@ -4037,7 +4037,7 @@
           {
             "speaker": "master_hookah",
             "face": "smile",
-            "text": "甘すぎる だそうだ ……でも もう一杯 と"
+            "text": "「甘すぎる」だそうだ ……でも「もう一杯」と"
           },
           {
             "speaker": "",
@@ -4173,7 +4173,7 @@
         {
           "speaker": "minto",
           "face": "smile",
-          "text": "あっ 今度は見えないお楽しみだ♪　そのまま開けてみて"
+          "text": "あっ 今度は見えないお楽しみだ♪ そのまま開けてみて"
         }
       ]
     },
@@ -5312,7 +5312,7 @@
         {
           "speaker": "master_hookah",
           "face": "normal",
-          "text": "十五年前 ドバイの屋敷に呼ばれた 路地裏で吸った一台が忘れられない と"
+          "text": "十五年前 ドバイの屋敷に呼ばれた 「路地裏で吸った一台が忘れられない」と"
         },
         {
           "speaker": "master_hookah",
@@ -5322,12 +5322,12 @@
         {
           "speaker": "master_hookah",
           "face": "normal",
-          "text": "一口で ホースを置いた この炭は誰が起こした と聞いた"
+          "text": "一口で ホースを置いた 「この炭は誰が起こした」と聞いた"
         },
         {
           "speaker": "master_hookah",
           "face": "normal",
-          "text": "家の誰か と答えた だから 炭を起こすところからやらせた"
+          "text": "「家の誰か」と答えた だから 炭を起こすところからやらせた"
         },
         {
           "speaker": "hajime",
@@ -5357,7 +5357,7 @@
         {
           "speaker": "master_hookah",
           "face": "smile",
-          "text": "炭が冷める音が聞こえたら と"
+          "text": "「炭が冷める音が聞こえたら」と"
         },
         {
           "speaker": "hajime",

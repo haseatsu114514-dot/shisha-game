@@ -30,7 +30,7 @@ const pc = (v) => `${v}%`;
 // 本編 craft/timer.js の runSteamTimer が stepPanel に渡す文（TIMER_HINT。本編の文が変わったら、既定の段＝「。」で区切って操作の段を指す、に戻る）。
 // この2つの文の時は段を分けて、指す所を決める
 const TIMER_HELP = speech(TUTORIAL_STEP_HELP.timer.detail);
-const TIMER_HINT = "分・秒ボタンか下の時間で蒸らし時間を設定し、スタートで開始する";
+const TIMER_HINT = "分・秒ボタンか下の時間で蒸らし時間を設定し スタートで開始する";
 const ABOUT_HEAT = /温度|目安/;
 
 export const timerView = {
@@ -43,14 +43,14 @@ export const timerView = {
     // 補足（「?」に本編が足す雑念回避と温度の話）: 温度の話なら温度計、ほかは液晶を指す
     const extra = extras.map((line) => ({ ...line, target: ABOUT_HEAT.test(line.say) ? ["thermo", "lcd"] : "lcd" }));
     if (text === TIMER_HELP) return [
-      { target: "timer", label: "時計はゲーム内の時間だ。実際は短い弾よけに挑むぞ", say: "葉全体に熱をなじませる工程だ" }, // 本編の文のまま
-      { target: "presets", say: "3分・5分・8分は押せば一発だ。迷ったら5分" }, // 足した文（早見の札。「迷ったら5分」は作る場面の一言と同じ）
-      { target: ["thermo", "lcd"], label: "緑に届かなくても次の吸い出しで温度を上げられる", say: "熱の目安を見て、3〜10分の範囲で時間を決めろ" }, // 本編の文のまま
+      { target: "timer", label: "時計はゲーム内の時間だ 実際は短い弾よけに挑むぞ", say: "葉全体に熱をなじませる工程だ" }, // 本編の文のまま
+      { target: "presets", say: "3分・5分・8分は押せば一発だ 迷ったら5分" }, // 足した文（早見の札。「迷ったら5分」は作る場面の一言と同じ）
+      { target: ["thermo", "lcd"], label: "緑に届かなくても次の吸い出しで温度を上げられる", say: "熱の目安を見て 3〜10分の範囲で時間を決めろ" }, // 本編の文のまま
       // 「分は1分、秒は10秒ずつ」（ボタンに＋1分・＋10秒とある）と「時間を決めたら、スタートだ」は省いた（2026-12-19 オーナー・TRIM10）
     ];
     // 本編の文は一文で3行になるので、スミさんの口調の2つの段に分ける（練習の時間は案内しない）
     if (text === TIMER_HINT) return [
-      { target: "set", say: "分・秒か下の時間で、蒸らし時間を決めろ" }, // 足した文（本編の「分・秒ボタンか下の時間で蒸らし時間を設定し」を口調に）
+      { target: "set", say: "分・秒か下の時間で 蒸らし時間を決めろ" }, // 足した文（本編の「分・秒ボタンか下の時間で蒸らし時間を設定し」を口調に）
       ...extra,
     ];
     return [...lines.map((say) => ({ target: "ctrl", say })), ...extra];
@@ -120,15 +120,15 @@ export const timerView = {
       coach: (bench) => {
         const hint = panel?.craftStep?.steveHint;
         if (hint) return hint;
-        if (sessionAtBench(bench)?.environment?.rainy) return "雨で熱が入りにくい。いつもより長めに蒸らせ";
-        return ["tournament", "rehearsal"].includes(bench.dataset.mode) ? "時間を決めたら、スタートだ" : "時間を決めろ。迷ったら5分";
+        if (sessionAtBench(bench)?.environment?.rainy) return "雨で熱が入りにくい いつもより長めに蒸らせ";
+        return ["tournament", "rehearsal"].includes(bench.dataset.mode) ? "時間を決めたら スタートだ" : "時間を決めろ 迷ったら5分";
       },
       thermo() {
         const step = panel?.craftStep;
         if (!step?.forecast) return null;
         const { bands, bounds, text } = step.forecast;
         return { bands, bounds, timer: step, seconds, mode: "forecast", note: "目安",
-          label: bounds ? `蒸らし後の温度の目安 ${text}。${step.main}` : "蒸らし後の温度の目安" };
+          label: bounds ? `蒸らし後の温度の目安 ${text} ${step.main}` : "蒸らし後の温度の目安" };
       },
       get seconds() { return seconds; },
       sync(livePanel) {

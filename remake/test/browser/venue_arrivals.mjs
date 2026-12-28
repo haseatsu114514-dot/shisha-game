@@ -275,7 +275,7 @@ await sourceStageSuite("venue-arrivals", async check => {
     await readScene(page);
     await page.locator(t("trpg-campaign-notice")).waitFor();
     assert.deepEqual(await page.evaluate(() => V.ids()), ["trpg_night_idle"]);
-    assert.match(await page.locator(t("trpg-campaign-notice")).first().innerText(), /今夜は本編のため、卓は別の夜に/);
+    assert.match(await page.locator(t("trpg-campaign-notice")).first().innerText(), /今夜は本編のため 卓は別の夜に/);
     assert.equal(await page.evaluate(() => V.flags()._venue_arrival_turn_trpg_night), 1, "卓を囲めない夜は巡回を進めない");
     await page.locator(t("trpg-campaign-close")).click(); await page.evaluate(() => V.flow);
   });

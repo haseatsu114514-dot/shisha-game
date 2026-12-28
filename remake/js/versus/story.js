@@ -93,7 +93,7 @@ export function ending(progress, leap) {
       return { ...guest, code: alias, alias: rival.name + "の店の常連" };
     }),
     ...["naru", "ageha"].map(id => visitorOf(id, 0)), // バイト先の二人（スミさん・つむぎ）
-    ...[...RIVALS, FINAL].map(({ id, name }) => ({ id, name, who: "今夜は、お客さん" })),
+    ...[...RIVALS, FINAL].map(({ id, name }) => ({ id, name, who: "今夜は お客さん" })),
   ];
   const losses = Math.max(0, Math.round(lossCount(progress))); // 壊れた記録でも、会話に端数や負の数を出さない
   const script = lines(losses, progress.defeated);

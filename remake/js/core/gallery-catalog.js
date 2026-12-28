@@ -77,7 +77,7 @@ const labels = {
   cg_ch4_noor_pencil_x: "消さなかった×",
   cg_ch4_creek_dhow: "クリークの荷積み",
   cg_ch3_liars_night: "嘘つきたちの夜",
-  cg_ch3_national_ask_customer: "炭より先に、客の返事",
+  cg_ch3_national_ask_customer: "炭より先に 客の返事",
   cg_ch3_mukai_latte_cat: "そっぽを向く泡の猫",
   cg_ch2_kanzaki_id_check: "侠煙堂の年齢確認",
   cg_ch2_rei_earphone: "片耳ぶんの一曲",

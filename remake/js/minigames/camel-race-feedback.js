@@ -57,7 +57,7 @@ export function camelNextGoal(run, { mastered = false, best = null, struggling =
       ].sort((a, b) => b[0] - a[0]);
       tip = drops[0][0] > 0 ? drops[0][1] : "ムチは息のあるうちに離す";
     } else {
-      tip = stats.duels > stats.duelsWon ? "競り合いは、声を当てるかムチで抜き切る" : "前のラクダの後ろで息を溜めて、最後に差す";
+      tip = stats.duels > stats.duelsWon ? "競り合いは 声を当てるかムチで抜き切る" : "前のラクダの後ろで息を溜めて 最後に差す";
     }
     tip = `伸びる所：${tip}`;
   }
@@ -77,6 +77,6 @@ export function camelNextGoal(run, { mastered = false, best = null, struggling =
   if (stats.judged > 0 && stats.perfect === stats.judged && stats.miss === 0) praise.push("声は全部 PERFECT！");
   if (stats.duels >= 2 && stats.duelsWon === stats.duels) praise.push(`競り合い ${stats.duels}戦 全勝！`);
   // 最下位が続いた時は、相手のゆっくりな大会を勧める（#211「クリアできないよりマシ」。押しつけず、一行だけ）。
-  const ease = struggling >= 2 && canChooseCup && run.cup !== "rookie" ? "入門大会は相手がゆっくり走る。声の間合いをつかむのに向いている" : null;
+  const ease = struggling >= 2 && canChooseCup && run.cup !== "rookie" ? "入門大会は相手がゆっくり走る 声の間合いをつかむのに向いている" : null;
   return { grade, tip, cup, record, praise, ease };
 }

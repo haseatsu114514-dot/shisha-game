@@ -177,116 +177,116 @@ function renderTiers() {
     return b;
   }));
   const gift = embedded ? (clearedTier('hard') ? '上級はクリア済み' : '上級初クリアの経験値は窯入れで獲得') : '';
-  $('tier-note').textContent = `評価${ROKURO_CLEAR_GRADE}以上でクリア。${gift}`;
+  $('tier-note').textContent = `評価${ROKURO_CLEAR_GRADE}以上でクリア ${gift}`;
 }
 renderTiers();
 
 // メグルの一言（「／」で改行。台詞の終わりに「。」を付けない）
 const LINES = {
-  ready: '手、見せて。……うん。／火の世話で忙しそうな手だ',
-  center: '手をぬらして、肘を固定。／横と上から支えよう',
-  centerHalf: 'ずいぶん素直だねえ。／……土に言ったんだよ',
+  ready: '手 見せて ……うん／火の世話で忙しそうな手だ',
+  center: '手をぬらして 肘を固定／横と上から支えよう',
+  centerHalf: 'ずいぶん素直だねえ／……土に言ったんだよ',
   tooHard: '土とケンカでもした？／ちょっと力を抜こう',
-  collapse: 'あ、逃げた。足もないのに。／大丈夫、まだ戻せるよ',
-  centerSlow: '最初は左の金の帯をタップ。／指を離しても回るよ',
-  centerPress: '「押す」で下の赤いところに触れて、／「離す」で指を上げてね',
-  centerHold: '下の赤いところを押してて。／ぶれが消えたら、離そう',
-  pedal: '左の金の帯に触れてみて。／白い針が追いつくよ',
-  open: '指をゆっくり沈めよう。／深すぎると底が抜けるよ',
-  openHint: '下を長押し。上の白い線が／金の帯に入ったら離してね',
-  openEasy: '底は残そうね。／「離す」が出たら指を上げて',
-  shallow: 'もう少しだけ。／底の土は残してね',
-  pierce: '底まで開通。早いなあ。／底は僕がつなぐよ',
-  openDone: '底は僕が締めとくよ。／次は壁を挟んで、上へ',
-  pull: '壁を内と外から挟んで、／金の輪と一緒に上へ',
-  pullHint: '下の矢印をなぞって。／上まで来たら指を離してね',
-  pullEasy: '下から上へ、すうっと。／指を離して、もう一度',
-  pullPair: '二度とも同じ手つきだ。／あと一度、土に覚えさせよう',
-  pullSlow: '土が指に追いつけてないね。／ペダルを少し踏んでごらん',
-  pullGood: '手つきがいい。しゃくだなあ。／もう一回、下から',
-  pullOk: 'うん、いい厚み。／もう一回、下から',
-  pullTap: '指をつけたまま、／金の輪を追ってごらん',
-  pullRetry: 'もう少し上まで。／今のは数に入れないよ',
-  pullShort: '途中で離すと、／そこで段になるよ',
-  pullTrace: '土の壁をそろえるよ。／指の高さを輪に合わせて',
-  pullFast: '挽くときは、回転をゆるめて',
-  shape: '縁をそっと締めたら、／印が光るところで離してね',
-  shapeEasy: '土を左右になぞってみて。／気に入ったら下の札をタップ',
-  shapeHint: '左が筒、右が平。／椀なら動かして真ん中へ',
-  tsutsu: '筒か。欲張りだねえ。／背が高いと棚を選ぶよ',
-  wan: 'この丸み、いいねえ。／釉薬がたっぷり乗りそうだ',
-  hira: '平か。僕よりせっかちだね。／温まるのも冷めるのも早い',
-  cut: 'ペダルを一番下まで戻そう。／糸は張ったまま手前へ',
-  cutEasy: '回転は僕が止めるよ。／糸を手前に、すっと引いて',
-  cutWait: '白い針が金の帯に入ったら、／糸を引いていいよ',
-  cutFast: '今切ると底がねじれるよ。／左のペダルを一番下まで',
-  cutHint: '下の矢印に沿って引こう。／タップでも切れるよ',
-  twisted: '底までひねくれた。／せっかくだし残そうか',
-  cleanCut: 'すぱっ。／……今の、気持ちよかったね',
-  S: '上手だね。困ったなあ。／ケチをつける仕事がなくなった',
-  A: 'ほら、ここに指の跡。／釉薬がたまって、いい青だ',
-  better_center: 'さっきは土が踊ってたのに。／今度はぴたりと止まったね',
-  better_open: '今度はいいところで離したね。／僕の出番、減っちゃったなあ',
-  better_pull: 'ほら、ここ。さっきより／すっと縁まで伸びてる',
-  better_shape: 'さっきより迷いがないねえ。／口の開き方でわかるよ',
-  better_cut: '今度の糸はすっと通ったね。／底まで見せびらかせるよ',
-  repeatS: '二つ並べてみたいなあ。／……片方、僕にくれない？',
-  repeat: '同じ点でも、指の跡は違う。／どっちが好き？',
-  retry: '今のは見本棚に置いとくよ。／あとでゆっくり迷おうか',
-  shelfFirst: '最初のが気になる？／うん。僕も、つい見ちゃう',
-  shelfBack: 'おや、その子に戻ってきた。／どこが気に入った？',
-  shelfLatest: '一番新しいやつだね。／まだ指の感触、覚えてる？',
-  B: 'ちゃんと器になった。／指の跡が残ってて、いい',
-  C: '癖があるねえ。／僕なら、棚の真ん中に置く',
-  finish: 'ほら、火が回ってきた。／この朱が、冷めるとね……',
-  finishNight: '夜の窯はいいねえ。／縁まで赤くなるのがよく見える',
-  finishAgain: '今度はどんな青かな。／同じ釉薬でも、毎回ちがうよ',
-  spire: '真ん中は残してね。／周りをくぼませよう',
-  trim: '少し乾いたら、僕が／脚の内側を削っておくよ',
-  drySpire: '脚の中は削っておいたよ。／真ん中の突起に穴を一つ',
-  dry: '脚の中は削っておいたよ。／底に煙の通り道を作ろう',
+  collapse: 'あ 逃げた 足もないのに／大丈夫 まだ戻せるよ',
+  centerSlow: '最初は左の金の帯をタップ／指を離しても回るよ',
+  centerPress: '「押す」で下の赤いところに触れて／「離す」で指を上げてね',
+  centerHold: '下の赤いところを押してて／ぶれが消えたら 離そう',
+  pedal: '左の金の帯に触れてみて／白い針が追いつくよ',
+  open: '指をゆっくり沈めよう／深すぎると底が抜けるよ',
+  openHint: '下を長押し 上の白い線が／金の帯に入ったら離してね',
+  openEasy: '底は残そうね／「離す」が出たら指を上げて',
+  shallow: 'もう少しだけ／底の土は残してね',
+  pierce: '底まで開通 早いなあ／底は僕がつなぐよ',
+  openDone: '底は僕が締めとくよ／次は壁を挟んで 上へ',
+  pull: '壁を内と外から挟んで／金の輪と一緒に上へ',
+  pullHint: '下の矢印をなぞって／上まで来たら指を離してね',
+  pullEasy: '下から上へ すうっと／指を離して もう一度',
+  pullPair: '二度とも同じ手つきだ／あと一度 土に覚えさせよう',
+  pullSlow: '土が指に追いつけてないね／ペダルを少し踏んでごらん',
+  pullGood: '手つきがいい しゃくだなあ／もう一回 下から',
+  pullOk: 'うん いい厚み／もう一回 下から',
+  pullTap: '指をつけたまま／金の輪を追ってごらん',
+  pullRetry: 'もう少し上まで／今のは数に入れないよ',
+  pullShort: '途中で離すと／そこで段になるよ',
+  pullTrace: '土の壁をそろえるよ／指の高さを輪に合わせて',
+  pullFast: '挽くときは 回転をゆるめて',
+  shape: '縁をそっと締めたら／印が光るところで離してね',
+  shapeEasy: '土を左右になぞってみて／気に入ったら下の札をタップ',
+  shapeHint: '左が筒 右が平／椀なら動かして真ん中へ',
+  tsutsu: '筒か 欲張りだねえ／背が高いと棚を選ぶよ',
+  wan: 'この丸み いいねえ／釉薬がたっぷり乗りそうだ',
+  hira: '平か 僕よりせっかちだね／温まるのも冷めるのも早い',
+  cut: 'ペダルを一番下まで戻そう／糸は張ったまま手前へ',
+  cutEasy: '回転は僕が止めるよ／糸を手前に すっと引いて',
+  cutWait: '白い針が金の帯に入ったら／糸を引いていいよ',
+  cutFast: '今切ると底がねじれるよ／左のペダルを一番下まで',
+  cutHint: '下の矢印に沿って引こう／タップでも切れるよ',
+  twisted: '底までひねくれた／せっかくだし残そうか',
+  cleanCut: 'すぱっ／……今の 気持ちよかったね',
+  S: '上手だね 困ったなあ／ケチをつける仕事がなくなった',
+  A: 'ほら ここに指の跡／釉薬がたまって いい青だ',
+  better_center: 'さっきは土が踊ってたのに／今度はぴたりと止まったね',
+  better_open: '今度はいいところで離したね／僕の出番 減っちゃったなあ',
+  better_pull: 'ほら ここ さっきより／すっと縁まで伸びてる',
+  better_shape: 'さっきより迷いがないねえ／口の開き方でわかるよ',
+  better_cut: '今度の糸はすっと通ったね／底まで見せびらかせるよ',
+  repeatS: '二つ並べてみたいなあ／……片方 僕にくれない？',
+  repeat: '同じ点でも 指の跡は違う／どっちが好き？',
+  retry: '今のは見本棚に置いとくよ／あとでゆっくり迷おうか',
+  shelfFirst: '最初のが気になる？／うん 僕も つい見ちゃう',
+  shelfBack: 'おや その子に戻ってきた／どこが気に入った？',
+  shelfLatest: '一番新しいやつだね／まだ指の感触 覚えてる？',
+  B: 'ちゃんと器になった／指の跡が残ってて いい',
+  C: '癖があるねえ／僕なら 棚の真ん中に置く',
+  finish: 'ほら 火が回ってきた／この朱が 冷めるとね……',
+  finishNight: '夜の窯はいいねえ／縁まで赤くなるのがよく見える',
+  finishAgain: '今度はどんな青かな／同じ釉薬でも 毎回ちがうよ',
+  spire: '真ん中は残してね／周りをくぼませよう',
+  trim: '少し乾いたら 僕が／脚の内側を削っておくよ',
+  drySpire: '脚の中は削っておいたよ／真ん中の突起に穴を一つ',
+  dry: '脚の中は削っておいたよ／底に煙の通り道を作ろう',
 };
 const THROW_DEMO = 'https://www.youtube.com/watch?v=rLcj-9tmnww';
 const HOLE_DEMO = 'https://www.lakesidepottery.com/HTML%20Text/Tips/making-large-hookah-bowl-tutorial.htm#:~:text=When%20clay%20is%20leather-hard';
 const GUIDE = {
   center: {
     purpose: '土のぶれを抑える',
-    reason: '手をぬらして肘を固定。片方の手のひらで横から、もう片方で上から支え、回転の軸に土をそろえる。',
+    reason: '手をぬらして肘を固定 片方の手のひらで横から もう片方で上から支え 回転の軸に土をそろえる',
     diagram: '横と上から土を支えて回転の中心にそろえる図',
-    input: '左の金の帯をタップ。上の合図で下のボタンを押す・離す',
-    easyInput: '下のボタンを長押し。ぶれが消えたら離す',
+    input: '左の金の帯をタップ 上の合図で下のボタンを押す・離す',
+    easyInput: '下のボタンを長押し ぶれが消えたら離す',
     demo: 317,
   },
   open: {
     purpose: '底を残してくぼませる',
-    reason: '少し減速し、親指で中心を押し下げる。底の厚みを残して外へ広げ、指の腹で底をなでて締める。',
-    diagram: '親指を中心に沈め、底の厚みを残して横へ広げる図',
-    input: '長押しで沈め、金の帯で離す',
+    reason: '少し減速し 親指で中心を押し下げる 底の厚みを残して外へ広げ 指の腹で底をなでて締める',
+    diagram: '親指を中心に沈め 底の厚みを残して横へ広げる図',
+    input: '長押しで沈め 金の帯で離す',
     easyInput: '長押しして「離す」で指を上げる',
     demo: 477,
   },
   pull: {
     purpose: '壁を薄く高く伸ばす',
-    reason: '回転を落とす。同じ側の壁を内と外の指で挟み、下から縁までゆっくり伸ばす。最後は縁を軽く締める。',
-    diagram: '内と外から壁を挟み、両方の指を一緒に上げる断面図',
-    input: '金の輪を追って上へなぞる。1回ずつ指を離して計3回',
-    easyInput: '下の矢印を上へなぞって離す。ゆっくりでいいので2回',
+    reason: '回転を落とす 同じ側の壁を内と外の指で挟み 下から縁までゆっくり伸ばす 最後は縁を軽く締める',
+    diagram: '内と外から壁を挟み 両方の指を一緒に上げる断面図',
+    input: '金の輪を追って上へなぞる 1回ずつ指を離して計3回',
+    easyInput: '下の矢印を上へなぞって離す ゆっくりでいいので2回',
     demo: 523,
   },
   shape: {
     purpose: 'コテで形を整える',
-    reason: '内側から指で押し、外側を木のコテで支えて輪郭を整える。左はまっすぐな筒、中央は丸い椀、右は浅く広い平。',
-    diagram: '内側から壁を支え、外側にコテを当てて口の広さを変える図',
-    input: '左右に動かして、印が光ったら離す。椀は中央に戻す',
-    easyInput: '好きな形をタップ。土の上で左右になぞると見比べられる',
+    reason: '内側から指で押し 外側を木のコテで支えて輪郭を整える 左はまっすぐな筒 中央は丸い椀 右は浅く広い平',
+    diagram: '内側から壁を支え 外側にコテを当てて口の広さを変える図',
+    input: '左右に動かして 印が光ったら離す 椀は中央に戻す',
+    easyInput: '好きな形をタップ 土の上で左右になぞると見比べられる',
     demo: 708,
   },
   cut: {
     purpose: '底に糸を通して外す',
-    reason: '切り糸をぴんと張り、盤に沿って奥から手前へ引く。半乾きで脚の内側を削り、煙が通るように穴を抜く。',
-    diagram: '張った糸を盤に沿わせ、奥から手前へ引く図',
-    input: '左のペダルを一番下へ。白い針が金の帯に入ったら下になぞる',
-    easyInput: '下向きになぞるかタップ。回転が止まると切れる',
+    reason: '切り糸をぴんと張り 盤に沿って奥から手前へ引く 半乾きで脚の内側を削り 煙が通るように穴を抜く',
+    diagram: '張った糸を盤に沿わせ 奥から手前へ引く図',
+    input: '左のペダルを一番下へ 白い針が金の帯に入ったら下になぞる',
+    easyInput: '下向きになぞるかタップ 回転が止まると切れる',
     demo: 1154,
   },
 };
@@ -307,7 +307,7 @@ const PRACTICE_TIPS = {
   cut: '回転が止まってから糸を引く',
 };
 /** 形を選ぶ理由。性能は形だけで決まる（評価と段は器の記録）。本編の機材の札（looks/vertical/craft/equipment.js）と同じ中身を短く */
-const SHAPE_EFFECT = { tsutsu: '量が多い。熱がこもり冷めにくい', wan: '示温釉の色で温度がいちばん読める', hira: '適温の幅が広め。すぐ冷める' };
+const SHAPE_EFFECT = { tsutsu: '量が多い 熱がこもり冷めにくい', wan: '示温釉の色で温度がいちばん読める', hira: '適温の幅が広め すぐ冷める' };
 /** 適温の幅の比べる基準（はじめのシリコンボウル。temperature-model.js の EQUIP_WIDTH_FACTORS.bowl.silicone_bowl） */
 const BASE_WIDTH = 1;
 const PAD_WORDS = { open: '沈める', pull: '金の輪を追う', cut: '糸を引く' };
@@ -393,7 +393,7 @@ const slowingToCut = () => s.step === 'cut' && !s.done && (s.cutQueued ||
 
 function padGuide(adjust, release) {
   if (s.done) return ['', ''];
-  if (release) return ['指を離す', s.step === 'pull' ? 'もう一度、下から' : '次は' + STEP_LABELS[s.step]];
+  if (release) return ['指を離す', s.step === 'pull' ? 'もう一度 下から' : '次は' + STEP_LABELS[s.step]];
   if (slowingToCut()) return ['回転待ち', s.cutQueued ? 'そのままで大丈夫' : '白い針が金の帯に入るまで'];
   if (adjust) return ['左のペダル', s.step === 'cut' ? '一番下まで戻す' : '金の帯をタップ'];
   const easy = s.tier === 'easy';
@@ -836,13 +836,13 @@ function displayPiece(piece, line) {
   $('res-width').textContent = `×${h.widthFactor.toFixed(2)}`;
   $('res-width-base').textContent = `標準 ×${BASE_WIDTH.toFixed(2)}`;
   $('res-quirk').textContent = h.quirk;
-  $('res-why').textContent = '性能は形で決まり、評価では変わらない';
+  $('res-why').textContent = '性能は形で決まり 評価では変わらない';
   $('res-family').textContent = r.family === 'phunnel' ? 'ファンネル × 保温系' : 'ストレート × 直熱系';
   $('res-tier-name').textContent = TIER_LABEL[r.tier];
   $('res-tier-text').textContent = piece.news;
   $('res-tier').dataset.cleared = String(r.cleared);
   showPractice(piece);
-  $('res-note').textContent = r.warped ? '少しゆがんだ。それも味' : r.piercedBottom ? '底はメグルがつないだ' : r.twisted ? '底が少しねじれた' : '';
+  $('res-note').textContent = r.warped ? '少しゆがんだ それも味' : r.piercedBottom ? '底はメグルがつないだ' : r.twisted ? '底が少しねじれた' : '';
   zoomPiece(false);
   overhead(false);
   $('result').hidden = false;
@@ -984,7 +984,7 @@ function liftHand(event) {
       handle(step(s, 0, input));
     } else {
       fx.wirePull = 0;
-      pop(hand.sideways ? 'もう少し長く横に引こう' : '矢印に沿って、もう少し下まで', true);
+      pop(hand.sideways ? 'もう少し長く横に引こう' : '矢印に沿って もう少し下まで', true);
     }
   }
   input.squeeze = input.dig = null;
@@ -1145,7 +1145,7 @@ function showGuideStep(step) {
   const phunnel = source.family === 'phunnel';
   $('guide-title').textContent = phunnel && step === 'open' ? '中央に突起を残す' : lesson.purpose;
   $('guide-reason').textContent = phunnel && step === 'open'
-    ? '中央の土を残し、周りを輪の形にくぼませる。半乾きで突起に穴を1つ開け、煙の通り道を作ろう。' : lesson.reason;
+    ? '中央の土を残し 周りを輪の形にくぼませる 半乾きで突起に穴を1つ開け 煙の通り道を作ろう' : lesson.reason;
   $('guide-input').textContent = source.tier === 'easy' ? lesson.easyInput : lesson.input;
   $('guide-reference').href = `${THROW_DEMO}&t=${lesson.demo}s`;
   $('guide-hole-reference').hidden = step !== 'cut' || phunnel;
@@ -1244,11 +1244,11 @@ function finishStage(stage) {
   }
 }
 const FINISH_TEXT = {
-  dry: ['半乾きの器', '脚の内側を削り、煙の通り道を整える'],
-  punch: ['通気穴を抜く', '筒の抜き型を刺して、底の土を抜く'],
-  punched: ['通気穴が5つ開いた', 'よく乾かし、素焼きして釉薬をかける'],
+  dry: ['半乾きの器', '脚の内側を削り 煙の通り道を整える'],
+  punch: ['通気穴を抜く', '筒の抜き型を刺して 底の土を抜く'],
+  punched: ['通気穴が5つ開いた', 'よく乾かし 素焼きして釉薬をかける'],
   kiln: ['本焼き', '乾燥・素焼き・施釉を終えた器を窯へ'],
-  reveal: ['窯出し', '窯の中で冷ますと、示温釉は朱から藍へ'],
+  reveal: ['窯出し', '窯の中で冷ますと 示温釉は朱から藍へ'],
 };
 function finishText(key) {
   const [caption, note] = FINISH_TEXT[key];
@@ -1262,7 +1262,7 @@ const holeCount = () => s.family === 'phunnel' ? 1 : 5;
 const punch = createPunch($('punch'), {
   onMiss(alreadyOpen) {
     if (!punching) return;
-    $('finish-note').textContent = alreadyOpen ? 'そこは開いているよ。残りの金の印をタップ' : '金の輪の真ん中をタップ';
+    $('finish-note').textContent = alreadyOpen ? 'そこは開いているよ 残りの金の印をタップ' : '金の輪の真ん中をタップ';
   },
   onPunch(count) {
     if (!punching) return;
@@ -1308,7 +1308,7 @@ function startFinishing() {
   $('finish-scene').hidden = $('finish-auto').hidden = punching;
   if (punching) {
     $('finish-caption').textContent = '半乾きで穴を抜く';
-    $('finish-note').textContent = phunnel ? '突起の中央にある印をタップ' : '金の印を5つタップ。順番は自由';
+    $('finish-note').textContent = phunnel ? '突起の中央にある印をタップ' : '金の印を5つタップ 順番は自由';
     say(phunnel ? 'drySpire' : 'dry', { force: true });
     punch.start(lastResult.shape, lastResult.family);
     if (pilot) {

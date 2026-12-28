@@ -25,7 +25,7 @@ export function recruitmentStatus(state, person, catalog, { allowUnheard = false
   if (!state.met?.[person.id]) return { ok: false, reason: "まだ知り合っていない" };
   if (!allowUnheard && !state.flags?.[`_trpg_topic_${person.id}`]
     && !(person.id === "kuraudo" && state.flags?._kuraudo_trpg_introduced)) return { ok: false, reason: "会って部活の話を聞こう" };
-  return { ok: true, reason: "会った時に、部活へ誘える" };
+  return { ok: true, reason: "会った時に 部活へ誘える" };
 }
 
 export function joinTrpgClub(state, catalog, id) {
@@ -49,25 +49,25 @@ export function participantStatus(state, person) {
   if (shift) return { ok: false, reason: override?.reason || person.workLabel || "シフト中" };
   const invite = state.pendingInvite;
   if (invite?.sender === person.id && (invite.day ?? state.day) === state.day) return { ok: false, reason: "別の約束がある" };
-  return { ok: true, reason: "今夜、参加できる" };
+  return { ok: true, reason: "今夜 参加できる" };
 }
 
 export function tableStatus(state, catalog, { nightBusy = false } = {}) {
   if (!state || state.chapter < (catalog.unlockChapter || 2)) return { ok: false, reason: "第2章から遊べる" };
   if (state.phase !== "daily") return { ok: false, reason: "街で過ごせる日に遊ぼう" };
-  if (!state.trpg?.club?.founded) return { ok: false, reason: "まずは、この店で部活を作ろう" };
+  if (!state.trpg?.club?.founded) return { ok: false, reason: "まずは この店で部活を作ろう" };
   if (state.slot !== 1) return { ok: false, reason: "卓を囲むのは夜の1枠" };
   if (nightBusy || state.pendingInvite && (state.pendingInvite.day ?? state.day) === state.day && state.pendingInvite.slot === 1) {
-    return { ok: false, reason: nightBusy ? "今夜は本編のため、卓は別の夜に" : "今夜は先約あり。卓は別の夜に" };
+    return { ok: false, reason: nightBusy ? "今夜は本編のため 卓は別の夜に" : "今夜は先約あり 卓は別の夜に" };
   }
   // #1045 B03: 卓は開けるが、仲間か本が欠けていると遊べない。今の不足と次の目標を一行で示す。
   const hasCompanion = (catalog?.participants || []).some(p => participantStatus(state, p).ok)
     || (catalog?.scenarios || []).some(b => b.zeroMemberCast && (state.trpg.owned?.includes(b.id) || state.trpg.stock?.includes(b.id)));
   // 遊び終えた本も、もう一度遊べる（TMX14）。
   const hasBook = (catalog?.scenarios || []).some(b => state.trpg.owned?.includes(b.id) || state.trpg.stock?.includes(b.id));
-  if (!hasCompanion && !hasBook) return { ok: true, reason: "今は招集できる仲間／遊べる本がない。知り合いとの交流を深めよう" };
-  if (!hasCompanion) return { ok: true, reason: "今夜来られる部員がいない。知り合いとの交流を深めよう" };
-  if (!hasBook) return { ok: true, reason: "今は遊べる本がない。部員が増えると入荷する" };
+  if (!hasCompanion && !hasBook) return { ok: true, reason: "今は招集できる仲間／遊べる本がない 知り合いとの交流を深めよう" };
+  if (!hasCompanion) return { ok: true, reason: "今夜来られる部員がいない 知り合いとの交流を深めよう" };
+  if (!hasBook) return { ok: true, reason: "今は遊べる本がない 部員が増えると入荷する" };
   return { ok: true, reason: "今夜の卓を囲もう" };
 }
 
@@ -188,9 +188,9 @@ export function materializeTrpgCast(scenario, assignments) {
       return [updated];
     });
   }
-  table.presentation.prepareIdle = "準備を選ぼう。仲間がいれば、スキルも頼める";
-  table.presentation.endingIdle = "この晩の話は、ここまで。本棚で遊んだ記録を見返せます";
-  table.presentation.exitText = "中断した物語は、また遊べます。今夜の行動は使いません。";
+  table.presentation.prepareIdle = "準備を選ぼう 仲間がいれば スキルも頼める";
+  table.presentation.endingIdle = "この晩の話は ここまで 本棚で遊んだ記録を見返せます";
+  table.presentation.exitText = "中断した物語は また遊べます 今夜の行動は使いません";
   return table;
 }
 
@@ -319,6 +319,6 @@ export function keepTrpgBookmark(state, scenario, ticket, mark) {
 export function trpgBookmarkFor(state, scenario, assignments) {
   const mark = state?.trpg?.bookmark;
   if (!mark || mark.id !== scenario.id || mark.version !== scenario.version) return { mark: null };
-  if (JSON.stringify(mark.assignments) !== JSON.stringify(assignments)) return { mark, ok: false, reason: "今夜は顔ぶれが違うので、最初から" };
+  if (JSON.stringify(mark.assignments) !== JSON.stringify(assignments)) return { mark, ok: false, reason: "今夜は顔ぶれが違うので 最初から" };
   return { mark, ok: true };
 }

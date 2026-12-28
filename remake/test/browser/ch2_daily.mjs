@@ -98,7 +98,7 @@ async function act(page,id,{touch=false, confirmReducedExp=false}={}) {
     assert(await page.locator(t('visit-exp-cancel')).isVisible());
     const notice = await page.locator('#modal').innerText();
     assert.match(notice, /注意\s*基本EXP\s*−20%/);
-    assert.match(notice, /直近4日で4回目の訪問です。\s*今回の基本経験値は通常の80%。/);
+    assert.match(notice, /直近4日で4回目の訪問です\s*今回の基本経験値は通常の80%/);
     assert.doesNotMatch(notice, /明日|日後|待てば|100%に戻/);
     const pending = await value(page);
     assert.equal(pending.money, before.money);
@@ -415,7 +415,7 @@ await sourceStageSuite('ch2-daily',async check=>{
     await page.evaluate(() => { __remake.state.flags._kumicho_sento_introduced = true; });
     await page.locator(t('ch2-morning-city')).waitFor();
     assert.equal(await page.locator(t('ch2-morning-repeat')).count(), 0);
-    assert.match(await page.locator('.modal-body').innerText(), /所持金.*駅での移動は時間消費なし。\s*帰りの切符代も200円必要。/);
+    assert.match(await page.locator('.modal-body').innerText(), /所持金.*駅での移動は時間消費なし\s*帰りの切符代も200円必要/);
     await capture(page, 'morning-city-choice.png');
     assert.equal((await value(page)).flags._ch2_region, 'home');
     await page.locator(t('ch2-morning-city')).click();

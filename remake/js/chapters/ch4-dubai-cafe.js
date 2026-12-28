@@ -30,8 +30,8 @@ export const SMOKED_IN_SCENE = Object.freeze(["ch4_stranger_second", "ch4_alley_
 
 // おまかせで頼んだ時に、味わいの前に置く一行（店ごと）。
 export const OMAKASE_LINE = Object.freeze({
-  center_cafe: "おまかせで頼むと、店員は少しこちらの顔を見てから、奥へ下がった。",
-  alley_cafe: "おまかせで頼むと、店員は棚の缶をいくつか見比べてから、一つを下ろした。",
+  center_cafe: "おまかせで頼むと 店員は少しこちらの顔を見てから 奥へ下がった",
+  alley_cafe: "おまかせで頼むと 店員は棚の缶をいくつか見比べてから 一つを下ろした",
 });
 
 export const tasteSceneId = (id, again = false) => `ch4_dubai_taste_${id}${again ? "_again" : ""}`;

@@ -397,7 +397,7 @@
         {
           "speaker": "ageha",
           "face": "smile",
-          "text": "そ それでいいと思う"
+          "text": "そう それでいいと思う"
         },
         {
           "speaker": "ageha",
@@ -823,7 +823,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "俺が まだ話を聞きたそうにしてるから とか"
+          "text": "俺が まだ話を聞きたそうにしてるからとか"
         },
         {
           "speaker": "ageha",
@@ -1333,7 +1333,7 @@
         "reply_listen": [
           {
             "speaker": "kuraudo",
-            "text": "……サビ以外も って これ 一曲目の出だしがいい",
+            "text": "……「サビ以外も」って これ 一曲目の出だしがいい",
             "face": "normal"
           }
         ]

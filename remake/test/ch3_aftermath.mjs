@@ -41,7 +41,7 @@ assert(!tsumugiResult.metadata?.add_affinity && !tsumugiResult.lines.some(line =
     .find(dialogue => dialogue.dialogue_id === "ch1_naru_after_return");
   const gate = visit.lines[1];
   assert.deepEqual([gate.condition_type, gate.flag, gate.next_true, gate.next_false], ["flag", "_ch3_naru_reply_meal", "meal", "cup"]);
-  assert.deepEqual(visit.branches.meal.map(line => line.text), ["おう 腹 減ってるか", "うん 今日は飯から だろ？",
+  assert.deepEqual(visit.branches.meal.map(line => line.text), ["おう 腹 減ってるか", "うん 今日は飯からだろ？",
     "焼き目のついたサンドが二つ 俺がひと口かじると なるも自分の分をかじった", "……バナナ ずいぶん熟れてる うまいな これ",
     "だろ いいとこまで待ったんだよ"]);
   assert.equal(visit.branches.cup[0].text, "おう 約束の一台か");
@@ -406,7 +406,7 @@ console.log("PASS: Chapter 3 aftermath offers Ayatori's ♥5 finale until the cl
     assert(!lines.some(line => line.type || line.affinity), `${id}: no affinity, stats, memory or flag rows`);
     assert(lines.some(line => line.speaker === "mashiro") && lines.some(line => line.speaker === "mukai_master"), id);
     assert(!lines.some(line => /大会|優勝|本番|シガーマン|猫|写真|経費/.test(line.text || "")), `${id}: no tournament timing, no cigarman or cat-latte punchline`);
-    assert(!lines.some(line => line.speaker && /。$/.test(line.text || "")), `${id}: spoken lines end without 。`);
+    assert(!lines.some(line => /[。、]/.test(line.text || "")), `${id}: no 句読点`);
   }
   const open = value => availableAftermathDetours(value).map(scene => scene.id).filter(id => id.startsWith("ch3_mashiro_mukai_"));
   const save = winningSave();
@@ -466,7 +466,7 @@ console.log("PASS: Chapter 3 aftermath offers Steve's ♥5 finale with the same 
   assert(lines.every(line => (!line.type || line.type === "sfx") && !line.affinity), "no affinity, stats, memory or flag rows");
   assert(lines.some(line => line.speaker === "yoru") && lines.some(line => line.speaker === "mukai_master"));
   assert(!lines.some(line => /大会|優勝|PITCH|SYNC|フェーダー|▶|小節/.test(line.text || "")), "no tournament timing, no DJ how-to");
-  assert(!lines.some(line => line.speaker && /。$/.test(line.text || "")), "spoken lines end without 。");
+  assert(!lines.some(line => /[。、]/.test(line.text || "")), "no 句読点");
   const open = value => availableAftermathDetours(value).some(scene => scene.id === playlist.id);
   const save = winningSave();
   save.met = { yoru: true };
@@ -566,7 +566,7 @@ console.log("PASS: Chapter 3 aftermath offers Volk's LIME (after the fourth visi
     assert(!lines.some(line => line.type === "apply" || line.type === "set_flag" || line.affinity), `${id}: no affinity or flag change`);
     assert(!lines.some(line => /タイマー|ジャム|ピザ|大会|優勝/.test(line.text || "")), `${id}: no timer/jam/pizza joke, no tournament timing`);
     assert(lines.some(line => line.speaker === "volk") && lines.some(line => line.speaker === "steve"), id);
-    assert(!lines.some(line => line.speaker && /。$/.test(line.text || "")), `${id}: spoken lines end without 。`);
+    assert(!lines.some(line => /[。、]/.test(line.text || "")), `${id}: no 句読点`);
   }
   const open = value => availableAftermathDetours(value).map(scene => scene.id).filter(id => id.startsWith("ch3_rival_volk_steve"));
   const save = winningSave();

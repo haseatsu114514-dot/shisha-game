@@ -114,7 +114,7 @@ function order({ impression, parts }, request, button) {
     style: { "--tint": ingredients[id].color, "--amount": percent + "%" },
   }, [ingredients[id].name, el("b", percent + "%")])));
   $("#request").textContent = request;
-  const text = parts.map(([id, percent]) => ingredients[id].name + " " + percent + "%").join("、");
+  const text = parts.map(([id, percent]) => ingredients[id].name + " " + percent + "%").join("・");
   const memo = `配合の目安　${text}\n${request}`;
   $("#manual").hidden = true;
   $("#status").textContent = "";
@@ -123,11 +123,11 @@ function order({ impression, parts }, request, button) {
     try {
       await navigator.clipboard.writeText(memo);
       if (copy.onclick !== copyOrder) return;
-      $("#status").textContent = "注文メモをコピーしました。";
+      $("#status").textContent = "注文メモをコピーしました";
       $("#manual").hidden = true;
     } catch {
       if (copy.onclick !== copyOrder) return;
-      $("#status").textContent = "下の文章を選択してコピーしてください。";
+      $("#status").textContent = "下の文章を選択してコピーしてください";
       $("#manual").value = memo;
       $("#manual").hidden = false;
       $("#manual").focus();

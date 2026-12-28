@@ -168,14 +168,16 @@ try {
       console.log(`PASS: ${variant} / ${choice}, captions, canon portraits, single navigation`);
     }
   }
-  // 初回はカウント後も選べる。再挑戦以降の20秒期限は維持する。
+  // 初回は期限ぎりぎりの再挑戦を受け付け、選択後に時間切れにしない。
   await mount(0, { context: { lossOrdinal: 1 } });
-  await page.clock.runFor(22000);
-  assert.equal(await page.locator(".go-count").textContent(), "∞");
+  await page.clock.runFor(19900);
+  assert.equal(await page.locator(".go-count").textContent(), "1");
   assert.equal(await page.locator(".gameover").getAttribute("data-phase"), "speaking");
   assert(await page.locator('[data-test="retry"]').isEnabled());
   await page.locator('[data-test="retry"]').click();
   assert.equal(await page.locator(".gameover").getAttribute("data-phase"), "reaction");
+  await page.clock.runFor(8000);
+  assert.deepEqual(await page.evaluate(() => window.__decisions), ["retry"]);
   await mount(0, { context: { lossOrdinal: 2 } });
   await page.evaluate(() => {
     for (let i = 0; i < 10; i++) document.querySelector('[data-test="continue-caption"]').click();

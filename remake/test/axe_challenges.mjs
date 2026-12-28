@@ -70,7 +70,7 @@ test("companion lines stay in voice, fit one bubble and react to streaks and the
     if (id === "adam") continue; // アダムは対戦専用で、反応は axe_versus.json に置く。
     const all = [...Object.entries(c).filter(([k]) => !["name", "portraitKey", "titleSuffix", "faces", "focus", "summary"].includes(k)).flatMap(([, v]) => v),
       ...Object.values(c.summary)];
-    for (const text of all) { assert.equal(typeof text, "string"); assert(text.length <= 32, text); assert(!text.endsWith("。"), text); }
+    for (const text of all) { assert.equal(typeof text, "string"); assert(text.length <= 32, text); assert(!/[。、]/.test(text), text); }
     if (id === "shark") Object.values(c.summary).forEach(text => assert.match(text, /お主/));
     const bull = shot();
     assert(c.streak.includes(reaction(id, "result", [bull, bull], null, { heat: 2 }).text));
@@ -80,7 +80,7 @@ test("companion lines stay in voice, fit one bubble and react to streaks and the
   // 練習相手の一言も、新しい操作に合わせて狙い方を案内する。
   for (const id of ["hiyori", "shark"]) {
     const c = COMPANIONS[id], words = [...c.before, ...c.drop];
-    for (const text of words) assert.doesNotMatch(text, /横、縦|縦、回転|緑の帯|帯に合わせ|止めて|止める/, text);
+    for (const text of words) assert.doesNotMatch(text, /横 縦|縦 回転|緑の帯|帯に合わせ|止めて|止める/, text);
     assert(c.drop.includes(reaction(id, "result", [{ outcome: "drop", score: 0 }], null).text));
     assert(c.bonus.includes(reaction(id, "result", [{ outcome: "drop", score: 0 }], null, { bonus: true }).text), "the bonus line still wins");
   }

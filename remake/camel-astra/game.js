@@ -300,33 +300,33 @@ export function mountRace(host, options = {}) {
   function advice() {
     const lastTurn = s.splits[2];
     if (!s.whipTime && !s.perfect && !s.good && !s.badCalls) {
-      return "まずは声を届けよう。白い輪が背中の輪に重なったら、左を一度だ。";
+      return "まずは声を届けよう 白い輪が背中の輪に重なったら 左を一度だ";
     }
     if (s.rank <= 3 && run.stats.spam > (run.cup === "standard" ? 1 : 0)) {
-      return "声が続くと迷うんだ。輪が合うたびに一度だけ呼んでくれ。";
+      return "声が続くと迷うんだ 輪が合うたびに一度だけ呼んでくれ";
     }
     if (s.rank <= 3 && run.parts.stamina < 25) {
-      if (s.stamina > PLAYER.warning) return "まだ走れるぞ。直線でムチを使って、残り30〜40でゴールだ。";
-      if (s.stamina < PLAYER.tired) return "少し飛ばしたな。スタミナを30〜40残してゴールだ。";
+      if (s.stamina > PLAYER.warning) return "まだ走れるぞ 直線でムチを使って 残り30〜40でゴールだ";
+      if (s.stamina < PLAYER.tired) return "少し飛ばしたな スタミナを30〜40残してゴールだ";
     }
     if (s.won) {
-      if (s.counters >= 2 && !s.duelLosses) return "相手が動くたびに、こっちも一歩。……悪くない。";
-      if (lastTurn.rank > 1) return "最後の直線で" + (lastTurn.rank - 1) + "頭抜いたな。……悪くない。";
-      if (!s.miss && !s.badCalls) return "呼ぶたびに耳が動いてたぞ。……悪くない。";
-      if (s.margin < 1) return "鼻先ひとつでも勝ちは勝ちだ。水をやってこい。";
-      if (s.duelWins) return "並ばれても慌てなかったな。……悪くない。";
-      return "お前の声を覚えたようだな。帰りも呼んでみろ。";
+      if (s.counters >= 2 && !s.duelLosses) return "相手が動くたびに こっちも一歩 ……悪くない";
+      if (lastTurn.rank > 1) return "最後の直線で" + (lastTurn.rank - 1) + "頭抜いたな ……悪くない";
+      if (!s.miss && !s.badCalls) return "呼ぶたびに耳が動いてたぞ ……悪くない";
+      if (s.margin < 1) return "鼻先ひとつでも勝ちは勝ちだ 水をやってこい";
+      if (s.duelWins) return "並ばれても慌てなかったな ……悪くない";
+      return "お前の声を覚えたようだな 帰りも呼んでみろ";
     }
-    if (s.spam) return "そう何度も呼ぶな。輪が重なる時に、一度だ。";
-    if (s.earlyMiss > s.miss / 2) return "声が早い。白い輪が背中の輪に重なるまで待て。";
-    if (s.miss > s.good + s.perfect) return "まずはムチを置け。輪が重なるたびに呼んでやれ。";
-    if (s.emptyWhip > 1) return "息が切れたらムチを離せ。その方が早く息が戻る。";
-    if (lastTurn.stamina < 20) return "直線の手前でもう息が荒い。次はスタミナを残せ。";
-    if (!s.spurtWhip) return "直線まで脚を残せたな。そこでムチを長押しだ。";
-    if (s.duelLosses && !s.counters) return "相手が出たら、金色のムチを押し直せ。息がもつ。";
-    if (s.duelLosses) return "並んだらムチを押したまま、輪に合わせて呼べ。";
-    if (Math.abs(s.margin) < 1) return "あと一歩だ。次も最後まで声を届けてやれ。";
-    return "声がぴたりと合うと、あいつはもうひと伸びするぞ。";
+    if (s.spam) return "そう何度も呼ぶな 輪が重なる時に 一度だ";
+    if (s.earlyMiss > s.miss / 2) return "声が早い 白い輪が背中の輪に重なるまで待て";
+    if (s.miss > s.good + s.perfect) return "まずはムチを置け 輪が重なるたびに呼んでやれ";
+    if (s.emptyWhip > 1) return "息が切れたらムチを離せ その方が早く息が戻る";
+    if (lastTurn.stamina < 20) return "直線の手前でもう息が荒い 次はスタミナを残せ";
+    if (!s.spurtWhip) return "直線まで脚を残せたな そこでムチを長押しだ";
+    if (s.duelLosses && !s.counters) return "相手が出たら 金色のムチを押し直せ 息がもつ";
+    if (s.duelLosses) return "並んだらムチを押したまま 輪に合わせて呼べ";
+    if (Math.abs(s.margin) < 1) return "あと一歩だ 次も最後まで声を届けてやれ";
+    return "声がぴたりと合うと あいつはもうひと伸びするぞ";
   }
 
   function showReview() {
@@ -428,10 +428,10 @@ export function mountRace(host, options = {}) {
     if (!decided) return;
     const winner = s.photo.lanes.find((r) => r.id === s.order[0]);
     set($(".winner strong"), winner.name);
-    const cheer = stable.firstWin ? "初勝利！ やったな、ハビーバ！"
-      : s.splits[2]?.rank > 1 ? "大逆転！ 信じてたぞ、相棒！"
-      : Math.abs(s.margin) < 1 ? "逃げ切った！ いいぞ、相棒！"
-      : "やったな、ハビーバ！";
+    const cheer = stable.firstWin ? "初勝利！ やったな ハビーバ！"
+      : s.splits[2]?.rank > 1 ? "大逆転！ 信じてたぞ 相棒！"
+      : Math.abs(s.margin) < 1 ? "逃げ切った！ いいぞ 相棒！"
+      : "やったな ハビーバ！";
     set($(".outcome"), s.won ? cheer : "ハビーバ（あなた）は" + s.rank + "着");
     set($(".difference"), marginText());
     audio.play(s.won ? "victory" : "result");
@@ -463,14 +463,14 @@ export function mountRace(host, options = {}) {
   function duelCall(won) {
     const rival = s.rivals.find((r) => r.id === s.lastDuelId);
     if (won) {
-      if (s.duelWins >= 2 && !s.duelLosses) return rival.name + "を抑え、" + s.duelWins + "連勝！";
+      if (s.duelWins >= 2 && !s.duelLosses) return rival.name + "を抑え " + s.duelWins + "連勝！";
       if (rival.id === "kamal") return "カマルを振り切った！";
       if (rival.id === "reef") return "リーフに競り勝った！";
       return "粘るサブールに競り勝った！";
     }
-    if (rival.id === "kamal") return "カマル、一歩先へ！";
+    if (rival.id === "kamal") return "カマル 一歩先へ！";
     if (rival.id === "reef") return "リーフが前に出た！";
-    return "サブール、譲らない！";
+    return "サブール 譲らない！";
   }
 
   function feedback() {
@@ -633,9 +633,9 @@ export function mountRace(host, options = {}) {
       else if (stretch) {
         // 読んでいる間に先頭が入れ替わっても、順位表示と食い違わない実況にする。
         if (Math.abs(gap) < PHOTO.threshold) {
-          line = s.rank <= 2 ? "ハビーバと" + leader.name + "、大接戦！" : "先頭争いは大混戦！";
-        } else if (gap < -10) line = "ハビーバ、もうひと伸び！";
-        else line = gap > 10 ? "ハビーバ、最後まで駆け抜けろ！" : "ハビーバ、ここが勝負だ！";
+          line = s.rank <= 2 ? "ハビーバと" + leader.name + " 大接戦！" : "先頭争いは大混戦！";
+        } else if (gap < -10) line = "ハビーバ もうひと伸び！";
+        else line = gap > 10 ? "ハビーバ 最後まで駆け抜けろ！" : "ハビーバ ここが勝負だ！";
         message = line;
         showUntil = remaining < HOME_STRETCH * 0.65 ? Infinity : s.t + 1.4;
       } else if (s.final) line = "ラストスパート！";

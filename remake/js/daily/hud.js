@@ -201,7 +201,7 @@ function announceGrowth(type, info = {}) {
     const explain = () => {
       if (state !== owner || owner.flags._hidane_stock_notice) return;
       owner.flags._hidane_stock_notice = true;
-      gainCard({ kind: "info", badge: "火", top: "HIDANE", main: "火種を手に入れた", sub: "観音堂で振り返ると、心得の盤に灯せる（時間は使わない）" });
+      gainCard({ kind: "info", badge: "火", top: "HIDANE", main: "火種を手に入れた", sub: "観音堂で振り返ると 心得の盤に灯せる（時間は使わない）" });
     };
     // 縦スロットの当選看板が上にある間は、最初の案内カードを待たせる。
     if (layers.fx.closest('#stage[data-portrait-scene="reel"]') && layers.fx.querySelector(".reel-cutin.bonus")) {
@@ -230,7 +230,7 @@ function updateGrowth() {
   left.textContent = g.max ? "MAX" : "";
   left.hidden = !left.textContent;
   dom.exp.dataset.milestone = g.nextMilestone && !g.max ? "true" : "false";
-  const leftText = g.max ? `Lv.${g.level} MAX` : `次のレベルまで EXP ${g.left}${g.nextMilestone ? "（次は節目。火種のご褒美がある）" : ""}`;
+  const leftText = g.max ? `Lv.${g.level} MAX` : `次のレベルまで EXP ${g.left}${g.nextMilestone ? "（次は節目 火種のご褒美がある）" : ""}`;
   dom.exp.title = leftText;
   dom.exp.setAttribute("aria-label", dom.exp.title);
 }
@@ -311,7 +311,7 @@ export function updateHud() {
   // ゲージは実残量。発病日の制作コンディションは従来どおり別に保持する。
   const health = conditionForRatio(staminaRatio({ forCondition: true })).health;
   dom.stamina.dataset.health = health;
-  dom.stamina.title = `体力：${condition.label}。${condition.hint}。バーの長さは最大体力に対する残量、色は基礎体力に対する残量で決まる。`;
+  dom.stamina.title = `体力：${condition.label} ${condition.hint} バーの長さは最大体力に対する残量 色は基礎体力に対する残量で決まる`;
   dom.stamina.querySelector(".hud-bar").setAttribute("aria-label", dom.stamina.title);
   dom.stamina.querySelector("b").style.width = `${Math.round(r * 100)}%`;
   scheduleRecovery();
@@ -363,8 +363,8 @@ export function setPhoneBadge(unread) {
 /** 朝の家の画面で、就寝前の残量から回復後までゲージを伸ばす。 */
 /** 朝の回復の一言。数字は出さず、眠った結果だけを言う（体力の量はゲージの伸びと色で見せる）。 */
 function sleepRecoveryNote(after, maximum) {
-  if (state.restDay?.illnessHealth) return "眠って、体力が少し戻った";
-  return after >= maximum ? "ぐっすり眠って、体力が全快した" : "ぐっすり眠って、体力が回復した";
+  if (state.restDay?.illnessHealth) return "眠って 体力が少し戻った";
+  return after >= maximum ? "ぐっすり眠って 体力が全快した" : "ぐっすり眠って 体力が回復した";
 }
 
 export async function presentSleepRecovery({ before, after }) {

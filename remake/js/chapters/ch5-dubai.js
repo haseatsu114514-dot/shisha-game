@@ -55,30 +55,30 @@ const spot = fields => Object.freeze({ region: DUBAI, kind: "ch5_dubai", ...fiel
 export const DUBAI_SPOTS = Object.freeze([
   spot({ id: "ch5_dubai_sheikh", charId: "sheikh", label: "シェイクの屋敷", area: "中庭と低い卓の部屋", x: 19, y: 39, theme: "rival", glyph: "邸",
     face: "sheikh", preview: RESIDENCE_BG, stamina: -10, stat: "insight", talks: chapterFiveTalkIds("ch5_dubai_sheikh"),
-    teacher: "sheikh", desc: "シェイクと話す。屋敷では、王族ではなく友人として。" }),
+    teacher: "sheikh", desc: "シェイクと話す 屋敷では 王族ではなく友人として" }),
   spot({ id: "ch5_dubai_taiyo", charId: "da_silva", label: "屋敷の中庭", peopleLabel: "会える人", area: "シェイクの屋敷の中庭", x: 34, y: 32, theme: "park", glyph: "陽",
     face: "da_silva", preview: RESIDENCE_BG, stamina: -10, stat: "charm", teacher: "da_silva",
     talks: chapterFiveTalkIds("ch5_dubai_taiyo"),
-    desc: "休暇で屋敷に遊びに来ている太陽。今日は審査じゃなく、ただのフェスタ。" }),
+    desc: "休暇で屋敷に遊びに来ている太陽 今日は審査じゃなく ただのフェスタ" }),
   spot({ ...DUBAI_MAP_PLACES.souq, id: "ch5_dubai_souq", area: "旧市街の市場", theme: "shop", glyph: "市",
     preview: "bg_dubai_souq_day", stamina: -10, stat: "insight", talks: ["ch5_dubai_souq", "ch5_dubai_souq_b", "ch5_dubai_souq_c"],
-    desc: "スパイスの匂いが立つ市場を歩く。" }),
+    desc: "スパイスの匂いが立つ市場を歩く" }),
   spot({ ...DUBAI_MAP_PLACES.center_cafe, id: LANTERN, place: "center_cafe", area: "街の中心", theme: "store", glyph: "茶",
     preview: "bg_dubai_cafe_day", cost: 3000, stamina: -10, stat: "sense", mapSummary: "昼から店番もできる",
-    desc: "現地の一台を味わう。3,000円（約70ディルハム）。「仕事」で昼から夜まで店番に入れる。" }),
+    desc: "現地の一台を味わう 3,000円（約70ディルハム） 「仕事」で昼から夜まで店番に入れる" }),
   spot({ ...DUBAI_MAP_PLACES.alley_cafe, id: "ch5_dubai_alley", area: "路地の奥", theme: "store", glyph: "茶",
     preview: "bg_dubai_alley_cafe_night", cost: 3000, stamina: -10, stat: "technique", talks: ["ch5_dubai_alley", "ch5_dubai_alley_b", "ch5_dubai_alley_c"],
     // 小会話を一通り読んだ後の、店員に一台を渡す通いの続き（chapters/visit-chains.js）が読める時に「！」
     hasNew: () => !!chainStageAt(state, "ch5_dubai_alley"),
-    desc: "前に旅装のシェイクと向かい合った、小さなカフェ。一台3,000円（約70ディルハム）。" }),
+    desc: "前に旅装のシェイクと向かい合った 小さなカフェ 一台3,000円（約70ディルハム）" }),
   spot({ ...DUBAI_CREEK_WALK, id: "ch5_dubai_creek", walk: true, label: "クリーク沿い", area: "水辺の遊歩道", theme: "park", glyph: "水",
-    preview: "bg_dubai_street_night", stamina: 20, desc: "水辺を歩いて、少し体を休める。" }),
+    preview: "bg_dubai_street_night", stamina: 20, desc: "水辺を歩いて 少し体を休める" }),
   spot({ ...DUBAI_MAP_PLACES.shop, id: "ch5_dubai_shop", kind: "shop", area: "街の中心", theme: "shop", glyph: "卸",
-    preview: "bg_fookah_dubai", desc: "現地の葉と、日本で出た葉がそろう（時間は使わない）。" }),
+    preview: "bg_fookah_dubai", desc: "現地の葉と 日本で出た葉がそろう（時間は使わない）" }),
   spot({ id: "ch5_dubai_guest", label: "客間", area: "シェイクの屋敷の二階", x: 8, y: 60, theme: "rest", glyph: "休", preview: RESIDENCE_BG,
-    stamina: 55, desc: "屋敷の客間で休む。体力が大きく戻る。" }),
+    stamina: 55, desc: "屋敷の客間で休む 体力が大きく戻る" }),
   spot({ id: "ch5_dubai_home", label: "東京へ帰る（飛行機）", area: "ドバイ国際空港", x: 88, y: 42, theme: "rest", glyph: "空", preview: "bg_dubai_airport_day",
-    desc: "迎えの車で空港へ。帰りの切符で東京に戻る・1行動。東京から橙須へは配送便で帰れる。" }),
+    desc: "迎えの車で空港へ 帰りの切符で東京に戻る・1行動 東京から橙須へは配送便で帰れる" }),
 ]);
 
 /** 東京の地図に出す「ドバイへ（飛行機）」。シェイクの手紙に同封された往復の切符で行く。 */
@@ -87,16 +87,16 @@ export const TO_DUBAI_SPOT = Object.freeze({
   // face は付けない: spot-people.js が face を「その場に居る人」として地図に出し、VS勝負の入口まで付く（#5666）。
   // シェイクは切符の送り主で、東京の移動ピンには居ない。到着先の屋敷の札（DUBAI_SPOTS）には face が付いている。
   preview: "bg_tokyo_station",
-  desc: `東京からシェイクの往復の切符で行く（運賃はかからない）・1行動。東京に戻ってから${DUBAI_LETTER_DAYS}日後に、次の切符入りの手紙が届く。屋敷の客間に泊まれて、好きな時に帰れる。`,
+  desc: `東京からシェイクの往復の切符で行く（運賃はかからない）・1行動 東京に戻ってから${DUBAI_LETTER_DAYS}日後に 次の切符入りの手紙が届く 屋敷の客間に泊まれて 好きな時に帰れる`,
 });
 
 /** 東京の地図に出す今の「ドバイへ」。手紙が届いていれば「！」、次の手紙を待つ間は理由を出して押せない。 */
 export function chapterFiveDubaiPin(value = state) {
   const status = dubaiTripStatus(value);
   if (!status.ok) {
-    return Object.freeze({ ...TO_DUBAI_SPOT, unavailable: `シェイクの次の手紙は、まだ届いていない（あと${status.daysLeft}日）`, unavailableTag: "手紙待ち" });
+    return Object.freeze({ ...TO_DUBAI_SPOT, unavailable: `シェイクの次の手紙は まだ届いていない（あと${status.daysLeft}日）`, unavailableTag: "手紙待ち" });
   }
-  return status.letter ? Object.freeze({ ...TO_DUBAI_SPOT, desc: `シェイクから手紙が届いている。${TO_DUBAI_SPOT.desc}`, hasNew: () => true }) : TO_DUBAI_SPOT;
+  return status.letter ? Object.freeze({ ...TO_DUBAI_SPOT, desc: `シェイクから手紙が届いている ${TO_DUBAI_SPOT.desc}`, hasNew: () => true }) : TO_DUBAI_SPOT;
 }
 
 export const inDubai = (value = state) => value?.flags?._ch2_region === DUBAI;
@@ -195,7 +195,7 @@ async function read(id, bg, owner, options) {
 }
 
 const unused = { used: false, exerted: false };
-const LOAD_FAILED = "会話を読み込めませんでした。代金と行動は減っていません。地図から選び直せます";
+const LOAD_FAILED = "会話を読み込めませんでした 代金と行動は減っていません 地図から選び直せます";
 
 /**
  * その行き先の本人が、この時間帯によその店へ居合わせに出ているか（#5578）。
@@ -382,7 +382,7 @@ async function readDubaiFinale(spot, who, staminaGuard, owner) {
 async function goToDubai(owner, holdSaveUntilActionEnds) {
   const status = dubaiTripStatus(state);
   if (!status.ok) {
-    toast(`シェイクの次の手紙は、まだ届いていない（あと${status.daysLeft}日）`);
+    toast(`シェイクの次の手紙は まだ届いていない（あと${status.daysLeft}日）`);
     return unused;
   }
   // 手紙が届いていれば先に読む（読むだけでは行動を使わない）。同封の往復の切符が手に入る。
@@ -397,7 +397,7 @@ async function goToDubai(owner, holdSaveUntilActionEnds) {
   }
   const go = await modal({
     title: "東京からドバイへ行く",
-    body: "シェイクがくれた往復の切符で行く（帰りの便は東京着）・1行動。<br>宿はシェイクの屋敷の客間。好きな時に帰れる。",
+    body: "シェイクがくれた往復の切符で行く（帰りの便は東京着）・1行動<br>宿はシェイクの屋敷の客間 好きな時に帰れる",
     options: [
       { label: "行く（シェイクの切符）", value: "go", test: "ch5-dubai-go", primary: true },
       { label: "やめておく", value: null, test: "ch5-dubai-cancel" },
@@ -497,7 +497,7 @@ async function meetFarisAtShop(owner) {
   if (!done || !advanceChapterFiveCamelMeet(owner)) return unused;
   owner.flags[CAMEL_AGAIN.flag] = true; // 店先で会い直したので、レース場で再会を繰り返さない
   save();
-  toast("レースは明日の朝。「昼の行動」で参加しよう", { kind: "good" });
+  toast("レースは明日の朝 「昼の行動」で参加しよう", { kind: "good" });
   return unused;
 }
 

@@ -130,7 +130,7 @@ assert.equal(entry(save(), pin("naru", { locked: true })), null);
 const closed = entry(save({ day: 10 }), pin("naru", { closed: true, status: "本日定休日", people: [] }));
 assert.deepEqual({ enabled: closed.enabled, reason: closed.reason, name: closed.name }, { enabled: false, reason: "本日定休日", name: "" });
 const distant = entry(save({ chapter: 2, day: 20, flags: { _ch2_taste_distant: true } }), pin("naru"));
-assert.deepEqual({ enabled: distant.enabled, reason: distant.reason }, { enabled: false, reason: "今の舌じゃ、勝負にならない" }, "味覚不調の間は挑めない");
+assert.deepEqual({ enabled: distant.enabled, reason: distant.reason }, { enabled: false, reason: "今の舌じゃ 勝負にならない" }, "味覚不調の間は挑めない");
 
 for (const routeVersion of [1, 3]) {
   const s = save({ chapter: 3, flags: { _ch2_taste_distant: true, _ch3_intro: { routeVersion } } });
@@ -212,7 +212,7 @@ for (const routeVersion of [1, 3]) {
     level, stats, nextOpponent, judge, lossCount, steamStage, shortFlavor, favoriteTaste } = await import("../js/versus/rules.js");
   const { GENRES } = await import("../js/core/flavor-genres.js");
   const { scenes, coach } = await import("../js/versus/script.js");
-  const hints = { naru: "歯みがき", ageha: "白いやつ", adam: "南の島", minto: "赤いのを、二つ" };
+  const hints = { naru: "歯みがき", ageha: "白いやつ", adam: "南の島", minto: "赤いのを 二つ" };
   for (const { id } of [...RIVALS, FINAL]) {
     const { brief, intro, win } = scenes[id];
     const lines = brief.map(index => intro[index]);

@@ -284,11 +284,11 @@ export function mountDebugPanel() {
     el("h4", { textContent: "第1章大会の審査方式（次の試合から）" }), versionRow,
     el("h4", { textContent: "シーシャ作りの操作" }), craftRow,
     el("h4", { textContent: "会話の立ち絵" }), portraitRow,
-    el("div", { className: "dbg-note", textContent: "通常の設定と共通。未導入の人物・衣装は現行、未導入の表情は同じ画風の通常絵。進行・セーブは変えない。" }),
+    el("div", { className: "dbg-note", textContent: "通常の設定と共通 未導入の人物・衣装は現行 未導入の表情は同じ画風の通常絵 進行・セーブは変えない" }),
     el("h4", { textContent: "ドット絵（第1章の試作・#4447）" }), dotRow,
-    el("div", { className: "dbg-note", textContent: "立ち絵は第1章の人物の通常絵だけ（表情は通常に寄せる）。背景は第1章の場所だけ。無い絵は現行のまま。進行・セーブは変えない。" }),
+    el("div", { className: "dbg-note", textContent: "立ち絵は第1章の人物の通常絵だけ（表情は通常に寄せる） 背景は第1章の場所だけ 無い絵は現行のまま 進行・セーブは変えない" }),
     el("h4", { textContent: "背景プレビュー" }), backgroundPreview.row,
-    el("div", { className: "dbg-note", textContent: "一覧には既存の時間帯・状態差分も含む。表示だけを重ね、進行とセーブは変えない。" }),
+    el("div", { className: "dbg-note", textContent: "一覧には既存の時間帯・状態差分も含む 表示だけを重ね 進行とセーブは変えない" }),
     el("h4", { textContent: "便利" }), tools,
     el("h4", { textContent: "ミニゲーム（セーブに記録しない）" }), miniGames,
     el("h4", { textContent: "日付・時間帯" }), warpRow,
@@ -296,8 +296,8 @@ export function mountDebugPanel() {
     el("h4", { textContent: "好感度・恋人" }), relationshipRow,
     el("h4", { textContent: "セーブの入出力" }), saveRow, message,
     el("h4", { textContent: "今の状態" }), status,
-    el("div", { className: "dbg-note", textContent: "会話の早送りは、会話の SKIP。経験値は寝ると精算される。" }),
-    el("div", { className: "dbg-note", textContent: "この道具を消す: URL に ?debug=0。リリース前には remake/js/dev/ を消す。" }),
+    el("div", { className: "dbg-note", textContent: "会話の早送りは 会話の SKIP 経験値は寝ると精算される" }),
+    el("div", { className: "dbg-note", textContent: "この道具を消す: URL に ?debug=0 リリース前には remake/js/dev/ を消す" }),
   );
   const open = show => { panel.hidden = !show; if (show) { backgroundPreview.refresh(); pressed(versionRow, craftVersionFrom(config)); syncPortraitStyle(); status.textContent = stateText(); if (state) syncRelationship(); } };
   toggle.addEventListener("click", () => open(panel.hidden));

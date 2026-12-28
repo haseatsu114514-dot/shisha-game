@@ -35,7 +35,7 @@ export async function showLowStamina() {
     if (!owner.flags._stamina_red_tutorial_done) {
       const read = await modal({
         title: "体力が赤になった",
-        body: "家で休むか眠ると、体力が回復します。<br>赤の間は制作のタイミングが厳しくなり、翌朝に風邪で寝込むこともあります。",
+        body: "家で休むか眠ると 体力が回復します<br>赤の間は制作のタイミングが厳しくなり 翌朝に風邪で寝込むこともあります",
         options: [{ label: "わかった", value: true, test: "stamina-tutorial-ok" }],
         signal,
       });

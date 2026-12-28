@@ -148,7 +148,7 @@ assert.equal(sumiTrialResult({ ...cup({ heat: 85, steam: 90, pull: 88 }), holes:
     for (const line of lines) {
       assert(!line.text.includes("\n"), `${id}: no manual line break`);
       assert([...line.text].length <= 48, `${id}: 48字以内 ${line.text}`);
-      if (line.speaker) assert(!line.text.endsWith("。"), `${id}: 台詞の末尾に「。」なし`);
+      assert(!/[。、]/.test(line.text), `${id}: 句読点なし`);
       assert(["", "hajime", "sumi"].includes(line.speaker), `${id}: speaker ${line.speaker}`);
     }
   }

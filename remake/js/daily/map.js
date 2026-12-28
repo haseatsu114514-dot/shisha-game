@@ -375,7 +375,7 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
       const active = () => revision === backdropRevision && state === owner && root.isConnected && !root.classList.contains("done");
       const failed = () => {
         if (!mapStatus) return;
-        message.textContent = "地図の背景を表示できません。";
+        message.textContent = "地図の背景を表示できません";
         retry.hidden = !url;
       };
       const watch = async (transfer) => {
@@ -512,7 +512,7 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
       // 操作の説明は最初の日だけ。以後は期限の一言や明日の天気がある時だけ出す。
       info.replaceChildren(...[
         firstFreeDay() ? el("div.mi-banner", { text: "今日はどうする？" }) : null,
-        firstFreeDay() ? el("p.mi-desc", [el("span", { text: "気になる場所をタップしよう。" }), el("br"), el("span", { text: "行動・所持金・体力に気をつけて。" })]) : null,
+        firstFreeDay() ? el("p.mi-desc", [el("span", { text: "気になる場所をタップしよう" }), el("br"), el("span", { text: "行動・所持金・体力に気をつけて" })]) : null,
         reminder ? el("p.mi-reminder", { text: reminder, dataset: { test: "map-reminder" } }) : null,
         forecastFoot(),
       ].filter(Boolean));
@@ -672,7 +672,7 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
                 root.dataset.stationArrived = item.id;
               });
               // 徒歩は電車の演出を使わない。体力の減りはHUDと一言で伝える。
-              if (walk) { await arrive(); toast(`歩いて${item.label}へ帰った。かなり疲れた`); }
+              if (walk) { await arrive(); toast(`歩いて${item.label}へ帰った かなり疲れた`); }
               else await trainRide(arrive, { from: trip.from, to: trip.to });
               if (!stationActive()) return;
             } finally { moving = false; }
@@ -689,12 +689,12 @@ function openMap({ dailyTip = "", allowBattle = false, notice = "", reminder = "
         info.replaceChildren(...[el("div.mi-banner", { text: walkHome ? "帰り道" : "乗車の確認" }),
           el("p.mi-desc", { text: `${region.label} → ${item.label} ／ 片道 ${yen(trip.fare)}` }),
           el("p", { text: `所持金 ${yen(state.money)}${fareNote}` }),
-          walkHome ? el("p.mi-desc", { text: "電車に乗れないので、歩いて帰れる。お金は使わず、かなり疲れる。時間は進まない。" }) : null,
+          walkHome ? el("p.mi-desc", { text: "電車に乗れないので 歩いて帰れる お金は使わず かなり疲れる 時間は進まない" }) : null,
           ticket, back()].filter(Boolean));
       };
       const openStationAfterFailure = () => {
         if (panel) { panel.actions = [{ label: "戻る", run: cancel }]; return; }
-        info.replaceChildren(el("p.mi-desc", { text: "移動できませんでした。運賃は使っていません。駅から選び直してください。" }),
+        info.replaceChildren(el("p.mi-desc", { text: "移動できませんでした 運賃は使っていません 駅から選び直してください" }),
           el("button.mi-go", { text: "戻る", onclick: cancel }));
       };
       const choices = cities.map(item => stationAction(`${item.label} ／ ${yen(STATION_FARE)}`, `station-destination-${item.id}`, () => choose(item)));

@@ -65,7 +65,7 @@ export async function runAfterParty() {
       if (state !== owner) return false;
       const retry = await modal({
         title: "打ち上げの会話を読み込めませんでした",
-        body: "地図に進んでも、次に自由行動を再開するときに打ち上げを読み直せます。",
+        body: "地図に進んでも 次に自由行動を再開するときに打ち上げを読み直せます",
         options: [{ label: "もう一度読み込む", value: true, primary: true, test: "party-retry" },
           { label: "地図に進む", value: false, test: "party-later" }],
       });
@@ -89,7 +89,7 @@ export async function runAfterParty() {
   if (choice.ask) {
     if (!await read("ch5_party_seat_ask")) return false;
     seat = choice.options.length ? await modal({
-      title: "誰の隣に座る？", body: "打ち上げの席。空いている席は、いくつかある。",
+      title: "誰の隣に座る？", body: "打ち上げの席 空いている席は いくつかある",
       options: [...choice.options.map(id => ({ label: `${SEAT_LABELS[id] || id}の隣`, value: id, test: `party-seat-${id}` })),
         { label: "スミさんの隣", value: "sumi", test: "party-seat-sumi" }],
     }) : "sumi";
@@ -127,7 +127,7 @@ export async function runAfterParty() {
   if (conflict) {
     state.flags[PARTY_CONFLICT_FLAG] = [...plan.participants];
     // 話し直しが済むまで、恋人からの朝のLIME・誘いは届かない（daily/romance.js の loverMessages）
-    toast("恋人たちからの連絡が、止まった。", { ms: 4200 });
+    toast("恋人たちからの連絡が 止まった", { ms: 4200 });
   }
   save();
   return true;

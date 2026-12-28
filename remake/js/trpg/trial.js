@@ -74,7 +74,7 @@ export function mountTrpgTrial(host, { preset = "ready", exitLabel = "", signal 
     host.replaceChildren(el("section.trpg-root.trpg-campaign.trpg-tryout-setup", { tabindex: "-1", dataset: { test: "trpg-tryout-setup" } }, [
       el("span.trpg-kicker", { text: "ボドゲカフェ / 試遊" }),
       el("h1", { text: "どこから試す？" }),
-      el("p.trpg-campaign-notice", { text: "本編と同じ物語で遊べます。試遊の記録は本編に引き継がれず、閉じると消えます。" }),
+      el("p.trpg-campaign-notice", { text: "本編と同じ物語で遊べます 試遊の記録は本編に引き継がれず 閉じると消えます" }),
       el("div.trpg-tryout-presets", TRPG_TRIAL_PRESETS.map(choose)),
       el("div.trpg-tryout-actions", [
         state ? el("button.trpg-button", { type: "button", text: "カフェへ戻る", dataset: { test: "trpg-tryout-shelf" }, onclick: () => shelf() }) : null,
@@ -100,6 +100,6 @@ export function mountTrpgTrial(host, { preset = "ready", exitLabel = "", signal 
     if (from) openFrom(from); else open(preset);
     await controller?.ready;
   })();
-  ready.catch(() => { if (!disposed) { host.replaceChildren(el("p.trpg-loading", { text: "試遊を準備できませんでした。読み込み直してください。" })); } });
+  ready.catch(() => { if (!disposed) { host.replaceChildren(el("p.trpg-loading", { text: "試遊を準備できませんでした 読み込み直してください" })); } });
   return { ready, finished, destroy, snapshot: () => state && structuredClone(state) };
 }

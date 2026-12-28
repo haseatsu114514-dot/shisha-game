@@ -314,7 +314,7 @@
       "dialogue_id": "ichidai_adam_draw",
       "lines": [
         { "speaker": "adam", "face": "normal", "text": "引き分けか 決着は次の煙で" },
-        { "speaker": "adam", "face": "smile", "text": "並び立つ か 悪くない" }
+        { "speaker": "adam", "face": "smile", "text": "並び立つか 悪くない" }
       ]
     }
   ]

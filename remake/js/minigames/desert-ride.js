@@ -306,45 +306,45 @@ const BOOST_MIN_PERCENT = BOOST.minGauge * 100;
 // 顔のアイコンと名前の吹き出しで出す。ヌールは普通の日本語で、はじめを「ハジメ」と呼ぶ（語録は混ぜない）。台詞の末尾に「。」を付けない。
 // 本番では通常の操作説明を出さない（低速でコース外に留まる時だけ復帰案内を出す）。従来方針（同「体勢崩した時とかブーストで立て直すとか文字が出るのは無くしたい。チュートリアルとかで文字で説明はいいけど」）。
 const TUTORIAL = {
-  move: "ハジメ、まずは「左へ」「右へ」で動いてみて",
-  rock: "先を見て、岩は早めによけてね",
-  fallRock: "大丈夫、次は早めによけてね",
-  bump: "砂の山の手前で「ジャンプ」、大きく跳べるよ",
+  move: "ハジメ まずは「左へ」「右へ」で動いてみて",
+  rock: "先を見て 岩は早めによけてね",
+  fallRock: "大丈夫 次は早めによけてね",
+  bump: "砂の山の手前で「ジャンプ」 大きく跳べるよ",
   brace: "輪が重なったら「LAND」を押して",
-  retryBump: "次の山で、もう一回跳んでみよう",
-  landPerfect: "完璧な着地、その調子",
+  retryBump: "次の山で もう一回跳んでみよう",
+  landPerfect: "完璧な着地 その調子",
   landGood: "もうちょっと遅く押すと完璧",
-  landPlain: "着地の直前に押すと、体勢が整うよ",
+  landPlain: "着地の直前に押すと 体勢が整うよ",
   trick: "空中で「左へ」か「右へ」を押し続けて",
-  trickLetGo: "早めに離して、着地を合わせてね",
+  trickLetGo: "早めに離して 着地を合わせてね",
   trickDone: "回転を決めると点もゲージも伸びるの",
-  trickFall: "もう少し早く離して、着地を合わせてね",
+  trickFall: "もう少し早く離して 着地を合わせてね",
   boost: "ゲージが目印まで溜まったら「BOOST」で加速",
   boostGo: "岩を砕くたびにブーストが短くなるよ",
-  recover: "岩の壁に当たったら、すぐ「BOOST」で立て直して",
+  recover: "岩の壁に当たったら すぐ「BOOST」で立て直して",
   recoverNow: "すぐ「BOOST」で立て直して",
-  recoverDone: "立て直したら、そのまま加速",
-  recoverLate: "当たった直後に押せば、立て直せるよ",
-  recoverSmash: "ゲージが少しあれば、ぶつかった直後に「BOOST」",
-  recoverDodge: "当たっちゃった時は、直後に「BOOST」",
-  curve: "矢印の向きに合わせて「左へ」を押して、切り込んで",
+  recoverDone: "立て直したら そのまま加速",
+  recoverLate: "当たった直後に押せば 立て直せるよ",
+  recoverSmash: "ゲージが少しあれば ぶつかった直後に「BOOST」",
+  recoverDodge: "当たっちゃった時は 直後に「BOOST」",
+  curve: "矢印の向きに合わせて「左へ」を押して 切り込んで",
   carveOn: "切り込むほど熱が高まるよ",
-  carveGauge: "内側に寄りすぎたら、少し離してまた押して",
-  carveLong: "熱が高まると、金の残像も出るの",
-  carveLate: "曲がる向きへ押し続けると、切り込めるよ",
+  carveGauge: "内側に寄りすぎたら 少し離してまた押して",
+  carveLong: "熱が高まると 金の残像も出るの",
+  carveLate: "曲がる向きへ押し続けると 切り込めるよ",
   carveMiss: "カーブでは曲がる向きへ押し続けてみて",
   flow: "砂が流れてる所に乗ってみて",
   flowGo: "砂が運んでくれるの",
-  flowMiss: "本番でも、流れる砂を見つけたら乗ってみて",
-  finish: "あとは、ゴールまで滑るだけ",
+  flowMiss: "本番でも 流れる砂を見つけたら乗ってみて",
+  finish: "あとは ゴールまで滑るだけ",
 };
 // キーの名前（Space／← →／↓）は出さず、どの端末でも画面のボタンの名前で言う（2026-11-27 オーナー「PC版のスペースとかの表示を全てのゲームから無くす。スマホゲーにするから」）。
 /** 練習でヌールが話す全部の台詞（検査で、吹き出しに収まるかを確かめる）。 */
 export const TUTORIAL_LINES = Object.freeze(Object.values(TUTORIAL));
 // 実際に成功した操作から、次の練習で試すことを一つ返す。
 function practiceTip({ bigJumps, perfect, good, tricks, spinFalls, boosts, recoveries, carves, flows }) {
-  if (!bigJumps) return "次は、砂の山の手前で「ジャンプ」を押してみて";
-  if (!perfect && !good) return "次は、着地の輪が重なった瞬間に「LAND」を押してみて";
+  if (!bigJumps) return "次は 砂の山の手前で「ジャンプ」を押してみて";
+  if (!perfect && !good) return "次は 着地の輪が重なった瞬間に「LAND」を押してみて";
   if (!tricks) return spinFalls ? TUTORIAL.trickFall : TUTORIAL.trick;
   if (boosts === recoveries) return TUTORIAL.boost;
   if (!carves) return TUTORIAL.carveMiss;
@@ -375,17 +375,17 @@ const howtoArt = id => `ui/desert_ride_howto/how_${id}.webp`;
 const HOWTO_TOPICS = Object.freeze(["左右", "岩", "大ジャンプ", "回転", "回転", "着地", "ブースト", "立て直し", "カーブ", "砂流れ", "S評価"]);
 // 文章の説明（「くわしく」で出す）。キーの名前は出さず、画面のボタンの名前で言う
 const HOWTO = [
-    "「左へ」「右へ」で左右。砂の上なので、少し遅れてついてくる",
-    "岩は「左へ」「右へ」でよけるか、平らな所で「ジャンプ」して跳び越える（大きい岩は跳んだ高い所で越える）",
-    "起伏の手前で「ジャンプ」で大ジャンプ。空中ではボタンが「LAND」に変わり、輪が重なった時に押すと着地が決まる（加速・ブースト回復）",
-    "空中で「左へ」か「右へ」を押し続けると、360°、720°…と回り続ける。回転を決めると点とブーストゲージが伸びる",
-    "大ジャンプで回り始めたら横には動かせない。離すと次の半回転まで回る",
-    "回りかけで着地すると転ぶ。早めに離し、半回転（180°）ごとの区切りに着地を合わせる。岩はぎりぎりをかすめるほど、点もブーストも大きい",
-    `ゲージが目印（${BOOST_MIN_PERCENT}%）まで溜まったら「BOOST」。一気に加速し、ブースト中は岩にぶつかっても大丈夫。ただし岩はよけよう（砕くたびに短くなり、深い砂で切れる）`,
-    "岩に当たった直後は、ゲージが少しでもあれば「BOOST」で立て直せる",
-    "カーブでは外へ流される。曲がる向きへ切り込むほど熱が高まり、金の残像と砂しぶきが出る。刻むたびにブーストが溜まる",
-    "砂が流れている明るい帯に乗ると、ゲージを使わずに速くなる（ブーストより遅く、岩は砕けない）",
-    "ライバル戦のS評価は、Sラインの得点に加えてライバルに勝つ必要がある",
+    "「左へ」「右へ」で左右 砂の上なので 少し遅れてついてくる",
+    "岩は「左へ」「右へ」でよけるか 平らな所で「ジャンプ」して跳び越える（大きい岩は跳んだ高い所で越える）",
+    "起伏の手前で「ジャンプ」で大ジャンプ 空中ではボタンが「LAND」に変わり 輪が重なった時に押すと着地が決まる（加速・ブースト回復）",
+    "空中で「左へ」か「右へ」を押し続けると 360° 720°…と回り続ける 回転を決めると点とブーストゲージが伸びる",
+    "大ジャンプで回り始めたら横には動かせない 離すと次の半回転まで回る",
+    "回りかけで着地すると転ぶ 早めに離し 半回転（180°）ごとの区切りに着地を合わせる 岩はぎりぎりをかすめるほど 点もブーストも大きい",
+    `ゲージが目印（${BOOST_MIN_PERCENT}%）まで溜まったら「BOOST」 一気に加速し ブースト中は岩にぶつかっても大丈夫 ただし岩はよけよう（砕くたびに短くなり 深い砂で切れる）`,
+    "岩に当たった直後は ゲージが少しでもあれば「BOOST」で立て直せる",
+    "カーブでは外へ流される 曲がる向きへ切り込むほど熱が高まり 金の残像と砂しぶきが出る 刻むたびにブーストが溜まる",
+    "砂が流れている明るい帯に乗ると ゲージを使わずに速くなる（ブーストより遅く 岩は砕けない）",
+    "ライバル戦のS評価は Sラインの得点に加えてライバルに勝つ必要がある",
   ];
 
 /**
@@ -492,11 +492,11 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       id: "desert", speaker: "noor", name: guide || "ヌール", face: guideFace.src, auto: false,
       isPortrait: portraitNow, remember: false,
       steps: [
-        { target: ".dr-steer-pair", text: "左右で岩をよけてね。曲がるときはカーブの内側へ" },
+        { target: ".dr-steer-pair", text: "左右で岩をよけてね 曲がるときはカーブの内側へ" },
         { target: ".dr-jump", text: "砂の山の手前で押すと大きく跳べるよ" },
-        { target: () => [jumpButton, landTag], text: "空中では着地のボタン。輪が重なったら押してね", onShow: () => updateHud(true) },
-        { target: ".dr-gauge", text: "きれいに着地すると、このゲージがたまるよ", onShow: () => updateHud() },
-        { target: ".dr-boost", text: "ゲージが目印を越えたら、これを押して一気に加速！" },
+        { target: () => [jumpButton, landTag], text: "空中では着地のボタン 輪が重なったら押してね", onShow: () => updateHud(true) },
+        { target: ".dr-gauge", text: "きれいに着地すると このゲージがたまるよ", onShow: () => updateHud() },
+        { target: ".dr-boost", text: "ゲージが目印を越えたら これを押して一気に加速！" },
       ],
     });
 
@@ -699,7 +699,7 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       pauseDialog = openMinigamePause(root, { id: "desert",
         onResume: () => { last = performance.now(); delete root.dataset.paused; },
         onQuit: () => {
-          const message = mode === "practice" ? "練習をやめた。" : "途中でやめた。記録は残らない。";
+          const message = mode === "practice" ? "練習をやめた" : "途中でやめた 記録は残らない";
           delete root.dataset.paused;
           stopRun();
           showMenu(message);
@@ -1705,7 +1705,7 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
         const tip = practiceTip(game.stats);
         const message = tip
           ? el("p.dr-lead.dr-practice-tip", { text: guide ? `${guide}「${tip}」` : tip, dataset: { test: "desert-practice-tip" } })
-          : el("p.dr-lead", { text: guide ? `${guide}「もう一度練習してもいいし、本番へ進んでもいいよ」` : "もう一度練習するか、本番へ進もう。操作は「？」でも確認できる。" });
+          : el("p.dr-lead", { text: guide ? `${guide}「もう一度練習してもいいし 本番へ進んでもいいよ」` : "もう一度練習するか 本番へ進もう 操作は「？」でも確認できる" });
         panel.replaceChildren(el("div.dr-card.dr-menu", { dataset: { test: "desert-practiced", kind: "practiced" } }, [
           menuHero(),
           el("div.dr-menu-head", [
@@ -1741,12 +1741,12 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
     function nextGoal(result) {
       const next = [...RANKS].reverse().find(([, min]) => min > result.score);
       const tip = result.rank === "A" && !next && result.race && !result.race.won ? "S評価にはライバルに勝つ必要がある"
-        : result.tricks === 0 ? "空中で「左へ」か「右へ」を押し続けると回転。点がいちばん伸びる"
-        : result.perfect === 0 ? "着地は、輪がボタンに重なった時に押すと完璧"
+        : result.tricks === 0 ? "空中で「左へ」か「右へ」を押し続けると回転 点がいちばん伸びる"
+        : result.perfect === 0 ? "着地は 輪がボタンに重なった時に押すと完璧"
         : result.boosts === 0 ? "ゲージが目印まで溜まったら「BOOST」で超加速"
         : result.falls > 0 && !result.recoveries ? "岩に当たった直後に「BOOST」で立て直せる"
         : next && result.bestTrick < 720 ? "長く回るほど点が大きい（360° → 540° → 720°）"
-        : next && result.nearMiss < 3 ? "岩はぎりぎりでかすめるほど、点もブーストも大きい" : "";
+        : next && result.nearMiss < 3 ? "岩はぎりぎりでかすめるほど 点もブーストも大きい" : "";
       return { next: next ? { rank: next[0], points: next[1] - result.score } : null, tip };
     }
     function showResult({ result, newBest, note = null } = pendingResult) {

@@ -124,7 +124,7 @@ test('LIME reserves the reply deadline hint for the first ordinary chat with a c
   assert.ok(!original.flags._lime_opened);
   await read(chat);
   await read(chat);
-  assert.deepEqual(tips, [['雑談の返事は、届いた日のうちに。', 'lime-tutorial-thread']]);
+  assert.deepEqual(tips, [['雑談の返事は 届いた日のうちに', 'lime-tutorial-thread']]);
   assert.equal(original.flags._lime_opened, true);
 });
 
@@ -600,7 +600,7 @@ test('only a priced invitation opts into wrapping without changing the acceptanc
 });
 
 test('forced story LIME wraps custom closing replies and preserves ordinary close controls', async () => {
-  for (const label of [null, '……誰？', '……はい。ありがとうございます、スミさん']) {
+  for (const label of [null, '……誰？', '……はい ありがとうございます スミさん']) {
     const f = await fixture();
     const item = f.api.deliverLimeMessage({ id: 'story-close', sender: 'sumi', messages: [], close_label: label });
     const pending = f.api.openLime({ story: { items: [item], sequential: true } });

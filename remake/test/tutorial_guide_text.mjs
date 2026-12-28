@@ -8,13 +8,13 @@ import { readFileSync } from "node:fs";
 const read = (rel) => readFileSync(new URL(rel, import.meta.url), "utf8");
 
 const board = read("../js/daily/growth-board-tutorial.js");
-assert.match(board, /"このマスで伸びる力は、効果に表示される。"/);
+assert.match(board, /"このマスで伸びる力は 効果に表示される"/);
 assert.match(board, /title: "効果のパネル"/);
-assert.match(board, /"マスを選ぶと、効果が表示される。"/);
+assert.match(board, /"マスを選ぶと 効果が表示される"/);
 assert.doesNotMatch(board, /右に出る|右のパネル|右に効果が表示される/);
 
 const calendar = read("../js/daily/calendar.js");
-assert.match(calendar, /Dr\.fookahでレモンを仕入れる。ピンを選んで「行く」。/);
+assert.match(calendar, /Dr\.fookahでレモンを仕入れる ピンを選んで「行く」/);
 assert.doesNotMatch(calendar, /看板を2回タップ/);
 
 console.log("tutorial_guide_text: OK");

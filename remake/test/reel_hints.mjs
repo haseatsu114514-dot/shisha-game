@@ -237,8 +237,8 @@ function close(actual, expected, label) {
 
 // 偶奇の台詞はオーナー承認の文言だけ。偶奇の合計を変えず、実際と逆のヒントを出さない。
 const kind = (id) => reel.SETTING_HINTS.find((h) => h.id === id);
-eq(kind("odd").lines, ["いち、さん、ご！ 今日はこのリズムが好き♪", "今日は奇数が気になるな〜"]);
-eq(kind("even").lines, ["に、よん、ろく！ 今日はこのリズムが好き♪", "今日は偶数が気になるな〜"]);
+eq(kind("odd").lines, ["いち さん ご！ 今日はこのリズムが好き♪", "今日は奇数が気になるな〜"]);
+eq(kind("even").lines, ["に よん ろく！ 今日はこのリズムが好き♪", "今日は偶数が気になるな〜"]);
 const weights = Object.fromEntries(reel.SETTING_HINTS.map((h) => [h.id, [1, 2, 3, 4, 5, 6].map((s) => h.w(s))]));
 eq(weights, {
   neutral: [40, 40, 40, 40, 40, 40], odd: [22, 0, 22, 0, 22, 0], even: [0, 22, 0, 22, 0, 22],
@@ -434,7 +434,7 @@ assert.equal(reel.changeSetting, undefined);
 // ココタンの旧台詞は現在の口調で表示し、同じ示唆をもう一度聞いても種類を増やさない。
 {
   const machine = core.newGame().reel;
-  const old = ["オレ、今日は目が冴えてるぜ！", "今日のオレ、ちょっと本気かもよ？", "……今日は、オレにまかせな。"];
+  const old = ["オレ 今日は目が冴えてるぜ！", "今日のオレ ちょっと本気かもよ？", "……今日は オレにまかせな"];
   const updated = ["ge2", "ge4", "six"].map(id => kind(id).lines[0]);
   Object.assign(machine, { setting: 6, settingDraws: 2, note: {
     hints: old.map((text, i) => ({ text, period: i ? 1 : 2 })), lastHint: old[0], heard: [...old],

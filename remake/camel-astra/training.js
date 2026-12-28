@@ -52,8 +52,8 @@ export function createTraining() {
       return keyboard ? "Xキーを長押しして加速しよう" : "右の「ムチ」を長押しして加速しよう";
     }
     if (phase === "release") return keyboard ? "Xキーを離そう" : "「ムチ」を離してスタミナを温存しよう";
-    if (phase === "burst") return "超加速、成功！";
-    if (canCall()) return keyboard ? "Xキーを押したまま Space で声掛け！" : "押したまま、左の「声掛け」を押そう！";
+    if (phase === "burst") return "超加速 成功！";
+    if (canCall()) return keyboard ? "Xキーを押したまま Space で声掛け！" : "押したまま 左の「声掛け」を押そう！";
     if (countering(race)) return "応戦成功！ そのまま輪を見よう";
     if (race.held) return "そのまま輪が重なるのを待とう";
     if (!canCounter(race)) return keyboard ? "もう一度Xキーを長押ししよう" : "もう一度「ムチ」を長押ししよう";

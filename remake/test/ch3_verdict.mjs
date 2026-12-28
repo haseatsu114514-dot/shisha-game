@@ -48,7 +48,7 @@ for (const coals of [0, 2]) {
   assert.equal(lines[admission + 1].face, "surprise");
   assert.equal(lines[ask - 1].cg_id, "cg_ch3_national_ask_customer");
   assert.equal(lines[ask + 1].speaker, "customer");
-  assert.doesNotMatch(text(lines), /昨日、分からないって|熱いか、軽いか/);
+  assert.doesNotMatch(text(lines), /昨日 分からないって|熱いか 軽いか/);
 }
 // 客の返事がどの調整結果でも、CGは返事の直後に消える。
 for (const craft of [null, ...[care(0), care(2), care(0, { over: true }), care(1, { under: true })]
@@ -61,14 +61,14 @@ for (const craft of [null, ...[care(0), care(2), care(0, { over: true }), care(1
   assert.equal(lines[answer + 1].type, "hide_cg");
 }
 // 教訓の心の声は置かない（全体講評C3）
-assert.doesNotMatch(text(adj), /待つって、手を抜くことじゃなかった/);
+assert.doesNotMatch(text(adj), /待つって 手を抜くことじゃなかった/);
 
 // 炭を替えなかった場合は手を伸ばしかけただけ。予言を見せる前に笑わない。
 let t = text(adjustmentLines(adj, { careHistory: [care(0)] }));
 assert.match(t, /黙ってればよかった/);
 assert.match(t, /今の待ち時間/);
-assert.match(t, /……うん。手が出かけた/);
-assert.match(t, /軽いけど、嫌な軽さじゃない/);
+assert.match(t, /……うん 手が出かけた/);
+assert.match(t, /軽いけど 嫌な軽さじゃない/);
 assert.doesNotMatch(t, /動いた/);
 
 // 炭を替えた: 待った前提の台詞が消え、替えた判断への反応になる
@@ -145,8 +145,8 @@ assert.equal(resultLines(res, { careHistory: [care(0), care(0)] }, undefined).le
     return cs;
   };
   const sweetLine = craft => resultLines(res, craft, "sweet").find(line => line.speaker === "hajime" && line.text.includes("甘い余韻"))?.text;
-  assert.match(sweetLine({ careHistory: [care(0), care(0)] }), /最後の一口まで、そこを見て動けた/);
-  assert.match(sweetLine(served({ chocolate: 12 })), /最後の一口まで、そこを見て動けた/);
+  assert.match(sweetLine({ careHistory: [care(0), care(0)] }), /最後の一口まで そこを見て動けた/);
+  assert.match(sweetLine(served({ chocolate: 12 })), /最後の一口まで そこを見て動けた/);
   assert.match(sweetLine(served({ chocolate: 6, mint: 6 })), /甘さはあと一歩/);
   // チョコは課題の4gだけ、ミントが主役で高めに出す（甘い印象3.4）
   assert.match(sweetLine(served({ chocolate: 4, mint: 8 }, 1)), /狙ったところまで届かなかった/);

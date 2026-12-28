@@ -6,25 +6,25 @@ const start = document.getElementById("start");
 const intro = document.getElementById("intro");
 const howto = document.getElementById("howto");
 // 中級・上級はペダルを自分で踏む。初級はペダルを出さず自動で回すので、ペダルの段を照らさない。
-const PEDAL_STEP = { target: ".pedal-track", text: "まず左の金の帯をタップ。指を離しても回るよ" };
+const PEDAL_STEP = { target: ".pedal-track", text: "まず左の金の帯をタップ 指を離しても回るよ" };
 const PEDAL_STEPS = [
   { target: "#lamps", text: "金色が今の工程だよ" },
   PEDAL_STEP,
-  { target: "#pad", text: "このボタンで土を動かすよ。上の合図で押す、離す" },
-  { target: '#lamps [data-step="open"]', text: "くぼみは長押し。金の帯で離してね" },
-  { target: '#lamps [data-step="pull"]', text: "金の輪と一緒に上へ。指を離して、全部で三回ね" },
-  { target: '#lamps [data-step="shape"]', text: "左右になぞって、好きな形で離そう" },
-  { target: '#lamps [data-step="cut"]', text: "ペダルを下げて、糸を手前へ。下になぞるんだ" },
-  { target: "#cue", text: "ここを見て。僕がタイミングを教えるよ" },
+  { target: "#pad", text: "このボタンで土を動かすよ 上の合図で押す 離す" },
+  { target: '#lamps [data-step="open"]', text: "くぼみは長押し 金の帯で離してね" },
+  { target: '#lamps [data-step="pull"]', text: "金の輪と一緒に上へ 指を離して 全部で三回ね" },
+  { target: '#lamps [data-step="shape"]', text: "左右になぞって 好きな形で離そう" },
+  { target: '#lamps [data-step="cut"]', text: "ペダルを下げて 糸を手前へ 下になぞるんだ" },
+  { target: "#cue", text: "ここを見て 僕がタイミングを教えるよ" },
 ];
 const EASY_STEPS = [
   PEDAL_STEPS[0],
-  { target: ["#pad", "#easy-shapes"], text: "操作はここだよ。回転は僕に任せて" },
-  { target: "#cue", text: "芯出しは、ぶれが止まるまで長押し" },
-  { target: '#lamps [data-step="open"]', text: "くぼみも長押し。「離す」で指を上げてね" },
-  { target: '#lamps [data-step="pull"]', text: "ボタンを上になぞって、指を離す。二回ね" },
+  { target: ["#pad", "#easy-shapes"], text: "操作はここだよ 回転は僕に任せて" },
+  { target: "#cue", text: "芯出しは ぶれが止まるまで長押し" },
+  { target: '#lamps [data-step="open"]', text: "くぼみも長押し 「離す」で指を上げてね" },
+  { target: '#lamps [data-step="pull"]', text: "ボタンを上になぞって 指を離す 二回ね" },
   { target: '#lamps [data-step="shape"]', text: "好きな形をタップしよう" },
-  { target: '#lamps [data-step="cut"]', text: "糸は手前へ。下になぞるか、タップで切れるよ" },
+  { target: '#lamps [data-step="cut"]', text: "糸は手前へ 下になぞるか タップで切れるよ" },
   PEDAL_STEPS[7],
 ];
 const meguru = {

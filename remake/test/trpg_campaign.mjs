@@ -709,7 +709,7 @@ test("table status guides player when companions and books are not yet ready (#1
   // Initial state: club founded, but no recruited members and no owned books
   const initial = rules.tableStatus(s, catalog);
   assert(initial.ok);
-  assert.equal(initial.reason, "今は招集できる仲間／遊べる本がない。知り合いとの交流を深めよう");
+  assert.equal(initial.reason, "今は招集できる仲間／遊べる本がない 知り合いとの交流を深めよう");
 
   // Having a companion ready
   s.met.hiyori = true; s.flags._trpg_topic_hiyori = true; s.affinity.hiyori = 0;
@@ -718,7 +718,7 @@ test("table status guides player when companions and books are not yet ready (#1
   assert(withMember.ok);
   rules.syncTrpgStock(s, catalog);
   const afterStock = rules.tableStatus(s, catalog);
-  assert.equal(afterStock.reason, s.trpg.stock.length ? "今夜の卓を囲もう" : "今は遊べる本がない。部員が増えると入荷する");
+  assert.equal(afterStock.reason, s.trpg.stock.length ? "今夜の卓を囲もう" : "今は遊べる本がない 部員が増えると入荷する");
 
   // Or having an owned playable book without members
   const bookOnly = state();
@@ -726,7 +726,7 @@ test("table status guides player when companions and books are not yet ready (#1
   bookOnly.trpg.owned = [ordinary.id];
   const withBook = rules.tableStatus(bookOnly, catalog);
   assert(withBook.ok);
-  assert.equal(withBook.reason, "今夜来られる部員がいない。知り合いとの交流を深めよう");
+  assert.equal(withBook.reason, "今夜来られる部員がいない 知り合いとの交流を深めよう");
 });
 
 test("the shelf records only opted-in completed routes once and never replaces old entries", async () => {

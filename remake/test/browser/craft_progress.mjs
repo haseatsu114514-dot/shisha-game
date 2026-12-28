@@ -244,7 +244,7 @@ await sourceStageSuite("craft-progress", async check => {
         const lead = await page.locator('.care-coals-lead').textContent();
         // 大会は審査員の声かけから炭を見に行く（#4884）。
         assert.equal(await page.locator(".care-coals-lead").getAttribute("data-speaker"), "審査員");
-        assert.equal(lead, round === 1 ? "少し煙が軽くなりました。" : "また煙が軽くなりました。");
+        assert.equal(lead, round === 1 ? "少し煙が軽くなりました" : "また煙が軽くなりました");
         await fits(page);
         await assertFits(page, '.care-coals-lead, .care-coals-ask, .care-coal');
         await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/${name}-care${round}.png` });

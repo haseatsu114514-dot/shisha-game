@@ -5,14 +5,16 @@ import re
 import sys
 from pathlib import Path
 from lint_dialogue import bracket_problem, fullwidth_len
+from tidy_dialogue_text import normalize_punctuation
 
 ROOT = Path(__file__).resolve().parents[1]
+# 文の区切りは半角スペース（#6371）。句読点で書かれた文も、比べる時は同じ形にそろえる
 CONFIRMED_R5_R6_LINES = {
     ('ch2_kumicho.json', 'ch2_kumicho_third', 'kumicho',
-     'こうして煙を出してるうちは、誰も傷つかねえ。それだけの話でさ'):
+     'こうして煙を出してるうちは 誰も傷つかねえ それだけの話でさ'):
         '神崎の旧R5無害断定（#1947）',
     ('tournament_craft.json', 'tournament_craft_interlude2_3', 'hajime',
-     '（大須から、ここまで来たんだ。最後も、俺の温度でやる）'):
+     '（大須から ここまで来たんだ 最後も 俺の温度でやる）'):
         '大会台詞の旧R6地名は橙須（#1947）',
 }
 
@@ -34,7 +36,7 @@ def tsumugi_first_person_errors(speaker, text):
         return []
     if any(mark in text for mark in '「」『』“”‘’"\''):
         return []
-    if re.search(r'(?:^|[\s、。！？!?…])わたし(?:[、。！？!?…]|[はがもにと]|から)', text):
+    if re.search(r'(?:^|[\s、。！？!?…])わたし(?:[\s、。！？!?…]|[はがもにと]|から)', text):
         return ['つむぎの一人称は私（#2015）']
     return []
 
@@ -60,7 +62,7 @@ def shop_name_errors(text):
     errors = []
     if re.search(r'ケムリクサ(?=のなる|ってとこ)', text):
         errors.append('店名はKEMURIKUSA（#2015）')
-    if re.search(r'エデン(?=の(?:アダム|主))|(?<=ここは)エデン(?=[。！？!?]|$)', text):
+    if re.search(r'エデン(?=の(?:アダム|主))|(?<=ここは)エデン(?=[\s。！？!?]|$)', text):
         errors.append('店名はEDEN（#2015）')
     return errors
 
@@ -83,7 +85,7 @@ def character_shop_name_errors(characters):
 def confirmed_r5_r6_dialogue_errors(filename, scene_id, row):
     # #1973/#1847: guard the three confirmed old lines only, not general health
     # statements, quoted discussions, or real-world place-name references.
-    key = (filename, scene_id, row.get('speaker'), row.get('text'))
+    key = (filename, scene_id, row.get('speaker'), normalize_punctuation(row.get('text') or ''))
     return [CONFIRMED_R5_R6_LINES[key]] if key in CONFIRMED_R5_R6_LINES else []
 
 
@@ -102,7 +104,7 @@ def text_errors(row):
     # #1947 R2: only a spoken vocative, not descriptions of the mentor role.
     if speaker == 'hajime':
         unquoted = re.sub(r'「[^」]*」|『[^』]*』|“[^”]*”|‘[^’]*’', '引用', text)
-        if re.search(r'(?:^|[。！？!?])\s*…*師匠(?=[、。！？!?]|$)', unquoted):
+        if re.search(r'(?:^|[\s。！？!?])…*師匠(?=[\s、。！？!?]|$)', unquoted):
             errors.append('はじめはスミさんを師匠と呼びかけない（#1947）')
     if speaker == 'dr_charcoal' and '僕' in text:
         errors.append('博士の一人称は私（機材自慢の持ちネタ「それ作ったの、俺だもん」だけ俺）')

@@ -45,7 +45,7 @@ await sourceStageSuite("title-save-guard", async check => {
     assert.equal(await prompt.isVisible(), false);
     await indicator.locator("summary").focus();
     await page.keyboard.press("Enter");
-    assert.equal(await prompt.innerText(), "この端末に保存できていません。空き容量やブラウザの設定を確かめてください");
+    assert.equal(await prompt.innerText(), "この端末に保存できていません 空き容量やブラウザの設定を確かめてください");
     assert.equal(await prompt.isVisible(), true);
     assert.equal(await page.evaluate(() => { qa.fail = false; return qa.core.save(); }), true);
     assert.equal(await indicator.count(), 0);

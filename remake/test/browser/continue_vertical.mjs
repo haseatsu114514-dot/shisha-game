@@ -127,12 +127,28 @@ try {
   assert.equal(await go.getAttribute("data-paused"), "false");
   await page.clock.fastForward(16000);
   await page.clock.runFor(150);
-  assert.equal(await count(), "∞");
-  await shot("loss-endless");
+  assert.equal(await count(), "0");
+  assert.equal(await go.getAttribute("data-phase"), "gameover");
+  await page.clock.runFor(2500);
+  assert.deepEqual(await page.evaluate(() => window.continueCalls), [["title"]]);
+
+  await mount({ context: { lossOrdinal: 1 } });
+  assert.equal(await go.getAttribute("data-time-limit"), "20");
+  assert.equal(await go.locator(".go-limit-note").count(), 0);
   await tap(".go-quit");
   await page.clock.runFor(720);
   await shot("loss-quit");
   await page.clock.runFor(3600);
+  assert.deepEqual(await page.evaluate(() => window.continueCalls), [["title"]]);
+
+  await mount({ opponent: "なる", context: { lossOrdinal: 1 } });
+  assert.match(await go.locator(".go-time-announcement").textContent(), /20秒以内に選択。時間切れで相手選択/);
+  await page.clock.fastForward(19000);
+  assert.equal(await count(), "1");
+  await page.clock.runFor(600);
+  assert.equal(await count(), "0");
+  assert.equal(await go.getAttribute("data-phase"), "gameover");
+  await page.clock.runFor(2500);
   assert.deepEqual(await page.evaluate(() => window.continueCalls), [["title"]]);
 
   await mount({ context: { lossOrdinal: 2 } });
@@ -191,7 +207,7 @@ try {
     }
   }
   assert.deepEqual(errors, []);
-  console.log("PASS portrait CONTINUE: centered faces, save resume, emphasis, rotation, endless count, quit, timeout, difficulty, retry and 44px touch targets");
+  console.log("PASS portrait CONTINUE: centered faces, save resume, emphasis, rotation, first-loss deadlines for main and VS, quit, timeout, difficulty, retry and 44px touch targets");
 } finally {
   await browser.close();
 }

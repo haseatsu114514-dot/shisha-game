@@ -78,8 +78,8 @@ export function buildSteamForecast(cs, thermometer, { canZero = false } = {}) {
     }
     root.dataset.low = String(bounds.low); root.dataset.high = String(bounds.high);
     note.textContent = steamClimate(cs.environment).rainy
-      ? "雨で熱が入りにくい日。目安から前後する"
-      : "気温や炭の状態で、目安から前後する";
+      ? "雨で熱が入りにくい日 目安から前後する"
+      : "気温や炭の状態で 目安から前後する";
     return reading;
   } };
 }

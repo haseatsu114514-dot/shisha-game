@@ -60,12 +60,12 @@ export async function adjustChapterFourStaffService(choice, { isCurrent = () => 
   cs.venueLabel = "共用ブース";
   cs.audienceIds = [];
   cs.lessonHelp = { care: {
-    brief: "客が話してくれた希望に合わせ、一度だけ調整する",
-    detail: choice === "sweetness" ? "甘さは控えめ。焼き足す炭を選び、必要なら一口吸って茶の香りを確かめる"
-      : "軽い吸い心地の希望。焼き足す炭を選び、そのまま戻すか一口吸って確かめる",
+    brief: "客が話してくれた希望に合わせ 一度だけ調整する",
+    detail: choice === "sweetness" ? "甘さは控えめ 焼き足す炭を選び 必要なら一口吸って茶の香りを確かめる"
+      : "軽い吸い心地の希望 焼き足す炭を選び そのまま戻すか一口吸って確かめる",
   } };
   cs.eventTitle = "共用ブースの一台";
-  cs.eventNote = "注文を聞いた客へ、一度だけ調整して戻す";
+  cs.eventNote = "注文を聞いた客へ 一度だけ調整して戻す";
   cs.practiceScope = "care";
   cs.equip = { bowl: "silicone_bowl", hms: "lotos_hagal", charcoal: "flat_charcoal" };
   const mixes = { sakura: { sakura: 3, black_tea: 9 }, peach: { peach: 4, black_tea: 8 }, tea: { black_tea: 12 } };

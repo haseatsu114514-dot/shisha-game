@@ -256,7 +256,7 @@ function leafAmounts(leaf) {
 export function flavorLeafDescription(leaf) {
   const { red, startCount } = leafAmounts(leaf);
   const burn = leaf?.burn;
-  return `フレーバー：赤い葉が残り${red}/${startCount}枚${burn ? `、使用中の葉は${burn === 1 ? "茶色" : "黒い焦げ"}` : ""}`;
+  return `フレーバー：赤い葉が残り${red}/${startCount}枚${burn ? ` 使用中の葉は${burn === 1 ? "茶色" : "黒い焦げ"}` : ""}`;
 }
 
 /** 残った赤い葉の数（半葉は0.5）と、葉を守った加点。開始枚数で割るので、5枚開始のとき従来値と一致する。

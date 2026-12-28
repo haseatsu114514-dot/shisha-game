@@ -39,7 +39,7 @@ check("lines use only real speakers and doctor faces, keep text rules, and revea
   for (const l of all) {
     assert(["", "hajime", "dr_charcoal", "staff_choizap"].includes(l.speaker), l.text);
     if (l.speaker === "dr_charcoal") assert(faces.has(l.face), `face ${l.face}`);
-    if (l.speaker) assert(!l.text.endsWith("。"), l.text);
+    assert(!/[。、]/.test(l.text), l.text);
     assert(!l.text.includes("\n"), l.text);
     assert(l.text.length <= 48, `${l.text.length}: ${l.text}`);
   }

@@ -12,7 +12,7 @@ const { buildResultCardData, layoutResultCard, renderResultCard, resultCardFilen
 test("card copies only the recorded positive mix and existing review", () => {
   const input = { mix: { mint: 2.5, apple: 9.5, empty: 0, bad: NaN, negative: -1 },
     flavors: { mint: { name: "ミント" }, apple: { name: "ダブルアップル" } }, grade: "○ 良い",
-    advice: ["今回よかったこと：適温に整えて提供できた。", "", null, "次の練習：配合を確かめよう。"] };
+    advice: ["今回よかったこと：適温に整えて提供できた。", "", null, "次の練習：配合を確かめよう"] };
   const before = structuredClone(input);
   const data = buildResultCardData(input);
   assert.deepEqual(input, before);

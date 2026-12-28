@@ -82,7 +82,7 @@
         {"speaker": "", "face": "", "text": "色付き眼鏡の奥を 神崎さんが指の背で一度だけ拭った"},
         {"speaker": "kumicho", "face": "normal", "text": "……映画の話でさ"},
         {"speaker": "hajime", "face": "smile", "text": "はい 今日は本当に 映画ですね"},
-        {"speaker": "kumicho", "face": "surprise", "text": "……今日は ってのは何でえ"},
+        {"speaker": "kumicho", "face": "surprise", "text": "……「今日は」ってのは何でえ"},
         {"speaker": "hajime", "face": "normal", "text": "いえ 続き 一緒に観てもいいですか"},
         {"speaker": "kumicho", "face": "smile", "text": "座んな ここからが いいところでさ"}
       ]
@@ -1352,7 +1352,7 @@
       "lines": [
         {"speaker": "", "face": "", "text": "煙幕のカウンターで 持ってきた葉を袋のまま並べた 洞吹の目が 少しだけ丸くなった"},
         {"speaker": "ayatori", "face": "smile", "text": "持ってきたんだ ……詰めるところ 見ててもいい？"},
-        {"speaker": "hajime", "face": "normal", "text": "見ないで当ててください 名前を伏せたまま ってやつです"},
+        {"speaker": "hajime", "face": "normal", "text": "見ないで当ててください 名前を伏せたままってやつです"},
         {"speaker": "ayatori", "face": "surprise", "text": "うわ 僕の店の遊びで来た"},
         {"speaker": "", "face": "", "text": "洞吹に背を向けて葉を詰める 茶を先に 柑橘を最後に いつもと逆の順番だ"},
         {"speaker": "ayatori", "face": "serious", "text": "……先に茶 柑橘が 最後に追いかけてくる"},
@@ -1472,7 +1472,7 @@
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。東京の Smoke & Glory（第3章の通い・第5章の東京の店）。はじめは「スティーブさん」と敬語、スティーブは「ハジメ」。タイマーは一つ（予備ははじめに貸したもの）。看板のマウンテンミスト（葉と秒数）は渡さない。体格や食べ物の好みを笑いの種にしない（character_profiles）。タイマーに頼りすぎて香りの山を逃すスティーブが、タイマー無しで客の顔を見て待つ。",
       "lines": [
         { "type": "sfx", "id": "tick" },
-        {"speaker": "", "face": "", "text": "ピッ と小さく鳴って スティーブのタイマーの画面が消えた"},
+        {"speaker": "", "face": "", "text": "ピッと小さく鳴って スティーブのタイマーの画面が消えた"},
         {"speaker": "steve", "face": "surprise", "text": "……オーノー 電池だ"},
         {"speaker": "hajime", "face": "normal", "text": "俺の予備 使いますか"},
         {"speaker": "steve", "face": "serious", "text": "……いや 今日は こいつ無しでやる"},
@@ -1639,7 +1639,7 @@
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。第4章ドバイの龍々水煙館（ch4-dubai-daily.js の小会話の代わり）。はじめは「王煙楼さん」と敬語、王煙楼は「私」「君」で短く落ち着いて話す。シェイクとの師弟には触れない。一本目は締めくくりの日本で席を一つ空けておく約束の続き（日本まで待たずに）。贈られたマウスピースを持っている時だけ。相手の息を見て合わせる（character_profiles）。",
       "lines": [
         {"speaker": "", "face": "", "text": "龍々水煙館のカウンターに 紅茶色の小さな急須をかたどったマウスピースを置いた"},
-        {"speaker": "master_hookah", "face": "surprise", "text": "……もう持ってきたのか 日本で と言ったのに"},
+        {"speaker": "master_hookah", "face": "surprise", "text": "……もう持ってきたのか 「日本で」と言ったのに"},
         {"speaker": "hajime", "face": "smile", "text": "日本まで 待てませんでした"},
         {"speaker": "", "face": "", "text": "ライチを詰めて 炭を置く前に 王煙楼の息を一度だけ見た"},
         {"speaker": "", "face": "", "text": "急いでいない ゆっくりした息だった"},
@@ -1765,11 +1765,11 @@
       "lines": [
         {"speaker": "noor", "face": "smile", "text": "ハジメ 面白い言い方 覚えたよ 『上々』"},
         {"speaker": "hajime", "face": "surprise", "text": "……どこで覚えたんですか"},
-        {"speaker": "noor", "face": "normal", "text": "ネットの友だち とってもいい って意味でしょ？"},
+        {"speaker": "noor", "face": "normal", "text": "ネットの友だち とってもいいって意味でしょ？"},
         {"speaker": "hajime", "face": "normal", "text": "意味は合ってます 少し昔っぽく聞こえるかもしれません"},
         {"speaker": "noor", "face": "surprise", "text": "昔？ ……私の日本語 変？"},
         {"speaker": "hajime", "face": "smile", "text": "変じゃないです スミさんも「上々だ」って言いそうです"},
-        {"speaker": "noor", "face": "smile", "text": "じゃあ スミさんに会えたら言おう 今日の砂は上々 って"}
+        {"speaker": "noor", "face": "smile", "text": "じゃあ スミさんに会えたら言おう 今日の砂は上々って"}
       ]
     },
     {
@@ -1778,7 +1778,7 @@
       "lines": [
         {"speaker": "noor", "face": "smile", "text": "ハジメ 勝負しよ 煙の輪っか どっちが多く出せるか"},
         {"speaker": "hajime", "face": "surprise", "text": "急ですね"},
-        {"speaker": "", "face": "", "text": "ヌールさんは口をすぼめて ぽ ぽ と小さな輪を三つ出した 俺の番 ……四つ 出た"},
+        {"speaker": "", "face": "", "text": "ヌールさんは口をすぼめて ぽ ぽと小さな輪を三つ出した 俺の番 ……四つ 出た"},
         {"speaker": "noor", "face": "surprise", "text": "……え 四つ？"},
         {"speaker": "hajime", "face": "smile", "text": "スミさんの店で 練習したので"},
         {"speaker": "noor", "face": "normal", "text": "ずるい 練習してたなんて聞いてない"},
@@ -1795,7 +1795,7 @@
         {"speaker": "noor", "face": "normal", "text": "父でしょ これ ……ねえ 父 運んだ？"},
         {"speaker": "", "face": "", "text": "カウンターの奥で ヌールさんのお父さんは新聞から顔を上げずに 首を横に振った"},
         {"speaker": "noor", "face": "smile", "text": "ほらね 運んでないって いつも そうなの"},
-        {"speaker": "hajime", "face": "smile", "text": "おいしいです って伝えてください"},
+        {"speaker": "hajime", "face": "smile", "text": "「おいしいです」って伝えてください"},
         {"speaker": "noor", "face": "smile", "text": "伝える たぶん また首を振るけど"}
       ]
     },

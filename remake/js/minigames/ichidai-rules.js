@@ -265,7 +265,7 @@ export function createGame(cfg) {
   G.P = cfg.players.map((pc, i) => newPlayer(G, i, pc));
   const n = G.P.length;
   G.lead = Number.isInteger(cfg.first) && cfg.first >= 0 && cfg.first < n ? cfg.first : Math.floor(nextRand(G) * n);
-  say(G, `${tour.name}。先手は${G.P[G.lead].name}。`);
+  say(G, `${tour.name} 先手は${G.P[G.lead].name}`);
   if (G.R.prepack) for (const p of G.P) { // 入門: 一式の配合で詰めてある（場からは取らない）。準備は炭だけ
     for (const [id, k] of p.plan) { const take = Math.min(k, BOWL[p.bowlId].cap - leavesOf(p)); if (take > 0) p.bowl[id] = (p.bowl[id] || 0) + take; }
     fixMain(p); p.packedOnce = true;
@@ -273,7 +273,7 @@ export function createGame(cfg) {
   if (G.R.autoEmbers > 0) { // 入門: はじめの炭は、山札の上から置いてある（手札は減らない）
     for (const p of G.P) for (let k = Math.min(G.R.autoEmbers, coalMaxOf(p)); k > 0 && p.deck.length; k--) p.zone.push(newCoal(p.deck.pop(), false));
     G.phase = "prep"; G.prepTurn = 0; G.prepFirst = G.lead;
-    say(G, "準備フェイズ。炭を焼いて、熱を上げる。");
+    say(G, "準備フェイズ 炭を焼いて 熱を上げる");
     startPrepTurn(G);
     return G;
   }
@@ -323,8 +323,8 @@ function settle(G, p) {
 function stoveAdvance(G, p) {
   let fired = false;
   for (const c of p.stove) if (c.stage < 2) { c.stage++; if (c.stage === 2) fired = true; }
-  if (fired) { emit(G, { t: "fired", p: p.index }); if (hasTool(p, "timer")) { drawCards(G, p, 1); say(G, "キッチンタイマー：炭が焼けたので1枚引く。", p.index); } }
-  if (hasTool(p, "chacosta") && p.stove.length >= 3) { drawCards(G, p, 1); say(G, "チャコスタ：炭焼き場に炭が3つあるので1枚引く。", p.index); }
+  if (fired) { emit(G, { t: "fired", p: p.index }); if (hasTool(p, "timer")) { drawCards(G, p, 1); say(G, "キッチンタイマー：炭が焼けたので1枚引く", p.index); } }
+  if (hasTool(p, "chacosta") && p.stove.length >= 3) { drawCards(G, p, 1); say(G, "チャコスタ：炭焼き場に炭が3つあるので1枚引く", p.index); }
 }
 /** 相手たち（自分の次の席から、手番の回る順に） */
 export const rivalsOf = (G, p) => Array.from({ length: G.P.length - 1 }, (_, k) => G.P[(p.index + 1 + k) % G.P.length]);
@@ -354,7 +354,7 @@ export function canPlay(G, p, id, target = null) {
   if (c.type === "coal") return fail("炭カードは炭焼き場に置く");
   const inPrep = w.type === "prep", inMain = w.type === "main", inReact = w.type === "react";
   if (c.when === "puff") {
-    if (G.R.reactAfterReveal ? !inReact : !(inMain && G.phase === "serve")) return fail(G.R.reactAfterReveal ? "審査カードをめくったあとに使う" : "提供の自分のターンに、この一口に仕込む");
+    if (G.R.reactAfterReveal ? !inReact : !(inMain && G.phase === "serve")) return fail(G.R.reactAfterReveal ? "審査カードをめくったあとに使う" : "提供の自分のターンに この一口に仕込む");
   }
   else if (c.when === "prep") { if (!inPrep) return fail("準備フェイズに使う"); }
   else if (c.when === "turn") { if (!inMain) return fail("提供フェイズの自分のターンに使う"); }
@@ -458,7 +458,7 @@ const HANDLERS = {
     const o = G.P[(p.index + 1) % G.P.length]; // 先手から席の順に選ぶ。ひと回りしたら準備へ
     if (!o.zone.length) { G.wait = { type: "embers", player: o.index }; return; }
     G.phase = "prep"; G.prepTurn = 0; G.prepFirst = G.lead;
-    say(G, "準備フェイズ。葉を詰めながら、熱が上がるのを待つ。");
+    say(G, "準備フェイズ 葉を詰めながら 熱が上がるのを待つ");
     startPrepTurn(G);
   },
 
@@ -481,7 +481,7 @@ const HANDLERS = {
     if (!(a.hand >= 0 && a.hand < p.hand.length)) return fail("手札を選ぶ");
     p.zone.push(newCoal(p.hand.splice(a.hand, 1)[0], false)); p.turn.charges = (p.turn.charges || 0) + 1; p.turn.adds = (p.turn.adds || 0) + 1; p.turn.charged = true;
     const cd = G.R.chargeDraw > 0; // チャージ＆ドロー: 置いたら1枚引く
-    say(G, `${cd ? "チャージ＆ドロー" : "チャージ"}：種火を1枚${cd ? "置いて、1枚引く" : ""}（火力${fireOf(p)}）`, p.index); emit(G, { t: "charge", p: p.index });
+    say(G, `${cd ? "チャージ＆ドロー" : "チャージ"}：種火を1枚${cd ? "置いて 1枚引く" : ""}（火力${fireOf(p)}）`, p.index); emit(G, { t: "charge", p: p.index });
     if (cd) drawCards(G, p, G.R.chargeDraw);
   },
   place(G, p, a) {
@@ -490,7 +490,7 @@ const HANDLERS = {
     p.hand.splice(a.hand, 1);
     const early = p.person === "sumi" ? 1 : 0;
     p.stove.push({ id, stage: Math.min(2, 2 - CARD[id].ig + early) });
-    say(G, `${CARD[id].name}を炭焼き場に置く。`, p.index); emit(G, { t: "place", p: p.index, id });
+    say(G, `${CARD[id].name}を炭焼き場に置く`, p.index); emit(G, { t: "place", p: p.index, id });
   },
   puton(G, p, a) {
     const c = canPutOn(G, p, a.stove); if (!c.ok) return c;
@@ -504,7 +504,7 @@ const HANDLERS = {
     const coal = p.zone[a.zone]; if (!coal) return fail("炭を選ぶ");
     p.zone.splice(a.zone, 1); p.ash.push(coal.id); p.turn.ashes = (p.turn.ashes || 0) + 1;
     say(G, `炭を1つ外す（火力${fireOf(p)}）`, p.index); emit(G, { t: "ash", p: p.index, zi: a.zone, up: coal.up, id: coal.id, why: "self" });
-    if (p.hmd === "tanukish" && !p.turn.ashDraw) { p.turn.ashDraw = true; drawCards(G, p, 1); say(G, "タヌキッシュリッド：炭を外したので1枚引く。", p.index); }
+    if (p.hmd === "tanukish" && !p.turn.ashDraw) { p.turn.ashDraw = true; drawCards(G, p, 1); say(G, "タヌキッシュリッド：炭を外したので1枚引く", p.index); }
   },
 
   play(G, p, a, w) {
@@ -514,13 +514,13 @@ const HANDLERS = {
     p.hand.splice(a.hand, 1);
     p.cardsUsed = (p.cardsUsed || 0) + 1;
     emit(G, { t: "play", p: p.index, id });
-    say(G, `${card.name}を使う。`, p.index);
+    say(G, `${card.name}を使う`, p.index);
     if (card.type === "tool") {
-      if (p.tools.length >= RULES.toolMax) { const out = p.tools.shift(); p.ash.push(out); if (out === "windguard") p.wind = 0; say(G, `器具は${RULES.toolMax}つまで。いちばん古い${CARD[out].name}を灰にした。`, p.index); emit(G, { t: "drop", p: p.index, id: out }); }
+      if (p.tools.length >= RULES.toolMax) { const out = p.tools.shift(); p.ash.push(out); if (out === "windguard") p.wind = 0; say(G, `器具は${RULES.toolMax}つまで いちばん古い${CARD[out].name}を灰にした`, p.index); emit(G, { t: "drop", p: p.index, id: out }); }
       p.tools.push(id); if (id === "windguard") p.wind = 2;
       return;
     }
-    if (card.type === "person") { if (p.person) { say(G, `人物は1人まで。${CARD[p.person].name}と入れ替えた。`, p.index); emit(G, { t: "drop", p: p.index, id: p.person }); p.ash.push(p.person); } p.person = id; return; }
+    if (card.type === "person") { if (p.person) { say(G, `人物は1人まで ${CARD[p.person].name}と入れ替えた`, p.index); emit(G, { t: "drop", p: p.index, id: p.person }); p.ash.push(p.person); } p.person = id; return; }
     p.ash.push(id);
     if (card.extra) p.cardsUsed = Math.max(0, p.cardsUsed - card.extra); // 枠を返す（もう1枚使える）
     payCost(G, p, card);
@@ -633,8 +633,8 @@ const EFFECTS = {
   buyout(G, p) { p.turn.buyout = true; },
   hype(G, p, w, a) {
     const o = targetOf(G, p, "hype", a?.target ?? null);
-    if (G.P.length > 2) say(G, `${o.name}をねらう。`, p.index);
-    if (o.bowl.lavender >= 2) say(G, "ラベンダーの【鎮静】で効かない。", o.index); else o.pend += 1;
+    if (G.P.length > 2) say(G, `${o.name}をねらう`, p.index);
+    if (o.bowl.lavender >= 2) say(G, "ラベンダーの【鎮静】で効かない", o.index); else o.pend += 1;
     emit(G, { t: "target", p: p.index, to: o.index, id: "hype" });
   },
   venue_heat(G, p) { for (const x of G.P) if (!(x.bowl.lavender >= 2)) x.pend += 1; },
@@ -642,9 +642,9 @@ const EFFECTS = {
   draft(G, p, w, a) {
     const o = targetOf(G, p, "draft", a?.target ?? null);
     if (!o) return;
-    if (G.P.length > 2) say(G, `${o.name}をねらう。`, p.index);
+    if (G.P.length > 2) say(G, `${o.name}をねらう`, p.index);
     emit(G, { t: "target", p: p.index, to: o.index, id: "draft" });
-    if (hasTool(o, "windguard") || o.bowl.lavender >= 2) { say(G, `${o.name}の炭は守られている。`, o.index); return; }
+    if (hasTool(o, "windguard") || o.bowl.lavender >= 2) { say(G, `${o.name}の炭は守られている`, o.index); return; }
     if (!o.zone.length) return;
     G.stack.push(w); G.wait = { type: "weaken", player: o.index, by: p.index };
   },
@@ -665,7 +665,7 @@ function endTurn(G, p, kind) {
     if (G.prepTurn < G.R.prepTurns * G.P.length) { startPrepTurn(G); return; }
     for (const x of G.P) fixMain(x);
     G.phase = "serve"; G.round = 0; G.serveStep = 0;
-    say(G, "提供フェイズ。");
+    say(G, "提供フェイズ");
     startRound(G); return;
   }
   G.serveStep++;
@@ -684,7 +684,7 @@ function drawJudge(G) {
   const q = G.pile.length ? G.pile.shift() : { ...PUFFS.normal, judge: null };
   G.judge = q; if (q.judge) G.shown.push(q);
   emit(G, { t: "reveal", puff: q, round: G.round });
-  say(G, `審査：${q.judge ? JUDGE[q.judge].name + "「" + q.style + "」" : q.style}。${q.tx}`);
+  say(G, `審査：${q.judge ? JUDGE[q.judge].name + "「" + q.style + "」" : q.style} ${q.tx}`);
 }
 function startServeTurn(G) {
   const p = G.P[G.order[G.serveStep]];
@@ -692,9 +692,9 @@ function startServeTurn(G) {
   stoveAdvance(G, p);
   const skipBig = p.hmd === "big_tanukish" && G.round % 3 === 0, solo = p.hmd === "one_coal" && p.zone.length === 1;
   if (p.noCool || skipBig || solo || !p.zone.length) {
-    if (p.noCool && p.zone.length) say(G, "灰落とし：このターンは炭が弱らない。", p.index);
-    else if (solo) say(G, "C1：炭が1つだけなので弱らない。", p.index);
-    else if (skipBig && p.zone.length) say(G, "ビッグタヌキッシュリッド：セッション最初のターンは炭が弱らない。", p.index);
+    if (p.noCool && p.zone.length) say(G, "灰落とし：このターンは炭が弱らない", p.index);
+    else if (solo) say(G, "C1：炭が1つだけなので弱らない", p.index);
+    else if (skipBig && p.zone.length) say(G, "ビッグタヌキッシュリッド：セッション最初のターンは炭が弱らない", p.index);
     p.noCool = false; afterCool(G, p); return;
   }
   G.wait = { type: "cool", player: p.index, left: coolStepsOf(p), steps: coolStepsOf(p), h0: fireOf(p) };
@@ -734,8 +734,8 @@ function resolveJudge(G) {
     if (s.zone === "just" && pf.allIn) parts.push({ label: "渾身の一口", n: 3 * pf.allIn });
     let pts = parts.reduce((a, x) => a + x.n, 0);
     if (pf.encore) { parts.push({ label: "アンコール", n: pts * pf.encore }); pts += pts * pf.encore; }
-    if (s.usedSilicone) { p.usedSilicone = true; say(G, "シリコンボウル：焦げを取り消した。", i); }
-    if (s.usedLotus) { p.usedLotus = true; say(G, "ロートスHMD：ズレを適温として採点。", i); }
+    if (s.usedSilicone) { p.usedSilicone = true; say(G, "シリコンボウル：焦げを取り消した", i); }
+    if (s.usedLotus) { p.usedLotus = true; say(G, "ロートスHMD：ズレを適温として採点", i); }
     if (s.zone === "just") p.justCount++;
     const bonus = pf.impress + (s.zone === "just" ? 2 * pf.allIn : 0) + (good ? pf.warm || 0 : 0) + (p.sessImp || 0);
     const imp = voteScore(G, p, s, pts, bonus); // 焦げで葉が減る前に数える
@@ -753,7 +753,7 @@ function resolveJudge(G) {
     voter = res.findIndex((r) => r.imp === top); const w = G.P[voter];
     w.votes++; res[voter].vote = votePtsOf(G, w) + 3 * res[voter].duel; // 点を足す前（審査の前の合計点）で比べる
     // ココタン【実況】: 相手が一票を取るたび、1枚引く（第0.6版の先行分。追う側の手を増やす）
-    for (const o of G.P) if (o !== w && o.person === "packy") { drawCards(G, o, 1); say(G, "ココタン：相手の一票を実況して、1枚引いた。", o.index); }
+    for (const o of G.P) if (o !== w && o.person === "packy") { drawCards(G, o, 1); say(G, "ココタン：相手の一票を実況して 1枚引いた", o.index); }
   }
   for (const p of G.P) {
     const i = p.index, r = res[i];
@@ -780,7 +780,7 @@ function resolveJudge(G) {
     for (const p of G.P) { p.sessMod = 0; p.sessImp = 0; p.usedLotus = false; }
     if (!last && G.R.wear > 0) { G.wearQueue = [...G.order]; nextWear(G); return; }
     for (const p of G.P) p.keepLeaves = false;
-    if (!last) { G.round++; say(G, `セッション${sessionOf(G) + 1}。`); startRound(G); return; }
+    if (!last) { G.round++; say(G, `セッション${sessionOf(G) + 1}`); startRound(G); return; }
   }
   if (last) { finish(G); return; }
   G.round++; startRound(G);
@@ -800,11 +800,11 @@ function nextWear(G) {
   while (G.wearQueue.length) {
     const p = G.P[G.wearQueue.shift()];
     const n = Math.min(leavesOf(p), p.keepLeaves ? 0 : (p.bowlId === "funnel" ? 1 : G.R.wear));
-    if (p.keepLeaves) say(G, "葉をほぐす：このセッションは葉が減らない。", p.index);
+    if (p.keepLeaves) say(G, "葉をほぐす：このセッションは葉が減らない", p.index);
     p.keepLeaves = false;
     if (n > 0) { G.wait = { type: "wear", player: p.index, n }; return; }
   }
-  G.round++; say(G, `セッション${sessionOf(G) + 1}。`); startRound(G);
+  G.round++; say(G, `セッション${sessionOf(G) + 1}`); startRound(G);
 }
 /** 伸びしろ（上園の決め手）: 最後のセッションの点 − 第1セッションの点 */
 export const growthOf = (p) => (p.sessPts.length ? p.sessPts[p.sessPts.length - 1] - p.sessPts[0] : 0);
@@ -830,7 +830,7 @@ function finish(G) {
   G.over = true; G.phase = "end"; G.wait = null;
   G.result = { winner, scores: G.P.map((p) => p.score), votes: G.P.map((p) => p.votes), bonus, ranks };
   emit(G, { t: "end", result: G.result });
-  say(G, winner === null ? "引き分け。" : `${G.P[winner].name}の勝ち（${G.result.scores.join(" 対 ")}）。`);
+  say(G, winner === null ? "引き分け" : `${G.P[winner].name}の勝ち（${G.result.scores.join(" 対 ")}）`);
 }
 
 /** その場に出ていない葉を足して10種の場を作る（指定の葉は必ず入れる） */

@@ -32,11 +32,11 @@ const hajimeVotes = (p) => p.result.rows.find(row => row.id === "hajime").points
 // 同じ配点でも、最後の1点の前の首位が違えば実際の決め手は変わる。
 for (const [settings, total, beforeLeader, beforePoints, afterPoints, text] of [
   [{ heat: 95, pull: 65, care: [96, 98] }, 80, "hajime", [13, 10], [14, 10],
-    "二度目の調整後の投票で、2位より4点多く取った。"],
+    "二度目の調整後の投票で 2位より4点多く取った"],
   [{ heat: 70, pull: 89, care: [85, 98], attack: [1, 2, 3], draw: "軽い" }, 80, "naru", [10, 10], [11, 10],
-    "千翠の最後の1点ではじめが首位に立った。"],
+    "千翠の最後の1点ではじめが首位に立った"],
   [{ heat: 95, pull: 65, care: [96, 90] }, 90, "naru", [10, 9], [10, 10],
-    "千翠の最後の1点で同点。判定ではじめが首位に立った。"],
+    "千翠の最後の1点で同点 判定ではじめが首位に立った"],
 ]) {
   const p = JSON.parse(JSON.stringify(match({ ...craft(settings), total }, "sakurai", false)));
   const saved = structuredClone(p);

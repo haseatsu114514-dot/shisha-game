@@ -97,7 +97,7 @@ function assertMidFull(r, kind = "rival_battle") {
   assert.equal(r.benches, 1);
   assert.equal(r.practiceTips.length, 1);
   assert.match(r.practiceTips[0].title, /調整 2回目 結果/);
-  assert.match(r.practiceTips[0].text, /。$/);
+  assert.match(r.practiceTips[0].text, /^[^。、]+$/);
   assert(r.state.flags._ch1_mid.practiceDone && r.state.flags._ch1_mid.feedbackRead && r.state.flags._ev_midcheck);
 }
 
@@ -117,7 +117,7 @@ await sourceStageSuite("ch1-practice", async run => {
     assert.equal(r.entries.some(id => /remake_preparation_(review|retry)$/.test(id)), reviewIntro);
     { const record = r.state.flags._craft_practice_runs.at(-1); assert(record.success && record.served); assert.equal(record.adjustments, 0); }
     assert.equal(r.practiceTips.length, 1);
-    assert.match(r.practiceTips[0].text, /。$/);
+    assert.match(r.practiceTips[0].text, /^[^。、]+$/);
     if (label === "current-same-day-failed") assert(!r.state.flags._craft_practice_runs[0].success);
     resourcesUnchanged(r.state);
   });

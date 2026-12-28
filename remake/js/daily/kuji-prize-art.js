@@ -51,8 +51,8 @@ export function skinSetDescription(prize) {
   const rig = rigForColor(prize.skinId);
   if (!rig) return prize.desc;
   const tip = MOUTHPIECES[prize.mouthpieceId];
-  const props = `台・ホース・トングの外観「${rig.name}」` + (tip ? `とマウスピース「${tip.name}」。` : "。");
-  return rig.backdrop ? props + `撮影背景「${rig.backdrop.name}」付き。` : props;
+  const props = `台・ホース・トングの外観「${rig.name}」` + (tip ? `とマウスピース「${tip.name}」` : "");
+  return rig.backdrop ? props + ` 撮影背景「${rig.backdrop.name}」付き` : props;
 }
 
 // 明細・当選札とも、同じ色の道具を一つの窓に並べる。台の外観が付く色だけ左に台を置く。

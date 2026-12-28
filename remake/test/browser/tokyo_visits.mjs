@@ -48,7 +48,7 @@ await sourceStageSuite("tokyo-visits", async check => {
     await contact();
     await page.locator(t("lime-travel-wish")).click();
     await page.locator(t("lime-travel-dates")).selectOption("mark-d13-night");
-    assert.match(await page.locator(".lime-chat").innerText(), /大会前夜（DAY 13 夜）。DAY 10/);
+    assert.match(await page.locator(".lime-chat").innerText(), /大会前夜（DAY 13 夜） DAY 10/);
     await close(page);
     const reminder = await page.evaluate(async () => {
       const core = await import("./js/core/state.js");

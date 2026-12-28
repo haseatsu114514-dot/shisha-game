@@ -120,7 +120,7 @@ for (const [id, talk] of Object.entries(CH5_FIRST_TALKS)) {
   assert.match(all, /世界/);
   assert.match(all, /県大会/);
   assert.match(all, /持ち点の表/);
-  assert.doesNotMatch(all, /大会が終わって、侠煙堂に立ち寄った|五厘/, "the old post-Chapter-2 version is gone");
+  assert.doesNotMatch(all, /大会が終わって 侠煙堂に立ち寄った|五厘/, "the old post-Chapter-2 version is gone");
   // 旧ID（初対面版）は、同じ後日談へ進むだけ。
   const alias = scenesOf("ch2_kumicho").ch2_kumicho_after_ch2_firstshop;
   assert.deepEqual(alias.lines, [{ type: "jump", next_id: "ch2_kumicho_after_ch2" }]);

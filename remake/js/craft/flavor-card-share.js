@@ -81,8 +81,8 @@ export const hasFlavorCardMix = mix => Object.values(mix || {}).some(grams => Nu
 
 /** 共有文の頭。場面（大会・章の節目）で少し変える。 */
 export const flavorCardShareLead = ({ event = "", milestone = "" } = {}) =>
-  milestone ? `${milestone}。${event ? `${event}で作った一台を` : "作った一台を"}フレーバーカードにしました。`
-    : `${event ? `${event}で作った一台を` : "作った一台を"}フレーバーカードにしました。`;
+  milestone ? `${milestone} ${event ? `${event}で作った一台を` : "作った一台を"}フレーバーカードにしました`
+    : `${event ? `${event}で作った一台を` : "作った一台を"}フレーバーカードにしました`;
 
 // 提供時の見本と、開いて保存する画像は同じ一枚を使う。画面の幅に合わせて描き直さない。
 function makeCard(mix, event) {
@@ -141,7 +141,7 @@ export async function openFlavorCard({ mix, event = "", milestone = "", prepared
     try {
       said = await act();
     } catch {
-      said = "画像を書き出せませんでした。もう一度お試しください";
+      said = "画像を書き出せませんでした もう一度お試しください";
     } finally {
       busy = null;
       paint();

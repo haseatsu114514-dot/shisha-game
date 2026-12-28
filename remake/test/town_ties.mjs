@@ -66,7 +66,7 @@ check("every scene exists, keeps the text rules, and marks itself read at the en
     assert.deepEqual([...speakers].filter((who) => who !== "hajime").sort(), [...cast].sort(), id);
     for (const l of rows) {
       if (l.speaker) assert(portraits[l.speaker].faces.includes(l.face), `${id}: ${l.speaker}/${l.face}`);
-      if (l.speaker) assert(!/。）?$/.test(l.text), `${id}: ${l.text}`);
+      assert(!/[。、]/.test(l.text), `${id}: ${l.text}`);
       assert(!l.text.includes("\n"), l.text);
       assert(l.text.length <= 48, `${id} ${l.text.length}: ${l.text}`);
     }

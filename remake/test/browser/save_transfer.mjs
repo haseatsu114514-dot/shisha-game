@@ -464,7 +464,7 @@ await suite("save-transfer", async run => {
     assert(await go.isDisabled());
     assert.equal(await input.inputValue(), "");
     await page.evaluate(() => { window.rejectFileRead(new Error("file unavailable")); });
-    await page.getByText("ファイルを読めません。もう一度選んでください。").waitFor();
+    await page.getByText("ファイルを読めません もう一度選んでください").waitFor();
     assert(await go.isDisabled());
     assert.deepEqual(await rawOf(page), before);
   });

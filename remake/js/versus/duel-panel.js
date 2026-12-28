@@ -5,7 +5,7 @@ const balance = {
   id: "balance", alias: "半分先生", code: "特別B", color: "#ff8870",
   feel: "普通", taste: { fruit: "大好き", sweet: "苦手", fresh: "苦手", deep: "苦手" },
   penaltyPerGram: 6,
-  comment: "果物を2種、6gずつ。吸い感は普通。違えば容赦しませんよ",
+  comment: "果物を2種 6gずつ 吸い感は普通 違えば容赦しませんよ",
 };
 const regulars = [
   { id: "brass", alias: "低音の鉄", offset: .25, feel: "重い", flavor: "lavender",
@@ -56,11 +56,11 @@ export const balanceScore = entry => balanceParts(entry).mark;
 
 function balanceComment({ mark, penalty, preferred, gap }) {
   if (mark >= 90) return "地球の傾きが直った";
-  if (mark >= 60) return "六と六。合格";
-  if (penalty >= 50) return "果物不足。大減点";
+  if (mark >= 60) return "六と六 合格";
+  if (penalty >= 50) return "果物不足 大減点";
   if (!preferred) return "普通以外は半分だ";
   if (gap === 0) return "果物が足りん！";
-  return gap === 1 ? "天秤が酔ってる" : "傾きすぎ。大減点";
+  return gap === 1 ? "天秤が酔ってる" : "傾きすぎ 大減点";
 }
 
 export function balanceVote(a, b) {

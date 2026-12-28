@@ -6,13 +6,13 @@ export const STEP_DEMOS = Object.freeze({
     title: "吸い出しのお手本",
     src: "./media/demo-pull.mp4",
     cues: [
-      { from: 0, to: 2.1, text: "吸い出しだ。針が左右に動く。右は上げ吸い、左は下げ吸い", arrow: { x: .654, y: .2, rotate: 90 } },
-      { from: 2.1, to: 4.0, text: "止める前に、針の下の「止めると →」と温度計の点線で、行き先を見ろ", arrow: { x: .54, y: .78, rotate: 0 } },
-      { from: 4.0, to: 5.2, text: "ぬるい時は、上げ吸いの白い帯（芯）で止めると温度が大きく上がる", arrow: { x: .95, y: .42, rotate: 180 } },
-      { from: 5.2, to: 6.7, text: "吸っている間は待つ。半円の外の弧が、吸い終わりまでの残り" },
-      { from: 6.7, to: 10.4, text: "次は行き先が「適温」になる所で止める。温度計の虹に入れば最適だ", arrow: { x: .36, y: .45, rotate: 180 } },
+      { from: 0, to: 2.1, text: "吸い出しだ 針が左右に動く 右は上げ吸い 左は下げ吸い", arrow: { x: .654, y: .2, rotate: 90 } },
+      { from: 2.1, to: 4.0, text: "止める前に 針の下の「止めると →」と温度計の点線で 行き先を見ろ", arrow: { x: .54, y: .78, rotate: 0 } },
+      { from: 4.0, to: 5.2, text: "ぬるい時は 上げ吸いの白い帯（芯）で止めると温度が大きく上がる", arrow: { x: .95, y: .42, rotate: 180 } },
+      { from: 5.2, to: 6.7, text: "吸っている間は待つ 半円の外の弧が 吸い終わりまでの残り" },
+      { from: 6.7, to: 10.4, text: "次は行き先が「適温」になる所で止める 温度計の虹に入れば最適だ", arrow: { x: .36, y: .45, rotate: 180 } },
       { from: 10.4, to: 12.1, text: "適温になったら「提供する」で仕上げる", arrow: { x: .69, y: .77, rotate: 90 } },
-      { from: 12.1, to: Infinity, text: "結果を見て、次の調整に備えろ", arrow: { x: .80, y: .94, rotate: 0 } },
+      { from: 12.1, to: Infinity, text: "結果を見て 次の調整に備えろ", arrow: { x: .80, y: .94, rotate: 0 } },
     ],
   },
 });
@@ -53,7 +53,7 @@ export function openDemoSheet(root, step) {
   caption.className = "bench-demo-caption"; caption.setAttribute("aria-live", "off");
   const status = doc.createElement("p");
   status.className = "bench-demo-status"; status.setAttribute("role", "status");
-  status.textContent = "動画を読み込んでいます。待たずに、文字の手順を見て作業へ進めます。";
+  status.textContent = "動画を読み込んでいます 待たずに 文字の手順を見て作業へ進めます";
   const instructions = doc.createElement("details");
   instructions.className = "bench-demo-instructions";
   const summary = doc.createElement("summary"); summary.textContent = "文字で手順を見る（動画と同じ説明）";
@@ -109,10 +109,10 @@ export function openDemoSheet(root, step) {
         if (lostVideoFocus) summary.focus();
       }
     };
-    const unavailable = () => showInstructions("動画を再生できません。下の手順を確認して、作業へ進めます。", true);
-    const stalled = () => showInstructions("動画の読み込みが止まっています。下の手順を確認して、待たずに作業へ進めます。");
+    const unavailable = () => showInstructions("動画を再生できません 下の手順を確認して 作業へ進めます", true);
+    const stalled = () => showInstructions("動画の読み込みが止まっています 下の手順を確認して 待たずに作業へ進めます");
     const playing = () => {
-      if (!closed && sheet.isConnected) status.textContent = "動画を再生中です。文字の手順でも確認できます。";
+      if (!closed && sheet.isConnected) status.textContent = "動画を再生中です 文字の手順でも確認できます";
     };
     const listeners = [["timeupdate", update], ["seeked", update], ["error", unavailable],
       ["stalled", stalled], ["waiting", stalled], ["playing", playing]];
@@ -140,7 +140,7 @@ export function openDemoSheet(root, step) {
     else video.play().catch(error => {
       if (closed) return;
       if (video.error || error?.name !== "NotAllowedError") unavailable();
-      else showInstructions("動画を自動再生できません。動画の再生ボタンか、下の文字の手順を使ってください。");
+      else showInstructions("動画を自動再生できません 動画の再生ボタンか 下の文字の手順を使ってください");
     });
     skip.focus();
   });

@@ -112,7 +112,7 @@ export function runIchidai({ host, signal, seed, config, settings = { assist: tr
     if (game.result) { next(); return; }
     clearTimeout(timer);
     sheet(root, "quit", "対戦をやめますか？", [
-      el("p", "途中の対戦は戦績に入りません。"),
+      el("p", "途中の対戦は戦績に入りません"),
       button("quit-ok", "やめて戻る", leave),
     ], schedule, "対戦を続ける");
   }
@@ -127,7 +127,7 @@ export function runIchidai({ host, signal, seed, config, settings = { assist: tr
     ]));
     sheet(root, "log", "対戦記録", [
       ...people.map((p, i) => el("div.ichi-log-player", [face(p), el("b", p.name), deckName(game.seats[i].kit)])),
-      el("p", entries.length ? "★ は一票を獲得した一口です。" : "一口ごとの得点がここに残ります。"),
+      el("p", entries.length ? "★ は一票を獲得した一口です" : "一口ごとの得点がここに残ります"),
       ...entries.reverse(),
     ], schedule);
   }
@@ -278,16 +278,16 @@ export function runIchidai({ host, signal, seed, config, settings = { assist: tr
           el("strong", "見込み " + r.points + "点"),
         ]),
         el("small.ichi-points", [details(r), next]),
-        el("p", call ? "相手が取っても一票は倍。宣言は一度だけ。" :
+        el("p", call ? "相手が取っても一票は倍 宣言は一度だけ" :
           cards.length === 1 ? cards[0].text : "2枚出し　" + cards.map((c) => c.name).join(" ＋ ")),
         ...(pairing ? [el("b.ichi-pair-note", "ほかの札の「組で」は2枚の合計点")] : []),
       );
     } else {
-      const advice = call ? "相手の一票も倍になります。宣言は一度だけ。" :
+      const advice = call ? "相手の一票も倍になります 宣言は一度だけ" :
         target.caller != null ? "相手が勝負宣言！ 一票の点が倍になります" :
         best ? "「" + CARDS[best.id].name + "」なら熱" + best.heat + "で" + best.points + "点" :
-        game.round === 1 && canCall(game) ? "勝負宣言で一票の点が倍に。使えるのは一度だけ" :
-        me.bonus ? "前の一口から ＋" + me.bonus + "点" : me.doubles ? "1〜2枚を選んで「出す」で確定。長押しで拡大" : "1枚選んで出そう。交換は残り回数があるときだけ。";
+        game.round === 1 && canCall(game) ? "勝負宣言で一票の点が倍に 使えるのは一度だけ" :
+        me.bonus ? "前の一口から ＋" + me.bonus + "点" : me.doubles ? "1〜2枚を選んで「出す」で確定 長押しで拡大" : "1枚選んで出そう 交換は残り回数があるときだけ";
       const gap = target.heat - me.heat;
       box.replaceChildren(
         el("b", [gap ? "熱を" + Math.abs(gap) + (gap > 0 ? "上げる" : "下げる") : "熱を保つ",

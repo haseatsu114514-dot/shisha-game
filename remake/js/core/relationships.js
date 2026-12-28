@@ -11,7 +11,7 @@ export function rememberRelationship(id) {
   return true;
 }
 
-const REFLECTION_LEAD = "トングを持つ。誰かと過ごした時間が、ふとよみがえった。";
+const REFLECTION_LEAD = "トングを持つ 誰かと過ごした時間が ふとよみがえった";
 
 /**
  * 最新の交流から相手ごとに一つ、最大三人分を短い内心へ返す。reflection 行で場面に合わせて変えられる:
@@ -40,12 +40,12 @@ export function relationshipReflectionLines(line = {}) {
     selected.unshift(memory);
   }
   if (!selected.length) return [
-    { speaker: "hajime", face: "normal", text: "（まず、今の一台を確かめよう。急がなくていい）" },
+    { speaker: "hajime", face: "normal", text: "（まず 今の一台を確かめよう 急がなくていい）" },
   ];
   const lead = typeof line?.text === "string" ? line.text : REFLECTION_LEAD;
   const close = typeof line?.close === "string" ? line.close : state.chapter === 1
-    ? "（一緒に過ごした時間も、今の俺に残っている）"
-    : "（誰かにもらったものまで、消さなくていい）";
+    ? "（一緒に過ごした時間も 今の俺に残っている）"
+    : "（誰かにもらったものまで 消さなくていい）";
   return [
     ...(lead ? [{ speaker: "", face: "", text: lead }] : []),
     ...selected.map((memory) => ({ speaker: "hajime", face: "normal", text: memory.echo })),

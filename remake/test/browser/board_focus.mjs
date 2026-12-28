@@ -103,7 +103,7 @@ await legacyBoardSuite("board-focus", async (check) => {
       await page.keyboard.press("Enter");
       await expectFocus(page, "board-node-K13", "Selecting a square keeps focus on it");
       const note = page.locator(t("board-overlap"));
-      assert.equal(await note.innerText(), "同じ効果の✦「弾消しで回復」を習得済み。重ねても増えない");
+      assert.equal(await note.innerText(), "同じ効果の✦「弾消しで回復」を習得済み 重ねても増えない");
       assert(await note.isVisible(), "The overlap note is visible in the side panel");
       const box = await note.boundingBox(), side = await page.locator(t("board-preview")).boundingBox();
       assert(box.x >= side.x - 1 && box.x + box.width <= side.x + side.width + 1, `The note stays inside the panel ${JSON.stringify({ box, side })}`);

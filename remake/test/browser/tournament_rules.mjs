@@ -40,10 +40,10 @@ await sourceStageSuite("tournament-rules", async check => {
     });
     for (const rulesText of [rules.first, rules.second, rules.third, rules.fourth]) assert.match(rulesText, /ライバルの調子/);
     for (const rulesText of [rules.legacyJudging, rules.legacyFourth]) assert.doesNotMatch(rulesText, /ライバルの調子/);
-    assert.match(rules.first, /全員10g。1g単位.*第三条　調整（ゲーム内時間）提供から15分後に1回/);
-    assert.match(rules.second, /全員15g。1g単位.*第三条　調整（ゲーム内時間）提供から15分・30分後の2回/);
-    assert.match(rules.third, /全員20g。1g単位.*第三条　調整（ゲーム内時間）提供から15分・30分・45分後の3回/);
-    assert.match(rules.fourth, /全員20g。1g単位.*第三条　調整（ゲーム内時間）提供から20分・40分・60分後の3回/);
+    assert.match(rules.first, /全員10g 1g単位.*第三条　調整（ゲーム内時間）提供から15分後に1回/);
+    assert.match(rules.second, /全員15g 1g単位.*第三条　調整（ゲーム内時間）提供から15分・30分後の2回/);
+    assert.match(rules.third, /全員20g 1g単位.*第三条　調整（ゲーム内時間）提供から15分・30分・45分後の3回/);
+    assert.match(rules.fourth, /全員20g 1g単位.*第三条　調整（ゲーム内時間）提供から20分・40分・60分後の3回/);
     assert.doesNotMatch(rules.legacyThird, /調整3回|45分後の3回/);
     assert.match(rules.first, /レモン.*2g以上.*大会支給/);
     // 課題フレーバーは全章で大会が支給（無制限）。事前の練習が有利なことも短く伝える。
@@ -59,13 +59,13 @@ await sourceStageSuite("tournament-rules", async check => {
     assert.match(rules.first, /審査員3人が各10点.*どこで何点入れるかは審査員次第.*比較票.*その回までに仕上げた工程/);
     for (const sheet of [rules.midFourth]) {
       assert.match(sheet, /第四条　審査.*各10点.*どこで何点入れるかは審査員次第.*比較票.*基礎票1点/);
-      assert.match(sheet, /評価が同じなら.*最終順位は総得票で決め、同点なら.*最終回の出来栄え/);
+      assert.match(sheet, /評価が同じなら.*最終順位は総得票で決め 同点なら.*最終回の出来栄え/);
     }
     // 第2〜4章の新しい試合は最終評価だけで決める（FVO01〜FVO03）。試合中の旧セーブは開始時の方式のまま。
     for (const sheet of [rules.second, rules.third, rules.fourth]) {
-      assert.match(sheet, /最後の調整後に一度だけ投票し、総得票で順位を決める/);
+      assert.match(sheet, /最後の調整後に一度だけ投票し 総得票で順位を決める/);
       assert.match(sheet, /第四条　審査.*各10点.*途中の回には入れず.*4・3・2・1点.*基礎票1点/);
-      assert.match(sheet, /評価が同じなら.*最終順位は総得票で決め、同点なら.*最後の出来栄え/);
+      assert.match(sheet, /評価が同じなら.*最終順位は総得票で決め 同点なら.*最後の出来栄え/);
       assert.doesNotMatch(sheet, /比較票|どこで何点入れるか/);
     }
     assert.match(rules.legacyThird, /準備・提供・二度の調整で投票.*どこで何点入れるかは審査員次第/);
@@ -76,15 +76,15 @@ await sourceStageSuite("tournament-rules", async check => {
     // 技術・吸い感・味の比重は審査員ごとに違い、吸い感は同じ区間でも目印に近いほど高い（#6292）。名指しの加点は書かない。
     for (const [name, sheet] of Object.entries(rules)) {
       if (["legacyJudging", "legacyFourth"].includes(name)) { assert.doesNotMatch(sheet, /比重は審査員ごとに違う|目印に近いほど/, name); continue; }
-      assert.match(sheet, /技術・吸い感・味の比重は審査員ごとに違う。吸い感は同じ「軽い」でも目印に近いほど高評価.*味は好きな葉の割合が多いほど上がり、苦手な味で下がる/, name);
+      assert.match(sheet, /技術・吸い感・味の比重は審査員ごとに違う\s*吸い感は同じ「軽い」でも目印に近いほど高評価.*味は好きな葉の割合が多いほど上がり 苦手な味で下がる/, name);
       assert.doesNotMatch(sheet, /出来の見方は全員同じ|重み|香りも見る|(?:あげは|神崎竜二|クラウド)に\d点/, name);
     }
-    assert.match(rules.third, /試喫順.*水を挟まず洞吹の直後.*エミルなら2点、上園なら1点下がり、博士なら2点上がる.*千翠は毎回飲む.*審査員4人が各10点/);
-    assert.match(rules.legacyThird, /エミルなら2点下がり、博士なら2点上がる.*審査員3人が各10点/);
+    assert.match(rules.third, /試喫順.*水を挟まず洞吹の直後.*エミルなら2点 上園なら1点下がり 博士なら2点上がる.*千翠は毎回飲む.*審査員4人が各10点/);
+    assert.match(rules.legacyThird, /エミルなら2点下がり 博士なら2点上がる.*審査員3人が各10点/);
     assert.doesNotMatch(rules.legacyThird, /上園/);
-    assert.match(rules.fourth, /はじめの台は.*調整2・3回目の平均.*穴あけを省いた台は、その項目を外す.*審査員4人が各10点/);
-    assert.match(rules.fourth, /三度目の調整のあとに全項目で一度だけ評価する.*相手の台には、最後の出来栄え.*はじめ・なる・シェイク・王 煙楼の順/);
-    assert.match(rules.midFourth, /その回までに確定した項目.*相手の台には、各回ごとの出来栄え.*はじめ・なる・シェイク・王 煙楼の順/);
+    assert.match(rules.fourth, /はじめの台は.*調整2・3回目の平均.*穴あけを省いた台は その項目を外す.*審査員4人が各10点/);
+    assert.match(rules.fourth, /三度目の調整のあとに全項目で一度だけ評価する.*相手の台には 最後の出来栄え.*はじめ・なる・シェイク・王 煙楼の順/);
+    assert.match(rules.midFourth, /その回までに確定した項目.*相手の台には 各回ごとの出来栄え.*はじめ・なる・シェイク・王 煙楼の順/);
     assert.match(rules.legacyFourth, /その回までに仕上げた工程の平均.*最後の回は一台の総合点/);
     assert.match(rules.legacyFourth, /2位に1点/);
     assert.doesNotMatch(rules.legacyFourth, /比較票/);

@@ -103,7 +103,7 @@ await suite("dj-club", async check => {
     assert.equal(value.flags._intro_yoru, true);
     assert.match(await page.locator(t("dj-club-menu")).innerText(), /クラブSEAM/);
     // 1回の来店で1行動、その夜は何度でも（2026-12-19 オーナー・MGX04）
-    assert.match(await page.locator(t("dj-club-menu")).innerText(), /1行動で、今夜は何度でも回せる/);
+    assert.match(await page.locator(t("dj-club-menu")).innerText(), /1行動で 今夜は何度でも回せる/);
     assert.match(await page.locator(t("venue-host-yoru")).innerText(), /最初はSET 1から/);
     assert(!(await page.locator(t("dj-set-1")).isDisabled())); assert(await page.locator(t("dj-set-2")).isDisabled()); assert(await page.locator(t("dj-set-3")).isDisabled());
     // 閉じたセットに開き方は書かない（2026-12-19 オーナー「初級からやっていけばあくって分かる」）

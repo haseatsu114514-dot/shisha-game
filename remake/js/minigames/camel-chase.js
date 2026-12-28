@@ -85,7 +85,7 @@ export async function runCamelRace({ host = document.getElementById("stage"), si
           exit();
           if (signal?.aborted || !link.isConnected) return;
           styleRetry++;
-          toast("ラクダレースを読み込めませんでした。もう一度お試しください", { se: "error" });
+          toast("ラクダレースを読み込めませんでした もう一度お試しください", { se: "error" });
         });
       },
       musicVolume: muted ? 0 : config.bgmVolume,

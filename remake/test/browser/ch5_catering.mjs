@@ -382,7 +382,7 @@ await sourceStageSuite("ch5-catering", async check => {
 
     // 返事をしないまま締め切られた依頼: 返事のボタンを出さず、締め切りの一言だけ
     const msg = { id: "ch5-catering:wedding_party:d49", sender: "sumi", type: "chat", ch5Catering: "wedding_party",
-      messages: ["店のLIMEに、出張の頼みが来てる。お前に回すぞ"],
+      messages: ["店のLIMEに 出張の頼みが来てる お前に回すぞ"],
       replies: [{ text: "引き受けます", action: "ch5_catering_accept", response: "おう", affinity: 0 },
         { text: "今回は見送ります", action: "ch5_catering_decline", response: "わかった", affinity: 0 }] };
     await seed(page, { day: 51, flags: { _ch5_catering: { next: 0, offers: 1, served: {}, last: null,
@@ -395,7 +395,7 @@ await sourceStageSuite("ch5-catering", async check => {
     assert.deepEqual([item.done, item.replyState], [true, "expired"]);
     await page.locator(dt("hud-phone")).click();
     await page.locator(dt("lime-chat-sumi")).click();
-    await page.locator(".lime-chat .lime-note", { hasText: "返事をしないまま、締め切りを過ぎてしまった" }).waitFor();
+    await page.locator(".lime-chat .lime-note", { hasText: "返事をしないまま 締め切りを過ぎてしまった" }).waitFor();
     assert.equal(await page.getByRole("button", { name: "引き受けます", exact: true }).count(), 0, "no reply buttons after the deadline");
     await page.locator(dt("phone-next")).click();
     await page.locator(dt("phone-close")).click();

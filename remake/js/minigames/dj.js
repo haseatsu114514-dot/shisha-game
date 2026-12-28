@@ -103,9 +103,9 @@ export function recordDjResult(s, data) {
  *  初めて入るまでは店名を知らないので「地下から低い音がする店」と出す。初回の出会いは ch3_club_first（dj-club.js が再生）。 */
 export const CLUB_MET_FLAG = "_club_yoru_first_done";
 export const DJ_NIGHT = Object.freeze({ id: "dj", place: "club", label: "クラブSEAMで回す",
-  reasonText: "時間は進まない。パーティを選んで曲をつなぐ" });
+  reasonText: "時間は進まない パーティを選んで曲をつなぐ" });
 export const DJ_NIGHT_FIRST = Object.freeze({ id: "dj", place: "club_unknown", label: "地下から低い音がする店をのぞく",
-  reasonText: "路地の下から、音が上がってくる" });
+  reasonText: "路地の下から 音が上がってくる" });
 export const clubKnown = value => value?.flags?.[CLUB_MET_FLAG] === true;
 
 // セットの後のヨルとの会話（ミニゲームのドラマ・2026-11-15 オーナー「始めるきっかけや途中や一区切り」・SPC26）。

@@ -350,7 +350,7 @@ check("みんとの名乗りは正体の既読に依存せず、名前欄は本�
     const intro = seen.findIndex(line => line.text.includes("名前は 木成頼栞"));
     assert(intro >= 0);
     assert(seen.slice(0, intro + 1).every(line => !line.name?.includes("栞")));
-    assert(!seen.some(line => /身分証で|名前は、あの時見てた/.test(line.text)));
+    assert(!seen.some(line => /身分証で|名前は あの時見てた/.test(line.text)));
     assert.equal(vnState.flags._minto_name_known, true);
     assert(seen.slice(intro + 1).some(line => line.name === "栞"));
   }

@@ -177,7 +177,7 @@ export function createHomeScene(frame) {
       el("small", `体調の変化（体力消費）　${home.health}`),
     ]);
     const rain = home.rain && el("p.vth-rain", { dataset: { test: "vt-home-rain" },
-      text: "雨で熱が入りにくい。「一から作る」の吸い出し終了時に適温なら熟練度↑", title: home.rain });
+      text: "雨で熱が入りにくい 「一から作る」の吸い出し終了時に適温なら熟練度↑", title: home.rain });
     const labels = {
       "home-shisha-mix": ["葉を選んで吸う（配合だけ）"],
       "home-shisha-craft": ["一から作る", "shisha"],
@@ -311,7 +311,7 @@ export function createHomeScene(frame) {
         }, [
           packageArt(id, 5.2), el("span", leafName(id)), el("b", g + "g"), el("small", `残り${before - g}g`),
         ]))),
-        el("p.vth-note", { text: conditionText.replace(/^体力を使う。/, "") })]),
+        el("p.vth-note", { text: conditionText.replace(/^体力を使う /, "") })]),
       el("div.vth-actions", actions.map((a) => a.button)));
     dial.paint(stock.map(({ id, g }) => [id, g]));
     return { dial: true };

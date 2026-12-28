@@ -108,7 +108,7 @@ await sourceStageSuite("visual-continuity-3203", async check => {
     assert.deepEqual(await readCorners(), expected, "one distinct corner before opening");
     await page.evaluate(async () => {
       const ui = await import("./js/core/ui.js");
-      void ui.modal({ title: "mukai", body: "何をしよう。", options: [{ label: "閉じる", test: "close-check" }] });
+      void ui.modal({ title: "mukai", body: "何をしよう", options: [{ label: "閉じる", test: "close-check" }] });
     });
     await page.locator("#modal.show .modal-box").waitFor();
     assert.deepEqual(await readCorners(), expected, "the dimmed background is not reflected into the other corners");

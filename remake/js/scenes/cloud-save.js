@@ -88,7 +88,7 @@ async function uploadNow() {
   const card = cardSession();
   if (!card && !signedIn()) return;
   if (!navigator.onLine) {
-    if (finishBackup(token, "未送信・通信が戻ったら再送します")) toast("このブラウザに保存しました。通信が戻ったら再送します。");
+    if (finishBackup(token, "未送信・通信が戻ったら再送します")) toast("このブラウザに保存しました 通信が戻ったら再送します");
     retryWhenOnline();
     return;
   }
@@ -153,18 +153,18 @@ function connect(config) {
 }
 
 function errorMessage(error) {
-  if (error.message === "card-unconfirmed") return "カードの発行を確認できませんでした。端末のセーブは無事です。もう一度作ってください。";
-  if (error.message === "card-rotate-unconfirmed") return "切り替えを確認できませんでした。新旧のカードを両方残し、新しい方から試してください。";
-  if (error.message === "recovery-invalid") return "カードが見つかりません。最新の復旧カードを確認してください。";
-  if (error.message === "recovery-limit") return "操作が続いています。しばらく待ってお試しください。";
-  if (error.message === CLOUD_SAVE_CONFLICT) return "セーブが更新されています。タイトルの「引き継ぎ＆バックアップ」→「オンラインのセーブを確認」から、残すデータを選んでください。";
-  if (error.message === CLOUD_SAVE_TOO_LARGE) return "セーブがクラウドの上限を超えています。端末のセーブは引き継ぎ画面から書き出せます。";
-  if (error.message === "cloud-save-invalid-remote") return "クラウドにあるセーブを読み込めませんでした。";
+  if (error.message === "card-unconfirmed") return "カードの発行を確認できませんでした 端末のセーブは無事です もう一度作ってください";
+  if (error.message === "card-rotate-unconfirmed") return "切り替えを確認できませんでした 新旧のカードを両方残し 新しい方から試してください";
+  if (error.message === "recovery-invalid") return "カードが見つかりません 最新の復旧カードを確認してください";
+  if (error.message === "recovery-limit") return "操作が続いています しばらく待ってお試しください";
+  if (error.message === CLOUD_SAVE_CONFLICT) return "セーブが更新されています タイトルの「引き継ぎ＆バックアップ」→「オンラインのセーブを確認」から 残すデータを選んでください";
+  if (error.message === CLOUD_SAVE_TOO_LARGE) return "セーブがクラウドの上限を超えています 端末のセーブは引き継ぎ画面から書き出せます";
+  if (error.message === "cloud-save-invalid-remote") return "クラウドにあるセーブを読み込めませんでした";
   if (["auth/popup-blocked", "auth/disallowed-useragent", "auth/operation-not-supported-in-this-environment"].includes(error.code)) {
-    return "Googleログインを開けませんでした。Xなどのアプリの中で遊んでいる場合は、引き継ぎコードをコピーしてからSafariやChromeで開いてください。";
+    return "Googleログインを開けませんでした Xなどのアプリの中で遊んでいる場合は 引き継ぎコードをコピーしてからSafariやChromeで開いてください";
   }
-  if (error.code === "auth/unauthorized-domain") return "このアドレスではクラウド保存にログインできません。";
-  return "クラウド保存に接続できませんでした。時間をおいてもう一度お試しください。";
+  if (error.code === "auth/unauthorized-domain") return "このアドレスではクラウド保存にログインできません";
+  return "クラウド保存に接続できませんでした 時間をおいてもう一度お試しください";
 }
 
 function summary(label, slots) {
@@ -185,7 +185,7 @@ async function showCloudSave(config, button, action) {
     : null;
   try {
     if (uploading) {
-      await notify("クラウド保存を確認中です。少し待ってから開いてください。");
+      await notify("クラウド保存を確認中です 少し待ってから開いてください");
       return;
     }
     if (action) {
@@ -199,7 +199,7 @@ async function showCloudSave(config, button, action) {
     const saved = async () => {
       if (!active) { finishBackup(token); return; }
       if (!cardApi(config) || !onTitle() || active.device !== cardSession()?.device) return;
-      if (!await modal({ title: "Google にも保存できました", body: "復旧カードを無効にし、今後は Google に自動保存しますか？ 古いカードの記録も削除されます。",
+      if (!await modal({ title: "Google にも保存できました", body: "復旧カードを無効にし 今後は Google に自動保存しますか？ 古いカードの記録も削除されます",
         options: [
           { label: "カードを使い続ける", value: false, primary: true, test: "keep-card" },
           { label: "Google に切り替える", value: true, dismiss: false },
@@ -225,8 +225,8 @@ async function showCloudSave(config, button, action) {
         title: "クラウド保存",
         // 以前のゲスト（匿名）のまま残ったクラウドのセーブは、Google を連携すると同じ所から読める（CLS01）
         body: guestUid
-          ? "このブラウザーで以前クラウドに送ったセーブは、Googleアカウントを連携すると、ほかの端末でも読み込めます。"
-          : "以前Googleで保存したセーブは、同じGoogleアカウントでログインすると読み込めます。",
+          ? "このブラウザーで以前クラウドに送ったセーブは Googleアカウントを連携すると ほかの端末でも読み込めます"
+          : "以前Googleで保存したセーブは 同じGoogleアカウントでログインすると読み込めます",
         options: [
           ...(hasLocalSave || guestUid ? [{ label: guestUid ? "Googleアカウントを連携" : "Googleでバックアップ", value: "backup", primary: true, test: "cloud-save-backup" }] : []),
           ...(guestUid ? [] : [{ label: hasLocalSave ? "ログインして確認" : "Google でログイン", value: "login", primary: !hasLocalSave, test: "cloud-save-login" }]),
@@ -249,7 +249,7 @@ async function showCloudSave(config, button, action) {
       if (!same) await sync.upload(user.uid, local, null);
       backgroundError = null;
       await saved();
-      await notify(same ? "このセーブはバックアップ済みです。" : "クラウドに保存しました。");
+      await notify(same ? "このセーブはバックアップ済みです" : "クラウドに保存しました");
       return;
     }
     if (same) await saved();
@@ -258,16 +258,15 @@ async function showCloudSave(config, button, action) {
       user.email || "Google アカウントでログイン中",
       summary("この端末", local?.slots ?? null),
       summary("クラウド", remoteSlots),
-      cardSession() ? "自動保存先は復旧カードです。Google に替えるには、同じ進行を Google に保存してください。" : same ? "同期済みです。これからは、ゲームでセーブしたときに送ります。"
-        : "読み込むときは、クラウド側の進行を確認してください。送るか読み込むと、次からはセーブした時に送ります。",
+      cardSession() ? "自動保存先は復旧カードです Google に替えるには 同じ進行を Google に保存してください" : same ? "同期済みです これからは ゲームでセーブしたときに送ります"
+        : "読み込むときは クラウド側の進行を確認してください 送るか読み込むと 次からはセーブした時に送ります",
       ...(!same && backgroundError ? [errorMessage(backgroundError)] : []),
     ];
     const choice = await modal({
       title: "クラウド保存",
-      // 横の部品は横の画面の時だけ作る。縦だけの時は、今までの写しが選択肢の画面に出していた本文の文字
-      // （段落の文字をそのまま続けた物）を直接渡す（#5702）
+      // 縦の選択肢には段落を半角スペースで区切って渡す（#5702）
       body: () => el("div.cfg", lines.map(text => el("p", { text }))),
-      verticalLead: lines.join(""),
+      verticalLead: lines.join(" "),
       options: [
         ...(local && !same && (!stored || remoteSlots) ? [{ label: "端末のセーブを送る", value: "upload", test: "cloud-save-upload" }] : []),
         ...(remoteSlots && !same && !active ? [{ label: "クラウドから読み込む", value: "restore", test: "cloud-save-restore" }] : []),
@@ -285,14 +284,14 @@ async function showCloudSave(config, button, action) {
     if (choice === "upload") {
       if (stored && !(await modal({
         title: "クラウドのセーブを上書き",
-        body: "今の端末の進行で、クラウドにあるセーブを上書きします。",
+        body: "今の端末の進行で クラウドにあるセーブを上書きします",
         options: [{ label: "上書きする", value: true, dismiss: false, test: "cloud-save-confirm-upload" }, { ...close, primary: true }],
       }))) return;
       if (firebase.currentUser()?.uid !== user.uid || !onTitle()) return;
       await sync.upload(user.uid, local, stored);
       backgroundError = null;
       await saved();
-      await notify("クラウドに保存しました。");
+      await notify("クラウドに保存しました");
     }
     if (choice === "history") {
       const full = await firebase.read(user.uid, { history: true });
@@ -308,8 +307,8 @@ async function showCloudSave(config, button, action) {
       if (!onTitle()) return;
       const confirmed = await modal({
         title: "クラウドから読み込む",
-        body: local ? "この端末の進行を退避し、選んだセーブで置き換えます。"
-          : "クラウドのセーブをこの端末に読み込みます。",
+        body: local ? "この端末の進行を退避し 選んだセーブで置き換えます"
+          : "クラウドのセーブをこの端末に読み込みます",
         options: [{ label: "読み込む", value: true, dismiss: false, test: "cloud-save-confirm-restore" }, { ...close, primary: true }],
       });
       if (!confirmed) return;
@@ -318,7 +317,7 @@ async function showCloudSave(config, button, action) {
       if (current?.digest !== local?.digest) throw new Error(CLOUD_SAVE_CONFLICT);
       if (firebase.currentUser()?.uid !== user.uid || !onTitle()) return;
       if (!applySlots(remoteSlots)) {
-        await notify("この端末にセーブを書き込めませんでした。");
+        await notify("この端末にセーブを書き込めませんでした");
         return;
       }
       try {
@@ -342,7 +341,7 @@ export async function offerInAppBackup() {
   if (!available() || opening || signedIn() || cardSession()) return;
   const config = await readConfiguration();
   if (!cardApi(config)) {
-    toast("X での進行はタイトルの引き継ぎからコピーできます。", { ms: 5000 });
+    toast("X での進行はタイトルの引き継ぎからコピーできます", { ms: 5000 });
     return;
   }
   const current = () => !document.hidden && !layers.modal.classList.contains("show") && !signedIn() && !cardSession();

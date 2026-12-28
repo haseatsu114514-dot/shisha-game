@@ -51,9 +51,9 @@ export function reunionHesitation(value, target, targetCall) {
   if (!others.length) return null;
   return {
     lines: [...others.map(id => inner(`……${loverCallName(id, value)}の顔が浮かんだ`)),
-      inner(`${targetCall}に、今度はちゃんと向き合うって、俺、言えるのか`)],
-    choices: [{ text: "今は、やめておく", next: "wait" }, { text: "それでも、もう一度付き合ってほしいと伝える", next: "go" }],
-    go: [inner("……付き合ってる人がいることは、言わないでおく")],
+      inner(`${targetCall}に 今度はちゃんと向き合うって 俺 言えるのか`)],
+    choices: [{ text: "今は やめておく", next: "wait" }, { text: "それでも もう一度付き合ってほしいと伝える", next: "go" }],
+    go: [inner("……付き合ってる人がいることは 言わないでおく")],
   };
 }
 
@@ -64,7 +64,7 @@ export function apologyLines(names) {
   let chunk = "";
   // 各行48字以内。最後の「……ごめん」と括弧の余地をあらかじめ確保する。
   for (const name of names) {
-    const joined = chunk ? `${chunk}、${name}` : name;
+    const joined = chunk ? `${chunk} ${name}` : name;
     if (chunk && [...joined].length > 40) { chunks.push(chunk); chunk = name; }
     else chunk = joined;
   }
@@ -94,20 +94,20 @@ export function createRomanceHesitation(value, intent) {
     // manifest / resolvePortrait と同じ正式ID。みんとの私服は名乗り済みだけ。
     portrait: HEROES.has(id) ? { id,
       face: id === "minto" && value.flags?._minto_name_known ? "ura_normal" : "normal" } : null,
-    line: inner(`${names[i]}の顔が、浮かんだ`),
+    line: inner(`${names[i]}の顔が 浮かんだ`),
   }));
   const views = {
     remember: {
-      lines: [inner(ids.length === 1 ? "……でも、俺には彼女がいるよな" : "……でも、俺には付き合っている人たちがいる")],
+      lines: [inner(ids.length === 1 ? "……でも 俺には彼女がいるよな" : "……でも 俺には付き合っている人たちがいる")],
       memories,
       prompt: ids.length === 1 ? "この気持ちについて聞かれている" : "この気持ちについて聞かれている",
-      choices: [{ action: "cancel", text: "いったん、言葉を飲み込む" }, { action: "continue", text: "それでも、気持ちを確かめる" }],
+      choices: [{ action: "cancel", text: "いったん 言葉を飲み込む" }, { action: "continue", text: "それでも 気持ちを確かめる" }],
     },
     decide: {
-      lines: [inner("今の関係を変えないまま、先へ進むのか"), inner("……まだ、言わずに戻ることもできる")],
+      lines: [inner("今の関係を変えないまま 先へ進むのか"), inner("……まだ 言わずに戻ることもできる")],
       prompt: "今戻るかについて聞かれている",
-      choices: [{ action: "cancel", text: "今は伝えない。元の選択に戻る" },
-        { action: "continue", text: intent.kind === "commit" ? "それでも、付き合うと伝える" : "それでも、この気持ちを伝える" }],
+      choices: [{ action: "cancel", text: "今は伝えない 元の選択に戻る" },
+        { action: "continue", text: intent.kind === "commit" ? "それでも 付き合うと伝える" : "それでも この気持ちを伝える" }],
     },
   };
   return {

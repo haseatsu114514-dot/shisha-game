@@ -62,7 +62,7 @@ test("店舗データ集約: tonari・mukai・dubai が1か所（FLOOR_VENUES）
       assert.ok(n.arrive.at(-1) < n.length - v.rules.lastCall, `${id}.${n.id}: ラストオーダー前に最後の客が来る`);
     }
     assert.deepEqual(v.ranks.map((r) => r.id), ["S", "A", "B", "C"]);
-    assert.ok(v.ranks.every((r) => r.line && !r.line.endsWith("。")), `${id}: 講評は台詞なので句点で終えない`);
+    assert.ok(v.ranks.every((r) => r.line && !/[。、]/.test(r.line)), `${id}: 講評に句読点を使わない`);
   }
   assert.ok(MUKAI_GUESTS && MUKAI_NIGHTS && MUKAI_RANKS && DUBAI_GUESTS && DUBAI_NIGHTS && DUBAI_RANKS);
 });
@@ -282,7 +282,7 @@ test("レア来店者（mukai・ドバイ・同行恋人）: 固有口調17種�
     ];
     assert.equal(own.length, 18, `${who.id}: 18種の台詞`);
     for (const line of own) {
-      assert.ok(line && !line.endsWith("。") && !mobSays.has(line), `${who.id}: ${line}`);
+      assert.ok(line && !/[。、]/.test(line) && !mobSays.has(line), `${who.id}: ${line}`);
       quotes.add(line);
     }
     assert.ok(!/大会|本番|優勝|予選|審査員|王族/.test(own.join("")), `${who.id}: 大会・審査・正体のネタバレ無し`);

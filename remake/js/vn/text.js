@@ -411,6 +411,14 @@ const SHORT_GROUP = /[（「『〈【][^（）「」『』〈〉【】。！？!
 export const inShortGroup = (text, at) => [...text.matchAll(SHORT_GROUP)].some(({ index, 0: { length } }) => index < at && at < index + length);
 
 /**
+ * autoWrap と同じ位置で折った行。折れた所で表示から消える空白を前の行の終わりに残すので、つなげると元の文に戻る。
+ * <br> で折る欄（制作の一言・TRPGの台詞）で、読み上げと照合に使う本文（textContent）を変えないため。
+ */
+export function wrapLines(raw, limit = WRAP_LIMIT, layout = {}) {
+  return autoWrap(raw, limit, { ...layout, keepWrapSpaces: true }).split("\n");
+}
+
+/**
  * ブラウザに折らせる短い文（返事の札など）の、折ってよい位置で区切った断片。台詞と同じ規則で、文末・読点・文節の頭だけを区切りにする。
  * 呼び出し側は断片の間に <wbr> を置き、CSS で他の位置では折らない（word-break: keep-all）。
  * Safari は word-break: auto-phrase に対応しておらず、返事が「相手ってど／んな」のように語の途中で折れた（#4716）。
@@ -441,7 +449,8 @@ export function wrapDiagnostics(raw, limit = WRAP_LIMIT, layout = {}) {
   const diagnostics = [];
   String(raw).split("\n").forEach((segment, paragraph) => {
     const tokens = tokensOf(segment), info = boundaryInfo(tokens, limit, layout);
-    const rows = naturalWrap(segment, limit, layout, layout.maxLines);
+    // 読み上げ用に後で足す行末の空白は幅に含めず、組版が選んだ空白の手前で禁則を判定する。
+    const rows = naturalWrap(segment, limit, { ...layout, keepWrapSpaces: false }, layout.maxLines);
     let at = 0;
     rows.forEach((line, row) => {
       at += tokensOf(line).length;

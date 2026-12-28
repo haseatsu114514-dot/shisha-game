@@ -893,12 +893,12 @@ console.log("PASS: Chapter 4 runner state keeps the Dubai days, mandatory scenes
   assert.match(reader, /readLoverMilestone\(id, \{ signal: controller\.signal, home: true \}\)/);
   // #5259: 出発の朝の初デートは回想と分かる入りから。写真が出てくるあげはは写真、ほかは人物の記憶。朝に戻る一文は最後に一度。
   assert.deepEqual(chapterFourDepartureMemoryLead("ageha", "あげは", true),
-    ["出発の朝。荷物を閉じる前に、スマホの写真を一枚開いた。", "初めて二人で出かけた日の、あの一枚だ。"]);
-  assert.deepEqual(chapterFourDepartureMemoryLead("rio", "凛想さん", true), ["出発の朝、凛想さんと初デートで夕飯を食べた日のことを思い出した。"]);
-  assert.deepEqual(chapterFourDepartureMemoryLead("rio", "凛想さん", false), ["凛想さんと初デートで夕飯を食べた日のことも、思い出した。"],
+    ["出発の朝 荷物を閉じる前に スマホの写真を一枚開いた", "初めて二人で出かけた日の あの一枚だ"]);
+  assert.deepEqual(chapterFourDepartureMemoryLead("rio", "凛想さん", true), ["出発の朝 凛想さんと初デートで夕飯を食べた日のことを思い出した"]);
+  assert.deepEqual(chapterFourDepartureMemoryLead("rio", "凛想さん", false), ["凛想さんと初デートで夕飯を食べた日のことも 思い出した"],
     "二人目からは入りだけを替える");
-  assert.equal(chapterFourDepartureMemoryReturn("ageha"), "画面を消すと、空港へ出る時間だった。");
-  assert.match(chapterFourDepartureMemoryReturn("samechan"), /空港へ出る時間だった。$/);
+  assert.equal(chapterFourDepartureMemoryReturn("ageha"), "画面を消すと 空港へ出る時間だった");
+  assert.match(chapterFourDepartureMemoryReturn("samechan"), /空港へ出る時間だった$/);
   for (const id of ["tsumugi", "minto", "rio", "ageha", "samechan", "hiyori"])
     for (const text of chapterFourDepartureMemoryLead(id, "相手", true)) assert([...text].length <= 48, text);
   const ageha = readData("dialogue/lover_events").dialogues.find(row => row.dialogue_id === "lover_ageha_lv1").lines.map(line => line.text).filter(Boolean);

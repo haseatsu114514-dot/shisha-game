@@ -58,7 +58,7 @@ export function normalizeCommuteState(value) {
 }
 
 function rideToYuzugaya({ commute = true } = {}) {
-  const ticket = { speaker: "", face: "", text: `片道切符を200円で買い、${CH2_CITY_NAME}行きの電車に乗った。` };
+  const ticket = { speaker: "", face: "", text: `片道切符を200円で買い ${CH2_CITY_NAME}行きの電車に乗った` };
   const plain = { dialogue_id: "__ch2_morning_train", lines: [ticket] };
   return commute ? ride("morning", ticket, plain) : play({ ...plain, dialogue_id: "__cinema_train" });
 }
@@ -104,9 +104,9 @@ export async function chooseMorningCity(morningNotices = () => []) {
   showScreen("home", el("main.ch2-morning-home"));
   // 片道の運賃は行き先の札（「柚ヶ谷へ（片道200円）」）に書いてあるので、文では繰り返さない（2026-12-12 オーナー「説明が長すぎる」）。
   // 往復分が無くて札が出ない日だけ、運賃も文で伝える
-  const fareNotice = canGo ? "帰りの切符代も200円必要。" : `${CH2_CITY_NAME}へは片道200円。今は往復分が足りない。`;
+  const fareNotice = canGo ? "帰りの切符代も200円必要" : `${CH2_CITY_NAME}へは片道200円 今は往復分が足りない`;
   const destination = await modal({ title: "行き先をタップで決定", body: [
-    ...notices, `所持金${state.money.toLocaleString("ja-JP")}円。駅での移動は時間消費なし。`, fareNotice,
+    ...notices, `所持金${state.money.toLocaleString("ja-JP")}円 駅での移動は時間消費なし`, fareNotice,
   ].join("<br>"), options: [
     { label: `${HOME_CITY_NAME}（以後は駅から）`, value: "home", test: "ch2-morning-home" },
     ...canGo ? [{
@@ -141,14 +141,14 @@ export async function returnCityHome() {
     walked = trip.walkable();
     if (!trip.commit(state, { persist: save, walk: walked })) return false;
     if (!walked) {
-      const ticket = { speaker: "", face: "", text: `${CH2_CITY_NAME}の駅で、${HOME_CITY_NAME}へ戻る片道切符を200円で買った。` };
-      const result = await ride("return", ticket, { dialogue_id: "__ch2_return_train", lines: [ticket, { speaker: "hajime", face: "normal", text: "今日もいろいろあったな。家に帰ろう" }] });
+      const ticket = { speaker: "", face: "", text: `${CH2_CITY_NAME}の駅で ${HOME_CITY_NAME}へ戻る片道切符を200円で買った` };
+      const result = await ride("return", ticket, { dialogue_id: "__ch2_return_train", lines: [ticket, { speaker: "hajime", face: "normal", text: "今日もいろいろあったな 家に帰ろう" }] });
       if (state !== owner || !result || result.cancelled) return false;
     }
   }
   await setBg(bgUrl("bg_home", "night"));
   if (state !== owner) return false;
-  if (walked) toast(`歩いて${HOME_CITY_NAME}へ帰った。かなり疲れた`);
+  if (walked) toast(`歩いて${HOME_CITY_NAME}へ帰った かなり疲れた`);
   return true;
 }
 

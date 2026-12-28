@@ -135,7 +135,7 @@ for (const value of [state(2), state(2, 'cleared'), state(3)]) {
 for (const id of ['tournament_craft_waiting_2', 'tournament_craft_waiting_2_guest']) {
   const text = DB.dialogues[id].lines.map(line => line.text).join('\n');
   assert.match(text, /ドラゴンフルーツ/);
-  assert.doesNotMatch(text, /即、吸い出した|蒸らし0分/);
+  assert.doesNotMatch(text, /即 吸い出した|蒸らし0分/);
 }
 // #2056: 大会前・大会後・後続章でも、神崎の素性を公表済みとして扱わない。
 for (const value of [state(2), state(2,'cleared'), state(3)]) {

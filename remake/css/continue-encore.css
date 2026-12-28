@@ -218,7 +218,6 @@
     border-radius: 50%; background: #fffadb; box-shadow: 0 0 9px 5px #ffdc68,0 0 22px 9px #ff6013;
     transform-origin: center calc(var(--dial) / 2 - 2px); transform: rotate(calc(var(--go-look-p) * 1turn));
   }
-  .go-clock.go-count-endless::after { content: none; }
   .go-dialogue {
     background: radial-gradient(ellipse at top,#51241d69,transparent 76%);
     border-block: 2px solid; border-image: linear-gradient(90deg,transparent,#df8841 23%,#ffdda2 50%,#df8841 77%,transparent) 1;

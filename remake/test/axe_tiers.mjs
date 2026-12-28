@@ -22,7 +22,7 @@ const A_LINE = Math.ceil(MODES.league.max * .62); // 64点満点の .62 ＝ 40�
 assert.deepEqual(Object.keys(AXE_TIER_DIVISION), T.TIERS);
 assert.deepEqual(Object.values(AXE_TIER_DIVISION), ["rec", "am", "pro"]);
 for (const division of Object.values(AXE_TIER_DIVISION)) assert(DIVISIONS[division], division);
-assert.equal(T.TIER_GAMES.axe.clear, "その部門の10投で、初級はB・中級と上級はAランク以上");
+assert.equal(T.TIER_GAMES.axe.clear, "その部門の10投で 初級はB・中級と上級はAランク以上");
 assert.deepEqual(AXE_TIER_PASS, { easy: ["S", "A", "B"], normal: ["S", "A"], hard: ["S", "A"] });
 // 画面の名前は段と同じ（初級・中級・上級）。レク・アマ・プロのような専門用語や開き方は出さない（2026-12-19 オーナー）
 assert.deepEqual(Object.values(AXE_TIER_DIVISION).map(id => DIVISIONS[id].name), ["初級", "中級", "上級"]);
@@ -66,7 +66,7 @@ assert.equal(axeTierClear(null), null);
   assert.deepEqual(T.openTiers(s, "axe"), ["easy"], "C と3投練習では中級は開かない");
   assert.equal(s.growth?.playTiers?.axe, undefined, "数えない結果は何も書かない");
   assert.deepEqual(tally(league("rec", B_LINE)), ["easy"]);
-  assert.equal(T.tierUnlockNote("axe", ["easy"]), "初級をクリア。中級が開いた。");
+  assert.equal(T.tierUnlockNote("axe", ["easy"]), "初級をクリア 中級が開いた");
   assert.deepEqual(T.openTiers(s, "axe"), ["easy", "normal"]);
   assert.equal(T.defaultTier(s, "axe"), "normal");
   assert.deepEqual(tally(league("rec", 60)), [], "同じ段のクリアは二度目は何も足さない");

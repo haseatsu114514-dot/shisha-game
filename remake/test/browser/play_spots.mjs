@@ -309,7 +309,7 @@ await sourceStageSuite("play-spots", async runCheck => {
     const passedB = mode === "league" && after.records.league.last.total / after.records.league.last.maximum >= .45;
     if (aimed && mode === "league") assert(passedB, `Aimed 10 throws reach B at REC (${after.records.league.last.total} points)`);
     assert.deepEqual(after.tiers?.cleared || [], passedB ? ["easy"] : [], "Only a 10-throw game at B or better clears its tier");
-    assert.equal(status.includes("初級をクリア。中級が開いた。"), passedB, "The result tells when a tier opens");
+    assert.equal(status.includes("初級をクリア 中級が開いた"), passedB, "The result tells when a tier opens");
     await page.evaluate(() => { oldAxeFinish.click(); oldAxeFinish.click(); });
     assert.deepEqual(await value(page), after, "A stale finish button must not charge or record twice");
     await hit(page, "vt-chip-wide"); await page.locator(".vt-map.overview").waitFor();
@@ -345,7 +345,7 @@ await sourceStageSuite("play-spots", async runCheck => {
     assert.deepEqual((await tierRow(page)).map(row => row.pressed), [true, false, false]);
     assert.equal(await page.locator(t("axe-bar-division-note")).textContent(), "どこを何度狙ってもいい");
     await hit(page, "axe-bar-tier-normal");
-    assert.equal(await page.locator(t("axe-bar-division-note")).textContent(), "同じ5投の組で、当てた赤や5点の円は次から減点");
+    assert.equal(await page.locator(t("axe-bar-division-note")).textContent(), "同じ5投の組で 当てた赤や5点の円は次から減点");
     const chosen = await value(page);
     await hit(page, "axe-bar-league"); await phase(page, "choice");
     assert.equal(await page.locator(t("axe-game")).getAttribute("data-division"), "am", "The chosen open tier starts its division");

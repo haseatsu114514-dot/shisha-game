@@ -76,7 +76,7 @@ try {
       assert.equal(await page.evaluate(async () => (await import('./js/core/state.js')).state.growth.xp), 5);
       assert.doesNotMatch(await page.locator('.lime-chat').innerText(), /EXP\s*[+＋]\s*\d+/i);
     });
-    for (const [kind, label] of [['default', null], ['short', '……誰？'], ['long', '……はい。ありがとうございます、スミさん']]) {
+    for (const [kind, label] of [['default', null], ['short', '……誰？'], ['long', '……はい ありがとうございます スミさん 明日も よろしくお願いします']]) {
       await check(`story-close-${kind}-1180`, async page => {
         await page.evaluate(async label => {
           const core = await import('./js/core/state.js');

@@ -214,7 +214,7 @@ await sourceStageSuite("desert-ride", async check => {
     // 2026-11-25: 練習の説明はヌールの吹き出し（顔・名前・台詞）。キーボード・タッチ用の全部の台詞が、左右の HUD の間で折り返して収まる
     const lines = await page.evaluate(async () => [...(await import("./js/minigames/desert-ride.js")).TUTORIAL_LINES]);
     assert(lines.length >= 30 && lines.some(text => /砂が流れてる/.test(text)) && lines.some(text => /ハジメ/.test(text)), `the lesson lines are read from the game (${lines.length})`);
-    assert(lines.every(text => !text.endsWith("。")), "Noor's lines do not end with a full stop");
+    assert(lines.every(text => !/[。、]/.test(text)), "Noor's lines have no 句読点");
     assert(await page.locator(t("desert-guide")).isVisible(), "Noor's bubble is shown in practice");
     assert.equal(await page.locator(".dr-guide-name").innerText(), "ヌール");
     for (const text of lines) {
@@ -233,7 +233,7 @@ await sourceStageSuite("desert-ride", async check => {
     await phase(page, "practiced");
     const tip = page.locator(t("desert-practice-tip"));
     assert(await tip.isVisible(), "the next-action hint is visible on desktop and phone");
-    assert.match(await tip.innerText(), /ヌール「次は、砂の山の手前で「ジャンプ」を押してみて」/);
+    assert.match(await tip.innerText(), /ヌール「次は 砂の山の手前で「ジャンプ」を押してみて」/);
     const end = await page.locator(t("desert-practiced")).innerText();
     assert.doesNotMatch(end, /体が動きを覚えた|上手！/);
     assert(await page.locator(t("desert-start")).isVisible());
@@ -390,10 +390,10 @@ await sourceStageSuite("desert-ride", async check => {
     assert.doesNotMatch(await page.locator(t("desert-help-panel")).innerText(), /Space|Enter|Esc|キー/, "the written rules name on-screen buttons only");
     const help = await page.locator(t("desert-help-panel")).innerText();
     assert.match(help, /目印（25%）まで溜まったら/);
-    assert.match(help, /360°、720°…と回り続ける/);
+    assert.match(help, /360° 720°…と回り続ける/);
     assert.match(help, /半回転（180°）ごとの区切りに着地を合わせる/);
     assert.match(help, /ブースト中は岩にぶつかっても大丈夫/);
-    assert.match(help, /ライバル戦のS評価は、Sラインの得点に加えてライバルに勝つ必要がある/);
+    assert.match(help, /ライバル戦のS評価は Sラインの得点に加えてライバルに勝つ必要がある/);
     await page.locator(t("desert-help-more")).click();
     assert.equal(await page.locator(t("desert-help-cards")).isVisible(), true, "the pictures come back");
     assert.equal(await page.locator(t("desert-help-detail")).isVisible(), false);
@@ -677,7 +677,7 @@ await sourceStageSuite("desert-ride", async check => {
     assert(touchCards.every(card => card.keycaps === 0 && card.font >= 24 && card.noteFits), `touch cards use button art and readable text (${JSON.stringify(touchCards)})`);
     await page.locator(t("desert-help-more")).tap();
     const help = await page.locator(t("desert-help-panel")).innerText();
-    assert.match(help, /空中で「左へ」か「右へ」を押し続けると、360°、720°…と回り続ける/);
+    assert.match(help, /空中で「左へ」か「右へ」を押し続けると 360° 720°…と回り続ける/);
     assert.match(help, /ブースト中は岩にぶつかっても大丈夫/);
     assert.match(help, /刻むたびにブーストが溜まる/);
     const sRule = page.locator(".dr-howto li").filter({ hasText: "ライバル戦のS評価" });
@@ -698,7 +698,7 @@ await sourceStageSuite("desert-ride", async check => {
     });
     assert.equal(calm.lit + Number(calm.shown), 0, "reduced motion: no flickering bolts");
     // タッチ端末ではキーの名前を出さず、画面のボタンの名前で言う（#2838）
-    assert.equal(await page.locator(t("desert-caption")).innerText(), "ハジメ、まずは「左へ」「右へ」で動いてみて");
+    assert.equal(await page.locator(t("desert-caption")).innerText(), "ハジメ まずは「左へ」「右へ」で動いてみて");
     // ボタンは下辺の左右に分かれ、真ん中の視界を隠さない
     const stage = await page.locator("#stage").boundingBox();
     const left = await page.locator(t("desert-left")).boundingBox(), right = await page.locator(t("desert-right")).boundingBox(), jump = await page.locator(t("desert-jump")).boundingBox();
@@ -783,7 +783,7 @@ await sourceStageSuite("desert-ride", async check => {
     assert(captions.some(text => /空中で「左へ」か「右へ」を押し続けて/.test(text)), `the lesson teaches the spin (${captions.join(" / ")})`);
     assert(captions.some(text => /ゲージが目印まで溜まったら「BOOST」で加速/.test(text)), `the lesson explains stocked boost (${captions.join(" / ")})`);
     // 2026-11-25: 壁の後にカーブ（切り込み）と砂流れの段。ヌールが話す
-    assert(captions.some(text => /矢印の向きに合わせて「左へ」を押して、切り込んで/.test(text)), `the lesson teaches carving (${captions.join(" / ")})`);
+    assert(captions.some(text => /矢印の向きに合わせて「左へ」を押して 切り込んで/.test(text)), `the lesson teaches carving (${captions.join(" / ")})`);
     assert(captions.some(text => /砂が流れてる所に乗ってみて/.test(text)) && captions.some(text => /砂が運んでくれるの/.test(text)), `the lesson rides a sand flow (${captions.join(" / ")})`);
     assert.match(await page.locator(t("desert-practiced")).innerText(), /練習おわり/);
     await page.locator(t("desert-start")).tap();
@@ -948,7 +948,7 @@ await sourceStageSuite("desert-ride", async check => {
     await page.locator(t("desert-help")).click();
     assert.equal(await page.locator(`${t("desert-help-card")}[data-how="carve"] .dr-how-note`).innerText(), "矢印の向きへ切り込む");
     await page.locator(t("desert-help-more")).click();
-    assert.match(await page.locator(t("desert-help-panel")).innerText(), /カーブでは外へ流される。曲がる向きへ切り込むほど熱が高まり、金の残像と砂しぶきが出る。刻むたびにブーストが溜まる/);
+    assert.match(await page.locator(t("desert-help-panel")).innerText(), /カーブでは外へ流される 曲がる向きへ切り込むほど熱が高まり 金の残像と砂しぶきが出る 刻むたびにブーストが溜まる/);
     await page.locator(t("desert-help-close")).click();
     // なるとの勝負: スタートの合図の間だけ、人物と数字に重ならない画面の下に名乗りが出る（なるは段の札の4枚目・DSR107）
     await page.locator(t("desert-tier-naru")).click();
@@ -1105,7 +1105,7 @@ await sourceStageSuite("desert-ride", async check => {
     await page.locator(".toast", { hasText: "初めての完走" }).waitFor();
     assert.match(await result(), /初級/);
     assert.match(await result(), /VICTORY/);
-    assert.match(await result(), /初級をクリア。中級が開いた。/);
+    assert.match(await result(), /初級をクリア 中級が開いた/);
     assert.match(await result(), /NEW BEST!/);
     value = await get(page);
     // 初級は自己ベスト・評価のご褒美・勝ち数（なるが来る・初勝利の場面）に数えない。完走の数と初回の報酬は数える
@@ -1130,7 +1130,7 @@ await sourceStageSuite("desert-ride", async check => {
     assert.equal((await get(page)).growth.playTiers.desert.last, "normal", "the chosen tier is remembered in the save");
     await finish("race", "good");
     assert.match(await result(), /中級/);
-    assert.doesNotMatch(await result(), /クリア。|開いた/);
+    assert.doesNotMatch(await result(), /クリア|開いた/);
     value = await get(page);
     assert.equal(value.desert.runs, 2); assert.equal(value.desert.best.rank, "B"); assert.equal(value.desert.bestRank, "B");
     assert.equal(value.desert.wins, 0); assert.equal(value.desert.best.race.won, false); assert.equal(value.desert.best.tier, "normal");
@@ -1138,7 +1138,7 @@ await sourceStageSuite("desert-ride", async check => {
     // 同じ外出の中の再挑戦（同じ段）: 行動は増えず、記録だけ増える。自己ベストは点数で更新。回ってブーストすればヌールに勝つ（勝ちのひとこと）
     await finish("retry", "expert");
     await page.locator(".toast", { hasText: "ヌール「悔しいけど 今日は私の負け 次は負けないからね」" }).waitFor();
-    assert.match(await result(), /中級をクリア。上級が開いた。/);
+    assert.match(await result(), /中級をクリア 上級が開いた/);
     assert.match(await frame.locator(".panel > small").innerText(), /中級/);
     value = await get(page);
     assert.equal(value.desert.runs, 3); assert.equal(value.desert.bestRank, "S"); assert.equal(value.flags._ch4_desert.outings, 1);
@@ -1423,7 +1423,7 @@ await sourceStageSuite("desert-ride", async check => {
     const cafeBefore = await get(page);
     await go("ch4_dubai_tour_desk");
     await page.waitForFunction(() => window.__remake.state.finales?.noor);
-    await page.locator(".toast", { hasText: "次の砂丘で、ヌールが待っている" }).waitFor();
+    await page.locator(".toast", { hasText: "次の砂丘で ヌールが待っている" }).waitFor();
     await dubaiMap(1);
     let value = await get(page);
     assert.equal(value.finales.noor.route, "romance");
@@ -1470,8 +1470,8 @@ await sourceStageSuite("desert-ride", async check => {
   // ドバイの日常の保存を LOAD した直後（カフェ・オアシスにも砂丘にもまだ行っていない地図）から、MENU の人間関係がヌールの♥5の締めくくり・
   // 告白を正しく案内する（締めくくり・告白の台詞は ch4_desert.json にあるので、日常へ戻る時に読んでおく。ch4-dubai-daily.js）。
   for (const [variant, expected] of [
-    ["finale", { label: "恋愛ルート", next: "次にカフェ・オアシスで会うと、特別なイベントへ。" }],
-    ["confession", { label: "告白を選べる", next: "次の砂丘（ツアー代なし）で、滑ったあとの夕日の時間へ。" }],
+    ["finale", { label: "恋愛ルート", next: "次にカフェ・オアシスで会うと 特別なイベントへ" }],
+    ["confession", { label: "告白を選べる", next: "次の砂丘（ツアー代なし）で 滑ったあとの夕日の時間へ" }],
   ]) await check(`chapter-four-load-shows-noor-${variant}-menu-hint-before-any-action`, async page => {
     page.setDefaultTimeout(30000);
     await page.evaluate(async variant => {

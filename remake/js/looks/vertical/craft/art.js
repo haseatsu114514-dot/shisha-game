@@ -82,8 +82,8 @@ export function meterHtml(
   }
   const platinum = pullPlatinumSectors(platinumStops, rainbowStop, "vtc-pull", at => coords(at, middle), sector);
   const runaway = runawaySectors(runawayCells, cellCount, sector, coords, middle, runawayDesign);
-  const label = "吸い出しのメーター" + (guide ? "。虹色の目盛りで針を止めると最適温に届く" : "")
-    + (platinum ? "。白金の目盛りは虹に近い適温" : "");
+  const label = "吸い出しのメーター" + (guide ? " 虹色の目盛りで針を止めると最適温に届く" : "")
+    + (platinum ? " 白金の目盛りは虹に近い適温" : "");
   return `<svg class="meter" viewBox="${meterViewBox}" role="img" aria-label="${label}">
     ${dial}${platinum}${guide}${runaway}
     <path class="vtc-pull-rim" fill="none" d="${sector(0, 1)}"/>

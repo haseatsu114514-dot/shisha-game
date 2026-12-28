@@ -96,7 +96,8 @@ python3 tools/check_dialogue_references.py --base origin/main --json
 `text-style` スキルの規範に沿った目安です（正本チェックは `python3 tools/lint_dialogue.py`）。
 
 - **全角48字超** … ページ区切りを確認する目安です。文字幅・文節・強調・本心によって分割は変わります。字数だけで本文を分割・改稿しないでください。
-- **句読点** は「レビュー一覧」から個別に確認します。旧表記への自動整形は行いません。
+- **句読点** は「レビュー一覧」で前後の台詞を見ながら個別に確認します。台詞・地の文ともに文末には何も付けず、区切りが要るところに半角スペースを1つ入れます。「わかりました。じゃあ、明日。」は「わかりました じゃあ 明日」になります。
+  店名「貴方ノ為ノ此ノ煙。」の句点と、画面に出ない報酬キューの区切りは残してください。
 - **手動改行を含む** … `autoWrap` に任せるのが基本。演出でどうしても要るときだけ。
 
 ## 改行と確認の方針
@@ -156,4 +157,5 @@ python3 tools/check_dialogue_references.py --base origin/main --json
 ## 関連
 
 - 句読点・改行の規範: `.claude/skills/text-style/SKILL.md`
+- 表記の変更候補を確認するには、リポジトリのルートで `python3 tools/tidy_dialogue_text.py --dry-run` を実行します。ファイルは書き換えません。
 - 構造リンタ: `python3 tools/lint_dialogue.py`（旧名混入・話者ID・行長・報酬キュー・句読点）

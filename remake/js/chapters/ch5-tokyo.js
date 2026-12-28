@@ -62,39 +62,39 @@ const rivalSpot = fields => Object.freeze(Object.defineProperty({ region: TOKYO,
 export const TOKYO_SPOTS = Object.freeze([
   spot({ id: "ch5_tokyo_mukai", label: "mukai", area: "高架下の商店街", x: 29.6, y: 62.7, theme: "baito", glyph: "店", face: "mukai_master",
     preview: "bg_mukai_shop", stamina: MUKAI_SHIFT_STAMINA, shift: true, talks: ["ch5_tokyo_mukai_help", "ch5_tokyo_mukai_help_b", "ch5_tokyo_mukai_help_c"],
-    desc: "ムカイさんの店。ましろと話しながら、客席で一服できる。" }),
+    desc: "ムカイさんの店 ましろと話しながら 客席で一服できる" }),
   rivalSpot({ id: "ch5_tokyo_steve", charId: "steve", label: "Smoke & Glory", area: "スティーブの店", x: 23.3, y: 36.1, theme: "rival", glyph: "煙", face: "steve",
     preview: "bg_steve_shop", stamina: -16, stat: "technique",
-    talks: chapterFiveTalkIds("ch5_tokyo_steve"), desc: "タイマーの並ぶ店。二口目までの一台。" }),
+    talks: chapterFiveTalkIds("ch5_tokyo_steve"), desc: "タイマーの並ぶ店 二口目までの一台" }),
   rivalSpot({ id: "ch5_tokyo_volk", charId: "volk", label: "鉄の煙", area: "ヴォルクの店", x: 55.9, y: 40.4, theme: "rival", glyph: "煙", face: "volk",
     preview: "bg_volk_shop", stamina: -16, stat: "insight",
-    talks: chapterFiveTalkIds("ch5_tokyo_volk"), desc: "温度計の立つ店。測ってから、客に聞く。" }),
+    talks: chapterFiveTalkIds("ch5_tokyo_volk"), desc: "温度計の立つ店 測ってから 客に聞く" }),
   // 洞吹の煙幕（延長営業・#3676）。第3章の東京の地図の位置（45.3, 49.7）は、第5章だけにある帰りの配送便の札・屋根裏と重なるので、
   // 鉄の煙と公園のあいだの空いた所に置く（PC・スマホ横の両方で、ほかのピンや札と重ならないことを確かめた）。
   // 間借りを延長した後の締めくくりは、第3章を逃した人だけ。会っている保存だけ地図に出る（charId）。
   rivalSpot({ id: "ch5_tokyo_saku", charId: "ayatori", label: "煙幕", area: "洞吹の店", x: 58, y: 62, theme: "rival", glyph: "煙", face: "ayatori",
     preview: "bg_yohaku_shop", stamina: -16, stat: "insight",
-    talks: ["ch5_tokyo_saku", "ch5_tokyo_ayatori_b", "ch5_tokyo_ayatori_c", "ch5_tokyo_saku_d", "ch5_tokyo_saku_e", "ch5_tokyo_saku_f", "ch5_tokyo_saku_g", "ch5_tokyo_saku_h"], desc: "好評につき延長中の間借り店。お茶と、ノートの続き。" }),
-  spot({ id: "ch5_tokyo_kumogama", ...ROKURO_PLACE, kind: "shop", noTime: true, desc: "工房に預けたハガルを受け取る。" }),
+    talks: ["ch5_tokyo_saku", "ch5_tokyo_ayatori_b", "ch5_tokyo_ayatori_c", "ch5_tokyo_saku_d", "ch5_tokyo_saku_e", "ch5_tokyo_saku_f", "ch5_tokyo_saku_g", "ch5_tokyo_saku_h"], desc: "好評につき延長中の間借り店 お茶と ノートの続き" }),
+  spot({ id: "ch5_tokyo_kumogama", ...ROKURO_PLACE, kind: "shop", noTime: true, desc: "工房に預けたハガルを受け取る" }),
   spot({ id: "ch5_tokyo_park", walk: true, label: "公園", area: "池のある公園", x: 69, y: 62, theme: "park", glyph: "園", preview: "bg_tokyo_park",
-    stamina: 20, desc: "何も決めずに歩いて、少し体を休める。" }),
+    stamina: 20, desc: "何も決めずに歩いて 少し体を休める" }),
   // 裏口のてつこは地図の行き先にせず、mukai のシフトの帰りに会う（VOL11）。
   spot({ id: "ch5_tokyo_shop", kind: "shop", label: "Dr.fookah 東京店", area: "駅前の店", x: 15, y: 51, theme: "shop", glyph: "卸",
-    preview: "bg_fookah_tokyo", desc: "東京の店。第3章と同じ品ぞろえ。" }),
+    preview: "bg_fookah_tokyo", desc: "東京の店 第3章と同じ品ぞろえ" }),
   spot({ id: "ch5_tokyo_attic", label: "屋根裏", area: "mukaiの上", x: 45, y: 63, theme: "rest", glyph: "休", preview: ATTIC_BG,
-    stamina: 55, desc: "ムカイさんの屋根裏で休む。体力が大きく戻る。" }),
+    stamina: 55, desc: "ムカイさんの屋根裏で休む 体力が大きく戻る" }),
   // サクッとジム（無人のジム）: 会員の時だけ地図に出す（ch5-daily.js）。gym の印で、地元と共通の体力上限を伸ばす（daily/calendar.js）。
   // 経験値の鍵は、第5章のほかの行き先と同じくこの行き先の id（第3章の東京の店とは分ける）。
   spot({ id: "ch5_tokyo_gym", freshnessKey: "tokyo:gym", label: "サクッとジム", area: "高架下のジム", x: 34.9, y: 75.9, theme: "gym", glyph: "体", preview: "bg_choizap",
-    stamina: -8, stat: "charm", gym: true, desc: "全国の店で使える会員証で、体を動かす。" }),
+    stamina: -8, stat: "charm", gym: true, desc: "全国の店で使える会員証で 体を動かす" }),
   // クラブSEAM（DJ・セットを回し終えて帰ると1行動・MGX04）: 夜だけ。店主の針間ヨルに会うまでは「地下の店」と出す（daily/map.js の charId・unknownLabel）。
   spot({ id: "ch5_tokyo_club", charId: "yoru", label: "クラブSEAM", area: "路地の地下", x: 86, y: 50, theme: "stadium", glyph: "♪", night: true,
-    unknownLabel: "地下の店", unknownDesc: "地下から低い音がする。のぞいてみる。",
-    preview: "bg_club_seam_entrance", desc: "セットを選んで曲をつなぐ。" }),
+    unknownLabel: "地下の店", unknownDesc: "地下から低い音がする のぞいてみる",
+    preview: "bg_club_seam_entrance", desc: "セットを選んで曲をつなぐ" }),
   // 帰りも東京店から出る配送便（地図の絵は配送便のアイコン #3022。新幹線の駅の絵は使わない）。
   // ピンの位置は、駅の絵だった頃（y: 20）と同じ所に見えるよう少し下げたもの。
   spot({ id: HOME_ID, label: "地元へ帰る（配送便）", area: "Dr.fookah 東京店の帰りの便", x: 40, y: 28, theme: "rest", glyph: "便", preview: "bg_street",
-    desc: "配送便で橙須へ帰る（無料）。昼に出て夜に着くので、今日の2行動を使う。" }),
+    desc: "配送便で橙須へ帰る（無料） 昼に出て夜に着くので 今日の2行動を使う" }),
 ]);
 
 /** 地元の地図に出す「東京へ（配送便）」。昼だけ出る。 */
@@ -103,7 +103,7 @@ export const TOKYO_SPOTS = Object.freeze([
 export const TO_TOKYO_SPOT = Object.freeze({
   id: "ch5_to_tokyo", kind: "ch5_tokyo", label: "東京へ（配送便）", area: "Dr.fookah の搬入口", x: 8, y: 48, theme: "stadium", glyph: "便",
   preview: "bg_shop",
-  desc: "Dr.fookah の配送便に乗せてもらう（往復無料）。昼に出て夜に着くので、今日の2行動を使う。ムカイさんの屋根裏に好きなだけ泊まれる。",
+  desc: "Dr.fookah の配送便に乗せてもらう（往復無料） 昼に出て夜に着くので 今日の2行動を使う ムカイさんの屋根裏に好きなだけ泊まれる",
 });
 
 // 配送便は昼だけ。乗れない時もピンは残し、理由を出す（ドバイの砂丘と同じ見せ方）。
@@ -124,7 +124,7 @@ const chainPin = (entry, value) => (chainStageAt(value, entry.id)
 /** 東京の地図に出す今の行き先（帰りの配送便は昼だけ）。 */
 export const tokyoSpotsNow = (value = state) => TOKYO_SPOTS.filter(entry => entry.id !== "ch5_tokyo_kumogama" || workshopOpen(value)).map(entry => entry.id === HOME_ID ? vanPin(entry, value)
   : entry.shift ? Object.freeze({ ...chainPin(entry, value), workShift: mukaiWorkShift(), sideVisit: tetsukoDropIn(value),
-    desc: `${entry.desc}店番は${mukaiShiftPayText(value)}。` })
+    desc: `${entry.desc} 店番は${mukaiShiftPayText(value)}` })
   : chainPin(entry, value));
 
 export const inTokyo = (value = state) => value?.flags?._ch2_region === TOKYO;
@@ -190,7 +190,7 @@ async function readMashiroBond(spot, owner) {
   if (kind === "finale") return await playFinale("mashiro", { bg, deferSave: true }) && state === owner;
   if (kind !== "confession") return false;
   try { await loadConfessionDialogue(); } catch {
-    toast("会話を読み込めませんでした。行動は使っていません");
+    toast("会話を読み込めませんでした 行動は使っていません");
     return false;
   }
   if (state !== owner || mashiroBondDue() !== "confession" || !DB.dialogues[MASHIRO_CONFESSION]?.lines?.length) return false;
@@ -244,7 +244,7 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
   if (work === true && !spot.shift) return { used: false, exerted: false };
   const owner = state;
   try { await loadTokyoScenes(); } catch {
-    toast("会話を読み込めませんでした。代金と行動は減っていません。地図から選び直せます");
+    toast("会話を読み込めませんでした 代金と行動は減っていません 地図から選び直せます");
     return { used: false, exerted: false };
   }
   if (state !== owner) return { used: false, exerted: false };
@@ -313,7 +313,7 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
     // 一服すると同じでいい　特別に何しようとか無くても」）。仕事を分けていない旧入口だけ、シフト・てつこも含めて店内で選ぶ。
     const loverReady = await prepareLoverMilestones(["mashiro"]);
     if (state !== owner) return { used: false, exerted: false };
-    if (!loverReady && owner.lovers?.includes("mashiro")) toast("恋人の会話を読み込めませんでした。もう一度お試しください");
+    if (!loverReady && owner.lovers?.includes("mashiro")) toast("恋人の会話を読み込めませんでした もう一度お試しください");
     const mashiroMilestoneDue = () => loverMilestonesDue(["mashiro"]).length > 0;
     const loverTime = loverReady && mashiroTimeOpen(state, { milestoneDue: mashiroMilestoneDue() });
     let friendTalk = bondAfterNext(state, "mashiro");
@@ -327,7 +327,7 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
     const talk = loverTime ? { label: "ましろと過ごす（恋人）", value: "lover", test: "tokyo-mukai-lover" }
       : friendTalk || state.met?.mashiro ? { label: "ましろと話す", value: friendTalk ? "friend" : "talk", test: "tokyo-mukai-friend" } : null;
     if (customer || talk || cat) {
-      const pick = customer ? talk?.value || "seat" : await modal({ title: "mukai", className: "tokyo-visit-choice", body: "何をしよう。", options: [
+      const pick = customer ? talk?.value || "seat" : await modal({ title: "mukai", className: "tokyo-visit-choice", body: "何をしよう", options: [
         ...(talk ? [{ ...talk, primary: true }] : []),
         { label: `シフトに入る（店番・${mukaiShiftPayText(state)}）`, value: "shift", test: "tokyo-mukai-shift" },
         ...(cat ? [cat] : []),
@@ -342,7 +342,7 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
       }
       if (pick === "friend") {
         try { await loadBondAfterScenes(DB); } catch {
-          toast("会話を読み込めませんでした。行動は使っていません");
+          toast("会話を読み込めませんでした 行動は使っていません");
           return { used: false, exerted: false };
         }
         if (state !== owner || staminaGuard && !(await staminaGuard(MASHIRO_TIME_STAMINA))) return { used: false, exerted: false };
@@ -517,7 +517,7 @@ export async function chapterFiveMukaiShift(owner = state, { called = false, hol
 async function offerTetsuko(owner) {
   if (state !== owner) return;
   if (tetsukoPlayedToday(state)) {
-    await modal({ title: "裏口のてつこ", body: "帰りに裏口をのぞくと、てつこはベンチで休んでいる。今日はもう遊んだので、また明日にしよう。",
+    await modal({ title: "裏口のてつこ", body: "帰りに裏口をのぞくと てつこはベンチで休んでいる 今日はもう遊んだので また明日にしよう",
       options: [
         { label: "てつこといっしょ（今日はもう遊んだ）", value: null, test: "tokyo-tetsuko-done", disabled: true },
         { label: "そっとしておく", value: null, test: "tokyo-tetsuko-no", primary: true },
@@ -532,7 +532,7 @@ async function offerTetsuko(owner) {
 async function visitTetsuko(owner) {
   if (!await careForTetsuko(owner)) return;
   addStamina(12);
-  toast("てつこに、少し元気をもらった", { kind: "good" });
+  toast("てつこに 少し元気をもらった", { kind: "good" });
 }
 
 /** 夜: 東京にいれば屋根裏で寝る（帰らない）。 */

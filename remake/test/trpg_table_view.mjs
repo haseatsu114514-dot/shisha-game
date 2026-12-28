@@ -317,7 +317,7 @@ for (const scenario of scenarios) {
     for (const action of ['yes', 'no', 'escape', 'load']) {
       const decisions = [];
       const ending = play({
-        onComplete: () => ({ chooseReplay: keep => { decisions.push(keep); return keep ? '本棚にリプレイを保存しました。' : 'リプレイは保存しませんでした。'; } }),
+        onComplete: () => ({ chooseReplay: keep => { decisions.push(keep); return keep ? '本棚にリプレイを保存しました' : 'リプレイは保存しませんでした'; } }),
         afterEnding: ({ api, root, q }) => {
           const prompt = q('trpg-replay-save-question'), yes = q('trpg-replay-save-yes'), no = q('trpg-replay-save-no');
           assert.equal(prompt.getAttribute('role'), 'dialog');
@@ -1015,7 +1015,7 @@ test('dialogue warms two upcoming portraits and reuses a repeated speaker image'
     dialogue_id: 'warmup-test', lines: [
       { speaker: 'hiyori', text: 'はじめよう。' },
       { speaker: 'adam', text: 'よろしく。' },
-      { speaker: 'tsumugi', text: '楽しみ ' },
+      { speaker: 'tsumugi', text: '楽しみ。' },
       { speaker: 'adam', face: 'smile', text: '僕も。' },
       { speaker: 'adam', face: 'smile', text: 'さあ行こう。' },
     ],

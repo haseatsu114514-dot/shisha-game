@@ -17,7 +17,7 @@ for (const [id, definition] of Object.entries(definitions.characters)) {
   // 遠距離chatは時間帯の判定なしで選ばれるため、日替わり候補にし、退勤・閉店など時刻を決める文面を置かない（#1739）。
   const chats = [definition.chat].flat();
   assert(chats.length >= 2 && chats.every(text => typeof text === "string" && text), `${id}: chat needs daily variants`);
-  assert(chats.every(text => !/仕事終わ|退勤|店じまい|店、終わった/.test(text)), `${id}: chat must not fix the time of day`);
+  assert(chats.every(text => !/仕事終わ|退勤|店じまい|店 終わった/.test(text)), `${id}: chat must not fix the time of day`);
   if (definition.dateMinChapter > 3) continue;
   for (const kind of ["meetup", "date"]) {
     const scene = scenes.find(scene => scene.dialogue_id === `ch3_visit_${id}_${kind}`);
@@ -32,8 +32,8 @@ for (const [id, definition] of Object.entries(definitions.characters)) {
   assert.deepEqual([...new Set(story.map(entry => entry.key))].length, story.length, "keys are unique");
   for (const entry of story) {
     assert(entry.me && entry.text);
-    assert(!/仕事終わ|退勤|店じまい|店、終わった/.test(entry.text), entry.key);
-    assert(!/あげはの|あげは、/.test(entry.me), "the player says あげはさん before dating");
+    assert(!/仕事終わ|退勤|店じまい|店 終わった/.test(entry.text), entry.key);
+    assert(!/あげはの|あげは/.test(entry.me), "the player says あげはさん before dating");
   }
   assert(story.some(entry => /練習/.test(entry.text)), "one message previews the reunion's 言う練習");
   assert(definitions.characters.ageha.summary && definitions.characters.ageha.homeSummary);

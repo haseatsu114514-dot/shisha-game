@@ -36,14 +36,14 @@ assert.match(dailySource, /お金が足りない（\$\{priceText\(entry\.cost\)\
 // ---- 暑さ（昼の屋外） ------------------------------------------------------------------------
 assert.equal(dubaiDaytime(0), true); assert.equal(dubaiDaytime(undefined), true); assert.equal(dubaiDaytime(1), false);
 assert.deepEqual(Object.keys(DUBAI_HEAT), ["souq", "creek"], "昼の屋外はスークとクリーク沿い（屋内・砂丘・ラクダレースは足さない）");
-const base = (place, stamina) => Object.freeze({ id: `x_${place}`, place, stamina, desc: "説明。", hasNew: () => true });
+const base = (place, stamina) => Object.freeze({ id: `x_${place}`, place, stamina, desc: "説明", hasNew: () => true });
 const souq = base("souq", -10), creek = base("creek", 20), cafe = base("center_cafe", -10);
 const souqDay = dubaiSpotAt(souq, 0), creekDay = dubaiSpotAt(creek, 0);
 assert.equal(souqDay.stamina, -15, "昼のスークは体力を多めに使う（-10→-15）");
 assert.equal(creekDay.stamina, 12, "昼のクリーク沿いは夜ほど休まらない（+20→+12）");
-assert.equal(souqDay.desc, `説明。${DUBAI_HEAT.souq.desc}`);
-assert.equal(souqDay.heat, "昼の暑さで、いつもより体力を使った");
-assert.equal(creekDay.heat, "昼の日差しで、夜ほどは休めなかった");
+assert.equal(souqDay.desc, `説明 ${DUBAI_HEAT.souq.desc}`);
+assert.equal(souqDay.heat, "昼の暑さで いつもより体力を使った");
+assert.equal(creekDay.heat, "昼の日差しで 夜ほどは休めなかった");
 assert(Object.isFrozen(souqDay) && souqDay.hasNew() === true && souqDay.id === souq.id, "行き先の写し（印・id はそのまま）");
 assert.equal(dubaiSpotAt(souq, 1), souq, "夜はそのまま"); assert.equal(dubaiSpotAt(creek, 1), creek);
 assert.equal(dubaiSpotAt(cafe, 0), cafe, "屋内の行き先は昼もそのまま");
@@ -141,7 +141,7 @@ assert.match(main.ch4_dubai_cafe_revisit.lines.find(line => line.speaker === "ca
 // 台詞の長さ（1台詞48字・選択肢の外の文字。dialogue-edit スキル）
 for (const id of [...NIGHT_SCENE_IDS, ...STALL_SCENE_IDS]) for (const line of daily[id].lines) {
   assert(fullwidth(line.text) <= 48, `${id}: ${line.text}`);
-  if (line.speaker) assert(!line.text.endsWith("。"), `${id}: 台詞の末尾に「。」を付けない`);
+  assert(!/[。、]/.test(line.text), `${id}: 句読点を使わない`);
 }
 
 console.log("PASS ch4 Dubai local feel: daytime heat, lively nights, souq stall, dirham prices and greetings");
