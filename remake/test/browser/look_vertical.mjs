@@ -1214,9 +1214,10 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(await page.locator("#modal .modal-box.cfg-modal").count(), 1, "the settings box keeps its class");
     assert.equal(await page.locator("#modal .modal-box *").count(), 0, "no hidden landscape settings");
     const labels = await page.locator('[data-test="vt-sheet-pane"] .s-cfg-row > .rs-blk:first-child').allTextContents();
-    assert.deepEqual(labels.slice(0, 8), ["ミュート", "BGM", "効果音", "文字の速さ", "自動送り", "スキップ", "揺れ・閃光を減らす", "一度見た演出を短く"]);
+    assert.deepEqual(labels, ["BGM", "効果音", "文字の速さ", "自動送り", "会話スキップ", "揺れ・閃光を減らす", "一度見た演出を短く"]);
+    assert.equal(await page.locator(`.s-cfg-heading > ${t("sheet-cfg-mute")}`).textContent(), "ミュート OFF");
     await page.locator(t("sheet-cfg-mute")).tap();
-    assert.deepEqual([await page.locator(t("sheet-cfg-mute")).textContent(), await page.locator(t("sheet-cfg-mute")).getAttribute("aria-pressed")], ["ON", "true"]);
+    assert.deepEqual([await page.locator(t("sheet-cfg-mute")).textContent(), await page.locator(t("sheet-cfg-mute")).getAttribute("aria-pressed")], ["ミュート ON", "true"]);
     await page.locator('[data-test="sheet-cfg-text-speed"] button[value="3"]').tap();
     assert.equal(await page.locator('[data-test="sheet-cfg-text-speed"] [aria-checked="true"]').textContent(), "はやい");
     await page.locator(t("sheet-cfg-short-seen")).tap();
@@ -1235,7 +1236,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await page.locator(t("vt-chip-tab-config")).tap();
     await page.locator(t("sheet-cfg-close")).waitFor();
     assert.equal(await page.locator(t("sheet-cfg-close")).textContent(), "戻る");
-    assert.equal(await page.locator(t("sheet-cfg-mute")).textContent(), "ON", "the saved value shows when reopened");
+    assert.equal(await page.locator(t("sheet-cfg-mute")).textContent(), "ミュート ON", "the saved value shows when reopened");
     await page.locator(t("sheet-cfg-close")).tap();
     await page.waitForFunction(() => document.querySelector(".vt-shell")?.dataset.sheet === "menu");
   }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });

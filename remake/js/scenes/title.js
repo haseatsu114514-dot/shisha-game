@@ -389,25 +389,26 @@ export function showTitle(preparedArt = null) {
       if (resume === "continue") return loadGame(interrupted);
     }
     if (!pkg) return latest && loadGame(latest);
-    const choice = await modal({
-      title: "つづきから",
-      options: [
-        ...(latest ? [{
-          label: latest.key === SAVE_SLOTS[0].key ? "オートセーブ" : "セーブデータ",
-          sub: headline ? `${headline}から再開` : "保存したところから再開", value: "resume", primary: true, test: "continue-resume",
-        }] : []),
-        { label: "クリア後のデータ", sub: `${pkg.fromCycle}周目から引き継いで${pkg.fromCycle + 1}周目へ`,
-          value: "cleared", primary: !latest, test: "continue-cleared" },
-        { label: "戻る", value: "cancel", test: "continue-cancel" },
-      ],
-    });
-    if (!current()) return;
-    if (choice === "resume" && latest) return loadGame(latest);
-    if (choice !== "cleared") { refresh(); return; }
+    // クリア後のデータだけなら、そのまま引き継ぐ項目を選ぶ。
+    if (latest) {
+      const choice = await modal({
+        title: "つづきから",
+        options: [
+          { label: latest.key === SAVE_SLOTS[0].key ? "オートセーブ" : "セーブデータ",
+            sub: headline ? `${headline}から再開` : "保存したところから再開", value: "resume", primary: true, test: "continue-resume" },
+          { label: "クリア後のデータ", sub: `${pkg.fromCycle}周目から引き継いで${pkg.fromCycle + 1}周目へ`,
+            value: "cleared", test: "continue-cleared" },
+          { label: "戻る", value: "cancel", test: "continue-cancel" },
+        ],
+      });
+      if (!current()) return;
+      if (choice === "resume") return loadGame(latest);
+      if (choice !== "cleared") { refresh(); return; }
+    }
     const chapter = await loadFirstChapter();
     if (!chapter || !current()) return;
     const result = await openNextCycleOptions(meta);
-    if (!current()) return;
+    if (!current() || result.reason === "busy") return;
     if (!result.started) { refresh(); return; }
     leaving = true;
     clearLog();
@@ -637,6 +638,7 @@ export async function openConfig(opts = {}) {
   const setConfig = (key, value) => { config[key] = value; persist(); opts.onChange?.(key, value); };
   const setVolume = (key, value) => { config[key] = value; applyVolumes({ overrideBgmFade: key === "bgmVolume" }); persist(); opts.onChange?.(key, config[key]); };
   const toggleMute = () => { config.mute = !config.mute; delete config.muted; applyVolumes({ overrideBgmFade: true }); persist(); opts.onChange?.("mute", config.mute); };
+  const muteLabel = () => config.mute ? "ミュート ON" : "ミュート OFF";
   const setReduceShake = (on) => { config.reduceShake = on; document.body.classList.toggle("reduce-shake", config.reduceShake); persist(); opts.onChange?.("reduceShake", config.reduceShake); };
   const setShortSeen = (on) => {
     config.shortSeen = on;
@@ -650,7 +652,7 @@ export async function openConfig(opts = {}) {
   const segs = [
     { icon: "speed", label: "文字の速さ", test: "cfg-text-speed", choices: SPEEDS, current: () => String(config.textSpeed), pick: (v) => setConfig("textSpeed", Number(v)) },
     { icon: "auto", label: "自動送り", test: "cfg-auto-speed", choices: SPEEDS, current: () => String(config.autoSpeed), pick: (v) => setConfig("autoSpeed", Number(v)) },
-    { icon: "skip", label: "スキップ", test: "cfg-skip-mode", choices: [["seen", "読んだ文だけ"], ["all", "すべて"]],
+    { icon: "skip", label: "会話スキップ", test: "cfg-skip-mode", choices: [["seen", "読んだ文だけ"], ["all", "すべて"]],
       current: () => config.skipSeenOnly ? "seen" : "all", pick: (v) => setConfig("skipSeenOnly", v === "seen") },
   ];
   const options = [{ label: opts.closeLabel || "閉じる", value: true, primary: true, test: "cfg-close" }];
@@ -661,15 +663,14 @@ export async function openConfig(opts = {}) {
     return modal({
       title: "設定",
       verticalSheet: { form: "cfg", items: [
-        { heading: "音" },
-        { icon: "mute", label: "ミュート", toggle: { className: "cfg-mute", test: "cfg-mute", name: "ミュート", pressed: () => !!config.mute, run: toggleMute } },
+        { heading: "音", action: { tag: "button", cls: "cfg-mute", test: "cfg-mute", label: "ミュート", text: muteLabel, pressed: () => !!config.mute, run: toggleMute } },
         { icon: "note", label: "BGM", name: "BGM 音量", range: range("bgmVolume", "cfg-bgm-volume") },
         { icon: "sound", label: "効果音", name: "効果音 音量", range: range("seVolume", "cfg-se-volume") },
         { heading: "文字と演出" },
         ...segs.map((seg) => ({ icon: seg.icon, label: seg.label, seg })),
         { icon: "shake", label: "揺れ・閃光を減らす", check: { test: "cfg-reduce-shake", checked: () => !!config.reduceShake, set: setReduceShake } },
         { icon: "film", label: "一度見た演出を短く", check: { test: "cfg-short-seen", checked: () => !!(config.shortSeen || config.fastDaily), set: setShortSeen } },
-        ...(full ? [{ heading: "画面" }, { icon: "wide", label: "画面を広げる", button: { className: "btn small xfer-btn", test: full.test, text: full.label, run: full.run } }] : []),
+        ...(full ? [{ heading: "画面", action: { tag: "button", cls: "btn small xfer-btn", test: full.test, text: full.label, run: full.run } }] : []),
       ] },
       options, className: "cfg-modal", confirmSe: "uiDecide",
     });
@@ -706,31 +707,29 @@ export async function openConfig(opts = {}) {
   });
   // 既存端末の片方だけオンの値は開いただけでは変えず、操作時に両方へ反映する。
   shortSeen.checked = !!(config.shortSeen || config.fastDaily);
-  // ミュートは 🔇 のトグル（#2857）。保存キーは従来どおり config.mute。
   const mute = el("button.cfg-mute", {
     type: "button", dataset: { test: "cfg-mute" }, "aria-label": "ミュート", "aria-pressed": String(!!config.mute),
-    text: config.mute ? "🔇" : "🔊",
+    text: muteLabel(),
     onclick: (e) => {
       toggleMute();
       e.currentTarget.setAttribute("aria-pressed", String(config.mute));
-      e.currentTarget.textContent = config.mute ? "🔇" : "🔊";
+      e.currentTarget.textContent = muteLabel();
     },
   });
   const fullscreen = fullscreenButton();
-  const heading = (text) => el("h4.cfg-heading", { text });
+  const heading = (text, action) => el("h4.cfg-heading", [el("span", { text }), action]);
   // よく触る順（音 → 文字と演出 → 画面）。セーブの書き出し／読み込み・引き継ぎコードはタイトルの DATA だけに置く（#4871 オーナー決定 2026-12-06）
   return modal({
     title: "設定",
     body: el("div.cfg", [
-      heading("音"),
-      row("ミュート（すべての音を消す）", mute),
+      heading("音", mute),
       row("BGM 音量", range("bgmVolume", 0, 1, 0.05, "cfg-bgm-volume")),
       row("効果音 音量", range("seVolume", 0, 1, 0.05, "cfg-se-volume")),
       heading("文字と演出"),
       ...segs.map(segRow),
       row("揺れ・閃光を減らす", reduceShake),
       row("一度見た演出を短く", shortSeen),
-      ...(fullscreen ? [heading("画面"), el("div.cfg-row", [el("span", { text: "画面いっぱいに広げる" }), fullscreen])] : []),
+      ...(fullscreen ? [heading("画面", fullscreen)] : []),
     ]),
     options,
     className: "cfg-modal",

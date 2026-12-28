@@ -242,11 +242,15 @@ for (const meta of [null, META({ unlocked: false }), META({ carryPackage: null }
   if (!btn.disabled) {
     assert.match(findByClass(btn, "ti-note").text, /3周目へ/);
     btn.onclick();
+    await flush();
+    assert.equal(fx.modalCalls.length, 1, "クリア後のデータだけなら引き継ぐ項目を直接選べる");
     const { args, resolve } = fx.modalCalls[0];
-    assert.deepEqual(Array.from(args.options, o => o.test), ["continue-cleared", "continue-cancel"]);
-    resolve("cancel");
+    assert.equal(args.title, "3周目をはじめる");
+    assert.deepEqual(Array.from(args.options, o => o.test), ["cycle-start", "cycle-cancel"]);
+    resolve(args.options[1].value);
     await flush();
     assert.equal(fx.calls.resume.length + fx.calls.startNextCycle.length, 0);
+    assert.equal(fx.screens.at(-1).name, "title");
   }
 }
 for (const meta of [null, META({ carryPackage: null }), META()]) {
@@ -406,12 +410,13 @@ for (const meta of [null, META({ carryPackage: null }), META()]) {
   const title = await loadTitle(fx);
   title.showTitle();
   await flush();
-  findByTest(fx.screens.at(-1).root, "title-continue").onclick();
-  const select = fx.modalCalls[0];
-  select.resolve(select.args.options.find(o => o.test === "continue-cleared").value);
+  const btn = findByTest(fx.screens.at(-1).root, "title-continue");
+  btn.onclick();
+  btn.onclick(); // 本編の読み込み中に連打しても最初の選択画面で開始できる
   await flush();
-  assert.equal(fx.modalCalls[1].args.title, "3周目をはじめる");
-  fx.modalCalls[1].resolve(true);
+  assert.equal(fx.modalCalls.length, 1);
+  assert.equal(fx.modalCalls[0].args.title, "3周目をはじめる");
+  fx.modalCalls[0].resolve(true);
   await flush();
   assert.equal(fx.calls.startNextCycle.length, 1);
   assert.equal(fx.calls.newGame, 0, "周回開始で newGame() を呼ばない");
