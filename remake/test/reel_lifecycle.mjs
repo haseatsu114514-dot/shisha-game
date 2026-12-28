@@ -70,6 +70,7 @@ async function checkInstallation(label, run, touch = false, preview = false) {
   const assertGuide = async (growthMode) => {
     const guide = page.locator('[data-test="reel-guide-card"]');
     const text = await guide.innerText();
+    assert.match(text, /追い炭チャンス\s*BIGやフリーズのあとは5回転/);
     if (growthMode) {
       assert.match(text, /チェリー・ベル・ボーナスで経験値/);
       assert.match(text, /ハズレ・リプレイはなし/);
@@ -342,8 +343,10 @@ try {
       assert(await note.locator(".rn-panel").evaluate(n => n.scrollWidth <= n.clientWidth + 1));
     };
     await counter(4, 1, 1, 0);
+    assert.match(await note.locator(".rn-latest").innerText(), /追い炭チャンス\s*残り3G/);
     await select("過去");
     await counter(3, 0, 1, 1);
+    assert.doesNotMatch(await note.locator(".rn-latest").innerText(), /追い炭チャンス/);
     await select("‹ 古い");
     await counter(2, 1, 0, 1);
     await select("新しい ›");

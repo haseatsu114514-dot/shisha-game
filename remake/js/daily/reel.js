@@ -20,7 +20,7 @@ import { growthEnabled, awardSlotExp, slotExpForLevel, levelForExp, totalExpFor,
 import { bonusEmblem } from "./reel-emblem.js";
 import { startCelebration } from "./reel-celebration.js";
 import { startFlight, warmFlight } from "./reel-flight.js";
-import { albumButton, historyDetail, lastAction } from "./reel-journal.js";
+import { albumButton, historyDetail, lastAction, ZONE_NAME } from "./reel-journal.js";
 import { premiumArt } from "./reel-premiums.js";
 import { reelBigCount, reelHintText } from "../core/reel-progress.js";
 
@@ -908,8 +908,15 @@ function pick(pool) {
 }
 // 短い当選反応だけを未見優先にする。抽選用の乱数は使わない。
 // 「ポワッ」は当たりの時だけ言う合言葉。ハズレや予告の台詞には使わない。
-const WIN_LINES = ["ポワッ！ 当たりだよ！", "ポワッ！ 光ったよ！", "ポワッ！ ぷぷぷっ！", "ポワッ！ 来た来た！"];
-const REN_LINES = ["ポワッ！ また光った！", "ポワッ！ まだ光るよ！", "ポワッ！ ついてるね！"];
+// seenLines は添字で記録するため、新しい台詞は末尾に追加する。
+const WIN_LINES = [
+  "ポワッ！ 当たりだよ！", "ポワッ！ 光ったよ！", "ポワッ！ ぷぷぷっ！", "ポワッ！ 来た来た！",
+  "ポワッ！ この色、\nアツいでしょ？", "ポワッ！ 照れてないよ\n焼けてるの！",
+];
+const REN_LINES = [
+  "ポワッ！ また光った！", "ポワッ！ まだ光るよ！", "ポワッ！ ついてるね！",
+  "ポワッ！ まだアツい！",
+];
 function pickFresh(pool, key) {
   if (!pool.length) return "";
   const seenLines = state.reel.seenLines || (state.reel.seenLines = {});
@@ -1147,11 +1154,11 @@ async function presentSpin(r, fast) {
 const CUE_LINES = {
   blue: ["ん？ 次……？", "おや？", "ぷ？", "なにか来る？"],
   green: ["次 きてるかも……！", "…この感じ……", "ちょっと期待して！", "ぷぷ……次……？"],
-  red: ["次 アツいかも！", "ドキドキしてきた……！", "チャンスかもっ！", "これは……！"],
+  red: ["次 アツいかも！", "ドキドキしてきた……！", "チャンスかもっ！", "これは……！", "次、ボクよりアツいかも！"],
 };
 const CUE_SE = { red: () => SE.puka() };
 // 緑以上の予告が外れたとき
-const CUE_MISS = ["…あれ……？", "…ごめん……！", "今のはナシで！", "おかしいな〜", "期待させちゃった？", "ぐぬぬ 次こそ！"];
+const CUE_MISS = ["…あれ……？", "…ごめん……！", "今のはナシで！", "おかしいな〜", "期待させちゃった？", "ぐぬぬ 次こそ！", "アツいの、ボクだけだった♪"];
 
 // 役の恩恵をココタン口調で（数値は出さず体感語で）
 function benefitLine(r) {
@@ -1185,6 +1192,7 @@ const RARE_MISS = [
   "ねえ たまにはボクの話も♪", "（小声）誰が作ったんだろ これ", "スミさん さっき笑ってたよ？",
   "今 いい匂いした 気のせい？", "案外いいコンビかもね", "キミの煙 ボク好きだよ",
   "ボク 夜はどこで寝てると思う？", "光る瞬間はね ボクにも見えないんだ",
+  "ボクの前世？ ヤシの実の殻だよ♪",
 ];
 const bonusName = (r) => (r.role === "big" || r.overlap === "big" ? "ビッグボーナス" : r.role === "rare" ? "プレミア" : "レギュラーボーナス");
 
@@ -1359,7 +1367,7 @@ function settleBonus({ result: b, done, owner, lampStartedAt, mode = "post" }, f
           }, 1000);
           if (b.zone && !reel.learned?.zone && !await waitForReel(owner, 3000)) return;
         }
-        if (b.zone) await learnOnce("zone", `ココタンタイム！次の${JUG_REN.games}回転は当たりやすいよ！`, reel, host);
+        if (b.zone) await learnOnce("zone", `${ZONE_NAME}！ 次の${JUG_REN.games}回転は光りやすいよ！`, reel, host);
       }
     } catch (e) {
       console.warn("[reel] bonus finish", e);
@@ -1569,7 +1577,7 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt,
       if (bonus === "freeze") {
         board.append(el("div.rc-zone.rc-freeze-sub", { text: "ロングフリーズ！" }));
       } else if (result.zone) {
-        const text = "ココタンタイム！";
+        const text = `${ZONE_NAME}！`;
         if (portraitReel) board.append(el("div.rc-zone", { text }));
         else bubble(text, 2600);
       }
@@ -1778,7 +1786,7 @@ export const GUIDE = [
   { head: "もう1回転", body: "水滴が3つ揃うと再遊技 体力はそのまま 1行動で合計4回転まで", art: ["replay", "replay", "replay"] },
   { head: "左下のチェリー", body: "左だけに止まるとチャンス 少し待って光ればボーナスも！", art: ["cherry"] },
   { head: "記録の見方", body: "1Gは1回転 ハマりは前の当たりからの回転数 棒を押すと詳細へ" },
-  { head: "ココタンタイム", body: "BIGのあとは次のボーナスに期待 残り回転数は「記録」に表示" },
+  { head: ZONE_NAME, body: `BIGやフリーズのあとは${JUG_REN.games}回転、当たりやすくなるよ！ 残りは「記録」で確認` },
   { head: "設定1〜6", body: "大きいほど当たりやすい（必ず当たるわけではない）" },
   { head: "設定が変わる", body: "前回の抽選から7日／章が変わると選び直し 同じ設定や低い設定もある" },
   { head: "ガックン", body: "リールがガクッ＝章の始まり・設定変更後・ロード後の合図" },

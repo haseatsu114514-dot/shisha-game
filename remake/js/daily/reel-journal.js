@@ -2,6 +2,8 @@
 import { el } from "../core/util.js";
 import { STAT_JA } from "../core/state.js";
 
+export const ZONE_NAME = "追い炭チャンス";
+
 const EFFECTS = {
   ice: ["銀耳の閃光", "銀の耳の先まで青白い光が走る"],
   blink: ["びっくり金点滅", "金の光にびっくりして たれ耳がぴんと立つ"],
@@ -29,7 +31,7 @@ export function lastAction(s, zoneLeft, previous) {
   return el("section.rn-latest", [
     el("div.rn-line", [
       el("span", previous ? "最後の行動" : "直近の行動"),
-      zoneLeft > 0 ? el("b", `ココタンタイム　残り${zoneLeft}G`) : null,
+      zoneLeft > 0 ? el("b", `${ZONE_NAME}　残り${zoneLeft}G`) : null,
     ]),
     el("div.rn-last-result", [
       icon ? el("span.rn-token", [el(`span.sym.sym-${icon}`, { "aria-hidden": "true" })]) : null,
