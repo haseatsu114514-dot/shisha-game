@@ -634,6 +634,8 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
   font-size: clamp(13px, 3.75cqw, 17px); font-weight: 500;
   letter-spacing: .2em; text-indent: .2em; color: #d5c7e9;
 }
+/* 回る輪は文字の左へはみ出させ、文字そのものを中心軸に残す（輪1.15em＋すき間.6em）。 */
+.has-flavor:not(.is-ready) .loading-status::before { margin-left: -1.75em; }
 /* 完了時の読み上げは残し、画面に出す案内は「タップで進む」に一本化する。 */
 .loading-gate.has-flavor.is-ready .loading-status { opacity: 0; }
 .loading-gate.has-flavor.is-ready .loading-status::before,
