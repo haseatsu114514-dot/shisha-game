@@ -1039,7 +1039,8 @@
   flex: 0 0 35%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
   contain: size; align-items: center; min-width: 0; padding-bottom: var(--u);
 }
-.vt-loadout-stand img { filter: drop-shadow(2px 2px white) drop-shadow(2px 3px var(--plum)); }
+/* height: 100% だと iPhone では下の「使用中の台」まで絵が伸びる（#6356） */
+.vt-loadout-stand .vt-loadout-model { height: auto; align-self: stretch; filter: drop-shadow(2px 2px white) drop-shadow(2px 3px var(--plum)); }
 .vt-loadout-stand span {
   writing-mode: vertical-rl; padding: .4em .2em; border-inline-start: 3px solid var(--accent);
   background: var(--plum); font-size: max(12px, calc(1.35 * var(--u))); font-weight: 700;
@@ -1129,7 +1130,8 @@
   display: grid; justify-items: center; align-content: center; position: relative; min-width: 0;
   grid-template-rows: calc(7 * var(--u)) auto auto; gap: 2px; padding: 3px 0;
   border: 2px solid var(--hairline); border-radius: 2px; background: white; color: inherit; font: inherit;
-  & img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(1px 2px 1px #35195542); }
+  /* height: 100% だと iPhone では行ではなく札全体の高さになり、絵が下の文字に重なる（#6356） */
+  & img { width: 100%; height: auto; align-self: stretch; object-fit: contain; filter: drop-shadow(1px 2px 1px #35195542); }
   & .vt-rig-status { padding: .07em .6em; color: var(--violet); }
   &[data-status="equipped"] .vt-rig-status { background: var(--violet); clip-path: var(--menu-cut); color: white; }
   &[data-status="locked"] { background: var(--wash); color: #5b506e; border-style: dashed; }

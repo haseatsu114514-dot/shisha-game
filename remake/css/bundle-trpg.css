@@ -5813,10 +5813,13 @@ html:root[data-density="phone"] .trpg-picturebook .trpg-picturebook-close {
   gap: 12px;
 }
 .trpg-picturebook[data-layout="portrait"] .trpg-picturebook-title { line-height: 1.25; overflow-wrap: anywhere; }
+/* height: 100% だと iPhone では行ではなく画面全体の高さになり、絵の下が文章の板に隠れる（#6356） */
 .trpg-picturebook[data-layout="portrait"] .trpg-picturebook-image {
   position: static;
   grid-row: 2;
   z-index: auto;
+  align-self: stretch;
+  height: auto;
   min-height: 0;
   object-fit: contain;
 }

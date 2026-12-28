@@ -819,7 +819,8 @@
 #stage .tetsuko-time .tt-visitor-book .tt-page.right .tt-polaroid {
   float: left; margin: 0 calc(12 * var(--u)) calc(5 * var(--u)) 0; width: min(30%, 96 * var(--u));
   height: auto; aspect-ratio: 230 / 266; padding: 2% 2% 5%; }
-#stage .tetsuko-time .tt-visitor-book .tt-page.right .tt-polaroid > .tt-guest-portrait { display: block; height: 100%; }
+/* height: 100% だと iPhone では額の余白まで含めた高さになり、猫が額の縁へはみ出す（#6356） */
+#stage .tetsuko-time .tt-visitor-book .tt-page.right .tt-polaroid > .tt-guest-portrait { display: block; height: auto; aspect-ratio: 74 / 76; }
 #stage .tetsuko-time .tt-visitor-book .tt-page.right .tt-visitor-detail:has(.tt-polaroid) h4 { margin: 0 0 .25em; }
 #stage .tetsuko-time .tt-visitor-book .tt-guest-comment { margin-top: .35em; }
 

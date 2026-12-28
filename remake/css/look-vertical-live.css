@@ -1312,7 +1312,7 @@ body:has(#screen > .axe-bar-menu, #stage .axe-rush),
   & .ts-live-bug :is(b, span, .tournament-live), & .ts-live-chip :is(b, i, em) {
     font-size: max(12px, calc(1.25 * var(--u))); font-weight: 800; letter-spacing: .02em;
   }
-  & .ts-live-rank { padding-inline: 4px 10px; }
+  & .ts-live-rank { padding-inline: 4px 20px; } /* 右端の斜めの切り口（18px）に、最後の札を入れない（#6356） */
   & .ts-live-chip { padding-inline: 3px; }
 }
 :root[data-vt-tournament] #stage {
