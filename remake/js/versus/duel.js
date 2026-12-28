@@ -99,12 +99,13 @@ function opponent(other, seat, judges, room, stamps, ghost) {
 }
 
 async function make(ui, { players, rival, side, stamps }, room) {
-  ui.music("craft");
+  ui.music("gear");
   const id = players[side].character;
   const judges = createJudgeData(rival, { sound: ui.sound, maker: () => makerTag(id, side, true) });
   try {
     const equipment = await chooseEquipment(rival, true, ui.sound, judges, { ...players[side], side }, room?.ended);
     if (!equipment) return null;
+    ui.music("craft");
     state.flavors = Object.keys(FLAVORS);
     state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 12]));
     const avatar = { id, mixLabel: makerTag(id), tools: rivalTools(id), name: names[id], face: duelFaceUrl(id), intro: castArt(id, ".vd-fighter") };

@@ -852,6 +852,7 @@ function result(rival, match, prev, saved, game, still) {
   }
   if (won && rival.reward) game.markNewFlavor(rival.reward);
   show(screen);
+  if (won) music("win");
   const next = screen.querySelector(".sv-go");
   next.focus({ preventScroll: true });
   if (clear) {
@@ -879,7 +880,7 @@ async function drama(leap) {
   const slow = setTimeout(() => root.append(el("div.sv-wait", { role: "status", text: "エンディングを準備中…" })), 180);
   try {
     const game = await prepare().finally(() => clearTimeout(slow));
-    music("result");
+    music("afterglow");
     const told = game.ending(progress, leap);
     root.hidden = true;
     await told;
