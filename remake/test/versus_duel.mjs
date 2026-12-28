@@ -102,8 +102,11 @@ assert.equal(compareEntries(naru, half, sweet).votes[1].marks, undefined);
   assert.equal(venue.judges[1].id, naru.judges[1].id);
   const play = cup => compareGhost(venue, cup, ghost, [], serious);
   assert.equal(play(close).winner, 1);
-  const draw = play({ ...entry(80, { chocolate: 6, cola: 6 }), resistance: waterResistance(.54) });
+  // コーラは半量が刺激。2gならCの好物に届き、6gならBの応援も覆す。
+  const draw = play({ ...entry(80, { chocolate: 10, cola: 2 }), resistance: waterResistance(.54) });
   assert.equal(draw.winner, null);
+  assert.deepEqual(draw.votes.map(v => v.side), [null, 1, 0]);
+  assert.equal(play({ ...entry(80, { chocolate: 6, cola: 6 }), resistance: waterResistance(.54) }).winner, 0);
   assert.deepEqual(nextSeries(scoreSeries(serious, draw), () => 0), serious);
 
   // なるの店ではBの応援を味で覆し、同じ「重い」でも水量を1%動かしてAの票を取れる。
@@ -130,8 +133,8 @@ assert.equal(compareEntries(naru, half, sweet).votes[1].marks, undefined);
 
 // 得意・苦手は味の判定だけを動かす。得意と苦手の差が半分を超えた分だけ、正負対称。
 for (const [id, good, weak] of [
-  ["naru", "cola", "rose"], ["ageha", "peach", "mint"],
-  ["adam", "rose", "cola"], ["minto", "mint", "peach"],
+  ["naru", "chocolate", "rose"], ["ageha", "peach", "mint"],
+  ["adam", "rose", "chocolate"], ["minto", "mint", "peach"],
 ]) {
   assert.equal(flavorEdge(id, { [good]: 12 }), .6);
   assert.equal(flavorEdge(id, { [weak]: 12 }), -.6);
@@ -140,8 +143,12 @@ for (const [id, good, weak] of [
   assert.equal(flavorEdge(id, { [weak]: 10, [good]: 2 }), -.2);
   assert.equal(flavorEdge(id, {}), 0);
 }
-assert.equal(flavorEdge("naru", { cola: 7, mint: 5 }), .1);
-assert.equal(flavorEdge("adam", { cola: 7, mint: 5 }), -.1);
+assert.equal(flavorEdge("naru", { chocolate: 7, mint: 5 }), .1);
+assert.equal(flavorEdge("adam", { chocolate: 7, mint: 5 }), -.1);
+for (const id of ["cola", "midsummer"]) {
+  assert.equal(flavorEdge("naru", { [id]: 12 }), 0);
+  assert.equal(flavorEdge("adam", { [id]: 12 }), 0);
+}
 assert.equal(flavorEdge("ageha", { white_gummy_bear: 12 }), 0);
 assert.equal(flavorEdge("ageha", { double_apple: 12 }), 0);
 // 定番の葉にも箱の印の通りの補正。同じ系統のレモンと差をつけない。
