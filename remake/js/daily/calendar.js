@@ -708,9 +708,9 @@ async function takeAction() {
     }
     if (!(await guardInvitation(inv))) return;
     await travelToInvitation(inv);
-    const { done, spent, xp } = await runInvitation(inv, { advanceSlot: true });
+    const { done, spent } = await runInvitation(inv, { advanceSlot: true });
     if (!done || state !== invOwner) return;
-    await afterAction({ exerted: true, spent, xp });
+    await afterAction({ exerted: true, spent });
     return;
   }
   deliverFirstLimeTonight();
@@ -806,7 +806,7 @@ async function takeAction() {
       exp: (result) => result.exp || spotExpTarget(spot),
     });
   } finally { saveGate.release?.(); }
-  const { value: { used, exerted, slotsUsed = 1, storyVisit = false }, spent, xp } = outcome;
+  const { value: { used, exerted, slotsUsed = 1, storyVisit = false }, spent } = outcome;
   if (!used || state !== spotOwner) return;
   // 登録や下見は対象外。両支店で共有し、精算済みの一回の来店で一つだけ聞く。
   if (spot.cost && (spot.id === "c_station" || spot.id === "ch2_c_station")) {
@@ -838,7 +838,7 @@ async function takeAction() {
   }
   // slotsUsed は日常側が追加で進める枠数。行き先で精算済みなら 0。
   state.slot = Math.min(2, state.slot + slotsUsed);
-  await afterAction({ exerted, spent, xp });
+  await afterAction({ exerted, spent });
 }
 
 async function performSpotAction(spot, saveGate, work, { promise = false } = {}) {
@@ -1130,7 +1130,7 @@ async function runInvitation(inv, { advanceSlot = false } = {}) {
   const owner = state, slot = state.slot;
   const releaseSave = holdActionSave(owner);
   try {
-    const { value: done, spent, xp } = await paidAction(() => meetInvitation(inv), {
+    const { value: done, spent } = await paidAction(() => meetInvitation(inv), {
       ...invitationGrowth(inv.event), primary: CHAR_STAT[inv.sender], exp: invitationExp(inv), cancelled: met => !met,
     });
     if (done && state === owner) {
@@ -1144,7 +1144,7 @@ async function runInvitation(inv, { advanceSlot = false } = {}) {
         state.slot = slots > 1 ? Math.min(2, slot + slots) : state.slot + slots;
       }
     }
-    return { done, spent, xp };
+    return { done, spent };
   } finally { releaseSave(); }
 }
 
@@ -1236,10 +1236,10 @@ function cancelSamechanAppointment(inv) {
 }
 
 /** 行動を1回使ったあと: そのイベントの終わりにスロットが1回転。告白は営業後に endDay で扱う */
-async function afterAction({ exerted = false, spent = 0, xp = 0 } = {}) {
+async function afterAction({ exerted = false, spent = 0 } = {}) {
   // 警告の承諾回数ではなく、実際に消耗した行動の終了時に一度だけ抽選する。
   if (exerted && !state.flags._cold_pending && catchesCold(staminaRatio({ forCondition: true }))) state.flags._cold_pending = true;
-  spinReel({ spent, xp });
+  spinReel({ spent });
   // 結果を見せる直前にスロット側で確定保存する。行動後の通知は日常ループで一度だけ出す。
   if (!state.reel?.pending?.length) save({ quiet: true });
   // 昼夜とも、別イベントやマップ・翌朝へ進む前に、この行動の演出を完了する。
@@ -1312,11 +1312,11 @@ async function endDay({ returnedToTonari = false } = {}) {
     await beat(appointment.afterClose ? "——店の営業が終わってから、約束の場所へ。"
       : rested ? "休養のあと、LIMEで約束した場所へ——" : "仕事を終え、LIMEで約束した場所へ。");
     if (state !== apptOwner || state.pendingInvite !== appointment) return;
-    const { done, spent, xp } = await runInvitation(appointment);
+    const { done, spent } = await runInvitation(appointment);
     if (state !== apptOwner || !done && state.pendingInvite === appointment) return;
     if (done) {
       delete state.flags._home_tonight;
-      await afterAction({ exerted: true, spent, xp });
+      await afterAction({ exerted: true, spent });
       if (state !== apptOwner) return;
       metTonight = true;
       companion = appointment.sender;

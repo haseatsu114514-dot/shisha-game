@@ -1579,11 +1579,11 @@ export const SE = {
   },
   slotStop: (i = 0) => {
     if (!seEnabled() || rotateHeld) return;
-    const freq = [523, 659, 784][i];
-    noise({ filter: 2700, dur: .023, vol: .22 });
+    const freq = [523, 622, 740][i];
+    noise({ filter: 2450 + i * 180, dur: .021, vol: .17 });
     tone({ freq: 265, to: 96, type: "triangle", dur: .065, vol: .17, attack: .001 });
-    tone({ freq, type: "square", dur: .081, vol: .064, delay: .009, attack: .002 });
-    tone({ freq: freq * 2, dur: .12, vol: .072, delay: .012 });
+    tone({ freq, type: "triangle", dur: .085, vol: .105, delay: .008, attack: .002 });
+    tone({ freq: freq * 2, dur: i === 2 ? .072 : .1, vol: .055, delay: .012 });
   },
   // 点灯の一撃に続く「ぷぷぷっ」。プレミアだけ高音のきらめきが追いかける。
   slotPeka: (premium = false) => {

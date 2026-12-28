@@ -342,6 +342,7 @@
 #stage[data-portrait-scene] .rn-cols { grid-template-columns: 1fr; }
 #stage[data-portrait-scene="reel"] .reel-night {
   display: grid; place-items: center; isolation: isolate;
+  pointer-events: auto;
   --rw-ink: #210d3e;
   --rw-gold: #ffdc57;
   overflow: clip;
@@ -351,8 +352,10 @@
 #stage[data-portrait-scene="reel"] .rw-result:not(:empty) {
   --ticket: #ffdb54;
   position: absolute; top: calc(50% + 276px);
-  color: var(--rw-ink); font-weight: 900; font-size: 27px; letter-spacing: .14em;
-  line-height: 56px; min-width: 272px; text-align: center;
+  color: var(--rw-ink); font-weight: 900; font-size: 28px; letter-spacing: .04em;
+  /* 両端の切り込みの内側に役名と実増加を収める。 */
+  line-height: 56px; min-width: 272px; padding-inline: 40px;
+  white-space: nowrap; text-align: center;
   background: linear-gradient(110deg, transparent 6%, var(--ticket) 6% 94%, transparent 94%);
   filter: drop-shadow(0 5px var(--rw-ink));
   rotate: -3deg;
@@ -380,7 +383,7 @@
 }
 #stage[data-portrait-scene="reel"] .reel-night .rn-label[data-hide-in-portrait] { display: none; }
 #stage[data-portrait-scene="reel"] .reel-night .reel-widget {
-  position: relative; inset: auto; scale: 3.15; transform-origin: center;
+  position: relative; inset: auto; scale: 3.15; transform-origin: center; pointer-events: auto;
 }
 #stage[data-portrait-scene="reel"] .reel-night .rw-bubble {
   left: 50%; bottom: calc(100% + 15px); z-index: 3; translate: -50% 0; max-width: 175px; white-space: normal; font-size: 12px;
@@ -393,25 +396,29 @@
 #stage[data-portrait-scene="reel"] .reel-night .rw-bubble::after { left: 50%; margin-left: -5px; }
 :is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) :is(.reel-widget, .rc-machine) .rw-machine::before {
   z-index: 0;
-  background-image: url("../img/ui/pakki-slot/bezel-portrait.webp");
-  filter: hue-rotate(-69deg) saturate(.87);
+  background-image: url("../img/ui/pakki-slot/bezel-orbit.svg");
 }
 :is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) :is(.rw-reel, .rc-reel) { z-index: 1; }
 :is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) .rw-lever-arm {
-  right: calc(-13px * var(--slot-scale));
-  bottom: calc(9px * var(--slot-scale));
-  width: calc(21px * var(--slot-scale));
-  height: calc(52px * var(--slot-scale));
+  right: calc(-18 * var(--unit));
+  bottom: calc(10 * var(--unit));
+  width: calc(23 * var(--unit));
+  height: calc(56 * var(--unit));
   z-index: 3;
-  transform-origin: 43% 88%;
-  filter: hue-rotate(-69deg) drop-shadow(0 2px 3px #17062888);
-  background: url("../img/ui/pakki-slot/lever-portrait.webp") center / contain no-repeat;
+  transform-origin: 33% 88%;
+  filter: drop-shadow(0 2px 2px #1404238c);
+  background: url("../img/ui/pakki-slot/lever-orbit.svg") center / contain no-repeat;
 }
 :is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) .rw-lever-arm::before,
 :is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) .rw-lever-arm::after,
 :is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) .rw-lever-pivot { display: none; }
 :is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) .lever-pull .rw-lever-arm { animation-name: rw-lever-portrait; }
-@keyframes rw-lever-portrait { 35% { transform: rotate(28deg); } }
+/* 支点を固定し、右端からはみ出さず奥へ押し込む。 */
+@keyframes rw-lever-portrait {
+  35% { transform: rotate(18deg) scaleY(.64); }
+  72% { transform: rotate(-3deg) scaleY(1.02); }
+}
+.reduce-shake #stage .lever-pull .rw-lever-arm { animation: none; }
 
 /* 回転初フレームから点灯を反映するため、ランプは場面の判定を待たず縦の見た目でスタイルを当てる。 */
 :root[data-look="vertical"] #stage .reel-night.show:has(.lamp-lit:is([data-lamp-pattern="blink"], [data-lamp-pattern="rhythm"])) {
@@ -485,7 +492,7 @@
   bottom: max(18px, env(safe-area-inset-bottom));
 }
 #stage[data-portrait-scene="reel"] .rc-board.done .rc-label {
-  animation: rc-emblem-in .58s cubic-bezier(.16,1.22,.25,1) both;
+  animation: rc-emblem-in .48s .16s cubic-bezier(.16,1.22,.25,1) both;
 }
 @keyframes rc-emblem-in {
   from { opacity: 0; transform: translateY(100px) scale(.4); }

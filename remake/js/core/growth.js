@@ -486,13 +486,13 @@ export function holdExpChip() {
 function scaledExp(s, base, { key, first, chapterScaled }) {
   const firstBonus = first && growthSkill(s, "K04") ? 1 + SKILL_TUNING.first : 1;
   const chapterMultiplier = chapterScaled ? 1 : CHAPTER_MULT[s.chapter] || 1;
-  // スロットは「学び」を含む行動経験値への上乗せなので、ここでは「勘」だけを使う。
+  // スロットの専用報酬には「勘」だけが効く。
   const perks = growthPerks(s);
   const perkBonus = 1 + ((key === "pakki_slot" ? perks?.luck : perks?.exp) || 0) / 100;
   return Math.round(base * chapterMultiplier * firstBonus * perkBonus);
 }
 
-// 加算と記録だけ行う。ミニゲームの初回報酬は行動EXPと分け、スロットで再び倍増させない。
+// 加算と記録だけ行う。ミニゲームの初回報酬は行動EXPと分ける。
 function creditExp(g, value, key) {
   const amount = Math.min(totalExpFor(MAX_LEVEL) - g.xp, value);
   if (!(amount > 0)) return 0;
@@ -522,14 +522,28 @@ export function gainExp(base, { key = null, tag = null, silent = false, source =
   return amount;
 }
 
-// 旧セーブの未精算結果と登録時の体験回転は、行動EXPを持たないため固定報酬を使う。
+// 行動内容に左右されない上乗せ。必要EXPが急に伸びるLv.11〜30だけ刻みを細かくする。
+// 配列の順はチェリー・ベル・REG・BIG（専用役も同額）・フリーズ。
+const SLOT_AWARDS = [
+  [ 1, 10, 15,  90, 130, 200],
+  [11, 12, 19, 100, 145, 220],
+  [21, 15, 23, 110, 160, 240],
+  [31, 18, 27, 120, 175, 265],
+  [61, 20, 30, 130, 190, 285],
+];
+export function slotExpForLevel(role, level) {
+  const [, cherry, bell, reg, big, freeze] = SLOT_AWARDS.findLast(([min]) => level >= min) || SLOT_AWARDS[0];
+  return { cherry, bell, reg, big, rare: big, freeze }[role] || 0;
+}
+
+// 旧セーブ専用。行動EXPのある保留は当時の倍率、ない保留は当時の固定報酬＋章補正。
 export const SLOT_EXP = { cherry: 10, bell: 15, reg: 90, big: 130, rare: 130, freeze: 200 };
 const SLOT_EXP_MULTIPLIERS = { cherry: 1.25, bell: 1.5, reg: 2, big: 3, rare: 3, freeze: 4 };
-/** スロットの当たり1回ぶんの経験値を入れる。通知はスロットの演出で出す。戻り値=入った量 */
-export function awardSlotExp(role, { committed = false, actionXp } = {}) {
-  // 行動で獲得した分には章倍率が入っている。スロットでは倍率の増加分だけを加える。
-  const chapterScaled = Number.isFinite(actionXp);
-  const base = chapterScaled ? actionXp * ((SLOT_EXP_MULTIPLIERS[role] ?? 1) - 1) : SLOT_EXP[role];
+/** スロットの当たり1回ぶんの経験値を入れる。戻り値は上限を反映した実増加。 */
+export function awardSlotExp(role, { committed = false, actionXp, slotXp } = {}) {
+  const chapterScaled = Number.isFinite(slotXp) || Number.isFinite(actionXp);
+  const base = Number.isFinite(slotXp) ? slotXp
+    : chapterScaled ? actionXp * ((SLOT_EXP_MULTIPLIERS[role] ?? 1) - 1) : SLOT_EXP[role];
   return gainExp(base, { key: "pakki_slot", silent: true, committedSlot: committed, chapterScaled });
 }
 
