@@ -1646,6 +1646,8 @@
 
 /* パートが変わる時の見出し（versus/part-call.js）。SHISHA MAKE START と同じ墨の帯。上段は隠さず、下の操作も止めない。 */
 .vs-part { position: absolute; z-index: 28; pointer-events: none; inset: 0; overflow: hidden; }
+/* CPU戦の配合は15種の棚が案内欄を押し上げる。帯が消えるまで案内の場所だけ残す。 */
+.vtc[data-step="mix"] > .vs-part:not([hidden]) ~ .vtc-body .vtc-telop { visibility: hidden; }
 .vs-part-band {
   position: absolute; isolation: isolate; left: -6%; right: -6%; top: calc(max(var(--u), env(safe-area-inset-top, 0px)) + 8.4 * var(--u)); rotate: -4deg;
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: calc(1 * var(--u)) calc(1.2 * var(--u));
