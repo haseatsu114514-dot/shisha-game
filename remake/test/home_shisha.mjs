@@ -59,9 +59,9 @@ assert.equal(kuji.chapterMin, 1, "台が当たるくじは第1章から");
 assert.equal(kuji.prizes.find((p) => p.rank === "S").equipId, rig.PRO_RIG);
 const sumiScene = read("../../data/dialogue/ch1_sumi.json").dialogues.find((d) => d.dialogue_id === rig.RIG_SCENE);
 assert(sumiScene?.lines.some((l) => l.text?.includes("ミャア")), "スミさんがミャアの卓上台を貸す場面");
-assert.equal(sumiScene.lines.find((l) => l.speaker === "sumi").text, "これ、貸してやる");
+assert.equal(sumiScene.lines.find((l) => l.speaker === "sumi").text, "これ 貸してやる");
 assert(sumiScene.lines.some(l => l.text?.includes("自分の台が手に入ったら返してくれ")));
-assert.match(sumiScene.lines.map(l => l.text || "").join(" "), /一酸化炭素.*中毒.*命.*窓を少し開けたくらいで安心するな.*十分に換気できない部屋じゃ、炭は使うなよ/);
+assert.match(sumiScene.lines.map(l => l.text || "").join(" "), /一酸化炭素.*中毒.*命.*窓を少し開けたくらいで安心するな.*十分に換気できない部屋じゃ 炭は使うなよ/);
 // 中盤の修行（DAY7 の中間準備）の最後に渡す
 const ch1Source = fs.readFileSync(new URL("../js/chapters/ch1.js", import.meta.url), "utf8");
 const midPrep = ch1Source.slice(ch1Source.indexOf("async function midPreparation"), ch1Source.indexOf("async function rehearsal"));

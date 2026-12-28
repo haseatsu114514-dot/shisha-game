@@ -34,13 +34,13 @@ await suite("ch1-presentation", async check => {
       assert.deepEqual(order, ["room", "play", "hand", "learn", "cheer", "reach", "pause", "rewind", "replay", "loud", "face", "plume", "silent", "off", "out"]);
       // どの大会かは言わない（第4章のネタバレになる）。試合の種類（決勝・四人対戦）も実況しない（#5005）
       assert(!lines.some(l => /世界大会|決勝|四人対戦|4人対戦/.test(l.text)), "the cold open does not name the world final or a four-player match");
-      assert(lines.some(l => /リードしている一人に、スポットが当たっている/.test(l.text)), "the recording is one person in the lead, under a spotlight");
+      assert(lines.some(l => /リードしている一人に スポットが当たっている/.test(l.text)), "the recording is one person in the lead, under a spotlight");
       assert(lines.some(l => /調整する手元を拾う/.test(l.text)), "the camera picks up the hands adjusting");
       assert(!lines.some(l => /はじめ/.test(l.text)), "the cold open does not name Hajime");
-      assert.deepEqual(lines.filter(l => /優勝/.test(l.text)).map(l => l.text), ["…なんで、これで優勝したんだ"], "only the doctor's slip may say he won");
+      assert.deepEqual(lines.filter(l => /優勝/.test(l.text)).map(l => l.text), ["…なんで これで優勝したんだ"], "only the doctor's slip may say he won");
       assert(lines.some(l => l.text.startsWith("…失礼")), "the doctor corrects himself");
-      assert(!lines.some(l => /なんだよ、この煙|誰の前にでも/.test(l.text)), "the old smoke slip and the later catchphrase stay out");
-      assert(lines.some(l => l.text === "それでも、覚えさせます。この一台を。"), "the closing line stays fixed");
+      assert(!lines.some(l => /なんだよ この煙|誰の前にでも/.test(l.text)), "the old smoke slip and the later catchphrase stay out");
+      assert(lines.some(l => l.text === "それでも 覚えさせます この一台を"), "the closing line stays fixed");
       // 引きのスチル（「録画だ」の行まで）→ 録画のカット（トングは手が動く所だけ → 横顔 → 後ろ姿）。どの絵が出るかは shot で決まる（COP06）
       const art = (await scene.getAttribute("data-art")).split(" ").filter(Boolean);
       assert.deepEqual(art.sort(), Object.keys(await page.evaluate(() => V.cold.COLD_OPEN_ART)).sort(), "all cold-open art is in the manifest");
@@ -71,7 +71,7 @@ await suite("ch1-presentation", async check => {
       await page.evaluate(() => V.vn.hooks.onLine("other-scene", { text: "1年前", shot: "out" }));
       assert.equal(await page.locator(".cold-open.out").count(), 0);
       await page.evaluate(() => {
-        const line = V.data.DB.dialogues.ch1_cold_open.lines.find(l => l.text?.includes("あの頃、tonariで"));
+        const line = V.data.DB.dialogues.ch1_cold_open.lines.find(l => l.text?.includes("あの頃 tonariで"));
         if (!line) throw new Error("Missing flashback cue");
         V.vn.hooks.onLine("ch1_cold_open", line);
       });
@@ -260,7 +260,7 @@ await suite("ch1-presentation", async check => {
       });
       await page.locator('[data-test="standings-recognition"]').waitFor();
       await assertFits(page, ".sd-recognition");
-      assert.match(await page.locator('[data-test="standings-recognition"]').textContent(), /コンロの上で、炭は角まで赤く焼けていた/);
+      assert.match(await page.locator('[data-test="standings-recognition"]').textContent(), /コンロの上で 炭は角まで赤く焼けていた/);
       assert.equal(await page.locator('.sd-row[data-id="hajime"] .sd-points').textContent(), "1pt");
       await page.waitForTimeout(100); await page.screenshot({ path: `${shots}/${device}-recognition.png` });
       await select(page, '[data-test="standings-next"]', touch);

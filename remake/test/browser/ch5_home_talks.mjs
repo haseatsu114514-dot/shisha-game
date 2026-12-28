@@ -197,7 +197,7 @@ await suite("ch5-home-talks", async check => {
     let state = await get(page);
     let text = await logText(page);
     assert.match(text, /炭より先に持ち点の表を見てなすった/, "Kanzaki says he saw through the Chapter 2 win");
-    assert.match(text, /世界から、よく戻りなすった/);
+    assert.match(text, /世界から よく戻りなすった/);
     assert.doesNotMatch(text, /昼の侠煙堂/, "the one-time talk has its own arrival, no day greeting");
     assert.equal(state.flags.ch2_kumicho_after_ch2_done, true);
     assert.equal(state.money, before.money - 3000, "the usual 3,000 yen");
@@ -225,7 +225,7 @@ await suite("ch5-home-talks", async check => {
     text = await logText(page);
     assert.match(text, /昼の侠煙堂/, "back to the usual day greeting");
     assert.match(text, /そこのと座り比べてくんな/, "the first of the new recurring talks");
-    assert.doesNotMatch(text, /持ち点の表|世界から、よく戻りなすった/, "the aftermath is read once");
+    assert.doesNotMatch(text, /持ち点の表|世界から よく戻りなすった/, "the aftermath is read once");
     assert.equal(state.money, before.money - 3000);
     assert.equal(state.flags._ch2_talks?.kumicho, (before.flags._ch2_talks?.kumicho || 0) + 1);
   });
@@ -412,7 +412,7 @@ await suite("ch5-home-talks", async check => {
     await page.locator(dt("vt-a")).tap();
     await page.waitForFunction(() => window.__remake?.state?.flags?._hiyori_message_delivered, null, { timeout: 60000 });
     await page.locator(dt("vt-pin-tonari")).waitFor({ timeout: 60000 });
-    assert.match(await logText(page), /私の席、まだ残してくれてるんだ/, "the relay seat after the shop visit (hiyori_shop_message)");
+    assert.match(await logText(page), /私の席 まだ残してくれてるんだ/, "the relay seat after the shop visit (hiyori_shop_message)");
     const state = await get(page);
     assert.equal(state.flags._hiyori_encounter_day, "5:60", "one seat a night");
     assert.equal(state.visitedDay?.[spot], 60, "the shop visit itself was made");

@@ -1137,7 +1137,7 @@ await suite("desert-ride", async check => {
     assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem("suien_remake_save"))).desert.bestRank, "B", "recorded to the autosave");
     // 同じ外出の中の再挑戦（同じ段）: 行動は増えず、記録だけ増える。自己ベストは点数で更新。回ってブーストすればヌールに勝つ（勝ちのひとこと）
     await finish("retry", "expert");
-    await page.locator(".toast", { hasText: "ヌール「悔しいけど、今日は私の負け。次は負けないからね」" }).waitFor();
+    await page.locator(".toast", { hasText: "ヌール「悔しいけど 今日は私の負け 次は負けないからね」" }).waitFor();
     assert.match(await result(), /中級をクリア。上級が開いた。/);
     assert.match(await frame.locator(".panel > small").innerText(), /中級/);
     value = await get(page);

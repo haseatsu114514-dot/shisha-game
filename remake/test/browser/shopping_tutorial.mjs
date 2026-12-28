@@ -31,7 +31,7 @@ await suite('shopping-tutorial',async check=>{
   assert.equal(await page.locator('[data-test="quantity-mint"]').innerText(), "0");
   assert.equal(await page.evaluate(()=>ST.core.state.money), 30000);
   await page.locator('[data-test="shop-leave"]').click();await page.waitForFunction(()=>left);
-  assert.doesNotMatch(await page.locator('#toasts').innerText(),/仕入れ、ご苦労/);
+  assert.doesNotMatch(await page.locator('#toasts').innerText(),/仕入れ ご苦労/);
   const result=await page.evaluate(async()=>{
    const vn=await import('./js/vn/engine.js');vn.vnTest.turbo=true;
    await vn.play('remake_lemon_gift');const first=ST.core.state.flavorMastery.lemon;
@@ -54,7 +54,7 @@ await suite('shopping-tutorial',async check=>{
   await page.locator('[data-test="shop-leave"]').click();
   await page.waitForFunction(()=>__remake.state.flags._lemon_gift_read);
   assert.deepEqual(await page.evaluate(()=>{const s=__remake.state;return {done:s.flags._errand_shop_done,read:s.flags._lemon_gift_read,xp:s.flavorMastery.lemon,stock:s.flavorStock.lemon,money:s.money};}),{done:true,read:true,xp:12,stock:50,money:30000});
-  assert.doesNotMatch(await page.locator('#toasts').innerText(),/仕入れ、ご苦労/);
+  assert.doesNotMatch(await page.locator('#toasts').innerText(),/仕入れ ご苦労/);
   const gift = page.getByRole('dialog', { name: 'スミさんから受け取った' });
   await gift.waitFor();
   assert.match(await gift.innerText(), /(?<!AH )レモン[\s\S]*1箱（50g）/);

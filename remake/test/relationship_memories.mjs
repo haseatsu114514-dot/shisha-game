@@ -218,25 +218,25 @@ try {
     return { ch3, ch4, ch5, memories, reread, unchanged, plain };
   });
   const after = (lines, text) => lines.slice(lines.indexOf(text) + 1);
-  const ch3Eve = after(eves.ch3, "店に並べてきた道具を思い出す。炭の置き方も、待つ間も、誰かの手から来たものだ。");
+  const ch3Eve = after(eves.ch3, "店に並べてきた道具を思い出す 炭の置き方も 待つ間も 誰かの手から来たものだ");
   assert.deepEqual(ch3Eve.slice(0, 6), [
-    "（洞吹さんは「決めるのは君」と言った。炭を外すかは、俺が決める）",
-    "（スティーブのタイマーと、二口目の前の客の顔。待ち方を借りている）",
-    "（ヴォルクさんに言われて、昨日のままの炭を疑うようになった）",
-    "……俺の作り方、誰かに教わったことばっかりです。どこからが俺のなのか、ずっと分からなかった",
-    "僕もだよぉ。教わったことと、失敗したことばっかり",
-    "……明日は、それ全部で作ります",
+    "（洞吹さんは「決めるのは君」と言った 炭を外すかは 俺が決める）",
+    "（スティーブのタイマーと 二口目の前の客の顔 待ち方を借りている）",
+    "（ヴォルクさんに言われて 昨日のままの炭を疑うようになった）",
+    "……俺の作り方 誰かに教わったことばっかりです どこからが俺のなのか ずっと分からなかった",
+    "僕もだよぉ 教わったことと 失敗したことばっかり",
+    "……明日は それ全部で作ります",
   ], "ch3 eve reflection: latest three rivals, then Hajime's doubt and his own answer (no closing thought first)");
   assert(!eves.ch3.includes("（誰かにもらったものまで、消さなくていい）"), "ch3 eve answered the doubt before Hajime said it");
   assert(!eves.ch3.some((t) => t.startsWith("トングを持つ")), "ch3 eve is outdoors; no tongs lead");
   assert.deepEqual(eves.memories, ["volk_measure", "mashiro_pace", "da_silva_shop", "sheikh_asked", "master_hookah_wait"]);
   assert.deepEqual(eves.reread, eves.memories, "Re-reading FESTA duplicated a memory");
-  const ch4Eve = after(eves.ch4, "男は店員に礼を言って去った。カップは、洗いやすいように重ねてあった。");
+  const ch4Eve = after(eves.ch4, "男は店員に礼を言って去った カップは 洗いやすいように重ねてあった");
   assert.deepEqual(ch4Eve, [
-    "重ねられたカップを見ていると、誰かと過ごした時間がふとよみがえった。",
-    "（太陽さんに「誰に来てほしい？」と聞かれて、俺の店の形が少し見えた）",
-    "（吸いづらくないかと聞いたら、路地裏のあの人は、久しぶりだと笑った）",
-    "（王煙楼は、こちらの都合で待たせるのと、相手を待つのは違うと言った）",
+    "重ねられたカップを見ていると 誰かと過ごした時間がふとよみがえった",
+    "（太陽さんに「誰に来てほしい？」と聞かれて 俺の店の形が少し見えた）",
+    "（吸いづらくないかと聞いたら 路地裏のあの人は 久しぶりだと笑った）",
+    "（王煙楼は こちらの都合で待たせるのと 相手を待つのは違うと言った）",
     "（誰かにもらったものまで、消さなくていい）",
   ], "ch4 eve reflection closes the last required eve scene");
   assert(!eves.ch4.some((t) => /シェイク|ヴォルク|ましろ/.test(t)), "ch4 eve revealed the traveler or reached past the newest three");
@@ -244,9 +244,9 @@ try {
   const ch5Eve = after(eves.ch5, "……はい");
   assert.deepEqual(ch5Eve.slice(0, 4), [
     "トングを持つ。誰かと過ごした時間が、ふとよみがえった。",
-    "（ましろちゃんの隣では、答えを急がずに座っていられた）",
+    "（ましろちゃんの隣では 答えを急がずに座っていられた）",
     "（誰かにもらったものまで、消さなくていい）",
-    "一台目を吸った客が、ホースを膝に置いて待っている。",
+    "一台目を吸った客が ホースを膝に置いて待っている",
   ], "ch5 reflection recalls the People tab cast, not the ch4 eve trio");
   assert(ch4Eve.slice(1, 4).every((t) => !eves.ch5.includes(t)), "ch5 reflection repeated the ch4 eve");
   assert.equal(eves.plain[0], "トングを持つ。誰かと過ごした時間が、ふとよみがえった。");

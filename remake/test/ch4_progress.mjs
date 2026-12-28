@@ -902,7 +902,7 @@ console.log("PASS: Chapter 4 runner state keeps the Dubai days, mandatory scenes
   for (const id of ["tsumugi", "minto", "rio", "ageha", "samechan", "hiyori"])
     for (const text of chapterFourDepartureMemoryLead(id, "相手", true)) assert([...text].length <= 48, text);
   const ageha = readData("dialogue/lover_events").dialogues.find(row => row.dialogue_id === "lover_ageha_lv1").lines.map(line => line.text).filter(Boolean);
-  assert.equal(ageha.at(-1), "撮った写真は、その日のうちに、あげはの待ち受けになっていた。", "the photo return follows Ageha's last line");
+  assert.equal(ageha.at(-1), "撮った写真は その日のうちに あげはの待ち受けになっていた", "the photo return follows Ageha's last line");
   assert.match(reader, /chapterFourDepartureMemoryLead\(id, loverCallName\(id, state\), !last\)/);
   assert.match(reader, /if \(last\) \{\n\s+await play\(narration\("return", \[chapterFourDepartureMemoryReturn\(last\)\]\)/, "return once, after the last memory");
   console.log("PASS: Chapter 4 departure reads unread Lv1 lover milestones before leaving for Dubai (#4440 §B #15)");

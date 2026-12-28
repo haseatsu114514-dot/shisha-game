@@ -10,7 +10,7 @@
       "sell_price": 500,
       "price": 1000,
       "value": "silicone_bowl",
-      "description": "中央1穴のシリコン製ファンネル。熱が穏やかに入り、熱管理の基礎を覚えやすい。容量12g。",
+      "description": "中央1穴のシリコン製ファンネル 熱が穏やかに入り 熱管理の基礎を覚えやすい 容量12g",
       "capacity": 12
     },
     {
@@ -23,7 +23,7 @@
       "sell_price": 2000,
       "price": 4000,
       "value": "hagal_80beat",
-      "description": "癖があまりなく使いやすいハガル。大型で容量15g。",
+      "description": "癖があまりなく使いやすいハガル 大型で容量15g",
       "capacity": 15
     },
     {
@@ -40,7 +40,7 @@
       "art": "hagal_80beat",
       "not_for_sale": true,
       "capacity": 15,
-      "description": "海外メーカーNIGHTSIDEのプレミアムモデル。シーシャくじのラストワン賞でしか手に入らない。",
+      "description": "海外メーカーNIGHTSIDEのプレミアムモデル シーシャくじのラストワン賞でしか手に入らない",
       "_comment": "適温幅×1.12。吸いの温度変化は控えめで、調整中にぶれにくい（#4658）。中古買い取りはくじの景品価格と同じ3000円"
     },
     {
@@ -53,7 +53,7 @@
       "sell_price": 500,
       "price": 1000,
       "value": "suyaki_hagal",
-      "description": "器の底に5つの穴があるストレートタイプ。20gまで詰められ、直熱系のアマバーストと相性がよい。",
+      "description": "器の底に5つの穴があるストレートタイプ 20gまで詰められ 直熱系のアマバーストと相性がよい",
       "capacity": 20
     },
     {
@@ -66,7 +66,7 @@
       "sell_price": 750,
       "price": 1500,
       "value": "lotos_hagal",
-      "description": "初期装備。ボウルに直接のせて使い、アルミは張らない。熱が均一に回り、再現性が高い。"
+      "description": "初期装備 ボウルに直接のせて使い アルミは張らない 熱が均一に回り 再現性が高い"
     },
     {
       "id": "tanukish_lid",
@@ -79,7 +79,7 @@
       "price": 2000,
       "value": "tanukish_lid",
       "art": "tanukish_lid",
-      "description": "ファンネルと相性がよい保温系。20gのストレートハガルには装着できない。"
+      "description": "ファンネルと相性がよい保温系 20gのストレートハガルには装着できない"
     },
     {
       "id": "amaburst_hms",
@@ -92,7 +92,7 @@
       "price": 1500,
       "value": "amaburst_hms",
       "art": "amaburst_hms",
-      "description": "ストレートと相性がよい直熱系。熱が入りやすく、高火力で仕上げやすい。"
+      "description": "ストレートと相性がよい直熱系 熱が入りやすく 高火力で仕上げやすい"
     },
     {
       "id": "flat_charcoal",
@@ -103,7 +103,7 @@
       "sell_price": 0,
       "price": 1000,
       "value": "flat_charcoal",
-      "description": "平たい分、キューブより小さい。燃焼時間が短く、熱は早めに落ちる。",
+      "description": "平たい分 キューブより小さい 燃焼時間が短く 熱は早めに落ちる",
       "unsellable": true,
       "_comment": "炭は消耗品（COAL01・2026-12-04 オーナー「家シーシャや大会では炭を消費する」）。1箱の個数は core/rules.js の COAL_BOX_PIECES（実物の1kg箱の半分。COAL03）。家シーシャで3個、大会は炭の配置の個数と調整で交換した個数を使い、足りない分は大会が同じ形の通常炭を支給する（core/coal-stock.js）。売れない（unsellable）。"
     },
@@ -116,7 +116,7 @@
       "sell_price": 0,
       "price": 1000,
       "value": "cube_charcoal",
-      "description": "角型でフラットより大きい。熱の持ちが長く、燃焼時間も長い。",
+      "description": "角型でフラットより大きい 熱の持ちが長く 燃焼時間も長い",
       "unsellable": true
     },
     {
@@ -130,7 +130,7 @@
       "value": "harry_the_moon",
       "not_for_sale": true,
       "unsellable": true,
-      "description": "tonariで受け継がれてきた真鍮パイプ。どのハガル・HMDとも安定して噛み合う相棒。"
+      "description": "tonariで受け継がれてきた真鍮パイプ どのハガル・HMDとも安定して噛み合う相棒"
     },
     {
       "id": "pipe_middle",
@@ -143,7 +143,7 @@
       "value": "pipe_middle",
       "deprecated": true,
       "not_for_sale": true,
-      "description": "旧版で使われていたスチール製パイプ。現在は販売・使用を終了した廃止品。"
+      "description": "旧版で使われていたスチール製パイプ 現在は販売・使用を終了した廃止品"
     },
     {
       "id": "pipe_high",
@@ -156,7 +156,7 @@
       "value": "pipe_high",
       "deprecated": true,
       "not_for_sale": true,
-      "description": "旧版で使われていたガラス・真鍮製パイプ。現在は販売・使用を終了した廃止品。"
+      "description": "旧版で使われていたガラス・真鍮製パイプ 現在は販売・使用を終了した廃止品"
     },
     {
       "id": "pipe_highest",
@@ -169,7 +169,7 @@
       "value": "pipe_highest",
       "deprecated": true,
       "not_for_sale": true,
-      "description": "旧版で使われていた特注パイプ。現在は販売・使用を終了した廃止品。"
+      "description": "旧版で使われていた特注パイプ 現在は販売・使用を終了した廃止品"
     },
     {
       "id": "winkwink_hagal",
@@ -183,7 +183,7 @@
       "price": 3000,
       "value": "winkwink_hagal",
       "art": "winkwink_hagal",
-      "description": "20gのストレートにも装着できる保温系。温かさが続き、交換した炭の熱がゆっくり伝わる。"
+      "description": "20gのストレートにも装着できる保温系 温かさが続き 交換した炭の熱がゆっくり伝わる"
     },
     {
       "id": "suyaki_minto",
@@ -196,7 +196,7 @@
       "sell_price": 0,
       "price": 0,
       "value": "suyaki_minto",
-      "description": "みんとが一人の時間に使い込んだ素焼き。ミントの清涼感が土まで染み付いている。容量20g。",
+      "description": "みんとが一人の時間に使い込んだ素焼き ミントの清涼感が土まで染み付いている 容量20g",
       "capacity": 20,
       "art": "suyaki_hagal",
       "not_for_sale": true,
@@ -221,7 +221,7 @@
       "sell_price": 0,
       "price": 0,
       "value": "suyaki_adam",
-      "description": "アダムが使い込んだ素焼き。アニスとリコリスの香りが土まで染み付いている。手入れ大全つき。容量20g。",
+      "description": "アダムが使い込んだ素焼き アニスとリコリスの香りが土まで染み付いている 手入れ大全つき 容量20g",
       "capacity": 20,
       "art": "suyaki_hagal",
       "not_for_sale": true,
@@ -246,7 +246,7 @@
       "sell_price": 0,
       "price": 0,
       "value": "suyaki_naru",
-      "description": "なるが店を開けた頃から使い込んだ素焼き。バニラの甘い香りが土まで染み付いている。容量20g。",
+      "description": "なるが店を開けた頃から使い込んだ素焼き バニラの甘い香りが土まで染み付いている 容量20g",
       "capacity": 20,
       "art": "suyaki_hagal",
       "not_for_sale": true,
@@ -271,7 +271,7 @@
       "sell_price": 0,
       "price": 0,
       "value": "suyaki_sumi",
-      "description": "スミさんが閉店後の一服に使い込んだ素焼き。カルダモンの香りが土まで染み付いている。容量20g。",
+      "description": "スミさんが閉店後の一服に使い込んだ素焼き カルダモンの香りが土まで染み付いている 容量20g",
       "capacity": 20,
       "art": "suyaki_hagal",
       "not_for_sale": true,
@@ -297,7 +297,7 @@
       "sell_price": 0,
       "price": 0,
       "value": "suyaki_tsumugi",
-      "description": "つむぎがtonariに預けて使い続けた素焼き。ローズの香りが土まで染み付いている。容量20g。",
+      "description": "つむぎがtonariに預けて使い続けた素焼き ローズの香りが土まで染み付いている 容量20g",
       "capacity": 20,
       "art": "suyaki_hagal",
       "not_for_sale": true,
@@ -323,7 +323,7 @@
       "sell_price": 0,
       "price": 0,
       "value": "suyaki_rio",
-      "description": "凛想が私物で使い込んだ素焼き。ブルーベリーの香りが土まで染み付いている。試験品ではない。容量20g。",
+      "description": "凛想が私物で使い込んだ素焼き ブルーベリーの香りが土まで染み付いている 試験品ではない 容量20g",
       "capacity": 20,
       "art": "suyaki_hagal",
       "not_for_sale": true,
@@ -349,7 +349,7 @@
       "not_for_sale": true,
       "value": "home_rig_set",
       "home_growth": 0.5,
-      "description": "スミさんに借りた自宅専用の卓上台。寝る前に自分の葉を試して、熟練度を育てられる。自分の台が手に入ったら返す。",
+      "description": "スミさんに借りた自宅専用の卓上台 寝る前に自分の葉を試して 熟練度を育てられる 自分の台が手に入ったら返す",
       "home_xp": 6
     },
     {
@@ -364,7 +364,7 @@
       "not_for_sale": true,
       "value": "home_rig_pro",
       "home_growth": 0.75,
-      "description": "第1章の大会で使う公式台、Ⅰ型。くじで手に入れると自宅でも使える。家で試作したフレーバーの熟練度が少し育ちやすくなる。",
+      "description": "第1章の大会で使う公式台 Ⅰ型 くじで手に入れると自宅でも使える 家で試作したフレーバーの熟練度が少し育ちやすくなる",
       "home_xp": 7.5
     },
     {
@@ -372,20 +372,20 @@
       "type": "bowl",
       "family": "straight",
       "finish": "midnight",
-      "name": "ひよりのハガル「本日、休演」",
+      "name": "ひよりのハガル「本日 休演」",
       "chapter_min": 99,
       "buy_price": 0,
       "sell_price": 0,
       "price": 0,
       "value": "suyaki_hiyori",
-      "description": "ひよりと過ごす一服の素焼き。外側に小さな斧と葉の彫り。儚くする元気もない日の、約束の一台のための器。容量20g。ピーチ3g以上で香りが少し開く。",
+      "description": "ひよりと過ごす一服の素焼き 外側に小さな斧と葉の彫り 儚くする元気もない日の 約束の一台のための器 容量20g ピーチ3g以上で香りが少し開く",
       "capacity": 20,
       "art": "suyaki_hiyori",
       "not_for_sale": true,
       "unsellable": true,
       "gift": {
         "from": "hiyori",
-        "reason": "休演の日も、気負わず一服できる相手へ",
+        "reason": "休演の日も 気負わず一服できる相手へ",
         "flavor": "peach",
         "min_grams": 3,
         "aroma": 4,
@@ -403,7 +403,7 @@
       "sell_price": 0,
       "price": 0,
       "value": "suyaki_samechan",
-      "description": "SHISHARKを開く前に用意していた素焼き。まだ香りの染まっていない一つを託された。容量20g。",
+      "description": "SHISHARKを開く前に用意していた素焼き まだ香りの染まっていない一つを託された 容量20g",
       "capacity": 20,
       "art": "suyaki_hagal",
       "not_for_sale": true,
@@ -424,7 +424,7 @@
       "sell_price": 0,
       "price": 0,
       "value": "suyaki_ageha",
-      "description": "あげはがMELTY PUFFを開けた頃から使い込んだ素焼き。しろくまグミの甘い香りが土まで染み付いている。縁にクマのシールつき。容量20g。",
+      "description": "あげはがMELTY PUFFを開けた頃から使い込んだ素焼き しろくまグミの甘い香りが土まで染み付いている 縁にクマのシールつき 容量20g",
       "capacity": 20,
       "art": "suyaki_hagal",
       "not_for_sale": true,
@@ -449,14 +449,14 @@
       "sell_price": 0,
       "price": 0,
       "value": "suyaki_mashiro",
-      "description": "ましろが、ほかの葉を消さない量を探して使い込んだ素焼き。ブラックティーの渋い香りが土まで染み付いている。容量20g。",
+      "description": "ましろが ほかの葉を消さない量を探して使い込んだ素焼き ブラックティーの渋い香りが土まで染み付いている 容量20g",
       "capacity": 20,
       "art": "suyaki_hagal",
       "not_for_sale": true,
       "unsellable": true,
       "gift": {
         "from": "mashiro",
-        "reason": "ほかの葉を消さない一割を、次は自分の手で",
+        "reason": "ほかの葉を消さない一割を 次は自分の手で",
         "flavor": "black_tea",
         "min_grams": 3,
         "aroma": 4,
@@ -474,7 +474,7 @@
       "sell_price": 0,
       "price": 0,
       "value": "suyaki_kumicho",
-      "description": "神崎が閉店後の一服に使い込んだ素焼き。ドラゴンフルーツの甘みが土まで染み付いている。容量20g。",
+      "description": "神崎が閉店後の一服に使い込んだ素焼き ドラゴンフルーツの甘みが土まで染み付いている 容量20g",
       "capacity": 20,
       "art": "suyaki_hagal",
       "not_for_sale": true,
@@ -500,7 +500,7 @@
       "sell_price": 0,
       "price": 0,
       "value": "suyaki_rei",
-      "description": "クラウドが店を始めた頃からカシスだけを詰めてきた素焼き。カシスの香りが土まで染み付いている。容量20g。",
+      "description": "クラウドが店を始めた頃からカシスだけを詰めてきた素焼き カシスの香りが土まで染み付いている 容量20g",
       "capacity": 20,
       "art": "suyaki_rei",
       "not_for_sale": true,
@@ -526,14 +526,14 @@
       "sell_price": 0,
       "price": 0,
       "value": "suyaki_saku",
-      "description": "洞吹が福岡から持ってきた素焼き。入っていない菓子を焼く稽古にも、煙幕の閉店後に客の答えを確かめる時にも使い込んだ。アールグレイの柑橘と紅茶の香りが土まで染み付いている。容量20g。",
+      "description": "洞吹が福岡から持ってきた素焼き 入っていない菓子を焼く稽古にも 煙幕の閉店後に客の答えを確かめる時にも使い込んだ アールグレイの柑橘と紅茶の香りが土まで染み付いている 容量20g",
       "capacity": 20,
       "art": "suyaki_hagal",
       "not_for_sale": true,
       "unsellable": true,
       "gift": {
         "from": "ayatori",
-        "reason": "返事の欄の続きを、別の台で",
+        "reason": "返事の欄の続きを 別の台で",
         "flavor": "absal_earlgrey",
         "leaf_grams": 50,
         "min_grams": 3,
@@ -552,7 +552,7 @@
       "sell_price": 0,
       "price": 0,
       "value": "suyaki_noor",
-      "description": "ヌールが十四歳で父に一台を教わってから、ダブルアップルだけを詰めてきた素焼き。アニスとリコリスの甘い香りが土まで染み付いている。容量20g。",
+      "description": "ヌールが十四歳で父に一台を教わってから ダブルアップルだけを詰めてきた素焼き アニスとリコリスの甘い香りが土まで染み付いている 容量20g",
       "capacity": 20,
       "art": "suyaki_hagal",
       "not_for_sale": true,
@@ -577,14 +577,14 @@
       "sell_price": 0,
       "price": 0,
       "value": "suyaki_steve",
-      "description": "スティーブが急いで柑橘を飛ばした日から、マウンテンミストを低い熱で待つ練習に使い込んだ素焼き。縁が少し欠け、レモンとライムの香りが土まで染み付いている。容量20g。",
+      "description": "スティーブが急いで柑橘を飛ばした日から マウンテンミストを低い熱で待つ練習に使い込んだ素焼き 縁が少し欠け レモンとライムの香りが土まで染み付いている 容量20g",
       "capacity": 20,
       "art": "suyaki_hagal",
       "not_for_sale": true,
       "unsellable": true,
       "gift": {
         "from": "steve",
-        "reason": "待つ練習台を、顔を見る手に",
+        "reason": "待つ練習台を 顔を見る手に",
         "flavor": "mountain_mist",
         "leaf_grams": 0,
         "min_grams": 3,
@@ -603,14 +603,14 @@
       "sell_price": 0,
       "price": 0,
       "value": "suyaki_volk",
-      "description": "ヴォルクがナイトサイド ブラストミントの発売前、配合を変えるたびに火の強さを測った素焼き。外側に配合を変えた回数の刻みが並び、冷たいミントの香りが土まで染み付いている。容量20g。",
+      "description": "ヴォルクがナイトサイド ブラストミントの発売前 配合を変えるたびに火の強さを測った素焼き 外側に配合を変えた回数の刻みが並び 冷たいミントの香りが土まで染み付いている 容量20g",
       "capacity": 20,
       "art": "suyaki_hagal",
       "not_for_sale": true,
       "unsellable": true,
       "gift": {
         "from": "volk",
-        "reason": "測ってきた火を、頷く手に",
+        "reason": "測ってきた火を 頷く手に",
         "flavor": "nightside_blast_mint",
         "leaf_grams": 50,
         "min_grams": 3,
@@ -629,14 +629,14 @@
       "sell_price": 0,
       "price": 0,
       "value": "suyaki_master_hookah",
-      "description": "王煙楼が旅先の店で、見せるための器ではなく静かな一台を渡すために使い込んだ素焼き。紅茶の葉と少しの木の香りが土まで染み付いている。容量20g。",
+      "description": "王煙楼が旅先の店で 見せるための器ではなく静かな一台を渡すために使い込んだ素焼き 紅茶の葉と少しの木の香りが土まで染み付いている 容量20g",
       "capacity": 20,
       "art": "suyaki_hagal",
       "not_for_sale": true,
       "unsellable": true,
       "gift": {
         "from": "master_hookah",
-        "reason": "見せ物ではない一台を、残る息に",
+        "reason": "見せ物ではない一台を 残る息に",
         "flavor": "black_tea",
         "leaf_grams": 50,
         "min_grams": 3,
@@ -655,14 +655,14 @@
       "sell_price": 0,
       "price": 0,
       "value": "suyaki_da_silva",
-      "description": "太陽がFESTAの閉店後、手拍子の止んだ店で、帰りそびれた一人のために詰めてきた素焼き。甘酸っぱい南国の香りが土まで染み付いている。容量20g。",
+      "description": "太陽がFESTAの閉店後 手拍子の止んだ店で 帰りそびれた一人のために詰めてきた素焼き 甘酸っぱい南国の香りが土まで染み付いている 容量20g",
       "capacity": 20,
       "art": "suyaki_hagal",
       "not_for_sale": true,
       "unsellable": true,
       "gift": {
         "from": "da_silva",
-        "reason": "祭りのあとの一台を、次の客に",
+        "reason": "祭りのあとの一台を 次の客に",
         "flavor": "passion_fruit",
         "leaf_grams": 50,
         "min_grams": 3,
@@ -681,14 +681,14 @@
       "sell_price": 0,
       "price": 0,
       "value": "suyaki_sheikh",
-      "description": "シェイクが旅装で路地裏のカフェへ来る時だけ使い、店の棚に預けてきた素焼き。王族の顔を外した夜の、熟したぶどうの香りが土まで染み付いている。容量20g。",
+      "description": "シェイクが旅装で路地裏のカフェへ来る時だけ使い 店の棚に預けてきた素焼き 王族の顔を外した夜の 熟したぶどうの香りが土まで染み付いている 容量20g",
       "capacity": 20,
       "art": "suyaki_hagal",
       "not_for_sale": true,
       "unsellable": true,
       "gift": {
         "from": "sheikh",
-        "reason": "ただの客でいられた夜を、友に",
+        "reason": "ただの客でいられた夜を 友に",
         "flavor": "grape",
         "leaf_grams": 50,
         "min_grams": 3,
@@ -711,7 +711,7 @@
       "capacity": 18,
       "not_for_sale": true,
       "unsellable": true,
-      "description": "底に5つの穴を開けた自作のストレート。直熱系のアマバーストと相性がよい。深い筒に熱がこもり、蒸らしで早く温まって冷めにくいが、適温の幅は狭い。熱で藍から朱に変わる示温釉。"
+      "description": "底に5つの穴を開けた自作のストレート 直熱系のアマバーストと相性がよい 深い筒に熱がこもり 蒸らしで早く温まって冷めにくいが 適温の幅は狭い 熱で藍から朱に変わる示温釉"
     },
     {
       "id": "rokuro_wan",
@@ -728,7 +728,7 @@
       "capacity": 15,
       "not_for_sale": true,
       "unsellable": true,
-      "description": "底に5つの穴を開けた自作のストレート。直熱系のアマバーストと相性がよい。丸い胴に示温釉が厚くのり、熱の色がいちばん読みやすい。適温の幅はやや狭め。"
+      "description": "底に5つの穴を開けた自作のストレート 直熱系のアマバーストと相性がよい 丸い胴に示温釉が厚くのり 熱の色がいちばん読みやすい 適温の幅はやや狭め"
     },
     {
       "id": "rokuro_hira",
@@ -745,7 +745,7 @@
       "capacity": 13,
       "not_for_sale": true,
       "unsellable": true,
-      "description": "底に5つの穴を開けた自作のストレート。直熱系のアマバーストと相性がよい。浅く口が開いて、ひと口ごとに熱が大きく動き、すぐ冷める。熱で藍から朱に変わる示温釉。"
+      "description": "底に5つの穴を開けた自作のストレート 直熱系のアマバーストと相性がよい 浅く口が開いて ひと口ごとに熱が大きく動き すぐ冷める 熱で藍から朱に変わる示温釉"
     },
     {
       "id": "rokuro_tsutsu_phunnel",
@@ -762,7 +762,7 @@
       "capacity": 18,
       "not_for_sale": true,
       "unsellable": true,
-      "description": "中央に1つ穴を開けた自作のファンネル。80beatと同じく保温系のタヌキッシュリッドと相性がよい。深い筒に熱がこもり、蒸らしで早く温まって冷めにくいが、適温の幅は狭い。熱で藍から朱に変わる示温釉。"
+      "description": "中央に1つ穴を開けた自作のファンネル 80beatと同じく保温系のタヌキッシュリッドと相性がよい 深い筒に熱がこもり 蒸らしで早く温まって冷めにくいが 適温の幅は狭い 熱で藍から朱に変わる示温釉"
     },
     {
       "id": "rokuro_wan_phunnel",
@@ -779,7 +779,7 @@
       "capacity": 15,
       "not_for_sale": true,
       "unsellable": true,
-      "description": "中央に1つ穴を開けた自作のファンネル。80beatと同じく保温系のタヌキッシュリッドと相性がよい。丸い胴に示温釉が厚くのり、熱の色がいちばん読みやすい。適温の幅はやや狭め。"
+      "description": "中央に1つ穴を開けた自作のファンネル 80beatと同じく保温系のタヌキッシュリッドと相性がよい 丸い胴に示温釉が厚くのり 熱の色がいちばん読みやすい 適温の幅はやや狭め"
     },
     {
       "id": "rokuro_hira_phunnel",
@@ -796,7 +796,7 @@
       "capacity": 13,
       "not_for_sale": true,
       "unsellable": true,
-      "description": "中央に1つ穴を開けた自作のファンネル。80beatと同じく保温系のタヌキッシュリッドと相性がよい。浅く口が開いて、ひと口ごとに熱が大きく動き、すぐ冷める。熱で藍から朱に変わる示温釉。"
+      "description": "中央に1つ穴を開けた自作のファンネル 80beatと同じく保温系のタヌキッシュリッドと相性がよい 浅く口が開いて ひと口ごとに熱が大きく動き すぐ冷める 熱で藍から朱に変わる示温釉"
     },
     {
       "id": "kumogama_phunnel",
@@ -811,7 +811,7 @@
       "value": "kumogama_phunnel",
       "art": "kumogama_phunnel",
       "capacity": 16,
-      "description": "窯元が一つずつ挽いた釉薬のファンネル。中央の筒が高く、シロップが葉の下へ落ちにくい。容量16g。"
+      "description": "窯元が一つずつ挽いた釉薬のファンネル 中央の筒が高く シロップが葉の下へ落ちにくい 容量16g"
     },
     {
       "id": "lotos_plus",
@@ -825,7 +825,7 @@
       "price": 14000,
       "value": "lotos_plus",
       "art": "lotos_plus",
-      "description": "ロートスHMDの上位モデル。ボウルに直接のせて使い、アルミは張らない。厚い蓋で熱がぶれにくい。"
+      "description": "ロートスHMDの上位モデル ボウルに直接のせて使い アルミは張らない 厚い蓋で熱がぶれにくい"
     },
     {
       "id": "amber_amaburst",
@@ -838,7 +838,7 @@
       "sell_price": 1000,
       "price": 5000,
       "value": "amber_amaburst",
-      "description": "アマバーストの高火力はそのままに、適温の幅を標準まで広げた直熱系。熱安定に2を加える。"
+      "description": "アマバーストの高火力はそのままに 適温の幅を標準まで広げた直熱系 熱安定に2を加える"
     },
     {
       "id": "frost_silicone",
@@ -852,7 +852,7 @@
       "price": 12000,
       "value": "frost_silicone",
       "capacity": 14,
-      "description": "容量14g。フォースフェクタとフワリの低温向きの葉は適温の幅が広がり、少し低めで提供すると香りが立つ。"
+      "description": "容量14g フォースフェクタとフワリの低温向きの葉は適温の幅が広がり 少し低めで提供すると香りが立つ"
     },
     {
       "id": "flare_amaburst",
@@ -865,7 +865,7 @@
       "sell_price": 3000,
       "price": 15000,
       "value": "flare_amaburst",
-      "description": "一口でしっかり熱が入る直熱系。炭の交換時間が25%短く、熱安定+3。"
+      "description": "一口でしっかり熱が入る直熱系 炭の交換時間が25%短く 熱安定+3"
     },
     {
       "id": "moon_phunnel",
@@ -879,7 +879,7 @@
       "price": 22000,
       "value": "moon_phunnel",
       "capacity": 18,
-      "description": "容量18g。適温の幅が基準より15%広い。提供と最初の調整を近い温度で決めると、香りが残る。"
+      "description": "容量18g 適温の幅が基準より15%広い 提供と最初の調整を近い温度で決めると 香りが残る"
     },
     {
       "id": "crown_lid",
@@ -892,7 +892,7 @@
       "sell_price": 5200,
       "price": 26000,
       "value": "crown_lid",
-      "description": "20gの器にも載る保温系。適温の幅が基準より12%広く、熱安定+6。"
+      "description": "20gの器にも載る保温系 適温の幅が基準より12%広く 熱安定+6"
     },
     {
       "id": "obsidian_straight",
@@ -906,7 +906,7 @@
       "price": 34000,
       "value": "obsidian_straight",
       "capacity": 20,
-      "description": "容量20gのストレート。適温の幅が基準より6%広く、温度がぶれにくい。たっぷり詰めて濃さと持ちを伸ばせる。"
+      "description": "容量20gのストレート 適温の幅が基準より6%広く 温度がぶれにくい たっぷり詰めて濃さと持ちを伸ばせる"
     },
     {
       "id": "celestial_phunnel",
@@ -920,7 +920,7 @@
       "price": 35000,
       "value": "celestial_phunnel",
       "capacity": 19,
-      "description": "容量19g。適温の幅が基準より18%広く、月白よりも冷めにくい。最初の調整で提供時の適温に寄せると香りが残る。"
+      "description": "容量19g 適温の幅が基準より18%広く 月白よりも冷めにくい 最初の調整で提供時の適温に寄せると香りが残る"
     },
     {
       "id": "aurora_lotos",
@@ -933,7 +933,7 @@
       "sell_price": 8000,
       "price": 40000,
       "value": "aurora_lotos",
-      "description": "適温の幅が基準より10%広く、熱安定に8を加える。調整中の温度のぶれも小さい。"
+      "description": "適温の幅が基準より10%広く 熱安定に8を加える 調整中の温度のぶれも小さい"
     },
     {
       "id": "yuzuba_amaburst",
@@ -948,7 +948,7 @@
       "price": 0,
       "value": "yuzuba_amaburst",
       "not_for_sale": true,
-      "description": "柚ヶ谷店のラストワン賞。紅炎アマバーストを柚子の葉のような青磁色に仕上げた。炭の交換時間を25%短縮し、熱安定に3を加える。"
+      "description": "柚ヶ谷店のラストワン賞 紅炎アマバーストを柚子の葉のような青磁色に仕上げた 炭の交換時間を25%短縮し 熱安定に3を加える"
     },
     {
       "id": "indigo_lid",
@@ -963,7 +963,7 @@
       "price": 0,
       "value": "indigo_lid",
       "not_for_sale": true,
-      "description": "東京店のラストワン賞。宵の空を映した藍色の金環リッド。20gの器にも載り、適温の幅が基準より12%広い。熱安定に6を加える。"
+      "description": "東京店のラストワン賞 宵の空を映した藍色の金環リッド 20gの器にも載り 適温の幅が基準より12%広い 熱安定に6を加える"
     },
     {
       "id": "desert_phunnel",
@@ -979,7 +979,7 @@
       "value": "desert_phunnel",
       "not_for_sale": true,
       "capacity": 19,
-      "description": "ドバイ店のラストワン賞。天空ファンネルを日差しに輝く砂丘の金色に仕上げた。容量19g。適温の幅が基準より18%広く、冷めにくい。"
+      "description": "ドバイ店のラストワン賞 天空ファンネルを日差しに輝く砂丘の金色に仕上げた 容量19g 適温の幅が基準より18%広く 冷めにくい"
     },
     {
       "id": "ruby_straight",
@@ -995,7 +995,7 @@
       "value": "ruby_straight",
       "not_for_sale": true,
       "capacity": 20,
-      "description": "本店の限定台くじのラストワン賞。黒曜ストレートに深紅の釉薬をかけた。容量20g。適温の幅が基準より6%広く、調整中の温度のぶれを25%抑える。"
+      "description": "本店の限定台くじのラストワン賞 黒曜ストレートに深紅の釉薬をかけた 容量20g 適温の幅が基準より6%広く 調整中の温度のぶれを25%抑える"
     },
     {
       "id": "dr_kemuri_proto_hmd",
@@ -1010,7 +1010,7 @@
       "value": "dr_kemuri_proto_hmd",
       "not_for_sale": true,
       "unsellable": true,
-      "description": "チャコール博士が直し続けている試作の銀の蓋。熱を蓋全体に回して均一に落とし、適温帯がやや広い。炭を替えても適温帯が狭まりにくい。全ボウル対応。"
+      "description": "チャコール博士が直し続けている試作の銀の蓋 熱を蓋全体に回して均一に落とし 適温帯がやや広い 炭を替えても適温帯が狭まりにくい 全ボウル対応"
     },
     {
       "id": "dense_flat_charcoal",
@@ -1022,7 +1022,7 @@
       "price": 2000,
       "value": "dense_flat_charcoal",
       "art": "dense_flat_charcoal",
-      "description": "上質なココナッツ殻を固く詰めて焼いた、フラット炭の上位版。火力は同じで熱の持ちがよく、蒸らしが短くても温度が上がりやすい。",
+      "description": "上質なココナッツ殻を固く詰めて焼いた フラット炭の上位版 火力は同じで熱の持ちがよく 蒸らしが短くても温度が上がりやすい",
       "unsellable": true,
       "new_release": true
     },
@@ -1037,7 +1037,7 @@
       "value": "dense_cube_charcoal",
       "unsellable": true,
       "new_release": true,
-      "description": "上質なココナッツ殻を固く詰めて焼いた、キューブ炭の上位版。火力は同じで熱の持ちがよく、蒸らしが短くても温度が上がりやすい。"
+      "description": "上質なココナッツ殻を固く詰めて焼いた キューブ炭の上位版 火力は同じで熱の持ちがよく 蒸らしが短くても温度が上がりやすい"
     },
     {
       "id": "stand_stainless",
@@ -1049,7 +1049,7 @@
       "price": 30000,
       "value": "stand_stainless",
       "home_xp": 7,
-      "description": "大会公式台から吸い出しに特化したⅡ型。ステンレス削り出しの細いステムとダイヤカットのベース。吸い出しに時間をかけられる。"
+      "description": "大会公式台から吸い出しに特化したⅡ型 ステンレス削り出しの細いステムとダイヤカットのベース 吸い出しに時間をかけられる"
     },
     {
       "id": "stand_walnut",
@@ -1062,7 +1062,7 @@
       "value": "stand_walnut",
       "art": "stand_walnut",
       "home_xp": 8,
-      "description": "大会公式台から水入れに特化したⅡ型。くるみ材で包んだ真鍮のステムに厚手のガラス。水をこぼしても減点が半分で済む。"
+      "description": "大会公式台から水入れに特化したⅡ型 くるみ材で包んだ真鍮のステムに厚手のガラス 水をこぼしても減点が半分で済む"
     },
     {
       "id": "stand_custom",
@@ -1075,7 +1075,7 @@
       "value": "stand_custom",
       "art": "stand_custom",
       "home_xp": 9,
-      "description": "Ⅱ型のふたつの工夫を受け継いだⅢ型。吸い出しと水入れの両方を助ける。真鍮のステムと手吹きガラスを職人が一台ずつ仕立てる。"
+      "description": "Ⅱ型のふたつの工夫を受け継いだⅢ型 吸い出しと水入れの両方を助ける 真鍮のステムと手吹きガラスを職人が一台ずつ仕立てる"
     },
     {
       "id": "stand_custom_melty",
@@ -1092,7 +1092,7 @@
       "value": "stand_custom_melty",
       "art": "stand_custom_melty",
       "home_xp": 9,
-      "description": "Ⅲ型の特注台を柚ヶ谷のMELTY PUFFと同じピンクのレオパード柄に。限定台くじで手に入るこの柄は、ほかの型にも着せられる。"
+      "description": "Ⅲ型の特注台を柚ヶ谷のMELTY PUFFと同じピンクのレオパード柄に 限定台くじで手に入るこの柄は ほかの型にも着せられる"
     },
     {
       "id": "stand_custom_tosu",
@@ -1109,7 +1109,7 @@
       "value": "stand_custom_tosu",
       "art": "stand_custom_tosu",
       "home_xp": 9,
-      "description": "Ⅲ型の手吹きガラスに地元・橙須の「橙」を溶かし込んだ特注台。限定台くじで手に入るこの色は、ほかの型にも着せられる。"
+      "description": "Ⅲ型の手吹きガラスに地元・橙須の「橙」を溶かし込んだ特注台 限定台くじで手に入るこの色は ほかの型にも着せられる"
     },
     {
       "id": "stand_custom_engraved",
@@ -1126,7 +1126,7 @@
       "value": "stand_custom_engraved",
       "art": "stand_custom_engraved",
       "home_xp": 9,
-      "description": "真鍮のステムに名を彫ったⅢ型の特注台。はじめの一台には小さく「逢縁」の二文字。限定台くじで手に入るこの仕上げは、ほかの型にも使える。"
+      "description": "真鍮のステムに名を彫ったⅢ型の特注台 はじめの一台には小さく「逢縁」の二文字 限定台くじで手に入るこの仕上げは ほかの型にも使える"
     }
   ]
 }

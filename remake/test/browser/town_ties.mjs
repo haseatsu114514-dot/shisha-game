@@ -161,7 +161,7 @@ await suite("town-ties", async check => {
       assert.equal(tea.some(t => t.includes("十分を目指して")), !lover);
       const order = r.rows[3].lines;
       assert(order.some(t => t.includes("ケムリヤさん")) && order.some(t => t.includes("条件を先に")) && order.some(t => t.includes("丁寧な字で三行")));
-      assert.equal(order.some(t => t.includes("仕事、ちゃんと見とけよ")), lover);
+      assert.equal(order.some(t => t.includes("仕事 ちゃんと見とけよ")), lover);
       assert.equal(order.some(t => t.includes("いい取引先だよ")), !lover);
       assert.equal(order.some(t => t.includes("読みがいがある")), lover);
     });
@@ -196,7 +196,7 @@ await suite("town-ties", async check => {
     assert.equal(r.minto.counted, 0, "the usual seats keep their order");
     // 夜の来店では、相席の次に「奥の席」（#3468）も一度だけ出る。それが済んでからいつもの相席に戻る
     assert(r.again.ok && r.again.trace[0] === "hiyori_shop_minto_seat", "the back seat comes once, at night");
-    assert(r.again.lines.some(t => t.includes("この一杯が、今日の最後")) && r.again.lines.some(t => t.includes("デート券")));
+    assert(r.again.lines.some(t => t.includes("この一杯が 今日の最後")) && r.again.lines.some(t => t.includes("デート券")));
     assert(!r.again.lines.some(t => t.includes("延長料金") || t.includes("俺が入った時には")));
     assert(r.fourth.ok && /^hiyori_shop_repeat_/.test(r.fourth.trace[0]), "only once");
   });

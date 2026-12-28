@@ -60,7 +60,7 @@ try {
     T.core.config.textSpeed = 4;
     vn.play({ dialogue_id: "__ui_polish", metadata: { bg: "bg_tonari_inside_day" },
       lines: [{ speaker: "", text: "名前も知らない、たまに来る綺麗なお姉さん。\nそれだけの認識だった。" },
-        { type: "choice", choices: [{ text: "この反応。やっぱ俺、才能あるかも" }, { text: "スミさんに報告したら褒めてくれるかな" }] }] });
+        { type: "choice", choices: [{ text: "この反応 やっぱ俺 才能あるかも" }, { text: "スミさんに報告したら褒めてくれるかな" }] }] });
   });
   await page.waitForSelector("#vn.active .vn-text");
   await page.waitForTimeout(1800);

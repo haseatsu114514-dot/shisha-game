@@ -53,7 +53,7 @@ try {
   ]) assert(kept.includes(rel), `${rel} は直接読まれるので残す`);
   assert(!kept.includes("ui/title_arts/title_art_keyvisual_01.png"), "選別ツールの sources は GitHub へのリンクだけ");
   assert(removable.length >= (kept.length + removable.length) * 0.9,
-    `外せる元PNGが ${removable.length}/${kept.length + removable.length} しかない。何にでも合う assets/ の書き方が増えていないか`);
+    `外せる元PNGが ${removable.length}/${kept.length + removable.length} しかない 何にでも合う assets/ の書き方が増えていないか`);
 
   // 3) 外すのは WebP 版がある元PNGだけ。直接の参照・WebP の無い絵・開発用フォルダの扱い
   const mini = path.join(temp, "mini");

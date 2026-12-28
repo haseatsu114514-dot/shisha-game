@@ -4,409 +4,409 @@
       "id": "sumi_heat",
       "char_id": "sumi",
       "dialogue_id": "ch1_sumi_basics",
-      "echo": "（スミさんの「今の一台を見ろ」で、炭に目が戻る）"
+      "echo": "（スミさんの「今の一台を見ろ」で 炭に目が戻る）"
     },
     {
       "id": "sumi_quiet",
       "char_id": "sumi",
       "dialogue_id": "ch1_sumi_closing",
-      "echo": "（スミさんと閉店後に吸う時の、ゆっくりした息を思い出す）"
+      "echo": "（スミさんと閉店後に吸う時の ゆっくりした息を思い出す）"
     },
     {
       "id": "sumi_return",
       "char_id": "sumi",
       "dialogue_id": "ch1_sumi_eve",
-      "echo": "（スミさんは、勝っても負けても帰って来いと言った）"
+      "echo": "（スミさんは 勝っても負けても帰って来いと言った）"
     },
     {
       "id": "naru_hands",
       "char_id": "naru",
       "dialogue_id": "ch1_naru_first",
-      "echo": "（なるさんのトングの動きが、俺の指にも少し残っている）"
+      "echo": "（なるさんのトングの動きが 俺の指にも少し残っている）"
     },
     {
       "id": "naru_together",
       "char_id": "naru",
       "dialogue_id": "ch1_naru_third",
-      "echo": "（なるさんのノートには、俺が吸って気づいたことも残った）"
+      "echo": "（なるさんのノートには 俺が吸って気づいたことも残った）"
     },
     {
       "id": "naru_inherit",
       "char_id": "naru",
       "dialogue_id": "ch1_naru_fifth",
-      "echo": "（教わった技も使えと、なるさんは笑っていた）"
+      "echo": "（教わった技も使えと なるさんは笑っていた）"
     },
     {
       "id": "adam_origin",
       "char_id": "adam",
       "dialogue_id": "ch1_adam_first",
-      "echo": "（アダムさんの大げさな声も、甘さの後ろの薬草の香りも、まだ残っている）"
+      "echo": "（アダムさんの大げさな声も 甘さの後ろの薬草の香りも まだ残っている）"
     },
     {
       "id": "adam_blend",
       "char_id": "adam",
       "dialogue_id": "ch1_adam_second",
-      "echo": "（同じ名前の葉に、十の顔がある。アダムさんの棚で、そう教わった）"
+      "echo": "（同じ名前の葉に 十の顔がある アダムさんの棚で そう教わった）"
     },
     {
       "id": "adam_practice",
       "char_id": "adam",
       "dialogue_id": "ch1_adam_fourth",
-      "echo": "（アダムさんに教わった、焦げる手前の攻め方を、俺のボウルで試してきた）"
+      "echo": "（アダムさんに教わった 焦げる手前の攻め方を 俺のボウルで試してきた）"
     },
     {
       "id": "minto_welcome",
       "char_id": "minto",
       "dialogue_id": "ch1_minto_first",
-      "echo": "（みんとの店で、緊張した俺の声が少しほどけた）"
+      "echo": "（みんとの店で 緊張した俺の声が少しほどけた）"
     },
     {
       "id": "minto_faces",
       "char_id": "minto",
       "dialogue_id": "ch1_minto_fifth",
-      "echo": "（店で笑うみんとも、二人でお茶する栞さんも、彼女だった）"
+      "echo": "（店で笑うみんとも 二人でお茶する栞さんも 彼女だった）"
     },
     {
       "id": "minto_rest",
       "char_id": "minto",
       "dialogue_id": "ch1_minto_private_1",
-      "echo": "（栞さんとお茶する時、俺も急いで話さなくなった）"
+      "echo": "（栞さんとお茶する時 俺も急いで話さなくなった）"
     },
     {
       "id": "tsumugi_creature",
       "char_id": "tsumugi",
       "dialogue_id": "ch1_tsumugi_first",
-      "echo": "（つむぎちゃんの描く猫は、何枚めくっても、同じ一匹だ）"
+      "echo": "（つむぎちゃんの描く猫は 何枚めくっても 同じ一匹だ）"
     },
     {
       "id": "tsumugi_smoke",
       "char_id": "tsumugi",
       "dialogue_id": "ch1_tsumugi_second",
-      "echo": "（つむぎちゃんと煙を見ていると、消えるまでの形を追いたくなる）"
+      "echo": "（つむぎちゃんと煙を見ていると 消えるまでの形を追いたくなる）"
     },
     {
       "id": "tsumugi_shared",
       "char_id": "tsumugi",
       "dialogue_id": "ch1_tsumugi_third",
-      "echo": "（つむぎちゃんが見せてくれた絵。数字より、眠そうな顔を覚えている）"
+      "echo": "（つむぎちゃんが見せてくれた絵 数字より 眠そうな顔を覚えている）"
     },
     {
       "id": "tsumugi_unbloomed",
       "char_id": "tsumugi",
       "dialogue_id": "ch1_tsumugi_fourth",
-      "echo": "（つむぎちゃんの絵の隅に、俺の手が何度も出てきた）"
+      "echo": "（つむぎちゃんの絵の隅に 俺の手が何度も出てきた）"
     },
     {
       "id": "tsumugi_change",
       "char_id": "tsumugi",
       "dialogue_id": "ch1_tsumugi_fifth",
-      "echo": "（つむぎちゃんがくれた絵。俺のいるtonariの窓辺で、あの猫が眠っていた）"
+      "echo": "（つむぎちゃんがくれた絵 俺のいるtonariの窓辺で あの猫が眠っていた）"
     },
     {
       "id": "rio_feedback",
       "char_id": "rio",
       "dialogue_id": "ch1_rio_first",
-      "echo": "（凛想さんは、俺が試した感想も次の仕事に持っていく）"
+      "echo": "（凛想さんは 俺が試した感想も次の仕事に持っていく）"
     },
     {
       "id": "rio_sample",
       "char_id": "rio",
       "dialogue_id": "ch1_rio_third",
-      "echo": "（凛想さんから受け取った袋に、まだ会ったことのない人の仕事もある）"
+      "echo": "（凛想さんから受け取った袋に まだ会ったことのない人の仕事もある）"
     },
     {
       "id": "rio_face",
       "char_id": "rio",
       "dialogue_id": "ch1_rio_fourth",
-      "echo": "（凛想さんに、吸っていた人の顔を持って帰る約束をした）"
+      "echo": "（凛想さんに 吸っていた人の顔を持って帰る約束をした）"
     },
     {
       "id": "rio_notebook",
       "char_id": "rio",
       "dialogue_id": "ch1_rio_fifth",
-      "echo": "（凛想さんは、俺が持ってきた客の顔を、誰にも出さない手帳に書いている）"
+      "echo": "（凛想さんは 俺が持ってきた客の顔を 誰にも出さない手帳に書いている）"
     },
     {
       "id": "rio_window",
       "char_id": "rio",
       "dialogue_id": "ch1_rio_sixth",
-      "echo": "（凛想さんの窓からは、袋しか見えない。顔は、俺が下から持っていく）"
+      "echo": "（凛想さんの窓からは 袋しか見えない 顔は 俺が下から持っていく）"
     },
     {
       "id": "ageha_today",
       "char_id": "ageha",
       "dialogue_id": "remake_ch2_ageha_scout",
-      "echo": "（あげはの「今日の感じ」に、俺が来たことも入っていた）"
+      "echo": "（あげはの「今日の感じ」に 俺が来たことも入っていた）"
     },
     {
       "id": "ageha_words",
       "char_id": "ageha",
       "dialogue_id": "remake_ch2_ageha_gyaru",
-      "echo": "（あげはと話していると、感じていたことに言葉が追いつく）"
+      "echo": "（あげはと話していると 感じていたことに言葉が追いつく）"
     },
     {
       "id": "ageha_roles",
       "char_id": "ageha",
       "dialogue_id": "remake_ch2_ageha_magazine",
-      "echo": "（カメラの前のあげはも、客の一台を決めるあげはも、どっちも本気だった）"
+      "echo": "（カメラの前のあげはも 客の一台を決めるあげはも どっちも本気だった）"
     },
     {
       "id": "kumicho_hands",
       "char_id": "kumicho",
       "dialogue_id": "ch2_kumicho_first",
-      "echo": "（神崎さんの丁寧な手を見てから、俺もホースをそっと渡す）"
+      "echo": "（神崎さんの丁寧な手を見てから 俺もホースをそっと渡す）"
     },
     {
       "id": "kumicho_welcome",
       "char_id": "kumicho",
       "dialogue_id": "ch2_kumicho_second",
-      "echo": "（神崎さんは、次に来た時も顔を覚えていたいと言った）"
+      "echo": "（神崎さんは 次に来た時も顔を覚えていたいと言った）"
     },
     {
       "id": "kumicho_time",
       "char_id": "kumicho",
       "dialogue_id": "ch2_kumicho_fourth",
-      "echo": "（神崎さんと黙って吸った時間が、客を急かさない間になった）"
+      "echo": "（神崎さんと黙って吸った時間が 客を急かさない間になった）"
     },
     {
       "id": "kuraudo_listen",
       "char_id": "kuraudo",
       "dialogue_id": "ch2_kuraudo_first",
-      "echo": "（クラウドさんの沈黙を、俺もすぐに言葉で埋めなくなった）"
+      "echo": "（クラウドさんの沈黙を 俺もすぐに言葉で埋めなくなった）"
     },
     {
       "id": "kuraudo_smile",
       "char_id": "kuraudo",
       "dialogue_id": "ch2_kuraudo_fourth",
-      "echo": "（クラウドさんの小さな笑顔は、二人で話した時に出てきた）"
+      "echo": "（クラウドさんの小さな笑顔は 二人で話した時に出てきた）"
     },
     {
       "id": "kuraudo_voice",
       "char_id": "kuraudo",
       "dialogue_id": "ch2_kuraudo_fifth",
-      "echo": "（クラウドさんの話を待つうちに、俺も自分の感想を急がなくなった）"
+      "echo": "（クラウドさんの話を待つうちに 俺も自分の感想を急がなくなった）"
     },
     {
       "id": "kumicho_taste_first",
       "char_id": "kumicho",
       "dialogue_id": "ch2_kumicho_fifth",
-      "echo": "（神崎さんは、怒鳴る前に若い人の煙を一緒に吸った）"
+      "echo": "（神崎さんは 怒鳴る前に若い人の煙を一緒に吸った）"
     },
     {
       "id": "kumicho_cup",
       "char_id": "kumicho",
       "dialogue_id": "ch2_kumicho_sixth",
-      "echo": "（侠煙堂の棚には、俺の湯呑みもある）"
+      "echo": "（侠煙堂の棚には 俺の湯呑みもある）"
     },
     {
       "id": "kuraudo_reach",
       "char_id": "kuraudo",
       "dialogue_id": "ch2_kuraudo_sixth",
-      "echo": "（クラウドさんの「嘘」を、最初に吸ったのは俺だった）"
+      "echo": "（クラウドさんの「嘘」を 最初に吸ったのは俺だった）"
     },
     {
       "id": "volk_measure",
       "char_id": "volk",
       "dialogue_id": "ch3_volk_first",
-      "echo": "（ヴォルクさんに言われて、昨日のままの炭を疑うようになった）"
+      "echo": "（ヴォルクさんに言われて 昨日のままの炭を疑うようになった）"
     },
     {
       "id": "volk_conditions",
       "char_id": "volk",
       "dialogue_id": "ch3_volk_second",
-      "echo": "（ヴォルクさんは、昨日と今日の違いを確かめてから炭を置いた）"
+      "echo": "（ヴォルクさんは 昨日と今日の違いを確かめてから炭を置いた）"
     },
     {
       "id": "volk_update",
       "char_id": "volk",
       "dialogue_id": "ch3_volk_fourth",
-      "echo": "（ヴォルクさんの式も、客が来るたびに確かめ直されていた）"
+      "echo": "（ヴォルクさんの式も 客が来るたびに確かめ直されていた）"
     },
     {
       "id": "mashiro_pace",
       "char_id": "mashiro",
       "dialogue_id": "ch3_mukai_arrival",
-      "echo": "（ましろちゃんの隣では、答えを急がずに座っていられた）"
+      "echo": "（ましろちゃんの隣では 答えを急がずに座っていられた）"
     },
     {
       "id": "mashiro_practice",
       "char_id": "mashiro",
       "dialogue_id": "ch3_mashiro_practice",
-      "echo": "（ましろちゃんと試した失敗も、次に確かめる手つきになった）"
+      "echo": "（ましろちゃんと試した失敗も 次に確かめる手つきになった）"
     },
     {
       "id": "mukai_master_seat",
       "char_id": "mukai_master",
       "dialogue_id": "ch3_mukai_intro",
-      "echo": "（ムカイさんが水を注いでくれた、何もしない時間も覚えている）"
+      "echo": "（ムカイさんが水を注いでくれた 何もしない時間も覚えている）"
     },
     {
       "id": "mashiro_living",
       "char_id": "mashiro",
       "dialogue_id": "ch3_mashiro_recovery",
-      "echo": "（作れない日の席に、今度はましろちゃんを座らせて、お茶をいれた）"
+      "echo": "（作れない日の席に 今度はましろちゃんを座らせて お茶をいれた）"
     },
     {
       "id": "tsumugi_research",
       "char_id": "tsumugi",
       "dialogue_id": "ch1_tsumugi_research",
-      "echo": "（つむぎちゃんは、大学の課題でtonariを描く。途中のものから見せ合ってきた）"
+      "echo": "（つむぎちゃんは 大学の課題でtonariを描く 途中のものから見せ合ってきた）"
     },
     {
       "id": "tsumugi_progress",
       "char_id": "tsumugi",
       "dialogue_id": "ch1_tsumugi_work_in_progress",
-      "echo": "（つむぎちゃんの下描きは、何十枚も同じカウンターだった）"
+      "echo": "（つむぎちゃんの下描きは 何十枚も同じカウンターだった）"
     },
     {
       "id": "tsumugi_submission",
       "char_id": "tsumugi",
       "dialogue_id": "ch1_tsumugi_sketch",
-      "echo": "（つむぎちゃんと確かめた「提出完了」。俺も、一台を出してくる）"
+      "echo": "（つむぎちゃんと確かめた「提出完了」 俺も 一台を出してくる）"
     },
     {
       "id": "samechan_notes",
       "char_id": "samechan",
       "dialogue_id": "samechan_shop_closing_check",
-      "echo": "（サメちゃんは、閉店後も店の直すところを書いていた）"
+      "echo": "（サメちゃんは 閉店後も店の直すところを書いていた）"
     },
     {
       "id": "samechan_hagal",
       "char_id": "samechan",
       "dialogue_id": "samechan_bond_finale",
-      "echo": "（サメちゃんの隣の席。俺が来ると、空けて待っててくれるらしい）"
+      "echo": "（サメちゃんの隣の席 俺が来ると 空けて待っててくれるらしい）"
     },
     {
       "id": "hiyori_boundary",
       "char_id": "hiyori",
       "dialogue_id": "hiyori_work_talk",
-      "echo": "（ひよりさんと話した「閉店時間」が、俺の手も止めてくれる）"
+      "echo": "（ひよりさんと話した「閉店時間」が 俺の手も止めてくれる）"
     },
     {
       "id": "hiyori_shout",
       "char_id": "hiyori",
       "dialogue_id": "hiyori_axe_reveal_close",
-      "echo": "（ひよりさんの斧の音と大きな声。静かな顔の裏も知っている）"
+      "echo": "（ひよりさんの斧の音と大きな声 静かな顔の裏も知っている）"
     },
     {
       "id": "ayatori_decide",
       "char_id": "ayatori",
       "dialogue_id": "ch3_ayatori_advice",
-      "echo": "（洞吹さんは「決めるのは君」と言った。炭を外すかは、俺が決める）"
+      "echo": "（洞吹さんは「決めるのは君」と言った 炭を外すかは 俺が決める）"
     },
     {
       "id": "steve_wait",
       "char_id": "steve",
       "dialogue_id": "ch3_steve_low_heat",
-      "echo": "（スティーブのタイマーと、二口目の前の客の顔。待ち方を借りている）"
+      "echo": "（スティーブのタイマーと 二口目の前の客の顔 待ち方を借りている）"
     },
     {
       "id": "da_silva_shop",
       "char_id": "da_silva",
       "dialogue_id": "ch4_festa",
-      "echo": "（太陽さんに「誰に来てほしい？」と聞かれて、俺の店の形が少し見えた）"
+      "echo": "（太陽さんに「誰に来てほしい？」と聞かれて 俺の店の形が少し見えた）"
     },
     {
       "id": "sheikh_asked",
       "char_id": "sheikh",
       "dialogue_id": "ch4_stranger_second",
-      "echo": "（吸いづらくないかと聞いたら、路地裏のあの人は、久しぶりだと笑った）"
+      "echo": "（吸いづらくないかと聞いたら 路地裏のあの人は 久しぶりだと笑った）"
     },
     {
       "id": "master_hookah_wait",
       "char_id": "master_hookah",
       "dialogue_id": "ch4_wang_reception",
-      "echo": "（王煙楼は、こちらの都合で待たせるのと、相手を待つのは違うと言った）"
+      "echo": "（王煙楼は こちらの都合で待たせるのと 相手を待つのは違うと言った）"
     },
     {
       "id": "noor_sand_line",
       "char_id": "noor",
       "dialogue_id": "ch4_noor_talk2",
-      "echo": "（砂を見て、その日の線を決める。ヌールさんの言葉が、炭の前でよみがえる）"
+      "echo": "（砂を見て その日の線を決める ヌールさんの言葉が 炭の前でよみがえる）"
     },
     {
       "id": "ayatori_light",
       "char_id": "ayatori",
       "dialogue_id": "ch3_ayatori_cleanup",
-      "echo": "（洞吹さんが、俺の来る日は一つだけ、電気を消すのを遅くしてくれる）"
+      "echo": "（洞吹さんが 俺の来る日は一つだけ 電気を消すのを遅くしてくれる）"
     },
     {
       "id": "ayatori_answer",
       "char_id": "ayatori",
       "dialogue_id": "ch3_ayatori_liar",
-      "echo": "（洞吹さんには、違うと思ったら「違う」って返そう。俺の台で確かめて）"
+      "echo": "（洞吹さんには 違うと思ったら「違う」って返そう 俺の台で確かめて）"
     },
     {
       "id": "steve_seat",
       "char_id": "steve",
       "dialogue_id": "ch3_steve_empty_seat",
-      "echo": "（空の席で鳴ったタイマー。スティーブと二人で、炭を下ろした）"
+      "echo": "（空の席で鳴ったタイマー スティーブと二人で 炭を下ろした）"
     },
     {
       "id": "steve_lid",
       "char_id": "steve",
       "dialogue_id": "ch3_steve_smokehouse",
-      "echo": "（「鳴るまで、蓋は開けるなよ」。スティーブの声が、耳に残ってる）"
+      "echo": "（「鳴るまで 蓋は開けるなよ」 スティーブの声が 耳に残ってる）"
     },
     {
       "id": "master_hookah_cup",
       "char_id": "master_hookah",
       "dialogue_id": "ch4_longlong_fourth",
-      "echo": "（王煙楼から最初に届いたのは、湯気の立つ杯の写真だった。文字より先に）"
+      "echo": "（王煙楼から最初に届いたのは 湯気の立つ杯の写真だった 文字より先に）"
     },
     {
       "id": "master_hookah_bird",
       "char_id": "master_hookah",
       "dialogue_id": "ch4_longlong_fifth",
-      "echo": "（王煙楼の話に出てきた、木で彫ったように静かな鶏。あの人も、まだ途中だって）"
+      "echo": "（王煙楼の話に出てきた 木で彫ったように静かな鶏 あの人も まだ途中だって）"
     },
     {
       "id": "da_silva_water",
       "char_id": "da_silva",
       "dialogue_id": "ch4_festa_bond_3",
-      "echo": "（幕の陰の椅子に、水を一杯。太陽さんが次に休む時の分だ）"
+      "echo": "（幕の陰の椅子に 水を一杯 太陽さんが次に休む時の分だ）"
     },
     {
       "id": "da_silva_clap",
       "char_id": "da_silva",
       "dialogue_id": "ch5_taiyo_bond_5",
-      "echo": "（俺が一度だけ手を叩いたら、太陽さんの手拍子まで、ゆっくりになった）"
+      "echo": "（俺が一度だけ手を叩いたら 太陽さんの手拍子まで ゆっくりになった）"
     },
     {
       "id": "sheikh_seat",
       "char_id": "sheikh",
       "dialogue_id": "ch5_sheikh_bond_4",
-      "echo": "（路地裏のあの人が、俺の一台で眠った。「客の椅子は、こんなに深かったか」）"
+      "echo": "（路地裏のあの人が 俺の一台で眠った 「客の椅子は こんなに深かったか」）"
     },
     {
       "id": "sheikh_coal",
       "char_id": "sheikh",
       "dialogue_id": "ch5_sheikh_bond_5",
-      "echo": "（路地裏のあの人が、俺の代わりに聞いてくれた。炭を返す順番まで）"
+      "echo": "（路地裏のあの人が 俺の代わりに聞いてくれた 炭を返す順番まで）"
     },
     {
       "id": "noor_board",
       "char_id": "noor",
       "dialogue_id": "ch4_noor_invite",
-      "echo": "（ヌールさんの板の傷。転んだ跡も、お客さんの最初の一回だ）"
+      "echo": "（ヌールさんの板の傷 転んだ跡も お客さんの最初の一回だ）"
     },
     {
       "id": "noor_star",
       "char_id": "noor",
       "dialogue_id": "ch4_noor_cafe_4",
-      "echo": "（ヌールさんがリストの一番上に付けた星。俺は、どの通りを案内しよう）"
+      "echo": "（ヌールさんがリストの一番上に付けた星 俺は どの通りを案内しよう）"
     },
     {
       "id": "tofu_regular_throat",
       "char_id": "customer",
       "dialogue_id": "ch3_chain_tofu_3",
-      "echo": "（豆腐屋さんの「喉が、静かだ」という声を、まだ覚えている）"
+      "echo": "（豆腐屋さんの「喉が 静かだ」という声を まだ覚えている）"
     },
     {
       "id": "dubai_cafe_second_bowl",
       "char_id": "customer",
       "dialogue_id": "ch4_chain_bowl_3",
-      "echo": "（ドバイのカフェの客は、一つ目の続きを二つ目のボウルに載せていた）"
+      "echo": "（ドバイのカフェの客は 一つ目の続きを二つ目のボウルに載せていた）"
     }
   ]
 }

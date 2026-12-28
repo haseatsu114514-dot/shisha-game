@@ -382,7 +382,14 @@ function layoutSegment(segment, limit, layout, pageLines = 0) {
       const step = best[start];
       if (!step) { pages.push([text(start, n)]); break; } // タグのみの末尾
       let from = start;
-      pages.push(step.lines.map(line => { const row = text(from, line.end); from = line.next; return row; }));
+      pages.push(step.lines.map(line => {
+        // <br> で折る本文は、行末では見えない半角スペースも読み上げ・textContent 用に残す。
+        let end = line.end;
+        if (layout.keepWrapSpaces) while (end < line.next && tokens[end].value === " ") end++;
+        const row = text(from, end);
+        from = line.next;
+        return row;
+      }));
       start = step.next;
     }
     return pages;

@@ -713,7 +713,7 @@ const offered = (value) => wiring.availableOptionalScenes(routes, value).map(sce
   assert.match(ch4Source, /id === "ch4_defeat" \? chapterFourNoorStarScript\(/);
   assert.match(ch4Source, /id === "ch4_sensu_old_rival" \? chapterFourNoorStarScript\(source, state, "win"\)/);
   const defeat = JSON.parse(fs.readFileSync(new URL('data/dialogue/ch4_main.json', root))).dialogues.find(row => row.dialogue_id === 'ch4_defeat');
-  assert.equal(defeat.lines.at(-1).text, 'もう一度だけ結果を見てから、トングをケースにしまった。', 'the photo comes after the tongs are put away');
+  assert.equal(defeat.lines.at(-1).text, 'もう一度だけ結果を見てから トングをケースにしまった', 'the photo comes after the tongs are put away');
 }
 
 // #2089: 第1章の鉢合わせは保留（deferred）。大会後、その場にいた恋人だけが「朝の話」を一言返す。

@@ -39,7 +39,7 @@ function stringify(value) {
   return JSON.stringify(value);
 }
 assert.equal(createHash('sha256').update(stringify(sortKeys(sumi))).digest('hex'),
-  'bc2856afbc6a3635678e3c9b9d5d863c99f006f385ae5a702031d619050ddea3');
+  '273767a9bc8a3b8d2a753e973805b3a14621bbed2815dfaee263446e89b3c119');
 
 const data = read('remake/js/core/data.js');
 const files = data.match(/const DIALOGUE_FILES = \[([\s\S]*?)\];/);
@@ -90,14 +90,14 @@ assert.match(read('remake/js/daily/phone.js'), /function sumiBaitoInvite\(\{ tou
 const after = JSON.parse(read('data/dialogue/ch1_tournament.json')).dialogues
   .find(scene => scene.dialogue_id === 'ch1_tournament_after');
 const tonariAt = after.lines.findIndex(line => line.type === 'bg' && line.bg?.includes('bg_tonari_inside'));
-const toastAt = after.lines.findIndex(line => line.text === 'おう。よくやった。今日は一杯、付き合え');
+const toastAt = after.lines.findIndex(line => line.text === 'おう よくやった 今日は一杯 付き合え');
 assert(tonariAt > 0 && toastAt > tonariAt, 'the tonari toast follows the split point');
 assert.match(victory, /"今日は喜べ。帰ったら、一緒に一服しよう"/);
 assert.match(chapter, /import \{[^}]*\bgainStat\b[^}]*\} from "\.\.\/core\/stats\.js"/);
 
 const morning = scenes.find(scene => scene.dialogue_id === 'interval_day1_morning_win');
-assert.equal(morning.lines[0].text, '大会で優勝した翌朝。目が覚めて、まずトロフィーを探した。');
-assert.equal(morning.lines[1].text, '……そうだ、店のカウンターに飾ったんだった。現実感が、まだ追いつかない。');
+assert.equal(morning.lines[0].text, '大会で優勝した翌朝 目が覚めて まずトロフィーを探した');
+assert.equal(morning.lines[1].text, '……そうだ 店のカウンターに飾ったんだった 現実感が まだ追いつかない');
 // 全体講評（2026-11-11）S6・C9: 章末は総括で閉じず、優勝を目当てに来た初めての客の注文で切る。
 // 読み終えたら _stk_title_customer_met を立て、一度だけ読む（第2章の台本が同じ名前を読む）。報酬は付けない。
 const closing = scenes.find(scene => scene.dialogue_id === 'interval_day5_eve');

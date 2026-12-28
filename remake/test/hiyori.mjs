@@ -361,7 +361,7 @@ try {
       s.met.hiyori = true; s.contacts = ["sumi", "hiyori"]; s.affinity.hiyori = 33; s.story.hiyori = 2;
       // ♥3の問い・締めくくりの問いは恋愛寄り（hiyori.json の bond_q1_hiyori / bond_q2_hiyori の romance: 1 の選択肢）
       vn.vnTest.turbo = true;
-      vn.vnTest.choose = (id, titles) => Math.max(0, titles.findIndex(text => /会えるなら、二人で|友達より近い気持ち/.test(text)));
+      vn.vnTest.choose = (id, titles) => Math.max(0, titles.findIndex(text => /会えるなら 二人で|友達より近い気持ち/.test(text)));
       ui.showScreen("map", document.createElement("div"));
       const trace = [], enter = vn.hooks.onEnter;
       vn.hooks.onEnter = (id, dlg) => { enter?.(id, dlg); trace.push(id); };

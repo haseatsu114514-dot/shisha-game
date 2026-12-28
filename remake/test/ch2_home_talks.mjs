@@ -340,7 +340,7 @@ for (const [id, scenes] of [["adam", ["ch2_adam_dream_blueprint", "ch2_adam_tick
     assert(!/煙の色|色の名前|何色|色が(見え|ちが|違)/.test(text), `${id}: no smoke colours`);
     assert(!all[id].lines.some(line => line.speaker === "hajime" && /味|甘い|苦い|香り|おいし|うまい/.test(line.text)), `${id}: hajime does not judge the taste`);
   }
-  assert(/また今度|それは、今度な/.test(all.ch2_naru_sign_light.lines.map(line => line.text).join("\n")), "the sign light talk promised the montblanc story");
+  assert(/また今度|それは 今度な/.test(all.ch2_naru_sign_light.lines.map(line => line.text).join("\n")), "the sign light talk promised the montblanc story");
 }
 
 // ---- ③ あげはの通い訪問の小会話6種と昼夜のあいさつ（実 ch2-preparation.js） --------------------
@@ -539,13 +539,13 @@ for (const id of ["remake_ch2_aquarium_repeat", "remake_ch2_aquarium_repeat_b", 
   // DAL04（2026-12-19 オーナー「ダブルアップルポップコーンを試食ではなく語るだけでいいや」）: アダムが顔を語るだけで、はじめは食べない
   assert(blueprint.lines.some(line => line.speaker === "adam" && /後から薬草の顔/.test(line.text)), "Adam tells the popcorn's second face");
   assert(!blueprint.branches && !blueprint.lines.some(line => !line.speaker && /口に入れ|一粒/.test(line.text)), "hajime does not taste it");
-  assert(/切符は、連れが買った/.test(textOf(call)) && /観覧車/.test(textOf(call)));
+  assert(/切符は 連れが買った/.test(textOf(call)) && /観覧車/.test(textOf(call)));
   for (const scene of [blueprint, call]) {
     assert(!/大会|本番|優勝|借金|借り|銀行|億|円|お金|買い取|造った|が(少し|かなり|大きく)?上がった/.test(textOf(scene)),
       `${scene.dialogue_id}: a dream only, nothing about money or building it`);
     assert(!/左|右/.test(textOf(scene)), `${scene.dialogue_id}: no left or right for the apple colours`);
   }
-  assert(/1105億円/.test(textOf(ending)) && /いい、りんご/.test(textOf(ending)) && !/38億/.test(textOf(ending)), "ten years later: 1105 = good apple");
+  assert(/1105億円/.test(textOf(ending)) && /いい りんご/.test(textOf(ending)) && !/38億/.test(textOf(ending)), "ten years later: 1105 = good apple");
 }
 console.log("PASS ch2 home talks: chapter 2 facility encounters, chapter 2 rainy-day swaps (#3097 PR-B), Rio's two talks, Ageha's nine small talks with greetings, tournament-safe scripts, aquarium revisits");
 

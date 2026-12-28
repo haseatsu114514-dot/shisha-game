@@ -115,7 +115,7 @@ assert.deepEqual(answer.choices.map(choice => choice.next), [undefined, "silent"
 assert(open.branches.silent?.length, "Silence delays the confession");
 for (const branch of Object.values(open.branches)) assert(!branch.some(line => line.type === "choice" || line.type === "jump"), "No branch leaves the scene");
 const after = open.lines.slice(open.lines.indexOf(answer) + 1).map(line => line.text);
-assert.deepEqual(after.slice(0, 2), ["……付き合ってます。一人だけじゃ、ありません", "黙ってたのは、俺です"], "Every answer reaches the same confession");
+assert.deepEqual(after.slice(0, 2), ["……付き合ってます 一人だけじゃ ありません", "黙ってたのは 俺です"], "Every answer reaches the same confession");
 // スタッフロールの後の開始にも視線のカットイン。こちらは自分から向き合う場面なので、選択肢は置かない。
 assert(dialogues.shuraba_open.lines.some(line => line.type === "motion" && line.id === "gaze"));
 assert(!dialogues.shuraba_open.lines.some(line => line.type === "choice"));
@@ -125,7 +125,7 @@ for (const id of routes.heroine_ids) {
   assert(lines.some(line => line.duck), `${id}: a line ducks the music`);
   if (id !== "noor") assert(lines.some(line => !/normal$/.test(line.face)), `${id}: not only the everyday face`); // ヌールは表情が3種だけ
 }
-const cannotSmile = dialogues.shuraba_ageha.lines.find(line => line.text === "今、いつもみたいに笑うのは、無理");
+const cannotSmile = dialogues.shuraba_ageha.lines.find(line => line.text === "今 いつもみたいに笑うのは 無理");
 assert(cannotSmile && cannotSmile.face !== "normal", "Ageha does not smile while saying she cannot");
 
 // #4690: 怒りの山場（duck）の直前に、既存の hit SE を1回（ビンタの代用。専用録音は未収録）。ヌールはテレビ電話なので鳴らさない。

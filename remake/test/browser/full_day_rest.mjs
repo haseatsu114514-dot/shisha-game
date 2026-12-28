@@ -130,7 +130,7 @@ await suite("full-day-rest", async check => {
       assert(result.done); assert.equal(result.atMeeting.day, 9); assert.equal(result.atMeeting.slot, 2);
       assert.equal(result.atMeeting.stamina, 80); assert.equal(result.atMeeting.condition.health, "red");
       assert.deepEqual(result.atMeeting.craft, result.atMeeting.condition); assert.equal(result.now, "green");
-      assert(result.lines.some(line => line.includes("一日、ゆっくり眠った")));
+      assert(result.lines.some(line => line.includes("一日 ゆっくり眠った")));
       // A separate fresh page stops the running daily loop before testing tournament dawn.
     }, { ...options, reducedMotion: "reduce" });
 

@@ -199,8 +199,8 @@ check("Hiyori and Minto, the back seat (#3468 B): Minto lets her keep the mood a
   // #4691: 閉店間際の最後の一杯。延長料金ではなく、新規を切ったあと。デート券はみんとの一行だけ
   const seatText = rows.map((l) => l.text || "").join("\n");
   const seatSpoken = [...seat.lines, ...Object.values(seat.branches || {}).flat()];
-  assert(seatText.includes("隣の席の会計が済んで") && seatText.includes("この一杯が、今日の最後"), "last cup after the other tables pay");
-  assert(seatText.includes("あ、デート券♡") && !seatText.includes("延長料金") && !seatText.includes("俺が入った時には"));
+  assert(seatText.includes("隣の席の会計が済んで") && seatText.includes("この一杯が 今日の最後"), "last cup after the other tables pay");
+  assert(seatText.includes("あ デート券♡") && !seatText.includes("延長料金") && !seatText.includes("俺が入った時には"));
   assert(seatSpoken.find((l) => l.text?.includes("デート券"))?.speaker === "minto");
   assert(!seatSpoken.some((l) => l.speaker === "hiyori" && (l.text || "").includes("デート")));
   assert(seat.branches.seat_minto_plain[0].text.includes("ランプを戻すまで"));
