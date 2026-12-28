@@ -6,11 +6,25 @@
 // 次の行が常連のひとことになる店では、画面に店主が残るように店主の台詞で終える。
 import { mobUrl } from "../../previews/portrait-stage/mob-art.mjs";
 
-// 選手6人だけ水煙VS専用の立ち絵。目の位置と身長は元絵の896×1200の座標に合わせてある。
-// 表情を指定しない選択札・記念カード・タイトルは同じ絵を使う。ゲストは本編の絵を保つ。
+// 選手6人の立ち絵。目の位置と身長は元絵の896×1200の座標に合わせてある。
+// 表情を指定しない選択札・記念カード・タイトルは同じ絵を使う。
 const expressions = { hajime: "serious", naru: "smile", ageha: "normal", adam: "serious", minto: "wink", dr_charcoal: "serious" };
 export const selectionPortrait = (id, face = expressions[id]) =>
   Object.hasOwn(expressions, id) ? `img/ui/versus/dot/${id}_${face}.webp` : null;
+
+// 会話用の差分だけ。選手や投票札には加えず、第1章の通常絵は同じファイルを参照する。
+const guestFaces = {
+  sumi: ["smile"], samechan: ["smile", "ventriloquism"], maki: ["smile", "excited"],
+  tsumugi: ["normal", "smile"], sai: ["smile"], hiyori: ["sad", "smile"],
+  mashiro: ["normal", "smile", "surprise"], kumicho: ["smile", "smug"],
+  rio: ["smile"], steve: ["smile"], pakki: ["smile", "excited"],
+};
+export function guestPortrait(id, face) {
+  if (face === "normal" && (id === "sumi" || id === "pakki")) {
+    return `img/sprites/character_variants/dot/${id}/chr_${id}_normal.webp`;
+  }
+  return guestFaces[id]?.includes(face) ? `img/ui/versus/dot/guests/${id}_${face}.webp` : null;
+}
 
 export const visitors = {
   naru: [

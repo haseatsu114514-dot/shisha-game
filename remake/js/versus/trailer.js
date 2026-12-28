@@ -288,7 +288,7 @@ export function trailer(done, sound, canvas, timed) {
         el("div.sv-ramune", [
           el("img", { src: ramune.image, alt: "" }), ramune.name, el("small", "×" + VS_RAMUNE.count),
         ]),
-        still("img/sprites/character_variants/new/pakki/chr_pakki_excited", "sv-gift-host"),
+        still("img/ui/versus/dot/guests/pakki_excited", "sv-gift-host"),
       ]),
       el("div.sv-ticket", [
         el("small", "本編で使える合言葉"),

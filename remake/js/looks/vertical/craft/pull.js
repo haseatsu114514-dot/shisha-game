@@ -120,7 +120,8 @@ export const pullView = {
     const art = new URL("previews/portrait-stage/img/", document.baseURI);
     const skin = equippedSkin(state, "hose");
     function portrait(pose, file) {
-      const image = el("img", { src: new URL(`${file}.webp`, art).href, alt: "" });
+      const src = cs?.makerPoses?.hose?.[pose] ?? new URL(`${file}.webp`, art).href;
+      const image = el("img", { src, alt: "" });
       return el("div.vtc-pull-pose." + pose, [image, portraitHose(image, pose, skin)]);
     }
     const pic = el("div.vtc-pull-art", [el("div.vtc-pull-sky", { "aria-hidden": "true" })]);
@@ -136,7 +137,7 @@ export const pullView = {
     }
     const smoke = el("div.vtc-pull-smoke");
     actor.append(smoke);
-    if (cs?.makerPoses) Object.assign(smoke.style, cs.makerPoses.mouth);
+    if (cs?.makerPoses?.mouth) Object.assign(smoke.style, cs.makerPoses.mouth);
     const bands = el("div.vtc-pull-bands", { html: meterHtml(undefined, false) });
     bands.firstElementChild?.setAttribute("viewBox", DIAL_BOX);
     const pointer = el("div.vtc-pull-pointer", { "aria-hidden": "true", html: DIAL_HAND });
