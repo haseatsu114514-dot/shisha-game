@@ -148,7 +148,7 @@ await suite("lesson-consult-coverage", async (check) => {
     assert.deepEqual(steve.bowls, []);
     assert.match(steve.text, /袋の中に 十分を指した小さな丸いタイマー よく見たら マウスピースだ/, "Steve's chapter 5 text");
     // 第3章でLIMEを交換していない人: 「顔の知らせ」を頼まれたその場で交換してから「送ります」と言い、友人のLIMEが届くようになる
-    assert.match(steve.text, /LIMEを交換しておきませんか[\s\S]*連絡先を交換した。[\s\S]*送ります 気づいた日だけ/, "no LIME yet: exchange it before promising to send");
+    assert.match(steve.text, /LIMEを交換しておきませんか[\s\S]*連絡先を交換した[\s\S]*送ります 気づいた日だけ/, "no LIME yet: exchange it before promising to send");
     assert.equal(steve.steveLime, true, "the exchange is recorded");
     assert.deepEqual(volk.result, { used: true, exerted: true });
     assert.equal(volk.spent, 0, "the finale is not a paid cup");
