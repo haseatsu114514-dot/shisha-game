@@ -67,7 +67,7 @@ def rows(doc):
                     continue
                 yield {
                     "path": text_only.encode_pointer([*prefix, str(index)])[1:],
-                    "scene": sid, "branch": branch, "segment": segment,
+                    "scene": sid, "branch": branch, "segment": segment, "variants": bool(line.get("variants")),
                     "did": sid if branch is None else f"{sid}:{branch}",
                     "speaker": line.get("speaker") or "", "text": line["text"],
                     "inner": line.get("inner", ""), "type": line.get("type", ""),

@@ -58,6 +58,44 @@ class TextEditorServerTests(unittest.TestCase):
             self.assertEqual(path.read_bytes(), raw)
             self.assertEqual(list(Path(tmp).iterdir()), [path])
 
+    def test_review_snapshot_cannot_save_a_moved_or_different_row(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(server, "ROOT", Path(tmp)), patch.object(
+                server, "DIALOGUE_DIR", Path(tmp)), patch.object(server, "git_status", return_value={
+                    "branch": "test", "head": "head", "changed": [], "staged": []}):
+            file = Path(tmp) / "scene.json"
+            raw = {"dialogues": [{"dialogue_id": "sample", "lines": [
+                {"text": "前。"}, {"text": "同じ。"}, {"type": "condition"}, {"text": "後。"}],
+                "branches": {"path": [{"text": "同じ。"}, {"text": "分岐。"}]}}]}
+            file.write_text(json.dumps(raw))
+            work = server.Workspace()
+            query = {"file": file.name, "rule": "punctuation"}
+            result = work.review.extract(query, [file.name])
+            rows = result["rows"]
+            self.assertFalse(rows[1]["after"])
+            self.assertFalse(rows[3]["before"])
+            item = {"file": file.name, "path": rows[3]["path"], "version": rows[3]["version"],
+                    "original": "同じ。", "text": "変更", "review": {"index": 1, "token": result["token"]}}
+            with self.assertRaises(ValueError):
+                work.save(item)
+            work.review.mark(dict(item["review"], state="保留", previous="未確認"))
+            item["review"]["index"] = 3
+            work.save(item)
+            page = work.review.page(result["token"], 0)
+            self.assertEqual(page["total"], 5)
+            self.assertEqual([r["state"] for r in page["rows"]], ["未確認", "保留", "未確認", "修正済み", "未確認"])
+            self.assertEqual(page["rows"][4]["before"][0]["text"], "変更")
+            resumed = server.Workspace().review.extract(query, [file.name])
+            self.assertEqual(resumed["total"], 4)
+            self.assertEqual(resumed["rows"][1]["state"], "保留")
+            raw["dialogues"][0]["lines"].insert(0, {"text": "差し込み。"})
+            file.write_text(json.dumps(raw))
+            moved = file.read_bytes()
+            with self.assertRaises(server.data.Conflict):
+                work.save(item)
+            self.assertEqual(file.read_bytes(), moved)
+            fresh = work.review.extract(query, [file.name])
+            self.assertEqual(fresh["rows"][2]["state"], "要再確認")
+
     def test_commit_never_takes_another_change(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(server, "ROOT", Path(tmp)):
             directory = Path(tmp) / "data/dialogue"
@@ -81,7 +119,11 @@ class TextEditorServerTests(unittest.TestCase):
                         "original": "old", "text": "new"}
                 item["version"] = work.save(item)["version"]
                 snap = work.status()["snapshot"]
+                self.assertTrue(work.validate(False)["ok"])
                 work.save(dict(item, original="new", text="latest"))
+                self.assertEqual(work.status()["checks"]["dialogue"], "再検査が必要")
+                with patch.object(server, "do_validate", return_value=(False, "failed")):
+                    self.assertFalse(work.commit("failed check", False, work.status()["snapshot"])[0])
                 self.assertEqual(work.status()["changes"][0]["before"], "old")
                 self.assertFalse(work.commit("outdated", False, snap)[0])
                 snap = work.status()["snapshot"]

@@ -18,12 +18,15 @@ import json
 import mimetypes
 import re
 import subprocess
+import tempfile
 import threading
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import text_editor_data as data
+from text_editor_review import Review
+from check_dialogue_references import ReferenceIndex
 
 ROOT = Path(__file__).resolve().parent.parent
 DIALOGUE_DIR = ROOT / "data" / "dialogue"
@@ -33,6 +36,8 @@ PROTECTED_BRANCHES = {"main", "master", "HEAD", "?"}
 
 # プレビュー専用。リポジトリ全体や任意パスは公開しない。
 PREVIEW_FILES = {
+    "/review.js": "tools/browser/text_editor_review.js",
+    "/review.css": "tools/browser/text_editor_review.css",
     "/preview.html": "tools/browser/text_editor_preview.html",
     **{f"/remake/{path}": f"remake/{path}" for path in (
         "css/base.css", "css/rotate-guard.css", "css/vn.css", "css/ui-art.css", "css/ui-inner.css",
@@ -85,9 +90,33 @@ def save_line(fname, path, text, *, version, original):
     return data.save(data.file_path(DIALOGUE_DIR, fname), path, original, text, version)
 
 
+def check_command(cmd, timeout=120):
+    try:
+        code, out = run(cmd, timeout=timeout)
+        status = "成功" if code == 0 else "失敗"
+    except subprocess.TimeoutExpired:
+        status, out = "時間切れ", f"{timeout}秒以内に完了しませんでした"
+    except OSError as exc:
+        status, out = "未実行", str(exc)
+    return status == "成功", f"【{status}】$ {' '.join(cmd)}\n{out.strip()}\n"
+
+
 def do_validate():
-    code, out = run(["python3", "tools/lint_dialogue.py"])
-    return code == 0, "$ python3 tools/lint_dialogue.py\n" + out + "\n現行版はJSONを直接読みます（ビルド不要）。"
+    checks = [check_command(["python3", f"tools/{check}.py"]) for check in ("lint_dialogue", "check_dialogue_links")]
+    return all(ok for ok, _ in checks), "\n".join(log for _, log in checks)
+
+
+def check_layout(records):
+    checks = [check_command(["node", "remake/test/text_wrap.mjs"])]
+    if records:
+        with tempfile.TemporaryDirectory(prefix="text-editor-") as tmp:
+            src = Path(tmp) / "changed.json"
+            src.write_text(json.dumps(records, ensure_ascii=False), encoding="utf-8")
+            checks.append(check_command(["node", "tools/check_changed_dialogue_layout.mjs",
+                                         "--records", str(src), "--output", tmp], timeout=300))
+    else:
+        checks.append((True, "対象なし　今回の保存分の組版"))
+    return all(ok for ok, _ in checks), "\n".join(log for _, log in checks)
 
 
 def git_status():
@@ -107,19 +136,25 @@ class Workspace:
 
     def __init__(self):
         self.lock = threading.Lock()
+        self.references = ReferenceIndex(ROOT)
         self.reset()
+        self.review = Review(ROOT, DIALOGUE_DIR, self.start["branch"])
 
     def reset(self):
         self.start = git_status()
         self.versions = {}
         self.changes = {}
         self.mixed = False
+        self.checks = {}
 
     def save(self, body):
         name, path = body["file"], body["path"]
         text, original, expected = body["text"], body["original"], body["version"]
         if not all(isinstance(value, str) for value in (name, path, text, original, expected)):
             raise ValueError("元の台詞とファイルの版が必要です")
+        review = body.get("review")
+        if review is not None:
+            self.review.validate_save(review, name, path)
         first = name not in self.versions
         if first:
             state = git_status()
@@ -137,8 +172,17 @@ class Workspace:
             if old == text:
                 self.changes.pop(key, None)
             else:
-                self.changes[key] = {"file": name, "path": path, "before": old, "after": text}
-        return {"ok": True, "version": revision}
+                row = next(r for r in data.rows(data.parse(raw)) if r["path"] == path)
+                self.changes[key] = {"file": name, "path": path, "before": old, "after": text,
+                                     "scene": row["scene"], "branch": row["branch"], "speaker": row["speaker"]}
+        result = {"ok": True, "version": revision, "count": len(self.changes)}
+        if review is not None and raw != updated:
+            try:
+                self.review.saved(review, revision)
+            except (ValueError, OSError, data.Conflict) as exc:
+                # 台本の置換は既に完了済み。記録だけに失敗したことを明示する。
+                result["warning"] = str(exc)
+        return result
 
     def status(self):
         state = git_status()
@@ -160,9 +204,34 @@ class Workspace:
                 if file.is_symlink() or not file.is_file() or data.version(file.read_bytes()) != self.versions[file.name]:
                     reason = f"保存後に {file.name} が変更されました。"
                     break
-        snapshot = [state["head"], state["branch"], sorted(self.versions.items())]
+        snapshot = [state["head"], state["branch"], sorted(self.versions.items()), state["changed"],
+                    [(name, self.review.book(name).version) for name in sorted(self.versions)
+                     if (DIALOGUE_DIR / name).is_file() and not (DIALOGUE_DIR / name).is_symlink()]]
+        token = data.version(json.dumps(snapshot).encode())
+        checks = {key: (value if revision == token else "再検査が必要")
+                  for key, (revision, value) in self.checks.items()}
         return {**state, "blocked": reason, "files": files, "changes": list(self.changes.values()),
-                "snapshot": data.version(json.dumps(snapshot).encode())}
+                "snapshot": token, "checks": checks, "workspace": self.review.workspace}
+
+    def validate(self, layout):
+        with self.lock:
+            snapshot = self.status()["snapshot"]
+            records = []
+            for (name, path), change in self.changes.items():
+                book = self.review.book(name)
+                if self.versions[name] != book.version:
+                    raise data.Conflict("保存後に元ファイルが変更されています")
+                row = book.rows[path]
+                records.append(dict(row, file=name, id=row["scene"], path="/dialogues/" + path))
+        # 検査中も他のタブの閲覧を止めない。終了時に検査対象の版を再確認する。
+        ok, log = check_layout(records) if layout else do_validate()
+        with self.lock:
+            changed = (snapshot != self.status()["snapshot"] or
+                       any(self.review.book(r["file"]).version != self.versions.get(r["file"]) for r in records))
+            if changed:
+                return {"ok": False, "log": "検査中に版が変わりました。再検査してください。\n" + log}
+            self.checks["layout" if layout else "dialogue"] = (snapshot, "成功" if ok else "失敗")
+            return {"ok": ok, "log": log, "snapshot": snapshot}
 
     def commit(self, message, push, snapshot):
         state = self.status()
@@ -254,13 +323,41 @@ class Handler(BaseHTTPRequestHandler):
             body = self._read_json()
             if not isinstance(body, dict):
                 raise ValueError("入力形式を確認してください")
+            work = self.server.workspace
+            if u.path == "/api/references":
+                before, after = body["before"], body["after"]
+                if not all(isinstance(v, str) and len(v) <= 10000 for v in (before, after)):
+                    raise ValueError("参照照合の台詞は1万字以内で指定してください")
+                return self._send(work.references.check([{"before": before, "after": after}]))
+            if u.path == "/api/changes":
+                with work.lock:
+                    state = work.status()
+                report = work.references.check(state["changes"]) if state["changes"] else None
+                with work.lock:
+                    if state["snapshot"] != work.status()["snapshot"]:
+                        raise data.Conflict("確認中に保存内容が変わりました。開き直してください")
+                return self._send(dict(state, report=report))
+            if u.path.startswith("/api/review/"):
+                review = work.review
+                with work.lock:
+                    if u.path == "/api/review/extract":
+                        result = review.extract(body, list_files())
+                    elif u.path == "/api/review/page":
+                        result = review.page(body["token"], body["page"])
+                    elif u.path == "/api/review/mark":
+                        result = review.mark(body)
+                    elif u.path == "/api/review/context":
+                        book, path = review.selected(review.session(body["token"]), body["index"])
+                        result = book.entry(path, radius=5)
+                    else:
+                        return self._send({"error": "not found"}, code=404)
+                return self._send(result)
             if u.path == "/api/save":
                 with self.server.workspace.lock:
                     result = self.server.workspace.save(body)
                 return self._send(result)
             if u.path == "/api/build":
-                ok, log = do_validate()
-                return self._send({"ok": ok, "log": log})
+                return self._send(work.validate(body.get("layout") is True))
             if u.path == "/api/git/commit":
                 msg = (body.get("message") or "").strip()
                 if not msg:
@@ -283,7 +380,9 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     print(f"台詞エディタ: http://127.0.0.1:{PORT}/ で起動（Ctrl+C で終了）")
     print(f"現在のブランチ: {current_branch()}")
-    print("ヘルプ（マニュアル）はアプリ右上の「❓ヘルプ」から。docs/tools/text_editor_manual.md も参照。")
+    print("ヘルプ（マニュアル）はアプリ右上の「ヘルプ」から。docs/tools/text_editor_manual.md も参照。")
     server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     server.workspace = Workspace()
+    # 初回の下書きを待たせず、変更があれば次の照会で差分だけを読み直す。
+    threading.Thread(target=server.workspace.references.check, args=([],), daemon=True).start()
     server.serve_forever()
