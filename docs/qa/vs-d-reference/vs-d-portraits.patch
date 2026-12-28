@@ -1,0 +1,207 @@
+diff --git a/remake/css/versus-duel.css b/remake/css/versus-duel.css
+index 304cb5f..3989914 100644
+--- a/remake/css/versus-duel.css
++++ b/remake/css/versus-duel.css
+@@ -142,7 +142,7 @@
+   --vd-label: max(60px,18%,var(--vd-caption) * 3.7);
+ }
+ .vd-select .vd-art { inset-block-end: var(--vd-label); }
+-.vd-select .vd-art img { --head: min(95cqw,71cqh); --at-y: 40%; }
++.vd-select .vd-art img { --head: min(101cqw,75cqh); --at-y: 40%; }
+ /* 博士は首を傾げた胸像。両席とも眼鏡を中央の切り口から離す。 */
+ .vd-select [data-char="dr_charcoal"] .vd-art img { --at-x: 32%; }
+ .vd-select [data-char="dr_charcoal"][data-side="1"] .vd-art img { --at-x: 68%; }
+@@ -190,8 +190,10 @@
+   .vd-select button.vd-player .vd-art { inset-block-start: var(--seat-h); }
+   .vd-select button.vd-player .vd-art img { --at-y: 38%; }
+   /* はじめだけ帽子を含めた紹介絵なので、他の立ち絵より頭頂に余白を取る。 */
+-  .vd-select button.vd-player[data-char="hajime"] .vd-art img { --head: min(89cqw,63cqh); }
++  .vd-select button.vd-player[data-char="hajime"] .vd-art img { --head: min(93cqw,66cqh); }
+ }
++/* アゲハの顔を両席とも対戦マークの上に出す。 */
++.vd-select button.vd-player[data-char="ageha"] .vd-art img { --at-y: 34%; }
+ .vd-style {
+   position: absolute;
+   inset: auto 0 0;
+@@ -249,7 +251,8 @@
+   overflow: hidden;
+   background: linear-gradient(110deg, #61558a 44%, #32284e 44%);
+ }
+-.vd-choice img { position: absolute; left: 0; bottom: 6%; height: 90%; width: 48%; object-fit: contain; }
++.vd-choice img { position: absolute; left: -2%; bottom: 3%; height: 98%; width: 52%; object-fit: contain; }
++.vd-choice[data-char="ageha"] img { bottom: 7%; }
+ .vd-choice b {
+   position: absolute;
+   right: 2px;
+@@ -300,7 +303,7 @@
+   .vd-select .vd-cast { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 2px; padding: 2px; }
+   .vd-select .vd-choice b { display: none; }
+   .vd-select .vd-choice span { clip-path: none; }
+-  .vd-select .vd-choice img { width: 100%; height: 100%; object-fit: cover; top: 0; }
++  .vd-select .vd-choice img { width: 100%; height: 100%; object-fit: cover; inset: 0; }
+   .vd-select .vd-choice::before,.vd-select .vd-choice::after { inset: auto 2px 0 auto; padding: 2px 3px; }
+   .vd-select .vd-choice:not([data-one=""]):not([data-two=""])::before { left: 0; right: auto; }
+ }
+diff --git a/remake/css/versus-ember.css b/remake/css/versus-ember.css
+index c2bcf32..a0a4a1c 100644
+--- a/remake/css/versus-ember.css
++++ b/remake/css/versus-ember.css
+@@ -65,11 +65,12 @@
+ }
+ .sv-rival:enabled .sv-face { inset: 0; }
+ .sv-rival:enabled .sv-cast {
+-  --head: min(69cqw, var(--room) * .87);
++  --head: min(77cqw, var(--room) * .96);
+   --at-y: calc(var(--room) * .43);
+ }
++.sv-rival:enabled [data-boss="ageha"] { --at-y: calc(var(--room) * .35); }
+ .sv-rival[aria-pressed="true"] .sv-cast {
+-  --head: min(82cqw, var(--room) * .97);
++  --head: min(86cqw, var(--room) * 1.03);
+ }
+ .sv-rival:enabled .sv-label {
+   inset: auto 0 0;
+diff --git a/remake/css/versus-midnight.css b/remake/css/versus-midnight.css
+index 6d83ca1..c1f8aca 100644
+--- a/remake/css/versus-midnight.css
++++ b/remake/css/versus-midnight.css
+@@ -375,6 +375,7 @@
+   position:absolute;
+   inset:0;
+   background:url("../img/ui/versus/spiral.svg") center / 100% 100% no-repeat;
++  mask-image:linear-gradient(transparent 8%,#000 24%);
+   opacity:.83;
+ }
+ @media (prefers-reduced-motion:no-preference) {
+@@ -424,11 +425,31 @@
+   pointer-events:none;
+ }
+
+-/* 小型端末では右上の髪飾りを歯車の左に、口元をルビより上に置く。 */
+-@media (max-width:370px), (max-height:710px) {
+-  .sv-play[data-poster="table"] .sv-sides [data-boss="ageha"] {
+-    --at-y:40%;
+-    --at-x:39%;
+-    --head:min(65cqw,57cqh);
+-  }
++/* 大きな見出し・主操作だけをドット書体に。説明や数値には本文用の書体を残す。 */
++#versus.vs-dot-ready :is(.sv-select, .vd-select, .sv-gear) > header > h1 {
++  font-family: var(--font-dot);
++  font-weight: 400;
++  font-style: normal;
++  transform: none;
++  letter-spacing: .015em;
++  -webkit-text-stroke: .035em currentColor;
++}
++#versus.vs-dot-ready :is(.sv-select, .vd-select) > header > h1 {
++  text-shadow: 0 2px #1d0b3a, -1px 3px #a42a72;
++}
++#versus.vs-dot-ready .sv-play[data-poster="table"] .sv-start,
++#versus.vs-dot-ready .sv-free > span,
++#versus.vs-dot-ready .sv-select .sv-pad .vt-a-t,
++#versus.vs-dot-ready .vd-select > footer .sv-go {
++  font-family: var(--font-dot);
++  font-weight: 400;
++  font-style: normal;
++  letter-spacing: .035em;
++  -webkit-text-stroke: .04em currentColor;
++}
++#versus.vs-dot-ready .sv-start > small,
++#versus.vs-dot-ready .vd-select > footer .sv-go::after {
++  font-family: var(--font);
++  font-weight: 900;
++  -webkit-text-stroke: 0;
+ }
+diff --git a/remake/css/versus-story.css b/remake/css/versus-story.css
+index 751dc85..fbc9eb9 100644
+--- a/remake/css/versus-story.css
++++ b/remake/css/versus-story.css
+@@ -577,6 +577,10 @@
+   --chip-h: calc(var(--chips-h) - 10px);
+   padding-block: 6px 4px;
+ }
++/* 会話の操作列は、画面全体を縮小した後も文字を12px以上に保つ。 */
++.vs-story .vt-shell .vt-chips .vt-chip {
++  font-size: max(12px / var(--sv-scale), 1.25 * var(--u));
++}
+ .vs-story .vt-shell button.vs-story-leap {
+   top: max(calc(.9 * var(--u)), var(--sv-safe-t));
+   height: max(4.6 * var(--u), 44px / var(--sv-scale));
+diff --git a/remake/css/versus-title.css b/remake/css/versus-title.css
+index ae12037..eb0d104 100644
+--- a/remake/css/versus-title.css
++++ b/remake/css/versus-title.css
+@@ -428,7 +428,7 @@
+ .sv-embers::before {
+   content: "";
+   position: absolute;
+-  inset: -360% -155%;
++  inset: -235% -62%;
+   background: radial-gradient(ellipse, #ffb339da, #ff642580 24%, transparent 68%);
+ }
+ .sv-play[data-poster="table"] .sv-rig::after {
+@@ -621,6 +621,20 @@
+   pointer-events: none;
+   mask-image: linear-gradient(#000 86%, transparent 98%);
+ }
++/* 4人と台の奥に、眼鏡がほのかに見える博士の影。 */
++.sv-play[data-poster="table"] .sv-sides::before {
++  content: "";
++  position: absolute;
++  inset: -10cqw 0 auto;
++  height: 62cqw;
++  background: url("../img/ui/versus/dot/dr_charcoal_serious.webp") 32% -11cqw / 205% auto no-repeat;
++  image-rendering: pixelated;
++  /* 原画の首の傾きを戻し、台の左右に眼鏡を出す。 */
++  rotate: 22deg;
++  transform-origin: 50% 26cqw;
++  filter: grayscale(1) brightness(.5) contrast(1.32) sepia(1) saturate(3) hue-rotate(211deg);
++  mask-image: linear-gradient(#000 53%, transparent 92%);
++}
+ .sv-play .sv-sides span {
+   container-type: size;
+   background: radial-gradient(ellipse at 40% 60%, var(--accent), transparent 90%), #160f38;
+@@ -630,23 +644,23 @@
+ .sv-play .sv-sides span:nth-child(n+3) { rotate: -7deg; }
+ .sv-play .sv-sides span:last-child { rotate: 7deg; }
+ .sv-play .sv-sides img {
+-  --head: min(80cqw, 79cqh);
++  --head: min(87cqw, 84cqh);
+   --at-x: 43%;
+   --at-y: 48%;
+   transform: none;
+   filter: drop-shadow(1px 1px #160e33) drop-shadow(0 3px 6px #20083188);
+ }
+ .sv-play .sv-sides :nth-child(even) img { --at-x: 52%; }
+-.sv-play .sv-sides [data-boss="ageha"] { --at-x: 46%; --at-y: 49%; --head: min(73cqw, 70cqh); }
+-.sv-play .sv-sides [data-boss="minto"] { --at-x: 58%; }
++.sv-play .sv-sides img[data-boss="ageha"] { --at-x: 46%; --at-y: 44%; --head: min(76cqw, 72cqh); }
++.sv-play .sv-sides img[data-boss="minto"] { --at-x: 55%; }
+ /* 短い画面では右上の髪飾りと設定ボタン、口元と題字の間を空ける。 */
+ @media (max-width: 370px), (max-height: 710px) {
+-  .sv-play .sv-sides [data-boss="ageha"] { --at-x: 41%; --head: min(65cqw, 57cqh); }
++  .sv-play .sv-sides img[data-boss="ageha"] { --at-x: 41%; --at-y: 39%; --head: min(69cqw, 61cqh); }
+ }
+ /* 縦長の台はホースが右上まで回る。髪と目の前には通さない。 */
+ :root[data-vs-size="normal"] .sv-play .sv-sides [data-boss="minto"] {
+   --at-x: 60%;
+-  --head: min(66cqw, 70cqh);
++  --head: min(72cqw, 74cqh);
+ }
+
+ #versus:has(.sv-play[data-poster="table"]) .sv-settings {
+diff --git a/remake/js/versus/entry.js b/remake/js/versus/entry.js
+index 57e506f..2e02f0e 100644
+--- a/remake/js/versus/entry.js
++++ b/remake/js/versus/entry.js
+@@ -19,6 +19,10 @@ import { VS_OFFICIAL_X_URL } from "./links.js";
+ installRotateGuard();
+ installPhraseWrap(); // 画面の文字を語の途中で折らない（#6356）
+ const root = document.getElementById("versus");
++// 読み込み中も操作できるよう、ドット書体が使えるときだけ見出しと主操作を切り替える。
++document.fonts?.load('400 20px "Suien Dot"', "対戦").then(faces => {
++  if (faces.length) root.classList.add("vs-dot-ready");
++}).catch(() => {}); // 失敗時は従来の太字のまま。
+ let progress = loadProgress();
+ const timer = createPlayTimer(() => progress);
+ // 背景は縦の画面に映る中央だけを切り出した物を使う（元の横長の絵は、4分の3が画面の外だった。#6113 の9）。
