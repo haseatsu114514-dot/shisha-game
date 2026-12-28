@@ -219,8 +219,7 @@ Anime visual novel background, detailed digital painting, dramatic lighting, no 
 採用原画・実際の生成プロンプト全文・不採用版・昼夜/PC/横タッチの検品は asset_sources/ch3-tokyo-map/README.md と同フォルダの prompt-overhead.txt / prompt-night.txt を参照。
 
 ==========================================================================
-内省の場所（心得の盤 SPEC 第2版 2.8・#1788。2026-10-30）
-受け取ったら assets/backgrounds/ に置き、remake/js/daily/reflection.js の REFLECT_PLACES の bg を差し替える（今は近い背景で代用中）。
+内省の場所（心得の盤 SPEC 第2版 2.8・#1788。2026-10-30）★不要（2026-12-27 RFL01。盤の廃止で内省の場所ごとゲームから外した。作らない）
 描き方の決まり: 内省＝静かに振り返る場所。神仏・施設が力をくれる表現（光の柱・後光・魔法陣）にしない。
 実在の神社・モスクを模写しない（架空の小さな場所）。文字・看板・額・アラビア文字・ロゴを焼き込まない。
 
@@ -304,12 +303,9 @@ Anime visual novel background, detailed digital painting, warm lighting, no peop
 Anime visual novel background, detailed digital painting, cool night lighting with warm lamp pools, no people, 1280x720, painterly brushwork. The same fictional Tokyo park and the same composition as the attached day image (bg_tokyo_park_day.png), now late at night. The gravel path along the pond is lit only by a few old-fashioned park street lamps, each casting a narrow warm pool of light; the dark pond reflects the lamps as soft streaks. One wooden bench sits under a lamp. The trees are dark silhouettes with a little warm light on the nearest leaves; fallen leaves on the path catch the lamplight. The railway viaduct at the far left is dark, with a faint line of lit windows from a distant passing train. A deep navy sky with a gentle orange city glow above the treeline. Quiet and calm, a place to walk slowly and think. Keep the center foreground open for a character overlay. Fine pixel-painter texture matching bg_eden_shop.png, not photographic, not glossy 3D. No people, no animals, no text, no signboards, no vending machine labels, no logos, no numbers, no watermark, no crushed blacks. Do not copy any real landmark. 16:9, 1280x720 (or 2048x1152 for downsampling), opaque.
 
 ==========
-第3章・第5章 東京の公園の池の弁天堂（2026-11-02・IR26／SBD98・#1801。心得の盤の内省の場所。仮置きの「路地裏の神社」RP01 の代わり。今は bg_tokyo_park で代用）
+第3章・第5章 東京の公園の池の弁天堂（2026-11-02・IR26／SBD98・#1801）★不要（2026-12-27 RFL01。盤の廃止で弁天堂ごとゲームから外した。採用原画は asset_sources/backgrounds/tokyo-benten-20261111/ に残す）
 規格は docs/background_standard.md（2048x1152 以上で生成し、1920x1080 に縮小して保存）。昼夜の2枚。
-受け取ったら assets/backgrounds/bg_tokyo_benten_day.png / bg_tokyo_benten_night.png に置き、python3 remake/tools/build_manifest.py と python3 tools/background_catalog.py sync。
-remake/js/core/data.js の BG_TIME_BASE に "bg_tokyo_benten" を足し、remake/js/daily/reflection.js の REFLECT_PLACES.tokyo_shrine.bg と、
-remake/js/chapters/ch3-tokyo-daily.js・ch5-tokyo.js の弁天堂（ch3_tokyo_shrine・ch5_tokyo_shrine）の preview を "bg_tokyo_benten" にする（remake/test/reflection_routes.mjs の期待値も）。
-台詞の描写に合わせる（data/dialogue/growth_reflection.json の reflect_tokyo_shrine）: 公園の池に浮かぶ小さなお堂・岸から短い橋を渡る・街の音が水の向こうへ遠のく・手を合わせて振り返る場所。
+絵の内容: 公園の池に浮かぶ小さなお堂・岸から短い橋を渡る・街の音が水の向こうへ遠のく・手を合わせて振り返る場所。
 地図（bg_tokyo_map_day.png の右下の池）のお堂と同じ姿にする: 青灰色の瓦屋根・木の壁・池に張り出した木の床と手すり。季節は PK01・PK02 と同じ晩秋の同じ公園。
 描き方の決まりは上の「内省の場所」（RP01〜03）と同じ: 光の柱・後光にしない、実在の寺社を模写しない、文字・額・のぼりを描かない。仏像・神像は描かず、扉は閉じた格子戸にする。
 添付する参照: 画風＝bg_street_night.png（屋外・夜の基準）、同じ公園＝bg_tokyo_park_day.png / bg_tokyo_park_night.png、お堂の形＝bg_tokyo_map_day.png の池のお堂の切り抜き。

@@ -3,20 +3,8 @@ import { RIO_AWAY_DAY } from "../core/rules.js";
 
 const slotsFor = spot => spot.openSlots || null;
 
-// 昼/夜の二枠では礼拝の時刻を刻まない。昼の枠は礼拝時間外の案内付き見学を表す。
-// 曜日は day 1=月曜として扱い、金曜の昼枠は午前の見学がないため閉じる（安全側の仮置き）。
-export const MOSQUE_VISITING_HOURS = Object.freeze({
-  openSlots: Object.freeze([0]),
-  closedWeekSlots: Object.freeze({ 5: Object.freeze([0]) }),
-  closedWhy: "金曜は昼の見学ができません",
-});
-
 export function openingStatus(spot, save) {
   const slots = slotsFor(spot);
-  if (spot.closedWeekSlots?.[save.day % 7]?.includes(save.slot)) {
-    const why = spot.closedWhy || "この時間は見学できません";
-    return { ok: false, tag: why, why };
-  }
   if (!slots || slots.includes(save.slot)) return { ok: true };
   const tag = slots.includes(1) ? "夜から営業" : "昼のみ営業";
   return { ok: false, tag, why: tag };
@@ -35,6 +23,5 @@ export function spotTimeNote(spot, save) {
   if (spot.kind === "shop") return save.slot === 1 ? rioUnavailable(save) || "2階の相談を受付中" : "買い物は昼夜・2階の相談は夜";
   if (spot.kind === "trpg") return save.slot === 0 ? "昼：店長と無料試遊・本選び" : "夜：仲間とTRPG";
   if (spot.id === "choizap") return save.slot === 0 ? "セルフ受付・動画で自主トレ" : "セルフ受付・夜の自主トレ";
-  if (spot.boardOnly) return "盤も境内の小話も時間消費なし";
   return "";
 }

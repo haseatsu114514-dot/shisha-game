@@ -2,7 +2,7 @@
 import { craftRankProgress } from "../craft/rank-hud.js";
 import { visitorOf } from "./guests.js";
 import { MOB_ART } from "../../previews/portrait-stage/mob-art.mjs";
-import { DRAW_LEVELS, WEIGHTS, judgeWeights, drawMiss } from "../core/judge-preferences.js";
+import { DRAW_MAX, WEIGHTS, judgeWeights, drawPoints } from "../core/judge-preferences.js";
 import { GENRES } from "../core/flavor-genres.js";
 import { FLAVORS as SHELF } from "../daily/floor-flavors.js";
 
@@ -218,7 +218,7 @@ export const versusGrade = score => craftRankProgress(Math.round(score * 10) / 1
 // 味は、入れた割合で好き度を平均する。大好きな味が半分か、好きな味だけなら満点で、そこから離れるほど引く。
 // 吸い感と味は満点からの差を技術点の単位に換算。満点で必要な技術点は全員共通で、好物のおまけは別枠。
 const LIKING = { 大好き: 2, 好き: 1, ふつう: 0, 苦手: -2 };
-const FEEL = [2.5, 0, -2.5]; // 好みと同じ・ひとつ違い・正反対
+const PREFERENCE_BONUS = 5; // 吸い感と味が両方満点のときの上乗せ。合格に必要な技術点は従来どおり。
 const TASTE = { best: 2.5, worst: -10, slope: 10, even: .65 }; // 平均が even で差し引きゼロ
 // 隠しステータスの好物が 2g から入った時の上乗せ。初めから持っている葉（starter）は、本人に少しだけ。
 // ボスからもらった葉（gift）は、ほかの味がどうでも本人の味が満点になる。店の常連には強く刺さり、隣の二人もつられる（around）。
@@ -250,12 +250,11 @@ export function appraise(guest, { score, feel, resistance, mix }) {
   const liked = Object.keys(share).reduce((sum, taste) => sum + share[taste] * preference(guest, taste), 0);
   const treat = treated(guest, mix), gift = treat && isGift(guest);
   const w = judgeWeights(guest);
-  const gap = Math.abs(DRAW_LEVELS.indexOf(feel) - DRAW_LEVELS.indexOf(guest.feel));
-  const draw = gap === 0 && Number.isFinite(resistance) ? FEEL[0] - drawMiss(guest, resistance) : FEEL[gap];
+  const draw = drawPoints(guest, feel, resistance);
   const taste = gift ? TASTE.best : Math.max(TASTE.worst, Math.min(TASTE.best, TASTE.slope * (liked - TASTE.even)));
   return {
     share, treat, work: score, feel: draw, taste,
-    feelLoss: (FEEL[0] - draw) * w.draw / w.tech,
+    feelLoss: (DRAW_MAX - draw) * w.draw / w.tech,
     tasteLoss: (TASTE.best - taste) * w.taste / w.tech,
     bonus: treat ? treatOf(guest) : 0,
   };
@@ -283,7 +282,7 @@ export function judge(rival, progress, craft) {
     if (failed) return { ...guest, winner: rival.id, line: say(failed), marks: [] };
     const { work, feel, taste, feelLoss, tasteLoss, bonus, share, treat } = appraise(guest, craft);
     const around = lively && !(treat && isGift(guest)) ? TREAT.around : 0;
-    const value = work + FEEL[0] + TASTE.best + bonus + around - (feelLoss + tasteLoss);
+    const value = work + PREFERENCE_BONUS + bonus + around - (feelLoss + tasteLoss);
     const winner = value >= need ? "hajime" : value > need - 3 ? null : rival.id;
     // 店主は、自分の葉が入った時だけ好みが当たったと言う。常連は、いちばん好きな味がはっきり出ていればいい。
     const pleased = treat || (guest.code && taste >= 0 && share[favoriteTaste(guest)] >= 1 / 3);
@@ -292,14 +291,14 @@ export function judge(rival, progress, craft) {
       : winner === "hajime" ? (treat ? "treat" : value - around < need ? "swayed" : pleased ? "hit" : "win")
       : spoiled ? "spoiled" : pleased ? "hitLoss" : "lose";
     // 内訳には三つとも出す。出来は、好みも好物も全部合わせても届かない点なら×。好物に当たった票は、味の代わりに「好物」と明かす。
-    // 博士戦では吸い感が合えば足りる点から◎にする。三つとも◎なら、必ず票が入る。
-    const most = FEEL[0] + TASTE.best + treatOf(guest) + (isGift(guest) ? 0 : TREAT.around);
+    // 博士戦は三角とのずれも含め、味の◎が最低点（0点）でも票が入る出来から◎にする。
+    const most = PREFERENCE_BONUS + treatOf(guest) + (isGift(guest) ? 0 : TREAT.around);
     const mark = (points, good, fair) => points >= good ? "◎" : points >= fair ? "△" : "×";
     const w = judgeWeights(guest);
-    const goodWork = rival.id === FINAL.id ? need - FEEL[0] + TASTE.best * (w.taste / w.tech - 1) : need;
+    const goodWork = rival.id === FINAL.id ? need - PREFERENCE_BONUS + feelLoss + TASTE.best * w.taste / w.tech : need;
     const marks = [
       ["出来", mark(work, goodWork, need - most)],
-      ["吸い感", mark(feel, FEEL[0], 0)],
+      ["吸い感", feel > 1 ? "◎" : feel === 1 ? "○" : "△"],
       treat && taste >= 0 ? ["好物", "◎"] : ["味", mark(taste, 0, -TASTE.slope * TASTE.even)],
     ];
     return { ...guest, winner, line: say(mood), marks };

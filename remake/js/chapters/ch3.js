@@ -36,7 +36,6 @@ import { syncTokyoVisits, dueTokyoVisit, completeTokyoVisitAction, visitContacts
 import { createChapterThreeWayfinding } from "./ch3-wayfinding.js";
 import { availableChapterThreeTrials } from "./ch3-trial-progress.js";
 import { openShop } from "../daily/shop.js";
-import { canReflect, reflectAt } from "../daily/reflection.js";
 import { chapterThreeGymAvailability, visitChapterThreeGym, restChapterThreeFreeTime } from "./ch3-activities.js";
 import { djNightChoices } from "../minigames/dj.js";
 import { chapterThreeOutings, visitChapterThreeOuting } from "./ch3-outings.js";
@@ -451,7 +450,7 @@ async function renderStage(owner) {
     // 前夜の自由時間を通らなかった夜（約束がない・休んだ）は、ここで一度だけ「過ごさなかった」と確定する。
     if (!state.flags._ch3_evening && !await settleEveningAtReady(owner)) return;
     if (!current(owner)) return;
-    if (!await chapterGrowthNight(owner, () => current(owner), { evePlace: "tokyo_shrine" })) return;
+    if (!await chapterGrowthNight(owner, () => current(owner))) return;
     card(owner, "ready", "全国大会の朝", "洞吹 スティーブ ヴォルクと同じ舞台へ 手順と 昨日決めた一台を確かめる", [
       button(owner, "HAZE: NATIONAL TOKYOへ", "tournament", async () => {
         const mod = await loadTournament();
@@ -805,8 +804,6 @@ function freeTimeChoices(value) {
   if (!window) return [];
   return [
     ...chapterThreeOutings(value, window.id),
-    // 池の弁天堂の参拝は時間を使わない。
-    ...(canReflect(value) ? [{ id: "reflect", place: "shrine", label: "池の弁天堂に参拝する", reasonText: "池に浮かぶお堂に手を合わせる", ok: true, consumes: false, reflect: true }] : []),
     // 夜だけ、路地の地下のクラブSEAMでDJ（時間を使わない。初回は店主の針間ヨルとの出会い。DJS11）
     ...djNightChoices(value, window),
     ...(workshopOpen(value) ? [{ id: "kumogama", place: "kumogama", label: ROKURO_PLACE.label,
@@ -829,7 +826,6 @@ async function openTokyoMap(owner) {
   else {
     const action = actions.find(item => item.id === selection.action);
     if (action?.trialId) { await runTrial(owner, action.trialId); return; }
-    if (action?.reflect) { await reflectAt("tokyo_shrine"); if (current(owner)) await renderStage(owner); return; }
     if (action?.id === "kumogama") {
       const { visitWorkshop } = await withSceneLoading(import("../daily/rokuro-workshop.js"), "工房を開いています…");
       if (!current(owner)) return;

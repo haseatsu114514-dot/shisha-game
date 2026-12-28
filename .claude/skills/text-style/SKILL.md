@@ -52,6 +52,9 @@ description: 台詞・地の文の区切り（句読点「。」「、」は使�
 - 会話以外の画面の文字（メニュー・説明・ボタン・通知・LIME）はブラウザが折る（TXW04・TXW05）。全体に `word-break: auto-phrase`（文節で折る）と
   `text-wrap: pretty`（最後の行だけ短い形を避ける）、ボタンと2行の一言・注記に `text-wrap: balance`（行の長さをそろえる）を当ててある
   （`remake/css/base.css` の冒頭）。新しい短い注記の部品は、そこの一覧にセレクタを足す。UIの文字に手動の `<br>` や `\n` を足して整えない。
+  iPhone の Safari は `auto-phrase` に対応していないため、`remake/js/core/phrase-wrap.js` が表示後に測り、語の途中・短いかっこの中・行頭禁則で折れた文字だけを
+  折り直す（TXW12・#6356）。画面の部品側で呼ぶ必要はない。文と `<wbr>` を直接入れる箱は `display: flex` にしない（折り直した断片が別の段になる）。
+  絵を高さ自動のグリッドの直下に置く時は `height: 100%` ではなく `height: auto; align-self: stretch` にする（Safari だけ箱全体の高さになり、文字に重なる）。
   部品の規則に `word-break: break-word` / `break-all` / `keep-all` / `normal` を書くと文節の折り返しが消える（LIMEの吹き出しで起きていた）。
   CI の `remake/test/css_wrap_guard.mjs` が止める。どうしても要る時だけ、そのファイルの ALLOWED に理由つきで足す。
   幅が狭すぎて1〜3字ずつ折れる箱は、折り返しの指定ではなく箱の幅か文を直す。

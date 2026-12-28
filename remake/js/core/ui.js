@@ -307,11 +307,8 @@ export function uiArtReady(ms = 2000) {
 // 余白のぼかし（#backdrop）の差し替えは共通部品 core/stage-fit.js の syncBackdrop（#3076 で共通化）。
 
 const BIRD_ARRIVALS = {
-  kannon: "bg_kannon_day",
   ch3_tokyo_park: "bg_tokyo_park_day",
   ch5_tokyo_park: "bg_tokyo_park_day",
-  ch3_tokyo_shrine: "bg_tokyo_benten_day",
-  ch5_tokyo_shrine: "bg_tokyo_benten_day",
 };
 
 function playOutdoorArrival(cued, url, tint) {

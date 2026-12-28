@@ -12,6 +12,7 @@
 //       ?pilot=auto&shape=tsutsu|wan|hira&rate=1〜6（試験用の自動操縦。上手な人の入力で最後まで挽く）
 //       ?gl=0（立体を使わず 2D で描く）/ ?hq=1（GPU の無い環境でも立体を細かく描く。試験の撮影用）
 import { installStandaloneRotateGuard, isInterrupted, watchGameVisibility } from '../../js/core/rotate-guard.js';
+import { installPhraseWrap } from '../../js/core/phrase-wrap.js';
 import { MAX_RPM, STEPS, STEP_LABELS, SPEED_BANDS, SHAPES, WEIGHTS, createThrow, step, throwResult, pilotInput, nearestShape, shapeMovedEnough, autoPedal,
   TIERS, TIER_LABEL, ROKURO_CLEAR_GRADE, gradeFor } from './model.mjs';
 import { ROKURO_FEE, rokuroKey, rokuroArt } from '../../js/core/rokuro.js';
@@ -25,6 +26,7 @@ import { createPunch } from './punch.mjs';
 import { createFiredViewer } from './fired-view.mjs';
 
 installStandaloneRotateGuard();
+installPhraseWrap();
 
 const params = new URLSearchParams(location.search);
 const embedded = params.get('embed') === '1' && window.parent !== window;

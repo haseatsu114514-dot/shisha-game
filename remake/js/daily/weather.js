@@ -1,5 +1,5 @@
 // 天気（旧版 A8/W4）。日ごとに晴れ/雨を、セーブ固有の種から決める（約3割・DAY1 は晴れ固定）。
-// 雨の日: マップに雨、観音堂・カフェは雨の回、つむぎは長居、バイトは長居客の追加注文ぶん給料に上乗せ。
+// 雨の日: マップに雨、カフェは雨の回、つむぎは長居、バイトは長居客の追加注文ぶん給料に上乗せ。
 import { state } from "../core/state.js";
 import { setBackgroundWeatherSource } from "../core/data.js";
 import { growthSkill } from "../core/growth-effects.js";
@@ -66,7 +66,7 @@ export function tomorrowForecast(s = state) {
 }
 
 /** 雨の日だけ出す回（晴れの日はローテーションに出さない＝天気と文が食い違わない）。施設ごとに順番に読む（daily/spots.js の quietTurn） */
-export const RAIN_SPOT_TEXTS = { kannon: ["kannon_rain", "kannon_rain_drops"], cafe: ["cafe_window_rain", "cafe_rain_full"] };
+export const RAIN_SPOT_TEXTS = { cafe: ["cafe_window_rain", "cafe_rain_full"] };
 
 // 雨は背景の外に出す。窓が確認できない店内は音だけにし、部屋の中に降らせない。
 const TONARI_WINDOWS = [[2,70,54,245],[88,91,56,237],[300,148,31,160],[351,167,31,137],[830,196,46,108],[898,196,46,108]];
@@ -140,7 +140,6 @@ const PAVEMENT = {
   shishark: SHISHARK_ROAD,
   shishark_preparing: SHISHARK_ROAD,
   station_walk: [[60,68,58],[55,65,63],[51,62,67],[46,58,71],[56,69,76],[36,55,82]],
-  tokyo_benten: [[48,54,56],[45,55,61],[43,54,65],[42,58,70],[40,57,75],[34,62,82]],
   tokyo_park: [[50,55,56],[44,54,61],[40,52,65],[36,55,70],[45,62,75],[31,56,82]],
   tokyo_station: [[47,59,62],[55,68,66],[35,48,69],[45,64,73],[28,45,78],[48,69,83]],
   toosu_park: [[34,42,60],[39,52,64],[33,48,68],[40,53,73],[32,46,78],[41,56,84]],
@@ -208,7 +207,7 @@ export function rainProfile(background, scene) {
     else place = scene.windows.length ? "window" : "indoor";
   } else if (scene) {
     if (name === "kannon") place = "temple";
-    else if (name === "tokyo_park" || name === "toosu_park" || name === "tokyo_benten") place = "park";
+    else if (name === "tokyo_park" || name === "toosu_park") place = "park";
     else place = view;
     if (!alternateArt(background)) {
       if (name === "street") surface = "road";

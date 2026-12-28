@@ -1,4 +1,5 @@
 import { installStandaloneRotateGuard, isInterrupted, watchGameVisibility } from "../../js/core/rotate-guard.js";
+import { installPhraseWrap } from "../../js/core/phrase-wrap.js";
 import { finishLine } from "./chatter.js";
 import { createSplits } from "./splits.js";
 import { SANDBOARD_RULES_VERSION } from "../../js/minigames/desert-ride-model.js";
@@ -12,6 +13,7 @@ import { createSound } from "./sound.js";
 import { levels, menu, selectLevel, brief, soundButton, guide, panel, pause, results } from "./menu.js";
 
 installStandaloneRotateGuard();
+installPhraseWrap();
 
 const stage = document.querySelector("#dunes");
 const canvas = stage.querySelector("canvas");

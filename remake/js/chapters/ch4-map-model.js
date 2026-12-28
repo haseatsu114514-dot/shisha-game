@@ -1,7 +1,6 @@
 // ドバイの自由行動の行き先は保存済みの進行を読むだけ。読了・所在・日付をここで更新しない。
 import { CH4_PLACE_BG, CH4_TOURNAMENT_DAY, CH4_EVE_DAY, chapterFourProgress,
   chapterFourSecondAvailable, chapterFourSheikhRevealed } from "./ch4-progress.js";
-import { openingStatus, MOSQUE_VISITING_HOURS } from "../daily/spot-hours.js";
 import { camelRaceDestination } from "./ch4-camel-progress.js";
 import { desertDestinations } from "./ch4-desert-progress.js";
 
@@ -14,7 +13,6 @@ export const DUBAI_MAP_PLACES = Object.freeze({
   center_cafe: place("center_cafe", "カフェ・ランタン", 88, 56),
   alley_cafe: place("alley_cafe", "路地裏のカフェ", 30, 78),
   inn: place("inn", "宿", 12, 33),
-  mosque: place("mosque", "風の回廊モスク", 6, 41),
   shop: place("shop", "Dr.fookah ドバイ店", 37, 53),
   venue: place("venue", "大会会場", 74, 18),
 });
@@ -32,7 +30,7 @@ const SCENE = Object.freeze({
  * 第4章の自由行動でないとき（プロローグ・前夜・大会以降・別章）は null。
  * 秘匿中（_ch4_sheikh_revealed が false）は、ラベル・説明に固有名を出さない。
  */
-export function chapterFourMapModel(value, { canReflect = false } = {}) {
+export function chapterFourMapModel(value) {
   if (value?.chapter !== 4) return null;
   const progress = chapterFourProgress(value);
   if (progress.part !== "free") return null;
@@ -65,15 +63,6 @@ export function chapterFourMapModel(value, { canReflect = false } = {}) {
   }
   // 砂漠ツアーのデスク／ヌールと砂丘へ（サンドボード・ch4-desert.js）。昼の寄り道。誘われるまではデスク、誘われたら砂丘。
   destinations.push(...desertDestinations(value, day));
-  if (canReflect) {
-    const hours = openingStatus(MOSQUE_VISITING_HOURS, value);
-    destinations.push(destination("mosque", [], "案内付きで見学できるモスク", false, {
-      kind: "reflect", consumes: false, ok: hours.ok, why: hours.why || "",
-      label: "モスクを見学する",
-      purpose: hours.ok ? "礼拝時間外の昼に 案内人と中庭の回廊を歩く 時間・体力は使わない"
-        : `${hours.why} 昼の案内付き見学枠（礼拝時間外・金曜午前を除く）に訪ねよう`,
-    }));
-  }
   // Dr.fookah ドバイ店: 現地の葉と、日本の各店で扱ってきた葉が全部そろう。買い物は時間・体力を使わない。
   destinations.push(destination("shop", [], "Dr.fookah が現地に出した店", false, {
     kind: "shop", consumes: false, label: "Dr.fookah ドバイ店で葉を買う",

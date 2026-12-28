@@ -34,7 +34,6 @@ import { CH4_PROLOGUE, CH4_RESOLUTION, CH4_SCENE_BG, CH4_SCENE_BGM, CH4_DEFAULT_
 const CH4_SPOT_SCENES = CH4_SCENE_FILES.ch4_spots;
 import { chapterFourMapModel } from "./ch4-map-model.js";
 import { openShop } from "../daily/shop.js";
-import { canReflect, reflectAt } from "../daily/reflection.js";
 import { canChooseOverseasCompanion, chooseOverseasCompanion, overseasCompanionCandidates, overseasCompanion } from "../core/overseas-companion.js";
 import { chapterFourFinalDialogue, chapterFourDefeatDialogue, chapterFourPlanReview, chapterFourPlanTaste } from "./ch4-verdict.js";
 import { craftReviewLines } from "../craft/advice.js";
@@ -378,7 +377,7 @@ async function loverActions(owner, { home = false } = {}) {
 }
 
 async function renderFree(owner) {
-  const model = chapterFourMapModel(state, { canReflect: canReflect() });
+  const model = chapterFourMapModel(state);
   await enterScene(bgUrl(model.background));
   const lover = await loverActions(owner);
   if (!current(owner)) return;
@@ -414,13 +413,8 @@ async function renderDubaiDaily(owner) {
 
 /** 行き先の場面を順に再生してマップへ戻る。日が進むのは「その日を終える」だけ。 */
 async function visit(owner, id) {
-  const destination = chapterFourMapModel(state, { canReflect: canReflect() })?.destinations.find(item => item.id === id);
+  const destination = chapterFourMapModel(state)?.destinations.find(item => item.id === id);
   if (!current(owner) || !destination || destination.ok === false) return;
-  if (destination.kind === "reflect") {
-    await reflectAt("dubai_mosque");
-    if (current(owner)) await renderStage(owner);
-    return;
-  }
   if (destination.kind === "camel") {
     // ラクダレース（任意）。会話→レース→結果の会話と保存は ch4-camel-race.js が進める。レース中の中断は controller で止める。
     const controller = new AbortController();
@@ -503,8 +497,8 @@ async function renderEve(owner) {
     // 必須場面の後、大会日へ進む前に、前夜の過ごし方を一度だけ確定する（#1895）。
     if (!state.flags._ch4_evening) { await renderEvening(owner); return; }
     if (!await runTournamentEve() || !current(owner)) return;
-    // 夜の会話も経験に含め、精算してから内省する。既読の前夜をLOADしてもXPは積み増さない。
-    await presentNight({ evePlace: "dubai_waterside" });
+    // 夜の会話も経験に含めて精算する。既読の前夜をLOADしてもXPは積み増さない。
+    await presentNight();
     if (!current(owner)) return;
     if (!finishChapterFourEve(state)) throw new Error("前夜を終えられません");
     owner.growthDay = state.day;

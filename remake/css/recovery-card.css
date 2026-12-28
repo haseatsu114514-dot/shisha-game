@@ -23,7 +23,7 @@ dialog.recovery-card {
 }
 dialog.recovery-card::backdrop { background: #0b0812db; }
 dialog.recovery-card[open] { display: grid; gap: 12px; }
-.recovery-card :is(h2, p) { margin: 0; font: inherit; text-wrap: pretty; }
+.recovery-card :is(h2, p) { margin: 0; font: inherit; text-wrap: var(--tidy); }
 .recovery-card h2 { font-size: 1.28em; font-weight: 800; outline: 0; }
 .recovery-card .rc-brand {
   display: flex;

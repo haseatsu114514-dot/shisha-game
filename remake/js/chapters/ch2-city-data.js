@@ -33,14 +33,14 @@ export const CH2_SHIFT_TALK_IDS = Object.freeze(["ch2_shift_talk_fare", "ch2_shi
   "ch2_shift_talk_lost_box", "ch2_shift_talk_first_timer", "ch2_shift_talk_cd_player", "ch2_shift_talk_same_seat", "ch2_shift_talk_burnt_finger",
   // #3097 計画 2-8（PR-D）第3弾
   "ch2_shift_talk_water_line", "ch2_shift_talk_my_mouthpiece", "ch2_shift_talk_short_one", "ch2_shift_talk_early_coal", "ch2_shift_talk_last_visit"]);
-export const CH2_HOME_IDS = Object.freeze(["ch2_rest_notebook", "cafe_ch2_commute", "cafe_ch2_taste", "kannon_ch2_wish", "choizap_ch2_numbers", "cs_ch2_haze",
+export const CH2_HOME_IDS = Object.freeze(["ch2_rest_notebook", "cafe_ch2_commute", "cafe_ch2_taste", "choizap_ch2_numbers", "cs_ch2_haze",
   "ch2_rio_taste", "ch2_rio_strawberry",
-  // #3097 第1弾: 施設の寄り道4本と、凛想・みんと・アダムの第2章の会話（spot-encounters.js の ENCOUNTERS・spots.js の CHAPTER_TALKS）
-  "cafe_ch2_foam", "kannon_ch2_omikuji", "choizap_ch2_stairs", "cs_ch2_new_staff", "ch2_rio_city_scent", "ch2_minto_commute_frame", "ch2_adam_ticket_machine",
+  // #3097 第1弾: 施設の寄り道3本と、凛想・みんと・アダムの第2章の会話（spot-encounters.js の ENCOUNTERS・spots.js の CHAPTER_TALKS）
+  "cafe_ch2_foam", "choizap_ch2_stairs", "cs_ch2_new_staff", "ch2_rio_city_scent", "ch2_minto_commute_frame", "ch2_adam_ticket_machine",
   // DAL01: アダムの黒板の設計図（spots.js の CHAPTER_TALKS。アダムの第2章の会話の先頭）
   "ch2_adam_dream_blueprint",
   // #3097 第2弾: 施設の寄り道を各1本
-  "cafe_ch2_clock", "kannon_ch2_incense", "choizap_ch2_neck", "cs_ch2_candy",
+  "cafe_ch2_clock", "choizap_ch2_neck", "cs_ch2_candy",
   // #3097 PR-I: 喫茶こはくの上園さん（spot-encounters.js）と、SHISHARKのサメちゃんの第2章の会話（daily/samechan.js の SAMECHAN_CH2_TALK）
   "cafe_ch2_uezono", "ch2_samechan_resting_shark",
   // #3097 PR-C: 地元の普段の会話。みんと・凛想・アダム・なる（spots.js の CHAPTER_TALKS）、サメちゃん（samechan.js の SAMECHAN_CH2_TALKS）、
@@ -53,8 +53,8 @@ export const CH2_HOME_IDS = Object.freeze(["ch2_rest_notebook", "cafe_ch2_commut
   "ch2_minto_umbrella_day", "ch2_rio_label_words", "ch2_adam_peel_record", "ch2_samechan_menu_letters", "ch2_hiyori_commute_poem",
   // #3097 第5弾: tonariの窓際の席のつむぎ3本となるの続き1本（spots.js の CHAPTER_TALKS）
   "ch2_tsumugi_charcoal_bread", "ch2_tsumugi_train_cat", "ch2_tsumugi_customer_seat", "ch2_tsumugi_window_paper", "cafe_ch2_shiori_walk", "ch2_naru_montblanc",
-  // VOL16（#3097 計画 2-9）: 地元の顔なじみの続き。観音堂の老人・喫茶こはくのマスター、サクッとジムのスタッフ（spot-encounters.js の ENCOUNTERS）
-  "kannon_ch2_coin", "kannon_ch2_temizu", "choizap_ch2_aircon", "choizap_ch2_balance", "choizap_ch2_shoelace",
+  // VOL16（#3097 計画 2-9）: 地元の顔なじみの続き。サクッとジムのスタッフ（spot-encounters.js の ENCOUNTERS）
+  "choizap_ch2_aircon", "choizap_ch2_balance", "choizap_ch2_shoelace",
   // tonariの大会準備で一台作る場面（ch2-craft-prep.js の CH2_CRAFT_PREP_IDS と同じ。読み込みを軽くするため名前を並べる）
   "ch2_prep_basics_intro", "ch2_prep_basics_end", "ch2_prep_basics_failed",
   "ch2_prep_midcheck_intro", "ch2_prep_midcheck_good", "ch2_prep_midcheck_rough", "ch2_prep_midcheck_failed", "ch2_prep_rehearsal_intro",

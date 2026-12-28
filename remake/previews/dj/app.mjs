@@ -1,4 +1,5 @@
 import { installStandaloneRotateGuard, isInterrupted, watchGameVisibility } from '../../js/core/rotate-guard.js';
+import { installPhraseWrap } from '../../js/core/phrase-wrap.js';
 import { flyerButton, flyerUrl } from './flyers.mjs';
 import { titleMusic } from './title-music.mjs';
 import { beatGrid, padCue } from './cues.mjs';
@@ -16,6 +17,7 @@ import { celebrate, drawCelebration, resetCelebration } from './celebration.mjs'
 //   3. どこまで進んだか — 拍ごとのランプ。読み上げには工程名も残す。
 // Rules and scoring live in model.mjs; nothing here changes them.
 installStandaloneRotateGuard();
+installPhraseWrap();
 
 const $ = id => document.getElementById(id);
 // The host (main game) picks the set with ?set=1..3 (?stage= is the old name); default SET 1.

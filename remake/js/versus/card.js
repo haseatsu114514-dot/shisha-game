@@ -39,7 +39,8 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
     const split = earned.indexOf("の") + 1;
     openSheet(badge, el("div.sv-record", { role: "dialog", "aria-label": "称号の由来", "aria-modal": "true" }, [
       el("div.sv-title-award", [
-        el("small", "獲得称号"), el("strong", [el("span", earned.slice(0, split)), earned.slice(split)]),
+        el("small", "獲得称号"),
+        el("strong", { style: { "--letters": earned.length } }, [el("span", earned.slice(0, split)), earned.slice(split)]),
       ]),
       el("div.sv-ledger", [
         el("div.sv-pace", [

@@ -84,7 +84,7 @@
   font-size: clamp(15px, 4.25vw, 19px);
   min-height: clamp(54px, 9svh, 88px);
   line-height: 1.55;
-  text-wrap: pretty;
+  text-wrap: var(--tidy);
 }
 .letter {
   flex: none;

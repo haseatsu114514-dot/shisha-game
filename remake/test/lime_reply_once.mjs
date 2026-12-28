@@ -19,7 +19,7 @@ const flush = async () => { for (let i = 0; i < 12; i++) await Promise.resolve()
 
 async function fixture({ lover = false, reply = response, invitation = false, cost = 0,
   affinity = 9, growth = true, xpAward = 5 } = {}) {
-  const nodes = [], timers = new Map();
+  const nodes = [], timers = new Map(), wrapped = [];
   const element = (spec, attrs = {}, children = []) => {
     if (Array.isArray(attrs)) { children = attrs; attrs = {}; }
     const node = { spec, ...attrs, children: [...children], style: {}, isConnected: true,
@@ -36,6 +36,7 @@ async function fixture({ lover = false, reply = response, invitation = false, co
   const noop = () => {};
   const imports = {
     'util.js': { el: element, sleep: async () => {}, fitOneLine: noop, yen: String },
+    'phrase-wrap.js': { wrapPhrases: node => wrapped.push(node) },
     'data.js': { DB: { lime: [], limeTemplates, manifest: { limeMedia: mediaCatalog } }, displayName: String, limeAccountName: String, faceIconUrl: noop },
     'lime-icons.js': { customLimeIconUrl: () => null },
     'ui.js': { layers: { modal: element('modal') }, toast: noop }, 'tsumugi-schedule.js': { tsumugiAtTonari: () => false, TSUMUGI_STORY: [] }, 'casual-lime.js': { casualMessages: () => [] }, 'state.js': { state: current }, 'rules.js': { TOURNAMENT_DAY: 14 },
@@ -97,7 +98,7 @@ async function fixture({ lover = false, reply = response, invitation = false, co
       const hold = deferred(); held.push(hold); return hold.promise;
     }, media(content, sender, animate) { media.push({ content, sender, animate }); return Promise.resolve(); },
     note: value => notes.push(value) };
-  return { nodes, timers, api: phone.namespace, original, bond, item, ui, picks, bubbles, media, held, reply, notes, gainSources,
+  return { nodes, timers, wrapped, api: phone.namespace, original, bond, item, ui, picks, bubbles, media, held, reply, notes, gainSources,
     run: (target = item) => phone.namespace.testRunItem(target, ui, []),
     replaceState(value = { inbox: [], limeRead: [], gains: [], lovers: [] }) {
       current = value;
@@ -535,10 +536,11 @@ test('media wait is bounded, history is immediate and stale callbacks cannot cha
 test('reply layout is established before scrolling to the last message', async () => {
   const f = await fixture();
   const ui = f.api.phoneShell({ time: '昼', title: 'test' });
-  Object.defineProperty(ui.chat, 'scrollHeight', { get: () => ui.actions.children.length ? 900 : 500 });
+  Object.defineProperty(ui.chat, 'scrollHeight', { get: () => ui.actions.children.length ? (f.wrapped.includes(ui.actions) && f.wrapped.includes(ui.chat) ? 940 : 900) : 500 });
   ui.chat.scrollTop = 500;
   const choice = ui.choose([{ label: '行きます！（行動1回・3,000円必要）', wrap: true }, { text: '今日は難しいです' }]);
-  assert.equal(ui.chat.scrollTop, 900, 'scroll after reply buttons change the available chat height');
+  assert.deepEqual(f.wrapped, [ui.actions, ui.chat], 'wrap replies and chat before determining the final layout');
+  assert.equal(ui.chat.scrollTop, 940, 'scroll after reply buttons and phrase wrapping change the available chat height');
   const buttons = ui.actions.children;
   assert.match(buttons[0].spec, /\.multiline/);
   assert.doesNotMatch(buttons[1].spec, /\.multiline/);

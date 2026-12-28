@@ -142,7 +142,7 @@ function checkBox(id, g, want, rotation) {
   const byFlavor = new Map();
   for (const p of singles) {
     byFlavor.set(p.flavorId, (byFlavor.get(p.flavorId) || 0) + p.count);
-    assert(p.name.startsWith(flavors[p.flavorId].name.replace(/^アルファーヘブン /, 'AH ')), p.name);
+    assert(p.name.startsWith(flavors[p.flavorId].short_name + '（'), p.name);
     assert(p.name.includes(`${p.grams}g`) && p.desc.includes(`${p.grams}g`), p.name);
   }
   if (id === 'g1000') {

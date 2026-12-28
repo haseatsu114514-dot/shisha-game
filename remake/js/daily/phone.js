@@ -7,6 +7,7 @@ import { spendableMoney } from "../core/travel-budget.js";
 // 物語の節目（大会の朝・優勝の夜）では、章が指定した連絡を必ず読ませる。
 // 見た目は旧版の LIME（ノッチ付きの端末・緑のヘッダー・白と黄緑の吹き出し・明るい返信欄）を踏襲する。
 import { el, sleep, fitOneLine, yen } from "../core/util.js";
+import { wrapPhrases } from "../core/phrase-wrap.js";
 import { DB, displayName, limeAccountName, faceIconUrl } from "../core/data.js";
 import { customLimeIconUrl } from "./lime-icons.js";
 import { layers, toast } from "../core/ui.js";
@@ -1256,13 +1257,18 @@ function phoneShell({ time, title, signal }) {
       fitOneLine(b, 14);
       if (b.scrollWidth > b.clientWidth + 1) b.classList.add("multiline");
     });
-    // 返信欄が広がった後の表示範囲で、末尾の本文・添付まで読める位置へ。
-    ui.scroll();
+    // 返信欄と吹き出しの折り直しを先に済ませ、縮んだ表示範囲で末尾を表示する。
+    const scrollReplyEnd = () => {
+      wrapPhrases(actions);
+      wrapPhrases(chat);
+      ui.scroll();
+    };
+    scrollReplyEnd();
     if (document.fonts?.status === "loading") {
       const gen = ui.gen, bottom = chat.scrollTop;
       // 書体の到着で返信が折り返され、本文の表示範囲が縮む。履歴を上に読んでいる人の位置は保つ。
       document.fonts.ready.then(() => {
-        if (ui.live(gen) && actions.contains(buttons[0]) && chat.scrollTop >= bottom - 1) ui.scroll();
+        if (ui.live(gen) && actions.contains(buttons[0]) && chat.scrollTop >= bottom - 1) scrollReplyEnd();
       });
     }
   });

@@ -8,7 +8,7 @@ import { makeToServing } from "../craft/practice.js";
 import { computeShisha, rivalCraftScore } from "../craft/score.js";
 import { evaluationOf } from "../craft/feedback.js";
 import { drawLabel, drawResistance } from "../craft/draw-feel.js";
-import { DRAW_LEVELS, onDrawScale } from "../core/judge-preferences.js";
+import { DRAW_LEVELS, hasOppositeFans, onDrawScale } from "../core/judge-preferences.js";
 import { markGenreTabs } from "./judges.js";
 import { MIX_LIMIT, ONE_PAN } from "./rules.js";
 import { versusRank } from "./rank.js";
@@ -35,12 +35,13 @@ export function retryTip(cs) {
   return tips[weak[0]];
 }
 
-// 水・詰め方・穴はそれぞれ吸い感を動かし、三つの合計が仕上がりになる。どれが正解とは言わず、今の合計と好きな人数だけを伝える。
+// 水・詰め方・穴の合計が仕上がり。両端に好みが分かれた時は「普通」の効果も示す。
 function coachFor(cs, { first, retry, judges, avatar }) {
   const voice = avatar && DUEL_LINES[avatar.id];
   const line = (key, intro, solo) => voice?.[key] ?? (first ? intro : solo);
   const prediction = label => {
     const n = cs.drawWants[DRAW_LEVELS.indexOf(label)].length;
+    if (label === "普通" && hasOppositeFans(cs.drawWants)) return "予想は「普通」\n全員に加点！";
     if (voice) return voice.predict(label, n);
     if (first) return `予想は「${label}」ですッ！\n` + (n ? `好みが合うのは${n}人です♪` : "好みが合う人はいませんね〜");
     return `予想は「${label}」\n` + (n ? `好みが合うのは${n}人だ` : "好みが合う人はいないな");
@@ -111,6 +112,11 @@ function coachFor(cs, { first, retry, judges, avatar }) {
       }
     },
     hint(id, step) {
+      // 両端に分かれたら共通の水入れの助言を優先する。初戦や選手固有の操作説明は残す。
+      if (id === "water") {
+        if (voice && hasOppositeFans(cs.drawWants)) return "「普通」なら全員に加点\n一人に合わせるなら三角へ";
+        if (!first && !voice) return null;
+      }
       if (voice && id === "mix" && step?.rule?.total > 0) {
         const { total, minimum, atLimit } = step.rule;
         if (outsideShelf && atLimit) return voice.remove;

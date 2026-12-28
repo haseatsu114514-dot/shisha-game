@@ -259,7 +259,7 @@ window.K = {prepare, snapshot, finish, forceOld:()=>force(old),
   // 値下げ前（KJ17 より前）に作った箱: 値下げ前の景品20枚を持ち、price を持たない。drawn 枚だけ引いた状態にして描き直す
   oldBox:(grade, drawn)=>{
     const prizes=[{rank:'S',name:'ステンレス削り出しの台',equipId:'stand_stainless',type:'stand',sell:15000,count:1},
-      {rank:'C',name:'ドバジ ミルク（25g）',type:'flavor',flavorId:'milk',grams:25,sell:0,count:19}];
+      {rank:'C',name:'ミルク（25g）',type:'flavor',flavorId:'milk',grams:25,sell:0,count:19}];
     state.kuji[grade]={order:prizes.flatMap((p,i)=>Array(p.count).fill(i)).reverse(),drawn,emptyDay:null,version:2,prizes,lastOne:null};
     paint(); old=root.querySelector('[data-test="kuji-'+grade+'"]');
     return {text:root.querySelector('.kuji-row').textContent, button:old.textContent, box:JSON.parse(JSON.stringify(state.kuji[grade]))};
@@ -270,7 +270,7 @@ window.K = {prepare, snapshot, finish, forceOld:()=>force(old),
     prizes.find(p=>p.equipId==='cube_charcoal').count=2;
     prizes.splice(prizes.length-1,0,{rank:'A',name:'フラット炭（2箱）',type:'equip',equipId:'flat_charcoal',boxes:2,sell:0,count:1,desc:'家シーシャや大会で使う炭。フラット炭を2箱（108個）。手持ちの炭に加わる。'});
     prizes.push({rank:'B',name:'新入荷の葉 3種セット（各20g）',type:'flavor',sell:0,count:2,
-      desc:'ドバジ ミルク・アフサール レッドチェリー・ドバジ パッションフルーツを各20g。手持ちの葉に加わる。',
+      desc:'ミルク・レッドチェリー・パッションフルーツを各20g。手持ちの葉に加わる。',
       flavors:['milk','cherry','passion_fruit'].map(id=>({id,grams:20}))});
     for(const [id,count] of Object.entries({milk:10,cherry:9,passion_fruit:10})){
       const p=g.prizes.find(p=>p.rank==='C'&&p.flavorId===id);
@@ -317,16 +317,16 @@ window.K = {prepare, snapshot, finish, forceOld:()=>force(old),
       }
     }
     else prizes.push(
-      {rank:'B',name:'AH ミント（20g）',type:'flavor',flavorId:'mint',grams:20,sell:0,count:5,desc:'家シーシャやミックスで使えるミント20g。手持ちの葉に加わる。'},
-      {rank:'C',name:'AH ミント（お試し5g）',type:'flavor',flavorId:'mint',grams:5,sell:0,count:14,desc:'ミックスに使えるミント5g。手持ちの葉に加わる。'},
-      {rank:'C',name:'AH ブルーベリー（お試し5g）',type:'flavor',flavorId:'blueberry',grams:5,sell:0,count:15,desc:'ミックスに使えるブルーベリー5g。手持ちの葉に加わる。'}
+      {rank:'B',name:'ミント（20g）',type:'flavor',flavorId:'mint',grams:20,sell:0,count:5,desc:'家シーシャやミックスで使えるミント20g。手持ちの葉に加わる。'},
+      {rank:'C',name:'ミント（お試し5g）',type:'flavor',flavorId:'mint',grams:5,sell:0,count:14,desc:'ミックスに使えるミント5g。手持ちの葉に加わる。'},
+      {rank:'C',name:'ブルーベリー（お試し5g）',type:'flavor',flavorId:'blueberry',grams:5,sell:0,count:15,desc:'ミックスに使えるブルーベリー5g。手持ちの葉に加わる。'}
     );
     if(version<=7){
       for(const p of prizes.filter(p=>p.rank==='C')){
         p.grams=10; p.name=p.name.replace('5g','10g'); p.desc=p.desc.replace('5g','10g');
       }
       const grams=version===7?40:50;
-      Object.assign(prizes.find(p=>p.rank==='B'),{name:'AH ミント（'+grams+'g）',grams,desc:'ミント'+grams+'g。'});
+      Object.assign(prizes.find(p=>p.rank==='B'),{name:'ミント（'+grams+'g）',grams,desc:'ミント'+grams+'g。'});
     }
     if(version<7){
       prizes.splice(prizes.findIndex(p=>p.equipId==='amber_amaburst'),1);

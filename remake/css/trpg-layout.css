@@ -281,6 +281,12 @@ html:root[data-density="phone"][data-layout="portrait"] .trpg-root { --phone-tex
   /* 小さい紙面では写真を縮め、題とひとことが2行ずつでも配役と操作の高さを保つ。 */
   --book-art-height: clamp(12%, calc(87% - 364px), 36%);
   inset: 3.4% 10.8% 11% 2.6%; color: #2a2117; transform-origin: 0 50%; }
+/* 遊べない理由は小さい紙面で2行になる。写真を縮め、星を結末の名前と同じ行に寄せて、題を切らない（#6356） */
+@container (max-width: 520px) {
+  #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book:has(.trpg-campaign-book-cast[data-ok="false"]) { --book-art-height: clamp(12%, calc(87% - 394px), 36%); }
+  #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book:has(.trpg-campaign-book-cast[data-ok="false"]) .trpg-campaign-book-copy { gap: 5px; }
+  #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-memory > strong { flex: 1 1 auto; }
+}
 /* 場面の絵（紙に貼った写真）。かかる時間は、その右下の角の札 */
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-art { left: 9%; right: 5%; width: auto; top: 5%; height: var(--book-art-height); rotate: -.8deg; border-width: 8px 8px 11px; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-art::before { left: -20px; } #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-art::after { right: -20px; }

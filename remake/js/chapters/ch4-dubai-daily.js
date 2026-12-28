@@ -3,7 +3,7 @@
 // 日常ループが持つ。ドバイDAY1〜12がこの日常、DAY13は前夜祭と前夜（ch4.js の今までの「前夜」の流れ）、DAY14が世界大会。
 // ここはドバイだけの部分:
 //   - 行き先: スーク・FESTA・カフェ・ランタン・路地裏のカフェ（約束の後）・龍々水煙館（王煙楼の店）・なると会う・公式練習会場・
-//     クリーク沿い・Dr.fookah ドバイ店・モスク（見学時間内）・宿
+//     クリーク沿い・Dr.fookah ドバイ店・宿
 //   - 龍々水煙館: 王煙楼の店がドバイに出した店。ほかの章のライバルの店と同じく、通うと好感度と段階の会話が進む（ch4-longlong.js）
 //   - 必須の出会い（FESTAの太陽・スークの出会い・路地裏の約束）は、期限の夜までに寄らなければその夜に読む
 //   - 再訪の会話は data/dialogue/ch4_dubai_daily.json から巡回して読む
@@ -30,9 +30,7 @@ import { FLOOR_VENUES, floorVenuePayText } from "../daily/floor-venues.js";
 import { runVenueFloorShift } from "../daily/floor-shift.js";
 import { growthFloorPerks, shishaStamina } from "../core/growth-effects.js";
 import { openShop } from "../daily/shop.js";
-import { canReflect, reflectAt } from "../daily/reflection.js";
 import { consultLessons } from "../core/growth.js";
-import { openingStatus, MOSQUE_VISITING_HOURS } from "../daily/spot-hours.js";
 import { spendableMoney } from "../core/travel-budget.js";
 import { readDialogues } from "../core/chapter-data.js";
 import { DUBAI_DEADLINES, NARU_TALK_DEADLINES, CH4_PLACE_BG, CH4_SCENE_BG, CH4_DAILY_EVE_DAY, CH4_FREE_SCENE_IDS, chapterFourProgress, syncChapterFourDay,
@@ -174,8 +172,6 @@ export const CH4_DUBAI_SPOTS = Object.freeze([
     preview: "bg_dubai_street_night", stamina: 20, desc: "水辺を歩いて 少し体を休める" }),
   spot({ ...DUBAI_MAP_PLACES.shop, id: "ch4_dubai_shop", place: "shop", area: "街の中心", theme: "shop", glyph: "卸",
     preview: CH4_PLACE_BG.shop, noTime: true, desc: "現地の葉と 日本で出た葉がそろう（時間は使わない）" }),
-  spot({ ...DUBAI_MAP_PLACES.mosque, id: "ch4_dubai_mosque", place: "mosque", area: "見学の回廊", theme: "rest", glyph: "回",
-    preview: "bg_dubai_map", noTime: true, desc: "案内人と中庭の回廊を歩く 時間は使わない" }),
   spot({ ...DUBAI_MAP_PLACES.inn, id: "ch4_dubai_inn", place: "inn", area: "旧市街の宿", theme: "rest", glyph: "休",
     preview: CH4_PLACE_BG.inn, stamina: 55, desc: "部屋で休む 体力が大きく戻る" }),
 ].map(entry => Object.freeze({ ...entry, hasNew: () => spotHasNew(entry) })));
@@ -236,7 +232,6 @@ export function chapterFourDubaiSpots() {
   const spots = CH4_DUBAI_SPOTS.filter(entry => {
     if (entry.place === "alley_cafe") return read("ch4_stranger_second") || chapterFourSecondAvailable(state);
     if (entry.place === "naru") return nextTalk("naru", { once: true }) !== null;
-    if (entry.place === "mosque") return canReflect(state);
     return true;
   }).map(spotNow);
   const camel = camelSpot();
@@ -507,12 +502,6 @@ async function performDubaiSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
     return performDesertSpot(entry, { day: chapterFourProgress(state).day, showHud });
   }
   if (entry.place === "shop") { await openShop({ branch: "dubai" }); return unused; }
-  if (entry.place === "mosque") {
-    const hours = openingStatus(MOSQUE_VISITING_HOURS, state);
-    if (!hours.ok) { toast(hours.why || "今は見学の時間ではない"); return unused; }
-    await keepDailyHud(() => reflectAt("dubai_mosque"));
-    return unused;
-  }
   if (entry.place === "camel") return visitCamel(owner);
   if (entry.place === "inn") { const chain = await visitInnChain(owner, staminaGuard); if (chain) return chain; }
   // 読了・LOADなどで地図の無料表示が古くなっても、通常の一台を無料にしない。

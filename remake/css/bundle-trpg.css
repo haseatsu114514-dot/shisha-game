@@ -2515,7 +2515,6 @@ html:root[data-density="phone"] .trpg-campaign[data-view="shelf"] .trpg-page-num
 html:root[data-density="phone"] .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy { top: 10.5%; bottom: 13.6%; gap: 8px; }
 html:root[data-density="phone"] .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > h2 { padding-bottom: 8px; font-size: max(32px, calc(16.5px / var(--k, 1))); line-height: 1.25; -webkit-line-clamp: 3; }
 html:root[data-density="phone"] .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > p { font-size: var(--book-sub); line-height: 1.4; }
-html:root[data-density="phone"] .trpg-campaign[data-view="shelf"] .trpg-campaign-book-copy > .trpg-campaign-book-tagline { -webkit-line-clamp: 2; }
 html:root[data-density="phone"] .trpg-campaign[data-view="shelf"] .trpg-campaign-book-time { display: none; }
 html:root[data-density="phone"] .trpg-campaign[data-view="shelf"] .trpg-campaign-book-cast[data-ok="true"] { min-height: 66px; }
 html:root[data-density="phone"] .trpg-campaign[data-view="shelf"] .trpg-campaign-book-cast[data-ok="false"] { font-size: var(--book-sub); }
@@ -3549,6 +3548,12 @@ html:root[data-density="phone"][data-layout="portrait"] .trpg-root { --phone-tex
   /* 小さい紙面では写真を縮め、題とひとことが2行ずつでも配役と操作の高さを保つ。 */
   --book-art-height: clamp(12%, calc(87% - 364px), 36%);
   inset: 3.4% 10.8% 11% 2.6%; color: #2a2117; transform-origin: 0 50%; }
+/* 遊べない理由は小さい紙面で2行になる。写真を縮め、星を結末の名前と同じ行に寄せて、題を切らない（#6356） */
+@container (max-width: 520px) {
+  #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book:has(.trpg-campaign-book-cast[data-ok="false"]) { --book-art-height: clamp(12%, calc(87% - 394px), 36%); }
+  #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book:has(.trpg-campaign-book-cast[data-ok="false"]) .trpg-campaign-book-copy { gap: 5px; }
+  #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-memory > strong { flex: 1 1 auto; }
+}
 /* 場面の絵（紙に貼った写真）。かかる時間は、その右下の角の札 */
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-art { left: 9%; right: 5%; width: auto; top: 5%; height: var(--book-art-height); rotate: -.8deg; border-width: 8px 8px 11px; }
 #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-art::before { left: -20px; } #stage .trpg-campaign[data-view="shelf"] .trpg-campaign-book-art::after { right: -20px; }
@@ -4532,6 +4537,8 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
 #stage .trpg-root { --tap: max(80px, calc(44px / var(--k, 1))); }
 #stage .trpg-root .trpg-overlay { grid-template-rows: minmax(0, 1fr); }
 #stage .trpg-root .trpg-modal-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+/* 送り棒が文の終わりに重ならないよう、紙の右の余白まで広げる（#6356） */
+#stage .trpg-root .trpg-modal:not([class*="-stage"]) .trpg-modal-body { margin-right: -14px; padding-right: 14px; }
 #stage .trpg-root.trpg-cinematic .trpg-modal .trpg-modal-actions .trpg-button { min-height: var(--tap); }
 
 /* 上端は道具と段の進み。縦の手元に合わせて文字とタップ領域を別々に決める。 */
@@ -5062,7 +5069,7 @@ html:root[data-density="phone"][data-layout="portrait"] #stage .trpg-root.trpg-c
 #stage .trpg-next-story strong { color: #ffdc9a; font-size: 26px; letter-spacing: .05em; }
 #stage .trpg-next-story strong::before { content: "◆"; margin-right: 12px; font-size: .72em; }
 #stage .trpg-next-story small { color: #f4daf1; font-size: 24px; }
-#stage .trpg-next-story span { grid-column: 1 / -1; text-wrap: pretty; }
+#stage .trpg-next-story span { grid-column: 1 / -1; text-wrap: var(--tidy); }
 #stage .trpg-root.trpg-cinematic .trpg-ending .trpg-ending-heat { flex-wrap: wrap; gap: 6px 14px; white-space: nowrap; }
 #stage .trpg-root.trpg-cinematic .trpg-ending .trpg-ending-finale { margin-left: 0; }
 #stage .trpg-root.trpg-cinematic .trpg-ending .trpg-ending-club :is(b, i) { text-shadow: none; }
@@ -5806,10 +5813,13 @@ html:root[data-density="phone"] .trpg-picturebook .trpg-picturebook-close {
   gap: 12px;
 }
 .trpg-picturebook[data-layout="portrait"] .trpg-picturebook-title { line-height: 1.25; overflow-wrap: anywhere; }
+/* height: 100% だと iPhone では行ではなく画面全体の高さになり、絵の下が文章の板に隠れる（#6356） */
 .trpg-picturebook[data-layout="portrait"] .trpg-picturebook-image {
   position: static;
   grid-row: 2;
   z-index: auto;
+  align-self: stretch;
+  height: auto;
   min-height: 0;
   object-fit: contain;
 }
@@ -6239,7 +6249,7 @@ body[data-screen="trpg"] #hud { visibility: hidden; }
   padding: 10px;
   color: #482e20;
   line-height: 1.8;
-  text-wrap: pretty;
+  text-wrap: var(--tidy);
 }
 .trpg-root .trpg-rehearsal { margin-bottom: 16px; color: #45331f; }
 .trpg-rehearsal summary, .trpg-rehearsal button, .trpg-rehearsal select {

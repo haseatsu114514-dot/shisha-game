@@ -45,7 +45,7 @@ import { petitAfterVisit } from "./petit-shuraba.js";
 import { strainMorning, maybeStrainTalk, maybeStrainReunion, strainAfterVisit } from "./lover-strain.js";
 import { restingToday, syncNightQueue, nightPlan, nightOccupied, runNightPlan, fixedNightVisitBlock } from "./night-events.js";
 import { openTrpgBar } from "./trpg.js";
-import { EXP, FRESHNESS_HELP, gainExp, growthEnabled, nextFreshness, presentNight, reflectAtSpot, consultLessons } from "../core/growth.js";
+import { EXP, FRESHNESS_HELP, gainExp, growthEnabled, nextFreshness, presentNight, consultLessons } from "../core/growth.js";
 import { takeChapterBoardNotice, chapterBoardCards, respecMapNotice, takeRespecCloseWarning } from "../core/growth-chapter-notice.js";
 
 const SLEEP_RECOVERY = 14;
@@ -90,7 +90,7 @@ export async function prepareHiyoriRoute(owner) {
  * @param def.confessions false で夜の告白の場面を出さない
  * @param def.homeShisha () => false で寝る前の家シーシャを聞かない（家の台が無い泊まり先）
  * @param def.departure true なら最終日は大会ではなく遠出の出発の朝（第3・4章の準備期間・VOL02）。
- *   前夜の内省・家シーシャの見送り・大会の朝の発病の場面など、大会前夜だけの扱いをしない
+ *   家シーシャの見送り・大会の朝の発病の場面など、大会前夜だけの扱いをしない
  * @param def.dayLabel 朝のカード・夜明けの幕の日付の小見出し（既定 "DAY"。準備期間は "出発前"）
  * @param def.slotEvent () => { beat?, run: async () => boolean } | null。この時間帯の行動を使う本筋の場面・約束
  *   （第3章の東京の昼の場面・恋人の東京訪問）。読み終えて true なら行動を一つ使う。中断・失敗は行動を残す
@@ -748,7 +748,6 @@ async function takeAction() {
             { label: "戻る", value: false, test: "work-cancel" }] });
         if (!start || state !== owner) return false;
       }
-      if (destination.boardOnly) return true; // 行動枠も約束も進めない
       const spendsAction = !["shop", "rest"].includes(destination.kind)
         && !(typeof pendingDelivery === "function" && pendingDelivery(destination.charId));
       // 地図を閉じる前に尋ねる。「戻る」では移動・支払い・組み直し期限の確定も行わない。
@@ -776,17 +775,6 @@ async function takeAction() {
   if (!spot) throw new Error(`行き先が見つかりません: ${spotId}`);
   const blocked = visitBlock(spot);
   if (blocked) { toast(blocked.why); return; }
-  if (spot.boardOnly) {
-    const owner = state;
-    const visited = state.visitedDay[spot.id] === state.day;
-    const choice = await reflectAtSpot(spot.id, { courtyard: { why: visited ? "今日はもう境内で過ごした" : "" } });
-    // 境内の小話も盤と同じく、無料で行動を進めない。小話だけは一日一回。
-    if (choice === "courtyard" && !visited && state === owner && await visitSpot(spot) !== false && state === owner) {
-      state.visitedDay[spot.id] = state.day;
-      save();
-    }
-    return;
-  }
   if (spot.kind === "rival" && typeof pendingDelivery === "function" && pendingDelivery(spot.charId)) {
     if (!openingStatus(spot, state).ok || isClosed(spot)) return;
     await deliver(pendingDelivery(spot.charId), { guide: false });
@@ -1020,17 +1008,6 @@ const TONARI_EXP = {
   baito: { key: "tonari_shift", place: "tonari_shift", shiftSlots: SHIFT_SLOTS },
   customer: { key: "tonari_seat", place: "tonari_seat" },
 };
-/**
- * 大会前夜に内省する場所（SPEC 2.8）。今いる地域の静かな場所: 地元は観音堂、東京は池の弁天堂、ドバイはモスクの見える水辺、
- * 柚ヶ谷は宿の窓辺（参拝の場所を置かない。SBD34）。2026-11-02: 東京の日常ループ（第3章・第5章）でも地元の観音堂になっていたのを直す
- */
-export function evePlaceFor(s) {
-  const region = s.flags?._ch2_region;
-  if (region === "tokyo") return "tokyo_shrine";
-  if (region === "dubai") return "dubai_waterside"; // 夜はモスクの見学ができないので、モスクの見える水辺
-  if (region === "widehanga") return "inn_window";
-  return "kannon";
-}
 
 function spotExpTarget(spot) {
   if (spot.gym && spot.freshnessKey) return { key: spot.freshnessKey, place: spot.freshnessKey };
@@ -1371,9 +1348,7 @@ async function endDay({ returnedToTonari = false } = {}) {
   if (chapterDef.homeShisha?.() !== false && await runHomeShisha({ eve: tournamentEve() })) await bannersIdle();
   delete state.flags._home_trial_plan; // 予約方式の旧セーブを読んだ場合も持ち越さない
   // 寝る直前（夜明けの幕の前）にその日の経験値を精算する。大会前夜もここで火種が届く（REPORT P2・R1）
-  // 大会前夜は、火種が残っていれば精算のあとにひとりで内省しに行く（SPEC 2.8・#1690）。柚ヶ谷の夜は宿の窓辺
-  const eve = tournamentEve();
-  await presentNight({ evePlace: eve ? evePlaceFor(state) : null });
+  await presentNight();
   if (state !== homeOwner) return;
   await advanceDay();
 }

@@ -1758,10 +1758,10 @@ await sourceStageSuite(part ? `look_vertical_${part}` : "look_vertical", async (
       return cities.map(([region, ...ids]) => ids.map(id => [`${region}/${id}`, ...squarePinPosition(region, id)]));
     }, [
       ["widehanga", "station", "ch2_c_station", "ch2_tournament_hall", "ch2_aquarium", "ch2_shop", "ch2_ageha", "ch2_sento", "ch2_kumicho", "ch2_rei", "rojiura_cinema", "trpg_bar", "ch5_lab"],
-      ["tokyo", "home", "shop", "saku", "mukai", "attic", "volk", "steve", "club", "gym", "park", "shrine", "kumogama", "ch5_to_dubai"],
-      ["dubai", "ch4_dubai_inn", "ch4_dubai_naru", "ch4_dubai_tour_desk", "ch4_dubai_souq", "ch4_dubai_mosque", "ch4_dubai_creek", "ch4_dubai_longlong", "ch4_dubai_alley", "ch4_dubai_festa",
+      ["tokyo", "home", "shop", "saku", "mukai", "attic", "volk", "steve", "club", "gym", "park", "kumogama", "ch5_to_dubai"],
+      ["dubai", "ch4_dubai_inn", "ch4_dubai_naru", "ch4_dubai_tour_desk", "ch4_dubai_souq", "ch4_dubai_creek", "ch4_dubai_longlong", "ch4_dubai_alley", "ch4_dubai_festa",
         "ch4_dubai_shop", "ch4_dubai_cafe", "ch4_dubai_practice", "ch4_dubai_dunes"],
-      ["dubai", "ch5_dubai_sheikh", "ch5_dubai_taiyo", "ch5_dubai_guest", "ch5_dubai_souq", "ch5_dubai_mosque", "ch5_dubai_creek", "ch5_dubai_alley", "ch5_dubai_shop", "ch5_dubai_cafe", "ch5_dubai_noor_desk", "ch5_dubai_home"],
+      ["dubai", "ch5_dubai_sheikh", "ch5_dubai_taiyo", "ch5_dubai_guest", "ch5_dubai_souq", "ch5_dubai_creek", "ch5_dubai_alley", "ch5_dubai_shop", "ch5_dubai_cafe", "ch5_dubai_noor_desk", "ch5_dubai_home"],
     ]);
     for (const city of [places, ...redrawn]) {
       for (const [id, x, y] of city) assert(x >= 20 && x <= 80 && y >= 20 && y <= 80, `${id} は地図の端に置かない: ${x}, ${y}`);
@@ -3066,7 +3066,7 @@ await sourceStageSuite(part ? `look_vertical_${part}` : "look_vertical", async (
     await bundle.waitFor();
     assert.equal(await items.filter({ hasText: bonus }).count(), 3);
     assert((await bundle.innerText()).includes(bonus), "B賞のセットにもくじ券20枚付き");
-    for (const [rank, name] of [["C", "AH バニラ"], ["S", "MELTY PUFF柄の特注台"]]) {
+    for (const [rank, name] of [["C", /^バニラ/], ["S", "MELTY PUFF柄の特注台"]]) {
       await page.locator(t(`sheet-kuji-catalog-${rank}`)).tap();
       await items.locator(".s-kuji-catalog-name").filter({ hasText: name }).waitFor();
       assert.equal(await items.filter({ hasText: /くじ券\d+枚付き/ }).count(), 0, `${rank}賞にくじ券は付かない`);
@@ -4473,7 +4473,7 @@ await sourceStageSuite(part ? `look_vertical_${part}` : "look_vertical", async (
       if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/4422-first-mix-${viewport.height}.png` });
     }
     const lemonDetail = page.locator(`${t("vt-flavor-info-lemon")} strong`);
-    assert.equal((await lemonDetail.textContent()).trim(), "AH レモン");
+    assert.equal((await lemonDetail.textContent()).trim(), "レモン");
     assert(Number(await lemonDetail.evaluate(node => getComputedStyle(node).fontWeight)) >= 700);
     assert(!/酸味/.test(await page.locator(t("vt-flavor-info-lemon")).innerText()));
     const icon = page.locator(`${t("vt-mix-select-lemon")} .vtc-leaf-tags i`).first();

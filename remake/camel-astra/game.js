@@ -1,4 +1,5 @@
 import { installStandaloneRotateGuard, isInterrupted, watchGameVisibility } from "../js/core/rotate-guard.js";
+import { installPhraseWrap } from "../js/core/phrase-wrap.js";
 import { attackProgress, canCounter, countering, createRace, step, call, whip, pilotInput, scoreState, PERFECT } from "./model.js";
 import { raceBib } from "./camel.js";
 import { createTrack, finishLanes, slowFinish, PHOTO, HOME_STRETCH } from "./track.js";
@@ -86,6 +87,7 @@ export function mountRace(host, options = {}) {
   root.innerHTML = view;
   root.prepend(style, resultStyle);
   host.append(node);
+  installPhraseWrap(root);
   const $ = (selector) => root.querySelector(selector);
   const all = (selector) => root.querySelectorAll(selector);
   const shell = $(".shell"),

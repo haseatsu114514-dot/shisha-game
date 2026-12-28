@@ -35,7 +35,7 @@ export async function regionSpots(chapter, region) {
 // ここは 16:9 の地図の座標。縦画面の正方形の地図（bg_*_map_tall_*）は下の SQUARE_PINS を使う。
 const HOME_PINS = {
   station: [33.6, 17.2], shop: [24.5, 33.3], naru: [48.3, 25.7], choizap: [37.2, 41.8],
-  tonari: [66.6, 45.2], shishark: [79.8, 32.9], kannon: [16, 59.7], rest: [84, 58], cafe: [55, 64.6],
+  tonari: [66.6, 45.2], shishark: [79.8, 32.9], rest: [84, 58], cafe: [55, 64.6],
   minto: [39, 75.8], adam: [66.6, 77], axe_bar: [52.6, 79.6], c_station: [81, 76.7], ch5_to_tokyo: [16, 80.1],
 };
 
@@ -48,7 +48,7 @@ const SQUARE_PINS = {
   // 橙須の従来版。高架駅の絵を使わない画面用。
   home: {
     station: [15, 13], shop: [26, 32], naru: [50, 19], choizap: [67, 22],
-    tonari: [62, 52], shishark: [80, 36], kannon: [16, 50], rest: [89, 46], cafe: [53, 77],
+    tonari: [62, 52], shishark: [80, 36], rest: [89, 46], cafe: [53, 77],
     minto: [26, 72], adam: [66, 80], axe_bar: [41, 77], c_station: [88, 80], ch5_to_tokyo: [12, 82],
   },
   // 柚ヶ谷（#5959 で描き直し。asset_sources/map-cities-oblique-5959/）。高架の線路の裏に銭湯とボドゲカフェ、駅前に大きな交差点。
@@ -64,14 +64,14 @@ const SQUARE_PINS = {
   tokyo: {
     home: [23.6, 47.8], shop: [25.1, 31.6], enmaku: [49.3, 48.3], saku: [49.3, 48.3],
     mukai: [23.3, 66.8], room: [31, 58.3], attic: [31, 58.3], volk: [75.5, 63.6], steve: [50, 64],
-    club: [37.4, 71.9], gym: [65.9, 33.2], park: [59.8, 43.2], shrine: [72.5, 45.3], kumogama: [62.9, 56.9],
+    club: [37.4, 71.9], gym: [65.9, 33.2], park: [59.8, 43.2], kumogama: [62.9, 56.9],
     ch5_to_dubai: [36.2, 39.5],
   },
   // ドバイ（#5959 で描き直し）。まっすぐなクリークの左の岸が旧市街、右の岸が街の中心・大会会場・空港、左下の角が砂漠。
   // 屋敷の客間・中庭・主屋は同じ塀の中。宿とロビーは橋のたもと。FESTA は大会会場の前庭の出張ブース。
   dubai: {
     ch4_dubai_inn: [46.9, 30.6], ch4_dubai_naru: [58.6, 30], ch4_dubai_tour_desk: [33.6, 68.2],
-    ch4_dubai_souq: [24.8, 49.3], ch5_dubai_souq: [24.8, 49.3], ch4_dubai_mosque: [38.5, 40.1], ch5_dubai_mosque: [38.5, 40.1],
+    ch4_dubai_souq: [24.8, 49.3], ch5_dubai_souq: [24.8, 49.3],
     ch4_dubai_creek: [47.7, 46.9], ch5_dubai_creek: [47.7, 46.9], ch4_dubai_longlong: [50, 64.4],
     ch4_dubai_alley: [47.5, 75.9], ch5_dubai_alley: [47.5, 75.9], ch4_dubai_festa: [75, 75.4],
     ch4_dubai_shop: [62.6, 56.2], ch5_dubai_shop: [62.6, 56.2], ch4_dubai_practice: [75.5, 62.9],
@@ -88,7 +88,7 @@ const SQUARE_PINS = {
 const OSU_STATION_PINS = {
   station: [22.5, 20.6], minto: [50, 25.8], choizap: [75.7, 24],
   cafe: [37.2, 33.2], shishark: [50, 41.7], tonari: [24.8, 41.3],
-  kannon: [38.4, 45.6], shop: [63, 48.8], naru: [75.2, 41.6],
+  shop: [63, 48.8], naru: [75.2, 41.6],
   axe_bar: [37.4, 65.9], adam: [24.8, 74.8], c_station: [49.1, 72.2],
   rest: [75.2, 72], ch5_to_tokyo: [61.7, 65.8], ch5_call: [75.8, 57],
 };
@@ -103,14 +103,13 @@ const SQUARE_CAMEL = { game: [35.3, 79.6], meeting: [62, 70.6] };
 const TOKYO_PINS = {
   home: [25, 17], shop: [12, 30], steve: [33, 40], volk: [64, 28], club: [85, 39],
   mukai: [16, 62], enmaku: [51, 53], saku: [51, 53], kumogama: [72, 67], park: [91, 63],
-  gym: [23, 90], room: [41, 79], attic: [41, 79], shrine: [89, 92],
+  gym: [23, 90], room: [41, 79], attic: [41, 79],
   ch5_to_dubai: [63, 96],
 };
 
 const DUBAI_PINS = {
   ch4_dubai_inn: [20, 25], ch4_dubai_naru: [23, 46], ch4_dubai_longlong: [41, 55],
   ch4_dubai_souq: [12, 59], ch5_dubai_souq: [20, 51],
-  ch4_dubai_mosque: [7, 40], ch5_dubai_mosque: [7, 43],
   ch4_dubai_shop: [73, 60], ch5_dubai_shop: [73, 60],
   ch5_dubai_cafe: [90, 64],
   ch4_dubai_alley: [25, 88], ch5_dubai_alley: [25, 88],

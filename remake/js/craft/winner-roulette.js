@@ -29,6 +29,9 @@ function face(id, name) {
   return icon;
 }
 
+/** 名前を1行に並べる字の大きさのもと（全角で何字分か）。「あげは / 神崎竜二 / †黒羅雨℃† / はじめ」も帯の中に収める。 */
+const ems = text => [...text].reduce((n, c) => n + (c.codePointAt(0) > 0xff ? 1 : .62), 0);
+
 /** 固定針は12時。全員に同じ数のマスを配り、各顔だけ円盤と逆に回して常に正立させる。 */
 export async function showWinnerRoulette({ finalists, winner, runoff, duel }, eventName, nameOf) {
   const mode = showMode(), moving = mode !== "still" && mode !== "off" && typeof Element.prototype.animate === "function";
@@ -45,9 +48,10 @@ export async function showWinnerRoulette({ finalists, winner, runoff, duel }, ev
   });
   const disc = el("div.rf-disc", { style: { background: "conic-gradient(from " + (-step / 2 + .5) + "deg," + sectors.join(",") + ")" } }, cells);
   const hub = el("div.rf-hub", [face("pakki", "ココタン"), el("i.rf-button")]);
+  const names = finalists.map(id => nameOf(id)).join(" / ");
   const banner = el("div.rf-banner", { role: "status" }, [
     el("span", { text: duel ? "一台勝負" : runoff ? "決選進出" : "審査員の投票結果" }),
-    el("strong", { text: finalists.map(id => nameOf(id)).join(" / ") }),
+    el("strong", { text: names, style: { "--ems": ems(names).toFixed(2) } }),
   ]);
   const skip = el("button.rf-skip", { type: "button", text: "発表へ  ›" });
   const screen = el("div.count-screen.ts-count.is-counting.rf", {

@@ -52,7 +52,6 @@ try {
       ["choizap", () => spots.visitSpot(spots.spotById("choizap"))],
       ["c_station", () => spots.visitSpot(spots.spotById("c_station"))],
       ["cafe", () => spots.visitSpot(spots.spotById("cafe"))],
-      ["kannon", () => spots.visitSpot(spots.spotById("kannon"))],
       ["rest", () => spots.restAtHome(spots.spotById("rest"))],
     ]) {
       reset(); core.state.stamina = 80;
