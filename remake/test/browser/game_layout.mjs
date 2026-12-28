@@ -35,10 +35,23 @@ async function readToMap(page, touch) {
     await map.or(next).or(choice).first().waitFor({ timeout });
     if (await map.isVisible()) break;
     if (await choice.isVisible()) {
-      if (touch) await choice.tap();
-      else await choice.click();
-    } else if (touch) await next.tap();
-    else await page.keyboard.press("Enter");
+      // 決定後、次の描画までは押した札が残る。次の返事も同じセレクタを使うので、
+      // この札が消えてから次の操作を探す。
+      const selected = await choice.elementHandle();
+      try {
+        if (touch) await selected.tap();
+        else await selected.click();
+        await selected.waitForElementState("hidden");
+      } finally {
+        await selected.dispose();
+      }
+    } else {
+      if (touch) await next.tap();
+      else await page.keyboard.press("Enter");
+      // 縦画面は次のフレームで送り印を外し、返事や地図に切り替える。
+      // 更新前の送り印を見て、同じ台詞に続けて入力しない。
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    }
   }
   await portrait(page);
 }
