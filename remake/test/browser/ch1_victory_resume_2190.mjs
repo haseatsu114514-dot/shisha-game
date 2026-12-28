@@ -46,7 +46,7 @@ await suite("ch1-victory-resume-2190", async check => {
       if (phone) {
         const sumi = step === 1;
         const id = sumi ? "_sys_sumi_scoresheet" : "_sys_unknown_recorded";
-        const label = sumi ? "……はい。ありがとうございます、スミさん" : "……誰？";
+        const label = sumi ? "……はい ありがとうございます スミさん" : "……誰？";
         const nextBg = sumi ? "bg_tonari_inside_night" : "bg_home_day";
         const next = page.locator('[data-test="phone-next"]');
         await next.waitFor();
