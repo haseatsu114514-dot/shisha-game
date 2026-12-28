@@ -87,7 +87,7 @@ await suite("issue508-theme", async checkAll => {
         T.vn.vnTest.choose = (_, labels) => {
           // 優勝インタビューは2択化で2段階になった: 第1段は答え方、第2段が元の答え
           if (opts.id === "ch1_tournament_after") {
-            const goal = [["正直、いける"], ["対戦相手のいいところ"], ["スミさんへの感謝", "師匠のおかげ"]][opts.choice || 0];
+            const goal = [["正直 いける"], ["対戦相手のいいところ"], ["スミさんへの感謝", "師匠のおかげ"]][opts.choice || 0];
             const direct = labels.findIndex(t => goal.some(g => t.includes(g)));
             if (direct >= 0) return direct;
             return Math.max(0, labels.findIndex(t => t.includes(opts.choice === 2 ? "スミさんへの感謝" : "自分の言葉で答える")));
@@ -153,25 +153,25 @@ await suite("issue508-theme", async checkAll => {
       } else assert.deepEqual(result.current, result.before, `Changed state effect: ${JSON.stringify(opts)}`);
       const ls = result.lines;
       if (opts.id === "ch1_naru_fourth") {
-        assert.equal(ls.includes("なるは台に目を落とし、炭を一つ、少し動かした。"), opts.naru >= 3);
-        assert(ls.includes("（──たぶん、気のせいだ）"));
+        assert.equal(ls.includes("なるは台に目を落とし 炭を一つ 少し動かした"), opts.naru >= 3);
+        assert(ls.includes("（──たぶん 気のせいだ）"));
       }
       if (opts.id === "ch1_tournament_arrival") {
-        assert.equal(ls.includes("頭に浮かんだのは、スミさんの「一つずつ手を動かして覚えろ」だった。"), opts.practice);
-        assert.equal(ls.filter(t => t === "（……今の俺にできることを、やるしかない）").length, 1);
+        assert.equal(ls.includes("頭に浮かんだのは スミさんの「一つずつ手を動かして覚えろ」だった"), opts.practice);
+        assert.equal(ls.filter(t => t === "（……今の俺にできることを やるしかない）").length, 1);
       }
       if (opts.id === "ch1_tsumugi_work_in_progress") {
-        assert(ls.includes("……こっちの方が、描いていられます"));
-        assert.equal(ls.filter(t => t.includes("大会の日は、ちゃんと、手を止めて見てます")).length, 1);
+        assert(ls.includes("……こっちの方が 描いていられます"));
+        assert.equal(ls.filter(t => t.includes("大会の日は ちゃんと 手を止めて見てます")).length, 1);
       }
       if (opts.id === "ch1_tournament_after") {
-        assert(ls.includes("（次も、これくらいのを出さないとな）"));
+        assert(ls.includes("（次も これくらいのを出さないとな）"));
         assert.equal(!!result.current.flags.interview_pride, opts.choice === 0);
         assert.equal(!!result.current.flags.interview_honest, opts.choice === 1);
         assert.equal(!!result.current.flags.interview_sumi, opts.choice === 2);
       }
-      if (opts.id === "ch1_tsumugi_sketch") assert(ls.includes("……火の気が、一つもないな"));
-      if (opts.id === "ch1_salaryman_change") assert(ls.includes("え、まだ決まってないの。……じゃあ、着いてから一緒に選ぼう"));
+      if (opts.id === "ch1_tsumugi_sketch") assert(ls.includes("……火の気が 一つもないな"));
+      if (opts.id === "ch1_salaryman_change") assert(ls.includes("え まだ決まってないの ……じゃあ 着いてから一緒に選ぼう"));
     }
     console.log(`Compared ${scenarios.length} current/baseline scene paths: unchanged state except intentional vanilla lesson`);
   });
@@ -187,7 +187,7 @@ await suite("issue508-theme", async checkAll => {
         (await import("./js/scenes/tonari-opening.js")).playTonariOpening()
           .then(() => { window.finished = true; });
       });
-      await advanceTo(page, "「……今日の、良かったよ」", touch);
+      await advanceTo(page, "「……今日の 良かったよ」", touch);
       assert.equal(await page.locator(".tonari-opening").count(), 1);
       assert.equal(await page.locator('img[data-speaker="salaryman"]').count(), 0);
       assert.equal(await page.locator(".vn-name.show").count(), 0);
@@ -207,7 +207,7 @@ await suite("issue508-theme", async checkAll => {
       await prepare(page);
       await page.evaluate(() => { T.vn.vnTest.turbo = false; T.core.config.textSpeed = 4; T.fresh(); window.finished = false;
         T.vn.play("ch1_salaryman_regular").then(() => { window.finished = true; }); });
-      await advanceTo(page, "いつもの鉄仮面さんが、いつもの席に座る。襟元に指を入れて、無言でメニューを指さした。", touch);
+      await advanceTo(page, "いつもの鉄仮面さんが いつもの席に座る 襟元に指を入れて 無言でメニューを指さした", touch);
       await snapshotPortrait(page, "normal");
       await page.screenshot({ path: `${shotDir}/${label}-salaryman-regular.png` });
       const skip = page.getByRole("button", { name: "SKIP", exact: true });
@@ -239,15 +239,15 @@ await suite("issue508-theme", async checkAll => {
         const skipBtn = document.querySelector('[data-test="vn-skip"]');
         if (skipBtn?.getAttribute("aria-pressed") === "true") skipBtn.click();
         T.vn.play("ch1_salaryman_change").then(() => { window.finished = true; }); });
-      await advanceTo(page, "夜のtonari。いつもの時間に、いつもの鉄仮面さんが来た。……でも、今日は少し違う。", touch);
+      await advanceTo(page, "夜のtonari いつもの時間に いつもの鉄仮面さんが来た ……でも 今日は少し違う", touch);
       const normal = await snapshotPortrait(page, "normal");
       await page.screenshot({ path: `${shotDir}/${label}-salaryman-change-normal.png` });
-      await advanceTo(page, "小さく笑って電話を切り、スマホをしまった。肩がほんの少しだけ下がっていた。", touch);
+      await advanceTo(page, "小さく笑って電話を切り スマホをしまった 肩がほんの少しだけ下がっていた", touch);
       const smile = await snapshotPortrait(page, "smile");
       assert.deepEqual(smile, normal, "Portrait frame moved on expression change");
       await assertFits(page, ".vn-box");
       await page.screenshot({ path: `${shotDir}/${label}-salaryman-change-smile.png` });
-      await advanceTo(page, "奥の席で、つむぎが画面から顔を上げていた。", touch);
+      await advanceTo(page, "奥の席で つむぎが画面から顔を上げていた", touch);
       assert.equal(await page.locator('img[data-speaker="salaryman"]').count(), 0, "Salaryman remained after departure");
       await page.screenshot({ path: `${shotDir}/${label}-salaryman-departed.png` });
       await pressSkip();
@@ -256,7 +256,7 @@ await suite("issue508-theme", async checkAll => {
       await page.waitForFunction(() => window.finished, null, { timeout: 20000 });
       for (const [id, text, face] of [
         ["ch2_sofa_burn", "……気にしないで", "smile"],
-        ["ch2_sumi_silence", "はじめくん、県大会に出るんでしょう。すごいことですよ", "normal"],
+        ["ch2_sumi_silence", "はじめくん 県大会に出るんでしょう すごいことですよ", "normal"],
       ]) {
         await page.evaluate(id => { T.fresh(); T.core.state.chapter = 2; window.finished = false;
           T.core.state.flags._intro_sumi = T.core.state.flags._intro_salaryman = true;
@@ -280,7 +280,7 @@ await suite("issue508-theme", async checkAll => {
       T.night.syncNightQueue(T.ch1.NIGHT_EVENTS);
       T.night.runNightPlan(T.ch1.NIGHT_EVENTS).then(() => { window.finished = true; });
     });
-    await advanceTo(page, "小さく笑って電話を切り、スマホをしまった。肩がほんの少しだけ下がっていた。", false);
+    await advanceTo(page, "小さく笑って電話を切り スマホをしまった 肩がほんの少しだけ下がっていた", false);
     const saved = await page.evaluate(() => { T.core.saveToSlot("suien_remake_slot1"); return structuredClone(T.core.state); });
     assert.equal(!!saved.flags._ev_salaryman_change, false);
     await page.reload(); await page.locator(process.env.READY_SELECTOR || '[data-test="title-new"]').waitFor(); await prepare(page);
@@ -306,6 +306,6 @@ await suite("issue508-theme", async checkAll => {
     assert.deepEqual(loadedGame, onceGame, "Manual LOAD changed game state");
     assert.deepEqual(result.twice, result.reloaded, "Repeated night duplicated rewards");
     assert.deepEqual(result.reread, []);
-    assert.equal(result.lines.filter(t => t === "小さく笑って電話を切り、スマホをしまった。肩がほんの少しだけ下がっていた。").length, 1);
+    assert.equal(result.lines.filter(t => t === "小さく笑って電話を切り スマホをしまった 肩がほんの少しだけ下がっていた").length, 1);
   });
 });

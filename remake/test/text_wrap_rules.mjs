@@ -3,14 +3,20 @@
 // 使う所: remake/test/text_wrap.mjs（CI。全台詞で error を 0 に保つ）と .claude/skills/text-style/check_wrap.mjs（書いた台詞の確認）。
 //
 // error（CI で止める。2026-11-11 オーナー「二行目だけ短いとか、変な位置の改行」TXW08）
-//   short-second : 2行のページの2行目だけが全角5字以下（「長い文。／短い2文目」は規範どおりなので除く）
+//   short-second : 2行のページの2行目だけが全角5字以下（「長い文／短い2文目」は規範どおりなので除く）
 //   mid-sentence : 2ページ以上に分かれ、ページの切れ目が文の途中（一文を2つの吹き出しにまたがせない）
 // warn（知らせるだけ）
 //   manual-break : 手で改行している（演出で折る時だけ許す）
 //   two-pages    : 2ページ以上に分かれる（全角48字以内が目安。文末で切れていれば読めるので止めない）
-//   short-first  : 1行目だけが極端に短い（読点や文節で折った時）
+//   short-first  : 1行目だけが極端に短い（文の途中や文節で折った時）
+//   unclear-gap  : 上の error の形で、折れた空白が文末か途中か語尾から決められない（読んで確かめる）
+//
+// 句読点は使わず、区切りは半角スペース（#6371）。空白で折れた所が文末か途中かは、折り返しと同じ見立て（gapKinds）で決める。
+import { gapKinds } from "../js/vn/text.js";
 
 const strip = (s) => s.replace(/\[\/?[a-z]+\]/g, "");
+/** 空白・改行・装飾を除いた字数（gapKinds の鍵と同じ数え方）。 */
+export const plainLength = (s) => strip(s).replace(/[\s　]/g, "").length;
 export const textWidth = (s) => [...strip(s)].reduce((n, ch) => n + (ch.codePointAt(0) <= 0xff ? 0.5 : 1), 0);
 // ページの終わりとして自然な文字（文末・閉じ括弧・余韻）
 const PAGE_END = /[。！？!?…‥」』）♡♪〜ー][\s　]*$/;
@@ -19,22 +25,30 @@ const PHRASE_END = /[。！？!?…‥」』）♡♪][\s　]*$/;
 
 /** text の改行の問題を返す。paginate は本編の vn/text.js のもの。 */
 export function wrapProblems(text, paginate) {
-  const problems = [], pages = paginate(text);
+  const problems = [], pages = paginate(text), gaps = gapKinds(text);
   const add = (level, code, message) => problems.push({ level, code, message });
+  // 折れた位置（そこまでの字数）の空白の種類。空白でなければ undefined
+  const startOf = (i) => pages.slice(0, i).reduce((n, page) => n + plainLength(page), 0);
   if (text.includes("\n")) add("warn", "manual-break", "手で改行している（改行はゲームに任せる。演出で折る時だけ、1行を全角24字以内に）");
   if (pages.length > 1) {
     add("warn", "two-pages", `${pages.length}ページに分かれる（全角48字以内に縮めるか、台詞を2つに分ける）`);
     pages.slice(0, -1).forEach((page, i) => {
-      if (!PAGE_END.test(strip(page))) add("error", "mid-sentence", `${i + 1}ページ目が文の途中で切れる（文を2つに分けて「。」を入れるか、短くする）`);
+      const gap = gaps.get(startOf(i + 1));
+      if (PAGE_END.test(strip(page)) || gap === "sentence") return;
+      if (gap === "either") add("warn", "unclear-gap", `${i + 1}ページ目の終わりが文の途中に見えないか確かめる`);
+      else add("error", "mid-sentence", `${i + 1}ページ目が文の途中で切れる（台詞を2つに分けるか、短くする）`);
     });
   }
-  for (const page of pages) {
+  pages.forEach((page, i) => {
     const rows = page.split("\n").map(strip);
-    if (rows.length !== 2) continue;
-    const [a, b] = rows.map(textWidth);
-    if (b <= 5 && !SENTENCE_END.test(rows[0])) add("error", "short-second", `2行目だけ短い（「${rows[1]}」。言い換えるか、読点の位置を変える）`);
-    if (a <= 4 && b >= 16 && !PHRASE_END.test(rows[0])) add("warn", "short-first", `1行目だけ短い（「${rows[0]}」）`);
-  }
+    if (rows.length !== 2) return;
+    const [a, b] = rows.map(textWidth), gap = gaps.get(startOf(i) + plainLength(rows[0]));
+    if (b <= 5 && !SENTENCE_END.test(rows[0]) && gap !== "sentence") {
+      if (gap === "either") add("warn", "unclear-gap", `2行目だけ短い（「${rows[1]}」。前の行が文の終わりに見えないか確かめる）`);
+      else add("error", "short-second", `2行目だけ短い（「${rows[1]}」。言い換えるか、区切りの位置を変える）`);
+    }
+    if (a <= 4 && b >= 16 && !PHRASE_END.test(rows[0]) && gap !== "sentence") add("warn", "short-first", `1行目だけ短い（「${rows[0]}」）`);
+  });
   return { pages, problems };
 }
 

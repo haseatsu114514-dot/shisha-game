@@ -65,14 +65,14 @@ async function choicesFit(page, expected) {
 }
 
 const questions = {
-  tsumugi: ["絵の話がなくても、つむぎちゃんに会いたいよ", "友達なんだから、ここでゆっくりしていって"], // #2221 の添削に合わせる
-  rio: ["用事がなくても、凛想さんに会いに来ます", "次の試香も、俺に手伝わせてください"],
-  minto: ["栞さんと二人だと、ちょっと緊張する", "また話そう。愚痴でも聞くよ"], // #1730 で栞へはタメ口に統一
+  tsumugi: ["絵の話がなくても つむぎちゃんに会いたいよ", "友達なんだから ここでゆっくりしていって"], // #2221 の添削に合わせる
+  rio: ["用事がなくても 凛想さんに会いに来ます", "次の試香も 俺に手伝わせてください"],
+  minto: ["栞さんと二人だと ちょっと緊張する", "また話そう 愚痴でも聞くよ"], // #1730 で栞へはタメ口に統一
 };
 const reactions = {
-  tsumugi: [/絵じゃなくて、私を、ですか/, /この席は、描かなくても/],
-  rio: [/今日は、何を話してもレポートにはしない/, /向こうの机まで届かない感想/],
-  minto: [/私も。お店の外だと、ちょっと緊張しちゃう/, /お店の話を気楽にできる人/],
+  tsumugi: [/絵じゃなくて 私を ですか/, /この席は 描かなくても/],
+  rio: [/今日は 何を話してもレポートにはしない/, /向こうの机まで届かない感想/],
+  minto: [/私も お店の外だと ちょっと緊張しちゃう/, /お店の話を 気楽にできる人/],
 };
 
 await suite("relationship-ui", async check => {
@@ -194,9 +194,9 @@ await suite("relationship-ui", async check => {
     await check(`${device}-hiyori-and-samechan-questions`, async page => {
       await setup(page);
       for (const [id, scene, replies, romanceIndex, responses] of [
-        ["hiyori", "hiyori_bond_question", ["また斧投げしましょう。次は負けませんよ", "ひよりさんに会えるなら、二人でどこでも"], 1,
-          [/斧投げのあと、お腹すくから/, /二人で……。そっか/]],
-        ["samechan", "samechan_shop_bond_question", ["サメちゃんに会いたいから、来ます", "またサメ映画の話、聞かせてください"], 0,
+        ["hiyori", "hiyori_bond_question", ["また斧投げしましょう 次は負けませんよ", "ひよりさんに会えるなら 二人でどこでも"], 1,
+          [/斧投げのあと お腹すくから/, /二人で…… そっか/]],
+        ["samechan", "samechan_shop_bond_question", ["サメちゃんに会いたいから 来ます", "またサメ映画の話 聞かせてください"], 0,
           [/とっておきの一本/, /…わしにか？/]], // 言いよどみは「…」に統一（36629a95）
       ]) for (const value of [0, 1]) {
         await page.evaluate(({ id, scene }) => {
@@ -461,7 +461,7 @@ await suite("relationship-ui", async check => {
       await skipOn(page);
       await page.locator(".vn-choice").first().waitFor();
       // 新規セーブではまだ栞の名前を知らないため、ask_unknown の返答を期待する。
-      await choicesFit(page, ["「二人だと、ちょっと緊張する」", "「また話そう。愚痴でも聞くよ」"]);
+      await choicesFit(page, ["「二人だと ちょっと緊張する」", "「また話そう 愚痴でも聞くよ」"]);
       await page.evaluate(() => Promise.all([...document.querySelectorAll(".vn-choice")]
         .flatMap(n => n.getAnimations().map(a => a.finished.catch(() => {})))));
     }, { ...options, reducedMotion: "reduce" });

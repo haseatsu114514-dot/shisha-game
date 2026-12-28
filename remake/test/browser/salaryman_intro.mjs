@@ -48,7 +48,7 @@ try {
   assert(reachedChoice, "the opening reached the tournament choice");
   const opening = await page.evaluate(() => ({ shown: window.shown, seen: !!T.core.state.flags._intro_salaryman }));
   assert(!opening.shown.some(line => line.includes("鉄仮面") || line.startsWith("salaryman|")), `the opening keeps his name back: ${opening.shown.join(" / ")}`);
-  assert(opening.shown.some(line => line.includes("今日の、[pause]良かったよ")), "the regular still says it on his way out");
+  assert(opening.shown.some(line => line.includes("今日の [pause]良かったよ")), "the regular still says it on his way out");
   assert.equal(opening.seen, false);
 
   // 講座の後: スミさんが通り名を教える所でカットイン

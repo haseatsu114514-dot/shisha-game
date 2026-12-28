@@ -4,8 +4,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { autoWrap, paginate, WRAP_LIMIT, MAX_PAGE_LINES, textWidth } from "../js/vn/text.js";
-import { wrapProblems } from "./text_wrap_rules.mjs";
+import { autoWrap, gapKinds, paginate, WRAP_LIMIT, MAX_PAGE_LINES, textWidth } from "../js/vn/text.js";
+import { plainLength, wrapProblems } from "./text_wrap_rules.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const strip = (s) => s.replace(/\[\/?[a-z]+\]/g, "");
@@ -100,10 +100,13 @@ for (const f of files) walk(JSON.parse(fs.readFileSync(path.join(root, "data/dia
 const problems = [], rules = [];
 for (const { file, id, text } of texts) {
   for (const segment of text.split("\n")) {
+    const gaps = gapKinds(segment);
+    let before = 0;
     autoWrap(segment).split("\n").forEach((line, i, rows) => {
       if (width(line) > WRAP_LIMIT && [...strip(line)].length > 1) problems.push(`${file}:${id} 幅超過 ${line}`);
-      // 文末（。！？）の直後に始まる「……」だけは次の文の頭なので、行頭に置ける
-      const sentenceLeader = /^[…‥]/.test(strip(line)) && /[。！？][ 　]*$/.test(strip(rows[i - 1] || ""));
+      // 文末（。！？）や区切りの空白の直後に始まる「……」だけは次の文の頭なので、行頭に置ける
+      const sentenceLeader = /^[…‥]/.test(strip(line)) && (gaps.has(before) || /[。！？][ 　]*$/.test(strip(rows[i - 1] || "")));
+      before += plainLength(line);
       if (i > 0 && ((NO_LINE_START.includes([...strip(line)][0]) && !sentenceLeader) || /^[ 　]/.test(strip(line)))) {
         problems.push(`${file}:${id} 行頭禁則 ${line}`);
       }

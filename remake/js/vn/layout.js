@@ -4,24 +4,26 @@ import { paginateInner } from "./inner.js";
 
 let measurementContext = null;
 export function paginateForBox(text, target, split = paginate, maxLines = 2, useCssWidth = false, metrics = null) {
+  const options = { maxLines, keepWrapSpaces: true };
   measurementContext ||= (target?.ownerDocument || document).createElement("canvas").getContext("2d");
-  if (!measurementContext) return split(text, { maxLines });
+  if (!measurementContext) return split(text, options);
   const style = metrics || target.ownerDocument.defaultView.getComputedStyle(target);
   // 縦専用は本文要素を作らず組版値を直接渡す。旧画面では実測幅か CSS の指定幅を使う。
   const width = (metrics || useCssWidth) ? parseFloat(style.width) : target.clientWidth;
-  if (!width) return split(text, { maxLines });
+  if (!width) return split(text, options);
   const normal = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
   const emphasis = `${style.fontStyle} 700 ${style.fontSize} ${style.fontFamily}`;
   const tracking = parseFloat(style.letterSpacing) || 0;
+  const gap = parseFloat(style.wordSpacing) || 0; // 区切りの空白に足す幅（css/base.css の --ja-gap）
   return split(text, {
-    maxLines,
+    ...options,
     maxWidth: width - 4,
     measure(value) {
       measurementContext.font = normal;
       const regularWidth = measurementContext.measureText(value).width;
       measurementContext.font = emphasis;
       return Math.max(regularWidth, measurementContext.measureText(value).width) +
-        Math.max(0, Array.from(value).length - 1) * tracking;
+        Math.max(0, Array.from(value).length - 1) * tracking + (value.split(" ").length - 1) * gap;
     },
   });
 }

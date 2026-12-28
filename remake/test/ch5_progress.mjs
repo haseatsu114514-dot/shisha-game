@@ -45,9 +45,9 @@ const files = { ch5_main: readData("dialogue/ch5_main").dialogues, ending: readD
   const ten = files.ending.find(scene => scene.dialogue_id === "ending_ten_years");
   const tenText = ten.lines.map(line => line.text || "").join("\n");
   assert.match(tenText, /スミさんから継いだtonari/);
-  assert.match(tenText, /なるは、パティスリーで腕を振るってるらしい。/);
-  assert.match(tenText, /マドレーヌが、なるの焼いたやつだった。[\s\S]*かいがらのふち/);
-  assert.match(tenText, /今も吸ってるのか、やってるのかは、分からない/);
+  assert.match(tenText, /なるは パティスリーで腕を振るってるらしい /);
+  assert.match(tenText, /マドレーヌが なるの焼いたやつだった[\s\S]*かいがらのふち/);
+  assert.match(tenText, /今も吸ってるのか やってるのかは 分からない/);
   assert.match(tenText, /袋の裏に店までの道を描いてもらった/);
   assert.doesNotMatch(tenText, /フレーバー|吸わせ|KEMURIYAをやりながら/);
   assert.deepEqual(ten.lines.filter(line => line.cue).map(line => line.cue),
@@ -60,20 +60,20 @@ const files = { ch5_main: readData("dialogue/ch5_main").dialogues, ending: readD
   const minto = files.ending.find(scene => scene.dialogue_id === "epilogue_minto");
   assert.doesNotMatch(script({}, tsumugi), /一本手前で曲がろうか/);
   assert.match(script({ loverEventsSeen: ["lover_tsumugi_lv1"] }, tsumugi),
-    /手は、このままで\nじゃあ、一本手前で曲がろうか\n……はじめさんも、道、覚えてたんですね\n……帰りに、tonariの前を通ってもいいですか/);
-  assert.match(script({}, minto), /肩に額を預けた。\n味見の皿を置いて、俺から栞さんの手を取った。\nうん。食べながら、店でのことも聞かせて\nじゃあ、まず今日のお客さんの話からね/,
+    /手は このままで\nじゃあ 一本手前で曲がろうか\n……はじめさんも 道 覚えてたんですね\n……帰りに tonariの前を通ってもいいですか/);
+  assert.match(script({}, minto), /肩に額を預けた\n味見の皿を置いて 俺から栞さんの手を取った\nうん 食べながら 店でのことも聞かせて\nじゃあ まず今日のお客さんの話からね/,
     "without the first date, only the two contest lines are left out");
   assert.match(script({ loverEventsSeen: ["lover_minto_lv1"] }, minto),
-    /俺から栞さんの手を取った。\n今日は、俺が先\n……ふふ。じゃあ、食べてる間は離してね\nうん。食べながら/);
+    /俺から栞さんの手を取った\n今日は 俺が先\n……ふふ じゃあ 食べてる間は離してね\nうん 食べながら/);
   assert.doesNotMatch(script({}, minto), /どっちの話も聞きたい/);
-  assert.doesNotMatch(script({}, noor), /五、六、七、二/);
-  assert.match(script({ loverEventsSeen: ["lover_noor_lv1"] }, noor), /木目を指でなぞった。\n……五、六、七、二\n戻った！\nここでは、俺がガイドですから\n二か所目は、明日ね/);
+  assert.doesNotMatch(script({}, noor), /五 六 七 二/);
+  assert.match(script({ loverEventsSeen: ["lover_noor_lv1"] }, noor), /木目を指でなぞった\n……五 六 七 二\n戻った！\nここでは 俺がガイドですから\n二か所目は 明日ね/);
   assert.match(script({ loverEventsSeen: ["lover_noor_lv1"], flags: { _ch5_noor_calls: { ch5_noor_call_morning: 5 } } }, noor),
-    /パンを焼いて[\s\S]*二人の時計が一緒だね[\s\S]*……五、六、七、二/, "both the morning call and the first date");
-  assert.doesNotMatch(script({ loverEventsSeen: ["lover_tsumugi_lv1"] }, noor), /五、六、七、二/, "another person's record does not count");
+    /パンを焼いて[\s\S]*二人の時計が一緒だね[\s\S]*……五 六 七 二/, "both the morning call and the first date");
+  assert.doesNotMatch(script({ loverEventsSeen: ["lover_tsumugi_lv1"] }, noor), /五 六 七 二/, "another person's record does not count");
   const namePromise = { loverEventsSeen: ["lover_noor_lv1", "lover_noor_lv4"], flags: { _ch5_noor_calls: { ch5_noor_call_morning: 5 } } };
   assert.match(script(structuredClone(namePromise), noor),
-    /何回も来るから[\s\S]*パンを焼いて[\s\S]*五、六、七、二[\s\S]*俺の手を握った。[\s\S]*\n……ヌール\n[\s\S]*ちょっと、黙ってみた$/);
+    /何回も来るから[\s\S]*パンを焼いて[\s\S]*五 六 七 二[\s\S]*俺の手を握った[\s\S]*\n……ヌール\n[\s\S]*ちょっと 黙ってみた$/);
   assert.doesNotMatch(script({ loveLevel: { noor: 5 }, loverEventsSeen: ["lover_noor_lv4_b", "lover_tsumugi_lv4"] }, noor), /黙ってみた/);
   assert.doesNotMatch(script({}, noor), /黙ってみた/, "the first reading and older saves retain the original closing line");
   assert.deepEqual([CH5_SCENE_BG.epilogue_rio, CH5_SCENE_BG.epilogue_mashiro, CH5_SCENE_BG.epilogue_hiyori,
@@ -153,7 +153,8 @@ const r5 = routes.chapters["5"];
 assert.deepEqual(CH5_PROLOGUE.slice(0, -1).map(scene => scene.id), r5.opening);
 assert.equal(CH5_PROLOGUE.at(-1).id, r5.before_match[0]);
 assert.equal(CH5_LEGACY_PROLOGUE.at(-1).id, r5.before_match[0]);
-assert.equal(r5.before_match[1], "ch5_unrecorded_day");
+// 未読のまま博士へ挑む時に読む順（ch5-daily.js の readBeforeChallenge）: 博士が叩かれる夜（#6376）→ 記録に残らない一日
+assert.deepEqual(r5.before_match.slice(1, 3), ["ch5_doctor_backlash", "ch5_unrecorded_day"]);
 assert.deepEqual(r5.postpone, ["ch5_timeout"]);
 assert.equal(CH5_MATCH_SCENES.firstCup, r5.first_cup[0]);
 assert.equal(CH5_MATCH_SCENES.beforeSecond, r5.second_cup[0]);
@@ -320,7 +321,7 @@ assert.equal(value.phase, "daily");
 assert.deepEqual(chapterFiveFreeRemaining(value).map(scene => scene.id),
   CH5_FREE_SCENES.map(scene => scene.id).filter(id => !CH5_PROLOGUE_COVERED.includes(id)));
 assert.deepEqual(chapterFiveFreeRemaining(value).map(scene => scene.id),
-  ["ch5_free_mashiro_visit", "ch5_free_tonari_practice", "ch5_tsumugi_counsel", "ch5_free_eden_adam"]);
+  ["ch5_free_mashiro_visit", "ch5_doctor_backlash", "ch5_free_tonari_practice", "ch5_tsumugi_counsel", "ch5_free_eden_adam"]);
 for (const id of CH5_PROLOGUE_COVERED) rejects(value, v => completeChapterFiveScene(v, id));
 rejects(value, v => completeChapterFiveScene(v, "ch5_timeout"));
 rejects(value, v => completeChapterFiveScene(v, "ch5_schedule_contact"));
@@ -329,13 +330,13 @@ assert.equal(value.flags._ch5.scheduleDecision, null);
 assert.equal(completeChapterFiveScene(value, "ch5_free_tonari_practice"), true, "Free scenes are order-free");
 rejects(value, v => completeChapterFiveScene(v, "ch5_free_tonari_practice"));
 assert.deepEqual(chapterFiveFreeRemaining(value).map(scene => scene.id),
-  ["ch5_free_mashiro_visit", "ch5_tsumugi_counsel", "ch5_free_eden_adam"]);
+  ["ch5_free_mashiro_visit", "ch5_doctor_backlash", "ch5_tsumugi_counsel", "ch5_free_eden_adam"]);
 // #1588: EDEN の任意場面も自由行動の一つとして1回だけ読める（tonari の並びとは別の入口）。
 assert.equal(CH5_FREE_SCENES.find(scene => scene.id === "ch5_free_eden_adam")?.location, "EDEN");
 assert.equal(completeChapterFiveScene(value, "ch5_free_eden_adam"), true);
 rejects(value, v => completeChapterFiveScene(v, "ch5_free_eden_adam"));
 assert.deepEqual(chapterFiveFreeRemaining(value).map(scene => scene.id),
-  ["ch5_free_mashiro_visit", "ch5_tsumugi_counsel"]);
+  ["ch5_free_mashiro_visit", "ch5_doctor_backlash", "ch5_tsumugi_counsel"]);
 assert.equal(completeChapterFiveScene(value, "ch5_unrecorded_day"), true);
 rejects(value, v => completeChapterFiveScene(v, "ch5_unrecorded_day"));
 roundTrip(value);
@@ -666,40 +667,40 @@ for (const [total, category, expected, reason] of [
       lines(loss).filter((_, index) => index !== 1 && index !== 2), `${id}: only the doctor's first two lines differ`);
     for (const index of [1, 2]) assert.equal(lines(id)[index].speaker, "dr_charcoal", id);
   }
-  assert.equal(texts(lossClose)[1], "合計は、9000です。……なのに、二台目の票が減りました");
-  assert.equal(texts(lossClose)[2], "同じ精度で出しました。減る理由が、記録にありません");
-  assert(/^合計は、同数です。/.test(texts(tie)[1]) && texts(tie)[1].includes("9000の票が減りました"), texts(tie)[1]);
-  assert(/^合計は、9000です。/.test(texts(loss)[1]) && !texts(loss)[1].includes("減"), "A wide loss must not claim 9000 lost hands");
+  assert.equal(texts(lossClose)[1], "合計は 9000です ……なのに 二台目の票が減りました");
+  assert.equal(texts(lossClose)[2], "同じ精度で出しました 減る理由が 記録にありません");
+  assert(/^合計は 同数です /.test(texts(tie)[1]) && texts(tie)[1].includes("9000の票が減りました"), texts(tie)[1]);
+  assert(/^合計は 9000です /.test(texts(loss)[1]) && !texts(loss)[1].includes("減"), "A wide loss must not claim 9000 lost hands");
   assert(!texts(loss)[2].includes("減"), texts(loss)[2]);
   for (const id of [loss, lossClose, tie]) {
-    assert(texts(id).includes("二台目の前に話したお客さん、今日は時間があるって言ってました"), id);
+    assert(texts(id).includes("二台目の前に話したお客さん 今日は時間があるって言ってました"), id);
     assert(!texts(id).some(text => /正解の味|誤差だと思っていた|おめでとう/.test(text)), `${id}: the doctor must not concede`);
     assert(!lines(id).some(line => line.face === "evil"), `${id}: no villain face`);
     assert(!lines(id).some(line => line.speaker === "hajime" && /^（/.test(line.text)), `${id}: no added monologue`);
   }
   for (const id of [win, loss, lossClose, tie])
-    assert(lines(id).some(line => line.speaker === "shisha_9000" && line.text === "記録にない項目です。次回から、先に尋ねます"), id);
+    assert(lines(id).some(line => line.speaker === "shisha_9000" && line.text === "記録にない項目です 次回から 先に尋ねます"), id);
   // 前半（勝ち）は元の11行のまま。検品札から先は後半へ移した（STK04）。
   assert.equal(lines(win).length, 11);
-  assert.equal(texts(win).at(-1), "要ると思います。俺も、あの一台から習いたいです");
+  assert.equal(texts(win).at(-1), "要ると思います 俺も あの一台から習いたいです");
   assert(!texts(win).some(text => /検品札|エンコード/.test(text)));
   // 千翠への返事（STK05）: 採点の言い方にしない。
   const tail = lines(CH5_AFTER_MATCH_TAIL);
   assert(tail.some(line => line.speaker === "hajime"
-    && line.text === "俺が作れない日は、つむぎちゃんが作ります。つむぎちゃんが作れない日は、俺が"));
+    && line.text === "俺が作れない日は つむぎちゃんが作ります つむぎちゃんが作れない日は 俺が"));
   assert(tail.some(line => line.speaker === "sensu") && !tail.some(line => /点|合格|採点/.test(line.text)));
   // 後半（勝敗共通）: 場面の区切りの地の文で始まり、検品札 → エンコード → 味の分からない審査員 → 一緒に作る一台。
   const record = files.ch5_main.find(row => row.dialogue_id === "ch5_doctor_cocreation");
   const recordTexts = record.lines.map(line => line.text);
   assert.equal(record.lines[0].speaker, "");
-  assert.equal(recordTexts[1], "博士はケースを開けた。配線に、小さな検品札が付いている。");
+  assert.equal(recordTexts[1], "博士はケースを開けた 配線に 小さな検品札が付いている");
   const at = text => recordTexts.indexOf(text);
-  const order = ["記録を符号に変えることを、エンコードと言います",
-    "何を吸っても砂のように感じる時期があった。今も、戻ったとは言えない",
-    "私はこれまでの大会で、君に点を入れました。味は、分からないまま",
-    "熱と、煙と、吸った人の顔。それで、採点はできてしまった",
-    "だから、舌が利かなくても作れる一台が欲しかった。私のような作り手のためにも",
-    "……味は、まだ遠いです。でも、手は覚えていました"].map(at);
+  const order = ["記録を符号に変えることを エンコードと言います",
+    "何を吸っても砂のように感じる時期があった 今も 戻ったとは言えない",
+    "私はこれまでの大会で 君に点を入れました 味は 分からないまま",
+    "熱と 煙と 吸った人の顔 それで 採点はできてしまった",
+    "だから 舌が利かなくても作れる一台が欲しかった 私のような作り手のためにも",
+    "……味は まだ遠いです でも 手は覚えていました"].map(at);
   assert(order.every((index, i) => index >= 0 && (i === 0 || index > order[i - 1])), `order: ${order}`);
   assert.equal(order.at(-1), record.lines.length - 1, "The scene still ends on the doctor's last line");
   // 温度計の一言は、第2章で借りた保存だけ（フラグが無ければ分岐を読まない）。
@@ -707,13 +708,13 @@ for (const [total, category, expected, reason] of [
   // 博士が一人だけ会った人（C.STATIONのつむぎ。#4253）の一言は、新人編の博士の場面を読んだ保存だけ
   const metOne = record.lines.find(line => line.type === "condition" && line.next_true === "met_one");
   assert.deepEqual([metOne.condition_type, metOne.dialogue], ["story_seen", "ch5_tsumugi_doctor"]);
-  assert.equal(record.lines[record.lines.indexOf(metOne) - 1].text, "……会ってなくても、その人たちの手は、今日の9000の煙にいました");
+  assert.equal(record.lines[record.lines.indexOf(metOne) - 1].text, "……会ってなくても その人たちの手は 今日の9000の煙にいました");
   assert.match(record.branches.met_one[0].text, /店先で会った人の一行もあります/);
   assert.deepEqual([thermo.condition_type, thermo.flag, thermo.next_true, thermo.next_false],
     ["flag", "_stk_kemuri_thermo_borrowed", "thermo", undefined]);
   assert.equal(record.lines.indexOf(thermo), order[3] + 1, "Right after the judging lines");
   assert.deepEqual(record.branches.thermo.map(line => [line.speaker, line.text]),
-    [["dr_charcoal", "県大会の前に貸した温度計。あれが、9000のいちばん古い部品です"]]);
+    [["dr_charcoal", "県大会の前に貸した温度計 あれが 9000のいちばん古い部品です"]]);
   assert(!recordTexts.includes(record.branches.thermo[0].text), "The thermometer line is only in the branch");
 }
 
@@ -725,24 +726,24 @@ for (const [total, category, expected, reason] of [
     ["second_cup_adjust", ...Array(4).fill("second_cup_newcomer"), ...Array(2).fill("second_cup_newcomer_tsumugi")]);
   assert.deepEqual(scene.lines.slice(-7), held, "The held lines close the scene, in play order");
   assert.deepEqual(held.slice(1, 5).map(line => [line.speaker, line.text]), [
-    ["", "隣の席では、別の客が時計を見てからホースを手に取った。"],
-    ["hajime", "このあと、どのくらいゆっくりできますか"],
-    ["customer", "……三十分くらい。このあと、人と会うので"],
-    ["hajime", "なら、先にどうぞ。いちばん香るのは、今なので"],
+    ["", "隣の席では 別の客が時計を見てからホースを手に取った"],
+    ["hajime", "このあと どのくらいゆっくりできますか"],
+    ["customer", "……三十分くらい このあと 人と会うので"],
+    ["hajime", "なら 先にどうぞ いちばん香るのは 今なので"],
   ]);
   // つむぎの接客を読んだ保存では、最後の一言をつむぎの受け売りに替える（2026-11-24 添削 N7。ch5.js が既読で選ぶ）
   assert.deepEqual(held.slice(5).map(line => [line.speaker, line.text]), [
-    ["hajime", "なら、先にどうぞ。最初は、ゆっくり吸ってください"],
-    ["hajime", "（……つむぎちゃんの、受け売りだ）"],
+    ["hajime", "なら 先にどうぞ 最初は ゆっくり吸ってください"],
+    ["hajime", "（……つむぎちゃんの 受け売りだ）"],
   ]);
   // 受け売りの元は、つむぎ目線の新人編の接客（ch5_tsumugi_look_first）と、旧来の並びの自由場面（ch5_tsumugi_serving）。
   for (const id of ["ch5_tsumugi_look_first", "ch5_tsumugi_serving"])
     assert(files.ch5_main.find(row => row.dialogue_id === id).lines
-      .some(line => line.text?.includes("最初は、ゆっくり吸ってください")), `The borrowed words are Tsumugi's own: ${id}`);
+      .some(line => line.text?.includes("最初は ゆっくり吸ってください")), `The borrowed words are Tsumugi's own: ${id}`);
   const body = scene.lines.filter(line => !line.cue);
-  const voice = body.findIndex(line => line.text === "9000がなぞるのは、大会の日の俺だ。店の声は、記録にない。");
+  const voice = body.findIndex(line => line.text === "9000がなぞるのは 大会の日の俺だ 店の声は 記録にない");
   assert(voice > 0 && body[voice].speaker === "", "The line is narration, not Hajime's inner voice");
-  assert.equal(body[voice - 1].text, "うん。今日は時間、あるから。さっきより少し軽いと嬉しいな");
+  assert.equal(body[voice - 1].text, "うん 今日は時間 あるから さっきより少し軽いと嬉しいな");
   // ch5.js は cue の行を場面本体から外し、制作のあとに読む。
   const runner = readFileSync(new URL("../js/chapters/ch5.js", import.meta.url), "utf8");
   for (const cue of ["second_cup_adjust", "second_cup_newcomer", "second_cup_newcomer_tsumugi"]) assert(runner.includes(`"${cue}"`), cue);
@@ -756,35 +757,35 @@ for (const [total, category, expected, reason] of [
   // 条件の行（保存に応じて一行だけ返す。2026-11-24 添削 N1・N6）は数えずに並びを見る
   const opening = lines("ch5_opening").filter(line => line.type !== "condition").map(line => [line.speaker || "", line.text || line.type]);
   const at = text => opening.findIndex(([, body]) => body === text);
-  const s1 = ["（……言い返せない。でも、うなずけない）",
-    "炭の置き方はなるさん。待ち方はスティーブさん。記録で、全部たどれます",
-    "君の手も、借りものの集まりです。なら、9000と何が違いますか",
-    "（……違わない、のかもしれない）",
-    "ですから、比べましょう。同じ葉で二本勝負です"].map(at);
+  const s1 = ["（……言い返せない でも うなずけない）",
+    "炭の置き方はなるさん 待ち方はスティーブさん 記録で 全部たどれます",
+    "君の手も 借りものの集まりです なら 9000と何が違いますか",
+    "（……違わない のかもしれない）",
+    "ですから 比べましょう 同じ葉で二本勝負です"].map(at);
   assert(s1.every((index, i) => index >= 0 && (i === 0 || index === s1[i - 1] + 1)), `S1 order: ${s1}`);
   // 博士の問いの前後に、第1章の取材の答え（N6）と、東京の夜に塗りつぶした名前（N1）を一行ずつ返す。読んだ保存だけ
   {
     const raw = lines("ch5_opening"), branches = files.ch5_main.find(row => row.dialogue_id === "ch5_opening").branches;
-    const ask = raw.findIndex(line => line.text === "君の手も、借りものの集まりです。なら、9000と何が違いますか");
+    const ask = raw.findIndex(line => line.text === "君の手も 借りものの集まりです なら 9000と何が違いますか");
     assert.deepEqual([raw[ask - 1].flag, raw[ask - 1].next_true, raw[ask - 1].next_false],
       ["interview_honest", "interview_honest_echo", "interview_pride_check"]);
     assert.deepEqual([raw[ask + 1].flag, raw[ask + 1].next_true], ["_stk_ch3_names_blacked", "names_blacked_echo"]);
     assert.equal(branches.interview_pride_check[0].flag, "interview_pride");
     for (const key of ["interview_honest_echo", "interview_pride_echo", "names_blacked_echo"]) assert.equal(branches[key].length, 1, key);
   }
-  const sensu = ["うちの新人は、三ヶ月で一人の夜に立つ。隣に、師匠はいない",
-    "その夜の客にも、外れのない一台を。私は、博士の側に立つ"].map(at);
-  assert(sensu[0] > at("博士はケースをしまい、今日の注文をした。まずは客として、一台吸っていくという。") && sensu[1] === sensu[0] + 1);
+  const sensu = ["うちの新人は 三ヶ月で一人の夜に立つ 隣に 師匠はいない",
+    "その夜の客にも 外れのない一台を 私は 博士の側に立つ"].map(at);
+  assert(sensu[0] > at("博士はケースをしまい 今日の注文をした まずは客として 一台吸っていくという") && sensu[1] === sensu[0] + 1);
   for (const index of sensu) assert.equal(opening[index][0], "sensu");
   // 第5章の独白は「（混ざったままで、俺だった）」の一度だけ。開幕に結論の独白を足さない。
   const everyLine = files.ch5_main.flatMap(row => [...row.lines, ...Object.values(row.branches || {}).flat()]);
-  assert.equal(everyLine.filter(line => line.text === "（混ざったままで、俺だった）").length, 1);
-  assert(at("毎回、同じお客さんが両方を吸います。もう一度吸いたい方へ一票") > s1.at(-1));
+  assert.equal(everyLine.filter(line => line.text === "（混ざったままで 俺だった）").length, 1);
+  assert(at("毎回 同じお客さんが両方を吸います もう一度吸いたい方へ一票") > s1.at(-1));
   const arrival = lines(CH5_MATCH_SCENES.arrival).map(line => line.text);
   assert(arrival.some(text => /見学席の端で腕を組んでいた/.test(text)));
-  assert(arrival.some(text => /反対の端には、千翠が座っていた/.test(text)));
-  assert(arrival.includes("試喫と投票は、公募で集まった一般のお客さんにお願いします"));
-  assert(arrival.includes("君の煙も、9000の煙も、皆さんが吸うのは今日が初めてです"));
+  assert(arrival.some(text => /反対の端には 千翠が座っていた/.test(text)));
+  assert(arrival.includes("試喫と投票は 公募で集まった一般のお客さんにお願いします"));
+  assert(arrival.includes("君の煙も 9000の煙も 皆さんが吸うのは今日が初めてです"));
 }
 
 // 勝ち固定の頃の保存（二本目の記録なしで勝ちの場面まで読んだ）は、そのまま余韻へ続けられる。
@@ -980,8 +981,8 @@ for (const scenes of [
   // ending_daily_smoke（#5257）: 「軽めにできる？」の常連に、葉をほぐす → 吸い出しまで済ませて出す → 吸う間を見て炭を離す、の順。
   {
     const daily = files.ending.find(row => row.dialogue_id === "ending_daily_smoke").lines.map(line => line.text);
-    const steps = ["いつもの袋を開けて、教わった手つきで葉をほぐす。", "ゆっくり蒸らし、吸い出しを済ませて、客の前に置いた。",
-      "一口目から、次の一口までが、今日は少し長い。炭を一つ離した。", "……ああ、これ。やっぱり、ここ来ると落ち着く"].map(text => daily.indexOf(text));
+    const steps = ["いつもの袋を開けて 教わった手つきで葉をほぐす", "ゆっくり蒸らし 吸い出しを済ませて 客の前に置いた",
+      "一口目から 次の一口までが 今日は少し長い 炭を一つ離した", "……ああ これ やっぱり ここ来ると落ち着く"].map(text => daily.indexOf(text));
     assert(steps.every((index, i) => index > 0 && (i === 0 || index === steps[i - 1] + 1)), `daily smoke order: ${steps}`);
   }
   // ending_normal: ペンを止めた理由（STK11）と、tonari の名前の由来の一往復。鉄仮面さんの名乗りと最後の画は変えない。
@@ -990,27 +991,27 @@ for (const scenes of [
   const at = text => normal.findIndex(([, body]) => body === text);
   // 賄いの後半は、スミさんが tonari を譲る話（2026-11-27 STK72「自分の店を持てる」を、2026-12-12 #5275「はじめの店は tonari を続ける」で組み直し）。
   // 休みの日は、はじめがつむぎに頼む。店の名前は、最後の場面で『tonari』と「今度は、最後まで書けた」
-  const order = ["裏返して、店の名前を書きかけたところで、ペンを止めた。",
-    "三ヶ月目に決めた名前は、もう書けなかった。あれは、俺ひとりの城の名前だった。",
-    "店はもう、お前が回してる。俺が言うことも、だいぶ減ったな",
-    "スミさん。tonariって、どうしてこの名前なんですか",
+  const order = ["裏返して 店の名前を書きかけたところで ペンを止めた",
+    "三ヶ月目に決めた名前は もう書けなかった あれは 俺ひとりの城の名前だった",
+    "店はもう お前が回してる 俺が言うことも だいぶ減ったな",
+    "スミさん tonariって どうしてこの名前なんですか",
     "客の隣に座れる店にしたかった……それだけだ",
-    "……で、この店の話だ"].map(at);
+    "……で この店の話だ"].map(at);
   assert(order.every((index, i) => index >= 0 && (i === 0 || index === order[i - 1] + 1)), `ending_normal order: ${order}`);
   assert.deepEqual(order.map(index => normal[index][0]), ["", "", "sumi", "hajime", "sumi", "sumi"]);
-  for (const text of ["次の更新で、ここの契約はお前の名前にする", "店ごと譲る。半分はまけとく。残りは、お前の手で返せ",
-    "つむぎちゃんに、頼みます", "看板は掛け替えていい。名前は、それまでに決めとけ。今度は、書けるだろ"])
+  for (const text of ["次の更新で ここの契約はお前の名前にする", "店ごと譲る 半分はまけとく 残りは お前の手で返せ",
+    "つむぎちゃんに 頼みます", "看板は掛け替えていい 名前は それまでに決めとけ 今度は 書けるだろ"])
     assert(normal.some(([, body]) => body === text), text);
   // 駅の向こうの新店は出さない（#5275）
   assert(!files.ending.some(row => row.lines.some(line => /駅の向こう/.test(line.text || ""))), "No new shop across the station");
   assert(!normal.some(([, body]) => body === "tonariは任せた。お前の店の名前は、その先まで取っとけ"), "The old ending line is replaced");
   assert.deepEqual(endingLines("ending_salaryman_name").filter(([speaker]) => speaker).slice(0, 5).map(([, text]) => text), [
-    "ダブルアップルにミント少し、ですね", "……今日の、[pause]良かったよ", "……笑いました？",
-    "……表です。表克己。いつも、ありがとうございます", "ありがとうございます……また明日"]);
+    "ダブルアップルにミント少し ですね", "……今日の [pause]良かったよ", "……笑いました？",
+    "……表です 表克己 いつも ありがとうございます", "ありがとうございます……また明日"]);
   // 名乗りの後はトロフィー。つむぎのノートの似顔を読んだ保存だけ、その後に『表さん』を書き足す一行（2026-11-24 添削 N9）
   {
     const name = files.ending.find(row => row.dialogue_id === "ending_salaryman_name");
-    const trophy = name.lines.findIndex(line => line.text === "客が帰ったあと、カウンターのいちばん古いトロフィーを拭いた。");
+    const trophy = name.lines.findIndex(line => line.text === "客が帰ったあと カウンターのいちばん古いトロフィーを拭いた");
     assert(trophy > 0, "The trophy line stays");
     // ノートの似顔は、つむぎ目線の新人編では初日（ch5_tsumugi_first_day）、旧来の並びでは自由場面の開店前の練習（#4253）。
     // 2026-12-19 TSG58 で猫から似顔に替えた（葉っぱ耳の猫は出さない・TSG15）
@@ -1026,28 +1027,28 @@ for (const scenes of [
     // 終幕の最後（2026-11-27 オーナー「バトンが渡るとこにエモさ」）: 第1章の戸締まりの夜（ch1_sumi_closing）を、はじめ→つむぎで写す。
     // スミさんが数え直す（マスター・スミ・ひより・はじめ・つむぎ）。ひよりに会っていない保存では、はじめが聞き返す。最後は入口の灯り。
     const closing = files.ch1_sumi.find(row => row.dialogue_id === "ch1_sumi_closing").lines.map(line => line.text);
-    assert(closing.includes("戸締まり、頼む。明日の朝、返せ") && closing.includes("暇だったからな"), "The first chapter's night is still there");
+    assert(closing.includes("戸締まり 頼む 明日の朝 返せ") && closing.includes("暇だったからな"), "The first chapter's night is still there");
     const mirror = name.lines.slice(trophy + 3).map(line => line.text).filter(Boolean);
-    for (const text of ["炭を扱う前に、息を吐くようになったね", "暇だったから", "戸締まり、頼める？ 明日の朝、返して",
-      "マスター、俺、ひより、はじめ……それから、お前だ"]) assert(mirror.includes(text), text);
-    assert(mirror.includes("スミさんが、昔からそうしてきたように。"));
+    for (const text of ["炭を扱う前に 息を吐くようになったね", "暇だったから", "戸締まり 頼める？ 明日の朝 返して",
+      "マスター 俺 ひより はじめ……それから お前だ"]) assert(mirror.includes(text), text);
+    assert(mirror.includes("スミさんが 昔からそうしてきたように"));
     // 物語の最後は、半年後、tonari を継いだ最初の朝（#5275）。第1章の最初の一文と鍵束の重さを写し、「いらっしゃいませ」で終わる
-    const shop = mirror.slice(mirror.indexOf("スミさんが、昔からそうしてきたように。") + 1);
-    assert.equal(shop[0], "半年後。契約書の名前が変わって、最初の朝。");
-    assert.equal(shop[1], "窓から差す光が、カウンターの木目を柔らかく照らしている。", "The first line of Chapter 1 (ch1_main)");
-    for (const text of ["買い物メモの裏に、店の名前を書いた。『tonari』。今度は、最後まで書けた。", "……返さなくていい鍵もある",
-      "手のひらの鍵束が、思ったより重かった。"])
+    const shop = mirror.slice(mirror.indexOf("スミさんが 昔からそうしてきたように") + 1);
+    assert.equal(shop[0], "半年後 契約書の名前が変わって 最初の朝");
+    assert.equal(shop[1], "窓から差す光が カウンターの木目を柔らかく照らしている", "The first line of Chapter 1 (ch1_main)");
+    for (const text of ["買い物メモの裏に 店の名前を書いた 『tonari』 今度は 最後まで書けた", "……返さなくていい鍵もある",
+      "手のひらの鍵束が 思ったより重かった"])
       assert(shop.includes(text), text);
     const finale = name.lines.slice(name.lines.findIndex(line => line.type === "bg"));
     assert.equal(finale[0].bg, "res://assets/backgrounds/bg_tonari_inside_day.png", "The last morning is at tonari");
-    assert(closing.includes("裏口の閉まる音。手のひらの鍵束が、思ったより重かった。"), "The first chapter's key ring line");
+    assert(closing.includes("裏口の閉まる音 手のひらの鍵束が 思ったより重かった"), "The first chapter's key ring line");
     assert.equal(shop.at(-1), "いらっしゃいませ");
     const met = name.lines.find(line => line.type === "condition" && line.condition_type === "met");
     assert.deepEqual([met.char_id, met.next_true, met.next_false], ["hiyori", "hiyori_met", "hiyori_unmet"]);
     assert.equal(name.branches.hiyori_unmet[0].text, "ひより？");
     // 終幕の開始: 帰ってきたスミさんに、はじめが「おかえりなさい」を返す
     assert.deepEqual(endingLines("ending_start").filter(([speaker]) => speaker).slice(0, 3).map(([, text]) => text),
-      ["おかえりなさい、スミさん", "……ここは、もうお前の店だろ", "スミさんが帰ってくる店でもあるんで"]);
+      ["おかえりなさい スミさん", "……ここは もうお前の店だろ", "スミさんが帰ってくる店でもあるんで"]);
   }
 
 // つむぎ目線の新人編（#4253）: 面接は判明の一行まで名前・一人称・店名を出さない。つむぎ目線の間は本人の立ち絵を出さず、
@@ -1059,7 +1060,7 @@ for (const scenes of [
   assert(reveal > 0, "The applicant is revealed by Hajime's call");
   const before = interview.slice(0, reveal);
   assert(before.every(line => !line.text || !/つむぎ|はじめ|tonari|スミ|私|俺|パーカー|タブレット/.test(line.text)), "Nothing gives her away before the call");
-  assert.deepEqual(before.filter(line => line.speaker).map(line => [line.speaker, line.text]), [["???", "……あの。面接、ここで合ってますか"]]);
+  assert.deepEqual(before.filter(line => line.speaker).map(line => [line.speaker, line.text]), [["???", "……あの 面接 ここで合ってますか"]]);
   assert.equal(interview[reveal - 1].type, "bg", "The tonari background appears with the reveal");
   const pov = ["ch5_tsumugi_interview", "ch5_tsumugi_first_day", "ch5_tsumugi_lessons", "ch5_tsumugi_cough", "ch5_tsumugi_doctor",
     "ch5_tsumugi_look_first", "ch5_tsumugi_full_house"];
@@ -1074,12 +1075,12 @@ for (const scenes of [
   }
   const third = scene("ch5_tsumugi_third").lines;
   const swap = third.findIndex(line => line.type === "hide_portrait" && line.char_id === "hajime");
-  assert(swap > 0 && third[swap - 1].text === "（……今日は、ホースを置くまで待つ日だ）", "She answers her interview question herself");
+  assert(swap > 0 && third[swap - 1].text === "（……今日は ホースを置くまで待つ日だ）", "She answers her interview question herself");
   assert.equal(third[swap + 1].type, "fx");
   assert(third.slice(0, swap).every(line => line.speaker !== "tsumugi" || line.portrait === false));
   assert(third.slice(swap).every(line => line.speaker !== "hajime" || line.portrait === undefined), "Back to Hajime's eyes");
-  assert(third.slice(swap).some(line => line.text === "つむぎは、俺がホースを置くまで、何も言わなかった。"));
-  assert.equal(third.at(-1).text, "（……休みの日は、つむぎちゃんが開ける）");
+  assert(third.slice(swap).some(line => line.text === "つむぎは 俺がホースを置くまで 何も言わなかった"));
+  assert.equal(third.at(-1).text, "（……休みの日は つむぎちゃんが開ける）");
   // 煙の色は、つむぎ目線の地の文だけに出す本人の知覚。はじめ目線へ戻った後と橋渡しには出さない。
   const colorLines = id => scene(id).lines.filter(line => line.speaker === "" && /色/.test(line.text || "")).length;
   for (const id of ["ch5_tsumugi_first_day", "ch5_tsumugi_cough", "ch5_tsumugi_look_first"]) assert(colorLines(id) >= 1, id);
@@ -1089,8 +1090,8 @@ for (const scenes of [
   // つむぎはその人の手を描く（2026-12-19 TSG58 で猫から手に替えた。六つとも、はじめに渡った手）
   const lessons = scene("ch5_tsumugi_lessons").lines.map(line => line.text || "");
   for (const name of ["なる", "スティーブ", "ヴォルク", "洞吹", "太陽", "王煙楼"]) assert(lessons.some(text => text.includes(name)), name);
-  assert(lessons.includes("（……全部、はじめさんなのに）"));
-  assert(lessons.includes("描き終えたページを見た。手が、六つ並んでいる。"));
+  assert(lessons.includes("（……全部 はじめさんなのに）"));
+  assert(lessons.includes("描き終えたページを見た 手が 六つ並んでいる"));
   // 第5章のつむぎの場面に、猫の落書きと葉っぱ耳の猫を残さない（TSG15・TSG58）。旧来の並びの自由場面・送り出し・終幕の黒板も同じ
   {
     const shops = readData("dialogue/ch5_shops").dialogues;
@@ -1109,26 +1110,26 @@ for (const scenes of [
   }
   // 在学中のバイト（TSG34）: 面接で、大学へは最低限通い、授業のない日にシフトを入れる。課題「光」は講評展示で出し直せる
   const asked = scene("ch5_tsumugi_interview").lines.map(line => line.text);
-  for (const text of ["……行ってます。最低限、ですけど。シフトは、授業のない日に", "課題は、……講評展示で、もう一回出せるんです。光の"])
+  for (const text of ["……行ってます 最低限 ですけど シフトは 授業のない日に", "課題は ……講評展示で もう一回出せるんです 光の"])
     assert(asked.includes(text), text);
   // 満席の夜の三番と五番はプレイヤーが選ぶ。どちらも失敗にしない（両方の分岐に戻り先の台詞がある）。
   const house = scene("ch5_tsumugi_full_house");
   const choice = house.lines.find(line => line.type === "choice");
   assert.deepEqual(choice.choices.map(option => option.next), ["five_first", "three_first"]);
   for (const key of ["five_first", "three_first"]) assert(house.branches[key].length >= 2, key);
-  assert.equal(house.lines.at(-1).text, "声は、裏返らなかった。");
+  assert.equal(house.lines.at(-1).text, "声は 裏返らなかった");
   // 課題のやり直し（TSG36・TSG58）: 閉店後、炭場のはじめの手と赤い炭を一枚だけ描いて止める（第1章の何十枚からの変化）。
   // その後で黒板の相談。翌朝の黒板は灯りの点いた夜のカウンター（明るいところから描く）
   const houseText = house.lines.map(line => line.text);
-  const one = houseText.indexOf("（……一枚で、足りてる）");
-  assert(one > 0 && one < houseText.indexOf("……はじめさん。相談が、あります"), "One drawing before the blackboard talk");
-  assert(houseText.includes("描いたのは、夜のカウンター。灯りが一つと、煙の上がる台。"));
+  const one = houseText.indexOf("（……一枚で 足りてる）");
+  assert(one > 0 && one < houseText.indexOf("……はじめさん 相談が あります"), "One drawing before the blackboard talk");
+  assert(houseText.includes("描いたのは 夜のカウンター 灯りが一つと 煙の上がる台"));
   // #4647 の黒板Bの縦スチル（葉っぱ耳の猫）は、すぐ近くに別のスチルがあるので画像ごと外した（2026-12-19 オーナー「はっきり削れるやつは消して」・SCT01）。黒板の文は残す。
   assert(!house.lines.some(line => line.type === "show_cg" || line.type === "hide_cg"), "No still on the chalkboard morning");
   // 三人目の冒頭（つむぎ目線）: 前の日の黒板を消せた朝と、講評展示の一行。「足りない」（第1章）→「ない」（第3章）→「ある」
   const thirdText = third.map(line => line.text);
-  const shown = thirdText.indexOf("「光が、あるね」");
-  assert(shown > thirdText.indexOf("端から、ゆっくり消した。手は、止まらなかった。") && shown < thirdText.indexOf("はじめさんの、休みの日。昼のtonariは、私の番だった。"),
+  const shown = thirdText.indexOf("「光が あるね」");
+  assert(shown > thirdText.indexOf("端から ゆっくり消した 手は 止まらなかった") && shown < thirdText.indexOf("はじめさんの 休みの日 昼のtonariは 私の番だった"),
     "The critique comes after the board is wiped and before Hajime arrives");
   assert(shown < swap, "Only Tsumugi knows the critique");
   // はじめの呼び方は「つむぎちゃん」のまま（2026-11-27 オーナー）。第5章の話し言葉に呼び捨てを残さない。
@@ -1146,7 +1147,7 @@ for (const scenes of [
     return line.dialogue;
   };
   const opening = scene("ch5_opening").lines.map(line => line.text);
-  assert(opening.includes("作れるのは、君だけです。新人は動画をなぞって、外す"), "The world-final video is the doctor's reason to challenge");
+  assert(opening.includes("作れるのは 君だけです 新人は動画をなぞって 外す"), "The world-final video is the doctor's reason to challenge");
   assert.equal(gated("ch5_opening", "cough_confess"), "ch5_tsumugi_cough");
   assert.match(scene("ch5_opening").branches.cough_confess[0].text, /私です/);
   assert.equal(gated("ch5_opening", "manual_echo"), "ch5_shop_hands");
@@ -1161,7 +1162,7 @@ for (const scenes of [
     type: "condition", condition_type: "story_seen", dialogue: "ch5_tsumugi_menu_board", next_true: "sendoff",
   }], "The old blackboard scene also unlocks the send-off");
   assert.equal(arrival.lines.filter(line => line.next_true === "sendoff").length, 1);
-  assert(arrival.branches.sendoff.some(line => line.text === "いってらっしゃい、はじめさん"));
+  assert(arrival.branches.sendoff.some(line => line.text === "いってらっしゃい はじめさん"));
   // #5225: 新人編の2択の答えは、後の場面で一言だけ返る。答えた場面は返る場面より前に読み（新人編の順）、
   // 記録の無い保存では返る場面を台本どおりに読む（どの条件にも next_false の行を足さない）。
   const order = CH5_PROLOGUE.map(entry => entry.id);

@@ -46,7 +46,7 @@ assert.deepEqual(night(10).steps.map((s) => s.id), ["remake_ch2_ageha_slump", "c
   assert.match(story.remake_ch2_ageha_slump.lines[0].text, /閉店間際のtonari/);
   assert.doesNotMatch(story.remake_ch2_ageha_slump.lines.map((l) => l.text).join("\n"), /家に着いても|引き返した/);
   const spokenLines = silence.lines.filter((line) => typeof line.text === "string");
-  assert.match(spokenLines[0].text, /あげはを駅まで送った。終電には、まだ間に合った/);
+  assert.match(spokenLines[0].text, /あげはを駅まで送った 終電には まだ間に合った/);
   assert.match(spokenLines[1].text, /^店へ戻ると/);
 }
 assert(!night(8), "8日目はサメのTRPG参加日");

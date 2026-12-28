@@ -126,7 +126,7 @@ for (const knownAtEntry of [false,true]) {
   assert.equal(shown.some(t=>t?.includes('今日は上まで来たんだ')),knownAtEntry);
   assert.equal(shown.some(t=>t?.includes('前掛けの折り目')), !knownAtEntry);
   assert(shown.some(t=>t?.includes('同意書')));
-  assert(shown.some(t=>t?.includes('危ない香りは、まず私が吸う')));
+  assert(shown.some(t=>t?.includes('危ない香りは まず私が吸う')));
 }
 // The real departure runner covers the NG+ lemon shortcut and old saves before Tokyo.
 for (const carryLemon of [false,true]) {

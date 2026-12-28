@@ -152,7 +152,7 @@ function dubai(lovers = ["minto"], pick = "minto", extra = {}) {
   // 斧投げを知らない保存では、はじめが斧を知っている前提で話さない（合流後の2行は両方で共通）
   const axe = roam.roam_hiyori_b;
   assert.equal(axe.lines.filter(line => line.type === "condition").length, 1);
-  assert.match(axe.branches.axe_known.map(line => line.text).join(""), /斧投げ、続けてるんですね/);
+  assert.match(axe.branches.axe_known.map(line => line.text).join(""), /斧投げ 続けてるんですね/);
   assert(axe.branches.axe_unknown.length >= 2);
   assert.doesNotMatch(axe.branches.axe_unknown.filter(line => line.speaker === "hajime").map(line => line.text).join(""), /斧/);
   globalThis.document ??= { addEventListener() {}, querySelector() { return null; } };

@@ -433,6 +433,7 @@ assert.equal(gameGrowth.xp, 60 + 90, "2セット目は達人分だけ");
 games.flags._ch4_camel = { plays: 1 };
 recordPlayMastery(games, "camel", { completed: true }, "race1");
 assert.equal(gameGrowth.xp, 210, "達人の進捗が変わらない初完走も即時精算");
+assert.equal(gameGrowth.level, 2);
 games.desert = { bestRank: "A" };
 games.trpg = { cleared: { "mist-kingdom": { stars: 3 } } };
 Object.assign(games.flags, { _axe_bar_records: { league: { best: { total: 62, maximum: 100 } } },
@@ -440,7 +441,8 @@ Object.assign(games.flags, { _axe_bar_records: { league: { best: { total: 62, ma
 gameGrowth.playMastery = Object.fromEntries(Object.keys(PLAY_MASTERY).map(id => [id, { done: true }]));
 gameGrowth.playTiers = Object.fromEntries(Object.keys(TIER_GAMES).map(id => [id, { cleared: ["easy", "normal", "hard"] }]));
 trialGrowth.settleGrowth();
-const gameXp = 6 * 60 + 6 * 90 + 7 * 120;
+// 最初の3件はLv.1。残り16件はまとめて精算する直前のLv.2で、1件ごとに丸める。
+const gameXp = 210 + 4 * 61 + 5 * 91 + 7 * 122;
 assert.equal(gameGrowth.today.learned.minigame, gameXp);
 assert.equal(gameGrowth.level, trialGrowth.levelForExp(gameXp));
 assert(gameGrowth.nodes.includes("K15"));
@@ -448,6 +450,19 @@ assert.equal(Object.keys(gameGrowth.rewards).length, 19);
 trialGrowth.settleGrowth();
 assert.equal(gameGrowth.xp, gameXp);
 assert.equal(gameGrowth.earned, 0);
+
+// 序盤の斧投げを後回しにしても、今のレベルで同じ区分の砂丘と同額になる。
+for (const [level, chapter, expected] of [[3, 1, 62], [41, 4, 95], [55, 1, 108], [55, 5, 108]]) {
+  const late = ns("core/state.js").newGame();
+  trialGrowth.gainExp(trialGrowth.totalExpFor(level), { silent: true });
+  late.chapter = chapter;
+  late.flags._axe_bar_records = { league: { best: { total: 62, maximum: 100 } } };
+  late.desert = { bestRank: "A" };
+  const { claimed } = trialGrowth.settleGrowth();
+  assert.deepEqual(plain(claimed.map(reward => reward.xp)), [expected, expected], `Lv.${level}・第${chapter}章`);
+  trialGrowth.gainExp(1000, { silent: true });
+  assert.equal(late.growth.today.learned.minigame, 2 * expected, "レベルが上がっても受取済みの差額は支給しない");
+}
 
 // 実際の段クリアはその場で反映。獲得経験値の補正は効き、スロットの元手にはならない。
 const pottery = ns("core/state.js").newGame();
@@ -458,7 +473,7 @@ const potteryXp = pottery.growth.xp;
 assert.equal(potteryXp, trialGrowth.totalExpFor(50));
 const potteryAction = await trialStats.paidAction(() => recordTierClear(pottery, "rokuro", "hard"));
 assert.equal(potteryAction.xp, 0);
-assert.equal(pottery.growth.xp - potteryXp, Math.round(120 * (1 + growthPerks(pottery).exp / 100)));
+assert.equal(pottery.growth.xp - potteryXp, Math.round(193.5 * (1 + growthPerks(pottery).exp / 100)), "Lv.50の上級。補正後に一度だけ丸める");
 assert.equal(pottery.growth.rewards["rokuro-hard"], true);
 const capped = ns("core/state.js").newGame();
 trialGrowth.gainExp(trialGrowth.totalExpFor(99) - 5, { silent: true });

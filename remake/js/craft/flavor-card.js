@@ -21,6 +21,7 @@ export const FLAVOR_CARD_NOTE = [];
 // 全メーカー（MAKER_SPECS）を網羅。
 // 確定・既存準拠: アルファーヘブン(AH) / ナイトサイド(NS) / フォースフェクタ(FF) / アフサール(AS)
 // 暫定（1語メーカーのため RESULT.md に候補を記録・オーナー確定待ち）: ドバジ(DB) / フワリ(FW)
+// ジビィエールは箱の JiBiER から JB と略す。
 export const FLAVOR_CARD_MAKER_ABBR = Object.freeze({
   "ONE PAN": "OP",
   "アルファーヘブン": "AH",
@@ -28,6 +29,7 @@ export const FLAVOR_CARD_MAKER_ABBR = Object.freeze({
   "フォースフェクタ": "FF",
   "アフサール": "AS",
   "ドバジ": "DB",
+  "ジビィエール": "JB",
   "フワリ": "FW",
 });
 // 紙の色・インク・欄の文字色。テンプレートは「白い紙」1種だけ（2026-12-07 オーナー決定。色違い・柄違い・暗い紙は全て没）。

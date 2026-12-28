@@ -1175,10 +1175,11 @@ async function showLine(line) {
   const optionalCutinReady = optionalCutin ? imageReady(cutinSrc, 250) : null;
   if (cutinSrc && !optionalCutin) images.push(cutinSrc);
   // 選択したUIの書体で折り返す。初回だけ代替フォントでページを決めない。
-  // look-vertical.css と同じ組版（字 32px・字間 0.03em・有効幅 544px）。実寸への丸めで改行を変えない。
+  // look-vertical.css と同じ組版（字 32px・字間は台詞 0.03em／地の文 0.05em・区切りの空白 +0.25em・有効幅 544px）。実寸への丸めで改行を変えない。
   const root = dom.direct && getComputedStyle(document.documentElement);
   const metrics = root && { width: 548, fontStyle: "normal", fontFamily: root.getPropertyValue("--font"),
-    fontSize: "32px", fontWeight: root.getPropertyValue("--vt-dialogue-weight"), letterSpacing: 32 * 0.03 };
+    fontSize: "32px", fontWeight: root.getPropertyValue("--vt-dialogue-weight"), letterSpacing: 32 * (line.speaker ? 0.03 : 0.05),
+    wordSpacing: 32 * parseFloat(root.getPropertyValue("--ja-gap") || 0) };
   const types = dom.direct ? [metrics] : [getComputedStyle(dom.text), getComputedStyle(dom.name)];
   const fontReady = Promise.all(types.map((type, i) => {
     const font = `${type.fontStyle} ${type.fontWeight} ${type.fontSize} ${type.fontFamily}`;

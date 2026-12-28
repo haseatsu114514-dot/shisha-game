@@ -62,7 +62,7 @@ assert.equal(due(save({ day: 22, flags: { ...early, _ch2_read_ch2_lingering_smel
   const rows = dialogues.ch2_shift_talk_salaryman.lines;
   const unfinished = rows.findIndex(line => line.speaker === "salaryman" && line.text.includes("今日も"));
   assert(unfinished > 0 && rows.slice(unfinished).some(line => line.speaker === "sumi" && line.text.includes("この前の続き")),
-    "picks up 「炭、きれいだった」 from ch2_coal_together");
+    "picks up 「炭 きれいだった」 from ch2_coal_together");
 }
 // レシートは DAY3 から
 assert.notEqual(due(save({ day: 16, flags: early }), dialogues), "ch2_shift_talk_receipts");

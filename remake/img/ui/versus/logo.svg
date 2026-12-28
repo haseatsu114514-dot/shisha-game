@@ -2,9 +2,9 @@
   <defs>
     <linearGradient id="pearl" x2="0" y2="1">
       <stop stop-color="#fff"/>
-      <stop offset=".58" stop-color="#fffaf4"/>
-      <stop offset=".585" stop-color="#ffddab"/>
-      <stop offset="1" stop-color="#fffadb"/>
+      <stop offset=".16" stop-color="#faeeff"/><stop offset=".19" stop-color="#fff"/><stop offset=".58" stop-color="#f8f3ff"/>
+      <stop offset=".585" stop-color="#a887fa"/>
+      <stop offset="1" stop-color="#f8fbff"/>
     </linearGradient>
     <linearGradient id="fire" x2=".18" y2="1">
       <stop stop-color="#fffab9"/>
@@ -30,18 +30,25 @@
     <g id="versus"><use xlink:href="#ba"/><use xlink:href="#bar" x="53"/><use xlink:href="#sa" x="105"/><use xlink:href="#su" x="157"/></g>
   </defs>
   <g transform="translate(56 124) rotate(-6) skewX(-13)" stroke-linejoin="round">
-    <path fill="#ff2463" d="M-21 206L138 173L98 186L291 132L568 90L493 128L558 120L422 174L433 163L291 194L327 177L-22 228L40 205Z"/>
+    <path fill="#ff4379" d="M-21 206L138 173L98 186L291 132L568 90L493 128L558 120L422 174L433 163L291 194L327 177L-22 228L40 205Z"/>
     <path fill="#21102f" d="M-24 165L27 113L66 1L231 39L308 7L412 13L558 -18L519 33L551 105L505 146L359 201L149 172L2 198L68 172Z"/>
-    <use xlink:href="#word" stroke="#250c29" stroke-width="24" transform="translate(-2 9)"/>
-    <use xlink:href="#word" stroke="#260c29" stroke-width="17"/>
-    <use xlink:href="#word" fill="#d62453" transform="translate(0 7)"/>
+    <use xlink:href="#word" stroke="#c594ff" stroke-width="27" transform="translate(-2 9)"/>
+    <use xlink:href="#word" stroke="#110829" stroke-width="24" transform="translate(-2 9)"/>
+    <use xlink:href="#word" stroke="#170a33" stroke-width="17"/>
+    <use xlink:href="#word" fill="#7846ce" transform="translate(0 7)"/>
+    <use xlink:href="#word" fill="none" stroke="#e1d6ff" stroke-width="3" transform="translate(-1 2)"/>
     <g fill="url(#pearl)">
       <use xlink:href="#water"/><use xlink:href="#smoke"/>
     </g>
     <use xlink:href="#vs" fill="url(#fire)" stroke="#1c0b2a" stroke-width="12" paint-order="stroke"/>
+    <!-- 刃先で光る金属の返しと、煙を切る火の粉 -->
+    <path fill="#fff9cf" d="M351 41L392 28L362 41L363 125ZM450 51L465 36L419 95ZM464 78Q478 85 532 89L499 89ZM440 134Q484 146 527 118Q499 147 440 134Z"/>
+    <path fill="#ff9d26" d="M403 178L464 158L426 177ZM457 181L510 158L489 173ZM526 148L558 127L547 141Z"/>
     <!-- 本体と同じ傾きの帯に、読みをそれぞれの字面の中央に置く。 -->
     <g fill="#fffaf1">
-      <path fill="#220d2f" stroke="none" d="M-24 5L13 -43L-3 -38L26 -65L557 -65L539 -45L554 -49L518 -8L351 -4L64 -5Z"/>
+      <path fill="#311563" stroke="none" d="M-24 5L13 -43L-3 -38L26 -65L557 -65L539 -45L554 -49L518 -8L351 -4L64 -5Z"/>
+      <path fill="#ba87ff" d="M26 -65H557L403 -61H30L7 -42ZM-18 0L143 -6L21 1Z"/>
+      <path fill="#ffb52e" d="M286 -52L299 -60L286 -35L297 -42L268 -10L280 -33L271 -29Z"/>
       <use xlink:href="#shisha" transform="translate(37 -56) scale(1.13 .89)"/>
       <use xlink:href="#versus" fill="#ffda65" transform="translate(302 -56) scale(1.08 .89)"/>
     </g>

@@ -4,8 +4,8 @@ import { model as PHRASE_MODEL_DATA } from "./budoux_ja.js";
 
 export const WRAP_LIMIT = 24;
 export const MAX_PAGE_LINES = 2;
-// 折る位置の良さ（小さいほど良い）: 文末 ＜ 読点など ＜ 文節の頭。
-const BREAK_COST = { sentence: 0, pause: 1, phrase: 2, other: 3 };
+// 折る位置の良さ（小さいほど良い）: 文末 ＜ 文末か途中か決められない空白 ＜ 文の途中の区切り ＜ 文節の頭。
+const BREAK_COST = { sentence: 0, either: 0.5, pause: 1, phrase: 2, other: 3 };
 // 2行の釣り合い: 短い方が長い方のこの割合より短くなるほど「切れ端」として強く避ける（2行目だけ短い、など）。
 const BALANCE_MIN = 0.4;
 const SHAPE_COST = 3;
@@ -25,6 +25,11 @@ const SENTENCE_END = "。！？";
 const LEADERS = "…‥";
 const SPACES = " 　"; // 行頭に来た区切りの空白は表示しない
 const HIRAGANA = /^[\u3041-\u309f]$/;
+// 句読点の代わりの半角スペース（#6371）。空白だけでは文の終わりか途中かが分からないので、前の語尾から見当をつける。
+// 語尾は、句読点を外す前の全台詞（約6.6万か所）で句点と読点のどちらが多かったかで選んだ。どちらにも無い体言止めなどは "either"。
+const GAP_CONTINUES = /(?:[はがをにへともしりきずばやら]|[^っ][てで]|って|けど|もう|まだ|また|ただ|なく|ごろ|ころ|くらい|ぐらい|ぶん|あいだ|じゃ|ねえ|なあ|とか|んな|しか|ばん|さん|ちゃん|くん|さま|[誰何つ]か|らく|よう|はい|うん|うわ|つい|ちろん|どうぞ|とう|あ|うむ|ような|手伝い|しまい|ごめん|さーん|ゃーん|くーん)$/;
+const GAP_ENDS = /(?:[たるだすうむぐぬぶいんくさよねなぞわか]|くれ|しょ|ませ|なの|[いるた]の|座れ|待て|いけ|好き|[ーぁぃぅぇぉゃゅょっ〜])$/;
+const GAP_AFTER_QUOTE = "とっはがをにのもでへや"; // 閉じ括弧の後に続く助詞（「〜」 と言った）
 // [pause] は閉じタグの無い印（文中で一拍止まる。#2828）。幅0で、ページをまたいで開き直さない。
 const TAG_PATTERN = /^\[(?:\/?(imp|warn|hint|red|blue|sub|shiver)|(pause))\]/;
 const graphemes = typeof Intl?.Segmenter === "function"
@@ -55,14 +60,58 @@ function nextVisible(tokens, start) {
 }
 /**
  * 開き括弧の直後・行頭禁則の直前・「──」の間では折らない。
- * 文末（。！？）の直後に始まる「……」は次の文の頭なので、行頭に置いてよい（「〜だって。／……僕、」）。
+ * 文末（。！？）や区切りの空白の直後に始まる「……」は次の文の頭なので、行頭に置いてよい（「〜だって／……僕」）。
  */
 function safeBoundary(tokens, end) {
   const before = tokens[previousVisible(tokens, end)]?.value || "\0";
   const after = tokens[nextVisible(tokens, end)]?.value || "\0";
-  const sentenceLeader = LEADERS.includes(after) && SENTENCE_END.includes(before);
+  const sentenceLeader = LEADERS.includes(after) && (SENTENCE_END.includes(before) || SPACES.includes(tokens[end]?.value || "\0"));
   return !OPENERS.includes(before) && (!NO_LINE_START.includes(after) || sentenceLeader) &&
     !(DASHES.includes(before) && DASHES.includes(after));
+}
+
+/** 区切りの空白の種類。clause は前の区切りからの文字、next は空白の次の字。 */
+function gapKind(clause, next) {
+  const last = clause.at(-1) || "";
+  if (!last || "…‥♡♪☆★─―—".includes(last)) return "sentence"; // 「！ 」「♡ 」の直後と、余韻の後
+  if (CLOSERS.includes(last)) return GAP_AFTER_QUOTE.includes(next) ? "pause" : "either";
+  if (clause.length <= 3) return "pause"; // 「はい」「今日は」などの短い前置き
+  if (/(?:おいで|かも)$/.test(clause)) return "sentence";
+  if (GAP_CONTINUES.test(clause)) return "pause";
+  return GAP_ENDS.test(clause) ? "sentence" : clause.length >= 5 ? "either" : "pause";
+}
+/** 句読点の代わりに入れた空白の位置と種類。英単語どうしの間（「GRAND SMOKE」）は数えない。 */
+function gapsOf(tokens) {
+  const gaps = new Map();
+  let clause = "";
+  tokens.forEach((token, k) => {
+    if (token.tag) return;
+    if (!SPACES.includes(token.value)) {
+      if ("。、！？!?".includes(token.value)) clause = "";
+      else if (clause || !(LEADERS + OPENERS).includes(token.value)) clause += token.value;
+      return;
+    }
+    const before = tokens[previousVisible(tokens, k)]?.value, next = tokens[nextVisible(tokens, k)]?.value;
+    if (!before || !next || SPACES.includes(before)) return;
+    if (ASCII_WORD.test(before) && ASCII_WORD.test(next)) { clause += token.value; return; }
+    gaps.set(k, gapKind(clause, next));
+    clause = "";
+  });
+  return gaps;
+}
+
+/** 検査用: 区切りの空白が文末・途中のどちらに見えるか。鍵は、その空白より前にある文字数（空白・改行・装飾は数えない）。 */
+export function gapKinds(raw) {
+  const kinds = new Map();
+  let seen = 0;
+  for (const segment of String(raw).split("\n")) {
+    const tokens = tokensOf(segment), gaps = gapsOf(tokens);
+    tokens.forEach((token, k) => {
+      if (gaps.has(k)) kinds.set(seen, gaps.get(k));
+      if (!token.tag && !SPACES.includes(token.value)) seen += token.value.length;
+    });
+  }
+  return kinds;
 }
 
 // 文節の頭の推定は BudouX（Apache-2.0）の Parser.parseBoundaries と同じ計算。
@@ -89,13 +138,14 @@ function phraseScore(plain, i) {
  * 装飾タグを除いた本文で文節の頭を求め、その直前で改行できるトークン位置を返す。
  * strong は普段使う区切り、weak は他に折れる所が無いときだけ使う弱い区切り（漢字同士の間を含む）。
  */
-function phraseStarts(tokens) {
+function phraseStarts(tokens, gaps) {
   const offsets = [], strong = new Set(), weak = new Set();
   let plain = "";
-  for (const token of tokens) {
+  tokens.forEach((token, k) => {
     offsets.push(plain.length);
-    if (!token.tag) plain += token.value;
-  }
+    // 文節のモデルは句読点つきの文で作られている。区切りの空白は、対応する句読点として読ませる
+    if (!token.tag) plain += gaps.has(k) ? (gaps.get(k) === "sentence" ? "。" : "、") : token.value;
+  });
   // 辞書で一語とみなされる「ありがたい」「一人ひとり」などの内側では折らない
   const wordStarts = words ? new Set([...words.segment(plain)].map((s) => s.index)) : null;
   tokens.forEach((token, k) => {
@@ -159,7 +209,8 @@ function boundaryInfo(tokens, limit, layout) {
       if (fits(tokens.slice(from, k + 1).map(t => t.tag ? "" : t.value).join(""))) for (let at = from + 1; at <= k; at++) quoted.add(at);
     }
   });
-  return { fits, protectedAt, quoted, phrases: phraseStarts(tokens) };
+  const gaps = gapsOf(tokens);
+  return { fits, protectedAt, quoted, gaps, phrases: phraseStarts(tokens, gaps) };
 }
 
 /** 折る位置そのものの減点（区切りの種類とは別）。括弧の内側と、『原点』の｜味 のような閉じ括弧＋「の」の直後。 */
@@ -177,6 +228,7 @@ function boundaryPenalty(tokens, k, info) {
   if (protectedPart?.insideWord) return 2;
   const before = tokens[previousVisible(tokens, k)]?.value || "";
   const after = tokens[nextVisible(tokens, k)]?.value || "";
+  if (LEADERS.includes(before) && opensWithLeader(tokens, k)) return 2;
   if (CLOSERS.includes(before) && HIRAGANA.test(after)) return 1;
   // 日本語の文に入れた空白は書き手の区切り。英単語どうしの間の空白だけは弱い区切りのまま（「GRAND SMOKE」）
   if (SPACES.includes(tokens[k]?.value || "\0") && !(ASCII_WORD.test(before) && ASCII_WORD.test(after))) return 0;
@@ -184,24 +236,31 @@ function boundaryPenalty(tokens, k, info) {
   return info.phrases.weak.has(nextVisible(tokens, k)) ? 1 : 2;
 }
 
-/** 折る位置の種類。文末（。！？、「♡ 」のような記号＋空白）、読点など（、……」♡──・区切りの空白）、文節の頭、それ以外。 */
+/** 直前の「……」が次の語の頭（行頭・区切りの空白・開き括弧の直後）か。「……はい」の「……」だけを行末に残さない。 */
+function opensWithLeader(tokens, k) {
+  let at = previousVisible(tokens, k);
+  while (at >= 0 && LEADERS.includes(tokens[at].value)) at = previousVisible(tokens, at);
+  return at < 0 || (SPACES + OPENERS + SENTENCE_END).includes(tokens[at].value);
+}
+
+/** 折る位置の種類。文末（。！？）、区切りの空白（語尾で文末・途中・どちらとも言えないに分ける）、読点など（、……」♡──）、文節の頭、それ以外。 */
 function breakKind(tokens, k, info) {
+  if (info.gaps.has(k)) return info.gaps.get(k);
   const before = tokens[previousVisible(tokens, k)]?.value || "";
-  const space = SPACES.includes(tokens[k]?.value || "\0");
-  if (SENTENCE_END.includes(before) || (space && BREAK_AFTER.includes(before))) return "sentence";
-  if (BREAK_AFTER.includes(before) || space) return "pause";
+  if (SENTENCE_END.includes(before)) return "sentence";
+  if (BREAK_AFTER.includes(before) || SPACES.includes(tokens[k]?.value || "\0")) return "pause";
   return info.phrases.strong.has(nextVisible(tokens, k)) ? "phrase" : "other";
 }
 
 /**
  * 最後の2行の見栄えの点（小さいほど良い）。first・last は全角換算の幅、kind は2行の間の区切りの種類。
- * 区切りの種類が一番効き、次に2行の釣り合い。1行目だけ短い形は、文末で折る時（「うん。」）は軽く、
- * 読点や文節で折る時（「最後に、」）は重く見る。
+ * 区切りの種類が一番効き、次に2行の釣り合い。1行目だけ短い形は、文末で折る時は軽く、
+ * 文の途中や文節で折る時（「最後に」）は重く見る。
  */
 function pairCost(first, last, kind, limit) {
   const ratio = Math.min(first, last) / Math.max(first, last);
   let shape = ratio >= BALANCE_MIN ? 0 : SHAPE_COST * (1 - ratio / BALANCE_MIN) ** 2;
-  if (first < last) shape *= kind === "sentence" ? 0.5 : 2;
+  if (first < last) shape *= kind === "sentence" ? 0.5 : kind === "either" ? 1 : 2;
   return BREAK_COST[kind] + shape + FILL_COST * (1 - first / limit);
 }
 
@@ -313,7 +372,14 @@ function layoutSegment(segment, limit, layout, pageLines = 0) {
       const step = best[start];
       if (!step) { pages.push([text(start, n)]); break; } // タグのみの末尾
       let from = start;
-      pages.push(step.lines.map(line => { const row = text(from, line.end); from = line.next; return row; }));
+      pages.push(step.lines.map(line => {
+        // <br> で折る本文は、行末では見えない半角スペースも読み上げ・textContent 用に残す。
+        let end = line.end;
+        if (layout.keepWrapSpaces) while (end < line.next && tokens[end].value === " ") end++;
+        const row = text(from, end);
+        from = line.next;
+        return row;
+      }));
       start = step.next;
     }
     return pages;
@@ -343,8 +409,10 @@ export function phraseChunks(raw) {
   let from = 0;
   for (let k = 1; k < tokens.length; k++) {
     if (tokens[k].tag || boundaryPenalty(tokens, k, info) !== 0) continue;
-    chunks.push(tokens.slice(from, k).map((t) => t.value).join(""));
-    from = k;
+    let end = k;
+    while (end < tokens.length && SPACES.includes(tokens[end].value)) end++; // 区切りの空白は前の断片の終わりに付ける
+    chunks.push(tokens.slice(from, end).map((t) => t.value).join(""));
+    from = end;
   }
   chunks.push(tokens.slice(from).map((t) => t.value).join(""));
   return chunks.filter(Boolean);

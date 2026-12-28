@@ -169,11 +169,12 @@ await suite("ch1-victory-resume-2190", async check => {
       const { DB } = await import("./js/core/data.js");
       const { paginateForBox } = await import("./js/vn/layout.js");
       return [
-        ["ch1_tournament_judging", "チャコール博士の評価も、"],
-        ["interval_day2_adam_lime", "アダムからはそれきりで、"],
+        ["ch1_tournament_judging", "チャコール博士も "],
+        ["interval_day2_adam_lime", "アダムからはそれきりで "],
       ].map(([id, prefix]) => {
         const lines = DB.dialogues[id].lines;
         const at = lines.findIndex(l => l.text?.startsWith(prefix));
+        if (at < 0) throw new Error(`台詞が見つかりません: ${id} / ${prefix}`);
         return lines.slice(at, at + 2).map(l => ({ text: l.text,
           pages: paginateForBox(l.text, document.querySelector(".vn-text")) }));
       });

@@ -10,7 +10,7 @@ DB.flavorById = { mint:{short_name:'ミント',heat_tolerance:1}, afsahr_strawbe
 const cs={chapter:1,mix:{mint:8,afsahr_strawberry:4},pack:'normal',tournamentStory:{servedAroma:85,seen:[]}};
 const text=(event,c=cs,r=()=>0)=>tournamentStoryDialogue(c,event,r).lines.map(l=>l.text).join('\n');
 for (const chapter of [1,2,3]) {
- const c={...cs,chapter}; assert.match(text('opening',c),chapter===1?/なる、アダム、みんと/:chapter===2?/ストロベリー/:/洞吹、スティーブ、ヴォルク/);
+ const c={...cs,chapter}; assert.match(text('opening',c),chapter===1?/なる・アダム・みんと/:chapter===2?/ストロベリー/:/洞吹・スティーブ・ヴォルク/);
  assert.match(text('waiting',c),chapter===1?/なる選手/:chapter===2?/あげは選手/:/洞吹|スティーブ|ヴォルク/);
 }
 for (const event of ['opening','packed','waiting','tasting']) {
@@ -105,13 +105,13 @@ for (const event of ["opening", "packed", "waiting", "serve", "tasting"]) {
  for(const j of legacyJudges){ zero.votes[j].kumicho+=zero.votes[j].ageha; zero.votes[j].ageha=0; }
  for(const j of legacyJudges){ const l=zero.lastVotes[j]; if(l.second==='ageha'){ l.second='kumicho'; l.points={[l.first]:l.points[l.first],kumicho:1}; } }
  assert.equal(agehaOf(zero),0); const zt=agehaText(banter(zero));
- assert.match(zt,/一点も入ってない/); assert.doesNotMatch(zt,/票、入ってる|一番に/);
+ assert.match(zt,/一点も入ってない/); assert.doesNotMatch(zt,/票 入ってる|一番に/);
  // 「一回目」とは言わない（この場面は提供後、2回目の投票の後）。票の記録が無ければ票に触れない。
  for(const d of [banter(many),banter(strong),banter(zero),banter(null)]){
   assert.doesNotMatch(d.lines.map(l=>l.text).join('\n'),/一回目/);
   assert(d.lines.length>=4&&d.lines.length<=7);
  }
- assert.doesNotMatch(agehaText(banter(null)),/票、入ってる|一点も/);
+ assert.doesNotMatch(agehaText(banter(null)),/票 入ってる|一点も/);
  // はじめの独白は提供の温度・香りに合わせる。
  const bands=temperatureBands({...cs,chapter:2});
  const mid=(bands.ideal[0]+bands.ideal[1])/2;
@@ -132,7 +132,7 @@ assert(!nationalInterludeSpeakers.some(s=>['uezono','naru','adam','minto','ageha
 {
  const {tournamentStoryLeadIn}=await import('../js/craft/tournament-story-data.js');
  const c2={...base,chapter:2},before=JSON.stringify(c2);
- const expected={interlude1:/提供、全台完了/,interlude2:/一度目の調整、完了/,interlude3:/二度目の調整、そこまで/};
+ const expected={interlude1:/提供 全台完了/,interlude2:/一度目の調整 完了/,interlude3:/二度目の調整 そこまで/};
  for (const [event,opening] of Object.entries(expected)) {
   const lead=tournamentStoryLeadIn(c2,event);
   assert(lead,`chapter2 ${event} has a round-end call`);
@@ -165,7 +165,7 @@ assert(!nationalInterludeSpeakers.some(s=>['uezono','naru','adam','minto','ageha
   ['interlude2',{rank:1,leader:'hajime'}],['interlude2',naruLead],['interlude2',naruTieMe],['interlude2',naruTieOther],['interlude2',{rank:2,leader:'sheikh'}]];
  // なるが先頭だと言う行。言ってよいのは、直前の途中順位で本当になるが先頭のときだけ（2026-11-02 なるを強くする）。
  // 持ち点が同じなら「先頭に並んだ」とだけ言い、単独の先頭とは言わない（盤には同じ持ち点が並んで見える）。
- const naruTop=/なる(選手)?が、?(先頭|トップ|リード|前)|先頭(は|に並ぶのは)、?なる|先頭に、?なる/,sole=/なる選手が先頭|先頭は、なる/,tie=/先頭に並/;
+ const naruTop=/なる(選手)?が ?(先頭|トップ|リード|前)|先頭(は|に並ぶのは) ?なる|先頭に ?なる/,sole=/なる選手が先頭|先頭は なる/,tie=/先頭に並/;
  for (const [event,context] of events) {
   const d=say(event,context),text=d.lines.map(l=>l.text).join('\n');
   assert(d.lines.length>=4&&d.lines.length<=7,`chapter4 ${event} line count`);
@@ -235,7 +235,7 @@ assert(!nationalInterludeSpeakers.some(s=>['uezono','naru','adam','minto','ageha
  // 調整前の独白は、次の問い（吸い心地を聞く／温度を見る）の答えを先に決めない。
  assert.doesNotMatch(lines('interlude1'),/吸い心地を聞|温度を見て/);
  // browser/ch4_full_flow.mjs が見る言い回し。文言を変えたら両方を直す（ch4-full-flow は台本だけの変更では動かない）。
- assert.match(lines('interlude1'),/客の呼吸は、まだ続いている/);assert.match(lines('interlude2'),/直した跡が、煙に出ている/);
+ assert.match(lines('interlude1'),/客の呼吸は まだ続いている/);assert.match(lines('interlude2'),/直した跡が 煙に出ている/);
  // 調整2回目の前には前夜の『出してくれ』の助言が続くので、シェイクの行で同じ言葉を重ねない。
  assert.doesNotMatch(lines('interlude2'),/出して/);
  // 第4章は試飲の講評を持たない（上園・博士の行を出さない）。
@@ -272,10 +272,10 @@ assert(!nationalInterludeSpeakers.some(s=>['uezono','naru','adam','minto','ageha
    assert(d.lines.some(l=>cast[chapter].slice(0,3).includes(l.speaker)),`chapter${chapter} ${event} has a rival`);
    // 結果・順位・点数を先に言わない（旧名・退場キャラは check_legacy_terms が見る）。
    assert.doesNotMatch(text,/優勝|代表に|\d|(?<!持ち)点|一位|二位|先頭|震えの|勝った|負けた/,`chapter${chapter} ${event} must not reveal results`);
-   // 台詞の行末に句点を付けない（地の文は付ける）。
-   for (const l of d.lines) assert.equal(l.speaker===''?l.text.endsWith('。'):!l.text.endsWith('。'),true,`${event}_${chapter}: ${l.text}`);
+   // 台詞・地の文のどちらにも句読点を付けない。
+   for (const l of d.lines) assert.doesNotMatch(l.text,/[。、]/u,`${event}_${chapter}: ${l.text}`);
    if (chapter===2) assert.doesNotMatch(text,/震え|指先を/,'chapter2 must not show the secret');
-   if (chapter===4) assert.doesNotMatch(text,/なる(選手)?が、?(先頭|トップ|リード|前)/,'chapter4 must not claim naru leads');
+   if (chapter===4) assert.doesNotMatch(text,/なる(選手)?が ?(先頭|トップ|リード|前)/,'chapter4 must not claim naru leads');
    }
   }
   assert.equal(JSON.stringify(c),before,'Banter must not alter craft/results');
