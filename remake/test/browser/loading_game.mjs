@@ -93,7 +93,7 @@ await check("every-shop-package-decodes-at-the-registered-size", async page => {
     const canvas = document.createElement("canvas");
     canvas.width = canvas.height = 512;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    const shapes = { "af-master": "box", afsahr: "box", dobaj: "angled-box", forcefect: "tin", fuwari: "pouch", onepan: "box" };
+    const shapes = { "af-master": "box", afsahr: "box", dobaj: "box", jibier: "box", nightside: "box", forcefect: "tin", fuwari: "pouch", onepan: "box" };
     return Promise.all(LOADING_FLAVORS.map(async item => {
       const prepared = await prepareFlavor([item]);
       showFlavor(gate, prepared);
@@ -101,13 +101,13 @@ await check("every-shop-package-decodes-at-the-registered-size", async page => {
       const img = content.querySelector("img.loading-package");
       const shape = content.querySelector(".loading-still").dataset.shape;
       if (shape !== shapes[item.src.split("/")[1]]) throw new Error(`${item.id}: unexpected shape ${shape}`);
-      // 透明な余白を除いた左・中央・右の底を測る。ドバジは奥の左角と手前の最下点も含める。
+      // 透明な余白を除いた左・中央・右の底を測る。箱は奥の左角と手前の最下点も含める。
       ctx.clearRect(0, 0, 512, 512);
       ctx.drawImage(img, 0, 0);
       const rgba = ctx.getImageData(0, 0, 512, 512).data;
       const rect = img.getBoundingClientRect();
       const maker = content.querySelector(".loading-flavor-maker").getBoundingClientRect();
-      for (const x of shape === "angled-box" ? [115, 256, 343, 390] : [154, 256, 358]) {
+      for (const x of shape === "box" ? [115, 154, 256, 343, 358, 390] : [154, 256, 358]) {
         let y = 511;
         while (y >= 0 && rgba[(512 * y + x) * 4 + 3] < 128) y--;
         const bottom = rect.top + rect.height * (y + 1) / 512;

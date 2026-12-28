@@ -9,13 +9,7 @@ import { characterArtStem } from "../core/portrait-resolver.js";
 // 3) それも無い技・イベント・器具は、成長盤の線画アイコンを仮の絵にする（絵が届いたら 1) が優先される）。
 import { imgFileUrl } from "../core/img-file.js";
 import { faceIconUrl } from "../core/data.js";
-import { SHOP_ART } from "../daily/shop-art.js";
-import { AF_VANILLA_ART } from "../daily/shop-art-af-vanilla.js";
-import { REMAINING_SHOP_ART } from "../daily/shop-art-remaining.js";
-import { LIMITED_FLAVOR_ART } from "../daily/shop-art-limited.js";
-import { CHARACTER_FLAVOR_ART } from "../daily/shop-art-character-flavors.js";
-import { NEW_FLAVOR_ART } from "../daily/shop-art-new-flavors.js";
-import { FLAVOR_CARTONS_3287_ART } from "../daily/shop-art-flavor-cartons-3287.js";
+import { generatedFlavorArt } from "../daily/shop-product-art.js";
 import { SHOP_EQUIPMENT_ART } from "../daily/shop-equipment-art.js";
 
 export const ICHIDAI_ART = Object.freeze({
@@ -34,13 +28,11 @@ const icon = (name) => imgFileUrl(`ui/growth_board/icons/${name}.webp`);
 const equip = (name) => imgFileUrl(`shop/equipment/${name}.webp`);
 
 // ───────── 葉 ─────────
-// ショップの箱絵（本編 shop.js の generatedFlavorArt と同じ並び）。箱絵の無い葉のうち、同じ果物の箱があるものはそれを借りる。
-const shopBox = (id) => AF_VANILLA_ART[id] || SHOP_ART[id] || REMAINING_SHOP_ART[id] || LIMITED_FLAVOR_ART[id]
-  || NEW_FLAVOR_ART[id] || CHARACTER_FLAVOR_ART[id] || FLAVOR_CARTONS_3287_ART[id] || null;
+// 店と同じ箱を使う。専用の箱がないアイスグレープはグレープを借りる。
 const FLAVOR_ALIAS = { ice_grape: "grape" };
 /** 葉の絵。{ url, mode:"art" } か { url, size:[w,h], box:[x,y,w,h], mode:"box" }。無ければ null */
 export function flavorArt(id) {
-  const box = shopBox(id) || shopBox(FLAVOR_ALIAS[id]);
+  const box = generatedFlavorArt(id) || generatedFlavorArt(FLAVOR_ALIAS[id]);
   return own("flavor", id) || (box ? { ...box, mode: "box" } : null);
 }
 
