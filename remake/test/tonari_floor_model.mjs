@@ -200,7 +200,7 @@ test("ミックスの属性: メイン＝◎・サブ＝○・代替＝△・ほ
   // 名前だけでは材料が分からないミックスも、（）を見れば分かる
   assert.equal(mixFullName("cafemocha"), "カフェモカ（コーヒー・チョコレート）");
   assert.equal(mixFullName("milktea"), "ミルクティー（アールグレイ・ミルク）");
-  assert.equal(mixFullName("caramelnuts"), "キャラメルナッツ（キャラメル・ヘーゼルナッツ）");
+  assert.equal(mixFullName("caramelnuts"), "キャラメルナッツ（キャラメル・ピーナッツバター）");
   assert.equal(mixFullName("lemonmint"), "レモンミント（レモン・ミント）");
   assert.deepEqual(mixFlavorParts("cottoncandy"), [["コットン", "キャンディ"]]);
   // 3種のミックスは、仕込みが長いぶん、合った時（◎・○）の満足が少し高い（合わない時は同じ）
@@ -1003,7 +1003,7 @@ test("おかわりの仕込み中の閉店: 未提供のおかわりではなく
       [158, "tend", 2], [164, "care", 1, "water"], [164, "care", 2, "water"],
       [172, "tend", 1], [174, "tend", 3], [177, "care", 3, "water"], [190, "tend", 2],
       [195, "shuffle"], [199, "shuffle"], [203, "shuffle"],
-      [212, "order", 1, "fruittea"], [213, "order", 2, "tropical"], [214, "order", 3, "mojito"],
+      [212, "order", 1, "fruittea"], [213, "order", 2, "island"], [214, "order", 3, "mojito"],
     ];
     for (const [t, type, tableId, value] of steps) {
       s = floorTick(s, t - s.t);

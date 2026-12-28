@@ -22,20 +22,19 @@ const gearValue = p => {
 // A賞の炭は箱の数（boxes）、C賞とスキンの重複補償は個数で店頭価格に換算する。
 const isCoal = id => equipment[id]?.type === 'charcoal';
 const coalValue = (id, pieces) => equipment[id].buy_price * pieces / COAL_BOX_PIECES[id];
-// 店の棚（daily/shop.js の SHOP_FLAVORS・daily/shop-catalogs.js の各店の葉）。ドバイ店は現地の葉と、日本の各店の葉を全部。
-// 東京店のナイトサイドは第3章の途中から並ぶので、くじの中身には数えない（#1657）
-const listOf = (file, name) => {
-  const m = fs.readFileSync(new URL(file, import.meta.url), 'utf8').match(new RegExp(`export const ${name} = (\\[[\\s\\S]*?\\]);`));
-  assert(m, `${name} を読む`);
-  return JSON.parse(m[1].replace(/\/\/[^\n]*/g, '').replace(/,\s*\]/, ']'));
-};
-const SHELVES = {
-  home: listOf('../js/daily/shop.js', 'SHOP_FLAVORS'),
-  widehanga: listOf('../js/daily/shop-catalogs.js', 'WIDEHANGA_FLAVORS'),
-  tokyo: listOf('../js/daily/shop-catalogs.js', 'TOKYO_FLAVORS').filter(id => !id.startsWith('nightside_')),
-};
-SHELVES.dubai = [...new Set([...listOf('../js/daily/shop-catalogs.js', 'DUBAI_LOCAL_FLAVORS'), ...SHELVES.home, ...SHELVES.widehanga, ...listOf('../js/daily/shop-catalogs.js', 'TOKYO_FLAVORS')])];
-const shelfOf = (shop, chapter) => new Set((SHELVES[shop] || []).filter(id => (flavors[id]?.chapter_min || 1) <= chapter));
+// くじが並ぶ初日に、実際に買える葉。東京ではナイトサイドの納品前。
+globalThis.document ||= { addEventListener() {}, querySelector() { return null; } };
+globalThis.window ||= {};
+const { DB } = await import('../js/core/data.js');
+DB.flavorById = flavors;
+const { homeShopFlavors, DUBAI_FLAVORS, releasedFlavor } = await import('../js/daily/shop.js');
+const { WIDEHANGA_FLAVORS, tokyoShopFlavors } = await import('../js/daily/shop-catalogs.js');
+const { flavorAttribute } = await import('../js/daily/shop-display.js');
+function shelfOf(shop, chapter) {
+  const s = { chapter, day: 1 };
+  const shelves = { home: homeShopFlavors(s), widehanga: WIDEHANGA_FLAVORS, tokyo: tokyoShopFlavors(s), dubai: DUBAI_FLAVORS };
+  return new Set(shelves[shop].filter(id => releasedFlavor(id, chapter)));
+}
 const leafGrams = p => p.flavorId ? (p.grams ?? 50) : p.flavors ? p.flavors.reduce((n, leaf) => n + leaf.grams, 0) : 0;
 const itemValue = p => p.type === 'skin' ? 0
   : p.type === 'coal' ? coalValue(p.coalId, p.pieces)
@@ -199,8 +198,18 @@ function checkBox(id, g, want, rotation) {
   assert(total + coalValue('flat_charcoal', maxCoal) <= want.v12, `${id}: 代替の炭を含む上限`);
   // KJC01: 葉は、そのくじを置く店の棚にある葉だけ（くじが出る最初の章から並んでいる葉）。店に無い葉がくじで手に入ると、店で買わなくてよくなる
   const shelf = shelfOf(g.shop, g.chapterMin ?? 1);
-  for (const leaf of g.prizes.flatMap(p => p.flavorId ? [p.flavorId] : (p.flavors || []).map(f => f.id))) {
-    assert(shelf.has(leaf), `${id}: ${leaf} は ${g.shop} の店の棚に無い（第${g.chapterMin ?? 1}章）`);
+  const leavesByRank = { B: [], C: [] };
+  for (const p of g.prizes) {
+    for (const leaf of p.flavorId ? [p.flavorId] : (p.flavors || []).map(f => f.id)) {
+      assert(shelf.has(leaf), `${id}: ${leaf} は ${g.shop} の店の棚に無い（第${g.chapterMin ?? 1}章）`);
+      leavesByRank[p.rank].push(...Array(p.count).fill(flavorAttribute(flavors[leaf])));
+    }
+  }
+  // 補充のたびにB賞の組み合わせが変わっても、初日から各賞で4属性を試せる。
+  for (const [rank, attrs] of Object.entries(leavesByRank)) {
+    const counts = ['fruit', 'sweet', 'fresh', 'deep'].map(attr => attrs.filter(a => a === attr).length);
+    assert(Math.min(...counts) > 0, `${id}: 補充${rotation}回目の${rank}賞に4属性`);
+    assert(Math.max(...counts) - Math.min(...counts) <= 2, `${id}: ${rank}賞の属性別の葉の数 ${counts}`);
   }
   // 箱の大きさ: S賞が出るまでの枚数をそろえる（30〜45枚。値下げ前に枚数を増やした 60・55・70枚の箱はやめた）。
   assert(g.boxSize >= 30 && g.boxSize <= 45, `${id}: 箱は30〜45枚（${g.boxSize}）`);

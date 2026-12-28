@@ -2871,7 +2871,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
   await check("shop-scroll-cues-follow-both-axes", async page => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");
-      Object.assign(newGame(), { phase: "daily", chapter: 1, day: 5, slot: 0, money: 30000 });
+      Object.assign(newGame(), { phase: "daily", chapter: 1, day: 1, slot: 0, money: 30000 });
       const { openShop } = await import("./js/daily/shop.js");
       void openShop({ direct: true });
     });
@@ -2899,7 +2899,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert(await cue("up").isVisible());
     assert(await cue("left").isVisible());
 
-    // 4属性の絞り込み（#5336）。第1章の店でいちばん少ない属性でも3品あり、664pxの高さでは収まらないので、
+    // 4属性の絞り込み（#5336）。初日のリラックスは4品あり、664pxの高さでは収まらないので、
     // 標準の844pxで見る。「リラックス」の4品は1画面に収まり、縦のスクロール表示が消える。ラベンダーもほかの葉と同じ1箱¥1,700。
     await page.setViewportSize(TALL.viewport);
     await kinds.getByText("リラックス", { exact: true }).tap();

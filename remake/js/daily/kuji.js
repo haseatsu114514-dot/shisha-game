@@ -55,7 +55,15 @@ function newBox(grade, rotation) {
 // v13〜15の箱は共通の景品を同じ位置に残す。セットは旧配色・旧ランクでも柄で照合し、B賞は補充時の顔ぶれを使う。
 // 旧C賞の余ったマウスピースはC賞の単品と炭へ、葉の重複分は新しいA賞へ振り替える。
 function migrateSkinPrizes(box, grade) {
-  const prizes = rotateB(grade, box.rotation).prizes;
+  // v17では等級ごとの葉の枠数と並びを維持。保存済みのB賞（補充済みも含む）・C賞を同じ枠に戻し、
+  // v16で減らしたC賞の玉数だけを反映する。未開封の箱は移行後に新しい葉を使う。
+  const current = rotateB(grade, box.rotation).prizes;
+  const saved = { B: [], C: [] };
+  for (const p of box.prizes) if (p.type === "flavor") saved[p.rank]?.push(p);
+  const prizes = current.map(p => {
+    const old = p.type === "flavor" && saved[p.rank]?.shift();
+    return old ? { ...old, count: p.count } : p;
+  });
   if (box.order.length !== grade.boxSize) return false;
   const key = p => p.mouthpieceId ? "set:" + p.mouthpieceId
     : [p.rank, p.type, p.equipId || p.skinId || p.coalId || p.flavorId || p.name].join(":");
@@ -82,8 +90,8 @@ function migrateSkinPrizes(box, grade) {
     left[i]--;
   }
   box.order = order;
-  box.prizes = structuredClone(prizes);
-  box.version = 16;
+  box.prizes = structuredClone(box.drawn ? prizes : current);
+  box.version = 17;
   return true;
 }
 
@@ -104,6 +112,12 @@ function boxOf(g) {
   // もっと古い箱（景品の控えを持たない12枚・20枚の箱）は今までどおりそのまま残し、値段だけ当時のものにする
   if (b && b.price == null && b.prizes && g.priceWas && b.drawn === 0) b = null;
   if (b?.version >= 13 && b.version < 16 && b.prizes && migrateSkinPrizes(b, g)) save();
+  // v16からv17は景品の並び・玉数が同じ。未開封なら抽選順と補充回を保って葉を更新する。
+  if (b?.version === 16 && b.drawn === 0 && b.prizes) {
+    b.prizes = structuredClone(rotateB(g, b.rotation).prizes);
+    b.version = 17;
+    save();
+  }
   // 未開封の旧版を入れ替える。v9で値段が戻った限定台くじは1万円の旧箱も対象。
   // （引き途中なら、その箱の景品のまま引き切る）。景品の控えを後から付けた古い箱（version 1）はそのまま
   if (b && (b.price === g.price || g.limited) && b.prizes && b.drawn === 0 && b.version >= 2 && b.version < (DB.kuji.meta?.version || 0)) {

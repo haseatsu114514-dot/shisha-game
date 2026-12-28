@@ -12,7 +12,7 @@ globalThis.localStorage ||= { getItem: k => store.get(k) ?? null, setItem: (k, v
 const { DB } = await import("../js/core/data.js");
 const core = await import("../js/core/state.js");
 const { SAMPLES_PER_LEAF, gotLeaves, isSample, knownSamples, sampleBook } = await import("../js/core/recipe-book.js");
-const { DUBAI_FLAVORS, SHOP_FLAVORS, addFlavorStock, releasedFlavor } = await import("../js/daily/shop.js");
+const { DUBAI_FLAVORS, homeShopFlavors, addFlavorStock, releasedFlavor } = await import("../js/daily/shop.js");
 const { TOKYO_FLAVORS, WIDEHANGA_FLAVORS } = await import("../js/daily/shop-catalogs.js");
 const { recipeGrams } = await import("../js/craft/mix-ratio.js");
 const { evaluateMix } = await import("../js/craft/steps.js");
@@ -32,7 +32,7 @@ const familyOf = id => DB.flavorById[id]?.family || id;
 // 葉（系統）が初めて手に入る章。店ごとの棚と発売章から数える。アールグレイは、第1章でリオがくれる新作のサンプルが最初
 const first = { earlgrey: 1 };
 for (const chapter of [1, 2, 3, 4, 5]) {
-  const shelves = [SHOP_FLAVORS, chapter >= 2 && WIDEHANGA_FLAVORS, [3, 5].includes(chapter) && TOKYO_FLAVORS, chapter >= 4 && DUBAI_FLAVORS].filter(Boolean).flat();
+  const shelves = [homeShopFlavors({ chapter, day: 7 }), chapter >= 2 && WIDEHANGA_FLAVORS, [3, 5].includes(chapter) && TOKYO_FLAVORS, chapter >= 4 && DUBAI_FLAVORS].filter(Boolean).flat();
   for (const id of shelves) if (releasedFlavor(id, chapter)) first[familyOf(id)] ??= chapter;
 }
 const samples = DB.recipes.filter(isSample);
@@ -108,6 +108,22 @@ assert.equal(new Set(DB.recipes.map(r => r.name)).size, DB.recipes.length, "同�
     const comment = mixImpressionComment(judge, 1, { mode: "tournament", mix, mixInfo: { recipe: samples[0] }, equip: {} });
     assert.ok(!String(comment || "").includes(samples[0].impression), "審査員の一言にも出ない");
   }
+}
+
+// 店から外れた葉の在庫・経験・履歴・オリジナルの分量はロード時に置き換えない。
+{
+  const { rememberHomeTrial, homeTrials } = await import("../js/core/growth-memory.js");
+  const s = core.newGame(), mix = { hazelnut: 8, vanilla: 4 };
+  addFlavorStock("hazelnut", 25);
+  s.flavorMastery = { hazelnut: 35 };
+  s.ownRecipes = [{ id: "own_1", name: "木の実", mix, day: 1 }];
+  rememberHomeTrial(s, mix, DB.flavorById);
+  localStorage.setItem("nuts", JSON.stringify(s));
+  const loaded = core.readSlotMigrated("nuts");
+  assert.equal(loaded.flavorStock.hazelnut, 25);
+  assert.equal(loaded.flavorMastery.hazelnut, 35);
+  assert.deepEqual(loaded.ownRecipes, s.ownRecipes);
+  assert.deepEqual(homeTrials(loaded, DB.flavorById)[0].mix, mix);
 }
 
 // ---------------------------------------------------------------- 旧セーブ（schema 35 まで）: 発見・交流の記録と印を片付ける

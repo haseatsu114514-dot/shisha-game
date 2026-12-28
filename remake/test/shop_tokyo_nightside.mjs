@@ -16,7 +16,7 @@ const { TOKYO_FLAVORS, NIGHTSIDE_RELEASE_FLAVORS, nightsideOnSale, tokyoShopFlav
 const { MUKAI_DELIVERY_STEPS } = await import('../js/chapters/ch3-deliveries.js');
 const { chapterThreeScenes } = await import('../js/chapters/ch3-progress.js');
 
-const NIGHTSIDE = ['nightside_blast_mint', 'nightside_earlgrey_release'];
+const NIGHTSIDE = ['nightside_blast_mint', 'nightside_earlgrey_release', 'nightside_hibiscus_tea'];
 assert.deepEqual([...NIGHTSIDE_RELEASE_FLAVORS], NIGHTSIDE);
 for (const id of NIGHTSIDE) {
   assert(TOKYO_FLAVORS.includes(id), `${id} は東京店の品目`);

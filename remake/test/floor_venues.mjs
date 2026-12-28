@@ -90,9 +90,11 @@ test("拡張性: 店舗データの差し替え（卓数6・独自単価・独�
   assert.deepEqual(done.pay, { base: 15000, commission: 480, allowances: 1000, total: 16480 });
 });
 
-test("第3章のフレーバー5種・ミックス18種: 本編データと整合し、第1・2章の並びを壊さない", () => {
+test("第3章のフレーバー・ミックス27種: 本編データと整合し、第1・2章の並びを壊さない", () => {
   const game = Object.fromEntries(JSON.parse(readFileSync(new URL("../../data/flavors.json", import.meta.url), "utf8")).flavors.map((f) => [f.id, f]));
-  const addedFlavors = ["lime", "biscuit", "pistachio", "mountain_mist", "nightside_blast_mint"];
+  const addedFlavors = ["lime", "biscuit", "pistachio", "mountain_mist", "nightside_blast_mint",
+    "guava", "white_chocolate", "blue_guava", "kashmir", "linden_tea", "flower_mix", "geki_mint", "nightside_hibiscus_tea",
+    "nightside_earlgrey_release", "bergamot"];
   for (const id of addedFlavors) {
     assert.ok(FLAVORS[id] && game[id], id);
     assert.equal(FLAVORS[id].chapter, 3, `${id} は第3章解禁`);
@@ -100,8 +102,8 @@ test("第3章のフレーバー5種・ミックス18種: 本編データと整�
     assert.ok(Object.values(MIXES).some((m) => m.flavors.includes(id)), `${id} を使うミックスがある`);
   }
   const ch3Only = mixIdsFor(3).filter((id) => mixChapter(id) === 3);
-  assert.equal(ch3Only.length, 18, "第3章追加ミックスは18種");
-  assert.equal(mixIdsFor(3).length, mixIdsFor(2).length + 18);
+  assert.equal(ch3Only.length, 27, "東京の18種、グアバの3種、新しい配合6種");
+  assert.equal(mixIdsFor(3).length, mixIdsFor(2).length + 27);
   for (const wish of WISH_IDS) {
     assert.ok(ch3Only.some((id) => MIXES[id].main === wish), `第3章追加ミックスに ${wish} メインがある`);
   }

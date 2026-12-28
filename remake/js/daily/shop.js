@@ -45,15 +45,23 @@ export { flavorPackageArt } from "./shop-product-art.js";
 
 // 店頭に並ぶフレーバー（ch1）。定番＋レシピ帳のヒントで出てくる組み合わせの材料
 export const SHOP_FLAVORS = [
-  "mint", "double_apple", "blueberry", "strawberry", "vanilla", "pineapple", "coconut", "mango",
-  "lemon", "peach", "orange", "grape", "melon", "watermelon", "banana", "cinnamon", "rose", "lychee",
-  "cardamom", "lavender", "cola", "raspberry", "gum_cinnamon", "bombshell", "cotton_candy",
+  "mint", "double_apple", "blueberry", "strawberry", "vanilla", "coconut", "mango",
+  "lemon", "peach", "orange", "grape", "banana", "cinnamon", "rose", "lychee",
+  "cardamom", "lavender", "cola", "gum_cinnamon", "bombshell", "cotton_candy",
   // みんとの新作「ミント×グレープフルーツ、仕上げに蜂蜜」を自分でも組める
   "grapefruit", "honey",
   // エキストラ募集の推しフレーバー（AIU34）。店ごとの内訳は shop-catalogs.js も
   "lemongrass",
   // リラックスの葉を各章に置く（AIU38）
   "chamomile",
+  // 初回の買い出し後、day_min に従って2・4・7日目に入荷。
+  "oolong", "yogurt", "yuzu", "butter", "midsummer",
+];
+// 最終章の地元店。遠征先の果物も地元で買い直せる。新作12種はドバイ店の併売に含めない。
+const HOME_FINAL = [
+  "pineapple", "raspberry", "melon", "watermelon",
+  "kiwi", "blue_haven", "dulce", "pancake", "lemon_cake", "tiramisu",
+  "popcorn", "basil", "chili_sauce", "matcha", "cucumber", "cactus",
 ];
 /** 第4章ドバイ店: 現地で初めて買える葉と、地元・柚ヶ谷・東京の各店で扱ってきた葉を全部（発売章の絞り込みは店頭で行う） */
 export const DUBAI_FLAVORS = [...new Set([...DUBAI_LOCAL_FLAVORS, ...SHOP_FLAVORS, ...WIDEHANGA_FLAVORS, ...TOKYO_FLAVORS])];
@@ -61,6 +69,16 @@ export const DUBAI_FLAVORS = [...new Set([...DUBAI_LOCAL_FLAVORS, ...SHOP_FLAVOR
 export function releasedFlavor(id, chapter = state?.chapter) {
   const flavor = DB.flavorById[id];
   return !!flavor && !flavor.not_for_sale && (flavor.chapter_min || 1) <= (chapter || 1);
+}
+// 最初の買い出しは初日の棚。章を進めた旧保存には初日の制限を掛けない。
+function inStockToday(id, s) {
+  return releasedFlavor(id, s.chapter)
+    && (s.chapter !== 1 || (DB.flavorById[id].day_min || 1) <= (s.day || 1));
+}
+export function homeShopFlavors(s, firstErrand = false) {
+  const date = firstErrand ? { chapter: 1, day: 1 } : s;
+  const shelf = date.chapter >= 5 ? [...SHOP_FLAVORS, ...HOME_FINAL] : SHOP_FLAVORS;
+  return shelf.filter(id => inStockToday(id, date));
 }
 const CAT_LABEL = { fruit: "フルーティ", sweet: "スイート", fresh: "刺激", deep: "リラックス" };
 const flavorFamily = flavorAttribute;
@@ -85,7 +103,7 @@ function bargainFlavors(catalog, s) {
     for (const char of id) value = Math.imul(value ^ char.charCodeAt(0),16777619);
     return value >>> 0;
   };
-  return [...new Set(catalog)].filter(id => releasedFlavor(id, s.chapter))
+  return [...new Set(catalog)].filter(id => inStockToday(id, s))
     .sort((a, b) => hash(a) - hash(b) || a.localeCompare(b)).slice(0, 2);
 }
 function priceWithBargain(item, deals) {
@@ -326,7 +344,7 @@ function chooseShopFloor() {
 }
 
 /** 1階物販。数量選択だけでは支払わず、確定時に価格・在庫・経費を再確認する。 */
-function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag = "_errand_mint_expensed", flavorIds = SHOP_FLAVORS, stockChapter = 1, shopName = "Dr.fookah", background = null,
+function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag = "_errand_mint_expensed", flavorIds = null, stockChapter = 1, shopName = "Dr.fookah", background = null,
   subtitle = stockChapter === 2 ? "柚ヶ谷店・県大会の仕入れ" : "1F ショップ", branded = stockChapter === 2, kuji = true, kujiShop = "home" } = {}) {
   return new Promise((resolve) => {
     const session = state;
@@ -353,6 +371,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
     const errandName = errand ? shopListName(DB.flavorById[errand] || {}) : "";
     const errandBox = errand ? el("div.shop-errand", { role: "status" }) : null;
     const live = () => !finished && state === session && root.isConnected;
+    flavorIds ??= homeShopFlavors(session, firstErrand);
     const deals = bargainFlavors(flavorIds, session);
     const priceOf = item => priceWithBargain(item, deals);
     const errandPrice = priceOf(DB.flavorById[errand]) || 0;
