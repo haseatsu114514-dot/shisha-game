@@ -2,8 +2,8 @@
 import { config, state } from "../core/state.js";
 import { maxStamina } from "../core/stats.js";
 import { retireScreen } from "../core/ui.js";
-import { imgFileUrl } from "../core/img-file.js";
 import { faceIconUrl } from "../core/data.js";
+import { imgFileUrl } from "../core/img-file.js";
 import { newSession } from "../craft/session.js";
 import { makeToServing } from "../craft/practice.js";
 import { computeShisha, rivalCraftScore } from "../craft/score.js";
