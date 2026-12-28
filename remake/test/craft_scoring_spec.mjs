@@ -1,4 +1,4 @@
-// Issue #620: メーカー7社・天井統一採点式・炭差別化・廃止パイプ返金移行・審査員最終得点式の回帰テスト
+// Issue #620: メーカー8社・天井統一採点式・炭差別化・廃止パイプ返金移行・審査員最終得点式の回帰テスト
 // node remake/test/craft_scoring_spec.mjs
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -35,8 +35,8 @@ DB.equipById = Object.fromEntries(equipment.map((e) => [e.id, e]));
 DB.recipes = recipes;
 DB.characters = Object.fromEntries(characters.map((c) => [c.id, c]));
 
-// 1. データ整合性: メーカー7社・表記統一・禁止語チェック
-assert.equal(flavors.length, 88); // 推しフレーバー5種（AIU34）・現地のザクロとドバイチョコ（AIU38）・ONE PANの3種を含む。
+// 1. データ整合性: メーカー8社・表記統一・禁止語チェック
+assert.equal(flavors.length, 113); // 店売り96種と支給・旧在庫・演出用など17種。
 const expectedPrefixToMaker = {
   "アルファーヘブン": "af",
   "ドバジ": "dobaj",
@@ -45,6 +45,7 @@ const expectedPrefixToMaker = {
   "フォースフェクタ": "forcefect",
   "フワリ": "fuwari",
   "OP": "onepan",
+  "ジビィエール": "jibier",
 };
 for (const f of flavors) {
   assert(f.maker in MAKER_SPECS, `Invalid maker on ${f.id}: ${f.maker}`);
@@ -139,7 +140,7 @@ for (const pid of ["pipe_middle", "pipe_high", "pipe_highest"]) {
 }
 assert(!revivesWithdrawnPipeCopy(DB.equipById.hagal_80beat));
 
-// 2. メーカー7社・基本の加算（単社時は主要5社が +2.50、ドバジが +0.80、ONE PANが +1.50）
+// 2. メーカー8社・基本の加算（単社時は主要6社が +2.50、ドバジが +0.80、ONE PANが +1.50）
 const sampleByMaker = {
   af: ["double_apple", 2.5],
   dobaj: ["cappuccino", 0.8],
@@ -148,6 +149,7 @@ const sampleByMaker = {
   nightside: ["nightside_earlgrey", 2.5],
   fuwari: ["white_gummy_bear", 2.5],
   onepan: ["blue_guava", 1.5],
+  jibier: ["yogurt", 2.5],
 };
 for (const [maker, [fid, expectedDelta]] of Object.entries(sampleByMaker)) {
   assert.equal(DB.flavorById[fid].maker, maker, `real flavor required for ${maker}`);
@@ -182,8 +184,8 @@ assert.equal(multi.qualityCeilingDelta, 1.95); // 2.5 * 0.78 = 1.95
 
 // 2-B. 実際の採点処理 computeShisha による加算天井・波及排除・丸めの回帰テスト
 // 波及（安定性→持続力、吸いやすさ→煙量）の二重加算を排除したことで、
-// 実際の得点式でも主要5社 = +2.500、ドバジ = +0.800 が正確に成立し、
-// 丸め後の craftQuality も主要5社で同点、ドバジで適正な差分となることを検証する。
+// 実際の得点式でも主要6社 = +2.500、ドバジ = +0.800 が正確に成立し、
+// 丸め後の craftQuality も主要6社で同点、ドバジで適正な差分となることを検証する。
 const baseCraftState = {
   water: 0.5,
   equip: { bowl: "silicone_bowl", hms: "lotos_hagal", charcoal: "flat_charcoal" },
@@ -196,7 +198,7 @@ const baseCraftState = {
   pack: "normal",
 };
 // OPの虹は提供時に確定する。調整で葉が傷んでも失効せず、過去の金が虹に化けることもない。
-for (const [mix, bonus] of [[{ midsummer: 12 }, 4], [{ blue_guava: 6, final_free: 6 }, 4],
+for (const [mix, bonus] of [[{ chili_sauce: 12 }, 4], [{ midsummer: 12 }, 4], [{ blue_guava: 6, final_free: 6 }, 4],
   [{ final_free: 6, vanilla: 6 }, 1.8], [{ vanilla: 12 }, 0]]) {
   const cs = { ...baseCraftState, mix };
   const { rainbow } = makerMixProfile(cs);
@@ -226,21 +228,21 @@ for (const [maker, [fid]] of Object.entries(sampleByMaker)) {
   const cs = { ...baseCraftState, mix: { [fid]: 12 } };
   shishaResults[maker] = computeShisha(cs);
 }
-// 主要5社（af, afsahr, forcefect, nightside, fuwari）は craftQualityRaw が完全に一致し、丸め後の craftQuality も同点
-const majorMakers = ["af", "afsahr", "forcefect", "nightside", "fuwari"];
+// 主要6社（af, afsahr, forcefect, nightside, fuwari, jibier）は craftQualityRaw が完全に一致し、丸め後の craftQuality も同点
+const majorMakers = ["af", "afsahr", "forcefect", "nightside", "fuwari", "jibier"];
 for (const m of majorMakers) {
   assert.equal(shishaResults[m].craftQualityRaw, shishaResults.nightside.craftQualityRaw,
     `Maker ${m} craftQualityRaw (${shishaResults[m].craftQualityRaw}) != nightside (${shishaResults.nightside.craftQualityRaw})`);
   assert.equal(shishaResults[m].craftQuality, shishaResults.nightside.craftQuality,
     `Maker ${m} rounded craftQuality (${shishaResults[m].craftQuality}) != nightside (${shishaResults.nightside.craftQuality})`);
 }
-// ドバジと主要5社の craftQualityRaw の差は仕様どおり +2.50 - +0.80 = 1.70
+// ドバジと主要6社の craftQualityRaw の差は仕様どおり +2.50 - +0.80 = 1.70
 const rawDiff = shishaResults.af.craftQualityRaw - shishaResults.dobaj.craftQualityRaw;
 assert(Math.abs(rawDiff - 1.70) < 0.005, `Raw craftQuality difference between AF and Dobaj (${rawDiff}) != 1.70`);
 assert.equal(Math.round(rawDiff * 10) / 10, 1.7);
 
 // 混合時（AF 6g + ドバジ 6g）の computeShisha 実測値検証
-// 加重平均天井 delta = 1.485 なので、主要5社単独(+2.500)との差は 2.500 - 1.485 = 1.015
+// 加重平均天井 delta = 1.485 なので、主要6社単独(+2.500)との差は 2.500 - 1.485 = 1.015
 const shishaAfDobaj = computeShisha({ ...baseCraftState, mix: { double_apple: 6, cappuccino: 6 } });
 const mixDiff = Math.round((shishaResults.af.craftQualityRaw - shishaAfDobaj.craftQualityRaw) * 1000) / 1000;
 assert.equal(mixDiff, 1.015, `Mix diff between AF and AF+Dobaj (${mixDiff}) != 1.015`);
@@ -254,7 +256,7 @@ assert.match(dobajGuide.widthLabel, /^広め（×1\.18・初心者でも適温�
 assert.match(dobajGuide.traitLabel, /高耐久（吸引許容4回・焦げリスク半減）/);
 
 // ② 初心者プレイ（4回吸引 + 過熱発生時）の焦げ耐性・吸いすぎ耐性の比較
-// 主要5社（AF等）: safePulls=3 なので4回目で +5、過熱で +12 の計 +17 burnRisk加算
+// 主要6社（AF等）: safePulls=3 なので4回目で +5、過熱で +12 の計 +17 burnRisk加算
 // ドバジ: safePulls=4 なので4回目でも +0、過熱加算も半減(12 * 0.5 = 6)の計 +6 burnRisk加算（差分 11pt）
 const afBeginner = computeShisha({ ...baseCraftState, mix: { double_apple: 12 }, pull: { score: 50, pulls: 4, over: true } });
 const dobajBeginner = computeShisha({ ...baseCraftState, mix: { cappuccino: 12 }, pull: { score: 50, pulls: 4, over: true } });
@@ -328,6 +330,10 @@ assert.equal(isSuyakiBowl("silicone_bowl"), false);
 // 5. 全員共通の出来に、吸い感と味の基準点を審査員ごとの重みで足す。
 const cupOf = (mix, pack = "normal") => ({ mix, pack, waterResult: { drawFeel: "普通" } });
 for (const [judge, cs, draw, taste, techWeight, drawWeight, tasteWeight, why] of [
+  ["emil", cupOf({ sakura: 12 }, "firm"), 3, 2.25, 1, 1.1, 1.2, "桜はリラックスとスイートを半分ずつ"],
+  ["uezono", cupOf({ watermelon: 12 }), 3, 1.5, 1, 1, 1.2, "スイカのフルーティは半分"],
+  ["uezono", cupOf({ lychee: 12 }), 3, 3, 1, 1, 1.2, "ライチのフルーティは一台分"],
+  ["uezono", cupOf({ lychee: 10, watermelon: 2 }), 3, 2.75, 1, 1, 1.2, "量に合わせて11g分のフルーティ"],
   ["uezono", cupOf({ peach: 12 }), 3, 3, 1, 1, 1.2, "吸い感もフルーティも好みどおり"],
   ["uezono", cupOf({ peach: 6, chocolate: 6 }), 3, 1.5, 1, 1, 1.2, "好きな味が半分なら半分"],
   ["samechan", cupOf({ mint: 12 }, "fluffy"), 3, -3, 1, 1.2, 1, "軽い吸い感は好き、刺激は苦手"],

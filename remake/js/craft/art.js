@@ -44,6 +44,13 @@ export function artImg(name, w, cls = "", { h = null, cropTop = 0 } = {}) {
 
 // フレーバーの色（煙・配合の内訳・ジャーのラベル）。カテゴリで大まかに、代表的なものは個別に
 export const FLAVOR_COLORS = {
+  oolong: "#bf7b35", green_tea: "#96bb4b", yuzu: "#f6d13e", yogurt: "#d1ebff",
+  butter: "#f4da80", cucumber: "#72cb87", linden_tea: "#bfd66d", almond_tofu: "#ffe6dd",
+  maple_syrup: "#d77c26", brown_sugar: "#925031", pancake: "#e3a654", kashmir: "#993759",
+  cactus: "#4aab77", peanut_butter: "#c28751", sansho: "#81a938", lemon_cake: "#ffde57",
+  mastic: "#5fb3aa", osmanthus: "#ff9223", bergamot: "#c5cf45", white_chocolate: "#f9edce",
+  nightside_hibiscus_tea: "#db3154", chili_sauce: "#ec3021", hojicha: "#a56133", tiramisu: "#844931",
+  matcha: "#648931",
   mint: "#7fe0c2", double_apple: "#c9463a", blueberry: "#5a6fd8", strawberry: "#ef5a7a", afsahr_strawberry: "#ef5a7a", vanilla: "#f0dca0",
   pineapple: "#f2cf4a", coconut: "#efe8da", mango: "#f5a23a", lemon: "#f4ec5a", peach: "#f7a98c", orange: "#f28a2e",
   grape: "#8a4fc0", melon: "#9fe07a", watermelon: "#f25c64", banana: "#f3dc6a", cinnamon: "#b0602c", rose: "#e67aa4",

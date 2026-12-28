@@ -13,6 +13,7 @@ import { spendableMoney } from "../core/travel-budget.js";
 import { CITY_BACKGROUNDS } from "../core/city-locations.js";
 import { WIDEHANGA_FLAVORS, WIDEHANGA_SHOP_NAME, TOKYO_FLAVORS, TOKYO_SHOP_NAME, DUBAI_LOCAL_FLAVORS, DUBAI_SHOP_NAME, tokyoShopFlavors } from "./shop-catalogs.js";
 import { el as dom, yen, sleep } from "../core/util.js";
+import { leafTastes } from "../craft/leaf-tastes.js";
 import { shopText, shopProductName, shopListName, groupShopFlavors, flavorAttribute } from "./shop-display.js";
 import { DB, bgUrl, img } from "../core/data.js";
 import { makingArtwork } from "../core/making-art.js";
@@ -435,7 +436,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       const guide = vertical ? shopGuideEl : dom;
       shopDialog({ title: shopProductName(item), body: el("div.shop-detail", [
         art(item, flavor, 112, boxed(item) ? COAL_BOX_ART[item.id] : undefined),
-        el("span.shop-detail-category", { text: flavor ? CAT_LABEL[flavorFamily(item)] : equipmentFamilyName(item) || TYPE_LABEL[item.type] }),
+        el("span.shop-detail-category", { text: flavor ? leafTastes(item.id).map(key => CAT_LABEL[key]).join("・") : equipmentFamilyName(item) || TYPE_LABEL[item.type] }),
         el("p.shop-detail-price", { text: flavor ? `所持 ${flavorStock(item.id)}g ／ 1箱 ${FLAVOR_BOX_GRAMS}g・${onExpense(item.id) ? "1箱は店の経費" : yen(priceOf(item))}${priceOf(item)<item.price ? "（掘り出し物）" : ""}`
           : boxed(item) ? `所持 ${coalStock(item.id)}個 ／ 1箱 ${coalBoxPieces(item.id)}個・${yen(item.buy_price)}${newRelease(item) ? "（新発売）" : ""}`
           : `${yen(item.buy_price)}${item.capacity ? ` ／ 通常容量 ${item.capacity}g` : ""}${!item.unsellable && item.sell_price ? ` ／ 買取 ${yen(item.sell_price)}` : ""}` }),

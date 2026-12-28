@@ -348,8 +348,11 @@ for (const routeVersion of [1, 3]) {
   assert.deepEqual(Object.keys(LEAF_TASTES), Object.keys(FLAVORS));
   for (const id in LEAF_TASTES) {
     const { family, also } = SHELF[id];
-    assert.deepEqual(LEAF_TASTES[id], [...new Set([family, ...also, ...(id === "double_apple" ? ["fruit"] : [])])], id);
+    assert.deepEqual(LEAF_TASTES[id], [...new Set([family, ...also])], id);
   }
+  assert.deepEqual(LEAF_TASTES.double_apple, ["fresh", "fruit"]);
+  assert.deepEqual(LEAF_TASTES.cola, ["sweet", "fresh"]);
+  assert.deepEqual(LEAF_TASTES.midsummer, ["fresh", "sweet"]);
 
   // 店ごとに、二人（A・C）は同じ味が好きで、一人（B）は別の味を待つ。勝てる味は四店で全部違う。
   assert.equal(new Set(RIVALS.map(rival => favoriteTaste(rival.judges[0]))).size, RIVALS.length);
@@ -361,7 +364,7 @@ for (const routeVersion of [1, 3]) {
       if (winners(judge(rival, progress, cup(score, mix, feel)))[i] === "hajime") return score;
     }
   });
-  const pure = { fruit: "peach", sweet: "cola", fresh: "mint", deep: "rose" };
+  const pure = { fruit: "peach", sweet: "chocolate", fresh: "mint", deep: "rose" };
   const names = [...Object.keys(FLAVORS).flatMap(id => [FLAVORS[id], shortFlavor(id)]), "パイナップル", "アップル",
     ...Object.values(GENRES).map(genre => genre.label)];
 

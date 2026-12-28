@@ -4,6 +4,7 @@ import { visitorOf } from "./guests.js";
 import { MOB_ART } from "../../previews/portrait-stage/mob-art.mjs";
 import { DRAW_LEVELS, WEIGHTS, judgeWeights, drawMiss } from "../core/judge-preferences.js";
 import { GENRES } from "../core/flavor-genres.js";
+import { FLAVORS as SHELF } from "../daily/floor-flavors.js";
 
 export const MIX_LIMIT = 6;
 export const FLAVORS = {
@@ -16,12 +17,10 @@ export const FLAVORS = {
 // 小さな棚や顔札には商品名だけを出し、報酬やカードでは味も明記する。
 export const shortFlavor = id => FLAVORS[id].split("（")[0];
 // 葉の味（core/flavor-genres.js の四つ）。配合の棚に出る印と同じで、印が二つの葉は半分ずつに数える。
-export const LEAF_TASTES = {
-  blueberry: ["fruit"], lemon: ["fruit", "fresh"], peach: ["fruit"], cola: ["sweet"], rose: ["deep"], chocolate: ["sweet"],
-  lavender: ["deep"], mountain_mist: ["fruit", "fresh"],
-  vanilla: ["sweet"], white_gummy_bear: ["sweet", "fruit"], double_apple: ["fresh", "fruit"], mint: ["fresh"],
-  midsummer: ["fresh"], blue_guava: ["fruit"], final_free: ["deep"],
-};
+export const LEAF_TASTES = Object.fromEntries(Object.keys(FLAVORS).map(id => {
+  const { family, also } = SHELF[id];
+  return [id, [family, ...also]];
+}));
 const STARTERS = ["blueberry", "lemon", "peach", "cola", "rose", "chocolate", "lavender", "mountain_mist"];
 export const ONE_PAN = ["midsummer", "blue_guava", "final_free"];
 const COLORS = ["#ff9aca", "#86dcd0", "#f4c684", "#aabfff"];
@@ -99,7 +98,7 @@ const shops = [
         treat: "パイナップルだ！ ……読書のふり ばれました？", hit: "果物の香りだ 本を閉じて 吸っていました",
         win: "これはこれで 新しい一ページ", lose: "あれが出てくるのは 次の巻なのかな" },
       { person: guests["friends-a"][1], alias: "炭しか見ない", flavor: "rose", comment: "赤くなった炭って、花束に見えるよな",
-        weights: WEIGHTS.tech, offset: .25, feel: "重い", taste: { deep: "大好き", fresh: "好き", fruit: "苦手" },
+        weights: WEIGHTS.tech, offset: .25, feel: "重い", taste: { deep: "大好き", fruit: "苦手" },
         treat: "ローズか 炭の花束に よく似合う",
         win: "いい炭だった ……味？ うまいよ", lose: "炭は 総督のほうが落ち着いてた",
         spoiled: "果物の香りで もう焼くことしか考えられなかった" },
@@ -113,7 +112,7 @@ const shops = [
         treat: "レモン 大好き！ ……今 私のために選んだ？", hit: "さっぱりしてて 好き！ ……今 目が合った？",
         win: "いつもの味じゃないのに 目が離せない", lose: "ごめん 今 みんとちゃんと目が合っちゃった" },
       { person: guests.elder[0], alias: "帽子が迷子", flavor: "double_apple", comment: "白雪姫がかじったやつを、毎日二個。元気のもとだよ",
-        weights: WEIGHTS.tech, offset: 0, feel: "普通", taste: { deep: "大好き" },
+        weights: WEIGHTS.tech, offset: 0, feel: "普通", taste: { deep: "大好き", sweet: "好き" },
         treat: "ダブルアップルか 帽子より先に いいものが見つかったねえ", hit: "落ち着くねえ 帽子は 明日探そう",
         win: "落ち着きはしない だが 腕がいい", lose: "今日の二個目が まだなんだがね" },
       { person: guests["students-b"][0], alias: "延長四回目", flavor: "lemon", comment: "唐揚げに、勝手にしぼる派です。……ごめんなさい",
