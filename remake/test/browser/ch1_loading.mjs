@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import {suite, storageSnapshot as rawStorageSnapshot} from './support.mjs';
+import {sourceStageSuite, storageSnapshot as rawStorageSnapshot} from './support.mjs';
 // #1950: 既読SKIPのため、読んだ台詞の記録（suien_remake_seen_dialogue_lines）は意図して保存される。
 // ここで守るのはセーブ等それ以外の保存が読み込み待ちで変わらないこと。
 const SEEN_LINES_KEY='suien_remake_seen_dialogue_lines';
@@ -31,7 +31,7 @@ async function remember(page,label) {
   measurements.push({label,...row});return row;
 }
 
-try { await suite('ch1-loading',async check=>{
+try { await sourceStageSuite('ch1-loading',async check=>{
   for(const [device,options] of [['touch',{viewport:{width:844,height:390},isMobile:true,hasTouch:true}]]) {
     await check(`${device}-warm-scene`,async page=>{
       await prepare(page);

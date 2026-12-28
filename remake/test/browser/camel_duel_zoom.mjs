@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { suite, baseURL } from "./support.mjs";
+import { sourceStageSuite, baseURL } from "./support.mjs";
 
 const voice = '[data-test="camel-voice"]';
 const whip = '[data-test="camel-signal"]';
@@ -98,7 +98,7 @@ async function assertTouchLayout(page) {
   }
 }
 
-await suite("camel-duel-zoom", async check => {
+await sourceStageSuite("camel-duel-zoom", async check => {
   await check("desktop-zoom-follows-the-leading-pair", async page => {
     await observeRenderedScale(page);
     await launch(page);

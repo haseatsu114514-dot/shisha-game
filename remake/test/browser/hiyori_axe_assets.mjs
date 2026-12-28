@@ -1,10 +1,11 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 const faces = ["normal", "sad", "smile", "student_smile", "surprise", "tears", "axe_normal", "axe_laugh", "axe_shout", "axe_throw", "office_mukii", "serious", "love_blush"];
 const shots = process.env.COMPARISON_DIR;
 if (shots) await fs.mkdir(shots, { recursive: true });
-await suite("hiyori-axe-assets", async check => {
+await sourceStageSuite("hiyori-axe-assets", async check => {
   for (const [label, viewport] of [["desktop", { width: 1280, height: 720 }], ["touch", { width: 844, height: 390 }]]) {
     await check(label, async page => {
       page.setDefaultTimeout(30000);
@@ -38,7 +39,7 @@ await suite("hiyori-axe-assets", async check => {
         assert(await portrait.evaluate(i => i.complete && i.naturalWidth === 896 && i.naturalHeight === 1200));
         assert(await page.locator('#bg .bg-img.show').evaluate(n => getComputedStyle(n).backgroundImage.includes("bg_axe_lounge_night.webp")));
         await assertFits(page, ".vn-box, .vn-text, .vn-controls");
-        if (shots) await page.screenshot({ path: `${shots}/${label}-${face}.png` });
+        if (shots) await savePortrait(page, { path: `${shots}/${label}-${face}.png` });
         await page.keyboard.press("Enter");
         await page.waitForFunction(() => document.querySelector('.vn-text')?.textContent === "また一緒に来ようね。");
         await page.locator('#vn.active .vn-next.show').waitFor();
@@ -71,7 +72,7 @@ await suite("hiyori-axe-assets", async check => {
         }), "Actual browser image alpha must be transparent");
       }
       await assertFits(page, "#props-review img");
-      if (shots) await page.screenshot({ path: `${shots}/${label}-props.png` });
+      if (shots) await savePortrait(page, { path: `${shots}/${label}-props.png` });
     }, { viewport, hasTouch: label === "touch", reducedMotion: "reduce" });
   }
 });

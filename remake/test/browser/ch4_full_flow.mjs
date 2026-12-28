@@ -2,9 +2,10 @@
 // 第3章クリア済みセーブから、aftermath完了カード→「第4章へ進む」→プロローグ→自由行動（スーク・FESTA・路地裏）→
 // 前夜→大会→勝ち側の本線→完了カードまでを、1本のセーブで実UI・実saveだけで通す。
 // 自由行動の途中で実セーブ→リロード→再開し、進行が壊れないことも確認する。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { suite, baseURL, pickMapPin } from "./support.mjs";
+import { sourceStageSuite, baseURL, pickMapPin } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 // 調整前の問い（3回）を送る。最終評価だけの試合（FVO03）は途中順位の板を出さないので、板が出たら失敗にする。
@@ -167,7 +168,7 @@ const holdReading = page => page.evaluate(() => {
   window.__beachVN.vnTest.turbo = false;
 });
 
-await suite("ch4-full-flow", async check => {
+await sourceStageSuite("ch4-full-flow", async check => {
   for (const [label, withSwim, cancel] of [
     ["beach-regular-portraits", false, false],
     ["beach-swim-portraits", true, false],
@@ -264,7 +265,7 @@ await suite("ch4-full-flow", async check => {
       const minto = page.locator(dt("ch4-companion-minto"));
       const none = page.locator(dt("ch4-companion-none"));
       const artifacts = path.resolve(process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser");
-      await page.screenshot({ path: path.join(artifacts, `${label}-landscape.png`) });
+      await savePortrait(page, { path: path.join(artifacts, `${label}-landscape.png`) });
       if (partnered) {
         assert.equal(await mashiro.innerText(), "ましろ");
         assert.equal(await minto.innerText(), known ? "栞" : "みんと");
@@ -634,7 +635,7 @@ await suite("ch4-full-flow", async check => {
     assert.deepEqual(await points(), expected.after);
     assert.equal(await page.evaluate(() => window.boardClosed), false, "Skipping the ceremony does not close the board");
     await next.and(page.locator(":enabled")).waitFor();
-    await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/ch4-standings-board.png` });
+    await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/ch4-standings-board.png` });
     await next.click();
     await page.waitForFunction(() => window.boardClosed === true);
   });

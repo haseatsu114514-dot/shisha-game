@@ -2,7 +2,7 @@
 // 1 溜めの一拍（beat）／29 BGMの息継ぎ（duck）／3 文中ポーズ（[pause]）／7 心の声の書体と色（「（」始まり）／8 震え文字（[shiver]）。
 // どれも印のある行だけで動き、SKIP・瞬間表示では省き、揺れは「揺れ・閃光を減らす」・端末の「動きを減らす」で止まる。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const END = { type: "choice", choices: [{ text: "終える" }] };
 
@@ -63,7 +63,7 @@ async function end(page) {
   await page.waitForFunction(() => convfx.result);
 }
 
-await suite("conversation-effects-2828", async check => {
+await sourceStageSuite("conversation-effects-2828", async check => {
   await check("beat-holds-before-typing", async page => {
     await start(page, [{ text: "前の行。" }, { text: "……悪くない", beat: 800 }, { text: "次の行。", beat: 800 }, END]);
     await record(page);

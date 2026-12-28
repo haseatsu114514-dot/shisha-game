@@ -21,12 +21,15 @@ for (const result of report.results) {
   assert(result.fontReady);
   assert(result.viewportFits, JSON.stringify(result));
   assert.deepEqual(result.screenshotSize, result.viewport);
-  assert(Math.abs(result.stage.width - 1280 * result.scale) < 0.01);
-  assert(Math.abs(result.stage.height - 720 * result.scale) < 0.01);
-  if (result.mode === "mobile") { assert.equal(result.width,998); assert.equal(result.scale,390/720); }
+  const small = ["mobile", "narrow"].includes(result.mode);
+  assert.deepEqual(result.viewport, small ? { width: 320, height: 568 } : { width: 390, height: 844 });
+  assert.equal(result.stage.width, result.viewport.width);
+  assert.equal(result.stage.height, result.viewport.height);
+  assert.equal(result.layoutWidth, result.mode === "narrow" ? 520 : 548);
+  assert.equal(result.width, small ? 272 : 328);
   assert(result.pages.every(p=>p.fits), JSON.stringify(result));
   if (result.key.includes(":age-check:") && ["normal","mobile"].includes(result.mode)) {
-    assert.deepEqual(result.pages.map(p=>p.text), ["それと、すみません。研修中の身なので、\n念のため年齢確認をさせてください"]);
+    assert.deepEqual(result.pages.map(p=>p.text), ["それと、すみません。", "研修中の身なので、\n念のため年齢確認をさせてください"]);
     assert.deepEqual(result.diagnostics,[]);
   }
   if (result.mode === "inner" || result.key.includes(":inner:")) assert(result.pages.every(p=>!p.text.includes("\n")));

@@ -1,5 +1,6 @@
 // 配置図の選択・実ゲームへの接続・炭の即時/最終表示をPCとスマートフォンで確認。
 // CHROME_EXECUTABLE_PATH=... node remake/test/craft_templates_timing.mjs
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -13,7 +14,7 @@ const shots = process.env.SHOTS;
 if (shots) fs.mkdirSync(shots, { recursive: true });
 const errors = [];
 const capture = async (page, name) => {
-  if (shots) await page.screenshot({ path: `${shots}/${name}.png` });
+  if (shots) await savePortrait(page, { path: `${shots}/${name}.png` });
 };
 async function open(viewport, mobile = false) {
   const context = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile });

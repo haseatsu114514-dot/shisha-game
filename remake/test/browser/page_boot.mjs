@@ -3,7 +3,7 @@
 // js-<版>/ から読む（古いモジュールが混ざらない）。遊んでいる途中に新しい版が出たら、勝手に読み直さずタブへ戻った時に知らせる。
 // 公開版のふりは、HTML の版の meta を書き換え、js-<版>/ を js/ から配り、build.json に最新の版を返して作る。
 import assert from "node:assert/strict";
-import { suite, baseURL } from "./support.mjs";
+import { sourceStageSuite, baseURL } from "./support.mjs";
 
 const PAGES = [
   { file: "desert-ride.html", module: "desert-ride-page.js", ready: '[data-test="desert-page-start"]' },
@@ -40,7 +40,7 @@ async function publish(page, { served, latest, built = "" }) {
 // 本編と同じ Service Worker は公開版で登録するが、検査では通信の差し替えを素通りさせないよう止める
 const noServiceWorker = { serviceWorkers: "block" };
 
-await suite("page-boot", async check => {
+await sourceStageSuite("page-boot", async check => {
   await check("a-stale-trial-page-reopens-at-the-latest-build-and-reads-its-modules-from-that-build", async page => {
     const requests = await publish(page, { served: "old1111", latest: { build: "new2222" } });
     for (const spec of PAGES) {

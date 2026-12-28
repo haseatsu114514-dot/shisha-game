@@ -1,4 +1,5 @@
 // Real HUD/map, isolated saves. BASELINE=1 records the unchanged appearance.
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -77,18 +78,18 @@ try {
       states.push(geometry);
       if (count === 1 && !baseline && device === 'pc' && layout === 'normal') {
         const r = await page.locator('.hud-right').boundingBox();
-        await page.screenshot({ path: path.join(dir, 'after-pc-normal-one-hud.png'),
+        await savePortrait(page, { path: path.join(dir, 'after-pc-normal-one-hud.png'),
           clip: { x: r.x - 12, y: r.y - 12, width: r.width + 24, height: r.height + 24 } });
       }
       if ([9, 99, 100].includes(count) && !baseline && device === 'pc' && layout === 'normal') {
         const r = await page.locator('.hud-right').boundingBox();
-        await page.screenshot({ path: path.join(dir, `after-pc-normal-count-${count}-hud.png`),
+        await savePortrait(page, { path: path.join(dir, `after-pc-normal-count-${count}-hud.png`),
           clip: { x: r.x - 12, y: r.y - 12, width: r.width + 24, height: r.height + 24 } });
       }
       if (count === 10) {
-        await page.screenshot({ path: path.join(dir, `${phase}-${device}-${layout}.jpg`), type: 'jpeg', quality: 82 });
+        await savePortrait(page, { path: path.join(dir, `${phase}-${device}-${layout}.jpg`), type: 'jpeg', quality: 82 });
         const r = await page.locator('.hud-right').boundingBox();
-        await page.screenshot({ path: path.join(dir, `${phase}-${device}-${layout}-hud.png`),
+        await savePortrait(page, { path: path.join(dir, `${phase}-${device}-${layout}-hud.png`),
           clip: { x: Math.max(0, r.x - 12), y: Math.max(0, r.y - 12), width: r.width + 24, height: r.height + 24 } });
       }
     }

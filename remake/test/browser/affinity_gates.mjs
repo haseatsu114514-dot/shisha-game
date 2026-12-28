@@ -1,6 +1,6 @@
 // #327 gates and #381 friend STATUS: production events, old saves and existing lovers.
 import assert from "node:assert/strict";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 
 async function setup(page) {
   page.setDefaultTimeout(30000);
@@ -38,7 +38,7 @@ async function setup(page) {
   });
 }
 
-await suite("affinity-gates", async check => {
+await sourceStageSuite("affinity-gates", async check => {
   const run = check;
   check = (...args) => !process.env.TEST_CASES || args[0].includes(process.env.TEST_CASES) ? run(...args) : Promise.resolve();
   for (const [label, options] of [["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {

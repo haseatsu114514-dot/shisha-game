@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { suite, assertFits } from './support.mjs';
+import { sourceStageSuite, assertFits } from './support.mjs';
 const t = id => `[data-test="${id}"]`;
 async function setup(page, values = {}) {
   await page.evaluate(async values => {
@@ -25,7 +25,7 @@ async function readTo(page, selector) {
   }
   throw Error(`Shop dialogue did not finish before ${selector}`);
 }
-await suite('rio-shop-entry',async check=>{
+await sourceStageSuite('rio-shop-entry',async check=>{
  for(const touch of [false,true])await check(touch?'first-touch':'first-pc',async page=>{
   await setup(page);const before=await resources(page);
   await page.evaluate(()=>RS.open({errand:'lemon',expense:true,expenseFlag:'_errand_lemon_expensed'}));

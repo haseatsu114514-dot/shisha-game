@@ -5,7 +5,7 @@
 //    「前の背景を残さず、共通の暗色（.bg-img.common）に戻す」へ置き換えた。通信が戻れば同じ指定で読み直せる。
 // node remake/test/browser/visual_continuity_3203.mjs（プレビューサーバーが必要）
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const FLOOR_PHOTOS = /\/img\/backgrounds\/(?:(?:dot|photo|photo2)\/)?bg_(?:shop|fookah_showroom)\.webp(?:[?#]|$)/;
 const SHOWROOM_PHOTO = /\/img\/backgrounds\/(?:(?:dot|photo|photo2)\/)?bg_fookah_showroom\.webp(?:[?#]|$)/; // 入口にだけ出る2Fの写真
@@ -71,7 +71,7 @@ const shownBg = page => page.evaluate(() => {
     mask: top ? top.style.maskImage || top.style.webkitMaskImage || "" : "" };
 });
 
-await suite("visual-continuity-3203", async check => {
+await sourceStageSuite("visual-continuity-3203", async check => {
   // 縮小時のHUDの鏡写しはDOMが重複するのではなく描画で起きる。
   // 左上だけを緑にして、暗幕の前・表示中・閉じた後に同じ四隅の画素を読む。
   await check("landscape-modal-keeps-one-backdrop", async page => {

@@ -1,6 +1,7 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 
 const baseline = JSON.parse(fs.readFileSync(new URL("../../../docs/qa/issue452-regular/baseline-scenes.json", import.meta.url)));
 const REG = "ch1_salaryman_regular", LATER = "ch1_salaryman_change";
@@ -73,7 +74,7 @@ async function finish(page, { touch, answer = 0, shot = null } = {}) {
     if (shot && await page.evaluate(texts => texts.includes(T.lines().at(-1)), [...RESPONSES, NEUTRAL])) {
       await assertFits(page, ".vn-box, .vn-text");
       assert(await page.locator('img[data-speaker="salaryman"]').evaluate(im => im.complete && im.naturalWidth > 0));
-      await page.screenshot({ path: `${artifact}/${shot}.jpg`, type: "jpeg", quality: 80 }); shot = null;
+      await savePortrait(page, { path: `${artifact}/${shot}.jpg`, type: "jpeg", quality: 80 }); shot = null;
     }
     await input(page.locator(".vn-box"), touch); clicks++;
     await page.waitForFunction(before => window.finished || T.vn.backlog().length > before.n
@@ -94,7 +95,7 @@ async function advanceUntil(page, target, touch) {
   throw Error(`Did not reach ${target}`);
 }
 
-await suite("regular-service-response", async check => {
+await sourceStageSuite("regular-service-response", async check => {
   await check("both-answers-read-unread-legacy-and-full-state", async page => {
     await prepare(page);
     const rows = await page.evaluate(async ({ baseline, REG, LATER, KEYS, BG }) => {

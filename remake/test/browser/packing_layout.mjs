@@ -1,5 +1,6 @@
 // Isolated newState fixture, then real LOAD/map/home/grams/packing UI; not NEW GAME coverage.
 // 旧 ds_packing.mjs。DS風の廃止（横画面一本化・2026-11-10）で DS の端末を外し、PC・スマホ横・縦持ち（回転ガード）の詰め方の配置を検査する。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -127,7 +128,7 @@ try {
     });
     const snap = async label => {
       const g = await geometry(p); result.snapshots.push({label, geometry:g});
-      await p.screenshot({path:path.join(dir, `${device.name}-${label}.png`)});
+      await savePortrait(p, {path:path.join(dir, `${device.name}-${label}.png`)});
       write(`${device.name}-${label}.json`, g); return g;
     };
     try {
@@ -202,7 +203,7 @@ try {
       assert.deepEqual(errors,[]); result.status="passed";
     } catch (e) {
       result.error=e.stack; console.error(`FAIL ${device.name}: ${e.stack}`);
-      await p.screenshot({path:path.join(dir,`${device.name}-failed.png`)}).catch(()=>{});
+      await savePortrait(p, {path:path.join(dir,`${device.name}-failed.png`)}).catch(()=>{});
     } finally {
       result.inputs=await p.evaluate(()=>window.__packingInputs).catch(()=>[]);
       await Promise.all(pending);

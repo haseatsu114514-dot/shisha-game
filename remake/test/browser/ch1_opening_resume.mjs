@@ -1,6 +1,6 @@
 // 冒頭の実セーブを途中で読み直し、選んだ練習と必須の接客を完了してから日常へ進む。
 import assert from "node:assert/strict";
-import { baseURL, suite } from "./support.mjs";
+import { baseURL, sourceStageSuite } from "./support.mjs";
 import { onlyPart } from "./part.mjs";
 
 async function setup(page, { load = false, choice = "skip", auto = "good", autoCare = false, pauseAt = null, pauseText = null } = {}) {
@@ -65,7 +65,7 @@ function resources(state) {
     stats: state.stats, statXp: state.statXp, flavorStock: state.flavorStock, owned: state.owned };
 }
 
-await suite("ch1-opening-resume", async check => {
+await sourceStageSuite("ch1-opening-resume", async check => {
   check = onlyPart(check);
   const run = check;
   check = (...args) => !process.env.TEST_CASES || args[0].includes(process.env.TEST_CASES) ? run(...args) : Promise.resolve();

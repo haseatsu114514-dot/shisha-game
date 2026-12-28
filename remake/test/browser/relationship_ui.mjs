@@ -1,6 +1,6 @@
 // 関係の選択を実際に押し、回答・次の導線・保存データの不変性をPC／タッチで確かめる。
 import assert from "node:assert/strict";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 
 async function setup(page) {
   await page.evaluate(async () => {
@@ -75,7 +75,7 @@ const reactions = {
   minto: [/私も お店の外だと ちょっと緊張しちゃう/, /お店の話を 気楽にできる人/],
 };
 
-await suite("relationship-ui", async check => {
+await sourceStageSuite("relationship-ui", async check => {
   for (const [device, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     const press = async (page, selector) => device === "touch" ? page.locator(selector).tap() : page.locator(selector).click();
     // SKIP は場面をまたいで入ったまま（#3558 項目7・#4228）。入っていない時だけ押して入れる（押すと切れるので）。

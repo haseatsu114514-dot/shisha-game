@@ -1,12 +1,17 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { suite, baseURL, assertFits, storageSnapshot } from "./support.mjs";
+import { suite, artifacts, storageSnapshot } from "./support.mjs";
+import { savePortrait } from "./portrait.mjs";
 
-const evidence = process.env.COMPARISON_DIR || fileURLToPath(new URL("../../../docs/qa/ch2-main/", import.meta.url));
+const evidence = process.env.COMPARISON_DIR || path.join(artifacts, "ch2-main");
 fs.mkdirSync(evidence, { recursive: true });
 const test = name => `[data-test="ch2-main-${name}"]`;
+const cityMap = '.vt-map[data-region="widehanga"]';
+const pin = id => `${cityMap} .vt-pin[data-spot="${id}"]`;
+const action = '[data-test="vt-a"]';
+const home = '[data-test="vt-ch2-morning-home"]';
+const spots = { ageha: 'ch2_ageha', kumicho: 'ch2_kumicho', kuraudo: 'ch2_rei', c_station: 'ch2_tournament_hall' };
 const preservedKeys = ["money", "stamina", "stats", "statXp", "owned", "equip", "flavors", "flavorStock", "affinity", "affinityCarry", "story", "visits", "visitedDay", "lovers", "loveLevel", "lovePts", "loveCarry", "loverSince", "lastDate", "loverEventsSeen", "relationshipMemories", "romance", "romanceChoices", "finales", "friendHangouts", "contacts", "inbox", "pendingInvite", "recipes", "keepsakes", "best", "reel", "kuji", "goods", "trpg", "usedBaito", "baitoRecent"];
 
 async function setup(page, { knownDoctor = true, knownRei = false, legacy = false, knownTrpg = true } = {}) {
@@ -23,9 +28,11 @@ async function setup(page, { knownDoctor = true, knownRei = false, legacy = fals
     value.flags._ch1_preview_seen = true;
     value.flags._minto_name_known = true;
     value.flags._minto_identity_known = true;
-    // 第1章クリア済み。朝の通常地図へ進んでも初回LIME案内を再開しない。
+    // 第1章クリア済み。LIME・地図・アワードの初回案内も終了している。
     value.flags._lime_tut = 1;
     value.flags._lime_opened = true;
+    value.flags._vertical_map_tutorial_done = true;
+    value.flags._award_tutorial = 4;
     value.met = { hajime: true, sumi: true, minto: true, tsumugi: true, dr_charcoal: knownDoctor, kuraudo: knownRei };
     value.flags._intro_dr_charcoal = knownDoctor;
     value.flags._intro_kuraudo = knownRei;
@@ -94,9 +101,8 @@ async function preserved(page, before, { loaded = false, firstMeetings = [] } = 
 }
 
 async function begin(page) {
-  await page.locator('[data-test="end-chapter2"]').waitFor();
-  await page.locator('[data-test="end-chapter2"]').click();
-  await page.locator(test('map')).waitFor({ timeout: 20000 });
+  await page.locator('[data-test="end-chapter2"]').tap();
+  await page.locator(cityMap).waitFor({ timeout: 20000 });
 }
 async function watchMusic(page) {
   await page.evaluate(async () => {
@@ -116,40 +122,79 @@ async function watchMusic(page) {
   });
 }
 const musicOf = page => page.evaluate(async () => (await import('./js/core/audio.js')).currentBgm());
-async function visit(page, id, inside = false, touch = false) {
-  const pin = page.locator(test(`pin-${id}`));
-  if (touch) await pin.tap(); else await pin.click();
-  if (touch) await page.locator(test("go")).tap(); else await page.locator(test("go")).click();
-  if (id === 'c_station') {
-    await page.locator('[data-test="rule-sheet"]').waitFor();
-    assert.match(await page.locator('[data-test="rule-sheet"]').innerText(), /ストロベリー/);
-    if (touch) await page.locator('[data-test="rule-sheet-close"]').tap(); else await page.locator('[data-test="rule-sheet-close"]').click();
-    await page.locator(test('map')).waitFor();
-    return;
-  }
-  // 配達（J05: そのまま店内→地図）は再描画された地図でピンが訪問済みになる。通常訪問は店頭カードが出る。
-  // turbo で一気に進んでも取りこぼさないよう、開始時と区別できる安定状態を待つ。
-  await page.waitForFunction(sel => {
-    if (document.querySelector('[data-test="ch2-main-stop"]')) return true;
-    const pin = document.querySelector(sel);
-    return !!pin && pin.getAttribute('data-read') === 'true';
-  }, test(`pin-${id}`));
-  if (await page.locator(test('stop')).count()) {
-    await assertFits(page, `${test('inside')}, ${test('back-map')}`);
-    const next = page.locator(test(inside ? 'inside' : 'back-map'));
-    if (touch) await next.tap(); else await next.click();
-    await page.locator(test('map')).waitFor();
+// 全体表示の看板をタップしてから決定。選択中の看板は押し直すとそのまま入店する。
+async function selectSpot(page, id) {
+  const target = page.locator(pin(id));
+  await target.locator('.vt-pin-hit').waitFor();
+  if (await target.getAttribute('aria-current') !== 'true') {
+    await page.locator('[data-test="vt-chip-wide"]').tap();
+    await page.locator(`${cityMap}.overview`).waitFor();
+    await target.locator('.vt-pin-hit').tap();
+    await page.locator(`${pin(id)}[aria-current="true"] .vt-pin-hit`).waitFor();
   }
 }
+
+async function go(page, id) {
+  await selectSpot(page, id);
+  await page.locator(action).tap();
+}
+
+const visitsOf = page => page.evaluate(async () => {
+  const { cityVisits } = await import('./js/chapters/ch2-progress.js');
+  return [...cityVisits(__remake.state)];
+});
+
+async function statusOf(page, id) {
+  return page.evaluate(async spot => {
+    const { mapDestinations } = await import('./js/core/portrait-mode.js');
+    return mapDestinations(document.querySelector('#screen > .map:not(.done)')).get(spot).status;
+  }, spots[id]);
+}
+
+async function visit(page, id) {
+  await go(page, spots[id]);
+  if (id === 'c_station') {
+    const close = page.locator('[data-test="sheet-rule-sheet-close"]');
+    await close.waitFor();
+    assert.match(await page.locator('[data-test="vt-sheet-pane"]').innerText(), /ストロベリー/);
+    await close.tap();
+  } else {
+    // 挨拶、受け渡し、店内の会話が順に確定する。あげはの記念撮影の後で地図へ戻る。
+    await page.waitForFunction(id => __remake.state.flags._ch2_deliveries.done[id], id);
+    await page.waitForFunction(id => __remake.state.flags[`_ch2_city_inside_${id}`], id);
+  }
+  await page.locator(cityMap).waitFor();
+  assert.equal(await statusOf(page, id), id === 'c_station' ? '今は用がない' : 'お届け済み');
+}
+
+// 駅からの帰路、tonariでの配達報告、帰宅・就寝を経て翌朝の行き先が出る。
+// 途中のオートセーブと翌朝の操作を個別に確認し、どこで止まったかを区別する。
+async function returnAfterDeliveries(page) {
+  await go(page, 'station');
+  await page.waitForFunction(() => {
+    const saved = JSON.parse(localStorage.getItem('suien_remake_save'));
+    return saved?.flags._ch2_deliveries?.reported && saved.flags._ch2_day1.stage === 'complete';
+  });
+  await page.locator(home).waitFor();
+}
+
+async function checkStation(page, guidance) {
+  await selectSpot(page, 'station');
+  const button = page.locator(action);
+  assert.equal(await button.isDisabled(), !!guidance);
+  assert.equal(await button.getAttribute('aria-label'), guidance || '駅へ戻る');
+  assert.doesNotMatch(await page.locator('.vt-dest').innerText(), /null|undefined/);
+  if (guidance) assert.equal(await page.locator('.vt-guide').filter({ hasText: guidance }).count(), 0, 'Station guidance appears once');
+}
+
 async function reloadSaved(page) {
   await page.reload();
-  await page.locator('[data-test="title-continue"]').click();
-
+  await page.locator('.vt-tt-ready [data-test="vt-title-continue"]:enabled').tap({ timeout: 30000 });
 }
 async function screenshot(page, name) {
   await page.waitForFunction(() => !document.querySelector('#vn.active') && Number(getComputedStyle(document.getElementById('vn')).opacity) < .02);
   if (name === 'chapter1-clear.png') await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('.end-title')).opacity) > .99);
-  await page.screenshot({ path: path.join(evidence, name) });
+  await savePortrait(page, { path: path.join(evidence, name) });
 }
 
 await suite('ch2-main', async check => {
@@ -167,7 +212,7 @@ await suite('ch2-main', async check => {
       acceptChapterTwoDeliveries(value);
       await resumeChapterTwo();
     });
-    const map = page.locator('.vt-map[data-region="widehanga"]');
+    const map = page.locator(cityMap);
     await map.waitFor();
     await page.waitForFunction(() => {
       const image = document.querySelector('.vt-map[data-region="widehanga"] .vt-map-img');
@@ -186,9 +231,6 @@ await suite('ch2-main', async check => {
       const preview = document.querySelector('.vt-dest-photo');
       return preview?.src.endsWith('bg_ch2_ageha_entry.webp') && preview.naturalWidth > 0;
     });
-  }, {
-    pageEntry: `${baseURL}${baseURL.includes('?') ? '&' : '?'}look=vertical`,
-    viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
   });
   await check('specified-dialogue-music-restores-the-scene-track', async page => {
     await page.mouse.click(1, 1); // 実操作で既存AudioContextを解放する。
@@ -210,7 +252,7 @@ await suite('ch2-main', async check => {
   await check('chapter-clear-to-city-preserves-progress', async page => {
     const before = await setup(page);
     await watchMusic(page);
-    await assertFits(page, '[data-test="end-chapter2"], [data-test="end-title"]');
+    for (const testId of ['end-chapter2', 'end-title']) await page.locator(`[data-test="${testId}"]`).tap({ trial: true });
     await screenshot(page, 'chapter1-clear.png');
     await begin(page);
     assert.equal(await musicOf(page), 'bgm_yuzugaya', 'Chapter 2 city must replace tournament aftermath music');
@@ -223,29 +265,15 @@ await suite('ch2-main', async check => {
     const value = await page.evaluate(() => window.__remake.state);
     assert.equal(value.chapter, 2); assert.equal(value.day, 15); assert.equal(value.phase, 'daily');
     assert.equal(value.flags._ch1_cleared, true);
-    assert.match(await page.locator('.dc-day').textContent(), /^1\/14$/);
-    assert.doesNotMatch(await page.locator('.dc-meta').textContent(), /あと\d+日/, '大会までの残り日数は左上カードに出さない（#3033）');
-    await page.locator(test('station')).click();
-    assert.equal(await page.locator(test('go')).count(), 0, 'Return remains unavailable before deliveries and venue');
-    assert.match(await page.locator('.map-info .mi-desc').innerText(), /県大会ホールの入口と搬入場所も確認しよう/);
-    assert.doesNotMatch(await page.locator('.ch2-route-note').innerText(), /県大会ホールの入口と搬入場所も確認しよう/);
-    assert.equal(await page.locator('.map-info .mi-no').count(), 0, 'Station guidance appears once');
-    assert.doesNotMatch(await page.locator('.map-info').innerText(), /null|undefined/);
-    await assertFits(page, '.spot-pin .sub-label, .ch2-route-note, .map-info, '+test('menu')+', '+test('lime'));
-    const overlap = await page.evaluate(() => {
-      const panel = document.querySelector('.ch2-route-note').getBoundingClientRect();
-      return [...document.querySelectorAll('.spot-pin')].map(node => {
-        const r = node.getBoundingClientRect();
-        return { name: node.textContent, area: Math.max(0, Math.min(r.right, panel.right) - Math.max(r.left, panel.left)) * Math.max(0, Math.min(r.bottom, panel.bottom) - Math.max(r.top, panel.top)) };
-      });
-    });
-    for (const result of overlap) assert(result.area < 1, `Summary covers a destination: ${JSON.stringify(result)}`);
+    assert.equal(await page.locator('.vt-where small').textContent(), 'DAY 1');
+    assert.doesNotMatch(await page.locator('.vt-hud').textContent(), /あと\d+日/, '大会までの残り日数は左上カードに出さない（#3033）');
+    await checkStation(page, '配達あと3件・会場未確認');
+    await page.locator('[data-test="vt-chip-menu"]').tap({ trial: true });
     await screenshot(page, 'city-day1.png');
     // 第1章以降と同じLIMEボタン。初日の地図で開いて閉じても、地図と進行はそのまま。
-    await page.locator(test('lime')).click();
-    await page.locator('[data-test="phone-close"]').click();
-    await page.locator('.phone-overlay').waitFor({ state: 'detached' });
-    await page.locator(test('map')).waitFor();
+    await page.locator('[data-test="vt-chip-lime"]').tap();
+    await page.locator('.vt-sheet-host .s-lime-reply.s-ghost').tap();
+    await page.locator(cityMap).waitFor();
     assert.equal(await page.evaluate(() => window.__remake.state.flags._lime_opened), true);
     await preserved(page, before);
   });
@@ -255,8 +283,8 @@ await suite('ch2-main', async check => {
     await watchMusic(page);
     await begin(page);
     assert.equal(await musicOf(page), 'bgm_yuzugaya');
-    for (const id of ['ch2_aquarium', 'ch2_sento', 'trpg_bar']) assert.equal(await page.locator(test(`pin-${id}`)).count(), 0, 'A meeting is not a spot introduction');
-    for (const id of ['ageha', 'kuraudo', 'c_station', 'kumicho']) await visit(page, id, id !== 'c_station', true);
+    for (const id of ['ch2_aquarium', 'ch2_sento', 'trpg_bar']) assert.equal(await page.locator(pin(id)).count(), 0, 'A meeting is not a spot introduction');
+    for (const id of ['ageha', 'kuraudo', 'c_station', 'kumicho']) await visit(page, id);
     const scenes = await page.evaluate(() => window.__ch2SceneMusic);
     for (const [id, asset] of Object.entries({ ageha: 'ageha', kuraudo: 'rei', kumicho: 'kumicho' })) {
       const bg = `bg_ch2_${asset}_entry.png`;
@@ -267,15 +295,12 @@ await suite('ch2-main', async check => {
       assert.equal(scenes.find(row => row.id === `ch2_city_${id}_inside`)?.key, 'bgm_yuzugaya');
     }
     // VOL13: 街の遊び場の紹介は初日に続けて読まず、DAY2以降にその店へ初めて通った時に読む（ch2_daily で確認）
-    for (const id of ['ch2_aquarium', 'ch2_sento', 'trpg_bar']) assert.equal(await page.locator(test(`pin-${id}`)).count(), 0, 'Deliveries do not read the city introductions');
+    for (const id of ['ch2_aquarium', 'ch2_sento', 'trpg_bar']) assert.equal(await page.locator(pin(id)).count(), 0, 'Deliveries do not read the city introductions');
     const intros = await page.evaluate(() => window.__ch2SceneMusic.map(row => row.id));
     for (const id of ['remake_ch2_kuraudo_trpg', 'remake_ch2_ageha_aquarium', 'remake_ch2_kumicho_sento']) assert(!intros.includes(id), `${id} waits for the first own visit`);
     await screenshot(page, 'city-after-deliveries.png');
-    await page.locator(test('station')).tap();
-    assert.match(await page.locator('.map-info .mi-desc').innerText(), /三軒への配達と会場の確認を終えた/);
-    assert.doesNotMatch(await page.locator('.ch2-route-note').innerText(), /三軒への配達と会場の確認を終えた/);
-    await page.locator(test('go')).tap();
-    await page.locator('[data-test="ch2-morning-home"]').waitFor();
+    await checkStation(page);
+    await returnAfterDeliveries(page);
     assert.equal(await musicOf(page), 'bgm_yuzugaya');
     const value = await page.evaluate(() => window.__remake.state);
     assert.equal(value.chapter, 2); assert.equal(value.day, 16); assert.equal(value.slot, 0);
@@ -288,18 +313,19 @@ await suite('ch2-main', async check => {
     await screenshot(page, 'touch-first-day-complete.png');
     await preserved(page, before, { firstMeetings: ['ageha', 'kuraudo', 'kumicho'] });
     await reloadSaved(page);
-    await page.locator('[data-test="ch2-morning-home"]').waitFor();
+    await page.locator(home).waitFor();
     assert.equal(await musicOf(page), 'bgm_yuzugaya', 'LOAD after sleep restores morning music');
     assert.equal(await page.evaluate(() => window.__remake.state.day), 16, 'Loading completion advanced the date again');
     await preserved(page, before, { firstMeetings: ['ageha', 'kuraudo', 'kumicho'] });
-  }, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+  });
 
   await check('autosave-resumes-partial-city-without-replaying-opening', async page => {
-    const before = await setup(page); await begin(page); await visit(page, 'kuraudo', true);
-    await reloadSaved(page); await page.locator(test('map')).waitFor();
+    const before = await setup(page); await begin(page); await visit(page, 'kuraudo');
+    await reloadSaved(page); await page.locator(cityMap).waitFor();
     assert.equal(await musicOf(page), 'bgm_yuzugaya', 'LOAD in the city must replace title music');
-    assert.equal(await page.locator(test('pin-kuraudo')).getAttribute('data-read'), 'true');
-    assert.equal(await page.locator(test('pin-ageha')).getAttribute('data-read'), 'false');
+    assert.equal(await statusOf(page, 'kuraudo'), 'お届け済み');
+    assert.equal(await statusOf(page, 'ageha'), '配達先');
+    assert.deepEqual(await visitsOf(page), ['kuraudo']);
     assert.equal(await page.locator('#vn.active').count(), 0);
     assert.equal(await page.evaluate(() => window.__remake.state.day), 15);
     assert.equal(await page.evaluate(() => window.__remake.state.flags._ch2_city_inside_kuraudo), true);
@@ -310,20 +336,20 @@ await suite('ch2-main', async check => {
     const before = await setup(page); await begin(page); await visit(page, 'kumicho');
     const citySave = await page.evaluate(() => localStorage.getItem("suien_remake_save"));
     await visit(page, 'c_station');
-    await page.locator(test('station')).click();
-    assert.match(await page.locator('.map-info .mi-desc').innerText(), /残りの包みを届けてから スミさんへ報告しよう/);
-    assert.doesNotMatch(await page.locator('.ch2-route-note').innerText(), /残りの包みを届けてから スミさんへ報告しよう/);
-    assert.equal(await page.locator(test('go')).count(), 0);
-    await visit(page, 'ageha'); await visit(page, 'kuraudo'); await page.locator(test('station')).click(); await page.locator(test('go')).click(); await page.locator('[data-test="ch2-morning-home"]').waitFor();
-    await page.locator('[data-test="ch2-morning-home"]').click();
-    await page.locator('[data-destination-selection]:not(.done)').waitFor();
+    await checkStation(page, '配達あと2件');
+    await visit(page, 'ageha');
+    await visit(page, 'kuraudo');
+    await returnAfterDeliveries(page);
+    await page.locator(home).tap();
+    await page.locator('.vt-map[data-region="home"]').waitFor();
     // Restore the isolated snapshot to check that the city route still resumes.
     await page.evaluate(raw => localStorage.setItem("suien_remake_save", raw), citySave);
     await reloadSaved(page);
-    await page.locator(test('map')).waitFor();
+    await page.locator(cityMap).waitFor();
     assert.equal(await musicOf(page), 'bgm_yuzugaya', 'CONTINUE restores the city track');
-    assert.equal(await page.locator(test('pin-kumicho')).getAttribute('data-read'), 'true');
-    assert.equal(await page.locator(test('pin-c_station')).getAttribute('data-read'), 'false');
+    assert.equal(await statusOf(page, 'kumicho'), 'お届け済み');
+    assert.equal(await page.locator(pin(spots.c_station)).locator('.vt-pin-hit').getAttribute('aria-label'), '県大会ホール・会場未確認');
+    assert.deepEqual(await visitsOf(page), ['kumicho']);
     assert.equal(await page.evaluate(() => window.__remake.state.flags._ch2_day1.stage), 'map');
     const storage = await storageSnapshot(page);
     for (const key of ['suien_remake_slot2','suien_remake_slot3','suien_remake_config']) assert.equal(storage.local[key], before.storage.local[key]);
@@ -332,12 +358,14 @@ await suite('ch2-main', async check => {
   await check('failed-data-load-keeps-chapter-one-clear-and-retries', async page => {
     const before = await setup(page);
     await page.route('**/data/dialogue/ch2_city.json', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{ invalid' }));
-    await page.locator('[data-test="end-chapter2"]').click(); await page.locator(test('error')).waitFor();
+    await page.locator('[data-test="end-chapter2"]').tap();
+    await page.locator(test('error')).waitFor();
     assert.equal(await page.evaluate(() => window.__remake.state.chapter), 1);
     assert.equal(await page.evaluate(() => window.__remake.state.phase), 'cleared');
     assert.equal((await storageSnapshot(page)).local.suien_remake_save, before.storage.local.suien_remake_save);
-    await page.unroute('**/data/dialogue/ch2_city.json'); await page.locator(test('retry')).click();
-    await page.locator(test('map')).waitFor({ timeout: 20000 });
+    await page.unroute('**/data/dialogue/ch2_city.json');
+    await page.locator(test('retry')).tap();
+    await page.locator(cityMap).waitFor({ timeout: 20000 });
     assert.equal(await page.evaluate(() => window.__remake.state.day), 15);
     await preserved(page, before);
   });
@@ -346,7 +374,8 @@ await suite('ch2-main', async check => {
     await setup(page, { knownDoctor: true, knownRei: true }); await begin(page); await visit(page, 'kuraudo');
     const text = await page.evaluate(async () => (await import('./js/vn/engine.js')).backlog().map(line => line.text).join('\n'));
     assert(!text.includes('私はチャコール博士'));
-    assert(!text.includes('店長の クラウド クラウド'));
+    assert(text.includes('案内板とにらめっこですか'));
+    assert(!text.includes('クラウドでいい'));
     assert(text.includes('街を見てるのか'));
   });
 
@@ -371,20 +400,20 @@ await suite('ch2-main', async check => {
       const prev = vn.hooks.onEnter;
       vn.hooks.onEnter = (id, target) => { prev?.(id, target); if (id === 'ch2_city_kuraudo_inside') window.__remake.vnTest.turbo = false; };
     });
-    await page.locator(test('pin-kuraudo')).click(); await page.locator(test('go')).click();
+    await go(page, spots.kuraudo);
     // 挨拶→配達の受け渡しを turbo で抜け、店内会話に入って止まるのを待つ（店頭カードは挟まない）。
     await page.waitForFunction(() => window.__ch2Main?.scene === 'ch2_city_kuraudo_inside');
-    await page.locator('#vn.active .vn-box').waitFor();
+    await page.locator('.vt-shell[data-scene="vn"] [data-test="vt-text"]').waitFor();
     assert.equal(await page.locator(test('stop')).count(), 0, '配達は店頭カードを挟まず店内へ入る');
     // 店内に入る前に配達の受け渡しは確定済み。中断で面識・配達完了は巻き戻らない。
     assert.equal(await page.evaluate(() => window.__remake.state.flags._ch2_deliveries.done.kuraudo), true);
     assert.equal(await page.evaluate(() => window.__remake.state.met.kuraudo), true);
-    await reloadSaved(page); await page.locator(test('map')).waitFor();
+    await reloadSaved(page); await page.locator(cityMap).waitFor();
     assert.equal(await page.evaluate(() => !!window.__remake.state.flags._ch2_city_inside_kuraudo), false, '未読の店内は完了扱いにしない');
     assert.equal(await page.evaluate(() => window.__remake.state.flags._ch2_deliveries.done.kuraudo), true);
     assert.equal(await page.evaluate(() => window.__remake.state.met.kuraudo), true, '完読した顔合わせの面識は残る');
-    assert.equal(await page.locator(test('pin-kuraudo')).getAttribute('data-read'), 'true');
-    assert.equal(await page.locator(test('pin-kuraudo')).locator('.pin-status').textContent(), 'お届け済み');
+    assert.equal(await statusOf(page, 'kuraudo'), 'お届け済み');
+    assert.deepEqual(await visitsOf(page), ['kuraudo']);
     await preserved(page, before, { firstMeetings: ['kuraudo'] });
   });
 
@@ -405,30 +434,33 @@ await suite('ch2-main', async check => {
     const initial = await page.evaluate(() => structuredClone(__remake.state));
     assert.equal(await page.evaluate(async () => (await import('./js/daily/trpg.js')).trpgSpot()), null);
     assert.equal(await page.evaluate(async () => (await (await import('./js/daily/trpg.js')).openTrpgBar()).completed), false);
-    await page.locator(test('pin-ch2_shop')).click(); await page.locator(test('go')).click();
-    await page.locator('[data-test="buy-strawberry"]').waitFor();
-    assert.equal(await page.locator('[data-test="buy-afsahr_strawberry"]').count(), 0);
-    assert.match(await page.locator('.shop-head').textContent(), /Dr.fookah 柚ヶ谷店/);
-    assert.equal(await page.locator('[data-test="shop-upstairs"]').count(), 0, 'Rio is not teleported to the branch');
-    await page.locator('[data-test="buy-strawberry"]').click();
+    await go(page, 'ch2_shop');
+    const sheet = id => page.locator(`[data-test="sheet-${id}"]`);
+    await sheet('buy-strawberry').waitFor();
+    assert.equal(await sheet('buy-afsahr_strawberry').count(), 0);
+    assert.match(await page.locator('.s-shop-head').textContent(), /Dr\.fookah 柚ヶ谷店/);
+    assert.equal(await sheet('shop-upstairs').count(), 0, 'Rio is not teleported to the branch');
+    await sheet('buy-strawberry').tap();
+    await sheet('quantity-strawberry').filter({ hasText: /^1$/ }).waitFor();
     assert.equal(await page.evaluate(() => __remake.state.money), initial.money, 'Selecting is not purchasing');
-    await page.locator('[data-test="shop-checkout"]').click();
+    await sheet('shop-checkout').tap();
     const after = await page.evaluate(() => structuredClone(__remake.state));
     assert.equal(after.money, initial.money - 1700); assert.equal(after.flavorStock.strawberry, 50);
     assert.equal(after.day, initial.day); assert.equal(after.slot, initial.slot);
-    await page.locator('[data-test="shop-leave"]').click(); await page.locator(test('map')).waitFor();
-    await page.locator(test('pin-ch2_c_station')).click(); await page.locator(test('go')).click();
-    await page.locator(test('map')).waitFor();
+    await sheet('shop-leave').tap();
+    await page.locator(cityMap).waitFor();
+    await go(page, 'ch2_c_station');
     await page.waitForFunction(() => __remake.state.flags._ch2_looked_ch2_c_station);
+    await page.locator(cityMap).waitFor();
     const branch = await page.evaluate(() => structuredClone(__remake.state));
     assert(branch.flags._ch2_looked_ch2_c_station);
     assert.equal(branch.flags._ch2_city_visit_c_station, undefined, 'The branch is distinct from checking the tournament hall');
     assert.equal(branch.money, after.money); assert.equal(branch.slot, after.slot);
     await visit(page, 'kuraudo');
-    assert.equal(await page.locator(test('pin-trpg_bar')).count(), 0, 'A delivery greeting is not the TRPG introduction (VOL13)');
-    await page.reload(); await page.locator('[data-test="title-continue"]').click();
-    await page.locator(test('map')).waitFor();
-    assert.equal(await page.locator(test('pin-trpg_bar')).count(), 0, 'Reload does not invent the discovery');
+    assert.equal(await page.locator(pin('trpg_bar')).count(), 0, 'A delivery greeting is not the TRPG introduction (VOL13)');
+    await reloadSaved(page);
+    await page.locator(cityMap).waitFor();
+    assert.equal(await page.locator(pin('trpg_bar')).count(), 0, 'Reload does not invent the discovery');
     assert.equal(await page.evaluate(() => __remake.state.flavorStock.strawberry), 50);
   });
 
@@ -538,59 +570,17 @@ await suite('ch2-main', async check => {
     });
     assert.deepEqual(await page.evaluate(() => __unknownPhotoGuests), [], 'Unacquainted guests are excluded');
     assert.equal(await page.evaluate(() => { __remake.state.day += 1; return window.__ryujiShopStatus().ok; }), true);
-  }, {
-    pageEntry: `${baseURL}${baseURL.includes('?') ? '&' : '?'}look=vertical&verticalOnly=1`,
-    pageReadySelector: '[data-test="vt-title-new"]', viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
   });
 
-  // DS風は廃止（横画面一本化）。いちばん小さい横持ち（568×320）の通常表示で、地図と店頭の操作が収まることを確かめる。
-  await check('small-landscape-city-map-and-stop-controls', async page => {
-    await page.setViewportSize({ width: 844, height: 390 });
+  // 小さい縦画面でも、配達後の再訪で「地図へ戻る」を選べる。
+  await check('small-portrait-city-map-and-stop-controls', async page => {
     await setup(page, { knownTrpg: false });
     await begin(page);
-    await page.setViewportSize({ width: 320, height: 568 });
-    // 縦持ちは回転ガードで覆う（1242d29e）。横にすると外れる。
-    await page.locator('#rotate-hint').waitFor({ state: 'visible' });
-    await page.setViewportSize({ width: 568, height: 320 });
-    await page.locator('#rotate-hint').waitFor({ state: 'hidden' });
-    for (const id of ['ageha', 'kumicho', 'kuraudo']) {
-      await page.locator(test(`pin-${id}`)).scrollIntoViewIfNeeded();
-      // 通常表示のスマホ横では、札（.sub-label・.pin-status）の詰めた行の高さ（phone-density の line-height 1.15〜1.2）で
-      // scrollHeight が 1〜4px 余り、assertFits の textFits が通らない（2026-11-10 実測。origin/main の通常表示でも同じで、本PRの変更ではない）。
-      // 画面上は切れていないので、ここではピンと札が画面内に見え、横にはみ出さないことを確かめる。行の高さの扱いは別Issueで判断する。
-      const pin = await page.locator(test(`pin-${id}`)).evaluate(n => {
-        const stage = document.getElementById('stage').getBoundingClientRect();
-        const inside = r => r.width > 0 && r.height > 0 && r.left >= Math.max(stage.left, 0) - 1 && r.top >= Math.max(stage.top, 0) - 1
-          && r.right <= Math.min(stage.right, innerWidth) + 1 && r.bottom <= Math.min(stage.bottom, innerHeight) + 1;
-        const parts = [n, ...n.querySelectorAll('.sub-label, .pin-status')];
-        return { text: n.textContent.trim(), inside: parts.every(p => inside(p.getBoundingClientRect())),
-          labelsFit: [...n.querySelectorAll('.sub-label, .pin-status')].every(p => p.scrollWidth <= p.clientWidth + 1),
-          widthFits: n.scrollWidth <= n.clientWidth + 1 };
-      });
-      assert(pin.inside && pin.labelsFit && pin.widthFits, `Clipped pin: ${JSON.stringify(pin)}`);
-    }
-    await page.locator(test('pin-kuraudo')).tap();
-    await page.locator(test('go')).scrollIntoViewIfNeeded();
-    await assertFits(page, '[data-test="ch2-main-go"]');
-    await page.locator(test('go')).tap();
-    // J05: 配達は店頭カードを挟まず、そのまま店内→地図へ戻る（訪問済みで戻るのを待つ）。
-    await page.waitForFunction(() => document.querySelector('[data-test="ch2-main-pin-kuraudo"]')?.getAttribute('data-read') === 'true');
-    // 配達後の再訪では従来の店頭カードが出る。小画面でも操作が収まる。
-    await page.locator(test('pin-kuraudo')).tap();
-    await page.locator(test('go')).tap();
-    await page.locator(test('stop')).waitFor();
-    await page.locator(test('back-map')).scrollIntoViewIfNeeded();
-    await assertFits(page, '[data-test="ch2-main-back-map"]');
-    await page.locator(test('back-map')).tap();
-    await page.locator(test('map')).waitFor();
-    await assertFits(page, '.ch2-map-main .map-info > h2.mi-banner');
-    const bannerFits = await page.locator('.ch2-map-main .map-info > h2.mi-banner').evaluate(node => {
-      const text = document.createRange();
-      text.selectNodeContents(node);
-      return text.getBoundingClientRect().right <= node.parentElement.getBoundingClientRect().right;
-    });
-    assert(bannerFits, 'The delivery heading wraps inside the map card');
-    await page.screenshot({ path: path.join(evidence, 'small-landscape-city-map.png') });
-  }, { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true });
-
+    await visit(page, 'kuraudo');
+    await go(page, spots.kuraudo);
+    await page.locator('[data-test="vt-ch2-main-inside"]').tap({ trial: true });
+    await page.locator('[data-test="vt-ch2-main-back-map"]').tap();
+    await page.locator(cityMap).waitFor();
+    assert.equal(await statusOf(page, 'kuraudo'), 'お届け済み');
+  }, { viewport: { width: 320, height: 568 } });
 });

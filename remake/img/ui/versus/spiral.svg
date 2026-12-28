@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 320" fill="none">
+  <defs>
+    <linearGradient id="steam" x2=".3" y2="1">
+      <stop stop-color="#fff3ff"/><stop offset=".38" stop-color="#c08aff"/>
+      <stop offset=".8" stop-color="#723ccd"/><stop offset="1" stop-color="#381972" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="hot">
+      <stop stop-color="#ff7962"/><stop offset=".65" stop-color="#ffea89"/><stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+  </defs>
+  <!-- 炭の奥を反時計回りに巻き、ボトルの両脇へほどける。 -->
+  <g fill="url(#steam)">
+    <path d="M119 -30C73 4 155 8 135 40C129 51 101 56 77 44C121 56 134 29 114 19Q81 0 119-30Z"/>
+    <path d="M68 -14C107 3 53 25 73 41C45 28 94 4 68-14Z"/>
+    <path d="M55 53C42 89 160 63 132 109C144 75 21 95 55 53Z"/>
+    <path d="M127 75Q162 79 136 109Q150 85 127 75Z"/>
+    <path d="M36 253C79 225 140 266 164 222C158 271 69 235 36 276Q8 305 75 316C20 321-4 280 36 253Z"/>
+    <path d="M30 285C56 244 178 246 165 284C152 313 106 276 86 289Q116 269 147 288C181 279 106 240 30 285Z"/>
+  </g>
+  <path stroke="#f9cdff" stroke-width=".9" d="M128 -19C91 7 151 7 141 36Q136 51 98 53M50 62Q47 78 100 83M10 291Q14 253 89 248T171 218"/>
+  <path fill="url(#hot)" d="M61 4L66 12L65 17L60 10ZM141 6L151-7L148 2ZM63 41L55 39L51 31ZM133 58L152 45L145 54ZM65 84L53 86L58 83ZM136 241L158 233L152 239ZM32 242L48 237L44 241ZM29 282L49 271L42 279Z"/>
+</svg>

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { baseURL, suite } from './support.mjs';
+import { baseURL, sourceStageSuite } from './support.mjs';
 
 const artifacts = process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser';
 const summaries = [];
@@ -212,7 +212,7 @@ async function startDay2(page, touch) {
   await receiptToIntro(page, touch);
 }
 
-await suite('reel-registration-load', async check => {
+await sourceStageSuite('reel-registration-load', async check => {
   const portraitEntry = new URL(baseURL);
   portraitEntry.searchParams.set('look', 'vertical');
   await check('portrait-day2-briefing-slow-background', async page => {

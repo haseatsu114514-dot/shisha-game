@@ -1,3 +1,4 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { suite, storageSnapshot, assertFits, baseURL, pickMapPin } from "./support.mjs";
@@ -386,7 +387,7 @@ await suite("trpg-main", async run => {
     assert.equal(await button(page, "trpg-club-choice-people").count(), 1);
     assert.equal(await button(page, "trpg-buy-shark-last-order").count(), 0);
     await assertShelfControls(page);
-    await page.screenshot({ path: (process.env.ARTIFACT_DIR || ".codex/artifacts/trpg") + "/trpg-club-proposal-" + label + ".png" });
+    await savePortrait(page, { path: (process.env.ARTIFACT_DIR || ".codex/artifacts/trpg") + "/trpg-club-proposal-" + label + ".png" });
     await hit(page, "trpg-club-choice-" + choice);
     const founded = await button(page, "trpg-club-founded").textContent();
     assert(founded.includes("「" + reply + "」"), founded);
@@ -395,12 +396,12 @@ await suite("trpg-main", async run => {
     assert.equal(await locked.getAttribute("data-locked"), "true");
     assert.equal(await locked.locator("h2").textContent(), "？？？？？");
     assert.equal(await button(page, "trpg-play-shark-last-order").count(), 0);
-    await page.screenshot({ path: (process.env.ARTIFACT_DIR || ".codex/artifacts/trpg") + "/trpg-locked-" + label + ".png" });
+    await savePortrait(page, { path: (process.env.ARTIFACT_DIR || ".codex/artifacts/trpg") + "/trpg-locked-" + label + ".png" });
     await hit(page, "trpg-demo-meet-samechan"); await assertFits(page, ".trpg-club-dialog button");
     await hit(page, "trpg-recruit-later");
     assert.deepEqual(await page.evaluate(() => __trpgCampaignPreview.snapshot().trpg.club.members), {});
     await hit(page, "trpg-demo-meet-samechan"); await hit(page, "trpg-recruit-invite");
-    await page.screenshot({ path: (process.env.ARTIFACT_DIR || ".codex/artifacts/trpg") + "/trpg-club-invite-" + label + ".png" });
+    await savePortrait(page, { path: (process.env.ARTIFACT_DIR || ".codex/artifacts/trpg") + "/trpg-club-invite-" + label + ".png" });
     await hit(page, "trpg-recruit-next");
     assert.deepEqual(await page.evaluate(() => __trpgCampaignPreview.snapshot().trpg.club.members), {}, "Read the whole acceptance first");
     await hit(page, "trpg-recruit-next"); await shown(page, "trpg-buy-shark-last-order");
@@ -625,14 +626,14 @@ await suite("trpg-main", async run => {
       const rect = await button(page, "trpg-replay-save-" + choice).boundingBox();
       assert(rect && rect.height >= 43.9, "Both replay decisions keep a 44px tap target");
     }
-    await page.screenshot({ path: (process.env.ARTIFACT_DIR || ".codex/artifacts/trpg") + "/trpg-replay-choice-" + label + ".png" });
+    await savePortrait(page, { path: (process.env.ARTIFACT_DIR || ".codex/artifacts/trpg") + "/trpg-replay-choice-" + label + ".png" });
     await hit(page, "trpg-replay-save-yes");
     await button(page, "trpg-replay-save-question").waitFor({ state: "detached" });
     assert.equal(await button(page, "trpg-replay-saved-status").textContent(), "本棚にリプレイを保存しました");
     assert.equal(await button(page, "trpg-ending-kicker").textContent(), tierLabel);
     assert.equal(await button(page, "trpg-ending-line").textContent(), story.campaign.aftermath[tier]);
     await assertFits(page, '[data-test="trpg-ending-kicker"], [data-test="trpg-ending-line"]');
-    await page.screenshot({ path: (process.env.ARTIFACT_DIR || ".codex/artifacts/trpg") + "/trpg-ending-" + label + ".png" });
+    await savePortrait(page, { path: (process.env.ARTIFACT_DIR || ".codex/artifacts/trpg") + "/trpg-ending-" + label + ".png" });
     const optedIn = JSON.parse((await storageSnapshot(page)).local.suien_remake_save);
     assert.equal(optedIn.trpg.cleared[id].records.length, 1);
     assert.equal(optedIn.trpg.cleared[id].plays, savedEnding.trpg.cleared[id].plays);
@@ -674,7 +675,7 @@ await suite("trpg-main", async run => {
     const tierList = button(page, "trpg-shelf-endings-" + id);
     assert.equal(await tierList.locator("li", { hasText: tierLabel }).textContent(), tierLabel + " · 第1回で到達");
     assert.equal(await tierList.locator("li", { hasText: "未記録" }).count(), 2);
-    await page.screenshot({ path: (process.env.ARTIFACT_DIR || ".codex/artifacts/trpg") + "/trpg-ending-records-" + label + ".png" });
+    await savePortrait(page, { path: (process.env.ARTIFACT_DIR || ".codex/artifacts/trpg") + "/trpg-ending-records-" + label + ".png" });
     await hit(page, "trpg-shelf-run-" + id + "-1");
     const scene = button(page, "trpg-replay-scene"), progress = button(page, "trpg-replay-progress");
     const pageCount = first.stages.length + 1;
@@ -704,7 +705,7 @@ await suite("trpg-main", async run => {
     assert.equal(await growth.locator(".trpg-cast-face").count(), ending.trpg.cleared[id].participants.length);
     assert.equal(await page.locator('.trpg-campaign .venue-host, [data-test^="trpg-reflect-"]').count(), 0);
     await assertFits(page, '[data-test="trpg-team-growth"], [data-test="trpg-team-growth"] > *');
-    await page.screenshot({ path: (process.env.ARTIFACT_DIR || ".codex/artifacts/trpg") + "/trpg-team-growth-" + label + ".png" });
+    await savePortrait(page, { path: (process.env.ARTIFACT_DIR || ".codex/artifacts/trpg") + "/trpg-team-growth-" + label + ".png" });
     await hit(page, "trpg-campaign-close");
     await page.waitForFunction(() => window.__trpgBarResult?.completed);
     await page.evaluate(async () => { const core = await import("./js/core/state.js"); core.load(); core.state.day = 5; core.state.slot = 1; });
@@ -715,7 +716,7 @@ await suite("trpg-main", async run => {
     assert.deepEqual((await snapshot(page)).trpg.cleared[id], optedIn.trpg.cleared[id]);
     assert.match(await button(page, "trpg-memory-pc").textContent(), /演じた役/);
     await assertShelfControls(page);
-    await page.screenshot({ path: (process.env.ARTIFACT_DIR || ".codex/artifacts/trpg") + "/trpg-campaign-memory-" + label + ".png" });
+    await savePortrait(page, { path: (process.env.ARTIFACT_DIR || ".codex/artifacts/trpg") + "/trpg-campaign-memory-" + label + ".png" });
     await hit(page, "trpg-bookshelf-open");
     assert.equal(await firstEntry.count(), 1, "the record can be opened after loading");
     await hit(page, "trpg-shelf-run-" + id + "-1");
@@ -1053,4 +1054,4 @@ await suite("trpg-main", async run => {
     await page.locator("#trpg-app [data-test]").first().waitFor();
     assert(new URL(page.url()).pathname.endsWith("/trpg-campaign-preview.html"), "?harness=1 opens the page directly");
   });
-}, { entry: new URL("?look=vertical", baseURL).href, readySelector: '[data-test="vt-title-new"]' });
+}, { isMobile: false, hasTouch: false, entry: new URL("?look=vertical", baseURL).href, readySelector: '[data-test="vt-title-new"]' });

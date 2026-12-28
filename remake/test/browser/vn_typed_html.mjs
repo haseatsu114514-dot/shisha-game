@@ -2,9 +2,9 @@
 // (1) 各時点の DOM が従来の innerHTML = sliceHtml(html, n) と同じであること（実際の台本の全行・装飾・心の声の枠つき）、
 // (2) 速度1〜3の「1秒あたりの文字数」が従来の間隔（46／26／12ms ごとに step 文字）どおりであること、を確かめる。
 import assert from "node:assert/strict";
-import { baseURL, suite } from "./support.mjs";
+import { baseURL, sourceStageSuite } from "./support.mjs";
 
-await suite("vn-typed-html", async (check) => {
+await sourceStageSuite("vn-typed-html", async (check) => {
   // 縦専用は台詞・心の声・立ち絵・送り・選択肢を #vn に一度も作らずに進める（#5702）。
   await check("portrait-dialogue-without-hidden-components", async page => {
     await page.evaluate(async () => {

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { suite, assertFits, baseURL } from "./support.mjs";
+import { sourceStageSuite, assertFits, baseURL } from "./support.mjs";
 import { trpgCafeOptions, waitForTrpgShelf } from "./trpg_start.mjs";
 
 const t = id => `[data-test="${id}"]`;
@@ -41,7 +41,7 @@ const portraitReady = (page, id) => page.waitForFunction(id => {
   return img?.complete && img.naturalWidth > 0;
 }, id);
 
-await suite("venue-hours", async runCheck => {
+await sourceStageSuite("venue-hours", async runCheck => {
   const check = (name, ...args) => !process.env.CASE_FILTER || name.includes(process.env.CASE_FILTER) ? runCheck(name, ...args) : Promise.resolve();
   for (const [label, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await check(label + "-day-map-and-entry-guards", async page => {

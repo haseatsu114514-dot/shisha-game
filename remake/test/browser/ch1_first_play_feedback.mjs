@@ -1,6 +1,6 @@
 import { aimFoil, startFoil } from "./foil_input.mjs";
 import assert from "node:assert/strict";
-import { suite, assertFits, baseURL } from "./support.mjs";
+import { sourceStageSuite, assertFits, baseURL } from "./support.mjs";
 
 const id = (page, name) => page.locator(`[data-test="${name}"]`);
 const touchOptions = { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true };
@@ -52,7 +52,7 @@ const firstLime = page => page.evaluate(() => {
   return item ? item.replyState : null;
 });
 
-await suite("ch1-first-play-feedback", async check => {
+await sourceStageSuite("ch1-first-play-feedback", async check => {
   // 本編経路と同じ桜井版。軽く押すだけの穴と、中央でしっかり押す穴を区別する。
   for (const hold of [false, true]) await check(hold ? "hole-aim-and-hold" : "hole-all-shallow", async page => {
     await page.evaluate(async () => {

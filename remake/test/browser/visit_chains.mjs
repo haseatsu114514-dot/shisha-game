@@ -33,7 +33,7 @@ await suite("visit-chains", async check => {
       const s = state();
       Object.assign(s, { chapter: 3, phase: "daily", day: 30, slot: 0 });
       s.flags._ch3_outings = { mukai_help: 1, mukai_steve: 1 };
-      const tofu1 = await readStage("mukai", [2]);
+      const tofu1 = await readStage("mukai", [0, 1]); // 炭の扱い → 載せてから待つ
       const same = await readStage("mukai");
       s.day += 1;
       const tofu2 = await readStage("mukai", [1]);
@@ -45,7 +45,7 @@ await suite("visit-chains", async check => {
       s.flags._ch4_dubai_talks = { center_cafe: 3 };
       const bowl1 = await readStage("center_cafe");
       s.day += 1;
-      const bowl2 = await readStage("inn", [2]);
+      const bowl2 = await readStage("inn", [1, 0]); // 軽い締めの枝 → 二つ目を軽くする
       s.day += 1;
       const bowl3 = await readStage("center_cafe");
       return {

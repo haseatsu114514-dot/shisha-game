@@ -1,3 +1,4 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
@@ -54,7 +55,7 @@ try {
     assert.equal(result.quote, result.expectedQuote);
     assert(result.images && result.fits, `${id}: 画像未読込または文字のはみ出し ${result.images} ${result.boxes.join(" / ")}`);
     assert(!/シガーマン|幼なじみ|偵察/.test(result.title + result.quote), "秘密を先に開示した");
-    await page.locator(".cutin").screenshot({ path: `${shots}/${id}.png` });
+    await savePortrait(page.locator(".cutin"), { path: `${shots}/${id}.png` });
     await page.locator(".cutin").click(); await page.keyboard.press("Enter");
     assert.equal(await page.locator(".cutin:not(.out)").count(), 1, "初登場を短縮できてしまう");
     await page.evaluate(() => T.done);
@@ -76,7 +77,7 @@ try {
           return b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight;
         });
     }));
-    await page.screenshot({ path: `${shots}/mobile-${viewport.width}.png` });
+    await savePortrait(page, { path: `${shots}/mobile-${viewport.width}.png` });
     await page.evaluate(() => T.done);
   }
   // 会話VNを通らない案内役も、本当の入店経路で一度だけ表示。無料入店の収支は維持する。

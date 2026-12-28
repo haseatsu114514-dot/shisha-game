@@ -1,6 +1,6 @@
 // #872 水入れミニゲーム（試遊ページ）：長押しで注ぐ・傾けてこぼす・判定は実水量だけ・PC/タッチ。
 import assert from "node:assert/strict";
-import { suite, baseURL, storageSnapshot } from "./support.mjs";
+import { sourceStageSuite, baseURL, storageSnapshot } from "./support.mjs";
 
 const entry = new URL("craft-preview.html?step=water", baseURL).href;
 const view = page => page.evaluate(() => {
@@ -141,7 +141,7 @@ async function cancelAndRemount(page, { touch, waiting }) {
   assert.deepEqual(await storageSnapshot(page), beforeStorage, "cancel/remount does not touch saves");
 }
 
-await suite("water_pour", async check => {
+await sourceStageSuite("water_pour", async check => {
   for (const [device, touch, options] of [
     ["pc", false, { viewport: { width: 1280, height: 772 } }],
     ["touch", true, { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }],

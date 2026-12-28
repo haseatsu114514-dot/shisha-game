@@ -1,4 +1,5 @@
 // 本編の縦画面で、同じ CONTINUE の文字・時計・ボタンが回転、一時停止、各分岐をまたいで残ること。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
@@ -16,7 +17,7 @@ page.on("pageerror", e => errors.push(e.message));
 const shot = async name => {
   if (!process.env.ARTIFACT_DIR) return;
   await mkdir(process.env.ARTIFACT_DIR, { recursive: true });
-  await page.screenshot({ path: path.join(process.env.ARTIFACT_DIR, `after-vertical-${name}.png`) });
+  await savePortrait(page, { path: path.join(process.env.ARTIFACT_DIR, `after-vertical-${name}.png`) });
 };
 const go = page.locator(".gameover");
 const count = () => go.locator(".go-count").textContent();

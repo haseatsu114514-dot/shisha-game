@@ -1,6 +1,6 @@
 // #465 / old #340: saved-lover chapter-2 UI fixtures, not full chapter-2 reachability.
 import assert from "node:assert/strict";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 
 async function setup(page, restore = false) {
   page.setDefaultTimeout(30000);
@@ -27,7 +27,7 @@ async function setup(page, restore = false) {
   }, restore);
 }
 
-await suite("samechan-dates", async check => {
+await sourceStageSuite("samechan-dates", async check => {
   const run = check;
   check = (...args) => !process.env.TEST_CASES || args[0].includes(process.env.TEST_CASES) ? run(...args) : Promise.resolve();
   for (const [mode, opts] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {

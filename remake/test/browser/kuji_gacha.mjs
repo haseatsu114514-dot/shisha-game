@@ -2,7 +2,7 @@
 // ガラガラ → 賞の札／連続の結果、SKIP、S賞の見せ場、ラストワン賞の続き、スマホ横持ち、動きを減らす設定を確かめる。
 // 抽選・お金・保存の中身は kuji_purchase.mjs と shop_ui.mjs が見る。ここでは見せ方と、当たった機材を装備するまでの操作を確かめる。
 import assert from "node:assert/strict";
-import { suite, baseURL } from "./support.mjs";
+import { sourceStageSuite, baseURL } from "./support.mjs";
 import { MOUTHPIECES, TOOL_SKINS } from "../../js/core/tool-skins.js";
 
 async function setup(page, values = {}) {
@@ -86,7 +86,7 @@ async function checkFirstS(page, grade, item, claimed = false) {
   await tap(page, "sheet-kuji-lineup-close");
 }
 
-await suite("kuji-gacha", async check => {
+await sourceStageSuite("kuji-gacha", async check => {
   const portrait = {
     pageReadySelector: '[data-test="vt-title-new"]',
     viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true,

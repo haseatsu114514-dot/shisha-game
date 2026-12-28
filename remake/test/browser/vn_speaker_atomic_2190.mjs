@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 async function prepare(page) {
   await page.evaluate(async () => {
@@ -42,7 +42,7 @@ async function prepare(page) {
   });
 }
 
-await suite("vn-speaker-atomic-2190", async check => {
+await sourceStageSuite("vn-speaker-atomic-2190", async check => {
   for (const mode of ["manual", "auto", "skip"]) {
     await check(`entry-wait-${mode}`, async page => {
       await prepare(page);

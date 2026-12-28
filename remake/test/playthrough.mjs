@@ -4,6 +4,7 @@
 //   3) 「もう一度挑戦する」→「上手」で千翠の最後の一票による優勝 → 第1章クリアになること
 // 使い方: リポジトリのルートで `python3 -m http.server 8123` を起動してから
 //         node remake/test/playthrough.mjs
+import { savePortrait } from "./browser/portrait.mjs";
 import { enterPlannedShop, purchasePlannedFlavor } from "./playthrough-shopping.mjs";
 import { PLAN, nextPlanAction } from "./playthrough-plan.mjs";
 import { createRequire } from "module";
@@ -65,7 +66,7 @@ await page.waitForSelector('[data-test="title-new"]', { timeout: 20000 });
 if (loadReport) { await loadReport.settle(); loadReport.snapshot("title-with-prefetch"); }
 await page.evaluate(() => { localStorage.clear(); window.__remake.vnTest.turbo = true; window.__remake.craftTest.auto = "good"; });
 log("title OK");
-if (SHOTS) await page.screenshot({ path: `${SHOTS}/title.png` });
+if (SHOTS) await savePortrait(page, { path: `${SHOTS}/title.png` });
 await page.click('[data-test="title-new"]');
 // NEW GAME ハンドラは loadFirstChapter() の完了後に newGame() を呼ぶため、
 // click 直後は state がまだ null。生成を待ってから種を入れる（#35）。
@@ -192,7 +193,7 @@ for (;;) {
   if (Date.now() - lastProgress > 30000) {
     log("stall-detail", JSON.stringify({ snap, limeCoach, limeOpened,
       text: await page.locator('body').innerText() }));
-    if (SHOTS) await page.screenshot({ path: `${SHOTS}/stuck.png` });
+    if (SHOTS) await savePortrait(page, { path: `${SHOTS}/stuck.png` });
     if (errors.length) log("errors before stall:", JSON.stringify(errors));
     throw new Error(`stuck: ${key}`);
   }
@@ -228,7 +229,7 @@ for (;;) {
   }
   // 画面の種類ごとに最初の1枚だけ記録（SHOTS 指定時）
   const tag = `${snap.screen}${snap.step ? "-" + snap.mode + "-" + snap.step : ""}${snap.vn ? "-vn" : ""}`;
-  if (SHOTS && !seenShots.has(tag)) { seenShots.add(tag); await page.waitForTimeout(snap.step ? 700 : 250); await page.screenshot({ path: `${SHOTS}/${String(seenShots.size).padStart(2, "0")}_${tag}.png` }); }
+  if (SHOTS && !seenShots.has(tag)) { seenShots.add(tag); await page.waitForTimeout(snap.step ? 700 : 250); await savePortrait(page, { path: `${SHOTS}/${String(seenShots.size).padStart(2, "0")}_${tag}.png` }); }
   // 解禁後にLIME案内等が現れるため、待機後は画面全体を読み直してから操作する。
   if (snap.vn || !snap.live || snap.revealing) continue; // 会話・画面切替・解禁の終了を待つ
 
@@ -241,7 +242,7 @@ for (;;) {
       if (await click('[data-test="continue-proceed"]:not([hidden]):not([disabled])')) continue;
       if (await page.$('.gameover[data-phase="reaction"]')) continue;
       log(`GAME OVER（1回目の挑戦・${snap.lastRank}位）→ 上手に切り替えて再挑戦`);
-      if (SHOTS) await page.screenshot({ path: `${SHOTS}/gameover.png` });
+      if (SHOTS) await savePortrait(page, { path: `${SHOTS}/gameover.png` });
       if (snap.lastRank === 1) throw new Error("bad play should not win");
       await page.evaluate(() => { window.__remake.craftTest.auto = "good"; });
       await click('[data-test="retry"]');
@@ -250,7 +251,7 @@ for (;;) {
     }
     if (/クリア/.test(snap.endTitle)) {
       log("第1章クリア！", JSON.stringify({ money: snap.money, stats: snap.stats }));
-      if (SHOTS) await page.screenshot({ path: `${SHOTS}/clear.png` });
+      if (SHOTS) await savePortrait(page, { path: `${SHOTS}/clear.png` });
       break;
     }
   }

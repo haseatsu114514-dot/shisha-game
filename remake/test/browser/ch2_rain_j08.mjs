@@ -1,5 +1,6 @@
 // #1081 J08: 第2章の雨演出ブラウザ確認（駅前・柚ヶ谷マップ・窓あり室内・窓なし室内・晴れ・reduced-motion）
 // /home/box/repos/logs/browser-sem.sh env BASE_URL=http://127.0.0.1:8243/remake/ CHROME_EXECUTABLE_PATH=/usr/bin/google-chrome node remake/test/browser/ch2_rain_j08.mjs
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -101,7 +102,7 @@ await suite("ch2-rain-j08", async (check) => {
     assert.equal(day2MapRain.ripples, 0);
     assert.equal(day2MapRain.mist, 1);
     assert(day2MapRain.weatherZ < day2MapRain.screenZ, "雨レイヤーは常にUI(#screen)の背面にある");
-    await page.screenshot({ path: path.join(shotsDir, "01-ch2-rain-map-day.png") });
+    await savePortrait(page, { path: path.join(shotsDir, "01-ch2-rain-map-day.png") });
 
     // 小画面の地図で全体 → 寄る。表示切替は雨の作り直しや入力遮断を起こさない。
     const firstDrop = await mapRain.locator(".weather-drop").first().elementHandle();
@@ -136,7 +137,7 @@ await suite("ch2-rain-j08", async (check) => {
     assert.deepEqual(sceneChecks.station, { mode: "outdoor", view: "station", sky: "day", drops: 54 });
     await assertVisibleRain(stationLayer, 54);
     assert.equal(await vnRain.locator(".weather-ripple").count(), 9);
-    await page.screenshot({ path: path.join(shotsDir, "02-ch2-rain-station-day.png") });
+    await savePortrait(page, { path: path.join(shotsDir, "02-ch2-rain-station-day.png") });
 
     const cStationRain = await page.evaluate(async () => {
       const ui = await import("./js/core/ui.js");
@@ -160,7 +161,7 @@ await suite("ch2-rain-j08", async (check) => {
       const r = n.getBoundingClientRect();
       return Math.min(innerWidth, r.right) - Math.max(0, r.left) > 10;
     })));
-    await page.screenshot({ path: path.join(shotsDir, "03-ch2-rain-indoor-c-station.png") });
+    await savePortrait(page, { path: path.join(shotsDir, "03-ch2-rain-indoor-c-station.png") });
 
     // 喫茶こはくは縦の中央にも窓が映る。原画と同じ比率で切り抜き、動く水滴が見える。
     await page.evaluate(async () => {
@@ -170,7 +171,7 @@ await suite("ch2-rain-j08", async (check) => {
     await page.waitForFunction(() => document.querySelectorAll(".vt-bg .weather-sheet.window").length === 6);
     await assertVisibleRain(`${vnLayer}[data-mode="indoor"]`, 30);
     assert(await vnRain.evaluate(n => Math.abs(n.clientWidth / n.clientHeight - 16 / 9) < .01));
-    await page.screenshot({ path: path.join(shotsDir, "03b-rain-cafe-window.png") });
+    await savePortrait(page, { path: path.join(shotsDir, "03b-rain-cafe-window.png") });
 
     // 雨の日の東京。公園では地面の反射、乗車後は斜めの車窓の中だけに雨粒を残す。
     await page.evaluate(async () => {
@@ -202,7 +203,7 @@ await suite("ch2-rain-j08", async (check) => {
     });
     assert.deepEqual(agehaIndoor, { mode: "indoor", windows: 0, drops: 0 });
     await vnRain.waitFor({ state: "detached" });
-    await page.screenshot({ path: path.join(shotsDir, "04-ch2-rain-indoor-windowless-ageha.png") });
+    await savePortrait(page, { path: path.join(shotsDir, "04-ch2-rain-indoor-windowless-ageha.png") });
 
     // 3. 晴れの日（weatherSeed=0, day=16）は雨が一切出ない
     const sunnyCheck = await page.evaluate(async () => {
@@ -220,7 +221,7 @@ await suite("ch2-rain-j08", async (check) => {
     });
     assert.deepEqual(sunnyCheck, { weather: "none", hidden: true, drops: 0 });
     await vnRain.waitFor({ state: "detached" });
-    await page.screenshot({ path: path.join(shotsDir, "05-ch2-sunny-map-day.png") });
+    await savePortrait(page, { path: path.join(shotsDir, "05-ch2-sunny-map-day.png") });
 
     // 4. prefers-reduced-motion: reduce では雨粒・水紋アニメが非表示になり、静かな雨天空気層だけが残る
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -241,7 +242,7 @@ await suite("ch2-rain-j08", async (check) => {
     assert.deepEqual(reducedCheck, { weather: "outdoor", dropDisplay: "none", rippleDisplay: "none" });
     await vnRain.waitFor({ state: "visible" });
     assert.equal(await vnRain.evaluate(n => n.getAnimations({ subtree: true }).length), 0);
-    await page.screenshot({ path: path.join(shotsDir, "06-ch2-rain-reduced-motion.png") });
+    await savePortrait(page, { path: path.join(shotsDir, "06-ch2-rain-reduced-motion.png") });
   }, {
     viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
     pageEntry: new URL("?look=vertical", baseURL).href, pageReadySelector: '[data-test="vt-title-new"]',

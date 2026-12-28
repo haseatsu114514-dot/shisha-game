@@ -1,3 +1,4 @@
+import { savePortrait } from "./browser/portrait.mjs";
 import { installSteamGeometry } from './browser/steam_geometry.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -22,7 +23,7 @@ console.log('[slash geometry] PASS: front/back/reach/edges and rotated geometry 
 const browser=await chromium.launch({headless:true,...(process.env.CHROME_EXECUTABLE_PATH?{executablePath:process.env.CHROME_EXECUTABLE_PATH}:{})});
 const shots=process.env.SHOTS,errors=[];
 if(shots)fs.mkdirSync(shots,{recursive:true});
-const shot=async(page,name)=>{if(shots)await page.screenshot({path:`${shots}/${name}.png`});};
+const shot=async(page,name)=>{if(shots)await savePortrait(page, {path:`${shots}/${name}.png`});};
 try {
   for(const [name,viewport,mobile] of [['desktop',{width:1280,height:720},false],['mobile',{width:844,height:390},true]]) {
     const page=await browser.newPage({viewport,isMobile:mobile,hasTouch:mobile});

@@ -419,4 +419,4 @@ await suite("rokuro-workshop", async check => {
     assert.equal(await page.evaluate(async () => (await import("./js/chapters/ch5-tokyo.js"))
       .tokyoSpotsNow().some(item => item.id === "ch5_tokyo_kumogama")), false);
   }, shortPhone);
-}, { entry: new URL("?look=vertical&verticalOnly=1", baseURL).href, readySelector: dt("vt-title-new") });
+}, { isMobile: false, hasTouch: false, entry: new URL("?look=vertical&verticalOnly=1", baseURL).href, readySelector: dt("vt-title-new") });

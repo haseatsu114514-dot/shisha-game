@@ -1,6 +1,6 @@
 // ゲーム内の DATA → 本物の HTTP ハンドラー（DB だけがメモリ） → 空の端末で画像から復元。
 import assert from "node:assert/strict";
-import { baseURL, suite } from "./support.mjs";
+import { baseURL, sourceStageSuite } from "./support.mjs";
 import { fixture } from "../../tools/firebase/functions/test/fixture.js";
 
 const pageEntry = new URL("?look=vertical", baseURL).href;
@@ -17,7 +17,7 @@ async function screenshotCard(page) {
   return picture;
 }
 
-await suite("recovery-flow", async check => {
+await sourceStageSuite("recovery-flow", async check => {
   await check("x-offer-is-optional", async page => {
     const calls = [];
     await page.route("**/cloud-save-config.json", route => route.fulfill({

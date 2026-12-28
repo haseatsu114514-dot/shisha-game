@@ -3,6 +3,7 @@
 // 描き直し（盤の切替・横棒・倍率・灯す・取り消す・確認の「戻る」）でも焦点は盤の外へ落ちず、
 // 閉じると開く前に焦点があった所に戻る。K13「声援」は ✦「弾消しで回復」と同じ効き目なので、持っていれば「重ねても増えない」と出す。
 // PC（1280×720）とスマホ横（844×390・タッチ）。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import { legacyBoardSuite } from "./legacy-board.mjs";
 
@@ -107,7 +108,7 @@ await legacyBoardSuite("board-focus", async (check) => {
       const box = await note.boundingBox(), side = await page.locator(t("board-preview")).boundingBox();
       assert(box.x >= side.x - 1 && box.x + box.width <= side.x + side.width + 1, `The note stays inside the panel ${JSON.stringify({ box, side })}`);
       assert.match(await page.locator(t("board-preview")).innerText(), /火種6/, "K13 keeps its fire cost (7→6 in v16, SBD157)");
-      await page.screenshot({ path: shot(`${label}-overlap`) });
+      await savePortrait(page, { path: shot(`${label}-overlap`) });
 
       // 閉じる（Escape）: 開く前に焦点があった所に戻る
       await page.keyboard.press("Escape");
@@ -135,7 +136,7 @@ await legacyBoardSuite("board-focus", async (check) => {
       // 灯すとその場で確定する（SBD168）
       await page.locator(".gb-node.lit-now").first().waitFor();
       await expectFocus(page, /^board-node-/, "Lighting moves focus to a square, not out of the board");
-      await page.screenshot({ path: shot(`${label}-light`) });
+      await savePortrait(page, { path: shot(`${label}-light`) });
       // Escape で閉じる: 灯したその場で確定しているので確認は出ず、開く前に焦点があった所に戻る（確認は組み直しの時だけ）
       await page.keyboard.press("Escape");
       await page.evaluate(() => window.F.done);

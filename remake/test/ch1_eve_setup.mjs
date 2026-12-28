@@ -18,7 +18,7 @@ await mod.link(name => {
     : name === "node:path" ? { default: path }
     : name === "node:url" ? { fileURLToPath }
     : name === "./support.mjs" ? {
-      suite: async (_name, register) => register(async (name, fn) => callbacks.set(name, fn)),
+      sourceStageSuite: async (_name, register) => register(async (name, fn) => callbacks.set(name, fn)),
       assertFits: async () => {},
     } : name === "./part.mjs" ? { onlyPart } : null;
   assert(exports, `Unexpected dependency: ${name}`);

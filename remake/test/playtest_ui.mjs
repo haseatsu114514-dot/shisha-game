@@ -1,4 +1,5 @@
 // 実画面で、連続回復/消耗/容量変更/ロード、通知経由LIME、実バイトのSKIP、登場時BGMと腹話術を確認。
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -150,9 +151,9 @@ try {
       console.log(`[playtest UI] #2447 effective contrast (${touch ? "touch" : "desktop"}): ${JSON.stringify(cards)}`);
       const shots = process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser";
       fs.mkdirSync(shots, { recursive: true });
-      await probe.screenshot({ path: `${shots}/2447-affinity-${touch ? "touch" : "desktop"}.png` });
+      await savePortrait(probe, { path: `${shots}/2447-affinity-${touch ? "touch" : "desktop"}.png` });
       await probe.evaluate(() => P.ui.bannersIdle());
-      await probe.screenshot({ path: `${shots}/2447-lime-coach-${touch ? "touch" : "desktop"}.png` });
+      await savePortrait(probe, { path: `${shots}/2447-lime-coach-${touch ? "touch" : "desktop"}.png` });
       const geometry = await probe.evaluate(() => {
         const bubble = document.querySelector(".lc-bubble").getBoundingClientRect(), icon = document.querySelector(".hud-lime").getBoundingClientRect();
         return { clear: bubble.top >= icon.bottom + 1, fits: bubble.left >= 0 && bubble.right <= innerWidth && bubble.bottom <= innerHeight };

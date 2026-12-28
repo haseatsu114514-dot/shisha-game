@@ -4,10 +4,18 @@
 
 ## ローカル実行
 
-既存のブラウザ回帰テストは、共通の舞台を操作するテスト用サーバーで実行する。リポジトリのルートで起動する。
+本編の表示や操作を調べるときは、リポジトリのルートで通常のプレビューを起動する。
 
 ```bash
-python3 remake/tools/serve_preview.py --port 8123 --test-source-stage
+python3 remake/tools/serve_preview.py --port 8123 --test-no-cloud-save
+```
+
+下の手順で依存を入れたら、例えば `node remake/test/browser/ch2_main.mjs` で第2章初日の配達から翌朝までを確認できる。手で開くときは `/remake/?look=vertical` を使う。
+
+旧舞台の操作を含む検査をまとめて実行する場合だけ、上のコマンドに代えて次を使う。
+
+```bash
+python3 remake/tools/serve_preview.py --port 8123 --test-source-stage --test-no-cloud-save
 ```
 
 別のターミナルで依存を準備し、テストを実行する。
@@ -29,7 +37,11 @@ CHROME_EXECUTABLE_PATH=/usr/bin/chromium node remake/test/browser/save_load.mjs
 
 `BASE_URL`で確認対象サーバーを、`TEST_REF`でそのサーバーが配信しているコミットを記録できる。`TEST_REF`は報告用のラベルであり、配信コミットを自動検出するものではない。対象を変えるときは、サーバーの作業ツリーとSHAを照合する。テスト用ブラウザは各ケースで新しいコンテキストを作り、プレイヤーが普段使うブラウザや保存領域を開かない。
 
-プレイヤーの画面を確認するときは `--test-source-stage` を外して起動し、`/remake/` を縦持ちで開く。テスト用サーバーで縦画面の回帰を行う既存スイートは、自分で縦画面を指定する。
+### 本編の縦画面と互換検査
+
+- `support.mjs` の `suite` は、どちらのサーバーでも `?look=vertical&verticalOnly=1` を縦390×844、タッチありで開く。短い画面は個別のケースに `viewport: { width: 320, height: 568 }` を渡す。マウスを検査する場合は `isMobile` と `hasTouch` を両方 `false` にする。
+- `sourceStageSuite` は旧舞台のボタンや状態を参照する既存の互換検査に使う。移行時は、進行や保存の条件を引き継ぎ、実際の縦画面のボタンを操作する。縦で同じ条件を検査している重複ケースは削除する。旧仕様の見た目に合わせて本編を変えない。
+- 途中経過の撮影には `portrait.mjs` の `savePortrait(page, { path })` を使う。共通の成功・失敗時の撮影と同じく、横長のウィンドウや旧舞台の画像は保存しない。失敗時は検査結果のJSONとログを確認し、本編の縦画面で再現する。過去の画像と混ざらないよう、比較する実行ごとに `ARTIFACT_DIR` を分ける。
 
 ## ミューズ本体の週次確認（[#5636](https://github.com/haseatsu114514-dot/shisha-game/issues/5636)）
 

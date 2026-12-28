@@ -1,31 +1,31 @@
 // 第1〜5章の大会リザルトと第1章クリアから、フレーバーカードを保存・共有できる（#4997）。
-// 縦・横画面で、入口の位置、PNG保存、端末の共有機能の有無によらず「シェア」で画像保存とX投稿画面が開くこと、旧保存との互換性を確かめる。
+// 本編の縦画面で、入口の位置、PNG保存、端末の共有機能の有無によらず「シェア」で画像保存とX投稿画面が開くこと、旧保存との互換性を確かめる。
+import { baseURL as base, portraitOptions, savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE_PATH || "playwright");
 const browser = await chromium.launch({ headless: true,
   ...(process.env.CHROME_EXECUTABLE_PATH ? { executablePath: process.env.CHROME_EXECUTABLE_PATH } : {}), chromiumSandbox: false });
-const base = process.env.BASE_URL || "http://127.0.0.1:8123/remake/";
 const shots = process.env.FLAVOR_CARD_SHOTS || "/tmp";
 const inside = (box, viewport) => box && box.x >= 0 && box.y >= 0 && box.x + box.width <= viewport.width + 1 && box.y + box.height <= viewport.height + 1;
 const apart = (a, b) => a.y + a.height <= b.y || a.y >= b.y + b.height || a.x + a.width <= b.x || a.x >= b.x + b.width;
 const pngSize = png => [png.readUInt32BE(16), png.readUInt32BE(20)];
 
 try {
-  for (const { name, viewport, query } of [
-    { name: "vertical", viewport: { width: 390, height: 844 }, query: "?look=vertical&verticalOnly=1" },
-    { name: "landscape", viewport: { width: 1280, height: 720 }, query: "" },
-  ]) {
-    // 縦だけの時（本番の縦画面）、小窓は横の部品を作らず縦のシートに直接描かれ、押せるのはシートの側（data-test の頭に sheet- が付く・#5702）。
-    let sheet = "";
-    const fc = id => page.locator(`[data-test="${sheet}flavor-card-${id}"]:visible`);
-    const context = await browser.newContext({ viewport, acceptDownloads: true, hasTouch: name === "vertical" });
+  const name = "vertical";
+  const viewport = portraitOptions.viewport;
+  const context = await browser.newContext({ viewport, acceptDownloads: true, isMobile: true, hasTouch: true });
+  try {
     const page = await context.newPage();
+    // 本編ではカードを縦のシートに直接描く（#5702）。
+    const fc = id => page.locator(`[data-test="sheet-flavor-card-${id}"]:visible`);
+    const dialog = page.locator('[data-test="sheet-flavor-card"]');
+    const preview = page.locator('[data-test="sheet-flavor-card-preview"][src^="data:image/png"]');
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
-    await page.goto(base + query);
-    await page.locator('[data-test="title-new"], [data-test="vt-title-new"]').first().waitFor({ state: "attached", timeout: 30000 });
+    await page.goto(portraitOptions.entry);
+    await page.locator('[data-test="vt-title-new"]').waitFor({ timeout: 30000 });
     await page.locator("#boot").waitFor({ state: "detached" });
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js"); newGame();
@@ -38,15 +38,14 @@ try {
     });
     const open = page.locator('[data-test="flavor-card-open"]:visible').first();
     await open.waitFor({ timeout: 15000 });
-    // 結果の大見出しを送って順位表を出す。
-    await page.waitForFunction(() => document.querySelector(".result-table.ts-revealed"), null, { timeout: 15000 }).catch(() => {});
-    await page.locator(".ts-splash").click({ timeout: 2000 }).catch(() => {});
+    // 大見出しの演出が終わり、順位表が操作できるまで待つ。
+    await page.locator(".result-table.ts-revealed").waitFor({ timeout: 15000 });
     await open.scrollIntoViewIfNeeded();
     const save = page.locator('[data-test="result-save"]:visible').first(), next = page.locator('[data-test="result-next"]:visible').first();
     const [openBox, saveBox, nextBox] = [await open.boundingBox(), await save.boundingBox(), await next.boundingBox()];
     assert(inside(openBox, viewport), `${name}: card button on screen`);
     assert(apart(openBox, saveBox) && apart(openBox, nextBox), `${name}: card button does not cover save/next`);
-    await page.screenshot({ path: `${shots}/flavor-card-result-${name}.png` });
+    await savePortrait(page, { path: `${shots}/flavor-card-result-${name}.png` });
 
     // 端末の共有機能が使えても、カードの「シェア」は画像保存とXの下書きに一本化する。
     const stubShare = native => page.evaluate(native => {
@@ -58,18 +57,13 @@ try {
     }, native);
     await stubShare(true);
     await open.click();
-    await page.locator('[data-test="flavor-card"], [data-test="sheet-flavor-card"]').first().waitFor({ state: "attached", timeout: 15000 });
-    await page.waitForTimeout(300);
-    sheet = await page.locator('[data-test="sheet-flavor-card"]').count() ? "sheet-" : "";
-    const dialog = page.locator(`[data-test="${sheet}flavor-card"]`).first();
     await dialog.waitFor({ timeout: 15000 });
-    if (name === "vertical") assert.equal(await page.locator("#modal .flavor-card-modal *").count(), 0, "vertical: no hidden landscape card");
-    const preview = fc("preview").first();
-    await page.waitForFunction(() => [...document.querySelectorAll('[data-test="flavor-card-preview"], [data-test="sheet-flavor-card-preview"]')].some(img => img.src.startsWith("data:image/png")));
+    assert.equal(await page.locator("#modal .flavor-card-modal *").count(), 0, "vertical: no hidden landscape card");
+    await preview.waitFor();
     const chips = fc("template");
     assert.equal(await chips.count(), 0, `${name}: single template, no template chips`);
     assert(inside(await preview.boundingBox(), viewport), `${name}: preview on screen`);
-    await page.screenshot({ path: `${shots}/flavor-card-dialog-${name}-paper.png` });
+    await savePortrait(page, { path: `${shots}/flavor-card-dialog-${name}-paper.png` });
 
     // 端末へ保存（PNG 1200×760）。
     const requests = [];
@@ -120,13 +114,11 @@ try {
       assert(inside(await trigger.boundingBox(), viewport), `${name}: ${label} card button on screen`);
       await stubShare(false);
       await trigger.click();
-      sheet = name === "vertical" ? "sheet-" : "";
-      const cardDialog = page.locator(`[data-test="${sheet}flavor-card"]:visible`).first();
-      await cardDialog.waitFor({ timeout: 15000 });
-      await page.waitForFunction(() => [...document.querySelectorAll('[data-test="flavor-card-preview"], [data-test="sheet-flavor-card-preview"]')].some(img => img.src.startsWith("data:image/png")));
+      await dialog.waitFor({ timeout: 15000 });
+      await preview.waitFor();
       await checkXShare(expectedLead, label);
       await fc("close").first().click();
-      await cardDialog.waitFor({ state: "detached", timeout: 15000 });
+      await dialog.waitFor({ state: "detached", timeout: 15000 });
     };
 
     // 第1章クリアの節目: 優勝の一台が残っていれば入口を出し、旧保存（記録なし）では出さない。
@@ -143,7 +135,7 @@ try {
     const end = page.locator('[data-test="end-flavor-card"]:visible').first();
     await end.waitFor({ timeout: 15000 });
     assert(inside(await end.boundingBox(), viewport), `${name}: clear-screen card button on screen`);
-    await page.screenshot({ path: `${shots}/flavor-card-clear-${name}.png` });
+    await savePortrait(page, { path: `${shots}/flavor-card-clear-${name}.png`, animations: "disabled" });
     await checkCardDialog(end, /^第1章クリア SMOKE CROWN CUPで作った一台を/, "ch1-clear");
 
     // 第2章: 県大会のリザルト。配合が無い旧保存と、配合が残る章クリアでは入口を出さない。
@@ -293,7 +285,7 @@ try {
         const { resumeChapterFour } = await import("./js/chapters/ch4.js");
         await resumeChapterFour();
       }, mix);
-      const start = page.locator(name === "vertical" ? '[data-test="vt-ch4-start"]:visible' : '[data-test="ch4-start"]:visible').first();
+      const start = page.locator('[data-test="vt-ch4-start"]:visible');
       await start.waitFor({ timeout: 15000 });
       await start.click();
       await page.locator('[data-test="ch4-verdict-continue"]:visible').first().waitFor({ timeout: 15000 });
@@ -381,7 +373,7 @@ try {
     await page.locator('[data-test="ch5-complete-credits"]').first().waitFor({ state: "attached", timeout: 15000 });
     assert.equal(await page.locator('[data-test="end-flavor-card"]').count(), 0, `${name}: ch5 clear with saved mix shows no card button`);
 
-    if (name === "vertical") {
+    {
       // 独立した試遊ページでもカードの小窓を開き、画像を保存して最終順位に戻れる。
       await page.goto(new URL("tournament-result-preview.html", base).href);
       const result = page.locator(".result-table.ts-revealed");
@@ -412,6 +404,7 @@ try {
 
     assert.deepEqual(errors, []);
     console.log(`PASS flavor card ${name} ${viewport.width}x${viewport.height}`);
+  } finally {
     await context.close();
   }
 } finally {

@@ -1,7 +1,7 @@
 // 第一章の自宅・となり・商店街: 天候別の昼夜、屋内外の雨、FHDデコードとセーブ不変。
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { suite, storageSnapshot, assertFits } from "./browser/support.mjs";
+import { sourceStageSuite, storageSnapshot, assertFits } from "./browser/support.mjs";
 
 // 背景の寸法は台帳（data/background_catalog.json）が正本。規格は 1920x1080 で、
 // 規格外は台帳の accepted に理由がある絵だけ認める（#3810 の tonari は生成原寸 1672x940）。
@@ -14,7 +14,7 @@ function expectedSize(name) {
   return entry.size;
 }
 
-await suite("ch1-visual-quality", async check => {
+await sourceStageSuite("ch1-visual-quality", async check => {
   for (const place of ["home", "tonari_inside", "street"]) {
   for (const [device, viewport] of [["desktop", { width: 1920, height: 1080 }], ["mobile", { width: 844, height: 390 }]]) {
     for (const [weather, seed] of [["sun", 2], ["cloud", 10], ["rain", 1]]) {

@@ -1,8 +1,8 @@
 // #694: real runHeat -> resultCard -> audience advice. No private-function extraction.
 import assert from "node:assert/strict";
-import { suite, storageSnapshot } from "./support.mjs";
+import { sourceStageSuite, storageSnapshot } from "./support.mjs";
 
-await suite("heat-advice", async check => {
+await sourceStageSuite("heat-advice", async check => {
   const cases = [
     ["tutorial", "late-auto"], ["tutorial", "early"], ["tutorial", "mixed"],
     ["drill", "late-auto"], ["drill", "early"], ["drill", "mixed"],

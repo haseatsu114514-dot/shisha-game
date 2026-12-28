@@ -3,7 +3,7 @@
 // 第5章の小会話（昼のあいさつ＋巡回）。地元: EDEN の最初の来店は任意場面「二つのダブルアップル」、次の日のEDENがアダムの会話。
 // 代金・好感度（第5章の通い +5）・回数は元の店の来店と同じ。
 import assert from "node:assert/strict";
-import { suite, baseURL, pickMapPin } from "./support.mjs";
+import { sourceStageSuite, baseURL, pickMapPin } from "./support.mjs";
 import { travelToCity } from "./station_helpers.mjs";
 
 const enableDataSaver = () => Object.defineProperty(navigator.connection, "saveData", { value: true });
@@ -61,7 +61,7 @@ async function seed(page, { level = 1, region = "home", met = {}, read = {}, aff
 
 }
 
-await suite("ch5-home-talks", async check => {
+await sourceStageSuite("ch5-home-talks", async check => {
   for (const mode of ["customer", "work", "cat"]) await check(`vertical-mukai-${mode}`, async page => {
     await seed(page, { region: "tokyo", met: { mukai_master: true, mashiro: true },
       flags: { _ch5_tokyo_van: true, _ch5_tokyo_attic: true, _vertical_map_tutorial_done: true, _award_tutorial: 4,

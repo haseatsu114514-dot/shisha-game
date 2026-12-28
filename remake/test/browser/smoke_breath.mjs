@@ -3,7 +3,7 @@
 // 煙は、画面に見えている人の口元からだけ出す。640×360 の canvas 1枚で、消えきったら自分で外れる。
 // 早送り・「動きを減らす」・自動操作では出さない。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const END = { type: "choice", choices: [{ text: "終える" }] };
 const TONARI = "res://assets/backgrounds/bg_tonari_inside_night.png";
@@ -45,7 +45,7 @@ const waitSmoke = (page, selector, min) => page.waitForFunction(([selector, min]
   return n >= min;
 }, [selector, min]);
 
-await suite("smoke-breath", async (check) => {
+await sourceStageSuite("smoke-breath", async (check) => {
   await check("vn-exhale-from-the-mouth", async (page) => {
     await startVn(page, [{ speaker: "sumi", face: "normal", text: "一服する" }, { type: "fx", id: "exhale", who: "sumi" }, { speaker: "", text: "煙が流れた。" }, END]);
     await shown(page, "一服する");

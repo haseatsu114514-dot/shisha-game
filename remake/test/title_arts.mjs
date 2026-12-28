@@ -1,8 +1,9 @@
 // 縦タイトルの個人絵10人分の切替・再表示・通信失敗と、目録に登録された個人絵の読込を実画面で確認。
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { suite, baseURL, storageSnapshot } from "./browser/support.mjs";
+import { sourceStageSuite, baseURL, storageSnapshot } from "./browser/support.mjs";
 
 const portrait = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 const short = { ...portrait, viewport: { width: 320, height: 568 } };
@@ -63,7 +64,7 @@ async function assertMenuFits(page, expectedRows = 5) {
   }), "Title controls should form a single vertical column");
 }
 
-await suite("title-arts", async (check) => {
+await sourceStageSuite("title-arts", async (check) => {
   await check("title-menu-opens-before-slow-art-and-falls-back-on-error", async page => {
     const pattern = "**/slow-title-art-test.png";
     let failImage;
@@ -253,7 +254,7 @@ await suite("title-arts", async (check) => {
         seen.add(file);
         assert.equal(await config.getAttribute("aria-current"), "true");
         await assertMenuFits(page);
-        await page.screenshot({ path: path.join(output, `${label}-${file}.png`), animations: "disabled" });
+        await savePortrait(page, { path: path.join(output, `${label}-${file}.png`), animations: "disabled" });
       }
       assert.deepEqual(seen, new Set(files));
       assert.deepEqual(await storageSnapshot(page), before, "Tapping the art changed saved progress");

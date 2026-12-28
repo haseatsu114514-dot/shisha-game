@@ -1,5 +1,6 @@
 // #354: 大会3/4炭と実際の交換1〜4炭。実入力・評価・操作領域・画面内の収まりを確認。
 // #2213: 熱管理の交換では炭焼きを挟まない。焼いておいた炭をトングで持ってきて、焼け具合は最初の炭焼きを引き継ぐ。
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -217,7 +218,7 @@ try {
         assert.deepEqual(sample.geometry, { separate: true, stripInside: true, carrierInside: true, separated: true,
           textInside: true, errorInside: true, accessible: true, pointer: "none", floating: 0 }, `${label}: ${JSON.stringify(sample.geometry)}`);
         if (shots && (i === count - 1 || phase === "just")) {
-          await page.waitForTimeout(270); await page.screenshot({ path: `${shots}/${label}-${i + 1}.png` });
+          await page.waitForTimeout(270); await savePortrait(page, { path: `${shots}/${label}-${i + 1}.png` });
         }
       }
       if (compact) {

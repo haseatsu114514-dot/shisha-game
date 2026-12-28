@@ -3,6 +3,7 @@
 // 旧版（classic）は39表情すべて、新版（new・既定の画風）は新版の絵がある表情を見る。
 // 新版に無い表情は、data.js の portraitInfo が新版の通常の絵を出す（旧絵を混ぜない）ので、新版では数えない。
 // CHROME_BIN=/usr/bin/chromium SHOTS=/tmp/portrait-qa node remake/test/portrait_unify.mjs
+import { savePortrait } from "./browser/portrait.mjs";
 import { createRequire } from "node:module";
 import fs from "node:fs";
 const require = createRequire(import.meta.url);
@@ -96,7 +97,7 @@ try {
             throw Error("Portrait clipping/loading: " + JSON.stringify({ style, character, face, viewport, ...measurement }));
           frames.push(JSON.stringify(measurement.layout));
           records.push({ viewport, style, character, face, ...measurement });
-          if (SHOTS) await page.screenshot({ path: `${SHOTS}/${character}-${style}-${viewport.width}-${face}.png` });
+          if (SHOTS) await savePortrait(page, { path: `${SHOTS}/${character}-${style}-${viewport.width}-${face}.png` });
           if (i < faces.length - 1) {
             await page.keyboard.press("Enter");
             await page.waitForTimeout(150);

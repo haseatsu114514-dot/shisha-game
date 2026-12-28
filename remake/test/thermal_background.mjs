@@ -1,6 +1,7 @@
 // 実温度の引継ぎ、吸い方・炭による上下、描画・スマホ・低減モード。
 // 序盤は色のない灰色→ぬるいうちに暖かい色→緑は安定・最適温だけ静かな虹、超えるとだんだん火事のように黄色→赤の炎（TH09・TH12・TH13・TH24）。
 // 温度計の一番上で爆発して焦げる（TH06）。ボウルは燃やさない（TH04）。熱管理は「炭を何個替える？」→焼いておいた炭をトングで持ってきて交換→吸い出しと同じダイヤル（TH14・TH21・TH39・#2213）。冷え切り・フレーバー切れもダメになる（TH19・TH20）。
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -50,7 +51,7 @@ try {
     return bins.filter(v => v > n * .02).length;
   });
   const haze = async () => [await page.locator('.bench').getAttribute('data-thermal-haze'), await page.locator('.bench-worker-stage').evaluate(e => e.style.filter)];
-  const shot = async name => { if (shots) await page.screenshot({ path: `${shots}/${name}.png` }); };
+  const shot = async name => { if (shots) await savePortrait(page, { path: `${shots}/${name}.png` }); };
   // 温度計と同じ適温端点。上限／不正値でも描画可能。
   assert.deepEqual(await page.evaluate(() => [0,.30,.42,.66,.6601,.76,.80,.85,.8999,.90,NaN].map(temp => T.thermal.thermalBand(T.conditions.visualTemperature(temp))).map(b=>b.id)),
     ['cold','warming','ready','ready','hot','fire','fire','fire','fire','inferno','cold']);

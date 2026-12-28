@@ -1,6 +1,7 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
-import { baseURL, suite, storageSnapshot } from "./support.mjs";
+import { baseURL, sourceStageSuite, storageSnapshot } from "./support.mjs";
 import { assertAxeStuck, flickFromHandle } from "./axe_flick_input.mjs";
 
 const game = page => page.locator('[data-test="axe-game"]');
@@ -14,7 +15,7 @@ async function capture(page, name) {
   if (!output) return;
   await fs.mkdir(output, { recursive: true });
   await page.waitForTimeout(350);
-  await page.screenshot({ path: `${output}/lesson-${name}.png` });
+  await savePortrait(page, { path: `${output}/lesson-${name}.png` });
 }
 async function pauseClock(page) {
   if (!clocked.has(page)) { await page.clock.install(); clocked.add(page); }
@@ -186,7 +187,7 @@ async function previewMatchesModel(page) {
   return expected;
 }
 
-await suite("axe-lesson", async check => {
+await sourceStageSuite("axe-lesson", async check => {
   for (const [label, options, touch] of [
     ["pc", { viewport: { width: 1280, height: 800 } }, false],
     ["touch-landscape", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, true],

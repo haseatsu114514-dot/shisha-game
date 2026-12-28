@@ -1,15 +1,16 @@
 // 第2〜4章の山場の演出（#3965・motions/moments.js の tasteFade／stageHush／shadowUnveil）を、通常速度の本番UIで確かめる。
 // 出る位置・後片付け・進行と保存を変えないこと・再開では出ないこと・動きを減らす設定では出ないことを見る。
 // SHOTS=/tmp/moments node remake/test/browser/chapter_moments.mjs で途中の画面を残せる。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const shots = process.env.SHOTS;
 if (shots) fs.mkdirSync(shots, { recursive: true });
 const moment = name => `.mo-moment[data-moment="${name}"]`;
 const text = page => page.evaluate(() => document.querySelector("#vn .vn-text")?.textContent || "");
-const snap = (page, name) => shots ? page.screenshot({ path: `${shots}/${name}-${page.viewportSize().width}.png` }) : null;
+const snap = (page, name) => shots ? savePortrait(page, { path: `${shots}/${name}-${page.viewportSize().width}.png` }) : null;
 const quiet = page => page.evaluate(async () => {
   const core = await import("./js/core/state.js");
   Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false });
@@ -78,7 +79,7 @@ async function reenterBeforeResult(page) {
   });
 }
 
-await suite("chapter-moments", async check => {
+await sourceStageSuite("chapter-moments", async check => {
   for (const viewport of [{ width: 1280, height: 720 }]) {
     const size = `${viewport.width}x${viewport.height}`;
 

@@ -1,4 +1,5 @@
 // 本番VN・共有の恋愛/友人API・セーブを実ブラウザで通す。正式台本の代用はテスト内だけ。
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from "node:assert/strict";
 import { assertFits } from "./browser/support.mjs";
 import fs from "node:fs";
@@ -146,7 +147,7 @@ try {
       await start("hiyori_preview_romance");
       assert.equal(await page.locator(".vn-inner").evaluate((n) => getComputedStyle(n).color), "rgb(168, 52, 95)");
       await fit();
-      await page.screenshot({ path: path.join(artifacts, `${label}-inner.png`) });
+      await savePortrait(page, { path: path.join(artifacts, `${label}-inner.png`) });
       let spoken = await page.locator(".vn-text").innerText();
       for (let i = 0; i < 8 && !spoken.includes("帰りたくない"); i++) {
         assert(await page.locator("#vn").evaluate(n => n.classList.contains("active")), "Spoken confession was never reached");
@@ -157,7 +158,7 @@ try {
       assert(spoken.includes("帰りたくない"), "Inner confession never became spoken dialogue");
       assert(await page.locator(".vn-inner").evaluate((n) => n.hidden));
       await fit();
-      await page.screenshot({ path: path.join(artifacts, `${label}-spoken.png`) });
+      await savePortrait(page, { path: path.join(artifacts, `${label}-spoken.png`) });
       await page.evaluate(() => { QA.vn.vnTest.turbo = true; });
       await next(); await page.evaluate(() => window.scene);
       await page.evaluate(() => { QA.vn.vnTest.turbo = false; });

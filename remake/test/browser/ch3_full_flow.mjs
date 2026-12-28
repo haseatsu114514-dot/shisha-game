@@ -3,7 +3,7 @@
 // 1本のセーブで実UI・実saveだけで通す。導入の途中・大会の投票中・aftermathの途中でセーブ→リロードを挟み、
 // 跨ぎで場面や投票が再演されず進行が壊れないことも確認する。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const intro = id => `[data-test="ch3-intro-scene"][data-scene="${id}"]`;
@@ -59,7 +59,7 @@ async function seed(page) {
   });
 }
 
-await suite("ch3-full-flow", async check => {
+await sourceStageSuite("ch3-full-flow", async check => {
   await check("chapter-three-intro-tournament-win-and-aftermath-on-one-save", async page => {
     await seed(page);
     // 1. プロローグ完了

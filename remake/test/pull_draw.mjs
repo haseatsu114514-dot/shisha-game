@@ -1,4 +1,5 @@
 // 一口の間を実際の操作で確認する。連打・提供・温度・水泡・音・画面離脱をまとめて検証。
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -88,7 +89,7 @@ try {
     await page.locator('[data-test="step-next"]').click();
     await page.evaluate(() => window.run);
   };
-  const shot = async name => { if (shots) await page.screenshot({ path: `${shots}/${name}.png` }); };
+  const shot = async name => { if (shots) await savePortrait(page, { path: `${shots}/${name}.png` }); };
 
   await open();
   await page.mouse.click(1100, 24); // 本物のユーザー操作で音声を解放。

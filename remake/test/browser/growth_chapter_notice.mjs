@@ -1,6 +1,6 @@
 // 旧盤で遊んだ第1章の保存を移行し、第2章の朝に盤の組み直しを案内しないことを本物の runDaily で確認。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 async function setup(page) {
   page.setDefaultTimeout(30000);
@@ -34,7 +34,7 @@ async function setup(page) {
 
 const failure = async page => { const f = await page.evaluate(() => window.R?.failure); assert(!f, f); };
 
-await suite("growth-chapter-notice", async check => {
+await sourceStageSuite("growth-chapter-notice", async check => {
   for (const [label, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) await check(`ch2-first-morning-${label}`, async page => {
     await setup(page);
     await page.evaluate(() => R.run());

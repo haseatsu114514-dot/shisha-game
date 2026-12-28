@@ -1,7 +1,8 @@
 // Issue #647: real purchase/grants, old-box continuation, immediate band updates and indoor delivery.
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { suite, assertFits } from './support.mjs';
+import { sourceStageSuite, assertFits } from './support.mjs';
 const shots = process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser';
 fs.mkdirSync(shots, { recursive: true });
 async function setup(page) {
@@ -16,7 +17,7 @@ async function setup(page) {
   });
 }
 const tap = (page, selector, touch) => touch ? page.locator(selector).tap() : page.locator(selector).click();
-await suite('ch1-feedback', async check => {
+await sourceStageSuite('ch1-feedback', async check => {
   for (const [name, touch, options] of [['touch', true, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }]]) {
     // くじは店ごとに1種類（KJ11）。地元の本店はシーシャくじ（g1000）だけ（旧500円の箱は廃止）
     for (const grade of ['g1000']) await check(`${name}-${grade}-full-box-and-refill`, async page => {
@@ -130,7 +131,7 @@ await suite('ch1-feedback', async check => {
       assert.equal(immediate.empty.selected, 'false'); assert(immediate.empty.zoneHidden); assert.match(immediate.empty.text, /未選択/);
       await tap(page, '[data-test="mix-plus-mint"]', touch);
       await assertFits(page, '[data-test="mix-ok"]');
-      await page.screenshot({ path: `${shots}/${name}-immediate-mix.png` });
+      await savePortrait(page, { path: `${shots}/${name}-immediate-mix.png` });
     }, options);
     await check(`${name}-single-mint-at-home`, async page => {
       await setup(page);

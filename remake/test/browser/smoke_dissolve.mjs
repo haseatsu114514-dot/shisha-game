@@ -3,7 +3,7 @@
 // node remake/test/browser/smoke_dissolve.mjs（プレビューサーバーが必要）
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 async function prepare(page) {
   await page.evaluate(async () => {
@@ -65,7 +65,7 @@ async function settled(page) {
   });
 }
 
-await suite("smoke-dissolve", async (check) => {
+await sourceStageSuite("smoke-dissolve", async (check) => {
   await check("warm-smoke-art", async (page) => {
     await prepare(page);
     // Blob URL でもマスクの取り違えや絵の欠落を見逃さない。

@@ -1,6 +1,6 @@
 // VOL07: 斧投げBar・クラブSEAM・ボドゲカフェで自分の道具を一度だけ買い、ミニゲームの画面で効き目が見える。
 import assert from "node:assert/strict";
-import { suite, assertFits, baseURL } from "./support.mjs";
+import { sourceStageSuite, assertFits, baseURL } from "./support.mjs";
 import { flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
 const t = id => `[data-test="${id}"]`;
 
@@ -63,7 +63,7 @@ async function axeThrow(page) {
   await axePhase(page, "result"); await page.locator(t('axe-action') + ':not([disabled])').click();
 }
 
-await suite("hobby-gear", async check => {
+await sourceStageSuite("hobby-gear", async check => {
   await check("axe-bar-hatchet", async page => {
     await setup(page, { chapter: 1, day: 5, slot: 1, money: 20000 },
       { _axe_bar_rumor_done: true, _hiyori_meeting_done: true, _axe_lesson_done: true });

@@ -1,6 +1,7 @@
 // 提供成功/失敗、同じ調整セルへの2回の実プレイ、単工程のヘッダー。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
-import { suite, assertFits, storageSnapshot } from "./support.mjs";
+import { sourceStageSuite, assertFits, storageSnapshot } from "./support.mjs";
 import { useLegacyBoard } from "./legacy-board.mjs";
 import { assertCraftProgress } from "./craft_progress_assertions.mjs";
 
@@ -27,7 +28,7 @@ const active = page => page.locator('.bench-phase[aria-current="step"]').getAttr
 const headerLabels = page => page.locator(".bench-phase-copy b").allTextContents();
 const fits = page => assertCraftProgress(page);
 
-await suite("craft-progress", async check => {
+await sourceStageSuite("craft-progress", async check => {
   for (const [size, viewport, touch] of [
     ["desktop", { width: 1280, height: 720 }, false],
     ["phone", { width: 844, height: 390 }, true],
@@ -149,7 +150,7 @@ await suite("craft-progress", async check => {
       assert.equal(await clock.textContent(), before);
       assert.equal(await page.evaluate(() => guideStarts), 0, "Initial explanation must hold the countdown");
       assert.equal(await page.locator('.bench-panel').evaluate(n => n.inert), true);
-      await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/${name}-steam-guide-open.png` });
+      await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/${name}-steam-guide-open.png` });
       if (mobile) await close.tap(); else await page.keyboard.press("Enter");
       await page.waitForFunction(() => document.activeElement?.matches(".bench-guide summary"));
       await page.waitForFunction(() => guideStarts === 1);
@@ -203,7 +204,7 @@ await suite("craft-progress", async check => {
       await page.waitForFunction(() => !document.querySelector('[data-test="pull-stop"]')?.disabled);
       assert.equal(await active(page), "pull");
       await fits(page);
-      await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/${name}-pull.png` });
+      await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/${name}-pull.png` });
       // 本番の吸う/提供ボタンを操作する。自動解決は提供確認まで使わない。
       for (let i = 0; i < 2; i++) {
         await page.waitForFunction(() => {
@@ -229,7 +230,7 @@ await suite("craft-progress", async check => {
       const summary = await page.locator('.rc-summary').textContent();
       assert.match(summary, /審査員へシーシャを提供した/);
       assert.doesNotMatch(summary, /[「」]|吸ってもらおう/);
-      await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/${name}-serve.png` });
+      await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/${name}-serve.png` });
       await page.locator('[data-test="step-next"]').click();
       await page.evaluate(() => window.run);
       for (const round of [1, 2]) {
@@ -246,7 +247,7 @@ await suite("craft-progress", async check => {
         assert.equal(lead, round === 1 ? "少し煙が軽くなりました" : "また煙が軽くなりました");
         await fits(page);
         await assertFits(page, '.care-coals-lead, .care-coals-ask, .care-coal');
-        await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/${name}-care${round}.png` });
+        await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/${name}-care${round}.png` });
         // 既存の炭の交換・吸引を自動操作して結果を取得。実時間20分の待ちはない。
         await page.evaluate(() => { T.session.craftTest.auto = "good"; });
         await page.locator('[data-test="care-coal-1"]').click();

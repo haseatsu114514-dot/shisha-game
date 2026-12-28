@@ -1,8 +1,8 @@
 // #2190 final item 6: saved craft fixtures rendered through the actual final result table.
 import assert from "node:assert/strict";
-import { suite, baseURL, assertFits, storageSnapshot } from "./support.mjs";
+import { sourceStageSuite, baseURL, assertFits, storageSnapshot } from "./support.mjs";
 
-await suite("judge-comment-2190", async check => {
+await sourceStageSuite("judge-comment-2190", async check => {
   await check("vertical-mix-change", async page => {
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");

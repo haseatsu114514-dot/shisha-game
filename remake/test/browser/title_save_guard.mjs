@@ -1,6 +1,6 @@
 // #4026 現在DAY7・AUTOはDAY5。各ケースは独立したブラウザーコンテキストで実行する。
 import assert from "node:assert/strict";
-import { baseURL, suite } from "./support.mjs";
+import { baseURL, sourceStageSuite } from "./support.mjs";
 
 const fixture = new URL("test/browser/fixtures/title_save.html", baseURL);
 const button = (page, name) => page.getByRole("button", { name, exact: true });
@@ -28,7 +28,7 @@ async function assertLeft(page, day, attempts) {
   [day, day, attempts, "yes"]);
 }
 
-await suite("title-save-guard", async check => {
+await sourceStageSuite("title-save-guard", async check => {
   await check("save-failure-indicator-until-recovery", async page => {
     const indicator = page.locator(".save-failed-notice");
     const prompt = indicator.locator("p");

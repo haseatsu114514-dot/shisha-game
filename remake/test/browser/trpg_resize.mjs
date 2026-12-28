@@ -1,3 +1,4 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,7 +29,7 @@ try{for(const scenario of ['ordinary-cup','shark-last-order']){
   await p.waitForFunction(()=>__resizeGate.pending.length>0,null,{polling:'raf'});
   const stale=await p.evaluate(layoutSnapshot);records.push({scenario,details,state:'before-fit',...stale});
   fs.writeFileSync(path.join(out,`${scenario}-${details}-before-fit.json`),JSON.stringify(stale,null,2));
-  await p.screenshot({path:path.join(out,`${scenario}-${details}-before-fit.png`)});
+  await savePortrait(p, {path:path.join(out,`${scenario}-${details}-before-fit.png`)});
   assert.equal(stale.rotate, null);
   assert.equal(stale.stage.box.width,390,'The delayed callback has not yet resized the portrait stage');
   assert(stale.stage.box.height > stale.viewport.height, 'The old dimensions must not fit the smaller viewport');
@@ -43,7 +44,7 @@ try{for(const scenario of ['ordinary-cup','shark-last-order']){
   assert.equal(await p.locator('.trpg-roll-details').evaluate(el => el.open), details);
   assert(ready.actions.length >= 2);
   assert(ready.actions.every(a=>a.points.length===5&&a.points.every(x=>x.hit)));
-  await p.screenshot({path:path.join(out,`${scenario}-${details}-after-fit.png`)});
+  await savePortrait(p, {path:path.join(out,`${scenario}-${details}-after-fit.png`)});
   // Persistent unrelated obstruction is not part of readiness and remains a failure.
   await p.evaluate(()=>{const e=document.createElement('div');e.id='persistent-obstruction';e.style='position:fixed;inset:0;z-index:2000;background:#0008';document.body.append(e);});
   await settledPreview(p);const blocked=await p.evaluate(layoutSnapshot);records.push({scenario,details,state:'persistent-obstruction',...blocked});

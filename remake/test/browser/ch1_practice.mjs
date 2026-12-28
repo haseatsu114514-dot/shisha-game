@@ -1,7 +1,8 @@
 // #451 B/C: real fixed nights, experience boundaries, partial care and saved progress.
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { suite, assertFits, passTutorialLesson } from "./support.mjs";
+import { sourceStageSuite, assertFits, passTutorialLesson } from "./support.mjs";
 const shots = process.env.SHOTS || ".codex/artifacts/remake-browser/practice-controls";
 fs.mkdirSync(shots, { recursive: true });
 
@@ -100,7 +101,7 @@ function assertMidFull(r, kind = "rival_battle") {
   assert(r.state.flags._ch1_mid.practiceDone && r.state.flags._ch1_mid.feedbackRead && r.state.flags._ev_midcheck);
 }
 
-await suite("ch1-practice", async run => {
+await sourceStageSuite("ch1-practice", async run => {
   const check = (...args) => !process.env.TEST_CASES || new RegExp(process.env.TEST_CASES).test(args[0]) ? run(...args) : Promise.resolve();
   // 現行newGameから作られる履歴とDAY3途中保存だけを対象にする。
   for (const [label, flags, reviewIntro] of [
@@ -231,7 +232,7 @@ await suite("ch1-practice", async run => {
         await assertFits(page, ".care-coal, .care-coals-lead");
         // 案内を個別に確認し、文が出ない場合も失敗させる。
         await assertFits(page, ".care-coals-ask");
-        if (round === 1) await page.screenshot({ path: `${shots}/${device}-care-menu.png` });
+        if (round === 1) await savePortrait(page, { path: `${shots}/${device}-care-menu.png` });
         await page.evaluate(() => P.craft.craftTest.auto = "good");
         await select(page, '[data-test="care-coal-1"]', touch);
         await page.locator('[data-test="care-confirm"]').click();

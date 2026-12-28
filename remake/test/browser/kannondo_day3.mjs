@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const t = (id) => `[data-test="${id}"]`;
 const map = ".map:not(.done):not([data-revealing='true'])";
@@ -59,7 +59,7 @@ async function freeMap(page) {
   assert.equal(await page.locator(t("pin-shop")).count(), 1);
 }
 
-await suite("kannondo-day3", async (check) => {
+await sourceStageSuite("kannondo-day3", async (check) => {
   for (const [label, options] of [
     ["pc", { viewport: { width: 1280, height: 720 } }],
     ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],

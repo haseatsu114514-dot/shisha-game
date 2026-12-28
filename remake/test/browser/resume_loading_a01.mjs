@@ -3,9 +3,9 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { baseURL, suite } from "./support.mjs";
+import { baseURL, sourceStageSuite } from "./support.mjs";
 
-await suite("resume-loading-a01", async check => {
+await sourceStageSuite("resume-loading-a01", async check => {
   await check("save-data-new-game-stall-keeps-title-until-a-fresh-tap", async page => {
     await page.addInitScript(() => Object.defineProperty(navigator.connection, "saveData", { value: true }));
     const laterScripts = [];

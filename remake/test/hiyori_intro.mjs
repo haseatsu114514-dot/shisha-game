@@ -1,13 +1,14 @@
 // 本番の相席台本で、名乗り後の紹介・画像・PC/スマホ・既読保存を確認する。
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { suite } from "./browser/support.mjs";
+import { sourceStageSuite } from "./browser/support.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const artifacts = path.resolve(root, process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser");
 
-await suite("hiyori-intro", async (check) => {
+await sourceStageSuite("hiyori-intro", async (check) => {
   for (const [label, options] of [
     ["desktop", {}],
     ["mobile", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],
@@ -72,7 +73,7 @@ await suite("hiyori-intro", async (check) => {
       assert(cutin.portrait.endsWith("/img/ui/character_intros/graphic/hiyori.webp"));
       assert.deepEqual(cutin.seen, ["hiyori"]);
       assert(label === "reduced-motion" ? cutin.animations === 0 : cutin.animations > 0);
-      await page.screenshot({ path: path.join(artifacts, `hiyori-intro-${label}-cutin.png`) });
+      await savePortrait(page, { path: path.join(artifacts, `hiyori-intro-${label}-cutin.png`) });
       await page.locator(".cutin").click(); await page.keyboard.press("Enter");
       assert.equal(await page.locator('.cutin:not(.out)').count(), 1);
       await page.locator(".cutin").waitFor({ state: "detached" });

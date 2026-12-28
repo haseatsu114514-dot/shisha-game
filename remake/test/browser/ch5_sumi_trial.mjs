@@ -3,7 +3,7 @@
 // 戻れば行動を使わない。講評だけ中断した保存は、次の tonari で講評から読む（作り直さない）。
 // BASE_URL=http://127.0.0.1:8151/remake/ node remake/test/browser/ch5_sumi_trial.mjs
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
@@ -53,7 +53,7 @@ async function seed(page, { slot = 1, trial = undefined, dubai = false, region =
 
 }
 
-await suite("ch5-sumi-trial", async check => {
+await sourceStageSuite("ch5-sumi-trial", async check => {
   for (const [name, width, height, hasTouch] of [
     ["phone", 844, 390, true],
     ["pc", 1280, 720, false],

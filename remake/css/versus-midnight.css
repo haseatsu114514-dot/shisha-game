@@ -1,0 +1,434 @@
+/* 水煙VS専用。作業台に色変数を流さず、店先と対戦の紙面だけに夜景を刷る。 */
+.versus {
+  --alley: url("../img/ui/versus/midnight.svg");
+  --plume: url("../img/ui/versus/plume.svg");
+  --ink-night: #120a29;
+  --enamel: #3a206b;
+  --silver: #e7ddff;
+  --brass-line: linear-gradient(105deg,#a45d38,#fff4bd 26%,#f8b441 48%,#ffeab4 78%,#90512d);
+  --sv-surround:
+    url("../img/ui/versus/rim.svg") center top / var(--sv-width) var(--sv-offset) no-repeat,
+    url("../img/ui/versus/rim.svg") center bottom / var(--sv-width) var(--sv-offset) no-repeat,
+    radial-gradient(ellipse at 50% 30%,#522491,#110928 77%);
+}
+#versus :is(.sv-select,.vd-select,.sv-result,.sv-duel-result) {
+  --sv-coal: var(--ink-night);
+  --night: var(--ink-night);
+  --sv-cabinet: linear-gradient(#170b34af,#190c38b8),var(--alley) center bottom / 100% 43% no-repeat,#2c145d;
+  background: var(--sv-cabinet);
+}
+
+/* 顔と瓶の間に細い金の見切り。下段は夜景にメニューを載せる。 */
+#versus .sv-play[data-poster="table"] .sv-display {
+  background: var(--alley) center bottom / 100% 40% no-repeat,#301868;
+}
+#versus .sv-play[data-poster="table"] .sv-display::after {
+  background: linear-gradient(transparent 60%,#18093555),linear-gradient(#1d0d48aa,#6333a578 calc(var(--stage) * .56),#25114e calc(var(--stage) * .96),transparent var(--stage)),
+    var(--alley) center bottom / 100% calc(100% - var(--stage)) no-repeat;
+}
+#versus .sv-play[data-poster="table"] .sv-sides span {
+  background:
+    linear-gradient(var(--sv-slice),transparent 69%,#ffebb9 69.3% 70%,#170b35 70.4% 72%,#d19bff 72.3% 73%,transparent 73.3%),
+    radial-gradient(#1b0d44aa 1px,transparent 1.2px) 0 0 / 4px 4px,
+    repeating-conic-gradient(at 46% 44%,#fff1 0deg 5deg,transparent 5deg 13deg),
+    linear-gradient(145deg,#291554,var(--accent) 165%);
+}
+.sv-play[data-poster="table"] .sv-sides span:nth-child(1) { --accent:#735dff; }
+.sv-play[data-poster="table"] .sv-sides span:nth-child(2) { --accent:#ec52ba; }
+.sv-play[data-poster="table"] .sv-sides span:nth-child(3) { --accent:#ca438e; }
+.sv-play[data-poster="table"] .sv-sides span:nth-child(4) { --accent:#34ccd4; }
+.sv-play[data-poster="table"] .sv-logo-vapor {
+  content:"";
+  position:absolute;
+  inset:0 -5% 0;
+  mask-image:linear-gradient(#000 58%,transparent 94%);
+  background:var(--plume) center / 100% 100%;
+  z-index:-1;
+}
+#versus:has(.sv-play) .sv-size .sv-full::before {
+  background:#1a0c38;
+  border-block:1px solid #cda5fa;
+}
+#versus:has(.sv-play) .sv-title-notes {
+  background:var(--brass-line) center top / 85% 1px no-repeat,
+    linear-gradient(#1e103be0,#100920 85%),var(--alley) center bottom / 100% 160%;
+  color:var(--silver);
+}
+#versus .sv-play:focus-visible .sv-start, #versus .sv-free:focus-visible {
+  outline:3px solid white;
+  outline-offset:-5px;
+}
+
+/* 選手と店主。選んだ席にだけ火を入れる。 */
+#versus :is(.sv-select,.vd-select) header,
+.versus :is(.sv-sizing,.sv-browser,.vd-options,.vd-profile) h2 {
+  background:var(--brass-line) bottom / 100% 2px no-repeat,
+    linear-gradient(110deg,#1d0c3d 10%,#321560db 62%,#14072d6b 62%),
+    var(--plume) right center / 60% 130% no-repeat,#170d34;
+  color:white;
+}
+#versus :is(.sv-select,.vd-select) h1 {
+  text-shadow:-1px 2px #1d0b3a,-3px 4px #cb3481;
+  letter-spacing:.015em;
+}
+#versus :is(.sv-select,.vd-select) h1::before {
+  width:.69em;
+  background:url("../img/ui/versus/spark.svg") center / contain no-repeat;
+}
+#versus .sv-rival[aria-pressed="false"]:enabled {
+  border-color:#8d72c2;
+  box-shadow:0 3px #09051d;
+}
+#versus .sv-rival[aria-pressed="true"] {
+  box-shadow:0 0 0 2px #ffc832,0 5px #fc572d;
+}
+#versus .sv-judge-chip[aria-pressed="false"] { background:#31195d; }
+#versus .sv-judge-chip[aria-pressed="true"], #versus .sv-comment {
+  --violet:#572199;
+  background:#f6f1ff;
+  border-inline-color:#f6f1ff;
+  box-shadow:inset 0 -2px #b597e0;
+}
+#versus .sv-stakes .sv-judges-open { background:var(--silver); box-shadow:inset 0 -3px #b58ae0; }
+.sv-select .vt-dpad { background-color:#311761; border-color:#bf95fb; }
+.vd-select .vd-choice span { background:linear-gradient(110deg,#674598 44%,#261441 44%); }
+#versus .vd-choice[aria-pressed="false"][data-one=""][data-two=""] { background:#876db1; }
+#versus .vd-select footer .vd-settings, #versus .vd-select .vd-info::before,
+#versus .vd-select .vd-arrow {
+  background:var(--enamel);
+  box-shadow:inset 0 2px #af83ea,inset 0 -3px #160e34;
+}
+#versus :is(.vd-select,.sv-duel-result) footer .sv-back {
+  background:var(--silver);
+  box-shadow:inset 0 -3px #9674c5;
+}
+
+/* 二つのモードを移る火種。再開ラベルには横幅を譲る。 */
+#versus:has(.sv-play[data-poster="table"]) :is(.sv-start,.sv-free) {
+  transition:filter .09s;
+}
+#versus .sv-play:focus .sv-start:not(:has(small))::before,
+#versus .sv-free:focus::before {
+  content:"";
+  position:absolute;
+  left:11%;
+  height:76%;
+  width:8%;
+  background:url("../img/ui/versus/spark.svg") center / contain no-repeat;
+  filter:drop-shadow(1px 1px #241040);
+}
+#versus .sv-play:active .sv-start,
+#versus :is(.sv-free,.sv-go,.sv-back,.vd-choice):active { filter:brightness(1.35); }
+#versus .sv-tally { text-shadow:1px 2px #130829; }
+.versus :is(.sv-sizing,.sv-browser) {
+  background:#f0eaff;
+  box-shadow:0 0 0 2px #c7a1ff,0 6px #552495;
+}
+.versus .sv-sizing [data-size][aria-pressed="false"], .versus .vd-profile section { background:#251542; }
+.versus .sv-sizing button.sv-quick[aria-pressed="false"] { background:#ded0fa; border-color:#7644ba; }
+.versus .sv-sizing button.sv-quick[aria-pressed="true"], .versus .sv-sizing form button { background:#502299; }
+.versus :is(.vd-options,.sv-judges-sheet,.sv-report) {
+  background:#1a0e38;
+  border-color:#ceb3ff;
+}
+#versus .vd-select .vd-name input,
+#versus .vd-select :is(.vd-level,.vd-series button)[aria-pressed="false"] { background:#372056; }
+#versus .vd-select .vd-name input:focus { background:#502385; }
+
+/* 開幕。目線の帯から店主の名乗りに移る打音に煙を合わせる。 */
+.sv-stage .sv-rush::after, .sv-stage .sv-floor::after,
+.versus .battle-vs .vs-plane::before {
+  content:"";
+  position:absolute;
+  inset:auto 0 0;
+  height:42%;
+  background:var(--plume) center / 100% 100% no-repeat;
+  opacity:.55;
+  pointer-events:none;
+}
+.sv-stage .sv-floor {
+  background:linear-gradient(transparent,#211048ee 30%,#170a34 70%);
+}
+.sv-stage .sv-floor::after { z-index:-1; opacity:.38; mask-image:linear-gradient(black 52%,transparent); }
+.sv-stage .sv-gaze { box-shadow:0 -3px #ffeaba,0 5px #8a4fdd; }
+.versus .battle-vs .vs-strip {
+  background:linear-gradient(115deg,transparent 50%,#210d4caa 50% 53%,#210d4c66 53%),var(--tint);
+  border-color:#ffdd9d;
+}
+.versus .battle-vs .vs-back {
+  background:linear-gradient(130deg,#5127ad70,transparent 40%,#190733b0),var(--tint);
+}
+.versus .battle-vs .vs-plane::before { mask-image:linear-gradient(black 60%,transparent); z-index:1; bottom:40%; height:18%; opacity:.3; }
+.versus .battle-vs .vs-fighter:nth-child(even) .vs-plane::before { bottom:42%; rotate:180deg; }
+
+/* 票の左右と店色は固定。結果の主役にだけ放射状の光を置く。 */
+#versus .sv-result .sv-score {
+  background:var(--brass-line) center top / 100% 2px no-repeat,
+    linear-gradient(112deg,#513060,#1c0d3d 38% 62%,#65215e);
+  border-color:#cdabf4;
+}
+.sv-result .sv-report { background:#251240; }
+.sv-result[data-result="win"] .sv-winner {
+  background:radial-gradient(ellipse at 33% 38%,#ffefb6 4%,#ffad5766 40%,transparent 68%),
+    var(--plume) center bottom / 100% 38% no-repeat,
+    repeating-conic-gradient(from -6deg at 33% 38%,#602498 0 9deg,#8339b1 9deg 18deg);
+}
+.sv-result[data-result="lose"] .sv-winner {
+  background:linear-gradient(106deg,transparent 18%,#25105c99),var(--scene) center 25% / cover;
+}
+#versus :is(.sv-result,.sv-duel-result,.vd-select) .sv-go {
+  background:linear-gradient(112deg,transparent 84%,#ffa926 84%),linear-gradient(#fff293,#ffde55 52%,#ffce44 52%);
+  box-shadow:inset 0 2px #fff6c2,inset 0 -4px #c56529;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .versus:not(.reduce-shake) .sv-logo-vapor { animation:vs-exhale 5s ease-in-out infinite alternate; }
+  .versus:not(.reduce-shake) .sv-stage .sv-rush::after { animation:vs-billow .58s var(--hit) steps(12) both; }
+  .versus:not(.reduce-shake) .sv-rival[aria-pressed="true"]::before,
+  .versus:not(.reduce-shake) :is(.sv-sizing,.sv-browser,.vd-options,.sv-report,.sv-judges-sheet)[open] {
+    animation:vs-seat-in .15s steps(6) backwards;
+  }
+  .versus:not(.reduce-shake) :is(.sv-select,.vd-select,.sv-result) > header {
+    animation:vs-seat-in .19s steps(8) backwards;
+  }
+  #versus .sv-play:focus .sv-start::before, #versus .sv-free:focus::before {
+    animation:vs-kindled 1.2s steps(4) infinite alternate;
+  }
+}
+@keyframes vs-exhale { to { scale:1.04 1.06; translate:0 -3%; } }
+@keyframes vs-billow {
+  from { translate:0 45%; opacity:0; }
+  35% { opacity:.92; }
+  to { translate:0 -85%; opacity:0; }
+}
+@keyframes vs-seat-in { from { translate:-5% 0; opacity:.4; } }
+@keyframes vs-kindled { to { translate:0 -6%; scale:1.08; } }
+
+/* 店の屋上から選手へ。X用の余白だけに描き、操作面の座標は変えない。 */
+.versus:has(#versus > :is(.vd-select,.sv-wait:only-child)) {
+  --sv-surround:
+    url("../img/ui/versus/logo.svg") center top / auto var(--sv-offset) no-repeat,
+    url("../img/ui/versus/rooftop.svg") center top / var(--sv-width) var(--sv-offset) no-repeat,
+    var(--alley) center bottom / var(--sv-width) var(--sv-offset) no-repeat,
+    #100922;
+}
+#versus > .sv-wait:only-child {
+  inset:0;
+  display:grid;
+  place-content:center;
+  gap:3cqh;
+  color:#ffefc4;
+  background:var(--plume) center / 115% auto no-repeat,
+    var(--alley) center bottom / 100% 38% no-repeat,#1b0d3c;
+}
+#versus > .sv-wait:only-child::before {
+  content:"";
+  height:32cqw;
+  background:url("../img/ui/versus/clash.svg") center / contain no-repeat;
+}
+
+/* 炭火が灯った側に黄色の札を渡す。再開時は副題の幅を優先。 */
+#versus:has(.sv-play[data-poster="table"]) {
+  --lit-plate:linear-gradient(112deg,#ed531f 9%,#601643 9% 10%,transparent 10% 86%,#ff9e1b 86%),
+    linear-gradient(#fff6b5,#ffde58 52%,#ffca35 52%,#ffb736);
+  --cold-plate:linear-gradient(112deg,#bc93ff 9%,#210b40 9% 10%,transparent 10% 86%,#352064 86%),
+    linear-gradient(#7947bf,#582da2 52%,#482581 52%,#381866);
+}
+#versus .sv-play[data-poster="table"] .sv-start,
+#versus:has(.sv-play[data-poster="table"]) .sv-free:focus {
+  background:var(--lit-plate);
+  color:#170d32;
+  border-color:#fff3ad #ffe895 #bd441b;
+  text-shadow:0 1px #fff08d;
+}
+#versus:has(.sv-play[data-poster="table"]) .sv-free:not(:focus),
+#versus:has(.sv-free:focus) .sv-play[data-poster="table"] .sv-start {
+  background:var(--cold-plate);
+  color:white;
+  border-color:#e4bcff #ad80fb #311360;
+  text-shadow:1px 2px #1e0a40;
+}
+#versus:has(.sv-play[data-poster="table"]) :is(.sv-start,.sv-free) {
+  font-style:italic;
+  letter-spacing:.055em;
+}
+#versus .sv-play[data-poster="table"] .sv-start:has(small) { letter-spacing:-.025em; }
+#versus .sv-play[data-poster="table"] .sv-title-mark {
+  filter:drop-shadow(0 1.5cqw 0 #120925a6) drop-shadow(0 1px 1px #270531);
+}
+#versus .sv-play[data-poster="table"] .sv-catch {
+  background:linear-gradient(95deg,transparent,#160b32 14% 86%,transparent);
+}
+#versus:has(.sv-play) .sv-contact-note { color:#d6bef9; }
+
+/* 炭火の札と横切る店名。 */
+#versus .sv-rival[aria-pressed="true"]::before {
+  background:url("../img/ui/versus/spark.svg") .26em 46% / .95em auto no-repeat,
+    linear-gradient(#fff6b8,#ffd347 65%);
+  padding-left:1.45em;
+  color:var(--ink-night);
+}
+#versus .sv-rival:enabled .sv-label {
+  clip-path:polygon(0 16%,100% 0,100% 100%,0 100%);
+  background:linear-gradient(177deg,var(--accent) 15%,transparent 16%),
+    linear-gradient(112deg,#381966 0 53%,#180c33 53%);
+}
+#versus .sv-rival[aria-pressed="true"] .sv-label {
+  background:linear-gradient(112deg,var(--accent) 49%,#fff1ae 49% 50%,#180c33 50%) top / 100% 66% no-repeat,#180c33;
+}
+#versus .sv-rival:enabled .sv-label small { text-shadow:1px 1px #170928; }
+#versus .vd-select .vd-versus em {
+  width:30cqw;
+  aspect-ratio:192/146;
+  top:65%;
+  transform:translate(-50%,-50%);
+  background:url("../img/ui/versus/clash.svg") center / contain no-repeat;
+  color:transparent;
+  text-shadow:none;
+  -webkit-text-stroke:0;
+}
+#versus .vd-select .vd-versus em::before { content:none; }
+#versus .vd-select .vd-style {
+  background:linear-gradient(115deg,transparent 62%,#10072080 62%),
+    linear-gradient(#39205d,#180c30);
+}
+#versus .vd-select .vd-style b {
+  text-shadow:2px 2px #180c35,0 3px #835bb7;
+  letter-spacing:.06em;
+}
+#versus .vd-select .vd-player[aria-pressed="true"] .vd-style {
+  box-shadow:inset 0 -4px var(--p);
+  background:linear-gradient(115deg,transparent 60%,#1a0c32a1 60%),
+    linear-gradient(#632976,#200c39);
+}
+#versus .vd-select .vd-art {
+  background:var(--plume) center bottom / 150% 48% no-repeat,
+    radial-gradient(#22114370 1px,transparent 1.3px) 0 0 / 5px 5px,
+    repeating-conic-gradient(from 14deg at 54% 52%,#fff2 0deg 7deg,transparent 7deg 18deg),
+    linear-gradient(158deg,var(--p),#53207b 80%);
+}
+#versus .vd-choice[aria-pressed="true"] { filter:drop-shadow(0 3px #fff2af); }
+#versus .vd-choice[aria-pressed="true"] img { scale:1.1; transform-origin:bottom; }
+#versus .vd-select footer .sv-go, #versus .sv-result footer .sv-go {
+  letter-spacing:.07em;
+  text-shadow:0 1px #fff8bb;
+}
+
+/* 店名の上下に真鍮の細線。煙は背景に沈め、明るい輪郭で名乗りを切る。 */
+.sv-stage .sv-floor small {
+  display:flex;
+  align-items:center;
+  gap:.75em;
+  color:#ffeab6;
+}
+.sv-stage .sv-floor small::before, .sv-stage .sv-floor small::after {
+  content:"";
+  width:10cqw;
+  height:.45em;
+  background:var(--brass-line);
+  clip-path:polygon(0 45%,77% 33%,87% 0,100% 50%,87% 100%,77% 67%,0 55%);
+}
+.sv-stage .sv-floor small::after { scale:-1 1; }
+.sv-stage .sv-no { box-shadow:inset 0 -3px var(--accent); }
+.sv-stage .sv-floor::before { opacity:.13; }
+#versus .sv-result .sv-exp {
+  background:linear-gradient(112deg,#442676 19%,#2f1858 19% 75%,#26134b 75%);
+  border-left:3px solid #b992ff;
+}
+.versus :is(.sv-sizing,.sv-browser,.vd-options,.sv-judges-sheet,.sv-report,.vd-profile)::backdrop {
+  background:#0d0627cb;
+  backdrop-filter:blur(3px);
+}
+.versus :is(.sv-sizing,.sv-browser,.vd-options,.vd-profile) h2 {
+  border-bottom:0;
+  padding-left:1em;
+  text-shadow:2px 2px #280d4b,0 3px #ab387e;
+}
+.versus :is(.sv-sizing,.sv-browser,.vd-options,.vd-profile) h2::before {
+  content:"";
+  display:inline-block;
+  vertical-align:-.1em;
+  width:.8em;
+  height:1.1em;
+  margin-right:.45em;
+  background:url("../img/ui/versus/spark.svg") center / contain no-repeat;
+  transform:none;
+  clip-path:none;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .versus:not(.reduce-shake) :is(.vd-select .vd-versus em,.sv-wait:only-child::before) {
+    transform-origin:0 0;
+    animation:vs-strike .24s steps(10) backwards;
+  }
+  .versus:not(.reduce-shake) .vd-choice[aria-pressed="true"] img {
+    animation:vs-seat-in .14s steps(6) backwards;
+  }
+  .versus:not(.reduce-shake) .sv-result .sv-score { animation:vs-seat-in .21s steps(8) backwards; }
+}
+@keyframes vs-strike {
+  from { scale:1.5; opacity:0; }
+  70% { scale:.9; opacity:1; }
+}
+
+/* 台に沿って渦を描き、顔とガラスの手前は空ける。 */
+.sv-play[data-poster="table"] .sv-rig::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:url("../img/ui/versus/spiral.svg") center / 100% 100% no-repeat;
+  opacity:.83;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .versus:not(.reduce-shake) .sv-play[data-poster="table"] .sv-rig::before {
+    animation:vs-coil 3.2s ease-in-out infinite alternate;
+  }
+}
+@keyframes vs-coil { to { translate:0 -1%; opacity:.58; } }
+
+/* 対戦モードの一騎打ちだけに、選手選択の印を再掲。 */
+.versus .battle-vs[data-count="2"] .vs-type img {
+  content:url("../img/ui/versus/clash.svg");
+  width:82%;
+  margin:auto;
+}
+.versus .battle-vs[data-count="2"] .vs-caption::before {
+  background:var(--brass-line) top / 100% 3px no-repeat,
+    linear-gradient(110deg,#281041eb 15%,#130b2afc 64%,#39195c);
+  border:0;
+  box-shadow:0 4px #10071d;
+  transform:skewX(-9deg);
+}
+.versus .battle-vs[data-count="2"] .vs-name {
+  font-family:var(--font);
+  font-style:italic;
+  font-weight:900;
+  text-shadow:-.04em .06em #733cb2;
+}
+.versus .battle-vs[data-count="2"] .vs-shop {
+  color:#ffe7a6;
+  font-family:var(--sv-score-face);
+  letter-spacing:.035em;
+}
+.versus .battle-vs[data-count="2"] .vs-shield {
+  clip-path:polygon(9% 0,100% 0,100% 87%,91% 100%,0 100%,0 13%);
+}
+#versus .sv-result[data-result="lose"] .sv-winner h1 {
+  text-shadow:-.05em .06em #804bba,-.09em .1em #1b0e30;
+}
+#versus .sv-result .sv-winner::after {
+  content:"";
+  position:absolute;
+  inset:auto 0 0;
+  height:12%;
+  background:var(--brass-line);
+  clip-path:polygon(0 88%,48% 97%,100% 83%,100% 100%,0 100%);
+  pointer-events:none;
+}
+
+/* 小型端末では右上の髪飾りを歯車の左に、口元をルビより上に置く。 */
+@media (max-width:370px), (max-height:710px) {
+  .sv-play[data-poster="table"] .sv-sides [data-boss="ageha"] {
+    --at-y:40%;
+    --at-x:39%;
+    --head:min(65cqw,57cqh);
+  }
+}

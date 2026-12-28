@@ -1,10 +1,11 @@
 // #533: 見比べて確定・針穴の残留・目印と光の分離を本番の工程で操作する。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { suite, assertFits, storageSnapshot, baseURL } from "./support.mjs";
+import { sourceStageSuite, assertFits, storageSnapshot, baseURL } from "./support.mjs";
 const shots = process.env.SHOTS;
 if (shots) fs.mkdirSync(shots, { recursive: true });
-const capture = async (page, name) => { if (shots) await page.screenshot({ path: `${shots}/${name}.png` }); };
+const capture = async (page, name) => { if (shots) await savePortrait(page, { path: `${shots}/${name}.png` }); };
 const click = (page, selector, touch) => touch ? page.locator(selector).tap() : page.locator(selector).click();
 async function demoKeyboardLoop(page) {
   await page.waitForFunction(() => document.activeElement?.classList.contains("bench-demo-skip"));
@@ -48,7 +49,7 @@ async function setup(page) {
     await F.session.openBench(F.cs).ready;
   });
 }
-await suite("craft-materials", async check => {
+await sourceStageSuite("craft-materials", async check => {
   for (const [device, touch, options] of [["pc", false, {}], ["touch", true,
     { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" }]]) {
     await check(`${device}-foil-free-lid-shows-vent-guidance`, async page => {

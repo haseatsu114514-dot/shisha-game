@@ -1,7 +1,8 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { suite, storageSnapshot } from "./support.mjs";
+import { sourceStageSuite, storageSnapshot } from "./support.mjs";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const selector = '[data-test="cfg-portrait-style"]';
@@ -75,7 +76,7 @@ async function startScene(page, privateOutfit = false) {
   await page.evaluate(async () => (await import("./js/vn/engine.js")).flushSeenLines());
 }
 
-await suite("portrait-style", async check => {
+await sourceStageSuite("portrait-style", async check => {
   for (const touch of [false, true]) {
     const label = touch ? "landscape-touch" : "desktop";
     const options = { viewport: touch ? { width: 844, height: 390 } : { width: 1280, height: 720 }, hasTouch: touch };
@@ -125,7 +126,7 @@ await suite("portrait-style", async check => {
       const before = await snapshot(page), saved = await savedWithoutConfig(page);
       const srcs = await page.locator(portraits).evaluateAll(images => images.map(image => image.src));
       await settings(page);
-      await page.screenshot({ path: path.resolve(root, process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser", `portrait-style-${label}-settings.png`) });
+      await savePortrait(page, { path: path.resolve(root, process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser", `portrait-style-${label}-settings.png`) });
       for (const value of ["new", "classic", "new", "classic", "new"]) {
         await change(page, value);
         assert.deepEqual(await snapshot(page), before, "Settings do not advance dialogue, reorder people or mutate game state");

@@ -1,6 +1,6 @@
 // #321: 本番の行動・固定夜・旧セーブで、遭遇条件、移動、給与と行動枠を確認する。
 import assert from 'node:assert/strict';
-import { suite } from './support.mjs';
+import { sourceStageSuite } from './support.mjs';
 
 const touch = { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' };
 async function setup(page, day = 4, slot = 1) {
@@ -55,7 +55,7 @@ async function nextMorning(page, day) {
   assert.equal(r.error, undefined);
   return r;
 }
-await suite('action-context', async check => {
+await sourceStageSuite('action-context', async check => {
   const selected = process.env.TEST_CASES?.split(',');
   const run = (label, body, options = {}) => !selected || selected.includes(label)
     ? check(label, body, { reducedMotion: 'reduce', ...options }) : Promise.resolve();
