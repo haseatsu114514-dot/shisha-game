@@ -30,21 +30,20 @@
 |---|---|
 | [#6412](https://github.com/haseatsu114514-dot/shisha-game/pull/6412) `089865134` | 別担当の作業中・ゲスト立ち絵。44ファイルと #6415 の6ファイルに重複なし。仮統合でも衝突なし。#6078 との扱いは担当側に残す |
 | [codex/vs-dot-title](https://github.com/haseatsu114514-dot/shisha-game/tree/codex/vs-dot-title/docs/qa/vs-dot/title) | `8da285215` が担当側の基本案（タヌキッシュリッドの台と薄い影）、`b12fe641` は大きな影・動く熱源の比較専用。両方が #6415 の `versus-title.css` の同じ擬似要素と競合。どちらも丸ごと取り込まない |
-| [#6414](https://github.com/haseatsu114514-dot/shisha-game/issues/6414) | タイトルの台だけの差し替えを追跡。素材は基本案の `remake/img/ui/versus/dot/title/rig.webp`。画像・台の寸法・炭火位置と、別案の `silhouette.svg` および影CSSを区別。現見本の台と機材は未差し替え |
+| [#6414](https://github.com/haseatsu114514-dot/shisha-game/issues/6414) | [担当側の台だけを取り出す手順](https://github.com/haseatsu114514-dot/shisha-game/issues/6414#issuecomment-8151702371) を参照。4ファイルに絞った差分の適用チェックは85a17527で成功。未適用。素材は基本案の `remake/img/ui/versus/dot/title/rig.webp`。画像・台の寸法・炭火位置と、別案の `silhouette.svg` および影CSSを区別。現見本の台と機材は未差し替え |
 | [codex/vs-dot-gear](https://github.com/haseatsu114514-dot/shisha-game/tree/codex/vs-dot-gear/docs/qa/vs-dot/gear) `d82716ba` | プレイ中の機材104点の比較用。`rigDots=1` で試す別案。#6415 対象外 |
-| [codex/vs-dot-faces](https://github.com/haseatsu114514-dot/shisha-game/tree/codex/vs-dot-faces/docs/qa/vs-dot/faces) `cfe98154` | 対戦中の顔アイコン候補。選手選択の寄り調整と区別。#6415 対象外 |
+| [codex/vs-dot-faces](https://github.com/haseatsu114514-dot/shisha-game/tree/codex/vs-dot-faces/docs/qa/vs-dot/faces) `cfe98154` | [#6416](https://github.com/haseatsu114514-dot/shisha-game/issues/6416) で追跡する対戦中の顔アイコン候補。選手選択の寄り調整と区別。#6415 対象外 |
 
 ## 検証と取得
 
 撮影基準は `13677ab9` と当時のローカル差分。#6415 は後発の #6410 を保持した `54ce0cb1` 上で実装。Chromium 156 で縦390×844、320×568とPC 1280×720を再確認した。タイトル・あげはの相手札・あげは対アダムの原寸9枚が再検証時とバイト一致。通常7表示は各サイズでDotGothic16・1行。全6人の両席、戻る、4人の選択、会話・ログ・設定、機材、水入れまで確認。`versus-title-battle-mode`、`versus_duel.mjs`、`battle_trial.mjs` が成功。実機、アプリ内ブラウザ、通信・全編通しは未確認。公開版の実機確認は #6343。
 
-Cloudで参照するときは作業ツリーを切り替えず、未使用のディレクトリに参照ブランチだけを取得する。PNGはGit LFS。下の例はGit LFSが使用できる環境向け。
+Cloudで参照するときは作業ツリーを切り替えず、未使用のディレクトリに参照ブランチだけを取得する。PNGはGit LFS。下記の方法で別コピーに実体を取得し、照合した。大規模なリポジトリ全体の走査を避けられる。
 
 ```sh
-GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 --single-branch --filter=blob:none --sparse --branch codex/vs-d-reference https://github.com/haseatsu114514-dot/shisha-game.git vs-d-view
-cd vs-d-view
-GIT_LFS_SKIP_SMUDGE=1 git sparse-checkout set docs/qa/vs-d-reference
-git lfs pull --include="docs/qa/vs-d-reference/**" --exclude=""
+GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 --single-branch --filter=blob:none --sparse --branch codex/vs-d-reference https://github.com/haseatsu114514-dot/shisha-game.git vs-d-art
+cd vs-d-art
+GIT_LFS_SKIP_SMUDGE=0 git -c filter.lfs.process='git-lfs filter-process' -c filter.lfs.required=true sparse-checkout set docs/qa/vs-d-reference
 cd docs/qa/vs-d-reference
 sha256sum -c SHA256SUMS
 ```
