@@ -124,8 +124,8 @@ function paintOrbit(ctx, canvas, phase, t, whole, final, calm) {
   const eclipse = lunar ? ease(clamp((sweep - .58) / .42)) : 0;
   const shrink = final && !calm ? ease(clamp((t - .7) / .28)) : 0;
   const angle = calm ? 0 : whole / 1120, scale = canvas.width / 700;
-  const flame = phase === "A" ? "#ff2543" : "#ffab26";
-  const color = rainbow ? "#42dfee" : flame;
+  const flame = phase === "A" ? "#ff5556" : "#ffba59";
+  const color = rainbow ? "#56eddf" : flame;
   const grad = (g, ...colors) => {
     colors.forEach((c, i) => g.addColorStop(i / (colors.length - 1), c));
     return g;
@@ -154,7 +154,7 @@ function paintOrbit(ctx, canvas, phase, t, whole, final, calm) {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(scale, 0, 0, scale, canvas.width / 2, canvas.height * .444);
   const h = canvas.height / scale;
-  ctx.fillStyle = grad(ctx.createRadialGradient(0, 0, 40, 0, 0, 650), color, "#4a3adb", "#282476", "#151641");
+  ctx.fillStyle = grad(ctx.createRadialGradient(0, 0, 40, 0, 0, 650), color, "#164063", "#171632", "#100b1c");
   ctx.fillRect(-350, -h * .444, 700, h);
   ctx.save();
   ctx.rotate(angle * .28);
@@ -183,14 +183,14 @@ function paintOrbit(ctx, canvas, phase, t, whole, final, calm) {
   ctx.globalAlpha = 1;
   const zoom = (1 - shrink * .92) * (calm ? 1 : 1.1 - .13 * ease(clamp(whole / 640)));
   ctx.scale(zoom, zoom);
-  const yellow = "#ffdc41", ink = "#151641";
+  const yellow = "#ffdc90", ink = "#1b1023";
   ctx.save();
   ctx.rotate(angle * .57);
   for (let i = 0; i < 8; i++) {
     const start = i * TAU / 8;
     const x = 268 * Math.cos(start), y = 268 * Math.sin(start);
-    const accent = i % 2 ? "#42dfee" : yellow;
-    arc(268, accent, 6, start + .1, start + .56);
+    const accent = i % 2 ? "#56eddf" : yellow;
+    arc(268, accent, 4, start + .1, start + .56);
     // 八角の金具と同じ留め鋲。
     ctx.beginPath();
     ctx.arc(x, y, 11, 0, TAU);
@@ -201,7 +201,8 @@ function paintOrbit(ctx, canvas, phase, t, whole, final, calm) {
     ctx.stroke();
   }
   arc(206, ink, 78);
-  arc(237, "#bffaff", 5);
+  arc(242, "#ab6939", 5);
+  arc(235, yellow, 3);
   ctx.restore();
   const jewels = rainbow ? ["#ff5869", "#ffb331", "#fff26b", "#55ffb8", "#33d9ff", "#6467ff", "#e678ff"] : [flame];
   ctx.save();
@@ -215,7 +216,7 @@ function paintOrbit(ctx, canvas, phase, t, whole, final, calm) {
     arc(202, "#fffced", 9, a - .02, a + .02);
   }
   ctx.restore();
-  arc(169, "#bffaff", 5);
+  arc(169, yellow, 4);
 
   // 三日月の内側から星が点火。最後の一玉だけは影が差し、銀の光冠に変わる。
   ctx.save();
@@ -223,12 +224,12 @@ function paintOrbit(ctx, canvas, phase, t, whole, final, calm) {
   const moon = new Path2D("M47 -119A129 129 0 1 0 120 45A105 105 0 1 1 47 -119Z");
   ctx.lineJoin = "round";
   ctx.strokeStyle = ink;
-  ctx.lineWidth = 22;
+  ctx.lineWidth = 15;
   ctx.stroke(moon);
-  ctx.fillStyle = "#ff4576";
+  ctx.fillStyle = "#ac511f";
   ctx.fill(moon);
   ctx.translate(-4, -9);
-  ctx.fillStyle = yellow;
+  ctx.fillStyle = grad(ctx.createLinearGradient(-96, -122, 87, 109), "#fffea9", "#ffc362", "#fff8cd", "#db8436");
   ctx.fill(moon);
   ctx.restore();
   halo(30, -18, 124, color);

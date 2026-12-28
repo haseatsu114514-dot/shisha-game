@@ -4,6 +4,7 @@
 // - 連続（5回・10回）: 玉が次々に出て玉置きに並ぶ → 玉の並んだ札を1枚ずつ開く。S賞・ラストワン賞は1枚ずつ大きく見せる。
 // - SKIP 中とテストの高速送りでは回さずに札だけ出す（ラストワン賞はトーストで知らせる）。
 import { el, sleep } from "../core/util.js";
+import { calmFlash } from "../core/transition-kit.js";
 import { layers, toast } from "../core/ui.js";
 import { SE, createKujiAudio } from "../core/audio.js";
 import { RAMUNE } from "../core/ramune.js";
@@ -43,8 +44,41 @@ function openOverlay(ov) {
   }
   ov.classList.add("vt-kj");
   ov.dataset.fitHeight = "live";
+  let keyboard = false;
   const mounted = mountMotion(ov, { portrait: true });
-  return () => mounted.remove();
+  ov.setAttribute("role", "dialog");
+  ov.setAttribute("aria-label", "シーシャくじ");
+  ov.setAttribute("aria-modal", "true");
+  ov.onpointerdown = () => { keyboard = false; };
+  ov.onkeydown = event => {
+    keyboard = true;
+    if (event.repeat && (event.key === "Enter" || event.key === " ")) event.preventDefault();
+    // 上位賞を拡大した間は背後の一覧にフォーカスを渡さない。
+    const layer = ov.querySelector(".kj-showcase") || ov;
+    if (event.key !== "Tab") {
+      const list = layer.querySelector(".kuji-multi-cards, .kj-body");
+      if (!list || list.scrollHeight <= list.clientHeight) return;
+      const turn = { ArrowUp: -78, ArrowDown: 78, PageUp: -list.clientHeight, PageDown: list.clientHeight }[event.key];
+      if (turn) {
+        event.preventDefault();
+        list.scrollTop += turn;
+      }
+      return;
+    }
+    const items = [...layer.querySelectorAll("button")].filter(b => !b.closest("[inert]") && b.offsetWidth && getComputedStyle(b).visibility === "visible");
+    event.preventDefault();
+    if (!items.length) return;
+    const index = items.indexOf(document.activeElement);
+    items[(index + (event.shiftKey ? -1 : 1) + items.length) % items.length].focus({ preventScroll: true });
+  };
+  return () => {
+    mounted.remove();
+    // 購入後に売り場が描き直される。Enterを押し続けても再購入しないようタブへ戻す。
+    if (keyboard) requestAnimationFrame(() => {
+      if (document.activeElement !== document.body) return;
+      document.querySelector('[data-test="sheet-shop-tab-kuji"]')?.focus({ preventScroll: true });
+    });
+  };
 }
 /** ガラガラを置く器。縦の舞台では 1280×720 の座標の箱を、抽選器のまわりが幅いっぱいになる倍率で置く（中身は箱の外へもはみ出して描く） */
 function machineHost(ov) {
@@ -186,8 +220,9 @@ function revealOne(ov, prize, skip, prev, machine = {}) {
       ov.prepend(back, card);
       card.classList.add("reveal");
       back.classList.add("on");
+      if (ov.classList.contains("vt-kj")) card.querySelector(".kuji-close").focus({ preventScroll: true });
       cardSound(prize.rank, sounds);
-      if (kit && !stillOnly()) {
+      if (kit && !calmFlash()) {
         // 光の粒は札の後ろ（明るい紙の上に重ねると濁って見える）。札のまわりにだけ見える
         fx = kit.createFx(ov, { className: "kj-fx kj-fx-card" });
         back.after(fx.canvas);
@@ -278,7 +313,10 @@ export function revealMany(results, count, machine = {}) {
     ]);
     const ov = el("div.kuji-overlay.kuji-multi", { dataset: { test: "kuji-multi-reveal", rank: best } }, [back, panel]);
     closeOverlay = openOverlay(ov);
-    if (quick) return;
+    if (quick) {
+      if (portrait) close.focus({ preventScroll: true });
+      return;
+    }
 
     /** 札の中心（ステージの座標） */
     const centerOf = (node) => {
@@ -303,6 +341,7 @@ export function revealMany(results, count, machine = {}) {
       flipping = false;
       // 同じ場所を連打しても閉じないよう、めくるボタンの枠は受取内訳に渡す。
       if (portrait) {
+        close.focus({ preventScroll: true });
         const hits = results.filter(p => p.rank === best);
         const label = best === "LAST" ? rankWord(hits[0]) : `${rankWord(hits[0])}　${hits.length}本`;
         flipBtn.replaceWith(el(`span.kj-tally-result.rank-${best}`, [
@@ -326,11 +365,13 @@ export function revealMany(results, count, machine = {}) {
         prizeSounds.stop();
         showFx?.destroy(); showFx = null;
         layer.remove();
+        if (portrait) flipBtn.focus({ preventScroll: true });
         shownDone();
       };
       layer.onclick = (e) => { e.stopPropagation(); SE.click(); end(); };
       closeShow = end;
       ov.append(layer);
+      if (portrait) big.querySelector(".kuji-close").focus({ preventScroll: true });
       cardSound(prize.rank, prizeSounds);
       if (fx) {
         showFx = kit.createFx(layer, { className: "kj-fx kj-fx-card" });
@@ -369,9 +410,10 @@ export function revealMany(results, count, machine = {}) {
       kit = loaded;
       panel.classList.remove("kj-wait");
       panel.classList.add("kj-in");
+      if (portrait) flipBtn.focus({ preventScroll: true });
       if (kit) back.prepend(scenery(ov, kit));
       back.classList.add("on");
-      if (kit && !stillOnly()) {
+      if (kit && !calmFlash()) {
         fx = kit.createFx(ov, { className: "kj-fx kj-fx-card" });
         back.after(fx.canvas); // 粒は札の後ろ
       }

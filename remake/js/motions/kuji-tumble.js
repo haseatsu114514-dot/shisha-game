@@ -9,7 +9,7 @@ const GLASS = [
   ["#42f3df", "#0085b4", "#99ffed"], // 翡翠
 ];
 
-// 影と照り返しを明快に塗り分け、転がっても光源は画面左上に固定する。
+// 反射色と映り込みを重ね、転がっても光源は画面左上に固定する。
 function paintPearl(image, [color, shadow, rim], scale) {
   image.width = image.height = 112 * scale;
   const c = image.getContext("2d");
@@ -22,14 +22,16 @@ function paintPearl(image, [color, shadow, rim], scale) {
     c.fillStyle = fill;
     c.fill();
   }
-  oval(0, 0, 44, 44, 0, "#151641");
-  oval(0, 0, 40, 40, 0, shadow);
+  const glass = c.createRadialGradient(-12, -19, 2, 0, 0, 44);
+  ["#fffceb", color, shadow, "#211226", rim].forEach((ink, i) =>
+    glass.addColorStop([0, .37, .78, .94, 1][i], ink));
+  oval(0, 0, 44, 44, 0, glass);
   c.clip();
-  oval(-7, -10, 40, 35, -.6, color);
-  oval(-9, -17, 32, 18, -.45, "#ffffff30");
-  oval(-19, -21, 13, 7, -.64, "#fff");
-  oval(1, -29, 4, 4, 0, "#fff");
-  oval(20, 25, 13, 3, -.75, rim);
+  oval(-8, -19, 31, 15, -.37, "#ffffff27");
+  oval(-19, -21, 11, 6, -.64, "#fff");
+  oval(2, -30, 4, 4, 0, "#fff");
+  oval(12, 30, 13, 4, -.4, rim);
+  oval(27, 18, 3, 3, 0, "#ffffea");
   c.restore();
   return image;
 }

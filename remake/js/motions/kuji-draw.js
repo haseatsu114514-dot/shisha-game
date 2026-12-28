@@ -1,11 +1,11 @@
-// 縦画面の福引き。回し始めのタップは演出を早めるだけで、賞玉の順も数も受け取ったまま。
+// 縦画面の福引き。タップ・ドラッグは胴の動きだけを変え、賞玉の順も数も受け取ったまま。
 // 座標は画面の幅700。玉の当たり判定は抽選には使わず、賞玉だけ出口から受け皿まで時刻で動かす。
 import { el, sleep } from "../core/util.js";
 import { SE, createKujiAudio, warmKujiAudio, preloadBubbling, startBubbling } from "../core/audio.js";
 import { reducedMotion, calmFlash } from "../core/transition-kit.js";
 import { kujiBallUrl, lookOf } from "./kuji-art.js";
 import { openingFor, playOpening } from "./kuji-opening.js";
-import { showPrizePearl, warmKujiOptics } from "./kuji-optics.js";
+import { opticalUrl, warmKujiOptics } from "./kuji-optics.js";
 import { BALL, RANK_LIGHT } from "./garagara-stage.js";
 import { createGlass } from "./kuji-glass.js";
 import { glassPearl, drawPrizeGold } from "./kuji-tumble.js";
@@ -19,16 +19,52 @@ const ramp = (t, a, b) => smooth(clamp((t - a) / (b - a)));
 const top = r => r === "S" || r === "LAST";
 const RANKS = ["C", "B", "A", "S", "LAST"];
 const PULL = 190,
-  STOP = 1770,
-  AUTO = 920;
+  STOP = 1740,
+  AUTO = 1400;
 const EXIT = 250,
   CUP = 344;
 
-function turn(t) {
-  if (t < PULL) return -0.46 * ramp(t, 0, PULL);
-  if (t < STOP) return -0.46 + (TAU * 2 + 0.46) * ramp(t, PULL, STOP);
-  const k = t - STOP;
-  return TAU * 2 + 0.074 * Math.sin(k * 0.028) * Math.exp(-k / 100);
+// 指で予備回転した分を先頭に繋ぐ。減速しきる前に爪がかかり、軸が一度戻る。
+function turn(t, pull) {
+  if (t < 0) return pull;
+  const wind = pull > .05 ? pull : -.46;
+  if (t < PULL) return pull + (wind - pull) * ramp(t, 0, PULL);
+  const k = clamp((t - PULL) / (STOP - PULL));
+  if (t < STOP) return wind + (TAU * 2 - wind) * (k * k * (3 - 2 * k) * .84 + k * .16);
+  const rest = t - STOP;
+  return TAU * 2 + .098 * Math.sin(rest * .032) * Math.exp(-rest / 103);
+}
+
+// 握り玉をつかんだ時だけ指の角度を追う。離す・中断・長押しのいずれでも自走する。
+function crankInput(button, start) {
+  let pointer, previous, pull = 0;
+  const point = e => {
+    const rect = button.getBoundingClientRect();
+    const k = Math.min(rect.width / 700, rect.height / 1170);
+    return [(e.clientX - rect.left - rect.width / 2) / k, (e.clientY - rect.top - rect.height * .444) / k];
+  };
+  button.onpointerdown = e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    const [x, y] = point(e);
+    if (Math.hypot(x - 127, y + 82) > 88) return;
+    pointer = e.pointerId;
+    button.setPointerCapture(pointer);
+    previous = Math.atan2(y, x);
+  };
+  button.onpointermove = e => {
+    if (e.pointerId !== pointer) return;
+    const [x, y] = point(e);
+    if (Math.hypot(x, y) < 50) return;
+    const angle = Math.atan2(y, x), delta = angle - previous;
+    pull = Math.min(Math.PI, Math.max(-.46, pull + Math.atan2(Math.sin(delta), Math.cos(delta))));
+    previous = angle;
+    if (pull >= Math.PI) start();
+  };
+  button.onlostpointercapture = () => {
+    pointer = undefined;
+    start();
+  };
+  return { get angle() { return pull; }, get held() { return pointer != null; } };
 }
 
 // 一つ前の玉を出し切ってから次の色に移る。上位賞は金具が開く直前に一拍止める。
@@ -57,6 +93,7 @@ function sequence(ranks) {
 function heading(title) {
   const key = ["S", "A", "B", "C"].map(r => el("span", [el("i", { style: { backgroundColor: BALL[r] } }), r + "賞"]));
   return el("div.kj-night-title", [
+    el("div.kj-brand", { "aria-hidden": "true", text: "Dr.fookah" }),
     el("div.kj-sign-title", { text: title || "シーシャくじ" }),
     el("div.kj-key", key),
   ]);
@@ -88,7 +125,7 @@ function light(g, h, y, angle, t, power, color, speed) {
   g.rotate(t * 0.00009 + angle * 0.07);
   for (let i = 0; i < 24; i++) {
     g.rotate(TAU / 24);
-    g.globalAlpha = (0.14 + power * 0.26) * (i % 3 === 0 ? 1 : 0.55);
+    g.globalAlpha = (0.032 + power * 0.20) * (i % 3 === 0 ? 1 : 0.55);
     g.beginPath();
     g.moveTo(0, 0);
     g.lineTo(-85, -h);
@@ -118,7 +155,10 @@ function light(g, h, y, angle, t, power, color, speed) {
 }
 
 function pearl(g, img, rank, x, y, r) {
-  if (rank !== "LAST") g.drawImage(img, 12, 12, 88, 88, x - r, y - r, r * 2, r * 2);
+  if (rank !== "LAST") {
+    const unit = img.width / 112;
+    g.drawImage(img, 12 * unit, 12 * unit, 88 * unit, 88 * unit, x - r, y - r, r * 2, r * 2);
+  }
   else if (img.complete && img.naturalWidth) g.drawImage(img, x - r, y - r, 2 * r, 2 * r);
   else {
     g.fillStyle = BALL[rank];
@@ -126,6 +166,33 @@ function pearl(g, img, rank, x, y, r) {
     g.arc(x, y, r, 0, TAU);
     g.fill();
   }
+}
+
+function corona(g, y, r, t, color, lift, rare) {
+  g.save();
+  g.translate(350, y);
+  g.rotate(t * .001);
+  g.globalCompositeOperation = "lighter";
+  g.globalAlpha = lift;
+  for (const radius of [1.16, 1.23, 1.64]) {
+    g.beginPath();
+    g.arc(0, 0, r * radius, 0, TAU);
+    g.strokeStyle = color + (radius === 1.23 ? "c4" : "6e");
+    g.lineWidth = 2;
+    g.stroke();
+  }
+  for (let i = 0; i < 48; i++) {
+    g.rotate(TAU / 48);
+    const len = i % 6 ? 1.5 : rare ? 3.7 : 2.4;
+    g.fillStyle = i % 6 ? color + "a0" : "#fff5d9";
+    g.beginPath();
+    g.moveTo(-2, r * 1.27);
+    g.lineTo(0, r * len);
+    g.lineTo(2, r * 1.27);
+    g.fill();
+    if (i % 6 === 0) glow(g, 0, r * 1.64, 38, color, lift);
+  }
+  g.restore();
 }
 
 // 水音に合わせて鉢の両端に泡が立つ。小さい泡ほど手前で消える。
@@ -141,8 +208,8 @@ function bubbles(g, t, power) {
     g.globalAlpha = power * Math.sin(u * Math.PI);
     g.beginPath();
     g.arc(x, y, r, 0, TAU);
-    g.fillStyle = "#42dfeed9";
-    g.strokeStyle = "#d5ffff";
+    g.fillStyle = "#aafffc35";
+    g.strokeStyle = "#ffeec8aa";
     g.lineWidth = 2.4;
     g.fill();
     g.stroke();
@@ -175,7 +242,7 @@ function smoke(g, y, t, k, hue) {
     g.bezierCurveTo(x + 97, -196, tip - 102, -300, tip + 20, -348);
     g.bezierCurveTo(tip - 53, -290, x + 153, -208, x + 28, -127);
     g.bezierCurveTo(x - 58, -90, 174, 1, 20, 5);
-    g.globalAlpha = k * .88;
+    g.globalAlpha = k * .53;
     g.fillStyle = mist;
     g.fill();
     g.globalAlpha *= .78;
@@ -196,7 +263,7 @@ function collection(g, drops, t, pics, y, shelf, scale) {
   for (const { i, rank, land } of drops) {
     const x = (i - (drops.length - 1) / 2) * gap;
     g.fillStyle = "#030a21cc";
-    g.strokeStyle = "#c2f5ff";
+    g.strokeStyle = "#d8b170";
     g.lineWidth = 2;
     g.beginPath();
     g.ellipse(350 + x, shelf + 6, 24, 19, 0, 0, TAU);
@@ -227,6 +294,12 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
   let stopWater;
   if (!calm && ranks.some(top)) void warmKujiOptics();
   const pics = Object.fromEntries([...new Set(ranks)].map(r => [r, glassPearl(r) || el("img", { src: kujiBallUrl(r) })]));
+  const noir = !multi && !calm && ranks[0] === "LAST"
+    ? el("img.kj-pearl-product", { src: opticalUrl("pearl-noir"), alt: "" }) : null;
+  if (!multi && ranks[0] === "S") {
+    pics.S = el("canvas");
+    drawPrizeGold(pics.S);
+  }
   const machine = createGlass(look);
   const night = el("canvas.kj-night"),
     rays = el("canvas.kj-light"),
@@ -250,8 +323,9 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
         pushed = true;
       },
     },
-    [el("span", { text: "まもなく回転" })]
+    [el("span", { text: "ハンドルを回す" })]
   );
+  const grip = crankInput(spin, () => { pushed = true; });
   const skip = el("button.kj-skip", {
     type: "button",
     text: "結果へ",
@@ -268,7 +342,8 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
     ...(still ? [] : [spin, skip]),
   ]);
   host.append(node);
-  const fx = still ? null : createFx(node, { view });
+  if (!still) skip.focus({ preventScroll: true });
+  const fx = calm ? null : createFx(node, { view });
   const stopped = () => skipped || !node.isConnected;
   let h = 0,
     oldTime = 0,
@@ -276,7 +351,8 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
     best = -1,
     lastTick = -1,
     change = -1,
-    shot = false;
+    shot = false,
+    pull = 0;
   const fit = () => {
     if (h === Math.round(view.h)) return;
     h = Math.round(view.h);
@@ -335,9 +411,8 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
       sounds.play("crash", rank === "S" ? 1.06 : 0.78, 0.85);
       sounds.play("bell", rank === "S" ? 1.14 : 0.88, 0.92);
     } else if (rank === "A") sounds.play("bell", 1.2, 0.69);
-    fx.ring(...pos, { r1: rare ? 530 : 210, flat: 0.36, color: colors[1], width: 8, life: 0.57 });
-
     if (calm) return;
+    fx.ring(...pos, { r1: rare ? 530 : 210, flat: 0.36, color: colors[1], width: 8, life: 0.57 });
     fx.burst(...pos, {
       n: rare ? 52 : rank === "A" ? 14 : 5,
       colors,
@@ -361,18 +436,20 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
     const power = 4 * spinK * (1 - spinK);
     // 上位賞は逆に少し巻き、爪が外れると同時に戻す。
     const wind = calm || !top(rank) ? 0 : ramp(t, pop - 350, pop - 95) * (1 - ramp(t, pop - 35, pop + 80));
-    const angle = turn(t) - .115 * wind;
+    const angle = turn(t, pull) - .115 * wind;
     const scale = Math.min(1, h / 1170);
     const close = calm ? 0 : ramp(t, STOP - 320, STOP + 250);
-    const zoom = scale * (1 - .032 * wind + 0.065 * power + close * (multi ? 0.13 : 0.52));
-    const offset = -close * (multi ? 86 : 301) * scale;
+    const zoom = scale * (1 - .032 * wind + 0.045 * power + close * (multi ? 0.13 : 0.52));
+    const impact = clamp((t - land) / 220);
+    const settle = calm ? 0 : (top(rank) ? 14 : 6) * Math.sin(impact * Math.PI * 2) * (1 - impact);
+    const offset = (-close * (multi ? 86 : 293) + settle) * scale;
     const y = h * 0.444 + offset;
     // 寄りの間も足と影の位置をそろえる。
     night.style.transform = `translateY(${offset}px) scale(${zoom / scale})`;
     const cy = y + CUP * zoom;
     const idx = cues.findLastIndex(cue => t >= cue);
     const step = steps[Math.max(0, idx)];
-    const color = idx < 0 ? "#61f7f4" : RANK_LIGHT[step][0];
+    const color = idx < 0 ? "#85eadf" : RANK_LIGHT[step][0];
     const gate = ramp(t, pop - 83, pop + 25) * (1 - ramp(t, pop + 60, land));
     const pressure = ramp(t, start - 65, pop) * (1 - ramp(t, pop, land));
     const pulse = ramp(t, land - 40, land + 80) * (1 - ramp(t, land + 80, land + 650));
@@ -402,7 +479,7 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
     ctx.translate(350, y);
     ctx.scale(zoom, zoom);
     // 景品の札に移るときは、本体といっしょに足元の影も消す。
-    ctx.fillStyle = "#151641";
+    ctx.fillStyle = "#070514a8";
     ctx.beginPath();
     ctx.ellipse(0, 419, 314, 48, 0, 0, TAU);
     ctx.fill();
@@ -425,22 +502,26 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
       const k = clamp((t - pop) / (land - pop));
       const bounce = Math.max(0, t - land);
       const dy = EXIT + (CUP - EXIT) * k * k - 28 * Math.abs(Math.sin(bounce * 0.018)) * Math.exp(-bounce / 140);
-      const lift = calm || top(rank) ? 0 : ramp(bounce, 155, 670);
-      const py = y + dy * zoom - lift * (cy - h * 0.5);
-      const r = (18 + 12 * ramp(k, 0, 0.42) + 48 * lift) * zoom;
+      const lift = calm || multi ? 0 : ramp(bounce, 160, top(rank) ? 825 : 605);
+      const py = y + dy * zoom - lift * (cy - h * .463);
+      const r = (18 + 12 * ramp(k, 0, .42)) * zoom + (top(rank) ? 106 : 64) * lift;
+      // 着地した一玉をそのまま前景に運び、光の環が開く位置で景品へ渡す。
       if (!calm) {
-        if (lift) {
-          ctx.fillStyle = `rgba(3,8,26,${0.61 * lift})`;
+        if (lift > 0) {
+          ctx.fillStyle = `rgba(6,5,22,${.83 * lift})`;
           ctx.fillRect(0, 0, 700, h);
+          corona(ctx, py, r, t, color, lift, top(rank));
         }
-        glow(ctx, 350, py, r * 2.65, color, 0.75);
+        glow(ctx, 350, py, r * 2.35, color, .68);
       }
-      pearl(ctx, pics[rank], rank, 350, py, r);
-      if (!shot && top(rank) && bounce >= 240 && !calm) {
+      // 黒銀玉も落下から大写しまで同じ軌道をたどる。撮影素材が届くまでは通常の玉で続ける。
+      if (noir?.complete && noir.naturalWidth) {
+        if (!noir.isConnected) node.append(el("div.kj-pearl-shot", { "aria-hidden": "true", dataset: { rank } }, [noir]));
+        // 448px角の透過画像のうち玉の半径は約182px。
+        noir.style.transform = `translate(-50%,-50%) translateY(${py}px) scale(${r / 182}) rotate(${-16 * (1 - lift)}deg)`;
+      } else pearl(ctx, pics[rank], rank, 350, py, r);
+      if (!shot && top(rank) && bounce >= 245 && !calm) {
         shot = true;
-        const gold = rank === "S" ? el("canvas.kj-pearl-product") : null;
-        if (gold) drawPrizeGold(gold);
-        showPrizePearl(node, rank, at(py), view, calm, gold);
         SE.kujiRare();
       }
     }
@@ -462,6 +543,7 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
     if (phases.length) await playOpening(node, phases, { sounds, calm, skipped: stopped });
     if (!stopped()) {
       spin.hidden = false;
+      spin.focus({ preventScroll: true });
       const ready = performance.now();
       let started,
         prev = ready;
@@ -472,8 +554,10 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
               resolve();
               return;
             }
-            if (!started && (pushed || now - ready >= AUTO)) {
-              started = now;
+            if (!started && (pushed || now - ready >= (grip.held ? 2900 : AUTO))) {
+              pull = grip.angle;
+              started = now - (pull > .05 ? PULL : 0);
+              skip.focus({ preventScroll: true });
               spin.remove();
               stopWater = startBubbling({ gain: .78 });
               sounds.play("build", 1.06, 0.73);
@@ -482,7 +566,10 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
             }
             const t = started ? now - started : -1;
             // 待っている間は、静止した金具や玉の衝突を計算し直さない。
-            if (started || h !== Math.round(view.h)) draw(t, now - prev);
+            if (started || pull !== grip.angle || h !== Math.round(view.h)) {
+              if (!started) pull = grip.angle;
+              draw(t, now - prev);
+            }
             prev = now;
             if (t >= last.land + hold) handoff();
             if (t >= last.land + hold + 235) resolve();
@@ -505,7 +592,11 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
   }
 
   function handoff() {
-    if (node.isConnected) onHandoff?.();
+    // 札と重なるフェード中、消えかけの「結果へ」に Tab が戻らないようにする。
+    if (node.isConnected && onHandoff) {
+      node.inert = true;
+      onHandoff();
+    }
     onHandoff = null;
   }
 }
