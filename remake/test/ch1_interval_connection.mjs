@@ -39,7 +39,7 @@ function stringify(value) {
   return JSON.stringify(value);
 }
 assert.equal(createHash('sha256').update(stringify(sortKeys(sumi))).digest('hex'),
-  '273767a9bc8a3b8d2a753e973805b3a14621bbed2815dfaee263446e89b3c119');
+  'cf0fb52a6ed2f5bcbf9bfd19d3adb212d847aa69ee11a63e6f4681755d971825');
 
 const data = read('remake/js/core/data.js');
 const files = data.match(/const DIALOGUE_FILES = \[([\s\S]*?)\];/);
@@ -92,7 +92,7 @@ const after = JSON.parse(read('data/dialogue/ch1_tournament.json')).dialogues
 const tonariAt = after.lines.findIndex(line => line.type === 'bg' && line.bg?.includes('bg_tonari_inside'));
 const toastAt = after.lines.findIndex(line => line.text === 'おう よくやった 今日は一杯 付き合え');
 assert(tonariAt > 0 && toastAt > tonariAt, 'the tonari toast follows the split point');
-assert.match(victory, /"今日は喜べ。帰ったら、一緒に一服しよう"/);
+assert.match(victory, /"今日は喜べ 帰ったら 一緒に一服しよう"/);
 assert.match(chapter, /import \{[^}]*\bgainStat\b[^}]*\} from "\.\.\/core\/stats\.js"/);
 
 const morning = scenes.find(scene => scene.dialogue_id === 'interval_day1_morning_win');

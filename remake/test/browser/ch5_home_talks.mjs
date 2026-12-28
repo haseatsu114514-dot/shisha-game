@@ -116,7 +116,7 @@ await sourceStageSuite("ch5-home-talks", async check => {
     await page.locator('[data-tab="people"]').click();
     const hints = await page.evaluate(() => Object.fromEntries(["ayatori", "steve", "volk"].map(id =>
       [id, document.querySelector(`.pp-row[data-person="${id}"] .pp-next`)?.textContent || ""])));
-    assert.deepEqual(hints, { ayatori: "次に煙幕で会うと、特別なイベントへ。", steve: "次にSmoke & Gloryで会うと、特別なイベントへ。", volk: "次に鉄の煙で会うと、特別なイベントへ。" });
+    assert.deepEqual(hints, { ayatori: "次に煙幕で会うと 特別なイベントへ", steve: "次にSmoke & Gloryで会うと 特別なイベントへ", volk: "次に鉄の煙で会うと 特別なイベントへ" });
     await page.locator('[data-test="status-close"]').click();
     const state = await get(page);
     assert.deepEqual([state.day, state.slot, state.flags._ch5_tokyo_talks, state.finales?.steve, state.finales?.volk, state.finales?.ayatori],
@@ -151,7 +151,7 @@ await sourceStageSuite("ch5-home-talks", async check => {
     await check(`${region}-load-shows-noor-finale-menu-hint-before-any-action`, async page => {
       await seed(page, { region, ...noorSave });
       await (region === "dubai" ? dubaiMapReady(page) : mapReady(page, { day: 51, slot: 0 }));
-      assert.deepEqual(await noorRow(page), { label: "恋愛ルート", next: "次にカフェ・オアシスで会うと、特別なイベントへ。" },
+      assert.deepEqual(await noorRow(page), { label: "恋愛ルート", next: "次にカフェ・オアシスで会うと 特別なイベントへ" },
         "the ♥5 finale is announced right after LOAD");
       untouched(await get(page), region);
     });
@@ -161,7 +161,7 @@ await sourceStageSuite("ch5-home-talks", async check => {
     await seed(page, { region: "dubai", ...noorSave, finales,
       romanceChoices: { ...noorSave.romanceChoices, bond_q2_noor: { char: "noor", value: 1, day: 12 } } });
     await dubaiMapReady(page);
-    assert.deepEqual(await noorRow(page), { label: "告白を選べる", next: "次の砂丘（ツアー代なし）で、滑ったあとの夕日の時間へ。" },
+    assert.deepEqual(await noorRow(page), { label: "告白を選べる", next: "次の砂丘（ツアー代なし）で 滑ったあとの夕日の時間へ" },
       "the waiting confession is announced right after LOAD");
     untouched(await get(page), "dubai", finales);
   });

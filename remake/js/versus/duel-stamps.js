@@ -81,7 +81,7 @@ export function createStamps(players, side, room) {
     choosing = change;
     backdrop = false;
     heading.textContent = change ? "セット" : "スタンプ";
-    hint.textContent = change ? "選んでセット。次のタップで送信" : "選んで送信。スタンプボタン長押しでセット";
+    hint.textContent = change ? "選んでセット 次のタップで送信" : "選んで送信 スタンプボタン長押しでセット";
     unset.hidden = !quick;
     if (!grid.childElementCount) for (const id of Object.keys(STAMPS[character])) {
       grid.append(el("button", { type: "button", value: id,

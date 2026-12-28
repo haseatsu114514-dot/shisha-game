@@ -8,7 +8,7 @@ export function craftContext(cs) {
     return { ...service, summary: `${recipient}へシーシャを提供した`,
       recipient, returned: `${recipient}へ戻せた`, waiting: "吸い比べるうちに" };
   }
-  if (cs.serviceRecipient) return { ...service, summary: `${cs.serviceRecipient}へ戻し、吸った様子を確かめる`,
+  if (cs.serviceRecipient) return { ...service, summary: `${cs.serviceRecipient}へ戻し 吸った様子を確かめる`,
     recipient: cs.serviceRecipient, returned: `${cs.serviceRecipient}へ戻せた`, waiting: "お客さんが吸ううちに" };
   const practice=cs.mode==="drill"||cs.mode==="rehearsal"||!!cs.practiceKind;
   // 第5章の最終戦は大会と同じ工程を使うが、提供先は投票するお客さん。
@@ -16,11 +16,11 @@ export function craftContext(cs) {
   if(cs.mode==="tutorial")return {title:"仕上がりの確認",summary:"スミさんと仕上がりを確かめる",recipient:"スミさん",returned:"スミさんと確かめられた",waiting:"試し吸いをするうちに"};
   if (practice) {
     const summary = cs.chapter === 2 && cs.practiceKind === "rehearsal"
-      ? "2回調整してから、スミさんに味を見てもらおう"
+      ? "2回調整してから スミさんに味を見てもらおう"
       : cs.chapter === 2 && cs.practiceKind === "early"
       ? "スミさんに仕上がりを見てもらう"
       : cs.chapter === 1 && cs.practiceKind === "rehearsal"
-      ? "次は15分後の調整。炭を何個替えるか決めよう"
+      ? "次は15分後の調整 炭を何個替えるか決めよう"
       : "自分で吸って仕上がりを確かめる";
     return {title:"試し吸い",summary,recipient:"自分",returned:"自分で仕上がりを確かめられた",waiting:"試し吸いを続けるうちに"};
   }

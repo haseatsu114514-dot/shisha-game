@@ -79,16 +79,15 @@ const lines = [steady, recovered, offbandHot, legacy].map(naruTastingLine);
 assert.equal(new Set(lines).size, 4, "安定／立て直し／終盤帯外／記録不足は別の一言");
 assert.equal(naruTastingLine(legacy), naruTastingLine({}));
 assert.match(naruTastingLine(steady), /最後まで熱を保った/);
-assert.match(naruTastingLine(recovered), /そこから戻したの、見てたよ/);
+assert.match(naruTastingLine(recovered), /そこから戻したの 見てたよ/);
 assert.match(naruTastingLine(offbandHot), /まだ詰められる/);
-assert.match(naruTastingLine(legacy), /結果が出たら、また話そうぜ/);
+assert.match(naruTastingLine(legacy), /結果が出たら また話そうぜ/);
 // 中立文は安定や立て直しのような品質の断定を含まない。
 for (const w of ["保った", "戻した", "詰められる"]) assert(!naruTastingLine(legacy).includes(w));
 
-// 台詞の体裁（lint 準拠）：末尾「。」なし・「。」3個未満・全角48字以内・旧名/略記なし。
+// 台詞の体裁（lint 準拠）：句読点なし・全角48字以内・旧名/略記なし。
 for (const line of [...lines]) {
-  assert(!/。$/.test(line.replace(/[」』）]+$/, "")), `台詞の末尾は「。」なし: ${line}`);
-  assert((line.match(/。/g) || []).length < 3, `「。」は3個未満: ${line}`);
+  assert(!/[。、]/.test(line), `句読点なし: ${line}`);
   const flen = [...line].reduce((n, ch) => n + (ch.charCodeAt(0) <= 0xff ? 0.5 : 1), 0);
   assert(flen <= 48, `全角48字以内: ${line}`);
   for (const bad of ["にしお", "ましろさん", "技術力", "洞察力"]) assert(!line.includes(bad));

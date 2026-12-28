@@ -252,6 +252,7 @@ header p { font: 700 clamp(15px, 4.2vw, 20px)/1.7 var(--oracle); }
 .reading { display: flex; align-items: center; gap: 15px; text-align: left; }
 
 h3 { font-size: clamp(17px, 4.7vw, 21px); color: var(--accent); margin-bottom: 6px; }
+h3 span { display: inline-block; }
 #story { font-size: 14px; line-height: 1.7; }
 #quip {
   margin-top: 16px;

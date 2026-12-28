@@ -842,7 +842,7 @@ await sourceStageSuite("portrait_live_scenes", async check => {
     await floor.locator(".fl-forecast-today").waitFor();
     assert.equal(await page.evaluate(async () => (await import("./js/core/state.js")).state.money), 5000);
     await floorAct(page, "fl-howto");
-    await floor.locator(".fl-forecast").filter({ hasText: "店員と、一通りやってみる" }).waitFor();
+    await floor.locator(".fl-forecast").filter({ hasText: "店員と 一通りやってみる" }).waitFor();
     await page.evaluate(() => window.floorAbort.abort());
     const outcome = await page.evaluate(async () => {
       const { state } = await import("./js/core/state.js");

@@ -21,7 +21,7 @@ export function scoringGuide() {
   ]);
   return el("div.axe-coach-diagram", [
     el("section.axe-coach-score-normal", [normal, el("div", [el("strong", { text: "通常" }),
-      el("p", { text: "リング1〜4点 · 5の円 · 赤い中心6点" }), el("small", { text: "赤は中央＋外側4か所。刃が触れた最高点" })])]),
+      el("p", { text: "リング1〜4点 · 5の円 · 赤い中心6点" }), el("small", { text: "赤は中央＋外側4か所 刃が触れた最高点" })])]),
     el("section.axe-coach-score-kill", [blue, el("div", [el("strong", { text: "宣言した青" }),
       el("p", { text: "外側7点 · 中心8点" }), el("small", { text: "その青以外は0点 · 1ゲーム2回＋落下で1回" })])]),
   ]);

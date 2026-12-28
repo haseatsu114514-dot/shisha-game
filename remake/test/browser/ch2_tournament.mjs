@@ -586,7 +586,7 @@ await sourceStageSuite('ch2-tournament',async check=>{
       const reason=board.locator(dt('tournament-result-reason'));
       const details=board.locator(t('vote-reason'));
       // 最終評価だけの試合（FVO01）: 票は最後の一回だけ。見せる票は接戦に詰めて配る（VBD04）。
-      assert.match(await reason.textContent(),/^最後の投票で、2位に[1-3]点差をつけた。$/);
+      assert.match(await reason.textContent(),/^最後の投票で 2位に[1-3]点差をつけた$/);
       assert(await reason.evaluate(node=>parseFloat(getComputedStyle(node).fontSize)>=24),'The result reason is displayed as a larger line');
       assert.equal(await details.evaluate(node=>node.open),false);
       assert.equal(await details.locator('p').first().isVisible(),false);

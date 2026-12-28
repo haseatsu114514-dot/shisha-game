@@ -380,7 +380,7 @@ try {
       await hit(page, '[data-test="trpg-hypothesis-quiet"]'); await nextLines(page);
       assert.equal((await snap()).hypothesis, "quiet"); assert.equal((await snap()).profileId, "quiet");
       await hit(page, '[data-test="trpg-help"]');
-      assert.match(await page.locator(".trpg-help-glossary").nth(1).textContent(), /じっくり調べる.*自分の役の観察で判定。勢いは使わず、星の評価にも含めない。成功で2つ、ひと手間で1つ/);
+      assert.match(await page.locator(".trpg-help-glossary").nth(1).textContent(), /じっくり調べる.*自分の役の観察で判定 勢いは使わず 星の評価にも含めない 成功で2つ ひと手間で1つ/);
       // 「？」を閉じて卓に戻してから終える（押した直後のボタンは、名前の札が一瞬だけ下に出る）。
       await hit(page, '[data-test="trpg-help-close"]');
       await page.evaluate(() => document.activeElement?.blur());

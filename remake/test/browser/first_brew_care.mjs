@@ -127,7 +127,7 @@ await suite("first-brew-care", async check => {
     // スミさんの指南（#4884）が先に出て、同じ行が問いに替わる。問いは1回だけ。
     await page.waitForFunction(() => said.some(([label]) => label.includes("　")));
     const [say, face] = await page.evaluate(() => said.find(([label]) => label.includes("　")));
-    assert.equal(say, "スミさんの一言　温度を見て、炭を足せ。");
+    assert.equal(say, "スミさんの一言　温度を見て 炭を足せ");
     assert.match(face, /face_sumi/);
     await page.waitForFunction(() => document.querySelector(".vtc-say").textContent.trim() === "炭を何個替える？");
     if (process.env.ARTIFACT_DIR) await savePortrait(page, { path: `${process.env.ARTIFACT_DIR}/first-care-coals-${draw}.png` });
@@ -264,8 +264,8 @@ await suite("first-brew-care", async check => {
       await page.locator(t("vt-care-confirm")).waitFor();
       await page.waitForFunction(n => said.filter(([label]) => label.includes("　")).length === n, round);
       const [say, face] = await page.evaluate(() => said.findLast(([label]) => label.includes("　")));
-      assert.equal(say, (chapter === 5 ? "お客さん" : "審査員") + "の一言　" + (chapter !== 5 && round === rounds ? "まだ香りが残っています。"
-        : round === 1 ? "少し煙が軽くなりました。" : "また煙が軽くなりました。"));
+      assert.equal(say, (chapter === 5 ? "お客さん" : "審査員") + "の一言　" + (chapter !== 5 && round === rounds ? "まだ香りが残っています"
+        : round === 1 ? "少し煙が軽くなりました" : "また煙が軽くなりました"));
       assert.match(face, chapter === 5 ? /^data:image\/svg/ : /face_(?!sumi)/);
       if (process.env.ARTIFACT_DIR && chapter === 1) await savePortrait(page, { path: `${process.env.ARTIFACT_DIR}/tournament-care${round}-coals.png` });
       await exchange(page, count);

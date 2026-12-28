@@ -553,7 +553,7 @@ await sourceStageSuite("ch4-dubai-daily", async check => {
     state = await get(page);
     assert.deepEqual(state.flags._ch4_cafe_orders, { grape_mint: 1, mint: 1, double_apple: 1 }, "Omakase serves one not yet tried");
     const log = await backlog(page);
-    assert(log.includes("選ばれたのは、ダブルアップルだった。"));
+    assert(log.includes("選ばれたのは ダブルアップルだった"));
     assert(!log.some(line => line.includes("ダブルアップルを頼み")), "おまかせの後に二台目を注文しない");
     assert.equal(state.flags._ch4.read.ch4_dubai_cafe_revisit, true);
     assert.equal(state.flags._ch4_dubai_talks.center_cafe, 1);
@@ -587,7 +587,7 @@ await sourceStageSuite("ch4-dubai-daily", async check => {
     assert.deepEqual(await page.locator(".ch4-souq-stall .modal-actions button").allInnerTexts(),
       ["カラクチャイ 100円（約2ディルハム）", "シャワルマ 500円（約10ディルハム）", "ルカイマット 500円（約10ディルハム）", "何も買わない"]);
     assert.match(await page.locator(".ch4-souq-stall .modal-body").innerText(), /「マルハバ」/);
-    assert.equal(await page.locator(".toast", { hasText: "昼の暑さで、いつもより体力を使った" }).count(), 1, "The heat is shown");
+    assert.equal(await page.locator(".toast", { hasText: "昼の暑さで いつもより体力を使った" }).count(), 1, "The heat is shown");
     await page.locator(dt("stall-shawarma")).click();
     await dubaiMap(page, { day: 51, slot: 1 });
     state = await get(page);
@@ -966,7 +966,7 @@ await sourceStageSuite("ch4-dubai-daily", async check => {
     assert.deepEqual({ minto: state.affinity.minto, hiyori: state.affinity.hiyori }, { minto: before.affinity.minto, hiyori: before.affinity.hiyori });
     assert.equal(state.money, before.money);
     const log = await backlog(page);
-    for (const text of ["（栞さん、ひよりさん……みんな、来てくれた）", "（二人とも この宿の この廊下のどこかにいる）", "夕方の六時の欄に 約束が二つ並んでいる",
+    for (const text of ["（栞さん ひよりさん……みんな 来てくれた）", "（二人とも この宿の この廊下のどこかにいる）", "夕方の六時の欄に 約束が二つ並んでいる",
       "はじめくん 六時にロビーでお茶しよ 前夜祭の前に ちょっとだけ", "六時にロビーで 前夜祭の案内を説明するね 全部読んでおいたから",
       "…砂浜！ みんなで砂浜に行こうって ちょうど言いに来たところで！"])
       assert(log.includes(text), `the lovers scene: ${text}`);

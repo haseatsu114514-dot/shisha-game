@@ -117,7 +117,7 @@ export async function runChapterFourCraft({ isCurrent, menuButton }) {
       }
       if (p.step >= 9) {
         const round = p.step - 8;
-        const ask = await modal({ title: `調整${round}回目の前に`, body: "吸っていた時間で熱は変わる。今の一口を確かめよう。", options: [
+        const ask = await modal({ title: `調整${round}回目の前に`, body: "吸っていた時間で熱は変わる 今の一口を確かめよう", options: [
           { label: "吸い心地を聞く", value: true, primary: true, test: "ch4-customer-ask" },
           { label: "温度を見て調整する", value: false, test: "ch4-customer-temperature" },
         ] });

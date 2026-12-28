@@ -62,7 +62,7 @@ export function buildThermometer({ cs, compact = false, bandPreview = false, uns
   const range = el("i.thermo-range", { hidden: true, "aria-hidden": "true", dataset: { test: "steam-forecast-range" } });
   const rangeNote = el("span.thermo-range-note", { hidden: true, text: "目安", "aria-hidden": "true" });
   // 第1章桜井式の「攻めの帯」。
-  const attackMark = attackGuide ? el("i.thermo-attack", { title: "攻めの帯：ここで終えると審査が伸びる。上を越えると味が崩れる",
+  const attackMark = attackGuide ? el("i.thermo-attack", { title: "攻めの帯：ここで終えると審査が伸びる 上を越えると味が崩れる",
     "aria-hidden": "true", dataset: { test: "attack-band" }, style: { position: "absolute", left: "0", right: "0", boxSizing: "border-box",
       // 虹（.thermo-optimal・z-index 5）が適温帯いっぱいに広がる配合でも隠れないよう、虹より上に重ねる。
       background: "repeating-linear-gradient(135deg, #ff2d9bdd 0 5px, #ff2d9b55 5px 10px)",

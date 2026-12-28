@@ -11,15 +11,15 @@ const strengths = {
   sheikh: ["lasting", "care"], master_hookah: ["smoke", "heat"], dr_charcoal: ["care", "smoke"],
 };
 const guests = {
-  sweet: ["甘い香り", "ふわっと甘い香りがしたよ。", "nose", "coffee_lover", "souq_shopper"],
-  cool: ["清涼感", "すっと抜ける涼しさが好き。", "reader", "remote", "traveler"],
-  sour: ["酸味", "キリッとした酸味がいいね。", "first", "new_tokyo", "majlis-a"],
-  smoke: ["煙の量", "ひと吸いで煙がたっぷり出たね。", "train-b", "after_work-a", "pair_tour-a"],
-  light: ["軽さ", "こっちの方が軽く吸えたよ。", "walkers-a", "night_pair-a", "pair_tour-b"],
-  lasting: ["余韻", "あとまで味が残ったのはこっち。", "elder", "critic", "local_regular"],
-  heat: ["炭焼き", "炭を上げる頃合いが見事だった。", "worker", "office", "business"],
-  first: ["一口目", "最初の一口からちょうどよかった。", "friends-a", "after_work-b", "majlis-b"],
-  care: ["熱調整", "二度の調整で温度を保ててたね。", "talkers-a", "night_pair-b", "vip"],
+  sweet: ["甘い香り", "ふわっと甘い香りがしたよ", "nose", "coffee_lover", "souq_shopper"],
+  cool: ["清涼感", "すっと抜ける涼しさが好き", "reader", "remote", "traveler"],
+  sour: ["酸味", "キリッとした酸味がいいね", "first", "new_tokyo", "majlis-a"],
+  smoke: ["煙の量", "ひと吸いで煙がたっぷり出たね", "train-b", "after_work-a", "pair_tour-a"],
+  light: ["軽さ", "こっちの方が軽く吸えたよ", "walkers-a", "night_pair-a", "pair_tour-b"],
+  lasting: ["余韻", "あとまで味が残ったのはこっち", "elder", "critic", "local_regular"],
+  heat: ["炭焼き", "炭を上げる頃合いが見事だった", "worker", "office", "business"],
+  first: ["一口目", "最初の一口からちょうどよかった", "friends-a", "after_work-b", "majlis-b"],
+  care: ["熱調整", "二度の調整で温度を保ててたね", "talkers-a", "night_pair-b", "vip"],
 };
 const groups = [["sweet", "cool", "sour"], ["smoke", "light", "lasting"], ["heat", "first", "care"]];
 const colors = ["#ff9aca", "#86dcd0", "#f4c684"];
@@ -74,8 +74,8 @@ export function castRivalBallots({ who, cs, shisha, score, baseline, margin, sta
     const diff = workGap + lean;
     // 従来の僅差の幅は一人ごと。点が並んでも挑戦者に加票しない。
     const winner = diff >= margin ? "hajime" : diff <= -margin ? who : null;
-    const line = !winner ? "どっちもいいね。今日は選べないな。"
-      : (steady ? lean : lean - workGap) * Math.sign(diff) > 0 ? guests[kind][1] : "一台のまとまりで、こっちかな。";
+    const line = !winner ? "どっちもいいね 今日は選べないな"
+      : (steady ? lean : lean - workGap) * Math.sign(diff) > 0 ? guests[kind][1] : "一台のまとまりで こっちかな";
     return { ...guest, winner, line };
   });
   const hajime = ballots.filter(v => v.winner === "hajime").length;

@@ -109,7 +109,7 @@ function menu() {
     el("div.ichi-title", [
       el("p.ichi-brand", "水煙前線　- EN:CODE -"),
       el("h1", ICHIDAI_TITLE),
-      el("p.ichi-catch", "熱を読み、香りを重ねる。七口の勝負。"),
+      el("p.ichi-catch", "熱を読み 香りを重ねる 七口の勝負"),
     ]),
     el("div.ichi-menu-buttons", [
       button("menu-quick", [el("strong", "すぐ対戦"), el("small", config.players + "人戦　／　" + levels[config.level])], () => start(params.get("tournament") === "intro"), "gold"),
@@ -119,7 +119,7 @@ function menu() {
       ]),
       sampleButton(),
       el("div.ichi-foot", [
-        button("menu-help", "？　遊び方", () => showHelp(host, settings), "quiet"),
+        button("menu-help", "？ 遊び方", () => showHelp(host, settings), "quiet"),
         el("span", { dataset: { test: "ichi-menu-result" }, text: last ?
           "前回 " + last.scores.join(" 対 ") + "\n" + (last.winner === 0 ? "勝ち" : last.rank === 1 ? "引き分け" : last.players === 4 ? last.rank + "位" : "負け") +
           "　" + record.wins + "勝 " + record.losses + "敗 " + record.draws + "分" : "初めての方は「入門の三口」へ" }),

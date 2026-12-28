@@ -11,6 +11,10 @@
   background:var(--deep);color-scheme:dark;color:var(--paper);-webkit-tap-highlight-color:transparent
 }
 * {box-sizing:border-box}
+/* 句読点の代わりの半角スペース（#6371）。幅は本編の css/base.css と同じ */
+:root {--ja-gap:.25em}
+*,::before,::after {word-spacing:var(--ja-gap)}
+svg {--ja-gap:0em}
 [hidden] {display:none!important}
 html,body {margin:0;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 button {padding:0;border:0;font:inherit;color:inherit;cursor:pointer;background:none}
@@ -448,7 +452,7 @@ html[data-safe-frame] #viewport {padding:0}
 .shelf-quirk {font-size:max(12px,.77rem)}
 @media (max-width:360px) {
   #shelf {padding:.82rem}
-  .shelf-quirk {word-spacing:-.2em;letter-spacing:-.02em}
+  .shelf-quirk {--ja-gap:-.2em;letter-spacing:-.02em}
 }
 #res-title {letter-spacing:.08em;text-align:center}
 @media (min-aspect-ratio:1/2) {

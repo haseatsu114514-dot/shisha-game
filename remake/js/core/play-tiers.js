@@ -23,7 +23,7 @@ export const TIER_HARD_GIFT = 1;
 
 /** 対象のゲームと、その段の「クリア」の線（画面の説明と正本に同じ文を使う）。 */
 export const TIER_GAMES = Object.freeze({
-  axe: Object.freeze({ title: "斧投げ", clear: "その部門の10投で、初級はB・中級と上級はAランク以上" }),
+  axe: Object.freeze({ title: "斧投げ", clear: "その部門の10投で 初級はB・中級と上級はAランク以上" }),
   camel: Object.freeze({ title: "ラクダレース", clear: "その大会で3位以内" }),
   desert: Object.freeze({ title: "サンドボード", clear: "その段でヌールより先にゴール" }),
   dj: Object.freeze({ title: "DJ", clear: "そのセットをBランク以上で回しきる" }),
@@ -112,9 +112,9 @@ export function tierLine(s, game) {
 export function tierUnlockNote(game, added) {
   const list = Array.isArray(added) ? added : [];
   if (list.includes("hard") && levelGrowth()) return `${TIER_GAMES[game]?.title || ""}の上級をクリア！`;
-  if (list.includes("hard")) return `${TIER_GAMES[game]?.title || ""}の上級をクリア！ 火種が${TIER_HARD_GIFT}つ届く。`;
-  if (list.includes("normal")) return "中級をクリア。上級が開いた。";
-  if (list.includes("easy")) return "初級をクリア。中級が開いた。";
+  if (list.includes("hard")) return `${TIER_GAMES[game]?.title || ""}の上級をクリア！ 火種が${TIER_HARD_GIFT}つ届く`;
+  if (list.includes("normal")) return "中級をクリア 上級が開いた";
+  if (list.includes("easy")) return "初級をクリア 中級が開いた";
   return null;
 }
 

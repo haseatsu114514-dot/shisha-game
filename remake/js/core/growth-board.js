@@ -77,8 +77,8 @@ export function overlapNote(node, g, unlocked) {
     const by = NODES.filter((n) => n.id === o.by || n.feature === o.by);
     const have = by.some((n) => g.nodes.includes(n.id) || unlocked.has(n.id)) ? "習得済み" : null;
     if (!have) continue;
-    return o.only ? `${o.only}では、${have}の${label(o.by)}と同じ効果。重ねても増えない`
-      : `同じ効果の${label(o.by)}を${have}。重ねても増えない`;
+    return o.only ? `${o.only}では ${have}の${label(o.by)}と同じ効果 重ねても増えない`
+      : `同じ効果の${label(o.by)}を${have} 重ねても増えない`;
   }
   return null;
 }

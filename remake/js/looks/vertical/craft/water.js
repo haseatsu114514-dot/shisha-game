@@ -71,7 +71,7 @@ export const waterView = {
   // 説明のスポットライトの段（craft/tutorial.js）。本編の説明の文を段に分け、ボトル・目安の線・注ぐとこぼす・決定を順に指す
   tutorial: ({ text, lines, extras }) => {
     if (text === speech(TUTORIAL_STEP_HELP.lightWater.detail)) {
-      return [{ target: "waterStart", label: "右上は一台の途中評価。時間とこぼした量で減点", say: text, startLabel: "注水スタート" }];
+      return [{ target: "waterStart", label: "右上は一台の途中評価 時間とこぼした量で減点", say: text, startLabel: "注水スタート" }];
     }
     if (text === WATER_HELP) {
       const targets = ["bottle", "band", "hold", "hold", "suction"];
@@ -376,7 +376,7 @@ export const waterView = {
       pic, ctrl,
       spots: { bottle, waterStart: [bottle, scale], suction: scale, band: [bottle, scale], hold: [drain, pour], ok },
       coach: bench => (direct ? direct.reading.coach : bench.querySelector(".water-coach")?.textContent)
-        || advice || "黄色い点線の間で、狙った吸い感になったら離せ",
+        || advice || "黄色い点線の間で 狙った吸い感になったら離せ",
       thermo: () => null, // 試作の水入れは温度計を出さない（加熱前の帯は配合・詰め方で見る）
       sync(livePanel, bench) {
         const sourceChanged = panel !== livePanel || !liveStep?.isConnected;

@@ -91,12 +91,12 @@ for (const chapter of [4, 5]) {
   context.document = { documentElement: { dataset: { vtOnly: "on" } } };
   const active = runner.namespace.openForTest();
   const action = runner.namespace.button(active, "続きを読む", "continue", () => calls.push("continue"), true);
-  runner.namespace.card(active, "scene", "行き先", "次の話を読む。", [action]);
+  runner.namespace.card(active, "scene", "行き先", "次の話を読む", [action]);
   const card = calls.at(-1).root;
   assert.equal(card.props.dataset.verticalActions, "card");
   assert.equal(card.children.length, 0);
   assert.equal(card.verticalActions.title, "行き先");
-  assert.equal(card.verticalActions.lead, "次の話を読む。");
+  assert.equal(card.verticalActions.lead, "次の話を読む");
   assert.deepEqual(plain(card.verticalActions.choices), [
     { label: "続きを読む", test: `ch${chapter}-continue`, primary: true, disabled: false },
   ]);

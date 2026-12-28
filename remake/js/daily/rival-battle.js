@@ -73,18 +73,18 @@ export function recordBattleWin(s, who) {
 
 // 一台勝負だけの掛け声。配合の確定時と最初の提供時に一言ずつ。次の工程を止めず、記録にも残さない。
 const ASIDES = {
-  naru: { mix: name => `${name}か。どう出す？`, pull: band => `おお、${band}で止めやがった！` },
-  adam: { mix: name => `${name}か。香りが楽しみだ`, pull: band => `ほう、${band}で出すか！` },
-  minto: { mix: name => `${name}だ！ 一口ちょうだい？`, pull: band => `えっ、もう${band}？ ずるーい！` },
-  ageha: { mix: name => `${name}、うちも気になる！`, pull: band => `わあ、${band}！ 今の見たよ！` },
-  kumicho: { mix: name => `${name}とは、粋だねえ`, pull: band => `お見事！ ${band}にぴたりだ` },
-  kuraudo: { mix: name => `……${name}。どんな音になる？`, pull: band => `……おっ。${band}で決めたな` },
-  ayatori: { mix: name => `${name}だね。書いておこう`, pull: band => `${band}だ。今の何口目？` },
-  steve: { mix: name => `ヘイ、${name}で来たか！`, pull: band => `ワオ！ ${band}で決めたな！` },
-  volk: { mix: name => `${name}か。何分蒸らす？`, pull: band => `……${band}か。正確だな` },
-  sheikh: { mix: name => `${name}か。隣まで香るよ`, pull: band => `おお、${band}だ。私にも一口` },
-  master_hookah: { mix: name => `${name}を選んだか。いいね`, pull: band => `ほう、${band}だ。腕がいいね` },
-  dr_charcoal: { mix: name => `${name}か。炭はどうする？`, pull: band => `おお、${band}だ！ 炭を見せてくれ` },
+  naru: { mix: name => `${name}か どう出す？`, pull: band => `おお ${band}で止めやがった！` },
+  adam: { mix: name => `${name}か 香りが楽しみだ`, pull: band => `ほう ${band}で出すか！` },
+  minto: { mix: name => `${name}だ！ 一口ちょうだい？`, pull: band => `えっ もう${band}？ ずるーい！` },
+  ageha: { mix: name => `${name} うちも気になる！`, pull: band => `わあ ${band}！ 今の見たよ！` },
+  kumicho: { mix: name => `${name}とは 粋だねえ`, pull: band => `お見事！ ${band}にぴたりだ` },
+  kuraudo: { mix: name => `……${name} どんな音になる？`, pull: band => `……おっ ${band}で決めたな` },
+  ayatori: { mix: name => `${name}だね 書いておこう`, pull: band => `${band}だ 今の何口目？` },
+  steve: { mix: name => `ヘイ ${name}で来たか！`, pull: band => `ワオ！ ${band}で決めたな！` },
+  volk: { mix: name => `${name}か 何分蒸らす？`, pull: band => `……${band}か 正確だな` },
+  sheikh: { mix: name => `${name}か 隣まで香るよ`, pull: band => `おお ${band}だ 私にも一口` },
+  master_hookah: { mix: name => `${name}を選んだか いいね`, pull: band => `ほう ${band}だ 腕がいいね` },
+  dr_charcoal: { mix: name => `${name}か 炭はどうする？`, pull: band => `おお ${band}だ！ 炭を見せてくれ` },
 };
 
 export function rivalBattleAside(who, step, cs, s = state) {
@@ -97,7 +97,7 @@ export function rivalBattleAside(who, step, cs, s = state) {
     const leaf = DB.flavorById[main];
     const name = (leaf?.short_name || leaf?.name)?.split(" ").pop();
     if (!name) return "";
-    if (who === "adam" && leaves.length === 1 && cs.singleStyle && growthLesson(s, "M-S2")) return `${name}一つか。単体の美学だな`;
+    if (who === "adam" && leaves.length === 1 && cs.singleStyle && growthLesson(s, "M-S2")) return `${name}一つか 単体の美学だな`;
     return voice.mix(name);
   }
   if (step !== "pull" || !cs.pullDone || cs.pull?.failed || !Number.isFinite(cs.pull?.temp)) return "";
@@ -105,7 +105,7 @@ export function rivalBattleAside(who, step, cs, s = state) {
   // なるの「配合の勘」は家で組む夜だけに効く。一台勝負では通常の金・虹に反応する。
   if (who === "kuraudo" && precisionBonuses(s, cs).crimson > 0) return "……見事な紅炎だ";
   if (who === "kumicho" && cs.steam?.zeroSteam) return "蒸らしなしも板についたねえ";
-  if (who === "master_hookah" && cs.pull.dragonSmoke) return "おお、君の煙にも龍が出たね";
+  if (who === "master_hookah" && cs.pull.dragonSmoke) return "おお 君の煙にも龍が出たね";
   // この後の調整で葉が傷むと帯が変わる。提供時の温度計と同じ境界で判定する。
   const bands = temperatureBands(cs);
   if (isRainbowTemperature(cs.pull.temp, bands)) return voice.pull("虹");
@@ -125,45 +125,45 @@ export function rivalBattleCoach(who, step, cs, s = state) {
 // 相手ごとの文が無い相手は、地の文だけの汎用で受ける。
 const RESULT_LINES = {
   naru: {
-    win: [["naru", "……やるじゃねえか。ノートの右側、今日からお前の場所だな"], ["hajime", "（なるさんに勝った。……この一台、覚えておこう）"]],
-    lose: [["naru", "まだまだ。右側は空けとくから、また並べに来いよ"], ["hajime", "（次は、俺の一台が選ばれるように）"]],
-    draw: [["naru", "いい勝負だな。……よし、次で決めようぜ"]],
+    win: [["naru", "……やるじゃねえか ノートの右側 今日からお前の場所だな"], ["hajime", "（なるさんに勝った ……この一台 覚えておこう）"]],
+    lose: [["naru", "まだまだ 右側は空けとくから また並べに来いよ"], ["hajime", "（次は 俺の一台が選ばれるように）"]],
+    draw: [["naru", "いい勝負だな ……よし 次で決めようぜ"]],
   },
   adam: {
-    win: [["adam", "参ったな。……常連の顔が、目に浮かぶ一台だった"], ["hajime", "（アダムさんに勝てた。でも、気を抜くな）"]],
-    lose: [["adam", "悪くない。だが『いつもの』には、まだ届いておらん"], ["hajime", "（また来ます。今度は選ばれる一台を）"]],
-    draw: [["adam", "ふむ。客も迷うだろうな。……次で決めよう"]],
+    win: [["adam", "参ったな ……常連の顔が 目に浮かぶ一台だった"], ["hajime", "（アダムさんに勝てた でも 気を抜くな）"]],
+    lose: [["adam", "悪くない だが『いつもの』には まだ届いておらん"], ["hajime", "（また来ます 今度は選ばれる一台を）"]],
+    draw: [["adam", "ふむ 客も迷うだろうな ……次で決めよう"]],
   },
   minto: {
-    win: [["minto", "えーっ、はじめくんの勝ち？ ……悔しいけど、おかわりしたいやつだった♡"], ["hajime", "（みんとに勝った。……指名料は、なしでいいよ）"]],
-    lose: [["minto", "みんとの勝ちっ。……でも、はじめくんの、途中の香り好きだったよ？"], ["hajime", "（次は最後まで、おかわりされる一台を）"]],
-    draw: [["minto", "どっちもおかわり、だって。これって引き分け？ もう一回しよ？"]],
+    win: [["minto", "えーっ はじめくんの勝ち？ ……悔しいけど おかわりしたいやつだった♡"], ["hajime", "（みんとに勝った ……指名料は なしでいいよ）"]],
+    lose: [["minto", "みんとの勝ちっ ……でも はじめくんの 途中の香り好きだったよ？"], ["hajime", "（次は最後まで おかわりされる一台を）"]],
+    draw: [["minto", "どっちもおかわり だって これって引き分け？ もう一回しよ？"]],
   },
   ageha: {
-    win: [["ageha", "うそ、ハジメっちの勝ち？ ……うち、ちょっと悔しいかも"], ["hajime", "（あげはさんに勝てた。……答え合わせ、合格かな）"]],
-    lose: [["ageha", "うちの勝ちー。でもハジメっちの、友達が『もう一口』って言ってたよ？"], ["hajime", "（また作ってこよう。今度は俺のが選ばれるように）"]],
-    draw: [["ageha", "えー、決まんないじゃん。次、もう一台ずつね？"]],
+    win: [["ageha", "うそ ハジメっちの勝ち？ ……うち ちょっと悔しいかも"], ["hajime", "（あげはさんに勝てた ……答え合わせ 合格かな）"]],
+    lose: [["ageha", "うちの勝ちー でもハジメっちの 友達が『もう一口』って言ってたよ？"], ["hajime", "（また作ってこよう 今度は俺のが選ばれるように）"]],
+    draw: [["ageha", "えー 決まんないじゃん 次 もう一台ずつね？"]],
   },
   kumicho: {
-    win: [["kumicho", "やるじゃねえか、あんちゃん。客の肩の力が、すっと抜けてたよ"], ["hajime", "（神崎さんに勝てた。……稽古の成果かな）"]],
-    lose: [["kumicho", "惜しいねえ。でも、悪い煙じゃなかったよ。また稽古といきやしょう"], ["hajime", "（次は、もっとくつろげる一台を）"]],
-    draw: [["kumicho", "こりゃあ、どっちも譲らねえや。次で決めやしょう"]],
+    win: [["kumicho", "やるじゃねえか あんちゃん 客の肩の力が すっと抜けてたよ"], ["hajime", "（神崎さんに勝てた ……稽古の成果かな）"]],
+    lose: [["kumicho", "惜しいねえ でも 悪い煙じゃなかったよ また稽古といきやしょう"], ["hajime", "（次は もっとくつろげる一台を）"]],
+    draw: [["kumicho", "こりゃあ どっちも譲らねえや 次で決めやしょう"]],
   },
   kuraudo: {
-    win: [["kuraudo", "……いい音だった。俺のより、残る一台だった"], ["hajime", "（クラウドさんに勝てた。……この曲、また聴きたいな）"]],
-    lose: [["kuraudo", "……まだ、最初の音だけだ。続きは、また今度"], ["hajime", "（次は最後の音まで、香りで追いかけよう）"]],
-    draw: [["kuraudo", "……互角だな。次で決めよう"]],
+    win: [["kuraudo", "……いい音だった 俺のより 残る一台だった"], ["hajime", "（クラウドさんに勝てた ……この曲 また聴きたいな）"]],
+    lose: [["kuraudo", "……まだ 最初の音だけだ 続きは また今度"], ["hajime", "（次は最後の音まで 香りで追いかけよう）"]],
+    draw: [["kuraudo", "……互角だな 次で決めよう"]],
   },
 };
 // ノートの話（battle_promise_naru）をする前に、DAY7の続きで挑み直した時。
 const NARU_BEFORE_NOTE = {
-  win: [["naru", "……負けた。もう一口くれよ、どこで差がついた？"], ["hajime", "（なるさんに勝った。……この一台、覚えておこう）"]],
-  lose: [["naru", "まだまだ。何度でも来いよ、また並べようぜ"], ["hajime", "（次は、俺の一台が選ばれるように）"]],
+  win: [["naru", "……負けた もう一口くれよ どこで差がついた？"], ["hajime", "（なるさんに勝った ……この一台 覚えておこう）"]],
+  lose: [["naru", "まだまだ 何度でも来いよ また並べようぜ"], ["hajime", "（次は 俺の一台が選ばれるように）"]],
 };
 const GENERIC_LINES = {
-  win: [[null, "一台勝負は、はじめの勝ちだった。"]],
-  lose: [[null, "一台勝負は、相手の勝ちだった。……また挑もう。"]],
-  draw: [[null, "一台勝負は、引き分けだった。"]],
+  win: [[null, "一台勝負は はじめの勝ちだった"]],
+  lose: [[null, "一台勝負は 相手の勝ちだった ……また挑もう"]],
+  draw: [[null, "一台勝負は 引き分けだった"]],
 };
 /** 勝敗のあとの場面の行（{ speaker, text } の配列）。 */
 export function rivalBattleResultLines(who, result, s = state, failed = false) {
@@ -177,7 +177,7 @@ export function rivalBattleResultLines(who, result, s = state, failed = false) {
     ? "あげは" : "あげはさん";
   return rows.map(([speaker, text]) => {
     if (failed && speaker === "ageha" && result === "lose") {
-      return { speaker, text: "うちの勝ちー。でも、ハジメっちの一台、うちの友達も楽しみにしてたよ！" };
+      return { speaker, text: "うちの勝ちー でも ハジメっちの一台 うちの友達も楽しみにしてたよ！" };
     }
     const fixed = speaker === "hajime" ? text.replaceAll("あげはさん", agehaCall) : text;
     return speaker ? { speaker, text: fixed } : { text: fixed };
@@ -241,7 +241,7 @@ export async function runRivalBattle(who, { isCurrent = null, bg = null, onDecid
   if (match.counts) {
     const { hajime, rival, abstain } = match.counts;
     lines.push({ text: `はじめ ${hajime}票 ／ ${realName(who)} ${rival}票${abstain ? "　見送り " + abstain + "票" : ""}` });
-    if (match.runoff) lines.push({ text: `決選ルーレットで、${match.result === "win" ? "はじめ" : realName(who)}の勝ち。` });
+    if (match.runoff) lines.push({ text: `決選ルーレットで ${match.result === "win" ? "はじめ" : realName(who)}の勝ち` });
   }
   if (earned > 0) lines.push({ text: `経験値＋${earned}` });
   if (lines.length && current()) {

@@ -118,17 +118,17 @@ export const MUKAI_GUESTS = Object.freeze(Object.fromEntries([
 
 export const MUKAI_NIGHTS = Object.freeze({
   // どれも240刻み（2分）まで。来店の間隔は前の0.85倍に詰め、終わりまで60刻みを切ってから来る客は外した（#5048。tonari の NIGHTS と同じ）
-  first: night("first", "はじめてのmukai番", "都心の流れは速い。まずは八人", 240,
+  first: night("first", "はじめてのmukai番", "都心の流れは速い まずは八人", 240,
     [3, 9, 41, 78, 116, 153],
     ["new_tokyo", "office", "after_work", "coffee_lover", "remote", "after_work"]),
-  usual: night("usual", ["いつもの昼のmukai", "いつもの夜のmukai"], "入れ替わりが速い。九人ほど", 240,
+  usual: night("usual", ["いつもの昼のmukai", "いつもの夜のmukai"], "入れ替わりが速い 九人ほど", 240,
     [3, 7, 10, 46, 82, 117, 151],
     ["office", "coffee_lover", "after_work", "remote", "critic", "night_pair", "office"]),
   rush: night("rush", ["昼の波", "仕事帰りの波"], ["短い客が次々に入る", "仕事帰りの客が続けて入る"], 240,
     [3, 7, 10, 39, 70, 100, 129, 158],
     ["after_work", "office", "critic", "office", "after_work", "coffee_lover", "office", "night_pair"]),
   // 雨の営業（RNY01）: 客は六人と少なめ（いつもは九人）。雨宿りに来るのは常連（コーヒー好き）・シーシャ通・作業の長居の客
-  rain: night("rain", ["高架下の雨の昼", "高架下の雨の夜"], "雨宿りの常連が来る。六人ほど", 240,
+  rain: night("rain", ["高架下の雨の昼", "高架下の雨の夜"], "雨宿りの常連が来る 六人ほど", 240,
     [3, 9, 53, 95, 138],
     ["coffee_lover", "remote", "critic", "night_pair", "coffee_lover"]),
   keen_day: night("keen_day", "常連の集まる日", "香りへのこだわりが強い常連が多い", 240,
@@ -143,64 +143,64 @@ export const MUKAI_NIGHTS = Object.freeze({
 // エミルは東京滞在中の一度きりの出会いのため出さず、ムカイさんは店主なので来店客にしない。
 export const MUKAI_VISITORS = Object.freeze(Object.fromEntries([
   visitor("ayatori", "洞吹", [3, 5], "normal", "keen", 1,
-    { wish: "deep", quote: "やあ、はじめくん。落ち着ける一台、お願いできる？" },
-    { wish: "fruit", quote: "もう一台だけ。次は果物が立つやつを頼むよ" }, {
-      best: "ふうん…香りの立ち方、思ったより素直だね", good: "落ち着く香りだ。もう少し深くてもいいかな", off: "おや、今日の気配とは少し違う香りだね",
-      fav: "おや、アールグレイだ。…僕の好み、誰かに聞いた？",
+    { wish: "deep", quote: "やあ はじめくん 落ち着ける一台 お願いできる？" },
+    { wish: "fruit", quote: "もう一台だけ 次は果物が立つやつを頼むよ" }, {
+      best: "ふうん…香りの立ち方 思ったより素直だね", good: "落ち着く香りだ もう少し深くてもいいかな", off: "おや 今日の気配とは少し違う香りだね",
+      fav: "おや アールグレイだ …僕の好み 誰かに聞いた？",
       calls: {
-        thin: { said: "はじめくん、少し煙が細くなってきたみたいだよ", good: "うん、輪郭が戻ってきた。ありがとう" },
-        harsh: { said: "ちょっと熱が走りすぎてるかな。少し緩めてくれる？", good: "そうそう、そのくらいの余韻がいいんだ" },
-        thirsty: { said: "お水を一杯もらえるかな。口を洗っておきたいんだ", good: "助かるよ。気が利くね" },
+        thin: { said: "はじめくん 少し煙が細くなってきたみたいだよ", good: "うん 輪郭が戻ってきた ありがとう" },
+        harsh: { said: "ちょっと熱が走りすぎてるかな 少し緩めてくれる？", good: "そうそう そのくらいの余韻がいいんだ" },
+        thirsty: { said: "お水を一杯もらえるかな 口を洗っておきたいんだ", good: "助かるよ 気が利くね" },
       },
-      miss: "おっと、僕が頼んだのは別のことだよ", check: "そろそろお会計をお願いしようかな", skip: "じゃあ、続きは次の機会にしようか",
-      bye: "楽しかったよ。またふらっと寄るね", byeLow: "ごちそうさま。また今度ね", mad: "忙しそうだね。今日は引き上げるよ",
+      miss: "おっと 僕が頼んだのは別のことだよ", check: "そろそろお会計をお願いしようかな", skip: "じゃあ 続きは次の機会にしようか",
+      bye: "楽しかったよ またふらっと寄るね", byeLow: "ごちそうさま また今度ね", mad: "忙しそうだね 今日は引き上げるよ",
     }),
   visitor("steve", "スティーブ", [3, 5], "normal", "keen", 2,
-    { wish: "fruit", quote: "ヘイ、ハジメ！ フルーツの一台を頼むぜ" },
-    { wish: "fruit", quote: "いい風だ、ハジメ。次も果物で頼むよ" }, {
-      best: "おおっ、二口目まで軽い！ やるじゃねえかハジメ！", good: "果物の甘みはいいな。もう少し爽やかでもいいぜ", off: "ノー、ノー、俺が頼んだのは果物の風だぜ",
-      fav: "マウンテンミストじゃねえか！ ハジメ、最高だぜ！",
+    { wish: "fruit", quote: "ヘイ ハジメ！ フルーツの一台を頼むぜ" },
+    { wish: "fruit", quote: "いい風だ ハジメ 次も果物で頼むよ" }, {
+      best: "おおっ 二口目まで軽い！ やるじゃねえかハジメ！", good: "果物の甘みはいいな もう少し爽やかでもいいぜ", off: "ノー ノー 俺が頼んだのは果物の風だぜ",
+      fav: "マウンテンミストじゃねえか！ ハジメ 最高だぜ！",
       calls: {
-        thin: { said: "ヘイ、ハジメ。煙が痩せてきたぜ、炭を見てくれ", good: "オーライ！ ばっちり立ち上がったな" },
-        harsh: { said: "ノー、ノー、熱を急ぎすぎだ。炭を下ろしてくれ", good: "よし、これでライムが飛ばずに残るぜ" },
-        thirsty: { said: "悪い、ハジメ。冷たい水を一杯もらえるか", good: "サンキュー！ 生き返るぜ" },
+        thin: { said: "ヘイ ハジメ 煙が痩せてきたぜ 炭を見てくれ", good: "オーライ！ ばっちり立ち上がったな" },
+        harsh: { said: "ノー ノー 熱を急ぎすぎだ 炭を下ろしてくれ", good: "よし これでライムが飛ばずに残るぜ" },
+        thirsty: { said: "悪い ハジメ 冷たい水を一杯もらえるか", good: "サンキュー！ 生き返るぜ" },
       },
-      miss: "ノー、ノー、そっちじゃないぜハジメ", check: "よし、会計を頼むぜハジメ", skip: "まあいいさ、次は自店のタイマーも持ってくるよ",
-      bye: "いい一台だったぜ！ また来るよハジメ！", byeLow: "ごちそうさん、ハジメ。またな", mad: "混んでるな。また空いた時に顔を出すぜ",
+      miss: "ノー ノー そっちじゃないぜハジメ", check: "よし 会計を頼むぜハジメ", skip: "まあいいさ 次は自店のタイマーも持ってくるよ",
+      bye: "いい一台だったぜ！ また来るよハジメ！", byeLow: "ごちそうさん ハジメ またな", mad: "混んでるな また空いた時に顔を出すぜ",
     }),
   visitor("volk", "ヴォルク", [3, 5], "long", "keen", 1,
-    { wish: "fresh", quote: "…はじめ。刺激のある一台を、頼めるか" },
-    { wish: "deep", quote: "もう一台。次は落ち着くのを頼む" }, {
-      best: "…抜ける冷たさに無駄がない。良い精度だ", good: "悪くない。だが、刺激の立ち上がりが甘い", off: "…注文と系統がずれているな",
-      fav: "…ブラストミントか。出たばかりの葉を、よく置いている",
+    { wish: "fresh", quote: "…はじめ 刺激のある一台を 頼めるか" },
+    { wish: "deep", quote: "もう一台 次は落ち着くのを頼む" }, {
+      best: "…抜ける冷たさに無駄がない 良い精度だ", good: "悪くない だが 刺激の立ち上がりが甘い", off: "…注文と系統がずれているな",
+      fav: "…ブラストミントか 出たばかりの葉を よく置いている",
       calls: {
-        thin: { said: "温度が落ちた。煙量が足りない、炭を見てくれ", good: "…戻ったな。良い手際だ" },
-        harsh: { said: "熱が上がりすぎている。少し下げてくれ", good: "うむ。喉への当たりが収まった" },
-        thirsty: { said: "水を頼めるか。舌を整えたい", good: "感謝する" },
+        thin: { said: "温度が落ちた 煙量が足りない 炭を見てくれ", good: "…戻ったな 良い手際だ" },
+        harsh: { said: "熱が上がりすぎている 少し下げてくれ", good: "うむ 喉への当たりが収まった" },
+        thirsty: { said: "水を頼めるか 舌を整えたい", good: "感謝する" },
       },
-      miss: "…違う。頼んだ手はそれではない", check: "会計を頼む", skip: "構わない。ここで締めてくれ",
-      bye: "良い時間だった。また寄らせてもらう", byeLow: "では、失礼する", mad: "手が回っていないな。出直そう",
+      miss: "…違う 頼んだ手はそれではない", check: "会計を頼む", skip: "構わない ここで締めてくれ",
+      bye: "良い時間だった また寄らせてもらう", byeLow: "では 失礼する", mad: "手が回っていないな 出直そう",
     }),
   visitor("yoru", "針間ヨル", [3, 5], "long", "plain", 2,
-    { wish: "deep", quote: "おつかれ、はじめくん。まったりできるの、いける？" },
-    { wish: "fruit", quote: "もう一曲いこうか。次は果物っぽいのでお願い" }, {
-      best: "いいね、あたし好みのつなぎ方。落ち着くよ", good: "いい香りだね。もう少しゆったりしてもいいかな", off: "んー、今日のフロアとはちょっと違うかな",
-      fav: "あ、フルーツティーだ。あたしの好きなやつ、覚えてた？",
+    { wish: "deep", quote: "おつかれ はじめくん まったりできるの いける？" },
+    { wish: "fruit", quote: "もう一曲いこうか 次は果物っぽいのでお願い" }, {
+      best: "いいね あたし好みのつなぎ方 落ち着くよ", good: "いい香りだね もう少しゆったりしてもいいかな", off: "んー 今日のフロアとはちょっと違うかな",
+      fav: "あ フルーツティーだ あたしの好きなやつ 覚えてた？",
       calls: {
-        thin: { said: "はじめくん、ちょっと音が細いかも。炭、足せる？", good: "うん、厚みが戻った。いいタイミング" },
-        harsh: { said: "少し熱が前に出すぎてるかな。炭、逃がして", good: "そう、そのくらいがちょうど気持ちいい" },
-        thirsty: { said: "お水もらっていい？ ちょっと喉が渇いた", good: "ありがと、はじめくん。助かるよ" },
+        thin: { said: "はじめくん ちょっと音が細いかも 炭 足せる？", good: "うん 厚みが戻った いいタイミング" },
+        harsh: { said: "少し熱が前に出すぎてるかな 炭 逃がして", good: "そう そのくらいがちょうど気持ちいい" },
+        thirsty: { said: "お水もらっていい？ ちょっと喉が渇いた", good: "ありがと はじめくん 助かるよ" },
       },
-      miss: "あはは、あたしが頼んだのは別の方だよ", check: "ごちそうさま、お会計お願いできる？", skip: "いいよいいよ、また次の夜にしよう",
-      bye: "気持ちよかったよ。店の方もまた遊びに来てね", byeLow: "今日はこのへんで。またね", mad: "フロアが回ってないね。あたしはまた今度にするよ",
+      miss: "あはは あたしが頼んだのは別の方だよ", check: "ごちそうさま お会計お願いできる？", skip: "いいよいいよ また次の夜にしよう",
+      bye: "気持ちよかったよ 店の方もまた遊びに来てね", byeLow: "今日はこのへんで またね", mad: "フロアが回ってないね あたしはまた今度にするよ",
     }, { requireAffinity: false }),
 ].map((v) => [v.id, v])));
 
 export const MUKAI_RANKS = Object.freeze([
-  Object.freeze({ id: "S", stamp: "大入り", min: 88, line: "見事だな、はじめくん。高架下の波を一人で捌ききった" }),
-  Object.freeze({ id: "A", stamp: "上々", min: 74, line: "いい動きだったぞ。常連の顔も、ちゃんと見ていたな" }),
-  Object.freeze({ id: "B", stamp: "まずまず", min: 56, line: "悪くない。次は、待たせている常連の卓から先に拾え" }),
-  Object.freeze({ id: "C", stamp: "ばたばた", min: 0, line: "東京の波は速いからな。まあ、慣れるまで焦るな" }),
+  Object.freeze({ id: "S", stamp: "大入り", min: 88, line: "見事だな はじめくん 高架下の波を一人で捌ききった" }),
+  Object.freeze({ id: "A", stamp: "上々", min: 74, line: "いい動きだったぞ 常連の顔も ちゃんと見ていたな" }),
+  Object.freeze({ id: "B", stamp: "まずまず", min: 56, line: "悪くない 次は 待たせている常連の卓から先に拾え" }),
+  Object.freeze({ id: "C", stamp: "ばたばた", min: 0, line: "東京の波は速いからな まあ 慣れるまで焦るな" }),
 ]);
 
 // ---- ドバイのカフェ・ランタン（第4章・第5章）のデータ ----
@@ -218,10 +218,10 @@ export const DUBAI_GUESTS = Object.freeze(Object.fromEntries([
 
 export const DUBAI_NIGHTS = Object.freeze({
   // どれも240刻み（2分）まで。来店の間隔は前の0.85倍に詰め、終わりまで60刻みを切ってから来る客は外した（#5048。tonari の NIGHTS と同じ）
-  first: night("first", "ドバイの初シフト", "身振りと様子で読む。まずは九人", 240,
+  first: night("first", "ドバイの初シフト", "身振りと様子で読む まずは九人", 240,
     [3, 9, 41, 75, 109, 143, 175],
     ["traveler", "local_regular", "pair_tour", "souq_shopper", "business", "majlis", "local_regular"]),
-  usual: night("usual", "砂漠の街の昼と夜", "日が落ちてから一気ににぎわう。九人ほど", 240,
+  usual: night("usual", "砂漠の街の昼と夜", "日が落ちてから一気ににぎわう 九人ほど", 240,
     [3, 9, 39, 73, 111, 150, 173],
     ["business", "local_regular", "pair_tour", "souq_shopper", "vip", "majlis", "local_regular"]),
   heat_day: night("heat_day", "日差しの強い日", "市場帰りで喉が渇いた客が多い", 240,
@@ -233,7 +233,7 @@ export const DUBAI_NIGHTS = Object.freeze({
   majlis: night("majlis", "常連とVIPの日", "じっくり吸うこだわりの客が続く", 240,
     [3, 9, 14, 49, 87, 124, 162],
     ["local_regular", "vip", "majlis", "local_regular", "vip", "majlis", "business"]),
-  full: night("full", "満席のグランドナイト", "どの卓も空く間がない。最大のヤマ場", 240,
+  full: night("full", "満席のグランドナイト", "どの卓も空く間がない 最大のヤマ場", 240,
     [3, 10, 17, 24, 31, 66, 97, 128, 158],
     ["majlis", "vip", "pair_tour", "local_regular", "souq_shopper", "majlis", "vip", "local_regular", "pair_tour"]),
 });
@@ -241,69 +241,69 @@ export const DUBAI_NIGHTS = Object.freeze({
 // ドバイのレア来店。太陽・王煙楼・シェイクは第4章の大会・正体秘匿を守り、第5章から。
 export const DUBAI_VISITORS = Object.freeze(Object.fromEntries([
   visitor("naru", "なる", [4], "normal", "keen", 1,
-    { wish: "sweet", quote: "おい、はじめ。こっちでも甘いの、頼めるか" },
-    { wish: "sweet", quote: "もう一台付き合えよ。次も甘い菓子みたいなので頼む" }, {
-      best: "…やるな。この街の乾いた空気でも、甘さが逃げない", good: "悪くない甘さだ。この街なら、もっと甘くてもいいな", off: "おいおい、甘い菓子系を頼んだだろ",
-      fav: "バニラか。…この街で吸うと、地元を思い出すな",
+    { wish: "sweet", quote: "おい はじめ こっちでも甘いの 頼めるか" },
+    { wish: "sweet", quote: "もう一台付き合えよ 次も甘い菓子みたいなので頼む" }, {
+      best: "…やるな この街の乾いた空気でも 甘さが逃げない", good: "悪くない甘さだ この街なら もっと甘くてもいいな", off: "おいおい 甘い菓子系を頼んだだろ",
+      fav: "バニラか …この街で吸うと 地元を思い出すな",
       calls: {
-        thin: { said: "はじめ、煙が軽くなってきた。炭を見てくれ", good: "よし、しっかり甘さが戻ったな" },
-        harsh: { said: "ちょっと焼きすぎだ。熱を逃がしてくれ", good: "うん、焦げが引いて吸いやすくなった" },
-        thirsty: { said: "悪い、この街は乾くな。水をもらえるか", good: "助かる。気が利くじゃないか" },
+        thin: { said: "はじめ 煙が軽くなってきた 炭を見てくれ", good: "よし しっかり甘さが戻ったな" },
+        harsh: { said: "ちょっと焼きすぎだ 熱を逃がしてくれ", good: "うん 焦げが引いて吸いやすくなった" },
+        thirsty: { said: "悪い この街は乾くな 水をもらえるか", good: "助かる 気が利くじゃないか" },
       },
-      miss: "違う違う、頼んだのはそっちじゃない", check: "よし、会計を頼むよはじめ", skip: "まあいい、宿に戻るよ。会計な",
-      bye: "いい息抜きになった。また宿でな", byeLow: "ごちそうさん。無理しすぎるなよ", mad: "すごい混みようだな。また出直すわ",
+      miss: "違う違う 頼んだのはそっちじゃない", check: "よし 会計を頼むよはじめ", skip: "まあいい 宿に戻るよ 会計な",
+      bye: "いい息抜きになった また宿でな", byeLow: "ごちそうさん 無理しすぎるなよ", mad: "すごい混みようだな また出直すわ",
     }),
   visitor("noor", "ヌール", [4, 5], "normal", "plain", 2,
-    { wish: "fruit", quote: "ハジメ、ここで働いてるの？ 果物っぽいのを一台お願い！" },
-    { wish: "fruit", quote: "もう少し涼んでいくね。次も果物の香りがいいな" }, {
-      best: "わあ、おいしい！ お父さんの店とはまた違う軽さだね", good: "これもいい香り！ ありがとう、ハジメ", off: "あれ、今日はちょっと違う気分だったな",
-      fav: "グアバだ！ ハジメ、私の好きなの、知ってたの？",
+    { wish: "fruit", quote: "ハジメ ここで働いてるの？ 果物っぽいのを一台お願い！" },
+    { wish: "fruit", quote: "もう少し涼んでいくね 次も果物の香りがいいな" }, {
+      best: "わあ おいしい！ お父さんの店とはまた違う軽さだね", good: "これもいい香り！ ありがとう ハジメ", off: "あれ 今日はちょっと違う気分だったな",
+      fav: "グアバだ！ ハジメ 私の好きなの 知ってたの？",
       calls: {
-        thin: { said: "ハジメ、煙が少し少なくなってきたみたい", good: "うん、またしっかり出てきた！ 早いね" },
-        harsh: { said: "ちょっと喉に熱いかな。炭、下げてもらえる？", good: "ありがと、これならゆっくり吸えるよ" },
+        thin: { said: "ハジメ 煙が少し少なくなってきたみたい", good: "うん またしっかり出てきた！ 早いね" },
+        harsh: { said: "ちょっと喉に熱いかな 炭 下げてもらえる？", good: "ありがと これならゆっくり吸えるよ" },
         thirsty: { said: "お水を一杯もらえる？ 外を歩いて喉が渇いちゃって", good: "ありがとうハジメ！ ちょうど欲しかったの" },
       },
-      miss: "あれ？ 私、別のことをお願いしたはずだよ", check: "ハジメ、お会計お願いね", skip: "ううん、大丈夫。今日はここまでにするね",
-      bye: "楽しかった！ また砂丘の方にも遊びに来てね", byeLow: "ごちそうさま、ハジメ。お疲れさま", mad: "すごく忙しそうだね。また今度ゆっくり来るよ",
+      miss: "あれ？ 私 別のことをお願いしたはずだよ", check: "ハジメ お会計お願いね", skip: "ううん 大丈夫 今日はここまでにするね",
+      bye: "楽しかった！ また砂丘の方にも遊びに来てね", byeLow: "ごちそうさま ハジメ お疲れさま", mad: "すごく忙しそうだね また今度ゆっくり来るよ",
     }),
   visitor("da_silva", "太陽", [5], "normal", "keen", 2,
-    { wish: "fruit", quote: "オラ、ハジメ！ 果物で明るくいこうぜ！" },
+    { wish: "fruit", quote: "オラ ハジメ！ 果物で明るくいこうぜ！" },
     { wish: "fruit", quote: "まだまだこれからだ！ 次も南国っぽい果物を頼むぜ" }, {
-      best: "ハハッ、最高だ！ 南国の風が吹き抜けるみたいだな！", good: "いい果実だ！ もっと陽気でもいいぜ！", off: "おっと、もう少し陽気な果物が欲しかったな",
-      fav: "パッションフルーツだ！ ハジメ、俺の大好物だぜ！",
+      best: "ハハッ 最高だ！ 南国の風が吹き抜けるみたいだな！", good: "いい果実だ！ もっと陽気でもいいぜ！", off: "おっと もう少し陽気な果物が欲しかったな",
+      fav: "パッションフルーツだ！ ハジメ 俺の大好物だぜ！",
       calls: {
-        thin: { said: "ヘイ、ハジメ、煙の勢いが落ちてきたぞ！ 炭を見てくれ", good: "オッケー、また祭りの煙になったぜ！" },
-        harsh: { said: "おっと、ちょっと熱が強いな！ 風を通してくれるか", good: "よし、これで笑顔のまま吸えるぜ！" },
-        thirsty: { said: "冷たい水を一杯くれ！ 喋りすぎちまったな", good: "サンキュー！ いい仕事だぜ、ハジメ！" },
+        thin: { said: "ヘイ ハジメ 煙の勢いが落ちてきたぞ！ 炭を見てくれ", good: "オッケー また祭りの煙になったぜ！" },
+        harsh: { said: "おっと ちょっと熱が強いな！ 風を通してくれるか", good: "よし これで笑顔のまま吸えるぜ！" },
+        thirsty: { said: "冷たい水を一杯くれ！ 喋りすぎちまったな", good: "サンキュー！ いい仕事だぜ ハジメ！" },
       },
-      miss: "ハハッ、そっちじゃないぜ、相棒", check: "よし、会計を頼むぜ！", skip: "いいさ、続きはまたFESTAでな！",
-      bye: "最高の一杯だったぜ！ また遊びに来るからな！", byeLow: "サンキューな、はじめ。また会おうぜ", mad: "おお、大盛況だな！ また空いてる時に来るぜ！",
+      miss: "ハハッ そっちじゃないぜ 相棒", check: "よし 会計を頼むぜ！", skip: "いいさ 続きはまたFESTAでな！",
+      bye: "最高の一杯だったぜ！ また遊びに来るからな！", byeLow: "サンキューな はじめ また会おうぜ", mad: "おお 大盛況だな！ また空いてる時に来るぜ！",
     }),
   visitor("master_hookah", "王煙楼", [5], "long", "keen", 2,
-    { wish: "deep", quote: "…君が立つのか。心の静まる一台を、頼もう" },
-    { wish: "deep", quote: "もう一服いただく。次も落ち着く香りを" }, {
-      best: "…うむ。息が澄んでいて、雑味がない", good: "静かな一台だ。もう一段、深くてもよいな", off: "…今の客が求めた香りを、もう一度確かめなさい",
-      fav: "…ライチか。私の好む香りを、よく選んだ",
+    { wish: "deep", quote: "…君が立つのか 心の静まる一台を 頼もう" },
+    { wish: "deep", quote: "もう一服いただく 次も落ち着く香りを" }, {
+      best: "…うむ 息が澄んでいて 雑味がない", good: "静かな一台だ もう一段 深くてもよいな", off: "…今の客が求めた香りを もう一度確かめなさい",
+      fav: "…ライチか 私の好む香りを よく選んだ",
       calls: {
-        thin: { said: "呼吸に対して煙が細い。炭を足しなさい", good: "…よい。息と煙が揃った" },
-        harsh: { said: "少し火が勝ちすぎている。熱を引きなさい", good: "うむ。角が取れて穏やかになった" },
-        thirsty: { said: "白湯か水を一杯、いただけるかな", good: "かたじけない。よく見ているな" },
+        thin: { said: "呼吸に対して煙が細い 炭を足しなさい", good: "…よい 息と煙が揃った" },
+        harsh: { said: "少し火が勝ちすぎている 熱を引きなさい", good: "うむ 角が取れて穏やかになった" },
+        thirsty: { said: "白湯か水を一杯 いただけるかな", good: "かたじけない よく見ているな" },
       },
-      miss: "…急がず、客の求めを見極めなさい", check: "勘定を頼もう", skip: "十分だ。勘定にしてくれ",
-      bye: "よい手際を見せてもらった。また寄ろう", byeLow: "ごちそうさま。精進しなさい", mad: "卓が追いついておらんな。また日に改めよう",
+      miss: "…急がず 客の求めを見極めなさい", check: "勘定を頼もう", skip: "十分だ 勘定にしてくれ",
+      bye: "よい手際を見せてもらった また寄ろう", byeLow: "ごちそうさま 精進しなさい", mad: "卓が追いついておらんな また日に改めよう",
     }),
   visitor("sheikh", "シェイク", [5], "long", "keen", 2,
-    { wish: "fresh", quote: "…いい店だな、ハジメ。すっきりする一台を、頼めるか" },
-    { wish: "fruit", quote: "もう少し話していこう。次は果物の一台を" }, {
-      best: "…実にいい。香りが丸く開いて、余韻まで静かだ", good: "整った一台だ。もう少し冴えた香りでもよかったかな", off: "…今日は少し違う風が欲しかったな",
-      fav: "…グレープか。実は、いちばん好きな香りでね",
+    { wish: "fresh", quote: "…いい店だな ハジメ すっきりする一台を 頼めるか" },
+    { wish: "fruit", quote: "もう少し話していこう 次は果物の一台を" }, {
+      best: "…実にいい 香りが丸く開いて 余韻まで静かだ", good: "整った一台だ もう少し冴えた香りでもよかったかな", off: "…今日は少し違う風が欲しかったな",
+      fav: "…グレープか 実は いちばん好きな香りでね",
       calls: {
-        thin: { said: "少し煙が細くなってきた。炭を整えてくれるか", good: "…見事だ。香りがまっすぐ戻った" },
-        harsh: { said: "熱が少し強いようだ。炭を一つ引いてくれ", good: "ありがとう。穏やかな甘みになった" },
-        thirsty: { said: "水を一つもらえるかな", good: "助かるよ。心遣いに感謝する" },
+        thin: { said: "少し煙が細くなってきた 炭を整えてくれるか", good: "…見事だ 香りがまっすぐ戻った" },
+        harsh: { said: "熱が少し強いようだ 炭を一つ引いてくれ", good: "ありがとう 穏やかな甘みになった" },
+        thirsty: { said: "水を一つもらえるかな", good: "助かるよ 心遣いに感謝する" },
       },
-      miss: "…落ち着いていい。私が頼んだのは別のことだ", check: "お会計を頼もうか", skip: "構わないよ。十分にくつろげた",
-      bye: "いい時間をもらった。また顔を見せに来るよ", byeLow: "ありがとう、ハジメ。また会おう", mad: "盛況なようだね。また静かな折に寄らせてもらうよ",
+      miss: "…落ち着いていい 私が頼んだのは別のことだ", check: "お会計を頼もうか", skip: "構わないよ 十分にくつろげた",
+      bye: "いい時間をもらった また顔を見せに来るよ", byeLow: "ありがとう ハジメ また会おう", mad: "盛況なようだね また静かな折に寄らせてもらうよ",
     }),
 ].map((v) => [v.id, v])));
 
@@ -311,43 +311,43 @@ export const DUBAI_VISITORS = Object.freeze(Object.fromEntries([
 // tonari の VISITORS（tsumugi・minto・ageha・samechan）と合わせて、同行可能な7名全員が来店できる。
 export const COMPANION_VISITORS = Object.freeze(Object.fromEntries([
   visitor("mashiro", "ましろ", [4], "long", "keen", 1,
-    { wish: "deep", quote: "…はじめくん。落ち着くの、一台お願いできるかなぁ" },
-    { wish: "sweet", quote: "…もう少しここにいるね。次は甘い香りで" }, {
-      best: "…ふわぁ、落ち着くねぇ。はじめくんの一台、好きだよ", good: "これもやさしいねぇ。もうちょっと眠たくなるのがいいな", off: "…あれぇ、今日はまったりの気分だったんだけどな",
-      fav: "…あ、ブラックティーだ。僕のいちばん好きなやつだよぉ",
+    { wish: "deep", quote: "…はじめくん 落ち着くの 一台お願いできるかなぁ" },
+    { wish: "sweet", quote: "…もう少しここにいるね 次は甘い香りで" }, {
+      best: "…ふわぁ 落ち着くねぇ はじめくんの一台 好きだよ", good: "これもやさしいねぇ もうちょっと眠たくなるのがいいな", off: "…あれぇ 今日はまったりの気分だったんだけどな",
+      fav: "…あ ブラックティーだ 僕のいちばん好きなやつだよぉ",
       calls: {
-        thin: { said: "…はじめくん、煙が少し眠たくなっちゃったかも", good: "…うん、ちゃんと起きてきたよ。ありがと" },
-        harsh: { said: "…ちょっと熱いかなぁ。炭、少し逃がしてくれる？", good: "…あ、やわらかくなった。これなら吸えるよ" },
-        thirsty: { said: "…お水、一杯もらってもいいかなぁ", good: "…ありがと、はじめくん" },
+        thin: { said: "…はじめくん 煙が少し眠たくなっちゃったかも", good: "…うん ちゃんと起きてきたよ ありがと" },
+        harsh: { said: "…ちょっと熱いかなぁ 炭 少し逃がしてくれる？", good: "…あ やわらかくなった これなら吸えるよ" },
+        thirsty: { said: "…お水 一杯もらってもいいかなぁ", good: "…ありがと はじめくん" },
       },
-      miss: "…えっとね、僕がお願いしたのは違う方だよぉ", check: "…そろそろお会計にするね", skip: "…うん、またあとで宿で話そっか",
-      bye: "…おつかれさま、はじめくん。あとで待ってるね", byeLow: "…無理しないでね、はじめくん", mad: "…すごく混んでるね。外で少し待ってるよ",
+      miss: "…えっとね 僕がお願いしたのは違う方だよぉ", check: "…そろそろお会計にするね", skip: "…うん またあとで宿で話そっか",
+      bye: "…おつかれさま はじめくん あとで待ってるね", byeLow: "…無理しないでね はじめくん", mad: "…すごく混んでるね 外で少し待ってるよ",
     }),
   visitor("hiyori", "ひより", [4], "normal", "plain", 2,
-    { wish: "fruit", quote: "…はじめくん。果物の香りを、一台いただける？" },
-    { wish: "deep", quote: "…もう少しだけ。次は落ち着く香りにしようかな" }, {
-      best: "…ふふ、甘い果物の香り。なんだかほっとするね", good: "これも素敵だね。…もう少し甘くてもいいかな", off: "…あら、今日は少し違う風だったかな",
-      fav: "…あ、ピーチ。私の好きな香り、覚えててくれたの？",
+    { wish: "fruit", quote: "…はじめくん 果物の香りを 一台いただける？" },
+    { wish: "deep", quote: "…もう少しだけ 次は落ち着く香りにしようかな" }, {
+      best: "…ふふ 甘い果物の香り なんだかほっとするね", good: "これも素敵だね …もう少し甘くてもいいかな", off: "…あら 今日は少し違う風だったかな",
+      fav: "…あ ピーチ 私の好きな香り 覚えててくれたの？",
       calls: {
-        thin: { said: "…煙が、消えかけの夢みたいに細くなっちゃった", good: "…よかった、ちゃんと戻ったね" },
-        harsh: { said: "…少し喉に強いかも。熱を和らげてもらえる？", good: "…うん、これならずっと吸っていられるよ" },
-        thirsty: { said: "…お水を一杯、いただいてもいいかしら", good: "…ありがとう、はじめくん。助かっちゃった" },
+        thin: { said: "…煙が 消えかけの夢みたいに細くなっちゃった", good: "…よかった ちゃんと戻ったね" },
+        harsh: { said: "…少し喉に強いかも 熱を和らげてもらえる？", good: "…うん これならずっと吸っていられるよ" },
+        thirsty: { said: "…お水を一杯 いただいてもいいかしら", good: "…ありがとう はじめくん 助かっちゃった" },
       },
-      miss: "…うふふ、はじめくん、そっちじゃないみたい", check: "…そろそろお会計をお願いね", skip: "…いいのよ、今日はここまでにしておくね",
-      bye: "…頑張ってる姿、見られてよかった。またあとでね", byeLow: "…お疲れさま、はじめくん", mad: "…忙しそうね。私は先に宿へ戻ってるね",
+      miss: "…うふふ はじめくん そっちじゃないみたい", check: "…そろそろお会計をお願いね", skip: "…いいのよ 今日はここまでにしておくね",
+      bye: "…頑張ってる姿 見られてよかった またあとでね", byeLow: "…お疲れさま はじめくん", mad: "…忙しそうね 私は先に宿へ戻ってるね",
     }),
   visitor("rio", "凛想", [4], "long", "keen", 1,
-    { wish: "deep", quote: "お疲れ、モルモットくん。落ち着ける一台、お願い" },
-    { wish: "deep", quote: "もう一台だけ。次もゆったりできるのでね" }, {
-      best: "…香りの立ち方、きれいね。よく仕上げた", good: "悪くないね。もう一段、静かでもよかったかも", off: "…注文とは別の系統が出たみたいね",
-      fav: "…ブルーベリー。結局、これに帰ってくるのよね",
+    { wish: "deep", quote: "お疲れ モルモットくん 落ち着ける一台 お願い" },
+    { wish: "deep", quote: "もう一台だけ 次もゆったりできるのでね" }, {
+      best: "…香りの立ち方 きれいね よく仕上げた", good: "悪くないね もう一段 静かでもよかったかも", off: "…注文とは別の系統が出たみたいね",
+      fav: "…ブルーベリー 結局 これに帰ってくるのよね",
       calls: {
-        thin: { said: "煙、少し落ちてきたね。炭を見てくれる？", good: "戻ったね。手際いいじゃない" },
-        harsh: { said: "少し熱が勝ってる。炭を引いて", good: "うん、香りが整った" },
-        thirsty: { said: "お水、一杯もらえる？", good: "ありがと。よく気が回るね" },
+        thin: { said: "煙 少し落ちてきたね 炭を見てくれる？", good: "戻ったね 手際いいじゃない" },
+        harsh: { said: "少し熱が勝ってる 炭を引いて", good: "うん 香りが整った" },
+        thirsty: { said: "お水 一杯もらえる？", good: "ありがと よく気が回るね" },
       },
-      miss: "…落ち着いて。私が頼んだのは別のことよ", check: "お会計、お願い", skip: "いいよ。ここまでにしよう",
-      bye: "いい接客だったよ。仕事が終わったら教えてね", byeLow: "お疲れさま。無理は禁物よ", mad: "ずいぶん混んでるね。またあとにする",
+      miss: "…落ち着いて 私が頼んだのは別のことよ", check: "お会計 お願い", skip: "いいよ ここまでにしよう",
+      bye: "いい接客だったよ 仕事が終わったら教えてね", byeLow: "お疲れさま 無理は禁物よ", mad: "ずいぶん混んでるね またあとにする",
     }),
 ].map((v) => [v.id, v])));
 
@@ -355,15 +355,15 @@ const mashiroOffDuty = COMPANION_VISITORS.mashiro;
 const MASHIRO_MUKAI_VISITOR = freezeObj({
   ...mashiroOffDuty,
   chapters: Object.freeze([5]),
-  order: freezeObj({ ...mashiroOffDuty.order, quote: "…今日はお休みだから、僕も一台お願いしていい？ まったりできるので" }),
-  lines: freezeObj({ ...mashiroOffDuty.lines, skip: "…うん、今日はここまで。今度また来るね" }),
+  order: freezeObj({ ...mashiroOffDuty.order, quote: "…今日はお休みだから 僕も一台お願いしていい？ まったりできるので" }),
+  lines: freezeObj({ ...mashiroOffDuty.lines, skip: "…うん 今日はここまで 今度また来るね" }),
 });
 
 export const DUBAI_RANKS = Object.freeze([
-  Object.freeze({ id: "S", stamp: "大入り", min: 90, line: "見事だ。言葉の壁を越えて、すべての卓を満足させたな" }),
-  Object.freeze({ id: "A", stamp: "上々", min: 76, line: "上々の営業だ。忙しい夜でも落ち着いて回せていた" }),
-  Object.freeze({ id: "B", stamp: "まずまず", min: 58, line: "悪くない。次はVIPの卓と、待たせている客から先に拾うんだ" }),
-  Object.freeze({ id: "C", stamp: "ばたばた", min: 0, line: "この街の夜は速い。だが、まずは一晩やり切ったな" }),
+  Object.freeze({ id: "S", stamp: "大入り", min: 90, line: "見事だ 言葉の壁を越えて すべての卓を満足させたな" }),
+  Object.freeze({ id: "A", stamp: "上々", min: 76, line: "上々の営業だ 忙しい夜でも落ち着いて回せていた" }),
+  Object.freeze({ id: "B", stamp: "まずまず", min: 58, line: "悪くない 次はVIPの卓と 待たせている客から先に拾うんだ" }),
+  Object.freeze({ id: "C", stamp: "ばたばた", min: 0, line: "この街の夜は速い だが まずは一晩やり切ったな" }),
 ]);
 
 // ---- 店舗の一覧（1か所に集約） ----
@@ -378,7 +378,7 @@ export const FLOOR_VENUES = Object.freeze({
     bg: freezeObj({ day: "res://assets/backgrounds/bg_tonari_inside.png", night: "res://assets/backgrounds/bg_tonari_inside.png" }),
     boss: freezeObj({ id: "sumi", name: "スミ" }),
     currency: "jpy",
-    duskLog: "外が暗くなってきた。夜の客が入りはじめる",
+    duskLog: "外が暗くなってきた 夜の客が入りはじめる",
     entry: freezeObj({
       slots: 2, stamina: 40, noonOnly: true, dusk: true,
       basePay: null, commissionPercent: FLOOR_COMMISSION_PERCENT, calledBonus: 5000,
@@ -389,8 +389,8 @@ export const FLOOR_VENUES = Object.freeze({
     introHints: freezeObj([
       ["order", "客の気分と同じ印のミックスを出す"],
       ["shuffle", "合うのが無ければリロード（{shuffle}かかる）"],
-      ["add", "炭が減ったら、頼まれる前に調整へ"],
-      ["lamp", "フィーバーはもう一度押すと終了。残りは次に使える"],
+      ["add", "炭が減ったら 頼まれる前に調整へ"],
+      ["lamp", "フィーバーはもう一度押すと終了 残りは次に使える"],
     ]),
     guests: GUESTS,
     nights: NIGHTS,
@@ -420,7 +420,7 @@ export const FLOOR_VENUES = Object.freeze({
     bg: freezeObj({ day: "bg_mukai_shop", night: "bg_mukai_shop" }),
     boss: freezeObj({ id: "mukai_master", name: "ムカイ" }),
     currency: "jpy",
-    duskLog: "高架下に夜の灯りが点いてきた。仕事帰りの客が入りはじめる",
+    duskLog: "高架下に夜の灯りが点いてきた 仕事帰りの客が入りはじめる",
     entry: freezeObj({
       slots: 1, stamina: 14, noonOnly: false, dusk: false,
       basePay: Object.freeze([8000, 10000, 12000, 14000, 16000]), commissionPercent: FLOOR_COMMISSION_PERCENT, calledBonus: 5000,
@@ -450,9 +450,9 @@ export const FLOOR_VENUES = Object.freeze({
       keenCut: freezeObj({ best: 0, good: 8, fair: 7, none: 6 }),
     }),
     introHints: freezeObj([
-      ["order", "こだわりの常連は、◎でないと満足しにくい"],
+      ["order", "こだわりの常連は ◎でないと満足しにくい"],
       ["shuffle", "合うのが無ければリロード（{shuffle}かかる）"],
-      ["add", "都心の波は速い。炭の調整は早めに回る"],
+      ["add", "都心の波は速い 炭の調整は早めに回る"],
       ["lamp", "ゲージが溜まったらフィーバーで一気に立て直す"],
     ]),
     guests: MUKAI_GUESTS,
@@ -483,7 +483,7 @@ export const FLOOR_VENUES = Object.freeze({
     bg: freezeObj({ day: "bg_dubai_cafe_day", night: "bg_dubai_cafe_day" }),
     boss: freezeObj({ id: null, name: "支配人" }),
     currency: "aed",
-    duskLog: "砂漠の空が暮れてきた。夜の語らいの客が次々に入ってくる",
+    duskLog: "砂漠の空が暮れてきた 夜の語らいの客が次々に入ってくる",
     entry: freezeObj({
       slots: 2, stamina: 40, noonOnly: true, dusk: true,
       basePay: null, commissionPercent: FLOOR_COMMISSION_PERCENT, calledBonus: 0,
@@ -511,16 +511,16 @@ export const FLOOR_VENUES = Object.freeze({
       richWantBonus: 6, // VIP・語らい組に3種ミックスが合うと大きく加点
       richSingleCut: 8, // VIP・語らい組に単品を出すと減点
       mixPreference: freezeObj({
-        sizes: freezeObj([1, 2]), mood: 8, hint: "現地の常連は1〜2種、VIP・語らい組は3種",
+        sizes: freezeObj([1, 2]), mood: 8, hint: "現地の常連は1〜2種 VIP・語らい組は3種",
         guests: freezeObj(["local_regular", "souq_shopper", "noor", "sheikh"]),
       }),
       keenCut: freezeObj({ best: 0, good: 10, fair: 9, none: 8 }),
     }),
     introHints: freezeObj([
-      ["order", "言葉の壁がある。客の様子と印を見て応える"],
-      ["cook", "ここは同時に3台まで仕込める。VIPには3種ミックスが効く"],
+      ["order", "言葉の壁がある 客の様子と印を見て応える"],
+      ["cook", "ここは同時に3台まで仕込める VIPには3種ミックスが効く"],
       ["shuffle", "合うのが無ければリロード（{shuffle}かかる）"],
-      ["add", "乾いた空気で炭と喉が早い。早めの調整と給水が鍵"],
+      ["add", "乾いた空気で炭と喉が早い 早めの調整と給水が鍵"],
     ]),
     guests: DUBAI_GUESTS,
     nights: DUBAI_NIGHTS,

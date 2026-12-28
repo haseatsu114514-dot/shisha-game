@@ -49,11 +49,11 @@ const leader = (id, title, style, extras) =>
 export const LEADERS = catalog([
   leader("hajime", "tonariの新星", "6組の相性ペアを狙える万能型",
     ["hiyori", "rio", "sumi", "peach", "blueberry", "cardamom", "tsumugi", "mashiro", "ageha", "samechan"]),
-  leader("minto", "PEPPERMINTの看板娘", "氷結ミントで熱を3下げ、ミントへつなぐ",
+  leader("minto", "PEPPERMINTの看板娘", "氷結ミントで熱を3下げ ミントへつなぐ",
     ["minto", "ice_mint", "samechan", "hiyori", "peach", "tsumugi", "sumi", "cardamom", "ageha", "blueberry"]),
-  leader("adam", "EDENの伝道師", "高温に持ち込み、ダブルアップルで仕上げる",
+  leader("adam", "EDENの伝道師", "高温に持ち込み ダブルアップルで仕上げる",
     ["adam", "double_apple", "rio", "blueberry", "mashiro", "tsumugi", "ageha", "hiyori", "peach", "cardamom"]),
-  leader("naru", "甘さの探究者", "中温を保ち、バニラの甘味を引き出す",
+  leader("naru", "甘さの探究者", "中温を保ち バニラの甘味を引き出す",
     ["naru", "vanilla", "hiyori", "ageha", "tsumugi", "mashiro", "sumi", "cardamom", "samechan", "blueberry"]),
 ]);
 

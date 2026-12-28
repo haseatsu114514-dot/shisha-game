@@ -13,22 +13,22 @@ const PLANS = Object.freeze({
   tea: { flavor: "black_tea", label: "茶", aim: "余韻を長く残す" },
 });
 const SWEET_TASTE_LINES = Object.freeze({
-  match: "仕上がりの甘さは、狙いどおりに届いていた。",
-  near: "仕上がりの甘さは、狙いにあと一歩だった。",
-  off: "仕上がりの甘さは、狙いより控えめだった。",
-  outside: "熱が合わず、狙った甘さは確かめきれなかった。",
+  match: "仕上がりの甘さは 狙いどおりに届いていた",
+  near: "仕上がりの甘さは 狙いにあと一歩だった",
+  off: "仕上がりの甘さは 狙いより控えめだった",
+  outside: "熱が合わず 狙った甘さは確かめきれなかった",
 });
 const line = (text, speaker = "") => ({ speaker, face: speaker ? "normal" : "", text });
 const HALL_HINTS = Object.freeze({
-  moved: "冷房が止まった練習会場では、重くなりかけた所で炭を一つ離すと、重さが止まった。",
-  waited: "冷房が止まった練習会場では、五分で一口目が重くなった。照明の下は、もっと早い。",
+  moved: "冷房が止まった練習会場では 重くなりかけた所で炭を一つ離すと 重さが止まった",
+  waited: "冷房が止まった練習会場では 五分で一口目が重くなった 照明の下は もっと早い",
 });
 // 調整中の感想は香りを尋ねる前に返し、どの回数でも「また頼む」で締める（#5225）。
 const CUSTOMER_LAST_WORDS = Object.freeze({
-  thrice: "三度とも、俺の返事を待ってから炭を見たな。……気が楽だったよ",
-  twice: "途中で二度、聞いてくれたな。答えるのも、悪くなかった",
-  once: "途中で一度、聞いてくれたな。あれで、一息つけた",
-  none: "途中、何も聞かれなかった。なのに、重くなる前に直ってた",
+  thrice: "三度とも 俺の返事を待ってから炭を見たな ……気が楽だったよ",
+  twice: "途中で二度 聞いてくれたな 答えるのも 悪くなかった",
+  once: "途中で一度 聞いてくれたな あれで 一息つけた",
+  none: "途中 何も聞かれなかった なのに 重くなる前に直ってた",
 });
 
 export function chapterFourCraftAdvice(value, step) {
@@ -36,13 +36,13 @@ export function chapterFourCraftAdvice(value, step) {
   const read = value.flags?._ch4?.read || {};
   const hints = [];
   if (step === 1) {
-    if (plan) hints.push(`出発前の方針：${plan.label}で${plan.aim}。配合と温度帯を確かめよう。`);
-    if (read.ch4_dubai_souq) hints.push("スークで触れた香りを思い出し、混ぜる葉の特徴を見比べる。");
+    if (plan) hints.push(`出発前の方針：${plan.label}で${plan.aim} 配合と温度帯を確かめよう`);
+    if (read.ch4_dubai_souq) hints.push("スークで触れた香りを思い出し 混ぜる葉の特徴を見比べる");
   }
   if ([6, 9, 10].includes(step) && read.ch4_stranger_second) {
-    hints.push("路地裏では、換気で熱が変わった。同じ手順でも、今の温度と吸い心地を確かめよう。");
+    hints.push("路地裏では 換気で熱が変わった 同じ手順でも 今の温度と吸い心地を確かめよう");
   }
-  if ([9, 10].includes(step) && read.ch4_stranger_third) hints.push("前夜の『明日の私に、出してくれ』。さっきの一口をそのまま正解にしない。");
+  if ([9, 10].includes(step) && read.ch4_stranger_third) hints.push("前夜の『明日の私に 出してくれ』 さっきの一口をそのまま正解にしない");
   // 練習会場で冷房が止まった時に選んだ手（#5225）。一度目の調整の前に一言だけ返す。
   if (step === 9 && value.flags?._ch4_hall_coal_moved) hints.push(HALL_HINTS.moved);
   else if (step === 9 && value.flags?._ch4_hall_waited) hints.push(HALL_HINTS.waited);
@@ -52,7 +52,7 @@ export function chapterFourCraftAdvice(value, step) {
 export function chapterFourCustomerLines(cs, round) {
   const care = round === 1 ? null : cs.careHistory?.[round - 2] ?? cs.care;
   const temp = careStartTemp({ ...cs, care, careRound: round });
-  return [line(`調整${round}回目の前に、吸い心地を確かめた。`),
+  return [line(`調整${round}回目の前に 吸い心地を確かめた`),
     line(servedStateLine({ ...cs, pull: { ...cs.pull, temp } }))];
 }
 
@@ -62,8 +62,8 @@ export function chapterFourPlanReview(value, cs) {
   const grams = flavorFamilyGrams(cs.mix, plan.flavor, DB.flavorById);
   const total = Object.values(cs.mix || {}).filter(g => Number.isFinite(g) && g > 0).reduce((a, b) => a + b, 0);
   return grams > 0
-      ? `出発前に選んだ${plan.label}は${grams}g、配合の${Math.round(100 * grams / Math.max(1, total))}%。${plan.aim}方針を、この配合で試した。`
-      : `出発前は${plan.label}を考えていたが、本番では使わず、別の配合で出した。`;
+      ? `出発前に選んだ${plan.label}は${grams}g 配合の${Math.round(100 * grams / Math.max(1, total))}% ${plan.aim}方針を この配合で試した`
+      : `出発前は${plan.label}を考えていたが 本番では使わず 別の配合で出した`;
 }
 
 /** 方針の味の狙いに、提供した一台が届いたか（桃だけ）。方針の葉を使わなかった・提供の記録が無い時は空。 */
@@ -86,9 +86,9 @@ export function chapterFourReviewLines(value, cs) {
   }
   if (value.flags?._ch4?.read?.ch4_stranger_second && cs.careHistory?.length) {
     const marks = cs.careHistory.map(care => evaluationOf(care.score).mark).join(" → ");
-    lines.push(line(`路地裏で確かめた、熱が変わった後の一口。本番の調整は ${marks}。`));
+    lines.push(line(`路地裏で確かめた 熱が変わった後の一口 本番の調整は ${marks}`));
   }
-  if (cs.failed) lines.push(line(`${{ burnt: "葉が焦げた", cold: "炭の熱が尽きた", leaf: "葉の香りが抜け切った" }[cs.failed] || "煙が止まった"}。道具を置いて、一台を確かめる。`));
+  if (cs.failed) lines.push(line(`${{ burnt: "葉が焦げた", cold: "炭の熱が尽きた", leaf: "葉の香りが抜け切った" }[cs.failed] || "煙が止まった"} 道具を置いて 一台を確かめる`));
   return lines;
 }
 

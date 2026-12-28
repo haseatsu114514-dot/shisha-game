@@ -126,8 +126,8 @@ const sceneMemories = (id) => rows(scenes.get(id).lines).filter((row) => row.typ
 const rememberAll = (ids) => { for (const id of ids) if (!reflectionState.relationshipMemories.includes(id)) reflectionState.relationshipMemories.push(id); };
 // 未交流のプレイ: 第1章のスミさん、第2章の交流なし。
 rememberAll(['sumi_heat', 'sumi_quiet', 'sumi_return']);
-assert.deepEqual(texts({}), ['トングを持つ。誰かと過ごした時間が、ふとよみがえった。', ...['sumi_return'].map((id) => echoOf[id]),
-  '（一緒に過ごした時間も、今の俺に残っている）'], 'default lead and the chapter 1 close');
+assert.deepEqual(texts({}), ['トングを持つ 誰かと過ごした時間が ふとよみがえった', ...['sumi_return'].map((id) => echoOf[id]),
+  '（一緒に過ごした時間も 今の俺に残っている）'], 'default lead and the chapter 1 close');
 Object.assign(reflectionState, { chapter: 3 });
 for (const id of routes[3].before_eve) rememberAll(sceneMemories(id));
 const ch3Eve = texts(lineOf(3));
@@ -137,7 +137,7 @@ Object.assign(reflectionState, { chapter: 4 });
 for (const id of routes[4].before_eve) rememberAll(sceneMemories(id));
 const ch4Eve = texts(lineOf(4));
 assert.deepEqual(ch4Eve.slice(1, 4), ['da_silva_shop', 'sheikh_asked', 'master_hookah_wait'].map((id) => echoOf[id]), 'ch4 eve');
-assert.equal(ch4Eve.at(-1), '（誰かにもらったものまで、消さなくていい）');
+assert.equal(ch4Eve.at(-1), '（誰かにもらったものまで 消さなくていい）');
 Object.assign(reflectionState, { chapter: 5 });
 const ch5 = texts(lineOf(5));
 const echoes = (lines) => lines.filter((t) => Object.values(echoOf).includes(t));
@@ -163,7 +163,7 @@ for (const chapter of [3, 4, 5]) {
 for (const id of ['ayatori', 'steve', 'master_hookah', 'da_silva', 'sheikh', 'noor']) {
   assert.equal(byChar[id].filter(m => [3, 4, 5].some(ch => lineOf(ch).prefer_memories.includes(m.id))).length, 2, id);
 }
-assert.deepEqual(texts({ text: '', close: '', chars: ['nobody'] }), ['（まず、今の一台を確かめよう。急がなくていい）'],
+assert.deepEqual(texts({ text: '', close: '', chars: ['nobody'] }), ['（まず 今の一台を確かめよう 急がなくていい）'],
   'no matching memory falls back to the plain line');
 
 // 後日談は1本だけ読むので、前の後日談を前提にした「また」「さらに」で始めない。

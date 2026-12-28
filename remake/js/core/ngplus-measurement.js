@@ -182,7 +182,7 @@ export function measurementMarkdown(summary, deltas = [], { seeds = [] } = {}) {
   for (const delta of deltas) {
     lines.push(`| ${delta.group}: ${delta.from}→${delta.to} の平均差 | ${delta.runs} | ${fmt(delta.meanDelta)} | | | | | |`);
   }
-  lines.push("", `試行数: シナリオ×シード（シード ${seeds.join(", ") || "—"}）。操作条件はシナリオの operation（poor/mid/perfect）で定義し、対応比較は同じシード同士で取る。`);
+  lines.push("", `試行数: シナリオ×シード（シード ${seeds.join(", ") || "—"}） 操作条件はシナリオの operation（poor/mid/perfect）で定義し 対応比較は同じシード同士で取る`);
   return lines.join("\n");
 }
 

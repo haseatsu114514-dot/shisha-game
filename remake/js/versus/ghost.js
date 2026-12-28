@@ -13,28 +13,28 @@ const format = "三本勝負・2本先取";
 // 公開済みURLのひとことが変わらないよう、並び順は固定。
 const voices = {
   hajime: {
-    faces: ["smug", "serious"], serious: "ここからは、俺だって本気だ！",
-    lines: ["俺の一台、超えられる？", "今までで一番の出来だ！", "最後のひと吸いまで勝負だ！", "一緒に一台、作ってみようよ", "負けたら、皿洗いは俺で！"],
+    faces: ["smug", "serious"], serious: "ここからは 俺だって本気だ！",
+    lines: ["俺の一台 超えられる？", "今までで一番の出来だ！", "最後のひと吸いまで勝負だ！", "一緒に一台 作ってみようよ", "負けたら 皿洗いは俺で！"],
   },
   naru: {
-    faces: ["smile", "serious"], serious: "……やるじゃねえか。こっからだぞ",
-    lines: ["おい、勝ち方は考えてきたか？", "こいつはちょっと自信あるぞ", "遠慮すんな。全力で来いよ！", "お前の一台も吸わせてくれよ", "負けたらおやつ抜きかよ……"],
+    faces: ["smile", "serious"], serious: "……やるじゃねえか こっからだぞ",
+    lines: ["おい 勝ち方は考えてきたか？", "こいつはちょっと自信あるぞ", "遠慮すんな 全力で来いよ！", "お前の一台も吸わせてくれよ", "負けたらおやつ抜きかよ……"],
   },
   ageha: {
-    faces: ["smile", "serious"], serious: "うち、負けず嫌いなんだよね！",
-    lines: ["うちに勝てるってホント？", "今日のうち、絶好調だよ♪", "真っ向勝負といこうよ！", "どんな香りか楽しみだなっ", "負けたら反省会ね。朝まで！"],
+    faces: ["smile", "serious"], serious: "うち 負けず嫌いなんだよね！",
+    lines: ["うちに勝てるってホント？", "今日のうち 絶好調だよ♪", "真っ向勝負といこうよ！", "どんな香りか楽しみだなっ", "負けたら反省会ね 朝まで！"],
   },
   adam: {
-    faces: ["smile", "intense"], serious: "……少し、見くびっていたようだ",
-    lines: ["ほう。勝てると思って来たのか？", "敗北を知りたいものだ", "全力で来い。こちらも全力だ", "君の一台、楽しみにしているぞ", "負けたら今日はもう帰る"],
+    faces: ["smile", "intense"], serious: "……少し 見くびっていたようだ",
+    lines: ["ほう 勝てると思って来たのか？", "敗北を知りたいものだ", "全力で来い こちらも全力だ", "君の一台 楽しみにしているぞ", "負けたら今日はもう帰る"],
   },
   minto: {
-    faces: ["wink", "normal"], serious: "……もう、手加減しないからねっ",
-    lines: ["みんとに勝つ気で来たの？", "この香り、忘れられないよ♡", "本気の一台、見せてねっ！", "来てくれたんだ。うれしいなっ", "負けたら泣いちゃうかも。うそ♡"],
+    faces: ["wink", "normal"], serious: "……もう 手加減しないからねっ",
+    lines: ["みんとに勝つ気で来たの？", "この香り 忘れられないよ♡", "本気の一台 見せてねっ！", "来てくれたんだ うれしいなっ", "負けたら泣いちゃうかも うそ♡"],
   },
   dr_charcoal: {
-    faces: ["smile", "evil"], serious: "まさかの誤差だ。再計算しようか",
-    lines: ["君にこの一台を超えられるかな？", "勝利は計算済みだよ", "さあ、限界を超えてみたまえ！", "君の仮説を聞かせてくれるかい？", "負けたら論文を書き直すよ"],
+    faces: ["smile", "evil"], serious: "まさかの誤差だ 再計算しようか",
+    lines: ["君にこの一台を超えられるかな？", "勝利は計算済みだよ", "さあ 限界を超えてみたまえ！", "君の仮説を聞かせてくれるかい？", "負けたら論文を書き直すよ"],
   },
 };
 
@@ -108,7 +108,7 @@ export function openChallenge(player, entry, shop, sound) {
       el("bdi", ghost.name), icons, number, el("div.vg-lines", [arrow(-1), speech, arrow(1)]),
       el("label", [el("input", { type: "checkbox", onchange(e) { ghost.reveal = e.target.checked; update(); } }),
         "三本勝負の決着後に配合を公開"]),
-      el("p", "名前と一台の記録をURLに含めます。配合は画面で伏せても、URLを解析すると読めます。"),
+      el("p", "名前と一台の記録をURLに含めます 配合は画面で伏せても URLを解析すると読めます"),
       el("div.vg-share", [post, copy]), manual, status,
     ]),
   ]);
@@ -123,7 +123,7 @@ export function acceptChallenge({ show, sound }, ghost) {
   return new Promise(resolve => {
     const back = button("vg-back", "タイトルへ", () => { sound("cursor"); resolve(false); });
     if (!ghost) {
-      show(el("section.vg-invalid", [emblem(), el("h1", "挑戦状を読み取れません"), el("p", "URLの末尾までコピーして、もう一度開いてください。"), back]));
+      show(el("section.vg-invalid", [emblem(), el("h1", "挑戦状を読み取れません"), el("p", "URLの末尾までコピーして もう一度開いてください"), back]));
       back.focus();
       return;
     }
@@ -159,9 +159,9 @@ export function ghostRound({ show, sound }, { ghost, series, stage, player, make
       el("div.vd-body", [
         el("div.vg-rival", [el("div.vg-burst", [portrait(ghost.icon, serious)]),
           el("strong", serious ? "本気モード" : "ゴースト戦")]),
-        el("p.vg-call", serious ? "「" + voices[ghost.icon].serious + "」" : "審査員の好みを読んで、2票を狙え！"),
+        el("p.vg-call", serious ? "「" + voices[ghost.icon].serious + "」" : "審査員の好みを読んで 2票を狙え！"),
         el("p.vg-bonus", ["作り手　" + owner.name + "　技術＋" + ghostBoost(series) + "点", el("br"),
-          "審査員Bだけ、ゴーストにさらに＋" + GHOST_SUPPORT + "点"]),
+          "審査員Bだけ ゴーストにさらに＋" + GHOST_SUPPORT + "点"]),
         stage, current, select,
       ]),
       el("footer", [back, start]),

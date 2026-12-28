@@ -36,7 +36,7 @@ function showBackupGuide() {
   if (!needsGuide()) return;
   if (/Twitter|X for (?:iPhone|Android)/i.test(navigator.userAgent)) {
     import("../scenes/cloud-save.js").then(m => m.offerInAppBackup()).catch(() => {});
-  } else toast("このブラウザに保存しました。");
+  } else toast("このブラウザに保存しました");
 }
 function flushBackupGuide() {
   if (!backupGuideDeferred) return;
@@ -793,7 +793,7 @@ function pumpBanners() {
         hearts,
         o.mastery ? masterySteps(o.mastery) : null,
       ]),
-      o.kind === "stat" && o.progress ? el(`div.gc-next${o.progress.capped ? ".capped" : ""}`, { title: `${o.progress.label}${o.fx ? `。${o.fx}` : ""}` }, [
+      o.kind === "stat" && o.progress ? el(`div.gc-next${o.progress.capped ? ".capped" : ""}`, { title: `${o.progress.label}${o.fx ? ` ${o.fx}` : ""}` }, [
         el("span", { text: o.progress.label }), el("i", [el("b", { style: { width: `${o.progress.fill}%` } })]),
       ]) : null,
     ]);

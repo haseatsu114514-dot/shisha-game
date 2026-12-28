@@ -47,7 +47,7 @@ await sourceStageSuite("desert-ride-guide", async check => {
       });
       assert(layout.top >= 0 && layout.bottom < 0.18, "the compact lesson stays above the course");
       const lines = await page.evaluate(async () => (await import("./js/minigames/desert-ride.js")).TUTORIAL_LINES);
-      assert(lines.every(line => line.length <= 36 && !/[。！!？?]/.test(line)), "every lesson is one short sentence");
+      assert(lines.every(line => line.length <= 36 && !/[。、！!？?]/.test(line)), "every lesson is one short sentence");
       if (suffix === "pc") await page.keyboard.press("Space");
       else await page.locator(t("jump")).tap();
       await page.waitForFunction(() => document.querySelector('[data-test="desert-action-cue"]').textContent.endsWith("自動着地"));

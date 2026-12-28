@@ -90,9 +90,9 @@ for(const [quality,expected] of [[98,1],[20,4]]) {
 console.log('PASS: chapter2 irrevocable 3×10 votes, good/bad ranks, JSON checkpoint rollback, committed consumption, retry, two cares and chapter1/relationships');
 
 for (const [scores, rank, points, text] of [
-  [[83, 83, 86, 86], 1, [13, 12], "二度目の調整後の投票で、2位より5点多く取った。最終1点差。"],
-  [[95, 95, 95, 95], 1, [20, 5], "提供後の投票で、2位より5点多く取った。最終15点差。"],
-  [[60, 60, 60, 60], 4, [1, 20], "提供後の投票で、首位に6点及ばなかった。最終19点差。"],
+  [[83, 83, 86, 86], 1, [13, 12], "二度目の調整後の投票で 2位より5点多く取った 最終1点差"],
+  [[95, 95, 95, 95], 1, [20, 5], "提供後の投票で 2位より5点多く取った 最終15点差"],
+  [[60, 60, 60, 60], 4, [1, 20], "提供後の投票で 首位に6点及ばなかった 最終19点差"],
 ]) {
   const value = newState(); value.chapter = 2; value.weatherSeed = 0; // 通常の調子で講評の文面を固定。
   const attempt = startAttempt(value, { careHistory: [{ score: scores[2] }, { score: scores[3] }] });
@@ -110,7 +110,7 @@ for (const [scores, rank, points, text] of [
   assert.equal(tournamentResultReason(saved.result.rows, { rounds: saved.roundVotes, quality: saved.quality }), text);
   if (rank === 1) {
     saved.roundVotes[0] = null;
-    assert.equal(tournamentResultReason(saved.result.rows, { rounds: saved.roundVotes }), `持ち点で2位に${points[0] - points[1]}点差をつけた。`);
+    assert.equal(tournamentResultReason(saved.result.rows, { rounds: saved.roundVotes }), `持ち点で2位に${points[0] - points[1]}点差をつけた`);
   }
   assert.deepEqual(startAttempt(value, craft).roundVotes, [], '再挑戦の票は新しい台から記録する');
 }
@@ -174,7 +174,7 @@ for (const [quality, careScores] of [[97, [96, 98]], [88, [86, 90]], [72, [70, 7
   if (result.rank === 1) assert(rows[0].points - rows[1].points >= 1 && rows[0].points - rows[1].points <= 3, '勝つ時は1〜3点差の接戦');
   // 決め手は工程別の票が無いので、最後の投票の差で言う。
   const reason = tournamentResultReason(rows, { rounds: match.roundVotes, quality: match.quality });
-  if (rows[0].points !== rows[1].points) assert.match(reason, result.rank === 1 ? /^最後の投票で、2位に\d点差をつけた。$/ : /^最後の投票で、首位に\d+点及ばなかった。$/);
+  if (rows[0].points !== rows[1].points) assert.match(reason, result.rank === 1 ? /^最後の投票で 2位に\d点差をつけた$/ : /^最後の投票で 首位に\d+点及ばなかった$/);
   if (quality >= 97) assert.equal(result.rank, 1);
   if (quality <= 40) assert.equal(result.rank, 4);
 }

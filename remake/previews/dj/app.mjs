@@ -77,7 +77,7 @@ function create() {
   audio = new DJAudio(undefined, { setIndex, opening, allowance: ALLOWANCE, entry: { ...quickEntry(), party } }); sfx = new DJSfx(audio);
   audio.muted = gameMuted;
   if (Number.isFinite(gameVolume)) audio.volume = Math.max(0, Math.min(.36, .18 * gameVolume / .5));
-  audio.onInterrupted = () => status('音声が中断されました。▶で再開します。');
+  audio.onInterrupted = () => status('音声が中断されました ▶で再開します');
   shownTracks = [undefined, undefined]; shownSelect = null; $('pick').hidden = true;
   $('set-name').textContent = SETS[setIndex].name;
   const perfect = SETS[setIndex].perfect;
@@ -123,14 +123,14 @@ const library = createLibrary($('dj-title'), {
 });
 const yoruLines = [
   ['smile', {
-    mirror: 'はじめくん、一曲どう？\n最後はみんなで踊りたいな。',
-    festival: 'ねえ、最後のドロップ。\nここ、全員で跳べたら最高だよね。',
-    rush: '一曲目から飛ばしていいよ。\nほら、もう待ちきれないって。',
-    after: '夜が明けるまで、あと少し。\n最後は静かに、ね。',
+    mirror: 'はじめくん 一曲どう？\n最後はみんなで踊りたいな',
+    festival: 'ねえ 最後のドロップ\nここ 全員で跳べたら最高だよね',
+    rush: '一曲目から飛ばしていいよ\nほら もう待ちきれないって',
+    after: '夜が明けるまで あと少し\n最後は静かに ね',
   }[party.id]],
-  ['normal', '４、３、２、１……０で ▶。\n一緒に数えてみよっか。'],
-  ['serious', 'フェーダーは光る枠に沿って。\n８小節あるよ。焦らずにね。'],
-  ['normal', '拍がずれたら、光った方を長押し。\n金の点が真ん中に来たら離してね。'],
+  ['normal', '４ ３ ２ １……０で ▶\n一緒に数えてみよっか'],
+  ['serious', 'フェーダーは光る枠に沿って\n８小節あるよ 焦らずにね'],
+  ['normal', '拍がずれたら 光った方を長押し\n金の点が真ん中に来たら離してね'],
 ];
 let yoruIndex = 0;
 function yoruTip(index) {
@@ -146,7 +146,7 @@ function showParty() {
   put('party-name', party.name);
   $('title-flyer').src = flyerUrl(party);
   put('party-length', count + '曲');
-  put('party-wish', party.wish.replace('、', '、\n'));
+  put('party-wish', party.wish.replace(' ', '\n'));
   put('party-genre', party.genres.join(' / '));
   put('party-goal', '勢い ' + party.arc[count].join('→'));
 }
@@ -157,7 +157,7 @@ if (!embedded) {
   open.addEventListener('click', () => list.showModal());
   $('bills-back').addEventListener('click', () => list.close());
   for (const [tier, choices] of SET_PARTIES.entries()) for (const p of choices) {
-    const button = flyerButton(p, { set: tier + 1, count: SETS[tier].count, level: SETS[tier].label.split('・')[0], note: p.wish.replace('、', '、\n') });
+    const button = flyerButton(p, { set: tier + 1, count: SETS[tier].count, level: SETS[tier].label.split('・')[0], note: p.wish.replace(' ', '\n') });
     if (p === party) button.setAttribute('aria-current', 'true');
     button.addEventListener('click', () => {
       if (p === party) { list.close(); return; }
@@ -199,7 +199,7 @@ export function snapshot() {
 async function pause() {
   shown.sample = null;
   if (pickIndex != null) shown.ear = undefined;
-  try { await audio.pause(); status('停止中。▶で再開します。'); }
+  try { await audio.pause(); status('停止中 ▶で再開します'); }
   catch (e) { status(`停止処理: ${e.message}`); }
 }
 for (const id of [0, 1]) {
@@ -243,7 +243,7 @@ async function startDeck(id) {
   } catch (e) {
     if (player !== audio || disposed) return;
     retryDeck = e instanceof TrackLoadError ? id : null;
-    status(`${e.message} ▶から再試行できます。`);
+    status(`${e.message} ▶から再試行できます`);
   }
 }
 /** #2456 §4: a ▶ further than the OK band from the entry line is not taken. It shakes its head (like a ▶ that cannot play, DJG08) and the
@@ -257,10 +257,10 @@ function refuse(id) {
 }
 // ── お客さんの反応: 声の吹き出し・熱の増減の札・気分の言葉 ──────────────────────────────
 const PARTY_VOICES = {
-  mirror: { floor: 'この曲、母さんの車で聴いた！', combo16: 'ほら、手つないで回ろ！', peak: '天井までキラキラだ！' },
-  festival: { floor: 'これだ！　サビで跳ぼう！', combo16: 'いくよ、せーのっ！', peak: '後ろまで手が上がってる！' },
-  rush: { floor: 'この低音、待ってた。', combo16: '足、勝手に動くんだけど！', peak: '床、揺れてない！？' },
-  after: { floor: 'ああ、帰り道に聴くやつだ。', combo16: '目、閉じて踊ってもいい？', peak: '始発、一本見送ろっか。' },
+  mirror: { floor: 'この曲 母さんの車で聴いた！', combo16: 'ほら 手つないで回ろ！', peak: '天井までキラキラだ！' },
+  festival: { floor: 'これだ！　サビで跳ぼう！', combo16: 'いくよ せーのっ！', peak: '後ろまで手が上がってる！' },
+  rush: { floor: 'この低音 待ってた', combo16: '足 勝手に動くんだけど！', peak: '床 揺れてない！？' },
+  after: { floor: 'ああ 帰り道に聴くやつだ', combo16: '目 閉じて踊ってもいい？', peak: '始発 一本見送ろっか' },
 };
 const lastVoice = new Map();
 function guestLine(kind) {
@@ -273,15 +273,15 @@ function guestLine(kind) {
   return line;
 }
 const VOICES = {
-  recovery: ['あ、また踊れる！', 'そうそう、この感じ！'],
-  PERFECT: ['きたー！', '今の入り、最高！', 'ぴったり！'], GOOD: ['いい入り！', 'お、いいね'], OK: ['うん、入った', 'わるくない'],
-  EARLY: ['あれ、早くない？', 'つんのめった…'], LATE: ['ん、遅れた？', 'ちょっとズレた…'],
-  combo8: ['気持ちいい…', 'なめらか！'], combo16: ['このつなぎ、好き！', 'ずっと踊れる！'], combo24: ['うますぎ！', '止まらない！'], combo32: ['完璧！！'],
-  clash: ['音がごちゃついてる…', 'なんか、ぶつかってない？'], quiet: ['音、小さくない？', 'あれ、止まった？'],
-  S: ['最高のつなぎ！', 'フゥー！！'], A: ['いいね！', 'ノれる！'], B: ['おっ、次は何かける？', '今の曲、名前教えて！'], C: ['次の拍で乗るよ！', 'ちょっと足が迷った…'],
-  floor: ['これ待ってた！', 'わかってる！'], challenge: ['どう入れる？', '次の一発、決めて！'],
-  cold: ['なんか冷めてきた…', '帰ろっかな…'], peak: ['最高潮！！'], skip: ['あれ、まだかな？', '次の曲、まだ？'],
-  slip: ['ん、入りがズレた？', '拍がバラけてる…'], fix: ['お、戻った！', 'ぴたっと来た！'],
+  recovery: ['あ また踊れる！', 'そうそう この感じ！'],
+  PERFECT: ['きたー！', '今の入り 最高！', 'ぴったり！'], GOOD: ['いい入り！', 'お いいね'], OK: ['うん 入った', 'わるくない'],
+  EARLY: ['あれ 早くない？', 'つんのめった…'], LATE: ['ん 遅れた？', 'ちょっとズレた…'],
+  combo8: ['気持ちいい…', 'なめらか！'], combo16: ['このつなぎ 好き！', 'ずっと踊れる！'], combo24: ['うますぎ！', '止まらない！'], combo32: ['完璧！！'],
+  clash: ['音がごちゃついてる…', 'なんか ぶつかってない？'], quiet: ['音 小さくない？', 'あれ 止まった？'],
+  S: ['最高のつなぎ！', 'フゥー！！'], A: ['いいね！', 'ノれる！'], B: ['おっ 次は何かける？', '今の曲 名前教えて！'], C: ['次の拍で乗るよ！', 'ちょっと足が迷った…'],
+  floor: ['これ待ってた！', 'わかってる！'], challenge: ['どう入れる？', '次の一発 決めて！'],
+  cold: ['なんか冷めてきた…', '帰ろっかな…'], peak: ['最高潮！！'], skip: ['あれ まだかな？', '次の曲 まだ？'],
+  slip: ['ん 入りがズレた？', '拍がバラけてる…'], fix: ['お 戻った！', 'ぴたっと来た！'],
 };
 const COLD = new Set(['EARLY', 'LATE', 'clash', 'quiet', 'C', 'cold', 'slip']);
 let voiceSlot = 0;
@@ -382,7 +382,7 @@ async function listen(index) {
   const request = shown.sample = {};
   const started = await audio.preview(key).catch(() => false);
   if (shown.sample !== request) return; // A new audition or a pause cancelled this load.
-  if (!started && audio.mix.select === select && index === pickIndex && !audio.previewing) put('pick-hint', '試聴できません。選曲はできます');
+  if (!started && audio.mix.select === select && index === pickIndex && !audio.previewing) put('pick-hint', '試聴できません 選曲はできます');
 }
 $('pick-go').addEventListener('click', () => { if (pickIndex != null) commitPick(pickIndex); });
 function commitPick(index) {
@@ -515,7 +515,7 @@ function scorePad({ name, started }, now) {
   }
   if (gain) {
     bump(gain, name.toUpperCase() + '　1拍目！');
-    say('fix', { text: '今の音、いいね！' });
+    say('fix', { text: '今の音 いいね！' });
     buzz(FEEL.buzz.GOOD);
   }
 }
@@ -587,7 +587,7 @@ function updatePads() {
     el.disabled = !enabled;
     el.setAttribute('aria-pressed', String(active === name));
   }
-  const signal = active ? (shown.action === 'release' ? '今、タップでOFF！' : '再タップでOFF')
+  const signal = active ? (shown.action === 'release' ? '今 タップでOFF！' : '再タップでOFF')
     : { ready:'もうすぐ', press:'タップでON！' }[shown.action] || 'タップでON';
   put('pad-label', feedback || (silent ? 'FX　／　ミュート中' : signal));
 }
@@ -995,9 +995,9 @@ function faderGuide(m, away) {
     const on = m.cue.to === 1 ? '右' : '左', back = m.cue.to === 1 ? '左' : '右', done = toward(m) >= .9 && view.guide >= .9;
     // フェーダーに触るまでは褒めない（DJR02）: 枠を追いかけ始めるよう、向きだけ示す
     if (!m.fader.touched) { hint = m.cue.to === 1 ? `枠に合わせて${on}へ動かそう →` : `← 枠に合わせて${on}へ動かそう`; target = Math.max(g, m.cue.to === 1 ? .12 : .88); }
-    else if (side === 0 || done) { hint = done ? 'そのまま！' : 'いい感じ、そのまま'; ok = true; }
+    else if (side === 0 || done) { hint = done ? 'そのまま！' : 'いい感じ そのまま'; ok = true; }
     else if (side > 0) { hint = m.cue.to === 1 ? `もっと${on}へ →` : `← もっと${on}へ`; target = g; }
-    else { hint = m.cue.to === 1 ? `← 行きすぎ、少し${back}へ` : `行きすぎ、少し${back}へ →`; target = g; }
+    else { hint = m.cue.to === 1 ? `← 行きすぎ 少し${back}へ` : `行きすぎ 少し${back}へ →`; target = g; }
   } else if (away) { target = m.master === 0 ? 0 : 1; hint = m.master === 0 ? '← 左へ戻す' : '右へ戻す →'; }
   if (mixing && shown.correcting) { target = null; ok = false; hint = '拍を直したら枠を追おう'; }
   arrows.hidden = target == null;
@@ -1041,38 +1041,38 @@ function showTransition(t, heat) {
 function floorAdvice(r, { beat, fader, quiet }) {
   if (r.floor >= floorPercent(START_FLOOR)) return null;
   if (quiet > Math.max(beat, fader)) return {
-    reason: '次の曲を待つ間に音が小さくなり、熱が下がった',
+    reason: '次の曲を待つ間に音が小さくなり 熱が下がった',
     tip: '横フェーダーは再生中の曲の側に置こう',
   };
   if (beat >= fader && beat > 0) return {
-    reason: (r.transitions.every(t => t.grade === 'PERFECT') ? '入りは満点。' : '') + '2曲の拍がズレて熱が下がった',
-    tip: '「戻す」「進める」の光った方を長押し。<br>金の点を中央に合わせよう',
+    reason: (r.transitions.every(t => t.grade === 'PERFECT') ? '入りは満点 ' : '') + '2曲の拍がズレて熱が下がった',
+    tip: '「戻す」「進める」の光った方を長押し<br>金の点を中央に合わせよう',
   };
   if (fader > 0) return {
     reason: '横フェーダーが枠を外れて熱が下がった',
-    tip: '光る枠を追って、つまみを端まで動かそう',
+    tip: '光る枠を追って つまみを端まで動かそう',
   };
   return null;
 }
 /** One line on what to work on next: the weakest of the three parts across the set. */
 function advice(r) {
-  if (!r.inKey) return `キーが合わないつなぎが${r.keyMisses}回で−${4*r.keyMisses}点。曲順を変えてみよう`;
+  if (!r.inKey) return `キーが合わないつなぎが${r.keyMisses}回で−${4*r.keyMisses}点 曲順を変えてみよう`;
   if (r.selection < 23) return `次は勢い ${party.arc[audio.mix.count].join('→')} の順に選んでみよう`;
   const avg = [0, 1, 2].map(i => r.transitions.reduce((s, t) => s + t.parts[i], 0) / r.transitions.length), weak = avg.indexOf(Math.min(...avg));
-  if (avg[weak] >= 85) return { S: '最高ランク！　つなぎの安定感が光った', A: 'いいセット。つなぎが安定していたね', B: 'あと少し。入りとフェーダーをていねいに', C: '金色の矢印を追えば、次はもっとつながる' }[r.rank];
-  if (weak === 0) return '入りがズレたら光るボタンを長押しして、金の点を中央に戻そう';
+  if (avg[weak] >= 85) return { S: '最高ランク！　つなぎの安定感が光った', A: 'いいセット つなぎが安定していたね', B: 'あと少し 入りとフェーダーをていねいに', C: '金色の矢印を追えば 次はもっとつながる' }[r.rank];
+  if (weak === 0) return '入りがズレたら光るボタンを長押しして 金の点を中央に戻そう';
   const worst = r.transitions.reduce((a, b) => a.parts[weak] <= b.parts[weak] ? a : b);
   const track = r.transitions.indexOf(worst) + 2;
   if (weak === 1) {
     const timing = worst.errorMs < 0 ? '少し待って' : '少し早めに構えて';
-    return `${track}曲目は${timing}、カウントが 0 になる瞬間に ▶ を押そう`;
+    return `${track}曲目は${timing} カウントが 0 になる瞬間に ▶ を押そう`;
   }
   if (worst.trace.slice(0, 4).every(beat => beat === 'idle')) {
     return `${track}曲目は ▶ の直後から横フェーダーを少しずつ動かそう`;
   }
   const first = worst.trace.indexOf('miss');
   if (first < 0) return '最後は横フェーダーを端まで動かし切ろう';
-  return `${track}曲目の${Math.floor(first / 4) + 1}小節目で枠を外れたよ。横フェーダーを光る枠の中にキープしよう`;
+  return `${track}曲目の${Math.floor(first / 4) + 1}小節目で枠を外れたよ 横フェーダーを光る枠の中にキープしよう`;
 }
 const NEXT_RANK = { C: 'B', B: 'A', A: 'S' };
 /** DJF07: what to aim for next: the points to the next rank, and how far the player's own best is. */
@@ -1141,7 +1141,7 @@ function showResult() {
       <div class="result-breakdown">操作 ${r.tech}/${audio.mix.set.techMax}　選曲 ${r.selection}/30　FX +${r.fxBonus}　熱 ${heatPoints}点</div>
       <div class="result-extras">${r.scratchBonus ? `<span class="scratch-earned">スクラッチ +${r.scratchBonus}点</span>` : ''}${r.challengeBonus ? `<span class="challenge-earned">挑戦 +${r.challengeBonus}点</span>` : ''}</div>
       <ol class="result-mixes" aria-label="つなぎの評価">${rows}</ol>
-      <div class="result-breakdown">操作はビート20%・入り35%・フェーダー45%で採点し、平均を${audio.mix.set.techMax}点満点に換算</div>
+      <div class="result-breakdown">操作はビート20%・入り35%・フェーダー45%で採点し 平均を${audio.mix.set.techMax}点満点に換算</div>
       <p class="advice">${feedback ? `<strong>${feedback.reason}</strong>${feedback.tip}` : advice(r)}</p>
     </div>
     <button id="result-more" type="button" aria-expanded="false" aria-controls="result-info">プレイ詳細</button>
@@ -1203,39 +1203,39 @@ function navi(m, grid, away) {
   if (!m.running) {
     if (m.phase === 'idle') return { ...out, step: 1, main: '左の ▶ を押してスタート', sub: `${party.name}　${party.genres.join(' / ')}`, points: ['play-a'] };
     const live = m.resumeDecks.length ? m.resumeDecks : [m.master];
-    return { ...out, step: m.phase === 'mix' ? 3 : m.phase === 'select' ? 4 : 2, main: `一時停止中。${sideOf(live[0])}の ▶ で続きから`, sub: '止まったところから、流れていた曲がそのまま戻る', points: [`play-${live[0] ? 'b' : 'a'}`] };
+    return { ...out, step: m.phase === 'mix' ? 3 : m.phase === 'select' ? 4 : 2, main: `一時停止中 ${sideOf(live[0])}の ▶ で続きから`, sub: '止まったところから 流れていた曲がそのまま戻る', points: [`play-${live[0] ? 'b' : 'a'}`] };
   }
   if (m.scratch) {
     const { deck, points } = m.scratch;
     return { ...out, step: 3, points: [`jog-${deck ? 'b' : 'a'}`],
       main: points === SCRATCH_MAX ? 'スクラッチ大成功！　＋３点' : `スクラッチ！ ${sideOf(deck)}の皿を前後にこすろう`,
-      sub: points === SCRATCH_MAX ? 'もっとこすっても、次の曲に進んでもOK' : '折り返すたびに＋１点。見送っても減点なし' };
+      sub: points === SCRATCH_MAX ? 'もっとこすっても 次の曲に進んでもOK' : '折り返すたびに＋１点 見送っても減点なし' };
   }
-  if (away) return { ...out, step: m.phase === 'select' ? 4 : 2, warn: true, main: `音が消える！ 横フェーダーを${sideOf(m.master)}へ戻そう`, sub: `次の曲を入れるまで、フェーダーは${sideOf(m.master)}（${deckOf(m.master)}）に置いておく`, points: ['fader'] };
-  if (m.phase === 'select') return { ...out, step: 4, main: '次の曲を選ぼう', sub: 'カードで試聴、下のボタンで決定', points: ['pick'] };
+  if (away) return { ...out, step: m.phase === 'select' ? 4 : 2, warn: true, main: `音が消える！ 横フェーダーを${sideOf(m.master)}へ戻そう`, sub: `次の曲を入れるまで フェーダーは${sideOf(m.master)}（${deckOf(m.master)}）に置いておく`, points: ['fader'] };
+  if (m.phase === 'select') return { ...out, step: 4, main: '次の曲を選ぼう', sub: 'カードで試聴 下のボタンで決定', points: ['pick'] };
   if (m.phase === 'mix') {
     const to = cue.to, bar = Math.min(8, Math.floor(view.progress * 8) + 1);
     if (shown.correcting) {
       const ahead = view.sync.error > 0;
       return { ...out, step: 3, warn: true, main: `ズレを直せ！ 「${ahead ? '戻す' : '進める'}」で点を中央へ`,
-        sub: view.sync.off && m.fader.checks - m.fader.inTime >= 4 ? '拍がズレたままだと、フロアの熱が下がるよ' :
+        sub: view.sync.off && m.fader.checks - m.fader.inTime >= 4 ? '拍がズレたままだと フロアの熱が下がるよ' :
           `${sideOf(to)}の皿を${ahead ? '左回り' : '右回り'}に回しても直せるよ`, points: [ahead ? 'nudge-back' : 'nudge-fwd', `jog-${to ? 'b' : 'a'}`] };
     }
     // #2456 §4-2: the grace is over but the incoming track still cannot be heard. The outgoing one keeps playing until the fader is half way.
-    if (view.stuck) return { ...out, step: 3, warn: true, main: `${deckOf(to)} に移れていない！ ${sideOf(to)}へ動かそう`, sub: '真ん中を越えれば乗り換わる。曲は止まらない', points: ['fader'] };
-    if (view.progress >= 1) return { ...out, step: 3, main: `最後まで${sideOf(to)}へ動かしきろう`, sub: `フェーダーが${sideOf(to)}の端に着くと、${deckOf(to)} に乗り換わる`, points: ['fader'] };
-    return { ...out, step: 3, main: `横フェーダーを${sideOf(to)}へ。枠を追おう`, sub: `MIX  ${bar} / 8 小節　${deckOf(cue.from)} → ${deckOf(to)}　拍に合わせてゆっくり`, points: ['fader'] };
+    if (view.stuck) return { ...out, step: 3, warn: true, main: `${deckOf(to)} に移れていない！ ${sideOf(to)}へ動かそう`, sub: '真ん中を越えれば乗り換わる 曲は止まらない', points: ['fader'] };
+    if (view.progress >= 1) return { ...out, step: 3, main: `最後まで${sideOf(to)}へ動かしきろう`, sub: `フェーダーが${sideOf(to)}の端に着くと ${deckOf(to)} に乗り換わる`, points: ['fader'] };
+    return { ...out, step: 3, main: `横フェーダーを${sideOf(to)}へ 枠を追おう`, sub: `MIX  ${bar} / 8 小節　${deckOf(cue.from)} → ${deckOf(to)}　拍に合わせてゆっくり`, points: ['fader'] };
   }
   // cue: waiting for the phrase head, then ▶ on the incoming deck
   const to = cue.to, key = to ? 'b' : 'a', late = grid.beat - cue.start;
   const challenge = m.pendingPick === 'challenge';
   const untilHead = grid.left, bars = Math.ceil(untilHead / 4), count = untilHead <= 4 && untilHead > 0 ? String(Math.ceil(untilHead)) : '';
   // 「いま！」 while a press is still taken (the OK band, 4 beats + headphones, #2456 §4); after that the navi sends the player to the next head
-  if (untilHead <= 0) return { ...out, step: 2, untilHead: 0, count: '0', main: `いま！ ${sideOf(to)}の ▶`, sub: '拍を聴いて押そう。ズレたら皿で直せる', points: [`play-${key}`] };
-  if (untilHead <= 4) return { ...out, step: 2, untilHead, count, main: `カウント 0 で、${sideOf(to)}の ▶ ！`, sub: challenge ? `★ ０に合わせて PERFECT なら＋${PERFECT_BONUS}点` : '金の旗と線が重なる瞬間に押そう', points: [`play-${key}`] };
-  if (fx.refused && performance.now() < fx.refused.until) return { ...out, step: 2, untilHead, warn: true, main: fx.refused.early ? `まだ早い！ カウントが出たら${sideOf(to)}の ▶` : '遅かった！ 次のカウントで ▶', sub: `あと ${bars} 小節。カウントの 0 を狙おう`, points: [] };
-  if (late > 0) return { ...out, step: 2, untilHead, main: `入りを逃した。あと ${bars} 小節`, sub: `あと ${bars} 小節。カウントが出たら、0 で${sideOf(to)}の ▶`, points: [] };
-  return { ...out, step: 2, untilHead, main: `次は${sideOf(to)}の ▶　あと ${bars} 小節`, sub: `入りまで あと ${bars} 小節。金の旗が金の線に重なる瞬間が入り`, points: [] };
+  if (untilHead <= 0) return { ...out, step: 2, untilHead: 0, count: '0', main: `いま！ ${sideOf(to)}の ▶`, sub: '拍を聴いて押そう ズレたら皿で直せる', points: [`play-${key}`] };
+  if (untilHead <= 4) return { ...out, step: 2, untilHead, count, main: `カウント 0 で ${sideOf(to)}の ▶ ！`, sub: challenge ? `★ ０に合わせて PERFECT なら＋${PERFECT_BONUS}点` : '金の旗と線が重なる瞬間に押そう', points: [`play-${key}`] };
+  if (fx.refused && performance.now() < fx.refused.until) return { ...out, step: 2, untilHead, warn: true, main: fx.refused.early ? `まだ早い！ カウントが出たら${sideOf(to)}の ▶` : '遅かった！ 次のカウントで ▶', sub: `あと ${bars} 小節 カウントの 0 を狙おう`, points: [] };
+  if (late > 0) return { ...out, step: 2, untilHead, main: `入りを逃した あと ${bars} 小節`, sub: `あと ${bars} 小節 カウントが出たら 0 で${sideOf(to)}の ▶`, points: [] };
+  return { ...out, step: 2, untilHead, main: `次は${sideOf(to)}の ▶　あと ${bars} 小節`, sub: `入りまで あと ${bars} 小節 金の旗が金の線に重なる瞬間が入り`, points: [] };
 }
 // Give a single instruction. A correction wins over any optional flourish, and
 // the entry countdown always has the floor to itself.
@@ -1254,7 +1254,7 @@ function actionCue(m, grid, now, n) {
   }
   if (m.scratch && m.scratch.points < SCRATCH_MAX) {
     const { deck, points } = m.scratch;
-    return { kind: 'scratch', label: 'SCRATCH', text: points ? 'もう一度、逆へ！' : sideOf(deck) + 'の皿をこすれ！' };
+    return { kind: 'scratch', label: 'SCRATCH', text: points ? 'もう一度 逆へ！' : sideOf(deck) + 'の皿をこすれ！' };
   }
   if (!m.cue || n.warn) return null;
   if (shown.praise?.cue === m.cue && now < shown.praise.until) return shown.praise;
@@ -1267,7 +1267,7 @@ function actionCue(m, grid, now, n) {
     // GOOD is already accepted. Let the visible 0 target the PERFECT band.
     const left = Math.round(grid.beat / 4) * 4 - grid.beat;
     if (left > FX_PERFECT) return { ...pad, kind:'hold', label:name, text:'０で再タップ！', beats:1, progress:1 - left / 4 };
-    return { ...pad, label: name, text: '今、再タップ！' };
+    return { ...pad, label: name, text: '今 再タップ！' };
   }
   return { ...pad, label: name, text: '０で再タップ！' };
 }
@@ -1302,9 +1302,9 @@ function showAction(action, n) {
     const flanger = action.pad === 'flanger';
     const where = flanger ? '左の FLANGER' : '右の ECHO';
     n.main = kind === 'ready' ? where + ' に指を構えよう' : kind === 'press' ? where + ' をタップ！'
-      : kind === 'release' ? '今、同じボタンをタップ！' : '０で同じボタンをタップしよう';
-    n.sub = kind === 'ready' || kind === 'press' ? (flanger ? '曲にジェット音を重ねる' : '半拍遅れで音を繰り返す') + '。見送ってもOK'
-      : '０が小節の１拍目。ここで切るとフロアが沸く';
+      : kind === 'release' ? '今 同じボタンをタップ！' : '０で同じボタンをタップしよう';
+    n.sub = kind === 'ready' || kind === 'press' ? (flanger ? '曲にジェット音を重ねる' : '半拍遅れで音を繰り返す') + ' 見送ってもOK'
+      : '０が小節の１拍目 ここで切るとフロアが沸く';
     n.points = ['fx-' + action.pad];
   }
 }

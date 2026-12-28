@@ -362,19 +362,19 @@ export function desertDestinations(value, day) {
     const first = progress.talks === 0;
     return [{ ...DESERT_PLACES.tour_desk, kind: "desert_talk", legacy: true, scenes: visit ? [visit.id] : [], consumes: false, ok: !!visit,
       label: first ? "宿の隣のカフェに入る" : "カフェ・オアシスでヌールと話す", visited: !first, background: "bg_dubai_inn_day",
-      description: "宿の隣のシーシャカフェ。表に砂漠ツアーのデスクがある。", unreadCount: visit?.kind === "story" ? 1 : 0,
+      description: "宿の隣のシーシャカフェ 表に砂漠ツアーのデスクがある", unreadCount: visit?.kind === "story" ? 1 : 0,
       why: visit ? "" : "今日はもう寄った",
-      purpose: visit ? (first ? "表のツアーデスクの写真が気になる。中で一台頼んでみる。" : "一台吸いながら、ヌールと話す。")
-        : "今日はもう寄った。また別の日に。" }];
+      purpose: visit ? (first ? "表のツアーデスクの写真が気になる 中で一台頼んでみる" : "一台吸いながら ヌールと話す")
+        : "今日はもう寄った また別の日に" }];
   }
   const status = desertOutingStatus(value, day);
   const records = desertRecords(value);
   return [{ ...DESERT_PLACES.dunes, kind: "desert", scenes: [], consumes: true, ok: status.ok, why: status.why,
     label: "ヌールと砂丘へ（サンドボード）", visited: progress.outings > 0, background: "bg_dubai_inn_day",
-    description: "街の外の砂丘。ヌールの車で出かける。", unreadCount: progress.outings === 0 ? 1 : 0,
-    purpose: !status.ok ? `${status.why}。宿に戻って日を終えると、また行ける。`
-      : status.first ? "約束の砂漠。サンドボードを教わる（初回は無料）。昼の行動を1つ使う（滑り直しは何度でも）。"
-        : `もう一度砂丘を滑る（ツアー代 ${status.price.toLocaleString("ja-JP")}円）。自己ベスト ${records.best ? `${records.best.score.toLocaleString("ja-JP")}点／${records.best.rank}` : "なし"}。昼の行動を1つ使う。` }];
+    description: "街の外の砂丘 ヌールの車で出かける", unreadCount: progress.outings === 0 ? 1 : 0,
+    purpose: !status.ok ? `${status.why} 宿に戻って日を終えると また行ける`
+      : status.first ? "約束の砂漠 サンドボードを教わる（初回は無料） 昼の行動を1つ使う（滑り直しは何度でも）"
+        : `もう一度砂丘を滑る（ツアー代 ${status.price.toLocaleString("ja-JP")}円） 自己ベスト ${records.best ? `${records.best.score.toLocaleString("ja-JP")}点／${records.best.rank}` : "なし"} 昼の行動を1つ使う` }];
 }
 
 // ---- 日常ループ（版2・14日のドバイ: chapters/ch4-dubai-daily.js）の地図の行き先 ----------------------------
@@ -395,11 +395,11 @@ export function desertDailySpots(value, day) {
   const progress = desertProgress(value);
   const visit = desertCafeVisit(value, day), first = progress.talks === 0;
   const poor = DESERT_CAFE_PRICE > spendableMoney(value);
-  const cafeWhy = !visit ? "今日はもう寄った。また明日" : poor ? `お金が足りない（${DESERT_CAFE_PRICE.toLocaleString("ja-JP")}円）` : "";
+  const cafeWhy = !visit ? "今日はもう寄った また明日" : poor ? `お金が足りない（${DESERT_CAFE_PRICE.toLocaleString("ja-JP")}円）` : "";
   const spots = [dailySpot({ id: DESERT_SPOT_IDS.desk, place: "tour_desk", label: "カフェ・オアシス", area: "宿の隣",
     x: DAILY_AT.tour_desk[0], y: DAILY_AT.tour_desk[1], theme: "store", glyph: "茶", preview: "bg_dubai_cafe_salim_day", cost: DESERT_CAFE_PRICE,
-    desc: first ? "宿の隣のシーシャカフェ。表に砂漠ツアーのデスクがある。一台3,000円（約70ディルハム）。"
-      : "ヌールの父の店。一台頼んで、ヌールと話す。一台3,000円（約70ディルハム）。",
+    desc: first ? "宿の隣のシーシャカフェ 表に砂漠ツアーのデスクがある 一台3,000円（約70ディルハム）"
+      : "ヌールの父の店 一台頼んで ヌールと話す 一台3,000円（約70ディルハム）",
     unavailable: cafeWhy, unavailableTag: !visit ? "また明日" : poor ? "お金が足りない" : "",
     hasNew: () => (visit?.kind === "story" || visit?.kind === "finale") && !poor })];
   if (progress.talks < DESERT_INVITE_STAGE) return spots;
@@ -409,10 +409,10 @@ export function desertDailySpots(value, day) {
   spots.push(dailySpot({ id: DESERT_SPOT_IDS.dunes, place: "dunes", label: "サンドボード集合場所", area: "街はずれのツアー集合場所",
     x: DAILY_AT.dunes[0], y: DAILY_AT.dunes[1], theme: "park", glyph: "砂", destinationType: "sandboard",
     preview: "bg_dubai_dunes_day", cost: status.price,
-    desc: (status.invited ? "ヌールとの約束。滑ったあと、夕日の砂丘に少しだけ残る（ツアー代はいらない）。昼の行動を使う。"
-      : status.first ? "ヌールと合流し、砂丘でサンドボードを教わる（初回は無料）。昼の行動を使う。"
-      : `ヌールと合流して砂丘へ向かう（ツアー代 ${status.price.toLocaleString("ja-JP")}円・約140ディルハム）。昼の行動を使う。${best ? `自己ベスト ${best.score.toLocaleString("ja-JP")}点／${best.rank}。` : ""}`) + ` ${masteryLine(value, "desert")}。`,
-    unavailable: status.ok ? "" : status.why === "今日はもう砂丘へ行った" ? "今日はもう砂丘へ行った。また明日" : status.why.startsWith("お金") ? status.why : "砂丘へは昼に出かける",
+    desc: (status.invited ? "ヌールとの約束 滑ったあと 夕日の砂丘に少しだけ残る（ツアー代はいらない） 昼の行動を使う"
+      : status.first ? "ヌールと合流し 砂丘でサンドボードを教わる（初回は無料） 昼の行動を使う"
+      : `ヌールと合流して砂丘へ向かう（ツアー代 ${status.price.toLocaleString("ja-JP")}円・約140ディルハム） 昼の行動を使う${best ? ` 自己ベスト ${best.score.toLocaleString("ja-JP")}点／${best.rank}` : ""}`) + ` ${masteryLine(value, "desert")}`,
+    unavailable: status.ok ? "" : status.why === "今日はもう砂丘へ行った" ? "今日はもう砂丘へ行った また明日" : status.why.startsWith("お金") ? status.why : "砂丘へは昼に出かける",
     unavailableTag: tag, hasNew: () => status.ok && (status.first || status.invited) }));
   return spots;
 }
@@ -430,7 +430,7 @@ export const desertDailySpotById = (value, day, id) => desertDailySpots(value, d
 const CH5_CAFE = Object.freeze({ x: 25, y: 93, area: "旧市街の通り" });
 export const CH5_NOOR_DESK_ID = "ch5_dubai_noor_desk";
 const CH5_CAFE_FIRST = Object.freeze({
-  desc: `表に砂漠ツアーのデスクがあるシーシャカフェ。一台${DESERT_CAFE_PRICE.toLocaleString("ja-JP")}円（約70ディルハム）。` });
+  desc: `表に砂漠ツアーのデスクがあるシーシャカフェ 一台${DESERT_CAFE_PRICE.toLocaleString("ja-JP")}円（約70ディルハム）` });
 /** 第5章でドバイへ来た日のヌールの行き先（締めくくりまではカフェ・オアシス、誘われていれば砂丘も）。 */
 export function desertChapterFiveSpots(value, day) {
   const spots = desertDailySpots(value, day);
@@ -439,8 +439,8 @@ export function desertChapterFiveSpots(value, day) {
     if (!desertDaytime(value) || !desertProgress(value).talks) return dunes;
     const available = !!desertCafeVisit(value, day);
     const desk = dailySpot({ ...CH5_CAFE, id: CH5_NOOR_DESK_ID, label: "カフェ・オアシス", theme: "store", glyph: "話",
-      preview: "bg_dubai_cafe_salim_day", desc: "カフェ・オアシスの表のツアーデスクでヌールと話す。1行動。",
-      unavailable: available ? "" : "今日はもう寄った。また明日", unavailableTag: available ? "" : "また明日" });
+      preview: "bg_dubai_cafe_salim_day", desc: "カフェ・オアシスの表のツアーデスクでヌールと話す 1行動",
+      unavailable: available ? "" : "今日はもう寄った また明日", unavailableTag: available ? "" : "また明日" });
     return [desk, ...dunes];
   }
   const cafe = spots.find(entry => entry.id === DESERT_SPOT_IDS.desk);

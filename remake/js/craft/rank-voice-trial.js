@@ -72,7 +72,7 @@ export function installRankVoiceTrial(bench, mode) {
     const ticket = sequence;
     warmNext();
     update();
-    if (!await playing && ticket === sequence) status.textContent = "再生できません。消音設定や通信をご確認ください。";
+    if (!await playing && ticket === sequence) status.textContent = "再生できません 消音設定や通信をご確認ください";
   }
   close.onclick = () => { root.open = false; summary.focus(); };
   root.addEventListener("keydown", event => {

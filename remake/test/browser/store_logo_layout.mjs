@@ -151,8 +151,10 @@ await suite('store-logo-layout', async check => {
     const assertReadable = async (logo, name, width) => {
       const layout = await logo.evaluate(node => {
         const box = node.getBoundingClientRect(), shield = node.closest('.vt-pin-sign').getBoundingClientRect();
-        const range = document.createRange(); range.selectNodeContents(node.firstElementChild);
-        const lines = [...range.getClientRects()];
+        // 折り直した文字（core/phrase-wrap.js）は <wbr> を挟んだ断片になる。幅のない <wbr> は数えず、文字の行だけを測る。
+        const range = document.createRange(), lines = [];
+        const texts = document.createTreeWalker(node.firstElementChild, NodeFilter.SHOW_TEXT);
+        while (texts.nextNode()) { range.selectNodeContents(texts.currentNode); lines.push(...range.getClientRects()); }
         const inside = (r, outer) => r.left >= outer.left - 1 && r.right <= outer.right + 1
           && r.top >= outer.top - 1 && r.bottom <= outer.bottom + 1;
         return { text: node.textContent, width: parseFloat(node.style.width), signWidth: shield.width, font: parseFloat(getComputedStyle(node).fontSize),

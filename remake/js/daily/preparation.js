@@ -18,9 +18,9 @@ export async function prepareFlavorStock() {
     return;
   }
   const options = [
-    { id: "blueberry", note: "ブルーベリー＋ミント。果実の香りと清涼感を合わせる" },
-    { id: "lemon", note: "レモン＋ミント。すっきりした香りを確かめる" },
-    { id: "grape", note: "グレープ＋ミント。甘さと後味を比べる" },
+    { id: "blueberry", note: "ブルーベリー＋ミント 果実の香りと清涼感を合わせる" },
+    { id: "lemon", note: "レモン＋ミント すっきりした香りを確かめる" },
+    { id: "grape", note: "グレープ＋ミント 甘さと後味を比べる" },
   ];
   const selected = await new Promise(resolve => {
     const choices = options.map(({ id, note }) => ({
@@ -29,7 +29,7 @@ export async function prepareFlavorStock() {
     }));
     const root = showScreen("preparation", actionMenu({
       title: "大会に持っていく香り",
-      lead: "仕入れた材料を作業台で試そう。練習の葉は店で用意するので、本番用の在庫は減りません。",
+      lead: "仕入れた材料を作業台で試そう 練習の葉は店で用意するので 本番用の在庫は減りません",
       choices,
     }));
     if (autoSkill()) setTimeout(choices[0].run, 60);

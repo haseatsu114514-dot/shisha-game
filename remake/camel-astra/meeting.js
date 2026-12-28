@@ -6,32 +6,32 @@ const lessons = [
   [
     "車から指示を出そう",
     "hajime.webp",
-    "後部座席のはじめが、無線で赤の１番・ハビーバに指示を出すよ。運転はハリールに任せよう。",
+    "後部座席のはじめが 無線で赤の１番・ハビーバに指示を出すよ 運転はハリールに任せよう",
   ],
   [
     "輪が重なったら声掛け",
     "../img/ui/camel_race/ui/howto-voice.webp",
-    "背中の輪と白い輪が重なる瞬間に、左の「声掛け」を１回。うまく合うと加速して、スタミナも回復する。",
+    "背中の輪と白い輪が重なる瞬間に 左の「声掛け」を１回 うまく合うと加速して スタミナも回復する",
   ],
   [
     "ムチは長押し",
     "../img/ui/camel_race/ui/howto-whip.webp",
-    "右の「ムチ」を押している間は加速。スタミナが20を切る前に離そう。使い切ると30まで回復するのを待つよ。",
+    "右の「ムチ」を押している間は加速 スタミナが20を切る前に離そう 使い切ると30まで回復するのを待つよ",
   ],
   [
     "競り合いと仕掛けどき",
     "../img/ui/camel_race/ui/howto-tactics.webp",
-    "２頭が大きく映ったら勝負！ 金色のムチを長押しで応戦。スタミナ消費が最大１秒止まるよ。そのまま輪にぴったり声を合わせて超加速！",
+    "２頭が大きく映ったら勝負！ 金色のムチを長押しで応戦 スタミナ消費が最大１秒止まるよ そのまま輪にぴったり声を合わせて超加速！",
   ],
 ];
 
 // ファーリスの案内は、タイトルで話しかけた分だけ表情を読み込む。
 const greetings = [
-  ["smile", "ハジメ、こっちこっち！", "赤い１番、ハビーバの出番だよ。"],
-  ["wink", "背中の輪が重なったら、声掛け！", "俺？　俺は隣で応援する。"],
-  ["normal", "ムチは長押し。でも、ほどほどに。", "スタミナが20を切る前に離してね。"],
-  ["normal", "先にムチを使ってもいいんだ。", "金色に光ったら、押し直して応戦！"],
-  ["excited", "並んだら、ムチを押しながら声掛け！", "ぴったり合えば、超加速だよ！"],
+  ["smile", "ハジメ こっちこっち！", "赤い１番 ハビーバの出番だよ"],
+  ["wink", "背中の輪が重なったら 声掛け！", "俺？　俺は隣で応援する"],
+  ["normal", "ムチは長押し でも ほどほどに", "スタミナが20を切る前に離してね"],
+  ["normal", "先にムチを使ってもいいんだ", "金色に光ったら 押し直して応戦！"],
+  ["excited", "並んだら ムチを押しながら声掛け！", "ぴったり合えば 超加速だよ！"],
 ];
 
 export function meeting(node, { $, assets, action, change, start, train }, options) {
@@ -74,7 +74,7 @@ export function meeting(node, { $, assets, action, change, start, train }, optio
     $(".guide h2").textContent = title;
     $(".guide p").textContent =
       page === 0 && story
-        ? "後部座席のはじめが、無線で赤の１番・ハビーバに指示を出すよ。操作練習だけなら昼の行動は使わないよ。"
+        ? "後部座席のはじめが 無線で赤の１番・ハビーバに指示を出すよ 操作練習だけなら昼の行動は使わないよ"
         : description;
     const last = page === lessons.length - 1;
     $(".read").textContent = last ? "操作を試す" : "次へ";
@@ -96,8 +96,8 @@ export function meeting(node, { $, assets, action, change, start, train }, optio
   action(".again", train);
   action(".practice", () => start(0));
   $(".notice").textContent = story
-    ? "操作練習は記録されません。練習レースを完走して戻ると昼の１行動を使います。"
-    : "次は４頭で走る、1000 m の練習レース。";
+    ? "操作練習は記録されません 練習レースを完走して戻ると昼の１行動を使います"
+    : "次は４頭で走る 1000 m の練習レース";
   // 単体版ではタイトル上のコース切り替えを使う。本編の大会記録とは共有しない。
   const canEnter = (id) => open.has(id);
   if (!options.onExit) return { closeGuide, canEnter };
@@ -163,7 +163,7 @@ export function meeting(node, { $, assets, action, change, start, train }, optio
   action(".choose", choose);
   $(".cost").textContent = story
     ? "練習レースも完走すると昼の1行動を消費\n同じ昼なら何度でも再挑戦できます"
-    : "本編の記録には残りません。";
+    : "本編の記録には残りません";
   $(".paused .home").textContent = "レースをやめる";
   $(".result .home").textContent = "レースを終える";
   if (!allowRetry) {

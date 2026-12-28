@@ -17,11 +17,11 @@ import { chooseDrill } from "../daily/tonari.js";
 
 export const CH2_CRAFT_PREP = Object.freeze([
   Object.freeze({ id: "basics", from: 2, until: 4, label: "基礎の確認", intro: "ch2_prep_basics_intro",
-    body: "県大会の前にスミさんに一台見てもらう。調整はなし。<br>店の葉で作るので、手持ちの葉は減らない。<br>1行動と体力を使い、経験値を獲得。" }),
+    body: "県大会の前にスミさんに一台見てもらう 調整はなし<br>店の葉で作るので 手持ちの葉は減らない<br>1行動と体力を使い 経験値を獲得" }),
   Object.freeze({ id: "midcheck", from: 7, until: 9, label: "中間の確認", intro: "ch2_prep_midcheck_intro",
-    body: "大会までの折り返し。一台作り、吸われた後に2回調整する。<br>店の葉で作るので、手持ちの葉は減らない。<br>1行動と体力を使い、経験値を獲得。" }),
+    body: "大会までの折り返し 一台作り 吸われた後に2回調整する<br>店の葉で作るので 手持ちの葉は減らない<br>1行動と体力を使い 経験値を獲得" }),
   Object.freeze({ id: "rehearsal", from: 11, until: 12, label: "最後の通し", intro: "ch2_prep_rehearsal_intro",
-    body: "苺4g以上（支給可）で計15g。審査はゲーム内30分、調整2回。<br>葉は減らず、1行動と体力で経験値を獲得。" }),
+    body: "苺4g以上（支給可）で計15g 審査はゲーム内30分 調整2回<br>葉は減らず 1行動と体力で経験値を獲得" }),
 ]);
 const RESULTS = { basics: ["end", "failed"], midcheck: ["good", "rough", "failed"], rehearsal: ["great", "good", "rough", "burnt", "drill"] };
 export const CH2_CRAFT_PREP_IDS = Object.freeze(CH2_CRAFT_PREP.flatMap(prep =>
@@ -61,7 +61,7 @@ export async function offerCraftPrep(prep, { staminaGuard, bg }) {
   if (pick === "usual") return null;
   let drill = null;
   if (pick === "drill") {
-    drill = await chooseDrill({ title: "最後の部分練習", lead: "気になる工程を練習しよう。部分練習でも経験値が入ります。", allowBack: true });
+    drill = await chooseDrill({ title: "最後の部分練習", lead: "気になる工程を練習しよう 部分練習でも経験値が入ります", allowBack: true });
     if (state !== owner || !drill) return { used: false, exerted: false };
   }
   const stamina = drill ? -16 : shishaStamina(owner, -16);

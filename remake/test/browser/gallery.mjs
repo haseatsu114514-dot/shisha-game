@@ -320,7 +320,7 @@ async function portraitLockedGroups() {
     assert(before > 0);
     assert.deepEqual(await page.locator(".gal-tabs .gal-tab").evaluateAll(nodes => nodes.map(n => n.dataset.kind)),
       ["all", "still", "cheki", "purikura"]);
-    assert.equal(await page.locator(".gal-note").textContent(), "見た一枚や受け取った写真が残ります。");
+    assert.equal(await page.locator(".gal-note").textContent(), "見た一枚や受け取った写真が残ります");
     assert(await page.locator(".gal-tabs").evaluate(node => node.scrollWidth <= node.clientWidth + 1),
       "all gallery categories fit without horizontal scrolling");
     assert.equal(await page.locator(".gal-cell.locked").count(), 0);
@@ -387,7 +387,7 @@ try {
     assert.equal(await page.locator('[role="tab"]').count(), 4);
     assert.equal(await page.locator(t("gallery-tab-movie")).count(), 0);
     assert.equal(await page.locator(".gal-photos").count(), 0);
-    assert.equal(await page.locator(".gal-note").textContent(), "見た一枚や受け取った写真が残ります。");
+    assert.equal(await page.locator(".gal-note").textContent(), "見た一枚や受け取った写真が残ります");
     assert.equal(await page.locator(t("gallery-tab-comic")).count(), 0);
     assert.match(await page.locator(t("gallery-tab-all")).textContent(), /\d+\/\d+$/);
     assert.equal(await page.locator("video").count(), 0);
@@ -445,7 +445,7 @@ try {
     assert.equal(await page.locator(".gal-media-error").count(), 0, "a late failure cannot damage the current image");
     await image.evaluate(n => n.dispatchEvent(new Event("error")));
     assert.equal(await page.locator(".gal-media-error").count(), 1);
-    assert.equal(await page.locator(".gal-media-error").textContent(), "画像を読み込めませんでした。閉じて、もう一度開いてください。");
+    assert.equal(await page.locator(".gal-media-error").textContent(), "画像を読み込めませんでした 閉じて もう一度開いてください");
     assert(await image.evaluate(n => n.hidden), "the failed current image is hidden");
     await page.keyboard.press("Escape");
     assert.equal(await page.locator(".gal-viewer.show").count(), 0);

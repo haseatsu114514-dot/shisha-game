@@ -25,7 +25,7 @@ export function craftStylesReady(mode, signal = null) {
         if (signal.aborted || state !== owner) return;
         const retry = await modal({ signal,
           title: "作業台を読み込めませんでした",
-          body: "通信を確認して、もう一度お試しください。",
+          body: "通信を確認して もう一度お試しください",
           options: [
             { label: "もう一度試す", value: true, primary: true, test: "bench-styles-retry" },
             { label: "タイトルへ戻る", value: false, test: "bench-styles-title" },

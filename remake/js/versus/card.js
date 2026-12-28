@@ -16,14 +16,15 @@ const loupe = () => mark("M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M
 export async function showCard(progress, onRestart, sound = () => {}, onTitle, onTrailer, onEnding) {
   const flavors = Object.fromEntries(Object.entries(FLAVORS).map(([id, name]) => [id, { name }]));
   const { rows } = buildFlavorCardData({ mix: progress.mix, flavors });
-  const summary = rows.map(r => r.name + formatFlavorCardGrams(r.grams)).join("、");
+  const mix = rows.map(r => r.name + formatFlavorCardGrams(r.grams));
+  const summary = mix.join("・");
   const title = "水煙VS（シーシャバーサス）";
   const time = formatPlayTime(progress.elapsedMs);
   const { name: earned, reason, ranked, grams, favorites } = titleRecord(progress);
   const order = progress.defeated.map(id => id === FINAL.id ? "？？？" : RIVALS.find(r => r.id === id).name).join("→");
   // 初回は画面に載せる前に描く。言語を固定し、絵柄を切り替えても同じ字形・字幅にする。
   const canvas = el("canvas", { width: 1080, height: 1080, lang: "ja", role: "img",
-    "aria-label": title + "　全員撃破　称号「" + earned + "」　左から撃破順 " + order + "　クリアタイム " + time + "　勝利の一台　" + summary });
+    "aria-label": title + "　全員撃破　称号「" + earned + "」　左から撃破順 " + order + "　クリアタイム " + time + "　勝利の一台　" + mix.join("、") });
   const message = "称号「" + earned + "」";
   // 拡大中も称号と集計はそのまま置き、閉じたら見ていた商品に戻す。
   function inspectFlavor(id, trigger) {
@@ -112,13 +113,13 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
     sound("cursor");
     let allowUnsaved = false;
     const confirm = el("div.sv-reset", { role: "dialog", "aria-label": "次の周回", "aria-modal": "true" }, [
-      el("p", "今のカードを消して、最初から遊びますか？"),
+      el("p", "今のカードを消して 最初から遊びますか？"),
       el("button.sv-go", { type: "button", text: "最初から遊ぶ", async onclick() {
         confirm.inert = true; // 保存が終わるまで、周回を重ねて開始しない。
         if (await onRestart(allowUnsaved) !== false) return;
         allowUnsaved = true;
         confirm.inert = false;
-        confirm.querySelector("p").textContent = "この端末では新しい周回を保存できません。";
+        confirm.querySelector("p").textContent = "この端末では新しい周回を保存できません";
         this.textContent = "保存せずに遊ぶ";
         confirm.querySelector(".sv-back").focus({ preventScroll: true });
       } }),
@@ -214,7 +215,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
       const result = post ? await shareCanvasImage(canvas, options) : await saveCanvasImage(canvas, options);
       if (result.method === "download") notify(IMAGE_DOWNLOAD_STARTED);
       if (result.method === "web-share" && !result.withText) {
-        notify("共有は画像のみ。投稿文は下からコピー");
+        notify("共有は画像のみ 投稿文は下からコピー");
       }
       if (result.method === "fallback") {
         notify("保存した画像を添付");
@@ -224,7 +225,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
         }));
       }
     } catch {
-      notify("画像を書き出せませんでした。もう一度お試しください");
+      notify("画像を書き出せませんでした もう一度お試しください");
     } finally {
       share.disabled = save.disabled = copy.disabled = badge.disabled = inspect.disabled = photo.disabled = false;
       selector.inert = tools.inert = false;

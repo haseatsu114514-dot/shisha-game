@@ -769,7 +769,7 @@ await sourceStageSuite("growth-levelup", async (runCheck) => {
       await page.waitForFunction(()=>window.tongSeen&&cs.careCoals?.count===2,null,{timeout:20000});
       const seen=await page.evaluate(()=>window.tongSeen);
       assert.equal(seen.fire,fire,label);
-      assert.match(seen.text,fire?/^焼いておいた炭を2個、トングで持ってくる。火の番/:/^焼いておいた炭を2個、トングで持ってくる$/,label);
+      assert.match(seen.text,fire?/^焼いておいた炭を2個 トングで持ってくる 火の番/:/^焼いておいた炭を2個 トングで持ってくる$/,label);
       assert.deepEqual(await page.evaluate(()=>cs.careCoals.picks),picks,label);
       assert.deepEqual(await page.evaluate(()=>cs.heat.picks),["pre","over","early"],"最初の炭焼きの記録は書き換えない");
     }
@@ -1283,7 +1283,7 @@ await sourceStageSuite("growth-levelup", async (runCheck) => {
     await page.waitForSelector(t("growth-board"), { state: "detached" });
     await page.locator(".gain-card").first().waitFor({ timeout: 10000 });
     const card = await page.locator(".gain-card").first().innerText();
-    assert(card.includes("休むことも、少しずつ上手になってきた。"), `閉じた時のカードに増えた恩恵の振り返り: ${card}`);
+    assert(card.includes("休むことも 少しずつ上手になってきた"), `閉じた時のカードに増えた恩恵の振り返り: ${card}`);
   }, { viewport: { width: 1331, height: 760 } });
   // 段はなくした（SBD63）: 盤の札は「n/25」（極みは SBD162 で無くした）、右のパネルは恩恵の横棒、ステータス画面は三角のグラフ
   await check("no-steps-graph", async (page) => {

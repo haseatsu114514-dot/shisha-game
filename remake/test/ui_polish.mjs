@@ -157,7 +157,7 @@ try {
   assert.equal(await page.locator(".gc-main").textContent(), `${reward.name} 3段に上がった`);
   assert.equal(await page.locator(".gain-card.stat .gc-top").textContent(), "SLOT BONUS");
   assert.equal(await page.locator(".gain-card.stat .gc-sub").count(), 0);
-  assert.match(await page.locator(".gc-next").getAttribute("title"), /。.+/);
+  assert.match(await page.locator(".gc-next").getAttribute("title"), /\S \S/);
   assert.equal(await page.locator(".gc-evolution, .gc-fx").count(), 0);
   if (shots) await savePortrait(page, { path: `${shots}/level-slot.png` });
   await page.evaluate(() => window.presenting);

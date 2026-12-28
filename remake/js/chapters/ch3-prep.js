@@ -26,7 +26,7 @@ export function chapterThreePrepEvents(prep) {
     },
     nightEvents: {
       [lastDay]: { id: "_ch3_prep_farewell", doneKeys: ["_ch3_prep_farewell"], schedule: "fixed",
-        pin: "tonari", teaser: "tonari", label: "出発前夜", beat: "夜。出発の前の晩、閉店後のtonariへ──",
+        pin: "tonari", teaser: "tonari", label: "出発前夜", beat: "夜 出発の前の晩 閉店後のtonariへ──",
         done: () => !!state.flags._ch3_prep_farewell,
         run: () => readOnce("_ch3_prep_farewell", "ch3_prep_farewell", BG("bg_tonari_inside_night")) },
     },

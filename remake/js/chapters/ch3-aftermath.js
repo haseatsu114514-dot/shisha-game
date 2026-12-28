@@ -120,7 +120,7 @@ async function renderDetours(owner) {
   const lessons = availableAftermathLessons(state, readyLessons);
   const finales = availableAftermathFinales(state, finaleDue);
   if (!scenes.length && !lessons.length && !finales.length) { await renderStage(owner); return; }
-  card(owner, "detour", "寄り道", "帰る前に、立ち寄れる場所がある。読んでも、予定は進まない。", [
+  card(owner, "detour", "寄り道", "帰る前に 立ち寄れる場所がある 読んでも 予定は進まない", [
     // ♥5の締めくくり（IR22）。大会前の来店で読めなかった時だけ、帰る前に一度
     ...finales.map(entry => button(owner, `${entry.label}（${entry.place}）`, `finale-${entry.who}`,
       () => readAftermathFinale(owner, entry.who))),
@@ -134,7 +134,7 @@ async function renderDetours(owner) {
         if (live(owner)) await renderStage(owner);
       })),
     button(owner, "戻る", "detour-back", () => renderStage(owner)),
-  ], "読んだ場面は、あとから読み返せません。");
+  ], "読んだ場面は あとから読み返せません");
 }
 
 async function readDetour(owner, id) {
@@ -257,10 +257,10 @@ async function playScene(owner, scene) {
  */
 function renderAgehaConfession(owner) {
   if (beginAgehaConfessionDay(state)) { syncTokyoVisits(state); save(); }
-  card(owner, "ageha-confession", `DAY ${chapterDay(state)}・昼 ／ 帰り際`, "翌日、もう一度MELTY PUFFに寄った。帰り際、あげはに呼び止められた。", [
+  card(owner, "ageha-confession", `DAY ${chapterDay(state)}・昼 ／ 帰り際`, "翌日 もう一度MELTY PUFFに寄った 帰り際 あげはに呼び止められた", [
     button(owner, "続きを読む", "ageha-confession-continue", async () => {
       try { await withSceneLoading(loadConfessionDialogue(), "帰り道の場面を準備しています…"); } catch {
-        if (live(owner)) toast("会話を読み込めませんでした。もう一度お試しください");
+        if (live(owner)) toast("会話を読み込めませんでした もう一度お試しください");
         return;
       }
       if (!live(owner) || !agehaConfessionDue(state)) return;
@@ -303,8 +303,8 @@ async function renderStage(owner) {
     await enterScene(bgUrl("bg_mukai_shop", state.slot ? "night" : "day"));
     if (!live(owner)) return;
     card(owner, "tokyo", `DAY ${chapterDay(state)}・${state.slot ? "夜" : "昼"} ／ 東京・残り${4 - turn}行動`,
-      turn < 2 ? "煙幕の片づけまで、あと二日。今なら、あの人の店に客として座れる。"
-        : "明日は煙幕の片づけだ。帰る前に、もう一度会っておこう。", [
+      turn < 2 ? "煙幕の片づけまで あと二日 今なら あの人の店に客として座れる"
+        : "明日は煙幕の片づけだ 帰る前に もう一度会っておこう", [
         button(owner, "東京の地図を開く", "map", async () => {
           const { visitAfterVictory } = await withSceneLoading(import("./ch3-tokyo-break.js"), "東京の地図を準備しています…");
           if (!live(owner)) return;
@@ -324,14 +324,14 @@ async function renderStage(owner) {
     await enterScene(bgUrl("bg_mukai_shop", "night"));
     if (!live(owner)) return;
     card(owner, "last-night", `DAY ${chapterDay(state)}・夜 ／ 東京で最後の夜`,
-      "明日の朝、煙幕の片づけに行く。まだ、顔を見ておきたい人はいたかな。", [
+      "明日の朝 煙幕の片づけに行く まだ 顔を見ておきたい人はいたかな", [
         button(owner, "片づけの朝へ", "cleanup", async () => {
           if (!completeChapterThreeAftermathScene(state, scene.id)) return;
           save();
           await renderStage(owner);
         }, true),
         ...detourActions(owner),
-      ], "寄り道をしても、予定は進みません。");
+      ], "寄り道をしても 予定は進みません");
     return;
   }
   if (scene?.id === "ch3_naru_reconcile" && state.flags._ch3_naru_party_ready) {
@@ -350,9 +350,9 @@ async function renderStage(owner) {
     await enterScene(bgUrl("bg_mukai_shop", "night"));
     if (!live(owner)) return;
     card(owner, "party-night", `DAY ${chapterDay(state)}・夜 ／ 帰郷の前に`,
-      state.flags._ch3_pizza_party ? "仲間と過ごした夜の話を胸に、mukaiへ戻る。"
-        : "なるへの報告は終わった。東京にいる仲間を、スティーブの店に誘える。",
-      actions, "開催できるのは、この夜に予定が重ならない、前回と違う仲間が2人以上いる時です。");
+      state.flags._ch3_pizza_party ? "仲間と過ごした夜の話を胸に mukaiへ戻る"
+        : "なるへの報告は終わった 東京にいる仲間を スティーブの店に誘える",
+      actions, "開催できるのは この夜に予定が重ならない 前回と違う仲間が2人以上いる時です");
     return;
   }
   if (!scene) {
@@ -367,11 +367,11 @@ async function renderStage(owner) {
       await mod.beginChapterFour();
     }, true);
     const actions = completionActions(owner, button, next, { onTitle: () => { save(); location.reload(); } });
-    card(owner, "complete", "第三章・完", "全国大会を終え、帰る場所にも新しい約束ができた。", actions, "第四章・ドバイ編へ進めます。", "", [
+    card(owner, "complete", "第三章・完", "全国大会を終え 帰る場所にも新しい約束ができた", actions, "第四章・ドバイ編へ進めます", "", [
       // 第1・2章のクリア画面と同じ成長レーダー（#1658 ⑫）。淡い面が章のはじめ、明るい面がいま。
       el("div.ch2-contest-growth", { dataset: { test: test("growth") } }, [
         chapterGrowthChart(state, 220),
-        el("p.ch2-contest-note", { text: "この章で伸びたもの ── 淡い面が章のはじめ、明るい面がいまの自分。" }),
+        el("p.ch2-contest-note", { text: "この章で伸びたもの ── 淡い面が章のはじめ 明るい面がいまの自分" }),
       ]),
     ]);
     return;
@@ -381,7 +381,7 @@ async function renderStage(owner) {
   await enterScene(preBg ? bgUrl(preBg, sceneTime(scene)) : null);
   if (!live(owner)) return;
   card(owner, "scene", `DAY ${chapterDay(state)}・${scene.slot ? "夜" : "昼"} ／ ${scene.label}`,
-    `${scene.location}で、次の話を聞く。`, [
+    `${scene.location}で 次の話を聞く`, [
     button(owner, "続きを読む", "continue", async () => {
       if (!await readScene(owner, scene)) return;
       if (scene.id === "ch3_naru_reconcile" && chapterThreePartyUnlocked(state)) {
@@ -400,7 +400,7 @@ async function renderStage(owner) {
 }
 
 function renderError(owner) {
-  card(owner, "error", "第3章の後日談を再開できませんでした", "通信を確認してください。ページを読み直し、直前のオートセーブから再開します。", [
+  card(owner, "error", "第3章の後日談を再開できませんでした", "通信を確認してください ページを読み直し 直前のオートセーブから再開します", [
     button(owner, "もう一度読み込む", "retry", () => {
       // importの失敗は文書内でキャッシュされる。同じURLの再importでは復帰できない。
       // 途中のstateは保存せず、最後に正常完了したcheckpointから新しい文書で再開する。

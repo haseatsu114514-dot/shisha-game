@@ -66,7 +66,7 @@ export function drawTargets(cs, wants) {
   const counts = wants.map((seats, i) => DRAW_LEVELS[i] + seats.length + "人");
   const positions = points.map(value => Math.round(parseFloat(drawPosition(value))) + "％");
   return {
-    description: "審査員の好み　" + counts.join("、") + (points.length ? "。軽い端から" + positions.join("、") : ""),
+    description: "審査員の好み　" + counts.join("、") + (points.length ? " 軽い端から" + positions.join("、") : ""),
     key: points.length ? el("small.vtc-draw-target-key", "好み") : null,
     marks: points.length ? el("span.vtc-draw-targets", points.map(value =>
       el("span.vtc-draw-target", { style: { "--target": drawPosition(value) } }))) : null,

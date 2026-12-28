@@ -783,7 +783,7 @@ growth.setGrowthPreview(false);
   const middle = effects.boardPerks(g.nodes.filter(n => board.NODE_BY_ID[n].band <= 2));
   assert.deepEqual([middle.exp, middle.luck], [13, 45.5], "中ほどまで灯すと、近くの効果に中ほどの半分が加わる");
   const all = effects.boardPerks(g.nodes);
-  assert.deepEqual([all.exp, all.luck], [19, 66.5], "学びは8＋22÷2、勘は28＋77÷2");
+  assert.deepEqual([all.exp, all.luck], [19, 66.5], "学びは8＋22÷2 勘は28＋77÷2");
   assert.deepEqual(effects.boardPerks([...g.nodes].reverse().concat(nearExp, nearLuck)), all, "順番や重複で合計が変わらない");
   for (const [key, perk] of [["wisdom", "exp"], ["sense", "luck"]]) {
     const { sum, max } = board.perkTotals(key, new Set(g.nodes)).find(p => p.key === perk);

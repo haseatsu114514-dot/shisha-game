@@ -123,7 +123,7 @@ await sourceStageSuite("ch3-tokyo-daily", async check => {
     await page.locator(dt("rule-sheet-close")).click();
     // DAY2 の朝: 初出勤（配達）で昼を使い、夜の行動の地図が出る。
     await tokyoMap(page, { day: 33, slot: 1 });
-    const freeGuide = page.locator('.map-notice', { hasText: '今夜は、地図から好きな行き先を選べる。' });
+    const freeGuide = page.locator('.map-notice', { hasText: '今夜は 地図から好きな行き先を選べる' });
     await freeGuide.waitFor();
     let state = await get(page);
     assert.equal(state.flags._ch3_intro.routeVersion, 3);

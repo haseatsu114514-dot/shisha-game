@@ -85,7 +85,7 @@ export function createLibrary(titleEl, { party, opening, volume, muted, onToggle
       };
       source.start();
     } catch {
-      if (!request.signal.aborted) hint.textContent = '試聴できませんでした。曲は選べます';
+      if (!request.signal.aborted) hint.textContent = '試聴できませんでした 曲は選べます';
     }
   }
 

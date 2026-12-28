@@ -74,7 +74,7 @@ const MASHIRO_VISIT = "ch5_free_mashiro_visit";
 export const CH5_CALL_SPOT = Object.freeze({
   id: "ch5_call", kind: "ch5_call", label: "博士に連絡する", area: "自宅の電話", x: 74, y: 66,
   theme: "rest", glyph: "☎", preview: "bg_home", mapObjective: { label: "本編のつづき", order: 0 },
-  desc: "勝負の日を決める。決めたら、その日の残りは準備にあてて、翌日が勝負になる。",
+  desc: "勝負の日を決める 決めたら その日の残りは準備にあてて 翌日が勝負になる",
 });
 
 /**
@@ -86,7 +86,7 @@ export const CH5_CALL_SPOT = Object.freeze({
 export const CH5_LAB_SPOT = Object.freeze({
   id: "ch5_lab", kind: "ch5_lab", label: "博士の研究所", area: "柚ヶ谷のはずれ", x: 12, y: 88,
   theme: "shop", destinationType: "lab", glyph: "研", preview: "bg_doctor_lab", mapObjective: { label: "本編のつづき", order: 0 },
-  desc: "SHISHA-9000を調整する研究所。",
+  desc: "SHISHA-9000を調整する研究所",
 });
 
 /**
@@ -97,10 +97,10 @@ const readyForDoctor = () => chapterFivePreparation(state)?.adjusted != null;
 
 /** 地図に出す研究所。博士の期限（章内日90日目）までの残り日数を明示する（#5525）。まだ行ったことが無い間は、柚ヶ谷の地図の最初に選ぶ。 */
 function doctorLabPin() {
-  const left = chapterDaysLeft(state), open = "挑戦はいつでもできる。";
+  const left = chapterDaysLeft(state), open = "挑戦はいつでもできる";
   return { ...CH5_LAB_SPOT, ...(readyForDoctor() || !chapterFiveRead(state, "ch5_lab_intro") ? {} : { mapObjective: null }),
     mapFinale: { label: "最後の勝負", rival: "SHISHA-9000", left }, mapSummary: open,
-    desc: left === null ? open : `${open}\n期限の90日目まであと${left}日。` };
+    desc: left === null ? open : `${open}\n期限の90日目まであと${left}日` };
 }
 
 // 第1章の店そのものは地図に出さない行き先。第1・2章の物語の続きが流れるため。
@@ -170,7 +170,7 @@ export function chapterFiveDailyDefinition(io) {
     withLovers: () => cateringBusyContacts(), // 朝の配信除外だけ。同行者や恋愛状態は変更しない
     limeShortcuts: () => [shopStampsShortcut(), inviteShortcut()],
     tournamentName: "博士との勝負",
-    undatedNote: "博士への挑戦は、いつでもできる。急がなくていい。",
+    undatedNote: "博士への挑戦は いつでもできる 急がなくていい",
     // 夜の帰り道の告白は、恋愛ルートに入った相手全員（第5章で迎えた締めくくりも。RMC01・romance.js の romanceRouteOpen）。
     // 第3・4章の出発前と東京・ドバイで持ち越した告白も、帰郷後の地元の夜に届く
     // （IR33・#2024。東京・ドバイへ出ている夜は romance.js の confessionHeld が持ち越す）。恋人の誘いとデートも開いている（IR16）。
@@ -261,7 +261,7 @@ export const chapterFiveDubaiSpots = () => [...DUBAI_SPOTS.map(dubaiMapSpot),
 // （chapters/ch5-dubai.js の chapterFiveDubaiLeisureSpots）。
 
 /** 柚ヶ谷の支店（第2章の「県大会向け」の説明は使わない）。 */
-const CH5_CITY_SHOP = Object.freeze({ ...CITY_SHOP, desc: "隣町の支店。仕入れはここでも。" });
+const CH5_CITY_SHOP = Object.freeze({ ...CITY_SHOP, desc: "隣町の支店 仕入れはここでも" });
 
 /** 第5章の柚ヶ谷の行き先。紹介済みのボドゲカフェ・路地裏シネマもここに出す。博士の研究所は自由行動の間だけ（#5525）。 */
 export function chapterFiveCitySpots() {
@@ -282,10 +282,10 @@ async function confirmTravelWithDate(spot, invite) {
   if (!invite) return true;
   const name = displayName(invite.sender, state, { context: "private" });
   const city = travelGoal(spot);
-  const go = await modal({ title: "今日の約束", body: `今日は${name}と会う約束がある。<br>${city}へ行くなら、約束は別の日に改めることになる。`,
+  const go = await modal({ title: "今日の約束", body: `今日は${name}と会う約束がある<br>${city}へ行くなら 約束は別の日に改めることになる`,
     options: [
       { label: "やめておく", value: false, test: "ch5-date-stay", primary: true },
-      { label: `約束を改めて、${city}へ`, value: true, test: "ch5-date-leave" },
+      { label: `約束を改めて ${city}へ`, value: true, test: "ch5-date-leave" },
     ] });
   return go && state.pendingInvite === invite;
 }
@@ -297,7 +297,7 @@ async function performChapterFiveSpot(spot, io, options = {}) {
     const dubai = spot.id === TO_DUBAI_SPOT.id || spot.id === "ch5_dubai_home";
     const result = await (dubai ? performDubaiSpot : performTokyoSpot)(spot, options);
     if (result?.used && invite && state === owner && state.pendingInvite === invite) {
-      rescheduleInvitation(invite, `${travelGoal(spot)}へ移動することになり、約束を別の日に改めることにした`);
+      rescheduleInvitation(invite, `${travelGoal(spot)}へ移動することになり 約束を別の日に改めることにした`);
     }
     return result;
   }
@@ -348,7 +348,7 @@ async function performChapterFiveSpot(spot, io, options = {}) {
     // 1階の買い物は時間を使わない。階の選択を飛ばす指定は direct（errand は買い出し対象のフレーバーID専用）。
     const showroom = chapterFiveShowroom(state);
     if (showroom) {
-      const floor = await modal({ title: "Dr.fookah", body: "どちらへ行こう。", options: [
+      const floor = await modal({ title: "Dr.fookah", body: "どちらへ行こう", options: [
         { label: "1F 買い物", value: "shop", test: "ch5-fookah-shop", primary: true },
         { label: "2F ショールーム（凛想さん）", value: "showroom", test: "ch5-fookah-showroom" },
         { label: "やめておく", value: null, test: "ch5-fookah-cancel" }] });
@@ -373,8 +373,8 @@ export function finishDoctorScheduling() {
   finishCateringSeason();
   const invite = todaysDate();
   if (invite) {
-    rescheduleInvitation(invite, "博士との勝負の準備にあてるため、約束を別の日に改めることにした");
-    toast(`${displayName(invite.sender, state, { context: "private" })}との今夜の約束は、別の日に改めることにした`);
+    rescheduleInvitation(invite, "博士との勝負の準備にあてるため 約束を別の日に改めることにした");
+    toast(`${displayName(invite.sender, state, { context: "private" })}との今夜の約束は 別の日に改めることにした`);
     save();
   }
   return { used: true, exerted: false, slotsUsed: Math.max(1, 2 - state.slot) };
@@ -406,7 +406,7 @@ async function visitDoctorLab(io) {
   if (state !== owner) return unused;
   const visit = { used: firstVisit, exerted: false };
   const choice = await modal({ ...finaleCard(chapterDaysLeft(state)), options: [
-    { label: "明日、挑む", value: "go", test: "ch5-lab-challenge", primary: true },
+    { label: "明日 挑む", value: "go", test: "ch5-lab-challenge", primary: true },
     { label: "戻る", value: null, test: "ch5-lab-wait" },
   ] });
   if (state !== owner) return unused;
@@ -450,7 +450,7 @@ async function offerSumiTrial(io, options = {}) {
     if (!sumiTrialOffered(state)) return null;
     const choice = await modal({
       title: "閉店後の作業台",
-      body: "ダブルアップル12グラムで、提供まで一台作れる（1行動）。<br>できた一台は、スミさんが吸って返してくれる。",
+      body: "ダブルアップル12グラムで 提供まで一台作れる（1行動）<br>できた一台は スミさんが吸って返してくれる",
       options: [
         { label: "一台作る", value: "craft", test: "ch5-sumi-trial", primary: true },
         { label: "いつものtonariへ", value: "usual", test: "ch5-sumi-trial-usual" },
@@ -488,7 +488,7 @@ async function runPrep(io) {
       return;
     }
     const trialId = await modal({
-      title: "閉店後の試作", body: "ダブルアップル12グラム。今夜は、何を試す？<br>できた一台は、スミさんが吸って返してくれる。",
+      title: "閉店後の試作", body: "ダブルアップル12グラム 今夜は 何を試す？<br>できた一台は スミさんが吸って返してくれる",
       options: CH5_PREP_TRIALS.map(trial => ({ label: trial.label, value: trial.id, test: `ch5-prep-${trial.id}` })),
     });
     if (state !== owner || !trialId || !await io.readScene(chapterFivePrepScene("trial", trialId)) || state !== owner) return;
@@ -500,10 +500,10 @@ async function runPrep(io) {
   if (!prep || prep.adjusted !== null) return;
   const trial = CH5_PREP_TRIALS.find(entry => entry.id === prep.trial);
   const adjusted = await modal({
-    title: "もう一台か、このままか", body: `試したこと: ${trial.label}<br>スミさんの返答: ${trial.point}`,
+    title: "もう一台か このままか", body: `試したこと: ${trial.label}<br>スミさんの返答: ${trial.point}`,
     options: [
       { label: trial.adjust, value: "adjust", test: "ch5-prep-adjust", primary: true },
-      { label: "このまま、手に覚えさせる", value: "keep", test: "ch5-prep-keep" },
+      { label: "このまま 手に覚えさせる", value: "keep", test: "ch5-prep-keep" },
     ],
   });
   if (!adjusted || state !== owner) return;

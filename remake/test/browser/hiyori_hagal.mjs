@@ -377,9 +377,9 @@ await sourceStageSuite('hiyori-hagal', async allCheck => {
           nameOnScreen: name.right <= innerWidth + 1 && name.left >= 0 };
       });
       assert.equal(shown.src, `img/mouthpieces/${pair[0]}.webp`);
-      assert.match(shown.giver, /ひよりから、あなたへ/);
+      assert.match(shown.giver, /ひよりから あなたへ/);
       assert.equal(shown.name, `「${titles}」`);
-      assert.equal(shown.msg, 'マウスピースを両手で受け取った。');
+      assert.equal(shown.msg, 'マウスピースを両手で受け取った');
       assert(shown.nameOnScreen, 'The gift name must fit on screen');
       await assertFits(page, '.mo-gift-h-name');
       await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser'}/hiyori-hagal-${device}-gift-c-visible.png` });

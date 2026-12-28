@@ -11,11 +11,11 @@ import { TIERS } from "./play-tiers.js";
  */
 export const SHAPES = Object.freeze({
   tsutsu: Object.freeze({ x: -0.7, label: '筒', capacity: 18, widthFactor: 0.92, steamRate: 1.12, coolingRate: 0.8, insightBonus: 1,
-    quirk: '熱がこもる', quirkNote: '深い筒に熱がこもる。蒸らしで早く温まり、冷めにくい' }),
+    quirk: '熱がこもる', quirkNote: '深い筒に熱がこもる 蒸らしで早く温まり 冷めにくい' }),
   wan: Object.freeze({ x: 0, label: '椀', capacity: 15, widthFactor: 0.96, insightBonus: 2,
-    quirk: '色がよく見える', quirkNote: '丸い胴に示温釉が厚くのり、熱の色がいちばん読みやすい（目安が洞察★2つ分細かい）' }),
+    quirk: '色がよく見える', quirkNote: '丸い胴に示温釉が厚くのり 熱の色がいちばん読みやすい（目安が洞察★2つ分細かい）' }),
   hira: Object.freeze({ x: 0.75, label: '平', capacity: 13, widthFactor: 1.0, pullRate: 1.2, coolingRate: 1.15, insightBonus: 1,
-    quirk: 'ひと口で熱が動く', quirkNote: '浅く口が開いて、吸うたびに熱が大きく動き、すぐ冷める' }),
+    quirk: 'ひと口で熱が動く', quirkNote: '浅く口が開いて 吸うたびに熱が大きく動き すぐ冷める' }),
 });
 export const SHAPE_IDS = Object.freeze(Object.keys(SHAPES));
 // 陶土で挽ける2系統。従来のセーブと機材IDはすべてストレート。

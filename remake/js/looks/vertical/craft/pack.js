@@ -24,9 +24,9 @@ export const packView = {
   intro: true, // stepPack は札を出す前に初回の説明を開く
   // 説明のスポットライトの段（craft/tutorial.js）。本編の説明の文を段に分け、器の絵・3枚の札・決定を順に指す
   tutorial: ({ text, lines, extras }) => text === PACK_HELP ? [
-    { target: "bowl", say: "ハガルは葉を入れる器、ボウルとも呼ぶ" }, // 本編の文のまま
-    { target: "draw", say: "水で決めた吸い感に、詰め方が加わる" },
-    { target: "cards", label: "●は葉の密度、矢印は温まる速さ。デンスパックは最も密", say: "ふんわりなら軽く、密にすると重くなる" }, // 本編の文のまま
+    { target: "bowl", say: "ハガルは葉を入れる器 ボウルとも呼ぶ" }, // 本編の文のまま
+    { target: "draw", say: "水で決めた吸い感に 詰め方が加わる" },
+    { target: "cards", label: "●は葉の密度 矢印は温まる速さ デンスパックは最も密", say: "ふんわりなら軽く 密にすると重くなる" }, // 本編の文のまま
     // 迷った時の一言は、説明を閉じた後でスミさんの顔から読める。
   ] : [
     // ほかの文（練習の「？」など）: 本文は器・札の順、補足の一覧（詰め方ごとの説明）はその札、補足の段落は決定を指す
@@ -59,7 +59,7 @@ export const packView = {
     return {
       pic, ctrl,
       spots: { bowl: profile, cards, ok, info, card: cardNamed },
-      coach: () => panel?.craftStep?.coach || "見比べて選べ。迷えばノーマル",
+      coach: () => panel?.craftStep?.coach || "見比べて選べ 迷えばノーマル",
       // 詰め方の画面では温度計はまだ灰色のまま使わないので出さない（加熱・蒸らしでは従来どおり出す）
       thermo: () => null,
       sync(livePanel, bench) {

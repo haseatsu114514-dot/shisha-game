@@ -80,7 +80,7 @@ await sourceStageSuite("ch1-first-play-feedback", async check => {
     };
     // 標準の押し加減（0.07〜0.24 秒・再設計 P1）の真ん中あたり
     await punch(hold ? 180 : 0);
-    assert.equal(await stamp.innerText(), hold ? "EXCELLENT" : "浅い穴。次は少し長く");
+    assert.equal(await stamp.innerText(), hold ? "EXCELLENT" : "浅い穴 次は少し長く");
     for (let i = 1; i < 12; i++) await punch(0);
     assert.equal(await stamp.innerText(), "DONE");
     await id(page, "hole-next").click();
@@ -92,7 +92,7 @@ await sourceStageSuite("ch1-first-play-feedback", async check => {
       await id(page, "step-next").waitFor();
       const comment = id(page, "craft-feedback");
       const initial = await comment.evaluate(note => note.querySelector('.audience-page[data-on="true"]')?.textContent ?? note.textContent);
-      assert.equal(initial, "穴が浅いな。少し長く押せ", "The first visible page gives Sumi's correction");
+      assert.equal(initial, "穴が浅いな 少し長く押せ", "The first visible page gives Sumi's correction");
     }
     await id(page, "step-details").click();
     assert.deepEqual(await page.evaluate(() => ({ perfect: cs.holes.tally.perfect, good: cs.holes.tally.good })),
@@ -101,7 +101,7 @@ await sourceStageSuite("ch1-first-play-feedback", async check => {
     assert.match(await page.locator(".rc-lines").innerText(), new RegExp(`タイミング精度 100%・大きさの揃い ${hold ? 4 : 0}%`));
     assert.match(await page.locator(".rc-lines").innerText(), new RegExp(`穴の大きさ：浅い ${hold ? 23 : 24}・小 ${hold ? 1 : 0}・少し大きい 0・大きい 0`));
     assert.match(await page.locator(".rc-lines").innerText(), new RegExp(`浅い穴：${hold ? 23 : 24}回`));
-    if (!hold) assert.match(await page.locator(".rc-lines li").first().innerText(), /短いタップで穴が浅くなった。少し長く押してから離そう/);
+    if (!hold) assert.match(await page.locator(".rc-lines li").first().innerText(), /短いタップで穴が浅くなった 少し長く押してから離そう/);
   }, hold ? {} : touchOptions);
 
   await check("day1-map-has-no-lime", async page => {
@@ -145,7 +145,7 @@ await sourceStageSuite("ch1-first-play-feedback", async check => {
     await sheet(page, "lime-chat-tsumugi").tap();
     await sheet(page, "reply-0").waitFor();
     const hint = sheet(page, "lime-tutorial-thread");
-    assert.deepEqual(await hint.allTextContents(), ["雑談の返事は、届いた日のうちに。"]);
+    assert.deepEqual(await hint.allTextContents(), ["雑談の返事は 届いた日のうちに"]);
     await fitsScreen(page, "lime-tutorial-thread");
     await sheet(page, "lime-back").tap();
     await sheet(page, "lime-chat-tsumugi").tap();

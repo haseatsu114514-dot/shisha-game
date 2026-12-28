@@ -125,7 +125,7 @@ const fake = (over = {}) => ({ heat: 0, bowl: { mango: 6, vanilla: 3 }, main: "m
   assert.deepEqual([RULES.startEmbers, RULES.startHeat, RULES.steamStep, RULES.prepTurns, RULES.packN, RULES.puffWear, RULES.wear], [3, 0, 1, 4, 4, 1, 0]);
   no({ type: "embers", picks: [0, 1] }, "はじめの炭は3枚（少なくはできない）"); no({ type: "embers", picks: [0, 1, 2, 3] }, "はじめの炭は3枚（多くもできない）");
   ok({ type: "embers", picks: [0, 1, 2] }); ok({ type: "embers", picks: [0, 1, 2] });
-  assert.deepEqual([heatOf(p), fireOf(p), heatOf(o), fireOf(o), G.wait.type, G.wait.player], [0, 3, 0, 3, "prep", 0], "炭3つで火力3。熱は0から");
+  assert.deepEqual([heatOf(p), fireOf(p), heatOf(o), fireOf(o), G.wait.type, G.wait.player], [0, 3, 0, 3, "prep", 0], "炭3つで火力3 熱は0から");
   assert.equal(p.hand.length, 5, "準備の自分のターンにも1枚引く（7−3＋1）");
   // 準備の自分のターン: 葉を4枚まで詰めながら、炭にも触れる（詰めるか蒸らすかの二択は無い）
   no({ type: "pack", picks: { lemon: 5 } }, "詰めるのは1ターンに4枚まで");
@@ -197,7 +197,7 @@ const fake = (over = {}) => ({ heat: 0, bowl: { mango: 6, vanilla: 3 }, main: "m
   assert.ok(Number.isInteger(mine.imp), "印象が出る");
   assert.equal(p.cardsUsed, 0, "次のラウンドでまた1枚使える");
   // 葉は一口ごとに1枚減る（自動。いちばん多い葉から）。セッションの終わりにまとめて減ることは無い
-  assert.deepEqual([leavesOf(p), mine.worn, p.bowl.lemon], [leaves, [], 14], "雲窯ファンネル（一式a）: 各セッション最初の一口では、葉が減らない");
+  assert.deepEqual([leavesOf(p), mine.worn, p.bowl.lemon], [leaves, [], 14], "雲窯ファンネル（一式a）: 各セッション最初の一口では 葉が減らない");
   assert.ok(!G.events.some((e) => e.t === "wear" && !e.auto) && G.wait.type !== "wear", "葉を選んで減らす場面は無い");
 }
 // 準備: 1ターンに何種類でも取れる（合計4枚まで）。場の山は2人で1種16枚。詰めずに終えてもよい
@@ -366,7 +366,7 @@ function autoplay(cfg) {
     const G = autoplay({ seed: s * 104729, tournament: "open_cloud", first: s % 2, players: [{ kit, ai: true, level: 2 }, { kit, ai: true, level: 0 }] });
     n++; if (G.result.winner === 0) strong++;
   }
-  assert.ok(strong / n > 0.6, `つよいCPUが、やさしいCPUに勝ち越す（${strong}/${n}）`);
+  assert.ok(strong / n > 0.6, `つよいCPUが やさしいCPUに勝ち越す（${strong}/${n}）`);
   console.log(`ichidai_rules PASS: ${games}+${n} 対戦。` + Object.entries(stats).map(([k, v]) => `${k} 平均${(v.score / v.n).toFixed(0)}点・勝率${Math.round(100 * v.win / v.n)}%`).join(" / ") + ` / つよい対やさしい ${strong}/${n}`);
 }
 
@@ -430,7 +430,7 @@ function autoplay(cfg) {
   p.tools = tools.slice(0, 3); p.wind = p.tools.includes("windguard") ? 2 : 0; p.hand = [tools[3]]; p.cardsUsed = 0; p.heat = 9; p.zone = [{ id: "cube", up: true, f: 3 }, { id: "cube", up: true, f: 3 }, { id: "cube", up: true, f: 3 }];
   if (canPlay(G, p, tools[3]).ok) {
     ok({ type: "play", hand: 0 });
-    assert.ok(G.log.at(-1).text.startsWith("器具は3つまで。") || G.log.slice(-2).some((l) => l.text.startsWith("器具は3つまで。")), "押し出された器具を記録に残す");
+    assert.ok(G.log.at(-1).text.startsWith("器具は3つまで") || G.log.slice(-2).some((l) => l.text.startsWith("器具は3つまで")), "押し出された器具を記録に残す");
     assert.equal(p.tools.length, 3);
   }
 }

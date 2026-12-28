@@ -4,8 +4,8 @@ const item = (id, name, recovery, effect, message) => Object.freeze({
 });
 
 export const RAMUNE = Object.freeze({
-  sugoi_ramune: item("sugoi_ramune", "すごいラムネ", 0.25, "体力が少し回復", "あ、すごい。名前にウソがない。"),
-  totemo_sugoi_ramune: item("totemo_sugoi_ramune", "とてもすごいラムネ", 0.5, "体力が回復", "とても、の三文字って重いな……。"),
+  sugoi_ramune: item("sugoi_ramune", "すごいラムネ", 0.25, "体力が少し回復", "あ すごい 名前にウソがない"),
+  totemo_sugoi_ramune: item("totemo_sugoi_ramune", "とてもすごいラムネ", 0.5, "体力が回復", "とても の三文字って重いな……"),
 });
 
 export function ownedRamune(save) {

@@ -56,7 +56,7 @@ if(!process.argv.includes('--baseline')){
  assert.equal(success.trace.filter(x=>x==='ch1_tournament_served').length,1);assert(success.trace.indexOf('pull')<success.trace.indexOf('ch1_tournament_served'));
  assert(success.trace.indexOf('ch1_tournament_served')<success.trace.indexOf('ch1_tournament_r2_end'));
  const retry=await run();assert.equal(retry.trace.filter(x=>x==='ch1_tournament_served').length,1,'a fresh successful retry completes once');
- assert(!JSON.stringify(dialogues.ch1_tournament_match).match(/パッキングに入ります|炭をコンロに乗せる|炭を置く。蒸らす/));
+ assert(!JSON.stringify(dialogues.ch1_tournament_match).match(/パッキングに入ります|炭をコンロに乗せる|炭を置く 蒸らす/));
  // 全体講評 S14（2026-11-11）: KEMURIYAでの声かけと、なぞった手つきに触れる行は、偵察（ch1_naru_first）を読んだ保存だけに出す。
  for(const id of ['ch1_tournament_r1_end','ch1_tournament_r2_end']){
   const d=dialogues[id],guards=d.lines.filter(l=>l.type==='condition'&&l.condition_type==='story_seen'&&l.dialogue==='ch1_naru_first');

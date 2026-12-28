@@ -84,7 +84,7 @@ export function tournamentStoryDialogue(cs, event, random = Math.random, context
   // 第4章は試飲の講評を持たない（結果の盤と ch4_final が担う）。上園・博士の行を世界大会へ出さない。
   if (chapter === 4 && event === "tasting") throw new Error("第4章の大会演出に試飲の講評はありません");
   const ingredients = Object.entries(cs.mix || {}).filter(([, g]) => Number.isFinite(g) && g > 0);
-  const flavors = ingredients.map(([id, g]) => `${DB.flavorById[id]?.short_name || id} ${g}g`).join("、");
+  const flavors = ingredients.map(([id, g]) => `${DB.flavorById[id]?.short_name || id} ${g}g`).join("・");
   // 試飲の感想（aroma_*）では配合カードを読み上げない。メーカー略称とg数を落とし、多い順の主役2種だけを言う。
   const aromaFlavors = ingredients.slice().sort((a, b) => b[1] - a[1]).slice(0, 2).map(([id]) => leafName(id)).join("と");
   const ids = [];

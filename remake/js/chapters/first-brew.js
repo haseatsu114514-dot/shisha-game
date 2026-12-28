@@ -17,8 +17,8 @@ export function configureFirstBrew(cs) {
   cs.eventNote = "サッパリ系・吸い感は軽め";
   cs.orderDraw = "軽い";
   cs.orderFlavorIds = [...FIRST_BREW_FLAVORS];
-  cs.orderHint = "この3つはどれもサッパリ系の注文に合う。単体でも混ぜても合計12gだ。AHはメーカーの略だ。左下で特徴を読める。葉を入れると右に温度計が出る。緑は適温、虹は最適だ。熱の調整はあとだ";
-  cs.lessonHelp = { mix: { brief: "＋で1g、長押しで続けて追加。合計12gにする", detail: `スミ「${cs.orderHint}」` } };
+  cs.orderHint = "この3つはどれもサッパリ系の注文に合う\n単体でも混ぜても合計12gだ\nAHはメーカーの略だ\n左下で特徴を読める\n葉を入れると右に温度計が出る\n緑は適温 虹は最適だ\n熱の調整はあとだ"; // 改行は説明の段の区切り
+  cs.lessonHelp = { mix: { brief: "＋で1g 長押しで続けて追加 合計12gにする", detail: `スミ「${cs.orderHint}」` } };
   return cs;
 }
 
@@ -124,8 +124,8 @@ export async function serveFirstBrew(progress) {
     cs.serviceRecipient = "お姉さん";
     // 説明の鍵は工程（care）。既定の「最低1回吸って」ではなく、吸いは任意だと伝える。
     cs.lessonHelp = { ...cs.lessonHelp, care: {
-      brief: "炭を替えて熱を戻す。吸って確かめるかは、そのあと決める",
-      detail: "スミ「吸われた一台は冷えていく。温度計を見て、焼き足す炭の数を決めろ。替えたら戻していい。迷ったら一口吸え」",
+      brief: "炭を替えて熱を戻す 吸って確かめるかは そのあと決める",
+      detail: "スミ「吸われた一台は冷えていく 温度計を見て 焼き足す炭の数を決めろ 替えたら戻していい 迷ったら一口吸え」",
     } };
     openBench(cs, { steps: [["care1", "調整"]], entryStep: "care" });
     // 調整はこの1回だけなので、題は回数を付けない「調整」。

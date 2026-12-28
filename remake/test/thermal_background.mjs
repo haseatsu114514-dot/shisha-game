@@ -184,7 +184,7 @@ try {
   await page.locator('[data-test="care-coal-2"]').click();
   await page.locator('[data-test="care-confirm"]').click();
   await page.waitForSelector('[data-test="care-tong"]');
-  assert.match(await page.locator('[data-test="care-tong"]').textContent(), /焼いておいた炭を2個、トングで持ってくる/);
+  assert.match(await page.locator('[data-test="care-tong"]').textContent(), /焼いておいた炭を2個 トングで持ってくる/);
   assert.equal(await page.locator('.stove .coal').count(), 0, 'burning the chosen count does not require a second timing game');
   await page.locator('[data-test="care-pull"]').click();
   await page.waitForFunction(() => parseFloat(document.querySelector('.pg-needle').dataset.pos) > 0, null, { timeout: 15000 });

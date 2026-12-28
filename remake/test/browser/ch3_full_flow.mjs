@@ -286,7 +286,7 @@ await sourceStageSuite("ch3-full-flow", async check => {
     await page.evaluate(async () => {
       window.__confessionConfirmations = [];
       (await import("./js/vn/engine.js")).vnTest.choose = (_id, labels) => {
-        const proceed = labels.findIndex(label => label.startsWith("それでも、"));
+        const proceed = labels.findIndex(label => label.startsWith("それでも"));
         if (proceed >= 0) window.__confessionConfirmations.push(labels[proceed]);
         return proceed >= 0 ? proceed : 0;
       };
@@ -294,7 +294,7 @@ await sourceStageSuite("ch3-full-flow", async check => {
     await page.locator(dt("ch3-aftermath-ageha-confession-continue")).click();
     await page.locator(dt("ch3-aftermath-complete")).waitFor();
     assert.deepEqual(await page.evaluate(() => window.__confessionConfirmations),
-      ["それでも、気持ちを確かめる", "それでも、付き合うと伝える"], "Both existing-partner confirmations must be read before accepting");
+      ["それでも 気持ちを確かめる", "それでも 付き合うと伝える"], "Both existing-partner confirmations must be read before accepting");
     assert((await get(page)).lovers.includes("ageha"), "The accepted confession adds ageha after both confirmations");
 
     // 5. 最終state

@@ -54,7 +54,7 @@ for (const d of raw.digests) {
     assert(!/\n|<br/i.test(text), `${d.id}: ${key} に手動の改行を入れない`);
   }
   assert(/^（[^（）]+）$/.test(d.impression), `${d.id}: はじめの感想は心の声（（）で閉じる）`);
-  assert(!/。）$/.test(d.impression), `${d.id}: 心の声の末尾に「。」を付けない`);
+  assert(!/[。、]/.test(d.impression), `${d.id}: 心の声に句読点を使わない`);
   for (const field of ["branches", "covers"]) {
     if (d[field] === undefined) continue;
     assert(Array.isArray(d[field]) && d[field].length, `${d.id}: ${field} は空でない配列`);

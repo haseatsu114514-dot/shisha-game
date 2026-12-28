@@ -21,12 +21,12 @@ export const BATTLE_SHOPS = Object.freeze({
 
 // 店主以外は、本編で面識を得てから実際に居合わせた場所で申し込める。
 const invitations = Object.freeze({
-  ayatori: "僕のノート、今日は二列に分けてみようか。君の一台と、僕の一台。",
-  steve: "ヘイ、ハジメ。二口目までライムが残るか、勝負しようぜ。",
-  volk: "同じ時刻に火を入れる。熱の回し方にどう差が出るか、比べよう。",
-  master_hookah: "君の台をこちらに並べてごらん。一口ずつ、交互に吸ってみよう。",
-  sheikh: "席を二つ空けよう。今度は私も、君の隣で作りたい。",
-  dr_charcoal: "台が二つなら比較ができるな。君はどの炭から試す？",
+  ayatori: "僕のノート 今日は二列に分けてみようか 君の一台と 僕の一台",
+  steve: "ヘイ ハジメ 二口目までライムが残るか 勝負しようぜ",
+  volk: "同じ時刻に火を入れる 熱の回し方にどう差が出るか 比べよう",
+  master_hookah: "君の台をこちらに並べてごらん 一口ずつ 交互に吸ってみよう",
+  sheikh: "席を二つ空けよう 今度は私も 君の隣で作りたい",
+  dr_charcoal: "台が二つなら比較ができるな 君はどの炭から試す？",
 });
 
 // 以前の保存に約束や勝利記録が残っていても、今の相手でなければ地図の勝負には使わない。
@@ -106,10 +106,10 @@ export function battleEntry(s, pin, { on = battleTrialOn(), storage = storageOf(
   const charId = rival.id;
   const name = rival.name && rival.name !== "？？？" ? rival.name : "";
   // ノートの話をする前のなるは、ノートに触れずに受けて立つ。
-  const invitation = charId === "naru" && !s.flags._battle_promises?.naru ? "力試しだって？　手加減はしねえぞ。" : invitations[charId];
+  const invitation = charId === "naru" && !s.flags._battle_promises?.naru ? "力試しだって？ 手加減はしねえぞ" : invitations[charId];
   const base = { charId, name, invitation, fresh: !seenBattle(charId, storage) };
   if (pin.closed) return { ...base, enabled: false, reason: pin.status || "休業中" };
-  if (tasteDistant(s)) return { ...base, enabled: false, reason: "今の舌じゃ、勝負にならない" };
+  if (tasteDistant(s)) return { ...base, enabled: false, reason: "今の舌じゃ 勝負にならない" };
   if (battleBeatenThisCycle(s, charId)) return { ...base, enabled: false, reason: "勝利済み" };
   if (pin.duelOff ?? pin.off) return { ...base, enabled: false, reason: pin.status || "今は店に入れない" };
   return { ...base, enabled: true, reason: "" };

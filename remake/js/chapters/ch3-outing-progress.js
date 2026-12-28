@@ -23,42 +23,42 @@ import { tournamentFinished } from "../core/story-context.js";
  */
 export const TOKYO_OUTINGS = Object.freeze([
   { id: "mukai_help", place: "mukai", label: "店番ゲームで働く", repeat: true, stamina: -14, money: 8000, stat: "charm",
-    reason: { lost: "味が戻るまでは、煙の量と客の顔で手伝える", back: "戻った舌で、客席の調整を任せてもらう" } },
+    reason: { lost: "味が戻るまでは 煙の量と客の顔で手伝える", back: "戻った舌で 客席の調整を任せてもらう" } },
   // 洞吹の好感度は煙幕への外出で付く（#2028・AFB02）。♥1でLIME交換の任意場面が開く（ch3-story-wiring.js）。
   // roamLead: 一服をしない行動（"talk"＝話だけ／"work"＝店番）。後で居合わせた人の書き出しを合わせる（daily/roamers.js・#5659）
   { id: "enmaku_notes", place: "enmaku", after: "ch3_ayatori_first", before: "ch3_ayatori_advice", label: "煙幕に顔を出す",
-    stamina: -10, stat: "insight", affinityWith: "ayatori", roamLead: "talk", reason: "洞吹のノートに、何が書いてあるか聞きに行く" },
+    stamina: -10, stat: "insight", affinityWith: "ayatori", roamLead: "talk", reason: "洞吹のノートに 何が書いてあるか聞きに行く" },
   { id: "enmaku_answer", place: "enmaku", after: "ch3_ayatori_advice", label: "煙幕に顔を出す",
-    stamina: -10, stat: "sense", affinityWith: "ayatori", roamLead: "talk", reason: "どうしたいか、洞吹に答えを返しに行く" },
+    stamina: -10, stat: "sense", affinityWith: "ayatori", roamLead: "talk", reason: "どうしたいか 洞吹に答えを返しに行く" },
   // 煙幕に通う（AFB02）。一度きりの話を読み終えてから、何度でも寄れる。
   { id: "enmaku_visit", place: "enmaku", after: "ch3_ayatori_first", label: "煙幕で一服する", repeat: true, regular: true,
     talks: ["ch3_outing_enmaku_visit", "ch3_outing_enmaku_visit_b",
       "ch3_outing_enmaku_visit_h", // #5055: 噂を流す b の次。第3章の残り日数で読める位置へ
       "ch3_outing_enmaku_visit_c", "ch3_outing_enmaku_visit_d", "ch3_outing_enmaku_visit_e",
       "ch3_outing_enmaku_visit_f", "ch3_outing_enmaku_visit_g"], // #3097: e〜g
-    stamina: -10, stat: "insight", affinityWith: "ayatori", reason: "洞吹の店で、少し一緒に過ごす" },
+    stamina: -10, stat: "insight", affinityWith: "ayatori", reason: "洞吹の店で 少し一緒に過ごす" },
   // スティーブがmukaiへ客として来る（#1696）。タイマー越しに香りの山を逃す癖と、全国へ来た理由。店を訪ねる前まで
   // 何度でも来る（AFB02。2回目からは合図を試す回と、客の顔の回を交互）。
   { id: "mukai_steve", place: "mukai", before: "ch3_steve_low_heat", met: "steve", label: "スティーブを迎える", repeat: true,
     talks: ["ch3_outing_mukai_steve", "ch3_outing_mukai_steve_b", "ch3_outing_mukai_steve_c"],
     stamina: -8, money: 3000, stat: "insight", affinityWith: "steve", roamLead: "work",
-    reason: "配達先のスティーブが、今日は客として来るらしい", reasonAgain: "スティーブが、また客として来るらしい" },
+    reason: "配達先のスティーブが 今日は客として来るらしい", reasonAgain: "スティーブが また客として来るらしい" },
   // 味の会話（#2028）。マウンテンミストを低い熱で待つ一台。
   { id: "steve_timer", place: "steve", after: "ch3_steve_low_heat", label: "Smoke & Glory に寄る",
-    stamina: -10, stat: "technique", affinityWith: "steve", reason: "タイマーを置く場所を、もう一度見せてもらう" },
+    stamina: -10, stat: "technique", affinityWith: "steve", reason: "タイマーを置く場所を もう一度見せてもらう" },
   // Smoke & Glory に通う（AFB02）。味の会話の後に、何度でも寄れる。
   { id: "steve_visit", place: "steve", after: "ch3_steve_low_heat", label: "Smoke & Glory で一服する", repeat: true, regular: true,
     talks: ["ch3_outing_steve_visit", "ch3_outing_steve_visit_b", "ch3_outing_steve_visit_c",
       "ch3_outing_steve_visit_d", "ch3_outing_steve_visit_e", "ch3_outing_steve_visit_f"], // #3097: d〜f
-    stamina: -10, stat: "technique", affinityWith: "steve", reason: "スティーブの店で、少し一緒に過ごす" },
+    stamina: -10, stat: "technique", affinityWith: "steve", reason: "スティーブの店で 少し一緒に過ごす" },
   // 鉄の煙に通う（2026-11-11 オーナー「推奨で全部」RVE07）。洞吹・スティーブと同じく、初来店（DAY12夜）の後に何度でも寄れる。
   // 大会の前後どちらでも読む小会話（再訪・LIME交換などの段階の寄り道は ch3-story-wiring.js の任意場面のまま）。
   { id: "volk_visit", place: "volk", after: "ch3_volk_first", label: "鉄の煙で一服する", repeat: true, regular: true,
     talks: ["ch3_outing_volk_visit", "ch3_outing_volk_visit_b", "ch3_outing_volk_visit_c",
       "ch3_outing_volk_visit_d", "ch3_outing_volk_visit_e", "ch3_outing_volk_visit_f"], // #3097: d〜f
-    stamina: -10, stat: "technique", affinityWith: "volk", reason: "ヴォルクの店で、少し一緒に過ごす" },
+    stamina: -10, stat: "technique", affinityWith: "volk", reason: "ヴォルクの店で 少し一緒に過ごす" },
   { id: "park_walk", place: "park", label: "公園を歩く", repeat: true, stamina: 20,
-    reason: "何も決めずに歩いて、少し体を休める" },
+    reason: "何も決めずに歩いて 少し体を休める" },
   // mukaiの看板猫てつこ（#1993）。体力だけ少し戻す。能力・好感度は増やさない。
   // 通うほど懐いていく（2026-11-02 オーナー「てつこは店の裏で世話したい」）: 素っ気ない→ブラシ→待っている→自分から寄ってくる、
   // その後は懐いた後の場面を巡回する（stages の順に読み、尽きたら loop を回す）。
@@ -66,7 +66,7 @@ export const TOKYO_OUTINGS = Object.freeze([
     stages: ["ch3_outing_tetsuko", "ch3_outing_tetsuko_brush", "ch3_outing_tetsuko_wait", "ch3_outing_tetsuko_trust"],
     loop: ["ch3_outing_tetsuko_lap", "ch3_outing_tetsuko_belly", "ch3_outing_tetsuko_door",
       "ch3_outing_tetsuko_box", "ch3_outing_tetsuko_sit", "ch3_outing_tetsuko_tongue"], // #3097: 懐いた後の巡回を6本に
-    toast: "てつこに、少し元気をもらった", reason: "裏口で、てつこと少し過ごす" },
+    toast: "てつこに 少し元気をもらった", reason: "裏口で てつこと少し過ごす" },
 ]);
 export const OUTINGS_FLAG = "_ch3_outings";
 // 外出で今日会った人（人物ID→"章:日"）。その日の通常の在店客（daily/roamers.js の居合わせ）で
@@ -283,7 +283,7 @@ export function chapterThreeOutings(value, windowId) {
   return chapterThreeOutingCandidates(value).map(outing => ({ ...outing, window,
     reasonText: outingReason(value, outing),
     ok: outing.stamina >= 0 || value.stamina > 0,
-    why: outing.stamina < 0 && !(value.stamina > 0) ? "体力が残っていない。今日は休もう。" : "" }));
+    why: outing.stamina < 0 && !(value.stamina > 0) ? "体力が残っていない 今日は休もう" : "" }));
 }
 
 /** 読了後の同期的な確定境界。自由時間を一つ閉じ、回数を記録する。主筋stageは進めない。 */

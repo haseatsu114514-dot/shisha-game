@@ -21,7 +21,7 @@ export const CHALLENGES = {
   "outer-bull-2": { ...counter("外側の赤い中心に2回当てる", 2, outerBulls), short: "外側ブル×2" },
   kill: { ...counter("キルショットを1回決める", 1, kills), short: "キル×1" },
   "kill-2": { ...counter("キルショットを2回決める", 2, kills), short: "キル×2" },
-  "kill-both": { ...counter("上と下、両方の高さでキルを決める", 2, killRows), short: "上下キル" },
+  "kill-both": { ...counter("上と下 両方の高さでキルを決める", 2, killRows), short: "上下キル" },
   "score-all": { label: "すべての投で得点する", short: "全投で得点", goal: 1, end: true,
     read: s => ({ value: 0, goal: 1, failed: s.some(shot => !shot.score) }) },
   "run-2x4": { ...counter("2投続けて4点以上", 2, s => Math.min(2, bestRun(s, 4))), short: "4点以上×2連" },

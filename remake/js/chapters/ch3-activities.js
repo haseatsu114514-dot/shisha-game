@@ -63,7 +63,7 @@ export async function visitChapterThreeGym(windowId, { signal = null, isCurrent 
     }, { ...facilityGrowth(TOKYO_GYM), consumed: used => used, exp: { key: "tokyo:gym", place: "tokyo:gym" } });
     if (!settled.value || !current()) return false;
     save();
-    toast("体を動かして、少し気分が整った", { kind: "good" });
+    toast("体を動かして 少し気分が整った", { kind: "good" });
     if (gained) toast(gymLiftText(gained, state), { kind: "good" });
     return true;
   } finally {

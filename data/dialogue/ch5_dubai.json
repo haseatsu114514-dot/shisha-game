@@ -137,7 +137,7 @@
       "lines": [
         { "speaker": "", "face": "", "text": "金細工の店の前で 前に会った店主がこちらに気づいた" },
         { "speaker": "", "face": "", "text": "店先に吊るした細い金の鎖が 通りの光を拾って 揺れるたびに色を変えた" },
-        { "speaker": "", "face": "", "text": "また来たのか と言うように 店主が肩をすくめて笑った" },
+        { "speaker": "", "face": "", "text": "「また来たのか」と言うように 店主が肩をすくめて笑った" },
         { "speaker": "hajime", "face": "smile", "text": "（覚えててくれたんだ）" },
         { "speaker": "shop_clerk", "face": "", "text": "旅の人は 一度きりで消える者と また来る者に分かれる お前は後の方だな" },
         { "speaker": "", "face": "", "text": "冷たいミントティーを一杯もらって 通りの人の流れをしばらく眺めた" }
@@ -216,7 +216,7 @@
       "dialogue_id": "ch5_dubai_taiyo_b",
       "lines": [
         { "speaker": "", "face": "", "text": "中庭の木陰 太陽が パッションフルーツの一台を詰めていた" },
-        { "speaker": "da_silva", "face": "smile", "text": "大会の時の お前の一台 手拍子一つなしで……見入った ってやつだ" },
+        { "speaker": "da_silva", "face": "smile", "text": "大会の時の お前の一台 手拍子一つなしで……見入ったってやつだ" },
         { "speaker": "hajime", "face": "normal", "text": "静かすぎましたか" },
         { "speaker": "da_silva", "face": "normal", "text": "いいや 客 誰も席を立たなかった 俺 審査席から見てた" },
         { "speaker": "hajime", "face": "smile", "text": "ありがとうございます あの一台 少し怖かったんです" },

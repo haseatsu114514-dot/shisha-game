@@ -61,7 +61,7 @@ export function mountTrpgCollection(host, {
     catch {
       if (disposed || ticket !== generation) return;
       phase = "load-error";
-      host.replaceChildren(el("div.trpg-loading", [el("p", { role: "status", text: "物語を読み込めませんでした。" }),
+      host.replaceChildren(el("div.trpg-loading", [el("p", { role: "status", text: "物語を読み込めませんでした" }),
         el("button.trpg-button", { type: "button", text: "再読み込み", onclick: () => open(id) }), back]));
       return;
     }
@@ -86,7 +86,7 @@ export function mountTrpgCollection(host, {
       dataset: { test: "trpg-collection-close" }, onclick: destroy })] : [];
     host.replaceChildren(el("div.trpg-loading", [
       el("span", { text: "小さな卓を用意しています" }),
-      el("small", { text: "背景と、今夜の仲間を迎えています……" }), ...actions(),
+      el("small", { text: "背景と 今夜の仲間を迎えています……" }), ...actions(),
     ]));
     try {
       resources = await loadTrpgShelf({ signal: request.signal });
@@ -98,7 +98,7 @@ export function mountTrpgCollection(host, {
       phase = "load-error";
       host.replaceChildren(el("div.trpg-loading", [
         el("p", { text: "卓の用意が間に合いませんでした" }),
-        el("small", { text: "通信を確認して、もう一度お試しください" }),
+        el("small", { text: "通信を確認して もう一度お試しください" }),
         el("button.trpg-button.primary", { type: "button", text: "もう一度用意する",
           dataset: { test: "trpg-retry-load" }, onclick: boot }), ...actions(),
       ]));

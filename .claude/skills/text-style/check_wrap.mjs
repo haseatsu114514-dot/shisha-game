@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 書いた台詞が本編でどう折れるかを見て、改行の規範（SKILL.md「改行・改ページのルール」）から外れるものを知らせる。
+// 書いた台詞が本編でどう折れるかを見て、句読点と改行の規範（SKILL.md）から外れるものを知らせる。
 // 折り方は本編と同じ remake/js/vn/text.js をそのまま使う（ここに別の折り返しを持たない）。
 //
 //   node .claude/skills/text-style/check_wrap.mjs            # main から足した・変えた台詞だけ（data/dialogue/*.json。未コミットも含む）
@@ -45,10 +45,13 @@ function collect() {
   return out;
 }
 
+// 句読点は使わない（#6371）。句点まで含めた店名だけは残す
+const hasMarks = (text) => !/^……【(?:技術|センス|根性|魅力|洞察|好感度)】.*上がった/u.test(text) && /[。、]/.test(text.replaceAll("貴方ノ為ノ此ノ煙。", ""));
 const texts = collect();
 let flagged = 0, errors = 0;
 for (const t of texts) {
   const { pages, problems } = wrapProblems(t.text, paginate);
+  if (hasMarks(t.text)) problems.push({ level: "warn", message: "句読点が残っている（代わりに半角スペース。python3 tools/tidy_dialogue_text.py で直せる）" });
   if (!problems.length && !direct.length) continue;
   const bad = problems.some((p) => p.level === "error");
   if (problems.length) flagged++;

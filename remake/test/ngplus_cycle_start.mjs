@@ -291,7 +291,7 @@ for (let cycle = 1; cycle <= 3; cycle++) {
   assert.equal(core.state.cycle, cycle);
   assert.deepEqual(core.state.stats, rawStats, "周回のたびに盤の恩恵を旧能力へ書き込まない");
   assert.deepEqual(boardSnapshot(), retainedBoard);
-  assert.equal(maxStamina(), 172, "旧最大160＋B1の12。キルショットで体力は増えない");
+  assert.equal(maxStamina(), 172, "旧最大160＋B1の12 キルショットで体力は増えない");
   assert.equal(effects.growthPerks(core.state).charm, 10, "旧K20の開放・支払を人柄へ引き継ぐ（火種2のマスは＋10%。SBD112・SBD160）");
   assert.equal(effects.growthSkill(core.state, "K18"), true);
   assert.equal(effects.growthLesson(core.state, "M-S1"), true, "交流をやり直しても習得済み授業は有効");

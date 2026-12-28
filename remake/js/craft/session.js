@@ -948,7 +948,7 @@ function updateBenchRank({ live = !!bench?.rankLive, pulse = false, miss = false
     score = guardedRankValue(cs, score);
   }
   const progress = score === null ? null : craftRankProgress(score, thresholds);
-  if (guarded) toast("もう一回！　ランクを守った", { kind: "rank-guard", ms: 1600 });
+  if (guarded) toast("もう一回！ ランクを守った", { kind: "rank-guard", ms: 1600 });
   // 初回制作では、水を注ぐ前と配合の秤が空の間は札を隠す。確定した水の点とゲージは引き継ぐ。
   if (cs.chapter === 1 && cs.mode === "tutorial") {
     const emptyMix = bench.panel.dataset.step === "mix" && !Object.values(cs.mix).some(grams => grams > 0);

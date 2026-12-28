@@ -126,12 +126,12 @@ export function openTable({ setup, root, scene, panel, smoke, desk, modal, showH
         <small>${supports[support].shop} ・ 得意な葉　${CARDS[supports[support].leaf].name}</small><br>
         ${supports[support].text}</p>`).join("")}
         ${next ? `<p><b>次の味点　${next.judge.alias}・${next.judge.feel}</b>${tasting(next.judge,me.recipe.mix)}
-          熱と手札は次の注文に引き継ぎます。</p>` : ""}
-        <p>${suitMark(order.suit)} の札で＋1点。札の直後の熱が ${range(order)} なら＋2点。<br>
-          熱1〜3は軽い、4は普通、5〜7は重い。2枚目で好みと一致すれば＋2点。</p>
-        <p>口火＋1点は先攻の${who(g,order.opener)}だけ。1枚目に配合した葉の札を出すと獲得。氷結ミントもミント扱い。</p>
-        <p>2枚目の熱が相手の1枚目と同じなら追熱＋2。初手の技は相手の追熱を封じます（サメちゃんは突破）。</p>
-        <p>1組につき2枚ずつ出します。5組の合計点が高い方が勝ち。同点なら引き分けです。</p></div>`);
+          熱と手札は次の注文に引き継ぎます</p>` : ""}
+        <p>${suitMark(order.suit)} の札で＋1点 札の直後の熱が ${range(order)} なら＋2点<br>
+          熱1〜3は軽い 4は普通 5〜7は重い 2枚目で好みと一致すれば＋2点</p>
+        <p>口火＋1点は先攻の${who(g,order.opener)}だけ 1枚目に配合した葉の札を出すと獲得 氷結ミントもミント扱い</p>
+        <p>2枚目の熱が相手の1枚目と同じなら追熱＋2 初手の技は相手の追熱を封じます（サメちゃんは突破）</p>
+        <p>1組につき2枚ずつ出します 5組の合計点が高い方が勝ち 同点なら引き分けです</p></div>`);
     }
     if (busy || finished) return;
     const [what, side, k] = key.split("-");

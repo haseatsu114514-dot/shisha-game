@@ -30,7 +30,7 @@ export function continueFraming(info) {
     top: eyeHeight === null ? frame.top : measured.y / 1200 - eyeHeight * frame.size };
 }
 
-const EMPHASIS = ["俺たち全員", "俺たちはまだやれる", "断固反対", "カルダモンが絶滅", "まだ終わってねえ", "お前と勝ちてえ", "勝手に", "ちょっと待て", "ずっと、見てますから", "何枚も何枚も", "もう一回だけ", "ぎゅってする", "次の香り", "ワンチャン", "コンティニュー", "王命じゃ", "もう一度見たい", "もう一台", "俺のシーシャ", "諦める"];
+const EMPHASIS = ["俺たち全員", "俺たちはまだやれる", "断固反対", "カルダモンが絶滅", "まだ終わってねえ", "お前と勝ちてえ", "勝手に", "ちょっと待て", "ずっと 見てますから", "何枚も何枚も", "もう一回だけ", "ぎゅってする", "次の香り", "ワンチャン", "コンティニュー", "王命じゃ", "もう一度見たい", "もう一台", "俺のシーシャ", "諦める"];
 // 顔の高さ(px)。テロップを1行にした分、人物を大きく映す（2026-10-10）。
 const FACE_PX = 256;
 const HEAD_PADDING = 24;
@@ -71,7 +71,7 @@ export function createContinueView({ script, speaker, character, chapter, oppone
   framePortrait(portrait);
   const caption = el("p.go-speech-text", { "aria-hidden": "true" });
   const timerLive = el("p.go-a11y.go-time-announcement", { "aria-live": "polite", "aria-atomic": "true" });
-  const description = !opponent && el("p.go-a11y.go-return-description", { id: "continue-return", text: "大会の最初から作り直します。在庫と体力は大会開始時に戻ります。救済を選ぶと体力が全回復します。" });
+  const description = !opponent && el("p.go-a11y.go-return-description", { id: "continue-return", text: "大会の最初から作り直します 在庫と体力は大会開始時に戻ります 救済を選ぶと体力が全回復します" });
   const live = el("p.go-a11y", { "aria-live": "polite", "aria-atomic": "true" });
   const dialogue = el("button.go-dialogue", { type: "button", "aria-label": "台詞を送る", dataset: { test: "continue-caption" } }, [caption]);
   const count = el("span.go-count", { text: "20" });

@@ -975,6 +975,9 @@ body[data-screen="title"] .vt-autosave { display: none; }
 /* 店の札は選択中も同じ寸法。白い台紙の中央に各店のロゴを置く。 */
 .vt-pin-sign.logo { display: grid; place-items: center; border: calc(0.1 * var(--u)) solid #d9c7a5; border-radius: calc(0.8 * var(--u)); background: #fffaf0; box-shadow: 0 calc(0.4 * var(--u)) calc(0.9 * var(--u)) #000b; }
 .vt-pin-sign.logo.dark .vt-pin-art { border-radius: 2px; background: #1f1a29; }
+/* ロゴを読めなかった時は、12pxの「C.STATION」が入る幅を取り、支店名の折り返しに合わせて札を伸ばす。 */
+.vt-pin-sign.logo:has(.store-logo.missing) { min-width: min-content; min-height: min-content; padding: 1px; }
+.vt-pin-sign .store-logo.missing { min-width: 5.25em; min-height: min-content; padding: 2px 0; text-rendering: geometricPrecision; background: #fffaf0; }
 .vt-pin-sign.facility { filter: drop-shadow(0 calc(0.3 * var(--u)) calc(0.6 * var(--u)) #000c); }
 .vt-pin-art { position: relative; display: block; }
 .vt-pin-art [data-store-logo="minto"] > img { filter: brightness(2) saturate(1.25); }

@@ -234,7 +234,7 @@ export async function openShop(opts = {}) {
     // 「お金の使い道としてドクターフーカーくじを各地で」）。くじは店ごとに1種類で、ドバイ店は特注台くじ（KJ11）。
     if (![4, 5].includes(state.chapter)) return null;
     return openCounter({ flavorIds: DUBAI_FLAVORS, stockChapter: 4, shopName: DUBAI_SHOP_NAME,
-      subtitle: "現地の葉と、日本で出た葉", background: bgUrl("bg_fookah_dubai"), branded: true, kujiShop: "dubai" });
+      subtitle: "現地の葉と 日本で出た葉", background: bgUrl("bg_fookah_dubai"), branded: true, kujiShop: "dubai" });
   }
   if (opts.branch === "widehanga") {
     if (state.chapter < 2) return null;
@@ -255,9 +255,9 @@ export async function openShop(opts = {}) {
       state.flags._recipe_sample_guide = true;
       save();
       await modal({ title: "レシピ帳", className: "shop-dialog", ...guideLines([
-        "新しい系統の葉を手に入れると、サンプルレシピが5つ載る。",
-        "使っても使わなくても、評価には関係ない。",
-        "家で組んだ一台は、持ち物のレシピ帳→「家の試作」からオリジナルレシピに残せる。",
+        "新しい系統の葉を手に入れると サンプルレシピが5つ載る",
+        "使っても使わなくても 評価には関係ない",
+        "家で組んだ一台は 持ち物のレシピ帳→「家の試作」からオリジナルレシピに残せる",
       ]), options: [{ label: "買い物へ", value: true, primary: true, test: "recipe-sample-guide-go" }] });
       if (state !== owner) return new Promise(() => {});
     }
@@ -308,7 +308,7 @@ function chooseShopFloor() {
     // 入口では HUD の札を隠すので、所持金はヘッダーに出す（#2958）。
     const header = shopHeader("卸直営店", el("div.shop-money", [el("small", { text: "所持金" }), el("span", { text: priceText(state.money) })]));
     const floors = [
-      el("h3", { text: "今日は、どちらへ？" }),
+      el("h3", { text: "今日は どちらへ？" }),
       el("div.shop-floors", [
         card("1F", "買い物", "⏱ 0", "bg_shop", "shop", false, "時間消費なし"),
         card("2F", "夜のショールーム", unavailable === "2階の相談は夜から" ? "🌙 夜" : unavailable || (state.story.rio ? "凛想と話す・1行動消費" : "試作品の相談・1行動消費"), "bg_fookah_showroom", "rio", !!unavailable, unavailable === "2階の相談は夜から" ? unavailable : ""),
@@ -375,7 +375,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       refusedReady = ready;
       SE.error();
       toast(ready ? "スミさんのところへ戻ろう"
-        : `先に頼まれた${errandName}を購入しよう。ほかの買い物は買い出しの後で`, { kind: "warn" });
+        : `先に頼まれた${errandName}を購入しよう ほかの買い物は買い出しの後で`, { kind: "warn" });
     };
     const pointTo = (button, active) => {
       if (firstErrand) {
@@ -441,11 +441,11 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
           : boxed(item) ? `所持 ${coalStock(item.id)}個 ／ 1箱 ${coalBoxPieces(item.id)}個・${yen(item.buy_price)}${newRelease(item) ? "（新発売）" : ""}`
           : `${yen(item.buy_price)}${item.capacity ? ` ／ 通常容量 ${item.capacity}g` : ""}${!item.unsellable && item.sell_price ? ` ／ 買取 ${yen(item.sell_price)}` : ""}` }),
         format ? el("p", { text: `大会規定　全ハガル共通 ${format.grams}g`, dataset: { test: "shop-bowl-regulation" } }) : null,
-        boxed(item) ? el("p", { text: "家シーシャで3個、大会は炭の配置と調整で使う。足りない時は大会が同じ形の通常炭を支給する", dataset: { test: "shop-coal-use" } }) : null,
+        boxed(item) ? el("p", { text: "家シーシャで3個 大会は炭の配置と調整で使う 足りない時は大会が同じ形の通常炭を支給する", dataset: { test: "shop-coal-use" } }) : null,
         // 葉の特徴は熟練度で分かっていく（FMI01〜03）。札の上に今の熟練度
         flavor ? el("p.flavor-info-mastery", { text: masteryLabel(state, item.id, DB.flavorById), dataset: { test: "shop-flavor-mastery" } }) : null,
         current ? el("p.shop-current", { text: `${rig && !state.equip.rig ? "自動選択" : "装備中"}：${current.name}${current.capacity ? `（通常${current.capacity}g）` : ""}` }) : null,
-        currentRig ? el("p.shop-current", { text: `${currentRig.use}。${currentRig.caution}` }) : null,
+        currentRig ? el("p.shop-current", { text: `${currentRig.use} ${currentRig.caution}` }) : null,
         backdrop ? el("p", { text: `台のスキンと「マイシーシャ」の撮影背景「${backdrop}」${ownsSkin(state, item.id) ? "は解放済み" : "付き"}` }) : null,
         flavor ? flavorFeatureCard(item, { description: shopText(item.description), makerLabel: shopText(fGuide?.makerLabel || ""), el: guide })
           : equipmentGuide(item, current?.id, undefined, guide),
@@ -508,7 +508,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       // 確認中は売り場の札が縦のシートから外れる。戻る先の同じ一覧がまだ有効か確かめる。
       const active = button => live() && products.some(row => row.contains(button));
       rows.push(...goodsSellRows(() => { if (live()) { save(); render(); } }, confirmSale, vertical ? active : undefined));
-      return rows.length ? [el("p", { text: "装備中の品は売れません。店頭の機材は「機材」で写真を押して性能を比較できます。" }), ...rows] : [el("p.shop-empty", { text: "売れる物がありません（装備中の機材は売れません）" })];
+      return rows.length ? [el("p", { text: "装備中の品は売れません 店頭の機材は「機材」で写真を押して性能を比較できます" }), ...rows] : [el("p.shop-empty", { text: "売れる物がありません（装備中の機材は売れません）" })];
     };
     function render(focusTest = null) {
       if (finished || state !== session) return;
@@ -518,20 +518,20 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
         const done = errandReady();
         const subsidized = onExpense(errand);
         errandBox.classList.toggle(vertical ? "s-done" : "done", done);
-        errandBox.textContent = done ? `✓ ${errandName}を仕入れた。店を出て戻ろう` : `${errandName}を1箱選んで、下のボタンで購入${onExpense(errand) ? "（1箱は店の経費）" : ""}`;
+        errandBox.textContent = done ? `✓ ${errandName}を仕入れた 店を出て戻ろう` : `${errandName}を1箱選んで 下のボタンで購入${onExpense(errand) ? "（1箱は店の経費）" : ""}`;
         if (!done && purchaseBudget() < spendableMoney(state)) errandBox.textContent += `（指定品の代金 ${priceText(errandPrice)} を確保）`;
         if (firstErrand) {
           const step = done ? "leave" : count ? "purchase" : tab !== "flavor" ? "return-tab"
             : category !== "all" && category !== flavorFamily(DB.flavorById[errand]) ? "return-filter" : "select";
           errandBox.dataset.guideStep = step;
           errandBox.textContent = {
-            select: `① ${errandName}の「＋」を押そう。${subsidized ? "1箱は店の経費で、所持金は減らない" : "下のボタンで仕入れを確定"}`,
-            purchase: subsidized ? "②「店の経費で受け取る」を押そう。所持金は減らない" : `② 下の購入ボタンで${errandName}を仕入れよう`,
-            leave: "③ 受け取り済み。スミさんのところへ戻ろう",
-            "return-tab": `①「フレーバー」に戻り、${errandName}を選ぼう。今日は頼まれた葉だけ仕入れる`,
-            "return-filter": `①「すべて」に戻り、${errandName}の「＋」を押そう`,
+            select: `① ${errandName}の「＋」を押そう ${subsidized ? "1箱は店の経費で 所持金は減らない" : "下のボタンで仕入れを確定"}`,
+            purchase: subsidized ? "②「店の経費で受け取る」を押そう 所持金は減らない" : `② 下の購入ボタンで${errandName}を仕入れよう`,
+            leave: "③ 受け取り済み スミさんのところへ戻ろう",
+            "return-tab": `①「フレーバー」に戻り ${errandName}を選ぼう 今日は頼まれた葉だけ仕入れる`,
+            "return-filter": `①「すべて」に戻り ${errandName}の「＋」を押そう`,
           }[step];
-          if (tab === "kuji") errandBox.textContent = "買い出し中はくじを引けない。 " + errandBox.textContent;
+          if (tab === "kuji") errandBox.textContent = "買い出し中はくじを引けない " + errandBox.textContent;
         }
       }
       tabs.querySelectorAll("button").forEach((b) => { b.classList.toggle(vertical ? "s-on" : "on", b.dataset.tab === tab); b.setAttribute("aria-pressed", String(b.dataset.tab === tab));
@@ -592,7 +592,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       cart.clear(); save(); SE.money();
       const { item, flavor, quantity } = rows[0];
       const extra = rows.length > 1 ? `　ほか${rows.length - 1}種` : "";
-      toast(service ? `仕入れが完了しました。サービスで、くじ券を${service}枚もらった` : "仕入れが完了しました", {
+      toast(service ? `仕入れが完了しました サービスで くじ券を${service}枚もらった` : "仕入れが完了しました", {
         kind: "good", receipt: {
           name: `${shopListName(item)} ×${quantity}${extra}`,
           art: () => productArt(item, flavor, 48, boxed(item) ? COAL_BOX_ART[item.id] : undefined),
@@ -631,7 +631,7 @@ function openCounter({ errand = null, expense = false, minStock = 1, expenseFlag
       }
       if (order().length) {
         confirming = true;
-        const ok = await modal({ title: "買い物を終える", className: "shop-dialog", body: "選択した商品は、まだ購入していません。選択を取り消して店を出ますか？", options: [
+        const ok = await modal({ title: "買い物を終える", className: "shop-dialog", body: "選択した商品は まだ購入していません 選択を取り消して店を出ますか？", options: [
           { label: "買い物に戻る", value: false }, { label: "店を出る", value: true, primary: true, test: "shop-discard-leave" },
         ] });
         confirming = false;

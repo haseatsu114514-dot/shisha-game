@@ -57,7 +57,7 @@ for (const r of samples) {
   const key = [...r.flavors].sort().join("+");
   assert.ok(!sets.has(key), `${r.id}: 同じ葉の組が二つ`);
   sets.add(key);
-  assert.ok(r.impression && !/[。\n]/.test(r.impression), `${r.id}: 香りの連想`);
+  assert.ok(r.impression && !/[。、\n]/.test(r.impression), `${r.id}: 香りの連想`);
   // 目安どおりに量っても、少ない葉が落ちたり割合が大きくずれたりしない
   for (const grams of [10, 12, 15, 20]) {
     const made = recipeGrams(r.flavors, r.ratio, grams), weight = Object.values(r.ratio).reduce((a, b) => a + b, 0);

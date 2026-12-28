@@ -346,7 +346,7 @@ phone.expireInvitations(); assert.equal(state.pendingInvite, null); assert.equal
 reset(); const moneyInvite = invitation("money", "minto", { important: true }); db.lime = [moneyInvite];
 phone.deliverMorning(); session = phone.openLime({ sender: "minto" }); await click("reply-0"); await closeThread(session);
 const moneyBooking = state.pendingInvite, moneyHistory = state.inbox[0], moneyGains = gains.length;
-state.money = 0; phone.rescheduleInvitation(moneyBooking, "所持金が足りなかったため、約束を別の日に改めることにした");
+state.money = 0; phone.rescheduleInvitation(moneyBooking, "所持金が足りなかったため 約束を別の日に改めることにした");
 assert.equal(state.pendingInvite, null); assert.equal(moneyHistory.result, "expired"); assert(moneyHistory.needsResend);
 assert(!state.flags._invited_money); assert(moneyHistory.read); assert(state.limeRead.includes("money"));
 assert(moneyHistory.log.some((l) => /所持金が足りなかった/.test(l.note || ""))); assert.equal(gains.length, moneyGains);
@@ -1490,8 +1490,8 @@ for (const sender of ["naru", "adam", "minto", "rio", "sumi"]) {
       const message = { id: "saved_invitation", sender, type: "invitation", accept_event: "outing_"+sender,
         priority: 1, private_schedule: schedule, closed_on: 6, time_slot: slot,
         messages: [placeholder === "string" ? "{privateContext}、話そう" : "待ち合わせしよう",
-          { sender, text: placeholder === "object" ? "{privateContext}、{privateWhen}、会おう" : "{privateWhen}、会おう" }, { sender, stamp: "existing_stamp" }],
-        reminder_text: "{privateWhen}、忘れずに", accept_text: "{privateWhen}、行く" };
+          { sender, text: placeholder === "object" ? "{privateContext}、{privateWhen}、会おう" : "{privateWhen} 会おう" }, { sender, stamp: "existing_stamp" }],
+        reminder_text: "{privateWhen}、忘れずに", accept_text: "{privateWhen} 行く" };
       const before = JSON.stringify(message), opts = { day, fixedNight: () => fixed };
       const expected = phone.legacyScheduledInvitation(message, opts);
       const actual = phone.testScheduledInvitation(message, opts);

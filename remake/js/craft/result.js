@@ -140,11 +140,11 @@ export async function showStandings(round, mine, cs = null, attempt = null, carr
   const values = totals(table, JUDGES.length, attempt?.voteAttempt?.baseVotes);
   const valuesBefore = totals(beforeTable, JUDGES.length, attempt?.voteAttempt?.baseVotes);
   const chairVoted = givenBy(table, "sensu") > givenBy(beforeTable, "sensu");
-  const feed = attempt?.rulesVersion >= 2 ? ["ここまでの工程の審査が終了", chairVoted ? `千翠審査員長も${round}回目の配点を投入` : "千翠審査員長、持ち点を温存"] : round === 1
-    ? [`${displayName("uezono", state)}、なるに2点・はじめに1点投入！`, "千翠審査員長、まだ動かず"]
+  const feed = attempt?.rulesVersion >= 2 ? ["ここまでの工程の審査が終了", chairVoted ? `千翠審査員長も${round}回目の配点を投入` : "千翠審査員長 持ち点を温存"] : round === 1
+    ? [`${displayName("uezono", state)} なるに2点・はじめに1点投入！`, "千翠審査員長 まだ動かず"]
     : round === 2
-      ? ["チャコール博士、アダムに3点投入！", "千翠審査員長、10点まるまる温存"]
-      : [`${displayName("uezono", state)}・チャコール博士は、残りの配点を見極めている`, "千翠審査員長、依然10点を温存"];
+      ? ["チャコール博士 アダムに3点投入！", "千翠審査員長 10点まるまる温存"]
+      : [`${displayName("uezono", state)}・チャコール博士は 残りの配点を見極めている`, "千翠審査員長 依然10点を温存"];
   const sakurai = attempt?.voteAttempt && isSakuraiVotes(attempt.voteAttempt) ? sakuraiBoard(attempt.voteAttempt, round - 1) : null;
   const review = evaluationOf(mine);
   const recognition = craftRecognition(cs, { careRounds: Math.max(0, round - 2) });
@@ -157,8 +157,8 @@ export async function showStandings(round, mine, cs = null, attempt = null, carr
     el("i.ts-board-glow", { "aria-hidden": "true" }), el("b.ts-round-mark", { "aria-hidden": "true" }, [el("small", { text: "ROUND" }), String(round)]),
     header(`SMOKE CROWN CUP ／ ROUND ${round}`, "中間投票", sakurai ? sakurai.sub : attempt?.voteAttempt?.baseVotes
       ? "審査員3人が各10点を工程ごとに配分 · 全員に基礎票1点"
-      : attempt?.rulesVersion >= 2 ? "審査員3人が各10点を工程ごとに配分。千翠は最後の1点を調整後に投じる。"
-        : "審査員3人の持ち点（各10点）。千翠審査員長は、まだ1点も入れていない。", true),
+      : attempt?.rulesVersion >= 2 ? "審査員3人が各10点を工程ごとに配分 千翠は最後の1点を調整後に投じる"
+        : "審査員3人の持ち点（各10点） 千翠審査員長は まだ1点も入れていない", true),
     el("div.sd-main", [
       el("div.sd-board", [
         judgeLegend(),
@@ -278,10 +278,10 @@ function sakuraiBoard(p, index) {
   // 速報の行は凡例と同じ短い呼び名（上園・博士・千翠）にそろえる。
   const short = (id) => JUDGE_LOOK[id]?.short || judgeName(id);
   const mine = JUDGES.map(({ id }) => `${short(id)} ${Number(views[id]?.hajime ?? 0).toFixed(1)}`).join(" ／ ");
-  const nextNote = index === 0 ? "次は提供の一台。一口吸って、吸い感と味の好みも見る"
-    : index === 1 ? `次は${careRounds(p) === 1 ? "最後" : "1回目"}の調整。温度計の攻めの帯で整え終えると、審査が伸びる`
-      : p.rivalForm ? "次は2回目の調整。台の温度と攻めの帯が最後の審査に効く"
-    : "次は2回目の調整。なるは崩れず、最後はみんとが攻めてくる";
+  const nextNote = index === 0 ? "次は提供の一台 一口吸って 吸い感と味の好みも見る"
+    : index === 1 ? `次は${careRounds(p) === 1 ? "最後" : "1回目"}の調整 温度計の攻めの帯で整え終えると 審査が伸びる`
+      : p.rivalForm ? "次は2回目の調整 台の温度と攻めの帯が最後の審査に効く"
+    : "次は2回目の調整 なるは崩れず 最後はみんとが攻めてくる";
   return {
     sub: `この回は${info.parts}だけで決まる · ${allocation} · 全員に基礎票1点`,
     feed: [`はじめの評価（この回）: ${mine}${p.attacks?.[index] ? "（攻めの帯で大きく上昇）" : ""}`, next ? nextNote : ""].filter(Boolean),
@@ -316,7 +316,7 @@ export async function resultCountdown(cs, kind, attempt = null, opts = {}) {
   const contestants = [...(opts.contestants || CONTESTANTS)].sort((a, b) => (a === "hajime") - (b === "hajime"));
   const nameOfId = opts.nameOf || nameOf;
   const colorOf = (id, i) => opts.colorOf?.(id) || RIVAL_COLOR[id] || RIVAL_PALETTE[i % RIVAL_PALETTE.length];
-  const sub = opts.sub || (attempt?.rulesVersion >= 2 ? "最後の調整と、残る1点の行方。" : "最後の10点が、動く。");
+  const sub = opts.sub || (attempt?.rulesVersion >= 2 ? "最後の調整と 残る1点の行方" : "最後の10点が 動く");
   stopBgm(0.4);
   // 自動操作と会話の早送り（試験）では早回し。端末の「動きを減らす」でも数字は進める（間を置く演出なので省かない）。
   const fast = !!autoSkill() || showMode() === "off";
@@ -453,10 +453,10 @@ export async function sensuCutin(rank, attempt = null, craft = null) {
   const cut = el("div.nc-cut", [
     el("span.nc-cut-art", art ? [el("img", { src: art, alt: "", decoding: "async" })] : [faceOf("sensu", ".nc-cut-face")]),
     el("div.nc-cut-text", [el("small", { text: "審査員長" }), el("b", { text: "千翠豪" }),
-      el("div.nc-cut-pt", [el("strong", { text: modern ? "1" : "10" }), el("span", { text: modern ? "もう一口に、残る1点" : "持ち点10、一括投入" })])]),
+      el("div.nc-cut-pt", [el("strong", { text: modern ? "1" : "10" }), el("span", { text: modern ? "もう一口に 残る1点" : "持ち点10 一括投入" })])]),
   ]);
   const ov = el("div.sui-cut.ts-final", { dataset: { test: "final-vote" } }, [el("i.nc-rays", { "aria-hidden": "true" }),
-    header("SMOKE CROWN CUP", modern ? "千翠の最後の1点" : "千翠の10点", "もう一口、吸いたい一台へ。", true), bars, cut]);
+    header("SMOKE CROWN CUP", modern ? "千翠の最後の1点" : "千翠の10点", "もう一口 吸いたい一台へ", true), bars, cut]);
   stageLights(ov, { beams: 3, dust: 20 });
   layers.fx.append(ov);
   // 押すと、残りの間を詰めて先へ進む（自動で進む画面だが、待たされないように）。
@@ -577,8 +577,8 @@ export async function resultTable(cs, rank, attempt = null) {
       tabindex: "0", role: "region", "aria-label": "あなたの一台の評価",
     }, [
       el("h4", { text: "あなたの一台" }),
-      progress ? el("small", { text: "総合は一台の評価です。大会の順位は審査員の投票で決まります。" }) : null,
-      progress?.lastPoint && progress.beforeLast ? el("small", { text: `千翠の最後の1点は、${nameOf(progress.lastPoint)}へ。` }) : null,
+      progress ? el("small", { text: "総合は一台の評価です 大会の順位は審査員の投票で決まります" }) : null,
+      progress?.lastPoint && progress.beforeLast ? el("small", { text: `千翠の最後の1点は ${nameOf(progress.lastPoint)}へ` }) : null,
       Number.isFinite(cs.pull?.temp) && !cs.pull.failed ? actualExpressionCard(cs, cs.pull.temp) : null,
       ...[["水入れ", P.water], ["穴あけ", P.holes], ["炭焼き", P.heat], ["完成品", P.shisha],
         ...Array.from({ length: careRounds(cs) }, (_, i) => [`調整${i + 1}回目`, P[`care${i + 1}`]])]
@@ -608,7 +608,7 @@ export async function resultTable(cs, rank, attempt = null) {
         el("span.rt-emblem", { "aria-hidden": "true", dataset: { rank } }, [el("b", { text: String(rank) }), el("small", { text: ["ST", "ND", "RD", "TH"][rank - 1] || "TH" })]),
         header("SMOKE CROWN CUP", rank === 1 ? "CHAMPION" : `${rank}位`, reason
           ? el("div.tournament-result-reason", { text: reason, dataset: { test: "tournament-result-reason" } })
-          : rank === 1 ? "逢縁 はじめ · 次の舞台へ" : "この一台の記録を、次の挑戦へ。"),
+          : rank === 1 ? "逢縁 はじめ · 次の舞台へ" : "この一台の記録を 次の挑戦へ"),
       ]),
       el("div.rt-layout", [el("section.rt-ranking", actionsInFooter ? { tabindex: "0", "aria-label": "最終順位 · 審査員の持ち点" } : {}, [el("div.rt-ranking-head", [el("h2", { text: "最終順位 · 審査員の持ち点" }), judgeLegend()]), el("div.rt-rows", rows)]), detail]), actionsInFooter ? save : null, btn,
     ]);

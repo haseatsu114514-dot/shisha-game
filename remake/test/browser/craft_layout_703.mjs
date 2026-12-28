@@ -165,7 +165,7 @@ await sourceStageSuite('craft-layout-703', async check => {
             await setGuide(page, true, options.hasTouch);
             assert.doesNotMatch(await page.locator('.bench-guide-tip').textContent(),/温度計|虹色/);
             await setGuide(page, false, options.hasTouch);
-            assert.match(await page.locator('.audience-note').textContent(), /針を止めて温度を合わせ、2口での提供を目指す/);
+            assert.match(await page.locator('.audience-note').textContent(), /針を止めて温度を合わせ 2口での提供を目指す/);
           }
           await overlap(page);
         }

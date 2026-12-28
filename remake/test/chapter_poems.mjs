@@ -48,7 +48,7 @@ for (const dialogue of data.dialogues) {
     assert.equal(line.speaker, "", `${where}: 地の文（話者なし）`);
     assert.ok(line.text.trim() && line.text === line.text.trim(), `${where}: 空・前後の空白`);
     assert.ok(!line.text.includes("\n"), `${where}: 行の中に改行を入れない（1行 = 1要素）`);
-    assert.ok(!/。$/.test(line.text), `${where}: 詩は句点で終えない`);
+    assert.ok(!/[。、]/.test(line.text), `${where}: 詩に句読点を使わない`);
     assert.ok(line.gap === undefined || line.gap === true, `${where}: gap は true だけ`);
     // ふりがな記法は「漢字《よみ》」だけ。壊れた《》を残さない。
     assert.equal((line.text.match(/《/g) || []).length, [...line.text.matchAll(RUBY)].length, `${where}: ふりがな記法が壊れている`);

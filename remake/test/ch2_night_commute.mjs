@@ -344,7 +344,7 @@ console.log('PASS: #1925 actual normal/after-close/rest invitation paths return 
   reset(); Object.assign(state.flags, readTo(1));
   await commute.namespace.returnCityHome();
   assert.equal(lastDialogue.dialogue_id, 'ch2_commute_return_tonari');
-  assert.match(lastDialogue.lines[0].text, /柚ヶ谷の駅で、地元へ戻る片道切符を200円で買った。/);
+  assert.match(lastDialogue.lines[0].text, /柚ヶ谷の駅で 地元へ戻る片道切符を200円で買った/);
   assert.equal(lastDialogue.lines.length, commuteDB.dialogues.ch2_commute_return_tonari.lines.length + 1);
   assert.equal(state.money, 800); assert.equal(state.flags._ch2_commute_day, 18); assert.equal(state.flags._ch2_region, 'home');
   // 昼の約束へ向かうために地元へ戻る時（slot 0）は、夜の電車の小品を読まない
@@ -422,7 +422,7 @@ assert.equal(state.slot, 0);
 for (const [flags, notices, scene] of [
   [{ _ch2_last_yuzugaya_day: undefined }, [], '__ch2_morning_train'],
   [{ _ch2_last_yuzugaya_day: 16 }, [], '__ch2_morning_train'],
-  [{}, ['今夜の予定は「試煙会」。'], '__ch2_morning_train'],
+  [{}, ['今夜の予定は「試煙会」'], '__ch2_morning_train'],
   [{ _ch2_commute_regulars: false }, [], 'ch2_commute_morning_regulars'],
 ]) {
   repeatMorning(flags);

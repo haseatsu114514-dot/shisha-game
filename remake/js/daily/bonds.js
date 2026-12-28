@@ -629,10 +629,10 @@ export async function playFriendHangout(id) {
     dialogue_id: `remake_friend_${id}_${(n % f.hangouts.length) + 1}`,
     metadata: { bg: `res://assets/backgrounds/${f.bg}`, private_scene: true },
     lines: [
-      { speaker: "", text: `${state.slot === 0 ? "定休日の午後。" : "仕事を終えてから。"}${f.place}で、${name}と一服した。` },
+      { speaker: "", text: `${state.slot === 0 ? "定休日の午後 " : "仕事を終えてから "}${f.place}で ${name}と一服した` },
       { speaker: id, face: v.arrive.face, text: v.arrive.text, inner: v.arrive.inner },
       ...(memory?.line ? [{ speaker: id, face: "normal", text: memory.line }] : []),
-      { speaker: "", text: v.action?.replace("{name}", name) || "1台の煙を、急がずに回す。勝ち負けも、試香の数字もない時間だった。" },
+      { speaker: "", text: v.action?.replace("{name}", name) || "1台の煙を 急がずに回す 勝ち負けも 試香の数字もない時間だった" },
       { speaker: id, face: v.mid.face, text: v.mid.text, inner: v.mid.inner },
       ...(v.reply ? [{ speaker: "hajime", face: "normal", text: v.reply }] : []),
       { speaker: id, face: v.close.face, text: v.close.text, inner: v.close.inner },

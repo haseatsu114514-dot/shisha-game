@@ -376,7 +376,7 @@ async function readDialogueScene(owner, scene) {
   if (!current(owner)) return false;
   if (scene.file === "confession") {
     try { await withSceneLoading(loadConfessionDialogue(), "告白の場面を準備しています…"); } catch {
-      if (current(owner)) toast("会話を読み込めませんでした。もう一度お試しください");
+      if (current(owner)) toast("会話を読み込めませんでした もう一度お試しください");
       return false;
     }
     if (!current(owner)) return false;
@@ -451,18 +451,18 @@ async function renderStage(owner) {
     if (!state.flags._ch3_evening && !await settleEveningAtReady(owner)) return;
     if (!current(owner)) return;
     if (!await chapterGrowthNight(owner, () => current(owner))) return;
-    card(owner, "ready", "全国大会の朝", "洞吹、スティーブ、ヴォルクと同じ舞台へ。手順と、昨日決めた一台を確かめる。", [
+    card(owner, "ready", "全国大会の朝", "洞吹 スティーブ ヴォルクと同じ舞台へ 手順と 昨日決めた一台を確かめる", [
       button(owner, "HAZE: NATIONAL TOKYOへ", "tournament", async () => {
         const mod = await loadTournament();
         if (current(owner)) await mod.runChapterThreeTournament();
       }, true),
-    ], "全員20gで制作し、提供後の45分間に3回調整します。");
+    ], "全員20gで制作し 提供後の45分間に3回調整します");
     return;
   }
   if (scene.id === "ch3_opening" && state.flags._ch3_opening_read) {
     await withScenePreparation(enterScene(bgUrl(TOURNAMENT_VENUE_BG[3])));
     if (!current(owner)) return;
-    card(owner, "scene", "DAY 1・全国大会の参加登録", "東京駅から会場へ。受付で出場手続きを済ませ、競技規則を受け取る。", [
+    card(owner, "scene", "DAY 1・全国大会の参加登録", "東京駅から会場へ 受付で出場手続きを済ませ 競技規則を受け取る", [
       button(owner, state.flags._ch3_rules_read ? "mukaiへ向かう"
         : state.flags._ch3_registration_read ? "競技規則を確認する" : "参加登録をする", "continue", async () => {
         if (!state.flags._ch3_registration_read) {
@@ -480,7 +480,7 @@ async function renderStage(owner) {
         save();
         await renderStage(owner);
       }, true),
-    ], "受付で受け取った規則は、あとからMENUでも読み返せる。", "ch3_registration");
+    ], "受付で受け取った規則は あとからMENUでも読み返せる", "ch3_registration");
     return;
   }
   const background = bgUrl(scene.bg, timeOfDay());
@@ -488,7 +488,7 @@ async function renderStage(owner) {
   if (!current(owner)) return;
   await prepareLoverMilestones(["mashiro"]);
   if (!current(owner)) return;
-  card(owner, "scene", `DAY ${scene.day}・${scene.label}`, `${scene.location}へ向かう。`, [
+  card(owner, "scene", `DAY ${scene.day}・${scene.label}`, `${scene.location}へ向かう`, [
     button(owner, "続きを読む", "continue", async () => {
       if (scene.id === "ch3_mukai_intro") {
         if (!await runMukaiDeliveryWork(owner.state, { read: step => readScene(owner, step), save,
@@ -512,7 +512,7 @@ async function renderStage(owner) {
     ...bondActions(owner),
     ...friendActions(owner),
     ...await optionalActions(owner),
-  ], scene.id === "ch3_ayatori_advice" ? "煙幕を初めて訪ねた日から、数日が過ぎた。" : "", scene.id);
+  ], scene.id === "ch3_ayatori_advice" ? "煙幕を初めて訪ねた日から 数日が過ぎた" : "", scene.id);
 }
 
 /** 東京の14日（版3）。日常ループの地図・本筋・寄り道は chapters/ch3-tokyo-daily.js。大会の朝に戻る。 */
@@ -638,10 +638,10 @@ async function renderTrials(owner) {
   if (!trials.length) { await renderStage(owner); return; }
   await withScenePreparation(enterScene(bgUrl("bg_mukai_shop", timeOfDay())));
   if (!current(owner)) return;
-  card(owner, "trial", "mukaiの作業台", "聞いたことを、自分の一台で確かめる。作っても、予定は進まない。", [
+  card(owner, "trial", "mukaiの作業台", "聞いたことを 自分の一台で確かめる 作っても 予定は進まない", [
     ...trials.map(trial => button(owner, trial.label, `trial-${trial.id}`, () => runTrial(owner, trial.id))),
     button(owner, "戻る", "trial-back", () => renderStage(owner)),
-  ], "ましろと客席の反応まで見て、一度ずつ試せる。");
+  ], "ましろと客席の反応まで見て 一度ずつ試せる");
 }
 
 async function runTrial(owner, id) {
@@ -658,7 +658,7 @@ async function renderOptional(owner) {
   const scenes = availableOptionalScenes(await loadStoryRoutes(), state);
   const lessons = readyVolkLessons();
   if (!scenes.length && !lessons.length) { await renderStage(owner); return; }
-  card(owner, "optional", "寄り道", "本筋の合間に、立ち寄れる場面がある。読んでも、予定は進まない。", [
+  card(owner, "optional", "寄り道", "本筋の合間に 立ち寄れる場面がある 読んでも 予定は進まない", [
     ...scenes.map(scene => button(owner, `${scene.label}（${scene.location}）`, `optional-${scene.id}`,
       () => readOptional(owner, scene.id))),
     ...lessons.map(lesson => button(owner, `鉄の煙でヴォルクに相談する（${lesson.name}）`, "lesson-volk", async () => {
@@ -666,7 +666,7 @@ async function renderOptional(owner) {
       if (current(owner)) await renderStage(owner);
     })),
     button(owner, "戻る", "optional-back", () => renderStage(owner)),
-  ], "読んだ場面は、あとから読み返せません。");
+  ], "読んだ場面は あとから読み返せません");
 }
 
 async function readOptional(owner, id) {
@@ -749,11 +749,11 @@ async function renderFreeTime(owner, window) {
   await enterScene(bgUrl(window.slot ? "bg_tokyo_map_night" : "bg_tokyo_map_day"), { map: true });
   if (!current(owner)) return;
   card(owner, "free", `DAY ${window.day - state.flags._ch3_intro.startDay + 1}・${window.slot ? "夜" : "昼"}${plan ? "の約束" : "の自由時間"}`,
-    eveningNow ? eveningNow.kind === "date" ? `大会前夜。${name}と過ごす時間になった。`
-      : "大会前夜。誰と過ごすか、決めきれないまま夜になった。"
-      : eligible ? `${name}と${plan.met ? "東京の街を散歩する" : "東京駅で合流する"}時間になった。`
-      : plan ? "この時間は静かに過ごそう。会えなくても、二人の関係は変わらない。"
-        : social.tokyoVisitReminder() || "次の予定まで、少し時間がある。地図で行き先を選ぶか、休んで過ごそう。", [
+    eveningNow ? eveningNow.kind === "date" ? `大会前夜 ${name}と過ごす時間になった`
+      : "大会前夜 誰と過ごすか 決めきれないまま夜になった"
+      : eligible ? `${name}と${plan.met ? "東京の街を散歩する" : "東京駅で合流する"}時間になった`
+      : plan ? "この時間は静かに過ごそう 会えなくても 二人の関係は変わらない"
+        : social.tokyoVisitReminder() || "次の予定まで 少し時間がある 地図で行き先を選ぶか 休んで過ごそう", [
     ...(eligible ? [button(owner, eveningNow ? "前夜を過ごす" : plan.met ? "二人で散歩する" : "東京駅へ迎えに行く", "visit", async () => {
       const kind = plan.met ? "date" : "meetup";
       if (dueTokyoVisit(state, window)?.id !== plan.id) return;
@@ -780,8 +780,8 @@ async function renderFreeTime(owner, window) {
       if (!restChapterThreeFreeTime(window.id, { isCurrent: () => current(owner) })) return;
       await renderStage(owner);
     }),
-  ], eveningNow ? "前夜の過ごし方は、一回の自由時間を使います。"
-    : plan ? "合流と散歩は、それぞれ一回の自由時間を使います。"
+  ], eveningNow ? "前夜の過ごし方は 一回の自由時間を使います"
+    : plan ? "合流と散歩は それぞれ一回の自由時間を使います"
     : freeTimeHint(window), "");
 }
 
@@ -792,10 +792,10 @@ function freeTimeHint(window) {
   const trials = availableChapterThreeTrials(state);
   const parts = [
     ...outings.map(item => `${item.label.replace(/\s*に(顔を出す|寄る)$/, "")}：${item.reasonText}`),
-    ...(trials.length ? [`mukaiの作業台：${trials.map(trial => trial.label).join("、")}`] : []),
+    ...(trials.length ? [`mukaiの作業台：${trials.map(trial => trial.label).join("・")}`] : []),
   ];
   return parts.length ? `今日の候補 ― ${parts.slice(0, 2).join(" ／ ")}`
-    : "mukaiの手伝いや公園の散歩も、一回の自由時間を使います。";
+    : "mukaiの手伝いや公園の散歩も 一回の自由時間を使います";
 }
 
 /** 今の自由時間に地図から選べる行き先。試作は予定を進めないので、自由時間を消費しない。 */
@@ -809,7 +809,7 @@ function freeTimeChoices(value) {
     ...(workshopOpen(value) ? [{ id: "kumogama", place: "kumogama", label: ROKURO_PLACE.label,
       reasonText: kilnPiece(value) ? "窯の器を見に行く" : "ろくろ体験・昼の行動1回・3,000円", ok: true, consumes: !kilnPiece(value) }] : []),
     ...availableChapterThreeTrials(value).map(trial => ({ id: `trial-${trial.id}`, trialId: trial.id, place: "mukai",
-      label: `作業台で${trial.label}`, reasonText: "聞いたことを、自分の一台で確かめる", ok: true, consumes: false })),
+      label: `作業台で${trial.label}`, reasonText: "聞いたことを 自分の一台で確かめる", ok: true, consumes: false })),
   ];
 }
 
@@ -875,7 +875,7 @@ async function trainInTokyo(owner, windowId) {
 
 function renderError(owner, error) {
   hud(owner);
-  card(owner, "error", "東京編を再開できませんでした", "通信と保存地点を確認してください。読み終えた場面から再開できます。", [
+  card(owner, "error", "東京編を再開できませんでした", "通信と保存地点を確認してください 読み終えた場面から再開できます", [
     button(owner, "もう一度読み込む", "reload", chapterRetryAction(error, () => state.chapter === 3 ? resumeChapterThree() : beginChapterThree()), true),
     ...chapterRecoveryActions(error, owner, button, chapterThreeProgress),
   ]);

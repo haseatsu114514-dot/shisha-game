@@ -54,7 +54,7 @@ const night = day => CH2_NIGHTS.find(entry => entry.day === day);
   assert.doesNotMatch(clinic, /心因|ストレス|気のせい|治りました|治る/, "no psychogenic verdict and no cure");
   assert.match(clinic, /スミさんに話そう/, "leads into the night's ch2_lingering_smell");
   const smell = read("ch2_main").dialogues.find(row => row.dialogue_id === "ch2_lingering_smell").lines.map(line => line.text || "").join("\n");
-  assert.doesNotMatch(smell, /今日の昼、耳鼻科/, "the night can be postponed to DAY7, so it does not say 'today'");
+  assert.doesNotMatch(smell, /今日の昼 耳鼻科/, "the night can be postponed to DAY7, so it does not say 'today'");
   assert.match(smell, /耳鼻科で受けた味と匂いの検査/);
   const lunch = text("ch2_naru_lunch");
   assert.doesNotMatch(lunch, /ストロベリー|課題/, "the tournament flavour is announced at the DAY9 tasting");

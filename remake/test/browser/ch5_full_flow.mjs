@@ -402,8 +402,8 @@ await sourceStageSuite("ch5-full-flow", async check => {
     await copy.dispose();
     assert.deepEqual(labels.served, ["お客さんへシーシャを提供した"]);
     assert.equal(labels.care.length, 2, "Both post-service care rounds show the recipient");
-    assert.match(labels.care[0], /^少し煙が軽くなりました。$/);
-    assert.match(labels.care[1], /^また煙が軽くなりました。$/);
+    assert.match(labels.care[0], /^少し煙が軽くなりました$/);
+    assert.match(labels.care[1], /^また煙が軽くなりました$/);
     state = await get(page);
     const cup = state.flags._ch5.secondCup;
     assert(cup && cup.total > 0, "The made cup is recorded");
@@ -587,12 +587,12 @@ await sourceStageSuite("ch5-full-flow", async check => {
     });
     await loadSlot(page);
     await page.locator(dt("ch5-prep-back")).waitFor({ timeout: 60000 });
-    assert.match(await page.locator(dt("ch5-prep")).innerText(), /体力が足りないため、試作できない/);
+    assert.match(await page.locator(dt("ch5-prep")).innerText(), /体力が足りないため 試作できない/);
     assert.equal(await page.locator(dt("ch5-prep-heat")).count(), 0);
     await page.locator(dt("ch5-prep-back")).click();
     await mapReady(page, { day: 51, slot: 0 });
     await go(page, "tonari");
-    await page.getByText(/体力が足りないため、試作できない/).waitFor();
+    await page.getByText(/体力が足りないため 試作できない/).waitFor();
     const blocked = await get(page);
     assert.equal(blocked.flags._ch5.prep, undefined);
     assert.equal(blocked.stamina, 9);
@@ -912,7 +912,7 @@ await sourceStageSuite("ch5-full-flow", async check => {
       const id = `_date_inv_tsumugi_test_d53_${suffix}`;
       s.inbox.push({ id, originId: id, day: 53, chapter: 5, read: true, done: true, result: "accepted", log: [],
         msg: { id, sender: "tsumugi", type: "invitation", lover: true, accept_event: "date_tsumugi",
-          time_slot: "night", after_close: true, messages: ["今日は仕事を終えてから、少し会える？"] } });
+          time_slot: "night", after_close: true, messages: ["今日は仕事を終えてから 少し会える？"] } });
       s.pendingInvite = { event: "date_tsumugi", sender: "tsumugi", slot: 1, day: 53, originId: id, afterClose: true };
       return id;
     }, suffix);
@@ -943,7 +943,7 @@ await sourceStageSuite("ch5-full-flow", async check => {
     const moved = state.inbox.find(item => item.id === boardingDate);
     assert.equal(moved.result, "expired");
     assert.equal(moved.needsResend, true);
-    assert.equal(moved.log.at(-1).note, "ドバイへ移動することになり、約束を別の日に改めることにした");
+    assert.equal(moved.log.at(-1).note, "ドバイへ移動することになり 約束を別の日に改めることにした");
     assert.equal(state.lastDate.tsumugi, 51, "No date in Dubai");
     assert.equal(state.money, beforeFlight.money, "The letter covers the fare");
     assert.equal(state.flags._ch5_dubai_letters, 1);
@@ -1268,7 +1268,7 @@ await sourceStageSuite("ch5-full-flow", async check => {
     assert.equal(state.flags._ch5.part, "free", "The Dubai stay does not move the Chapter 5 story");
     // 夜: 次の手紙はまだ（帰ってから2日後の朝に届く）。「ドバイへ」は理由を出して押せない。
     await page.locator(dt("pin-ch5_to_dubai")).click();
-    assert.match(await page.locator(".map-info").getAttribute("aria-label"), /シェイクの次の手紙は、まだ届いていない（あと2日）/);
+    assert.match(await page.locator(".map-info").getAttribute("aria-label"), /シェイクの次の手紙は まだ届いていない（あと2日）/);
     assert.equal(await page.locator(dt("map-go")).count(), 0, "No flight without a ticket");
     // 屋根裏と公園で休み、次の手紙を待つ。
     for (const [pin, day, slot] of [["ch5_tokyo_attic", 54, 0], ["ch5_tokyo_park", 54, 1], ["ch5_tokyo_attic", 55, 0]]) {

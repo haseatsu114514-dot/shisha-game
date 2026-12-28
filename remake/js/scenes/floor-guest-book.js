@@ -46,9 +46,9 @@ export function openFloorGuestBook() {
         ]);
       }));
       if (entries.length && !entries.some(({ id }) => Object.hasOwn(seen, id))) {
-        grid.prepend(el("p.gal-empty", { text: "フロア営業の本番でお客さんが来ると、？が顔と名前に変わるよ。" }));
+        grid.prepend(el("p.gal-empty", { text: "フロア営業の本番でお客さんが来ると 「？」が顔と名前に変わるよ" }));
       }
-      if (!entries.length) grid.append(el("p.gal-empty", { text: "顔なじみが来店すると、ここに記録されます。" }));
+      if (!entries.length) grid.append(el("p.gal-empty", { text: "顔なじみが来店すると ここに記録されます" }));
       grid.scrollTop = 0;
     }
     function close() {

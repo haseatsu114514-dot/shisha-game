@@ -151,38 +151,38 @@ export function camelRaceDestination(value) {
   const day = value.day;
   const base = { ...CAMEL_PLACE, scenes: [], unreadCount: 0, kind: "camel", visited: camel.stage > 0, background: camelSceneBg(CAMEL_SCENES.meet), ok: true, why: "" };
   if (camel.stage === CAMEL_STAGES.unknown) {
-    return { ...base, label: "Dr.fookah ドバイ店の店先で、店員と話す", description: "店の前で日本語の挨拶をされた。", consumes: false,
-      purpose: "日本語で声をかけてきた店員と話してみる。時間は使わない。" };
+    return { ...base, label: "Dr.fookah ドバイ店の店先で 店員と話す", description: "店の前で日本語の挨拶をされた", consumes: false,
+      purpose: "日本語で声をかけてきた店員と話してみる 時間は使わない" };
   }
   // 第5章で、第4章に知り合った（誘われた・本番を見た）だけの人: 店先でファーリスに会い直して、誘い直してもらう（時間は使わない）
   if (chapterFiveCamelMeetDue(value)) {
-    return { ...base, label: "Dr.fookah ドバイ店で、ファーリスに顔を出す", description: "前に店先で知り合った店員がいる。", consumes: false,
-      purpose: "前に知り合ったファーリスに顔を出す。時間は使わない。" };
+    return { ...base, label: "Dr.fookah ドバイ店で ファーリスに顔を出す", description: "前に店先で知り合った店員がいる", consumes: false,
+      purpose: "前に知り合ったファーリスに顔を出す 時間は使わない" };
   }
   if (camel.stage === CAMEL_STAGES.met) {
     const ready = camel.meetDay === null || day > camel.meetDay;
-    return { ...base, label: "Dr.fookah ドバイ店で、ファーリスとまた話す", description: "朝に見せたいものがあると言っていた。", consumes: false,
-      ok: ready, why: ready ? "" : "今日はもう話した。また明日、店に顔を出そう",
-      purpose: ready ? "「朝に見せたいもの」の続きを聞く。時間は使わない。" : "今日はもう話した。また明日、店に顔を出そう。" };
+    return { ...base, label: "Dr.fookah ドバイ店で ファーリスとまた話す", description: "朝に見せたいものがあると言っていた", consumes: false,
+      ok: ready, why: ready ? "" : "今日はもう話した また明日 店に顔を出そう",
+      purpose: ready ? "「朝に見せたいもの」の続きを聞く 時間は使わない" : "今日はもう話した また明日 店に顔を出そう" };
   }
   const track = { ...base, background: CAMEL_TRACK_BG, consumes: true };
-  const nextRace = "レースは朝。明日の「昼の行動」で参加しよう";
+  const nextRace = "レースは朝 明日の「昼の行動」で参加しよう";
   if (camel.stage === CAMEL_STAGES.invited) {
     const tomorrow = camel.inviteDay !== null && day <= camel.inviteDay;
     const ok = !tomorrow && isDaytime(value);
     // 第5章は宿に泊まっていない（シェイクの屋敷）ので、店の前で待ち合わせる（ch5_dubai_camel_meet）
     const meetUp = value.chapter === 5 ? "六時に店の前で待ち合わせ" : "宿の前で迎えに来てくれる";
-    return { ...track, label: "ラクダレース場へ（ファーリスと）", description: "朝のレースを見に行く約束。",
-      ok, why: tomorrow ? `レースは明日の朝。${meetUp}` : ok ? "" : nextRace,
-      purpose: ok ? "朝のレースを見てから、練習レースのリモコンを借りる。昼の行動を使う。" : tomorrow ? `レースは明日の朝。${meetUp}。` : `${nextRace}。` };
+    return { ...track, label: "ラクダレース場へ（ファーリスと）", description: "朝のレースを見に行く約束",
+      ok, why: tomorrow ? `レースは明日の朝 ${meetUp}` : ok ? "" : nextRace,
+      purpose: ok ? "朝のレースを見てから 練習レースのリモコンを借りる 昼の行動を使う" : tomorrow ? `レースは明日の朝 ${meetUp}` : `${nextRace}` };
   }
   const played = camel.lastPlayDay !== null && camel.lastPlayDay === day;
   const ok = !played && isDaytime(value);
-  const why = played ? "今日はもう走った。ハビーバを休ませよう" : ok ? "" : nextRace;
-  const best = camel.best ? `自己ベスト ${camel.best.total}（${camel.best.grade}・${camel.best.rank}位）。` : "";
-  return { ...track, label: "ラクダレース場で練習レース", description: "ハリールの練習レースに、もう一度。",
+  const why = played ? "今日はもう走った ハビーバを休ませよう" : ok ? "" : nextRace;
+  const best = camel.best ? `自己ベスト ${camel.best.total}（${camel.best.grade}・${camel.best.rank}位）` : "";
+  return { ...track, label: "ラクダレース場で練習レース", description: "ハリールの練習レースに もう一度",
     ok, why,
-    purpose: ok ? `ハビーバにもう一度声をかける。昼の行動を使う。${best}` : `${why}。${best}` };
+    purpose: ok ? `ハビーバにもう一度声をかける 昼の行動を使う ${best}` : `${why} ${best}` };
 }
 
 export const CAMEL_DAILY_SPOT_ID = "ch4_dubai_camel";

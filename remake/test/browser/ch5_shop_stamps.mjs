@@ -121,7 +121,7 @@ await sourceStageSuite("ch5-shop-stamps", async check => {
     assert.equal(state.money, before.money - 2500, "C.STATION's usual price; the book gives no money");
     const notes = await toasts(page);
     assert(notes.some(text => /判子をもらった：C\.STATION（10\/10）/.test(text)), notes.join(" | "));
-    assert(notes.some(text => /店めぐり帳が全部そろった。Dr\.fookahから、くじ券を40枚もらった/.test(text)), notes.join(" | "));
+    assert(notes.some(text => /店めぐり帳が全部そろった Dr\.fookahから くじ券を40枚もらった/.test(text)), notes.join(" | "));
 
     // LIME の一番上の行から帳面を開く（時間は使わない）
     await page.locator(dt("hud-phone")).click();
@@ -159,7 +159,7 @@ await sourceStageSuite("ch5-shop-stamps", async check => {
     const panel = page.locator(`#modal.show ${dt("shop-stamps")}`);
     await panel.waitFor();
     assert.equal(await panel.locator(dt("shop-stamps-total")).textContent(), "判子 2/10");
-    assert.match(await panel.textContent(), /任意の店 0\/3。/);
+    assert.match(await panel.textContent(), /任意の店 0\/3/);
     assert.equal(await panel.locator(`${dt("shop-stamp-adam")}[data-stamped="1"]`).count(), 1);
     assert.equal(await panel.locator(`${dt("shop-stamp-naru")}[data-stamped="0"]`).count(), 1);
     assert.match(await panel.locator(dt("shop-stamps-home")).textContent(), /1\/4/);

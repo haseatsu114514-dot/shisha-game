@@ -126,10 +126,10 @@ export async function visitDjClub({ isCurrent = () => true, signal = null, usesA
           // さっき話したばかりの夜は「おかえり」を繰り返さず、セットを尋ねる一言にする
           venueHost("yoru", played && arrivalGreeted("club_seam", owner) && firstLine(DB.dialogues, "venue_yoru_menu")
             || firstLine(dialogues, played ? "venue_yoru_return" : "venue_yoru_greet"), DB),
-          el("p.sub-lead", { text: showActionCost ? "1行動で、今夜は何度でも回せる。選曲はパーティごと。完走せず帰れば時間消費なし。" : "パーティごとに選曲できます。今夜は何度でも回せる" }),
+          el("p.sub-lead", { text: showActionCost ? "1行動で 今夜は何度でも回せる 選曲はパーティごと 完走せず帰れば時間消費なし" : "パーティごとに選曲できます 今夜は何度でも回せる" }),
           // モニターヘッドホン（VOL07）: ヨルの店で一度だけ買える。▶の判定の幅が前後¼拍広くなる（DJK07）。
           gearOffer(owner, "gear_headphones", { isCurrent: current, onBought: item => {
-            save(); toast(`「${item.name}」を買った。${item.effect}`, { kind: "good" });
+            save(); toast(`「${item.name}」を買った ${item.effect}`, { kind: "good" });
           } }),
           el("p", { text: (masteryRecord(owner, "dj").done ? "" : "認定条件　") + masteryLine(owner, "dj"), dataset: { test: "dj-mastery" } }),
           // 三段階（#3779）: SET 1・2・3＝初級・中級・上級。B 以上で回しきるとその段をクリア、上級クリアで火種1つ

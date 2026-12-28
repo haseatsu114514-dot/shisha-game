@@ -18,7 +18,7 @@ function taste(cs, grams) {
 export function blendSummary(cs) {
   const grams = cs.mixInfo.total;
   const red = flavorLeafStages(cs.leaf).filter(stage => stage === "red").length;
-  return `${grams}gを${steamTimeLabel(cs.steamSeconds)}蒸らした一台。${taste(cs, grams)}。赤い葉が${red}枚残った。`;
+  return `${grams}gを${steamTimeLabel(cs.steamSeconds)}蒸らした一台 ${taste(cs, grams)} 赤い葉が${red}枚残った`;
 }
 
 export function installBlend(cs) {
@@ -38,11 +38,11 @@ export function installBlend(cs) {
         grams = total;
         life.textContent = total < 12 ? "12〜20g" : "葉の耐久 ×" + leafProperties.lifeScale(total).toFixed(2);
         if (panel.querySelector(".reg-line:not(.ok)")?.textContent) {
-          advice = "レモンを2g以上入れて、合計12〜20gにしよう。";
+          advice = "レモンを2g以上入れて 合計12〜20gにしよう";
         } else if (total < 12) {
-          advice = "葉を増やすと傷みにくくなる。その分、熱が入りにくいぞ。";
+          advice = "葉を増やすと傷みにくくなる その分 熱が入りにくいぞ";
         } else {
-          advice = `${taste(cs, total)}。${total}gなら蒸らしは${steamTimeLabel(leafSteamTarget(total))}が目安だ。`;
+          advice = `${taste(cs, total)} ${total}gなら蒸らしは${steamTimeLabel(leafSteamTarget(total))}が目安だ`;
         }
       },
     };

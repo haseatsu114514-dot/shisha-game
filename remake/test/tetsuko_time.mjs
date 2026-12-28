@@ -185,7 +185,7 @@ assert.equal(classifyFlag(OUTINGS_FLAG), "progression");
   assert.equal(petLimit(session), PET_REST_STREAK, "のんびりの日は4回目で「もういい」");
   const texts = [];
   for (let i = 0; i < PET_REST_STREAK; i += 1) texts.push(keep(act(session, "pet")).text);
-  assert.match(texts[PET_REST_STREAK - 1], /もういいらしい/, "続けすぎると「今は、もういいらしい」");
+  assert.match(texts[PET_REST_STREAK - 1], /もういいらしい/, "続けすぎると「今は もういいらしい」");
   assert(!texts.slice(0, -1).some(text => /もういい/.test(text)));
   const joy = session.joy, turns = session.turns;
   assert.equal(session.turns, PET_REST_STREAK - 1, "「もういい」の知らせは、付き合ってくれる回数を使わない");
@@ -803,7 +803,7 @@ function bestVisit(session) {
     assert.equal(canAct(session, "pet"), false, "切り上げの後にだらだら続けられない");
     assert.equal(act(session, "pet"), null, "切り上げ後は主操作を受け付けない");
     const end = keep(wrapUpReaction(session));
-    assert.match(end.text, /今日はこれぐらいにしておこう。$/);
+    assert.match(end.text, /今日はこれぐらいにしておこう$/);
     assert.equal(end.moment === "see_off", session.stage >= 3, "気を許した段階で、ごきげんが良ければ、戸の前まで見送ってくれる");
     assert.equal(autonomous(session).quiet, true, "切り上げ後は自律行動もしない");
     assert.deepEqual(value, before, "モデルはセーブを書かない");
@@ -822,7 +822,7 @@ function bestVisit(session) {
     assert.equal(tetsukoPlayedToday(value), false, "次の日はまた遊べる");
     const again = createSession(value, { visitKey: tetsukoVisitKey(value) });
     assert.equal(again.bond, BOND_GAIN[3], "なかよしは次の来訪へ持ち越す");
-    assert.equal(again.joy, JOY_START, "ハート（ごきげん）は、来るたびに始めから");
+    assert.equal(again.joy, JOY_START, "ハート（ごきげん）は 来るたびに始めから");
     assert.equal(again.care, 0, "その回の手応えも、来るたびに空から");
     assert.equal(again.pastPeaks, 1);
     // 嫌がることばかりして終わる日（しっぽを触り続ける）: ハートは下がって終わるが、なかよしは減らず、少しだけ伸びる。
@@ -831,7 +831,7 @@ function bestVisit(session) {
     assert.equal(again.endReason, "turns");
     assert.equal(again.joy, Math.max(0, JOY_START - DROP.first - DROP.again), "下がるのは決まった回数まで");
     const wrap = keep(wrapUpReaction(again));
-    assert(wrap && wrap.wrap === true && /今日はこれぐらいにしておこう。$/.test(wrap.text), "うまくいかなかった日も自然な切り上げ文");
+    assert(wrap && wrap.wrap === true && /今日はこれぐらいにしておこう$/.test(wrap.text), "うまくいかなかった日も自然な切り上げ文");
     assert.equal(wrapUpReaction(again), null, "切り上げ反応は一度だけ");
     assert.equal(canAct(again, "treat"), false, "切り上げた後は続けられない");
     assert.equal(visitOutcome(again).gain, BOND_GAIN[0]);
@@ -1206,12 +1206,12 @@ const happyAt = options => { const session = createSession(save({ count: 4, reco
   assert.equal(TETSUKO_VOICE_LEVEL, 3);
   assert.equal(tetsukoThought(before, openingReaction(before)), "");
   const greet = heard(after, { kind: "open" });
-  assert.ok(greet.has("来た。隣、あけといた"), "肉球3つのあいさつに、最初の一文が残る");
+  assert.ok(greet.has("来た 隣 あけといた"), "肉球3つのあいさつに、最初の一文が残る");
   assert.ok(greet.size >= 3, "肉球3つでも、あいさつの言い回しが複数ある");
   const sulk = heard(after, act(after, "pet", { zone: "tail" }));
   assert.ok([...sulk].some(line => line.includes("触るな")));
   const lap = heard(after, { kind: "watch", pose: "lap" });
-  assert.ok(lap.has("あったかい。きみ、しばらく動くな"));
+  assert.ok(lap.has("あったかい きみ しばらく動くな"));
   assert.equal(tetsukoThought(after, { kind: "watch", line: { speaker: "mashiro", text: "おいで" } }), "");
 
   const close = happyAt({ record: { affection: 4 * BOND_STEP } });
@@ -1229,9 +1229,8 @@ const happyAt = options => { const session = createSession(save({ count: 4, reco
   for (const line of catalog) {
     assert.ok(line.at >= 3 && line.at <= 5, line.text);
     assert.ok(!line.text.includes("\n") && [...line.text].length <= 23, `心の声は23字以内: ${line.text}`);
-    assert.ok((line.text.match(/。/g) || []).length <= 2, line.text);
-    assert.ok(!line.text.includes("、……"), line.text);
-    assert.ok(!/[。]$/.test(line.text), `心の声は。で終えない: ${line.text}`);
+    assert.ok((line.text.match(/ /g) || []).length <= 2, line.text);
+    assert.ok(!/[。、]/.test(line.text), `心の声に句読点を使わない: ${line.text}`);
     assert.ok(!line.text.includes("わたし") && !/でしょ|からね|のね|てね/.test(line.text), `男の子の口調: ${line.text}`);
   }
 
@@ -1442,26 +1441,26 @@ function voiceSession({ affection, meal, foodDay, treatDay }) {
   const texts = [...new Set(everyText)];
   assert(texts.length >= 30, `反応の文が十分にある（${texts.length}）`);
   for (const text of texts) {
-    if (text.startsWith("LINE:")) { assert(!/。$/.test(text), `台詞の末尾に「。」を付けない: ${text}`); continue; }
-    assert(/。$/.test(text), `地の文は「。」で終える: ${text}`);
+    assert(text && !/[。、]/.test(text), `句読点を使わない: ${text}`);
+    if (text.startsWith("LINE:")) continue;
     assert(!text.includes("\n"), "手動改行を入れない");
     assert([...text].length <= 48, `全角48字以内: ${text}`);
   }
-  // 擬音（猫のそばに大きく出す）は短く、句点を付けない。
+  // 擬音（猫のそばに大きく出す）は短く、句読点を付けない。
   const pops = [...new Set(everyPop)];
   assert(pops.length >= 15, `擬音が十分にある（${pops.length}）`);
   for (const pop of pops) assert([...pop].length <= 5 && !/[。、\n]/.test(pop), `擬音は5字以内・句読点なし: ${pop}`);
-  // 「？」の文は短く、「。」で終える。画面の道具（なでる・じゃらし・ブラシ・おやつ）と、しるし（ごきげん・吹き出し）が載っている。撮影も上の道具に載る。
+  // 「？」の文は短く、句読点を使わない。画面の道具（なでる・じゃらし・ブラシ・おやつ）と、しるし（ごきげん・吹き出し）が載っている。撮影も上の道具に載る。
   const helpRows = HELP.flatMap(group => group.rows);
   const visitorHelpRows = [...VISITOR_HELP.open.rows, ...VISITOR_HELP.known.rows];
-  for (const row of [...helpRows, ...visitorHelpRows]) assert(/。$/.test(row.text) && [...row.text].length <= 30, `あそびかたの文は30字以内: ${row.text}`);
+  for (const row of [...helpRows, ...visitorHelpRows]) assert(row.text && !/[。、]/.test(row.text) && [...row.text].length <= 30, `あそびかたの文は30字以内: ${row.text}`);
   for (const name of ["なでる", "じゃらし", "ブラシ", "おやつ", "ごきげん", "なかよし", "吹き出し", "見守る", "撮影", "もようがえ", "てつこ手帳", "帰る"]) assert(helpRows.some(row => row.name === name), `あそびかたに ${name} がある`);
   assert.equal(new Set(helpRows.map(row => row.icon)).size, helpRows.length, "あそびかたのアイコンは重ならない（検査の目印を兼ねる）");
   assert(helpRows.find(row => row.name === "撮影").text.includes(String(PHOTO_HEARTS)), "撮影に要るハートの数が載っている");
   const strings = [...texts, ...pops, ...helpRows.map(row => row.text), ...visitorHelpRows.map(row => row.text), ...MOODS.flatMap(mood => [mood.label, mood.shyLabel || ""]), ...MOMENTS.flatMap(m => [m.name, m.hint]), ...PROPS.flatMap(p => [p.name, p.from]),
     ...BOND_GIFTS.flatMap(gift => [gift.name, gift.memo])];
   for (const text of strings) assert(!/テツコ|ヤニネコ/.test(text), `旧表記を使わない: ${text}`);
-  for (const mood of MOODS) assert(/。$/.test(mood.label) && (!mood.shyLabel || /。$/.test(mood.shyLabel)));
+  for (const mood of MOODS) assert(mood.label && !/[。、]/.test(mood.label) && !/[。、]/.test(mood.shyLabel || ""));
 }
 
 // ソース走査: モデルは DOM・保存・報酬の API を持たない。確定点は来訪記録と _tetsuko_time 以外を書かない
@@ -1482,7 +1481,7 @@ function voiceSession({ affection, meal, foodDay, treatDay }) {
 // てつこメモ（手帳の一言）と、絵の差し替え表（tetsuko-art.js）。
 {
   for (const moment of MOMENTS) {
-    assert(/。$/.test(moment.memo) && [...moment.memo].length <= 48, `てつこメモは地の文・48字以内: ${moment.memo}`);
+    assert(moment.memo && !/[。、]/.test(moment.memo) && [...moment.memo].length <= 48, `てつこメモは地の文・48字以内: ${moment.memo}`);
     assert(!/テツコ|ヤニネコ/.test(moment.memo));
   }
   // #2690 の12枚と、#3214（TKT26）の跳ぶ・空振り・鳴く・つつく、スコ座りと後ろ足で立つ姿
@@ -1730,7 +1729,7 @@ console.log('discovery loop / immediate prop curiosity / removal / stage gates: 
     assert(placeProp(byProp, "floor", "ball"));
     const arriveText = visitorTick(byProp);
     assert.match(arriveText, /三毛/);
-    assert(/。$/.test(arriveText) && [...arriveText].length <= 48);
+    assert(arriveText && !/[。、]/.test(arriveText) && [...arriveText].length <= 48);
     assert(knowsVisitors(byProp) && byProp.yard.firstVisitor === true);
     // 2回目の段階でも、三毛との出会い後に買った品・置き餌は確定点で精算される。
     const buySave = save({ count: 1, day: 10 });
@@ -1864,7 +1863,7 @@ console.log('discovery loop / immediate prop curiosity / removal / stage gates: 
   const careBeforeApple = [session.turns, session.joy, session.treatDay];
   const firstApple = offerVisitorApple(session);
   assert.match(firstApple.text, /りんごをひとかけ/);
-  assert.match(firstApple.thought, /なんか、アダムさんみたい/);
+  assert.match(firstApple.thought, /なんか アダムさんみたい/);
   assert.equal(offerVisitorApple(session), null);
   assert.deepEqual([session.turns, session.joy, session.treatDay], careBeforeApple);
   assert.match(visitorTrick(session, "double_apple"), /てつこに真ん中を空け/);
@@ -2105,7 +2104,7 @@ for (const chapter of [3, 5]) {
     assert.notEqual(moodLabel(mood, 1), mood.label);
     assert.equal(moodLabel(mood, 2), mood.label);
   }
-  for (const [count, clue] of [/短く鳴いた/, /じゃらしのほう/, /遊びたいのかな/, /遊ぼう、の合図/].entries()) {
+  for (const [count, clue] of [/短く鳴いた/, /じゃらしのほう/, /遊びたいのかな/, /遊ぼう の合図/].entries()) {
     const session = createSession(save({ count }));
     const ask = autonomous(session);
     assert.equal(ask.wish.kind, "play");

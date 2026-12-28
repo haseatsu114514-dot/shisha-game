@@ -78,33 +78,33 @@ function facilitySummary(pin) {
   if (pin.off && pin.status === "今日はもう行った") return pin.status;
   if (pin.id === "rest") return "自宅で休んで体力回復（1行動）";
   if (pin.id === "ch3_tokyo_room") return "休んで体力を大きく回復（1行動）";
-  if (pin.id === "ch3_tokyo_shop") return "葉・機材・くじ・売却。くじ券も使える。時間消費なし。";
+  if (pin.id === "ch3_tokyo_shop") return "葉・機材・くじ・売却 くじ券も使える 時間消費なし";
   if (pin.id === "ch3_tokyo_gym") return gymStaminaBonus(state) < GYM_STAMINA_MAX
     ? "体力を使って上限を伸ばす（無料・1行動）" : "最大体力は上限到達（無料・1行動）";
   if (pin.id === "ch3_tokyo_park") return "体力回復（無料・1行動）";
   if (pin.id === "ch3_tokyo_club") return state.met?.yoru
-    ? "1行動で何度でも。回さず帰ると時間消費なし"
+    ? "1行動で何度でも 回さず帰ると時間消費なし"
     : "見学は無料・時間消費なし";
   if (pin.id === "ch2_rei" && !pin.off && !pin.closed && state.chapter === 2
     && state.flags?._ch2_preparation_started && !state.flags?._kuraudo_trpg_introduced) return "TRPGの紹介";
-  if (pin.id === "trpg_bar") return state.slot === 0 ? "昼は無料で試遊。\n夜はTRPG。" : "TRPGは本編の予定や約束のない夜に。";
-  if (pin.id === "axe_bar" && state.slot === 0) return "夜から営業。記録の閲覧は無料";
+  if (pin.id === "trpg_bar") return state.slot === 0 ? "昼は無料で試遊\n夜はTRPG" : "TRPGは本編の予定や約束のない夜に";
+  if (pin.id === "axe_bar" && state.slot === 0) return "夜から営業 記録の閲覧は無料";
   const rumor = stationRumorLabel(state, pin.id);
   if (rumor) return rumor;
   switch (pin.category) {
     case "gym":
-      return !state?.flags?._gym_member ? "入会後すぐ運動。会費の引落なし。\n体力を使って上限を伸ばす。" :
-        gymStaminaBonus(state) < GYM_STAMINA_MAX ? "運動で体力がつく。体力を使って上限を伸ばす。" : "最大体力は上限到達";
-    case "bath": return pin.id === "ch2_sento" ? "先に貼り紙をタップ\n体力回復・刺青OK" : "体力を回復。刺青OK。";
-    case "aquarium": return "水槽を見て回る。";
-    case "cinema": return "サメ映画などを紙芝居仕立てで観る。";
-    case "sandboard": return "ヌールと合流して、砂丘へ向かう。";
+      return !state?.flags?._gym_member ? "入会後すぐ運動 会費の引落なし\n体力を使って上限を伸ばす" :
+        gymStaminaBonus(state) < GYM_STAMINA_MAX ? "運動で体力がつく 体力を使って上限を伸ばす" : "最大体力は上限到達";
+    case "bath": return pin.id === "ch2_sento" ? "先に貼り紙をタップ\n体力回復・刺青OK" : "体力を回復 刺青OK";
+    case "aquarium": return "水槽を見て回る";
+    case "cinema": return "サメ映画などを紙芝居仕立てで観る";
+    case "sandboard": return "ヌールと合流して 砂丘へ向かう";
     case "workshop": {
       const piece = kilnPiece(state);
       if (!piece) return pin.id === "ch3_tokyo_kumogama"
-        ? `ろくろで器作り。窯入れで${ROKURO_FEE.toLocaleString("ja-JP")}円・昼1行動`
-        : "ろくろでシーシャの器を作る。";
-      return state.day < piece.readyDay ? "焼成中。焼き上がってから器を受け取る。" : "焼き上がった器を受け取る。";
+        ? `ろくろで器作り 窯入れで${ROKURO_FEE.toLocaleString("ja-JP")}円・昼1行動`
+        : "ろくろでシーシャの器を作る";
+      return state.day < piece.readyDay ? "焼成中 焼き上がってから器を受け取る" : "焼き上がった器を受け取る";
     }
     default: return "";
   }
@@ -295,14 +295,14 @@ export function createMapScene(frame) {
   const { button: bathButton } = mapActionButton("vt-bath-notice", "", "貼り紙", () => {
     const pin = current();
     if (!liveMap() || pin?.id !== "ch2_sento" || pin.locked || listOpen || revealSpot || document.querySelector("#modal.show")) return;
-    const note = `${ALLEY_LOCATION}にいる\nフードの男に耳打ちしろ。`;
+    const note = `${ALLEY_LOCATION}にいる\nフードの男に耳打ちしろ`;
     const phrase = `「${BATH_GIFT.phrase}」`;
     const verticalCard = el("article.vt-bath-note", { dataset: { card: "bath-note", test: "vt-bath-note" } }, [
       el("div.vt-work-room", { "aria-hidden": "true", style: { "--room": `url("${new URL(CITY_BACKGROUNDS.sento, document.baseURI).href}")` } }),
       el("div.vt-work-slip", [note, el("strong", phrase)]),
     ]);
     SE.card();
-    return modal({ title: `${pin.name}の貼り紙`, body: note + phrase, verticalCard,
+    return modal({ title: `${pin.name}の貼り紙`, body: `${note} ${phrase}`, verticalCard,
       options: [{ label: "地図へ戻る", value: null, verticalIcon: "back", test: "bath-note-close" }] });
   });
   bathButton.setAttribute("aria-label", "貼り紙を読む");
@@ -1010,7 +1010,7 @@ export function createMapScene(frame) {
       money: hud?.money ? hud.money : "",
       effects: activeConsumables(state).map(({ id, name, image, remaining, effect }) => {
         const detail = `${effect}（あと${remaining}回）`;
-        return { id, image, remaining, label: `${name}、${detail}`, show: () => toast(name, { detail }) };
+        return { id, image, remaining, label: `${name} ${detail}`, show: () => toast(name, { detail }) };
       }),
     });
     const guiding = tutorial.sync(!revealSpot && !!current());

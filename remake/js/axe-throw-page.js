@@ -43,7 +43,7 @@ function menu(result = null, newlyUnlocked = false) {
       } });
       stopBgm(); menu(result, newlyUnlocked);
     }
-    catch (error) { stopBgm(); console.error(error); buttons.forEach(b => { b.disabled = false; }); lesson.disabled = false; message.textContent = "開き直して、もう一度お試しください。"; button.focus(); }
+    catch (error) { stopBgm(); console.error(error); buttons.forEach(b => { b.disabled = false; }); lesson.disabled = false; message.textContent = "開き直して もう一度お試しください"; button.focus(); }
   };
   const modeCard = (kind, test, count, tag, title, description, action) => el("button.axe-button.axe-menu-mode", {
     type: "button", dataset: { test, kind }, onclick: () => startGame(kind, test === "axe-start" ? start : test === "axe-league" ? league : versus),
@@ -53,9 +53,9 @@ function menu(result = null, newlyUnlocked = false) {
     el("span.axe-menu-mode-description", { text: description }),
     el("span.axe-menu-mode-action", [el("span", { text: action }), el("span", { text: "↗", "aria-hidden": "true" })]),
   ]);
-  const start = modeCard("practice", "axe-start", "03 THROWS", "はじめてにおすすめ", "3投で練習", "まずは、斧が刺さる感覚を。", "練習を始める");
-  const league = modeCard("league", "axe-league", "10 THROWS", "WATL式の1ゲーム", "10投ゲーム", "5投ごとに的を交代。", "記録に挑む");
-  const versus = modeCard("versus", "axe-versus", "10 × 2 THROWS", rival === "adam" ? "SECRET BOSS" : "同点はサドンデス", rivalName + "と対戦", rival === "adam" ? "一投ずつ競う、最強の相手。" : "一投ずつ競う、ふたりの勝負。", "対戦を始める");
+  const start = modeCard("practice", "axe-start", "03 THROWS", "はじめてにおすすめ", "3投で練習", "まずは 斧が刺さる感覚を", "練習を始める");
+  const league = modeCard("league", "axe-league", "10 THROWS", "WATL式の1ゲーム", "10投ゲーム", "5投ごとに的を交代", "記録に挑む");
+  const versus = modeCard("versus", "axe-versus", "10 × 2 THROWS", rival === "adam" ? "SECRET BOSS" : "同点はサドンデス", rivalName + "と対戦", rival === "adam" ? "一投ずつ競う 最強の相手" : "一投ずつ競う ふたりの勝負", "対戦を始める");
   const buttons = [start, league, versus];
   const levels = el("div.axe-pickers.axe-menu-options", { role: "group", "aria-label": "対戦の難易度" }, Object.entries(DIFFICULTIES).filter(([id]) => id !== "secret").map(([id, level]) => el("button.axe-button", {
     type: "button", text: level.name, "aria-pressed": String(id === difficulty), dataset: { difficulty: id }, onclick: () => {
@@ -79,7 +79,7 @@ function menu(result = null, newlyUnlocked = false) {
     const sheet = el("section.axe-setup", { role: "dialog", "aria-modal": "true", "aria-labelledby": "axe-setup-title", dataset: { test: "axe-setup", mode } }, [
       el("div.axe-setup-card", [
         el("h2#axe-setup-title", { text: mode === "versus" ? rivalName + "と対戦" : "10投ゲーム" }),
-        mode === "versus" && rival === "adam" ? el("p.axe-setup-note", { text: "アダム「ここまで来たか。手加減はせぬ。一投ずつ、己の真理を見せてみろ」" }) : null,
+        mode === "versus" && rival === "adam" ? el("p.axe-setup-note", { text: "アダム「ここまで来たか 手加減はせぬ 一投ずつ 己の真理を見せてみろ」" }) : null,
         el("fieldset.axe-setup-group", [el("legend", { text: "部門（当てた赤と5の閉じ方）" }), divisionGroup, note]),
         mode === "versus" ? el("fieldset.axe-setup-group", [el("legend", { text: "本数" }), lengthGroup]) : null,
         el("div.axe-setup-actions", [go, back]),
@@ -100,7 +100,7 @@ function menu(result = null, newlyUnlocked = false) {
       if (busy() || intro.inert) return; opponent = id;
       for (const b of picker.children) b.setAttribute("aria-pressed", String(b.dataset.companion === id));
     } })));
-  let messageText = "狙いを定めて、気持ちいい一投を。";
+  let messageText = "狙いを定めて 気持ちいい一投を";
   if (result?.completed) {
     const series = result.series?.bestOf > 1 ? result.series : null;
     messageText = "前回の記録 " + result.total + " / " + result.maximum + "点 · 平均 " + result.stats.average.toFixed(2);
@@ -118,7 +118,7 @@ function menu(result = null, newlyUnlocked = false) {
       }
     }
   }
-  if (newlyUnlocked) messageText = "新たな対戦相手・アダムが現れた。 / " + messageText;
+  if (newlyUnlocked) messageText = "新たな対戦相手・アダムが現れた / " + messageText;
   const message = el("p.axe-menu-message", { "aria-live": "polite", text: messageText, ...(newlyUnlocked ? { dataset: { unlocked: "adam" } } : {}) });
   const rivals = el("div.axe-pickers.axe-menu-options", { role: "group", "aria-label": "対戦相手" }, ["hiyori", ...(unlocked ? ["adam"] : [])].map(id => el("button.axe-button", {
     type: "button", text: id === "adam" ? "アダム · 裏ボス" : "ひより", "aria-pressed": String(id === rival), dataset: { rival: id }, onclick: () => {

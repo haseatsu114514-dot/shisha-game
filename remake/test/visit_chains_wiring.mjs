@@ -763,7 +763,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
   shown = [];
   await call();
   assert.equal(played.at(-1), "ch5_chain_pair_2");
-  assert(shown.some(t => t === "だから目を閉じた だそうだ"), "1段目の答えが返る");
+  assert(shown.some(t => t === "「だから目を閉じた」だそうだ"), "1段目の答えが返る");
   assert(chains.chainFinished(state, "ch5_sheikh_pair"));
   state.finales = { sheikh: { route: "friend" }, da_silva: { route: "friend" } };
   for (const spot of [sheikh, taiyo]) assert.equal(dubaiBondHasNew(spot), true, "締めくくりの後も未読の話がある");

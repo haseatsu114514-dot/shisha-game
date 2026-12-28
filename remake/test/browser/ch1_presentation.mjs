@@ -157,7 +157,7 @@ await sourceStageSuite("ch1-presentation", async check => {
       await page.evaluate(() => { V.running = V.steps.stepPack(V.cs); });
       await page.locator('[data-test="opt-normal"]').waitFor();
       // #5274 からは配合時に仕上がりを断定しない。詰める場面にも同じ香りの予想を引き継ぐ。
-      assert.equal(await page.locator('[data-test="mix-confirmed-taste"]').textContent(), "アニスの香りに、ミントがどう重なるかな。");
+      assert.equal(await page.locator('[data-test="mix-confirmed-taste"]').textContent(), "アニスの香りに ミントがどう重なるかな");
       await select(page, '[data-test="opt-normal"]', touch);
       await select(page, '[data-test="pack-confirm"]', touch); await page.evaluate(() => V.running);
       assert.deepEqual(await page.evaluate(() => V.cs.mix), { double_apple: 10, mint: 2 });

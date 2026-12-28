@@ -807,7 +807,7 @@ try {
     assert.equal(dupe.state.kujiTickets, 40);
     assert.deepEqual(dupe.state.ramuneStock, { totemo_sugoi_ramune: 1 }, "初めてのS賞が重複なら補償と初回特典の両方");
     assert.equal(dupe.state.owned.filter(id => id === "stand_custom_melty").length, 1);
-    assert.match(await run("(async()=>{await sleep(500);return K.revealText();})()"), /持っているので、くじ券を40枚受け取った/, "結果のカードにくじ券と出す");
+    assert.match(await run("(async()=>{await sleep(500);return K.revealText();})()"), /持っているので くじ券を40枚受け取った/, "結果のカードにくじ券と出す");
     await run("K.finish()");
     assert.equal(await run("K.ticketText()"), "40枚・くじ券で1回40枚使う");
     await run("K.ticket().click()");

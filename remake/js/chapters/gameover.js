@@ -21,15 +21,15 @@ export const SUMI_CONTINUE_SCRIPTS = [
   {
     id: "together", title: "共同責任", duration: 20, short: [2, 3, 5, 6],
     reactions: {
-      retry: { text: ["よし。トング持て。一緒に戻るぞ！"], faces: ["surprise", "smile"], effect: "rally", word: "最後まで付き合うぞ！" },
-      quit: { text: ["……おう。今日はここまでだ。お疲れ"], faces: ["surprise", "normal"], effect: "farewell", word: "お疲れ" },
+      retry: { text: ["よし トング持て 一緒に戻るぞ！"], faces: ["surprise", "smile"], effect: "rally", word: "最後まで付き合うぞ！" },
+      quit: { text: ["……おう 今日はここまでだ お疲れ"], faces: ["surprise", "normal"], effect: "farewell", word: "お疲れ" },
     },
     cues: [
-      { at: 0, face: "serious", text: "……悔しいな、はじめ", follow: [
+      { at: 0, face: "serious", text: "……悔しいな はじめ", follow: [
         { face: "surprise", text: "俺だって悔しいぞ！", emphasis: "俺だって" },
       ] },
-      { at: 1.8, face: "serious", text: "おい、もう片付ける気か？", follow: [
-        { face: "serious", text: "早えよ、早えって！" },
+      { at: 1.8, face: "serious", text: "おい もう片付ける気か？", follow: [
+        { face: "serious", text: "早えよ 早えって！" },
       ] },
       { at: 4.2, face: "surprise", text: "ちょっと待て！ 俺もまだ帰らねえぞ！", follow: [
         { face: "serious", text: "お前に教えたのは誰だ？" },
@@ -37,72 +37,72 @@ export const SUMI_CONTINUE_SCRIPTS = [
       { at: 7, face: "serious", text: "お前だけの負けにすんな", follow: [
         { face: "surprise", text: "俺の分も半分よこせ！", emphasis: "半分よこせ！" },
       ] },
-      { at: 10.3, face: "normal", text: "俺は、お前と勝ちてえんだよ", follow: [
-        { face: "smile", text: "ほら、手ぇ出せ" },
+      { at: 10.3, face: "normal", text: "俺は お前と勝ちてえんだよ", follow: [
+        { face: "smile", text: "ほら 手ぇ出せ" },
       ] },
-      { at: 13.6, face: "normal", text: "トングはまだ、ここにある", follow: [
+      { at: 13.6, face: "normal", text: "トングはまだ ここにある", follow: [
         { face: "serious", text: "握れるか？" },
         { face: "surprise", text: "もう一台だ！" },
       ] },
-      { at: 16.5, face: "normal", text: "……どうする、はじめ？" },
+      { at: 16.5, face: "normal", text: "……どうする はじめ？" },
     ],
   },
   {
     id: "disaster", title: "世界の終わり", duration: 20, short: [2, 3, 5, 6],
     reactions: {
-      retry: { text: ["よし、カルダモン絶滅回避だ！"], faces: ["surprise", "smile"], effect: "rally", word: "カルダモン絶滅回避！" },
-      quit: { text: ["……新聞は休刊だ。よくやったな"], faces: ["surprise", "normal"], effect: "farewell", word: "よく頑張ったな" },
+      retry: { text: ["よし カルダモン絶滅回避だ！"], faces: ["surprise", "smile"], effect: "rally", word: "カルダモン絶滅回避！" },
+      quit: { text: ["……新聞は休刊だ よくやったな"], faces: ["surprise", "normal"], effect: "farewell", word: "よく頑張ったな" },
     },
     cues: [
-      { at: 0, face: "serious", text: "……おい、はじめ。聞いてくれ", follow: [
-        { face: "surprise", text: "号外だ、号外！", emphasis: "号外" },
+      { at: 0, face: "serious", text: "……おい はじめ 聞いてくれ", follow: [
+        { face: "surprise", text: "号外だ 号外！", emphasis: "号外" },
       ] },
       { at: 1.8, face: "serious", text: "とんでもねえことに気づいちまった", follow: [
         { face: "serious", text: "明日の一面だぞ" },
       ] },
-      { at: 4.2, face: "surprise", text: "このままじゃ、カルダモンが絶滅だ！", follow: [
+      { at: 4.2, face: "surprise", text: "このままじゃ カルダモンが絶滅だ！", follow: [
         { face: "surprise", text: "世界中のカレーが泣くぞ！", emphasis: "カレー" },
       ] },
       { at: 7, face: "normal", text: "……するわけねえだろ", follow: [
         { face: "smile", text: "……ちょっと笑ったな？" },
       ] },
-      { at: 10.3, face: "normal", text: "だが、悔しいのは本当だ", follow: [
-        { face: "serious", text: "だから、頼みがある" },
+      { at: 10.3, face: "normal", text: "だが 悔しいのは本当だ", follow: [
+        { face: "serious", text: "だから 頼みがある" },
       ] },
-      { at: 13.6, face: "normal", text: "次の一台も、俺に見せてくれ", follow: [
+      { at: 13.6, face: "normal", text: "次の一台も 俺に見せてくれ", follow: [
         { face: "smile", text: "見出しは決めたぞ" },
-        { face: "surprise", text: "『はじめ、逆転！』", emphasis: "逆転！" },
+        { face: "surprise", text: "『はじめ 逆転！』", emphasis: "逆転！" },
       ] },
-      { at: 16.5, face: "normal", text: "……もう一度、やるか？" },
+      { at: 16.5, face: "normal", text: "……もう一度 やるか？" },
     ],
   },
   {
     id: "meeting", title: "反対多数", duration: 20, short: [2, 3, 5, 6],
     reactions: {
-      retry: { text: ["可決ッ！ では、俺たちの大会へ！"], faces: ["surprise", "smile"], effect: "vote", word: "全会一致ッ！！" },
-      quit: { text: ["……本日は閉会。お疲れ、はじめ"], faces: ["surprise", "normal"], effect: "farewell", word: "お疲れ、はじめ" },
+      retry: { text: ["可決ッ！ では 俺たちの大会へ！"], faces: ["surprise", "smile"], effect: "vote", word: "全会一致ッ！！" },
+      quit: { text: ["……本日は閉会 お疲れ はじめ"], faces: ["surprise", "normal"], effect: "farewell", word: "お疲れ はじめ" },
     },
     cues: [
-      { at: 0, face: "serious", text: "……よし、全員集合だ", follow: [
+      { at: 0, face: "serious", text: "……よし 全員集合だ", follow: [
         { face: "surprise", text: "点呼！ 俺！ お前！", emphasis: "点呼！" },
       ] },
-      { at: 1.8, face: "normal", text: "まあ、俺とお前の二人だけどな", follow: [
-        { face: "smile", text: "よし、欠席ゼロ！" },
+      { at: 1.8, face: "normal", text: "まあ 俺とお前の二人だけどな", follow: [
+        { face: "smile", text: "よし 欠席ゼロ！" },
       ] },
-      { at: 4.2, face: "surprise", text: "では、緊急会議を始める！", follow: [
+      { at: 4.2, face: "surprise", text: "では 緊急会議を始める！", follow: [
         { face: "normal", text: "議長は俺！ 書記も俺！", emphasis: "書記も俺！" },
       ] },
-      { at: 7, face: "serious", text: "議題は『俺たちは、まだやれるか』", follow: [
-        { face: "surprise", text: "賛成のやつ、手ぇ挙げろ！", emphasis: "賛成" },
+      { at: 7, face: "serious", text: "議題は『俺たちは まだやれるか』", follow: [
+        { face: "surprise", text: "賛成のやつ 手ぇ挙げろ！", emphasis: "賛成" },
       ] },
-      { at: 10.3, face: "normal", text: "俺は賛成だ。お前はどうだ？", follow: [
-        { face: "serious", text: "待て、まだ閉会じゃねえ" },
+      { at: 10.3, face: "normal", text: "俺は賛成だ お前はどうだ？", follow: [
+        { face: "serious", text: "待て まだ閉会じゃねえ" },
       ] },
-      { at: 13.6, face: "normal", text: "勝手に一人で、終わらせんな", follow: [
-        { face: "smile", text: "賛成、一票！" },
+      { at: 13.6, face: "normal", text: "勝手に一人で 終わらせんな", follow: [
+        { face: "smile", text: "賛成 一票！" },
         { face: "surprise", text: "あと一票だ！", emphasis: "あと一票" },
       ] },
-      { at: 16.5, face: "normal", text: "……返事、聞かせろ" },
+      { at: 16.5, face: "normal", text: "……返事 聞かせろ" },
     ],
   },
 ];

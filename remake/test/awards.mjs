@@ -217,7 +217,7 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
   for (const a of D.AWARDS) {
     const hint = a.locked || a.condition;
     assert.equal(typeof hint, "string", `${a.id}: hint is text`);
-    assert(hint.trim().length > 0 && hint.endsWith("。"), `${a.id}: hint exists and ends as a sentence`);
+    assert(hint.trim().length > 0 && !/[。、]/.test(hint), `${a.id}: hint exists, without 句読点`);
     assert(!hint.includes(a.name), `${a.id}: hint does not reveal its award name`);
     for (const spoiler of spoilers) assert(!hint.includes(spoiler), `${a.id}: hint does not reveal ${spoiler}`);
   }

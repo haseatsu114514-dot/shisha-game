@@ -3,16 +3,15 @@
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
-/** 縦画面の札に写す本文。句点で切れている文は詰め、見出しなどの境目には空白を残す（#5665）。 */
+/** 縦画面の札に写す本文。改行と見出しなどの境目には空白を1つ残す（#5665・#6371）。 */
 export function inlineText(node) {
   if (!node) return "";
   const clean = text => text.replace(/\s+/g, " ").trim();
   if (node.querySelector && !node.querySelector("br")) return clean(node.textContent || "");
   let text = "";
   function read(part) {
-    if (part.tagName === "BR") {
-      if (!text.endsWith("。")) text += " ";
-    } else if (part.nodeType === 1 && part.childNodes) {
+    if (part.tagName === "BR") text += " ";
+    else if (part.nodeType === 1 && part.childNodes) {
       for (const child of part.childNodes) read(child);
     } else if (part.nodeType !== 8) text += part.textContent || "";
   }
