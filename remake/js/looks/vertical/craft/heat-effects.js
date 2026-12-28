@@ -26,9 +26,9 @@ function tongInlay(skin) {
   </svg>` });
 }
 
-export function coalHero() {
+export function coalHero(art) {
   const skin = equippedSkin(state, "tongs");
-  const art = coalHeroArt(skin);
+  art ??= coalHeroArt(skin);
   const tint = toolTint(skin);
   // 切り抜きの薄い霞を落として毛先のアンチエイリアスは残す。原画・他の工程には触れない。
   const defs = el("span", { "aria-hidden": "true", html: `<svg width="0" height="0" style="position:absolute">

@@ -3,6 +3,7 @@ import { config, state } from "../core/state.js";
 import { maxStamina } from "../core/stats.js";
 import { retireScreen } from "../core/ui.js";
 import { imgFileUrl } from "../core/img-file.js";
+import { faceIconUrl } from "../core/data.js";
 import { newSession } from "../craft/session.js";
 import { makeToServing } from "../craft/practice.js";
 import { computeShisha, rivalCraftScore } from "../craft/score.js";
@@ -14,6 +15,7 @@ import { MIX_LIMIT, ONE_PAN } from "./rules.js";
 import { versusRank } from "./rank.js";
 import { DUEL_LINES } from "./duel-lines.js";
 import { makerPoses } from "./duel-poses.js";
+import { castArt } from "./cast.js";
 import { mindPortraits } from "./duel-portraits.js";
 import { createOpponent } from "./opponent.js";
 import { glintNewFlavor } from "./prize.js";
@@ -205,16 +207,15 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
   });
   if (!duelOpponent) cs.glintNewFlavor = glintNewFlavor;
   Object.assign(cs, coachFor(cs, { first, retry, judges, avatar }));
-  if (avatar) {
-    cs.duelTools = avatar.tools;
-    cs.introPortrait = avatar.intro;
-    // 対戦の立ち絵は選んだ選手に合わせる。はじめは本編と同じ絵。
-    if (avatar.id && avatar.id !== "hajime") {
-      cs.makerPoses = makerPoses(avatar);
-      cs.craftPortrait = avatar.intro;
-      cs.craftPortrait.dataset.character = avatar.id;
-    }
-    cs.mindPortraits = () => mindPortraits(avatar.id, avatar.face, cs.makerPoses);
+  // 一人用も対戦と同じ作り手の絵を使う。はじめだけは手と道具を別々に動かす。
+  const maker = avatar ?? { id: "hajime", intro: castArt("hajime", ".vd-fighter"), face: faceIconUrl("hajime") };
+  cs.duelTools = maker.tools;
+  cs.introPortrait = maker.intro;
+  cs.makerPoses = makerPoses(maker);
+  cs.mindPortraits = () => mindPortraits(maker.id, maker.face, cs.makerPoses);
+  if (maker.id !== "hajime") {
+    cs.craftPortrait = maker.intro;
+    cs.craftPortrait.dataset.character = maker.id;
   }
   // 縦の作業台（looks/vertical/craft.js）が、上段とパートの見出しとして差し込む。
   const roomEnded = duelOpponent?.roomEnded;

@@ -1,6 +1,6 @@
 // 対戦に入ってから読み込む。タイトルの入場絵にはデータローダが不要。
 import { el } from "../core/util.js";
-import { faceFrame, makingUrl, portraitInfo } from "../core/data.js";
+import { faceFrame, portraitInfo } from "../core/data.js";
 import { standingFrame } from "../core/standing-frames.js";
 import { selectionPortrait } from "./guests.js";
 
@@ -29,11 +29,10 @@ export function expressionArt(character, face, cls) {
 // 無心では盤と同じ閉眼の絵を寄りで使う。専用絵がない場合は通常の顔を保つ。
 export function mindPortraits(id, icon, poses) {
   const restless = { adam: "intense", dr_charcoal: "serious", naru: "serious" };
-  const calm = id === "hajime" ? makingUrl("hajime_steam_wait.png") : null;
   const faces = {
     unsteady: expressionArt(id, restless[id] ?? "sad", ".vd-mood"),
     shaken: expressionArt(id, "surprise", ".vd-mood"),
-    clear: calm ? el("img.vd-mood", { src: calm, alt: "", draggable: false, dataset: { character: id } }) : poses?.steam(true),
+    clear: poses?.steam(true),
   };
   for (const [level, img] of Object.entries(faces)) {
     if (!img) continue;

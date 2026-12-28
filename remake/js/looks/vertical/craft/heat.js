@@ -44,8 +44,8 @@ function inkTargets(button) {
 /** 炭選びから取り出す瞬間まで、同じ作業台を使う。 */
 export function heatScene(cs) {
   const glow = el("i.vtc-heat-glow");
-  const portrait = cs?.makerPoses?.heat() ?? cs?.craftPortrait?.cloneNode(false);
-  const hero = portrait ? el("div.vd-heat-player", [portrait]) : coalHero();
+  const portrait = cs?.makerPoses?.heat?.() ?? cs?.craftPortrait?.cloneNode(false);
+  const hero = portrait ? el("div.vd-heat-player", [portrait]) : coalHero(cs?.makerPoses?.coal);
   const judges = el("div.vtc-coal-judges", { "aria-live": "polite", dataset: { test: "vt-heat-judge" } });
   const up = el("div.vtc-coal-up", [glow, hero, judges]);
   const pic = el("div.vtc-heat-pic", { dataset: { test: "vt-heat-pic" } }, [up]);
