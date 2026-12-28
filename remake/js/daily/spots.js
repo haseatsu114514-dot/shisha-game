@@ -39,7 +39,7 @@ export const CHAR_STAT = { sumi: "technique", tsumugi: "sense", naru: "insight",
 
 // 固有会話の順番。特別回（常連回・総督回など）は関係ができた頃合いに一度だけ挟む
 export { VISIT_SEQ } from "../core/affinity-stages.js";
-import { VISIT_SEQ, visitStorySkipped, visitStoryScene } from "../core/affinity-stages.js";
+import { VISIT_SEQ, visitStorySkipped, visitStoryScene, longlongStoryRead } from "../core/affinity-stages.js";
 const REPEAT_POOL = {
   // d（試し吸いの言葉・SPC09）は早めに読めるよう2番目に置く
   rio: ["ch1_rio_repeat", "ch1_rio_repeat_d", "ch1_rio_repeat_b", "ch1_rio_repeat_c"],
@@ -139,8 +139,9 @@ export function storySeen(dialogueId) {
     const at = seq.indexOf(dialogueId);
     if (at >= 0) return storyCount(charId) > at;
   }
-  // 第5章の自由行動・決戦の場面は、ch5-progress.js の既読表で引く（終幕から、つむぎの場面を読んだかを見る。2026-11-24 添削 N9）
-  return state.flags?._ch5?.read?.[dialogueId] === true;
+  // 第5章の自由行動・決戦の場面は、ch5-progress.js の既読表で引く（終幕から、つむぎの場面を読んだかを見る。2026-11-24 添削 N9）。
+  // 第4章の王煙楼の会話は、龍々水煙館の既読表で引く（第5章の「名前の欄」で、縁起・空の杯を聞いたかを見る。#6376）。
+  return state.flags?._ch5?.read?.[dialogueId] === true || longlongStoryRead(state.flags, dialogueId);
 }
 
 const NIGHT_STORIES = new Set([

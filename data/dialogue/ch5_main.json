@@ -2662,6 +2662,371 @@
       "comment": "旧30日期限IDの互換台本。時間切れ・嘲笑・未決着のまま真エンドにはしない。自由行動へ戻す。"
     },
     {
+      "dialogue_id": "ch5_doctor_backlash",
+      "comment": "#6376 博士が無断学習で叩かれる夜（2026-12-28 オーナー要望）。叩かれる側にいる博士と、同じように見て覚えてきたはじめが並んで座る。批判は正しい声として扱い、解決も論破もしない。ch5-progress.js CH5_FREE_SCENES の一つで、ましろの訪問の次の夜に tonari で一度読む。未読のまま博士へ挑む時は ch5_unrecorded_day の前に読む（ch5-daily.js）。空の杯・縁起は、第4章で王煙楼から聞いた保存だけ。博士の舌のことは出さない。",
+      "metadata": {
+        "bg": "res://assets/backgrounds/bg_tonari_inside_night.png"
+      },
+      "lines": [
+        {
+          "speaker": "",
+          "face": "",
+          "text": "夜のtonari。鉄仮面さんが、スマホをこちらへ向けた。"
+        },
+        {
+          "speaker": "salaryman",
+          "face": "normal",
+          "text": "……また、回ってきましたよ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "博士の研究所の、お知らせだった。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "『9000とtonariの二本勝負。試喫のお客さんを募集します』"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "9000が学んだ大会と店の名前も、全部並べてある。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "返事の欄は、もっと長かった。『AIで無断学習しやがった』"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "『三十年かけた手つきを、三秒で写された』『採点するふりして、盗んでたのか』"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "指で送っても、下からまた次の言葉が出てくる。"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "はじめさん、いちばんの被害者でしょう。怒っていいんですよ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "店じゅうが、俺の味方をしてくれている。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "sad",
+          "text": "（……なのに、うまく返事ができない）"
+        },
+        {
+          "type": "sfx",
+          "id": "doorbell"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ドアベルが鳴って、話し声が止まった。入口に、博士が立っていた。"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "……すみません。出直した方が、いいでしょうか"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "いえ。いらっしゃいませ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "博士がカウンターの端に座る。隣の客が、グラスを持って席を移った。"
+        },
+        {
+          "type": "condition",
+          "condition_type": "story_seen",
+          "dialogue": "ch5_tsumugi_doctor",
+          "next_true": "blue_light"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "席を移った客が、グラスを置かずに聞いた。"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "……なんで、先に断らなかったんですか"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "公開された動画でした。むせる人が減るなら、使っていいと思っていた"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "……作った人の顔は、一度も浮かばなかった"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "博士が手帳を開いた。返事の言葉が、一つずつ書き写してある。"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "三十年、と書いた人は、カイロのお店の方でした。……名前を、初めて知りました"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "店が静かになった。俺はエプロンを外して、棚のノートを取った。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "カウンターを出て、博士の隣の、空いた椅子に座る。"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "博士。俺も、断ってないです"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "……何を、ですか"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "ノートを開いて、博士の前へ向けた。手順の横に、人の名前が並んでいる。"
+        },
+        {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_stk_ch3_names_blacked",
+          "next_true": "names_blacked"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "最後の炭の寄せ方は、なるです。ドバイで手を見て、その場で真似しました"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "炭を置く前に、次の席まで見る。これは東京の店の人です。……名前も、聞いてません"
+        },
+        {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "うまいと思った味も、帰ったらすぐ真似してます。断ったこと、一回もないです"
+        },
+        {
+          "speaker": "hajime",
+          "face": "sad",
+          "text": "なのに俺は、よく客を見てきたなって、褒められたんです"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "カウンターの奥で、スミさんが炭を返す手を止めた。"
+        },
+        {
+          "speaker": "sumi",
+          "face": "thinking",
+          "text": "……褒めたのは、俺だな"
+        },
+        {
+          "speaker": "sumi",
+          "face": "serious",
+          "text": "技は盗め、と言ったのも俺だ。誰から盗んだかは忘れるな、ともな"
+        },
+        {
+          "speaker": "sumi",
+          "face": "normal",
+          "text": "……断ってこい、とは、言ってねえ"
+        },
+        {
+          "type": "condition",
+          "condition_type": "story_seen",
+          "dialogue": "ch4_longlong_fourth",
+          "next_true": "empty_cup",
+          "next_false": "engi_check"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "博士は、ノートの端の名前を、一つずつ指でたどった。"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "君の手なら、全部たどれると言いました。……9000の手は、誰のものか言えません"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "数字があれば、煙は出る。名前の欄は、要らないと思っていた"
+        },
+        {
+          "type": "condition",
+          "condition_type": "flag",
+          "flag": "_stk_ch3_names_blacked",
+          "next_true": "erased_too"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "博士は手帳の新しいページに、線を一本引いた。左の端に、『名前』と書く。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "席を移った客が、グラスを持ったまま、こちらを見ていた。"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "……俺の『いつもの』も、最初は、隣の人が頼んでたやつだ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "客は元の席へ戻って、水を一口飲んだ。"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "今なら、君が勝負を降りても、誰も責めないでしょう"
+        },
+        {
+          "speaker": "hajime",
+          "face": "serious",
+          "text": "降りません。盗まれた側じゃなくて、同じことをしてきた二人で、やりましょう"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "伏せたスマホが、また震えた。言葉は、まだ増えている。"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "博士は手帳を閉じて、隣の客の方を向いた。"
+        },
+        {
+          "speaker": "dr_charcoal",
+          "face": "normal",
+          "text": "……同じものを、頼んでもいいですか"
+        },
+        {
+          "speaker": "customer",
+          "face": "normal",
+          "text": "……どうぞ。うまいですよ、それ"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "俺はエプロンを着け直して、いつもの缶を開けた。"
+        },
+        {
+          "type": "set_flag",
+          "flag": "_ch5_backlash_read"
+        }
+      ],
+      "branches": {
+        "blue_light": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "水を運んでいったのは、つむぎだった。"
+          },
+          {
+            "speaker": "tsumugi",
+            "face": "baito_normal",
+            "text": "……C.STATIONの、青い光。消えてました"
+          },
+          {
+            "speaker": "dr_charcoal",
+            "face": "normal",
+            "text": "外してもらいました。店にまで、電話が来るそうなので"
+          },
+          {
+            "speaker": "dr_charcoal",
+            "face": "normal",
+            "text": "……あの新人さんの夜だけは、心残りです"
+          }
+        ],
+        "names_blacked": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "いくつかは、一度黒く塗って、書き直した名前だ。"
+          }
+        ],
+        "empty_cup": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "王煙楼さんが、空の杯を見せてくれたんです。注ぐもの次第で、何の杯にでもなるって"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "俺の一台も、いろんな人に、注いでもらったものばっかりです"
+          }
+        ],
+        "engi_check": [
+          {
+            "type": "condition",
+            "condition_type": "story_seen",
+            "dialogue": "ch4_longlong_third",
+            "next_true": "engi",
+            "next_false": "wang_breath"
+          }
+        ],
+        "engi": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "王煙楼さんが言ってました。一口は、葉だけじゃ起きない。寄り合って起きるって"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "たぶん、俺の一台も、9000の一台もです"
+          }
+        ],
+        "wang_breath": [
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "相手の息を一回待つのは、王煙楼さん。これも、見て覚えただけです"
+          }
+        ],
+        "erased_too": [
+          {
+            "speaker": "hajime",
+            "face": "sad",
+            "text": "俺も一回、名前を全部塗りつぶしました。新しいページに、『俺の一台』って書いて"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "……その下は、朝まで白いままでした"
+          }
+        ]
+      }
+    },
+    {
       "dialogue_id": "ch5_unrecorded_day",
       "lines": [
         {
@@ -2961,6 +3326,12 @@
           "text": "ありがとうございます。あなたの記録から、学びました"
         },
         {
+          "type": "condition",
+          "condition_type": "story_seen",
+          "dialogue": "ch5_doctor_backlash",
+          "next_true": "name_blank"
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "試喫席で小さな咳。9000の指が、すぐに炭を一つ縁へずらした。"
@@ -3018,6 +3389,18 @@
         }
       ],
       "branches": {
+        "name_blank": [
+          {
+            "speaker": "shisha_9000",
+            "face": "normal",
+            "text": "ほかに、三百十二名の記録から。氏名の欄は、先日できました。まだ、空白です"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "（……なるがいる。東京の、あの店の人も。名前を知らない人が、もっと大勢）"
+          }
+        ],
         "cough_echo": [
           {
             "speaker": "",
@@ -3247,6 +3630,12 @@
           "text": "君の二台目も、9000に覚えさせます"
         },
         {
+          "type": "condition",
+          "condition_type": "story_seen",
+          "dialogue": "ch5_doctor_backlash",
+          "next_true": "ask_first"
+        },
+        {
           "speaker": "hajime",
           "face": "sad",
           "text": "……はい。店へ帰って、一服します"
@@ -3262,7 +3651,16 @@
           "text": "今日の二台の手順も、ノートへ書いた。捨てずに、ケースへしまう。"
         }
       ],
-      "comment": "敗北・引き分け後の席。勝利フラグを立てず、after_matchと後日談へ続く。後日の再挑戦は任意。"
+      "comment": "敗北・引き分け後の席。勝利フラグを立てず、after_matchと後日談へ続く。後日の再挑戦は任意。",
+      "branches": {
+        "ask_first": [
+          {
+            "speaker": "dr_charcoal",
+            "face": "normal",
+            "text": "……失礼。覚えさせて、いいですか"
+          }
+        ]
+      }
     },
     {
       "dialogue_id": "ch5_doctor_after_match",
@@ -3569,6 +3967,12 @@
           "next_true": "met_one"
         },
         {
+          "type": "condition",
+          "condition_type": "story_seen",
+          "dialogue": "ch5_doctor_backlash",
+          "next_true": "name_column"
+        },
+        {
           "speaker": "dr_charcoal",
           "face": "normal",
           "text": "……逢縁くん。君の名前は、逢う縁と書くんですね"
@@ -3777,6 +4181,33 @@
         }
       ],
       "branches": {
+        "name_column": [
+          {
+            "speaker": "dr_charcoal",
+            "face": "normal",
+            "text": "名前の欄は、まだ一つも埋まっていません。三百十二人ぶん"
+          },
+          {
+            "speaker": "dr_charcoal",
+            "face": "normal",
+            "text": "一人ずつ、会いに行きます。使わせてください、と言いに"
+          },
+          {
+            "speaker": "hajime",
+            "face": "normal",
+            "text": "俺も行きます。東京の店の人に、まだ名前も聞いてないんで"
+          },
+          {
+            "speaker": "hajime",
+            "face": "smile",
+            "text": "一人目は、なるにしましょう。たぶん、いちばん怒るんで"
+          },
+          {
+            "speaker": "dr_charcoal",
+            "face": "normal",
+            "text": "……一人目から、ですか"
+          }
+        ],
         "thermo": [
           {
             "speaker": "dr_charcoal",
@@ -5219,6 +5650,12 @@
           "bg": "res://assets/backgrounds/bg_smoke_lab_duel_day.png"
         },
         {
+          "type": "condition",
+          "condition_type": "story_seen",
+          "dialogue": "ch5_doctor_backlash",
+          "next_true": "backlash_cards"
+        },
+        {
           "speaker": "",
           "face": "",
           "text": "部屋の奥に、それはあった。"
@@ -5398,6 +5835,13 @@
       ],
       "comment": "出典: CH5-PRIORITY3-TEXT.md §6。接続済み（ch5-progress.js CH5_MATCH_SCENES.arrival）。日程決定後の「会場へ行く」で、確認「この先、勝負の終わりまで自由行動に戻れません。会場へ向かいますか」を出す（Q15の現行実装は ch5.js renderScheduled）。「向かう」で _ch5_match_started を立て、本場面→ch5_copy_first_cup へ進む。「まだ行かない」は日程を維持してカードに留まり、期限前の取り消しは別操作。日取りが未定のまま90日目の朝を迎えた場合だけ、ch5_deadline の読了で直接入場する。会場SMOKE LAB（Q13）と公募の試喫客は本文に記載済み。Q18の博士は同一人物。9000の照合と博士の「誤差」は、記録と今日の違い・票の割れへの前振り（DXM01）。スミ・つむぎ・千翠は見学席から見守る。冒頭はtonari。SMOKE LAB到着で背景を切り替え、9000と初めて向き合うところでスチルを出す。検品札と職人の話は doctor_after_match、上着の匂いは return_to_tonari で扱う。",
       "branches": {
+        "backlash_cards": [
+          {
+            "speaker": "",
+            "face": "",
+            "text": "扉の横に、届いた葉書が何枚も留めてあった。『職人の手を返せ』。一枚も、剥がしていない。"
+          }
+        ],
         "legacy_sendoff": [
           {
             "type": "condition",

@@ -7419,6 +7419,76 @@
       ]
     },
     {
+      "id": "lime_ch5_naru_backlash",
+      "sender": "naru",
+      "chapter": 5,
+      "trigger_condition": "flag",
+      "trigger_flag": "_ch5_backlash_read",
+      "region": "home",
+      "type": "chat",
+      "messages": [
+        {
+          "sender": "naru",
+          "text": "見たぞ。9000に、俺の炭の置き方も入ってるんだってな"
+        },
+        {
+          "sender": "naru",
+          "text": "聞いてねえぞ、俺は"
+        },
+        {
+          "sender": "naru",
+          "text": "……まあ、お前にも、聞かれた覚えはねえけど"
+        }
+      ],
+      "replies": [
+        {
+          "text": "ごめん、勝手に覚えた",
+          "response": "今さらかよ。あれ、もう古いぞ。見に来い",
+          "affinity": 2
+        },
+        {
+          "text": "ノートに名前はある",
+          "response": "……字、きれいに書いとけよ",
+          "affinity": 1
+        }
+      ]
+    },
+    {
+      "id": "lime_ch5_wang_backlash",
+      "sender": "master_hookah",
+      "chapter": 5,
+      "trigger_condition": "flag",
+      "trigger_flag": "_ch5_backlash_read",
+      "region": "home",
+      "type": "chat",
+      "messages": [
+        {
+          "sender": "master_hookah",
+          "text": "店の者が、日本の記事を見せてくれた。博士の装置が、叱られているそうだね"
+        },
+        {
+          "sender": "master_hookah",
+          "text": "私の一台にも、断らずに借りた手が入っている。名は、皆言える"
+        },
+        {
+          "sender": "master_hookah",
+          "text": "うちの店員は、君の手を借りたままだ。まだ君に断っていないそうだよ"
+        }
+      ],
+      "replies": [
+        {
+          "text": "俺の手なら、いつでも",
+          "response": "そう伝えよう。喜んで、炭を落としそうだ",
+          "affinity": 1
+        },
+        {
+          "text": "俺も、断りに行きます",
+          "response": "そうしなさい。茶菓子を忘れずに",
+          "affinity": 2
+        }
+      ]
+    },
+    {
       "id": "lime_tsumugi_first",
       "sender": "tsumugi",
       "chapter": 1,
