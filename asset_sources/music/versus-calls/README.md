@@ -23,7 +23,7 @@
 | dr_charcoal | Dr. Charcoal | dˌɒktə ʧˈɑːkˌOl! |
 | shisha_9000 | Nine Thousand | nˌIn θˈWzənd! |
 | versus | Versus | vˈɜːsəs! |
-| entry-1〜4 | Entry number one〜four | ˈɛntɹi nˌʌmbə の後に wˈʌn! / tˈuː! / θɹˈiː! / fˈɔː! |
+| entry-1〜4 | One / Two / Three / Four | wˈʌn! / tˈuː! / θɹˈiː! / fˈɔː! |
 | cup-1 | SMOKE CROWN CUP | smˌOk kɹˈWn kˈʌp! |
 | cup-2 | HAZE: OPEN CLOUD | hˈAz, ˌOpən klˈWd! |
 | cup-3 | HAZE: NATIONAL TOKYO | hˈAz, nˌæʃənəl tˈOkiO! |

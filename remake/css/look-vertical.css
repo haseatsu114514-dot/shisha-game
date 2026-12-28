@@ -3729,6 +3729,15 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
   left: 0; top: 4%; bottom: auto; width: 100%; height: 65%; object-position: center bottom;
   clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
 }
+/* 下端を従来の69%に固定。原画の表示幅だけで寄せ、横移動のtransformと演出のscaleは空けておく。 */
+:root[data-vt-interlude] .ent-card[data-art="graphic"] .ent-portrait {
+  left: calc(50% - 50% * var(--entry-frame, 1)); top: auto; bottom: 31%;
+  width: calc(100% * var(--entry-frame, 1)); height: auto; max-height: 65%;
+  aspect-ratio: var(--entry-frame, 1); object-fit: cover; object-position: center top;
+  clip-path: none;
+  -webkit-mask-image: linear-gradient(#000 88%, transparent);
+  mask-image: linear-gradient(#000 88%, transparent);
+}
 :root[data-vt-interlude] .ent-card[data-art="classic"] .ent-portrait {
   top: 9%; height: 60%; object-fit: cover; object-position: center 16%;
 }

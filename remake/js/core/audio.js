@@ -1938,7 +1938,7 @@ function versusReady(load, ms) {
   ]).finally(() => clearTimeout(timeout));
 }
 
-// 2.8秒の名乗りに「Entry number ...」と名前を収める。読込待ちでカードを止めず、
+// 2.8秒の名乗りで英語の数字（One〜Four）に続けて名前を呼ぶ。読込待ちでカードを止めず、
 // 間に合わなかった音は後追いしない。早送りでは予約と再生中の声を両方止める。
 export function createEntryCalls(ids) {
   if (!seEnabled() || rotateHeld) return null;

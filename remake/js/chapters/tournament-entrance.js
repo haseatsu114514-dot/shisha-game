@@ -47,6 +47,9 @@ const MINT_NOTES = Object.freeze({
 
 const NAME = { master_hookah: "王 煙楼" };
 
+// 正方形の入場絵だけに使う。頭頂〜顎が原画幅の23%なので、あげはの35.5%に揃える。
+const ENTRY_FRAMING = { kuraudo: { zoom: 1.54 } };
+
 // 第1章の自分の番では、前夜の過ごし方を思い返す。未選択なら通常のカードを使う。
 export const CH1_EVE_NOTES = Object.freeze({
   practice: "昨日は最後まで通せた。今日もあの手順でいこう",
@@ -131,6 +134,8 @@ export async function playEntrance(chapterOrCards, { auto = Boolean(window.__rem
         ]),
       ]);
       if (art?.color) card.style.setProperty("--entry-ink", art.color);
+      const framing = graphic && ENTRY_FRAMING[c.face || c.id];
+      if (framing) card.style.setProperty("--entry-frame", framing.zoom);
       host.querySelector(".ent-card")?.remove();
       host.append(card);
       await sleep(30);

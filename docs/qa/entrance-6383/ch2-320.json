@@ -1,0 +1,148 @@
+{
+  "chromium": "156.0.8078.79",
+  "viewport": [
+    320,
+    568
+  ],
+  "dpr": 1,
+  "chapter": 2,
+  "auto": false,
+  "calls": [
+    {
+      "name": "entry-1",
+      "screen": "エントリーナンバー01",
+      "printed": "img/ui/tournament-show/entry-number-01.webp",
+      "player": "あげは",
+      "audioStartMs": 2792.1995464852607,
+      "wallStartMs": 10306.100000000035,
+      "cardElapsedMs": 220,
+      "bufferMs": 915.9863945578231,
+      "rate": 1,
+      "seBus": true,
+      "contextState": "running",
+      "endedMs": 3712.2902494331065
+    },
+    {
+      "name": "ageha",
+      "screen": "エントリーナンバー01",
+      "printed": "img/ui/tournament-show/entry-number-01.webp",
+      "player": "あげは",
+      "audioStartMs": 3840,
+      "wallStartMs": 11715,
+      "cardElapsedMs": 1628.899999999965,
+      "bufferMs": 1332.9931972789116,
+      "rate": 1,
+      "seBus": true,
+      "contextState": "running",
+      "endedMs": 4742.675736961452
+    },
+    {
+      "name": "entry-2",
+      "screen": "エントリーナンバー02",
+      "printed": "img/ui/tournament-show/entry-number-02.webp",
+      "player": "神崎竜二",
+      "audioStartMs": 4931.337868480726,
+      "wallStartMs": 13116.600000000035,
+      "cardElapsedMs": 150.30000000004657,
+      "bufferMs": 871.9954648526077,
+      "rate": 1,
+      "seBus": true,
+      "contextState": "running",
+      "endedMs": 5871.746031746032
+    },
+    {
+      "name": "kumicho",
+      "screen": "エントリーナンバー02",
+      "printed": "img/ui/tournament-show/entry-number-02.webp",
+      "player": "神崎竜二",
+      "audioStartMs": 5961.72335600907,
+      "wallStartMs": 14407.100000000035,
+      "cardElapsedMs": 1440.8000000000466,
+      "bufferMs": 1345.9863945578231,
+      "rate": 1,
+      "seBus": true,
+      "contextState": "running",
+      "endedMs": 7230.113378684808
+    },
+    {
+      "name": "entry-3",
+      "screen": "エントリーナンバー03",
+      "printed": "img/ui/tournament-show/entry-number-03.webp",
+      "player": "†黒羅雨℃†",
+      "audioStartMs": 7372.335600907029,
+      "wallStartMs": 16025.5,
+      "cardElapsedMs": 150.39999999996508,
+      "bufferMs": 983.9909297052154,
+      "rate": 1,
+      "seBus": true,
+      "contextState": "running",
+      "endedMs": 8362.086167800455
+    },
+    {
+      "name": "kuraudo",
+      "screen": "エントリーナンバー03",
+      "printed": "img/ui/tournament-show/entry-number-03.webp",
+      "player": "†黒羅雨℃†",
+      "audioStartMs": 8382.403628117914,
+      "wallStartMs": 17316,
+      "cardElapsedMs": 1440.899999999965,
+      "bufferMs": 1259.9773242630386,
+      "rate": 1,
+      "seBus": true,
+      "contextState": "running",
+      "endedMs": 9671.111111111111
+    },
+    {
+      "name": "entry-4",
+      "screen": "エントリーナンバー04",
+      "printed": "img/ui/tournament-show/entry-number-04.webp",
+      "player": "はじめ",
+      "audioStartMs": 9801.72335600907,
+      "wallStartMs": 19158.900000000023,
+      "cardElapsedMs": 149.90000000002328,
+      "bufferMs": 860.9977324263039,
+      "rate": 1,
+      "seBus": true,
+      "contextState": "running",
+      "endedMs": 10672.4716553288
+    },
+    {
+      "name": "hajime",
+      "screen": "エントリーナンバー04",
+      "printed": "img/ui/tournament-show/entry-number-04.webp",
+      "player": "はじめ",
+      "audioStartMs": 10980.136054421768,
+      "wallStartMs": 20451,
+      "cardElapsedMs": 1442,
+      "bufferMs": 1398.9795918367347,
+      "rate": 1,
+      "seBus": true,
+      "contextState": "running",
+      "endedMs": 12051.156462585033
+    }
+  ],
+  "gaps": [
+    {
+      "entry": "entry-1",
+      "msAfterBuffer": 131.814,
+      "msAfterEnded": 127.71
+    },
+    {
+      "entry": "entry-2",
+      "msAfterBuffer": 158.39,
+      "msAfterEnded": 89.977
+    },
+    {
+      "entry": "entry-3",
+      "msAfterBuffer": 26.077,
+      "msAfterEnded": 20.317
+    },
+    {
+      "entry": "entry-4",
+      "msAfterBuffer": 317.415,
+      "msAfterEnded": 307.664
+    }
+  ],
+  "errors": [],
+  "failed": []
+}
