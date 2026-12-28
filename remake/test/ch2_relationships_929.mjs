@@ -142,7 +142,7 @@ assert(when(9, "ch2_samechan_tasting_seats", {}) && !when(9, "ch2_samechan_tasti
 const scout = main.ch2_samechan_tasting_seats.lines;
 const royalIntroduction = scout.findIndex(l => l.speaker === "samechan" && l.face === "ventriloquism" && /コロンブレ.*七つの海/.test(l.text));
 const royalQuestion = scout.findIndex(l => l.speaker === "sensu" && /コロンブレ陛下.*ご関係/.test(l.text));
-const invitation = scout.findIndex(l => l.speaker === "sensu" && /SHISHARKのご店主.*県大会で ぜひ審査員/.test(l.text));
+const invitation = scout.findIndex(l => l.speaker === "sensu" && /SHISHARKのご店主.*県大会でぜひ審査員/.test(l.text));
 assert(royalIntroduction >= 0 && royalIntroduction < royalQuestion && royalQuestion < invitation,
   "千翠がコロンブレ陛下の話を聞いてから、店主に審査員を頼む");
 assert(scout.slice(invitation + 1).some(l => l.speaker === "samechan" && /引き受けるぞ/.test(l.text)),
