@@ -283,7 +283,7 @@ const HOME_HELP = [
   "Safari の共有ボタン →「ホーム画面に追加」",
   "Safari のまま遊ぶなら「ぁあ」メニュー →「ツールバーを非表示」（iOS 15 以降）",
   "全画面でも端末を縦向きにして遊んでください",
-  "ホーム画面版は Safari と保存場所が別です 先にここで「書き出し」し ホーム画面版で「読み込み」してください",
+  "ホーム画面版は Safari と保存場所が別です 先にタイトルの「DATA」で「書き出し」 ホーム画面版の「DATA」で「読み込み」を選んでください",
 ];
 
 // 同じハンドラを登録し、いま開いている設定のボタンだけを更新する。
@@ -603,13 +603,16 @@ const SAVE_HELP = [
 
 /**
  * タイトルの DATA「引き継ぎ&バックアップ」（#4871 オーナー決定 2026-12-06: 設定画面から撤去し、タイトルからだけ使う）。
- * 目的別に2つ: 機種変更などは引き継ぎコード、手元に控えるのはファイルの書き出し／読み込み。
+ * 端末間のコピー、ファイルへの書き出しと、利用できる場合はオンライン保存を案内する。
  * コードとファイルの操作はこの小窓に重ねる。オンライン保存だけは閉じてから開く。
  */
 export async function openSaveTransfer({ onlineAction, recoveryAction, previousAction, retryAction } = {}) {
+  const guide = onlineAction ? [...SAVE_HELP,
+    "「オンラインのセーブを確認」では Googleで保存したデータを別の端末でも同じアカウントで読み込めます",
+  ] : SAVE_HELP;
   const help = () => modal({ title: "セーブの保存と引っ越し", className: "xfer-modal",
-    body: () => el("div.xfer-help", { dataset: { test: "save-storage-guide" } }, SAVE_HELP.map(t => el("p", { text: t }))),
-    sheet: () => paragraphs(SAVE_HELP, { test: "save-storage-guide" }),
+    body: () => el("div.xfer-help", { dataset: { test: "save-storage-guide" } }, guide.map(t => el("p", { text: t }))),
+    sheet: () => paragraphs(guide, { test: "save-storage-guide" }),
     options: [{ label: "閉じる", value: true, primary: true }] });
   const entries = listExportableSaveEntries();
   const canExport = entries.length > 0;

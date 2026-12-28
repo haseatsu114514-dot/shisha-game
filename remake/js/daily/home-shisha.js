@@ -6,7 +6,7 @@ import { gainPracticeMastery, masteryLabel } from "../core/flavor-mastery.js";
 // サンプルレシピと同じ配合になっても、発見や気づきは出さない（RCE08。正解に着いたように見せない）。
 // 育つのは配合したフレーバーの熟練度だけ。ステータスは増えず、基本の消費体力は24。
 import { homeRigImage } from "../core/scene-art.js";
-import { DB } from "../core/data.js";
+import { DB, leafName } from "../core/data.js";
 import { state, save } from "../core/state.js";
 import { growthLesson, LESSON_TUNING, shishaStamina } from "../core/growth-effects.js";
 import { addStamina, staminaAfter, maxStamina } from "../core/stats.js";
@@ -51,7 +51,6 @@ export const homeRainBonus = (rainy, cs) => !!rainy && !!cs?.pullDone && !cs.fai
 // 寝る前の一服。卓上台は窓辺、ほかはラグの上へ寄る（core/scene-art.js の HOME_SHISHA_BG）
 export const HOME_BG = "res://assets/backgrounds/bg_home_shisha_night.png";
 
-const leafName = (id) => String(DB.flavorById?.[id]?.short_name || DB.flavorById?.[id]?.name || id).split(" ").pop();
 const familyOf = (id) => DB.flavorById?.[id]?.family || id;
 const dayKey = (s) => `${s.chapter || 1}:${s.day}`;
 

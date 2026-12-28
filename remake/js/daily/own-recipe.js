@@ -2,11 +2,10 @@
 // 残すのは任意。名前を書かなければ、葉の名前がそのまま入る。
 import { el } from "../core/util.js";
 import { modal, toast } from "../core/ui.js";
-import { DB } from "../core/data.js";
+import { DB, leafName } from "../core/data.js";
 import { state } from "../core/state.js";
 import { addOwnRecipe, cleanOwnName, OWN_NAME_MAX, ownRecipes, removeOwnRecipe, renameOwnRecipe } from "../core/own-recipes.js";
 
-const leafName = id => String(DB.flavorById[id]?.short_name || DB.flavorById[id]?.name || id).split(" ").pop();
 /** 「オレンジ 8g・ミント 4g」。多く入れた葉から。 */
 export const ownMixText = mix => Object.entries(mix).sort((a, b) => b[1] - a[1]).map(([id, g]) => `${leafName(id)} ${g}g`).join("・");
 

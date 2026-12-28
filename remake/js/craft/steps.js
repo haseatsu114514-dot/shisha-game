@@ -4,7 +4,7 @@ import { drawLabel, drawResistance, lightDrawLesson } from "./draw-feel.js";
 import { masteryLabel, mixMasteryProfile } from "../core/flavor-mastery.js";
 // 選ぶ工程: 機材・配合・詰め・炭の配置・蒸らし時間。
 import { el, sleep, clamp } from "../core/util.js";
-import { DB } from "../core/data.js";
+import { DB, leafName } from "../core/data.js";
 import { toast, modal } from "../core/ui.js";
 import { STARTER_EQUIPMENT, state } from "../core/state.js";
 import { step, earnRecipeDiscovery } from "../core/stats.js";
@@ -251,7 +251,6 @@ function goldenRecipeFor(ids) {
   return (DB.recipes || []).find(r => r.golden && r.flavors.length === families.size && r.flavors.every(id => families.has(id))) || null;
 }
 
-const leafName = (id) => String(DB.flavorById?.[id]?.short_name || DB.flavorById?.[id]?.name || id).split(" ").pop();
 /** 「レモン7：ミント3」 */
 export const goldenLabel = (recipe) => Object.entries(recipe?.golden || {}).map(([id, w]) => `${leafName(id)}${w}`).join("：");
 
