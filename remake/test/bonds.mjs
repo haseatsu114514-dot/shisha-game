@@ -559,9 +559,9 @@ try {
   assert(minto.fixedNight.temporary_closed); assert(minto.fixedNight.messages.some((m) => m.text.includes("臨時")));
   assert.equal(minto.nextDay, false);
   assert(minto.retry && minto.retry.origin === "lime_minto_bond_finale" && minto.retry.id.endsWith("_d10")); assert(minto.retry.first.includes("この前は都合が合わなかった"));
-  assert.equal(minto.retry.messages.length, 2); assert.match(minto.retry.messages[0], /仕事を終えたあと、少し会えない？/);
+  assert.equal(minto.retry.messages.length, 2); assert.match(minto.retry.messages[0], /仕事を終えたあと 少し会えない？/);
   assert.equal(minto.temporaryRetry.time_slot, "noon"); assert(minto.temporaryRetry.temporary_closed);
-  assert.equal(minto.temporaryRetry.messages.length, 2); assert.match(minto.temporaryRetry.messages[0], /臨時のお休みだから、午後、少し会えない？/);
+  assert.equal(minto.temporaryRetry.messages.length, 2); assert.match(minto.temporaryRetry.messages[0], /臨時のお休みだから 午後 少し会えない？/);
   assert.equal(minto.temporaryRetry.messages[1].text, minto.retry.messages[1].text);
   assert.deepEqual(minto.gift, pair("minto"));
   assert.deepEqual(minto.scene, ["栞"]); assert.equal(minto.afterSeen, false); assert.equal(minto.noName, false);

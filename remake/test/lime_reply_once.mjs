@@ -491,7 +491,7 @@ test('scheduled invitation renders text only and keeps media attributes', async 
   const m = { sender: 'adam', private_schedule: 'holiday_or_temporary', closed_on: 5,
     messages: [{ text: '{privateContext}' }, media, '{privateWhen}'] };
   const result = f.api.scheduledInvitation(m);
-  assert.equal(result.messages[0].text, '今日はお店がお休みだから、午後');
+  assert.equal(result.messages[0].text, '今日はお店がお休みだから 午後');
   assert.deepEqual(JSON.parse(JSON.stringify(result.messages[1])), media);
   assert.notEqual(result.messages[1], media);
   assert.equal(result.messages[2], '午後');

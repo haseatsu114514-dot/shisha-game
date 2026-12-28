@@ -62,7 +62,7 @@
     "intro_cutin": {
       "title": "はじめの師匠",
       "display_name": "炭吉《すみよし》 丈一郎《じょういちろう》",
-      "line": "客が満足したなら／それでいい",
+      "line": "客が満足したなら ／それでいい",
       "face": "normal",
       "color": "#e0843e",
       "motion": "soft"
@@ -137,7 +137,7 @@
     "intro_cutin": {
       "title": "ダブルアップルの伝道師",
       "display_name": "アダム",
-      "line": "煙は二種類／ダブルアップルと それ以外だ",
+      "line": "煙は二種類 ／ダブルアップルと それ以外だ",
       "face": "smile",
       "color": "#c9463a",
       "motion": "sharp"
@@ -300,7 +300,7 @@
     "intro_cutin": {
       "title": "柑橘の研究家",
       "display_name": "スティーブ・A・アッシュ",
-      "line": "熱を急ぐと／後のライムが消える",
+      "line": "熱を急ぐと ／後のライムが消える",
       "face": "normal",
       "color": "#f07a3a",
       "motion": "sharp"
@@ -438,7 +438,7 @@
     "intro_cutin": {
       "title": "マスターフーカー",
       "display_name": "王煙楼《ワン・イェンロウ》",
-      "line": "観客が息を止めると／煙がよく見える",
+      "line": "観客が息を止めると ／煙がよく見える",
       "face": "smile",
       "color": "#3fbf7f",
       "motion": "still"
@@ -488,7 +488,7 @@
     "intro_cutin": {
       "title": "tonariの常連芸大生",
       "display_name": "棘《いばら》 つむぎ",
-      "line": "……消える前に／煙を線にしたくて",
+      "line": "……消える前に ／煙を線にしたくて",
       "face": "normal",
       "color": "#b8486a",
       "motion": "soft"
@@ -620,7 +620,7 @@
     "intro_cutin": {
       "title": "tonariの寡黙な常連",
       "display_name": "鉄仮面《てっかめん》さん",
-      "line": "……仕事帰りに／いつもの一台",
+      "line": "……仕事帰りに ／いつもの一台",
       "face": "normal",
       "color": "#a49b8e",
       "motion": "soft"
@@ -658,7 +658,7 @@
     "intro_cutin": {
       "title": "水煙の龍",
       "display_name": "神崎《かんざき》 竜二《りゅうじ》",
-      "line": "火の前じゃ／礼儀が先ですわ",
+      "line": "火の前じゃ ／礼儀が先ですわ",
       "face": "normal",
       "color": "#b6a4cf",
       "motion": "still"
@@ -700,7 +700,7 @@
     "intro_cutin": {
       "title": "シーシャ機材発明家",
       "display_name": "チャコール博士《はかせ》",
-      "line": "それ作ったの／俺だもん",
+      "line": "それ作ったの ／俺だもん",
       "face": "smile",
       "color": "#38f0ff",
       "fallback_color": "#c5a467",
@@ -870,7 +870,7 @@
     "intro_cutin": {
       "title": "祭りの店主",
       "display_name": "ダ・シルヴァ・太陽《たいよう》",
-      "line": "楽しくなけりゃ／意味がねぇ！",
+      "line": "楽しくなけりゃ ／意味がねぇ！",
       "face": "normal",
       "color": "#2fd27a",
       "motion": "bounce"
@@ -1157,7 +1157,7 @@
     "intro_cutin": {
       "title": "儚げな元スタッフ",
       "display_name": "泡沫《うたかた》 ひより",
-      "line": "煙みたいに／もう遠い昔だけどね……",
+      "line": "煙みたいに ／もう遠い昔だけどね……",
       "face": "normal",
       "color": "#cc8fa7",
       "motion": "soft"
@@ -1182,7 +1182,7 @@
     "intro_cutin": {
       "title": "斧投げBarの店主",
       "display_name": "斧崎《おのざき》 マキ",
-      "line": "斧が刺さると／あたしまで嬉しいんだ",
+      "line": "斧が刺さると ／あたしまで嬉しいんだ",
       "face": "normal",
       "color": "#bd6547",
       "motion": "sharp"
@@ -1207,7 +1207,7 @@
     "intro_cutin": {
       "title": "笑顔のボドゲカフェ店長",
       "display_name": "六角《ろっかく》 サイ",
-      "line": "遊び方なら／何度でもお教えします",
+      "line": "遊び方なら ／何度でもお教えします",
       "face": "normal",
       "color": "#589579",
       "motion": "soft"
@@ -1232,7 +1232,7 @@
     "intro_cutin": {
       "title": "クラブSEAMのオーナーDJ",
       "display_name": "針間《はりま》 ヨル",
-      "line": "曲のつなぎ目は／フロアを見て決めるよ",
+      "line": "曲のつなぎ目は ／フロアを見て決めるよ",
       "face": "normal",
       "color": "#8f6cf0",
       "motion": "soft"
@@ -1258,7 +1258,7 @@
     "intro_cutin": {
       "title": "客を選ぶ陶芸家",
       "display_name": "瀬戸《せと》 メグル",
-      "line": "きれいな器はね／嘘をつくんだよ",
+      "line": "きれいな器はね ／嘘をつくんだよ",
       "face": "normal",
       "color": "#cf6a3a",
       "motion": "soft"
@@ -1346,7 +1346,7 @@
     "intro_cutin": {
       "title": "シーシャカフェと砂漠ガイド",
       "display_name": "ヌール・ザイン・ムハンマド",
-      "line": "砂の上なら／負けないよ？",
+      "line": "砂の上なら ／負けないよ？",
       "face": "normal",
       "color": "#e39a48",
       "motion": "soft"

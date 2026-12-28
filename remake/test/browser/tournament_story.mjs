@@ -156,7 +156,8 @@ await suite('tournament-story',async check=>{
         await retryRequest;
         assert.deepEqual(await snapshot(), [origin, ...before], '再取得が完了する前に大会を始めない');
       } finally { resume(); }
-      await page.waitForFunction(() => document.body.innerText.includes('大会当日'));
+      // 応援メッセージの見出しも「大会当日」。入場の地の文が出るまで待つ。
+      await page.waitForFunction(() => document.querySelector('[data-test="vt-text"]')?.innerText === '大会当日');
       assert.deepEqual(await snapshot(), [origin, 'tournament', 1, 93, 30]);
       assert.equal(requests, 2, '初回と選択した再試行の2回だけ');
       assert.equal(await retry.count(), 0);

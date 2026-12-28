@@ -203,9 +203,9 @@ await suite("regular-service-response", async check => {
         if (version === "current") response(later.lines, answer);
         counts[version] = { first: first.clicks, choices: first.choices, later: later.clicks };
       }
-      // The new mouthpiece explanation adds one line to the current first visit,
-      // and #2534 EMO04 removes one monologue that re-explained the loosened shoulders (net 0).
-      assert.equal(counts.current.first, counts.baseline.first + (answer === null ? 0 : 1 - 1));
+      // 吸い口の説明を1行足し、肩の力が抜けた説明を1行引いた（#2534）。
+      // 「いつもの時間」で始まる地の文は2ページから1ページになり、初回の送りが1回減る（#6371）。
+      assert.equal(counts.current.first, counts.baseline.first - (answer === null ? 0 : 1));
       assert.equal(counts.current.choices, answer === null ? 0 : 1);
       // #2606: the later scene gains Tsumugi's five-line foreshadowing after the salaryman leaves.
       // #2534 EMO04: plus one line noting he changed his own order for the first time.
