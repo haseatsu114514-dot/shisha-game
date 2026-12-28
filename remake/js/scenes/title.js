@@ -406,7 +406,8 @@ export function showTitle(preparedArt = null) {
       if (choice !== "cleared") { refresh(); return; }
     }
     const chapter = await loadFirstChapter();
-    if (!chapter || !current()) return;
+    // 読み込み中に設定や DATA を開いた場合は、その操作を優先する。
+    if (!chapter || !current() || layers.modal.classList.contains("show")) return;
     const result = await openNextCycleOptions(meta);
     if (!current() || result.reason === "busy") return;
     if (!result.started) { refresh(); return; }

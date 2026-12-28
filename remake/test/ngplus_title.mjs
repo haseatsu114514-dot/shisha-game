@@ -108,7 +108,7 @@ function makeFixture(opts = {}) {
     "../core/gallery-progress.js": { readGalleryProgress: () => ({ clearedChapters: [] }) },
     "../core/gallery-catalog.js": { galleryEntries: () => [], galleryStats: () => ({ unlocked: 0, rate: 0 }) },
     "../core/ui.js": {
-      layers: { hud: { classList: { remove() {} } } },
+      layers: { hud: el("div"), modal: el("div") },
       showScreen: (name, root) => { screens.push({ name, root }); document.body.dataset.screen = name; },
       setBg() {},
       withFirstChapterLoading: task => task, smokeWipe: (fn) => { calls.smokeWipe++; fn(); }, titleStartFade: fn => { calls.titleStartFade++; fn(); }, toast: () => {},
@@ -403,6 +403,17 @@ for (const meta of [null, META({ carryPackage: null }), META()]) {
 }
 
 // ---------------------------------------------------------------- D. タイトルからの通し
+{
+  const fx = makeFixture({ meta: META(), autoSave: null });
+  const title = await loadTitle(fx);
+  title.showTitle();
+  findByTest(fx.screens.at(-1).root, "title-continue").onclick();
+  fx.modules["../core/ui.js"].layers.modal.classes.push("show");
+  await flush();
+  assert.equal(fx.modalCalls.length, 0, "本編の読み込み中に開いた別の小窓を周回開始で置き換えない");
+  assert.equal(fx.calls.startNextCycle.length, 0);
+}
+
 {
   // ボタンを押して開始すると、newGame()/wipeSave() を経ずに opening へ進む
   const meta = META();
