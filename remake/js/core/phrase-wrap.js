@@ -3,7 +3,7 @@
 // 対応しているブラウザでも、欄より長い片仮名の名前は途中で折れる（「マウンテンミス／ト」）。
 // 表示してみて変な所で折れた文字だけ、折ってよい所に <wbr> を入れた <ph-w> へ置き換え、ほかでは折らせない。
 // textContent・innerText は変わらない。1語が欄より長い時は、語の中の切れ目で折り、それでも入らなければ字を少し縮める。
-import { phraseChunks } from "../vn/text.js";
+import { inShortGroup, phraseChunks } from "../vn/text.js";
 
 const MIN_FONT = 12; // 読ませる文字の下限（text-style スキル）
 const LONG_CODE = /[0-9A-Za-z]{24}/; // 引き継ぎコードなどの文字列。どこで折れてもよい
@@ -55,8 +55,9 @@ const splitter = (katakana) => cached((chunk) => {
 export const wordParts = splitter(katakanaParts);
 const words = splitter((run) => [run]);
 const AMOUNT = /^(.*\S)(\s+(?:¥[0-9０-９,.]+|[0-9０-９,.]+円)\s*[・／]?\s*)$/s;
-/** 1段だけ細かく分ける。金額の前、語の境の順で、片仮名の語の中は最後（「育てた／マウンテンミスト専用ハガル」）。 */
-const finer = (piece) => AMOUNT.exec(piece)?.slice(1) || (words(piece).length > 1 ? words(piece) : wordParts(piece));
+/** 1段だけ細かく分ける。金額の前、かっこの中の文節、語の境の順で、片仮名の語の中は最後（「育てた／マウンテンミスト専用ハガル」）。 */
+const finer = (piece) => AMOUNT.exec(piece)?.slice(1)
+  || [phraseChunks(piece).length > 1 ? [piece] : phraseChunks(piece, true), words(piece)].find((parts) => parts.length > 1) || wordParts(piece);
 const dictionary = typeof Intl?.Segmenter === "function" ? new Intl.Segmenter("ja", { granularity: "word" }) : null;
 // 文節の途中で折る時に、次の行の頭へ送ってよい語（「道のり／でした」「待つことも／できる」）
 const HEADS = /^(?:です|でし|だっ|だろ|でき|なら|なっ|なる|いい|いる|くだ|くれ|もら|よう|こと|もの|ほし|みた|みる|みせ|ある|あり|あっ|する|して|しま|され|させ|つい|ため|とき|ところ|うち|どこ|かも)/;
@@ -80,7 +81,7 @@ export const phrasePieces = cached((text) => (text.match(/[^\n]*\n|[^\n]+$/g) ||
     const before = pieces.at(-1) || "";
     const [, tied = "", word = ""] = before && FIGURE_HEAD.exec(chunk)
       || (/^\s/.test(chunk) || /[」』）】〉》0-9A-Za-z%％]$/.test(before)) && PARTICLE.exec(chunk)
-      || before && /^(　+)(.*)$/s.exec(chunk) || [, , chunk]; // 全角の空白は行の頭でも幅が残るので、前の行へ付ける
+      || [, , chunk];
     if (tied) pieces.push(pieces.pop() + tied);
     if (word) pieces.push(word);
   }
@@ -120,12 +121,12 @@ function foldsOf(node, count) {
   return folds;
 }
 /**
- * 空白や句読点の後ろで折れているか。1字の後の「・」（「ダ・シルヴァ」）、数字だけや助詞からの行（「ミント／5」「（赤）／は6点」）、
+ * 空白や句読点の後ろで折れているか。短いかっこの中、1字の後の「・」（「ダ・シルヴァ」）、数字だけや助詞からの行（「ミント／5」「（赤）／は6点」）、
  * 閉じかっこや句読点からの行（「でした？／』。」）は数えない。
  */
 function soft(text, at) {
   const before = text.slice(0, at), after = text.slice(at);
-  if (FIGURE_NEXT.test(/\s$/.test(before) ? " " + after : after) || LINE_END.test(after) || /[」』）】〉》]$/.test(before) && PARTICLE.test(after)) return false;
+  if (inShortGroup(text, at) || FIGURE_NEXT.test(/\s$/.test(before) ? " " + after : after) || LINE_END.test(after) || /[」』）】〉》]$/.test(before) && PARTICLE.test(after)) return false;
   return /^\s/.test(after) || /(?:[\s、。，．／：…！？!?」』）】〉》]|[^\s・（「『]{2}・)$/.test(before);
 }
 /** その折り方を直すか。折ってよい所のほかで折れている時と、最後の行に1字だけ残る時。 */

@@ -339,20 +339,30 @@ export function autoWrap(raw, limit = WRAP_LIMIT, layout = {}) {
   return String(raw).split("\n").map(segment => naturalWrap(segment, limit, layout).join("\n")).join("\n");
 }
 
+// 10字までのかっこ。1行に入るなら中で折らず、丸ごと次の行へ送る（「高級パイプ／（ガラス・真鍮）」）
+const SHORT_GROUP = /[（「『〈【][^（）「」『』〈〉【】。！？!?\n]{1,8}[）」』〉】]/g;
+/** at 字目の前後が、同じ短いかっこの中か。 */
+export const inShortGroup = (text, at) => [...text.matchAll(SHORT_GROUP)].some(({ index, 0: { length } }) => index < at && at < index + length);
+
 /**
  * ブラウザに折らせる短い文（返事の札など）の、折ってよい位置で区切った断片。台詞と同じ規則で、文末・読点・文節の頭だけを区切りにする。
  * 呼び出し側は断片の間に <wbr> を置き、CSS で他の位置では折らない（word-break: keep-all）。
  * Safari は word-break: auto-phrase に対応しておらず、返事が「相手ってど／んな」のように語の途中で折れた（#4716）。
+ * 短いかっこの中は区切らない。1行に入らないかっこを分ける時は inside を true にする。
  */
-export function phraseChunks(raw) {
+export function phraseChunks(raw, inside = false) {
   const text = String(raw);
   const tokens = tokensOf(text);
   if (tokens.length < 2) return [text];
   const info = boundaryInfo(tokens, WRAP_LIMIT, {});
   const chunks = [];
   let from = 0;
-  for (let k = 1; k < tokens.length; k++) {
-    if (tokens[k].tag || boundaryPenalty(tokens, k, info) !== 0) continue;
+  let held = false; // 全角の空白は行の頭でも幅が残り、字下げに見える。空白の前の切れ目は、空白の後ろへ送る
+  for (let k = 1, at = 0; k < tokens.length; k++) {
+    at += tokens[k - 1].value.length;
+    if (tokens[k].tag || !held && boundaryPenalty(tokens, k, info) !== 0 || !inside && inShortGroup(text, at)) continue;
+    held = tokens[k].value === "　";
+    if (held) continue;
     chunks.push(tokens.slice(from, k).map((t) => t.value).join(""));
     from = k;
   }
