@@ -78,7 +78,7 @@ const call = () => home().find(spot => spot.id === "ch5_call");
 assert.deepEqual([call()?.kind, call()?.mapObjective], ["ch5_call", null], "The call is open on the first day, without pulling the cursor from tonari");
 assert.equal(def.mapOptions().regions.length, 4, "Other places remain accessible");
 assert.equal(lab()?.destinationType, "lab");
-assert.match(lab().desc, /いつでもできる \n期限の90日目まであと89日/);
+assert.match(lab().desc, /いつでもできる\n期限の90日目まであと89日/);
 assert.deepEqual([lab().mapFinale.left, lab().mapObjective?.label], [89, "本編のつづき"], "The lab card shows the deadline; the first visit is guided");
 assert.deepEqual(fresh, before, "Showing the map must not consume time or create a visit");
 fresh.slot = 1;

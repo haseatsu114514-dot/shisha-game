@@ -926,7 +926,7 @@ async function visitStall(owner) {
   const choices = stallChoices(spendableMoney(state));
   if (!choices.length) return;
   const pick = await modal({ title: "スークの屋台", className: "ch4-souq-stall",
-    body: "屋台の店主が「マルハバ」と手を上げた<br>カラクチャイは甘いミルクティー シャワルマは肉の包み ルカイマットは蜜がけの揚げ団子 "
+    body: "屋台の店主が「マルハバ」と手を上げた<br>カラクチャイは甘いミルクティー シャワルマは肉の包み ルカイマットは蜜がけの揚げ団子"
       + "<br>どれも体力が少し戻る（時間は使わない）",
     options: [...choices.map(item => ({ label: stallLabel(item), value: item.id, test: `stall-${item.id}` })),
       { label: "何も買わない", value: STALL_NONE, test: `stall-${STALL_NONE}` }] });

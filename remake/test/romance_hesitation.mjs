@@ -75,7 +75,7 @@ check("2回の意思選択後のみ交際時に全員へ謝る。再クリック
   assert.equal(p.choose("continue", s).status, "pending");
   const result = p.choose("continue", s);
   assert.equal(result.status, "accepted");
-  assert.deepEqual(result.apology.map(l => l.text), ["（ひよりさん、栞さん、あげはさん、つむぎちゃん、ましろちゃん……ごめん）"]);
+  assert.deepEqual(result.apology.map(l => l.text), ["（ひよりさん 栞さん あげはさん つむぎちゃん ましろちゃん……ごめん）"]);
   assert.equal(p.choose("continue", s).status, "closed");
   assert.equal(JSON.stringify(s), before);
   const court = createRomanceHesitation(s, { target: "noor", kind: "court", choiceId: "bond_q1_noor" });

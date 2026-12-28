@@ -172,7 +172,7 @@ assert.match(C.chapterFiveCateringSpot().desc, /自分で行くと手取り15,00
 choices = [null];
 assert.equal((await C.performCateringSpot({ id: M.CATERING_SPOT_ID })).used, false);
 assert.equal(current.money, 1000); assert.equal(current.stamina, 100);
-assert.match(modals[0].body, /15,000円.*くじ券を5枚か10枚もらえる \nつむぎに任せると手取り7,500円/);
+assert.match(modals[0].body, /15,000円.*くじ券を5枚か10枚もらえる\nつむぎに任せると手取り7,500円/);
 choices = ['go']; playing = [{ cancelled: true }];
 await C.performCateringSpot({ id: M.CATERING_SPOT_ID });
 assert.equal(current.money, 1000);

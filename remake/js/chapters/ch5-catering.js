@@ -332,7 +332,7 @@ export async function performCateringSpot(spot, { staminaGuard } = {}) {
   const day = firstFreeDay(state, offer, entry);
   const canDelegate = day !== null;
   const choice = await modal({ title: entry.title,
-    body: `自分で向かうと1行動 手取り${yen(entry.payout)} 好みに合えば くじ券を${CATERING_TICKETS.ok}枚か${CATERING_TICKETS.best}枚もらえる `
+    body: `自分で向かうと1行動 手取り${yen(entry.payout)} 好みに合えば くじ券を${CATERING_TICKETS.ok}枚か${CATERING_TICKETS.best}枚もらえる`
       + (canDelegate ? `\nつむぎに任せると手取り${yen(entry.delegatedPayout)} 明日以降の予約で 自分は別の行動を選べる` : ""),
     options: [
       { label: "自分で向かう", badge: payWord(entry), sub: "1行動・体力を使う 出来に応じてくじ券も", value: "go", test: "catering-go", primary: true },

@@ -457,7 +457,7 @@ assert.equal(firstTemplate.time_slot, "night");
 assert(!JSON.stringify(firstTemplate).includes("{private"));
 const firstTemporary = phone.morningMessages({ fixedNight: () => true }).find((m) => m.id === "lime_minto_first_holiday"); assert.equal(firstTemporary.time_slot, "noon"); assert(firstTemporary.temporary_closed);
 assert.equal(firstTemporary.messages.length, firstTemplate.messages.length);
-assert.match(firstTemporary.messages[0].text, /おはよう .*臨時.*午後 外で少し会わない？/);
+assert.match(firstTemporary.messages[0].text, /おはよう.*臨時.*午後 外で少し会わない？/);
 assert.deepEqual(clone(firstTemporary.messages[1]), firstTemplate.messages[1]);
 assert.deepEqual(clone(firstWorkday.messages), firstTemplate.messages);
 state.day = 6; const firstHoliday = phone.morningMessages().find((m) => m.sender === "minto"); assert.equal(firstHoliday.id, "lime_minto_first_holiday"); assert.equal(firstHoliday.time_slot, "noon"); assert.equal(firstHoliday.accept_event, "ch1_minto_fifth");
@@ -986,7 +986,7 @@ for (const [id, sender, chapter, flag] of [
   assert.deepEqual(byId("L24").replies.map(r => r.text), ["残してくれるんですね", "スミさんは吸わないんですか"]);
   assert.equal(lines("L18")[0], "ゆうべ 煙幕を閉めたあと 一台だけやり直した");
   assert.equal(lines("L26")[0], "ゆうべは風が強くて カフェを少し早く閉めた 席の砂を払うだけで 一日が終わった");
-  for (const id of ["L18", "L22", "L24", "L26"]) assert(!lines(id).some(text => /昨日|今日はもう閉め|今日は多めに|早く閉めた .*座ったところ/.test(text)), id);
+  for (const id of ["L18", "L22", "L24", "L26"]) assert(!lines(id).some(text => /昨日|今日はもう閉め|今日は多めに|早く閉めた.*座ったところ/.test(text)), id);
   const message = byId("L41");
   assert.equal(message.region, "home");
   assert.equal(message.chapter, 5);

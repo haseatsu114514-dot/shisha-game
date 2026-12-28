@@ -205,8 +205,8 @@ function validate(rel) {
         const text = typeof page.text === "string" ? page.text.trim() : "";
         if (need(text, where + ".text が空か文字列ではない")) {
           need(Array.from(text).length <= 60, where + ".text は60字以内");
-          const sentences = text.match(/[。！？!?]+/gu) || [];
-          need(text.endsWith("。") && sentences.length <= 2, where + ".text は「。」で終わる2文以内");
+          need(!/[。、]/.test(text), where + ".text は句読点（。、）を使わない（区切りは半角スペース）");
+          need((text.match(/[！？!?]+/gu) || []).length <= 2, where + ".text の「！」「？」は2つまで");
         }
       }
     }
@@ -227,7 +227,7 @@ function validate(rel) {
       need(faces.includes(l.face || "normal"), where + " 表情 '" + l.face + "' は " + l.speaker + " にない（" + faces.join("/") + "）");
       need(typeof l.text === "string" && !l.text.includes("\n"), where + " 改行を入れない");
       need(width(l.text.replace(/\{pc(:[a-z]+)?\}|\{pcTitle\}/g, "あああああ").replace("{gm}", "サメちゃん")) <= 48, where + " 全角48字（{pc}は5字で計算）を超える");
-      if (/。$/.test(l.text)) err(where + " 台詞の末尾に「。」を付けない");
+      if (/[。、]/.test(l.text)) err(where + " 句読点（。、）を使わない（区切りは半角スペース）");
       for (const m of l.text.matchAll(/\{([^}]*)\}/g)) {
         const t = m[1];
         need(t === "pc" || t === "pcTitle" || t === "gm" || (t.startsWith("pc:") && seatsAll.has(t.slice(3)) && t.slice(3) !== gm), where + " 不明なトークン {" + t + "}");

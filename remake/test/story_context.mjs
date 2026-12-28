@@ -106,7 +106,7 @@ for (const phase of ['daily','aftermath']) for (const umbrella of [undefined,1,2
 for (const value of [state(1), state(2, 'aftermath'), state(5)]) {
   const [lines] = paths('hiyori_tonari_followup', value);
   const call = value.chapter === 5 ? '店長さん' : '新人くん';
-  assert.deepEqual(lines.filter(row => row.text?.startsWith('お水 おかわり')).map(row => row.text), ['お水 おかわりください' + call]);
+  assert.deepEqual(lines.filter(row => row.text?.startsWith('お水 おかわり')).map(row => row.text), ['お水 おかわりください ' + call]);
 }
 // 静かな席を一緒に調整した後だけ、次の夜に二人で黙って座れる。どちらを選んでも思い出は一つ。
 for (const value of [state(2), state(2, 'aftermath'), state(5)]) {

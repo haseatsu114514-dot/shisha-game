@@ -164,7 +164,7 @@ DB.broadcast = JSON.parse(fs.readFileSync(new URL("../data/broadcast.json", impo
 for (const judge of ["uezono", "samechan", "dr_charcoal", "sensu", "emil", "da_silva"]) {
   for (const [kind, mix, expectedDetail] of [
     ["single", { lemon: 12, mint: 0 }, "課題の葉"],
-    ["mix", { cola: 1, mint: 4, lemon: 7 }, "課題の葉が58％、残りは清涼系と甘い系統"],
+    ["mix", { cola: 1, mint: 4, lemon: 7 }, "課題の葉が58％ 残りは清涼系と甘い系統"],
   ]) {
     const pool = DB.broadcast.judgeBallot[judge][kind];
     const expected = pool.map(template => template.replace(/\{base\}|\{blend\}/, expectedDetail));
@@ -179,15 +179,15 @@ for (const judge of ["uezono", "samechan", "dr_charcoal", "sensu", "emil", "da_s
 }
 
 for (const [challenge, mix, expected] of [
-  ["strawberry", { afsahr_strawberry: 8, mint: 2, rose: 2 }, "課題の葉が67％、残りは清涼系と花の香り"],
-  ["strawberry", { afsahr_strawberry: 4, strawberry: 4, mint: 2, rose: 2 }, "課題の葉が67％、残りは清涼系と花の香り"],
+  ["strawberry", { afsahr_strawberry: 8, mint: 2, rose: 2 }, "課題の葉が67％ 残りは清涼系と花の香り"],
+  ["strawberry", { afsahr_strawberry: 4, strawberry: 4, mint: 2, rose: 2 }, "課題の葉が67％ 残りは清涼系と花の香り"],
   ["strawberry", { afsahr_strawberry: 8, strawberry: 4 }, "課題と同系統の葉どうしで67対33"],
   ["mint", { mint: 8, cool_mint: 4 }, "課題と同系統の葉どうしで67対33"],
-  ["chocolate", { chocolate: 4, mint: 8 }, "課題の葉が33％、残りは清涼系"],
+  ["chocolate", { chocolate: 4, mint: 8 }, "課題の葉が33％ 残りは清涼系"],
   ["mint", { mint: 12 }, /課題の葉(?:一本|だけ)/],
   [null, { peach: 12 }, /果実系(?:一本|だけ)/],
   [null, { mango: 8, peach: 4 }, "果実系どうしで67対33"],
-  [null, { mango: 4, peach: 4, mint: 5 }, "果実系が62％、残りは清涼系"],
+  [null, { mango: 4, peach: 4, mint: 5 }, "果実系が62％ 残りは清涼系"],
 ]) {
   const line = ballotFlavorComment("emil", mix, challenge);
   if (expected instanceof RegExp) assert.match(line, expected);
@@ -218,7 +218,7 @@ const forHajime = [{ id: "hajime", points: 1 }], forNaru = [{ id: "naru", points
   for (const judge of ["dr_charcoal", "sensu"]) assert.equal(ballotLikingComment(judge, 2, served, forNaru), voices[judge].drawHeavy);
   assert.equal(ballotLikingComment("sensu", 2, { ...served, pull: { ...served.pull, inZone: false, over: true, temp: .9 } }, forNaru), null);
   for (const voice of Object.values(voices)) for (const key of ["tasteGood", "tasteBad", "drawLight", "drawHeavy"])
-    if (voice[key]) assert(voice[key].length <= 26 && !/[ ！？].|\n/u.test(voice[key]), `${key}: ${voice[key]}`);
+    if (voice[key]) assert(voice[key].length <= 26 && !/[！？].|\n| .* /u.test(voice[key]), `${key}: ${voice[key]}`);
 }
 
 // 同じ文を全銘柄に当てて、銘柄ごとの台本なしで台帳の属性を引けることを確かめる。
@@ -335,7 +335,7 @@ console.log("PASS: ballot feedback reflects the required flavor family, proporti
       assert.equal(ballotTastingComment(judge, 4, cs, true), comment);
       assert.equal(review.item === null, temperature.inZone);
       assert(comment.length <= 24 && review.text.length <= 22);
-      assert.doesNotMatch(comment, /[ ！？].|\n/u, "The ballot displays just the first sentence");
+      assert.doesNotMatch(comment, /[！？].|\n| .* /u, "The ballot displays just one short sentence");
       assert.notEqual(review.text, comment);
       if (judge === "dr_charcoal") assert.doesNotMatch(comment + review.text, /味|香り/u);
       lines.add(comment);
