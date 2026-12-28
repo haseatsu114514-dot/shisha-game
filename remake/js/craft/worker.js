@@ -142,7 +142,7 @@ export function buildWorkerScene(cs) {
     root.dataset.scene = scene ? sceneKey : waiting ? "focus" : "fallback";
     root.dataset.artFallback = String(!!sceneKey && !scene);
     holes.show(sceneKey === "holes" && !!scene);
-    const description = draw ? `はじめの作業風景：${drawCaption(draw)} ベースの水が泡立っている`
+    const description = draw ? `はじめの作業風景：${drawCaption(draw)}。ベースの水が泡立っている`
       : scene?.description || `はじめの作業風景：${WORKER_STEPS[step] || "一台を仕上げる"}`;
     stage.setAttribute("aria-label", description);
     if (waiting) {

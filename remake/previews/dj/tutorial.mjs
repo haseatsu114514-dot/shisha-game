@@ -170,25 +170,25 @@ export function createDjTutorial(stage, { player, onClose }) {
     isPortrait: () => true,
     steps: [
       { target: '#dj-rhythm', onShow: () => { removeExample = showRhythm(stage, player()); },
-        text: '４拍で１小節。次の小節の頭、０で▶を押してみて' },
+        text: '４拍で１小節 次の小節の頭 ０で▶を押してみて' },
       { get target() { return fromRight() ? '#play-b' : '#play-a'; }, onShow: clear,
         get text() {
           const start = inSet() ? `今は${fromRight() ? '右' : '左'}の曲からつなぐよ` : '左の▶で１曲目';
-          return `${start}。下で光る１・２・３・４に合わせてリズムをとろう`;
+          return `${start} 下で光る１・２・３・４に合わせてリズムをとろう`;
         } },
       { get target() { return fromRight() ? '#play-a' : '#play-b'; },
-        get text() { return `４、３、２、１、０で${nextSide()}の▶！　波形の金の旗と線が重なる瞬間が１拍目。押した瞬間に曲が始まるよ`; } },
+        get text() { return `４ ３ ２ １ ０で${nextSide()}の▶！　波形の金の旗と線が重なる瞬間が１拍目 押した瞬間に曲が始まるよ`; } },
       { target: '.xtrack',
         get text() {
           const next = inSet() ? '次の曲' : '２曲目';
-          return `光る枠を追いかけて、横のつまみをゆっくり${nextSide()}へ。${next}に切り替わるよ`;
+          return `光る枠を追いかけて 横のつまみをゆっくり${nextSide()}へ ${next}に切り替わるよ`;
         } },
-      { target: '.channels', onShow: showPitch, text: '音程を保ってBPMは自動でそろうよ。入りがズレたら「戻す」か「進める」を長押しして、金の点が中央に来たら離そう' },
-      { target: '.pads', onShow: clear, text: 'FXはタップでON、もう一度でOFF。半拍以上かけて１拍目に切ると＋１点！　かけっぱなしに気をつけてね' },
+      { target: '.channels', onShow: showPitch, text: '音程を保ってBPMは自動でそろうよ 入りがズレたら「戻す」か「進める」を長押しして 金の点が中央に来たら離そう' },
+      { target: '.pads', onShow: clear, text: 'FXはタップでON もう一度でOFF 半拍以上かけて１拍目に切ると＋１点！　かけっぱなしに気をつけてね' },
       { target: '.scratch-example', onShow: showScratch,
-        text: 'つないだら、空いた皿が金色に光るよ。前後にこすれば拍に乗って最大＋３点。見送っても減点なし！' },
+        text: 'つないだら 空いた皿が金色に光るよ 前後にこすれば拍に乗って最大＋３点 見送っても減点なし！' },
       { target: () => stage.querySelector('#pick').hidden ? stage.querySelector('.heat') : stage.querySelector('#pick'), onShow: clear,
-        text: '２曲を聴き比べて、勢いとキーを合わせると最大30点。リクエストで熱を上げる？　チャレンジで加点を狙う？' },
+        text: '２曲を聴き比べて 勢いとキーを合わせると最大30点 リクエストで熱を上げる？　チャレンジで加点を狙う？' },
     ],
     onClose: () => { clear(); onClose?.(); },
   });

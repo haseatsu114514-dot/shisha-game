@@ -54,7 +54,7 @@ export function keyMatch(a, b) {
   const na = Number(pa[1]), nb = Number(pb[1]), step = Math.min(mod(na - nb, 12), mod(nb - na, 12));
   return pa[2] === pb[2] ? step <= 1 : step === 0;
 }
-export const REQUESTS = Object.freeze({ up: 'もっと上げて！', keep: 'この感じ、続けて', down: 'ちょっとひと息' });
+export const REQUESTS = Object.freeze({ up: 'もっと上げて！', keep: 'この感じ 続けて', down: 'ちょっとひと息' });
 export function energyMatch(request, from, to) {
   const d = (TRACKS[to]?.energy ?? 3) - (TRACKS[from]?.energy ?? 3);
   return request === 'up' ? d > 0 : request === 'down' ? d < 0 : Math.abs(d) <= 1;

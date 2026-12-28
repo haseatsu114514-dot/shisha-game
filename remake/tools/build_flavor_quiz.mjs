@@ -71,7 +71,7 @@ try {
   <meta property="og:type" content="article">
   <meta property="og:url" content="${url}">
   <meta property="og:title" content="${headline}">
-  <meta property="og:description" content="${escape(quip)}。あなたは何味？ 全20問で診断。">
+  <meta property="og:description" content="${escape(quip)} あなたは何味？ 全20問で診断">
   <meta property="og:image" content="${root}img/ui/flavor-quiz/og/${slug}.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -102,7 +102,7 @@ try {
         <span>シーシャ屋「tonari」の物語へ ›</span>
       </a>
     </section>
-    <p class="notice">商品リンクは20歳以上の方が対象です。</p>
+    <p class="notice">商品リンクは20歳以上の方が対象です</p>
   </main>
 </body>
 </html>

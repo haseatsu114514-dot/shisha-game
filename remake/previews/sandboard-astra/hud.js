@@ -13,11 +13,11 @@ const releaseAt = JUMP.landingWindow + .38;
 
 function hint(g, recover, held, recovered) {
   if (recover) return held ? "いったん離して「復帰」を押して！" : "黄色い輪が消える前に「復帰」！";
-  if (g.fallT) return "大丈夫？　あわてないでね。";
+  if (g.fallT) return "大丈夫？　あわてないでね";
   if (recovered) return "立て直せたね！ その調子！";
   if (g.airKind === "big") {
     if (g.air <= JUMP.landingWindow) return "今だよ！「着地」を押して！";
-    if (g.spinHold) return g.air <= releaseAt ? "次は白線を見てね！" : "いいね！　合図で離してね。";
+    if (g.spinHold) return g.air <= releaseAt ? "次は白線を見てね！" : "いいね！　合図で離してね";
     if (g.rot || g.air <= releaseAt) return "白線が黄色に入ったら着地！";
     if (g.z >= lesson.trick && !g.spinArmed && g.steer) return "いったん離してから\n左か右を長押し！";
     return g.z < lesson.trick ? "白い線が黄色に入ったら着地だよ！" : "左か右を長押ししてみて！";
@@ -25,9 +25,9 @@ function hint(g, recover, held, recovered) {
   if (canJumpBig(g)) return "ここでジャンプ！";
   if (g.z < lesson.rock) return "行きたい方を長押ししてみて！";
   if (g.z < lesson.bump) return "右に岩！ 左によけるか跳んで！";
-  if (g.z < lesson.firstBump) return "水色の台でボタンが光るよ。\nそこでジャンプ！";
-  if (g.z < lesson.trick) return "「着地」ですぐ降りるよ。\n黄色の範囲を狙って！";
-  if (g.z < lesson.trickBump) return "台で跳んで左か右を長押し！\n回ったら離してね。";
+  if (g.z < lesson.firstBump) return "水色の台でボタンが光るよ\nそこでジャンプ！";
+  if (g.z < lesson.trick) return "「着地」ですぐ降りるよ\n黄色の範囲を狙って！";
+  if (g.z < lesson.trickBump) return "台で跳んで左か右を長押し！\n回ったら離してね";
   if (g.z < lesson.boost) return "着地や回転でゲージがたまるよ！";
   if (g.z < lesson.recover) return "25%からブースト！\n岩を砕いてみて！";
   if (g.z < 950) return "岩で転んだらすぐ「復帰」！\n25%未満でも残りがあれば復帰！";

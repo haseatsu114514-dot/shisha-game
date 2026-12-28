@@ -62,7 +62,7 @@ function tasteMarks(id) {
       el("span", name), el("strong", { "aria-label": i ? "苦手" : "得意" }, i ? "▼" : "▲"),
     ]);
   }) : "バランス型";
-  const label = tastes ? GENRES[tastes[0]].label + "が得意 " + GENRES[tastes[1]].label + "が苦手" : traits;
+  const label = tastes ? GENRES[tastes[0]].label + "が得意、" + GENRES[tastes[1]].label + "が苦手" : traits;
   return el("span.vd-traits", { role: "img", "aria-label": label }, traits);
 }
 

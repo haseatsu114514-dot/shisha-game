@@ -12,6 +12,11 @@
   --hair:#9399b02e;
 }
 * { box-sizing:border-box; -webkit-tap-highlight-color:transparent }
+/* 句読点の代わりの半角スペース（#6371）。幅は本編の css/base.css と同じ。英字だけの曲名と計器は書体のまま */
+:root { --ja-gap:.25em }
+*,::before,::after { word-spacing:var(--ja-gap) }
+svg,.set-info,.heat small,.credits,.track-name,.bpm,.deck-indicator,.drop.finish,.pick-title,#pick-current,.pick-card b,.result-mixes strong,
+.fader-strip,#title-set,#title-best,#party-name,#party-genre,#party-list p,.opening-slot b,.library-slots b { --ja-gap:0em }
 [hidden] { display:none!important }
 html,body,p,h2,ol { margin:0; padding:0 }
 html,body { overflow:hidden; overscroll-behavior:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }

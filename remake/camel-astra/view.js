@@ -139,7 +139,7 @@ export const view = `
     <button class="return-title" data-test="camel-training-back">${icon("back")}タイトルへ</button>
     <div class="summary card" hidden>${arch}
       <div class="kicker">TRAINING COMPLETE</div>
-      <h2>出走準備、完了！</h2>
+      <h2>出走準備 完了！</h2>
       <div class="skills">${icon("voice")}声掛け<i>✓</i>${icon("whip")}ムチ<i>✓</i>${icon("race")}超加速<i>✓</i></div>
       <p class="notice"></p>
       <button class="primary practice" data-test="camel-training-race">練習レースへ</button>
@@ -150,10 +150,10 @@ export const view = `
     <div class="card">${arch}
       <div class="kicker">HABIBA RACING CLUB</div>
       <h2>遊び方</h2>
-      <div class="tip"><i>${icon("voice")}</i><div><strong>輪が重なったら、声掛け</strong><br>背中の輪を見て１回タップ。加速してスタミナも回復！</div></div>
-      <div class="tip"><i>${icon("whip")}</i><div><strong>ムチは長押し</strong><br>押している間だけ加速。スタミナが20を切る前に離そう。終盤は効果アップ！</div></div>
-      <div class="tip"><i>${icon("flag")}</i><div><strong>並んだら、競り合い！</strong><br>ムチを押しながら声掛けでPERFECTなら超加速！ 競り勝つほど終盤に伸びる。</div></div>
-      <div class="tip"><i>${icon("race")}</i><div><strong>金色のムチで応戦！</strong><br>相手の加速中にムチを押すか、押し直そう。１度の競り合いで１回、長押し中は最大１秒スタミナ消費なし。</div></div>
+      <div class="tip"><i>${icon("voice")}</i><div><strong>輪が重なったら 声掛け</strong><br>背中の輪を見て１回タップ 加速してスタミナも回復！</div></div>
+      <div class="tip"><i>${icon("whip")}</i><div><strong>ムチは長押し</strong><br>押している間だけ加速 スタミナが20を切る前に離そう 終盤は効果アップ！</div></div>
+      <div class="tip"><i>${icon("flag")}</i><div><strong>並んだら 競り合い！</strong><br>ムチを押しながら声掛けでPERFECTなら超加速！ 競り勝つほど終盤に伸びる</div></div>
+      <div class="tip"><i>${icon("race")}</i><div><strong>金色のムチで応戦！</strong><br>相手の加速中にムチを押すか 押し直そう １度の競り合いで１回 長押し中は最大１秒スタミナ消費なし</div></div>
       <button class="primary close">戻る</button>
     </div>
   </section>
@@ -228,7 +228,7 @@ export const view = `
       </div>
       <div class="comment"><img alt=""><div><b>ファーリス</b><p></p></div></div>
     </div>
-    <div class="strategy">金色のムチで応戦！ 押し直しでもＯＫ。<br>長押しで最大１秒、スタミナの消費なし！</div>
+    <div class="strategy">金色のムチで応戦！ 押し直しでもＯＫ<br>長押しで最大１秒 スタミナの消費なし！</div>
   </section>
   <section class="sheet cups" data-test="camel-cups">
     <div class="card">${arch}
