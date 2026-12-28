@@ -123,7 +123,7 @@ python3 tools/check_dialogue_references.py --base origin/main --json
 現行版（`remake/`）は `data/dialogue/*.json` を直接読むので、ビルドは不要です。保存後、ゲームを再読み込みすれば反映されます。
 
 - **台詞の検査** で `python3 tools/lint_dialogue.py` と `python3 tools/check_dialogue_links.py` を実行します。保存時には `tools/check_dialogue_text_only.py` の処理で許可した本文だけの変更か照合しています。
-- **折り返しと変更分の組版** は任意の追加検査です。`node remake/test/text_wrap.mjs` と、今回の変更がある場合は `node tools/check_changed_dialogue_layout.mjs --records … --output …` を実行します。後者にはPlaywrightとChromiumが必要です。通常レイアウトの4条件を検査して結果を表示し、一時ファイルは終了時に片付けます。縦本編のボタンや演出、補間後の表示は別に確認します。
+- **折り返しと変更分の組版** は任意の追加検査です。`node remake/test/text_wrap.mjs` と、今回の変更がある場合は `node tools/check_changed_dialogue_layout.mjs --records … --output …` を実行します。後者にはPlaywrightとChromiumが必要です。縦画面の会話欄を4条件（390×844、320×568、幅を狭めた場合、本心を併記した場合）で検査して結果を表示し、一時ファイルは終了時に片付けます。縦本編のボタンや演出、補間後の表示は別に確認します。
 - 書き直すと以前の検査結果は古くなります。「Git反映」は毎回、現在の台詞と分岐の検査を通してから対象をもう一度照合します。
 
 ## リポジトリに反映する（コミット & プッシュ）

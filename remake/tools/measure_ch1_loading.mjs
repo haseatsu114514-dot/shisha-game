@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { savePortrait } from '../test/browser/portrait.mjs';
 import { responseCacheInfo } from './load-recorder.mjs';
 const require=createRequire(import.meta.url);
 const {chromium}=require('playwright');
@@ -66,7 +67,7 @@ chromium.launch=async()=>{
 };
 let passed=false,failure=null;
 try {await import(pathToFileURL(path.join(root,'remake/test/playthrough.mjs')).href);passed=true;}
-catch(e){failure=e.stack;console.error(e);if(page)await page.screenshot({path:path.join(out,'failure.png')}).catch(()=>{});}
+catch(e){failure=e.stack;console.error(e);if(page)await savePortrait(page,{path:path.join(out,'failure.png')}).catch(()=>{});}
 finally{
  const state=await page?.evaluate(()=>window.__remake?.state).catch(()=>null);
  await fs.writeFile(path.join(out,'measurement.json'),JSON.stringify({at:new Date().toISOString(),base:process.env.BASE_URL,mobile,passed,failure,errors,browser:browser.version(),state,observations,requests},null,2));
