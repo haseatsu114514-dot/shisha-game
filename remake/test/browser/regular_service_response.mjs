@@ -5,9 +5,9 @@ import { suite, assertFits } from "./support.mjs";
 const baseline = JSON.parse(fs.readFileSync(new URL("../../../docs/qa/issue452-regular/baseline-scenes.json", import.meta.url)));
 const REG = "ch1_salaryman_regular", LATER = "ch1_salaryman_change";
 const KEYS = ["_salaryman_service_order", "_salaryman_service_water"];
-const RESPONSES = ["……この前も、先に聞いてくれましたね。今日も、助かる",
-  "……この前、水を先に置いてくれたでしょう。あれ、助かりました"];
-const NEUTRAL = "（……何かあったのかな。聞かない方がいい気がする）";
+const RESPONSES = ["……この前も 先に聞いてくれましたね 今日も 助かる",
+  "……この前 水を先に置いてくれたでしょう あれ 助かりました"];
+const NEUTRAL = "（……何かあったのかな 聞かない方がいい気がする）";
 const BG = "res://assets/backgrounds/bg_tonari_inside_night.png";
 const artifact = process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser";
 
@@ -41,9 +41,9 @@ function response(lines, answer, seen = true) {
   const expected = seen ? answer : null;
   assert.equal(lines.includes(NEUTRAL), expected === null);
   RESPONSES.forEach((text, i) => assert.equal(lines.includes(text), expected === i));
-  assert(lines.some(t => t.includes("今日は、ミント多めで")), "Original order was lost");
-  assert(lines.includes("小さく笑って電話を切り、スマホをしまった。肩がほんの少しだけ下がっていた。"));
-  assert(lines.includes("顔は描かないけど。座ってた時の手は、残したいです"));
+  assert(lines.some(t => t.includes("今日は ミント多めで")), "Original order was lost");
+  assert(lines.includes("小さく笑って電話を切り スマホをしまった 肩がほんの少しだけ下がっていた"));
+  assert(lines.includes("顔は描かないけど 座ってた時の手は 残したいです"));
 }
 async function input(locator, touch) { if (touch) await locator.tap(); else await locator.click(); }
 async function start(page, scene, realNight = false) {
@@ -157,7 +157,7 @@ await suite("regular-service-response", async check => {
     for (const answer of [0, 1]) await check(`${label}-auto-stops-at-service-${answer}-and-reads-later-response`, async page => {
       await prepare(page); await page.evaluate(() => { T.fresh(); });
       await start(page, REG, true);
-      await advanceUntil(page, "いつもの鉄仮面さんが、いつもの席に座る。襟元に指を入れて、無言でメニューを指さした。", touch);
+      await advanceUntil(page, "いつもの鉄仮面さんが いつもの席に座る 襟元に指を入れて 無言でメニューを指さした", touch);
       await input(page.locator('[data-test="vn-auto"]'), touch);
       const choices = page.locator('.vn-choices button');
       await choices.first().waitFor({ timeout: 20000 }); await page.waitForTimeout(500);
@@ -165,8 +165,8 @@ await suite("regular-service-response", async check => {
       assert.deepEqual(await choices.allTextContents(), ["注文を先に聞く", "水を出して少し待つ"]);
       assert.deepEqual(await page.evaluate(keys => keys.map(k => T.core.state.flags[k] ?? null), KEYS), [null, null]);
       await input(choices.nth(answer), touch);
-      const reply = answer === 0 ? "ダブルアップルにミント少し、ですね"
-        : "先に水を置くと、鉄仮面さんは一口飲んでから、小さく頷いた。";
+      const reply = answer === 0 ? "ダブルアップルにミント少し ですね"
+        : "先に水を置くと 鉄仮面さんは一口飲んでから 小さく頷いた";
       await page.waitForFunction(text => T.lines().includes(text), reply);
       await input(page.locator('[data-test="vn-auto"]'), touch);
       await input(page.locator('[data-test="vn-skip"]'), touch);
@@ -174,7 +174,7 @@ await suite("regular-service-response", async check => {
       assert.deepEqual(await page.evaluate(keys => keys.map(k => T.core.state.flags[k]), KEYS), [answer === 0, answer === 1]);
       await page.evaluate(() => { T.core.state.day = 10; });
       await start(page, LATER);
-      await advanceUntil(page, "スマホの画面を伏せて置いて、煙を長く、深く吐く。吸っている間、肩の力は抜けなかった。", touch);
+      await advanceUntil(page, "スマホの画面を伏せて置いて 煙を長く 深く吐く 吸っている間 肩の力は抜けなかった", touch);
       await input(page.locator('[data-test="vn-auto"]'), touch);
       await page.waitForFunction(text => T.lines().includes(text), RESPONSES[answer], { timeout: 20000 });
       await assertFits(page, ".vn-box, .vn-text");

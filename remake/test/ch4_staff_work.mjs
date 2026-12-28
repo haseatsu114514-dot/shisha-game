@@ -110,7 +110,7 @@ for (const prep of ["tools", "seats"]) for (const order of ["sweetness", "streng
       assert.equal(recordCare(value, care()), false); assert.equal(due(value), null);
       assert.deepEqual(preserved(value), before);
       const feedback = text(dialogue(value, all[ids.returned]));
-      assert.match(feedback, expected === "good" ? /今は、香りが分かります/ : expected === "rough" ? /まだ少し吸いづらい/ : /作り直す間の水/);
+      assert.match(feedback, expected === "good" ? /今は 香りが分かります/ : expected === "rough" ? /まだ少し吸いづらい/ : /作り直す間の水/);
       date(value, 14); value.flags._ch4.part = "tournament";
       const echo = text(dialogue(value, all[ids.echo]));
       assert.match(echo, order === "sweetness" ? /先に甘さの好み/ : /先に吸い心地の強さ/);
@@ -122,7 +122,7 @@ for (const prep of ["tools", "seats"]) for (const order of ["sweetness", "streng
       value.flags._ch4.match = { result: { rank: 4 } };
       assert(allowed(value, ids.cleanup));
       const cleaned = text(dialogue(value, all[ids.cleanup]));
-      assert.match(cleaned, prep === "tools" ? /使った組が分かる/ : /椅子は、あの幅/);
+      assert.match(cleaned, prep === "tools" ? /使った組が分かる/ : /椅子は あの幅/);
       assert(complete(value, ids.cleanup)); assert(!allowed(value, ids.cleanup));
     }
 
@@ -134,7 +134,7 @@ for (const prep of ["tools", "seats"]) for (const order of ["sweetness", "streng
   assert.equal(work(value).service.choice, "strength"); assert.equal(work(value).service.introRead, undefined);
   value = saved(value);
   const source = dialogue(value, all[ids.order]); assert(!source.lines.some(row => row.type === "choice"));
-  assert.match(text(source), /強い吸い心地と、軽い吸い心地/);
+  assert.match(text(source), /強い吸い心地と 軽い吸い心地/);
   assert(await serve(value)); assert.equal(work(value).service.choice, "strength");
 }
 
@@ -218,9 +218,9 @@ for (const prep of ["tools", "seats"]) for (const order of ["sweetness", "streng
     assert(scene, `${id} has a script`);
     assert(scene.lines.length >= 8 && scene.lines.length <= 12, `${id}: ${scene.lines.length} lines`);
     for (const line of scene.lines) {
-      if (!line.speaker) { assert.match(line.text, /。$/, `${id}: narration ends with 。`); continue; }
+      assert.doesNotMatch(line.text, /[。、]/, `${id}: no 句読点`);
+      if (!line.speaker) continue;
       assert(characters.has(line.speaker) || ["shop_clerk", "customer"].includes(line.speaker), `${id}: ${line.speaker}`);
-      assert.doesNotMatch(line.text, /。$/, `${id}: dialogue does not end with 。`);
       // 立ち絵の表情は画像の一覧（remake/data/manifest.json）で確かめる。CI の quick は画像を取得しない部分チェックアウト
       if (line.face) assert(PORTRAIT_FACES[line.speaker]?.faces?.includes(line.face), `${id}: ${line.speaker} ${line.face}`);
     }

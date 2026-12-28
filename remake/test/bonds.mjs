@@ -362,8 +362,8 @@ try {
   assert.equal(friend.storiesFirst.story, 6); assert.equal(friend.storiesFirst.seen, false);
   assert.equal(friend.beforeSubmission, false);
   assert.equal(friend.noonBadge, false); assert.equal(friend.noon, false); assert.equal(friend.nightBadge, true);
-  assert(friend.finaleText.includes("描き終わった絵、いちばん最初に見てほしくて"));
-  assert(friend.finaleText.includes("この子の続きも、ここで描きます"), "friendship landing missing");
+  assert(friend.finaleText.includes("描き終わった絵 いちばん最初に見てほしくて"));
+  assert(friend.finaleText.includes("この子の続きも ここで描きます"), "friendship landing missing");
   assert(!friend.finaleText.includes("今度は二人で"), "romance question shown after a friendly answer");
   assert.equal(friend.record.route, "friend"); assert.deepEqual(friend.owned, pair("tsumugi")); assert.equal(friend.rose, 50);
   assert.equal(friend.confessed, false); assert.equal(friend.due, null);
@@ -386,11 +386,11 @@ try {
     const route = state.finales.tsumugi.route;
     const due = state.flags._confession_due;
     state.slot = 2;
-    pick("今日、想いを伝えよう", "付き合ってください", "好き");
+    pick("今日 想いを伝えよう", "付き合ってください", "好き");
     const confessed = await romance.maybeConfession(async () => {});
     return { q1, text, route, due, confessed, lovers: state.lovers.slice(), romance: bonds.romanceValue("tsumugi"), owned: window.T.gifts(state) };
   });
-  assert.equal(love.q1, 1); assert(love.text.includes("二人で、ですか")); assert.equal(love.route, "romance"); assert.equal(love.due, "tsumugi");
+  assert.equal(love.q1, 1); assert(love.text.includes("二人で ですか")); assert.equal(love.route, "romance"); assert.equal(love.due, "tsumugi");
   assert.equal(love.confessed, true); assert.deepEqual(love.lovers, ["tsumugi"]); assert.equal(love.romance, 2); assert.deepEqual(love.owned, pair("tsumugi"));
   log("HF04/05 tsumugi romance: two romantic answers -> romance route -> confession at night -> lovers, gift too");
 
@@ -450,7 +450,7 @@ try {
       due: state.flags._confession_due ?? null, text, asked: Object.keys(state.romanceChoices) };
   });
   assert.deepEqual(loverSave.lovers, ["tsumugi"]); assert.equal(loverSave.level, 3); assert.equal(loverSave.route, "lover");
-  assert.deepEqual(loverSave.owned, pair("tsumugi")); assert.equal(loverSave.due, null); assert(loverSave.text.includes("会えない日も、少し近い"));
+  assert.deepEqual(loverSave.owned, pair("tsumugi")); assert.equal(loverSave.due, null); assert(loverSave.text.includes("会えない日も 少し近い"));
   assert.deepEqual(loverSave.asked, []);
   log("HF04/05 existing-lover save: relationship kept, lover landing once, gift, no confession reservation");
 
@@ -481,12 +481,12 @@ try {
   });
   assert.equal(rio.badge, true); assert.equal(rio.finaleBlocked, false);
   // 質問の場面と友情側の着地（d7a613c6 で台本を書き直し）
-  assert(rio.first.includes("今日は試香紙がなかった")); assert(rio.first.includes("相談を遠慮しなくてよい、仕事仲間の時間だった"));
+  assert(rio.first.includes("今日は試香紙がなかった")); assert(rio.first.includes("相談を遠慮しなくてよい 仕事仲間の時間だった"));
   assert(!rio.first.includes("ラベルも同意書もついてないやつ"));
   // 質問の次は4つ目の固有会話（#1696）。締めくくりはその後
-  assert(rio.fourth.includes("吸ってる人の顔だけ、知らない")); assert(!rio.fourth.includes("ラベルも同意書もついてないやつ"));
-  assert(rio.late[0].includes("角のすり切れた、黒い手帳だ")); assert(rio.late[0].includes("共同研究ってことにしよう"));
-  assert(rio.late[1].includes("袋しか見えないの")); assert(rio.late[1].includes("代わりなんて、もう探さないからね"));
+  assert(rio.fourth.includes("吸ってる人の顔だけ 知らない")); assert(!rio.fourth.includes("ラベルも同意書もついてないやつ"));
+  assert(rio.late[0].includes("角のすり切れた 黒い手帳だ")); assert(rio.late[0].includes("共同研究ってことにしよう"));
+  assert(rio.late[1].includes("袋しか見えないの")); assert(rio.late[1].includes("代わりなんて もう探さないからね"));
   assert(rio.late.every((text) => !text.includes("ラベルも同意書もついてないやつ")));
   assert(rio.second.includes("ラベルも同意書もついてないやつ")); assert(rio.second.includes("仕事仲間からのプレゼント"));
   assert.equal(rio.answer, 0); assert.equal(rio.route, "friend"); assert.deepEqual(rio.owned, pair("rio"));
@@ -559,9 +559,9 @@ try {
   assert(minto.fixedNight.temporary_closed); assert(minto.fixedNight.messages.some((m) => m.text.includes("臨時")));
   assert.equal(minto.nextDay, false);
   assert(minto.retry && minto.retry.origin === "lime_minto_bond_finale" && minto.retry.id.endsWith("_d10")); assert(minto.retry.first.includes("この前は都合が合わなかった"));
-  assert.equal(minto.retry.messages.length, 2); assert.match(minto.retry.messages[0], /仕事を終えたあと、少し会えない？/);
+  assert.equal(minto.retry.messages.length, 2); assert.match(minto.retry.messages[0], /仕事を終えたあと 少し会えない？/);
   assert.equal(minto.temporaryRetry.time_slot, "noon"); assert(minto.temporaryRetry.temporary_closed);
-  assert.equal(minto.temporaryRetry.messages.length, 2); assert.match(minto.temporaryRetry.messages[0], /臨時のお休みだから、午後、少し会えない？/);
+  assert.equal(minto.temporaryRetry.messages.length, 2); assert.match(minto.temporaryRetry.messages[0], /臨時のお休みだから 午後 少し会えない？/);
   assert.equal(minto.temporaryRetry.messages[1].text, minto.retry.messages[1].text);
   assert.deepEqual(minto.gift, pair("minto"));
   assert.deepEqual(minto.scene, ["栞"]); assert.equal(minto.afterSeen, false); assert.equal(minto.noName, false);
@@ -744,7 +744,7 @@ try {
       Object.assign(clash, { day: 9, lastBaitoDay: 9, contacts: ["naru", "tsumugi"], met: { naru: true, tsumugi: true } });
       const plain = DB.lime;
       DB.lime = [...plain, { id: "_test_story_invite", sender: "tsumugi", type: "invitation", chapter: 1, trigger_condition: "flag",
-        trigger_flag: "_test_story_invite", time_slot: "night", accept_event: "test_story_event", messages: ["……今夜、少しだけ会えますか"] }];
+        trigger_flag: "_test_story_invite", time_slot: "night", accept_event: "test_story_event", messages: ["……今夜 少しだけ会えますか"] }];
       clash.flags._test_story_invite = true;
       const withStory = phone.morningMessages({ fixedNight: () => false }).map((m) => `${m.sender}:${m.type}`);
       DB.lime = plain;
@@ -912,7 +912,7 @@ try {
       assert.equal(result.after.romanceChoices.bond_q1_rio.value, value);
       assert(result.after.flags._rio_affinity_question_done && result.after.flags._rio_sample_received);
       assert.equal(result.after.flavorStock.nightside_earlgrey, 50);
-      assert(!result.log.includes("黒い袋を前掛けのポケットに沈めて、店を出た"));
+      assert(!result.log.includes("黒い袋を前掛けのポケットに沈めて 店を出た"));
       assert.deepEqual(result.loaded.romanceChoices, result.after.romanceChoices);
       assert.equal(result.again, false); assert.deepEqual(result.repeated, result.loaded);
     } finally { await rioPage.close(); }

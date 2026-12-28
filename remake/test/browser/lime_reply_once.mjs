@@ -6,7 +6,7 @@ import { suite, assertFits } from './support.mjs';
 
 const id = 'lime_minto_day5';
 const replyText = 'お店では余裕なんですね';
-const responseText = '……あれは、お店の顔だから。はじめくんにだけ、内緒ね';
+const responseText = '……あれは お店の顔だから はじめくんにだけ 内緒ね';
 const out = path.resolve(process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser');
 fs.mkdirSync(out, { recursive: true });
 const measurements = [];
@@ -75,7 +75,7 @@ try {
       assert.equal(await page.evaluate(async () => (await import('./js/core/state.js')).state.growth.xp), 5);
       assert.doesNotMatch(await page.locator('.lime-chat').innerText(), /EXP\s*[+＋]\s*\d+/i);
     });
-    for (const [kind, label] of [['default', null], ['short', '……誰？'], ['long', '……はい。ありがとうございます、スミさん']]) {
+    for (const [kind, label] of [['default', null], ['short', '……誰？'], ['long', '……はい ありがとうございます スミさん']]) {
       await check(`story-close-${kind}-1180`, async page => {
         await page.evaluate(async label => {
           const core = await import('./js/core/state.js');

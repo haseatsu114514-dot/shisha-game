@@ -77,7 +77,7 @@ for (const scene of [...Object.values(CH4_ARRIVAL_EVENING_SCENES), ...Object.val
   // 報酬・制御行を持たない（読むだけの場面。報酬は付けない）。
   const row = Object.values(files).flat().find(item => item.dialogue_id === scene);
   assert(row?.lines?.filter(line => line.type !== "sfx")
-    .every(line => typeof line.text === "string" && !line.type && !/(上がった|下がった)。?$/.test(line.text)), `${scene}: no rewards or state commands`);
+    .every(line => typeof line.text === "string" && !line.type && !/(上がった|下がった)$/.test(line.text)), `${scene}: no rewards or state commands`);
 }
 assert.equal(new Set(connected).size, connected.length, "A scene is listed twice");
 // ヒロイン来訪の台本は全ファイル（ch4_visitors と *_dubai）を読込登録し、本文があり、本編の場面表（CH4_SCENE_FILES）とは別に持つ。
@@ -474,7 +474,7 @@ for (const dialogue of files.ch4_spots.filter(row => ["ch4_dubai_souq", "ch4_dub
   const cues = dialogue.lines.map(line => line.text || "").filter(text => text.includes("上がった"));
   assert.equal(cues.length, 1, `${dialogue.dialogue_id} has one reward cue`);
   assert(cues[0].startsWith("……"), `${dialogue.dialogue_id}: the cue must start the line: ${cues[0]}`);
-  assert(/^……【(技術|センス|根性|魅力|洞察)】(と【(技術|センス|根性|魅力|洞察)】)?が少し上がった。$/.test(cues[0]), cues[0]);
+  assert(/^……【(技術|センス|根性|魅力|洞察)】(と【(技術|センス|根性|魅力|洞察)】)?が少し上がった$/.test(cues[0]), cues[0]);
 }
 {
   // 台本報酬は paidAction の中で読んだ時だけ、最大2能力各1P実際に入る。外では入らない。
@@ -893,16 +893,16 @@ console.log("PASS: Chapter 4 runner state keeps the Dubai days, mandatory scenes
   assert.match(reader, /readLoverMilestone\(id, \{ signal: controller\.signal, home: true \}\)/);
   // #5259: 出発の朝の初デートは回想と分かる入りから。写真が出てくるあげはは写真、ほかは人物の記憶。朝に戻る一文は最後に一度。
   assert.deepEqual(chapterFourDepartureMemoryLead("ageha", "あげは", true),
-    ["出発の朝。荷物を閉じる前に、スマホの写真を一枚開いた。", "初めて二人で出かけた日の、あの一枚だ。"]);
-  assert.deepEqual(chapterFourDepartureMemoryLead("rio", "凛想さん", true), ["出発の朝、凛想さんと初デートで夕飯を食べた日のことを思い出した。"]);
-  assert.deepEqual(chapterFourDepartureMemoryLead("rio", "凛想さん", false), ["凛想さんと初デートで夕飯を食べた日のことも、思い出した。"],
+    ["出発の朝 荷物を閉じる前に スマホの写真を一枚開いた", "初めて二人で出かけた日の あの一枚だ"]);
+  assert.deepEqual(chapterFourDepartureMemoryLead("rio", "凛想さん", true), ["出発の朝 凛想さんと初デートで夕飯を食べた日のことを思い出した"]);
+  assert.deepEqual(chapterFourDepartureMemoryLead("rio", "凛想さん", false), ["凛想さんと初デートで夕飯を食べた日のことも 思い出した"],
     "二人目からは入りだけを替える");
-  assert.equal(chapterFourDepartureMemoryReturn("ageha"), "画面を消すと、空港へ出る時間だった。");
-  assert.match(chapterFourDepartureMemoryReturn("samechan"), /空港へ出る時間だった。$/);
+  assert.equal(chapterFourDepartureMemoryReturn("ageha"), "画面を消すと 空港へ出る時間だった");
+  assert.match(chapterFourDepartureMemoryReturn("samechan"), /空港へ出る時間だった$/);
   for (const id of ["tsumugi", "minto", "rio", "ageha", "samechan", "hiyori"])
     for (const text of chapterFourDepartureMemoryLead(id, "相手", true)) assert([...text].length <= 48, text);
   const ageha = readData("dialogue/lover_events").dialogues.find(row => row.dialogue_id === "lover_ageha_lv1").lines.map(line => line.text).filter(Boolean);
-  assert.equal(ageha.at(-1), "撮った写真は、その日のうちに、あげはの待ち受けになっていた。", "the photo return follows Ageha's last line");
+  assert.equal(ageha.at(-1), "撮った写真は その日のうちに あげはの待ち受けになっていた", "the photo return follows Ageha's last line");
   assert.match(reader, /chapterFourDepartureMemoryLead\(id, loverCallName\(id, state\), !last\)/);
   assert.match(reader, /if \(last\) \{\n\s+await play\(narration\("return", \[chapterFourDepartureMemoryReturn\(last\)\]\)/, "return once, after the last memory");
   console.log("PASS: Chapter 4 departure reads unread Lv1 lover milestones before leaving for Dubai (#4440 §B #15)");

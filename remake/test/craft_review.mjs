@@ -7,7 +7,7 @@ const bands = temperatureBands();
 const served = { temp: bands.ideal[0] + .01, pulls: 2, score: 100 };
 const warm = { temp: bands.ideal[1] - .01, pulls: 1, score: 100 };
 const steady = { pull: served, careHistory: [warm, served] };
-const repeat = "次の練習：同じ手順でもう一台作り、今回の仕上がりを再現しよう。";
+const repeat = "次の練習：同じ手順でもう一台作り 今回の仕上がりを再現しよう";
 const good = (kind, label = "", tier = 0) => `今回よかったこと：${GOOD_POINT_LINES[kind][tier].replace("{label}", label)}`;
 assert.equal(goodPointOf(steady), good("steady"));
 const ngReasons = ["配合の指摘1", "配合の指摘2"];
@@ -90,8 +90,8 @@ const clean = {
 const weakSteam = { score: 0, hits: 8 };
 const offCenter = { ...clean.pull, temp: served.temp, score: 74, optimal: false, justs: 0 };
 assert.equal(improvementOf(clean), repeat, "Composite quality cannot invent a weakness in an otherwise clean cup");
-assert.match(improvementOf({ ...clean, steam: weakSteam, pull: offCenter }), /蒸らし、雑念に囲まれる前にリフレッシュ/);
-assert.match(improvementOf({ ...clean, steam: { score: 86, hits: 1 } }), /蒸らしでは雑念が近づく前に、心を空いている方へ動か/);
+assert.match(improvementOf({ ...clean, steam: weakSteam, pull: offCenter }), /蒸らし 雑念に囲まれる前にリフレッシュ/);
+assert.match(improvementOf({ ...clean, steam: { score: 86, hits: 1 } }), /蒸らしでは雑念が近づく前に 心を空いている方へ動か/);
 assert.match(improvementOf({ ...clean, pull: offCenter, steam: { score: 86, hits: 1 } }), /キープの芯で針を止め/);
 assert.equal(improvementOf({ ...clean, pull: { ...offCenter, justs: 1 } }), repeat, "A valid chosen temperature does not need correction");
 assert.equal(improvementOf({ ...clean, pull: { ...offCenter, attack: true } }), repeat, "An intentional attack-band finish does not need needle advice");
@@ -111,7 +111,7 @@ console.log("PASS weakest completed stage selects one operational tip for steam,
 // #1909: 中程度でも実際の完了記録から控えめに一つ認める。
 const moderate = { holes: { score: 72 }, heat: { score: 81 }, steam: { score: 76 }, pull: { score: 70, temp: .2 }, careHistory: [{ score: 74, temp: .2 }, { score: 75, temp: .2 }] };
 // GPR01: 炭焼き（81点）がいちばん高くても、当たり前の工程は褒めない。提供と調整のうち一番よかった回を比べて認める。
-assert.equal(goodPointOf(moderate), "今回よかったこと：2回目の調整で、熱の読みがいちばん良かった。");
+assert.equal(goodPointOf(moderate), "今回よかったこと：2回目の調整で 熱の読みがいちばん良かった");
 for (const key of ["holes", "heat", "steam"]) {
   for (const score of [74, 85, 100]) assert.equal(goodPointOf({ [key]: { score } }), "", `GPR01: ${key} alone is a basic step, not praised`);
 }
@@ -193,6 +193,6 @@ for (const [score, mark] of [[64, "△"], [65, "○"], [89, "○"], [90, "◎"]]
   assert.equal(evaluationOf(score).mark, mark);
   assert(feedbackLine("sumi", "pull", evaluationOf(score)));
 }
-assert.equal(feedbackLine("sumi", "pull", evaluationOf(90)), "いい頃合いだ。これなら出せる");
-assert.equal(feedbackLine("sumi", "pull", evaluationOf(64)), "熱が合わなかったな。焦らず一口ずつだ");
+assert.equal(feedbackLine("sumi", "pull", evaluationOf(90)), "いい頃合いだ これなら出せる");
+assert.equal(feedbackLine("sumi", "pull", evaluationOf(64)), "熱が合わなかったな 焦らず一口ずつだ");
 console.log("PASS minimum-two-pull edge result and unchanged 65/90 feedback boundaries");

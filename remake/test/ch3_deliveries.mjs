@@ -94,7 +94,7 @@ await check('mashiro requests and receives the delivery report; rivals are met i
   const speakers=new Set(lines.map(l=>l.speaker).filter(Boolean));
   assert(speakers.has('mashiro'),id+' is spoken with mashiro');assert(!speakers.has('mukai_master'),id+' requester is mashiro, not the manager');
   assert(!lines.some(l=>l.type),id+' has no branch, flag or reward that could skip or pay out');
-  for(const l of lines)if(l.speaker)assert(!l.text.endsWith('。'),'dialogue line ends without a period: '+l.text);
+  for(const l of lines)if(l.speaker)assert(!/[。、]/.test(l.text),'no 句読点: '+l.text);
  }
 });
 console.log(`Mukai delivery: ${count} controlled groups PASS; real AUTO/SKIP/LOAD not run`);

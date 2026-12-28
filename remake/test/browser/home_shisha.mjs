@@ -351,7 +351,7 @@ await suite("home-shisha", async check => {
       const card = page.locator(t("sheet-menu-samples"));
       assert.deepEqual(await card.locator("button").allInnerTexts(), ["ライム", "ダブルアップル"]);
       assert.equal(await page.locator("[data-recipe]").count(), 0);
-      assert.match(await page.locator(t("sheet-menu-own-recipes")).innerText(), /名前をつけると、ここに載る/);
+      assert.match(await page.locator(t("sheet-menu-own-recipes")).innerText(), /名前をつけると ここに載る/);
       assert.doesNotMatch(await card.innerText(), /[0-9]+[／/][0-9]+|[?？]/);
       const search = page.getByRole("searchbox", { name: "レシピ名や葉の名前で検索" });
       const known = [...samplesOf("lime"), ...samplesOf("double_apple")];
@@ -371,7 +371,7 @@ await suite("home-shisha", async check => {
       const detail = page.locator(t("sheet-recipe-detail"));
       assert.match(await detail.innerText(), /材料：.*ライム.*レモン/);
       assert.match(await page.locator(t("sheet-recipe-ratio")).innerText(), /^割合の目安：ライム 1：レモン 3$/);
-      assert.match(await detail.innerText(), /使っても使わなくても、評価は変わらない/);
+      assert.match(await detail.innerText(), /使っても使わなくても 評価は変わらない/);
       assert.doesNotMatch(await detail.innerText(), /黄金比|発見|記帳日|DAY/, "どこで知ったかは持たない（RCE08）");
       const text = detail.locator(".s-recipe-detail-text");
       const scroll = page.locator(menuBody);

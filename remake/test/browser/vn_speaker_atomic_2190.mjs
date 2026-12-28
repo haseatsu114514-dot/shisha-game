@@ -105,7 +105,7 @@ await suite("vn-speaker-atomic-2190", async check => {
       atomic.controller.abort(); await atomic.scene;
       atomic.vn.vnTest.turbo = true; atomic.vn.vnTest.choose = () => 0;
       atomic.vn.play({ dialogue_id: "hidden-reward-choice", lines: [
-        { text: "……【技術】が少し上がった。" },
+        { text: "……【技術】が少し上がった" },
         { type: "choice", choices: [{ text: "進む" }] },
         { text: "選択のあと。" },
       ] }).then(result => { atomic.rewardResult = result; });

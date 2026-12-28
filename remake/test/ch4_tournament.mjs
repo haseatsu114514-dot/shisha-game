@@ -263,7 +263,7 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   assert.equal(reg.flavor, leaf); assert.equal(reg.min, 0); assert.equal(reg.free, true);
   const cs = craft(); cs.mix = { [leaf]: 1, mint: 11 };
   const text = c => chapterFourReviewLines(value, c).map(row => row.text).join("\n");
-  assert.match(text(cs), /1g、配合の8%/);
+  assert.match(text(cs), /1g 配合の8%/);
   assert.match(text({ ...cs, mix: { mint: 12 } }), /本番では使わず/);
   assert.match(chapterFourCraftAdvice(value, 1).join("\n"), /出発前の方針/);
 }
@@ -280,7 +280,7 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
     const value = entry(); value.flags._ch4_strategy = plan;
     return { lines: chapterFourReviewLines(value, cs).map(row => row.text).join("\n"), taste: chapterFourPlanTaste(value, cs) };
   };
-  assert.match(review("peach", served({ peach: 8, black_tea: 4 })).lines, /甘さは、狙いどおりに届いていた/);
+  assert.match(review("peach", served({ peach: 8, black_tea: 4 })).lines, /甘さは 狙いどおりに届いていた/);
   assert.match(review("peach", served({ peach: 4, mint: 8 })).lines, /狙いにあと一歩/);
   assert.match(review("peach", served({ peach: 2, black_tea: 10 })).lines, /狙いより控えめ/);
   assert.match(review("peach", served({ peach: 8, black_tea: 4 }, "cold")).lines, /熱が合わず/);
@@ -309,7 +309,7 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   value.flags._ch4_hall_waited = true;
   assert.match(chapterFourCraftAdvice(value, 9).join("\n"), /五分で一口目が重くなった/);
   value.flags._ch4_hall_coal_moved = true; delete value.flags._ch4_hall_waited;
-  assert.match(chapterFourCraftAdvice(value, 9).join("\n"), /炭を一つ離すと、重さが止まった/);
+  assert.match(chapterFourCraftAdvice(value, 9).join("\n"), /炭を一つ離すと 重さが止まった/);
   assert.doesNotMatch(chapterFourCraftAdvice(value, 10).join("\n"), /冷房が止まった/);
   delete value.flags._ch4_hall_coal_moved;
   cs.careHistory[1].score = 10;
@@ -321,50 +321,50 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   assert.notDeepEqual(chapterFourCustomerLines(cs, 1), chapterFourCustomerLines({ ...cs, pull: { temp: .1 } }, 1));
   const final = chapterFourFinalDialogue(finalScene, value, cs);
   const finalText = final.lines.map(row => row.text).join("\n");
-  assert(!final.lines.some(row => /普通のブロンドをほぐす|急がせず、炭を一つ離した|少し休んだら、また吸いたい/.test(row.text)));
+  assert(!final.lines.some(row => /普通のブロンドをほぐす|急がせず 炭を一つ離した|少し休んだら また吸いたい/.test(row.text)));
   // 味の1行＋熱の1行だけを差し込み、配合%・調整マーク・太陽の講評（結果モーダルの役目）は繰り返さない。
-  assert.match(finalText, /桜の香りが、まっすぐ立つ/);
+  assert.match(finalText, /桜の香りが まっすぐ立つ/);
   assert.match(finalText, /熱は落ち着いている/);
   assert.doesNotMatch(finalText, /配合の\d+%|調整\d回目：|熱が暴れてる/);
   const scripted = finalScene.lines.length - final.lines.length;
   assert.equal(scripted, 10 - 2, "Only the ten fixed own-craft lines are replaced by two served lines");
   // 操作に左右されない視線の一行と、対戦相手の場面・締めは台本のまま残る。
-  const glance = final.lines.findIndex(row => row.text.startsWith("ふと視線を感じた。"));
+  const glance = final.lines.findIndex(row => row.text.startsWith("ふと視線を感じた"));
   assert(glance > 0 && /熱は落ち着いている/.test(final.lines[glance - 1].text));
-  assert(final.lines.some(row => row.text.startsWith("シェイクも火を直す。")));
+  assert(final.lines.some(row => row.text.startsWith("シェイクも火を直す")));
   // STK10: 手が炭へ伸びる一拍は差し替え範囲の外。実プレイでも、止めるきっかけの客の一言と続けて読める。
-  const reach = final.lines.findIndex(row => row.text.endsWith("気づくと、手が炭へ伸びていた。"));
+  const reach = final.lines.findIndex(row => row.text.endsWith("気づくと 手が炭へ伸びていた"));
   assert(reach > glance, "The reach for the coal must survive the served-line replacement");
   assert.equal(final.lines[reach + 1].speaker, "customer");
   assert.match(final.lines[reach + 1].text, /もう一口いいか/);
-  assert.match(final.lines[reach + 2].text, /^手が止まった。/);
+  assert.match(final.lines[reach + 2].text, /^手が止まった/);
   // 作業着の客が香りを尋ねるのは吸い終わってから。出発時の桜の方針より、本番で使った葉を優先する。
   const mixReply = cup => {
     const rows = chapterFourFinalDialogue(finalScene, value, cup).lines;
-    const at = rows.findIndex(row => row.text === "……それで、何の香りだ");
+    const at = rows.findIndex(row => row.text === "……それで 何の香りだ");
     assert(at > reach && rows[at - 1].text.includes("ホースを台に戻した"));
     assert.equal(rows[at + 1].speaker, "hajime");
-    assert.equal(rows[at + 2].text, "そうか。……札がなくても、また頼む");
+    assert.equal(rows[at + 2].text, "そうか ……札がなくても また頼む");
     return rows[at + 1].text;
   };
   assert.equal(mixReply(cs), "桜です");
   assert.equal(mixReply({ ...cs, mix: { mint: 4, lemon: 8, sakura: 0 } }), "レモンとミントです");
-  assert.equal(mixReply({ ...cs, mix: {} }), "今日の配合、紙に書いてお渡ししますね");
+  assert.equal(mixReply({ ...cs, mix: {} }), "今日の配合 紙に書いてお渡ししますね");
   // 調整中の感想（customerChecks・#5225）は香りの質問の直前。記録の有無にかかわらず客の再注文で終わる。
   const lastWords = checks => {
     const rows = chapterFourFinalDialogue(finalScene, value, { ...cs, customerChecks: checks }).lines;
-    assert.equal(rows.at(-1).text, "そうか。……札がなくても、また頼む");
+    assert.equal(rows.at(-1).text, "そうか ……札がなくても また頼む");
     assert.equal(rows.at(-1).speaker, "customer");
     assert.equal(rows.at(-2).speaker, "hajime");
-    assert.equal(rows.at(-3).text, "……それで、何の香りだ");
+    assert.equal(rows.at(-3).text, "……それで 何の香りだ");
     const feedback = rows.at(-4);
     return feedback.speaker === "customer" ? feedback.text : null;
   };
   assert.equal(lastWords(undefined), null, "An old save without the record reads the script as written");
   assert.match(lastWords([true, true, true]), /三度とも/);
-  assert.match(lastWords([true, true]), /二度、聞いてくれた/);
-  assert.match(lastWords([true, false]), /一度、聞いてくれた/);
-  assert.match(lastWords([false, true]), /一度、聞いてくれた/);
+  assert.match(lastWords([true, true]), /二度 聞いてくれた/);
+  assert.match(lastWords([true, false]), /一度 聞いてくれた/);
+  assert.match(lastWords([false, true]), /一度 聞いてくれた/);
   assert.match(lastWords([false, false]), /何も聞かれなかった/);
   const plain = chapterFourFinalDialogue(finalScene, value, { ...cs, customerChecks: [] }).lines.length;
   for (const checks of [[true, true], [true, false], [false, false]]) {
@@ -377,7 +377,7 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   const burnt = { ...cs, failed: "burnt", pull: { failed: "burnt" }, careHistory: [] };
   const defeat = chapterFourDefeatDialogue(defeatScene, value, burnt);
   const defeatText = defeat.lines.map(row => row.text).join("\n");
-  assert.doesNotMatch(defeatText, /最後まで吸いたくなる|最後の票|今日は、この香りで出す/);
+  assert.doesNotMatch(defeatText, /最後まで吸いたくなる|最後の票|今日は この香りで出す/);
   assert.match(defeatText, /葉が焦げた/);
 }
 // #2031: 制作中の掛け合いの既読は、工程ごとの複製と保存を通って残り、再挑戦で最初からに戻る。

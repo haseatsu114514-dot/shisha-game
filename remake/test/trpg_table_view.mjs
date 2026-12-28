@@ -130,7 +130,7 @@ test('a repeat helper is marked used even when the last teamwork card is gone', 
 
 test('ordinary-cup compares the two stakes before declaring and shows each actual setback', () => {
   const [scenario] = scenarios;
-  for (const [tactic, summary] of [['back', '椅子がつかえ、戸口で待たせた'], ['mix', '話がはずみ、好みを聞けなかった']]) {
+  for (const [tactic, summary] of [['back', '椅子がつかえ 戸口で待たせた'], ['mix', '話がはずみ 好みを聞けなかった']]) {
     const { api, root, q, drain, roll, declare, interview } = mount(scenario);
     q('trpg-start').click(); drain(); declare('listen'); roll(); q('trpg-settle').click(); drain(); interview();
     for (const spot of scenario.spots.slice(0, 3)) { q('trpg-spot-' + spot.id).click(); drain(); }
@@ -317,7 +317,7 @@ for (const scenario of scenarios) {
     for (const action of ['yes', 'no', 'escape', 'load']) {
       const decisions = [];
       const ending = play({
-        onComplete: () => ({ chooseReplay: keep => { decisions.push(keep); return keep ? '本棚にリプレイを保存しました。' : 'リプレイは保存しませんでした。'; } }),
+        onComplete: () => ({ chooseReplay: keep => { decisions.push(keep); return keep ? '本棚にリプレイを保存しました' : 'リプレイは保存しませんでした'; } }),
         afterEnding: ({ api, root, q }) => {
           const prompt = q('trpg-replay-save-question'), yes = q('trpg-replay-save-yes'), no = q('trpg-replay-save-no');
           assert.equal(prompt.getAttribute('role'), 'dialog');
@@ -1014,9 +1014,9 @@ test('dialogue warms two upcoming portraits and reuses a repeated speaker image'
   const scenario = { ...base, sessionZero: null, intro: 'warmup-test', dialogues: [...base.dialogues, {
     dialogue_id: 'warmup-test', lines: [
       { speaker: 'hiyori', text: 'はじめよう。' },
-      { speaker: 'adam', text: 'よろしく。' },
-      { speaker: 'tsumugi', text: '楽しみ。' },
-      { speaker: 'adam', face: 'smile', text: '僕も。' },
+      { speaker: 'adam', text: 'よろしく' },
+      { speaker: 'tsumugi', text: '楽しみ' },
+      { speaker: 'adam', face: 'smile', text: '僕も' },
       { speaker: 'adam', face: 'smile', text: 'さあ行こう。' },
     ],
   }] };

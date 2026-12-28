@@ -48,7 +48,7 @@ await suite("tokyo-visits", async check => {
     await contact();
     await page.locator(t("lime-travel-wish")).click();
     await page.locator(t("lime-travel-dates")).selectOption("mark-d13-night");
-    assert.match(await page.locator(".lime-chat").innerText(), /大会前夜（DAY 13 夜）。DAY 10/);
+    assert.match(await page.locator(".lime-chat").innerText(), /大会前夜（DAY 13 夜） DAY 10/);
     await close(page);
     const reminder = await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
@@ -119,14 +119,14 @@ await suite("tokyo-visits", async check => {
       for (let window; (window = progress.chapterThreeFreeTime(value));) progress.completeChapterThreeFreeTime(value, window.id);
       Object.assign(core.config, { textSpeed: 4, bgmVolume: 0, seVolume: 0, voiceBlip: false }); core.saveConfig(); core.save();
       const vn = await import("./js/vn/engine.js"); vn.vnTest.turbo = true;
-      vn.hooks.onLine = (id, line) => { if (id === "ch3_naru_contact_before_tournament" && line.text?.includes("今、少し話せますか")) vn.vnTest.turbo = false; };
+      vn.hooks.onLine = (id, line) => { if (id === "ch3_naru_contact_before_tournament" && line.text?.includes("今 少し話せますか")) vn.vnTest.turbo = false; };
       void (await import("./js/chapters/ch3.js")).resumeChapterThree();
     });
     const scene = '[data-test="ch3-intro-scene"][data-scene="ch3_naru_contact_before_tournament"]';
     await page.locator(scene).waitFor();
     const before = await get(page);
     await page.locator(t("ch3-intro-continue")).click();
-    await page.waitForFunction(() => document.querySelector("#vn.active .vn-text")?.textContent.includes("今、少し話せますか"));
+    await page.waitForFunction(() => document.querySelector("#vn.active .vn-text")?.textContent.includes("今 少し話せますか"));
     assert.equal((await get(page)).inbox.length, 0, "An interrupted call has no completed history");
     await page.reload(); await page.locator(t("title-continue")).click();
     await page.evaluate(async () => { (await import("./js/vn/engine.js")).vnTest.turbo = true; });

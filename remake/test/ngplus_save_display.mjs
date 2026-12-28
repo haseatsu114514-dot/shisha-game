@@ -57,13 +57,13 @@ const current = { cycle: 2, cycleId: "run-B" };
 // 同じ cycleId なら従来の確認のまま（注意文なし）
 assert.equal(overwriteCycleNote({ cycle: 2, cycleId: "run-B" }, current), null);
 // 同じ周回数でも cycleId が異なれば別周回として警告し、保存先の周回数を出す
-assert.equal(overwriteCycleNote({ cycle: 2, cycleId: "run-A" }, current), "別の周回（2周目）のセーブを上書きします。");
-assert.equal(overwriteCycleNote({ cycle: 1, cycleId: "run-A" }, current), "別の周回（1周目）のセーブを上書きします。");
+assert.equal(overwriteCycleNote({ cycle: 2, cycleId: "run-A" }, current), "別の周回（2周目）のセーブを上書きします");
+assert.equal(overwriteCycleNote({ cycle: 1, cycleId: "run-A" }, current), "別の周回（1周目）のセーブを上書きします");
 // 保存先の cycle が読めなくても、ID が異なれば別周回として警告する（周回数は出さない）
-assert.equal(overwriteCycleNote({ cycleId: "run-A" }, current), "別の周回のセーブを上書きします。");
+assert.equal(overwriteCycleNote({ cycleId: "run-A" }, current), "別の周回のセーブを上書きします");
 // cycleId のない旧枠は同一周回と断定せず、旧セーブである旨を添える
-assert.equal(overwriteCycleNote({ cycle: 1 }, current), "この枠は周回IDのない旧セーブです。");
-assert.equal(overwriteCycleNote({}, current), "この枠は周回IDのない旧セーブです。");
+assert.equal(overwriteCycleNote({ cycle: 1 }, current), "この枠は周回IDのない旧セーブです");
+assert.equal(overwriteCycleNote({}, current), "この枠は周回IDのない旧セーブです");
 // 現在側の ID が判定できない場合は注意文を足さない（通常の state では起きない理論ケース）
 assert.equal(overwriteCycleNote({ cycle: 3, cycleId: "run-A" }, {}), null);
 

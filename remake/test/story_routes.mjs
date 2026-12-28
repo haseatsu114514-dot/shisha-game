@@ -233,7 +233,7 @@ const offered = (value) => wiring.availableOptionalScenes(routes, value).map(sce
   wiring.commitOptionalRead(value, 'ch3_cigarman_shadow');
   assert(!offered(value).includes('ch3_cigarman_shadow'), 'read once only');
   const shadow = sceneData.get('ch3_cigarman_shadow').lines.map(line => line.text || '').join('\n');
-  assert.doesNotMatch(shadow, /正体|僕が、?シガーマン|角を|内側に向け|大会|味覚|舌/, 'no reveal, no hand tell, no tournament or taste');
+  assert.doesNotMatch(shadow, /正体|僕がシガーマン|角を|内側に向け|大会|味覚|舌/, 'no reveal, no hand tell, no tournament or taste');
 }
 {
   // MST01: ましろのスターサインティー。はじめのおひつじ座は作れない日の後・味が戻る前だけ、ましろのいて座は味の会話の後・前夜の前だけ。
@@ -703,17 +703,17 @@ const offered = (value) => wiring.availableOptionalScenes(routes, value).map(sce
     assert.equal(ch4.chapterFourNoorStarScript(source, { lovers: ['noor'], flags }, 'win'), source, 'no record, no scene');
   }
   const win = ch4.chapterFourNoorStarScript(source, noorEve, 'win').lines;
-  assert.deepEqual(win.map(line => line.text).filter(Boolean), ['最後の行。', '地図を開く前に、カフェ・オアシスの前で手を振る人が見えた。',
-    'おかえり、ハジメ。迷わなかった？', 'はい。星、一つで十分でした', 'グラスを二つ、軽く合わせた。ひと口飲んだら、やっと「ただいま」が出た。']);
+  assert.deepEqual(win.map(line => line.text).filter(Boolean), ['最後の行。', '地図を開く前に カフェ・オアシスの前で手を振る人が見えた',
+    'おかえり ハジメ 迷わなかった？', 'はい 星 一つで十分でした', 'グラスを二つ 軽く合わせた ひと口飲んだら やっと「ただいま」が出た']);
   assert.equal(win[1].type, 'bg', 'a short cut to the café');
   assert.deepEqual(ch4.chapterFourNoorStarScript(source, noorEve, 'loss').lines.map(line => line.text),
-    ['最後の行。', 'ヌールさんから写真が一枚届いた。湯気の立つグラスが二つ。', '……今、行きます']);
+    ['最後の行。', 'ヌールさんから写真が一枚届いた 湯気の立つグラスが二つ', '……今 行きます']);
   assert.equal(source.lines.length, 1, 'the loaded dialogue is never modified');
   const ch4Source = fs.readFileSync(new URL('remake/js/chapters/ch4.js', root), 'utf8');
   assert.match(ch4Source, /id === "ch4_defeat" \? chapterFourNoorStarScript\(/);
   assert.match(ch4Source, /id === "ch4_sensu_old_rival" \? chapterFourNoorStarScript\(source, state, "win"\)/);
   const defeat = JSON.parse(fs.readFileSync(new URL('data/dialogue/ch4_main.json', root))).dialogues.find(row => row.dialogue_id === 'ch4_defeat');
-  assert.equal(defeat.lines.at(-1).text, 'もう一度だけ結果を見てから、トングをケースにしまった。', 'the photo comes after the tongs are put away');
+  assert.equal(defeat.lines.at(-1).text, 'もう一度だけ結果を見てから トングをケースにしまった', 'the photo comes after the tongs are put away');
 }
 
 // #2089: 第1章の鉢合わせは保留（deferred）。大会後、その場にいた恋人だけが「朝の話」を一言返す。

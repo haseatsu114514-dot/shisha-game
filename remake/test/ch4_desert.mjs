@@ -335,7 +335,7 @@ test("the 14-day daily map (route 2) keeps the café on the map (3,000円, one a
   assert.match(cafe.desc, /3,000円（約70ディルハム）/, "the same price wording as the other Dubai cafés");
   completeDesertCafeVisit(value, desertCafeVisit(value, 1), 1);
   [cafe] = desertDailySpots(value, 1);
-  assert.deepEqual([cafe.unavailable, cafe.unavailableTag, cafe.hasNew()], ["今日はもう寄った。また明日", "また明日", false], "one visit a day");
+  assert.deepEqual([cafe.unavailable, cafe.unavailableTag, cafe.hasNew()], ["今日はもう寄った また明日", "また明日", false], "one visit a day");
   assert.equal(desertDailySpotById(value, 1, DESERT_SPOT_IDS.desk), null, "a disabled spot is not performed");
   [cafe] = desertDailySpots(value, 2);
   assert.equal(cafe.label, "カフェ・オアシス");
@@ -364,7 +364,7 @@ test("the 14-day daily map (route 2) keeps the café on the map (3,000円, one a
   assert(beginDesertOuting(value, 5));
   value.slot = 0;
   dunes = desertDailySpots(value, 5)[1];
-  assert.deepEqual([dunes.unavailable, dunes.unavailableTag], ["今日はもう砂丘へ行った。また明日", "今日はもう行った"], "once a day");
+  assert.deepEqual([dunes.unavailable, dunes.unavailableTag], ["今日はもう砂丘へ行った また明日", "今日はもう行った"], "once a day");
   recordDesertResult(value, result(9100, "S"));
   dunes = desertDailySpots(value, 6)[1];
   assert.match(dunes.desc, /自己ベスト 9,100点／S/); assert.match(dunes.desc, /6,000円/);
@@ -552,7 +552,7 @@ test("Noor's 16 café stories follow the visited stages once, including a late c
       assert(scene?.lines?.length, entry.id);
       assert(scene.lines.some(line => line.speaker === "noor"), entry.id);
       assert(!scene.lines.some(line => "inner" in line), entry.id);
-      assert(!scene.lines.some(line => line.speaker && /。$/.test(line.text || "")), entry.id);
+      assert(!scene.lines.some(line => /[。、]/.test(line.text || "")), entry.id);
       assert.doesNotMatch(scene.lines.map(line => line.text || "").join(""), /大会|本番|優勝|明日の試合/, entry.id);
       assert(completeNoorStory(value, entry.id));
       assert.equal(value.flags[noorStoryFlag(entry.id)], true);
@@ -577,7 +577,7 @@ test("Noor and Faris share one café break after hajime has met both, then a sho
     const lines = scenes.get(id)?.lines || [];
     assert(lines.some(line => line.speaker === "noor") && lines.some(line => line.speaker === "faris"), id);
     assert(!lines.some(line => line.type || line.affinity || "inner" in line), `${id}: no affinity, flag or inner rows`);
-    assert(!lines.some(line => line.speaker && /。$/.test(line.text || "")), `${id}: spoken lines end without 。`);
+    assert(!lines.some(line => /[。、]/.test(line.text || "")), `${id}: no 句読点`);
     const text = lines.map(line => line.text || "").join("");
     assert.doesNotMatch(text, /大会|本番|優勝|宿|アリガトナス|カシコマリ|ヤリマスネ/, id);
   }
@@ -622,7 +622,7 @@ test("Noor's lover milestones use the five existing romance levels at the dunes"
     assert(scene?.lines?.length, id);
     assert.equal(scene.metadata.private_scene, true);
     assert.match(scene.metadata.bg, /bg_dubai_dunes_dusk/);
-    assert(!scene.lines.some(line => line.speaker && /。$/.test(line.text || "")), id);
+    assert(!scene.lines.some(line => /[。、]/.test(line.text || "")), id);
   }
   const desert = readFileSync(new URL("../js/chapters/ch4-desert.js", import.meta.url), "utf8");
   assert.match(desert, /playLoverMilestone\(DESERT_GUIDE, \{ signal, home: false \}\)/);

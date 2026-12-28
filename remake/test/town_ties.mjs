@@ -66,7 +66,7 @@ check("every scene exists, keeps the text rules, and marks itself read at the en
     assert.deepEqual([...speakers].filter((who) => who !== "hajime").sort(), [...cast].sort(), id);
     for (const l of rows) {
       if (l.speaker) assert(portraits[l.speaker].faces.includes(l.face), `${id}: ${l.speaker}/${l.face}`);
-      if (l.speaker) assert(!/。）?$/.test(l.text), `${id}: ${l.text}`);
+      assert(!/[。、]/.test(l.text), `${id}: ${l.text}`);
       assert(!l.text.includes("\n"), l.text);
       assert(l.text.length <= 48, `${id} ${l.text.length}: ${l.text}`);
     }
@@ -199,8 +199,8 @@ check("Hiyori and Minto, the back seat (#3468 B): Minto lets her keep the mood a
   // #4691: 閉店間際の最後の一杯。延長料金ではなく、新規を切ったあと。デート券はみんとの一行だけ
   const seatText = rows.map((l) => l.text || "").join("\n");
   const seatSpoken = [...seat.lines, ...Object.values(seat.branches || {}).flat()];
-  assert(seatText.includes("隣の席の会計が済んで") && seatText.includes("この一杯が、今日の最後"), "last cup after the other tables pay");
-  assert(seatText.includes("あ、デート券♡") && !seatText.includes("延長料金") && !seatText.includes("俺が入った時には"));
+  assert(seatText.includes("隣の席の会計が済んで") && seatText.includes("この一杯が 今日の最後"), "last cup after the other tables pay");
+  assert(seatText.includes("あ デート券♡") && !seatText.includes("延長料金") && !seatText.includes("俺が入った時には"));
   assert(seatSpoken.find((l) => l.text?.includes("デート券"))?.speaker === "minto");
   assert(!seatSpoken.some((l) => l.speaker === "hiyori" && (l.text || "").includes("デート")));
   assert(seat.branches.seat_minto_plain[0].text.includes("ランプを戻すまで"));

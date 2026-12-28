@@ -101,7 +101,7 @@ await suite("mix-temperature", async check => {
     assert.deepEqual(await shelf.evaluateAll(nodes => nodes.map(n => n.dataset.test.slice("vt-mix-select-".length)).sort()),
       ["afsahr_strawberry", "double_apple", "mint", "strawberry"]);
     assert(await button("ok").isDisabled());
-    assert.match(await page.locator('[data-test="vt-craft-coach"] .vtc-say').innerText(), /^ストロベリー4g以上、合計/);
+    assert.match(await page.locator('[data-test="vt-craft-coach"] .vtc-say').innerText(), /^ストロベリー4g以上 合計/);
     // #5956（オーナー決定 2026-12-22）: 棚タップが最初の1gを入れるため、＋の回数は目標から1回引く。
     for (const [id, grams] of [["afsahr_strawberry", 3], ["double_apple", 10]]) {
       await button("select-" + id).tap();

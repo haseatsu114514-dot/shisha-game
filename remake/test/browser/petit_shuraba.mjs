@@ -45,9 +45,9 @@ await suite("petit-shuraba", async check => {
     });
     assert.deepEqual(result.first.flags, { _petit_seen_date_call: true, _petit_count: 1, _petit_last_day: 20 });
     const at = (read, needle) => read.findIndex(text => text.includes(needle));
-    assert(at(result.first.read, "テーブルの上で、スマホが震えた") >= 0, "The call comes during the date");
-    assert(at(result.first.read, "画面を伏せる") > at(result.first.read, "テーブルの上で、スマホが震えた"), "The player picks how to dodge");
-    assert(at(result.first.read, "ちょっとだけ、妬いた") > at(result.first.read, "画面を伏せる"), "The date partner answers in her own voice");
+    assert(at(result.first.read, "テーブルの上で スマホが震えた") >= 0, "The call comes during the date");
+    assert(at(result.first.read, "画面を伏せる") > at(result.first.read, "テーブルの上で スマホが震えた"), "The player picks how to dodge");
+    assert(at(result.first.read, "ちょっとだけ 妬いた") > at(result.first.read, "画面を伏せる"), "The date partner answers in her own voice");
     assert.deepEqual(result.sameDay.flags, result.first.flags, "Nothing more on the same day");
     assert(!result.sameDay.read.some(text => text.includes("スマホが震えた") || text.includes("偵察")));
     assert.deepEqual(result.later.flags, { _petit_seen_date_call: true, _petit_seen_notice_minto: true, _petit_seen_notice: true,
@@ -69,9 +69,9 @@ await suite("petit-shuraba", async check => {
     const reply = page.locator(".phone-overlay.show .lime-reply");
     await page.waitForFunction(() => document.querySelectorAll(".phone-overlay.show .lime-reply").length === 3);
     const rows = await page.locator(".phone-overlay.show .lime-row").evaluateAll(nodes => nodes.map(node => [node.classList.contains("me"), node.textContent]));
-    assert.deepEqual(rows[0], [true, "今日はありがとう。また二人で行こう"], "Hajime's own message comes first");
+    assert.deepEqual(rows[0], [true, "今日はありがとう また二人で行こう"], "Hajime's own message comes first");
     assert(rows.slice(1).every(([mine]) => !mine) && rows.length >= 3, "Then her replies");
-    assert.deepEqual(await reply.allTextContents(), ["寝ぼけてた、ごめん", "友達に送るやつだった", "見なかったことにして"]);
+    assert.deepEqual(await reply.allTextContents(), ["寝ぼけてた ごめん", "友達に送るやつだった", "見なかったことにして"]);
     await reply.nth(1).click();
     await page.locator('[data-test="phone-next"]').click();
     await page.evaluate(() => window.__done);
@@ -84,7 +84,7 @@ await suite("petit-shuraba", async check => {
     assert.deepEqual(result.inbox[0].log.map(line => line.me), [true, false]);
     assert.equal(result.inbox[0].log[0].text, "友達に送るやつだった");
     assert.equal(result.rio, result.before, "An excuse earns no bond");
-    assert(result.read.some(text => text.includes("送り先が、違う")) && result.read.some(text => text.includes("まだ何も送っていない")));
+    assert(result.read.some(text => text.includes("送り先が 違う")) && result.read.some(text => text.includes("まだ何も送っていない")));
   });
 
   // 店や施設の訪問の後: 恋人の店の居合わせ・tonari の予約表・映画館・なるの釘。恋人でない人の店では起きない。
@@ -111,13 +111,13 @@ await suite("petit-shuraba", async check => {
     assert.equal(result.adam.ok, false, "Not at a shop whose owner is not a lover");
     assert.equal(result.cross.ok, true);
     const cross = result.cross.read.join("\n");
-    assert.match(cross, /奥の席に、見覚えのある横顔があった[\s\S]*もう帰っちゃうの[\s\S]*卸先を見に来たら[\s\S]*二人が同時に聞いた[\s\S]*誰も、それ以上は聞かなかった/,
+    assert.match(cross, /奥の席に 見覚えのある横顔があった[\s\S]*もう帰っちゃうの[\s\S]*卸先を見に来たら[\s\S]*二人が同時に聞いた[\s\S]*誰も それ以上は聞かなかった/,
       "The shop's lover, then the lover who walked in, then the question");
     assert.equal(result.crossAgain.ok, false, "Once");
-    assert(result.sumi.ok && result.sumi.read.some(text => text.includes("席は、端と端にしておいた")));
+    assert(result.sumi.ok && result.sumi.read.some(text => text.includes("席は 端と端にしておいた")));
     assert(!result.sumi.read.some(text => text.includes("気をつけろよ")), "Sumi keeps that line for the end");
-    assert(result.cinema.ok && result.cinema.read.some(text => text.includes("出口は、ひとつしかない")));
-    assert(result.naru.ok && result.naru.read.some(text => text.includes("言うのは、俺じゃないだろ")));
+    assert(result.cinema.ok && result.cinema.read.some(text => text.includes("出口は ひとつしかない")));
+    assert(result.naru.ok && result.naru.read.some(text => text.includes("言うのは 俺じゃないだろ")));
     assert.equal(result.flags._petit_count, 4);
     assert.equal(result.unresolved, false);
     assert.equal(result.single, false);
@@ -156,7 +156,7 @@ await suite("petit-shuraba", async check => {
       flags: Object.fromEntries(Object.entries(D.core.state.flags).filter(([key]) => key.startsWith("_petit"))) }));
     assert.equal(result.error, undefined);
     assert.deepEqual(result.flags, { _petit_seen_cross: true, _petit_count: 1, _petit_last_day: 8 });
-    const cross = result.read.findIndex(text => text.includes("奥の席に、見覚えのある横顔があった"));
+    const cross = result.read.findIndex(text => text.includes("奥の席に 見覚えのある横顔があった"));
     assert(cross > 0, "The usual visit is read first, then the petit scene");
     assert(result.read.slice(cross).some(text => text.includes("卸先を見に来たら")), "The other lover walked in as a customer");
     assert.equal(result.slot, before.slot + 1, "One action for the visit; the petit scene costs none");
@@ -206,14 +206,14 @@ await suite("petit-shuraba", async check => {
       };
     });
     const has = (read, needle) => read.some(text => text.includes(needle));
-    for (const needle of ["ごまかした日のことが", "あの着信", "なるの声", "全部、今日に続いていた", "疲れてますかって、聞きましたよね"])
+    for (const needle of ["ごまかした日のことが", "あの着信", "なるの声", "全部 今日に続いていた", "疲れてますかって 聞きましたよね"])
       assert(!has(result.none, needle), `Not without the petit scenes: ${needle}`);
-    assert(has(result.none, "一人だけじゃ、ありません") && has(result.none, "ちゃんと聞くのは、初めてです"));
-    const order = ["（……あ）", "ごまかした日のことが", "鳴りやまなかった、あの着信", "気づきかけて、聞かないでくれた顔", "なるの声",
-      "全部、今日に続いていた", "誰からともなく、俺との関係を尋ねた", "一人だけじゃ、ありません", "ちゃんと聞くのは、初めてです", "疲れてますかって、聞きましたよね"];
+    assert(has(result.none, "一人だけじゃ ありません") && has(result.none, "ちゃんと聞くのは 初めてです"));
+    const order = ["（……あ）", "ごまかした日のことが", "鳴りやまなかった あの着信", "気づきかけて 聞かないでくれた顔", "なるの声",
+      "全部 今日に続いていた", "誰からともなく 俺との関係を尋ねた", "一人だけじゃ ありません", "ちゃんと聞くのは 初めてです", "疲れてますかって 聞きましたよね"];
     const positions = order.map(needle => result.some.findIndex(text => text.includes(needle)));
     assert(positions.every((position, index) => position >= 0 && (index === 0 || position > positions[index - 1])), `Recalled in order: ${positions}`);
     for (const needle of ["送り先を間違えた", "二つの席", "二つの後ろ姿", "襟の香りのことは"]) assert(!has(result.some, needle), `Only what was read: ${needle}`);
-    assert(has(result.later, "映画館で、振り向かなかった二つの後ろ姿") && has(result.later, "全部、今日に続いていた"), "The post-roll opening recalls them too");
+    assert(has(result.later, "映画館で 振り向かなかった二つの後ろ姿") && has(result.later, "全部 今日に続いていた"), "The post-roll opening recalls them too");
   });
 });

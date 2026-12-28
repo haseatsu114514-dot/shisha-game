@@ -106,7 +106,7 @@ try {
       assert.match(text, /https:\/\/haseatsu114514-dot\.github\.io\/shisha-game\/remake\//);
       await fc("status").filter({ hasText: "保存した画像をXの投稿画面で添付してください" }).waitFor();
     };
-    await checkXShare(/^SMOKE CROWN CUPで作った一台をフレーバーカードにしました。/, "ch1-result");
+    await checkXShare(/^SMOKE CROWN CUPで作った一台をフレーバーカードにしました/, "ch1-result");
     assert(!requests.some(url => !url.startsWith("data:") && !url.startsWith("blob:") && !url.startsWith(new URL(base).origin)), "no external request");
 
     await fc("close").first().click();
@@ -144,7 +144,7 @@ try {
     await end.waitFor({ timeout: 15000 });
     assert(inside(await end.boundingBox(), viewport), `${name}: clear-screen card button on screen`);
     await page.screenshot({ path: `${shots}/flavor-card-clear-${name}.png` });
-    await checkCardDialog(end, /^第1章クリア。SMOKE CROWN CUPで作った一台を/, "ch1-clear");
+    await checkCardDialog(end, /^第1章クリア SMOKE CROWN CUPで作った一台を/, "ch1-clear");
 
     // 第2章: 県大会のリザルト。配合が無い旧保存と、配合が残る章クリアでは入口を出さない。
     const openCh2 = async (stage, mix) => page.evaluate(async ({ stage, mix }) => {
@@ -189,7 +189,7 @@ try {
     await ch2Open.scrollIntoViewIfNeeded();
     await ch2Next.scrollIntoViewIfNeeded();
     assert(apart(await ch2Open.boundingBox(), await ch2Next.boundingBox()), `${name}: ch2 result card button does not cover continue`);
-    await checkCardDialog(ch2Open, /^HAZE: OPEN CLOUDで作った一台をフレーバーカードにしました。/, "ch2-result");
+    await checkCardDialog(ch2Open, /^HAZE: OPEN CLOUDで作った一台をフレーバーカードにしました/, "ch2-result");
 
     await openCh2("complete", { double_apple: 8, mint: 4 });
     await page.locator('[data-test="ch2-tournament-chapter-three"]').first().waitFor({ state: "attached", timeout: 15000 });
@@ -232,7 +232,7 @@ try {
     await ch3Open.scrollIntoViewIfNeeded();
     await ch3Next.scrollIntoViewIfNeeded();
     assert(apart(await ch3Open.boundingBox(), await ch3Next.boundingBox()), `${name}: ch3 result card button does not cover continue`);
-    await checkCardDialog(ch3Open, /^HAZE: NATIONAL TOKYOで作った一台をフレーバーカードにしました。/, "ch3-result");
+    await checkCardDialog(ch3Open, /^HAZE: NATIONAL TOKYOで作った一台をフレーバーカードにしました/, "ch3-result");
 
     await page.evaluate(async () => {
       const stateMod = await import("./js/core/state.js");
@@ -308,7 +308,7 @@ try {
     await ch4Open.scrollIntoViewIfNeeded();
     await ch4Next.scrollIntoViewIfNeeded();
     assert(apart(await ch4Open.boundingBox(), await ch4Next.boundingBox()), `${name}: ch4 result card button does not cover continue`);
-    await checkCardDialog(ch4Open, /^HAZE: GRAND SMOKEで作った一台をフレーバーカードにしました。/, "ch4-result");
+    await checkCardDialog(ch4Open, /^HAZE: GRAND SMOKEで作った一台をフレーバーカードにしました/, "ch4-result");
     // フレーバーカードを閉じたあと、世界大会の結果モーダルが再表示される。
     await page.locator('[data-test="ch4-verdict-continue"]:visible').first().waitFor({ timeout: 15000 });
     await page.locator('[data-test="flavor-card-open"]:visible').first().waitFor({ timeout: 15000 });
@@ -375,7 +375,7 @@ try {
     await ch5Open.scrollIntoViewIfNeeded();
     await ch5Next.scrollIntoViewIfNeeded();
     assert(apart(await ch5Open.boundingBox(), await ch5Next.boundingBox()), `${name}: ch5 result card button does not cover continue`);
-    await checkCardDialog(ch5Open, /^EXHIBITION MATCHで作った一台をフレーバーカードにしました。/, "ch5-result");
+    await checkCardDialog(ch5Open, /^EXHIBITION MATCHで作った一台をフレーバーカードにしました/, "ch5-result");
 
     await openCh5("cleared", { double_apple: 12 });
     await page.locator('[data-test="ch5-complete-credits"]').first().waitFor({ state: "attached", timeout: 15000 });

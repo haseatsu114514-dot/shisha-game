@@ -286,7 +286,7 @@ await check('Hiyori: the chapter 3 finale remains eligible at home in chapter 5,
     if (input.dialogue_id === 'remake_confession_gate_hiyori') s.flags._confession_go = true;
     if ((input?.dialogue_id ?? input) === 'confession_hiyori') {
       // #5259: 第3章の締めくくりから第5章へ持ち越した告白は「後日」の入り（さっきの続きにしない）
-      assert.equal(input.lines?.[0]?.text, '『少し歩けますか』と送ると、ひよりさんはいつもの通りで待っていてくれた。');
+      assert.equal(input.lines?.[0]?.text, '『少し歩けますか』と送ると ひよりさんはいつもの通りで待っていてくれた');
       f.romance.onDialogueEnter('confession_hiyori_accept');
     }
     return done;
@@ -1093,7 +1093,7 @@ await check('chapter 5 (RMC03): a friendly answer, an earlier answer and chapter
   const confession = f.db.dialogues.confession_ageha;
   const gate = confession.lines.find(line => line.type === 'condition');
   assert.deepEqual([gate.condition_type, gate.tournament_chapter, gate.next_true, gate.next_false], ['tournament_finished', 4, 'after_world', 'next_day']);
-  assert.equal(confession.branches.next_day[0].text, '昨日の続き。してほしいこと、言う練習');
+  assert.equal(confession.branches.next_day[0].text, '昨日の続き してほしいこと 言う練習');
   assert(!confession.branches.after_world.some(line => /昨日/.test(line.text)));
   assert.equal(f.romanceEntry.AGEHA_HEART_QUESTION_PTS, f.stats.AFFINITY_RANK_PTS[3]);
 });

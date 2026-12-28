@@ -546,14 +546,14 @@ await check('in Tokyo/Dubai, lover notes do not assume hajime is in town; the an
   const filled = (v, n) => JSON.stringify(v.m.map(t => typeof t === 'string' ? t.replace('{n}', n) : t));
   // 文面の決まり: 地元前提の朝のひとことは印だけ付け、どの恋人にも離れていても届く文を残す。離れている日の記念日はいつもの記念日と同じ恋人だけ。
   const hometown = lover.morning.tsumugi.filter(v => v.hometown);
-  same(hometown.map(v => v.m[0]), ['……今日、tonariに行きます']);
+  same(hometown.map(v => v.m[0]), ['……今日 tonariに行きます']);
   for (const [id, pool] of Object.entries(lover.morning)) assert(pool.some(v => !v.hometown), `${id}: an away-safe morning note`);
   const awayIds = Object.keys(lover.anniversary_away).filter(id => !id.startsWith('_'));
   for (const id of ['minto', 'ageha']) assert(awayIds.includes(id), `${id}: the anniversary plans a same-night date, so it needs an away text`);
   for (const id of awayIds) {
     assert(lover.anniversary[id], `${id}: the away anniversary replaces an existing one`);
     assert.match(lover.anniversary_away[id].m[0], /\{n\}/, `${id}: the away anniversary counts the days`);
-    assert.doesNotMatch(JSON.stringify(lover.anniversary_away[id]), /閉店後|今夜|夜、/, `${id}: no same-night plan while away`);
+    assert.doesNotMatch(JSON.stringify(lover.anniversary_away[id]), /閉店後|今夜|夜 /, `${id}: no same-night plan while away`);
   }
 
   // つむぎ（位相0）の DAY12 の朝は、地元なら「今日、tonariに行きます」に当たる。離れていても朝のひとこと自体は届く（IR17）。
@@ -669,7 +669,7 @@ await check('apart mornings mix in morning_away: not at home, not in Tokyo for M
     for (const v of pool) {
       assert(!v.hometown && !v.r, `${id}: away notes are read-only and never hometown`);
       assert.doesNotMatch(lines(v), /tonari|閉店後|今夜|お祝い|行きます/, `${id}: no same-day hometown plan`);
-      for (const t of v.m) assert(!/。$/.test(t) && t.length <= 30, `${id}: ${t}`);
+      for (const t of v.m) assert(!/[。、]/.test(t) && t.length <= 30, `${id}: ${t}`);
     }
   }
   const away = id => new Set(lover.morning_away[id].map(lines));

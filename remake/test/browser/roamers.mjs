@@ -460,9 +460,9 @@ await suite("roamers", async check => {
       };
       return { talk: await meet("talk"), work: await meet("work"), smoke: await meet(null) };
     });
-    assert.deepEqual(result.talk, { ok: true, first: "話を終えると、窓際の席に、口ひげの異国の人が一人で座っていた。", restored: true });
-    assert.deepEqual(result.work, { ok: true, first: "店番を終えると、窓際の席に、口ひげの異国の人が一人で座っていた。", restored: true });
-    assert.deepEqual(result.smoke, { ok: true, first: "一服を終えると、窓際の席に、口ひげの異国の人が一人で座っていた。", restored: true });
+    assert.deepEqual(result.talk, { ok: true, first: "話を終えると 窓際の席に 口ひげの異国の人が一人で座っていた", restored: true });
+    assert.deepEqual(result.work, { ok: true, first: "店番を終えると 窓際の席に 口ひげの異国の人が一人で座っていた", restored: true });
+    assert.deepEqual(result.smoke, { ok: true, first: "一服を終えると 窓際の席に 口ひげの異国の人が一人で座っていた", restored: true });
   });
 
   await check("tetsuko-warms-up-and-is-seen-around-tokyo", async page => {

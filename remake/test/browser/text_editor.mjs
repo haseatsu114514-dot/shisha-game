@@ -101,8 +101,8 @@ try {
   }
   assert.deepEqual(results[0].divisions, results[1].divisions, "PC/mobile splits differ");
   const tail = results[0].divisions.find(x => x.id === "short-tail").pages;
-  assert.equal(tail.length, 2); assert(tail[1].text.endsWith("\n待った。"));
-  assert(!tail.some(p => p.text === "待った。"));
+  assert.equal(tail.length, 2); assert(tail[1].text.endsWith("\n待った"));
+  assert(!tail.some(p => p.text === "待った"));
   const manual = results[0].divisions.find(x => x.id === "manual").pages;
   assert(manual.map(p => p.text).join("\n").includes("\n\n"), "Manual blank line lost");
   assert.equal(results[0].divisions.find(x => x.id === "inside-word").pages[0].text, "シー\nシャを作る");
@@ -116,8 +116,8 @@ try {
   await editor.locator(".grid .br").click(); assert.equal(await editor.locator("#src").inputValue(), original);
   // 旧版の2行単位の分割で末尾が孤立していたことを固定する。
   const oldRows = autoWrap(cases.find(c => c.id === "short-tail").text).split("\n");
-  assert.equal(oldRows.at(-1), "待った。"); assert.equal(oldRows.length, 3);
-  assert.equal(paginate(cases.find(c => c.id === "short-tail").text)[1].split("\n").at(-1), "待った。");
+  assert.equal(oldRows.at(-1), "待った"); assert.equal(oldRows.length, 3);
+  assert.equal(paginate(cases.find(c => c.id === "short-tail").text)[1].split("\n").at(-1), "待った");
   // 必要時のみ修正前画面を撮る。現行サーバーはそのまま、HTMLだけmainの保存物で置換。
   if (process.env.BASELINE_EDITOR_HTML) {
     const baseline = await context.newPage(); watch(baseline); await mockEditor(baseline);

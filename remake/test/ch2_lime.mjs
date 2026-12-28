@@ -39,8 +39,8 @@ for (const m of ch2Day) {
 }
 // 祝福は返信を一つ選ぶ（本文の「ありがとう、と打ちかけて」の続きを実際に送る）。
 for (const m of ch2Day.filter(m => m.trigger_condition === 'ch2_victory')) assert.equal(m.replies.length, 1, m.id);
-assert.match(dialogue('ch2_tournament'), /ありがとう、と打ちかけて/);
-assert.doesNotMatch(dialogue('ch2_tournament'), /送信するまで、ずいぶん時間がかかった/);
+assert.match(dialogue('ch2_tournament'), /ありがとう と打ちかけて/);
+assert.doesNotMatch(dialogue('ch2_tournament'), /送信するまで ずいぶん時間がかかった/);
 
 // 大会の朝: 第1章と同じ収集処理を使い、前夜の返事に応えるつむぎの1通を必ず含める。
 reset({ _ch2_no_audience: true }, { contacts: ['ageha', 'rio', 'hiyori'] });
@@ -78,16 +78,16 @@ assert.equal(state.inbox.length, 1);
 assert.deepEqual({ sender: apology.msg.sender, day: apology.day, chapter: apology.chapter, read: apology.read, done: apology.done },
   { sender: 'naru', day: 25, chapter: 2, read: true, done: true });
 assert(apology.log.slice(0, -1).every(l => l.me) && /^既読/.test(apology.log.at(-1).note));
-assert.match(dialogue('ch2_isolation'), /謝りのLIMEを送った。既読はついた。返事は来なかった/);
+assert.match(dialogue('ch2_isolation'), /謝りのLIMEを送った 既読はついた 返事は来なかった/);
 // 聞いた（listen）側は謝罪ではなく、店の前で送った問いかけだけ。
 reset({ _ch2_naru_listened: true, _ch2_read_ch2_naru_confrontation: true, _ch2_read_ch2_naru_window: true });
 recordSentLime();
 assert.deepEqual(ids(state.inbox), ['ch2_sent_naru_where']);
-assert.match(dialogue('ch2_isolation'), /今どこにいますか、と打って送る/);
+assert.match(dialogue('ch2_isolation'), /今どこにいますか と打って送る/);
 // 大会後の「終わりました」は、決着後の場面を読んだ時だけ。
 recordSentLime(state, 'tasteless');
 assert.deepEqual(ids(state.inbox), ['ch2_sent_naru_where', 'ch2_sent_naru_finished']);
-assert.match(dialogue('ch2_tournament'), /「終わりました」とだけ打って、送った/);
+assert.match(dialogue('ch2_tournament'), /「終わりました」とだけ打って 送った/);
 
 // 前夜のつむぎとのやり取りは、台本で引用した文面のまま履歴に残す。
 for (const [flag, id] of [['_ch2_no_audience', 'ch2_eve_tsumugi_alone'], ['_ch2_audience_welcome', 'ch2_eve_tsumugi_welcome']]) {
@@ -116,5 +116,5 @@ assert.match(story, /recordSentLime\(owner\)/);
 // スミさんが次なら従来どおりスミさんと言う。先行トークを飛ばさない順序（requiredMessageIds が先）も維持する。
 assert.match(tournament, /const required = \[\.\.\.\(notice\.requiredMessageIds \|\| \[\]\), key\]/);
 assert.match(tournament, /card\(owner, "tokyo", "東京への連絡", tokyoMessageGuide\(\)/);
-assert.match(tournament, /function tokyoMessageGuide\(\) \{[\s\S]*?next === key\) return "スミさんからのLIMEを読んで、次の行き先を確かめよう。";[\s\S]*?return "みんなからのLIMEを確認してから、スミさんの連絡で次の行き先を確かめよう。";/);
+assert.match(tournament, /function tokyoMessageGuide\(\) \{[\s\S]*?next === key\) return "スミさんからのLIMEを読んで 次の行き先を確かめよう";[\s\S]*?return "みんなからのLIMEを確認してから スミさんの連絡で次の行き先を確かめよう";/);
 console.log('ch2_lime: ok');

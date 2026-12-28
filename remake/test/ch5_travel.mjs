@@ -13,7 +13,7 @@ const save = (fields = {}) => ({ chapter: 5, day: 51, slot: 0, money: 30000, pen
 // ---- 東京: 配送便
 assert.equal(TOKYO_VAN_SLOTS, 2, "The van takes one action more than the old one-action train");
 assert.equal(tokyoVanBlock(save()), null, "The van leaves in the daytime");
-assert.deepEqual(tokyoVanBlock(save({ slot: 1 })), { why: "配送便は昼に出る。夜は便が無い", tag: "便は昼だけ" });
+assert.deepEqual(tokyoVanBlock(save({ slot: 1 })), { why: "配送便は昼に出る 夜は便が無い", tag: "便は昼だけ" });
 // 今夜にLIMEの約束がある日は乗らない（今日の夜をまるごと使うので、約束を飛ばさない）。別の日・昼の約束は関係ない。
 assert.equal(tokyoVanBlock(save({ pendingInvite: { day: 51, slot: 1, sender: "sumi" } })).tag, "今夜は約束");
 assert.equal(tokyoVanBlock(save({ pendingInvite: { day: 52, slot: 1, sender: "sumi" } })), null);

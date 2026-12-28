@@ -65,14 +65,14 @@ const ids = (value, window) => chapterThreeOutings(value, window.id).map(item =>
   assert(ids(early.value, early.window).includes("mukai_steve"));
   const first = chapterThreeOutings(early.value, early.window.id).find(item => item.id === "mukai_steve");
   assert.equal(outingDialogueId(early.value, first, early.window), "ch3_outing_mukai_steve");
-  assert.equal(first.reasonText, "配達先のスティーブが、今日は客として来るらしい");
+  assert.equal(first.reasonText, "配達先のスティーブが 今日は客として来るらしい");
   assert.deepEqual(outingAffinity(early.value, first), { steve: 15 }, "The first visit gains like a stage talk");
   const outing = claimChapterThreeOuting(early.value, early.window.id, "mukai_steve");
   assert.equal(outing.money, 3000);
   const next = nextWindow(early.value);
   const again = chapterThreeOutings(early.value, next.id).find(item => item.id === "mukai_steve");
   assert(again, "Steve comes again as a customer");
-  assert.equal(again.reasonText, "スティーブが、また客として来るらしい");
+  assert.equal(again.reasonText, "スティーブが また客として来るらしい");
   assert.deepEqual(outingAffinity(early.value, again), { steve: 8 }, "Later visits gain like a small talk");
   const talkAfter = n => outingDialogueId({ ...early.value, flags: { ...early.value.flags, [OUTINGS_FLAG]: { mukai_steve: n } } }, again, next);
   assert.deepEqual([1, 2, 3, 4].map(talkAfter),
@@ -485,7 +485,7 @@ function nextWindow(value) {
     assert(byId[id].lines.length >= 7);
     assert(byId[id].lines.every(line => !line.type && typeof line.text === "string" && line.text.length > 0));
     assert.equal(byId[id].metadata, undefined, `${id}: no extra reward or background override`);
-    assert.equal(byId[id].lines.at(-1).text, "閉店まで手伝い、ムカイさんから日当を受け取った。", `${id}: ends like the existing shift intro`);
+    assert.equal(byId[id].lines.at(-1).text, "閉店まで手伝い ムカイさんから日当を受け取った", `${id}: ends like the existing shift intro`);
   }
   // RLS10: d〜f はムカイさん本人が話す回。シフトはどの時間帯にも入れるので、昼夜の言葉は使わない。
   for (const id of ["lost_d", "lost_e", "lost_f", "d", "e", "f"].map(suffix => `ch3_outing_mukai_help_${suffix}`)) {

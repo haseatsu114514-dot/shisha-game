@@ -14,7 +14,7 @@ await suite('stamina-recovery', async check => {
         },{before,after});
         await page.locator('.sleep-recovery.show').waitFor();
         // 体調を崩した朝は「ぐっすり」と言わない。数字は出さず、ハートの印＋「体力」でHUDと同じゲージだと示す。
-        assert.equal(await page.locator('.sleep-note').innerText(), '眠って、体力が少し戻った');
+        assert.equal(await page.locator('.sleep-note').innerText(), '眠って 体力が少し戻った');
         assert.equal(await page.locator('.sleep-label').innerText(), '体力');
         assert.doesNotMatch(await page.locator('.sleep-recovery').innerText(), /\d/);
         const colors=await page.evaluate(()=>({
@@ -30,7 +30,7 @@ await suite('stamina-recovery', async check => {
         assert.equal(await page.evaluate(()=>{R.core.save();R.core.load();R.hud.updateHud();return document.querySelector('.hud-stamina').dataset.health;}),colors.health);
       }
       // ふだんの朝は「ぐっすり眠って」。満タンまで戻った朝だけ「全快した」。
-      for (const [before, after, note] of [[40,70,'ぐっすり眠って、体力が回復した'],[80,100,'ぐっすり眠って、体力が全快した']]) {
+      for (const [before, after, note] of [[40,70,'ぐっすり眠って 体力が回復した'],[80,100,'ぐっすり眠って 体力が全快した']]) {
         await page.evaluate(({before,after}) => {
           R.core.state.restDay=null; const maximum=R.stats.maxStamina(); R.core.state.stamina=maximum*after/100;
           R.hud.updateHud(); R.pending=R.hud.presentSleepRecovery({before:maximum*before/100,after:maximum*after/100});

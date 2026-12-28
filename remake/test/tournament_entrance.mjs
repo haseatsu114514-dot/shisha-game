@@ -45,7 +45,7 @@ const eveNotes = Object.fromEntries([...eve.matchAll(/\n  ([a-z_]+): "([^"]+)"/g
 assert.deepEqual(Object.keys(eveNotes).sort(), ["drill", "practice", "sleep_early", "talk_sumi"]);
 for (const note of Object.values(eveNotes)) {
   assert.ok([...note].length <= 48, note);
-  assert.ok(!note.endsWith("。"), note);
+  assert.ok(!/[。、]/.test(note), note);
 }
 assert.equal(new Set(Object.values(eveNotes)).size, 4);
 assert.ok(src.includes('el("div.ent-note", [el("small.ent-speaker", { text: "はじめ" }), el("span", { text: `（${me && heroNote ? heroNote : c.note}）` })])'));
@@ -57,7 +57,7 @@ assert.equal(mc?.text, "MCはココタンが務めますッ！ ぷぷぷっ！")
 assert.equal(mc.face, "normal", "名乗りでは自分を指さす");
 assert.equal(characters.find(c => c.id === "pakki").intro_cutin.line, "ぷぷぷっ！／会場は満席御礼ッ！");
 const reveal = ch1.find(d => d.dialogue_id === "ch1_tournament_reveal");
-assert.equal(reveal.lines.filter(line => line.text).at(-1).text, "でも今は、この拍手と、あの小さな笑みだけで、胸がいっぱいだった。");
+assert.equal(reveal.lines.filter(line => line.text).at(-1).text, "でも今は この拍手と あの小さな笑みだけで 胸がいっぱいだった");
 assert.match(read("../js/chapters/ch2-tournament.js"), /playEntrance\(2\)/);
 assert.match(read("../js/chapters/ch3-tournament.js"), /playEntrance\(3\)/);
 assert.match(read("../js/chapters/ch4.js"), /playEntrance\(4\)/);

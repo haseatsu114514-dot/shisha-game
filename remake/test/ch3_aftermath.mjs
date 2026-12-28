@@ -22,9 +22,9 @@ for (const id of ids) assert(dialogues.some(dialogue => dialogue.dialogue_id ===
 const tsumugiResult = dialogues.find(dialogue => dialogue.dialogue_id === "ch3_tsumugi_result");
 // TSG54（2026-12-19 オーナー）: 課題の講評「光がない」を伝え、そのまま火事の夜の過去を本人が全部話す（必須・好感度に連動しない）。
 // 旧い完成画（公募の入選作）は出さない。
-assert(tsumugiResult.lines.some(line => line.text === "「あなたの絵には、光がないね」"));
+assert(tsumugiResult.lines.some(line => line.text === "「あなたの絵には 光がないね」"));
 assert(tsumugiResult.lines.some(line => line.speaker === "tsumugi" && line.text?.includes("帰ってきません")));
-assert(tsumugiResult.lines.some(line => line.speaker === "tsumugi" && line.text === "……火は、見られます。描けないだけで"));
+assert(tsumugiResult.lines.some(line => line.speaker === "tsumugi" && line.text === "……火は 見られます 描けないだけで"));
 assert(!tsumugiResult.lines.some(line => line.type === "show_cg" || /入選|公募|応募/.test(line.text || "")));
 assert(tsumugiResult.lines.some(line => line.condition_type === "flag" && line.flag === "_tsumugi_contest_eve"));
 assert(!tsumugiResult.metadata?.add_affinity && !tsumugiResult.lines.some(line => line.affinity || line.type === "apply"));
@@ -34,18 +34,18 @@ assert(!tsumugiResult.metadata?.add_affinity && !tsumugiResult.lines.some(line =
 {
   const reconcile = dialogues.find(dialogue => dialogue.dialogue_id === "ch3_naru_reconcile");
   const choiceAt = reconcile.lines.findIndex(line => line.type === "choice" && line.id === "ch3_naru_reply");
-  assert.equal(reconcile.lines[choiceAt - 1].text, "打ちかけた返事を消した。今度は、短く。");
+  assert.equal(reconcile.lines[choiceAt - 1].text, "打ちかけた返事を消した 今度は 短く");
   assert.deepEqual(reconcile.lines[choiceAt].choices.map(choice => choice.next), ["reply_cup", "reply_meal"]);
   assert.equal(classifyFlag("_ch3_naru_reply_meal"), "person");
   const visit = JSON.parse(readFileSync(new URL("../../data/dialogue/ch1_naru.json", import.meta.url))).dialogues
     .find(dialogue => dialogue.dialogue_id === "ch1_naru_after_return");
   const gate = visit.lines[1];
   assert.deepEqual([gate.condition_type, gate.flag, gate.next_true, gate.next_false], ["flag", "_ch3_naru_reply_meal", "meal", "cup"]);
-  assert.deepEqual(visit.branches.meal.map(line => line.text), ["おう。腹、減ってるか", "うん。今日は飯から、だろ？",
-    "焼き目のついたサンドが二つ。俺がひと口かじると、なるも自分の分をかじった。", "……バナナ、ずいぶん熟れてる。うまいな、これ",
-    "だろ。いいとこまで待ったんだよ"]);
-  assert.equal(visit.branches.cup[0].text, "おう。約束の一台か");
-  assert.equal(visit.lines[2].text, "なるはカウンターでバニラをほぐしていた。手つきは前と同じなのに、詰める前に一拍ある。");
+  assert.deepEqual(visit.branches.meal.map(line => line.text), ["おう 腹 減ってるか", "うん 今日は飯から だろ？",
+    "焼き目のついたサンドが二つ 俺がひと口かじると なるも自分の分をかじった", "……バナナ ずいぶん熟れてる うまいな これ",
+    "だろ いいとこまで待ったんだよ"]);
+  assert.equal(visit.branches.cup[0].text, "おう 約束の一台か");
+  assert.equal(visit.lines[2].text, "なるはカウンターでバニラをほぐしていた 手つきは前と同じなのに 詰める前に一拍ある");
   assert.equal(visit.lines[3].text, "……待つようになった？");
   assert(visit.lines.some(line => line.type === "set_flag" && line.flag === "ch1_naru_after_return_done"), "read once");
 }
@@ -71,7 +71,7 @@ const text = id => scenes[id].lines.map(line => line.text || "").join("\n");
 assert.match(text("ch3_ayatori_first"), /柑橘とアールグレイ/);
 assert.match(text("ch3_work_without_taste"), /ブラックティーが得意/);
 assert.match(text("ch3_mashiro_play_1"), /自分用のダーク/);
-assert.match(text("ch3_double_apple_incident"), /分からない」と言ったら、終わる気がした/);
+assert.match(text("ch3_double_apple_incident"), /分からない」と言ったら 終わる気がした/);
 assert.doesNotMatch(text("ch3_double_apple_incident"), /味がしない/);
 assert.match(text("ch3_abyss_recovery"), /十分な味.*薄く思え.*炭を足し/);
 assert.match(text("ch3_abyss_recovery"), /焦げた苦さは分かる/);
@@ -406,7 +406,7 @@ console.log("PASS: Chapter 3 aftermath offers Ayatori's ♥5 finale until the cl
     assert(!lines.some(line => line.type || line.affinity), `${id}: no affinity, stats, memory or flag rows`);
     assert(lines.some(line => line.speaker === "mashiro") && lines.some(line => line.speaker === "mukai_master"), id);
     assert(!lines.some(line => /大会|優勝|本番|シガーマン|猫|写真|経費/.test(line.text || "")), `${id}: no tournament timing, no cigarman or cat-latte punchline`);
-    assert(!lines.some(line => line.speaker && /。$/.test(line.text || "")), `${id}: spoken lines end without 。`);
+    assert(!lines.some(line => /[。、]/.test(line.text || "")), `${id}: no 句読点`);
   }
   const open = value => availableAftermathDetours(value).map(scene => scene.id).filter(id => id.startsWith("ch3_mashiro_mukai_"));
   const save = winningSave();
@@ -466,7 +466,7 @@ console.log("PASS: Chapter 3 aftermath offers Steve's ♥5 finale with the same 
   assert(lines.every(line => (!line.type || line.type === "sfx") && !line.affinity), "no affinity, stats, memory or flag rows");
   assert(lines.some(line => line.speaker === "yoru") && lines.some(line => line.speaker === "mukai_master"));
   assert(!lines.some(line => /大会|優勝|PITCH|SYNC|フェーダー|▶|小節/.test(line.text || "")), "no tournament timing, no DJ how-to");
-  assert(!lines.some(line => line.speaker && /。$/.test(line.text || "")), "spoken lines end without 。");
+  assert(!lines.some(line => /[。、]/.test(line.text || "")), "no 句読点");
   const open = value => availableAftermathDetours(value).some(scene => scene.id === playlist.id);
   const save = winningSave();
   save.met = { yoru: true };
@@ -532,7 +532,7 @@ console.log("PASS: Mukai and Yoru's opening playlist opens once at mukai after t
   assert(!JSON.stringify(finale.lines).match(/大会|本番|明日/), "the shared lines assume no tournament result");
   // 第5章（ch5_tokyo_volk「測る。それから、客に聞く。順番は変えない」）と同じ順番。大会後も計器を先に見る
   assert(!JSON.stringify(finale).match(/計器より先/), "Volk never puts the customer before the gauges (characters.json, ch5)");
-  assert.match(JSON.stringify(finale.branches.after_tournament), /温度計は、今も先に見る/);
+  assert.match(JSON.stringify(finale.branches.after_tournament), /温度計は 今も先に見る/);
   assert.deepEqual(entry.after, ["ch3_volk_after_ch3"], "after the first post-tournament visit to Iron Smoke");
   const window = winningSave(), open = value => availableAftermathFinales(value, who => who === "volk").map(item => item.who);
   beginChapterThreeAftermath(window);
@@ -566,7 +566,7 @@ console.log("PASS: Chapter 3 aftermath offers Volk's LIME (after the fourth visi
     assert(!lines.some(line => line.type === "apply" || line.type === "set_flag" || line.affinity), `${id}: no affinity or flag change`);
     assert(!lines.some(line => /タイマー|ジャム|ピザ|大会|優勝/.test(line.text || "")), `${id}: no timer/jam/pizza joke, no tournament timing`);
     assert(lines.some(line => line.speaker === "volk") && lines.some(line => line.speaker === "steve"), id);
-    assert(!lines.some(line => line.speaker && /。$/.test(line.text || "")), `${id}: spoken lines end without 。`);
+    assert(!lines.some(line => /[。、]/.test(line.text || "")), `${id}: no 句読点`);
   }
   const open = value => availableAftermathDetours(value).map(scene => scene.id).filter(id => id.startsWith("ch3_rival_volk_steve"));
   const save = winningSave();

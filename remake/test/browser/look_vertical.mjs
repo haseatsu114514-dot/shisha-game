@@ -1086,7 +1086,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       assert.equal(await page.evaluate(() => document.querySelector(".vt-shell").dataset.sheet), "coach");
       assert.equal(await page.locator("#fx .lime-coach").count(), 0, "no hidden landscape coach in portrait-only mode");
       assert.equal((await page.locator(t("sheet-coach-lime-bubble")).innerText()).replace(/\s+/g, ""),
-        "LIMEにメッセージが届いた！この案内かLIMEボタンをタップして、街の人から届いたトークを読もう。");
+        "LIMEにメッセージが届いた！この案内かLIMEボタンをタップして 街の人から届いたトークを読もう");
       assert(await page.locator(`${t("vt-chip-lime")} > span`).evaluate(node => node.scrollWidth <= node.clientWidth), "「LIMEを開く」を途中で切らない");
       if (via === "bubble") await page.locator(t("sheet-coach-lime-bubble")).tap();
       else await page.locator(t("vt-chip-lime")).tap();
@@ -1254,7 +1254,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(await page.locator("#modal .modal-box.rule-sheet-modal").count(), 1, "the box keeps its class");
     assert.equal(await page.locator("#modal .modal-box *").count(), 0, "no hidden landscape rule sheet");
     assert.equal(await pane.locator(".rs-h3").first().textContent(), "大会の規則");
-    assert.equal(await pane.locator(".s-rule-article").nth(2).textContent(), "第三条　調整（ゲーム内時間）提供から15分後に1回。");
+    assert.equal(await pane.locator(".s-rule-article").nth(2).textContent(), "第三条　調整（ゲーム内時間）提供から15分後に1回");
     const fine = pane.locator(".s-rule-fine-print");
     assert.equal(await fine.locator(".rs-h4").count(), 0, "the fine print starts folded");
     await fine.getByRole("button", { name: "投票の細則" }).tap();
@@ -1285,7 +1285,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       assert.equal(await page.locator("#modal .modal-box *").count(), 0, `no hidden landscape guide (${round})`);
       assert.equal(await pane.locator(".rs-h3").first().textContent(), "DAY2の案内");
       assert.deepEqual(await guide.locator(".s-guide-topic > .rs-inl").allTextContents(), ["大会", "公式アプリ", "昼と夜", "配達"]);
-      assert.match(await guide.locator(".s-guide-topic").first().textContent(), /SMOKE CROWN CUP.*全員10gで作り、提供から15分後に一度調整する/);
+      assert.match(await guide.locator(".s-guide-topic").first().textContent(), /SMOKE CROWN CUP.*全員10gで作り 提供から15分後に一度調整する/);
       if (round === "first") {
         await page.locator(t("sheet-day2-guide-rules")).tap();
         await page.locator(t("sheet-rule-sheet")).waitFor();
@@ -1525,9 +1525,9 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(await poster.locator("h2").innerText(), "なる");
     assert.match(await poster.innerText(), /KEMURIYA/);
     assert.match(await poster.innerText(), /常連3人　甘い香り・軽さ・熱調整/);
-    assert.match(await poster.innerText(), /票が多い方の勝ち。同票は決選。/);
+    assert.match(await poster.innerText(), /票が多い方の勝ち 同票は決選/);
     assert.doesNotMatch(await poster.innerText(), /勝利ライン|[0-9]点/);
-    assert.match(await poster.innerText(), /勝った相手との再戦は、次の周回から/);
+    assert.match(await poster.innerText(), /勝った相手との再戦は 次の周回から/);
     await poster.locator("img").evaluate(image => image.decode());
     const motif = await poster.locator(".vt-duel-motif").evaluate(async node => {
       const image = new Image();
@@ -1974,7 +1974,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
         source: document.querySelector("#vn .vn-choices.show")?.dataset.prompt || "", label: document.querySelector(".vt-choices").getAttribute("aria-label") };
     });
     assert(!ask.hidden && ask.inGlass && ask.parts.length === 1 && ask.parts[0].lines === 1 && ask.parts[0].text.endsWith("について聞かれている")
-      && !ask.parts[0].text.includes("。") && !ask.parts[0].text.includes("？"),
+      && !/[。、？]/.test(ask.parts[0].text),
       `the prompt is a short heading of the form 〇〇について聞かれている ${JSON.stringify(ask)}`);
     assert.equal(ask.parts.map((part) => part.text).join("\n"), ask.source, "the prompt mirrors the engine's choice prompt");
     assert(!ask.name && !ask.telop, `the prompt replaces the previous line and the name while choosing ${JSON.stringify(ask)}`);
@@ -2126,7 +2126,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await page.locator(t("vt-chip-save")).tap();
     await waitScene(page, "menu");
     const lead = page.locator(".vt-shell .vt-glass.ask");
-    const saveLines = ["寝ると自動でセーブします。", "前のセーブ：第1章 DAY 5・昼"];
+    const saveLines = ["寝ると自動でセーブします", "前のセーブ：第1章 DAY 5・昼"];
     assert.equal((await lead.innerText()).replace(/[\u3000\u00a0]/g, " "), saveLines.join("\n"));
     // 強調した日付を含め、実際の各行の文字を拾う。折り返しで DAY と番号が別の行に落ちないこと。
     const leadLines = await lead.locator(".vt-text").evaluate(node => {
@@ -2159,7 +2159,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await waitScene(page, "menu");
     await page.locator(t("vt-map-save-load")).tap();
     await page.locator(t("vt-map-load-confirm")).waitFor();
-    assert.equal((await lead.innerText()).replace(/[\u3000\u00a0]/g, " "), "第1章 DAY 5・昼から再開します。\nセーブ後の進行は失われます。");
+    assert.equal((await lead.innerText()).replace(/[\u3000\u00a0]/g, " "), "第1章 DAY 5・昼から再開します\nセーブ後の進行は失われます");
     await page.locator(t("vt-map-load-cancel")).tap();
     await page.locator(t("vt-map-save-now")).waitFor();
     assert.equal(await saved(), 51234, "やめるで戻ってもセーブは書き換わらない");
@@ -2226,7 +2226,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     // 6択で最下段へ回った時、下に隠れた札を見ずに決定してしまわない。
     await page.evaluate(async () => {
       const { modal } = await import("./js/core/ui.js");
-      void modal({ title: "ピザとシーシャの夜", body: "スティーブの店に、東京にいる仲間を2〜3人誘おう。",
+      void modal({ title: "ピザとシーシャの夜", body: "スティーブの店に 東京にいる仲間を2〜3人誘おう",
         options: ["サイ", "百合", "エミル", "つむぎ", "この仲間で開く", "戻る"].map(label => ({ label, value: label })) });
     });
     await waitScene(page, "menu");
@@ -3224,7 +3224,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       showScreen("map");
       void openLime({ sender: "sumi" });
     });
-    const bubble = page.locator(".vt-sheet-host .s-lime-bubble").filter({ hasText: "礼は、作ったやつが顔を見て聞け" });
+    const bubble = page.locator(".vt-sheet-host .s-lime-bubble").filter({ hasText: "礼は 作ったやつが顔を見て聞け" });
     await bubble.waitFor();
     // 自分の吹き出しは必ず右（本物のLINEと同じ。2026-12-12 オーナー「左寄せになるのはバグ」）
     const mine = page.locator(".vt-sheet-host .s-lime-row.s-me .s-lime-bubble").filter({ hasText: "わかりました" });
@@ -3321,7 +3321,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await ticket.waitFor();
     assert.match(await ticket.innerText(), /勤務票/);
     if (chapter === 1) assert.equal(await ticket.locator(".vt-work-exp").innerText(),
-      "注意 基本EXP −20%\n直近4日で4回目の勤務です。\n今回の基本経験値は通常の80%。");
+      "注意 基本EXP −20%\n直近4日で4回目の勤務です\n今回の基本経験値は通常の80%");
     else assert.equal(await ticket.locator(".vt-work-exp").count(), 0, "3回目の勤務は満額");
     assert.doesNotMatch(await ticket.innerText(), /体力/, "勤務票に体力の消費の数字を出さない（体力はゲージとMENUで見る）");
     assert.match(await ticket.innerText(), /基本給\s*[\d,]+円/);
@@ -3968,7 +3968,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       await page.locator(t("vt-care-confirm")).tap();
       await page.locator(t("vt-care-pull")).tap();
       if (round === 1) {
-        await page.evaluate(async () => (await import("./js/core/ui.js")).toast("なる「……っし、出した。お前は？」", { ms: 3200 }));
+        await page.evaluate(async () => (await import("./js/core/ui.js")).toast("なる「……っし 出した お前は？」", { ms: 3200 }));
         const notice = page.locator(".vt-notice").filter({ hasText: "お前は？" });
         await notice.waitFor();
         const meter = await page.locator(".vtc-rank").boundingBox();
@@ -4051,9 +4051,9 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await page.locator(t("vt-craft-tut")).waitFor();
     const live = await page.evaluate(() => document.querySelector("#screen .bench").craftGuide.text);
     const packSpots = [
-      { target: ".vtc-pack-vessel", say: "ハガルは葉を入れる器、ボウルとも呼ぶ", live },
-      { target: ".vtc > .draw-feel-gauge", say: "水で決めた吸い感に、詰め方が加わる", live },
-      { target: ".vtc-card", say: "ふんわりなら軽く、密にすると重くなる", live, last: true },
+      { target: ".vtc-pack-vessel", say: "ハガルは葉を入れる器 ボウルとも呼ぶ", live },
+      { target: ".vtc > .draw-feel-gauge", say: "水で決めた吸い感に 詰め方が加わる", live },
+      { target: ".vtc-card", say: "ふんわりなら軽く 密にすると重くなる", live, last: true },
     ];
     for (const [i, spot] of packSpots.entries()) {
       if (i) await nextSpot(page);
@@ -4159,8 +4159,8 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     const timerLive = await page.evaluate(() => document.querySelector("#screen .bench").craftGuide.text);
     const timerSpots = (thermo) => [
       { target: ".vtc-ktimer", say: "葉全体に熱をなじませる工程だ", live: timerLive },
-      { target: ".vtc-presets", say: "3分・5分・8分は押せば一発だ。迷ったら5分" },
-      { target: thermo ? t("vt-craft-thermo") : t("vt-timer-lcd"), say: "熱の目安を見て、3〜10分の範囲で時間を決めろ", live: timerLive, last: true },
+      { target: ".vtc-presets", say: "3分・5分・8分は押せば一発だ 迷ったら5分" },
+      { target: thermo ? t("vt-craft-thermo") : t("vt-timer-lcd"), say: "熱の目安を見て 3〜10分の範囲で時間を決めろ", live: timerLive, last: true },
     ];
     for (const [i, spot] of timerSpots(true).entries()) {
       if (i) await nextSpot(page);
@@ -4337,11 +4337,11 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await nextSpot(page);
     await expectSpot(page, { index: 2, count: 5, target: t("dodge-pad"), say: "ハートは画面やスティックのドラッグで動かせる" });
     await nextSpot(page);
-    await expectSpot(page, { index: 3, count: 5, target: t("dodge-precision"), say: "狭い隙間は『精密』でゆっくり、もう一度押せば戻る" });
+    await expectSpot(page, { index: 3, count: 5, target: t("dodge-precision"), say: "狭い隙間は『精密』でゆっくり もう一度押せば戻る" });
     await nextSpot(page);
     await expectSpot(page, { index: 4, count: 5, target: t("dodge-refresh"), say: "囲まれたらリフレッシュで周りの雑念を払え" });
     await nextSpot(page);
-    await expectSpot(page, { index: 5, count: 5, target: ".dodge-core", say: "ハートが当たると心が乱れ、次の吸い出しにペナルティが出る", last: true });
+    await expectSpot(page, { index: 5, count: 5, target: ".dodge-core", say: "ハートが当たると心が乱れ 次の吸い出しにペナルティが出る", last: true });
     const button = await close.boundingBox(), frame = await shell.boundingBox();
     assert(button && frame && button.x >= frame.x && button.y >= frame.y
       && button.x + button.width <= frame.x + frame.width && button.y + button.height <= frame.y + frame.height,
@@ -4647,7 +4647,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await button("base").waitFor();
     assert.deepEqual(await mix(), {});
     assert.equal(await button("base").innerText(), "レモンで10g");
-    assert.equal(await page.locator(`${t("vt-craft-coach")} .vtc-say`).innerText(), "レモン2g以上、合計10g");
+    assert.equal(await page.locator(`${t("vt-craft-coach")} .vtc-say`).innerText(), "レモン2g以上 合計10g");
     const shelf = () => page.locator(".vtc-leaf:visible").evaluateAll(rows => rows.map(row => row.dataset.test.slice("vt-mix-select-".length)));
     await assertStageParked(page);
     assert.equal(await page.locator("#screen .bench-panel > *").count(), 0, "no hidden shelf, controls or thermometer");
@@ -4799,12 +4799,12 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(await mouthpiece.count(), 1);
     assert.equal(await hose.count(), 1);
     const pullGuide = [
-      "「吸う」で針を止め、左の下げ吸いで冷まし、右の上げ吸いで温めろ",
-      "真ん中は温度をキープ、中央の少し左で下げ、少し右で上げられる",
-      "星の虹で止めれば一口で最適温、金色の白金でも虹に近い温度だ",
-      "今の温度から一口で届く色だけ出る、出なければ温度を寄せろ",
-      "虹に入ったら2口で「提供」が一番だ、3口目から評価は少し下がる",
-      "蒸らしで被弾すると暴走マスが出て、止めると温度が乱れ葉が傷む",
+      "「吸う」で針を止め 左の下げ吸いで冷まし 右の上げ吸いで温めろ",
+      "真ん中は温度をキープ 中央の少し左で下げ 少し右で上げられる",
+      "星の虹で止めれば一口で最適温 金色の白金でも虹に近い温度だ",
+      "今の温度から一口で届く色だけ出る 出なければ温度を寄せろ",
+      "虹に入ったら2口で「提供」が一番だ 3口目から評価は少し下がる",
+      "蒸らしで被弾すると暴走マスが出て 止めると温度が乱れ葉が傷む",
     ];
     for (const [i, say] of pullGuide.entries()) {
       if (i) await nextSpot(page);
@@ -5421,7 +5421,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     const coach = page.locator(".vtc-say-text");
     const confirm = page.locator(t("vt-water-ok"));
     const level = () => waterPercent(page);
-    assert.equal(await coach.textContent(), "「注ぐ」を長押しだ。水面が下の点線に届いたら離せ");
+    assert.equal(await coach.textContent(), "「注ぐ」を長押しだ 水面が下の点線に届いたら離せ");
     assert.equal(await confirm.isDisabled(), true);
     // 注文の黄枠は軽い帯の上下に一致し、白線だけが水量に従って動く。
     const targetBand = await page.evaluate(() => {
@@ -5463,12 +5463,12 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     const shallow = await level();
     assert(await page.locator(".vtc-suction").evaluate(node => Number(node.style.getPropertyValue("--suction-pos")) === 0 && node.dataset.zone === "short"));
     assert(shallow > 0 && shallow < 44, `the first short pour stays below the light band: ${shallow}`);
-    assert.equal(await coach.textContent(), "「注ぐ」を長押しだ。水面が下の点線に届いたら離せ");
+    assert.equal(await coach.textContent(), "「注ぐ」を長押しだ 水面が下の点線に届いたら離せ");
     assert.equal(await confirm.isDisabled(), true);
     await holdShell(page, "vt-water-pour", 0, async () => {
       await page.waitForFunction(() => window.testWaterReading().level * 100 > 64);
     });
-    await page.waitForFunction(() => document.querySelector(".vtc-say-text")?.textContent === "少しこぼせ。「軽い」で離すと決定だ");
+    await page.waitForFunction(() => document.querySelector(".vtc-say-text")?.textContent === "少しこぼせ 「軽い」で離すと決定だ");
     assert.equal(await confirm.isDisabled(), true);
     assert(await page.locator(".vtc-suction").evaluate(node => Number(node.style.getPropertyValue("--suction-pos")) === 1 && node.dataset.out === "high"));
     await page.locator(t("vt-water-drain")).evaluate(button => {
@@ -5499,11 +5499,11 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     });
     assert.equal(draining.flow, "drain", "the snapshot is taken before releasing the drain button");
     assert(draining.level >= 44 && draining.level < 48, `the stop input is sent inside the light band: ${draining.level}`);
-    assert.equal(draining.coach, "そこだ。指を離せ");
+    assert.equal(draining.coach, "そこだ 指を離せ");
     assert.equal(draining.disabled, true, "even the correct level cannot be confirmed while draining");
     const ready = await level();
     assert(ready >= 44 && ready < 48, `draining returns to the light band: ${ready}`);
-    await page.waitForFunction(() => document.querySelector(".vtc-say-text")?.textContent === "軽めに入った。「決定」を押してくれ");
+    await page.waitForFunction(() => document.querySelector(".vtc-say-text")?.textContent === "軽めに入った 「決定」を押してくれ");
     assert.equal(await confirm.isDisabled(), false);
     assert.equal(await page.locator(".vtc-suction").getAttribute("data-zone"), "low");
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/water-light-lines.png` });
@@ -5658,10 +5658,10 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     const waterLive = await page.evaluate(() => document.querySelector("#screen .bench").craftGuide.text);
     const waterSpots = [
       { target: ".vtc-bottle", say: "煙は水をくぐって冷える", live: waterLive },
-      { target: ".vtc-bottle, .vtc-suction", say: "黄色い点線の間が右のゲージだ。下から軽い・普通・重いの順だ", live: waterLive },
-      { target: `${t("vt-water-drain")}, ${t("vt-water-pour")}`, say: "注ぐのは長押し。大会では手際も見られてる。一度で止めろ", live: waterLive },
-      { target: `${t("vt-water-drain")}, ${t("vt-water-pour")}`, say: "満タンで注ぎ続けるとあふれるぞ。こぼした分もあふれた分も減点だ", live: waterLive },
-      { target: ".vtc-suction", say: "水で決めた吸い感は、詰め方と穴あけでも動くぞ", live: waterLive, last: true },
+      { target: ".vtc-bottle, .vtc-suction", say: "黄色い点線の間が右のゲージだ 下から軽い・普通・重いの順だ", live: waterLive },
+      { target: `${t("vt-water-drain")}, ${t("vt-water-pour")}`, say: "注ぐのは長押し 大会では手際も見られてる 一度で止めろ", live: waterLive },
+      { target: `${t("vt-water-drain")}, ${t("vt-water-pour")}`, say: "満タンで注ぎ続けるとあふれるぞ こぼした分もあふれた分も減点だ", live: waterLive },
+      { target: ".vtc-suction", say: "水で決めた吸い感は 詰め方と穴あけでも動くぞ", live: waterLive, last: true },
     ];
     const waterButtons = () => page.evaluate(() => ["drain", "pour", "ok"].map((key) => document.querySelector(`[data-test="vt-water-${key}"]`).disabled));
     for (const [i, spot] of waterSpots.entries()) {
@@ -5882,11 +5882,11 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(await page.evaluate(() => document.querySelector(".vtc").dataset.step), "holes");
     const holesLive = await page.evaluate(() => document.querySelector("#screen .bench").craftGuide.text);
     const holesSpots = [
-      { target: t("vt-holes-foil"), say: "穴が多いほど吸いは軽く、少ないほど重くなる", live: holesLive },
-      { target: t("vt-holes-foil"), say: "狙う吸い感に合わせて、配置を選べ", live: holesLive },
-      { target: t("vt-holes-foil"), say: "針先の輪がひし形に重なったら押せ。見送ってもまた狙えるぞ", live: holesLive },
-      { target: t("vt-holes-poke"), say: "金色で離せ。押す長さを揃えるんだ", live: holesLive },
-      { target: ".vtc > .draw-feel-gauge", say: "白い点が今の吸い感、点線の輪が完成予想だ", live: holesLive, last: true },
+      { target: t("vt-holes-foil"), say: "穴が多いほど吸いは軽く 少ないほど重くなる", live: holesLive },
+      { target: t("vt-holes-foil"), say: "狙う吸い感に合わせて 配置を選べ", live: holesLive },
+      { target: t("vt-holes-foil"), say: "針先の輪がひし形に重なったら押せ 見送ってもまた狙えるぞ", live: holesLive },
+      { target: t("vt-holes-poke"), say: "金色で離せ 押す長さを揃えるんだ", live: holesLive },
+      { target: ".vtc > .draw-feel-gauge", say: "白い点が今の吸い感 点線の輪が完成予想だ", live: holesLive, last: true },
     ];
     for (const [i, spot] of holesSpots.entries()) {
       if (i) await nextSpot(page);
@@ -5919,7 +5919,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.deepEqual(choose.shell, choose.live, "the template cards are the game's");
     assert(choose.planned > 0 && choose.planned === choose.liveDots, `the planned marks are drawn on the foil ${JSON.stringify(choose)}`);
     assert.equal(choose.now, "pack");
-    assert.equal(choose.coach, "穴が多い・大きいと軽く、少ないと重くなるぞ。");
+    assert.equal(choose.coach, "穴が多い・大きいと軽く 少ないと重くなるぞ");
     const draw = page.locator(".vtc > .draw-feel-gauge");
     // 完成予想の輪が選択した位置へ移動し終わってから、現在の点と見比べる。
     const waitForRing = () => draw.locator(".draw-gauge-preview").evaluate(async ring => {
@@ -6245,7 +6245,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     const heatLive = await page.evaluate(() => document.querySelector("#screen .bench").craftGuide.text);
     const heatSpots = [
       { target: ".vtc-coal-hero", say: "炭の全面に火を入れる工程だ", live: heatLive },
-      { target: t("vt-heat-coal-0"), say: "白く光った瞬間に、その炭を取るぞ", live: heatLive, last: true },
+      { target: t("vt-heat-coal-0"), say: "白く光った瞬間に その炭を取るぞ", live: heatLive, last: true },
     ];
     for (const [i, spot] of heatSpots.entries()) {
       if (i) await nextSpot(page);
@@ -7062,7 +7062,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(new Set(posters.map(p => p.path)).size, posters.length, "全員が固有の背景を持つ");
     assert.equal(posters.find(p => p.charId === "ayatori").latin, "HORABUKI", "洞吹の英字表記");
     for (const { charId, path, square, rematch } of posters) {
-      assert.match(rematch, /勝った相手との再戦は、次の周回から/, charId);
+      assert.match(rematch, /勝った相手との再戦は 次の周回から/, charId);
       if (["naru", "kuraudo"].includes(charId)) assert.match(path, /character_intros\/graphic\/bg_/);
       else assert(square && path.endsWith(`/duel-cards/${charId}.webp`), charId);
     }
@@ -7093,7 +7093,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       assert.equal(await cancel.count(), 0);
       await option.tap();
       await cancel.waitFor();
-      assert.equal(await page.locator(".vt-visit-warning").innerText(), "直近4日で4回目の訪問です。\n今回の基本経験値は通常の80%。");
+      assert.equal(await page.locator(".vt-visit-warning").innerText(), "直近4日で4回目の訪問です\n今回の基本経験値は通常の80%");
       await cancel.tap();
       await waitScene(page, "map");
       assert.deepEqual(await page.evaluate(() => {
@@ -7155,7 +7155,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(await title.innerText(), "注意 基本EXP −20%");
     assert(await title.evaluate(el => el.offsetHeight === Math.round(parseFloat(getComputedStyle(el).lineHeight))
       && el.scrollWidth <= el.clientWidth), "減額の警告は見出し1行");
-    const message = "直近4日で4回目の訪問です。\n今回の基本経験値は通常の80%。";
+    const message = "直近4日で4回目の訪問です\n今回の基本経験値は通常の80%";
     assert.equal(await warning.innerText(), message);
     assert(await warning.evaluate(el => el.scrollHeight <= 2 * parseFloat(getComputedStyle(el).lineHeight) + 1), "訪問前の説明は回数と倍率の2行");
     await cancel.tap();
@@ -7199,10 +7199,10 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
         await back.waitFor({ state: "detached" });
       };
       await fits("中断したところから続けますか？", "第1章 DAY 5・夜");
-      await fits("打ち上げの会話を読み込めませんでした", "通信を確認して、もう一度お試しください。");
+      await fits("打ち上げの会話を読み込めませんでした", "通信を確認して もう一度お試しください");
       await setupDaily(page, { day: 5 });
       await fits("オートセーブできませんでした", "");
-      await fits("打ち上げの会話を読み込めませんでした", "通信を確認して、もう一度お試しください。");
+      await fits("打ち上げの会話を読み込めませんでした", "通信を確認して もう一度お試しください");
     }, { ...TALL, viewport, pageEntry: entry, pageReadySelector: t("vt-title-new") });
   }
   // 水煙VSのタイトル主導線（#6289）。「対戦モード」はスタート直下に同幅・同格で置き、サイズ選択から外す。招待兼用も維持する。

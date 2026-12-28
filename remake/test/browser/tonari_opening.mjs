@@ -59,7 +59,7 @@ await suite("tonari-opening", async check => {
       const opening = page.locator(".vt-opening.tonari-opening");
       const waitLine = text => page.waitForFunction(text =>
         document.querySelector('[data-test="vt-text"]')?.textContent.includes(text), text);
-      await waitLine("夕方のtonari。");
+      await waitLine("夕方のtonari");
       assert.equal(await opening.getAttribute("data-shot"), "room");
       const room = await opening.boundingBox();
       assert.ok(room?.width > 0 && room.height > 0);
@@ -203,7 +203,7 @@ await suite("tonari-opening", async check => {
         await page.waitForFunction(before => O531.lines.length > before.count || document.querySelector(".vn-text").textContent !== before.text, before);
       }
       assert.deepEqual(await page.evaluate(() => O531.cues), ["room", "lamps", "room", "room", "bowl", "customer", "hose", "depart", "empty", "room"]);
-      await page.waitForFunction(() => document.querySelector(".vn-next.show") && document.querySelector(".vn-text")?.textContent.includes("おう、はじめ"));
+      await page.waitForFunction(() => document.querySelector(".vn-next.show") && document.querySelector(".vn-text")?.textContent.includes("おう はじめ"));
       await page.evaluate(() => { O531.vn.vnTest.turbo = true; });
       await page.keyboard.press("Enter");
       await page.waitForFunction(() => O531.done, null, { timeout: 55000 });

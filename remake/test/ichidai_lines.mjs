@@ -34,7 +34,7 @@ for (const d of DATA.dialogues) {
     assert.equal(l.speaker, who, `${d.dialogue_id}: 話者は場面IDの相手と同じ`);
     assert.ok(PORTRAITS[who]?.faces.includes(l.face), `${d.dialogue_id}: ${who} に表情 ${l.face} が無い`);
     assert.ok(!/\n/.test(l.text), `${l.text}: 手動改行`);
-    assert.ok(!/。$/.test(l.text), `${l.text}: 文末に句点`);
+    assert.ok(!/[。、]/.test(l.text), `${l.text}: 句読点`);
     assert.ok([...l.text].length <= MAX_CHARS, `${l.text}: ${MAX_CHARS}字を超える`);
   }
 }

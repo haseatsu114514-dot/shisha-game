@@ -83,7 +83,7 @@ for (const chapter of [3, 4, 5]) {
   assert(!log.includes('__ch2_return_train'));
 }
 const intro=JSON.parse(read('data/dialogue/remake_ch2.json')).dialogues.find(d=>d.dialogue_id==='remake_ch2_departure').lines.map(l=>l.text||'').join('\n');
-assert.match(intro,/約束を果たしてから、数日がたった朝/); assert.doesNotMatch(intro,/優勝の翌朝|昨日の採点表|電車に乗った/);
+assert.match(intro,/約束を果たしてから 数日がたった朝/); assert.doesNotMatch(intro,/優勝の翌朝|昨日の採点表|電車に乗った/);
 console.log(JSON.stringify({groups:6,scope:'actual commute/station/night-plan modules + actual calendar callback; controlled VN/UI, no browser or real LOAD',passed:['home event after return','one fare after repeated return','city event stays in city until homecoming','cancel/throw/owner replacement stops event','insufficient fare walks home once, including at zero stamina in chapters 3–5','departure chronology']},null,2));
 
 // Run the actual calendar entry, night, sleep and morning functions together.
@@ -344,7 +344,7 @@ console.log('PASS: #1925 actual normal/after-close/rest invitation paths return 
   reset(); Object.assign(state.flags, readTo(1));
   await commute.namespace.returnCityHome();
   assert.equal(lastDialogue.dialogue_id, 'ch2_commute_return_tonari');
-  assert.match(lastDialogue.lines[0].text, /柚ヶ谷の駅で、地元へ戻る片道切符を200円で買った。/);
+  assert.match(lastDialogue.lines[0].text, /柚ヶ谷の駅で 地元へ戻る片道切符を200円で買った/);
   assert.equal(lastDialogue.lines.length, commuteDB.dialogues.ch2_commute_return_tonari.lines.length + 1);
   assert.equal(state.money, 800); assert.equal(state.flags._ch2_commute_day, 18); assert.equal(state.flags._ch2_region, 'home');
   // 昼の約束へ向かうために地元へ戻る時（slot 0）は、夜の電車の小品を読まない
@@ -422,7 +422,7 @@ assert.equal(state.slot, 0);
 for (const [flags, notices, scene] of [
   [{ _ch2_last_yuzugaya_day: undefined }, [], '__ch2_morning_train'],
   [{ _ch2_last_yuzugaya_day: 16 }, [], '__ch2_morning_train'],
-  [{}, ['今夜の予定は「試煙会」。'], '__ch2_morning_train'],
+  [{}, ['今夜の予定は「試煙会」'], '__ch2_morning_train'],
   [{ _ch2_commute_regulars: false }, [], 'ch2_commute_morning_regulars'],
 ]) {
   repeatMorning(flags);

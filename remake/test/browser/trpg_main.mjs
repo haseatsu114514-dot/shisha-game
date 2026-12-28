@@ -376,9 +376,9 @@ await suite("trpg-main", async run => {
   }, phone);
   for (const [label, options, choice, reply] of [
     ["club-recruit-pc", desktop,
-      "time", "ええ。お仕事が片づいた夜なら、こちらの準備も手伝ってくださるんですね"],
+      "time", "ええ お仕事が片づいた夜なら こちらの準備も手伝ってくださるんですね"],
     ["club-recruit-touch", compact,
-      "people", "ああ、まずはお一人。そこから手伝ってくださるんですね"],
+      "people", "ああ まずはお一人 そこから手伝ってくださるんですね"],
   ]) await check(label, async page => {
     await prepare(page, { club: false }); const before = await storageSnapshot(page);
     await page.goto(new URL("trpg-campaign-preview.html", baseURL).href);
@@ -628,7 +628,7 @@ await suite("trpg-main", async run => {
     await page.screenshot({ path: (process.env.ARTIFACT_DIR || ".codex/artifacts/trpg") + "/trpg-replay-choice-" + label + ".png" });
     await hit(page, "trpg-replay-save-yes");
     await button(page, "trpg-replay-save-question").waitFor({ state: "detached" });
-    assert.equal(await button(page, "trpg-replay-saved-status").textContent(), "本棚にリプレイを保存しました。");
+    assert.equal(await button(page, "trpg-replay-saved-status").textContent(), "本棚にリプレイを保存しました");
     assert.equal(await button(page, "trpg-ending-kicker").textContent(), tierLabel);
     assert.equal(await button(page, "trpg-ending-line").textContent(), story.campaign.aftermath[tier]);
     await assertFits(page, '[data-test="trpg-ending-kicker"], [data-test="trpg-ending-line"]');
@@ -644,7 +644,7 @@ await suite("trpg-main", async run => {
     assert.match(await button(page, "trpg-ending-club").textContent(), /部の実績 ＋[3-6]/);
     await hit(page, "trpg-finish");
     await page.getByRole("heading", { name: "今夜の卓を終えました" }).waitFor();
-    assert.equal(await page.locator(".trpg-campaign-notice").textContent(), "本棚にリプレイを保存しました。");
+    assert.equal(await page.locator(".trpg-campaign-notice").textContent(), "本棚にリプレイを保存しました");
     const returned = await snapshot(page);
     const savedReturn = JSON.parse((await storageSnapshot(page)).local.suien_remake_save);
     assert.equal(returned.slot, ending.slot, "Returning to the cafe does not spend another action");
@@ -727,7 +727,7 @@ await suite("trpg-main", async run => {
       await button(page, "trpg-replay-save-question").waitFor();
       const beforeDecline = await storageSnapshot(page);
       await hit(page, "trpg-replay-save-no");
-      assert.equal(await button(page, "trpg-replay-saved-status").textContent(), "リプレイは保存しませんでした。");
+      assert.equal(await button(page, "trpg-replay-saved-status").textContent(), "リプレイは保存しませんでした");
       assert.deepEqual(await storageSnapshot(page), beforeDecline, "Declining does not write a replay or save again");
       await hit(page, "trpg-finish");
       assert.match(await growth.textContent(), /TRPG経験値 ＋1.*全員の判定に＋1.*累計 2.*あと1卓/);
@@ -755,7 +755,7 @@ await suite("trpg-main", async run => {
     await open(page);
     await hit(page, "trpg-bookshelf-open");
     const legacy = button(page, "trpg-shelf-story-shark-last-order");
-    assert.match(await legacy.textContent(), /詳しい記録のない回は、結末の概要だけ残っています/);
+    assert.match(await legacy.textContent(), /詳しい記録のない回は 結末の概要だけ残っています/);
     assert.equal(await legacy.locator("button").count(), 0, "an old summary has no replay button");
     assert.equal(await legacy.locator("li", { hasText: "未記録" }).count(), 3, "an old summary does not earn tiers retroactively");
     await hit(page, "trpg-bookshelf-close");
@@ -882,7 +882,7 @@ await suite("trpg-main", async run => {
     await hit(page, "trpg-campaign-close"); await open(page);
     assert(await button(page, "trpg-play-shark-last-order").isDisabled());
     await hit(page, "trpg-campaign-close"); await open(page, { nightBusy: true });
-    assert.match(await button(page, "trpg-campaign-notice").textContent(), /今夜は本編のため、卓は別の夜に/);
+    assert.match(await button(page, "trpg-campaign-notice").textContent(), /今夜は本編のため 卓は別の夜に/);
     await hit(page, "trpg-buy-ordinary-cup"); assert(await button(page, "trpg-play-ordinary-cup").isDisabled());
   });
   await check("retained-shelf-module-is-read-only-without-title-entry", async page => {

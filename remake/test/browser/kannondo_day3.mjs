@@ -157,7 +157,7 @@ await suite("kannondo-day3", async (check) => {
     const reminder = page.getByRole("dialog", { name: "LIMEのお誘い", exact: true });
     await reminder.waitFor();
     assert.equal(await reminder.locator(".modal-body").textContent(),
-      "スミさんからの今日のお誘い、返事は今のうちだ。");
+      "スミさんからの今日のお誘い 返事は今のうちだ");
     await press(t("venue-invite-go"));
     await page.waitForFunction(() => __remake.state.day === 3 && __remake.state.slot === 1
       && document.querySelector(".map:not(.done)"));

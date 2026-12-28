@@ -31,7 +31,7 @@ for (const selected of choice.choices) {
   const lines = source.lines.flatMap(line => line === choice ? source.branches[selected.next] : [line]);
   assert(lines.some(line => /水/.test(line.text)));
   assert(lines.some(line => /注文/.test(line.text)));
-  assert(lines.some(line => /日を決めるかどうかは、まだこれから/.test(line.text)));
+  assert(lines.some(line => /日を決めるかどうかは まだこれから/.test(line.text)));
 }
 for (const line of [...source.lines, ...Object.values(source.branches).flat()]) {
   assert(!["apply", "set_flag", "remember"].includes(line.type), "Ordinary work must not grant rewards or complete an optional scene");
@@ -62,7 +62,7 @@ const lab = () => def.mapOptions().regions.find(region => region.id === "widehan
 const tonari = spots => spots.find(spot => spot.id === "tonari");
 const before = structuredClone(fresh);
 assert.equal(def.untilDay, 150, "The daily loop ends at the doctor's deadline (chapter day 90 = day 150)");
-assert.match(def.undatedNote, /いつでもできる。急がなくていい/);
+assert.match(def.undatedNote, /いつでもできる 急がなくていい/);
 assert.equal(progress.chapterFiveCallOpen(fresh), true, "The doctor can be challenged from the first day");
 assert.equal(tonari(home()).hasNew?.(), true, "Mashiro's visit is available on the first day");
 assert.equal(tonari(chapterFiveHomeSpots()).hasNew, undefined, "The shared spot isn't mutated");
@@ -78,7 +78,7 @@ const call = () => home().find(spot => spot.id === "ch5_call");
 assert.deepEqual([call()?.kind, call()?.mapObjective], ["ch5_call", null], "The call is open on the first day, without pulling the cursor from tonari");
 assert.equal(def.mapOptions().regions.length, 4, "Other places remain accessible");
 assert.equal(lab()?.destinationType, "lab");
-assert.match(lab().desc, /いつでもできる。\n期限の90日目まであと89日/);
+assert.match(lab().desc, /いつでもできる \n期限の90日目まであと89日/);
 assert.deepEqual([lab().mapFinale.left, lab().mapObjective?.label], [89, "本編のつづき"], "The lab card shows the deadline; the first visit is guided");
 assert.deepEqual(fresh, before, "Showing the map must not consume time or create a visit");
 fresh.slot = 1;

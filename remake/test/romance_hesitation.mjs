@@ -49,7 +49,7 @@ check("呼称・名乗りの境界・凛想の立ち絵ID", () => {
   assert.equal(loverCallName("ageha", { ...base(["ageha"]), loverEventsSeen: ["lover_ageha_lv1"] }), "あげは");
   const agehaSeen = { ...base(["ageha"]), loverEventsSeen: ["lover_ageha_lv1"] };
   const hesitation = createRomanceHesitation(agehaSeen, { target: "noor", kind: "commit" });
-  assert.equal(hesitation.view().memories[0].line.text, "（あげはの顔が、浮かんだ）");
+  assert.equal(hesitation.view().memories[0].line.text, "（あげはの顔が 浮かんだ）");
   assert.equal(hesitation.choose("continue", agehaSeen).status, "pending");
   assert.deepEqual(hesitation.choose("continue", agehaSeen).apology.map(l => l.text), ["（あげは……ごめん）"]);
   assert.deepEqual(ids.map(id => loverCallName(id, base())), ["栞さん", "つむぎちゃん", "凛想さん", "あげはさん", "ましろちゃん", "サメちゃん", "ひよりさん", "ヌールさん"]);

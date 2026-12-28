@@ -90,13 +90,13 @@ for (const scene of hiyori) {
 assert.match(hiyori[0].metadata.bg, /bg_axe_lounge_night/);
 assert.match(sceneText(hiyori[0]), /斧/);
 assert.match(sceneText(hiyori[1]), /ラーメン|味噌|替え玉/);
-assert.match(sceneText(hiyori[2]), /総務、これにて閉店/);
+assert.match(sceneText(hiyori[2]), /総務 これにて閉店/);
 assert.match(sceneText(hiyori[2]), /延長申請/);
 assert.match(sceneText(hiyori[3]), /儚い/);
 assert.match(sceneText(hiyori[3]), /見つけ/);
 // Lv5は休む場所の確立。後日談では同じ「半透明・肩五分」を繰り返さず、
 // 仕事を区切ったひよりも相手を気遣い、必要な日は迎えを頼める関係へ。
-for (const motif of ["総務、閉店", "半透明", "肩、五分", "捕まえて"]) {
+for (const motif of ["総務 閉店", "半透明", "肩 五分", "捕まえて"]) {
   assert.ok(sceneText(hiyori[4]).includes(motif), `Lv5 keeps its rest motif ${motif}`);
 }
 const epilogue = JSON.parse(readFileSync(new URL("../../data/dialogue/ending.json", import.meta.url), "utf8"))
@@ -105,8 +105,8 @@ assert.equal(epilogue.metadata.private_scene, true);
 const epilogueText = sceneText(epilogue);
 assert.match(epilogueText, /明日の私に任せる/, "Hiyori sets her own work boundary");
 assert.match(epilogueText, /相談したい？.*ご飯にする？/, "Hiyori asks instead of deciding for Hajime");
-assert.match(epilogueText, /今日は俺が、見つけてもらう番/, "Hajime can receive care too");
-assert.match(epilogueText, /食べたあとの片づけは、二人で/, "They share the meal cleanup");
+assert.match(epilogueText, /今日は俺が 見つけてもらう番/, "Hajime can receive care too");
+assert.match(epilogueText, /食べたあとの片づけは 二人で/, "They share the meal cleanup");
 assert.match(epilogueText, /来週は締め日.*迎えはお願い/, "Hiyori still asks for support on busy days");
 assert.match(epilogueText, /ラーメン屋/);
 assert.match(epilogueText, /味玉.*二つ/);
@@ -126,10 +126,10 @@ const mashiroLv2 = milestones.find(scene => scene.dialogue_id === "lover_mashiro
 const mashiroLv3 = milestones.find(scene => scene.dialogue_id === "lover_mashiro_lv3");
 assert.match(sceneText(mashiroLv2), /好きな濃さ/);
 assert.match(sceneText(mashiroLv2), /タイマーが鳴った.*手をほどき.*お茶を仕上げた/);
-assert.match(sceneText(mashiroLv2), /飲み終わったら、また貸す/);
+assert.match(sceneText(mashiroLv2), /飲み終わったら また貸す/);
 assert.match(sceneText(mashiroLv2), /タイマーなしで借りる/);
 assert.match(sceneText(mashiroLv3), /どんな重さが好き.*教えてくれる/);
-assert.match(sceneText(mashiroLv3), /重ければ、何でもいいわけじゃない/);
+assert.match(sceneText(mashiroLv3), /重ければ 何でもいいわけじゃない/);
 assert.match(sceneText(mashiroLv3), /紅茶も残るのが好き/);
 assert.match(sceneText(mashiroLv3), /一緒に来てくれる.*僕が重いのを頼むお店/);
 console.log("OK: Mashiro keeps her tea preferences and speaks about her own taste");
@@ -201,9 +201,8 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
       for (const line of short.lines) {
         assert.ok(!("speaker" in line) || line.speaker === "", `${id}/${venue}: the lover (speaker omitted) or narration ("")`);
         assert.ok(width(line.text) <= 48, `${id}/${venue}: line exceeds 48 (${line.text})`);
-        if (line.speaker === "") assert.match(line.text, /。$/, `${id}/${venue}: narration ends with 。`);
-        else {
-          assert.doesNotMatch(line.text, /。$/, `${id}/${venue}: speech has no trailing 。 (${line.text})`);
+        assert.doesNotMatch(line.text, /[。、]/, `${id}/${venue}: no 句読点 (${line.text})`);
+        if (line.speaker !== "") {
           assert.ok(assetExists(`assets/sprites/characters/${id}/chr_${id}_${line.face}.png`), `${id}/${venue}: face ${line.face}`);
         }
         // 声を変えるのは、サメちゃんのコロちゃん（腹話術の表情）だけ
@@ -244,7 +243,7 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
     const scene = dateScene("tsumugi", venue);
     assert.equal(scene.dialogue_id, "remake_date_tsumugi");
     assert.equal(scene.metadata.bg, `res://assets/backgrounds/${venue.bg}`);
-    assert.match(scene.lines[0].text, new RegExp(`^${slot === 0 ? "定休日の午後。" : "仕事を終えてから。"}『${venue.name}』で、.+といつもの一台を分け合う。$`));
+    assert.match(scene.lines[0].text, new RegExp(`^${slot === 0 ? "定休日の午後" : "仕事を終えてから"}『${venue.name}』で .+といつもの一台を分け合う$`));
     assert.ok(width(scene.lines[0].text) <= 48, scene.lines[0].text);
     assert.deepEqual(scene.lines.slice(1, -1).map(line => line.text), plan.short.lines.map(line => line.text));
     assert.deepEqual(scene.lines.slice(1, -1).map(line => line.speaker), plan.short.lines.map(line => line.speaker ?? "tsumugi"));
@@ -312,7 +311,7 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
   assert.ok(/はじめ(?![くさ])/.test(milestones.find(scene => scene.dialogue_id === "lover_samechan_lv5").lines.filter(line => line.speaker === "samechan").map(line => line.text).join("\n")), "samechan 「はじめ」 is in Lv5");
   // Lv5 の告白だけ、一度口調が崩れて「……はじめさんが、好きです」（意図した演出。#4550 A・2026-12-01 オーナー決定で main の文面を維持）
   assert.deepEqual(text("samechan").match(/はじめさん/g), ["はじめさん"], "samechan says はじめさん only in the Lv5 confession");
-  assert.match(text("samechan"), /……はじめさんが、好きです。面白い話ができない日も、隣にいてほしい/);
+  assert.match(text("samechan"), /……はじめさんが 好きです 面白い話ができない日も 隣にいてほしい/);
   assert.match(text("hiyori"), /ポニーテールのゴムを外す/);
   assert.match(text("hiyori"), /ほどけて落ち/);
   {
@@ -350,7 +349,7 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
       assert.ok(["", who, "hajime"].includes(line.speaker), `${id}: speaker ${line.speaker}`);
     }
     // 台詞の文末に句点を付けない
-    assert.ok(!scene.lines.some(line => /。$/.test(line.speaker ? line.text : "")), `${id}: no sentence-final 。 in speech`);
+    assert.ok(!scene.lines.some(line => /[。、]/.test(line.text || "")), `${id}: no 句読点`);
   }
   const milestone = id => dialogues.find(entry => entry.dialogue_id === id);
   assert.doesNotMatch(sceneText(milestone("lover_minto_lv3_b")), /既読スルー|言い訳/);
@@ -368,8 +367,8 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
   const tsumugiClose = dialogues.find(entry => entry.dialogue_id === "lover_tsumugi_lv2_b");
   // 暗い顔（evil）と、目が笑っていない笑顔（hollow_smile・TSG04）は同じ二行に置く。
   assert.deepEqual(tsumugiClose.lines.filter(line => line.speaker === "tsumugi" && ["evil", "hollow_smile"].includes(line.face)).map(line => [line.face, line.text]), [
-    ["evil", "……あと、三十秒だけ"],
-    ["hollow_smile", "……店に、嫉妬しそうでした。……いえ、嘘です。半分です"],
+    ["evil", "……あと 三十秒だけ"],
+    ["hollow_smile", "……店に 嫉妬しそうでした ……いえ 嘘です 半分です"],
   ]);
   // 絵のある3場面: 既存の絵への接続（X3）と、試作の3枚（凛想・ヌール・ひより）の採用
   const cgOf = id => (dialogues.find(entry => entry.dialogue_id === id)?.lines || []).filter(line => line.type === "show_cg").map(line => line.cg_id);

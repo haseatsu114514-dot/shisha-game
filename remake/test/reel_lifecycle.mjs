@@ -73,7 +73,7 @@ async function checkInstallation(label, run, touch = false, preview = false) {
       assert.match(text, /チェリー・ベル・ボーナスで経験値/);
       assert.match(text, /ハズレ・リプレイはなし/);
       assert.doesNotMatch(text, /能力は少し伸びる/);
-    } else assert.match(text, /能力は少し伸びる。天井で必ず当たる/);
+    } else assert.match(text, /能力は少し伸びる 天井で必ず当たる/);
     const widths = await guide.locator('.rn-tile-body').evaluateAll(nodes => nodes.map(n => [n.scrollWidth, n.clientWidth]));
     for (const [scroll, client] of widths) assert(scroll <= client + 1, "遊び方が横にはみ出した");
   };

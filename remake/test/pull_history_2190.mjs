@@ -379,7 +379,7 @@ for (const [steamSeconds, extra] of [[480, false], [600, false], [480, true]]) {
   // 2026-12-23 オーナー「葉っぱの持ちも少し気にする必要あるバランスに」: 調整は安全な口数でも一口ごとに葉が減る。提供の吸い出しは減らない。
   const sip = life.LEAF_DAMAGE.careSip * life.leafDamagePerPull(cs), careSips = rounds.filter(result => result !== restored.pull).reduce((sum, result) => sum + result.pulls, 0);
   assert.equal(h.metrics.results, 3);
-  assert.match(judgeComment(restored), /提供も2回の調整も、いい温度だった/);
+  assert.match(judgeComment(restored), /提供も2回の調整も いい温度だった/);
   if (extra) {
     assert.equal(restored.leaf.dmg, careSips * sip + 13 / 16, "The third care pull adds the over-pull damage");
     assert(restored.leaf.hp > 0);
@@ -403,7 +403,7 @@ for (const [steamSeconds, extra] of [[480, false], [600, false], [480, true]]) {
   } else {
     assert.equal(restored.leaf.dmg, careSips * sip, "Only the care sips wear the leaf in safe rounds");
     assert(after.ideal[1] - after.ideal[0] < before.ideal[1] - before.ideal[0], "The worn leaf narrows the ideal band");
-    assert.match(improvementOf(restored), /同じ手順でもう一台作り、今回の仕上がりを再現/);
+    assert.match(improvementOf(restored), /同じ手順でもう一台作り 今回の仕上がりを再現/);
   }
   assert.equal(JSON.stringify(restored), snapshot, "Reviewing the saved history does not change results");
   console.log(JSON.stringify({ steamSeconds, extra, counts: rounds.map(result => result.pulls), damage: restored.leaf.dmg,

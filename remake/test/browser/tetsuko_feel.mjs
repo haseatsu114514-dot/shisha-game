@@ -18,9 +18,9 @@ import { onlyPart } from "./part.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 // 心の声は肉球3つから、その日と回数で一つ選ぶ（tetsuko-voice.js）。文末に。は付かない。
-const TREAT_THOUGHT = ["この匂い。待ってた", "遅い。でも、合格だ", "一口でいい。……嘘。全部", "この匂いなら、文句はない", "味見は済んだ。おかわりはなし", "俺の分を、先に出せ", "うまくて、ちょっと怒れない", "うまい。……礼は、喉で鳴らす"];
-const LEAVE_THOUGHT = ["そこまで送る。その先は、自分で帰れ", "送るのは、ここまでだ", "明日も顔を見せろ", "戸の前までが、俺の縄張り", "振り返るな。照れる", "戸の前までが、俺の仕事だ", "……また来い。待ってる、かも", "行ってこい。席は、あけとく"];
-const LAP_THOUGHT = ["あったかい。きみ、しばらく動くな", "降りない。この膝は、俺の", "動くな。今、いいところだ", "重いのは、俺だ。我慢しろ", "この席、気に入った", "この膝、貸切だ", "きみの膝が、いちばんいい", "……このまま、夕方まで"];
+const TREAT_THOUGHT = ["この匂い 待ってた", "遅い でも 合格だ", "一口でいい ……嘘 全部", "この匂いなら 文句はない", "味見は済んだ おかわりはなし", "俺の分を 先に出せ", "うまくて ちょっと怒れない", "うまい ……礼は 喉で鳴らす"];
+const LEAVE_THOUGHT = ["そこまで送る その先は 自分で帰れ", "送るのは ここまでだ", "明日も顔を見せろ", "戸の前までが 俺の縄張り", "振り返るな 照れる", "戸の前までが 俺の仕事だ", "……また来い 待ってる かも", "行ってこい 席は あけとく"];
+const LAP_THOUGHT = ["あったかい きみ しばらく動くな", "降りない この膝は 俺の", "動くな 今 いいところだ", "重いのは 俺だ 我慢しろ", "この席 気に入った", "この膝 貸切だ", "きみの膝が いちばんいい", "……このまま 夕方まで"];
 const voiced = (lead, thoughts) => `${lead}.*（(?:${thoughts.join("|")})）`;
 const TREAT_CAPTION = voiced("顔を洗い", TREAT_THOUGHT);
 const LEAVE_CAPTION = voiced("戸の前までついてきた", LEAVE_THOUGHT);
@@ -261,11 +261,11 @@ await suite("tetsuko-feel", async run => {
     assert.match(await guide.textContent(), /ボスの器/);
     await guide.locator(dt("activity-tutorial-go")).tap();
     assert.equal(await page.locator("#stage").evaluate(stage => stage.scrollLeft), 0, "説明を閉じても縦画面の操作板は中央にある");
-    assert.match(await get("caption").textContent(), /ましろ「ダブアポ、/);
+    assert.match(await get("caption").textContent(), /ましろ「ダブアポ/);
     assert.match(await page.locator(".tt-line").innerText(), /変わった猫が来てもおかしくないさ/);
     await page.getByRole("button", { name: "ダブアポにりんごをひとかけあげる" }).tap();
-    assert.match(await get("caption").textContent(), /目を細めて、しゃくっとかじった/);
-    assert.match(await page.locator(".tt-line").innerText(), /はじめ[\s\S]*なんか、アダムさんみたいだな/);
+    assert.match(await get("caption").textContent(), /目を細めて しゃくっとかじった/);
+    assert.match(await page.locator(".tt-line").innerText(), /はじめ[\s\S]*なんか アダムさんみたいだな/);
     await get("guest-double_apple").tap();
     assert.match(await get("caption").textContent(), /てつこに真ん中を空け/);
     await showTools(page);
@@ -273,7 +273,7 @@ await suite("tetsuko-feel", async run => {
     await get("book-switch").tap();
     await get("visitor-page").tap();
     await get("card-double_apple").tap();
-    assert.match(await get("book-panel").innerText(), /好物はりんご。座布団を右、左とふみふみ/);
+    assert.match(await get("book-panel").innerText(), /好物はりんご 座布団を右 左とふみふみ/);
     await get("panel-close").tap();
     await get("pantry-open").tap();
     await get("leave-food").check();
@@ -303,7 +303,7 @@ await suite("tetsuko-feel", async run => {
     await get("photo").tap();
     await takePicture(page, { touch: true });
     await finishPicture(page);
-    assert.match(await get("caption").textContent(), /てつこを囲む猫たちを、手帳の一枚に残した/);
+    assert.match(await get("caption").textContent(), /てつこを囲む猫たちを 手帳の一枚に残した/);
     await get("book").tap();
     await get("book-switch").tap();
     await get("card-gathering").tap();
@@ -786,7 +786,7 @@ await suite("tetsuko-feel", async run => {
     assert.equal(await get("turns").getAttribute("aria-label"), "あと 0 回");
     assert.equal(await page.evaluate(() => document.querySelector('[data-test="tetsuko-visit-notice"]').textContent), "今日のふれあいはおしまい");
     assert((await page.evaluate(() => window.__visitNotices)).includes("そろそろおしまい"));
-    assert(await page.evaluate(() => window.__tetsukoFeedback.texts.some(text => /今日はこれぐらいにしておこう。$/.test(text))), "She wraps the day up");
+    assert(await page.evaluate(() => window.__tetsukoFeedback.texts.some(text => /今日はこれぐらいにしておこう$/.test(text))), "She wraps the day up");
     const card = get("result");
     await card.waitFor();
     assert.deepEqual([await card.getAttribute("data-hearts"), await card.getAttribute("data-gain"), await card.getAttribute("data-level"), await card.getAttribute("data-gifts")], ["3", "7", "0", ""]);
@@ -832,7 +832,7 @@ await suite("tetsuko-feel", async run => {
     await page.waitForFunction(() => document.querySelector('[data-test="tetsuko-time-screen"]')?.dataset.ended === "turns", null, { timeout: 10000 });
     const end = await hud(page);
     assert.deepEqual([end.joy, end.hearts, end.left], [6, 0, 0], "Her hearts dropped twice (8 and 6) and then she just ignored it");
-    assert.match(await get("caption").textContent(), /今日はこれぐらいにしておこう。|どんぐり/);
+    assert.match(await get("caption").textContent(), /今日はこれぐらいにしておこう|どんぐり/);
     const card = get("result");
     await card.waitFor();
     assert.deepEqual([await card.getAttribute("data-hearts"), await card.getAttribute("data-gain"), await card.getAttribute("data-level"), await card.getAttribute("data-up"),

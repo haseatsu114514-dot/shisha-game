@@ -12,7 +12,7 @@ async function setup(page) {
     A.chapter.setupHooks(); A.vn.vnTest.turbo = true;
     A.trace = [];
     A.vn.hooks.onLine = (id, line) => A.trace.push({ id, text: line.text, key: line._seenKey, speaker: line.speaker });
-    A.room = A.data.DB.dialogues.ch1_tournament_arrival.lines.find(l => l.text?.startsWith("出場者控室に入る。" )).text;
+    A.room = A.data.DB.dialogues.ch1_tournament_arrival.lines.find(l => l.text?.startsWith("出場者控室に入る" )).text;
   });
 }
 

@@ -723,7 +723,7 @@ await suite("shop-ui", async check => {
     let saved = await savedState();
     assert.equal(saved.money, 30000 - 10200);
     assert.equal(saved.kujiTickets, 1 + 2, "10,200円の会計で2枚");
-    assert.match(await page.locator('.toast.good').last().innerText(), /仕入れが完了しました。サービスで、くじ券を2枚もらった/);
+    assert.match(await page.locator('.toast.good').last().innerText(), /仕入れが完了しました サービスで くじ券を2枚もらった/);
     for (let i = 0; i < 2; i++) await tap(page, 'buy-vanilla'); // 3,400円
     await tap(page, 'shop-checkout');
     saved = await savedState();
@@ -775,7 +775,7 @@ await suite("shop-ui", async check => {
       const reach = platform === 'touch' ? 38 : 44;
       assert(help.across >= reach && help.down >= reach, `「?」の押せる範囲は見た目より広い（${reach}px 以上）: ${JSON.stringify(help)}`);
       await tap(page, 'kuji-help');
-      assert.match(await page.locator('.modal-box.shop-dialog').innerText(), /ガラガラを1回まわすと玉が1つ出て、色で賞が決まる。同じ賞の中でも、どの景品かは抽選で決まる。残りの玉の数と賞品は上に出ている/);
+      assert.match(await page.locator('.modal-box.shop-dialog').innerText(), /ガラガラを1回まわすと玉が1つ出て 色で賞が決まる 同じ賞の中でも どの景品かは抽選で決まる 残りの玉の数と賞品は上に出ている/);
       assert.match(await page.locator('.kuji-detail-prizes').first().innerText(), /A賞.*琥珀アマバースト/);
       await page.locator('[data-test="kuji-help-close"]').click();
       await page.locator('[data-test="shop-leave"]').click();
@@ -837,7 +837,7 @@ await suite("shop-ui", async check => {
       assert.match(await page.locator('.kuji-row').first().innerText(), /玉の残り\s*44\/45/);
       await tap(page, 'kuji-g10000');
       await page.locator('.kuji-card.reveal').waitFor();
-      assert.match(await page.locator('.kuji-card.reveal .kuji-dupe').innerText(), /持っているので、中古買い取りの8,000円を受け取った/);
+      assert.match(await page.locator('.kuji-card.reveal .kuji-dupe').innerText(), /持っているので 中古買い取りの8,000円を受け取った/);
       await capture(page, `kuji-tiers-dupe-${platform}`);
       await tap(page, 'kuji-reveal');
       saved = await page.evaluate(() => JSON.parse(localStorage.getItem(S.core.SAVE_KEY)));
@@ -892,8 +892,8 @@ await suite("shop-ui", async check => {
       assert.match(detail, /A賞.*天空ファンネル.*紅炎アマバースト（くじ券20枚付き）/s);
       assert.match(detail, /B賞.*南国リゾート 5種セット（各60g）（くじ券20枚付き）/s);
       assert.match(detail, /このくじ1回分のくじ券（40枚）に替わる/);
-      assert.match(detail, /くじ券は、どのくじにも1枚500円分として使える（このくじは1回40枚）/);
-      assert.match(detail, /Dr\.fookahで買い物をすると、5,000円ごとにサービスで1枚もらえる/);
+      assert.match(detail, /くじ券は どのくじにも1枚500円分として使える（このくじは1回40枚）/);
+      assert.match(detail, /Dr\.fookahで買い物をすると 5,000円ごとにサービスで1枚もらえる/);
       await tap(page, 'kuji-help-close');
       // 先頭は持っている限定台（40枚に替わる）、次は券の付かないC賞にして支払いだけを見る。
       await page.evaluate(() => {
@@ -908,7 +908,7 @@ await suite("shop-ui", async check => {
       await row.locator('[data-test="kuji-g20000"]').scrollIntoViewIfNeeded(); await tap(page, 'kuji-g20000');
       await page.locator('.kuji-card.reveal').waitFor();
       assert.match(await page.locator('.kuji-card.reveal').innerText(), /S賞[\s\S]*MELTY PUFF柄の特注台/);
-      assert.match(await page.locator('.kuji-card.reveal .kuji-dupe').innerText(), /持っているので、くじ券を40枚受け取った/);
+      assert.match(await page.locator('.kuji-card.reveal .kuji-dupe').innerText(), /持っているので くじ券を40枚受け取った/);
       await capture(page, `kuji-limited-dupe-${platform}`);
       await tap(page, 'kuji-reveal');
       let saved = await savedState();

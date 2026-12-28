@@ -147,7 +147,7 @@ try {
     for (const [id, ok] of shown.images) assert(ok, `画像が読めない: ${id}`);
     // 適温の幅には比べる基準、評価には工程ごとの点（重み付き）、性能は形で決まること
     assert.equal(await frame.locator('#res-width-base').textContent(), '標準 ×1.00');
-    assert.match(await frame.locator('#res-why').textContent(), /性能は形で決まり、評価では変わらない/);
+    assert.match(await frame.locator('#res-why').textContent(), /性能は形で決まり 評価では変わらない/);
     assert.deepEqual(await frame.locator('#res-steps li small').allTextContents(), ['芯出し', 'くぼみ', '挽き上げ', '形', '糸切り']);
     assert.match(await frame.locator('#res-score-head').textContent(), /^評価S（\d+点）/);
     assert.deepEqual(await page.evaluate(() => window.__messages), [], '「これにする」の前は何も送らない');

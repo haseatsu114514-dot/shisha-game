@@ -69,7 +69,7 @@ for (const c of ALL_MINTO_CHEKIS) {
   assert.equal(/栞/.test(textOf(scene)), !!c.secret, c.scene);
   for (const line of [...scene.lines, ...Object.values(scene.branches || {}).flat()]) {
     if (!line.text) continue;
-    assert.equal(line.text.endsWith("。"), line.speaker === "", line.text);
+    assert(!/[。、]/.test(line.text), line.text);
     assert(!line.text.includes("\n"), line.text);
     assert(["", "minto", "hajime"].includes(line.speaker), line.text);
   }

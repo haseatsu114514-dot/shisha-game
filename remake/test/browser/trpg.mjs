@@ -379,7 +379,7 @@ try {
       await hit(page, '[data-test="trpg-hypothesis-quiet"]'); await nextLines(page);
       assert.equal((await snap()).hypothesis, "quiet"); assert.equal((await snap()).profileId, "quiet");
       await hit(page, '[data-test="trpg-help"]');
-      assert.match(await page.locator(".trpg-help-glossary").nth(1).textContent(), /じっくり調べる.*自分の役の観察で判定。勢いは使わず、星の評価にも含めない。成功で2つ、ひと手間で1つ/);
+      assert.match(await page.locator(".trpg-help-glossary").nth(1).textContent(), /じっくり調べる.*自分の役の観察で判定 勢いは使わず 星の評価にも含めない 成功で2つ ひと手間で1つ/);
       // 「？」を閉じて卓に戻してから終える（押した直後のボタンは、名前の札が一瞬だけ下に出る）。
       await hit(page, '[data-test="trpg-help-close"]');
       await page.evaluate(() => document.activeElement?.blur());
@@ -903,7 +903,7 @@ try {
     { label: "shark-vibration-touch", profile: "vibration", choices: { tool: "sealed", route: "roof", finale: "silence" }, ending: "世界一静かなエンドロール", seed: 14,
       options: PHONE },
     { label: "shark-light-pc", profile: "light", choices: { tool: "beacon", route: "channel", finale: "signal" }, ending: "海上プレミア上映", seed: 4, options: {} },
-    { label: "shark-sequel-small-touch", profile: "scent", choices: { tool: "beacon", route: "roof", finale: "silence" }, ending: "そして、翌朝の予告編", seed: 5,
+    { label: "shark-sequel-small-touch", profile: "scent", choices: { tool: "beacon", route: "roof", finale: "silence" }, ending: "そして 翌朝の予告編", seed: 5,
       options: SMALL_PHONE },
   ];
   for (const movie of movies) await run(movie.label, { scenario: "shark-last-order", traveler: movie.profile, seed: movie.seed }, movie.options, async page => {

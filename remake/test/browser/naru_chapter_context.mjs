@@ -26,7 +26,7 @@ await suite('naru-chapter-context', async check => {
         }
         return out;
       });
-      const premature=/いよいよ大会|大会前|大会が近い|大会の日の煙|大会の……お守り|大会でも、ちゃんと|大会では、あの『可愛さ』|君の大会、見に行けない/;
+      const premature=/いよいよ大会|大会前|大会が近い|大会の日の煙|大会の……お守り|大会でも ちゃんと|大会では あの『可愛さ』|君の大会 見に行けない/;
       for(const result of results) {
         assert.equal(result.completed,true,result.id);
         assert.equal(result.story,result.expected,`${result.id}: real visit and LOAD retain progression`);
@@ -74,7 +74,7 @@ await suite('naru-chapter-context', async check => {
       });
       assert.equal(resumed.completed,true);assert.equal(resumed.chapter,2);assert.equal(resumed.story,targetIndex+1);
       assert.deepEqual(resumed.gifts,{tips:{},bowl:false});assert.match(resumed.text,/今日はゆっくり吸ってけよ/);
-      assert.doesNotMatch(resumed.text,/大会前の最後|本番、よろしく|勝った方が作る/);
+      assert.doesNotMatch(resumed.text,/大会前の最後|本番 よろしく|勝った方が作る/);
       const finale=await page.evaluate(async () => {
         const start=N.vn.backlog().length,completed=await N.spots.visitChar('naru'),s=N.core.state;
         // 別の保存を読み込むと会話LOGは消える（#4194 のLOG保持）ので、読んだ台詞はロードの前に控える
@@ -88,7 +88,7 @@ await suite('naru-chapter-context', async check => {
       assert.deepEqual(finale.gifts,{tips:{bond_naru_b:true},bowl:false});
       assert.equal(finale.story,targetIndex+1);assert.equal(finale.replay,false);assert.equal(finale.unchanged,true);
       assert.match(finale.text,/また一服したくなったか/);
-      assert.doesNotMatch(finale.text,/大会前の最後|本番、よろしく/);
+      assert.doesNotMatch(finale.text,/大会前の最後|本番 よろしく/);
     }, options);
   }
 });

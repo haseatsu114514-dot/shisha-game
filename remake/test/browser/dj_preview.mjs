@@ -424,7 +424,7 @@ async function checkLayouts(){
    // An interruption (tab hidden) pauses the set. The navi points at the playing deck's ▶, and that one press brings the set back where it stopped.
    await page.evaluate(()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));});
    const paused=await until(page,'paused',s=>!s.running&&s.state==='suspended',errors);assert.equal(paused.phase,'cue');assert.deepEqual(paused.playing,[false,false]);
-   await until(page,'paused navi',s=>/一時停止中。左の ▶ で続きから/.test(s.navi),errors);assert(await page.locator('#point-play-a').isVisible());assert.deepEqual((await snap(page)).points,['play-a']);
+   await until(page,'paused navi',s=>/一時停止中 左の ▶ で続きから/.test(s.navi),errors);assert(await page.locator('#point-play-a').isVisible());assert.deepEqual((await snap(page)).points,['play-a']);
    await page.evaluate(()=>{delete document.hidden;});
    await press('play-a');const resumed=await until(page,'resumed',s=>s.running,errors);assert.deepEqual(resumed.playing,[true,false]);assert.equal(resumed.cue.start,16);
    assert(resumed.beats[0]>=paused.beats[0]-.01&&resumed.beats[0]<paused.beats[0]+2,'the track continues from where it stopped');
@@ -446,7 +446,7 @@ async function checkLayouts(){
   // DJS29: the waiting track is drawn from the entry flag on (nothing before it), so the player sees where B comes in.
   await checkEntryWave(page,16);
   assert(await page.locator('#action').isHidden(),'countdown has priority over FX');
-  assert.match(await page.locator('#coaching').textContent(),/カウント 0 で、右の ▶/);
+  assert.match(await page.locator('#coaching').textContent(),/カウント 0 で 右の ▶/);
   // Touch must start the track on contact without waiting for a click on release.
   await pressIncomingAt(page,15.96,kind==='touch');
   const entered=await until(page,'entry',s=>s.phase==='mix'&&s.sync,errors);
@@ -497,7 +497,7 @@ async function checkLayouts(){
   for(let i=0;i<600;i++){
    const s=await snap(page);if(s.phase!=='mix')break;
    // hint and arrows are read in the same snapshot (the same frame): asking the page again a moment later raced the moving band on slow CI machines
-   if(!onLine&&s.hint==='いい感じ、そのまま'){onLine=true;assert.equal(s.arrows,false,'no arrows while the cap rides the band');}
+   if(!onLine&&s.hint==='いい感じ そのまま'){onLine=true;assert.equal(s.arrows,false,'no arrows while the cap rides the band');}
    const target=s.guide==null?s.mix:s.guide,diff=target-s.mix;
    if(kind==='pc'){
     // PageUp advances 0.1 while a single arrow key only moves 0.005 per browser round trip.
@@ -634,9 +634,9 @@ async function checkPerformance(){
   assert.equal(await page.locator('#coaching').textContent(),'０で同じボタンをタップしよう');
   assert.match(await page.locator('#action-beats').textContent(),/^[1-4]$/);
   assert(await page.locator('.fx-timeline').isVisible());
-  await page.waitForFunction(()=>document.querySelector('#floor[data-action="release"] #action-text')?.textContent==='今、再タップ！'
-   &&document.querySelector('#action-beats').textContent==='0'&&document.querySelector('#pad-label').textContent==='今、タップでOFF！'
-   &&document.querySelector('#coaching').textContent==='今、同じボタンをタップ！');
+  await page.waitForFunction(()=>document.querySelector('#floor[data-action="release"] #action-text')?.textContent==='今 再タップ！'
+   &&document.querySelector('#action-beats').textContent==='0'&&document.querySelector('#pad-label').textContent==='今 タップでOFF！'
+   &&document.querySelector('#coaching').textContent==='今 同じボタンをタップ！');
   await page.keyboard.press('Enter');
   const accent=await until(page,'FX on the first beat',s=>s.cue.accent,errors);
   assert.equal(accent.effect,null);
@@ -759,7 +759,7 @@ async function checkPerformance(){
   await page.locator('#result-more').click();
   await page.locator('#result-info').waitFor();
   assert((await page.locator('.result-mood').innerText()).includes('フロアの熱 50 → '+s.result.floor));
-  assert.match(await page.locator('.advice').innerText(),/入りは満点。2曲の拍がズレて熱が下がった.*戻す.*進める.*長押し/s);
+  assert.match(await page.locator('.advice').innerText(),/入りは満点 2曲の拍がズレて熱が下がった.*戻す.*進める.*長押し/s);
   assert.match(await page.locator('.scratch-earned').innerText(),/スクラッチ \+1点/);
   if(s.result.challengeBonus)assert.match(await page.locator('.challenge-earned').innerText(),/挑戦 \+2点/);
   const goal=await page.locator('#result-goal').textContent();assert.match(goal,s.result.rank==='S'?/最高ランク S に届いた/:/次のランク [SAB] まで あと \d+点/);

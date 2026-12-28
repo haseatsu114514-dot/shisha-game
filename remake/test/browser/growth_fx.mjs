@@ -446,7 +446,7 @@ await legacyBoardSuite("growth-fx", async (check) => {
       assert(only.halo && only.anim === "gb-lp-heartbeat", `紫の光が脈打つ: ${JSON.stringify(only)}`);
       assert.equal(only.face, 1, "道が届いた授業の顔は沈めない");
       await page.locator(t("board-node-M-S2")).evaluate((node) => node.click());
-      assert.match(await page.locator(".gb-p-state").innerText(), /^つぎ：アダムと1対1のバトルで勝つ。盤の道はもう届いている$/);
+      assert.match(await page.locator(".gb-p-state").innerText(), /^つぎ：アダムと1対1のバトルで勝つ 盤の道はもう届いている$/);
       await assertFits(page, t("board-lesson-flow"));
       // ♥は足りた・あとは道だけ
       const road = await look("M-S3");

@@ -65,7 +65,7 @@ const craft = () => ({ mode: "tutorial", onboarding: true, mix: { lemon: 9, mint
   assert.equal(await h.api.serveFirstBrew(h.reload()), true);
   const firstLines = h.calls.scenes[0].lines.filter(line => line.speaker === "oneesan").map(line => line.text);
   assert(firstLines.some(line => line.includes("オレンジ") && line.includes("レモン")), "等量の柑橘を両方味わう");
-  assert(firstLines.some(line => line.includes("ミントは、また今度")), "ミント抜きの注文への感想も残す");
+  assert(firstLines.some(line => line.includes("ミントは また今度")), "ミント抜きの注文への感想も残す");
   assert.equal(h.api.firstBrewResponse({ lemon: 7, orange: 5 }), "lemon");
   assert.equal(h.api.firstBrewResponse({ lemon: 5, orange: 7 }), "orange");
   assert.equal(h.api.firstBrewResponse({ lemon: 5, orange: 5, mint: 2 }), "lemon_mint");

@@ -416,7 +416,7 @@ for (const [day, xp] of [[1, 70], [2, 30], [3, 30], [4, 24], [5, 24]]) {
 }
 core.save(); core.load();
 const recentBefore = structuredClone(core.state.growth.fresh);
-assert.equal(growth.daysUntilFullExp("minto"), 2, "1日1回の訪問が続いたときは、1日空けた翌日に満額");
+assert.equal(growth.daysUntilFullExp("minto"), 2, "1日1回の訪問が続いたときは 1日空けた翌日に満額");
 assert.equal(growth.daysUntilFullExp("naru"), 0, "別の相手は満額");
 for (const [day, count, rate] of [[5, 4, .6], [6, 3, .8], [7, 2, 1], [8, 1, 1], [9, 0, 1]]) {
   core.state.day = day;

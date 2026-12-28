@@ -124,7 +124,7 @@ try { await suite('ch1-loading',async check=>{
       await page.route('**/chr_minto_ura_normal.webp',async route=>{await held;await route.continue();});
       try {
         await page.evaluate(()=>{L.stop=new AbortController();L.start=performance.now();
-          L.play=L.vn.play({dialogue_id:'loading_required',lines:[{text:'お姉さんが入ってきた。',portrait:'oneesan',portrait_face:'ura_normal'},
+          L.play=L.vn.play({dialogue_id:'loading_required',lines:[{text:'お姉さんが入ってきた',portrait:'oneesan',portrait_face:'ura_normal'},
             {type:'choice',choices:[{text:'話を聞く',next:'end'}]}],branches:{end:[]}},{signal:L.stop.signal});});
         await page.locator('[data-test="vn-loading"]').waitFor();
         for(let i=0;i<5;i++){await page.keyboard.press('Enter');await page.mouse.click(500,450);}

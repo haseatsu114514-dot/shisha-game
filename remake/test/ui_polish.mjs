@@ -60,7 +60,7 @@ try {
     T.core.config.textSpeed = 4;
     vn.play({ dialogue_id: "__ui_polish", metadata: { bg: "bg_tonari_inside_day" },
       lines: [{ speaker: "", text: "名前も知らない、たまに来る綺麗なお姉さん。\nそれだけの認識だった。" },
-        { type: "choice", choices: [{ text: "この反応。やっぱ俺、才能あるかも" }, { text: "スミさんに報告したら褒めてくれるかな" }] }] });
+        { type: "choice", choices: [{ text: "この反応 やっぱ俺 才能あるかも" }, { text: "スミさんに報告したら褒めてくれるかな" }] }] });
   });
   await page.waitForSelector("#vn.active .vn-text");
   await page.waitForTimeout(1800);
@@ -156,7 +156,7 @@ try {
   assert.equal(await page.locator(".gc-main").textContent(), `${reward.name} 3段に上がった`);
   assert.equal(await page.locator(".gain-card.stat .gc-top").textContent(), "SLOT BONUS");
   assert.equal(await page.locator(".gain-card.stat .gc-sub").count(), 0);
-  assert.match(await page.locator(".gc-next").getAttribute("title"), /。.+/);
+  assert.match(await page.locator(".gc-next").getAttribute("title"), /\S \S/);
   assert.equal(await page.locator(".gc-evolution, .gc-fx").count(), 0);
   if (shots) await page.screenshot({ path: `${shots}/level-slot.png` });
   await page.evaluate(() => window.presenting);

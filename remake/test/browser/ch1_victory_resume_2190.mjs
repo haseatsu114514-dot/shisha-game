@@ -46,7 +46,7 @@ await suite("ch1-victory-resume-2190", async check => {
       if (phone) {
         const sumi = step === 1;
         const id = sumi ? "_sys_sumi_scoresheet" : "_sys_unknown_recorded";
-        const label = sumi ? "……はい。ありがとうございます、スミさん" : "……誰？";
+        const label = sumi ? "……はい ありがとうございます スミさん" : "……誰？";
         const nextBg = sumi ? "bg_tonari_inside_night" : "bg_home_day";
         const next = page.locator('[data-test="phone-next"]');
         await next.waitFor();
@@ -169,8 +169,8 @@ await suite("ch1-victory-resume-2190", async check => {
       const { DB } = await import("./js/core/data.js");
       const { paginateForBox } = await import("./js/vn/layout.js");
       return [
-        ["ch1_tournament_judging", "チャコール博士の評価も、"],
-        ["interval_day2_adam_lime", "アダムからはそれきりで、"],
+        ["ch1_tournament_judging", "チャコール博士の評価も"],
+        ["interval_day2_adam_lime", "アダムからはそれきりで"],
       ].map(([id, prefix]) => {
         const lines = DB.dialogues[id].lines;
         const at = lines.findIndex(l => l.text?.startsWith(prefix));

@@ -227,8 +227,8 @@ await suite('ch2-main', async check => {
     assert.doesNotMatch(await page.locator('.dc-meta').textContent(), /あと\d+日/, '大会までの残り日数は左上カードに出さない（#3033）');
     await page.locator(test('station')).click();
     assert.equal(await page.locator(test('go')).count(), 0, 'Return remains unavailable before deliveries and venue');
-    assert.match(await page.locator('.map-info .mi-desc').innerText(), /県大会ホールの入口と搬入場所も確認しよう。/);
-    assert.doesNotMatch(await page.locator('.ch2-route-note').innerText(), /県大会ホールの入口と搬入場所も確認しよう。/);
+    assert.match(await page.locator('.map-info .mi-desc').innerText(), /県大会ホールの入口と搬入場所も確認しよう/);
+    assert.doesNotMatch(await page.locator('.ch2-route-note').innerText(), /県大会ホールの入口と搬入場所も確認しよう/);
     assert.equal(await page.locator('.map-info .mi-no').count(), 0, 'Station guidance appears once');
     assert.doesNotMatch(await page.locator('.map-info').innerText(), /null|undefined/);
     await assertFits(page, '.spot-pin .sub-label, .ch2-route-note, .map-info, '+test('menu')+', '+test('lime'));
@@ -272,8 +272,8 @@ await suite('ch2-main', async check => {
     for (const id of ['remake_ch2_kuraudo_trpg', 'remake_ch2_ageha_aquarium', 'remake_ch2_kumicho_sento']) assert(!intros.includes(id), `${id} waits for the first own visit`);
     await screenshot(page, 'city-after-deliveries.png');
     await page.locator(test('station')).tap();
-    assert.match(await page.locator('.map-info .mi-desc').innerText(), /三軒への配達と会場の確認を終えた。/);
-    assert.doesNotMatch(await page.locator('.ch2-route-note').innerText(), /三軒への配達と会場の確認を終えた。/);
+    assert.match(await page.locator('.map-info .mi-desc').innerText(), /三軒への配達と会場の確認を終えた/);
+    assert.doesNotMatch(await page.locator('.ch2-route-note').innerText(), /三軒への配達と会場の確認を終えた/);
     await page.locator(test('go')).tap();
     await page.locator('[data-test="ch2-morning-home"]').waitFor();
     assert.equal(await musicOf(page), 'bgm_yuzugaya');
@@ -311,8 +311,8 @@ await suite('ch2-main', async check => {
     const citySave = await page.evaluate(() => localStorage.getItem("suien_remake_save"));
     await visit(page, 'c_station');
     await page.locator(test('station')).click();
-    assert.match(await page.locator('.map-info .mi-desc').innerText(), /残りの包みを届けてから、スミさんへ報告しよう。/);
-    assert.doesNotMatch(await page.locator('.ch2-route-note').innerText(), /残りの包みを届けてから、スミさんへ報告しよう。/);
+    assert.match(await page.locator('.map-info .mi-desc').innerText(), /残りの包みを届けてから スミさんへ報告しよう/);
+    assert.doesNotMatch(await page.locator('.ch2-route-note').innerText(), /残りの包みを届けてから スミさんへ報告しよう/);
     assert.equal(await page.locator(test('go')).count(), 0);
     await visit(page, 'ageha'); await visit(page, 'kuraudo'); await page.locator(test('station')).click(); await page.locator(test('go')).click(); await page.locator('[data-test="ch2-morning-home"]').waitFor();
     await page.locator('[data-test="ch2-morning-home"]').click();
@@ -346,7 +346,7 @@ await suite('ch2-main', async check => {
     await setup(page, { knownDoctor: true, knownRei: true }); await begin(page); await visit(page, 'kuraudo');
     const text = await page.evaluate(async () => (await import('./js/vn/engine.js')).backlog().map(line => line.text).join('\n'));
     assert(!text.includes('私はチャコール博士'));
-    assert(!text.includes('店長の、クラウド。クラウド'));
+    assert(!text.includes('店長の クラウド クラウド'));
     assert(text.includes('街を見てるのか'));
   });
 

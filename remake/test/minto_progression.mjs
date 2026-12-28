@@ -114,10 +114,10 @@ try {
   assert(romance.commute.every(t => !t.includes("向かう道") && !t.includes("店の少し手前")));
   assert(romance.noSpoiler);
   assert.deepEqual(romance.invite, { slot: "night", after: true });
-  assert(!romance.outing.some((t) => t.includes("お姉、さん") || t.includes("ばれた")), "Already-known identity was revealed again");
+  assert(!romance.outing.some((t) => t.includes("お姉 さん") || t.includes("ばれた")), "Already-known identity was revealed again");
   assert.equal(romance.q1.value, 1);
   assert.equal(romance.answerCount, 1, "The private follow-up asked the relationship question twice");
-  assert(!romance.secondOuting.some((t) => t.includes("あらためて。私、木成頼栞")), "Already-known real name was introduced again");
+  assert(!romance.secondOuting.some((t) => t.includes("あらためて 私 木成頼栞")), "Already-known real name was introduced again");
   assert.deepEqual(romance.finaleInvite, { slot: "night", after: true });
   assert.deepEqual(romance.holidayFinale, { slot: "noon", after: false });
   assert.equal(romance.before, "romance");

@@ -45,7 +45,7 @@ assert(!T.TIER_GAMES.ichidai, "the card game is on hold");
   // 知らない段・知らないゲームは記録しない
   assert.deepEqual(T.recordTierClear(s, "trpg", "hard"), []);
   assert.deepEqual(T.recordTierClear(s, "desert", "secret"), []);
-  assert.equal(T.tierUnlockNote("desert", ["easy"]), "初級をクリア。中級が開いた。");
+  assert.equal(T.tierUnlockNote("desert", ["easy"]), "初級をクリア 中級が開いた");
   assert.equal(T.tierUnlockNote("desert", ["normal", "hard"]), "サンドボードの上級をクリア！");
   assert.equal(T.tierUnlockNote("desert", []), null);
 }
@@ -203,5 +203,5 @@ assert(!T.TIER_GAMES.ichidai, "the card game is on hold");
 assert.equal(T.tierLockNote, undefined);
 assert.equal(T.TIER_RULE_LINE, undefined);
 assert.equal(T.PLAY_RULES, undefined);
-assert.equal(T.tierUnlockNote("axe", ["easy"]), "初級をクリア。中級が開いた。", "開いた時の一言は残す");
+assert.equal(T.tierUnlockNote("axe", ["easy"]), "初級をクリア 中級が開いた", "開いた時の一言は残す");
 console.log("play_tiers: ok");

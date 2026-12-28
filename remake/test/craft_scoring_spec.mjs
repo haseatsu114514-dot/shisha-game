@@ -104,21 +104,21 @@ assert.equal(DB.equipById.harry_the_moon.name, "ハリーザムーン");
 assert.equal(DB.characters.uezono.name, "上園 文太郎");
 // #1947 R9 / #1984: guard only the withdrawn descriptions on retired pipes.
 const withdrawnPipeDescriptions = {
-  pipe_middle: "少し値が張るが、気密性が高く味と煙が安定する。大会では専門評価に少し補正が入る。",
-  pipe_high: "美しさと実用性を兼ね備えた名機。味の輪郭と見栄えに補正が入る。",
-  pipe_highest: "限られた職人しか作れない特注品。味、煙、プレゼンすべてに高い補正が入る。",
+  pipe_middle: "少し値が張るが 気密性が高く味と煙が安定する 大会では専門評価に少し補正が入る",
+  pipe_high: "美しさと実用性を兼ね備えた名機 味の輪郭と見栄えに補正が入る",
+  pipe_highest: "限られた職人しか作れない特注品 味 煙 プレゼンすべてに高い補正が入る",
 };
 const withdrawnPipeClaims = {
   pipe_middle: "大会では専門評価に少し補正が入る",
   pipe_high: "味の輪郭と見栄えに補正が入る",
-  pipe_highest: "味、煙、プレゼンすべてに高い補正が入る",
+  pipe_highest: "味 煙 プレゼンすべてに高い補正が入る",
 };
 function revivesWithdrawnPipeCopy({ id, description }) {
   if (!Object.hasOwn(withdrawnPipeClaims, id)) return false;
   const unquoted = String(description || "").replace(/「[^」]*」|『[^』]*』|“[^”]*”|‘[^’]*’|"[^"]*"|'[^']*'/g, "引用");
   const claim = withdrawnPipeClaims[id];
   for (let at = unquoted.indexOf(claim); at >= 0; at = unquoted.indexOf(claim, at + claim.length)) {
-    if (!/^(?:。)?(?:わけではない|ことはない|とは限らない|とは言えない|とは断定できない|という説明は誤り)/.test(unquoted.slice(at + claim.length))) return true;
+    if (!/^ ?(?:わけではない|ことはない|とは限らない|とは言えない|とは断定できない|という説明は誤り)/.test(unquoted.slice(at + claim.length))) return true;
   }
   return false;
 }
@@ -127,14 +127,14 @@ for (const pid of ["pipe_middle", "pipe_high", "pipe_highest"]) {
   assert.equal(DB.equipById[pid].not_for_sale, true);
   const oldCopy = withdrawnPipeDescriptions[pid];
   assert(revivesWithdrawnPipeCopy({ id: pid, description: oldCopy }));
-  assert(revivesWithdrawnPipeCopy({ id: pid, description: `${DB.equipById[pid].description} ${withdrawnPipeClaims[pid]}。` }));
+  assert(revivesWithdrawnPipeCopy({ id: pid, description: `${DB.equipById[pid].description} ${withdrawnPipeClaims[pid]}` }));
   assert(!revivesWithdrawnPipeCopy(DB.equipById[pid]), `${pid} must not restore its old scoring claim`);
   assert(!revivesWithdrawnPipeCopy({ id: pid, description: `「${oldCopy}」は旧説明` }));
   assert(!revivesWithdrawnPipeCopy({ id: pid, description: `「${withdrawnPipeClaims[pid]}」は旧説明` }));
   assert(!revivesWithdrawnPipeCopy({ id: pid, description: `"${withdrawnPipeClaims[pid]}" は旧説明` }));
   assert(!revivesWithdrawnPipeCopy({ id: pid, description: `${withdrawnPipeClaims[pid]}わけではない` }));
-  assert(!revivesWithdrawnPipeCopy({ id: pid, description: `${withdrawnPipeClaims[pid]}ことはない。` }));
-  assert(revivesWithdrawnPipeCopy({ id: pid, description: `${withdrawnPipeClaims[pid]}わけではない。だが、${withdrawnPipeClaims[pid]}。` }));
+  assert(!revivesWithdrawnPipeCopy({ id: pid, description: `${withdrawnPipeClaims[pid]}ことはない` }));
+  assert(revivesWithdrawnPipeCopy({ id: pid, description: `${withdrawnPipeClaims[pid]}わけではない だが ${withdrawnPipeClaims[pid]}` }));
   assert(!revivesWithdrawnPipeCopy({ id: "harry_the_moon", description: oldCopy }));
 }
 assert(!revivesWithdrawnPipeCopy(DB.equipById.hagal_80beat));
@@ -524,15 +524,15 @@ assert.equal(lotosCup.foilSkipped, true);
 assert.equal(lotosCup.holes.score, null);
 assert.equal(Object.hasOwn(lotosCup.parts, "holes"), false);
 assert.equal(lotosCup.total, 55, "four completed parts share the score when foil is skipped (redesign weights heat .25 / shisha .15 / care .05+.05)");
-assert.equal(improvementOf(lotosCup), "次の練習：炭がフラッシュする取り頃を確かめよう。");
+assert.equal(improvementOf(lotosCup), "次の練習：炭がフラッシュする取り頃を確かめよう");
 
 
 // #2190 P03: 炭焼きが一番弱い一台の「次の練習」は、炭焼き結果の助言と同じ向き（遅取り＝待たずに／早取り＝待ってから）。
 for (const [picks, expected] of [
-  [["over", "over", "over"], "次の練習：炭がフラッシュしたら、待たずに取り出そう。"],
-  [["hot", "just", "just"], "次の練習：炭がフラッシュしたら、待たずに取り出そう。"],
-  [["early", "pre", "just"], "次の練習：フラッシュの合図まで待ってから取り出そう。"],
-  [["early", "over", "just"], "次の練習：フラッシュした炭から取り出そう。"],
+  [["over", "over", "over"], "次の練習：炭がフラッシュしたら 待たずに取り出そう"],
+  [["hot", "just", "just"], "次の練習：炭がフラッシュしたら 待たずに取り出そう"],
+  [["early", "pre", "just"], "次の練習：フラッシュの合図まで待ってから取り出そう"],
+  [["early", "over", "just"], "次の練習：フラッシュした炭から取り出そう"],
 ]) {
   newGame();
   const cup = finalize({ ...evenCup(1), heat: { score: 40, picks } });

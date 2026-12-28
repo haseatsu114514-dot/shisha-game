@@ -47,7 +47,7 @@ await suite("samechan-dates", async check => {
       });
       assert.equal(r.result.done, true); assert.equal(r.chose, 0, "an everyday date has no choice");
       assert.equal(r.events.filter(id => id === "remake_date_samechan").length, 1);
-      assert(r.log.some(text => /『KEMURIYA』で、.+といつもの一台を分け合う。/.test(text)), "the first everyday date is at KEMURIYA");
+      assert(r.log.some(text => /『KEMURIYA』で .+といつもの一台を分け合う/.test(text)), "the first everyday date is at KEMURIYA");
       for (const text of r.kemuriya) assert(r.log.includes(text), `missing line: ${text}`);
       assert.equal(r.s.money, r.before.money - 3000); assert.equal(r.s.flags._date_topic_samechan, 8);
       assert.equal(r.s.lastDate.samechan, 4); assert(r.s.flags._samechan_date.complete);

@@ -162,7 +162,7 @@ await suite("lover-date-route", async check => {
       assert.equal(result.day, 5); assert.equal(result.dates, 1);
       assert.equal(result.choices, 0, "an everyday date has no choice");
       assert.match(result.bg, /kemurikusa\.png$/, "the first everyday date is at KEMURIYA");
-      assert.match(result.lines[0], /『KEMURIYA』で、.+といつもの一台を分け合う。$/);
+      assert.match(result.lines[0], /『KEMURIYA』で .+といつもの一台を分け合う$/);
       assert.deepEqual(result.lines.slice(1, 4), result.kemuriya);
       assert.equal(result.lastDate, 4); assert.equal(result.count, 8); assert.equal(result.savedCount, 8);
       assert.equal(result.pending, null); assert(result.pts > result.beforePts, "affinity from the date");
