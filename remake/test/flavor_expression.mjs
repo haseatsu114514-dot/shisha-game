@@ -88,7 +88,7 @@ for (const sample of [mint, apple, lemon]) {
 // 味だけが変わる葉に、適温全域での満点や虹の拡大を付けない。
 const focused = flavors.filter(f => f.thermal_expression?.quality === "focused");
 assert.deepEqual(focused.map(f => f.id).sort(),
-  ["cool_mint", "death_by_ice", "lychee", "peach"]);
+  ["cool_mint", "death_by_ice", "hojicha", "lychee", "nightside_hibiscus_tea", "peach"]);
 for (const { id } of focused) {
   const { bands, low, high } = ends(id);
   assert(low.expressive && high.expressive);
