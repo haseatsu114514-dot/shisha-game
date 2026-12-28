@@ -14,8 +14,6 @@ import { coalSpriteFiles, STOVE_ZOOM_SPOTS } from "../../../craft/heat_view.js";
 import { coalHero, risingSparks, fireLayers, heatEffects } from "./heat-effects.js";
 import { speech } from "./tutorial.js";
 
-const ART = imgFileUrl("ui/vertical-craft/");
-const MAKING = imgFileUrl("ui/making/");
 // 本編の説明（チュートリアルの初回と「？」。TUTORIAL_STEP_HELP.heat）。この文の時は段を分けて、指す所を決める
 const HEAT_HELP = speech(TUTORIAL_STEP_HELP.heat.detail);
 
@@ -25,7 +23,7 @@ export function coalLayers(type, live) {
   const layers = [el("i.vtc-c-seat")];
   for (const [target, file] of Object.entries(files)) {
     if (!live && !["cold", "lit", "hot"].includes(target)) continue;
-    const src = (live && makingArtwork(file)?.url) || MAKING + file.replace(/\.png$/, ".webp");
+    const src = (live && makingArtwork(file)?.url) || imgFileUrl("ui/making/" + file.replace(/\.png$/, ".webp"));
     layers.push(el(`img.vtc-c-${target}`, { src, alt: "", draggable: "false" }));
   }
   return layers;
@@ -49,7 +47,7 @@ export function heatScene(cs) {
   const judges = el("div.vtc-coal-judges", { "aria-live": "polite", dataset: { test: "vt-heat-judge" } });
   const up = el("div.vtc-coal-up", [glow, hero, judges]);
   const pic = el("div.vtc-heat-pic", { dataset: { test: "vt-heat-pic" } }, [up]);
-  const stove = el("div.vtc-stove", { dataset: { test: "vt-heat-stove" } }, [el("img", { src: `${ART}ui-stove-zoom.webp`, alt: "", draggable: "false" })]);
+  const stove = el("div.vtc-stove", { dataset: { test: "vt-heat-stove" } }, [el("img", { src: imgFileUrl("ui/vertical-craft/ui-stove-zoom.webp"), alt: "", draggable: "false" })]);
   stove.style.setProperty("--start-burn", String(HEAT_TUNING.startBurn));
   const ctrl = el("div.vtc-heat-ctrl", [stove]);
   return { up, hero, judges, pic, stove, ctrl };

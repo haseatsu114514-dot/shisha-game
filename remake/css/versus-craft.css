@@ -1450,7 +1450,8 @@
 }
 .vtc[data-step="holes"] .vtc-ht-art {
   height: calc(var(--card-h) - max(72px, 7.6 * var(--u)));
-  background: url("../img/ui/making/foil_interactive_top.webp") center / contain no-repeat;
+  background: url("../img/ui/versus/dot/equipment/ui/making/foil_interactive_top.webp") center / contain no-repeat;
+  image-rendering: pixelated;
 }
 .vtc[data-step="holes"] .vtc-ht-mark {
   fill: #24122c;
@@ -1744,4 +1745,9 @@
     :is(.vtc-coal-hero, .vd-heat-player, .dodge-hajime-bg, .vs-pull-actor) {
     animation: var(--vt-breath-name) var(--vt-breath-dur) ease-in-out infinite;
   }
+}
+
+/* VS専用のドット機材。元の表示枠と判定位置は変えない。 */
+body.versus :is(img[src*="/dot/equipment/"], image[href*="/dot/equipment/"], [style*="/dot/equipment/"]) {
+  image-rendering: pixelated;
 }

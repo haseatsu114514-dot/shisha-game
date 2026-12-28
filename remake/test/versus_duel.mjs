@@ -1,5 +1,9 @@
 // #6148　席順と一台だけで再現できること。攻略の進行や端末に依存しない。
 import assert from "node:assert/strict";
+import { imagePath, imgFileUrl } from "../js/core/img-file.js";
+import { TOOL_SKINS } from "../js/core/tool-skins.js";
+import { useVersusGear } from "../js/versus/gear-art.js";
+import { rivalTools } from "../js/versus/duel-tools.js";
 import { waterResistance } from "../js/craft/water.js";
 import { RIVALS, freshProgress, judge } from "../js/versus/rules.js";
 import { withSeat } from "../js/versus/duel-panel.js";
@@ -228,4 +232,22 @@ for (const rival of RIVALS) {
 }
 assert.deepEqual(arcade, freshProgress());
 assert.deepEqual(judge(naru, arcade, sweet), before);
+
+// モジュールを読むだけでは本編・タイトルの画像を変えない。試合中も対象外の絵はそのまま。
+const model = "ui/served/served_stand_custom_ruby.webp";
+const original = "img/" + model;
+const dots = "img/ui/versus/dot/equipment/";
+assert.equal(imagePath(original), original);
+assert.ok(imgFileUrl(model).endsWith("/" + original));
+const red = TOOL_SKINS.ruby.base;
+useVersusGear();
+assert.equal(imagePath(original), dots + model);
+assert.ok(imgFileUrl(model).endsWith("/" + dots + model));
+assert.equal(imagePath("img/ui/versus/logo.svg"), "img/ui/versus/logo.svg");
+const tools = rivalTools("adam");
+assert.equal(tools.rig.model, "stand_custom_ruby");
+assert.equal(tools.hose.base, "#63b339");
+assert.equal(tools.tongs.base, red);
+assert.equal(TOOL_SKINS.ruby.base, red);
+assert.equal(tools.mouthpiece.rest, dots + "mouthpieces/rest/bond_adam_a.webp");
 console.log("水煙VS 対戦モードの比較審査・引き分け・提出記録・攻略の分離 OK");

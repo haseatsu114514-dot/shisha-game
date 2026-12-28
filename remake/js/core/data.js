@@ -3,6 +3,7 @@
 // 実行時に fetch するだけで、書き換えも二重コピーもしない。
 // ページは remake/index.html なので、リポジトリ直下は "../"。
 
+import { imagePath } from "./img-file.js";
 import { portraitStyle } from "./portrait-style.js";
 import { characterArtStem, characterPortraitStyle, resolvePortrait } from "./portrait-resolver.js";
 import { applyDotPortrait, dotBackgroundRel } from "./dot-art.js";
@@ -321,7 +322,7 @@ export function useManifest(manifest) {
 /** assets/ からの相対パス（例 "backgrounds/bg_x.png"）→ 実際に読む URL */
 export function img(rel) {
   const url = WEBP.has(rel) ? `img/${rel.replace(/\.png$/, ".webp")}` : `${ROOT}assets/${rel}`;
-  return url + faceCorrectionVersion(rel);
+  return imagePath(url) + faceCorrectionVersion(rel);
 }
 
 // 旧ファイル名 → 最新版（参照だけ差し替える）

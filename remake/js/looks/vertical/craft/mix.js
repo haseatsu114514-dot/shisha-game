@@ -1,3 +1,4 @@
+import { imagePath } from "../../../core/img-file.js";
 // 本編の在庫と計量ボタンを、縦試作のジャンル別の棚に並べる。
 import { generatedFlavorArt, flavorPackageArt } from "../../../daily/shop-product-art.js";
 import { mixBandLabel } from "../../../craft/thermometer.js";
@@ -23,8 +24,7 @@ import { mixHeatPlan } from "./equipment.js";
 import { leafTastes } from "../../../craft/leaf-tastes.js";
 
 const shelfState = new WeakMap();
-const art = new URL("previews/portrait-stage/img/", document.baseURI);
-const image = (cls, name) => el("img." + cls, { src: new URL(name + ".webp", art).href, alt: "" });
+const image = (cls, name) => el("img." + cls, { src: new URL(imagePath("previews/portrait-stage/img/" + name + ".webp"), document.baseURI).href, alt: "" });
 function genre(id, named) {
   const { name, icon, color } = GENRES[id];
   return el(named ? "button.vtc-genre" : "i.vtc-genre", { type: named ? "button" : null,

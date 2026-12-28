@@ -20,6 +20,7 @@ import { intro, meetCoach, beforeVote, outro } from "./story.js";
 import { chooseEquipment } from "./equipment.js";
 import { runVersusCraft } from "./craft.js";
 import { bgm, initVersusBgm } from "./bgm.js";
+import { useVersusGear } from "./gear-art.js";
 import { createJudgeData } from "./judge-data.js";
 
 export { bgm };
@@ -50,6 +51,7 @@ export async function init(earlyAudio = null) {
   Object.assign(DB, { flavors, flavorById: byId(flavors), equipment: gear.equipment,
     equipById: byId(gear.equipment), recipes: blends.recipes, characters: byId(cast), broadcast });
   useManifest(manifest);
+  if (document.body.classList.contains("versus")) useVersusGear();
   enterEphemeralState(newState());
   for (const rival of [...RIVALS, FINAL]) state.met[rival.id] = true;
   const stage = document.getElementById("stage");
