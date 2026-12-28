@@ -160,11 +160,11 @@ async function startFree(ghostHash) {
     const mode = ghostHash ? { ghostHash, friends: false } : { friends, invite, consumeInvite };
     await game.freeBattle({ show, sound, music, ...mode });
     if (ghostHash && location.hash === ghostHash) clearInviteHash();
-    returnToTitle();
+    returnToTitle(free);
   } catch (error) { failed(error); }
 }
 let cardAtTitle;
-function returnToTitle() {
+function returnToTitle(focusTarget = title) {
   // 選んだ絵柄と印刷済みの画像を、このタイトル滞在中だけ持つ。
   const sheet = root.querySelector(".sv-card");
   if (sheet?.querySelector("canvas")) cardAtTitle = { sheet, progress };
@@ -172,7 +172,7 @@ function returnToTitle() {
   show(...[title, free, sizes, titleNotes].filter(Boolean));
   resumeLabel();
   window.addEventListener("storage", resumeLabel);
-  title.focus({ preventScroll: true });
+  focusTarget.focus({ preventScroll: true });
 }
 function resumeLabel() {
   if (!title.isConnected || title.dataset.start === "pending") return;
@@ -868,7 +868,7 @@ async function printSheet(fresh) {
     }
     progress = next;
     choose();
-  }, sound, returnToTitle, playTrailer, credits && playEnding);
+  }, sound, () => returnToTitle(), playTrailer, credits && playEnding);
   const back = button => {
     show(sheet);
     button.focus({ preventScroll: true });
