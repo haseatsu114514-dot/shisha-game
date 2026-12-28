@@ -78,7 +78,7 @@ for (const r of pending) {
   reel.applyReward(r);
   const role = r.overlap || r.role;
   assert.equal(r.got, 0);
-  const want = r.quiet ? 0 : (growth.SLOT_EXP[role] || 0); // 第1章は章倍率1
+  const want = r.quiet ? 0 : growth.slotExpForLevel(role, 1); // すべてLv.1のときに抽選
   assert.equal(r.xp, want, `${role} の経験値`);
   sum += r.xp;
 }
@@ -103,9 +103,9 @@ for (const preview of [false, true, false]) {
   assert.deepEqual(plain(reel.GUIDE), legacyGuide, "モード切替で旧説明を変更しない");
 }
 
-// 各役・チェリー重複・リプレイ連鎖の上乗せ。初訪問の実獲得EXPを保存してLOAD後に使う。
+// 各役・チェリー重複・リプレイ連鎖の上乗せ。抽選時のLv別報酬を保存してLOAD後に使う。
 const bonusByRole = { miss: 0, replay: 0, cherry: .25, bell: .5, reg: 1, big: 2, rare: 2, freeze: 3 };
-const rewardFor = (r, xp) => Math.round(xp * bonusByRole[r.overlap || r.role]);
+const rewardFor = r => ({ miss: 0, replay: 0, cherry: 10, bell: 15, reg: 90, big: 130, rare: 130, freeze: 200 })[r.overlap || r.role];
 const pointsByRole = { miss: 1, replay: 1, cherry: 2, bell: 3, reg: 16, big: 24, rare: 24, freeze: 36 };
 const cases = [...Object.keys(bonusByRole).map((role) => [role, null]), ["cherry", "reg"], ["cherry", "big"]];
 const rewardSnapshot = () => plain({ stats: core.state.stats, statXp: core.state.statXp,
@@ -125,7 +125,7 @@ for (const preview of [false, true]) for (const [role, overlap] of cases) {
   assert.deepEqual(committed.stats, statsBefore);
   assert.deepEqual(committed.statXp, statXpBefore);
   assert.deepEqual(rawGains, []);
-  assert.ok(committed.pending.every((r) => r.applied === false && r.expMode === preview && r.actionXp === (preview ? xp : undefined)));
+  assert.ok(committed.pending.every((r) => r.applied === false && r.expMode === preview && r.slotXp === (preview ? rewardFor(r) : undefined) && r.actionXp === undefined));
 
   // 未適用のまま保存・読込し、適用前に成長モードを切り替える。
   assert(core.save());
@@ -135,12 +135,26 @@ for (const preview of [false, true]) for (const [role, overlap] of cases) {
   assert.deepEqual(rewardSnapshot(), committed, "保存・読込・モード切替で再抽選や先払いをしない");
   const results = core.state.reel.pending;
   if (role === "replay") assert(results.length > 1, "リプレイの再遊技は維持");
-  const expectedXp = results.reduce((n, r) => n + rewardFor(r, xp), xp);
+  const expectedXp = results.reduce((n, r) => n + rewardFor(r), xp);
   const expectedPoints = results.reduce((n, r) => n + pointsByRole[r.role] + (r.overlap ? pointsByRole[r.overlap] : 0), 0);
   results.forEach(reel.applyReward);
   const applied = rewardSnapshot();
   assert.ok(results.every((r) => r.applied === true));
-  assert.deepEqual(applied.note, committed.note);
+  const settled = applied.note;
+  const counters = ({ history, lastAction, gallery, periods, ...counts }) => counts;
+  assert.deepEqual(counters(settled), counters(committed.note));
+  assert.deepEqual(settled.lastAction.map(h => h.role), plain(results.map(r => r.role)));
+  for (const r of results) {
+    const period = settled.periods[r.period];
+    assert.deepEqual(counters(period), counters(committed.note.periods[r.period]));
+    for (const stats of [period, settled]) {
+      const entry = stats.lastAction.find(h => h.spin === r.spin);
+      assert.equal(entry.effect, r.effect);
+      assert.equal(entry.xp ?? entry.got, preview ? r.xp : r.got);
+      if (entry.kind) assert.equal(stats.history[0].spin, r.spin);
+    }
+    if (r.effect) assert.equal(settled.gallery[r.effect].count, 1);
+  }
   assert.equal(applied.count, committed.count);
   if (preview) {
     assert.equal(core.state.growth?.xp || 0, expectedXp, `${role}/${overlap}: 経験値は一度だけ`);
@@ -148,7 +162,7 @@ for (const preview of [false, true]) for (const [role, overlap] of cases) {
     assert.deepEqual(plain(core.state.statXp), statXpBefore, "旧能力の端数も変えない");
     assert.deepEqual(rawGains, [], "旧能力の通知も発火しない");
     for (const r of results) {
-      assert.equal(r.xp, rewardFor(r, xp));
+      assert.equal(r.xp, rewardFor(r));
       assert.equal(r.got, 0);
       assert.equal(r.target, undefined);
     }
@@ -219,7 +233,7 @@ Object.assign(core.state, { chapter: 5, day: 4 });
 g.today = { xp: 0, learned: {}, gifts: [] };
 growth.setGrowthPreview(false);
 reel.applyReward(big);
-assert.equal(big.xp, 210);
+assert.equal(big.xp, 130);
 assert.equal(g.today.learned.pakki_slot, big.xp);
 assert.equal(levels.length, 1);
 assert.equal(g.level, growth.levelForExp(g.xp));
@@ -236,11 +250,68 @@ reel.onAction({ spent: 1, xp: 0 });
 const zero = core.state.reel.pending[0];
 assert(core.save());
 assert(core.load());
-assert.equal(zero.actionXp, 0, "経験値0の行動も基準を保存");
+assert.equal(zero.slotXp, 90, "経験値0の行動もLv別報酬を保存");
 const loadedZero = core.state.reel.pending[0];
 reel.applyReward(loadedZero);
-assert.equal(loadedZero.xp, 0, "行動でEXPを得なかったら上乗せも0");
-assert.equal(core.state.growth, undefined);
+assert.equal(loadedZero.xp, 90, "行動EXPにかかわらず同じREG報酬");
+assert.equal(core.state.growth.xp, 90);
+
+// 旧倍率の抽選済み結果は当時の額で精算し、記録していなかった演出は埋めない。
+for (const [role, overlap] of cases) for (const actionXp of [0, 70, undefined]) {
+  fresh();
+  const pending = { n: 1, applied: false, expMode: true, actionXp, role, overlap };
+  core.state.reel.pending.push(pending);
+  assert(core.save()); assert(core.load());
+  const [saved] = core.state.reel.pending;
+  reel.applyReward(saved);
+  const key = overlap || role;
+  const expected = actionXp == null ? growth.SLOT_EXP[key] || 0 : Math.round(actionXp * bonusByRole[key]);
+  assert.equal(saved.xp, expected);
+  reel.applyReward(saved);
+  assert.equal(core.state.growth?.xp || 0, expected);
+  assert.deepEqual(plain(core.state.reel.note), {});
+}
+for (const [level, amount] of [[1,130],[10,130],[11,145],[20,145],[21,160],[30,160],[31,175],[60,175],[61,190],[98,190]]) {
+  fresh();
+  if (level > 1) growth.gainExp(growth.totalExpFor(level), { silent: true });
+  core.state.reel.lock = { count: 0, role: "big" };
+  reel.onAction({ spent: 1, xp: 9999 });
+  const [r] = core.state.reel.pending;
+  assert.equal(r.slotXp, amount);
+  assert.equal(growth.slotExpForLevel("rare", level), amount);
+  assert.equal(r.level, level);
+  assert.equal(r.spin, 1);
+  assert.equal(r.period, core.state.reel.settingDraws ?? 0);
+  growth.gainExp(750, { silent: true });
+  assert(core.save()); assert(core.load());
+  assert.equal(core.state.reel.pending[0].slotXp, amount);
+}
+
+
+// 役・演出・告知を抽選時に固定。精算の前後で再開し、実際の出目・上乗せと図鑑の一回性を確認。
+for (const [seed, role, effect, pres] of [
+  [15, "big", "", "pre"], [73, "big", "", "beat"], [87, "reg", "", "sync"],
+  [332, "big", "reverse", "reverse"], [573, "big", "diagonal", "beat"], [758, "big", "lock", "lock"],
+]) {
+  fresh();
+  Object.assign(core.state.reel, { setting: 3, seed, settingSince: { chapter: 1, day: 3 } });
+  reel.onAction({ spent: 10 });
+  assert(core.save()); assert(core.load());
+  const [result] = core.state.reel.pending;
+  assert.deepEqual([result.role, result.effect, result.pres], [role, effect, pres]);
+  reel.applyReward(result);
+  assert(core.load());
+  const { note, pending, settingDraws } = core.state.reel;
+  reel.applyReward(pending[0]);
+  const hit = note.history[0];
+  assert.deepEqual(plain(hit.line), role === "reg" ? [0, 0, 3] : effect === "diagonal" ? [1, 0, 1] : [0, 0, 2]);
+  assert.deepEqual(plain(hit.stops), ["pre", "lock"].includes(pres) ? null
+    : pres === "reverse" ? [0, 0, 2] : plain(result.stops));
+  assert.equal(note.lastAction.length, 1);
+  assert.equal(note.periods[settingDraws].history[0].xp, core.state.growth.xp);
+  assert.equal(hit.xp, role === "big" ? 130 : 90);
+  assert.equal(note.gallery?.[effect]?.count ?? 0, effect ? 1 : 0);
+}
 
 // LOAD後の前回分が行動中に精算されても、そのEXPは今回の基準に混ぜない。
 fresh();
@@ -254,7 +325,7 @@ const nextAction = await paidAction(() => {
   reel.applyReward(previous);
 }, { exp: { key: "cafe", place: "cafe" } });
 assert.equal(nextAction.xp, 70);
-assert.equal(core.state.growth.xp, 100);
+assert.equal(core.state.growth.xp, 160);
 
 // 旧成長の対象は抽選時点で固定し、スロットの加算は次の対象選択に混ぜない。
 growth.setGrowthPreview(false); fresh();
@@ -495,4 +566,4 @@ assert.equal(viewed.chapterStart.chapter, 5);
 assert(viewed.nodes.includes("M-S5"));
 assert.equal(JSON.stringify(readonly), beforeView, "growthView は参照元の状態を変更しない");
 
-console.log(`[slot exp] PASS: same-action multipliers, all roles/overlaps/replay, mode switch, save/load and legacy migration, EXP cap, level-ups, fixed stat target, legacy avg ${Math.round(avg)}/30 spins`);
+console.log(`[slot exp] PASS: level bands & legacy multipliers, all roles/overlaps/replay, mode switch, save/load and legacy migration, EXP cap, level-ups, fixed stat target, Lv.1 avg ${Math.round(avg)}/30 actions`);

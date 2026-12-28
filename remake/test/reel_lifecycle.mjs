@@ -371,7 +371,7 @@ try {
       startInstall();
       const sameTask = installTask === reel.installReel();
       return { count: copy.count, exp: results.reduce((n, r) => n + r.exp, 0),
-        xp: results.reduce((n, r) => n + (growth.SLOT_EXP[r.overlap || r.role] || 0), 0), before, sameTask };
+        xp: results.reduce((n, r) => n + (growth.slotExpForLevel(r.overlap || r.role, core.state.growth?.level || 1)), 0), before, sameTask };
     });
     assert(expected.sameTask, "二重導入が別の説明を作った");
     await readIntro();
