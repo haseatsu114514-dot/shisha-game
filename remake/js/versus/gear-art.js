@@ -111,5 +111,7 @@ const files = [
 // タイトル用の3枚はHTMLから直接参照する。ページの起動時には登録しない。
 export function useVersusGear() {
   const base = "img/ui/versus/dot/equipment/";
-  setImagePaths(new Map(files.map(file => [file, base + file.replace(/^img\//, "")])));
+  const paths = new Map(files.map(file => [file, base + file.replace(/^img\//, "")]));
+  setImagePaths(paths);
+  return paths;
 }

@@ -50,8 +50,7 @@ export async function init(earlyAudio = null) {
     .map(f => ({ ...f, name: shortFlavor(f.id), short_name: shortFlavor(f.id) }));
   Object.assign(DB, { flavors, flavorById: byId(flavors), equipment: gear.equipment,
     equipById: byId(gear.equipment), recipes: blends.recipes, characters: byId(cast), broadcast });
-  useManifest(manifest);
-  if (document.body.classList.contains("versus")) useVersusGear();
+  useManifest(manifest, document.body.classList.contains("versus") ? useVersusGear() : null);
   enterEphemeralState(newState());
   for (const rival of [...RIVALS, FINAL]) state.met[rival.id] = true;
   const stage = document.getElementById("stage");

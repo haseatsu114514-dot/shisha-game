@@ -1,5 +1,6 @@
 // #6148　席順と一台だけで再現できること。攻略の進行や端末に依存しない。
 import assert from "node:assert/strict";
+import { img, useManifest } from "../js/core/data.js";
 import { imagePath, imgFileUrl } from "../js/core/img-file.js";
 import { TOOL_SKINS } from "../js/core/tool-skins.js";
 import { useVersusGear } from "../js/versus/gear-art.js";
@@ -240,7 +241,14 @@ const dots = "img/ui/versus/dot/equipment/";
 assert.equal(imagePath(original), original);
 assert.ok(imgFileUrl(model).endsWith("/" + original));
 const red = TOOL_SKINS.ruby.base;
-useVersusGear();
+const png = model.replace(/\.webp$/, ".png");
+const manifest = { webp: [png] };
+useManifest(manifest);
+assert.equal(img(png), original);
+useManifest(manifest, useVersusGear());
+assert.equal(img(png), dots + model);
+useManifest(manifest);
+assert.equal(img(png), original);
 assert.equal(imagePath(original), dots + model);
 assert.ok(imgFileUrl(model).endsWith("/" + dots + model));
 assert.equal(imagePath("img/ui/versus/logo.svg"), "img/ui/versus/logo.svg");

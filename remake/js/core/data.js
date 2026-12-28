@@ -3,7 +3,6 @@
 // 実行時に fetch するだけで、書き換えも二重コピーもしない。
 // ページは remake/index.html なので、リポジトリ直下は "../"。
 
-import { imagePath } from "./img-file.js";
 import { portraitStyle } from "./portrait-style.js";
 import { characterArtStem, characterPortraitStyle, resolvePortrait } from "./portrait-resolver.js";
 import { applyDotPortrait, dotBackgroundRel } from "./dot-art.js";
@@ -303,6 +302,7 @@ export function limeAccountName(id, state) {
 
 // 表示用の軽い WebP（remake/img/・tools/build_images.py が作る）。一覧に無い画像は assets/ の PNG を読む
 let WEBP = new Set();
+let imageOverrides;
 // #983で採用した顔修正を、同名URLに残った旧画像のキャッシュと区別する。
 // 2026-10-28: #1081 I03 でみんと通常を斜め向きへ復元したため revision を更新。
 // 2026-11-02: 立ち絵の規格（TS09）でみんと営業姿の頭を私服の大きさへ作り直したため revision を更新。
@@ -315,14 +315,15 @@ function faceCorrectionVersion(rel) {
  * 本編の読み込み（loadAll）を通らない単体のページ（一台勝負の試遊ページなど）が、manifest だけを読み込んで使うとき。
  * DB.manifest だけを差し替えると WebP の一覧が空のままで、img() が元の PNG を指してしまう（顔アイコンが出ない）ので、一緒にそろえる
  */
-export function useManifest(manifest) {
+export function useManifest(manifest, overrides = null) {
   DB.manifest = manifest;
   WEBP = new Set(manifest.webp || []);
+  imageOverrides = overrides;
 }
 /** assets/ からの相対パス（例 "backgrounds/bg_x.png"）→ 実際に読む URL */
 export function img(rel) {
   const url = WEBP.has(rel) ? `img/${rel.replace(/\.png$/, ".webp")}` : `${ROOT}assets/${rel}`;
-  return imagePath(url) + faceCorrectionVersion(rel);
+  return (imageOverrides?.get(url) ?? url) + faceCorrectionVersion(rel);
 }
 
 // 旧ファイル名 → 最新版（参照だけ差し替える）
