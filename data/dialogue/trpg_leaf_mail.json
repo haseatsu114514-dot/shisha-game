@@ -921,7 +921,7 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "時計坂の町 大きな月が 坂の石畳を白く照らしている"
+          "text": "時計坂の町 大きな月が坂の石畳を白く照らしている"
         },
         {
           "speaker": "tsumugi",
@@ -3299,7 +3299,7 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "『屋根裏の絵描きさんが描いてくれたんだよ』と パン屋の主人が笑う"
+          "text": "主人が笑う 『屋根裏の絵描きさんが描いてくれたんだよ』"
         },
         {
           "speaker": "adam",
@@ -3566,7 +3566,7 @@
         "image": "../../img/ui/trpg/picturebook/leaf-mail/01.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/leaf-mail/01-portrait.webp",
         "alt": "大きな月の下、石畳の坂に街灯がともっている",
-        "text": "時計坂の町 大きな月が 坂の石畳を白く照らしている"
+        "text": "時計坂の町 大きな月が坂の石畳を白く照らしている"
       },
       {
         "image": "../../img/ui/trpg/picturebook/leaf-mail/02.webp",
@@ -3578,7 +3578,7 @@
         "image": "../../img/ui/trpg/picturebook/leaf-mail/03.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/leaf-mail/03-portrait.webp",
         "alt": "葉っぱの形の耳をした猫が、封筒をくわえて歩いている",
-        "text": "石畳に 猫の足音がひとつ 葉っぱの耳の猫が 手紙をくわえてやってきた"
+        "text": "石畳に猫の足音がひとつ 葉っぱの耳の猫が手紙をくわえてやってきた"
       },
       {
         "image": "../../img/ui/trpg/picturebook/leaf-mail/04.webp",

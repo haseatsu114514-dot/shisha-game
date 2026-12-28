@@ -16,14 +16,15 @@ const loupe = () => mark("M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M
 export async function showCard(progress, onRestart, sound = () => {}, onTitle, onTrailer, onEnding) {
   const flavors = Object.fromEntries(Object.entries(FLAVORS).map(([id, name]) => [id, { name }]));
   const { rows } = buildFlavorCardData({ mix: progress.mix, flavors });
-  const summary = rows.map(r => r.name + formatFlavorCardGrams(r.grams)).join("、");
+  const mix = rows.map(r => r.name + formatFlavorCardGrams(r.grams));
+  const summary = mix.join("・");
   const title = "水煙VS（シーシャバーサス）";
   const time = formatPlayTime(progress.elapsedMs);
   const { name: earned, reason, ranked, grams, favorites } = titleRecord(progress);
   const order = progress.defeated.map(id => id === FINAL.id ? "？？？" : RIVALS.find(r => r.id === id).name).join("→");
   // 初回は画面に載せる前に描く。言語を固定し、絵柄を切り替えても同じ字形・字幅にする。
   const canvas = el("canvas", { width: 1080, height: 1080, lang: "ja", role: "img",
-    "aria-label": title + "　全員撃破　称号「" + earned + "」　左から撃破順 " + order + "　クリアタイム " + time + "　勝利の一台　" + summary });
+    "aria-label": title + "　全員撃破　称号「" + earned + "」　左から撃破順 " + order + "　クリアタイム " + time + "　勝利の一台　" + mix.join("、") });
   const message = "称号「" + earned + "」";
   // 拡大中も称号と集計はそのまま置き、閉じたら見ていた商品に戻す。
   function inspectFlavor(id, trigger) {

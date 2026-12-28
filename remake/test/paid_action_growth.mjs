@@ -110,7 +110,7 @@ try {
     reset();
     const invitation = await stats.paidAction(async () => {
       await vn.play({ dialogue_id: "__paid_invite", metadata: { add_stat: { insight: 9 } },
-        growth_stats: { insight: 9 }, lines: [{ text: "……【技術】が少し上がった" },
+        growth_stats: { insight: 9 }, lines: [{ text: "……【技術】が少し上がった。" },
           { type: "apply", stats: { insight: 9 } }] });
       stats.addStamina(-10);
     });
@@ -127,7 +127,7 @@ try {
     // 好感度と混在する旧キューは能力文だけ省略し、好感度の加算・ログは維持。
     reset(); vn.hooks.contextChar = "naru";
     await vn.play({ dialogue_id: "__mixed_reward", lines: [
-      { text: "……【技術】と【好感度】が少し上がった" }, { text: "次の場面へ。" }] });
+      { text: "……【技術】と【好感度】が少し上がった。" }, { text: "次の場面へ。" }] });
     const mixed = { xp: xp(), affinity: core.state.affinity.naru,
       text: vn.backlog().slice(-2).map(l => l.text).join(" ") };
     // 既存セーブの残高を初期金額で置き換えない。
@@ -162,7 +162,7 @@ try {
   assert(report.carrySaved); assert.equal(report.invitationSpent, 10); assert.equal(report.invitationXp, 2);
   assert.equal(report.zeroXp, 0); assert.equal(report.zeroSpins, 0); assert.equal(report.smallXp, 1);
   assert.equal(report.mixed.xp, 0); assert(report.mixed.affinity > 0);
-  assert.match(report.mixed.text, /【好感度】が少し上がった/);
+  assert.equal(report.mixed.text, "……【好感度】が少し上がった 次の場面へ。");
   assert.doesNotMatch(report.mixed.text, /【技術】/);
   assert.deepEqual(errors, []);
   if (process.env.REPORT) fs.writeFileSync(process.env.REPORT, JSON.stringify(report, null, 2));

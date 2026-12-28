@@ -10,7 +10,7 @@ DB.flavorById = { mint:{short_name:'ミント',heat_tolerance:1}, afsahr_strawbe
 const cs={chapter:1,mix:{mint:8,afsahr_strawberry:4},pack:'normal',tournamentStory:{servedAroma:85,seen:[]}};
 const text=(event,c=cs,r=()=>0)=>tournamentStoryDialogue(c,event,r).lines.map(l=>l.text).join('\n');
 for (const chapter of [1,2,3]) {
- const c={...cs,chapter}; assert.match(text('opening',c),chapter===1?/なる アダム みんと/:chapter===2?/ストロベリー/:/洞吹 スティーブ ヴォルク/);
+ const c={...cs,chapter}; assert.match(text('opening',c),chapter===1?/なる・アダム・みんと/:chapter===2?/ストロベリー/:/洞吹・スティーブ・ヴォルク/);
  assert.match(text('waiting',c),chapter===1?/なる選手/:chapter===2?/あげは選手/:/洞吹|スティーブ|ヴォルク/);
 }
 for (const event of ['opening','packed','waiting','tasting']) {
@@ -272,8 +272,8 @@ assert(!nationalInterludeSpeakers.some(s=>['uezono','naru','adam','minto','ageha
    assert(d.lines.some(l=>cast[chapter].slice(0,3).includes(l.speaker)),`chapter${chapter} ${event} has a rival`);
    // 結果・順位・点数を先に言わない（旧名・退場キャラは check_legacy_terms が見る）。
    assert.doesNotMatch(text,/優勝|代表に|\d|(?<!持ち)点|一位|二位|先頭|震えの|勝った|負けた/,`chapter${chapter} ${event} must not reveal results`);
-   // 台詞の行末に句点を付けない（地の文は付ける）。
-   for (const l of d.lines) assert(!/[。、]/.test(l.text),`${event}_${chapter}: ${l.text}`);
+   // 台詞・地の文のどちらにも句読点を付けない。
+   for (const l of d.lines) assert.doesNotMatch(l.text,/[。、]/u,`${event}_${chapter}: ${l.text}`);
    if (chapter===2) assert.doesNotMatch(text,/震え|指先を/,'chapter2 must not show the secret');
    if (chapter===4) assert.doesNotMatch(text,/なる(選手)?が ?(先頭|トップ|リード|前)/,'chapter4 must not claim naru leads');
    }

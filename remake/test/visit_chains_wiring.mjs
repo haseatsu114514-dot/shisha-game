@@ -250,7 +250,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
     assert.equal(calls.length, 0);
     assert.deepEqual(plainOf(await visit()), { used: true, exerted: true });
     assert.deepEqual(calls.at(-1), ["question", "mashiro", true]);
-    assert.equal(tokyo.ns.mashiroBondDue(), null, "♥5までは、いつもの小会話");
+    assert.equal(tokyo.ns.mashiroBondDue(), null, "♥5までは いつもの小会話");
     due.finale = true;
     assert.deepEqual(plainOf(await visit()), { used: true, exerted: true });
     assert.deepEqual(calls.at(-1), ["finale", "mashiro", true]);

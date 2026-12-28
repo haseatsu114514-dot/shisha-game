@@ -289,7 +289,7 @@ export function buildGameOver({ reason = "rank", rank = 0, variant = null, onRet
   function soundCount(remaining) {
     if (counted.has(remaining)) return;
     counted.add(remaining);
-    if (!timed && remaining === 0) view.announceTime("初回は時間制限がありません いつでも選べます");
+    if (!timed && remaining === 0) view.announceTime("初回は時間制限がありません。いつでも選べます。");
     else if (remaining === 5 && timed) view.announceTime("残り5秒です");
     if (remaining > 5) audio.tick();
     else if (timed) audio.count(remaining);
@@ -451,7 +451,7 @@ export function buildGameOver({ reason = "rank", rank = 0, variant = null, onRet
     observer.disconnect();
     observer.observe(root.parentNode, { childList: true });
     audio.start();
-    view.announceTime(timed ? `20秒以内に選択 時間切れで${opponent ? "相手選択" : "タイトル"}へ戻ります` : "初回は時間制限がありません カウント後も選べます");
+    view.announceTime(timed ? `20秒以内に選択。時間切れで${opponent ? "相手選択" : "タイトル"}へ戻ります。` : "初回は時間制限がありません。カウント後も選べます。");
     sync(0, false);
     entry = window.setTimeout(() => { if (available() && !choice) audio.title(); }, 400);
     ticker = window.setInterval(tick, 70);

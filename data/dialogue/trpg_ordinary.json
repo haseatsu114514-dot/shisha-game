@@ -1377,7 +1377,7 @@
           "speaker": "adam",
           "role": "",
           "face": "smile",
-          "text": "『普通の一台』でダブルアップルが出てくれば 俺は文句なしだ",
+          "text": "俺なら『普通の一台』で ダブルアップルが出てくれば文句なしだ",
           "variants": {
             "regulara": {
               "text": "『普通』って聞くと いつもの店で頼む香りが真っ先に浮かぶな",
@@ -3801,7 +3801,7 @@
         "image": "../../img/ui/trpg/picturebook/ordinary-cup/harbor-teahouse.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/ordinary-cup/harbor-teahouse-portrait.webp",
         "alt": "閉店前の茶房。店番がカウンターでカップを拭いている",
-        "text": "茶房「波止場の灯」には 雨宿りの客がまだ残っている 店番は最後のカップを拭いている"
+        "text": "茶房「波止場の灯」には雨宿りの客がまだ残っている 店番は最後のカップを拭いている"
       },
       {
         "image": "../../img/ui/trpg/picturebook/ordinary-cup/oru-arrival.webp",

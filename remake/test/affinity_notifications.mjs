@@ -119,7 +119,7 @@ try {
     T.ui.retireScreen();
     T.outing = T.vn.play({
       dialogue_id: "test_affinity_event_end",
-      lines: [{ type: "apply", affinity: { minto: 1 } }, { text: "またね" }],
+      lines: [{ type: "apply", affinity: { minto: 1 } }, { text: "またね " }],
     }).then(() => T.stats.gainAffinity("minto", 10));
   });
   await page.waitForFunction(() => window.__verticalLook.scene() === "vn" &&

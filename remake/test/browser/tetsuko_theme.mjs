@@ -515,7 +515,7 @@ await suite(caseName, async runCheck => {
     }));
     for (const name of [...CONTROLS, ...Object.values(MORE_TOOLS)].filter(name => name !== "？")) assert(help.names.includes(name), `The help explains ${name}`);
     for (const text of help.texts) {
-      assert.doesNotMatch(text, /[。、]/, `Help lines have no 句読点 (${text})`);
+      assert.match(text, /^[^。、]+$/, `Help lines have no 句読点 (${text})`);
       assert(!text.includes("\n") && text.length <= 30, `Help lines stay short (${text})`);
     }
     assert.match(help.mood, /今日は/, "Today's mood can be read again in the help");

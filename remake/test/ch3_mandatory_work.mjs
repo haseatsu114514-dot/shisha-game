@@ -214,7 +214,7 @@ for (const rest of ["tea", "sit"]) {
     value.flags._ch3_intro.work = { service: { introRead: true, careDone: true, order: "gentle", result, adjustment: { coals } } };
     const lines = chapterThreeWorkDialogue(value, all.ch3_ayatori_mukai_served).lines.map(line => line.text || "");
     const reply = lines.findIndex(t => t === all.ch3_ayatori_mukai_served.branches[result].at(-1).text);
-    const ask = lines.findIndex(t => /書かせてください/.test(t)), note = lines.findIndex(t => /^ノートに/.test(t));
+    const ask = lines.findIndex(t => /書かせてください/.test(t)), note = lines.findIndex(t => /^ノートに /.test(t));
     assert(reply >= 0 && reply < ask, `${result}: 一台への返事が先`);
     assert.doesNotMatch(lines.join(""), /どうでしょう 今度は/, "返事の後で同じことを訊かない");
     if (result === "failed") assert.equal(note, -1);

@@ -784,6 +784,7 @@ test("雑談の台本: 味・趣味・何気ない話・愚痴をたっぷり。
       const line = row[key];
       assert.ok(line && !/[。、]/.test(line), `句読点を使わない: ${line}`);
       assert.ok([...line].length <= 20, `できる限り短く（20字まで・TFL74）: ${line}`);
+      assert.ok((line.match(/ /g) || []).length <= 2, line);
       assert.ok(!lines.has(line), `同じ台詞を使い回さない: ${line}`);
       lines.add(line);
     }

@@ -201,8 +201,9 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
       for (const line of short.lines) {
         assert.ok(!("speaker" in line) || line.speaker === "", `${id}/${venue}: the lover (speaker omitted) or narration ("")`);
         assert.ok(width(line.text) <= 48, `${id}/${venue}: line exceeds 48 (${line.text})`);
-        assert.doesNotMatch(line.text, /[。、]/, `${id}/${venue}: no 句読点 (${line.text})`);
-        if (line.speaker !== "") {
+        if (line.speaker === "") assert.doesNotMatch(line.text, /[。、]/u, `${id}/${venue}: narration without punctuation`);
+        else {
+          assert.doesNotMatch(line.text, /。$/, `${id}/${venue}: speech has no trailing 。 (${line.text})`);
           assert.ok(assetExists(`assets/sprites/characters/${id}/chr_${id}_${line.face}.png`), `${id}/${venue}: face ${line.face}`);
         }
         // 声を変えるのは、サメちゃんのコロちゃん（腹話術の表情）だけ

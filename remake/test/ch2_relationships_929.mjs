@@ -142,7 +142,7 @@ assert(when(9, "ch2_samechan_tasting_seats", {}) && !when(9, "ch2_samechan_tasti
 const scout = main.ch2_samechan_tasting_seats.lines;
 const royalIntroduction = scout.findIndex(l => l.speaker === "samechan" && l.face === "ventriloquism" && /コロンブレ.*七つの海/.test(l.text));
 const royalQuestion = scout.findIndex(l => l.speaker === "sensu" && /コロンブレ陛下.*ご関係/.test(l.text));
-const invitation = scout.findIndex(l => l.speaker === "sensu" && /SHISHARKのご店主.*県大会で ぜひ審査員/.test(l.text));
+const invitation = scout.findIndex(l => l.speaker === "sensu" && /SHISHARKのご店主.*県大会でぜひ審査員/.test(l.text));
 assert(royalIntroduction >= 0 && royalIntroduction < royalQuestion && royalQuestion < invitation,
   "千翠がコロンブレ陛下の話を聞いてから、店主に審査員を頼む");
 assert(scout.slice(invitation + 1).some(l => l.speaker === "samechan" && /引き受けるぞ/.test(l.text)),
@@ -229,7 +229,7 @@ for (const scene of [ageha.remake_ch2_ageha_tasting, tournament.ch2_tournament_e
 }
 assert(ageha.remake_ch2_ageha_tasting.lines.some((l) => l.type === "set_flag" && l.flag === "_ch2_scout_seen"), "第3章の面識判定は、必ず読む試煙会の目撃で立つ");
 assert(!all(remake.remake_ch2_eve_kuraudo).some((l) => l.speaker === "volk" || l.char_id === "volk" || l.flag === "_ch2_scout_seen"), "前夜に偵察の男を出さない");
-assert.match(remake.remake_ch2_eve_kuraudo.lines.at(-1).text, /^クラウドは.*歩いていった$/, "一曲の余韻のまま、あげはの場面へ続く");
+assert.match(remake.remake_ch2_eve_kuraudo.lines.at(-1).text, /^クラウドは.*歩いていった$/, "一曲の余韻のまま あげはの場面へ続く");
 assert.doesNotMatch(text(main.ch2_pre_tournament_realisation), /背の高い|うちの店にも来てた|メモだけ/, "前夜のあげはの噂話も外す");
 assert(!all(main.ch2_pre_tournament_realisation).some((l) => /^_ch2_scout/.test(l.flag || "")), "前夜は偵察の記録で分岐しない");
 assert.doesNotMatch(text(tournament.ch2_tournament_entrance), /会場の外/, "入場の独白は前夜の目撃を前提にしない");

@@ -5,7 +5,7 @@ import re
 import sys
 from pathlib import Path
 from lint_dialogue import bracket_problem, fullwidth_len
-from tidy_dialogue_text import tidy
+from tidy_dialogue_text import normalize_punctuation
 
 ROOT = Path(__file__).resolve().parents[1]
 # 文の区切りは半角スペース（#6371）。句読点で書かれた文も、比べる時は同じ形にそろえる
@@ -85,7 +85,7 @@ def character_shop_name_errors(characters):
 def confirmed_r5_r6_dialogue_errors(filename, scene_id, row):
     # #1973/#1847: guard the three confirmed old lines only, not general health
     # statements, quoted discussions, or real-world place-name references.
-    key = (filename, scene_id, row.get('speaker'), tidy(row.get('text') or ''))
+    key = (filename, scene_id, row.get('speaker'), normalize_punctuation(row.get('text') or ''))
     return [CONFIRMED_R5_R6_LINES[key]] if key in CONFIRMED_R5_R6_LINES else []
 
 

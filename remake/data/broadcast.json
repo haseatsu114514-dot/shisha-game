@@ -1,5 +1,5 @@
 {
-  "_note": "大会の生放送レイヤー（旧版 #24/#20/#26・N4）の文面 ニコ動風コメント・MCの前振り・ライバル実況 リメイク版 remake/js/craft/broadcast.js が読む completion は工程完了時の4段階別コメント 味・温度等の未確認の具体値や勝敗を断定しない 章別節（chapter1〜5）の nico と completion は共通分に足して 章の空気を変える nico は全工程共通の歓声のみに絞り 手元・技術系は nicoTech（steam 以外の工程用） 待つ・集中系は nicoCalm（steam 用）へ分けた nicoSpecial は perfect/great の結果で1本だけ赤文字・大文字で中央に止まる特別コメント",
+  "_note": "大会の生放送レイヤー（旧版 #24/#20/#26・N4）の文面。ニコ動風コメント・MCの前振り・ライバル実況。リメイク版 remake/js/craft/broadcast.js が読む。completion は工程完了時の4段階別コメント。味・温度等の未確認の具体値や勝敗を断定しない。章別節（chapter1〜5）の nico と completion は共通分に足して、章の空気を変える。nico は全工程共通の歓声のみに絞り、手元・技術系は nicoTech（steam 以外の工程用）、待つ・集中系は nicoCalm（steam 用）へ分けた。nicoSpecial は perfect/great の結果で1本だけ赤文字・大文字で中央に止まる特別コメント。",
   "ballotCategories": {
     "fruit": "果実系",
     "sweet": "甘い系統",

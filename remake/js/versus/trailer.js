@@ -283,7 +283,7 @@ export function trailer(done, sound, canvas, timed) {
       ]),
       el("div.sv-gift-help", [
         still("logo-s", "sv-gift-logo"),
-        el("p", ["本編の", el("b", "2章から"), "この合言葉で", el("br"), "受け取れる！"]),
+        el("p", ["本編の", el("b", "2章から"), " この合言葉で", el("br"), "受け取れる！"]),
       ]),
       el("div.sv-film-nav", [resume, finish]),
     ]);

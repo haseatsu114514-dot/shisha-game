@@ -72,7 +72,7 @@ const questions = {
 const reactions = {
   tsumugi: [/絵じゃなくて 私を ですか/, /この席は 描かなくても/],
   rio: [/今日は 何を話してもレポートにはしない/, /向こうの机まで届かない感想/],
-  minto: [/私も お店の外だと ちょっと緊張しちゃう/, /お店の話を気楽にできる人/],
+  minto: [/私も お店の外だと ちょっと緊張しちゃう/, /お店の話を 気楽にできる人/],
 };
 
 await suite("relationship-ui", async check => {

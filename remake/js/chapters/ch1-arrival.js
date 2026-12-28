@@ -6,7 +6,8 @@ import { maybeShuraba } from "../daily/romance.js";
 export async function playTournamentArrival() {
   const id = "ch1_tournament_arrival";
   const arrival = DB.dialogues[id];
-  const roomAt = arrival.lines.findIndex(line => line.text?.startsWith("出場者控室に入る"));
+  // 旧台本の句点と現在の空白のどちらでも、控室に入る地の文の直前で区切る。
+  const roomAt = arrival.lines.findIndex(line => !line.speaker && /^出場者控室に入る[ 。]/u.test(line.text ?? ""));
   if (roomAt < 0) throw new Error("Chapter 1 arrival: waiting-room entry is missing");
   await dialogueSequence(async () => {
     // 会場の画像を待つ実時間を確保し、倍速でも直前の店舗背景のまま始まるのを防ぐ。

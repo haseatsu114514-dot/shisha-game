@@ -58,7 +58,7 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
     // 報酬・恋人の分岐を持たない。サメちゃんの泳げない秘密だけ、既読の記録で分ける。
     const lines = [...row.lines, ...Object.values(row.branches || {}).flat()];
     assert(lines.every(line => line.type !== "apply" && line.condition_type !== "lover" && line.condition_type !== "romance_open"), `${id}: no reward or lover branch`);
-    assert(!lines.some(line => /上がった$|下がった$/.test(line.text || "")), `${id}: no reward cue`);
+    assert(!lines.some(line => /上がった。?$|下がった。?$/.test(line.text || "")), `${id}: no reward cue`);
     assert(!lines.some(line => /[。、]/.test(line.text || "")), `${id}: no 句読点`);
   }
   const samechan = rows.find(row => row.dialogue_id === CH4_BEACH_SCENES.join.samechan);
@@ -177,7 +177,7 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
   }
   // 凛想の恋人の続きは、グループ場面のあと（さっきのデータ・さっきの波）として読む
   const rio = dialogues[CH4_BEACH_LOVER_SCENES.rio].lines.map(line => line.text || "").join("\n");
-  assert(!/前回のデータ|^夕方(?: |$)/m.test(rio) && /さっきのデータ/.test(rio) && /さっきの波/.test(rio));
+  assert(!/前回のデータ|^夕方(?:[ 。]|$)/m.test(rio) && /さっきのデータ/.test(rio) && /さっきの波/.test(rio));
   assert.equal(dialogues[CH4_BEACH_LOVER_SCENES.minto].metadata?.private_scene, true, "Shiori in private");
   // 採用スチル8枚（2026-12-02 オーナー t508u）: 二人の時間ごとに、その人の縦の絵を一枚だけ出して閉じる。
   // 縦の絵だけ（portrait_only）で、縦の画面で出るよう stills.js に載っていて、絵がある。
@@ -270,7 +270,7 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
     for (const page of [0, 1, 2]) assert.equal(invitePageActions(list, page).at(-1), "beach-invite-none", "last button is always decline");
   }
   for (const source of [beach, readFileSync(new URL("../js/chapters/ch4-beach.js", import.meta.url), "utf8")]) {
-    assert(!/と遊ぶ`|か所 遊べる|CH4_BEACH_PICKS|chapterFourBeachPickCount/.test(source), "no 'play with X' hub any more");
+    assert(!/と遊ぶ`|か所[ 、]遊べる|CH4_BEACH_PICKS|chapterFourBeachPickCount/.test(source), "no 'play with X' hub any more");
   }
   // 締め（2026-12-03 オーナー BCH01「恋人いないと発生しなくもしたい　そのままホテルに帰ることに」）:
   // 二人の時間を読んだら夕日の続きの締め。恋人がいない・誰も誘わなかった時は、浜に残らずそのまま宿へ戻る締め。

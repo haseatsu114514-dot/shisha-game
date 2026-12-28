@@ -330,15 +330,15 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   const scripted = finalScene.lines.length - final.lines.length;
   assert.equal(scripted, 10 - 2, "Only the ten fixed own-craft lines are replaced by two served lines");
   // 操作に左右されない視線の一行と、対戦相手の場面・締めは台本のまま残る。
-  const glance = final.lines.findIndex(row => row.text.startsWith("ふと視線を感じた"));
+  const glance = final.lines.findIndex(row => row.text.startsWith("ふと視線を感じた "));
   assert(glance > 0 && /熱は落ち着いている/.test(final.lines[glance - 1].text));
-  assert(final.lines.some(row => row.text.startsWith("シェイクも火を直す")));
+  assert(final.lines.some(row => row.text.startsWith("シェイクも火を直す ")));
   // STK10: 手が炭へ伸びる一拍は差し替え範囲の外。実プレイでも、止めるきっかけの客の一言と続けて読める。
   const reach = final.lines.findIndex(row => row.text.endsWith("気づくと 手が炭へ伸びていた"));
   assert(reach > glance, "The reach for the coal must survive the served-line replacement");
   assert.equal(final.lines[reach + 1].speaker, "customer");
   assert.match(final.lines[reach + 1].text, /もう一口いいか/);
-  assert.match(final.lines[reach + 2].text, /^手が止まった/);
+  assert.match(final.lines[reach + 2].text, /^手が止まった /);
   // 作業着の客が香りを尋ねるのは吸い終わってから。出発時の桜の方針より、本番で使った葉を優先する。
   const mixReply = cup => {
     const rows = chapterFourFinalDialogue(finalScene, value, cup).lines;

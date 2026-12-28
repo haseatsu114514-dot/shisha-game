@@ -116,7 +116,7 @@
               "image": "../../img/ui/trpg/picturebook/regular-harbor/03.webp",
               "portraitImage": "../../img/ui/trpg/picturebook/regular-harbor/03-portrait.webp",
               "alt": "カウンターで布を使ってカップを拭く店番の手元",
-              "text": "閉店まで もう少し 店番はカウンターで 洗い終えたカップを拭いている"
+              "text": "閉店までもう少し 店番はカウンターで洗い終えたカップを拭いている"
             },
             {
               "image": "../../img/ui/trpg/picturebook/regular-harbor/04.webp",
@@ -227,7 +227,7 @@
               "image": "../../img/ui/trpg/picturebook/regular-mail/fountain.webp",
               "portraitImage": "../../img/ui/trpg/picturebook/regular-mail/fountain-portrait.webp",
               "alt": "夕暮れの広場。噴水の向こうに、丘の上の城が見える",
-              "text": "いばらの城に夕闇が降りる 広場には 噴水の音だけが響いていた"
+              "text": "いばらの城に夕闇が降りる 広場には噴水の音だけが響いていた"
             },
             {
               "image": "../../img/ui/trpg/picturebook/thorn-princess/02.webp",
@@ -239,13 +239,13 @@
               "image": "../../img/ui/trpg/picturebook/regular-mail/attendant.webp",
               "portraitImage": "../../img/ui/trpg/picturebook/regular-mail/attendant-portrait.webp",
               "alt": "黒い服にいばらの葉をつけた従者ローランが、城のほうから駆けてくる",
-              "text": "従者ローランが駆けてくる 黒い服に いばらの葉を何枚もつけたまま"
+              "text": "従者ローランが駆けてくる 黒い服にいばらの葉を何枚もつけたまま"
             },
             {
               "image": "../../img/ui/trpg/picturebook/thorn-princess/04.webp",
               "portraitImage": "../../img/ui/trpg/picturebook/thorn-princess/04-portrait.webp",
               "alt": "天蓋の寝台で眠る姫。白い枕に薔薇の花びらが一枚",
-              "text": "姫の寝息に合わせて 枕もとの薔薇の花びらが一枚 かすかに揺れた"
+              "text": "姫の寝息に合わせて 枕もとの薔薇の花びらが一枚かすかに揺れた"
             }
           ]
         }
@@ -362,7 +362,7 @@
               "image": "../../img/ui/trpg/picturebook/ordinary-cup/harbor-teahouse.webp",
               "portraitImage": "../../img/ui/trpg/picturebook/ordinary-cup/harbor-teahouse-portrait.webp",
               "alt": "閉店前の茶房。店番がカウンターでカップを拭いている",
-              "text": "茶房「波止場の灯」には 雨宿りの客がまだ残っている 店番は最後のカップを拭いている"
+              "text": "茶房「波止場の灯」には雨宿りの客がまだ残っている 店番は最後のカップを拭いている"
             },
             {
               "image": "../../img/ui/trpg/picturebook/ordinary-cup/oru-arrival.webp",
@@ -474,7 +474,7 @@
               "image": "../../img/ui/trpg/picturebook/shark-last-order/01.webp",
               "portraitImage": "../../img/ui/trpg/picturebook/shark-last-order/01-portrait.webp",
               "alt": "沖から見たベルカの岸辺。遠くに小さな灯りが並ぶ",
-              "text": "ベルカ沖 岸までは 三百メートル"
+              "text": "ベルカ沖 岸までは三百メートル"
             },
             {
               "image": "../../img/ui/trpg/picturebook/shark-last-order/02.webp",
@@ -597,7 +597,7 @@
               "image": "../../img/ui/trpg/picturebook/thorn-princess/01.webp",
               "portraitImage": "../../img/ui/trpg/picturebook/thorn-princess/01-portrait.webp",
               "alt": "いばらの向こうに広がる夕暮れの城下町と、丘の上の城",
-              "text": "いばらの城に夕日が差した 窓辺に立つ人は ひとりもいない"
+              "text": "いばらの城に夕日が差した 窓辺に立つ人はひとりもいない"
             },
             {
               "image": "../../img/ui/trpg/picturebook/thorn-princess/02.webp",
@@ -609,13 +609,13 @@
               "image": "../../img/ui/trpg/picturebook/thorn-princess/03.webp",
               "portraitImage": "../../img/ui/trpg/picturebook/thorn-princess/03-portrait.webp",
               "alt": "黒い服にいばらの葉をつけた侍女ロゼが、城のほうから駆けてくる",
-              "text": "侍女ロゼが駆けてくる 黒い服に いばらの葉を何枚もつけたまま"
+              "text": "侍女ロゼが駆けてくる 黒い服にいばらの葉を何枚もつけたまま"
             },
             {
               "image": "../../img/ui/trpg/picturebook/thorn-princess/04.webp",
               "portraitImage": "../../img/ui/trpg/picturebook/thorn-princess/04-portrait.webp",
               "alt": "天蓋の寝台で眠る姫。白い枕に薔薇の花びらが一枚",
-              "text": "姫の寝息に合わせて 枕もとの薔薇の花びらが一枚 かすかに揺れた"
+              "text": "姫の寝息に合わせて 枕もとの薔薇の花びらが一枚かすかに揺れた"
             }
           ]
         }
@@ -726,7 +726,7 @@
               "image": "../../img/ui/trpg/picturebook/apple-thief/02.webp",
               "portraitImage": "../../img/ui/trpg/picturebook/apple-thief/02-portrait.webp",
               "alt": "ミルト湖のほとりに立つ白林檎館と、窓の灯り",
-              "text": "ミルト湖のほとり 白林檎館 今宵は館の夜会だ"
+              "text": "ミルト湖のほとり白林檎館 今宵は館の夜会だ"
             },
             {
               "image": "../../img/ui/trpg/picturebook/apple-thief/03.webp",
@@ -980,7 +980,7 @@
               "image": "../../img/ui/trpg/picturebook/purikura-hero/03.webp",
               "portraitImage": "../../img/ui/trpg/picturebook/purikura-hero/03-portrait.webp",
               "alt": "撮影城の遠景。塔の窓のそばにシャッター音を表す短い線がある",
-              "text": "魔王プリズマに撮られると 写真も本物も色あせる 撮影城から 今日もシャッターの音"
+              "text": "魔王プリズマに撮られると写真も本物も色あせる 撮影城から今日もシャッターの音"
             },
             {
               "image": "../../img/ui/trpg/picturebook/purikura-hero/04.webp",
@@ -1100,7 +1100,7 @@
               "image": "../../img/ui/trpg/picturebook/mist-kingdom/01.webp",
               "portraitImage": "../../img/ui/trpg/picturebook/mist-kingdom/01-portrait.webp",
               "alt": "白い朝霧の中にのぞく、旗を掲げた塔の先",
-              "text": "夜明け前 霧の中に 旗を掲げた塔の先が見えてくる"
+              "text": "夜明け前 霧の中に旗を掲げた塔の先が見えてくる"
             },
             {
               "image": "../../img/ui/trpg/picturebook/mist-kingdom/02.webp",
@@ -1112,7 +1112,7 @@
               "image": "../../img/ui/trpg/picturebook/mist-kingdom/03.webp",
               "portraitImage": "../../img/ui/trpg/picturebook/mist-kingdom/03-portrait.webp",
               "alt": "霧色の髪の王子ミナと、隣でほほえむ霧の王",
-              "text": "今年最後の朝 霧の王子ミナは気に入った一台を選びたい 霧の王は ほほえんでいる"
+              "text": "今年最後の朝霧の王子ミナは気に入った一台を選びたい 霧の王はほほえんでいる"
             },
             {
               "image": "../../img/ui/trpg/picturebook/mist-kingdom/04.webp",

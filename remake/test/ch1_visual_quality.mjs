@@ -52,7 +52,7 @@ await suite("ch1-visual-quality", async check => {
           assert.equal(result.tint, null);
           assert.deepEqual(result.dimensions, expectedSize(`bg_${place}_${overcast}${time}.png`));
           const text = place === "home"
-            ? (time === "day" ? "朝 喉の奥が痛い" : "店明かりの落ちた商店街")
+            ? (time === "day" ? "朝 喉の奥が痛い " : "店明かりの落ちた商店街")
             : place === "street"
               ? "今夜 俺と共に"
               : (time === "day" ? "はじめ あのお姉さんの注文で" : "大会まであと");

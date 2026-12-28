@@ -99,7 +99,7 @@ export function chapterFourReviewLines(value, cs) {
  */
 export function chapterFourFinalDialogue(source, value, cs) {
   const start = source.lines.findIndex(row => row.text === "俺は普通のブロンドをほぐす 和の配合は 何度も試したものだ");
-  const end = source.lines.findIndex(row => row.text?.startsWith("ふと視線を感じた"));
+  const end = source.lines.findIndex(row => row.text?.startsWith("ふと視線を感じた "));
   const served = cs.pullDone && !cs.pull?.failed ? servedEvaluationLines(cs) : [];
   const lines = start >= 0 && end > start ? [...source.lines.slice(0, start), ...served, ...source.lines.slice(end)] : served;
   const mix = served.length ? servedMixWords(cs) : null;

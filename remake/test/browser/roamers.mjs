@@ -233,7 +233,7 @@ await suite("roamers", async check => {
     assert(result.roaming.spotId !== "adam", "アダムは自分の店には居合わせない");
     assert(result.edenOpen, "DAY4 はEDENが開いている");
     assert(result.roaming.roamed.includes("adam"), "居合わせ先にはアダムが出る");
-    assert.equal(result.roaming.reason, "early", "定休日でない日は、早じまいした夜にだけ出る");
+    assert.equal(result.roaming.reason, "early", "定休日でない日は 早じまいした夜にだけ出る");
     assert(result.roaming.edenEarly, "早じまいの夜は、EDENを閉める");
     assert(!result.roaming.eden.includes("adam"), "よそへ出ている間は自分の店（EDEN）に出さない（#2444 二重在店の防止）");
     assert(result.baseline?.includes("adam"), "誰も居合わせない時は、EDENにアダムが出る");

@@ -361,8 +361,8 @@ if ("serviceWorker" in navigator) {
     if (recovery.open) return;
     document.getElementById("update-note")?.remove();
     recovery.querySelector("p").textContent = resumeAfterUpdate()
-      ? "読み直すと、最後のオートセーブから再開します。"
-      : "通信を確認してから、ゲームを読み直してください。";
+      ? "読み直すと 最後のオートセーブから再開します"
+      : "通信を確認してから ゲームを読み直してください";
     recoveryBgmFade = fadeRecoveryBgm?.();
     recovery.showModal();
   });

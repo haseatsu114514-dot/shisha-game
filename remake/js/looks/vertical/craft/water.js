@@ -220,7 +220,7 @@ export const waterView = {
         : live.spilled ? `こぼした量 ${live.spilled}%` : "";
       const lossText = loss && spillCutPct ? `${loss}\n台の効果で減点−${spillCutPct}%` : loss;
       if (spillStatus.textContent !== lossText) { spillStatus.textContent = lossText; spillStatus.hidden = !lossText; }
-      const match = `${OUTSIDE_TEXT[scale.dataset.out] || "吸い感　" + waterDrawFeel(live.level)}`;
+      const match = `。${OUTSIDE_TEXT[scale.dataset.out] || "吸い感　" + waterDrawFeel(live.level)}`;
       const label = `ボトルの水量 ${Math.round(live.level * 100)}%${match}${lossText ? "。" + lossText : ""}`;
       if (pic.getAttribute("aria-label") !== label) pic.setAttribute("aria-label", label);
       if (live.flow !== lastFlow) {

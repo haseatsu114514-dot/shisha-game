@@ -45,7 +45,7 @@ const files = { ch5_main: readData("dialogue/ch5_main").dialogues, ending: readD
   const ten = files.ending.find(scene => scene.dialogue_id === "ending_ten_years");
   const tenText = ten.lines.map(line => line.text || "").join("\n");
   assert.match(tenText, /スミさんから継いだtonari/);
-  assert.match(tenText, /なるは パティスリーで腕を振るってるらしい/);
+  assert.match(tenText, /なるは パティスリーで腕を振るってるらしい /);
   assert.match(tenText, /マドレーヌが なるの焼いたやつだった[\s\S]*かいがらのふち/);
   assert.match(tenText, /今も吸ってるのか やってるのかは 分からない/);
   assert.match(tenText, /袋の裏に店までの道を描いてもらった/);
@@ -669,8 +669,8 @@ for (const [total, category, expected, reason] of [
   }
   assert.equal(texts(lossClose)[1], "合計は 9000です ……なのに 二台目の票が減りました");
   assert.equal(texts(lossClose)[2], "同じ精度で出しました 減る理由が 記録にありません");
-  assert(/^合計は 同数です/.test(texts(tie)[1]) && texts(tie)[1].includes("9000の票が減りました"), texts(tie)[1]);
-  assert(/^合計は 9000です/.test(texts(loss)[1]) && !texts(loss)[1].includes("減"), "A wide loss must not claim 9000 lost hands");
+  assert(/^合計は 同数です /.test(texts(tie)[1]) && texts(tie)[1].includes("9000の票が減りました"), texts(tie)[1]);
+  assert(/^合計は 9000です /.test(texts(loss)[1]) && !texts(loss)[1].includes("減"), "A wide loss must not claim 9000 lost hands");
   assert(!texts(loss)[2].includes("減"), texts(loss)[2]);
   for (const id of [loss, lossClose, tie]) {
     assert(texts(id).includes("二台目の前に話したお客さん 今日は時間があるって言ってました"), id);

@@ -21,13 +21,13 @@
         "honest": [
           { "speaker": "hajime", "face": "normal", "text": "甘さの輪郭をはっきりさせたくて 熱は 少し控えめにしてます" },
           { "speaker": "???", "face": "smile", "text": "……なるほどね 言ったとおりの味がする それ ちゃんとすごいことだよ" },
-          { "speaker": "", "face": "", "text": "……【洞察】が上がった" }
+          { "speaker": "", "face": "", "text": "……【洞察】が上がった。" }
         ],
         "brag": [
           { "speaker": "hajime", "face": "smug", "text": "全部計算です ……ま うちの若手だと 俺が一番うまいんで" },
           { "speaker": "", "face": "", "text": "言った瞬間 男の人の手が止まった 「ふうん」……それきり 何も聞かれなかった" },
           { "speaker": "hajime", "face": "normal", "text": "（……なんで盛ったんだろう 俺 別に 嘘じゃないけど）" },
-          { "speaker": "", "face": "", "text": "……【根性】が少し上がった" }
+          { "speaker": "", "face": "", "text": "……【根性】が少し上がった。" }
         ]
       }
     },
@@ -35,7 +35,7 @@
       "dialogue_id": "ch1_uezono_cameo",
       "metadata": { "bg": "res://assets/backgrounds/bg_tonari_inside.png" },
       "lines": [
-        { "speaker": "", "face": "", "text": "夕方前の 店がいちばん静かな時間 上品なジャケットに 目深にかぶった帽子とメガネの男性が ふらりと入ってきた" },
+        { "speaker": "", "face": "", "text": "夕方前の静かな店に 上品なジャケットの男性がふらりと現れた 目深にかぶった帽子にメガネ" },
         { "speaker": "???", "face": "normal", "text": "一台 お願いできるかな 甘すぎないのがいい" },
         { "speaker": "hajime", "face": "normal", "text": "はい 少々お待ちください" },
         { "speaker": "", "face": "", "text": "一台を出す 男性は一口ごとに目を閉じて ゆっくり ゆっくり味わっている" },
@@ -43,7 +43,7 @@
         { "speaker": "???", "face": "smile", "text": "……うん おいしいねえ" },
         { "speaker": "hajime", "face": "smile", "text": "（……なんだろう 今の一言 やけに染みるな）" },
         { "speaker": "", "face": "", "text": "男性は丁寧に頭を下げて 静かに店を出ていった" },
-        { "speaker": "", "face": "", "text": "……【センス】が上がった" }
+        { "speaker": "", "face": "", "text": "……【センス】が上がった。" }
       ]
     },
     {

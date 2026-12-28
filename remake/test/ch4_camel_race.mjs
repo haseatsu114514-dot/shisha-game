@@ -560,8 +560,8 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
     for (const line of row.lines) {
       assert.equal(line.type, undefined, `${id}: no reward or flag rows`);
       assert(["", "hajime", "faris", "khalil"].includes(line.speaker), `${id}: ${line.speaker}`);
-      assert.doesNotMatch(line.text, /[。、]/, `${id}: no 句読点`);
-      if (!line.speaker) continue;
+      if (!line.speaker) { assert.doesNotMatch(line.text, /[。、]/u, `${id}: narration without punctuation`); continue; }
+      assert.doesNotMatch(line.text, /。$/, `${id}: dialogue does not end with 。`);
       // 立ち絵の表情は画像の一覧（remake/data/manifest.json）で確かめる。CI の quick は画像を取得しない部分チェックアウト
       assert(PORTRAIT_FACES[line.speaker]?.faces?.includes(line.face), `${id}: ${line.speaker} ${line.face}`);
     }

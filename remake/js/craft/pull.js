@@ -1373,7 +1373,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       cs.careCoals = { count: 0, picks: [], place: null };
       care.who = "";
       care.message = "消耗した炭のまま整える 熱は落ちていく";
-      if (lidMoved) announce(lidOn ? "蓋をつけた。熱がこもっていく" : "蓋を外した。熱が逃げていく");
+      if (lidMoved) announce(lidOn ? "蓋をつけた 熱がこもっていく" : "蓋を外した 熱が逃げていく");
       else if (lead) lead.textContent = care.message;
       if (lidMoved) await changeHeat(lidShift());
       else await sleep(autoSkill() ? 60 : 700);
@@ -1386,16 +1386,16 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const { batch, picks } = replacements[coals];
     Object.assign(care, { supplied, fireKeeper, steadyFire });
     const stock = supplied ? `手持ちが足りない${supplied}個は同じ形の支給炭` : "";
-    const fireNote = steadyFire ? "火の番で熱が長持ちする" : fireKeeper ? "火の番の目で 焼けのいいのを選んだ" : "";
+    const fireNote = steadyFire ? " 火の番で熱が長持ちする" : fireKeeper ? " 火の番の目で 焼けのいいのを選んだ" : "";
     if (direct) {
       // 縦画面は炭を台へ運び終えてから決定する。運び終わりと蓋を戻す間だけ待つ。
-      announce("焼きたての炭に入れ替えた。熱が戻ってくる" + (stock && `（${stock}）`) + fireNote);
+      announce("焼きたての炭に入れ替えた 熱が戻ってくる" + (stock && `（${stock}）`) + fireNote);
       await sleep(autoSkill() ? 40 : 620);
     } else {
       announce(`新しい炭を${coals}個焼く`, { test: "care-heating", count: String(coals) });
       await sleep(autoSkill() ? 40 : 700);
       if (state !== owner || !play.isConnected) { abandoned = true; choice?.remove(); choosing = false; return; }
-      announce(`焼いておいた炭を${coals}個、トングで持ってくる${stock && `（${stock}）`}${fireNote}`,
+      announce(`焼いておいた炭を${coals}個 トングで持ってくる${stock && `（${stock}）`}${fireNote}`,
         { test: "care-tong", fireKeeper: fireKeeper ? "1" : "", supplied: String(supplied) });
       SE.coalSnip();
       await sleep(autoSkill() ? 40 : 700);
@@ -1404,7 +1404,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     coolRate *= batch ? coalLifeFactor(batch) : 1;
     if (steadyFire) coolRate *= .8;
     cs.careCoals = { count: coals, picks, place: "std" };
-    if (!direct) announce("焼きたての炭に入れ替えた。熱が戻ってくる");
+    if (!direct) announce("焼きたての炭に入れ替えた 熱が戻ってくる");
     SE.coalPlace();
     const leafHit = swapLeafDamage(coals);
     await changeHeat(addedHeat(coals));
@@ -1415,7 +1415,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       setBenchLeaf(cs, true);
       SE.hit(); shake(undefined, 380);
       care.hit = true;
-      announce("一気に熱が上がって、葉が傷んだ", { test: "care-leaf-hit" });
+      announce("一気に熱が上がって 葉が傷んだ", { test: "care-leaf-hit" });
       render();
       if (cs.leaf.hp <= 0) fail("leaf");
       else await sleep(autoSkill() ? 40 : 900);

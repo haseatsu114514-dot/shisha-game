@@ -57,7 +57,7 @@ await suite("vn-visual-readiness", async (check) => {
     page.on("request", request => { if (request.url().endsWith(`/${id}.webp`)) requests.push(request.url()); });
     await page.evaluate(id => {
       window.scene = V.engine.play({ dialogue_id: "ch3-portrait", lines: [
-        { type: "show_cg", cg_id: id }, { text: "少年は絵を伏せた" },
+        { type: "show_cg", cg_id: id }, { text: "少年は絵を伏せた " },
       ] });
     }, id);
     await page.locator(`.vt-cg.tall[data-cg="${id}"]`).waitFor();

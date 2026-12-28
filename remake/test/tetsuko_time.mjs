@@ -1229,6 +1229,7 @@ const happyAt = options => { const session = createSession(save({ count: 4, reco
   for (const line of catalog) {
     assert.ok(line.at >= 3 && line.at <= 5, line.text);
     assert.ok(!line.text.includes("\n") && [...line.text].length <= 23, `心の声は23字以内: ${line.text}`);
+    assert.ok((line.text.match(/ /g) || []).length <= 2, line.text);
     assert.ok(!/[。、]/.test(line.text), `心の声に句読点を使わない: ${line.text}`);
     assert.ok(!line.text.includes("わたし") && !/でしょ|からね|のね|てね/.test(line.text), `男の子の口調: ${line.text}`);
   }
@@ -1440,7 +1441,7 @@ function voiceSession({ affection, meal, foodDay, treatDay }) {
   const texts = [...new Set(everyText)];
   assert(texts.length >= 30, `反応の文が十分にある（${texts.length}）`);
   for (const text of texts) {
-    assert(!/[。、]/.test(text), `句読点を使わない: ${text}`);
+    assert(text && !/[。、]/.test(text), `句読点を使わない: ${text}`);
     if (text.startsWith("LINE:")) continue;
     assert(!text.includes("\n"), "手動改行を入れない");
     assert([...text].length <= 48, `全角48字以内: ${text}`);
@@ -1728,7 +1729,7 @@ console.log('discovery loop / immediate prop curiosity / removal / stage gates: 
     assert(placeProp(byProp, "floor", "ball"));
     const arriveText = visitorTick(byProp);
     assert.match(arriveText, /三毛/);
-    assert(!/[。、]/.test(arriveText) && [...arriveText].length <= 48);
+    assert(arriveText && !/[。、]/.test(arriveText) && [...arriveText].length <= 48);
     assert(knowsVisitors(byProp) && byProp.yard.firstVisitor === true);
     // 2回目の段階でも、三毛との出会い後に買った品・置き餌は確定点で精算される。
     const buySave = save({ count: 1, day: 10 });

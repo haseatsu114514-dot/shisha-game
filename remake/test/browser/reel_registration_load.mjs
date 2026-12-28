@@ -248,7 +248,7 @@ await suite('reel-registration-load', async check => {
       const response = page.waitForResponse(tonariArt);
       releaseBackground();
       assert.equal((await response).status(), 200);
-      await mainText.filter({ hasText: 'カウンターの横に' }).waitFor({ state: 'attached' });
+      await mainText.filter({ hasText: 'カウンターの横に ' }).waitFor({ state: 'attached' });
       await page.waitForFunction(() => document.querySelector('.vt-where b')?.textContent === 'tonari');
       assert.equal(await page.locator('#bg .bg-img.show').last().getAttribute('data-scene-bg'), 'bg_tonari_inside_overcast_day.png');
     } finally {

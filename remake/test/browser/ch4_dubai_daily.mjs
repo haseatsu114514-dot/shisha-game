@@ -320,7 +320,7 @@ await suite("ch4-dubai-daily", async check => {
     assert.equal(state.flags._ch4.read.ch4_festa, true);
     assert.equal(state.money, money - 6000, "FESTA charges the Dubai lounge price of one shisha");
     assert.deepEqual(state.flags._ch4_dubai_nights, { festa: 1 }, "The first night at FESTA reads its night scene before the meeting");
-    assert((await backlog(page)).some(text => text.startsWith("夜のFESTAは 人でいっぱいだった")));
+    assert((await backlog(page)).some(text => text.startsWith("夜のFESTAは 人でいっぱいだった ")));
   });
 
   // #3097 第2弾（VOL20）: 昼に宿で休むと、日本（夜）の地元の人から電話が来る（休む場面の代わり・休む巡回は進めない）。
@@ -785,7 +785,7 @@ await suite("ch4-dubai-daily", async check => {
     state = await get(page);
     assert.deepEqual(state.flags._ch4_longlong.read, { ch4_longlong_first: true, ch4_longlong_second: true });
     assert(state.affinity.master_hookah >= 20, "Two stage talks reach two hearts");
-    assert(!(await backlog(page)).filter(text => text.includes("王煙楼だ")).slice(1).length, "No second self-introduction");
+    assert(!(await backlog(page)).filter(text => text.includes("王煙楼だ ")).slice(1).length, "No second self-introduction");
   });
 
   // 無料の締めくくりは所持金に関係なく読める。翌日の普通の一台は6,000円に戻る。

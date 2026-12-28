@@ -610,7 +610,7 @@
         },
         "mirror": {
           "title": "白紙の二冊目",
-          "text": "鏡の前に真新しいプリ帳『なかよし帳・二冊目』 白紙で 最後のページにだけ『月の夜に またみんなで』",
+          "text": "鏡の前に真新しいプリ帳『なかよし帳・二冊目』 白紙の最後のページにだけ『月の夜にまたみんなで』",
           "lines": "trpg_purikura_hero_album_mirror"
         },
         "purikura": {
@@ -2001,7 +2001,7 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "うちのかばん 武器よりデコ道具のほうが多いの 出番きたね"
+          "text": "うちのかばん 武器よりデコ道具のほうが多いし出番きたね"
         },
         {
           "speaker": "kuraudo",
@@ -3751,7 +3751,7 @@
         "image": "../../img/ui/trpg/picturebook/purikura-hero/03.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/purikura-hero/03-portrait.webp",
         "alt": "撮影城の遠景。塔の窓のそばにシャッター音を表す短い線がある",
-        "text": "魔王プリズマに撮られると 写真も本物も色あせる 撮影城から 今日もシャッターの音"
+        "text": "魔王プリズマに撮られると写真も本物も色あせる 撮影城から今日もシャッターの音"
       },
       {
         "image": "../../img/ui/trpg/picturebook/purikura-hero/04.webp",

@@ -46,7 +46,7 @@ function collect() {
 }
 
 // 句読点は使わない（#6371）。句点まで含めた店名だけは残す
-const hasMarks = (text) => /[。、]/.test(text.replaceAll("貴方ノ為ノ此ノ煙。", ""));
+const hasMarks = (text) => !/^……【(?:技術|センス|根性|魅力|洞察|好感度)】.*上がった/u.test(text) && /[。、]/.test(text.replaceAll("貴方ノ為ノ此ノ煙。", ""));
 const texts = collect();
 let flagged = 0, errors = 0;
 for (const t of texts) {

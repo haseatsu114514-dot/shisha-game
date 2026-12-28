@@ -77,7 +77,7 @@ for (const scene of [...Object.values(CH4_ARRIVAL_EVENING_SCENES), ...Object.val
   // 報酬・制御行を持たない（読むだけの場面。報酬は付けない）。
   const row = Object.values(files).flat().find(item => item.dialogue_id === scene);
   assert(row?.lines?.filter(line => line.type !== "sfx")
-    .every(line => typeof line.text === "string" && !line.type && !/(上がった|下がった)$/.test(line.text)), `${scene}: no rewards or state commands`);
+    .every(line => typeof line.text === "string" && !line.type && !/(上がった|下がった)。?$/.test(line.text)), `${scene}: no rewards or state commands`);
 }
 assert.equal(new Set(connected).size, connected.length, "A scene is listed twice");
 // ヒロイン来訪の台本は全ファイル（ch4_visitors と *_dubai）を読込登録し、本文があり、本編の場面表（CH4_SCENE_FILES）とは別に持つ。
@@ -474,7 +474,7 @@ for (const dialogue of files.ch4_spots.filter(row => ["ch4_dubai_souq", "ch4_dub
   const cues = dialogue.lines.map(line => line.text || "").filter(text => text.includes("上がった"));
   assert.equal(cues.length, 1, `${dialogue.dialogue_id} has one reward cue`);
   assert(cues[0].startsWith("……"), `${dialogue.dialogue_id}: the cue must start the line: ${cues[0]}`);
-  assert(/^……【(技術|センス|根性|魅力|洞察)】(と【(技術|センス|根性|魅力|洞察)】)?が少し上がった$/.test(cues[0]), cues[0]);
+  assert(/^……【(技術|センス|根性|魅力|洞察)】(と【(技術|センス|根性|魅力|洞察)】)?が少し上がった。$/.test(cues[0]), cues[0]);
 }
 {
   // 台本報酬は paidAction の中で読んだ時だけ、最大2能力各1P実際に入る。外では入らない。

@@ -137,7 +137,7 @@ assert.match(dailySource, /「マルハバ」/, "屋台の店主のあいさつ"
 assert.match(dailySource, /\.\.\.CAFE_TASTE_IDS, \.\.\.NIGHT_SCENE_IDS, \.\.\.STALL_SCENE_IDS/);
 
 // ---- 店員のあいさつ（マルハバ＝ようこそ・こんにちは／シュクラン＝ありがとう） --------------------------------
-assert.match(main.ch4_dubai_cafe_revisit.lines.find(line => line.speaker === "cafe_staff").text, /^マルハバ/, "カフェ・ランタンの店員");
+assert.match(main.ch4_dubai_cafe_revisit.lines.find(line => line.speaker === "cafe_staff").text, /^マルハバ /, "カフェ・ランタンの店員");
 // 台詞の長さ（1台詞48字・選択肢の外の文字。dialogue-edit スキル）
 for (const id of [...NIGHT_SCENE_IDS, ...STALL_SCENE_IDS]) for (const line of daily[id].lines) {
   assert(fullwidth(line.text) <= 48, `${id}: ${line.text}`);

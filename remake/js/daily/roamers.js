@@ -256,8 +256,8 @@ export const ROAMER_SCENES = Object.freeze([...new Set(ROAMERS.flatMap(({ id, se
 // 行の頭の決まった言い回しだけを差し替える（来客・台詞の中身・回数は変えない）。lead は来店の結果の roamLead
 // （第3章の外出の定義 ch3-outing-progress.js の roamLead と、mukai のシフト）。
 const LEAD_WORDS = Object.freeze({ talk: "話", work: "店番" });
-const LEAD_HEADS = Object.freeze(["一服を終えて顔を上げると", "一服を終えると", "一服の終わりごろ"]);
-const LEAD_LINES = Object.freeze({ "俺がホースを置くと": "俺が顔を上げると" });
+const LEAD_HEADS = Object.freeze(["一服を終えて顔を上げると ", "一服を終えると ", "一服の終わりごろ "]);
+const LEAD_LINES = Object.freeze({ "俺がホースを置くと ": "俺が顔を上げると " });
 const LEAD_WHOLE = Object.freeze({ "スティーブさんも ここで一服ですか": "スティーブさんは ここで一服ですか" });
 export function roamerLeadText(text, lead) {
   const word = LEAD_WORDS[lead];

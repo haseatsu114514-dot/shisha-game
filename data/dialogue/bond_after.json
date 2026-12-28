@@ -277,7 +277,7 @@
         {"speaker": "naru", "face": "normal", "text": "近所に新しくできた店のだ どれがバニラに合うか 二人で決めようぜ"},
         {"type": "condition", "condition_type": "tournament_finished", "next_true": "reconciled_1", "next_false": "keigo_1", "tournament_chapter": 3},
         {"speaker": "naru", "face": "smile", "text": "一口ずつな ……煙の前に 舌を合わせとくんだ"},
-        {"speaker": "", "face": "", "text": "マドレーヌ フィナンシェ 塩のクッキー なるは一つ食べるたびに ノートへ一行書いた"},
+        {"speaker": "", "face": "", "text": "マドレーヌ・フィナンシェ・塩のクッキー なるは一つ食べるたびに ノートへ一行書いた"},
         {"speaker": "naru", "face": "serious", "text": "俺はフィナンシェ 焦がしバターが バニラの後ろで鳴る"},
         {"type": "condition", "condition_type": "tournament_finished", "next_true": "reconciled_2", "next_false": "keigo_2", "tournament_chapter": 3},
         {"speaker": "naru", "face": "surprise", "text": "……割れたな"},
@@ -455,7 +455,7 @@
         {"speaker": "adam", "face": "normal", "text": "……だが 元の姿を知らぬ者に 描いた姿は語れぬ"},
         {"speaker": "", "face": "", "text": "アダムは林檎を一つ手に取ると 無言で包丁を出した"},
         {"speaker": "", "face": "", "text": "剥かれた皮は 一本の長い帯になっていた 私生活はあんなに危ういのに 刃物の扱いだけは妙にうまい"},
-        {"speaker": "adam", "face": "smile", "text": "……食え それから さっきの一台をもう一度吸え 顔が変わる"}
+        {"speaker": "adam", "face": "smile", "text": "……食え それからさっきの一台を もう一度吸え 顔が変わる"}
       ]
     },
     {
@@ -1738,7 +1738,7 @@
         {"speaker": "hajime", "face": "normal", "text": "最初の一口は ここで吸いたくて お父さんの席で いいですか"},
         {"speaker": "noor", "face": "surprise", "text": "父の席？"},
         {"speaker": "", "face": "", "text": "奥の席で ダブルアップルを詰める いつもより ほんの少しだけ火を弱くした"},
-        {"speaker": "", "face": "", "text": "ゆっくり蒸らす 砂丘のマウスピースで吸い出してから 吸い口を新品に替えてホースを渡した"},
+        {"speaker": "", "face": "", "text": "ゆっくり蒸らす 砂丘のマウスピースで吸い出してから吸い口を新品に替えてホースを渡した"},
         {"speaker": "", "face": "", "text": "ヌールさんは父の席に座って 三口だけ吸った それから 四口目を吸った"},
         {"speaker": "noor", "face": "smile", "text": "……四口目 吸っちゃった 三口までって決めてるのに"},
         {"speaker": "hajime", "face": "smile", "text": "火を弱くしたので 長く持ちます"},
