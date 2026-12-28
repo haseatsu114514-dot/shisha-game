@@ -62,14 +62,16 @@ const dictionary = typeof Intl?.Segmenter === "function" ? new Intl.Segmenter("j
 // 文節の途中で折る時に、次の行の頭へ送ってよい語（「道のり／でした」「待つことも／できる」）
 const HEADS = /^(?:です|でし|だっ|だろ|でき|なら|なっ|なる|いい|いる|くだ|くれ|もら|よう|こと|もの|ほし|みた|みる|みせ|ある|あり|あっ|する|して|しま|され|させ|つい|ため|とき|ところ|うち|どこ|かも)/;
 const COPULA = /^でし[たょ]/; // 辞書は「で・した」と分ける。「道のりで／した？」にしない
+const NDESU = /^ん(?:です|でし|だ)/, AFTER_N = /[いうくるたな]ん$/; // 「じゃないん／です」ではなく「じゃない／んです」
 /** 欄より長い文節を、辞書の語の境で2つに分ける。上の語の前か、助詞の後ろを選び、なければ真ん中に近い境。 */
 const halves = cached((piece) => {
   const cuts = (dictionary ? [...dictionary.segment(piece)] : [])
     .map(({ index, segment }) => ({ at: index, head: piece.slice(0, index), rest: piece.slice(index), segment }))
     .filter(({ head, rest, segment }) => size(head) > 1 && size(rest) > 1 && !LINE_END.test(rest) && !/^\s*[×=＝：]/.test(rest) && !/[×=＝]\s*$/.test(head)
-      && (COPULA.test(rest) || !/^(?:[っゃゅょん]|[のをがにはでとへもやかねよ]$)/.test(segment)) && !(/で$/.test(head) && COPULA.test("で" + rest)))
+      && !(AFTER_N.test(head) && NDESU.test("ん" + rest))
+      && (COPULA.test(rest) || NDESU.test(rest) && AFTER_N.test(head + "ん") || !/^(?:[っゃゅょん]|[のをがにはでとへもやかねよ]$)/.test(segment)) && !(/で$/.test(head) && COPULA.test("で" + rest)))
     .sort((a, b) => Math.abs(piece.length / 2 - a.at) - Math.abs(piece.length / 2 - b.at));
-  const cut = cuts.find(({ head, rest }) => HEADS.test(rest) || /[のをがにはでとへもか、]$/.test(head) && /^[^ぁ-ゖ]/.test(rest)) || cuts[0];
+  const cut = cuts.find(({ head, rest }) => HEADS.test(rest) || NDESU.test(rest) || /[のをがにはでとへもか、]$/.test(head) && /^[^ぁ-ゖ]/.test(rest)) || cuts[0];
   return cut ? [cut.head, cut.rest] : [piece];
 });
 /** 折ってよい所で区切った断片。数字や記号だけの断片は、前の語に付ける（「ミント 1」「炭は3個」）。 */
