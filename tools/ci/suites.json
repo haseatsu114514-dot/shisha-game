@@ -6,6 +6,7 @@
     "remake/test/browser/package-lock.json",
     "remake/tools/serve_preview.py",
     "remake/test/browser/support.mjs",
+    "remake/test/browser/portrait.mjs",
     "remake/test/browser/part.mjs",
     "remake/css/base.css",
     "remake/js/main.js",
@@ -2051,7 +2052,7 @@
     },
     {
       "id": "ch2-main",
-      "title": "Chapter 2 browser suite ch2_main",
+      "title": "第2章の縦画面で初日の配達、仕入れ、プリクラ、セーブと再開を確認",
       "kind": "browser",
       "weight": 2.8,
       "timeout": 10,
@@ -2995,7 +2996,7 @@
     },
     {
       "id": "ch2-followups",
-      "title": "Chapter 2 browser suite ch2_followups",
+      "title": "第2章の縦画面で交流完了、中断、再読込、再訪制限を確認",
       "kind": "browser",
       "weight": 1.1,
       "timeout": 10,
@@ -4031,7 +4032,7 @@
     {
       "id": "game-layout",
       "independentCommands": true,
-      "title": "Landscape-only game display on PC and touch, legacy DS preference migration",
+      "title": "縦画面の練習、会話、駅、旧セーブ再開とタッチ操作",
       "kind": "browser",
       "weight": 4.8,
       "timeout": 20,
@@ -5354,7 +5355,7 @@
     },
     {
       "id": "logo-j06",
-      "title": "Chapter 2 store logo map surfaces",
+      "title": "第2章の縦地図の店舗看板、再開、施設解放、画像の読込失敗",
       "kind": "browser",
       "weight": 1,
       "timeout": 5,

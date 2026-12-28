@@ -1,281 +1,252 @@
-// Real shared game flows in isolated browser saves, landscape only (DS風・スマホ縦画面モードは廃止。2026-11-04／11-10 オーナー決定).
+// 縦画面での旧セーブ再開、自由練習からタイトルへの保存、会話と駅の操作。
 import assert from "node:assert/strict";
-import fs from "node:fs";
 import path from "node:path";
-import { createRequire } from "node:module";
-import { confirmAppearanceSetup, prepareAppearanceCatalog } from "./appearance_setup.mjs";
-import { confirmWaterSetup } from "./water_setup.mjs";
-prepareAppearanceCatalog();
-const { chromium } = createRequire(import.meta.url)("playwright");
-const base = process.env.BASE_URL || "http://127.0.0.1:8123/remake/";
-const dir = process.env.ARTIFACT_DIR || ".codex/artifacts/game-layout";
-fs.mkdirSync(dir, { recursive: true });
-const browserOptions = { headless: true, ...(process.env.CHROME_EXECUTABLE_PATH ? { executablePath: process.env.CHROME_EXECUTABLE_PATH } : {}) };
-const results = [];
-const button = (p, id) => p.locator(`[data-test="${id}"]`);
-const activate = async (p, id, touch) => {
-  const target = button(p, id); await target.scrollIntoViewIfNeeded();
-  if (touch) await target.tap(); else await target.click();
-};
-const state = p => p.evaluate(() => ({ day:__remake.state.day, slot:__remake.state.slot, money:__remake.state.money,
-  marker:__remake.state.flags._qa_ds, lovers:__remake.state.lovers, memory:__remake.state.relationshipMemories,
-  runs:__remake.state.flags._craft_practice_runs || [] }));
-async function ready(p) {
-  await button(p, "title-new").waitFor({ timeout:35000 });
-  await p.locator("#boot").waitFor({ state:"detached" });
+import { artifacts, openVerticalMapList, suite } from "./support.mjs";
+import { savePortrait } from "./portrait.mjs";
+
+const button = (page, id) => page.locator(`[data-test="${id}"]`);
+const press = (page, id, touch = true) => touch ? button(page, id).tap() : button(page, id).click();
+const small = { viewport: { width: 320, height: 568 } };
+const state = page => page.evaluate(() => {
+  const s = window.__remake.state;
+  return { day: s.day, slot: s.slot, money: s.money, marker: s.flags._qa_ds,
+    lovers: s.lovers, memory: s.relationshipMemories, runs: s.flags._craft_practice_runs || [] };
+});
+
+async function portrait(page) {
+  const { width, height } = page.viewportSize();
+  const shell = page.locator(':root[data-look="vertical"][data-vt-only="on"] .vt-shell');
+  await shell.waitFor();
+  assert.deepEqual(await shell.evaluate(n => [n.offsetWidth, n.offsetHeight, n.scrollLeft, n.scrollTop]),
+    [width, height, 0, 0]);
+  assert.equal(await page.locator("#stage").isVisible(), false);
+  assert.equal(await page.locator("body.game-ds, .game-ds-panel, .game-layout-toolbar").count(), 0);
 }
-async function diagnostics(p) {
-  return p.evaluate(() => ({ screen:document.body.dataset.screen, classes:document.body.className,
-    display:localStorage.getItem("suien_title_layout"), inputs:window.__layoutInputs,
-    day:__remake.state?.day, slot:__remake.state?.slot, money:__remake.state?.money,
-    text:document.querySelector(".vn-text")?.textContent,
-    choices:[...document.querySelectorAll(".vn-choices.show button")].map(n=>n.textContent),
-    craft:document.querySelector(".bench")?.dataset.step,
-    modal:document.querySelector("#modal.show")?.textContent }));
-}
-async function advanceUntil(p, predicate, touch, timeout=45000) {
-  const deadline = Date.now()+timeout;
-  // 目的の画面か・選択肢か・本文かは、ひとつの時点でまとめて見る。別々に尋ねると、
-  // その間に出た「目的の選択肢」を、途中の選択肢と取り違えて押してしまう。
-  const look = `(() => {
-    if ((${predicate})()) return "done";
-    if (document.querySelector(".vn-choices.show button:not(:disabled)")) return "choice";
-    const vn=document.querySelector("#vn.active");
-    // Opacity-zero loading DOM is not yet a player-visible input target.
-    return document.body.classList.contains("in-vn") && vn &&
-      Number(getComputedStyle(vn).opacity)>=.99 && vn.querySelector(".vn-text")?.textContent ? "text" : "wait";
-  })()`;
-  while (Date.now()<deadline) {
-    const now = await p.evaluate(look);
-    if (now==="done") return;
-    if (now==="choice") {
-      const choice = p.locator(".vn-choices.show button:not(:disabled)").first();
-      try { if (touch) await choice.tap({timeout:500}); else await choice.click({timeout:500}); }
-      catch { /* scene transitions can replace the candidate; the deadline still fails blocked input */ }
-    }
-    else if (now==="text") {
-      if (touch) { try { await p.locator(".vn-box").tap({timeout:500}); } catch {} }
-      else await p.keyboard.press("Enter");
-    }
-    await p.waitForTimeout(100); // bounded polling, never a long fixed completion delay
+
+// 旧セーブの未読会話は画面のボタンで送る。地図が出た直後に決定を押さないよう会話中だけに絞る。
+async function readToMap(page, touch) {
+  const map = page.locator('.vt-shell[data-scene="map"] .vt-map');
+  const next = page.locator('.vt-shell[data-scene="vn"]:has(.vt-next:not([hidden])) [data-test="vt-a"]');
+  const choice = page.locator('.vt-shell[data-scene="vn"] .vt-choices:not([hidden]) .vt-choice:not([aria-disabled="true"])').first();
+  const deadline = Date.now() + 90000;
+  while (!await map.isVisible()) {
+    const timeout = deadline - Date.now();
+    assert(timeout > 0, "未読会話の後に地図へ進めない");
+    await map.or(next).or(choice).first().waitFor({ timeout });
+    if (await map.isVisible()) break;
+    if (await choice.isVisible()) {
+      if (touch) await choice.tap();
+      else await choice.click();
+    } else if (touch) await next.tap();
+    else await page.keyboard.press("Enter");
   }
-  assert.fail(`state wait timed out: ${JSON.stringify(await diagnostics(p))}`);
+  await portrait(page);
 }
-async function normalGeometry(p) {
-  assert.equal(await p.locator("body.game-ds, .game-ds-panel, .game-layout-toolbar").count(),0);
-  // 通常表示は常に 1280×720 の固定ステージ（2026-11-09 オーナー決定・#3035。ワイド拡張 #2861 は廃止）
-  const [size]=await p.locator("#stage").evaluate(n=>[[n.offsetWidth,n.offsetHeight]]);
-  assert.deepEqual(size,[1280,720]);
-  assert.deepEqual(await p.locator("#viewport").evaluate(n=>[n.getBoundingClientRect().top,n.scrollLeft,n.scrollTop]),[0,0,0]);
-}
-async function check(name, options, run, setup) {
-  if (process.env.CASE_FILTER && name !== process.env.CASE_FILTER) return;
-  // Isolate device emulation/input as well as storage between PC/touch fixtures.
-  const browser=await chromium.launch(browserOptions);
-  const context=await browser.newContext(options), p=await context.newPage(); const errors=[];
-  await p.addInitScript(()=>{
-    try { localStorage.setItem("suien_step_intro", "off"); } catch {} // 選ぶ工程の初回説明（#3028）はレイアウト検査の対象外
-    window.__layoutInputs=[];
-    document.addEventListener("click",e=>{
-      const test=e.target.closest("[data-test]")?.dataset.test;
-      if(test) window.__layoutInputs.push(test);
-      if(window.__layoutInputs.length>12)window.__layoutInputs.shift();
-    },true);
+
+async function practice(page, device, touch) {
+  await page.evaluate(async () => {
+    const core = await import("./js/core/state.js");
+    const s = core.newState();
+    Object.assign(s, { schema: 14, phase: "daily", day: 6, slot: 0, money: 45678, stamina: 90, weatherSeed: 4 });
+    // 配布当時に最初の箱を受け取っていたセーブ。
+    s.flavors = ["double_apple"];
+    s.flavorStock = { double_apple: 50 };
+    Object.assign(s.flags, { _morning_6: true, _lime_tut: 1, _lime_opened: true, _qa_ds: "preserved",
+      _hiyori_meeting_done: true, _vertical_map_tutorial_done: true });
+    s.owned.push("home_rig_set");
+    s.lovers = ["hiyori"];
+    s.affinity.hiyori = 66;
+    s.relationshipMemories = ["actually-read"];
+    localStorage.setItem(core.SAVE_KEY, JSON.stringify(s));
+    localStorage.setItem("suien_remake_slot1", JSON.stringify(s));
   });
-  p.on("pageerror",e=>errors.push(e.message)); p.setDefaultTimeout(25000);
-  try {
-    if(setup) await setup(p);
-    await p.goto(base); await ready(p); await run(p);
-    assert.deepEqual(errors,[]); results.push({name,status:"passed"}); console.log(`PASS: ${name}`);
-  } catch(e) {
-    results.push({name,status:"failed",error:e.stack,diagnostic:await diagnostics(p).catch(()=>null)});
-    console.error(`FAIL: ${name}\n${e.stack}`); await p.screenshot({path:path.join(dir,`${name}-failed.png`)}).catch(()=>{});
-  } finally { await context.close(); await browser.close(); }
-}
-try {
-  for (const touch of [false,true]) {
-    {
-      const device=touch?"touch":"pc", name=`${device}-shared-practice-save-load`;
-      const options={viewport:touch?{width:844,height:390}:{width:1280,height:720}, ...(touch?{isMobile:true,hasTouch:true}:{})};
-      await check(name,options,async p=>{
-        await p.evaluate(async()=>{
-          const core=await import("./js/core/state.js"), s=core.newState();
-          Object.assign(s,{schema:14,phase:"daily",day:6,slot:0,money:45678,stamina:90,weatherSeed:4});
-          // This is an old save that already received the former starting box.
-          s.flavors=["double_apple"];s.flavorStock={double_apple:50};
-          Object.assign(s.flags,{_morning_6:true,_lime_tut:1,_lime_opened:true,_qa_ds:"preserved",_hiyori_meeting_done:true});
-          s.owned.push("home_rig_set");
-          s.lovers=["hiyori"];s.affinity.hiyori=66;s.relationshipMemories=["actually-read"];
-          localStorage.setItem(core.SAVE_KEY,JSON.stringify(s));localStorage.setItem("suien_remake_slot1",JSON.stringify(s));
-        });
-        await p.reload();await ready(p);
-        // 表示の切り替え（通常版／DS風）はもう無い。CONFIG にも本編にも出さない。
-        assert.equal(await p.locator('[data-test^="title-layout-"], [data-test^="game-layout-"]').count(),0);
-        await p.evaluate(async()=>{__remake.vnTest.turbo=false;(await import("./js/core/state.js")).config.textSpeed=4;});
-        await activate(p,"title-continue",touch);
-        // Legacy LOAD may replay several authored unread scenes. Let real taps
-        // finish those scenes, using the same bounded budget as practice below.
-        await advanceUntil(p,()=>document.body.dataset.screen==="map"&&!document.body.classList.contains("vn-open"),touch,90000);
-        await normalGeometry(p);
-        const before=await state(p);assert.equal(before.money,45678);assert.equal(before.slot,0);
-        assert.deepEqual(before.lovers,["hiyori"]);assert(before.memory.includes("actually-read"));
-        await p.screenshot({path:path.join(dir,`${device}-map.png`)});
-        // 店の制作本体の表示を検査する。日常の1行動は消費しない。
-        await p.evaluate(() => {
-          import("./js/craft/practice.js").then(m => m.runFullPractice())
-            .then(() => import("./js/daily/map.js")).then(m => { window.__layoutMap = m.chooseSpot(); });
-        });
-        await confirmAppearanceSetup(p, { touch });
-        await confirmWaterSetup(p, { touch });
-        await button(p,"mix-ok").waitFor();
-        for(let n=0;n<10;n++)await activate(p,"mix-plus-double_apple",touch);
-        for(let n=0;n<2;n++)await activate(p,"mix-plus-lemon",touch);
-        assert.equal(await button(p,"mix-ok").isEnabled(),true);
-        await p.screenshot({path:path.join(dir,`${device}-mix.png`)});
-        await activate(p,"mix-ok",touch);await button(p,"pack-confirm").waitFor();
-        await activate(p,"opt-normal",touch);
-        // Existing timed-stage automation only, after real DOM mix/packing input.
-        // No state/score/slot/result is synthesized by this test.
-        await p.evaluate(()=>{__remake.craftTest.auto="good";});
-        await activate(p,"pack-confirm",touch);
-        await advanceUntil(p,()=>document.body.dataset.screen==="map"&&!document.body.classList.contains("vn-open")&&__remake.state.slot===0,touch,90000);
-        const after=await state(p);assert.equal(after.day,6);assert.equal(after.slot,0);assert.equal(after.money,before.money);
-        assert.equal(after.marker,"preserved");assert.deepEqual(after.lovers,before.lovers);assert.deepEqual(after.memory,before.memory);
-        assert.equal(after.runs.length,before.runs.length+1);assert.equal(after.runs.at(-1).served,true);
-        assert.equal(after.runs.at(-1).adjustments,2);assert.equal(after.runs.at(-1).success,true);
-        assert.deepEqual(after.runs.at(-1).mix,{double_apple:10,lemon:2});
-        await p.screenshot({path:path.join(dir,`${device}-result.png`)});
-        await activate(p,"hud-menu",touch);
-        const navigation=p.waitForNavigation({waitUntil:"load"});
-        await activate(p,"menu-title",touch);await navigation;
-        const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem("suien_remake_save")));
-        assert.equal(saved.slot,0);assert.equal(saved.money,after.money);assert.deepEqual(saved.flags._craft_practice_runs,after.runs);
-        await activate(p,"title-continue",touch);
-        await p.locator("#boot").waitFor({state:"detached",timeout:35000});
-        await advanceUntil(p,()=>document.body.dataset.screen==="map"&&!document.body.classList.contains("vn-open")&&__remake.state.slot===0,touch);
-        assert.deepEqual(await state(p),after);await normalGeometry(p);
-      });
-    }
-    await check(`${touch?"touch":"pc"}-dialogue-choice-geometry`,{viewport:touch?{width:844,height:390}:{width:1280,height:720},...(touch?{isMobile:true,hasTouch:true}:{})},async p=>{
-      await p.evaluate(async()=>{
-        const {play}=await import("./js/vn/engine.js");const core=await import("./js/core/state.js");
-        core.newGame();core.config.textSpeed=4;__remake.vnTest.turbo=false;
-        window.layoutChoice=play({dialogue_id:"qa_display_choice",lines:[{speaker:"sumi",face:"normal",text:"表示と操作を確認する。"},
-          {type:"choice",choices:[{text:"一つ目",next:"done"},{text:"二つ目",next:"done"},{text:"三つ目",next:"done"}]}],
-          branches:{done:[{speaker:"sumi",face:"normal",text:"選択できた。"}]}},{bg:"res://assets/backgrounds/bg_tonari_inside.png"});
-      });
-      await advanceUntil(p,()=>!!document.querySelector(".vn-choices.show"),touch);await normalGeometry(p);
-      for(const theme of ["paper","smoke","smoke-purple","cut-paper","amber","tissue","classic"]){
-        await p.evaluate(async id=>(await import("./js/core/ui-theme.js")).applyUiTheme(id),theme);
-        // AUTO/SKIP/LOG/用語/設定 はステージの内側にあり、本文・選択肢と交差しない。
-        const toolbar=await p.evaluate(()=>{
-          const stage=document.querySelector("#stage").getBoundingClientRect();
-          const ctl=document.querySelector(".vn-controls").getBoundingClientRect();
-          // 通常表示ではボタン列が文章窓の上余白に載る設計なので、窓ではなく実際の本文の行と比べる。
-          const range=document.createRange();range.selectNodeContents(document.querySelector(".vn-text"));
-          const lines=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
-          // 選択肢はスクロール領域の中なので、見えている範囲（親の枠で切った矩形）だけを比べる。
-          const box=document.querySelector(".vn-choices").getBoundingClientRect();
-          const choices=[...document.querySelectorAll(".vn-choice")].map(n=>n.getBoundingClientRect())
-            .map(r=>({left:Math.max(r.left,box.left),right:Math.min(r.right,box.right),top:Math.max(r.top,box.top),bottom:Math.min(r.bottom,box.bottom)}))
-            .filter(r=>r.bottom>r.top && r.right>r.left);
-          const clear=r=>!(ctl.right>r.left && ctl.left<r.right && ctl.bottom>r.top && ctl.top<r.bottom);
-          return { inside:ctl.left>=stage.left-1 && ctl.right<=stage.right+1 && ctl.top>=stage.top-1 && ctl.bottom<=stage.bottom+1,
-            clearText:lines.length>0 && lines.every(clear) && choices.every(clear) };
-        });
-        assert(toolbar.inside && toolbar.clearText,"VN controls stay on stage and clear of text/choices for "+theme+": "+JSON.stringify(toolbar));
-      }
-      assert.equal(await p.locator(".vn-choices.show button").count(),3);
-      const choices=await p.locator(".vn-choice").evaluateAll(ns=>ns.map(n=>n.getBoundingClientRect().height));
-      // PC は 44px。横持ちスマホは phone-density.css の --phone-tap の実寸下限（39px・#2851）。旧 44px は DS風の下画面の規格だった。
-      const minTap=touch?39:44;
-      assert(choices.every(h=>h>=minTap),`choices keep ${minTap}px targets: `+choices);
-      await p.locator(".vn-choice").evaluateAll(ns=>Promise.allSettled(ns.flatMap(n=>n.getAnimations()).map(a=>a.finished)));
-      await p.screenshot({path:path.join(dir,`${touch?"touch":"pc"}-conversation.png`)});
-      await activate(p,"choice-2",touch);await advanceUntil(p,()=>!document.body.classList.contains("vn-open"),touch);
-      await p.evaluate(()=>window.layoutChoice);
-    });
+  await page.reload();
+  await page.locator(".vt-tt-ready").waitFor({ timeout: 35000 });
+  assert.equal(await page.locator('[data-test^="title-layout-"], [data-test^="game-layout-"]').count(), 0);
+  await page.evaluate(async () => {
+    window.__remake.vnTest.turbo = false;
+    (await import("./js/core/state.js")).config.textSpeed = 4;
+  });
+  await press(page, "vt-title-continue", touch);
+  await readToMap(page, touch);
+  const before = await state(page);
+  assert.equal(before.money, 45678);
+  assert.equal(before.slot, 0);
+  assert.deepEqual(before.lovers, ["hiyori"]);
+  assert(before.memory.includes("actually-read"));
+  await savePortrait(page, { path: path.join(artifacts, `game-layout-${device}-map.png`) });
+
+  // 日常の1行動は消費せず、実際の練習で水・配合・詰め方を選ぶ。
+  await page.evaluate(async () => {
+    const { runFullPractice } = await import("./js/craft/practice.js");
+    const { chooseSpot } = await import("./js/daily/map.js");
+    void runFullPractice().then(() => chooseSpot());
+  });
+  await press(page, "vt-water-ok", touch);
+  assert.equal(await button(page, "appearance-confirm").count(), 0);
+  for (const [id, grams] of [["double_apple", 10], ["lemon", 2]]) {
+    // 縦画面は棚を選んだ時点で最初の1gが入る。
+    await press(page, `vt-mix-select-${id}`, touch);
+    for (let i = 1; i < grams; i++) await press(page, `vt-mix-plus-${id}`, touch);
   }
-  await check("small-landscape-choice-and-return",{viewport:{width:568,height:320},isMobile:true,hasTouch:true},async p=>{
-    await p.evaluate(async()=>{
-      const core=await import("./js/core/state.js"), {play}=await import("./js/vn/engine.js");
-      core.newGame();core.config.textSpeed=4;
-      (await import("./js/core/ui.js")).showScreen("none");
-      window.smallChoice=play({dialogue_id:"qa_small_display",lines:[{speaker:"sumi",text:"小さな画面でも選べる。"},
-        {type:"choice",choices:[{text:"一つ目"},{text:"二つ目"},{text:"三つ目"}]}]},
-        {bg:"res://assets/backgrounds/bg_tonari_inside.png"});
-    });
-    await advanceUntil(p,()=>!!document.querySelector(".vn-choices.show"),true);await normalGeometry(p);
-    await activate(p,"choice-2",true);await advanceUntil(p,()=>!document.body.classList.contains("vn-open"),true);
-    await p.evaluate(()=>window.smallChoice);
-    await normalGeometry(p);
-    assert.deepEqual(await p.locator("#stage").evaluate(n=>[n.scrollLeft,n.scrollTop]),[0,0]);
-  });
-  await check("small-landscape-station-arrival-shows-map",{viewport:{width:568,height:320},isMobile:true,hasTouch:true},async p=>{
-    await p.evaluate(async()=>{
-      const core=await import("./js/core/state.js"),s=core.newGame();
-      Object.assign(s,{chapter:2,phase:"daily",day:15,slot:2,money:36000,stamina:100,weatherSeed:7});
-      s.flags={_ch1_cleared:true,_ch2_day1:{startDay:15,stage:"complete",titleSeen:true},
-        _ch2_city_visit_c_station:true,_lime_tut:1,_lime_opened:true,
-        _hiyori_meeting_done:true,_hiyori_message_delivered:true};
-      s.stats={technique:31,sense:31,guts:31,charm:31,insight:31};
-      s.flavorStock={mint:21.5,double_apple:6};
-      core.save();__remake.vnTest.turbo=true;
+  assert.equal(await button(page, "vt-mix-ok").isEnabled(), true);
+  await savePortrait(page, { path: path.join(artifacts, `game-layout-${device}-mix.png`) });
+  await press(page, "vt-mix-ok", touch);
+  await press(page, "vt-pack-card-normal", touch);
+  // 制限時間のある工程だけ、既存の自動操作に任せる。得点・調整・保存の結果は書き換えない。
+  await page.evaluate(() => { window.__remake.craftTest.auto = "good"; });
+  await press(page, "vt-pack-ok", touch);
+  await readToMap(page, touch);
+  const after = await state(page);
+  assert.equal(after.day, 6);
+  assert.equal(after.slot, 0);
+  assert.equal(after.money, before.money);
+  assert.equal(after.marker, "preserved");
+  assert.deepEqual(after.lovers, before.lovers);
+  assert.deepEqual(after.memory, before.memory);
+  assert.equal(after.runs.length, before.runs.length + 1);
+  const run = after.runs.at(-1);
+  assert.equal(run.served, true);
+  assert.equal(run.adjustments, 2);
+  assert.equal(run.success, true);
+  assert.deepEqual(run.mix, { double_apple: 10, lemon: 2 });
+
+  await press(page, "vt-chip-menu", touch);
+  await Promise.all([page.waitForEvent("load"), press(page, "sheet-menu-title", touch)]);
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("suien_remake_save")));
+  assert.equal(saved.slot, 0);
+  assert.equal(saved.money, after.money);
+  assert.deepEqual(saved.flags._craft_practice_runs, after.runs);
+  await page.locator(".vt-tt-ready").waitFor({ timeout: 35000 });
+  await press(page, "vt-title-continue", touch);
+  await readToMap(page, touch);
+  assert.deepEqual(await state(page), after);
+}
+
+async function dialogue(page, touch, short) {
+  await page.evaluate(async short => {
+    const { play } = await import("./js/vn/engine.js");
+    const core = await import("./js/core/state.js");
+    core.newGame();
+    core.config.textSpeed = 4;
+    window.__remake.vnTest.turbo = false;
+    (await import("./js/core/ui.js")).showScreen("none");
+    window.layoutChoice = play({
+      dialogue_id: "qa_display_choice",
+      lines: [{ speaker: "sumi", face: "normal", text: "表示と操作を確認する。" },
+        { type: "choice", prompt: "返事を選ぶ", choices: ["一つ目", "二つ目", "三つ目"].map(text => short ? { text } : { text, next: "done" }) }],
+      branches: { done: [{ speaker: "sumi", face: "normal", text: "選択できた。" }] },
+    }, { bg: "res://assets/backgrounds/bg_tonari_inside.png" });
+  }, short);
+  const next = page.locator('.vt-shell[data-scene="vn"] .vt-next:not([hidden])');
+  await next.waitFor();
+  await press(page, "vt-a", touch);
+  const choices = page.locator(".vt-choices .vt-choice");
+  await choices.first().waitFor();
+  await portrait(page);
+  assert.deepEqual(await choices.allTextContents(), ["一つ目", "二つ目", "三つ目"]);
+  await choices.evaluateAll(nodes => Promise.allSettled(nodes.flatMap(n => n.getAnimations()).map(a => a.finished)));
+  if (!short) {
+    for (const theme of ["paper", "smoke", "smoke-purple", "cut-paper", "amber", "tissue", "classic"]) {
+      const toolbar = await page.evaluate(async id => {
+        (await import("./js/core/ui-theme.js")).applyUiTheme(id);
+        const rect = selector => document.querySelector(selector).getBoundingClientRect();
+        const shell = rect(".vt-shell"), controls = rect(".vt-chips"), prompt = rect(".vt-prompt");
+        const clear = r => controls.right <= r.left || controls.left >= r.right || controls.bottom <= r.top || controls.top >= r.bottom;
+        return {
+          inside: controls.width > 0 && controls.height > 0 && controls.left >= shell.left - 1 && controls.right <= shell.right + 1
+            && controls.top >= shell.top - 1 && controls.bottom <= shell.bottom + 1,
+          clearText: prompt.height > 0 && clear(prompt) && [...document.querySelectorAll(".vt-choice")].every(n => clear(n.getBoundingClientRect())),
+        };
+      }, theme);
+      assert(toolbar.inside && toolbar.clearText, `${theme} 会話の補助ボタンと返事の位置 ${JSON.stringify(toolbar)}`);
+    }
+    const minTap = touch ? 39 : 44;
+    const heights = await choices.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().height));
+    assert(heights.every(h => h >= minTap), `choices keep ${minTap}px targets: ${heights}`);
+  }
+  await savePortrait(page, { path: path.join(artifacts, `game-layout-${short ? "small" : touch ? "touch" : "pc"}-conversation.png`) });
+  await press(page, "vt-choice-2", touch);
+  if (!short) {
+    await next.waitFor();
+    assert.equal(await button(page, "vt-text").textContent(), "選択できた。");
+    await press(page, "vt-a", touch);
+  }
+  await page.waitForFunction(() => !document.body.classList.contains("vn-open"));
+  await page.evaluate(() => window.layoutChoice);
+  assert.deepEqual(await page.locator(".vt-shell").evaluate(n => [n.scrollLeft, n.scrollTop]), [0, 0]);
+}
+
+await suite("game-layout", async check => {
+  for (const touch of [false, true]) {
+    const device = touch ? "touch" : "pc";
+    const input = { isMobile: touch, hasTouch: touch };
+    await check(`${device}-dialogue-choice-geometry`, page => dialogue(page, touch, false), input);
+  }
+  await check("small-portrait-choice-and-return", page => dialogue(page, true, true), small);
+
+  await check("small-portrait-station-arrival-shows-map", async page => {
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js"), s = core.newGame();
+      Object.assign(s, { chapter: 2, phase: "daily", day: 15, slot: 2, money: 36000, stamina: 100, weatherSeed: 7 });
+      s.flags = { _ch1_cleared: true, _ch2_day1: { startDay: 15, stage: "complete", titleSeen: true },
+        _ch2_city_visit_c_station: true, _lime_tut: 1, _lime_opened: true,
+        _hiyori_meeting_done: true, _hiyori_message_delivered: true, _vertical_map_tutorial_done: true };
+      s.stats = { technique: 31, sense: 31, guts: 31, charm: 31, insight: 31 };
+      s.flavorStock = { mint: 21.5, double_apple: 6 };
+      core.save();
+      window.__remake.vnTest.turbo = true;
       (await import("./js/chapters/ch1.js")).setupHooks();
       void (await import("./js/chapters/ch2.js")).resumeChapterTwo();
     });
-    // J07: 初日完了後は共通の帰宅・就寝で翌朝へ進む。「翌日へ」ボタンはない。
-    await button(p,"ch2-morning-home").waitFor();
-    assert.deepEqual(await p.evaluate(async()=>{
-      const {state}=await import("./js/core/state.js");
-      return [state.day,state.slot];
-    }),[16,0]);
-    assert.equal(await button(p,"ch2-main-next-day").count(),0);
-    await activate(p,"ch2-morning-home",true);
-    await p.locator('[data-destination-selection]:not(.done)').waitFor();
-    await p.waitForFunction(()=>!document.querySelector('.map[data-revealing="true"]'));
-    await activate(p,"station-open",true);
-    await activate(p,"station-destination-widehanga",true);
-    const confirm=await button(p,"station-confirm").boundingBox(), view=p.viewportSize();
-    assert(confirm&&confirm.y>=0&&confirm.y+confirm.height<=view.height,"Station confirm is offscreen on the short viewport");
-    await activate(p,"station-confirm",true);
-    await button(p,"pin-ch2_rei").waitFor();
-    const layout=await p.evaluate(()=>{
-      const viewport=document.querySelector("#viewport").getBoundingClientRect();
-      const hud=document.querySelector(".hud-card").getBoundingClientRect();
-      return {visible:hud.top>=viewport.top&&hud.bottom<=viewport.bottom,region:document.querySelector(".map")?.dataset.region};
+    // 初日完了後は共通の帰宅・就寝で翌朝へ進む。「翌日へ」ボタンはない。
+    await button(page, "vt-ch2-morning-home").waitFor({ timeout: 40000 });
+    const morning = await state(page);
+    assert.deepEqual([morning.day, morning.slot], [16, 0]);
+    assert.equal(await page.locator('[data-test="ch2-main-next-day"], [data-test="vt-ch2-main-next-day"]').count(), 0);
+    await press(page, "vt-ch2-morning-home");
+    await openVerticalMapList(page);
+    await press(page, "vt-row-station");
+    const actions = page.locator('.vt-map-actions:not([hidden]) .vt-choice');
+    await actions.filter({ hasText: "柚ヶ谷" }).tap();
+    const confirm = actions.filter({ hasText: "移動する" });
+    const box = await confirm.boundingBox();
+    assert(box && box.y >= 0 && box.y + box.height <= page.viewportSize().height, "乗車の決定が画面外にある");
+    await confirm.tap();
+    await page.locator('.vt-map[data-region="widehanga"] [data-test="vt-pin-ch2_rei"]').waitFor({ timeout: 30000 });
+    const hud = await page.locator(".vt-hud").boundingBox();
+    assert(hud && hud.y >= 0 && hud.y + hud.height <= page.viewportSize().height, "到着後のHUDが画面外にある");
+    await portrait(page);
+  }, small);
+
+  // 以前の DS 風設定で自動ロードしても、旧設定だけ消えて進行は縦画面で引き継がれる。
+  await check("legacy-ds-preference-auto-load-migrates", async page => {
+    await page.evaluate(async () => {
+      const core = await import("./js/core/state.js"), s = core.newState();
+      Object.assign(s, { schema: 14, phase: "daily", day: 6, slot: 0, money: 45678, stamina: 90 });
+      Object.assign(s.flags, { _morning_6: true, _lime_tut: 1, _qa_ds: "preserved" });
+      s.affinity.hiyori = 22;
+      s.relationshipMemories = ["actually-read"];
+      localStorage.setItem(core.SAVE_KEY, JSON.stringify(s));
+      core.requestResumeOnBoot();
+      localStorage.setItem("suien_title_layout", "ds");
     });
-    assert.equal(layout.region,"widehanga");assert(layout.visible,"Station arrival left the HUD offscreen");
-    await normalGeometry(p);
-    await p.screenshot({path:path.join(dir,"small-landscape-station-arrival.png")});
+    await page.reload();
+    await page.locator("#boot").waitFor({ state: "detached", timeout: 35000 });
+    await page.locator('.vt-shell[data-scene="vn"] .vt-text:not(:empty)').waitFor({ timeout: 35000 });
+    await portrait(page);
+    assert.equal(await page.locator("body").getAttribute("data-screen"), "none");
+    assert.equal(await page.evaluate(() => localStorage.getItem("suien_title_layout")), null, "legacy display preference is cleared");
+    const loaded = await state(page);
+    assert.equal(loaded.money, 45678);
+    assert.equal(loaded.slot, 0);
+    assert.equal(loaded.marker, "preserved");
+    assert.deepEqual(loaded.memory, ["actually-read"]);
+    assert.equal(await page.evaluate(() => window.__remake.state.affinity.hiyori), 22);
   });
-  // 移行: 以前に DS風を選んでいた端末（suien_title_layout="ds"）でも、自動ロードは通常の横画面で再開し、古い表示設定は消える。
-  await check("legacy-ds-preference-auto-load-migrates",{viewport:{width:844,height:390},isMobile:true,hasTouch:true},async p=>{
-    await p.evaluate(async()=>{
-      const core=await import("./js/core/state.js"),s=core.newState();
-      Object.assign(s,{schema:14,phase:"daily",day:6,slot:0,money:45678,stamina:90});
-      Object.assign(s.flags,{_morning_6:true,_lime_tut:1,_qa_ds:"preserved"});
-      s.affinity.hiyori=22;s.relationshipMemories=["actually-read"];
-      localStorage.setItem(core.SAVE_KEY,JSON.stringify(s));core.requestResumeOnBoot();
-      localStorage.setItem("suien_title_layout","ds");
-    });
-    await p.reload();await p.locator("#boot").waitFor({state:"detached",timeout:35000});
-    await p.waitForFunction(()=>document.body.classList.contains("in-vn") && !!document.querySelector(".vn-text")?.textContent);
-    // 再開の入口でタイトルの画面を片付ける（#3514・#3527）。会話に入った時点で、残っているのは「画面なし」
-    await normalGeometry(p);assert.equal(await p.locator("body").getAttribute("data-screen"),"none");
-    assert.equal(await p.evaluate(()=>localStorage.getItem("suien_title_layout")),null,"legacy display preference is cleared");
-    const loaded=await state(p);assert.equal(loaded.money,45678);assert.equal(loaded.slot,0);
-    assert.equal(loaded.marker,"preserved");assert.deepEqual(loaded.memory,["actually-read"]);
-    assert.equal(await p.evaluate(()=>__remake.state.affinity.hiyori),22);
-  });
-  // 旧「通常版で開き直す」リンク（?titleLayout=normal）をブックマークしていても、ふつうにタイトルが開く。
-  await check("legacy-recovery-url-opens-title",{viewport:{width:1280,height:720}},async p=>{
-    await p.goto(new URL("?titleLayout=normal",base).href);await ready(p);
-    await normalGeometry(p);
-    assert.equal(await p.locator(".title-ds-panel").count(),0);
-  });
-} finally {
-  fs.writeFileSync(path.join(dir,"results.json"),JSON.stringify({base,results},null,2)+"\n");
-}
-assert(results.length > 0, "No game layout cases were selected");
-assert.equal(results.filter(r=>r.status==="failed").length,0);
+
+  for (const touch of [false, true]) {
+    const device = touch ? "touch" : "pc";
+    await check(`${device}-shared-practice-save-load`, page => practice(page, device, touch), { isMobile: touch, hasTouch: touch });
+  }
+});

@@ -307,4 +307,4 @@ await suite("dj-club", async check => {
     assert.equal(await page.locator('[data-store-logo="ch3_club"]').count(), 1, "the SEAM logo shows once the club is known");
     await page.keyboard.press("Escape");
   }, phone);
-}, { entry: new URL("?look=vertical", baseURL).href, readySelector: t("vt-title-new") });
+}, { isMobile: false, hasTouch: false, entry: new URL("?look=vertical", baseURL).href, readySelector: t("vt-title-new") });
