@@ -875,10 +875,12 @@ export function claimPlayRewards(g, s = state) {
     if (g.rewards[reward.id] || !playRewardMet(reward, s)) continue;
     g.rewards[reward.id] = true;
     if (levelSystem()) {
-      // 上級に相当する最後の本と肉球5つも同額。章による差は付けず、獲得経験値の補正だけを使う。
+      // 最後の本と肉球5つは上級と同額。序盤の遊びも精算開始時のLvで評価する。
       const final = reward.tier === "hard" || reward.scenario || reward.affection === true;
       const base = final ? 120 : reward.master ? 90 : 60;
-      const xp = creditExp(g, scaledExp(s, base, { chapterScaled: true }), "minigame");
+      // Lv.1から1レベルごとに基本値の1.25%を加算（Lv.41で1.5倍）。章倍率は掛けず、補正後に丸める。
+      const leveled = base + base * (g.level - 1) / 80;
+      const xp = creditExp(g, scaledExp(s, leveled, { chapterScaled: true }), "minigame");
       if (xp) out.push({ label: reward.label, xp, parts: [] });
     } else {
       out.push({ label: reward.label, parts: giveSet(g, reward.gift) });

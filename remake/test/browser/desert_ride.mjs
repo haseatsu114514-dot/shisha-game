@@ -1169,7 +1169,8 @@ await suite("desert-ride", async check => {
     assert.equal(value.growth.rewards["desert-hard"], true);
     assert.equal(value.growth.earned, beforeHard.earned);
     const extra = await page.evaluate(async level => (await import("./js/core/level-skills.js")).levelPerks(level).exp, beforeHard.level);
-    assert.equal(value.growth.xp - beforeHard.xp, Math.round(120 * (1 + extra / 100)), "first hard clear respects the XP bonus");
+    const hardXp = 120 + 1.5 * (beforeHard.level - 1);
+    assert.equal(value.growth.xp - beforeHard.xp, Math.round(hardXp * (1 + extra / 100)), "first hard clear respects the current level and XP bonus");
     assert.equal(value.desert.runs, 4); assert.equal(value.desert.wins, 2, "a hard win counts like a middle-tier win");
     // 初めて勝った日は、夕日の前に旗の下で短く話す
     await page.evaluate(async () => {
