@@ -4,7 +4,7 @@ import { faceIconUrl } from "../core/data.js";
 import { buildShareText, buildXIntentUrl } from "../core/share-image.js";
 import { castArt } from "./cast.js";
 import { FINAL, RIVALS } from "./rules.js";
-import { ghostUrl } from "./ghost-link.js";
+import { ghostUrl, readGhost } from "./ghost-link.js";
 import { ghostBoost, GHOST_SUPPORT } from "./duel-rules.js";
 
 const fighters = [{ id: "hajime", name: "はじめ" }, ...RIVALS, FINAL];
@@ -118,16 +118,66 @@ export function openChallenge(player, entry, shop, sound) {
   dialog.showModal();
 }
 
+// 読み込み中も含め、受諾前は最後に開いたURLを表示する。
+export async function playChallenges(ui, play) {
+  while (location.hash.startsWith("#ghost=")) {
+    const current = location.hash;
+    const ghost = readGhost(current);
+    const accepted = await acceptChallenge(ui, ghost, current);
+    if (location.hash !== current) continue;
+    if (!accepted) return;
+
+    // 受諾後は選手選択・制作・開票を中断しない。自分で勝負を抜けた時だけ次の一通へ。
+    let pending, timeout;
+    const notice = el("div.vg-notice", { role: "status" });
+    function receive(event) {
+      // 連続で貼られても一通ずつ検証する。後から届いた別のURLを上書きしない。
+      const hash = new URL(event.newURL).hash;
+      if (hash === current || (hash && !hash.startsWith("#ghost="))) return;
+      if (location.hash === hash) ui.replaceInviteHash(current);
+      if (!hash) return; // タイトルの履歴に戻っても勝負と保留中の一通は維持する。
+      const next = readGhost(hash);
+      if (next) pending = hash;
+      notice.textContent = next
+        ? next.name + "の挑戦状を受け取りました。\n「挑戦状へ」か「終了」で開きます。"
+        : "新しい挑戦状を読み取れません。今の勝負を続けます。";
+      document.body.append(notice);
+      clearTimeout(timeout);
+      timeout = setTimeout(() => notice.remove(), 4500);
+    }
+    window.addEventListener("hashchange", receive);
+    try {
+      await play(ghost);
+    } finally {
+      window.removeEventListener("hashchange", receive);
+      clearTimeout(timeout);
+      notice.remove();
+    }
+    // 退出が hashchange より早い場合も、無効なURLで保留を捨てない。
+    const hash = location.hash;
+    if (hash && !hash.startsWith("#ghost=")) return;
+    const next = hash !== current && readGhost(hash) ? hash : pending ?? current;
+    if (next !== hash) ui.replaceInviteHash(next);
+  }
+}
+
 // 店・作り手・審査員は受諾後に初めて見せる。無効なURLも攻略に入らずタイトルへ。
-export function acceptChallenge({ show, sound }, ghost) {
+function acceptChallenge({ show, sound }, ghost, current) {
   return new Promise(resolve => {
-    const back = button("vg-back", "タイトルへ", () => { sound("cursor"); resolve(false); });
+    // 連続で貼られた古いイベントでは、いま表示している挑戦状を閉じない。
+    const changed = () => { if (location.hash !== current) finish(false); };
+    function finish(accepted) {
+      window.removeEventListener("hashchange", changed);
+      resolve(accepted);
+    }
+    window.addEventListener("hashchange", changed);
+    const back = button("vg-back", "タイトルへ", () => { sound("cursor"); finish(false); });
     if (!ghost) {
       show(el("section.vg-invalid", [emblem(), el("h1", "挑戦状を読み取れません"), el("p", "URLの末尾までコピーして もう一度開いてください"), back]));
       back.focus();
       return;
     }
-    const start = button("sv-go", "勝つつもりで来た", () => { sound("enter"); resolve(true); });
+    const start = button("sv-go", "勝つつもりで来た", () => { sound("enter"); finish(true); });
     show(el("section.vg-invite", [
       el("div.vg-ribbon", [emblem(), "水煙VS", el("b", "ゴーストからの挑戦状")]),
       el("div.vg-poster", [

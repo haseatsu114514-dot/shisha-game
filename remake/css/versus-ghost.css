@@ -204,3 +204,22 @@
 .vg-editor .vg-status { text-align: center; min-height: 1.4em; color: var(--sv-edge); }
 .vg-editor input[type="text"] { font: inherit; user-select: text; color: #17131a; background: white; }
 .vg-editor :focus-visible { outline: 3px solid white; outline-offset: -4px; }
+
+/* 時間制の工程でも入力を遮らずに、新しい挑戦状の開き方を知らせる。 */
+.vg-notice {
+  position: fixed;
+  z-index: 1100;
+  top: max(8px,env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(96vw,420px);
+  padding: 8px;
+  border: 2px solid var(--sv-brass);
+  background: var(--sv-coal);
+  color: white;
+  font: 700 14px/1.5 var(--font);
+  text-align: center;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}

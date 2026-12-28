@@ -162,27 +162,32 @@ for (const button of [title, free]) {
     sound("cursor");
   });
 }
-function clearInviteHash() {
-  try { history.replaceState(history.state, "", location.pathname + location.search); } catch { /* 埋め込み時は画面だけ戻す */ }
+function replaceInviteHash(hash = "") {
+  try {
+    history.replaceState(history.state, "", location.pathname + location.search + hash);
+  } catch {
+    // 履歴の書き換えが制限された場合も、ページを再読込せず末尾だけを替える。
+    location.replace(hash || "#");
+  }
 }
 function consumeInvite() {
   if (!invite) return;
   invite = null;
   delete free.dataset.invite;
   free.lastElementChild.textContent = "対戦モード";
-  if (/^#room=/i.test(location.hash)) clearInviteHash();
+  if (/^#room=/i.test(location.hash)) replaceInviteHash();
 }
 free.onclick = () => startFree();
-async function startFree(ghostHash) {
-  if (ghostHash) consumeInvite();
+async function startFree(challenge = false) {
+  if (challenge) consumeInvite();
   else sound("confirm");
   window.removeEventListener("storage", resumeLabel);
-  show(el("div.sv-wait", { role: "status", text: ghostHash ? "挑戦状を開いています…" : "対戦の準備中…" }));
+  show(el("div.sv-wait", { role: "status", text: challenge ? "挑戦状を開いています…" : "対戦の準備中…" }));
   try {
     const game = await prepare();
-    const mode = ghostHash ? { ghostHash, friends: false } : { friends, invite, consumeInvite };
+    const mode = challenge ? { challenge, replaceInviteHash } : { friends, invite, consumeInvite };
     await game.freeBattle({ show, sound, music, ...mode });
-    if (ghostHash && location.hash === ghostHash) clearInviteHash();
+    if (challenge && location.hash.startsWith("#ghost=")) replaceInviteHash();
     returnToTitle(free);
   } catch (error) { failed(error); }
 }
@@ -964,17 +969,11 @@ async function showVictory(rival, still) {
   sound("confirm");
 }
 
-// 同じタブのタイトルにURLを貼り付けても、進行中の勝負には割り込ませない。
+// タイトルからの起動だけを担当。起動後の貼り直しは挑戦状側で扱う。
 function openChallenge() {
-  if (!location.hash.startsWith("#ghost=")) return;
-  // 別の挑戦状を貼り直した場合は、先の受諾待ちごと破棄する。
-  if (root.querySelector(".vg-invalid, .vg-invite")) {
-    location.reload();
-    return;
-  }
-  if (!title.isConnected) return;
+  if (!title.isConnected || !location.hash.startsWith("#ghost=")) return;
   delete title.dataset.start;
-  void startFree(location.hash);
+  void startFree(true);
 }
 window.addEventListener("hashchange", openChallenge);
 openChallenge();

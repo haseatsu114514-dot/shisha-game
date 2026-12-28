@@ -14,8 +14,8 @@ import { chooseEquipment } from "./equipment.js";
 import { runVersusCraft } from "./craft.js";
 import { GENRES } from "../core/flavor-genres.js";
 import { compareEntries, makeCpuEntry, flavorEdge, MAX_FLAVOR_EDGE, SPECIALTIES, compareGhost, ghostBoost, ghostVenue } from "./duel-rules.js";
-import { readGhost, validName } from "./ghost-link.js";
-import { acceptChallenge, ghostRound } from "./ghost.js";
+import { validName } from "./ghost-link.js";
+import { playChallenges, ghostRound } from "./ghost.js";
 import { nextGhostSeries, nextSeries, scoreSeries, seriesWinner, startingSeries } from "./duel-series.js";
 import { matchScore, showDuelResult } from "./duel-result.js";
 import { drawSeat, withSeat } from "./duel-panel.js";
@@ -531,16 +531,14 @@ async function cpuBattle(ui, { player, cpu, rival, skill, bestOf, ghost }) {
 }
 
 export async function playFree(ui) {
-  if (ui.ghostHash) {
-    const ghost = readGhost(ui.ghostHash);
+  if (ui.challenge) {
     const player = profile();
-    while (await acceptChallenge(ui, ghost)) {
+    return playChallenges(ui, ghost => {
       ui.music("select");
       // 登場・対戦中の顔は挑戦状のアイコン。審査には一台を作った本人を渡す。
       const cpu = { name: ghost.name, character: ghost.icon };
-      await cpuBattle(ui, { player, cpu, rival: ghostVenue(shopOf(ghost.shop)), bestOf: 3, ghost });
-    }
-    return;
+      return cpuBattle(ui, { player, cpu, rival: ghostVenue(shopOf(ghost.shop)), bestOf: 3, ghost });
+    });
   }
   const config = { player: profile(), cpu: { name: "なる", character: "naru" }, skill: "normal", bestOf: 1,
     rival: RIVALS[0], friend: !!ui.invite || (ui.friends && !!savedRoom()), code: ui.invite ?? "" };
