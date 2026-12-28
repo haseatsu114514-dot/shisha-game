@@ -1,4 +1,4 @@
-// 水煙VSはもしもの勝負。本編の見どころはスチルと開幕演出で見せ、章データやセーブは開かない。
+// 水煙VSの幕後と、本編の予告。章データやセーブは開かない。
 import { el } from "../core/util.js";
 import { cupPreview } from "../chapters/battle-versus.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
@@ -9,7 +9,14 @@ import { RAMUNE } from "../core/ramune.js";
 import { rigPreview } from "../looks/vertical/rig-preview.js";
 
 // 一枚ずつ手で送る。各場面の中では、絵を見せてから言葉を出す（間は css/versus-trailer.css の --lead・--title）。
+const lab = {
+  id: "lab", backdrop: "img/backgrounds/bg_smoke_lab",
+  shots: ["img/sprites/character_variants/new/dr_kemuri/chr_dr_kemuri_serious"],
+  lead: "「私が負けた一台だ 君なら作れるかい？」",
+  title: "あの人の手元を もう一度見せてください",
+};
 const cuts = [
+  lab,
   // 前置き。VSの続きではなく、制作中の別の作品の予告だと先に伝える（#6113 の15）。
   {
     id: "preface", backdrop: "img/ui/making/portrait/cold_open_back",
@@ -72,6 +79,8 @@ const cuts = [
     lead: "地元を勝ち抜き、東京、そしてドバイへ。", title: "目指せ、シーシャの世界王者！",
   },
 ];
+// 記念カードの「おまけ」からも見返せる。幕後と前置きは予告の枚数に含めない。
+const pagesInTrailer = cuts.slice(2);
 
 const still = (file, cls) => el("img." + cls, {
   src: (file.startsWith("img/") ? file : "../promo/img/" + file) + ".webp",
@@ -128,6 +137,9 @@ function compose(cut) {
   ]);
 }
 
+// 博士戦の結果でこのモジュールを読む。店での会話の間に研究所と博士を一枚だけ用意する。
+let preparedLab = compose(lab);
+
 // 印刷済みの一枚を縮小して見せる。カード本体は戻った時も同じ絵柄・記録を保つ。
 function cardNotice(canvas, timed) {
   const note = el("div.sv-card-notice");
@@ -147,7 +159,8 @@ function cardNotice(canvas, timed) {
 }
 
 export function trailer(done, sound, canvas, timed) {
-  let at = 0, nextFrame, cupReady = false, holdTimer, hitTimer;
+  let at = 0, nextFrame = preparedLab, cupReady = false, holdTimer, hitTimer;
+  preparedLab = null;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   void document.fonts?.load('700 20px "Suien Reel"', "物語").catch(() => {}); // 前置きの一行目から明朝で出す
   // タイトルから直接カードを開いたときも、対戦に必要なスタイルだけを読み込む。
@@ -157,10 +170,11 @@ export function trailer(done, sound, canvas, timed) {
     forward.click();
   } });
   const copy = el("div.sv-caption", { "aria-live": "polite", "aria-atomic": "true" });
-  const track = el("div.sv-track", { "aria-hidden": "true" }, cuts.slice(1).map(() => el("i")));
+  const track = el("div.sv-track", { "aria-hidden": "true" }, pagesInTrailer.map(() => el("i")));
   const counter = el("b.sv-page-number");
   const notice = cardNotice(canvas, timed);
-  const player = el("section.sv-promo", { "aria-label": "水煙前線 -EN:CODE- 本編予告" });
+  const player = el("section.sv-promo");
+  const heading = el("span");
   const button = (cls, label, handler) => el("button.sv-" + cls, { type: "button", text: label,
     onclick: () => { sound("cursor"); handler(); } });
   const back = button("film-prev", "前へ", () => display(at - 1));
@@ -188,7 +202,7 @@ export function trailer(done, sound, canvas, timed) {
     ]),
   ]);
   const pages = [
-    el("div.sv-film-top", [still("logo-s", "sv-film-logo"), el("span", "本編予告"), exit]), track, visual,
+    el("div.sv-film-top", [still("logo-s", "sv-film-logo"), heading, exit]), track, visual,
     copy, notice, info, el("div.sv-film-nav", [back, counter, forward])];
   player.append(...pages);
 
@@ -329,8 +343,11 @@ export function trailer(done, sound, canvas, timed) {
     // 再生待ちを挟まず、次のページの絵だけを先読みする。
     nextFrame = cuts[index + 1] && compose(cuts[index + 1]);
     if (cupReady && nextFrame?.dataset.cut === "contest") nextFrame.append(opening());
-    notice.hidden = at !== 0;
+    const preface = cut.id === "preface";
+    notice.hidden = !preface;
     info.hidden = cut.id !== "encode";
+    heading.textContent = cut === lab ? "その夜 博士の研究所" : "本編予告";
+    player.setAttribute("aria-label", cut === lab ? "水煙VS " + heading.textContent : "水煙前線 -EN:CODE- 本編予告");
     copy.dataset.cut = cut.id;
     const title = el("h2", cut.title);
     // 絵の部分は読み上げ対象外。見出しで技と習得条件を一緒に伝える。
@@ -338,13 +355,18 @@ export function trailer(done, sound, canvas, timed) {
       const examples = cut.skills.map(skill => skill.at + "で" + skill.name);
       title.setAttribute("aria-label", [cut.title, ...examples].join("　"));
     }
-    const preface = cut.id === "preface";
-    copy.replaceChildren(...(preface ? [title, el("p", cut.lead), el("b.sv-reel-tag", "本編・制作中　予告映像")] : [el("p", cut.lead), title]));
+    const lead = el("p", cut.lead);
+    if (cut === lab) {
+      const model = el("b.sv-lab-model", ["SHISHA-9", el("i", { "aria-hidden": "true" }), el("span", "学習中")]);
+      copy.replaceChildren(lead, model, title);
+    } else if (preface) copy.replaceChildren(title, lead, el("b.sv-reel-tag", "本編・制作中　予告映像"));
+    else copy.replaceChildren(lead, title);
     if (!at && document.activeElement === back) forward.focus({ preventScroll: true });
     back.disabled = at === 0;
     forward.textContent = preface ? "予告を見る" : at === cuts.length - 1 ? "クリア特典へ" : "次へ";
-    counter.textContent = preface ? "" : at + " / " + (cuts.length - 1);
-    [...track.children].forEach((item, i) => item.classList.toggle("seen", i < at));
+    const page = pagesInTrailer.indexOf(cut) + 1;
+    counter.textContent = page ? page + " / " + pagesInTrailer.length : "";
+    [...track.children].forEach((item, i) => item.classList.toggle("seen", i < page));
   }
   player.onkeydown = event => {
     if (event.repeat && ["Escape", "Enter", " ", "ArrowLeft", "ArrowRight"].includes(event.key)) {
