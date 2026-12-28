@@ -811,7 +811,7 @@ function chapterFourRecap(value) {
   if (read.ch4_dubai_cafe) visited.push("カフェ");
   if (visited.length) lines.push(`ドバイでは${visited.join("・")}に足を運んだ`);
   if (read.ch4_alley_cafe_quiet) lines.push("路地のカフェで 静かな夜も過ごした");
-  return lines.join("");
+  return lines.join(" ");
 }
 
 function renderComplete(owner) {

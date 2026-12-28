@@ -264,10 +264,9 @@ async function showCloudSave(config, button, action) {
     ];
     const choice = await modal({
       title: "クラウド保存",
-      // 横の部品は横の画面の時だけ作る。縦だけの時は、今までの写しが選択肢の画面に出していた本文の文字
-      // （段落の文字をそのまま続けた物）を直接渡す（#5702）
+      // 縦の選択肢には段落を半角スペースで区切って渡す（#5702）
       body: () => el("div.cfg", lines.map(text => el("p", { text }))),
-      verticalLead: lines.join(""),
+      verticalLead: lines.join(" "),
       options: [
         ...(local && !same && (!stored || remoteSlots) ? [{ label: "端末のセーブを送る", value: "upload", test: "cloud-save-upload" }] : []),
         ...(remoteSlots && !same && !active ? [{ label: "クラウドから読み込む", value: "restore", test: "cloud-save-restore" }] : []),

@@ -53,7 +53,7 @@ export function finaleCard(left) {
     el("p.vt-duel-rule", [rule[0], el("br"), rule[1]]),
     limit ? el("strong", limit) : null,
   ]);
-  return { title: `${who}との${title}`, body: [...rule, limit].join(""), verticalCard };
+  return { title: `${who}との${title}`, body: [...rule, limit].filter(Boolean).join(" "), verticalCard };
 }
 
 export function duelCard(entry, chapter) {
