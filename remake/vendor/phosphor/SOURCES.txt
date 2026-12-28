@@ -1,0 +1,13 @@
+Phosphor Icons • Bold
+Copyright (c) 2023 Phosphor Icons
+配布元と利用条件の確認日 2026-12-28
+https://github.com/phosphor-icons/core/tree/2b75f3ad12b420c9504ef05df8d2564a28f8500e/assets/bold
+
+水煙VSの会話設定でBGMの3段階を示す。SVG原本は変更せず、CSSマスクでボタンの文字色に合わせる。
+speaker-slash-bold.svg  なし
+speaker-low-bold.svg    小さめ
+speaker-high-bold.svg   ふつう
+
+MITライセンスによりゲームでの商用利用・改変・同梱と公開リポジトリでの原本の再配布が可能。
+配布時は著作権表示と許諾文を含む LICENSE.txt を同梱する。画面内のクレジット指定なし。
+https://github.com/phosphor-icons/core/blob/2b75f3ad12b420c9504ef05df8d2564a28f8500e/LICENSE
