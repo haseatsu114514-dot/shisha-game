@@ -6,7 +6,7 @@ import { treeDom } from "../core/sheet-tree.js";
 const OFL = "SIL Open Font License 1.1";
 const CREDITS = [
   ["アイコン", [
-    ["Phosphor Icons 2.1.1", "Phosphor Icons", "MIT License", "github.com/phosphor-icons/core", "必要な形だけを使い、色・太さ・大きさを調整"],
+    ["Phosphor Icons 2.1.1", "Phosphor Icons", "MIT License", "github.com/phosphor-icons/core", "必要な形だけを使い 色・太さ・大きさを調整"],
   ]],
   ["書体", [
     ["Noto Sans JP", "Adobe・Google", OFL, "github.com/notofonts/noto-cjk"],
@@ -36,7 +36,7 @@ const creditsTree = () => ({ tag: "div", cls: "credits", test: "credits", childr
       note && { tag: "p", text: note },
     ] })),
   ]),
-  { tag: "p", cls: "credits-note", text: "音楽・効果音・音声の出典はスタッフロールに載せています。ライセンスの全文はゲームのデータに同梱しています。" },
+  { tag: "p", cls: "credits-note", text: "音楽・効果音・音声の出典はスタッフロールに載せています ライセンスの全文はゲームのデータに同梱しています" },
 ] });
 
 export const openCredits = () => {
