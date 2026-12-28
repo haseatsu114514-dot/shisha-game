@@ -237,7 +237,7 @@ for(const id of ['samechan_shop_heart4','samechan_shop_heart5']){const scene=sto
 state.flags._samechan_name_known=true;assert.equal(data.displayName('samechan',state),'暑海なぎさ');
 // 表示名は台詞の正本を参照し、名乗る前に本名を漏らさない。
 const encounter=story.dialogues.find(d=>d.dialogue_id==='samechan_first_encounter');
-const aliasAt=encounter.lines.findIndex(l=>l.text==='強いていうなら、サメちゃんと呼ばれておる');
+const aliasAt=encounter.lines.findIndex(l=>l.text==='強いていうなら サメちゃんと呼ばれておる');
 assert(aliasAt>=0);assert.equal(encounter.lines[aliasAt+1].flag,'_samechan_nickname_known');
 assert(!JSON.stringify(encounter).includes(samechanProfile.full_name));
 assert(!encounter.lines.some(l=>l.flag==='_samechan_name_known'));
@@ -250,7 +250,7 @@ for(const scene of story.dialogues){
  for(const row of rows){if(row.speaker==='samechan')assert(manifest.portraits.samechan.faces.includes(row.face));
   if(row.type==='choice')for(const choice of row.choices)assert(scene.branches[choice.next]);}
 }
-assert(story.dialogues[0].lines.some(l=>l.text==='お主、サメは好きか？'));
+assert(story.dialogues[0].lines.some(l=>l.text==='お主 サメは好きか？'));
 // #5293: 出会いは第2章。第1章のLIME（大会の応援・準備中のお礼）は残さない
 assert(data.DB.lime.find(m=>m.id==='lime_samechan_preparing_thanks').chapter===2);
 assert.equal(data.DB.lime.find(m=>m.id==='lime_samechan_preparing_thanks').exclude_flag,'_shishark_opened','開店の後に準備中のお礼を届けない');
@@ -267,7 +267,7 @@ assert(encounter.lines.some(l=>/試煙会の次の日/.test(l.text||'')),'開店
   assert.deepEqual([head.type,head.flag,head.next_true,head.next_false],['condition','_samechan_nickname_known','met_intro','new_intro']);
   const intro=tasting.branches.new_intro;
   assert(!intro.slice(0,intro.findIndex(l=>l.flag==='_samechan_nickname_known')).some(l=>!l.speaker&&/サメちゃん/.test(l.text||'')),'名乗る前の地の文で通称を使わない');
-  const aliasRow=intro.findIndex(l=>l.text==='強いていうなら、サメちゃんと呼ばれておる');
+  const aliasRow=intro.findIndex(l=>l.text==='強いていうなら サメちゃんと呼ばれておる');
   assert(aliasRow>=0);assert.equal(intro[aliasRow+1].flag,'_samechan_nickname_known');
   const tail=tasting.lines.at(-1);
   assert.deepEqual([tail.type,tail.condition_type,tail.char_id,tail.next_true,tail.next_false],['condition','contact','samechan',undefined,'new_outro'],'連絡先が無い時だけLIMEを交わす');

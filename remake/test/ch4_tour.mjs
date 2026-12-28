@@ -61,7 +61,7 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
     }
   }
   // なるが戻ってくる理由（通行証は今夜の説明会で配る）。到着の宿の「夜まで別行動」とつなぐ
-  assert.match(dialogues[CH4_TOUR_SCENES.open].lines.map(line => line.text).join(""), /通行証は、今夜の説明会/);
+  assert.match(dialogues[CH4_TOUR_SCENES.open].lines.map(line => line.text).join(""), /通行証は 今夜の説明会/);
 }
 
 // ---- 出す時: 版2のDAY1の昼・自由行動・まだ回っていない時だけ

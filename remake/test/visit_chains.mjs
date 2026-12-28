@@ -333,7 +333,7 @@ for (const afterCup of [false, true]) {
   for (const stage of VISIT_CHAINS.ch5_kumicho_stone.stages) {
     assert.equal(chainStageAt(chapterFive, stage.place)?.stage.id, stage.id);
     const { texts } = readStage(chapterFive, "ch5_kumicho_stone", stage);
-    assert.match(texts[1], afterCup ? /^兄弟、/ : /^あんちゃん、/);
+    assert.match(texts[1], afterCup ? /^兄弟 / : /^あんちゃん /);
     chapterFive.day += 1;
   }
 }

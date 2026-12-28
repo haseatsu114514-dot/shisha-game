@@ -110,8 +110,8 @@ export async function boot() {
   if (cfg.look !== oldLook || cfg.lookVersion !== oldVersion) saveConfig();
   initLook({ look: cfg.look, chapter: () => (document.body.dataset.screen === "title" ? 1 : state?.chapter || 1) });
   const lookReady = installLooks({ titleFirst: true });
-  // 左右の余白（煙と縁・縦書きの帯・親指ボタン。YHK）。設定と見た目の様式が決まってから作る。
-  initSideArea({ stage: $("#stage"), advance: tapAdvance });
+  // 縦専用では会話送りも作業台の説明も縦の外枠が扱う。旧舞台の余白ボタンと監視は作らない。
+  if (!portraitOnly()) initSideArea({ stage: $("#stage"), advance: tapAdvance });
   // 設定「揺れ・閃光を減らす」を CSS からも見えるようにする（場面の演出の閃光を省く・#2688 F11）
   document.body.classList.toggle("reduce-shake", !!cfg.reduceShake);
   shareLine({ lineFree, needNow }); // 効果音・曲の読み込みは、いま要る絵や台本に回線を譲る

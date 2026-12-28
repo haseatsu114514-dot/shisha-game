@@ -238,24 +238,6 @@
 .vs-part-name { letter-spacing: -.02em; transform: skewX(-9deg); text-shadow: .045em .045em var(--sv-coal), .08em .09em var(--sv-ember); }
 .vs-part-line li:not(.done,.now) { background: #292531; color: #cbc6c0; }
 
-/* 対峙。左右の席の色を保ち、接点だけを白熱させる。 */
-.vd-splash .vd-versus { border-color: var(--sv-edge); }
-.vd-splash .vd-versus em {
-  isolation: isolate;
-  font: italic 900 21cqw/.95 var(--sv-score-face);
-  letter-spacing: -.015em;
-  color: #fff3aa;
-  text-shadow: -3px 4px var(--sv-ember),-5px 7px var(--sv-coal);
-}
-.vd-splash .vd-versus em::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -18% -31%;
-  background: linear-gradient(120deg,#c81c11,#ff8e29 55%,#ffecad);
-  clip-path: polygon(0 69%,39% 49%,11% 52%,87% 12%,66% 42%,100% 34%,26% 89%,42% 61%);
-}
-.vd-splash > strong { letter-spacing: -.05em; }
 .battle-vs[data-mode="full"] .vs-call {
   color: #fff6cf;
   font: 900 min(13cqw,7.5cqh)/1.25 var(--font);
@@ -317,13 +299,6 @@ body.reduce-shake .vs-story .vt-actor { --vt-actor-breath: none; }
     animation: var(--sv-breath,none), sv-step-in .25s ease-out;
   }
   .sv-rival[aria-pressed="true"] .sv-label b { animation: sv-sign .18s ease-out; }
-  body:not(.reduce-shake) .vd-splash .vd-versus em {
-    animation: sv-clash .45s .1s linear backwards;
-  }
-  body:not(.reduce-shake) .vd-splash .vd-versus em::before {
-    animation: sv-slash .37s .22s ease-out backwards;
-  }
-  .vd-splash > strong { animation: sv-sign .26s .33s ease-out backwards; }
   body:not(.reduce-shake) .battle-vs[data-mode="full"] .vs-call {
     animation: sv-announce var(--span) var(--gate) linear both;
   }
@@ -351,7 +326,6 @@ body.reduce-shake .vs-story .vt-actor { --vt-actor-breath: none; }
 @keyframes sv-wing { from { translate: var(--sv-side,-42%) 0; opacity: .4; } }
 @keyframes sv-step-in { from { scale: .87; } 42%,62% { scale: 1.047; } to { scale: 1; } }
 @keyframes sv-sign { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(-30%); } }
-@keyframes sv-slash { from { scale: .1 1; } 37% { scale: 1.32 1; } }
 @keyframes sv-clash {
   0% { scale: var(--sv-impact,1.85); opacity: 0; }
   25% { scale: .94; opacity: 1; }

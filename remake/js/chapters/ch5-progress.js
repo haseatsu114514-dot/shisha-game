@@ -49,6 +49,7 @@ export const CH5_SCENE_BG = Object.freeze({
   ch5_opening: "bg_osu_map_night",                   // 帰郷場面も地元の自由行動と同じ街並み
   ch5_free: "bg_osu_map_night",                      // 旧行程の自由行動カード画面
   ch5_unrecorded_day: "bg_tonari_inside_day",        // 仮置き bg
+  ch5_doctor_backlash: "bg_tonari_inside_night",     // #6376 博士が無断学習で叩かれる夜（tonari・夜）
   ch5_free_mashiro_visit: "bg_tonari_inside_day",    // 仮置き bg（台本コメント: tonari・昼）
   ch5_free_first_visitor: "bg_tonari_inside",        // 仮置き bg（台本コメント: tonari・夕）
   ch5_free_tonari_practice: "bg_tonari_inside_night", // 仮置き bg（台本コメント: tonari・夜）
@@ -180,8 +181,10 @@ export const CH5_SCENE_BGM = Object.freeze({
 // つむぎ目線の新人編から入った保存（prologueRoute: tsumugi）では、冒頭で読んだ場面と重なる5本と、
 // 新人編の「むせた一口」と同じ注文になる「初めての客」を出さない（CH5_PROLOGUE_COVERED）。相談相手だけが残る。
 // EDEN の任意場面（#1588）は tonari の並びとは別の入口から、いつでも1回だけ読める。
+// 博士が叩かれる夜（#6376）は、ましろの訪問の次の夜。未読のまま博士へ挑む時は、日程の前に読む（ch5-daily.js の readBeforeChallenge）。
 export const CH5_FREE_SCENES = Object.freeze([
   { id: "ch5_free_mashiro_visit", label: "ましろの訪問", location: "tonari" },
+  { id: "ch5_doctor_backlash", label: "名前の欄", location: "tonari" },
   { id: "ch5_free_first_visitor", label: "初めての客", location: "tonari" },
   { id: "ch5_free_tonari_practice", label: "閉店後の練習", location: "tonari" },
   { id: "ch5_tsumugi_serving", label: "つむぎの接客", location: "tonari" },

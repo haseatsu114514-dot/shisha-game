@@ -71,7 +71,7 @@ try {
     assert.equal(result.visits, 0); assert.equal(result.stories, 0);
     assert.deepEqual(result.lovers, []); assert.deepEqual(result.answers, {});
     assert.deepEqual(result.memories, ["tsumugi_research", "tsumugi_progress", "tsumugi_submission"]);
-    assert(result.lines.includes("うちの店の宣伝になるなら、交換しとけ"));
+    assert(result.lines.includes("うちの店の宣伝になるなら 交換しとけ"));
     assert(result.lines.some(t => t.includes("「光」")));
     assert(result.lines.some(t => t.includes("提出完了")));
     assert(!result.lines.some(t => /共感覚|約[5５]万|\{tsumugiContestTheme\}/.test(t)));
@@ -102,7 +102,7 @@ try {
   });
   assert.equal(legacy.catchup.pts, 40); assert.equal(legacy.catchup.carry, 0.6);
   assert.equal(legacy.catchup.stories, 2);
-  assert(legacy.catchup.lines.some(t => t.includes("大学の、課題")));
+  assert(legacy.catchup.lines.some(t => t.includes("大学の 課題")));
   assert(legacy.catchup.lines.some(t => t.includes("提出完了")));
   assert(!legacy.catchup.lines.some(t => t.includes("QRコード") || t.includes("つむぎです")));
   assert.deepEqual(legacy.catchup.memories, ["tsumugi_research", "tsumugi_progress", "tsumugi_submission"]);
@@ -118,7 +118,7 @@ try {
     await T.story.playTsumugiStory(1);
     return { first, later: T.lines(), stories: s.story.tsumugi, hasContact: T.spots.hasContact("tsumugi") };
   });
-  assert(early.first.some(t => t.includes("大学の、課題")));
+  assert(early.first.some(t => t.includes("大学の 課題")));
   assert.equal(early.first.filter(t => t.includes("QRコード")).length, 1);
   assert.deepEqual(early.later, []); assert.equal(early.stories, 2); assert(early.hasContact);
 
@@ -146,11 +146,11 @@ try {
     assert.equal(route.stories, 6); assert.deepEqual(route.tips, { bond_tsumugi_a: true }); assert(!route.legacy);
     assert(!route.visits.some(t => t.includes("ああ、つむぎか") || t.includes("QRコード")));
     // DAY11提出後、まだ大会前のDAY12に♥1を読んでも、課題の絵を描き始めない。
-    assert(!route.visits.some(t => t.includes("課題の絵に、入れたい")));
+    assert(!route.visits.some(t => t.includes("課題の絵に 入れたい")));
     assert(route.visits.some(t => t.includes("尻尾を巻いた猫を描き足した")));
     assert(route.visits.some(t => /約[5５]万/.test(t)), "Optional SNS scene became inaccessible");
     // TSG36: DAY11 に出す絵は♥5で渡す絵とは別の一枚なので、♥5は初めて見る絵として読む。
-    assert(route.visits.some(t => t.includes("傷のところは、煙の通り道にしました")));
+    assert(route.visits.some(t => t.includes("傷のところは 煙の通り道にしました")));
     assert(!route.visits.some(t => t.includes("前にも見せてもらった絵")));
     assert(route.lines.some(t => t.includes("別の一枚")));
     assert.equal(route.q1, friend ? 0 : 1); assert.equal(route.finale, friend ? "friend" : "romance");
@@ -170,7 +170,7 @@ try {
     met: T.core.state.met.tsumugi, contact: T.spots.hasContact("tsumugi"), lines: T.lines(), error: window.calendarError }));
   assert.equal(intro.error, undefined); assert.equal(intro.day, 1); assert.equal(intro.stories, 0);
   assert(intro.met); assert(intro.contact);
-  assert(intro.lines.includes("うちの店の宣伝になるなら、交換しとけ"));
+  assert(intro.lines.includes("うちの店の宣伝になるなら 交換しとけ"));
   assert(!intro.lines.some(t => /みんと|コンカフェ|KEMURIYAへ偵察/.test(t)));
   await opening.close();
   console.log("[tsumugi story] PASS: first-day introduction and contact before other errands/characters");
@@ -196,7 +196,7 @@ try {
     const text = visit.lines.join("\n");
     assert.match(text, /ローズ[\s\S]*猫は一匹[\s\S]*前足/);
     assert.doesNotMatch(text, /ラベンダー|葉(?:っぱ)?の耳|耳の葉|煙の(?:尻尾|尾)/);
-    if (researched) assert.match(text, /課題の絵に、入れたい/);
+    if (researched) assert.match(text, /課題の絵に 入れたい/);
   }
   // ♥3の絵はいつ見ても同じ。猫の過去は第3章の帰郷の夜まで知らない。
   for (const choice of [0, 1]) {
@@ -216,7 +216,7 @@ try {
     for (const { chapter, text, memories, sameResources } of readings) {
       assert.match(text, /小指[\s\S]*何百枚/);
       assert.doesNotMatch(text, /火事|飛び出し|帰ってこなかった/);
-      assert.equal(text.includes("帰ってきた夜、つむぎちゃんが話してくれた"), chapter >= 4);
+      assert.equal(text.includes("帰ってきた夜 つむぎちゃんが話してくれた"), chapter >= 4);
       assert.deepEqual(memories, ["tsumugi_unbloomed"]);
       assert(sameResources, `♥3 changed resources in chapter ${chapter}`);
     }
@@ -405,7 +405,7 @@ try {
   // #1076 DAY3 → TSG53（2026-12-19 オーナー）: 下描きは同じカウンターを何十枚も描いた束。旧い一枚絵
   // （cg_ch1_tsumugi_sketch_wip・葉っぱ耳の猫）は新しい絵（#5690）が届くまで出さない。実際の入力で両方の
   // 答えを選び、一枚絵が一度も開かず、答えが残ることを確かめる。SKIPでは答えを勝手に入れない。
-  const DRAFT_LABELS = ["白く抜けた、窓の灯り", "隅に小さくある、手元"];
+  const DRAFT_LABELS = ["白く抜けた 窓の灯り", "隅に小さくある 手元"];
   const draft = await open();
   await draft.evaluate(() => { T.vn.vnTest.turbo = false; T.core.config.textSpeed = 4; T.core.config.skipSeenOnly = false; }); // 未読の台詞も SKIP で送る（既定は既読のみ・#4194）
   const cgSnap = () => {

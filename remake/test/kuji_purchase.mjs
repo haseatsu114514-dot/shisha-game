@@ -359,7 +359,7 @@ window.K = {prepare, snapshot, finish, forceOld:()=>force(old),
       const ids={g1000:['lagoon','citron','taffy'],g10000:['kintsugi','raden','snowbloom','torque','spectrum','seigaiha','cryo']};
       for(const skinId of ids[id]||[]) prizes.push({
         rank:'C',type:'skin',skinId,count:id==='g1000'?2:1,name:MOUTHPIECES[skinId].name,dupeCoal:id==='g1000'?3:18,sell:0,
-        desc:'マウスピースの着せ替え。持ち物から使える。'});
+        desc:'マウスピースの着せ替え 持ち物から使える'});
     }
     const order=prizes.flatMap((p,i)=>Array(p.count).fill(i));
     return Object.assign(state.kuji[id],{version,rotation,prizes,order,drawn:1});

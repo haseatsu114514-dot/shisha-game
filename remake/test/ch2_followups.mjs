@@ -607,13 +607,13 @@ console.log("PASS: Cloud's live night appears once during the chapter 3 departur
   const scene = "ch2_kuraudo_group_concert_prep";
   const source = all[scene];
   const offer = source.lines.findIndex(line => line.id === "kuraudo_ticket_offer");
-  assert.equal(source.lines[offer]?.text, "……今度、ライブがある");
+  assert.equal(source.lines[offer]?.text, "……今度 ライブがある");
   const texts = lines => JSON.stringify(Array.from(lines, line => line.text ?? `[${line.type}:${line.flag}]`));
   const common = source.lines.slice(0, offer);
-  assert(common.some(line => line.text === "……あ、その……たぶん……新曲……"), "Cloud's small 'new song' stays in the common part");
+  assert(common.some(line => line.text === "……あ その……たぶん……新曲……"), "Cloud's small 'new song' stays in the common part");
   assert(!common.some(line => line.type === "set_flag"), "the ticket flag is only in the ticket ending");
-  assert.equal(texts(source.branches.no_live), JSON.stringify(["……隣の席、キミにって思ったんだけど。もう発つんだよな",
-    "……はい。でも、二曲目の予想、俺も混ぜてもらっていいですか", "……曲、知らないだろ", "新曲に一票です。クラウドさんと同じで", "……これで三票だな"]));
+  assert.equal(texts(source.branches.no_live), JSON.stringify(["……隣の席 キミにって思ったんだけど もう発つんだよな",
+    "……はい でも 二曲目の予想 俺も混ぜてもらっていいですか", "……曲 知らないだろ", "新曲に一票です クラウドさんと同じで", "……これで三票だな"]));
   assert(source.branches.no_live.every(line => !line.type && line.speaker && typeof line.face === "string"), "the no-live ending is plain lines");
   const entry = CH2_VISIT_STORIES.kuraudo.find(item => item.scene === scene);
   const earlier = CH2_VISIT_STORIES.kuraudo.slice(0, CH2_VISIT_STORIES.kuraudo.indexOf(entry));

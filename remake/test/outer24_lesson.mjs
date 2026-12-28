@@ -34,7 +34,7 @@ const scenes = JSON.parse(fs.readFileSync(new URL("../../data/dialogue/growth_le
 const scene = scenes.find(row => row.dialogue_id === "lesson_sumi_four");
 // 効果音は演出なので、台詞の行数・文字数の検査から外す。
 const dialogue = scene.lines.filter(line => line.type !== "sfx");
-const at = dialogue.findIndex(line => line.text === "炭を縁に回すなら、穴も外周に寄せる手がある");
+const at = dialogue.findIndex(line => line.text === "炭を縁に回すなら 穴も外周に寄せる手がある");
 assert(at > 0, "四つ置きの後に、穴の配置の話が続く");
 const added = dialogue.slice(at);
 assert(added.length >= 3 && added.length <= 6, "教わる場面は数行");

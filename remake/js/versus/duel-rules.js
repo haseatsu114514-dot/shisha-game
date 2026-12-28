@@ -1,7 +1,7 @@
 // 水煙VSの対戦モード。CPU戦と合言葉の部屋で同じ審査を行う。進行・抽選・端末の保存には触れない。
 import { DRAW_LEVELS, drawCenter, drawLabel, drawTarget, onDrawScale } from "../core/judge-preferences.js";
 import { EQUIPMENT_STYLES } from "../craft/equipment-style.js";
-import { appraise, favoriteTaste, FLAVORS, LEAF_TASTES, MIX_LIMIT } from "./rules.js";
+import { appraise, favoriteTaste, FLAVORS, LEAF_TASTES, MIX_LIMIT, RIVALS } from "./rules.js";
 import { balanceVote } from "./duel-panel.js";
 
 const rated = ["holes", "heat", "steam", "pull"];
@@ -63,7 +63,21 @@ export function flavorEdge(character, mix) {
   return Math.sign(edge) * Math.round(excess * MAX_FLAVOR_EDGE * 10 / grams) / 10;
 }
 
-function vote(guest, a, b, edge) {
+// ゴースト戦は飛び入りの抽選なし。店の常連Bだけが好みを保ったまま2Pを応援する。
+export const GHOST_SUPPORT = 1;
+export const ghostBoost = series => series.wins[0] ? .5 : .2;
+
+export function ghostVenue(shop) {
+  const [a, b, c] = RIVALS.find(r => r.id === shop.id).judges;
+  const code = "CPU B", alias = "ゴースト推し";
+  const fan = { ...b, code, alias, name: `${code}（${alias}）`, comment: `ゴーストに＋${GHOST_SUPPORT}点！` };
+  return { ...shop, seat: "ghost", judges: [a, fan, c] };
+}
+
+// 二台の差を0.1点まで見る。0.05点ちょうどが計算誤差で見送りにならないようにする。
+const tied = diff => Math.round(Math.abs(diff) * 10 + 1e-9) === 0;
+
+function vote(guest, a, b, edge, support) {
   if (a.failed || b.failed) {
     if (a.failed && b.failed) return { side: null, reason: "どちらも提供できず" };
     return { side: a.failed ? 1 : 0, reason: "一台を仕上げた" };
@@ -75,9 +89,10 @@ function vote(guest, a, b, edge) {
     [right.feelLoss - left.feelLoss, "吸い感が好みに近い"],
     [left.work - right.work, "技術点が上"],
   ];
-  // 二台の差を0.1点まで見る。0.05点ちょうどが計算誤差で見送りにならないようにする。
-  const diff = gaps.reduce((sum, [points]) => sum + points, 0);
-  if (Math.round(Math.abs(diff) * 10 + 1e-9) === 0) return { side: null, reason: "甲乙つけがたい" };
+  const base = gaps.reduce((sum, [points]) => sum + points, 0);
+  const diff = base - support;
+  if (tied(diff)) return { side: null, reason: "甲乙つけがたい" };
+  if (support && diff < 0 && (base >= 0 || tied(base))) return { side: 1, reason: `推しに＋${support}点` };
   const sign = Math.sign(diff);
   const [, reason] = gaps.reduce((best, gap) => sign * gap[0] > sign * best[0] ? gap : best);
   return { side: diff > 0 ? 0 : 1, reason: guest.verdict ?? reason };
@@ -85,12 +100,23 @@ function vote(guest, a, b, edge) {
 
 /** 同じ名前や同じキャラでも席順で区別する。見送りは両者とも0票、同票は引き分け。 */
 export function compareEntries(rival, a, b, players = []) {
-  if (!isDuelEntry(a) || !isDuelEntry(b)) throw new TypeError("一台の記録が不正です");
+  return compare(rival, a, b, players, null);
+}
+
+/** 開票前の勝ち数で本気かを決める。次の三本勝負には持ち越さない。 */
+export function compareGhost(rival, a, b, players, series) {
+  return compare(rival, a, b, players, series);
+}
+
+function compare(rival, a, b, players, ghostSeries) {
+  if (!isDuelEntry(a) || !isDuelEntry(b) || (ghostSeries && b.failed)) throw new TypeError("一台の記録が不正です");
   const edge = flavorEdge(players[0]?.character, a.mix) - flavorEdge(players[1]?.character, b.mix);
   // 旧版の提出は区間の中央として扱い、位置を省いても満点にはしない。
   const left = { ...a, resistance: a.resistance ?? drawCenter(a.feel) };
+  // 技術点は100点の記録でも、検証後の採点用コピーだけに加点。元の工程と点数は変えない。
   const right = { ...b, resistance: b.resistance ?? drawCenter(b.feel) };
-  const votes = rival.judges.map(guest => vote(guest, left, right, edge));
+  if (ghostSeries) right.score += ghostBoost(ghostSeries);
+  const votes = rival.judges.map((guest, i) => vote(guest, left, right, edge, ghostSeries && i === 1 ? GHOST_SUPPORT : 0));
   const lead = votes.reduce((sum, { side }) => sum + (side === null ? 0 : side === 0 ? 1 : -1), 0);
   return { votes, winner: lead === 0 ? null : lead > 0 ? 0 : 1 };
 }

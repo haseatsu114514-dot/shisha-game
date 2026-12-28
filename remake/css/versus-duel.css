@@ -14,7 +14,7 @@
 #versus :is(.vd-menu,.sv-duel-result) { --tap: clamp(44px, 44px / var(--sv-scale, 1), 54px); }
 :root[data-vs-size="normal"] #versus :is(.vd-menu,.sv-duel-result) { --tap: clamp(44px, 44px / var(--sv-scale, 1), 66px); }
 
-#versus .vd-menu, #versus .vd-splash {
+#versus .vd-menu {
   --pink: #ff6998;
   --gold: #ffdb5d;
   display: grid;
@@ -510,38 +510,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .vd-options[open] { animation: vd-open .16s ease-out; }
   @keyframes vd-open { from { translate: 0 12px; opacity: .5; } }
-}
-#versus .vd-splash { position: relative; grid-template-rows: 1fr 51% 1fr; place-items: center; overflow: hidden; isolation: isolate; background: var(--night); }
-.vd-interior { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .54; z-index: -1; }
-.vd-splash > b {
-  display: flex;
-  gap: .35em;
-  align-items: center;
-  justify-self: start;
-  margin-left: 4cqw;
-  font: italic 900 6.7cqw/1 var(--font);
-  color: var(--paper);
-  text-shadow: .1em .1em var(--night);
-}
-.vd-splash .vd-side, .vd-splash .vd-tag small { font-size: max(3.7cqw,12px / var(--sv-scale)); }
-.vd-splash .vd-art { background: linear-gradient(115deg,#fff5 14%,#fff1 14% 20%,transparent 20% 77%,#220d3121 77%),var(--p); }
-.vd-splash .vd-tag { border-bottom: 4px solid var(--p); }
-.vd-splash > b img { width: min(18cqw,13cqh); filter: drop-shadow(.25em .22em var(--night)); }
-.vd-splash .vd-versus { rotate: -4deg; width: 110%; border-block: .9cqw solid var(--paper); box-shadow: 0 1.6cqw var(--night); }
-.vd-splash .vd-art { inset-inline: 0; inset-block-end: 22%; }
-.vd-splash .vd-art img { --head: min(76cqw, 77cqh); --at-y: 45%; --at-x: 51%; }
-.vd-splash .vd-tag { min-height: 23%; padding-inline: 14%; }
-.vd-splash .vd-tag b:not(.long) { font-size: max(15px,5cqw); }
-.vd-splash .vd-side { left: 16%; padding-inline: .65em; }
-.vd-splash [data-side="1"] .vd-side { left: auto; right: 13%; }
-.vd-splash .vd-versus em { font-size: 17cqw; text-shadow: -3px 4px #ce153a; -webkit-text-stroke-width: 1.5cqw; }
-.vd-splash > strong { font: 900 min(16cqw,10cqh)/1.12 var(--font); color: var(--yellow); transform: rotate(-5deg) skew(-7deg); text-shadow: .06em .08em var(--red), .11em .14em var(--night); -webkit-text-stroke: .1em var(--night); paint-order: stroke; }
-@media (prefers-reduced-motion: no-preference) {
-  .vd-splash .vd-player { animation: vd-rush .27s cubic-bezier(.23,.8,.38,1.13); }
-  .vd-splash [data-side="1"] { --entry: 100%; }
-  .vd-splash em { animation: vd-hit .27s .17s backwards; }
-  @keyframes vd-rush { from { translate: var(--entry,-100%) 0; } }
-  @keyframes vd-hit { from { scale: 2.5; opacity: 0; } }
 }
 @container versus (height < 660px) {
   .vd-menu header { height: var(--tap); }
@@ -1042,51 +1010,20 @@
 }
 .vd-score .lit { background: currentColor; border-color: currentColor; box-shadow: inset 2px 2px #ffffff87; }
 .vd-score.decided { box-shadow: inset 0 -2px #ffbf42; }
-/* 対峙の直後にラウンド名を打ち込む。得点は常に各選手の真下。 */
-.vd-splash .vd-score {
-  position: relative;
-  width: 100%;
-  min-height: 12cqw;
-  justify-content: space-between;
-  border-block: .6cqw solid #fff4d4;
-  background: linear-gradient(105deg,#452141,#19152f 43% 57%,#402b38);
-  box-shadow: 0 1cqw var(--night);
-  font-size: 4.6cqw;
+/* 対戦開始だけは本編と同じ縦の舞台。2Pの店名より下の7%に勝ち数を収める。 */
+body > .vd-score {
+  position: fixed;
+  z-index: 995;
+  pointer-events: none;
+  left: 50%;
+  translate: -50% 0;
+  bottom: 0;
+  width: var(--sv-width);
+  height: 7dvh;
+  padding-bottom: min(env(safe-area-inset-bottom), 3dvh);
+  font-size: clamp(14px, calc(var(--sv-width) * .039), 22px);
 }
-.vd-splash .vd-score > span {
-  justify-content: center;
-  width: 31%;
-  gap: .35em;
-}
-.vd-splash .vd-score strong { font-size: 1.17em; }
-.vd-splash .vd-score > b {
-  color: #ffe47a;
-  font-size: 10cqw;
-  line-height: 1.12;
-  transform: skew(-9deg) rotate(-4deg);
-  -webkit-text-stroke: .11em var(--night);
-  paint-order: stroke;
-  text-shadow: .045em .07em #d7174e, .09em .13em var(--night);
-}
-.vd-splash.is-final .vd-score {
-  border-color: #ffd661;
-  background: repeating-linear-gradient(-58deg,#3a122e 0 4px,#511233 4px 6px);
-}
-.vd-splash.is-final .vd-score > b {
-  color: #fff5bb;
-  font-size: 11cqw;
-  text-shadow: .04em .065em #ff3b37, .08em .12em var(--night);
-}
-.vd-splash.is-final .vd-score .lit { box-shadow: inset 2px 2px white, 0 0 0 2px var(--night); }
-@media (prefers-reduced-motion: no-preference) {
-  .vd-splash .vd-score > b { animation: vd-round .23s .32s backwards; }
-  .vd-splash.is-final .vd-score .lit { animation: vd-point .32s .45s ease-out; }
-  @keyframes vd-round {
-    from { scale: 1.07 1.5; translate: 0 -2cqw; opacity: 0; }
-    70% { scale: .94; }
-  }
-  @keyframes vd-point { 45% { scale: 1.45; background: white; } }
-}
+body > .vd-score > b { font-size: 1.3em; }
 .vd-lobby .vd-score { width: 100%; height: 78%; }
 
 .sv-balance-hint {
@@ -1179,7 +1116,7 @@
 }
 .vd-stamp-open svg { width: 26px; }
 .vd-stamps > .vd-stamp-open { position: absolute; left: 56%; top: max(6px, env(safe-area-inset-top)); }
-body:has(.vd-splash) .vd-stamps > .vd-stamp-open { left: auto; right: 3%; }
+body:has(.battle-vs) .vd-stamps > .vd-stamp-open { left: auto; right: 3%; }
 body:has(.vd-lobby) .vd-stamps > .vd-stamp-open { left: 50%; translate: -50%; top: 24%; }
 .vd-opponent .vs-foe-say { flex-direction: column; gap: 0; line-height: 1.2; }
 .vd-opponent .vd-stamp-open { margin-left: 7px; }
@@ -1310,7 +1247,7 @@ body:has(.vd-bubble[data-seat="1"]:not(:empty)) .sv-dr-player.is-winner[data-sea
 .vd-live-name, .vd-live-step { grid-column: 2; align-self: center; overflow: hidden; text-overflow: ellipsis; }
 .vd-live-name { color: var(--foe); grid-row: 1; }
 .vd-live-name::before { content: ""; display: inline-block; margin-right: .18em; width: .48em; height: .48em; border-radius: 50%; background: #75f4df; vertical-align: .08em; }
-.vd-live-step { grid-row: 2; word-spacing: -.1em; }
+.vd-live-step { grid-row: 2; --ja-gap: -.1em; }
 .vd-live.is-away .vd-live-name::before { background: #baaccc; }
 .vd-live.is-away .vd-live-face { opacity: .55; }
 .vd-live.is-away .vd-live-step { color: #ffbf9b; }

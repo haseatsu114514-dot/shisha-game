@@ -11,6 +11,7 @@ import { fighterArt } from "./cast.js";
 import { victoryMark } from "./victory-mark.js";
 import { seriesWinner } from "./duel-series.js";
 import { flavorEdge } from "./duel-rules.js";
+import { openChallenge } from "./ghost.js";
 import { expressionArt } from "./duel-portraits.js";
 import { judgePortrait } from "./guests.js";
 import { GENRES } from "../core/flavor-genres.js";
@@ -185,18 +186,18 @@ function inspectBlend(id, grams) {
     el("div.sv-dr-package", [
       flavorPackageArt(id, 1, { unit: "em", fallback: () => el("i") }),
       el("b", name),
-      el("div", grams.map((g, i) => el("span", [seat(i), el("strong", g + "g")]))),
+      el("div", grams.map((g, i) => el("span", [seat(i), el("strong", typeof g === "number" ? g + "g" : g)]))),
     ]),
   ]);
 }
 
 // 両席の順序、色、技術点は切り替えても不変。配合は12g、工程は100点を満量にする。
-function recipes(entries, players, sound) {
+function recipes(entries, players, sound, hiddenMix) {
   const row = (title, cells, { leaf, step, feel, kit } = {}) => {
     function cell(i) {
       const value = cells[i];
       const amount = Number.isFinite(value) ? value / (leaf ? 12 : 100) : null;
-      const label = leaf ? value ? value + "g" : "─" : step ? number(value) : value;
+      const label = leaf && typeof value === "number" ? value ? value + "g" : "─" : step ? number(value) : value;
       const best = step && cells.every(Number.isFinite) && Number(label) > Number(number(cells[1 - i]));
       return el("td", { dataset: { seat: i }, class: best ? "best" : "" }, [
         kit && el("span.sv-dr-kit", [kitArt(entries[i].equipment)]),
@@ -216,7 +217,8 @@ function recipes(entries, players, sound) {
     }, [art, title]) : [mark, title];
     return el("tr", [cell(0), el("th", { scope: "row" }, heading), cell(1)]);
   }
-  const flavors = [...new Set(entries.flatMap(e => Object.keys(e.mix)))];
+  // 非公開の葉は行も作らない。自分と同じ葉のグラム数・拡大表示・味の補正からも漏らさない。
+  const flavors = [...new Set(entries.flatMap(e => Object.keys(e.mix ?? {})))];
   const density = flavors.length <= 2 ? "few short" : flavors.length <= 4 ? "few" : flavors.length >= 8 ? "many" : "";
   return el("table", { "aria-label": "1Pと2Pの一台を比較" }, [
     el("tbody.sv-dr-scores", [
@@ -225,11 +227,12 @@ function recipes(entries, players, sound) {
     el("tbody.sv-dr-blend", { class: density }, [
       row("吸い感", entries.map(e => e.feel ?? "─"), { feel: true }),
       row("味の補正", entries.map((entry, i) => {
+        if (!entry.mix) return hiddenMix;
         if (entry.failed) return "─";
         const edge = flavorEdge(players[i].character, entry.mix);
         return (edge > 0 ? "+" : "") + number(edge) + "点";
       })),
-      ...flavors.map(id => row(shortFlavor(id), entries.map(e => e.mix[id] ?? 0), { leaf: id })),
+      ...flavors.map(id => row(shortFlavor(id), entries.map(e => e.mix ? e.mix[id] ?? 0 : hiddenMix), { leaf: id })),
     ]),
     el("tbody.sv-dr-work", { hidden: true }, [
       ...Object.entries(steps).map(([id, [name, step]]) => row(name, entries.map(e => e.steps[id]), { step })),
@@ -329,7 +332,7 @@ function stillButton(character, outcome, sound) {
   return trigger;
 }
 
-export async function showDuelResult({ players, entries, result, rival, side, sound, show, friend, series, stamps, roomEnded }) {
+export async function showDuelResult({ players, entries, result, rival, side, sound, show, friend, series, stamps, roomEnded, ghost }) {
   const { votes, winner } = result;
   // 見送りも含め全員分を照合。総合成績の欄では個別の試合の満票を表示しない。
   const swept = winner === side && votes.length === rival.judges.length && votes.every(v => v.side === side);
@@ -338,7 +341,7 @@ export async function showDuelResult({ players, entries, result, rival, side, so
   const counts = players.map(() => el("strong", "0"));
   const faces = players.map(({ character, name }, i) => el("div.sv-dr-player", { dataset: { seat: i, self: String(i === side) } }, [
     el("div.sv-dr-face", [fighterArt(character, i), el("div", [counts[i], units[i]])]),
-    el("div.sv-dr-tag", [el("b", seat(i) + (i === side ? " あなた" : !friend ? " CPU" : " 相手")),
+    el("div.sv-dr-tag", [el("b", seat(i) + (i === side ? " あなた" : ghost ? " ゴースト" : friend ? " 相手" : " CPU")),
       friend || i === side ? el("span", names[character]) : null]),
     el("b.sv-dr-name", { class: [...name].length >= 10 && "long" }, [el("bdi", name)]),
   ]));
@@ -352,7 +355,9 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     el("span", [el("span", guest.code), el("b", guest.alias)]),
   ]));
   const list = el("ol.sv-dr-votes", { "aria-live": "polite" }, slips);
-  const table = recipes(entries, players, sound);
+  const conceal = ghost && (!ghost.reveal || seriesWinner(series) === null);
+  const table = recipes(conceal ? [entries[0], { ...entries[1], mix: null }] : entries,
+    ghost ? [players[0], ghost] : players, sound, ghost?.reveal ? "決着後" : "非公開");
   const details = el("div.sv-dr-compare", { hidden: true, tabindex: "0" }, [table]);
   const skip = el("button.sv-go", { type: "button", text: "結果を見る", onclick: () => finish(true) });
   // 旧版の部屋への復帰時、過去の得票がなければ通常の投票画面を使う。
@@ -371,6 +376,11 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     labels.map((text, i) => el("button", {
       type: "button", "aria-pressed": String(i === 0), onclick: () => { sound("cursor"); display(i); },
     }, [el("span", { "aria-hidden": "true", html: `<svg viewBox="0 0 24 24"><path d="${symbols[i]}" fill="currentColor"/></svg>` }), text])));
+  // 発行できるのは自分が提供した一台だけ。対戦相手や部屋の情報は渡さない。
+  if (!entries[side].failed) views.append(el("button.vg-create", {
+    type: "button", "aria-haspopup": "dialog", "aria-label": "挑戦状を作る",
+    onclick: () => openChallenge(players[side], entries[side], rival.id, sound),
+  }, "挑戦状"));
   // 短い画面では、選択中の札をもう一度押して続きを読める。
   const more = el("small", { hidden: true });
   const atEnd = () => details.scrollTop + details.clientHeight >= details.scrollHeight - 1;
@@ -400,7 +410,7 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     }
     if (comparing) button.append(more);
     else more.remove();
-    for (const [j, button] of [...views.children].entries()) button.setAttribute("aria-pressed", String(i === j));
+    labels.forEach((_, j) => views.children[j].setAttribute("aria-pressed", String(i === j)));
     list.hidden = i !== 0;
     details.hidden = !comparing;
     if (record) {
@@ -524,7 +534,7 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     } });
     const next = !series ? "再戦" : seriesWinner(series) !== null ? "もう一度戦う"
       : series.draw ? "同じ店で再戦" : series.shops.length === 2 ? "最終戦へ" : "第2戦へ";
-    const back = exit(friend ? "退室" : "選び直す", "sv-back", "back");
+    const back = exit(ghost ? "終了" : friend ? "退室" : "選び直す", "sv-back", "back");
     const again = exit(next, "sv-go", "rematch");
     footer.append(back, again);
     function endRoom() {

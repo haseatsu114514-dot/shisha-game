@@ -1,15 +1,8 @@
 #!/usr/bin/env python3
-"""台詞テキストの句読点を規範（G1・2026-07-07 オーナー指定）に揃える整形ツール。
+"""台詞・地の文・LIMEの句読点を半角スペースに揃える（#6371）。
 
-ルール（詳細は .claude/skills/text-style/SKILL.md が正本）:
-  R1: 冒頭の interjection 直後の「。」は「、」にする
-      例: 「え。俺が、大会にですか？」→「え、俺が、大会にですか？」
-  R2: 「。……」＋短い続き（8文字以内・句点を含まない）は「、……」にする
-      例: 「頑張れますよね。……えへへ」→「頑張れますよね、……えへへ」
-      ※ 続きが独立した文のときは変えない（「〜だ。……だが、その後の話」等）
-  R3: 台詞行（speaker あり）の末尾「。」は取る（閉じ括弧の直前も含む）
-      例: 「わかりました。」→「わかりました」／「（そうか。）」→「（そうか）」
-      ※ ナレーション（speaker 空）は散文なので「。」を残す
+文末と閉じ括弧の直前は削除する。店名の句点と、報酬の解析に使う区切りは残す。
+息継ぎの位置と列挙の「・」は人が確認する（.claude/skills/text-style/SKILL.md）。
 
 使い方:
   python3 tools/tidy_dialogue_text.py --dry-run   # 変更一覧だけ表示
@@ -20,22 +13,30 @@ import json
 import re
 import sys
 
-INTERJ = r"(え|あ|お|わ|うわ|ん|えっ|あっ|おっ|うっ|はあ|ふう)"
-R1 = re.compile(rf"^([「（]?){INTERJ}。(?=.)")
-R2 = re.compile(r"。(……|…)(?![^。]*。)(?=[^。」』）]{1,8}[」』）]?$)")
-
+SHOP = "貴方ノ為ノ此ノ煙。"
+CUE = re.compile(r"^……【(?:技術|センス|根性|魅力|洞察|好感度)】.*上がった")
 changes = []
+
+
+def normalize_punctuation(text: str) -> str:
+    if CUE.match(text):
+        return text
+
+    # 正式名を先に照合し、店名の末尾に含まれる句点だけは残す。
+    def replace(match: re.Match) -> str:
+        if match.group() == SHOP:
+            return SHOP
+        rest = text[match.end():]
+        if re.match(r"(?:\[/[a-z]+\])*(?:$|[\n\r／」』）】》〉！？!?♡♪])", rest):
+            return ""
+        return " "
+
+    return re.sub(rf"{re.escape(SHOP)}|[ 　]*[、。]+[ 　]*", replace, text)
 
 
 def tidy(text: str, speaker: str) -> str:
     orig = text
-    # R1: 冒頭 interjection
-    text = R1.sub(lambda m: f"{m.group(1)}{m.group(2)}、", text)
-    # R2: 「。……」＋短い続き
-    text = R2.sub(lambda m: f"、{m.group(1)}", text)
-    # R3: 台詞末尾の句点（ナレーションは対象外）
-    if speaker:
-        text = re.sub(r"。([」』）]?)$", r"\1", text)
+    text = normalize_punctuation(text)
     if text != orig:
         changes.append((speaker or "(ナレ)", orig, text))
     return text
@@ -43,8 +44,13 @@ def tidy(text: str, speaker: str) -> str:
 
 def walk_lines(lines):
     for ln in lines:
-        if isinstance(ln, dict) and ln.get("text") and isinstance(ln["text"], str):
-            ln["text"] = tidy(ln["text"], ln.get("speaker", ""))
+        if not isinstance(ln, dict):
+            continue
+        for key in ("text", "inner"):
+            if isinstance(ln.get(key), str):
+                ln[key] = tidy(ln[key], ln.get("speaker", ""))
+        if ln.get("type") == "choice":
+            walk_lines(ln.get("choices") or [])
 
 
 def main() -> None:

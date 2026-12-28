@@ -307,6 +307,87 @@ await suite("battle-versus", async check => {
     assert.equal(await page.locator(".entrance").count(), 0);
   }, short);
 
+  // スタンプが出るのは水煙VSのページだけ。本編のページでは、背面のタイトル画面がEnterを先に受け取る。
+  await check("duel-external-stamp-keyboard", async page => {
+    await page.locator(".sv-free").tap();
+    await page.locator(".vd-menu").waitFor({ timeout: 30000 });
+    await page.evaluate(async () => {
+      document.getElementById("versus").hidden = true; // 選択画面を片付けて舞台を出す
+      const { createStamps } = await import("./js/versus/duel-stamps.js");
+      const { playBattleVersus } = await import("./js/chapters/battle-versus.js");
+      window.stampTest = createStamps([{ character: "hajime" }, { character: "naru" }], 0);
+      window.versusDone = playBattleVersus(["hajime", "naru"]);
+    });
+    try {
+      await page.locator(vs).waitFor({ timeout: 20000 });
+      const opened = Date.now();
+      const trigger = page.locator(".vd-stamp-open");
+      const picker = page.locator(".vd-stamp-sheet");
+      const mute = picker.locator("button[aria-pressed]");
+      await page.keyboard.press("Tab");
+      assert(await trigger.evaluate(el => el === document.activeElement));
+      await page.keyboard.down("Enter");
+      try {
+        await picker.waitFor();
+        assert(await mute.evaluate(el => el === document.activeElement));
+        const before = await mute.getAttribute("aria-pressed");
+        await page.keyboard.down("Enter"); // キーを離す前の2回目はrepeat
+        assert.equal(await mute.getAttribute("aria-pressed"), before, "長押しで受信設定を変えない");
+      } finally {
+        await page.keyboard.up("Enter");
+      }
+      assert.equal(await page.locator(vs).count(), 1, "スタンプのキーで対戦開始を飛ばさない");
+      await page.keyboard.press("Tab"); // 閉じる
+      await page.keyboard.press("Tab"); // 先頭のスタンプ
+      assert(await picker.locator(".vd-stamp-grid button").first().evaluate(el => el === document.activeElement));
+      await page.keyboard.press("Enter");
+      await picker.waitFor({ state: "hidden" });
+      assert.equal(await page.locator(".vd-bubble [data-stamp]").count(), 1);
+      assert.equal(await page.locator(vs).count(), 1);
+
+      assert(await trigger.evaluate(el => el === document.activeElement));
+      await page.keyboard.press("Space");
+      await picker.waitFor();
+      await page.keyboard.down("Escape");
+      try {
+        await picker.waitFor({ state: "hidden" });
+        assert(await trigger.evaluate(el => el === document.activeElement));
+        await page.keyboard.down("Escape"); // 閉じた直後も長押し中
+      } finally {
+        await page.keyboard.up("Escape");
+      }
+      assert.equal(await page.locator(vs).count(), 1, "Escapeは開いたスタンプだけを閉じる");
+
+      // 自動終了を待つだけではスキップの回帰を見逃すので、直後に舞台の撤去を確認。
+      assert(Date.now() - opened < 6000, "自動終了より十分前にスキップを試す");
+      // ボタンへ戻ったフォーカスのまま、改めて押したEscapeは演出に渡る。
+      await page.keyboard.press("Escape");
+      await page.locator(vs).waitFor({ state: "detached", timeout: 1000 });
+      await page.evaluate(() => window.versusDone);
+
+      // 本編の背面にある普通のボタンにフォーカスが移っても、Enterは従来の演出スキップ。
+      await page.evaluate(async () => {
+        const button = document.createElement("button");
+        button.id = "background-test-button";
+        button.textContent = "背面";
+        button.onclick = () => { window.backgroundClicks++; };
+        document.body.append(button);
+        window.backgroundClicks = 0;
+        const { playBattleVersus } = await import("./js/chapters/battle-versus.js");
+        window.versusDone = playBattleVersus(["hajime", "naru"]);
+      });
+      await page.locator(vs).waitFor({ timeout: 20000 });
+      await page.locator("#background-test-button").focus();
+      await page.keyboard.press("Enter");
+      await page.locator(vs).waitFor({ state: "detached", timeout: 1000 });
+      await page.evaluate(() => window.versusDone);
+      assert.equal(await page.evaluate(() => window.backgroundClicks), 0);
+      await page.locator("#background-test-button").evaluate(button => button.remove());
+    } finally {
+      await page.evaluate(() => window.stampTest.dispose());
+    }
+  }, { ...tall, pageEntry: new URL("versus.html", baseURL).href, pageReadySelector: ".sv-free" });
+
   await check("four-store-labels-on-small-screen", async page => {
     await page.evaluate(async () => { (await import("./js/core/state.js")).newGame(); });
     for (const chapter of [1, 2, 3, 4]) {

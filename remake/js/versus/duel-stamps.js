@@ -27,7 +27,10 @@ export function createStamps(players, side, room) {
   const bubble = el("div.vd-bubble", { role: "status" });
   const trigger = el("button.vd-stamp-open", { type: "button", "aria-label": "スタンプ", "aria-haspopup": "dialog",
     html: '<svg viewBox="0 0 32 28" aria-hidden="true"><path fill="currentColor" d="M2 5Q2 1 7 1H25Q30 1 30 6V16Q30 21 25 21H14L6 27L7 21Q2 21 2 16Z"/><path stroke="#36184d" stroke-width="3" stroke-linecap="round" d="M9 11h.2m6.8 0h.2m6.8 0h.2"/></svg><b>スタンプ</b>' });
-  const mute = el("button", { type: "button" });
+  const mute = el("button", { type: "button", onkeydown(event) {
+    // 一覧を開いたEnterのリピートで、先頭にある受信設定を切り替えない。
+    if (event.key === "Enter" && event.repeat) event.preventDefault();
+  } });
   function updateMute() {
     mute.textContent = muted ? "受信 OFF" : "受信 ON";
     mute.setAttribute("aria-pressed", String(!muted));

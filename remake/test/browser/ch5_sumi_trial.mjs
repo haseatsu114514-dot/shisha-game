@@ -34,7 +34,7 @@ async function seed(page, { slot = 1, trial = undefined, dubai = false, region =
       _ch2_preparation_started: true, _ch2_region: region, _ch5_region_started: true, _lime_opened: true, _lime_tut: 1,
       _ch5: { startDay: 51, stage: 2, part: "free", titleSeen: true,
         read: { ch5_bridge_after_return: true, ch5_opening: true, ch5_free_mashiro_visit: true,
-          ch5_free_first_visitor: true, ch5_free_tonari_practice: true },
+          ch5_doctor_backlash: true, ch5_free_first_visitor: true, ch5_free_tonari_practice: true },
         scheduleDecision: null, aftermath: 0, finale: 0, finaleScenes: null, won: null, secondCup: null,
         prep: { trial: "heat", adjusted: true } },
       _ch5_match_scheduled: false, _ch5_match_started: false, _ch5_after_party: true,

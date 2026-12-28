@@ -4,7 +4,7 @@
 // 台詞は data/dialogue/mix_ideas.json。寝る前の家シーシャの途中の思いつき（RCE06）もここで選び、
 // その夜の台本に差し込む行を daily/home-shisha.js へ渡す。
 import { state } from "../core/state.js";
-import { DB } from "../core/data.js";
+import { DB, leafName } from "../core/data.js";
 import { affinityLevel } from "../core/stats.js";
 import { readDialogues } from "../core/chapter-data.js";
 import { play, isPlaying, readLineCount } from "../vn/engine.js";
@@ -61,11 +61,6 @@ export async function mixIdeaAfter(place, before, { bg } = {}) {
     controller.abort();
   }
 }
-
-const leafName = id => {
-  const flavor = DB.flavorById[id];
-  return String(flavor?.short_name || flavor?.name || id).split(" ").pop();
-};
 
 /**
  * 家シーシャの途中の思いつき（RCE06）。{ idea, lines } か null。lines は今夜の台本（homeShishaDialogue）へ差し込む行で、

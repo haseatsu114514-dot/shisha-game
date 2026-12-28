@@ -1137,7 +1137,7 @@ await suite("desert-ride", async check => {
     assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem("suien_remake_save"))).desert.bestRank, "B", "recorded to the autosave");
     // 同じ外出の中の再挑戦（同じ段）: 行動は増えず、記録だけ増える。自己ベストは点数で更新。回ってブーストすればヌールに勝つ（勝ちのひとこと）
     await finish("retry", "expert");
-    await page.locator(".toast", { hasText: "ヌール「悔しいけど、今日は私の負け。次は負けないからね」" }).waitFor();
+    await page.locator(".toast", { hasText: "ヌール「悔しいけど 今日は私の負け 次は負けないからね」" }).waitFor();
     assert.match(await result(), /中級をクリア。上級が開いた。/);
     assert.match(await frame.locator(".panel > small").innerText(), /中級/);
     value = await get(page);
@@ -1169,7 +1169,8 @@ await suite("desert-ride", async check => {
     assert.equal(value.growth.rewards["desert-hard"], true);
     assert.equal(value.growth.earned, beforeHard.earned);
     const extra = await page.evaluate(async level => (await import("./js/core/level-skills.js")).levelPerks(level).exp, beforeHard.level);
-    assert.equal(value.growth.xp - beforeHard.xp, Math.round(120 * (1 + extra / 100)), "first hard clear respects the XP bonus");
+    const hardXp = 120 + 1.5 * (beforeHard.level - 1);
+    assert.equal(value.growth.xp - beforeHard.xp, Math.round(hardXp * (1 + extra / 100)), "first hard clear respects the current level and XP bonus");
     assert.equal(value.desert.runs, 4); assert.equal(value.desert.wins, 2, "a hard win counts like a middle-tier win");
     // 初めて勝った日は、夕日の前に旗の下で短く話す
     await page.evaluate(async () => {

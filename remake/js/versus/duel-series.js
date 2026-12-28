@@ -1,4 +1,4 @@
-// CPU戦と合言葉の部屋で共通の三本勝負。勝ち数も得票も常に1P・2Pの席順。
+// CPU戦・ゴースト戦・合言葉の部屋で共通の三本勝負。勝ち数も得票も常に1P・2Pの席順。
 import { RIVALS } from "./rules.js";
 
 export const startingSeries = shopId => ({ wins: [0, 0], shops: [shopId], rounds: [] });
@@ -28,4 +28,13 @@ export function nextSeries(series, pickIndex) {
   const choices = RIVALS.filter(r => !used.includes(r.id));
   const id = choices[pickIndex(choices.length)].id;
   return restart ? startingSeries(id) : { wins, shops: [...shops, id], rounds };
+}
+
+// 同じ挑戦状なら発行した店から順に回る。再挑戦も同じ三店・0勝から。
+export function nextGhostSeries(series) {
+  const first = series.shops[0];
+  if (seriesWinner(series) !== null) return startingSeries(first);
+  // 既に訪れた店を候補から外すので、末尾に来るまでは同じ位置に次の店がある。
+  const index = RIVALS.findIndex(r => r.id === first);
+  return nextSeries(series, n => index < n ? index : 0);
 }

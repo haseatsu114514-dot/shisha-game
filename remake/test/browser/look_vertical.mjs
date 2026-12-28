@@ -1214,9 +1214,10 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(await page.locator("#modal .modal-box.cfg-modal").count(), 1, "the settings box keeps its class");
     assert.equal(await page.locator("#modal .modal-box *").count(), 0, "no hidden landscape settings");
     const labels = await page.locator('[data-test="vt-sheet-pane"] .s-cfg-row > .rs-blk:first-child').allTextContents();
-    assert.deepEqual(labels.slice(0, 8), ["ミュート", "BGM", "効果音", "文字の速さ", "自動送り", "スキップ", "揺れ・閃光を減らす", "一度見た演出を短く"]);
+    assert.deepEqual(labels, ["BGM", "効果音", "文字の速さ", "自動送り", "会話スキップ", "揺れ・閃光を減らす", "一度見た演出を短く"]);
+    assert.equal(await page.locator(`.s-cfg-heading > ${t("sheet-cfg-mute")}`).textContent(), "ミュート OFF");
     await page.locator(t("sheet-cfg-mute")).tap();
-    assert.deepEqual([await page.locator(t("sheet-cfg-mute")).textContent(), await page.locator(t("sheet-cfg-mute")).getAttribute("aria-pressed")], ["ON", "true"]);
+    assert.deepEqual([await page.locator(t("sheet-cfg-mute")).textContent(), await page.locator(t("sheet-cfg-mute")).getAttribute("aria-pressed")], ["ミュート ON", "true"]);
     await page.locator('[data-test="sheet-cfg-text-speed"] button[value="3"]').tap();
     assert.equal(await page.locator('[data-test="sheet-cfg-text-speed"] [aria-checked="true"]').textContent(), "はやい");
     await page.locator(t("sheet-cfg-short-seen")).tap();
@@ -1235,7 +1236,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await page.locator(t("vt-chip-tab-config")).tap();
     await page.locator(t("sheet-cfg-close")).waitFor();
     assert.equal(await page.locator(t("sheet-cfg-close")).textContent(), "戻る");
-    assert.equal(await page.locator(t("sheet-cfg-mute")).textContent(), "ON", "the saved value shows when reopened");
+    assert.equal(await page.locator(t("sheet-cfg-mute")).textContent(), "ミュート ON", "the saved value shows when reopened");
     await page.locator(t("sheet-cfg-close")).tap();
     await page.waitForFunction(() => document.querySelector(".vt-shell")?.dataset.sheet === "menu");
   }, { ...TALL, pageEntry: `${entry}&verticalOnly=1`, pageReadySelector: t("vt-title-new") });
@@ -3224,7 +3225,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       showScreen("map");
       void openLime({ sender: "sumi" });
     });
-    const bubble = page.locator(".vt-sheet-host .s-lime-bubble").filter({ hasText: "礼は、作ったやつが顔を見て聞け" });
+    const bubble = page.locator(".vt-sheet-host .s-lime-bubble").filter({ hasText: "礼は 作ったやつが顔を見て聞け" });
     await bubble.waitFor();
     // 自分の吹き出しは必ず右（本物のLINEと同じ。2026-12-12 オーナー「左寄せになるのはバグ」）
     const mine = page.locator(".vt-sheet-host .s-lime-row.s-me .s-lime-bubble").filter({ hasText: "わかりました" });
@@ -7299,5 +7300,34 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(await mix("entry-blueberry").isVisible(), true, "離した指でブルーベリーまで減らさない");
     await mix("minus-blueberry").tap();
     await mix("entry-blueberry").waitFor({ state: "hidden" });
+  }, { ...TALL, pageEntry: new URL("versus.html", baseURL).href, pageReadySelector: ".sv-free" });
+
+  // #6325 壊れたURLを同じタブで開き直せる。攻略の進行や保存済みの部屋には触れない。
+  await check("versus-ghost-link-keeps-progress", async page => {
+    const requests = [];
+    page.on("request", req => { if (req.url().includes("/api/versus/")) requests.push(req.url()); });
+    const saved = JSON.stringify({ code: "ABCD23", token: "a".repeat(32) });
+    const { hash, progress } = await page.evaluate(async room => {
+      const { RIVALS, freshProgress } = await import("./js/versus/rules.js");
+      const { makeCpuEntry } = await import("./js/versus/duel-rules.js");
+      const { ghostUrl } = await import("./js/versus/ghost-link.js");
+      const progress = JSON.stringify({ ...freshProgress(), xp: 20 });
+      localStorage.setItem("suien_versus_v1", progress);
+      sessionStorage.setItem("suien_versus_room_v1", room);
+      const entry = makeCpuEntry("naru", "normal", RIVALS[0], () => .5);
+      const url = ghostUrl({ name: "挑戦者", character: "naru", icon: "adam", line: 0, reveal: false, shop: RIVALS[0].id, entry });
+      return { hash: new URL(url).hash, progress };
+    }, saved);
+    await page.goto(new URL("versus.html?friends=1#ghost=broken", baseURL).href);
+    await page.locator(".vg-invalid").waitFor({ timeout: 30000 });
+    await page.goto(new URL(hash, page.url()).href);
+    await page.locator(".vg-invite .sv-go").tap({ timeout: 30000 });
+    await page.locator(".vg-round .sv-back").tap();
+    await page.locator(".vg-invite .vg-back").tap();
+    await page.locator(".sv-free").waitFor();
+    assert.equal(new URL(page.url()).hash, "");
+    assert.deepEqual(requests, []);
+    assert.deepEqual(await page.evaluate(() => [localStorage.getItem("suien_versus_v1"),
+      sessionStorage.getItem("suien_versus_room_v1")]), [progress, saved]);
   }, { ...TALL, pageEntry: new URL("versus.html", baseURL).href, pageReadySelector: ".sv-free" });
 }, { acknowledgeGrowth: false }); // 盤を自分で操作する（成長のお知らせを自動で閉じる仕組みは、開いた盤をすぐ閉じてしまう）

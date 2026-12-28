@@ -7,6 +7,7 @@ const art = (id, box) => ({ url: new URL(`../../img/shop/afsahr/${id}.webp`, imp
 
 export const AFSAHR_ART = {
   "raspberry": art("raspberry", [104, 51, 306, 408]),
+  "cherry": art("cherry", [104, 51, 306, 408]),
   "bombshell": art("bombshell", [104, 51, 306, 408]),
   "siga": art("siga", [104, 51, 306, 408]),
   "lychee": art("lychee", [104, 51, 306, 408]),

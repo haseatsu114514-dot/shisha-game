@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="512" height="512" viewBox="0 0 512 512">
+  <title>ONE PAN BANGBANG  —  チリソース</title>
+  <defs>
+    <linearGradient id="silver" x1=".07" y1="0" x2=".82" y2="1">
+      <stop stop-color="#caccd4"/><stop offset=".26" stop-color="#f6f6f8"/>
+      <stop offset=".55" stop-color="#cdced3"/><stop offset=".78" stop-color="#eeeef1"/><stop offset="1" stop-color="#bdbec5"/>
+    </linearGradient>
+    <linearGradient id="fold" x1=".1" y1="0" x2=".9" y2="1">
+      <stop stop-color="#595965"/><stop offset=".35" stop-color="#8c8d97"/>
+      <stop offset=".7" stop-color="#777881"/><stop offset="1" stop-color="#55555e"/>
+    </linearGradient>
+    <linearGradient id="lid" x2="1" y2=".08">
+      <stop stop-color="#cacbd1"/><stop offset=".43" stop-color="#fbfcff"/><stop offset="1" stop-color="#a6a7b4"/>
+    </linearGradient>
+    <linearGradient id="foil" x1="0" x2="1" y2=".55">
+      <stop stop-color="#100922"/><stop offset=".43" stop-color="#4a163e"/><stop offset="1" stop-color="#220d2b"/>
+    </linearGradient>
+  </defs>
+  <!-- AHと同じ俯角の銀箱 -->
+  <path fill="#3e3d46" d="M105 69L136 51L409 57V436L377 457L105 447Z"/>
+  <path fill="url(#lid)" d="M107 69L136 52L407 58L377 76Z"/>
+  <path fill="url(#fold)" d="M377 76L408 59V435L377 456Z"/>
+  <path fill="url(#silver)" d="M106 69L377 76V456L106 446Z"/>
+  <path fill="none" stroke="#71717c" stroke-width="2" d="M107 70L376 77L406 59M376 77V455"/>
+  <path fill="none" stroke="#fff" opacity=".9" stroke-width="2" d="M107 445V71L375 78M375 78V455M378 75L406 58"/>
+  <path fill="url(#foil)" d="M105 157L197 160Q250 162 250 216C250 252 231 270 197 269L105 266Z"/>
+  <path fill="#220d2b" d="M325 164L377 165V274L325 273Z"/>
+  <path fill="#220d2b" d="M377 165L409 146V254L377 274Z"/>
+  <path fill="#0b0519" opacity=".35" d="M377 165L409 146V254L377 274Z"/>
+  <path stroke="white" opacity=".5" d="M376 165V274"/>
+  <g font-family="Arial, sans-serif" font-weight="900" text-anchor="middle">
+    <text transform="translate(358 219) rotate(-90)" fill="white" font-size="20" textLength="91" lengthAdjust="spacingAndGlyphs">CHILI SAUCE</text>
+    <text transform="translate(190 151) skewY(1.6)" fill="#131217" font-size="16" stroke="#131217" stroke-width=".4" textLength="116" lengthAdjust="spacingAndGlyphs">BANGBANG</text>
+  </g>
+  <!-- ONE PAN -->
+  <g fill="#101015" fill-rule="evenodd" transform="translate(129 83) skewY(1.5) scale(1.34 1.05)">
+    <path id="opO" d="M0 12Q0 0 13 0T26 12V34Q26 46 13 46T0 34ZM10 12V34Q10 37 13 37T16 34V12Q16 9 13 9T10 12Z"/>
+    <path id="opN" d="M30 45V1H39L47 22V1H56V45H47L39 24V45Z"/>
+    <path d="M60 1H80V10H70V18H79V27H70V36H80V45H60Z"/>
+    <path id="opP" d="M90 45V1H103Q115 1 115 13V19Q115 30 103 30H100V45ZM100 10V22H102Q105 22 105 18V14Q105 10 102 10Z"/>
+    <path d="M111 45L118 1H132L139 45H129L128 37H121L120 45ZM122 29H127L125 12Z"/>
+    <use xlink:href="#opN" x="111"/>
+  </g>
+  <g transform="translate(335 426) skewY(2) scale(.48 .38)">
+    <use xlink:href="#opO" fill-rule="evenodd"/><use xlink:href="#opP" x="-59" fill-rule="evenodd"/>
+  </g>
+  <!-- 拳のエンブレム -->
+  <g transform="translate(-57 9)">
+    <ellipse cx="242" cy="205" rx="42" ry="43" fill="none" stroke="white" stroke-width="5"/>
+    <g fill="white" transform="rotate(-9 242 205)">
+      <path d="M212 200Q212 190 223 190Q229 179 239 184Q247 173 256 184Q269 179 271 191L267 211Q265 218 259 218Q252 218 253 211L256 193Q252 190 251 199L249 213Q249 219 242 219Q235 219 236 211L237 193Q232 191 232 200V213Q232 219 226 219Q221 219 221 213L220 198Q217 198 217 203L218 213Q218 217 214 216Z"/>
+      <path d="M272 206Q277 215 271 225L264 235L244 232Q237 230 238 226Q239 220 247 221L260 222Q268 222 272 206Z"/>
+    </g>
+  </g>
+  <g transform="matrix(1.1 .035 0 .92 -54 20)">
+  <!-- チリソース -->
+  <defs>
+    <linearGradient id="sauce" x1=".25" y1=".06" x2=".45" y2="1">
+      <stop stop-color="#ff7710"/><stop offset=".24" stop-color="#ff3900"/>
+      <stop offset=".46" stop-color="#b00013"/><stop offset=".73" stop-color="#fc3900"/>
+      <stop offset=".9" stop-color="#a40016"/><stop offset="1" stop-color="#65001c"/>
+    </linearGradient>
+    <linearGradient id="chili" x1=".43" y1=".23" x2=".66" y2=".91">
+      <stop stop-color="#b30319"/><stop offset=".16" stop-color="#ff3521"/>
+      <stop offset=".36" stop-color="#ff1700"/><stop offset=".74" stop-color="#bd0012"/>
+      <stop offset=".89" stop-color="#7d0021"/><stop offset="1" stop-color="#ec3611"/>
+    </linearGradient>
+    <linearGradient id="stem" x1=".34" y1=".13" x2=".68" y2=".93">
+      <stop stop-color="#286212"/><stop offset=".3" stop-color="#b1d722"/>
+      <stop offset=".56" stop-color="#55a608"/><stop offset=".88" stop-color="#025521"/>
+      <stop offset="1" stop-color="#033023"/>
+    </linearGradient>
+    <g id="drop">
+      <path fill="url(#sauce)" d="M0 15C-1 7-8 4-6-3C-4-10 6-8 6-1Q6 4 0 15Z"/>
+      <path fill="#ffebba" d="M-5 0Q-5-7 1-6Q-3-5-5 0Z"/>
+    </g>
+  </defs>
+
+  <!-- 奥のしぶき -->
+  <path fill="url(#sauce)" d="M206 377C193 357 162 318 183 310C195 306 190 335 213 338C230 340 209 318 213 307C217 299 222 305 223 314C224 334 241 328 239 307C235 268 246 267 251 279S242 307 258 305C272 302 261 286 275 287C285 288 269 310 289 308L309 361L246 390Z"/>
+  <path fill="#ffb32c" d="M181 332Q174 309 188 312Q178 314 181 332ZM241 301Q237 274 246 275Q240 277 241 301ZM213 318Q210 297 220 308Q214 305 213 318Z"/>
+  <use xlink:href="#drop" transform="translate(199 289) rotate(-30) scale(.91)"/>
+  <use xlink:href="#drop" transform="translate(224 274) rotate(-18) scale(.46)"/>
+  <use xlink:href="#drop" transform="translate(278 268) rotate(13) scale(.57)"/>
+  <use xlink:href="#drop" transform="translate(163 312) rotate(-40) scale(.47)"/>
+  <use xlink:href="#drop" transform="translate(351 300) rotate(27) scale(.74)"/>
+
+  <!-- 唐辛子の実、へた、軸 -->
+  <path fill="url(#chili)" stroke="#680821" stroke-width="2.4" stroke-linejoin="round"
+    d="M172 348C197 363 228 366 250 343S285 292 302 300C315 291 338 313 332 329C338 347 316 361 306 368C276 386 253 391 222 383C200 377 184 365 172 348Z"/>
+  <path fill="#ff6d28" d="M177 352Q223 376 253 343Q285 294 302 301Q283 298 258 343C236 374 201 368 177 352Z"/>
+  <path fill="#ff4633" d="M186 360C247 397 263 324 296 311C274 323 261 369 228 372Q203 375 186 360Z"/>
+  <path fill="#ffb59a" d="M255 347C267 333 276 305 296 304C284 308 278 317 271 330Q263 343 255 347ZM188 359Q215 371 236 361Q217 375 188 359Z"/>
+  <path fill="#fff5dc" d="M269 330Q279 307 293 305Q278 314 269 330ZM243 360Q252 352 256 352Q254 356 243 360Z"/>
+  <path fill="#660020" d="M236 383Q277 386 312 357C301 371 266 389 236 383ZM309 352Q320 343 317 333Q323 342 309 352Z"/>
+  <path fill="#ff4725" d="M308 365Q334 349 331 332Q330 346 308 365ZM202 373Q228 384 253 385Q225 387 202 373Z"/>
+  <path fill="url(#stem)" stroke="#14331c" stroke-width="2.1" stroke-linejoin="round"
+    d="M290 300Q294 291 309 294C310 281 316 262 331 254Q336 253 338 261Q316 273 319 298Q339 303 335 331Q331 322 324 321L323 337Q318 322 310 321L303 329Q306 314 300 312L285 315Q289 308 297 305Z"/>
+  <path fill="#e9ff82" d="M312 294Q313 267 332 256Q316 271 312 294ZM294 298Q308 292 317 305Q301 297 294 298ZM291 312Q301 300 312 312Q303 306 291 312Z"/>
+  <path fill="#147612" d="M324 304Q334 308 334 324L328 313Z"/>
+
+  <!-- 手前のソースと種 -->
+  <path fill="url(#sauce)" d="M158 363Q172 359 187 384C209 423 277 403 307 383C331 367 337 352 348 336C361 314 377 312 379 324C381 336 359 335 356 350C353 366 369 345 374 356C379 371 351 362 342 379Q335 393 353 386C371 379 370 395 354 395C316 393 316 407 291 411C272 417 265 429 251 424C242 420 226 419 219 425C209 436 211 417 193 416C176 416 184 404 167 404C152 405 149 391 165 393Q187 399 158 378C148 374 149 365 158 363Z"/>
+  <path fill="#ff7510" d="M176 372C216 446 334 383 352 332Q321 391 240 408Q191 417 176 372ZM328 391C348 380 362 398 365 386Q362 403 328 391Z"/>
+  <path fill="#ffce58" d="M152 371Q153 355 172 371Q156 362 152 371ZM350 337Q365 311 377 321Q364 317 350 337ZM345 372Q354 362 369 364Q369 367 345 372Z"/>
+  <path fill="#fff9d4" d="M190 392Q206 411 237 405Q211 414 190 392ZM282 399Q317 385 340 356Q326 381 282 399ZM330 391Q340 386 351 389Q336 390 330 391Z"/>
+  <g fill="#ffe798" stroke="#cd4a04" stroke-width="1">
+    <path d="M191 398Q203 397 200 404C197 409 192 403 191 398ZM232 415Q241 405 240 414Q239 420 232 415ZM313 396C313 387 321 384 321 390Q321 394 313 396ZM359 328Q362 318 368 325Q368 329 359 328Z"/>
+  </g>
+  <use xlink:href="#drop" transform="translate(161 344) rotate(-55) scale(.63)"/>
+  <use xlink:href="#drop" transform="translate(153 382) rotate(-78) scale(.41)"/>
+  <use xlink:href="#drop" transform="translate(172 418) rotate(-120) scale(.68)"/>
+  <use xlink:href="#drop" transform="translate(191 430) rotate(-148) scale(.38)"/>
+  <use xlink:href="#drop" transform="translate(237 439) rotate(179) scale(.64)"/>
+  <use xlink:href="#drop" transform="translate(276 428) rotate(144) scale(.4)"/>
+  <use xlink:href="#drop" transform="translate(314 415) rotate(127) scale(.85)"/>
+  <use xlink:href="#drop" transform="translate(375 381) rotate(88) scale(.44)"/>
+  <use xlink:href="#drop" transform="translate(371 285) rotate(38) scale(.42)"/>
+  </g>
+</svg>

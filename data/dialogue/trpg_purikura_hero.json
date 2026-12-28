@@ -1,12 +1,12 @@
 {
   "id": "purikura-hero",
   "version": 2,
-  "title": "盛れない勇者と、プリ帳の魔王",
-  "subtitle": "きらめき王国と、盛りを盗む魔王",
+  "title": "盛れない勇者と プリ帳の魔王",
+  "subtitle": "きらめき王国と 盛りを盗む魔王",
   "author": "春風もも",
   "collection": "船灯文庫・小さな卓の冒険 12",
   "duration": "約10分",
-  "premise": "魔王プリズマに撮られると、写真どころか顔や服まで色あせる。王国の「盛り」を取り戻すため、勇者たちは魔王の城へ向かう。",
+  "premise": "魔王プリズマに撮られると 写真どころか顔や服まで色あせる 王国の「盛り」を取り戻すため 勇者たちは魔王の城へ向かう",
   "fiction": {
     "kingdom": "きらめき王国",
     "place": "王国の広場と撮影城",
@@ -18,7 +18,7 @@
     {
       "id": "sai",
       "part": "GM",
-      "role": "語り手、写真屋のおじいさん、魔王プリズマなど",
+      "role": "語り手 写真屋のおじいさん 魔王プリズマなど",
       "color": "#73b8df",
       "costumeRole": "shopkeep",
       "costumeSpeaker": "写真屋のおじいさん",
@@ -33,7 +33,7 @@
       "role": "{pc}／見習い勇者",
       "color": "#89bbc4",
       "ability": "もう一枚だけ！",
-      "abilityText": "成功しなかったら、小さい目を一度だけ振り直す",
+      "abilityText": "成功しなかったら 小さい目を一度だけ振り直す",
       "abilityType": "reroll",
       "sheet": {
         "name": "ルクス",
@@ -44,7 +44,7 @@
           "talk": 4,
           "nerve": 2
         },
-        "trait": "まじめで素直。写真を撮ると、なぜか毎回目をつぶる"
+        "trait": "まじめで素直 写真を撮ると なぜか毎回目をつぶる"
       }
     },
     {
@@ -53,7 +53,7 @@
       "role": "{pc:ageha}／盛れない勇者",
       "color": "#ff8fc8",
       "ability": "神デコの手",
-      "abilityText": "撮影の支度をするとき、判定に一度だけ＋7",
+      "abilityText": "撮影の支度をするとき 判定に一度だけ＋7",
       "abilityType": "prepare",
       "sheet": {
         "name": "ラブリ",
@@ -64,8 +64,8 @@
           "talk": 3,
           "nerve": 2
         },
-        "trait": "伝説の勇者の子孫。魔王に撮られてから、何を撮っても盛れない",
-        "likes": "白と赤のくまグミ。プリ帳をデコる夜"
+        "trait": "伝説の勇者の子孫 魔王に撮られてから 何を撮っても盛れない",
+        "likes": "白と赤のくまグミ プリ帳をデコる夜"
       }
     },
     {
@@ -74,7 +74,7 @@
       "role": "{pc:kuraudo}／黒衣の吟遊詩人",
       "color": "#b0102a",
       "ability": "黒羽のフィナーレ",
-      "abilityText": "魔王の前でポーズを決めるとき、判定に一度だけ＋7",
+      "abilityText": "魔王の前でポーズを決めるとき 判定に一度だけ＋7",
       "abilityType": "serve",
       "sheet": {
         "name": "ノクターン",
@@ -85,8 +85,8 @@
           "talk": 2,
           "nerve": 4
         },
-        "trait": "黒い羽を一枚携えた、夜の歌い手。人前だと声が小さい",
-        "likes": "カシスの香り。夜に開く花の歌"
+        "trait": "黒い羽を一枚携えた 夜の歌い手 人前だと声が小さい",
+        "likes": "カシスの香り 夜に開く花の歌"
       },
       "alternatives": {
         "regularb": {
@@ -101,7 +101,7 @@
   "checks": {
     "listen": {
       "title": "おじいさんの話を聞く",
-      "hint": "判定に成功すると、おじいさんに聞ける質問が一つ増えます。",
+      "hint": "判定に成功すると おじいさんに聞ける質問が一つ増えます",
       "success": "trpg_purikura_hero_listen_success",
       "mixed": "trpg_purikura_hero_listen_mixed",
       "trouble": "trpg_purikura_hero_listen_trouble",
@@ -111,8 +111,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "talk",
-          "label": "おじいさんの隣で、話を聞く",
-          "detail": "{pc}がおじいさんの隣に座り、色あせた写真を一緒に眺める",
+          "label": "おじいさんの隣で 話を聞く",
+          "detail": "{pc}がおじいさんの隣に座り 色あせた写真を一緒に眺める",
           "declare": "trpg_purikura_hero_declare_listen_talk"
         },
         {
@@ -120,8 +120,8 @@
           "actor": "ageha",
           "sheet": "ageha",
           "stat": "talk",
-          "label": "グミを配って、場を明るくする",
-          "detail": "{pc:ageha}が白と赤のグミを配り、気楽な話から入る",
+          "label": "グミを配って 場を明るくする",
+          "detail": "{pc:ageha}が白と赤のグミを配り 気楽な話から入る",
           "declare": "trpg_purikura_hero_declare_listen_gummy"
         },
         {
@@ -129,15 +129,15 @@
           "actor": "kuraudo",
           "sheet": "kuraudo",
           "stat": "eye",
-          "label": "広場の様子を、黙って見て回る",
-          "detail": "{pc:kuraudo}が広場を見渡し、おじいさんの話と目の前の様子を照らし合わせる",
+          "label": "広場の様子を 黙って見て回る",
+          "detail": "{pc:kuraudo}が広場を見渡し おじいさんの話と目の前の様子を照らし合わせる",
           "declare": "trpg_purikura_hero_declare_listen_watch"
         }
       ]
     },
     "prepare": {
       "title": "撮影の支度をする",
-      "hint": "選んだデコ道具と照明で、撮影の支度をします。",
+      "hint": "選んだデコ道具と照明で 撮影の支度をします",
       "success": "trpg_purikura_hero_prepare_success",
       "mixed": "trpg_purikura_hero_prepare_mixed",
       "trouble": "trpg_purikura_hero_prepare_trouble",
@@ -148,8 +148,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "hand",
-          "label": "見本を見ながら、撮影の支度をする",
-          "detail": "{pc}が見本の写真を手がかりに、灯りに合わせて立ち位置を決める",
+          "label": "見本を見ながら 撮影の支度をする",
+          "detail": "{pc}が見本の写真を手がかりに 灯りに合わせて立ち位置を決める",
           "declare": "trpg_purikura_hero_declare_prepare_light"
         },
         {
@@ -157,8 +157,8 @@
           "actor": "ageha",
           "sheet": "ageha",
           "stat": "hand",
-          "label": "神デコの手で、写真の縁を飾る",
-          "detail": "{pc:ageha}が選んだデコ道具で、写真をどう飾るか下書きする",
+          "label": "神デコの手で 写真の縁を飾る",
+          "detail": "{pc:ageha}が選んだデコ道具で 写真をどう飾るか下書きする",
           "declare": "trpg_purikura_hero_declare_prepare_deco"
         },
         {
@@ -167,14 +167,14 @@
           "sheet": "kuraudo",
           "stat": "eye",
           "label": "いちばん映える光を探す",
-          "detail": "{pc:kuraudo}が鏡の角度を変えながら、光の向きを確かめる",
+          "detail": "{pc:kuraudo}が鏡の角度を変えながら 光の向きを確かめる",
           "declare": "trpg_purikura_hero_declare_prepare_angle"
         }
       ]
     },
     "serve": {
-      "title": "魔王の前で、決めポーズ",
-      "hint": "選んだポーズで魔王と写真を撮ります。",
+      "title": "魔王の前で 決めポーズ",
+      "hint": "選んだポーズで魔王と写真を撮ります",
       "success": "trpg_purikura_hero_serve_success",
       "mixed": "trpg_purikura_hero_serve_mixed",
       "trouble": "trpg_purikura_hero_serve_trouble",
@@ -185,8 +185,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "talk",
-          "label": "魔王に、一緒に写ろうと声をかける",
-          "detail": "{pc}がカメラの前に立ち、選んだポーズで魔王を誘う",
+          "label": "魔王に 一緒に写ろうと声をかける",
+          "detail": "{pc}がカメラの前に立ち 選んだポーズで魔王を誘う",
           "declare": "trpg_purikura_hero_declare_serve_call"
         },
         {
@@ -194,8 +194,8 @@
           "actor": "ageha",
           "sheet": "ageha",
           "stat": "talk",
-          "label": "勇者の名乗りで、撮影を盛り上げる",
-          "detail": "{pc:ageha}が武器を掲げ、撮影の間いっぱいに名乗りを上げる",
+          "label": "勇者の名乗りで 撮影を盛り上げる",
+          "detail": "{pc:ageha}が武器を掲げ 撮影の間いっぱいに名乗りを上げる",
           "declare": "trpg_purikura_hero_declare_serve_hero"
         },
         {
@@ -203,15 +203,15 @@
           "actor": "kuraudo",
           "sheet": "kuraudo",
           "stat": "nerve",
-          "label": "魔王の隣で、全力の決めポーズ",
-          "detail": "{pc:kuraudo}が思い切って魔王の隣に立ち、選んだポーズを取る",
+          "label": "魔王の隣で 全力の決めポーズ",
+          "detail": "{pc:kuraudo}が思い切って魔王の隣に立ち 選んだポーズを取る",
           "declare": "trpg_purikura_hero_declare_serve_rose"
         }
       ]
     },
     "twist": {
       "title": "無表情ゴーレムを切り抜ける",
-      "hint": "選んだ作戦で、城門に立つゴーレムを切り抜けます。",
+      "hint": "選んだ作戦で 城門に立つゴーレムを切り抜けます",
       "success": "trpg_purikura_hero_twist_success",
       "mixed": "trpg_purikura_hero_twist_mixed",
       "trouble": "trpg_purikura_hero_twist_trouble",
@@ -221,8 +221,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "nerve",
-          "label": "門の前で、ゴーレムと向き合う",
-          "detail": "{pc}が両手を広げ、大きな門番の前へ一歩出る",
+          "label": "門の前で ゴーレムと向き合う",
+          "detail": "{pc}が両手を広げ 大きな門番の前へ一歩出る",
           "declare": "trpg_purikura_hero_declare_twist_face"
         },
         {
@@ -230,8 +230,8 @@
           "actor": "ageha",
           "sheet": "ageha",
           "stat": "talk",
-          "label": "名乗りを上げて、門番を盛り上げる",
-          "detail": "{pc:ageha}が勇者の名乗りを上げ、ゴーレムにも笑顔を向ける",
+          "label": "名乗りを上げて 門番を盛り上げる",
+          "detail": "{pc:ageha}が勇者の名乗りを上げ ゴーレムにも笑顔を向ける",
           "declare": "trpg_purikura_hero_declare_twist_cheer"
         },
         {
@@ -239,8 +239,8 @@
           "actor": "kuraudo",
           "sheet": "kuraudo",
           "stat": "hand",
-          "label": "黒い羽を舞わせて、目をくらます",
-          "detail": "{pc:kuraudo}が外套を翻し、黒い羽を門の前に舞わせる",
+          "label": "黒い羽を舞わせて 目をくらます",
+          "detail": "{pc:kuraudo}が外套を翻し 黒い羽を門の前に舞わせる",
           "declare": "trpg_purikura_hero_declare_twist_petal"
         }
       ]
@@ -294,7 +294,7 @@
     {
       "id": "pose",
       "title": "最強のポーズ",
-      "teaser": "あと三秒。最強の勇者って、どんなポーズ？",
+      "teaser": "あと三秒 最強の勇者って どんなポーズ？",
       "intro": "trpg_purikura_hero_pose_intro",
       "options": [
         {
@@ -312,7 +312,7 @@
     {
       "id": "runner",
       "title": "走る落書き",
-      "teaser": "ページをめくるたび、落書きが走り出す。",
+      "teaser": "ページをめくるたび 落書きが走り出す",
       "intro": "trpg_purikura_hero_runner_intro",
       "options": [
         {
@@ -336,19 +336,19 @@
     {
       "id": "friend",
       "label": "一緒に写る友達が欲しい",
-      "description": "「隣、空いてるよ」って、誰かに誘ってほしいのかも。",
+      "description": "「隣 空いてるよ」って 誰かに誘ってほしいのかも",
       "discussion": "trpg_purikura_hero_discuss_friend"
     },
     {
       "id": "pose",
       "label": "写真写りが気になる",
-      "description": "集めた盛りを、自分の顔に使うつもりかも。",
+      "description": "集めた盛りを 自分の顔に使うつもりかも",
       "discussion": "trpg_purikura_hero_discuss_pose"
     },
     {
       "id": "album",
       "label": "なくしたプリ帳を探してる",
-      "description": "もう一度見たい一枚が、その中にあるのかも。",
+      "description": "もう一度見たい一枚が その中にあるのかも",
       "discussion": "trpg_purikura_hero_discuss_album"
     }
   ],
@@ -359,19 +359,19 @@
       {
         "id": "stamp",
         "label": "スタンプ",
-        "description": "キラキラの型を、ぽんと押して飾る。",
+        "description": "キラキラの型を ぽんと押して飾る",
         "response": "trpg_purikura_hero_choice_deco_stamp"
       },
       {
         "id": "pen",
         "label": "ペン",
-        "description": "写真に、文字や絵を手書きで描きこむ。",
+        "description": "写真に 文字や絵を手書きで描きこむ",
         "response": "trpg_purikura_hero_choice_deco_pen"
       },
       {
         "id": "sticker",
         "label": "シール",
-        "description": "プリ帳に貼れる、交換用のシール。",
+        "description": "プリ帳に貼れる 交換用のシール",
         "response": "trpg_purikura_hero_choice_deco_sticker"
       }
     ],
@@ -379,19 +379,19 @@
       {
         "id": "ring",
         "label": "リングライト",
-        "description": "顔を明るく、きれいに照らす輪の灯り。",
+        "description": "顔を明るく きれいに照らす輪の灯り",
         "response": "trpg_purikura_hero_choice_light_ring"
       },
       {
         "id": "moon",
         "label": "月明かり",
-        "description": "窓を開けて、やわらかな月の光を入れる。",
+        "description": "窓を開けて やわらかな月の光を入れる",
         "response": "trpg_purikura_hero_choice_light_moon"
       },
       {
         "id": "fireworks",
         "label": "花火",
-        "description": "城の空に、ぱっと大輪の花火を上げる。",
+        "description": "城の空に ぱっと大輪の花火を上げる",
         "response": "trpg_purikura_hero_choice_light_fireworks"
       }
     ],
@@ -399,19 +399,19 @@
       {
         "id": "heart",
         "label": "ハートを作る",
-        "description": "二人で半分ずつ、手でハートを作る。",
+        "description": "二人で半分ずつ 手でハートを作る",
         "response": "trpg_purikura_hero_choice_pose_heart"
       },
       {
         "id": "peace",
         "label": "ピース",
-        "description": "誰でもできる、基本のピースサイン。",
+        "description": "誰でもできる 基本のピースサイン",
         "response": "trpg_purikura_hero_choice_pose_peace"
       },
       {
         "id": "shark",
         "label": "サメのポーズ",
-        "description": "両手を頭の上に立てて、ヒレを作る。",
+        "description": "両手を頭の上に立てて ヒレを作る",
         "response": "trpg_purikura_hero_choice_pose_shark"
       }
     ],
@@ -419,19 +419,19 @@
       {
         "id": "laugh",
         "label": "笑わせる",
-        "description": "変顔とギャグで、無表情を崩す。",
+        "description": "変顔とギャグで 無表情を崩す",
         "response": "trpg_purikura_hero_choice_tactic_laugh"
       },
       {
         "id": "photo",
         "label": "一緒に写真を撮る",
-        "description": "門番と並んで、記念の一枚を撮ろうと誘う。",
+        "description": "門番と並んで 記念の一枚を撮ろうと誘う",
         "response": "trpg_purikura_hero_choice_tactic_photo"
       },
       {
         "id": "sneak",
         "label": "こっそり隠れて進む",
-        "description": "堀のサメの背に隠れて、城門の脇へ回る。",
+        "description": "堀のサメの背に隠れて 城門の脇へ回る",
         "response": "trpg_purikura_hero_choice_tactic_sneak"
       }
     ]
@@ -440,7 +440,7 @@
     {
       "id": "friend",
       "ending": "one-shot",
-      "arrival": "あの魔王は毎日来るんじゃ。撮った相手には声もかけずに、しょんぼり帰っていく",
+      "arrival": "あの魔王は毎日来るんじゃ 撮った相手には声もかけずに しょんぼり帰っていく",
       "likes": {
         "deco": [
           "sticker"
@@ -455,54 +455,54 @@
       "evidence": {
         "plaza": {
           "title": "一人分の隙間",
-          "text": "魔王の撮った写真は、どれも写る人の隣が一人分だけ空いている。",
+          "text": "魔王の撮った写真は どれも写る人の隣が一人分だけ空いている",
           "lines": "trpg_purikura_hero_friend_plaza"
         },
         "showcase": {
           "title": "花火の夜の角",
-          "text": "撮影祭りの花火の夜の集合写真。屋根の上に、魔王の角の先だけが写りこんでいる。",
+          "text": "撮影祭りの花火の夜の集合写真 屋根の上に 魔王の角の先だけが写りこんでいる",
           "lines": "trpg_purikura_hero_friend_showcase"
         },
         "sign": {
           "title": "書き直した貼り紙",
-          "text": "城門に『撮影会、参加者募集』の貼り紙。『一名さまから大歓迎』だけ何度も書き直してある。",
+          "text": "城門に『撮影会 参加者募集』の貼り紙 『一名さまから大歓迎』だけ何度も書き直してある",
           "lines": "trpg_purikura_hero_friend_sign"
         },
         "mirror": {
           "title": "鏡の練習",
-          "text": "鏡に指でなぞった字。『一緒に撮ろう』を何度も練習した跡がある。",
+          "text": "鏡に指でなぞった字 『一緒に撮ろう』を何度も練習した跡がある",
           "lines": "trpg_purikura_hero_friend_mirror"
         },
         "purikura": {
           "title": "半分のハート",
-          "text": "魔王が一人で写ったプリ。手で作ったハートが、半分だけ。",
+          "text": "魔王が一人で写ったプリ 手で作ったハートが 半分だけ",
           "lines": "trpg_purikura_hero_friend_purikura"
         },
         "throne": {
           "title": "交換ゼロのシール帳",
-          "text": "玉座の横に空っぽのシール帳。表紙に『プリ交換：0枚』とある。",
+          "text": "玉座の横に空っぽのシール帳 表紙に『プリ交換：0枚』とある",
           "lines": "trpg_purikura_hero_friend_throne"
         }
       },
       "answers": {
         "when": {
           "title": "撮影祭りの夜",
-          "text": "盛りが消え始めたのは、ひと月前の撮影祭りの夜。魔王は屋根から一人で見ていた。",
+          "text": "盛りが消え始めたのは ひと月前の撮影祭りの夜 魔王は屋根から一人で見ていた",
           "lines": "trpg_purikura_hero_ask_friend_when"
         },
         "prisma": {
           "title": "『また来る』の魔王",
-          "text": "魔王は撮り終えると、必ず『また来る』と言って帰る。",
+          "text": "魔王は撮り終えると 必ず『また来る』と言って帰る",
           "lines": "trpg_purikura_hero_ask_friend_prisma"
         },
         "camera": {
           "title": "隣を空けるカメラ",
-          "text": "魔法のカメラが盛りを吸う。魔王は撮ったあと、自分の隣を空けて誰かを待つ。",
+          "text": "魔法のカメラが盛りを吸う 魔王は撮ったあと 自分の隣を空けて誰かを待つ",
           "lines": "trpg_purikura_hero_ask_friend_camera"
         },
         "shop": {
           "title": "二人用のプリ",
-          "text": "魔王は二人用の見本を眺めていた。空いていると声をかけられ、黙って帰った。",
+          "text": "魔王は二人用の見本を眺めていた 空いていると声をかけられ 黙って帰った",
           "lines": "trpg_purikura_hero_ask_friend_shop"
         }
       }
@@ -510,7 +510,7 @@
     {
       "id": "pose",
       "ending": "own-sparkle",
-      "arrival": "魔王は人を撮りたがるくせに、他人にカメラを向けられると、さっと顔を隠すのじゃ",
+      "arrival": "魔王は人を撮りたがるくせに 他人にカメラを向けられると さっと顔を隠すのじゃ",
       "likes": {
         "deco": [
           "pen"
@@ -525,54 +525,54 @@
       "evidence": {
         "plaza": {
           "title": "写らない魔王",
-          "text": "掲示板に並ぶ写真はどれも見事な構図。撮った魔王自身の姿はない。",
+          "text": "掲示板に並ぶ写真はどれも見事な構図 撮った魔王自身の姿はない",
           "lines": "trpg_purikura_hero_pose_plaza"
         },
         "showcase": {
           "title": "影だけの証明写真",
-          "text": "『撮り直し』の札がついた魔王の証明写真。角の影で顔の上半分が真っ暗だ。",
+          "text": "『撮り直し』の札がついた魔王の証明写真 角の影で顔の上半分が真っ暗だ",
           "lines": "trpg_purikura_hero_pose_showcase"
         },
         "sign": {
           "title": "盛りすぎた似顔絵",
-          "text": "城門の看板の魔王の似顔絵は、盛りに盛って描き直され、原形がない。",
+          "text": "城門の看板の魔王の似顔絵は 盛りに盛って描き直され 原形がない",
           "lines": "trpg_purikura_hero_pose_sign"
         },
         "mirror": {
           "title": "ポーズの練習帳",
-          "text": "鏡の前にポーズの練習帳。『ピース、指の角度が分からん』『笑顔、失敗』。",
+          "text": "鏡の前にポーズの練習帳 『ピース 指の角度が分からん』『笑顔 失敗』",
           "lines": "trpg_purikura_hero_pose_mirror"
         },
         "purikura": {
           "title": "真っ白な落書き欄",
-          "text": "魔王のプリ。どのコマも手で顔を隠し、落書きの欄は真っ白。",
+          "text": "魔王のプリ どのコマも手で顔を隠し 落書きの欄は真っ白",
           "lines": "trpg_purikura_hero_pose_purikura"
         },
         "throne": {
           "title": "盛りの小瓶",
-          "text": "玉座の横に、盗んだ盛りの小瓶。『目の輝き』『笑顔』と書いてある。",
+          "text": "玉座の横に 盗んだ盛りの小瓶 『目の輝き』『笑顔』と書いてある",
           "lines": "trpg_purikura_hero_pose_throne"
         }
       },
       "answers": {
         "when": {
           "title": "悲鳴の日",
-          "text": "ひと月前、魔王が城で新しいカメラを自分に向けた直後、城から悲鳴が聞こえた。",
+          "text": "ひと月前 魔王が城で新しいカメラを自分に向けた直後 城から悲鳴が聞こえた",
           "lines": "trpg_purikura_hero_ask_pose_when"
         },
         "prisma": {
           "title": "背中しか写らない",
-          "text": "立派な角の魔王。祭りの写真に写りこんでも、必ず背を向ける。",
+          "text": "立派な角の魔王 祭りの写真に写りこんでも 必ず背を向ける",
           "lines": "trpg_purikura_hero_ask_pose_prisma"
         },
         "camera": {
           "title": "小瓶に詰めた盛り",
-          "text": "カメラで吸った盛りは小瓶に詰め、撮影の前に自分の顔に塗っているらしい。",
+          "text": "カメラで吸った盛りは小瓶に詰め 撮影の前に自分の顔に塗っているらしい",
           "lines": "trpg_purikura_hero_ask_pose_camera"
         },
         "shop": {
           "title": "飛び出した客",
-          "text": "魔王は昔、証明写真を撮りに来て、出来上がりを見るなり店を飛び出した。",
+          "text": "魔王は昔 証明写真を撮りに来て 出来上がりを見るなり店を飛び出した",
           "lines": "trpg_purikura_hero_ask_pose_shop"
         }
       }
@@ -580,7 +580,7 @@
     {
       "id": "album",
       "ending": "album-home",
-      "arrival": "魔王は撮った写真を見比べては、『違う』とつぶやいて帰っていくのじゃ",
+      "arrival": "魔王は撮った写真を見比べては 『違う』とつぶやいて帰っていくのじゃ",
       "likes": {
         "deco": [
           "stamp"
@@ -595,54 +595,54 @@
       "evidence": {
         "plaza": {
           "title": "『違う』の書きこみ",
-          "text": "魔王が貼り出した写真に、赤いバツと『この顔ではない』の書きこみ。",
+          "text": "魔王が貼り出した写真に 赤いバツと『この顔ではない』の書きこみ",
           "lines": "trpg_purikura_hero_album_plaza"
         },
         "showcase": {
           "title": "日に焼けた札",
-          "text": "棚の隅にサメのスタンプの古いプリ帳。『落とし物』の札は日に焼けている。",
+          "text": "棚の隅にサメのスタンプの古いプリ帳 『落とし物』の札は日に焼けている",
           "lines": "trpg_purikura_hero_album_showcase"
         },
         "sign": {
           "title": "探し物の貼り紙",
-          "text": "城門に、古いプリ帳を探す貼り紙。見つけた人に、城にある盛りを全部やるという。",
+          "text": "城門に 古いプリ帳を探す貼り紙 見つけた人に 城にある盛りを全部やるという",
           "lines": "trpg_purikura_hero_album_sign"
         },
         "mirror": {
           "title": "白紙の二冊目",
-          "text": "鏡の前に真新しいプリ帳『なかよし帳・二冊目』。白紙で、最後のページにだけ『月の夜に、またみんなで』。",
+          "text": "鏡の前に真新しいプリ帳『なかよし帳・二冊目』 白紙の最後のページにだけ『月の夜にまたみんなで』",
           "lines": "trpg_purikura_hero_album_mirror"
         },
         "purikura": {
           "title": "サメのポーズのプリ",
-          "text": "古いプリの切れ端。小さな角の子と仲間が、サメのポーズで笑っている。",
+          "text": "古いプリの切れ端 小さな角の子と仲間が サメのポーズで笑っている",
           "lines": "trpg_purikura_hero_album_purikura"
         },
         "throne": {
           "title": "肘かけのスタンプ",
-          "text": "玉座の肘かけに、かすれたサメのスタンプと『みんなで、また撮る』の文字。",
+          "text": "玉座の肘かけに かすれたサメのスタンプと『みんなで また撮る』の文字",
           "lines": "trpg_purikura_hero_album_throne"
         }
       },
       "answers": {
         "when": {
           "title": "大掃除の日",
-          "text": "ひと月前の城の大掃除の日から。魔王は何かを探して、城じゅうをひっくり返した。",
+          "text": "ひと月前の城の大掃除の日から 魔王は何かを探して 城じゅうをひっくり返した",
           "lines": "trpg_purikura_hero_ask_album_when"
         },
         "prisma": {
           "title": "『この顔ではない』",
-          "text": "魔王は撮った写真を並べ、『この顔ではない』とつぶやいている。",
+          "text": "魔王は撮った写真を並べ 『この顔ではない』とつぶやいている",
           "lines": "trpg_purikura_hero_ask_album_prisma"
         },
         "camera": {
           "title": "昔と同じ写真",
-          "text": "魔王は盛りを吸うカメラと空のプリ帳を持って、昔と同じ写真を撮るつもりだった。",
+          "text": "魔王は盛りを吸うカメラと空のプリ帳を持って 昔と同じ写真を撮るつもりだった",
           "lines": "trpg_purikura_hero_ask_album_camera"
         },
         "shop": {
           "title": "小さな角の子",
-          "text": "昔、小さな角の子が仲間と毎週プリを撮りに来ていた。よく笑う子だった。",
+          "text": "昔 小さな角の子が仲間と毎週プリを撮りに来ていた よく笑う子だった",
           "lines": "trpg_purikura_hero_ask_album_shop"
         }
       }
@@ -651,22 +651,22 @@
   "endings": {
     "one-shot": {
       "title": "魔王と一枚",
-      "line": "プリズマも隣に入ってハートの形が完成した。シャッターが鳴ると、王国じゅうの顔や服に色が戻った。",
+      "line": "プリズマも隣に入ってハートの形が完成した シャッターが鳴ると 王国じゅうの顔や服に色が戻った",
       "dialogue": "trpg_purikura_hero_ending_one-shot"
     },
     "own-sparkle": {
       "title": "盛れた魔王",
-      "line": "写真に写った自分の顔を気に入った魔王は、窓辺で盛りの小瓶を開けた。",
+      "line": "写真に写った自分の顔を気に入った魔王は 窓辺で盛りの小瓶を開けた",
       "dialogue": "trpg_purikura_hero_ending_own-sparkle"
     },
     "album-home": {
       "title": "戻ってきたプリ帳",
-      "line": "なくしたプリ帳が戻り、魔王は盛りを返した。空いたページには、みんなで撮った今日の一枚。",
+      "line": "なくしたプリ帳が戻り 魔王は盛りを返した 空いたページには みんなで撮った今日の一枚",
       "dialogue": "trpg_purikura_hero_ending_album-home"
     },
     "party": {
       "title": "みんなで撮影会",
-      "line": "めいめいのポーズで撮るたびに盛りが戻り、広場には写真を撮りたい人の列ができた。",
+      "line": "めいめいのポーズで撮るたびに盛りが戻り 広場には写真を撮りたい人の列ができた",
       "dialogue": "trpg_purikura_hero_ending_party"
     }
   },
@@ -682,7 +682,7 @@
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "冒険の前に、誰を演じるか決めましょう"
+          "text": "冒険の前に 誰を演じるか決めましょう"
         }
       ]
     },
@@ -696,13 +696,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "俺は{pc}。{pcTitle}でいく"
+          "text": "俺は{pc} {pcTitle}でいく"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "では、その三人が集まるところから始めましょう"
+          "text": "では その三人が集まるところから始めましょう"
         }
       ]
     },
@@ -717,13 +717,13 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "うちの役はラブリ！ 伝説の勇者の子孫で、自称『盛れない勇者』"
+          "text": "うちの役はラブリ！ 伝説の勇者の子孫で 自称『盛れない勇者』"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "sad",
-          "text": "魔王に撮られてから、何撮っても盛れないの。マジ許せなくない？"
+          "text": "魔王に撮られてから 何撮っても盛れないの マジ許せなくない？"
         },
         {
           "speaker": "sai",
@@ -735,7 +735,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "あげはさん、もう役ができあがってますね"
+          "text": "あげはさん もう役ができあがってますね"
         }
       ]
     },
@@ -750,19 +750,19 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "うちはベアトリス。グミの国のお姫様で、騎士もやってるの"
+          "text": "うちはベアトリス グミの国のお姫様で 騎士もやってるの"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "騎士団は白いグミと赤いグミ。どっちも推しだから、選べないんだよね"
+          "text": "騎士団は白いグミと赤いグミ どっちも推しだから 選べないんだよね"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "騎士団まで設定があるんですか。では、今日は姫騎士の出番ですね"
+          "text": "騎士団まで設定があるんですか では 今日は姫騎士の出番ですね"
         }
       ]
     },
@@ -777,25 +777,25 @@
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……俺の役は、ノクターン。黒衣の吟遊詩人"
+          "text": "……俺の役は ノクターン 黒衣の吟遊詩人"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "黒い羽を一枚、持ってる。歌は……夜にしか歌わない"
+          "text": "黒い羽を一枚 持ってる 歌は……夜にしか歌わない"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "外套の刺繍は、何色にしますか？"
+          "text": "外套の刺繍は 何色にしますか？"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……赤。そこは、こだわった"
+          "text": "……赤 そこは こだわった"
         }
       ]
     },
@@ -810,19 +810,19 @@
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……シオン。人見知りの魔法使い"
+          "text": "……シオン 人見知りの魔法使い"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "魔法は強い。でも、人と目が合うと、詠唱が止まる"
+          "text": "魔法は強い でも 人と目が合うと 詠唱が止まる"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "では、魔法をかけるときは目を合わせないようにしましょうか"
+          "text": "では 魔法をかけるときは目を合わせないようにしましょうか"
         },
         {
           "speaker": "kuraudo",
@@ -842,36 +842,36 @@
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "あげはさんが持ってきてくれた本です。今日は私がGMをやります"
+          "text": "あげはさんが持ってきてくれた本です 今日は私がGMをやります"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "みなさんは、王国の盛りを取り戻すために集まった一行です",
+          "text": "みなさんは 王国の盛りを取り戻すために集まった一行です",
           "castIntro": true,
-          "smallTableText": "空いた役は私が兼ねます。王国の盛りを取り戻す三人の話です"
+          "smallTableText": "空いた役は私が兼ねます 王国の盛りを取り戻す三人の話です"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "魔王の城に行くんですよね。やっぱり、持ち物は剣ですか？"
+          "text": "魔王の城に行くんですよね やっぱり 持ち物は剣ですか？"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "ハジメっち、カメラの前で剣抜いてどーすんの。プリ帳でしょ！"
+          "text": "ハジメっち カメラの前で剣抜いてどーすんの プリ帳でしょ！"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……魔王が出るって聞いた。プリも出るのか",
+          "text": "……魔王が出るって聞いた プリも出るのか",
           "variants": {
             "regularb": {
-              "text": "撮ったプリを貼るんですよね。持っていきましょう",
+              "text": "撮ったプリを貼るんですよね 持っていきましょう",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -881,46 +881,46 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "きらめき王国では、写真を撮ると顔も服もきらきらに写りました"
+          "text": "きらめき王国では 写真を撮ると顔も服もきらきらに写りました"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ところが魔王プリズマに撮られると、写真も本物も色あせてしまいます"
+          "text": "ところが魔王プリズマに撮られると 写真も本物も色あせてしまいます"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc}は勇者募集の貼り紙を見て、王国の広場に来ました"
+          "text": "{pc}は勇者募集の貼り紙を見て 王国の広場に来ました"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc:ageha}は噴水の縁に腰かけて、手鏡をのぞきこんでいます"
+          "text": "{pc:ageha}は噴水の縁に腰かけて 手鏡をのぞきこんでいます"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "『はあ、今日も盛れない』……今の、うちの声まで地味じゃなかった？"
+          "text": "『はあ 今日も盛れない』……今の うちの声まで地味じゃなかった？"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc:kuraudo}も貼り紙を見に来たようです。人だかりの外に立っています"
+          "text": "{pc:kuraudo}も貼り紙を見に来たようです 人だかりの外に立っています"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……人が減ったら、貼り紙を読みに行く",
+          "text": "……人が減ったら 貼り紙を読みに行く",
           "variants": {
             "regularb": {
-              "text": "人が減るまで、ここで待ってます",
+              "text": "人が減るまで ここで待ってます",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -930,19 +930,19 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "撮った相手から盗むなら、俺たちも撮られるのかな"
+          "text": "撮った相手から盗むなら 俺たちも撮られるのかな"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "魔王に会う前に、広場で話を聞いてみましょう"
+          "text": "魔王に会う前に 広場で話を聞いてみましょう"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "そこへ、首からカメラを下げたおじいさんがやってきました"
+          "text": "そこへ 首からカメラを下げたおじいさんがやってきました"
         }
       ]
     },
@@ -956,37 +956,37 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "広場の写真屋さんです。今日は、自慢の白ひげまですっかりくすんでいます"
+          "text": "広場の写真屋さんです 今日は 自慢の白ひげまですっかりくすんでいます"
         },
         {
           "speaker": "sai",
           "role": "写真屋のおじいさん／物語",
           "face": "normal",
-          "text": "いらっしゃい。……と、いつもなら言うところじゃ。今日は店の見本すらこの通り"
+          "text": "いらっしゃい ……と いつもなら言うところじゃ 今日は店の見本すらこの通り"
         },
         {
           "speaker": "hajime",
           "role": "{pc}／物語",
           "face": "surprise",
-          "text": "おじいさん、その見本に『どなたでも一枚』って書いてあるけど"
+          "text": "おじいさん その見本に『どなたでも一枚』って書いてあるけど"
         },
         {
           "speaker": "sai",
           "role": "写真屋のおじいさん／物語",
           "face": "normal",
-          "text": "昔の城門じゃよ。城は誰でも見学できたし、毎日いろんな人が撮りに来たんじゃ"
+          "text": "昔の城門じゃよ 城は誰でも見学できたし 毎日いろんな人が撮りに来たんじゃ"
         },
         {
           "speaker": "sai",
           "role": "写真屋のおじいさん／物語",
           "face": "normal",
-          "text": "今は魔王が外に撮りに出とる間だけ、城へ入れるんじゃ"
+          "text": "今は魔王が外に撮りに出とる間だけ 城へ入れるんじゃ"
         },
         {
           "speaker": "ageha",
           "role": "{pc:ageha}／物語",
           "face": "smile",
-          "text": "ねえおじいちゃん、いつからこんなになっちゃったの？"
+          "text": "ねえおじいちゃん いつからこんなになっちゃったの？"
         }
       ]
     },
@@ -1000,13 +1000,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "おじいさんは見本を置いて、腰を落ち着けました"
+          "text": "おじいさんは見本を置いて 腰を落ち着けました"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "あ、おじいちゃん、座った。今なら聞けそうじゃん"
+          "text": "あ おじいちゃん 座った 今なら聞けそうじゃん"
         }
       ]
     },
@@ -1020,7 +1020,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "頭の上でカシャリ。通りすがりの人の上着が、赤から灰色に変わりました"
+          "text": "頭の上でカシャリ 通りすがりの人の上着が 赤から灰色に変わりました"
         },
         {
           "speaker": "kuraudo",
@@ -1029,7 +1029,7 @@
           "text": "……赤が消えた",
           "variants": {
             "regularb": {
-              "text": "見ました？ 今ので、上着の色が抜けましたよ",
+              "text": "見ました？ 今ので 上着の色が抜けましたよ",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1039,7 +1039,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "あれが魔王のカメラか。近くにいるんだな"
+          "text": "あれが魔王のカメラか 近くにいるんだな"
         }
       ]
     },
@@ -1053,19 +1053,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "頭の上でカシャリ。{pc}たちの服まで、まとめて色が抜けました"
+          "text": "頭の上でカシャリ {pc}たちの服まで まとめて色が抜けました"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "えっ、俺たちまで地味になった！？"
+          "text": "えっ 俺たちまで地味になった！？"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "おじいさんが袖をつつきます。『見本より、薄い色になったのう』"
+          "text": "おじいさんが袖をつつきます 『見本より 薄い色になったのう』"
         }
       ]
     },
@@ -1079,13 +1079,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc}はおじいさんの隣に座って、写真の話を聞きます"
+          "text": "{pc}はおじいさんの隣に座って 写真の話を聞きます"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "話術で判定です。目標は30"
+          "text": "話術で判定です 目標は30"
         }
       ]
     },
@@ -1099,13 +1099,13 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "{pc:ageha}はグミを配るよ。白と赤、好きな方どーぞって"
+          "text": "{pc:ageha}はグミを配るよ 白と赤 好きな方どーぞって"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "話術で判定です。目標は30"
+          "text": "話術で判定です 目標は30"
         }
       ]
     },
@@ -1119,10 +1119,10 @@
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……{pc:kuraudo}は、話を聞きながら空と広場を見る",
+          "text": "……{pc:kuraudo}は 話を聞きながら空と広場を見る",
           "variants": {
             "regularb": {
-              "text": "{pc:kuraudo}は話を聞きつつ、広場に変わった所がないか探します",
+              "text": "{pc:kuraudo}は話を聞きつつ 広場に変わった所がないか探します",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1132,7 +1132,7 @@
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "観察で判定です。目標は30"
+          "text": "観察で判定です 目標は30"
         }
       ]
     },
@@ -1146,13 +1146,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "{pc}が門の前に出ます。ゴーレムと、正面から向き合う！"
+          "text": "{pc}が門の前に出ます ゴーレムと 正面から向き合う！"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "度胸で判定です。目標は30"
+          "text": "度胸で判定です 目標は30"
         }
       ]
     },
@@ -1166,13 +1166,13 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "{pc:ageha}、参上！ 門番くんも、うちが盛ってあげる！"
+          "text": "{pc:ageha} 参上！ 門番くんも うちが盛ってあげる！"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "話術で判定です。目標は30"
+          "text": "話術で判定です 目標は30"
         }
       ]
     },
@@ -1186,10 +1186,10 @@
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "……{pc:kuraudo}が外套を翻す。舞う黒い羽で、門番の目をそらす",
+          "text": "……{pc:kuraudo}が外套を翻す 舞う黒い羽で 門番の目をそらす",
           "variants": {
             "regularb": {
-              "text": "{pc:kuraudo}が黒い羽を散らして、門番の気を引きます",
+              "text": "{pc:kuraudo}が黒い羽を散らして 門番の気を引きます",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1199,7 +1199,7 @@
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "手際で判定です。目標は30"
+          "text": "手際で判定です 目標は30"
         }
       ]
     },
@@ -1213,13 +1213,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc}は見本の写真を見ながら、どこに立つか決めます"
+          "text": "{pc}は見本の写真を見ながら どこに立つか決めます"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "手際で判定です。目標は30"
+          "text": "手際で判定です 目標は30"
         }
       ]
     },
@@ -1233,13 +1233,13 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "{pc:ageha}の神デコ、いくよ。写真が出てきたらすぐデコれるようにね"
+          "text": "{pc:ageha}の神デコ いくよ 写真が出てきたらすぐデコれるようにね"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "手際で判定です。目標は30"
+          "text": "手際で判定です 目標は30"
         }
       ]
     },
@@ -1253,10 +1253,10 @@
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……{pc:kuraudo}は、顔にうまく光が入る角度を探す",
+          "text": "……{pc:kuraudo}は 顔にうまく光が入る角度を探す",
           "variants": {
             "regularb": {
-              "text": "{pc:kuraudo}は鏡で光を返しながら、顔が見える角度を探します",
+              "text": "{pc:kuraudo}は鏡で光を返しながら 顔が見える角度を探します",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1266,7 +1266,7 @@
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "観察で判定です。目標は30"
+          "text": "観察で判定です 目標は30"
         }
       ]
     },
@@ -1280,13 +1280,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "{pc}がカメラの前へ。プリズマ、一緒に写ろう！"
+          "text": "{pc}がカメラの前へ プリズマ 一緒に写ろう！"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "話術で判定です。目標は30"
+          "text": "話術で判定です 目標は30"
         }
       ]
     },
@@ -1300,13 +1300,13 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "{pc:ageha}は武器を掲げる。『勇者の本気、ここで見せるから！』"
+          "text": "{pc:ageha}は武器を掲げる 『勇者の本気 ここで見せるから！』"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "話術で判定です。目標は30"
+          "text": "話術で判定です 目標は30"
         }
       ]
     },
@@ -1320,7 +1320,7 @@
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "……{pc:kuraudo}は魔王の隣に立つ。ポーズは全力で",
+          "text": "……{pc:kuraudo}は魔王の隣に立つ ポーズは全力で",
           "variants": {
             "regularb": {
               "text": "{pc:kuraudo}は思い切って隣でポーズを取ります",
@@ -1333,7 +1333,7 @@
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "度胸で判定です。目標は30"
+          "text": "度胸で判定です 目標は30"
         }
       ]
     },
@@ -1347,13 +1347,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ゴーレムは首を傾げ、証明写真の幕を巻き上げました"
+          "text": "ゴーレムは首を傾げ 証明写真の幕を巻き上げました"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "あ、笑った！ 門番くん、次はその顔で撮ろ！"
+          "text": "あ 笑った！ 門番くん 次はその顔で撮ろ！"
         }
       ]
     },
@@ -1367,16 +1367,16 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "証明写真の幕がずり落ちて堀にドボン。ずぶぬれの三人の前に、門が現れました"
+          "text": "証明写真の幕がずり落ちて堀にドボン ずぶぬれの三人の前に 門が現れました"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "……外套が重い。絞れるかな",
+          "text": "……外套が重い 絞れるかな",
           "variants": {
             "regularb": {
-              "text": "全員びしょぬれですね。中で乾かせるといいんですけど",
+              "text": "全員びしょぬれですね 中で乾かせるといいんですけど",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1400,19 +1400,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ゴーレムは三人を順につまみ上げ、幕の脇の通用口へそっと下ろしました"
+          "text": "ゴーレムは三人を順につまみ上げ 幕の脇の通用口へそっと下ろしました"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "えっ、運んでくれた……？"
+          "text": "えっ 運んでくれた……？"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "ゴーレムは言います。『正面、入場終了。コッチ、撮影ノ人』"
+          "text": "ゴーレムは言います 『正面 入場終了 コッチ 撮影ノ人』"
         }
       ]
     },
@@ -1426,13 +1426,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "灯りと立ち位置がぴたりと決まり、飾りの下書きもできました"
+          "text": "灯りと立ち位置がぴたりと決まり 飾りの下書きもできました"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "お、そこで止まって！ 今のハジメっち、めっちゃ盛れる角度！"
+          "text": "お そこで止まって！ 今のハジメっち めっちゃ盛れる角度！"
         }
       ]
     },
@@ -1446,13 +1446,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "床に置いた目印が風で飛びました。{pc}は靴を片方脱いで、代わりに置きます"
+          "text": "床に置いた目印が風で飛びました {pc}は靴を片方脱いで 代わりに置きます"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "よし、場所は決まった。忘れずに靴を履かないと"
+          "text": "よし 場所は決まった 忘れずに靴を履かないと"
         }
       ]
     },
@@ -1466,13 +1466,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "立ち位置が決まらず窓へ寄りすぎたところに、堀からサメが跳ねました"
+          "text": "立ち位置が決まらず窓へ寄りすぎたところに 堀からサメが跳ねました"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "窓から少し下がれば濡れませんよ。そこで撮りましょう"
+          "text": "窓から少し下がれば濡れませんよ そこで撮りましょう"
         }
       ]
     },
@@ -1486,16 +1486,16 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "タイマーが鳴り出すと、かちこちだった魔王が、つい口元をゆるめました"
+          "text": "タイマーが鳴り出すと かちこちだった魔王が つい口元をゆるめました"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……今の、いい顔だった",
+          "text": "……今の いい顔だった",
           "variants": {
             "regularb": {
-              "text": "今の顔、いいですね。そのままカメラ見てください",
+              "text": "今の顔 いいですね そのままカメラ見てください",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1513,13 +1513,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ピピッ。シャッターまであと一秒で、魔王がくしゃみをしました"
+          "text": "ピピッ シャッターまであと一秒で 魔王がくしゃみをしました"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "カメラ止めます！ はい、もう一回"
+          "text": "カメラ止めます！ はい もう一回"
         }
       ]
     },
@@ -1533,19 +1533,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ピッ、ピッ、ピッ。魔王がカメラを気にして前のめりになり、{pc}にぶつかりました"
+          "text": "ピッ ピッ ピッ 魔王がカメラを気にして前のめりになり {pc}にぶつかりました"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc}が手をついた拍子に、タイマーが止まりました"
+          "text": "{pc}が手をついた拍子に タイマーが止まりました"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "ちょ、今の顔やば！ はい魔王、仕切り直しね"
+          "text": "ちょ 今の顔やば！ はい魔王 仕切り直しね"
         }
       ]
     },
@@ -1559,22 +1559,22 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "道ばたの古いプリ機が動き出しました。『最強のポーズまで、あと三秒！』"
+          "text": "道ばたの古いプリ機が動き出しました 『最強のポーズまで あと三秒！』"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "ハジメっち、うち、左半分やるから！ そっち右ね！"
+          "text": "ハジメっち うち 左半分やるから！ そっち右ね！"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "……ハートか。最強のポーズって、ハートなのか",
+          "text": "……ハートか 最強のポーズって ハートなのか",
           "variants": {
             "regularb": {
-              "text": "ハートですか？ 最強って言うから、剣を構えちゃいました",
+              "text": "ハートですか？ 最強って言うから 剣を構えちゃいました",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1592,13 +1592,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ハートはぴったり。真ん中には、お堀からちょうど跳び上がったサメの笑顔が収まりました"
+          "text": "ハートはぴったり 真ん中には お堀からちょうど跳び上がったサメの笑顔が収まりました"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "待って、うちら二人ともフレームじゃん！ 主役そっち！？"
+          "text": "待って うちら二人ともフレームじゃん！ 主役そっち！？"
         }
       ]
     },
@@ -1612,16 +1612,16 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "腕を組んだ勇者の頭に、片方だけのハート。プリ機が『新種の角』と書き添えました"
+          "text": "腕を組んだ勇者の頭に 片方だけのハート プリ機が『新種の角』と書き添えました"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……悪くないな。生やし方、教えてくれ",
+          "text": "……悪くないな 生やし方 教えてくれ",
           "variants": {
             "regularb": {
-              "text": "そうか、角に見えるんだ。反対側にもつけます？",
+              "text": "そうか 角に見えるんだ 反対側にもつけます？",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1639,16 +1639,16 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "手元のプリ帳の隅に、小さな勇者の落書きが。ページをめくるたび、懸命に走っています"
+          "text": "手元のプリ帳の隅に 小さな勇者の落書きが ページをめくるたび 懸命に走っています"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "……ちょっと待て。さっきから、こいつの口が開きっぱなしだ",
+          "text": "……ちょっと待て さっきから こいつの口が開きっぱなしだ",
           "variants": {
             "regularb": {
-              "text": "この子、ずっと走りっぱなしですよ。息が上がってませんか？",
+              "text": "この子 ずっと走りっぱなしですよ 息が上がってませんか？",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1658,7 +1658,7 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "めっちゃ息切れしてる！ ペン貸すから、なんか描き足したげて！"
+          "text": "めっちゃ息切れしてる！ ペン貸すから なんか描き足したげて！"
         }
       ]
     },
@@ -1672,16 +1672,16 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "勇者が腰を下ろし、隣をぽんぽん。次のページには、小さなあなたも座っていました"
+          "text": "勇者が腰を下ろし 隣をぽんぽん 次のページには 小さなあなたも座っていました"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……そのページ、しおりを挟んどいてくれ",
+          "text": "……そのページ しおりを挟んどいてくれ",
           "variants": {
             "regularb": {
-              "text": "そのページ、しおりを挟んでおきましょうか",
+              "text": "そのページ しおりを挟んでおきましょうか",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1699,13 +1699,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "勇者はゴールテープを切ると、それを頭にきりりと巻きました。二周目は速いです"
+          "text": "勇者はゴールテープを切ると それを頭にきりりと巻きました 二周目は速いです"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "えっ、二周目あんの！？ もう表紙んとこまで戻ってる！"
+          "text": "えっ 二周目あんの！？ もう表紙んとこまで戻ってる！"
         }
       ]
     },
@@ -1723,25 +1723,25 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "プリってさ、誰と撮るかで、ポーズも顔も全然違うじゃん"
+          "text": "プリってさ 誰と撮るかで ポーズも顔も全然違うじゃん"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "落ちてたプリと写真屋の見本、比べてみたら何か分かりそ"
+          "text": "落ちてたプリと写真屋の見本 比べてみたら何か分かりそ"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "顔だけ見るんじゃなくて、誰と写ってるかも見るんですね"
+          "text": "顔だけ見るんじゃなくて 誰と写ってるかも見るんですね"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "そ。あと背景！ どこで撮ったかも、けっこー分かるよ"
+          "text": "そ あと背景！ どこで撮ったかも けっこー分かるよ"
         }
       ]
     },
@@ -1755,13 +1755,13 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "盛れたプリと、ぜったい捨てらんないプリって、けっこー違うんだよね"
+          "text": "盛れたプリと ぜったい捨てらんないプリって けっこー違うんだよね"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "魔王が『これだけは残しとこ』って思うの、どんな一枚だろ？"
+          "text": "魔王が『これだけは残しとこ』って思うの どんな一枚だろ？"
         }
       ]
     },
@@ -1782,7 +1782,7 @@
           "text": "……魔王は留守なんだよな",
           "variants": {
             "regularb": {
-              "text": "魔王が留守なら、今のうちに部屋を見ておきませんか",
+              "text": "魔王が留守なら 今のうちに部屋を見ておきませんか",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1792,10 +1792,10 @@
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "鏡の間か、玉座。撮影の話なら、鏡のほうが気になる",
+          "text": "鏡の間か 玉座 撮影の話なら 鏡のほうが気になる",
           "variants": {
             "regularb": {
-              "text": "鏡の間か玉座です。写真のことなら、まず鏡の間を見たいです",
+              "text": "鏡の間か玉座です 写真のことなら まず鏡の間を見たいです",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1805,7 +1805,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "誰もいない時にどんなことしてるか、見てみるんですね"
+          "text": "誰もいない時にどんなことしてるか 見てみるんですね"
         },
         {
           "speaker": "sai",
@@ -1825,10 +1825,10 @@
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……魔王があのカメラをキミに渡したら、どう撮ってやる？",
+          "text": "……魔王があのカメラをキミに渡したら どう撮ってやる？",
           "variants": {
             "regularb": {
-              "text": "魔王からあのカメラを渡されたら、どんな写真を撮ってあげます？",
+              "text": "魔王からあのカメラを渡されたら どんな写真を撮ってあげます？",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1846,16 +1846,16 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "sad",
-          "text": "誘えなくて、とりあえず撮ってたのかな。……誘い方、教えたいかも"
+          "text": "誘えなくて とりあえず撮ってたのかな ……誘い方 教えたいかも"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……魔王のほうからは、声をかけにくそうだ",
+          "text": "……魔王のほうからは 声をかけにくそうだ",
           "variants": {
             "regularb": {
-              "text": "じゃあ、こちらから隣に並ぼうって言ってみますか",
+              "text": "じゃあ こちらから隣に並ぼうって言ってみますか",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1865,7 +1865,7 @@
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "では、一緒に写りたいのか、ご本人に聞いてみましょう"
+          "text": "では 一緒に写りたいのか ご本人に聞いてみましょう"
         }
       ]
     },
@@ -1879,16 +1879,16 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "盛りを集めてるのって、自分の顔に使いたいからかもね"
+          "text": "盛りを集めてるのって 自分の顔に使いたいからかもね"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……光の当て方だけで、案外変わるけどな",
+          "text": "……光の当て方だけで 案外変わるけどな",
           "variants": {
             "regularb": {
-              "text": "自分の顔が暗く写るなら、光の当たり方を変えてみたいですね",
+              "text": "自分の顔が暗く写るなら 光の当たり方を変えてみたいですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1898,7 +1898,7 @@
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "では、カメラの前に出やすいように、撮り方を考えてみましょう"
+          "text": "では カメラの前に出やすいように 撮り方を考えてみましょう"
         }
       ]
     },
@@ -1912,16 +1912,16 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "sad",
-          "text": "プリ帳なくすの、マジで泣く。うちなら、最後に撮ったプリから辿るかも"
+          "text": "プリ帳なくすの マジで泣く うちなら 最後に撮ったプリから辿るかも"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……どんな写真を探してるか、本人に聞けるといいな",
+          "text": "……どんな写真を探してるか 本人に聞けるといいな",
           "variants": {
             "regularb": {
-              "text": "探してる写真を本人に聞けたら、落とし物と照らし合わせられますね",
+              "text": "探してる写真を本人に聞けたら 落とし物と照らし合わせられますね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1931,7 +1931,7 @@
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "では、探し物のことも聞くつもりで、魔王に会いに行きましょう"
+          "text": "では 探し物のことも聞くつもりで 魔王に会いに行きましょう"
         }
       ]
     },
@@ -1945,37 +1945,37 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "日が傾いてきました。黒い翼の魔王が、撮影城の屋根に降り立ちます"
+          "text": "日が傾いてきました 黒い翼の魔王が 撮影城の屋根に降り立ちます"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "城門の脇で、昼寝していたゴーレムが起き上がりました"
+          "text": "城門の脇で 昼寝していたゴーレムが起き上がりました"
         },
         {
           "speaker": "sai",
           "role": "無表情ゴーレム／物語",
           "face": "normal",
-          "text": "……ゴ、見学終了。撮影ノ時間、誰モ通サナイ"
+          "text": "……ゴ 見学終了 撮影ノ時間 誰モ通サナイ"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "頭上からガラガラと幕が下ります。門番の証明写真が、門いっぱいに広がりました"
+          "text": "頭上からガラガラと幕が下ります 門番の証明写真が 門いっぱいに広がりました"
         },
         {
           "speaker": "ageha",
           "role": "{pc:ageha}／物語",
           "face": "serious",
-          "text": "でかっ！ 門番くん、盛るならサイズより角度だって！"
+          "text": "でかっ！ 門番くん 盛るならサイズより角度だって！"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "門の先が撮影の間です。どうやって通りましょう？"
+          "text": "門の先が撮影の間です どうやって通りましょう？"
         }
       ]
     },
@@ -1989,28 +1989,28 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "城の中へ。撮影の間では、カメラを抱えた魔王が奥で背を向けています"
+          "text": "城の中へ 撮影の間では カメラを抱えた魔王が奥で背を向けています"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "魔王を誘う前に、写真を飾る道具と顔を照らす光を決めましょう"
+          "text": "魔王を誘う前に 写真を飾る道具と顔を照らす光を決めましょう"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "うちのかばん、武器よりデコ道具のほうが多いし。出番きたね"
+          "text": "うちのかばん 武器よりデコ道具のほうが多いし出番きたね"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……照明で、顔が変わる。角の影も出るぞ",
+          "text": "……照明で 顔が変わる 角の影も出るぞ",
           "variants": {
             "regularb": {
-              "text": "角の影で顔が隠れないように、先に光を見ておきましょう",
+              "text": "角の影で顔が隠れないように 先に光を見ておきましょう",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2028,34 +2028,34 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "足音に気づいた魔王が、カメラを手に振り返りました"
+          "text": "足音に気づいた魔王が カメラを手に振り返りました"
         },
         {
           "speaker": "sai",
           "role": "魔王プリズマ／物語",
           "face": "normal",
-          "text": "フハハ！ よくぞ来た勇者ども。我こそは撮影城の魔王、プリズマ！"
+          "text": "フハハ！ よくぞ来た勇者ども 我こそは撮影城の魔王 プリズマ！"
         },
         {
           "speaker": "sai",
           "role": "魔王プリズマ／物語",
           "face": "normal",
-          "text": "貴様らの盛りも、このカメラでいただこう……！"
+          "text": "貴様らの盛りも このカメラでいただこう……！"
         },
         {
           "speaker": "ageha",
           "role": "{pc:ageha}／物語",
           "face": "serious",
-          "text": "ちょい待ち！ {pc:ageha}から撮影のお願い。そっちも入ってくんない？"
+          "text": "ちょい待ち！ {pc:ageha}から撮影のお願い そっちも入ってくんない？"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "……カメラは台に置こう。全員入れる",
+          "text": "……カメラは台に置こう 全員入れる",
           "variants": {
             "regularb": {
-              "text": "カメラ、あの台に置けそうですよ。タイマーで撮りましょう",
+              "text": "カメラ あの台に置けそうですよ タイマーで撮りましょう",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2065,13 +2065,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "魔王は首をかしげつつ、カメラを台に載せてタイマーのボタンを指さしました"
+          "text": "魔王は首をかしげつつ カメラを台に載せてタイマーのボタンを指さしました"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "どんなポーズにしよう。やってみせれば、魔王も真似してくれるかな"
+          "text": "どんなポーズにしよう やってみせれば 魔王も真似してくれるかな"
         }
       ]
     },
@@ -2085,13 +2085,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc}たちは、デコ箱からキラキラのスタンプを取り出しました"
+          "text": "{pc}たちは デコ箱からキラキラのスタンプを取り出しました"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "スタンプは、ぽんって押すだけで一気に映えるやつ"
+          "text": "スタンプは ぽんって押すだけで一気に映えるやつ"
         }
       ]
     },
@@ -2105,13 +2105,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc}たちは、デコ箱から色とりどりのペンを取り出しました"
+          "text": "{pc}たちは デコ箱から色とりどりのペンを取り出しました"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "これなら空いてるとこに、日付も名前も書けるじゃん"
+          "text": "これなら空いてるとこに 日付も名前も書けるじゃん"
         }
       ]
     },
@@ -2125,13 +2125,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc}たちは、デコ箱から交換用のシールを取り出しました"
+          "text": "{pc}たちは デコ箱から交換用のシールを取り出しました"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "シールは交換してこそ。プリ帳に貼ったら、一生ものだよ"
+          "text": "シールは交換してこそ プリ帳に貼ったら 一生ものだよ"
         }
       ]
     },
@@ -2145,16 +2145,16 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "撮影の間に、まあるいリングライトがともりました"
+          "text": "撮影の間に まあるいリングライトがともりました"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……これなら、目に丸い光が入る",
+          "text": "……これなら 目に丸い光が入る",
           "variants": {
             "regularb": {
-              "text": "カメラのすぐそばに置けば、顔全体が明るくなりますね",
+              "text": "カメラのすぐそばに置けば 顔全体が明るくなりますね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2172,16 +2172,16 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "窓を開けると、やわらかな月明かりが差しこみました"
+          "text": "窓を開けると やわらかな月明かりが差しこみました"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……月明かりなら、影も画になる",
+          "text": "……月明かりなら 影も画になる",
           "variants": {
             "regularb": {
-              "text": "月の光、あの窓のそばなら顔に当たりますね",
+              "text": "月の光 あの窓のそばなら顔に当たりますね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2199,13 +2199,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "城の空に、ぱっと大輪の花火が上がりました"
+          "text": "城の空に ぱっと大輪の花火が上がりました"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……シャッター、次の花火に合わせよう",
+          "text": "……シャッター 次の花火に合わせよう",
           "variants": {
             "regularb": {
               "text": "次の花火が上がるときに撮りたいですね",
@@ -2226,13 +2226,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc}たちは、半分のハートを手で作ってみせました"
+          "text": "{pc}たちは 半分のハートを手で作ってみせました"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "ハートは二人で作るから、かわいいんじゃん"
+          "text": "ハートは二人で作るから かわいいんじゃん"
         }
       ]
     },
@@ -2246,13 +2246,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc}たちは、カメラに向かってピースしてみせました"
+          "text": "{pc}たちは カメラに向かってピースしてみせました"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "魔王もこっち見てる。指はこう、二本です"
+          "text": "魔王もこっち見てる 指はこう 二本です"
         }
       ]
     },
@@ -2266,19 +2266,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc}たちは、頭の上で両手を合わせてヒレを作ってみせました"
+          "text": "{pc}たちは 頭の上で両手を合わせてヒレを作ってみせました"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "サメのポーズですね。魔王が堀の方をちらっと見ました"
+          "text": "サメのポーズですね 魔王が堀の方をちらっと見ました"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "そうそう、堀で泳いでるやつ。あれの真似"
+          "text": "そうそう 堀で泳いでるやつ あれの真似"
         }
       ]
     },
@@ -2292,13 +2292,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc}たちは、門番の証明写真の前に並んで変顔をしました"
+          "text": "{pc}たちは 門番の証明写真の前に並んで変顔をしました"
         },
         {
           "speaker": "sai",
           "role": "無表情ゴーレム／物語",
           "face": "normal",
-          "text": "……ゴ、……ゴフッ"
+          "text": "……ゴ ……ゴフッ"
         }
       ]
     },
@@ -2312,13 +2312,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc}たちはゴーレム本人の横に並び、カメラの前を空けました"
+          "text": "{pc}たちはゴーレム本人の横に並び カメラの前を空けました"
         },
         {
           "speaker": "sai",
           "role": "無表情ゴーレム／物語",
           "face": "normal",
-          "text": "……ゴ。並ンデ撮ルノ、初メテ"
+          "text": "……ゴ 並ンデ撮ルノ 初メテ"
         }
       ]
     },
@@ -2332,7 +2332,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "堀のサメが通り過ぎる間に、{pc}たちは城門の脇まで回りこみました"
+          "text": "堀のサメが通り過ぎる間に {pc}たちは城門の脇まで回りこみました"
         }
       ]
     },
@@ -2346,7 +2346,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "一歩入ってきたプリズマは、誰と目を合わせたらいいか分からず固まりました"
+          "text": "一歩入ってきたプリズマは 誰と目を合わせたらいいか分からず固まりました"
         },
         {
           "speaker": "sai",
@@ -2358,34 +2358,34 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc:ageha}の手に、魔王がそっと手を重ねてハートを作りました"
+          "text": "{pc:ageha}の手に 魔王がそっと手を重ねてハートを作りました"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "シャッターが鳴ると、王国じゅうで、人々の顔や服に色が戻りました"
+          "text": "シャッターが鳴ると 王国じゅうで 人々の顔や服に色が戻りました"
         },
         {
           "speaker": "sai",
           "role": "魔王プリズマ／物語",
           "face": "normal",
-          "text": "いつも誰かが来るかと思って、隣を空けておったのだ"
+          "text": "いつも誰かが来るかと思って 隣を空けておったのだ"
         },
         {
           "speaker": "ageha",
           "role": "{pc:ageha}／物語",
           "face": "smile",
-          "text": "今度は待ってないで誘ってよ。あ、このプリ一枚もらっていい？"
+          "text": "今度は待ってないで誘ってよ あ このプリ一枚もらっていい？"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……俺も一枚、もらっていいか",
+          "text": "……俺も一枚 もらっていいか",
           "variants": {
             "regularb": {
-              "text": "城門にも飾ってほしいですね、この一枚",
+              "text": "城門にも飾ってほしいですね この一枚",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2395,7 +2395,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "撮り終わっても、まだ笑ってたね"
+          "text": "撮り終わっても まだ笑ってたね"
         }
       ]
     },
@@ -2409,7 +2409,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "プリズマが、指を二本立てたまま顔を上げます"
+          "text": "プリズマが 指を二本立てたまま顔を上げます"
         },
         {
           "speaker": "sai",
@@ -2421,34 +2421,34 @@
           "speaker": "ageha",
           "role": "{pc:ageha}／物語",
           "face": "serious",
-          "text": "指はそのまま。あ、ちょいアゴ引いて。カメラ見るよー"
+          "text": "指はそのまま あ ちょいアゴ引いて カメラ見るよー"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "シャッターが鳴ります。指はぎこちないけれど、顔はちゃんと写りました"
+          "text": "シャッターが鳴ります 指はぎこちないけれど 顔はちゃんと写りました"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "プリズマは写真を見ると、盛りを詰めていた小瓶を窓辺で開けました"
+          "text": "プリズマは写真を見ると 盛りを詰めていた小瓶を窓辺で開けました"
         },
         {
           "speaker": "sai",
           "role": "魔王プリズマ／物語",
           "face": "normal",
-          "text": "フハハ！ 目も角も、我のままで写っておる！ この一枚を城門に飾るぞ！"
+          "text": "フハハ！ 目も角も 我のままで写っておる！ この一枚を城門に飾るぞ！"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……右下、角の影がいい",
+          "text": "……右下 角の影がいい",
           "variants": {
             "regularb": {
-              "text": "顔が隠れてないと、角もかっこよく写るんですね",
+              "text": "顔が隠れてないと 角もかっこよく写るんですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2458,7 +2458,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "飾るなら、顔のまわりは何も足さずに残したいな"
+          "text": "飾るなら 顔のまわりは何も足さずに残したいな"
         }
       ]
     },
@@ -2472,52 +2472,52 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "そこへ、写真屋のおじいさんが、古いプリ帳を抱えて駆けこんできました"
+          "text": "そこへ 写真屋のおじいさんが 古いプリ帳を抱えて駆けこんできました"
         },
         {
           "speaker": "sai",
           "role": "写真屋のおじいさん／物語",
           "face": "normal",
-          "text": "魔王さま、城門の貼り紙を見て来たぞ。サメのスタンプの、これじゃろ？"
+          "text": "魔王さま 城門の貼り紙を見て来たぞ サメのスタンプの これじゃろ？"
         },
         {
           "speaker": "sai",
           "role": "魔王プリズマ／物語",
           "face": "normal",
-          "text": "我のなかよし帳！ そのページ、折り目まで昔のままだ"
+          "text": "我のなかよし帳！ そのページ 折り目まで昔のままだ"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "開いたページには、小さな角の子が仲間たちとサメのポーズで写っていました"
+          "text": "開いたページには 小さな角の子が仲間たちとサメのポーズで写っていました"
         },
         {
           "speaker": "sai",
           "role": "魔王プリズマ／物語",
           "face": "normal",
-          "text": "……この写真を作り直したくて、盛りを集めたのだ。もう、皆に返そう"
+          "text": "……この写真を作り直したくて 盛りを集めたのだ もう 皆に返そう"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "もう一度サメのヒレを作って撮り、プリ帳の空いたページに一枚貼りました"
+          "text": "もう一度サメのヒレを作って撮り プリ帳の空いたページに一枚貼りました"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "ね、昔のポーズのまんま。大人になってもサメはサメじゃん"
+          "text": "ね 昔のポーズのまんま 大人になってもサメはサメじゃん"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……まだページが余ってる。また撮れるな",
+          "text": "……まだページが余ってる また撮れるな",
           "variants": {
             "regularb": {
-              "text": "まだ貼れるページがありますね。次は誰を誘いましょうか",
+              "text": "まだ貼れるページがありますね 次は誰を誘いましょうか",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2535,7 +2535,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "三人と魔王は並び直しました。ポーズが違うままシャッターが鳴ります"
+          "text": "三人と魔王は並び直しました ポーズが違うままシャッターが鳴ります"
         },
         {
           "speaker": "sai",
@@ -2547,25 +2547,25 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "一枚撮るたびに、王国の人々の顔や服に少しずつ色が戻っていきました"
+          "text": "一枚撮るたびに 王国の人々の顔や服に少しずつ色が戻っていきました"
         },
         {
           "speaker": "ageha",
           "role": "{pc:ageha}／物語",
           "face": "smile",
-          "text": "いいよ！ 次、変顔ね。門番くんもおいで！"
+          "text": "いいよ！ 次 変顔ね 門番くんもおいで！"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "その夜、広場には写りが戻ったか試しに来た人の列ができました"
+          "text": "その夜 広場には写りが戻ったか試しに来た人の列ができました"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "魔王、変顔には迷いがなかったな。あんなに思い切りやるとは"
+          "text": "魔王 変顔には迷いがなかったな あんなに思い切りやるとは"
         }
       ]
     },
@@ -2579,13 +2579,13 @@
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "では、城で撮った一枚を残して、今日の冒険はおしまいです"
+          "text": "では 城で撮った一枚を残して 今日の冒険はおしまいです"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "剣を抜くつもりだったのに、最後はみんなで写真撮ってたな"
+          "text": "剣を抜くつもりだったのに 最後はみんなで写真撮ってたな"
         }
       ]
     },
@@ -2599,16 +2599,16 @@
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "あれこれありましたけど、一枚ちゃんと撮れましたね"
+          "text": "あれこれありましたけど 一枚ちゃんと撮れましたね"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……撮ってるときより、あとで見たときのほうが笑いそうだ",
+          "text": "……撮ってるときより あとで見たときのほうが笑いそうだ",
           "variants": {
             "regularb": {
-              "text": "あとで見返したら、また笑いそうですね",
+              "text": "あとで見返したら また笑いそうですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2626,34 +2626,34 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "次の日も、そのまた次の日も、ゴーレムは城門で写真を撮られました"
+          "text": "次の日も そのまた次の日も ゴーレムは城門で写真を撮られました"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "看板に残ったのは、堀から顔を出したサメと一緒の一枚です"
+          "text": "看板に残ったのは 堀から顔を出したサメと一緒の一枚です"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "えっ、二人ともいい角度じゃん。昨日の証明写真、もう使わないでしょ"
+          "text": "えっ 二人ともいい角度じゃん 昨日の証明写真 もう使わないでしょ"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "サメが出てくるまで、門番もじっと待ってたのかな"
+          "text": "サメが出てくるまで 門番もじっと待ってたのかな"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……俺も、もう一枚くらいなら撮ってもいい",
+          "text": "……俺も もう一枚くらいなら撮ってもいい",
           "variants": {
             "regularb": {
-              "text": "並べる相手がいると、門番も撮りやすかったんでしょうね",
+              "text": "並べる相手がいると 門番も撮りやすかったんでしょうね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2663,19 +2663,19 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "てかTRPGやば。途中から、うちホントに勇者のつもりだった"
+          "text": "てかTRPGやば 途中から うちホントに勇者のつもりだった"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "次もこの役で遊びたい。GMさん、またやろ！"
+          "text": "次もこの役で遊びたい GMさん またやろ！"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "ええ。今日の役は、シートごと取っておきましょう"
+          "text": "ええ 今日の役は シートごと取っておきましょう"
         }
       ]
     },
@@ -2689,25 +2689,25 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "広場の噴水は、陽を浴びて輝いています。でも、行きかう人の服は灰色です"
+          "text": "広場の噴水は 陽を浴びて輝いています でも 行きかう人の服は灰色です"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "掲示板に、プリズマが撮った写真が並んでいます"
+          "text": "掲示板に プリズマが撮った写真が並んでいます"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "どの写真も、写っている人の隣が、一人分ずつ空いています"
+          "text": "どの写真も 写っている人の隣が 一人分ずつ空いています"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "どの写真も同じ隙間。そこに誰か入ってほしかったのかな"
+          "text": "どの写真も同じ隙間 そこに誰か入ってほしかったのかな"
         }
       ]
     },
@@ -2721,25 +2721,25 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "写真屋のショーケースには、色あせる前に撮った写真が残っています"
+          "text": "写真屋のショーケースには 色あせる前に撮った写真が残っています"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "花火の下で、祭りに来た人たちが肩を組んでいます"
+          "text": "花火の下で 祭りに来た人たちが肩を組んでいます"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "後ろの屋根から、角の先だけがのぞいています"
+          "text": "後ろの屋根から 角の先だけがのぞいています"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "屋根から見てたの、あの角なら魔王っぽいな"
+          "text": "屋根から見てたの あの角なら魔王っぽいな"
         }
       ]
     },
@@ -2753,25 +2753,25 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "撮影城の城門です。堀ではサメが泳ぎ、門番の石像は昼寝中です"
+          "text": "撮影城の城門です 堀ではサメが泳ぎ 門番の石像は昼寝中です"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "門の看板に、手書きの貼り紙。『撮影会、参加者募集』"
+          "text": "門の看板に 手書きの貼り紙 『撮影会 参加者募集』"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "『一名さまから大歓迎』の行だけ、何度も書き直してあります"
+          "text": "『一名さまから大歓迎』の行だけ 何度も書き直してあります"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "『一名さま』だけ何度も。人数が気になったのかな"
+          "text": "『一名さま』だけ何度も 人数が気になったのかな"
         }
       ]
     },
@@ -2785,28 +2785,28 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "鏡の間です。壁一面の鏡に、{pc}たちがずらりと並んで映っています"
+          "text": "鏡の間です 壁一面の鏡に {pc}たちがずらりと並んで映っています"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "鏡の曇ったところに、指でなぞった字が残っています"
+          "text": "鏡の曇ったところに 指でなぞった字が残っています"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "『一緒に撮ろう』『…一緒に……』。何度も練習した跡です"
+          "text": "『一緒に撮ろう』『…一緒に……』 何度も練習した跡です"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……鏡に向かって、誘う練習か",
+          "text": "……鏡に向かって 誘う練習か",
           "variants": {
             "regularb": {
-              "text": "ここで何度も、誘い方を練習してたんですね",
+              "text": "ここで何度も 誘い方を練習してたんですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2824,25 +2824,25 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "広場の石畳に、踏まれて端の折れたプリが一枚落ちています"
+          "text": "広場の石畳に 踏まれて端の折れたプリが一枚落ちています"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "写っているのは魔王だけ。指で、小さなハートを作ろうとしています"
+          "text": "写っているのは魔王だけ 指で 小さなハートを作ろうとしています"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "作ったのは半分だけです。フレームの反対側には誰もいません"
+          "text": "作ったのは半分だけです フレームの反対側には誰もいません"
         },
         {
           "speaker": "ageha",
           "role": "{pc:ageha}／物語",
           "face": "serious",
-          "text": "この半分、うちならすぐ作るけどな。隣、まるっと空いてるし"
+          "text": "この半分 うちならすぐ作るけどな 隣 まるっと空いてるし"
         }
       ]
     },
@@ -2856,19 +2856,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "魔王は撮影に出かけたようです。大きな玉座だけが、部屋の奥に見えます"
+          "text": "魔王は撮影に出かけたようです 大きな玉座だけが 部屋の奥に見えます"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "玉座の横に、空っぽのシール帳が置いてあります"
+          "text": "玉座の横に 空っぽのシール帳が置いてあります"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "表紙には『プリ交換：0枚』。交換した数を、自分で書いているようです"
+          "text": "表紙には『プリ交換：0枚』 交換した数を 自分で書いているようです"
         }
       ]
     },
@@ -2882,19 +2882,19 @@
           "speaker": "sai",
           "role": "写真屋のおじいさん／物語",
           "face": "normal",
-          "text": "ひと月前の、撮影祭りの夜からじゃ。花火の下で、みんな仲間と写っておった"
+          "text": "ひと月前の 撮影祭りの夜からじゃ 花火の下で みんな仲間と写っておった"
         },
         {
           "speaker": "sai",
           "role": "写真屋のおじいさん／物語",
           "face": "normal",
-          "text": "魔王はそれを、城の屋根から一人で見ておったそうな"
+          "text": "魔王はそれを 城の屋根から一人で見ておったそうな"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "sad",
-          "text": "祭りの夜に、一人で……"
+          "text": "祭りの夜に 一人で……"
         }
       ]
     },
@@ -2908,13 +2908,13 @@
           "speaker": "sai",
           "role": "写真屋のおじいさん／物語",
           "face": "normal",
-          "text": "怖い顔じゃが、撮り終えると必ず『また来る』と言う。律儀な魔王じゃよ"
+          "text": "怖い顔じゃが 撮り終えると必ず『また来る』と言う 律儀な魔王じゃよ"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "律儀な魔王、ウケる。でも、ちょっと分かるかも"
+          "text": "律儀な魔王 ウケる でも ちょっと分かるかも"
         }
       ]
     },
@@ -2928,13 +2928,13 @@
           "speaker": "sai",
           "role": "写真屋のおじいさん／物語",
           "face": "normal",
-          "text": "城の宝の、魔法のカメラじゃ。撮った者の盛りを、吸いこんでしまう"
+          "text": "城の宝の 魔法のカメラじゃ 撮った者の盛りを 吸いこんでしまう"
         },
         {
           "speaker": "sai",
           "role": "写真屋のおじいさん／物語",
           "face": "normal",
-          "text": "撮ったあと、隣に並べるよう端へ寄ってな。しばらくそこで待つのじゃ"
+          "text": "撮ったあと 隣に並べるよう端へ寄ってな しばらくそこで待つのじゃ"
         },
         {
           "speaker": "kuraudo",
@@ -2943,7 +2943,7 @@
           "text": "……並び方まで決めてるのか",
           "variants": {
             "regularb": {
-              "text": "声をかけずに待ってると、気づかれないかもしれませんね",
+              "text": "声をかけずに待ってると 気づかれないかもしれませんね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2961,13 +2961,13 @@
           "speaker": "sai",
           "role": "写真屋のおじいさん／物語",
           "face": "normal",
-          "text": "二人用の見本ばかり見とったことがあってな。空いておるぞと言ったら帰ってしもうた"
+          "text": "二人用の見本ばかり見とったことがあってな 空いておるぞと言ったら帰ってしもうた"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "一緒に写る相手が、欲しかったのかな"
+          "text": "一緒に写る相手が 欲しかったのかな"
         }
       ]
     },
@@ -2981,25 +2981,25 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "広場の噴水は、陽を浴びて輝いています。でも、行きかう人の服は灰色です"
+          "text": "広場の噴水は 陽を浴びて輝いています でも 行きかう人の服は灰色です"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "掲示板に、プリズマが撮った写真が並んでいます"
+          "text": "掲示板に プリズマが撮った写真が並んでいます"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "どれも丁寧に撮ってありますが、掲示板には魔王自身の写真がありません"
+          "text": "どれも丁寧に撮ってありますが 掲示板には魔王自身の写真がありません"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "撮り方めっちゃ上手じゃん。魔王が写ってるのも見たかったな"
+          "text": "撮り方めっちゃ上手じゃん 魔王が写ってるのも見たかったな"
         }
       ]
     },
@@ -3013,25 +3013,25 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "写真屋のショーケースには、色あせる前に撮った写真が残っています"
+          "text": "写真屋のショーケースには 色あせる前に撮った写真が残っています"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "端の一枚に『撮り直し』の札。角のある誰かの証明写真です"
+          "text": "端の一枚に『撮り直し』の札 角のある誰かの証明写真です"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "大きな角の影が落ちて、顔の上半分が真っ暗です"
+          "text": "大きな角の影が落ちて 顔の上半分が真っ暗です"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "角が大きいと、自分の顔にも影が落ちるのか"
+          "text": "角が大きいと 自分の顔にも影が落ちるのか"
         }
       ]
     },
@@ -3045,25 +3045,25 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "撮影城の城門です。堀ではサメが泳ぎ、門番の石像は昼寝中です"
+          "text": "撮影城の城門です 堀ではサメが泳ぎ 門番の石像は昼寝中です"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "門の看板に、魔王の似顔絵が描いてあります"
+          "text": "門の看板に 魔王の似顔絵が描いてあります"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ですが上から盛りに盛って描き直され、もはや原形がありません"
+          "text": "ですが上から盛りに盛って描き直され もはや原形がありません"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "目を描き直しすぎて、モデルが誰か見ただけじゃ分からないな"
+          "text": "目を描き直しすぎて モデルが誰か見ただけじゃ分からないな"
         }
       ]
     },
@@ -3077,19 +3077,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "鏡の間です。壁一面の鏡に、{pc}たちがずらりと並んで映っています"
+          "text": "鏡の間です 壁一面の鏡に {pc}たちがずらりと並んで映っています"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "鏡の床に、ポーズの練習帳が落ちています"
+          "text": "鏡の床に ポーズの練習帳が落ちています"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "『ピース、指の角度が分からん』『笑顔、失敗』と書いてあります"
+          "text": "『ピース 指の角度が分からん』『笑顔 失敗』と書いてあります"
         },
         {
           "speaker": "kuraudo",
@@ -3098,7 +3098,7 @@
           "text": "……ピースから練習してたのか",
           "variants": {
             "regularb": {
-              "text": "ポーズなら、ピースから一緒にやってみますか",
+              "text": "ポーズなら ピースから一緒にやってみますか",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3116,25 +3116,25 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "広場の石畳に、踏まれて端の折れたプリが一枚落ちています"
+          "text": "広場の石畳に 踏まれて端の折れたプリが一枚落ちています"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "魔王が一人で写ったプリです。全部のコマで、手で顔を隠しています"
+          "text": "魔王が一人で写ったプリです 全部のコマで 手で顔を隠しています"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "目も口も手で隠れています。落書きの欄だけは真っ白です"
+          "text": "目も口も手で隠れています 落書きの欄だけは真っ白です"
         },
         {
           "speaker": "ageha",
           "role": "{pc:ageha}／物語",
           "face": "serious",
-          "text": "顔、全部隠しちゃうの？ 手の向きちょっと変えるだけで盛れるのに"
+          "text": "顔 全部隠しちゃうの？ 手の向きちょっと変えるだけで盛れるのに"
         }
       ]
     },
@@ -3148,19 +3148,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "魔王は撮影に出かけたようです。大きな玉座だけが、部屋の奥に見えます"
+          "text": "魔王は撮影に出かけたようです 大きな玉座だけが 部屋の奥に見えます"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "玉座の横に小瓶が並んでいて、中で何かがきらきらしています"
+          "text": "玉座の横に小瓶が並んでいて 中で何かがきらきらしています"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ラベルは『目の輝き』『笑顔』。中身は、盗んだ盛りです"
+          "text": "ラベルは『目の輝き』『笑顔』 中身は 盗んだ盛りです"
         }
       ]
     },
@@ -3174,19 +3174,19 @@
           "speaker": "sai",
           "role": "写真屋のおじいさん／物語",
           "face": "normal",
-          "text": "ひと月前じゃ。魔王が城で新しいカメラを試した日と聞いとる"
+          "text": "ひと月前じゃ 魔王が城で新しいカメラを試した日と聞いとる"
         },
         {
           "speaker": "sai",
           "role": "写真屋のおじいさん／物語",
           "face": "normal",
-          "text": "自分に向けてシャッターを切ったあと、城から悲鳴が聞こえたそうな"
+          "text": "自分に向けてシャッターを切ったあと 城から悲鳴が聞こえたそうな"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "自分の写真を見て、悲鳴……？"
+          "text": "自分の写真を見て 悲鳴……？"
         }
       ]
     },
@@ -3200,13 +3200,13 @@
           "speaker": "sai",
           "role": "写真屋のおじいさん／物語",
           "face": "normal",
-          "text": "立派な角の持ち主じゃよ。じゃが祭りの写真に写りこんでも、必ず背を向けるんじゃ"
+          "text": "立派な角の持ち主じゃよ じゃが祭りの写真に写りこんでも 必ず背を向けるんじゃ"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "角は見せるのに、顔は隠すんだ？"
+          "text": "角は見せるのに 顔は隠すんだ？"
         }
       ]
     },
@@ -3220,13 +3220,13 @@
           "speaker": "sai",
           "role": "写真屋のおじいさん／物語",
           "face": "normal",
-          "text": "盛りを吸う、魔法のカメラじゃ。吸った盛りは、小瓶に詰めておるらしい"
+          "text": "盛りを吸う 魔法のカメラじゃ 吸った盛りは 小瓶に詰めておるらしい"
         },
         {
           "speaker": "sai",
           "role": "写真屋のおじいさん／物語",
           "face": "normal",
-          "text": "撮影の前に、それを自分の顔に塗るのだとか"
+          "text": "撮影の前に それを自分の顔に塗るのだとか"
         },
         {
           "speaker": "kuraudo",
@@ -3235,7 +3235,7 @@
           "text": "……だから瓶に詰めるのか",
           "variants": {
             "regularb": {
-              "text": "自分の写りを変えるために、集めてるんですね",
+              "text": "自分の写りを変えるために 集めてるんですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3253,13 +3253,13 @@
           "speaker": "sai",
           "role": "写真屋のおじいさん／物語",
           "face": "normal",
-          "text": "昔、証明写真を撮りに来たことがある。出来上がりを見て、店を飛び出していった"
+          "text": "昔 証明写真を撮りに来たことがある 出来上がりを見て 店を飛び出していった"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "写りが、気に入らなかったのかな"
+          "text": "写りが 気に入らなかったのかな"
         }
       ]
     },
@@ -3273,25 +3273,25 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "広場の噴水は、陽を浴びて輝いています。でも、行きかう人の服は灰色です"
+          "text": "広場の噴水は 陽を浴びて輝いています でも 行きかう人の服は灰色です"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "掲示板に、プリズマが撮った写真が並んでいます"
+          "text": "掲示板に プリズマが撮った写真が並んでいます"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "写真の端に赤いバツが一つずつ。『この顔ではない』と書いてあります"
+          "text": "写真の端に赤いバツが一つずつ 『この顔ではない』と書いてあります"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "何と見比べてたんだろ。わざわざ全部にバツつけてるし"
+          "text": "何と見比べてたんだろ わざわざ全部にバツつけてるし"
         }
       ]
     },
@@ -3305,25 +3305,25 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "写真屋のショーケースには、色あせる前に撮った写真が残っています"
+          "text": "写真屋のショーケースには 色あせる前に撮った写真が残っています"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "棚の隅に、古いプリ帳が一冊。表紙に、かすれたサメのスタンプ"
+          "text": "棚の隅に 古いプリ帳が一冊 表紙に かすれたサメのスタンプ"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "貼ってある『落とし物』の札は、日に焼けて文字が薄れています"
+          "text": "貼ってある『落とし物』の札は 日に焼けて文字が薄れています"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "表紙のサメ、だいぶ色が落ちてますね。ずっと棚にあったのかな"
+          "text": "表紙のサメ だいぶ色が落ちてますね ずっと棚にあったのかな"
         }
       ]
     },
@@ -3337,19 +3337,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "撮影城の城門です。堀ではサメが泳ぎ、門番の石像は昼寝中です"
+          "text": "撮影城の城門です 堀ではサメが泳ぎ 門番の石像は昼寝中です"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "門の看板に、大きな字で『探しています』と書いた貼り紙があります"
+          "text": "門の看板に 大きな字で『探しています』と書いた貼り紙があります"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "『古いプリ帳。見つけた者には、城の盛りを全部やる』"
+          "text": "『古いプリ帳 見つけた者には 城の盛りを全部やる』"
         },
         {
           "speaker": "hajime",
@@ -3369,28 +3369,28 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "鏡の間です。壁一面の鏡に、{pc}たちがずらりと並んで映っています"
+          "text": "鏡の間です 壁一面の鏡に {pc}たちがずらりと並んで映っています"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "鏡の前に、真新しいプリ帳。表紙には『なかよし帳・二冊目』"
+          "text": "鏡の前に 真新しいプリ帳 表紙には『なかよし帳・二冊目』"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "中は白紙。最後のページにだけ『月の夜に、またみんなで』とあります"
+          "text": "中は白紙 最後のページにだけ『月の夜に またみんなで』とあります"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……もう一冊あるのか。これは二冊目だ",
+          "text": "……もう一冊あるのか これは二冊目だ",
           "variants": {
             "regularb": {
-              "text": "二冊目ってことは、一冊目がどこかにありますね",
+              "text": "二冊目ってことは 一冊目がどこかにありますね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3408,25 +3408,25 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "広場の石畳に、踏まれて端の折れたプリが一枚落ちています"
+          "text": "広場の石畳に 踏まれて端の折れたプリが一枚落ちています"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "プリには、小さな角の子と仲間たちが写っています"
+          "text": "プリには 小さな角の子と仲間たちが写っています"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "みんな頭の上で両手を合わせて、サメのヒレの形にしています"
+          "text": "みんな頭の上で両手を合わせて サメのヒレの形にしています"
         },
         {
           "speaker": "ageha",
           "role": "{pc:ageha}／物語",
           "face": "serious",
-          "text": "この角、まだちっちゃい頃じゃん。これ、だいぶ前の写真かも"
+          "text": "この角 まだちっちゃい頃じゃん これ だいぶ前の写真かも"
         }
       ]
     },
@@ -3440,19 +3440,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "魔王は撮影に出かけたようです。大きな玉座だけが、部屋の奥に見えます"
+          "text": "魔王は撮影に出かけたようです 大きな玉座だけが 部屋の奥に見えます"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "玉座の肘かけに、かすれたサメのスタンプが押してあります"
+          "text": "玉座の肘かけに かすれたサメのスタンプが押してあります"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "そばに子どもの字で『みんなで、また撮る』と彫ってあります"
+          "text": "そばに子どもの字で『みんなで また撮る』と彫ってあります"
         }
       ]
     },
@@ -3466,19 +3466,19 @@
           "speaker": "sai",
           "role": "写真屋のおじいさん／物語",
           "face": "normal",
-          "text": "ひと月前、城の大掃除の日からじゃ"
+          "text": "ひと月前 城の大掃除の日からじゃ"
         },
         {
           "speaker": "sai",
           "role": "写真屋のおじいさん／物語",
           "face": "normal",
-          "text": "魔王が何かを探して、城じゅうをひっくり返したそうな"
+          "text": "魔王が何かを探して 城じゅうをひっくり返したそうな"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "大掃除で、何かがなくなったのか"
+          "text": "大掃除で 何かがなくなったのか"
         }
       ]
     },
@@ -3492,13 +3492,13 @@
           "speaker": "sai",
           "role": "写真屋のおじいさん／物語",
           "face": "normal",
-          "text": "撮った写真を並べては、『この顔ではない』とつぶやいておる"
+          "text": "撮った写真を並べては 『この顔ではない』とつぶやいておる"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "誰かの顔、探してるってこと？"
+          "text": "誰かの顔 探してるってこと？"
         }
       ]
     },
@@ -3512,16 +3512,16 @@
           "speaker": "sai",
           "role": "写真屋のおじいさん／物語",
           "face": "normal",
-          "text": "盛りを吸う魔法のカメラじゃ。空のプリ帳を持って、昔と同じ写真を撮るんだと言っとった"
+          "text": "盛りを吸う魔法のカメラじゃ 空のプリ帳を持って 昔と同じ写真を撮るんだと言っとった"
         },
         {
           "speaker": "kuraudo",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……写りまで、昔に戻したいのか",
+          "text": "……写りまで 昔に戻したいのか",
           "variants": {
             "regularb": {
-              "text": "昔と同じ写真なら、その見本はどこかにあるんでしょうか",
+              "text": "昔と同じ写真なら その見本はどこかにあるんでしょうか",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3539,19 +3539,19 @@
           "speaker": "sai",
           "role": "写真屋のおじいさん／物語",
           "face": "normal",
-          "text": "昔、小さな角の子が、仲間と毎週プリを撮りに来ておったよ"
+          "text": "昔 小さな角の子が 仲間と毎週プリを撮りに来ておったよ"
         },
         {
           "speaker": "sai",
           "role": "写真屋のおじいさん／物語",
           "face": "normal",
-          "text": "よく笑う子じゃった。……あの子は今、どうしておるかのう"
+          "text": "よく笑う子じゃった ……あの子は今 どうしておるかのう"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "その頃の写真、今も残ってるといいな"
+          "text": "その頃の写真 今も残ってるといいな"
         }
       ]
     },
@@ -3565,13 +3565,13 @@
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "今回はノクターン。黒衣の吟遊詩人を演じます"
+          "text": "今回はノクターン 黒衣の吟遊詩人を演じます"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "では、その役で始めましょう"
+          "text": "では その役で始めましょう"
         }
       ]
     },
@@ -3585,13 +3585,13 @@
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "今回はシオン。人見知りの魔法使いを演じます"
+          "text": "今回はシオン 人見知りの魔法使いを演じます"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "では、その役で始めましょう"
+          "text": "では その役で始めましょう"
         }
       ]
     }
@@ -3633,7 +3633,7 @@
     "theme": "sparkle",
     "number": "12",
     "genre": "コメディ・ファンタジー",
-    "tagline": "盛りを盗む魔王に、勇者たちが会いに行く。",
+    "tagline": "盛りを盗む魔王に 勇者たちが会いに行く",
     "image": "../../img/backgrounds/trpg_purikura-hero_room.webp",
     "choiceArt": {
       "src": "../../img/ui/trpg/choices-purikura-hero.webp",
@@ -3648,11 +3648,11 @@
     },
     "sceneAlt": "きらめき王国。広場の噴水、写真屋のショーケース、サメの泳ぐ堀と城門、撮影城の鏡の間、落ちていたプリ、魔王の玉座。",
     "location": "きらめき王国 / 王国の広場と撮影城",
-    "atmosphere": "盛りを吸われて、王国じゅうが少し地味。城から、今日もシャッターの音。",
-    "coverHeading": "撮った者の盛りを盗む魔王が、撮影城にいる。",
-    "coverRule": "王国と城を調べ、魔王の本当の願いを見立て、最高の一枚を撮りに行く。",
+    "atmosphere": "盛りを吸われて 王国じゅうが少し地味 城から 今日もシャッターの音",
+    "coverHeading": "撮った者の盛りを盗む魔王が 撮影城にいる",
+    "coverRule": "王国と城を調べ 魔王の本当の願いを見立て 最高の一枚を撮りに行く",
     "titleLines": [
-      "盛れない勇者と、",
+      "盛れない勇者と",
       "プリ帳の魔王"
     ],
     "fields": {
@@ -3661,62 +3661,62 @@
       "pose": "決めポーズ",
       "tactic": "ゴーレムへの手"
     },
-    "prepareTitle": "どのデコ道具と照明で、撮影に挑む？",
-    "prepareDescription": "デコ道具を一つ、照明を一つ。手がかりから、魔王に会う支度をしよう。",
-    "serveTitle": "撮影の間で、魔王と向き合う。",
-    "serveDescription": "最後に、どんな決めポーズで写る？",
-    "hypothesisTitle": "魔王プリズマは、なぜ盛りを盗む？",
+    "prepareTitle": "どのデコ道具と照明で 撮影に挑む？",
+    "prepareDescription": "デコ道具を一つ 照明を一つ 手がかりから 魔王に会う支度をしよう",
+    "serveTitle": "撮影の間で 魔王と向き合う",
+    "serveDescription": "最後に どんな決めポーズで写る？",
+    "hypothesisTitle": "魔王プリズマは なぜ盛りを盗む？",
     "arrivalRole": "写真屋のおじいさん／物語",
-    "exploreIdle": "気になる場所を三箇所調べましょう。迷ったら仲間にも相談できます",
-    "listenIdle": "まずは写真屋のおじいさんに、何があったか聞きましょう",
-    "prepareIdle": "準備を選ぼう。仲間がいれば、スキルも頼める",
-    "serveIdle": "魔王の前で、どんなポーズを取るか決めましょう",
-    "endingIdle": "この晩の話は、ここまで。次は、また別の本で会おう",
+    "exploreIdle": "気になる場所を三箇所調べましょう 迷ったら仲間にも相談できます",
+    "listenIdle": "まずは写真屋のおじいさんに 何があったか聞きましょう",
+    "prepareIdle": "準備を選ぼう 仲間がいれば スキルも頼める",
+    "serveIdle": "魔王の前で どんなポーズを取るか決めましょう",
+    "endingIdle": "この晩の話は ここまで 次は また別の本で会おう",
     "phases": {
       "listen": {
         "kicker": "01 / 話を聞く",
-        "title": "王国から、盛りが消えた",
-        "description": "首からカメラを下げたおじいさんが、とぼとぼやって来た。まずは話を聞こう。",
+        "title": "王国から 盛りが消えた",
+        "description": "首からカメラを下げたおじいさんが とぼとぼやって来た まずは話を聞こう",
         "button": "おじいさんの話を聞く"
       },
       "interview": {
         "kicker": "02 / 写真屋に聞く",
-        "title": "写真屋のおじいさんに、何を聞く？",
-        "description": "魔王が何をしていたのか、写真屋のおじいさんに聞いてみよう。",
-        "button": "話を聞き終えて、王国を調べる"
+        "title": "写真屋のおじいさんに 何を聞く？",
+        "description": "魔王が何をしていたのか 写真屋のおじいさんに聞いてみよう",
+        "button": "話を聞き終えて 王国を調べる"
       },
       "explore": {
         "kicker": "03 / 王国と城を調べる",
         "title": "魔王の本音を探す",
-        "description": "魔王は撮影に出かけて留守。三つの手がかりから、みんなで見立てを話そう。",
+        "description": "魔王は撮影に出かけて留守 三つの手がかりから みんなで見立てを話そう",
         "button": "見立てを話す"
       },
       "twist": {
         "kicker": "04 / 無表情ゴーレム",
-        "title": "門番が、目を覚ました",
-        "description": "夕暮れ、魔王が城へ帰ってきた。城門に立ちはだかる門番を切り抜けよう。",
+        "title": "門番が 目を覚ました",
+        "description": "夕暮れ 魔王が城へ帰ってきた 城門に立ちはだかる門番を切り抜けよう",
         "button": "この手で切り抜ける"
       },
       "prepare": {
         "kicker": "05 / 撮影の支度",
-        "title": "デコ道具と、照明",
-        "description": "撮影の間で使うデコ道具と灯りを準備しよう。",
+        "title": "デコ道具と 照明",
+        "description": "撮影の間で使うデコ道具と灯りを準備しよう",
         "button": "撮影の支度をする"
       },
       "serve": {
         "kicker": "06 / 魔王と一枚",
         "title": "最高の決めポーズ",
-        "description": "魔王にも写真に入ってもらう。ポーズを取って誘おう。",
+        "description": "魔王にも写真に入ってもらう ポーズを取って誘おう",
         "button": "決めポーズで写る"
       },
       "ending": {
         "kicker": "撮影のあとで",
-        "title": "おつかれさま、勇者たち",
-        "description": "撮影城の魔王は、どんな顔で写っただろう。"
+        "title": "おつかれさま 勇者たち",
+        "description": "撮影城の魔王は どんな顔で写っただろう"
       }
     },
-    "help": "写真屋で聞き込みをし、三つの手がかりから魔王の事情を考えます。城門のゴーレムを切り抜けたら、写真の飾りと照明、ポーズを選びます。調べた場所や聞いた話は、あとで見返せます。",
-    "exitText": "この卓はここで終わります。もう一度遊ぶと、魔王の事情が変わるかもしれません。",
+    "help": "写真屋で聞き込みをし 三つの手がかりから魔王の事情を考えます 城門のゴーレムを切り抜けたら 写真の飾りと照明 ポーズを選びます 調べた場所や聞いた話は あとで見返せます",
+    "exitText": "この卓はここで終わります もう一度遊ぶと 魔王の事情が変わるかもしれません",
     "endingKicker": "撮影城の結末",
     "stats": {
       "eye": "観察",
@@ -3724,14 +3724,14 @@
       "talk": "話術",
       "nerve": "度胸"
     },
-    "declareTitle": "誰が、どう動きますか？",
-    "declareHint": "誰が、どの能力で動くかを決める。宣言すると、GMが目標値を告げる",
+    "declareTitle": "誰が どう動きますか？",
+    "declareHint": "誰が どの能力で動くかを決める 宣言すると GMが目標値を告げる",
     "sheetTitle": "キャラクターシート",
     "target": "GMの裁定 · 目標値30（19以上でひと手間）",
-    "twistTitle": "無表情ゴーレムが、城門をふさいだ。どうする？",
-    "interviewIdle": "おじいさんに聞けるのは二つです。何から聞いてみましょうか？",
-    "twistIdle": "門番を通り抜けるには、どんな手が使えそうですか？",
-    "planTitle": "魔王と撮る、最高の一枚の作戦"
+    "twistTitle": "無表情ゴーレムが 城門をふさいだ どうする？",
+    "interviewIdle": "おじいさんに聞けるのは二つです 何から聞いてみましょうか？",
+    "twistIdle": "門番を通り抜けるには どんな手が使えそうですか？",
+    "planTitle": "魔王と撮る 最高の一枚の作戦"
   },
   "pictureBook": {
     "pages": [
@@ -3739,25 +3739,25 @@
         "image": "../../img/ui/trpg/picturebook/purikura-hero/01.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/purikura-hero/01-portrait.webp",
         "alt": "きらめく顔と服が写った写真と、箱型のカメラ",
-        "text": "きらめき王国では、写真を撮ると顔も服もきらきらに写った。"
+        "text": "きらめき王国では 写真を撮ると顔も服もきらきらに写った"
       },
       {
         "image": "../../img/ui/trpg/picturebook/purikura-hero/02.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/purikura-hero/02-portrait.webp",
         "alt": "広場の噴水と、貼り紙のある掲示板",
-        "text": "王国の広場には噴水があり、勇者募集の貼り紙が出ていた。"
+        "text": "王国の広場には噴水があり 勇者募集の貼り紙が出ていた"
       },
       {
         "image": "../../img/ui/trpg/picturebook/purikura-hero/03.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/purikura-hero/03-portrait.webp",
         "alt": "撮影城の遠景。塔の窓のそばにシャッター音を表す短い線がある",
-        "text": "魔王プリズマに撮られると、写真も本物も色あせる。撮影城から、今日もシャッターの音。"
+        "text": "魔王プリズマに撮られると写真も本物も色あせる 撮影城から今日もシャッターの音"
       },
       {
         "image": "../../img/ui/trpg/picturebook/purikura-hero/04.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/purikura-hero/04-portrait.webp",
         "alt": "首からカメラを下げて歩く、白ひげの写真屋のおじいさん",
-        "text": "そこへ、首からカメラを下げた写真屋のおじいさんがやって来た。"
+        "text": "そこへ 首からカメラを下げた写真屋のおじいさんがやって来た"
       }
     ]
   },
@@ -3767,8 +3767,8 @@
   },
   "campaign": {
     "aftermath": {
-      "true": "城門の看板に、みんなで撮った写真が増えた。魔王の字で「どなたでも、我と一枚」。",
-      "bad": "焼き増しを届けに戻ると、魔王は留守だった。あのカメラで何をしたかったのか、聞けずじまいだった。"
+      "true": "城門の看板に みんなで撮った写真が増えた 魔王の字で「どなたでも 我と一枚」",
+      "bad": "焼き増しを届けに戻ると 魔王は留守だった あのカメラで何をしたかったのか 聞けずじまいだった"
     },
     "seats": [
       {
@@ -3809,13 +3809,13 @@
     "max": 5,
     "nameMax": 6,
     "title": "あなたのキャラクターを作る",
-    "intro": "この物語で演じる勇者を決めよう。出自・能力値は、卓のあいだずっと使う",
+    "intro": "この物語で演じる勇者を決めよう 出自・能力値は 卓のあいだずっと使う",
     "archetypes": [
       {
         "id": "squire",
         "name": "ルクス",
         "title": "見習い勇者",
-        "trait": "まじめで素直。写真を撮ると、なぜか毎回目をつぶる",
+        "trait": "まじめで素直 写真を撮ると なぜか毎回目をつぶる",
         "stats": {
           "eye": 3,
           "hand": 2,
@@ -3828,7 +3828,7 @@
         "id": "photographer",
         "name": "ミルト",
         "title": "城下町の写真係",
-        "trait": "撮るのは得意、撮られるのは苦手。カメラを持つと口数が増える",
+        "trait": "撮るのは得意 撮られるのは苦手 カメラを持つと口数が増える",
         "stats": {
           "eye": 4,
           "hand": 3,
@@ -3840,7 +3840,7 @@
         "id": "shield",
         "name": "ガルド",
         "title": "盾持ちの騎士見習い",
-        "trait": "ぴかぴかの盾が自慢。光を跳ね返して、たまに自分がまぶしい",
+        "trait": "ぴかぴかの盾が自慢 光を跳ね返して たまに自分がまぶしい",
         "stats": {
           "eye": 2,
           "hand": 2,
@@ -3850,10 +3850,10 @@
       }
     ],
     "statHelp": {
-      "eye": "よく見て、気づく力。調べる・写真の違いを見るときに使う",
-      "hand": "手先の器用さ。照明を組む・デコをするときに使う",
-      "talk": "話す・聞く力。人や魔王と向き合うときに使う",
-      "nerve": "怖がらない力。大きな門番や、見せ場で前に出るときに使う"
+      "eye": "よく見て気づく力 調べる・写真の違いを見るときに使う",
+      "hand": "手先の器用さ 照明を組む・デコをするときに使う",
+      "talk": "話す・聞く力 人や魔王と向き合うときに使う",
+      "nerve": "怖がらない力 大きな門番や 見せ場で前に出るときに使う"
     }
   },
   "companionBuilds": {
@@ -3863,8 +3863,8 @@
           "id": "lovely",
           "name": "ラブリ",
           "title": "盛れない勇者",
-          "trait": "伝説の勇者の子孫。魔王に撮られてから、何を撮っても盛れない",
-          "likes": "白と赤のくまグミ。プリ帳をデコる夜",
+          "trait": "伝説の勇者の子孫 魔王に撮られてから 何を撮っても盛れない",
+          "likes": "白と赤のくまグミ プリ帳をデコる夜",
           "stats": {
             "eye": 2,
             "hand": 4,
@@ -3877,8 +3877,8 @@
           "id": "beatrice",
           "name": "ベアトリス",
           "title": "グミの国の姫騎士",
-          "trait": "白と赤のくまグミ騎士団を率いる姫。構えが少し甘い",
-          "likes": "白いグミと赤いグミ。どっちも推し",
+          "trait": "白と赤のくまグミ騎士団を率いる姫 構えが少し甘い",
+          "likes": "白いグミと赤いグミ どっちも推し",
           "stats": {
             "eye": 2,
             "hand": 3,
@@ -3895,8 +3895,8 @@
           "id": "nocturne",
           "name": "ノクターン",
           "title": "黒衣の吟遊詩人",
-          "trait": "黒い羽を一枚携えた、夜の歌い手。人前だと声が小さい",
-          "likes": "カシスの香り。夜に開く花の歌",
+          "trait": "黒い羽を一枚携えた 夜の歌い手 人前だと声が小さい",
+          "likes": "カシスの香り 夜に開く花の歌",
           "stats": {
             "eye": 3,
             "hand": 2,
@@ -3909,8 +3909,8 @@
           "id": "shion",
           "name": "シオン",
           "title": "人見知りの魔法使い",
-          "trait": "大きな魔法が使える。人と目が合うと、詠唱が止まる",
-          "likes": "ジャスミンとラベンダー。古いカシの杖",
+          "trait": "大きな魔法が使える 人と目が合うと 詠唱が止まる",
+          "likes": "ジャスミンとラベンダー 古いカシの杖",
           "stats": {
             "eye": 4,
             "hand": 3,
@@ -3925,8 +3925,8 @@
           "id": "nocturne",
           "name": "ノクターン",
           "title": "黒衣の吟遊詩人",
-          "trait": "黒い羽を一枚携えた、夜の歌い手。人前だと声が小さい",
-          "likes": "カシスの香り。夜に開く花の歌",
+          "trait": "黒い羽を一枚携えた 夜の歌い手 人前だと声が小さい",
+          "likes": "カシスの香り 夜に開く花の歌",
           "stats": {
             "eye": 3,
             "hand": 2,
@@ -3939,8 +3939,8 @@
           "id": "shion",
           "name": "シオン",
           "title": "人見知りの魔法使い",
-          "trait": "大きな魔法が使える。人と目が合うと、詠唱が止まる",
-          "likes": "ジャスミンとラベンダー。古いカシの杖",
+          "trait": "大きな魔法が使える 人と目が合うと 詠唱が止まる",
+          "likes": "ジャスミンとラベンダー 古いカシの杖",
           "stats": {
             "eye": 4,
             "hand": 3,
@@ -3957,8 +3957,8 @@
     "close": "trpg_purikura_hero_session_zero_close"
   },
   "interview": {
-    "title": "写真屋のおじいさんに、何を聞く？",
-    "prompt": "聞けるのは二つまで。魔王の本音に近づけそうなことを聞こう",
+    "title": "写真屋のおじいさんに 何を聞く？",
+    "prompt": "聞けるのは二つまで 魔王の本音に近づけそうなことを聞こう",
     "picks": 2,
     "topics": [
       {

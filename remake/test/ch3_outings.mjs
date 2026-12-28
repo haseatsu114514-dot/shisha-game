@@ -485,7 +485,7 @@ function nextWindow(value) {
     assert(byId[id].lines.length >= 7);
     assert(byId[id].lines.every(line => !line.type && typeof line.text === "string" && line.text.length > 0));
     assert.equal(byId[id].metadata, undefined, `${id}: no extra reward or background override`);
-    assert.equal(byId[id].lines.at(-1).text, "閉店まで手伝い、ムカイさんから日当を受け取った。", `${id}: ends like the existing shift intro`);
+    assert.equal(byId[id].lines.at(-1).text, "閉店まで手伝い ムカイさんから日当を受け取った", `${id}: ends like the existing shift intro`);
   }
   // RLS10: d〜f はムカイさん本人が話す回。シフトはどの時間帯にも入れるので、昼夜の言葉は使わない。
   for (const id of ["lost_d", "lost_e", "lost_f", "d", "e", "f"].map(suffix => `ch3_outing_mukai_help_${suffix}`)) {

@@ -24,7 +24,7 @@ export const CH4_AFTER_SCENES = Object.freeze({
   lovers: Object.freeze(Object.fromEntries(AFTER_LOVER_IDS.map(id => [id, `ch4_after_cheer_${id}_lover`]))),
 });
 // 決勝で、つむぎが描かずに見る一拍（TSG17・TSG53・#5697②）。ch4_final の、炭を寄せる手を止めて客を待つ心の声の後ろに差し込む。
-export const CH4_TSUMUGI_GLANCE = Object.freeze({ id: "ch4_final_tsumugi_glance", after: "（炭を寄せるのは、この人がホースを置いてからだ）" });
+export const CH4_TSUMUGI_GLANCE = Object.freeze({ id: "ch4_final_tsumugi_glance", after: "（炭を寄せるのは この人がホースを置いてからだ）" });
 export const CH4_MORNING_FILES = Object.freeze({ ch4_morning: Object.freeze([CH4_MORNING_SCENES.open, CH4_MORNING_SCENES.crowd,
   CH4_MORNING_SCENES.more, CH4_MORNING_SCENES.close, ...Object.values(CH4_MORNING_SCENES.cheers), CH4_TSUMUGI_GLANCE.id,
   CH4_AFTER_SCENES.open, CH4_AFTER_SCENES.more, CH4_AFTER_SCENES.close,

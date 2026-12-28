@@ -123,7 +123,7 @@ await suite("ch2-rain-j08", async (check) => {
       ui.showScreen("none", null);
       await ui.setBg(STATION, { instant: true });
       void (await import("./js/vn/engine.js")).play({
-        dialogue_id: "rain-view", lines: [{ speaker: "hajime", text: "（次に柚ヶ谷へ行く前に、ここの時計とスマホを見比べよう）" }],
+        dialogue_id: "rain-view", lines: [{ speaker: "hajime", text: "（次に柚ヶ谷へ行く前に ここの時計とスマホを見比べよう）" }],
       });
       out.station = {
         mode: document.querySelector("#weather")?.dataset.mode,

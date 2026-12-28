@@ -27,15 +27,15 @@ export function chapterTwoCongratulations(game = state) {
 const me = text => ({ me: true, text });
 const SENT = [
   { id: "ch2_sent_naru_apology", sender: "naru", day: 11, when: f => f._ch2_read_ch2_naru_confrontation && f._ch2_naru_hurt,
-    log: [me("さっきは、すみませんでした"), me("なるさんの話を、ちゃんと聞いていませんでした"), { note: "既読がついた。返事は来なかった" }] },
+    log: [me("さっきは すみませんでした"), me("なるさんの話を ちゃんと聞いていませんでした"), { note: "既読がついた 返事は来なかった" }] },
   { id: "ch2_sent_naru_where", sender: "naru", day: 12, when: f => f._ch2_read_ch2_naru_window && f._ch2_naru_listened,
     log: [me("今どこにいますか"), { note: "返事はまだない" }] },
   { id: "ch2_eve_tsumugi_alone", sender: "tsumugi", day: 13, when: f => f._ch2_read_ch2_pre_tournament_realisation && f._ch2_no_audience,
-    messages: ["……あの、明日の応援。行っても、いいですか"],
-    log: [me("明日は集中したいから、応援には来ないで。終わったら連絡する"), { text: "……わかりました。お店で、待ってます" }] },
+    messages: ["……あの 明日の応援 行っても いいですか"],
+    log: [me("明日は集中したいから 応援には来ないで 終わったら連絡する"), { text: "……わかりました お店で 待ってます" }] },
   { id: "ch2_eve_tsumugi_welcome", sender: "tsumugi", day: 13, when: f => f._ch2_read_ch2_pre_tournament_realisation && f._ch2_audience_welcome,
-    messages: ["……あの、明日の応援。行っても、いいですか"],
-    log: [me("返事、遅くなってごめん。明日、来てくれると助かる"), { text: "……はい。邪魔にならないとこで、見てます" }] },
+    messages: ["……あの 明日の応援 行っても いいですか"],
+    log: [me("返事 遅くなってごめん 明日 来てくれると助かる"), { text: "……はい 邪魔にならないとこで 見てます" }] },
   { id: "ch2_sent_naru_finished", sender: "naru", day: 14, when: (f, at) => at === "tasteless" && f._ch2_naru_listened,
     log: [me("終わりました")] },
 ];

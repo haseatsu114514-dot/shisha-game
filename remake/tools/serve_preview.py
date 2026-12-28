@@ -24,6 +24,15 @@ class PreviewHandler(SimpleHTTPRequestHandler):
         self.test_no_cloud_save = test_no_cloud_save
         super().__init__(*args, **kwargs)
 
+    def translate_path(self, path):
+        # 公開時に同名の WebP へ変換する立ち絵。手元では変換前の透過 PNG を表示する。
+        target = Path(super().translate_path(path))
+        if target.suffix == ".webp" and target.name.startswith("chr_"):
+            render = target.with_suffix(".blender.png")
+            if render.is_file() and render.stat().st_size > 150:  # LFS 未取得なら従来絵
+                return str(render)
+        return str(target)
+
     def is_game_code(self):
         path = urlsplit(self.path).path
         return path.endswith("/") or Path(path).suffix.lower() in {

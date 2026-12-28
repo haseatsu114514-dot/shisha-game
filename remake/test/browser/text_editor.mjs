@@ -118,6 +118,49 @@ try {
   const oldRows = autoWrap(cases.find(c => c.id === "short-tail").text).split("\n");
   assert.equal(oldRows.at(-1), "待った。"); assert.equal(oldRows.length, 3);
   assert.equal(paginate(cases.find(c => c.id === "short-tail").text)[1].split("\n").at(-1), "待った。");
+  // 同じ文面が並んでも、2ページ目で保存した1件だけを更新する。実台本への送信は遮断。
+  const review = await context.newPage(); watch(review);
+  await review.setViewportSize({width:390,height:844});
+  const records = Array.from({length:41}, (_, i) => ({
+    ...fixtureLines[0], file:"fixture.json", index:i, ordinal:i, path:"0/lines/" + i,
+    scene:"test", text:"同じ本文。", editable:true, state:"未確認", version:"a", hints:[], before:[], after:[],
+  }));
+  const saves = [];
+  await review.route("**/api/**", route => {
+    const req = route.request(), key = new URL(req.url()).pathname;
+    const body = req.postDataJSON() || {};
+    let json;
+    if (key === "/api/files") json = ["fixture.json"];
+    else if (key === "/api/git/status") json = {changes:[], branch:"test", workspace:"test"};
+    else if (key === "/api/lines") json = records;
+    else if (key === "/api/review/extract" || key === "/api/review/page") {
+      const page = body.page || 0;
+      json = {token:"sample", page, size:20, total:records.length, counts:{}, skipped:0,
+        rows:records.slice(page*20, (page+1)*20)};
+    } else if (key === "/api/references") {
+      json = {ok:true, scanned:1, limitations:"", changes:[{hits:[], weak:[]}]};
+    } else if (key === "/api/save") {
+      saves.push(body);
+      records[20] = {...records[20], text:body.text, state:"修正済み"};
+      json = {ok:true, version:"b", count:1};
+    } else throw Error("Unexpected editor request " + key);
+    return route.fulfill({json});
+  });
+  await review.goto(editorURL);
+  await review.locator(".row").first().waitFor();
+  await review.locator("#review-mode").click();
+  await review.locator("#r-next").click();
+  await review.locator("#card-20 .edit-line").click();
+  await review.locator("#src").fill("修正した本文");
+  await review.locator("#save").click();
+  await review.locator("#card-20 .judgment").filter({hasText:"修正済み"}).waitFor({timeout:10000});
+  assert.equal(saves.length, 1);
+  assert.equal(saves[0].path, "0/lines/20");
+  assert.equal(saves[0].original, "同じ本文。");
+  assert.equal(saves[0].review.index, 20);
+  assert.equal(await review.locator("#card-21 .r-text").innerText(), "同じ本文。");
+  await review.close();
+  console.log("PASS review: only the selected occurrence on page 2");
   // 必要時のみ修正前画面を撮る。現行サーバーはそのまま、HTMLだけmainの保存物で置換。
   if (process.env.BASELINE_EDITOR_HTML) {
     const baseline = await context.newPage(); watch(baseline); await mockEditor(baseline);

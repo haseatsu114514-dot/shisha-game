@@ -5,27 +5,35 @@
       <stop stop-color="#caccd4"/><stop offset=".26" stop-color="#f6f6f8"/>
       <stop offset=".55" stop-color="#cdced3"/><stop offset=".78" stop-color="#eeeef1"/><stop offset="1" stop-color="#bdbec5"/>
     </linearGradient>
-    <linearGradient id="fold" x2=".65" y2=".9">
-      <stop stop-color="#6a6b73"/><stop offset=".42" stop-color="#b4b5bc"/><stop offset=".63" stop-color="#909197"/><stop offset="1" stop-color="#777780"/>
+    <linearGradient id="fold" x1=".1" y1="0" x2=".9" y2="1">
+      <stop stop-color="#595965"/><stop offset=".35" stop-color="#8c8d97"/>
+      <stop offset=".7" stop-color="#777881"/><stop offset="1" stop-color="#55555e"/>
+    </linearGradient>
+    <linearGradient id="lid" x2="1" y2=".08">
+      <stop stop-color="#cacbd1"/><stop offset=".43" stop-color="#fbfcff"/><stop offset="1" stop-color="#a6a7b4"/>
     </linearGradient>
     <linearGradient id="foil" x1="0" x2="1" y2=".55">
       <stop stop-color="#001071"/><stop offset=".43" stop-color="#0537ed"/><stop offset="1" stop-color="#0016b9"/>
     </linearGradient>
   </defs>
-  <path fill="url(#fold)" d="M128 74L181 53V459L128 443Z"/>
-  <path fill="url(#silver)" d="M181 53L384 76V446L181 459Z"/>
-  <path fill="none" stroke="#64646c" opacity=".5" stroke-width="2" d="M128 442L181 458L383 445V76"/>
-  <path fill="none" stroke="#fff" opacity=".9" stroke-width="2" d="M129 75L181 54L383 77M181 54V458"/>
-  <path fill="url(#foil)" d="M128 160L181 146L249 149Q300 151 302 204C303 242 283 262 249 261L181 260L128 264Z"/>
-  <path fill="#0b0519" opacity=".28" d="M128 160L181 146V260L128 264Z"/>
-  <path stroke="#fff" opacity=".28" d="M181 146V260"/>
-  <path fill="#0016b9" d="M346 157L384 159V264L346 263Z"/>
+  <!-- AHと同じ俯角の銀箱 -->
+  <path fill="#3e3d46" d="M105 69L136 51L409 57V436L377 457L105 447Z"/>
+  <path fill="url(#lid)" d="M107 69L136 52L407 58L377 76Z"/>
+  <path fill="url(#fold)" d="M377 76L408 59V435L377 456Z"/>
+  <path fill="url(#silver)" d="M106 69L377 76V456L106 446Z"/>
+  <path fill="none" stroke="#71717c" stroke-width="2" d="M107 70L376 77L406 59M376 77V455"/>
+  <path fill="none" stroke="#fff" opacity=".9" stroke-width="2" d="M107 445V71L375 78M375 78V455M378 75L406 58"/>
+  <path fill="url(#foil)" d="M105 157L197 160Q250 162 250 216C250 252 231 270 197 269L105 266Z"/>
+  <path fill="#0016b9" d="M325 164L377 165V274L325 273Z"/>
+  <path fill="#0016b9" d="M377 165L409 146V254L377 274Z"/>
+  <path fill="#0b0519" opacity=".35" d="M377 165L409 146V254L377 274Z"/>
+  <path stroke="white" opacity=".5" d="M376 165V274"/>
   <g font-family="Arial, sans-serif" font-weight="900" text-anchor="middle">
-    <text transform="translate(371 211) rotate(-90)" fill="white" font-size="17" textLength="86" lengthAdjust="spacingAndGlyphs">BLUE GUAVA</text>
-    <text transform="translate(250 140) skewY(4)" fill="#131217" font-size="15" stroke="#131217" stroke-width=".4" textLength="92" lengthAdjust="spacingAndGlyphs">BANGBANG</text>
+    <text transform="translate(358 219) rotate(-90)" fill="white" font-size="20" textLength="91" lengthAdjust="spacingAndGlyphs">BLUE GUAVA</text>
+    <text transform="translate(190 151) skewY(1.6)" fill="#131217" font-size="16" stroke="#131217" stroke-width=".4" textLength="116" lengthAdjust="spacingAndGlyphs">BANGBANG</text>
   </g>
   <!-- ONE PAN -->
-  <g fill="#101015" fill-rule="evenodd" transform="translate(202 76) skewY(5)">
+  <g fill="#101015" fill-rule="evenodd" transform="translate(129 83) skewY(1.5) scale(1.34 1.05)">
     <path id="opO" d="M0 12Q0 0 13 0T26 12V34Q26 46 13 46T0 34ZM10 12V34Q10 37 13 37T16 34V12Q16 9 13 9T10 12Z"/>
     <path id="opN" d="M30 45V1H39L47 22V1H56V45H47L39 24V45Z"/>
     <path d="M60 1H80V10H70V18H79V27H70V36H80V45H60Z"/>
@@ -33,15 +41,18 @@
     <path d="M111 45L118 1H132L139 45H129L128 37H121L120 45ZM122 29H127L125 12Z"/>
     <use xlink:href="#opN" x="111"/>
   </g>
-  <g transform="translate(348 423) skewY(-4) scale(.44 .35)">
+  <g transform="translate(335 426) skewY(2) scale(.48 .38)">
     <use xlink:href="#opO" fill-rule="evenodd"/><use xlink:href="#opP" x="-59" fill-rule="evenodd"/>
   </g>
   <!-- 拳のエンブレム -->
-  <ellipse cx="242" cy="205" rx="42" ry="43" fill="none" stroke="white" stroke-width="5"/>
-  <g fill="white" transform="rotate(-9 242 205)">
-    <path d="M212 200Q212 190 223 190Q229 179 239 184Q247 173 256 184Q269 179 271 191L267 211Q265 218 259 218Q252 218 253 211L256 193Q252 190 251 199L249 213Q249 219 242 219Q235 219 236 211L237 193Q232 191 232 200V213Q232 219 226 219Q221 219 221 213L220 198Q217 198 217 203L218 213Q218 217 214 216Z"/>
-    <path d="M272 206Q277 215 271 225L264 235L244 232Q237 230 238 226Q239 220 247 221L260 222Q268 222 272 206Z"/>
+  <g transform="translate(-57 9)">
+    <ellipse cx="242" cy="205" rx="42" ry="43" fill="none" stroke="white" stroke-width="5"/>
+    <g fill="white" transform="rotate(-9 242 205)">
+      <path d="M212 200Q212 190 223 190Q229 179 239 184Q247 173 256 184Q269 179 271 191L267 211Q265 218 259 218Q252 218 253 211L256 193Q252 190 251 199L249 213Q249 219 242 219Q235 219 236 211L237 193Q232 191 232 200V213Q232 219 226 219Q221 219 221 213L220 198Q217 198 217 203L218 213Q218 217 214 216Z"/>
+      <path d="M272 206Q277 215 271 225L264 235L244 232Q237 230 238 226Q239 220 247 221L260 222Q268 222 272 206Z"/>
+    </g>
   </g>
+  <g transform="matrix(1.1 .035 0 .92 -54 20)">
   <!-- ブルーグァバ -->
 <defs>
   <radialGradient id="guava-blue" cx=".26" cy=".23" r=".77">
@@ -143,4 +154,5 @@
   <use href="#guava-spray" transform="translate(367 395) scale(.9)"/>
   <use href="#guava-spray" transform="translate(372 378) scale(.69)"/>
 </g>
+  </g>
 </svg>

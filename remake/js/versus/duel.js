@@ -1,5 +1,6 @@
 // 対戦モードはタイトルから独立して出入りする。攻略の進行、経験値、時計には触れない。
 import { el } from "../core/util.js";
+import { playBattleVersus } from "../chapters/battle-versus.js";
 import { CRAFT_GRADES } from "../craft/rank-hud.js";
 import { state } from "../core/state.js";
 import { bgUrl, faceIconUrl } from "../core/data.js";
@@ -12,15 +13,17 @@ import { rivalTools } from "./duel-tools.js";
 import { chooseEquipment } from "./equipment.js";
 import { runVersusCraft } from "./craft.js";
 import { GENRES } from "../core/flavor-genres.js";
-import { compareEntries, makeCpuEntry, flavorEdge, MAX_FLAVOR_EDGE, SPECIALTIES } from "./duel-rules.js";
-import { nextSeries, scoreSeries, seriesWinner, startingSeries } from "./duel-series.js";
-import { matchScore, roundLabel, showDuelResult } from "./duel-result.js";
+import { compareEntries, makeCpuEntry, flavorEdge, MAX_FLAVOR_EDGE, SPECIALTIES, compareGhost, ghostBoost, ghostVenue } from "./duel-rules.js";
+import { readGhost, validName } from "./ghost-link.js";
+import { acceptChallenge, ghostRound } from "./ghost.js";
+import { nextGhostSeries, nextSeries, scoreSeries, seriesWinner, startingSeries } from "./duel-series.js";
+import { matchScore, showDuelResult } from "./duel-result.js";
 import { drawSeat, withSeat } from "./duel-panel.js";
 import { createStamps } from "./duel-stamps.js";
 import { openRoom, savedRoom, validCode } from "./duel-room.js";
 
 const names = { hajime: "はじめ", ...Object.fromEntries([...RIVALS, FINAL].map(r => [r.id, r.name])) };
-const readyCaption = `葉${Object.keys(FLAVORS).length}種と機材3組は両者共通。`;
+const readyCaption = `1戦勝負　葉${Object.keys(FLAVORS).length}種と機材3組は共通。`;
 const skills = { easy: "やさしい", normal: "ふつう", hard: "強い" };
 const stages = { water: "水入れ", mix: "配合", pack: "詰め", holes: "穴あけ", heat: "炭焼き", timer: "蒸らし", steam: "雑念回避", pull: "吸い出し" };
 const parts = Object.keys(stages);
@@ -35,8 +38,6 @@ const shopOf = id => RIVALS.find(r => r.id === id);
 const roomShop = state => withSeat(shopOf(state.shop), state.seat);
 const button = (cls, text, onclick) => el("button." + cls, { type: "button", text, onclick });
 const focusOn = node => node.focus({ preventScroll: true });
-const validName = name => name && [...name].length <= 10 && !/[<>\p{Control}\p{Bidi_Control}\p{Surrogate}\p{Zl}\p{Zp}]/u.test(name)
-  && /[^\p{White_Space}\p{Default_Ignorable_Code_Point}]/u.test(name);
 
 function profile() {
   try {
@@ -80,6 +81,11 @@ function makerTag(id, seat) {
   ]);
 }
 
+// 選手選択と通信対戦の待機画面で使う立ち絵。
+function duelArt(id, seat) {
+  return fighterArt(id, seat, id === "minto" ? "normal" : "serious");
+}
+
 function poster(players, { cpu = false, select, side, preview = false } = {}) {
   return el("div.vd-versus", [
     ...players.map((p, i) => {
@@ -88,7 +94,7 @@ function poster(players, { cpu = false, select, side, preview = false } = {}) {
         type: select && "button", "aria-pressed": select && String(i === side),
         onclick: select && (() => select(i)), dataset: { side: i, char: char ?? "" },
       }, [
-        el("span.vd-art", char ? [fighterArt(char, i)] : "？"),
+        el("span.vd-art", char ? [duelArt(char, i)] : "？"),
         el("b.vd-side", preview ? (i === side ? "あなた" : "相手") : [(i + 1) + "P", i === 1 && cpu ? " CPU" : "",
           i === side && (select ? " 選択中" : " あなた")]),
         p && (preview || select) ? styleTag(char) : nameTag(p),
@@ -429,7 +435,7 @@ function liveOpponent(other, seat, room) {
   return { root, update };
 }
 
-function opponent(other, seat, judges, room, stamps) {
+function opponent(other, seat, judges, room, stamps, ghost) {
   const live = room && liveOpponent(other, seat, room);
   const root = el("div.vs-foe.vd-opponent", { style: { "--foe": seat ? "#ffdb5d" : "#ff6395" } });
   if (live) root.append(live.root);
@@ -437,7 +443,7 @@ function opponent(other, seat, judges, room, stamps) {
     el("div.vs-foe-seat", [el("div.vs-foe-card", [el("div.vs-foe-face", [
       el("img", { src: faceIconUrl(other.character), alt: other.name }),
     ])])]),
-    el("p.vs-foe-say", [el("b", (seat + 1) + "P CPU"), el("span", names[other.character])]),
+    el("p.vs-foe-say", [el("b", ghost ? "ゴースト" : (seat + 1) + "P CPU"), el("span", names[other.character])]),
   );
   root.append(judges);
   stamps.attach(root, live?.root);
@@ -471,29 +477,21 @@ async function make(ui, { players, rival, side, stamps }, room) {
     // 未完成の配合を12gに換算しない。正負の幅は投票と同じ計算のみを使う。
     if (SPECIALTIES[id]) avatar.mixEdge = mix => flavorEdge(id, mix);
     return await runVersusCraft({ rival, equipment, judges, avatar, flavorIds: state.flavors, stats: stats(400),
-      first: false, retry: true, stage: "local", duelOpponent: opponent(players[1 - side], 1 - side, judges.button, room, stamps) });
+      first: false, retry: true, stage: "local", duelOpponent: opponent(players[1 - side], 1 - side, judges.button, room, stamps, rival.seat === "ghost") });
   } finally { judges.dispose(); }
 }
 
 async function match(ui, game, room) {
-  const { players, side, rival, series } = game;
-  ui.sound("enter");
-  const announcement = ["対戦開始", rival.shop];
-  if (series) announcement.push(roundLabel(series), ...series.wins.map((n, i) => (i + 1) + "P " + n + "勝"));
-  const splash = el("button.vd-splash", {
-    type: "button", "aria-label": announcement.join("　"),
-    class: series?.shops.length === 3 && "is-final",
-  }, [
-    el("img.vd-interior", { src: bgUrl(rival.bg), alt: "" }),
-    el("b", [el("img", { src: characterCrest(rival.id), alt: "" }), rival.shop]),
-    poster(players, { cpu: !room, side }),
-    series ? matchScore(series) : el("strong", "対戦開始"),
-  ]);
-  ui.show(splash);
-  await new Promise(resolve => {
-    const t = setTimeout(resolve, matchMedia("(prefers-reduced-motion: reduce)").matches ? 450 : 1500);
-    splash.onclick = () => { clearTimeout(t); resolve(); };
-  });
+  const { players, series } = game;
+  // 本編の白い幕と名前のコールは、両端末で同じ1P・2P順。会場の店主は選手とは限らない。
+  ui.show();
+  const score = series && matchScore(series);
+  if (score) document.body.append(score);
+  try {
+    await playBattleVersus(players.map(p => p.character));
+  } finally {
+    score?.remove();
+  }
   return make(ui, game, room);
 }
 
@@ -505,24 +503,46 @@ async function results(ui, game) {
   return action;
 }
 
-async function cpuBattle(ui, { player, cpu, rival, skill, bestOf }) {
+async function cpuBattle(ui, { player, cpu, rival, skill, bestOf, ghost }) {
   const players = [player, cpu], side = 0;
   let series = bestOf === 3 ? startingSeries(rival.id) : null;
   do {
+    if (ghost) {
+      const stage = venue(rival, null, ui.sound, () => makerTag(player.character, side));
+      if (!await ghostRound(ui, { ghost, series, stage, player, makerTag })) return;
+    }
     const stamps = createStamps(players, side);
     try {
-      const cpuEntry = makeCpuEntry(cpu.character, skill, rival);
+      const cpuEntry = ghost?.entry ?? makeCpuEntry(cpu.character, skill, rival);
       const entries = [await match(ui, { players, side, rival, series, stamps }), cpuEntry];
-      const result = compareEntries(rival, ...entries, players);
+      const result = ghost ? compareGhost(rival, ...entries, [player, ghost], series) : compareEntries(rival, ...entries, players);
+      // 採点時の技術点を結果にも使う。開票後の勝ち数でこの一戦を本気扱いにしない。
+      if (ghost) entries[1] = { ...cpuEntry, score: cpuEntry.score + ghostBoost(series) };
       if (series) series = scoreSeries(series, result);
-      if (await results(ui, { players, entries, result, rival, side, series, stamps, friend: false }) !== "rematch") return;
+      if (await results(ui, { players, entries, result, rival, side, series, stamps, friend: false, ghost }) !== "rematch") return;
     } finally { stamps.dispose(); }
-    if (series) series = nextSeries(series, n => Math.floor(Math.random() * n));
-    rival = withSeat(shopOf(series?.shops.at(-1) ?? rival.id), drawSeat());
+    if (ghost) {
+      series = nextGhostSeries(series);
+      rival = ghostVenue(shopOf(series.shops.at(-1)));
+    } else {
+      if (series) series = nextSeries(series, n => Math.floor(Math.random() * n));
+      rival = withSeat(shopOf(series?.shops.at(-1) ?? rival.id), drawSeat());
+    }
   } while (true);
 }
 
 export async function playFree(ui) {
+  if (ui.ghostHash) {
+    const ghost = readGhost(ui.ghostHash);
+    const player = profile();
+    while (await acceptChallenge(ui, ghost)) {
+      ui.music("select");
+      // 登場・対戦中の顔は挑戦状のアイコン。審査には一台を作った本人を渡す。
+      const cpu = { name: ghost.name, character: ghost.icon };
+      await cpuBattle(ui, { player, cpu, rival: ghostVenue(shopOf(ghost.shop)), bestOf: 3, ghost });
+    }
+    return;
+  }
   const config = { player: profile(), cpu: { name: "なる", character: "naru" }, skill: "normal", bestOf: 1,
     rival: RIVALS[0], friend: !!ui.invite || (ui.friends && !!savedRoom()), code: ui.invite ?? "" };
   for (;;) {

@@ -9,7 +9,7 @@ import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { characterCrest, graphicIntro } from "../vn/intro-graphic.js";
 import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { judgesButton } from "./judges-button.js";
-import { castArt } from "./cast.js";
+import { castArt, castName } from "./cast.js";
 import { victoryMark } from "./victory-mark.js";
 import { FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, level, levelGain,
   nextOpponent, completeMatch, lossCount, SSS_SCORE } from "./rules.js";
@@ -129,24 +129,30 @@ const free = el("button.sv-free", { type: "button", dataset: invite ? { invite: 
   el("span", invite ? "招待を開く" : "対戦モード"),
 ]);
 title.after(free);
-free.onclick = async () => {
-  sound("confirm");
+function clearInviteHash() {
+  try { history.replaceState(history.state, "", location.pathname + location.search); } catch { /* 埋め込み時は画面だけ戻す */ }
+}
+function consumeInvite() {
+  if (!invite) return;
+  invite = null;
+  delete free.dataset.invite;
+  free.lastElementChild.textContent = "対戦モード";
+  if (/^#room=/i.test(location.hash)) clearInviteHash();
+}
+free.onclick = () => startFree();
+async function startFree(ghostHash) {
+  if (ghostHash) consumeInvite();
+  else sound("confirm");
   window.removeEventListener("storage", resumeLabel);
-  show(el("div.sv-wait", { role: "status", text: "対戦の準備中…" }));
+  show(el("div.sv-wait", { role: "status", text: ghostHash ? "挑戦状を開いています…" : "対戦の準備中…" }));
   try {
     const game = await prepare();
-    await game.freeBattle({ show, sound, music, friends, invite, consumeInvite() {
-      if (!invite) return;
-      invite = null;
-      delete free.dataset.invite;
-      free.lastElementChild.textContent = "対戦モード";
-      if (/^#room=/i.test(location.hash)) {
-        try { history.replaceState(history.state, "", location.pathname + location.search); } catch { /* 埋め込み時は画面だけ戻す */ }
-      }
-    } });
+    const mode = ghostHash ? { ghostHash, friends: false } : { friends, invite, consumeInvite };
+    await game.freeBattle({ show, sound, music, ...mode });
+    if (ghostHash && location.hash === ghostHash) clearInviteHash();
     returnToTitle();
   } catch (error) { failed(error); }
-};
+}
 let cardAtTitle;
 function returnToTitle() {
   // 選んだ絵柄と印刷済みの画像を、このタイトル滞在中だけ持つ。
@@ -213,7 +219,8 @@ let chatterTimer;
 function show(...nodes) {
   clearInterval(chatterTimer);
   root.replaceChildren(...nodes);
-  root.hidden = false;
+  // 対戦開始では選択・待機画面を片付けて、本編の舞台へ渡す。
+  root.hidden = nodes.length === 0;
 }
 
 function card(rival, select) {
@@ -434,27 +441,27 @@ function entrance(rival) {
   const card = root.querySelector(final ? ".sv-final" : `.sv-rival[data-rival="${rival.id}"]`)?.getBoundingClientRect();
   const page = root.getBoundingClientRect();
   const from = card && [card.top - page.top, page.right - card.right, page.bottom - card.bottom, card.left - page.left];
-  let order = 0;
-  const lines = final ? ["チャコール", "博士"] : [rival.name];
+  const crest = characterCrest(rival.id);
   const boss = castArt(rival.id, ".sv-boss");
   const stage = el("button.sv-stage", {
     type: "button", dataset: { rival: rival.id },
     style: {
       "--scene": `url("${new URL(poster.background, document.baseURI)}")`,
+      "--seal": `url("${new URL(crest, document.baseURI)}")`,
       "--from": from ? from.map((v, i) => Math.max(0, v) * 100 / (i % 2 ? page.width : page.height) + "%").join(" ") : "50% 0",
     },
     "aria-label": rival.shop + "　" + rival.title + "　" + rival.name + "　演出をとばす",
   }, [
     el("span.sv-rush"),
-    el("img.sv-crest", { src: characterCrest(rival.id), alt: "" }),
+    el("img.sv-crest", { src: crest, alt: "" }),
     el("span.sv-tape", Array.from({ length: 8 }, () => el("i", rival.shop))),
     boss,
-    el("span.sv-floor"),
-    el("span.sv-vapor"),
+    el("span.sv-floor", [
+      el("strong.sv-alias", rival.title),
+      castName(rival.id, rival.name),
+      el("small", rival.shop),
+    ]),
     el("span.sv-no", [el("small", final ? "FINAL" : "STAGE"), el("b", final ? "BOSS" : "0" + (progress.defeated.length + 1))]),
-    el("span.sv-name", lines.map(line => el("b", { style: { "--n": Math.max(2.4, line.length) } },
-      [...line].map(letter => el("i", { text: letter, dataset: { letter }, style: { "--i": order++ } }))))),
-    el("span.sv-alias", [el("small", rival.shop), el("strong", rival.title)]),
     el("span.sv-eyes", [
       el("span.sv-gaze", [castArt(rival.id, ".sv-eyes-art")]),
       el("i", rival.shop),
@@ -918,6 +925,19 @@ async function showVictory(rival, still) {
   sound("confirm");
 }
 
-// モジュールが届く前に押されていたら、そのまま選択画面を開く。
+// 同じタブのタイトルにURLを貼り付けても、進行中の勝負には割り込ませない。
+function openChallenge() {
+  if (!location.hash.startsWith("#ghost=")) return;
+  // 別の挑戦状を貼り直した場合は、先の受諾待ちごと破棄する。
+  if (root.querySelector(".vg-invalid, .vg-invite")) {
+    location.reload();
+    return;
+  }
+  if (!title.isConnected) return;
+  delete title.dataset.start;
+  void startFree(location.hash);
+}
+window.addEventListener("hashchange", openChallenge);
+openChallenge();
 if (title.dataset.start === "pending") title.click();
 warmSelection();

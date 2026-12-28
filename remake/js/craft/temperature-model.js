@@ -375,6 +375,11 @@ export const MAKER_SPECS = Object.freeze({
     id: "fuwari", label: "フワリ", centerShift: 0, widthFactor: 0.72, rainbowFactor: 1.72, platinumFactor: 1.22, varianceGain: 0,
     bonuses: Object.freeze({ aroma: 8, heatStability: 0, taste: 3, smoke: 1, duration: 0, draw: 2 }),
   }),
+  // ジビィエール。低めに寄せ、適温幅と引き換えに虹を広げる。基本加算は主要各社と同じ。
+  jibier: Object.freeze({
+    id: "jibier", label: "ジビィエール", centerShift: -.008, widthFactor: .87, rainbowFactor: 1.56, platinumFactor: 1.15, varianceGain: .04,
+    bonuses: Object.freeze({ aroma: 6, heatStability: 1, taste: 4, smoke: 3, duration: 2, draw: 1 }),
+  }),
   nightside: Object.freeze({
     id: "nightside", label: "ナイトサイド", centerShift: 0, widthFactor: 0.75, rainbowFactor: 1.44, platinumFactor: 1.20, varianceGain: 0,
     bonuses: Object.freeze({ aroma: 4, heatStability: 0, taste: 7, smoke: 5, duration: 6, draw: 0 }),
@@ -775,6 +780,7 @@ const MAKER_TRAIT_LINES = Object.freeze({
   dobaj: "AHよりやや低温寄り。虹は細く、金と緑が広い",
   forcefect: "低温寄り。虹が特に広く、金と緑は狭い",
   fuwari: "じっくり温まる低温向きの葉。金と緑が狭く、虹を狙いやすい",
+  jibier: "やや低温寄り。虹が広く、葉によって適温の幅が変わる",
   nightside: "高温寄りのテクニカル型。虹が広めで、金と緑が狭い",
   onepan: "虹が特に広く、金と緑はごく狭い。虹で提供すると、OPの割合が多いほど完成品質が上がる",
 });

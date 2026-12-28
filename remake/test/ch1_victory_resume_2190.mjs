@@ -300,21 +300,25 @@ for (let step = 0; step <= 10; step++) {
   cases++;
 }
 
-// 4つ目の値は、元の一文を分けた行数。アダムのLIMEは、続きの釣り針の一文を台本から削ったので1行（2026-11-11 全体講評 C9）。
+// 読点・句点を表示しないため、文ごとに台本の境界を照合する。アダムのLIMEは1行（C9）。
 const sentenceCases = [
-  ["ch1_tournament_judging", "チャコール博士も、", "チャコール博士も、最後の一口を確かめて票を投じる。スクリーンに並ぶ四台の票を見つめた。", 2],
-  ["interval_day2_adam_lime", "アダムからはそれきりで、", "アダムからはそれきりで、こちらの返信にも既読がつかなかった。", 1],
+  ["ch1_tournament_judging", "チャコール博士も ", [
+    "チャコール博士も 最後の一口を確かめて票を投じる",
+    "スクリーンに並ぶ四台の票を見つめた",
+  ]],
+  ["interval_day2_adam_lime", "アダムからはそれきりで ", [
+    "アダムからはそれきりで こちらの返信にも既読がつかなかった",
+  ]],
 ];
-for (const [id, start, original, count] of sentenceCases) {
+for (const [id, start, sentences] of sentenceCases) {
   const lines = dialogues[id].lines;
   const at = lines.findIndex(line => line.text?.startsWith(start));
   assert(at >= 0);
-  const split = lines.slice(at, at + count);
+  const split = lines.slice(at, at + sentences.length);
   assert(split.every(line => line.speaker === "" && !line.type), `${id}: preserve narration semantics`);
-  assert.equal(split.map(line => line.text).join(""), original, `${id}: splitting must preserve the exact original text`);
+  assert.deepEqual(Array.from(split, line => line.text), sentences, `${id}: each page must contain one exact sentence`);
   for (const line of split) {
     assert.equal(paginate(line.text).length, 1, `${id}: each complete sentence must remain on one page`);
-    assert(line.text.endsWith("。"), `${id}: page ends at a sentence boundary`);
   }
 }
 
