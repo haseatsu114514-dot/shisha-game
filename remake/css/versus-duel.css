@@ -142,7 +142,7 @@
   --vd-label: max(60px,18%,var(--vd-caption) * 3.7);
 }
 .vd-select .vd-art { inset-block-end: var(--vd-label); }
-.vd-select .vd-art img { --head: min(95cqw,71cqh); --at-y: 40%; }
+.vd-select .vd-art img { --head: min(101cqw,75cqh); --at-y: 40%; }
 /* 博士は首を傾げた胸像。両席とも眼鏡を中央の切り口から離す。 */
 .vd-select [data-char="dr_charcoal"] .vd-art img { --at-x: 32%; }
 .vd-select [data-char="dr_charcoal"][data-side="1"] .vd-art img { --at-x: 68%; }
@@ -190,8 +190,10 @@
   .vd-select button.vd-player .vd-art { inset-block-start: var(--seat-h); }
   .vd-select button.vd-player .vd-art img { --at-y: 38%; }
   /* はじめだけ帽子を含めた紹介絵なので、他の立ち絵より頭頂に余白を取る。 */
-  .vd-select button.vd-player[data-char="hajime"] .vd-art img { --head: min(89cqw,63cqh); }
+  .vd-select button.vd-player[data-char="hajime"] .vd-art img { --head: min(93cqw,66cqh); }
 }
+/* あげはの顔を両席とも対戦マークの上に出す。 */
+.vd-select button.vd-player[data-char="ageha"] .vd-art img { --at-y: 34%; }
 .vd-style {
   position: absolute;
   inset: auto 0 0;
@@ -249,7 +251,8 @@
   overflow: hidden;
   background: linear-gradient(110deg, #61558a 44%, #32284e 44%);
 }
-.vd-choice img { position: absolute; left: 0; bottom: 6%; height: 90%; width: 48%; object-fit: contain; }
+.vd-choice img { position: absolute; left: -2%; bottom: 3%; height: 98%; width: 52%; object-fit: contain; }
+.vd-choice[data-char="ageha"] img { bottom: 7%; }
 .vd-choice b {
   position: absolute;
   right: 2px;
@@ -300,7 +303,7 @@
   .vd-select .vd-cast { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 2px; padding: 2px; }
   .vd-select .vd-choice b { display: none; }
   .vd-select .vd-choice span { clip-path: none; }
-  .vd-select .vd-choice img { width: 100%; height: 100%; object-fit: cover; top: 0; }
+  .vd-select .vd-choice img { width: 100%; height: 100%; object-fit: cover; inset: 0; }
   .vd-select .vd-choice::before,.vd-select .vd-choice::after { inset: auto 2px 0 auto; padding: 2px 3px; }
   .vd-select .vd-choice:not([data-one=""]):not([data-two=""])::before { left: 0; right: auto; }
 }

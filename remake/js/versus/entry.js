@@ -19,6 +19,10 @@ import { VS_OFFICIAL_X_URL } from "./links.js";
 installRotateGuard();
 installPhraseWrap(); // 画面の文字を語の途中で折らない（#6356）
 const root = document.getElementById("versus");
+// 読み込み中も操作できるよう、ドット書体が使えるときだけ見出しと主操作を切り替える。
+document.fonts?.load('400 20px "Suien Dot"', "対戦").then(faces => {
+  if (faces.length) root.classList.add("vs-dot-ready");
+}).catch(() => {}); // 失敗時は従来の太字のまま。
 let progress = loadProgress();
 const timer = createPlayTimer(() => progress);
 // 背景は縦の画面に映る中央だけを切り出した物を使う（元の横長の絵は、4分の3が画面の外だった。#6113 の9）。
