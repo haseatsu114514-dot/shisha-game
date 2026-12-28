@@ -5,7 +5,7 @@ const balance = {
   id: "balance", alias: "半分先生", code: "特別B", color: "#ff8870",
   feel: "普通", taste: { fruit: "大好き", sweet: "苦手", fresh: "苦手", deep: "苦手" },
   penaltyPerGram: 6,
-  comment: "果物を2種、6gずつ。吸い感は普通。違えば容赦しませんよ",
+  comment: "果物を2種 6gずつ 吸い感は普通 違えば容赦しませんよ",
 };
 const regulars = [
   { id: "brass", alias: "低音の鉄", offset: .25, feel: "重い", flavor: "lavender",

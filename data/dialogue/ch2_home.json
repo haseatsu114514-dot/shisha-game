@@ -316,7 +316,7 @@
           {
             "speaker": "hajime",
             "face": "normal",
-            "text": "（苺は熱に弱い か 覚えておこう）"
+            "text": "（苺は熱に弱いのか 覚えておこう）"
           }
         ],
         "haze_after": [
@@ -1763,7 +1763,7 @@
         {
           "speaker": "old_man",
           "face": "",
-          "text": "たぶん か いいねえ"
+          "text": "たぶんか いいねえ"
         },
         {
           "speaker": "staff_choizap",
@@ -2562,7 +2562,7 @@
         {
           "speaker": "adam",
           "face": "normal",
-          "text": "帰りも か ……行きの切符で帰れぬのか"
+          "text": "帰りもか ……行きの切符で帰れぬのか"
         },
         {
           "speaker": "hajime",
@@ -3369,7 +3369,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "数字の方が 分かりやすくないですか 一から五 とか"
+          "text": "数字の方が 分かりやすくないですか 一から五とか"
         },
         {
           "speaker": "minto",
@@ -3518,7 +3518,7 @@
         {
           "speaker": "rio",
           "face": "smug",
-          "text": "一番うるさい匂い ね その格好で試作の箱を開けたら 仕事にならない"
+          "text": "一番うるさい匂いね その格好で試作の箱を開けたら 仕事にならない"
         },
         {
           "speaker": "",
@@ -5090,7 +5090,7 @@
         {
           "speaker": "rio",
           "face": "smile",
-          "text": "……身構えてから か いいね その顔"
+          "text": "……身構えてからか いいね その顔"
         },
         {
           "speaker": "",

@@ -5244,7 +5244,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await settled();
     await ready.waitFor();
     assert.equal(await thermo.getAttribute("data-state"), "platinum");
-    assert.equal(await page.locator(".vtc-say-text").textContent(), "いい煙だ！　これでいこう");
+    assert.equal(await page.locator(".vtc-say-text").textContent(), "いい煙だ！ これでいこう");
     assert.equal(await page.locator(t("vt-pull-serve") + ".gold-finish:enabled:not(.rainbow-finish)").count(), 1);
     assert.equal(await page.locator(".vtc-pull-target.ready").textContent(), "提供できます");
 

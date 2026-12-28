@@ -388,8 +388,8 @@ export const pullView = {
         setData(ctrl, "draw", draw);
         if (!versus && step.lessonAdvice) advice = "";
         else if (step.drawStatus) advice = step.drawStatus;
-        else if (completed && tone === "optimal") advice = remaining > 0 ? "虹だ！　その調子だ" : `虹に届いた！「${serveLabel}」で仕上げよう`;
-        else if (!versus && completed && tone === "platinum") advice = remaining > 0 ? "うまい！　いい煙だ" : "いい煙だ！　これでいこう";
+        else if (completed && tone === "optimal") advice = remaining > 0 ? "虹だ！ その調子だ" : `虹に届いた！「${serveLabel}」で仕上げよう`;
+        else if (!versus && completed && tone === "platinum") advice = remaining > 0 ? "うまい！ いい煙だ" : "いい煙だ！ これでいこう";
         else if (completed === limit) advice = `「${serveLabel}」で完了しよう`;
         else if (tone === "attack") advice = "";
         else if (step.rainbowStops.length) advice = "虹の星に針が来たら「吸う」を押そう";

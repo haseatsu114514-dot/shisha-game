@@ -577,7 +577,7 @@ export class Play {
         detail.dataset.test = "axe-steadiness";
         detail.textContent = "マイ斧で針が" + Math.round((1 - s.steady) * 100) + "%ゆっくり";
       } else if (cleared) {
-        caption.textContent = "目標達成！　" + (target ? target.rank + "まであと" + target.need + "点" : "Sランク");
+        caption.textContent = "目標達成！ " + (target ? target.rank + "まであと" + target.need + "点" : "Sランク");
         detail.textContent = this.clearedNow[0].short + (cleared > 1 ? "　ほか" + (cleared - 1) + "件" : "");
       } else if (goal && phase !== "result") {
         caption.textContent = "目標（右上のⅡで一覧）";

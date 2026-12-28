@@ -1812,7 +1812,7 @@
         {
           "speaker": "samechan",
           "face": "serious",
-          "text": "一人で回す店は 自分が転ばぬ道から作るものじゃ と"
+          "text": "「一人で回す店は 自分が転ばぬ道から作るものじゃ」と"
         },
         {
           "speaker": "hajime",
@@ -2146,7 +2146,7 @@
           {
             "speaker": "samechan",
             "face": "surprise",
-            "text": "も とはなんじゃ も とは……！"
+            "text": "「も」とはなんじゃ 「も」とは……！"
           },
           {
             "speaker": "samechan",
@@ -2659,7 +2659,7 @@
         {
           "speaker": "samechan",
           "face": "surprise",
-          "text": "サメの王の側近のくせに泳げんのか と……笑わんのか"
+          "text": "「サメの王の側近が泳げんのか」と……笑わんのか"
         },
         {
           "speaker": "hajime",
@@ -3048,12 +3048,12 @@
   ],
   "implementation_notes": {
     "first_encounter": "第2章の地元の地図に、試煙会（DAY9の夜）まで開店準備中の店先（preparing）として出る。夜に訪ねると初対面を読み、通称とLIMEを交わす（行動を1回使い、料金・体力は使わない。昼は工事中）。会わずに試煙会を迎えた時は、試煙会の場面（ch2_samechan_tasting_seats）で知り合う。第1章には出ない（#5293・2026-12-13 オーナー）。",
-    "chapter2_boundary": "店（spot）は試煙会を読み終えた翌日から開く（core/affinity-stages.js の shisharkOpen 第3章以降は開いている） 開店の朝に lime_samechan_opening が届く",
-    "future_private": "既存の泳ぎの原稿はlover_samechan_lv3 本名の原稿はlover_samechan_lv4から正式接続 読了と知識は実際に読んだものだけを記録し 既知の本名は問い直さない 恋人絆Lv1〜5はsamechan-bonds.jsで未読の前段から一つずつ読む",
-    "assets": "通常・笑顔・びっくり・真剣の4表情 第2章の開店前（工事中）は bg_shishark_preparing_night 開店後は bg_shishark",
-    "entry_route": "初来店と既存交流2本の後 静かな席→夜の片付けを実読了で記録 ♥3の問いかけは既存romanceChoicesへ回答を保存 この前半分岐だけで告白・恋人化は確定しない ♥3の問いかけの後 ♥4・♥5の来店会話（samechan_shop_heart4／heart5 #2025）を一本ずつ読み 締めくくりの前提にする ♥3の答えで恋愛／友人の分岐を読み 新しい隠し恋愛値の問いは置かない 締めくくり・友人・恋人へ着地済みの旧セーブには出さない",
-    "later_visits": "片付けの夜（samechan_shop_closing_check）の後 問いかけ・♥4・♥5・締めくくり・シネマ感想・不調が無い来店で samechan_shop_own_seat → samechan_shop_look_away を一度ずつ 既読は _samechan_own_seat_done / _samechan_look_away_done daily/samechan.js の laterVisits 目をそらす話の読了後 lime_samechan_after_seat が届く",
-    "max_relationship": "第2〜3章の交流A/Bと♥3の実回答の読了後 夜の♥MAXで締めくくり 実回答が恋愛寄りなら夜の告白で恋人/友人を選ぶ 既存関係を維持 恋人絆・本名/泳ぎ・専用LIME/デート/記念日は接続済み 第2章本体の通し到達は別工程",
-    "outing": "♥3の外出（#2025）は lime_outing_samechan_1 → outing_samechan_1 本人から路地裏シネマを紹介された後（第2章以降）に 閉店後のレイトショー（年に一度のサメ映画特集）へ誘う 完了は共通の _outing_done_samechan"
+    "chapter2_boundary": "店（spot）は試煙会を読み終えた翌日から開く（core/affinity-stages.js の shisharkOpen。第3章以降は開いている）。開店の朝に lime_samechan_opening が届く。",
+    "future_private": "既存の泳ぎの原稿はlover_samechan_lv3、本名の原稿はlover_samechan_lv4から正式接続。読了と知識は実際に読んだものだけを記録し、既知の本名は問い直さない。恋人絆Lv1〜5はsamechan-bonds.jsで未読の前段から一つずつ読む。",
+    "assets": "通常・笑顔・びっくり・真剣の4表情。第2章の開店前（工事中）は bg_shishark_preparing_night、開店後は bg_shishark。",
+    "entry_route": "初来店と既存交流2本の後、静かな席→夜の片付けを実読了で記録。♥3の問いかけは既存romanceChoicesへ回答を保存。この前半分岐だけで告白・恋人化は確定しない。 ♥3の問いかけの後、♥4・♥5の来店会話（samechan_shop_heart4／heart5、#2025）を一本ずつ読み、締めくくりの前提にする。♥3の答えで恋愛／友人の分岐を読み、新しい隠し恋愛値の問いは置かない。締めくくり・友人・恋人へ着地済みの旧セーブには出さない。",
+    "later_visits": "片付けの夜（samechan_shop_closing_check）の後、問いかけ・♥4・♥5・締めくくり・シネマ感想・不調が無い来店で samechan_shop_own_seat → samechan_shop_look_away を一度ずつ。既読は _samechan_own_seat_done / _samechan_look_away_done。daily/samechan.js の laterVisits。目をそらす話の読了後、lime_samechan_after_seat が届く。",
+    "max_relationship": "第2〜3章の交流A/Bと♥3の実回答の読了後、夜の♥MAXで締めくくり。実回答が恋愛寄りなら夜の告白で恋人/友人を選ぶ。既存関係を維持。恋人絆・本名/泳ぎ・専用LIME/デート/記念日は接続済み。第2章本体の通し到達は別工程。",
+    "outing": "♥3の外出（#2025）は lime_outing_samechan_1 → outing_samechan_1。本人から路地裏シネマを紹介された後（第2章以降）に、閉店後のレイトショー（年に一度のサメ映画特集）へ誘う。完了は共通の _outing_done_samechan。"
   }
 }

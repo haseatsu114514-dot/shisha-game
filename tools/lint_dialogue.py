@@ -18,6 +18,8 @@ data/dialogue/*.json を走査し、以下を検査:
       恋人のデート remake/data/lover.json は choicePrompt）
 
   WARN（exit は 0 のまま。気付きのため列挙）:
+    - 画面に出る文に句読点「。」「、」が残っている（代わりに半角スペース。2026-12-27 オーナー・#6371。
+      data/ と remake/data/ の JSON を見る。tidy_dialogue_text.py で直せる）
     - 手動改行 \\n（改行はコード側 autoWrap に一本化したい）
     - 1台詞の中で「」『』（）が閉じていない＝一文が吹き出しをまたいでいる
     - 1台詞が全角48文字（24×2行）を超過＝自動改ページで途中で割れやすい
@@ -32,6 +34,8 @@ import json
 import re
 import sys
 from pathlib import Path
+
+from tidy_dialogue_text import marks_left, shown_texts, target_files
 
 REPO = Path(__file__).resolve().parent.parent
 DLG_DIR = REPO / "data" / "dialogue"
@@ -180,8 +184,6 @@ def check_inner(where: str, value, errors: list, warns: list) -> None:
         warns.append(f"{where}: 本心の手動改行はautoWrapに任せる")
     if fullwidth_len(wrapped) > MAX_PAGE_FULLWIDTH:
         warns.append(f"{where}: 本心が括弧込みで48字を超える。短くするか改ページを確認")
-    if text.rstrip("」』）").endswith("。"):
-        warns.append(f"{where}: 本心の末尾「。」は取る")
 
 
 def extra_inner_fields(o, where, errors, warns):
@@ -266,17 +268,6 @@ def main() -> int:
                 if "\\n" in text or "\n" in text:
                     warns.append(f"{where}: 手動改行を含む（画面合わせには使わず、演出意図と語中分割を確認）")
 
-                # 句読点規範（G1・2026-07-07 オーナー指定。正本: .claude/skills/text-style）
-                # 「。……＋短い続き」だけ警告（続きが独立文なら「。……」のままで良い＝tidyと同じ判定）
-                if re.search(r"。(……|…)(?![^。]*。)(?=[^。」』）]{1,8}[」』）]?$)", text):
-                    warns.append(f"{where}: 「。……＋短い続き」→「、……」に（tidy_dialogue_text.py で自動整形可）")
-                if re.match(r"^[「（]?(え|あ|お|わ|うわ|ん)。", text):
-                    warns.append(f"{where}: 冒頭の間投詞のあとは「。」でなく「、」（例: 「え、俺が〜」）")
-                if sp and text.rstrip("」』）").endswith("。"):
-                    warns.append(f"{where}: 台詞の末尾「。」は取る（本作の台詞は末尾句点なしで統一）")
-                if sp and text.count("。") >= 3:
-                    warns.append(f"{where}: 台詞に「。」が3個以上。行の分割を検討（。の多すぎ対策）")
-
                 flen = fullwidth_len(text)
                 if flen > MAX_PAGE_FULLWIDTH:
                     warns.append(f"{where}: 1台詞が全角{flen:.0f}字（>48）。改ページで割れやすい → 台詞を分ける")
@@ -306,6 +297,16 @@ def main() -> int:
     friend_path = REPO / "remake" / "data" / "friends.json"
     if not filt or filt in friend_path.name:
         extra_inner_fields(json.loads(friend_path.read_text(encoding="utf-8")), str(friend_path.relative_to(REPO)), errors, warns)
+
+    # 句読点の規範（正本: .claude/skills/text-style）。見る範囲は整形ツールと同じ
+    for path in target_files():
+        if filt and filt not in path.name:
+            continue
+        try:
+            texts = [t for t in shown_texts(json.loads(path.read_text(encoding="utf-8"))) if marks_left(t)]
+        except json.JSONDecodeError:
+            continue  # 台詞の JSON は上で ERROR にしてある
+        warns += [f"{path.relative_to(REPO)}: 句読点が残っている → 半角スペースに（tidy_dialogue_text.py で直せる）「{t[:40]}」" for t in texts]
 
     if warns:
         print(f"⚠️  WARN ({len(warns)})")

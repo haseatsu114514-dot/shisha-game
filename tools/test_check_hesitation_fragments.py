@@ -25,6 +25,12 @@ class HesitationFragmentsTest(unittest.TestCase):
             ("しゅ、集中して", "しゅ、集"),
             ("き…来るかと思った", "き…来"),
             ("……き……来るかと思った", "き…来"),
+            # 2026-12-28: 句読点の代わりの半角スペース（#6371）でも同じに拾う
+            ("……あ く 暗いのは苦手だわ", "連続:あ、く、暗いのは苦手だわ"),
+            ("『一緒に撮ろう』『い 一緒に……』 何度も練習した跡だ", "い、一"),
+            ("えっと き 来るかと思った", "き、来"),
+            ("……城の人は眠っているので た たぶん ばれません", "た、た"),
+            ("しゅ 集中して", "しゅ、集"),
         ):
             with self.subTest(text=text):
                 self.assertIn(expected, set(segments_start_fragments(text)) - self.allowed)
@@ -41,6 +47,11 @@ class HesitationFragmentsTest(unittest.TestCase):
             "じゃ、行こう",
             "……そうだね……",
             "……ね……。",
+            "え あ つられただけです",
+            "はい さん に いち！",
+            "じゃ 行こう",
+            "……ん 待ってる",
+            "GOOD を 3回 続ける",
         ):
             with self.subTest(text=text):
                 self.assertFalse(set(segments_start_fragments(text)) - self.allowed)

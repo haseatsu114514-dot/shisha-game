@@ -41,7 +41,7 @@ assert(!tsumugiResult.metadata?.add_affinity && !tsumugiResult.lines.some(line =
     .find(dialogue => dialogue.dialogue_id === "ch1_naru_after_return");
   const gate = visit.lines[1];
   assert.deepEqual([gate.condition_type, gate.flag, gate.next_true, gate.next_false], ["flag", "_ch3_naru_reply_meal", "meal", "cup"]);
-  assert.deepEqual(visit.branches.meal.map(line => line.text), ["おう 腹 減ってるか", "うん 今日は飯から だろ？",
+  assert.deepEqual(visit.branches.meal.map(line => line.text), ["おう 腹 減ってるか", "うん 今日は飯からだろ？",
     "焼き目のついたサンドが二つ 俺がひと口かじると なるも自分の分をかじった", "……バナナ ずいぶん熟れてる うまいな これ",
     "だろ いいとこまで待ったんだよ"]);
   assert.equal(visit.branches.cup[0].text, "おう 約束の一台か");

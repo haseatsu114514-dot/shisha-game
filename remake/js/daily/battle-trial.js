@@ -106,7 +106,7 @@ export function battleEntry(s, pin, { on = battleTrialOn(), storage = storageOf(
   const charId = rival.id;
   const name = rival.name && rival.name !== "？？？" ? rival.name : "";
   // ノートの話をする前のなるは、ノートに触れずに受けて立つ。
-  const invitation = charId === "naru" && !s.flags._battle_promises?.naru ? "力試しだって？　手加減はしねえぞ" : invitations[charId];
+  const invitation = charId === "naru" && !s.flags._battle_promises?.naru ? "力試しだって？ 手加減はしねえぞ" : invitations[charId];
   const base = { charId, name, invitation, fresh: !seenBattle(charId, storage) };
   if (pin.closed) return { ...base, enabled: false, reason: pin.status || "休業中" };
   if (tasteDistant(s)) return { ...base, enabled: false, reason: "今の舌じゃ 勝負にならない" };

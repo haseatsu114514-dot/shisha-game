@@ -56,7 +56,7 @@ const pureFunction = (path, name) => {
   const kuraudoRevisitScript = pureFunction("chapters/ch2-preparation.js", "kuraudoRevisitScript");
   const replyFor = flags => kuraudoRevisitScript(revisit, flags).lines[at + 1].text;
   assert.equal(replyFor({ _kuraudo_moonflower_scene: true }), "……夜の景色が浮かんだって言ったろ 今度は 明け方");
-  assert.equal(replyFor({ _kuraudo_moonflower_listen: true }), "……サビ以外も って これ 一曲目の出だしがいい");
+  assert.equal(replyFor({ _kuraudo_moonflower_listen: true }), "……「サビ以外も」って これ 一曲目の出だしがいい");
   assert.equal(replyFor({}), "……キミに聴かせたくて 選んだ");
   assert.equal(kuraudoRevisitScript(revisit, {}), revisit, "no record: the loaded script as is");
   assert.equal(revisit.lines[at + 1].text, "……キミに聴かせたくて 選んだ", "the loaded script is never modified");

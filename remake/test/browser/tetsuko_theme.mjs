@@ -394,6 +394,7 @@ await suite(caseName, async runCheck => {
           while (walker.nextNode()) {
             const node = walker.currentNode;
             for (let i = 0; i < node.length; i++) {
+              if (!node.data[i].trim()) continue; // 行の終わりで折れた空白は幅が無く、位置も読めない
               range.setStart(node, i);
               range.setEnd(node, i + 1);
               const y = Math.round(range.getBoundingClientRect().top);
@@ -408,7 +409,7 @@ await suite(caseName, async runCheck => {
           fits: caption.scrollWidth <= caption.clientWidth && box.bottom <= document.querySelector(".tt-dock").getBoundingClientRect().top &&
             guests.every(guest => guest.getBoundingClientRect().bottom <= box.top) };
       });
-      assert.equal(talk.join(""), "「ほら ボスの風格に引かれて来たよぉ てつこちゃんに気に入られると もっと増えるの」");
+      assert.equal(talk.join(""), "「ほら ボスの風格に引かれて来たよぉ てつこちゃんに気に入られると もっと増えるの」".replaceAll(" ", ""));
       assert(talk.some(row => row.includes("てつこちゃん")), talk.join("/"));
       for (const rows of [talk, narration]) {
         assert.equal(rows.length, 2, rows.join("/"));

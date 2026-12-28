@@ -195,7 +195,7 @@ const DETAIL = {
   ]),
   tunnel: pack("prop:tunnel", [
     [3, ["よし 隠れた", "これで見つかるわけがない"]],
-    [4, ["……しっぽ？　誰の？"]],
+    [4, ["……しっぽ？ 誰の？"]],
     [5, ["今だけ 見つけられないふりをしろ"]],
   ]),
   cage_press: pack("prop:cage_press", [

@@ -119,7 +119,7 @@ function menu() {
       ]),
       sampleButton(),
       el("div.ichi-foot", [
-        button("menu-help", "？　遊び方", () => showHelp(host, settings), "quiet"),
+        button("menu-help", "？ 遊び方", () => showHelp(host, settings), "quiet"),
         el("span", { dataset: { test: "ichi-menu-result" }, text: last ?
           "前回 " + last.scores.join(" 対 ") + "\n" + (last.winner === 0 ? "勝ち" : last.rank === 1 ? "引き分け" : last.players === 4 ? last.rank + "位" : "負け") +
           "　" + record.wins + "勝 " + record.losses + "敗 " + record.draws + "分" : "初めての方は「入門の三口」へ" }),

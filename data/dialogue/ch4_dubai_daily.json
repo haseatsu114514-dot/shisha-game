@@ -63,7 +63,7 @@
         { "speaker": "spice_merchant", "face": "", "text": "でも 使うのは数本だけ お湯に浸けて待つと 色と香りが全部出る" },
         { "speaker": "", "face": "", "text": "店主がグラスの湯に数本落とすと 金色がゆっくり広がっていった" },
         { "speaker": "hajime", "face": "normal", "text": "（量を増やすんじゃなくて 待って引き出す……）" },
-        { "speaker": "hajime", "face": "normal", "text": "（高い葉ほど 少しずつ丁寧に か 帰ったら 詰める量も見直そう）" }
+        { "speaker": "hajime", "face": "normal", "text": "（高い葉ほど 少しずつ丁寧にだな 帰ったら 詰める量も見直そう）" }
       ]
     },
     {
@@ -742,7 +742,7 @@
         { "speaker": "", "face": "", "text": "一口目で アニスの香りが鼻に抜けた 後から リコリスの甘苦さが追いかけてくる" },
         { "speaker": "hajime", "face": "normal", "text": "（林檎の果汁じゃない 二つのスパイスで 林檎を描いてるんだ）" },
         { "speaker": "", "face": "", "text": "tonariで出してきたものより スパイスの輪郭がはっきりしている" },
-        { "speaker": "hajime", "face": "smile", "text": "（この街の定番 か この香りなら 一口でそれと分かる）" }
+        { "speaker": "hajime", "face": "smile", "text": "（この街の定番か この香りなら 一口でそれと分かる）" }
       ]
     },
     {
@@ -1304,7 +1304,7 @@
         { "speaker": "hajime", "face": "normal", "text": "……まだ 夜の早いうちです" },
         { "speaker": "sumi", "face": "normal", "text": "なら もう少し起きてろ 俺は寝る" },
         { "speaker": "", "face": "", "text": "通話は それで切れた 聞き返す間は なかった" },
-        { "speaker": "hajime", "face": "normal", "text": "（入口だけは か ……今の 褒めてたよな）" }
+        { "speaker": "hajime", "face": "normal", "text": "（「入口だけは」か ……今の 褒めてたよな）" }
       ]
     },
     {
@@ -1370,7 +1370,7 @@
         { "speaker": "", "face": "", "text": "画面を見た店員はうなずいて奥へ下がり ライターを一つ持って戻ってきた" },
         { "speaker": "hajime", "face": "surprise", "text": "……あ いえ 火じゃなくて" },
         { "speaker": "", "face": "", "text": "アプリの画面をのぞくと 英語の文の真ん中に「light」とある" },
-        { "speaker": "hajime", "face": "normal", "text": "（軽い と 火 が同じ言葉なのか）" },
+        { "speaker": "hajime", "face": "normal", "text": "（「軽い」と「火」が同じ言葉なのか）" },
         { "speaker": "", "face": "", "text": "言葉はあきらめて 指で炭をつまむ形を作り ボウルの縁へそっと寄せる仕草をした" },
         { "speaker": "cafe_staff", "face": "", "text": "ああ 少し離しましょう" },
         { "speaker": "", "face": "", "text": "店員は笑って 炭を一つだけ外へ動かした 次の一口は ちょうどよかった" },
@@ -1573,7 +1573,7 @@
         { "speaker": "", "face": "", "text": "アプリの読み上げを真似して 天井に向かって小さく言ってみる" },
         { "speaker": "hajime", "face": "normal", "text": "……テイク・ユア・タイム" },
         { "speaker": "", "face": "", "text": "発音を確かめる機能に話しかけると 画面に「もう少しゆっくり」と出た" },
-        { "speaker": "hajime", "face": "surprise", "text": "（ゆっくりどうぞ を ゆっくり言えって言われた）" },
+        { "speaker": "hajime", "face": "surprise", "text": "（「ゆっくりどうぞ」を ゆっくり言えって言われた）" },
         { "speaker": "", "face": "", "text": "三回目で やっと丸がついた" },
         { "speaker": "hajime", "face": "smile", "text": "（座った人に これだけは自分の声で言おう）" }
       ]

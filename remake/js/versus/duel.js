@@ -238,7 +238,7 @@ function setup(ui, config) {
         : join ? "招待を受けたお店で対戦" : "合言葉の入力は「設定」から";
       delete notice.dataset.warning;
       notice.textContent = join ? "相手のお店とルールで対戦！"
-        : config.bestOf === 3 ? "先に2勝！　引き分けは同じ店で再戦"
+        : config.bestOf === 3 ? "先に2勝！ 引き分けは同じ店で再戦"
         : config.friend ? "招待を受けたら合言葉を入力" : "左右の矢印で対戦するお店を変更";
     }
     const heading = el("h1", "選手選択");

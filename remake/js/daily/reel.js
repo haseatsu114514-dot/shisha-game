@@ -1410,7 +1410,7 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt,
     return el("div.rc-reel", [st]);
   });
   const strips3 = reels.map((r) => r.firstChild);
-  const aim = el("div.rc-aim", { text: mode === "pre" ? "先ポワッ！　このまま赤7を狙え──" : mode === "post" ? "ポワッ！　もう1回転 赤7を狙え──" : "" });
+  const aim = el("div.rc-aim", { text: mode === "pre" ? "先ポワッ！ このまま赤7を狙え──" : mode === "post" ? "ポワッ！ もう1回転 赤7を狙え──" : "" });
   const bonus = result.role === "freeze" ? "freeze" : isBig ? "big" : "reg";
   const labelText = el("span.rc-label-text", { text: "BONUS" });
   const label = el("div.rc-label", [labelText]);

@@ -1618,7 +1618,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       summary: [cs.pull.dragonSmoke && "龍の煙で総合評価が少し上昇",
         context.summary, ...(renewal ? [`${servedWord}（${pulls}回吸った）${careFollows ? " この温度から調整が始まる" : ""}`] : []), attackLine, review?.()].filter(Boolean),
       lines: [
-        inRainbow && maker.rainbowBonus > 0 ? "OPの一撃！　虹で完成品質アップ"
+        inRainbow && maker.rainbowBonus > 0 ? "OPの一撃！ 虹で完成品質アップ"
           : inRainbow ? "最適温に合わせられた" : inZone && bands.expressionWeight >= .999 ? "適温で 味の表情を整えられた" : inZone ? "適温に整えられた" : T > ideal[1] ? "少し熱いままだった" : "まだぬるかった",
         tasteCard,
         `${pulls}回吸った`,

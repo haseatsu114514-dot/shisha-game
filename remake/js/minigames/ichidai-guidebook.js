@@ -92,7 +92,7 @@ function heat(host) {
       const { after, base, suit } = report;
       const finish = report.finish ? 2 : 0, points = base + suit + finish;
       result = played
-        ? `<b>${points}点！　次の自分の番は熱${after}から</b>基本${base} ＋ 系統${suit} ＋ 仕上げ${finish}`
+        ? `<b>${points}点！ 次の自分の番は熱${after}から</b>基本${base} ＋ 系統${suit} ＋ 仕上げ${finish}`
         : `<b>出す前 ${before} → 仕上げ ${after}</b>${finish ? "注文の範囲に入るので ＋2点" : "仕上げを2〜3にすると ＋2点"}`;
     }
     host.querySelector(".gb-report").innerHTML = result;
@@ -120,7 +120,7 @@ function echo(host) {
   for (const id of ids) find(host,id).onclick = () => {
     select(host,id);
     const c = CARDS[id], after = 3+c.delta;
-    const advice = after === 4 ? "初手の熱4と一致！　追熱＋2点"
+    const advice = after === 4 ? "初手の熱4と一致！ 追熱＋2点"
       : after === 3 ? "相手の今の熱と同じ 初手の熱4を狙おう" : "冷えすぎ 熱を1上げる札を選ぼう";
     host.querySelector(".gb-report").innerHTML = `<b>熱3 → ${c.name} → 仕上げ${after}</b>${advice}`;
   };

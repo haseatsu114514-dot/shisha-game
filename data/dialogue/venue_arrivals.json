@@ -29,7 +29,7 @@
       "dialogue_id": "axe_bar_first_visit_after",
       "lines": [
         { "speaker": "hajime", "face": "normal", "text": "逢縁はじめです よろしくお願いします" },
-        { "speaker": "maki", "face": "normal", "text": "はじめ ね 決まりは三つだけ 先に覚えな" },
+        { "speaker": "maki", "face": "normal", "text": "はじめだね 決まりは三つだけ 先に覚えな" },
         { "speaker": "maki", "face": "serious", "text": "一つ 線より前に出ない 二つ 斧を取りに行くのは投げ終わってから" },
         { "speaker": "maki", "face": "serious", "text": "三つ 刃は人に向けない 冗談でもだ" },
         { "speaker": "hajime", "face": "normal", "text": "はい 三つ 覚えました" },
@@ -112,7 +112,7 @@
         { "speaker": "maki", "face": "normal", "text": "いらっしゃい 今日は貸し切りみたいなもんだよ" },
         { "speaker": "hajime", "face": "normal", "text": "静かですね 斧の音がしないと 別の店みたいだ" },
         { "speaker": "maki", "face": "smile", "text": "こういう夜は 自分の音がよく聞こえる 刺さった時も 落とした時もね" },
-        { "speaker": "hajime", "face": "normal", "text": "（落とした音まで か ごまかせないな）" },
+        { "speaker": "hajime", "face": "normal", "text": "（落とした音までか ごまかせないな）" },
         { "speaker": "maki", "face": "normal", "text": "好きなレーンを選びな 今日はどっちで投げる？" }
       ]
     },
@@ -126,7 +126,7 @@
         { "speaker": "", "face": "", "text": "言われたとおりに 息を吐いて肩を落とす 首の後ろが 少し軽くなった" },
         { "speaker": "maki", "face": "smile", "text": "そう それ その肩で投げるんだ" },
         { "speaker": "hajime", "face": "smile", "text": "投げる前から 教わってばかりです" },
-        { "speaker": "maki", "face": "normal", "text": "それも店の仕事さ さ 今日は何投いく？" }
+        { "speaker": "maki", "face": "normal", "text": "それも店の仕事さ さあ 今日は何投いく？" }
       ]
     },
     {
@@ -152,7 +152,7 @@
       "lines": [
         { "speaker": "maki", "face": "normal", "text": "来たね 肩は ちゃんと置いてきたかい" },
         { "speaker": "hajime", "face": "smile", "text": "来る途中で 落としてきました" },
-        { "speaker": "maki", "face": "smile", "text": "言うようになったねえ さ どっちで投げる？" }
+        { "speaker": "maki", "face": "smile", "text": "言うようになったねえ さあ どっちで投げる？" }
       ]
     },
     {
@@ -207,7 +207,7 @@
         { "speaker": "hajime", "face": "smile", "text": "自分でも なんで刺さったのか分かってないんですけど" },
         { "speaker": "maki", "face": "normal", "text": "分からないうちは まぐれ もう一回出せたら あんたの腕だ" },
         { "speaker": "hajime", "face": "normal", "text": "じゃあ 今日はそれを確かめに来ました" },
-        { "speaker": "maki", "face": "smile", "text": "いいねえ さ どっちで確かめる？" }
+        { "speaker": "maki", "face": "smile", "text": "いいねえ さあ どっちで確かめる？" }
       ]
     },
     {
@@ -217,7 +217,7 @@
         { "speaker": "hajime", "face": "surprise", "text": "え 自慢って マキさんがですか" },
         { "speaker": "maki", "face": "normal", "text": "そりゃするさ うちで伸びた人は うちの自慢だからね" },
         { "speaker": "hajime", "face": "smile", "text": "……じゃあ 今日は恥をかかせないようにします" },
-        { "speaker": "maki", "face": "smile", "text": "気負わなくていいよ いつもの肩でいきな さ どっちで投げる？" }
+        { "speaker": "maki", "face": "smile", "text": "気負わなくていいよ いつもの肩でいきな さあ どっちで投げる？" }
       ]
     },
     {
@@ -386,7 +386,7 @@
         { "speaker": "sai", "face": "normal", "text": "いらっしゃいませ ちょうど 帯を巻き直していたところです" },
         { "speaker": "hajime", "face": "normal", "text": "帯まで 店で作るんですか" },
         { "speaker": "sai", "face": "smile", "text": "ええ どんな夜に合う本か 一言だけ添えるんです" },
-        { "speaker": "hajime", "face": "normal", "text": "（おすすめの一言 か メニューの横に書くやつだ）" },
+        { "speaker": "hajime", "face": "normal", "text": "（おすすめの一言か メニューの横に書くやつだ）" },
         { "speaker": "sai", "face": "normal", "text": "棚はあちらです 気になる表紙があれば お声がけください" }
       ]
     },
@@ -489,7 +489,7 @@
         { "speaker": "", "face": "", "text": "カウンターの端に 紙の束が留めてあった 誰かの役の 名前と得意なこと" },
         { "speaker": "hajime", "face": "normal", "text": "これ 前の卓のキャラクターシートですか？" },
         { "speaker": "sai", "face": "normal", "text": "ええ お預かりしているんです 役は 次に呼ばれるまでここで休んでいます" },
-        { "speaker": "hajime", "face": "smile", "text": "休んでる か いい言い方ですね" },
+        { "speaker": "hajime", "face": "smile", "text": "「休んでる」か いい言い方ですね" },
         { "speaker": "sai", "face": "smile", "text": "続きを待つ間も 物語のうちですから" },
         { "speaker": "sai", "face": "normal", "text": "さて 今夜は どの物語を開きましょうか" }
       ]
@@ -876,7 +876,7 @@
         { "speaker": "hajime", "face": "smile", "text": "本当かな おはよう ハビーバ" },
         { "speaker": "", "face": "", "text": "名前を呼ぶと ハビーバは鼻を一度鳴らして ゆっくり首を戻した" },
         { "speaker": "khalil", "face": "normal", "text": "返事をした 今日は お前の声を聞く気がある" },
-        { "speaker": "faris", "face": "smile", "text": "叔父さんの通訳 当たるんだよ さ 車に乗って" }
+        { "speaker": "faris", "face": "smile", "text": "叔父さんの通訳 当たるんだよ さあ 車に乗って" }
       ]
     },
     {

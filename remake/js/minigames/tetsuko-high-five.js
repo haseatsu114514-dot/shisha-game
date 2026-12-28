@@ -43,7 +43,7 @@ export function highFive({ el, session, reduced, SE, close, onComplete }) {
     const line = (session.day + round) % 3;
     message.textContent = finished
       ? (session.bondLevel >= TETSUKO_VOICE_LEVEL ? thoughts : endings)[line]
-      : ["上げた前足にタッチしよう", "ぽんっ！　今度は反対の手", "あと一回 せーの……"][count];
+      : ["上げた前足にタッチしよう", "ぽんっ！ 今度は反対の手", "あと一回 せーの……"][count];
     title.textContent = finished ? "息ぴったり！" : "てつことハイタッチ";
   }
 
