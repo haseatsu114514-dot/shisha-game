@@ -181,10 +181,7 @@ await suite("ch1-victory-resume-2190", async check => {
     });
     for (const row of rows.flat()) {
       assert.equal(row.pages.length, 1, `Sentence stays on one page: ${row.text}`);
-      // 2行の境界で省かれる区切りだけを復元する。行内の空白や文字はそのまま照合する。
-      const lines = row.pages[0].split("\n");
-      const separator = row.text.startsWith(lines[0] + " ") ? " " : "";
-      assert.equal(lines.join(separator), row.text);
+      assert.equal(row.pages[0].replaceAll("\n", ""), row.text);
     }
   }, { viewport: { width: 1180, height: 757 } });
 });
