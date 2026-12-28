@@ -3736,14 +3736,30 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
   left: 0; top: 4%; bottom: auto; width: 100%; height: 65%; object-position: center bottom;
   clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
 }
-/* 下端を従来の69%に固定。原画の表示幅だけで寄せ、横移動のtransformと演出のscaleは空けておく。 */
-:root[data-vt-interlude] .ent-card[data-art="graphic"] .ent-portrait {
-  left: calc(50% - 50% * var(--entry-frame, 1)); top: auto; bottom: 31%;
-  width: calc(100% * var(--entry-frame, 1)); height: auto; max-height: 65%;
-  aspect-ratio: var(--entry-frame, 1); object-fit: cover; object-position: center top;
+/* 65%の箱の下に正方形の原画を揃え、斜めの切れ目（右端85%）に向けて薄くする。
+   拡大した絵も同じ位置で消えるよう、原画上の終点と幅を倍率で割り戻す。 */
+:root[data-vt-interlude] .ent-portrait.ent-framed {
+  --entry-edge: 87%;
+  top: auto; bottom: 31%; height: auto; aspect-ratio: 1; max-height: 65%;
+  scale: var(--entry-size); transform-origin: center var(--entry-origin);
   clip-path: none;
-  -webkit-mask-image: linear-gradient(#000 88%, transparent);
-  mask-image: linear-gradient(#000 88%, transparent);
+  mask-image: linear-gradient(171.5deg,
+    #000 calc((var(--entry-edge) - var(--entry-fade)) / var(--entry-size)),
+    transparent calc(var(--entry-edge) / var(--entry-size)));
+}
+/* はじめのパーカーが薄くなる手前で背面の金の柄を消す。 */
+:root[data-vt-interlude] .ent-card[data-frame="hajime"] .ent-backdrop {
+  mask-image: linear-gradient(171.5deg, #000 46%, transparent 57%);
+}
+/* 短い画面では名前の帯に隠れる前にフェードを終える。 */
+@media (min-aspect-ratio: 39 / 71) {
+  :root[data-vt-interlude] .ent-portrait.ent-framed { --entry-edge: 80%; }
+  /* 上を支点に寄るクラウドは、寄り切った時も帯の手前で消す。 */
+  :root[data-vt-interlude] .ent-card[data-frame="kuraudo"] .ent-portrait { --entry-edge: 74%; }
+  /* 2人とも背景を早めに落とし、金の柄や白い筆跡が胸を横切るのを防ぐ。 */
+  :root[data-vt-interlude] .ent-card:is([data-frame="hajime"], [data-frame="kuraudo"]) .ent-backdrop {
+    mask-image: linear-gradient(171.5deg, #000 41%, transparent 52%);
+  }
 }
 :root[data-vt-interlude] .ent-card[data-art="classic"] .ent-portrait {
   top: 9%; height: 60%; object-fit: cover; object-position: center 16%;
@@ -3771,11 +3787,11 @@ body:not(.reduce-shake) .vt-ct[data-ready="1"] .vt-ct-flash { animation: vt-ct-h
 /* 2.8秒の名乗り。入場時の横移動と別軸で寄り、背景をゆっくり引く。 */
 @media (prefers-reduced-motion: no-preference) {
   :root[data-vt-interlude] body:not(.reduce-shake) .ent-card.in .ent-portrait {
-    transform-origin: 50% 80%;
+    transform-origin: 50% var(--entry-origin, 80%);
     animation: ent-arrive .5s var(--ease-snap) both, vt-entry-push 2.8s linear both;
   }
   :root[data-vt-interlude] body:not(.reduce-shake) .ent-card[data-art="graphic"].in .ent-portrait {
-    --entry-zoom: 1.09;
+    --entry-zoom: calc(1.09 * var(--entry-size, 1));
   }
   :root[data-vt-interlude] body:not(.reduce-shake) .ent-card.in .ent-backdrop {
     animation: vt-entry-push 2.8s linear reverse both;
