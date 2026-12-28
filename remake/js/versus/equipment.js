@@ -2,6 +2,7 @@
 import { DB, bgUrl, faceIconUrl } from "../core/data.js";
 import { imageReady } from "../core/ui.js";
 import { el } from "../core/util.js";
+import { duelFaceUrl } from "./duel-face.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { makingArtwork } from "../core/making-art.js";
 import { mountedBowlArtFile } from "../craft/art.js";
@@ -98,7 +99,7 @@ export function chooseEquipment(rival, first, sound, judges, player = null, room
       el("div.sv-kit-stage", samples),
       el("div.sv-kits", { role: "group", "aria-label": "ハガルと熱管理器" }, items),
       el("div.sv-gear-tip", [
-        el("img", { src: player ? faceIconUrl(player.character) : imgFileUrl("ui/face_icons/new/face_hajime.webp"), alt: player?.name ?? "はじめ" }), line,
+        el("img", { src: player ? duelFaceUrl(player.character) : imgFileUrl("ui/face_icons/new/face_hajime.webp"), alt: player?.name ?? "はじめ" }), line,
       ]),
       go,
     ]);
