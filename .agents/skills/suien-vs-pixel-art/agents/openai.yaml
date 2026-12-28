@@ -1,0 +1,4 @@
+interface:
+  display_name: "水煙VSのドット立ち絵"
+  short_description: "採用済みの6人33表情を見本に、本人らしさと全身の見やすさを確認する"
+  default_prompt: "$suien-vs-pixel-art で、指定したキャラの最新の元絵と水煙VSの採用画像を照合し、ドット立ち絵を別コピーで試作して、全身と会話画面で比較してください。"
