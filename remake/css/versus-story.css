@@ -577,6 +577,10 @@
   --chip-h: calc(var(--chips-h) - 10px);
   padding-block: 6px 4px;
 }
+/* 会話の操作列は、画面全体を縮小した後も文字を12px以上に保つ。 */
+.vs-story .vt-shell .vt-chips .vt-chip {
+  font-size: max(12px / var(--sv-scale), 1.25 * var(--u));
+}
 .vs-story .vt-shell button.vs-story-leap {
   top: max(calc(.9 * var(--u)), var(--sv-safe-t));
   height: max(4.6 * var(--u), 44px / var(--sv-scale));

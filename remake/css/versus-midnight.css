@@ -375,6 +375,7 @@
   position:absolute;
   inset:0;
   background:url("../img/ui/versus/spiral.svg") center / 100% 100% no-repeat;
+  mask-image:linear-gradient(transparent 8%,#000 24%);
   opacity:.83;
 }
 @media (prefers-reduced-motion:no-preference) {
@@ -424,11 +425,31 @@
   pointer-events:none;
 }
 
-/* 小型端末では右上の髪飾りを歯車の左に、口元をルビより上に置く。 */
-@media (max-width:370px), (max-height:710px) {
-  .sv-play[data-poster="table"] .sv-sides [data-boss="ageha"] {
-    --at-y:40%;
-    --at-x:39%;
-    --head:min(65cqw,57cqh);
-  }
+/* 大きな見出し・主操作だけをドット書体に。説明や数値には本文用の書体を残す。 */
+#versus.vs-dot-ready :is(.sv-select, .vd-select, .sv-gear) > header > h1 {
+  font-family: var(--font-dot);
+  font-weight: 400;
+  font-style: normal;
+  transform: none;
+  letter-spacing: .015em;
+  -webkit-text-stroke: .035em currentColor;
+}
+#versus.vs-dot-ready :is(.sv-select, .vd-select) > header > h1 {
+  text-shadow: 0 2px #1d0b3a, -1px 3px #a42a72;
+}
+#versus.vs-dot-ready .sv-play[data-poster="table"] .sv-start,
+#versus.vs-dot-ready .sv-free > span,
+#versus.vs-dot-ready .sv-select .sv-pad .vt-a-t,
+#versus.vs-dot-ready .vd-select > footer .sv-go {
+  font-family: var(--font-dot);
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: .035em;
+  -webkit-text-stroke: .04em currentColor;
+}
+#versus.vs-dot-ready .sv-start > small,
+#versus.vs-dot-ready .vd-select > footer .sv-go::after {
+  font-family: var(--font);
+  font-weight: 900;
+  -webkit-text-stroke: 0;
 }
