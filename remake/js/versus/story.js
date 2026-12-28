@@ -22,6 +22,7 @@ const APPRENTICE = "シーシャ屋の見習い";
 
 /** 名前の札に出すもの。note＝名前に添える一言（常連はその人らしさ、名前のある人は、はじめやこの店とのつながり）。 */
 function speakerOf(rival, speaker, face) {
+  if (speaker === "walkIn") return { name: "一見さん", note: "", tint: accentOf("hajime") };
   const regular = rival.judges[SEATS[speaker]];
   if (regular) {
     const everyone = speaker === "all";
@@ -116,8 +117,8 @@ const actorSource = info => selectionPortrait(info.folder, info.face) ?? guestPo
 
 // 高さは日常の会話と同じ（vertical/talk.js）。足元を画面高の138%、身長を118%基準にし、横は顔が中央に来る所に立たせる。
 function actor(speaker, face) {
-  // はじめの視点で進める。自分や常連の台詞では、直前の相手を画面に残す。
-  if (speaker === "hajime" || speaker in SEATS) return null;
+  // はじめの視点で進める。自分やお客さんの台詞では、直前の相手を画面に残す。
+  if (speaker === "hajime" || speaker === "walkIn" || speaker in SEATS) return null;
   const info = portraitInfo(speaker, face);
   const src = actorSource(info);
   const pose = el("img.vt-actor", { src, alt: "", dataset: { id: speaker } });

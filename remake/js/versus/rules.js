@@ -35,9 +35,9 @@ const guests = MOB_ART.tonari;
 //   A・C は初めから持っている葉、B はよその店主からもらう葉。左上から順に回ると、もらった葉が次の店の B に刺さる。
 // treat＝好物で入れた票、hit＝好きな味で入れた票、win＝味は違っても入れた票、spoiled＝苦手な味で落とした票のひとこと。
 // visitor はその回に店へ来ている本編の人物。会話に出るだけで、審査はしない。
-function shop({ judges, ...rival }, clears) {
+function shop({ judges, role = "店主", ...rival }, clears) {
   return {
-    ...rival, who: rival.shop + "の店主", visitor: visitorOf(rival.id, clears),
+    ...rival, who: rival.shop + "の" + role, visitor: visitorOf(rival.id, clears),
     judges: judges.map(({ person, ...guest }, i) => {
       const code = "常連" + "ABC"[i];
       return { ...person, ...guest, code, name: `${code}（${guest.alias}）`, color: COLORS[i] };
@@ -70,7 +70,7 @@ const shops = [
     ],
   },
   {
-    id: "ageha", name: "あげは", title: "バイブスの天才", shop: "MELTY PUFF", bg: "bg_ageha_shop", reward: "white_gummy_bear",
+    id: "ageha", name: "あげは", title: "バイブスの天才", shop: "MELTY PUFF", role: "店長", bg: "bg_ageha_shop", reward: "white_gummy_bear",
     judges: [
       { person: guests["walkers-a"][0], alias: "ひとり応援団", flavor: "peach", comment: "昔話の どんぶらこって流れてくるやつが大好きだ！",
         weights: WEIGHTS.draw, offset: -.25, feel: "軽い", taste: { fruit: "大好き", fresh: "苦手" },
@@ -80,7 +80,7 @@ const shops = [
         swayed: "隣があんなに喜ぶから つられて一票入れたぞ！", draw: "どっちもいいぞ！ 今日は選べない！",
         hitLoss: "好きな味だったぞ！ でも 一票はあっちだ！", cold: "冷めてしまったぞ！ 次は温かいうちにもう一台だ！",
         leaf: "香りが抜けてしまったぞ！ もう少し早く吸いたかった！", burnt: "焦げてしまったぞ！ また来てくれ！" },
-      { person: guests["talkers-b"][1], alias: "まだ迷ってる", flavor: "vanilla", comment: "コンビニのアイス 五分悩んで 結局いつもの白いやつ",
+      { person: guests["talkers-b"][1], alias: "ギャル友", flavor: "vanilla", comment: "コンビニのアイス 五分悩んで 結局いつもの白いやつ",
         weights: WEIGHTS.tech, offset: .25, feel: "普通", taste: { sweet: "大好き", fresh: "好き" },
         treat: "バニラだ！ 五分悩んだ答え ここにあった！", hit: "え これもうパフェじゃん！ 迷わず一票！",
         win: "迷ってたのに 気づいたら入れてた！", lose: "うーん……今日は あっちにしとく！" },
@@ -120,7 +120,7 @@ const shops = [
     ],
   },
   {
-    id: "minto", name: "みんと", title: "人気No.1キャスト", shop: "PEPPERMINT", bg: "peppermint", reward: "mint",
+    id: "minto", name: "みんと", title: "人気No.1キャスト", shop: "PEPPERMINT", role: "店長", bg: "peppermint", reward: "mint",
     judges: [
       { person: guests.first[0], alias: "目が合った", flavor: "lemon", comment: "すっぱいと 片目つぶっちゃうの ……今のウインク 見てた？",
         weights: WEIGHTS.draw, offset: .25, feel: "軽い", taste: { fresh: "大好き", fruit: "好き" },
