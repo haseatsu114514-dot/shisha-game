@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -10 178 166" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="case" x2="1" y2="0">
+      <stop stop-color="#29143e"/>
+      <stop offset=".018" stop-color="#744598"/>
+      <stop offset=".04" stop-color="#deb4fe"/>
+      <stop offset=".064" stop-color="#b18bd8"/>
+      <stop offset=".123" stop-color="#61378f"/>
+      <stop offset=".29" stop-color="#43215e"/>
+      <stop offset=".78" stop-color="#32164e"/>
+      <stop offset=".87" stop-color="#5d3689"/>
+      <stop offset=".942" stop-color="#b68bde"/>
+      <stop offset=".978" stop-color="#633784"/>
+      <stop offset="1" stop-color="#351c50"/>
+    </linearGradient>
+    <linearGradient id="gold" x2=".06" y2="1">
+      <stop stop-color="#fff3d3"/>
+      <stop offset=".15" stop-color="#fbc684"/>
+      <stop offset=".38" stop-color="#e2a767"/>
+      <stop offset=".50" stop-color="#8f5243"/>
+      <stop offset=".61" stop-color="#ffd894"/>
+      <stop offset=".8" stop-color="#fffbe2"/>
+      <stop offset="1" stop-color="#cc8154"/>
+    </linearGradient>
+    <linearGradient id="bronze" x2="1" y2="0">
+      <stop stop-color="#5b2a25"/>
+      <stop offset=".15" stop-color="#c26d35"/>
+      <stop offset=".36" stop-color="#ffefbf"/>
+      <stop offset=".53" stop-color="#efb975"/>
+      <stop offset=".78" stop-color="#995030"/>
+      <stop offset="1" stop-color="#ffbb71"/>
+    </linearGradient>
+    <linearGradient id="halo" x2="0" y2="1">
+      <stop stop-color="#dfb8ff"/>
+      <stop offset=".07" stop-color="#aa74cc"/>
+      <stop offset=".33" stop-color="#8249a4"/>
+      <stop offset=".72" stop-color="#562a73"/>
+      <stop offset="1" stop-color="#32173c"/>
+    </linearGradient>
+    <linearGradient id="tray" x2="0" y2="1">
+      <stop stop-color="#281537"/>
+      <stop offset=".16" stop-color="#582868"/>
+      <stop offset=".3" stop-color="#86569b"/>
+      <stop offset=".32" stop-color="#b074b5"/>
+      <stop offset=".47" stop-color="#885594"/>
+      <stop offset=".76" stop-color="#582554"/>
+      <stop offset="1" stop-color="#321235"/>
+    </linearGradient>
+    <radialGradient id="wine" cx=".44" cy=".2" r=".8">
+      <stop stop-color="#a982ce"/>
+      <stop offset=".53" stop-color="#754c99"/>
+      <stop offset=".83" stop-color="#53306b"/>
+      <stop offset="1" stop-color="#39214e"/>
+    </radialGradient>
+    <linearGradient id="vase" x2="1" y2=".22">
+      <stop stop-color="#514680"/>
+      <stop offset=".19" stop-color="#adfcf1"/>
+      <stop offset=".36" stop-color="#63cedf"/>
+      <stop offset=".75" stop-color="#237a9d"/>
+      <stop offset="1" stop-color="#a2eef7"/>
+    </linearGradient>
+    <linearGradient id="rose" x2="1" y2=".22">
+      <stop stop-color="#632e5c"/>
+      <stop offset=".22" stop-color="#ffedc1"/>
+      <stop offset=".4" stop-color="#ffa97d"/>
+      <stop offset=".78" stop-color="#cb5e72"/>
+      <stop offset="1" stop-color="#ffbdc0"/>
+    </linearGradient>
+    <path id="shell" d="M-9 41Q-9 31 -4 25Q-1 6 20 6Q38 7 48 2Q68 -9 88 2Q98 7 116 6Q137 6 140 25Q145 31 145 41V133Q150 153 131 154H5Q-14 153 -9 133Z"/>
+    <path id="sky" d="M-5 43Q-7 34 0 26Q3 10 19 10Q39 10 49 5Q68 -4 87 5Q97 10 117 10Q133 10 136 26Q143 34 141 43Q141 50 130 50H6Q-5 50 -5 43Z"/>
+    <g id="spark">
+      <path d="M0 -2.9Q.36 -.25 2.45 0Q.2 .42 0 2.9Q-.25 .3 -2.45 0Q-.28 -.34 0 -2.9" fill="#ffefb3" stroke="#fffee4" stroke-width=".22"/>
+    </g>
+    <g id="hookah">
+      <path d="M-1 37Q3 37 4 41Q6 35 11 35M19 45Q24 36 31 39" stroke="#b38ade" stroke-width=".65" fill="none"/>
+      <path d="M14 28C1 17 -4 46 12 44C22 44 34 45 34 37Q34 33 31 30" stroke="#2c1645" stroke-width="3.65" fill="none"/>
+      <path d="M14 28C1 17 -4 46 12 44C22 44 34 45 34 37Q34 33 31 30" stroke="#f1c180" stroke-width="1.85" fill="none"/>
+      <path d="M14 28C1 17 -4 46 12 44C22 44 34 45 34 37Q34 33 31 30" stroke="#9b6879" stroke-width="1.45" stroke-dasharray=".5 1.8" fill="none"/>
+      <g stroke="#361632" stroke-width=".82">
+        <path d="M30 31L26 19L28 18L33 30L32 32Z" fill="url(#gold)"/>
+        <path d="M15 29L10 26Q9 24 11 24L16 26M20 29L23 26L24 27L21 30" fill="url(#bronze)"/>
+        <path d="M15.8 19H19.5L18.8 23L20 25L19 27L20 30H15L16 27L15 25L16.4 23Z" fill="url(#bronze)"/>
+        <path d="M12 14Q17 12 23 14L21 17L19.4 18V21H15.7V18L14 17Z" fill="url(#bronze)"/>
+        <path d="M14 14L15 11L17 10.4L18 13L20 10.6L22 11.5L21 14Z" fill="#372138"/>
+        <path d="M10.7 19Q17.5 20 24.5 19Q24.5 21.5 18 21.5Q11 21.5 10.7 19" fill="url(#gold)"/>
+        <path d="M14.8 30H20.2Q20 33 22.8 35Q28.6 38 25 42Q23 45 17.5 45Q12 45 10 42Q6.4 38 12.2 35Q15 33 14.8 30Z" stroke-width="1.25"/>
+        <rect x="13.6" y="28.6" width="8" height="2.7" rx="1" fill="url(#bronze)"/>
+        <path d="M12.8 43.5Q17.5 44.4 22.2 43.5L23 45.8H12Z" fill="url(#gold)"/>
+      </g>
+      <path d="M10.3 38Q17.5 36.4 24.7 38Q17.5 39.8 10.3 38" fill="#ffffffaa"/>
+      <path d="M13 36Q10 39 12.5 41.4M16 32L15.2 34" fill="none" stroke="white" stroke-width="1.14"/>
+      <circle cx="19" cy="41" r=".85" fill="#fff7c3"/>
+      <circle cx="21.5" cy="39.7" r=".65" fill="#fff7c3"/>
+      <path d="M0 43Q6 49 18 47Q28 48 38 45" stroke="#fad190" fill="none" stroke-width=".8"/>
+      <use href="#spark" x="5.5" y="21"/>
+      <use href="#spark" x="32.5" y="14"/>
+      <path d="M17 10C13 5 24 7 20 3Q25 6 19 8L17 10" fill="#f9e5ff" opacity=".85"/>
+      <path d="M26 19Q23 15 27 14Q30 13 28 10" fill="none" stroke="#e9ceff" opacity=".8" stroke-width=".88"/>
+    </g>
+    <g id="side">
+      <rect x="-3" y="57.4" width="10" height="75.4" rx="5" fill="#381e50" stroke="#fed391" stroke-width=".8"/>
+      <path d="M2 60V130" stroke="#b182b9" fill="none" stroke-width=".6"/>
+      <use href="#spark" transform="translate(2 82) scale(.74)"/>
+      <use href="#spark" transform="translate(2 108) scale(.74)"/>
+      <path d="M-6 63Q-8 93 -6 125" fill="none" stroke="#f4deff" opacity=".54" stroke-width="1.5"/>
+    </g>
+    <path id="hose" d="M126 35C164 45 164 134 155 137Q146 141 146 129" fill="none"/>
+  </defs>
+  <use href="#hose" stroke="#20102e" stroke-width="6.4"/>
+  <use href="#hose" stroke="#8e5ace" stroke-width="4.8"/>
+  <use href="#hose" stroke="#463380" stroke-width="2.9"/>
+  <use href="#hose" stroke="#f6bcff" stroke-width=".7" transform="translate(-.25 -1.5)"/>
+  <use href="#hose" stroke="#ffd990" stroke-width="4.8" stroke-dasharray=".96 3.8" stroke-linecap="butt" opacity=".88"/>
+  <rect x="1" y="141" width="134" height="14" rx="7" fill="#230e26"/>
+  <use href="#shell" fill="url(#case)" stroke="#22112e" stroke-width="2.6"/>
+  <use href="#shell" stroke="url(#gold)" stroke-width="1" fill="none"/>
+  <use href="#sky" fill="url(#wine)" stroke="#ffcf97" stroke-width="1.25"/>
+  <path d="M-3 40Q-3 15 19 13Q32 13 46 8L48 15Q34 20 29 29Q14 31 -3 40M139 40Q139 15 117 13Q104 13 90 8L88 15Q102 20 107 29Q122 31 139 40" fill="white" opacity=".115"/>
+  <use href="#hookah" fill="url(#vase)"/>
+  <use href="#hookah" transform="translate(136) scale(-1 1)" fill="url(#rose)"/>
+  <path d="M-8 49Q7 53 23 51L42 49H94L113 51Q129 53 144 49V53H-8Z" fill="url(#gold)" stroke="#421738" stroke-width=".6"/>
+  <rect x="7.4" y="53" width="121.2" height="85.3" rx="5.5" fill="#26112e" stroke="url(#gold)" stroke-width="1.45"/>
+  <use href="#side"/>
+  <use href="#side" transform="translate(136) scale(-1 1)"/>
+  <path d="M-8 140Q-6 133 8 134H128Q142 133 144 140V144Q143 153 131 153H5Q-7 153 -8 144Z" fill="url(#tray)" stroke="#34102d" stroke-width="1.1"/>
+  <path d="M-6 139Q-5 135.7 9 135.7H127Q141 135.7 142 139M-4 149Q0 152 14 152H122Q136 152 140 149" stroke="#ffc986" stroke-width="1" fill="none"/>
+  <path d="M0 144H136" stroke="#ffdc96" stroke-width="1.25"/>
+  <path d="M2 146H134" stroke="#deb19e" stroke-width=".5"/>
+  <circle cx="68" cy="23.15" r="30.6" stroke="#381e39" stroke-width="1.6" fill="url(#gold)"/>
+  <circle cx="68" cy="23.15" r="28.45" stroke="#713c40" stroke-width=".9" fill="#351726"/>
+  <circle cx="68" cy="23.15" r="26.6" stroke="#d99058" stroke-width="1.3" stroke-dasharray="1.6 2.8" fill="#421c23"/>
+  <rect x="141" y="125" width="10" height="7" rx="2" fill="url(#gold)" stroke="#20102e"/>
+  <rect x="142" y="130" width="8" height="3" rx="1.5" fill="url(#vase)" stroke="#20102e" stroke-width=".8"/>
+</svg>

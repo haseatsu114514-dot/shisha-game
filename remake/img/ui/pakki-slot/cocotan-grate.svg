@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 32" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="c">
+      <stop stop-color="#61343b"/>
+      <stop offset=".18" stop-color="#df9a63"/>
+      <stop offset=".33" stop-color="#a35d42"/>
+      <stop offset=".66" stop-color="#844335"/>
+      <stop offset=".82" stop-color="#e0a065"/>
+      <stop offset="1" stop-color="#523338"/>
+    </linearGradient>
+    <linearGradient id="s" x2="0" y2="1">
+      <stop stop-color="#eee9da"/>
+      <stop offset=".3" stop-color="#fffdff"/>
+      <stop offset=".7" stop-color="#b38da4"/>
+      <stop offset="1" stop-color="#674c63"/>
+    </linearGradient>
+    <linearGradient id="cold" x2="0" y2="1">
+      <stop stop-color="#1a1726"/>
+      <stop offset=".7" stop-color="#32162a"/>
+      <stop offset="1" stop-color="#5b2936"/>
+    </linearGradient>
+    <linearGradient id="hot" x2="0" y2="1">
+      <stop stop-color="#ee5122"/>
+      <stop offset=".7" stop-color="#ffe948"/>
+      <stop offset="1" stop-color="#ff4800"/>
+    </linearGradient>
+    <pattern id="mesh" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path d="M0 0L6 6M6 0L0 6" stroke="#f3d2bc" fill="none" stroke-width=".9"/>
+    </pattern>
+    <g id="grate">
+      <path d="M2 4.5Q2 .8 14 .7L19 5L34 7L49 5L54 .7Q66 .8 66 4.5L59 12Q54 15 34 15Q14 15 9 12Z" fill="url(#c)" stroke="#371329" stroke-width="1.1"/>
+      <path d="M2 4Q3 1 13 1Q21 8 34 7.7Q47 8 55 1Q65 1 66 4Q62 9 34 9Q6 9 2 4Z" fill="inherit" stroke="#471421" stroke-width=".75"/>
+      <path d="M2 4Q3 1 13 1Q21 8 34 7.7Q47 8 55 1Q65 1 66 4Q62 9 34 9Q6 9 2 4Z" fill="url(#mesh)"/>
+      <path d="M2 4.5C5 10 63 10 66 4.5M9 12.1Q34 17 59 12.1" fill="none" stroke="#451e2c" stroke-width="2.35"/>
+      <path d="M2 4.5C5 10 63 10 66 4.5M9 12.1Q34 17 59 12.1" fill="none" stroke="url(#s)" stroke-width="1.25"/>
+      <path d="M12 10.2L16 10.75M19.7 11.2L23.7 11.5M27.5 11.7L31.7 11.8M36.3 11.8L40.5 11.7M44.3 11.5L48.3 11.2M52 10.75L56 10.2" fill="none" stroke="#502029" stroke-width="3.1"/>
+      <path d="M12 10.2L16 10.75M19.7 11.2L23.7 11.5M27.5 11.7L31.7 11.8M36.3 11.8L40.5 11.7M44.3 11.5L48.3 11.2M52 10.75L56 10.2" fill="none" stroke="inherit" stroke-width="1.8"/>
+    </g>
+  </defs>
+  <use href="#grate" fill="url(#cold)" stroke="url(#cold)"/>
+  <use href="#grate" y="16" fill="url(#hot)" stroke="url(#hot)"/>
+</svg>
