@@ -432,14 +432,20 @@
   inset: -360% -155%;
   background: radial-gradient(ellipse, #ffb339da, #ff642580 24%, transparent 68%);
 }
+/* リムの内側に熱源を二つ。楕円は固定し、橙と金の明るい位置だけをずらす。 */
 .sv-play[data-poster="table"] .sv-rig::after {
   content: "";
   position: absolute;
-  inset: .6% 42.6% auto;
-  height: 2.42%;
+  inset: .04% 42.7% auto;
+  height: 3%;
   rotate: -19deg;
   border-radius: 50%;
-  background: radial-gradient(ellipse at 55% 98%, #ffcc68e0, #ff5a2699 44%, transparent 74%);
+  background:
+    radial-gradient(ellipse, #fff7aa 4%, #ffbd35 17%, #ff72258c 46%, transparent 70%) 24% 84% / 40% 66%,
+    radial-gradient(ellipse, #ffda65 4%, #ff6729d9 34%, transparent 71%) 87% 62% / 50% 78%,
+    radial-gradient(ellipse at 51% 92%, #ff992bce, #ff46239c 52%, transparent 80%);
+  background-repeat: no-repeat;
+  pointer-events: none;
 }
 .sv-play[data-poster="table"] .sv-start {
   background: linear-gradient(115deg, #fff48b, #ffe571 56%, #ffcd39);
@@ -476,7 +482,9 @@
     transform-origin: 50% 92%;
     animation: sv-counter-rig .78s cubic-bezier(.19,.82,.22,1) both;
   }
-  .sv-play[data-poster="table"] .sv-rig::after,
+  body:not(.reduce-shake) .sv-play[data-poster="table"] .sv-rig::after {
+    animation: sv-coal-shift 3.6s ease-in-out infinite;
+  }
   .sv-embers::before { animation: sv-coal 2.85s ease-in-out infinite alternate; }
   .sv-embers::after {
     content: "";
@@ -588,6 +596,13 @@
 }
 @keyframes sv-counter-pan { from { translate: -1% -1%; } to { translate: 1.2% 3%; } }
 @keyframes sv-counter-rig { from { transform: scale(.89); } }
+@keyframes sv-coal-shift {
+  0%, 100% { background-position: 23% 86%, 89% 62%, center; opacity: .84; }
+  24% { background-position: 57% 62%, 78% 79%, center; opacity: 1; }
+  45% { background-position: 78% 69%, 21% 62%, center; opacity: .89; }
+  64% { background-position: 69% 76%, 16% 78%, center; opacity: 1; }
+  83% { background-position: 36% 67%, 62% 71%, center; opacity: .77; }
+}
 @keyframes sv-coal { 0%, 41% { opacity: .6; } 19%, 76% { opacity: 1; } 100% { opacity: .76; } }
 @keyframes sv-vapor {
   0% { opacity: 0; transform: rotate(-12deg) scale(.45); }
@@ -622,20 +637,37 @@
   pointer-events: none;
   mask-image: linear-gradient(#000 86%, transparent 98%);
 }
-/* 4人の額縁の奥。火に髪が、皿に指が隠れないよう、台の高さに合わせて影を収める。 */
-.sv-play[data-poster="table"] .sv-sides::before {
+@property --sv-shadow-width { syntax: "<length>"; inherits: true; initial-value: 220px; }
+/* 同じ人影を中央と左右の枠の背景に連続させる。上段の枠幅は親の40%。 */
+.sv-play[data-poster="table"] .sv-sides {
+  --sv-shadow-width: min(69cqw, calc(var(--pipe-height) * .59));
+  --shadow-art:
+    radial-gradient(ellipse, #fffdf6 10%, #ffffe3a6 34%, transparent 70%) 35% 32.35% / 1.5% 6.3% no-repeat,
+    radial-gradient(ellipse, #ffede5 0%, #ffd399cc 28%,transparent 69%) 34.5% 33% / 4% 2.5% no-repeat,
+    linear-gradient(162deg,transparent 40%,#ff6559 43%,#ffecd1 51%,#ffbb79 55%,transparent 60%) 34.5% 31.7% / 11% 3% no-repeat,
+    radial-gradient(ellipse, #ff3c12cc,transparent 70%) 33% 32% / 20% 9% no-repeat,
+    linear-gradient(162deg,transparent 41%,#ce72ff 44%,#ffeaff 53%,#cb7dff 57%,transparent 61%) 65% 27% / 10% 3% no-repeat,
+    radial-gradient(ellipse, #e954ff9e,transparent 66%) 66% 27% / 17% 8% no-repeat,
+    url("../img/ui/versus/silhouette.svg") center / contain no-repeat,
+    radial-gradient(ellipse 45% 38% at 51% 25%, #f57368 20%, #c356d2b5 53%, #7642d262 78%, transparent);
+}
+.sv-play[data-poster="table"] .sv-sides::before,
+.sv-play[data-poster="table"] .sv-sides > span:nth-child(-n+2)::before {
   content: "";
   position: absolute;
   z-index: -1;
   top: 0;
-  left: 51%;
-  translate: -50%;
-  width: min(50cqw, calc(var(--pipe-height) * .43));
+  left: 50%;
+  translate: -50% -1.6%;
+  width: var(--sv-shadow-width);
   aspect-ratio: 260 / 324;
-  opacity: .56;
-  background: url("../img/ui/versus/silhouette.svg") center / contain no-repeat,
-    radial-gradient(ellipse 55% 64% at 50% 32%, #f8cdffbd, transparent 88%);
+  opacity: .91;
+  background: var(--shadow-art);
 }
+.sv-play[data-poster="table"] .sv-sides > span:nth-child(-n+2)::before {
+  left: 125%;
+}
+.sv-play[data-poster="table"] .sv-sides > span:nth-child(2)::before { left: -25%; }
 .sv-play .sv-sides span {
   container-type: size;
   background: radial-gradient(ellipse at 40% 60%, var(--accent), transparent 90%), #160f38;
