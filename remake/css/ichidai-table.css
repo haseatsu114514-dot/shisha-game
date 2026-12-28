@@ -37,7 +37,7 @@
 .ichi-preview .ichi-suit { margin-inline: .2em; }
 .ichi-preview p { font-weight: 500; }
 .ichi-preview .ichi-pair-note { color: #88f1ee; font-size: var(--small); }
-.ichi-points { color: #ffe8c8; word-spacing: .13em; }
+.ichi-points { color: #ffe8c8; --ja-gap: .13em; }
 .ichi-preview.is-perfect { background: radial-gradient(ellipse, #ac643840, transparent 75%); }
 .ichi-estimate strong:last-child { color: var(--sun); font-size: 1.39em; }
 .ichi-game .ichi-actions { z-index: 5; }

@@ -1472,7 +1472,7 @@ html, body { overscroll-behavior: none; }
 }
 .sv-report .sv-totals b {
   font: italic 900 13cqw/1.15 "Suien Poster",var(--font);
-  word-spacing: -.1em;
+  --ja-gap: -.1em;
 }
 .sv-report h2 {
   width: max-content;
