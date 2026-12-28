@@ -3,7 +3,7 @@ import { portraitInfo, bgUrl, faceIconUrl } from "../core/data.js";
 import { makingArtUrl } from "../core/making-art.js";
 import { timeOfDay } from "../core/state.js";
 import { imageReady } from "../core/ui.js";
-import { imgFileUrl } from "../core/img-file.js";
+import { imgFileUrl, vsGearPath } from "../core/img-file.js";
 import { portraitOnly } from "../core/portrait-mode.js";
 import { generatedFlavorArt } from "../daily/shop-product-art.js";
 import { coalCount, coalTypes } from "./coals.js";
@@ -64,7 +64,7 @@ function verticalCraftAssetUrls(step, cs) {
   return [
     ...props,
     ...(artStep === "heat" ? Object.values(coalHeroArt()) : []),
-    ...(VERTICAL_PREVIEW_ART[artStep] || []).map(file => new URL(`previews/portrait-stage/img/${file}.webp`, doc.baseURI).href),
+    ...(VERTICAL_PREVIEW_ART[artStep] || []).map(file => new URL(vsGearPath(`previews/portrait-stage/img/${file}.webp`), doc.baseURI).href),
   ];
 }
 

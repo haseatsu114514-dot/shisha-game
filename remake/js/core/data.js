@@ -1,3 +1,4 @@
+import { vsGearPath } from "../core/img-file.js";
 // データローダとアセット解決。
 // 正本は リポジトリの data/*.json（台詞・キャラ・フレーバー等）。リメイク版はそれを
 // 実行時に fetch するだけで、書き換えも二重コピーもしない。
@@ -321,7 +322,7 @@ export function useManifest(manifest) {
 /** assets/ からの相対パス（例 "backgrounds/bg_x.png"）→ 実際に読む URL */
 export function img(rel) {
   const url = WEBP.has(rel) ? `img/${rel.replace(/\.png$/, ".webp")}` : `${ROOT}assets/${rel}`;
-  return url + faceCorrectionVersion(rel);
+  return vsGearPath(url) + faceCorrectionVersion(rel);
 }
 
 // 旧ファイル名 → 最新版（参照だけ差し替える）

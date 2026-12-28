@@ -12,7 +12,7 @@ import { sessionAtBench } from "../../../craft/session.js";
 import { steamPresets, clockTime } from "../../../craft/steam-time.js";
 import { speech } from "./tutorial.js";
 
-const ART = imgFileUrl("ui/vertical-craft/");
+const ART = imgFileUrl("ui/vertical-craft/ui-ktimer-tall.webp");
 // 縦長のキッチンタイマーの絵（試作の KTIMER）。液晶＝左・上・幅・高さ（絵に対する %）、ボタン＝中心の横・縦・幅・高さ（%）・字の大きさ（cqw）
 const KTIMER = { ar: [885, 1207], lcd: [12.54, 12.84, 74.58, 29.16],
   keys: { min: [29.49, 58.74, 33.0, 13.58, 8.4], sec: [69.04, 58.91, 32.54, 13.25, 8.4], reset: [29.27, 77.97, 32.55, 13.59, 5], start: [68.81, 77.8, 32.09, 13.25, 4.6] } };
@@ -71,7 +71,7 @@ export const timerView = {
         captions.flatMap((line, i) => (i ? [el("br"), line] : [line])));
     }
     const ktimer = el("div.vtc-ktimer", { style: { "--ar": String(KTIMER.ar[0] / KTIMER.ar[1]), aspectRatio: `${KTIMER.ar[0]} / ${KTIMER.ar[1]}` } }, [
-      el("img", { src: `${ART}ui-ktimer-tall.webp`, alt: "", draggable: "false" }), lcd, ...Object.values(keys),
+      el("img", { src: ART, alt: "", draggable: "false" }), lcd, ...Object.values(keys),
     ]);
     const shorten = el("button.vtc-shorten", { type: "button", hidden: true, dataset: { test: "vt-timer-shorten" } });
     const stage = el("div.vtc-timer", [ktimer]);
