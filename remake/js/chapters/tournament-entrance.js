@@ -47,6 +47,15 @@ const MINT_NOTES = Object.freeze({
 
 const NAME = { master_hookah: "王 煙楼" };
 
+// 入場だけの補正。クラウドは原画の頭の高さをあげはに合わせる（35.5% / 23%）。
+// 下を支点に拡大すると頭が画面外へ出るので、この絵だけ上を固定する。
+const ENTRY_FRAMING = Object.freeze({
+  ageha: { fade: 12 },
+  kumicho: { fade: 12 },
+  kuraudo: { fade: 12, zoom: 1.54, origin: "top" },
+  hajime: { fade: 12 },
+});
+
 // 第1章の自分の番では、前夜の過ごし方を思い返す。未選択なら通常のカードを使う。
 export const CH1_EVE_NOTES = Object.freeze({
   practice: "昨日は最後まで通せた。今日もあの手順でいこう",
@@ -118,11 +127,20 @@ export async function playEntrance(chapterOrCards, { auto = Boolean(window.__rem
     for (const [index, c] of cards.entries()) {
       const me = c.id === "hajime";
       const { p, art, background, graphic } = cast[index];
+      const framing = graphic && ENTRY_FRAMING[c.face || c.id];
       await ready[index];
       if (!host.isConnected) return;
       const card = el(`div.ent-card${me ? ".me" : ""}`, { dataset: { art: graphic ? "graphic" : "classic" } }, [
         background ? el("img.ent-backdrop", { src: background, alt: "", onerror: e => e.currentTarget.remove() }) : null,
-        p ? el("img.ent-portrait", { src: p.src, alt: "", onerror: e => e.currentTarget.remove() }) : null,
+        p ? el("img.ent-portrait", {
+          src: p.src, alt: "", onerror: e => e.currentTarget.remove(),
+          class: framing && "ent-framed",
+          style: framing && {
+            "--entry-size": framing.zoom || 1,
+            "--entry-fade": `${framing.fade}%`,
+            "--entry-origin": framing.origin || "bottom",
+          },
+        }) : null,
         tags[index],
         el("div.ent-meta", [
           el("div.ent-ring", { text: c.ring }),
