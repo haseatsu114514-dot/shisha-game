@@ -20,7 +20,7 @@ export const LOADING_COMICS = [
     cast: ["sumi"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2258:sumi-cold-tea）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2258:sumi-cold-tea）",
     caption: "話に夢中で 紅茶が冷めた",
     panels: [
       { src: imgFileUrl("loading/sumi-cold-tea-1.webp"), alt: "はじめがカップを見て「お茶、冷めました。」。スミさんは頬杖をついて「話しすぎたな。」。" },
@@ -33,7 +33,7 @@ export const LOADING_COMICS = [
     cast: ["sumi"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2229:sumi-cloth-fold（復刻一覧の restored-44 と同じ画像））",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2229:sumi-cloth-fold（復刻一覧の restored-44 と同じ画像））",
     caption: "スミさんに ふきんの畳み方を習う",
     panels: [
       { src: imgFileUrl("loading/sumi-cloth-fold-1.webp"), alt: "左: はじめが清潔な白いふきんを持ち「畳み方は？」。スミさんが「角をそろえろ。」。" },
@@ -46,7 +46,7 @@ export const LOADING_COMICS = [
     cast: ["naru"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へどうぞ （PR2246:sweet-unit）",
+    note: "番外編のギャグ漫画です。左から右へどうぞ。（PR2246:sweet-unit）",
     caption: "甘さ控えめって ケーキなら何口？",
     panels: [
       { src: imgFileUrl("loading/sweet-unit-1.webp"), alt: "左: はじめがメニューを持って「甘さ控えめで。」。右のなるが考えて「ケーキなら何口？」。" },
@@ -59,7 +59,7 @@ export const LOADING_COMICS = [
     cast: ["adam"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2258:adam-key-ring）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2258:adam-key-ring）",
     caption: "アダムの鍵には 大きな目印",
     panels: [
       { src: imgFileUrl("loading/adam-key-ring-1.webp"), alt: "左: はじめが「鍵、見つかります？」。右のアダムが鞄から小さな鍵をつまんで「目印がある。」。" },
@@ -72,7 +72,7 @@ export const LOADING_COMICS = [
     cast: ["minto"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2246:mint-ranking）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2246:mint-ranking）",
     caption: "メニューを開いて 人気一位を聞く",
     panels: [
       { src: imgFileUrl("loading/mint-ranking-1.webp"), alt: "左: はじめがメニューを見て「人気一位は？」。右のみんとが自分を指して「みんとです♡」。" },
@@ -85,7 +85,7 @@ export const LOADING_COMICS = [
     cast: ["minto"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2246:mint-service）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2246:mint-service）",
     caption: "メニューの甘さを聞かれたはじめ",
     panels: [
       { src: imgFileUrl("loading/mint-service-1.webp"), alt: "右のみんとが味のメニューを見せて「甘さ、足します？」。左のはじめが少し照れて「味の話ですよね？」。" },
@@ -98,7 +98,7 @@ export const LOADING_COMICS = [
     cast: ["naru"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2246:cake-apology）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2246:cake-apology）",
     caption: "しぼんだケーキを前に反省会",
     panels: [
       { src: imgFileUrl("loading/cake-apology-1.webp"), alt: "なるがしぼんだスポンジケーキを前に「失敗した」。左のはじめが「次がありますよ」と励ます。" },
@@ -111,7 +111,7 @@ export const LOADING_COMICS = [
     cast: ["adam"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2258:adam-photo-album）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2258:adam-photo-album）",
     caption: "アダムのアルバムをのぞいてみる",
     panels: [
       { src: imgFileUrl("loading/adam-photo-album-1.webp"), alt: "左: はじめがアダムのアルバムをのぞいて「旅行の写真です？」。右のアダムが満足げに「いい記録だ。」。" },
@@ -124,7 +124,7 @@ export const LOADING_COMICS = [
     cast: ["kumicho"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2263:restored-01）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2263:restored-01）",
     caption: "強面の店主でも ここはシーシャ屋",
     panels: [
       { src: imgFileUrl("loading/restored-01-1.webp"), alt: "白いチェックのスーツにサングラスのりゅうじが「苦手なもんはあるか。」。はじめは「店、間違えた？」と思う。" },
@@ -137,7 +137,7 @@ export const LOADING_COMICS = [
     cast: ["kumicho"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2263:restored-02）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2263:restored-02）",
     caption: "兄弟の盃だと渡された小箱",
     panels: [
       { src: imgFileUrl("loading/restored-02-1.webp"), alt: "りゅうじが重々しく小箱を差し出して「兄弟の盃だ。」。はじめは驚いている。" },
@@ -150,7 +150,7 @@ export const LOADING_COMICS = [
     cast: ["kumicho", "mashiro"],
     contexts: ["craft", "minigame"],
     minChapter: 4,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2263:restored-05）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2263:restored-05）",
     caption: "噂のシガーマン 正体はすぐそばに",
     panels: [
       { src: imgFileUrl("loading/restored-05-1.webp"), alt: "りゅうじが黒い煙の化け物を思い浮かべながら「シガーマン……化け物だ。」。はじめは聞き入っている。" },
@@ -163,7 +163,7 @@ export const LOADING_COMICS = [
     cast: ["minto"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2263:restored-08）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2263:restored-08）",
     caption: "みんとの持ちネタ 「人気No.1」",
     panels: [
       { src: imgFileUrl("loading/restored-08-1.webp"), alt: "みんとが「人気No.1」の自分のポスターの前で「人気No.1♡」。はじめは感心して「おぉ…！」。" },
@@ -176,7 +176,7 @@ export const LOADING_COMICS = [
     cast: ["rio"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2263:restored-12）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2263:restored-12）",
     caption: "香りを言葉にするのは 意外と難しい",
     panels: [
       { src: imgFileUrl("loading/restored-12-1.webp"), alt: "凛想がクリップボードとペンを差し出して「正直に書いてね。」。はじめは真剣に考えている。" },
@@ -189,7 +189,7 @@ export const LOADING_COMICS = [
     cast: ["samechan"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2263:restored-13）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2263:restored-13）",
     caption: "サメちゃん サメ映画では強がり",
     panels: [
       { src: imgFileUrl("loading/restored-13-1.webp"), alt: "ソファでサメ映画を見ながら、サメちゃんが王冠のサメのぬいぐるみを抱いて「怖くないのじゃ。」。隣のはじめはポップコーンを持って笑顔。" },
@@ -202,7 +202,7 @@ export const LOADING_COMICS = [
     cast: ["mukai_master"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2263:restored-15）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2263:restored-15）",
     caption: "ムカイさんが頼んだ「いつもの」",
     panels: [
       { src: imgFileUrl("loading/restored-15-1.webp"), alt: "茶色の帽子とスーツのムカイさんが渋く「いつものを。」。注文を取るはじめ「はい。」。" },
@@ -215,7 +215,7 @@ export const LOADING_COMICS = [
     cast: ["tsumugi"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2263:restored-17）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2263:restored-17）",
     caption: "はじめがつむぎに似顔絵を頼む",
     panels: [
       { src: imgFileUrl("loading/restored-17-1.webp"), alt: "タブレットで絵を描くつむぎに、はじめが身を乗り出して「俺も描いて。」。" },
@@ -228,7 +228,7 @@ export const LOADING_COMICS = [
     cast: ["hiyori"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2263:restored-18）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2263:restored-18）",
     caption: "弱音を吐いても ひよりは仕事が速い",
     panels: [
       { src: imgFileUrl("loading/restored-18-1.webp"), alt: "ノートパソコンの前で、ひよりが頬杖をついて「私、壊れてしまいそう……」。はじめは心配そう。" },
@@ -241,7 +241,7 @@ export const LOADING_COMICS = [
     cast: ["sai"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2263:restored-19）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2263:restored-19）",
     caption: "ボドゲカフェでまずは見学",
     panels: [
       { src: imgFileUrl("loading/restored-19-1.webp"), alt: "ボードゲームカフェで、サイが穏やかに「見学だけでも。」。はじめ「はい！」。" },
@@ -254,7 +254,7 @@ export const LOADING_COMICS = [
     cast: ["kumicho"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2263:restored-21）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2263:restored-21）",
     caption: "苦手なミントを 注文メモに",
     panels: [
       { src: imgFileUrl("loading/restored-21-1.webp"), alt: "はじめがりゅうじに「ミント、苦手で。」。りゅうじは手帳に書き留めている。" },
@@ -267,7 +267,7 @@ export const LOADING_COMICS = [
     cast: ["adam"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2263:restored-26）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2263:restored-26）",
     caption: "アダムのダブルアップル愛は一生もの",
     panels: [
       { src: imgFileUrl("loading/restored-26-1.webp"), alt: "アダムが改まって招待状を差し出し「大事な報告だ。」。はじめは身構えている。" },
@@ -280,7 +280,7 @@ export const LOADING_COMICS = [
     cast: ["minto"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2263:restored-29）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2263:restored-29）",
     caption: "みんとから渡された投票用紙",
     panels: [
       { src: imgFileUrl("loading/restored-29-1.webp"), alt: "みんとが投票用紙を差し出して「総選挙だよ♡」。はじめは用紙を見ている。" },
@@ -293,7 +293,7 @@ export const LOADING_COMICS = [
     cast: ["ageha"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2263:restored-32）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2263:restored-32）",
     caption: "あげはのぬいぐるみ集めは止まらない",
     panels: [
       { src: imgFileUrl("loading/restored-32-1.webp"), alt: "ぬいぐるみに囲まれた店で、あげはがピンクのクマを抱いて「あと一匹だけ♡」。はじめは困り顔。" },
@@ -306,7 +306,7 @@ export const LOADING_COMICS = [
     cast: ["kumicho", "mashiro"],
     contexts: ["craft", "minigame"],
     minChapter: 4,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2263:restored-33）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2263:restored-33）",
     caption: "シガーマン対策会議に 思わぬ参加者",
     panels: [
       { src: imgFileUrl("loading/restored-33-1.webp"), alt: "りゅうじが黒い影の絵を指して「対策会議だ。」。はじめは真剣に聞いている。" },
@@ -319,7 +319,7 @@ export const LOADING_COMICS = [
     cast: ["rio"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2263:restored-38）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2263:restored-38）",
     caption: "凛想から出された香り当ての問題",
     panels: [
       { src: imgFileUrl("loading/restored-38-1.webp"), alt: "凛想が細い試香紙を差し出して「何の香り？」。はじめは香りを確かめている。" },
@@ -332,7 +332,7 @@ export const LOADING_COMICS = [
     cast: ["naru"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2263:restored-39）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2263:restored-39）",
     caption: "なるに 少しだけ教えてもらう",
     panels: [
       { src: imgFileUrl("loading/restored-39-1.webp"), alt: "はじめがなるに「少しだけ教えて。」。なるがうれしそうにノートを開く。" },
@@ -345,7 +345,7 @@ export const LOADING_COMICS = [
     cast: ["master_hookah"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2374:allcast-wang-lychee）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2374:allcast-wang-lychee）",
     caption: "王煙楼がライチを差し出す",
     panels: [
       { src: imgFileUrl("loading/wang-lychee-1.webp"), alt: "王煙楼がライチを一つはじめに差し出して「むいてごらん。」。はじめは「はい。」と受け取る。" },
@@ -358,7 +358,7 @@ export const LOADING_COMICS = [
     cast: ["sensu"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2374:allcast-sui-stamp-card）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2374:allcast-sui-stamp-card）",
     caption: "会長が名乗って差し出した一枚",
     panels: [
       { src: imgFileUrl("loading/sui-stamp-card-1.webp"), alt: "黒いスーツの千翠が「千翠だ」とカードを差し出す。はじめは緊張して「会長さん……」。" },
@@ -371,7 +371,7 @@ export const LOADING_COMICS = [
     cast: ["sheikh"],
     contexts: ["craft", "minigame"],
     minChapter: 4,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2374:allcast-sheikh-traveler）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2374:allcast-sheikh-traveler）",
     caption: "ドバイで会った旅人は 実は",
     panels: [
       { src: imgFileUrl("loading/sheikh-traveler-1.webp"), alt: "異国の路地で、茶色いフードの外套の男にはじめが「旅の人ですか？」。男は落ち着いて「ただの旅人だ。」。" },
@@ -384,7 +384,7 @@ export const LOADING_COMICS = [
     cast: ["da_silva"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2374:allcast-dasilva-festa-break）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2374:allcast-dasilva-festa-break）",
     caption: "はじめは少し休憩したい",
     panels: [
       { src: imgFileUrl("loading/dasilva-festa-break-1.webp"), alt: "疲れたはじめがソファで「少し休憩を。」。花柄シャツのダ・シルヴァが両腕を広げて「休憩もフェスタだ！」。" },
@@ -397,7 +397,7 @@ export const LOADING_COMICS = [
     cast: ["sensu"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2399:allcast-sui-long-review）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2399:allcast-sui-long-review）",
     caption: "千翠会長の講評は 一言で終わらない",
     panels: [
       { src: imgFileUrl("loading/sui-long-review-1.webp"), alt: "店のカウンターで、はじめが紅茶とお菓子を前に「感想、ください。」。腕を組んだ千翠が「一言で済む。」。" },
@@ -410,7 +410,7 @@ export const LOADING_COMICS = [
     cast: ["sheikh"],
     contexts: ["craft", "minigame"],
     minChapter: 4,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2399:allcast-sheikh-camel-gift）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2399:allcast-sheikh-camel-gift）",
     caption: "シェイクにみかんを一つ渡す",
     panels: [
       { src: imgFileUrl("loading/sheikh-camel-gift-1.webp"), alt: "異国の街角で、はじめがみかんを一つ差し出して「みかん、どうぞ。」。白い民族衣装のシェイクが胸に手を当てて「礼をしよう。」。" },
@@ -423,7 +423,7 @@ export const LOADING_COMICS = [
     cast: ["samechan"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2399:allcast-samechan-watermelon-bite）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2399:allcast-samechan-watermelon-bite）",
     caption: "サメちゃんに丸ごとのスイカ",
     panels: [
       { src: imgFileUrl("loading/samechan-watermelon-bite-1.webp"), alt: "海辺の店で、はじめが丸ごとのスイカを抱えて「スイカ、切ります？」。サメのパペットを持ったサメちゃんが「そのままでよいのじゃ。」。" },
@@ -436,7 +436,7 @@ export const LOADING_COMICS = [
     cast: ["ayatori"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2407:allcast-saku-every-order）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2407:allcast-saku-every-order）",
     caption: "洞吹がはじめの注文を当てるという",
     panels: [
       { src: imgFileUrl("loading/saku-every-order-1.webp"), alt: "店のカウンターで、洞吹が指を立てて「注文、当ててみせる。」。メニューを持ったはじめが「じゃあ、どうぞ。」。" },
@@ -449,7 +449,7 @@ export const LOADING_COMICS = [
     cast: ["ayatori"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2407:allcast-saku-photo-face）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2407:allcast-saku-photo-face）",
     caption: "洞吹から かわいく撮ってと一言",
     panels: [
       { src: imgFileUrl("loading/saku-photo-face-1.webp"), alt: "店の入口の前で、はじめがスマホを構えて「一枚撮りますね。」。洞吹がピースして「かわいく頼むよ。」。" },
@@ -462,7 +462,7 @@ export const LOADING_COMICS = [
     cast: ["ageha"],
     contexts: ["craft", "minigame"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2407:allcast-ageha-full-coord）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2407:allcast-ageha-full-coord）",
     caption: "あげはがはじめの服を選ぶ",
     panels: [
       { src: imgFileUrl("loading/ageha-full-coord-1.webp"), alt: "ピンクの店内で、あげはが服のハンガーを抱えて「コーデしたげる！」。はじめは少し引いて「お手柔らかに。」。" },
@@ -476,7 +476,7 @@ export const LOADING_COMICS = [
     cast: ["ageha"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （91-ageha-model-job）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（91-ageha-model-job）",
     caption: "あげはの新しい仕事は 広告モデル",
     panels: [
       { src: imgFileUrl("loading/ageha-model-job-1.webp"), alt: "あげはの店で、あげはがスマホを高く掲げて大喜び「モデルの仕事取れた！」。はじめが拍手して「雑誌ですか？」。" },
@@ -489,7 +489,7 @@ export const LOADING_COMICS = [
     cast: ["kuraudo"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-rei-castle-cake）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-rei-castle-cake）",
     caption: "クラウドの飾りは ケーキでも黒と赤",
     panels: [
       { src: imgFileUrl("loading/rei-castle-cake-1.webp"), alt: "赤いテーブルの店で、はじめが小さなショートケーキを差し出して「飾り、頼めます？」。絞り袋を持ったクラウドが目を閉じて「……任せて。」。" },
@@ -502,7 +502,7 @@ export const LOADING_COMICS = [
     cast: ["kuraudo"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-rei-mamachari）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-rei-mamachari）",
     caption: "駅まで遠いとこぼしたはじめ",
     panels: [
       { src: imgFileUrl("loading/rei-mamachari-1.webp"), alt: "夜の店先で、紙袋を両手に提げたはじめが「駅まで遠いな…」。黒と赤のロングコートのクラウドが「……送っていく。」。" },
@@ -515,7 +515,7 @@ export const LOADING_COMICS = [
     cast: ["steve"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-steve-lemon-tree）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-steve-lemon-tree）",
     caption: "スティーブにレモンを一個頼む",
     panels: [
       { src: imgFileUrl("loading/steve-lemon-tree-1.webp"), alt: "ピザ店で、はじめが指を一本立てて「レモン、一個ください。」。エプロン姿のスティーブが親指を立てて「ヘイ、オーケー。」。" },
@@ -528,7 +528,7 @@ export const LOADING_COMICS = [
     cast: ["steve"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-steve-magnifier）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-steve-magnifier）",
     caption: "スティーブが待つ ひと口目の感想",
     panels: [
       { src: imgFileUrl("loading/steve-magnifier-1.webp"), alt: "ボックス席で、レモンの飲み物を差し出したスティーブが身を乗り出して「ヘイ、どうだ？」。飲んでいるはじめが「おいしいです。」。" },
@@ -541,7 +541,7 @@ export const LOADING_COMICS = [
     cast: ["volk"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-volk-kitten）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-volk-kitten）",
     caption: "鉄のヴォルクも 子猫にはかなわない",
     panels: [
       { src: imgFileUrl("loading/volk-kitten-1.webp"), alt: "公園のベンチの前で、はじめが白い子猫を差し出して「抱っこしてみます？」。腕を組んだヴォルクが「……不要だ。」。" },
@@ -554,7 +554,7 @@ export const LOADING_COMICS = [
     cast: ["volk"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-volk-hammock）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-volk-hammock）",
     caption: "ヴォルクにもハンモックを勧める",
     panels: [
       { src: imgFileUrl("loading/volk-hammock-1.webp"), alt: "木につるしたハンモックで寝そべるはじめが「楽にしてください。」。横に直立したヴォルクが「了解した。」。" },
@@ -567,7 +567,7 @@ export const LOADING_COMICS = [
     cast: ["salaryman"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-salaryman-fast-fingers）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-salaryman-fast-fingers）",
     caption: "無口な鉄仮面さんも ゲームには夢中",
     panels: [
       { src: imgFileUrl("loading/salaryman-fast-fingers-1.webp"), alt: "店のソファ席で、紅茶を置くはじめが「スマホで何を？」。スマホを横に持つ鉄仮面さんが「……ゲームを。」。" },
@@ -580,7 +580,7 @@ export const LOADING_COMICS = [
     cast: ["salaryman"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-salaryman-make-laugh）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-salaryman-make-laugh）",
     caption: "はじめは鉄仮面さんを笑わせたい",
     panels: [
       { src: imgFileUrl("loading/salaryman-make-laugh-1.webp"), alt: "店のソファ席で、はじめが拳を握って「笑わせてみせます！」。紅茶を持った鉄仮面さんが「……どうぞ。」。" },
@@ -593,7 +593,7 @@ export const LOADING_COMICS = [
     cast: ["dr_charcoal"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-kemuri-jar-machine）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-kemuri-jar-machine）",
     caption: "開かない瓶を博士に任せてみる",
     panels: [
       { src: imgFileUrl("loading/kemuri-jar-machine-1.webp"), alt: "研究室で、はじめがジャムの瓶を握って「ふたが開かない……」。白衣のチャコール博士が手を差し出して「私に任せなさい。」。" },
@@ -606,7 +606,7 @@ export const LOADING_COMICS = [
     cast: ["dr_charcoal"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-kemuri-snow-sandals）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-kemuri-snow-sandals）",
     caption: "雪の日 博士は防寒に自信満々",
     panels: [
       { src: imgFileUrl("loading/kemuri-snow-sandals-1.webp"), alt: "雪の降る外で、はじめが「外、雪ですよ。」。ニット帽・耳当て・マフラー・手袋で着込んだ博士が「防寒は完璧だよ。」。" },
@@ -619,7 +619,7 @@ export const LOADING_COMICS = [
     cast: ["pakki"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-pakki-gum-bubble）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-pakki-gum-bubble）",
     caption: "ココタンにガムを一枚",
     panels: [
       { src: imgFileUrl("loading/pakki-gum-bubble-1.webp"), alt: "公園のベンチで、はじめがガムを差し出して「ガム、いる？」。マイクを持ったココタンが「大好物だぜッ！」。" },
@@ -632,7 +632,7 @@ export const LOADING_COMICS = [
     cast: ["pakki"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-pakki-kendama）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-pakki-kendama）",
     caption: "ココタンの「名人」は 自己申告",
     panels: [
       { src: imgFileUrl("loading/pakki-kendama-1.webp"), alt: "控え室で、けん玉を持ったはじめが「けん玉、できる？」。マイクを持ったココタンが「名人だぜッ！」。" },
@@ -645,7 +645,7 @@ export const LOADING_COMICS = [
     cast: ["emil"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-emil-mustache-smile）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-emil-mustache-smile）",
     caption: "無口なエミルさんも ひげは正直",
     panels: [
       { src: imgFileUrl("loading/emil-mustache-smile-1.webp"), alt: "テーブルで、はじめがお菓子の皿を差し出して「味、どうです？」。腕を組んだエミルが「……悪くない。」。" },
@@ -658,7 +658,7 @@ export const LOADING_COMICS = [
     cast: ["emil"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-emil-evil-eye）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-emil-evil-eye）",
     caption: "トルコの青い目のお守りは 災いよけ",
     panels: [
       { src: imgFileUrl("loading/emil-evil-eye-1.webp"), alt: "エミルが青い目玉のお守りを一つ差し出して「お守りだ。」。両手で受けるはじめが「うれしいです！」。" },
@@ -671,7 +671,7 @@ export const LOADING_COMICS = [
     cast: ["uezono"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-maezono-plain-water）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-maezono-plain-water）",
     caption: "上園さんは 水でもおいしそうに飲む",
     panels: [
       { src: imgFileUrl("loading/maezono-plain-water-1.webp"), alt: "水差しを持ったはじめが「ただの水です。」。コップの水を飲む上園が「おいしいねえ。」。" },
@@ -684,7 +684,7 @@ export const LOADING_COMICS = [
     cast: ["uezono"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-maezono-lemon）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-maezono-lemon）",
     caption: "上園さんはレモン好き かじるのは別",
     panels: [
       { src: imgFileUrl("loading/maezono-lemon-1.webp"), alt: "はじめがくし切りのレモンの皿を出して「レモン、好きですよね。」。目を輝かせた上園が「大好きだねえ。」。" },
@@ -697,7 +697,7 @@ export const LOADING_COMICS = [
     cast: ["da_silva"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-dasilva-blackout-smile）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-dasilva-blackout-smile）",
     caption: "名前のとおり 太陽の笑顔はまぶしい",
     panels: [
       { src: imgFileUrl("loading/dasilva-blackout-smile-1.webp"), alt: "停電した暗い部屋で、はじめが「停電だ……。」。花柄シャツのダ・シルヴァが親指を立てて「任せろ！」。" },
@@ -710,7 +710,7 @@ export const LOADING_COMICS = [
     cast: ["maki"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-maki-relax-shoulders）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-maki-relax-shoulders）",
     caption: "力むはじめに マキさんの短い助言",
     panels: [
       { src: imgFileUrl("loading/maki-relax-shoulders-1.webp"), alt: "斧投げBarのレーンで、斧を構えて力むはじめに、マキが「肩の力、抜きな！」。はじめ「はい……！」。" },
@@ -723,7 +723,7 @@ export const LOADING_COMICS = [
     cast: ["maki"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-maki-ring-toss）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-maki-ring-toss）",
     caption: "マキさんの腕は 斧以外でも冴える",
     panels: [
       { src: imgFileUrl("loading/maki-ring-toss-1.webp"), alt: "夜店の輪投げで、輪を持ったはじめが「輪投げ、やります？」。腕を回すマキが「軽く投げるよ。」。" },
@@ -736,7 +736,7 @@ export const LOADING_COMICS = [
     cast: ["yoru"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-yoru-club-mode）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-yoru-club-mode）",
     caption: "ヨルさんの選曲で 店が一変する",
     panels: [
       { src: imgFileUrl("loading/yoru-club-mode-1.webp"), alt: "落ち着いた店内で、カップを拭くはじめが「音楽、かけます？」。ヘッドホンを首にかけたヨルが「少しだけね。」。" },
@@ -749,7 +749,7 @@ export const LOADING_COMICS = [
     cast: ["yoru"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-yoru-old-photo）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-yoru-old-photo）",
     caption: "はじめが楽屋で見つけた写真立て",
     panels: [
       { src: imgFileUrl("loading/yoru-old-photo-1.webp"), alt: "楽屋の机で、はじめが伏せた写真立てに目を留めて「昔の写真ですか？」。ヨルが慌てて手を伸ばし「……見ないで。」。" },
@@ -762,7 +762,7 @@ export const LOADING_COMICS = [
     cast: ["sai"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-sai-cleaning-game）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-sai-cleaning-game）",
     caption: "サイさんが掃除のルールを説明",
     panels: [
       { src: imgFileUrl("loading/sai-cleaning-game-1.webp"), alt: "ボードゲームカフェで、ほうきを持ったはじめが「掃除、手伝います。」。カードを持ったサイが「では、ルールを。」。" },
@@ -775,7 +775,7 @@ export const LOADING_COMICS = [
     cast: ["shisha_9000"],
     contexts: ["craft"],
     minChapter: 5,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-nine-thousand-pancake）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-nine-thousand-pancake）",
     caption: "SHISHA-9000も 失敗して上達する",
     panels: [
       { src: imgFileUrl("loading/nine-thousand-pancake-1.webp"), alt: "研究所の台所で、きれいに焼けたホットケーキを見たはじめが手を合わせて「初めてで上手！」。フライ返しを持ったSHISHA-9000が「本日の成果です。」。" },
@@ -788,7 +788,7 @@ export const LOADING_COMICS = [
     cast: ["shisha_9000"],
     contexts: ["craft"],
     minChapter: 5,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-nine-thousand-smile-sign）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-nine-thousand-smile-sign）",
     caption: "顔が変わらなくても 伝え方はある",
     panels: [
       { src: imgFileUrl("loading/nine-thousand-smile-sign-1.webp"), alt: "はじめがプレゼントの箱を渡して「今、うれしい？」。受け取ったSHISHA-9000が「表情は出せません。」。" },
@@ -801,7 +801,7 @@ export const LOADING_COMICS = [
     cast: ["noor"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-noor-sand-scarf）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-noor-sand-scarf）",
     caption: "砂漠では スカーフで砂から顔を守る",
     panels: [
       { src: imgFileUrl("loading/noor-sand-scarf-1.webp"), alt: "砂漠で、ヌールが白い布を広げて「砂よけ、巻こうか。」。帽子を押さえるはじめが「助かります。」。" },
@@ -814,7 +814,7 @@ export const LOADING_COMICS = [
     cast: ["noor"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-noor-small-dune）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-noor-small-dune）",
     caption: "砂漠では 遠くの砂丘が小さく見える",
     panels: [
       { src: imgFileUrl("loading/noor-small-dune-1.webp"), alt: "砂漠で、サンドボードを担いだヌールが遠くを指さして「あの丘を滑ろう。」。しゃがんだはじめが「小さいですね。」。" },
@@ -827,7 +827,7 @@ export const LOADING_COMICS = [
     cast: ["mukai_master"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-mukai-hot-coffee）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-mukai-hot-coffee）",
     caption: "渋いムカイさんにも 苦手はある",
     panels: [
       { src: imgFileUrl("loading/mukai-hot-coffee-1.webp"), alt: "店のカウンターで、帽子のムカイさんがコーヒーを置いて「熱いうちに飲め。」。カップを持つはじめが「いただきます。」。" },
@@ -840,7 +840,7 @@ export const LOADING_COMICS = [
     cast: ["tsumugi"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "つむぎはtonariが大好き",
     panels: [
       { src: imgFileUrl("loading/tsumugi-sofa-portraits-1.webp"), alt: "タブレットで絵を描くつむぎに、はじめが「誰の似顔絵？」と尋ねる。" },
@@ -853,7 +853,7 @@ export const LOADING_COMICS = [
     cast: ["hiyori"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2671:allcast-hiyori-ramen-gulp）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2671:allcast-hiyori-ramen-gulp）",
     caption: "食欲がないひよりに まず一口",
     panels: [
       { src: imgFileUrl("loading/hiyori-ramen-gulp-1.webp"), alt: "ラーメン店で、頬杖をついたひよりが「食欲がないの……」。隣のはじめが「一口だけでも。」。" },
@@ -866,7 +866,7 @@ export const LOADING_COMICS = [
     cast: ["faris"],
     contexts: ["craft"],
     minChapter: 4,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2560:allcast-saif-welcome-carpet）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2560:allcast-saif-welcome-carpet）",
     caption: "少し寄ったはじめに 赤い敷物",
     panels: [
       { src: imgFileUrl("loading/faris-welcome-carpet-1.webp"), alt: "ドバイの店の前で、はじめが片手を上げて「少し寄りました。」。丸めた赤い敷物に手をかけたファーリスが「よく来た、ハジメ！」。" },
@@ -879,7 +879,7 @@ export const LOADING_COMICS = [
     cast: ["faris"],
     contexts: ["craft"],
     minChapter: 4,
-    note: "番外編のギャグ漫画です 左から右へお読みください （PR2560:allcast-saif-listen-cushions）",
+    note: "番外編のギャグ漫画です。左から右へお読みください。（PR2560:allcast-saif-listen-cushions）",
     caption: "長い話も全部聞く とファーリス",
     panels: [
       { src: imgFileUrl("loading/faris-listen-cushions-1.webp"), alt: "テラスの小さな机で、はじめが「長くなりますよ。」。頬杖をついたファーリスがにこにこと「全部、聞くよ。」。" },
@@ -893,7 +893,7 @@ export const LOADING_COMICS = [
     cast: ["sumi"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "スミさんが大会に出ろと言う",
     panels: [
       { src: imgFileUrl("loading/hajime-entered-already-1.webp"), alt: "スミさんが布巾を畳みながら、はじめに「大会、出ろ」と告げる。" },
@@ -906,7 +906,7 @@ export const LOADING_COMICS = [
     cast: ["sumi"],
     contexts: ["craft"],
     minChapter: 3,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "冷蔵庫に残ったプリンを発見",
     panels: [
       { src: imgFileUrl("loading/sumi-pudding-permission-1.webp"), alt: "夜の店でスミさんがプリンとスプーンを前に、スマホで「冷蔵庫のプリン、お前のか」。" },
@@ -919,7 +919,7 @@ export const LOADING_COMICS = [
     cast: ["naru"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "タマネギを切る その前に",
     panels: [
       { src: imgFileUrl("loading/naru-onion-tears-1.webp"), alt: "なるがまな板のタマネギに手を置き「泣くかもな」と言う。" },
@@ -932,7 +932,7 @@ export const LOADING_COMICS = [
     cast: ["adam"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "アダムが得意の台詞を語り出す",
     panels: [
       { src: imgFileUrl("loading/adam-stolen-catchphrase-1.webp"), alt: "アダムが指を立て「煙は二種類しかない」と言う。左のはじめが嬉しそうに聞く。" },
@@ -945,7 +945,7 @@ export const LOADING_COMICS = [
     cast: ["minto"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "今日はみんとが呼び込み係",
     panels: [
       { src: imgFileUrl("loading/minto-signboard-recruit-1.webp"), alt: "みんとが手書きの案内黒板を示して「今日は呼び込み係♡」と言う。" },
@@ -958,7 +958,7 @@ export const LOADING_COMICS = [
     cast: ["tsumugi"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "つむぎが絵に合わせたい色",
     panels: [
       { src: imgFileUrl("loading/tsumugi-black-margin-1.webp"), alt: "つむぎが植物画を示し、はじめの黒パーカーを指して「黒、借りていいですか」。" },
@@ -971,7 +971,7 @@ export const LOADING_COMICS = [
     cast: ["rio"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "試香紙を渡す凛想の観察",
     panels: [
       { src: imgFileUrl("loading/rio-scent-expression-1.webp"), alt: "凛想が試香紙を差し出して「声に出さなくていいよ」。" },
@@ -984,7 +984,7 @@ export const LOADING_COMICS = [
     cast: ["hiyori"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "ひよりは仕事を忘れて休みたい",
     panels: [
       { src: imgFileUrl("loading/hiyori-fingers-at-work-1.webp"), alt: "ひよりが腕時計を見て「たまには仕事を忘れたい」。" },
@@ -997,7 +997,7 @@ export const LOADING_COMICS = [
     cast: ["samechan"],
     contexts: ["craft"],
     minChapter: 2,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "コロちゃんに海を見せたい",
     panels: [
       { src: imgFileUrl("loading/samechan-kingdom-waterline-1.webp"), alt: "サメちゃんが王冠をつけたサメの人形を掲げ「海を見せてやろう」。" },
@@ -1010,7 +1010,7 @@ export const LOADING_COMICS = [
     cast: ["ageha"],
     contexts: ["craft"],
     minChapter: 2,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "あげはが頼んだ一枚",
     panels: [
       { src: imgFileUrl("loading/ageha-flash-overload-1.webp"), alt: "あげはがピースし、はじめへ「バチっと撮って！」。" },
@@ -1023,7 +1023,7 @@ export const LOADING_COMICS = [
     cast: ["kumicho"],
     contexts: ["craft"],
     minChapter: 2,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "神崎さんからの真顔の頼み",
     panels: [
       { src: imgFileUrl("loading/kumicho-standing-face-1.webp"), alt: "神崎がサングラスを外して「顔を立ててくれ」。はじめは身構える。" },
@@ -1036,7 +1036,7 @@ export const LOADING_COMICS = [
     cast: ["kuraudo"],
     contexts: ["craft"],
     minChapter: 2,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "黒が似合う とクラウドが言う",
     panels: [
       { src: imgFileUrl("loading/kuraudo-shadow-rose-1.webp"), alt: "クラウドが「……黒が似合う」と言い、はじめが胸を張る。" },
@@ -1049,7 +1049,7 @@ export const LOADING_COMICS = [
     cast: ["salaryman"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "いつもの注文が少し変わった夜",
     panels: [
       { src: imgFileUrl("loading/salaryman-extra-mint-1.webp"), alt: "はじめがいつもの客に「ミント少しですね」と聞く。" },
@@ -1062,7 +1062,7 @@ export const LOADING_COMICS = [
     cast: ["pakki"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "休憩中 グラスに水滴が二つ",
     panels: [
       { src: imgFileUrl("loading/pakki-droplet-finals-1.webp"), alt: "グラスを手にしたはじめが「ちょっと休憩です」。ココタンはグラスの水滴を見つめる。" },
@@ -1075,7 +1075,7 @@ export const LOADING_COMICS = [
     cast: ["sensu", "sumi"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "箱をはさんで 真剣勝負",
     panels: [
       { src: imgFileUrl("loading/sensu-paper-sumo-1.webp"), alt: "スミさんと千翠が卓の箱をはさんで「今度は勝つ」「受けて立つ」。" },
@@ -1088,7 +1088,7 @@ export const LOADING_COMICS = [
     cast: ["dr_charcoal"],
     contexts: ["craft"],
     minChapter: 5,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "博士の白衣にまた同じしみ",
     panels: [
       { src: imgFileUrl("loading/charcoal-repeatable-stain-1.webp"), alt: "はじめがチャコール博士の白衣の袖を指して「また同じ所にしみが」。" },
@@ -1101,7 +1101,7 @@ export const LOADING_COMICS = [
     cast: ["emil"],
     contexts: ["craft"],
     minChapter: 3,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "古いナルギレに新入りがいる",
     panels: [
       { src: imgFileUrl("loading/emil-one-year-part-1.webp"), alt: "はじめが卓上の古いナルギレを見て、何代目かエミルに尋ねる。" },
@@ -1114,7 +1114,7 @@ export const LOADING_COMICS = [
     cast: ["uezono"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "上園は香ばしさが気になる",
     panels: [
       { src: imgFileUrl("loading/uezono-wood-aroma-1.webp"), alt: "紙をかぶせた木のトレーを前に、上園が目を閉じて「すごく香ばしい」。" },
@@ -1127,7 +1127,7 @@ export const LOADING_COMICS = [
     cast: ["sai"],
     contexts: ["craft"],
     minChapter: 3,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "床のマスに沿って席までご案内",
     panels: [
       { src: imgFileUrl("loading/sai-three-squares-1.webp"), alt: "サイが「席までどうぞ」と、床に紙を並べた通路へはじめを案内する。" },
@@ -1140,7 +1140,7 @@ export const LOADING_COMICS = [
     cast: ["maki"],
     contexts: ["craft"],
     minChapter: 1,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "マキが常連の名前を書く黒板",
     panels: [
       { src: imgFileUrl("loading/maki-bigger-name-1.webp"), alt: "はじめが成績黒板を見て「点が伸びた順ですか？」と聞く。" },
@@ -1153,7 +1153,7 @@ export const LOADING_COMICS = [
     cast: ["ayatori"],
     contexts: ["craft"],
     minChapter: 3,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "洞吹の前でくじを引くはじめ",
     panels: [
       { src: imgFileUrl("loading/ayatori-raffle-box-1.webp"), alt: "洞吹が「中身、もう知ってる」と言い、はじめがくじを引く。" },
@@ -1166,7 +1166,7 @@ export const LOADING_COMICS = [
     cast: ["steve"],
     contexts: ["craft"],
     minChapter: 3,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "レモンをひと口 スティーブは記録中",
     panels: [
       { src: imgFileUrl("loading/steve-sour-meter-1.webp"), alt: "はじめがスプーンで味見して「けっこう酸っぱい！」。スティーブがノートに書き留める。" },
@@ -1179,7 +1179,7 @@ export const LOADING_COMICS = [
     cast: ["volk"],
     contexts: ["craft"],
     minChapter: 3,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "証明写真機の案内は「笑顔」",
     panels: [
       { src: imgFileUrl("loading/volk-smile-proof-1.webp"), alt: "「笑顔」と案内のある写真機で、ヴォルクが両手の人差し指を口角に当てる。" },
@@ -1192,7 +1192,7 @@ export const LOADING_COMICS = [
     cast: ["mashiro"],
     contexts: ["craft"],
     minChapter: 3,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "前掛けを結び ましろが一言",
     panels: [
       { src: imgFileUrl("loading/mashiro-sleeping-shift-1.webp"), alt: "ましろが前掛けを結び「今日は起きてるよ」とはじめに告げる。" },
@@ -1205,7 +1205,7 @@ export const LOADING_COMICS = [
     cast: ["mashiro", "tetsuko"],
     contexts: ["craft"],
     minChapter: 3,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "てつこのお気に入りのベンチ",
     panels: [
       { src: imgFileUrl("loading/mashiro-tetsuko-seat-1.webp"), alt: "mukaiの裏口。てつこの隣に空いている座布団を見て、はじめが「ここ、空いてる？」と聞く。" },
@@ -1218,7 +1218,7 @@ export const LOADING_COMICS = [
     cast: ["mukai_master"],
     contexts: ["craft"],
     minChapter: 3,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "濡れた床にお気をつけて",
     panels: [
       { src: imgFileUrl("loading/mukai-dancing-floor-1.webp"), alt: "ムカイさんが帽子を直して「床は滑るぞ」。" },
@@ -1231,7 +1231,7 @@ export const LOADING_COMICS = [
     cast: ["yoru"],
     contexts: ["craft"],
     minChapter: 3,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "レコードを一回 休憩",
     panels: [
       { src: imgFileUrl("loading/yoru-stylus-break-1.webp"), alt: "ヨルがレコードの針を上げ「一回、休憩しよ」。" },
@@ -1244,7 +1244,7 @@ export const LOADING_COMICS = [
     cast: ["tetsuko"],
     contexts: ["craft"],
     minChapter: 3,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "てつこと小さな空き箱",
     panels: [
       { src: imgFileUrl("loading/tetsuko-flattened-box-1.webp"), alt: "はじめが空き箱に手を添え「さすがに小さいね」。てつこは箱のそばに座っている。" },
@@ -1257,7 +1257,7 @@ export const LOADING_COMICS = [
     cast: ["master_hookah"],
     contexts: ["craft"],
     minChapter: 4,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "王煙楼に言われて龍を探す",
     panels: [
       { src: imgFileUrl("loading/wang-dragon-hide-and-seek-1.webp"), alt: "王煙楼が「龍を探してみろ」と言い、はじめが赤い布を持って見回す。" },
@@ -1270,7 +1270,7 @@ export const LOADING_COMICS = [
     cast: ["sheikh"],
     contexts: ["craft"],
     minChapter: 5,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "客間で出された四杯目",
     panels: [
       { src: imgFileUrl("loading/sheikh-fourth-cup-1.webp"), alt: "シェイクが小さく杯を振って「杯を振ると終わりだ」と教える。はじめも杯を手に「もう四杯目です」。" },
@@ -1283,7 +1283,7 @@ export const LOADING_COMICS = [
     cast: ["da_silva"],
     contexts: ["craft"],
     minChapter: 4,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "太陽に会場の出口を聞いたら",
     panels: [
       { src: imgFileUrl("loading/taiyo-dancing-directions-1.webp"), alt: "フェスタ会場で太陽が両腕を広げ「出口はあっちだ！」。" },
@@ -1296,7 +1296,7 @@ export const LOADING_COMICS = [
     cast: ["faris"],
     contexts: ["craft"],
     minChapter: 4,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "レース場で先に線を越える勝負",
     panels: [
       { src: imgFileUrl("loading/faris-shadow-finish-1.webp"), alt: "ファーリスが「先に線を越えた方が勝ち！」と声をかける。" },
@@ -1309,7 +1309,7 @@ export const LOADING_COMICS = [
     cast: ["khalil"],
     contexts: ["craft"],
     minChapter: 4,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "後ろの席が空いている？",
     panels: [
       { src: imgFileUrl("loading/khalil-back-seat-coach-1.webp"), alt: "助手席でベルトを締めたはじめが、ハリールに「後ろ、空いてます」と言う。" },
@@ -1322,7 +1322,7 @@ export const LOADING_COMICS = [
     cast: ["noor"],
     contexts: ["craft"],
     minChapter: 4,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "ヌールと砂丘で滑る練習",
     panels: [
       { src: imgFileUrl("loading/noor-shoe-downhill-1.webp"), alt: "斜面でヌールが、はじめに「自分のペースで滑って」と呼びかける。" },
@@ -1335,7 +1335,7 @@ export const LOADING_COMICS = [
     cast: ["shisha_9000"],
     contexts: ["craft"],
     minChapter: 5,
-    note: "番外編の2コマ漫画 左から右へ",
+    note: "番外編の2コマ漫画。左から右へ。",
     caption: "博士の研究所で会話にひと息",
     panels: [
       { src: imgFileUrl("loading/shisha-9000-place-a-pause-1.webp"), alt: "はじめがSHISHA-9000へ「ちょっと間を置いて」と片手を上げる。" },

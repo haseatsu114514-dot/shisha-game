@@ -416,7 +416,7 @@ function morningCityNotices(nightEvents, day) {
   const tonight = new Set(nightPlan(nightEvents));
   const fixed = nightEvents[state.day];
   if (fixed?.schedule === "fixed" && !fixed.done()) tonight.add(fixed);
-  if (tonight.size) notices.push(`今夜の予定（自動）は${[...tonight].map(event => `「${event.label}」`).join("")}`);
+  if (tonight.size) notices.push(`今夜の予定（自動）は${[...tonight].map(event => `「${event.label}」`).join(" ")}`);
 
   const homeVisits = ["adam", "minto"].map(id => storyVisitDue({ ...state, slot: 0 }, id)
     || storyVisitDue({ ...state, slot: 1 }, id)).filter(Boolean);

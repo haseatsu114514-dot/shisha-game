@@ -411,7 +411,7 @@ export function desertDailySpots(value, day) {
     preview: "bg_dubai_dunes_day", cost: status.price,
     desc: (status.invited ? "ヌールとの約束 滑ったあと 夕日の砂丘に少しだけ残る（ツアー代はいらない） 昼の行動を使う"
       : status.first ? "ヌールと合流し 砂丘でサンドボードを教わる（初回は無料） 昼の行動を使う"
-      : `ヌールと合流して砂丘へ向かう（ツアー代 ${status.price.toLocaleString("ja-JP")}円・約140ディルハム） 昼の行動を使う ${best ? `自己ベスト ${best.score.toLocaleString("ja-JP")}点／${best.rank}` : ""}`) + ` ${masteryLine(value, "desert")}`,
+      : `ヌールと合流して砂丘へ向かう（ツアー代 ${status.price.toLocaleString("ja-JP")}円・約140ディルハム） 昼の行動を使う${best ? ` 自己ベスト ${best.score.toLocaleString("ja-JP")}点／${best.rank}` : ""}`) + ` ${masteryLine(value, "desert")}`,
     unavailable: status.ok ? "" : status.why === "今日はもう砂丘へ行った" ? "今日はもう砂丘へ行った また明日" : status.why.startsWith("お金") ? status.why : "砂丘へは昼に出かける",
     unavailableTag: tag, hasNew: () => status.ok && (status.first || status.invited) }));
   return spots;

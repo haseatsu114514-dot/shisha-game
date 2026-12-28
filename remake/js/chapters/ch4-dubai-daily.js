@@ -742,8 +742,8 @@ async function visitInn(io, owner, staminaGuard) {
   if (!pending) {
     const trialOpen = innTrialDue(state);
     const choice = await modal({ title: trialOpen ? "宿の作業台" : "宿",
-      body: (trialOpen ? "持ってきた葉で一台試せる 試作は1行動 休むなら体力が戻る "
-        : "今日は どう過ごそう 休むなら体力が戻る ") + (innDayCallHint()?.full || ""),
+      body: [trialOpen ? "持ってきた葉で一台試せる 試作は1行動 休むなら体力が戻る"
+        : "今日は どう過ごそう 休むなら体力が戻る", innDayCallHint()?.full].filter(Boolean).join(" "),
       options: [
         ...(companion ? [{ label: `${displayName(companion, state, { context: "private" })}と過ごす（同行）`, value: "companion", test: "ch4-inn-companion", primary: true }] : []),
         ...(trialOpen ? [{ label: "一台試作する", value: "trial", test: "ch4-inn-trial", primary: !companion }] : []),

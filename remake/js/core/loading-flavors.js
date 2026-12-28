@@ -1,4 +1,4 @@
-// 本編のデータ取得前から読めるよう、12月14日版のパッケージに合わせた店頭名と二行の紹介だけを持つ。
+// 本編のデータ取得前から読めるよう、店頭名と二行の紹介だけを持つ。
 // メーカーは絵に印字されたもの（#5296）。src は img/ からの相対パス。
 // 香りや名前の由来を短く紹介する。好みが分かれる組み合わせは一例として扱う。
 const packageFor = (maker, folder, shape, extension = "webp") => (id, name, first, second) => ({
@@ -6,9 +6,9 @@ const packageFor = (maker, folder, shape, extension = "webp") => (id, name, firs
 });
 
 const ah = packageFor("アルファーヘブン", "af-master", "box");
-const dobaj = packageFor("ドバジ", "dobaj", "angled-box");
-// 右下に影が焼き込まれていないドバジの箱。影を隠す切り抜き（loading.css）を使うと、箱の角が欠ける。
-const dobajClean = (...args) => ({ ...dobaj(...args), clean: true });
+const dobaj = packageFor("ドバジ", "dobaj", "box");
+const jibier = packageFor("ジビィエール", "jibier", "box");
+const nightside = packageFor("ナイトサイド", "nightside", "box");
 const afsahr = packageFor("アフサール", "afsahr", "box");
 const forcefect = packageFor("フォースフェクタ", "forcefect", "tin");
 const fuwari = packageFor("フワリ", "fuwari", "pouch");
@@ -97,7 +97,7 @@ export const LOADING_FLAVORS = [
   dobaj("cassis", "カシス",
     "カシスは フランス語で黒すぐり",
     "濃い甘みを紅茶の渋みで締める人も"),
-  dobajClean("white_musk", "ホワイトムスク",
+  dobaj("white_musk", "ホワイトムスク",
     "白い花を思わせる やわらかな香り",
     "煙が消えたあとも かすかに残ります"),
   dobaj("dragonfruit", "ドラゴンフルーツ",
@@ -119,8 +119,8 @@ export const LOADING_FLAVORS = [
     "お祭りの綿あめを思わせる香り",
     "煙も軽く 舌の上ですっとほどけます"),
   dobaj("popcorn", "ポップコーン",
-    "映画館のロビーに漂う あの香ばしさ",
-    "キャラメルと合わせて甘くする人も"),
+    "弾けた粒の 甘じょっぱい刺激",
+    "バターを足すと 映画館の香りに"),
   dobaj("hazelnut", "ヘーゼルナッツ",
     "ローストしたナッツの香りと淡い甘み",
     "コーヒーの香りにコクを添えます"),
@@ -142,10 +142,88 @@ export const LOADING_FLAVORS = [
   dobaj("biscuit", "ビスケット",
     "焼けた小麦に じゅわっとバター",
     "紅茶に合わせると香ばしさが際立つ"),
-  dobajClean("flower_mix", "フラワーミックス",
+  dobaj("flower_mix", "フラワーミックス",
     "薔薇や茉莉花を束ねたような",
     "甘く濃い花の香りが長く残る"),
 
+  dobaj("oolong", "ウーロン",
+    "茶葉を丸めて ころんとした粒に",
+    "桃の甘さを残す 軽いお茶です"),
+  dobaj("green_tea", "緑茶",
+    "摘みたての若葉を思わせる香り",
+    "すっと涼しく あとから少し渋い"),
+  dobaj("yuzu", "ゆず",
+    "皮をむくと広がる あの酸っぱい香り",
+    "ヒノキと合わせて ゆず湯の気分"),
+  dobaj("butter", "バター",
+    "熱いパンの上でとろけるバター",
+    "甘さは控えめで 煙に厚みが出ます"),
+  dobaj("cucumber", "キュウリ",
+    "薄切りを一枚 水に浮かべたような",
+    "ほのかに青くて涼しい香り"),
+  dobaj("linden_tea", "リンデンティー",
+    "リンデンは西洋菩提樹のこと",
+    "淡い黄色の花から 蜜の香り"),
+  dobaj("brown_sugar", "黒糖",
+    "さとうきびの汁を煮詰めて固めた砂糖",
+    "少し強めの熱で 甘みが長続き"),
+  dobaj("pancake", "パンケーキ",
+    "ふっくら焼いた生地の軽い甘さ",
+    "ベリーをのせても 蜜をかけても"),
+  dobaj("kashmir", "カシミール",
+    "花の香りをまとった濃いスパイス",
+    "ひとつまみでも ぐっと前に出ます"),
+  dobaj("cactus", "サボテン",
+    "みずみずしい果肉と 茎の青い香り",
+    "酸味のあとに 涼しさが残ります"),
+  dobaj("peanut_butter", "ピーナッツバター",
+    "炒った落花生をすりつぶした香ばしさ",
+    "バナナと合わせると ねっとり濃厚"),
+  dobaj("sansho", "山椒",
+    "青い実をかむと 舌にぴりっと刺激",
+    "ゆずと同じ ミカン科の植物です"),
+  dobaj("hojicha", "ほうじ茶",
+    "茶の葉や茎を 強い火で焙じたお茶",
+    "熱を上げると 香ばしさが際立つ"),
+  dobaj("matcha", "抹茶",
+    "茶筅で濃く点てた一服のほろ苦さ",
+    "ミルクの中でも お茶が主役"),
+
+  jibier("yogurt", "ヨーグルト",
+    "ひんやり甘酸っぱい 白いひとさじ",
+    "熟したマンゴーと合わせてラッシー風"),
+  jibier("almond_tofu", "杏仁豆腐",
+    "杏仁は 杏の種の中にあるもの",
+    "少し混ぜると ふわっと花の香り"),
+  jibier("maple_syrup", "メープルシロップ",
+    "カエデの樹液を煮詰めた琥珀色の蜜",
+    "パンケーキに とろりとひとさじ"),
+  jibier("lemon_cake", "レモンケーキ",
+    "焼きたての生地に レモンの砂糖衣",
+    "煙は厚く 後味はきゅっと酸っぱい"),
+  jibier("mastic", "マスティック",
+    "枝から滴る樹脂が 固まって乳白色に",
+    "すっと鼻を抜ける涼しさが長く続く"),
+  jibier("osmanthus", "金木犀",
+    "秋の帰り道 ふと足を止めたあの香り",
+    "小さな花から 熟した杏のような甘み"),
+  jibier("bergamot", "ベルガモット",
+    "ほろ苦い果皮と 白い花の香り",
+    "紅茶に添えるとアールグレイ風に"),
+  jibier("white_chocolate", "ホワイトチョコ",
+    "低めの熱で ミルクの甘さがふわり",
+    "甘酸っぱい苺を包むような香りです"),
+  jibier("tiramisu", "ティラミス",
+    "ココアの苦みの下に 甘いクリーム",
+    "コーヒーを重ねると ほろ苦さが増す"),
+
+  nightside("nightside_hibiscus_tea", "ハイビスカスティー",
+    "深い赤色の 花のお茶",
+    "熱を上げるとベリーのような酸味が"),
+
+  afsahr("cherry", "レッドチェリー",
+    "赤い実をかじると 濃い甘酸っぱさ",
+    "あとから洋酒のような香りが少し"),
   afsahr("raspberry", "ラズベリー",
     "ラズベリーは木苺の仲間",
     "紅茶に混ぜても甘酸っぱさがくっきり"),
@@ -230,6 +308,9 @@ export const LOADING_FLAVORS = [
   onepan("blue_guava", "ブルーグァバ",
     "熟したグァバの とろりとした甘さ",
     "皮ごとかじったような酸味も"),
+  onepan("chili_sauce", "チリソース",
+    "唐辛子の辛みに お酢の酸味がきりり",
+    "ほんの少しでも舌がひりひり"),
   onepan("final_free", "ファイナルフリー",
     "雨上がりの草木？ それとも花の蜜？",
     "正体のわからない緑の香り"),

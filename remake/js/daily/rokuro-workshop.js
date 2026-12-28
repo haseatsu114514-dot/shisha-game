@@ -86,8 +86,8 @@ export async function visitWorkshop({ signal, isCurrent = () => true, holdSaveUn
       const use = keepBest ? `手元の${heldLabel}を残す` : held ? `手元の${heldLabel}と入れ替える` : "";
       const pick = await modal({ title: spec.name, signal: controller.signal,
         renderDetails: () => pickupTicket(spec, status),
-        body: `${spec.family === "phunnel" ? "保温系と好相性" : "直熱系向き"} ${pending.warped ? "縁に歪みあり " : ""}`
-          + use,
+        body: [spec.family === "phunnel" ? "保温系と好相性" : "直熱系向き",
+          pending.warped && "縁に歪みあり", use].filter(Boolean).join(" "),
         options: [{ label: keepBest ? "手元の器を装備" : "受け取って装備", value: "equip", test: "rokuro-equip", primary: true },
           { label: keepBest ? "装備を変えずに完了" : "受け取って保管", value: "store", test: "rokuro-store" },
           { label: "あとで受け取る", value: null, test: "rokuro-back" }] });

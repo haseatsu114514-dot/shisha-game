@@ -81,7 +81,7 @@ export function detail(id) {
   const mates = Object.values(CARDS).filter(b => b.id === c.partner || b.partner === id);
   const names = mates.map(b => `「${b.name}」`).join("か");
   const combo = c.kind === "trick" ? "技は基本2点 ペアは成立しません 1枚目に出すと相手の追熱を封じます（専属サメちゃんは突破）" :
-    `${c.kind === "staff" ? "ブレンド" : "キャスト"}と組むと＋1点 ${names ? names + "となら代わりに＋2点" : ""}`;
+    `${c.kind === "staff" ? "ブレンド" : "キャスト"}と組むと＋1点${names ? ` ${names}となら代わりに＋2点` : ""}`;
   return `<div class="info">
     <div class="traits">${suitMark(c.suit)} ・ ${label[c.kind]} ・ ${c.title}</div>
     <h3>${c.name}</h3>

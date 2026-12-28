@@ -90,7 +90,7 @@ export function fixedNightVisitBlock(events, spot) {
         why: "この後もtonariに行くから 今は別のところにしよう",
         tag: "この後 必須の予定あり",
         mapSummary: "夜の行動後に自動来店\n今は別の場所へ",
-        desc: `今夜はtonariで本編の予定${ev.label ? `「${ev.label}」` : ""}がある それまで客としての一服・シフトには入れない tonariの用事は 夜の予定がない日に回そう ${homeRig ? "配合の試作なら 寝る前の家シーシャでもできる" : ""}`,
+        desc: `今夜はtonariで本編の予定${ev.label ? `「${ev.label}」` : ""}がある それまで客としての一服・シフトには入れない tonariの用事は 夜の予定がない日に回そう${homeRig ? " 配合の試作なら 寝る前の家シーシャでもできる" : ""}`,
       };
     }
     for (const key of ev.doneKeys || []) flags.add(key);

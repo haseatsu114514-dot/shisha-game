@@ -298,8 +298,8 @@ export function chapterFiveCateringSpot(value = state) {
     mapSummary: `${entry.title}\n${when(booking.jobDay, entry, value.day)}・つむぎが担当`,
     desc: `${entry.title} ${booking.jobDay - value.day > 0 ? `${booking.jobDay - value.day}日後` : "今日"}の${slotWord(entry)}はつむぎが担当 手取り${yen(booking.payout)} 自分は別の行動を選べる`,
     unavailable: "つむぎに任せている 自分は別の行動を選ぼう", unavailableTag: "つむぎが担当" });
-  spot.desc = `${entry.title}（${entry.client}から・${slotWord(entry)}の会） 自分で行くと手取り${yen(entry.payout)} `
-    + (nextDelegationDay(value) !== null ? `つむぎに任せると${yen(entry.delegatedPayout)}` : "");
+  spot.desc = `${entry.title}（${entry.client}から・${slotWord(entry)}の会） 自分で行くと手取り${yen(entry.payout)}`
+    + (nextDelegationDay(value) !== null ? ` つむぎに任せると${yen(entry.delegatedPayout)}` : "");
   const block = cateringSlotBlock(entry, value);
   return Object.freeze(block ? { ...spot, silentReveal: true, unavailable: block.why, unavailableTag: block.tag } : spot);
 }

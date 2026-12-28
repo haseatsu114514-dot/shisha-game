@@ -175,7 +175,7 @@ function friendHint(id) {
   const place = placeName(id);
   const invite = state.chapter === 5 && contactKnown(id) && DB.friends?.friends?.[id]?.invite;
   if (place && bondAfterNext(state, id)?.kind === "story")
-    return `${place}で まだ聞いていない話がある ${invite ? "LIMEから一服にも誘える" : ""}`;
+    return `${place}で まだ聞いていない話がある${invite ? " LIMEから一服にも誘える" : ""}`;
   if (invite) return "LIMEの「こちらから誘う」で 一緒に一服できる";
   return "お店やLIMEで これからも交流できる";
 }

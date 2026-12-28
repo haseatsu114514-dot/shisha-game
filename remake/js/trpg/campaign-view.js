@@ -562,7 +562,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
             trialNotes?.complete(scenario.title);
             // 進行・報酬・夜の枠はリプレイの選択より前に一度だけ保存。LOADで選択を失っても卓は完了済み。
             const progressSaved = save() !== false;
-            archiveStatus = progressSaved ? "" : "ゲームの進行を保存できませんでした ";
+            archiveStatus = progressSaved ? "" : "ゲームの進行を保存できませんでした";
             lastGain = clubGain(before, clubRecord(state, resources.catalog));
             let decided = false;
             return { club: lastGain, outcome, chooseReplay: makeReplay && (keep => {
@@ -575,8 +575,8 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
               let outcome = "failed";
               try { outcome = saveTrpgReplay(state, scenario.id, makeReplay(), save); } catch { /* 完了済みの進行は残す */ }
               if (outcome === "saved") archiveStatus = "本棚にリプレイを保存しました";
-              else if (outcome === "full") archiveStatus += "本棚の保存上限に達しました 前のリプレイは残っています";
-              else if (outcome === "failed") archiveStatus += "本棚にリプレイを保存できませんでした";
+              else if (outcome === "full") archiveStatus = [archiveStatus, "本棚の保存上限に達しました 前のリプレイは残っています"].filter(Boolean).join(" ");
+              else if (outcome === "failed") archiveStatus = [archiveStatus, "本棚にリプレイを保存できませんでした"].filter(Boolean).join(" ");
               return archiveStatus;
             }) };
           }
