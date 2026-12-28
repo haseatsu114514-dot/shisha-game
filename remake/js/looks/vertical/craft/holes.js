@@ -13,7 +13,6 @@ import { HOLE_TEMPLATES, DEFAULT_HOLE_TEMPLATE, ringsForTemplate } from "../../.
 import { TUTORIAL_STEP_HELP } from "../../../craft/bench-ui.js";
 import { sayLines, speech } from "./tutorial.js";
 
-const FOIL = imgFileUrl("ui/making/foil_interactive_top.webp");
 // 箔の上の穴の半径（箔の幅を200とした値。試作の HOLE_R）。本編の穴の深さ（.foil-hole の shallow・small・wide・large）ごと
 // 2026-12-05 #4874: 旧 3／4／5 は小さすぎて（画面で直径 5〜9px・差は1〜2px）針先の輪の内側に隠れ、浅い／深いの差が見えなかった。
 // 実際の穴径比（0.2：1：1.35：1.7）を保ったまま、輪より外へはみ出す大きさへ広げた（判定・採点は本編の HOLE_SIZES のまま変えない）
@@ -122,7 +121,9 @@ export const holesView = {
     const needle = liveSvg.firstElementChild;
     const grow = needle.querySelector(".vtc-grow"), halo = needle.querySelector(".vtc-grow-halo"), pressArc = needle.querySelector(".vtc-press-arc");
     const dots = el("div.vtc-foil-dots"); // 前回の穴の開け直しで押す穴
-    const foil = el("div.vtc-foil", { dataset: { test: "vt-holes-foil" } }, [el("img", { src: FOIL, alt: "", draggable: "false" }), marks, dots]);
+    const foil = el("div.vtc-foil", { dataset: { test: "vt-holes-foil" } }, [el("img", {
+      src: imgFileUrl("ui/making/foil_interactive_top.webp"), alt: "", draggable: "false",
+    }), marks, dots]);
     const pic = el("div.vtc-holes-pic", [foil]);
 
     // ---- 配置選び

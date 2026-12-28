@@ -20,7 +20,6 @@ import { waterBottle, waterBottleFinish } from "./water-bottle.js";
 import { drawImpact, drawTargets, drawWantsOf, wantMarks, waterAdvice } from "./draw-wants.js";
 import { speech } from "./tutorial.js";
 
-const ART = imgFileUrl("ui/vertical-craft/");
 // 内側の左右の壁（高さ y での x）。水面の波を壁で跳ね返すのに使う
 function bottleWalls(inner) {
   const pts = inner.slice(1, -1).split(" L").map((p) => p.split(" ").map(Number)), n = pts.length / 2;
@@ -96,7 +95,8 @@ export const waterView = {
       const a = angle * Math.PI / 180, dx = x - px, dy = y - py;
       return [px - shift + scale * (dx * Math.cos(a) - dy * Math.sin(a)), py + scale * (dx * Math.sin(a) + dy * Math.cos(a))];
     };
-    const bottle = el("div.vtc-bottle", { style: sinkStyle, html: `<img class="vtc-sink" src="${ART}ui-sink-faucet.webp" alt="" draggable="false">
+    const faucet = imgFileUrl("ui/vertical-craft/ui-sink-faucet.webp");
+    const bottle = el("div.vtc-bottle", { style: sinkStyle, html: `<img class="vtc-sink" src="${faucet}" alt="" draggable="false">
       <svg class="vtc-bottle-svg" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><clipPath id="${id}"><path class="vtc-w-clip" d="${inner}"/></clipPath>
         <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d5dfe0"/><stop offset="0.2" stop-color="#9bb2ba"/><stop offset="1" stop-color="#5b7482"/></linearGradient>
         <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c3d6db" stop-opacity="0.55"/><stop offset="0.4" stop-color="#fff" stop-opacity="0.92"/><stop offset="1" stop-color="#a8c4cc" stop-opacity="0.65"/></linearGradient></defs>
@@ -109,7 +109,7 @@ export const waterView = {
         <g clip-path="url(#${id})">${waterBottleFinish(id, shape, skin, waterY(WATER.high))}
           <path class="vtc-w-line2" d="M0 ${waterY(WATER.low)}H${w} M0 ${waterY(WATER.high)}H${w}"/></g>
         <g clip-path="url(#${id})"><g class="vtc-w-drops">${"<circle r=\"0\"/>".repeat(7)}</g></g></svg>
-      <img class="vtc-sink front" src="${ART}ui-sink-faucet.webp" alt="" draggable="false"><i class="vtc-cabinet"></i>` });
+      <img class="vtc-sink front" src="${faucet}" alt="" draggable="false"><i class="vtc-cabinet"></i>` });
     const { spillCutPct } = rigPerformance(cs?.equip?.rig);
     const spillStatus = el("span.vtc-water-loss", { hidden: true, "aria-hidden": "true" });
     // 吸い感の目盛り。読み上げは絵の aria-label（吸い感　〇〇）が受け持つ
