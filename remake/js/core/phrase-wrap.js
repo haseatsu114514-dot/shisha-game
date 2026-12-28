@@ -8,8 +8,8 @@ import { inShortGroup, phraseChunks } from "../vn/text.js";
 const MIN_FONT = 12; // 読ませる文字の下限（text-style スキル）
 const LONG_CODE = /[0-9A-Za-z]{24}/; // 引き継ぎコードなどの文字列。どこで折れてもよい
 const WORTH = /[\u3040-\u30ff\u3400-\u9fff]|[0-9A-Za-z][0-9A-Za-z,.]{4}/;
-// 自分で行を組む文字（会話の本文は vn/text.js の autoWrap。選ぶ場面の問いかけ .ask は組まれない）と、文字として読ませない物
-const OWN_LINES = ".vt-text:not(.ask > .vt-text), .vt-inner, .vn-text, .vn-inner, ph-w, ruby, script, style, textarea, option, noscript, #vt-measure";
+// 自分で行を組む文字（会話本文とスポットライトの説明。選ぶ場面の問いかけ .ask は組まれない）と、文字として読ませない物
+const OWN_LINES = ".vt-text:not(.ask > .vt-text), .vt-inner, .vn-text, .vn-inner, .vtc-tut-text, ph-w, ruby, script, style, textarea, option, noscript, #vt-measure";
 const KATAKANA = /[ァ-ヴー]/, WORD = /[0-9A-Za-z]/;
 // 前の語から離さない数字と記号（「ミント 1」「5 / 9」）と、空白の後ろの金額（「歩合 1,500円・」）。後ろに単位の付く数字（「3個」）は別の語
 const FIGURE_HEAD = /^(\s*[0-9０-９:：=＝×→／/・,.%％]+\s*$|\s*[0-9０-９,.]+\s*[:：／/]\s*(?![0-9０-９])|\s+¥?[0-9０-９,.]+円?\s*(?:[・／]\s*|$))(.*)$/s;
