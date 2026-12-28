@@ -1,6 +1,6 @@
 {
   "includeRomance": false,
-  "note": "会話内容に沿う仮の推奨返答。既存の好感度報酬や分岐は変更しない。味の好み・購入・創作方針・相手の不在の選択は示さない。",
+  "note": "会話内容に沿う仮の推奨返答 既存の好感度報酬や分岐は変更しない 味の好み・購入・創作方針・相手の不在の選択は示さない",
   "choices": {
     "ch1_naru_first:naru_first_scout": {
       "target": "naru",
@@ -110,7 +110,7 @@
         "rest"
       ],
       "preferred": "help",
-      "reason": "店を開けたい気持ちを止めず、手だけ貸す"
+      "reason": "店を開けたい気持ちを止めず 手だけ貸す"
     },
     "remake_ch2_ageha_gummy:ch2_ageha_gummy_why": {
       "target": "ageha",
@@ -120,7 +120,7 @@
         "wait"
       ],
       "preferred": "wait",
-      "reason": "「なんで」と急がせず、本人が言葉にするのを待つ"
+      "reason": "「なんで」と急がせず 本人が言葉にするのを待つ"
     },
     "remake_ch2_kuraudo_chat:ch2_kuraudo_first_chat": {
       "target": "kuraudo",
@@ -130,7 +130,7 @@
         "b"
       ],
       "preferred": "a",
-      "reason": "知らなくても来ていいと受け取ると、クラウドが自分も最初は知らなかったと話してくれる"
+      "reason": "知らなくても来ていいと受け取ると クラウドが自分も最初は知らなかったと話してくれる"
     },
     "ch2_naru_confrontation:ch2_naru_response": {
       "target": "naru",
@@ -140,7 +140,7 @@
         "push"
       ],
       "preferred": "listen",
-      "reason": "言い返さず、スマホを伏せてなるの話を最後まで聞く"
+      "reason": "言い返さず スマホを伏せてなるの話を最後まで聞く"
     },
     "samechan_shop_quiet_seat:samechan_quiet_seat_light": {
       "target": "samechan",
@@ -150,7 +150,7 @@
         "softer"
       ],
       "preferred": "settled",
-      "reason": "客の目で落ち着くと伝えると、サメちゃんがその向きに決める"
+      "reason": "客の目で落ち着くと伝えると サメちゃんがその向きに決める"
     },
     "outing_samechan_1:samechan_outing_cover": {
       "target": "samechan",
@@ -160,7 +160,7 @@
         "ask"
       ],
       "preferred": "quiet",
-      "reason": "怖がっているのを指摘せず、黙って隣に寄る"
+      "reason": "怖がっているのを指摘せず 黙って隣に寄る"
     },
     "ch2_ageha_bond_question:bond_q1_ageha": {
       "target": "ageha",
@@ -180,7 +180,7 @@
         "work"
       ],
       "preferred": "personal",
-      "reason": "同僚の分ではなく、ましろちゃんと飲むお茶だと伝える"
+      "reason": "同僚の分ではなく ましろちゃんと飲むお茶だと伝える"
     },
     "ch3_mashiro_recovery:mashiro_recovery_tea": {
       "target": "mashiro",
@@ -190,7 +190,7 @@
         "tea_quiet"
       ],
       "preferred": "tea_ask",
-      "reason": "いつもましろが聞く「お茶、飲む？」を今度ははじめから返す"
+      "reason": "いつもましろが聞く「お茶 飲む？」を今度ははじめから返す"
     }
   }
 }

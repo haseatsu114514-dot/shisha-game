@@ -2,11 +2,11 @@
   "id": "leaf-mail",
   "version": 2,
   "title": "葉っぱ耳の郵便猫",
-  "subtitle": "時計坂の町と、宛名のにじんだ手紙",
+  "subtitle": "時計坂の町と 宛名のにじんだ手紙",
   "author": "灯森こはる",
   "collection": "船灯文庫・小さな卓の冒険 03",
   "duration": "約10分",
-  "premise": "大きな月の夜、時計坂の町。郵便猫ミトンが、宛名のにじんだ手紙を持ってきた。『月のよく見える家の、だれかへ』。夜番たちは、誰に届けるだろう。",
+  "premise": "大きな月の夜 時計坂の町 郵便猫ミトンが 宛名のにじんだ手紙を持ってきた 『月のよく見える家の だれかへ』 夜番たちは 誰に届けるだろう",
   "fiction": {
     "town": "時計坂の町",
     "shop": "夜番の詰所",
@@ -16,7 +16,7 @@
     {
       "id": "tsumugi",
       "part": "GM",
-      "role": "案内と、郵便猫ミトン",
+      "role": "案内と 郵便猫ミトン",
       "color": "#b8a3cc",
       "costumeRole": "mitten",
       "costumeSpeaker": "郵便猫ミトン",
@@ -32,7 +32,7 @@
       "role": "{pc}／新米の夜番",
       "color": "#89bbc4",
       "ability": "ひらめき",
-      "abilityText": "成功しなかったら、小さい目を一度だけ振り直す",
+      "abilityText": "成功しなかったら 小さい目を一度だけ振り直す",
       "abilityType": "reroll",
       "sheet": {
         "name": "ピム",
@@ -43,7 +43,7 @@
           "talk": 4,
           "nerve": 2
         },
-        "trait": "町の道なら覚えた。夜の見回りは、まだ少しどきどきする"
+        "trait": "町の道なら覚えた 夜の見回りは まだ少しどきどきする"
       }
     },
     {
@@ -52,7 +52,7 @@
       "role": "{pc:hiyori}／早口の灯りともし",
       "color": "#dab978",
       "ability": "灯りの段取り",
-      "abilityText": "配達の支度をするとき、判定に一度だけ＋7",
+      "abilityText": "配達の支度をするとき 判定に一度だけ＋7",
       "abilityType": "prepare",
       "sheet": {
         "name": "ユラ",
@@ -63,8 +63,8 @@
           "talk": 2,
           "nerve": 2
         },
-        "trait": "梯子をのぼりながら、町の噂を全部しゃべる。口も足も町一番速い",
-        "likes": "焼きいもの屋台。両手に一本ずつ"
+        "trait": "梯子をのぼりながら 町の噂を全部しゃべる 口も足も町一番速い",
+        "likes": "焼きいもの屋台 両手に一本ずつ"
       },
       "alternatives": {
         "regulara": {
@@ -79,7 +79,7 @@
       "role": "{pc:adam}／無口な鐘つき",
       "color": "#c9463a",
       "ability": "鐘の口上",
-      "abilityText": "手紙を渡すとき、判定に一度だけ＋7",
+      "abilityText": "手紙を渡すとき 判定に一度だけ＋7",
       "abilityType": "serve",
       "sheet": {
         "name": "レオン",
@@ -90,8 +90,8 @@
           "talk": 4,
           "nerve": 3
         },
-        "trait": "返事はふだん鐘で。めったに口を開かないが、声はよく通る",
-        "likes": "町が眠ったあとの鐘楼。鐘の掃除"
+        "trait": "返事はふだん鐘で めったに口を開かないが 声はよく通る",
+        "likes": "町が眠ったあとの鐘楼 鐘の掃除"
       },
       "alternatives": {
         "regularb": {
@@ -106,7 +106,7 @@
   "checks": {
     "listen": {
       "title": "ミトンの話を聞く",
-      "hint": "宣言した夜番の能力で判定。結果にかかわらず、話の続きを聞けます。",
+      "hint": "宣言した夜番の能力で判定 結果にかかわらず 話の続きを聞けます",
       "success": "trpg_leaf_mail_listen_success",
       "mixed": "trpg_leaf_mail_listen_mixed",
       "trouble": "trpg_leaf_mail_listen_trouble",
@@ -116,8 +116,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "talk",
-          "label": "しゃがんで、目線を合わせる",
-          "detail": "{pc}がミトンの前にしゃがみ、ゆっくり話を聞く",
+          "label": "しゃがんで 目線を合わせる",
+          "detail": "{pc}がミトンの前にしゃがみ ゆっくり話を聞く",
           "declare": "trpg_leaf_mail_declare_listen_talk"
         },
         {
@@ -125,8 +125,8 @@
           "actor": "hiyori",
           "sheet": "hiyori",
           "stat": "eye",
-          "label": "灯りを寄せて、宛名を見る",
-          "detail": "{pc:hiyori}が灯りを近づけ、にじんだ宛名をよく見る",
+          "label": "灯りを寄せて 宛名を見る",
+          "detail": "{pc:hiyori}が灯りを近づけ にじんだ宛名をよく見る",
           "declare": "trpg_leaf_mail_declare_listen_look"
         },
         {
@@ -134,15 +134,15 @@
           "actor": "adam",
           "sheet": "adam",
           "stat": "talk",
-          "label": "帽子を取って、郵便猫を迎える",
-          "detail": "{pc:adam}が詰所の戸口で帽子を取り、ミトンを迎える",
+          "label": "帽子を取って 郵便猫を迎える",
+          "detail": "{pc:adam}が詰所の戸口で帽子を取り ミトンを迎える",
           "declare": "trpg_leaf_mail_declare_listen_greet"
         }
       ]
     },
     "prepare": {
       "title": "配達の支度をする",
-      "hint": "宣言した夜番の能力で、道順の確認や手紙の支度を判定します。",
+      "hint": "宣言した夜番の能力で 道順の確認や手紙の支度を判定します",
       "success": "trpg_leaf_mail_prepare_success",
       "mixed": "trpg_leaf_mail_prepare_mixed",
       "trouble": "trpg_leaf_mail_prepare_trouble",
@@ -153,8 +153,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "hand",
-          "label": "自分の手で、手紙を包む",
-          "detail": "{pc}が選んだ包み方で、丁寧に手紙を整える",
+          "label": "自分の手で 手紙を包む",
+          "detail": "{pc}が選んだ包み方で 丁寧に手紙を整える",
           "declare": "trpg_leaf_mail_declare_prepare_self"
         },
         {
@@ -163,7 +163,7 @@
           "sheet": "hiyori",
           "stat": "hand",
           "label": "{pc:hiyori}が支度を整える",
-          "detail": "道具と道順を、手早くそろえる",
+          "detail": "道具と道順を 手早くそろえる",
           "declare": "trpg_leaf_mail_declare_prepare_plan"
         },
         {
@@ -171,7 +171,7 @@
           "actor": "adam",
           "sheet": "adam",
           "stat": "nerve",
-          "label": "届ける道を、先に見てくる",
+          "label": "届ける道を 先に見てくる",
           "detail": "{pc:adam}が夜道をひと足先に確かめる",
           "declare": "trpg_leaf_mail_declare_prepare_scout"
         }
@@ -179,7 +179,7 @@
     },
     "serve": {
       "title": "手紙を届ける",
-      "hint": "宣言した夜番の能力で判定。どの出目でも結末へ進みます。",
+      "hint": "宣言した夜番の能力で判定 どの出目でも結末へ進みます",
       "success": "trpg_leaf_mail_serve_success",
       "mixed": "trpg_leaf_mail_serve_mixed",
       "trouble": "trpg_leaf_mail_serve_trouble",
@@ -191,7 +191,7 @@
           "sheet": "hajime",
           "stat": "talk",
           "label": "ミトンに声をかける",
-          "detail": "{pc}が選んだ渡し方を、ミトンに伝える",
+          "detail": "{pc}が選んだ渡し方を ミトンに伝える",
           "declare": "trpg_leaf_mail_declare_serve_word"
         },
         {
@@ -199,8 +199,8 @@
           "actor": "hiyori",
           "sheet": "hiyori",
           "stat": "eye",
-          "label": "渡す時を、見はからう",
-          "detail": "{pc:hiyori}が窓の灯りを見て、ちょうどいい時を待つ",
+          "label": "渡す時を 見はからう",
+          "detail": "{pc:hiyori}が窓の灯りを見て ちょうどいい時を待つ",
           "declare": "trpg_leaf_mail_declare_serve_wait"
         },
         {
@@ -209,14 +209,14 @@
           "sheet": "adam",
           "stat": "talk",
           "label": "届ける前にひと言かける",
-          "detail": "{pc:adam}が緊張するミトンに、ひと言声をかける",
+          "detail": "{pc:adam}が緊張するミトンに ひと言声をかける",
           "declare": "trpg_leaf_mail_declare_serve_speech"
         }
       ]
     },
     "twist": {
       "title": "飛ばされた手紙を追う",
-      "hint": "宣言した夜番の能力で判定。どの出目でも物語は続きます。",
+      "hint": "宣言した夜番の能力で判定 どの出目でも物語は続きます",
       "success": "trpg_leaf_mail_twist_success",
       "mixed": "trpg_leaf_mail_twist_mixed",
       "trouble": "trpg_leaf_mail_twist_trouble",
@@ -226,8 +226,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "nerve",
-          "label": "先頭で、風の中へ飛びだす",
-          "detail": "{pc}が風に向かって駆けだし、手紙を追う",
+          "label": "先頭で 風の中へ飛びだす",
+          "detail": "{pc}が風に向かって駆けだし 手紙を追う",
           "declare": "trpg_leaf_mail_declare_twist_dash"
         },
         {
@@ -244,8 +244,8 @@
           "actor": "adam",
           "sheet": "adam",
           "stat": "talk",
-          "label": "町の窓に、呼びかける",
-          "detail": "{pc:adam}が窓から顔を出した人に、手紙の行方を聞く",
+          "label": "町の窓に 呼びかける",
+          "detail": "{pc:adam}が窓から顔を出した人に 手紙の行方を聞く",
           "declare": "trpg_leaf_mail_declare_twist_call"
         }
       ]
@@ -303,19 +303,19 @@
     {
       "id": "keeper",
       "label": "丘の灯台守へ",
-      "description": "毎晩、町に灯りをともすおばあさんへの手紙。",
+      "description": "毎晩 町に灯りをともすおばあさんへの手紙",
       "discussion": "trpg_leaf_mail_discuss_keeper"
     },
     {
       "id": "child",
       "label": "引っ越した子へ",
-      "description": "遠くの町へ越していった子どもへの手紙。",
+      "description": "遠くの町へ越していった子どもへの手紙",
       "discussion": "trpg_leaf_mail_discuss_child"
     },
     {
       "id": "painter",
       "label": "ミトンを描いた人へ",
-      "description": "ミトン自身が書いた、絵描きへのお礼の手紙。",
+      "description": "ミトン自身が書いた 絵描きへのお礼の手紙",
       "discussion": "trpg_leaf_mail_discuss_painter"
     }
   ],
@@ -326,19 +326,19 @@
       {
         "id": "roof",
         "label": "屋根の道",
-        "description": "猫と月だけが知っている、屋根づたいの近道。",
+        "description": "猫と月だけが知っている 屋根づたいの近道",
         "response": "trpg_leaf_mail_choice_route_roof"
       },
       {
         "id": "river",
         "label": "川沿いの道",
-        "description": "水面の月を追って、川下へ続く長い道。",
+        "description": "水面の月を追って 川下へ続く長い道",
         "response": "trpg_leaf_mail_choice_route_river"
       },
       {
         "id": "stairs",
         "label": "坂の階段",
-        "description": "百段をのぼって、丘の上へ向かう道。",
+        "description": "百段をのぼって 丘の上へ向かう道",
         "response": "trpg_leaf_mail_choice_route_stairs"
       }
     ],
@@ -346,19 +346,19 @@
       {
         "id": "wax",
         "label": "封蝋",
-        "description": "赤い封蝋に月の印。昔ながらの、きちんとした手紙。",
+        "description": "赤い封蝋に月の印 昔ながらの きちんとした手紙",
         "response": "trpg_leaf_mail_choice_wrap_wax"
       },
       {
         "id": "flower",
         "label": "押し花",
-        "description": "封筒の帯に、丘の青い花を一輪挟む。",
+        "description": "封筒の帯に 丘の青い花を一輪挟む",
         "response": "trpg_leaf_mail_choice_wrap_flower"
       },
       {
         "id": "bell",
         "label": "小さな鈴",
-        "description": "封筒の角で、ちりんと鳴る。誰からか、音で分かる。",
+        "description": "封筒の角で ちりんと鳴る 誰からか 音で分かる",
         "response": "trpg_leaf_mail_choice_wrap_bell"
       }
     ],
@@ -366,19 +366,19 @@
       {
         "id": "hand",
         "label": "手渡し",
-        "description": "顔を見て、まっすぐ渡す。",
+        "description": "顔を見て まっすぐ渡す",
         "response": "trpg_leaf_mail_choice_handover_hand"
       },
       {
         "id": "window",
         "label": "窓辺にそっと置く",
-        "description": "起こさないように。朝、見つけてもらう。",
+        "description": "起こさないように 朝 見つけてもらう",
         "response": "trpg_leaf_mail_choice_handover_window"
       },
       {
         "id": "song",
         "label": "歌と一緒に",
-        "description": "ミトンの歌を添えて、手紙を渡す。",
+        "description": "ミトンの歌を添えて 手紙を渡す",
         "response": "trpg_leaf_mail_choice_handover_song"
       }
     ],
@@ -386,19 +386,19 @@
       {
         "id": "run",
         "label": "走って追いかける",
-        "description": "手紙の影を追って坂を駆ける。",
+        "description": "手紙の影を追って坂を駆ける",
         "response": "trpg_leaf_mail_choice_tactic_run"
       },
       {
         "id": "kite",
         "label": "凧で受け止める",
-        "description": "詰所の凧を揚げ、手紙の飛ぶ先へ回り込む。",
+        "description": "詰所の凧を揚げ 手紙の飛ぶ先へ回り込む",
         "response": "trpg_leaf_mail_choice_tactic_kite"
       },
       {
         "id": "bird",
         "label": "夜の鳥に頼む",
-        "description": "時計塔のふくろうに、ひと声かける。",
+        "description": "時計塔のふくろうに ひと声かける",
         "response": "trpg_leaf_mail_choice_tactic_bird"
       }
     ]
@@ -407,7 +407,7 @@
     {
       "id": "keeper",
       "ending": "lamp",
-      "arrival": "『月のよく見える家』までなら読めます。油のにおいがします",
+      "arrival": "『月のよく見える家』までなら読めます 油のにおいがします",
       "likes": {
         "route": [
           "stairs"
@@ -422,54 +422,54 @@
       "evidence": {
         "bag": {
           "title": "封筒に並んだ名前",
-          "text": "封筒の裏には、大小さまざまな字で何人分もの署名が並んでいる。",
+          "text": "封筒の裏には 大小さまざまな字で何人分もの署名が並んでいる",
           "lines": "trpg_leaf_mail_keeper_bag"
         },
         "clock": {
-          "title": "九つの鐘と、丘の灯り",
-          "text": "時計塔の鐘が九つ鳴ると、丘の上の灯台に灯りがともる。丘へは、坂の階段で百段。",
+          "title": "九つの鐘と 丘の灯り",
+          "text": "時計塔の鐘が九つ鳴ると 丘の上の灯台に灯りがともる 丘へは 坂の階段で百段",
           "lines": "trpg_leaf_mail_keeper_clock"
         },
         "roof": {
           "title": "丘の灯台の窓",
-          "text": "屋根から見渡すと、丘の灯台が町でいちばん高い。上の窓には月明かりが当たっている。",
+          "text": "屋根から見渡すと 丘の灯台が町でいちばん高い 上の窓には月明かりが当たっている",
           "lines": "trpg_leaf_mail_keeper_roof"
         },
         "bridge": {
           "title": "言いそびれたお礼",
-          "text": "橋の下の船頭たちは、丘の灯りを目印に帰ってくる。『顔を見て礼を言いそびれてる』と笑う。",
+          "text": "橋の下の船頭たちは 丘の灯りを目印に帰ってくる 『顔を見て礼を言いそびれてる』と笑う",
           "lines": "trpg_leaf_mail_keeper_bridge"
         },
         "bakery": {
           "title": "ひとつだけのパン",
-          "text": "パン屋の主人いわく、丘のおばあさんは毎晩パンを一つだけ買い、ほとんど誰とも話さずに帰る。",
+          "text": "パン屋の主人いわく 丘のおばあさんは毎晩パンを一つだけ買い ほとんど誰とも話さずに帰る",
           "lines": "trpg_leaf_mail_keeper_bakery"
         },
         "board": {
           "title": "赤い封蝋の貼り紙",
-          "text": "灯台守の知らせには、手紙に使う赤い封蝋で月の印が押してある。",
+          "text": "灯台守の知らせには 手紙に使う赤い封蝋で月の印が押してある",
           "lines": "trpg_leaf_mail_keeper_board"
         }
       },
       "answers": {
         "where": {
           "title": "渡し場の船頭たち",
-          "text": "坂の下の渡し場で、船頭たちがみんなで書いた手紙を預かった。",
+          "text": "坂の下の渡し場で 船頭たちがみんなで書いた手紙を預かった",
           "lines": "trpg_leaf_mail_ask_keeper_where"
         },
         "moon": {
           "title": "町でいちばん高いところ",
-          "text": "月のよく見える家は、坂の階段をずっとのぼった先にあるらしい。",
+          "text": "月のよく見える家は 坂の階段をずっとのぼった先にあるらしい",
           "lines": "trpg_leaf_mail_ask_keeper_moon"
         },
         "smudge": {
           "title": "川のしぶき",
-          "text": "渡し場で、川のしぶきがかかって宛名がにじんだ。",
+          "text": "渡し場で 川のしぶきがかかって宛名がにじんだ",
           "lines": "trpg_leaf_mail_ask_keeper_smudge"
         },
         "mitten": {
           "title": "帰り道の目印",
-          "text": "ミトンは毎晩、丘の灯りを目印に帰ってくる。",
+          "text": "ミトンは毎晩 丘の灯りを目印に帰ってくる",
           "lines": "trpg_leaf_mail_ask_keeper_mitten"
         }
       }
@@ -477,7 +477,7 @@
     {
       "id": "child",
       "ending": "far-window",
-      "arrival": "『月のよく見える家』までなら読めます。子どもみたいな丸い字です",
+      "arrival": "『月のよく見える家』までなら読めます 子どもみたいな丸い字です",
       "likes": {
         "route": [
           "river"
@@ -492,54 +492,54 @@
       "evidence": {
         "bag": {
           "title": "青い花びら",
-          "text": "封筒の折り目に青い花びらが残っている。丘に咲く花に似ている。",
+          "text": "封筒の折り目に青い花びらが残っている 丘に咲く花に似ている",
           "lines": "trpg_leaf_mail_child_bag"
         },
         "clock": {
           "title": "九時の約束",
-          "text": "時計塔の壁に、子どもの字で『九時に、ここで』。並んだ名前は二つ。片方だけ、色あせている。",
+          "text": "時計塔の壁に 子どもの字で『九時に ここで』 並んだ名前は二つ 片方だけ 色あせている",
           "lines": "trpg_leaf_mail_child_clock"
         },
         "roof": {
           "title": "川の先の灯り",
-          "text": "屋根から川下を見ると、遠い町の窓明かりがかすかに見える。月はそちらにも昇っている。",
+          "text": "屋根から川下を見ると 遠い町の窓明かりがかすかに見える 月はそちらにも昇っている",
           "lines": "trpg_leaf_mail_child_roof"
         },
         "bridge": {
           "title": "川下へ越した一家",
-          "text": "橋番いわく、春に一家が川沿いの道を下って越していった。子どもは何度も振り返っていた。",
+          "text": "橋番いわく 春に一家が川沿いの道を下って越していった 子どもは何度も振り返っていた",
           "lines": "trpg_leaf_mail_child_bridge"
         },
         "bakery": {
           "title": "朝に見つけてほしい",
-          "text": "パン屋の娘が手紙を書いた。『朝起きたら、窓辺で見つけてほしい』と話していたらしい。",
+          "text": "パン屋の娘が手紙を書いた 『朝起きたら 窓辺で見つけてほしい』と話していたらしい",
           "lines": "trpg_leaf_mail_child_bakery"
         },
         "board": {
           "title": "引っ越しのお知らせ",
-          "text": "掲示板に春の貼り紙。『川下の町へ引っ越します。今度の家は、月のよく見える家です』",
+          "text": "掲示板に春の貼り紙 『川下の町へ引っ越します 今度の家は 月のよく見える家です』",
           "lines": "trpg_leaf_mail_child_board"
         }
       },
       "answers": {
         "where": {
           "title": "パン屋の女の子",
-          "text": "パン屋の裏口で、『またねって、言えなかったから』と女の子から預かった。",
+          "text": "パン屋の裏口で 『またねって 言えなかったから』と女の子から預かった",
           "lines": "trpg_leaf_mail_ask_child_where"
         },
         "moon": {
-          "title": "遠くの、窓の大きな家",
-          "text": "月のよく見える家は、この町ではなく遠くの町にあるらしい。",
+          "title": "遠くの 窓の大きな家",
+          "text": "月のよく見える家は この町ではなく遠くの町にあるらしい",
           "lines": "trpg_leaf_mail_ask_child_moon"
         },
         "smudge": {
           "title": "胸に抱えていた",
-          "text": "雨が降ってきて、女の子は手紙を胸に抱えたが、端が濡れてしまった。",
+          "text": "雨が降ってきて 女の子は手紙を胸に抱えたが 端が濡れてしまった",
           "lines": "trpg_leaf_mail_ask_child_smudge"
         },
         "mitten": {
           "title": "橋の上のふたりと一匹",
-          "text": "前は毎晩、女の子ともう一人の子と橋で遊んでいた。もう一人は春から見ない。",
+          "text": "前は毎晩 女の子ともう一人の子と橋で遊んでいた もう一人は春から見ない",
           "lines": "trpg_leaf_mail_ask_child_mitten"
         }
       }
@@ -547,7 +547,7 @@
     {
       "id": "painter",
       "ending": "painter",
-      "arrival": "『月のよく見える家』までなら読めます。えっと、書いた人はないしょです",
+      "arrival": "『月のよく見える家』までなら読めます えっと 書いた人はないしょです",
       "likes": {
         "route": [
           "roof"
@@ -562,54 +562,54 @@
       "evidence": {
         "bag": {
           "title": "肉球のにじみ",
-          "text": "宛名のにじみをよく見ると、小さな肉球の形。インクは、まだ乾ききっていない。",
+          "text": "宛名のにじみをよく見ると 小さな肉球の形 インクは まだ乾ききっていない",
           "lines": "trpg_leaf_mail_painter_bag"
         },
         "clock": {
           "title": "壁に描かれた猫",
-          "text": "時計塔の壁に、色あせた猫の絵。葉っぱの耳と、煙みたいな尻尾。ミトンにそっくりだ。",
+          "text": "時計塔の壁に 色あせた猫の絵 葉っぱの耳と 煙みたいな尻尾 ミトンにそっくりだ",
           "lines": "trpg_leaf_mail_painter_clock"
         },
         "roof": {
           "title": "屋根裏の丸窓",
-          "text": "屋根づたいに進むと、屋根裏の丸い窓。絵の具の瓶が並び、月が窓いっぱいに映っている。",
+          "text": "屋根づたいに進むと 屋根裏の丸い窓 絵の具の瓶が並び 月が窓いっぱいに映っている",
           "lines": "trpg_leaf_mail_painter_roof"
         },
         "bridge": {
           "title": "ミトンの鼻歌",
-          "text": "ミトンは橋を渡るとき、いつも同じ鼻歌を歌う。描いてもらったとき、ずっと聞こえていた歌らしい。",
+          "text": "ミトンは橋を渡るとき いつも同じ鼻歌を歌う 描いてもらったとき ずっと聞こえていた歌らしい",
           "lines": "trpg_leaf_mail_painter_bridge"
         },
         "bakery": {
           "title": "同じ耳の看板猫",
-          "text": "パン屋の看板の猫も、葉っぱの耳。『屋根裏の絵描きさんが描いてくれた』と主人が言う。",
+          "text": "パン屋の看板の猫も 葉っぱの耳 『屋根裏の絵描きさんが描いてくれた』と主人が言う",
           "lines": "trpg_leaf_mail_painter_bakery"
         },
         "board": {
           "title": "絵描きの貼り紙",
-          "text": "掲示板に古い貼り紙。『鈴をつけた葉っぱ耳の猫を見かけたら、元気か教えてください』",
+          "text": "掲示板に古い貼り紙 『鈴をつけた葉っぱ耳の猫を見かけたら 元気か教えてください』",
           "lines": "trpg_leaf_mail_painter_board"
         }
       },
       "answers": {
         "where": {
           "title": "拾った……らしい",
-          "text": "ミトンは『拾った』と言うが、目をそらして尻尾を回していた。",
+          "text": "ミトンは『拾った』と言うが 目をそらして尻尾を回していた",
           "lines": "trpg_leaf_mail_ask_painter_where"
         },
         "moon": {
           "title": "丸い窓の家",
-          "text": "屋根を歩くと、丸い窓に月がまるごと映る家があるという。",
+          "text": "屋根を歩くと 丸い窓に月がまるごと映る家があるという",
           "lines": "trpg_leaf_mail_ask_painter_moon"
         },
         "smudge": {
           "title": "前足のインク",
-          "text": "インクが乾く前に、ミトンが前足でさわってにじんだ。",
+          "text": "インクが乾く前に ミトンが前足でさわってにじんだ",
           "lines": "trpg_leaf_mail_ask_painter_smudge"
         },
         "mitten": {
           "title": "描いてもらった耳",
-          "text": "ミトンの葉っぱの耳を描いてくれた人がいる。",
+          "text": "ミトンの葉っぱの耳を描いてくれた人がいる",
           "lines": "trpg_leaf_mail_ask_painter_mitten"
         }
       }
@@ -618,22 +618,22 @@
   "endings": {
     "lamp": {
       "title": "灯りに届いた手紙",
-      "line": "灯台守は手紙をポケットにしまい、最後の舟が帰るまで灯りをともした。",
+      "line": "灯台守は手紙をポケットにしまい 最後の舟が帰るまで灯りをともした",
       "dialogue": "trpg_leaf_mail_ending_lamp"
     },
     "far-window": {
       "title": "遠くの窓に届いた手紙",
-      "line": "遠い家の窓辺で、手紙を読んだ子が返事を書き始めた。",
+      "line": "遠い家の窓辺で 手紙を読んだ子が返事を書き始めた",
       "dialogue": "trpg_leaf_mail_ending_far_window"
     },
     "painter": {
       "title": "描いた人に届いた手紙",
-      "line": "ミトンは今度、絵描きの窓の内側に座って描いてもらった。",
+      "line": "ミトンは今度 絵描きの窓の内側に座って描いてもらった",
       "dialogue": "trpg_leaf_mail_ending_painter"
     },
     "together": {
       "title": "みんなで宛先を探しに行く手紙",
-      "line": "封筒を鞄に戻し、夜番たちはミトンとまだ灯りのともる家へ向かった。",
+      "line": "封筒を鞄に戻し 夜番たちはミトンとまだ灯りのともる家へ向かった",
       "dialogue": "trpg_leaf_mail_ending_together"
     }
   },
@@ -649,7 +649,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……町の夜を見回る人が、夜番です。どんな役にしますか？"
+          "text": "……町の夜を見回る人が 夜番です どんな役にしますか？"
         }
       ]
     },
@@ -663,13 +663,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "俺は{pc}。{pcTitle}でいく"
+          "text": "俺は{pc} {pcTitle}でいく"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "では、詰所の前に集まったところから"
+          "text": "では 詰所の前に集まったところから"
         }
       ]
     },
@@ -684,25 +684,25 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "私はユラ。灯りをともして回る夜番よ。……とにかく、すっごく早口なの"
+          "text": "私はユラ 灯りをともして回る夜番よ ……とにかく すっごく早口なの"
         },
         {
           "speaker": "hiyori",
           "role": "{pc:hiyori}／物語",
           "face": "surprise",
-          "text": "はい点いた！ 次！ パン屋のおばあちゃん、腰どう？ 橋の猫、また太った？"
+          "text": "はい点いた！ 次！ パン屋のおばあちゃん 腰どう？ 橋の猫 また太った？"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "surprise",
-          "text": "……ひよりさん、息、続いてますか"
+          "text": "……ひよりさん 息 続いてますか"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "灯りより先に、噂が町を回りそうだな"
+          "text": "灯りより先に 噂が町を回りそうだな"
         }
       ]
     },
@@ -717,7 +717,7 @@
           "speaker": "hiyori",
           "role": "{pc:hiyori}／物語",
           "face": "surprise",
-          "text": "毎晩点けてる灯りに『ありがとう』なんて、言われたことないよ！ 言われたら泣くよ！？"
+          "text": "毎晩点けてる灯りに『ありがとう』なんて 言われたことないよ！ 言われたら泣くよ！？"
         }
       ]
     },
@@ -732,7 +732,7 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "ユラの『泣くよ！？』、半分くらい本気だったかも、……秘密よ"
+          "text": "ユラの『泣くよ！？』 半分くらい本気だったかも ……秘密よ"
         }
       ]
     },
@@ -747,13 +747,13 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "sad",
-          "text": "私はネリ。風見の見習いよ。強い風が吹いたら、飛ばされちゃうの……"
+          "text": "私はネリ 風見の見習いよ 強い風が吹いたら 飛ばされちゃうの……"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "趣味は斧投げ。的の真ん中は、外したことないわ"
+          "text": "趣味は斧投げ 的の真ん中は 外したことないわ"
         },
         {
           "speaker": "hajime",
@@ -765,7 +765,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "evil",
-          "text": "……風の強い夜になるかも、しれませんね"
+          "text": "……風の強い夜になるかも しれませんね"
         }
       ]
     },
@@ -780,25 +780,25 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "俺の役はレオン。時計塔の鐘つきだ。……ただし、ひどく無口でな"
+          "text": "俺の役はレオン 時計塔の鐘つきだ ……ただし ひどく無口でな"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "返事は鐘の数で決めた。一つは『はい』、二つは『いいえ』だ"
+          "text": "返事は鐘の数で決めた 一つは『はい』 二つは『いいえ』だ"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "アダムさんの役が、しゃべらない……！"
+          "text": "アダムさんの役が しゃべらない……！"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……鐘の数、ちゃんと数えておきます"
+          "text": "……鐘の数 ちゃんと数えておきます"
         }
       ]
     },
@@ -813,7 +813,7 @@
           "speaker": "adam",
           "role": "{pc:adam}／物語",
           "face": "normal",
-          "text": "……鐘、毎晩ついてる。誰も聞いてないと、思ってた"
+          "text": "……鐘 毎晩ついてる 誰も聞いてないと 思ってた"
         }
       ]
     },
@@ -828,7 +828,7 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "レオンの鐘、俺の店にも一つ欲しくなった。……鳴らすのは、たまにでいい"
+          "text": "レオンの鐘 俺の店にも一つ欲しくなった ……鳴らすのは たまにでいい"
         }
       ]
     },
@@ -843,25 +843,25 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "俺の役はグラン。月を測りに来た、旅の天文学者だ"
+          "text": "俺の役はグラン 月を測りに来た 旅の天文学者だ"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "intense",
-          "text": "この宇宙は、二つの林檎が並んだところから始まった"
+          "text": "この宇宙は 二つの林檎が並んだところから始まった"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "surprise",
-          "text": "……そういう学説、ありましたっけ"
+          "text": "……そういう学説 ありましたっけ"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "今、生まれた。この卓で"
+          "text": "今 生まれた この卓で"
         }
       ]
     },
@@ -875,30 +875,30 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……今夜は、郵便猫のお話です。耳の形だけ、何度も描き直しました"
+          "text": "……今夜は 郵便猫のお話です 耳の形だけ 何度も描き直しました"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "俺たち、今夜はこの町の見回りか。どこへ行くかも俺たちが決めるんだな"
+          "text": "俺たち 今夜はこの町の見回りか どこへ行くかも俺たちが決めるんだな"
         },
         {
           "speaker": "tsumugi",
           "role": "",
           "face": "normal",
-          "text": "はい。進行役のGMは私です。町の様子や、出会う人をお話しします",
+          "text": "はい 進行役のGMは私です 町の様子や 出会う人をお話しします",
           "castIntro": true,
-          "smallTableText": "町の様子を話す進行役がGMです。空いた役は、私が"
+          "smallTableText": "町の様子を話す進行役がGMです 空いた役は 私が"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "見回りね。こういう夜は、物音ひとつ立てずに……",
+          "text": "見回りね こういう夜は 物音ひとつ立てずに……",
           "variants": {
             "regulara": {
-              "text": "夜の見回りか。猫ぐらい静かに歩けたら楽なんだけどな",
+              "text": "夜の見回りか 猫ぐらい静かに歩けたら楽なんだけどな",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -908,10 +908,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "夜の時計塔か。いいね、鐘が鳴るのを聞いてみたい",
+          "text": "夜の時計塔か いいね 鐘が鳴るのを聞いてみたい",
           "variants": {
             "regularb": {
-              "text": "見回りなら、時計塔の裏まで見ておこう",
+              "text": "見回りなら 時計塔の裏まで見ておこう",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -921,40 +921,40 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "時計坂の町。大きな月が、坂の石畳を白く照らしている"
+          "text": "時計坂の町 大きな月が 坂の石畳を白く照らしている"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc}は詰所の前で、ランタンの火を確かめている"
+          "text": "{pc}は詰所の前で ランタンの火を確かめている"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc:hiyori}は、坂の街灯を一つずつ見上げている"
+          "text": "{pc:hiyori}は 坂の街灯を一つずつ見上げている"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc:adam}は時計塔の影で、月の高さから時刻を読んでいる"
+          "text": "{pc:adam}は時計塔の影で 月の高さから時刻を読んでいる"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "そこへ、手紙をくわえた猫が一匹。耳は葉っぱ、尻尾は煙みたいに揺れている"
+          "text": "そこへ 手紙をくわえた猫が一匹 耳は葉っぱ 尻尾は煙みたいに揺れている"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "猫っ！ ……あら、今のは役の声よ",
+          "text": "猫っ！ ……あら 今のは役の声よ",
           "variants": {
             "regulara": {
-              "text": "お、猫だ。もう見回りに来たのか",
+              "text": "お 猫だ もう見回りに来たのか",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -964,19 +964,19 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "猫のほうが、ずいぶん落ち着いてるな"
+          "text": "猫のほうが ずいぶん落ち着いてるな"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "smile",
-          "text": "……猫は夜番の前で、くわえていた封筒をそっと下ろす"
+          "text": "……猫は夜番の前で くわえていた封筒をそっと下ろす"
         },
         {
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "normal",
-          "text": "こんばんは、夜番さん。郵便猫の、ミトンです"
+          "text": "こんばんは 夜番さん 郵便猫の ミトンです"
         }
       ]
     },
@@ -990,16 +990,16 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ミトンが前足で封筒を押し出した。宛名の後ろ半分でインクがにじんでいる"
+          "text": "ミトンが前足で封筒を押し出した 宛名の後ろ半分でインクがにじんでいる"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "宛名が読めないのか。残ったところから聞こう",
+          "text": "宛名が読めないのか 残ったところから聞こう",
           "variants": {
             "regularb": {
-              "text": "読めるところを聞いてみよう。場所が分かるかもしれない",
+              "text": "読めるところを聞いてみよう 場所が分かるかもしれない",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1009,13 +1009,13 @@
           "speaker": "hajime",
           "role": "{pc}／物語",
           "face": "normal",
-          "text": "ミトン、一緒に届け先を探そう。まだ読めるところ、ある？"
+          "text": "ミトン 一緒に届け先を探そう まだ読めるところ ある？"
         },
         {
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "sad",
-          "text": "はい、前のほうならなんとか"
+          "text": "はい 前のほうならなんとか"
         }
       ]
     },
@@ -1029,13 +1029,13 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ミトンは前足をそろえて座った。夜番が聞いてくれると分かって、尻尾が揺れる"
+          "text": "ミトンは前足をそろえて座った 夜番が聞いてくれると分かって 尻尾が揺れる"
         },
         {
           "speaker": "hajime",
           "role": "{pc}／物語",
           "face": "smile",
-          "text": "ミトン、覚えてることからでいいよ"
+          "text": "ミトン 覚えてることからでいいよ"
         }
       ]
     },
@@ -1049,16 +1049,16 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ミトンがくしゃみをして、ひげが宛名にかかった。首をかしげると、字がまた見えた"
+          "text": "ミトンがくしゃみをして ひげが宛名にかかった 首をかしげると 字がまた見えた"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "くすぐったかった？ もう一度、見せてね",
+          "text": "くすぐったかった？ もう一度 見せてね",
           "variants": {
             "regulara": {
-              "text": "ひげが見事に宛名の上に来たな。もう一度見せて",
+              "text": "ひげが見事に宛名の上に来たな もう一度見せて",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1068,7 +1068,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……大丈夫、読める字はさっきと同じです"
+          "text": "……大丈夫 読める字はさっきと同じです"
         }
       ]
     },
@@ -1082,19 +1082,19 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "surprise",
-          "text": "詰所の戸が風でばたんと鳴り、ミトンはびっくりして塀の上へ跳んだ"
+          "text": "詰所の戸が風でばたんと鳴り ミトンはびっくりして塀の上へ跳んだ"
         },
         {
           "speaker": "hajime",
           "role": "{pc}／物語",
           "face": "surprise",
-          "text": "びっくりした。……ミトン、そこからなら話せる？"
+          "text": "びっくりした ……ミトン そこからなら話せる？"
         },
         {
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "normal",
-          "text": "……はい。塀の上、ちょっと落ち着くので"
+          "text": "……はい 塀の上 ちょっと落ち着くので"
         }
       ]
     },
@@ -1108,13 +1108,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc}はしゃがんで、ミトンと目線を合わせる。『どうしたの？』"
+          "text": "{pc}はしゃがんで ミトンと目線を合わせる 『どうしたの？』"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……話術で判定です。目標は30"
+          "text": "……話術で判定です 目標は30"
         }
       ]
     },
@@ -1128,10 +1128,10 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc:hiyori}は灯りを寄せて、宛名をよく見るわ",
+          "text": "{pc:hiyori}は灯りを寄せて 宛名をよく見るわ",
           "variants": {
             "regulara": {
-              "text": "{pc:hiyori}が灯りを近づけて、宛名を確かめます",
+              "text": "{pc:hiyori}が灯りを近づけて 宛名を確かめます",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1141,7 +1141,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……観察で判定です。目標は30"
+          "text": "……観察で判定です 目標は30"
         }
       ]
     },
@@ -1155,10 +1155,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "{pc:adam}は帽子を取って一礼。『ようこそ、月夜の郵便屋さん』",
+          "text": "{pc:adam}は帽子を取って一礼 『ようこそ 月夜の郵便屋さん』",
           "variants": {
             "regularb": {
-              "text": "{pc:adam}は帽子を取って一礼。『ようこそ、月夜の郵便屋さん』",
+              "text": "{pc:adam}は帽子を取って一礼 『ようこそ 月夜の郵便屋さん』",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1168,7 +1168,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……話術で判定。ミトン、照れてます。目標は30"
+          "text": "……話術で判定 ミトン 照れてます 目標は30"
         }
       ]
     },
@@ -1182,13 +1182,13 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ふっと風がやんだ。手紙が落ちてきたところを、夜番たちは無事に受け止めた"
+          "text": "ふっと風がやんだ 手紙が落ちてきたところを 夜番たちは無事に受け止めた"
         },
         {
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "smile",
-          "text": "すごい……！ 夜番さん、ありがとうございます"
+          "text": "すごい……！ 夜番さん ありがとうございます"
         }
       ]
     },
@@ -1202,19 +1202,19 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "手紙は取り戻した。でも、封筒の角が少し折れてしまった"
+          "text": "手紙は取り戻した でも 封筒の角が少し折れてしまった"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ミトンが伏せていた耳を起こすと、葉っぱに石畳の砂がついていた"
+          "text": "ミトンが伏せていた耳を起こすと 葉っぱに石畳の砂がついていた"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "smile",
-          "text": "……封は無事だった。ミトンは前足で耳を払った"
+          "text": "……封は無事だった ミトンは前足で耳を払った"
         }
       ]
     },
@@ -1228,19 +1228,19 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "手紙は町を一周して、パン屋の煙突に引っかかった"
+          "text": "手紙は町を一周して パン屋の煙突に引っかかった"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "パン屋さん、落ちてきたそれ、注文書じゃないです！"
+          "text": "パン屋さん 落ちてきたそれ 注文書じゃないです！"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "パン屋の主人が長い棒で取ってくれた。少し、パンの香りがする"
+          "text": "パン屋の主人が長い棒で取ってくれた 少し パンの香りがする"
         }
       ]
     },
@@ -1260,7 +1260,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……度胸で判定です。坂は急ですよ。目標は30"
+          "text": "……度胸で判定です 坂は急ですよ 目標は30"
         }
       ]
     },
@@ -1274,10 +1274,10 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc:hiyori}は、手紙を受け止めるのに使えそうな道具をそろえるわ",
+          "text": "{pc:hiyori}は 手紙を受け止めるのに使えそうな道具をそろえるわ",
           "variants": {
             "regulara": {
-              "text": "{pc:hiyori}が、受け止めるのに使える道具をそろえます",
+              "text": "{pc:hiyori}が 受け止めるのに使える道具をそろえます",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1287,7 +1287,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……手際で判定です。目標は30"
+          "text": "……手際で判定です 目標は30"
         }
       ]
     },
@@ -1301,10 +1301,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "intense",
-          "text": "{pc:adam}は窓という窓に呼びかける。『手紙を見た者はいないか！』",
+          "text": "{pc:adam}は窓という窓に呼びかける 『手紙を見た者はいないか！』",
           "variants": {
             "regularb": {
-              "text": "{pc:adam}は窓という窓に呼びかける。『手紙を見た者はいないか！』",
+              "text": "{pc:adam}は窓という窓に呼びかける 『手紙を見た者はいないか！』",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1314,7 +1314,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……話術で判定。町じゅうが起きそうです。目標は30"
+          "text": "……話術で判定 町じゅうが起きそうです 目標は30"
         }
       ]
     },
@@ -1328,16 +1328,16 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "手紙の支度ができた。夜番たちは道順を確かめて、詰所を出た"
+          "text": "手紙の支度ができた 夜番たちは道順を確かめて 詰所を出た"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "今度は飛ばさないように、しっかり持ってね",
+          "text": "今度は飛ばさないように しっかり持ってね",
           "variants": {
             "regulara": {
-              "text": "もう飛ばさないように、鞄の口もしっかり閉めよう",
+              "text": "もう飛ばさないように 鞄の口もしっかり閉めよう",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1355,19 +1355,19 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "封筒の角が鞄に引っかかった。手紙を傷めないように、入れ直す"
+          "text": "封筒の角が鞄に引っかかった 手紙を傷めないように 入れ直す"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "今度は縦に。……よし、すっと入ったな"
+          "text": "今度は縦に ……よし すっと入ったな"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……鞄の口が閉まりました。では、出発です"
+          "text": "……鞄の口が閉まりました では 出発です"
         }
       ]
     },
@@ -1381,16 +1381,16 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ランタンの油が切れた。暗い詰所で、手探りの支度になる"
+          "text": "ランタンの油が切れた 暗い詰所で 手探りの支度になる"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "えっ、消えた！？ ……ミトン、手紙はそこに置いててね",
+          "text": "えっ 消えた！？ ……ミトン 手紙はそこに置いててね",
           "variants": {
             "regulara": {
-              "text": "油を足してくるよ。ミトン、手紙はそこに置いててね",
+              "text": "油を足してくるよ ミトン 手紙はそこに置いててね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1400,7 +1400,7 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ミトンの目がきらりと光って、手もとを照らしてくれた"
+          "text": "ミトンの目がきらりと光って 手もとを照らしてくれた"
         }
       ]
     },
@@ -1414,13 +1414,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "{pc}は自分の手で、手紙を丁寧に包みます"
+          "text": "{pc}は自分の手で 手紙を丁寧に包みます"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……手際で判定です。ゆっくりで大丈夫。目標は30"
+          "text": "……手際で判定です ゆっくりで大丈夫 目標は30"
         }
       ]
     },
@@ -1434,10 +1434,10 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "{pc:hiyori}が支度するわ。こう見えて、段取りは得意なの",
+          "text": "{pc:hiyori}が支度するわ こう見えて 段取りは得意なの",
           "variants": {
             "regulara": {
-              "text": "{pc:hiyori}が支度します。こう見えて、段取りは得意です",
+              "text": "{pc:hiyori}が支度します こう見えて 段取りは得意です",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1447,7 +1447,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……手際で判定。頼もしいです。目標は30"
+          "text": "……手際で判定 頼もしいです 目標は30"
         }
       ]
     },
@@ -1461,10 +1461,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc:adam}は、届ける道をひと足先に見てこよう",
+          "text": "{pc:adam}は 届ける道をひと足先に見てこよう",
           "variants": {
             "regularb": {
-              "text": "{pc:adam}は、届ける道をひと足先に見てこよう",
+              "text": "{pc:adam}は 届ける道をひと足先に見てこよう",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1474,7 +1474,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……度胸で判定です。夜道ですよ。目標は30"
+          "text": "……度胸で判定です 夜道ですよ 目標は30"
         }
       ]
     },
@@ -1488,16 +1488,16 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ミトンは鞄から封筒を取り出した。封はきれいなままだ"
+          "text": "ミトンは鞄から封筒を取り出した 封はきれいなままだ"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "いいぞ、ミトン。自分の足でどうぞ",
+          "text": "いいぞ ミトン 自分の足でどうぞ",
           "variants": {
             "regularb": {
-              "text": "ミトン、準備できたね。あとは任せるよ",
+              "text": "ミトン 準備できたね あとは任せるよ",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1515,13 +1515,13 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "封筒が少し斜めに入っていた。角を押さえ、そっと抜く"
+          "text": "封筒が少し斜めに入っていた 角を押さえ そっと抜く"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "（もう飛ばさないように、今度は角も押さえておこう）"
+          "text": "（もう飛ばさないように 今度は角も押さえておこう）"
         }
       ]
     },
@@ -1535,19 +1535,19 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ミトンが大きなくしゃみをした。鞄から落ちかけた封筒を、夜番がとっさに押さえる"
+          "text": "ミトンが大きなくしゃみをした 鞄から落ちかけた封筒を 夜番がとっさに押さえる"
         },
         {
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "normal",
-          "text": "……あっ、ありがとうございます。もう一回、取り出します"
+          "text": "……あっ ありがとうございます もう一回 取り出します"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "今度は封筒を前足でしっかり挟んだ。ミトンが顔を上げる"
+          "text": "今度は封筒を前足でしっかり挟んだ ミトンが顔を上げる"
         }
       ]
     },
@@ -1561,13 +1561,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc}がミトンに、どうやって渡すか伝えます"
+          "text": "{pc}がミトンに どうやって渡すか伝えます"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……話術で判定です。ミトンに伝わるかな。目標は30"
+          "text": "……話術で判定です ミトンに伝わるかな 目標は30"
         }
       ]
     },
@@ -1581,10 +1581,10 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc:hiyori}は窓の様子を見て、ちょうどいい時を待つわ",
+          "text": "{pc:hiyori}は窓の様子を見て ちょうどいい時を待つわ",
           "variants": {
             "regulara": {
-              "text": "{pc:hiyori}が窓の様子を見て、渡せそうな時を待ちます",
+              "text": "{pc:hiyori}が窓の様子を見て 渡せそうな時を待ちます",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1594,7 +1594,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……観察で判定です。目標は30"
+          "text": "……観察で判定です 目標は30"
         }
       ]
     },
@@ -1608,10 +1608,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "intense",
-          "text": "{pc:adam}がミトンの背を押そう。『ここまで来たんだ、あとは任せた』",
+          "text": "{pc:adam}がミトンの背を押そう 『ここまで来たんだ あとは任せた』",
           "variants": {
             "regularb": {
-              "text": "{pc:adam}がミトンに『大丈夫、こっちで見てるから』と声をかけます",
+              "text": "{pc:adam}がミトンに『大丈夫 こっちで見てるから』と声をかけます",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1621,7 +1621,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "evil",
-          "text": "……話術で判定です。ミトンは耳を立てています。目標は30"
+          "text": "……話術で判定です ミトンは耳を立てています 目標は30"
         }
       ]
     },
@@ -1635,10 +1635,10 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "『月のよく見える家』って、誰の家だと思う？",
+          "text": "『月のよく見える家』って 誰の家だと思う？",
           "variants": {
             "regulara": {
-              "text": "『月のよく見える家』なら、町の人が心当たりを知ってるかもね",
+              "text": "『月のよく見える家』なら 町の人が心当たりを知ってるかもね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1648,10 +1648,10 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "封筒も見ておきましょ。字が読めなくても、ほかに何か残ってるかも",
+          "text": "封筒も見ておきましょ 字が読めなくても ほかに何か残ってるかも",
           "variants": {
             "regulara": {
-              "text": "封筒もよく見ておこう。宛名のほかにも何か書いてあるかもしれない",
+              "text": "封筒もよく見ておこう 宛名のほかにも何か書いてあるかもしれない",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1661,7 +1661,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "手紙そのものと、町の人の話。両方見てみよう"
+          "text": "手紙そのものと 町の人の話 両方見てみよう"
         }
       ]
     },
@@ -1675,10 +1675,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "誰に出したか分からないなら、まず誰が書いたかだな",
+          "text": "誰に出したか分からないなら まず誰が書いたかだな",
           "variants": {
             "regularb": {
-              "text": "……この手紙は、どんな人が書いたのか。そこから考えよう",
+              "text": "……この手紙は どんな人が書いたのか そこから考えよう",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1688,10 +1688,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "intense",
-          "text": "書いた人が分かれば、どんな相手に出す手紙かも絞れるだろう",
+          "text": "書いた人が分かれば どんな相手に出す手紙かも絞れるだろう",
           "variants": {
             "regularb": {
-              "text": "誰が待っているか思い当たったら、その人に合う道を探せる",
+              "text": "誰が待っているか思い当たったら その人に合う道を探せる",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1701,7 +1701,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "書いた人と、待ってる人……。そこから考えるのか"
+          "text": "書いた人と 待ってる人…… そこから考えるのか"
         }
       ]
     },
@@ -1715,10 +1715,10 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "毎晩の灯りに、町からのお礼……。素敵ね",
+          "text": "毎晩の灯りに 町からのお礼…… 素敵ね",
           "variants": {
             "regulara": {
-              "text": "毎晩の灯りに、町からのお礼……。素敵だな",
+              "text": "毎晩の灯りに 町からのお礼…… 素敵だな",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1728,10 +1728,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "毎晩黙って灯りをつけてる人だ。渡すときは、顔を見たいな",
+          "text": "毎晩黙って灯りをつけてる人だ 渡すときは 顔を見たいな",
           "variants": {
             "regularb": {
-              "text": "渡し場の人なら、灯台守にお礼を言う理由があるね",
+              "text": "渡し場の人なら 灯台守にお礼を言う理由があるね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1741,7 +1741,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "では、その見立てで進めましょう"
+          "text": "では その見立てで進めましょう"
         }
       ]
     },
@@ -1755,10 +1755,10 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "sad",
-          "text": "遠くへ越した子に……。同じ月を、見てるといいわね",
+          "text": "遠くへ越した子に…… 同じ月を 見てるといいわね",
           "variants": {
             "regulara": {
-              "text": "遠くへ越した子に……。同じ月を、見てるといいな",
+              "text": "遠くへ越した子に…… 同じ月を 見てるといいな",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1768,10 +1768,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "intense",
-          "text": "月を目印にできるなら、今もあの時間に空を見上げてるかもな",
+          "text": "月を目印にできるなら 今もあの時間に空を見上げてるかもな",
           "variants": {
             "regularb": {
-              "text": "遠くへ越しても、夜の時間まで変わるわけじゃないからね",
+              "text": "遠くへ越しても 夜の時間まで変わるわけじゃないからね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1781,7 +1781,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "遠い窓まで届けるのですね。では、その見立てで"
+          "text": "遠い窓まで届けるのですね では その見立てで"
         }
       ]
     },
@@ -1808,10 +1808,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "intense",
-          "text": "じゃあミトンが、差出人と郵便屋さんを兼ねたわけだ",
+          "text": "じゃあミトンが 差出人と郵便屋さんを兼ねたわけだ",
           "variants": {
             "regularb": {
-              "text": "自分の手紙だったら、なかなか言い出せないのも分かるね",
+              "text": "自分の手紙だったら なかなか言い出せないのも分かるね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1821,7 +1821,7 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "bow",
-          "text": "なるほど。では、その見立てで"
+          "text": "なるほど では その見立てで"
         }
       ]
     },
@@ -1835,13 +1835,13 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "surprise",
-          "text": "そのとき、坂の上から大きな風が吹きおろした"
+          "text": "そのとき 坂の上から大きな風が吹きおろした"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "風がミトンの前にあった手紙をさらい、屋根の上まで巻き上げた"
+          "text": "風がミトンの前にあった手紙をさらい 屋根の上まで巻き上げた"
         },
         {
           "speaker": "tsumugi",
@@ -1853,10 +1853,10 @@
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "sad",
-          "text": "きゃっ、手紙！ ……今のも役の声ってことにして",
+          "text": "きゃっ 手紙！ ……今のも役の声ってことにして",
           "variants": {
             "regulara": {
-              "text": "まずい、屋根のほうへ飛ぶぞ！",
+              "text": "まずい 屋根のほうへ飛ぶぞ！",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1866,13 +1866,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "屋根を越えそうだ。誰か、手紙から目を離さないで！"
+          "text": "屋根を越えそうだ 誰か 手紙から目を離さないで！"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "evil",
-          "text": "では、夜番の皆さん。どうしますか？"
+          "text": "では 夜番の皆さん どうしますか？"
         }
       ]
     },
@@ -1886,13 +1886,13 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "夜番たちは石畳の坂を駆けだす。手紙は、屋根の向こうへひらひらと"
+          "text": "夜番たちは石畳の坂を駆けだす 手紙は 屋根の向こうへひらひらと"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "excited",
-          "text": "足なら負けない、たぶん！"
+          "text": "足なら負けない たぶん！"
         }
       ]
     },
@@ -1906,16 +1906,16 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "詰所の物置から、月の絵の古い凧を引っぱりだす"
+          "text": "詰所の物置から 月の絵の古い凧を引っぱりだす"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "凧なら任せて！ ……その、静かに、儚く揚げるわ",
+          "text": "凧なら任せて！ ……その 静かに 儚く揚げるわ",
           "variants": {
             "regulara": {
-              "text": "子どもの頃はよく揚げたな。今夜の凧は手紙まで拾うのか",
+              "text": "子どもの頃はよく揚げたな 今夜の凧は手紙まで拾うのか",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1933,13 +1933,13 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "時計塔のてっぺんで、ふくろうが片目を開けた"
+          "text": "時計塔のてっぺんで ふくろうが片目を開けた"
         },
         {
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "normal",
-          "text": "ふくろうさん、お願いです。手紙を、見ていてください"
+          "text": "ふくろうさん お願いです 手紙を 見ていてください"
         }
       ]
     },
@@ -1953,22 +1953,22 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "届ける道と、手紙の包み方を決めましょう"
+          "text": "届ける道と 手紙の包み方を決めましょう"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "宛先の見当はついた。あとは、どうやって持っていこうか"
+          "text": "宛先の見当はついた あとは どうやって持っていこうか"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "今度は風に持っていかれないようにね。支度なら手伝うわ",
+          "text": "今度は風に持っていかれないようにね 支度なら手伝うわ",
           "variants": {
             "regulara": {
-              "text": "もう飛ばないように包もう。支度なら手伝うよ",
+              "text": "もう飛ばないように包もう 支度なら手伝うよ",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1986,22 +1986,22 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "夜番たちは、灯りの残る窓の前で足を止めた。ミトンは鞄の蓋を開ける"
+          "text": "夜番たちは 灯りの残る窓の前で足を止めた ミトンは鞄の蓋を開ける"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "ミトン、ここだと思うんだけど。どう渡そうか"
+          "text": "ミトン ここだと思うんだけど どう渡そうか"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "受け取るほうの都合もある。まず窓の向こうを見てみよう",
+          "text": "受け取るほうの都合もある まず窓の向こうを見てみよう",
           "variants": {
             "regularb": {
-              "text": "窓に灯りはついてるけど、もう寝てるかもしれないな",
+              "text": "窓に灯りはついてるけど もう寝てるかもしれないな",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2019,16 +2019,16 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "屋根づたいの近道だと、詰所の裏から上がれる"
+          "text": "屋根づたいの近道だと 詰所の裏から上がれる"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "屋根ならミトンについていこう。瓦、踏み抜かないようにな",
+          "text": "屋根ならミトンについていこう 瓦 踏み抜かないようにな",
           "variants": {
             "regularb": {
-              "text": "瓦は滑るから、ミトンが踏んだところを見て歩こう",
+              "text": "瓦は滑るから ミトンが踏んだところを見て歩こう",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2046,16 +2046,16 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "川沿いの道なら、橋を渡らず下流の町へ出られる"
+          "text": "川沿いの道なら 橋を渡らず下流の町へ出られる"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "橋を過ぎても、川沿いに道が続いてるわね",
+          "text": "橋を過ぎても 川沿いに道が続いてるわね",
           "variants": {
             "regulara": {
-              "text": "橋の先で、道がまだ川に沿って続いてるな",
+              "text": "橋の先で 道がまだ川に沿って続いてるな",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2073,13 +2073,13 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "坂の階段なら、百段の先で丘の灯りに着く"
+          "text": "坂の階段なら 百段の先で丘の灯りに着く"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "百段か……。夜番の足の見せどころだな"
+          "text": "百段か…… 夜番の足の見せどころだな"
         }
       ]
     },
@@ -2093,13 +2093,13 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "封筒に帯をかけ、赤い封蝋で月の印を押した"
+          "text": "封筒に帯をかけ 赤い封蝋で月の印を押した"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "赤い印、灯りにかざすときれいね",
+          "text": "赤い印 灯りにかざすときれいね",
           "variants": {
             "regulara": {
               "text": "月の形がくっきり出たね",
@@ -2120,16 +2120,16 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "封筒の帯に、丘で採れた青い花の押し花を挟んだ"
+          "text": "封筒の帯に 丘で採れた青い花の押し花を挟んだ"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "崩れないように、茎のところを挟みましょ",
+          "text": "崩れないように 茎のところを挟みましょ",
           "variants": {
             "regulara": {
-              "text": "花びらが折れないように、茎のほうから入れよう",
+              "text": "花びらが折れないように 茎のほうから入れよう",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2147,16 +2147,16 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "封筒の角に、小さな鈴を結ぶ。ちりん、と鳴った"
+          "text": "封筒の角に 小さな鈴を結ぶ ちりん と鳴った"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "かわいい……！ あ、ううん。これなら音で気づくわ",
+          "text": "かわいい……！ あ ううん これなら音で気づくわ",
           "variants": {
             "regulara": {
-              "text": "小さく鳴ったね。これなら近くにいる人に気づいてもらえそうだ",
+              "text": "小さく鳴ったね これなら近くにいる人に気づいてもらえそうだ",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2174,7 +2174,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "手渡しにしよう。受け取った顔を、差出人にも伝えたい"
+          "text": "手渡しにしよう 受け取った顔を 差出人にも伝えたい"
         }
       ]
     },
@@ -2188,7 +2188,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "窓辺に置こう。起きて最初に見つけるのが、この手紙になるように"
+          "text": "窓辺に置こう 起きて最初に見つけるのが この手紙になるように"
         }
       ]
     },
@@ -2202,13 +2202,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "ミトン、いつもの歌を頼める？ 手紙を渡すときに"
+          "text": "ミトン いつもの歌を頼める？ 手紙を渡すときに"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ミトンは耳を立ててうなずき、歌い出す前に小さく息を吸った"
+          "text": "ミトンは耳を立ててうなずき 歌い出す前に小さく息を吸った"
         }
       ]
     },
@@ -2222,13 +2222,13 @@
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "normal",
-          "text": "坂の下の渡し場です。船頭さんたちが、みんなで書いていました"
+          "text": "坂の下の渡し場です 船頭さんたちが みんなで書いていました"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "みんなで、一通の手紙を……？"
+          "text": "みんなで 一通の手紙を……？"
         }
       ]
     },
@@ -2242,16 +2242,16 @@
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "normal",
-          "text": "町でいちばん高いところ、だそうです。坂の階段の、ずっと上"
+          "text": "町でいちばん高いところ だそうです 坂の階段の ずっと上"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "坂の上……。あそこには、何があったかしら",
+          "text": "坂の上…… あそこには 何があったかしら",
           "variants": {
             "regulara": {
-              "text": "坂の上……。あそこには、何があったかな",
+              "text": "坂の上…… あそこには 何があったかな",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2269,16 +2269,16 @@
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "sad",
-          "text": "渡し場で、川のしぶきがかかってしまって……"
+          "text": "渡し場で 川のしぶきがかかってしまって……"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "船頭の手紙が、川に宛名を消されたか。皮肉な幕開けだ",
+          "text": "船頭の手紙が 川に宛名を消されたか 皮肉な幕開けだ",
           "variants": {
             "regularb": {
-              "text": "船頭の手紙が、川に宛名を消されたのか。皮肉な話だね",
+              "text": "船頭の手紙が 川に宛名を消されたのか 皮肉な話だね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2296,13 +2296,13 @@
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "normal",
-          "text": "夜の配達の帰りは、いつも丘の灯りを目印にしています"
+          "text": "夜の配達の帰りは いつも丘の灯りを目印にしています"
         },
         {
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "smile",
-          "text": "迷子にならないのは、あの灯りのおかげです"
+          "text": "迷子にならないのは あの灯りのおかげです"
         }
       ]
     },
@@ -2316,13 +2316,13 @@
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "normal",
-          "text": "パン屋の裏口で、小さな女の子から預かりました"
+          "text": "パン屋の裏口で 小さな女の子から預かりました"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "『またねって、言えなかったから』。女の子は、そう言って手を離した"
+          "text": "『またねって 言えなかったから』 女の子は そう言って手を離した"
         }
       ]
     },
@@ -2336,13 +2336,13 @@
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "normal",
-          "text": "この町の家じゃない、と言っていました。遠くの、窓の大きな家"
+          "text": "この町の家じゃない と言っていました 遠くの 窓の大きな家"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "遠く……。町の外まで届けるのか"
+          "text": "遠く…… 町の外まで届けるのか"
         }
       ]
     },
@@ -2356,7 +2356,7 @@
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "sad",
-          "text": "雨が来て、あの子は手紙を胸に抱えたんです。でも封筒の端が濡れて……"
+          "text": "雨が来て あの子は手紙を胸に抱えたんです でも封筒の端が濡れて……"
         },
         {
           "speaker": "hiyori",
@@ -2383,13 +2383,13 @@
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "normal",
-          "text": "前は毎晩、あの子ともう一人と、橋の上で遊んでいました"
+          "text": "前は毎晩 あの子ともう一人と 橋の上で遊んでいました"
         },
         {
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "sad",
-          "text": "もう一人の子は、春から見かけません"
+          "text": "もう一人の子は 春から見かけません"
         }
       ]
     },
@@ -2403,13 +2403,13 @@
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "normal",
-          "text": "……ええと。拾いました。たぶん"
+          "text": "……ええと 拾いました たぶん"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ミトンは目をそらし、尻尾の先をくるくる回している"
+          "text": "ミトンは目をそらし 尻尾の先をくるくる回している"
         },
         {
           "speaker": "hajime",
@@ -2429,13 +2429,13 @@
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "normal",
-          "text": "屋根を歩いていると、丸い窓に月がまるごと映る家があって……"
+          "text": "屋根を歩いていると 丸い窓に月がまるごと映る家があって……"
         },
         {
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "surprise",
-          "text": "あっ、いえ。なんでもないです"
+          "text": "あっ いえ なんでもないです"
         }
       ]
     },
@@ -2449,16 +2449,16 @@
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "sad",
-          "text": "インクが乾く前に、前足で、さわってしまって……"
+          "text": "インクが乾く前に 前足で さわってしまって……"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "前足で？ 待て、それはつまり……",
+          "text": "前足で？ 待て それはつまり……",
           "variants": {
             "regularb": {
-              "text": "前足で？ あれ、それってつまり……",
+              "text": "前足で？ あれ それってつまり……",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2476,13 +2476,13 @@
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "smile",
-          "text": "私の耳は、ある人が描いてくれたんです"
+          "text": "私の耳は ある人が描いてくれたんです"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "ミトンも、少し誇らしそうですね"
+          "text": "ミトンも 少し誇らしそうですね"
         }
       ]
     },
@@ -2496,7 +2496,7 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "丘の灯台。扉を開けた灯台守の袖に、灯りの油がついている"
+          "text": "丘の灯台 扉を開けた灯台守の袖に 灯りの油がついている"
         },
         {
           "speaker": "tsumugi",
@@ -2508,31 +2508,31 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "封を開くと、大小の字で『あの灯りが見えると、帰れます』"
+          "text": "封を開くと 大小の字で『あの灯りが見えると 帰れます』"
         },
         {
           "speaker": "tsumugi",
           "role": "灯台守のおばあさん／物語",
           "face": "smile",
-          "text": "あの舟が橋をくぐるまで、今夜もつけておこうかね"
+          "text": "あの舟が橋をくぐるまで 今夜もつけておこうかね"
         },
         {
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "smile",
-          "text": "お届け、完了です"
+          "text": "お届け 完了です"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "灯台守は手紙を胸のポケットに。油のついた袖で目元を拭った"
+          "text": "灯台守は手紙を胸のポケットに 油のついた袖で目元を拭った"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "翌晩、灯台守はパンをもう一つ買った。遅く帰る船頭の分だった"
+          "text": "翌晩 灯台守はパンをもう一つ買った 遅く帰る船頭の分だった"
         }
       ]
     },
@@ -2546,43 +2546,43 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "遠い町の大きな窓に、夜明けの色がさした"
+          "text": "遠い町の大きな窓に 夜明けの色がさした"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "子どもが封を切る。『今年も、坂に青い花が咲いたよ』"
+          "text": "子どもが封を切る 『今年も 坂に青い花が咲いたよ』"
         },
         {
           "speaker": "tsumugi",
           "role": "遠い町の子／物語",
           "face": "surprise",
-          "text": "……まだ、あの坂に咲いてるんだ"
+          "text": "……まだ あの坂に咲いてるんだ"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "手紙のいちばん下に、前には言えなかった『またね』があった"
+          "text": "手紙のいちばん下に 前には言えなかった『またね』があった"
         },
         {
           "speaker": "tsumugi",
           "role": "遠い町の子／物語",
           "face": "smile",
-          "text": "返事、書こう。『こっちでも、九時に月を見てるよ』"
+          "text": "返事 書こう 『こっちでも 九時に月を見てるよ』"
         },
         {
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "smile",
-          "text": "返事も、私が届けます"
+          "text": "返事も 私が届けます"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "子どもは手紙を窓辺に広げ、同じくらい丸い字で返事を書いた"
+          "text": "子どもは手紙を窓辺に広げ 同じくらい丸い字で返事を書いた"
         }
       ]
     },
@@ -2596,43 +2596,43 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "屋根裏の丸窓からミトンが歌う。うたた寝していた絵描きが、筆を持ったまま顔を上げた"
+          "text": "屋根裏の丸窓からミトンが歌う うたた寝していた絵描きが 筆を持ったまま顔を上げた"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "絵筆の横に何枚も絵がある。どの絵でも、ミトンは窓の外を見ている"
+          "text": "絵筆の横に何枚も絵がある どの絵でも ミトンは窓の外を見ている"
         },
         {
           "speaker": "tsumugi",
           "role": "屋根裏の絵描き／物語",
           "face": "surprise",
-          "text": "……その耳。今も、風が吹くと伏せちゃうの？"
+          "text": "……その耳 今も 風が吹くと伏せちゃうの？"
         },
         {
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "smile",
-          "text": "はい。……描いてもらったとき、お礼がまだ言えなかったんです"
+          "text": "はい ……描いてもらったとき お礼がまだ言えなかったんです"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ミトンが手紙を差し出した。絵描きの指が、宛名の下の肉球の判子に触れた"
+          "text": "ミトンが手紙を差し出した 絵描きの指が 宛名の下の肉球の判子に触れた"
         },
         {
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "smile",
-          "text": "……今度は、私が窓の中にいてもいいですか？"
+          "text": "……今度は 私が窓の中にいてもいいですか？"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "絵描きは新しい紙を出した。ミトンは月の当たるところに座った"
+          "text": "絵描きは新しい紙を出した ミトンは月の当たるところに座った"
         }
       ]
     },
@@ -2646,37 +2646,37 @@
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "normal",
-          "text": "……ここじゃなかったみたいです。封は、まだ閉じておきます"
+          "text": "……ここじゃなかったみたいです 封は まだ閉じておきます"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "宛先は、まだわからない。夜番たちはミトンと、月の下の町を歩きだす"
+          "text": "宛先は まだわからない 夜番たちはミトンと 月の下の町を歩きだす"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "窓からパン屋の主人が身を乗り出し、夜道にランタンを差し出した"
+          "text": "窓からパン屋の主人が身を乗り出し 夜道にランタンを差し出した"
         },
         {
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "smile",
-          "text": "次の角まで、一緒に来てくれますか？"
+          "text": "次の角まで 一緒に来てくれますか？"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "うん。あの窓、まだ灯りがついてる。行ってみよう"
+          "text": "うん あの窓 まだ灯りがついてる 行ってみよう"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ミトンは封筒を鞄に戻した。坂の先で、まだ窓が一つ光っていた"
+          "text": "ミトンは封筒を鞄に戻した 坂の先で まだ窓が一つ光っていた"
         }
       ]
     },
@@ -2690,13 +2690,13 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……手紙をどう届けるか、最後まで考えてくれましたね"
+          "text": "……手紙をどう届けるか 最後まで考えてくれましたね"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "あの手紙の続きまで、気になってきたな"
+          "text": "あの手紙の続きまで 気になってきたな"
         }
       ]
     },
@@ -2710,16 +2710,16 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……手紙を拾うところで、一度、私も息を止めてました"
+          "text": "……手紙を拾うところで 一度 私も息を止めてました"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "あの風、月まで飛んでいくかと思ったわ",
+          "text": "あの風 月まで飛んでいくかと思ったわ",
           "variants": {
             "regulara": {
-              "text": "手紙、もう少しで屋根の向こうに行くところだったね",
+              "text": "手紙 もう少しで屋根の向こうに行くところだったね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2737,28 +2737,28 @@
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……ここでおしまいです。ミトンの相手をしてくれて、ありがとうございました"
+          "text": "……ここでおしまいです ミトンの相手をしてくれて ありがとうございました"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "ミトン、いい猫だったな。配達の続きも見たくなった"
+          "text": "ミトン いい猫だったな 配達の続きも見たくなった"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……今度描くときは、ミトンの鞄の蓋に留め具を足します"
+          "text": "……今度描くときは ミトンの鞄の蓋に留め具を足します"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "ぬいぐるみがあったら、飾る子と抱っこする子を……あら、一匹でいいわ",
+          "text": "ぬいぐるみがあったら 飾る子と抱っこする子を……あら 一匹でいいわ",
           "variants": {
             "regulara": {
-              "text": "ミトンの絵があったら、持って帰って机の前に飾りたいな",
+              "text": "ミトンの絵があったら 持って帰って机の前に飾りたいな",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2768,10 +2768,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "intense",
-          "text": "俺が頼むなら林檎色のミトンだ。赤と緑、そこはゆずれない",
+          "text": "俺が頼むなら林檎色のミトンだ 赤と緑 そこはゆずれない",
           "variants": {
             "regularb": {
-              "text": "……絵を飾るなら、月の光が当たる窓辺だな",
+              "text": "……絵を飾るなら 月の光が当たる窓辺だな",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2781,19 +2781,19 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "次の配達があったら、また夜番をやってみたいな"
+          "text": "次の配達があったら また夜番をやってみたいな"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "（つむぎちゃんの絵のミトン、今にもページから歩き出しそうだな）"
+          "text": "（つむぎちゃんの絵のミトン 今にもページから歩き出しそうだな）"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "bow",
-          "text": "……ミトンの絵、手帳に挟める大きさにしようかな"
+          "text": "……ミトンの絵 手帳に挟める大きさにしようかな"
         }
       ]
     },
@@ -2807,19 +2807,19 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ミトンが封筒を裏返し、月明かりの当たるところに出した"
+          "text": "ミトンが封筒を裏返し 月明かりの当たるところに出した"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "裏には大きさの違う字で、何人分もの名前が並んでいる"
+          "text": "裏には大きさの違う字で 何人分もの名前が並んでいる"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "寄せ書き……？ 誰か一人に、みんなで何か伝えたいのかな"
+          "text": "寄せ書き……？ 誰か一人に みんなで何か伝えたいのかな"
         }
       ]
     },
@@ -2833,22 +2833,22 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "時計塔の鐘が九つ鳴る。少し遅れて、丘の上に灯りがともった"
+          "text": "時計塔の鐘が九つ鳴る 少し遅れて 丘の上に灯りがともった"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "丘の灯台へは、坂の階段で百段。灯りは一晩も欠かさないらしい"
+          "text": "丘の灯台へは 坂の階段で百段 灯りは一晩も欠かさないらしい"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "intense",
-          "text": "鐘と灯りの合図か。毎晩欠かさない舞台は、本物だけだ",
+          "text": "鐘と灯りの合図か 毎晩欠かさない舞台は 本物だけだ",
           "variants": {
             "regularb": {
-              "text": "鐘と灯りの合図か。毎晩欠かさないなんて、すごいね",
+              "text": "鐘と灯りの合図か 毎晩欠かさないなんて すごいね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2866,22 +2866,22 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "屋根にのぼると、町じゅうの窓が見渡せる"
+          "text": "屋根にのぼると 町じゅうの窓が見渡せる"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "町でいちばん高いのは丘の灯台だ。てっぺんの窓が月に照らされている"
+          "text": "町でいちばん高いのは丘の灯台だ てっぺんの窓が月に照らされている"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "高いところの窓……。月がよく見えそうね",
+          "text": "高いところの窓…… 月がよく見えそうね",
           "variants": {
             "regulara": {
-              "text": "高いところの窓……。月がよく見えそうだな",
+              "text": "高いところの窓…… 月がよく見えそうだな",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2899,19 +2899,19 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "橋の下で、船頭たちが舟をつないでいる"
+          "text": "橋の下で 船頭たちが舟をつないでいる"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "『丘の灯りのおかげで帰れる。顔を見て礼を言いそびれててな』"
+          "text": "『丘の灯りのおかげで帰れる 顔を見て礼を言いそびれててな』"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "顔を見て、か。直接渡せたらいいな"
+          "text": "顔を見て か 直接渡せたらいいな"
         }
       ]
     },
@@ -2925,22 +2925,22 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "パン屋の窓から、焼きたての匂い。主人が顔を出した"
+          "text": "パン屋の窓から 焼きたての匂い 主人が顔を出した"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "『丘のおばあさんは毎晩、パンを一つだけ。話す相手もいないらしくてね』"
+          "text": "『丘のおばあさんは毎晩 パンを一つだけ 話す相手もいないらしくてね』"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "sad",
-          "text": "毎晩、一人きり……。誰かが来たら、きっと嬉しいわね",
+          "text": "毎晩 一人きり…… 誰かが来たら きっと嬉しいわね",
           "variants": {
             "regulara": {
-              "text": "毎晩、一人きり……。誰かが来たら、きっと嬉しいだろうな",
+              "text": "毎晩 一人きり…… 誰かが来たら きっと嬉しいだろうな",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2958,22 +2958,22 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "掲示板の隅に、古い貼り紙。『灯台の灯り、今年で五十年』"
+          "text": "掲示板の隅に 古い貼り紙 『灯台の灯り 今年で五十年』"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "灯台守の名前の下に、赤い封蝋で押した月の印がある"
+          "text": "灯台守の名前の下に 赤い封蝋で押した月の印がある"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "この印、きれいね。手紙にも使うものかしら",
+          "text": "この印 きれいね 手紙にも使うものかしら",
           "variants": {
             "regulara": {
-              "text": "この月の印、古い手紙についてるのを見たことがあるよ",
+              "text": "この月の印 古い手紙についてるのを見たことがあるよ",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2991,22 +2991,22 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "封筒の折り目に、小さな青い花びらが引っかかっている"
+          "text": "封筒の折り目に 小さな青い花びらが引っかかっている"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "灯りにかざすと、丘の坂道に咲く花と同じ青だった"
+          "text": "灯りにかざすと 丘の坂道に咲く花と同じ青だった"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "封筒に挟んでいたのかしら。きれいな青ね",
+          "text": "封筒に挟んでいたのかしら きれいな青ね",
           "variants": {
             "regulara": {
-              "text": "丘の花だね。宛先の人にも見せたかったのかな",
+              "text": "丘の花だね 宛先の人にも見せたかったのかな",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3024,19 +3024,19 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "時計塔の壁に、子どもの字の落書きがある"
+          "text": "時計塔の壁に 子どもの字の落書きがある"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "『九時に、ここで』。並んだ名前は二つ。片方だけ、色あせている"
+          "text": "『九時に ここで』 並んだ名前は二つ 片方だけ 色あせている"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "sad",
-          "text": "毎晩ここで待ち合わせてたのかな、二人で"
+          "text": "毎晩ここで待ち合わせてたのかな 二人で"
         }
       ]
     },
@@ -3050,22 +3050,22 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "屋根にのぼると、川がずっと遠くまで光っている"
+          "text": "屋根にのぼると 川がずっと遠くまで光っている"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "川下の先に、遠い町の窓明かり。月は、あちらの上にも出ている"
+          "text": "川下の先に 遠い町の窓明かり 月は あちらの上にも出ている"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "同じ月が、二つの町を照らす。遠い窓も、同じ舞台の上だ",
+          "text": "同じ月が 二つの町を照らす 遠い窓も 同じ舞台の上だ",
           "variants": {
             "regularb": {
-              "text": "同じ月が、二つの町を照らしてるんだね。遠い窓からも見えそうだ",
+              "text": "同じ月が 二つの町を照らしてるんだね 遠い窓からも見えそうだ",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3083,22 +3083,22 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "橋の上で、橋番のおばあさんが月を見ている"
+          "text": "橋の上で 橋番のおばあさんが月を見ている"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "『春に、川沿いの道を一家が下っていったよ。子どもが何度も振り返ってね』"
+          "text": "『春に 川沿いの道を一家が下っていったよ 子どもが何度も振り返ってね』"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "sad",
-          "text": "振り返りながら、行ったのね",
+          "text": "振り返りながら 行ったのね",
           "variants": {
             "regulara": {
-              "text": "……振り返りながら、行ったんだな",
+              "text": "……振り返りながら 行ったんだな",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3116,22 +3116,22 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "パン屋の主人が、窓から顔を出す"
+          "text": "パン屋の主人が 窓から顔を出す"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "『うちの娘が手紙を書いてね。朝起きたら、窓辺で見つけてほしいんだと』"
+          "text": "『うちの娘が手紙を書いてね 朝起きたら 窓辺で見つけてほしいんだと』"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "窓辺か。朝なら、外からでも置いてあるのが見えるな",
+          "text": "窓辺か 朝なら 外からでも置いてあるのが見えるな",
           "variants": {
             "regularb": {
-              "text": "窓辺なら、朝起きてすぐに気づきそうだね",
+              "text": "窓辺なら 朝起きてすぐに気づきそうだね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3149,13 +3149,13 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "掲示板に、春の日付の貼り紙が残っている"
+          "text": "掲示板に 春の日付の貼り紙が残っている"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "『川下の町へ引っ越します。今度の家は、月のよく見える家です』"
+          "text": "『川下の町へ引っ越します 今度の家は 月のよく見える家です』"
         },
         {
           "speaker": "hajime",
@@ -3175,19 +3175,19 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "郵便鞄の手紙。宛名のにじみに、ランタンを近づける"
+          "text": "郵便鞄の手紙 宛名のにじみに ランタンを近づける"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "にじみの形は、小さな肉球。インクは、まだ乾ききっていない"
+          "text": "にじみの形は 小さな肉球 インクは まだ乾ききっていない"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "肉球……？ 書いたあと、猫が触ったのかな"
+          "text": "肉球……？ 書いたあと 猫が触ったのかな"
         }
       ]
     },
@@ -3201,22 +3201,22 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "時計塔の壁に、色あせた猫の絵が描かれている"
+          "text": "時計塔の壁に 色あせた猫の絵が描かれている"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "葉っぱの耳に、煙みたいな尻尾。ミトンにそっくりだ"
+          "text": "葉っぱの耳に 煙みたいな尻尾 ミトンにそっくりだ"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "壁に残る一匹の猫。すべての物語には、最初の一筆がある",
+          "text": "壁に残る一匹の猫 すべての物語には 最初の一筆がある",
           "variants": {
             "regularb": {
-              "text": "壁に残る一匹の猫。最初に描いたのは、どんな人なんだろうね",
+              "text": "壁に残る一匹の猫 最初に描いたのは どんな人なんだろうね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3234,22 +3234,22 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "屋根づたいに歩くと、屋根裏の丸い窓に出る"
+          "text": "屋根づたいに歩くと 屋根裏の丸い窓に出る"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "中には絵の具の瓶。丸い窓いっぱいに、月が映っている"
+          "text": "中には絵の具の瓶 丸い窓いっぱいに 月が映っている"
         },
         {
           "speaker": "hiyori",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "屋根づたいでしか来られない窓……。まるで猫の道ね",
+          "text": "屋根づたいでしか来られない窓…… まるで猫の道ね",
           "variants": {
             "regulara": {
-              "text": "屋根づたいでしか来られない窓……。まるで猫の道だな",
+              "text": "屋根づたいでしか来られない窓…… まるで猫の道だな",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3267,13 +3267,13 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "橋を渡りながら、ミトンが小さく鼻歌を歌っている"
+          "text": "橋を渡りながら ミトンが小さく鼻歌を歌っている"
         },
         {
           "speaker": "tsumugi",
           "role": "郵便猫ミトン／物語",
           "face": "smile",
-          "text": "この歌ですか？ ……描いてもらったとき、ずっと聞こえていた歌です"
+          "text": "この歌ですか？ ……描いてもらったとき ずっと聞こえていた歌です"
         },
         {
           "speaker": "hajime",
@@ -3293,22 +3293,22 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "パン屋の看板にも、葉っぱの耳の猫が描かれている"
+          "text": "パン屋の看板にも 葉っぱの耳の猫が描かれている"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "『屋根裏の絵描きさんが、描いてくれたんだよ』と主人が笑う"
+          "text": "『屋根裏の絵描きさんが 描いてくれたんだよ』と主人が笑う"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "看板にまで描いてある。あの耳、この町じゃおなじみなのか",
+          "text": "看板にまで描いてある あの耳 この町じゃおなじみなのか",
           "variants": {
             "regularb": {
-              "text": "ミトンは、町の人なら見覚えがある猫なんだね",
+              "text": "ミトンは 町の人なら見覚えがある猫なんだね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3326,19 +3326,19 @@
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "掲示板に、色あせた貼り紙がある"
+          "text": "掲示板に 色あせた貼り紙がある"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／場面",
           "face": "normal",
-          "text": "『鈴をつけた葉っぱ耳の猫を見かけたら、元気か教えてください』"
+          "text": "『鈴をつけた葉っぱ耳の猫を見かけたら 元気か教えてください』"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "鈴の猫って、ミトンのことだよな。描いた人が、探してる？"
+          "text": "鈴の猫って ミトンのことだよな 描いた人が 探してる？"
         }
       ]
     },
@@ -3352,13 +3352,13 @@
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "今回はユラ。早口の灯りともしを演じます"
+          "text": "今回はユラ 早口の灯りともしを演じます"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "では、その役で始めましょう"
+          "text": "では その役で始めましょう"
         }
       ]
     },
@@ -3372,13 +3372,13 @@
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "今回はネリ。風見の見習いを演じます"
+          "text": "今回はネリ 風見の見習いを演じます"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "では、その役で始めましょう"
+          "text": "では その役で始めましょう"
         }
       ]
     },
@@ -3392,13 +3392,13 @@
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "今回はレオン。無口な鐘つきを演じます"
+          "text": "今回はレオン 無口な鐘つきを演じます"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "では、その役で始めましょう"
+          "text": "では その役で始めましょう"
         }
       ]
     },
@@ -3412,13 +3412,13 @@
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "今回はグラン。旅の天文学者を演じます"
+          "text": "今回はグラン 旅の天文学者を演じます"
         },
         {
           "speaker": "tsumugi",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "では、その役で始めましょう"
+          "text": "では その役で始めましょう"
         }
       ]
     }
@@ -3460,7 +3460,7 @@
     "theme": "leaf",
     "number": "03",
     "genre": "絵本ファンタジー",
-    "tagline": "宛名のにじんだ手紙を、月の下で届ける。",
+    "tagline": "宛名のにじんだ手紙を 月の下で届ける",
     "image": "../../img/backgrounds/trpg_leaf-mail_room.webp",
     "choiceArt": {
       "src": "../../img/ui/trpg/choices-leaf-mail.webp",
@@ -3475,9 +3475,9 @@
     },
     "sceneAlt": "大きな月の下の坂の町。郵便鞄、時計塔、屋根の上、川の橋、パン屋の窓、掲示板。",
     "location": "時計坂の町 / 月夜の大通り",
-    "atmosphere": "大きな月。石畳に、猫の足音がひとつ。",
-    "coverHeading": "宛名のにじんだ手紙が、一通。",
-    "coverRule": "町を調べ、宛先を見立て、手紙を届ける。",
+    "atmosphere": "大きな月 石畳に 猫の足音がひとつ",
+    "coverHeading": "宛名のにじんだ手紙が 一通",
+    "coverRule": "町を調べ 宛先を見立て 手紙を届ける",
     "titleLines": [
       "葉っぱ耳の",
       "郵便猫"
@@ -3488,62 +3488,62 @@
       "handover": "渡し方",
       "tactic": "手紙を追う手"
     },
-    "prepareTitle": "どの道で、どう包んで届ける？",
-    "prepareDescription": "道を一つ、包み方を一つ。手がかりを組み合わせて決めよう。",
-    "serveTitle": "窓の前で、どう渡す？",
-    "serveDescription": "手紙の渡し方を、一つ選ぶ。",
-    "hypothesisTitle": "この手紙は、だれへの手紙？",
+    "prepareTitle": "どの道で どう包んで届ける？",
+    "prepareDescription": "道を一つ 包み方を一つ 手がかりを組み合わせて決めよう",
+    "serveTitle": "窓の前で どう渡す？",
+    "serveDescription": "手紙の渡し方を 一つ選ぶ",
+    "hypothesisTitle": "この手紙は だれへの手紙？",
     "arrivalRole": "郵便猫ミトン／物語",
-    "exploreIdle": "……気になる場所を、三箇所選んでください。相談も、何度でも",
-    "listenIdle": "……まずは、ミトンの話を聞きましょう。サイコロは二つです",
-    "prepareIdle": "準備を選ぼう。仲間がいれば、スキルも頼める",
-    "serveIdle": "……渡し方を決めたら、手紙を届けましょう",
-    "endingIdle": "この晩の話は、ここまで。次は、また別の本で会おう",
+    "exploreIdle": "……気になる場所を 三箇所選んでください 相談も 何度でも",
+    "listenIdle": "……まずは ミトンの話を聞きましょう サイコロは二つです",
+    "prepareIdle": "準備を選ぼう 仲間がいれば スキルも頼める",
+    "serveIdle": "……渡し方を決めたら 手紙を届けましょう",
+    "endingIdle": "この晩の話は ここまで 次は また別の本で会おう",
     "phases": {
       "listen": {
         "kicker": "01 / 話を聞く",
         "title": "月夜の郵便猫",
-        "description": "宛名のにじんだ手紙を持って、猫がやってきた。まずは話を聞こう。",
+        "description": "宛名のにじんだ手紙を持って 猫がやってきた まずは話を聞こう",
         "button": "ミトンの話を聞く"
       },
       "interview": {
         "kicker": "02 / ミトンと話す",
-        "title": "ミトンに、何を聞く？",
-        "description": "宛名や差出人について、ミトンに心当たりを聞こう。",
-        "button": "話を聞き終えて、町を調べる"
+        "title": "ミトンに 何を聞く？",
+        "description": "宛名や差出人について ミトンに心当たりを聞こう",
+        "button": "話を聞き終えて 町を調べる"
       },
       "explore": {
         "kicker": "03 / 町を調べる",
         "title": "宛先の手がかりを探す",
-        "description": "気になる場所を三箇所選ぼう。三つの手がかりから、宛先を見立てよう。",
+        "description": "気になる場所を三箇所選ぼう 三つの手がかりから 宛先を見立てよう",
         "button": "見立てを話す"
       },
       "twist": {
         "kicker": "04 / 夜の突風",
-        "title": "手紙が、飛んだ",
-        "description": "坂の上から吹きおろす風。手紙を取り戻そう。",
+        "title": "手紙が 飛んだ",
+        "description": "坂の上から吹きおろす風 手紙を取り戻そう",
         "button": "この手で取り戻す"
       },
       "prepare": {
         "kicker": "05 / 配達の支度",
-        "title": "届ける道と、包み方",
-        "description": "行き先を考えながら、道と封筒の包み方を選ぼう。",
+        "title": "届ける道と 包み方",
+        "description": "行き先を考えながら 道と封筒の包み方を選ぼう",
         "button": "配達の支度をする"
       },
       "serve": {
         "kicker": "06 / 手紙を届ける",
-        "title": "最後に、どう渡す？",
-        "description": "手渡しも、そっと置くことも、歌を添えることもできる。",
+        "title": "最後に どう渡す？",
+        "description": "手渡しも そっと置くことも 歌を添えることもできる",
         "button": "手紙を届ける"
       },
       "ending": {
         "kicker": "卓を囲んで",
         "title": "おつかれさまでした",
-        "description": "夜番たちとミトンの、一通の手紙をめぐる夜。"
+        "description": "夜番たちとミトンの 一通の手紙をめぐる夜"
       }
     },
-    "help": "ミトンに二つ質問できます。最初の判定に成功すると三つに増えます。町で三つの手がかりを見つけ、宛先を見立てます。途中で手紙を取り戻す手を、配達では道・包み方・渡し方を選びます。相談やメモの読み返しは何度でもできます。",
-    "exitText": "この卓はここで終わります。もう一度遊ぶと、別の宛先が待っているかもしれません。",
+    "help": "ミトンに二つ質問できます 最初の判定に成功すると三つに増えます 町で三つの手がかりを見つけ 宛先を見立てます 途中で手紙を取り戻す手を 配達では道・包み方・渡し方を選びます 相談やメモの読み返しは何度でもできます",
+    "exitText": "この卓はここで終わります もう一度遊ぶと 別の宛先が待っているかもしれません",
     "endingKicker": "この夜の結末",
     "stats": {
       "eye": "観察",
@@ -3552,12 +3552,12 @@
       "nerve": "度胸"
     },
     "declareTitle": "どうする？ 行動を宣言しよう",
-    "declareHint": "誰が、どの能力で動くかを決める。宣言すると、GMが目標値を告げる",
+    "declareHint": "誰が どの能力で動くかを決める 宣言すると GMが目標値を告げる",
     "sheetTitle": "キャラクターシート",
     "target": "GMの裁定 · 目標値30（19以上でひと手間）",
-    "twistTitle": "手紙が風に飛ばされた。どうする？",
-    "interviewIdle": "……ミトンに聞けるのは、二つまでです",
-    "twistIdle": "……手紙が飛んでいきます。手を選んで、誰が動くか決めてください",
+    "twistTitle": "手紙が風に飛ばされた どうする？",
+    "interviewIdle": "……ミトンに聞けるのは 二つまでです",
+    "twistIdle": "……手紙が飛んでいきます 手を選んで 誰が動くか決めてください",
     "planTitle": "みんなの配達プラン"
   },
   "pictureBook": {
@@ -3566,25 +3566,25 @@
         "image": "../../img/ui/trpg/picturebook/leaf-mail/01.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/leaf-mail/01-portrait.webp",
         "alt": "大きな月の下、石畳の坂に街灯がともっている",
-        "text": "時計坂の町。大きな月が、坂の石畳を白く照らしている。"
+        "text": "時計坂の町 大きな月が 坂の石畳を白く照らしている"
       },
       {
         "image": "../../img/ui/trpg/picturebook/leaf-mail/02.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/leaf-mail/02-portrait.webp",
         "alt": "詰所の戸口で、夜番が手にしたランタンを見ている",
-        "text": "詰所の前で、夜番がランタンの火を確かめている。"
+        "text": "詰所の前で 夜番がランタンの火を確かめている"
       },
       {
         "image": "../../img/ui/trpg/picturebook/leaf-mail/03.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/leaf-mail/03-portrait.webp",
         "alt": "葉っぱの形の耳をした猫が、封筒をくわえて歩いている",
-        "text": "石畳に、猫の足音がひとつ。葉っぱの耳の猫が、手紙をくわえてやってきた。"
+        "text": "石畳に 猫の足音がひとつ 葉っぱの耳の猫が 手紙をくわえてやってきた"
       },
       {
         "image": "../../img/ui/trpg/picturebook/leaf-mail/04.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/leaf-mail/04-portrait.webp",
         "alt": "郵便猫ミトンが、夜番の足もとに封筒を下ろしている",
-        "text": "ミトンは夜番の前に、宛名のにじんだ封筒をそっと下ろした。"
+        "text": "ミトンは夜番の前に 宛名のにじんだ封筒をそっと下ろした"
       }
     ]
   },
@@ -3594,8 +3594,8 @@
   },
   "campaign": {
     "aftermath": {
-      "true": "次の夜も、詰所の前にミトンが来た。今度も、鞄には一通の手紙が入っていた。",
-      "bad": "夜が明けた。ミトンは封を切らずに、夜番の詰所へ手紙を持ち帰った。"
+      "true": "次の夜も 詰所の前にミトンが来た 今度も 鞄には一通の手紙が入っていた",
+      "bad": "夜が明けた ミトンは封を切らずに 夜番の詰所へ手紙を持ち帰った"
     },
     "seats": [
       {
@@ -3637,13 +3637,13 @@
     "max": 5,
     "nameMax": 6,
     "title": "あなたのキャラクターを作る",
-    "intro": "この物語で演じる夜番を決めよう。出自・能力値は、卓のあいだずっと使う",
+    "intro": "この物語で演じる夜番を決めよう 出自・能力値は 卓のあいだずっと使う",
     "archetypes": [
       {
         "id": "watch",
         "name": "ピム",
         "title": "新米の夜番",
-        "trait": "町の道なら覚えた。夜の見回りは、まだ少しどきどきする",
+        "trait": "町の道なら覚えた 夜の見回りは まだ少しどきどきする",
         "stats": {
           "eye": 3,
           "hand": 2,
@@ -3656,7 +3656,7 @@
         "id": "sweep",
         "name": "ゴード",
         "title": "元・煙突掃除",
-        "trait": "屋根の上は庭のようなもの。手紙の扱いは覚えたて",
+        "trait": "屋根の上は庭のようなもの 手紙の扱いは覚えたて",
         "stats": {
           "eye": 2,
           "hand": 3,
@@ -3668,7 +3668,7 @@
         "id": "books",
         "name": "テト",
         "title": "本屋の見習い",
-        "trait": "町の地図と昔話に詳しい。走るのは苦手",
+        "trait": "町の地図と昔話に詳しい 走るのは苦手",
         "stats": {
           "eye": 4,
           "hand": 2,
@@ -3678,10 +3678,10 @@
       }
     ],
     "statHelp": {
-      "eye": "よく見て、気づく力\n調べる・様子を見るときに使う",
+      "eye": "よく見て 気づく力\n調べる・様子を見るときに使う",
       "hand": "手先の器用さ\n道具を使う・支度するときに使う",
       "talk": "話す・聞く力\n人や猫と向き合うときに使う",
-      "nerve": "怖がらない力\n高い所や、勇気が要るときに使う"
+      "nerve": "怖がらない力\n高い所や 勇気が要るときに使う"
     }
   },
   "companionBuilds": {
@@ -3691,8 +3691,8 @@
           "id": "yura",
           "name": "ユラ",
           "title": "早口の灯りともし",
-          "trait": "梯子をのぼりながら、町の噂を全部しゃべる。口も足も町一番速い",
-          "likes": "焼きいもの屋台。両手に一本ずつ",
+          "trait": "梯子をのぼりながら 町の噂を全部しゃべる 口も足も町一番速い",
+          "likes": "焼きいもの屋台 両手に一本ずつ",
           "stats": {
             "eye": 3,
             "hand": 4,
@@ -3707,8 +3707,8 @@
           "id": "neri",
           "name": "ネリ",
           "title": "風見の見習い",
-          "trait": "風が吹くと倒れそう。……斧投げで鍛えた腕は、びくともしない",
-          "likes": "斧投げ。ゆるい顔の猫のお守り",
+          "trait": "風が吹くと倒れそう ……斧投げで鍛えた腕は びくともしない",
+          "likes": "斧投げ ゆるい顔の猫のお守り",
           "stats": {
             "eye": 3,
             "hand": 3,
@@ -3723,8 +3723,8 @@
           "id": "yura",
           "name": "ユラ",
           "title": "早口の灯りともし",
-          "trait": "梯子をのぼりながら、町の噂を全部しゃべる。口も足も町一番速い",
-          "likes": "焼きいもの屋台。両手に一本ずつ",
+          "trait": "梯子をのぼりながら 町の噂を全部しゃべる 口も足も町一番速い",
+          "likes": "焼きいもの屋台 両手に一本ずつ",
           "stats": {
             "eye": 3,
             "hand": 4,
@@ -3737,8 +3737,8 @@
           "id": "neri",
           "name": "ネリ",
           "title": "風見の見習い",
-          "trait": "風が吹くと倒れそう。……斧投げで鍛えた腕は、びくともしない",
-          "likes": "斧投げ。ゆるい顔の猫のお守り",
+          "trait": "風が吹くと倒れそう ……斧投げで鍛えた腕は びくともしない",
+          "likes": "斧投げ ゆるい顔の猫のお守り",
           "stats": {
             "eye": 3,
             "hand": 3,
@@ -3755,8 +3755,8 @@
           "id": "leon",
           "name": "レオン",
           "title": "無口な鐘つき",
-          "trait": "返事はふだん鐘で。めったに口を開かないが、声はよく通る",
-          "likes": "町が眠ったあとの鐘楼。鐘の掃除",
+          "trait": "返事はふだん鐘で めったに口を開かないが 声はよく通る",
+          "likes": "町が眠ったあとの鐘楼 鐘の掃除",
           "stats": {
             "eye": 2,
             "hand": 2,
@@ -3771,8 +3771,8 @@
           "id": "gran",
           "name": "グラン",
           "title": "旅の天文学者",
-          "trait": "月を測りに来た。宇宙の話は、必ず林檎から始まる",
-          "likes": "二つ並んだ林檎。宇宙の原点",
+          "trait": "月を測りに来た 宇宙の話は 必ず林檎から始まる",
+          "likes": "二つ並んだ林檎 宇宙の原点",
           "stats": {
             "eye": 4,
             "hand": 2,
@@ -3787,8 +3787,8 @@
           "id": "leon",
           "name": "レオン",
           "title": "無口な鐘つき",
-          "trait": "返事はふだん鐘で。めったに口を開かないが、声はよく通る",
-          "likes": "町が眠ったあとの鐘楼。鐘の掃除",
+          "trait": "返事はふだん鐘で めったに口を開かないが 声はよく通る",
+          "likes": "町が眠ったあとの鐘楼 鐘の掃除",
           "stats": {
             "eye": 2,
             "hand": 2,
@@ -3801,8 +3801,8 @@
           "id": "gran",
           "name": "グラン",
           "title": "旅の天文学者",
-          "trait": "月を測りに来た。宇宙の話は、必ず林檎から始まる",
-          "likes": "二つ並んだ林檎。宇宙の原点",
+          "trait": "月を測りに来た 宇宙の話は 必ず林檎から始まる",
+          "likes": "二つ並んだ林檎 宇宙の原点",
           "stats": {
             "eye": 4,
             "hand": 2,
@@ -3819,8 +3819,8 @@
     "close": "trpg_leaf_mail_session_zero_close"
   },
   "interview": {
-    "title": "ミトンに、何を聞く？",
-    "prompt": "聞けるのは二つまで。宛先に近づく質問を選ぼう",
+    "title": "ミトンに 何を聞く？",
+    "prompt": "聞けるのは二つまで 宛先に近づく質問を選ぼう",
     "picks": 2,
     "topics": [
       {

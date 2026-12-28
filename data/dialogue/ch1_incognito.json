@@ -5,29 +5,29 @@
       "dialogue_id": "ch1_reviewer_cameo",
       "metadata": { "bg": "res://assets/backgrounds/bg_tonari_inside.png" },
       "lines": [
-        { "speaker": "", "face": "", "text": "昼下がりのシフト。ハンチング帽を目深にかぶった男の人が、一人で入ってきた。" },
-        { "speaker": "", "face": "", "text": "「お任せで」とだけ言って窓際へ。鞄から、自分の吸い口を出している。" },
-        { "speaker": "hajime", "face": "normal", "text": "（自分の吸い口持ち……かなり通ってる人だ。よし、今日の自信作でいこう）" },
-        { "speaker": "", "face": "", "text": "一台を作って運ぶ。男の人は一口吸って、少しだけ眉を動かした。" },
-        { "speaker": "???", "face": "normal", "text": "……ふうん。ねえ君、この一台、狙いは？" },
+        { "speaker": "", "face": "", "text": "昼下がりのシフト ハンチング帽を目深にかぶった男の人が 一人で入ってきた" },
+        { "speaker": "", "face": "", "text": "「お任せで」とだけ言って窓際へ 鞄から 自分の吸い口を出している" },
+        { "speaker": "hajime", "face": "normal", "text": "（自分の吸い口持ち……かなり通ってる人だ よし 今日の自信作でいこう）" },
+        { "speaker": "", "face": "", "text": "一台を作って運ぶ 男の人は一口吸って 少しだけ眉を動かした" },
+        { "speaker": "???", "face": "normal", "text": "……ふうん ねえ君 この一台 狙いは？" },
         { "type": "choice", "prompt": "一台の狙いについて聞かれている", "id": "reviewer_ask", "choices": [
           { "text": "素直に狙いを話す", "next": "honest" },
           { "text": "ちょっと盛って話す", "next": "brag" }
         ] },
-        { "speaker": "", "face": "", "text": "男の人は静かに吸い終えて、帽子を直して出ていった。結局、名乗らなかった。" },
-        { "speaker": "", "face": "", "text": "会計のトレイに、小さな走り書きが残っていた。「またくる」……何者だったんだろう。" }
+        { "speaker": "", "face": "", "text": "男の人は静かに吸い終えて 帽子を直して出ていった 結局 名乗らなかった" },
+        { "speaker": "", "face": "", "text": "会計のトレイに 小さな走り書きが残っていた 「またくる」……何者だったんだろう" }
       ],
       "branches": {
         "honest": [
-          { "speaker": "hajime", "face": "normal", "text": "甘さの輪郭をはっきりさせたくて。熱は、少し控えめにしてます" },
-          { "speaker": "???", "face": "smile", "text": "……なるほどね。言ったとおりの味がする。それ、ちゃんとすごいことだよ" },
-          { "speaker": "", "face": "", "text": "……【洞察】が上がった。" }
+          { "speaker": "hajime", "face": "normal", "text": "甘さの輪郭をはっきりさせたくて 熱は 少し控えめにしてます" },
+          { "speaker": "???", "face": "smile", "text": "……なるほどね 言ったとおりの味がする それ ちゃんとすごいことだよ" },
+          { "speaker": "", "face": "", "text": "……【洞察】が上がった" }
         ],
         "brag": [
-          { "speaker": "hajime", "face": "smug", "text": "全部計算です。……ま、うちの若手だと、俺が一番うまいんで" },
-          { "speaker": "", "face": "", "text": "言った瞬間、男の人の手が止まった。「ふうん」……それきり、何も聞かれなかった。" },
-          { "speaker": "hajime", "face": "normal", "text": "（……なんで盛ったんだろう、俺。別に、嘘じゃないけど）" },
-          { "speaker": "", "face": "", "text": "……【根性】が少し上がった。" }
+          { "speaker": "hajime", "face": "smug", "text": "全部計算です ……ま うちの若手だと 俺が一番うまいんで" },
+          { "speaker": "", "face": "", "text": "言った瞬間 男の人の手が止まった 「ふうん」……それきり 何も聞かれなかった" },
+          { "speaker": "hajime", "face": "normal", "text": "（……なんで盛ったんだろう 俺 別に 嘘じゃないけど）" },
+          { "speaker": "", "face": "", "text": "……【根性】が少し上がった" }
         ]
       }
     },
@@ -35,28 +35,28 @@
       "dialogue_id": "ch1_uezono_cameo",
       "metadata": { "bg": "res://assets/backgrounds/bg_tonari_inside.png" },
       "lines": [
-        { "speaker": "", "face": "", "text": "夕方前の、店がいちばん静かな時間。上品なジャケットに、目深にかぶった帽子とメガネの男性が、ふらりと入ってきた。" },
-        { "speaker": "???", "face": "normal", "text": "一台、お願いできるかな。甘すぎないのがいい" },
-        { "speaker": "hajime", "face": "normal", "text": "はい、少々お待ちください" },
-        { "speaker": "", "face": "", "text": "一台を出す。男性は一口ごとに目を閉じて、ゆっくり、ゆっくり味わっている。" },
-        { "speaker": "", "face": "", "text": "急かさず、話しかけず。気づけば、こっちまで呼吸が深くなっていた。" },
-        { "speaker": "???", "face": "smile", "text": "……うん。おいしいねえ" },
-        { "speaker": "hajime", "face": "smile", "text": "（……なんだろう。今の一言、やけに染みるな）" },
-        { "speaker": "", "face": "", "text": "男性は丁寧に頭を下げて、静かに店を出ていった。" },
-        { "speaker": "", "face": "", "text": "……【センス】が上がった。" }
+        { "speaker": "", "face": "", "text": "夕方前の 店がいちばん静かな時間 上品なジャケットに 目深にかぶった帽子とメガネの男性が ふらりと入ってきた" },
+        { "speaker": "???", "face": "normal", "text": "一台 お願いできるかな 甘すぎないのがいい" },
+        { "speaker": "hajime", "face": "normal", "text": "はい 少々お待ちください" },
+        { "speaker": "", "face": "", "text": "一台を出す 男性は一口ごとに目を閉じて ゆっくり ゆっくり味わっている" },
+        { "speaker": "", "face": "", "text": "急かさず 話しかけず 気づけば こっちまで呼吸が深くなっていた" },
+        { "speaker": "???", "face": "smile", "text": "……うん おいしいねえ" },
+        { "speaker": "hajime", "face": "smile", "text": "（……なんだろう 今の一言 やけに染みるな）" },
+        { "speaker": "", "face": "", "text": "男性は丁寧に頭を下げて 静かに店を出ていった" },
+        { "speaker": "", "face": "", "text": "……【センス】が上がった" }
       ]
     },
     {
       "dialogue_id": "ch1_reviewer_payoff",
       "metadata": { "bg": "res://assets/backgrounds/bg_c_station_day.png" },
       "lines": [
-        { "speaker": "", "face": "", "text": "C.STATIONの待合が、なにやらざわついている。" },
-        { "speaker": "", "face": "", "text": "スタッフが壁に、記事のコピーを貼り出していた。覆面レビューサイトの商店街特集らしい。" },
-        { "speaker": "customer", "face": "normal", "text": "見た？ 『tonari、路地裏の名店。若い作り手の一台が、店の空気ごとうまい』だって" },
-        { "speaker": "hajime", "face": "surprise", "text": "（うちの店だ……！ 若い作り手って、俺のこと、か……？）" },
-        { "speaker": "", "face": "", "text": "あの日のハンチング帽を思い出す。……そうか、あの人だったんだ。" },
+        { "speaker": "", "face": "", "text": "C.STATIONの待合が なにやらざわついている" },
+        { "speaker": "", "face": "", "text": "スタッフが壁に 記事のコピーを貼り出していた 覆面レビューサイトの商店街特集らしい" },
+        { "speaker": "customer", "face": "normal", "text": "見た？ 『tonari 路地裏の名店 若い作り手の一台が 店の空気ごとうまい』だって" },
+        { "speaker": "hajime", "face": "surprise", "text": "（うちの店だ……！ 若い作り手って 俺のこと か……？）" },
+        { "speaker": "", "face": "", "text": "あの日のハンチング帽を思い出す ……そうか あの人だったんだ" },
         { "type": "motion", "id": "c_station_judges" },
-        { "speaker": "", "face": "", "text": "その夜。記事を読んだスミさんが、給料とは別に売上ボーナスを渡してくれた。" },
+        { "speaker": "", "face": "", "text": "その夜 記事を読んだスミさんが 給料とは別に売上ボーナスを渡してくれた" },
         { "type": "apply", "stats": { "charm": 3 }, "money": 5000 }
       ]
     }

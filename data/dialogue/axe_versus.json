@@ -7,87 +7,87 @@
       {
         "id": "before",
         "speaker": "hiyori",
-        "text": "次は私の番\n斧の重さで、飛ばされないようにしなきゃ……"
+        "text": "次は私の番\n斧の重さで 飛ばされないようにしなきゃ……"
       },
       {
         "id": "call",
         "speaker": "hiyori",
-        "text": "キルショット\n儚く、青い的を狙うね"
+        "text": "キルショット\n儚く 青い的を狙うね"
       },
       {
         "id": "hit",
         "speaker": "hiyori",
-        "text": "うん、刺さった\n風が運んでくれたのかも……"
+        "text": "うん 刺さった\n風が運んでくれたのかも……"
       },
       {
         "id": "bull",
         "speaker": "hiyori",
-        "text": "真ん中\n今のは、木のほうから寄ってきたの"
+        "text": "真ん中\n今のは 木のほうから寄ってきたの"
       },
       {
         "id": "killshot",
         "speaker": "hiyori",
-        "text": "よっしゃあ！ ……こほん\n今のは、命のささやき"
+        "text": "よっしゃあ！ ……こほん\n今のは 命のささやき"
       },
       {
         "id": "killshot-miss",
         "speaker": "hiyori",
-        "text": "外れちゃった……\n小さいね、あの青"
+        "text": "外れちゃった……\n小さいね あの青"
       },
       {
         "id": "miss",
         "speaker": "hiyori",
-        "text": "あ、的の外\n次は落ち着いて"
+        "text": "あ 的の外\n次は落ち着いて"
       },
       {
         "id": "drop",
         "speaker": "hiyori",
-        "text": "斧、重たすぎて……\n私の細腕だと、こうなるの"
+        "text": "斧 重たすぎて……\n私の細腕だと こうなるの"
       },
       {
         "id": "ahead",
         "speaker": "hiyori",
-        "text": "まだ私が前だね\n消える前に、勝ち切りたいな"
+        "text": "まだ私が前だね\n消える前に 勝ち切りたいな"
       },
       {
         "id": "behind",
         "speaker": "hiyori",
-        "text": "追いつけるかな\n次の一投、集中"
+        "text": "追いつけるかな\n次の一投 集中"
       },
       {
         "id": "caught-player",
         "speaker": "hiyori",
-        "text": "追いついた……あ、今の声、聞こえた？"
+        "text": "追いついた……あ 今の声 聞こえた？"
       },
       {
         "id": "caught-rival",
         "speaker": "hiyori",
-        "text": "並ばれちゃった……\nちょっとだけ、悔しいな"
+        "text": "並ばれちゃった……\nちょっとだけ 悔しいな"
       },
       {
         "id": "passed-rival",
         "speaker": "hiyori",
-        "text": "抜かれた……\n今の、もう一回見たいな"
+        "text": "抜かれた……\n今の もう一回見たいな"
       },
       {
         "id": "passed-player",
         "speaker": "hiyori",
-        "text": "よし、抜いたっ！ ……風のおかげ、かな"
+        "text": "よし 抜いたっ！ ……風のおかげ かな"
       },
       {
         "id": "last-tied",
         "speaker": "hiyori",
-        "text": "同点で最後の一投かぁ\n……手、震えてない？"
+        "text": "同点で最後の一投かぁ\n……手 震えてない？"
       },
       {
         "id": "blue-chance",
         "speaker": "hiyori",
-        "text": "あの青、狙うの？ 私、息止めとくね"
+        "text": "あの青 狙うの？ 私 息止めとくね"
       },
       {
         "id": "behind-alt",
         "speaker": "hiyori",
-        "text": "斧を置く音まで、落ち着いてるね"
+        "text": "斧を置く音まで 落ち着いてるね"
       },
       {
         "id": "ahead-alt",
@@ -97,17 +97,17 @@
       {
         "id": "level",
         "speaker": "hiyori",
-        "text": "同じ点だね\n次、どう狙おうかな"
+        "text": "同じ点だね\n次 どう狙おうかな"
       },
       {
         "id": "player",
         "speaker": "hiyori",
-        "text": "負けちゃった\n儚いから、仕方ないね、……次は勝つ"
+        "text": "負けちゃった\n儚いから 仕方ないね ……次は勝つ"
       },
       {
         "id": "opponent",
         "speaker": "hiyori",
-        "text": "私の勝ち\n儚いのに、勝っちゃった"
+        "text": "私の勝ち\n儚いのに 勝っちゃった"
       },
       {
         "id": "draw",
@@ -117,7 +117,7 @@
       {
         "id": "last",
         "speaker": "hiyori",
-        "text": "私のラスト\n儚く……いや、全力でいく"
+        "text": "私のラスト\n儚く……いや 全力でいく"
       },
       {
         "id": "player-last",
@@ -127,22 +127,22 @@
       {
         "id": "big-ahead",
         "speaker": "hiyori",
-        "text": "ふふ、だいぶ離したね\n消える前に逃げ切るよ"
+        "text": "ふふ だいぶ離したね\n消える前に逃げ切るよ"
       },
       {
         "id": "big-behind",
         "speaker": "hiyori",
-        "text": "点差、開いちゃった\nここから巻き返すから"
+        "text": "点差 開いちゃった\nここから巻き返すから"
       },
       {
         "id": "switch",
         "speaker": "hiyori",
-        "text": "後半だね\n的を交代\n木目が変わると、気分も変わる"
+        "text": "後半だね\n的を交代\n木目が変わると 気分も変わる"
       },
       {
         "id": "sudden",
         "speaker": "hiyori",
-        "text": "同点\nキルショットで決着、だね、……儚い勝負"
+        "text": "同点\nキルショットで決着 だね ……儚い勝負"
       },
       {
         "id": "sudden-call",
@@ -152,17 +152,17 @@
       {
         "id": "sudden-hit",
         "speaker": "hiyori",
-        "text": "よしっ！ ……こほん\n青に、届いた"
+        "text": "よしっ！ ……こほん\n青に 届いた"
       },
       {
         "id": "sudden-miss",
         "speaker": "hiyori",
-        "text": "外した……\nまだ終わりじゃない、よね"
+        "text": "外した……\nまだ終わりじゃない よね"
       },
       {
         "id": "sudden-player-hit",
         "speaker": "hiyori",
-        "text": "今の、青に当たった、……強いね"
+        "text": "今の 青に当たった ……強いね"
       },
       {
         "id": "sudden-player-miss",
@@ -178,27 +178,27 @@
         {
           "id": "before",
           "speaker": "adam",
-          "text": "ふっ。俺の番だ。的の中心……すなわち真理を見ていろ"
+          "text": "ふっ 俺の番だ 的の中心……すなわち真理を見ていろ"
         },
         {
           "id": "call",
           "speaker": "adam",
-          "text": "キルショットを宣言する。あの青を射抜くのが、俺の美学だ"
+          "text": "キルショットを宣言する あの青を射抜くのが 俺の美学だ"
         },
         {
           "id": "hit",
           "speaker": "adam",
-          "text": "刺さったな。だが、俺の狙う中心にはまだ遠い"
+          "text": "刺さったな だが 俺の狙う中心にはまだ遠い"
         },
         {
           "id": "bull",
           "speaker": "adam",
-          "text": "これぞ真理。狙ったとおり、刃は真ん中に帰る"
+          "text": "これぞ真理 狙ったとおり 刃は真ん中に帰る"
         },
         {
           "id": "killshot",
           "speaker": "adam",
-          "text": "ふっ。青を射抜くのは必然だ。次の一投も同じことよ"
+          "text": "ふっ 青を射抜くのは必然だ 次の一投も同じことよ"
         },
         {
           "id": "killshot-miss",
@@ -208,37 +208,37 @@
         {
           "id": "miss",
           "speaker": "adam",
-          "text": "的を外したか。……軸の乱れは、己への戒めだな"
+          "text": "的を外したか ……軸の乱れは 己への戒めだな"
         },
         {
           "id": "drop",
           "speaker": "adam",
-          "text": "落ちたか……刃の回転を、もう一度俺のものにする"
+          "text": "落ちたか……刃の回転を もう一度俺のものにする"
         },
         {
           "id": "ahead",
           "speaker": "adam",
-          "text": "ふっ。俺が前だな。王座は最後まで譲らぬ"
+          "text": "ふっ 俺が前だな 王座は最後まで譲らぬ"
         },
         {
           "id": "behind",
           "speaker": "adam",
-          "text": "リードを許したか。一投ずつ、舞台を俺に引き戻そう"
+          "text": "リードを許したか 一投ずつ 舞台を俺に引き戻そう"
         },
         {
           "id": "caught-player",
           "speaker": "adam",
-          "text": "並んだぞ。ここからが王の見せ場だ"
+          "text": "並んだぞ ここからが王の見せ場だ"
         },
         {
           "id": "caught-rival",
           "speaker": "adam",
-          "text": "俺に並ぶか。……面白い"
+          "text": "俺に並ぶか ……面白い"
         },
         {
           "id": "passed-rival",
           "speaker": "adam",
-          "text": "俺の背を追っていた男が、前に出たか！"
+          "text": "俺の背を追っていた男が 前に出たか！"
         },
         {
           "id": "passed-player",
@@ -248,7 +248,7 @@
         {
           "id": "last-tied",
           "speaker": "adam",
-          "text": "同点で最後の一投か。観客が欲しいな"
+          "text": "同点で最後の一投か 観客が欲しいな"
         },
         {
           "id": "blue-chance",
@@ -258,122 +258,122 @@
         {
           "id": "behind-alt",
           "speaker": "adam",
-          "text": "見事な先導だ。だが、後ろには俺がいる"
+          "text": "見事な先導だ だが 後ろには俺がいる"
         },
         {
           "id": "ahead-alt",
           "speaker": "adam",
-          "text": "追われるのも悪くない。さあ、来い"
+          "text": "追われるのも悪くない さあ 来い"
         },
         {
           "id": "level",
           "speaker": "adam",
-          "text": "同点か。次の一投が、俺とお前の運命を分かつ"
+          "text": "同点か 次の一投が 俺とお前の運命を分かつ"
         },
         {
           "id": "player",
           "speaker": "adam",
-          "text": "敗れたか……お前の勝ちだ。見事な投げだった。また挑もう"
+          "text": "敗れたか……お前の勝ちだ 見事な投げだった また挑もう"
         },
         {
           "id": "opponent",
           "speaker": "adam",
-          "text": "俺の勝ちだ。次はその差を埋めて、俺の前に立て"
+          "text": "俺の勝ちだ 次はその差を埋めて 俺の前に立て"
         },
         {
           "id": "draw",
           "speaker": "adam",
-          "text": "同点か。並び立つとはな。決着まで、この幕は降ろさぬ"
+          "text": "同点か 並び立つとはな 決着まで この幕は降ろさぬ"
         },
         {
           "id": "last",
           "speaker": "adam",
-          "text": "最後の一投だ。……幕引きは、俺が飾ろう"
+          "text": "最後の一投だ ……幕引きは 俺が飾ろう"
         },
         {
           "id": "player-last",
           "speaker": "adam",
-          "text": "お前の最後の一投か。……渾身の一撃を見せてみろ"
+          "text": "お前の最後の一投か ……渾身の一撃を見せてみろ"
         },
         {
           "id": "big-ahead",
           "speaker": "adam",
-          "text": "ふっ。差は歴然だが、俺は最後の一投まで手を抜かぬ"
+          "text": "ふっ 差は歴然だが 俺は最後の一投まで手を抜かぬ"
         },
         {
           "id": "big-behind",
           "speaker": "adam",
-          "text": "大きく離されたか。だが、劇的な逆転こそ俺にふさわしい"
+          "text": "大きく離されたか だが 劇的な逆転こそ俺にふさわしい"
         },
         {
           "id": "switch",
           "speaker": "adam",
-          "text": "後半だ。木目が替わろうと、俺の狙う中心は揺るがぬ"
+          "text": "後半だ 木目が替わろうと 俺の狙う中心は揺るがぬ"
         },
         {
           "id": "sudden",
           "speaker": "adam",
-          "text": "同点か。……ならば、あの青い点で決着をつけよう"
+          "text": "同点か ……ならば あの青い点で決着をつけよう"
         },
         {
           "id": "sudden-call",
           "speaker": "adam",
-          "text": "サドンデスの青……一撃に、すべてを賭けよう"
+          "text": "サドンデスの青……一撃に すべてを賭けよう"
         },
         {
           "id": "sudden-hit",
           "speaker": "adam",
-          "text": "青を射抜いたぞ。……これが俺の答えだ"
+          "text": "青を射抜いたぞ ……これが俺の答えだ"
         },
         {
           "id": "sudden-miss",
           "speaker": "adam",
-          "text": "外したか……だが、幕はまだ降りておらぬ"
+          "text": "外したか……だが 幕はまだ降りておらぬ"
         },
         {
           "id": "sudden-player-hit",
           "speaker": "adam",
-          "text": "ほう……この場面で青を捉えるとは。認めざるを得ぬ"
+          "text": "ほう……この場面で青を捉えるとは 認めざるを得ぬ"
         },
         {
           "id": "sudden-player-miss",
           "speaker": "adam",
-          "text": "惜しかったな。次は俺が投げる。幕引きといこう"
+          "text": "惜しかったな 次は俺が投げる 幕引きといこう"
         },
         {
           "id": "player-call",
           "speaker": "adam",
-          "text": "ほう。青を宣言するか。良い判断だ"
+          "text": "ほう 青を宣言するか 良い判断だ"
         },
         {
           "id": "player-hit",
           "speaker": "adam",
-          "text": "うむ。確かに刺さった。次の一投も見せてみろ"
+          "text": "うむ 確かに刺さった 次の一投も見せてみろ"
         },
         {
           "id": "player-bull",
           "speaker": "adam",
-          "text": "ほう……ど真ん中か。お前もなかなかやるな"
+          "text": "ほう……ど真ん中か お前もなかなかやるな"
         },
         {
           "id": "player-killshot",
           "speaker": "adam",
-          "text": "青を射抜いたか……見事だ。拍手を贈ろう"
+          "text": "青を射抜いたか……見事だ 拍手を贈ろう"
         },
         {
           "id": "player-killshot-miss",
           "speaker": "adam",
-          "text": "青を外したか。案ずるな。次で取り返してみせろ"
+          "text": "青を外したか 案ずるな 次で取り返してみせろ"
         },
         {
           "id": "player-miss",
           "speaker": "adam",
-          "text": "的の外か。案ずるな。舞台はまだ続く"
+          "text": "的の外か 案ずるな 舞台はまだ続く"
         },
         {
           "id": "player-drop",
           "speaker": "adam",
-          "text": "落ちたか。刃は正直だ。回転を整えて挑め"
+          "text": "落ちたか 刃は正直だ 回転を整えて挑め"
         }
       ]
     },
@@ -385,37 +385,37 @@
         {
           "id": "before",
           "speaker": "maki",
-          "text": "さあ、あたしの番だね！"
+          "text": "さあ あたしの番だね！"
         },
         {
           "id": "call",
           "speaker": "maki",
-          "text": "キルショット！ 青、もらうよ"
+          "text": "キルショット！ 青 もらうよ"
         },
         {
           "id": "hit",
           "speaker": "maki",
-          "text": "うん、ここの板はいい音がする"
+          "text": "うん ここの板はいい音がする"
         },
         {
           "id": "bull",
           "speaker": "maki",
-          "text": "ほらね、ど真ん中！"
+          "text": "ほらね ど真ん中！"
         },
         {
           "id": "killshot",
           "speaker": "maki",
-          "text": "よっしゃ、青に入った！"
+          "text": "よっしゃ 青に入った！"
         },
         {
           "id": "killshot-miss",
           "speaker": "maki",
-          "text": "ああっ、青が遠いねえ"
+          "text": "ああっ 青が遠いねえ"
         },
         {
           "id": "miss",
           "speaker": "maki",
-          "text": "ありゃ、今のは点にならないね"
+          "text": "ありゃ 今のは点にならないね"
         },
         {
           "id": "drop",
@@ -430,57 +430,57 @@
         {
           "id": "behind",
           "speaker": "maki",
-          "text": "おっ、あんたが前だ。追うよ！"
+          "text": "おっ あんたが前だ 追うよ！"
         },
         {
           "id": "caught-player",
           "speaker": "maki",
-          "text": "ほら、追いついた！ 面白くなってきたねえ"
+          "text": "ほら 追いついた！ 面白くなってきたねえ"
         },
         {
           "id": "caught-rival",
           "speaker": "maki",
-          "text": "並んだね。あんた、いいとこで決めるじゃん！"
+          "text": "並んだね あんた いいとこで決めるじゃん！"
         },
         {
           "id": "passed-rival",
           "speaker": "maki",
-          "text": "うわっ、ひっくり返された！ やるねえ"
+          "text": "うわっ ひっくり返された！ やるねえ"
         },
         {
           "id": "passed-player",
           "speaker": "maki",
-          "text": "はい、抜いた！ さあ、取り返しにおいで"
+          "text": "はい 抜いた！ さあ 取り返しにおいで"
         },
         {
           "id": "last-tied",
           "speaker": "maki",
-          "text": "最後の一本で横並びか。いい勝負だねえ！"
+          "text": "最後の一本で横並びか いい勝負だねえ！"
         },
         {
           "id": "blue-chance",
           "speaker": "maki",
-          "text": "青、空いてるよ。あんたならどうする？"
+          "text": "青 空いてるよ あんたならどうする？"
         },
         {
           "id": "behind-alt",
           "speaker": "maki",
-          "text": "その調子だと、あたしの出番がないねえ"
+          "text": "その調子だと あたしの出番がないねえ"
         },
         {
           "id": "ahead-alt",
           "speaker": "maki",
-          "text": "ほら、肩に力が入ってるよ。息吐いて！"
+          "text": "ほら 肩に力が入ってるよ 息吐いて！"
         },
         {
           "id": "level",
           "speaker": "maki",
-          "text": "さあ、横並びだ。先にいきな！"
+          "text": "さあ 横並びだ 先にいきな！"
         },
         {
           "id": "player",
           "speaker": "maki",
-          "text": "あっはっは、参った！ あんたの勝ちだ"
+          "text": "あっはっは 参った！ あんたの勝ちだ"
         },
         {
           "id": "opponent",
@@ -490,7 +490,7 @@
         {
           "id": "draw",
           "speaker": "maki",
-          "text": "引き分けかい。もう一勝負どうだい？"
+          "text": "引き分けかい もう一勝負どうだい？"
         },
         {
           "id": "last",
@@ -500,22 +500,22 @@
         {
           "id": "player-last",
           "speaker": "maki",
-          "text": "はじめ、最後の一本だよ！"
+          "text": "はじめ 最後の一本だよ！"
         },
         {
           "id": "big-ahead",
           "speaker": "maki",
-          "text": "ずいぶん離したね。どう出る？"
+          "text": "ずいぶん離したね どう出る？"
         },
         {
           "id": "big-behind",
           "speaker": "maki",
-          "text": "こりゃ大差だ。燃えるねえ！"
+          "text": "こりゃ大差だ 燃えるねえ！"
         },
         {
           "id": "switch",
           "speaker": "maki",
-          "text": "的を替えるよ。後半も頼むよ！"
+          "text": "的を替えるよ 後半も頼むよ！"
         },
         {
           "id": "sudden",
@@ -530,12 +530,12 @@
         {
           "id": "sudden-hit",
           "speaker": "maki",
-          "text": "よしっ、届いた！"
+          "text": "よしっ 届いた！"
         },
         {
           "id": "sudden-miss",
           "speaker": "maki",
-          "text": "くうっ、外したか！"
+          "text": "くうっ 外したか！"
         },
         {
           "id": "sudden-player-hit",
@@ -545,17 +545,17 @@
         {
           "id": "sudden-player-miss",
           "speaker": "maki",
-          "text": "惜しい！ じゃ、あたしだね"
+          "text": "惜しい！ じゃ あたしだね"
         },
         {
           "id": "player-call",
           "speaker": "maki",
-          "text": "おっ、青にいくかい！"
+          "text": "おっ 青にいくかい！"
         },
         {
           "id": "player-hit",
           "speaker": "maki",
-          "text": "そうそう、その音だよ！"
+          "text": "そうそう その音だよ！"
         },
         {
           "id": "player-bull",
@@ -570,17 +570,17 @@
         {
           "id": "player-killshot-miss",
           "speaker": "maki",
-          "text": "ああっ、青に届かなかったか"
+          "text": "ああっ 青に届かなかったか"
         },
         {
           "id": "player-miss",
           "speaker": "maki",
-          "text": "おっと、惜しかったねえ"
+          "text": "おっと 惜しかったねえ"
         },
         {
           "id": "player-drop",
           "speaker": "maki",
-          "text": "おっと、落ちたか。斧に仕事をさせな！"
+          "text": "おっと 落ちたか 斧に仕事をさせな！"
         }
       ]
     }

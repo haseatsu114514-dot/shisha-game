@@ -2,11 +2,11 @@
   "id": "smoke-robot",
   "version": 1,
   "title": "星の駅の煙職人ロボ",
-  "subtitle": "軌道の休憩所と、寂しいビープ音",
+  "subtitle": "軌道の休憩所と 寂しいビープ音",
   "author": "宙野こまち",
   "collection": "船灯文庫・小さな卓の冒険 07",
   "duration": "約10分",
-  "premise": "地球を回る休憩所「星の駅ポラリス」。旅人に一台を作る丸いロボ・ピコが、このところ失敗続きで寂しく鳴いている。夜番の三人は、そのわけを探す。",
+  "premise": "地球を回る休憩所「星の駅ポラリス」 旅人に一台を作る丸いロボ・ピコが このところ失敗続きで寂しく鳴いている 夜番の三人は そのわけを探す",
   "fiction": {
     "town": "地球周回軌道",
     "shop": "星の駅ポラリス",
@@ -48,7 +48,7 @@
     {
       "id": "samechan",
       "part": "GM",
-      "role": "案内と、管制AIナビ",
+      "role": "案内と 管制AIナビ",
       "color": "#73b8df"
     },
     {
@@ -58,7 +58,7 @@
       "color": "#89bbc4",
       "ability": "土壇場のひらめき",
       "abilityType": "reroll",
-      "abilityText": "成功しなかったら、小さい目を一度だけ振り直す",
+      "abilityText": "成功しなかったら 小さい目を一度だけ振り直す",
       "sheet": {
         "name": "ソラ",
         "title": "新人の夜番",
@@ -68,7 +68,7 @@
           "talk": 4,
           "nerve": 2
         },
-        "trait": "夜番になって三日目。困っている相手は放っておけない"
+        "trait": "夜番になって三日目 困っている相手は放っておけない"
       }
     },
     {
@@ -78,7 +78,7 @@
       "color": "#c9463a",
       "ability": "舞台の支度",
       "abilityType": "prepare",
-      "abilityText": "ピコと一台を支度するとき、判定に一度だけ＋7",
+      "abilityText": "ピコと一台を支度するとき 判定に一度だけ＋7",
       "sheet": {
         "name": "ノヴァ",
         "title": "手順書の航海士",
@@ -88,8 +88,8 @@
           "talk": 3,
           "nerve": 1
         },
-        "trait": "手順書どおりにしか動けない。名言の代わりに、頁番号を言う",
-        "likes": "付箋だらけの手順書。定時のチャイム"
+        "trait": "手順書どおりにしか動けない 名言の代わりに 頁番号を言う",
+        "likes": "付箋だらけの手順書 定時のチャイム"
       }
     },
     {
@@ -99,7 +99,7 @@
       "color": "#d48391",
       "ability": "見せ場の構図",
       "abilityType": "serve",
-      "abilityText": "ピコの一台を届けるとき、判定に一度だけ＋7",
+      "abilityText": "ピコの一台を届けるとき 判定に一度だけ＋7",
       "sheet": {
         "name": "ルナ",
         "title": "展望デッキの記録係",
@@ -109,8 +109,8 @@
           "talk": 1,
           "nerve": 3
         },
-        "trait": "よく見て、よく描く。宇宙でも口数は少ない",
-        "likes": "ばら星雲。毎晩、同じ時刻の観測"
+        "trait": "よく見て よく描く 宇宙でも口数は少ない",
+        "likes": "ばら星雲 毎晩 同じ時刻の観測"
       }
     }
   ],
@@ -161,20 +161,20 @@
   "hypotheses": [
     {
       "id": "maker",
-      "label": "作り手の技師に、一台を届けたい",
-      "description": "技師が好きだった香りを、言葉と一緒に送れそう。",
+      "label": "作り手の技師に 一台を届けたい",
+      "description": "技師が好きだった香りを 言葉と一緒に送れそう",
       "discussion": "trpg_smoke_robot_discuss_maker"
     },
     {
       "id": "earth",
-      "label": "地球の見える窓辺で、一台を出したい",
-      "description": "旅人が青い窓を眺めて過ごす時間を、作れそう。",
+      "label": "地球の見える窓辺で 一台を出したい",
+      "description": "旅人が青い窓を眺めて過ごす時間を 作れそう",
       "discussion": "trpg_smoke_robot_discuss_earth"
     },
     {
       "id": "friend",
-      "label": "眠る仲間と、一台を作りたい",
-      "description": "倉庫の旧型ロボを起こせば、二台で作れそう。",
+      "label": "眠る仲間と 一台を作りたい",
+      "description": "倉庫の旧型ロボを起こせば 二台で作れそう",
       "discussion": "trpg_smoke_robot_discuss_friend"
     }
   ],
@@ -183,19 +183,19 @@
       {
         "id": "wheel",
         "label": "新しい車輪",
-        "description": "坂も登れる、太くて丈夫な車輪。",
+        "description": "坂も登れる 太くて丈夫な車輪",
         "response": "trpg_smoke_robot_choice_part_wheel"
       },
       {
         "id": "chip",
         "label": "記憶チップ",
-        "description": "傷ついた記憶を補う、新品のチップ。",
+        "description": "傷ついた記憶を補う 新品のチップ",
         "response": "trpg_smoke_robot_choice_part_chip"
       },
       {
         "id": "light",
         "label": "小さなライト",
-        "description": "暗い場所を照らす、頭に載る灯り。",
+        "description": "暗い場所を照らす 頭に載る灯り",
         "response": "trpg_smoke_robot_choice_part_light"
       }
     ],
@@ -203,19 +203,19 @@
       {
         "id": "citrus",
         "label": "技師の好きな柑橘",
-        "description": "作り手が毎晩頼んでいた、明るい香り。",
+        "description": "作り手が毎晩頼んでいた 明るい香り",
         "response": "trpg_smoke_robot_choice_flavor_citrus"
       },
       {
         "id": "forest",
         "label": "地球の森の香り",
-        "description": "宇宙で恋しくなる、雨上がりの木々の香り。",
+        "description": "宇宙で恋しくなる 雨上がりの木々の香り",
         "response": "trpg_smoke_robot_choice_flavor_forest"
       },
       {
         "id": "tea",
         "label": "倉庫で見つけた古い茶葉",
-        "description": "昔の合作に使われた、やさしい香り。",
+        "description": "昔の合作に使われた やさしい香り",
         "response": "trpg_smoke_robot_choice_flavor_tea"
       }
     ],
@@ -223,19 +223,19 @@
       {
         "id": "voice",
         "label": "技師の声の録音",
-        "description": "『お前の一台が一番だ』と残された声。",
+        "description": "『お前の一台が一番だ』と残された声",
         "response": "trpg_smoke_robot_choice_gift_voice"
       },
       {
         "id": "photo",
         "label": "地球の写真",
-        "description": "昔の旅人がピコと撮った、青い窓辺の一枚。",
+        "description": "昔の旅人がピコと撮った 青い窓辺の一枚",
         "response": "trpg_smoke_robot_choice_gift_photo"
       },
       {
         "id": "key",
         "label": "仲間のロボの起動キー",
-        "description": "倉庫で眠る旧型ロボを、起こす鍵。",
+        "description": "倉庫で眠る旧型ロボを 起こす鍵",
         "response": "trpg_smoke_robot_choice_gift_key"
       }
     ],
@@ -243,19 +243,19 @@
       {
         "id": "bulkhead",
         "label": "隔壁を閉める",
-        "description": "揺れる区画を区切って、通路を守る。",
+        "description": "揺れる区画を区切って 通路を守る",
         "response": "trpg_smoke_robot_choice_tactic_bulkhead"
       },
       {
         "id": "carry",
         "label": "ピコを抱えて避難する",
-        "description": "まずはピコを、揺れの少ない中央区画へ。",
+        "description": "まずはピコを 揺れの少ない中央区画へ",
         "response": "trpg_smoke_robot_choice_tactic_carry"
       },
       {
         "id": "course",
         "label": "管制AIと航路を計算する",
-        "description": "流星の来る向きを読み、駅の向きを変える。",
+        "description": "流星の来る向きを読み 駅の向きを変える",
         "response": "trpg_smoke_robot_choice_tactic_course"
       }
     ]
@@ -263,7 +263,7 @@
   "profiles": [
     {
       "id": "maker",
-      "arrival": "ピコは失敗するたび、柑橘の小瓶を抱えて通信室の方を見ます",
+      "arrival": "ピコは失敗するたび 柑橘の小瓶を抱えて通信室の方を見ます",
       "likes": {
         "part": [
           "chip"
@@ -279,61 +279,61 @@
       "evidence": {
         "bench": {
           "title": "柑橘の行だけ空欄",
-          "text": "作業台の配合表は、柑橘の行だけ数字が消えている。記憶チップの傷で、覚えた分量を思い出せないらしい。",
+          "text": "作業台の配合表は 柑橘の行だけ数字が消えている 記憶チップの傷で 覚えた分量を思い出せないらしい",
           "lines": "trpg_smoke_robot_clue_maker_bench"
         },
         "window": {
           "title": "窓の景色は見ていない",
-          "text": "ピコは窓の外の地球には興味を示さない。ガラスに映る通信室の灯りを、じっと見ている。",
+          "text": "ピコは窓の外の地球には興味を示さない ガラスに映る通信室の灯りを じっと見ている",
           "lines": "trpg_smoke_robot_clue_maker_window"
         },
         "storage": {
           "title": "技師の工具箱",
-          "text": "倉庫に、技師が置いていった工具箱。『ピコの記憶チップ予備』と書いた袋は空で、予備は売店の棚に移したとある。",
+          "text": "倉庫に 技師が置いていった工具箱 『ピコの記憶チップ予備』と書いた袋は空で 予備は売店の棚に移したとある",
           "lines": "trpg_smoke_robot_clue_maker_storage"
         },
         "comms": {
           "title": "地球の技師から",
-          "text": "通信室に、引退して地球へ帰った技師からの短い便り。『あの柑橘の一台が恋しい』とある。",
+          "text": "通信室に 引退して地球へ帰った技師からの短い便り 『あの柑橘の一台が恋しい』とある",
           "lines": "trpg_smoke_robot_clue_maker_comms"
         },
         "memo": {
           "title": "声で落ち着く子",
-          "text": "整備士のメモ。『ピコは技師の声を聞くと、手つきが落ち着く。声の録音は管制室にある』。",
+          "text": "整備士のメモ 『ピコは技師の声を聞くと 手つきが落ち着く 声の録音は管制室にある』",
           "lines": "trpg_smoke_robot_clue_maker_memo"
         },
         "pile": {
           "title": "どれも柑橘を目指した",
-          "text": "失敗作はどれも柑橘の香りを目指している。分量が毎回少しずつ違い、同じ香りに届かない。",
+          "text": "失敗作はどれも柑橘の香りを目指している 分量が毎回少しずつ違い 同じ香りに届かない",
           "lines": "trpg_smoke_robot_clue_maker_pile"
         }
       },
       "answers": {
         "since": {
           "title": "技師が引退した日",
-          "text": "三ヶ月前、ピコを作った技師が引退して地球へ帰った日から。",
+          "text": "三ヶ月前 ピコを作った技師が引退して地球へ帰った日から",
           "lines": "trpg_smoke_robot_ask_maker_since"
         },
         "route": {
           "title": "通信室の前",
-          "text": "毎晩、通信室の前で止まり、地球行き郵便の時刻表を見ている。",
+          "text": "毎晩 通信室の前で止まり 地球行き郵便の時刻表を見ている",
           "lines": "trpg_smoke_robot_ask_maker_route"
         },
         "origin": {
           "title": "柑橘好きの技師",
-          "text": "作ったのは駅の技師。毎晩、柑橘の一台を頼む人だった。",
+          "text": "作ったのは駅の技師 毎晩 柑橘の一台を頼む人だった",
           "lines": "trpg_smoke_robot_ask_maker_origin"
         },
         "beep": {
           "title": "『とどけたい』",
-          "text": "悲しいビープ音を訳すと『とどけたい』に近い。",
+          "text": "悲しいビープ音を訳すと『とどけたい』に近い",
           "lines": "trpg_smoke_robot_ask_maker_beep"
         }
       }
     },
     {
       "id": "earth",
-      "arrival": "ピコは失敗するたび、展望デッキへ続く坂の下まで行って戻ります",
+      "arrival": "ピコは失敗するたび 展望デッキへ続く坂の下まで行って戻ります",
       "likes": {
         "part": [
           "wheel"
@@ -349,61 +349,61 @@
       "evidence": {
         "bench": {
           "title": "欠けた車輪",
-          "text": "作業台の下に、欠けた車輪のかけら。ピコは作業台から先へ、ほとんど動けていない。",
+          "text": "作業台の下に 欠けた車輪のかけら ピコは作業台から先へ ほとんど動けていない",
           "lines": "trpg_smoke_robot_clue_earth_bench"
         },
         "window": {
           "title": "地球が昇る窓",
-          "text": "夜明け前、展望デッキの窓に青い地球が昇る。ピコの給仕の記録は、すべてこの窓辺だった。",
+          "text": "夜明け前 展望デッキの窓に青い地球が昇る ピコの給仕の記録は すべてこの窓辺だった",
           "lines": "trpg_smoke_robot_clue_earth_window"
         },
         "storage": {
           "title": "森の香りの箱",
-          "text": "倉庫に『地球の森』と書いた香りの箱。窓辺の一台に使っていた印がついている。",
+          "text": "倉庫に『地球の森』と書いた香りの箱 窓辺の一台に使っていた印がついている",
           "lines": "trpg_smoke_robot_clue_earth_storage"
         },
         "comms": {
           "title": "旅人の感想",
-          "text": "通信室に旅人の感想が残っている。『窓辺で地球を眺めながらの一台が、忘れられない』。",
+          "text": "通信室に旅人の感想が残っている 『窓辺で地球を眺めながらの一台が 忘れられない』",
           "lines": "trpg_smoke_robot_clue_earth_comms"
         },
         "memo": {
           "title": "坂用の車輪",
-          "text": "整備士のメモ。『坂を登れる車輪の予備あり。写真立ての裏に、ピコの昔の一枚』。",
+          "text": "整備士のメモ 『坂を登れる車輪の予備あり 写真立ての裏に ピコの昔の一枚』",
           "lines": "trpg_smoke_robot_clue_earth_memo"
         },
         "pile": {
           "title": "窓のない場所で出された",
-          "text": "失敗作の香りそのものは悪くない。どれも、窓のない作業台の前で出されたものだ。",
+          "text": "失敗作の香りそのものは悪くない どれも 窓のない作業台の前で出されたものだ",
           "lines": "trpg_smoke_robot_clue_earth_pile"
         }
       },
       "answers": {
         "since": {
           "title": "車輪が欠けた日",
-          "text": "展望デッキへの坂で、ピコの車輪が欠けた日から。",
+          "text": "展望デッキへの坂で ピコの車輪が欠けた日から",
           "lines": "trpg_smoke_robot_ask_earth_since"
         },
         "route": {
           "title": "坂の下で引き返す",
-          "text": "毎晩、展望デッキへ続く坂の下まで行き、そこで引き返している。",
+          "text": "毎晩 展望デッキへ続く坂の下まで行き そこで引き返している",
           "lines": "trpg_smoke_robot_ask_earth_route"
         },
         "origin": {
           "title": "窓辺の給仕ロボ",
-          "text": "展望デッキの窓辺で、旅人に一台を出すために作られた。",
+          "text": "展望デッキの窓辺で 旅人に一台を出すために作られた",
           "lines": "trpg_smoke_robot_ask_earth_origin"
         },
         "beep": {
           "title": "『みせたい』",
-          "text": "悲しいビープ音を訳すと『みせたい』に近い。",
+          "text": "悲しいビープ音を訳すと『みせたい』に近い",
           "lines": "trpg_smoke_robot_ask_earth_beep"
         }
       }
     },
     {
       "id": "friend",
-      "arrival": "ピコは失敗するたび、倉庫の扉の前で二回だけ点滅します",
+      "arrival": "ピコは失敗するたび 倉庫の扉の前で二回だけ点滅します",
       "likes": {
         "part": [
           "light"
@@ -419,54 +419,54 @@
       "evidence": {
         "bench": {
           "title": "二つ並んだ台座",
-          "text": "作業台に、ロボが乗る台座が二つ並んでいる。片方には埃が丸く積もっている。",
+          "text": "作業台に ロボが乗る台座が二つ並んでいる 片方には埃が丸く積もっている",
           "lines": "trpg_smoke_robot_clue_friend_bench"
         },
         "window": {
           "title": "ガラスに映る扉",
-          "text": "ピコは窓の外の景色には反応しない。ガラスに映る倉庫の扉を、何度も振り返る。",
+          "text": "ピコは窓の外の景色には反応しない ガラスに映る倉庫の扉を 何度も振り返る",
           "lines": "trpg_smoke_robot_clue_friend_window"
         },
         "storage": {
           "title": "暗がりで眠るロボ",
-          "text": "倉庫は真っ暗。奥に、ピコとそっくりな丸いロボが眠っている。灯りがないと、起こす場所も見えない。",
+          "text": "倉庫は真っ暗 奥に ピコとそっくりな丸いロボが眠っている 灯りがないと 起こす場所も見えない",
           "lines": "trpg_smoke_robot_clue_friend_storage"
         },
         "comms": {
           "title": "合作の一台",
-          "text": "通信室の記録。『ピコとポコの合作の一台、古い茶葉の香りが好評』とある。",
+          "text": "通信室の記録 『ピコとポコの合作の一台 古い茶葉の香りが好評』とある",
           "lines": "trpg_smoke_robot_clue_friend_comms"
         },
         "memo": {
           "title": "起動キーの在りか",
-          "text": "整備士のメモ。『ポコの起動キーは管制室の引き出し。起こすときは、明るくしてから』。",
+          "text": "整備士のメモ 『ポコの起動キーは管制室の引き出し 起こすときは 明るくしてから』",
           "lines": "trpg_smoke_robot_clue_friend_memo"
         },
         "pile": {
           "title": "半分だけ整った一台",
-          "text": "失敗作は、どれも半分だけ整っている。残り半分の香りは、相棒が受け持っていたらしい。",
+          "text": "失敗作は どれも半分だけ整っている 残り半分の香りは 相棒が受け持っていたらしい",
           "lines": "trpg_smoke_robot_clue_friend_pile"
         }
       },
       "answers": {
         "since": {
           "title": "相棒が眠った日",
-          "text": "同型の旧型ロボ・ポコが、倉庫で眠りについた日から。",
+          "text": "同型の旧型ロボ・ポコが 倉庫で眠りについた日から",
           "lines": "trpg_smoke_robot_ask_friend_since"
         },
         "route": {
           "title": "倉庫の扉の前",
-          "text": "毎晩、倉庫の扉の前で止まり、小さく点滅している。",
+          "text": "毎晩 倉庫の扉の前で止まり 小さく点滅している",
           "lines": "trpg_smoke_robot_ask_friend_route"
         },
         "origin": {
           "title": "二台一組の職人",
-          "text": "ピコとポコは、二台一組で一台を作るように作られた。",
+          "text": "ピコとポコは 二台一組で一台を作るように作られた",
           "lines": "trpg_smoke_robot_ask_friend_origin"
         },
         "beep": {
           "title": "『いっしょに』",
-          "text": "悲しいビープ音を訳すと『いっしょに』に近い。",
+          "text": "悲しいビープ音を訳すと『いっしょに』に近い",
           "lines": "trpg_smoke_robot_ask_friend_beep"
         }
       }
@@ -475,22 +475,22 @@
   "endings": {
     "engineer": {
       "title": "技師への一台",
-      "line": "柑橘の一台が仕上がり、ピコは同じ香りを小瓶に分けて地球へ送った。数日後、技師から返事が届いた。",
+      "line": "柑橘の一台が仕上がり ピコは同じ香りを小瓶に分けて地球へ送った 数日後 技師から返事が届いた",
       "dialogue": "trpg_smoke_robot_ending_engineer"
     },
     "blue-window": {
       "title": "青い窓の一台",
-      "line": "夜明け前、展望デッキの窓に青い地球が昇る。ピコの一台を手に、旅人は長いこと窓辺にいた。",
+      "line": "夜明け前 展望デッキの窓に青い地球が昇る ピコの一台を手に 旅人は長いこと窓辺にいた",
       "dialogue": "trpg_smoke_robot_ending_blue-window"
     },
     "two-beeps": {
       "title": "ふたつのビープ音",
-      "line": "起動キーが回り、倉庫の旧型ロボが目を覚ます。ピポ、ポポ。ふたつのビープ音が、夜明けの通路に響いた。",
+      "line": "起動キーが回り 倉庫の旧型ロボが目を覚ます ピポ ポポ ふたつのビープ音が 夜明けの通路に響いた",
       "dialogue": "trpg_smoke_robot_ending_two-beeps"
     },
     "new-crew": {
       "title": "夜番がひとり増えた",
-      "line": "狙った一台にはならなかった。それでもピコは夜番の名簿に名前を載せ、三人と朝まで駅を回った。",
+      "line": "狙った一台にはならなかった それでもピコは夜番の名簿に名前を載せ 三人と朝まで駅を回った",
       "dialogue": "trpg_smoke_robot_ending_new-crew"
     }
   },
@@ -502,94 +502,94 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "今夜は宇宙の話じゃ。サメは出ぬ……たぶん、出ぬ"
+          "text": "今夜は宇宙の話じゃ サメは出ぬ……たぶん 出ぬ"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "わしがGM、お主たちは星の駅の夜番じゃ",
+          "text": "わしがGM お主たちは星の駅の夜番じゃ",
           "castIntro": true,
-          "smallTableText": "わしがGM、お主が夜番じゃ。空いた役はわしが兼ねるぞ"
+          "smallTableText": "わしがGM お主が夜番じゃ 空いた役はわしが兼ねるぞ"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "『たぶん』が気になるけど、宇宙は楽しみだな"
+          "text": "『たぶん』が気になるけど 宇宙は楽しみだな"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "星の海か。舞台としては、これ以上ない広さだな"
+          "text": "星の海か 舞台としては これ以上ない広さだな"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "あ、……宇宙。窓、大きいといいです"
+          "text": "あ ……宇宙 窓 大きいといいです"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "地球を回る休憩所「星の駅ポラリス」。今は夜間モードの灯りじゃ"
+          "text": "地球を回る休憩所「星の駅ポラリス」 今は夜間モードの灯りじゃ"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc}は、旅人の眠る客室の通路を見回っている"
+          "text": "{pc}は 旅人の眠る客室の通路を見回っている"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc:adam}は、売店で香りの瓶を数え直している"
+          "text": "{pc:adam}は 売店で香りの瓶を数え直している"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc:tsumugi}は、展望デッキの窓の曇りを拭いている"
+          "text": "{pc:tsumugi}は 展望デッキの窓の曇りを拭いている"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "通路の奥から、ピポ……と寂しいビープ音がした"
+          "text": "通路の奥から ピポ……と寂しいビープ音がした"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "丸いロボのピコが、失敗した一台の前でうなだれている"
+          "text": "丸いロボのピコが 失敗した一台の前でうなだれている"
         },
         {
           "speaker": "hajime",
           "role": "{pc}／物語",
           "face": "normal",
-          "text": "ピコ、また駄目だったのか？ 前は旅人に大人気だったのに"
+          "text": "ピコ また駄目だったのか？ 前は旅人に大人気だったのに"
         },
         {
           "speaker": "samechan",
           "role": "コロちゃん／卓の会話",
           "face": "ventriloquism",
           "voice": "korochan",
-          "text": "案ずるな。宇宙にもサメの王はいる。余である"
+          "text": "案ずるな 宇宙にもサメの王はいる 余である"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "コロちゃん、宇宙服なしで平気なの？"
+          "text": "コロちゃん 宇宙服なしで平気なの？"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "王は真空でも泳げるのじゃ。……この卓だけの設定じゃぞ"
+          "text": "王は真空でも泳げるのじゃ ……この卓だけの設定じゃぞ"
         }
       ]
     },
@@ -600,25 +600,25 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "壁のスピーカーから、管制AIナビの声が降ってくる"
+          "text": "壁のスピーカーから 管制AIナビの声が降ってくる"
         },
         {
           "speaker": "samechan",
           "role": "管制AIナビ／物語",
           "face": "normal",
-          "text": "夜番の皆さん。ピコの一台が、このところ失敗続きです"
+          "text": "夜番の皆さん ピコの一台が このところ失敗続きです"
         },
         {
           "speaker": "samechan",
           "role": "管制AIナビ／物語",
           "face": "normal",
-          "text": "夜間モードの酸素メーターは、扉を開けるたびに一つ進みます"
+          "text": "夜間モードの酸素メーターは 扉を開けるたびに一つ進みます"
         },
         {
           "speaker": "samechan",
           "role": "管制AIナビ／物語",
           "face": "normal",
-          "text": "六つで朝の換気が始まります。危険はなく、全館が起きるだけです"
+          "text": "六つで朝の換気が始まります 危険はなく 全館が起きるだけです"
         },
         {
           "speaker": "hajime",
@@ -635,13 +635,13 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ピコのビープ音には、決まった調子があると分かった"
+          "text": "ピコのビープ音には 決まった調子があると分かった"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "ピポ、ピポポ……。何か伝えようとしてるんだな"
+          "text": "ピポ ピポポ…… 何か伝えようとしてるんだな"
         }
       ]
     },
@@ -652,13 +652,13 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ピコが驚いて、通路を一周してしまう。酸素が一つ進む"
+          "text": "ピコが驚いて 通路を一周してしまう 酸素が一つ進む"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "急がば回れ、だな。ピコも、俺たちも"
+          "text": "急がば回れ だな ピコも 俺たちも"
         }
       ]
     },
@@ -669,19 +669,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ピコが驚いて、扉を次々に開けながら逃げていく"
+          "text": "ピコが驚いて 扉を次々に開けながら逃げていく"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "待ってピコ、扉は閉めていって！"
+          "text": "待ってピコ 扉は閉めていって！"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "酸素は二つ進む。じゃが、調査はできるぞ"
+          "text": "酸素は二つ進む じゃが 調査はできるぞ"
         }
       ]
     },
@@ -692,13 +692,13 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "パーツがかちりとはまり、ピコの目が明るく灯った"
+          "text": "パーツがかちりとはまり ピコの目が明るく灯った"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "見ろ。これが、再起動という名の夜明けだ"
+          "text": "見ろ これが 再起動という名の夜明けだ"
         }
       ]
     },
@@ -709,19 +709,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ネジが一本余った。ピコが不安そうにピポと鳴く"
+          "text": "ネジが一本余った ピコが不安そうにピポと鳴く"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "余ったネジは、次の名作の種だ……たぶんな"
+          "text": "余ったネジは 次の名作の種だ……たぶんな"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "あとで、ちゃんと戻しておこうな"
+          "text": "あとで ちゃんと戻しておこうな"
         }
       ]
     },
@@ -732,19 +732,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "surprise",
-          "text": "ピコが急に回り出し、香りの小瓶が通路へ転がっていく"
+          "text": "ピコが急に回り出し 香りの小瓶が通路へ転がっていく"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "止まってピコ、目が回ってるって！"
+          "text": "止まってピコ 目が回ってるって！"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "予備の部品で直せる。作戦は、まだ使えるぞ"
+          "text": "予備の部品で直せる 作戦は まだ使えるぞ"
         }
       ]
     },
@@ -755,19 +755,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ピコの一台から、まっすぐな香りが立ちのぼった"
+          "text": "ピコの一台から まっすぐな香りが立ちのぼった"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……ピコ、嬉しそうな音がします"
+          "text": "……ピコ 嬉しそうな音がします"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "smile",
-          "text": "ピポポ、と明るいビープ音が通路に響く"
+          "text": "ピポポ と明るいビープ音が通路に響く"
         }
       ]
     },
@@ -778,19 +778,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ピコが一度だけ迷い、くるりと回ってから続けた"
+          "text": "ピコが一度だけ迷い くるりと回ってから続けた"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "迷ってもいいんだ。ちゃんと戻ってきたな"
+          "text": "迷ってもいいんだ ちゃんと戻ってきたな"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "一台は、無事に仕上がったのじゃ"
+          "text": "一台は 無事に仕上がったのじゃ"
         }
       ]
     },
@@ -801,19 +801,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "最後の一瞬、ピコの手元が揺れる。三人がそっと手を添えた"
+          "text": "最後の一瞬 ピコの手元が揺れる 三人がそっと手を添えた"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "一人で決める必要はない。幕は、皆で上げるものだ"
+          "text": "一人で決める必要はない 幕は 皆で上げるものだ"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "一台は仕上がったぞ。助け合いも、物語のうちじゃ"
+          "text": "一台は仕上がったぞ 助け合いも 物語のうちじゃ"
         }
       ]
     },
@@ -824,19 +824,19 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "全部は調べられないな。名探偵は、狙いを絞るものだ"
+          "text": "全部は調べられないな 名探偵は 狙いを絞るものだ"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "作業台と通信室。足りないものと、届け先が見えそうだ"
+          "text": "作業台と通信室 足りないものと 届け先が見えそうだ"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "相談とメモは、酸素を使わぬぞ"
+          "text": "相談とメモは 酸素を使わぬぞ"
         }
       ]
     },
@@ -847,19 +847,19 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "あ、……ピコが、どこを見てるか。それが、知りたいです"
+          "text": "あ ……ピコが どこを見てるか それが 知りたいです"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……窓と、倉庫の扉。見てる先、確かめられそうです"
+          "text": "……窓と 倉庫の扉 見てる先 確かめられそうです"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "鋭いのう。相談は何度でも無料じゃぞ"
+          "text": "鋭いのう 相談は何度でも無料じゃぞ"
         }
       ]
     },
@@ -870,25 +870,25 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "使えるのは、この駅にあるものだけじゃぞ"
+          "text": "使えるのは この駅にあるものだけじゃぞ"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "見立ては決まった。パーツと香りを選ぼう"
+          "text": "見立ては決まった パーツと香りを選ぼう"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "パーツは舞台、香りは台本だ。どちらも外せん"
+          "text": "パーツは舞台 香りは台本だ どちらも外せん"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……ピコの隣、空けておいてください。手元、見てます"
+          "text": "……ピコの隣 空けておいてください 手元 見てます"
         }
       ]
     },
@@ -899,19 +899,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "夜明け前。ピコの一台が、いよいよ仕上がろうとしている"
+          "text": "夜明け前 ピコの一台が いよいよ仕上がろうとしている"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……最後まで、見てます。ピコのこと、ずっと、見てます"
+          "text": "……最後まで 見てます ピコのこと ずっと 見てます"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "ピコ、一緒にいこう"
+          "text": "ピコ 一緒にいこう"
         }
       ]
     },
@@ -922,44 +922,44 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "おしまいじゃ。朝のチャイムは、旅人を優しく起こしたそうな"
+          "text": "おしまいじゃ 朝のチャイムは 旅人を優しく起こしたそうな"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "ピコの一台、俺も一度もらってみたいな"
+          "text": "ピコの一台 俺も一度もらってみたいな"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "宇宙で味わうダブルアップル……。原点に帰る旅だな"
+          "text": "宇宙で味わうダブルアップル…… 原点に帰る旅だな"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……ピコ、一枚だけ……描いても、いいですか。サメちゃんに、あげたくて"
+          "text": "……ピコ 一枚だけ……描いても いいですか サメちゃんに あげたくて"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "excited",
-          "text": "よいのか！？ 隅っこに、宇宙ザメも一匹頼むのじゃ"
+          "text": "よいのか！？ 隅っこに 宇宙ザメも一匹頼むのじゃ"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "結局、サメは出るんだな"
+          "text": "結局 サメは出るんだな"
         },
         {
           "speaker": "samechan",
           "role": "コロちゃん／卓の会話",
           "face": "ventriloquism",
           "voice": "korochan",
-          "text": "当然である。王の出番がない卓など、ない"
+          "text": "当然である 王の出番がない卓など ない"
         }
       ]
     },
@@ -969,13 +969,13 @@
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
-          "text": "酸素もたっぷり残ったのう。手際のよい夜番じゃ"
+          "text": "酸素もたっぷり残ったのう 手際のよい夜番じゃ"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "ピコの音、最後は明るかったな"
+          "text": "ピコの音 最後は明るかったな"
         }
       ]
     },
@@ -985,13 +985,13 @@
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
-          "text": "扉は開けすぎたが、誰も困っておらん。それが一番じゃ"
+          "text": "扉は開けすぎたが 誰も困っておらん それが一番じゃ"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "evil",
-          "text": "……朝のチャイム。……ちょっとだけ、聞きたかったです"
+          "text": "……朝のチャイム ……ちょっとだけ 聞きたかったです"
         }
       ]
     },
@@ -1002,19 +1002,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "配合表の柑橘の行だけ、数字が消えておる"
+          "text": "配合表の柑橘の行だけ 数字が消えておる"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "覚えてた分量を、忘れちゃったのか"
+          "text": "覚えてた分量を 忘れちゃったのか"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "記憶は欠けても、香りの魂は残る。チップを替えればな"
+          "text": "記憶は欠けても 香りの魂は残る チップを替えればな"
         }
       ]
     },
@@ -1025,19 +1025,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ピコは地球ではなく、ガラスに映る通信室の灯りを見ておる"
+          "text": "ピコは地球ではなく ガラスに映る通信室の灯りを見ておる"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……見てるのは、景色じゃないです"
+          "text": "……見てるのは 景色じゃないです"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "通信室に、何かあるのか"
+          "text": "通信室に 何かあるのか"
         }
       ]
     },
@@ -1048,19 +1048,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "技師の工具箱に、空の袋。『記憶チップ予備』とある"
+          "text": "技師の工具箱に 空の袋 『記憶チップ予備』とある"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "予備は、まだ駅のどこかにあるな"
+          "text": "予備は まだ駅のどこかにあるな"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……几帳面な字です。『予備』の『予』、はねまで、きちんと"
+          "text": "……几帳面な字です 『予備』の『予』 はねまで きちんと"
         }
       ]
     },
@@ -1071,19 +1071,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "引退した技師から便りがある。『あの柑橘の一台が恋しい』"
+          "text": "引退した技師から便りがある 『あの柑橘の一台が恋しい』"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "ピコ、これを読んだんだな"
+          "text": "ピコ これを読んだんだな"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……届けたい相手、この人です"
+          "text": "……届けたい相手 この人です"
         }
       ]
     },
@@ -1094,19 +1094,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "メモに『技師の声で落ち着く。録音は管制室』とある"
+          "text": "メモに『技師の声で落ち着く 録音は管制室』とある"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "声の録音か。最高の舞台装置だ"
+          "text": "声の録音か 最高の舞台装置だ"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "管制室なら、すぐ取りに行けるな"
+          "text": "管制室なら すぐ取りに行けるな"
         }
       ]
     },
@@ -1117,19 +1117,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "失敗作は全部、柑橘を目指して、分量だけがずれておる"
+          "text": "失敗作は全部 柑橘を目指して 分量だけがずれておる"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……七つとも、同じ香りを探してます"
+          "text": "……七つとも 同じ香りを探してます"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "目指してる香りは、一つだけなんだな"
+          "text": "目指してる香りは 一つだけなんだな"
         }
       ]
     },
@@ -1143,13 +1143,13 @@
           "speaker": "samechan",
           "role": "管制AIナビ／物語",
           "face": "serious",
-          "text": "失敗は三ヶ月前から。ピコを作った技師が、地球へ帰った日です"
+          "text": "失敗は三ヶ月前から ピコを作った技師が 地球へ帰った日です"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "作ってくれた人が、いなくなったのか……"
+          "text": "作ってくれた人が いなくなったのか……"
         }
       ]
     },
@@ -1163,13 +1163,13 @@
           "speaker": "samechan",
           "role": "管制AIナビ／物語",
           "face": "normal",
-          "text": "毎晩、通信室の前で止まります。地球行き郵便の時刻表の前です"
+          "text": "毎晩 通信室の前で止まります 地球行き郵便の時刻表の前です"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……誰かに、何か送りたいのかもしれません"
+          "text": "……誰かに 何か送りたいのかもしれません"
         }
       ]
     },
@@ -1183,13 +1183,13 @@
           "speaker": "samechan",
           "role": "管制AIナビ／物語",
           "face": "normal",
-          "text": "作り手は駅の技師です。毎晩、柑橘の一台を頼んでいました"
+          "text": "作り手は駅の技師です 毎晩 柑橘の一台を頼んでいました"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "作り手の好物か。ピコが最初に覚えた味だな"
+          "text": "作り手の好物か ピコが最初に覚えた味だな"
         }
       ]
     },
@@ -1203,13 +1203,13 @@
           "speaker": "samechan",
           "role": "管制AIナビ／物語",
           "face": "normal",
-          "text": "翻訳すると『とどけたい』。宛先の欄は、空っぽのままです"
+          "text": "翻訳すると『とどけたい』 宛先の欄は 空っぽのままです"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "届けたい相手が、いるんだな"
+          "text": "届けたい相手が いるんだな"
         }
       ]
     },
@@ -1220,19 +1220,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "作業台の下に、欠けた車輪のかけら。ほとんど動けておらん"
+          "text": "作業台の下に 欠けた車輪のかけら ほとんど動けておらん"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "ここで作って、ここで止まってたのか"
+          "text": "ここで作って ここで止まってたのか"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "足がなければ、舞台に上がれん。まずは車輪だな"
+          "text": "足がなければ 舞台に上がれん まずは車輪だな"
         }
       ]
     },
@@ -1243,19 +1243,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "夜明け前、この窓に青い地球が昇る。ピコの給仕記録も、全部ここじゃ"
+          "text": "夜明け前 この窓に青い地球が昇る ピコの給仕記録も 全部ここじゃ"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……給仕の記録、毎朝、同じ時間です。五時、十二分"
+          "text": "……給仕の記録 毎朝 同じ時間です 五時 十二分"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "ピコの持ち場は、この窓辺だったのか"
+          "text": "ピコの持ち場は この窓辺だったのか"
         }
       ]
     },
@@ -1266,19 +1266,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "倉庫に『地球の森』の香りの箱。窓辺用の印つきじゃ"
+          "text": "倉庫に『地球の森』の香りの箱 窓辺用の印つきじゃ"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "森の香りと、青い地球。悪くない取り合わせだ"
+          "text": "森の香りと 青い地球 悪くない取り合わせだ"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……箱の絵、木が描いてあります"
+          "text": "……箱の絵 木が描いてあります"
         }
       ]
     },
@@ -1289,19 +1289,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "旅人の声が残っておる。『窓辺で地球を眺めながらの一台』"
+          "text": "旅人の声が残っておる 『窓辺で地球を眺めながらの一台』"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "一台だけじゃなくて、景色ごと覚えてたんだ"
+          "text": "一台だけじゃなくて 景色ごと覚えてたんだ"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "眺めも味のうち、か"
+          "text": "眺めも味のうち か"
         }
       ]
     },
@@ -1312,7 +1312,7 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "メモに『坂用の車輪あり』。それと『写真立ての裏に昔の一枚』"
+          "text": "メモに『坂用の車輪あり』 それと『写真立ての裏に昔の一枚』"
         },
         {
           "speaker": "hajime",
@@ -1335,19 +1335,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "香りは悪くない。どれも、窓のない作業台で出した一台じゃ"
+          "text": "香りは悪くない どれも 窓のない作業台で出した一台じゃ"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "中身は良い。足りないのは、舞台だな"
+          "text": "中身は良い 足りないのは 舞台だな"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "場所が違うだけで、こんなに変わるのか"
+          "text": "場所が違うだけで こんなに変わるのか"
         }
       ]
     },
@@ -1361,13 +1361,13 @@
           "speaker": "samechan",
           "role": "管制AIナビ／物語",
           "face": "serious",
-          "text": "展望デッキへの坂で、ピコの車輪が欠けました。その日からです"
+          "text": "展望デッキへの坂で ピコの車輪が欠けました その日からです"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "坂か……。登れなくなったんだな"
+          "text": "坂か…… 登れなくなったんだな"
         }
       ]
     },
@@ -1381,13 +1381,13 @@
           "speaker": "samechan",
           "role": "管制AIナビ／物語",
           "face": "normal",
-          "text": "毎晩、展望デッキへの坂の下まで行き、そこで引き返します"
+          "text": "毎晩 展望デッキへの坂の下まで行き そこで引き返します"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……上に、行きたいんですね"
+          "text": "……上に 行きたいんですね"
         }
       ]
     },
@@ -1401,13 +1401,13 @@
           "speaker": "samechan",
           "role": "管制AIナビ／物語",
           "face": "normal",
-          "text": "ピコは、展望デッキの窓辺で一台を出すために作られました"
+          "text": "ピコは 展望デッキの窓辺で一台を出すために作られました"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "舞台は窓辺か。眺めごと一台、ということだな"
+          "text": "舞台は窓辺か 眺めごと一台 ということだな"
         }
       ]
     },
@@ -1421,13 +1421,13 @@
           "speaker": "samechan",
           "role": "管制AIナビ／物語",
           "face": "normal",
-          "text": "翻訳すると『みせたい』。何を、かは言いません"
+          "text": "翻訳すると『みせたい』 何を かは言いません"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "見せたいもの……窓の外に、何があったっけ"
+          "text": "見せたいもの……窓の外に 何があったっけ"
         }
       ]
     },
@@ -1438,7 +1438,7 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "作業台に台座が二つ。片方には、埃が積もっておる"
+          "text": "作業台に台座が二つ 片方には 埃が積もっておる"
         },
         {
           "speaker": "hajime",
@@ -1450,7 +1450,7 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……埃の跡、丸いロボの形です"
+          "text": "……埃の跡 丸いロボの形です"
         }
       ]
     },
@@ -1461,19 +1461,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ピコは窓より、ガラスに映る倉庫の扉を気にしておる"
+          "text": "ピコは窓より ガラスに映る倉庫の扉を気にしておる"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "景色より、扉の向こうか"
+          "text": "景色より 扉の向こうか"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……誰かを、待ってるみたいです"
+          "text": "……誰かを 待ってるみたいです"
         }
       ]
     },
@@ -1484,19 +1484,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "暗い倉庫の奥に、ピコとそっくりなロボ。名札は『ポコ』"
+          "text": "暗い倉庫の奥に ピコとそっくりなロボ 名札は『ポコ』"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "ピコの仲間か。暗くて、よく見えないな"
+          "text": "ピコの仲間か 暗くて よく見えないな"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……ライト、あります。ポケットに。小さいの、ですけど"
+          "text": "……ライト あります ポケットに 小さいの ですけど"
         }
       ]
     },
@@ -1507,19 +1507,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "記録に『ピコとポコの合作、古い茶葉の香りが好評』とある"
+          "text": "記録に『ピコとポコの合作 古い茶葉の香りが好評』とある"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "合作か。二人で一つの舞台を作っていたんだな"
+          "text": "合作か 二人で一つの舞台を作っていたんだな"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "茶葉の香り……倉庫に、まだあるかな"
+          "text": "茶葉の香り……倉庫に まだあるかな"
         }
       ]
     },
@@ -1536,13 +1536,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "キーがあれば、起こせるんだな"
+          "text": "キーがあれば 起こせるんだな"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "眠れる相棒を起こす鍵、か。いい小道具だ"
+          "text": "眠れる相棒を起こす鍵 か いい小道具だ"
         }
       ]
     },
@@ -1553,13 +1553,13 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "失敗作は、どれも半分だけ整っておる。残りは相棒の受け持ちじゃ"
+          "text": "失敗作は どれも半分だけ整っておる 残りは相棒の受け持ちじゃ"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……半分ずつ。二人で、一台ですね"
+          "text": "……半分ずつ 二人で 一台ですね"
         },
         {
           "speaker": "hajime",
@@ -1579,13 +1579,13 @@
           "speaker": "samechan",
           "role": "管制AIナビ／物語",
           "face": "serious",
-          "text": "同型の旧型ロボ、ポコが倉庫で眠りについた日からです"
+          "text": "同型の旧型ロボ ポコが倉庫で眠りについた日からです"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "ピコに、仲間がいたのか"
+          "text": "ピコに 仲間がいたのか"
         }
       ]
     },
@@ -1599,13 +1599,13 @@
           "speaker": "samechan",
           "role": "管制AIナビ／物語",
           "face": "normal",
-          "text": "毎晩、倉庫の扉の前で止まって、小さく点滅しています"
+          "text": "毎晩 倉庫の扉の前で止まって 小さく点滅しています"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……扉の向こうに、話しかけてるみたいです"
+          "text": "……扉の向こうに 話しかけてるみたいです"
         }
       ]
     },
@@ -1619,13 +1619,13 @@
           "speaker": "samechan",
           "role": "管制AIナビ／物語",
           "face": "normal",
-          "text": "ピコとポコは、二台一組で一台を作る設計です"
+          "text": "ピコとポコは 二台一組で一台を作る設計です"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "片翼では飛べぬ、か。軌道の上でも同じだな"
+          "text": "片翼では飛べぬ か 軌道の上でも同じだな"
         }
       ]
     },
@@ -1639,7 +1639,7 @@
           "speaker": "samechan",
           "role": "管制AIナビ／物語",
           "face": "normal",
-          "text": "翻訳すると『いっしょに』。最近は、ずっとこればかりです"
+          "text": "翻訳すると『いっしょに』 最近は ずっとこればかりです"
         },
         {
           "speaker": "hajime",
@@ -1656,13 +1656,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "坂も登れる車輪だ。ピコ、どこへ行きたい？"
+          "text": "坂も登れる車輪だ ピコ どこへ行きたい？"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ピコの目が、ちかちかと瞬いた"
+          "text": "ピコの目が ちかちかと瞬いた"
         }
       ]
     },
@@ -1673,13 +1673,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "新しい記憶チップだ。忘れた分量、思い出せるかな"
+          "text": "新しい記憶チップだ 忘れた分量 思い出せるかな"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ピコが、小さくピポポと鳴いた"
+          "text": "ピコが 小さくピポポと鳴いた"
         }
       ]
     },
@@ -1690,13 +1690,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "小さなライトだ。暗いところでも、これで見える"
+          "text": "小さなライトだ 暗いところでも これで見える"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ピコの頭に、ちょこんと灯りがともる"
+          "text": "ピコの頭に ちょこんと灯りがともる"
         }
       ]
     },
@@ -1707,13 +1707,13 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "柑橘か。作り手の好物を、ピコの手でもう一度"
+          "text": "柑橘か 作り手の好物を ピコの手でもう一度"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "瓶を開けると、ぱっと明るい香りが広がる"
+          "text": "瓶を開けると ぱっと明るい香りが広がる"
         }
       ]
     },
@@ -1724,13 +1724,13 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "森の香りか。宇宙で嗅ぐ地球は、格別だろう"
+          "text": "森の香りか 宇宙で嗅ぐ地球は 格別だろう"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "瓶を開けると、雨上がりの森の匂いがする"
+          "text": "瓶を開けると 雨上がりの森の匂いがする"
         }
       ]
     },
@@ -1741,13 +1741,13 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "古い茶葉か。時を越えた香りには、物語がある"
+          "text": "古い茶葉か 時を越えた香りには 物語がある"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "瓶を開けると、懐かしいお茶の香りがした"
+          "text": "瓶を開けると 懐かしいお茶の香りがした"
         }
       ]
     },
@@ -1758,13 +1758,13 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……声、聞かせてみたら。……ピコ、落ち着くかも"
+          "text": "……声 聞かせてみたら ……ピコ 落ち着くかも"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "よし、再生ボタンを押してみよう"
+          "text": "よし 再生ボタンを押してみよう"
         }
       ]
     },
@@ -1775,13 +1775,13 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……この写真のピコ、笑ってるみたいです"
+          "text": "……この写真のピコ 笑ってるみたいです"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "これが、ピコの一番うまくいった夜か"
+          "text": "これが ピコの一番うまくいった夜か"
         }
       ]
     },
@@ -1792,13 +1792,13 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……この鍵、ピコに持たせてあげたいです"
+          "text": "……この鍵 ピコに持たせてあげたいです"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "ピコ、自分で回してみるか？"
+          "text": "ピコ 自分で回してみるか？"
         }
       ]
     },
@@ -1812,13 +1812,13 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "重い隔壁が、ゆっくりと下りていく"
+          "text": "重い隔壁が ゆっくりと下りていく"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "幕を下ろすのも、演出のうちだ"
+          "text": "幕を下ろすのも 演出のうちだ"
         }
       ]
     },
@@ -1832,13 +1832,13 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ピコを抱き上げると、小さくピポと鳴いた"
+          "text": "ピコを抱き上げると 小さくピポと鳴いた"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……あったかい。ピコ、震えてます"
+          "text": "……あったかい ピコ 震えてます"
         }
       ]
     },
@@ -1852,13 +1852,13 @@
           "speaker": "samechan",
           "role": "管制AIナビ／物語",
           "face": "normal",
-          "text": "計算を手伝ってください。数字の読み上げをお願いします"
+          "text": "計算を手伝ってください 数字の読み上げをお願いします"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "よし、ナビ。一緒にやろう"
+          "text": "よし ナビ 一緒にやろう"
         }
       ]
     },
@@ -1869,37 +1869,37 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "柑橘の一台が仕上がる。ピコは同じ香りを小瓶に分けた"
+          "text": "柑橘の一台が仕上がる ピコは同じ香りを小瓶に分けた"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "添えたのは、短いビープ音の手紙。『ありがとう』の調子じゃ"
+          "text": "添えたのは 短いビープ音の手紙 『ありがとう』の調子じゃ"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "届くといいな。地球まで"
+          "text": "届くといいな 地球まで"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "数日後、地球から返事が来る。『懐かしい香りだ。元気でな』"
+          "text": "数日後 地球から返事が来る 『懐かしい香りだ 元気でな』"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "作り手に返す一台。いちばん遠くまで届く手紙だな"
+          "text": "作り手に返す一台 いちばん遠くまで届く手紙だな"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……宛名、私、書きます。……字、ちっちゃいですけど"
+          "text": "……宛名 私 書きます ……字 ちっちゃいですけど"
         }
       ]
     },
@@ -1910,37 +1910,37 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "新しい車輪で坂を登り、ピコは展望デッキへたどり着く"
+          "text": "新しい車輪で坂を登り ピコは展望デッキへたどり着く"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "夜明け前の窓に、青い地球がゆっくりと昇ってくる"
+          "text": "夜明け前の窓に 青い地球がゆっくりと昇ってくる"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "早起きの旅人が、ピコの一台を受け取って窓辺に座った"
+          "text": "早起きの旅人が ピコの一台を受け取って窓辺に座った"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……青い、です。……ピコの窓、こんなに、青いんですね"
+          "text": "……青い です ……ピコの窓 こんなに 青いんですね"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "一台と、この眺め。駅で一番の席だな"
+          "text": "一台と この眺め 駅で一番の席だな"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "ピコの持ち場、やっぱりここだったんだな"
+          "text": "ピコの持ち場 やっぱりここだったんだな"
         }
       ]
     },
@@ -1951,37 +1951,37 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ピコが起動キーを回す。倉庫の奥で、小さな灯りがともった"
+          "text": "ピコが起動キーを回す 倉庫の奥で 小さな灯りがともった"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ピポ。ポポ。ふたつのビープ音が、何度も確かめ合う"
+          "text": "ピポ ポポ ふたつのビープ音が 何度も確かめ合う"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "二台は台座に並び、懐かしい茶葉の一台を作り始めた"
+          "text": "二台は台座に並び 懐かしい茶葉の一台を作り始めた"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "息ぴったりだ。ずっと待ってたんだな"
+          "text": "息ぴったりだ ずっと待ってたんだな"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……並んでます。もう、一人じゃ、ないです"
+          "text": "……並んでます もう 一人じゃ ないです"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "excited",
-          "text": "再会ものは泣けるのじゃ……。…いや、泣いておらんぞ！"
+          "text": "再会ものは泣けるのじゃ…… …いや 泣いておらんぞ！"
         }
       ]
     },
@@ -1992,44 +1992,44 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "仕上がった一台は、思っていた香りとは少し違った"
+          "text": "仕上がった一台は 思っていた香りとは少し違った"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "あれ……でも、悪くないぞ？"
+          "text": "あれ……でも 悪くないぞ？"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "首をかしげるピコに、ナビが告げる"
+          "text": "首をかしげるピコに ナビが告げる"
         },
         {
           "speaker": "samechan",
           "role": "管制AIナビ／物語",
           "face": "normal",
-          "text": "本日付けで、ピコを夜番に任命します。名簿に追加しました"
+          "text": "本日付けで ピコを夜番に任命します 名簿に追加しました"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "仲間の一台を、仲間と探す。夜番が一人増えるのも、悪くない"
+          "text": "仲間の一台を 仲間と探す 夜番が一人増えるのも 悪くない"
         },
         {
           "speaker": "samechan",
           "role": "コロちゃん／卓の会話",
           "face": "ventriloquism",
           "voice": "korochan",
-          "text": "余も夜番に加えよ。見回りは得意である"
+          "text": "余も夜番に加えよ 見回りは得意である"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……名札、作ります。ピコと、コロちゃんの。コロちゃんの、ひれの形に"
+          "text": "……名札 作ります ピコと コロちゃんの コロちゃんの ひれの形に"
         }
       ]
     },
@@ -2043,19 +2043,19 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "作り手の好きな香りを、もう一度。帰り道の一台だな"
+          "text": "作り手の好きな香りを もう一度 帰り道の一台だな"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……届けるなら、言葉も添えたいです"
+          "text": "……届けるなら 言葉も添えたいです"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "ふむ、よい読みじゃ。では、その見立てで行くのじゃ"
+          "text": "ふむ よい読みじゃ では その見立てで行くのじゃ"
         }
       ]
     },
@@ -2069,19 +2069,19 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "窓辺こそピコの舞台か。青い地球を背に一台、最高の演出だ"
+          "text": "窓辺こそピコの舞台か 青い地球を背に一台 最高の演出だ"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……地球が昇る時間、調べます。何時何分まで、ちゃんと"
+          "text": "……地球が昇る時間 調べます 何時何分まで ちゃんと"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "宇宙らしい見立てじゃのう。わしも好きじゃぞ"
+          "text": "宇宙らしい見立てじゃのう わしも好きじゃぞ"
         }
       ]
     },
@@ -2095,19 +2095,19 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "相棒と二人で一台、か。名コンビの復活劇だな"
+          "text": "相棒と二人で一台 か 名コンビの復活劇だな"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……相棒さん、きっと、まだ駅のどこかにいます"
+          "text": "……相棒さん きっと まだ駅のどこかにいます"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "ほう、相棒探しか。よい読みじゃぞ"
+          "text": "ほう 相棒探しか よい読みじゃぞ"
         }
       ]
     },
@@ -2121,38 +2121,38 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "serious",
-          "text": "そのとき、窓の外を細かな光の雨が横切った"
+          "text": "そのとき 窓の外を細かな光の雨が横切った"
         },
         {
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "流星群じゃ。駅がかすかに揺れ、警報が鳴り響く"
+          "text": "流星群じゃ 駅がかすかに揺れ 警報が鳴り響く"
         },
         {
           "speaker": "samechan",
           "role": "管制AIナビ／物語",
           "face": "normal",
-          "text": "小さな流星群です。駅は丈夫です。念のため、手順に従ってください"
+          "text": "小さな流星群です 駅は丈夫です 念のため 手順に従ってください"
         },
         {
           "speaker": "samechan",
           "role": "コロちゃん／卓の会話",
           "face": "ventriloquism",
           "voice": "korochan",
-          "text": "ふはは、宇宙ザメの群れである。……今のは、王の冗談だ"
+          "text": "ふはは 宇宙ザメの群れである ……今のは 王の冗談だ"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "コロちゃん、この状況で冗談はやめて！"
+          "text": "コロちゃん この状況で冗談はやめて！"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "さあ、どうする？ 手を選ぶのじゃ"
+          "text": "さあ どうする？ 手を選ぶのじゃ"
         }
       ]
     },
@@ -2166,13 +2166,13 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "smile",
-          "text": "揺れが収まり、警報が静かに止んだ"
+          "text": "揺れが収まり 警報が静かに止んだ"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……流れ星、きれいでした。みんな、無事です"
+          "text": "……流れ星 きれいでした みんな 無事です"
         }
       ]
     },
@@ -2186,13 +2186,13 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "normal",
-          "text": "揺れは収まったが、扉がいくつも開いてしまった"
+          "text": "揺れは収まったが 扉がいくつも開いてしまった"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "多少の乱れは、名演の味だ。前へ進もう"
+          "text": "多少の乱れは 名演の味だ 前へ進もう"
         }
       ]
     },
@@ -2206,19 +2206,19 @@
           "speaker": "samechan",
           "role": "GM／場面",
           "face": "surprise",
-          "text": "ピコが転がり、香りの小瓶が通路じゅうに散らばる"
+          "text": "ピコが転がり 香りの小瓶が通路じゅうに散らばる"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "拾う！ 全部拾うから、ピコは動かないで！"
+          "text": "拾う！ 全部拾うから ピコは動かないで！"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "serious",
-          "text": "酸素は進む。じゃが、全員まだ無事じゃ"
+          "text": "酸素は進む じゃが 全員まだ無事じゃ"
         }
       ]
     },
@@ -2232,13 +2232,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc}はピコの隣にしゃがんで、話しかけてみる"
+          "text": "{pc}はピコの隣にしゃがんで 話しかけてみる"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "話術で判定じゃ。相手はロボじゃが、心はあるぞ。目標30"
+          "text": "話術で判定じゃ 相手はロボじゃが 心はあるぞ 目標30"
         }
       ]
     },
@@ -2252,13 +2252,13 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "{pc:adam}がピコの前にしゃがむ。失敗は、次の一台の下書きだ"
+          "text": "{pc:adam}がピコの前にしゃがむ 失敗は 次の一台の下書きだ"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "話術で判定じゃ。名言が刺さるかの？ 目標30"
+          "text": "話術で判定じゃ 名言が刺さるかの？ 目標30"
         }
       ]
     },
@@ -2272,13 +2272,13 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……{pc:tsumugi}は、失敗した一台を一つずつ描き写します"
+          "text": "……{pc:tsumugi}は 失敗した一台を一つずつ描き写します"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "観察で判定じゃ。よく見るのじゃぞ。目標30"
+          "text": "観察で判定じゃ よく見るのじゃぞ 目標30"
         }
       ]
     },
@@ -2292,13 +2292,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "{pc}が先頭を行く。みんな、手すりをつかんで！"
+          "text": "{pc}が先頭を行く みんな 手すりをつかんで！"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "serious",
-          "text": "度胸で判定じゃ。揺れは強いぞ。目標30"
+          "text": "度胸で判定じゃ 揺れは強いぞ 目標30"
         }
       ]
     },
@@ -2312,13 +2312,13 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "{pc:adam}が非常用パネルを操る。舞台の暗転と同じだ"
+          "text": "{pc:adam}が非常用パネルを操る 舞台の暗転と同じだ"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "手際で判定じゃ。ボタンを押し間違えるでないぞ。目標30"
+          "text": "手際で判定じゃ ボタンを押し間違えるでないぞ 目標30"
         }
       ]
     },
@@ -2332,13 +2332,13 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……{pc:tsumugi}は、光の筋を目で追って、向きを読みます"
+          "text": "……{pc:tsumugi}は 光の筋を目で追って 向きを読みます"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "観察で判定じゃ。星の雨を、よく見るのじゃ。目標30"
+          "text": "観察で判定じゃ 星の雨を よく見るのじゃ 目標30"
         }
       ]
     },
@@ -2352,13 +2352,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc}が説明書を見ながら、パーツを取りつけます"
+          "text": "{pc}が説明書を見ながら パーツを取りつけます"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "手際で判定じゃ。ネジは余らせるでないぞ。目標30"
+          "text": "手際で判定じゃ ネジは余らせるでないぞ 目標30"
         }
       ]
     },
@@ -2372,13 +2372,13 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "intense",
-          "text": "{pc:adam}が香りを量る。この一匙に、今夜のすべてを込める"
+          "text": "{pc:adam}が香りを量る この一匙に 今夜のすべてを込める"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "手際で判定じゃ。見立てが合えば追い風じゃぞ。目標30"
+          "text": "手際で判定じゃ 見立てが合えば追い風じゃぞ 目標30"
         }
       ]
     },
@@ -2392,13 +2392,13 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……{pc:tsumugi}はピコの隣で、手元を見守ります"
+          "text": "……{pc:tsumugi}はピコの隣で 手元を見守ります"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "観察で判定じゃ。見守るのも仕事じゃぞ。目標30"
+          "text": "観察で判定じゃ 見守るのも仕事じゃぞ 目標30"
         }
       ]
     },
@@ -2412,13 +2412,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc}はピコに言う。大丈夫、一緒にやろう"
+          "text": "{pc}はピコに言う 大丈夫 一緒にやろう"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "話術で判定じゃ。言葉は短くてよいぞ。目標30"
+          "text": "話術で判定じゃ 言葉は短くてよいぞ 目標30"
         }
       ]
     },
@@ -2432,13 +2432,13 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……{pc:tsumugi}は、描いた絵をピコに見せます"
+          "text": "……{pc:tsumugi}は 描いた絵をピコに見せます"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "度胸で判定じゃ。見せる勇気が要るのう。目標30"
+          "text": "度胸で判定じゃ 見せる勇気が要るのう 目標30"
         }
       ]
     },
@@ -2452,13 +2452,13 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "intense",
-          "text": "{pc:adam}が告げる。さあピコ、今宵の主役はお前だ！"
+          "text": "{pc:adam}が告げる さあピコ 今宵の主役はお前だ！"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "excited",
-          "text": "話術で判定じゃ。名言、決めるのじゃぞ。目標30"
+          "text": "話術で判定じゃ 名言 決めるのじゃぞ 目標30"
         }
       ]
     },
@@ -2473,13 +2473,13 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "俺の役はノヴァ。駅の夜番の航海士だ。……手順書が手放せない"
+          "text": "俺の役はノヴァ 駅の夜番の航海士だ ……手順書が手放せない"
         },
         {
           "speaker": "adam",
           "role": "{pc:adam}／物語",
           "face": "serious",
-          "text": "手順書、四十二頁。『配合は、量ってから』。以上です"
+          "text": "手順書 四十二頁 『配合は 量ってから』 以上です"
         },
         {
           "speaker": "samechan",
@@ -2491,7 +2491,7 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "今夜の俺は、書いてあることしか言わない"
+          "text": "今夜の俺は 書いてあることしか言わない"
         }
       ]
     },
@@ -2506,7 +2506,7 @@
           "speaker": "adam",
           "role": "{pc:adam}／物語",
           "face": "normal",
-          "text": "ピコ。……私も手順書がないと、何もできない。失敗するのが、怖いからだ"
+          "text": "ピコ ……私も手順書がないと 何もできない 失敗するのが 怖いからだ"
         }
       ]
     },
@@ -2521,7 +2521,7 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "怖いと言ったのは、ノヴァだ。俺じゃない。……今夜は、そういうことにしておこう"
+          "text": "怖いと言ったのは ノヴァだ 俺じゃない ……今夜は そういうことにしておこう"
         }
       ]
     },
@@ -2536,25 +2536,25 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "俺の役はコスモ。宇宙の果てまで、原点を探しに来た飛行士だ"
+          "text": "俺の役はコスモ 宇宙の果てまで 原点を探しに来た飛行士だ"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "intense",
-          "text": "宇宙は一つの林檎から始まった。この駅で、それを証明する"
+          "text": "宇宙は一つの林檎から始まった この駅で それを証明する"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "surprise",
-          "text": "初耳の宇宙論じゃ！ ……じゃが、宇宙なら何でもありじゃな"
+          "text": "初耳の宇宙論じゃ！ ……じゃが 宇宙なら何でもありじゃな"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "アダムさん、宇宙だと話のスケールが大きすぎる……"
+          "text": "アダムさん 宇宙だと話のスケールが大きすぎる……"
         }
       ]
     },
@@ -2569,19 +2569,19 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……ルナ、です。展望デッキで、星の……記録を、つけてます"
+          "text": "……ルナ です 展望デッキで 星の……記録を つけてます"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……ばら星雲、っていうのが、あるんです。赤くて、薔薇の、形の"
+          "text": "……ばら星雲 っていうのが あるんです 赤くて 薔薇の 形の"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "よいのう。宇宙の絵は、きっと映えるのじゃ"
+          "text": "よいのう 宇宙の絵は きっと映えるのじゃ"
         }
       ]
     },
@@ -2596,13 +2596,13 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……アイビー、です。星の駅の、温室の……薔薇番です"
+          "text": "……アイビー です 星の駅の 温室の……薔薇番です"
         },
         {
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "一鉢だけ、育ててます。……まだ、一度も、枯らしてません"
+          "text": "一鉢だけ 育ててます ……まだ 一度も 枯らしてません"
         },
         {
           "speaker": "samechan",
@@ -2614,13 +2614,13 @@
           "speaker": "tsumugi",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……自分の分の水を、半分、あげてます"
+          "text": "……自分の分の水を 半分 あげてます"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "つむぎちゃん、それは自分で飲んで"
+          "text": "つむぎちゃん それは自分で飲んで"
         }
       ]
     },
@@ -2634,7 +2634,7 @@
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "宇宙の旅の前に、キャラ作りじゃ。役は決まったかの？"
+          "text": "宇宙の旅の前に キャラ作りじゃ 役は決まったかの？"
         }
       ]
     },
@@ -2648,13 +2648,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "俺は{pc}。{pcTitle}でいく"
+          "text": "俺は{pc} {pcTitle}でいく"
         },
         {
           "speaker": "samechan",
           "role": "GM／卓の会話",
           "face": "excited",
-          "text": "乗組員はそろったのじゃ。では、発進じゃ！"
+          "text": "乗組員はそろったのじゃ では 発進じゃ！"
         }
       ]
     }
@@ -2664,14 +2664,14 @@
     "theme": "space",
     "number": "07",
     "genre": "SF / ロボと一台",
-    "tagline": "寂しいビープ音の、わけを探す。",
+    "tagline": "寂しいビープ音の わけを探す",
     "image": "../../img/backgrounds/trpg_smoke-robot_room.webp",
     "choiceArt": {"src": "../../img/ui/trpg/choices-smoke-robot.webp", "rowCount": 5, "rows": {"part": 0, "flavor": 1, "gift": 2, "tactic": 3, "hypotheses": 4}},
     "sceneAlt": "軌道の休憩所。作業台、展望デッキの窓、倉庫の扉、通信室、整備士のメモと失敗作の山。窓の外に青い地球。",
     "location": "地球周回軌道 / 星の駅ポラリス",
-    "atmosphere": "夜間モードの灯り。通路の奥で、小さなビープ音。",
-    "coverHeading": "ロボのピコが、今夜も一台を失敗した。",
-    "coverRule": "三箇所を調べ、ピコの願いを見立て、一緒に一台を作る。",
+    "atmosphere": "夜間モードの灯り 通路の奥で 小さなビープ音",
+    "coverHeading": "ロボのピコが 今夜も一台を失敗した",
+    "coverRule": "三箇所を調べ ピコの願いを見立て 一緒に一台を作る",
     "titleLines": [
       "星の駅の",
       "煙職人ロボ"
@@ -2682,63 +2682,63 @@
       "gift": "ピコに添えるもの",
       "tactic": "流星群への手"
     },
-    "prepareTitle": "ピコに、何を渡す？",
-    "prepareDescription": "パーツを一つ、香りを一つ。手がかりから、ピコの一台を支度しよう。",
-    "serveTitle": "いよいよ、ピコの一台。",
-    "serveDescription": "最後に、ピコに何を添える？",
-    "hypothesisTitle": "ピコのビープ音は、何を願っている？",
+    "prepareTitle": "ピコに 何を渡す？",
+    "prepareDescription": "パーツを一つ 香りを一つ 手がかりから ピコの一台を支度しよう",
+    "serveTitle": "いよいよ ピコの一台",
+    "serveDescription": "最後に ピコに何を添える？",
+    "hypothesisTitle": "ピコのビープ音は 何を願っている？",
     "arrivalRole": "管制AIナビ／物語",
     "riskLabel": "酸素",
-    "exploreIdle": "調べられるのは三箇所までじゃ。メモの再読と相談は、何度でもよいぞ",
-    "listenIdle": "しょんぼりしたピコじゃ。まずは様子をつかむのじゃ",
-    "prepareIdle": "準備を選ぼう。仲間がいれば、スキルも頼める",
-    "serveIdle": "ここが見せ場じゃ。ピコの隣で、最後まで見届けるのじゃぞ",
-    "endingIdle": "この晩の話は、ここまで。次は、また別の本で会おう",
+    "exploreIdle": "調べられるのは三箇所までじゃ メモの再読と相談は 何度でもよいぞ",
+    "listenIdle": "しょんぼりしたピコじゃ まずは様子をつかむのじゃ",
+    "prepareIdle": "準備を選ぼう 仲間がいれば スキルも頼める",
+    "serveIdle": "ここが見せ場じゃ ピコの隣で 最後まで見届けるのじゃぞ",
+    "endingIdle": "この晩の話は ここまで 次は また別の本で会おう",
     "phases": {
       "listen": {
         "kicker": "01 / 様子を見る",
-        "title": "ピポ……と、寂しい音",
-        "description": "通路の奥で、ロボのピコがうなだれている。まずは話を聞こう。",
+        "title": "ピポ……と 寂しい音",
+        "description": "通路の奥で ロボのピコがうなだれている まずは話を聞こう",
         "button": "様子を見る"
       },
       "interview": {
         "kicker": "02 / 管制AIに聞く",
-        "title": "管制AIナビに、何を聞く？",
-        "description": "夜間回線で聞けるのは二つ。答えは、ピコの事情しだいで変わる。",
-        "button": "回線を切って、駅を調べる"
+        "title": "管制AIナビに 何を聞く？",
+        "description": "夜間回線で聞けるのは二つ 答えは ピコの事情しだいで変わる",
+        "button": "回線を切って 駅を調べる"
       },
       "explore": {
         "kicker": "03 / 駅を調べる",
         "title": "ピコの願いを見抜く",
-        "description": "三箇所を調べて、ピコの願いを考えよう。",
+        "description": "三箇所を調べて ピコの願いを考えよう",
         "button": "見立てを話す"
       },
       "twist": {
         "kicker": "04 / 流星群",
         "title": "警報が鳴った",
-        "description": "駅がかすかに揺れる。全員で落ち着いて切り抜けよう。",
+        "description": "駅がかすかに揺れる 全員で落ち着いて切り抜けよう",
         "button": "この手で切り抜ける"
       },
       "prepare": {
         "kicker": "05 / ピコを直す",
-        "title": "パーツと、香り",
-        "description": "使えるのは、この駅にあるものだけ。",
+        "title": "パーツと 香り",
+        "description": "使えるのは この駅にあるものだけ",
         "button": "一台を支度する"
       },
       "serve": {
         "kicker": "06 / 一台を届ける",
         "title": "ピコの晴れ舞台",
-        "description": "ピコの隣で、最後のひと押し。ここがクライマックス。",
+        "description": "ピコの隣で 最後のひと押し ここがクライマックス",
         "button": "ピコと一台を仕上げる"
       },
       "ending": {
         "kicker": "夜明けのあと",
-        "title": "おつかれさま、夜番",
-        "description": "ピコのビープ音は、どんな音になっただろう。"
+        "title": "おつかれさま 夜番",
+        "description": "ピコのビープ音は どんな音になっただろう"
       }
     },
-    "help": "管制AIに二つ質問し、駅を最大三箇所調べます。新しい場所を調べるたび、夜間モードの酸素メーターが一つ進みます（満タンでも危険はなく、朝のチャイムが鳴るだけです）。三つの手がかりでピコの願いを見立てたあと、流星群を切り抜け、修理パーツ・香り・添えるものを決めます。相談とメモの再読は無料。見立てが合うと支度の判定に＋5。",
-    "exitText": "物語をここで中断して、本棚へ戻ります。次に遊ぶと、ピコの願いが違っているかもしれません。",
+    "help": "管制AIに二つ質問し 駅を最大三箇所調べます 新しい場所を調べるたび 夜間モードの酸素メーターが一つ進みます（満タンでも危険はなく 朝のチャイムが鳴るだけです） 三つの手がかりでピコの願いを見立てたあと 流星群を切り抜け 修理パーツ・香り・添えるものを決めます 相談とメモの再読は無料 見立てが合うと支度の判定に＋5",
+    "exitText": "物語をここで中断して 本棚へ戻ります 次に遊ぶと ピコの願いが違っているかもしれません",
     "endingKicker": "NIGHT SHIFT LOG / この夜番の結末",
     "stats": {
       "eye": "観察",
@@ -2747,12 +2747,12 @@
       "nerve": "度胸"
     },
     "declareTitle": "どうする？ 行動を宣言せよ",
-    "declareHint": "誰が、どの能力で動くかを決める。宣言すると、GMが目標値を告げる",
+    "declareHint": "誰が どの能力で動くかを決める 宣言すると GMが目標値を告げる",
     "sheetTitle": "キャラクターシート",
     "target": "GMの裁定 · 目標値30（19以上でひと手間）",
-    "twistTitle": "流星群と警報。どうする？",
-    "interviewIdle": "ナビに聞けるのは二つまでじゃ。何を聞く？",
-    "twistIdle": "流星群じゃ。手を選んで、誰が動くか決めるのじゃ",
+    "twistTitle": "流星群と警報 どうする？",
+    "interviewIdle": "ナビに聞けるのは二つまでじゃ 何を聞く？",
+    "twistIdle": "流星群じゃ 手を選んで 誰が動くか決めるのじゃ",
     "planTitle": "ピコと作る一台の作戦"
   },
   "intro": "trpg_smoke_robot_intro",
@@ -2760,7 +2760,7 @@
   "checks": {
     "listen": {
       "title": "ピコのビープ音を聞き分ける",
-      "hint": "宣言した夜番の能力で判定。どの出目でも調査へ進みます。",
+      "hint": "宣言した夜番の能力で判定 どの出目でも調査へ進みます",
       "success": "trpg_smoke_robot_listen_success",
       "mixed": "trpg_smoke_robot_listen_mixed",
       "trouble": "trpg_smoke_robot_listen_trouble",
@@ -2770,8 +2770,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "talk",
-          "label": "隣にしゃがんで、話しかける",
-          "detail": "{pc}がピコと目の高さをそろえ、ビープ音に耳を傾ける",
+          "label": "隣にしゃがんで 話しかける",
+          "detail": "{pc}がピコと目の高さをそろえ ビープ音に耳を傾ける",
           "declare": "trpg_smoke_robot_declare_listen_talk"
         },
         {
@@ -2779,8 +2779,8 @@
           "actor": "adam",
           "sheet": "adam",
           "stat": "talk",
-          "label": "言葉をかけて、ピコを励ます",
-          "detail": "{pc:adam}がピコの前にしゃがみ、顔を上げさせる",
+          "label": "言葉をかけて ピコを励ます",
+          "detail": "{pc:adam}がピコの前にしゃがみ 顔を上げさせる",
           "declare": "trpg_smoke_robot_declare_listen_cheer"
         },
         {
@@ -2788,15 +2788,15 @@
           "actor": "tsumugi",
           "sheet": "tsumugi",
           "stat": "eye",
-          "label": "失敗した一台を、よく見る",
-          "detail": "{pc:tsumugi}が失敗作を描き写し、違いを比べる",
+          "label": "失敗した一台を よく見る",
+          "detail": "{pc:tsumugi}が失敗作を描き写し 違いを比べる",
           "declare": "trpg_smoke_robot_declare_listen_sketch"
         }
       ]
     },
     "prepare": {
       "title": "ピコと一台を支度する",
-      "hint": "宣言した夜番の能力で判定。見立てが合えば、さらに＋5。",
+      "hint": "宣言した夜番の能力で判定 見立てが合えば さらに＋5",
       "success": "trpg_smoke_robot_prepare_success",
       "mixed": "trpg_smoke_robot_prepare_mixed",
       "trouble": "trpg_smoke_robot_prepare_trouble",
@@ -2807,8 +2807,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "hand",
-          "label": "修理パーツを、自分で取りつける",
-          "detail": "{pc}が説明書を片手に、ピコを直す。ネジは、たぶん足りる",
+          "label": "修理パーツを 自分で取りつける",
+          "detail": "{pc}が説明書を片手に ピコを直す ネジは たぶん足りる",
           "declare": "trpg_smoke_robot_declare_prepare_fix"
         },
         {
@@ -2816,8 +2816,8 @@
           "actor": "adam",
           "sheet": "adam",
           "stat": "hand",
-          "label": "香りを量って、ピコに渡す",
-          "detail": "{pc:adam}が駅一番の手際で、香りを整える",
+          "label": "香りを量って ピコに渡す",
+          "detail": "{pc:adam}が駅一番の手際で 香りを整える",
           "declare": "trpg_smoke_robot_declare_prepare_blend"
         },
         {
@@ -2826,14 +2826,14 @@
           "sheet": "tsumugi",
           "stat": "eye",
           "label": "ピコの手元を見守る",
-          "detail": "{pc:tsumugi}が隣で見て、迷ったところをそっと指さす",
+          "detail": "{pc:tsumugi}が隣で見て 迷ったところをそっと指さす",
           "declare": "trpg_smoke_robot_declare_prepare_watch"
         }
       ]
     },
     "serve": {
       "title": "ピコの一台を届ける",
-      "hint": "宣言した夜番の能力で判定。どの出目でも結末へ進みます。",
+      "hint": "宣言した夜番の能力で判定 どの出目でも結末へ進みます",
       "success": "trpg_smoke_robot_serve_success",
       "mixed": "trpg_smoke_robot_serve_mixed",
       "trouble": "trpg_smoke_robot_serve_trouble",
@@ -2844,8 +2844,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "talk",
-          "label": "声をかけて、背中を押す",
-          "detail": "{pc}が隣で『大丈夫』と言い、最後まで付き添う",
+          "label": "声をかけて 背中を押す",
+          "detail": "{pc}が隣で『大丈夫』と言い 最後まで付き添う",
           "declare": "trpg_smoke_robot_declare_serve_word"
         },
         {
@@ -2853,8 +2853,8 @@
           "actor": "tsumugi",
           "sheet": "tsumugi",
           "stat": "nerve",
-          "label": "描いた絵を、ピコに見せる",
-          "detail": "{pc:tsumugi}が、届けたい姿を一枚の絵にして見せる",
+          "label": "描いた絵を ピコに見せる",
+          "detail": "{pc:tsumugi}が 届けたい姿を一枚の絵にして見せる",
           "declare": "trpg_smoke_robot_declare_serve_picture"
         },
         {
@@ -2862,15 +2862,15 @@
           "actor": "adam",
           "sheet": "adam",
           "stat": "talk",
-          "label": "声をかけて、最後の幕を上げる",
-          "detail": "{pc:adam}がピコの背中を押し、晴れ舞台を作る",
+          "label": "声をかけて 最後の幕を上げる",
+          "detail": "{pc:adam}がピコの背中を押し 晴れ舞台を作る",
           "declare": "trpg_smoke_robot_declare_serve_speech"
         }
       ]
     },
     "twist": {
       "title": "流星群の揺れを乗り切る",
-      "hint": "宣言した夜番の能力で判定。どの出目でも物語は続きます。",
+      "hint": "宣言した夜番の能力で判定 どの出目でも物語は続きます",
       "success": "trpg_smoke_robot_twist_success",
       "mixed": "trpg_smoke_robot_twist_mixed",
       "trouble": "trpg_smoke_robot_twist_trouble",
@@ -2880,8 +2880,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "nerve",
-          "label": "揺れる通路を、先頭で進む",
-          "detail": "{pc}が手すりを伝い、みんなを中央区画へ導く",
+          "label": "揺れる通路を 先頭で進む",
+          "detail": "{pc}が手すりを伝い みんなを中央区画へ導く",
           "declare": "trpg_smoke_robot_declare_twist_lead"
         },
         {
@@ -2889,8 +2889,8 @@
           "actor": "adam",
           "sheet": "adam",
           "stat": "hand",
-          "label": "非常用パネルを、手早く操作する",
-          "detail": "{pc:adam}がパネルを開き、手順どおりに切り替える",
+          "label": "非常用パネルを 手早く操作する",
+          "detail": "{pc:adam}がパネルを開き 手順どおりに切り替える",
           "declare": "trpg_smoke_robot_declare_twist_panel"
         },
         {
@@ -2898,8 +2898,8 @@
           "actor": "tsumugi",
           "sheet": "tsumugi",
           "stat": "eye",
-          "label": "窓から、流星の向きを読む",
-          "detail": "{pc:tsumugi}が光の筋を目で追い、来る向きを見極める",
+          "label": "窓から 流星の向きを読む",
+          "detail": "{pc:tsumugi}が光の筋を目で追い 来る向きを見極める",
           "declare": "trpg_smoke_robot_declare_twist_read"
         }
       ]
@@ -2955,13 +2955,13 @@
     "max": 5,
     "nameMax": 6,
     "title": "あなたのキャラクターを作る",
-    "intro": "この物語で演じる夜番を決めよう。出自・能力値は、卓のあいだずっと使う",
+    "intro": "この物語で演じる夜番を決めよう 出自・能力値は 卓のあいだずっと使う",
     "archetypes": [
       {
         "id": "rookie",
         "name": "ソラ",
         "title": "新人の夜番",
-        "trait": "夜番になって三日目。困っている相手は放っておけない",
+        "trait": "夜番になって三日目 困っている相手は放っておけない",
         "stats": {
           "eye": 2,
           "hand": 3,
@@ -2974,7 +2974,7 @@
         "id": "pilot",
         "name": "ハヤテ",
         "title": "元パイロット",
-        "trait": "操縦と度胸なら任せて。ロボの気持ちは勉強中",
+        "trait": "操縦と度胸なら任せて ロボの気持ちは勉強中",
         "stats": {
           "eye": 3,
           "hand": 2,
@@ -2986,7 +2986,7 @@
         "id": "mechanic",
         "name": "ミオ",
         "title": "整備見習い",
-        "trait": "工具箱を手放さない。ネジの音で機嫌がわかる",
+        "trait": "工具箱を手放さない ネジの音で機嫌がわかる",
         "stats": {
           "eye": 3,
           "hand": 4,
@@ -2996,10 +2996,10 @@
       }
     ],
     "statHelp": {
-      "eye": "よく見て、気づく力\n調べる・様子を見るときに使う",
+      "eye": "よく見て 気づく力\n調べる・様子を見るときに使う",
       "hand": "手先の器用さ\n道具を使う・準備するときに使う",
       "talk": "話す・聞く力\n人と向き合うときに使う",
-      "nerve": "怖がらない力\n危ない場面や、勇気が要るときに使う"
+      "nerve": "怖がらない力\n危ない場面や 勇気が要るときに使う"
     }
   },
   "companionBuilds": {
@@ -3009,8 +3009,8 @@
           "id": "nova",
           "name": "ノヴァ",
           "title": "手順書の航海士",
-          "trait": "手順書どおりにしか動けない。名言の代わりに、頁番号を言う",
-          "likes": "付箋だらけの手順書。定時のチャイム",
+          "trait": "手順書どおりにしか動けない 名言の代わりに 頁番号を言う",
+          "likes": "付箋だらけの手順書 定時のチャイム",
           "stats": {
             "eye": 2,
             "hand": 5,
@@ -3025,8 +3025,8 @@
           "id": "cosmo",
           "name": "コスモ",
           "title": "原点を探す宇宙飛行士",
-          "trait": "宇宙は一つの林檎から始まったと、本気で信じている。腕は確か",
-          "likes": "ダブルアップル。宇宙の原点",
+          "trait": "宇宙は一つの林檎から始まったと 本気で信じている 腕は確か",
+          "likes": "ダブルアップル 宇宙の原点",
           "stats": {
             "eye": 2,
             "hand": 4,
@@ -3043,8 +3043,8 @@
           "id": "luna",
           "name": "ルナ",
           "title": "展望デッキの記録係",
-          "trait": "よく見て、よく描く。宇宙でも口数は少ない",
-          "likes": "ばら星雲。毎晩、同じ時刻の観測",
+          "trait": "よく見て よく描く 宇宙でも口数は少ない",
+          "likes": "ばら星雲 毎晩 同じ時刻の観測",
           "stats": {
             "eye": 5,
             "hand": 2,
@@ -3057,8 +3057,8 @@
           "id": "ivy",
           "name": "アイビー",
           "title": "温室の薔薇番",
-          "trait": "駅の温室で、薔薇を一鉢だけ育てている。まだ一度も、枯らしていない",
-          "likes": "宇宙で咲いた蕾と、水やりの時間",
+          "trait": "駅の温室で 薔薇を一鉢だけ育てている まだ一度も 枯らしていない",
+          "likes": "宇宙で咲いた蕾と 水やりの時間",
           "stats": {
             "eye": 4,
             "hand": 2,
@@ -3075,8 +3075,8 @@
     "close": "trpg_smoke_robot_session_zero_close"
   },
   "interview": {
-    "title": "管制AIナビに、何を聞く？",
-    "prompt": "夜間回線は二つ分だけ。ピコの事情に近づけそうなことを聞こう",
+    "title": "管制AIナビに 何を聞く？",
+    "prompt": "夜間回線は二つ分だけ ピコの事情に近づけそうなことを聞こう",
     "picks": 2,
     "topics": [
       {
@@ -3092,12 +3092,12 @@
       {
         "id": "origin",
         "label": "ピコの生まれ",
-        "description": "誰が、何のために作ったか聞く"
+        "description": "誰が 何のために作ったか聞く"
       },
       {
         "id": "beep",
         "label": "ビープ音の意味",
-        "description": "悲しい音を、言葉にしてもらう"
+        "description": "悲しい音を 言葉にしてもらう"
       }
     ]
   },

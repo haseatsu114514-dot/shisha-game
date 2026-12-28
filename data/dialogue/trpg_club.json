@@ -7,86 +7,86 @@
     {
       "speaker": "sai",
       "face": "normal",
-      "text": "よければ、この店でTRPGの部活を作りませんか"
+      "text": "よければ この店でTRPGの部活を作りませんか"
     },
     {
       "speaker": "sai",
       "face": "normal",
-      "text": "来られる人で、夜に一卓。遊ぶ本はうちの棚に並べておきますね"
+      "text": "来られる人で 夜に一卓 遊ぶ本はうちの棚に並べておきますね"
     }
   ],
   "branches": {
     "proposal_time": [
       {
         "speaker": "hajime",
-        "text": "俺、店の仕事があるから……"
+        "text": "俺 店の仕事があるから……"
       },
       {
         "speaker": "sai",
         "face": "normal",
-        "text": "ええ。お仕事が片づいた夜なら、こちらの準備も手伝ってくださるんですね"
+        "text": "ええ お仕事が片づいた夜なら こちらの準備も手伝ってくださるんですね"
       }
     ],
     "proposal_people": [
       {
         "speaker": "hajime",
-        "text": "知り合いを誘うのは、ちょっと……"
+        "text": "知り合いを誘うのは ちょっと……"
       },
       {
         "speaker": "sai",
         "face": "normal",
-        "text": "ああ、まずはお一人。そこから手伝ってくださるんですね"
+        "text": "ああ まずはお一人 そこから手伝ってくださるんですね"
       }
     ],
     "invite": [
       {
         "speaker": "hajime",
         "face": "normal",
-        "text": "なぜか部長にされてて……TRPGの部活、一緒にどう？"
+        "text": "なぜか部長にされてて……TRPGの部活 一緒にどう？"
       }
     ],
     "invite_hiyori": [
       {
         "speaker": "hajime",
         "face": "normal",
-        "text": "なぜか部長にされてて……TRPGの部活、一緒にどうですか？"
+        "text": "なぜか部長にされてて……TRPGの部活 一緒にどうですか？"
       }
     ],
     "invite_adam": [
       {
         "speaker": "hajime",
         "face": "normal",
-        "text": "なぜか部長にされてて……TRPGの部活、一緒にどうですか？"
+        "text": "なぜか部長にされてて……TRPGの部活 一緒にどうですか？"
       }
     ],
     "invite_kuraudo": [
       {
         "speaker": "hajime",
         "face": "normal",
-        "text": "クラウドさんに教わった店で、なぜか部長にされてて……部活、一緒にどうですか？"
+        "text": "クラウドさんに教わった店で なぜか部長にされてて……部活 一緒にどうですか？"
       }
     ],
     "invite_ageha": [
       {
         "speaker": "hajime",
         "face": "normal",
-        "text": "あげはさん、なぜか俺が部長で……TRPGの部活、一緒にどうですか？"
+        "text": "あげはさん なぜか俺が部長で……TRPGの部活 一緒にどうですか？"
       }
     ],
     "founded": [
       {
         "speaker": "",
-        "text": "……気づけば、入部届に自分の名前を書いていた。"
+        "text": "……気づけば 入部届に自分の名前を書いていた"
       },
       {
         "speaker": "hajime",
         "face": "normal",
-        "text": "（あれ……？ 手が、勝手に……）"
+        "text": "（あれ……？ 手が 勝手に……）"
       },
       {
         "speaker": "sai",
         "face": "normal",
-        "text": "では、その選択で。部長、よろしくお願いしますね"
+        "text": "では その選択で 部長 よろしくお願いしますね"
       },
       {
         "speaker": "hajime",
@@ -96,36 +96,36 @@
       {
         "speaker": "sai",
         "face": "normal",
-        "text": "部員集めもお任せします。お店や街でお会いしたときに、声をかけてみてください"
+        "text": "部員集めもお任せします お店や街でお会いしたときに 声をかけてみてください"
       },
       {
         "speaker": "hajime",
         "face": "normal",
-        "text": "あの、俺、入るって言いましたっけ？"
+        "text": "あの 俺 入るって言いましたっけ？"
       },
       {
         "speaker": "sai",
         "face": "smile",
-        "text": "いいえ。でも、ご自分の字で書いてくださいました"
+        "text": "いいえ でも ご自分の字で書いてくださいました"
       },
       {
         "speaker": "sai",
         "face": "normal",
-        "text": "やめたくなったら、いつでも言ってくださいね"
+        "text": "やめたくなったら いつでも言ってくださいね"
       },
       {
         "speaker": "",
-        "text": "……なぜか、言える気がしなかった。"
+        "text": "……なぜか 言える気がしなかった"
       }
     ],
     "hiyori": [
       {
         "speaker": "hiyori",
-        "text": "物語の中なら、少し違う私にもなれるかしら……"
+        "text": "物語の中なら 少し違う私にもなれるかしら……"
       },
       {
         "speaker": "hiyori",
-        "text": "ええ、入るわ。仕事のない夜に呼んでちょうだい"
+        "text": "ええ 入るわ 仕事のない夜に呼んでちょうだい"
       }
     ],
     "samechan": [
@@ -135,7 +135,7 @@
       },
       {
         "speaker": "samechan",
-        "text": "シフトが休みの日に呼ぶのじゃぞ。サメの出る話なら、わしにGMをやらせてくれ！"
+        "text": "シフトが休みの日に呼ぶのじゃぞ サメの出る話なら わしにGMをやらせてくれ！"
       }
     ],
     "tsumugi": [
@@ -147,223 +147,223 @@
       {
         "speaker": "tsumugi",
         "face": "sad",
-        "text": "……噛みました。部活"
+        "text": "……噛みました 部活"
       },
       {
         "speaker": "tsumugi",
         "face": "serious",
-        "text": "入ります。……入れて、ください"
+        "text": "入ります ……入れて ください"
       }
     ],
     "exchange_tsumugi": [
       {
         "speaker": "hajime",
-        "text": "ほんとに？ 大学の制作、忙しいんじゃ……"
+        "text": "ほんとに？ 大学の制作 忙しいんじゃ……"
       },
       {
         "speaker": "tsumugi",
         "face": "serious",
-        "text": "制作は、朝やります。……夜は、部活"
+        "text": "制作は 朝やります ……夜は 部活"
       },
       {
         "speaker": "tsumugi",
         "face": "mouthsmile",
-        "text": "……行きます。……はじめさんがいるなら"
+        "text": "……行きます ……はじめさんがいるなら"
       },
       {
         "speaker": "hajime",
-        "text": "そっか。俺が誘ったから、気を遣ってくれたんだね"
+        "text": "そっか 俺が誘ったから 気を遣ってくれたんだね"
       },
       {
         "speaker": "tsumugi",
         "face": "surprise",
-        "text": "……違くて。私、はじめさんが、いるから、その……"
+        "text": "……違くて 私 はじめさんが いるから その……"
       },
       {
         "speaker": "tsumugi",
         "face": "normal",
-        "text": "……なんでもないです。部活、いつですか"
+        "text": "……なんでもないです 部活 いつですか"
       }
     ],
     "adam": [
       {
         "speaker": "adam",
-        "text": "部活か。俺を誘うとは、いい目をしている"
+        "text": "部活か 俺を誘うとは いい目をしている"
       },
       {
         "speaker": "adam",
-        "text": "入ろう。店が休みの夜なら、物語の仕掛けを考えに行ける"
+        "text": "入ろう 店が休みの夜なら 物語の仕掛けを考えに行ける"
       }
     ],
     "kuraudo": [
       {
         "speaker": "kuraudo",
         "face": "surprise",
-        "text": "……部長。キミが？"
+        "text": "……部長 キミが？"
       },
       {
         "speaker": "kuraudo",
         "face": "smile",
-        "text": "……入る。店が片づいてからでよければ。回したい本がある"
+        "text": "……入る 店が片づいてからでよければ 回したい本がある"
       }
     ],
     "ageha": [
       {
         "speaker": "ageha",
         "face": "surprise",
-        "text": "ハジメっちが部長？ え、誰に押し切られたの。ウケる"
+        "text": "ハジメっちが部長？ え 誰に押し切られたの ウケる"
       },
       {
         "speaker": "ageha",
         "face": "smile",
-        "text": "入る入る！ 店の片づけ終わったら行く。うち、何の役やろっかな"
+        "text": "入る入る！ 店の片づけ終わったら行く うち 何の役やろっかな"
       }
     ],
     "host_day": [
       {
         "speaker": "sai",
         "face": "normal",
-        "text": "昼は、短い遊びをひとつ。お帰りの時間にも間に合いますよ"
+        "text": "昼は 短い遊びをひとつ お帰りの時間にも間に合いますよ"
       }
     ],
     "host_night": [
       {
         "speaker": "sai",
         "face": "normal",
-        "text": "こんばんは、部長。今夜はどの本にしましょうか"
+        "text": "こんばんは 部長 今夜はどの本にしましょうか"
       }
     ],
     "host_day_seated": [
       {
         "speaker": "sai",
         "face": "normal",
-        "text": "試遊でも、本選びでも。お決まりになったら、お声がけください"
+        "text": "試遊でも 本選びでも お決まりになったら お声がけください"
       }
     ],
     "host_night_seated": [
       {
         "speaker": "sai",
         "face": "normal",
-        "text": "今夜の一冊と顔ぶれを、こちらからどうぞ"
+        "text": "今夜の一冊と顔ぶれを こちらからどうぞ"
       }
     ],
     "host_locked": [
       {
         "speaker": "sai",
         "face": "thinking",
-        "text": "この本はまだお預けです。次の一冊はどうです？"
+        "text": "この本はまだお預けです 次の一冊はどうです？"
       }
     ],
     "host_stock": [
       {
         "speaker": "sai",
         "face": "smile",
-        "text": "本を買うだけなら、時間はかかりませんよ"
+        "text": "本を買うだけなら 時間はかかりませんよ"
       }
     ],
     "host_owned": [
       {
         "speaker": "sai",
         "face": "thinking",
-        "text": "最初の一言に迷ったら、隣の人に話しかけてみてください"
+        "text": "最初の一言に迷ったら 隣の人に話しかけてみてください"
       }
     ],
     "host_cleared": [
       {
         "speaker": "sai",
         "face": "thinking",
-        "text": "同じ本でも、選ぶ言葉が違えば、結末も変わりますよ"
+        "text": "同じ本でも 選ぶ言葉が違えば 結末も変わりますよ"
       }
     ],
     "host_resume": [
       {
         "speaker": "sai",
         "face": "smile",
-        "text": "しおりを挟んでおきました。あの場面から、続きをどうぞ"
+        "text": "しおりを挟んでおきました あの場面から 続きをどうぞ"
       }
     ],
     "host_company": [
       {
         "speaker": "sai",
         "face": "normal",
-        "text": "今夜は誰が来られるか、予定を見てみましょう"
+        "text": "今夜は誰が来られるか 予定を見てみましょう"
       }
     ],
     "host_trial": [
       {
         "speaker": "sai",
         "face": "normal",
-        "text": "出た目を足して、7に近づけてください。7を超えたらそこでおしまいです"
+        "text": "出た目を足して 7に近づけてください 7を超えたらそこでおしまいです"
       }
     ],
     "host_push": [
       {
         "speaker": "sai",
         "face": "normal",
-        "text": "まだ振れますよ。止めるのも、もちろん自由です"
+        "text": "まだ振れますよ 止めるのも もちろん自由です"
       }
     ],
     "host_bust": [
       {
         "speaker": "sai",
         "face": "normal",
-        "text": "おっと、7を超えました。今回はここまでです"
+        "text": "おっと 7を超えました 今回はここまでです"
       }
     ],
     "host_seven": [
       {
         "speaker": "sai",
         "face": "normal",
-        "text": "ちょうど7。きれいに揃いましたね"
+        "text": "ちょうど7 きれいに揃いましたね"
       }
     ],
     "host_stop": [
       {
         "speaker": "sai",
         "face": "normal",
-        "text": "はい、そこでおしまい。今の合計が今回の点数です"
+        "text": "はい そこでおしまい 今の合計が今回の点数です"
       }
     ],
     "topic_hiyori": [
       {
         "speaker": "hiyori",
         "face": "normal",
-        "text": "休みの日は、短い物語を作って遊ぶの。TRPGっていうんだよ"
+        "text": "休みの日は 短い物語を作って遊ぶの TRPGっていうんだよ"
       }
     ],
     "topic_samechan": [
       {
         "speaker": "samechan",
         "face": "normal",
-        "text": "サメ映画の続きを自分たちで決める遊びがあるのじゃ。TRPGじゃ！"
+        "text": "サメ映画の続きを自分たちで決める遊びがあるのじゃ TRPGじゃ！"
       }
     ],
     "topic_tsumugi": [
       {
         "speaker": "tsumugi",
         "face": "normal",
-        "text": "……TRPGの役も、描いちゃいます。……終わると、いなくなっちゃうので"
+        "text": "……TRPGの役も 描いちゃいます ……終わると いなくなっちゃうので"
       }
     ],
     "topic_adam": [
       {
         "speaker": "adam",
         "face": "normal",
-        "text": "TRPGって知ってるか？ 台本にないことを言っても、次の幕が開くんだ"
+        "text": "TRPGって知ってるか？ 台本にないことを言っても 次の幕が開くんだ"
       }
     ],
     "topic_kuraudo": [
       {
         "speaker": "kuraudo",
         "face": "normal",
-        "text": "……休みの日はTRPGをやってる。サイコロで話が変わるんだ"
+        "text": "……休みの日はTRPGをやってる サイコロで話が変わるんだ"
       }
     ],
     "topic_ageha": [
       {
         "speaker": "ageha",
         "face": "normal",
-        "text": "TRPGって役になりきって遊ぶんでしょ？ それ、ちょっとやってみたいじゃん"
+        "text": "TRPGって役になりきって遊ぶんでしょ？ それ ちょっとやってみたいじゃん"
       }
     ]
   }

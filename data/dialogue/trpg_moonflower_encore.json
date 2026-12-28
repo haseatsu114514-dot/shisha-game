@@ -1,12 +1,12 @@
 {
   "id": "moonflower-encore",
   "version": 2,
-  "title": "月光花の古城と、終わらないアンコール",
-  "subtitle": "ノクターン、夜明け前の最終公演",
+  "title": "月光花の古城と 終わらないアンコール",
+  "subtitle": "ノクターン 夜明け前の最終公演",
   "author": "千夜カナデ",
   "collection": "船灯文庫・小さな卓の冒険 11",
   "duration": "約10分",
-  "premise": "月の丘の月光花城。吸血鬼バンド「ノクターン」が演奏をやめるたび、幽霊の客席からはアンコール。九度目の拍手が響くなか、家令が三人を呼び止めた。夜明けまでに、客が本当に待っているものを突き止めてほしいという。",
+  "premise": "月の丘の月光花城 吸血鬼バンド「ノクターン」が演奏をやめるたび 幽霊の客席からはアンコール 九度目の拍手が響くなか 家令が三人を呼び止めた 夜明けまでに 客が本当に待っているものを突き止めてほしいという",
   "fiction": {
     "town": "月の丘",
     "shop": "月光花城",
@@ -48,7 +48,7 @@
     {
       "id": "kuraudo",
       "part": "GM",
-      "role": "語り手と、家令ギルバート",
+      "role": "語り手と 家令ギルバート",
       "color": "#9b1b3f",
       "costumeRole": "gilbert",
       "costumeSpeaker": "家令ギルバート",
@@ -64,7 +64,7 @@
       "color": "#c98f6a",
       "ability": "土壇場のひらめき",
       "abilityType": "reroll",
-      "abilityText": "成功しなかったら、小さい目を一度だけ振り直す",
+      "abilityText": "成功しなかったら 小さい目を一度だけ振り直す",
       "sheet": {
         "name": "ノエル",
         "title": "新人の裏方",
@@ -74,7 +74,7 @@
           "talk": 3,
           "nerve": 3
         },
-        "trait": "荷運びと段取りは得意。吸血鬼の流儀は、まだ勉強中"
+        "trait": "荷運びと段取りは得意 吸血鬼の流儀は まだ勉強中"
       }
     },
     {
@@ -84,7 +84,7 @@
       "color": "#ff8fc8",
       "ability": "推し活の本気",
       "abilityType": "prepare",
-      "abilityText": "舞台を盛るとき、判定に一度だけ＋7",
+      "abilityText": "舞台を盛るとき 判定に一度だけ＋7",
       "sheet": {
         "name": "キララ",
         "title": "追っかけのファン",
@@ -94,8 +94,8 @@
           "talk": 3,
           "nerve": 2
         },
-        "trait": "ノクターンを追って、城まで来たファン。うちわもペンライトも自作",
-        "likes": "プリクラと、白と赤のくまグミ"
+        "trait": "ノクターンを追って 城まで来たファン うちわもペンライトも自作",
+        "likes": "プリクラと 白と赤のくまグミ"
       },
       "alternatives": {
         "regulara": {
@@ -111,7 +111,7 @@
       "color": "#c9463a",
       "ability": "原点の名言",
       "abilityType": "serve",
-      "abilityText": "最後の一曲を届けるとき、判定に一度だけ＋7",
+      "abilityText": "最後の一曲を届けるとき 判定に一度だけ＋7",
       "sheet": {
         "name": "レオン",
         "title": "林檎の紋章のハンター",
@@ -121,8 +121,8 @@
           "talk": 4,
           "nerve": 2
         },
-        "trait": "吸血鬼を狩りに来た……が、実は平和主義。武器は林檎と名言",
-        "likes": "ダブルアップルと、舞台の仕掛け"
+        "trait": "吸血鬼を狩りに来た……が 実は平和主義 武器は林檎と名言",
+        "likes": "ダブルアップルと 舞台の仕掛け"
       },
       "alternatives": {
         "regularb": {
@@ -180,19 +180,19 @@
     {
       "id": "promise",
       "label": "まだ弾いていない約束の曲",
-      "description": "伯爵が誰かに約束したのは、どの曲だろう。",
+      "description": "伯爵が誰かに約束したのは どの曲だろう",
       "discussion": "trpg_moonflower_encore_discuss_promise"
     },
     {
       "id": "names",
       "label": "幽霊たちの名前を呼ぶ声",
-      "description": "客席の一人ひとりを、覚えていてほしいのかも。",
+      "description": "客席の一人ひとりを 覚えていてほしいのかも",
       "discussion": "trpg_moonflower_encore_discuss_names"
     },
     {
       "id": "garden",
       "label": "みんなで見る月光花",
-      "description": "夜明け前に一度だけ咲く花を、待っているのかも。",
+      "description": "夜明け前に一度だけ咲く花を 待っているのかも",
       "discussion": "trpg_moonflower_encore_discuss_garden"
     }
   ],
@@ -201,19 +201,19 @@
       {
         "id": "petals",
         "label": "黒い羽",
-        "description": "終演の舞台から、客席へ黒い羽を降らせる。",
+        "description": "終演の舞台から 客席へ黒い羽を降らせる",
         "response": "trpg_moonflower_encore_choice_stage_petals"
       },
       {
         "id": "candles",
         "label": "蝋燭の灯り",
-        "description": "大広間の灯りを落とし、蝋燭の火だけで照らす。",
+        "description": "大広間の灯りを落とし 蝋燭の火だけで照らす",
         "response": "trpg_moonflower_encore_choice_stage_candles"
       },
       {
         "id": "mist",
         "label": "霧のスモーク",
-        "description": "床いっぱいに霧を流し、月明かりを浮かび上がらせる。",
+        "description": "床いっぱいに霧を流し 月明かりを浮かび上がらせる",
         "response": "trpg_moonflower_encore_choice_stage_mist"
       }
     ],
@@ -221,19 +221,19 @@
       {
         "id": "moonflower",
         "label": "月光花の香り",
-        "description": "夜に開く白い花の、細く甘い香り。",
+        "description": "夜に開く白い花の 細く甘い香り",
         "response": "trpg_moonflower_encore_choice_scent_moonflower"
       },
       {
         "id": "rosetea",
         "label": "カシスと紅茶",
-        "description": "カシスの甘酸っぱさに、紅茶の渋みを重ねた香り。",
+        "description": "カシスの甘酸っぱさに 紅茶の渋みを重ねた香り",
         "response": "trpg_moonflower_encore_choice_scent_rosetea"
       },
       {
         "id": "forest",
         "label": "夜の森",
-        "description": "湿った土と木の葉の、深く落ち着いた香り。",
+        "description": "湿った土と木の葉の 深く落ち着いた香り",
         "response": "trpg_moonflower_encore_choice_scent_forest"
       }
     ],
@@ -241,19 +241,19 @@
       {
         "id": "call",
         "label": "客席の名前を呼ぶ",
-        "description": "決め台詞の代わりに、客席の一人一人の名前を呼ぶ。",
+        "description": "決め台詞の代わりに 客席の一人一人の名前を呼ぶ",
         "response": "trpg_moonflower_encore_choice_finale_call"
       },
       {
         "id": "score",
         "label": "昔の譜面を頼む",
-        "description": "家令に楽屋の引き出しを開けてもらい、伯爵に昔の曲を弾いてもらう。",
+        "description": "家令に楽屋の引き出しを開けてもらい 伯爵に昔の曲を弾いてもらう",
         "response": "trpg_moonflower_encore_choice_finale_score"
       },
       {
         "id": "lead",
         "label": "みんなを庭へ連れ出す",
-        "description": "次の曲を始める前に、庭へ出る大扉を開けてもらう。",
+        "description": "次の曲を始める前に 庭へ出る大扉を開けてもらう",
         "response": "trpg_moonflower_encore_choice_finale_lead"
       }
     ],
@@ -261,19 +261,19 @@
       {
         "id": "clap",
         "label": "手拍子で落ち着かせる",
-        "description": "暗闇の中、三人で拍子を刻んで客席をまとめる。",
+        "description": "暗闇の中 三人で拍子を刻んで客席をまとめる",
         "response": "trpg_moonflower_encore_choice_tactic_clap"
       },
       {
         "id": "relight",
         "label": "蝋燭を灯し直す",
-        "description": "燭台を一つずつ回り、消えた火を灯していく。",
+        "description": "燭台を一つずつ回り 消えた火を灯していく",
         "response": "trpg_moonflower_encore_choice_tactic_relight"
       },
       {
         "id": "sing",
         "label": "コウモリにも歌を聞かせる",
-        "description": "子守唄を口ずさみ、コウモリたちを眠らせる。",
+        "description": "子守唄を口ずさみ コウモリたちを眠らせる",
         "response": "trpg_moonflower_encore_choice_tactic_sing"
       }
     ]
@@ -281,7 +281,7 @@
   "profiles": [
     {
       "id": "promise",
-      "arrival": "伯爵なら楽屋に。さっきも譜面台に向かって、何か書いておいででした",
+      "arrival": "伯爵なら楽屋に さっきも譜面台に向かって 何か書いておいででした",
       "likes": {
         "stage": [
           "candles"
@@ -297,61 +297,61 @@
       "evidence": {
         "stage": {
           "title": "消された最後の曲",
-          "text": "セットリストの一番下に、線で消された曲名。かすれた字で『約束の曲』と読める。",
+          "text": "セットリストの一番下に 線で消された曲名 かすれた字で『約束の曲』と読める",
           "lines": "trpg_moonflower_encore_clue_promise_stage"
         },
         "nameplates": {
           "title": "最前列のロゼ",
-          "text": "最前列の名札に『ロゼ』。百年前から毎晩、同じ席に座っているという。",
+          "text": "最前列の名札に『ロゼ』 百年前から毎晩 同じ席に座っているという",
           "lines": "trpg_moonflower_encore_clue_promise_nameplates"
         },
         "score": {
           "title": "何度も書き直した譜面",
-          "text": "楽屋の譜面台に、書きかけの譜面。最後の小節は消しゴムの跡で紙がすっかり薄くなっている。",
+          "text": "楽屋の譜面台に 書きかけの譜面 最後の小節は消しゴムの跡で紙がすっかり薄くなっている",
           "lines": "trpg_moonflower_encore_clue_promise_score"
         },
         "garden": {
           "title": "二つのティーカップ",
-          "text": "月光花のそばのベンチに、カシスの実の模様のカップが二つ。片方に『また聴かせて』と刻んである。",
+          "text": "月光花のそばのベンチに カシスの実の模様のカップが二つ 片方に『また聴かせて』と刻んである",
           "lines": "trpg_moonflower_encore_clue_promise_garden"
         },
         "portrait": {
           "title": "最初のファンへ",
-          "text": "伯爵の肖像の隣に、黒いリボンの髪飾りの婦人。額の裏に『最初のファンへ』と書いてある。",
+          "text": "伯爵の肖像の隣に 黒いリボンの髪飾りの婦人 額の裏に『最初のファンへ』と書いてある",
           "lines": "trpg_moonflower_encore_clue_promise_portrait"
         },
         "keys": {
           "title": "月光花の飾りの鍵",
-          "text": "月光花の飾りが付いた、楽屋の引き出しの鍵。中には百年前にしまったままの譜面があるという。",
+          "text": "月光花の飾りが付いた 楽屋の引き出しの鍵 中には百年前にしまったままの譜面があるという",
           "lines": "trpg_moonflower_encore_clue_promise_keys"
         }
       },
       "answers": {
         "band": {
           "title": "たった一人の客",
-          "text": "百年前、ノクターンの最初の公演の客は、黒いリボンの髪飾りの婦人ただ一人だった。",
+          "text": "百年前 ノクターンの最初の公演の客は 黒いリボンの髪飾りの婦人ただ一人だった",
           "lines": "trpg_moonflower_encore_ask_promise_band"
         },
         "count": {
           "title": "最後で止まる手",
-          "text": "伯爵は毎晩、同じ譜面を譜面台に用意する。でも最後になると、いつもの曲をもう一度弾く。",
+          "text": "伯爵は毎晩 同じ譜面を譜面台に用意する でも最後になると いつもの曲をもう一度弾く",
           "lines": "trpg_moonflower_encore_ask_promise_count"
         },
         "audience": {
           "title": "百年の最前列",
-          "text": "最前列のロゼ様は、百年のあいだ毎晩、同じ席に来ている。",
+          "text": "最前列のロゼ様は 百年のあいだ毎晩 同じ席に来ている",
           "lines": "trpg_moonflower_encore_ask_promise_audience"
         },
         "flower": {
           "title": "紅茶と月光花",
-          "text": "月光花は伯爵とロゼ様が植えた花。紅茶の時間に、二人でよく眺めていた。",
+          "text": "月光花は伯爵とロゼ様が植えた花 紅茶の時間に 二人でよく眺めていた",
           "lines": "trpg_moonflower_encore_ask_promise_flower"
         }
       }
     },
     {
       "id": "names",
-      "arrival": "伯爵は舞台袖で、『迷える魂たちよ』の言い方を練習しておいでです",
+      "arrival": "伯爵は舞台袖で 『迷える魂たちよ』の言い方を練習しておいでです",
       "likes": {
         "stage": [
           "petals"
@@ -367,61 +367,61 @@
       "evidence": {
         "stage": {
           "title": "羽の跡",
-          "text": "舞台の床に、色あせた黒い羽。昔は終演のたび、客席へ黒い羽をまいていたらしい。",
+          "text": "舞台の床に 色あせた黒い羽 昔は終演のたび 客席へ黒い羽をまいていたらしい",
           "lines": "trpg_moonflower_encore_clue_names_stage"
         },
         "nameplates": {
           "title": "呼ばれたら手を振る",
-          "text": "手作りの名札には、立ったままでも読めるほど大きな字で名前が書かれている。",
+          "text": "手作りの名札には 立ったままでも読めるほど大きな字で名前が書かれている",
           "lines": "trpg_moonflower_encore_clue_names_nameplates"
         },
         "score": {
           "title": "最後の欄",
-          "text": "古いセットリストの最後の欄に、『みんなの名前を呼ぶ』と書いてある。今のものには、その欄がない。",
+          "text": "古いセットリストの最後の欄に 『みんなの名前を呼ぶ』と書いてある 今のものには その欄がない",
           "lines": "trpg_moonflower_encore_clue_names_score"
         },
         "garden": {
           "title": "森からの足跡",
-          "text": "庭の小道に、森の方から続く足跡がたくさん。客席の幽霊たちは、毎晩森の村から通っている。",
+          "text": "庭の小道に 森の方から続く足跡がたくさん 客席の幽霊たちは 毎晩森の村から通っている",
           "lines": "trpg_moonflower_encore_clue_names_garden"
         },
         "portrait": {
           "title": "名前つきの客席",
-          "text": "回廊に、昔の客席を描いた絵。一人一人の顔の横に、名前が添えてある。",
+          "text": "回廊に 昔の客席を描いた絵 一人一人の顔の横に 名前が添えてある",
           "lines": "trpg_moonflower_encore_clue_names_portrait"
         },
         "keys": {
           "title": "今日も来てくれた",
-          "text": "鍵で開けた箱に、伯爵がつけている客席の出席簿。常連の名前の横に、今夜の日付も入っている。",
+          "text": "鍵で開けた箱に 伯爵がつけている客席の出席簿 常連の名前の横に 今夜の日付も入っている",
           "lines": "trpg_moonflower_encore_clue_names_keys"
         }
       },
       "answers": {
         "band": {
           "title": "村祭りの楽団",
-          "text": "ノクターンは昔、森の村の祭りの楽団だった。客の名前を、全員覚えていた。",
+          "text": "ノクターンは昔 森の村の祭りの楽団だった 客の名前を 全員覚えていた",
           "lines": "trpg_moonflower_encore_ask_names_band"
         },
         "count": {
           "title": "迷える魂たちよ",
-          "text": "伯爵は近ごろ、客席を『迷える魂たちよ』としか呼ばない。かっこいいから、らしい。",
+          "text": "伯爵は近ごろ 客席を『迷える魂たちよ』としか呼ばない かっこいいから らしい",
           "lines": "trpg_moonflower_encore_ask_names_count"
         },
         "audience": {
           "title": "胸の名札",
-          "text": "常連の幽霊たちは、手作りの名札を毎晩胸に付けてくる。",
+          "text": "常連の幽霊たちは 手作りの名札を毎晩胸に付けてくる",
           "lines": "trpg_moonflower_encore_ask_names_audience"
         },
         "flower": {
           "title": "一株ずつの花",
-          "text": "月光花は、森の村の人々が一株ずつ持ってきた花。株ごとに、持ち主の名札が立っている。",
+          "text": "月光花は 森の村の人々が一株ずつ持ってきた花 株ごとに 持ち主の名札が立っている",
           "lines": "trpg_moonflower_encore_ask_names_flower"
         }
       }
     },
     {
       "id": "garden",
-      "arrival": "伯爵は曲の合間に、窓から庭ばかり見ておいでです",
+      "arrival": "伯爵は曲の合間に 窓から庭ばかり見ておいでです",
       "likes": {
         "stage": [
           "mist"
@@ -437,54 +437,54 @@
       "evidence": {
         "stage": {
           "title": "花の振り付け",
-          "text": "客席の振り付けは、両手を花のように開く形。百年前、月光花が咲いた夜に生まれたという。",
+          "text": "客席の振り付けは 両手を花のように開く形 百年前 月光花が咲いた夜に生まれたという",
           "lines": "trpg_moonflower_encore_clue_garden_stage"
         },
         "nameplates": {
           "title": "去年の押し花",
-          "text": "名札には小さな月光花の押し花がついている。名札の裏には、ちょうど一年前の日付。",
+          "text": "名札には小さな月光花の押し花がついている 名札の裏には ちょうど一年前の日付",
           "lines": "trpg_moonflower_encore_clue_garden_nameplates"
         },
         "score": {
           "title": "花が開くまで",
-          "text": "譜面の最後に、赤い字で『花が開くまで、繰り返し』と書いてある。",
+          "text": "譜面の最後に 赤い字で『花が開くまで 繰り返し』と書いてある",
           "lines": "trpg_moonflower_encore_clue_garden_score"
         },
         "garden": {
           "title": "ふくらんだつぼみ",
-          "text": "月光花のつぼみが、今にも開きそうにふくらんでいる。開くのは年に一度、夜明け前だけ。",
+          "text": "月光花のつぼみが 今にも開きそうにふくらんでいる 開くのは年に一度 夜明け前だけ",
           "lines": "trpg_moonflower_encore_clue_garden_garden"
         },
         "portrait": {
           "title": "庭の楽団",
-          "text": "肖像画のノクターンは、城の中ではなく庭にいる。楽器を手に、月光花を見上げている。",
+          "text": "肖像画のノクターンは 城の中ではなく庭にいる 楽器を手に 月光花を見上げている",
           "lines": "trpg_moonflower_encore_clue_garden_portrait"
         },
         "keys": {
           "title": "磨かれた大扉の鍵",
-          "text": "庭の大扉の鍵。小さな通用口はふだんから開いているが、客席のみんなを通せるのは大扉だ。",
+          "text": "庭の大扉の鍵 小さな通用口はふだんから開いているが 客席のみんなを通せるのは大扉だ",
           "lines": "trpg_moonflower_encore_clue_garden_keys"
         }
       },
       "answers": {
         "band": {
           "title": "庭の初演",
-          "text": "ノクターンの最初の演奏は、庭の月光花の前だった。",
+          "text": "ノクターンの最初の演奏は 庭の月光花の前だった",
           "lines": "trpg_moonflower_encore_ask_garden_band"
         },
         "count": {
           "title": "窓の外",
-          "text": "伯爵は曲の合間に、何度も窓の外の庭を気にしている。",
+          "text": "伯爵は曲の合間に 何度も窓の外の庭を気にしている",
           "lines": "trpg_moonflower_encore_ask_garden_count"
         },
         "audience": {
           "title": "窓を見る客席",
-          "text": "客席の幽霊たちも、アンコールの合間に窓の外ばかり見ている。",
+          "text": "客席の幽霊たちも アンコールの合間に窓の外ばかり見ている",
           "lines": "trpg_moonflower_encore_ask_garden_audience"
         },
         "flower": {
           "title": "年に一度の夜明け前",
-          "text": "月光花は年に一度、夜明け前にだけ咲く。今夜がその日だ。",
+          "text": "月光花は年に一度 夜明け前にだけ咲く 今夜がその日だ",
           "lines": "trpg_moonflower_encore_ask_garden_flower"
         }
       }
@@ -493,22 +493,22 @@
   "endings": {
     "promise-song": {
       "title": "約束の一曲",
-      "line": "伯爵が百年ぶりに開いた譜面。最前列のロゼは、曲が終わっても拍手をやめなかった。",
+      "line": "伯爵が百年ぶりに開いた譜面 最前列のロゼは 曲が終わっても拍手をやめなかった",
       "dialogue": "trpg_moonflower_encore_ending_promise-song"
     },
     "name-encore": {
       "title": "名前を呼ぶアンコール",
-      "line": "伯爵は客席の名前を一人ずつ呼んだ。手を振り返した幽霊たちは、笑顔で森へ帰っていった。",
+      "line": "伯爵は客席の名前を一人ずつ呼んだ 手を振り返した幽霊たちは 笑顔で森へ帰っていった",
       "dialogue": "trpg_moonflower_encore_ending_name-encore"
     },
     "moonflower-garden": {
       "title": "月光花の咲く庭",
-      "line": "伯爵は夜明け前の庭で最後の一曲を弾いた。客席にいた幽霊も連れ立って、月光花が開くのを見届けた。",
+      "line": "伯爵は夜明け前の庭で最後の一曲を弾いた 客席にいた幽霊も連れ立って 月光花が開くのを見届けた",
       "dialogue": "trpg_moonflower_encore_ending_moonflower-garden"
     },
     "together": {
-      "title": "みんなで歌って、幕",
-      "line": "夜明け前、伯爵が弾いた最後の曲に客席が歌を重ねた。曲が終わると、今度はアンコールの声が上がらなかった。",
+      "title": "みんなで歌って 幕",
+      "line": "夜明け前 伯爵が弾いた最後の曲に客席が歌を重ねた 曲が終わると 今度はアンコールの声が上がらなかった",
       "dialogue": "trpg_moonflower_encore_ending_together"
     }
   },
@@ -520,36 +520,36 @@
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……始めるか。今夜のGMは俺。古城の様子や、そこにいる人を受け持つ"
+          "text": "……始めるか 今夜のGMは俺 古城の様子や そこにいる人を受け持つ"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "みんなはライブの客と裏方。やりたいことがあったら、俺に言ってくれ",
+          "text": "みんなはライブの客と裏方 やりたいことがあったら 俺に言ってくれ",
           "castIntro": true,
-          "smallTableText": "古城のライブの客と裏方だ。空いた役は俺が回す。動きたいときは言ってくれ"
+          "smallTableText": "古城のライブの客と裏方だ 空いた役は俺が回す 動きたいときは言ってくれ"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "俺たちが何かしたら、どうなったかクラウドさんが教えてくれるんですね"
+          "text": "俺たちが何かしたら どうなったかクラウドさんが教えてくれるんですね"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……そう。吸血鬼のバンドと、幽霊の客席も出る。好きなものを全部入れた"
+          "text": "……そう 吸血鬼のバンドと 幽霊の客席も出る 好きなものを全部入れた"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "吸血鬼のバンド！？ 推しが決まる前に、うちわ要るじゃん",
+          "text": "吸血鬼のバンド！？ 推しが決まる前に うちわ要るじゃん",
           "variants": {
             "regulara": {
-              "text": "吸血鬼のバンドか。月が出るまで音合わせもできなさそうだな",
+              "text": "吸血鬼のバンドか 月が出るまで音合わせもできなさそうだな",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -559,10 +559,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "古城を丸ごと舞台にするとは。照明に月まで借りる気だな",
+          "text": "古城を丸ごと舞台にするとは 照明に月まで借りる気だな",
           "variants": {
             "regularb": {
-              "text": "城じゅうに音が響くなら、柱の陰でもよく聞こえそうですね",
+              "text": "城じゅうに音が響くなら 柱の陰でもよく聞こえそうですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -572,49 +572,49 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "serious",
-          "text": "月の丘を登りきると、月光花城の窓から、ギターと拍手が聞こえてくる"
+          "text": "月の丘を登りきると 月光花城の窓から ギターと拍手が聞こえてくる"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "大広間の舞台では、吸血鬼のバンド「ノクターン」が演奏している"
+          "text": "大広間の舞台では 吸血鬼のバンド「ノクターン」が演奏している"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "今夜も楽団を率いる伯爵ヴァレリオ。そのマントが、燭台の火をかすめる"
+          "text": "今夜も楽団を率いる伯爵ヴァレリオ そのマントが 燭台の火をかすめる"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "舞台下に浮かぶのは青白い鬼火。その向こうの客席を、幽霊が埋めている"
+          "text": "舞台下に浮かぶのは青白い鬼火 その向こうの客席を 幽霊が埋めている"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc}は舞台袖で、ほどけた幕の綱を結び直している"
+          "text": "{pc}は舞台袖で ほどけた幕の綱を結び直している"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc:ageha}は最前列で、楽団に向かって手を振っている"
+          "text": "{pc:ageha}は最前列で 楽団に向かって手を振っている"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc:adam}は柱の陰から、客席を眺めている"
+          "text": "{pc:adam}は柱の陰から 客席を眺めている"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "serious",
-          "text": "最後の曲を弾き終えた伯爵が立ち上がると、客席がまた沸いた"
+          "text": "最後の曲を弾き終えた伯爵が立ち上がると 客席がまた沸いた"
         },
         {
           "speaker": "kuraudo",
@@ -626,28 +626,28 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "今夜、これで九度目のアンコールだ"
+          "text": "今夜 これで九度目のアンコールだ"
         },
         {
           "speaker": "hajime",
           "role": "{pc}／物語",
           "face": "surprise",
-          "text": "九度目……！？ 夜明けまでに終わるのかな、これ"
+          "text": "九度目……！？ 夜明けまでに終わるのかな これ"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "surprise",
-          "text": "……あ。悪い、語りすぎた"
+          "text": "……あ 悪い 語りすぎた"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "全然いい！ GMさんの語り、ライブのMCみたいでアガる",
+          "text": "全然いい！ GMさんの語り ライブのMCみたいでアガる",
           "variants": {
             "regulara": {
-              "text": "いえ、どんな客席か、ちょうど想像できたところです",
+              "text": "いえ どんな客席か ちょうど想像できたところです",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -657,13 +657,13 @@
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……古城に何が出るか、サイコロで決める。魔物表を一回振るぞ"
+          "text": "……古城に何が出るか サイコロで決める 魔物表を一回振るぞ"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "surprise",
-          "text": "……出た。『服だけを溶かすスライム』"
+          "text": "……出た 『服だけを溶かすスライム』"
         },
         {
           "speaker": "kuraudo",
@@ -675,10 +675,10 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "服だけ！？ やば、なにそれ。ウケるんだけど",
+          "text": "服だけ！？ やば なにそれ ウケるんだけど",
           "variants": {
             "regulara": {
-              "text": "服だけ……？ 魔物表に、そんなものまで載っているのか",
+              "text": "服だけ……？ 魔物表に そんなものまで載っているのか",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -688,34 +688,34 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "（……それは、まずい魔物なのでは）"
+          "text": "（……それは まずい魔物なのでは）"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "serious",
-          "text": "シャンデリアの上から、ぷるりと光るものが垂れてくる"
+          "text": "シャンデリアの上から ぷるりと光るものが垂れてくる"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "狙いは最前列。手を振る{pc:ageha}の、真上だ"
+          "text": "狙いは最前列 手を振る{pc:ageha}の 真上だ"
         },
         {
           "speaker": "hajime",
           "role": "{pc}／物語",
           "face": "surprise",
-          "text": "{pc:ageha}、上！ 上を見て！"
+          "text": "{pc:ageha} 上！ 上を見て！"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "intense",
-          "text": "下がっていろ。{pc:adam}が、柱の陰から飛び込む！",
+          "text": "下がっていろ {pc:adam}が 柱の陰から飛び込む！",
           "variants": {
             "regularb": {
-              "text": "……{pc:adam}が前に出ます。盾くらいには、なれるので",
+              "text": "……{pc:adam}が前に出ます 盾くらいには なれるので",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -725,22 +725,22 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ぼとり。{pc:ageha}をかばった{pc:adam}の肩に、スライムが落ちた"
+          "text": "ぼとり {pc:ageha}をかばった{pc:adam}の肩に スライムが落ちた"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "スライムが床に落ちる。……その下にあったはずの服が、きれいに消えてる"
+          "text": "スライムが床に落ちる ……その下にあったはずの服が きれいに消えてる"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "恥じることはない。これは楽園の、原点の姿だ",
+          "text": "恥じることはない これは楽園の 原点の姿だ",
           "variants": {
             "regularb": {
-              "text": "……寒そうですね。{pc:adam}の服、どこで買い直そう",
+              "text": "……寒そうですね {pc:adam}の服 どこで買い直そう",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -750,10 +750,10 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "見せなくていいから！ GMさん、なんか隠すやつ！",
+          "text": "見せなくていいから！ GMさん なんか隠すやつ！",
           "variants": {
             "regulara": {
-              "text": "……GM、何か隠すものを出してやってくれ",
+              "text": "……GM 何か隠すものを出してやってくれ",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -763,25 +763,25 @@
           "speaker": "hajime",
           "role": "{pc}／物語",
           "face": "surprise",
-          "text": "これ、幕の切れ端です！ 早く巻いてください！"
+          "text": "これ 幕の切れ端です！ 早く巻いてください！"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "smile",
-          "text": "{pc:adam}が切れ端を巻いている間に、スライムは柱をよじ登っていった"
+          "text": "{pc:adam}が切れ端を巻いている間に スライムは柱をよじ登っていった"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……今の、誰が得したんですか"
+          "text": "……今の 誰が得したんですか"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……スライム。で、見てみろ。客席はまだ手を叩いてる"
+          "text": "……スライム で 見てみろ 客席はまだ手を叩いてる"
         }
       ]
     },
@@ -792,25 +792,25 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "舞台袖の暗がりに、燕尾服の老紳士がすうっと現れた。足元が、少し透けている"
+          "text": "舞台袖の暗がりに 燕尾服の老紳士がすうっと現れた 足元が 少し透けている"
         },
         {
           "speaker": "kuraudo",
           "role": "家令ギルバート／物語",
           "face": "normal",
-          "text": "家令のギルバートと申します。ここで百年、幕を下ろす役をしております"
+          "text": "家令のギルバートと申します ここで百年 幕を下ろす役をしております"
         },
         {
           "speaker": "kuraudo",
           "role": "家令ギルバート／物語",
           "face": "serious",
-          "text": "夜明けには伯爵も演奏を続けられません。お客様は何をお待ちなのでしょう"
+          "text": "夜明けには伯爵も演奏を続けられません お客様は何をお待ちなのでしょう"
         },
         {
           "speaker": "hajime",
           "role": "{pc}／物語",
           "face": "normal",
-          "text": "調べてみます。ギルバートさん、伯爵は今どちらに？"
+          "text": "調べてみます ギルバートさん 伯爵は今どちらに？"
         }
       ]
     },
@@ -821,13 +821,13 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "舞台の音が途切れた。今ならギルバートにもう一つ質問できそうだ"
+          "text": "舞台の音が途切れた 今ならギルバートにもう一つ質問できそうだ"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "次の曲が始まる前に、聞いてしまいましょう"
+          "text": "次の曲が始まる前に 聞いてしまいましょう"
         }
       ]
     },
@@ -838,16 +838,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "最前列の幽霊が頭を振り始めた。後ろの席まで、同じ拍子で頭が揺れ出す"
+          "text": "最前列の幽霊が頭を振り始めた 後ろの席まで 同じ拍子で頭が揺れ出す"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "ヘドバンじゃん！ わかる、うちも振る",
+          "text": "ヘドバンじゃん！ わかる うちも振る",
           "variants": {
             "regulara": {
-              "text": "あ、前の列につられたんですね。後ろまで一緒に揺れてる",
+              "text": "あ 前の列につられたんですね 後ろまで一緒に揺れてる",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -862,19 +862,19 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "surprise",
-          "text": "ドラムの吸血鬼が拍手を合図だと思って、次の曲を始めてしまった"
+          "text": "ドラムの吸血鬼が拍手を合図だと思って 次の曲を始めてしまった"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "終わらせたいのに、曲が増えた！？"
+          "text": "終わらせたいのに 曲が増えた！？"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……アンコールは二つ上がる。家令に話を聞く時間は、まだある"
+          "text": "……アンコールは二つ上がる 家令に話を聞く時間は まだある"
         }
       ]
     },
@@ -885,16 +885,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "演出の支度が済むと、様子を見にきたギルバートが客席へ合図を送った"
+          "text": "演出の支度が済むと 様子を見にきたギルバートが客席へ合図を送った"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "やった、間に合った！ ね、客席からもちゃんと見えた？",
+          "text": "やった 間に合った！ ね 客席からもちゃんと見えた？",
           "variants": {
             "regulara": {
-              "text": "客席のほうでも気づきましたね。前の列がこっちを見てる",
+              "text": "客席のほうでも気づきましたね 前の列がこっちを見てる",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -909,16 +909,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "準備の途中で道具が倒れた。片づけている間に、客席で手拍子が始まる"
+          "text": "準備の途中で道具が倒れた 片づけている間に 客席で手拍子が始まる"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "セーフ、間に合った！ あの手拍子、ちょっと焦るよね",
+          "text": "セーフ 間に合った！ あの手拍子 ちょっと焦るよね",
           "variants": {
             "regulara": {
-              "text": "間に合いましたね。手拍子、さっきより速くなってる",
+              "text": "間に合いましたね 手拍子 さっきより速くなってる",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -933,16 +933,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "surprise",
-          "text": "物販のコウモリたちが、支度に使う道具を商品棚に運んでいく"
+          "text": "物販のコウモリたちが 支度に使う道具を商品棚に運んでいく"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "待って、その箱は売り物じゃないって！",
+          "text": "待って その箱は売り物じゃないって！",
           "variants": {
             "regulara": {
-              "text": "棚に戻さないで。まだ使うものが入ってるんです",
+              "text": "棚に戻さないで まだ使うものが入ってるんです",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -952,7 +952,7 @@
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……ギルバートが棚から箱を取り戻す。ほら、続きを"
+          "text": "……ギルバートが棚から箱を取り戻す ほら 続きを"
         }
       ]
     },
@@ -963,16 +963,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "smile",
-          "text": "伯爵が深く一礼する。客席が、しんと静まった"
+          "text": "伯爵が深く一礼する 客席が しんと静まった"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "袖から指先が見える。もう弦に手がかかっているぞ",
+          "text": "袖から指先が見える もう弦に手がかかっているぞ",
           "variants": {
             "regularb": {
-              "text": "真ん中の席まで静かになりましたね。今なら小さな音でも聞こえそうだ",
+              "text": "真ん中の席まで静かになりましたね 今なら小さな音でも聞こえそうだ",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -982,7 +982,7 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "伯爵は客席を見渡し、ギターを構える"
+          "text": "伯爵は客席を見渡し ギターを構える"
         }
       ]
     },
@@ -993,19 +993,19 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "伯爵がギターを抱え直した拍子に、マントの留め具が床に落ちた"
+          "text": "伯爵がギターを抱え直した拍子に マントの留め具が床に落ちた"
         },
         {
           "speaker": "hajime",
           "role": "{pc}／物語",
           "face": "smile",
-          "text": "留め具、俺が拾います。伯爵はどうぞ"
+          "text": "留め具 俺が拾います 伯爵はどうぞ"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "smile",
-          "text": "伯爵はマントを外して脇に置き、客席に向き直った"
+          "text": "伯爵はマントを外して脇に置き 客席に向き直った"
         }
       ]
     },
@@ -1016,16 +1016,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "surprise",
-          "text": "弾きはじめる直前、伯爵のギターの弦がばちんと切れた"
+          "text": "弾きはじめる直前 伯爵のギターの弦がばちんと切れた"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "弦が一本減ったか。低い音だけで始めるのも面白い",
+          "text": "弦が一本減ったか 低い音だけで始めるのも面白い",
           "variants": {
             "regularb": {
-              "text": "今の音、弦だったんですね。伯爵、残りで弾けますか？",
+              "text": "今の音 弦だったんですね 伯爵 残りで弾けますか？",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1035,7 +1035,7 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "smile",
-          "text": "伯爵は切れた弦を外し、残った弦を一本ずつ鳴らして確かめた"
+          "text": "伯爵は切れた弦を外し 残った弦を一本ずつ鳴らして確かめた"
         }
       ]
     },
@@ -1046,16 +1046,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "最前列の幽霊が君にハイタッチを求めてきた。……すかっ。二人の手はすり抜ける"
+          "text": "最前列の幽霊が君にハイタッチを求めてきた ……すかっ 二人の手はすり抜ける"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "えーっ、今の絶対いい音するやつじゃん！ もっかい、もっかい！",
+          "text": "えーっ 今の絶対いい音するやつじゃん！ もっかい もっかい！",
           "variants": {
             "regulara": {
-              "text": "今の、ぴったり合ってたのに。音がしないと寂しいな",
+              "text": "今の ぴったり合ってたのに 音がしないと寂しいな",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1065,10 +1065,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "向こうも同じ気持ちらしいぞ。もう一度、手を上げている",
+          "text": "向こうも同じ気持ちらしいぞ もう一度 手を上げている",
           "variants": {
             "regularb": {
-              "text": "向こうも悔しいみたいですね。もう一回やりたそうですよ",
+              "text": "向こうも悔しいみたいですね もう一回やりたそうですよ",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1083,13 +1083,13 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "壁に映った二つの手が、ぱちん。……手を下ろしても、影はまだ二人で遊んでる"
+          "text": "壁に映った二つの手が ぱちん ……手を下ろしても 影はまだ二人で遊んでる"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "見て、グータッチまでしてんだけど！ 影だけずるくない！？",
+          "text": "見て グータッチまでしてんだけど！ 影だけずるくない！？",
           "variants": {
             "regulara": {
               "text": "影のほうが先に仲良くなっちゃった",
@@ -1107,16 +1107,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ぱんっ。……目を開けると、すぐ隣で家令がそっと両手を背中に隠した"
+          "text": "ぱんっ ……目を開けると すぐ隣で家令がそっと両手を背中に隠した"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "ギルバート、いい腕だ。今の一打で客を二人、笑顔にした",
+          "text": "ギルバート いい腕だ 今の一打で客を二人 笑顔にした",
           "variants": {
             "regularb": {
-              "text": "家令さん、拍手一つで二人とも笑わせましたね",
+              "text": "家令さん 拍手一つで二人とも笑わせましたね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1131,16 +1131,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "『こっち向いて』。最前列でうちわが揺れる。……裏には『少し休んで』"
+          "text": "『こっち向いて』 最前列でうちわが揺れる ……裏には『少し休んで』"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "わっかる。こっち向いてから、ちゃんと休んでほしい！",
+          "text": "わっかる こっち向いてから ちゃんと休んでほしい！",
           "variants": {
             "regulara": {
-              "text": "こっちを向いてほしいし、休んでもほしい。どっちも本音だよな",
+              "text": "こっちを向いてほしいし 休んでもほしい どっちも本音だよな",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1150,10 +1150,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "伯爵に二つとも叶えてもらうには、どうする？",
+          "text": "伯爵に二つとも叶えてもらうには どうする？",
           "variants": {
             "regularb": {
-              "text": "伯爵、両方読んで首をかしげてますね。手を貸しましょうか",
+              "text": "伯爵 両方読んで首をかしげてますね 手を貸しましょうか",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1168,16 +1168,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "伯爵がこちらを向く。マントがふわり。……風がやむと、伯爵は期待に満ちた目で裾をつまんだ"
+          "text": "伯爵がこちらを向く マントがふわり ……風がやむと 伯爵は期待に満ちた目で裾をつまんだ"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "やば、気に入ってくれた！ でも、うちの腕が先に休みたがってる！",
+          "text": "やば 気に入ってくれた！ でも うちの腕が先に休みたがってる！",
           "variants": {
             "regulara": {
-              "text": "これ、こっちが休む暇なくなりそうだな",
+              "text": "これ こっちが休む暇なくなりそうだな",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1192,16 +1192,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "伯爵は椅子に腰かけた。……うちわの持ち主と肩を並べ、自分の楽団に拍手を送っている"
+          "text": "伯爵は椅子に腰かけた ……うちわの持ち主と肩を並べ 自分の楽団に拍手を送っている"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "いい席だ。あの男が舞台を正面から見るのは、何年ぶりだろうな",
+          "text": "いい席だ あの男が舞台を正面から見るのは 何年ぶりだろうな",
           "variants": {
             "regularb": {
-              "text": "客席から自分の楽団を見る機会、そうそうないでしょうね",
+              "text": "客席から自分の楽団を見る機会 そうそうないでしょうね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1221,10 +1221,10 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "三箇所かぁ。うちなら、まず一番前のお客さんが何してるか見るかな",
+          "text": "三箇所かぁ うちなら まず一番前のお客さんが何してるか見るかな",
           "variants": {
             "regulara": {
-              "text": "三箇所なら、まずは客席からどうですか。前の方がよく見えそうです",
+              "text": "三箇所なら まずは客席からどうですか 前の方がよく見えそうです",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1234,10 +1234,10 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "毎晩来てる人なら、いつものライブと違うとこ知ってそうじゃん",
+          "text": "毎晩来てる人なら いつものライブと違うとこ知ってそうじゃん",
           "variants": {
             "regulara": {
-              "text": "毎晩いる人なら、今夜だけのことか、ふだんからなのか分かりますよね",
+              "text": "毎晩いる人なら 今夜だけのことか ふだんからなのか分かりますよね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1247,7 +1247,7 @@
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……相談とメモは、回数を使わない。好きなだけ"
+          "text": "……相談とメモは 回数を使わない 好きなだけ"
         }
       ]
     },
@@ -1258,10 +1258,10 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "うちらも最前列にいるつもりでさ、最後の一曲、リクエストしてみよ！",
+          "text": "うちらも最前列にいるつもりでさ 最後の一曲 リクエストしてみよ！",
           "variants": {
             "regulara": {
-              "text": "自分が客席にいたら、最後にどんなリクエストをしますか？",
+              "text": "自分が客席にいたら 最後にどんなリクエストをしますか？",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1271,10 +1271,10 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "何があったら『今日来てよかった！』って、拍手して帰れる？",
+          "text": "何があったら『今日来てよかった！』って 拍手して帰れる？",
           "variants": {
             "regulara": {
-              "text": "これなら満足して帰れる、っていう瞬間を考えてみたいです",
+              "text": "これなら満足して帰れる っていう瞬間を考えてみたいです",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1295,10 +1295,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "客席から見えるものばかりが舞台じゃない。楽屋の譜面台も見ておこう",
+          "text": "客席から見えるものばかりが舞台じゃない 楽屋の譜面台も見ておこう",
           "variants": {
             "regularb": {
-              "text": "舞台の様子を見たら、楽屋の譜面台も調べたいですね",
+              "text": "舞台の様子を見たら 楽屋の譜面台も調べたいですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1308,10 +1308,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "鍵束も気になるな。家令なら、この城で開けにくい所も知っている",
+          "text": "鍵束も気になるな 家令なら この城で開けにくい所も知っている",
           "variants": {
             "regularb": {
-              "text": "家令に鍵のことを聞けば、どの部屋を使っているか分かりそうです",
+              "text": "家令に鍵のことを聞けば どの部屋を使っているか分かりそうです",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1332,10 +1332,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "最後の音が消えて、拍手が起こるまでの一瞬。伯爵はどこを見てると思う？",
+          "text": "最後の音が消えて 拍手が起こるまでの一瞬 伯爵はどこを見てると思う？",
           "variants": {
             "regularb": {
-              "text": "最後の音が消えた瞬間、伯爵はどこに目を向けるでしょうね？",
+              "text": "最後の音が消えた瞬間 伯爵はどこに目を向けるでしょうね？",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1350,22 +1350,22 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "幕間。楽屋の扉が開くと、伯爵の一台からジャスミンに似た香りが漂ってくる"
+          "text": "幕間 楽屋の扉が開くと 伯爵の一台からジャスミンに似た香りが漂ってくる"
         },
         {
           "speaker": "kuraudo",
           "role": "伯爵ヴァレリオ／物語",
           "face": "smile",
-          "text": "月光花の香りだ。次に演奏するときは、舞台にも香りを添えてみたい"
+          "text": "月光花の香りだ 次に演奏するときは 舞台にも香りを添えてみたい"
         },
         {
           "speaker": "ageha",
           "role": "{pc:ageha}／物語",
           "face": "surprise",
-          "text": "推しの楽屋ってこんな匂いするんだ……。来てよかった",
+          "text": "推しの楽屋ってこんな匂いするんだ…… 来てよかった",
           "variants": {
             "regulara": {
-              "text": "甘いですね。楽屋の外まで香るなんて",
+              "text": "甘いですね 楽屋の外まで香るなんて",
               "face": "normal",
               "role": "{pc:ageha}／物語"
             }
@@ -1375,10 +1375,10 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "……てか、うち役に入りすぎ？ 楽しすぎるんだけど",
+          "text": "……てか うち役に入りすぎ？ 楽しすぎるんだけど",
           "variants": {
             "regulara": {
-              "text": "さっきまで大慌てだったのに、楽屋に入るとほっとしますね",
+              "text": "さっきまで大慌てだったのに 楽屋に入るとほっとしますね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1388,22 +1388,22 @@
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……支度だ。夜明けまでに、演出と香りを選んでくれ"
+          "text": "……支度だ 夜明けまでに 演出と香りを選んでくれ"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "最後に何をしてほしいのか、聞いた話をもう一回見てみます"
+          "text": "最後に何をしてほしいのか 聞いた話をもう一回見てみます"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "香りも任せてもらえるとは。ここにダブルアップルがあればなあ",
+          "text": "香りも任せてもらえるとは ここにダブルアップルがあればなあ",
           "variants": {
             "regularb": {
-              "text": "演出と香りなら、同じ場所で過ごした記憶を手がかりにできそうですね",
+              "text": "演出と香りなら 同じ場所で過ごした記憶を手がかりにできそうですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1418,25 +1418,25 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "serious",
-          "text": "東の空が、ほんの少しだけ薄くなる。夜明けまで、あとわずか"
+          "text": "東の空が ほんの少しだけ薄くなる 夜明けまで あとわずか"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "伯爵がギターを抱え直し、客席をゆっくり見渡した"
+          "text": "伯爵がギターを抱え直し 客席をゆっくり見渡した"
         },
         {
           "speaker": "kuraudo",
           "role": "伯爵ヴァレリオ／物語",
           "face": "serious",
-          "text": "客人たちよ。……最後の一曲を、どう届ければいい"
+          "text": "客人たちよ ……最後の一曲を どう届ければいい"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "夜明け前にできるのは、あと一手。伯爵に何を提案しましょう"
+          "text": "夜明け前にできるのは あと一手 伯爵に何を提案しましょう"
         }
       ]
     },
@@ -1447,28 +1447,28 @@
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……これで、終演。付き合ってくれて、ありがとう"
+          "text": "……これで 終演 付き合ってくれて ありがとう"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "拍手が止んだところ、俺もちょっと黙って聞いちゃいました"
+          "text": "拍手が止んだところ 俺もちょっと黙って聞いちゃいました"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "surprise",
-          "text": "……よかった。客席のこと、しゃべりすぎたかと思った"
+          "text": "……よかった 客席のこと しゃべりすぎたかと思った"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "そこ好き。最前列に座ったとき、もう帰りたくないって思ったもん",
+          "text": "そこ好き 最前列に座ったとき もう帰りたくないって思ったもん",
           "variants": {
             "regulara": {
-              "text": "客席にいても、ひとりずつ違う気持ちで来てるんだなと思えました",
+              "text": "客席にいても ひとりずつ違う気持ちで来てるんだなと思えました",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1478,10 +1478,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "終演のあとの静けさまで、曲のうちか。……今の、覚えておこう",
+          "text": "終演のあとの静けさまで 曲のうちか ……今の 覚えておこう",
           "variants": {
             "regularb": {
-              "text": "拍手が終わって静かになると、最後の音を思い出しますね",
+              "text": "拍手が終わって静かになると 最後の音を思い出しますね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1491,28 +1491,28 @@
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……月光花は、俺の一台の名前でもある。ジャスミンと、ブルーベリー"
+          "text": "……月光花は 俺の一台の名前でもある ジャスミンと ブルーベリー"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "さっきの楽屋の香り、今度お店で頼んでみます"
+          "text": "さっきの楽屋の香り 今度お店で頼んでみます"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……ああ。合う曲も、選んでおく"
+          "text": "……ああ 合う曲も 選んでおく"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "うちも行く！ 自作のうちわ、持ってくね",
+          "text": "うちも行く！ 自作のうちわ 持ってくね",
           "variants": {
             "regulara": {
-              "text": "次にお店でお会いしたら、月光花を頼んでみます",
+              "text": "次にお店でお会いしたら 月光花を頼んでみます",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1527,16 +1527,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "舞台の足元のセットリスト。線で消された最後の曲名は、『約束の曲』"
+          "text": "舞台の足元のセットリスト 線で消された最後の曲名は 『約束の曲』"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "消すなら線を引くだけだ。わざわざ最後に書き足してあるのが気になる",
+          "text": "消すなら線を引くだけだ わざわざ最後に書き足してあるのが気になる",
           "variants": {
             "regularb": {
-              "text": "消してあるの、この曲だけですね",
+              "text": "消してあるの この曲だけですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1546,7 +1546,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "消してあるってことは、まだ一度も弾いてないのかも"
+          "text": "消してあるってことは まだ一度も弾いてないのかも"
         }
       ]
     },
@@ -1557,7 +1557,7 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "最前列の名札に『ロゼ』。百年、毎晩この席に座っているという"
+          "text": "最前列の名札に『ロゼ』 百年 毎晩この席に座っているという"
         },
         {
           "speaker": "ageha",
@@ -1566,7 +1566,7 @@
           "text": "百年皆勤！？ 最前列から一回も動いてないの？",
           "variants": {
             "regulara": {
-              "text": "百年も前から、同じ席を取ってあるんですね",
+              "text": "百年も前から 同じ席を取ってあるんですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1576,7 +1576,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "そんなに通うなら、待ってる曲があるんだろうな"
+          "text": "そんなに通うなら 待ってる曲があるんだろうな"
         }
       ]
     },
@@ -1587,16 +1587,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "譜面台には書きかけの譜面。最後の小節だけ、紙がうすくなるほど消してある"
+          "text": "譜面台には書きかけの譜面 最後の小節だけ 紙がうすくなるほど消してある"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "同じところを何度も直している。弾きながら迷った跡だな",
+          "text": "同じところを何度も直している 弾きながら迷った跡だな",
           "variants": {
             "regularb": {
-              "text": "最後の小節だけ消し跡だらけです。ずっと直してきたんでしょうか",
+              "text": "最後の小節だけ消し跡だらけです ずっと直してきたんでしょうか",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1606,7 +1606,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "直す前の曲は、どんなふうだったんだろう"
+          "text": "直す前の曲は どんなふうだったんだろう"
         }
       ]
     },
@@ -1617,16 +1617,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "月光花のそばのベンチに、カシスの実の模様のカップが二つ。片方に『また聴かせて』"
+          "text": "月光花のそばのベンチに カシスの実の模様のカップが二つ 片方に『また聴かせて』"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "『また聴かせて』って、手紙じゃなくてカップに書くの、いいね",
+          "text": "『また聴かせて』って 手紙じゃなくてカップに書くの いいね",
           "variants": {
             "regulara": {
-              "text": "カップに言葉を彫ったんですね。渡す相手が決まっていたのかな",
+              "text": "カップに言葉を彫ったんですね 渡す相手が決まっていたのかな",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1636,7 +1636,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "誰かと紅茶を飲みながら、曲を聴いてたんだ"
+          "text": "誰かと紅茶を飲みながら 曲を聴いてたんだ"
         }
       ]
     },
@@ -1647,16 +1647,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "伯爵の肖像の隣に、黒いリボンの髪飾りの婦人。額の裏に『最初のファンへ』"
+          "text": "伯爵の肖像の隣に 黒いリボンの髪飾りの婦人 額の裏に『最初のファンへ』"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "intense",
-          "text": "描いてもらうほど大事な客だったのか。伯爵の額と同じ飾りがついている",
+          "text": "描いてもらうほど大事な客だったのか 伯爵の額と同じ飾りがついている",
           "variants": {
             "regularb": {
-              "text": "同じ額縁ですね。伯爵が自分の隣に飾ったんでしょうか",
+              "text": "同じ額縁ですね 伯爵が自分の隣に飾ったんでしょうか",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1666,7 +1666,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "この人のために書いた曲が、あるのかもしれない"
+          "text": "この人のために書いた曲が あるのかもしれない"
         }
       ]
     },
@@ -1677,19 +1677,19 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "鍵束に一本だけ、月光花の飾りの鍵がある"
+          "text": "鍵束に一本だけ 月光花の飾りの鍵がある"
         },
         {
           "speaker": "kuraudo",
           "role": "家令ギルバート／物語",
           "face": "serious",
-          "text": "楽屋の引き出しの鍵です。古い譜面が入っていますが、百年開けておりません"
+          "text": "楽屋の引き出しの鍵です 古い譜面が入っていますが 百年開けておりません"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "まだ取ってあるんだ。その頃の曲も聴けるかな"
+          "text": "まだ取ってあるんだ その頃の曲も聴けるかな"
         }
       ]
     },
@@ -1700,16 +1700,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "舞台の床に、色あせた黒い羽。昔は終演のたびにまいていたらしい"
+          "text": "舞台の床に 色あせた黒い羽 昔は終演のたびにまいていたらしい"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "幕を下ろす前に、演者から客に贈り物があったわけか",
+          "text": "幕を下ろす前に 演者から客に贈り物があったわけか",
           "variants": {
             "regularb": {
-              "text": "舞台の上から、客席のほうにまいていたんですね",
+              "text": "舞台の上から 客席のほうにまいていたんですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1719,7 +1719,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "今も、黒い羽を待ってる人がいるかもしれないな"
+          "text": "今も 黒い羽を待ってる人がいるかもしれないな"
         }
       ]
     },
@@ -1730,16 +1730,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "胸の名札は手作りだ。全員、名前だけは離れていても読めるほど大きく書いている"
+          "text": "胸の名札は手作りだ 全員 名前だけは離れていても読めるほど大きく書いている"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "待って、名前がめっちゃ大きい。これ、ステージから読めるよ",
+          "text": "待って 名前がめっちゃ大きい これ ステージから読めるよ",
           "variants": {
             "regulara": {
-              "text": "この大きさなら、舞台の上からも名前が読めますね",
+              "text": "この大きさなら 舞台の上からも名前が読めますね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1749,7 +1749,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "みんな、呼ばれるのを待ってるのか"
+          "text": "みんな 呼ばれるのを待ってるのか"
         }
       ]
     },
@@ -1760,16 +1760,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "古いセットリストの最後の欄に、『みんなの名前を呼ぶ』とある"
+          "text": "古いセットリストの最後の欄に 『みんなの名前を呼ぶ』とある"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "客の名前を呼ぶところまで、曲順に書いてあったのか",
+          "text": "客の名前を呼ぶところまで 曲順に書いてあったのか",
           "variants": {
             "regularb": {
-              "text": "昔は名前を呼ぶ時間を、ちゃんと取っていたんですね",
+              "text": "昔は名前を呼ぶ時間を ちゃんと取っていたんですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1779,7 +1779,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "今のセットリストには、その欄がないな"
+          "text": "今のセットリストには その欄がないな"
         }
       ]
     },
@@ -1790,22 +1790,22 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "庭の小道に、森の方から続く小さな足跡がたくさんある"
+          "text": "庭の小道に 森の方から続く小さな足跡がたくさんある"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "客席の幽霊たちは、毎晩森の村から歩いて通っているらしい"
+          "text": "客席の幽霊たちは 毎晩森の村から歩いて通っているらしい"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "毎晩ここ歩いて来てるんだ。終わる前に気づいてあげてほしいな",
+          "text": "毎晩ここ歩いて来てるんだ 終わる前に気づいてあげてほしいな",
           "variants": {
             "regulara": {
-              "text": "こんなに足跡がある。毎晩、皆で歩いて来るんですね",
+              "text": "こんなに足跡がある 毎晩 皆で歩いて来るんですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1820,16 +1820,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "回廊に、昔の客席の絵。一人一人の顔の横に、名前が書いてある"
+          "text": "回廊に 昔の客席の絵 一人一人の顔の横に 名前が書いてある"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "最後列の客まで描いてある。伯爵の位置からはよく見えたんだろう",
+          "text": "最後列の客まで描いてある 伯爵の位置からはよく見えたんだろう",
           "variants": {
             "regularb": {
-              "text": "一番後ろの席まで、名前が書いてありますね",
+              "text": "一番後ろの席まで 名前が書いてありますね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1839,7 +1839,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "伯爵、昔は全員の名前を知ってたんだ"
+          "text": "伯爵 昔は全員の名前を知ってたんだ"
         }
       ]
     },
@@ -1850,19 +1850,19 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "鍵束の一本で、古い出席簿の箱が開いた"
+          "text": "鍵束の一本で 古い出席簿の箱が開いた"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "中には、伯爵がつけている客席の出席簿。今夜の日付にも印がある"
+          "text": "中には 伯爵がつけている客席の出席簿 今夜の日付にも印がある"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "呼ばなくなっても、誰が来たかは見てたんだ"
+          "text": "呼ばなくなっても 誰が来たかは見てたんだ"
         }
       ]
     },
@@ -1873,22 +1873,22 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "客席の幽霊が、両手を花のように開く。月光花の夜に生まれた振りだ"
+          "text": "客席の幽霊が 両手を花のように開く 月光花の夜に生まれた振りだ"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……『咲き』っていう振りだ。……好きなんだ、こういうの"
+          "text": "……『咲き』っていう振りだ ……好きなんだ こういうの"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "これ、花が開くまね？ うちもできそう、見てて",
+          "text": "これ 花が開くまね？ うちもできそう 見てて",
           "variants": {
             "regulara": {
-              "text": "みんな、ちょうど花が開くときみたいに手を広げるんですね",
+              "text": "みんな ちょうど花が開くときみたいに手を広げるんですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1903,16 +1903,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "名札についているのは、月光花の押し花。裏の日付は、ちょうど一年前だ"
+          "text": "名札についているのは 月光花の押し花 裏の日付は ちょうど一年前だ"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "去年の今日か。毎年この日には、何かやるんだろうか",
+          "text": "去年の今日か 毎年この日には 何かやるんだろうか",
           "variants": {
             "regularb": {
-              "text": "ちょうど一年前ですね。この花を大事に取っておいたのかな",
+              "text": "ちょうど一年前ですね この花を大事に取っておいたのかな",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1922,7 +1922,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "去年も今夜みたいに、何かを待ってたのかな"
+          "text": "去年も今夜みたいに 何かを待ってたのかな"
         }
       ]
     },
@@ -1933,22 +1933,22 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "譜面の最後に、赤い字の指示。『花が開くまで、繰り返し』"
+          "text": "譜面の最後に 赤い字の指示 『花が開くまで 繰り返し』"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "繰り返し……アンコールが終わらないのは、これのせい？"
+          "text": "繰り返し……アンコールが終わらないのは これのせい？"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "その指示を守るなら、咲いたところを誰かが見届けないとな",
+          "text": "その指示を守るなら 咲いたところを誰かが見届けないとな",
           "variants": {
             "regularb": {
-              "text": "誰かが花を見に行けば、終わりどきを伯爵に伝えられそうですね",
+              "text": "誰かが花を見に行けば 終わりどきを伯爵に伝えられそうですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1963,22 +1963,22 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "白い百合の奥で、月光花のつぼみが、今にもほどけそうにふくらんでいる"
+          "text": "白い百合の奥で 月光花のつぼみが 今にもほどけそうにふくらんでいる"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ジャスミンに似た甘い香りが、夜風にのって流れてくる"
+          "text": "ジャスミンに似た甘い香りが 夜風にのって流れてくる"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "咲いたらもっと匂いがするかな。ここで待ってたいね",
+          "text": "咲いたらもっと匂いがするかな ここで待ってたいね",
           "variants": {
             "regulara": {
-              "text": "つぼみがずいぶんふくらんでますね。そばで待てば開くのを見られそうだ",
+              "text": "つぼみがずいぶんふくらんでますね そばで待てば開くのを見られそうだ",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -1993,16 +1993,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "肖像画のノクターンは、庭で楽器を手に、月光花に目を向けている"
+          "text": "肖像画のノクターンは 庭で楽器を手に 月光花に目を向けている"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "譜面台まで庭に運んだのか。昔はここで、ちゃんと舞台を組んだようだ",
+          "text": "譜面台まで庭に運んだのか 昔はここで ちゃんと舞台を組んだようだ",
           "variants": {
             "regularb": {
-              "text": "楽器も譜面台も庭にありますね。外で演奏した時の絵だ",
+              "text": "楽器も譜面台も庭にありますね 外で演奏した時の絵だ",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2012,7 +2012,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "最初は、庭で演奏してたのかな"
+          "text": "最初は 庭で演奏してたのかな"
         }
       ]
     },
@@ -2023,19 +2023,19 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "鍵束で一番大きいのは、庭へ出る大扉の鍵。ぴかぴかに磨いてある"
+          "text": "鍵束で一番大きいのは 庭へ出る大扉の鍵 ぴかぴかに磨いてある"
         },
         {
           "speaker": "kuraudo",
           "role": "家令ギルバート／物語",
           "face": "normal",
-          "text": "庭を見るだけなら通用口へ。大勢で出るときは、この鍵で大扉を開けます"
+          "text": "庭を見るだけなら通用口へ 大勢で出るときは この鍵で大扉を開けます"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "客席のみんなを庭へ呼ぶなら、この鍵が要るな"
+          "text": "客席のみんなを庭へ呼ぶなら この鍵が要るな"
         }
       ]
     },
@@ -2046,10 +2046,10 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "黒い羽を降らせるの、ライブの特効っぽくて好き！",
+          "text": "黒い羽を降らせるの ライブの特効っぽくて好き！",
           "variants": {
             "regulara": {
-              "text": "前の列まで黒い羽が届いたら、客席からもよく見えそうですね",
+              "text": "前の列まで黒い羽が届いたら 客席からもよく見えそうですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2064,10 +2064,10 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "蝋燭にしよ。いつもの照明より、誰か一人に歌ってる感じ出るじゃん",
+          "text": "蝋燭にしよ いつもの照明より 誰か一人に歌ってる感じ出るじゃん",
           "variants": {
             "regulara": {
-              "text": "蝋燭なら、前の方の顔も見えるくらいにできますね",
+              "text": "蝋燭なら 前の方の顔も見えるくらいにできますね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2082,10 +2082,10 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "スモークにしよ。庭から流れてきた霧っぽく見せたい！",
+          "text": "スモークにしよ 庭から流れてきた霧っぽく見せたい！",
           "variants": {
             "regulara": {
-              "text": "霧が低いところにたまるなら、窓の月明かりも見えそうですね",
+              "text": "霧が低いところにたまるなら 窓の月明かりも見えそうですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2100,10 +2100,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "あの楽屋と同じ香りか。舞台にまで届かせよう",
+          "text": "あの楽屋と同じ香りか 舞台にまで届かせよう",
           "variants": {
             "regularb": {
-              "text": "楽屋で嗅いだ香りですね。客席にも少し流してみましょう",
+              "text": "楽屋で嗅いだ香りですね 客席にも少し流してみましょう",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2118,10 +2118,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "カシスと紅茶か。演奏会より、誰かを茶に招くときの香りだな",
+          "text": "カシスと紅茶か 演奏会より 誰かを茶に招くときの香りだな",
           "variants": {
             "regularb": {
-              "text": "カシスだけより、紅茶もあると誰かの家に来たみたいですね",
+              "text": "カシスだけより 紅茶もあると誰かの家に来たみたいですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2136,10 +2136,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "湿った木の葉の香りだ。森から来た客には懐かしいかもしれん",
+          "text": "湿った木の葉の香りだ 森から来た客には懐かしいかもしれん",
           "variants": {
             "regularb": {
-              "text": "森を通ってきた客なら、知っている香りでしょうね",
+              "text": "森を通ってきた客なら 知っている香りでしょうね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2154,7 +2154,7 @@
           "speaker": "hajime",
           "role": "{pc}／物語",
           "face": "normal",
-          "text": "伯爵、弾く前に、客席のみんなを名前で呼んでみませんか"
+          "text": "伯爵 弾く前に 客席のみんなを名前で呼んでみませんか"
         }
       ]
     },
@@ -2165,7 +2165,7 @@
           "speaker": "hajime",
           "role": "{pc}／物語",
           "face": "normal",
-          "text": "ギルバートさん、楽屋の古い譜面を出せますか。伯爵に弾いてほしいんです"
+          "text": "ギルバートさん 楽屋の古い譜面を出せますか 伯爵に弾いてほしいんです"
         }
       ]
     },
@@ -2176,7 +2176,7 @@
           "speaker": "hajime",
           "role": "{pc}／物語",
           "face": "smile",
-          "text": "外で一曲やりませんか。ギルバートさん、庭の大扉をお願いします"
+          "text": "外で一曲やりませんか ギルバートさん 庭の大扉をお願いします"
         }
       ]
     },
@@ -2187,34 +2187,34 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ギルバートが引き出しを開けた。伯爵は百年ぶりに、しまった譜面を手に取る"
+          "text": "ギルバートが引き出しを開けた 伯爵は百年ぶりに しまった譜面を手に取る"
         },
         {
           "speaker": "kuraudo",
           "role": "伯爵ヴァレリオ／物語",
           "face": "serious",
-          "text": "ロゼ。あの晩、君がもう一度聴きたいと言ってくれた曲だ"
+          "text": "ロゼ あの晩 君がもう一度聴きたいと言ってくれた曲だ"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "黒いリボンの髪飾りの幽霊が、両手で口元をおさえる"
+          "text": "黒いリボンの髪飾りの幽霊が 両手で口元をおさえる"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "伯爵がそっと弦を鳴らす。曲が終わると、真っ先にロゼが手を叩いた"
+          "text": "伯爵がそっと弦を鳴らす 曲が終わると 真っ先にロゼが手を叩いた"
         },
         {
           "speaker": "ageha",
           "role": "{pc:ageha}／物語",
           "face": "smile",
-          "text": "ロゼさん、拍手してる。ずっと待ってたんだね",
+          "text": "ロゼさん 拍手してる ずっと待ってたんだね",
           "variants": {
             "regulara": {
-              "text": "ロゼさん、曲が終わってもまだ拍手していますね",
+              "text": "ロゼさん 曲が終わってもまだ拍手していますね",
               "face": "normal",
               "role": "{pc:ageha}／物語"
             }
@@ -2224,13 +2224,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "最初の音から、ロゼさんは伯爵の手をずっと見てたな"
+          "text": "最初の音から ロゼさんは伯爵の手をずっと見てたな"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……ロゼが席を立つころ、夜明けを知らせる鐘が鳴った"
+          "text": "……ロゼが席を立つころ 夜明けを知らせる鐘が鳴った"
         }
       ]
     },
@@ -2241,28 +2241,28 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "伯爵は決め台詞をやめ、客席の名札を一枚ずつ読み上げた"
+          "text": "伯爵は決め台詞をやめ 客席の名札を一枚ずつ読み上げた"
         },
         {
           "speaker": "kuraudo",
           "role": "伯爵ヴァレリオ／物語",
           "face": "smile",
-          "text": "マーサ、トビー、ハンス、エマ……。毎晩、来てくれてありがとう"
+          "text": "マーサ トビー ハンス エマ…… 毎晩 来てくれてありがとう"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "名前を呼ばれるたび、返事の代わりに青白い鬼火がふわりと浮く"
+          "text": "名前を呼ばれるたび 返事の代わりに青白い鬼火がふわりと浮く"
         },
         {
           "speaker": "ageha",
           "role": "{pc:ageha}／物語",
           "face": "surprise",
-          "text": "あ、隣の子が呼ばれた！ ずっと名札持って待ってたんだよ",
+          "text": "あ 隣の子が呼ばれた！ ずっと名札持って待ってたんだよ",
           "variants": {
             "regulara": {
-              "text": "隣の人も呼ばれました。さっきから名札を握っていたんです",
+              "text": "隣の人も呼ばれました さっきから名札を握っていたんです",
               "face": "normal",
               "role": "{pc:ageha}／物語"
             }
@@ -2272,10 +2272,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "返事を待ってから、次の客を呼んでいるな。時間を取ったものだ",
+          "text": "返事を待ってから 次の客を呼んでいるな 時間を取ったものだ",
           "variants": {
             "regularb": {
-              "text": "伯爵、返事があるまで次の人を呼ばないんですね",
+              "text": "伯爵 返事があるまで次の人を呼ばないんですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2285,13 +2285,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "呼んでほしくて、みんな名札を付けてきたんだな"
+          "text": "呼んでほしくて みんな名札を付けてきたんだな"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……最後の曲が終わると、幽霊たちは伯爵に手を振って森へ帰っていった"
+          "text": "……最後の曲が終わると 幽霊たちは伯爵に手を振って森へ帰っていった"
         }
       ]
     },
@@ -2302,34 +2302,34 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "大扉が開き、客席も楽団も、月明かりの庭へ流れ出る"
+          "text": "大扉が開き 客席も楽団も 月明かりの庭へ流れ出る"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "伯爵が月光花の前でギターを鳴らす。城の向こうが白みはじめた"
+          "text": "伯爵が月光花の前でギターを鳴らす 城の向こうが白みはじめた"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "smile",
-          "text": "その音に応えるように、あちこちで白い花が開きはじめた"
+          "text": "その音に応えるように あちこちで白い花が開きはじめた"
         },
         {
           "speaker": "kuraudo",
           "role": "伯爵ヴァレリオ／物語",
           "face": "smile",
-          "text": "去年は窓からしか見えなかった。今夜はここで弾けてよかった"
+          "text": "去年は窓からしか見えなかった 今夜はここで弾けてよかった"
         },
         {
           "speaker": "ageha",
           "role": "{pc:ageha}／物語",
           "face": "smile",
-          "text": "ちょっと、次のつぼみも開きそう。みんな見てる？",
+          "text": "ちょっと 次のつぼみも開きそう みんな見てる？",
           "variants": {
             "regulara": {
-              "text": "ほら、隣のつぼみも開きはじめました",
+              "text": "ほら 隣のつぼみも開きはじめました",
               "face": "normal",
               "role": "{pc:ageha}／物語"
             }
@@ -2339,13 +2339,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "花が開くまで、誰も帰りたくなかったんですね"
+          "text": "花が開くまで 誰も帰りたくなかったんですね"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……花の香りの中で、幽霊たちは手を振って帰っていった"
+          "text": "……花の香りの中で 幽霊たちは手を振って帰っていった"
         }
       ]
     },
@@ -2356,28 +2356,28 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "しばらく待っても、客席は帰ろうとしない。伯爵はいつもの曲を弾き始めた"
+          "text": "しばらく待っても 客席は帰ろうとしない 伯爵はいつもの曲を弾き始めた"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "聞き覚えのある前奏に、幽霊が一人、鼻歌を重ねる。やがて隣の席からも声がした"
+          "text": "聞き覚えのある前奏に 幽霊が一人 鼻歌を重ねる やがて隣の席からも声がした"
         },
         {
           "speaker": "hajime",
           "role": "{pc}／物語",
           "face": "surprise",
-          "text": "これ、さっきの曲だ。客席も知ってるんだな"
+          "text": "これ さっきの曲だ 客席も知ってるんだな"
         },
         {
           "speaker": "ageha",
           "role": "{pc:ageha}／物語",
           "face": "smile",
-          "text": "うちも歌う！ サビだけなら、さっき聞いたし！",
+          "text": "うちも歌う！ サビだけなら さっき聞いたし！",
           "variants": {
             "regulara": {
-              "text": "じゃあ私も。サビからなら、さっき聞いたので歌えます",
+              "text": "じゃあ私も サビからなら さっき聞いたので歌えます",
               "face": "normal",
               "role": "{pc:ageha}／物語"
             }
@@ -2387,13 +2387,13 @@
           "speaker": "kuraudo",
           "role": "伯爵ヴァレリオ／物語",
           "face": "smile",
-          "text": "……最後までありがとう。次の公演では、もう少し早く席を立たせてやろう"
+          "text": "……最後までありがとう 次の公演では もう少し早く席を立たせてやろう"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……朝日が差す前に幕が下りた。今度はアンコールの声もない"
+          "text": "……朝日が差す前に幕が下りた 今度はアンコールの声もない"
         }
       ]
     },
@@ -2404,13 +2404,13 @@
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……最後は客席の声も聞けた。騒がしくなる前に動けたからな"
+          "text": "……最後は客席の声も聞けた 騒がしくなる前に動けたからな"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "クラウドさんの物語、最後まで楽しかったです"
+          "text": "クラウドさんの物語 最後まで楽しかったです"
         }
       ]
     },
@@ -2421,16 +2421,16 @@
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……客席があれだけ騒いだら困るはずなんだけど、回してる俺もちょっと楽しかった"
+          "text": "……客席があれだけ騒いだら困るはずなんだけど 回してる俺もちょっと楽しかった"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "わかる。途中でバタバタしたとこの方が、あとで思い出すんだよね",
+          "text": "わかる 途中でバタバタしたとこの方が あとで思い出すんだよね",
           "variants": {
             "regulara": {
-              "text": "コウモリが飛んだときは、もう最後まで行けないかと思いました",
+              "text": "コウモリが飛んだときは もう最後まで行けないかと思いました",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2448,13 +2448,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "{pc}が舞台袖を抜けて、伯爵がどこにいるか見てきます"
+          "text": "{pc}が舞台袖を抜けて 伯爵がどこにいるか見てきます"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……暗い袖に入ってみるなら度胸。目標30"
+          "text": "……暗い袖に入ってみるなら度胸 目標30"
         }
       ]
     },
@@ -2468,10 +2468,10 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "{pc:ageha}、隣の幽霊に何を待ってるか聞いてみるね",
+          "text": "{pc:ageha} 隣の幽霊に何を待ってるか聞いてみるね",
           "variants": {
             "regulara": {
-              "text": "{pc:ageha}は最前列の隣の客に、聞きたい曲があるのか尋ねます",
+              "text": "{pc:ageha}は最前列の隣の客に 聞きたい曲があるのか尋ねます",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2481,7 +2481,7 @@
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……話術で判定。ファン同士の会話だ。目標30"
+          "text": "……話術で判定 ファン同士の会話だ 目標30"
         }
       ]
     },
@@ -2495,10 +2495,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc:adam}は柱の陰から、どの席から声が上がるか見ておこう",
+          "text": "{pc:adam}は柱の陰から どの席から声が上がるか見ておこう",
           "variants": {
             "regularb": {
-              "text": "{pc:adam}は柱の陰から、誰が最初に声を上げたのか探します",
+              "text": "{pc:adam}は柱の陰から 誰が最初に声を上げたのか探します",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2508,7 +2508,7 @@
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……声を上げた人を追うなら観察。目標30"
+          "text": "……声を上げた人を追うなら観察 目標30"
         }
       ]
     },
@@ -2522,13 +2522,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "{pc}が舞台の前に立って、落ち着いてと呼びかけます"
+          "text": "{pc}が舞台の前に立って 落ち着いてと呼びかけます"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "serious",
-          "text": "……羽音の中でも聞いてもらえるか。話術、目標30"
+          "text": "……羽音の中でも聞いてもらえるか 話術 目標30"
         }
       ]
     },
@@ -2542,10 +2542,10 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "{pc:ageha}、手持ちの灯りを配る！ 燭台があるところまで照らすよ",
+          "text": "{pc:ageha} 手持ちの灯りを配る！ 燭台があるところまで照らすよ",
           "variants": {
             "regulara": {
-              "text": "{pc:ageha}は手持ちの灯りで通路を照らしながら、客席を回ります",
+              "text": "{pc:ageha}は手持ちの灯りで通路を照らしながら 客席を回ります",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2555,7 +2555,7 @@
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……手際で判定。光で、道を作れ。目標30"
+          "text": "……手際で判定 光で 道を作れ 目標30"
         }
       ]
     },
@@ -2569,10 +2569,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "intense",
-          "text": "{pc:adam}が羽音のする方へ出る。群れが客席へ向かわぬようにな",
+          "text": "{pc:adam}が羽音のする方へ出る 群れが客席へ向かわぬようにな",
           "variants": {
             "regularb": {
-              "text": "{pc:adam}はコウモリと客席の間に出て、群れを追い払ってみます",
+              "text": "{pc:adam}はコウモリと客席の間に出て 群れを追い払ってみます",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2582,7 +2582,7 @@
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……度胸で判定。羽音は、すぐそこだ。目標30"
+          "text": "……度胸で判定 羽音は すぐそこだ 目標30"
         }
       ]
     },
@@ -2596,13 +2596,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc}が城じゅうを走って、道具を集めて組みます"
+          "text": "{pc}が城じゅうを走って 道具を集めて組みます"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……夜明けまでに支度を終えられるか。手際、目標30"
+          "text": "……夜明けまでに支度を終えられるか 手際 目標30"
         }
       ]
     },
@@ -2616,10 +2616,10 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "{pc:ageha}が飾り付けやるね。今あるものでいけるよ",
+          "text": "{pc:ageha}が飾り付けやるね 今あるものでいけるよ",
           "variants": {
             "regulara": {
-              "text": "{pc:ageha}が飾り付けを担当します。使えるものを先に集めましょう",
+              "text": "{pc:ageha}が飾り付けを担当します 使えるものを先に集めましょう",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2629,7 +2629,7 @@
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……手際、目標30。見立てが合っていれば、この判定に＋5"
+          "text": "……手際 目標30 見立てが合っていれば この判定に＋5"
         }
       ]
     },
@@ -2643,10 +2643,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc:adam}が舞台を見て、どこから組むか図にしよう",
+          "text": "{pc:adam}が舞台を見て どこから組むか図にしよう",
           "variants": {
             "regularb": {
-              "text": "{pc:adam}は舞台を見て、飾りや道具を置く位置を紙に書きます",
+              "text": "{pc:adam}は舞台を見て 飾りや道具を置く位置を紙に書きます",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2656,7 +2656,7 @@
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……道具の置き場を決めるなら観察。目標30"
+          "text": "……道具の置き場を決めるなら観察 目標30"
         }
       ]
     },
@@ -2670,13 +2670,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "excited",
-          "text": "{pc}が伯爵の隣に立ちます！ 最後まで、一緒に"
+          "text": "{pc}が伯爵の隣に立ちます！ 最後まで 一緒に"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "serious",
-          "text": "……客席の前で伯爵を支えるなら度胸。目標30"
+          "text": "……客席の前で伯爵を支えるなら度胸 目標30"
         }
       ]
     },
@@ -2690,10 +2690,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "intense",
-          "text": "{pc:adam}が客席に告げる。次の一曲だけ、黙って耳を貸してほしい",
+          "text": "{pc:adam}が客席に告げる 次の一曲だけ 黙って耳を貸してほしい",
           "variants": {
             "regularb": {
-              "text": "{pc:adam}から、次の一曲が始まるまで静かに待ってほしいと頼みます",
+              "text": "{pc:adam}から 次の一曲が始まるまで静かに待ってほしいと頼みます",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2703,7 +2703,7 @@
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……呼びかけで客席を静かにできるか。話術、目標30"
+          "text": "……呼びかけで客席を静かにできるか 話術 目標30"
         }
       ]
     },
@@ -2717,10 +2717,10 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "{pc:ageha}、前の方から伯爵に声かける！ 曲が始まったら聴くね",
+          "text": "{pc:ageha} 前の方から伯爵に声かける！ 曲が始まったら聴くね",
           "variants": {
             "regulara": {
-              "text": "{pc:ageha}は客席から伯爵に、次の曲を楽しみにしていると伝えます",
+              "text": "{pc:ageha}は客席から伯爵に 次の曲を楽しみにしていると伝えます",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2730,7 +2730,7 @@
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……あの拍手の中、伯爵に声が届くか。話術、目標30"
+          "text": "……あの拍手の中 伯爵に声が届くか 話術 目標30"
         }
       ]
     },
@@ -2745,25 +2745,25 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "うちはキララ！ ノクターンを追っかけて、城まで来ちゃったファン"
+          "text": "うちはキララ！ ノクターンを追っかけて 城まで来ちゃったファン"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "うちわもペンライトも自作ね。プリ帳には、推しの写真びっしり"
+          "text": "うちわもペンライトも自作ね プリ帳には 推しの写真びっしり"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……いい。ファンがいる卓は、ライブになる"
+          "text": "……いい ファンがいる卓は ライブになる"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "あげはさん、もう設定が細かいですね"
+          "text": "あげはさん もう設定が細かいですね"
         }
       ]
     },
@@ -2778,25 +2778,25 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "うちはモカ。城で物販やってるコウモリ娘！"
+          "text": "うちはモカ 城で物販やってるコウモリ娘！"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "グッズはとにかく盛る派。白と赤のくまグミも売ってるよ"
+          "text": "グッズはとにかく盛る派 白と赤のくまグミも売ってるよ"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "surprise",
-          "text": "……コウモリが、グミを売るのか"
+          "text": "……コウモリが グミを売るのか"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "その物販、ちょっと覗いてみたいです"
+          "text": "その物販 ちょっと覗いてみたいです"
         }
       ]
     },
@@ -2811,19 +2811,19 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "intense",
-          "text": "俺はレオン。林檎の紋章を背負う、吸血鬼ハンターだ"
+          "text": "俺はレオン 林檎の紋章を背負う 吸血鬼ハンターだ"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "だが争いは好まん。林檎は宇宙の原点、吸血鬼とも分け合える"
+          "text": "だが争いは好まん 林檎は宇宙の原点 吸血鬼とも分け合える"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……平和主義のハンター。そういう役、好きだ"
+          "text": "……平和主義のハンター そういう役 好きだ"
         }
       ]
     },
@@ -2838,25 +2838,25 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "俺の役はジーク。……伝説のギタリスト、の弦を張り替える係だ"
+          "text": "俺の役はジーク ……伝説のギタリスト の弦を張り替える係だ"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "人前では弾かない。舞台袖で、誰かの一曲を待つのが好きな男だ"
+          "text": "人前では弾かない 舞台袖で 誰かの一曲を待つのが好きな男だ"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "surprise",
-          "text": "……アダムが、袖に。それは、ちょっと見てみたい"
+          "text": "……アダムが 袖に それは ちょっと見てみたい"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "アダムさんが脇役って、新鮮ですね"
+          "text": "アダムさんが脇役って 新鮮ですね"
         }
       ]
     },
@@ -2871,7 +2871,7 @@
           "speaker": "adam",
           "role": "{pc:adam}／物語",
           "face": "normal",
-          "text": "伯爵。あんたの曲、袖からずっと聴いてた。……最後の一曲も、ここで聴いてる"
+          "text": "伯爵 あんたの曲 袖からずっと聴いてた ……最後の一曲も ここで聴いてる"
         }
       ]
     },
@@ -2886,7 +2886,7 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "袖から見る舞台は、思ったより明るかったな。……ジーク、また借りよう"
+          "text": "袖から見る舞台は 思ったより明るかったな ……ジーク また借りよう"
         }
       ]
     },
@@ -2900,13 +2900,13 @@
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……始める前に、役を作る。今夜は、古城のライブの客と裏方だ"
+          "text": "……始める前に 役を作る 今夜は 古城のライブの客と裏方だ"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "ライブの裏方か……。クラウドさんの本、楽しみです"
+          "text": "ライブの裏方か…… クラウドさんの本 楽しみです"
         }
       ]
     },
@@ -2920,13 +2920,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "俺は{pc}。{pcTitle}でいく"
+          "text": "俺は{pc} {pcTitle}でいく"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……そろったな。じゃあ、開演だ"
+          "text": "……そろったな じゃあ 開演だ"
         }
       ]
     },
@@ -2940,16 +2940,16 @@
           "speaker": "kuraudo",
           "role": "家令ギルバート／物語",
           "face": "normal",
-          "text": "最初の公演のお客様は、黒いリボンの髪飾りのご婦人お一人でした"
+          "text": "最初の公演のお客様は 黒いリボンの髪飾りのご婦人お一人でした"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "客一人！？ その人、最初っから見てたんだ",
+          "text": "客一人！？ その人 最初っから見てたんだ",
           "variants": {
             "regulara": {
-              "text": "客席を一人で使ってたんですか。伯爵からもよく見えたでしょうね",
+              "text": "客席を一人で使ってたんですか 伯爵からもよく見えたでしょうね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -2967,13 +2967,13 @@
           "speaker": "kuraudo",
           "role": "家令ギルバート／物語",
           "face": "serious",
-          "text": "伯爵は毎晩、同じ譜面を譜面台にご用意されます"
+          "text": "伯爵は毎晩 同じ譜面を譜面台にご用意されます"
         },
         {
           "speaker": "kuraudo",
           "role": "家令ギルバート／物語",
           "face": "normal",
-          "text": "最後の方でそれをご覧になりますが、結局はいつもの曲を繰り返すのです"
+          "text": "最後の方でそれをご覧になりますが 結局はいつもの曲を繰り返すのです"
         }
       ]
     },
@@ -2987,13 +2987,13 @@
           "speaker": "kuraudo",
           "role": "家令ギルバート／物語",
           "face": "normal",
-          "text": "最前列のロゼ様は、百年、毎晩同じお席においでです"
+          "text": "最前列のロゼ様は 百年 毎晩同じお席においでです"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "百年も……。何かを待ってるみたいだな"
+          "text": "百年も…… 何かを待ってるみたいだな"
         }
       ]
     },
@@ -3007,16 +3007,16 @@
           "speaker": "kuraudo",
           "role": "家令ギルバート／物語",
           "face": "normal",
-          "text": "月光花は伯爵とロゼ様が植えたものです。花のそばで、よくお茶を召し上がっていました"
+          "text": "月光花は伯爵とロゼ様が植えたものです 花のそばで よくお茶を召し上がっていました"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "二人で花を育てていたのか。どんな茶を淹れていたんだろうな",
+          "text": "二人で花を育てていたのか どんな茶を淹れていたんだろうな",
           "variants": {
             "regularb": {
-              "text": "花のそばに、二人で座れる場所があるのかな。見てみたいです",
+              "text": "花のそばに 二人で座れる場所があるのかな 見てみたいです",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3034,16 +3034,16 @@
           "speaker": "kuraudo",
           "role": "家令ギルバート／物語",
           "face": "normal",
-          "text": "昔は森の村の祭りの楽団。お客様の名前を、全員覚えておりました"
+          "text": "昔は森の村の祭りの楽団 お客様の名前を 全員覚えておりました"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "推しが名前覚えてくれてるとか、やば",
+          "text": "推しが名前覚えてくれてるとか やば",
           "variants": {
             "regulara": {
-              "text": "村のお祭りなら、演奏が終わってからも顔を合わせそうですね",
+              "text": "村のお祭りなら 演奏が終わってからも顔を合わせそうですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3061,13 +3061,13 @@
           "speaker": "kuraudo",
           "role": "家令ギルバート／物語",
           "face": "serious",
-          "text": "伯爵は近ごろ、皆さまを『迷える魂たちよ』としか呼ばれません"
+          "text": "伯爵は近ごろ 皆さまを『迷える魂たちよ』としか呼ばれません"
         },
         {
           "speaker": "kuraudo",
           "role": "家令ギルバート／物語",
           "face": "normal",
-          "text": "かっこいいから、だそうです"
+          "text": "かっこいいから だそうです"
         }
       ]
     },
@@ -3081,13 +3081,13 @@
           "speaker": "kuraudo",
           "role": "家令ギルバート／物語",
           "face": "normal",
-          "text": "常連の皆さまは、手作りの名札を毎晩胸に付けておいでです"
+          "text": "常連の皆さまは 手作りの名札を毎晩胸に付けておいでです"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "名札って、呼んでほしい人が付けるものだよな"
+          "text": "名札って 呼んでほしい人が付けるものだよな"
         }
       ]
     },
@@ -3101,16 +3101,16 @@
           "speaker": "kuraudo",
           "role": "家令ギルバート／物語",
           "face": "normal",
-          "text": "月光花は、森の村の皆さまが一株ずつ、名札を付けて植えた花です"
+          "text": "月光花は 森の村の皆さまが一株ずつ 名札を付けて植えた花です"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "一株ずつ持ち寄ったなら、今も名札を見れば誰の花か分かるわけか",
+          "text": "一株ずつ持ち寄ったなら 今も名札を見れば誰の花か分かるわけか",
           "variants": {
             "regularb": {
-              "text": "植えた人の名前まで、今も残しているんですね",
+              "text": "植えた人の名前まで 今も残しているんですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3128,16 +3128,16 @@
           "speaker": "kuraudo",
           "role": "家令ギルバート／物語",
           "face": "normal",
-          "text": "ノクターンの最初の演奏は、庭の月光花の前でございました"
+          "text": "ノクターンの最初の演奏は 庭の月光花の前でございました"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "intense",
-          "text": "庭に初めての客が集まったのか。今はもう使っていないのかな",
+          "text": "庭に初めての客が集まったのか 今はもう使っていないのかな",
           "variants": {
             "regularb": {
-              "text": "今の舞台は大広間ですよね。庭のほうも見てみたいです",
+              "text": "今の舞台は大広間ですよね 庭のほうも見てみたいです",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3155,13 +3155,13 @@
           "speaker": "kuraudo",
           "role": "家令ギルバート／物語",
           "face": "normal",
-          "text": "伯爵は曲の合間に、何度も窓の外を気にしておられます"
+          "text": "伯爵は曲の合間に 何度も窓の外を気にしておられます"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "伯爵が見てるのは、時計じゃなくて庭なのか"
+          "text": "伯爵が見てるのは 時計じゃなくて庭なのか"
         }
       ]
     },
@@ -3175,7 +3175,7 @@
           "speaker": "kuraudo",
           "role": "家令ギルバート／物語",
           "face": "normal",
-          "text": "皆さまも、アンコールの合間に窓の外ばかりご覧になります"
+          "text": "皆さまも アンコールの合間に窓の外ばかりご覧になります"
         },
         {
           "speaker": "ageha",
@@ -3184,7 +3184,7 @@
           "text": "推しより窓見てるの？ よっぽど何か気になるんじゃん",
           "variants": {
             "regulara": {
-              "text": "伯爵だけじゃなくて、客席も同じ窓を見てるんですね",
+              "text": "伯爵だけじゃなくて 客席も同じ窓を見てるんですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3202,16 +3202,16 @@
           "speaker": "kuraudo",
           "role": "家令ギルバート／物語",
           "face": "serious",
-          "text": "月光花は年に一度、夜明けの直前に咲きます。それが、今宵なのです"
+          "text": "月光花は年に一度 夜明けの直前に咲きます それが 今宵なのです"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "今夜がその日か。まだつぼみなら、庭で待ってみるか",
+          "text": "今夜がその日か まだつぼみなら 庭で待ってみるか",
           "variants": {
             "regularb": {
-              "text": "夜明け前なら、演奏が終わるかどうかという頃ですね",
+              "text": "夜明け前なら 演奏が終わるかどうかという頃ですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3229,10 +3229,10 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "約束の曲があるなら、別の曲じゃ帰れないよ。うちでも待つもん",
+          "text": "約束の曲があるなら 別の曲じゃ帰れないよ うちでも待つもん",
           "variants": {
             "regulara": {
-              "text": "もし約束の曲があるなら、それを聞くまで帰りたくないですよね",
+              "text": "もし約束の曲があるなら それを聞くまで帰りたくないですよね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3242,10 +3242,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "頼むなら伯爵に直接だな。演目を決めているのは彼だ",
+          "text": "頼むなら伯爵に直接だな 演目を決めているのは彼だ",
           "variants": {
             "regularb": {
-              "text": "もしそうなら、次の曲を決める前に伯爵に話したいです",
+              "text": "もしそうなら 次の曲を決める前に伯爵に話したいです",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3255,7 +3255,7 @@
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……伯爵に頼むなら、曲が始まる前だな"
+          "text": "……伯爵に頼むなら 曲が始まる前だな"
         }
       ]
     },
@@ -3269,10 +3269,10 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "うちなら、曲のあとで名前呼んでもらえたら、それだけで帰れる",
+          "text": "うちなら 曲のあとで名前呼んでもらえたら それだけで帰れる",
           "variants": {
             "regulara": {
-              "text": "名前を覚えてくれていたと分かれば、納得して席を立てるかもしれません",
+              "text": "名前を覚えてくれていたと分かれば 納得して席を立てるかもしれません",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3282,10 +3282,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "呼ぶなら、客席をまとめてじゃなく、一人ずつ顔を見てだな",
+          "text": "呼ぶなら 客席をまとめてじゃなく 一人ずつ顔を見てだな",
           "variants": {
             "regularb": {
-              "text": "一人ずつ、返事まで待ってもらえれば喜びそうですね",
+              "text": "一人ずつ 返事まで待ってもらえれば喜びそうですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3295,7 +3295,7 @@
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……一人ずつ呼んでくれと、伯爵に頼むんだな"
+          "text": "……一人ずつ呼んでくれと 伯爵に頼むんだな"
         }
       ]
     },
@@ -3309,10 +3309,10 @@
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "咲くとこ待ってるなら、窓越しより外で見せてあげよ",
+          "text": "咲くとこ待ってるなら 窓越しより外で見せてあげよ",
           "variants": {
             "regulara": {
-              "text": "花を待っているなら、客席から見える場所まで出てもらいたいです",
+              "text": "花を待っているなら 客席から見える場所まで出てもらいたいです",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3322,10 +3322,10 @@
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "intense",
-          "text": "演奏は庭でもできる。ギター一本なら、そのまま持っていける",
+          "text": "演奏は庭でもできる ギター一本なら そのまま持っていける",
           "variants": {
             "regularb": {
-              "text": "庭で見るなら、伯爵にも楽器を持ってきてもらえますね",
+              "text": "庭で見るなら 伯爵にも楽器を持ってきてもらえますね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3335,7 +3335,7 @@
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……庭へ出るなら、今のうちに家令を呼ぶか"
+          "text": "……庭へ出るなら 今のうちに家令を呼ぶか"
         }
       ]
     },
@@ -3349,31 +3349,31 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "serious",
-          "text": "大広間の天井から、コウモリの群れが舞い降りた"
+          "text": "大広間の天井から コウモリの群れが舞い降りた"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "羽ばたきが燭台のそばを通るたび、火が消えていく"
+          "text": "羽ばたきが燭台のそばを通るたび 火が消えていく"
         },
         {
           "speaker": "kuraudo",
           "role": "幽霊の客席／物語",
           "face": "surprise",
-          "text": "『暗いー！ でも、アンコールー！』"
+          "text": "『暗いー！ でも アンコールー！』"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "真っ暗でもアンコールはするんだな。立ち上がる前に何とかしないと"
+          "text": "真っ暗でもアンコールはするんだな 立ち上がる前に何とかしないと"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……客席も、飛び回るコウモリもいる。どこから手をつける？"
+          "text": "……客席も 飛び回るコウモリもいる どこから手をつける？"
         }
       ]
     },
@@ -3387,16 +3387,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "三人は暗がりで手を叩き、客席に同じ拍子を送る"
+          "text": "三人は暗がりで手を叩き 客席に同じ拍子を送る"
         },
         {
           "speaker": "ageha",
           "role": "{pc:ageha}／物語",
           "face": "smile",
-          "text": "はい、せーの！ みんな、この拍子で！",
+          "text": "はい せーの！ みんな この拍子で！",
           "variants": {
             "regulara": {
-              "text": "こっちに合わせて、手を叩いてもらえますか？",
+              "text": "こっちに合わせて 手を叩いてもらえますか？",
               "face": "normal",
               "role": "{pc:ageha}／物語"
             }
@@ -3414,13 +3414,13 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "消え残った火を、近くの燭台に移していく"
+          "text": "消え残った火を 近くの燭台に移していく"
         },
         {
           "speaker": "hajime",
           "role": "{pc}／物語",
           "face": "normal",
-          "text": "大丈夫です、すぐ明るくなります！"
+          "text": "大丈夫です すぐ明るくなります！"
         }
       ]
     },
@@ -3434,16 +3434,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "コウモリの羽音に混じって、低い子守唄が聞こえ始める"
+          "text": "コウモリの羽音に混じって 低い子守唄が聞こえ始める"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "眠れ、眠れ。寝付くまで、もう一節といこうか",
+          "text": "眠れ 眠れ 寝付くまで もう一節といこうか",
           "variants": {
             "regularb": {
-              "text": "少し声を落として歌います。コウモリたちに聞こえるでしょうか",
+              "text": "少し声を落として歌います コウモリたちに聞こえるでしょうか",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3461,16 +3461,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "smile",
-          "text": "燭台に灯が戻り、客席から温かい拍手が起きた"
+          "text": "燭台に灯が戻り 客席から温かい拍手が起きた"
         },
         {
           "speaker": "adam",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "前の列から拍手が戻った。もう客席の顔も見えるぞ",
+          "text": "前の列から拍手が戻った もう客席の顔も見えるぞ",
           "variants": {
             "regularb": {
-              "text": "あ、拍手に変わりました。ここからなら向こうの列も見えますね",
+              "text": "あ 拍手に変わりました ここからなら向こうの列も見えますね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3488,16 +3488,16 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "normal",
-          "text": "灯は戻ったが、客席は興奮したまま。アンコールが一つ高まる"
+          "text": "灯は戻ったが 客席は興奮したまま アンコールが一つ高まる"
         },
         {
           "speaker": "ageha",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "灯りは戻ったのに、さっきより声大きくなってない？",
+          "text": "灯りは戻ったのに さっきより声大きくなってない？",
           "variants": {
             "regulara": {
-              "text": "明るくなりましたけど、客席の声はさっきより大きいですね",
+              "text": "明るくなりましたけど 客席の声はさっきより大きいですね",
               "face": "normal",
               "role": "PL／卓の会話"
             }
@@ -3515,19 +3515,19 @@
           "speaker": "kuraudo",
           "role": "GM／場面",
           "face": "surprise",
-          "text": "一匹だけ伯爵のマントに潜りこむ。伯爵が慌てて振ると、裏口へ飛んでいった"
+          "text": "一匹だけ伯爵のマントに潜りこむ 伯爵が慌てて振ると 裏口へ飛んでいった"
         },
         {
           "speaker": "hajime",
           "role": "{pc}／物語",
           "face": "surprise",
-          "text": "伯爵、もう飛んでいきました。マント、大丈夫です！"
+          "text": "伯爵 もう飛んでいきました マント 大丈夫です！"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "smile",
-          "text": "……残りの火は家令が灯した。客席はざわついたまま、アンコールは＋2"
+          "text": "……残りの火は家令が灯した 客席はざわついたまま アンコールは＋2"
         }
       ]
     },
@@ -3541,13 +3541,13 @@
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "キララにします。最前列で、うちわを振ってるファンです"
+          "text": "キララにします 最前列で うちわを振ってるファンです"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……いい。前の列なら、楽団もよく見える"
+          "text": "……いい 前の列なら 楽団もよく見える"
         }
       ]
     },
@@ -3561,13 +3561,13 @@
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "モカにします。開演前まで、売店に立っていたコウモリ娘です"
+          "text": "モカにします 開演前まで 売店に立っていたコウモリ娘です"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……売店のコウモリか。古城ならいそうだな"
+          "text": "……売店のコウモリか 古城ならいそうだな"
         }
       ]
     },
@@ -3581,13 +3581,13 @@
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "レオンで行きます。吸血鬼ハンターですが、今日は客です"
+          "text": "レオンで行きます 吸血鬼ハンターですが 今日は客です"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……帰るまで、ハンターだってことは内緒だな"
+          "text": "……帰るまで ハンターだってことは内緒だな"
         }
       ]
     },
@@ -3601,13 +3601,13 @@
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "ジークにします。楽団の楽器を任されていて、いつも舞台袖にいます"
+          "text": "ジークにします 楽団の楽器を任されていて いつも舞台袖にいます"
         },
         {
           "speaker": "kuraudo",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "……頼もしいな。伯爵のギターも頼んだ"
+          "text": "……頼もしいな 伯爵のギターも頼んだ"
         }
       ]
     }
@@ -3617,7 +3617,7 @@
     "theme": "castle",
     "number": "11",
     "genre": "ゴシック幻想 / 音楽",
-    "tagline": "アンコールは鳴りやまない。夜明けまでに、最後の一曲を。",
+    "tagline": "アンコールは鳴りやまない 夜明けまでに 最後の一曲を",
     "image": "../../img/backgrounds/trpg_moonflower-encore_room.webp",
     "choiceArt": {
       "src": "../../img/ui/trpg/choices-moonflower-encore.webp",
@@ -3632,11 +3632,11 @@
     },
     "sceneAlt": "月夜の古城の大広間。大広間の舞台、客席の名札、楽屋の譜面台、庭の月光花、回廊の肖像画、家令の鍵束。",
     "location": "月の丘 / 月光花城",
-    "atmosphere": "燭台の火と青白い鬼火に照らされた客席から、拍手が響く。",
+    "atmosphere": "燭台の火と青白い鬼火に照らされた客席から 拍手が響く",
     "coverHeading": "九度目のアンコール",
-    "coverRule": "家令に話を聞き、城を調べて、夜明け前にライブを終わらせよう。",
+    "coverRule": "家令に話を聞き 城を調べて 夜明け前にライブを終わらせよう",
     "titleLines": [
-      "月光花の古城と、",
+      "月光花の古城と",
       "終わらないアンコール"
     ],
     "fields": {
@@ -3645,63 +3645,63 @@
       "finale": "最後の一曲の届け方",
       "tactic": "コウモリ騒ぎへの手"
     },
-    "prepareTitle": "どんな演出に、どの香り？",
-    "prepareDescription": "演出と香りを一つずつ選ぶ。客席を調べて分かったことも思い出そう。",
-    "serveTitle": "夜明け前、最後の一曲。",
-    "serveDescription": "伯爵の最後の一曲を、どう届ける？",
-    "hypothesisTitle": "最後の一曲に、何が足りない？",
+    "prepareTitle": "どんな演出に どの香り？",
+    "prepareDescription": "演出と香りを一つずつ選ぶ 客席を調べて分かったことも思い出そう",
+    "serveTitle": "夜明け前 最後の一曲",
+    "serveDescription": "伯爵の最後の一曲を どう届ける？",
+    "hypothesisTitle": "最後の一曲に 何が足りない？",
     "arrivalRole": "家令ギルバート／物語",
     "riskLabel": "アンコール",
-    "exploreIdle": "……調べられるのは三箇所まで。メモと相談は、何度でもいい",
-    "listenIdle": "……アンコールが止まらない。まずは、状況をつかもう",
-    "prepareIdle": "準備を選ぼう。仲間がいれば、スキルも頼める",
-    "serveIdle": "……ここが見せ場だ。最後の一曲を、届けてくれ",
-    "endingIdle": "この晩の話は、ここまで。次は、また別の本で会おう",
+    "exploreIdle": "……調べられるのは三箇所まで メモと相談は 何度でもいい",
+    "listenIdle": "……アンコールが止まらない まずは 状況をつかもう",
+    "prepareIdle": "準備を選ぼう 仲間がいれば スキルも頼める",
+    "serveIdle": "……ここが見せ場だ 最後の一曲を 届けてくれ",
+    "endingIdle": "この晩の話は ここまで 次は また別の本で会おう",
     "phases": {
       "listen": {
         "kicker": "01 / 鳴りやまない拍手",
         "title": "九度目のアンコール",
-        "description": "曲が終わるたびに、客席からまたアンコールの声が上がる。",
+        "description": "曲が終わるたびに 客席からまたアンコールの声が上がる",
         "button": "状況をつかむ"
       },
       "interview": {
         "kicker": "02 / 家令に聞く",
-        "title": "家令ギルバートに、何を聞く？",
-        "description": "家令は次の曲が始まる前に燭台を直さなくてはならない。今のうちに聞きたいことを選ぼう。",
-        "button": "話を切り上げて、城を調べる"
+        "title": "家令ギルバートに 何を聞く？",
+        "description": "家令は次の曲が始まる前に燭台を直さなくてはならない 今のうちに聞きたいことを選ぼう",
+        "button": "話を切り上げて 城を調べる"
       },
       "explore": {
         "kicker": "03 / 城を調べる",
         "title": "最後の一曲の手がかり",
-        "description": "三箇所を調べて、最後の一曲に要るものを考えよう。",
+        "description": "三箇所を調べて 最後の一曲に要るものを考えよう",
         "button": "見立てを話す"
       },
       "twist": {
         "kicker": "04 / コウモリの群れ",
         "title": "燭台の火が消えた",
-        "description": "コウモリの群れが燭台を消し、客席は大騒ぎ。どう切り抜ける？",
+        "description": "コウモリの群れが燭台を消し 客席は大騒ぎ どう切り抜ける？",
         "button": "この手で切り抜ける"
       },
       "prepare": {
         "kicker": "05 / 最後の舞台",
-        "title": "演出と、香り",
-        "description": "夜明けまでに、最後の一曲の舞台を整えよう。",
+        "title": "演出と 香り",
+        "description": "夜明けまでに 最後の一曲の舞台を整えよう",
         "button": "舞台を整える"
       },
       "serve": {
         "kicker": "06 / 最後の一曲",
         "title": "夜明け前のステージ",
-        "description": "伯爵の最後の一曲を、どう届ける？ ここがクライマックス。",
+        "description": "伯爵の最後の一曲を どう届ける？ ここがクライマックス",
         "button": "最後の一曲を届ける"
       },
       "ending": {
         "kicker": "終演のあと",
         "title": "幕が下りる",
-        "description": "古城の夜が明けた。さて、今夜のライブの感想は？"
+        "description": "古城の夜が明けた さて 今夜のライブの感想は？"
       }
     },
-    "help": "家令に二つ質問します。最初の判定に成功すると、もう一つ聞けます。城は最大三箇所まで。初めて調べる場所ごとにアンコールが一つ高まります。手がかりが三つ集まったら見立てを話し、コウモリ騒ぎを切り抜けて、最後の一曲を準備しましょう。相談とメモは何度でも見られます。見立てが合うと準備の判定に＋5。",
-    "exitText": "ライブをここで中断して、本棚へ戻ります。次に遊ぶと、最後の一曲に要るものが変わっているかもしれません。",
+    "help": "家令に二つ質問します 最初の判定に成功すると もう一つ聞けます 城は最大三箇所まで 初めて調べる場所ごとにアンコールが一つ高まります 手がかりが三つ集まったら見立てを話し コウモリ騒ぎを切り抜けて 最後の一曲を準備しましょう 相談とメモは何度でも見られます 見立てが合うと準備の判定に＋5",
+    "exitText": "ライブをここで中断して 本棚へ戻ります 次に遊ぶと 最後の一曲に要るものが変わっているかもしれません",
     "endingKicker": "AFTER THE ENCORE / 今夜の終演",
     "stats": {
       "eye": "観察",
@@ -3710,12 +3710,12 @@
       "nerve": "度胸"
     },
     "declareTitle": "どうする？ 行動を宣言せよ",
-    "declareHint": "誰が、どの能力で動くかを決める。宣言すると、GMが目標値を告げる",
+    "declareHint": "誰が どの能力で動くかを決める 宣言すると GMが目標値を告げる",
     "sheetTitle": "キャラクターシート",
     "target": "GMの裁定 · 目標値30（19以上でひと手間）",
-    "twistTitle": "コウモリの群れ。どうする？",
-    "interviewIdle": "……家令に聞けるのは、二つまで。何を聞く",
-    "twistIdle": "……燭台の火が消えた。どうやって切り抜ける？",
+    "twistTitle": "コウモリの群れ どうする？",
+    "interviewIdle": "……家令に聞けるのは 二つまで 何を聞く",
+    "twistIdle": "……燭台の火が消えた どうやって切り抜ける？",
     "planTitle": "最後の一曲のセットリスト"
   },
   "pictureBook": {
@@ -3724,25 +3724,25 @@
         "image": "../../img/ui/trpg/picturebook/moonflower-encore/01.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/moonflower-encore/01-portrait.webp",
         "alt": "月の下、丘の上に建つ月光花城の窓に灯りがともる",
-        "text": "月の丘を登りきると、月光花城の窓からギターと拍手が聞こえてくる。"
+        "text": "月の丘を登りきると 月光花城の窓からギターと拍手が聞こえてくる"
       },
       {
         "image": "../../img/ui/trpg/picturebook/moonflower-encore/02.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/moonflower-encore/02-portrait.webp",
         "alt": "燭台のそばで、マント姿の伯爵がギターを弾き、隣で楽団員がドラムを叩く",
-        "text": "大広間の舞台では、吸血鬼のバンド「ノクターン」が演奏している。"
+        "text": "大広間の舞台では 吸血鬼のバンド「ノクターン」が演奏している"
       },
       {
         "image": "../../img/ui/trpg/picturebook/moonflower-encore/03.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/moonflower-encore/03-portrait.webp",
         "alt": "青白い鬼火の向こうで、客席の幽霊たちが拍手をしている",
-        "text": "曲が終わるたび、青白い鬼火の向こうの客席からアンコールが上がる。"
+        "text": "曲が終わるたび 青白い鬼火の向こうの客席からアンコールが上がる"
       },
       {
         "image": "../../img/ui/trpg/picturebook/moonflower-encore/04.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/moonflower-encore/04-portrait.webp",
         "alt": "家令が片手を上げ、振り向いた三人に声をかける",
-        "text": "九度目の拍手が響くなか、家令が三人を呼び止めた。"
+        "text": "九度目の拍手が響くなか 家令が三人を呼び止めた"
       }
     ]
   },
@@ -3750,8 +3750,8 @@
   "listen": "trpg_moonflower_encore_listen",
   "checks": {
     "listen": {
-      "title": "アンコールの嵐の中で、状況をつかむ",
-      "hint": "宣言した仲間の能力で判定。どの出目でも調査へ進みます。",
+      "title": "アンコールの嵐の中で 状況をつかむ",
+      "hint": "宣言した仲間の能力で判定 どの出目でも調査へ進みます",
       "success": "trpg_moonflower_encore_listen_success",
       "mixed": "trpg_moonflower_encore_listen_mixed",
       "trouble": "trpg_moonflower_encore_listen_trouble",
@@ -3761,8 +3761,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "nerve",
-          "label": "舞台袖へ、伯爵の様子を見に行く",
-          "detail": "{pc}が舞台袖を抜けて、伯爵がどこにいるか確かめる",
+          "label": "舞台袖へ 伯爵の様子を見に行く",
+          "detail": "{pc}が舞台袖を抜けて 伯爵がどこにいるか確かめる",
           "declare": "trpg_moonflower_encore_declare_listen_wings"
         },
         {
@@ -3770,8 +3770,8 @@
           "actor": "ageha",
           "sheet": "ageha",
           "stat": "talk",
-          "label": "最前列で、隣の客に聞く",
-          "detail": "{pc:ageha}が最前列の客に、何を待っているのか聞く",
+          "label": "最前列で 隣の客に聞く",
+          "detail": "{pc:ageha}が最前列の客に 何を待っているのか聞く",
           "declare": "trpg_moonflower_encore_declare_listen_fans"
         },
         {
@@ -3779,15 +3779,15 @@
           "actor": "adam",
           "sheet": "adam",
           "stat": "eye",
-          "label": "客席を見渡して、声の出どころを探る",
-          "detail": "{pc:adam}が柱の陰から、アンコールが始まる場所を見極める",
+          "label": "客席を見渡して 声の出どころを探る",
+          "detail": "{pc:adam}が柱の陰から アンコールが始まる場所を見極める",
           "declare": "trpg_moonflower_encore_declare_listen_watch"
         }
       ]
     },
     "prepare": {
       "title": "最後の舞台の演出を整える",
-      "hint": "宣言した仲間の能力で判定。見立てが合えば、さらに＋5。",
+      "hint": "宣言した仲間の能力で判定 見立てが合えば さらに＋5",
       "success": "trpg_moonflower_encore_prepare_success",
       "mixed": "trpg_moonflower_encore_prepare_mixed",
       "trouble": "trpg_moonflower_encore_prepare_trouble",
@@ -3798,8 +3798,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "hand",
-          "label": "城じゅうを走って、手早く組む",
-          "detail": "{pc}が必要なものを集めて回り、その場で組み上げる",
+          "label": "城じゅうを走って 手早く組む",
+          "detail": "{pc}が必要なものを集めて回り その場で組み上げる",
           "declare": "trpg_moonflower_encore_declare_prepare_run"
         },
         {
@@ -3807,8 +3807,8 @@
           "actor": "ageha",
           "sheet": "ageha",
           "stat": "hand",
-          "label": "飾り付けの腕で、舞台を整える",
-          "detail": "{pc:ageha}が手近な道具を使い、手早く飾り付けを仕上げる",
+          "label": "飾り付けの腕で 舞台を整える",
+          "detail": "{pc:ageha}が手近な道具を使い 手早く飾り付けを仕上げる",
           "declare": "trpg_moonflower_encore_declare_prepare_deco"
         },
         {
@@ -3816,15 +3816,15 @@
           "actor": "adam",
           "sheet": "adam",
           "stat": "eye",
-          "label": "図面で、仕掛けの段取りを決める",
-          "detail": "{pc:adam}が舞台装置の図を描き、置く場所と順番を割り出す",
+          "label": "図面で 仕掛けの段取りを決める",
+          "detail": "{pc:adam}が舞台装置の図を描き 置く場所と順番を割り出す",
           "declare": "trpg_moonflower_encore_declare_prepare_plan"
         }
       ]
     },
     "serve": {
       "title": "伯爵の最後の一曲を届ける",
-      "hint": "宣言した仲間の能力で判定。どの出目でも結末へ進みます。",
+      "hint": "宣言した仲間の能力で判定 どの出目でも結末へ進みます",
       "success": "trpg_moonflower_encore_serve_success",
       "mixed": "trpg_moonflower_encore_serve_mixed",
       "trouble": "trpg_moonflower_encore_serve_trouble",
@@ -3835,8 +3835,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "nerve",
-          "label": "伯爵の隣で、最後の一曲を支える",
-          "detail": "{pc}が舞台に上がり、伯爵の背中をそっと押す",
+          "label": "伯爵の隣で 最後の一曲を支える",
+          "detail": "{pc}が舞台に上がり 伯爵の背中をそっと押す",
           "declare": "trpg_moonflower_encore_declare_serve_front"
         },
         {
@@ -3844,8 +3844,8 @@
           "actor": "adam",
           "sheet": "adam",
           "stat": "talk",
-          "label": "客席に声をかけ、次の一曲を待ってもらう",
-          "detail": "{pc:adam}が客席に、次の一曲まで待ってほしいと頼む",
+          "label": "客席に声をかけ 次の一曲を待ってもらう",
+          "detail": "{pc:adam}が客席に 次の一曲まで待ってほしいと頼む",
           "declare": "trpg_moonflower_encore_declare_serve_words"
         },
         {
@@ -3853,15 +3853,15 @@
           "actor": "ageha",
           "sheet": "ageha",
           "stat": "talk",
-          "label": "客席から、伯爵に声援を送る",
-          "detail": "{pc:ageha}が誰よりも大きな声で、伯爵の背中を押す",
+          "label": "客席から 伯爵に声援を送る",
+          "detail": "{pc:ageha}が誰よりも大きな声で 伯爵の背中を押す",
           "declare": "trpg_moonflower_encore_declare_serve_cheer"
         }
       ]
     },
     "twist": {
       "title": "コウモリ騒ぎを鎮める",
-      "hint": "宣言した仲間の能力で判定。どの出目でも物語は続きます。",
+      "hint": "宣言した仲間の能力で判定 どの出目でも物語は続きます",
       "success": "trpg_moonflower_encore_twist_success",
       "mixed": "trpg_moonflower_encore_twist_mixed",
       "trouble": "trpg_moonflower_encore_twist_trouble",
@@ -3871,8 +3871,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "talk",
-          "label": "舞台の前で、落ち着いてと呼びかける",
-          "detail": "{pc}が舞台の真ん中に立ち、客席に声を届ける",
+          "label": "舞台の前で 落ち着いてと呼びかける",
+          "detail": "{pc}が舞台の真ん中に立ち 客席に声を届ける",
           "declare": "trpg_moonflower_encore_declare_twist_voice"
         },
         {
@@ -3880,8 +3880,8 @@
           "actor": "ageha",
           "sheet": "ageha",
           "stat": "hand",
-          "label": "手持ちの灯りで、客席を照らす",
-          "detail": "{pc:ageha}が灯りを掲げ、暗い客席に配って回る",
+          "label": "手持ちの灯りで 客席を照らす",
+          "detail": "{pc:ageha}が灯りを掲げ 暗い客席に配って回る",
           "declare": "trpg_moonflower_encore_declare_twist_light"
         },
         {
@@ -3890,7 +3890,7 @@
           "sheet": "adam",
           "stat": "nerve",
           "label": "コウモリの群れの前に立つ",
-          "detail": "{pc:adam}が両手を広げ、群れの真ん中で動じずに立つ",
+          "detail": "{pc:adam}が両手を広げ 群れの真ん中で動じずに立つ",
           "declare": "trpg_moonflower_encore_declare_twist_stand"
         }
       ]
@@ -3900,7 +3900,7 @@
     {
       "id": "highfive",
       "title": "すり抜ける手",
-      "teaser": "幽霊とハイタッチ。さて、どうやって？",
+      "teaser": "幽霊とハイタッチ さて どうやって？",
       "intro": "trpg_moonflower_encore_highfive_intro",
       "options": [
         {
@@ -3918,7 +3918,7 @@
     {
       "id": "fan",
       "title": "うちわの裏",
-      "teaser": "「こっち向いて」の裏に、もう一つのお願い。",
+      "teaser": "「こっち向いて」の裏に もう一つのお願い",
       "intro": "trpg_moonflower_encore_fan_intro",
       "options": [
         {
@@ -3947,8 +3947,8 @@
   },
   "campaign": {
     "aftermath": {
-      "true": "翌年の演奏会の招待状には、伯爵の手で開演と終演の時刻が書いてあった。",
-      "bad": "次の公演でも拍手は九度目まで続いた。伯爵は夜明けの鐘を聞いて、ようやくギターを下ろした。"
+      "true": "翌年の演奏会の招待状には 伯爵の手で開演と終演の時刻が書いてあった",
+      "bad": "次の公演でも拍手は九度目まで続いた 伯爵は夜明けの鐘を聞いて ようやくギターを下ろした"
     },
     "seats": [
       {
@@ -3990,13 +3990,13 @@
     "max": 5,
     "nameMax": 6,
     "title": "あなたのキャラクターを作る",
-    "intro": "今夜の古城ライブで働く裏方を決めよう。出自・能力値は、卓のあいだずっと使う",
+    "intro": "今夜の古城ライブで働く裏方を決めよう 出自・能力値は 卓のあいだずっと使う",
     "archetypes": [
       {
         "id": "stagehand",
         "name": "ノエル",
         "title": "新人の裏方",
-        "trait": "荷運びと段取りは得意。吸血鬼の流儀は、まだ勉強中",
+        "trait": "荷運びと段取りは得意 吸血鬼の流儀は まだ勉強中",
         "stats": {
           "eye": 2,
           "hand": 3,
@@ -4009,7 +4009,7 @@
         "id": "usher",
         "name": "ジル",
         "title": "客席の案内係",
-        "trait": "声の大きさなら城で一番。細かい作業は人任せ",
+        "trait": "声の大きさなら城で一番 細かい作業は人任せ",
         "stats": {
           "eye": 3,
           "hand": 1,
@@ -4021,7 +4021,7 @@
         "id": "pageturner",
         "name": "シモン",
         "title": "譜めくりの見習い",
-        "trait": "楽譜と楽器に詳しい。人前に出ると、少し固まる",
+        "trait": "楽譜と楽器に詳しい 人前に出ると 少し固まる",
         "stats": {
           "eye": 4,
           "hand": 3,
@@ -4031,10 +4031,10 @@
       }
     ],
     "statHelp": {
-      "eye": "よく見て、気づく力\n調べる・様子を見るときに使う",
+      "eye": "よく見て 気づく力\n調べる・様子を見るときに使う",
       "hand": "手先の器用さ\n道具を使う・準備するときに使う",
       "talk": "話す・聞く力\n人と向き合うときに使う",
-      "nerve": "怖がらない力\n危ない場面や、勇気が要るときに使う"
+      "nerve": "怖がらない力\n危ない場面や 勇気が要るときに使う"
     }
   },
   "companionBuilds": {
@@ -4044,8 +4044,8 @@
           "id": "kirara",
           "name": "キララ",
           "title": "追っかけのファン",
-          "trait": "ノクターンを追って、城まで来たファン。うちわもペンライトも自作",
-          "likes": "プリクラと、白と赤のくまグミ",
+          "trait": "ノクターンを追って 城まで来たファン うちわもペンライトも自作",
+          "likes": "プリクラと 白と赤のくまグミ",
           "stats": {
             "eye": 2,
             "hand": 4,
@@ -4058,8 +4058,8 @@
           "id": "moka",
           "name": "モカ",
           "title": "物販担当のコウモリ娘",
-          "trait": "城の物販を仕切るコウモリ娘。グッズの並べ方は、とにかく盛る",
-          "likes": "トロピカルな香りと、プリ帳",
+          "trait": "城の物販を仕切るコウモリ娘 グッズの並べ方は とにかく盛る",
+          "likes": "トロピカルな香りと プリ帳",
           "stats": {
             "eye": 3,
             "hand": 4,
@@ -4074,8 +4074,8 @@
           "id": "kirara",
           "name": "キララ",
           "title": "追っかけのファン",
-          "trait": "ノクターンを追って、城まで来たファン。うちわもペンライトも自作",
-          "likes": "プリクラと、白と赤のくまグミ",
+          "trait": "ノクターンを追って 城まで来たファン うちわもペンライトも自作",
+          "likes": "プリクラと 白と赤のくまグミ",
           "stats": {
             "eye": 2,
             "hand": 4,
@@ -4088,8 +4088,8 @@
           "id": "moka",
           "name": "モカ",
           "title": "物販担当のコウモリ娘",
-          "trait": "城の物販を仕切るコウモリ娘。グッズの並べ方は、とにかく盛る",
-          "likes": "トロピカルな香りと、プリ帳",
+          "trait": "城の物販を仕切るコウモリ娘 グッズの並べ方は とにかく盛る",
+          "likes": "トロピカルな香りと プリ帳",
           "stats": {
             "eye": 3,
             "hand": 4,
@@ -4106,8 +4106,8 @@
           "id": "leon",
           "name": "レオン",
           "title": "林檎の紋章のハンター",
-          "trait": "吸血鬼を狩りに来た……が、実は平和主義。武器は林檎と名言",
-          "likes": "ダブルアップルと、舞台の仕掛け",
+          "trait": "吸血鬼を狩りに来た……が 実は平和主義 武器は林檎と名言",
+          "likes": "ダブルアップルと 舞台の仕掛け",
           "stats": {
             "eye": 3,
             "hand": 2,
@@ -4120,8 +4120,8 @@
           "id": "ziek",
           "name": "ジーク",
           "title": "舞台袖のギター係",
-          "trait": "人前では弾かない。他人の弦を張り替えるのは、誰より速い",
-          "likes": "開演前の舞台袖。チューニングの音",
+          "trait": "人前では弾かない 他人の弦を張り替えるのは 誰より速い",
+          "likes": "開演前の舞台袖 チューニングの音",
           "stats": {
             "eye": 2,
             "hand": 3,
@@ -4138,8 +4138,8 @@
           "id": "leon",
           "name": "レオン",
           "title": "林檎の紋章のハンター",
-          "trait": "吸血鬼を狩りに来た……が、実は平和主義。武器は林檎と名言",
-          "likes": "ダブルアップルと、舞台の仕掛け",
+          "trait": "吸血鬼を狩りに来た……が 実は平和主義 武器は林檎と名言",
+          "likes": "ダブルアップルと 舞台の仕掛け",
           "stats": {
             "eye": 3,
             "hand": 2,
@@ -4152,8 +4152,8 @@
           "id": "ziek",
           "name": "ジーク",
           "title": "舞台袖のギター係",
-          "trait": "人前では弾かない。他人の弦を張り替えるのは、誰より速い",
-          "likes": "開演前の舞台袖。チューニングの音",
+          "trait": "人前では弾かない 他人の弦を張り替えるのは 誰より速い",
+          "likes": "開演前の舞台袖 チューニングの音",
           "stats": {
             "eye": 2,
             "hand": 3,
@@ -4170,8 +4170,8 @@
     "close": "trpg_moonflower_encore_session_zero_close"
   },
   "interview": {
-    "title": "家令ギルバートに、何を聞く？",
-    "prompt": "家令は燭台の手入れで忙しい。最後の一曲に近づけそうなことを、二つだけ聞こう",
+    "title": "家令ギルバートに 何を聞く？",
+    "prompt": "家令は燭台の手入れで忙しい 最後の一曲に近づけそうなことを 二つだけ聞こう",
     "picks": 2,
     "topics": [
       {

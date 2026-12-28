@@ -2,11 +2,11 @@
   "id": "regular-harbor",
   "version": 2,
   "title": "閉店後の港町",
-  "subtitle": "サイと常連が囲む、港町の小さな卓",
+  "subtitle": "サイと常連が囲む 港町の小さな卓",
   "author": "汐見しお",
   "collection": "常連卓 01",
   "duration": "約10分",
-  "premise": "港町の閉店まぎわ、旅人がシーシャを頼んだ。「世界一普通の一台を」。メニューにない注文を、あなたならどう受ける？",
+  "premise": "港町の閉店まぎわ 旅人がシーシャを頼んだ 「世界一普通の一台を」 メニューにない注文を あなたならどう受ける？",
   "fiction": {
     "town": "港町ノーラ",
     "shop": "波止場の灯",
@@ -16,7 +16,7 @@
     {
       "id": "sai",
       "part": "GM",
-      "role": "旅人オル、漁師の親方など",
+      "role": "旅人オル 漁師の親方など",
       "color": "#dab978",
       "costumeRole": "oru",
       "costumeSpeaker": "旅人オル",
@@ -30,7 +30,7 @@
       "role": "{pc}／茶房の店番",
       "color": "#89bbc4",
       "ability": "ひらめき",
-      "abilityText": "成功しなかったら、小さい目を一度だけ振り直す",
+      "abilityText": "成功しなかったら 小さい目を一度だけ振り直す",
       "abilityType": "reroll",
       "sheet": {
         "name": "フィン",
@@ -41,7 +41,7 @@
           "talk": 4,
           "nerve": 2
         },
-        "trait": "人の話を聞くのが上手い。手は、まだ少し慌てる"
+        "trait": "人の話を聞くのが上手い 手は まだ少し慌てる"
       }
     },
     {
@@ -50,7 +50,7 @@
       "role": "{pc:regulara}／香りの案内役",
       "color": "#c8a375",
       "ability": "香りの仕込み",
-      "abilityText": "一台を準備するとき、判定に一度だけ＋7",
+      "abilityText": "一台を準備するとき 判定に一度だけ＋7",
       "abilityType": "prepare",
       "sheet": {
         "name": "ニコ",
@@ -61,7 +61,7 @@
           "talk": 3,
           "nerve": 1
         },
-        "trait": "香りと炭の支度なら店一番。怖い話は苦手",
+        "trait": "香りと炭の支度なら店一番 怖い話は苦手",
         "likes": "新しい香りを確かめること"
       }
     },
@@ -71,7 +71,7 @@
       "role": "{pc:regularb}／窓辺の絵描き",
       "color": "#b8a3cc",
       "ability": "席の気配",
-      "abilityText": "提供するとき、判定に一度だけ＋7",
+      "abilityText": "提供するとき 判定に一度だけ＋7",
       "abilityType": "serve",
       "sheet": {
         "name": "ルカ",
@@ -82,7 +82,7 @@
           "talk": 1,
           "nerve": 3
         },
-        "trait": "よく見て、よく描く。口数は少ない",
+        "trait": "よく見て よく描く 口数は少ない",
         "likes": "雨の日の窓"
       }
     }
@@ -92,7 +92,7 @@
   "checks": {
     "listen": {
       "title": "旅人の言葉を待つ",
-      "hint": "選んだ行動で判定します。成功すると、オルにもう一つ質問できます。",
+      "hint": "選んだ行動で判定します 成功すると オルにもう一つ質問できます",
       "success": "trpg_regular_harbor_listen_success",
       "mixed": "trpg_regular_harbor_listen_mixed",
       "trouble": "trpg_regular_harbor_listen_trouble",
@@ -102,8 +102,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "talk",
-          "label": "向かいに座って、話しかける",
-          "detail": "{pc}が旅人の向かいに座って、旅のことを聞く",
+          "label": "向かいに座って 話しかける",
+          "detail": "{pc}が旅人の向かいに座って 旅のことを聞く",
           "declare": "trpg_regular_harbor_declare_listen_talk"
         },
         {
@@ -111,8 +111,8 @@
           "actor": "regularb",
           "sheet": "regularb",
           "stat": "eye",
-          "label": "少し離れて、様子を見る",
-          "detail": "{pc:regularb}が窓辺から、旅人の手元と視線を追う",
+          "label": "少し離れて 様子を見る",
+          "detail": "{pc:regularb}が窓辺から 旅人の手元と視線を追う",
           "declare": "trpg_regular_harbor_declare_listen_watch"
         },
         {
@@ -120,15 +120,15 @@
           "actor": "regulara",
           "sheet": "regulara",
           "stat": "talk",
-          "label": "お冷やを出しながら、世間話",
-          "detail": "{pc:regulara}がカウンター越しに、気楽な話題から",
+          "label": "お冷やを出しながら 世間話",
+          "detail": "{pc:regulara}がカウンター越しに 気楽な話題から",
           "declare": "trpg_regular_harbor_declare_listen_serve"
         }
       ]
     },
     "prepare": {
-      "title": "選んだ香りを、一台にする",
-      "hint": "香りと席が決まったら、提供の支度をします。",
+      "title": "選んだ香りを 一台にする",
+      "hint": "香りと席が決まったら 提供の支度をします",
       "success": "trpg_regular_harbor_prepare_success",
       "mixed": "trpg_regular_harbor_prepare_mixed",
       "trouble": "trpg_regular_harbor_prepare_trouble",
@@ -139,8 +139,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "hand",
-          "label": "教わった通りに、自分で作る",
-          "detail": "{pc}が自分の手で一台を。少し慌てるかも",
+          "label": "教わった通りに 自分で作る",
+          "detail": "{pc}が自分の手で一台を 少し慌てるかも",
           "declare": "trpg_regular_harbor_declare_prepare_self"
         },
         {
@@ -149,7 +149,7 @@
           "sheet": "regulara",
           "stat": "hand",
           "label": "{pc:regulara}が香りを量って整える",
-          "detail": "店一番の手際で、一台を仕上げる",
+          "detail": "店一番の手際で 一台を仕上げる",
           "declare": "trpg_regular_harbor_declare_prepare_craft"
         },
         {
@@ -158,14 +158,14 @@
           "sheet": "regularb",
           "stat": "eye",
           "label": "席の光と風を見て整える",
-          "detail": "{pc:regularb}が席の雰囲気を読み、一台を合わせる",
+          "detail": "{pc:regularb}が席の雰囲気を読み 一台を合わせる",
           "declare": "trpg_regular_harbor_declare_prepare_light"
         }
       ]
     },
     "serve": {
-      "title": "席へ案内して、声をかける",
-      "hint": "宣言した店番の能力で判定。どの出目でも結末へ進みます。",
+      "title": "席へ案内して 声をかける",
+      "hint": "宣言した店番の能力で判定 どの出目でも結末へ進みます",
       "success": "trpg_regular_harbor_serve_success",
       "mixed": "trpg_regular_harbor_serve_mixed",
       "trouble": "trpg_regular_harbor_serve_trouble",
@@ -176,8 +176,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "talk",
-          "label": "椅子を引き、旅人を案内する",
-          "detail": "{pc}が旅人を席まで案内し、選んだ言葉を添える",
+          "label": "椅子を引き 旅人を案内する",
+          "detail": "{pc}が旅人を席まで案内し 選んだ言葉を添える",
           "declare": "trpg_regular_harbor_declare_serve_word"
         },
         {
@@ -202,7 +202,7 @@
     },
     "twist": {
       "title": "賑やかな店を切り盛りする",
-      "hint": "宣言した店番の能力で判定。どの出目でも物語は続きます。",
+      "hint": "宣言した店番の能力で判定 どの出目でも物語は続きます",
       "success": "trpg_regular_harbor_twist_success",
       "mixed": "trpg_regular_harbor_twist_mixed",
       "trouble": "trpg_regular_harbor_twist_trouble",
@@ -212,8 +212,8 @@
           "actor": "hajime",
           "sheet": "hajime",
           "stat": "talk",
-          "label": "親方に話しかけて、場を仕切る",
-          "detail": "{pc}が親方の機嫌を取りながら、注文をまとめる",
+          "label": "親方に話しかけて 場を仕切る",
+          "detail": "{pc}が親方の機嫌を取りながら 注文をまとめる",
           "declare": "trpg_regular_harbor_declare_twist_talk"
         },
         {
@@ -222,7 +222,7 @@
           "sheet": "regulara",
           "stat": "hand",
           "label": "大急ぎで五人分を支度する",
-          "detail": "{pc:regulara}が棚から香りを出し、手早く支度する",
+          "detail": "{pc:regulara}が棚から香りを出し 手早く支度する",
           "declare": "trpg_regular_harbor_declare_twist_craft"
         },
         {
@@ -230,8 +230,8 @@
           "actor": "regularb",
           "sheet": "regularb",
           "stat": "eye",
-          "label": "店全体を見て、席を割り振る",
-          "detail": "{pc:regularb}が、誰がどこに座るといいか見て決める",
+          "label": "店全体を見て 席を割り振る",
+          "detail": "{pc:regularb}が 誰がどこに座るといいか見て決める",
           "declare": "trpg_regular_harbor_declare_twist_watch"
         }
       ]
@@ -285,7 +285,7 @@
     {
       "id": "sugar",
       "title": "卓を滑る角砂糖",
-      "teaser": "テーブルを横切る白い包み。どこまで滑る？",
+      "teaser": "テーブルを横切る白い包み どこまで滑る？",
       "intro": "trpg_regular_harbor_sugar_intro",
       "options": [
         {
@@ -303,7 +303,7 @@
     {
       "id": "race",
       "title": "窓辺の大接戦",
-      "teaser": "窓辺で始まる、雨の日だけの大勝負。",
+      "teaser": "窓辺で始まる 雨の日だけの大勝負",
       "intro": "trpg_regular_harbor_race_intro",
       "options": [
         {
@@ -327,19 +327,19 @@
     {
       "id": "quiet",
       "label": "静かに休みたいのかも",
-      "description": "人の声から少し離れ、雨を眺められる時間。",
+      "description": "人の声から少し離れ 雨を眺められる時間",
       "discussion": "trpg_regular_harbor_discuss_quiet"
     },
     {
       "id": "home",
       "label": "懐かしい時間が欲しいのかも",
-      "description": "旅先で、いつもの香りや暮らしを思い出す時間。",
+      "description": "旅先で いつもの香りや暮らしを思い出す時間",
       "discussion": "trpg_regular_harbor_discuss_home"
     },
     {
       "id": "company",
       "label": "誰かと話したいのかも",
-      "description": "一人で過ごした道のりのあと、会話がある時間。",
+      "description": "一人で過ごした道のりのあと 会話がある時間",
       "discussion": "trpg_regular_harbor_discuss_company"
     }
   ],
@@ -350,19 +350,19 @@
       {
         "id": "tea",
         "label": "穏やかな紅茶",
-        "description": "温かい飲み物を思わせる、落ち着いた香り。",
+        "description": "温かい飲み物を思わせる 落ち着いた香り",
         "response": "trpg_regular_harbor_choice_aroma_tea"
       },
       {
         "id": "fruit",
         "label": "やわらかい果実",
-        "description": "甘さが少し残る、店のいつもの香り。",
+        "description": "甘さが少し残る 店のいつもの香り",
         "response": "trpg_regular_harbor_choice_aroma_fruit"
       },
       {
         "id": "spice",
         "label": "香ばしいスパイス",
-        "description": "印象に残る、少し華やかな香り。",
+        "description": "印象に残る 少し華やかな香り",
         "response": "trpg_regular_harbor_choice_aroma_spice"
       }
     ],
@@ -370,39 +370,39 @@
       {
         "id": "window",
         "label": "雨を眺める窓辺",
-        "description": "店の会話から少し離れた、静かな席。",
+        "description": "店の会話から少し離れた 静かな席",
         "response": "trpg_regular_harbor_choice_seat_window"
       },
       {
         "id": "counter",
         "label": "人と話せるカウンター",
-        "description": "店番や、隣の客の顔が見える席。",
+        "description": "店番や 隣の客の顔が見える席",
         "response": "trpg_regular_harbor_choice_seat_counter"
       },
       {
         "id": "shelf",
         "label": "古いメニューのそば",
-        "description": "昔の写真や店の記録を眺められる席。",
+        "description": "昔の写真や店の記録を眺められる席",
         "response": "trpg_regular_harbor_choice_seat_shelf"
       }
     ],
     "approach": [
       {
         "id": "quiet",
-        "label": "声を添えて、少し離れる",
-        "description": "『どうぞ、ごゆっくり』。必要なら呼んでもらう。",
+        "label": "声を添えて 少し離れる",
+        "description": "『どうぞ ごゆっくり』 必要なら呼んでもらう",
         "response": "trpg_regular_harbor_choice_approach_quiet"
       },
       {
         "id": "memory",
         "label": "いつもの香りの話をする",
-        "description": "旅人の好きなものや、思い出をゆっくり聞く。",
+        "description": "旅人の好きなものや 思い出をゆっくり聞く",
         "response": "trpg_regular_harbor_choice_approach_memory"
       },
       {
         "id": "company",
         "label": "今日のことを聞いてみる",
-        "description": "『長い道のりでした？』。話すきっかけを作る。",
+        "description": "『長い道のりでした？』 話すきっかけを作る",
         "response": "trpg_regular_harbor_choice_approach_company"
       }
     ],
@@ -410,19 +410,19 @@
       {
         "id": "back",
         "label": "漁師たちを奥の席へ",
-        "description": "賑やかさを奥にまとめ、手前を静かに保つ。",
+        "description": "賑やかさを奥にまとめ 手前を静かに保つ",
         "response": "trpg_regular_harbor_choice_tactic_back"
       },
       {
         "id": "mix",
         "label": "旅人と漁師を引き合わせる",
-        "description": "オルに漁師たちを紹介して、話すきっかけを作る。",
+        "description": "オルに漁師たちを紹介して 話すきっかけを作る",
         "response": "trpg_regular_harbor_choice_tactic_mix"
       },
       {
         "id": "dim",
-        "label": "灯りを落として、静かに",
-        "description": "灯りを落として、親方たちに声を抑えてもらう。",
+        "label": "灯りを落として 静かに",
+        "description": "灯りを落として 親方たちに声を抑えてもらう",
         "response": "trpg_regular_harbor_choice_tactic_dim"
       }
     ]
@@ -431,7 +431,7 @@
     {
       "id": "quiet",
       "ending": "rain",
-      "arrival": "今日は少し、耳を休ませたくてね。派手なものは、今はいいんだ",
+      "arrival": "今日は少し 耳を休ませたくてね 派手なものは 今はいいんだ",
       "likes": {
         "aroma": [
           "tea",
@@ -447,54 +447,54 @@
       "evidence": {
         "menu": {
           "title": "目を止めた紅茶",
-          "text": "旅人は『穏やかな紅茶』の行を指でなぞり、値段より説明を読んでいた。",
+          "text": "旅人は『穏やかな紅茶』の行を指でなぞり 値段より説明を読んでいた",
           "lines": "trpg_regular_harbor_quiet_menu"
         },
         "window": {
           "title": "雨音がある席",
-          "text": "窓辺には人の声があまり届かない。旅人は、雨を眺める空いた席を見ている。",
+          "text": "窓辺には人の声があまり届かない 旅人は 雨を眺める空いた席を見ている",
           "lines": "trpg_regular_harbor_quiet_window"
         },
         "bag": {
           "title": "長い移動のあと",
-          "text": "荷札には乗り継ぎの印がいくつもある。旅人は『今日は、ずっと人の中だった』と話した。",
+          "text": "荷札には乗り継ぎの印がいくつもある 旅人は『今日は ずっと人の中だった』と話した",
           "lines": "trpg_regular_harbor_quiet_bag"
         },
         "counter": {
           "title": "会話から少し離れて",
-          "text": "カウンターの笑い声には微笑むが、旅人は椅子を引かなかった。",
+          "text": "カウンターの笑い声には微笑むが 旅人は椅子を引かなかった",
           "lines": "trpg_regular_harbor_quiet_counter"
         },
         "cup": {
           "title": "温かい飲み物",
-          "text": "旅人の選んだ飲み物は、薄い紅茶。急いで飲まず、手を温めている。",
+          "text": "旅人の選んだ飲み物は 薄い紅茶 急いで飲まず 手を温めている",
           "lines": "trpg_regular_harbor_quiet_cup"
         },
         "notebook": {
           "title": "話しかけない接客",
-          "text": "店番のノートに『呼べる距離で、少し待つ。それも接客』とある。",
+          "text": "店番のノートに『呼べる距離で 少し待つ それも接客』とある",
           "lines": "trpg_regular_harbor_quiet_notebook"
         }
       },
       "answers": {
         "journey": {
           "title": "人の多い道",
-          "text": "朝から、混んだ船と汽車を乗り継いできた。",
+          "text": "朝から 混んだ船と汽車を乗り継いできた",
           "lines": "trpg_regular_harbor_ask_quiet_journey"
         },
         "usual": {
           "title": "薄い紅茶",
-          "text": "薄い紅茶を飲みながら、何も考えずに過ごす時間が好きだという。",
+          "text": "薄い紅茶を飲みながら 何も考えずに過ごす時間が好きだという",
           "lines": "trpg_regular_harbor_ask_quiet_usual"
         },
         "today": {
           "title": "ずっと話していた",
-          "text": "今日は一日、打ち合わせで誰かと話し続けていた。",
+          "text": "今日は一日 打ち合わせで誰かと話し続けていた",
           "lines": "trpg_regular_harbor_ask_quiet_today"
         },
         "shop": {
           "title": "窓辺の灯り",
-          "text": "外から見た店の窓辺が、静かそうだった。",
+          "text": "外から見た店の窓辺が 静かそうだった",
           "lines": "trpg_regular_harbor_ask_quiet_shop"
         }
       }
@@ -502,7 +502,7 @@
     {
       "id": "home",
       "ending": "home",
-      "arrival": "旅先の特別なものは、いろいろ試したんだ。今日は、いつもの感じがいい",
+      "arrival": "旅先の特別なものは いろいろ試したんだ 今日は いつもの感じがいい",
       "likes": {
         "aroma": [
           "tea"
@@ -518,54 +518,54 @@
       "evidence": {
         "menu": {
           "title": "いつもの紅茶",
-          "text": "旅人は『紅茶の香りが好きなんだ。家でもよく淹れる』と話した。",
+          "text": "旅人は『紅茶の香りが好きなんだ 家でもよく淹れる』と話した",
           "lines": "trpg_regular_harbor_home_menu"
         },
         "window": {
           "title": "街より店の中",
-          "text": "港の灯りには目を向けず、旅人は古い店内写真を見ている。",
+          "text": "港の灯りには目を向けず 旅人は古い店内写真を見ている",
           "lines": "trpg_regular_harbor_home_window"
         },
         "bag": {
           "title": "帰る前の寄り道",
-          "text": "荷札の裏に翌朝の船の切符。オルは、帰る前にいつもの時間を思い出したいと言った。",
+          "text": "荷札の裏に翌朝の船の切符 オルは 帰る前にいつもの時間を思い出したいと言った",
           "lines": "trpg_regular_harbor_home_bag"
         },
         "counter": {
           "title": "昔のメニュー",
-          "text": "オルは棚のそばの古いメニューを指して、いつごろのものか聞いた。",
+          "text": "オルは棚のそばの古いメニューを指して いつごろのものか聞いた",
           "lines": "trpg_regular_harbor_home_counter"
         },
         "cup": {
           "title": "家で飲むもの",
-          "text": "飲み物は温かい紅茶。『結局、これに戻ってくる』と旅人が笑った。",
+          "text": "飲み物は温かい紅茶 『結局 これに戻ってくる』と旅人が笑った",
           "lines": "trpg_regular_harbor_home_cup"
         },
         "notebook": {
           "title": "いつもの理由",
-          "text": "ノートに『毎週紅茶を頼む人。昔の店で飲んだ味だそうだ』とある。",
+          "text": "ノートに『毎週紅茶を頼む人 昔の店で飲んだ味だそうだ』とある",
           "lines": "trpg_regular_harbor_home_notebook"
         }
       },
       "answers": {
         "journey": {
           "title": "帰りの便",
-          "text": "明日の朝、生まれた町へ帰る便に乗る。",
+          "text": "明日の朝 生まれた町へ帰る便に乗る",
           "lines": "trpg_regular_harbor_ask_home_journey"
         },
         "usual": {
           "title": "家で淹れる紅茶",
-          "text": "家では毎晩、母の真似をして同じ紅茶を淹れていた。",
+          "text": "家では毎晩 母の真似をして同じ紅茶を淹れていた",
           "lines": "trpg_regular_harbor_ask_home_usual"
         },
         "today": {
           "title": "昔の店を探した",
-          "text": "昼間、昔通った店を探したが、もうなかった。",
+          "text": "昼間 昔通った店を探したが もうなかった",
           "lines": "trpg_regular_harbor_ask_home_today"
         },
         "shop": {
           "title": "似ている窓",
-          "text": "この店の窓と棚が、昔の店に似ているという。",
+          "text": "この店の窓と棚が 昔の店に似ているという",
           "lines": "trpg_regular_harbor_ask_home_shop"
         }
       }
@@ -573,7 +573,7 @@
     {
       "id": "company",
       "ending": "company",
-      "arrival": "今日は一日、自分の足音しか聞かなかった。店が開いていて、よかったよ",
+      "arrival": "今日は一日 自分の足音しか聞かなかった 店が開いていて よかったよ",
       "likes": {
         "aroma": [
           "fruit",
@@ -589,54 +589,54 @@
       "evidence": {
         "menu": {
           "title": "店のいつもの果実",
-          "text": "旅人は『ここでは普段、何が出るの？』と尋ね、果実の香りに興味を持った。",
+          "text": "旅人は『ここでは普段 何が出るの？』と尋ね 果実の香りに興味を持った",
           "lines": "trpg_regular_harbor_company_menu"
         },
         "window": {
-          "title": "窓より、人の顔",
-          "text": "窓辺が空いていても、旅人は店の会話へ顔を向けている。",
+          "title": "窓より 人の顔",
+          "text": "窓辺が空いていても 旅人は店の会話へ顔を向けている",
           "lines": "trpg_regular_harbor_company_window"
         },
         "bag": {
           "title": "朝からひとり",
-          "text": "出発地は山の向こうの宿場。オルが最後に誰かと話したのは、朝だった。",
+          "text": "出発地は山の向こうの宿場 オルが最後に誰かと話したのは 朝だった",
           "lines": "trpg_regular_harbor_company_bag"
         },
         "counter": {
           "title": "空いた隣の席",
-          "text": "カウンターの客が椅子を引くと、旅人も荷物を近くへ寄せた。",
+          "text": "カウンターの客が椅子を引くと 旅人も荷物を近くへ寄せた",
           "lines": "trpg_regular_harbor_company_counter"
         },
         "cup": {
           "title": "作り方まで聞く旅人",
-          "text": "オルは店番のおすすめを頼むと、今度はその作り方を尋ねた。",
+          "text": "オルは店番のおすすめを頼むと 今度はその作り方を尋ねた",
           "lines": "trpg_regular_harbor_company_cup"
         },
         "notebook": {
           "title": "隣り合った客の話",
-          "text": "ノートに『隣の客と意気投合。最後まで二人で話していた』とある。",
+          "text": "ノートに『隣の客と意気投合 最後まで二人で話していた』とある",
           "lines": "trpg_regular_harbor_company_notebook"
         }
       },
       "answers": {
         "journey": {
           "title": "一人の道",
-          "text": "人の少ない山道を、ずっと一人で歩いてきた。",
+          "text": "人の少ない山道を ずっと一人で歩いてきた",
           "lines": "trpg_regular_harbor_ask_company_journey"
         },
         "usual": {
           "title": "おすすめを聞く",
-          "text": "いつも店の人におすすめを聞くのが好き。",
+          "text": "いつも店の人におすすめを聞くのが好き",
           "lines": "trpg_regular_harbor_ask_company_usual"
         },
         "today": {
           "title": "面白い鳥",
-          "text": "橋で面白い鳥を見たが、話す相手がいなかった。",
+          "text": "橋で面白い鳥を見たが 話す相手がいなかった",
           "lines": "trpg_regular_harbor_ask_company_today"
         },
         "shop": {
           "title": "奥の笑い声",
-          "text": "奥から聞こえた笑い声に惹かれて入った。",
+          "text": "奥から聞こえた笑い声に惹かれて入った",
           "lines": "trpg_regular_harbor_ask_company_shop"
         }
       }
@@ -645,22 +645,22 @@
   "endings": {
     "rain": {
       "title": "雨音のある一台",
-      "line": "オルは雨の音を聞きながら、ようやくひと息ついた。",
+      "line": "オルは雨の音を聞きながら ようやくひと息ついた",
       "dialogue": "trpg_regular_harbor_ending_rain"
     },
     "home": {
       "title": "帰り道の一台",
-      "line": "一台の香りで、オルは実家の台所を思い出した。",
+      "line": "一台の香りで オルは実家の台所を思い出した",
       "dialogue": "trpg_regular_harbor_ending_home"
     },
     "company": {
       "title": "話の始まる一台",
-      "line": "オルの鳥の話で、閉店を待つ茶房に笑い声が上がった。",
+      "line": "オルの鳥の話で 閉店を待つ茶房に笑い声が上がった",
       "dialogue": "trpg_regular_harbor_ending_company"
     },
     "discovery": {
       "title": "一緒に見つけた一台",
-      "line": "片づけの手を止めた店番たちは、オルが話し終えるまで待った。",
+      "line": "片づけの手を止めた店番たちは オルが話し終えるまで待った",
       "dialogue": "trpg_regular_harbor_ending_discovery"
     }
   },
@@ -676,81 +676,81 @@
           "speaker": "sai",
           "role": "",
           "face": "normal",
-          "text": "今夜の舞台は港町です。閉店まぎわの店に、一台を頼む人がやってきます"
+          "text": "今夜の舞台は港町です 閉店まぎわの店に 一台を頼む人がやってきます"
         },
         {
           "speaker": "hajime",
           "role": "",
           "face": "normal",
-          "text": "一台って、シーシャのことですか？"
+          "text": "一台って シーシャのことですか？"
         },
         {
           "speaker": "sai",
           "role": "",
           "face": "normal",
-          "text": "ええ。お客さん役は私がやります。店番は皆さんにお任せしますね",
+          "text": "ええ お客さん役は私がやります 店番は皆さんにお任せしますね",
           "castIntro": true,
-          "smallTableText": "私がGMを務めます。空いた役もお手伝いしますね"
+          "smallTableText": "私がGMを務めます 空いた役もお手伝いしますね"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "はじめさんは{pc}です。仲間と港町の茶房で店番をします"
+          "text": "はじめさんは{pc}です 仲間と港町の茶房で店番をします"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "港町ノーラ。茶房『波止場の灯』には、雨を避けた人たちが残っている"
+          "text": "港町ノーラ 茶房『波止場の灯』には 雨を避けた人たちが残っている"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc}はカウンターで、洗い終えたカップを拭いている"
+          "text": "{pc}はカウンターで 洗い終えたカップを拭いている"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc:regulara}は棚の前で、明日の香りを並べている"
+          "text": "{pc:regulara}は棚の前で 明日の香りを並べている"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc:regularb}は窓辺で、雨のしずくを目で追っている"
+          "text": "{pc:regularb}は窓辺で 雨のしずくを目で追っている"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "閉店の札を裏返しかけたとき、濡れた外套の旅人オルが戸口に立った"
+          "text": "閉店の札を裏返しかけたとき 濡れた外套の旅人オルが戸口に立った"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "ここからは私がオルです。茶房の店番として迎えてください"
+          "text": "ここからは私がオルです 茶房の店番として迎えてください"
         },
         {
           "speaker": "sai",
           "role": "旅人オル／物語",
           "face": "normal",
-          "text": "……まだ、いいかな。世界一普通の一台を、お願いしたい"
+          "text": "……まだ いいかな 世界一普通の一台を お願いしたい"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "オルさんに合う香りや席、声のかけ方を考えてみましょう"
+          "text": "オルさんに合う香りや席 声のかけ方を考えてみましょう"
         },
         {
           "speaker": "hajime",
           "role": "",
           "face": "normal",
-          "text": "「普通」で頼まれたら困るなあ。何が好きか、聞いてみよう"
+          "text": "「普通」で頼まれたら困るなあ 何が好きか 聞いてみよう"
         }
       ]
     },
@@ -763,25 +763,25 @@
         {
           "speaker": "sai",
           "role": "GM／場面",
-          "text": "旅人は荷物を足元に置く。店の奥では、まだ誰かの笑い声がしている",
+          "text": "旅人は荷物を足元に置く 店の奥では まだ誰かの笑い声がしている",
           "face": "normal"
         },
         {
           "speaker": "regulara",
-          "text": "この店、メニューを開いても「普通」なんて書いてないな",
+          "text": "この店 メニューを開いても「普通」なんて書いてないな",
           "face": "normal"
         },
         {
           "speaker": "hajime",
           "role": "{pc}／物語",
-          "text": "お入りください。外、冷えたでしょう",
+          "text": "お入りください 外 冷えたでしょう",
           "face": "normal"
         },
         {
           "speaker": "sai",
           "role": "旅人オル／物語",
           "face": "normal",
-          "text": "ありがとう、……何から話そうかな"
+          "text": "ありがとう ……何から話そうかな"
         }
       ]
     },
@@ -793,17 +793,17 @@
       "lines": [
         {
           "speaker": "sai",
-          "text": "さっきの見立てを頼りに、オルさんの香りと席を選びましょう",
+          "text": "さっきの見立てを頼りに オルさんの香りと席を選びましょう",
           "face": "normal"
         },
         {
           "speaker": "regulara",
-          "text": "じゃあ、棚の瓶を見てくるよ。何にしようか",
+          "text": "じゃあ 棚の瓶を見てくるよ 何にしようか",
           "face": "normal"
         },
         {
           "speaker": "regularb",
-          "text": "椅子なら片づけました。オルさんにはどの席がいいですかね？",
+          "text": "椅子なら片づけました オルさんにはどの席がいいですかね？",
           "face": "normal",
           "role": "PL／卓の会話"
         }
@@ -818,12 +818,12 @@
         {
           "speaker": "sai",
           "role": "GM／場面",
-          "text": "一台の支度が整った。オルがカウンターの向こうをのぞき込む",
+          "text": "一台の支度が整った オルがカウンターの向こうをのぞき込む",
           "face": "normal"
         },
         {
           "speaker": "hajime",
-          "text": "お待たせしました。お席はこちらです",
+          "text": "お待たせしました お席はこちらです",
           "face": "normal",
           "role": "{pc}／物語"
         },
@@ -843,17 +843,17 @@
       "lines": [
         {
           "speaker": "sai",
-          "text": "今夜はここまでです。オルさんを迎えてみて、どうでしたか？",
+          "text": "今夜はここまでです オルさんを迎えてみて どうでしたか？",
           "face": "normal"
         },
         {
           "speaker": "hajime",
-          "text": "メニューから選ぶほうが楽ですけど、オルさんの話を聞けてよかったです",
+          "text": "メニューから選ぶほうが楽ですけど オルさんの話を聞けてよかったです",
           "face": "normal"
         },
         {
           "speaker": "regulara",
-          "text": "次に「普通の一台」と頼まれたら、また一から聞くんだろうな",
+          "text": "次に「普通の一台」と頼まれたら また一から聞くんだろうな",
           "face": "normal"
         },
         {
@@ -863,20 +863,20 @@
         },
         {
           "speaker": "sai",
-          "text": "いいですね。では、余白を残して閉店しましょう",
+          "text": "いいですね では 余白を残して閉店しましょう",
           "face": "normal"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "サイさん、店番の役なのに、本当に閉店作業をした気分です"
+          "text": "サイさん 店番の役なのに 本当に閉店作業をした気分です"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "ふふ。うちの片づけは私がしますから、そこまでで大丈夫ですよ"
+          "text": "ふふ うちの片づけは私がしますから そこまでで大丈夫ですよ"
         }
       ]
     },
@@ -889,12 +889,12 @@
         {
           "speaker": "sai",
           "role": "GM／場面",
-          "text": "旅人は外套を脱ぎ、肩の力を少し抜いた。最後まで話を聞けそうだ",
+          "text": "旅人は外套を脱ぎ 肩の力を少し抜いた 最後まで話を聞けそうだ",
           "face": "normal"
         },
         {
           "speaker": "regularb",
-          "text": "急かさないと、話せることもあるんですね",
+          "text": "急かさないと 話せることもあるんですね",
           "face": "normal"
         }
       ]
@@ -908,12 +908,12 @@
         {
           "speaker": "sai",
           "role": "GM／場面",
-          "text": "奥の客が席を立ち、旅人の言葉が一度途切れる。続きは、ゆっくり聞けばいい",
+          "text": "奥の客が席を立ち 旅人の言葉が一度途切れる 続きは ゆっくり聞けばいい",
           "face": "normal"
         },
         {
           "speaker": "regulara",
-          "text": "椅子、こっちにありますよ",
+          "text": "椅子 こっちにありますよ",
           "face": "normal",
           "role": "{pc:regulara}／物語"
         }
@@ -928,17 +928,17 @@
         {
           "speaker": "sai",
           "role": "GM／場面",
-          "text": "奥で椅子を引く音が響いて、オルは言いかけた言葉を飲み込んだ",
+          "text": "奥で椅子を引く音が響いて オルは言いかけた言葉を飲み込んだ",
           "face": "normal"
         },
         {
           "speaker": "hajime",
-          "text": "今の、聞こえなかったな。もう一度、聞いてみよう",
+          "text": "今の 聞こえなかったな もう一度 聞いてみよう",
           "face": "normal"
         },
         {
           "speaker": "sai",
-          "text": "オルさんはまだ帰りません。聞いておきたいことはありますか？",
+          "text": "オルさんはまだ帰りません 聞いておきたいことはありますか？",
           "face": "normal"
         }
       ]
@@ -952,12 +952,12 @@
         {
           "speaker": "sai",
           "role": "GM／場面",
-          "text": "香りを確かめてから、一台を盆に載せた",
+          "text": "香りを確かめてから 一台を盆に載せた",
           "face": "normal"
         },
         {
           "speaker": "regulara",
-          "text": "お待たせしました。もうすぐお持ちしますね",
+          "text": "お待たせしました もうすぐお持ちしますね",
           "face": "normal",
           "role": "{pc:regulara}／物語"
         }
@@ -972,12 +972,12 @@
         {
           "speaker": "sai",
           "role": "GM／場面",
-          "text": "最初は香りが強く出すぎた。少し落ち着くまで、置いておく",
+          "text": "最初は香りが強く出すぎた 少し落ち着くまで 置いておく",
           "face": "normal"
         },
         {
           "speaker": "hajime",
-          "text": "……よし、これなら出せそうだ",
+          "text": "……よし これなら出せそうだ",
           "face": "normal",
           "role": "{pc}／物語"
         }
@@ -992,18 +992,18 @@
         {
           "speaker": "sai",
           "role": "GM／場面",
-          "text": "ひと吸いすると、香りが弱い。もう一度、仕上がりを見直すことになった",
+          "text": "ひと吸いすると 香りが弱い もう一度 仕上がりを見直すことになった",
           "face": "normal"
         },
         {
           "speaker": "regulara",
-          "text": "ちょっと待って。作り直してくる",
+          "text": "ちょっと待って 作り直してくる",
           "face": "normal",
           "role": "{pc:regulara}／物語"
         },
         {
           "speaker": "regularb",
-          "text": "そのあいだ、私は選んだ席を片づけておきます",
+          "text": "そのあいだ 私は選んだ席を片づけておきます",
           "face": "normal",
           "role": "PL／卓の会話"
         }
@@ -1018,14 +1018,14 @@
         {
           "speaker": "sai",
           "role": "GM／場面",
-          "text": "オルが腰を下ろすのを待って、一台をテーブルに置いた",
+          "text": "オルが腰を下ろすのを待って 一台をテーブルに置いた",
           "face": "normal"
         },
         {
           "speaker": "sai",
           "role": "旅人オル／物語",
           "face": "normal",
-          "text": "待ってるうちに、外套もずいぶん乾いたよ。ありがとう"
+          "text": "待ってるうちに 外套もずいぶん乾いたよ ありがとう"
         }
       ]
     },
@@ -1038,14 +1038,14 @@
         {
           "speaker": "sai",
           "role": "GM／場面",
-          "text": "オルが荷物を置き直すのを少し待ってから、一台を置いた",
+          "text": "オルが荷物を置き直すのを少し待ってから 一台を置いた",
           "face": "normal"
         },
         {
           "speaker": "sai",
           "role": "旅人オル／物語",
           "face": "normal",
-          "text": "ごめん、ごめん。いつも足元に全部置いちゃうんだ"
+          "text": "ごめん ごめん いつも足元に全部置いちゃうんだ"
         }
       ]
     },
@@ -1058,13 +1058,13 @@
         {
           "speaker": "sai",
           "role": "GM／場面",
-          "text": "台を置くと机ががたつく。オルがコースターを一枚、短い脚の下に挟んだ",
+          "text": "台を置くと机ががたつく オルがコースターを一枚 短い脚の下に挟んだ",
           "face": "normal"
         },
         {
           "speaker": "sai",
           "role": "旅人オル／物語",
-          "text": "よし、これでもう動かない。船の上でもよくやるんだ",
+          "text": "よし これでもう動かない 船の上でもよくやるんだ",
           "face": "normal"
         }
       ]
@@ -1076,19 +1076,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "古いテーブルの脚がかたんと浮いた。包み紙にくるまれた角砂糖が、客の前を滑っていく"
+          "text": "古いテーブルの脚がかたんと浮いた 包み紙にくるまれた角砂糖が 客の前を滑っていく"
         },
         {
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "おい、そっち行ったぞ！"
+          "text": "おい そっち行ったぞ！"
         },
         {
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "あの、これ、見送っていいんですか？"
+          "text": "あの これ 見送っていいんですか？"
         }
       ]
     },
@@ -1099,13 +1099,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "角砂糖が皿に飛び込み、客たちが拍手した。向こうの端に、次の三つが並んでいる"
+          "text": "角砂糖が皿に飛び込み 客たちが拍手した 向こうの端に 次の三つが並んでいる"
         },
         {
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "待って。一個ずつって言ってくれ"
+          "text": "待って 一個ずつって言ってくれ"
         }
       ]
     },
@@ -1116,13 +1116,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "テーブルの傾きが逆になり、角砂糖はもとの客の手元へ、すいっと帰っていった"
+          "text": "テーブルの傾きが逆になり 角砂糖はもとの客の手元へ すいっと帰っていった"
         },
         {
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "おかえりなさい。港を一周してきましたね"
+          "text": "おかえりなさい 港を一周してきましたね"
         }
       ]
     },
@@ -1133,19 +1133,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "窓を伝う二粒の雨。いつのまにか雨宿りの客が二手に分かれ、その行方を見守っている"
+          "text": "窓を伝う二粒の雨 いつのまにか雨宿りの客が二手に分かれ その行方を見守っている"
         },
         {
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "左だ。左のが先に下まで着くぞ"
+          "text": "左だ 左のが先に下まで着くぞ"
         },
         {
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "右の子、さっきから追い上げがすごいんですよ"
+          "text": "右の子 さっきから追い上げがすごいんですよ"
         }
       ]
     },
@@ -1156,13 +1156,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "声援を受けた二粒は、窓の真ん中でひとつになった。両方の席から歓声が上がる"
+          "text": "声援を受けた二粒は 窓の真ん中でひとつになった 両方の席から歓声が上がる"
         },
         {
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "じゃあ、二人とも当たりですね"
+          "text": "じゃあ 二人とも当たりですね"
         }
       ]
     },
@@ -1173,13 +1173,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "指をさしたその場所に、外からぽつりと一粒。飛び入りの三粒目が優勝した"
+          "text": "指をさしたその場所に 外からぽつりと一粒 飛び入りの三粒目が優勝した"
         },
         {
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "今の、どこから走ってきたんだよ！"
+          "text": "今の どこから走ってきたんだよ！"
         }
       ]
     },
@@ -1197,7 +1197,7 @@
           "speaker": "regulara",
           "role": "",
           "face": "normal",
-          "text": "香りで迷ってるなら、メニューのどこを見てたか思い出してみよう"
+          "text": "香りで迷ってるなら メニューのどこを見てたか思い出してみよう"
         },
         {
           "speaker": "regulara",
@@ -1209,13 +1209,13 @@
           "speaker": "hajime",
           "role": "",
           "face": "normal",
-          "text": "先に頼んだ飲み物か。何を選んだか見てくる"
+          "text": "先に頼んだ飲み物か 何を選んだか見てくる"
         },
         {
           "speaker": "regulara",
           "role": "",
           "face": "normal",
-          "text": "頼むよ。こっちは棚を見ておく"
+          "text": "頼むよ こっちは棚を見ておく"
         }
       ]
     },
@@ -1229,13 +1229,13 @@
           "speaker": "regulara",
           "role": "",
           "face": "normal",
-          "text": "店の『いつもの』と、オルの『いつもの』。同じとは限らないよな"
+          "text": "店の『いつもの』と オルの『いつもの』 同じとは限らないよな"
         },
         {
           "speaker": "regulara",
           "role": "",
           "face": "normal",
-          "text": "オルが自分で選んだもの、何かあったっけ？"
+          "text": "オルが自分で選んだもの 何かあったっけ？"
         }
       ]
     },
@@ -1253,19 +1253,19 @@
           "speaker": "regularb",
           "role": "",
           "face": "normal",
-          "text": "窓の席って、雨の音で向こうの話し声が聞こえないんですよ"
+          "text": "窓の席って 雨の音で向こうの話し声が聞こえないんですよ"
         },
         {
           "speaker": "hajime",
           "role": "",
           "face": "normal",
-          "text": "人と話したい人なら、奥よりカウンターか"
+          "text": "人と話したい人なら 奥よりカウンターか"
         },
         {
           "speaker": "regularb",
           "role": "",
           "face": "normal",
-          "text": "ええ。さっきからどこを見てるか、気になります"
+          "text": "ええ さっきからどこを見てるか 気になります"
         }
       ]
     },
@@ -1279,7 +1279,7 @@
           "speaker": "regularb",
           "role": "",
           "face": "normal",
-          "text": "今ここで隣の椅子を引いたら、オルさん、どんな顔をするでしょう？"
+          "text": "今ここで隣の椅子を引いたら オルさん どんな顔をするでしょう？"
         }
       ]
     },
@@ -1293,19 +1293,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "手書きのメニューには、紅茶、果実、スパイス。どれも普段の一台だ"
+          "text": "手書きのメニューには 紅茶 果実 スパイス どれも普段の一台だ"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "旅人は『穏やかな紅茶』の行を指でなぞり、値段より説明を読んでいた"
+          "text": "旅人は『穏やかな紅茶』の行を指でなぞり 値段より説明を読んでいた"
         },
         {
           "speaker": "regulara",
           "role": "",
           "face": "normal",
-          "text": "オルさん、値段は見てなかったな"
+          "text": "オルさん 値段は見てなかったな"
         }
       ]
     },
@@ -1319,25 +1319,25 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "窓の外では、港の灯りが雨ににじむ。ここは、人の声から少し離れている"
+          "text": "窓の外では 港の灯りが雨ににじむ ここは 人の声から少し離れている"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "旅人は、窓の雨音に耳を澄ませている"
+          "text": "旅人は 窓の雨音に耳を澄ませている"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "旅人は、雨を眺める空いた席を見ている"
+          "text": "旅人は 雨を眺める空いた席を見ている"
         },
         {
           "speaker": "regularb",
           "role": "",
           "face": "normal",
-          "text": "雨粒が流れるの、ずっと見ていられますね"
+          "text": "雨粒が流れるの ずっと見ていられますね"
         }
       ]
     },
@@ -1351,7 +1351,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "旅人が置いた荷物には、小さな荷札。外から、通ってきた場所が見える"
+          "text": "旅人が置いた荷物には 小さな荷札 外から 通ってきた場所が見える"
         },
         {
           "speaker": "sai",
@@ -1363,13 +1363,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "旅人は『今日は、ずっと人の中だった』と話した"
+          "text": "旅人は『今日は ずっと人の中だった』と話した"
         },
         {
           "speaker": "hajime",
           "role": "",
           "face": "normal",
-          "text": "これだけ乗り継いだら、俺ならもう声も出ないな"
+          "text": "これだけ乗り継いだら 俺ならもう声も出ないな"
         }
       ]
     },
@@ -1383,19 +1383,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "店番や隣の客と話せるカウンター。棚のそばにも、椅子が置いてある"
+          "text": "店番や隣の客と話せるカウンター 棚のそばにも 椅子が置いてある"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "カウンターの笑い声には微笑むが、旅人は椅子を引かなかった"
+          "text": "カウンターの笑い声には微笑むが 旅人は椅子を引かなかった"
         },
         {
           "speaker": "hajime",
           "role": "",
           "face": "normal",
-          "text": "あの椅子が空いたのに、座らないんだな"
+          "text": "あの椅子が空いたのに 座らないんだな"
         }
       ]
     },
@@ -1409,25 +1409,25 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "旅人には、先に飲み物を選んでもらった。一台を待つ間、何を飲むだろう"
+          "text": "旅人には 先に飲み物を選んでもらった 一台を待つ間 何を飲むだろう"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "旅人の選んだ飲み物は、薄い紅茶"
+          "text": "旅人の選んだ飲み物は 薄い紅茶"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "急いで飲まず、手を温めている"
+          "text": "急いで飲まず 手を温めている"
         },
         {
           "speaker": "regulara",
           "role": "",
           "face": "normal",
-          "text": "紅茶、手を温めるのにちょうどよかったみたいだな"
+          "text": "紅茶 手を温めるのにちょうどよかったみたいだな"
         }
       ]
     },
@@ -1441,19 +1441,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "店番のノートには、一台と一緒に過ごした客の話が残っている"
+          "text": "店番のノートには 一台と一緒に過ごした客の話が残っている"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "店番のノートに『呼べる距離で、少し待つ。それも接客』とある"
+          "text": "店番のノートに『呼べる距離で 少し待つ それも接客』とある"
         },
         {
           "speaker": "hajime",
           "role": "",
           "face": "normal",
-          "text": "テーブルを空けておけば、呼ばれたときにすぐ行けるな"
+          "text": "テーブルを空けておけば 呼ばれたときにすぐ行けるな"
         }
       ]
     },
@@ -1467,19 +1467,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "手書きのメニューには、紅茶、果実、スパイス。どれも普段の一台だ"
+          "text": "手書きのメニューには 紅茶 果実 スパイス どれも普段の一台だ"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "旅人は『紅茶の香りが好きなんだ。家でもよく淹れる』と話した"
+          "text": "旅人は『紅茶の香りが好きなんだ 家でもよく淹れる』と話した"
         },
         {
           "speaker": "regulara",
           "role": "",
           "face": "normal",
-          "text": "家でも淹れるなら、紅茶の香りは覚えてそうだな"
+          "text": "家でも淹れるなら 紅茶の香りは覚えてそうだな"
         }
       ]
     },
@@ -1493,19 +1493,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "窓の外では、港の灯りが雨ににじむ。ここは、人の声から少し離れている"
+          "text": "窓の外では 港の灯りが雨ににじむ ここは 人の声から少し離れている"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "港の灯りには目を向けず、旅人は古い店内写真を見ている"
+          "text": "港の灯りには目を向けず 旅人は古い店内写真を見ている"
         },
         {
           "speaker": "regularb",
           "role": "",
           "face": "normal",
-          "text": "窓の外より、写真のほうが気になるみたいですね"
+          "text": "窓の外より 写真のほうが気になるみたいですね"
         }
       ]
     },
@@ -1519,25 +1519,25 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "旅人が置いた荷物には、小さな荷札。外から、通ってきた場所が見える"
+          "text": "旅人が置いた荷物には 小さな荷札 外から 通ってきた場所が見える"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "荷札の裏に、翌朝の船の切符が挟まっている"
+          "text": "荷札の裏に 翌朝の船の切符が挟まっている"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "旅人は『帰る前に、いつもの時間を思い出したくて』と言った"
+          "text": "旅人は『帰る前に いつもの時間を思い出したくて』と言った"
         },
         {
           "speaker": "hajime",
           "role": "",
           "face": "normal",
-          "text": "まだ出るまで時間はあるな。ゆっくりしてもらおう"
+          "text": "まだ出るまで時間はあるな ゆっくりしてもらおう"
         }
       ]
     },
@@ -1551,7 +1551,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "店番や隣の客と話せるカウンター。棚のそばにも、椅子が置いてある"
+          "text": "店番や隣の客と話せるカウンター 棚のそばにも 椅子が置いてある"
         },
         {
           "speaker": "sai",
@@ -1563,13 +1563,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "オルは古いメニューを指して、いつごろのものか聞いた"
+          "text": "オルは古いメニューを指して いつごろのものか聞いた"
         },
         {
           "speaker": "hajime",
           "role": "{pc}／物語",
           "face": "normal",
-          "text": "よかったら、席までお持ちしますよ"
+          "text": "よかったら 席までお持ちしますよ"
         }
       ]
     },
@@ -1583,7 +1583,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "旅人には、先に飲み物を選んでもらった。一台を待つ間、何を飲むだろう"
+          "text": "旅人には 先に飲み物を選んでもらった 一台を待つ間 何を飲むだろう"
         },
         {
           "speaker": "sai",
@@ -1595,13 +1595,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "『結局、これに戻ってくる』と旅人が笑った"
+          "text": "『結局 これに戻ってくる』と旅人が笑った"
         },
         {
           "speaker": "regulara",
           "role": "",
           "face": "normal",
-          "text": "旅から帰って一杯目の紅茶って、うまいんだよな"
+          "text": "旅から帰って一杯目の紅茶って うまいんだよな"
         }
       ]
     },
@@ -1615,19 +1615,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "店番のノートには、一台と一緒に過ごした客の話が残っている"
+          "text": "店番のノートには 一台と一緒に過ごした客の話が残っている"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ノートに『毎週紅茶を頼む人。昔の店で飲んだ味だそうだ』とある"
+          "text": "ノートに『毎週紅茶を頼む人 昔の店で飲んだ味だそうだ』とある"
         },
         {
           "speaker": "hajime",
           "role": "",
           "face": "normal",
-          "text": "同じ紅茶でも、その人には思い出のある味なのか"
+          "text": "同じ紅茶でも その人には思い出のある味なのか"
         }
       ]
     },
@@ -1641,19 +1641,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "手書きのメニューには、紅茶、果実、スパイス。どれも普段の一台だ"
+          "text": "手書きのメニューには 紅茶 果実 スパイス どれも普段の一台だ"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "旅人は『ここでは普段、何が出るの？』と尋ね、果実の香りに興味を持った"
+          "text": "旅人は『ここでは普段 何が出るの？』と尋ね 果実の香りに興味を持った"
         },
         {
           "speaker": "regulara",
           "role": "",
           "face": "normal",
-          "text": "果実の香りは、ここの常連もよく頼むんだ"
+          "text": "果実の香りは ここの常連もよく頼むんだ"
         }
       ]
     },
@@ -1667,19 +1667,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "窓の外では、港の灯りが雨ににじむ。ここは、人の声から少し離れている"
+          "text": "窓の外では 港の灯りが雨ににじむ ここは 人の声から少し離れている"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "窓辺が空いていても、旅人は店の会話へ顔を向けている"
+          "text": "窓辺が空いていても 旅人は店の会話へ顔を向けている"
         },
         {
           "speaker": "regularb",
           "role": "",
           "face": "normal",
-          "text": "窓より、あっちの笑い声が気になるみたいですね"
+          "text": "窓より あっちの笑い声が気になるみたいですね"
         }
       ]
     },
@@ -1693,19 +1693,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "旅人が置いた荷物には、小さな荷札。外から、通ってきた場所が見える"
+          "text": "旅人が置いた荷物には 小さな荷札 外から 通ってきた場所が見える"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "荷札の出発地は、山をひとつ越えた先の宿場だ"
+          "text": "荷札の出発地は 山をひとつ越えた先の宿場だ"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "旅人は『最後に話したのは、朝だったかな』と言う"
+          "text": "旅人は『最後に話したのは 朝だったかな』と言う"
         },
         {
           "speaker": "hajime",
@@ -1725,19 +1725,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "店番や隣の客と話せるカウンター。棚のそばにも、椅子が置いてある"
+          "text": "店番や隣の客と話せるカウンター 棚のそばにも 椅子が置いてある"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "カウンターの客が椅子を引くと、旅人も荷物を近くへ寄せた"
+          "text": "カウンターの客が椅子を引くと 旅人も荷物を近くへ寄せた"
         },
         {
           "speaker": "hajime",
           "role": "",
           "face": "normal",
-          "text": "混んできたら、カウンターにもう一脚出そう"
+          "text": "混んできたら カウンターにもう一脚出そう"
         }
       ]
     },
@@ -1751,7 +1751,7 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "旅人には、先に飲み物を選んでもらった。一台を待つ間、何を飲むだろう"
+          "text": "旅人には 先に飲み物を選んでもらった 一台を待つ間 何を飲むだろう"
         },
         {
           "speaker": "sai",
@@ -1763,13 +1763,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "勧めた飲み物を頼むと、オルは店番にその作り方を尋ねた"
+          "text": "勧めた飲み物を頼むと オルは店番にその作り方を尋ねた"
         },
         {
           "speaker": "regulara",
           "role": "",
           "face": "normal",
-          "text": "その話、俺も聞きたいな。家で作ってみたいし"
+          "text": "その話 俺も聞きたいな 家で作ってみたいし"
         }
       ]
     },
@@ -1783,19 +1783,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "店番のノートには、一台と一緒に過ごした客の話が残っている"
+          "text": "店番のノートには 一台と一緒に過ごした客の話が残っている"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "ノートに『隣の客と意気投合。最後まで二人で話していた』とある"
+          "text": "ノートに『隣の客と意気投合 最後まで二人で話していた』とある"
         },
         {
           "speaker": "hajime",
           "role": "",
           "face": "normal",
-          "text": "閉店の時間、どうやって言い出したんだろうな"
+          "text": "閉店の時間 どうやって言い出したんだろうな"
         }
       ]
     },
@@ -1808,32 +1808,32 @@
         {
           "speaker": "sai",
           "role": "GM／場面",
-          "text": "旅人は窓へ目を向ける。少しの間、店には雨の音と、静かな息遣いだけがあった",
+          "text": "旅人は窓へ目を向ける 少しの間 店には雨の音と 静かな息遣いだけがあった",
           "face": "normal"
         },
         {
           "speaker": "sai",
           "role": "旅人オル／物語",
-          "text": "外を歩いてたときは、雨が止んでほしかった。……今は、もう少しだけ",
+          "text": "外を歩いてたときは 雨が止んでほしかった ……今は もう少しだけ",
           "face": "normal"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
-          "text": "閉店の札を手に取った{pc}は、裏返さずにそっと戻した",
+          "text": "閉店の札を手に取った{pc}は 裏返さずにそっと戻した",
           "face": "normal"
         },
         {
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……雨の音、きれいですね"
+          "text": "……雨の音 きれいですね"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "（何もしない時間も、ちゃんと一台なんだな）"
+          "text": "（何もしない時間も ちゃんと一台なんだな）"
         }
       ]
     },
@@ -1846,19 +1846,19 @@
         {
           "speaker": "sai",
           "role": "旅人オル／物語",
-          "text": "家の近くにも、こんな店があったんだ。そこで、よく紅茶の話をしていた",
+          "text": "家の近くにも こんな店があったんだ そこで よく紅茶の話をしていた",
           "face": "normal"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
-          "text": "店番が古いメニューを持ってくると、オルは両手で受け取った",
+          "text": "店番が古いメニューを持ってくると オルは両手で受け取った",
           "face": "normal"
         },
         {
           "speaker": "sai",
           "role": "旅人オル／物語",
-          "text": "明日の船で帰るんだ。着いたらまず、紅茶を淹れるよ",
+          "text": "明日の船で帰るんだ 着いたらまず 紅茶を淹れるよ",
           "face": "normal"
         },
         {
@@ -1871,7 +1871,7 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "写しなら渡せるかも。あとで一枚、書いておこう"
+          "text": "写しなら渡せるかも あとで一枚 書いておこう"
         }
       ]
     },
@@ -1884,32 +1884,32 @@
         {
           "speaker": "sai",
           "role": "旅人オル／物語",
-          "text": "長い道だったよ。橋を渡るときにね、面白い鳥がいて……",
+          "text": "長い道だったよ 橋を渡るときにね 面白い鳥がいて……",
           "face": "normal"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
-          "text": "一台を囲み、旅人の道のりが少しずつ言葉になる。隣の客も、話に加わった",
+          "text": "一台を囲み 旅人の道のりが少しずつ言葉になる 隣の客も 話に加わった",
           "face": "normal"
         },
         {
           "speaker": "sai",
           "role": "旅人オル／物語",
-          "text": "港までずっと一人だったから、誰かにこの話をしたかったんだ",
+          "text": "港までずっと一人だったから 誰かにこの話をしたかったんだ",
           "face": "normal"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "鳥の首がどっちを向いたか、オルが身ぶりで見せると、親方が噴き出した"
+          "text": "鳥の首がどっちを向いたか オルが身ぶりで見せると 親方が噴き出した"
         },
         {
           "speaker": "hajime",
           "role": "{pc}／物語",
           "face": "smile",
-          "text": "親方、その鳥に心当たりあるんですか？"
+          "text": "親方 その鳥に心当たりあるんですか？"
         }
       ]
     },
@@ -1922,32 +1922,32 @@
         {
           "speaker": "sai",
           "role": "旅人オル／物語",
-          "text": "考えてくれたんだね。ありがとう。少し、俺の話をしてもいいかな",
+          "text": "考えてくれたんだね ありがとう 少し 俺の話をしてもいいかな",
           "face": "normal"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
-          "text": "店番たちは片づけの手を止めた。オルは一台を前に、旅先でのことを話した",
+          "text": "店番たちは片づけの手を止めた オルは一台を前に 旅先でのことを話した",
           "face": "normal"
         },
         {
           "speaker": "sai",
           "role": "旅人オル／物語",
-          "text": "「普通」なんて言うより、最初からこの話をすればよかったね",
+          "text": "「普通」なんて言うより 最初からこの話をすればよかったね",
           "face": "normal"
         },
         {
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "私も椅子を持ってきます。オルさんの話、もう少し聞きたいな"
+          "text": "私も椅子を持ってきます オルさんの話 もう少し聞きたいな"
         },
         {
           "speaker": "hajime",
           "role": "{pc}／物語",
           "face": "normal",
-          "text": "その話、どこまで聞きましたっけ？"
+          "text": "その話 どこまで聞きましたっけ？"
         }
       ]
     },
@@ -1957,7 +1957,7 @@
         {
           "speaker": "regulara",
           "role": "PL／卓の会話",
-          "text": "紅茶でいこう。最初のひと吸いで、ふっと香るくらい",
+          "text": "紅茶でいこう 最初のひと吸いで ふっと香るくらい",
           "face": "normal"
         }
       ]
@@ -1968,7 +1968,7 @@
         {
           "speaker": "regulara",
           "role": "PL／卓の会話",
-          "text": "果実にしよう。うちでよく出るやつ、まだ残ってたと思う",
+          "text": "果実にしよう うちでよく出るやつ まだ残ってたと思う",
           "face": "normal"
         }
       ]
@@ -1979,7 +1979,7 @@
         {
           "speaker": "regulara",
           "role": "PL／卓の会話",
-          "text": "スパイスで始める。客の表情を見逃さないようにしよう",
+          "text": "スパイスで始める 客の表情を見逃さないようにしよう",
           "face": "normal"
         }
       ]
@@ -1990,7 +1990,7 @@
         {
           "speaker": "regularb",
           "role": "PL／卓の会話",
-          "text": "……雨を見る席。何も話さない時間も、ちゃんとあります",
+          "text": "……雨を見る席 何も話さない時間も ちゃんとあります",
           "face": "normal"
         }
       ]
@@ -2001,7 +2001,7 @@
         {
           "speaker": "regularb",
           "role": "PL／卓の会話",
-          "text": "……顔が見える距離。話したくなったら、話せますね",
+          "text": "……顔が見える距離 話したくなったら 話せますね",
           "face": "normal"
         }
       ]
@@ -2012,7 +2012,7 @@
         {
           "speaker": "regularb",
           "role": "PL／卓の会話",
-          "text": "あの写真のそばにしようか。片づけたら、椅子が入るね",
+          "text": "あの写真のそばにしようか 片づけたら 椅子が入るね",
           "face": "normal"
         }
       ]
@@ -2023,7 +2023,7 @@
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
-          "text": "必要になったら呼んでもらおう。俺は少し離れてる"
+          "text": "必要になったら呼んでもらおう 俺は少し離れてる"
         }
       ]
     },
@@ -2033,7 +2033,7 @@
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
-          "text": "いつもの香り、か。俺も旅人の話を聞いてみたい"
+          "text": "いつもの香り か 俺も旅人の話を聞いてみたい"
         }
       ]
     },
@@ -2043,7 +2043,7 @@
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
-          "text": "答えを急がず、今日のことから聞いてみよう"
+          "text": "答えを急がず 今日のことから聞いてみよう"
         }
       ]
     },
@@ -2053,14 +2053,14 @@
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
-          "text": "もう閉店ですね。最後の一台は、片づけが始まる前に出せました",
+          "text": "もう閉店ですね 最後の一台は 片づけが始まる前に出せました",
           "face": "normal"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "漁師さんが五人来たときは、片づけどころじゃないと思いましたよ"
+          "text": "漁師さんが五人来たときは 片づけどころじゃないと思いましたよ"
         }
       ]
     },
@@ -2070,14 +2070,14 @@
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
-          "text": "お疲れさまでした。次にあの人数が来たら、どうしましょうか？",
+          "text": "お疲れさまでした 次にあの人数が来たら どうしましょうか？",
           "face": "normal"
         },
         {
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "親方には、先に大きいカップを出しますか"
+          "text": "親方には 先に大きいカップを出しますか"
         }
       ]
     },
@@ -2091,13 +2091,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc}は旅人の向かいに座る。『長い旅でした？』って聞いてみる"
+          "text": "{pc}は旅人の向かいに座る 『長い旅でした？』って聞いてみる"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "話術で判定です。目標は30"
+          "text": "話術で判定です 目標は30"
         }
       ]
     },
@@ -2111,13 +2111,13 @@
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……{pc:regularb}は窓辺から、旅人の手元と視線を見ています"
+          "text": "……{pc:regularb}は窓辺から 旅人の手元と視線を見ています"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "観察で判定です。目標は30"
+          "text": "観察で判定です 目標は30"
         }
       ]
     },
@@ -2131,13 +2131,13 @@
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc:regulara}はお冷やを出しながら、天気の話から入るよ"
+          "text": "{pc:regulara}はお冷やを出しながら 天気の話から入るよ"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "話術で判定です。目標は30"
+          "text": "話術で判定です 目標は30"
         }
       ]
     },
@@ -2151,13 +2151,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "serious",
-          "text": "{pc}は教わった通りに、自分の手で一台を作ります"
+          "text": "{pc}は教わった通りに 自分の手で一台を作ります"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "手際で判定です。目標は30"
+          "text": "手際で判定です 目標は30"
         }
       ]
     },
@@ -2171,13 +2171,13 @@
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "ここは{pc:regulara}の出番だな。香りを量って、炭を整える"
+          "text": "ここは{pc:regulara}の出番だな 香りを量って 炭を整える"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "手際で判定です。目標は30"
+          "text": "手際で判定です 目標は30"
         }
       ]
     },
@@ -2191,13 +2191,13 @@
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc:regularb}は席の光と風を見て、一台の置き場所を決めます"
+          "text": "{pc:regularb}は席の光と風を見て 一台の置き場所を決めます"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "観察で判定です。目標は30"
+          "text": "観察で判定です 目標は30"
         }
       ]
     },
@@ -2211,13 +2211,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc}が席へ案内して、選んだ言葉を添えます"
+          "text": "{pc}が席へ案内して 選んだ言葉を添えます"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "話術で判定です。目標は30"
+          "text": "話術で判定です 目標は30"
         }
       ]
     },
@@ -2231,13 +2231,13 @@
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc:regularb}は港のスケッチを一枚添えます。さっき窓から描いた絵です"
+          "text": "{pc:regularb}は港のスケッチを一枚添えます さっき窓から描いた絵です"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "度胸で判定です。目標は30"
+          "text": "度胸で判定です 目標は30"
         }
       ]
     },
@@ -2251,13 +2251,13 @@
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc:regulara}は何の香りか、最初に一言だけ伝えるよ"
+          "text": "{pc:regulara}は何の香りか 最初に一言だけ伝えるよ"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "話術で判定です。目標は30"
+          "text": "話術で判定です 目標は30"
         }
       ]
     },
@@ -2272,19 +2272,19 @@
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "今回はニコ。香りの案内役を演じます"
+          "text": "今回はニコ 香りの案内役を演じます"
         },
         {
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "新しい香りが届くと、真っ先に瓶を開けます"
+          "text": "新しい香りが届くと 真っ先に瓶を開けます"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "では、その役でお願いしますね"
+          "text": "では その役でお願いしますね"
         }
       ]
     },
@@ -2299,19 +2299,19 @@
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "今回はピピン。流しの香り師を演じます"
+          "text": "今回はピピン 流しの香り師を演じます"
         },
         {
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "よその港で見つけた香りを、瓶に入れて持ち歩いてます"
+          "text": "よその港で見つけた香りを 瓶に入れて持ち歩いてます"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "では、その役でお願いしますね"
+          "text": "では その役でお願いしますね"
         }
       ]
     },
@@ -2326,19 +2326,19 @@
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "今回はルカ。窓辺の絵描きを演じます"
+          "text": "今回はルカ 窓辺の絵描きを演じます"
         },
         {
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "雨が降ったら、窓辺で港の絵を描いてます"
+          "text": "雨が降ったら 窓辺で港の絵を描いてます"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "では、その役でお願いしますね"
+          "text": "では その役でお願いしますね"
         }
       ]
     },
@@ -2353,19 +2353,19 @@
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "今回はリーフ。絵を描く看板猫を演じます"
+          "text": "今回はリーフ 絵を描く看板猫を演じます"
         },
         {
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "窓辺から動きませんよ。日が当たってるうちはね"
+          "text": "窓辺から動きませんよ 日が当たってるうちはね"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "では、その役でお願いしますね"
+          "text": "では その役でお願いしますね"
         }
       ]
     },
@@ -2379,7 +2379,7 @@
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "物語の前に、役を決めましょう。どんな人物にしますか？"
+          "text": "物語の前に 役を決めましょう どんな人物にしますか？"
         }
       ]
     },
@@ -2393,13 +2393,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "俺は{pc}。{pcTitle}でいく"
+          "text": "俺は{pc} {pcTitle}でいく"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "役がそろいましたね。では、始めましょう"
+          "text": "役がそろいましたね では 始めましょう"
         }
       ]
     },
@@ -2413,19 +2413,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "旅人は少し考えてから、指を折って数える"
+          "text": "旅人は少し考えてから 指を折って数える"
         },
         {
           "speaker": "sai",
           "role": "旅人オル／物語",
           "face": "normal",
-          "text": "朝から船と汽車を三つ。どこも、人でいっぱいだったよ"
+          "text": "朝から船と汽車を三つ どこも 人でいっぱいだったよ"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "sad",
-          "text": "それは、疲れますね……"
+          "text": "それは 疲れますね……"
         }
       ]
     },
@@ -2439,13 +2439,13 @@
           "speaker": "sai",
           "role": "旅人オル／物語",
           "face": "normal",
-          "text": "普段？ 薄い紅茶かな。香りが強すぎないのがいい"
+          "text": "普段？ 薄い紅茶かな 香りが強すぎないのがいい"
         },
         {
           "speaker": "sai",
           "role": "旅人オル／物語",
           "face": "normal",
-          "text": "飲みながら、何も考えない時間が好きなんだ"
+          "text": "飲みながら 何も考えない時間が好きなんだ"
         }
       ]
     },
@@ -2459,19 +2459,19 @@
           "speaker": "sai",
           "role": "旅人オル／物語",
           "face": "normal",
-          "text": "仕事の打ち合わせが続いてね。ずっと話してた"
+          "text": "仕事の打ち合わせが続いてね ずっと話してた"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "旅人は喉に手を当て、小さく笑った"
+          "text": "旅人は喉に手を当て 小さく笑った"
         },
         {
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……声、少し休ませたいのかもしれません"
+          "text": "……声 少し休ませたいのかもしれません"
         }
       ]
     },
@@ -2485,13 +2485,13 @@
           "speaker": "sai",
           "role": "旅人オル／物語",
           "face": "normal",
-          "text": "窓の灯りが見えたんだ。あの席なら、静かに座れそうだなって"
+          "text": "窓の灯りが見えたんだ あの席なら 静かに座れそうだなって"
         },
         {
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "静けさに惹かれた客か。覚えておこう"
+          "text": "静けさに惹かれた客か 覚えておこう"
         }
       ]
     },
@@ -2505,13 +2505,13 @@
           "speaker": "sai",
           "role": "旅人オル／物語",
           "face": "normal",
-          "text": "明日の朝の便で、生まれた町へ帰るんだ"
+          "text": "明日の朝の便で 生まれた町へ帰るんだ"
         },
         {
           "speaker": "sai",
           "role": "旅人オル／物語",
           "face": "normal",
-          "text": "帰る前に、一息つきたくてね"
+          "text": "帰る前に 一息つきたくてね"
         }
       ]
     },
@@ -2525,13 +2525,13 @@
           "speaker": "sai",
           "role": "旅人オル／物語",
           "face": "normal",
-          "text": "家では毎晩、同じ紅茶を淹れてた。母の真似でね"
+          "text": "家では毎晩 同じ紅茶を淹れてた 母の真似でね"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "旅人の声が、少しだけやわらかくなる"
+          "text": "旅人の声が 少しだけやわらかくなる"
         }
       ]
     },
@@ -2545,7 +2545,7 @@
           "speaker": "sai",
           "role": "旅人オル／物語",
           "face": "normal",
-          "text": "昼間、昔よく行った店を探したんだ。もう、なかったけど"
+          "text": "昼間 昔よく行った店を探したんだ もう なかったけど"
         },
         {
           "speaker": "hajime",
@@ -2557,7 +2557,7 @@
           "speaker": "sai",
           "role": "旅人オル／物語",
           "face": "normal",
-          "text": "だから、似た灯りを見つけて、つい入っちゃった"
+          "text": "だから 似た灯りを見つけて つい入っちゃった"
         }
       ]
     },
@@ -2571,13 +2571,13 @@
           "speaker": "sai",
           "role": "旅人オル／物語",
           "face": "normal",
-          "text": "この店、窓と棚の感じが、昔の店に似てるんだ"
+          "text": "この店 窓と棚の感じが 昔の店に似てるんだ"
         },
         {
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……古いメニューの棚、ずっと見てましたね"
+          "text": "……古いメニューの棚 ずっと見てましたね"
         }
       ]
     },
@@ -2591,13 +2591,13 @@
           "speaker": "sai",
           "role": "旅人オル／物語",
           "face": "normal",
-          "text": "山の道を、ずっと一人で歩いてきたよ。静かだった"
+          "text": "山の道を ずっと一人で歩いてきたよ 静かだった"
         },
         {
           "speaker": "sai",
           "role": "旅人オル／物語",
           "face": "normal",
-          "text": "最後に人と話したのは、朝だったかな"
+          "text": "最後に人と話したのは 朝だったかな"
         }
       ]
     },
@@ -2611,13 +2611,13 @@
           "speaker": "sai",
           "role": "旅人オル／物語",
           "face": "normal",
-          "text": "いつも？ 店の人に、おすすめを聞くのが好きなんだ"
+          "text": "いつも？ 店の人に おすすめを聞くのが好きなんだ"
         },
         {
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……おすすめを聞く客か。責任重大だな"
+          "text": "……おすすめを聞く客か 責任重大だな"
         }
       ]
     },
@@ -2631,19 +2631,19 @@
           "speaker": "sai",
           "role": "旅人オル／物語",
           "face": "normal",
-          "text": "今日ね、橋で面白い鳥を見たんだ。誰にも言えなくて"
+          "text": "今日ね 橋で面白い鳥を見たんだ 誰にも言えなくて"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "旅人は話の続きを、言いかけてやめた"
+          "text": "旅人は話の続きを 言いかけてやめた"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "（続き、聞きたいな）"
+          "text": "（続き 聞きたいな）"
         }
       ]
     },
@@ -2657,13 +2657,13 @@
           "speaker": "sai",
           "role": "旅人オル／物語",
           "face": "normal",
-          "text": "奥から笑い声が聞こえてね。楽しそうだなって"
+          "text": "奥から笑い声が聞こえてね 楽しそうだなって"
         },
         {
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……にぎやかなのが、嫌じゃないんですね"
+          "text": "……にぎやかなのが 嫌じゃないんですね"
         }
       ]
     },
@@ -2677,19 +2677,19 @@
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……静けさを求める客か。香りも控えめがいい"
+          "text": "……静けさを求める客か 香りも控えめがいい"
         },
         {
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……窓辺なら、雨の音だけが聞こえます"
+          "text": "……窓辺なら 雨の音だけが聞こえます"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "なるほど。では、その見立てで進めましょう"
+          "text": "なるほど では その見立てで進めましょう"
         }
       ]
     },
@@ -2703,19 +2703,19 @@
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "旅先であえて「いつもの」を頼むなら、知ってる香りがいいのかな"
+          "text": "旅先であえて「いつもの」を頼むなら 知ってる香りがいいのかな"
         },
         {
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……古いメニューの棚、思い出の席になりそうです"
+          "text": "……古いメニューの棚 思い出の席になりそうです"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "懐かしいものが欲しい、という読みですね"
+          "text": "懐かしいものが欲しい という読みですね"
         }
       ]
     },
@@ -2729,19 +2729,19 @@
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……話し相手が欲しい、か。それなら、座って聞こう"
+          "text": "……話し相手が欲しい か それなら 座って聞こう"
         },
         {
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……カウンターなら、誰かの声が届きますね"
+          "text": "……カウンターなら 誰かの声が届きますね"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "じゃあ、話しやすい席も考えてみましょうか"
+          "text": "じゃあ 話しやすい席も考えてみましょうか"
         }
       ]
     },
@@ -2755,31 +2755,31 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "その時、戸口の鈴が鳴った。雨宿りの漁師たちが、どっと入ってくる"
+          "text": "その時 戸口の鈴が鳴った 雨宿りの漁師たちが どっと入ってくる"
         },
         {
           "speaker": "sai",
           "role": "漁師の親方／物語",
           "face": "normal",
-          "text": "おう、閉める前に一杯頼むぜ！ 五人だ！"
+          "text": "おう 閉める前に一杯頼むぜ！ 五人だ！"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "急に店が賑やかになる。旅人は、少しだけ目を丸くした"
+          "text": "急に店が賑やかになる 旅人は 少しだけ目を丸くした"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "surprise",
-          "text": "閉店の札に、もう手をかけてたんですけど……！"
+          "text": "閉店の札に もう手をかけてたんですけど……！"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "オルさんが一台を待っていますね。まず、漁師たちをどう迎えますか？"
+          "text": "オルさんが一台を待っていますね まず 漁師たちをどう迎えますか？"
         }
       ]
     },
@@ -2793,13 +2793,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc}たちは、漁師たちを奥の大きな卓へ案内する"
+          "text": "{pc}たちは 漁師たちを奥の大きな卓へ案内する"
         },
         {
           "speaker": "sai",
           "role": "漁師の親方／物語",
           "face": "normal",
-          "text": "おう、奥か。いい席じゃねえか"
+          "text": "おう 奥か いい席じゃねえか"
         }
       ]
     },
@@ -2813,13 +2813,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "{pc}は親方を指して、あの人はこの港のことに詳しいとオルに伝えた"
+          "text": "{pc}は親方を指して あの人はこの港のことに詳しいとオルに伝えた"
         },
         {
           "speaker": "sai",
           "role": "旅人オル／物語",
           "face": "normal",
-          "text": "じゃあ今度、港のことを聞いてみようかな"
+          "text": "じゃあ今度 港のことを聞いてみようかな"
         }
       ]
     },
@@ -2833,13 +2833,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "店番は灯りを落とし、親方の耳元で、少し声を抑えてほしいと頼んだ"
+          "text": "店番は灯りを落とし 親方の耳元で 少し声を抑えてほしいと頼んだ"
         },
         {
           "speaker": "sai",
           "role": "漁師の親方／物語",
           "face": "normal",
-          "text": "おっと、外と同じ声でしゃべってたか。悪いな"
+          "text": "おっと 外と同じ声でしゃべってたか 悪いな"
         }
       ]
     },
@@ -2853,19 +2853,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "漁師たちはすぐに落ち着き、店に心地よいざわめきが戻る"
+          "text": "漁師たちはすぐに落ち着き 店に心地よいざわめきが戻る"
         },
         {
           "speaker": "sai",
           "role": "漁師の親方／物語",
           "face": "normal",
-          "text": "いい店だな、ここは。また来るぜ"
+          "text": "いい店だな ここは また来るぜ"
         },
         {
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "smile",
-          "text": "よし、旅人の一台に戻ろう"
+          "text": "よし 旅人の一台に戻ろう"
         }
       ]
     },
@@ -2879,13 +2879,13 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "少し手間取ったが、漁師たちは席に収まった。旅人を待たせてしまう"
+          "text": "少し手間取ったが 漁師たちは席に収まった 旅人を待たせてしまう"
         },
         {
           "speaker": "sai",
           "role": "旅人オル／物語",
           "face": "normal",
-          "text": "俺は待てるよ。先に、あの人たちに出してあげて"
+          "text": "俺は待てるよ 先に あの人たちに出してあげて"
         }
       ]
     },
@@ -2899,19 +2899,19 @@
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "お冷やを出すつもりが、親方の前に店番の紅茶を置いてしまった"
+          "text": "お冷やを出すつもりが 親方の前に店番の紅茶を置いてしまった"
         },
         {
           "speaker": "sai",
           "role": "漁師の親方／物語",
           "face": "normal",
-          "text": "お、紅茶か。揺れねえところで飲むのは久しぶりだ！"
+          "text": "お 紅茶か 揺れねえところで飲むのは久しぶりだ！"
         },
         {
           "speaker": "sai",
           "role": "GM／場面",
           "face": "normal",
-          "text": "親方が大きな手で小さなカップを持ち上げる。オルも吹き出した"
+          "text": "親方が大きな手で小さなカップを持ち上げる オルも吹き出した"
         }
       ]
     },
@@ -2925,13 +2925,13 @@
           "speaker": "hajime",
           "role": "PL／卓の会話",
           "face": "excited",
-          "text": "{pc}が親方の前に出る。『ご注文、まとめて伺います！』"
+          "text": "{pc}が親方の前に出る 『ご注文 まとめて伺います！』"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "話術で判定です。目標は30"
+          "text": "話術で判定です 目標は30"
         }
       ]
     },
@@ -2945,13 +2945,13 @@
           "speaker": "regulara",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "{pc:regulara}が五人分の支度にかかる。腕の見せどころだ"
+          "text": "{pc:regulara}が五人分の支度にかかる 腕の見せどころだ"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "手際で判定です。目標は30"
+          "text": "手際で判定です 目標は30"
         }
       ]
     },
@@ -2965,13 +2965,13 @@
           "speaker": "regularb",
           "role": "PL／卓の会話",
           "face": "normal",
-          "text": "……{pc:regularb}は、店全体を見て席を決めます"
+          "text": "……{pc:regularb}は 店全体を見て席を決めます"
         },
         {
           "speaker": "sai",
           "role": "GM／卓の会話",
           "face": "normal",
-          "text": "観察で判定です。目標は30"
+          "text": "観察で判定です 目標は30"
         }
       ]
     }
@@ -3013,13 +3013,13 @@
     "theme": "harbor",
     "number": "R1",
     "genre": "日常ミステリー",
-    "tagline": "閉店まぎわの港町。旅人の「普通の一台」を探す。",
+    "tagline": "閉店まぎわの港町 旅人の「普通の一台」を探す",
     "image": "../../img/backgrounds/trpg_ordinary_room.webp",
     "sceneAlt": "雨の港を望む茶房。メニュー、窓辺、荷札、カウンター、カップとノート。",
     "location": "港町ノーラ / 波止場の灯",
-    "atmosphere": "雨ににじむ港の灯り。閉店まで、もう少し。",
-    "coverHeading": "閉店前の茶房に、旅人がひとり。",
-    "coverRule": "部屋を調べ、仲間と相談し、一台を提案する。",
+    "atmosphere": "雨ににじむ港の灯り 閉店まで もう少し",
+    "coverHeading": "閉店前の茶房に 旅人がひとり",
+    "coverRule": "部屋を調べ 仲間と相談し 一台を提案する",
     "titleLines": [
       "閉店後の港町"
     ],
@@ -3029,62 +3029,62 @@
       "approach": "添える言葉",
       "tactic": "来客への対応"
     },
-    "prepareTitle": "旅人に、どんな時間を用意する？",
-    "prepareDescription": "香りを一つ、席を一つ。手がかりを組み合わせて提案しよう。",
-    "serveTitle": "一台を出すとき、どう声をかける？",
-    "serveDescription": "旅人に添える、最初の言葉を選ぶ。",
-    "hypothesisTitle": "旅人の「普通」は、どんな時間？",
+    "prepareTitle": "旅人に どんな時間を用意する？",
+    "prepareDescription": "香りを一つ 席を一つ 手がかりを組み合わせて提案しよう",
+    "serveTitle": "一台を出すとき どう声をかける？",
+    "serveDescription": "旅人に添える 最初の言葉を選ぶ",
+    "hypothesisTitle": "旅人の「普通」は どんな時間？",
     "arrivalRole": "旅人オル／物語",
-    "exploreIdle": "気になる場所を三箇所調べましょう。仲間に相談してもいいですよ",
-    "listenIdle": "まずは旅人の言葉を待ってみましょう。サイコロは二つです",
-    "prepareIdle": "準備を選ぼう。仲間がいれば、スキルも頼める",
-    "serveIdle": "声のかけ方を選んだら、旅人を案内しましょう",
-    "endingIdle": "この晩の話は、ここまで。次は、また別の本で会おう",
+    "exploreIdle": "気になる場所を三箇所調べましょう 仲間に相談してもいいですよ",
+    "listenIdle": "まずは旅人の言葉を待ってみましょう サイコロは二つです",
+    "prepareIdle": "準備を選ぼう 仲間がいれば スキルも頼める",
+    "serveIdle": "声のかけ方を選んだら 旅人を案内しましょう",
+    "endingIdle": "この晩の話は ここまで 次は また別の本で会おう",
     "phases": {
       "listen": {
         "kicker": "01 / 話を聞く",
-        "title": "世界一、普通？",
-        "description": "旅人は何を求めているのだろう。まずは、少し話を聞いてみる。",
+        "title": "世界一 普通？",
+        "description": "旅人は何を求めているのだろう まずは 少し話を聞いてみる",
         "button": "言葉を待つ"
       },
       "interview": {
         "kicker": "02 / 旅人と話す",
-        "title": "旅人に、何を聞く？",
-        "description": "オルに聞きたいことを選ぼう。",
-        "button": "話を聞き終えて、店内を調べる"
+        "title": "旅人に 何を聞く？",
+        "description": "オルに聞きたいことを選ぼう",
+        "button": "話を聞き終えて 店内を調べる"
       },
       "explore": {
         "kicker": "03 / 店内を調べる",
         "title": "旅人の「普通」を探す",
-        "description": "気になる場所を三箇所選ぼう。三つの手がかりをもとに、みんなの見立てを話そう。",
+        "description": "気になる場所を三箇所選ぼう 三つの手がかりをもとに みんなの見立てを話そう",
         "button": "見立てを話す"
       },
       "twist": {
         "kicker": "04 / 思わぬ来客",
         "title": "雨宿りの漁師たち",
-        "description": "閉店まぎわにお客が五人。オルを待たせずに案内しよう。",
+        "description": "閉店まぎわにお客が五人 オルを待たせずに案内しよう",
         "button": "この手で切り抜ける"
       },
       "prepare": {
         "kicker": "05 / 一台を用意する",
-        "title": "香りと、過ごす場所",
-        "description": "オルに出す香りと、案内する席を選ぼう。",
+        "title": "香りと 過ごす場所",
+        "description": "オルに出す香りと 案内する席を選ぼう",
         "button": "一台を準備する"
       },
       "serve": {
         "kicker": "06 / 席へ案内する",
-        "title": "最後に、どう声をかける？",
-        "description": "言葉を添えることも、少し待つこともできる。",
+        "title": "最後に どう声をかける？",
+        "description": "言葉を添えることも 少し待つこともできる",
         "button": "旅人を席へ案内する"
       },
       "ending": {
         "kicker": "卓を囲んで",
         "title": "おつかれさま",
-        "description": "オルが頼んだ「普通の一台」は、どんな一台だった？"
+        "description": "オルが頼んだ「普通の一台」は どんな一台だった？"
       }
     },
-    "help": "旅人に質問し、店内を調べて三つの手がかりから見立てを話し合います。途中で思わぬ来客があり、切り抜け方を選びます。最後に香り・席・声のかけ方を選びます。相談やメモの読み返しは何度でもできます。",
-    "exitText": "この卓はここで終わります。次に遊ぶと、オルの頼みたい一台が変わることがあります。",
+    "help": "旅人に質問し 店内を調べて三つの手がかりから見立てを話し合います 途中で思わぬ来客があり 切り抜け方を選びます 最後に香り・席・声のかけ方を選びます 相談やメモの読み返しは何度でもできます",
+    "exitText": "この卓はここで終わります 次に遊ぶと オルの頼みたい一台が変わることがあります",
     "endingKicker": "この晩の結末",
     "stats": {
       "eye": "観察",
@@ -3093,7 +3093,7 @@
       "nerve": "度胸"
     },
     "declareTitle": "どうする？ 行動を宣言しよう",
-    "declareHint": "誰が、どの能力で動くかを決める。宣言すると、GMが目標値を告げる",
+    "declareHint": "誰が どの能力で動くかを決める 宣言すると GMが目標値を告げる",
     "sheetTitle": "キャラクターシート",
     "target": "GMの裁定 · 目標値30（19以上でひと手間）",
     "choiceArt": {
@@ -3106,9 +3106,9 @@
         "hypotheses": 2
       }
     },
-    "twistTitle": "店が急に賑やかに。どうする？",
-    "interviewIdle": "旅人に聞けるのは二つまでです。何を聞きましょう？",
-    "twistIdle": "どう切り抜けますか？ 手を選んで、誰が動くか決めましょう",
+    "twistTitle": "店が急に賑やかに どうする？",
+    "interviewIdle": "旅人に聞けるのは二つまでです 何を聞きましょう？",
+    "twistIdle": "どう切り抜けますか？ 手を選んで 誰が動くか決めましょう",
     "planTitle": "旅人への提案"
   },
   "pictureBook": {
@@ -3117,25 +3117,25 @@
         "image": "../../img/ui/trpg/picturebook/regular-harbor/01.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/regular-harbor/01-portrait.webp",
         "alt": "雨の港町。波止場の灯りが水面に映っている",
-        "text": "港町ノーラ。雨ににじむ港の灯り。"
+        "text": "港町ノーラ 雨ににじむ港の灯り"
       },
       {
         "image": "../../img/ui/trpg/picturebook/regular-harbor/02.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/regular-harbor/02-portrait.webp",
         "alt": "雨の窓辺で、小さな卓を囲む茶房の客",
-        "text": "茶房「波止場の灯」には、雨を避けた人たちがまだ残っている。"
+        "text": "茶房「波止場の灯」には 雨を避けた人たちがまだ残っている"
       },
       {
         "image": "../../img/ui/trpg/picturebook/regular-harbor/03.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/regular-harbor/03-portrait.webp",
         "alt": "カウンターで布を使ってカップを拭く店番の手元",
-        "text": "閉店まで、もう少し。店番はカウンターで、洗い終えたカップを拭いている。"
+        "text": "閉店まで もう少し 店番はカウンターで 洗い終えたカップを拭いている"
       },
       {
         "image": "../../img/ui/trpg/picturebook/regular-harbor/04.webp",
         "portraitImage": "../../img/ui/trpg/picturebook/regular-harbor/04-portrait.webp",
         "alt": "濡れた外套のオルが、閉店の札のある戸口に立っている",
-        "text": "閉店の札を裏返しかけたとき、濡れた外套の旅人オルが戸口に立った。"
+        "text": "閉店の札を裏返しかけたとき 濡れた外套の旅人オルが戸口に立った"
       }
     ]
   },
@@ -3145,8 +3145,8 @@
   },
   "campaign": {
     "aftermath": {
-      "true": "次の寄港の日、オルは迷わず「波止場の灯」の扉を開けた。",
-      "bad": "閉店の札を返してからも、オルの注文を聞き直せばよかったと気にかかった。"
+      "true": "次の寄港の日 オルは迷わず「波止場の灯」の扉を開けた",
+      "bad": "閉店の札を返してからも オルの注文を聞き直せばよかったと気にかかった"
     },
     "seats": [
       {
@@ -3186,13 +3186,13 @@
     "max": 5,
     "nameMax": 6,
     "title": "あなたのキャラクターを作る",
-    "intro": "この物語で演じる店番を決めよう。出自・能力値は、卓のあいだずっと使う",
+    "intro": "この物語で演じる店番を決めよう 出自・能力値は 卓のあいだずっと使う",
     "archetypes": [
       {
         "id": "apprentice",
         "name": "フィン",
         "title": "見習い店番",
-        "trait": "人の話を聞くのが上手い。手は、まだ少し慌てる",
+        "trait": "人の話を聞くのが上手い 手は まだ少し慌てる",
         "stats": {
           "eye": 3,
           "hand": 2,
@@ -3205,7 +3205,7 @@
         "id": "sailor",
         "name": "マル",
         "title": "船乗り帰りの手伝い",
-        "trait": "港の仕事で鍛えた度胸。茶房の作法は覚えたて",
+        "trait": "港の仕事で鍛えた度胸 茶房の作法は覚えたて",
         "stats": {
           "eye": 2,
           "hand": 3,
@@ -3217,7 +3217,7 @@
         "id": "regular",
         "name": "テオ",
         "title": "本好きの常連",
-        "trait": "店のことは本で読んで知っている。手を動かすのは苦手",
+        "trait": "店のことは本で読んで知っている 手を動かすのは苦手",
         "stats": {
           "eye": 4,
           "hand": 1,
@@ -3227,10 +3227,10 @@
       }
     ],
     "statHelp": {
-      "eye": "よく見て、気づく力\n調べる・様子を見るときに使う",
+      "eye": "よく見て 気づく力\n調べる・様子を見るときに使う",
       "hand": "手先の器用さ\n道具を使う・準備するときに使う",
       "talk": "話す・聞く力\n人と向き合うときに使う",
-      "nerve": "怖がらない力\n危ない場面や、勇気が要るときに使う"
+      "nerve": "怖がらない力\n危ない場面や 勇気が要るときに使う"
     }
   },
   "companionBuilds": {
@@ -3240,7 +3240,7 @@
           "id": "nico",
           "name": "ニコ",
           "title": "香りの案内役",
-          "trait": "香りと炭の支度なら店一番。怖い話は苦手",
+          "trait": "香りと炭の支度なら店一番 怖い話は苦手",
           "likes": "新しい香りを確かめること",
           "stats": {
             "eye": 2,
@@ -3254,7 +3254,7 @@
           "id": "pippin",
           "name": "ピピン",
           "title": "流しの香り師",
-          "trait": "旅先の香りに詳しい。初めての注文にも、まず香りを確かめる",
+          "trait": "旅先の香りに詳しい 初めての注文にも まず香りを確かめる",
           "likes": "旅先で見つけた香り",
           "stats": {
             "eye": 2,
@@ -3272,7 +3272,7 @@
           "id": "luca",
           "name": "ルカ",
           "title": "窓辺の絵描き",
-          "trait": "よく見て、よく描く。口数は少ない",
+          "trait": "よく見て よく描く 口数は少ない",
           "likes": "雨の日の窓",
           "stats": {
             "eye": 5,
@@ -3286,7 +3286,7 @@
           "id": "leaf",
           "name": "リーフ",
           "title": "絵を描く看板猫",
-          "trait": "人の言葉は話せない。よく見て、絵で伝える",
+          "trait": "人の言葉は話せない よく見て 絵で伝える",
           "likes": "窓辺の日だまり",
           "stats": {
             "eye": 5,
@@ -3304,13 +3304,13 @@
     "close": "trpg_regular_harbor_session_zero_close"
   },
   "interview": {
-    "title": "旅人に、何を聞く？",
-    "prompt": "聞けるのは二つまで。旅人の『普通』に近づく質問を選ぼう",
+    "title": "旅人に 何を聞く？",
+    "prompt": "聞けるのは二つまで 旅人の『普通』に近づく質問を選ぼう",
     "picks": 2,
     "topics": [
       {
         "id": "journey",
-        "label": "どこから来て、どこへ行くのか",
+        "label": "どこから来て どこへ行くのか",
         "description": "旅の道のりを聞く"
       },
       {
