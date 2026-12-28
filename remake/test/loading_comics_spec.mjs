@@ -6,6 +6,8 @@ import { selectFlavor, recordFlavor } from '../js/core/loading-flavor-view.js';
 import { AF_MASTER_ART } from '../js/daily/shop-art-af-master.js';
 import { AFSAHR_ART } from '../js/daily/shop-art-afsahr.js';
 import { DOBAJ_ART } from '../js/daily/shop-art-dobaj.js';
+import { JIBIER_ART } from '../js/daily/shop-art-jibier.js';
+import { NIGHTSIDE_ART } from '../js/daily/shop-art-nightside.js';
 import { FUWARI_ART } from '../js/daily/shop-art-fuwari.js';
 import { FORCEFECT_ART } from '../js/daily/shop-art-forcefect.js';
 import { ONEPAN_ART } from '../js/daily/shop-art-onepan.js';
@@ -185,7 +187,7 @@ assert.equal(gameLoadingOptions(fresh, { record: false }).onRead, null, 'preview
 {
   const html = readFileSync(root + 'remake/index.html', 'utf8');
   assert(html.includes('import("./js/core/loading-flavor-view.js")'));
-  const shop = { ...AF_MASTER_ART, ...AFSAHR_ART, ...DOBAJ_ART, ...FORCEFECT_ART, ...FUWARI_ART, ...ONEPAN_ART };
+  const shop = { ...AF_MASTER_ART, ...AFSAHR_ART, ...DOBAJ_ART, ...JIBIER_ART, ...NIGHTSIDE_ART, ...FORCEFECT_ART, ...FUWARI_ART, ...ONEPAN_ART };
   assert.deepEqual(LOADING_FLAVORS.map(f => f.id).sort(), Object.keys(shop).sort());
   const flavors = JSON.parse(readFileSync(root + 'data/flavors.json', 'utf8')).flavors;
   for (const { id, src, maker, name, lines } of LOADING_FLAVORS) {
