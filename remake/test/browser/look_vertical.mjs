@@ -1086,7 +1086,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       assert.equal(await page.evaluate(() => document.querySelector(".vt-shell").dataset.sheet), "coach");
       assert.equal(await page.locator("#fx .lime-coach").count(), 0, "no hidden landscape coach in portrait-only mode");
       assert.equal((await page.locator(t("sheet-coach-lime-bubble")).innerText()).replace(/\s+/g, ""),
-        "LIMEにメッセージが届いた！この案内かLIMEボタンをタップして 街の人から届いたトークを読もう");
+        "LIMEにメッセージが届いた！この案内かLIMEボタンをタップして街の人から届いたトークを読もう");
       assert(await page.locator(`${t("vt-chip-lime")} > span`).evaluate(node => node.scrollWidth <= node.clientWidth), "「LIMEを開く」を途中で切らない");
       if (via === "bubble") await page.locator(t("sheet-coach-lime-bubble")).tap();
       else await page.locator(t("vt-chip-lime")).tap();
@@ -1175,7 +1175,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     await page.evaluate(async () => {
       const { modal } = await import("./js/core/ui.js");
       window.dialogPicks = [];
-      void modal({ title: "家で休む", className: "rest-modal", body: "焦げたソファで横になる。<br><b>体力</b>が少し戻る。",
+      void modal({ title: "家で休む", className: "rest-modal", body: "焦げたソファで横になる<br><b>体力</b>が少し戻る",
         options: [{ label: "少し休む", sub: "体力 +20", value: "short", primary: true, test: "rest-short" },
           { label: "一日休む", sub: "体力 全回復", value: "full", test: "rest-full" }, { label: "やめる", value: null, test: "rest-cancel" }] })
         .then((value) => window.dialogPicks.push(value));
@@ -1184,7 +1184,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
     assert.equal(await page.locator("#modal .modal-box.rest-modal").count(), 1, "the dialog box keeps its class for the game");
     assert.equal(await page.locator("#modal :is(h3, .modal-body, .modal-actions)").count(), 0, "no hidden landscape dialog parts");
     assert.equal(await page.locator(".vt-name.place b").textContent(), "家で休む");
-    assert.equal(await page.locator(".vt-glass.ask .vt-text").textContent(), "焦げたソファで横になる。体力が少し戻る。");
+    assert.equal(await page.locator(".vt-glass.ask .vt-text").textContent(), "焦げたソファで横になる 体力が少し戻る");
     assert.deepEqual(await page.locator(".vt-choice").evaluateAll((nodes) => nodes.map((node) => [node.dataset.test, node.innerText.replace(/\s+/g, " ").trim()])),
       [["vt-rest-short", "少し休む 体力 +20"], ["vt-rest-full", "一日休む 体力 全回復"], ["vt-rest-cancel", "やめる"]]);
     await pad(page, "down");

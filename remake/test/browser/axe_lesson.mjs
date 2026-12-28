@@ -115,7 +115,7 @@ async function completeTapPullLesson(page, first = false) {
   assert.equal(await root.getAttribute("data-input-mode"), "tap-pull");
   assert.match(await text(welcome), first ? /斧は初めて/ : /お金も体力も使わない/);
   assert.match(await text(welcome), /上へスワイプして投げる/);
-  assert.doesNotMatch(await text(welcome), /横 縦 回転/);
+  assert.doesNotMatch(await text(welcome), /横縦回転/);
   assert.equal(await root.getAttribute("data-paused"), "true");
   await page.clock.runFor(800);
   assert.equal(await root.getAttribute("data-player-throws"), "0");
@@ -167,7 +167,7 @@ async function completeTapPullLesson(page, first = false) {
   await phase(page, "summary");
   const farewell = await text(page.locator(".axe-rush .results .quote"));
   assert.match(farewell, first ? /ここからが本番/ : /いつでも無料で復習/);
-  assert.doesNotMatch(farewell, /横 縦 回転/);
+  assert.doesNotMatch(farewell, /横縦回転/);
   await action(page, first);
   const result = await page.evaluate(() => window.lessonPromise);
   assert(result.completed && !result.cancelled && result.tutorial);
