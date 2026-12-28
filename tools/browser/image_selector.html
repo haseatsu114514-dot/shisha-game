@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>画像選別 ｜ 水煙前線</title>
+<style>
+:root{color-scheme:dark;--bg:#100e17;--surface:#1a1823;--lift:#292533;--line:#3a3546;--text:#f7f3eb;
+  --muted:#b9b4c5;--gold:#f2c57e;--good:#94ddc8;--bad:#ffacaa;--blue:#b1c9ff}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:var(--text);background:var(--bg);font:15px/1.55 "Hiragino Sans","Noto Sans CJK JP","Yu Gothic",sans-serif}
+h1,h2,h3,p{margin:0}
+h1{font-size:18px;letter-spacing:.05em}
+h2{font-size:20px}
+h3{font-size:15px}
+small,.small,summary{color:var(--muted);font-weight:600;font-size:13px}
+button,input,textarea,select{font:inherit;color:inherit;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;max-width:100%;min-width:0}
+input,textarea,select{background:var(--bg)}
+button,summary,select{cursor:pointer}
+button{font-size:14px;font-weight:600;transition:background .12s,border-color .12s}
+button:disabled{opacity:.43;cursor:default}
+button:enabled:hover,button[aria-pressed=true]{border-color:var(--gold);background:var(--lift)}
+button:focus-visible,summary:focus-visible,input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:2px}
+button.primary{background:var(--gold);color:#291a0a;border-color:transparent}
+button.primary:enabled:hover{background:#ffda9e}
+button.quiet{background:none;border-color:transparent;color:var(--muted)}
+a{color:var(--gold)}
+.flex,header,nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.grow{flex:1;min-width:0}
+header{background:var(--surface);border-bottom:1px solid var(--line);padding:12px clamp(12px,2vw,32px);gap:12px}
+header svg{color:var(--gold)}
+#project{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:5em;color:var(--muted)}
+#start{max-width:800px;padding:clamp(40px,9vh,115px) 20px;margin:auto;text-align:center}
+#start h2{font-family:"Yu Mincho","Noto Serif CJK JP",serif;font-size:clamp(26px,5.5vw,39px);font-weight:600;letter-spacing:.04em;margin:18px 0 12px}
+#start p{color:var(--muted);margin:0 auto 24px;text-wrap:balance}
+#start .mark{width:min(230px,65%);display:block;margin:auto}
+.startCard{border:1px solid var(--line);background:var(--surface);padding:24px;border-radius:16px;max-width:550px;margin:auto}
+.startCard input{width:100%;margin:6px 0 14px}
+.startCard label{text-align:left;display:block}
+.startCard button{padding:11px 18px}
+.startCard .flex{justify-content:center}
+.startCard .choices button{flex:1 1 160px}
+#resume{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+#resume select{flex:1}
+#start footer{margin:20px auto}
+#workspace{display:grid;grid-template-columns:minmax(340px,38%) minmax(0,1fr);height:calc(100dvh - var(--header,70px))}
+#library,#inspect{min-height:0;min-width:0}
+#library{display:flex;flex-direction:column;border-right:1px solid var(--line)}
+.pad{padding:14px}
+#filters{gap:6px;margin-top:12px}
+#filters button{font-size:13px;padding:6px 9px}
+#filters button[aria-pressed=true]{color:var(--gold)}
+#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px;
+  grid-auto-rows:max-content;align-content:start;overflow:auto;min-height:0;flex:1;padding:4px 14px 14px}
+.tile{padding:4px;border-radius:9px;overflow:hidden;position:relative;min-width:0;text-align:left}
+.tile[aria-current=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.tile img{width:100%;aspect-ratio:1;object-fit:contain;display:block;background:#0a090f;border-radius:6px}
+.tile span{padding:3px 2px 0;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.tile b{position:absolute;top:8px;left:8px;font-size:12px;border-radius:5px;padding:2px 5px;background:#0a0911eb}
+[data-state="採用"]{color:var(--good)}
+[data-state="候補"]{color:var(--gold)}
+[data-state="保留"]{color:var(--blue)}
+[data-state="不採用"]{color:var(--bad)}
+#paging{border-top:1px solid var(--line);padding:9px 14px}
+#inspect{overflow:auto;display:flex;flex-direction:column;padding:16px clamp(12px,2vw,32px);gap:12px}
+#inspect h2{font-size:16px;overflow-wrap:anywhere}
+#views{display:flex;gap:12px;flex:1 0 220px}
+figure{display:flex;flex-direction:column;min-width:0;flex:1;margin:0;gap:6px}
+figcaption{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pic{position:relative;flex:1;min-height:180px;background-color:#090810;
+  background-image:repeating-conic-gradient(#17151c 0 25%,#121017 0 50%);background-size:24px 24px;overflow:hidden}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+.pic span{position:absolute;bottom:8px;right:8px;background:#14121eda;color:#f4eedf;padding:2px 7px;border-radius:5px;font-size:12px;pointer-events:none}
+#decisions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#decisions button{padding:11px 2px;font-size:16px}
+#decisions button[aria-pressed=true]{border-color:currentColor;background:var(--lift)}
+kbd{font:12px monospace;display:inline-block;border:1px solid var(--line);border-radius:4px;background:#12101b;padding:1px 5px;margin-right:6px;color:var(--muted)}
+#details{display:grid;grid-template-columns:1fr 2fr;gap:12px}
+#details input,textarea{width:100%;display:block;resize:vertical;margin-top:4px;min-height:46px}
+#details label{font-size:13px;color:var(--muted);font-weight:600}
+#details input,textarea{color:var(--text);font:15px/1.6 "Hiragino Sans","Noto Sans CJK JP",sans-serif}
+.navkey{min-width:44px}
+.warn,#notice{color:var(--bad)}
+#notice{padding:8px 16px;background:#321d29;overflow-wrap:anywhere}
+#empty{padding:10vh 8px;text-align:center;color:var(--muted)}
+#empty button{margin-top:12px}
+#position,#page{font-variant-numeric:tabular-nums}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:3;border:1px solid var(--gold);
+  background:#211e28;padding:10px 16px;border-radius:8px;width:max-content;max-width:90vw;pointer-events:none}
+dialog{border:1px solid var(--line);color:var(--text);background:var(--surface);border-radius:16px;padding:22px;width:min(520px,94vw);max-height:92dvh}
+dialog::backdrop{background:#080610cc}
+dialog p{margin:12px 0;white-space:pre-line;overflow-wrap:anywhere}
+dialog h2{color:var(--gold)}
+dialog .flex{justify-content:flex-end;margin-top:14px}
+dialog pre{font:13px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:26vh;overflow:auto}
+#zoom{width:98vw;max-width:98vw;max-height:98dvh;height:98dvh;padding:12px;overflow:hidden}
+#zoom[open]{display:flex;flex-direction:column}
+#zoom .flex{margin:0 0 10px}
+#zoomName{overflow-wrap:anywhere}
+#full{min-height:0;flex:1;overflow:auto}
+#full img{width:100%;height:100%;object-fit:contain;display:block;cursor:zoom-in}
+#full.native img{width:auto;height:auto;cursor:zoom-out}
+@media(max-width:850px){
+  header{gap:6px;padding:10px}
+  header svg{width:22px}
+  header h1{font-size:16px}
+  button,select,input,textarea{font-size:14px;padding:8px}
+  #project{max-width:calc(100vw - 145px)}
+  #commands{order:1;flex-basis:100%;gap:5px}
+  #commands button{padding:8px 6px}
+  #saved{margin-right:auto}
+  #start h2{font-size:clamp(21px,6.5vw,30px)}
+  #project{max-width:none;min-width:0}
+  #workspace{display:flex;flex-direction:column;height:auto}
+  #inspect{order:-1;overflow:visible;padding:12px;gap:9px}
+  #views{flex-basis:clamp(210px,37dvh,420px);gap:6px}
+  #library{border-top:1px solid var(--line);border-right:none;min-height:350px}
+  #tiles{overflow:visible;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:7px}
+  #decisions{gap:5px}
+  kbd{display:none}
+  #details{grid-template-columns:1fr;gap:6px}
+  #start{padding:26px 14px}
+  .startCard{padding:16px}
+  #inspect h2{font-size:14px}
+  #inspect .flex{gap:6px}
+  .tile span{font-size:12px}
+  #toGrid{display:block!important}
+}
+@media(max-width:395px){
+  #commands{display:grid;grid-template-columns:repeat(3,1fr)}
+  #saved{grid-column:span 3;font-weight:400;font-size:12px}
+  #commands button,#inspect>.flex button{font-size:13px;padding:8px 5px}
+  #inspect .navkey{min-width:35px}
+  #inspect>.flex{gap:4px}
+  #position{font-size:13px}
+  #views{flex-basis:clamp(190px,35dvh,300px)}
+  .pic{min-height:150px}
+  #start .mark{width:45%}
+  #start h2{margin-top:10px}
+  #start p{font-size:13px}
+}
+</style>
+<header>
+  <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="6" y="3" width="19" height="19" rx="3"/><path d="M3 7v15q0 3 3 3h15M9 17l5-5 3 3 5-6"/><circle cx="12" cy="8" r="1.1"/></svg>
+  <h1>画像選別</h1><span class="grow" id="project">水煙前線</span>
+  <nav id="commands" hidden>
+    <small id="saved" role="status"></small>
+    <button id="switch">案件切替</button>
+    <button id="refresh">画像の再選択</button>
+    <button id="export" class="primary">結果を保存</button>
+  </nav>
+  <button id="help" class="quiet">使い方</button>
+</header>
+<div id="notice" hidden role="alert"></div>
+<main id="start">
+  <svg viewBox="0 0 246 140" aria-hidden="true" class="mark">
+    <g stroke="#6e617e" stroke-width="1.6" fill="#252032">
+      <rect x="13" y="32" width="102" height="80" rx="8" transform="rotate(-15 64 72)"/>
+      <rect x="129" y="32" width="102" height="80" rx="8" transform="rotate(15 180 72)"/>
+    </g>
+    <g transform="rotate(-5 122 68)">
+      <rect x="57" y="15" width="132" height="104" rx="8" fill="#322c42" stroke="#e4b974" stroke-width="2"/>
+      <clipPath id="frame"><rect x="66" y="24" width="114" height="76" rx="4"/></clipPath>
+      <g clip-path="url(#frame)"><path fill="#655778" d="M64 23h117v78H64z"/><circle cx="147" cy="49" r="14" fill="#ffda9e"/>
+        <path fill="#bd8c82" d="M65 69Q97 28 132 68T187 59v52H65"/>
+        <path fill="#3b354f" d="M65 94Q116 80 144 65T185 72v34H65"/>
+        <path fill="#211e30" d="M61 82q34-20 75 3t53-3v25H61"/>
+      </g>
+    </g>
+    <circle cx="186" cy="105" r="20" fill="#94ddc8" stroke="#100e17" stroke-width="5"/>
+    <path d="m178 105 6 5 10-11" stroke="#142c2b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </svg>
+  <h2>一枚ずつ、見比べながら。</h2>
+  <p>フォルダから画像を開き、採否とメモを記録できます。<br>画像は端末内で開き、原本はそのままです。</p>
+  <div class="startCard">
+    <label class="small">案件名（省略時はフォルダ名）<input id="name" maxlength="100" placeholder="例　春の背景案"></label>
+    <div id="pending" hidden></div>
+    <div class="flex choices">
+      <button class="primary" id="folder">フォルダを選ぶ</button>
+      <button id="files">画像を複数選ぶ</button>
+    </div>
+    <div class="flex" style="margin-top:12px"><button id="import" class="quiet">JSON・CSVから再開</button></div>
+    <div class="flex" id="resume" hidden><select aria-label="保存済み案件" id="recent"></select><button id="continue">再開</button></div>
+  </div>
+  <footer class="small">PNG ・ JPEG ・ WebP ・ GIF ・ AVIF ほか</footer>
+</main>
+<main id="workspace" hidden>
+  <section id="library">
+    <div class="pad">
+      <div class="flex"><input class="grow" type="search" id="search" placeholder="ファイル名・タグ・メモ" aria-label="絞り込み"><button id="report">読込結果</button></div>
+      <div id="filters" class="flex"></div>
+    </div>
+    <div id="tiles"></div>
+    <div id="paging" class="flex">
+      <button class="navkey" id="prevPage" aria-label="一覧の前ページ">←</button>
+      <small id="page" class="grow"></small>
+      <button class="navkey" id="nextPage" aria-label="一覧の次ページ">→</button>
+    </div>
+  </section>
+  <section id="inspect">
+    <div id="empty" hidden>表示できる画像がありません。<br><button id="clearFilters">絞り込みを解除</button></div>
+    <div class="flex">
+      <button id="prev" class="navkey" aria-label="前の画像">←</button>
+      <span id="position"></span>
+      <button id="next" class="navkey" aria-label="次の画像">→</button>
+      <span class="grow"></span>
+      <button id="pin">左に固定</button><button id="toGrid" style="display:none">一覧へ</button>
+    </div>
+    <div id="views"></div>
+    <div class="flex"><h2 class="grow" id="path"></h2><small id="size"></small><b id="badge"></b></div>
+    <div id="decisions"></div>
+    <div class="flex"><button id="reset">未選別に戻す</button><button id="undo">元に戻す</button>
+      <span class="grow"></span><label class="small"><input type="checkbox" id="auto" checked> 判定後に次へ</label></div>
+    <div id="details">
+      <label>タグ<input type="text" id="tags" placeholder="夜, 室内" maxlength="400"></label>
+      <label>メモ<textarea id="note" placeholder="残したい点や修正の希望" rows="1" maxlength="4000"></textarea></label>
+    </div>
+  </section>
+</main>
+<input id="dirs" type="file" webkitdirectory multiple hidden>
+<input id="images" type="file" accept="image/*" multiple hidden>
+<input id="results" type="file" accept=".csv,.json" hidden>
+<div id="toast" hidden role="status"></div>
+<dialog id="modal" aria-labelledby="heading">
+  <h2 id="heading"></h2><p id="message"></p><pre id="extra" hidden></pre><div class="flex" id="actions"></div>
+</dialog>
+<dialog id="zoom">
+  <div class="flex"><span class="grow" id="zoomName"></span><button id="actual">原寸</button><button id="close">閉じる</button></div>
+  <div id="full"></div>
+</dialog>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+function el(tag, text, cls) {
+  const n = document.createElement(tag);
+  if (text !== undefined) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+}
+const statuses = ["未選別", "採用", "候補", "保留", "不採用"];
+const app = "suien-image-selector", prefix = app + ".1.", batch = 48;
+const key = row => row.hash + "/" + row.path;
+const hasDecision = row => row.status !== statuses[0] || row.note || row.tags;
+const same = (a,b) => ["status","note","tags"].every(k => a[k] === b[k]);
+const collator = new Intl.Collator("ja", {numeric:true});
+let project = null, pending = null, items = [], records = new Map(), skipped = [];
+let filtered = [], current = null, fixed = null, filter = "", offset = 0, historyStack = [];
+let stored = null, volatile = false, unsaved = false, dirty = false, timer, toastTimer;
+let report = "", ioGeneration = 0;
+function toast(msg) {
+  clearTimeout(toastTimer);
+  $("toast").textContent = msg; $("toast").hidden = false;
+  toastTimer = setTimeout(() => { $("toast").hidden = true; }, 2600);
+}
+function notice(msg="") { $("notice").textContent = msg; $("notice").hidden = !msg; }
+function dialog(title, text, buttons = ["閉じる"], details = "") {
+  const d = $("modal");
+  $("heading").textContent = title; $("message").textContent = text;
+  $("extra").hidden = !details; $("extra").textContent = details;
+  $("actions").replaceChildren(...buttons.map((label,i) => {
+    const b = el("button", label, i === buttons.length-1 ? "primary" : "");
+    b.onclick = () => d.close(String(i));
+    return b;
+  }));
+  d.returnValue = "";
+  if (!d.open) d.showModal();
+  return new Promise(resolve => { d.onclose = () => resolve(d.returnValue === "" ? -1 : Number(d.returnValue)); });
+}
+function snapshot() {
+  return {...project, cursor:current ? key(current) : project.cursor, records:[...records.values()]};
+}
+function validate(value) {
+  const string = (v,max) => typeof v === "string" && v.length <= max;
+  if (value?.application !== app || value.version !== 1 || !string(value.id,64) ||
+      !/^[a-f0-9]{32}$/.test(value.id) || !string(value.name,100) || !value.name.trim() ||
+      !string(value.cursor,4161) || !Array.isArray(value.records) || !value.records.length)
+    throw Error("画像選別の結果ファイルと形式・バージョンが異なります。");
+  const seen = new Set();
+  const rows = value.records.map((r,i) => {
+    if (!r || !string(r.path,4096) || /[\\\u0000-\u001f]/.test(r.path) || r.path.split("/").some(s=>!s || s==="." || s==="..") ||
+        /^[a-z]:[\\/]/i.test(r.path) || !string(r.hash,64) || !/^[0-9a-f]{64}$/.test(r.hash) ||
+        !statuses.includes(r.status) || !string(r.tags,400) || !string(r.note,4000) || seen.has(key(r)))
+      throw Error("項目 " + (i+1) + " の画像情報・判定が不正、または重複しています。");
+    seen.add(key(r));
+    const {path,hash,status,tags,note} = r;
+    return {path,hash,status,tags,note};
+  });
+  if (value.cursor && !seen.has(value.cursor)) throw Error("前回位置に対応する画像情報がありません。");
+  return {application:app, version:1, id:value.id, name:value.name, cursor:value.cursor, records:rows};
+}
+const columns = ["形式","版","案件ID","案件名","相対パス","SHA256","判定","タグ","メモ","前回位置"];
+// 表計算の数式や先頭のゼロを保護し、自分で付けた引用符だけを読み戻す。
+const protect = v => /^[\s'=+@0-9-]/.test(v) ? "'" + v : v;
+const quote = v => '"' + String(v).replaceAll('"','""') + '"';
+function encodeCsv(value) {
+  const rows = value.records.map(r => [app,1,value.id,protect(value.name),protect(r.path),r.hash,r.status,
+    protect(r.tags),protect(r.note),key(r)===value.cursor ? "1":""]);
+  return "\ufeff" + [columns,...rows].map(row=>row.map(quote).join(",")).join("\r\n") + "\r\n";
+}
+function decodeCsv(text) {
+  const table = [];
+  let row=[], pos=0;
+  const cell = /(?:"((?:[^"]|"")*)"|([^",\r\n]*))(,|\r\n|\n|\r|$)/y;
+  while (pos < text.length) {
+    cell.lastIndex = pos;
+    const m = cell.exec(text);
+    if (!m || cell.lastIndex <= pos) throw Error("CSVの引用符を確認してください。");
+    pos = cell.lastIndex;
+    row.push((m[1] ?? m[2]).replaceAll('""','"'));
+    if (m[3] !== ",") { table.push(row); row=[]; }
+  }
+  if (row.length || table.length < 2 || JSON.stringify(table.shift()) !== JSON.stringify(columns))
+    throw Error("画像選別用のCSVヘッダまたは行がありません。");
+  const [application, version, id, name] = table[0];
+  const unprotect = s => s.replace(/^'(?=[\s'=+@0-9-])/,"");
+  let cursor = "";
+  const records = table.map(fields => {
+    if (fields.length !== columns.length || fields.slice(0,4).some((s,i)=>s!==table[0][i]) ||
+        !["","1"].includes(fields[9]) || (fields[9] && cursor)) throw Error("CSVの列、案件、前回位置を確認してください。");
+    const r = {path:unprotect(fields[4]),hash:fields[5],status:fields[6],tags:unprotect(fields[7]),note:unprotect(fields[8])};
+    if (fields[9]) cursor = key(r);
+    return r;
+  });
+  return {application,version:version==="1"?1:null,id,name:unprotect(name),cursor,records};
+}
+function saveNow() {
+  clearTimeout(timer);
+  if (!project || !dirty || volatile) return;
+  try {
+    const k=prefix+project.id;
+    if (localStorage.getItem(k) !== stored) throw Error("別タブで更新されています。");
+    const json = JSON.stringify(snapshot());
+    localStorage.setItem(k,json);
+    stored = json; dirty = false;
+    $("saved").textContent = "端末に保存済み";
+  } catch (e) {
+    volatile = true; $("saved").textContent = "一時記録";
+    notice("端末に保存できません。既存の記録は保護しています。閉じる前にJSONを保存してください。 " + e.message);
+  }
+}
+function scheduleSave(changed=true) {
+  dirty = true;
+  if (changed) unsaved = true;
+  if (volatile) return;
+  $("saved").textContent = "保存中…";
+  clearTimeout(timer); timer=setTimeout(saveNow,180);
+}
+addEventListener("pagehide",saveNow);
+addEventListener("beforeunload", e => {
+  saveNow();
+  if (volatile && unsaved) { e.preventDefault(); e.returnValue=""; }
+});
+function recent() {
+  $("recent").replaceChildren();
+  try {
+    for (const k of Object.keys(localStorage).filter(k=>k.startsWith(prefix))) {
+      try {
+        const v = validate(JSON.parse(localStorage.getItem(k)));
+        if (k === prefix+v.id) $("recent").append(new Option(v.name+" ／ "+v.records.length+"件 · "+v.id.slice(0,5), k));
+      } catch { notice("読み取れない保存があります。破損した記録は上書きしません。"); }
+    }
+  } catch { notice("端末の保存を利用できません。結果はJSONで保存してください。"); }
+  $("resume").hidden = !$("recent").options.length;
+}
+function prepare(value) {
+  pending = value;
+  $("name").value = value?.name || "";
+  $("name").readOnly = !!value;
+  $("pending").hidden = !value;
+  if (value) {
+    const cancel=el("button","取り消す","quiet");
+    cancel.onclick=()=>prepare(null);
+    $("pending").replaceChildren("記録を読みました。同じ画像を選んでください。",cancel);
+  }
+}
+$("continue").onclick = () => {
+  try { prepare(validate(JSON.parse(localStorage.getItem($("recent").value)))); }
+  catch (e) { notice("記録を開けません。 " + e.message); }
+};
+const pathOf = file => file.webkitRelativePath ? file.webkitRelativePath.split("/").slice(1).join("/") : file.name;
+async function identify(file) {
+  if (/[\\\u0000-\u001f]/.test(pathOf(file)) || pathOf(file).length>4096) throw Error("扱えないファイル名");
+  if (!/\.(png|jpe?g|gif|webp|avif|bmp|ico|apng|jfif)$/i.test(file.name) &&
+      (!file.type.startsWith("image/") || file.type.includes("svg"))) throw Error("画像形式の対象外");
+  const bytes = await file.arrayBuffer();
+  if (bytes.byteLength < 1024 && new TextDecoder().decode(bytes).startsWith("version https://git-lfs.github.com/spec/"))
+    throw Error("Git LFSの参照ファイル");
+  const hash = await crypto.subtle.digest("SHA-256",bytes);
+  return {file, path:pathOf(file),hash:[...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,"0")).join("")};
+}
+async function scan(list) {
+  if (!list.length) return;
+  if (!crypto.subtle) return dialog("画像の照合に対応していません","ローカルのHTMLを直接開くか、localhost または HTTPS で開いてください。");
+  const generation = ++ioGeneration;
+  let next=0, done=0;
+  const accepted=[], errors=[], paths=new Map();
+  for (const file of list) paths.set(pathOf(file),(paths.get(pathOf(file))||0)+1);
+  const cancel = dialog("画像を確認中","0 / "+list.length+" 件",["中止"]);
+  cancel.then(result => { if (result !== 1) ++ioGeneration; });
+  async function worker() {
+    while (next<list.length && generation===ioGeneration) {
+      const file = list[next++];
+      try {
+        if (paths.get(pathOf(file))>1) throw Error("同名で照合できません。親フォルダを選んでください");
+        accepted.push(await identify(file));
+      } catch (e) { errors.push(pathOf(file)+"　"+e.message); }
+      if (++done%10===0) $("message").textContent=done+" / "+list.length+" 件";
+    }
+  }
+  await Promise.all([worker(),worker()]);
+  if (generation!==ioGeneration) return;
+  $("modal").close("1"); await cancel;
+  if (!accepted.length) return dialog("表示できる画像がありません","ファイルを選び直してください。",["閉じる"],errors.join("\n"));
+  accepted.sort((a,b)=>collator.compare(a.path,b.path));
+  const folder = list[0].webkitRelativePath?.split("/")[0];
+  const name = ($("name").value.trim() || folder || "画像選別").slice(0,100);
+  await begin(accepted, errors, project ? snapshot() : pending, name);
+}
+function recordMap(value) { return new Map((value?.records || []).map(r=>[key(r),r])); }
+function summary(images, incoming, conflicts, rejected) {
+  const byName=new Set([...incoming.values()].map(r=>r.path));
+  const fresh=new Set(images.map(image=>image.path));
+  let match=0, replaced=0;
+  for (const image of images) {
+    if (incoming.has(key(image))) match++;
+    else if (byName.has(image.path)) replaced++;
+  }
+  const absent=[...incoming.values()].filter(r=>!fresh.has(r.path)).length;
+  return "一致 "+match+"件　追加 "+(images.length-match-replaced)+"件　差し替え "+replaced+"件\n"+
+    "欠落 "+absent+"件　判定の競合 "+conflicts+"件　読込対象外 "+rejected+"件";
+}
+async function begin(images, errors, value, name) {
+  saveNow();
+  const incoming = recordMap(value);
+  const id = value?.id || [...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");
+  if (project && project.id!==id)
+    return dialog("案件が違います","別案件の判定は混ぜません。「案件切替」から結果ファイルを先に読み込んでください。");
+  let previous=null, base=new Map(), storageError="";
+  try {
+    previous=localStorage.getItem(prefix+id);
+    if (previous) {
+      const local=validate(JSON.parse(previous));
+      if (local.id!==id) throw Error("記録のIDが一致しません。");
+      base=recordMap(local);
+    }
+  } catch (e) { storageError=e.message; }
+  if (id===project?.id) {
+    base=new Map(records);
+    if (volatile || stored!==previous) storageError="別タブの更新または保存失敗のため一時記録中です。";
+  }
+  const conflicts=[...incoming].filter(([k,r])=>base.has(k) && hasDecision(base.get(k)) && !same(base.get(k),r));
+  const stats=summary(images,incoming,conflicts.length,errors.length);
+  if (value) {
+    const buttons = conflicts.length ? ["中止","手元の判定を優先","読込分を優先"] : ["中止","取り込む"];
+    const choice=await dialog("「"+value.name+"」を確認",stats+"\n\nパスと内容が一致した画像だけに判定を戻します。欠落・差し替え前の記録は履歴として残ります。",
+      buttons,conflicts.map(([,r])=>r.path+"　"+base.get(key(r)).status+" → "+r.status).join("\n"));
+    if (choice<1) return;
+    for (const [k,r] of incoming) {
+      if (choice===2 || !base.has(k) || !hasDecision(base.get(k))) base.set(k,r);
+    }
+  }
+  if (id===project?.id && volatile && unsaved && !confirm("一時記録中です。手元の記録を更新してもよいですか？")) return;
+  stored=previous; volatile=!!storageError; unsaved=false;
+  project={application:app,version:1,id,name:value?.name || name,cursor:value?.cursor || ""};
+  records=base; items=images; skipped=errors; report=stats; fixed=null; historyStack=[];
+  for (const img of items) if (!records.has(key(img))) {
+    records.set(key(img), {path:img.path,hash:img.hash,status:"未選別",tags:"",note:""});
+  }
+  $("project").textContent=project.name;
+  $("start").hidden=true; $("commands").hidden=$("workspace").hidden=false;
+  $("saved").textContent=volatile ? "一時記録":"";
+  notice(volatile ? "端末の記録は保護しています。JSONを保存してください。 "+storageError : "");
+  filter=""; $("search").value=""; pending=null;
+  updateList(items.find(img=>key(img)===project.cursor));
+  scheduleSave(!!value); saveNow();
+  if (errors.length) toast("対象外 "+errors.length+" 件。読込結果で確認できます。");
+}
+function pick(input) { $(input).value=""; $(input).click(); }
+$("folder").hidden=!("webkitdirectory" in $("dirs"));
+$("folder").onclick=()=>pick("dirs");
+$("files").onclick=()=>pick("images");
+$("import").onclick=()=>pick("results");
+$("dirs").onchange=$("images").onchange=e=>scan([...e.target.files]).catch(err=>notice(err.message));
+$("refresh").onclick=async()=>{
+  const result=await dialog("画像の再選択","同じ案件のフォルダ全体をもう一度選ぶと、追加した画像を未選別として取り込めます。",
+    $("folder").hidden ? ["中止","複数画像"] : ["中止","複数画像","フォルダ"]);
+  if (result>0) pick(result===1?"images":"dirs");
+};
+$("results").onchange=async e=>{
+  const file=e.target.files[0];
+  if (!file) return;
+  try {
+    if (file.size>32*1024*1024) throw Error("32MB以内の結果を選んでください。");
+    const text=(await file.text()).replace(/^\ufeff/,"");
+    const value=validate(/\.csv$/i.test(file.name)?decodeCsv(text):JSON.parse(text));
+    if (project) await begin(items,skipped,value);
+    else prepare(value);
+  } catch (error) { dialog("選別結果を読み込めません",error.message+"\n判定は変更していません。"); }
+};
+$("switch").onclick=()=>{
+  saveNow();
+  if (volatile && unsaved && !confirm("一時記録だけが残っています。保存せずに閉じますか？")) return;
+  clearImages("tiles"); clearImages("views"); thumbs.clear();
+  $("dirs").value=$("images").value=$("results").value="";
+  items=[]; filtered=[]; records.clear(); historyStack=[]; fixed=current=project=null; unsaved=false;
+  $("start").hidden=false; $("commands").hidden=$("workspace").hidden=true;
+  $("project").textContent="水煙前線"; notice(); prepare(null); recent(); scrollTo(0,0);
+};
+function download(body, type, suffix) {
+  const a=el("a");
+  a.href=URL.createObjectURL(new Blob([body],{type}));
+  a.download=project.name.replace(/[\\/:*?"<>|]/g,"_")+"-"+suffix;
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+$("export").onclick=async()=>{
+  saveNow();
+  const accepted=items.filter(r=>!r.broken && decision(r).status==="採用");
+  const choice=await dialog("結果を保存","画像 "+items.length+"件のうち採用 "+accepted.length+"件。\nJSON・CSVには画像を含めず、元のフォルダにない過去の記録も残します。",
+    ["閉じる","結果を読み込む","採用一覧 TXT","CSV","JSON"]);
+  if (choice===1) pick("results");
+  if (choice===2) {
+    if (!accepted.length) return toast("採用した画像はありません");
+    download(accepted.map(r=>r.path).join("\n")+"\n","text/plain","採用一覧.txt");
+  }
+  if (choice===3) download(encodeCsv(snapshot()),"text/csv","選別.csv");
+  if (choice===4) download(JSON.stringify(snapshot(),null,2)+"\n","application/json","選別.json");
+  if (choice>=3) unsaved=false;
+};
+$("help").onclick=()=>dialog("画像選別の使い方",
+  "1　フォルダ全体か複数の画像を選びます。画像はこの画面の中でだけ開きます。\n\n2　一覧・矢印キーで移動。拡大は画像を押します。「左に固定」で比較し、右側だけを選別します。\n\n3　1 採用　2 候補　3 保留　4 不採用　0 未選別。Z で判定を戻し、C で固定・解除、スペースで拡大。メモの入力中は無効です。\n\n4　「結果を保存」でJSONを書き出してください。再開時は記録を選び、同じ画像を開きます。追加分は「画像の再選択」でフォルダごと読み直します。\n\n同じ名前の案件もIDで分けます。端末保存はブラウザやHTMLの置き場所に依存します。");
+$("report").onclick=()=>dialog("読込結果",report+"\n表示できない画像 "+items.filter(x=>x.broken).length+"件（表示時に確認）",["閉じる"],
+  [...skipped,...items.filter(x=>x.broken).map(x=>x.path+"　画像が破損、または未対応")].join("\n"));
+const decision = img => records.get(key(img));
+const narrow = matchMedia("(max-width:850px)");
+// サムネイルのデコードは同時に2枚。画面外の元画像を保持し続けない。
+const queued = new Set(), thumbs = new Map();
+let decoding = 0;
+const observer = new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries) {
+    if (isIntersecting && target.isConnected && !target.src) queued.add(target);
+    else queued.delete(target);
+  }
+  pump();
+},{rootMargin:"100px"});
+async function resize(file) {
+  const bitmap=await createImageBitmap(file,{resizeWidth:224,resizeQuality:"low"});
+  try {
+    const c=el("canvas");
+    const scale=Math.min(1,336/bitmap.height);
+    c.width=Math.max(1,Math.round(bitmap.width*scale)); c.height=Math.min(336,bitmap.height);
+    c.getContext("2d").drawImage(bitmap,0,0,c.width,c.height);
+    return await new Promise(resolve=>c.toBlob(resolve,"image/webp",.85));
+  } finally { bitmap.close(); }
+}
+async function loadThumb(im) {
+  const item=im.item;
+  let thumb=thumbs.get(item.hash);
+  if (!thumb && window.createImageBitmap) {
+    try { thumb=await resize(item.file); } catch { /* 通常のimgでも試す */ }
+  }
+  if (!im.isConnected) return;
+  if (thumb) {
+    thumbs.delete(item.hash);
+    thumbs.set(item.hash,thumb);
+    if (thumbs.size>100) thumbs.delete(thumbs.keys().next().value);
+  }
+  im.src=URL.createObjectURL(thumb || item.file);
+  observer.unobserve(im);
+  try { await im.decode(); } catch { /* onerror で破損を表示 */ }
+}
+function pump() {
+  while (decoding<2 && queued.size) {
+    const im=queued.values().next().value;
+    queued.delete(im);
+    if (!im.isConnected || im.src || im.loadingThumb) continue;
+    im.loadingThumb=true;
+    decoding++;
+    loadThumb(im).finally(()=>{ decoding--; pump(); });
+  }
+}
+function release(node) {
+  for (const img of node.querySelectorAll("img")) {
+    observer.unobserve(img); queued.delete(img);
+    if (img.src) URL.revokeObjectURL(img.src);
+  }
+  node.remove();
+}
+function clearImages(id) {
+  for (const node of [...$(id).children]) {
+    if (node.tagName==="IMG" && node.src) URL.revokeObjectURL(node.src);
+    release(node);
+  }
+}
+function image(item, thumb=false) {
+  const im=el("img"); im.alt=item.path; im.decoding="async"; im.item=item;
+  im.onerror=()=>{
+    if (!im.isConnected) return;
+    item.broken=true; im.alt="表示できません";
+    if(current===item) { $("size").textContent="破損または未対応"; refreshControls(); }
+  };
+  if (thumb) observer.observe(im);
+  else im.src=URL.createObjectURL(item.file);
+  return im;
+}
+function enlarge(item) {
+  if (!item || item.broken) return;
+  clearImages("full");
+  $("zoomName").textContent=item.path;
+  $("full").className=""; $("actual").textContent="原寸";
+  const im=image(item);
+  $("full").append(im);
+  im.onclick=$("actual").onclick=()=>{
+    const native=$("full").classList.toggle("native");
+    $("actual").textContent=native?"全体表示":"原寸";
+  };
+  $("zoom").showModal();
+}
+$("close").onclick=()=>$("zoom").close();
+$("zoom").onclose=()=>clearImages("full");
+function preview(item,left) {
+  const frame=el("figure"), btn=el("button",undefined,"pic"), im=image(item);
+  if (left) {
+    frame.pinned=item;
+    const caption=el("figcaption","固定　"+item.path);
+    caption.title=item.path;
+    frame.append(caption);
+  }
+  else {
+    if(fixed) frame.append(el("figcaption","選別中"));
+    im.onload=()=>{
+      if (im.isConnected) {
+        item.broken=false; item.seen=true;
+        $("size").textContent=im.naturalWidth+" × "+im.naturalHeight;
+        refreshControls();
+      }
+    };
+  }
+  btn.append(im,el("span","拡大"));
+  btn.onclick=()=>enlarge(item);
+  frame.append(btn);
+  $("views").append(frame);
+}
+function updateCounts() {
+  const counts=new Map(statuses.map(s=>[s,0]));
+  for(const item of items) {
+    const s=decision(item).status;
+    counts.set(s,counts.get(s)+1);
+  }
+  $("filters").replaceChildren(...["",...statuses].map(state=>{
+    const btn=el("button",(state||"すべて")+" "+(state?counts.get(state):items.length));
+    btn.dataset.state=state;
+    btn.setAttribute("aria-pressed",String(filter===state));
+    btn.onclick=()=>{ filter=state; updateList(current); };
+    return btn;
+  }));
+}
+function showPage(start) {
+  offset=start;
+  const page=filtered.slice(start,start+batch), tiles=$("tiles");
+  const old=new Map([...tiles.children].map(tile=>[tile.item,tile]));
+  for (const [item,tile] of old) if (!page.includes(item)) release(tile);
+  for(const [i,item] of page.entries()) {
+    const row=decision(item);
+    if (old.has(item)) {
+      const tile=old.get(item), badge=tile.querySelector("b");
+      badge.dataset.state=badge.textContent=row.status; badge.hidden=row.status===statuses[0];
+      if (tiles.children[i]!==tile) tiles.insertBefore(tile,tiles.children[i]||null);
+      continue;
+    }
+    const btn=el("button",undefined,"tile");
+    btn.item=item;
+    btn.title=item.path; btn.setAttribute("aria-current",String(current===item));
+    const badge=el("b",row.status);
+    badge.dataset.state=row.status; badge.hidden=row.status===statuses[0];
+    btn.append(image(item,true),badge,el("span",item.path.split("/").at(-1)));
+    btn.onclick=()=>{
+      select(item);
+      if(narrow.matches) $("inspect").scrollIntoView({block:"start"});
+    };
+    tiles.insertBefore(btn,tiles.children[i]||null);
+  }
+  $("page").textContent=page.length ? (start+1)+"–"+(start+page.length)+" / "+filtered.length+" 件" : "一致する画像なし";
+  $("prevPage").disabled=start===0;
+  $("nextPage").disabled=start+batch>=filtered.length;
+}
+function refreshControls() {
+  const row=current ? decision(current) : null;
+  const pos=filtered.indexOf(current);
+  $("position").textContent=(pos+1)+" / "+filtered.length;
+  $("empty").hidden=!!current;
+  for(const id of ["details","views","decisions"]) $(id).hidden=!current;
+  $("prev").disabled=pos<=0;
+  $("next").disabled=pos+1>=filtered.length;
+  $("pin").textContent=fixed ? "固定を解除":"左に固定";
+  $("pin").disabled=!fixed && (!current || current.broken || items.length<2);
+  $("undo").disabled=!historyStack.length;
+  $("reset").disabled=!current || row.status===statuses[0];
+  $("badge").textContent=row?.status || "";
+  $("badge").dataset.state=row?.status || "";
+  for(const btn of $("decisions").children) {
+    btn.disabled=!current || current.broken || !current.seen;
+    btn.setAttribute("aria-pressed",String(btn.dataset.state===row?.status));
+  }
+}
+function select(item, rebuild=false) {
+  current=item || null;
+  const pos=filtered.indexOf(current);
+  const start=Math.floor(Math.max(pos,0)/batch)*batch;
+  if(rebuild || start!==offset) showPage(start);
+  for(const [i,tile] of [...$("tiles").children].entries()) tile.setAttribute("aria-current",String(i+offset===pos));
+  const active=$("tiles").children[pos-offset];
+  if (active && !narrow.matches) active.scrollIntoView({block:"nearest"});
+  for (const view of [...$("views").children]) {
+    if (!current || !fixed || view.pinned!==fixed) release(view);
+  }
+  $("size").textContent="";
+  $("path").textContent=current?.path||"";
+  if (current) {
+    if (fixed && !$("views").children.length) preview(fixed,true);
+    current.seen=false;
+    preview(current,false);
+    const row=decision(current);
+    $("tags").value=row.tags; $("note").value=row.note;
+    project.cursor=key(current);
+    scheduleSave(false);
+  }
+  refreshControls();
+}
+function updateList(want, fallback=0) {
+  const q=$("search").value.toLowerCase().trim();
+  filtered=items.filter(img=>{
+    const row=decision(img);
+    return (!filter || row.status===filter) && (!q || [row.path,row.tags,row.note].some(s=>s.toLowerCase().includes(q)));
+  });
+  updateCounts();
+  select(filtered.includes(want) ? want : filtered[Math.min(fallback,filtered.length-1)],true);
+}
+function move(delta) {
+  const pos=filtered.indexOf(current);
+  if(filtered[pos+delta]) select(filtered[pos+delta]);
+}
+$("prevPage").onclick=()=>select(filtered[offset-batch]);
+$("nextPage").onclick=()=>select(filtered[offset+batch]);
+$("prev").onclick=()=>move(-1);
+$("next").onclick=()=>move(1);
+$("search").oninput=()=>updateList(current);
+$("toGrid").onclick=()=>($("tiles").querySelector("[aria-current=true]") || $("library")).scrollIntoView({block:"center"});
+$("clearFilters").onclick=()=>{ filter=""; $("search").value=""; updateList(); };
+$("pin").onclick=()=>{
+  if (fixed) { fixed=null; select(current); return; }
+  if (!current || !current.seen) return;
+  fixed=current;
+  const i=filtered.indexOf(current);
+  select(filtered[i+1] || filtered[i-1] || current);
+};
+for(const field of ["tags","note"]) $(field).oninput=()=>{
+  if (!current) return;
+  decision(current)[field]=$(field).value;
+  scheduleSave();
+};
+function judge(state) {
+  if (!current || (state && (current.broken || !current.seen))) return;
+  const row=decision(current), pos=filtered.indexOf(current);
+  if (row.status!==statuses[state]) {
+    historyStack.push([current,row.status]);
+    row.status=statuses[state];
+    scheduleSave();
+  }
+  const next=$("auto").checked && state ? filtered[pos+1] : null;
+  if ((filter && filter!==row.status) || $("search").value.trim()) {
+    updateList(next || current,pos);
+    if(!filtered.length) toast(filter+"の画像は以上です");
+  } else {
+    updateCounts();
+    const badge=$("tiles").children[pos-offset].querySelector("b");
+    badge.dataset.state=badge.textContent=row.status; badge.hidden=state===0;
+    if (next) select(next);
+    else {
+      refreshControls();
+      if ($("auto").checked && state) toast("最後の画像です");
+    }
+  }
+}
+for(const [i,state] of statuses.entries()) if(i) {
+  const btn=el("button");
+  btn.dataset.state=state;
+  btn.append(el("kbd",String(i)),state);
+  btn.onclick=()=>judge(i);
+  $("decisions").append(btn);
+}
+$("reset").onclick=()=>judge(0);
+$("undo").onclick=()=>{
+  if (!historyStack.length) return;
+  const [item,status]=historyStack.pop();
+  decision(item).status=status;
+  if(filter && filter!==status) filter="";
+  $("search").value=""; updateList(item); scheduleSave();
+};
+addEventListener("keydown",e=>{
+  if (!project || document.querySelector("dialog[open]") || e.isComposing || e.keyCode===229 ||
+      e.altKey || e.ctrlKey || e.metaKey || e.target.matches("input,textarea,select,[contenteditable]")) return;
+  if (e.key==="ArrowLeft" || e.key==="ArrowRight") move(e.key==="ArrowLeft" ? -1 : 1);
+  else if (e.repeat) return;
+  else if (/^[0-4]$/.test(e.key)) judge(Number(e.key));
+  else if (e.key.toLowerCase()==="z") $("undo").click();
+  else if (e.key.toLowerCase()==="c") $("pin").click();
+  else if (e.key===" " && !e.target.matches("button")) enlarge(current);
+  else return;
+  e.preventDefault();
+});
+new ResizeObserver(()=>{
+  const h=document.querySelector("header").offsetHeight+$("notice").offsetHeight;
+  document.body.style.setProperty("--header",h+"px");
+}).observe(document.querySelector("header"));
+recent();
+</script>
+</html>
