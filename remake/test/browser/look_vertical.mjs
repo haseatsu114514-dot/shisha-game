@@ -3224,7 +3224,7 @@ await suite(part ? `look_vertical_${part}` : "look_vertical", async (check) => {
       showScreen("map");
       void openLime({ sender: "sumi" });
     });
-    const bubble = page.locator(".vt-sheet-host .s-lime-bubble").filter({ hasText: "礼は、作ったやつが顔を見て聞け" });
+    const bubble = page.locator(".vt-sheet-host .s-lime-bubble").filter({ hasText: "礼は 作ったやつが顔を見て聞け" });
     await bubble.waitFor();
     // 自分の吹き出しは必ず右（本物のLINEと同じ。2026-12-12 オーナー「左寄せになるのはバグ」）
     const mine = page.locator(".vt-sheet-host .s-lime-row.s-me .s-lime-bubble").filter({ hasText: "わかりました" });

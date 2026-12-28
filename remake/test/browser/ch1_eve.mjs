@@ -195,7 +195,7 @@ await suite("ch1-eve", async check => {
       });
       await choose(page, 3, touch); await finish(page, touch);
       const result = await snapshot(page);
-      assert.deepEqual(await page.evaluate(() => E.eveLines), ["今夜、どう過ごす？"]);
+      assert.deepEqual(await page.evaluate(() => E.eveLines), ["今夜 どう過ごす？"]);
       assert(!result.entries.includes("ch1_tsumugi_eve"));
       assert.equal(result.state.flags._last_night, "sleep_early");
       assert.equal(result.state.stamina, 100); assert(result.state.flags._home_tonight);

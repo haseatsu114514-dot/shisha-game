@@ -286,7 +286,7 @@ await suite("ch3-full-flow", async check => {
     await page.evaluate(async () => {
       window.__confessionConfirmations = [];
       (await import("./js/vn/engine.js")).vnTest.choose = (_id, labels) => {
-        const proceed = labels.findIndex(label => label.startsWith("それでも、"));
+        const proceed = labels.findIndex(label => label.startsWith("それでも "));
         if (proceed >= 0) window.__confessionConfirmations.push(labels[proceed]);
         return proceed >= 0 ? proceed : 0;
       };

@@ -58,7 +58,7 @@ description: 台詞・地の文の区切り（句読点「。」「、」は使�
 ## ツール（書いたら必ず通す）
 
 ```bash
-# 1) 自動整形（上のルール1〜3を機械的に適用。--dry-run で差分確認から）
+# 1) 自動整形（文末の句読点を削り、文中は半角スペースに。息継ぎや列挙は手で調整）
 python3 tools/tidy_dialogue_text.py --dry-run
 python3 tools/tidy_dialogue_text.py
 
@@ -88,7 +88,7 @@ python3 tools/text_editor_server.py   # → http://127.0.0.1:8321/
 ## 注意（壊しやすい場所）
 
 - 報酬キュー行（`……【技術】と【センス】が上がった。`）は**規定フレーズを一字一句変えない**
-  （docs/gameplay_agent_reference.md「報酬を地の文に埋めない」参照）。tidy はナレーション末尾の「。」を触らないので安全。
+  （docs/gameplay_agent_reference.md「報酬を地の文に埋めない」参照）。tidy は報酬キューを整形の対象から外す。
 - `remake/js/` 内のインライン台詞（インライン文字列）にも同じ規範を適用する。
   tidy は JSON しか見ないので、工程モジュールなどに台詞を書くときは手で従うこと。
 - `remake/js/vn/text.js` を変更すると、台詞エディタも同じ実物を配信する。組版を複製しない。

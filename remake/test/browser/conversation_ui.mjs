@@ -370,7 +370,7 @@ await suite("conversation-ui", async check => {
       assert(await page.locator('[data-test="vn-auto"]').evaluate(el => el.classList.contains("on")));
       await page.locator('[data-test="vn-auto"]').click();
       await page.locator(".vn-text").click();
-      await page.waitForFunction(() => document.querySelector(".vn-inner")?.textContent.includes("よし、今のはかなり儚い。決まった"));
+      await page.waitForFunction(() => document.querySelector(".vn-inner")?.textContent.includes("よし 今のはかなり儚い 決まった"));
       const fits = await page.locator(".vn-inner").evaluate(el => el.getBoundingClientRect().bottom <= el.closest(".vn-box").getBoundingClientRect().bottom - 5);
       assert(fits, "Inner voice must remain inside dialogue frame");
       await page.locator('[data-test="vn-log"]').click();

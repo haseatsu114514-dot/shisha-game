@@ -50,7 +50,7 @@ const night = day => CH2_NIGHTS.find(entry => entry.day === day);
 {
   const clinic = text("ch2_ent_clinic");
   assert.match(clinic, /経過を見/); assert.match(clinic, /眠り/); assert.match(clinic, /食事/); assert.match(clinic, /また来て/);
-  assert.match(clinic, /吸い続けるのは、やめて/, "stop smoking to check the taste");
+  assert.match(clinic, /吸い続けるのは やめて/, "stop smoking to check the taste");
   assert.doesNotMatch(clinic, /心因|ストレス|気のせい|治りました|治る/, "no psychogenic verdict and no cure");
   assert.match(clinic, /スミさんに話そう/, "leads into the night's ch2_lingering_smell");
   const smell = read("ch2_main").dialogues.find(row => row.dialogue_id === "ch2_lingering_smell").lines.map(line => line.text || "").join("\n");
@@ -79,16 +79,16 @@ const night = day => CH2_NIGHTS.find(entry => entry.day === day);
   assert.match(tastingBranch(order.next_true), /昨日言ったろ/);
   assert.match(tastingBranch(order.next_false), /常連の娘さんに頼まれて/);
   assert.match(tastingBranch(smile.next_true), /昨日の昼より/);
-  assert.match(tastingBranch(smile.next_false), /いつもより少しだけ、短い/);
+  assert.match(tastingBranch(smile.next_false), /いつもより少しだけ 短い/);
   assert(tasting.lines.indexOf(order) < tasting.lines.indexOf(smile));
   assert.deepEqual([...new Set(dialogues.ch2_ageha_lesson.lines.filter(line => typeof line.text === "string").map(line => line.speaker))].sort(), ["", "ageha", "hajime"]);
-  assert.match(text("ch2_ageha_lesson"), /太くて長いのを、奥まで、ゆっくり/);
+  assert.match(text("ch2_ageha_lesson"), /太くて長いのを 奥まで ゆっくり/);
   // B: 控室の冒頭。あげはの「手を隠した日」の枝はそのまま残す
   const lobby = read("ch2_tournament").dialogues.find(row => row.dialogue_id === "ch2_tournament_lobby");
   const lobbyText = [...lobby.lines, ...Object.values(lobby.branches).flat()].map(line => line.text || "").join("\n");
   assert.match(lobbyText, /エプロン/); assert.match(lobbyText, /カシャ/);
   assert(lobby.lines.some(line => line.flag === "_ch2_ageha_secret") && lobby.branches.secret.length);
-  assert(lobby.branches.known.some(line => line.text === "撮った。県大会の記念。今日は、同じ舞台だ"));
+  assert(lobby.branches.known.some(line => line.text === "撮った 県大会の記念 今日は 同じ舞台だ"));
 }
 
 // ---- VOL17（#3097 計画 2-10）: 本筋の間の場面3本。自由な行動・夜を使わず、本筋の順・選択・報酬を変えない

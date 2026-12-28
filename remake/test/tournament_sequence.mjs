@@ -41,7 +41,7 @@ async function run(failure=null,{pullMode="success",insight=30}={}){
  return {trace,texts,error};
 }
 const success=await run();const failure=await run('burnt');
-const completion=/各選手、完成|四台のシーシャが、審査員の前に並んだ/;
+const completion=/各選手 完成|四台のシーシャが 審査員の前に並んだ/;
 const early=success.texts.filter(x=>completion.test(x.text)&&x.at<success.trace.indexOf('pull')+1);
 const failedCompletion=failure.texts.filter(x=>completion.test(x.text));
 const result={mode:!process.argv.includes('--baseline')?'regression':'baseline',success:success.trace,failure:failure.trace,early_completion:early,failed_completion:failedCompletion,scope:'Real chapter module public devTournament. Gameplay/UI/VN/time/save ports controlled; real browser AUTO/SKIP/LOAD not tested.'};
@@ -63,7 +63,7 @@ if(!process.argv.includes('--baseline')){
   assert.equal(guards.length,1,id);assert(d.branches[guards[0].next_true]?.length,id);assert(!guards[0].next_false,id);
   assert(!d.lines.some(l=>/KEMURIYA|店では/.test(l.text||'')),id+': unseen scouting must not be known');
  }
- assert(dialogues.ch1_tournament_r2_end.lines.some(l=>l.speaker===''&&/審査員の顔へは、一度も上がらない/.test(l.text||'')));
+ assert(dialogues.ch1_tournament_r2_end.lines.some(l=>l.speaker===''&&/審査員の顔へは 一度も上がらない/.test(l.text||'')));
 }else{assert.equal(early.length,2);assert.equal(failedCompletion.length,2);}
 
 // Exact false means screen detachment / draw abandonment in the real runPull contract.

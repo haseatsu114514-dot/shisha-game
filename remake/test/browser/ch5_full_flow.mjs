@@ -126,7 +126,7 @@ const watchArrival = page => page.evaluateHandle(async () => {
   };
   return lines;
 });
-const isSendoff = text => text === "……確かめて、きてください。どっちになっても、私、明日もここで作るので";
+const isSendoff = text => text === "……確かめて きてください どっちになっても 私 明日もここで作るので";
 
 await suite("ch5-full-flow", async check => {
   check = onlyPart(check);
@@ -338,7 +338,7 @@ await suite("ch5-full-flow", async check => {
     for (const remembered of ordinaryWork.expected) assert(ordinaryWork.actual.includes(remembered), remembered);
     for (const unread of ordinaryWork.unread) assert(!ordinaryWork.actual.includes(unread), unread);
     assert.deepEqual(ordinaryWork.choices, ["ch5_unrecorded_task"], "The required scene keeps one ordinary work choice");
-    assert.match(ordinaryWork.actual, /日を決めるかどうかは、まだこれから/);
+    assert.match(ordinaryWork.actual, /日を決めるかどうかは まだこれから/);
 
     // 6. 会場確認で「まだ行かない」→ 日程を取り消す: 先送りの場面を読んで、自由行動（同じ日）へ戻る。
     await page.locator(dt("ch5-go-venue")).click();
@@ -1015,20 +1015,20 @@ await suite("ch5-full-flow", async check => {
     // 反応は弱い怒りから強い怒りへの固定順で、みんと → つむぎ（2026-12-03 オーナー決定・Issue #4690。隣に座った人を最後にしない）。
     const read = await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map(row => row.text));
     const at = needle => read.findIndex(text => text.includes(needle));
-    for (const needle of ["今日は、隣に座っていいんだよね", "隣からじゃ、なかった", "一人だけじゃ、ありません", "ちゃんと聞くのは、初めてです",
-      "私たち、付き合ってるよね", "本当にごめんなさい", "店が広くなった"]) assert(at(needle) >= 0, `Read: ${needle}`);
-    assert(at("今日は、隣に座っていいんだよね") < at("隣からじゃ、なかった"), "The seat triggers it");
-    assert(at("隣からじゃ、なかった") < at("一人だけじゃ、ありません"), "Then the confession");
-    assert(at("私たち、付き合ってるよね") < at("ちゃんと聞くのは、初めてです"), "Reactions in the fixed order, not the seat");
+    for (const needle of ["今日は 隣に座っていいんだよね", "隣からじゃ なかった", "一人だけじゃ ありません", "ちゃんと聞くのは 初めてです",
+      "私たち 付き合ってるよね", "本当にごめんなさい", "店が広くなった"]) assert(at(needle) >= 0, `Read: ${needle}`);
+    assert(at("今日は 隣に座っていいんだよね") < at("隣からじゃ なかった"), "The seat triggers it");
+    assert(at("隣からじゃ なかった") < at("一人だけじゃ ありません"), "Then the confession");
+    assert(at("私たち 付き合ってるよね") < at("ちゃんと聞くのは 初めてです"), "Reactions in the fixed order, not the seat");
     assert(read.includes("正直に言う"), "The answer is the player's choice");
     assert.equal(await page.evaluate(() => document.body.dataset.sceneMood), undefined, "The shuraba air is cleared after the party");
     // 2026-12-05（Issue #4690）: お開きの後、閉店後のtonariでスミさんと二人（一人ずつ説得していたと明かす）。実際の恋人だけの名を挙げ、一度だけ。
-    for (const needle of ["みんなが帰ったあとのtonariで", "もう、お前の彼女たちと話したぞ", "つむぎは、スケッチブックを閉じたまま", "みんとは、店の声で三十分怒って",
-      "『あいつの本命は、あんた一人だ』ってな", "……気をつけろよ"]) assert(at(needle) >= 0, `Read: ${needle}`);
+    for (const needle of ["みんなが帰ったあとのtonariで", "もう お前の彼女たちと話したぞ", "つむぎは スケッチブックを閉じたまま", "みんとは 店の声で三十分怒って",
+      "『あいつの本命は あんた一人だ』ってな", "……気をつけろよ"]) assert(at(needle) >= 0, `Read: ${needle}`);
     assert(at("店が広くなった") < at("みんなが帰ったあとのtonariで"), "Sumi talks after the party breaks up");
     assert.equal(at("最後の一人と話した夜"), -1, "The after-party intro replaces the post-credits one");
-    assert.equal(read.filter(text => text.includes("もう、お前の彼女たちと話したぞ")).length, 1, "Once");
-    assert(!read.some(text => text.includes("凛想は、お前の悪いところ")), "Only real lovers are named");
+    assert.equal(read.filter(text => text.includes("もう お前の彼女たちと話したぞ")).length, 1, "Once");
+    assert(!read.some(text => text.includes("凛想は お前の悪いところ")), "Only real lovers are named");
     assert.equal(state.flags._ch5_party_sumi_cover, true, "Remembered, so the post-credits plan does not repeat it");
     // 話し直しが済むまで、恋人からは何も届かない（朝のひとこと・誘い・物語のLIME）。
     assert.deepEqual(state.inbox.filter(item => ["tsumugi", "minto"].includes(item.msg?.sender)).map(item => item.id), [],
@@ -1043,7 +1043,7 @@ await suite("ch5-full-flow", async check => {
   // 席の二行の問いかけ（誰の隣に座ろう）も出ない。1人なら、その人の隣に座って穏やかに（別の席の視線も無い）。
   for (const { label, lovers, met, seat, needle } of [
     { label: "no-lover", lovers: [], met: ["tsumugi", "minto"], seat: "sumi", needle: "スミさんのいるカウンターの席に腰を下ろした" },
-    { label: "one-lover", lovers: ["minto"], met: ["tsumugi", "minto"], seat: "minto", needle: "みんとが座っていたのは、カウンターのいちばん端の席だった" },
+    { label: "one-lover", lovers: ["minto"], met: ["tsumugi", "minto"], seat: "minto", needle: "みんとが座っていたのは カウンターのいちばん端の席だった" },
   ]) {
     await check(`chapter-five-after-party-no-seat-prompt-${label}`, async page => {
       page.setDefaultTimeout(30000);
@@ -1075,8 +1075,8 @@ await suite("ch5-full-flow", async check => {
       const read = await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map(row => row.text));
       assert(read.some(text => text.includes(needle)), `Read: ${needle}`);
       assert(!read.some(text => text.includes("誰の隣に座ろう") || text.includes("空いている席は")), "The question is only asked with the prompt");
-      assert(!read.some(text => text.includes("一人だけじゃ、ありません") || text.includes("もう、お前の彼女たちと話したぞ")), "Calm party");
-      assert(read.some(text => text.includes("夜更けまで、tonariの明かりは消えなかった")), "The party closes calmly");
+      assert(!read.some(text => text.includes("一人だけじゃ ありません") || text.includes("もう お前の彼女たちと話したぞ")), "Calm party");
+      assert(read.some(text => text.includes("夜更けまで tonariの明かりは消えなかった")), "The party closes calmly");
     });
   }
 
@@ -1133,7 +1133,7 @@ await suite("ch5-full-flow", async check => {
     await page.locator(dt("party-seat-tsumugi")).waitFor({ timeout: 60000 });
     assert.equal(await page.locator('[data-test^="party-seat-"]').count(), 2, "Noor has no seat: Tsumugi and Sumi");
     let read = await texts();
-    assert(read.some(text => text.includes("ドバイの夕方と、ヌールさんの顔")), "The call connects before the seat");
+    assert(read.some(text => text.includes("ドバイの夕方と ヌールさんの顔")), "The call connects before the seat");
     assert(!read.some(text => text.includes("聞こえてた")), "No reaction before the confession");
     await page.locator(dt("party-seat-tsumugi")).click();
     await mapReady(page, { day: 51, slot: 0 });
@@ -1142,9 +1142,9 @@ await suite("ch5-full-flow", async check => {
     assert.deepEqual(state.flags._ch5_party_conflict, ["noor", "tsumugi"]);
     read = await texts();
     const at = needle => read.findIndex(text => text.includes(needle));
-    assert(at("ドバイの夕方と、ヌールさんの顔") < at("一人だけじゃ、ありません"), "Call before the confession");
-    assert(at("一人だけじゃ、ありません") < at("聞こえてたよ"), "Noor reacts to what she heard on the call");
-    assert.equal(read.filter(text => text.includes("ドバイの夕方と、ヌールさんの顔")).length, 1, "The call is read once");
+    assert(at("ドバイの夕方と ヌールさんの顔") < at("一人だけじゃ ありません"), "Call before the confession");
+    assert(at("一人だけじゃ ありません") < at("聞こえてたよ"), "Noor reacts to what she heard on the call");
+    assert.equal(read.filter(text => text.includes("ドバイの夕方と ヌールさんの顔")).length, 1, "The call is read once");
   });
 
   // #2033 F: KEMURIYA（なる）と C.STATION は第5章の通いの小会話。代金・体力・好感度（なるだけ +5）が付き、会話は巡回する。
@@ -1875,10 +1875,10 @@ await suite("ch5-full-flow", async check => {
     assert.equal(afterCraft.length, 5, JSON.stringify(afterCraft));
     assert.equal(afterCraft[0][1], "", "The adjustment line is narration");
     assert.deepEqual(afterCraft.slice(1), [
-      ["ch5_second_cup_adjust", "", "隣の席では、別の客が時計を見てからホースを手に取った。"],
-      ["ch5_second_cup_adjust", "hajime", "このあと、どのくらいゆっくりできますか"],
-      ["ch5_second_cup_adjust", "customer", "……三十分くらい。このあと、人と会うので"],
-      ["ch5_second_cup_adjust", "hajime", "なら、先にどうぞ。いちばん香るのは、今なので"],
+      ["ch5_second_cup_adjust", "", "隣の席では 別の客が時計を見てからホースを手に取った"],
+      ["ch5_second_cup_adjust", "hajime", "このあと どのくらいゆっくりできますか"],
+      ["ch5_second_cup_adjust", "customer", "……三十分くらい このあと 人と会うので"],
+      ["ch5_second_cup_adjust", "hajime", "なら 先にどうぞ いちばん香るのは 今なので"],
     ]);
     await page.locator(dt("ch5-continue")).click();
     // 負けたあとは、勝った博士が折れない専用の前半を読む。博士の一言は実際の挙手に合う台本
@@ -1898,26 +1898,26 @@ await suite("ch5-full-flow", async check => {
     const first = await readLines();
     assert(first.every(([id]) => id === opening), JSON.stringify(first.map(([id]) => id)));
     const said = first.map(([, , text]) => text);
-    assert.equal(said[1], cup.votes.machine < 21 ? "合計は、9000です。……なのに、二台目の票が減りました"
-      : "合計は、9000です。……なのに、二台目も票が割れました");
-    assert(said.includes("記録にない項目です。次回から、先に尋ねます"));
+    assert.equal(said[1], cup.votes.machine < 21 ? "合計は 9000です ……なのに 二台目の票が減りました"
+      : "合計は 9000です ……なのに 二台目も票が割れました");
+    assert(said.includes("記録にない項目です 次回から 先に尋ねます"));
     assert(!said.some(text => /正解の味/.test(text)), "The winning doctor does not concede");
     // 答えを客席のつむぎが聞き、千翠は宿題を一つ残す（2026-11-24 添削 N3・N8。勝敗共通）
     assert.deepEqual(first.slice(-6).map(([, speaker, text]) => [speaker, text]).slice(0, 5), [
-      ["sensu", "一つだけ聞く。君が作れない夜に来た客は、どうする"],
-      ["hajime", "俺が作れない日は、つむぎちゃんが作ります。つむぎちゃんが作れない日は、俺が"],
-      ["", "見学席の端で、つむぎがスケッチブックを胸に抱え直した。"],
-      ["sensu", "……それを、店と呼ぶんだろうな"],
-      ["sensu", "だが、うちの新人の夜には、まだ隣がいない。……そこは、私の宿題だ"],
+      ["sensu", "一つだけ聞く 君が作れない夜に来た客は どうする"],
+      ["hajime", "俺が作れない日は つむぎちゃんが作ります つむぎちゃんが作れない日は 俺が"],
+      ["", "見学席の端で つむぎがスケッチブックを胸に抱え直した"],
+      ["sensu", "……それを 店と呼ぶんだろうな"],
+      ["sensu", "だが うちの新人の夜には まだ隣がいない ……そこは 私の宿題だ"],
     ]);
     await page.locator(dt("ch5-continue")).click();
     await page.locator(scene("ch5_return_to_tonari")).waitFor();
     // 後半: 検品札で始まり、博士の最後の一言で終わる。温度計の一言は、第2章で借りていない保存では出ない。
     const second = (await readLines()).map(([, , text]) => text);
-    assert.equal(second[1], "博士はケースを開けた。配線に、小さな検品札が付いている。");
-    assert(second.includes("私はこれまでの大会で、君に点を入れました。味は、分からないまま"));
+    assert.equal(second[1], "博士はケースを開けた 配線に 小さな検品札が付いている");
+    assert(second.includes("私はこれまでの大会で 君に点を入れました 味は 分からないまま"));
     assert(!second.some(text => /温度計/.test(text)), "No thermometer line without the Chapter 2 loan");
-    assert.equal(second.at(-1), "……味は、まだ遠いです。でも、手は覚えていました");
+    assert.equal(second.at(-1), "……味は まだ遠いです でも 手は覚えていました");
     state = await get(page);
     assert.equal(state.flags._ch5.read[opening], true);
     assert.equal(state.flags._ch5.read.ch5_doctor_cocreation, true);
@@ -1956,16 +1956,16 @@ await suite("ch5-full-flow", async check => {
     await page.locator(dt("ch5-continue")).click();
     await page.locator(scene("ch5_doctor_cocreation")).waitFor();
     const first = await readLines();
-    assert(first.includes("……正解の味を、一つだけ探していたのかもしれません"), "The winner's first half keeps the doctor's own words");
-    assert.equal(first.at(-5), "俺が作れない日は、つむぎちゃんが作ります。つむぎちゃんが作れない日は、俺が");
-    assert.equal(first.at(-4), "見学席の端で、つむぎがスケッチブックを胸に抱え直した。");
+    assert(first.includes("……正解の味を 一つだけ探していたのかもしれません"), "The winner's first half keeps the doctor's own words");
+    assert.equal(first.at(-5), "俺が作れない日は つむぎちゃんが作ります つむぎちゃんが作れない日は 俺が");
+    assert.equal(first.at(-4), "見学席の端で つむぎがスケッチブックを胸に抱え直した");
     await page.locator(dt("ch5-continue")).click();
     await page.locator(scene("ch5_return_to_tonari")).waitFor();
     const second = await readLines();
-    const judged = second.indexOf("熱と、煙と、吸った人の顔。それで、採点はできてしまった");
+    const judged = second.indexOf("熱と 煙と 吸った人の顔 それで 採点はできてしまった");
     assert(judged > 0, JSON.stringify(second));
-    assert.deepEqual(second.slice(judged + 1, judged + 3), ["県大会の前に貸した温度計。あれが、9000のいちばん古い部品です",
-      "だから、舌が利かなくても作れる一台が欲しかった。私のような作り手のためにも"]);
+    assert.deepEqual(second.slice(judged + 1, judged + 3), ["県大会の前に貸した温度計 あれが 9000のいちばん古い部品です",
+      "だから 舌が利かなくても作れる一台が欲しかった 私のような作り手のためにも"]);
     await page.locator(dt("ch5-continue")).click();
     // フィナーレ: 賄い（ending_normal）を読んでから、その人の後日談。名乗りは日常の場面に続けて読む。
     for (const id of ["ending_start", "ending_normal", "epilogue_minto", "ending_daily_smoke"]) {
@@ -1979,14 +1979,14 @@ await suite("ch5-full-flow", async check => {
     for (const id of state.flags._ch5.finaleScenes) assert.equal(state.flags._ch5.read[id], true, `${id} must be read`);
     assert.equal(state.flags._ch5_cleared, true);
     const lines = await readLines();
-    const order = ["三ヶ月目に決めた名前は、もう書けなかった。あれは、俺ひとりの城の名前だった。",
-      "スミさん。tonariって、どうしてこの名前なんですか", "客の隣に座れる店にしたかった……それだけだ",
-      "別の日。閉店後、栞さんの部屋で遅い夕飯を作った。", "返事を聞きながら、もう一つハガルを出す。",
-      "閉店の少し前。いつもの鉄仮面さんが、奥まった席にやってきた。",
-      "客が帰ったあと、カウンターのいちばん古いトロフィーを拭いた。",
-      "戸締まり、頼める？ 明日の朝、返して",
-      "スミさんが、昔からそうしてきたように。",
-      "手のひらの鍵束が、思ったより重かった。",
+    const order = ["三ヶ月目に決めた名前は もう書けなかった あれは 俺ひとりの城の名前だった",
+      "スミさん tonariって どうしてこの名前なんですか", "客の隣に座れる店にしたかった……それだけだ",
+      "別の日 閉店後 栞さんの部屋で遅い夕飯を作った", "返事を聞きながら もう一つハガルを出す",
+      "閉店の少し前 いつもの鉄仮面さんが 奥まった席にやってきた",
+      "客が帰ったあと カウンターのいちばん古いトロフィーを拭いた",
+      "戸締まり 頼める？ 明日の朝 返して",
+      "スミさんが 昔からそうしてきたように",
+      "手のひらの鍵束が 思ったより重かった",
       "いらっしゃいませ"].map(text => lines.lastIndexOf(text));
     assert(order.every((index, i) => index >= 0 && (i === 0 || index > order[i - 1])), `finale order: ${order}`);
     // 最後は、半年後、tonari を継いだ朝の「いらっしゃいませ」（STK72 を #5275 で tonari の継承に組み直し）

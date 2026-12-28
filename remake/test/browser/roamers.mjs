@@ -233,7 +233,7 @@ await suite("roamers", async check => {
     assert(result.roaming.spotId !== "adam", "アダムは自分の店には居合わせない");
     assert(result.edenOpen, "DAY4 はEDENが開いている");
     assert(result.roaming.roamed.includes("adam"), "居合わせ先にはアダムが出る");
-    assert.equal(result.roaming.reason, "early", "定休日でない日は、早じまいした夜にだけ出る");
+    assert.equal(result.roaming.reason, "early", "定休日でない日は 早じまいした夜にだけ出る");
     assert(result.roaming.edenEarly, "早じまいの夜は、EDENを閉める");
     assert(!result.roaming.eden.includes("adam"), "よそへ出ている間は自分の店（EDEN）に出さない（#2444 二重在店の防止）");
     assert(result.baseline?.includes("adam"), "誰も居合わせない時は、EDENにアダムが出る");
@@ -460,9 +460,9 @@ await suite("roamers", async check => {
       };
       return { talk: await meet("talk"), work: await meet("work"), smoke: await meet(null) };
     });
-    assert.deepEqual(result.talk, { ok: true, first: "話を終えると、窓際の席に、口ひげの異国の人が一人で座っていた。", restored: true });
-    assert.deepEqual(result.work, { ok: true, first: "店番を終えると、窓際の席に、口ひげの異国の人が一人で座っていた。", restored: true });
-    assert.deepEqual(result.smoke, { ok: true, first: "一服を終えると、窓際の席に、口ひげの異国の人が一人で座っていた。", restored: true });
+    assert.deepEqual(result.talk, { ok: true, first: "話を終えると 窓際の席に 口ひげの異国の人が一人で座っていた", restored: true });
+    assert.deepEqual(result.work, { ok: true, first: "店番を終えると 窓際の席に 口ひげの異国の人が一人で座っていた", restored: true });
+    assert.deepEqual(result.smoke, { ok: true, first: "一服を終えると 窓際の席に 口ひげの異国の人が一人で座っていた", restored: true });
   });
 
   await check("tetsuko-warms-up-and-is-seen-around-tokyo", async page => {

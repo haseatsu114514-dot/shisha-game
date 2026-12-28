@@ -170,7 +170,7 @@ await suite("ch1-victory-resume-2190", async check => {
       const { paginateForBox } = await import("./js/vn/layout.js");
       return [
         ["ch1_tournament_judging", "チャコール博士の評価も、"],
-        ["interval_day2_adam_lime", "アダムからはそれきりで、"],
+        ["interval_day2_adam_lime", "アダムからはそれきりで "],
       ].map(([id, prefix]) => {
         const lines = DB.dialogues[id].lines;
         const at = lines.findIndex(l => l.text?.startsWith(prefix));

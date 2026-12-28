@@ -146,9 +146,9 @@ await suite("lesson-consult-coverage", async (check) => {
     assert.deepEqual([steve.finales.steve?.chapter, steve.finales.steve?.route], [5, "friend"]);
     assert.deepEqual(steve.tips, { bond_steve_a: true });
     assert.deepEqual(steve.bowls, []);
-    assert.match(steve.text, /袋の中に、十分を指した小さな丸いタイマー。よく見たら、マウスピースだ/, "Steve's chapter 5 text");
+    assert.match(steve.text, /袋の中に 十分を指した小さな丸いタイマー よく見たら マウスピースだ/, "Steve's chapter 5 text");
     // 第3章でLIMEを交換していない人: 「顔の知らせ」を頼まれたその場で交換してから「送ります」と言い、友人のLIMEが届くようになる
-    assert.match(steve.text, /LIMEを交換しておきませんか[\s\S]*連絡先を交換した。[\s\S]*送ります。気づいた日だけ/, "no LIME yet: exchange it before promising to send");
+    assert.match(steve.text, /LIMEを交換しておきませんか[\s\S]*連絡先を交換した。[\s\S]*送ります 気づいた日だけ/, "no LIME yet: exchange it before promising to send");
     assert.equal(steve.steveLime, true, "the exchange is recorded");
     assert.deepEqual(volk.result, { used: true, exerted: true });
     assert.equal(volk.spent, 0, "the finale is not a paid cup");
@@ -161,7 +161,7 @@ await suite("lesson-consult-coverage", async (check) => {
     assert.doesNotMatch(volk.text, /布の包み/, "not the chapter 3 text");
     // ヴォルクも、第3章でLIMEを交換していない人とは「書いたら、送れ」と頼まれたその場で交換し、「また来い」で着地する
     // （2026-11-07 オーナー判断「ヴォルクの第5章♥5エンディングでの LIME 即時交換は付与する」）
-    assert.match(volk.text, /書いたら、送れ[\s\S]*LIMEを交換してもらえますか[\s\S]*連絡先を登録し[\s\S]*また来い/, "no LIME yet: Volk exchanges it on the spot");
+    assert.match(volk.text, /書いたら 送れ[\s\S]*LIMEを交換してもらえますか[\s\S]*連絡先を登録し[\s\S]*また来い/, "no LIME yet: Volk exchanges it on the spot");
     assert.equal(volk.volkLime, true, "the exchange is recorded");
     assert.deepEqual(friendLime, [["steve", "chat"], ["volk", "chat"]], "friend LIMEs can arrive from both afterwards");
     assert.deepEqual(volkAgain.result, { used: true, exerted: true });
@@ -210,10 +210,10 @@ await suite("lesson-consult-coverage", async (check) => {
       assert.equal(row.spent, 0, `${name}: the finale is free`);
       assert.equal(row.finale, 5, `${name}: the chapter 5 finale is recorded`);
     }
-    assert.match(steve.text, /送ります。気づいた日だけ/);
+    assert.match(steve.text, /送ります 気づいた日だけ/);
     assert.doesNotMatch(steve.text, /LIMEを交換しておきませんか|連絡先を交換した/, "already on LIME since chapter 3: no second exchange");
-    assert.match(volk.text, /順番は違っても、両方を書くなら構わない[\s\S]*また来い/, "Volk's chapter 5 text");
-    assert.doesNotMatch(volk.text, /書いたら、送れ|LIMEを交換してもらえますか|連絡先を登録し/, "Volk: already on LIME since chapter 3: no second exchange");
+    assert.match(volk.text, /順番は違っても 両方を書くなら構わない[\s\S]*また来い/, "Volk's chapter 5 text");
+    assert.doesNotMatch(volk.text, /書いたら 送れ|LIMEを交換してもらえますか|連絡先を登録し/, "Volk: already on LIME since chapter 3: no second exchange");
     assert.deepEqual(after, { steve: { cost: 3500, ok: false }, volk: { cost: 3500, ok: false } }, "after the finale the usual 3,500 yen fee is back");
     assert.deepEqual(steveAgain.result, { used: false, exerted: false }, "an ordinary visit with 3,000 yen is still refused");
     assert.equal(steveAgain.spent, 0);
@@ -234,7 +234,7 @@ await suite("lesson-consult-coverage", async (check) => {
     });
     for (const key of ["naru", "ageha", "minto"]) assert.deepEqual(result[key], { used: true, exerted: true }, key);
     assert.deepEqual(result.learned, [true, true, true]);
-    assert.doesNotMatch(result.text, /なるって、少し高めの温度で止めるよね|ちょっと相談いい？ 吸い出しのことで/, "the old consult scenes do not play");
+    assert.doesNotMatch(result.text, /なるって 少し高めの温度で止めるよね|ちょっと相談いい？ 吸い出しのことで/, "the old consult scenes do not play");
   });
 
   // (d) IR22: 大会前の来店で読めなかった洞吹の締めくくり（♥5）を、大会後の寄り道から一度だけ。日時・stage・お金は進めない
@@ -254,8 +254,8 @@ await suite("lesson-consult-coverage", async (check) => {
     assert.equal(s.flags._kuji_tool_skins?.unlocked?.bond_ayatori_a, true);
     assert.equal(s.flags._kuji_tool_skins?.unlocked?.bond_ayatori_b, undefined);
     const backlog = await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map((row) => row.text).join("\n"));
-    assert.match(backlog, /今日の議題は、勝ち負けとは別の話/, "read after the tournament: the after-tournament branch");
-    assert.doesNotMatch(backlog, /勝負の話は、今日はなし/);
+    assert.match(backlog, /今日の議題は 勝ち負けとは別の話/, "read after the tournament: the after-tournament branch");
+    assert.doesNotMatch(backlog, /勝負の話は 今日はなし/);
     await page.locator(t("ch3-aftermath-detour-open")).click();
     await page.locator(t("ch3-aftermath-detour")).waitFor();
     assert.equal(await page.locator(t("ch3-aftermath-finale-ayatori")).count(), 0, "the finale is read once");
@@ -278,8 +278,8 @@ await suite("lesson-consult-coverage", async (check) => {
     assert.equal(s.flags._kuji_tool_skins.unlocked.bond_volk_a, true);
     assert.equal(s.flags._kuji_tool_skins.unlocked.bond_volk_b, undefined);
     const backlog = await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map((row) => row.text).join("\n"));
-    assert.match(backlog, /温度計は、今も先に見る。……その隣で、客の息の間も聞くようにした/, "read after the tournament: the after-tournament branch");
-    assert.match(backlog, /友人と過ごした時間は、書かなくても覚えている/);
+    assert.match(backlog, /温度計は 今も先に見る ……その隣で 客の息の間も聞くようにした/, "read after the tournament: the after-tournament branch");
+    assert.match(backlog, /友人と過ごした時間は 書かなくても覚えている/);
     await page.locator(t("ch3-aftermath-detour-open")).click();
     await page.locator(t("ch3-aftermath-detour")).waitFor();
     assert.equal(await page.locator(t("ch3-aftermath-finale-volk")).count(), 0, "the finale is read once");

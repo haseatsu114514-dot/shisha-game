@@ -61,7 +61,7 @@ await suite("lover-strain", async check => {
       return out;
     });
     assert.equal(result.first, 1, "One LIME this morning");
-    assert.deepEqual(result.firstInbox.at(-1), ["_lover_strain_tsumugi_s1_t20", false, ["……最近、カレンダーの丸が、増えてません", "……忙しい、ですよね。……それだけ、です"]]);
+    assert.deepEqual(result.firstInbox.at(-1), ["_lover_strain_tsumugi_s1_t20", false, ["……最近 カレンダーの丸が 増えてません", "……忙しい ですよね ……それだけ です"]]);
     assert.deepEqual(result.firstToasts, ["（……つむぎちゃんの誘いを、続けて断っている）"], "The monologue names the reason");
     assert.equal(result.again, 0, "Once a day");
     assert.equal(result.second, 0, "Her unread message is not buried under another");
@@ -70,7 +70,7 @@ await suite("lover-strain", async check => {
     assert.equal(result.rio, 1);
     assert.deepEqual(result.rioToasts, ["（……凛想さんの目が、前より鋭い気がする）"]);
     assert.deepEqual(result.rioItem, [{ id: "_lover_strain_rio_s2_t20", replyState: "waiting",
-      lines: ["モルモットくん", "近いうちに、話がある。業務連絡じゃないほうの", "……時間、空けといて"], replies: ["すみません、時間つくります", "何かありましたか"] }]);
+      lines: ["モルモットくん", "近いうちに 話がある 業務連絡じゃないほうの", "……時間 空けといて"], replies: ["すみません 時間つくります", "何かありましたか"] }]);
     assert(!result.rioMorning.some(([sender, type]) => sender === "rio" && type === "chat"), "Her usual morning line stops at this stage");
   });
 
@@ -240,7 +240,7 @@ await suite("lover-strain", async check => {
       for (const id of ["minto", "rio", "naru", "adam", "tsumugi", "sumi"]) s.met[id] = true;
       // 2日前から開いていない朝のLIME（今朝ぶんの +0.5 で 10 を越える）
       s.inbox.push({ id: "_lover_morning_tsumugi_d6", day: 6, chapter: 1, read: false, done: false, replyState: "none", log: [],
-        msg: { id: "_lover_morning_tsumugi_d6", sender: "tsumugi", lover: true, type: "chat", messages: ["……おはよう、ございます"] } });
+        msg: { id: "_lover_morning_tsumugi_d6", sender: "tsumugi", lover: true, type: "chat", messages: ["……おはよう ございます"] } });
       Object.assign(s.flags, { _c_station_registered: true, _errand_scout_done: true, _lime_tut: true, _lime_opened: true,
         _delivery_adam_done: true, _delivery_minto_done: true, _delivery_report_done: true });
       D.core.save();

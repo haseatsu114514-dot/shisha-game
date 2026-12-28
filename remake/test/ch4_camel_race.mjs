@@ -415,7 +415,7 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
     ["flag_count", "_ch5_camel_known", 2, "again_invited", "again_shop"]);
   for (const key of ["first", "again_shop"]) assert.match(JSON.stringify(shop.branches[key]), /今は騎手がロボット/,
     "players who did not hear the invitation still get the explanation");
-  assert.match(JSON.stringify(shop.branches.again_invited), /前に話した.*今度こそ、ロボットの騎手を見たい/,
+  assert.match(JSON.stringify(shop.branches.again_invited), /前に話した.*今度こそ ロボットの騎手を見たい/,
     "remember the invitation without claiming Hajime saw the race");
   assert.doesNotMatch(JSON.stringify(shop.branches.again_invited), /今は騎手がロボット|見せたいもの/);
   assert.match(JSON.stringify(shop.branches.again_track), /理解の早い子/, "players who saw the race are remembered by Khalil");
@@ -560,7 +560,7 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
     for (const line of row.lines) {
       assert.equal(line.type, undefined, `${id}: no reward or flag rows`);
       assert(["", "hajime", "faris", "khalil"].includes(line.speaker), `${id}: ${line.speaker}`);
-      if (!line.speaker) { assert.match(line.text, /。$/, `${id}: narration ends with 。`); continue; }
+      if (!line.speaker) { assert.doesNotMatch(line.text, /[。、]/u, `${id}: narration without punctuation`); continue; }
       assert.doesNotMatch(line.text, /。$/, `${id}: dialogue does not end with 。`);
       // 立ち絵の表情は画像の一覧（remake/data/manifest.json）で確かめる。CI の quick は画像を取得しない部分チェックアウト
       assert(PORTRAIT_FACES[line.speaker]?.faces?.includes(line.face), `${id}: ${line.speaker} ${line.face}`);

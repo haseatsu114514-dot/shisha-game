@@ -32,10 +32,10 @@ const legacyScheduledSource = (function legacyScheduledInvitation(m, opts = {}) 
   if (schedule.closed_on == null) delete resolved.closed_on;
   resolved.messages = (m.messages || []).map((line) => typeof line === "string" ? render(line) : typeof line?.text === "string" ? { ...line, text: render(line.text) } : { ...line });
   if (schedule.temporary_closed && !JSON.stringify(m.messages).includes("{privateContext}")) {
-    const text = { naru: "今日は店を臨時で閉めたから、午後ちょっと付き合えよ",
-      adam: "今日は店を臨時で休む。午後、共に出かけよう",
-      minto: "今日は臨時でお店を休みにしたの。午後、会えたら嬉しいな" }[m.sender]
-      || "今日は臨時のお休み。午後、会えたらうれしいな";
+    const text = { naru: "今日は店を臨時で閉めたから 午後ちょっと付き合えよ",
+      adam: "今日は店を臨時で休む 午後 共に出かけよう",
+      minto: "今日は臨時でお店を休みにしたの 午後 会えたら嬉しいな" }[m.sender]
+      || "今日は臨時のお休み 午後 会えたらうれしいな";
     resolved.messages.unshift({ sender: m.sender, text });
   }
   if (m.reminder_text) resolved.reminder_text = render(m.reminder_text);
@@ -457,7 +457,7 @@ assert.equal(firstTemplate.time_slot, "night");
 assert(!JSON.stringify(firstTemplate).includes("{private"));
 const firstTemporary = phone.morningMessages({ fixedNight: () => true }).find((m) => m.id === "lime_minto_first_holiday"); assert.equal(firstTemporary.time_slot, "noon"); assert(firstTemporary.temporary_closed);
 assert.equal(firstTemporary.messages.length, firstTemplate.messages.length);
-assert.match(firstTemporary.messages[0].text, /おはよう。.*臨時.*午後、外で少し会わない？/);
+assert.match(firstTemporary.messages[0].text, /おはよう .*臨時.*午後 外で少し会わない？/);
 assert.deepEqual(clone(firstTemporary.messages[1]), firstTemplate.messages[1]);
 assert.deepEqual(clone(firstWorkday.messages), firstTemplate.messages);
 state.day = 6; const firstHoliday = phone.morningMessages().find((m) => m.sender === "minto"); assert.equal(firstHoliday.id, "lime_minto_first_holiday"); assert.equal(firstHoliday.time_slot, "noon"); assert.equal(firstHoliday.accept_event, "ch1_minto_fifth");
@@ -649,7 +649,7 @@ state.day = 4; const naruTemporary = phone.morningMessages().find((m) => m.id ==
 // #5583: 臨時休業の前置きで誘いを重ねない。受信済みの旧トークや返事は書き換えない。
 for (const [sender, id, offDay, question] of [
   ["naru", "lime_outing_naru_1", 10, /お前も来る？/g],
-  ["minto", "lime_outing_minto_1", 6, /(?:買い物、付き合ってくれる|一緒に選んでくれる)？/g],
+  ["minto", "lime_outing_minto_1", 6, /(?:買い物 付き合ってくれる|一緒に選んでくれる)？/g],
 ]) {
   const template = invitationById[id], original = clone(template);
   reset({ day: offDay, contacts: [sender], flags: { _minto_identity_revealed: true } });
@@ -731,7 +731,7 @@ for (const [id, chapter, day, flags] of [
     assert(state.pendingInvite.temporaryClosed);
   } else {
     assert.equal(reply.result, "declined");
-    assert(reply.log.some(entry => entry.me === false && entry.text === "分かった。急に声をかけて悪かったね"));
+    assert(reply.log.some(entry => entry.me === false && entry.text === "分かった 急に声をかけて悪かったね"));
     assert(!reply.log.some(entry => entry.text === legacyResponse.text));
     assert.equal(reply.msg.decline_response, legacyResponse, "保存済みの受信内容は書き換えない");
     assert(!reply.needsResend && !state.pendingInvite);
@@ -752,7 +752,7 @@ for (const [id, chapter, day, flags] of [
   const reopen = phone.openLime({ sender: "rio" }); await click("reply-0"); await closeThread(reopen);
   assert.equal(saved.result, "conflict_declined");
   assert(saved.needsResend);
-  assert(saved.log.some(entry => entry.me === false && entry.text === "分かった。急に声をかけて悪かったね"));
+  assert(saved.log.some(entry => entry.me === false && entry.text === "分かった 急に声をかけて悪かったね"));
   assert(!saved.log.some(entry => entry.text === oldResponse.text));
   assert.equal(saved.msg.decline_response, oldResponse);
   assert.equal(history.log[0].text, oldResponse.text, "送信済みの履歴は書き換えない");
@@ -970,23 +970,23 @@ for (const [id, sender, chapter, flag] of [
 {
   const byId = id => allMessages.find(m => m.id === id);
   const lines = id => byId(id).messages.map(m => m.text).filter(Boolean);
-  assert.equal(lines("lime_rio_report")[0], "おはよ、モルモットくん。この前のB-7、本国がレポート気に入ったって");
-  assert.equal(lines("lime_tsumugi_low_water")[1], "……この前は、炭が終わるまで、いさせてもらいました");
-  assert.equal(lines("L23")[0], "雨の日は、炭を搬入口に出すなよ", "Sumi's advice does not claim today's weather");
-  assert.deepEqual(lines("L36"), ["昨日の記録、もう閉じたか", "お前の店の一日だ。書けたか", "空なら、今日から書け。推測で埋めるな"]);
-  assert.deepEqual(byId("L36").replies.map(r => [r.text, r.response]), [["書きました。あとで送ります", "送れ。測ったものだけを、書け"],
-    ["まだ空です。今日から書きます", "それでいい。昨日の欄は空けておけ"]]);
-  assert.equal(lines("L20")[0], "熱の順番、一から見直してるんだ", "the shared first line works after either chapter 5 Ayatori LIME");
-  assert(lines("L20").some(text => text.startsWith("メモの一行目だけ、シェアする")), "the memo line stays");
-  assert.equal(byId("L41").replies[0].text, "店に立つたび、そっちを思い出すよ");
+  assert.equal(lines("lime_rio_report")[0], "おはよ モルモットくん この前のB-7 本国がレポート気に入ったって");
+  assert.equal(lines("lime_tsumugi_low_water")[1], "……この前は 炭が終わるまで いさせてもらいました");
+  assert.equal(lines("L23")[0], "雨の日は 炭を搬入口に出すなよ", "Sumi's advice does not claim today's weather");
+  assert.deepEqual(lines("L36"), ["昨日の記録 もう閉じたか", "お前の店の一日だ 書けたか", "空なら 今日から書け 推測で埋めるな"]);
+  assert.deepEqual(byId("L36").replies.map(r => [r.text, r.response]), [["書きました あとで送ります", "送れ 測ったものだけを 書け"],
+    ["まだ空です 今日から書きます", "それでいい 昨日の欄は空けておけ"]]);
+  assert.equal(lines("L20")[0], "熱の順番 一から見直してるんだ", "the shared first line works after either chapter 5 Ayatori LIME");
+  assert(lines("L20").some(text => text.startsWith("メモの一行目だけ シェアする")), "the memo line stays");
+  assert.equal(byId("L41").replies[0].text, "店に立つたび そっちを思い出すよ");
   for (const id of ["lime_rio_report", "lime_tsumugi_low_water"]) assert(!lines(id).some(text => text.includes("昨日")), id);
   // 同じ種類の文面（#5326 で横断確認）: はじめの前日の一台を前提にしない／朝に届く連絡で、その日の閉店後を今のこととして言わない
-  assert.equal(lines("L22")[0], "客が、この前の一台の礼を言いに来た。作ったのはお前だ");
-  assert.deepEqual(lines("L24").slice(0, 2), ["ゆうべ、閉店後の一台を多めに詰めた", "カルダモンだけだ。次は、お前の分も残しとく"]);
+  assert.equal(lines("L22")[0], "客が この前の一台の礼を言いに来た 作ったのはお前だ");
+  assert.deepEqual(lines("L24").slice(0, 2), ["ゆうべ 閉店後の一台を多めに詰めた", "カルダモンだけだ 次は お前の分も残しとく"]);
   assert.deepEqual(byId("L24").replies.map(r => r.text), ["残してくれるんですね", "スミさんは吸わないんですか"]);
-  assert.equal(lines("L18")[0], "ゆうべ、煙幕を閉めたあと、一台だけやり直した");
-  assert.equal(lines("L26")[0], "ゆうべは風が強くて、カフェを少し早く閉めた。席の砂を払うだけで、一日が終わった");
-  for (const id of ["L18", "L22", "L24", "L26"]) assert(!lines(id).some(text => /昨日|今日はもう閉め|今日は多めに|早く閉めた。.*座ったところ/.test(text)), id);
+  assert.equal(lines("L18")[0], "ゆうべ 煙幕を閉めたあと 一台だけやり直した");
+  assert.equal(lines("L26")[0], "ゆうべは風が強くて カフェを少し早く閉めた 席の砂を払うだけで 一日が終わった");
+  for (const id of ["L18", "L22", "L24", "L26"]) assert(!lines(id).some(text => /昨日|今日はもう閉め|今日は多めに|早く閉めた .*座ったところ/.test(text)), id);
   const message = byId("L41");
   assert.equal(message.region, "home");
   assert.equal(message.chapter, 5);
@@ -1355,8 +1355,8 @@ function legacyHiyoriInvite({ tournamentDay = false, fixedNight = () => false } 
   const spot = open[Math.floor(state.day / 4) % open.length];
   return { id: `_hiyori_shop_c${state.chapter}_d${state.day}`, sender: "hiyori", type: "invitation",
     time_slot: "night", accept_event: "__hiyori_shop__", visit_spot: spot.id,
-    messages: [`今夜、${spot.label}で一緒に一服しない？ 私が煙になっちゃう前に……`], accept_text: "今夜、行きます",
-    decline_response: { text: "うん。また都合のいい日に" } };
+    messages: [`今夜 ${spot.label}で一緒に一服しない？ 私が煙になっちゃう前に……`], accept_text: "今夜 行きます",
+    decline_response: { text: "うん また都合のいい日に" } };
 }
 const templateBefore = JSON.stringify(db.limeTemplates);
 const plain = v => v == null ? v : clone(v);
@@ -1414,9 +1414,9 @@ function legacySumiBaitoInvite({ tournamentDay = false, fixedNight = null } = {}
   if (!fixed && fixedNight?.(state.day)) return null;
   // 毎回同じ理由にならないよう日付で選ぶ（固定のDAY3とDAY8は別の理由になる）
   const reasons = [
-    "今日は昼から客が重なりそうでな。もう一人欲しい",
-    "昼に仕入れの品が届くんだが、受け取りまで手が回らん",
-    "仕込みがまだ残っててな。店の方を任せたい",
+    "今日は昼から客が重なりそうでな もう一人欲しい",
+    "昼に仕入れの品が届くんだが 受け取りまで手が回らん",
+    "仕込みがまだ残っててな 店の方を任せたい",
   ];
   return {
     id,
@@ -1426,13 +1426,13 @@ function legacySumiBaitoInvite({ tournamentDay = false, fixedNight = null } = {}
     accept_event: "__sumi_baito__",
     accept_text: "入ります！",
     accept_reply: { sender: "sumi", stamp: "st_sumi_ack" },
-    hint: "乗るとそのまま昼から夜までの店番へ（行動を2回使う）。いつもの給料に上乗せがつく",
+    hint: "乗るとそのまま昼から夜までの店番へ（行動を2回使う） いつもの給料に上乗せがつく",
     messages: [
-      "急で悪い。今日、昼のシフト入れるか？",
+      "急で悪い 今日 昼のシフト入れるか？",
       reasons[state.day % reasons.length],
-      "……代わりと言っちゃなんだが、給料は弾むぞ",
+      "……代わりと言っちゃなんだが 給料は弾むぞ",
     ],
-    decline_response: { text: "……そうか。なら、こっちで回す" },
+    decline_response: { text: "……そうか なら こっちで回す" },
   };
 }
 const sumiTemplateBefore = JSON.stringify(db.limeTemplates);

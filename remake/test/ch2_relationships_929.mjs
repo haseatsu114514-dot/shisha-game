@@ -19,7 +19,7 @@ const at = (re) => naru.lines.findIndex((l) => re.test(l.text || ""));
 assert(at(/また来る/) >= 0 && at(/約束/) > at(/また来る/), "なるが店を続ける話を実際にする");
 assert(at(/採点表/) > at(/約束/), "話の最中に採点表を見る");
 assert(at(/点になるのか/) > at(/採点表/));
-assert.doesNotMatch(text(naru), /さっきの話、聞いてたか|頭に入らない/);
+assert.doesNotMatch(text(naru), /さっきの話 聞いてたか|頭に入らない/);
 const choice = naru.lines.find((l) => l.type === "choice");
 assert.deepEqual(choice.choices.map((c) => c.next), ["listen", "push"], "既存の選択順と保存フラグを維持");
 const flags = (branch) => naru.branches[branch].filter((l) => l.type === "set_flag").map((l) => l.flag);
@@ -37,7 +37,7 @@ assert.doesNotMatch(listened.listened_promise.map((l) => l.text).join("\n"), /�
 assert.doesNotMatch(listened.listened.map((l) => l.text || "").join("\n"), /返事/);
 
 // 謙虚・休養を選んだ進行にも、一律の傲慢な独白を押し付けない
-assert.doesNotMatch(text(main.ch2_sumi_silence), /勝てば、全部正しくなる/);
+assert.doesNotMatch(text(main.ch2_sumi_silence), /勝てば 全部正しくなる/);
 
 // DAY4: 安全確認と店の対応が先、常連の冗談は後。危険を軽く扱う地の文を残さない
 const burn = main.ch2_sofa_burn.lines;
@@ -52,8 +52,8 @@ assert.match(eve[1].text, /戻ってきた/); assert.doesNotMatch(text(main.ch2_
 
 // DAY14: あげはは消えない。悔しさと祝福を両立し、関係は続く。神崎・クラウドも勝者を認める
 const farewell = text(tournament.ch2_tournament_farewell);
-assert.doesNotMatch(farewell, /理由は、聞かないで|消えた|もう帰るんですか/);
-assert.match(farewell, /悔しい/); assert.match(farewell, /おめでと、ハジメっち/); assert.match(farewell, /うちの店/);
+assert.doesNotMatch(farewell, /理由は 聞かないで|消えた|もう帰るんですか/);
+assert.match(farewell, /悔しい/); assert.match(farewell, /おめでと ハジメっち/); assert.match(farewell, /うちの店/);
 for (const id of ["kumicho", "kuraudo", "ageha"]) assert(tournament.ch2_tournament_farewell.lines.some((l) => l.speaker === id), id);
 assert(tournament.ch2_tournament_farewell.lines.some((l) => l.flag === "_ch2_ageha_secret"), "手の震えは秘密を知る保存だけ");
 assert.doesNotMatch(tournament.ch2_tournament_farewell.lines.map((l) => l.text || "").join("\n"), /震え/);
@@ -113,16 +113,16 @@ assert(!when(6, "ch2_title_customer_back", { _stk_title_customer_half: true, _ch
 const half = main.ch2_title_customer_half, back = main.ch2_title_customer_back, thermo = main.ch2_kemuri_thermometer;
 const metCheck = half.lines.find((l) => l.type === "condition" && l.flag === "_stk_title_customer_met");
 assert(metCheck && half.branches[metCheck.next_true].length && half.branches[metCheck.next_false].length, "第1章末を見た保存・見ていない保存の両方で読める");
-assert.match(half.branches[metCheck.next_false].map((l) => l.text).join("\n"), /初めて見る顔[\s\S]*大会のやつ、頼める/);
+assert.match(half.branches[metCheck.next_false].map((l) => l.text).join("\n"), /初めて見る顔[\s\S]*大会のやつ 頼める/);
 // 第1章末で一度頼んでいる保存は二度目の来店。初めてのようには頼ませず、前回は帰ったあとの台を見ていなかったと受けてから、半分残った絵へ
 const knownText = half.branches[metCheck.next_true].map((l) => l.text).join("\n");
-assert.match(knownText, /優勝した人の店だよね[\s\S]*この前の、もう一回頼める/); assert.doesNotMatch(knownText, /初めて/);
+assert.match(knownText, /優勝した人の店だよね[\s\S]*この前の もう一回頼める/); assert.doesNotMatch(knownText, /初めて/);
 assert(!half.lines.some((l) => l.speaker === "customer" && /頼める/.test(l.text)), "注文の言い方は面識で分ける");
 const tableCheck = half.lines.filter((l) => l.type === "condition" && l.flag === "_stk_title_customer_met")[1];
 assert(tableCheck && !tableCheck.next_false, "面識のない保存は、初めての客の文のまま");
-assert.match(half.branches[tableCheck.next_true].map((l) => l.text).join("\n"), /この前は、帰ったあとの台を見ていなかった/);
-assert.equal(half.lines.indexOf(tableCheck) + 1, half.lines.findIndex((l) => /葉は、半分残っている/.test(l.text || "")), "台を見ていなかった一行の直後に、半分残った絵を置く");
-assert.match(half.lines.map((l) => l.text || "").join("\n"), /葉は、半分残っている[\s\S]*すごいのは、分かるんだけど[\s\S]*聞かなかった[\s\S]*組み直す/);
+assert.match(half.branches[tableCheck.next_true].map((l) => l.text).join("\n"), /この前は 帰ったあとの台を見ていなかった/);
+assert.equal(half.lines.indexOf(tableCheck) + 1, half.lines.findIndex((l) => /葉は 半分残っている/.test(l.text || "")), "台を見ていなかった一行の直後に、半分残った絵を置く");
+assert.match(half.lines.map((l) => l.text || "").join("\n"), /葉は 半分残っている[\s\S]*すごいのは 分かるんだけど[\s\S]*聞かなかった[\s\S]*組み直す/);
 assert.match(text(back), /半分残した人[\s\S]*最後までいけた[\s\S]*点をつけた/);
 assert.doesNotMatch(text(back), /おいし|甘|美味/, "味が遠い日のはじめに、味を語らせない");
 for (const scene of [half, back]) {
@@ -132,8 +132,8 @@ for (const scene of [half, back]) {
 // DAY4の事故は、半分残された一台の居残りから続く（DAY3を見た保存だけ一行で受ける）
 const practice = main.ch2_sofa_burn.lines.find((l) => l.type === "condition" && l.flag === "_stk_title_customer_half");
 assert(practice && !practice.next_false, "見ていない保存は元の場面のまま");
-assert.match(main.ch2_sofa_burn.branches[practice.next_true].map((l) => l.text).join("\n"), /残って、半分残された一台/);
-assert(main.ch2_sofa_burn.lines.indexOf(practice) < main.ch2_sofa_burn.lines.findIndex((l) => /炭を、落とした/.test(l.text || "")));
+assert.match(main.ch2_sofa_burn.branches[practice.next_true].map((l) => l.text).join("\n"), /残って 半分残された一台/);
+assert(main.ch2_sofa_burn.lines.indexOf(practice) < main.ch2_sofa_burn.lines.findIndex((l) => /炭を 落とした/.test(l.text || "")));
 
 // S13: DAY9の開場前、博士が吸う間隔から不調に気づき、温度計を貸そうとする。選択は記録だけ（効果なし）
 assert.deepEqual(ids(9), ["ch2_kemuri_thermometer", "ch2_samechan_tasting_seats", "remake_ch2_ageha_tasting", "ch2_ageha_lesson"]); // 吸い方講座（SPC28 2-5 A）
@@ -142,7 +142,7 @@ assert(when(9, "ch2_samechan_tasting_seats", {}) && !when(9, "ch2_samechan_tasti
 const scout = main.ch2_samechan_tasting_seats.lines;
 const royalIntroduction = scout.findIndex(l => l.speaker === "samechan" && l.face === "ventriloquism" && /コロンブレ.*七つの海/.test(l.text));
 const royalQuestion = scout.findIndex(l => l.speaker === "sensu" && /コロンブレ陛下.*ご関係/.test(l.text));
-const invitation = scout.findIndex(l => l.speaker === "sensu" && /SHISHARKのご店主.*県大会で、ぜひ審査員/.test(l.text));
+const invitation = scout.findIndex(l => l.speaker === "sensu" && /SHISHARKのご店主.*県大会で ぜひ審査員/.test(l.text));
 assert(royalIntroduction >= 0 && royalIntroduction < royalQuestion && royalQuestion < invitation,
   "千翠がコロンブレ陛下の話を聞いてから、店主に審査員を頼む");
 assert(scout.slice(invitation + 1).some(l => l.speaker === "samechan" && /引き受けるぞ/.test(l.text)),
@@ -150,8 +150,8 @@ assert(scout.slice(invitation + 1).some(l => l.speaker === "samechan" && /引き
 assert(!scout.some(l => l.speaker === "sensu" && /サメちゃん/.test(l.text)), "千翠は店主を愛称で呼ばない");
 const guest = tournament.ch2_tournament_entrance.branches.entrance_guest;
 assert(guest.some(l => l.speaker === "pakki" && /ゲスト審査員.*サメちゃん/.test(l.text)));
-assert(guest.some(l => l.speaker === "samechan" && /試煙会で千翠殿に、県大会の審査員を頼まれた/.test(l.text)));
-assert(guest.some(l => !l.speaker && /博士が審査席で.*隣の席では、サメちゃん/.test(l.text)));
+assert(guest.some(l => l.speaker === "samechan" && /試煙会で千翠殿に 県大会の審査員を頼まれた/.test(l.text)));
+assert(guest.some(l => !l.speaker && /博士が審査席で.*隣の席では サメちゃん/.test(l.text)));
 const doctor = all(thermo).filter((l) => l.speaker === "dr_charcoal");
 assert(doctor.length >= 3 && doctor.every((l) => ["normal", "smile"].includes(l.face)), "博士に悪い顔をさせない");
 assert.match(doctor.map((l) => l.text).join("\n"), /吸う間隔[\s\S]*逢縁くん[\s\S]*温度計/);
@@ -181,7 +181,7 @@ assert.match(text(adam), /また分かる日に吸え/, "第3章・第5章で回
 assert.match(text(adam), /昨日の正解/);
 assert.doesNotMatch(text(main.ch2_pre_tournament_realisation), /お茶|缶/);
 assert.match(text(isolation.ch2_tsumugi_color), /お水を飲みませんか/);
-assert.match(text(ageha.remake_ch2_ageha_tasting), /……水。一口目、強かったろ/);
+assert.match(text(ageha.remake_ch2_ageha_tasting), /……水 一口目 強かったろ/);
 assert.doesNotMatch(text(main.ch2_slump_taste), /寝てるか|休むのも仕事|切り上げろ/);
 assert.match(text(main.ch2_slump_taste), /医者に診てもらえ[\s\S]*鞄をカウンターへ置いた/);
 assert.match(text(main.ch2_lingering_smell), /飯はうちで食ってけ[\s\S]*夕飯/, "食事の話は6日目の夕飯に残す");
@@ -191,13 +191,13 @@ assert.doesNotMatch(text(remake.remake_ch2_day1_night), /休め/);
 const minto = isolation.ch2_minto_warning;
 assert.doesNotMatch(text(minto), /LIME|大会前なので|何も悪くない/);
 assert(!all(minto).some((l) => l.type === "condition"), "連絡先の有無で事実を変えない");
-assert.match(text(minto), /ミント祭り[\s\S]*本番も、絶対[\s\S]*素通り[\s\S]*頼みたかった/);
+assert.match(text(minto), /ミント祭り[\s\S]*本番も 絶対[\s\S]*素通り[\s\S]*頼みたかった/);
 
 // DAY14の入場後: 4台の前の掛け合い。神崎はあげはを『千代子の姉貴』と呼び、応援席は前夜の選択に従う。震えは秘密を知る保存だけ
 const stations = tournament.ch2_tournament_stations;
 const cup = stations.lines.find(l => l.condition_type === "finale_seen" && l.char_id === "kumicho");
-assert.match(stations.branches[cup.next_false][0].text, /^あんちゃん。炭は裏まで/);
-assert.match(stations.branches[cup.next_true][0].text, /^兄弟。炭は裏まで/);
+assert.match(stations.branches[cup.next_false][0].text, /^あんちゃん 炭は裏まで/);
+assert.match(stations.branches[cup.next_true][0].text, /^兄弟 炭は裏まで/);
 assert.match(text(stations), /千代子の姉貴[\s\S]*本名で呼ぶな/);
 assert.doesNotMatch(stations.lines.map((l) => l.text || "").join("\n"), /指先|震え/, "秘密の描写は分岐の中だけ");
 assert(stations.lines.some((l) => l.flag === "_ch2_ageha_secret" && l.next_true === "secret"));
@@ -211,11 +211,11 @@ const heart = tournament.ch2_tournament_ageha_heart;
 assert(!all(heart).some((l) => l.speaker === "hajime"), "はじめはこの場にいない");
 const voice = heart.lines.filter((l) => l.speaker === "ageha").map((l) => l.text);
 assert(voice.length >= 4 && voice.every((t) => /^（.*）$/.test(t)), "あげはの台詞はすべて心の声");
-assert.match(voice.join("\n"), /崩れ/); assert.match(voice.at(-1), /こんなの、ずるいよ/);
+assert.match(voice.join("\n"), /崩れ/); assert.match(voice.at(-1), /こんなの ずるいよ/);
 assert.doesNotMatch(heart.lines.map((l) => l.text || "").join("\n"), /震え/, "震えは秘密を知る保存だけ");
 assert.match(heart.branches.secret.map((l) => l.text).join("\n"), /震え/);
 assert(!all(heart).some((l) => ["apply", "note", "set_flag"].includes(l.type)));
-assert.match(craft.tournament_craft_waiting_2.lines.map((l) => l.text).join("\n"), /あげはの目が、こっちの手元/, "制作中の小さな伏線");
+assert.match(craft.tournament_craft_waiting_2.lines.map((l) => l.text).join("\n"), /あげはの目が こっちの手元/, "制作中の小さな伏線");
 
 // 第3章のライバルの偵察（#929）: 名乗らない「？？？」が顔だけ見せて現れる。第2章では名前・面識・会話を持たせない。
 // 目撃は試煙会と大会の客席の2回（全体講評S18・C4）。前夜は出さず、クラウドの一曲からあげはの場面へそのまま続ける
@@ -229,7 +229,7 @@ for (const scene of [ageha.remake_ch2_ageha_tasting, tournament.ch2_tournament_e
 }
 assert(ageha.remake_ch2_ageha_tasting.lines.some((l) => l.type === "set_flag" && l.flag === "_ch2_scout_seen"), "第3章の面識判定は、必ず読む試煙会の目撃で立つ");
 assert(!all(remake.remake_ch2_eve_kuraudo).some((l) => l.speaker === "volk" || l.char_id === "volk" || l.flag === "_ch2_scout_seen"), "前夜に偵察の男を出さない");
-assert.match(remake.remake_ch2_eve_kuraudo.lines.at(-1).text, /^クラウドは.*歩いていった。$/, "一曲の余韻のまま、あげはの場面へ続く");
+assert.match(remake.remake_ch2_eve_kuraudo.lines.at(-1).text, /^クラウドは.*歩いていった$/, "一曲の余韻のまま あげはの場面へ続く");
 assert.doesNotMatch(text(main.ch2_pre_tournament_realisation), /背の高い|うちの店にも来てた|メモだけ/, "前夜のあげはの噂話も外す");
 assert(!all(main.ch2_pre_tournament_realisation).some((l) => /^_ch2_scout/.test(l.flag || "")), "前夜は偵察の記録で分岐しない");
 assert.doesNotMatch(text(tournament.ch2_tournament_entrance), /会場の外/, "入場の独白は前夜の目撃を前提にしない");

@@ -410,9 +410,9 @@ test('accepted invitation saves one existing acknowledgement after the player re
   const legacy = { id: '_sumi_baito_inv_d3', sender: 'sumi', type: 'invitation', time_slot: 'noon',
     accept_event: '__sumi_baito__', accept_text: '入ります！',
     accept_reply: { sender: 'sumi', stamp: 'st_sumi_ack' },
-    hint: '乗るとそのまま昼から夜までの店番へ（行動を2回使う）。いつもの給料に上乗せがつく',
-    messages: ['急で悪い。今日、昼のシフト入れるか？', '今日は昼から客が重なりそうでな。もう一人欲しい', '……代わりと言っちゃなんだが、給料は弾むぞ'],
-    decline_response: { text: '……そうか。なら、こっちで回す' } };
+    hint: '乗るとそのまま昼から夜までの店番へ（行動を2回使う） いつもの給料に上乗せがつく',
+    messages: ['急で悪い 今日 昼のシフト入れるか？', '今日は昼から客が重なりそうでな もう一人欲しい', '……代わりと言っちゃなんだが 給料は弾むぞ'],
+    decline_response: { text: '……そうか なら こっちで回す' } };
   assert.deepEqual(JSON.parse(JSON.stringify(generated)), legacy);
   f.item.msg = JSON.parse(JSON.stringify(legacy)); // A serialized pre-template save.
   assert.equal(f.item.msg.accept_reply.stamp, 'st_sumi_ack');
@@ -624,7 +624,7 @@ test('forced story LIME wraps custom closing replies and preserves ordinary clos
 for (const chapter of [3, 5]) test(`Mukai accepted shift replies with one owned stamp in chapter ${chapter}`, async () => {
   const f = await fixture({ invitation: true });
   f.original.chapter = chapter;
-  f.item.msg = { ...JSON.parse(JSON.stringify(limeTemplates.mukai_baito)), id: 'mukai-stamp', messages: ['はじめくん。今日の昼、店に入れるか'] };
+  f.item.msg = { ...JSON.parse(JSON.stringify(limeTemplates.mukai_baito)), id: 'mukai-stamp', messages: ['はじめくん 今日の昼 店に入れるか'] };
   const run = f.run(); f.picks[0].resolve({ text: '入ります', go: true });
   await flush(); await f.finish(); await run;
   assert.equal(f.item.log.filter(line => line.stamp === 'st_mukai_master_ack').length, 1);

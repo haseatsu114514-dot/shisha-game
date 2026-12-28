@@ -2084,7 +2084,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       const me = sheets[PLAYER_SEAT];
       return me ? [el("div.trpg-tutorial-sheet", [el("strong", { text: "PC ＝ " + me.name }), el("small", { text: me.title || "" }),
         el("dl", STATS.flatMap(k => [el("dt", { text: statLabel(k) }), el("dd", [el("i", Array.from({ length: 5 }, (_, i) => el("b", { class: i < me.stats[k] ? "lit" : "" }))),
-          el("small", { text: (scenario.builder?.statHelp?.[k] || "").split("。")[0] })])]))])] : [];
+          el("small", { text: (scenario.builder?.statHelp?.[k] || "").split(/[ 。]/u, 1)[0] })])]))])] : [];
     },
     declare: () => [el("strong", { text: "どうする？" }), el("div.trpg-tutorial-row.trpg-tutorial-cards", [
       el("i", { text: "話しかける · 話術" }), el("i", { class: "best", text: "様子を見る · 観察  おすすめ" }), el("i", { text: "準備する · 手際" })]),

@@ -480,7 +480,7 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
     assert(end > start + 1 && lines[end].portrait_only);
     assert.deepEqual(lines.filter(line => line.type).map(line => line.type), ["show_cg", "hide_cg"]);
   }
-  checkStill(glance.lines, "cg_ch4_tsumugi_watch", "白い紙を胸に抱いて、つむぎはこっちを見ている。");
+  checkStill(glance.lines, "cg_ch4_tsumugi_watch", "白い紙を胸に抱いて つむぎはこっちを見ている");
   const at = final.lines.findIndex(line => line.text === CH4_TSUMUGI_GLANCE.after);
   assert(at > 0, "the place to insert is still in ch4_final");
   // 同行者でも別便でも、つむぎは会場にいる（いつも来る）
@@ -513,10 +513,10 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
   assert.equal(lover.length, friend.length + 1);
   for (const lines of [friend, lover]) {
     const all = lines.map(line => line.text).join("\n");
-    assert.match(all, /一枚も、描いてません/);
-    assert.match(all, /消えたのに、なくなってない/);
-    checkStill(lines, "cg_ch4_tsumugi_congrats", "……はじめさん。あの……おめでとう、ございます");
-    assert.match(all, /笑ったつむぎの瞳に、光が宿っていた。/);
+    assert.match(all, /一枚も 描いてません/);
+    assert.match(all, /消えたのに なくなってない/);
+    checkStill(lines, "cg_ch4_tsumugi_congrats", "……はじめさん あの……おめでとう ございます");
+    assert.match(all, /笑ったつむぎの瞳に 光が宿っていた/);
     assert.doesNotMatch(all, /赤い光/);
     assert.doesNotMatch(all, /描けました|描かれていた/);
   }

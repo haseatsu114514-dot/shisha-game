@@ -115,7 +115,7 @@ await suite("dev-tools", async check => {
     assert.match(missing, /Unknown dialogue ID/);
     await page.evaluate(() => __remake.preview.open("ch1_opening"));
     assert.equal(await dialog.count(), 1);
-    assert((await dialog.textContent()).includes("夕方のtonari。"));
+    assert((await dialog.textContent()).includes("夕方のtonari"));
     await dialog.getByRole("button", { name: "閉じる", exact: true }).click();
     await page.evaluate(() => { __remake.preview.close(); __remake.preview.close(); });
     assert.equal(await dialog.count(), 0);
@@ -169,7 +169,7 @@ await suite("dev-tools", async check => {
       await page.evaluate(() => __remake.rehearsal.open("ch1_opening"));
       assert.equal(await page.locator("iframe").count(), 1);
       const production = await (await page.locator("iframe").elementHandle()).contentFrame();
-      await production.locator("#text").filter({ hasText: "夕方のtonari。" }).waitFor();
+      await production.locator("#text").filter({ hasText: "夕方のtonari" }).waitFor();
       const missing = await page.evaluate(() => {
         try { __remake.rehearsal.open("qa_missing"); return null; } catch (error) { return error.message; }
       });

@@ -72,11 +72,11 @@ for (const rest of ["tea", "sit"]) {
   for (const shift of ["heat", "taste"]) {
     assert(recordChapterThreeWorkChoice(value, "ch3_work_without_taste", { ch3_work_role: shift }));
     const phone = text(chapterThreeWorkDialogue(value, all.ch3_naru_contact_before_tournament));
-    const [mine, other] = shift === "heat" ? [/分かる熱の変化から先に/, /分からない味を、同僚に/] : [/分からない味を、同僚に/, /分かる熱の変化から先に/];
+    const [mine, other] = shift === "heat" ? [/分かる熱の変化から先に/, /分からない味を 同僚に/] : [/分からない味を 同僚に/, /分かる熱の変化から先に/];
     assert.match(phone, /味が戻った報告ではない/);
     assert.match(phone, mine);
     assert.doesNotMatch(phone, other);
-    assert(phone.search(/前よりは。診てもらいながら/) < phone.search(mine), `${shift}: the reply follows the question`);
+    assert(phone.search(/前よりは 診てもらいながら/) < phone.search(mine), `${shift}: the reply follows the question`);
   }
   assert.deepEqual(preserved(value), before);
 }
@@ -89,7 +89,7 @@ for (const word of ["warm", "heavy"]) {
   assert(recordChapterThreeWorkChoice(value, "ch3_daily_cup_1", { ch3_first_cup_word: word }));
   assert.equal(chapterThreeWork(value).word, word);
   const recall = text(chapterThreeWorkDialogue(value, all.ch3_taste_return));
-  assert.match(recall, word === "heavy" ? /最初の夜は、「重い」としか/ : /最初の夜は、「あったかい」としか/);
+  assert.match(recall, word === "heavy" ? /最初の夜は 「重い」としか/ : /最初の夜は 「あったかい」としか/);
   assert.match(recall, word === "heavy" ? /次の夜は「あったかい」/ : /次の夜は「重い」/);
   assert.equal(recall.match(/最初の夜は/g).length, 1, `${word}: the first night is told once`);
   assert.deepEqual(preserved(value), before);
@@ -114,7 +114,7 @@ for (const order of ["gentle", "pace"]) for (const [score, failed, result] of [[
   assert.deepEqual(preserved(value), before);
   const feedback = text(chapterThreeWorkDialogue(value, all[CH3_SERVICE_IDS[1]]));
   assert.match(feedback, result === "failed" ? /作り直す間/ : result === "rough" ? /少し眉を上げ/ : /今は吸いやすい/);
-  if (failed) assert.doesNotMatch(feedback, /ノートに、交換した炭/);
+  if (failed) assert.doesNotMatch(feedback, /ノートに 交換した炭/);
   const notes = text(chapterThreeWorkDialogue(value, all.ch3_strategy));
   assert.match(notes, order === "gentle" ? /軽さの希望から聞いた/ : /吸う時間から聞いた/);
   assert.match(notes, result === "failed" ? /作り直しを頼んだ/ : result === "rough" ? /戻したあとも整わなかった/ : /吸いやすいって言って/);
@@ -197,8 +197,8 @@ for (const rest of ["tea", "sit"]) {
 {
   // 4日目の夜に「今日の一台」を受け取り、10日目の「いつものように、ましろの一台を吸う」の前提になる。
   const cup = text({ lines: all.ch3_daily_cup_1.lines });
-  assert.match(cup, /はい、今日の/); assert.match(cup, /分かったふりは、もうしない/); assert.match(cup, /吸える日は一台。吸わない日はお茶/);
-  assert.match(text({ lines: all.ch3_taste_return.lines }), /いつものように、ましろの一台を吸う/);
+  assert.match(cup, /はい 今日の/); assert.match(cup, /分かったふりは もうしない/); assert.match(cup, /吸える日は一台 吸わない日はお茶/);
+  assert.match(text({ lines: all.ch3_taste_return.lines }), /いつものように ましろの一台を吸う/);
   // 大会翌日の「今日は俺が洗うよ」「交代で」（ch3_mashiro_recovery）は、役が初めて入れ替わる場面。前の夜に先に言わない。
   for (const id of ["ch3_rest_before_recovery", "ch3_daily_cup_1", "ch3_work_without_taste"]) {
     const scene = all[id], body = text({ lines: [...scene.lines, ...Object.values(scene.branches || {}).flat()] });
@@ -208,15 +208,15 @@ for (const rest of ["tea", "sit"]) {
   assert.match(recovery, /今日は俺が洗うよ/); assert.match(recovery, /交代で/);
   // 洞吹の来店: 動画の話は洞吹が先に出す。一台の後は、返事 → はじめの一言 → 手帳 → ノートの順。
   const visit = all.ch3_ayatori_mukai_visit.lines.map(line => line.text || "");
-  assert(visit.findIndex(t => /県大会の動画/.test(t)) < visit.findIndex(t => /動画、見たんですか/.test(t)));
+  assert(visit.findIndex(t => /県大会の動画/.test(t)) < visit.findIndex(t => /動画 見たんですか/.test(t)));
   for (const [result, coals] of [["good", 1], ["good", 0], ["rough", 1], ["failed", 0]]) {
     const value = seed();
     value.flags._ch3_intro.work = { service: { introRead: true, careDone: true, order: "gentle", result, adjustment: { coals } } };
     const lines = chapterThreeWorkDialogue(value, all.ch3_ayatori_mukai_served).lines.map(line => line.text || "");
     const reply = lines.findIndex(t => t === all.ch3_ayatori_mukai_served.branches[result].at(-1).text);
-    const ask = lines.findIndex(t => /書かせてください/.test(t)), note = lines.findIndex(t => /^ノートに、/.test(t));
+    const ask = lines.findIndex(t => /書かせてください/.test(t)), note = lines.findIndex(t => /^ノートに /.test(t));
     assert(reply >= 0 && reply < ask, `${result}: 一台への返事が先`);
-    assert.doesNotMatch(lines.join(""), /どうでしょう。今度は/, "返事の後で同じことを訊かない");
+    assert.doesNotMatch(lines.join(""), /どうでしょう 今度は/, "返事の後で同じことを訊かない");
     if (result === "failed") assert.equal(note, -1);
     else assert.equal(note, ask + 1, `${result}: ノートの記録は頼んだ直後`);
   }
