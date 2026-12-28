@@ -1,0 +1,174 @@
+{
+ "tokyo-day": {
+  "bounds": [
+   [
+    440,
+    366,
+    102,
+    70
+   ],
+   [
+    730,
+    858,
+    82,
+    134
+   ]
+  ],
+  "originalToTiles": {
+   "changes": [
+    0,
+    2783,
+    1890
+   ],
+   "max": 232
+  },
+  "wholeToTiles": {
+   "changes": [
+    0,
+    0,
+    230
+   ],
+   "max": 1
+  },
+  "tilesToFallback": {
+   "changes": [
+    0,
+    0,
+    0
+   ],
+   "max": 0
+  },
+  "wrongChapterIgnored": true,
+  "duplicateBlocked": true,
+  "freed": true
+ },
+ "tokyo-night": {
+  "bounds": [
+   [
+    440,
+    366,
+    102,
+    70
+   ],
+   [
+    730,
+    858,
+    82,
+    134
+   ]
+  ],
+  "originalToTiles": {
+   "changes": [
+    0,
+    2784,
+    1909
+   ],
+   "max": 236
+  },
+  "wholeToTiles": {
+   "changes": [
+    0,
+    0,
+    234
+   ],
+   "max": 1
+  },
+  "tilesToFallback": {
+   "changes": [
+    0,
+    0,
+    0
+   ],
+   "max": 0
+  },
+  "wrongChapterIgnored": true,
+  "duplicateBlocked": true,
+  "freed": true
+ },
+ "dubai-day": {
+  "bounds": [
+   [
+    1800,
+    304,
+    56,
+    44
+   ],
+   [
+    1580,
+    974,
+    284,
+    322
+   ]
+  ],
+  "originalToTiles": {
+   "changes": [
+    0,
+    858,
+    10689
+   ],
+   "max": 217
+  },
+  "wholeToTiles": {
+   "changes": [
+    0,
+    0,
+    728
+   ],
+   "max": 5
+  },
+  "tilesToFallback": {
+   "changes": [
+    0,
+    0,
+    728
+   ],
+   "max": 5
+  },
+  "wrongChapterIgnored": true,
+  "duplicateBlocked": true,
+  "freed": true
+ },
+ "dubai-dusk": {
+  "bounds": [
+   [
+    1800,
+    304,
+    56,
+    44
+   ],
+   [
+    1580,
+    974,
+    284,
+    322
+   ]
+  ],
+  "originalToTiles": {
+   "changes": [
+    0,
+    857,
+    10688
+   ],
+   "max": 203
+  },
+  "wholeToTiles": {
+   "changes": [
+    0,
+    0,
+    732
+   ],
+   "max": 5
+  },
+  "tilesToFallback": {
+   "changes": [
+    0,
+    0,
+    732
+   ],
+   "max": 5
+  },
+  "wrongChapterIgnored": true,
+  "duplicateBlocked": true,
+  "freed": true
+ }
+}

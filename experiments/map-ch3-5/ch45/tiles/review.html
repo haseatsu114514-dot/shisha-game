@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>第5章｜地図の描画計測</title>
+<style>
+* { box-sizing:border-box }
+body { margin:0; background:#151425; color:#fff9ee; font:16px/1.5 system-ui,sans-serif }
+main { max-width:450px; margin:auto; padding:12px; display:grid; gap:10px }
+h1 { margin:0; font: bold 20px serif }
+nav { display:flex; gap:6px }
+button,select { flex:1; min-width:0; height:44px; border-radius:8px; padding:0 4px;
+  border:1px solid #75688d; color:inherit; background:#2a273f; font:inherit; cursor:pointer }
+#method { flex:1.65 }
+button[aria-pressed=true],#run { background:#f3ce8c; border-color:#f3ce8c; color:#28183d }
+:disabled { cursor:default; opacity:.65 }
+.vt-map { position:relative; overflow:hidden; aspect-ratio:1; border-radius:8px; background:#221e36 }
+.vt-map-pan { position:absolute; aspect-ratio:1 }
+.vt-map-img,.vt-map-pan>canvas { position:absolute; inset:0; width:100%; height:100% }
+output { font-variant-numeric:tabular-nums; color:#f3ce8c; text-align:center }
+details { font-size:14px; color:#cdc6e0 }
+summary { cursor:pointer }
+@media(max-height:620px) { main { padding:8px; gap:6px } h1 { font-size:18px } }
+</style>
+<main>
+  <h1>第5章　地図の描画計測</h1>
+  <nav aria-label="比較条件">
+    <select id="scene" aria-label="都市と時間帯">
+      <option value="tokyo_day">東京・昼</option><option value="tokyo_night">東京・夜</option>
+      <option value="dubai_day">ドバイ・昼</option><option value="dubai_dusk">ドバイ・夕</option>
+    </select>
+    <select id="method" aria-label="描画方式">
+      <option value="A">A　現行の画像</option><option value="B">B　全面・補修なし</option>
+      <option value="C">C　全面・補修あり</option><option value="D" selected>D　部分補修</option>
+    </select>
+  </nav>
+  <div class="vt-map overview" id="map"></div>
+  <nav id="views" aria-label="拡大箇所"><button>全体</button><button>駐車場</button><button>駅前</button><button>池</button></nav>
+  <nav aria-label="測定"><button id="toggle">閉じる</button><button id="run">7秒間計測</button></nav>
+  <output id="times"></output>
+  <output id="status">読み込み中…</output>
+  <details><summary>計測方法と対象範囲</summary>
+    札を省いた地図単体で、画像展開後から2回目の描画コールバックまでの時間を測ります。
+    都市・時間帯・方式を変えると初回から測り直します。画像キャッシュは残ります。
+    「閉じる」で描画面を外し、「再入場」で全体を再表示します。メモリは端末の計測ツールで確認してください。
+    7秒間の平均fpsは画面更新の呼び出し回数から求めます。
+    CとDでは池や水路の拡大中だけ反射が動きます。端末の動き軽減設定で停止します。
+  </details>
+</main>
+<script type="module">
+import { mountPatches } from './patches.js';
+
+const get = id => document.getElementById(id);
+const scene = get('scene'), method = get('method'), map = get('map');
+const run = get('run'), toggle = get('toggle'), status = get('status');
+const buttons = [...get('views').children];
+const views = {
+  tokyo: [['全体',1024,1024,1], ['駐車場',480,395,9], ['駅前',780,926,7], ['池',1350,935,8]],
+  dubai: [['全体',1024,1024,1], ['空港',1720,1122,4], ['花壇',1824,326,10], ['水路',574,1213,8]],
+};
+const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+let cleanup, first, flat, interrupted;
+document.addEventListener('visibilitychange', () => { interrupted = true; });
+
+function select(i) {
+  const pan = map.firstElementChild;
+  const places = views[scene.value.split('_')[0]];
+  const [name,x,y,zoom] = places[i];
+  const offset = n => (0.5 - n / 2048 * zoom) * 100 + '%';
+  Object.assign(pan.style, { width: zoom * 100 + '%', left:offset(x), top:offset(y) });
+  map.classList.toggle('overview', i === 0);
+  pan.querySelector('.vt-pin').setAttribute('aria-current', i === 3);
+  buttons.forEach((b,k) => {
+    b.textContent = places[k][0];
+    b.setAttribute('aria-pressed', k === i);
+  });
+  status.textContent = name + '　×' + zoom;
+}
+
+function lock(busy) {
+  scene.disabled = method.disabled = toggle.disabled = busy;
+  run.disabled = busy || !map.firstElementChild;
+  for (const b of buttons) b.disabled = run.disabled;
+}
+
+function leave() {
+  cleanup?.();
+  cleanup = null;
+  map.replaceChildren();
+  toggle.textContent = first ? '再入場' : '開く';
+  status.textContent = '地図を閉じました';
+  lock(false);
+}
+
+async function enter() {
+  lock(true);
+  status.textContent = '読み込み中…';
+  interrupted = false;
+  try {
+    // C は旧案の即時実行スクリプト。読み込み時間を描画の計測に含めない。
+    if (method.value === 'C' && !flat) {
+      const res = await fetch('../bake/flatten.js');
+      if (!res.ok) throw Error();
+      flat = await res.text();
+    }
+    const pan = document.createElement('div'), pin = document.createElement('i'), img = new Image();
+    pan.className = 'vt-map-pan';
+    pin.className = 'vt-pin';
+    pin.dataset.spot = scene.value.startsWith('tokyo') ? 'ch5_tokyo_park' : 'ch5_dubai_creek';
+    img.className = 'vt-map-img';
+    img.alt = scene.selectedOptions[0].text + 'の地図';
+    img.src = '../../../../remake/img/backgrounds/bg_' + scene.value.replace('_','_map_tall_') + '.webp';
+    pan.append(img,pin);
+    await img.decode();
+    const start = performance.now();
+    map.append(pan);
+    select(0);
+    if (method.value === 'B') {
+      const c = document.createElement('canvas');
+      c.width = c.height = 2048;
+      c.getContext('2d', {alpha:false}).drawImage(img,0,0);
+      img.style.visibility = 'hidden';
+      pan.append(c);
+    } else if (method.value === 'C') {
+      const script = document.createElement('script');
+      script.textContent = flat;
+      pan.append(script);
+      script.remove();
+    } else if (method.value === 'D') cleanup = mountPatches(img);
+    if (pan.querySelectorAll('canvas').length !== {A:0,B:1,C:1,D:2}[method.value]) throw Error();
+    await frame();
+    await frame();
+    const ms = (performance.now() - start).toFixed(1);
+    if (interrupted) throw Error();
+    get('times').textContent = '初回 ' + (first || ms) + ' ms　再入場 ' + (first ? ms : '—') + ' ms';
+    first ||= ms;
+    toggle.textContent = '閉じる';
+  } catch {
+    leave();
+    status.textContent = interrupted ? '計測を中断しました' : '地図を表示できませんでした';
+  }
+  lock(false);
+}
+
+run.onclick = async () => {
+  lock(true);
+  status.textContent = '計測中…';
+  interrupted = false;
+  const start = await frame();
+  let t = start, count = 0;
+  while (!interrupted && t - start < 7000) {
+    t = await frame();
+    count++;
+  }
+  status.textContent = interrupted ? '計測を中断しました' : (count * 1000 / (t - start)).toFixed(2) + ' fps';
+  lock(false);
+};
+buttons.forEach((b,i) => b.onclick = () => select(i));
+toggle.onclick = () => map.firstElementChild ? leave() : enter();
+scene.onchange = method.onchange = () => {
+  first = null;
+  get('times').textContent = '';
+  leave();
+  enter();
+};
+enter();
+</script>
+</html>

@@ -1,0 +1,3535 @@
+{
+ "tokyo-day": {
+  "scene": "tokyo-day",
+  "images": [
+   "/remake/img/backgrounds/bg_tokyo_park_day.webp",
+   "/remake/img/backgrounds/bg_fookah_tokyo.webp",
+   "/remake/img/backgrounds/bg_mukai_attic.webp",
+   "/remake/img/backgrounds/bg_choizap_day.webp",
+   "/remake/img/backgrounds/bg_tokyo_benten_day.webp",
+   "/remake/img/backgrounds/bg_street_overcast_day.webp",
+   "/remake/img/backgrounds/bg_tokyo_station_day.webp",
+   "/remake/img/backgrounds/bg_mukai_shop_day.webp",
+   "/remake/img/backgrounds/bg_steve_shop_day.webp",
+   "/remake/img/backgrounds/bg_volk_shop_day.webp"
+  ],
+  "errors": [],
+  "warm": {
+   "A": [
+    {
+     "id": "ch5_tokyo_mukai",
+     "target": "ch5_tokyo_mukai",
+     "selected": "ch5_tokyo_mukai",
+     "click": 2.8,
+     "ms": 49.5,
+     "ok": true,
+     "next": 58.6
+    },
+    {
+     "id": "ch5_tokyo_steve",
+     "target": "ch5_tokyo_steve",
+     "selected": "ch5_tokyo_steve",
+     "click": 5.8,
+     "ms": 49.3,
+     "ok": true,
+     "next": 54.1
+    },
+    {
+     "id": "ch5_tokyo_volk",
+     "target": "ch5_tokyo_volk",
+     "selected": "ch5_tokyo_volk",
+     "click": 8,
+     "ms": 65.5,
+     "ok": true,
+     "next": 84.5
+    },
+    {
+     "id": "ch5_tokyo_park",
+     "target": "ch5_tokyo_park",
+     "selected": "ch5_tokyo_park",
+     "click": 16.3,
+     "ms": 119.3,
+     "ok": true,
+     "next": 133.8
+    },
+    {
+     "id": "ch5_tokyo_shop",
+     "target": "ch5_tokyo_shop",
+     "selected": "ch5_tokyo_shop",
+     "click": 6.8,
+     "ms": 82.4,
+     "ok": true,
+     "next": 95.6
+    },
+    {
+     "id": "ch5_tokyo_attic",
+     "target": "ch5_tokyo_attic",
+     "selected": "ch5_tokyo_attic",
+     "click": 37,
+     "ms": 127.9,
+     "ok": true,
+     "next": 140.1
+    },
+    {
+     "id": "ch5_tokyo_gym",
+     "target": "ch5_tokyo_gym",
+     "selected": "ch5_tokyo_gym",
+     "click": 2.9,
+     "ms": 33,
+     "ok": true,
+     "next": 37.2
+    },
+    {
+     "id": "ch5_tokyo_shrine",
+     "target": "ch5_tokyo_shrine",
+     "selected": "ch5_tokyo_shrine",
+     "click": 3.1,
+     "ms": 39.3,
+     "ok": true,
+     "next": 43.5
+    },
+    {
+     "id": "ch5_tokyo_home",
+     "target": "ch5_tokyo_home",
+     "selected": "ch5_tokyo_home",
+     "click": 3.4,
+     "ms": 35.8,
+     "ok": true,
+     "next": 38.8
+    },
+    {
+     "id": "ch5_to_dubai",
+     "target": "ch5_to_dubai",
+     "selected": "ch5_to_dubai",
+     "click": 2.7,
+     "ms": 17,
+     "ok": true,
+     "next": 31.8
+    }
+   ],
+   "D": [
+    {
+     "id": "ch5_tokyo_mukai",
+     "target": "ch5_tokyo_mukai",
+     "selected": "ch5_tokyo_mukai",
+     "click": 2.2,
+     "ms": 22.5,
+     "ok": true,
+     "next": 32.7
+    },
+    {
+     "id": "ch5_tokyo_steve",
+     "target": "ch5_tokyo_steve",
+     "selected": "ch5_tokyo_steve",
+     "click": 4.6,
+     "ms": 23,
+     "ok": true,
+     "next": 26.2
+    },
+    {
+     "id": "ch5_tokyo_volk",
+     "target": "ch5_tokyo_volk",
+     "selected": "ch5_tokyo_volk",
+     "click": 3.1,
+     "ms": 22.7,
+     "ok": true,
+     "next": 31.8
+    },
+    {
+     "id": "ch5_tokyo_park",
+     "target": "ch5_tokyo_park",
+     "selected": "ch5_tokyo_park",
+     "click": 3.6,
+     "ms": 19.4,
+     "ok": true,
+     "next": 28.8
+    },
+    {
+     "id": "ch5_tokyo_shop",
+     "target": "ch5_tokyo_shop",
+     "selected": "ch5_tokyo_shop",
+     "click": 18.1,
+     "ms": 152.4,
+     "ok": true,
+     "next": 159.7
+    },
+    {
+     "id": "ch5_tokyo_attic",
+     "target": "ch5_tokyo_attic",
+     "selected": "ch5_tokyo_attic",
+     "click": 2.5,
+     "ms": 20.9,
+     "ok": true,
+     "next": 31.2
+    },
+    {
+     "id": "ch5_tokyo_gym",
+     "target": "ch5_tokyo_gym",
+     "selected": "ch5_tokyo_gym",
+     "click": 4.7,
+     "ms": 23.4,
+     "ok": true,
+     "next": 31.2
+    },
+    {
+     "id": "ch5_tokyo_shrine",
+     "target": "ch5_tokyo_shrine",
+     "selected": "ch5_tokyo_shrine",
+     "click": 3,
+     "ms": 19.9,
+     "ok": true,
+     "next": 32.6
+    },
+    {
+     "id": "ch5_tokyo_home",
+     "target": "ch5_tokyo_home",
+     "selected": "ch5_tokyo_home",
+     "click": 4.9,
+     "ms": 25.4,
+     "ok": true,
+     "next": 31.2
+    },
+    {
+     "id": "ch5_to_dubai",
+     "target": "ch5_to_dubai",
+     "selected": "ch5_to_dubai",
+     "click": 2.3,
+     "ms": 23.5,
+     "ok": true,
+     "next": 31.9
+    }
+   ]
+  },
+  "A": {
+   "boxes": [
+    [
+     "ch5_tokyo_mukai",
+     69.7061,
+     304.1222,
+     42.315,
+     27.7159,
+     90.8636,
+     329.6257
+    ],
+    [
+     "ch5_tokyo_steve",
+     173.8392,
+     293.2072,
+     42.315,
+     27.7159,
+     194.9967,
+     318.7108
+    ],
+    [
+     "ch5_tokyo_volk",
+     273.2875,
+     291.6457,
+     42.315,
+     27.7159,
+     294.445,
+     317.1492
+    ],
+    [
+     "ch5_tokyo_park",
+     210.8912,
+     202.8689,
+     44.64,
+     39.68,
+     233.2112,
+     237.5889
+    ],
+    [
+     "ch5_tokyo_shop",
+     76.7292,
+     166.8478,
+     42.315,
+     27.7159,
+     97.8867,
+     192.3513
+    ],
+    [
+     "ch5_tokyo_attic",
+     98.5779,
+     261.7563,
+     44.64,
+     39.68,
+     120.8979,
+     296.4763
+    ],
+    [
+     "ch5_tokyo_gym",
+     235.8417,
+     173.0861,
+     42.315,
+     27.7159,
+     256.9992,
+     198.5896
+    ],
+    [
+     "ch5_tokyo_shrine",
+     260.4252,
+     211.0571,
+     44.64,
+     39.68,
+     282.7452,
+     245.7771
+    ],
+    [
+     "ch5_tokyo_home",
+     69.7168,
+     220.807,
+     44.64,
+     39.68,
+     92.0368,
+     255.527
+    ],
+    [
+     "ch5_to_dubai",
+     118.8544,
+     188.4424,
+     44.64,
+     39.68,
+     141.1744,
+     223.1624
+    ]
+   ],
+   "edges": [
+    [
+     "ch5_tokyo_shop",
+     "ch5_to_dubai",
+     0.1899,
+     6.1213,
+     null,
+     "ch5_to_dubai",
+     "ch5_to_dubai"
+    ]
+   ],
+   "selected": "ch5_to_dubai",
+   "taps": [
+    {
+     "id": "ch5_tokyo_mukai",
+     "target": "ch5_tokyo_mukai",
+     "selected": "ch5_tokyo_mukai",
+     "click": 2.5,
+     "ms": 21.1,
+     "ok": true,
+     "next": 36.2
+    },
+    {
+     "id": "ch5_tokyo_steve",
+     "target": "ch5_tokyo_steve",
+     "selected": "ch5_tokyo_steve",
+     "click": 6,
+     "ms": 20.2,
+     "ok": true,
+     "next": 32.5
+    },
+    {
+     "id": "ch5_tokyo_volk",
+     "target": "ch5_tokyo_volk",
+     "selected": "ch5_tokyo_volk",
+     "click": 5.9,
+     "ms": 22.7,
+     "ok": true,
+     "next": 29.9
+    },
+    {
+     "id": "ch5_tokyo_park",
+     "target": "ch5_tokyo_park",
+     "selected": "ch5_tokyo_park",
+     "click": 16.3,
+     "ms": 78.6,
+     "ok": true,
+     "next": 111.3
+    },
+    {
+     "id": "ch5_tokyo_shop",
+     "target": "ch5_tokyo_shop",
+     "selected": "ch5_tokyo_shop",
+     "click": 8.1,
+     "ms": 57.6,
+     "ok": true,
+     "next": 72.5
+    },
+    {
+     "id": "ch5_tokyo_attic",
+     "target": "ch5_tokyo_attic",
+     "selected": "ch5_tokyo_attic",
+     "click": 4.5,
+     "ms": 42.8,
+     "ok": true,
+     "next": 49
+    },
+    {
+     "id": "ch5_tokyo_gym",
+     "target": "ch5_tokyo_gym",
+     "selected": "ch5_tokyo_gym",
+     "click": 2.4,
+     "ms": 40.4,
+     "ok": true,
+     "next": 49.2
+    },
+    {
+     "id": "ch5_tokyo_shrine",
+     "target": "ch5_tokyo_shrine",
+     "selected": "ch5_tokyo_shrine",
+     "click": 8,
+     "ms": 27.7,
+     "ok": true,
+     "next": 32.9
+    },
+    {
+     "id": "ch5_tokyo_home",
+     "target": "ch5_tokyo_home",
+     "selected": "ch5_tokyo_home",
+     "click": 3.2,
+     "ms": 29.2,
+     "ok": true,
+     "next": 33.7
+    },
+    {
+     "id": "ch5_to_dubai",
+     "target": "ch5_to_dubai",
+     "selected": "ch5_to_dubai",
+     "click": 2,
+     "ms": 23.2,
+     "ok": true,
+     "next": 34.6
+    }
+   ]
+  },
+  "D": {
+   "boxes": [
+    [
+     "ch5_tokyo_mukai",
+     69.7061,
+     304.1222,
+     42.315,
+     27.7159,
+     90.8636,
+     329.6257
+    ],
+    [
+     "ch5_tokyo_steve",
+     173.8392,
+     293.2072,
+     42.315,
+     27.7159,
+     194.9967,
+     318.7108
+    ],
+    [
+     "ch5_tokyo_volk",
+     273.2875,
+     291.6457,
+     42.315,
+     27.7159,
+     294.445,
+     317.1492
+    ],
+    [
+     "ch5_tokyo_park",
+     210.8912,
+     202.8689,
+     44.64,
+     39.68,
+     233.2112,
+     237.5889
+    ],
+    [
+     "ch5_tokyo_shop",
+     76.7292,
+     166.8478,
+     42.315,
+     27.7159,
+     97.8867,
+     192.3513
+    ],
+    [
+     "ch5_tokyo_attic",
+     98.5779,
+     261.7563,
+     44.64,
+     39.68,
+     120.8979,
+     296.4763
+    ],
+    [
+     "ch5_tokyo_gym",
+     235.8417,
+     173.0861,
+     42.315,
+     27.7159,
+     256.9992,
+     198.5896
+    ],
+    [
+     "ch5_tokyo_shrine",
+     260.4252,
+     211.0571,
+     44.64,
+     39.68,
+     282.7452,
+     245.7771
+    ],
+    [
+     "ch5_tokyo_home",
+     69.7168,
+     220.807,
+     44.64,
+     39.68,
+     92.0368,
+     255.527
+    ],
+    [
+     "ch5_to_dubai",
+     118.8544,
+     188.4424,
+     44.64,
+     39.68,
+     141.1744,
+     223.1624
+    ]
+   ],
+   "edges": [
+    [
+     "ch5_tokyo_shop",
+     "ch5_to_dubai",
+     0.1899,
+     6.1213,
+     null,
+     "ch5_to_dubai",
+     "ch5_to_dubai"
+    ]
+   ],
+   "selected": "ch5_to_dubai",
+   "taps": [
+    {
+     "id": "ch5_tokyo_mukai",
+     "target": "ch5_tokyo_mukai",
+     "selected": "ch5_tokyo_mukai",
+     "click": 3.3,
+     "ms": 33.7,
+     "ok": true,
+     "next": 46.2
+    },
+    {
+     "id": "ch5_tokyo_steve",
+     "target": "ch5_tokyo_steve",
+     "selected": "ch5_tokyo_steve",
+     "click": 8,
+     "ms": 30.3,
+     "ok": true,
+     "next": 40.2
+    },
+    {
+     "id": "ch5_tokyo_volk",
+     "target": "ch5_tokyo_volk",
+     "selected": "ch5_tokyo_volk",
+     "click": 35.4,
+     "ms": 71,
+     "ok": true,
+     "next": 82.6
+    },
+    {
+     "id": "ch5_tokyo_park",
+     "target": "ch5_tokyo_park",
+     "selected": "ch5_tokyo_park",
+     "click": 2.1,
+     "ms": 26.4,
+     "ok": true,
+     "next": 29.2
+    },
+    {
+     "id": "ch5_tokyo_shop",
+     "target": "ch5_tokyo_shop",
+     "selected": "ch5_tokyo_shop",
+     "click": 3,
+     "ms": 27.6,
+     "ok": true,
+     "next": 36.4
+    },
+    {
+     "id": "ch5_tokyo_attic",
+     "target": "ch5_tokyo_attic",
+     "selected": "ch5_tokyo_attic",
+     "click": 8.3,
+     "ms": 39.3,
+     "ok": true,
+     "next": 42
+    },
+    {
+     "id": "ch5_tokyo_gym",
+     "target": "ch5_tokyo_gym",
+     "selected": "ch5_tokyo_gym",
+     "click": 4.4,
+     "ms": 18.4,
+     "ok": true,
+     "next": 33.3
+    },
+    {
+     "id": "ch5_tokyo_shrine",
+     "target": "ch5_tokyo_shrine",
+     "selected": "ch5_tokyo_shrine",
+     "click": 5.3,
+     "ms": 27,
+     "ok": true,
+     "next": 33.1
+    },
+    {
+     "id": "ch5_tokyo_home",
+     "target": "ch5_tokyo_home",
+     "selected": "ch5_tokyo_home",
+     "click": 2.4,
+     "ms": 18.2,
+     "ok": true,
+     "next": 35.5
+    },
+    {
+     "id": "ch5_to_dubai",
+     "target": "ch5_to_dubai",
+     "selected": "ch5_to_dubai",
+     "click": 2.2,
+     "ms": 22.5,
+     "ok": true,
+     "next": 36.5
+    }
+   ]
+  },
+  "match": true,
+  "overview": {
+   "A": [
+    {
+     "fps": 59.3403,
+     "n": 179,
+     "elapsed": 3016.5,
+     "p95": 16.7,
+     "max": 50,
+     "slow": 0,
+     "lights": [
+      null,
+      null
+     ]
+    },
+    {
+     "fps": 55.6918,
+     "n": 168,
+     "elapsed": 3016.6,
+     "p95": 16.8,
+     "max": 100,
+     "slow": 2,
+     "lights": [
+      null,
+      null
+     ]
+    },
+    {
+     "fps": 56.0233,
+     "n": 169,
+     "elapsed": 3016.6,
+     "p95": 16.8,
+     "max": 99.9,
+     "slow": 2,
+     "lights": [
+      null,
+      null
+     ]
+    }
+   ],
+   "D": [
+    {
+     "fps": 53.0416,
+     "n": 160,
+     "elapsed": 3016.5,
+     "p95": 16.8,
+     "max": 150,
+     "slow": 4,
+     "lights": [
+      [
+       "none",
+       "0s",
+       "0s"
+      ],
+      [
+       "none",
+       "0s",
+       "0s"
+      ]
+     ]
+    },
+    {
+     "fps": 51.1011,
+     "n": 155,
+     "elapsed": 3033.2,
+     "p95": 33.3,
+     "max": 100.1,
+     "slow": 4,
+     "lights": [
+      [
+       "none",
+       "0s",
+       "0s"
+      ],
+      [
+       "none",
+       "0s",
+       "0s"
+      ]
+     ]
+    },
+    {
+     "fps": 57,
+     "n": 171,
+     "elapsed": 3000,
+     "p95": 16.7,
+     "max": 166.7,
+     "slow": 1,
+     "lights": [
+      [
+       "none",
+       "0s",
+       "0s"
+      ],
+      [
+       "none",
+       "0s",
+       "0s"
+      ]
+     ]
+    }
+   ]
+  },
+  "focusTap": {
+   "id": "ch5_tokyo_park",
+   "target": "ch5_tokyo_park",
+   "selected": "ch5_tokyo_park",
+   "click": 4.3,
+   "ms": 25.4,
+   "ok": true,
+   "next": 33
+  },
+  "focus": {
+   "A": [
+    {
+     "fps": 56.9177,
+     "n": 406,
+     "elapsed": 7133.1,
+     "p95": 16.8,
+     "max": 100,
+     "slow": 2,
+     "lights": [
+      null,
+      null
+     ]
+    }
+   ],
+   "S": [
+    {
+     "fps": 58.4565,
+     "n": 416,
+     "elapsed": 7116.4,
+     "p95": 16.8,
+     "max": 66.8,
+     "slow": 1,
+     "lights": [
+      [
+       "none",
+       "0s",
+       "0s"
+      ],
+      [
+       "none",
+       "0s",
+       "0s"
+      ]
+     ]
+    }
+   ],
+   "D": [
+    {
+     "fps": 58.5979,
+     "n": 417,
+     "elapsed": 7116.3,
+     "p95": 16.8,
+     "max": 66.7,
+     "slow": 1,
+     "lights": [
+      [
+       "shoreLight",
+       "6.4s",
+       "0.32s"
+      ],
+      [
+       "shoreLight",
+       "6.4s",
+       "3.32s"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "tokyo-night": {
+  "scene": "tokyo-night",
+  "images": [
+   "/remake/img/backgrounds/bg_mukai_shop.webp",
+   "/remake/img/backgrounds/bg_steve_shop.webp",
+   "/remake/img/backgrounds/bg_volk_shop.webp",
+   "/remake/img/backgrounds/bg_tokyo_park_night.webp",
+   "/remake/img/backgrounds/bg_fookah_tokyo.webp",
+   "/remake/img/backgrounds/bg_mukai_attic.webp",
+   "/remake/img/backgrounds/bg_choizap_night.webp",
+   "/remake/img/backgrounds/bg_club_seam_entrance.webp",
+   "/remake/img/backgrounds/bg_tokyo_benten_night.webp",
+   "/remake/img/backgrounds/bg_street_overcast_night.webp",
+   "/remake/img/backgrounds/bg_tokyo_station_night.webp"
+  ],
+  "errors": [],
+  "warm": {
+   "A": [
+    {
+     "id": "ch5_tokyo_mukai",
+     "target": "ch5_tokyo_mukai",
+     "selected": "ch5_tokyo_mukai",
+     "click": 4.1,
+     "ms": 60.6,
+     "ok": true,
+     "next": 66.2
+    },
+    {
+     "id": "ch5_tokyo_steve",
+     "target": "ch5_tokyo_steve",
+     "selected": "ch5_tokyo_steve",
+     "click": 3.9,
+     "ms": 33.5,
+     "ok": true,
+     "next": 37.5
+    },
+    {
+     "id": "ch5_tokyo_volk",
+     "target": "ch5_tokyo_volk",
+     "selected": "ch5_tokyo_volk",
+     "click": 3.6,
+     "ms": 36.2,
+     "ok": true,
+     "next": 43.3
+    },
+    {
+     "id": "ch5_tokyo_park",
+     "target": "ch5_tokyo_park",
+     "selected": "ch5_tokyo_park",
+     "click": 3.9,
+     "ms": 37.8,
+     "ok": true,
+     "next": 50.7
+    },
+    {
+     "id": "ch5_tokyo_shop",
+     "target": "ch5_tokyo_shop",
+     "selected": "ch5_tokyo_shop",
+     "click": 4.1,
+     "ms": 26.2,
+     "ok": true,
+     "next": 35
+    },
+    {
+     "id": "ch5_tokyo_attic",
+     "target": "ch5_tokyo_attic",
+     "selected": "ch5_tokyo_attic",
+     "click": 3.8,
+     "ms": 60.4,
+     "ok": true,
+     "next": 66.3
+    },
+    {
+     "id": "ch5_tokyo_gym",
+     "target": "ch5_tokyo_gym",
+     "selected": "ch5_tokyo_gym",
+     "click": 4.2,
+     "ms": 54.7,
+     "ok": true,
+     "next": 66.9
+    },
+    {
+     "id": "ch5_tokyo_club",
+     "target": "ch5_tokyo_club",
+     "selected": "ch5_tokyo_club",
+     "click": 4.1,
+     "ms": 36.6,
+     "ok": true,
+     "next": 39.8
+    },
+    {
+     "id": "ch5_tokyo_shrine",
+     "target": "ch5_tokyo_shrine",
+     "selected": "ch5_tokyo_shrine",
+     "click": 2.9,
+     "ms": 46.3,
+     "ok": true,
+     "next": 51.1
+    },
+    {
+     "id": "ch5_tokyo_home",
+     "target": "ch5_tokyo_home",
+     "selected": "ch5_tokyo_home",
+     "click": 2.3,
+     "ms": 41.2,
+     "ok": true,
+     "next": 48.4
+    },
+    {
+     "id": "ch5_to_dubai",
+     "target": "ch5_to_dubai",
+     "selected": "ch5_to_dubai",
+     "click": 3,
+     "ms": 34.9,
+     "ok": true,
+     "next": 42.3
+    }
+   ],
+   "D": [
+    {
+     "id": "ch5_tokyo_mukai",
+     "target": "ch5_tokyo_mukai",
+     "selected": "ch5_tokyo_mukai",
+     "click": 3.5,
+     "ms": 27.8,
+     "ok": true,
+     "next": 32.9
+    },
+    {
+     "id": "ch5_tokyo_steve",
+     "target": "ch5_tokyo_steve",
+     "selected": "ch5_tokyo_steve",
+     "click": 3.8,
+     "ms": 30.8,
+     "ok": true,
+     "next": 38.6
+    },
+    {
+     "id": "ch5_tokyo_volk",
+     "target": "ch5_tokyo_volk",
+     "selected": "ch5_tokyo_volk",
+     "click": 3.8,
+     "ms": 26.6,
+     "ok": true,
+     "next": 31
+    },
+    {
+     "id": "ch5_tokyo_park",
+     "target": "ch5_tokyo_park",
+     "selected": "ch5_tokyo_park",
+     "click": 3.5,
+     "ms": 29.1,
+     "ok": true,
+     "next": 37.1
+    },
+    {
+     "id": "ch5_tokyo_shop",
+     "target": "ch5_tokyo_shop",
+     "selected": "ch5_tokyo_shop",
+     "click": 4.2,
+     "ms": 42.8,
+     "ok": true,
+     "next": 49.1
+    },
+    {
+     "id": "ch5_tokyo_attic",
+     "target": "ch5_tokyo_attic",
+     "selected": "ch5_tokyo_attic",
+     "click": 3.3,
+     "ms": 35.8,
+     "ok": true,
+     "next": 46.7
+    },
+    {
+     "id": "ch5_tokyo_gym",
+     "target": "ch5_tokyo_gym",
+     "selected": "ch5_tokyo_gym",
+     "click": 3,
+     "ms": 23.7,
+     "ok": true,
+     "next": 28.3
+    },
+    {
+     "id": "ch5_tokyo_club",
+     "target": "ch5_tokyo_club",
+     "selected": "ch5_tokyo_club",
+     "click": 4.4,
+     "ms": 38.4,
+     "ok": true,
+     "next": 41.6
+    },
+    {
+     "id": "ch5_tokyo_shrine",
+     "target": "ch5_tokyo_shrine",
+     "selected": "ch5_tokyo_shrine",
+     "click": 5.2,
+     "ms": 32,
+     "ok": true,
+     "next": 36.9
+    },
+    {
+     "id": "ch5_tokyo_home",
+     "target": "ch5_tokyo_home",
+     "selected": "ch5_tokyo_home",
+     "click": 4.3,
+     "ms": 35.2,
+     "ok": true,
+     "next": 46.5
+    },
+    {
+     "id": "ch5_to_dubai",
+     "target": "ch5_to_dubai",
+     "selected": "ch5_to_dubai",
+     "click": 8,
+     "ms": 80.2,
+     "ok": true,
+     "next": 96.3
+    }
+   ]
+  },
+  "A": {
+   "boxes": [
+    [
+     "ch5_tokyo_mukai",
+     69.7061,
+     304.1222,
+     42.315,
+     27.7159,
+     90.8636,
+     329.6257
+    ],
+    [
+     "ch5_tokyo_steve",
+     173.8392,
+     293.2072,
+     42.315,
+     27.7159,
+     194.9967,
+     318.7108
+    ],
+    [
+     "ch5_tokyo_volk",
+     273.2875,
+     291.6457,
+     42.315,
+     27.7159,
+     294.445,
+     317.1492
+    ],
+    [
+     "ch5_tokyo_park",
+     210.8912,
+     202.8689,
+     44.64,
+     39.68,
+     233.2112,
+     237.5889
+    ],
+    [
+     "ch5_tokyo_shop",
+     76.7292,
+     166.8478,
+     42.315,
+     27.7159,
+     97.8867,
+     192.3513
+    ],
+    [
+     "ch5_tokyo_attic",
+     98.5779,
+     261.7563,
+     44.64,
+     39.68,
+     120.8979,
+     296.4763
+    ],
+    [
+     "ch5_tokyo_gym",
+     235.8417,
+     173.0861,
+     42.315,
+     27.7159,
+     256.9992,
+     198.5896
+    ],
+    [
+     "ch5_tokyo_club",
+     129.731,
+     333.3938,
+     32.24,
+     32.24,
+     145.851,
+     349.5138
+    ],
+    [
+     "ch5_tokyo_shrine",
+     260.4252,
+     211.0571,
+     44.64,
+     39.68,
+     282.7452,
+     245.7771
+    ],
+    [
+     "ch5_tokyo_home",
+     69.7168,
+     220.807,
+     44.64,
+     39.68,
+     92.0368,
+     255.527
+    ],
+    [
+     "ch5_to_dubai",
+     118.8544,
+     188.4424,
+     44.64,
+     39.68,
+     141.1744,
+     223.1624
+    ]
+   ],
+   "edges": [
+    [
+     "ch5_tokyo_shop",
+     "ch5_to_dubai",
+     0.1899,
+     6.1213,
+     null,
+     "ch5_to_dubai",
+     "ch5_to_dubai"
+    ]
+   ],
+   "selected": "ch5_to_dubai",
+   "taps": [
+    {
+     "id": "ch5_tokyo_mukai",
+     "target": "ch5_tokyo_mukai",
+     "selected": "ch5_tokyo_mukai",
+     "click": 3.8,
+     "ms": 31.6,
+     "ok": true,
+     "next": 35.2
+    },
+    {
+     "id": "ch5_tokyo_steve",
+     "target": "ch5_tokyo_steve",
+     "selected": "ch5_tokyo_steve",
+     "click": 6.4,
+     "ms": 35.5,
+     "ok": true,
+     "next": 39.9
+    },
+    {
+     "id": "ch5_tokyo_volk",
+     "target": "ch5_tokyo_volk",
+     "selected": "ch5_tokyo_volk",
+     "click": 7.7,
+     "ms": 59.6,
+     "ok": true,
+     "next": 74.5
+    },
+    {
+     "id": "ch5_tokyo_park",
+     "target": "ch5_tokyo_park",
+     "selected": "ch5_tokyo_park",
+     "click": 8.4,
+     "ms": 40.4,
+     "ok": true,
+     "next": 46.5
+    },
+    {
+     "id": "ch5_tokyo_shop",
+     "target": "ch5_tokyo_shop",
+     "selected": "ch5_tokyo_shop",
+     "click": 3.8,
+     "ms": 31.3,
+     "ok": true,
+     "next": 37.7
+    },
+    {
+     "id": "ch5_tokyo_attic",
+     "target": "ch5_tokyo_attic",
+     "selected": "ch5_tokyo_attic",
+     "click": 10.4,
+     "ms": 57.4,
+     "ok": true,
+     "next": 62.9
+    },
+    {
+     "id": "ch5_tokyo_gym",
+     "target": "ch5_tokyo_gym",
+     "selected": "ch5_tokyo_gym",
+     "click": 3.8,
+     "ms": 101.6,
+     "ok": true,
+     "next": 111.2
+    },
+    {
+     "id": "ch5_tokyo_club",
+     "target": "ch5_tokyo_club",
+     "selected": "ch5_tokyo_club",
+     "click": 4.7,
+     "ms": 33.5,
+     "ok": true,
+     "next": 44.4
+    },
+    {
+     "id": "ch5_tokyo_shrine",
+     "target": "ch5_tokyo_shrine",
+     "selected": "ch5_tokyo_shrine",
+     "click": 11.4,
+     "ms": 90.6,
+     "ok": true,
+     "next": 108.1
+    },
+    {
+     "id": "ch5_tokyo_home",
+     "target": "ch5_tokyo_home",
+     "selected": "ch5_tokyo_home",
+     "click": 18.3,
+     "ms": 117.4,
+     "ok": true,
+     "next": 181
+    },
+    {
+     "id": "ch5_to_dubai",
+     "target": "ch5_to_dubai",
+     "selected": "ch5_to_dubai",
+     "click": 3,
+     "ms": 34.8,
+     "ok": true,
+     "next": 39.5
+    }
+   ]
+  },
+  "D": {
+   "boxes": [
+    [
+     "ch5_tokyo_mukai",
+     69.7061,
+     304.1222,
+     42.315,
+     27.7159,
+     90.8636,
+     329.6257
+    ],
+    [
+     "ch5_tokyo_steve",
+     173.8392,
+     293.2072,
+     42.315,
+     27.7159,
+     194.9967,
+     318.7108
+    ],
+    [
+     "ch5_tokyo_volk",
+     273.2875,
+     291.6457,
+     42.315,
+     27.7159,
+     294.445,
+     317.1492
+    ],
+    [
+     "ch5_tokyo_park",
+     210.8912,
+     202.8689,
+     44.64,
+     39.68,
+     233.2112,
+     237.5889
+    ],
+    [
+     "ch5_tokyo_shop",
+     76.7292,
+     166.8478,
+     42.315,
+     27.7159,
+     97.8867,
+     192.3513
+    ],
+    [
+     "ch5_tokyo_attic",
+     98.5779,
+     261.7563,
+     44.64,
+     39.68,
+     120.8979,
+     296.4763
+    ],
+    [
+     "ch5_tokyo_gym",
+     235.8417,
+     173.0861,
+     42.315,
+     27.7159,
+     256.9992,
+     198.5896
+    ],
+    [
+     "ch5_tokyo_club",
+     129.731,
+     333.3938,
+     32.24,
+     32.24,
+     145.851,
+     349.5138
+    ],
+    [
+     "ch5_tokyo_shrine",
+     260.4252,
+     211.0571,
+     44.64,
+     39.68,
+     282.7452,
+     245.7771
+    ],
+    [
+     "ch5_tokyo_home",
+     69.7168,
+     220.807,
+     44.64,
+     39.68,
+     92.0368,
+     255.527
+    ],
+    [
+     "ch5_to_dubai",
+     118.8544,
+     188.4424,
+     44.64,
+     39.68,
+     141.1744,
+     223.1624
+    ]
+   ],
+   "edges": [
+    [
+     "ch5_tokyo_shop",
+     "ch5_to_dubai",
+     0.1899,
+     6.1213,
+     null,
+     "ch5_to_dubai",
+     "ch5_to_dubai"
+    ]
+   ],
+   "selected": "ch5_to_dubai",
+   "taps": [
+    {
+     "id": "ch5_tokyo_mukai",
+     "target": "ch5_tokyo_mukai",
+     "selected": "ch5_tokyo_mukai",
+     "click": 7.9,
+     "ms": 32.7,
+     "ok": true,
+     "next": 37
+    },
+    {
+     "id": "ch5_tokyo_steve",
+     "target": "ch5_tokyo_steve",
+     "selected": "ch5_tokyo_steve",
+     "click": 6.6,
+     "ms": 30.9,
+     "ok": true,
+     "next": 37.1
+    },
+    {
+     "id": "ch5_tokyo_volk",
+     "target": "ch5_tokyo_volk",
+     "selected": "ch5_tokyo_volk",
+     "click": 3.8,
+     "ms": 24.3,
+     "ok": true,
+     "next": 34.4
+    },
+    {
+     "id": "ch5_tokyo_park",
+     "target": "ch5_tokyo_park",
+     "selected": "ch5_tokyo_park",
+     "click": 2.6,
+     "ms": 19.7,
+     "ok": true,
+     "next": 29.9
+    },
+    {
+     "id": "ch5_tokyo_shop",
+     "target": "ch5_tokyo_shop",
+     "selected": "ch5_tokyo_shop",
+     "click": 3.3,
+     "ms": 22.7,
+     "ok": true,
+     "next": 31.4
+    },
+    {
+     "id": "ch5_tokyo_attic",
+     "target": "ch5_tokyo_attic",
+     "selected": "ch5_tokyo_attic",
+     "click": 4,
+     "ms": 23.3,
+     "ok": true,
+     "next": 29
+    },
+    {
+     "id": "ch5_tokyo_gym",
+     "target": "ch5_tokyo_gym",
+     "selected": "ch5_tokyo_gym",
+     "click": 3.7,
+     "ms": 25.8,
+     "ok": true,
+     "next": 32.7
+    },
+    {
+     "id": "ch5_tokyo_club",
+     "target": "ch5_tokyo_club",
+     "selected": "ch5_tokyo_club",
+     "click": 3,
+     "ms": 22.8,
+     "ok": true,
+     "next": 34.3
+    },
+    {
+     "id": "ch5_tokyo_shrine",
+     "target": "ch5_tokyo_shrine",
+     "selected": "ch5_tokyo_shrine",
+     "click": 2.5,
+     "ms": 25,
+     "ok": true,
+     "next": 29
+    },
+    {
+     "id": "ch5_tokyo_home",
+     "target": "ch5_tokyo_home",
+     "selected": "ch5_tokyo_home",
+     "click": 4.1,
+     "ms": 21.8,
+     "ok": true,
+     "next": 38.1
+    },
+    {
+     "id": "ch5_to_dubai",
+     "target": "ch5_to_dubai",
+     "selected": "ch5_to_dubai",
+     "click": 2.9,
+     "ms": 26.7,
+     "ok": true,
+     "next": 32.6
+    }
+   ]
+  },
+  "match": true,
+  "overview": {
+   "A": [
+    {
+     "fps": 58.3438,
+     "n": 176,
+     "elapsed": 3016.6,
+     "p95": 16.8,
+     "max": 50,
+     "slow": 0,
+     "lights": [
+      null,
+      null
+     ]
+    },
+    {
+     "fps": 58.3438,
+     "n": 176,
+     "elapsed": 3016.6,
+     "p95": 16.8,
+     "max": 83.4,
+     "slow": 1,
+     "lights": [
+      null,
+      null
+     ]
+    },
+    {
+     "fps": 58.0123,
+     "n": 175,
+     "elapsed": 3016.6,
+     "p95": 16.8,
+     "max": 83.4,
+     "slow": 1,
+     "lights": [
+      null,
+      null
+     ]
+    }
+   ],
+   "D": [
+    {
+     "fps": 54.701,
+     "n": 165,
+     "elapsed": 3016.4,
+     "p95": 16.8,
+     "max": 166.6,
+     "slow": 2,
+     "lights": [
+      [
+       "none",
+       "0s",
+       "0s"
+      ],
+      [
+       "none",
+       "0s",
+       "0s"
+      ]
+     ]
+    },
+    {
+     "fps": 59.3383,
+     "n": 179,
+     "elapsed": 3016.6,
+     "p95": 16.8,
+     "max": 33.3,
+     "slow": 0,
+     "lights": [
+      [
+       "none",
+       "0s",
+       "0s"
+      ],
+      [
+       "none",
+       "0s",
+       "0s"
+      ]
+     ]
+    },
+    {
+     "fps": 57.6808,
+     "n": 174,
+     "elapsed": 3016.6,
+     "p95": 16.7,
+     "max": 50,
+     "slow": 0,
+     "lights": [
+      [
+       "none",
+       "0s",
+       "0s"
+      ],
+      [
+       "none",
+       "0s",
+       "0s"
+      ]
+     ]
+    }
+   ]
+  },
+  "focusTap": {
+   "id": "ch5_tokyo_park",
+   "target": "ch5_tokyo_park",
+   "selected": "ch5_tokyo_park",
+   "click": 2.4,
+   "ms": 39.4,
+   "ok": true,
+   "next": 87.9
+  },
+  "focus": {
+   "A": [
+    {
+     "fps": 59.1591,
+     "n": 421,
+     "elapsed": 7116.4,
+     "p95": 16.8,
+     "max": 100,
+     "slow": 1,
+     "lights": [
+      null,
+      null
+     ]
+    }
+   ],
+   "S": [
+    {
+     "fps": 59.5815,
+     "n": 424,
+     "elapsed": 7116.3,
+     "p95": 16.7,
+     "max": 33.3,
+     "slow": 0,
+     "lights": [
+      [
+       "none",
+       "0s",
+       "0s"
+      ],
+      [
+       "none",
+       "0s",
+       "0s"
+      ]
+     ]
+    }
+   ],
+   "D": [
+    {
+     "fps": 57.191,
+     "n": 407,
+     "elapsed": 7116.5,
+     "p95": 16.8,
+     "max": 99.9,
+     "slow": 4,
+     "lights": [
+      [
+       "shoreLight",
+       "6.4s",
+       "0.32s"
+      ],
+      [
+       "shoreLight",
+       "6.4s",
+       "3.32s"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "dubai-day": {
+  "scene": "dubai-day",
+  "images": [
+   "/remake/img/backgrounds/bg_dubai_sheikh_residence.webp",
+   "/remake/img/backgrounds/bg_dubai_souq_day.webp",
+   "/remake/img/backgrounds/bg_dubai_cafe_day.webp",
+   "/remake/img/backgrounds/bg_dubai_alley_cafe_night.webp",
+   "/remake/img/backgrounds/bg_dubai_street_night.webp",
+   "/remake/img/backgrounds/bg_fookah_dubai.webp",
+   "/remake/img/backgrounds/bg_dubai_map.webp",
+   "/remake/img/backgrounds/bg_dubai_airport_day.webp",
+   "/remake/img/backgrounds/bg_dubai_cafe_salim_day.webp",
+   "/remake/img/ui/sandboard_astra/ride.webp",
+   "/remake/img/backgrounds/bg_dubai_dunes_day.webp"
+  ],
+  "errors": [],
+  "warm": {
+   "A": [
+    {
+     "id": "ch5_dubai_sheikh",
+     "target": "ch5_dubai_sheikh",
+     "selected": "ch5_dubai_sheikh",
+     "click": 6.2,
+     "ms": 79.4,
+     "ok": true,
+     "next": 85.8
+    },
+    {
+     "id": "ch5_dubai_taiyo",
+     "target": "ch5_dubai_taiyo",
+     "selected": "ch5_dubai_taiyo",
+     "click": 5.6,
+     "ms": 42.6,
+     "ok": true,
+     "next": 47.4
+    },
+    {
+     "id": "ch5_dubai_souq",
+     "target": "ch5_dubai_souq",
+     "selected": "ch5_dubai_souq",
+     "click": 3.1,
+     "ms": 51.3,
+     "ok": true,
+     "next": 105.2
+    },
+    {
+     "id": "ch5_dubai_cafe",
+     "target": "ch5_dubai_cafe",
+     "selected": "ch5_dubai_cafe",
+     "click": 3.3,
+     "ms": 63.4,
+     "ok": true,
+     "next": 69.6
+    },
+    {
+     "id": "ch5_dubai_alley",
+     "target": "ch5_dubai_alley",
+     "selected": "ch5_dubai_alley",
+     "click": 3.1,
+     "ms": 45.7,
+     "ok": true,
+     "next": 51.4
+    },
+    {
+     "id": "ch5_dubai_creek",
+     "target": "ch5_dubai_creek",
+     "selected": "ch5_dubai_creek",
+     "click": 3.9,
+     "ms": 38,
+     "ok": true,
+     "next": 46.3
+    },
+    {
+     "id": "ch5_dubai_shop",
+     "target": "ch5_dubai_shop",
+     "selected": "ch5_dubai_shop",
+     "click": 9.6,
+     "ms": 60,
+     "ok": true,
+     "next": 72.5
+    },
+    {
+     "id": "ch5_dubai_guest",
+     "target": "ch5_dubai_guest",
+     "selected": "ch5_dubai_guest",
+     "click": 3.8,
+     "ms": 71.5,
+     "ok": true,
+     "next": 76.7
+    },
+    {
+     "id": "ch5_dubai_mosque",
+     "target": "ch5_dubai_mosque",
+     "selected": "ch5_dubai_mosque",
+     "click": 3.1,
+     "ms": 29.4,
+     "ok": true,
+     "next": 36.8
+    },
+    {
+     "id": "ch5_dubai_home",
+     "target": "ch5_dubai_home",
+     "selected": "ch5_dubai_home",
+     "click": 5.4,
+     "ms": 34.3,
+     "ok": true,
+     "next": 40.6
+    },
+    {
+     "id": "ch4_dubai_camel",
+     "target": "ch4_dubai_camel",
+     "selected": "ch4_dubai_camel",
+     "click": 18,
+     "ms": 184,
+     "ok": true,
+     "next": 213.3
+    },
+    {
+     "id": "ch4_dubai_tour_desk",
+     "target": "ch4_dubai_tour_desk",
+     "selected": "ch4_dubai_tour_desk",
+     "click": 2.7,
+     "ms": 202.9,
+     "ok": true,
+     "next": 212.6
+    },
+    {
+     "id": "ch4_dubai_dunes",
+     "target": "ch4_dubai_dunes",
+     "selected": "ch4_dubai_dunes",
+     "click": 3.7,
+     "ms": 42,
+     "ok": true,
+     "next": 47.8
+    }
+   ],
+   "D": [
+    {
+     "id": "ch5_dubai_sheikh",
+     "target": "ch5_dubai_sheikh",
+     "selected": "ch5_dubai_sheikh",
+     "click": 5.4,
+     "ms": 28.7,
+     "ok": true,
+     "next": 34.1
+    },
+    {
+     "id": "ch5_dubai_taiyo",
+     "target": "ch5_dubai_taiyo",
+     "selected": "ch5_dubai_taiyo",
+     "click": 7,
+     "ms": 34.8,
+     "ok": true,
+     "next": 57
+    },
+    {
+     "id": "ch5_dubai_souq",
+     "target": "ch5_dubai_souq",
+     "selected": "ch5_dubai_souq",
+     "click": 8.4,
+     "ms": 35.4,
+     "ok": true,
+     "next": 48.4
+    },
+    {
+     "id": "ch5_dubai_cafe",
+     "target": "ch5_dubai_cafe",
+     "selected": "ch5_dubai_cafe",
+     "click": 23.3,
+     "ms": 78.8,
+     "ok": true,
+     "next": 112.3
+    },
+    {
+     "id": "ch5_dubai_alley",
+     "target": "ch5_dubai_alley",
+     "selected": "ch5_dubai_alley",
+     "click": 3.2,
+     "ms": 32,
+     "ok": true,
+     "next": 40.8
+    },
+    {
+     "id": "ch5_dubai_creek",
+     "target": "ch5_dubai_creek",
+     "selected": "ch5_dubai_creek",
+     "click": 6.9,
+     "ms": 28.8,
+     "ok": true,
+     "next": 36.3
+    },
+    {
+     "id": "ch5_dubai_shop",
+     "target": "ch5_dubai_shop",
+     "selected": "ch5_dubai_shop",
+     "click": 2.7,
+     "ms": 34,
+     "ok": true,
+     "next": 39.8
+    },
+    {
+     "id": "ch5_dubai_guest",
+     "target": "ch5_dubai_guest",
+     "selected": "ch5_dubai_guest",
+     "click": 2.8,
+     "ms": 19.6,
+     "ok": true,
+     "next": 32.6
+    },
+    {
+     "id": "ch5_dubai_mosque",
+     "target": "ch5_dubai_mosque",
+     "selected": "ch5_dubai_mosque",
+     "click": 2.5,
+     "ms": 25.2,
+     "ok": true,
+     "next": 40.6
+    },
+    {
+     "id": "ch5_dubai_home",
+     "target": "ch5_dubai_home",
+     "selected": "ch5_dubai_home",
+     "click": 3.1,
+     "ms": 20,
+     "ok": true,
+     "next": 36.3
+    },
+    {
+     "id": "ch4_dubai_camel",
+     "target": "ch4_dubai_camel",
+     "selected": "ch4_dubai_camel",
+     "click": 5.1,
+     "ms": 24.3,
+     "ok": true,
+     "next": 30.3
+    },
+    {
+     "id": "ch4_dubai_tour_desk",
+     "target": "ch4_dubai_tour_desk",
+     "selected": "ch4_dubai_tour_desk",
+     "click": 5,
+     "ms": 28.4,
+     "ok": true,
+     "next": 32.8
+    },
+    {
+     "id": "ch4_dubai_dunes",
+     "target": "ch4_dubai_dunes",
+     "selected": "ch4_dubai_dunes",
+     "click": 3.8,
+     "ms": 35.8,
+     "ok": true,
+     "next": 40.2
+    }
+   ]
+  },
+  "A": {
+   "boxes": [
+    [
+     "ch5_dubai_sheikh",
+     139.1308,
+     113.9472,
+     44.64,
+     39.68,
+     161.4508,
+     148.6672
+    ],
+    [
+     "ch5_dubai_taiyo",
+     108.7162,
+     149.0466,
+     44.64,
+     39.68,
+     131.0362,
+     183.7666
+    ],
+    [
+     "ch5_dubai_souq",
+     74.3935,
+     226.6569,
+     44.64,
+     39.68,
+     96.7135,
+     261.3769
+    ],
+    [
+     "ch5_dubai_cafe",
+     272.1143,
+     230.4118,
+     42.315,
+     27.7159,
+     293.2718,
+     255.9153
+    ],
+    [
+     "ch5_dubai_alley",
+     164.0894,
+     339.61,
+     42.315,
+     27.7159,
+     185.2469,
+     365.1135
+    ],
+    [
+     "ch5_dubai_creek",
+     163.7036,
+     217.2954,
+     44.64,
+     39.68,
+     186.0236,
+     252.0154
+    ],
+    [
+     "ch5_dubai_shop",
+     222.9767,
+     262.7845,
+     42.315,
+     27.7159,
+     244.1342,
+     288.288
+    ],
+    [
+     "ch5_dubai_guest",
+     62.6937,
+     155.2929,
+     44.64,
+     39.68,
+     85.0137,
+     190.0129
+    ],
+    [
+     "ch5_dubai_mosque",
+     127.8274,
+     190.7807,
+     44.64,
+     39.68,
+     150.1474,
+     225.5007
+    ],
+    [
+     "ch5_dubai_home",
+     289.6747,
+     180.6425,
+     44.64,
+     39.68,
+     311.9947,
+     215.3625
+    ],
+    [
+     "ch4_dubai_camel",
+     219.4759,
+     309.7287,
+     44.64,
+     39.68,
+     241.7959,
+     344.4487
+    ],
+    [
+     "ch4_dubai_tour_desk",
+     109.8787,
+     309.5837,
+     42.315,
+     27.7159,
+     131.0362,
+     335.0872
+    ],
+    [
+     "ch4_dubai_dunes",
+     66.5936,
+     329.2284,
+     44.64,
+     39.68,
+     88.9136,
+     363.9484
+    ]
+   ],
+   "edges": [
+    [
+     "ch5_dubai_sheikh",
+     "ch5_dubai_taiyo",
+     14.2254,
+     4.5806,
+     "ch5_dubai_taiyo",
+     "ch5_dubai_taiyo",
+     "ch5_dubai_taiyo"
+    ],
+    [
+     "ch5_dubai_creek",
+     "ch5_dubai_mosque",
+     8.7639,
+     13.1653,
+     "ch5_dubai_mosque",
+     "ch5_dubai_mosque",
+     "ch5_dubai_mosque"
+    ],
+    [
+     "ch4_dubai_tour_desk",
+     "ch4_dubai_dunes",
+     1.355,
+     8.0713,
+     "ch4_dubai_dunes",
+     "ch4_dubai_dunes",
+     "ch4_dubai_dunes"
+    ]
+   ],
+   "selected": "ch4_dubai_dunes",
+   "taps": [
+    {
+     "id": "ch5_dubai_sheikh",
+     "target": "ch5_dubai_sheikh",
+     "selected": "ch5_dubai_sheikh",
+     "click": 4.8,
+     "ms": 31.8,
+     "ok": true,
+     "next": 35.7
+    },
+    {
+     "id": "ch5_dubai_taiyo",
+     "target": "ch5_dubai_taiyo",
+     "selected": "ch5_dubai_taiyo",
+     "click": 6.5,
+     "ms": 33.4,
+     "ok": true,
+     "next": 38.2
+    },
+    {
+     "id": "ch5_dubai_souq",
+     "target": "ch5_dubai_souq",
+     "selected": "ch5_dubai_souq",
+     "click": 2.6,
+     "ms": 25,
+     "ok": true,
+     "next": 28.8
+    },
+    {
+     "id": "ch5_dubai_cafe",
+     "target": "ch5_dubai_cafe",
+     "selected": "ch5_dubai_cafe",
+     "click": 3.2,
+     "ms": 31.1,
+     "ok": true,
+     "next": 34.8
+    },
+    {
+     "id": "ch5_dubai_alley",
+     "target": "ch5_dubai_alley",
+     "selected": "ch5_dubai_alley",
+     "click": 3.4,
+     "ms": 24.3,
+     "ok": true,
+     "next": 37
+    },
+    {
+     "id": "ch5_dubai_creek",
+     "target": "ch5_dubai_creek",
+     "selected": "ch5_dubai_creek",
+     "click": 2.6,
+     "ms": 23.3,
+     "ok": true,
+     "next": 35.1
+    },
+    {
+     "id": "ch5_dubai_shop",
+     "target": "ch5_dubai_shop",
+     "selected": "ch5_dubai_shop",
+     "click": 3.1,
+     "ms": 20.3,
+     "ok": true,
+     "next": 30.2
+    },
+    {
+     "id": "ch5_dubai_guest",
+     "target": "ch5_dubai_guest",
+     "selected": "ch5_dubai_guest",
+     "click": 3.8,
+     "ms": 21.8,
+     "ok": true,
+     "next": 33.3
+    },
+    {
+     "id": "ch5_dubai_mosque",
+     "target": "ch5_dubai_mosque",
+     "selected": "ch5_dubai_mosque",
+     "click": 20.1,
+     "ms": 48,
+     "ok": true,
+     "next": 55.3
+    },
+    {
+     "id": "ch5_dubai_home",
+     "target": "ch5_dubai_home",
+     "selected": "ch5_dubai_home",
+     "click": 3.2,
+     "ms": 21.4,
+     "ok": true,
+     "next": 32.1
+    },
+    {
+     "id": "ch4_dubai_camel",
+     "target": "ch4_dubai_camel",
+     "selected": "ch4_dubai_camel",
+     "click": 3.9,
+     "ms": 27.3,
+     "ok": true,
+     "next": 35.2
+    },
+    {
+     "id": "ch4_dubai_tour_desk",
+     "target": "ch4_dubai_tour_desk",
+     "selected": "ch4_dubai_tour_desk",
+     "click": 3.3,
+     "ms": 22.9,
+     "ok": true,
+     "next": 31.2
+    },
+    {
+     "id": "ch4_dubai_dunes",
+     "target": "ch4_dubai_dunes",
+     "selected": "ch4_dubai_dunes",
+     "click": 3.6,
+     "ms": 22,
+     "ok": true,
+     "next": 34.3
+    }
+   ]
+  },
+  "D": {
+   "boxes": [
+    [
+     "ch5_dubai_sheikh",
+     139.1308,
+     113.9472,
+     44.64,
+     39.68,
+     161.4508,
+     148.6672
+    ],
+    [
+     "ch5_dubai_taiyo",
+     108.7162,
+     149.0466,
+     44.64,
+     39.68,
+     131.0362,
+     183.7666
+    ],
+    [
+     "ch5_dubai_souq",
+     74.3935,
+     226.6569,
+     44.64,
+     39.68,
+     96.7135,
+     261.3769
+    ],
+    [
+     "ch5_dubai_cafe",
+     272.1143,
+     230.4118,
+     42.315,
+     27.7159,
+     293.2718,
+     255.9153
+    ],
+    [
+     "ch5_dubai_alley",
+     164.0894,
+     339.61,
+     42.315,
+     27.7159,
+     185.2469,
+     365.1135
+    ],
+    [
+     "ch5_dubai_creek",
+     163.7036,
+     217.2954,
+     44.64,
+     39.68,
+     186.0236,
+     252.0154
+    ],
+    [
+     "ch5_dubai_shop",
+     222.9767,
+     262.7845,
+     42.315,
+     27.7159,
+     244.1342,
+     288.288
+    ],
+    [
+     "ch5_dubai_guest",
+     62.6937,
+     155.2929,
+     44.64,
+     39.68,
+     85.0137,
+     190.0129
+    ],
+    [
+     "ch5_dubai_mosque",
+     127.8274,
+     190.7807,
+     44.64,
+     39.68,
+     150.1474,
+     225.5007
+    ],
+    [
+     "ch5_dubai_home",
+     289.6747,
+     180.6425,
+     44.64,
+     39.68,
+     311.9947,
+     215.3625
+    ],
+    [
+     "ch4_dubai_camel",
+     219.4759,
+     309.7287,
+     44.64,
+     39.68,
+     241.7959,
+     344.4487
+    ],
+    [
+     "ch4_dubai_tour_desk",
+     109.8787,
+     309.5837,
+     42.315,
+     27.7159,
+     131.0362,
+     335.0872
+    ],
+    [
+     "ch4_dubai_dunes",
+     66.5936,
+     329.2284,
+     44.64,
+     39.68,
+     88.9136,
+     363.9484
+    ]
+   ],
+   "edges": [
+    [
+     "ch5_dubai_sheikh",
+     "ch5_dubai_taiyo",
+     14.2254,
+     4.5806,
+     "ch5_dubai_taiyo",
+     "ch5_dubai_taiyo",
+     "ch5_dubai_taiyo"
+    ],
+    [
+     "ch5_dubai_creek",
+     "ch5_dubai_mosque",
+     8.7639,
+     13.1653,
+     "ch5_dubai_mosque",
+     "ch5_dubai_mosque",
+     "ch5_dubai_mosque"
+    ],
+    [
+     "ch4_dubai_tour_desk",
+     "ch4_dubai_dunes",
+     1.355,
+     8.0713,
+     "ch4_dubai_dunes",
+     "ch4_dubai_dunes",
+     "ch4_dubai_dunes"
+    ]
+   ],
+   "selected": "ch4_dubai_dunes",
+   "taps": [
+    {
+     "id": "ch5_dubai_sheikh",
+     "target": "ch5_dubai_sheikh",
+     "selected": "ch5_dubai_sheikh",
+     "click": 3.4,
+     "ms": 35,
+     "ok": true,
+     "next": 38.7
+    },
+    {
+     "id": "ch5_dubai_taiyo",
+     "target": "ch5_dubai_taiyo",
+     "selected": "ch5_dubai_taiyo",
+     "click": 3.7,
+     "ms": 23.9,
+     "ok": true,
+     "next": 33.8
+    },
+    {
+     "id": "ch5_dubai_souq",
+     "target": "ch5_dubai_souq",
+     "selected": "ch5_dubai_souq",
+     "click": 3.3,
+     "ms": 25.6,
+     "ok": true,
+     "next": 30.7
+    },
+    {
+     "id": "ch5_dubai_cafe",
+     "target": "ch5_dubai_cafe",
+     "selected": "ch5_dubai_cafe",
+     "click": 3.8,
+     "ms": 23.7,
+     "ok": true,
+     "next": 33.9
+    },
+    {
+     "id": "ch5_dubai_alley",
+     "target": "ch5_dubai_alley",
+     "selected": "ch5_dubai_alley",
+     "click": 5.5,
+     "ms": 28.4,
+     "ok": true,
+     "next": 34.5
+    },
+    {
+     "id": "ch5_dubai_creek",
+     "target": "ch5_dubai_creek",
+     "selected": "ch5_dubai_creek",
+     "click": 2.6,
+     "ms": 26.5,
+     "ok": true,
+     "next": 35.7
+    },
+    {
+     "id": "ch5_dubai_shop",
+     "target": "ch5_dubai_shop",
+     "selected": "ch5_dubai_shop",
+     "click": 1.8,
+     "ms": 21.5,
+     "ok": true,
+     "next": 25.3
+    },
+    {
+     "id": "ch5_dubai_guest",
+     "target": "ch5_dubai_guest",
+     "selected": "ch5_dubai_guest",
+     "click": 2.6,
+     "ms": 22.6,
+     "ok": true,
+     "next": 32
+    },
+    {
+     "id": "ch5_dubai_mosque",
+     "target": "ch5_dubai_mosque",
+     "selected": "ch5_dubai_mosque",
+     "click": 3.3,
+     "ms": 20.7,
+     "ok": true,
+     "next": 35.9
+    },
+    {
+     "id": "ch5_dubai_home",
+     "target": "ch5_dubai_home",
+     "selected": "ch5_dubai_home",
+     "click": 3.1,
+     "ms": 25,
+     "ok": true,
+     "next": 30.4
+    },
+    {
+     "id": "ch4_dubai_camel",
+     "target": "ch4_dubai_camel",
+     "selected": "ch4_dubai_camel",
+     "click": 4.3,
+     "ms": 23.8,
+     "ok": true,
+     "next": 30.5
+    },
+    {
+     "id": "ch4_dubai_tour_desk",
+     "target": "ch4_dubai_tour_desk",
+     "selected": "ch4_dubai_tour_desk",
+     "click": 4.4,
+     "ms": 24.4,
+     "ok": true,
+     "next": 32.5
+    },
+    {
+     "id": "ch4_dubai_dunes",
+     "target": "ch4_dubai_dunes",
+     "selected": "ch4_dubai_dunes",
+     "click": 13.9,
+     "ms": 55.1,
+     "ok": true,
+     "next": 59.3
+    }
+   ]
+  },
+  "match": true,
+  "overview": {
+   "A": [
+    {
+     "fps": 59,
+     "n": 177,
+     "elapsed": 3000,
+     "p95": 16.8,
+     "max": 66.7,
+     "slow": 1,
+     "lights": [
+      null,
+      null
+     ]
+    },
+    {
+     "fps": 57.0197,
+     "n": 172,
+     "elapsed": 3016.5,
+     "p95": 16.8,
+     "max": 66.7,
+     "slow": 2,
+     "lights": [
+      null,
+      null
+     ]
+    },
+    {
+     "fps": 60.0013,
+     "n": 181,
+     "elapsed": 3016.6,
+     "p95": 16.7,
+     "max": 16.8,
+     "slow": 0,
+     "lights": [
+      null,
+      null
+     ]
+    }
+   ],
+   "D": [
+    {
+     "fps": 59.0068,
+     "n": 178,
+     "elapsed": 3016.6,
+     "p95": 16.8,
+     "max": 50,
+     "slow": 0,
+     "lights": [
+      [
+       "none",
+       "0s",
+       "0s"
+      ],
+      [
+       "none",
+       "0s",
+       "0s"
+      ]
+     ]
+    },
+    {
+     "fps": 58.6753,
+     "n": 177,
+     "elapsed": 3016.6,
+     "p95": 16.8,
+     "max": 66.7,
+     "slow": 1,
+     "lights": [
+      [
+       "none",
+       "0s",
+       "0s"
+      ],
+      [
+       "none",
+       "0s",
+       "0s"
+      ]
+     ]
+    },
+    {
+     "fps": 59.3383,
+     "n": 179,
+     "elapsed": 3016.6,
+     "p95": 16.7,
+     "max": 33.3,
+     "slow": 0,
+     "lights": [
+      [
+       "none",
+       "0s",
+       "0s"
+      ],
+      [
+       "none",
+       "0s",
+       "0s"
+      ]
+     ]
+    }
+   ]
+  },
+  "focusTap": {
+   "id": "ch5_dubai_creek",
+   "target": "ch5_dubai_creek",
+   "selected": "ch5_dubai_creek",
+   "click": 3.5,
+   "ms": 39.2,
+   "ok": true,
+   "next": 50.7
+  },
+  "focus": {
+   "A": [
+    {
+     "fps": 59.2996,
+     "n": 422,
+     "elapsed": 7116.4,
+     "p95": 16.8,
+     "max": 66.6,
+     "slow": 1,
+     "lights": [
+      null,
+      null
+     ]
+    }
+   ],
+   "S": [
+    {
+     "fps": 59.7212,
+     "n": 425,
+     "elapsed": 7116.4,
+     "p95": 16.8,
+     "max": 33.3,
+     "slow": 0,
+     "lights": [
+      [
+       "none",
+       "0s",
+       "0s"
+      ],
+      [
+       "none",
+       "0s",
+       "0s"
+      ]
+     ]
+    }
+   ],
+   "D": [
+    {
+     "fps": 58.4565,
+     "n": 416,
+     "elapsed": 7116.4,
+     "p95": 16.8,
+     "max": 100,
+     "slow": 2,
+     "lights": [
+      [
+       "shoreLight",
+       "6.4s",
+       "0.32s"
+      ],
+      [
+       "shoreLight",
+       "6.4s",
+       "3.32s"
+      ]
+     ]
+    }
+   ]
+  }
+ },
+ "dubai-dusk": {
+  "scene": "dubai-dusk",
+  "images": [
+   "/remake/img/backgrounds/bg_dubai_sheikh_residence.webp",
+   "/remake/img/backgrounds/bg_dubai_souq_day.webp",
+   "/remake/img/backgrounds/bg_dubai_cafe_day.webp",
+   "/remake/img/backgrounds/bg_dubai_alley_cafe_night.webp",
+   "/remake/img/backgrounds/bg_dubai_street_night.webp",
+   "/remake/img/backgrounds/bg_dubai_map.webp",
+   "/remake/img/backgrounds/bg_dubai_airport_day.webp",
+   "/remake/img/backgrounds/bg_fookah_dubai.webp",
+   "/remake/img/backgrounds/bg_dubai_cafe_salim_day.webp",
+   "/remake/img/ui/sandboard_astra/ride.webp",
+   "/remake/img/backgrounds/bg_dubai_dunes_day.webp"
+  ],
+  "errors": [],
+  "warm": {
+   "A": [
+    {
+     "id": "ch5_dubai_sheikh",
+     "target": "ch5_dubai_sheikh",
+     "selected": "ch5_dubai_sheikh",
+     "click": 4.2,
+     "ms": 43.3,
+     "ok": true,
+     "next": 51.1
+    },
+    {
+     "id": "ch5_dubai_taiyo",
+     "target": "ch5_dubai_taiyo",
+     "selected": "ch5_dubai_taiyo",
+     "click": 6.7,
+     "ms": 49.4,
+     "ok": true,
+     "next": 58.5
+    },
+    {
+     "id": "ch5_dubai_souq",
+     "target": "ch5_dubai_souq",
+     "selected": "ch5_dubai_souq",
+     "click": 6.5,
+     "ms": 54,
+     "ok": true,
+     "next": 67.5
+    },
+    {
+     "id": "ch5_dubai_cafe",
+     "target": "ch5_dubai_cafe",
+     "selected": "ch5_dubai_cafe",
+     "click": 2.2,
+     "ms": 28.6,
+     "ok": true,
+     "next": 33.3
+    },
+    {
+     "id": "ch5_dubai_alley",
+     "target": "ch5_dubai_alley",
+     "selected": "ch5_dubai_alley",
+     "click": 4.1,
+     "ms": 36.2,
+     "ok": true,
+     "next": 42.8
+    },
+    {
+     "id": "ch5_dubai_creek",
+     "target": "ch5_dubai_creek",
+     "selected": "ch5_dubai_creek",
+     "click": 5,
+     "ms": 37.9,
+     "ok": true,
+     "next": 49.9
+    },
+    {
+     "id": "ch5_dubai_shop",
+     "target": "ch5_dubai_shop",
+     "selected": "ch5_dubai_shop",
+     "click": 4.8,
+     "ms": 36.4,
+     "ok": true,
+     "next": 44
+    },
+    {
+     "id": "ch5_dubai_guest",
+     "target": "ch5_dubai_guest",
+     "selected": "ch5_dubai_guest",
+     "click": 4,
+     "ms": 51.4,
+     "ok": true,
+     "next": 59.9
+    },
+    {
+     "id": "ch5_dubai_mosque",
+     "target": "ch5_dubai_mosque",
+     "selected": "ch5_dubai_mosque",
+     "click": 9.4,
+     "ms": 34.6,
+     "ok": true,
+     "next": 39.8
+    },
+    {
+     "id": "ch5_dubai_home",
+     "target": "ch5_dubai_home",
+     "selected": "ch5_dubai_home",
+     "click": 2.6,
+     "ms": 27.9,
+     "ok": true,
+     "next": 33
+    },
+    {
+     "id": "ch4_dubai_camel",
+     "target": "ch4_dubai_camel",
+     "selected": "ch4_dubai_camel",
+     "click": 15.2,
+     "ms": 182,
+     "ok": true,
+     "next": 190.4
+    },
+    {
+     "id": "ch4_dubai_tour_desk",
+     "target": "ch4_dubai_tour_desk",
+     "selected": "ch4_dubai_tour_desk",
+     "click": 3.8,
+     "ms": 46.2,
+     "ok": true,
+     "next": 54.8
+    },
+    {
+     "id": "ch4_dubai_dunes",
+     "target": "ch4_dubai_dunes",
+     "selected": "ch4_dubai_dunes",
+     "click": 2.7,
+     "ms": 62.6,
+     "ok": true,
+     "next": 80.3
+    }
+   ],
+   "D": [
+    {
+     "id": "ch5_dubai_sheikh",
+     "target": "ch5_dubai_sheikh",
+     "selected": "ch5_dubai_sheikh",
+     "click": 6,
+     "ms": 28.8,
+     "ok": true,
+     "next": 33.1
+    },
+    {
+     "id": "ch5_dubai_taiyo",
+     "target": "ch5_dubai_taiyo",
+     "selected": "ch5_dubai_taiyo",
+     "click": 4.2,
+     "ms": 27.7,
+     "ok": true,
+     "next": 33.3
+    },
+    {
+     "id": "ch5_dubai_souq",
+     "target": "ch5_dubai_souq",
+     "selected": "ch5_dubai_souq",
+     "click": 5.8,
+     "ms": 32.2,
+     "ok": true,
+     "next": 37.3
+    },
+    {
+     "id": "ch5_dubai_cafe",
+     "target": "ch5_dubai_cafe",
+     "selected": "ch5_dubai_cafe",
+     "click": 4.1,
+     "ms": 40.7,
+     "ok": true,
+     "next": 44
+    },
+    {
+     "id": "ch5_dubai_alley",
+     "target": "ch5_dubai_alley",
+     "selected": "ch5_dubai_alley",
+     "click": 1.8,
+     "ms": 29.2,
+     "ok": true,
+     "next": 35.2
+    },
+    {
+     "id": "ch5_dubai_creek",
+     "target": "ch5_dubai_creek",
+     "selected": "ch5_dubai_creek",
+     "click": 56.3,
+     "ms": 97.8,
+     "ok": true,
+     "next": 104.3
+    },
+    {
+     "id": "ch5_dubai_shop",
+     "target": "ch5_dubai_shop",
+     "selected": "ch5_dubai_shop",
+     "click": 3.7,
+     "ms": 27.9,
+     "ok": true,
+     "next": 36.8
+    },
+    {
+     "id": "ch5_dubai_guest",
+     "target": "ch5_dubai_guest",
+     "selected": "ch5_dubai_guest",
+     "click": 3.4,
+     "ms": 22.6,
+     "ok": true,
+     "next": 34.2
+    },
+    {
+     "id": "ch5_dubai_mosque",
+     "target": "ch5_dubai_mosque",
+     "selected": "ch5_dubai_mosque",
+     "click": 3.1,
+     "ms": 22.7,
+     "ok": true,
+     "next": 39.1
+    },
+    {
+     "id": "ch5_dubai_home",
+     "target": "ch5_dubai_home",
+     "selected": "ch5_dubai_home",
+     "click": 3.8,
+     "ms": 24.1,
+     "ok": true,
+     "next": 36.5
+    },
+    {
+     "id": "ch4_dubai_camel",
+     "target": "ch4_dubai_camel",
+     "selected": "ch4_dubai_camel",
+     "click": 4,
+     "ms": 29.5,
+     "ok": true,
+     "next": 39.7
+    },
+    {
+     "id": "ch4_dubai_tour_desk",
+     "target": "ch4_dubai_tour_desk",
+     "selected": "ch4_dubai_tour_desk",
+     "click": 7.9,
+     "ms": 30.4,
+     "ok": true,
+     "next": 35.3
+    },
+    {
+     "id": "ch4_dubai_dunes",
+     "target": "ch4_dubai_dunes",
+     "selected": "ch4_dubai_dunes",
+     "click": 2.9,
+     "ms": 32.8,
+     "ok": true,
+     "next": 39.3
+    }
+   ]
+  },
+  "A": {
+   "boxes": [
+    [
+     "ch5_dubai_sheikh",
+     139.1308,
+     113.9472,
+     44.64,
+     39.68,
+     161.4508,
+     148.6672
+    ],
+    [
+     "ch5_dubai_taiyo",
+     108.7162,
+     149.0466,
+     44.64,
+     39.68,
+     131.0362,
+     183.7666
+    ],
+    [
+     "ch5_dubai_souq",
+     74.3935,
+     226.6569,
+     44.64,
+     39.68,
+     96.7135,
+     261.3769
+    ],
+    [
+     "ch5_dubai_cafe",
+     272.1143,
+     230.4118,
+     42.315,
+     27.7159,
+     293.2718,
+     255.9153
+    ],
+    [
+     "ch5_dubai_alley",
+     164.0894,
+     339.61,
+     42.315,
+     27.7159,
+     185.2469,
+     365.1135
+    ],
+    [
+     "ch5_dubai_creek",
+     163.7036,
+     217.2954,
+     44.64,
+     39.68,
+     186.0236,
+     252.0154
+    ],
+    [
+     "ch5_dubai_shop",
+     222.9767,
+     262.7845,
+     42.315,
+     27.7159,
+     244.1342,
+     288.288
+    ],
+    [
+     "ch5_dubai_guest",
+     62.6937,
+     155.2929,
+     44.64,
+     39.68,
+     85.0137,
+     190.0129
+    ],
+    [
+     "ch5_dubai_mosque",
+     127.8274,
+     190.7807,
+     44.64,
+     39.68,
+     150.1474,
+     225.5007
+    ],
+    [
+     "ch5_dubai_home",
+     289.6747,
+     180.6425,
+     44.64,
+     39.68,
+     311.9947,
+     215.3625
+    ],
+    [
+     "ch4_dubai_camel",
+     219.4759,
+     309.7287,
+     44.64,
+     39.68,
+     241.7959,
+     344.4487
+    ],
+    [
+     "ch4_dubai_tour_desk",
+     109.8787,
+     309.5837,
+     42.315,
+     27.7159,
+     131.0362,
+     335.0872
+    ],
+    [
+     "ch4_dubai_dunes",
+     66.5936,
+     329.2284,
+     44.64,
+     39.68,
+     88.9136,
+     363.9484
+    ]
+   ],
+   "edges": [
+    [
+     "ch5_dubai_sheikh",
+     "ch5_dubai_taiyo",
+     14.2254,
+     4.5806,
+     "ch5_dubai_taiyo",
+     "ch5_dubai_taiyo",
+     "ch5_dubai_taiyo"
+    ],
+    [
+     "ch5_dubai_creek",
+     "ch5_dubai_mosque",
+     8.7639,
+     13.1653,
+     "ch5_dubai_mosque",
+     "ch5_dubai_mosque",
+     "ch5_dubai_mosque"
+    ],
+    [
+     "ch4_dubai_tour_desk",
+     "ch4_dubai_dunes",
+     1.355,
+     8.0713,
+     "ch4_dubai_dunes",
+     "ch4_dubai_dunes",
+     "ch4_dubai_dunes"
+    ]
+   ],
+   "selected": "ch4_dubai_dunes",
+   "taps": [
+    {
+     "id": "ch5_dubai_sheikh",
+     "target": "ch5_dubai_sheikh",
+     "selected": "ch5_dubai_sheikh",
+     "click": 4.3,
+     "ms": 29.3,
+     "ok": true,
+     "next": 33.1
+    },
+    {
+     "id": "ch5_dubai_taiyo",
+     "target": "ch5_dubai_taiyo",
+     "selected": "ch5_dubai_taiyo",
+     "click": 18.1,
+     "ms": 40.6,
+     "ok": true,
+     "next": 46.4
+    },
+    {
+     "id": "ch5_dubai_souq",
+     "target": "ch5_dubai_souq",
+     "selected": "ch5_dubai_souq",
+     "click": 5.1,
+     "ms": 26.7,
+     "ok": true,
+     "next": 31
+    },
+    {
+     "id": "ch5_dubai_cafe",
+     "target": "ch5_dubai_cafe",
+     "selected": "ch5_dubai_cafe",
+     "click": 8.8,
+     "ms": 33.4,
+     "ok": true,
+     "next": 39.2
+    },
+    {
+     "id": "ch5_dubai_alley",
+     "target": "ch5_dubai_alley",
+     "selected": "ch5_dubai_alley",
+     "click": 2.5,
+     "ms": 29.2,
+     "ok": true,
+     "next": 34.5
+    },
+    {
+     "id": "ch5_dubai_creek",
+     "target": "ch5_dubai_creek",
+     "selected": "ch5_dubai_creek",
+     "click": 4,
+     "ms": 29.9,
+     "ok": true,
+     "next": 34.3
+    },
+    {
+     "id": "ch5_dubai_shop",
+     "target": "ch5_dubai_shop",
+     "selected": "ch5_dubai_shop",
+     "click": 4.6,
+     "ms": 27.3,
+     "ok": true,
+     "next": 32.1
+    },
+    {
+     "id": "ch5_dubai_guest",
+     "target": "ch5_dubai_guest",
+     "selected": "ch5_dubai_guest",
+     "click": 13.7,
+     "ms": 36.6,
+     "ok": true,
+     "next": 46
+    },
+    {
+     "id": "ch5_dubai_mosque",
+     "target": "ch5_dubai_mosque",
+     "selected": "ch5_dubai_mosque",
+     "click": 3.8,
+     "ms": 27.8,
+     "ok": true,
+     "next": 34.4
+    },
+    {
+     "id": "ch5_dubai_home",
+     "target": "ch5_dubai_home",
+     "selected": "ch5_dubai_home",
+     "click": 5.2,
+     "ms": 26.5,
+     "ok": true,
+     "next": 36.1
+    },
+    {
+     "id": "ch4_dubai_camel",
+     "target": "ch4_dubai_camel",
+     "selected": "ch4_dubai_camel",
+     "click": 3.6,
+     "ms": 24.4,
+     "ok": true,
+     "next": 34.2
+    },
+    {
+     "id": "ch4_dubai_tour_desk",
+     "target": "ch4_dubai_tour_desk",
+     "selected": "ch4_dubai_tour_desk",
+     "click": 8.4,
+     "ms": 34.4,
+     "ok": true,
+     "next": 38.4
+    },
+    {
+     "id": "ch4_dubai_dunes",
+     "target": "ch4_dubai_dunes",
+     "selected": "ch4_dubai_dunes",
+     "click": 2.7,
+     "ms": 22.4,
+     "ok": true,
+     "next": 29.8
+    }
+   ]
+  },
+  "D": {
+   "boxes": [
+    [
+     "ch5_dubai_sheikh",
+     139.1308,
+     113.9472,
+     44.64,
+     39.68,
+     161.4508,
+     148.6672
+    ],
+    [
+     "ch5_dubai_taiyo",
+     108.7162,
+     149.0466,
+     44.64,
+     39.68,
+     131.0362,
+     183.7666
+    ],
+    [
+     "ch5_dubai_souq",
+     74.3935,
+     226.6569,
+     44.64,
+     39.68,
+     96.7135,
+     261.3769
+    ],
+    [
+     "ch5_dubai_cafe",
+     272.1143,
+     230.4118,
+     42.315,
+     27.7159,
+     293.2718,
+     255.9153
+    ],
+    [
+     "ch5_dubai_alley",
+     164.0894,
+     339.61,
+     42.315,
+     27.7159,
+     185.2469,
+     365.1135
+    ],
+    [
+     "ch5_dubai_creek",
+     163.7036,
+     217.2954,
+     44.64,
+     39.68,
+     186.0236,
+     252.0154
+    ],
+    [
+     "ch5_dubai_shop",
+     222.9767,
+     262.7845,
+     42.315,
+     27.7159,
+     244.1342,
+     288.288
+    ],
+    [
+     "ch5_dubai_guest",
+     62.6937,
+     155.2929,
+     44.64,
+     39.68,
+     85.0137,
+     190.0129
+    ],
+    [
+     "ch5_dubai_mosque",
+     127.8274,
+     190.7807,
+     44.64,
+     39.68,
+     150.1474,
+     225.5007
+    ],
+    [
+     "ch5_dubai_home",
+     289.6747,
+     180.6425,
+     44.64,
+     39.68,
+     311.9947,
+     215.3625
+    ],
+    [
+     "ch4_dubai_camel",
+     219.4759,
+     309.7287,
+     44.64,
+     39.68,
+     241.7959,
+     344.4487
+    ],
+    [
+     "ch4_dubai_tour_desk",
+     109.8787,
+     309.5837,
+     42.315,
+     27.7159,
+     131.0362,
+     335.0872
+    ],
+    [
+     "ch4_dubai_dunes",
+     66.5936,
+     329.2284,
+     44.64,
+     39.68,
+     88.9136,
+     363.9484
+    ]
+   ],
+   "edges": [
+    [
+     "ch5_dubai_sheikh",
+     "ch5_dubai_taiyo",
+     14.2254,
+     4.5806,
+     "ch5_dubai_taiyo",
+     "ch5_dubai_taiyo",
+     "ch5_dubai_taiyo"
+    ],
+    [
+     "ch5_dubai_creek",
+     "ch5_dubai_mosque",
+     8.7639,
+     13.1653,
+     "ch5_dubai_mosque",
+     "ch5_dubai_mosque",
+     "ch5_dubai_mosque"
+    ],
+    [
+     "ch4_dubai_tour_desk",
+     "ch4_dubai_dunes",
+     1.355,
+     8.0713,
+     "ch4_dubai_dunes",
+     "ch4_dubai_dunes",
+     "ch4_dubai_dunes"
+    ]
+   ],
+   "selected": "ch4_dubai_dunes",
+   "taps": [
+    {
+     "id": "ch5_dubai_sheikh",
+     "target": "ch5_dubai_sheikh",
+     "selected": "ch5_dubai_sheikh",
+     "click": 4,
+     "ms": 25.9,
+     "ok": true,
+     "next": 33.1
+    },
+    {
+     "id": "ch5_dubai_taiyo",
+     "target": "ch5_dubai_taiyo",
+     "selected": "ch5_dubai_taiyo",
+     "click": 5.8,
+     "ms": 51.7,
+     "ok": true,
+     "next": 56.2
+    },
+    {
+     "id": "ch5_dubai_souq",
+     "target": "ch5_dubai_souq",
+     "selected": "ch5_dubai_souq",
+     "click": 3.1,
+     "ms": 37.3,
+     "ok": true,
+     "next": 46.1
+    },
+    {
+     "id": "ch5_dubai_cafe",
+     "target": "ch5_dubai_cafe",
+     "selected": "ch5_dubai_cafe",
+     "click": 4.3,
+     "ms": 26.5,
+     "ok": true,
+     "next": 34.5
+    },
+    {
+     "id": "ch5_dubai_alley",
+     "target": "ch5_dubai_alley",
+     "selected": "ch5_dubai_alley",
+     "click": 1.9,
+     "ms": 22.3,
+     "ok": true,
+     "next": 34.8
+    },
+    {
+     "id": "ch5_dubai_creek",
+     "target": "ch5_dubai_creek",
+     "selected": "ch5_dubai_creek",
+     "click": 2.3,
+     "ms": 20.6,
+     "ok": true,
+     "next": 33.1
+    },
+    {
+     "id": "ch5_dubai_shop",
+     "target": "ch5_dubai_shop",
+     "selected": "ch5_dubai_shop",
+     "click": 11.8,
+     "ms": 121.5,
+     "ok": true,
+     "next": 126.3
+    },
+    {
+     "id": "ch5_dubai_guest",
+     "target": "ch5_dubai_guest",
+     "selected": "ch5_dubai_guest",
+     "click": 2.8,
+     "ms": 30.8,
+     "ok": true,
+     "next": 34.7
+    },
+    {
+     "id": "ch5_dubai_mosque",
+     "target": "ch5_dubai_mosque",
+     "selected": "ch5_dubai_mosque",
+     "click": 2.6,
+     "ms": 21.5,
+     "ok": true,
+     "next": 31.6
+    },
+    {
+     "id": "ch5_dubai_home",
+     "target": "ch5_dubai_home",
+     "selected": "ch5_dubai_home",
+     "click": 4.3,
+     "ms": 21.5,
+     "ok": true,
+     "next": 30.6
+    },
+    {
+     "id": "ch4_dubai_camel",
+     "target": "ch4_dubai_camel",
+     "selected": "ch4_dubai_camel",
+     "click": 5.1,
+     "ms": 23.5,
+     "ok": true,
+     "next": 31.4
+    },
+    {
+     "id": "ch4_dubai_tour_desk",
+     "target": "ch4_dubai_tour_desk",
+     "selected": "ch4_dubai_tour_desk",
+     "click": 5.1,
+     "ms": 24.7,
+     "ok": true,
+     "next": 48.2
+    },
+    {
+     "id": "ch4_dubai_dunes",
+     "target": "ch4_dubai_dunes",
+     "selected": "ch4_dubai_dunes",
+     "click": 7.3,
+     "ms": 92.3,
+     "ok": true,
+     "next": 97
+    }
+   ]
+  },
+  "match": true,
+  "overview": {
+   "A": [
+    {
+     "fps": 58.3458,
+     "n": 176,
+     "elapsed": 3016.5,
+     "p95": 16.7,
+     "max": 66.7,
+     "slow": 1,
+     "lights": [
+      null,
+      null
+     ]
+    },
+    {
+     "fps": 56.6882,
+     "n": 171,
+     "elapsed": 3016.5,
+     "p95": 16.8,
+     "max": 99.9,
+     "slow": 1,
+     "lights": [
+      null,
+      null
+     ]
+    },
+    {
+     "fps": 55.0307,
+     "n": 166,
+     "elapsed": 3016.5,
+     "p95": 16.8,
+     "max": 83.3,
+     "slow": 3,
+     "lights": [
+      null,
+      null
+     ]
+    }
+   ],
+   "D": [
+    {
+     "fps": 57.0197,
+     "n": 172,
+     "elapsed": 3016.5,
+     "p95": 16.8,
+     "max": 83.4,
+     "slow": 1,
+     "lights": [
+      [
+       "none",
+       "0s",
+       "0s"
+      ],
+      [
+       "none",
+       "0s",
+       "0s"
+      ]
+     ]
+    },
+    {
+     "fps": 60.0033,
+     "n": 181,
+     "elapsed": 3016.5,
+     "p95": 16.8,
+     "max": 16.8,
+     "slow": 0,
+     "lights": [
+      [
+       "none",
+       "0s",
+       "0s"
+      ],
+      [
+       "none",
+       "0s",
+       "0s"
+      ]
+     ]
+    },
+    {
+     "fps": 58.6753,
+     "n": 177,
+     "elapsed": 3016.6,
+     "p95": 16.8,
+     "max": 66.7,
+     "slow": 1,
+     "lights": [
+      [
+       "none",
+       "0s",
+       "0s"
+      ],
+      [
+       "none",
+       "0s",
+       "0s"
+      ]
+     ]
+    }
+   ]
+  },
+  "focusTap": {
+   "id": "ch5_dubai_creek",
+   "target": "ch5_dubai_creek",
+   "selected": "ch5_dubai_creek",
+   "click": 4.2,
+   "ms": 32.4,
+   "ok": true,
+   "next": 36.2
+  },
+  "focus": {
+   "A": [
+    {
+     "fps": 55.6461,
+     "n": 396,
+     "elapsed": 7116.4,
+     "p95": 16.8,
+     "max": 100,
+     "slow": 4,
+     "lights": [
+      null,
+      null
+     ]
+    }
+   ],
+   "S": [
+    {
+     "fps": 56.209,
+     "n": 400,
+     "elapsed": 7116.3,
+     "p95": 16.8,
+     "max": 150,
+     "slow": 5,
+     "lights": [
+      [
+       "none",
+       "0s",
+       "0s"
+      ],
+      [
+       "none",
+       "0s",
+       "0s"
+      ]
+     ]
+    }
+   ],
+   "D": [
+    {
+     "fps": 56.6298,
+     "n": 403,
+     "elapsed": 7116.4,
+     "p95": 16.8,
+     "max": 133.3,
+     "slow": 4,
+     "lights": [
+      [
+       "shoreLight",
+       "6.4s",
+       "0.32s"
+      ],
+      [
+       "shoreLight",
+       "6.4s",
+       "3.32s"
+      ]
+     ]
+    }
+   ]
+  }
+ }
+}
