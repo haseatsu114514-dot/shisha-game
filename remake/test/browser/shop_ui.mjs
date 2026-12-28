@@ -251,7 +251,20 @@ await suite("shop-ui", async check => {
         }
         return rows;
       };
-      const flavors = await decodeRows(29); // 25種＋第1章の新入荷（グレープフルーツ・ハニー、NF02）＋レモングラス（AIU34）＋カモミール（AIU38）。ホワイトムスクは第4章の現地品にし、コットンキャンディを柚ヶ谷から移した（AIU35・AIU38）
+      const firstDay = await decodeRows(25);
+      // 初売りを移した4品も第5章の地元店で同じ箱絵を使う。
+      const later = await page.evaluate(async () => {
+        const shelf = S.shop.homeShopFlavors({ chapter: 5, day: 1 });
+        return Promise.all(["pineapple", "raspberry", "melon", "watermelon"].map(async id => {
+          if (!shelf.includes(id)) throw new Error(id);
+          const art = S.shop.flavorPackageArt(id);
+          const image = art.querySelector("img");
+          await image.decode();
+          return { id, url: image.src, width: image.naturalWidth, height: image.naturalHeight,
+            kind: art.classList.contains("generated") ? "generated" : "existing" };
+        }));
+      });
+      const flavors = [...firstDay, ...later];
       const generatedIds = new Set(flavors.filter(row => row.kind === 'generated').map(row => row.id));
       for (const id of [...ADOPTED, ...CHARACTER_CARTONS]) assert(generatedIds.has(id), `${id} has generated carton art`);
       assert.deepEqual(flavors.filter(row => row.kind === 'botanical').map(row => row.id), []);
@@ -455,14 +468,14 @@ await suite("shop-ui", async check => {
     }, options);
     await run(`${platform}-batch`, async page => {
       await setup(page); await open(page);
-      assert.equal(await page.locator('.shop-row.product').count(), 41); // DAY5 は2回目の入荷まで
+      assert.equal(await page.locator('.shop-row.product').count(), 29); // DAY5 は2回目の入荷まで
       assert.equal(await page.locator('[data-test="shop-upstairs"]').count(), 0);
       await tap(page, 'buy-mint'); await tap(page, 'buy-mint'); await tap(page, 'buy-blueberry');
       assert.deepEqual(await page.locator('.shop-summary > *').allTextContents(), ['合計', '¥5,100']);
       assert.equal((await snapshot(page)).money, 12800, 'Quantity selection spent money');
       await assertFits(page, '.shop-back, .shop-checkout, .shop-summary, .shop-tabs');
       await page.locator('[data-category="deep"]').click();
-      assert.equal(await page.locator('.shop-row.product').count(), 9);
+      assert.equal(await page.locator('.shop-row.product').count(), 6);
       await tap(page, 'shop-summary'); assert.match(await page.locator('.shop-order').innerText(), /AH ミント × 2/);
       await page.getByRole('button', { name: '一覧に戻る', exact: true }).click();
       await tap(page, 'shop-checkout');
@@ -501,7 +514,7 @@ await suite("shop-ui", async check => {
     const allState = () => page.evaluate(() => JSON.stringify(S.core.state));
     await open(page, { errand: 'mint', expense: true });
     await page.evaluate(() => S.ui.setBg(S.data.bgUrl('bg_shop'), { fast: true }));
-    assert.equal(await page.locator('.shop-row.product').count(), 29, '他の商品を一覧から消さない');
+    assert.equal(await page.locator('.shop-row.product').count(), 25, '他の商品を一覧から消さない');
     assert.equal(await page.locator('.shop-errand').getAttribute('data-guide-step'), 'select');
     assert.equal(await page.locator('[data-test="buy-mint"]').getAttribute('data-errand-target'), 'true');
     await assertFits(page, '.shop-errand, [data-test="buy-mint"], .shop-foot');

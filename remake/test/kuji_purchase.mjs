@@ -49,10 +49,10 @@ const growthFn = name => {
   assert(fn, name);
   return fn;
 };
-assert.equal(meta.version, 16);
+assert.equal(meta.version, 17);
 // v13〜15ではこのC賞の葉が各1玉多かった。初回と補充済みの両方で移行を試す。
 const oldExtraLeaves = {
-  g1000: ["blueberry", "grapefruit", "cinnamon"], g3000: ["caramel", "cappuccino"],
+  g1000: ["blueberry", "cardamom", "cinnamon"], g3000: ["caramel", "cappuccino"],
   g5000: ["chocolate", "grape", "black_tea"], g10000: ["cappuccino"], g20000: [],
 };
 function checkMigration(id, old, current) {
@@ -284,7 +284,7 @@ window.K = {prepare, snapshot, finish, forceOld:()=>force(old),
   previousLimitedBox:(drawn,version=8)=>{
     const g=DB.kuji.grades.g20000, prizes=structuredClone(g.prizes.filter(p=>p.rank!=='B' && p.type!=='skin'));
     for(const p of prizes){
-      if(['vanilla','melon','rose','banana'].includes(p.flavorId)) p.count=2;
+      if(['vanilla','melon','matcha','blue_haven'].includes(p.flavorId)) p.count=2;
       if(!p.boxes) continue;
       p.boxes=6; p.count=2; p.bonusTickets=20;
       p.name=p.name.replace('3箱','6箱');
@@ -312,7 +312,7 @@ window.K = {prepare, snapshot, finish, forceOld:()=>force(old),
     if(version<=10) prizes.find(p=>p.equipId==='flat_charcoal').count=2;
     if(version>=10) {
       for(const p of g.prizes.filter(p=>p.flavorId)) {
-        const count=p.rank==='B' ? 1 : ['strawberry','lemon','watermelon','orange','grapefruit'].includes(p.flavorId) ? 3 : 2;
+        const count=p.rank==='B' ? 1 : ['strawberry','lemon','vanilla','honey','cardamom'].includes(p.flavorId) ? 3 : 2;
         prizes.push({...p,count});
       }
     }
@@ -599,7 +599,7 @@ try {
     assert.deepEqual([fresh.version, fresh.price, fresh.drawn, fresh.order.length], [meta.version, 500, 0, 40]);
     assert.deepEqual(fresh.prizes, grades.g1000.prizes);
     assert.deepEqual(fresh.prizes.filter(p => p.rank === "B").map(p => p.flavorId),
-      ["mint", "double_apple", "blueberry", "pineapple", "grape"]);
+      ["mint", "vanilla", "blueberry", "rose", "double_apple"]);
     assert.equal(new Set(fresh.prizes.filter(p => p.rank === "C" && p.type === "flavor").map(p => p.flavorId)).size, 12);
     assert.deepEqual((await run("K.load()")).state.kuji.g1000, fresh, "入れ替え後の順番も保存する");
 
@@ -685,7 +685,7 @@ try {
       assert(bought.state.owned.includes("suyaki_hagal"));
       assert.equal(bought.state.coalStock.flat_charcoal, before.state.coalStock.flat_charcoal + 54);
       const stock = { ...before.state.flavorStock };
-      for (const id of ["mint", "double_apple", "blueberry"]) stock[id] = (stock[id] || 0) + 20;
+      for (const id of ["mint", "vanilla", "blueberry"]) stock[id] = (stock[id] || 0) + 20;
       assert.deepEqual(bought.state.flavorStock, stock, "10連でB賞の先頭3種を各20gずつ獲得");
     }
     assert.equal(bought.saves, 1, "the purchase is saved before the reveal");
@@ -944,6 +944,28 @@ try {
     assert.equal(after.coalStock.flat_charcoal, old.state.coalStock.flat_charcoal + 3);
     assert.equal(after.coalStock.cube_charcoal, (old.state.coalStock.cube_charcoal || 0) + 2);
     console.log("PASS v14 home box: shared C slots split once, B rotation and equipped tip survive save/load");
+  }
+  // v17で本店のB賞パインをローズに変更。旧箱の抽選順と、引き途中の景品を維持する。
+  for (const [version, drawn] of [[16, 0], [16, 1], [15, 0], [15, 1]]) {
+    const old = (await run(`(()=>{
+      K.prepare();
+      const box = ${version} === 15 ? K.previousSkinBox("g1000", 15) : state.kuji.g1000;
+      Object.assign(box, {version:${version}, drawn:${drawn}});
+      for (const p of box.prizes.filter(p => p.rank === "B" && p.flavorId === "rose"))
+        Object.assign(p, {flavorId:"pineapple", name:p.name.replace("ローズ","パイナップル"), desc:p.desc.replace("ローズ","パイナップル")});
+      return K.saveLoad();
+    })()`)).state.kuji.g1000;
+    const box = (await run("K.repaint(); K.saveLoad()")).state.kuji.g1000;
+    if (version === 16) assert.deepEqual(box, drawn ? old : { ...old, version: meta.version, prizes: grades.g1000.prizes });
+    else {
+      assert.equal(box.version, meta.version);
+      for (const [pos, i] of old.order.entries()) {
+        if (old.prizes[i].flavorId !== "pineapple") continue;
+        const prize = box.prizes[box.order[pos]];
+        if (drawn) assert.deepEqual(prize, old.prizes[i]);
+        else assert.equal(prize.flavorId, "rose");
+      }
+    }
   }
   // 旧配色を装備したまま移行。A賞のセットはマウスピースと抽選順を保ち、別店と重なっていた3色だけ変更。
   for (const [grade, colors] of [

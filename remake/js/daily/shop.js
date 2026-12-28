@@ -45,20 +45,24 @@ export { flavorPackageArt } from "./shop-product-art.js";
 
 // 店頭に並ぶフレーバー（ch1）。定番＋レシピ帳のヒントで出てくる組み合わせの材料
 export const SHOP_FLAVORS = [
-  "mint", "double_apple", "blueberry", "strawberry", "vanilla", "pineapple", "coconut", "mango",
-  "lemon", "peach", "orange", "grape", "melon", "watermelon", "banana", "cinnamon", "rose", "lychee",
-  "cardamom", "lavender", "cola", "raspberry", "gum_cinnamon", "bombshell", "cotton_candy",
+  "mint", "double_apple", "blueberry", "strawberry", "vanilla", "coconut", "mango",
+  "lemon", "peach", "orange", "grape", "banana", "cinnamon", "rose", "lychee",
+  "cardamom", "lavender", "cola", "gum_cinnamon", "bombshell", "cotton_candy",
   // みんとの新作「ミント×グレープフルーツ、仕上げに蜂蜜」を自分でも組める
   "grapefruit", "honey",
   // エキストラ募集の推しフレーバー（AIU34）。店ごとの内訳は shop-catalogs.js も
   "lemongrass",
   // リラックスの葉を各章に置く（AIU38）
   "chamomile",
-  "oolong", "green_tea", "yuzu", "yogurt", "butter", "cucumber",
-  "linden_tea", "almond_tofu", "maple_syrup", "brown_sugar", "pancake", "popcorn",
-  "kashmir", "cactus", "peanut_butter", "basil", "sansho",
+  // 初回の買い出し後、day_min に従って2・4・7日目に入荷。
+  "oolong", "yogurt", "yuzu", "butter", "midsummer",
 ];
-const HOME_FINAL = ["tiramisu", "matcha"];
+// 最終章の地元店。遠征先の果物も地元で買い直せる。新作12種はドバイ店の併売に含めない。
+const HOME_FINAL = [
+  "pineapple", "raspberry", "melon", "watermelon",
+  "kiwi", "blue_haven", "dulce", "pancake", "lemon_cake", "tiramisu",
+  "popcorn", "basil", "chili_sauce", "matcha", "cucumber", "cactus",
+];
 /** 第4章ドバイ店: 現地で初めて買える葉と、地元・柚ヶ谷・東京の各店で扱ってきた葉を全部（発売章の絞り込みは店頭で行う） */
 export const DUBAI_FLAVORS = [...new Set([...DUBAI_LOCAL_FLAVORS, ...SHOP_FLAVORS, ...WIDEHANGA_FLAVORS, ...TOKYO_FLAVORS])];
 /** 店頭には発売済みの販売品だけを並べる。持ち越しの在庫や支給品はそのまま使える。 */
@@ -66,14 +70,15 @@ export function releasedFlavor(id, chapter = state?.chapter) {
   const flavor = DB.flavorById[id];
   return !!flavor && !flavor.not_for_sale && (flavor.chapter_min || 1) <= (chapter || 1);
 }
-// 最初の買い出しは元の棚。章を進めた旧保存には初日の制限を掛けない。
+// 最初の買い出しは初日の棚。章を進めた旧保存には初日の制限を掛けない。
 function inStockToday(id, s) {
   return releasedFlavor(id, s.chapter)
     && (s.chapter !== 1 || (DB.flavorById[id].day_min || 1) <= (s.day || 1));
 }
 export function homeShopFlavors(s, firstErrand = false) {
   const date = firstErrand ? { chapter: 1, day: 1 } : s;
-  return [...SHOP_FLAVORS, ...HOME_FINAL].filter(id => inStockToday(id, date));
+  const shelf = date.chapter >= 5 ? [...SHOP_FLAVORS, ...HOME_FINAL] : SHOP_FLAVORS;
+  return shelf.filter(id => inStockToday(id, date));
 }
 const CAT_LABEL = { fruit: "フルーティ", sweet: "スイート", fresh: "刺激", deep: "リラックス" };
 const flavorFamily = flavorAttribute;

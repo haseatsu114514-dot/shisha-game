@@ -15,19 +15,33 @@ const { SHOP_FLAVORS, DUBAI_FLAVORS, releasedFlavor, homeShopFlavors } = await i
 const { WIDEHANGA_FLAVORS, TOKYO_FLAVORS, DUBAI_LOCAL_FLAVORS, DUBAI_SHOP_NAME } = await import('../js/daily/shop-catalogs.js');
 const { isTournamentFlavorLegal } = await import('../js/craft/steps.js');
 
-// 旧保存・再訪でも章の最初から解禁済みの葉を買える。初回の買い出しが遅れた場合も元の棚を維持。
+// 初回の買い出しが遅れても初日の棚。通常の棚には7日目からONE PANが1種だけ並ぶ。
 const local = day => homeShopFlavors({ chapter: 1, day });
 assert.deepEqual(homeShopFlavors({ chapter: 1, day: 7 }, true), local(1));
-assert.deepEqual([1, 2, 3, 4, 6, 7].map(day => local(day).length), [29, 35, 35, 41, 41, 46]);
-assert(local(2).includes('yuzu') && local(4).includes('popcorn') && local(7).includes('basil'));
+assert.equal(local(1).length, 25);
+assert.deepEqual(local(2), [...local(1), 'oolong', 'yogurt']);
+assert.deepEqual(local(3), local(2));
+assert.deepEqual(local(4), [...local(3), 'yuzu', 'butter']);
+assert.deepEqual(local(6), local(4));
+assert.deepEqual(local(7), [...local(6), 'midsummer']);
+assert.deepEqual(local(7).filter(id => DB.flavorById[id].maker === 'onepan'), ['midsummer']);
 assert.deepEqual(homeShopFlavors({ chapter: 2, day: 1 }), local(7));
-assert.deepEqual(homeShopFlavors({ chapter: 5, day: 1 }), [...local(7), 'tiramisu', 'matcha']);
-assert(!DUBAI_FLAVORS.includes('tiramisu') && !DUBAI_FLAVORS.includes('matcha'));
+const finalHome = homeShopFlavors({ chapter: 5, day: 1 });
+assert.deepEqual(finalHome, [...local(7), 'pineapple', 'raspberry', 'melon', 'watermelon',
+  'kiwi', 'blue_haven', 'dulce', 'pancake', 'lemon_cake', 'tiramisu',
+  'popcorn', 'basil', 'chili_sauce', 'matcha', 'cucumber', 'cactus']);
+assert.deepEqual(homeShopFlavors({ chapter: 4, day: 1 }), local(7));
+for (const id of finalHome.filter(id => DB.flavorById[id].chapter_min === 5)) {
+  assert(!DUBAI_FLAVORS.includes(id) && !isTournamentFlavorLegal(id, 4), id);
+}
 const { flavorAttribute } = await import('../js/daily/shop-display.js');
 const bought = new Set();
-const totals = [[15, 11, 10, 10], [21, 19, 16, 16], [25, 23, 20, 20], [26, 24, 22, 22], [26, 25, 22, 23]];
-for (const [i, shelf] of [local(7), WIDEHANGA_FLAVORS, TOKYO_FLAVORS, DUBAI_FLAVORS, homeShopFlavors({ chapter: 5 })].entries()) {
-  for (const id of shelf) if (releasedFlavor(id, i + 1)) bought.add(id);
+const totals = [[11, 6, 7, 6], [17, 12, 12, 12], [21, 16, 16, 17], [24, 21, 19, 20], [26, 25, 22, 23]];
+for (const [i, shelf] of [local(7), WIDEHANGA_FLAVORS, TOKYO_FLAVORS, DUBAI_FLAVORS, finalHome].entries()) {
+  const fresh = shelf.filter(id => !bought.has(id) && releasedFlavor(id, i + 1));
+  assert.equal(fresh.length, [30, 23, 17, 14, 12][i]);
+  assert.equal(new Set(fresh.map(id => flavorAttribute(DB.flavorById[id]))).size, 4);
+  for (const id of fresh) bought.add(id);
   const attributes = [...bought].map(id => flavorAttribute(DB.flavorById[id]));
   assert.deepEqual(['fruit', 'sweet', 'fresh', 'deep'].map(key => attributes.filter(a => a === key).length), totals[i]);
 }
@@ -58,7 +72,7 @@ for (const [list, chapter] of [[SHOP_FLAVORS.filter(id => !(id in RELEASE)), 1],
 assert.equal(DUBAI_SHOP_NAME, 'Dr.fookah ドバイ店');
 const japanShops = new Set([...SHOP_FLAVORS, ...WIDEHANGA_FLAVORS, ...TOKYO_FLAVORS]);
 for (const id of DUBAI_LOCAL_FLAVORS) {
-  assert(!japanShops.has(id), `${id} は日本の店に並ばない`);
+  assert(!japanShops.has(id), `${id} はドバイ到着前の国内店に並ばない`);
   assert.equal(releasedFlavor(id, 3), false, `${id} は第3章まで買えない`);
 }
 const everyShop = new Set([...DUBAI_LOCAL_FLAVORS, ...japanShops]);
