@@ -358,7 +358,7 @@ export function buildCraftRank(initial = null) {
       const value = Math.round((fraction - next.debt) * 100);
       meter.setAttribute("aria-valuenow", String(value));
       const nextGrade = CRAFT_GRADES[index + 1];
-      const position = stepped ? `この工程 ${value < 0 ? `マイナス${-value}` : value}%、ランク ${next.grade}` : next.trackAcrossGrades ? `ランク ${next.grade}` : `ランク内 ${value}%`;
+      const position = stepped ? `この工程 ${value < 0 ? `マイナス${-value}` : value}% ランク ${next.grade}` : next.trackAcrossGrades ? `ランク ${next.grade}` : `ランク内 ${value}%`;
       meter.setAttribute("aria-valuetext", nextGrade ? `${position}、次は${nextGrade}` : stepped ? `${position}、最高ランク` : "最高ランク");
       drawRankMarks(meter, next.marks, next.debt);
       const fill = meter.firstElementChild;

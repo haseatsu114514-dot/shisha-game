@@ -105,7 +105,7 @@ export async function runVenueFloorShift({
       view = await loadView();
     } catch {
       if (!current()) return null;
-      toast("店番の画面を読み込めなかった。今日は歩合なしで勤務を終える", { kind: "warn" });
+      toast("店番の画面を読み込めなかった 今日は歩合なしで勤務を終える", { kind: "warn" });
       view = null;
     }
     if (!current()) return null;
@@ -156,11 +156,11 @@ export async function runVenueFloorShift({
     if (detail.callingBonus) toast(`呼び込みの手当 +${detail.callingBonus.toLocaleString("ja-JP")}円`, { kind: "good" });
     if (detail.bonus) toast(`指名ボーナス（魅力）+${detail.bonus.toLocaleString("ja-JP")}円`, { kind: config.statEffectColors !== false ? "charm-bonus" : "good" });
     if (detail.extra) toast(`急なシフトの上乗せ +${detail.extra.toLocaleString("ja-JP")}円`, { kind: "good" });
-    if (detail.shiftBonus) toast(`仕上げは好調。手当 +${detail.shiftBonus.toLocaleString("ja-JP")}円`, { kind: "good" });
+    if (detail.shiftBonus) toast(`仕上げは好調 手当 +${detail.shiftBonus.toLocaleString("ja-JP")}円`, { kind: "good" });
     const commissionExtra = pay.commission - floorVenueShiftPay(v, owner.chapter, result.sales || 0, 0).commission;
     if (commissionExtra > 0) toast(`売り上手で歩合${floorVenueCommissionPercent(v, commissionBonus)}%（うち${commissionExtra.toLocaleString("ja-JP")}円がスキル分）`, { kind: "good" });
     if (condition.health === "red" && (detail.bonus > 0 || detail.callingBonus > 0)) {
-      toast("疲れで仕上げが不安定。指名・呼び込みのボーナスは半額", { kind: "warn" });
+      toast("疲れで仕上げが不安定 指名・呼び込みのボーナスは半額", { kind: "warn" });
     }
     const aedNote = v.currency === "aed" ? `（${dirhamText(pay.total)}）` : "";
     toast(`${v.name}の日当合計 +${pay.total.toLocaleString("ja-JP")}円${aedNote}`, { kind: "good", detail: shiftPayBreakdown(pay) });

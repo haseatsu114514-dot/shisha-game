@@ -34,12 +34,12 @@ function commentFor(judge, round, craft) {
   }
   // 古い記録と最終審査にも、次の工程や勝敗を先取りしない一言を使う。
   return {
-    samechan: "もう一口欲しくなるかのう。",
+    samechan: "もう一口欲しくなるかのう",
     uezono: "もう一口吸いたくなるかを見たよ",
-    dr_charcoal: "炭の熱の伝わり方を見ました。",
+    dr_charcoal: "炭の熱の伝わり方を見ました",
     sensu: "……吸う人にどう届く煙かを見た",
-    emil: "一口目のあとに、どんな味が残るかを見た",
-    da_silva: "吸った人の顔が浮かんだぞ。",
+    emil: "一口目のあとに どんな味が残るかを見た",
+    da_silva: "吸った人の顔が浮かんだぞ",
   }[judge] || "この一台に投票します";
 }
 
@@ -341,7 +341,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
       const temperature = index === processSeat ? ballotTemperatureComment(judge, round, craft) : null;
       const rank = index === rankSeat ? ballotRankComment(judge, grade) : null;
       const talksAboutLeaves = gifts.length === 1 || index !== processSeat || round === finalRound;
-      if (!to.length && judge === "sensu" && round === 1) line.textContent = "……準備だけでは、票は入れん。";
+      if (!to.length && judge === "sensu" && round === 1) line.textContent = "……準備だけでは 票は入れん";
       else {
         const phrase = liking || tasting || impression || temperature || rank || (talksAboutLeaves && ballotFlavorComment(judge, craft?.mix, requiredFlavor)) || commentFor(judge, round, craft);
         line.textContent = phrase;

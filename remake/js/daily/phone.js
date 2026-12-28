@@ -106,8 +106,8 @@ export function scheduledInvitation(m, opts = {}) {
     : dateSchedule(m.sender, { ...opts, allowTemporaryClosure: importantInvite(m) });
   if (!schedule) return null;
   const daytime = schedule.time_slot === "noon";
-  const context = schedule.temporary_closed ? "今日は臨時のお休みだから、午後"
-    : daytime ? "今日はお店がお休みだから、午後" : "今日、仕事を終えたあと";
+  const context = schedule.temporary_closed ? "今日は臨時のお休みだから 午後"
+    : daytime ? "今日はお店がお休みだから 午後" : "今日 仕事を終えたあと";
   const when = daytime ? "午後" : "仕事のあと"; // 返事のボタン「{privateWhen}、会おう（行動を1回使う）」が1行に収まる長さ
   const render = (value) => String(value).replaceAll("{privateContext}", context).replaceAll("{privateWhen}", when);
   // DBの雛形を変更せず、その日の受信トークへ解決済みの時刻を保存する。
@@ -141,8 +141,8 @@ const bookedInvitation = (invite) => [...(state.inbox || [])].reverse().find((it
 // 受けた直後の操作案内は、約束が済んだ後のトークでは履歴として読める形にする。
 const INVITE_NOTE = {
   TONARI_SHIFT: "このあと tonari のシフトに入る",
-  AFTER_CLOSE: "夜の行動を予約。仕事を選ばなくても、閉店後に自動で向かう",
-  DEPART_ON_CLOSE: "トーク一覧に戻ってスマホを閉じると、自動で出発",
+  AFTER_CLOSE: "夜の行動を予約 仕事を選ばなくても 閉店後に自動で向かう",
+  DEPART_ON_CLOSE: "トーク一覧に戻ってスマホを閉じると 自動で出発",
 };
 const pastInviteNote = new Map([
   [INVITE_NOTE.TONARI_SHIFT, "tonari のシフトを引き受けた"],
@@ -211,7 +211,7 @@ function repairLostStoryInvitations() {
     const pending = state.pendingInvite;
     if (pending && (pending.originId ? pending.originId === id
       : pending.event === invite.event && pending.sender === invite.sender)) continue;
-    rescheduleInvitation(invite, "約束を果たせなかったため、また都合の合う日に会うことにした");
+    rescheduleInvitation(invite, "約束を果たせなかったため また都合の合う日に会うことにした");
   }
 }
 
@@ -245,8 +245,8 @@ export function expireInvitations(opts = {}) {
       || /^date_/.test(pending.event) && awayFromHome(state));
     if (past || conflict) {
       rescheduleInvitation(pending, conflict
-        ? "仕事や別の予定と重なったため、約束を別の日に改めることにした"
-        : "約束の時間を過ぎてしまった。また都合の合う日に会うことにした");
+        ? "仕事や別の予定と重なったため 約束を別の日に改めることにした"
+        : "約束の時間を過ぎてしまった また都合の合う日に会うことにした");
     } else if (schedule?.after_close) pending.afterClose = true;
   }
   repairLostStoryInvitations();
@@ -265,7 +265,7 @@ export function expireInvitations(opts = {}) {
     item.replyState = "expired";
     const source = DB.lime.find((m) => m.id === originId(item)) || item.msg;
     (item.log ||= []).push({ note: importantInvite(source)
-      ? "返事をしそびれた……。また都合の合う日に誘ってくれるそうだ"
+      ? "返事をしそびれた…… また都合の合う日に誘ってくれるそうだ"
       : "返事をしそびれた……" });
   }
 }
@@ -390,7 +390,7 @@ export function morningMessages(opts = {}) {
     if (delivered.has(id)) continue;
     // 大会の朝の応援と、日を改めて届く大事な誘いは必ず届く
     add(again ? { ...m, id, origin_id: m.id, important: importantInvite(m) || needsResend(m.id),
-      messages: invitationReminderMessages(m, "この前のお誘い、また都合が合えば。") } : m,
+      messages: invitationReminderMessages(m, "この前のお誘い また都合が合えば") } : m,
     opts.tournamentDay || again ? "must" : storyPaceClass(m), { expiring: m.trigger_condition === "lime_exchanged" });
   }
   // 物語の約束がある朝はデートを出さず、記念日も約束を伴わない文面にする。
@@ -740,7 +740,7 @@ function nudgeWaitingContacts(opts) {
   if (!due.length) return;
   for (const id of due) state.flags[`_lime_reply_nudged_${id}`] = true;
   // 複数の誘いも一つの通知にまとめる。返信・承諾・移動はプレイヤーに任せる。
-  toast("大事なLIMEが届いている。そろそろ確認して返事しよう。", { ms: 5000 });
+  toast("大事なLIMEが届いている そろそろ確認して返事しよう", { ms: 5000 });
 }
 
 /** 今朝のメッセージを受信箱に積む。戻り値=届いた件数 */
@@ -991,8 +991,8 @@ function invitationExpiryText(item) {
   const note = missedInvitationNote(item);
   if (!note || item.chapter !== 2 || item.msg.time_slot !== "noon") return note;
   const day = item.day - state.flags?._ch2_day1?.startDay + 1;
-  if (day === 8 && state.flags._ch2_read_ch2_naru_lunch) return "この昼はKEMURIYAでの食事と重なり、返信できなかった";
-  if (day === 6 && state.flags._ch2_read_ch2_ent_clinic) return "この昼は耳鼻科と重なり、返信できなかった";
+  if (day === 8 && state.flags._ch2_read_ch2_naru_lunch) return "この昼はKEMURIYAでの食事と重なり 返信できなかった";
+  if (day === 6 && state.flags._ch2_read_ch2_ent_clinic) return "この昼は耳鼻科と重なり 返信できなかった";
   return note;
 }
 const isPastDay = (item) => {
@@ -1095,7 +1095,7 @@ function phoneShell({ time, title, signal }) {
       day || shortcut ? el("div.lcr-side", [
         day ? el("small", { text: day }) : null,
         tag ? el("span.lcr-tag", { text: tag, ...(xp ? {
-          title: "日常の雑談では好感度の代わりに経験値が入る。獲得量には章の倍率が掛かる。", dataset: { test: "lime-chat-exp" },
+          title: "日常の雑談では好感度の代わりに経験値が入る 獲得量には章の倍率が掛かる", dataset: { test: "lime-chat-exp" },
         } : {}) }) : null,
       ]) : null,
     ]));
@@ -1338,7 +1338,7 @@ function declineConflictingInvites(acceptedItem, opts = {}) {
   for (const other of conflictingInvites(acceptedItem, opts)) {
     const m = other.msg;
     const source = DB.lime.find((message) => message.id === originId(other)) || m;
-    const text = POLITE.has(m.sender) ? "すみません、先に別の約束があって……" : "ごめん、先に別の約束をしてしまった";
+    const text = POLITE.has(m.sender) ? "すみません 先に別の約束があって……" : "ごめん 先に別の約束をしてしまった";
     other.done = true;
     other.result = "conflict_declined";
     other.replyState = "replied";
@@ -1348,8 +1348,8 @@ function declineConflictingInvites(acceptedItem, opts = {}) {
     const response = invitationDeclineResponse(other, source);
     if (response?.text) other.log.push({ me: false, text: response.text });
     other.log.push({ note: other.needsResend
-      ? "先にした約束と重なったため、今回は断った。また都合の合う日に誘ってくれるそうだ"
-      : "先にした約束と重なったため、今回は断った" });
+      ? "先にした約束と重なったため 今回は断った また都合の合う日に誘ってくれるそうだ"
+      : "先にした約束と重なったため 今回は断った" });
     if (!other.needsResend) state.flags[`_invited_${originId(other)}`] = true;
   }
 }
@@ -1373,7 +1373,7 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
     }
     if (!alive()) return; // 読み終える前に戻ったら、既読・報酬を付けない
     if (m.id === "lime_naru_day5") ui.note(NARU_PHOTO_NOTE);
-    if (m.id?.startsWith("_lover_morning_") && !m.replies?.length) ui.note("朝のひとことは読むだけ。返信の操作は不要。");
+    if (m.id?.startsWith("_lover_morning_") && !m.replies?.length) ui.note("朝のひとことは読むだけ 返信の操作は不要");
     if (!item.read && !(m.replies?.length) && m.type !== "invitation" && m.type !== "rumor" && isLover(m.sender)) {
       await prepareLoveAffinity([m.sender]);
       if (!alive()) return;
@@ -1416,21 +1416,21 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
     const affordable = spendableMoney(state) >= cost;
     const go = m.accept_text || (polite ? "行きます！" : "行く！");
     const no = st === "busy"
-      ? polite ? "すみません、先に別の約束があって……" : "ごめん、先に別の約束をしてしまった"
-      : polite ? "すみません、今日は難しいです……" : "ごめん、今日は難しい";
+      ? polite ? "すみません 先に別の約束があって……" : "ごめん 先に別の約束をしてしまった"
+      : polite ? "すみません 今日は難しいです……" : "ごめん 今日は難しい";
     const hintKey = m.accept_event === "__mukai_baito__" ? "_hint_mukai_baito" : m.hint ? "_hint_sumi_baito" : "_hint_invite";
     const first = !state.flags[hintKey];
     const night = replySlot(m) === 1;
     const deadline = storeInvitationSpot(m) ? "夜の行動の前まで（店の営業日だけ）" : night ? "夜の行動の前まで" : "昼の行動の前まで";
     const conflicts = !forced && st === "open" ? conflictingInvites(item, ui.inviteOptions).length : 0;
     // 絆の深い相手（恋人・締めくくりを読んだ相手）からの誘いは、乗った時に入る経験が多い（LM11）
-    const bondNote = bondInvitation(m.accept_event, m.sender) ? "絆の深い相手からの誘いは、入る経験が多い。" : "";
+    const bondNote = bondInvitation(m.accept_event, m.sender) ? "絆の深い相手からの誘いは 入る経験が多い" : "";
     const date = m.lover && /^date_/.test(m.accept_event);
     const anniversary = date && originId(item).startsWith("_lover_anniv_");
     const firstHint = m.accept_event === "__sumi_baito__" && !forced && m.hint
-      ? `${m.hint}。返事は今日の${deadline}` : m.hint;
-    const hint = !forced && date ? `返事は今日の${deadline}。${anniversary ? "今日は記念日。都合が悪ければ別の日にしよう" : "断り続けるとすれ違いに。「別の日にしよう」なら安心"}`
-      : st === "busy" ? null : first ? firstHint || `誘いに乗ると行動を${slots}回使う。返事は今日の${deadline}` : `${bondNote}返事は今日の${deadline}`;
+      ? `${m.hint} 返事は今日の${deadline}` : m.hint;
+    const hint = !forced && date ? `返事は今日の${deadline} ${anniversary ? "今日は記念日 都合が悪ければ別の日にしよう" : "断り続けるとすれ違いに 「別の日にしよう」なら安心"}`
+      : st === "busy" ? null : first ? firstHint || `誘いに乗ると行動を${slots}回使う 返事は今日の${deadline}` : `${bondNote}返事は今日の${deadline}`;
     const returnFare = m.accept_event === "__sumi_baito__" && st === "open" ? state.money - spendableMoney(state) : 0;
     const travelNote = returnFare > 0 ? `受けると電車でtonariへ（帰りの切符代${yen(returnFare)}） ` : "";
     const pick = await ui.choose(
@@ -1442,7 +1442,7 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
         ...(!forced ? [{ text: "あとで返事する（トーク一覧へ）", later: true }] : []),
         ...(date && !forced ? [{ text: "別の日にしよう", postpone: true }] : []),
       ],
-      conflicts ? `${travelNote}${hint} 承諾すると、ほかの誘い${conflicts}件は自動で断る` : travelNote ? travelNote + hint : hint,
+      conflicts ? `${travelNote}${hint} 承諾すると ほかの誘い${conflicts}件は自動で断る` : travelNote ? travelNote + hint : hint,
     );
     if (!pick || !alive() || state !== session || item.done) return; // 返事をせずに抜けた（期限内ならまた返事できる）
     if (pick.later) { item.replyState = "waiting"; return "deferred"; }
@@ -1481,8 +1481,8 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
       // 予定は作らず、履歴の日付から再提案する。明示した延期は辞退・期限切れに数えない。
       item.result = "postponed";
       item.strain = true;
-      const response = DB.lover?.postponeLines?.[m.sender] || "うん、また誘うね";
-      const note = "最短で2日後から、予定が合う日にまた誘ってくれる";
+      const response = DB.lover?.postponeLines?.[m.sender] || "うん また誘うね";
+      const note = "最短で2日後から 予定が合う日にまた誘ってくれる";
       item.log.push({ me: false, text: response }, { note });
       await ui.bubble(pick.text, true);
       if (alive() && state === session) await ui.bubble(response, false, from);
@@ -1514,13 +1514,13 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
     }
     // 一覧を閉じたり、先に誘いを読んだりしても、初めて雑談に返せる時まで案内を残す。
     if (tutorial && !forced && !state.flags._lime_opened && m.type === "chat" && hasDailyReply(m)) {
-      ui.tip("雑談の返事は、届いた日のうちに。", "lime-tutorial-thread");
+      ui.tip("雑談の返事は 届いた日のうちに", "lime-tutorial-thread");
       state.flags._lime_opened = true;
     }
     const hint = m.id === "lime_ageha_ch2_badday"
-      ? "雑談なので予約は入りません。会うなら柚ヶ谷のMELTY PUFFへ。"
+      ? "雑談なので予約は入りません 会うなら柚ヶ谷のMELTY PUFFへ"
       : m.id === "lime_samechan_opening"
-      ? "雑談なので予約は入りません。会うなら地元のSHISHARKへ。" : null;
+      ? "雑談なので予約は入りません 会うなら地元のSHISHARKへ" : null;
     const r = await ui.choose(m.replies, hint);
     if (!r || !alive() || state !== session || item.done) return;
     const action = LIME_REPLY_ACTIONS.get(r.action);
@@ -1579,7 +1579,7 @@ async function runItem(item, ui, accepted, { forced = false, onRead = null, inst
   item.replyState = m.replies?.length ? "replied" : "none";
 }
 
-const NARU_PHOTO_NOTE = "このトークに添付写真はありません。確認操作は不要です。";
+const NARU_PHOTO_NOTE = "このトークに添付写真はありません 確認操作は不要です";
 
 /** 既読ぶんを履歴として一気に描く（日付の区切りつき） */
 function drawHistory(items, ui) {
@@ -1654,7 +1654,7 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
     });
     if (state.chapter === 3 && state.day === state.flags?._ch3_intro?.startDay + 1
       && state.flags._lime_contact_mashiro && state.flags._lime_contact_mukai_master) {
-      ui.tip("ましろとムカイさんは友だちに追加済み。トークは連絡が届くと表示されます。", "lime-mukai-friends");
+      ui.tip("ましろとムカイさんは友だちに追加済み トークは連絡が届くと表示されます", "lime-mukai-friends");
     }
     if (!senders.length) {
       // トークが0件でも交換済みの人数は出す（#5878）。数え方は交換演出（motions/lime.js の earlierFriends）と同じ:
@@ -1671,7 +1671,7 @@ export async function openLime({ tutorial = false, sender = null, fixedNight = (
       } else ui.tip("まだトークはない");
     }
     if (senders.some(sender => thread(sender).some(pendingMaxHeartChat))) {
-      ui.tip("♥5・経験値の雑談は、読むか返信すると好感度の代わりに経験値が入ります。返信を選べる時は好感度が上がる返事が対象です。", "lime-exp-guide");
+      ui.tip("♥5・経験値の雑談は 読むか返信すると好感度の代わりに経験値が入ります 返信を選べる時は好感度が上がる返事が対象です", "lime-exp-guide");
     }
     for (const sender of senders) {
       const items = thread(sender);
@@ -1813,7 +1813,7 @@ let coachView = null;
 // core/portrait-mode.js の portraitOnly と同じ判定（このファイルの import を増やすと、読み込みを差し替える node の検査が全部止まるため）
 const portraitOnly = () => typeof document !== "undefined" && document.documentElement?.dataset?.vtOnly === "on";
 const COACH_TITLE = "LIMEにメッセージが届いた！";
-const COACH_LINES = ["この案内かLIMEボタンをタップして、街の人から届いたトークを読もう。"];
+const COACH_LINES = ["この案内かLIMEボタンをタップして 街の人から届いたトークを読もう"];
 
 /** 縦だけの時の初回案内（出ていなければ null）。{ title, lines, open } */
 export const limeCoachView = () => coachView?.owner === state ? coachView : null;

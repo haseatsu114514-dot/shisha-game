@@ -4,7 +4,7 @@ export const SUMI_TRAINING = [
     unlocks: ["_coal_cube_learned"] },
   { oldId: "M-W2", chapter: 2, scene: "lesson_sumi_four", name: "炭の四つ置き", text: "炭の四つ置きと「外周24穴」を選べる",
     requiresCube: true, unlocks: ["_coal_four_unlocked", "_hole_outer24_unlocked"] },
-  { oldId: "M-W6", chapter: 2, scene: "lesson_sumi_cardamom", name: "カルダモンの一つまみ", text: "スパイス風味の葉。全体の2割以内で配合に加点。Dr.fookahで買える",
+  { oldId: "M-W6", chapter: 2, scene: "lesson_sumi_cardamom", name: "カルダモンの一つまみ", text: "スパイス風味の葉 全体の2割以内で配合に加点 Dr.fookahで買える",
     unlocks: ["_sumi_cardamom_learned"] },
 ];
 

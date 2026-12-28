@@ -588,7 +588,7 @@ function showExpGauge(xpBefore, xpAfter) {
   const run = ++expGaugeRun, owner = state, host = widget;
   expGauge?.remove();
   const lv = el("strong.rw-growth-level");
-  const message = el("span.rw-growth-message", { text: "ひとつ、成長！" });
+  const message = el("span.rw-growth-message", { text: "ひとつ 成長！" });
   const ring = el("div.rw-growth-ring", { "aria-hidden": "true" });
   ring.innerHTML = '<svg viewBox="0 0 100 100"><circle class="rw-growth-track" cx="50" cy="50" r="44" pathLength="100"/><circle class="rw-growth-base" cx="50" cy="50" r="44" pathLength="100"/><circle class="rw-growth-gain" cx="50" cy="50" r="44" pathLength="100"/></svg>';
   const face = faceIconUrl("hajime");
@@ -707,13 +707,13 @@ function recordNote(reel, r) {
 // 偶奇の台詞（#634）をまとめた重み22はそのまま、実際の設定に合う側だけに振る（#5379）。
 export const SETTING_HINTS = [
   { id: "neutral", w: () => 40, lines: ["今日もぷかぷかいこう♪", "ほどほどにがんばる〜", "ふつうがいちばん！", "いい煙の予感……？"] },
-  { id: "odd", w: (s) => (s % 2 ? 22 : 0), lines: ["いち、さん、ご！ 今日はこのリズムが好き♪", "今日は奇数が気になるな〜"] },
-  { id: "even", w: (s) => (s % 2 ? 0 : 22), lines: ["に、よん、ろく！ 今日はこのリズムが好き♪", "今日は偶数が気になるな〜"] },
-  { id: "low", w: (s) => (s <= 2 ? 14 : s <= 4 ? 7 : 3), lines: ["今日はのんびりいこ〜", "ふぁ〜、ねむねむ……", "ゆっくりでいいよね〜"] },
-  { id: "high", w: (s) => (s >= 5 ? 14 : s >= 3 ? 7 : 3), lines: ["ぷぷっ、なんだか調子いい！", "体が軽いぞっ", "キミ、ツイてるかもね♪"] },
-  { id: "ge2", w: (s) => (s >= 2 ? 4 : 0), lines: ["ボク、今日はねぼすけじゃないよ！"] },             // 設定2以上確定
-  { id: "ge4", w: (s) => (s >= 4 ? 4 : 0), lines: ["今日のボク、ちょっと本気かも？"] },         // 設定4以上確定
-  { id: "six", w: (s) => (s === 6 ? 5 : 0), lines: ["……今日は、ボクにまかせて。"] },             // 設定6確定
+  { id: "odd", w: (s) => (s % 2 ? 22 : 0), lines: ["いち さん ご！ 今日はこのリズムが好き♪", "今日は奇数が気になるな〜"] },
+  { id: "even", w: (s) => (s % 2 ? 0 : 22), lines: ["に よん ろく！ 今日はこのリズムが好き♪", "今日は偶数が気になるな〜"] },
+  { id: "low", w: (s) => (s <= 2 ? 14 : s <= 4 ? 7 : 3), lines: ["今日はのんびりいこ〜", "ふぁ〜 ねむねむ……", "ゆっくりでいいよね〜"] },
+  { id: "high", w: (s) => (s >= 5 ? 14 : s >= 3 ? 7 : 3), lines: ["ぷぷっ なんだか調子いい！", "体が軽いぞっ", "キミ ツイてるかもね♪"] },
+  { id: "ge2", w: (s) => (s >= 2 ? 4 : 0), lines: ["ボク 今日はねぼすけじゃないよ！"] },             // 設定2以上確定
+  { id: "ge4", w: (s) => (s >= 4 ? 4 : 0), lines: ["今日のボク ちょっと本気かも？"] },         // 設定4以上確定
+  { id: "six", w: (s) => (s === 6 ? 5 : 0), lines: ["……今日は ボクにまかせて"] },             // 設定6確定
 ];
 export function settingHint(setting) {
   if (!Number.isInteger(setting) || !SETTINGS[setting]) return SETTING_HINTS[0].lines[0];
@@ -906,7 +906,7 @@ export function mountReel(host, { delay = 500, pendingOnly = false } = {}) {
   if (state.reel.introDone && !state.reel.settingGuideDone) {
     state.reel.settingGuideDone = true;
     save({ quiet: true });
-    toast("ココタンスロットに『設定』の説明が増えたよ。メニューのスロットノートで読めるよ");
+    toast("ココタンスロットに『設定』の説明が増えたよ メニューのスロットノートで読めるよ");
   }
   const queue = state.reel.pending;
   const notice = !!state.reel.settingNotice;
@@ -1094,12 +1094,12 @@ async function presentSpin(r, fast) {
 // 文字色予告の台詞。色で期待度が分かるよう、色ごとに口調の熱さをそろえる
 const CUE_LINES = {
   blue: ["ん？ 次……？", "おや？", "ぷ？", "なにか来る？"],
-  green: ["次、きてるかも……！", "…この感じ……", "ちょっと期待して！", "ぷぷ……次……？"],
-  red: ["次、アツいかも！", "ドキドキしてきた……！", "チャンスかもっ！", "これは……！"],
+  green: ["次 きてるかも……！", "…この感じ……", "ちょっと期待して！", "ぷぷ……次……？"],
+  red: ["次 アツいかも！", "ドキドキしてきた……！", "チャンスかもっ！", "これは……！"],
 };
 const CUE_SE = { red: () => SE.puka() };
 // 緑以上の予告が外れたとき
-const CUE_MISS = ["…あれ……？", "…ごめん……！", "今のはナシで！", "おかしいな〜", "期待させちゃった？", "ぐぬぬ、次こそ！"];
+const CUE_MISS = ["…あれ……？", "…ごめん……！", "今のはナシで！", "おかしいな〜", "期待させちゃった？", "ぐぬぬ 次こそ！"];
 
 // 役の恩恵をココタン口調で（数値は出さず体感語で）
 function benefitLine(r) {
@@ -1115,24 +1115,24 @@ function benefitLine(r) {
 const CEILING_HINTS = {
   far: ["……近いかも？", "そろそろ？", "…来そう", "気配がする……", "んん？", "ボクの勘が……"],
   near: ["もうすぐ……！？", "近い……！", "ピクッ……！", "あと少し……？", "うずうず……！", "そろそろかなっ？"],
-  soon: ["次っ……！？", "来るかもっ！", "いつ光っても……！", "ビンビンくる……！", "うおっ、もう！", "ためてためて……！"],
+  soon: ["次っ……！？", "来るかもっ！", "いつ光っても……！", "ビンビンくる……！", "うおっ もう！", "ためてためて……！"],
 };
 // ココタンの人格＝かわいい見た目で他人事、たまに毒、基本ごきげん
 const FUN_MISS = [
-  "はずれ〜♪", "ぷぷっ、ノーカン！", "むむ、惜しい", "今、力ためてる！たぶん", "ボクはウソつくよ♪",
+  "はずれ〜♪", "ぷぷっ ノーカン！", "むむ 惜しい", "今 力ためてる！たぶん", "ボクはウソつくよ♪",
   "やる気は満タン！", "次に期待してね♪", "知ってた（嘘）", "ボクのせいじゃないよ？",
-  "煙、いい色〜", "まばたきした？", "今のは練習！", "宇宙を感じる……", "ぷかぷか〜", "ぐぬぬ",
-  "……はっ、寝てた", "ノーコメントで！", "むむむ", "ぼちぼち〜", "外れの音も、わりと好き",
-  "ふー、ねむい", "鼻がムズムズ", "おっと", "んっ、今の見た？", "へいきへいき", "ボクは元気〜",
+  "煙 いい色〜", "まばたきした？", "今のは練習！", "宇宙を感じる……", "ぷかぷか〜", "ぐぬぬ",
+  "……はっ 寝てた", "ノーコメントで！", "むむむ", "ぼちぼち〜", "外れの音も わりと好き",
+  "ふー ねむい", "鼻がムズムズ", "おっと", "んっ 今の見た？", "へいきへいき", "ボクは元気〜",
   "もういっちょ！", "ぷっぷくぷー", "なんでもないよ", "むにゃ……", "しゃきーん",
-  "おなかすいた", "次こそ次こそ", "ボクを信じて？", "うーん、地味", "運も仕込みのうち！",
+  "おなかすいた", "次こそ次こそ", "ボクを信じて？", "うーん 地味", "運も仕込みのうち！",
   "ぼー……", "…来るかと思った", "ふっかーつ！", "そういう日もある", "夢は次回に持ち越し！",
-  "けむに巻かれたね♪", "回すキミの顔、真剣〜", "光る予定は未定！", "ハズレも実力のうち♪",
+  "けむに巻かれたね♪", "回すキミの顔 真剣〜", "光る予定は未定！", "ハズレも実力のうち♪",
 ];
 const RARE_MISS = [
-  "ねえ、たまにはボクの話も♪", "（小声）誰が作ったんだろ、これ", "スミさん、さっき笑ってたよ？",
-  "今、いい匂いした。気のせい？", "案外いいコンビかもね", "キミの煙、ボク好きだよ",
-  "ボク、夜はどこで寝てると思う？", "光る瞬間はね、ボクにも見えないんだ",
+  "ねえ たまにはボクの話も♪", "（小声）誰が作ったんだろ これ", "スミさん さっき笑ってたよ？",
+  "今 いい匂いした 気のせい？", "案外いいコンビかもね", "キミの煙 ボク好きだよ",
+  "ボク 夜はどこで寝てると思う？", "光る瞬間はね ボクにも見えないんだ",
 ];
 const bonusName = (r) => (r.role === "big" || r.overlap === "big" ? "ビッグボーナス" : r.role === "rare" ? "プレミア" : "レギュラーボーナス");
 
@@ -1410,7 +1410,7 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt,
     return el("div.rc-reel", [st]);
   });
   const strips3 = reels.map((r) => r.firstChild);
-  const aim = el("div.rc-aim", { text: mode === "pre" ? "先ポワッ！　このまま赤7を狙え──" : mode === "post" ? "ポワッ！　もう1回転、赤7を狙え──" : "" });
+  const aim = el("div.rc-aim", { text: mode === "pre" ? "先ポワッ！　このまま赤7を狙え──" : mode === "post" ? "ポワッ！　もう1回転 赤7を狙え──" : "" });
   const bonus = result.role === "freeze" ? "freeze" : isBig ? "big" : "reg";
   const labelText = el("span.rc-label-text", { text: "BONUS" });
   const label = el("div.rc-label", [labelText]);
@@ -1699,28 +1699,28 @@ export function noteSummary(reel) {
 // 遊び方カード（#639 オーナー「店にあるスロットのラミネートくらい文字を減らして」）。
 // 短い見出し＋ひとこと＋絵。確率の数字は出さない（#634）。
 // art: "lamp"=光ったココタン／図柄の配列=リールの図柄／"cue"=青緑赤の色見本
-const LEGACY_REWARD_GUIDE = { head: "ハズレでも", body: "能力は少し伸びる。天井で必ず当たる" };
-const EXP_REWARD_GUIDE = { head: "その行動の報酬", body: "チェリー・ベル・ボーナスで経験値アップ。ハズレ・リプレイはなし" };
+const LEGACY_REWARD_GUIDE = { head: "ハズレでも", body: "能力は少し伸びる 天井で必ず当たる" };
+const EXP_REWARD_GUIDE = { head: "その行動の報酬", body: "チェリー・ベル・ボーナスで経験値アップ ハズレ・リプレイはなし" };
 export const GUIDE = [
   { head: "ポワッと光ったら当たり", body: "体がオレンジに光ればボーナス！ 点滅しても当たりだよ", art: "lamp" },
   { head: "BIG", body: "7・7・7", art: ["seven", "seven", "seven"] },
   { head: "REG", body: "7・7・BAR", art: ["seven", "seven", "bar"] },
-  { head: "次ゲーム予告", body: "色文字が出たら、次のゲームの当たりに期待！", art: "cue" },
+  { head: "次ゲーム予告", body: "色文字が出たら 次のゲームの当たりに期待！", art: "cue" },
   LEGACY_REWARD_GUIDE,
   { head: "設定1〜6", body: "大きいほど当たりやすい（必ず当たるわけではない）" },
-  { head: "設定が変わる", body: "前回の抽選から7日／章が変わると選び直し。同じ設定や低い設定もある" },
+  { head: "設定が変わる", body: "前回の抽選から7日／章が変わると選び直し 同じ設定や低い設定もある" },
   { head: "ガックン", body: "リールがガクッ＝章の始まり・設定変更後・ロード後の合図" },
-  { head: "設定のヒント", body: "奇数・偶数のヒントは本当。次の当たりは確定ではない" },
+  { head: "設定のヒント", body: "奇数・偶数のヒントは本当 次の当たりは確定ではない" },
 ];
 /** 現在の成長モードに合わせたノートの遊び方。 */
 export function guideTiles() {
   return growthEnabled() ? GUIDE.map((g) => g === LEGACY_REWARD_GUIDE ? EXP_REWARD_GUIDE : g) : GUIDE;
 }
 const DETAIL_GUIDE = [
-  { head: "先ポワと後ポワ", body: "レバーと同時に光る先ポワ、止まってから光る後ポワがあるよ" },
-  { head: "揃え直し", body: "光ったあとのもうひと回転は精算用。新しい抽選ではないよ" },
-  { head: "天井の気配", body: "長く光らなくても、必ず当たる天井があるよ。近づくとココタンがそわそわ" },
-  { head: "ヒントの読み方", body: "「いち、さん、ご」は奇数、「に、よん、ろく」は偶数。元気なだけでは高設定とは限らないよ" },
+  { head: "先ポワと後ポワ", body: "レバーと同時に光る先ポワ 止まってから光る後ポワがあるよ" },
+  { head: "揃え直し", body: "光ったあとのもうひと回転は精算用 新しい抽選ではないよ" },
+  { head: "天井の気配", body: "長く光らなくても 必ず当たる天井があるよ 近づくとココタンがそわそわ" },
+  { head: "ヒントの読み方", body: "「いち さん ご」は奇数 「に よん ろく」は偶数 元気なだけでは高設定とは限らないよ" },
 ];
 const CUE_JA = { blue: "青", green: "緑", red: "赤" };
 
@@ -1773,7 +1773,7 @@ function noteRecords(summary, zoneLeft) {
     const previous = scope === "past";
     const stats = previous ? past[index] : current;
     if (previous && !stats) {
-      period.textContent = "リセットすると、ここに前の台データが残るよ。";
+      period.textContent = "リセットすると ここに前の台データが残るよ";
       records.replaceChildren();
       return;
     }
@@ -1811,22 +1811,22 @@ function noteCounter(s, previous, zoneLeft) {
       el("b", [h.kind, h.ren ? el("span.rn-ren", { text: `×${renCount(i)}`, title: `${renCount(i)}連` }) : null]),
       el("span", { text: `${h.games}G` }), el("small", { text: `第${h.chapter}章 DAY${displayDay(h)}` }),
     ])))
-    : el("p.rn-empty", { text: s.partial ? "保存された履歴はありません" : previous ? "この期間は当たりなし" : "まだ当たりはないよ。光るのを待とう！" });
+    : el("p.rn-empty", { text: s.partial ? "保存された履歴はありません" : previous ? "この期間は当たりなし" : "まだ当たりはないよ 光るのを待とう！" });
   return el("div.rn-cols", [
     el("section.rn-counter", [
-      zoneLeft > 0 ? el("p.rn-caption", { text: `ココタンタイム中！ あと${zoneLeft}回転は当たりやすいよ。` }) : null,
+      zoneLeft > 0 ? el("p.rn-caption", { text: `ココタンタイム中！ あと${zoneLeft}回転は当たりやすいよ` }) : null,
       el("div.rn-scores", s.rows.slice(0, 3).map(([label, count, rate]) =>
         el("div", [el("b", { text: label }), noteDigits(count), el("span", { text: rate })]))),
       el("div.rn-games", [["総回転", s.spins], [previous ? "最終ハマり" : "現在のハマり", s.current], ["最大ハマり", s.maxGap]].map(([label, count]) =>
         el("span", [label, el("b", { text: count == null ? "—" : `${count}G` })]))),
-      el("p.rn-caption", { text: "1Gは1回転。ハマりは前のボーナスからの回転数だよ。" }),
+      el("p.rn-caption", { text: "1Gは1回転 ハマりは前のボーナスからの回転数だよ" }),
       chart ? el("div.rn-chart-head", ["当たりまでの回転数", el("span", { text: "新 → 旧" })]) : null,
       chart,
-      s.partial ? el("p.rn-caption", { text: "旧版で記録されなかった項目は「—」。履歴は更新後の分のみ。" }) : null,
+      s.partial ? el("p.rn-caption", { text: "旧版で記録されなかった項目は「—」 履歴は更新後の分のみ" }) : null,
       !s.partial && s.freeze ? el("p.rn-caption", { text: `合算にはフリーズ${s.freeze}回を含む` }) : null,
     ]),
     el("section", [el("h3", { text: "小役・リプレイ" }),
-      el("p.rn-setting", { text: `リプレイは体力を使わずもう1回転。1行動で合計${REPLAY_CHAIN_MAX}回転まで。` }),
+      el("p.rn-setting", { text: `リプレイは体力を使わずもう1回転 1行動で合計${REPLAY_CHAIN_MAX}回転まで` }),
       el("table.rn-table", s.rows.slice(3).map(([label, count, rate]) =>
         el("tr", [el("th", { text: label }), el("td", { text: count == null ? "—" : `${count}回` }), el("td", { text: rate })])))]),
     el("section", [el("h3", { text: "当たり履歴（新しい順）" }), history]),
@@ -1851,19 +1851,19 @@ function noteHints(s) {
   return el("section.rn-setting-box", [
     el("h3.rn-hint-head", { text: s.settingSince ? `今の設定のヒント（${periodDate(s.settingSince)}）` : "今の設定のヒント" }),
     s.currentHints.length ? hints(s.currentHints)
-      : el("p.rn-empty", { text: "まだないよ。設定が変わったときや、ボーナスのあとに出ることがあるよ" }),
+      : el("p.rn-empty", { text: "まだないよ 設定が変わったときや ボーナスのあとに出ることがあるよ" }),
     el("h3", { text: "設定別の基本確率" }),
-    el("p.rn-setting", { text: "高設定ほどREG（RB）がBIG（BB）に近づき、設定6で同率。少ない回転では偏るよ。" }),
+    el("p.rn-setting", { text: "高設定ほどREG（RB）がBIG（BB）に近づき 設定6で同率 少ない回転では偏るよ" }),
     settingTable(s.periodStats.current),
-    s.periodStats.current ? el("p.rn-setting", { text: `「今回」は今の設定で回した${s.periodStats.current.spins}Gの実績だよ。` }) : null,
-    el("p.rn-setting", { text: "チェリーと同時に当たったボーナスも含むよ。特別な大当たり（プレミア）はBBに数えるよ。天井やBIG直後などは確率が変わるよ。" }),
+    s.periodStats.current ? el("p.rn-setting", { text: `「今回」は今の設定で回した${s.periodStats.current.spins}Gの実績だよ` }) : null,
+    el("p.rn-setting", { text: "チェリーと同時に当たったボーナスも含むよ 特別な大当たり（プレミア）はBBに数えるよ 天井やBIG直後などは確率が変わるよ" }),
     s.pastHints.length ? el("h3", { text: "過去のヒント" }) : null,
     s.pastHints.length ? hints(s.pastHints) : null,
     el("h3", { text: "演出の見方" }), guideCard(DETAIL_GUIDE),
     el("h3", { text: "設定のしくみ" }),
-    el("p.rn-setting", { text: `設定は秘密。${s.settingChanges ? `これまでに${s.settingChanges}回選び直したよ。` : ""}前回の抽選から${SETTING_DAYS}日たつか、章が変わると選び直すよ。同じ設定でも台データはリセット。「記録」で過去と累計を見られるよ。` }),
-    el("p.rn-setting", { text: `基本の配分　${Object.entries(SETTINGS).map(([id, setting]) => `設定${id} ${setting.weight}%`).join(" ／ ")}。高設定ほどベルとボーナスが出やすい。` }),
-    el("p.rn-setting", { text: `リールが止まる特別演出「フリーズ」は1セーブにつき${FREEZE_CONTROL.maxPerSave}回まで。持ち物を引き継ぐ周回では、回数も引き継ぐ。` }),
+    el("p.rn-setting", { text: `設定は秘密 ${s.settingChanges ? `これまでに${s.settingChanges}回選び直したよ ` : ""}前回の抽選から${SETTING_DAYS}日たつか 章が変わると選び直すよ 同じ設定でも台データはリセット 「記録」で過去と累計を見られるよ` }),
+    el("p.rn-setting", { text: `基本の配分　${Object.entries(SETTINGS).map(([id, setting]) => `設定${id} ${setting.weight}%`).join(" ／ ")} 高設定ほどベルとボーナスが出やすい` }),
+    el("p.rn-setting", { text: `リールが止まる特別演出「フリーズ」は1セーブにつき${FREEZE_CONTROL.maxPerSave}回まで 持ち物を引き継ぐ周回では 回数も引き継ぐ` }),
   ]);
 }
 
@@ -2052,13 +2052,13 @@ function showIntro({ review = false } = {}) {
       steps.textContent = bonus ? "02 / 02" : "01 / 02";
       title.textContent = bonus ? "ポワッと光ったら当たり！" : "体力を使う自由行動のあとに自動で回転！";
       text.textContent = bonus
-        ? "体がポワッとオレンジに光ったらボーナス！ 点滅しても当たりだよ。"
-        : review ? "ボクはココタン！ 体力を使って行動したら、あとはボクにまかせてね！"
-          : "ボクはココタン！ C.STATION公式アプリ『ポワッとココタン』、インストール完了〜！";
+        ? "体がポワッとオレンジに光ったらボーナス！ 点滅しても当たりだよ"
+        : review ? "ボクはココタン！ 体力を使って行動したら あとはボクにまかせてね！"
+          : "ボクはココタン！ C.STATION公式アプリ『ポワッとココタン』 インストール完了〜！";
       diagram.replaceChildren(introIllustration(bonus, expMode));
       tip.replaceChildren(...(bonus
-        ? [expMode ? "ベルが3つ揃うか、左にチェリーで経験値！" : "ハズレでも能力は少し伸びるよ！", "記録はメニューの「スロノート」へ！"]
-        : ["追加の体力は不要。止めるのもボクにおまかせ！"]).map(line => el("div", line)));
+        ? [expMode ? "ベルが3つ揃うか 左にチェリーで経験値！" : "ハズレでも能力は少し伸びるよ！", "記録はメニューの「スロノート」へ！"]
+        : ["追加の体力は不要 止めるのもボクにおまかせ！"]).map(line => el("div", line)));
       const trial = owner.flags._pakki_first_spin_pending && !owner.reel.count && !owner.reel.pending.length;
       next.textContent = !bonus ? "次へ" : review ? "ノートへ戻る" : trial ? "体力を使わずに1回まわす" : "説明を閉じる";
     };

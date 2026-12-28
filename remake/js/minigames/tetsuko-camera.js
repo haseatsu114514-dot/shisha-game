@@ -220,7 +220,7 @@ export function openCatCamera({ host, yard, el, title, guest, group, onShutter, 
     ({ blob, filename } = print);
     url = URL.createObjectURL(blob);
     preview.src = url;
-    review("この構図を残すなら、帰る前に画像を保存しよう");
+    review("この構図を残すなら 帰る前に画像を保存しよう");
     return controller;
   }
   const paint = yardLens(yard);
@@ -239,7 +239,7 @@ export function openCatCamera({ host, yard, el, title, guest, group, onShutter, 
       waitingSince = Date.now();
       message.textContent = "写真を準備しています";
     } else if (shutter.disabled && waitingSince > 0 && Date.now() - waitingSince > 5000) {
-      message.textContent = "絵を読み込めません。×で戻れます";
+      message.textContent = "絵を読み込めません ×で戻れます";
       waitingSince = -1;
     } else if (!shutter.disabled && waitingSince) {
       waitingSince = 0;
@@ -304,7 +304,7 @@ export function openCatCamera({ host, yard, el, title, guest, group, onShutter, 
     } catch {
       if (closed) return;
       start();
-      message.textContent = "うまく撮れませんでした。もう一度どうぞ";
+      message.textContent = "うまく撮れませんでした もう一度どうぞ";
     }
   }
   start();

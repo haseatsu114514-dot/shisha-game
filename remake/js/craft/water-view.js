@@ -27,7 +27,7 @@ function lessonPourTime(quantity, seconds) {
   return seconds - inBand * (1 - bandSpeed);
 }
 
-const FIRST_COACH = "「注ぐ」を長押しだ。好みの吸い感で離してみろ";
+const FIRST_COACH = "「注ぐ」を長押しだ 好みの吸い感で離してみろ";
 
 // 旧経路・横画面の操作盤。
 function waterPanel(coached, lightLesson) {
@@ -58,7 +58,7 @@ function waterPanel(coached, lightLesson) {
   const coach = coached ? el("div.water-coach", { role: "status", dataset: { test: "water-coach" },
     text: FIRST_COACH }) : null;
   const root = el("section.craft-water", { dataset: { test: "water-step", lightLesson: lightLesson ? "true" : null } }, [
-    el("div.craft-water-display", [meter, el("div.craft-water-reading", [status, spill, coach || el("p", { text: "黄色い点線の間で、下から軽い・普通・重い" })])]),
+    el("div.craft-water-display", [meter, el("div.craft-water-reading", [status, spill, coach || el("p", { text: "黄色い点線の間で 下から軽い・普通・重い" })])]),
     el("p.craft-water-help", { text: WATER_HELP }),
     el("div.craft-water-actions", [pour, drain, confirm]),
   ]);
@@ -119,9 +119,9 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
     const ready = lightWaterReady(q);
     const disabled = done || (lightLesson && (!ready || !!direction));
     if (lightLesson && coached) {
-      coachLine = ready ? (direction ? "そこだ。指を離せ" : "軽めに入った。「決定」を押してくれ")
-        : q < LIGHT_WATER_BAND.from ? "「注ぐ」を長押しだ。水面が下の点線に届いたら離せ"
-        : "少しこぼせ。「軽い」で離すと決定だ";
+      coachLine = ready ? (direction ? "そこだ 指を離せ" : "軽めに入った 「決定」を押してくれ")
+        : q < LIGHT_WATER_BAND.from ? "「注ぐ」を長押しだ 水面が下の点線に届いたら離せ"
+        : "少しこぼせ 「軽い」で離すと決定だ";
     }
     reading = { level: q, flow, tilt: tilt / 100, zone, spilled: percent, coach: coachLine, disabled };
     const quantityChanged = previous?.level !== q;
@@ -185,7 +185,7 @@ export function mountWater(panel, { quantity = 0, isCurrent = () => true, signal
     if (direction) {
       advance(performance.now());
       if (!direct) velocity += direction === "pour" ? 12 : -9;
-      if (coached && !lightLesson) coachLine = `吸い感は「${waterDrawFeel(q)}」だ。この水量で決めるか？`;
+      if (coached && !lightLesson) coachLine = `吸い感は「${waterDrawFeel(q)}」だ この水量で決めるか？`;
     }
     closeFaucet?.(); closeFaucet = null;
     direction = null; input = null; last = null; held = 0;

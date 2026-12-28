@@ -35,7 +35,7 @@ export function openPractice(story, { stats, statLabel, name, button, modal, rol
   }
   function choose() {
     exit.hidden = false;
-    scene("sai", "normal", story.intro, ["はじめの行動を選びましょう。数字が大きいほど得意です。"],
+    scene("sai", "normal", story.intro, ["はじめの行動を選びましょう 数字が大きいほど得意です"],
       story.choices.map(choice => {
         const { stat, label } = choice;
         const pick = button(label, "trpg-practice-" + stat, () => declare(choice), { class: "trpg-practice-pick" });
@@ -70,7 +70,7 @@ export function openPractice(story, { stats, statLabel, name, button, modal, rol
     const back = button("行動を選び直す", "trpg-practice-back", choose);
     scene(PLAYER_SEAT, "serious", line, [
       el("strong", { text: "ダイス2個 ＋ " + ability + bonus + " で " + DICE.success + " 以上なら成功" }),
-      "20の目が出ても成功です。届かなくても物語は続きます。",
+      "20の目が出ても成功です 届かなくても物語は続きます",
     ], [roll, back]);
   }
   choose();

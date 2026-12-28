@@ -94,7 +94,7 @@ export function actionMenu({ title, lead, choices, back, grid = false }) {
 
 function shiftBlock() {
   if (state.visitedDay.tonari_baito === state.day) return "今日のシフトはもう終わった";
-  return shiftOpen() ? "" : "シフトは昼から入る。夜からは入れない";
+  return shiftOpen() ? "" : "シフトは昼から入る 夜からは入れない";
 }
 
 /** 昼の勤務札を地図に渡し、予報は「仕事」を選んだ時だけ読む。 */
@@ -140,16 +140,16 @@ export function tonariMenu({ talks = [], customerOnly = false } = {}) {
       shiftCard.setSub?.(shiftCard.sub);
     });
     const root = showScreen("tonari", actionMenu({
-      title: "tonari", lead: !customerOnly && manager ? "店長として任されたtonari。出かける時は、人手に合わせてスミさんが店に立ってくれる。今日はどうする？" : state.slot === 0 ? "昼のtonari。窓際でスミさんが道具を整えている。今日はどうする？" : "夜のtonari。客席から常連の笑い声が聞こえる。今日はどうする？",
+      title: "tonari", lead: !customerOnly && manager ? "店長として任されたtonari 出かける時は 人手に合わせてスミさんが店に立ってくれる 今日はどうする？" : state.slot === 0 ? "昼のtonari 窓際でスミさんが道具を整えている 今日はどうする？" : "夜のtonari 客席から常連の笑い声が聞こえる 今日はどうする？",
       choices: [
         opt(customerTitle, `${customerStory ? "【新しい話】" : ""}${!tsumugiPresent ? "客席でゆっくり一服する"
-          : manager ? "客席でゆっくり。つむぎが接客をしている" : tsumugiKnown ? "客席でゆっくり。常連席にはつむぎがいる" : "客席でゆっくり。常連席にはいつもの子がいる"}`, "customer", "tonari-customer"),
+          : manager ? "客席でゆっくり つむぎが接客をしている" : tsumugiKnown ? "客席でゆっくり 常連席にはつむぎがいる" : "客席でゆっくり 常連席にはいつもの子がいる"}`, "customer", "tonari-customer"),
         shiftCard,
-        ...talks.map(({ id, label, hasNew, sub }) => opt(label, sub ?? `${hasNew?.(state) ? "【新しい話】" : ""}1行動。体力は使わない`, id, id)),
+        ...talks.map(({ id, label, hasNew, sub }) => opt(label, sub ?? `${hasNew?.(state) ? "【新しい話】" : ""}1行動 体力は使わない`, id, id)),
         // 第5章の斧投げは「ひよりと相席する」から（RMC04・daily/hiyori.js の playHiyoriChapterFiveStep）
         state.chapter !== 5 && hiyoriAxeReady() && axeThrowExposed() ? opt("ひよりと斧投げへ", hiyoriAxeAffordable()
-          ? "参加3000円。3投を一緒に楽しむ"
-          : "参加には3000円と体力が必要。先にLIMEの約束を済ませよう", "hiyori_axe", "tonari-hiyori-axe") : null,
+          ? "参加3000円 3投を一緒に楽しむ"
+          : "参加には3000円と体力が必要 先にLIMEの約束を済ませよう", "hiyori_axe", "tonari-hiyori-axe") : null,
       ],
       back: { label: "← マップに戻る", test: "sub-back", run: () => { SE.cancel(); pickIt(null); } },
     }));
@@ -270,8 +270,8 @@ async function baitoShift({ called, story, owner, signal }) {
   const basePay = floorShiftPay(owner.chapter, floorNight.sales, allowances, commissionBonus);
   await shiftClose();
   const closing = state.chapter >= 5 ? { lines: [
-    { speaker: "", face: "", text: "今日の仕事を終えて、手取りを帳面に記した。" },
-    { speaker: "", face: "", text: "片付けの手伝いに来たスミさんが、カウンターの内側へ回る。" },
+    { speaker: "", face: "", text: "今日の仕事を終えて 手取りを帳面に記した" },
+    { speaker: "", face: "", text: "片付けの手伝いに来たスミさんが カウンターの内側へ回る" },
   ] } : "remake_baito_end";
   if (!current() || !await read(closing, { bg: TONARI_BG })) return false;
   if (called && !await read("remake_sumi_call_thanks", { bg: TONARI_BG })) return false;
@@ -280,11 +280,11 @@ async function baitoShift({ called, story, owner, signal }) {
   if (callingBonus) toast(`呼び込みの手当 +${callingBonus.toLocaleString("ja-JP")}円`, { kind: "good" });
   if (bonus) toast(`指名ボーナス（魅力）+${bonus.toLocaleString("ja-JP")}円`, { kind: config.statEffectColors !== false ? "charm-bonus" : "good" });
   if (extra) toast(`日当のうち急なシフト手当 ${extra.toLocaleString("ja-JP")}円`, { kind: "good" });
-  if (condition.shiftBonus) toast(`仕上げは好調。手当 +${condition.shiftBonus.toLocaleString("ja-JP")}円`, { kind: "good" });
+  if (condition.shiftBonus) toast(`仕上げは好調 手当 +${condition.shiftBonus.toLocaleString("ja-JP")}円`, { kind: "good" });
   const commissionExtra = pay.commission - floorShiftPay(owner.chapter, floorNight.sales, 0).commission;
   if (commissionExtra > 0) toast(`売り上手で歩合${floorCommissionPercent(commissionBonus)}%（うち${commissionExtra.toLocaleString("ja-JP")}円がスキル分）`, { kind: "good" });
   if (condition.health === "red" && (bonus > 0 || callingBonus > 0)) {
-    toast("疲れで仕上げが不安定。指名・呼び込みのボーナスは半額", { kind: "warn" });
+    toast("疲れで仕上げが不安定 指名・呼び込みのボーナスは半額", { kind: "warn" });
   }
   toast(`日当合計 +${pay.total.toLocaleString("ja-JP")}円`, { kind: "good", detail: shiftPayBreakdown(pay) });
   // 基礎成長は訪問と同じ4。接客・片付けの両方を経験する。
@@ -329,7 +329,7 @@ function afterShiftMenu(owner, signal) {
     ].filter(Boolean);
     if (!choices.length) { resolve("none"); return; }
     const root = actionMenu({
-      title: "シフト上がり", lead: "シフト上がりにできるのは1つだけ。",
+      title: "シフト上がり", lead: "シフト上がりにできるのは1つだけ",
       choices: [...choices, opt("まっすぐ上がる", "今日はここまで", "none", "after-none")],
     });
     signal.addEventListener("abort", abort, { once: true });
@@ -430,7 +430,7 @@ async function afterShiftSumiTalk(owner, signal) {
   return true;
 }
 
-export function chooseDrill({ title = "自主練", lead = "苦手な工程を選んで、自己ベストの更新を目指そう。", recommended = null, allowBack = false } = {}) {
+export function chooseDrill({ title = "自主練", lead = "苦手な工程を選んで 自己ベストの更新を目指そう", recommended = null, allowBack = false } = {}) {
   return new Promise((resolve) => {
     let settled = false;
     const pick = value => {
@@ -486,7 +486,7 @@ async function serveFloor(owner, signal, getAllowances) {
   try { view = await loadFloorView(); }
   catch {
     if (!current()) return null;
-    toast("店番の画面を読み込めなかった。今日は歩合なしで勤務を終える", { kind: "warn" });
+    toast("店番の画面を読み込めなかった 今日は歩合なしで勤務を終える", { kind: "warn" });
     return { sales: 0, fallback: true };
   }
   if (!current()) return null;

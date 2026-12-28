@@ -394,8 +394,8 @@ export const pullView = {
         else if (tone === "attack") advice = "";
         else if (step.rainbowStops.length) advice = "虹の星に針が来たら「吸う」を押そう";
         else if (versus && tone === "platinum") advice = "あと少し！ 虹を狙おう";
-        else if (tone === "cool" || tone === "cold") advice = "右の赤で吸って、虹に近づけよう";
-        else if (tone === "hot" || tone === "danger") advice = "左の青で吸って、虹に近づけよう";
+        else if (tone === "cool" || tone === "cold") advice = "右の赤で吸って 虹に近づけよう";
+        else if (tone === "hot" || tone === "danger") advice = "左の青で吸って 虹に近づけよう";
         else advice = "";
         for (const { button, kind, label, dots } of buttons) {
           const serve = kind === "serve";
@@ -411,7 +411,7 @@ export const pullView = {
           const wear = !serve && wearNext, over = completed + 1 > step.safeLimit, risk = wear && over;
           setClass(button, "leaf-risk", wear);
           setClass(button, "double", risk && care);
-          const progress = versus && serve && remaining > 0 ? "、あと" + remaining + "口" : dots.children.length ? " " + completed + "口" : "";
+          const progress = versus && serve && remaining > 0 ? "あと" + remaining + "口" : dots.children.length ? " " + completed + "口" : "";
           setAttr(button, "aria-label", text + progress + (risk ? "、次の一口で葉が傷みます" : wear ? "、次の一口で葉が減ります" : ""));
           if (shownCount !== completed) {
             for (let i = 0; i < dots.children.length; i++) setClass(dots.children[i], "on", i < completed);

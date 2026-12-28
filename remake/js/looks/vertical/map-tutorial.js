@@ -11,22 +11,22 @@ const DUEL_SPOT = "naru";
 const LESSONS = [
   { flag: "_vertical_map_tutorial_done", when: () => true, steps: () => [
     { target: "pad", say: "十字キーで行き先を選ぶ" },
-    { target: "card", say: "行き先とそこにいる人が出る。写真でどんな所かも分かるよ" },
-    { target: "chips", say: "「メニュー」の手帳で約束を見よう。「全体」で街を広く見られるよ" },
+    { target: "card", say: "行き先とそこにいる人が出る 写真でどんな所かも分かるよ" },
+    { target: "chips", say: "「メニュー」の手帳で約束を見よう 「全体」で街を広く見られるよ" },
   ] },
   // DAY7: なるへの挑戦（#5938）。勝負の申し込みは、ここで光る「VS」をプレイヤーが自分で押す。
   { flag: "_vs_guide_done", when: naruDuelOpen, spot: DUEL_SPOT, vs: true, steps: () => [
-    { target: "battle", label: "一台勝負", say: "「VS」を押すと、店の主に1対1の勝負を挑める" },
-    { target: "battle", label: "勝負の決まり", say: "一台ずつ作って、常連3人に選んでもらう。票の多い方が勝ち" },
-    { target: "battle", label: "使うもの", say: "行動も体力も、お金も葉も減らない。負けてもまた挑める" },
-    { target: "battle", label: "力試し", say: "まずはなるだ。「VS」を押して、挑んでこい", startLabel: "地図に戻る" },
+    { target: "battle", label: "一台勝負", say: "「VS」を押すと 店の主に1対1の勝負を挑める" },
+    { target: "battle", label: "勝負の決まり", say: "一台ずつ作って 常連3人に選んでもらう 票の多い方が勝ち" },
+    { target: "battle", label: "使うもの", say: "行動も体力も お金も葉も減らない 負けてもまた挑める" },
+    { target: "battle", label: "力試し", say: "まずはなるだ 「VS」を押して 挑んでこい", startLabel: "地図に戻る" },
   ] },
   { flag: "_vs_guide_others_done", when: s => (s.chapter || 1) === 1 && naruDuelDone(s), spot: DUEL_SPOT, steps: s => [
     { target: ["battle", "card"], label: "なるとの勝負", say: battleBeatenThisCycle(s, "naru")
-      ? "勝った相手は「勝利済み」になる。次に挑めるのは、次の周回だ" : "なるには、この「VS」からまた挑める。腕を磨いて行ってこい" },
-    { target: "card", spot: "adam", label: "ほかの店主", say: "ほかの店主とも、親しくなると勝負の約束ができる" },
-    { target: "card", label: "約束した店", say: "約束すると、その店の札にも「VS」が出る" },
-    { target: "card", label: "勝つと", say: "勝つと教えてもらえる技もある。店に通ってみろ", startLabel: "わかった" },
+      ? "勝った相手は「勝利済み」になる 次に挑めるのは 次の周回だ" : "なるには この「VS」からまた挑める 腕を磨いて行ってこい" },
+    { target: "card", spot: "adam", label: "ほかの店主", say: "ほかの店主とも 親しくなると勝負の約束ができる" },
+    { target: "card", label: "約束した店", say: "約束すると その店の札にも「VS」が出る" },
+    { target: "card", label: "勝つと", say: "勝つと教えてもらえる技もある 店に通ってみろ", startLabel: "わかった" },
   ] },
 ];
 

@@ -10,9 +10,9 @@ function regular(kind, preference) {
 }
 
 export const REGULARS = [
-  regular("nose", "甘い香り。ベリー多めで"),
+  regular("nose", "甘い香り ベリー多めで"),
   regular("reader", "レモンとミントで爽快に"),
-  regular("elder", "葉は多め。濃い味を長く"),
+  regular("elder", "葉は多め 濃い味を長く"),
 ];
 
 // 第1章のなる戦と同じく、ライバルは基準になる一台を固定。甘さ・清涼感・酸味は
@@ -79,7 +79,7 @@ export function duelResult(cs, rivalId) {
     const name = winner === "hajime" ? "はじめ" : opponent.name;
     const gap = ([key, weight]) => (a[key] - b[key]) * weight * Math.sign(mine - rival);
     const [reason, , phrase] = criteria.reduce((best, item) => gap(item) > gap(best) ? item : best);
-    const line = mine === rival ? "同点なら挑戦者のはじめさんに！" : `${name}さん、${phrase}`;
+    const line = mine === rival ? "同点なら挑戦者のはじめさんに！" : `${name}さん ${phrase}`;
     return { ...guest, mine, rival, winner, line, reason: mine === rival ? "tie" : reason };
   });
   const mine = judges.filter(j => j.winner === "hajime").length;

@@ -95,7 +95,7 @@ async function checkVersus() {
 
 export function flavorPost(flavor) {
   return buildShareText({
-    lead: `私をシーシャに例えると「${flavor.name}」でした！\n${flavor.quip}\n\n私とミックスするなら、あなたは何味？\n#シーシャフレーバー診断 #${flavor.name}`,
+    lead: `私をシーシャに例えると「${flavor.name}」でした！\n${flavor.quip}\n\n私とミックスするなら あなたは何味？\n#シーシャフレーバー診断 #${flavor.name}`,
     url: new URL(`flavor-quiz/${flavorSlug(flavor)}.html`, SHARE_GAME_URL).href,
   });
 }
@@ -138,14 +138,14 @@ async function finish() {
       try {
         saveImageBlob(blob, filename);
         $("status").textContent = IMAGE_DOWNLOAD_STARTED;
-      } catch { $("status").textContent = "画像を保存できませんでした。"; }
+      } catch { $("status").textContent = "画像を保存できませんでした"; }
     };
     if (navigator.share && window.File) {
       const file = new File([blob], filename, { type: blob.type });
       if (canShareImageFile(file, { text: shareText }).withText) $("share").onclick = () => share(file);
     }
   } catch {
-    if (currentResult === result) $("status").textContent = "画像を作れませんでした。文章でシェアできます。";
+    if (currentResult === result) $("status").textContent = "画像を作れませんでした 文章でシェアできます";
   } finally {
     if (currentResult === result) $("share").disabled = false;
   }
@@ -155,7 +155,7 @@ async function share(file) {
   try {
     await navigator.share(file ? { text: shareText, files: [file] } : { text: shareText });
   } catch (error) {
-    if (error.name !== "AbortError") $("status").textContent = "端末で共有できませんでした。「結果をコピー」をお使いください。";
+    if (error.name !== "AbortError") $("status").textContent = "端末で共有できませんでした 「結果をコピー」をお使いください";
   }
 }
 
@@ -163,9 +163,9 @@ $("copy").onclick = async () => {
   try {
     await navigator.clipboard.writeText(shareText);
     $("manual").hidden = true;
-    $("status").textContent = "診断結果とリンクをコピーしました。";
+    $("status").textContent = "診断結果とリンクをコピーしました";
   } catch {
-    $("status").textContent = "下の文章を選択してコピーしてください。";
+    $("status").textContent = "下の文章を選択してコピーしてください";
     $("manual").value = shareText;
     $("manual").hidden = false;
     $("manual").focus();

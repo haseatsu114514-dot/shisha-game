@@ -38,12 +38,12 @@ export function highFive({ el, session, reduced, SE, close, onComplete }) {
     cheer.hidden = replay.hidden = !finished;
     leave.textContent = finished ? "おしまい" : "戻る";
     if (!finished) paw.setAttribute("aria-label", `${count + 1}回目。${left ? "左" : "右"}の肉球にタッチ`);
-    const thoughts = ["（この手だ。俺の好きなやつ）", "（きみの肉球、あったかいな）", "（次は俺から、な）"];
-    const endings = ["ひときわ高い声で、にゃっ！", "てつこが、もう一回と鳴いた。", "手のひらに、肉球のぬくもり。"];
+    const thoughts = ["（この手だ 俺の好きなやつ）", "（きみの肉球 あったかいな）", "（次は俺から な）"];
+    const endings = ["ひときわ高い声で にゃっ！", "てつこが もう一回と鳴いた", "手のひらに 肉球のぬくもり"];
     const line = (session.day + round) % 3;
     message.textContent = finished
       ? (session.bondLevel >= TETSUKO_VOICE_LEVEL ? thoughts : endings)[line]
-      : ["上げた前足にタッチしよう。", "ぽんっ！　今度は反対の手。", "あと一回。せーの……"][count];
+      : ["上げた前足にタッチしよう", "ぽんっ！　今度は反対の手", "あと一回 せーの……"][count];
     title.textContent = finished ? "息ぴったり！" : "てつことハイタッチ";
   }
 

@@ -40,20 +40,20 @@ function direction(landing, targets) {
 /** Copy follows the resolved outcome; it never changes scoring or the next throw. */
 export function shotFeedback(shot, { closed } = {}) {
   if (shot.outcome === "killshot") return { label: "KILLSHOT", tone: "killshot",
-    tip: shot.score === 8 ? "宣言した青の中心に刃が届いた！ 8点の最高の一投。" : "宣言した青に刃が触れた！ 7点。" };
+    tip: shot.score === 8 ? "宣言した青の中心に刃が届いた！ 8点の最高の一投" : "宣言した青に刃が触れた！ 7点" };
   if (shot.outcome === "bull") return { label: "BULL'S EYE", tone: "bull",
-    tip: shot.zone?.cluster && shot.zone.cluster !== "center" ? "外側の赤い中心に命中！ 6点。" : "赤い中心に命中！ 鮮やかな一投。" };
+    tip: shot.zone?.cluster && shot.zone.cluster !== "center" ? "外側の赤い中心に命中！ 6点" : "赤い中心に命中！ 鮮やかな一投" };
   if (shot.outcome === "killshot-miss") {
     const target = KILLS.find(target => target.id === shot.called);
-    const toward = !shot.stuck ? "板の外。次は宣言した青へ。" : target ? "次は着地点から" + direction(shot.landing, [target]) + "の青を狙おう。" : "次は宣言した青を狙おう。";
+    const toward = !shot.stuck ? "板の外 次は宣言した青へ" : target ? "次は着地点から" + direction(shot.landing, [target]) + "の青を狙おう" : "次は宣言した青を狙おう";
     return { label: "MISS", tone: "miss", tip: "宣言した青だけが得点対象 " + toward };
   }
   if (shot.zone?.kind === "closed") return { label: "CLOSED", tone: "miss",
-    tip: "この前半・後半ですでに閉じた5の円に触れて0点。開いている赤い中心へ回ろう。" };
+    tip: "この前半・後半ですでに閉じた5の円に触れて0点 開いている赤い中心へ回ろう" };
   const hit = shot.outcome === "hit";
-  const closedNote = !shot.closedAdjust ? "" : shot.zone?.kind === "five" ? "閉じた赤に触れたので5の円の点。" : "閉じた円に触れたのでリングの点。";
+  const closedNote = !shot.closedAdjust ? "" : shot.zone?.kind === "five" ? "閉じた赤に触れたので5の円の点" : "閉じた円に触れたのでリングの点";
   const openReds = CLUSTERS.filter(c => !closed?.cluster.has(c.id) && !closed?.bull.has(c.id));
-  const toward = openReds.length ? "次は着地点から" + direction(shot.landing, openReds) + "の赤い中心を狙おう。" : "";
+  const toward = openReds.length ? "次は着地点から" + direction(shot.landing, openReds) + "の赤い中心を狙おう" : "";
   return { label: hit ? "ON TARGET" : "MISS", tone: hit ? "hit" : "miss",
     tip: [!shot.stuck ? "板の外" : closedNote, toward].filter(Boolean).join(" ") };
 }

@@ -17,9 +17,9 @@ const NAME = Object.freeze({
 });
 export const chapterFourNameOf = id => NAME[id] || "？？？";
 const NOTES = [
-  "全台の提供が終わりました。まずは準備工程の得票です。",
-  "提供を終えた一台。次は客席での調整。",
-  "一度目の調整を終え、同じ一台をもう一度確かめる。",
+  "全台の提供が終わりました まずは準備工程の得票です",
+  "提供を終えた一台 次は客席での調整",
+  "一度目の調整を終え 同じ一台をもう一度確かめる",
 ];
 
 function avatar(id) {
@@ -75,7 +75,7 @@ export async function showChapterFourStandings(p, { before = null } = {}) {
   if (styles) await styles;
   if (state !== owner) return;
   const view = chapterFourStandingsView(p);
-  const closed = modal({ title: "いま、動いた持ち点。", body: view, className: CH4_CONTEST_MODAL,
+  const closed = modal({ title: "いま 動いた持ち点", body: view, className: CH4_CONTEST_MODAL,
     options: [{ label: p.voted === 1 ? "提供の評価へ" : "続きを作る", value: true, primary: true, test: "ch4-standings-continue" }] });
   playChapterFourVotes(view, p, { before });
   await closed;

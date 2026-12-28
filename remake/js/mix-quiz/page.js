@@ -123,11 +123,11 @@ function order({ impression, parts }, request, button) {
     try {
       await navigator.clipboard.writeText(memo);
       if (copy.onclick !== copyOrder) return;
-      $("#status").textContent = "注文メモをコピーしました。";
+      $("#status").textContent = "注文メモをコピーしました";
       $("#manual").hidden = true;
     } catch {
       if (copy.onclick !== copyOrder) return;
-      $("#status").textContent = "下の文章を選択してコピーしてください。";
+      $("#status").textContent = "下の文章を選択してコピーしてください";
       $("#manual").value = memo;
       $("#manual").hidden = false;
       $("#manual").focus();

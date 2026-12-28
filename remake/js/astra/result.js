@@ -34,7 +34,7 @@ export function showResult(cs, step, { cup, duel, again = "astra.html" } = {}) {
   select(0);
 
   const heading = { cold: "冷え切った", burnt: "焦げた", leaf: "葉が尽きた" }[cs.failed]
-    || (full ? "一台、完成。" : "練習、終了。");
+    || (full ? "一台 完成" : "練習 終了");
   const totals = full ? `総合　${cs.total.toFixed(1)}` : "練習区間のランク";
   const finish = el("section.ar-finish", [
     craftResultPortrait(cs.failed),

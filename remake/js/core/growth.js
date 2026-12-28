@@ -66,15 +66,15 @@ const fullVisits = FRESHNESS.findIndex(rate => rate < 1);
 export const FRESHNESS_HELP = {
   period: `直近${FRESHNESS_DAYS}日`,
   firstReduced: fullVisits + 1,
-  intro: `今日を含む${FRESHNESS_DAYS}日間で、同じ人や場所を訪れると${fullVisits + 1}回目から基本EXPが減ります。`,
+  intro: `今日を含む${FRESHNESS_DAYS}日間で 同じ人や場所を訪れると${fullVisits + 1}回目から基本EXPが減ります`,
   steps: FRESHNESS.slice(fullVisits - 1).map((rate, i) => {
     const count = fullVisits + i;
     const label = i === 0 ? `1〜${count}回` : `${count}回${count === FRESHNESS.length ? "〜" : ""}`;
     return { label, percent: Math.round(rate * 100) };
   }),
-  reset: `別の場所に寄っても回数は残ります。${FRESHNESS_DAYS}日前の分は数えません。`,
-  other: "好感度や回復量、初めて読む話のボーナスは減りません。",
-  slot: "体力を使うと、スロットでEXPが増えることもあります。",
+  reset: `別の場所に寄っても回数は残ります ${FRESHNESS_DAYS}日前の分は数えません`,
+  other: "好感度や回復量 初めて読む話のボーナスは減りません",
+  slot: "体力を使うと スロットでEXPが増えることもあります",
 };
 
 // 旧セーブの章累計には日付が無い。通いの発見には残し、新鮮さは日付のある行動から数え始める。

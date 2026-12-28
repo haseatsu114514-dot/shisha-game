@@ -178,7 +178,7 @@ export function createHomeScene(frame) {
       el("small", { style: { flexBasis: "100%", textAlign: "center" }, text: `体調の変化（体力消費）　${home.health}` }),
     ]);
     const rain = home.rain && el("p.vth-rain", { dataset: { test: "vt-home-rain" },
-      text: "雨で熱が入りにくい。「一から作る」の吸い出し終了時に適温なら熟練度↑", title: home.rain });
+      text: "雨で熱が入りにくい 「一から作る」の吸い出し終了時に適温なら熟練度↑", title: home.rain });
     const labels = {
       "home-shisha-mix": ["葉を選んで吸う（配合だけ）"],
       "home-shisha-craft": ["一から作る", "shisha"],

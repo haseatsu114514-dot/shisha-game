@@ -18,7 +18,7 @@ export async function returnToTitle({ current, leave, canSave = () => true }) {
   if (!canSave()) {
     const choice = await modal({
       title: "タイトルへ戻りますか？",
-      body: "いまはセーブできない場面です。戻ると、最後にセーブしたところから再開します。",
+      body: "いまはセーブできない場面です 戻ると 最後にセーブしたところから再開します",
       // 縦画面のカーソルは先頭に乗るので、離れない「残る」を先に置く。Escapeでも残る
       options: [
         { label: "残る", value: "stay", primary: true, test: "title-leave-stay" },
@@ -33,7 +33,7 @@ export async function returnToTitle({ current, leave, canSave = () => true }) {
       if (conflict) return; // 保存層から別タブの進行を読む選択肢を表示済み。
       const choice = await modal({
         title: "オートセーブできませんでした",
-        body: "保存せずにタイトルへ戻ると、前回の保存以降の進行は失われます。",
+        body: "保存せずにタイトルへ戻ると 前回の保存以降の進行は失われます",
         options: [
           { label: "再試行", value: "retry", primary: true },
           { label: "保存せず離れる", value: "discard" },
@@ -58,9 +58,9 @@ export async function loadWithRecovery({ initialSlot, beforeLoad }) {
   const future = Number(initialSlot.data?.schema) > SCHEMA;
   await modal({
     title: "つづきから再開できませんでした",
-    body: changed ? "オートセーブが更新されました。表示を確認して、もう一度お試しください。"
-      : future ? "このセーブは新しいバージョンのゲームで作られました。ゲームを更新してからお試しください。"
-      : "オートセーブを読み込めませんでした。タイトルの「引き継ぎ&バックアップ」からセーブを読み込めます。",
+    body: changed ? "オートセーブが更新されました 表示を確認して もう一度お試しください"
+      : future ? "このセーブは新しいバージョンのゲームで作られました ゲームを更新してからお試しください"
+      : "オートセーブを読み込めませんでした タイトルの「引き継ぎ&バックアップ」からセーブを読み込めます",
     options: [{ label: "閉じる", value: true, primary: true, test: "resume-load-error-close" }],
   });
   return false;

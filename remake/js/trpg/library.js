@@ -6,9 +6,9 @@ import { shelfHelpButton } from "./shelf-help.js";
 
 // 操作と遊び方は画面に常に出さず、右上の「？」で読む（#2719・ミニゲーム共通のUI方針）。
 const LIBRARY_HELP = [
-  ["物語を選ぶ", "作中の作者の短編を、キャラたちがGMとプレイヤーになって遊びます。本を選んで「この物語を開く」。"],
-  ["操作", "タップで選びます。会話も、画面をタップして進めます。"],
-  ["卓の中", "卓を囲んでいる間は、右上の「？」でいつでも遊び方を確認できます。"],
+  ["物語を選ぶ", "作中の作者の短編を キャラたちがGMとプレイヤーになって遊びます 本を選んで「この物語を開く」"],
+  ["操作", "タップで選びます 会話も 画面をタップして進めます"],
+  ["卓の中", "卓を囲んでいる間は 右上の「？」でいつでも遊び方を確認できます"],
 ];
 const SHELF_THEME = "harbor";
 
@@ -51,12 +51,12 @@ export function mountTrpgLibrary(host, { scenarios, characters, manifest, audio,
   syncSound();
   root.append(el("header.trpg-library-header", [
     el("div", [el("span.trpg-kicker", { text: "水煙前線 -EN:CODE- / TABLE TALK COLLECTION" }),
-      el("h1", { text: "ひと息、物語の中へ。" })]),
+      el("h1", { text: "ひと息 物語の中へ" })]),
     el("div.trpg-library-meta", [el("span", { text: String(scenarios.length).padStart(2, "0") + " STORIES" }), sound,
       shelfHelpButton(() => root, { title: "この本棚の遊び方", sections: LIBRARY_HELP, test: "trpg-library-help" }),
       ...(onClose ? [el("button.trpg-button.small", { type: "button", text: closeLabel,
         dataset: { test: "trpg-collection-close" }, onclick: () => { if (!disposed) onClose(); } })] : [])]),
-  ]), el("p.trpg-library-intro", { text: "いつもの仲間と、小さな卓を囲む。今夜は、どの物語にする？" }));
+  ]), el("p.trpg-library-intro", { text: "いつもの仲間と 小さな卓を囲む 今夜は どの物語にする？" }));
   const books = el("div.trpg-library-books");
   for (const s of scenarios) {
     const p = s.presentation, gm = s.cast.find(c => c.part === "GM");

@@ -9,12 +9,12 @@ export function makiTitle({ greeting, label = "斧投げ" } = {}) {
   const bar = greeting !== undefined;
   const lines = bar ? [
     ["normal", greeting],
-    ["smile", "あたしのレッスンは無料だよ。ちょっと遊んでいくかい？"],
-    ["excited", "記録はあたしがつけてるよ。下の「記録」を見てごらん！"],
+    ["smile", "あたしのレッスンは無料だよ ちょっと遊んでいくかい？"],
+    ["excited", "記録はあたしがつけてるよ 下の「記録」を見てごらん！"],
   ] : [
-    ["smile", "いらっしゃい！　待ってたよ。\n今夜はあたしと勝負するかい？"],
-    ["excited", "「対戦」で相手を選べるよ。\nひよりも張り切ってるからね！"],
-    ["normal", "ひとりで記録に挑むなら、\n「10投チャレンジ」だね。"],
+    ["smile", "いらっしゃい！　待ってたよ\n今夜はあたしと勝負するかい？"],
+    ["excited", "「対戦」で相手を選べるよ\nひよりも張り切ってるからね！"],
+    ["normal", "ひとりで記録に挑むなら\n「10投チャレンジ」だね"],
     ["smile", "気軽に遊ぶなら「3投練習」！\nレッスンはあたしに任せな！"],
   ];
   const cover = document.createElement("section");

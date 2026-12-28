@@ -175,8 +175,8 @@ export function openBalanceSheet(guest, table, matches) {
     el("header", [el("h2", title), el("span", "半分先生")]),
     matches && balanceHint(guest),
     table,
-    el("div.sv-dr-rounding", matches ? "各項目は概算。合計は端数を含めて四捨五入"
-      : "この端末の計算と異なるため、対戦で確定した合計だけを表示しています。"),
+    el("div.sv-dr-rounding", matches ? "各項目は概算 合計は端数を含めて四捨五入"
+      : "この端末の計算と異なるため 対戦で確定した合計だけを表示しています"),
   ]);
 }
 

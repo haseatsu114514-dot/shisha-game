@@ -13,7 +13,7 @@ const cuts = [
   // 前置き。VSの続きではなく、制作中の別の作品の予告だと先に伝える（#6113 の15）。
   {
     id: "preface", backdrop: "img/ui/making/portrait/cold_open_back",
-    title: "『水煙VS』の先に\n広がる物語。", lead: "ここから流れるのは、いま制作中の本編\n『水煙前線 -EN:CODE-』の予告です",
+    title: "『水煙VS』の先に\n広がる物語", lead: "ここから流れるのは いま制作中の本編\n『水煙前線 -EN:CODE-』の予告です",
   },
   {
     id: "smoke", backdrop: "story/tonari-night-s",
@@ -22,12 +22,12 @@ const cuts = [
   },
   {
     id: "sumi", backdrop: "story/tonari-night-s", shots: ["gallery/sumi-training"],
-    lead: "バイト歴3か月。地元大会まで、あと2週間。", title: "「はじめ。大会出ろ」",
-    reply: "「え、俺が、大会にですか？」",
+    lead: "バイト歴3か月 地元大会まで あと2週間", title: "「はじめ 大会出ろ」",
+    reply: "「え 俺が 大会にですか？」",
   },
   {
     id: "lesson", backdrop: "world/shop-kemurikusa", shots: ["img/cgs/portrait/cg_bond_naru"],
-    lead: "「甘い葉は、真ん中から攻めると先に焦げるんだ", title: "だから外からじわっと追い込む」",
+    lead: "「甘い葉は 真ん中から攻めると先に焦げるんだ", title: "だから外からじわっと追い込む」",
   },
   {
     id: "growth", backdrop: "world/map-day", scene: ["gameplay/city-day"],
@@ -35,41 +35,41 @@ const cuts = [
       { at: "Lv.20", name: "双煙リング", effect: "吸い出しのジャストで評価UP", icon: "img/ui/growth_board/icons/skill_K21" },
       { at: "なる 交流★5", name: "配合の勘", effect: "家で新しい配合を試すと熟練度UP", icon: "img/ui/face_icons/new/face_naru" },
     ],
-    lead: "街を巡って経験値をため、レベルアップ。", title: "仲を深めたライバルからも技を習得！",
+    lead: "街を巡って経験値をため レベルアップ", title: "仲を深めたライバルからも技を習得！",
   },
   {
     // 対戦で見慣れた姿から、同じ顔の位置で私服の一枚へ切り替える。
     id: "minto", backdrop: "world/shop-peppermint", known: ["chara/minto-bg-m", "chara/minto-stand"], shots: ["img/cgs/portrait/cg_minto_casual"],
-    lead: "待ち合わせに来たのは、私服のみんと。", title: "「……外だと、こういう感じなの」",
+    lead: "待ち合わせに来たのは 私服のみんと", title: "「……外だと こういう感じなの」",
   },
   {
     id: "date", backdrop: "img/cgs/portrait/cg_bond_minto",
     panels: ["img/cgs/portrait/cg_ageha_lover_aan", "img/cgs/portrait/cg_samechan_lover_cinema", "img/cgs/portrait/cg_hiyori_lover_shoulder"],
-    lines: ["あーん", "……見るでない", "肩、五分だけ貸して"],
-    lead: "映画館やカフェで、ふたりきりの時間を。", title: "仲のいい友達から、恋人にも。",
+    lines: ["あーん", "……見るでない", "肩 五分だけ貸して"],
+    lead: "映画館やカフェで ふたりきりの時間を", title: "仲のいい友達から 恋人にも",
   },
   {
     id: "craft", backdrop: "world/shop-tonari", scene: ["gameplay/finished-shisha", "img/ui/versus/care"],
-    lead: "本編は、提供したあとの火加減も勝負。", title: "炭をいくつ替える？",
+    lead: "本編は 提供したあとの火加減も勝負", title: "炭をいくつ替える？",
   },
   {
     id: "rival", backdrop: "world/shop-kemurikusa",
     shots: ["chara/naru-stand", "img/ui/conversation_cutin/hajime_resolve"],
-    lead: "「手の内は、もう全部見せた。\nそれでも俺が勝つ」", title: "「──望むところです」",
+    lead: "「手の内は もう全部見せた\nそれでも俺が勝つ」", title: "「──望むところです」",
   },
   {
     id: "contest", backdrop: "gameplay/first-contest-s",
-    lead: "地元大会のお題は「レモンを2g以上」。", title: "同じお題で、4人対戦！",
+    lead: "地元大会のお題は「レモンを2g以上」", title: "同じお題で 4人対戦！",
   },
   {
     // 昼から夜へ畳みかけ、暗転のあと一枚だけを長く見せる。明るい順に並べ、明滅はさせない。
     id: "climax", backdrop: "hero/kv-town-tall",
     burst: ["hiyori", "naru", "adam", "samechan", "ageha", "minto", "tsumugi", "rio", "sumi"].map(id => "img/ui/versus/reel/" + id),
-    lead: "勝負はついた。", title: "物語は、ここからだ。",
+    lead: "勝負はついた", title: "物語は ここからだ",
   },
   {
     id: "encode", backdrop: "story/tonari-night-s", shots: ["logo-s"],
-    lead: "地元を勝ち抜き、東京、そしてドバイへ。", title: "目指せ、シーシャの世界王者！",
+    lead: "地元を勝ち抜き 東京 そしてドバイへ", title: "目指せ シーシャの世界王者！",
   },
 ];
 
@@ -283,7 +283,7 @@ export function trailer(done, sound, canvas, timed) {
       ]),
       el("div.sv-gift-help", [
         still("logo-s", "sv-gift-logo"),
-        el("p", ["本編の", el("b", "2章から"), "、この合言葉で", el("br"), "受け取れる！"]),
+        el("p", ["本編の", el("b", "2章から"), "この合言葉で", el("br"), "受け取れる！"]),
       ]),
       el("div.sv-film-nav", [resume, finish]),
     ]);

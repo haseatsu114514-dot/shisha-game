@@ -142,7 +142,7 @@ export function toolColors(owner, apply) {
             sets.length ? el("strong", { text: "シリーズ" }) : null, ...sets,
           ]),
           el("small.vt-rig-body", { text: "本体　" + rigStageName(equippedRigId(owner)) }),
-          el("small.vt-rig-note", ["性能はそのまま。標準を選ぶと本体の外観に戻ります。", el("br"), "借りた卓上台は対象外"]),
+          el("small.vt-rig-note", ["性能はそのまま 標準を選ぶと本体の外観に戻ります", el("br"), "借りた卓上台は対象外"]),
         ]),
       ]);
     }

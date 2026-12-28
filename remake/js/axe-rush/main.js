@@ -102,7 +102,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       sound.pause(true);
       sheet(
         "試遊を終了しました",
-        "<p>このタブを閉じてください。</p>",
+        "<p>このタブを閉じてください</p>",
         '<button class="playbtn" data-action="resume">タイトルへ</button>',
         false
       );
@@ -310,14 +310,14 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     } catch (error) {
       if (lifetime.signal.aborted) return;
       if (!loaded) {
-        sheet("読み込めませんでした", "<p>接続を確かめて、もう一度お試しください。</p>",
+        sheet("読み込めませんでした", "<p>接続を確かめて もう一度お試しください</p>",
           '<button class="playbtn" data-action="load-back">戻る</button><button class="playbtn primary" data-action="start">再読み込み</button>', false);
         return;
       }
       if (locked) return exit(null, error);
       console.error(error);
       home();
-      sheet("読み込めませんでした", "<p>接続を確かめて、もう一度お試しください。</p>");
+      sheet("読み込めませんでした", "<p>接続を確かめて もう一度お試しください</p>");
     } finally {
       game.inert = modal.open;
       busy = false;
@@ -341,7 +341,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       "一時停止",
       `<p>${play.freePractice ? "自由練習 ・ 記録なし" : titles[s.tutorial ? "lesson" : s.mode] + " ・ " + DIVISIONS[s.division].name} ・ ${AXE_EQUIPMENT[s.gearId].short || "店の斧"}</p>
     ${s.match ? `<h3>あなた</h3><div class="slots">${tiles(s.shots, 10)}</div><h3>${CAST[s.opponent].name}</h3><div class="slots">${tiles(s.match.opponent, 10)}</div>` : ""}
-    ${play.freePractice ? "<p>同じ狙いで何度でも試せます。狙いを変えるときは「構え直す」を押してください。</p>" : goals(s)}
+    ${play.freePractice ? "<p>同じ狙いで何度でも試せます 狙いを変えるときは「構え直す」を押してください</p>" : goals(s)}
     <div class="group utility"><button data-action="help">${icon("help")}遊び方</button><button data-action="sound">${soundName} ${muted ? "OFF" : "ON"}</button>
     ${canVibrate && !play.board.reduced ? `<button data-action="vibration" aria-pressed="${vibration}">振動 ${vibration ? "ON" : "OFF"}</button>` : ""}</div>
     <button class="back" data-action="leave">${play.freePractice ? "自由練習を終える" : options.nextMode ? "レッスンを終えて本番へ" : "ゲームをやめる"}</button>`,
@@ -364,8 +364,8 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
       "青い的をタップ",
       `<div class="choices">${targets.join("")}</div>
       <p>残り ${state.remaining} 回　中心 <b>8点</b> ・ 外側 <b>7点</b><br>
-      ほかは0点。針も少し速くなる。<br>
-      ${state.mustRow ? "追加分は反対の高さだけ。" : "当てた段は左右とも閉鎖。"}</p>`,
+      ほかは0点 針も少し速くなる<br>
+      ${state.mustRow ? "追加分は反対の高さだけ" : "当てた段は左右とも閉鎖"}</p>`,
       '<button class="action" data-kill="">宣言しない</button>'
     );
   }
@@ -597,7 +597,7 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
   function askQuit() {
     sheet(
       options?.nextMode ? "レッスンを終えて本番へ進みますか？" : "ゲームをやめますか？",
-      "<p>途中の記録は残りません。</p>",
+      "<p>途中の記録は残りません</p>",
       '<button class="playbtn" data-test="axe-quit-confirm" data-action="home">' + (options?.nextMode ? "本番へ" : "やめる") + '</button><button class="playbtn primary" data-action="close">続ける</button>'
     );
   }

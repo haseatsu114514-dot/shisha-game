@@ -4,7 +4,7 @@ import { requestResumeOnBoot } from "./state.js";
 import { el } from "./util.js";
 import { layers, toast } from "./ui.js";
 
-export const SAVE_FAILED_TEXT = "この端末に保存できていません。空き容量やブラウザの設定を確かめてください";
+export const SAVE_FAILED_TEXT = "この端末に保存できていません 空き容量やブラウザの設定を確かめてください";
 export const SAVE_FAILED_MS = 7000;
 
 // ゲームの確認窓を置き換えず、その上で選べるようにする。
@@ -15,7 +15,7 @@ function showSaveConflict() {
     onkeydown: event => event.stopPropagation(),
   }, [
     el("h3#save-conflict-title", { text: "別のタブでオートセーブが更新されました" }),
-    el("p", { text: "新しい進行を読み込むと、続きから遊べます。このタブの未保存の進行は失われます。" }),
+    el("p", { text: "新しい進行を読み込むと 続きから遊べます このタブの未保存の進行は失われます" }),
     el("div.modal-actions", [
       el("button.btn", { text: "このタブに残る", autofocus: true, onclick: () => dialog.close() }),
       el("button.btn.primary", { text: "新しい進行を読む", onclick: () => {

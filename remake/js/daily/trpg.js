@@ -7,7 +7,7 @@ import { knowsTrpgBar } from "../core/trpg-discovery.js";
 export const trpgSpot = () => knowsTrpgBar(state) ? {
   id: "trpg_bar", kind: "trpg", label: "ボドゲカフェ", area: "隣町の遊び場", x: 48, y: 27,
   theme: "cafe", glyph: "卓", previewUrl: CITY_BACKGROUNDS.trpg, minChapter: 2,
-  desc: "六角サイのボドゲカフェ。夜はTRPG。" + masteryLine(state, "trpg"),
+  desc: "六角サイのボドゲカフェ 夜はTRPG " + masteryLine(state, "trpg"),
 } : null;
 
 let recruiting = false;
@@ -38,7 +38,7 @@ export async function maybeRecruitTrpgMember(personId) {
         loadTrpgClubResources({ signal: abort.signal }), withMinigameStyles("trpg", abort.signal, undefined, 15000),
       ]), "場面を準備しています…", { signal: abort.signal });
     } catch {
-      if (!abort.signal.aborted && state === owner) toast("部活の話を準備できませんでした。次に会った時に、もう一度。");
+      if (!abort.signal.aborted && state === owner) toast("部活の話を準備できませんでした 次に会った時に もう一度");
       return false;
     }
     if (!current()
@@ -94,7 +94,7 @@ export async function openTrpgBar({ nightBusy = () => false } = {}) {
     if (!currentVisit() || abort.signal.aborted) return { completed: false };
     if (!styled) {
       showHud(hadHud);
-      toast("ボドゲカフェを準備できませんでした。地図からもう一度お試しください。");
+      toast("ボドゲカフェを準備できませんでした 地図からもう一度お試しください");
       return { completed: false };
     }
     showScreen("trpg", host); playBgm("bgm_trpg"); // #788 採用曲。倍率は既定1.0（asset_sources/music/adopted-minigame-bgm-20261020.md）
@@ -121,7 +121,7 @@ export async function openTrpgBar({ nightBusy = () => false } = {}) {
       const scene = id => DB.dialogues[id]?.lines?.length ? DB.dialogues[id] : null;
       // 台本を読めなかった時は、これまでどおり一言だけで紹介へ進む
       const first = scene(owner.slot === 0 ? "trpg_cafe_first_visit_day" : "trpg_cafe_first_visit_night")
-        || { lines: [{ speaker: "hajime", text: "こんばんは。遊べる卓を探していて" }] };
+        || { lines: [{ speaker: "hajime", text: "こんばんは 遊べる卓を探していて" }] };
       if (!await read(first)) return { completed: false };
       await playIntro("sai");
       if (!alive()) return { completed: false };
@@ -138,7 +138,7 @@ export async function openTrpgBar({ nightBusy = () => false } = {}) {
       let resources;
       try { resources = await loadTrpgClubResources({ signal: abort.signal }); }
       catch {
-        if (!abort.signal.aborted && state === owner) toast("部活の話を準備できませんでした。次に訪れた時に、もう一度。");
+        if (!abort.signal.aborted && state === owner) toast("部活の話を準備できませんでした 次に訪れた時に もう一度");
         return { completed: false };
       }
       const ready = await playTrpgClubFounding({ getState: () => state, ...resources, play, save,

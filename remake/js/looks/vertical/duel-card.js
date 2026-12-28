@@ -24,12 +24,12 @@ const posters = {
 
 // 店主との約束（ch1_bonds の battle_promise_*）で話した一台の続き。
 const shopLines = {
-  naru: "ノートの右側、空けといたぞ。お前ならどう作る？",
-  adam: "はじめよ。今日はお前の『いつもの』を吸わせてくれ。",
-  minto: "今日はみんとから、はじめくんをご指名でーすっ♡",
-  ageha: "ハジメっち、準備いい？　うちも本気で作るし！",
-  kumicho: "あんちゃん、ひとつ稽古といきやしょう。",
-  kuraudo: "……この曲で、一台ずつ。聴き比べよう。",
+  naru: "ノートの右側 空けといたぞ お前ならどう作る？",
+  adam: "はじめよ 今日はお前の『いつもの』を吸わせてくれ",
+  minto: "今日はみんとから はじめくんをご指名でーすっ♡",
+  ageha: "ハジメっち 準備いい？　うちも本気で作るし！",
+  kumicho: "あんちゃん ひとつ稽古といきやしょう",
+  kuraudo: "……この曲で 一台ずつ 聴き比べよう",
 };
 
 /**
@@ -38,8 +38,8 @@ const shopLines = {
  */
 export function finaleCard(left) {
   const who = "SHISHA-9000", title = "最後の勝負";
-  const rule = ["挑めば、勝負は明日。", "今日の残りは準備にあてる。"];
-  const limit = left > 0 ? `期限の90日目まであと${left}日。` : "";
+  const rule = ["挑めば 勝負は明日", "今日の残りは準備にあてる"];
+  const limit = left > 0 ? `期限の90日目まであと${left}日` : "";
   const verticalCard = el("article.vt-duel", { dataset: { card: "duel", rival: "shisha_9000", art: "crest" },
     style: { "--tint": "#a274ff", "--length": 6.6, "--roman": 4 },
   }, [
@@ -64,9 +64,9 @@ export function duelCard(entry, chapter) {
   const line = addressHajime(entry.invitation || shopLines[id] || "", id, state, DB.characters);
   const title = chapter >= 5 ? "一台勝負" : chapter === 3 ? "練習試合　チョコ4g以上" : "練習試合";
   const tastes = rivalPanel(id, state).map(guest => guest.preference).join("・");
-  const rule = [`常連3人　${tastes}`, "票が多い方の勝ち。同票は決選。"];
-  const rematch = "勝った相手との再戦は、次の周回から。";
-  const note = "無料。大会の出場条件・順位に影響なし。";
+  const rule = [`常連3人　${tastes}`, "票が多い方の勝ち 同票は決選"];
+  const rematch = "勝った相手との再戦は 次の周回から";
+  const note = "無料 大会の出場条件・順位に影響なし";
   const art = portraitInfo(id, "normal");
   const frame = art && faceFrame(art.folder, art.style);
   const portrait = art && el("img", { alt: "", src: art.src, onerror: e => e.currentTarget.remove(),

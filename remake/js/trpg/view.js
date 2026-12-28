@@ -25,9 +25,9 @@ const SPECIALS = { critical: "クリティカル！", fumble: "ファンブル�
 // 判定に賭けるもの（TRF02）: 成功すると何がもらえるかを、振る前にGMの裁定として見せる。
 // 卓の上は短い札だけ（TRF07）。文の説明は「？」とチュートリアル、読み上げ・マウスを乗せた時の説明に置く。
 const STAKES = {
-  question: { stake: "質問 ＋1", long: "成功すると、聞き込みで聞けることが1つ増える" },
-  hint: { stake: "GMのヒント", long: "成功すると、次の選択で合わない選択肢にGMが印をつける" },
-  finale: { stake: "会心の印", long: "成功すると、結末に「会心のクライマックス」の印がつく" },
+  question: { stake: "質問 ＋1", long: "成功すると 聞き込みで聞けることが1つ増える" },
+  hint: { stake: "GMのヒント", long: "成功すると 次の選択で合わない選択肢にGMが印をつける" },
+  finale: { stake: "会心の印", long: "成功すると 結末に「会心のクライマックス」の印がつく" },
 };
 const STAR_MARKS = [["insight", "見立てが的中", ""], ["plan", "提案が届いた", "物語の本来の結末にたどり着いた"], ["dice", "サイコロが味方", "判定で2回以上うまくいった"]];
 const ICONS = {
@@ -205,12 +205,12 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   }
   teamwork.addEventListener("click", () => {
     const n = session.snapshot().teamwork;
-    showTip("連携札 " + n + "/2：仲間のスキル（判定＋" + DICE.support + "）や、はじめの振り直しに1枚ずつ使う");
+    showTip("連携札 " + n + "/2：仲間のスキル（判定＋" + DICE.support + "）や はじめの振り直しに1枚ずつ使う");
   });
   heatMeter.addEventListener("click", () => {
     const { heat } = session.snapshot(), nextTier = HEAT.tiers.find(t => t > heat);
     showTip("盛り上がり " + heat + "/" + HEAT.max + "：" + HEAT.tiers.join("・") + "に届くと勢い（次の判定に＋" + DICE.momentum + "）"
-      + (nextTier ? "。あと" + (nextTier - heat) + "で次の勢い" : "。最高潮"));
+      + (nextTier ? " あと" + (nextTier - heat) + "で次の勢い" : " 最高潮"));
   });
   let heatSeen = 0, heatChatter = [];
   const tableStatus = el("div.trpg-table-status", { dataset: { test: "trpg-table-status" }, "aria-label": "卓の進行と残りの札" });
@@ -943,7 +943,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
         ].filter(Boolean)) : null,
         interludePreview(result),
       ].filter(Boolean)));
-      actions.append(button(AFTERWORDS[scenario.id]?.[result.ending] ? "後日談と振り返り" : "この卓を振り返る", "trpg-recap", openRecap, { disabled: busy }), ...(allowReplay ? [button("もう一度、この物語", "trpg-replay", () => finish({ ...result, replayRequested: true }),
+      actions.append(button(AFTERWORDS[scenario.id]?.[result.ending] ? "後日談と振り返り" : "この卓を振り返る", "trpg-recap", openRecap, { disabled: busy }), ...(allowReplay ? [button("もう一度 この物語", "trpg-replay", () => finish({ ...result, replayRequested: true }),
         { disabled: busy })] : []), button(closeLabel, "trpg-finish", () => finish(result), { class: "primary", disabled: busy }));
       idle(presentation.endingIdle);
     }
@@ -964,9 +964,9 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     const { fit, threshold, pivot } = session.planReview();
     const last = result.checks.at(-1);
     const outcome = last?.grade === "success" ? "最後の判定は成功 " : "";
-    const reason = marks.plan ? "作戦が結末を引き寄せた。"
-      : pivot ? "「" + presentation.fields[pivot] + "」を変えると、別の結末も。"
-      : "別の結末には、準備と最後の選択の両方が鍵。";
+    const reason = marks.plan ? "作戦が結末を引き寄せた"
+      : pivot ? "「" + presentation.fields[pivot] + "」を変えると 別の結末も"
+      : "別の結末には 準備と最後の選択の両方が鍵";
     const goals = [
       ["insight", "見立て", marks.insight ? "的中" : "外れ"],
       ["plan", "作戦", fit + "点／目標" + threshold + "点"],
@@ -1009,14 +1009,14 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     const seen = history.find(entry => entry.id === story.id);
     const other = story.options.find(option => !seen?.choices.includes(option.id));
     const complete = count === total;
-    const hook = complete ? "この本の幕間で、すべての返事を聞いた。"
+    const hook = complete ? "この本の幕間で すべての返事を聞いた"
       : !seen?.choices.length || !other ? story.teaser || story.title
       : "今度は「" + other.label + "」を選んでみる？";
     return el("aside.trpg-next-story", { class: complete ? "complete" : "" }, [
       el("strong", { text: complete ? "幕間を読破" : "次の幕間" }),
       el("small", { text: "選んだ行動　" + count + " / " + total }),
       el("span", { text: hook }),
-      !complete && !result.interlude.choice ? el("span", { text: "2か所調べたら、右上の「幕間に参加」へ。" }) : null,
+      !complete && !result.interlude.choice ? el("span", { text: "2か所調べたら 右上の「幕間に参加」へ" }) : null,
     ].filter(Boolean));
   }
   /** 台詞を飛ばしても幕間を読み直せる。返事を決めるまで調査に戻ってよい。 */
@@ -1167,7 +1167,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
           left ? "あと " + left + " つ" : "聞き込み完了",
           left && bonus ? el("span.trpg-question-bonus", { text: "成功分＋1込み" }) : null,
         ]),
-        el("h2", { text: left ? scenario.interview.title : "聞いた話は、何度でも聞き直せる" })]),
+        el("h2", { text: left ? scenario.interview.title : "聞いた話は 何度でも聞き直せる" })]),
       el("p.trpg-interview-prompt", { text: interviewCopy(scenario.interview.prompt) }),
       el("div.trpg-topic-list", scenario.interview.topics.map(topic => {
         const asked = state.asked.includes(topic.id), spent = !asked && !left;
@@ -1254,7 +1254,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     // ステージ縮小後も、保存・見送りのどちらにも44px以上の高さを残す。
     const touchTarget = { minHeight: "max(54px, calc(44px / var(--k, 1)))" };
     pop = modal("リプレイを保存しますか？", el("p.trpg-modal-intro", {
-      text: "保存すると、この回の選択・出目・結末を本棚で見返せます。保存しなくても、本編の進行は残ります。",
+      text: "保存すると この回の選択・出目・結末を本棚で見返せます 保存しなくても 本編の進行は残ります",
     }), [
       button("保存する", "trpg-replay-save-yes", () => decide(true), { class: "primary", style: touchTarget }),
       button("保存しない", "trpg-replay-save-no", () => decide(false), { style: touchTarget }),
@@ -1365,7 +1365,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
           audio.play(result.special === "critical" || result.special === "fumble" ? result.special : result.grade);
           if (result.special === "critical" || result.special === "fumble") stageFx(impact(root, result.special));
         }, reduced ? 0 : 820);
-      }, { class: "trpg-search", title: "成功で2つ、ひと手間で1つ、違いそうな見立てが分かる",
+      }, { class: "trpg-search", title: "成功で2つ ひと手間で1つ 違いそうな見立てが分かる",
         "aria-label": "じっくり調べる。" + who + "の" + statLabel("eye") + "で判定。一度だけ。" + CHANCE_LABEL + " 約" + passChance(odds) + "%。成功 約" + odds.success + "%で違う見立てが2つ、ひと手間 約" + odds.mixed + "%で1つ分かる。" + modifiers });
       node.append(el("strong", { text: "じっくり調べる", "aria-hidden": "true" }), el("small", { "aria-hidden": "true" }, [
         modifiers + (experienceBonus ? " · " : " · 1回 · "),
@@ -1530,7 +1530,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     const tactic = kind === "twist" ? tacticStakeOf(scenario, session.snapshot().plan) : null;
     if (tactic) {
       const stake = presentation.fields[tactic.hintField] + "のヒント";
-      return { stake, long: "成功すると、" + stake + "が得られる", tactic };
+      return { stake, long: "成功すると " + stake + "が得られる", tactic };
     }
     const prize = STAKES[rewardKindOf(scenario, kind)];
     return prize ? { ...prize, stake: scenario.checks[kind].stake || prize.stake } : null;
@@ -1599,7 +1599,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
           aided ? el("small.trpg-choice-aid", { text: "助力で成功 約" + chanceRange(aided, "success"), title: skillLabel(check.helper) + "（連携札1枚）で" + CHANCE_LABEL + " 約" + chanceRange(aided), dataset: { test: "trpg-choice-aid" } }) : null,
           recommended || tied ? el("i.trpg-approach-best", { text: tied ? "同率" : "おすすめ", title: tied ? "おすすめと同じ成功率" : "いちばん成功しやすい",
             dataset: { test: tied ? "trpg-approach-tie" : "trpg-approach-best" } }) : null,
-          first ? el("i.trpg-approach-first", { text: "🔥＋1", title: "この役が初めて前に出る。盛り上がり＋1" }) : null,
+          first ? el("i.trpg-approach-first", { text: "🔥＋1", title: "この役が初めて前に出る 盛り上がり＋1" }) : null,
         ].filter(Boolean)),
       ]);
     });
@@ -1613,9 +1613,9 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
         helpToggle("宣言のしかた", "trpg-declare-help", [
           el("span", { text: presentation.declareHint || "" }),
           el("span.trpg-declare-rule", { text: presentation.target || ("目標値" + DICE.success) }),
-          el("span.trpg-declare-rule", { text: "20の目が出たらクリティカル。必ず成功" }),
-          el("span", { text: "札の下の帯は見込みを表す。金は成功、緑はひと手間。ごほうびは金の成功だけ。「同率」はおすすめと同じ成功率。「🔥＋1」は初めての見せ場。選ぶと盛り上がりが1上がる。" }),
-          ...(STAKES[rewardKindOf(scenario, kind)] ? [el("span", { text: "「成功で ○○」は、成功した時のごほうび " + STAKES[rewardKindOf(scenario, kind)].long })] : []),
+          el("span.trpg-declare-rule", { text: "20の目が出たらクリティカル 必ず成功" }),
+          el("span", { text: "札の下の帯は見込みを表す 金は成功 緑はひと手間 ごほうびは金の成功だけ 「同率」はおすすめと同じ成功率 「🔥＋1」は初めての見せ場 選ぶと盛り上がりが1上がる" }),
+          ...(STAKES[rewardKindOf(scenario, kind)] ? [el("span", { text: "「成功で ○○」は 成功した時のごほうび " + STAKES[rewardKindOf(scenario, kind)].long })] : []),
         ]),
         included.length ? el("small.trpg-declare-included", { text: included.join("・"), dataset: { test: "trpg-declare-included" } }) : null,
       ].filter(Boolean)),
@@ -1657,8 +1657,8 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
           dataset: { test: "trpg-odds-" + grade } }),
         el("span", { text: label }), el("small", { text: threshold }),
       ]))), el("p", { text: predicted.potentialBonus
-        ? "見立てが合っていれば、さらに＋" + predicted.potentialBonus + "。正誤は振ったあとに分かります。"
-        : "20の目が出たら必ず成功（クリティカル）。どの出目でも物語は続きます。" }));
+        ? "見立てが合っていれば さらに＋" + predicted.potentialBonus + " 正誤は振ったあとに分かります"
+        : "20の目が出たら必ず成功（クリティカル） どの出目でも物語は続きます" }));
     }
     const state = session.snapshot();
     const support = helper && !state.used[helper] && state.teamwork > 0
@@ -1944,13 +1944,13 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   function openNotes() {
     let pop;
     pop = modal("調査メモを読み比べる", [
-      el("p.trpg-modal-intro", { text: "何を見て、何に気づいた？ メモの再読は調査回数も危機も使いません。" }),
+      el("p.trpg-modal-intro", { text: "何を見て 何に気づいた？ メモの再読は調査回数も危機も使いません" }),
       el("div.trpg-notes-grid", noteCards()),
     ], [button("卓に戻る", "trpg-notes-close", () => pop.close(), { class: "primary" })], { wide: true, skin: "trpg-notes-stage" });
   }
   function noteCards() {
     const { clues, asked } = session.snapshot();
-    if (!clues.length && !asked.length) return [el("p", { text: "部屋を調べると、ここに手がかりが残ります。" })];
+    if (!clues.length && !asked.length) return [el("p", { text: "部屋を調べると ここに手がかりが残ります" })];
     return [...clues.map((id, i) => {
       const e = session.profile.evidence[id];
       return el("article.trpg-note-card", [
@@ -1997,7 +1997,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
         el("ul", STAR_MARKS.map(([key, label, detail]) => el("li", { dataset: { lit: String(result.rating.marks[key]) } }, [
           el("strong", { text: (result.rating.marks[key] ? "★ " : "☆ ") + label }),
           el("span", { text: key === "insight" ? "見立て「" + hypothesis.label + "」 · " + (result.rating.marks.insight ? "的中" : "真相は別にあった")
-            : key === "plan" ? (result.rating.marks.plan ? detail : "別の結末へ。手がかりを読み直すと、もう一つの扉がある")
+            : key === "plan" ? (result.rating.marks.plan ? detail : "別の結末へ 手がかりを読み直すと もう一つの扉がある")
             : "成功 " + result.checks.filter(c => c.grade === "success").length + "/" + result.checks.length + (result.search ? "（追加調査の1回を除く）" : "") + (result.rating.marks.dice ? " · " + detail : "") }),
         ]))),
       ]),
@@ -2021,7 +2021,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
           ]) : null].filter(Boolean)),
         ]),
       ]),
-      el("p.trpg-recap-rule", { text: "選んだ提案が結末を、サイコロがそこまでの出来事と手がかりを作りました。" }),
+      el("p.trpg-recap-rule", { text: "選んだ提案が結末を サイコロがそこまでの出来事と手がかりを作りました" }),
       el("details.trpg-recap-more", [el("summary", { text: "手がかりを読み返す" }), el("div.trpg-notes-grid", noteCards())]),
     ], [button("結末に戻る", "trpg-recap-close", () => pop.close(), { class: "primary" })], { wide: true });
   }
@@ -2046,14 +2046,14 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       face: new URL("../../img/ui/face_icons/new/face_sai.webp", import.meta.url).href,
       steps: [
         { target: '.trpg-cover-person:has([data-part="gm"])', text: gm === "sai"
-          ? "この卓のGMは私です。場面をお話ししますから、どう動くか選んでください"
-          : `この卓のGMは${name(gm)}さんです。場面を聞いて、どう動くか選んでください` },
-        ...(scenario.builder ? [{ target: '[data-test="trpg-build"]', text: "演じる役はここで作れます。得意なことを選んでみましょう" }] : []),
-        { target: '[data-test="trpg-sheets"]', text: "役の得意なことやスキルは、ここからシートを開くと読めます" },
-        { target: '[data-test="trpg-help"]', text: "判定は出目二つと能力を足して、30以上で成功。細かい決まりはこの「？」でどうぞ" },
+          ? "この卓のGMは私です 場面をお話ししますから どう動くか選んでください"
+          : `この卓のGMは${name(gm)}さんです 場面を聞いて どう動くか選んでください` },
+        ...(scenario.builder ? [{ target: '[data-test="trpg-build"]', text: "演じる役はここで作れます 得意なことを選んでみましょう" }] : []),
+        { target: '[data-test="trpg-sheets"]', text: "役の得意なことやスキルは ここからシートを開くと読めます" },
+        { target: '[data-test="trpg-help"]', text: "判定は出目二つと能力を足して 30以上で成功 細かい決まりはこの「？」でどうぞ" },
         { target: '[data-test="trpg-start"]', text: practice
-          ? "本を開く前に、短いお話で一度振ってみましょう。練習はいつでもやめられますよ"
-          : "さあ、物語をはじめましょう。どんな目が出ても、そこからお話は続きます" },
+          ? "本を開く前に 短いお話で一度振ってみましょう 練習はいつでもやめられますよ"
+          : "さあ 物語をはじめましょう どんな目が出ても そこからお話は続きます" },
       ],
       onClose: () => {
         if (!practice || !sheets[PLAYER_SEAT]) { onTutorialDone(); return; }
@@ -2074,12 +2074,12 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     root.append(panelNode);
   }
   const PANELS = {
-    welcome: () => [el("strong.trpg-tutorial-big", { text: "TRPG" }), el("span", { text: "＝ みんなで物語を作る、ルールのあるごっこ遊び" }),
+    welcome: () => [el("strong.trpg-tutorial-big", { text: "TRPG" }), el("span", { text: "＝ みんなで物語を作る ルールのあるごっこ遊び" }),
       el("div.trpg-tutorial-row", [el("i", { text: "話す" }), el("i", { text: "選ぶ" }), el("i", { text: "サイコロ" }), el("i", { text: "物語が進む" })])],
     table: () => [el("div.trpg-tutorial-seats", scenario.cast.map(c => el("div", { dataset: { part: c.part === "GM" ? "gm" : "pl" } }, [
       el("span.trpg-tutorial-face", c.part === "GM" ? gmFace() : realFace(c.id)),
       el("b", { text: c.part === "GM" ? "GM" : "PL" }), el("small", { text: name(c.id) })]))),
-      el("p", { text: "GM＝ゲームマスター。お話を進める語り手 · PL＝役を演じて遊ぶ人" })],
+      el("p", { text: "GM＝ゲームマスター お話を進める語り手 · PL＝役を演じて遊ぶ人" })],
     sheet: () => {
       const me = sheets[PLAYER_SEAT];
       return me ? [el("div.trpg-tutorial-sheet", [el("strong", { text: "PC ＝ " + me.name }), el("small", { text: me.title || "" }),
@@ -2088,19 +2088,19 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     },
     declare: () => [el("strong", { text: "どうする？" }), el("div.trpg-tutorial-row.trpg-tutorial-cards", [
       el("i", { text: "話しかける · 話術" }), el("i", { class: "best", text: "様子を見る · 観察  おすすめ" }), el("i", { text: "準備する · 手際" })]),
-      el("p", { text: "誰が、何をするかを選ぶだけ。数字が大きい能力ほど成功しやすい" })],
+      el("p", { text: "誰が 何をするかを選ぶだけ 数字が大きい能力ほど成功しやすい" })],
     roll: () => [el("div.trpg-tutorial-row.trpg-tutorial-dice", [el("b", { text: "14" }), el("span", { text: "＋" }), el("b", { text: "12" }),
       el("span", { text: "＋ 能力 4 ＝" }), el("strong", { text: "30" })]), el("p", { text: "30以上で成功 · 19〜29でひと手間 · 18以下は思わぬ出来事" }),
       el("p", { text: "20の目が出たらクリティカル＝必ず成功 · 成功にはごほうび" })],
     aid: () => [el("div.trpg-tutorial-row", [el("i", { text: "連携札 2枚" }), el("i", { class: "best", text: "仲間のスキル ＋" + DICE.support }), el("i", { text: "あなたのスキル 振り直し" })]),
-      el("p", { text: "スキルは一人一度。使うたび、みんなの連携札を1枚使う" })],
+      el("p", { text: "スキルは一人一度 使うたび みんなの連携札を1枚使う" })],
     fail: () => [el("div.trpg-tutorial-row", [el("i", { text: "うまくいった" }), el("i", { text: "ひと手間かかる" }), el("i", { text: "思わぬ出来事" })]),
-      el("p", { text: "どれでも物語は続く。失敗も、卓の楽しみ" })],
-    build: () => [el("strong", { text: "あなたの役を作ろう" }), el("p", { text: "表紙の「キャラクターを作る」で、役どころを選ぶ。迷ったら、おすすめのままでOK" })],
+      el("p", { text: "どれでも物語は続く 失敗も 卓の楽しみ" })],
+    build: () => [el("strong", { text: "あなたの役を作ろう" }), el("p", { text: "表紙の「キャラクターを作る」で 役どころを選ぶ 迷ったら おすすめのままでOK" })],
   };
   /** 成長点の札（TRF13）: 部のランクで、はじめの役の能力が上がっている。 */
   function growthChip() {
-    return session.growth ? el("i.trpg-growth-chip", { dataset: { test: "trpg-growth" }, text: "成長点 ＋" + session.growth, title: "部のランクで、はじめの役の能力が上がっている" }) : null;
+    return session.growth ? el("i.trpg-growth-chip", { dataset: { test: "trpg-growth" }, text: "成長点 ＋" + session.growth, title: "部のランクで はじめの役の能力が上がっている" }) : null;
   }
   /** The player's character on the cover: who you will play tonight, and the door to remake them. */
   function pcCard() {
@@ -2155,8 +2155,8 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
             button("？", "trpg-builder-help", () => { explain = !explain; render("trpg-builder-help"); },
               { class: "small trpg-help-button", title: "能力の説明", "aria-label": "能力の説明", "aria-pressed": String(explain) })]),
           advanced ? el("p.trpg-builder-points", { dataset: { test: "trpg-stat-points", left: String(left) }, "aria-live": "polite" },
-            [el("strong", { text: "残り " + left + " 点" }), el("span", { text: " · 合計 " + budget + " 点、各 " + builder.min + "〜" + builder.max }), growthChip()].filter(Boolean))
-            : el("p.trpg-builder-easy", ["能力は、選んだ役どころで決まります。数字が大きいほど得意", growthChip()].filter(Boolean)),
+            [el("strong", { text: "残り " + left + " 点" }), el("span", { text: " · 合計 " + budget + " 点 各 " + builder.min + "〜" + builder.max }), growthChip()].filter(Boolean))
+            : el("p.trpg-builder-easy", ["能力は 選んだ役どころで決まります 数字が大きいほど得意", growthChip()].filter(Boolean)),
           button(advanced ? "役どころのおすすめに戻す" : "能力を自分で割り振る（慣れてきたら）", "trpg-builder-advanced", () => {
             advanced = !advanced;
             if (!advanced) draft.stats = grownStats(builder, preset().stats, session.growth);
@@ -2171,8 +2171,8 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
               { class: "small", disabled: draft.stats[key] >= builder.max || left <= 0, "aria-label": statLabel(key) + "を上げる" }) : null,
             el("small.trpg-builder-stat-help", { text: (builder.statHelp?.[key] || "") + (usedIn(key).length ? " · この物語では「" + usedIn(key).join("」「") + "」" : "") }),
           ].filter(Boolean))])),
-          el("p.trpg-builder-hint", { text: advanced ? (left > 0 ? "残りの点を振り分けよう。余らせても構わない" : "判定は20面ダイス2個の合計 ＋ その場面で使う能力値")
-            : "判定は20面ダイス2個の合計 ＋ その場面で使う能力値。計算は画面がします" }),
+          el("p.trpg-builder-hint", { text: advanced ? (left > 0 ? "残りの点を振り分けよう 余らせても構わない" : "判定は20面ダイス2個の合計 ＋ その場面で使う能力値")
+            : "判定は20面ダイス2個の合計 ＋ その場面で使う能力値 計算は画面がします" }),
         ]),
       );
       syncConfirm();
@@ -2220,7 +2220,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       pc.likes ? el("p.trpg-sheet-likes", { dataset: { test: "trpg-sheet-likes-" + seat } }, [el("strong", { text: "好きなもの " }), pc.likes]) : null,
       player?.ability ? el("p.trpg-sheet-ability", { dataset: { spent: String(!!state.used[player.id]) } },
         [el("strong", { text: "スキル「" + player.ability + "」" }), el("span", { text: player.abilityText + (state.used[player.id] ? " · 使用済" : "") })]) : null,
-      el("small.trpg-sheet-acted", { text: player && state.acted[player.id] ? "この卓で " + state.acted[player.id] + " 回、前に出た" : "まだ前に出ていない" }),
+      el("small.trpg-sheet-acted", { text: player && state.acted[player.id] ? "この卓で " + state.acted[player.id] + " 回 前に出た" : "まだ前に出ていない" }),
     ].filter(Boolean));
   }
   function openSheets(seat = PLAYER_SEAT) {
@@ -2244,7 +2244,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       if (grid.clientWidth) mark(Math.round(grid.scrollLeft / grid.clientWidth));
     });
     const pop = modal(presentation.sheetTitle || "キャラクターシート", [
-      el("p.trpg-modal-intro", { text: "判定は20面ダイス2個の合計 ＋ 宣言した行動の能力値。スキルは一人一度、連携札を1枚使います。" }),
+      el("p.trpg-modal-intro", { text: "判定は20面ダイス2個の合計 ＋ 宣言した行動の能力値 スキルは一人一度 連携札を1枚使います" }),
       el("div.trpg-sheet-tabs", { role: "group", "aria-label": "役を選ぶ" }, tabs), grid,
     ], [button("卓に戻る", "trpg-sheets-close", () => pop.close(), { class: "primary" })], { wide: true, skin: "trpg-sheet-stage" });
     select(initial);
@@ -2256,7 +2256,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
         : (line.puppet ? "コロちゃん" + (line.gm ? "（" + GM_TITLE + "）" : "") : line.gm ? GM_TITLE + "（" + name(line.speaker) + "）" : name(line.speaker)) + (line.role ? " · " + line.role : "") }),
       el("span.trpg-log-face", { "aria-hidden": "true" }, realFace(line.speaker, line.face)),
       line.text,
-    ])) : [el("p", { text: "卓を始めると、ここに会話が残ります。" })];
+    ])) : [el("p", { text: "卓を始めると ここに会話が残ります" })];
     let pop;
     pop = modal("卓のログ", rows, [button("卓に戻る", "trpg-log-close", () => pop.close(), { class: "primary" })]);
     pop?.box.querySelector(".trpg-modal-body")?.scrollTo(0, 99999);
@@ -2267,49 +2267,49 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     pop = modal("この卓の遊び方", [
       head("用語"),
       el("dl.trpg-help-glossary", [
-        el("dt", { text: "GM" }), el("dd", { text: "ゲームマスター。場面を説明し、登場人物を演じる語り手。席にGMの印がついている人" }),
-        el("dt", { text: "PL" }), el("dd", { text: "遊ぶ人。物語の中の役を一人ずつ演じる" }),
-        el("dt", { text: "PC" }), el("dd", { text: "PLが演じる役。得意・不得意はキャラクターシートの能力値" }),
-        el("dt", { text: "判定" }), el("dd", { text: "サイコロ二つ＋能力値。30以上で成功。失敗しても物語は続く" }),
-        el("dt", { text: "クリティカル" }), el("dd", { text: "20の目が出ること。合計がいくつでも、必ず成功" }),
-        el("dt", { text: "ファンブル" }), el("dd", { text: "1の目が出て、判定の結果が「思わぬ出来事」になったとき" }),
+        el("dt", { text: "GM" }), el("dd", { text: "ゲームマスター 場面を説明し 登場人物を演じる語り手 席にGMの印がついている人" }),
+        el("dt", { text: "PL" }), el("dd", { text: "遊ぶ人 物語の中の役を一人ずつ演じる" }),
+        el("dt", { text: "PC" }), el("dd", { text: "PLが演じる役 得意・不得意はキャラクターシートの能力値" }),
+        el("dt", { text: "判定" }), el("dd", { text: "サイコロ二つ＋能力値 30以上で成功 失敗しても物語は続く" }),
+        el("dt", { text: "クリティカル" }), el("dd", { text: "20の目が出ること 合計がいくつでも 必ず成功" }),
+        el("dt", { text: "ファンブル" }), el("dd", { text: "1の目が出て 判定の結果が「思わぬ出来事」になったとき" }),
       ]),
       head("会話と調査"),
-      el("p", { text: "配役を飛ばしても、物語の冒頭から読めます。飛ばした台詞は右上の会話ログに残ります。" }),
-      ...(scenario.interludes?.length ? [el("p", { text: "2か所調べたら、見立てを決める前に右上の「幕間に参加」をどうぞ。調査回数は使いません。同じ本を遊ぶと、まだ見ていない幕間が優先されます。" })] : []),
+      el("p", { text: "配役を飛ばしても 物語の冒頭から読めます 飛ばした台詞は右上の会話ログに残ります" }),
+      ...(scenario.interludes?.length ? [el("p", { text: "2か所調べたら 見立てを決める前に右上の「幕間に参加」をどうぞ 調査回数は使いません 同じ本を遊ぶと まだ見ていない幕間が優先されます" })] : []),
       head("画面の印"),
       el("dl.trpg-help-glossary", [
-        el("dt", { text: "成功で ○○" }), el("dd", { text: "その判定に成功した時のごほうび。振る前にGMが告げる" }),
-        el("dt", { text: "見込みの帯" }), el("dd", { text: "行動のカードの帯。金＝成功、緑＝ひと手間、残り＝思わぬ出来事の見込み。「成功＋ひと手間」は金と緑の合計" }),
+        el("dt", { text: "成功で ○○" }), el("dd", { text: "その判定に成功した時のごほうび 振る前にGMが告げる" }),
+        el("dt", { text: "見込みの帯" }), el("dd", { text: "行動のカードの帯 金＝成功 緑＝ひと手間 残り＝思わぬ出来事の見込み 「成功＋ひと手間」は金と緑の合計" }),
         el("dt", { text: "おすすめ" }), el("dd", { text: "いちばん成功しやすい行動" }),
-        el("dt", { text: "見せ場 ＋1" }), el("dd", { text: "その役が初めて前に出る時。自分の役も仲間の役も、卓の盛り上がりが1上がる" }),
-        el("dt", { text: "緑の星" }), el("dd", { text: "最後に相談した仲間が気にしている場所。星のついた場所を調べ終えたら、その仲間と推理できる。相談と聞き直しは回数を使わない" }),
-        el("dt", { text: "× 合わなそう" }), el("dd", { text: "GMのヒント。今夜の事情に合わない選択肢。選ぶことはできる" }),
-        el("dt", { text: "じっくり調べる" }), el("dd", { text: "見立てを選ぶ前に一度だけ、自分の役の" + statLabel("eye") + "で判定。勢いは使わず、星の評価にも含めない。成功で2つ、ひと手間で1つ、違う見立てに「× 違いそう」が付く" }),
+        el("dt", { text: "見せ場 ＋1" }), el("dd", { text: "その役が初めて前に出る時 自分の役も仲間の役も 卓の盛り上がりが1上がる" }),
+        el("dt", { text: "緑の星" }), el("dd", { text: "最後に相談した仲間が気にしている場所 星のついた場所を調べ終えたら その仲間と推理できる 相談と聞き直しは回数を使わない" }),
+        el("dt", { text: "× 合わなそう" }), el("dd", { text: "GMのヒント 今夜の事情に合わない選択肢 選ぶことはできる" }),
+        el("dt", { text: "じっくり調べる" }), el("dd", { text: "見立てを選ぶ前に一度だけ 自分の役の" + statLabel("eye") + "で判定 勢いは使わず 星の評価にも含めない 成功で2つ ひと手間で1つ 違う見立てに「× 違いそう」が付く" }),
         el("dt", { text: "あと1……！" }), el("dd", { text: "成功に1〜2足りなかった出目" }),
-        el("dt", { text: "会心の印" }), el("dd", { text: "最後の判定に成功した卓。結末に「会心のクライマックス」と出る" }),
+        el("dt", { text: "会心の印" }), el("dd", { text: "最後の判定に成功した卓 結末に「会心のクライマックス」と出る" }),
       ]),
       head("この物語の進め方"),
       el("p", { text: presentation.help }),
       head("判定"),
       el("p", { text: Object.keys(sheets).length
-        ? "場面ごとに、誰が・どの能力で動くかを宣言します。判定は20面ダイス二つの合計に、そのキャラクターの能力値を足します。30以上は成功、19〜29はひと手間、18以下は思わぬ出来事。20の目が出たら、合計にかかわらず成功（クリティカル）。どの結果でも物語は続きます。"
-        : "判定は20面ダイス二つの合計に＋3。30以上は成功、19〜29はひと手間、18以下は思わぬ出来事。20の目が出たら、合計にかかわらず成功（クリティカル）。どの結果でも物語は続きます。" }),
-      ...(session.snapshot().experienceBonus ? [el("p", { text: "TRPGの経験で、全員の判定に＋" + session.snapshot().experienceBonus + "。「じっくり調べる」にも効きます。" })] : []),
+        ? "場面ごとに 誰が・どの能力で動くかを宣言します 判定は20面ダイス二つの合計に そのキャラクターの能力値を足します 30以上は成功 19〜29はひと手間 18以下は思わぬ出来事 20の目が出たら 合計にかかわらず成功（クリティカル） どの結果でも物語は続きます"
+        : "判定は20面ダイス二つの合計に＋3 30以上は成功 19〜29はひと手間 18以下は思わぬ出来事 20の目が出たら 合計にかかわらず成功（クリティカル） どの結果でも物語は続きます" }),
+      ...(session.snapshot().experienceBonus ? [el("p", { text: "TRPGの経験で 全員の判定に＋" + session.snapshot().experienceBonus + " 「じっくり調べる」にも効きます" })] : []),
       head("成功のごほうび"),
-      el("p", { text: "判定の前に、GMが「成功すると何が起きるか」を告げます。" + (scenario.interview ? "最初の判定は、聞き込みで聞けることが1つ増えます。" : "")
-        + "途中の判定は、次の選択でGMが「合わないもの」に印をつけます（選ぶこともできます）。最後の判定は、結末に「会心のクライマックス」の印がつきます。" }),
-      ...(Object.keys(sheets).length ? [el("p", { text: "自分の役も仲間の役も、初めて前に出ると卓の盛り上がりが1上がります。能力値はキャラクターシートで見られます。" })] : []),
-      ...(scenario.builder ? [el("p", { text: "表紙の「キャラクターを作る」で、自分が演じる役の出自と能力値（合計" + (scenario.builder.points + session.growth) + "点）を決められます。" + (session.growth ? "部のランクの成長点 ＋" + session.growth + " を含みます。" : "") })] : []),
+      el("p", { text: "判定の前に GMが「成功すると何が起きるか」を告げます " + (scenario.interview ? "最初の判定は 聞き込みで聞けることが1つ増えます " : "")
+        + "途中の判定は 次の選択でGMが「合わないもの」に印をつけます（選ぶこともできます） 最後の判定は 結末に「会心のクライマックス」の印がつきます" }),
+      ...(Object.keys(sheets).length ? [el("p", { text: "自分の役も仲間の役も 初めて前に出ると卓の盛り上がりが1上がります 能力値はキャラクターシートで見られます" })] : []),
+      ...(scenario.builder ? [el("p", { text: "表紙の「キャラクターを作る」で 自分が演じる役の出自と能力値（合計" + (scenario.builder.points + session.growth) + "点）を決められます " + (session.growth ? "部のランクの成長点 ＋" + session.growth + " を含みます" : "") })] : []),
       head("札と盛り上がり"),
-      el("p", { text: "共有する連携札は2枚。スキルを使うたび1枚使います。クリティカル（20の目）が出ると、1枚戻ります。" }),
-      el("p", { text: "卓の盛り上がりは、うまくいった判定・思わぬ出来事・クリティカル・ファンブル・ゾロ目・役の見せ場・初めての相談・見立ての話し合いで上がります。" + HEAT.tiers.join("・") + "に届くたび、次の判定に勢い1つ（補正＋" + DICE.momentum + "、最大" + HEAT.momentumMax + "つ）。" }),
-      el("p", { text: "見立ての的中、事情に合う提案、判定で2回以上成功。それぞれ星が一つつきます。" }),
+      el("p", { text: "共有する連携札は2枚 スキルを使うたび1枚使います クリティカル（20の目）が出ると 1枚戻ります" }),
+      el("p", { text: "卓の盛り上がりは うまくいった判定・思わぬ出来事・クリティカル・ファンブル・ゾロ目・役の見せ場・初めての相談・見立ての話し合いで上がります " + HEAT.tiers.join("・") + "に届くたび 次の判定に勢い1つ（補正＋" + DICE.momentum + " 最大" + HEAT.momentumMax + "つ）" }),
+      el("p", { text: "見立ての的中 事情に合う提案 判定で2回以上成功 それぞれ星が一つつきます" }),
       ...scenario.cast.filter(c => c.part !== "GM").map(c => el("p.trpg-help-ability", { text: name(c.id) + "「" + c.ability + "」 · " + c.abilityText })),
-      el("p", { text: "スキルは各人一度ずつ。先に使うか、最後まで残すか、相談して決めましょう。" }),
-      el("p", { text: "仲間のスキルは、振る前に使うと決めれば判定に＋" + DICE.support + "。振り直しは、成功しなかった時だけ。小さい目のほうを振り直します（同じ目なら選べます）。新しい出目になるので、下がることもあります。" }),
+      el("p", { text: "スキルは各人一度ずつ 先に使うか 最後まで残すか 相談して決めましょう" }),
+      el("p", { text: "仲間のスキルは 振る前に使うと決めれば判定に＋" + DICE.support + " 振り直しは 成功しなかった時だけ 小さい目のほうを振り直します（同じ目なら選べます） 新しい出目になるので 下がることもあります" }),
       head("操作"),
-      el("p", { text: "会話中は、立ち絵や台詞をタップすると次へ。仲間の席を押すと、役とスキルを確認できます。" }),
+      el("p", { text: "会話中は 立ち絵や台詞をタップすると次へ 仲間の席を押すと 役とスキルを確認できます" }),
     ], [button("卓に戻る", "trpg-help-close", () => pop.close(), { class: "primary" })]);
   }
   function exit() {
@@ -2381,7 +2381,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   renderBody(); root.focus({ preventScroll: true });
   // 表紙の絵を先に出し、幕が開くころに残りを裏で読み始める。
   if (typeof window !== "undefined") setTimeout(() => { if (!disposed) warmTable(); }, 500);
-  if (resumed) log.push({ speaker: gm, text: "（しおりから、前回の続き）" });
+  if (resumed) log.push({ speaker: gm, text: "（しおりから 前回の続き）" });
   else if (tutorial && tutorialLines?.length) {
     if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
       entrance.finished.then(() => {

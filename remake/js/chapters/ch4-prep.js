@@ -38,7 +38,7 @@ export function chapterFourPrepEvents(prep) {
     },
     nightEvents: {
       [firstDay]: { id: "_ch4_prep_strategy", schedule: "fixed", pin: "tonari", teaser: "tonari", label: "持っていく配合",
-        beat: "夜。閉店後のtonariで、世界大会へ持っていく配合を決める──",
+        beat: "夜 閉店後のtonariで 世界大会へ持っていく配合を決める──",
         done: () => chapterFourRead(state, "ch4_strategy"),
         // 寝込んで昼の特訓を読めなかった日は、先に特訓から（場面の順は ch4-progress.js が守る）。
         run: async () => {

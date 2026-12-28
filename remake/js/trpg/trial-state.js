@@ -4,10 +4,10 @@ import { syncTrpgStock } from "./campaign.js";
 
 /** 試遊の始め方。どれも本編と同じ決まりで動く（違うのは、最初の状態だけ）。 */
 export const TRPG_TRIAL_PRESETS = Object.freeze([
-  { id: "ready", label: "夜 · 部員がそろっている", note: "部員の本は買ってある。すぐ卓を囲めます" },
-  { id: "fresh", label: "夜 · 部を作ったばかり", note: "部員はまだいない。店の常連と遊ぶ本と、勧誘から" },
+  { id: "ready", label: "夜 · 部員がそろっている", note: "部員の本は買ってある すぐ卓を囲めます" },
+  { id: "fresh", label: "夜 · 部を作ったばかり", note: "部員はまだいない 店の常連と遊ぶ本と 勧誘から" },
   { id: "finale", label: "夜 · 部員の物語を遊び終えた", note: "サイの最後の一冊が入荷しています" },
-  { id: "noon", label: "昼 · 本選びと店長の試遊", note: "卓を囲むのは夜。昼は買い物と「七つの灯り」" },
+  { id: "noon", label: "昼 · 本選びと店長の試遊", note: "卓を囲むのは夜 昼は買い物と「七つの灯り」" },
 ]);
 
 /**

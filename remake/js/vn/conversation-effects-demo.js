@@ -395,6 +395,6 @@ try {
   renderChips(); renderDesc();
   await start();
 } catch (error) {
-  status.textContent = "読み込みに失敗しました。再読み込みしてください。";
+  status.textContent = "読み込みに失敗しました 再読み込みしてください";
   console.error(error);
 }

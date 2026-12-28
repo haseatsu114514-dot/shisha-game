@@ -1,8 +1,8 @@
 // 体力の色と制作コンディション。HUD・大会・バイトが同じ境界を参照する。
 export const STAMINA_CONDITIONS = Object.freeze({
-  green: Object.freeze({ health: "green", label: "好調", hint: "手元が冴え、タイミングを合わせやすい", slow: 1.08, window: 1.15, focus: 1.1, bonusRate: 1.15, shiftBonus: 1000 }),
+  green: Object.freeze({ health: "green", label: "好調", hint: "手元が冴え タイミングを合わせやすい", slow: 1.08, window: 1.15, focus: 1.1, bonusRate: 1.15, shiftBonus: 1000 }),
   yellow: Object.freeze({ health: "yellow", label: "通常", hint: "いつもの調子で作れる", slow: 1, window: 1, focus: 1, bonusRate: 1, shiftBonus: 0 }),
-  red: Object.freeze({ health: "red", label: "不調", hint: "疲れで手元がぶれ、タイミングがシビア", slow: 0.82, window: 0.65, focus: 0.75, bonusRate: 0.5, shiftBonus: 0 }),
+  red: Object.freeze({ health: "red", label: "不調", hint: "疲れで手元がぶれ タイミングがシビア", slow: 0.82, window: 0.65, focus: 0.75, bonusRate: 0.5, shiftBonus: 0 }),
 });
 
 export function conditionForRatio(ratio) {

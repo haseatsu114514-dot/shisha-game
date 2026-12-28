@@ -16,26 +16,26 @@ export const CH2_FREE_NIGHTS = [2, 8];
 // #921の柚ヶ谷店の客席を夜景にした背景。県大会ホールや地元店と区別する。
 export const C_STATION_TASTING_BG = CITY_BACKGROUNDS.c_station_night;
 export const CH2_NIGHTS = [
-  { day: 3, pin: "naru", label: "なるの祝福", beat: "夜。なるの話を聞きに、KEMURIYAへ──", doneFlag: "_ch2_naru_warm_done", steps: [
+  { day: 3, pin: "naru", label: "なるの祝福", beat: "夜 なるの話を聞きに KEMURIYAへ──", doneFlag: "_ch2_naru_warm_done", steps: [
     { id: "ch2_naru_warm", file: "ch2_isolation" },
     { id: "remake_ch2_ageha_scout", file: "ch2_ageha_story", met: "ageha" },
     // 全体講評S6: あげはを見送ったあと、優勝目当ての客が大会の一台を半分残す。DAY4の居残りと炭の事故の前段。
     // DAY3の夜を読み終えた保存には足さない（夜ごと完了済み）。
     { id: "ch2_title_customer_half", file: "ch2_main", flag: "_stk_title_customer_half" },
   ] },
-  { day: 4, pin: "tonari", label: "焦げたソファ", beat: "夜。預けていたノートを取りに、閉店前のtonariへ──", steps: [
+  { day: 4, pin: "tonari", label: "焦げたソファ", beat: "夜 預けていたノートを取りに 閉店前のtonariへ──", steps: [
     // VOL17（#3097 計画 2-10）: ノートを取りに寄った満席の閉店前に、手伝いを頼まれてエプロンを結ぶ（県大会の控室の縮んだエプロンの前段）。
     // 事故を読んだ保存（途中保存を含む）には足さない
     { id: "ch2_full_house_help", file: "ch2_story_extra", when: ({ flags }) => !flags._ch2_read_ch2_sofa_burn },
     { id: "ch2_sofa_burn", file: "ch2_main" },
     { id: "ch2_abyss_baito", file: "ch2_main" },
   ] },
-  { day: 5, pin: "tonari", label: "遠くなった味", beat: "夜。閉店間際のtonariへ──", steps: [
+  { day: 5, pin: "tonari", label: "遠くなった味", beat: "夜 閉店間際のtonariへ──", steps: [
     // #929: 閉店前に神崎が挨拶に来て、前夜の事故を聞く。味の不調を先に読んだ保存では順序を戻さない
     { id: "ch2_kumicho_greeting", file: "ch2_main", when: ({ flags }) => !flags._ch2_read_ch2_slump_taste },
     { id: "ch2_slump_taste", file: "ch2_main", flag: "_ch2_taste_distant" },
   ] },
-  { day: 6, schedule: "preparation", deadline: 7, pin: "tonari", label: "残る匂い", beat: "夜。残る匂いのことが気になって、tonariへ──", prerequisites: ["_ch2_read_ch2_sofa_burn"], steps: [
+  { day: 6, schedule: "preparation", deadline: 7, pin: "tonari", label: "残る匂い", beat: "夜 残る匂いのことが気になって tonariへ──", prerequisites: ["_ch2_read_ch2_sofa_burn"], steps: [
     // #1652: 事故と味の不調が続いたあと、閉店前の炭替えを二人でやり遂げる短い成果。読了フラグは場面ごとの既定だけで、
     // 新しい進行フラグは足さない。DAY6の夜をすでに読み終えた保存は夜ごと完了済みなので読まない。
     // 全体講評S6: 半分残した客が、軽い一台を最後まで吸う。DAY3の場面を見た保存だけ、二人の炭替えの前に読む。
@@ -45,10 +45,10 @@ export const CH2_NIGHTS = [
     { id: "ch2_lingering_smell", file: "ch2_main" },
   ] },
   // EDENは章内DAY12が定休日（通算26日）。訪ねられるのはDAY7〜11で、DAY12の夜に救済する。
-  { day: 7, schedule: "visit", charId: "adam", deadline: 12, pin: "adam", label: "アダムとの距離", beat: "夜。アダムの試作を味わいに、EDENへ──", steps: [
+  { day: 7, schedule: "visit", charId: "adam", deadline: 12, pin: "adam", label: "アダムとの距離", beat: "夜 アダムの試作を味わいに EDENへ──", steps: [
     { id: "ch2_adam_distance", file: "ch2_isolation" },
   ] },
-  { day: 9, pin: "ch2_c_station", label: "アフサール新作の試煙会", beat: "夜。C.STATIONの試煙会へ──", steps: [
+  { day: 9, pin: "ch2_c_station", label: "アフサール新作の試煙会", beat: "夜 C.STATIONの試煙会へ──", steps: [
     // 全体講評S13: 開場前の客席で、博士が吸う間隔から不調に気づき、温度計を貸そうとする。
     // 選択の記録（_stk_kemuri_thermo_borrowed / _declined）は台本が付ける。試煙会を読み終えた保存には足さない。
     { id: "ch2_kemuri_thermometer", file: "ch2_main", bg: C_STATION_TASTING_BG, when: ({ flags }) =>
@@ -60,25 +60,25 @@ export const CH2_NIGHTS = [
     { id: "ch2_ageha_lesson", file: "ch2_story_extra", bg: C_STATION_TASTING_BG, when: ({ flags }) =>
       !flags._ch2_read_ch2_strawberry_sample },
   ] },
-  { day: 10, pin: "tonari", label: "スミさんの沈黙", beat: "夜。配合ノートのある、閉店間際のtonariへ──", steps: [
+  { day: 10, pin: "tonari", label: "スミさんの沈黙", beat: "夜 配合ノートのある 閉店間際のtonariへ──", steps: [
     // #1733: ノートを受け取りに寄った閉店間際にあげはが来る→駅まで送って店へ戻り、半分灯りの落ちた店でスミさんの話を聞く
     { id: "remake_ch2_ageha_slump", file: "ch2_ageha_story" },
     { id: "ch2_sumi_silence", file: "ch2_main" },
     // VOL17（#3097 計画 2-10）: ノートを取らずに帰る道で、スマホに練習の採点表を作る（DAY11の「開いたままの採点表」の前段）
     { id: "ch2_phone_score_sheet", file: "ch2_story_extra" },
   ] },
-  { day: 11, pin: "naru", label: "なるの言葉", beat: "夜。試作の話をしに、KEMURIYAへ──", steps: [
+  { day: 11, pin: "naru", label: "なるの言葉", beat: "夜 試作の話をしに KEMURIYAへ──", steps: [
     { id: "ch2_naru_confrontation", file: "ch2_isolation" },
   ] },
   // 正本どおり「DAY12の夜、ぺぱーみんとからの帰り」に閉じたKEMURIYAを見る。訪問は夜の行動だけ（昼はいつもの来店）。
   // 夜にほかの所へ行った時は、その夜に救済で読む。前夜（DAY13）へは持ち越さない。
-  { day: 12, schedule: "visit", charId: "minto", slots: [1], deadline: 12, pin: "minto", label: "みんとの心配", beat: "夜。みんとの様子を見に、PEPPERMINTへ──", steps: [
+  { day: 12, schedule: "visit", charId: "minto", slots: [1], deadline: 12, pin: "minto", label: "みんとの心配", beat: "夜 みんとの様子を見に PEPPERMINTへ──", steps: [
     { id: "ch2_minto_warning", file: "ch2_isolation" },
     // #929: 帰り道のKEMURIYA。DAY11の選択の記録がある時だけ、距離の違いを見せる
     { id: "ch2_naru_window", file: "ch2_isolation", bg: CH2_SCENE_BACKGROUNDS.naruWindow, when: ({ flags }) =>
       !flags._ch2_read_ch2_tsumugi_color && !!(flags._ch2_naru_listened || flags._ch2_naru_hurt) },
   ] },
-  { day: 13, pin: "tonari", label: "大会前夜", beat: "夜。大会前夜のtonariへ──", steps: [
+  { day: 13, pin: "tonari", label: "大会前夜", beat: "夜 大会前夜のtonariへ──", steps: [
     { id: "ch2_tsumugi_color", file: "ch2_isolation" },
     { id: "remake_ch2_eve_arrival", file: "remake_ch2", bg: CH2_SCENE_BACKGROUNDS.venueBench },
     // #929: あげはが搬入の確認へ行った間に、クラウドと一曲。前夜を読み終えた保存には足さない

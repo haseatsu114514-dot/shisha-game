@@ -25,7 +25,7 @@ export async function chooseVersion(stored, includeLatest = true) {
     choices.push({ label, sub, value: { version, slots }, test: "backup-version-" + version.revision });
   }
   if (!choices.length) throw new Error("cloud-save-invalid-remote");
-  return modal({ title: "どこから再開しますか？", body: "章・日付と保存した時刻を確認してください。", options: [...choices, cancel] });
+  return modal({ title: "どこから再開しますか？", body: "章・日付と保存した時刻を確認してください", options: [...choices, cancel] });
 }
 
 export async function runRecovery({ action, config, readLocal, current, notify }) {
@@ -35,7 +35,7 @@ export async function runRecovery({ action, config, readLocal, current, notify }
   const token = backupStatus().token;
   if (!api || !current()) return;
   if (localStorage.getItem(CLOUD_SAVE_SESSION_KEY) === "1" && !active) {
-    return notify("Google に接続中です。別の復旧カードを使うなら、オンラインのセーブを確認してからログアウトしてください。");
+    return notify("Google に接続中です 別の復旧カードを使うなら オンラインのセーブを確認してからログアウトしてください");
   }
   const unchanged = async () => {
     const now = await readLocal();
@@ -45,14 +45,14 @@ export async function runRecovery({ action, config, readLocal, current, notify }
   if (action === "retry") {
     if (!active || !local) throw conflict();
     await uploadCard(config, active, local, backupStatus().protect);
-    if (finishBackup(token)) await notify("復旧カードに最新の進行をバックアップしました。");
+    if (finishBackup(token)) await notify("復旧カードに最新の進行をバックアップしました");
     return;
   }
   const device = newSecret();
   if (action === "create" || action === "offer") {
     if (active || !local) throw conflict();
     const accepted = action === "offer" ? await offerRecoveryCard() :
-      await confirm("セーブデータを守ろう", "カードを1枚撮影し、保存できたか確認してください。その後の進行もサーバーに自動保存します。カードは他の人に見せないでください。", "復旧カードを作る", "card-confirm-create");
+      await confirm("セーブデータを守ろう", "カードを1枚撮影し 保存できたか確認してください その後の進行もサーバーに自動保存します カードは他の人に見せないでください", "復旧カードを作る", "card-confirm-create");
     if (!accepted) return;
     await unchanged();
     const card = newSecret();
@@ -67,18 +67,18 @@ export async function runRecovery({ action, config, readLocal, current, notify }
     await unchanged();
     bindDevice(config, result, device, digest);
     finishBackup(token);
-    await notify("バックアップしました。これからはセーブするたびに同じカードで戻せる進行が更新されます。");
+    await notify("バックアップしました これからはセーブするたびに同じカードで戻せる進行が更新されます");
     return;
   }
   const card = await pickRecoveryCard();
   if (!card || !current()) return;
   const stored = await api("read", { card });
   if (!current()) return;
-  if (active && active.id !== stored.id) return notify("別のカードに接続中です。混ざらないよう、別のブラウザで読み込んでください。");
+  if (active && active.id !== stored.id) return notify("別のカードに接続中です 混ざらないよう 別のブラウザで読み込んでください");
   const chosen = await chooseVersion(stored);
   if (!chosen || !current()) return;
   const before = local ? "この端末の" + saveHeadline(local.slots[0].s) + "を退避して置き換えます " : "";
-  if (!await confirm("復旧カードで再開", before + "新しいカードを撮影すると、切り替え後は古いカードと以前の端末からの自動保存が無効になります。", "新しいカードを表示", "card-confirm-restore")) return;
+  if (!await confirm("復旧カードで再開", before + "新しいカードを撮影すると 切り替え後は古いカードと以前の端末からの自動保存が無効になります", "新しいカードを表示", "card-confirm-restore")) return;
   const newCard = newSecret();
   if (!await showRecoveryCard(newCard)) return;
   await unchanged();
@@ -87,7 +87,7 @@ export async function runRecovery({ action, config, readLocal, current, notify }
     .catch(() => { throw new Error("card-rotate-unconfirmed"); });
   if (result.id !== stored.id || result.revision !== stored.revision) throw conflict();
   await unchanged();
-  if (!applySlots(chosen.slots)) return notify("端末に保存できませんでした。空き容量を確かめて、新しいカードで試してください。");
+  if (!applySlots(chosen.slots)) return notify("端末に保存できませんでした 空き容量を確かめて 新しいカードで試してください");
   bindDevice(config, result, device, stored.digest);
   const pending = pendingBackup(true);
   const restored = await readLocal();

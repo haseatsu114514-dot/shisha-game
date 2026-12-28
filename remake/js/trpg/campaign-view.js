@@ -24,19 +24,19 @@ import { participantStatus, recruitmentStatus, foundTrpgClub, tableStatus, syncT
 
 // 店の決まりは画面に常に出さず、右上の「？」で読む（#2719・ミニゲーム共通のUI方針）。
 const SHOP_HELP = [
-  ["夜の卓", "本編の予定や約束がない夜に遊べます（夜の1枠）。中断した本はしおりから続きを、結末を迎えた本ももう一度遊べます。"],
-  ["部のランク", "本ごとに、初クリアで＋2、見た結末1種類につき＋1、最高記録の星1つにつき＋1。部のランクが上がると、はじめが演じる役の成長点がランク2で＋1、ランク4で＋2になります。"],
-  ["本を買う", "入荷したシナリオ本を買うと、仲間と遊べます。買い物は時間を使いません。"],
-  ["9冊の物語", "部員の物語が1冊ずつ。部員なしで遊べる2冊は、サイと店の常連が卓を囲みます。部員の6冊を終えると、サイの最後の物語が入荷します。空いた席は常連が手伝います。"],
-  ["部活と勧誘", "相手から部活の話を聞いたら、好感度に関係なく対面で誘えます。追加の時間はかかりません。"],
-  ["昼の試遊（七つの灯り）", "サイコロの合計を7に近づけます。振り足すか、止めるか。7を超えると失敗です。無料で、時間も使いません。"],
+  ["夜の卓", "本編の予定や約束がない夜に遊べます（夜の1枠） 中断した本はしおりから続きを 結末を迎えた本ももう一度遊べます"],
+  ["部のランク", "本ごとに 初クリアで＋2 見た結末1種類につき＋1 最高記録の星1つにつき＋1 部のランクが上がると はじめが演じる役の成長点がランク2で＋1 ランク4で＋2になります"],
+  ["本を買う", "入荷したシナリオ本を買うと 仲間と遊べます 買い物は時間を使いません"],
+  ["9冊の物語", "部員の物語が1冊ずつ 部員なしで遊べる2冊は サイと店の常連が卓を囲みます 部員の6冊を終えると サイの最後の物語が入荷します 空いた席は常連が手伝います"],
+  ["部活と勧誘", "相手から部活の話を聞いたら 好感度に関係なく対面で誘えます 追加の時間はかかりません"],
+  ["昼の試遊（七つの灯り）", "サイコロの合計を7に近づけます 振り足すか 止めるか 7を超えると失敗です 無料で 時間も使いません"],
 ];
 
 /** Owns a shop/table screen. Only the supplied state and save callback may change. */
 export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy = () => false,
   readOnly = false, campaignEndings = false, closeLabel = "街へ戻る", signal, resources: suppliedResources = null, visitMember = null, greeted = false, trialNotes = null } = {}) {
   const help = campaignEndings || readOnly ? [...SHOP_HELP, ["三つのエンド",
-    "物語の結末とは別に、星の数でエンドが決まります。見立ての的中、望みに合う提案、判定に2回以上成功で星が1つずつ付きます。星3つでトゥルー、1〜2つでノーマル、0でバッド。どれでもクリアです。見た結末は自動で記録。遊んだ回を本棚で再生するには、終了時に「保存する」を選びます。"]] : SHOP_HELP;
+    "物語の結末とは別に 星の数でエンドが決まります 見立ての的中 望みに合う提案 判定に2回以上成功で星が1つずつ付きます 星3つでトゥルー 1〜2つでノーマル 0でバッド どれでもクリアです 見た結末は自動で記録 遊んだ回を本棚で再生するには 終了時に「保存する」を選びます"]] : SHOP_HELP;
   const abort = new AbortController();
   const sampleCache = new Map(); // 録音だけを本棚を閉じるまで共有。AudioContext は卓ごとに閉じる。
   const images = createImageBank(); // 本棚と卓で同じ絵（部屋・顔）を使うので、閉じるまで共有する。
@@ -97,7 +97,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
     const record = clubRecord(state, catalog);
     const { points, bonus, need } = record.experience;
     const experienceHelp = ["TRPG経験値 " + points + " · 全員の判定＋" + bonus,
-      "同じ本でも、遊び終えるたびに経験値が1増えます。累計" + EXPERIENCE_STEPS.join("・") + "で全員の判定に＋1ずつ。「じっくり調べる」にも効きます。"];
+      "同じ本でも 遊び終えるたびに経験値が1増えます 累計" + EXPERIENCE_STEPS.join("・") + "で全員の判定に＋1ずつ 「じっくり調べる」にも効きます"];
     // 設立の場面の1行。サイは「」、はじめは名前付き、地の文はそのまま
     const clubLine = line => line.speaker ? el("p.trpg-club-line", { dataset: { speaker: line.speaker } }, [
       el("small", { text: name(line.speaker) }), line.speaker === "hajime" && line.text.startsWith("（") ? line.text : "「" + line.text + "」",
@@ -116,7 +116,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
     ]);
     if (!completed) root.append(el("header.trpg-campaign-header", [
       el("div", [!readOnly ? storeLogo("trpg_bar", { width: 130, height: 72 }) : null, el("span.trpg-kicker", { text: readOnly ? "TABLE TALK MEMORIES" : "ボドゲカフェ / BOARD GAME CAFE" }),
-        el("h1", { text: readOnly ? "遊んだ記録" : daytime ? "昼の試遊と本選び" : "今夜、誰と物語を囲む？" })]),
+        el("h1", { text: readOnly ? "遊んだ記録" : daytime ? "昼の試遊と本選び" : "今夜 誰と物語を囲む？" })]),
       meta,
     ]));
     if (!readOnly && !completed) root.append(venueHost("sai", hostLine(trial
@@ -157,22 +157,22 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
       host.replaceChildren(root); root.focus({ preventScroll: true }); return;
     }
     root.append(el("p.trpg-campaign-notice", { role: "status", dataset: { test: "trpg-campaign-notice" },
-      text: message || (readOnly ? "第2章のボドゲカフェで遊んだ記録がここに残ります。"
-        : daytime ? trial ? "試遊は無料。いつでも物語の一覧へ戻れます。" : "昼は試遊と本選び。TRPGは夜にどうぞ。" : time.ok ? "" : time.reason) }));
+      text: message || (readOnly ? "第2章のボドゲカフェで遊んだ記録がここに残ります"
+        : daytime ? trial ? "試遊は無料 いつでも物語の一覧へ戻れます" : "昼は試遊と本選び TRPGは夜にどうぞ" : time.ok ? "" : time.reason) }));
     if (daytime) {
       const canTry = () => !disposed && getState() === owner && owner.slot === 0 && owner.phase === "daily"
         && `${owner.chapter}:${owner.day}:${owner.slot}` === visitStamp;
       const act = update => { if (!canTry()) { trial = null; render(); return; } trial = update(); render(); };
       const panel = el("section.trpg-day-trial", { dataset: { test: "trpg-day-trial" } }, [
         el("h2", { text: "店長と試遊 · 七つの灯り" }),
-        el("p", { text: "サイコロの合計を7に近づけよう。" }),
+        el("p", { text: "サイコロの合計を7に近づけよう" }),
       ]);
       if (trial) {
         panel.append(el("div.trpg-trial-score", { "aria-live": "polite" }, [
           el("span.trpg-trial-die", { text: trial.rolls.length ? "⚀⚁⚂⚃⚄⚅"[trial.rolls.at(-1) - 1] : "◇", "aria-hidden": "true" }),
           el("strong", { text: `${trial.total} / 7`, dataset: { test: "trpg-trial-total" } }),
           el("span", { text: trial.done ? trial.total > 7 ? "あふれた！" : trial.total === 7 ? "ぴったり！" : "ここで確定" : "" }),
-        ]), el("p", { text: trial.rolls.length ? "出た目：" + trial.rolls.join(" → ") : "最初の一振りをどうぞ。" }),
+        ]), el("p", { text: trial.rolls.length ? "出た目：" + trial.rolls.join(" → ") : "最初の一振りをどうぞ" }),
         el("div.trpg-trial-actions", [
           button("サイコロを振る", "trpg-trial-roll", () => act(() => rollDayTrial(trial, 1 + Math.floor(Math.random() * 6))), trial.done),
           button("ここで止める", "trpg-trial-stop", () => act(() => stopDayTrial(trial)), trial.done || !trial.rolls.length),
@@ -185,14 +185,14 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
     if (!readOnly && !state?.trpg?.club?.founded && state?.chapter >= catalog.unlockChapter && visitMember) {
       root.append(el("section.trpg-club-proposal", { dataset: { test: "trpg-club-proposal" } }, [
         el("span.trpg-kicker", { text: "六角サイからの提案" }),
-        el("h2", { text: "ここで、部活を作ってみませんか？" }),
+        el("h2", { text: "ここで 部活を作ってみませんか？" }),
         ...club.lines.map(clubLine),
         ...[
           ["店の仕事があると伝える", "trpg-club-choice-time", "proposal_time"],
           ["知り合いを誘うのは苦手と伝える", "trpg-club-choice-people", "proposal_people"],
         ].map(([label, test, choice]) => button(label, test, () => {
           // どちらの断り文句も「手伝う」返事に言い換えられる。
-          if (foundTrpgClub(getState(), catalog)) { save(); foundingChoice = choice; justFounded = true; render("「" + catalog.club.name + "」の部長になりました（いつの間にか）。相手の部活の話を聞いたら、対面で誘ってみよう。"); }
+          if (foundTrpgClub(getState(), catalog)) { save(); foundingChoice = choice; justFounded = true; render("「" + catalog.club.name + "」の部長になりました（いつの間にか） 相手の部活の話を聞いたら 対面で誘ってみよう"); }
         }, state.phase !== "daily")),
       ]));
       host.replaceChildren(root); root.focus({ preventScroll: true }); return;
@@ -226,7 +226,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
       }
       party.append(row);
     }
-    if (!party.children.length) party.append(el("p", { text: "街で部活の話を聞くと、一緒に遊べる物語が増えていきます。" }));
+    if (!party.children.length) party.append(el("p", { text: "街で部活の話を聞くと 一緒に遊べる物語が増えていきます" }));
     // 縦の本棚では本の大きさを変えず、名簿を開いた時だけ全員の予定と試遊の勧誘を出す。
     const roster = el("div.trpg-member-list", [party]);
     const recruiting = !!party.querySelector("button");
@@ -241,11 +241,11 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
       state?.trpg?.owned?.includes(scenario.id)
       && castTrpgTable(state, catalog, scenario, options).ok)) {
       root.append(el("p.trpg-campaign-notice", { dataset: { test: "trpg-preparation-notice" },
-        text: "最初の2冊は、部員がいなくても本を買えば遊べます。ほかの本は入荷条件と仲間の予定を確認しましょう。" }));
+        text: "最初の2冊は 部員がいなくても本を買えば遊べます ほかの本は入荷条件と仲間の予定を確認しましょう" }));
     }
     const dice = !readOnly && state ? diceShop(root, state, {
       isCurrent: () => !disposed && !busy && getState() === owner,
-      onBought: item => { save(); render(`「${item.name}」を買った。${item.effect}。`); },
+      onBought: item => { save(); render(`「${item.name}」を買った ${item.effect}`); },
     }) : null;
     if (dice) root.append(el("div.trpg-campaign-gear", { dataset: { test: "trpg-gear" } }, [dice]));
     // 本をめくって選ぶ（TRP11・2026-11-27 オーナー「本をめくってシナリオを決めるような洒落たものにしたい」）:
@@ -281,7 +281,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
       }, cast.ok ? [el("span", { text: "今夜の卓：" }), el("span.trpg-cast-names", { text: cast.participants.map(name).join("・") }), faces] : [cast.reason]);
       const copy = el("div.trpg-campaign-book-copy", [
         el("h2", { text: locked ? "？？？？？" : scenario.title }), el("p.trpg-campaign-book-tagline", { text: locked ? book.finale
-          ? progress.reason : "街で仲間を誘うと、その部員の本が入荷" : scenario.presentation.tagline }),
+          ? progress.reason : "街で仲間を誘うと その部員の本が入荷" : scenario.presentation.tagline }),
       ]);
       if (book.finale && !locked && !progress.ok) copy.append(el("p", {
         dataset: { test: "trpg-finale-progress" }, text: progress.reason,
@@ -307,8 +307,8 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
         copy.append(el("p.trpg-campaign-book-locked", { text: book.finale ? progress.reason : "🔒 まだ選べません" }));
       } else if (!owned) {
         copy.append(button("本を買う · " + yen(book.price), "trpg-buy-" + book.id, () => {
-            if (buyTrpgBook(getState(), catalog, book.id)) { save(); render(`「${scenario.title}」を購入しました。`); }
-            else render("購入できませんでした。所持金と入荷状況を確認してください。");
+            if (buyTrpgBook(getState(), catalog, book.id)) { save(); render(`「${scenario.title}」を購入しました`); }
+            else render("購入できませんでした 所持金と入荷状況を確認してください");
           }, readOnly || spendableMoney(state) < book.price));
       } else {
         copy.append(castLine(), ...playButtons(book, scenario, cast, "この仲間で遊ぶ"));
@@ -458,7 +458,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
         details.length ? el("small.trpg-merits", { text: details.join("　") }) : null,
       ]),
       record.growth ? el("i.trpg-campaign-club-growth", { "aria-hidden": "true", dataset: { test: "trpg-club-growth", up: String(!!gain?.growthUp) },
-        title: "部のランクが上がると、はじめの役の能力に成長点が付く" },
+        title: "部のランクが上がると はじめの役の能力に成長点が付く" },
         [el("span", { text: "はじめの役 " }), "能力＋" + record.growth]) : null,
     ].filter(Boolean));
   }
@@ -569,14 +569,14 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
               if (decided || disposed || getState() !== state) return "";
               decided = true;
               if (!keep) {
-                if (progressSaved) archiveStatus = "リプレイは保存しませんでした。";
+                if (progressSaved) archiveStatus = "リプレイは保存しませんでした";
                 return archiveStatus;
               }
               let outcome = "failed";
               try { outcome = saveTrpgReplay(state, scenario.id, makeReplay(), save); } catch { /* 完了済みの進行は残す */ }
-              if (outcome === "saved") archiveStatus = "本棚にリプレイを保存しました。";
-              else if (outcome === "full") archiveStatus += "本棚の保存上限に達しました。前のリプレイは残っています。";
-              else if (outcome === "failed") archiveStatus += "本棚にリプレイを保存できませんでした。";
+              if (outcome === "saved") archiveStatus = "本棚にリプレイを保存しました";
+              else if (outcome === "full") archiveStatus += "本棚の保存上限に達しました 前のリプレイは残っています";
+              else if (outcome === "failed") archiveStatus += "本棚にリプレイを保存できませんでした";
               return archiveStatus;
             }) };
           }
@@ -585,10 +585,10 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
       if (disposed) return;
       busy = false;
       if (completed) render(); else render(getState()?.trpg?.bookmark?.id === scenario.id
-        ? "卓を片付けました。しおりを挟んだので、次は続きから遊べます。" : "卓を片付けました。また最初から遊べます。");
+        ? "卓を片付けました しおりを挟んだので 次は続きから遊べます" : "卓を片付けました また最初から遊べます");
     } catch (error) {
       busy = false;
-      if (!disposed) render("卓を開けませんでした。本と今夜の行動は残っています。");
+      if (!disposed) render("卓を開けませんでした 本と今夜の行動は残っています");
       console.error(error);
     }
   }
@@ -606,7 +606,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
     }
     catch {
       if (disposed) return;
-      host.replaceChildren(el("div.trpg-loading", [el("p", { role: "status", text: "物語の一覧を読み込めませんでした。もう一度お試しください。" }),
+      host.replaceChildren(el("div.trpg-loading", [el("p", { role: "status", text: "物語の一覧を読み込めませんでした もう一度お試しください" }),
         button("再読み込み", "trpg-campaign-retry", load), button(closeLabel, "trpg-campaign-close", close)]));
     }
   }

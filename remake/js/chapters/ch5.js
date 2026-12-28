@@ -65,9 +65,9 @@ const test = name => `ch5-${name}`;
 
 // 試合当日の場面カード文案（到着→一杯目→二杯目の前の順）。
 const MATCH_CARDS = {
-  arrival: { title: "tonariの店長　はじめ", description: "試合当日。SHISHA-9000との二本勝負に向かう。" },
-  firstCup: { title: "一台目", description: "一台目は、9000が、はじめの待ち方を再現する。" },
-  beforeSecond: { title: "二台目の前に", description: "ここまでの日々が、二台目を作る。" },
+  arrival: { title: "tonariの店長　はじめ", description: "試合当日 SHISHA-9000との二本勝負に向かう" },
+  firstCup: { title: "一台目", description: "一台目は 9000が はじめの待ち方を再現する" },
+  beforeSecond: { title: "二台目の前に", description: "ここまでの日々が 二台目を作る" },
 };
 const MATCH_ORDER = ["arrival", "firstCup", "beforeSecond"];
 const SENDOFF_VOLUME = 0.355; // 休業日の朝、店の曲を約9dB下げる
@@ -84,13 +84,13 @@ const NEWCOMER_TSUMUGI_SOURCES = Object.freeze(["ch5_tsumugi_look_first", "ch5_t
 const HELD_CUES = [ADJUST_CUE, NEWCOMER_CUE, NEWCOMER_TSUMUGI_CUE];
 // 調整の区分（naruTastingCategory と同じ土台）→ 制作直後の地の文。steady / unknown は台本の本文のまま。failed は FAILED_LINES。
 const ADJUST_LINES = {
-  recovered: "一度、熱が揺れた。炭を一つ離して、戻す。客がもう一度ホースを持つまで、待った。",
-  offband: "炭を動かした。それでも最後まで、熱は落ち着ききらなかった。客は黙って、ホースを持った。",
+  recovered: "一度 熱が揺れた 炭を一つ離して 戻す 客がもう一度ホースを持つまで 待った",
+  offband: "炭を動かした それでも最後まで 熱は落ち着ききらなかった 客は黙って ホースを持った",
 };
 // 失敗した一台の地の文（#5257）。提供の前（吸い出しまで）に崩れた時は客の前へ出さず、提供の後の調整で崩れた時は客が置いたホースを待つ。
 const FAILED_LINES = {
-  beforeServe: "俺はホースを置いた。これじゃ、あの席に持っていけない。",
-  afterServe: "客がホースを置いた。俺は、もう一度その手が伸びるのを待った。",
+  beforeServe: "俺はホースを置いた これじゃ あの席に持っていけない",
+  afterServe: "客がホースを置いた 俺は もう一度その手が伸びるのを待った",
 };
 
 const { button, perform } = createChapterActions({ card: true, current, test, logName: "[ch5]", renderError });
@@ -222,7 +222,7 @@ async function readScene(owner, id, { keepHud = false } = {}) {
   if (loverEcho.length) {
     const ready = await prepareLoverMilestones(["mashiro"]);
     if (!current(owner)) return false;
-    if (!ready) { toast("会話を読み込めませんでした。もう一度お試しください"); return false; }
+    if (!ready) { toast("会話を読み込めませんでした もう一度お試しください"); return false; }
     loverEcho = chapterFiveLoverEcho(state, id, { milestoneDue: loverMilestonesDue(["mashiro"]).length > 0 });
   }
   const echo = [...chapterFiveSceneTail(id), ...chapterFivePrepEcho(state, id), ...loverEcho].map(echoId => {
@@ -396,7 +396,7 @@ const LESSON_AFTER_SCENE = Object.freeze({ ch5_doctor_cocreation: "dr_charcoal" 
 async function renderScene(owner, scene, dayLabel, following = []) {
   await enterScene(bgUrl(CH5_SCENE_BG[scene.id]));
   if (!current(owner)) return;
-  card(owner, "scene", `${dayLabel ? `${dayLabel}・` : ""}${scene.label}`, `${scene.location}で、次の話を読む。`, [
+  card(owner, "scene", `${dayLabel ? `${dayLabel}・` : ""}${scene.label}`, `${scene.location}で 次の話を読む`, [
     button(owner, "続きを読む", "continue", async () => {
       for (const next of [scene, ...following]) {
         if (!await readAndCommit(owner, next.id)) return;
@@ -424,10 +424,10 @@ function metPlumeCount() {
 async function renderDeadlineCard(owner, returnedFrom) {
   await enterScene(bgUrl(CH5_SCENE_BG.ch5_deadline));
   if (!current(owner)) return;
-  const lead = returnedFrom === "dubai" ? "ドバイから東京を経て、店に戻った。"
-    : returnedFrom === "tokyo" ? "東京から戻り、荷物を抱えたまま店の鍵を開けた。"
-    : "博士の研究所から店に電話がかかってきた。";
-  card(owner, "scene", "勝負の日が来た", `${chapterDay(state)}日目の朝。${lead}`, [
+  const lead = returnedFrom === "dubai" ? "ドバイから東京を経て 店に戻った"
+    : returnedFrom === "tokyo" ? "東京から戻り 荷物を抱えたまま店の鍵を開けた"
+    : "博士の研究所から店に電話がかかってきた";
+  card(owner, "scene", "勝負の日が来た", `${chapterDay(state)}日目の朝 ${lead}`, [
     button(owner, "続きを読む", "continue", async () => {
       if (!await readAndCommit(owner, "ch5_deadline")) return;
       await renderStage(owner);
@@ -439,7 +439,7 @@ async function renderDeadlineCard(owner, returnedFrom) {
 async function renderTimeoutCard(owner) {
   await enterScene(bgUrl(CH5_SCENE_BG.ch5_timeout));
   if (!current(owner)) return;
-  card(owner, "scene", "日程は先送り", "tonariで、次の話を読む。", [
+  card(owner, "scene", "日程は先送り", "tonariで 次の話を読む", [
     button(owner, "続きを読む", "continue", async () => {
       if (!await readAndCommit(owner, "ch5_timeout")) return;
       await renderStage(owner);
@@ -459,13 +459,13 @@ async function renderPrep(owner) {
       ]);
       return;
     }
-    card(owner, "prep", "閉店後の試作", "ダブルアップル12グラム。今夜は、何を試す？",
+    card(owner, "prep", "閉店後の試作", "ダブルアップル12グラム 今夜は 何を試す？",
       CH5_PREP_TRIALS.map(trial => button(owner, trial.label, `prep-${trial.id}`, async () => {
         if (!await readScene(owner, chapterFivePrepScene("trial", trial.id))) return;
         if (!recordChapterFivePrepTrial(state, trial.id)) return;
         save();
         await renderStage(owner);
-      })), "できた一台は、スミさんが吸って返してくれる。");
+      })), "できた一台は スミさんが吸って返してくれる");
     return;
   }
   const trial = CH5_PREP_TRIALS.find(entry => entry.id === prep.trial);
@@ -475,9 +475,9 @@ async function renderPrep(owner) {
     save();
     await renderStage(owner);
   };
-  card(owner, "prep", "もう一台か、このままか", `スミさんの返答: ${trial.point}`, [
+  card(owner, "prep", "もう一台か このままか", `スミさんの返答: ${trial.point}`, [
     button(owner, trial.adjust, "prep-adjust", settle(true, chapterFivePrepScene("adjust", trial.id)), true),
-    button(owner, "このまま、手に覚えさせる", "prep-keep", settle(false, chapterFivePrepScene("keep"))),
+    button(owner, "このまま 手に覚えさせる", "prep-keep", settle(false, chapterFivePrepScene("keep"))),
   ], `試したこと: ${trial.label}`);
 }
 
@@ -526,7 +526,7 @@ async function renderScheduled(owner) {
   const actions = [
     button(owner, "会場へ行く", "go-venue", async () => {
       // Q15: 会場入りの確認。本文は台本コメントの指定どおり一字も変えない。
-      const choice = await modal({ title: "会場へ行く", body: "この先、勝負の終わりまで自由行動に戻れません。会場へ向かいますか", options: [
+      const choice = await modal({ title: "会場へ行く", body: "この先 勝負の終わりまで自由行動に戻れません 会場へ向かいますか", options: [
         { label: "向かう", value: "go", test: test("venue-go"), primary: true },
         { label: "まだ行かない", value: "stay", test: test("venue-stay") },
       ] });
@@ -539,8 +539,8 @@ async function renderScheduled(owner) {
     if (!await readAndCommit(owner, "ch5_timeout")) return;
     await renderStage(owner);
   }));
-  card(owner, "scheduled", "勝負の日程が決まった", "店の休業日。博士との勝負は、その日になった。", actions,
-    deadline ? "博士と約束した勝負の日だ。会場へ向かおう。" : "会場へ向かう準備ができたら「会場へ行く」。日程を変えたいときは取り消せる。");
+  card(owner, "scheduled", "勝負の日程が決まった", "店の休業日 博士との勝負は その日になった", actions,
+    deadline ? "博士と約束した勝負の日だ 会場へ向かおう" : "会場へ向かう準備ができたら「会場へ行く」 日程を変えたいときは取り消せる");
 }
 
 async function renderMatch(owner) {
@@ -579,7 +579,7 @@ async function renderMatch(owner) {
   const tally = chapterFiveVoteTally(state);
   const cup = chapterFiveProgress(state).secondCup;
   const cardAction = flavorCardButton({ mix: cup?.mix, event: "EXHIBITION MATCH" });
-  card(owner, "match", "二台分の挙手", "同じ観客が、二台とも吸った。合計で決まる。", [
+  card(owner, "match", "二台分の挙手", "同じ観客が 二台とも吸った 合計で決まる", [
     cardAction,
     button(owner, "結果を聞く", "continue", async () => {
       for (const id of sequence) {
@@ -606,11 +606,11 @@ async function renderSecondCupReady(owner) {
   void warmBenchEntry("tournament");
   await enterScene(bgUrl(CH5_SCENE_BG[CH5_MATCH_SCENES.beforeSecond]));
   if (!current(owner)) return;
-  const tally = `一台目の挙手は はじめ ${CH5_FIRST_CUP_VOTES.hajime}／9000 ${CH5_FIRST_CUP_VOTES.machine}。`;
+  const tally = `一台目の挙手は はじめ ${CH5_FIRST_CUP_VOTES.hajime}／9000 ${CH5_FIRST_CUP_VOTES.machine}`;
   const note = chapterFiveProgress(state).levelAudienceVote === CH5_LEVEL_VOTE_VERSION
-    ? "提供から二度の調整まで、適温を保つと有利。途中で外しても、最後に戻せば挽回できる。"
-    : "二台目は提供のあと、同じ一台を二度調整する。";
-  card(owner, "second-cup", "二台目", "同じダブルアップル12g。今度は、目の前の客を待つ一台を作る。", [
+    ? "提供から二度の調整まで 適温を保つと有利 途中で外しても 最後に戻せば挽回できる"
+    : "二台目は提供のあと 同じ一台を二度調整する";
+  card(owner, "second-cup", "二台目", "同じダブルアップル12g 今度は 目の前の客を待つ一台を作る", [
     button(owner, "二台目を作る", "second-cup-start", () => craftSecondCup(owner), true),
   ], `${tally} ${note}`, CH5_MATCH_SCENES.beforeSecond);
 }
@@ -704,7 +704,7 @@ async function renderFinale(owner) {
   const scene = { id: progress.finaleScenes[progress.finale], label: "フィナーレ", location: "tonari" };
   await enterScene(bgUrl(CH5_SCENE_BG[scene.id]));
   if (!current(owner)) return;
-  card(owner, "scene", scene.label, "物語の締めくくりを読む。", [
+  card(owner, "scene", scene.label, "物語の締めくくりを読む", [
     button(owner, "続きを読む", "continue", async () => {
       if (!await readAndCommit(owner, scene.id)) return;
       // 日常の場面の次が名乗りなら、カードを挟まずに続けて読む。確定と保存は場面ごと。
@@ -830,10 +830,10 @@ async function renderPostEnding(owner) {
   await enterScene(bgUrl(CH5_SCENE_BG[next.id]));
   if (!current(owner)) return;
   const [title, description, note] = next.talk
-    ? ["話し直し", next.talk === "noor" ? "ヌールさんが決めた夜、テレビ電話で話す。" : "本人が決めた日に、一人ずつ会って話す。", `${next.index}人目／${next.total}人`]
+    ? ["話し直し", next.talk === "noor" ? "ヌールさんが決めた夜 テレビ電話で話す" : "本人が決めた日に 一人ずつ会って話す", `${next.index}人目／${next.total}人`]
     : next.id === CH5_POST_ENDING.aftercare
-      ? ["閉店後のtonari", "最後の一人と話した夜。店に戻る。", ""]
-      : ["後日のtonari", "閉店後のtonariで、次の話を読む。", ""];
+      ? ["閉店後のtonari", "最後の一人と話した夜 店に戻る", ""]
+      : ["後日のtonari", "閉店後のtonariで 次の話を読む", ""];
   card(owner, "scene", title, description, [
     button(owner, "続きを読む", "continue", async () => {
       // 修羅場（開始・反応・謝罪）の間は、場面をまたいで背景の色を落とす。抜ける時は必ず戻す
@@ -890,17 +890,17 @@ function renderComplete(owner) {
       return showResult(owner);
     }));
   }
-  card(owner, "complete", "第五章・完", "SHISHA-9000 の勝負は終わった。店の明かりが、いつもの夜に戻っていく。", actions,
-    `ここまでが、この物語の終わりです。${nextCycle ? `タイトルの「つづきから」で「クリア後のデータ」を選ぶと、${nextCycle}周目をはじめられます。` : ""}`, "",
+  card(owner, "complete", "第五章・完", "SHISHA-9000 の勝負は終わった 店の明かりが いつもの夜に戻っていく", actions,
+    `ここまでが この物語の終わりです ${nextCycle ? `タイトルの「つづきから」で「クリア後のデータ」を選ぶと ${nextCycle}周目をはじめられます` : ""}`, "",
     // 他の章と同じ比較。淡い面が第5章のはじめ、明るい面がいま。
     [el("div.end-radar", { dataset: { test: test("growth") } }, [
       chapterGrowthChart(state, 300),
-      el("p", { text: "この章で伸びたもの ── 淡い面が章のはじめ、明るい面がいまの自分。" }),
+      el("p", { text: "この章で伸びたもの ── 淡い面が章のはじめ 明るい面がいまの自分" }),
     ])]);
 }
 
 function renderError(owner, error) {
-  card(owner, "error", "第5章を再開できませんでした", "通信と保存地点を確認してください。読み終えた場面から再開できます。", [
+  card(owner, "error", "第5章を再開できませんでした", "通信と保存地点を確認してください 読み終えた場面から再開できます", [
     button(owner, "もう一度読み込む", "retry", chapterRetryAction(error, () => state.chapter === 5 ? resumeChapterFive() : beginChapterFive()), true),
     ...chapterRecoveryActions(error, owner, button, chapterFiveProgress),
   ]);

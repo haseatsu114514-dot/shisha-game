@@ -8,7 +8,7 @@ import { dodgeView } from "../looks/vertical/craft/dodge.js";
 function dial() {
   return el("div.astra-dial", { "aria-hidden": "true", html: `<svg viewBox="-160 -160 320 320" fill="none" stroke="currentColor">
     <defs>
-      <!-- 白い下地が残る輪郭だけを内側へ詰め、毛先には薄い墨色の縁を残す。 -->
+      <!-- 白い下地が残る輪郭だけを内側へ詰め 毛先には薄い墨色の縁を残す -->
       <filter id="astra-hajime-edge" color-interpolation-filters="sRGB">
         <feMorphology in="SourceAlpha" operator="erode" radius="1.5" result="core"/>
         <feFlood flood-color="#191626" flood-opacity=".55" result="ink"/>

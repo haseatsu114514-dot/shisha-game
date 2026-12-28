@@ -239,7 +239,7 @@ export function buildAudience(cs, { direct = false } = {}) {
         // 穴あけのレッスンから深さの助言が届いたら、札の最初のページに直し方まで収める。
         const shallowLesson = cs.mode === "tutorial" && id === "sumi" && step === "holes"
           && text && cs.holes?.holeSizes?.shallow > 0;
-        setNote(shallowLesson ? "穴が浅いな。少し長く押せ" : text || feedbackLine(id, step, evaluation));
+        setNote(shallowLesson ? "穴が浅いな 少し長く押せ" : text || feedbackLine(id, step, evaluation));
       }
     },
   };

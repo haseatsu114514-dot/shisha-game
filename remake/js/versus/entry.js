@@ -422,7 +422,7 @@ function prepare() {
 
 function failed(error) {
   console.error(error);
-  show(el("section.sv-error", [el("p", "勝負を続けられませんでした。通信を確認してください。"),
+  show(el("section.sv-error", [el("p", "勝負を続けられませんでした 通信を確認してください"),
     action("読み直す", () => location.reload())]));
 }
 
@@ -532,13 +532,13 @@ function nextTip(rival, { won, failed, tip }) {
     if (rival.id === FINAL.id) return progress.elapsedMs == null
       ? "最後に勝利の一台を記念カードに！" : "最後にクリアタイム入りの記念カード！";
     if (progress.defeated.length === RIVALS.length) return "4店撃破！ 最後の相手が現れた！";
-    return "次はどの店に、この味を持ち込もう？";
+    return "次はどの店に この味を持ち込もう？";
   }
   if (failed === "cold") return "右のオレンジで「吸う」";
   if (failed === "leaf") return "赤い葉が残るうちに提供";
   if (failed === "burnt") return "熱い時は左の青で「吸う」";
   if (tip) return tip;
-  return rival.id === FINAL.id ? "あの4人、何を楽しみにしてたっけ？" : "審査員の好みを見てから、葉を選ぼう";
+  return rival.id === FINAL.id ? "あの4人 何を楽しみにしてたっけ？" : "審査員の好みを見てから 葉を選ぼう";
 }
 
 // 吸い出しの針をどちらで止めるか、実際のダイヤルと同じ色と向きで示す。
@@ -735,7 +735,7 @@ function result(rival, match, prev, saved, game, still) {
         "aria-valuemin": 1, "aria-valuemax": 9, "aria-valuenow": lv,
         style: { "--from": fill(prev), "--to": fill(progress.xp) },
       }, [el("i")]),
-      el("small", up ? levelGain(progress.xp) : lv === 9 ? "はじめのレベルは最大だ" : "レベルアップまで、経験値あと" + (100 - progress.xp % 100)),
+      el("small", up ? levelGain(progress.xp) : lv === 9 ? "はじめのレベルは最大だ" : "レベルアップまで 経験値あと" + (100 - progress.xp % 100)),
     ]),
     !won && (match.failed ? retryGuide(match.failed, advice) : rematchNote(rival, voice, game, advice)),
     won && el("p.sv-tip", advice),

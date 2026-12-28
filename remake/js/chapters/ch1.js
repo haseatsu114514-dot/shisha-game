@@ -314,7 +314,7 @@ async function resumeChapterModule(load, run, label) {
 
 function showResumeError() {
   return new Promise(() => {
-    const title = "続きを読み込めませんでした", sub = "通信を確認して、もう一度お試しください。確定した進行は残っています。";
+    const title = "続きを読み込めませんでした", sub = "通信を確認して もう一度お試しください 確定した進行は残っています";
     let leaving = false, retry = null, home = null;
     // 同じ文書では失敗した import がキャッシュされ、再取得されないブラウザがある。
     // 既存のLOADと同じ起動経路で、保存済みの続きから文書ごと読み直す。
@@ -350,15 +350,15 @@ function showResumeError() {
 // 自由行動の最初だけ。強制ガイドは使わず、行き先も消費もプレイヤーが決める。
 function preparationTip() {
   if (state.slot !== 0 || !flag("_ev_first_practice") || flag("_ev_midcheck")) return "";
-  if (state.day === 4) return "大会の配合候補を探すなら、Dr.fookahへ";
-  if (state.day === 5) return "気になる店で一服して、店主のこだわりを聞こう";
+  if (state.day === 4) return "大会の配合候補を探すなら Dr.fookahへ";
+  if (state.day === 5) return "気になる店で一服して 店主のこだわりを聞こう";
   if (state.day !== 6) return "";
-  if (state.stamina < maxStamina() / 2) return "明日は力試し。今日は体力を回復しておこう";
+  if (state.stamina < maxStamina() / 2) return "明日は力試し 今日は体力を回復しておこう";
   return {
     holes: "穴あけはボタンが金色になったら離そう",
-    heat: "炭焼きは、炭が光る瞬間を狙おう",
-    steam: "蒸らしは、雑念を避けて集中を保とう",
-    pull: "吸い出しは、適温の帯を意識しよう",
+    heat: "炭焼きは 炭が光る瞬間を狙おう",
+    steam: "蒸らしは 雑念を避けて集中を保とう",
+    pull: "吸い出しは 適温の帯を意識しよう",
   }[recommendedDrill()];
 }
 
@@ -437,7 +437,7 @@ const nightScene = (id, bg) => async (context) => {
   const opening = dialogue?.lines?.[0];
   const sameVisit = context?.returnedToTonari && id === "ch1_salaryman_regular" && typeof opening?.text === "string";
   const scene = sameVisit ? { ...dialogue, lines: [
-    { ...opening, text: "夜のtonari。帰り際、スミさんに「悪い、カウンター頼めるか」と呼び止められた。" },
+    { ...opening, text: "夜のtonari 帰り際 スミさんに「悪い カウンター頼めるか」と呼び止められた" },
     ...dialogue.lines.slice(1),
   ] } : id;
   await play(scene, bg ? { bg } : {});
@@ -451,27 +451,27 @@ const once = (key, fn) => ({ id: key, doneKeys: [key], run: async (context) => {
 export const NIGHT_EVENTS = {
   // #3819: DAY2は固定のシフトを入れない。常連さんの話は、次に入ったシフトの接客で読む（daily/calendar.js の regularCustomerStory）。
   // DAY7までシフトに入らなかった時だけ、DAY8以降の夜に読む（DAY10の「常連さんの変化」より前）。
-  2: { label: "常連さんの話", schedule: "regular", freeNights: [2, 3, 4, 5, 6, 7], pin: "tonari", teaser: "tonari", beat: "夜。常連さんの話を聞きに、tonariへ──", ...once("_ev_salaryman", nightScene("ch1_salaryman_regular", TONARI_N)) },
+  2: { label: "常連さんの話", schedule: "regular", freeNights: [2, 3, 4, 5, 6, 7], pin: "tonari", teaser: "tonari", beat: "夜 常連さんの話を聞きに tonariへ──", ...once("_ev_salaryman", nightScene("ch1_salaryman_regular", TONARI_N)) },
   3: { id: "_ev_first_practice", doneKeys: ["_tsumugi_contest_progress", "_ev_first_practice"], schedule: "preparation", deadline: 6,
-    label: "つむぎの下描き", pin: "tonari", teaser: "tonari", beat: "夜。つむぎの絵がどこまで進んだか、tonariへ見に行く──",
+    label: "つむぎの下描き", pin: "tonari", teaser: "tonari", beat: "夜 つむぎの絵がどこまで進んだか tonariへ見に行く──",
     done: () => flag("_tsumugi_contest_progress") && flag("_ev_first_practice"),
     run: earlyPractice },
-  5: { label: "スミさんの話", schedule: "regular", pin: "tonari", teaser: "tonari", beat: "夜。スミさんの話を聞きに、閉店間際のtonariへ──", ...once("_ev_day5", nightScene("ch1_day5_sumi_story", TONARI_N)) },
+  5: { label: "スミさんの話", schedule: "regular", pin: "tonari", teaser: "tonari", beat: "夜 スミさんの話を聞きに 閉店間際のtonariへ──", ...once("_ev_day5", nightScene("ch1_day5_sumi_story", TONARI_N)) },
   // #5938: 朝にスミさんが背中を押し、地図の「VS」から自分で挑みに行く（naruDuelMorning）。挑まないままDAY12の夜になった時だけ、ここから出向く。
   // 旧版の中間準備を読み始めた保存は、これまでどおり夜のtonariで最後まで進める。
   7: { get schedule() { return midLegacy() ? "preparation" : "visit"; }, get pin() { return midLegacy() ? "tonari" : "naru"; },
     get label() { return midLegacy() ? "中間準備" : "なるとの一台勝負"; }, teaser: "KEMURIYA",
-    get beat() { return midLegacy() ? "大会への準備を確かめに、夜のtonariへ──" : "夜。なるに挑むなら、今夜のうちに。KEMURIYAへ──"; },
+    get beat() { return midLegacy() ? "大会への準備を確かめに 夜のtonariへ──" : "夜 なるに挑むなら 今夜のうちに KEMURIYAへ──"; },
     deadline: 12, prerequisites: ["_ev_first_practice", "_tsumugi_contest_progress"], ...once("_ev_midcheck", midPreparation) },
-  9: { label: "出場者説明会", pin: "c_station", teaser: "イベントホール", beat: "夜。C.STATIONと同じビルのイベントホールへ──", ...once("_ev_meet_rivals", nightScene("ch1_meet_rivals", BG("bg_c_station_night"))) },
-  10: { label: "常連さんの変化", schedule: "regular", prerequisites: ["_ev_salaryman"], pin: "tonari", teaser: "tonari", beat: "夜。常連さんの様子が気になって、tonariへ──", ...once("_ev_salaryman_change", nightScene("ch1_salaryman_change", TONARI_N)) },
-  11: { id: "_ev_tsumugi_sketch", doneKeys: ["_ev_tsumugi_sketch", "_tsumugi_contest_submitted"], label: "つむぎの提出", pin: "tonari", teaser: "tonari", beat: "夜。つむぎが描き終えた絵を見に、閉店間際のtonariへ──",
+  9: { label: "出場者説明会", pin: "c_station", teaser: "イベントホール", beat: "夜 C.STATIONと同じビルのイベントホールへ──", ...once("_ev_meet_rivals", nightScene("ch1_meet_rivals", BG("bg_c_station_night"))) },
+  10: { label: "常連さんの変化", schedule: "regular", prerequisites: ["_ev_salaryman"], pin: "tonari", teaser: "tonari", beat: "夜 常連さんの様子が気になって tonariへ──", ...once("_ev_salaryman_change", nightScene("ch1_salaryman_change", TONARI_N)) },
+  11: { id: "_ev_tsumugi_sketch", doneKeys: ["_ev_tsumugi_sketch", "_tsumugi_contest_submitted"], label: "つむぎの提出", pin: "tonari", teaser: "tonari", beat: "夜 つむぎが描き終えた絵を見に 閉店間際のtonariへ──",
     done: () => flag("_ev_tsumugi_sketch") && flag("_tsumugi_contest_submitted"),
     run: async () => {
       await playTsumugiStory(11, { sketch: sketchScene("ch1_tsumugi_sketch", TONARI_N) });
       setFlag("_ev_tsumugi_sketch");
     } },
-  [TOURNAMENT_DAY - 1]: { id: "_ev_rehearsal", doneKeys: ["_ev_last_night", "_tsumugi_contest_eve"], label: "大会前夜", pin: "tonari", teaser: "tonari", beat: "夜。大会前夜のtonariへ。今夜の過ごし方を考える──",
+  [TOURNAMENT_DAY - 1]: { id: "_ev_rehearsal", doneKeys: ["_ev_last_night", "_tsumugi_contest_eve"], label: "大会前夜", pin: "tonari", teaser: "tonari", beat: "夜 大会前夜のtonariへ 今夜の過ごし方を考える──",
     done: () => flag("_ev_last_night") && flag("_tsumugi_contest_eve"),
     run: async () => {
       await playTsumugiStory(TOURNAMENT_DAY - 1);
@@ -521,7 +521,7 @@ async function lastNight() {
     if (progress.choice !== "drill" || progress.practiceDone || progress.drill) break;
     // 直近の通し練習でいちばん低かった工程をおすすめし、反復の効き目を先に伝える（#2091）。
     const drill = await chooseDrill({ allowBack: true, recommended: recommendedDrill(),
-      lead: "今夜の練習で★1以上を取って、明日の大会で調整を決めると、総合評価が少し上がります。" });
+      lead: "今夜の練習で★1以上を取って 明日の大会で調整を決めると 総合評価が少し上がります" });
     requireCurrent();
     if (owner.flags._ch1_eve !== progress) throw new DOMException("Tournament eve selection changed", "AbortError");
     if (drill !== null) { progress.drill = drill; save(); break; }
@@ -544,8 +544,8 @@ async function lastNight() {
   let lines = dialogue.branches[progress.choice];
   if (progress.choice === "drill" && Number.isInteger(progress.drillTier)) {
     const text = progress.drillTier >= 1
-      ? `自主練 ★${progress.drillTier}。明日の大会で調整に成功すると、総合評価に加点。`
-      : "自主練 ★0。今回は前夜の練習による加点はなし。";
+      ? `自主練 ★${progress.drillTier} 明日の大会で調整に成功すると 総合評価に加点`
+      : "自主練 ★0 今回は前夜の練習による加点はなし";
     lines = [{ speaker: "", text }, ...lines];
   }
   const result = await play({ dialogue_id: `${dialogue.dialogue_id}_${progress.choice}`, lines }, { bg: TONARI_N });
@@ -788,9 +788,9 @@ async function naruDuel(progress) {
 
 // 旧版の途中保存だけ: なるの一台は操作させず、工程の節目に短い一言だけ並べる（二台目の作業台は作らない）。
 const NARU_MATCH_ASIDES = {
-  mix: "なる「俺はいつもの線でいく。崩れねえのが取り柄だ」",
-  heat: "なる「立ち上がりの三分は我慢だ。そこ越えたら化ける」",
-  pull: "なる「……っし、出した。お前は？」",
+  mix: "なる「俺はいつもの線でいく 崩れねえのが取り柄だ」",
+  heat: "なる「立ち上がりの三分は我慢だ そこ越えたら化ける」",
+  pull: "なる「……っし 出した お前は？」",
 };
 
 async function naruMatch(progress) {
@@ -951,7 +951,7 @@ function openTournamentBench(cs) {
 function openTournamentMenu() {
   const inBench = () => state?.phase === "tournament" && document.body.dataset.screen === "bench";
   if (!inBench()) return;
-  return openMenu({ canSave: inBench, current: inBench, saveRule: "このセーブから再開すると、大会の作業は最初からやり直す。" });
+  return openMenu({ canSave: inBench, current: inBench, saveRule: "このセーブから再開すると 大会の作業は最初からやり直す" });
 }
 
 // 会場での会話に付ける中継の枠（TSH04）。順位は確定済みの票を読むだけで、票・進行には触れない。
@@ -982,7 +982,7 @@ async function waitTournamentResource(owner, load, label, title) {
       if (state !== owner) return false;
       const retry = await modal({
         title,
-        body: "通信を確認して、もう一度お試しください。",
+        body: "通信を確認して もう一度お試しください",
         options: [
           { label: "もう一度試す", value: true, primary: true, test: "tournament-retry" },
           { label: "タイトルへ戻る", value: false, test: "tournament-title" },
@@ -1002,7 +1002,7 @@ async function tournamentDay({ retry = false } = {}) {
   // DAY14から再開しても、実際に延期した準備だけを本番の前に救済する。
   syncNightQueue(NIGHT_EVENTS, { resting: false });
   await runNightPlan(NIGHT_EVENTS, async () => {
-    await play({ dialogue_id: "remake_rest_preparation_catchup", lines: [{ speaker: "", text: "大会に出る前に、スミさんと残っていた準備を確かめた。" }] });
+    await play({ dialogue_id: "remake_rest_preparation_catchup", lines: [{ speaker: "", text: "大会に出る前に スミさんと残っていた準備を確かめた" }] });
   });
   await playTsumugiStory(TOURNAMENT_DAY - 1, { sketch: sketchScene("ch1_tsumugi_sketch", TONARI_N) });
   // 旧セーブでDAY14の日常から再開しても、前夜の会話を落とさず大会へ進める。
@@ -1025,7 +1025,7 @@ async function tournamentDay({ retry = false } = {}) {
   // 再挑戦の操作から来たときだけ選ぶ。セーブ復帰・初戦は従来の入場から。
   const direct = retry && await modal({
     title: "大会に再挑戦",
-    body: "「制作から」は準備の最初から。「入場から」は審査員紹介と規定も見られます。",
+    body: "「制作から」は準備の最初から 「入場から」は審査員紹介と規定も見られます",
     options: [
       { label: "制作から", value: true, primary: true, test: "retry-craft" },
       { label: "入場から", value: false, test: "retry-entrance" },
@@ -1051,10 +1051,10 @@ async function tournamentDay({ retry = false } = {}) {
     const source = regulation?.supply ? `${challenge}は主催者が支給！ 他の葉は持ち込みです！` : "葉は自分で持ち込むこと！";
     await playLive({ dialogue_id: "ch1_tournament_rule_recap", lines: [
       { speaker: "pakki", face: "excited", text: `本日の規定は全員${format.grams}g！ そのうち${challenge}を2g以上！ ${source}` },
-      { speaker: "pakki", face: "excited", text: `提供から${format.minutes}分後、調整のチャンスは一度だけッ！ 最後の一口まで香りを残せるか！？` },
+      { speaker: "pakki", face: "excited", text: `提供から${format.minutes}分後 調整のチャンスは一度だけッ！ 最後の一口まで香りを残せるか！？` },
       ...(state.tournament.voteAttempt?.baseVotes ? [
-        { speaker: "pakki", face: "normal", text: "全員に基礎票が1点！ 一台を出したら、まず準備の票、次に提供の票を発表しますッ！" },
-        { speaker: "pakki", face: "normal", text: "審査員の色つきマスは、まだ使っていない持ち点ですッ！" },
+        { speaker: "pakki", face: "normal", text: "全員に基礎票が1点！ 一台を出したら まず準備の票 次に提供の票を発表しますッ！" },
+        { speaker: "pakki", face: "normal", text: "審査員の色つきマスは まだ使っていない持ち点ですッ！" },
       ] : []),
       // 桜井式の試合だけ、票の取り方を先に伝える（SKR04・#171 How to Play）。
       ...(isSakuraiVotes(state.tournament.voteAttempt) ? SAKURAI_RULE_LINES : []),
@@ -1073,7 +1073,7 @@ async function tournamentDay({ retry = false } = {}) {
   await playTournamentEvent(cs, "opening", venue());
   openTournamentBench(cs);
   await waitBenchReady(cs);
-  tickerSay(`ココタン「規定は${format.grams}g、審査は${format.minutes}分！ さあ4人一斉にスタートッ！」`);
+  tickerSay(`ココタン「規定は${format.grams}g 審査は${format.minutes}分！ さあ4人一斉にスタートッ！」`);
   // 工程の頭でココタンが前振り、出来に応じて観客のコメントが流れる（生放送レイヤー）。
   await stepSetup(cs);
   await stepWater(cs);
@@ -1190,8 +1190,8 @@ async function tournamentDay({ retry = false } = {}) {
 
 // 桜井式の審査（SKR04）の説明。
 const SAKURAI_RULE_LINES = Object.freeze([
-  { speaker: "pakki", face: "excited", text: "今日の票は、毎回その工程だけで勝負ッ！ 出だしでつまずいても、取り返せますよ〜♪" },
-  { speaker: "pakki", face: "excited", text: "提供からは、吸い感と味の好みも効きますよ〜♪ 3人のうち2人を取れば勝ちが見えるッ！" },
+  { speaker: "pakki", face: "excited", text: "今日の票は 毎回その工程だけで勝負ッ！ 出だしでつまずいても 取り返せますよ〜♪" },
+  { speaker: "pakki", face: "excited", text: "提供からは 吸い感と味の好みも効きますよ〜♪ 3人のうち2人を取れば勝ちが見えるッ！" },
   { speaker: "pakki", face: "excited", text: "温度計の桃色の帯は『攻めの帯』ッ！ そこで出せば審査がグッと伸びる！ ただし越えたら味が崩れるッ！" },
 ]);
 
@@ -1245,11 +1245,11 @@ async function victory(cs) {
     inScene(lobby, () => play({ ...after, lines: after.lines.slice(0, tonariAt) }, { bg: lobby })),
     inScene(lobby, () => readNotice({
       id: "_sys_sumi_scoresheet", sender: "sumi", messages: [
-        "おう。優勝、見事だった",
+        "おう 優勝 見事だった",
         ...(v.comment ? [v.comment] : []),
-        "最後の調整まで、よく作りきったな",
-        "今日は喜べ。帰ったら、一緒に一服しよう",
-      ], close_label: "……はい。ありがとうございます、スミさん",
+        "最後の調整まで よく作りきったな",
+        "今日は喜べ 帰ったら 一緒に一服しよう",
+      ], close_label: "……はい ありがとうございます スミさん",
     }, { time: "PM 6:52", title: "表彰式のあと" })),
     inScene(TONARI_N, () => play({ ...after, lines: withMix(after.lines.slice(tonariAt)) })),
     inScene(TONARI_N, () => play("interval_day1_naru_lime")),
@@ -1258,7 +1258,7 @@ async function victory(cs) {
     // 横線のノイズで見出しが「???」に置き換わってから文面が出る（#2688 A6。第5章の挑戦状と9000の伏線）
     inScene(TONARI_N, () => readNotice({
       id: "_sys_unknown_recorded", sender: "???", messages: [
-        "本日のあなたの試合データは、すべて記録させていただきました。",
+        "本日のあなたの試合データは すべて記録させていただきました",
       ], close_label: "……誰？",
     }, { time: "PM 11:47", title: "優勝の夜" }, () => sceneMoment("scanGlitch", { from: "LIME", to: "???" }))),
     // 優勝の夜までの保存を区切りにする。旧保存の段番号や日付は進めない。
@@ -1311,7 +1311,7 @@ async function finishAfterTournament() {
   state.restDay = null; // 大会を終え、体調が戻った後の補完。発病当日の参加はここまで。
   setFlag("_rest_after_tournament");
   await finishDeferredNights(NIGHT_EVENTS, async () => {
-    await play({ dialogue_id: "remake_rest_after_tournament", lines: [{ speaker: "", text: "大会を終えて、体調が戻った後。休養で見送ったtonariの予定を、改めて訪ねた。" }] });
+    await play({ dialogue_id: "remake_rest_after_tournament", lines: [{ speaker: "", text: "大会を終えて 体調が戻った後 休養で見送ったtonariの予定を 改めて訪ねた" }] });
   });
   if (state !== owner) return;
   delete state.flags._rest_after_tournament;
@@ -1337,7 +1337,7 @@ export async function showClear() {
     try {
       const chapter = await withChapterLoading(() => import("./ch2.js"), "第2章の街へ向かっています…");
       if (root.isConnected && state === owner) await chapter.beginChapterTwo();
-    } catch { toast("第2章を読み込めなかった。通信を確認して、もう一度試してください"); }
+    } catch { toast("第2章を読み込めなかった 通信を確認して もう一度試してください"); }
     finally { busy = false; next.disabled = false; }
   } });
   const button = (_, text, name, onclick) => el("button.btn", { type: "button", text, dataset: { test: name }, onclick });
@@ -1354,11 +1354,11 @@ export async function showClear() {
     el("div.end-body", [
       el("div.end-radar", [chapterGrowthChart(state, 300)]),
       el("div.end-notes", [
-        el("p", { text: levelGrowth() ? "章のはじめ → いま。レベルと覚えた技は第2章に引き継ぐ。" : "この章で伸びたもの ── 淡い面が章のはじめ、明るい面がいまの自分。" }),
+        el("p", { text: levelGrowth() ? "章のはじめ → いま レベルと覚えた技は第2章に引き継ぐ" : "この章で伸びたもの ── 淡い面が章のはじめ 明るい面がいまの自分" }),
         el("div.next-teaser", [el("small", { text: "NEXT CHAPTER" }), el("b", { text: "第二章『才能の壁』" }), el("span", { text: "ホロウ・クラウン / HAZE: OPEN CLOUD 編" })]),
       ]),
     ]),
-    el("p.clear-last-line", { text: "あなたの煙は、誰に届いている？" }),
+    el("p.clear-last-line", { text: "あなたの煙は 誰に届いている？" }),
     el("div.end-actions", actions),
   ]);
   showScreen("end", root);

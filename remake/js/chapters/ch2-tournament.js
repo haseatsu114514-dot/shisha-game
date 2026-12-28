@@ -77,7 +77,7 @@ function menuButton(owner) {
   return el("button.btn.ch2-tournament-menu", { type: "button", text: "MENU", dataset: { test: id("menu") }, onclick: () => openMenu(owner) });
 }
 const openMenu = createChapterMenu({
-  current: live, test: id, title: "県大会 MENU", body: "再開は中断した工程の始めから。再挑戦は制作の最初からです。",
+  current: live, test: id, title: "県大会 MENU", body: "再開は中断した工程の始めから 再挑戦は制作の最初からです",
   rulesAvailable: () => true, rulesLabel: "大会の規則",
   onLeave: owner => owner.continueRoot?.cleanupContinue(),
 });
@@ -129,11 +129,11 @@ function checkpoint(stage) { progress().stage = stage; save(); }
 function tokyoMessageGuide() {
   const key = "ch2_tournament_sumi_tokyo";
   const notice = state.inbox.find(item => item.id === key);
-  if (!notice) return "スミさんからのLIMEを読んで、次の行き先を確かめよう。";
+  if (!notice) return "スミさんからのLIMEを読んで 次の行き先を確かめよう";
   const required = [...(notice.requiredMessageIds || []), key];
   const next = required.find(id => !state.inbox.find(item => item.id === id)?.done);
-  if (!next || next === key) return "スミさんからのLIMEを読んで、次の行き先を確かめよう。";
-  return "みんなからのLIMEを確認してから、スミさんの連絡で次の行き先を確かめよう。";
+  if (!next || next === key) return "スミさんからのLIMEを読んで 次の行き先を確かめよう";
+  return "みんなからのLIMEを確認してから スミさんの連絡で次の行き先を確かめよう";
 }
 
 async function commentary(owner, event) {
@@ -176,15 +176,15 @@ function renderEntry(owner) {
   const notice = state.inbox.find(item => item.id === "ch2_tournament_sumi_morning");
   const remaining = notice && [...(notice.requiredMessageIds || []), notice.id]
     .filter(id => !state.inbox.find(item => item.id === id)?.done).length;
-  const guide = remaining ? `応援のLIMEがあと${remaining}件。トーク一覧から全部読んで、スマホを閉じよう。`
-    : "はじめ・あげは・神崎竜二・クラウド。4人一斉、一台を仕上げる一発勝負。";
-  card(owner, "entry", "県大会の朝。", guide, [
+  const guide = remaining ? `応援のLIMEがあと${remaining}件 トーク一覧から全部読んで スマホを閉じよう`
+    : "はじめ・あげは・神崎竜二・クラウド 4人一斉 一台を仕上げる一発勝負";
+  card(owner, "entry", "県大会の朝", guide, [
     button(owner, "LIMEを読んで会場へ", "start", async () => { checkpoint("morning"); await drive(owner); }, true),
-  ], "課題はストロベリー。アフサールの新作を主催者が支給。制作から提供、その後の調整まで同じ一台で行います。");
+  ], "課題はストロベリー アフサールの新作を主催者が支給 制作から提供 その後の調整まで同じ一台で行います");
 }
 function renderReady(owner) {
   void warmBenchEntry("tournament");
-  card(owner, "ready", "一台で、最後まで。", "全員15gで制作。提供後の30分間に、同じ一台を2回調整します。", [
+  card(owner, "ready", "一台で 最後まで", "全員15gで制作 提供後の30分間に 同じ一台を2回調整します", [
     button(owner, "制作を始める", "craft-start", async () => {
       const p = progress();
       void warmGameOver();
@@ -239,11 +239,11 @@ export function voteReason(p, cs, final = false) {
   const firsts = judges.filter(j => last[j]?.first === "hajime"), seconds = judges.filter(j => last[j]?.second === "hajime");
   const secondPick = p.comparisonBallot ? "比較票で" : "二番手に";
   const who = [firsts.length ? `${names(firsts)}が一番に` : "", seconds.length ? `${names(seconds)}が${secondPick}` : ""].filter(Boolean).join(" ");
-  const noVotes = p.comparisonBallot ? "今回は本命票も比較票も入らなかった。" : "今回は、どの審査員の上位2人にも入らなかった。";
+  const noVotes = p.comparisonBallot ? "今回は本命票も比較票も入らなかった" : "今回は どの審査員の上位2人にも入らなかった";
   // 最終評価だけの試合（FVO01）は票が一度きりなので「今回」と言わない。
-  const gained = p.finalOnly ? `持ち点 +${got}点。` : `今回 +${got}点。`;
-  const lines = [got > 0 ? `${gained}${who ? ` ${who}推した。` : ""}` : noVotes];
-  if (final && p.finalOnly) lines[0] += " 顔の下の目盛りは残りの持ち点。全員が10点を使い切った。";
+  const gained = p.finalOnly ? `持ち点 +${got}点` : `今回 +${got}点`;
+  const lines = [got > 0 ? `${gained}${who ? ` ${who}推した` : ""}` : noVotes];
+  if (final && p.finalOnly) lines[0] += " 顔の下の目盛りは残りの持ち点 全員が10点を使い切った";
   const parts = partScores(cs, p.voted - 1);
   if (parts.length) {
     const weakest = parts.reduce((low, part) => part.score < low.score ? part : low);
@@ -276,9 +276,9 @@ function renderVotes(owner, final = false, { splash = false } = {}) {
   const judgeFace = judge => { const face = contestantAvatar(judge); face.classList.add("judge-face"); return face; };
   const judges = judgePanel(p.votes, seats, { cls: ".ch2-contest-judges", face: judgeFace, craft: final ? craft : null });
   const cardAction = final ? flavorCardButton({ mix: craft?.mix, event: "HAZE: OPEN CLOUD" }) : null;
-  const screen = card(owner, final ? "result" : "votes", final ? "県大会の結果" : "いま、動いた持ち点。",
+  const screen = card(owner, final ? "result" : "votes", final ? "県大会の結果" : "いま 動いた持ち点",
     verdict ? el("div.ch2-contest-description.tournament-result-reason", { text: verdict, dataset: { test: "tournament-result-reason" } })
-      : final ? `はじめは${p.result.rank}位。審査員3人、それぞれの10点が出揃いました。` : ["全台の提供が終わりました。まずは準備工程の得票です。", "提供を終えた一台。次は客席での調整。", "一度目の調整を終え、同じ一台をもう一度確かめます。"][p.voted - 1], [
+      : final ? `はじめは${p.result.rank}位 審査員3人 それぞれの10点が出揃いました` : ["全台の提供が終わりました まずは準備工程の得票です", "提供を終えた一台 次は客席での調整", "一度目の調整を終え 同じ一台をもう一度確かめます"][p.voted - 1], [
       cardAction,
       button(owner, final ? (p.result.rank === 1 ? "結果を受け止める" : "再挑戦するか選ぶ") : p.voted === 1 ? "提供の評価へ" : "続きを作る", "continue", async () => {
         if (!final && p.voted === 1) {
@@ -293,7 +293,7 @@ function renderVotes(owner, final = false, { splash = false } = {}) {
       p.baseVotes ? el("p.ch2-contest-note", { text: "全出場者に基礎票1点" }) : null,
       el("section.ch2-contest-board", { style: contestScale(rows, seats) }, [judgeLegend(seats), el("ol.ch2-contest-ranking", rows.map(row))]), judges,
       final ? reason : null, review,
-      el("p.ch2-contest-note", { text: p.finalOnly ? "同点の場合は一台の出来栄えで順位を決めます。" : "投入された点は戻りません。同点の場合は一台の出来栄えで順位を決めます。" })]);
+      el("p.ch2-contest-note", { text: p.finalOnly ? "同点の場合は一台の出来栄えで順位を決めます" : "投入された点は戻りません 同点の場合は一台の出来栄えで順位を決めます" })]);
   // 票が入る瞬間（TSH05）: 審査員ごとに票が飛び、点が数え上がり、並びが入れ替わる。同じ回を見せるのは一度だけ（再表示は出そろった板から）。
   const shown = `${p.attempts ?? 0}:${p.voted}:${final ? "result" : "votes"}`;
   const show = owner.votesShown === shown ? { moved: false } : contestCeremony({
@@ -354,22 +354,22 @@ function renderComplete(owner) {
     await mod.beginChapterThree();
   }, true);
   const actions = completionActions(owner, button, next, { onTitle: () => { save(); location.reload(); } });
-  card(owner, "complete", "第二章・完", "優勝トロフィーと、東京行きの切符。味のしない舌は、そのままだった。", actions, "", "", [
+  card(owner, "complete", "第二章・完", "優勝トロフィーと 東京行きの切符 味のしない舌は そのままだった", actions, "", "", [
     // 賞金は recordResult で優勝確定時に一度だけ加算済み。ここでは受け取ったことだけを見せる。
     state.flags._ch2_tournament?.prizePaid ? el("p.ch2-contest-note", { dataset: { test: id("prize") }, text: Number.isFinite(state.flags._ch2_tournament.prizeReceived)
-      ? state.flags._ch2_tournament.prizeReceived > 0 ? `優勝賞金 ${yen(state.flags._ch2_tournament.prizeReceived)} を受け取った。` : "優勝賞金は所持金の上限に達したため加算されなかった。"
-      : "優勝賞金を受け取った。" }) : null,
+      ? state.flags._ch2_tournament.prizeReceived > 0 ? `優勝賞金 ${yen(state.flags._ch2_tournament.prizeReceived)} を受け取った` : "優勝賞金は所持金の上限に達したため加算されなかった"
+      : "優勝賞金を受け取った" }) : null,
     // 第1章のクリア画面と同じ成長レーダー。淡い面が章のはじめ、明るい面がいま。
     el("div.ch2-contest-growth", { dataset: { test: id("growth") } }, [
       chapterGrowthChart(state, 220),
-      el("p.ch2-contest-note", { text: levelGrowth() ? "章のはじめ → いま。覚えた技は次の章の地図で「MENU」→「育成」へ。" : "この章で伸びたもの ── 淡い面が章のはじめ、明るい面がいまの自分。" }),
+      el("p.ch2-contest-note", { text: levelGrowth() ? "章のはじめ → いま 覚えた技は次の章の地図で「MENU」→「育成」へ" : "この章で伸びたもの ── 淡い面が章のはじめ 明るい面がいまの自分" }),
     ]),
-    el("p.ch2-contest-note", { text: "これまでの交流は「人間関係」→「交流の記録」で振り返れます。" }),
+    el("p.ch2-contest-note", { text: "これまでの交流は「人間関係」→「交流の記録」で振り返れます" }),
   ]);
 }
 function renderError(owner, error) {
   broadcast.clearComments();
-  card(owner, "error", "県大会を再開できませんでした", "通信と保存地点を確認してください。確定した工程から再開できます。", [
+  card(owner, "error", "県大会を再開できませんでした", "通信と保存地点を確認してください 確定した工程から再開できます", [
     button(owner, "もう一度読み込む", "reload", chapterRetryAction(error, () => runChapterTwoTournament()), true),
     ...chapterRecoveryActions(error, owner, button),
   ]);
@@ -380,8 +380,8 @@ async function drive(owner) {
     if (p.stage === "entry") { renderEntry(owner); return; }
     if (p.stage === "morning") {
       if (!await message(owner, "morning", [
-        state.flags._ch2_no_audience ? "今日は来ないでくれ、って話は聞いた。店で見てる" : "応援は届いてる。返事は終わってからでいい",
-        "手順を確かめろ。無理なら止めていい。帰ったら飯にするぞ",
+        state.flags._ch2_no_audience ? "今日は来ないでくれ って話は聞いた 店で見てる" : "応援は届いてる 返事は終わってからでいい",
+        "手順を確かめろ 無理なら止めていい 帰ったら飯にするぞ",
       ], chapterTwoCheers)) { if (live(owner)) renderEntry(owner); return; }
       checkpoint("lobby");
     } else if (p.stage === "lobby") {
@@ -470,7 +470,7 @@ async function drive(owner) {
       if (reveal) {
         hud(owner);
         await resultCountdown(owner.cs || clone(p.craft), countdownKind(p.result.rank), null, { contestants: CONTESTANTS, progress: p,
-          event: "HAZE: OPEN CLOUD", sub: p.finalOnly ? "審査員3人、持ち点の行方。" : "審査員3人、最後の持ち点の行方。", nameOf: who => displayName(who, state) });
+          event: "HAZE: OPEN CLOUD", sub: p.finalOnly ? "審査員3人 持ち点の行方" : "審査員3人 最後の持ち点の行方", nameOf: who => displayName(who, state) });
         if (!live(owner)) return;
       }
       playBgm("bgm_judging"); renderVotes(owner, true, { splash: reveal }); return;
@@ -489,7 +489,7 @@ async function drive(owner) {
     } else if (p.stage === "tokyo") {
       // 第1章と同じく、実際の制作から一つだけ認める（票・順位には触れない）。
       const recognition = craftRecognition(p.craft)?.comment;
-      if (!await message(owner, "tokyo", [...(recognition ? [recognition] : []), "東京に行ったら、mukaiのムカイさんを頼れ", "──それと、飯はちゃんと食え"], chapterTwoCongratulations)) { if (live(owner)) card(owner, "tokyo", "東京への連絡", tokyoMessageGuide(), [button(owner, "LIMEを開く", "tokyo-message", () => drive(owner), true)]); return; }
+      if (!await message(owner, "tokyo", [...(recognition ? [recognition] : []), "東京に行ったら mukaiのムカイさんを頼れ", "──それと 飯はちゃんと食え"], chapterTwoCongratulations)) { if (live(owner)) card(owner, "tokyo", "東京への連絡", tokyoMessageGuide(), [button(owner, "LIMEを開く", "tokyo-message", () => drive(owner), true)]); return; }
       state.flags._ch2_cleared = true; state.flags._ch2_tokyo_invitation = true;
       awardChapterClearExp();
       state.phase = "cleared"; checkpoint("complete");

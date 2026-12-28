@@ -119,7 +119,7 @@ const TAP_LESSON_VARIANTS = ["welcome", "first_welcome", "event_welcome", "power
 // Keep the companion's face and reaction selection; use a brief line in the first-person lane.
 function shortHiyori(text, phase, shot, called, context, actor) {
   if (phase === "result" && shot && actor === "player") {
-    const lines = { bull: "ど真ん中ね", killshot: "キルショットね", "killshot-miss": "惜しい、青の外ね", hit: "いい当たりね", miss: "もう少しだったね", drop: "惜しい、落ちちゃった" };
+    const lines = { bull: "ど真ん中ね", killshot: "キルショットね", "killshot-miss": "惜しい 青の外ね", hit: "いい当たりね", miss: "もう少しだったね", drop: "惜しい 落ちちゃった" };
     return lines[shot.outcome] || "次も見てるね";
   }
   if (phase === "choice" && called && !context.suddenDeath) return "キルショットね";
@@ -763,12 +763,12 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
     // 旧ゲージ式は今までどおり7枚。
     // 2026-11-13: 弾いて投げる操作も狙いは横・縦のゲージに戻したので、横・縦の説明を挟む（投げ方だけ上へ弾く）
     const ids = tapPull ? ["welcome", "horizontal", "vertical", "power", "target", "finish"] : LESSON_STEPS;
-    const titles = { welcome: lessonContext === "first" ? "はじめての一投、マキと。" : lessonContext === "event" ? "投げる前に、マキから。" : "マキと、まずは一投。", target: "的と得点、刃が触れた所", horizontal: "① 横の位置を止める", vertical: "② 縦の位置を止める", power: "③ 狙いを決めて投げる", result: "今の一投を振り返ろう", finish: "レッスン完了" };
+    const titles = { welcome: lessonContext === "first" ? "はじめての一投 マキと" : lessonContext === "event" ? "投げる前に マキから" : "マキと まずは一投", target: "的と得点 刃が触れた所", horizontal: "① 横の位置を止める", vertical: "② 縦の位置を止める", power: "③ 狙いを決めて投げる", result: "今の一投を振り返ろう", finish: "レッスン完了" };
     const last = shots.at(-1);
     const key = lessonContext && coachLines[lessonContext + "_" + id] ? lessonContext + "_" + id : id;
     const line = coachLines[tapPull && TAP_LESSON_VARIANTS.includes(key) ? key + "_tap" : key];
-    if (tapPull) { titles.power = "③ 上へ弾いて投げる"; titles.target = "今の一投と、刃が触れた所"; }
-    const scoreLine = last ? `今回は${last.score}点。${shotFeedback(last).tip}` : "";
+    if (tapPull) { titles.power = "③ 上へ弾いて投げる"; titles.target = "今の一投と 刃が触れた所"; }
+    const scoreLine = last ? `今回は${last.score}点 ${shotFeedback(last).tip}` : "";
     const text = tapPull && id === "target" && last ? scoreLine + "\n" + line
       : line + (id === "result" && last ? " " + scoreLine : "");
     const next = () => {
@@ -799,11 +799,11 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
         { target: action, text: lines[2] },
       ],
       horizontal: [
-        { target: plank, text: "針が左右に動くよ。金の印に重なったら的をタップしな" },
+        { target: plank, text: "針が左右に動くよ 金の印に重なったら的をタップしな" },
         aimCue,
       ],
       vertical: [
-        { target: plank, text: "今度は上下に動く針だよ。金の印に重なったら、もう一度タップ" },
+        { target: plank, text: "今度は上下に動く針だよ 金の印に重なったら もう一度タップ" },
       ],
       power: tapPull ? [
         { target: pullTrack, text: lines[0] },
@@ -909,7 +909,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       return;
     }
     callToggle.focus({ preventScroll: true });
-    calledPlace.textContent = id ? "キルショット、" + killPlaces[id] : "通常投げ";
+    calledPlace.textContent = id ? "キルショット " + killPlaces[id] : "通常投げ";
     lightCall(previous ? "turn" : "declare", KILLS.find(point => point.id === id));
     if (!id) { clearDeclareCue(); return; }
     unlockAudio();
@@ -1305,7 +1305,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       button.setAttribute("aria-pressed", String((called || "normal") === id));
       if (id !== "normal") {
         const target = KILLS.find(t => t.id === id), closed = ks.closed.includes(target.row);
-        button.title = closed ? "この高さは成功済み・閉鎖中" : ks.mustRow && ks.mustRow !== target.row ? "追加の宣言は反対の高さの青だけ" : ks.remaining === 0 ? "宣言を使い切りました" : "宣言した青に命中で7／8点。外すと0点";
+        button.title = closed ? "この高さは成功済み・閉鎖中" : ks.mustRow && ks.mustRow !== target.row ? "追加の宣言は反対の高さの青だけ" : ks.remaining === 0 ? "宣言を使い切りました" : "宣言した青に命中で7／8点 外すと0点";
         button.dataset.closed = String(closed);
         const label = killPlaces[id] + (closed ? " 閉鎖" : "の青");
         if (button.textContent !== label) button.textContent = label;
@@ -1386,7 +1386,7 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
         callToggle.dataset.target = called || "";
         for (const dot of callDial.querySelectorAll("[data-blue]")) dot.classList.toggle("selected", dot.dataset.blue === called);
       }
-      const callLabel = (called ? "キルショット、" + name + "を宣言中。次の狙いへ" : "キルショットに挑戦") + "（残り" + ks.remaining + "回）";
+      const callLabel = (called ? "キルショット " + name + "を宣言中 次の狙いへ" : "キルショットに挑戦") + "（残り" + ks.remaining + "回）";
       if (callToggle.title !== callLabel) {
         callToggle.title = callLabel;
         callToggle.setAttribute("aria-label", callLabel);
@@ -1440,14 +1440,14 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
       }
     }
     drawImpact(displayedShot);
-    const nextNote = isInterrupted() ? "一時停止中" : phase === "loading" ? "準備中…" : phase === "failed" ? "画像を読み込めませんでした。もう一度お試しください。"
-      : phase === "choice" ? sd ? "サドンデス。" + killPlaces[called] + "の青へ、1本。" : switching() ? "後半5投。的を交代。閉じた赤と5は再び開く。" : !tutorial && rules.throws > 1 && shots.length === rules.throws - 1 ? lastNote() : "狙いを決めて、構える。" : phase === "horizontal" ? "① 横の位置を止めよう" : phase === "vertical" ? "② 縦の位置を止めよう"
+    const nextNote = isInterrupted() ? "一時停止中" : phase === "loading" ? "準備中…" : phase === "failed" ? "画像を読み込めませんでした もう一度お試しください"
+      : phase === "choice" ? sd ? "サドンデス " + killPlaces[called] + "の青へ 1本" : switching() ? "後半5投 的を交代 閉じた赤と5は再び開く" : !tutorial && rules.throws > 1 && shots.length === rules.throws - 1 ? lastNote() : "狙いを決めて 構える" : phase === "horizontal" ? "① 横の位置を止めよう" : phase === "vertical" ? "② 縦の位置を止めよう"
       : phase === "opponent-ready" ? sd ? rivalName + "のサドンデス" : called ? rivalName + "がキルショットを宣言" : rivalName + "の投擲を見よう" : phase === "power" ? "③ 好きなタイミングで投げる" : phase === "flight" ? "それっ！"
       : phase === "result" ? !last ? "" : last.outcome === "killshot" ? "キルショット！ " + last.score + "点"
       : last.outcome === "killshot-miss" ? (last.stuck ? "宣言した青い的から外れた · 0点" : "板の外 · 0点") : last.score ? (last.outcome === "bull" ? "ど真ん中！ " : "命中！ ") + last.score + "点" : last.zone?.kind === "closed" ? "閉じた円に触れた · 0点" : "的の外 · 0点"
       : "合計 " + totalOf(shots) + " / " + rules.max + "点";
     const inputNote = tapPull && ["choice", "power"].includes(phase)
-      ? phase === "choice" ? (!called && !sd && ks.remaining > 0 ? "青を狙うなら構える前に宣言。的をタップして構える" : "的をタップして構える") : "上へ弾いて投げる"
+      ? phase === "choice" ? (!called && !sd && ks.remaining > 0 ? "青を狙うなら構える前に宣言 的をタップして構える" : "的をタップして構える") : "上へ弾いて投げる"
       : nextNote;
     const finalNote = versus && phase === "summary" ? ({ player: "あなたの勝ち", opponent: rivalName + "の勝ち", draw: "引き分け" })[matchResult(match).winner] + (matchResult(match).suddenDeath ? " · サドンデス" + matchResult(match).suddenDeath.rounds + "本" : "") + (bestOf > 1 ? " · マッチ " + series.wins.player + "-" + series.wins.opponent : "") : inputNote;
     if (note.textContent !== finalNote) note.textContent = finalNote;
@@ -1463,9 +1463,9 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
     return Math.round(sum * Math.min(1, elapsed / T.countUp));
   }
   function lastNote() {
-    if (!versus) return "ラスト1投。いま合計" + totalOf(shots) + "点。";
+    if (!versus) return "ラスト1投 いま合計" + totalOf(shots) + "点";
     const { playerTotal: p, opponentTotal: o } = matchResult(match);
-    return "ラスト1投。" + (p > o ? p - o + "点リード、" + rivalName + "の最後の一投が残る。" : p < o ? o - p + "点差。ここで詰めたい。" : "同点。この一投が流れを決める。");
+    return "ラスト1投 " + (p > o ? p - o + "点リード " + rivalName + "の最後の一投が残る" : p < o ? o - p + "点差 ここで詰めたい" : "同点 この一投が流れを決める");
   }
   // 着弾の手応え（指摘1・6・10）: 物理の反応（木片・暗い閃光・揺れ）は刺さったら必ず、祝福（色の輪・歓声・+N）は得点した時だけ。
   // 揺れは大中小で型ごと変え（小＝横だけ、中＝横＋縦、大＝横縦＋手前へ）、位相を投ごとにずらして毎回同じ揺れにしない（#103）。

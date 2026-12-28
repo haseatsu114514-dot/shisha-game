@@ -34,9 +34,9 @@ export function cycleBadgeText(data) {
  */
 export function overwriteCycleNote(slotData, current) {
   const slotId = slotCycleId(slotData);
-  if (!slotId) return "この枠は周回IDのない旧セーブです。";
+  if (!slotId) return "この枠は周回IDのない旧セーブです";
   const curId = slotCycleId(current);
   if (!curId || curId === slotId) return null;
   const c = slotCycle(slotData);
-  return c !== null ? `別の周回（${c}周目）のセーブを上書きします。` : "別の周回のセーブを上書きします。";
+  return c !== null ? `別の周回（${c}周目）のセーブを上書きします` : "別の周回のセーブを上書きします";
 }

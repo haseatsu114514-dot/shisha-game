@@ -259,7 +259,7 @@ function loadBehindTitle(titleReady) {
     ], { isCurrent: () => !state });
   };
   setTitlePreparation(() => withSceneLoading(load(), "本編を読み込んでいます…").then(() => true, error => {
-    toast("本編を読み込めませんでした。通信を確認して、もう一度お試しください。");
+    toast("本編を読み込めませんでした 通信を確認して もう一度お試しください");
     if (isDynamicImportFailure(error)) throw error; // 公開の更新で部品が消えていた時は、再読み込みの案内も出す（stale-module-recovery）
     return false;
   }));

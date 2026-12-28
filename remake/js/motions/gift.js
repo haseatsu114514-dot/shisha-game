@@ -342,12 +342,12 @@ export async function c(gear) {
     const lightTop = el("i.mo-gift-h-light.top", { style: { background: `radial-gradient(ellipse 68% 38% at 50% 27%, ${color} 0%, transparent 100%)` } });
     const lightHand = el("i.mo-gift-h-light.hand", { style: { background: `radial-gradient(ellipse 48% 17% at 50% 65%, ${color} 0%, transparent 100%)` } });
     const giver = el("div.mo-gift-h-giver", { style: { top: `${FH * 0.12}px`, fontSize: `${Math.round(FW * 0.041)}px` } },
-      [`${displayName(from, state)}から、あなたへ`]);
+      [`${displayName(from, state)}から あなたへ`]);
     const item = el("div.mo-gift-h-item", { style: { left: `${itemX}px`, top: `${itemY}px`, width: `${itemW}px`, height: `${itemH}px` } },
       [el("img", { src: tip.image, alt: tip.name })]);
     const name = el("div.mo-gift-h-name", { style: { top: `${FH * 0.74}px`, fontSize: `${Math.round(FW * 0.0667)}px` } }, [`「${tip.name}」`]);
     const msg = el("div.mo-gift-h-msg", { style: { top: `${FH * 0.82}px`, fontSize: `${Math.round(FW * 0.0385)}px` } },
-      ["マウスピースを両手で受け取った。"]);
+      ["マウスピースを両手で受け取った"]);
     let closed = false, closeNow = null;
     const closedP = new Promise((resolve) => { closeNow = resolve; });
     const closeBtn = el("button.mo-gift-h-close", {

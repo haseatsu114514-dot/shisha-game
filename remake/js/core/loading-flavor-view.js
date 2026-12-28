@@ -102,7 +102,7 @@ function cityScene() {
       <circle cx="156" cy="1103" r="9" fill="#ff9a9d50"/>
       <circle cx="156" cy="1103" r="4.5" fill="#ffe9cd"/>
     </g>
-    <!-- 元絵で明るい部屋には暗い窓を、暗い部屋には室内灯を重ねる。 -->
+    <!-- 元絵で明るい部屋には暗い窓を 暗い部屋には室内灯を重ねる -->
     <g class="loading-office" style="--office-offset: 0s">
       <path fill="#24243f" d="M76 984l30 3v20l-30 -2Z"/>
       <path stroke="#18172c" d="M85 986v19M95 987v19M78 999l26 3"/>
@@ -124,14 +124,14 @@ function cityScene() {
         <circle r="2.45" fill="#ffe3be"/>
       </g>
     </g>
-    <!-- 展望台まで昇る窓の手前に、元絵の鉄骨を重ねる。 -->
+    <!-- 展望台まで昇る窓の手前に 元絵の鉄骨を重ねる -->
     <g class="loading-lift">
       <ellipse cx="996" cy="1106" rx="10" ry="13" fill="#ffac6e" opacity=".86" style="filter:blur(6px)"/>
       <path d="M990 1098h12v15h-12z" fill="#8f6167" opacity=".7"/>
       <path d="M992 1102h3v7h-3zM997 1102h3v7h-3zM991 1099h10v1h-10z" fill="#ffe5ab"/>
     </g>
     <path d="M990 957l11 8M990 973h11M990 993l12-10M990 1000h12M990 1010l12 9M990 1029h12M990 1049l12-9M990 1062h12M990 1076l12 8M990 1099h12" fill="none" opacity=".6" stroke="#9f7b8c" stroke-width="1.2"/>
-    <!-- 屋根の縁と同じ軌道を天板にも薄く映す。全ての光を一つの破線の位相で動かす。 -->
+    <!-- 屋根の縁と同じ軌道を天板にも薄く映す 全ての光を一つの破線の位相で動かす -->
     <g class="loading-oasis" fill="none" stroke-linecap="round">
       <path d="${oasisRim}" pathLength="100" stroke="#98c7ff" stroke-width="36" stroke-dasharray="7 93" transform="translate(0 2756) scale(1 -1.24)" opacity=".33" style="filter:blur(24px)"/>
       <path d="${oasisRim}" pathLength="100" stroke="#8e88ff" stroke-width="20" stroke-dasharray="18 82" opacity=".84" style="filter:blur(9px)"/>

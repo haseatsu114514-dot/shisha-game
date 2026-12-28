@@ -19,15 +19,15 @@ function savePoint(last) {
 
 function savePrompt(last, note) {
   return el("span", [
-    note ? el("strong.vt-save-error", { text: note }) : "寝ると自動でセーブします。", el("br"),
-    last ? el("span", ["前のセーブ：", savePoint(last)]) : "まだセーブはありません。",
+    note ? el("strong.vt-save-error", { text: note }) : "寝ると自動でセーブします", el("br"),
+    last ? el("span", ["前のセーブ：", savePoint(last)]) : "まだセーブはありません",
   ]);
 }
 
 function loadPrompt(last) {
   return el("span", [
-    savePoint(last), "から再開します。",
-    el("span.vt-save-warning", { text: "セーブ後の進行は失われます。" }),
+    savePoint(last), "から再開します",
+    el("span.vt-save-warning", { text: "セーブ後の進行は失われます" }),
   ]);
 }
 
@@ -56,7 +56,7 @@ export async function openMapSave() {
         const { saved, conflict } = saveNow();
         if (saved) { SE.save(); return; } // 「セーブしました」は画面の端に出る（core/autosave-notice.js）
         if (conflict) return; // 別タブの進み具合を読む選択肢は保存層が出している
-        note = "セーブできませんでした。空き容量とプライベートモードの設定を確認してください。";
+        note = "セーブできませんでした 空き容量とプライベートモードの設定を確認してください";
         continue;
       }
       if (choice === "load") {

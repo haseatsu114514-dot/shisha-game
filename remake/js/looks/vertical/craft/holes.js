@@ -91,11 +91,11 @@ export const holesView = {
   persist: true, // 配置選び→穴あけ→結果で本編が部品を作り直しても、同じ画面のまま描き替える（結果の間も開けた穴を残す）
   // 説明のスポットライトの段（craft/tutorial.js）。本編の説明の文を段に分け、アルミ・刺す・開けた穴の数を順に指す
   tutorial: ({ text, lines, extras, mode }) => text === HOLES_HELP ? [
-    { target: "foil", say: "穴が多いほど吸いは軽く、少ないほど重くなる" },
-    { target: ["cards", "foil"], say: "狙う吸い感に合わせて、配置を選べ" },
-    { target: "foil", say: "針先の輪がひし形に重なったら押せ。見送ってもまた狙えるぞ" },
-    { target: "poke", label: "浅い穴は対象外。GOOD以上を続けるとCOMBOだ", say: "金色で離せ。押す長さを揃えるんだ" },
-    { target: "draw", say: "白い点が今の吸い感、点線の輪が完成予想だ" },
+    { target: "foil", say: "穴が多いほど吸いは軽く 少ないほど重くなる" },
+    { target: ["cards", "foil"], say: "狙う吸い感に合わせて 配置を選べ" },
+    { target: "foil", say: "針先の輪がひし形に重なったら押せ 見送ってもまた狙えるぞ" },
+    { target: "poke", label: "浅い穴は対象外 GOOD以上を続けるとCOMBOだ", say: "金色で離せ 押す長さを揃えるんだ" },
+    { target: "draw", say: "白い点が今の吸い感 点線の輪が完成予想だ" },
   ] : [
     // 一覧の行は、二文以上なら一文ずつの段にする（2行に収める）
     ...(mode === "drill" && extras.some(line => line.label === "狙う")
@@ -408,11 +408,11 @@ export const holesView = {
       },
       coach: () => panel?.craftStep?.coach || ({
         choose: !versus && cards.childElementCount > 3
-          ? "穴が多いほど軽くなるぞ。札を左に滑らせると12穴も選べる"
-          : "穴が多い・大きいと軽く、少ないと重くなるぞ。",
-        next: "次はもう一つ内側の目印を狙え。",
-        done: "タイミングと穴の揃いを見てみよう。",
-      })[ctrlSig.split("|")[0]] || (holeCount === 0 ? "輪をひし形に合わせろ。見送ってもまた狙えるぞ。" : "目印で押せ。毎回同じ長さで離すんだ。"),
+          ? "穴が多いほど軽くなるぞ 札を左に滑らせると12穴も選べる"
+          : "穴が多い・大きいと軽く 少ないと重くなるぞ",
+        next: "次はもう一つ内側の目印を狙え",
+        done: "タイミングと穴の揃いを見てみよう",
+      })[ctrlSig.split("|")[0]] || (holeCount === 0 ? "輪をひし形に合わせろ 見送ってもまた狙えるぞ" : "目印で押せ 毎回同じ長さで離すんだ"),
       thermo: () => null, // 試作の穴あけは温度計を出さない（箔を真ん中に大きく）
       sync(livePanel, bench) {
         panel = livePanel;

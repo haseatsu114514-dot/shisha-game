@@ -116,8 +116,8 @@ export const MAX_PULLS = 5;
 
 const FAIL_TEXT = {
   burnt: { title: "シーシャが焦げてしまった", line: "熱が上がりきって葉が焦げた", ticker: "ココタン「…爆発ーッ！？ シーシャが焦げてしまったーッ！」" },
-  cold: { title: "シーシャが冷え切ってしまった", line: "炭の熱が尽きて、煙が立たなくなった", ticker: "ココタン「…あれ〜？ 煙が……止まってしまったーッ！」" },
-  leaf: { title: "フレーバーがダメになってしまった", line: "吸いすぎて、葉の香りが抜け切った", ticker: "ココタン「吸いすぎだーッ！ フレーバーが限界を迎えたーッ！」" },
+  cold: { title: "シーシャが冷え切ってしまった", line: "炭の熱が尽きて 煙が立たなくなった", ticker: "ココタン「…あれ〜？ 煙が……止まってしまったーッ！」" },
+  leaf: { title: "フレーバーがダメになってしまった", line: "吸いすぎて 葉の香りが抜け切った", ticker: "ココタン「吸いすぎだーッ！ フレーバーが限界を迎えたーッ！」" },
 };
 
 /** 炭・熱・蒸らし・穴・詰めから、吸い出し開始時の温度を決める */
@@ -137,12 +137,12 @@ export function careStartTemp(cs) {
 const MODES = {
   pull: {
     store: "pull", title: "吸い出し", min: 2, safe: 3, drift: false, serveLabel: "提供する",
-    hint: "右の上げ吸いで温度を上げ、左の下げ吸いで下げる\n中央のキープは左寄りで微減、右寄りで微増\n雨の日は熱が入りにくいので、温度が下がったら上げ吸いを増やそう\n吸い終えてから次の針を止めよう\n緑は適温、白金は虹に近い適温だ\n最適温を狙うなら、虹色の目盛りに針を止めろ\n虹に入ったら「提供」で終えろ\n一番だ\n蒸らしで被弾すると暴走マスが生まれる\n止めると温度が乱れ、葉が傷む\n吸えるのは5回までだ\n低めと高めで表情が変わる葉もある\n蒸らしで集中できたほど針はゆっくり動く",
+    hint: "右の上げ吸いで温度を上げ 左の下げ吸いで下げる\n中央のキープは左寄りで微減 右寄りで微増\n雨の日は熱が入りにくいので 温度が下がったら上げ吸いを増やそう\n吸い終えてから次の針を止めよう\n緑は適温 白金は虹に近い適温だ\n最適温を狙うなら 虹色の目盛りに針を止めろ\n虹に入ったら「提供」で終えろ\n一番だ\n蒸らしで被弾すると暴走マスが生まれる\n止めると温度が乱れ 葉が傷む\n吸えるのは5回までだ\n低めと高めで表情が変わる葉もある\n蒸らしで集中できたほど針はゆっくり動く",
     start: startTemp, focus: pullFocusFromSteam,
   },
   care: {
     store: "care", title: "熱管理", min: 1, safe: 2, drift: true, serveLabel: "整え終える",
-    hint: "温度計を見て、焼き足す炭の個数を選ぶ\n最初の炭焼きの出来で、火力と持ちが変わる\n交換後は、そのまま戻すか一口吸って確かめよう\n炎まで上がると焦げ、雪まで下がると冷え切る",
+    hint: "温度計を見て 焼き足す炭の個数を選ぶ\n最初の炭焼きの出来で 火力と持ちが変わる\n交換後は そのまま戻すか一口吸って確かめよう\n炎まで上がると焦げ 雪まで下がると冷え切る",
     start: careStartTemp, focus: () => ({ slow: 1, window: 1 }),
   },
 };
@@ -269,10 +269,10 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   };
   // テスト用（craftTest.aim = "attack"）: 上手な自動操作が中心ではなく攻めの帯のまん中を狙う。
   const autoGoal = () => { const r = attacking && craftTest.aim === "attack" ? attackRange(bands) : null; return r ? (r.low + r.high) / 2 : center; };
-  const attackNote = attacking ? `桃色の「攻めの帯」で${mode.drift ? "整え終えれば" : "提供すれば"}、この回の審査が伸びる（帯の上を越えると味が崩れる）\n` : "";
+  const attackNote = attacking ? `桃色の「攻めの帯」で${mode.drift ? "整え終えれば" : "提供すれば"} この回の審査が伸びる（帯の上を越えると味が崩れる）\n` : "";
   const panel = stepPanel(mode.store, mode.title, tutorial
-    ? mode.drift ? "焼き足す炭の個数を選ぼう\nそのあと、吸って確かめるか、このまま戻すかを決める"
-    : "中央のキープは左寄りで微減、右寄りで微増\n右の上げ吸いは温度を上げ、左の下げ吸いは温度を下げる\n雨の日は上げ吸いを増やそう\n吸い終わってから次の針を止める"
+    ? mode.drift ? "焼き足す炭の個数を選ぼう\nそのあと 吸って確かめるか このまま戻すかを決める"
+    : "中央のキープは左寄りで微減 右寄りで微増\n右の上げ吸いは温度を上げ 左の下げ吸いは温度を下げる\n雨の日は上げ吸いを増やそう\n吸い終わってから次の針を止める"
     : attackNote + (homePull ? mode.hint.replace(RAINBOW_FINISH_SAY, finishSay) : mode.hint));
   const direct = panel.directCraft;
   // スマホは「技」の札だけを出す。文はここで読む（PHN18・css/craft-phone.css。PC は今までどおり画面に出る）
@@ -528,8 +528,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     if (tone === "optimal") return { here: "虹の中", to: "虹に届く", say: "虹に届いている" };
     if (isIdealTemperature(temp, targetBands)) return { here: "適温の中", to: "適温に入る", say: "適温に入っている" };
     if (temp > high) return { here: "適温より上", to: isBurnt(temp) ? "焦げる" : temp < from ? "まだ熱い" : "上げすぎ", say: "適温を越えている" };
-    return low - temp <= CARE_NEAR ? { here: "あと少しで適温", to: "あと少し", say: "適温まで、あと少しだ" }
-      : { here: "適温より下", to: "まだ手前", say: "適温まで、まだ遠い" };
+    return low - temp <= CARE_NEAR ? { here: "あと少しで適温", to: "あと少し", say: "適温まで あと少しだ" }
+      : { here: "適温より下", to: "まだ手前", say: "適温まで まだ遠い" };
   };
   /** 調整の結果の大きな一語: 始めた所から、どこまで持っていけたか。縦画面で1行に収まるよう6文字まで。 */
   const careOutcome = () => {
@@ -584,11 +584,11 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         setData(destination, "tone", destTone);
       }
       if (!hasOmen) return;
-      if (!mode.drift && runawayCells?.includes(cellIndexAt(pos))) warn("暴走", "暴走マス！ 止めると温度が乱れ、葉が傷む");
+      if (!mode.drift && runawayCells?.includes(cellIndexAt(pos))) warn("暴走", "暴走マス！ 止めると温度が乱れ 葉が傷む");
       else if (isBurnt(predicted)) warn("焦げる", "次の一口で焦げそうだ");
       else if (mode.drift && predicted <= COLD_OUT + .04) warn("冷えすぎ", "冷え切る前に熱を戻したい");
       else if (predicted >= harshTemp) warn("熱すぎ", "次の一口は熱が強すぎそうだ");
-      else if (pulls + 1 > safeLimit && cs.leaf.hp <= 1) warn("最後の葉", "これ以上吸うと、最後の葉が抜けそうだ");
+      else if (pulls + 1 > safeLimit && cs.leaf.hp <= 1) warn("最後の葉", "これ以上吸うと 最後の葉が抜けそうだ");
       else if (pulls + 1 > safeLimit) warn("葉が傷む", "次の一口から葉を傷めそうだ");
       else warn();
     } else {
@@ -616,7 +616,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const nextReadout = `${state}|${drift}`;
     if (nextReadout !== readoutKey) {
       readoutKey = nextReadout;
-      readout.replaceChildren(el("b.pull-state", { text: state }), drift ? el("span.pull-drift", { text: "↓", title: "炭が燃え進んで、熱が落ちていく" }) : "");
+      readout.replaceChildren(el("b.pull-state", { text: state }), drift ? el("span.pull-drift", { text: "↓", title: "炭が燃え進んで 熱が落ちていく" }) : "");
     }
   };
   const render = () => {
@@ -663,7 +663,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         setBenchLeaf(cs);
       }
       else { coreTemp = T = kind === "burnt" ? DANGER_TEMP-.02 : COLD_OUT+.06;setBenchTemperature(cs,T); }
-      setDrawStatus("一度だけ、取り返しのつくところで手を止めた");
+      setDrawStatus("一度だけ 取り返しのつくところで手を止めた");
       reactAudience(cs,"good",{force:true});render();return false;
     }
     failed = kind; running = false; render(); serve();
@@ -1064,7 +1064,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     }
     emit("pull-inhale", { at: landed, tone: stopTone });
     if (runawayLanding) {
-      setDrawStatus(`暴走！ 温度が${landed >= .5 ? "急上昇" : "急降下"}、葉が傷んだ`, landed >= .5 ? "overheat" : "chill");
+      setDrawStatus(`暴走！ 温度が${landed >= .5 ? "急上昇" : "急降下"} 葉が傷んだ`, landed >= .5 ? "overheat" : "chill");
     } else setDrawStatus(`${z.label}で吸っている…`, z.id);
     if (runawayLanding) { SE.runaway(); shake(undefined, 380); if (!direct) play.dataset.runawayStop = "1"; }
     setBenchDraw(cs, z.id, duration);
@@ -1154,16 +1154,16 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       const overdone = pulls > safeLimit;
       const atIdeal = isIdealTemperature(T, bands);
       let advice = "";
-      if (tutorial && pulls >= MAX_PULLS) advice = `吸うのはここまでだ。「${serveBtnLabel}」で次へ進もう`;
+      if (tutorial && pulls >= MAX_PULLS) advice = `吸うのはここまでだ 「${serveBtnLabel}」で次へ進もう`;
       else if (pullLesson && isRainbowTemperature(T, bands) && pulls >= mode.min) advice = finishSay;
       else if (pullLesson && pulls === mode.min) {
-        advice = atIdeal ? `いい温度だ。「${serveBtnLabel}」を押せ` : `${mode.min}口吸ったぞ。温度を見て「${serveBtnLabel}」か、もう一口だ`;
+        advice = atIdeal ? `いい温度だ 「${serveBtnLabel}」を押せ` : `${mode.min}口吸ったぞ 温度を見て「${serveBtnLabel}」か もう一口だ`;
         step.lessonAdvice = advice;
         if (!direct) play.dataset.lessonAdvice = advice;
       }
       const missedTarget = runawayLanding || (!atIdeal && Math.abs(T - center) > Math.abs(before - center));
       reactAudience(cs, missedTarget ? "bad" : "good",
-        { text: runawayLanding ? "暴走マスで温度が乱れ、葉が傷んだ" : advice, force: runawayLanding || !!advice });
+        { text: runawayLanding ? "暴走マスで温度が乱れ 葉が傷んだ" : advice, force: runawayLanding || !!advice });
       sourceThermo?.pop(runawayLanding ? "!" : z.id === "keep" ? z.mark : isJust ? z.mark.repeat(2) : z.mark, z.id);
       if (overdone || T >= harshTemp) strain();
       damageLeaf();
@@ -1209,7 +1209,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     choosing = true;
     if (!direct) play.hidden = true;
     // 「時間が止まる」の一文は、スマホでは画面に出さず「?」で読む（craft-landscape.css・#2729）。PCは画面にも残す。
-    const calm = "炭を選ぶ間は時間が止まるので、急がなくていい";
+    const calm = "炭を選ぶ間は時間が止まるので 急がなくていい";
     const tournament = cs.mode === "tournament";
     const sumi = tutorial && cs.onboarding && cs.serviceRecipient;
     const seats = cs.audienceIds || audienceFor(cs.mode, cs.chapter);
@@ -1218,14 +1218,14 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const speaker = tournament && who === "審査員" ? (seats.includes(judge) ? judge : seats[0]) : sumi ? "sumi" : null;
     const face = speaker && faceIconUrl(speaker);
     const lastCare = tournament && tournamentFormat(cs) && cs.careRound === careRounds(cs);
-    const words = lastCare ? (leafDamageRatio(cs.leaf) < .4 ? "まだ香りが残っています。" : "香りが弱くなってきました。")
-      : tournament ? (cs.careRound > 1 ? "また煙が軽くなりました。" : "少し煙が軽くなりました。")
-      : sumi ? "温度を見て、炭を足せ。" : "温度が下がった。炭を調整しよう。";
+    const words = lastCare ? (leafDamageRatio(cs.leaf) < .4 ? "まだ香りが残っています" : "香りが弱くなってきました")
+      : tournament ? (cs.careRound > 1 ? "また煙が軽くなりました" : "少し煙が軽くなりました")
+      : sumi ? "温度を見て 炭を足せ" : "温度が下がった 炭を調整しよう";
     // 蓋: 今の状態から変えた分だけ温度が動く。最初の練習では選ばせず、つけたままにする。
     const lidWas = !cs.lidOff, lidRise = hasCareLid(cs) && !tutorial ? heatDelta(cs, LID_HEAT) : 0;
     let lidOn = lidWas;
     const lidShift = () => lidOn === lidWas ? 0 : lidOn ? lidRise : -lidRise;
-    if (direct) panel.addGuideExtra?.([calm, lidRise ? { label: "蓋", text: "つけないと、炭1個分ほど温度が低い" } : null].filter(Boolean));
+    if (direct) panel.addGuideExtra?.([calm, lidRise ? { label: "蓋", text: "つけないと 炭1個分ほど温度が低い" } : null].filter(Boolean));
     else {
       const guideNote = panel.closest?.(".bench")?.querySelector?.(".bench-guide-tip > p");
       if (guideNote && !guideNote.parentElement.querySelector(".care-guide-calm")) guideNote.after(el("div.bench-guide-extra.care-guide-calm", [el("p", { text: calm })]));
@@ -1251,7 +1251,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       const temp = swapDestination(n);
       const word = direct ? careReach(temp, bands, coreTemp).to : isBurnt(temp) ? "焦げる" : temperatureWord(temp)[0];
       const hurts = swapLeafDamage(n) > 0;
-      const label = n ? `${n}個交換。${isBurnt(temp) ? "焦げる温度に達する" : `交換直後は、${word}`}${hurts ? "。一気に上がるので葉が傷む" : ""}` : `0個。温度は今のまま${direct ? "" : `、${word}`}`;
+      const label = n ? `${n}個交換 ${isBurnt(temp) ? "焦げる温度に達する" : `交換直後は ${word}`}${hurts ? " 一気に上がるので葉が傷む" : ""}` : `0個 温度は今のまま${direct ? "" : ` ${word}`}`;
       return { temp, word, hurts, label };
     });
     // 1個から載せられる数まで、それぞれの行き先。縦の温度計が管の横に目盛りで並べる（#5009）。
@@ -1263,8 +1263,8 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const care = panel.craftStep = {
       id: "care", thermometer, phase: "coals", forecasts,
       who, face, message: words,
-      ask: cs.mode === "tournament" ? "炭は手持ちから。不足は支給だ"
-        : cs.mode === "home" || cs.practiceKind === "rival_battle" || (cs.chapter === 2 && cs.practiceKind === "midcheck") ? "調整は2回。交換用の炭は手持ちから減らないぞ" : "炭を何個替える？",
+      ask: cs.mode === "tournament" ? "炭は手持ちから 不足は支給だ"
+        : cs.mode === "home" || cs.practiceKind === "rival_battle" || (cs.chapter === 2 && cs.practiceKind === "midcheck") ? "調整は2回 交換用の炭は手持ちから減らないぞ" : "炭を何個替える？",
       select(n) {
         if (care.locked) return;
         care.selected = n;
@@ -1372,7 +1372,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     if (!coals) {
       cs.careCoals = { count: 0, picks: [], place: null };
       care.who = "";
-      care.message = "消耗した炭のまま整える。熱は落ちていく";
+      care.message = "消耗した炭のまま整える 熱は落ちていく";
       if (lidMoved) announce(lidOn ? "蓋をつけた。熱がこもっていく" : "蓋を外した。熱が逃げていく");
       else if (lead) lead.textContent = care.message;
       if (lidMoved) await changeHeat(lidShift());
@@ -1386,7 +1386,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const { batch, picks } = replacements[coals];
     Object.assign(care, { supplied, fireKeeper, steadyFire });
     const stock = supplied ? `手持ちが足りない${supplied}個は同じ形の支給炭` : "";
-    const fireNote = steadyFire ? "。火の番で熱が長持ちする" : fireKeeper ? "。火の番の目で、焼けのいいのを選んだ" : "";
+    const fireNote = steadyFire ? "火の番で熱が長持ちする" : fireKeeper ? "火の番の目で 焼けのいいのを選んだ" : "";
     if (direct) {
       // 縦画面は炭を台へ運び終えてから決定する。運び終わりと蓋を戻す間だけ待つ。
       announce("焼きたての炭に入れ替えた。熱が戻ってくる" + (stock && `（${stock}）`) + fireNote);
@@ -1437,7 +1437,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const sumi = tutorial && cs.onboarding && cs.serviceRecipient;
     Object.assign(care, {
       phase: "pull", current: temperatureWord(T)[0], reach: careReach(T).say, inside: isIdealTemperature(T, bands), who: sumi ? "スミさん" : "",
-      message: sumi ? "迷ったら、一口吸ってみろ。" : "温度を確かめよう。",
+      message: sumi ? "迷ったら 一口吸ってみろ" : "温度を確かめよう",
       ask: "吸い出しで微調整する？", choose,
     });
     if (!direct) {
@@ -1603,7 +1603,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     cs.pullDone = true;
     if (cs.tastingVersion === 1) cs.pull.tasting = computeShisha(cs);
     refreshBench();
-    tickerSay(attack ? "ココタン「攻めたーッ！ 帯のギリギリで出してきたーッ！」" : inZone ? "ココタン「きた〜！ 煙の立ち方が変わりましたよ〜♪」" : "ココタン「おっと、ちょっと温度が怪しいか〜！？」");
+    tickerSay(attack ? "ココタン「攻めたーッ！ 帯のギリギリで出してきたーッ！」" : inZone ? "ココタン「きた〜！ 煙の立ち方が変わりましたよ〜♪」" : "ココタン「おっと ちょっと温度が怪しいか〜！？」");
     // 山場（CFX03・KMR11）: 作業風景のはじめが、口元から煙を吐く。煙の姿が出来を語る:
     // 適温はまとまった煙、最適温・会心はたっぷり長く残って煙の輪もひとつ。ぬるいと薄く小さく、熱すぎるとむせてちぎれる。
     // 煙は作業風景の窓の中だけで、計器や結果の札には掛けない。待たない（結果の確認を遅らせない）
@@ -1616,21 +1616,21 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       title: context.title,
       // 攻めの帯の上積み（桜井式）は、畳まれた「詳しく見る」ではなくカードの表に出す（#095 ほめてやれ）。
       summary: [cs.pull.dragonSmoke && "龍の煙で総合評価が少し上昇",
-        context.summary, ...(renewal ? [`${servedWord}（${pulls}回吸った）${careFollows ? "。この温度から調整が始まる" : ""}`] : []), attackLine, review?.()].filter(Boolean),
+        context.summary, ...(renewal ? [`${servedWord}（${pulls}回吸った）${careFollows ? " この温度から調整が始まる" : ""}`] : []), attackLine, review?.()].filter(Boolean),
       lines: [
         inRainbow && maker.rainbowBonus > 0 ? "OPの一撃！　虹で完成品質アップ"
-          : inRainbow ? "最適温に合わせられた" : inZone && bands.expressionWeight >= .999 ? "適温で、味の表情を整えられた" : inZone ? "適温に整えられた" : T > ideal[1] ? "少し熱いままだった" : "まだぬるかった",
+          : inRainbow ? "最適温に合わせられた" : inZone && bands.expressionWeight >= .999 ? "適温で 味の表情を整えられた" : inZone ? "適温に整えられた" : T > ideal[1] ? "少し熱いままだった" : "まだぬるかった",
         tasteCard,
         `${pulls}回吸った`,
       ],
     });
     return true;
   }
-  tickerSay(attack ? "ココタン「攻めの帯で止めたーッ！ 審査員が身を乗り出すーッ！」" : inZone ? "ココタン「最後の一口まで崩れない！ 守り切ったーッ！」" : "ココタン「おっと、熱がぶれているか〜！？」");
+  tickerSay(attack ? "ココタン「攻めの帯で止めたーッ！ 審査員が身を乗り出すーッ！」" : inZone ? "ココタン「最後の一口まで崩れない！ 守り切ったーッ！」" : "ココタン「おっと 熱がぶれているか〜！？」");
   const [keptWord] = temperatureWord(T);
-  const outcome = inZone ? `適温に整えて、${context.returned}`
-    : T > ideal[1] ? cs.mode==="tournament" ? `熱いまま${context.recipient}に任せてしまった` : "まだ熱い。次は焼き足す炭を減らそう"
-    : cs.mode==="tournament" ? `冷めたまま${context.recipient}に任せてしまった` : "まだぬるい。次は焼き足す炭を増やそう";
+  const outcome = inZone ? `適温に整えて ${context.returned}`
+    : T > ideal[1] ? cs.mode==="tournament" ? `熱いまま${context.recipient}に任せてしまった` : "まだ熱い 次は焼き足す炭を減らそう"
+    : cs.mode==="tournament" ? `冷めたまま${context.recipient}に任せてしまった` : "まだぬるい 次は焼き足す炭を増やそう";
   // 縦画面の結果はまとめだけを読むので、大会の出来の一文はまとめに上げる。結果に台詞は入れない。
   const handback = cs.mode === "tournament" ? [outcome] : [];
   // 蓋のことも書く時は、縦画面の結果で1行に収まるよう短く言う。

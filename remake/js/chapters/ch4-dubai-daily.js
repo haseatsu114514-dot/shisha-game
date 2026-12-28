@@ -150,34 +150,34 @@ function festaMet(value) {
 }
 export const CH4_DUBAI_SPOTS = Object.freeze([
   spot({ ...DUBAI_MAP_PLACES.souq, id: "ch4_dubai_souq", place: "souq", area: "旧市街の市場", theme: "shop", glyph: "市",
-    preview: CH4_PLACE_BG.souq, stamina: -10, stat: "insight", desc: "スパイスの匂いが立つ市場。歩くたびに、違うものが目に入る。屋台で軽いものも買える。" }),
+    preview: CH4_PLACE_BG.souq, stamina: -10, stat: "insight", desc: "スパイスの匂いが立つ市場 歩くたびに 違うものが目に入る 屋台で軽いものも買える" }),
   // ドバイの店の定休日（day % 7。2026-11-28 オーナー「東京やドバイの店にも定休日を作って」）。
   // FESTA は初めて太陽に会う場面（期限の夜にもここで読む ch4_festa）の後から、龍々水煙館は王煙楼に会った後から休む。
   // カフェ・ランタン（昼のシフト）・路地裏のカフェ（約束の場面）は休まない
   spot({ ...DUBAI_MAP_PLACES.festa, id: "ch4_dubai_festa", place: "festa", area: "大会会場の出張ブース", theme: "store", glyph: "煙",
     closedOn: 3, closedFrom: festaMet,
-    face: "da_silva", teacher: "da_silva", preview: CH4_PLACE_BG.festa, cost: 6000, stamina: -12, stat: "charm", desc: "手拍子と炭の匂いのする、太陽の店。一台6,000円（約140ディルハム）。夜がにぎわう。" }),
+    face: "da_silva", teacher: "da_silva", preview: CH4_PLACE_BG.festa, cost: 6000, stamina: -12, stat: "charm", desc: "手拍子と炭の匂いのする 太陽の店 一台6,000円（約140ディルハム） 夜がにぎわう" }),
   spot({ ...DUBAI_MAP_PLACES.center_cafe, id: "ch4_dubai_cafe", place: "center_cafe", area: "街の中心", theme: "store", glyph: "茶",
-    preview: CH4_PLACE_BG.center_cafe, cost: 3000, stamina: -10, stat: "sense", desc: "立派なカフェ。現地のメニューから一台頼んで、給仕と客の作法も見る。一台3,000円（約70ディルハム）。夜がにぎわう。" }),
+    preview: CH4_PLACE_BG.center_cafe, cost: 3000, stamina: -10, stat: "sense", desc: "立派なカフェ 現地のメニューから一台頼んで 給仕と客の作法も見る 一台3,000円（約70ディルハム） 夜がにぎわう" }),
   spot({ ...DUBAI_MAP_PLACES.alley_cafe, id: "ch4_dubai_alley", place: "alley_cafe", area: "路地の奥", theme: "store", glyph: "茶",
-    preview: CH4_PLACE_BG.alley_cafe, cost: 3000, stamina: -10, stat: "technique", desc: "古い台が並ぶ小さなカフェ。現地のメニューから一台頼んで吸う。一台3,000円（約70ディルハム）。夜は常連が集まる。" }),
+    preview: CH4_PLACE_BG.alley_cafe, cost: 3000, stamina: -10, stat: "technique", desc: "古い台が並ぶ小さなカフェ 現地のメニューから一台頼んで吸う 一台3,000円（約70ディルハム） 夜は常連が集まる" }),
   // 龍々水煙館（王煙楼の店）は最初から出す。王煙楼に会うまでは店主の顔は「？」（daily/spot-people.js）。背景は仮置き。
   spot({ id: "ch4_dubai_longlong", place: "longlong", label: "龍々水煙館", area: "世界大会のあいだの店", x: 59, y: 45, theme: "rival", glyph: "龍",
     face: LONGLONG_CHAR, preview: LONGLONG_BG, cost: 6000, stamina: -12, stat: "insight",
     closedOn: 5, closedFrom: value => !!value?.met?.[LONGLONG_CHAR],
-    desc: "中国の水煙の老舗が、世界大会に合わせて出した店。一台6,000円（約140ディルハム）。夜がにぎわう。" }),
+    desc: "中国の水煙の老舗が 世界大会に合わせて出した店 一台6,000円（約140ディルハム） 夜がにぎわう" }),
   spot({ id: "ch4_dubai_naru", place: "naru", label: "なると会う", area: "宿のロビー", x: 20, y: 36, theme: "rival", glyph: "友",
-    face: "naru", preview: CH4_PLACE_BG.inn, stamina: -8, stat: "guts", desc: "同じ街にいる日本の第二代表。少し話す。" }),
+    face: "naru", preview: CH4_PLACE_BG.inn, stamina: -8, stat: "guts", desc: "同じ街にいる日本の第二代表 少し話す" }),
   spot({ ...DUBAI_MAP_PLACES.venue, id: "ch4_dubai_practice", place: "practice", label: "公式練習会場", area: "大会会場", theme: "stadium", glyph: "練",
-    preview: CH4_PLACE_BG.venue, stamina: -14, stat: "technique", desc: "大会の会場で、本番と同じ台を試せる。空調と炭の減りを確かめる。" }),
+    preview: CH4_PLACE_BG.venue, stamina: -14, stat: "technique", desc: "大会の会場で 本番と同じ台を試せる 空調と炭の減りを確かめる" }),
   spot({ ...DUBAI_CREEK_WALK, id: "ch4_dubai_creek", walk: true, place: "creek", label: "クリーク沿い", area: "水辺の遊歩道", theme: "park", glyph: "水",
-    preview: "bg_dubai_street_night", stamina: 20, desc: "水辺を歩いて、少し体を休める。" }),
+    preview: "bg_dubai_street_night", stamina: 20, desc: "水辺を歩いて 少し体を休める" }),
   spot({ ...DUBAI_MAP_PLACES.shop, id: "ch4_dubai_shop", place: "shop", area: "街の中心", theme: "shop", glyph: "卸",
-    preview: CH4_PLACE_BG.shop, noTime: true, desc: "現地の葉と、日本で出た葉がそろう（時間は使わない）。" }),
+    preview: CH4_PLACE_BG.shop, noTime: true, desc: "現地の葉と 日本で出た葉がそろう（時間は使わない）" }),
   spot({ ...DUBAI_MAP_PLACES.mosque, id: "ch4_dubai_mosque", place: "mosque", area: "見学の回廊", theme: "rest", glyph: "回",
-    preview: "bg_dubai_map", noTime: true, desc: "案内人と中庭の回廊を歩く。時間は使わない。" }),
+    preview: "bg_dubai_map", noTime: true, desc: "案内人と中庭の回廊を歩く 時間は使わない" }),
   spot({ ...DUBAI_MAP_PLACES.inn, id: "ch4_dubai_inn", place: "inn", area: "旧市街の宿", theme: "rest", glyph: "休",
-    preview: CH4_PLACE_BG.inn, stamina: 55, desc: "部屋で休む。体力が大きく戻る。" }),
+    preview: CH4_PLACE_BG.inn, stamina: 55, desc: "部屋で休む 体力が大きく戻る" }),
 ].map(entry => Object.freeze({ ...entry, hasNew: () => spotHasNew(entry) })));
 
 /** FESTAで次に読む太陽の段階（初対面の ch4_festa の後・必要ハートに届いた最古の未読）。無ければ null。 */
@@ -221,14 +221,14 @@ const spotNow = entry => {
     // 旧舞台では入店後にシフトを選ぶため、一台分を持っていない日も入店できるようにする。
     const pay = floorVenuePayText("dubai", state.chapter, growthFloorPerks(state)?.commission);
     const shiftNote = dubaiShiftOpen(state)
-      ? `昼はシフト（店番・2コマ・${pay}）にも入れる。`
-      : "シフト（店番・2コマ）は昼から入れる。";
+      ? `昼はシフト（店番・2コマ・${pay}）にも入れる`
+      : "シフト（店番・2コマ）は昼から入れる";
     const freeForShift = !workShift.blocked && spendableMoney(state) < (current.cost || 0);
     return { ...current, workShift, ...(freeForShift ? { cost: 0, visitTarget: null } : {}), desc: `${current.desc} ${shiftNote}` };
   }
   // 締めくくりは一台を頼む来店ではない。地図の所持金判定にも無料を伝える。
   return current?.place === "longlong" && finaleAtVisit(LONGLONG_CHAR)
-    ? { ...current, cost: 0, visitTarget: { key: LONGLONG_CHAR, person: LONGLONG_CHAR }, desc: "王煙楼との締めくくり。今回は一台を頼まないので無料。" } : current;
+    ? { ...current, cost: 0, visitTarget: { key: LONGLONG_CHAR, person: LONGLONG_CHAR }, desc: "王煙楼との締めくくり 今回は一台を頼まないので無料" } : current;
 };
 
 /** 今の時間・物語の時点で地図に出す行き先。 */
@@ -349,11 +349,11 @@ export async function runChapterFourDubai(io) {
 /** 期限を過ぎた必須の出会い（story_routes の順）。前のものを読むまで次は来ない。 */
 function dueMandatory() {
   const day = dubaiDay();
-  if (!read("ch4_festa")) return day >= DUBAI_DEADLINES.festa ? [{ id: "ch4_festa", pin: "ch4_dubai_festa", beat: "夜。会場の出張ブースから、手拍子が聞こえてくる──" }] : null;
+  if (!read("ch4_festa")) return day >= DUBAI_DEADLINES.festa ? [{ id: "ch4_festa", pin: "ch4_dubai_festa", beat: "夜 会場の出張ブースから 手拍子が聞こえてくる──" }] : null;
   if (!read("ch4_stranger_first")) return day >= DUBAI_DEADLINES.first
-    ? [...(read("ch4_dubai_souq") ? [] : [{ id: "ch4_stranger_first_forced_in" }]), { id: "ch4_stranger_first", pin: "ch4_dubai_souq", beat: "夜。香辛料の匂いがする方へ、足が向いた──" }] : null;
+    ? [...(read("ch4_dubai_souq") ? [] : [{ id: "ch4_stranger_first_forced_in" }]), { id: "ch4_stranger_first", pin: "ch4_dubai_souq", beat: "夜 香辛料の匂いがする方へ 足が向いた──" }] : null;
   if (!read("ch4_stranger_second")) return day >= DUBAI_DEADLINES.second && chapterFourSecondAvailable(state)
-    ? [{ id: "ch4_stranger_second", pin: "ch4_dubai_alley", beat: "夜。約束した路地の奥の店へ──" }] : null;
+    ? [{ id: "ch4_stranger_second", pin: "ch4_dubai_alley", beat: "夜 約束した路地の奥の店へ──" }] : null;
   return null;
 }
 
@@ -416,7 +416,7 @@ function naruTalkNightEvent() {
   if (!scene) return null;
   const owner = state;
   return {
-    id: `dubai-naru:${scene}`, schedule: "fixed", pin: "ch4_dubai_naru", label: "なると話す", beat: "夜。なるから「少し話そう」とメッセージが来た──",
+    id: `dubai-naru:${scene}`, schedule: "fixed", pin: "ch4_dubai_naru", label: "なると話す", beat: "夜 なるから「少し話そう」とメッセージが来た──",
     done: () => dueNaruTalk(owner) !== scene,
     run: async () => {
       if (dueNaruTalk(owner) !== scene) return;
@@ -481,7 +481,7 @@ async function offerLastNightCall(io, owner) {
   await setBg(bgUrl(CH4_SCENE_BG[CH4_SUMI_CALL]));
   if (state !== owner) return;
   const answer = await modal({ title: "宿の部屋",
-    body: "買ってきた炭をしまうと、スマホの画面に「tonari」と出た。",
+    body: "買ってきた炭をしまうと スマホの画面に「tonari」と出た",
     options: [
       { label: "電話に出る", value: "answer", test: "ch4-last-night-call-answer", primary: true },
       { label: "今夜は休む", value: "rest", test: "ch4-last-night-call-rest" },
@@ -528,7 +528,7 @@ async function performDubaiSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
     const pick = await modal({
       title: "カフェ・ランタン",
       className: "dubai-cafe-choice",
-      body: "現地のメニューから一台吸うか、店のシフト（店番）に入るか。",
+      body: "現地のメニューから一台吸うか 店のシフト（店番）に入るか",
       options: [
         {
           label: canPay ? `客として一台吸う（${priceText(customerCost)}）` : `客として一台吸う（${priceText(customerCost)}・お金が足りない）`,
@@ -704,8 +704,8 @@ function innDayCallHint() {
     : innToolCareDue() || (innTrialDue(state) && state.flags[INN_TRIAL_FLAG]?.result);
   if (restLocked || !homeDayCallDue(1)) return null;
   return innRestCount() > 0
-    ? { short: "休むと地元から電話", full: "昼に休むと、地元から電話が来る。" }
-    : { short: "一度休むと昼の電話も", full: "一度休むと、次の昼の休みに電話が来ることも。" };
+    ? { short: "休むと地元から電話", full: "昼に休むと 地元から電話が来る" }
+    : { short: "一度休むと昼の電話も", full: "一度休むと 次の昼の休みに電話が来ることも" };
 }
 
 // 通常・試作メニュー・前日リハーサルの「休む」は同じ巡回を使う。中断やLOADでは進めない。
@@ -742,8 +742,8 @@ async function visitInn(io, owner, staminaGuard) {
   if (!pending) {
     const trialOpen = innTrialDue(state);
     const choice = await modal({ title: trialOpen ? "宿の作業台" : "宿",
-      body: (trialOpen ? "持ってきた葉で一台試せる。試作は1行動。休むなら体力が戻る。"
-        : "今日は、どう過ごそう。休むなら体力が戻る。") + (innDayCallHint()?.full || ""),
+      body: (trialOpen ? "持ってきた葉で一台試せる 試作は1行動 休むなら体力が戻る "
+        : "今日は どう過ごそう 休むなら体力が戻る ") + (innDayCallHint()?.full || ""),
       options: [
         ...(companion ? [{ label: `${displayName(companion, state, { context: "private" })}と過ごす（同行）`, value: "companion", test: "ch4-inn-companion", primary: true }] : []),
         ...(trialOpen ? [{ label: "一台試作する", value: "trial", test: "ch4-inn-trial", primary: !companion }] : []),
@@ -760,7 +760,7 @@ async function visitInn(io, owner, staminaGuard) {
           if (state !== owner) return { done: false, trial: false };
           Object.assign(DB.dialogues, scenes);
         } catch {
-          if (state === owner) toast("同行者の会話を読み込めませんでした。宿でもう一度お試しください。");
+          if (state === owner) toast("同行者の会話を読み込めませんでした 宿でもう一度お試しください");
           return { done: false, trial: false };
         }
       }
@@ -788,7 +788,7 @@ async function visitRehearsal(owner, staminaGuard) {
   const bg = "bg_dubai_inn_night";
   if (!owner.flags[REHEARSAL_FLAG]?.result) {
     const choice = await modal({ title: "前日リハーサル",
-      body: "本番と同じ20gで一台作る。<br>審査はゲーム内で60分、調整は3回。<br>1行動と体力を使う。葉は減らない。<br>なるの講評を聞くと経験値を獲得。" + (innDayCallHint()?.full || ""),
+      body: "本番と同じ20gで一台作る<br>審査はゲーム内で60分 調整は3回<br>1行動と体力を使う 葉は減らない<br>なるの講評を聞くと経験値を獲得 " + (innDayCallHint()?.full || ""),
       options: [
         { label: "リハーサルをする", value: "rehearsal", test: "ch4-rehearsal", primary: true },
         { label: "いつもの宿", value: "rest", test: "ch4-rehearsal-rest" },
@@ -853,7 +853,7 @@ async function visitPlace(entry, io, owner) {
  */
 async function orderAtCafe(entry, owner) {
   const pick = await modal({ title: entry.label, className: "ch4-cafe-order",
-    body: "現地のメニューから、一台頼む。",
+    body: "現地のメニューから 一台頼む",
     options: [...CAFE_MENU.map((item, index) => ({ label: item.label, value: item.id, test: `cafe-order-${item.id}`, primary: index === 0 })),
       { label: "おまかせで", value: OMAKASE, test: "cafe-order-omakase" }] });
   if (state !== owner) return false;
@@ -863,7 +863,7 @@ async function orderAtCafe(entry, owner) {
   // 味わいの冒頭は自分で品を選ぶ一行。おまかせでは店員が選ぶ描写に替え、注文を重ねない。
   const lines = pick === OMAKASE ? [
     { speaker: "", face: "", text: OMAKASE_LINE[entry.place] },
-    { speaker: "", face: "", text: `選ばれたのは、${CAFE_MENU.find(item => item.id === id).label}だった。` },
+    { speaker: "", face: "", text: `選ばれたのは ${CAFE_MENU.find(item => item.id === id).label}だった` },
     ...scene.lines.slice(1),
   ] : scene.lines;
   if (!await readPlain({ ...scene, lines }, entry.preview, owner)) return false;
@@ -895,7 +895,7 @@ async function visitInnChain(owner, staminaGuard) {
   const due = await chainVisitDue("inn");
   if (!due || state !== owner) return null;
   const pick = await modal({ title: "宿",
-    body: "カフェで見た、ボウルだけを替える吸い方を試せる（1行動）。<br>いつもの宿なら、休むこともできる。" + (innDayCallHint()?.full || ""),
+    body: "カフェで見た ボウルだけを替える吸い方を試せる（1行動）<br>いつもの宿なら 休むこともできる " + (innDayCallHint()?.full || ""),
     options: [
       { label: due.stage.label, value: "chain", test: "ch4-inn-chain", primary: true },
       { label: "いつもの宿", value: "inn", test: "ch4-inn-chain-skip" },
@@ -926,8 +926,8 @@ async function visitStall(owner) {
   const choices = stallChoices(spendableMoney(state));
   if (!choices.length) return;
   const pick = await modal({ title: "スークの屋台", className: "ch4-souq-stall",
-    body: "屋台の店主が「マルハバ」と手を上げた。<br>カラクチャイは甘いミルクティー、シャワルマは肉の包み、ルカイマットは蜜がけの揚げ団子。"
-      + "<br>どれも体力が少し戻る（時間は使わない）。",
+    body: "屋台の店主が「マルハバ」と手を上げた<br>カラクチャイは甘いミルクティー シャワルマは肉の包み ルカイマットは蜜がけの揚げ団子 "
+      + "<br>どれも体力が少し戻る（時間は使わない）",
     options: [...choices.map(item => ({ label: stallLabel(item), value: item.id, test: `stall-${item.id}` })),
       { label: "何も買わない", value: STALL_NONE, test: `stall-${STALL_NONE}` }] });
   const item = stallItem(pick);

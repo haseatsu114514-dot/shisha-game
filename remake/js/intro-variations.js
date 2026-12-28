@@ -160,14 +160,14 @@ async function show() {
     gallery.style.visibility = "visible";
     if (!reduced.matches) run();
   } catch (err) {
-    if (ticket === generation) status.textContent = "素材を読み込めませんでした。別の人物を選ぶか、もう一度開いてください。";
+    if (ticket === generation) status.textContent = "素材を読み込めませんでした 別の人物を選ぶか もう一度開いてください";
     console.error(err);
   }
 }
 
 const json = url => fetch(url).then(r => r.json());
 const [characters, manifest] = await Promise.all([json("../data/characters.json"), json("data/manifest.json")]).catch(error => {
-  status.textContent = "人物データを読み込めませんでした。ページを開き直してください。";
+  status.textContent = "人物データを読み込めませんでした ページを開き直してください";
   throw error;
 });
 for (const id of cast) {

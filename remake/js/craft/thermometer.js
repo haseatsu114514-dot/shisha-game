@@ -16,9 +16,9 @@ const SNOW = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v13M2.4
 const POINTER = `<svg viewBox="0 0 30 30"><path d="M2.5 15 27 3.5 21.5 15 27 26.5Z" stroke="#120a10" stroke-width="3" stroke-linejoin="round"/></svg>`;
 const pct = (f) => `${f * 100}%`;
 const fullExpression = bands => (bands.expressionWeight || 0) >= .999;
-const bandDescription = (bands, platinum = true) => "配合の温度帯。緑は適温、"
-  + (platinum ? "白金は虹に近い適温、" : "") + "虹は最適温"
-  + (fullExpression(bands) ? "。低めと高めで香りが変わる" : "");
+const bandDescription = (bands, platinum = true) => "配合の温度帯 緑は適温 "
+  + (platinum ? "白金は虹に近い適温 " : "") + "虹は最適温"
+  + (fullExpression(bands) ? " 低めと高めで香りが変わる" : "");
 // 同じ位置に2色置いて、緑が適温の境界を越えてにじまないようにする。
 const SCALE_COLORS = [[0, "#fff4d2"], [.13, "#ffedb0"], [.26, "#ffe270"], [.37, "#ffd12a"], [.40, "#f6d559"],
   [IDEAL[0], "#ecc461"], [IDEAL[0], "#67d2a3"], [.44, "#4fcf98"], [.54, "#74e0b0"], [.64, "#4fcf98"],
@@ -62,7 +62,7 @@ export function buildThermometer({ cs, compact = false, bandPreview = false, uns
   const range = el("i.thermo-range", { hidden: true, "aria-hidden": "true", dataset: { test: "steam-forecast-range" } });
   const rangeNote = el("span.thermo-range-note", { hidden: true, text: "目安", "aria-hidden": "true" });
   // 第1章桜井式の「攻めの帯」。
-  const attackMark = attackGuide ? el("i.thermo-attack", { title: "攻めの帯：ここで終えると審査が伸びる。上を越えると味が崩れる",
+  const attackMark = attackGuide ? el("i.thermo-attack", { title: "攻めの帯：ここで終えると審査が伸びる 上を越えると味が崩れる",
     "aria-hidden": "true", dataset: { test: "attack-band" }, style: { position: "absolute", left: "0", right: "0", boxSizing: "border-box",
       // 虹（.thermo-optimal・z-index 5）が適温帯いっぱいに広がる配合でも隠れないよう、虹より上に重ねる。
       background: "repeating-linear-gradient(135deg, #ff2d9bdd 0 5px, #ff2d9b55 5px 10px)",
@@ -199,8 +199,8 @@ export function buildThermometer({ cs, compact = false, bandPreview = false, uns
 }
 
 
-export const mixBandLabel = bands => bands.selected ? bandDescription(bands) + "。加熱前"
-  : "加熱前。フレーバー未選択。葉を加えると合成温度帯を表示";
+export const mixBandLabel = bands => bands.selected ? bandDescription(bands) + " 加熱前"
+  : "加熱前 フレーバー未選択 葉を加えると合成温度帯を表示";
 
 /** 配合中は現在温度を持たない。左プレビューは共通の縦管、既存の横ゲージも維持する。 */
 export function buildMixTemperatureGauge(cs, { vertical = false } = {}) {

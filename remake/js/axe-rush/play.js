@@ -172,7 +172,7 @@ export class Play {
         if (this.life.signal.aborted) return;
         this.board.hold(this.pending);
         if (this.paused) return;
-        this.advice.textContent = reason === "lean" ? "横に流さず、まっすぐ上へ" : "もう少し上へスワイプして離そう";
+        this.advice.textContent = reason === "lean" ? "横に流さず まっすぐ上へ" : "もう少し上へスワイプして離そう";
       },
     });
     for (const el of [this.action, board]) {
@@ -511,7 +511,7 @@ export class Play {
       else if (gap > -6) tip = (1 - gap) + "点以上で逆転";
       else if (gap === -6) tip = "赤の6点で同点";
     }
-    if (phase === "ready" && this.called) tip = killPlaces[this.called] + "の青だけが得点 ・ 中心8点、外側7点";
+    if (phase === "ready" && this.called) tip = killPlaces[this.called] + "の青だけが得点 ・ 中心8点 外側7点";
     else if (phase === "ready" && !s.match && !s.tutorial && this.index === count - 1) tip = finalTip(s, available);
     if (phase === "power" && s.tutorial) tip = "的か画面下から上へスワイプ";
     if (phase === "cpu" || phase === "flight") {

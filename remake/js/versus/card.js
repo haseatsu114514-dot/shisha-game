@@ -111,13 +111,13 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
     sound("cursor");
     let allowUnsaved = false;
     const confirm = el("div.sv-reset", { role: "dialog", "aria-label": "次の周回", "aria-modal": "true" }, [
-      el("p", "今のカードを消して、最初から遊びますか？"),
+      el("p", "今のカードを消して 最初から遊びますか？"),
       el("button.sv-go", { type: "button", text: "最初から遊ぶ", async onclick() {
         confirm.inert = true; // 保存が終わるまで、周回を重ねて開始しない。
         if (await onRestart(allowUnsaved) !== false) return;
         allowUnsaved = true;
         confirm.inert = false;
-        confirm.querySelector("p").textContent = "この端末では新しい周回を保存できません。";
+        confirm.querySelector("p").textContent = "この端末では新しい周回を保存できません";
         this.textContent = "保存せずに遊ぶ";
         confirm.querySelector(".sv-back").focus({ preventScroll: true });
       } }),
@@ -213,7 +213,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
       const result = post ? await shareCanvasImage(canvas, options) : await saveCanvasImage(canvas, options);
       if (result.method === "download") notify(IMAGE_DOWNLOAD_STARTED);
       if (result.method === "web-share" && !result.withText) {
-        notify("共有は画像のみ。投稿文は下からコピー");
+        notify("共有は画像のみ 投稿文は下からコピー");
       }
       if (result.method === "fallback") {
         notify("保存した画像を添付");
@@ -223,7 +223,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
         }));
       }
     } catch {
-      notify("画像を書き出せませんでした。もう一度お試しください");
+      notify("画像を書き出せませんでした もう一度お試しください");
     } finally {
       share.disabled = save.disabled = copy.disabled = badge.disabled = inspect.disabled = photo.disabled = false;
       selector.inert = tools.inert = false;

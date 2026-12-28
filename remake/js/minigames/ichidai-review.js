@@ -33,13 +33,13 @@ function changes(actual,other) {
 }
 function comparison(history) {
   const actual = highlight(history);
-  if (!actual) return '<p class="recap-tip">全5組で、2枚目はその手札で取れる最高点でした。</p>';
+  if (!actual) return '<p class="recap-tip">全5組で 2枚目はその手札で取れる最高点でした</p>';
   const line = (name,r) => `<div>${name}　${CARDS[r.id].name}　熱${journey(r)}　<b>${r.points}点</b></div>`;
   return `<div class="recap-tip">
     <strong>${actual.round}組目の2枚目　別案なら＋${gain(actual)}点</strong>
     ${line("実際",actual)}${line("別案",actual.alternative)}
     <p>${changes(actual,actual.alternative)}</p>
-    <small>この一手だけの点差です。</small>
+    <small>この一手だけの点差です</small>
   </div>`;
 }
 
@@ -101,7 +101,7 @@ export function study(host, orders, history) {
         <b>${same ? "実際に出した手" : "実際の手との差　"+signed(diff)+"点"}${choice.points === options[0].points ? "　最高点" : ""}</b>
         ${same ? "" : `<p>${changes(actual,choice)}</p>`}
       </div>
-      <p>札と熱を選んで比較。結果は変わりません。</p>
+      <p>札と熱を選んで比較 結果は変わりません</p>
       <div class="study-actions">
         ${btn("study-back","内訳に戻る","secondary")}
         <button type="button" class="secondary" data-study="best">最高点の手</button>

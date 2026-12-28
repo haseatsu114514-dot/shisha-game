@@ -109,7 +109,7 @@ function menu() {
     el("div.ichi-title", [
       el("p.ichi-brand", "水煙前線　- EN:CODE -"),
       el("h1", ICHIDAI_TITLE),
-      el("p.ichi-catch", "熱を読み、香りを重ねる。七口の勝負。"),
+      el("p.ichi-catch", "熱を読み 香りを重ねる 七口の勝負"),
     ]),
     el("div.ichi-menu-buttons", [
       button("menu-quick", [el("strong", "すぐ対戦"), el("small", config.players + "人戦　／　" + levels[config.level])], () => start(params.get("tournament") === "intro"), "gold"),

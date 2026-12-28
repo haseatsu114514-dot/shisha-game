@@ -44,7 +44,7 @@ import { waterComfort } from "./water.js";
 export const REGULATION = {
   1: { flavor: "lemon", supply: "lemon", min: 2, label: "課題フレーバー「レモン」を2g以上（大会支給）" },
   // 課題の判定は系統キー。苺の表示と支給には試煙会のアフサールの新作を使う。
-  2: { flavor: "strawberry", supply: "afsahr_strawberry", min: 4, label: "課題フレーバー「ストロベリー」を4g以上。支給品も手持ちの苺も数える" },
+  2: { flavor: "strawberry", supply: "afsahr_strawberry", min: 4, label: "課題フレーバー「ストロベリー」を4g以上 支給品も手持ちの苺も数える" },
   // オーナー決定 10/28：4g以上・大会支給。チョコは通常（chocolate）。メーカーは箱に合わせてAH（AIU41）。
   3: { flavor: "chocolate", supply: "chocolate", min: 4, label: "課題フレーバー「AH チョコレート」を4g以上（大会支給）" },
   // 第5章 SHISHA-9000 戦（brand/story_and_structure.md「同じ葉で二本」）。runner の候補制限に加え、単体12gを判定する。
@@ -58,7 +58,7 @@ function chapterFourRegulation(cs) {
   // 方針の記録が欠けている場合も、他の章と同じく支給だけで規定量を満たせるようにする。
   const id = CH4_PLAN_LEAVES[state.flags?._ch4_strategy] || (tournamentFormat(cs) ? CH4_PLAN_LEAVES.tea : null);
   const name = DB.flavorById?.[id]?.short_name || DB.flavorById?.[id]?.name || id;
-  return id ? { flavor: id, supply: id, min: 0, free: true, label: `自由課題（最高の一台）。持ち込み申請した「${name}」は使い放題` }
+  return id ? { flavor: id, supply: id, min: 0, free: true, label: `自由課題（最高の一台） 持ち込み申請した「${name}」は使い放題` }
     : { flavor: null, supply: null, min: 0, free: true, label: "自由課題（最高の一台）" };
 }
 // 基礎・中間の確認には大会の課題を出さない。本番と通しのリハーサルは課題を維持する。
@@ -72,8 +72,8 @@ export const regulationFor = (cs) => cs.mode === "rehearsal" && (cs.practiceKind
 // スミさんの手本（チュートリアル中だけ、工程の頭に出す）
 const LESSON = {
   setup: "スミ「道具は相棒だ\n今日のは店の基本セットでいい」",
-  mix: "スミ「まずは基本形\nダブルアップルにミントを少し\n迷ったら、ここへ帰ってこい」",
-  pack: "スミ「詰めは空気の通り道を作ることだ\nふんわりか、ならすか、固めるか」",
+  mix: "スミ「まずは基本形\nダブルアップルにミントを少し\n迷ったら ここへ帰ってこい」",
+  pack: "スミ「詰めは空気の通り道を作ることだ\nふんわりか ならすか 固めるか」",
   place: "スミ「まずは炭を三つ焼くぞ」",
   steam: "スミ「分と秒で時間を決めてスタートだ\n秒は10秒ずつ動くぞ」",
 };
@@ -117,8 +117,8 @@ function choose(panel, options, { cols = 2, onPreview, automatic = true, stove =
 
 const lessonHint = (cs, id, fallback) => id === "mix" && cs.orderHint ? cs.orderHint : (cs.mode === "tutorial" && LESSON[id]) || fallback;
 const chapterTwoTasteNote = {
-  headline: "苺の輪郭が、つかめない",
-  detail: "ミックスは見えている。でも、舌では確かめられない。手元と温度を頼りに組み立てよう。",
+  headline: "苺の輪郭が つかめない",
+  detail: "ミックスは見えている でも 舌では確かめられない 手元と温度を頼りに組み立てよう",
 };
 const tasteDisrupted = (cs) => cs.mode === "tournament" && cs.chapter === 2;
 
@@ -135,7 +135,7 @@ function useCoalsForTournament(cs) {
   cs.equip.charcoal = types[0];
   cs.coalsUsed = types.length;
   cs.coalsSupplied = supplied;
-  if (supplied) toast(`手持ちの炭が${supplied}個足りないので、同じ形の支給炭を使う`, { kind: "warn" });
+  if (supplied) toast(`手持ちの炭が${supplied}個足りないので 同じ形の支給炭を使う`, { kind: "warn" });
 }
 
 export const isSuyakiBowl = (bowlId) => {
@@ -256,7 +256,7 @@ const leafName = (id) => String(DB.flavorById?.[id]?.short_name || DB.flavorById
 export const goldenLabel = (recipe) => Object.entries(recipe?.golden || {}).map(([id, w]) => `${leafName(id)}${w}`).join("：");
 
 export const MIX_BASE_SCORE = 90;
-const CARDAMOM_LESSON_NOTE = "カルダモンの一つまみ。全体の2割以内に収めた";
+const CARDAMOM_LESSON_NOTE = "カルダモンの一つまみ 全体の2割以内に収めた";
 
 /** 配合の基礎点は一律。大会の課題と黄金比は、品質とは別に判定する。recipe は黄金比に届いた一台だけ。 */
 export function evaluateMix(cs, owner = state) {
@@ -270,7 +270,7 @@ export function evaluateMix(cs, owner = state) {
     score += LESSON_TUNING.mix; notes.push(CARDAMOM_LESSON_NOTE);
   }
   if (total > 0 && growthLesson(state, "M-S6") && flavorFamilyGrams(mix, "blueberry") / total >= .2) {
-    score += LESSON_TUNING.mix; notes.push("ブルーベリーに帰る。全体の2割以上を使った");
+    score += LESSON_TUNING.mix; notes.push("ブルーベリーに帰る 全体の2割以上を使った");
   }
   const levels = levelGrowth();
   const automatic = levels && cs.mode !== "tutorial" && cs.practiceScope !== "care";
@@ -279,14 +279,14 @@ export function evaluateMix(cs, owner = state) {
     const previous = cs.previousLeaves ?? previousMixLeaves(owner);
     if (ids.length === previous.length && previous.every(id => mix[id] > 0)) {
       score += 2;
-      notes.push("香りの記憶。前回と同じ葉で配合の評価が少し上がった");
+      notes.push("香りの記憶 前回と同じ葉で配合の評価が少し上がった");
     }
   }
   const singleStyle = ids.length === 1 && (levels ? automatic : cs.singleStyle === true) && growthLesson(owner, "M-S2");
   if (singleStyle) {
     const mastery = mixMasteryProfile(cs.masteryAtStart ? {flavorMastery:cs.masteryAtStart} : owner,mix,DB.flavorById);
     score += mastery.progress * LESSON_TUNING.single;
-    notes.push("単体の美学。使い慣れた葉の深みで勝負する");
+    notes.push("単体の美学 使い慣れた葉の深みで勝負する");
   }
   const reg = regulationFor(cs);
   const competitionLegal = cs.mode !== "tournament" || ids.every(id => isTournamentFlavorLegal(id));
@@ -489,7 +489,7 @@ export async function stepMix(cs, signal) {
     recall: recall.map(option => control(`mix-recall-${option.id}`, option.name, () => {
       const mix = format ? resizeMix(option.mix, cap) : option.mix;
       if (!mix) {
-        toast("この配合は葉の種類が多く、規定量に収まりません", { kind: "warn" });
+        toast("この配合は葉の種類が多く 規定量に収まりません", { kind: "warn" });
         return;
       }
       swapping = false;
@@ -575,13 +575,13 @@ export async function stepMix(cs, signal) {
     earnRecipeDiscovery(r.id, { golden: true });
   }
   if (cs.practiceKind !== "versus" && cs.mixInfo.notes.includes(CARDAMOM_LESSON_NOTE)) {
-    toast("カルダモンが全体の2割以内。配合に加点", { kind: "good" });
+    toast("カルダモンが全体の2割以内 配合に加点", { kind: "good" });
   }
   // 黄金比（#627）: 配合中は出さず、確定したあとだけ知らせる（＋−を押すだけで答えが探せないように）
   if (cs.mixInfo.golden === "hit") toast(`✨ 黄金比！ ${goldenLabel(r)}`, { kind: "good", se: "twinkle" });
   else if (cs.mixInfo.golden === "near") {
     const short = (canSeeGoldenShort(step("insight")) || growthFeature(state, "golden")) && cs.mixInfo.goldenShort;
-    toast(short ? `黄金比まで、あと少し。もう少し${leafName(short)}を` : "黄金比まで、あと少し",
+    toast(short ? `黄金比まで あと少し もう少し${leafName(short)}を` : "黄金比まで あと少し",
       { kind: short && effectVisible("insight") ? "insight-hint" : "" });
   }
   await sleep(200);
@@ -631,8 +631,8 @@ function mountMix(cs, panel, model, { reg, supplied, consumes, ids }) {
     card.querySelectorAll("details").forEach((d) => { d.open = true; });
     const bands = thermometer.updateBands();
     card.append(el("p.flavor-guide-note", { text: bands.expressionWeight >= .999
-      ? "熱の柱：緑はおいしく作れる範囲。低めと高めで香りが変わる。"
-      : "熱の柱：緑は適温の目安。中央はこの配合で合わせやすい温度。" }));
+      ? "熱の柱：緑はおいしく作れる範囲 低めと高めで香りが変わる"
+      : "熱の柱：緑は適温の目安 中央はこの配合で合わせやすい温度" }));
     SE.click();
     modal({ title: "仕上がりの目安", className: "flavor-guide-dialog", body: card, options: [{ label: "配合に戻る", primary: true, test: "mix-forecast-close" }] });
   });
@@ -673,7 +673,7 @@ function mountMix(cs, panel, model, { reg, supplied, consumes, ids }) {
       Math.abs(tuning.rainbowFactor - 1) > 1e-9 ? `虹の広さ ×${tuning.rainbowFactor.toFixed(2)}` : "",
       Math.abs(tuning.platinumFactor - 1) > 1e-9 ? `白金の広さ ×${tuning.platinumFactor.toFixed(2)}` : "",
     ].filter(Boolean).join(" ") : "";
-    temperaturePreview.title = `${expressive ? "緑はおいしく作れる範囲。低めと高めで香りが変わる。" : "緑は適温の目安。中央はこの配合で合わせやすい温度。"} 装備×メーカー適温幅 ×${m.totalWidthScale.toFixed(2)}（${synergyText}）${tuningText ? ` ${tuningText}。` : ""}`;
+    temperaturePreview.title = `${expressive ? "緑はおいしく作れる範囲 低めと高めで香りが変わる" : "緑は適温の目安 中央はこの配合で合わせやすい温度"} 装備×メーカー適温幅 ×${m.totalWidthScale.toFixed(2)}（${synergyText}）${tuningText ? ` ${tuningText}` : ""}`;
     regLine.textContent = reg ? `${info.regOk ? "✓" : "✗"} ${reg.label}` : "";
     regLine.classList.toggle("ok", info.regOk);
     Object.assign(regLine.dataset, model.rule);
@@ -749,7 +749,7 @@ function mountMix(cs, panel, model, { reg, supplied, consumes, ids }) {
           text: option.label, dataset: { test: option.test }, onclick: option.run,
         }))),
       ]) : null,
-      el("p.mix-list-caption", { text: cs.orderFlavorIds ? "店の支給葉。サッパリ系から、1gずつ器へ。" : "葉を1gずつ、器へ。" }),
+      el("p.mix-list-caption", { text: cs.orderFlavorIds ? "店の支給葉 サッパリ系から 1gずつ器へ" : "葉を1gずつ 器へ" }),
     ]), ...rows.map((r) => r.row)]),
     temperaturePreview,
     el("div.mix-footer", [el("div.mix-amount", [lcd, regLine, baseButton]), okBtn]),
@@ -836,9 +836,9 @@ export async function stepPack(cs, signal) {
     function draw() {
       const { selected } = step;
       step.disabled = lighten && selected.value !== "fluffy";
-      step.coach = !lightLesson ? "" : !lighten ? "今は軽い。完成予想を見て選べ"
-        : step.disabled ? "軽めの注文だ。葉に隙間を残す「ふんわり」を選べ"
-        : "それだ。ふんわりなら空気が通りやすい";
+      step.coach = !lightLesson ? "" : !lighten ? "今は軽い 完成予想を見て選べ"
+        : step.disabled ? "軽めの注文だ 葉に隙間を残す「ふんわり」を選べ"
+        : "それだ ふんわりなら空気が通りやすい";
       const effect = renewalCraft(cs) ? configEffectLabel("pack", selected.value) : "";
       step.effect = effect ? `完成品：${effect}` : "";
       showDraw(currentDraw, drawResistance({ ...cs, pack: selected.value }));
@@ -908,7 +908,7 @@ function mountPacking(cs, panel, step, lightLesson) {
     const heat = PACK_HEAT[selected.value] || PACK_HEAT.normal;
     temperatureHint.textContent = bands.selected ? `${heat.rate}／${heat.note}` : "上が高温";
     temperaturePreview.title = bands.selected
-      ? `配合の適温帯。詰め方は温まりの速さだけを変える（${heat.rate}）。炭・蒸らしのあとで実温度を見る`
+      ? `配合の適温帯 詰め方は温まりの速さだけを変える（${heat.rate}） 炭・蒸らしのあとで実温度を見る`
       : "配合の適温帯";
     temperaturePreview.dataset.pack = selected.value;
   }
@@ -916,7 +916,7 @@ function mountPacking(cs, panel, step, lightLesson) {
     el("p.pack-aroma", { dataset: { test: "mix-confirmed-taste" }, text: tasteDisrupted(cs) ? chapterTwoTasteNote.detail : mixTaste(cs.mix).detail }),
     vessel, caption,
     el("div.pack-choices", { role: "group", "aria-label": "詰め方を見比べる" }, choices),
-    el("div.pack-footer", [lesson || el("small", { text: "葉の量はそのまま。詰め方を見比べよう" }), confirm]),
+    el("div.pack-footer", [lesson || el("small", { text: "葉の量はそのまま 詰め方を見比べよう" }), confirm]),
     temperaturePreview,
     cs.mode === "tutorial" ? null : packingLeafPreview(cs),
   ]));
@@ -936,7 +936,7 @@ const ventLidSvg = (open) => `<svg viewBox="0 0 240 190" aria-hidden="true">
 export async function stepVent(cs) {
   await waitBenchReady(cs, "holes");
   const first = ["rehearsal", "practice", "tournament"].includes(cs.mode) && !state.flags._lotos_vent_hint;
-  const hint = first ? "スミ「迷ったら通気は開けとけ。閉じれば熱がこもって、待ちも一口も強くなる」" : "";
+  const hint = first ? "スミ「迷ったら通気は開けとけ 閉じれば熱がこもって 待ちも一口も強くなる」" : "";
   const panel = stepPanel("holes", "蓋の通気", hint, { brief: "蓋の通気を選ぶ", presentationStep: "vent" });
   if (first) state.flags._lotos_vent_hint = true;
   // 作業面には蓋そのものを出す。ボタンへ触れる・フォーカスするたびに、通気の開け閉めの絵を切り替える。

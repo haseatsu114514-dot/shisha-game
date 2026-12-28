@@ -53,7 +53,7 @@ export function chapterFourLoversScript(value, dialogues) {
     pair,
     script: { dialogue_id: CH4_LOVERS_SCENE, ...inherited, lines: [
       ...lines(open),
-      { speaker: "hajime", face: "serious", text: `（${here.map(id => CH4_LOVERS_CALL[id]).join(" ")}……みんな、来てくれた）` },
+      { speaker: "hajime", face: "serious", text: `（${here.map(id => CH4_LOVERS_CALL[id]).join(" ")}……みんな 来てくれた）` },
       ...lines(here.length === 2 ? two : many),
       ...lines(close),
       ...(pair ? [...lines(clashOpen), ...pair.flatMap(id => lines(invite[id])), ...lines(clashMeet),

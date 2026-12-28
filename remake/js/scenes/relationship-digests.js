@@ -57,7 +57,7 @@ export function openRelationshipDigests(owner = state) {
           // 「前回」は全体で最後に読んだ1件（相手で絞っても、その人の最新とは呼ばない）
           !filter && i === 0 ? el("span.gal-digest-latest", { text: "前回" }) : null,
         ].filter(Boolean))]);
-      })) : el("p.gal-empty", { text: "好感度のイベントを読み終えると、ここに振り返りが残ります。", dataset: { test: "digest-empty" } }));
+      })) : el("p.gal-empty", { text: "好感度のイベントを読み終えると ここに振り返りが残ります", dataset: { test: "digest-empty" } }));
       body.scrollTop = 0;
     }
 

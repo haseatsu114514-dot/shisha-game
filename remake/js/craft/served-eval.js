@@ -35,22 +35,22 @@ function dominantAromas(cs, flavorById = DB.flavorById) {
 // 選んだ葉の特徴。少量を主役と言わず、判定できない配合は中立文へ。
 export function servedTasteLine(cs) {
   const dom = dominantAromas(cs);
-  if (!dom) return "選んだ葉の香りを、一口ずつ確かめる。";
+  if (!dom) return "選んだ葉の香りを 一口ずつ確かめる";
   const [main, second] = dom.groups;
   const mainName = aromaName(main.topId);
   // 主役がはっきり立つ一台（単葉、または主役が7割以上）。
-  if (!second || main.grams / dom.total >= 0.7) return `${mainName}の香りが、まっすぐ立つ一台を狙った。`;
-  return `${mainName}に、${aromaName(second.topId)}が重なる。さっき自分で選んだ香りだ。`;
+  if (!second || main.grams / dom.total >= 0.7) return `${mainName}の香りが まっすぐ立つ一台を狙った`;
+  return `${mainName}に ${aromaName(second.topId)}が重なる さっき自分で選んだ香りだ`;
 }
 
 // 提供時の状態。調整前の温度を共有の良好帯で見るだけ。終盤の温度で書き換えない。
 export function servedStateLine(cs) {
   const temp = cs?.pull?.temp;
-  if (!Number.isFinite(temp)) return "今の一口を覚えておく。ここから、同じ一台を整えていく。";
+  if (!Number.isFinite(temp)) return "今の一口を覚えておく ここから 同じ一台を整えていく";
   const bands = temperatureBands(cs);
-  if (isIdealTemperature(temp, bands)) return "熱は落ち着いている。もう一口、確かめたくなる。";
-  if (temp > bands.ideal[1]) return "香りと一緒に、熱が前へ出る。次の調整で、落ち着かせたい。";
-  return "香りはまだ遠い。次の調整で、もう少し熱を入れたい。";
+  if (isIdealTemperature(temp, bands)) return "熱は落ち着いている もう一口 確かめたくなる";
+  if (temp > bands.ideal[1]) return "香りと一緒に 熱が前へ出る 次の調整で 落ち着かせたい";
+  return "香りはまだ遠い 次の調整で もう少し熱を入れたい";
 }
 
 // 優勝の夜、スミさんに「本番は何で行った」と聞かれた時の答え（#3916）。多い順に3系統まで、残りは数だけ。
@@ -60,7 +60,7 @@ export function servedMixWords(cs) {
   if (!dom) return null;
   const names = dom.groups.slice(0, 3).map(group => aromaName(group.topId));
   const rest = dom.groups.length - names.length;
-  return names.join("と") + (rest > 0 ? `と、ほかに${rest}つ` : "");
+  return names.join("と") + (rest > 0 ? `と ほかに${rest}つ` : "");
 }
 
 // 第1章の大会をレモン（課題の葉）だけで作ったか（#3916）。優勝の夜のスミさんの昔話と、第4章の会長の話が変わる。

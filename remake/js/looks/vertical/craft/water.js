@@ -71,7 +71,7 @@ export const waterView = {
   // 説明のスポットライトの段（craft/tutorial.js）。本編の説明の文を段に分け、ボトル・目安の線・注ぐとこぼす・決定を順に指す
   tutorial: ({ text, lines, extras }) => {
     if (text === speech(TUTORIAL_STEP_HELP.lightWater.detail)) {
-      return [{ target: "waterStart", label: "右上は一台の途中評価。時間とこぼした量で減点", say: text, startLabel: "注水スタート" }];
+      return [{ target: "waterStart", label: "右上は一台の途中評価 時間とこぼした量で減点", say: text, startLabel: "注水スタート" }];
     }
     if (text === WATER_HELP) {
       const targets = ["bottle", "band", "hold", "hold", "suction"];
@@ -220,7 +220,7 @@ export const waterView = {
         : live.spilled ? `こぼした量 ${live.spilled}%` : "";
       const lossText = loss && spillCutPct ? `${loss}\n台の効果で減点−${spillCutPct}%` : loss;
       if (spillStatus.textContent !== lossText) { spillStatus.textContent = lossText; spillStatus.hidden = !lossText; }
-      const match = `。${OUTSIDE_TEXT[scale.dataset.out] || "吸い感　" + waterDrawFeel(live.level)}`;
+      const match = `${OUTSIDE_TEXT[scale.dataset.out] || "吸い感　" + waterDrawFeel(live.level)}`;
       const label = `ボトルの水量 ${Math.round(live.level * 100)}%${match}${lossText ? "。" + lossText : ""}`;
       if (pic.getAttribute("aria-label") !== label) pic.setAttribute("aria-label", label);
       if (live.flow !== lastFlow) {
@@ -365,7 +365,7 @@ export const waterView = {
       pic, ctrl,
       spots: { bottle, waterStart: [bottle, scale], suction: scale, band: [bottle, scale], hold: [drain, pour], ok },
       coach: bench => (direct ? direct.reading.coach : bench.querySelector(".water-coach")?.textContent) 
-        || (wants ? "三角が審査員の好みだ。近くで指を離せ" : "黄色い点線の間で、狙った吸い感になったら離せ"),
+        || (wants ? "三角が審査員の好みだ 近くで指を離せ" : "黄色い点線の間で 狙った吸い感になったら離せ"),
       thermo: () => null, // 試作の水入れは温度計を出さない（加熱前の帯は配合・詰め方で見る）
       sync(livePanel, bench) {
         const sourceChanged = panel !== livePanel || !liveStep?.isConnected;

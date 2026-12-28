@@ -138,21 +138,21 @@ export function asksOwnName(result, s = state, { fromBook = false } = {}) {
 // ---------------------------------------------------------------- 画面
 
 const INTROS = {
-  home_rig_set: ["部屋の明かりを落とし、卓上台に今日の葉を詰める。", "一日の終わり。小さな台に今日の葉を詰める。", "寝る前の家シーシャを組む。"],
-  home_rig_pro: ["本番と同じ台に今日の葉を詰める。手の感覚が、そのまま残る。", "一日の終わり。大会と同じ台で家シーシャを組む。"],
-  stand_stainless: ["ステンレスの台に今日の葉を詰める。引きが軽く、味の輪郭がよく分かる。", "一日の終わり。自分で選んだ台で家シーシャを組む。"],
-  stand_walnut: ["くるみ材の台に今日の葉を詰める。煙がなめらかに通っていく。", "一日の終わり。手になじむ木の台で家シーシャを組む。"],
-  stand_custom: ["特注の台に今日の葉を詰める。煙の通り道まで、手に合わせてある。", "一日の終わり。一番いい台で、今日の葉と向き合う。"],
+  home_rig_set: ["部屋の明かりを落とし 卓上台に今日の葉を詰める", "一日の終わり 小さな台に今日の葉を詰める", "寝る前の家シーシャを組む"],
+  home_rig_pro: ["本番と同じ台に今日の葉を詰める 手の感覚が そのまま残る", "一日の終わり 大会と同じ台で家シーシャを組む"],
+  stand_stainless: ["ステンレスの台に今日の葉を詰める 引きが軽く 味の輪郭がよく分かる", "一日の終わり 自分で選んだ台で家シーシャを組む"],
+  stand_walnut: ["くるみ材の台に今日の葉を詰める 煙がなめらかに通っていく", "一日の終わり 手になじむ木の台で家シーシャを組む"],
+  stand_custom: ["特注の台に今日の葉を詰める 煙の通り道まで 手に合わせてある", "一日の終わり 一番いい台で 今日の葉と向き合う"],
 };
 // data/flavors.json の説明に沿った一口の気づき。技法・温度・分量の講評はしない。
 // 銘柄固有の味はfamilyでまとめず、同系統でも別の感想にする。
 const FLAVOR_IMPRESSIONS = {
-  white_gummy_bear: "パイナップルみたいな、やわらかい甘さなんだ",
+  white_gummy_bear: "パイナップルみたいな やわらかい甘さなんだ",
   red_gummy_bear: "ベリーの甘酸っぱさがあるんだな",
   cola: "スパイスと柑橘がコーラらしく香るんだな",
-  raspberry: "甘さだけじゃなく、酸味もはっきりしてる",
+  raspberry: "甘さだけじゃなく 酸味もはっきりしてる",
   cassis: "黒い実の酸味と渋みがぎゅっと詰まってる",
-  pistachio: "青い香ばしさに、穏やかな甘さがある",
+  pistachio: "青い香ばしさに 穏やかな甘さがある",
   gum_cinnamon: "ガムの甘さにシナモンの刺激が重なるんだ",
   bombshell: "ベリーと花の香りが重なるんだな",
   white_musk: "白い花みたいな香りがやわらかく残る",
@@ -160,10 +160,10 @@ const FLAVOR_IMPRESSIONS = {
   siga: "葉巻みたいな重い香りなんだな",
   nightside_blast_mint: "鋭い清涼感があるんだな",
   mint: "冴えのある清涼感なんだな",
-  double_apple: "アニスとリコリスが重なると、りんごみたいに香るんだな",
+  double_apple: "アニスとリコリスが重なると りんごみたいに香るんだな",
   blueberry: "ブルーベリーの果実らしい香りなんだな",
-  strawberry: "想像した苺の甘さとは違う。繊細な味なんだ",
-  vanilla: "厚みのある、丸い甘さなんだな",
+  strawberry: "想像した苺の甘さとは違う 繊細な味なんだ",
+  vanilla: "厚みのある 丸い甘さなんだな",
   pineapple: "明るいパイナップルの香りが立つんだな",
   coconut: "甘い余韻が長く残るんだな",
   mango: "トロピカルな甘みが広がるんだな",
@@ -180,7 +180,7 @@ const FLAVOR_IMPRESSIONS = {
   kiwi: "酸味がはっきりしてるんだな",
   melon: "濃厚な甘みがあるんだな",
   banana: "クリーミーな甘さなんだな",
-  lychee: "上品な甘みに、ほのかな花の香りがある",
+  lychee: "上品な甘みに ほのかな花の香りがある",
   cool_mint: "ひときわ強い清涼感なんだな",
   peppermint_shake: "ミントの冷たさにミルクみたいな甘さもある",
   ice_grape: "ぶどうの甘酸っぱさと冷たさが重なるんだな",
@@ -202,14 +202,14 @@ const FLAVOR_IMPRESSIONS = {
   lily: "凛とした百合の花の香りなんだな",
   white_rose: "やわらかい薔薇の甘い香りが残るんだな",
   violet_rose: "深みのある薔薇の香りなんだな",
-  flower_mix: "花束に顔を寄せたみたいな、甘い香りなんだな",
+  flower_mix: "花束に顔を寄せたみたいな 甘い香りなんだな",
   chocolate: "甘さとビターな香りがあるんだな",
   dark_chocolate: "苦みの奥に甘さがあるんだな",
   caramel: "焦がし砂糖みたいな濃い甘さなんだな",
   cotton_candy: "綿菓子みたいなふわっとした甘さなんだな",
   mountain_mist: "レモンとライムの軽い酸味なんだな",
   popcorn: "香ばしさと甘さが一緒に来るんだな",
-  hazelnut: "ナッツの香ばしさに、ほのかな甘みもある",
+  hazelnut: "ナッツの香ばしさに ほのかな甘みもある",
   cappuccino: "ミルクの甘さとコーヒーの苦みが重なるんだ",
   coffee: "焙煎した豆の深い苦みなんだな",
   espresso: "ぎゅっと凝縮した苦みと香りなんだな",
@@ -217,24 +217,24 @@ const FLAVOR_IMPRESSIONS = {
   absal_earlgrey: "ベルガモットの柑橘香に紅茶の渋みもある",
   lemon_tea: "落ち着いた紅茶の香りにレモンの酸味もある",
   afsahr_strawberry: "華やかな苺の香りが立つんだな",
-  spring_water: "香水みたいな香りに、爽やかな後味もある",
-  grapefruit: "皮のほろ苦さが、酸味のあとに残るんだな",
+  spring_water: "香水みたいな香りに 爽やかな後味もある",
+  grapefruit: "皮のほろ苦さが 酸味のあとに残るんだな",
   honey: "とろりとした蜂蜜の甘さが広がるんだな",
-  milk: "まろやかな甘さが、煙をやわらかくするんだな",
+  milk: "まろやかな甘さが 煙をやわらかくするんだな",
   cherry: "濃い赤い実の甘酸っぱさなんだな",
   passion_fruit: "華やかな酸味と南国の香りが強いんだな",
-  lime: "レモンより青くて、後味が短いんだな",
-  biscuit: "焼いた小麦の香ばしさに、バターの甘さがある",
-  lemongrass: "レモンに似てるのに、奥から青い草の香りがする",
-  panrazna: "青い葉とスパイスのあとに、涼しさが来るんだな",
-  dulce: "煮詰めたミルクの甘さが、とろりと残るんだな",
-  geki_mint: "少し甘いと思ったら、鼻の奥まで一気に冷えた",
+  lime: "レモンより青くて 後味が短いんだな",
+  biscuit: "焼いた小麦の香ばしさに バターの甘さがある",
+  lemongrass: "レモンに似てるのに 奥から青い草の香りがする",
+  panrazna: "青い葉とスパイスのあとに 涼しさが来るんだな",
+  dulce: "煮詰めたミルクの甘さが とろりと残るんだな",
+  geki_mint: "少し甘いと思ったら 鼻の奥まで一気に冷えた",
   pomegranate: "赤い粒をつぶしたみたいに甘酸っぱいんだな",
-  dubai_chocolate: "濃いチョコの奥から、香ばしい木の実が出てくるんだな",
+  dubai_chocolate: "濃いチョコの奥から 香ばしい木の実が出てくるんだな",
   blue_haven: "熟したブルーベリーの甘さが長く残るんだな",
-  midsummer: "エナジードリンクの、缶を開けた時の匂いだ",
-  blue_guava: "甘いな。皮ごと食べた時の酸っぱさもある",
-  final_free: "草の匂いかな。……あれ、今度は花みたいだ",
+  midsummer: "エナジードリンクの 缶を開けた時の匂いだ",
+  blue_guava: "甘いな 皮ごと食べた時の酸っぱさもある",
+  final_free: "草の匂いかな ……あれ 今度は花みたいだ",
 };
 // 味覚不調の判定は daily/taste-distant.js（大会での配合の発見・HSN10 と共通）。ここからも読めるよう出し直す
 export { tasteDistant };
@@ -245,23 +245,23 @@ export function homeShishaDialogue(result, rig, random = Math.random, { distant 
   const base = INTROS[rig.id] ? rig.id : DB.equipById?.[rig.id]?.base;
   const intros = INTROS[base] || INTROS.home_rig_set;
   const intro = Math.floor(random() * intros.length);
-  const impressions = distant ? ["（……香りが遠い。今は味の輪郭をうまく受け取れない）"]
+  const impressions = distant ? ["（……香りが遠い 今は味の輪郭をうまく受け取れない）"]
     : Object.entries(result.mix || {}).filter(([, g]) => Number.isFinite(g) && g > 0)
-      .map(([id]) => `（${leafName(id)}。${FLAVOR_IMPRESSIONS[id] || "どんな味か、またゆっくり確かめたい"}）`);
+      .map(([id]) => `（${leafName(id)} ${FLAVOR_IMPRESSIONS[id] || "どんな味か またゆっくり確かめたい"}）`);
   // 縦画面の一服は吸い口の動きに合わせて炭と水を鳴らす。文字送りでは重ねない。
   const timed = globalThis.document?.documentElement?.dataset?.vt === "on";
   const lines = [{ speaker: "", face: "", text: distant && base === "stand_stainless" && intro === 0
-    ? "ステンレスの台に今日の葉を詰める。引きが軽く、すっと煙が通る。" : intros[intro] },
+    ? "ステンレスの台に今日の葉を詰める 引きが軽く すっと煙が通る" : intros[intro] },
     ...(timed ? [] : [{ type: "sfx", id: "coalPlace" }, { type: "sfx", id: "bubbling" }]),
-    ...(impressions.length ? impressions : ["（今夜の味を、またゆっくり確かめたい）"]).map(text => ({ speaker: "hajime", face: "normal", text }))];
+    ...(impressions.length ? impressions : ["（今夜の味を またゆっくり確かめたい）"]).map(text => ({ speaker: "hajime", face: "normal", text }))];
   // 続きを組みたくなる思いつきの夜（RCE06・daily/mix-ideas.js）。独り言が長くならないよう、雨の一言は次の夜に回す
   if (idea && !distant) lines.push(...idea.lines);
   // 雨の夜は、味が違う気がする（RNY03。本当かどうかは言い切らない）
-  else if (rainy && !distant) lines.push({ speaker: "hajime", face: "normal", text: "（雨の夜は、なんだかうまい気がする。……気のせいかな）" });
+  else if (rainy && !distant) lines.push({ speaker: "hajime", face: "normal", text: "（雨の夜は なんだかうまい気がする ……気のせいかな）" });
   lines.push({ type: "sfx", id: "crackle" });
   lines.push({ speaker: "hajime", face: "normal", text: distant
-    ? "（また香りを感じられる日に。片付けたら今日は寝よう）"
-    : "（この味の感触、覚えておこう。片付けたら今日は寝よう）" });
+    ? "（また香りを感じられる日に 片付けたら今日は寝よう）"
+    : "（この味の感触 覚えておこう 片付けたら今日は寝よう）" });
   // 会話の間だけ夜の曲に替え、終わったら元の曲へ戻る。味覚不調の章は ch2 の既存曲に合わせる
   const bgm = distant ? "bgm_taste_distant" : "kansetsu_shomei_to_black_coffee";
   // 背景は窓辺の卓の寄りで、台は会話の帯より上の天板に置いてある（#2447 item10 の持ち上げ lift_scene_props は要らない）
@@ -283,7 +283,7 @@ function mixTable(ids, mix, change) {
     ]);
     return { id, g, ratio, row };
   });
-  const body = el("div.home-mix", [el("p", { text: "自分の葉を1gずつ。合計12gで一服する。" }), ...rows.map((r) => r.row), totalLine]);
+  const body = el("div.home-mix", [el("p", { text: "自分の葉を1gずつ 合計12gで一服する" }), ...rows.map((r) => r.row), totalLine]);
   function redraw(total) {
     const pct = mixPercents(mix);
     for (const r of rows) { r.g.textContent = `${mix[r.id] || 0}g`; r.ratio.textContent = mix[r.id] ? `${pct[r.id]}%` : ""; }
@@ -346,14 +346,14 @@ function homeOptions() {
 
 async function chooseRecipe(current, entries) {
   const options = entries.map(({ name, id }) => ({ label: name, value: id, test: `home-recipe-${id}` }));
-  const id = await modal({ title: "家シーシャ：レシピ帳から作る", className: "home-shisha-dialog", body: "自分の葉で作れる試作とレシピ。",
+  const id = await modal({ title: "家シーシャ：レシピ帳から作る", className: "home-shisha-dialog", body: "自分の葉で作れる試作とレシピ",
     verticalSheet: { home: { mode: "recipes", entries } },
     options: [...options, { label: "戻る", value: null, confirmSe: "cancel", test: "home-recipe-back" }] });
   if (!id || !current()) return null;
   const recipe = entries.find(entry => entry.id === id);
   const mix = recipe?.mix;
   if (!mix || Object.entries(mix).some(([leaf, g]) => flavorStock(leaf) < g)) {
-    toast("葉の残量が変わった。もう一度選ぼう");
+    toast("葉の残量が変わった もう一度選ぼう");
     return null;
   }
   const stock = Object.entries(mix).map(([id, g]) => {
@@ -363,9 +363,9 @@ async function chooseRecipe(current, entries) {
   });
   const before = state.stamina, after = staminaAfter(shishaStamina(state, HOME_STAMINA)), maximum = maxStamina({ forCondition: true });
   const condition = (n) => conditionForRatio(n / maximum).label;
-  const conditionText = `${growthLesson(state, "M-B5") ? "肩の力を抜いて、体力を節約。" : "体力を使う。"}体調：${condition(before)} → ${condition(after)}`;
+  const conditionText = `${growthLesson(state, "M-B5") ? "肩の力を抜いて 体力を節約 " : "体力を使う "}体調：${condition(before)} → ${condition(after)}`;
   const body = () => el("div", { dataset: { test: "home-recipe-confirm" } }, [
-    el("p", { text: `自分の葉を合計${HOME_GRAMS}g使う。炭は${HOME_SHISHA_COALS}個（残り${coalStock(homeCharcoal())}個 → ${coalStock(homeCharcoal()) - HOME_SHISHA_COALS}個）。`, dataset: { test: "home-recipe-coals" } }),
+    el("p", { text: `自分の葉を合計${HOME_GRAMS}g使う 炭は${HOME_SHISHA_COALS}個（残り${coalStock(homeCharcoal())}個 → ${coalStock(homeCharcoal()) - HOME_SHISHA_COALS}個）`, dataset: { test: "home-recipe-coals" } }),
     el("ul", stock.map(({ id, g, label }) => el("li", {
       text: label,
       dataset: { test: `home-recipe-leaf-${id}`, flavor: id, grams: g },
@@ -383,7 +383,7 @@ async function chooseRecipe(current, entries) {
   // 確認した銘柄・残量・体調のままで決定する。表示中の変更後に別の葉へ差し替えない。
   if (stock.some(({ id, before }) => flavorStock(id) !== before) || state.stamina !== before
       || maxStamina({ forCondition: true }) !== maximum || staminaAfter(shishaStamina(state, HOME_STAMINA)) !== after) {
-    toast("葉の残量か体調が変わった。もう一度選ぼう");
+    toast("葉の残量か体調が変わった もう一度選ぼう");
     return null;
   }
   return { mix, edit: confirmed === "edit" };
@@ -426,7 +426,7 @@ export async function runHomeShisha({ eve = false } = {}) {
     // 炭だけが足りない夜は、なぜ聞かれないのかを一度だけ知らせる（保存はしない）
     if (homeShishaCoalShort(state, { eve }) && coalNoticeDay !== `${state.cycleId}:${dayKey(state)}`) {
       coalNoticeDay = `${state.cycleId}:${dayKey(state)}`;
-      toast(`装備中の炭が${HOME_SHISHA_COALS}個そろわないので、今夜の家シーシャはお休み。炭は Dr.fookah で買える`, { kind: "warn" });
+      toast(`装備中の炭が${HOME_SHISHA_COALS}個そろわないので 今夜の家シーシャはお休み 炭は Dr.fookah で買える`, { kind: "warn" });
     }
     return false;
   }
@@ -439,8 +439,8 @@ export async function runHomeShisha({ eve = false } = {}) {
   while (!mix) {
     if (!current()) return false;
     const entries = homeOptions();
-    const cost = `葉${HOME_GRAMS}g・${DB.equipById[homeCharcoal(owner)]?.name || "フラット炭"}${HOME_SHISHA_COALS}個（残り${coalStock(homeCharcoal(owner))}個）${growthLesson(owner, "M-B5") ? "。肩の力を抜いて、体力を節約。" : "と体力を使う。"}`;
-    const rain = rainy ? "雨の夜は湿気で熱が入りにくい。適温に仕上げると、熟練度が多めに育つ。" : "";
+    const cost = `葉${HOME_GRAMS}g・${DB.equipById[homeCharcoal(owner)]?.name || "フラット炭"}${HOME_SHISHA_COALS}個（残り${coalStock(homeCharcoal(owner))}個）${growthLesson(owner, "M-B5") ? " 肩の力を抜いて 体力を節約" : "と体力を使う"}`;
+    const rain = rainy ? "雨の夜は湿気で熱が入りにくい 適温に仕上げると 熟練度が多めに育つ" : "";
     const maximum = maxStamina({ forCondition: true });
     const condition = (n) => conditionForRatio(n / maximum).label;
     const health = `${condition(owner.stamina)}→${condition(staminaAfter(shishaStamina(owner, HOME_STAMINA)))}`;
@@ -450,7 +450,7 @@ export async function runHomeShisha({ eve = false } = {}) {
         const rigArt = homeRigImage(rig.id);
         return el("div.home-shisha-setup", [
           rigArt ? el("img", { src: rigArt, alt: "" }) : null,
-          el("div", [el("b", { text: rig.name }), el("p", { text: "明かりを落として、葉の缶を並べる。今夜はどの香りにしよう。" }),
+          el("div", [el("b", { text: rig.name }), el("p", { text: "明かりを落として 葉の缶を並べる 今夜はどの香りにしよう" }),
             el("small", { dataset: { test: "home-shisha-cost" }, text: cost }),
             rain ? el("small.home-shisha-rain", { dataset: { test: "home-shisha-rain" }, text: rain }) : null]),
         ]);
@@ -484,8 +484,8 @@ export async function runHomeShisha({ eve = false } = {}) {
     }
   }
   if (result.info.golden === "hit") toast(`✨ 黄金比！ ${goldenLabel(result.info.recipe)}`, { kind: "good", se: "twinkle" });
-  if (result.rainBonus) toast("☔ 雨の夜に適温で仕上げた。熟練度が多めに育つ", { kind: "good" });
-  if (result.freshBonus && result.masteryGains.length) toast("新しい配合を試した。熟練度が多めに育つ", { kind: "good" });
+  if (result.rainBonus) toast("☔ 雨の夜に適温で仕上げた 熟練度が多めに育つ", { kind: "good" });
+  if (result.freshBonus && result.masteryGains.length) toast("新しい配合を試した 熟練度が多めに育つ", { kind: "good" });
   const idea = await homeMixIdea(result.mix, { rain: rainy });
   if (state !== owner) return true;
   const read = await play(homeShishaDialogue(result, rig, Math.random, { distant: tasteDistant(), rainy, idea }));

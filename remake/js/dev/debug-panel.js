@@ -46,7 +46,7 @@ const STYLE = `
 .dbg-panel[hidden]{display:none}
 .dbg-panel h4{margin:8px 0 4px;font-size:12px;color:#f5c26b;font-weight:700}
 .dbg-panel h4:first-child{margin-top:0}
-/* 速さはパネルを下へ送っても上に残す（2026-12-19 オーナー「速さのデバックがスクロールしても埋もれるので押せるように」）。 */
+/* 速さはパネルを下へ送っても上に残す（2026-12-19 オーナー「速さのデバックがスクロールしても埋もれるので押せるように」） */
 .dbg-pinned{position:sticky;top:-10px;z-index:1;margin:-10px -12px 4px;padding:10px 12px 8px;background:rgba(20,16,30,.98);
   border-bottom:1px solid #6b5a8a;border-radius:10px 10px 0 0}
 .dbg-pinned h4{margin-top:0}
@@ -284,11 +284,11 @@ export function mountDebugPanel() {
     el("h4", { textContent: "第1章大会の審査方式（次の試合から）" }), versionRow,
     el("h4", { textContent: "シーシャ作りの操作" }), craftRow,
     el("h4", { textContent: "会話の立ち絵" }), portraitRow,
-    el("div", { className: "dbg-note", textContent: "通常の設定と共通。未導入の人物・衣装は現行、未導入の表情は同じ画風の通常絵。進行・セーブは変えない。" }),
+    el("div", { className: "dbg-note", textContent: "通常の設定と共通 未導入の人物・衣装は現行 未導入の表情は同じ画風の通常絵 進行・セーブは変えない" }),
     el("h4", { textContent: "ドット絵（第1章の試作・#4447）" }), dotRow,
-    el("div", { className: "dbg-note", textContent: "立ち絵は第1章の人物の通常絵だけ（表情は通常に寄せる）。背景は第1章の場所だけ。無い絵は現行のまま。進行・セーブは変えない。" }),
+    el("div", { className: "dbg-note", textContent: "立ち絵は第1章の人物の通常絵だけ（表情は通常に寄せる） 背景は第1章の場所だけ 無い絵は現行のまま 進行・セーブは変えない" }),
     el("h4", { textContent: "背景プレビュー" }), backgroundPreview.row,
-    el("div", { className: "dbg-note", textContent: "一覧には既存の時間帯・状態差分も含む。表示だけを重ね、進行とセーブは変えない。" }),
+    el("div", { className: "dbg-note", textContent: "一覧には既存の時間帯・状態差分も含む 表示だけを重ね 進行とセーブは変えない" }),
     el("h4", { textContent: "便利" }), tools,
     el("h4", { textContent: "ミニゲーム（セーブに記録しない）" }), miniGames,
     el("h4", { textContent: "日付・時間帯" }), warpRow,
@@ -296,8 +296,8 @@ export function mountDebugPanel() {
     el("h4", { textContent: "好感度・恋人" }), relationshipRow,
     el("h4", { textContent: "セーブの入出力" }), saveRow, message,
     el("h4", { textContent: "今の状態" }), status,
-    el("div", { className: "dbg-note", textContent: "会話の早送りは、会話の SKIP。経験値は寝ると精算される。" }),
-    el("div", { className: "dbg-note", textContent: "この道具を消す: URL に ?debug=0。リリース前には remake/js/dev/ を消す。" }),
+    el("div", { className: "dbg-note", textContent: "会話の早送りは 会話の SKIP 経験値は寝ると精算される" }),
+    el("div", { className: "dbg-note", textContent: "この道具を消す: URL に ?debug=0 リリース前には remake/js/dev/ を消す" }),
   );
   const open = show => { panel.hidden = !show; if (show) { backgroundPreview.refresh(); pressed(versionRow, craftVersionFrom(config)); syncPortraitStyle(); status.textContent = stateText(); if (state) syncRelationship(); } };
   toggle.addEventListener("click", () => open(panel.hidden));

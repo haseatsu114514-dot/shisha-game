@@ -22,7 +22,7 @@ export async function prepareCinemaIntroduction(signal) {
   const loaded = await withScenePreparation(loadCinemaDialogue().then(() => true, () => false));
   if (state !== owner || stamp(state) !== before || signal?.aborted || isPlaying()) return false;
   if (loaded && DB.dialogues[CINEMA_INTRO]?.lines?.length) return true;
-  toast("映画館の話を読み込めませんでした。もう一度お試しください。");
+  toast("映画館の話を読み込めませんでした もう一度お試しください");
   return false;
 }
 
@@ -62,7 +62,7 @@ export async function visitCinema({ signal = null } = {}) {
       || state.visitedDay.rojiura_cinema === state.day || spendableMoney(state) < CINEMA.cost) return false;
     const lineup = cinemaLineup(state);
     if (!ready || !lineup.length || lineup.some(item => !DB.dialogues[cinemaNextScreening(state, item)]?.lines?.length)) {
-      toast("上映を始められませんでした。街へ戻ります");
+      toast("上映を始められませんでした 街へ戻ります");
       return false;
     }
     DB.dialogues[CINEMA_SELECT] = buildCinemaSelectDialogue(state);

@@ -13,7 +13,7 @@ const PAD_LAYOUTS = [["default", "標準"], ["mirror", "左右反転"]];
 function dial() {
   return el("div.vtc-dodge-dial", { "aria-hidden": "true", html: `<svg viewBox="-160 -160 320 320" fill="none" stroke="currentColor">
     <defs>
-      <!-- 白い下地が残る輪郭だけを内側へ詰め、毛先には薄い墨色の縁を残す。 -->
+      <!-- 白い下地が残る輪郭だけを内側へ詰め 毛先には薄い墨色の縁を残す -->
       <filter id="vtc-hajime-edge" color-interpolation-filters="sRGB">
         <feMorphology in="SourceAlpha" operator="erode" radius="1.5" result="core"/>
         <feFlood flood-color="#191626" flood-opacity=".55" result="ink"/>
@@ -128,8 +128,8 @@ export const dodgeView = {
   tutorial: ({ lines, extras }) => [
     ...lines.map(say => {
       const target = GUIDE_SPOTS.find(([word]) => say.includes(word))?.[1] ?? "field";
-      const label = say.includes("白丸") ? "飛んでくる弾が雑念だ。時間切れまでよけろ"
-        : target === "refresh" ? "使い切ったら、表示された秒数だけ待てばまた使える" : "";
+      const label = say.includes("白丸") ? "飛んでくる弾が雑念だ 時間切れまでよけろ"
+        : target === "refresh" ? "使い切ったら 表示された秒数だけ待てばまた使える" : "";
       return { say, target, label };
     }),
     ...extras.map(line => ({ target: "controls", ...line })),
@@ -171,7 +171,7 @@ export const dodgeView = {
       restores.push(() => anchor.replaceWith(node));
     }
     return { pic, ctrl, spots,
-      coach: () => "ハートを動かして、雑念をよけよう",
+      coach: () => "ハートを動かして 雑念をよけよう",
       thermo: () => null,
       // 盤の真ん中の言葉は、結果の札と同じ時に出す。次の定期描画を待つと、札だけが先に出て盤が空に見える
       showResult(report) {

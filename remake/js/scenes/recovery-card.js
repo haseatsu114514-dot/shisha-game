@@ -53,9 +53,9 @@ async function promptCard(title, cancelValue, contents) {
 
 export function offerRecoveryCard() {
   return promptCard("セーブデータを守ろう", false, finish => [
-    el("p", "X の中では、セーブが消えることがあります。復旧カードを1枚撮影して、続きから遊べるようにしますか？"),
-    el("p", "作成すると、セーブするたびに進行をサーバーに保存します。あとでタイトルからも作れます。"),
-    el("p.rc-warning", "カードは他の人に見せないでください。"),
+    el("p", "X の中では セーブが消えることがあります 復旧カードを1枚撮影して 続きから遊べるようにしますか？"),
+    el("p", "作成すると セーブするたびに進行をサーバーに保存します あとでタイトルからも作れます"),
+    el("p.rc-warning", "カードは他の人に見せないでください"),
     button("復旧カードを作る", () => finish(true), true),
   ]);
 }
@@ -80,13 +80,13 @@ export async function showRecoveryCard(secret) {
   const code = secret.toUpperCase();
   const date = new Date().toLocaleString("ja-JP", { dateStyle: "short", timeStyle: "short" });
   return promptCard("復旧カード", false, finish => [
-    el("p", ["この画面をスクリーンショットで保存。", el("br"), "セーブを戻すときに使います。"]),
+    el("p", ["この画面をスクリーンショットで保存", el("br"), "セーブを戻すときに使います"]),
     el("div.rc-ticket", [
       drawCode(code),
       el("code", code.match(/.{4}/g).join(" ")),
       el("small", date + " 作成"),
     ]),
-    el("p.rc-warning", ["見た人もセーブを開けます。", el("br"), "人に送らず、SNSにも載せないでね。"]),
+    el("p.rc-warning", ["見た人もセーブを開けます", el("br"), "人に送らず SNSにも載せないでね"]),
     button("スクリーンショットを撮った", () => finish(true), true),
   ]);
 }
@@ -125,7 +125,7 @@ export async function pickRecoveryCard() {
     const manual = button("入力した文字で確認", () => {
       const key = input.value.normalize("NFKC").replace(/[\s-]/g, "").replace(/^SUIEN1:/i, "");
       if (valid(key)) return finish(key.toLowerCase());
-      status.textContent = "カードにある32文字（0〜9、A〜F）を確認してください。";
+      status.textContent = "カードにある32文字（0〜9 A〜F）を確認してください";
       input.focus();
     });
     const file = el("input", { type: "file", accept: "image/*", hidden: true });
@@ -139,12 +139,12 @@ export async function pickRecoveryCard() {
       const key = await readPhoto(photo).catch(() => null);
       if (key) return finish(key);
       choose.disabled = manual.disabled = false;
-      status.textContent = "QRコードが読めません。別の写真を選ぶか、下に32文字を入力してください。";
+      status.textContent = "QRコードが読めません 別の写真を選ぶか 下に32文字を入力してください";
     });
     return [
-      el("p", "自分の復旧カードのスクリーンショットを選んでください。読み取りは端末の中だけで行います。"),
+      el("p", "自分の復旧カードのスクリーンショットを選んでください 読み取りは端末の中だけで行います"),
       file, choose, status,
-      el("label", ["または、カードの32文字を入力", input]),
+      el("label", ["または カードの32文字を入力", input]),
       manual,
     ];
   });

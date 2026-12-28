@@ -2,7 +2,7 @@
 const STYLES = new Map(Object.entries({
   phunnel: {
     bowl: "hagal_80beat", hms: "tanukish_lid", bowlName: "ファンネル", hmsName: "保温系",
-    name: "安定・保温", hint: "熱が冷めにくく、調整で温度がぶれにくい",
+    name: "安定・保温", hint: "熱が冷めにくく 調整で温度がぶれにくい",
     heat: { coolingRate: .74, wobbleRate: .87 },
   },
   straight: {
@@ -12,7 +12,7 @@ const STYLES = new Map(Object.entries({
   },
   silicone: {
     bowl: "silicone_bowl", hms: "lotos_hagal", bowlName: "シリコン", hmsName: "安定系",
-    name: "堅実", hint: "急な温度変化を抑える。熱はゆっくり入る",
+    name: "堅実", hint: "急な温度変化を抑える 熱はゆっくり入る",
     heat: { wobbleRate: .84 },
   },
 }));
