@@ -152,7 +152,7 @@ function useLegacyRules(p, version) {
 // 同じ出来の一台でも、吸い感が好みに合う審査員の票だけが動く（VSF48）。一律に高い記録では一致する。
 {
   // 桜はスイートも持ち、エミルの味の点も動く。吸い感だけの比較はリラックス単独のローズに固定。
-  const cup = drawFeel => drive(entry(), { ...craft(91), mix: { rose: 12 }, waterResult: { drawFeel } });
+  const cup = drawFeel => drive(entry(), { ...craft(92), mix: { rose: 12 }, waterResult: { drawFeel } });
   const heavy = cup("重い"), light = cup("軽い");
   assert.equal(heavy.result.rulesVersion, CH4_RULES_VERSION);
   // 審査の票（順位を決める票）。接戦の配り方（VBD04）で見せる票は、この順位のまま差を詰める。
@@ -163,7 +163,7 @@ function useLegacyRules(p, version) {
   }
   assert.equal(favorite(light, "dr_charcoal"), "hajime", "軽い吸い感が好みに合う");
   assert.notEqual(favorite(heavy, "dr_charcoal"), "hajime");
-  assert.deepEqual(heavy.judged.sensu, light.judged.sensu, "好みに関わらない吸い感では動かない");
+  assert.deepEqual(heavy.judged.sensu, light.judged.sensu, "普通派はどちらも隣で同じ加点");
   const agreed = drive(entry(), craft(100));
   for (const judge of CH4_JUDGES) {
     const expected = agreed.roundVotes.reduce((sum, r) => {

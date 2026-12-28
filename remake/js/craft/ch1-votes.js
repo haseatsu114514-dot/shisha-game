@@ -20,7 +20,7 @@ export const CH1_RIVALS = Object.freeze({
 // 穴あけ・炭焼き・完成品・調整1・調整2 の重み。どの審査員も同じで、穴あけを省く台も同じ分母の取り方で比べる。
 export const CH1_WEIGHTS = Object.freeze([15, 18, 27, 20, 20]);
 // 両方式とも第1章の初戦は約6割が目安。桜井式は各回の評価の尺度が違う。
-const RIVAL_SHIFT = { classic: .25, sakurai: 1.6 };
+const RIVAL_SHIFT = { classic: 1, sakurai: 1.6 };
 const emptyVotes = () => Object.fromEntries(CH1_JUDGES.map(j => [j,
   Object.fromEntries(CH1_CONTESTANTS.map(id => [id, 0]))]));
 const byId = (a, b) => CH1_CONTESTANTS.indexOf(a) - CH1_CONTESTANTS.indexOf(b);

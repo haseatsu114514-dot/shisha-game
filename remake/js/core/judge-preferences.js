@@ -53,6 +53,18 @@ export function drawMiss(judge, resistance) {
   return Math.max(0, Math.min(1, (distance - 1 / 16) * 2));
 }
 
+// 大会・水煙VS共通の基準点。隣の区間にも加点し、同じ区間だけ三角との距離を見る。
+export const DRAW_MAX = 3;
+export function drawPoints(judge, feel, resistance) {
+  const likes = profile(judge);
+  const wanted = DRAW_LEVELS.indexOf(likes?.feel ?? likes?.draw);
+  const actual = DRAW_LEVELS.indexOf(feel);
+  if (wanted < 0 || actual < 0) return 0;
+  const gap = Math.abs(wanted - actual);
+  if (gap) return gap === 1 ? 1 : -1;
+  return DRAW_MAX - (Number.isFinite(resistance) ? drawMiss(likes, resistance) : 0);
+}
+
 // 水入れの適量の下端から上端（−1.5〜1.5）と同じ目盛りで、現在・予想・好みを描く。
 export const drawPosition = value => `${100 * (onDrawScale(value) + 1.5) / 3}%`;
 
@@ -80,6 +92,9 @@ export function stationJudgeSeats(chapter, seats = TOURNAMENT_PANELS[chapter]?.s
 
 /** 吸い感の三段ごとに、それを好む審査員の席。 */
 export const drawFans = seats => DRAW_LEVELS.map(level => seats.filter(id => JUDGE_TASTING[id]?.draw === level));
+
+// 両端に好みがある場合、全員に加点できるのは「普通」だけ。
+export const hasOppositeFans = wants => !!(wants?.[0].length && wants[2].length);
 
 export function drawPreferenceSummary(seats) {
   return drawFans(seats).map((fans, i) => [DRAW_LEVELS[i], fans.length])

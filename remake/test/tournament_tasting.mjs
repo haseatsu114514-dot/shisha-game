@@ -34,7 +34,7 @@ for (const [chapter, count] of [[1, 1], [2, 2], [3, 3], [4, 3]]) {
   assert.equal(tastingAt(sample, end + 1), null);
   assert.equal(judgeTastingNote(sample, "sensu", end - 1), null);
   assert.deepEqual(judgeLiking("sensu", sample), { draw: 3, taste: 0 });
-  assert.deepEqual(judgeLiking("dr_charcoal", sample), { draw: 0, taste: 7 / 4 }, "ミントとレモンの半分が、大好きな刺激系");
+  assert.deepEqual(judgeLiking("dr_charcoal", sample), { draw: 1, taste: 7 / 4 }, "ミントとレモンの半分が、大好きな刺激系");
   assert.equal(allRecordedTemperaturesIdeal(sample), true);
   endings.push(tastingAt(sample, end).aroma);
   const durable = clone(sample);

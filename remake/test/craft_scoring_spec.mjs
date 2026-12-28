@@ -338,9 +338,10 @@ for (const [judge, cs, draw, taste, techWeight, drawWeight, tasteWeight, why] of
   ["uezono", cupOf({ peach: 6, chocolate: 6 }), 3, 1.5, 1, 1, 1.2, "好きな味が半分なら半分"],
   ["samechan", cupOf({ mint: 12 }, "fluffy"), 3, -3, 1, 1.2, 1, "軽い吸い感は好き、刺激は苦手"],
   ["emil", cupOf({ chocolate: 9, mint: 3 }, "firm"), 3, 1.5, 1, 1.1, 1.2, "スイート大好きと刺激苦手を割合で足す"],
-  ["da_silva", cupOf({ peach: 12 }), 0, 3, 1, 1.2, 1, "吸い感が合わなくても引かない"],
+  ["da_silva", cupOf({ peach: 12 }), 1, 3, 1, 1.2, 1, "重い派も普通なら加点"],
+  ["da_silva", cupOf({ peach: 12 }, "fluffy"), -1, 3, 1, 1.2, 1, "真逆の軽い吸い感は比重に応じて減点"],
   ["sensu", cupOf({ mint: 12 }), 3, 0, 1.1, 1, 1, "千翠は刺激系に加点しない"],
-  ["dr_charcoal", cupOf({ peach: 12 }), 0, 0, 1.2, 1, 1, "博士はフルーティに加点しない"],
+  ["dr_charcoal", cupOf({ peach: 12 }), 1, 0, 1.2, 1, 1, "軽い派の博士も普通なら加点、フルーティに加点しない"],
   ["dr_charcoal", cupOf({ chocolate: 12 }, "fluffy"), 3, 1.5, 1.2, 1, 1, "技術重視でも好きな味と吸い感を評価"],
 ]) {
   assert.deepEqual(judgeLiking(judge, cs), { draw, taste }, `${judge}: ${why}`);

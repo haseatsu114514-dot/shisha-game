@@ -215,8 +215,9 @@ const forHajime = [{ id: "hajime", points: 1 }], forNaru = [{ id: "naru", points
   assert.equal(ballotLikingComment("emil", 2, served, forNaru), voices.emil.tasteBad);
   assert.equal(ballotLikingComment("samechan", 2, served, forNaru), voices.samechan.tasteBad);
   assert.equal(ballotLikingComment("samechan", 3, served, forNaru), voices.samechan.drawHeavy);
-  for (const judge of ["dr_charcoal", "sensu"]) assert.equal(ballotLikingComment(judge, 2, served, forNaru), voices[judge].drawHeavy);
-  assert.equal(ballotLikingComment("sensu", 2, { ...served, pull: { ...served.pull, inZone: false, over: true, temp: .9 } }, forNaru), null);
+  assert.equal(ballotLikingComment("dr_charcoal", 2, served, forNaru), voices.dr_charcoal.drawHeavy);
+  for (const vote of [forNaru, forHajime]) assert.equal(ballotLikingComment("sensu", 2, served, vote), null, "隣の吸い感は好みどおりとも重すぎとも言わない");
+  assert.equal(ballotLikingComment("dr_charcoal", 2, { ...served, pull: { ...served.pull, inZone: false, over: true, temp: .9 } }, forNaru), null);
   for (const voice of Object.values(voices)) for (const key of ["tasteGood", "tasteBad", "drawLight", "drawHeavy"])
     if (voice[key]) assert(voice[key].length <= 26 && !/[。！？].|\n/u.test(voice[key]), `${key}: ${voice[key]}`);
 }
@@ -357,7 +358,8 @@ console.log("PASS: ballot feedback reflects the required flavor family, proporti
   assert.equal(ballot("emil", { ...craft, ...drawCup, mix: { chocolate: 12 } }), ballot("emil"));
   // 結果の一言は、適温で終えた台なら好みに合わなかった所を挙げる。熱を外して終えた台は、一口の感想が先。
   const heavy = { ...craft, ...drawCup };
-  assert.deepEqual(judgeDeductionReason(heavy, "sensu"), { item: "draw", text: `吸い感：${DB.broadcast.judgeBallot.sensu.drawHeavy}` });
+  assert.deepEqual(judgeDeductionReason(heavy, "dr_charcoal"), { item: "draw", text: `吸い感：${DB.broadcast.judgeBallot.dr_charcoal.drawHeavy}` });
+  assert.deepEqual(judgeDeductionReason(heavy, "sensu"), judgeDeductionReason(craft, "sensu"), "隣の吸い感では減点理由にしない");
   assert.deepEqual(judgeDeductionReason({ ...heavy, mix: { mint: 12 } }, "emil"), { item: "taste", text: `味：${DB.broadcast.judgeBallot.emil.tasteBad}` });
   assert.deepEqual(judgeDeductionReason(heavy, "emil"), judgeDeductionReason(craft, "emil"), "好みに合えば一口の感想のまま");
   const overheated = saved(heavy);
