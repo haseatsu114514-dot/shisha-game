@@ -229,6 +229,12 @@ export async function loadAll(onProgress = () => {}) {
 
 // ---------------------------------------------------------------- 名前
 
+/** 配合やレシピでは銘柄の末尾の葉名だけを表示する。 */
+export function leafName(id) {
+  const flavor = DB.flavorById?.[id];
+  return String(flavor?.short_name || flavor?.name || id).split(" ").pop();
+}
+
 // 最初から知っている相手・モブ。それ以外は名乗るまで「？？？」（master_spec #1）
 const ALWAYS_KNOWN = new Set([
   "hajime", "sumi", "tsumugi", "salaryman", "oneesan", "pakki",
