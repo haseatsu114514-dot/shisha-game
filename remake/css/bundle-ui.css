@@ -2156,6 +2156,9 @@ html:root[data-ui-theme="paper"] .gal :is(button, .gal-cell):focus-visible { out
 .cfg-modal .modal-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; padding-right: 6px; }
 .cfg-modal .cfg { min-width: 0; gap: 14px; }
 .cfg-modal .cfg-heading {
+  display: flex;
+  align-items: center;
+  gap: 1em;
   margin: 24px 0 0;
   padding: 4px 0 4px 14px;
   border-left: 6px solid var(--gold-hi);
@@ -2195,17 +2198,18 @@ html:root[data-ui-theme="paper"] .cfg-modal .cfg-heading { border-color: var(--l
 /* ミュートのトグル */
 .cfg-mute {
   flex: none;
-  width: max(68px, 44px / var(--k, 1));
+  min-width: 8em;
   height: max(68px, 44px / var(--k, 1));
-  padding: 0;
+  padding: 0 .6em;
   border: 2px solid var(--panel-edge);
   border-radius: 12px;
   background: var(--ink-2);
-  font-size: max(32px, 18px / var(--k, 1));
+  color: var(--text);
+  font-size: max(24px, 13px / var(--k, 1));
   line-height: 1;
   cursor: pointer;
 }
-.cfg-mute[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); }
+.cfg-mute[aria-pressed="true"] { color: var(--ink); background: var(--gold); border-color: var(--gold); }
 .cfg-mute:focus-visible { outline: 3px solid var(--gold-hi); outline-offset: 2px; }
 
 /* チェックボックス（行全体が label なので文言のタップでも切り替わる） */
