@@ -432,8 +432,17 @@ html:root[data-density="phone"] body:not(:root) .kj-actions .btn { min-height: m
 }
 .vt-kj .kuji-card:not(.kuji-short) .kj-art {
   isolation: isolate; height: 450px; margin: 22px 22px 0; border-radius: 12px 12px 46% 46% / 12px 12px 12% 12%;
-  background: radial-gradient(circle at 50% 46%, var(--kj-hi), var(--kj-main) 22%, var(--kj-enamel) 60%, #100d26 91%);
+  background: radial-gradient(circle at 50% 46%, var(--kj-hi), var(--kj-main) 22%, var(--kj-enamel) 60%, #100d26 91%),
+    var(--kj-window, none) center / 100% 100% no-repeat;
   box-shadow: inset 0 0 0 3px var(--kj-letter), 0 7px 25px #030113;
+}
+.vt-kj .kuji-card.rank-LAST:not(.kuji-short) .kj-art {
+  --kj-window: url("../../img/ui/kuji/award-window.webp");
+  background-blend-mode: multiply;
+}
+/* ラストワンの道具の単体絵は、縦長の原画も横長のプレビューも枠の中央に収める。 */
+.vt-kj .kuji-card.rank-LAST .kj-art-img > :is(img, svg) {
+  display: block; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain;
 }
 .vt-kj .kuji-card:not(.kuji-short) .kj-art::before {
   content: ""; position: absolute; width: 740px; aspect-ratio: 1; z-index: -1; border-radius: 50%;
@@ -628,6 +637,8 @@ html:root .kuji-overlay.vt-kj.kuji-multi .kj-actions .kuji-flip-all {
 
 /* 縦の福引きのガラス胴。夜景・光・抽選器はそれぞれ画面全体を使う。 */
 .kj-night-stage { overflow: hidden; }
+.kj-night-draw .kj-pearl-shot { background: transparent; }
+.kj-night-draw .kj-pearl-product { top: 0; width: 448px; }
 .kj-night-stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .kj-night-stage .kj-night { transform-origin: 50% 44.4%; }
 .kj-night-stage .kj-axle-inlay {

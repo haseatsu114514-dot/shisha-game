@@ -5,7 +5,7 @@ import { SE, createKujiAudio, warmKujiAudio, preloadBubbling, startBubbling } fr
 import { reducedMotion, calmFlash } from "../core/transition-kit.js";
 import { kujiBallUrl, lookOf } from "./kuji-art.js";
 import { openingFor, playOpening } from "./kuji-opening.js";
-import { warmKujiOptics } from "./kuji-optics.js";
+import { opticalUrl, warmKujiOptics } from "./kuji-optics.js";
 import { BALL, RANK_LIGHT } from "./garagara-stage.js";
 import { createGlass } from "./kuji-glass.js";
 import { glassPearl, drawPrizeGold } from "./kuji-tumble.js";
@@ -294,6 +294,8 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
   let stopWater;
   if (!calm && ranks.some(top)) void warmKujiOptics();
   const pics = Object.fromEntries([...new Set(ranks)].map(r => [r, glassPearl(r) || el("img", { src: kujiBallUrl(r) })]));
+  const noir = !multi && !calm && ranks[0] === "LAST"
+    ? el("img.kj-pearl-product", { src: opticalUrl("pearl-noir"), alt: "" }) : null;
   if (!multi && ranks[0] === "S") {
     pics.S = el("canvas");
     drawPrizeGold(pics.S);
@@ -512,7 +514,12 @@ export async function glassDraw(host, ranks, { view, look: wanted, title, onHand
         }
         glow(ctx, 350, py, r * 2.35, color, .68);
       }
-      pearl(ctx, pics[rank], rank, 350, py, r);
+      // 黒銀玉も落下から大写しまで同じ軌道をたどる。撮影素材が届くまでは通常の玉で続ける。
+      if (noir?.complete && noir.naturalWidth) {
+        if (!noir.isConnected) node.append(el("div.kj-pearl-shot", { "aria-hidden": "true", dataset: { rank } }, [noir]));
+        // 448px角の透過画像のうち玉の半径は約182px。
+        noir.style.transform = `translate(-50%,-50%) translateY(${py}px) scale(${r / 182}) rotate(${-16 * (1 - lift)}deg)`;
+      } else pearl(ctx, pics[rank], rank, 350, py, r);
       if (!shot && top(rank) && bounce >= 245 && !calm) {
         shot = true;
         SE.kujiRare();
