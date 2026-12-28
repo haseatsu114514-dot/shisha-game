@@ -169,18 +169,22 @@ await suite("ch1-victory-resume-2190", async check => {
       const { DB } = await import("./js/core/data.js");
       const { paginateForBox } = await import("./js/vn/layout.js");
       return [
-        ["ch1_tournament_judging", "チャコール博士の評価も、"],
+        ["ch1_tournament_judging", "チャコール博士も "],
         ["interval_day2_adam_lime", "アダムからはそれきりで "],
       ].map(([id, prefix]) => {
         const lines = DB.dialogues[id].lines;
         const at = lines.findIndex(l => l.text?.startsWith(prefix));
+        if (at < 0) throw new Error(`台詞が見つかりません: ${id} / ${prefix}`);
         return lines.slice(at, at + 2).map(l => ({ text: l.text,
           pages: paginateForBox(l.text, document.querySelector(".vn-text")) }));
       });
     });
     for (const row of rows.flat()) {
       assert.equal(row.pages.length, 1, `Sentence stays on one page: ${row.text}`);
-      assert.equal(row.pages[0].replaceAll("\n", ""), row.text);
+      // 2行の境界で省かれる区切りだけを復元する。行内の空白や文字はそのまま照合する。
+      const lines = row.pages[0].split("\n");
+      const separator = row.text.startsWith(lines[0] + " ") ? " " : "";
+      assert.equal(lines.join(separator), row.text);
     }
   }, { viewport: { width: 1180, height: 757 } });
 });
