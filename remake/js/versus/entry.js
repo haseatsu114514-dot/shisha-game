@@ -129,6 +129,16 @@ const free = el("button.sv-free", { type: "button", dataset: invite ? { invite: 
   el("span", invite ? "招待を開く" : "対戦モード"),
 ]);
 title.after(free);
+// タイトルと対戦ボタンだけで上下移動。設定・本編にはキーを持ち越さない。
+for (const button of [title, free]) {
+  button.addEventListener("keydown", event => {
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    if (event.repeat) return;
+    (button === title ? free : title).focus({ preventScroll: true });
+    sound("cursor");
+  });
+}
 function clearInviteHash() {
   try { history.replaceState(history.state, "", location.pathname + location.search); } catch { /* 埋め込み時は画面だけ戻す */ }
 }
