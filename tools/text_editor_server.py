@@ -12,23 +12,24 @@
     （main/master へのコミット・pushは安全のため拒否＝PR運用を壊さない）
     （data/dialogue に変更が無いときはコミットしない＝空コミットを防ぐ）
 
-マニュアル: docs/text_editor_manual.md（アプリ内の「ヘルプ」ボタンからも読める）
+マニュアル: docs/tools/text_editor_manual.md（アプリ内の「ヘルプ」ボタンからも読める）
 """
 import json
 import mimetypes
 import re
 import subprocess
+import threading
 import urllib.parse
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+import text_editor_data as data
 
 ROOT = Path(__file__).resolve().parent.parent
 DIALOGUE_DIR = ROOT / "data" / "dialogue"
 PORT = 8321
 
-# コミットで巻き取る対象（台詞の正本）。これ以外は触らない
-COMMIT_PATHS = ["data/dialogue"]
-PROTECTED_BRANCHES = {"main", "master"}
+PROTECTED_BRANCHES = {"main", "master", "HEAD", "?"}
 
 # プレビュー専用。リポジトリ全体や任意パスは公開しない。
 PREVIEW_FILES = {
@@ -40,7 +41,6 @@ PREVIEW_FILES = {
         "img/ui/lounge/panel.webp", "img/ui/lounge/button.webp",
     )},
 }
-
 
 
 def run(cmd, timeout=600):
@@ -73,51 +73,16 @@ def wrap_js() -> str:
     return re.sub(r"^export ", "", src, flags=re.MULTILINE)
 
 
-
 def list_files():
-    return sorted(p.name for p in DIALOGUE_DIR.glob("*.json"))
+    return sorted(p.name for p in DIALOGUE_DIR.glob("*.json") if p.is_file() and not p.is_symlink())
 
 
-def load_lines(fname: str):
-    """ファイル内の全テキスト行を [{path, speaker, text, did}] で返す。path は保存時の逆引き用。"""
-    d = json.loads((DIALOGUE_DIR / fname).read_text())
-    out = []
-
-    def walk(lines, prefix, did):
-        for i, ln in enumerate(lines):
-            if isinstance(ln, dict) and isinstance(ln.get("text"), str):
-                out.append({"path": f"{prefix}/{i}", "speaker": ln.get("speaker", ""),
-                            "text": ln["text"], "did": did,
-                            "inner": ln.get("inner", ""), "type": ln.get("type", "")})
-
-    for di, dl in enumerate(d.get("dialogues", [])):
-        did = dl.get("dialogue_id", f"#{di}")
-        walk(dl.get("lines", []), f"{di}/lines", did)
-        for bk, br in (dl.get("branches") or {}).items():
-            walk(br, f"{di}/branches/{bk}", f"{did}:{bk}")
-    return out
+def load_lines(fname):
+    return data.load_lines(data.file_path(DIALOGUE_DIR, fname))
 
 
-def save_line(fname: str, path: str, text: str):
-    p = DIALOGUE_DIR / fname
-    d = json.loads(p.read_text())
-    parts = path.split("/")
-    di = int(parts[0])
-    dl = d["dialogues"][di]
-    if parts[1] == "lines":
-        target = dl["lines"][int(parts[2])]
-    else:
-        target = dl["branches"][parts[2]][int(parts[3])]
-    target["text"] = text
-    with open(p, "w") as f:
-        json.dump(d, f, ensure_ascii=False, indent=2)
-        f.write("\n")
-
-
-def dialogue_dirty() -> bool:
-    """data/dialogue に未コミットの変更があるか。空コミットを防ぐ判定。"""
-    code, out = git("status", "--porcelain", "--", "data/dialogue")
-    return bool(out.strip())
+def save_line(fname, path, text, *, version, original):
+    return data.save(data.file_path(DIALOGUE_DIR, fname), path, original, text, version)
 
 
 def do_validate():
@@ -125,42 +90,106 @@ def do_validate():
     return code == 0, "$ python3 tools/lint_dialogue.py\n" + out + "\n現行版はJSONを直接読みます（ビルド不要）。"
 
 
-
 def git_status():
     branch = current_branch()
-    code, out = git("status", "--porcelain")
-    changed = []
-    for line in out.splitlines():
-        path = line[3:].strip()
-        if path.startswith("data/dialogue/"):
-            changed.append(path)
-    return {"branch": branch, "changed": changed, "protected": branch in PROTECTED_BRANCHES,
-            "dialogueDirty": dialogue_dirty()}
+    head_code, head = git("rev-parse", "HEAD")
+    code, out = git("status", "--porcelain=v1", "-z", "--no-renames", "--untracked-files=all")
+    entries = [s for s in out.split("\0") if s]
+    changed = sorted(s[3:] for s in entries if s[3:].startswith("data/dialogue/"))
+    staged = sorted(s[3:] for s in entries if s[0] not in " ?")
+    return {"branch": branch, "head": head.strip(), "changed": changed, "staged": staged,
+            "protected": branch in PROTECTED_BRANCHES or bool(code or head_code),
+            "dialogueDirty": bool(changed)}
 
 
-def git_commit(message: str, push: bool):
-    branch = current_branch()
-    if branch in PROTECTED_BRANCHES:
-        return False, f"ブランチ '{branch}' は保護されています（PR運用）。作業ブランチに切り替えてください。"
-    if not dialogue_dirty():
-        return False, "台詞（data/dialogue）に未コミットの変更がありません。保存してから実行してください。"
-    log = []
-    ok, blog = do_validate()  # コミット前に台詞の正本を検査
-    log.append(blog)
-    if not ok:
-        return False, "台詞の検査に失敗したためコミットを中止しました。\n\n" + "\n".join(log)
-    code, out = git("add", *COMMIT_PATHS)
-    log.append("$ git add " + " ".join(COMMIT_PATHS) + "\n" + out)
-    code, out = git("commit", "-m", message)
-    log.append("$ git commit\n" + out)
-    if code != 0:
-        return False, "\n".join(log)
-    if push:
-        code, out = git("push", "-u", "origin", branch, timeout=180)
-        log.append(f"$ git push -u origin {branch}\n" + out)
-        if code != 0:
-            return False, "コミットは成功、pushに失敗しました（再試行するかネットワークを確認）。\n\n" + "\n".join(log)
-    return True, "\n".join(log)
+class Workspace:
+    """起動時の状態と、このサーバで明示保存した箇所だけを記録する。"""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.reset()
+
+    def reset(self):
+        self.start = git_status()
+        self.versions = {}
+        self.changes = {}
+        self.mixed = False
+
+    def save(self, body):
+        name, path = body["file"], body["path"]
+        text, original, expected = body["text"], body["original"], body["version"]
+        if not all(isinstance(value, str) for value in (name, path, text, original, expected)):
+            raise ValueError("元の台詞とファイルの版が必要です")
+        first = name not in self.versions
+        if first:
+            state = git_status()
+        raw, updated = save_line(name, path, text, version=expected, original=original)
+        revision = data.version(updated)
+        if raw != updated:
+            if first:
+                self.mixed |= (f"data/dialogue/{name}" in state["changed"]
+                               or state["head"] != self.start["head"])
+            else:
+                self.mixed |= expected != self.versions[name]
+            self.versions[name] = revision
+            key = (name, path)
+            old = self.changes.get(key, {}).get("before", original)
+            if old == text:
+                self.changes.pop(key, None)
+            else:
+                self.changes[key] = {"file": name, "path": path, "before": old, "after": text}
+        return {"ok": True, "version": revision}
+
+    def status(self):
+        state = git_status()
+        files = sorted({f"data/dialogue/{name}" for name, _ in self.changes})
+        reason = ""
+        if state["protected"]:
+            reason = "保護ブランチまたはGitの状態を確認できないため反映できません。"
+        elif any(self.start[k] != state[k] for k in ("head", "branch")):
+            reason = "作業ブランチかHEADが変わりました。差分を手元で確認してください。"
+        elif self.mixed or self.start["changed"] or self.start["staged"] or state["staged"]:
+            reason = "別の台詞変更またはステージ済みの変更があります。手元で差分を分けてください。"
+        elif state["changed"] != files:
+            reason = "このエディタの保存以外の差分があります。手元で確認してください。"
+        elif not files:
+            reason = "今回保存した変更はありません。"
+        else:
+            for rel in files:
+                file = DIALOGUE_DIR / Path(rel).name
+                if file.is_symlink() or not file.is_file() or data.version(file.read_bytes()) != self.versions[file.name]:
+                    reason = f"保存後に {file.name} が変更されました。"
+                    break
+        snapshot = [state["head"], state["branch"], sorted(self.versions.items())]
+        return {**state, "blocked": reason, "files": files, "changes": list(self.changes.values()),
+                "snapshot": data.version(json.dumps(snapshot).encode())}
+
+    def commit(self, message, push, snapshot):
+        state = self.status()
+        if state["blocked"]:
+            return False, state["blocked"]
+        if state["snapshot"] != snapshot:
+            return False, "変更内容をもう一度確認してください。"
+        ok, log = do_validate()
+        if not ok:
+            return False, "台詞の検査に失敗しました。\n" + log
+        current = self.status()
+        if current["blocked"] or current["snapshot"] != snapshot:
+            return False, "検査中に状態が変わりました。反映を中止しました。"
+        files = state["files"]
+        # --only で他のステージ済み変更を巻き込まない。対象は既存の追跡済みファイルのみ。
+        # git add でユーザーの index を先に変更する必要もない。
+        code, out = git("commit", "--only", "-m", message, "--", *files)
+        log += "\n$ git commit --only -- " + " ".join(files) + "\n" + out
+        if code:
+            return False, log
+        self.reset()
+        if push:
+            code, out = git("push", "-u", "origin", state["branch"])
+            log += "\n$ git push\n" + out
+            if code:
+                return False, "コミット済みですがpushに失敗しました。手元で確認してください。\n" + log
+        return True, log
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -169,14 +198,23 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         self.wfile.write(data)
 
     def _read_json(self):
         n = int(self.headers.get("Content-Length", 0))
+        if n < 0 or n > 8 * 1024 * 1024:
+            raise ValueError("入力は8MBまでです")
         return json.loads(self.rfile.read(n)) if n else {}
 
+    def local_host(self):
+        return self.headers.get("Host", "").split(":")[0].lower() in ("127.0.0.1", "localhost")
+
     def do_GET(self):
+        if not self.local_host():
+            return self._send({"error": "ローカルから開いてください"}, code=403)
         u = urllib.parse.urlparse(self.path)
         q = urllib.parse.parse_qs(u.query)
         try:
@@ -187,7 +225,7 @@ class Handler(BaseHTTPRequestHandler):
                 path = ROOT / PREVIEW_FILES[u.path]
                 return self._send(path.read_bytes(), mimetypes.guess_type(path)[0] or "application/octet-stream")
             if u.path == "/manual":
-                md = (ROOT / "docs" / "text_editor_manual.md").read_text()
+                md = (ROOT / "docs" / "tools" / "text_editor_manual.md").read_text()
                 return self._send(md.encode(), "text/markdown; charset=utf-8")
             if u.path == "/wrap.js":
                 return self._send(wrap_js().encode(), "text/javascript; charset=utf-8")
@@ -196,21 +234,30 @@ class Handler(BaseHTTPRequestHandler):
             if u.path == "/api/lines":
                 return self._send(load_lines(q["file"][0]))
             if u.path == "/api/git/status":
-                return self._send(git_status())
+                with self.server.workspace.lock:
+                    state = self.server.workspace.status()
+                return self._send(state)
+        except (KeyError, ValueError) as e:
+            return self._send({"error": str(e)}, code=400)
         except Exception as e:  # noqa: BLE001 — 開発ツールなので握って表示
             return self._send({"error": str(e)}, code=500)
         return self._send({"error": "not found"}, code=404)
 
     def do_POST(self):
         u = urllib.parse.urlparse(self.path)
+        origin = self.headers.get("Origin")
+        if not self.local_host() or (origin and origin != "http://" + self.headers.get("Host", "")):
+            return self._send({"error": "別のサイトからは操作できません"}, code=403)
+        if self.headers.get_content_type() != "application/json":
+            return self._send({"error": "JSONで送ってください"}, code=415)
         try:
             body = self._read_json()
+            if not isinstance(body, dict):
+                raise ValueError("入力形式を確認してください")
             if u.path == "/api/save":
-                fname = body["file"]
-                if not re.fullmatch(r"[\w.-]+\.json", fname):
-                    return self._send({"error": "bad file"}, code=400)
-                save_line(fname, body["path"], body["text"])
-                return self._send({"ok": True})
+                with self.server.workspace.lock:
+                    result = self.server.workspace.save(body)
+                return self._send(result)
             if u.path == "/api/build":
                 ok, log = do_validate()
                 return self._send({"ok": ok, "log": log})
@@ -218,8 +265,13 @@ class Handler(BaseHTTPRequestHandler):
                 msg = (body.get("message") or "").strip()
                 if not msg:
                     return self._send({"ok": False, "log": "コミットメッセージを入力してください。"})
-                ok, log = git_commit(msg, bool(body.get("push")))
+                with self.server.workspace.lock:
+                    ok, log = self.server.workspace.commit(msg, body.get("push") is True, body.get("snapshot"))
                 return self._send({"ok": ok, "log": log})
+        except data.Conflict as e:
+            return self._send({"error": str(e)}, code=409)
+        except (KeyError, ValueError, TypeError) as e:
+            return self._send({"error": str(e)}, code=400)
         except Exception as e:  # noqa: BLE001
             return self._send({"error": str(e)}, code=500)
         return self._send({"error": "not found"}, code=404)
@@ -231,5 +283,7 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     print(f"台詞エディタ: http://127.0.0.1:{PORT}/ で起動（Ctrl+C で終了）")
     print(f"現在のブランチ: {current_branch()}")
-    print("ヘルプ（マニュアル）はアプリ右上の「❓ヘルプ」から。docs/text_editor_manual.md も参照。")
-    HTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+    print("ヘルプ（マニュアル）はアプリ右上の「❓ヘルプ」から。docs/tools/text_editor_manual.md も参照。")
+    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    server.workspace = Workspace()
+    server.serve_forever()
