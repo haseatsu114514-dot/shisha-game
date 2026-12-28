@@ -346,7 +346,7 @@ export class FloorScene {
     // rainy＝雨の日（雨の会話を出す。雨の営業は、それだけで雨の日）
     // 出演者の席は通常の n 人から選び、評判が届かず保留になる追加枠には入れない。
     const s = createFloorNight({ venue, seed, level: opts.level, extraGuestLimit: n, chapter: main ? main.chapter : this.view.chapter, daytime: !night, dusk: main ? !!main.dusk : !night,
-      rainy: !!main?.rainy, climate: main?.climate, night: def.id, visitor, visitorName: main?.visitorName || null, floorPerks: this.perks, staff: main?.staff || null, seenGuests: this.phone.seenGuests });
+      rainy: !!main?.rainy, climate: main?.climate, night: def.id, visitor, visitorName: main?.visitorName || null, floorPerks: this.perks, staff: main?.staff || null, visitedDunes: main?.visitedDunes, seenGuests: this.phone.seenGuests });
     // 通常の n 人の次が評判の枠。千翠会長の追加客は別枠なので、評判が低くても来る。
     const ids = Object.keys(s.guests), extras = ids.slice(n, n + extra.length);
     const rare = ids.find((id) => s.guests[id].charId) || null;
@@ -1631,7 +1631,7 @@ export class FloorScene {
     const title = this.tutorial ? "店番の練習" : this.plan.title;
     return `<section class="fl-intro${this.tutorial ? " fl-practice" : ""}" role="dialog" aria-label="${esc(title)}">
       <div class="fl-orn">${venueMark(this.venue.id)}</div>
-      <p class="fl-eyebrow">${this.venue.subtitle}</p>
+      <p class="fl-eyebrow">${this.s.staff && this.venue.staffSubtitle ? this.venue.staffSubtitle : this.venue.subtitle}</p>
       <h2 class="fl-title"><span>${esc(title)}</span></h2>
       ${this.tutorial ? `<p class="fl-forecast">${esc(this.instructor.name)}と、一通りやってみる</p>`
         // 予報は「今日の予報：」の見出しを客の印に替えて1行に（#4646 A4。見出しは読み上げに残す）
@@ -1741,7 +1741,7 @@ export class FloorScene {
     return `${this.wishesHtml()}
       ${this.climateHtml()}
       <dl class="fl-help-steps">
-        <div><dt>注文</dt><dd>卓を押してミックスを選ぶ。<br>${this.s.climate?.season === "summer" ? "夏の「刺激」はミントやアイスも◎。" : "大きな印と気分が合えば◎。"}</dd></div>
+        <div><dt>注文</dt><dd>卓を押してミックスを選ぶ。<br>${this.s.climate?.season === "summer" ? "夏の「刺激」は一般客ならミントやアイスも◎。" : "大きな印と気分が合えば◎。"}</dd></div>
         <div><dt>リロード</dt><dd>合う札がなければ引き直す。<br>${seconds(floorVenueShuffleTime(this.s))}秒間は提供できない。</dd></div>
         <div><dt>頼み</dt><dd>呼ばれた卓を押し、ひと言や<br>しぐさに合う接客を選ぶ。</dd></div>
         <div><dt>炭・会計</dt><dd>「整える」「会計」が出たら、<br>その卓を押すだけ。</dd></div>

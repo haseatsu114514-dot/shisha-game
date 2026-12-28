@@ -172,6 +172,7 @@ export const MUKAI_VISITORS = Object.freeze(Object.fromEntries([
     { wish: "fresh", quote: "…はじめ。刺激のある一台を、頼めるか" },
     { wish: "deep", quote: "もう一台。次は落ち着くのを頼む" }, {
       best: "…抜ける冷たさに無駄がない。良い精度だ", good: "悪くない。だが、刺激の立ち上がりが甘い", off: "…注文と系統がずれているな",
+      refill: Object.freeze({ best: "…落ち着く香りだ。良い精度だ", good: "悪くない。だが、香りの立ち上がりが甘い" }),
       fav: "…ブラストミントか。出たばかりの葉を、よく置いている",
       calls: {
         thin: { said: "温度が落ちた。煙量が足りない、炭を見てくれ", good: "…戻ったな。良い手際だ" },
@@ -327,6 +328,7 @@ export const COMPANION_VISITORS = Object.freeze(Object.fromEntries([
     { wish: "fruit", quote: "…はじめくん。果物の香りを、一台いただける？" },
     { wish: "deep", quote: "…もう少しだけ。次は落ち着く香りにしようかな" }, {
       best: "…ふふ、甘い果物の香り。なんだかほっとするね", good: "これも素敵だね。…もう少し甘くてもいいかな", off: "…あら、今日は少し違う風だったかな",
+      refill: Object.freeze({ best: "…ふふ、落ち着く香り。なんだかほっとするね" }),
       fav: "…あ、ピーチ。私の好きな香り、覚えててくれたの？",
       calls: {
         thin: { said: "…煙が、消えかけの夢みたいに細くなっちゃった", good: "…よかった、ちゃんと戻ったね" },
@@ -371,7 +373,7 @@ export const FLOOR_VENUES = Object.freeze({
   tonari: freezeObj({
     id: "tonari",
     name: "tonari",
-    subtitle: "tonari・ワンオペ営業",
+    subtitle: "tonari・ワンオペ営業", staffSubtitle: "tonari・フロア営業",
     progressFlag: "_tonari_floor",
     stage: "classic",
     bgm: "tonari",

@@ -25,6 +25,7 @@ const core = await import("../js/core/state.js"), growth = await import("../js/c
 const p3 = await import("../js/chapters/ch3-aftermath-progress.js"), p4 = await import("../js/chapters/ch4-progress.js"), p5 = await import("../js/chapters/ch5-progress.js");
 const actions = await import("../js/core/chapter-actions.js");
 const stats = await import("../js/core/stats.js"), map4 = await import("../js/chapters/ch4-map-model.js");
+const { chapterFourVisitScript } = await import("../js/chapters/ch4-story-wiring.js");
 growth.setGrowthPreview(true);
 const dialogues = {};
 for(const file of fs.readdirSync(new URL("../../data/dialogue/",import.meta.url)).filter(x=>x.endsWith(".json"))){
@@ -40,7 +41,7 @@ const syncBindings=()=>stateBindings.forEach(m=>m.setExport("state",core.state))
 async function runner(name,progress,exposed){
   let owner,screen,cancel=false,swap=false,craft,snapshots=[],replacement,nightBefore,pauseAtSave=true;
   const noop=()=>{};
-  const ports={chapterFiveUnrecordedDialogue,createChapterMenu: () => () => {}, ...progress,...growth,el:node,DB:{dialogues},bgUrl:x=>x,
+  const ports={chapterFiveUnrecordedDialogue,chapterFourVisitScript,createChapterMenu: () => () => {}, ...progress,...growth,el:node,DB:{dialogues},bgUrl:x=>x,
     chapterFourMapModel:map4.chapterFourMapModel,canReflect:()=>false,loverMilestonesDue:()=>[],readLoverMilestone:async()=>false,paidAction:stats.paidAction,
     chapterDay:()=>core.state.day,chapterGrowthNight:async()=>true,createChapterActions:opts=>actions.createChapterActions(opts),
     layers:{hud:{replaceChildren:noop,classList:{remove:noop}}},showScreen:(_id,n)=>{screen=n;},

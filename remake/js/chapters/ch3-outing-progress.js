@@ -7,6 +7,7 @@ import { visitAffinity } from "../core/stats.js";
 import { shiftBasePay } from "../core/shift-pay.js";
 import { rainyFor } from "../daily/weather.js";
 import { tournamentFinished } from "../core/story-context.js";
+import { trialRecord } from "./ch3-trial-progress.js";
 
 /**
  * after=この必須場面を読んでから、before=この場面を読む前まで。met=この人物と面識がある時だけ。repeat=自由時間ごとに選べる。
@@ -161,6 +162,18 @@ export function homeCallId(value, { night = false, busy = false, away = () => fa
 export function recordHomeCall(value, scene) {
   if (!HOME_CALL_IDS.includes(scene)) return;
   value.flags[HOME_CALL_FLAG] = { ...(value.flags[HOME_CALL_FLAG] || {}), [scene]: true };
+}
+
+/** 店番が続く回だけ結びを替える。旧行程の手伝いは会話だけで精算する。 */
+export function outingScript(value, scene, { shift = false } = {}) {
+  const branches = scene?.branches;
+  if (shift && branches?.shift_start) return { ...scene, lines: [...scene.lines.slice(0, -1), ...branches.shift_start] };
+  if (scene?.dialogue_id !== "ch3_outing_enmaku_answer") return scene;
+  // 試作を報告する枝の一言目だけを実績に合わせる。大会後・未試作の会話はそのまま。
+  const result = trialRecord(value, "ayatori")?.result;
+  const reply = result === "rough" ? branches.tried_rough : result === "failed" ? branches.tried_failed : null;
+  if (!reply) return scene;
+  return { ...scene, branches: { ...branches, tried: [...reply, ...branches.tried.slice(1)] } };
 }
 
 /** 台本ID。手伝いは味が戻る前後、公園は昼夜、通う行き先は回数で読み分ける。 */

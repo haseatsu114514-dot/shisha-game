@@ -303,7 +303,10 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   value.flags._ch4.read.ch4_stranger_second = true;
   value.flags._ch4.read.ch4_stranger_third = true;
   value.flags._ch4.read.ch4_dubai_souq = true;
-  assert.match(chapterFourCraftAdvice(value, 9).join("\n"), /換気/);
+  assert.match(chapterFourCraftAdvice(value, 6).join("\n"), /換気/);
+  assert.match(chapterFourCraftAdvice(value, 9).join("\n"), /明日の私に/);
+  assert.doesNotMatch(chapterFourCraftAdvice(value, 9).join("\n"), /換気/);
+  assert.doesNotMatch(chapterFourCraftAdvice(value, 10).join("\n"), /換気|明日の私に/);
   assert.match(chapterFourCraftAdvice(value, 1).join("\n"), /スーク/);
   // 練習会場で冷房が止まった時に選んだ手（#5225）は、一度目の調整の前に一言だけ返る。二度目には繰り返さない。
   assert.doesNotMatch(chapterFourCraftAdvice(value, 9).join("\n"), /冷房が止まった/);

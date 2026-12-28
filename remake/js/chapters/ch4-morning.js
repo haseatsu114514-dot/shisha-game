@@ -4,6 +4,7 @@
 // なるは一緒に歩くので一言の枠には入れない。好感度・能力・お金・日付は動かさない。読み終えた時だけ旗を立てる。
 import { chapterFourBeachCast, CH4_BEACH_RIVALS } from "./ch4-beach.js";
 import { chapterFourJudges } from "./ch4-tournament-state.js";
+import { noorBoardLines } from "./ch4-desert-progress.js";
 
 export const CH4_MORNING_FLAG = "_ch4_morning_done";
 export const CH4_MORNING_CHEERS_MAX = 4;
@@ -63,7 +64,10 @@ export function chapterFourMorningScript(value, dialogues) {
     lines: [
       ...lines(CH4_MORNING_SCENES.open),
       ...(cheers.length ? lines(CH4_MORNING_SCENES.crowd) : []),
-      ...cheers.flatMap(id => lines(CH4_MORNING_SCENES.cheers[id])),
+      ...cheers.flatMap(id => {
+        const rows = lines(CH4_MORNING_SCENES.cheers[id]);
+        return id === "noor" ? noorBoardLines(value, rows) : rows;
+      }),
       ...(more ? lines(CH4_MORNING_SCENES.more) : []),
       ...lines(CH4_MORNING_SCENES.close),
     ],

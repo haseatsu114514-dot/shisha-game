@@ -355,12 +355,12 @@ function setup(ui, config) {
       const player = { name: name.value.trim().normalize("NFC"), character: config.player.character };
       config.code = code.value.trim().toUpperCase();
       if (action !== "state" && !validName(player.name)) {
-        warn("名前は1〜10文字で入力してください。");
+        warn("名前は1〜10文字です。半角の「<」「>」は使えません。");
         name.focus();
         return;
       }
       if (action === "join" && !validCode(config.code)) {
-        warn("合言葉は英数字6文字です。");
+        warn("合言葉は半角英数字6文字です。I・O・0・1は使いません。");
         code.focus();
         return;
       }
@@ -390,8 +390,9 @@ function setup(ui, config) {
 }
 
 // 工程はパート見出しの順。共有するのは制作中の目安だけで、配合・点数・票は開票まで伏せる。
-function liveStatus(player, error) {
-  if (error) return { text: error === "network" ? "再接続中" : "部屋終了", away: true };
+function liveStatus(player, { error, ended }) {
+  if (ended.aborted) return { text: "部屋終了", away: true };
+  if (error) return { text: error === "network" ? "再接続中" : "状況確認中", away: true };
   if (player.submitted) return { text: "提供完了", part: parts.length };
   if (!player.online) return { text: "離席中", away: true };
   const part = parts.indexOf(player.step) + 1;
@@ -412,7 +413,7 @@ function liveOpponent(other, seat, room) {
     el("b.vd-live-name", { text: label + shortName, title: label + name }), step, badge, rail,
   ]);
   function update() {
-    const { text, part, grade, away } = liveStatus(room.state.players[seat], room.error);
+    const { text, part, grade, away } = liveStatus(room.state.players[seat], room);
     if (text !== step.textContent) {
       step.textContent = text;
       root.classList.toggle("is-away", !!away);
@@ -617,7 +618,7 @@ function roomPanel(ui, room, action, entry) {
     }
     function render() {
       const s = room.state, me = s.players[side], other = s.players[1 - side];
-      const ended = ["expired", "forbidden"].includes(room.error);
+      const ended = room.ended.aborted;
       if (!ended && (s.round !== round ||
           (action === "ready" && s.phase === "playing") || (action === "submit" && s.phase === "result"))) {
         return finish(true);
@@ -637,7 +638,7 @@ function roomPanel(ui, room, action, entry) {
         : action === "rematch" ? (continuing ? "相手の準備を待っています" : "相手に再戦を申し込み中")
         : other.ready ? "相手は準備完了！" : "相手が入室しました";
       if (action === "submit" && other?.online) {
-        const { text, grade } = liveStatus(other, room.error);
+        const { text, grade } = liveStatus(other, room);
         status = "相手　" + text + (grade ? "　暫定 " + grade : "");
       }
       if (s.phase === "countdown") {

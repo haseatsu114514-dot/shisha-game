@@ -1,5 +1,5 @@
 // 第1〜5章の大会リザルトと第1章クリアから、フレーバーカードを保存・共有できる（#4997）。
-// 縦・横画面で、入口の位置、PNG保存、端末の共有機能の有無によらず「シェア」で画像保存とX投稿画面が開くこと、旧保存との互換性を確かめる。
+// 縦・横画面で、入口の位置、PNG保存、端末の共有機能の有無によらず「Xでシェア」で画像保存とX投稿画面が開くこと、旧保存との互換性を確かめる。
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
@@ -85,7 +85,7 @@ try {
     const checkXShare = async (expectedLead, label) => {
       assert.equal(await fc("x").count(), 0, "no second X button");
       assert.equal(await fc("share").count(), 1);
-      assert.equal(await fc("share").textContent(), "シェア");
+      assert.equal(await fc("share").textContent(), "Xでシェア");
       const [image] = await Promise.all([page.waitForEvent("download", { timeout: 15000 }), fc("share").click()]);
       assert.match(image.suggestedFilename(), /^suien-flavor-card-\d{8}-\d{6}\.png$/);
       const bytes = await readFile(await image.path());
@@ -392,7 +392,7 @@ try {
       const previewDialog = page.getByRole("dialog", { name: "カードを作る" });
       await previewDialog.locator('[data-test="flavor-card-preview"][src^="data:image/png"]').waitFor({ timeout: 15000 });
       const savePreview = previewDialog.getByRole("button", { name: "画像を保存", exact: true });
-      const sharePreview = previewDialog.getByRole("button", { name: "シェア", exact: true });
+      const sharePreview = previewDialog.getByRole("button", { name: "Xでシェア", exact: true });
       const compact = { width: 320, height: 568 };
       for (const size of [viewport, compact]) {
         await page.setViewportSize(size);

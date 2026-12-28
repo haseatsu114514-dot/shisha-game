@@ -122,6 +122,18 @@ export function desertProgress(value) {
 const write = (value, progress) => { value.flags[DESERT_FLAG] = { v: 2, ...progress }; return progress; };
 
 export const desertInvited = value => desertProgress(value).talks >= DESERT_INVITE_STAGE;
+
+// 店で板を見て誘われた後、一度も砂丘へ出かけずに締めくくりや大会の朝を迎えることもある。
+const BEFORE_FIRST_RIDE = Object.freeze({
+  noor_board: "この板……お店の前で、見せてくれたサンドボードですか？",
+  noor_board_memory: "うん。ハジメ、最初はスノーボードだと思ったでしょ？",
+  noor_cheer: "ハジメ！ 砂丘のてっぺんまで届くくらい、応援するよ！",
+});
+export function noorBoardLines(value, lines) {
+  if (desertProgress(value).outings > 0) return lines;
+  return lines.map(line => BEFORE_FIRST_RIDE[line.cue] ? { ...line, text: BEFORE_FIRST_RIDE[line.cue] } : line);
+}
+
 /** 店の段階の会話を全部読んだか（締めくくりの前提。daily/bonds.js の storiesDone が読む）。 */
 export const noorStoriesDone = value => desertProgress(value).talks >= DESERT_TALKS.length;
 /**

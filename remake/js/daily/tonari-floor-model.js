@@ -255,7 +255,7 @@ const personalOrder = (o) => ({ wish: o.wish, quote: o.quote });
  *   そこから来る客は夜の呼び名になる（画面は店内の絵を夜へ替える）。daytime と一緒に使う
  */
 // staff＝一緒に店に立つ人（"tsumugi"＝第5章の tonari でつむぎが働く日。雑談の一部がつむぎの話になる・TFL69）
-export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapter = 1, rainy = false, climate = null, daytime = false, night = null, visitor = null, visitorName = null, dusk = false, floorPerks = null, staff = null, seenGuests, extraGuestLimit } = {}) {
+export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapter = 1, rainy = false, climate = null, daytime = false, night = null, visitor = null, visitorName = null, dusk = false, floorPerks = null, staff = null, visitedDunes = false, seenGuests, extraGuestLimit } = {}) {
   const v = floorVenue(venue);
   const r = floorVenueRules(venue, chapter);
   const def = night ? v.nights[night] || v.nights.usual : pickNight(level, seed, { rainy, daytime, venue: v });
@@ -313,6 +313,7 @@ export function createFloorNight({ venue = "tonari", seed = 0, level = 0, chapte
     floorPerks: floorPerksOf(floorPerks),
     visitor: visitorAllowed && guests.g3?.charId ? who.id : null,
     staff: staff && CHAT_STAFF[staff] ? staff : null,
+    visitedDunes,
     hint: level >= r.sightAt ? "sight" : "said",
     t: 0, length: def.length, done: false, closing: null, rolls: 0,
     guests, upcoming: Object.keys(guests).sort((a, b) => guests[a].arrive - guests[b].arrive), came: 0,
@@ -632,7 +633,9 @@ function serve(s, table) {
   s.counts[result.grade] += 1;
   // 推しの一台を出されると、合い方が◎か○なら、その人の喜ぶ一言（lines.fav）になる（#5048）
   const fav = floorFavorite(guest.charId ?? guest.extraId, table.mix, guest.order);
-  table.line = (fav ? ownLine(s, guest, "fav") : null) ?? ownLine(s, guest, result.grade) ?? lineFor(s, v.serveLines[result.grade], table.id + s.t);
+  const refillLine = refill ? ownLine(s, guest, "refill")?.[result.grade] : null;
+  table.line = (fav ? ownLine(s, guest, "fav") : null) ?? refillLine
+    ?? ownLine(s, guest, result.grade) ?? lineFor(s, v.serveLines[result.grade], table.id + s.t);
   // 流れ: ◎を続けて出すほど、ゲージが早く溜まる。○や×を出すと切れる（合う一台を待ってシャッフルするか、いまある一台で繋ぐか）
   s.streak = result.rating === "best" ? s.streak + 1 : 0;
   s.bestStreak = Math.max(s.bestStreak, s.streak);
@@ -901,7 +904,8 @@ export function floorAct(state, action) {
       if (coal) resetCoal(s, table, ok ? 1 : 0.6);
       if (ok) {
         table.mood = clamp(table.mood + r.mood.care);
-        table.line = chat?.reply || ownLine(s, guest, "calls")?.[type]?.good
+        const reply = s.visitedDunes && chat?.afterDunes ? chat.afterDunes : chat?.reply;
+        table.line = reply || ownLine(s, guest, "calls")?.[type]?.good
           || call.lines[nextCallLineIndex(s, `good:${type}`, call.lines.length)].good;
         s.counts.care += 1;
         gain(s, FEVER.care);
@@ -912,7 +916,7 @@ export function floorAct(state, action) {
       }
       // 雑談に応えた時は、会話（客の話しかけと、はじめかつむぎの返し）を画面に渡す。line は返し
       note(s, { type: "care", tableId: table.id, guestId: guest.id, call: type, ok, said, line: table.line,
-        ...(ok && chat ? { reply: chat.reply, by: chat.by || "hajime" } : {}) });
+        ...(ok && chat ? { reply: table.line, by: chat.by || "hajime" } : {}) });
       // 雑談がはずむと、もう一杯頼みたくなる
       if (ok && type === "chatty" && table.extra < guest.drinksMax && roll(s) < 0.6) addDrink(s, table, "chat");
       break;
@@ -1106,7 +1110,7 @@ export function floorResult(s, allowances = 0) {
     venue: v.id, night: s.night, title: s.title, sales: s.sales, visitor: s.visitor,
     items: { charge: sum("charge"), shisha: sum("shisha"), drink: sum("drink"), top: sum("top") },
     winterBonus: sum("winterBonus"),
-    fans: s.fans, score, rank: rank.id, stamp: rank.stamp, comment: rank.line,
+    fans: s.fans, score, rank: rank.id, stamp: rank.stamp, comment: s.staff && rank.staffLine ? rank.staffLine : rank.line,
     // 歩合の上乗せ（売り上手。SBD157）は営業を開いた時の盤で決める。本編の入金も同じ値を使う
     commissionBonus: s.floorPerks?.commission || 0,
     pay: withApplePay(floorVenueShiftPay(v, s.chapter, s.sales, allowances, s.floorPerks?.commission || 0), s.floorPerks?.apple),

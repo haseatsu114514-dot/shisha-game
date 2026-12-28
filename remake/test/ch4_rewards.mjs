@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import * as progress from "../js/chapters/ch4-progress.js";
+import { chapterFourVisitScript } from "../js/chapters/ch4-story-wiring.js";
 import { newState } from "../js/core/state.js";
 
 const context = vm.createContext({ AbortController });
@@ -22,6 +23,8 @@ const values = {createChapterMenu: () => () => {},
   chapterFourResultScript: source => source,
   // 決勝の、客席のつむぎの一拍（ch4-morning.js）。差し込む位置と、いる時だけなのは ch4_beach.mjs で確かめる
   chapterFourFinalTsumugi: source => source,
+  // 同行者と到着の順で変わる一言（ch4-story-wiring.js）。保存も画面も触らないので本物をつなぐ
+  chapterFourVisitScript,
   play: async () => ({ cancelled: cancel }),
   // 章末のグラフ（daily/status.js の chapterGrowthChart）。盤モード／旧しくみの描き分けと基準の扱いは growth_levelup.mjs の chapter-end-board-chart
   chapterGrowthChart: (value, size) => { comparisons.push({ value, size }); return node("svg"); },
