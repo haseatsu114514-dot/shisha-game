@@ -416,14 +416,15 @@
   top: auto;
   bottom: calc(100% - var(--stage) * .99 + var(--pipe-height) * .77);
 }
+/* ドット台の開口中心 (316, 58) は基準枠の上端から1.8%。火の粉と赤熱を同じ傾きにする。 */
 .sv-embers {
   position: absolute;
   left: 50%;
-  top: -1.92%;
+  top: .25%;
   width: 15%;
   height: 3.1%;
   translate: -50%;
-  rotate: 13deg;
+  rotate: -19deg;
 }
 .sv-embers::before {
   content: "";
@@ -434,9 +435,9 @@
 .sv-play[data-poster="table"] .sv-rig::after {
   content: "";
   position: absolute;
-  inset: -1.92% 42.6% auto;
+  inset: .6% 42.6% auto;
   height: 2.42%;
-  rotate: 15deg;
+  rotate: -19deg;
   border-radius: 50%;
   background: radial-gradient(ellipse at 55% 98%, #ffcc68e0, #ff5a2699 44%, transparent 74%);
 }
@@ -620,6 +621,20 @@
   z-index: 1;
   pointer-events: none;
   mask-image: linear-gradient(#000 86%, transparent 98%);
+}
+/* 4人の額縁の奥。火に髪が、皿に指が隠れないよう、台の高さに合わせて影を収める。 */
+.sv-play[data-poster="table"] .sv-sides::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 51%;
+  translate: -50%;
+  width: min(50cqw, calc(var(--pipe-height) * .43));
+  aspect-ratio: 260 / 324;
+  opacity: .56;
+  background: url("../img/ui/versus/silhouette.svg") center / contain no-repeat,
+    radial-gradient(ellipse 55% 64% at 50% 32%, #f8cdffbd, transparent 88%);
 }
 .sv-play .sv-sides span {
   container-type: size;

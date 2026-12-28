@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="90 0 260 324">
+  <defs>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop stop-color="#0e0221"/>
+      <stop offset=".48" stop-color="#130728"/>
+      <stop offset=".8" stop-color="#200a37" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#190737" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".16" y2=".83">
+      <stop stop-color="#fff3c8" stop-opacity=".85"/>
+      <stop offset=".62" stop-color="#debaff" stop-opacity=".68"/>
+      <stop offset="1" stop-color="#dcb6ff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <!-- 髪の跳ねと指を立てたポーズだけで、煙の奥の人物を示す。 -->
+  <path fill="url(#shade)" stroke="url(#edge)" stroke-width="1.75" stroke-linejoin="round" d="
+    M153 324 L158 280 Q119 263 143 229 L147 221 Q141 217 148 209 L143 189
+    Q141 175 153 167 Q151 152 145 140 C143 132 152 130 156 138 Q163 147 166 162
+    Q173 162 177 171 L187 168 L190 163 L215 154 L223 145 L229 144
+    L210 135 L201 140 L203 134 L191 138 L194 132 Q188 137 181 136 L182 130
+    L166 129 L172 120 Q161 124 154 114 Q164 115 166 108 Q148 110 145 95
+    Q155 101 163 95 Q159 94 157 89 L153 92 Q154 78 165 72 Q155 71 157 56
+    Q164 66 173 60 Q170 32 211 34 C207 17 195 23 186 32
+    C191 4 226 6 225 32 L239 33 Q252 36 249 23 Q261 30 258 43 Q268 49 273 40
+    Q277 52 266 57 Q278 62 285 52 Q285 65 279 68 Q287 74 294 64 Q296 77 286 84
+    L292 83 Q292 91 282 96 Q281 101 286 102 L280 105 L284 109 Q278 109 272 105
+    L277 115 L270 114 L273 121 L266 120 L273 132 L279 130 L292 149
+    L319 156 Q332 158 335 180 L347 226 L362 265 L339 289 L348 324 Z"/>
+</svg>
