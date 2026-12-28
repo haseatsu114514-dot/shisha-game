@@ -46,7 +46,7 @@ const STYLE = `
 .dbg-panel[hidden]{display:none}
 .dbg-panel h4{margin:8px 0 4px;font-size:12px;color:#f5c26b;font-weight:700}
 .dbg-panel h4:first-child{margin-top:0}
-/* 速さはパネルを下へ送っても上に残す（2026-12-19 オーナー「速さのデバックがスクロールしても埋もれるので押せるように」） */
+/* 速さはパネルを下へ送っても上に残す（2026-12-19 オーナー「速さのデバックがスクロールしても埋もれるので押せるように」）。 */
 .dbg-pinned{position:sticky;top:-10px;z-index:1;margin:-10px -12px 4px;padding:10px 12px 8px;background:rgba(20,16,30,.98);
   border-bottom:1px solid #6b5a8a;border-radius:10px 10px 0 0}
 .dbg-pinned h4{margin-top:0}

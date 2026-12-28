@@ -5,7 +5,7 @@ const browser = await chromium.launch({ headless: true,
   ...(process.env.CHROME_EXECUTABLE_PATH ? { executablePath: process.env.CHROME_EXECUTABLE_PATH } : {}) });
 const entry = new URL(process.env.BASE_URL || 'http://127.0.0.1:8123/remake/');
 entry.searchParams.set('look', 'vertical');
-const first = '今日は音を確かめます', second = '次の言葉も続けます。';
+const first = '今日は音を確かめます。', second = '次の言葉も続けます。';
 try {
   for (const touch of [false, true]) for (const mode of ['normal', 'auto', 'skip', 'rapid']) {
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: touch, isMobile: touch });
@@ -104,8 +104,8 @@ try {
         Object.assign(s.flags, { _lime_opened: true, _lime_tut: 1, _intro_sumi: true }); s.met.sumi = true;
         if (!s.contacts.includes('sumi')) s.contacts.push('sumi');
         s.inbox.push({ id: 'audio573_lime_fixture', originId: 'audio573_lime_fixture', day: 4, chapter: 1,
-          msg: { id: 'audio573_lime_fixture', sender: 'sumi', type: 'chat', messages: ['音を確認します'],
-            replies: [{ text: '了解です', response: 'ありがとう。', affinity: 0 }] },
+          msg: { id: 'audio573_lime_fixture', sender: 'sumi', type: 'chat', messages: ['音を確認します。'],
+            replies: [{ text: '了解です。', response: 'ありがとう。', affinity: 0 }] },
           read: false, done: false, replyState: 'waiting', log: [] });
         A.events.length = 0; A.phoneRun = A.phone.openLime({ sender: 'sumi' });
       });

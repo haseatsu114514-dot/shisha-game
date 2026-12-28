@@ -1014,9 +1014,9 @@ test('dialogue warms two upcoming portraits and reuses a repeated speaker image'
   const scenario = { ...base, sessionZero: null, intro: 'warmup-test', dialogues: [...base.dialogues, {
     dialogue_id: 'warmup-test', lines: [
       { speaker: 'hiyori', text: 'はじめよう。' },
-      { speaker: 'adam', text: 'よろしく' },
-      { speaker: 'tsumugi', text: '楽しみ' },
-      { speaker: 'adam', face: 'smile', text: '僕も' },
+      { speaker: 'adam', text: 'よろしく。' },
+      { speaker: 'tsumugi', text: '楽しみ。' },
+      { speaker: 'adam', face: 'smile', text: '僕も。' },
       { speaker: 'adam', face: 'smile', text: 'さあ行こう。' },
     ],
   }] };

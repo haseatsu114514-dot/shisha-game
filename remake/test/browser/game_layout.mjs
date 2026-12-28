@@ -160,7 +160,7 @@ try {
       await p.evaluate(async()=>{
         const {play}=await import("./js/vn/engine.js");const core=await import("./js/core/state.js");
         core.newGame();core.config.textSpeed=4;__remake.vnTest.turbo=false;
-        window.layoutChoice=play({dialogue_id:"qa_display_choice",lines:[{speaker:"sumi",face:"normal",text:"表示と操作を確認する"},
+        window.layoutChoice=play({dialogue_id:"qa_display_choice",lines:[{speaker:"sumi",face:"normal",text:"表示と操作を確認する。"},
           {type:"choice",choices:[{text:"一つ目",next:"done"},{text:"二つ目",next:"done"},{text:"三つ目",next:"done"}]}],
           branches:{done:[{speaker:"sumi",face:"normal",text:"選択できた。"}]}},{bg:"res://assets/backgrounds/bg_tonari_inside.png"});
       });
