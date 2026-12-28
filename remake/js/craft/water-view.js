@@ -15,7 +15,7 @@ function ensureStyle() {
 }
 
 // 操作の説明。スマホでは画面に出さず「?」で読む（craft-landscape.css・#2729 の基本画面はスッキリ）。PCは画面にも残す。
-const WATER_HELP = "注ぐ・こぼすは長押し。満タンで注ぎ続けるとあふれます。こぼした水とあふれた水が減点になります。";
+const WATER_HELP = "注ぐ・こぼすは長押し\n満タンで注ぎ続けるとあふれます\nこぼした水とあふれた水が減点になります";
 
 // 初回の注水は黄色い点線の間だけさらにゆっくり進む。境界をまたぐフレームでも
 // 範囲内にいた時間だけを減速し、白線・ボトルの水位・決定判定を同じ実水量に保つ。
@@ -317,8 +317,8 @@ export async function stepWater(cs, signal) {
   // 水はSETUP内の準備。既存の番号付き工程と進捗表示を保つ。
   // 説明文は water 専用（常設 brief と初回レッスン）を使い、setup の文は流用しない。
   const panel = stepPanel("setup", "水入れ", cs.mode === "tutorial"
-    ? "スミ「水を注ぐと吸い感が重くなる。狙ったところで離せ」"
-    : "長押しで注ぐ・こぼす。水量を決めてから配合へ進む", { brief: STEP_BRIEFS.water, lessonStep: "water" });
+    ? "スミ「水を注ぐと吸い感が重くなる\n狙ったところで離せ」"
+    : "長押しで注ぐ・こぼす\n水量を決めてから配合へ進む", { brief: STEP_BRIEFS.water, lessonStep: "water" });
   const coached = cs.mode === "tutorial" && cs.onboarding === true;
   const lightLesson = lightDrawLesson(cs);
   if (lightLesson) {

@@ -285,7 +285,7 @@ export async function runHoles(cs) {
   const root = benchRoot(cs);
   const isCurrent = () => gameState === owner && benchRoot(cs) === root;
   // 穴あけのお手本動画は廃止（#3815）。押し加減は「穴を開ける」の中の目盛りと「?」の説明で伝える。
-  const panel = stepPanel("holes", "アルミ穴あけ", "配置図を見てテンプレートを選ぶ。開始すると、光る目印の近くを針が動く", { brief: "穴の配置を選んでから、穴あけを始める", directDraw: true });
+  const panel = stepPanel("holes", "アルミ穴あけ", "配置図を見てテンプレートを選ぶ\n開始すると、光る目印の近くを針が動く", { brief: "穴の配置を選んでから、穴あけを始める", directDraw: true });
   if (tutorial && !await explainTutorialStep(cs, "holes")) return;
   // 開始直後のプレビューと本番で目印の配置がずれないよう、リングごとの開始位相はここで一度だけ決めて両方で共有する。
   const freshPhases = new Map(RINGS.map((ring) => [ring.id, rand(0, Math.PI * 2)]));
@@ -294,8 +294,8 @@ export async function runHoles(cs) {
   // リニューアル（CRN02・05・08）: リングが埋まると自動で次へ・判定は穴のそば・刺した点の閃光・結果でアルミを残す。
   // 桜井版（CRN16）: リニューアル前のとおり「次のリングへ」「穴あけを終えて結果へ」のボタン・判定は右の札・小さな火の粉だけ。
   const renewal = renewalCraft(cs);
-  stepPanel("holes", "アルミ穴あけ", renewal ? "針が目印に重なったら押し、少し押し込んで離す。見送っても同じ目印を狙える。リングが埋まると次へ進む"
-    : "針が目印に重なったら押し、少し押し込んでから離す。見送っても同じ目印を狙える。次の輪があれば「次のリングへ」。全て開けたら「結果へ」", { directDraw: true });
+  stepPanel("holes", "アルミ穴あけ", renewal ? "針が目印に重なったら押し、少し押し込んで離す\n見送っても同じ目印を狙える\nリングが埋まると次へ進む"
+    : "針が目印に重なったら押し、少し押し込んでから離す\n見送っても同じ目印を狙える\n次の輪があれば「次のリングへ」\n全て開けたら「結果へ」", { directDraw: true });
   const rings = ringsForTemplate(template);
   SE.foilPunchWarm?.(); // 刺す音に重ねる既存の録音を先に読んでおく
   const slow = skill.slow(cs) * (tutorial ? HOLES_TUNING.lessonSlow : 1);
@@ -306,10 +306,10 @@ export async function runHoles(cs) {
     * assistEffect(cs).slow;
   // 操作の詳しい説明・凡例・採点は「?」へ。基本画面には置かない（ミニゲームUI共通の方針）。
   const guide = [
-    ["狙う", "針が光る目印に重なったら押す。通り過ぎても同じ目印に戻ってくる"],
-    ["押し加減", "70ms以上押すと標準の穴。同じ長さで押すと大きさが揃う。浅すぎると空気が通りにくい"],
-    ["吸い感", "水と詰め方に穴の通りが加わる。穴が多い・大きいほど軽く、少ないほど重くなり熱もこもる。白い点は現在、点線の輪は完成予想"],
-    ["採点", `各目印の理想タイミングとの差（EXCELLENT ±${TIMING_WINDOWS_MS.excellent}ms／GOOD ±${TIMING_WINDOWS_MS.good}ms／OK ±${TIMING_WINDOWS_MS.ok}ms）が70点、押し時間の揃いが30点。GOOD以上で3穴続けるごとに少し加速。見送ると元の速さに戻る`],
+    ["狙う", "針が光る目印に重なったら押す\n通り過ぎても同じ目印に戻ってくる"],
+    ["押し加減", "70ms以上押すと標準の穴\n同じ長さで押すと大きさが揃う\n浅すぎると空気が通りにくい"],
+    ["吸い感", "水と詰め方に穴の通りが加わる\n穴が多い・大きいほど軽く、少ないほど重くなり熱もこもる\n白い点は現在、点線の輪は完成予想"],
+    ["採点", `各目印の理想タイミングとの差（EXCELLENT ±${TIMING_WINDOWS_MS.excellent}ms／GOOD ±${TIMING_WINDOWS_MS.good}ms／OK ±${TIMING_WINDOWS_MS.ok}ms）が70点、押し時間の揃いが30点\nGOOD以上で3穴続けるごとに少し加速\n見送ると元の速さに戻る`],
     ...rings.map(ring => [ring.label, ring.role]),
     // スマホの右の列は狭く、能力の効果は「技」「感」の札だけを出す。中身はここで読む（css/craft-phone.css。PC は今までどおり画面に出る）
     ...(effectVisible("technique") ? [["技", "技術で針がゆっくり", "bench-guide-phone"]] : []),

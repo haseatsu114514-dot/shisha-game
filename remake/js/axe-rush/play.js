@@ -620,6 +620,7 @@ export class Play {
     } else {
       if (phase === "summary") context.grade = s.result().grade;
       line = reaction(id, phase, s.shots, this.called, context);
+      line = { ...line, text: line.text.replaceAll("\n", " ") };
     }
     const rival = this.$(".cut");
     rival.dataset.id = s.tutorial ? "coach" : id;

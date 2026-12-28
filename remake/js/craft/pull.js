@@ -110,7 +110,7 @@ export { LEAF_MAX } from "./flavor-life.js";
  */
 export const PULL_TUNING = { period: 1.1, lessonPeriod: 1.95, keepSlope: .18, sideBias: .015, harshAt: .76 };
 /** 虹に入っていて提供できるとき、スミさんの一言（縦画面の吹き出し）。ボタン名は縦の「提供」。#5010 */
-export const RAINBOW_FINISH_SAY = "「提供」で終えろ。一番だ";
+export const RAINBOW_FINISH_SAY = "「提供」で終えろ\n一番だ"; // 改行は説明の段の区切り。一言で出す時は空白1つに見える
 /** TH94・TH95: 吸い出し・熱管理とも一度に吸えるのは5回まで。左の赤い葉の持ちの右に、回数を5つの点で並べる。 */
 export const MAX_PULLS = 5;
 
@@ -137,12 +137,12 @@ export function careStartTemp(cs) {
 const MODES = {
   pull: {
     store: "pull", title: "吸い出し", min: 2, safe: 3, drift: false, serveLabel: "提供する",
-    hint: "右の上げ吸いで温度を上げ、左の下げ吸いで下げる。中央のキープは左寄りで微減、右寄りで微増。雨の日は熱が入りにくいので、温度が下がったら上げ吸いを増やそう。吸い終えてから次の針を止めよう。緑は適温、白金は虹に近い適温だ。最適温を狙うなら、虹色の目盛りに針を止めろ。虹に入ったら「提供」で終えろ。一番だ。蒸らしで被弾すると暴走マスが生まれる。止めると温度が乱れ、葉が傷む。吸えるのは5回までだ。低めと高めで表情が変わる葉もある。蒸らしで集中できたほど針はゆっくり動く",
+    hint: "右の上げ吸いで温度を上げ、左の下げ吸いで下げる\n中央のキープは左寄りで微減、右寄りで微増\n雨の日は熱が入りにくいので、温度が下がったら上げ吸いを増やそう\n吸い終えてから次の針を止めよう\n緑は適温、白金は虹に近い適温だ\n最適温を狙うなら、虹色の目盛りに針を止めろ\n虹に入ったら「提供」で終えろ\n一番だ\n蒸らしで被弾すると暴走マスが生まれる\n止めると温度が乱れ、葉が傷む\n吸えるのは5回までだ\n低めと高めで表情が変わる葉もある\n蒸らしで集中できたほど針はゆっくり動く",
     start: startTemp, focus: pullFocusFromSteam,
   },
   care: {
     store: "care", title: "熱管理", min: 1, safe: 2, drift: true, serveLabel: "整え終える",
-    hint: "温度計を見て、焼き足す炭の個数を選ぶ。最初の炭焼きの出来で、火力と持ちが変わる。交換後は、そのまま戻すか一口吸って確かめよう。炎まで上がると焦げ、雪まで下がると冷え切る。",
+    hint: "温度計を見て、焼き足す炭の個数を選ぶ\n最初の炭焼きの出来で、火力と持ちが変わる\n交換後は、そのまま戻すか一口吸って確かめよう\n炎まで上がると焦げ、雪まで下がると冷え切る",
     start: careStartTemp, focus: () => ({ slow: 1, window: 1 }),
   },
 };
@@ -217,7 +217,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   // 吸い切りの案内文も必ずこの実ラベルを指すよう、ボタンと同じ値から文言を作る。
   const homePull = cs.mode === "home" && mode.store === "pull";
   const serveBtnLabel = homePull ? "仕上げる" : mode.serveLabel;
-  const finishSay = homePull ? `「${serveBtnLabel}」で終えろ。一番だ` : RAINBOW_FINISH_SAY;
+  const finishSay = homePull ? `「${serveBtnLabel}」で終えろ\n一番だ` : RAINBOW_FINISH_SAY;
   // 葉が傷むと適温帯が細くなるので、ダメージのたびに bands/ideal を取り直す。中心は動かないので一度だけ。
   let bands = temperatureBands(cs), ideal = bands.ideal;
   const center = bands.center;
@@ -269,10 +269,10 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   };
   // テスト用（craftTest.aim = "attack"）: 上手な自動操作が中心ではなく攻めの帯のまん中を狙う。
   const autoGoal = () => { const r = attacking && craftTest.aim === "attack" ? attackRange(bands) : null; return r ? (r.low + r.high) / 2 : center; };
-  const attackNote = attacking ? `桃色の「攻めの帯」で${mode.drift ? "整え終えれば" : "提供すれば"}、この回の審査が伸びる（帯の上を越えると味が崩れる）。` : "";
+  const attackNote = attacking ? `桃色の「攻めの帯」で${mode.drift ? "整え終えれば" : "提供すれば"}、この回の審査が伸びる（帯の上を越えると味が崩れる）\n` : "";
   const panel = stepPanel(mode.store, mode.title, tutorial
-    ? mode.drift ? "焼き足す炭の個数を選ぼう。そのあと、吸って確かめるか、このまま戻すかを決める"
-    : "中央のキープは左寄りで微減、右寄りで微増。右の上げ吸いは温度を上げ、左の下げ吸いは温度を下げる。雨の日は上げ吸いを増やそう。吸い終わってから次の針を止める"
+    ? mode.drift ? "焼き足す炭の個数を選ぼう\nそのあと、吸って確かめるか、このまま戻すかを決める"
+    : "中央のキープは左寄りで微減、右寄りで微増\n右の上げ吸いは温度を上げ、左の下げ吸いは温度を下げる\n雨の日は上げ吸いを増やそう\n吸い終わってから次の針を止める"
     : attackNote + (homePull ? mode.hint.replace(RAINBOW_FINISH_SAY, finishSay) : mode.hint));
   const direct = panel.directCraft;
   // スマホは「技」の札だけを出す。文はここで読む（PHN18・css/craft-phone.css。PC は今までどおり画面に出る）

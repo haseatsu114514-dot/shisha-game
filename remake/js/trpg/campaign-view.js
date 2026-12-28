@@ -562,7 +562,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
             trialNotes?.complete(scenario.title);
             // 進行・報酬・夜の枠はリプレイの選択より前に一度だけ保存。LOADで選択を失っても卓は完了済み。
             const progressSaved = save() !== false;
-            archiveStatus = progressSaved ? "" : "ゲームの進行を保存できませんでした。";
+            archiveStatus = progressSaved ? "" : "ゲームの進行を保存できませんでした ";
             lastGain = clubGain(before, clubRecord(state, resources.catalog));
             let decided = false;
             return { club: lastGain, outcome, chooseReplay: makeReplay && (keep => {

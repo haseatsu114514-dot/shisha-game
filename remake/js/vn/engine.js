@@ -1240,7 +1240,7 @@ async function showLine(line) {
   if (!dom.direct) dom.box.classList.toggle("reward", !!cue);
   if (cue) {
     applyCue(cue);
-    const clauses = text.slice(2).split("。").filter(Boolean).flatMap((clause) => {
+    const clauses = text.slice(2).split(CUE_CLAUSE).filter(Boolean).flatMap((clause) => {
       if (!/【(技術|センス|根性|魅力|洞察)】/.test(clause) || !clause.includes("上がった")) return [clause];
       if (clause.includes("【好感度】")) {
         const word = CUE_AMOUNT.find(([w]) => clause.includes(w))?.[0] || "上がった";
@@ -1248,7 +1248,7 @@ async function showLine(line) {
       }
       return [];
     });
-    text = clauses.length ? `……${clauses.join("。")}。` : "";
+    text = clauses.length ? `……${clauses.join(" ")}` : "";
     if (!text) return next();
   }
   // 未読に到達した時点でSKIPを止める。最後まで送った行だけを既読にする。
@@ -1320,14 +1320,15 @@ function showCutin(r, cue, src) {
   cutin?.show(cue, src, { still: reducedMotion(), bg: cutinBackdrop(), typing: !!r.typing });
 }
 
-// 報酬キュー: 「……【技術】と【センス】が少し上がった。」の規定フレーズを読んで加算する
+// 報酬キュー: 「……【技術】と【センス】が少し上がった」の規定フレーズを読んで加算する。二つ続く時は半角スペースで区切る
 // （1〜2=少し／3〜4=無印／5〜7=かなり／8〜=大きく）。台詞側の書式は CLAUDE.md が正本
 const CUE_AMOUNT = [["大きく上がった", 8], ["かなり上がった", 6], ["少し上がった", 2], ["上がった", 3]];
+const CUE_CLAUSE = /[。 ]+/;
 const CUE_STAT = { 技術: "technique", センス: "sense", 根性: "guts", 魅力: "charm", 洞察: "insight" };
 function parseCue(text) {
   if (!text.startsWith("……") || !text.includes("上がった")) return null;
   const gains = {};
-  for (const clause of text.slice(2).split("。")) {
+  for (const clause of text.slice(2).split(CUE_CLAUSE)) {
     const names = [...clause.matchAll(/【(技術|センス|根性|魅力|洞察|好感度)】/g)].map((m) => m[1]);
     const amt = (CUE_AMOUNT.find(([w]) => clause.includes(w)) || [null, 0])[1];
     for (const n of names) if (amt) gains[n] = (gains[n] || 0) + amt;

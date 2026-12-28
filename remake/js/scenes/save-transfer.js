@@ -423,7 +423,7 @@ async function openExportDialog(entry, { skipped, asCode }) {
   const summary = entry.key === SAVE_KEY ? `${entry.label}　${progressLabel(entry.s)}` : `書き出す枠：${entry.label}（${chapterDay(entry.s)}日目）`;
   const lead = asCode ? "コードをコピーし、移動先で「コピーしたセーブを読み込む」に貼り付けます。"
     : "セーブを .txt で保存するか、文字列をコピーしてください。";
-  const missing = skipped.length ? `読み取れなかった枠は含みません：${skipped.join("、")}` : "";
+  const missing = skipped.length ? `読み取れなかった枠は含みません：${skipped.join("・")}` : "";
   const note = asCode ? "セーブ・ギャラリー等の共通記録・設定を含みます。コードは他の人に見せないでください。"
     : "セーブ・CG・写真・ルート記録・周回解放を含みます。設定と本文の既読は含みません。";
   await modal({ title: asCode ? "引き継ぎコードの発行" : "セーブの書き出し", focusTest: asCode ? "export-copy" : undefined,

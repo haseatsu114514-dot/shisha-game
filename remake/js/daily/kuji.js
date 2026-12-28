@@ -619,9 +619,9 @@ function openKujiGuide({ g, box }) {
   }
   const sets = box.prizes.filter(isSkinSet);
   if (sets.length) {
-    lines.push(paragraph(`A賞はハガルなどの機材かスキンセットのどちらか1点。セットは${sets.map(p => p.name).join("、")}。一部を持っていれば残りが手に入り、すべて所持済みならフラット炭${sets[0].dupeCoal}個に替わる。`));
+    lines.push(paragraph(`A賞はハガルなどの機材かスキンセットのどちらか1点。セットは${sets.map(p => p.name).join("・")}。一部を持っていれば残りが手に入り、すべて所持済みならフラット炭${sets[0].dupeCoal}個に替わる。`));
   } else if (usesLegacyABonus(box) && g.aSkins?.length) {
-    const names = g.aSkins.map(id => `「${TOOL_SKINS[id].name}」`).join("、");
+    const names = g.aSkins.map(id => `「${TOOL_SKINS[id].name}」`).join("");
     const tools = g.aSkins.every(id => RIG_SKINS[id]) ? "ホースとトング、台の外観" : "ホースとトング";
     lines.push(paragraph(`このくじでA賞を引くと、${names}の順に限定色が1色ずつもらえる。各色一度だけ。持ち物の「シーシャ用品」で${tools}を別々に着せ替えられる。性能は変わらない。`));
   }

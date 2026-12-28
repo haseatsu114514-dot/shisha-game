@@ -71,11 +71,11 @@ export const regulationFor = (cs) => cs.mode === "rehearsal" && (cs.practiceKind
 
 // スミさんの手本（チュートリアル中だけ、工程の頭に出す）
 const LESSON = {
-  setup: "スミ「道具は相棒だ。今日のは店の基本セットでいい」",
-  mix: "スミ「まずは基本形。ダブルアップルにミントを少し。迷ったら、ここへ帰ってこい」",
-  pack: "スミ「詰めは空気の通り道を作ることだ。ふんわりか、ならすか、固めるか」",
+  setup: "スミ「道具は相棒だ\n今日のは店の基本セットでいい」",
+  mix: "スミ「まずは基本形\nダブルアップルにミントを少し\n迷ったら、ここへ帰ってこい」",
+  pack: "スミ「詰めは空気の通り道を作ることだ\nふんわりか、ならすか、固めるか」",
   place: "スミ「まずは炭を三つ焼くぞ」",
-  steam: "スミ「分と秒で時間を決めてスタートだ。秒は10秒ずつ動くぞ」",
+  steam: "スミ「分と秒で時間を決めてスタートだ\n秒は10秒ずつ動くぞ」",
 };
 
 function holdRepeat(button, step) {
@@ -392,8 +392,8 @@ export async function stepMix(cs, signal) {
   const cap = bowlCapacity(cs, DB.equipById[cs.equip.bowl]?.capacity || 12);
   const minimum = format?.grams ?? reg?.exact ?? 12;
   const taskLabel = cs.practiceKind === "rival_battle" ? reg?.label.replace("大会支給", "勝負用に支給") : reg?.label;
-  const hint = format ? `合計${cap}gちょうど。1gずつ量ろう。${reg?.label || ""}`
-    : `${cap}gまで詰められるボウル。${taskLabel ? taskLabel + (reg.free ? "。" : "が今日の課題。") : ""}${reg?.exact != null ? `合計${reg.exact}gちょうどで決める` : "合計12g以上で決める"}`;
+  const hint = format ? `合計${cap}gちょうど\n1gずつ量ろう\n${reg?.label || ""}`
+    : `${cap}gまで詰められるボウル\n${taskLabel ? taskLabel + (reg.free ? "\n" : "が今日の課題\n") : ""}${reg?.exact != null ? `合計${reg.exact}gちょうどで決める` : "合計12g以上で決める"}`;
   const panel = stepPanel("mix", "フレーバーのミックス", lessonHint(cs, "mix", hint));
   const consumes = cs.mode === "tournament";
   const supplyId = reg?.supply || null;
@@ -672,7 +672,7 @@ function mountMix(cs, panel, model, { reg, supplied, consumes, ids }) {
       Math.abs(tuning.centerShift) >= .0005 ? `適温の中心：${tuning.centerShift > 0 ? "高温" : "低温"}寄り ${Math.abs(tuning.centerShift * 100).toFixed(1)}%` : "",
       Math.abs(tuning.rainbowFactor - 1) > 1e-9 ? `虹の広さ ×${tuning.rainbowFactor.toFixed(2)}` : "",
       Math.abs(tuning.platinumFactor - 1) > 1e-9 ? `白金の広さ ×${tuning.platinumFactor.toFixed(2)}` : "",
-    ].filter(Boolean).join("。") : "";
+    ].filter(Boolean).join(" ") : "";
     temperaturePreview.title = `${expressive ? "緑はおいしく作れる範囲。低めと高めで香りが変わる。" : "緑は適温の目安。中央はこの配合で合わせやすい温度。"} 装備×メーカー適温幅 ×${m.totalWidthScale.toFixed(2)}（${synergyText}）${tuningText ? ` ${tuningText}。` : ""}`;
     regLine.textContent = reg ? `${info.regOk ? "✓" : "✗"} ${reg.label}` : "";
     regLine.classList.toggle("ok", info.regOk);
@@ -788,7 +788,7 @@ export async function stepPack(cs, signal) {
   const lightLesson = lightDrawLesson(cs);
   const currentDraw = drawResistance(cs);
   const lighten = lightLesson && drawLabel(currentDraw) !== "軽い";
-  const panel = stepPanel("pack", "パッキング", lessonHint(cs, "pack", "空気の通り道を作る。詰め方で抜けと熱の入り方が変わる"), { directDraw: true });
+  const panel = stepPanel("pack", "パッキング", lessonHint(cs, "pack", "空気の通り道を作る\n詰め方で抜けと熱の入り方が変わる"), { directDraw: true });
   // VSの初回ガイドでは「ノーマル」の札が選ばれている。確定前の見本にも予想の輪を出す。
   if (panel.drawGauge && cs.practiceKind === "versus" && cs.mode === "tutorial") {
     panel.drawGauge.forecast = drawResistance({ ...cs, pack: "normal" });
@@ -802,8 +802,8 @@ export async function stepPack(cs, signal) {
   ];
   const selected = lighten && autoSkill() ? options[0] : options.find(o => o.value === cs.pack) || options[1];
   // 選択肢の副文と下の注記は、スマホでは画面に出さず「?」で読む（#2862・ミニゲーム共通のUI方針）。PCは画面にも残す。
-  const notes = ["葉の量はそのまま。詰め方を見比べよう"];
-  if (!levelGrowth() && growthSkill(state, "K18")) notes.push("デンスパックは中まで熱が届くのに時間がかかる。蒸らしを少し長く取ろう");
+  const notes = ["葉の量はそのまま\n詰め方を見比べよう"];
+  if (!levelGrowth() && growthSkill(state, "K18")) notes.push("デンスパックは中まで熱が届くのに時間がかかる\n蒸らしを少し長く取ろう");
   if (panel.directCraft) panel.addGuideExtra([...options.map(o => ({ label: o.label, text: o.surface })), ...notes]);
   else benchRoot(cs)?.querySelector(".bench-guide-tip > p")?.after(el("div.bench-guide-extra", [
     el("ul", options.map(o => el("li", [el("b", { text: o.label }), el("span", { text: o.surface })]))),
@@ -978,7 +978,7 @@ export async function stepPlace(cs) {
   // 家では開始時に3個を確定消費済み。大会は選んだ数をここで一度だけ確定する。
   const layouts = availableCoalLayouts(["tutorial", "home"].includes(cs.mode) ? {} : state.flags);
   const panel = stepPanel("place", "焼く炭の数", cs.mode === "home" ? "家では配合を決めた時に使った3個を焼く"
-    : layouts.length === 1 ? "今回は3個で固定。「焼く」を押そう" : lessonHint(cs, "place", "コンロに載せる個数を選ぶ"));
+    : layouts.length === 1 ? "今回は3個で固定\n「焼く」を押そう" : lessonHint(cs, "place", "コンロに載せる個数を選ぶ"));
   if (!await explainStepOnce(cs, "place")) return;
   const typesFor = count => Array(count).fill(cs.equip.charcoal);
   cs.place = await chooseStove(panel, layouts.map(value => {

@@ -793,7 +793,7 @@ function freeTimeHint(window) {
   const trials = availableChapterThreeTrials(state);
   const parts = [
     ...outings.map(item => `${item.label.replace(/\s*に(顔を出す|寄る)$/, "")}：${item.reasonText}`),
-    ...(trials.length ? [`mukaiの作業台：${trials.map(trial => trial.label).join("、")}`] : []),
+    ...(trials.length ? [`mukaiの作業台：${trials.map(trial => trial.label).join("・")}`] : []),
   ];
   return parts.length ? `今日の候補 ― ${parts.slice(0, 2).join(" ／ ")}`
     : "mukaiの手伝いや公園の散歩も、一回の自由時間を使います。";

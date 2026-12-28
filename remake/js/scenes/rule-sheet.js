@@ -26,7 +26,7 @@ export function ruleSheetTree(chapter = state?.chapter || 1, { guestAnnounced = 
     : regulation?.label?.replace(/^課題フレーバー/, "").replace("（大会支給）", "使う") || "大会の課題を確認する";
   const stock = chapter === 4 ? declaredStock(regulation?.supply)
     : "課題の葉は大会支給で使い放題。ほかは手持ちから。";
-  const supply = chapter === 4 ? "申請した葉は好きなだけ使える。" : "課題の葉は大会が用意し、好きなだけ使える。";
+  const supply = chapter === 4 ? "申請した葉は好きなだけ使える " : "課題の葉は大会が用意し、好きなだけ使える ";
   const materialNotes = supply + "ほかの葉は自分の在庫から持ち込む。事前に練習した葉ほど手に馴染む。";
   const match = chapterMatch(chapter);
   const attempt = chapter === 1 && state?.chapter === 1 ? state.tournament?.voteAttempt : null;
@@ -46,7 +46,7 @@ export function ruleSheetTree(chapter = state?.chapter || 1, { guestAnnounced = 
   ] });
   return { tag: "article", cls: "rule-sheet", test: "rule-sheet", dom: { dataset: { chapter: String(chapter) }, "aria-label": `${tournament}の競技規則` }, children: [
     { tag: "p", cls: "rule-sheet-eyebrow", text: tournament },
-    article("第一条　課題", challenge + "。"),
+    article("第一条　課題", challenge),
     article("第二条　配合", amount, judging ? stock : materialNotes),
     article(format ? "第三条　調整（ゲーム内時間）" : "第三条　調整", adjustmentSchedule(format)),
     (judging || legacyScore) && article("第四条　審査", summary),
@@ -121,7 +121,7 @@ function voteNotes(judges, spend, match, finalOnly, rounds) {
   const base = "新しい試合では全出場者に基礎票1点が入る。";
   if (finalOnly) return notes("投票のしかた",
     `審査員${judges.length}人が各10点を持つ。途中の回には入れず、${lastAdjustment(rounds)}のあとに上位から順に4・3・2・1点を入れる。`,
-    `${base}挑戦ごとにライバルの調子が変わる。`);
+    `${base} 挑戦ごとにライバルの調子が変わる。`);
   return [
     ...notes("投票のしかた", pacing(match.personalBallots, spend.join("・"), judges.length)),
     ...allocationRule(match.comparisonBallot, match.rivalForm),

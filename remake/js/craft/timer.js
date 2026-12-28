@@ -15,8 +15,8 @@ export async function runSteamTimer(cs) {
   const panel = stepPanel("steam", "蒸らし", "分・秒ボタンか下の時間で蒸らし時間を設定し、スタートで開始する", { brief: "", lessonStep: "timer" });
   // スマホで画面から外した補足の2文は「?」で読む（PHN）
   const canShorten = cs.mode !== "tutorial" && basicsExperienced();
-  const note = (canShorten ? "雑念回避だけ短くしても、蒸らし時間・温度・採点は変わりません。" : "蒸らし時間はゲーム内の時間。待つ間は雑念の弾を避けます。")
-    + "蒸らし後の温度は、気温や炭の状態で目安から前後します。";
+  const note = (canShorten ? "雑念回避だけ短くしても、蒸らし時間・温度・採点は変わりません\n" : "蒸らし時間はゲーム内の時間\n待つ間は雑念の弾を避けます\n")
+    + "蒸らし後の温度は、気温や炭の状態で目安から前後します";
   if (panel.directCraft) panel.addGuideExtra([note]);
   else panel.closest?.(".bench")?.querySelector?.(".bench-guide-tip > p")?.after?.(el("div.bench-guide-extra.bench-guide-phone", [el("p", { text: note })]));
   let seconds = normalizeSteamSeconds(cs.steamSeconds ?? 0);
@@ -61,7 +61,7 @@ export async function runSteamTimer(cs) {
     const [main, more] = seconds < minimumSeconds
       ? ["時間を設定すると、雑念回避の長さが分かります。", ""]
       : steveHint || shortened
-        ? [steveHint ? steveHint + "。" : `雑念回避は約${Math.ceil(effective)}秒に短縮。`, "蒸らし時間・温度・採点はそのままです。"]
+        ? [steveHint || `雑念回避は約${Math.ceil(effective)}秒に短縮`, "蒸らし時間・温度・採点はそのままです。"]
         : [`雑念回避は約${Math.ceil(effective)}秒。`, "選んだ蒸らし時間をこの長さに縮めて遊びます。"];
     const full = seconds >= MAX_STEAM_SECONDS;
     Object.assign(step, { seconds, shortened, dodgeSeconds: Math.ceil(effective), steveHint, main, more, forecast: forecast.update(seconds),

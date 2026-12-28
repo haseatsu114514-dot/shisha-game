@@ -124,7 +124,7 @@ export const HELP_PAGES = Object.freeze([
       `同じ人や場所を訪れると、${FRESHNESS_HELP.firstReduced}回目から基本EXPが減る。`,
       `毎日1回ずつ通うと、${FRESHNESS_HELP.firstReduced}日目からは通常の${FRESHNESS_HELP.steps[1].percent}%。途中で別の場所に寄っても回数は残る。`,
       "地図の「？」で倍率を確認できる。",
-    ].join("")),
+    ].join(" ")),
     row(part("span.gh-key", { text: "帯" }), "遠いマスほど大きい", `近く ×${PERK_TIERS[1].mult}、中ほど ×${PERK_TIERS[2].mult}、色のマスの先 ×${PERK_TIERS[3].mult}、色のマス ×${GATE_TIER.mult}`),
     ...Object.keys(BOARD_JA).map((k) => row(part(`span.gh-key.b-${k}`, { text: BOARD_JA[k].slice(0, 1) }), `${BOARD_JA[k]}盤`, BOARD_WHERE[k])),
     row(part("span.gh-key", { text: "才" }), "行動の疲れ", "才能盤の能力マスで基礎体力が増え、疲れにくくなる。"),

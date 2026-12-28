@@ -77,7 +77,7 @@ export async function runRecovery({ action, config, readLocal, current, notify }
   if (active && active.id !== stored.id) return notify("別のカードに接続中です。混ざらないよう、別のブラウザで読み込んでください。");
   const chosen = await chooseVersion(stored);
   if (!chosen || !current()) return;
-  const before = local ? "この端末の" + saveHeadline(local.slots[0].s) + "を退避して置き換えます。" : "";
+  const before = local ? "この端末の" + saveHeadline(local.slots[0].s) + "を退避して置き換えます " : "";
   if (!await confirm("復旧カードで再開", before + "新しいカードを撮影すると、切り替え後は古いカードと以前の端末からの自動保存が無効になります。", "新しいカードを表示", "card-confirm-restore")) return;
   const newCard = newSecret();
   if (!await showRecoveryCard(newCard)) return;

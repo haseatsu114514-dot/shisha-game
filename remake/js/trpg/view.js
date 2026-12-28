@@ -963,7 +963,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     const successes = result.checks.filter(check => check.grade === "success").length;
     const { fit, threshold, pivot } = session.planReview();
     const last = result.checks.at(-1);
-    const outcome = last?.grade === "success" ? "最後の判定は成功。" : "";
+    const outcome = last?.grade === "success" ? "最後の判定は成功 " : "";
     const reason = marks.plan ? "作戦が結末を引き寄せた。"
       : pivot ? "「" + presentation.fields[pivot] + "」を変えると、別の結末も。"
       : "別の結末には、準備と最後の選択の両方が鍵。";
@@ -1615,7 +1615,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
           el("span.trpg-declare-rule", { text: presentation.target || ("目標値" + DICE.success) }),
           el("span.trpg-declare-rule", { text: "20の目が出たらクリティカル。必ず成功" }),
           el("span", { text: "札の下の帯は見込みを表す。金は成功、緑はひと手間。ごほうびは金の成功だけ。「同率」はおすすめと同じ成功率。「🔥＋1」は初めての見せ場。選ぶと盛り上がりが1上がる。" }),
-          ...(STAKES[rewardKindOf(scenario, kind)] ? [el("span", { text: "「成功で ○○」は、成功した時のごほうび。" + STAKES[rewardKindOf(scenario, kind)].long + "。" })] : []),
+          ...(STAKES[rewardKindOf(scenario, kind)] ? [el("span", { text: "「成功で ○○」は、成功した時のごほうび " + STAKES[rewardKindOf(scenario, kind)].long })] : []),
         ]),
         included.length ? el("small.trpg-declare-included", { text: included.join("・"), dataset: { test: "trpg-declare-included" } }) : null,
       ].filter(Boolean)),
@@ -2084,7 +2084,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       const me = sheets[PLAYER_SEAT];
       return me ? [el("div.trpg-tutorial-sheet", [el("strong", { text: "PC ＝ " + me.name }), el("small", { text: me.title || "" }),
         el("dl", STATS.flatMap(k => [el("dt", { text: statLabel(k) }), el("dd", [el("i", Array.from({ length: 5 }, (_, i) => el("b", { class: i < me.stats[k] ? "lit" : "" }))),
-          el("small", { text: (scenario.builder?.statHelp?.[k] || "").split("。")[0] })])]))])] : [];
+          el("small", { text: (scenario.builder?.statHelp?.[k] || "").split("\n")[0] })])]))])] : [];
     },
     declare: () => [el("strong", { text: "どうする？" }), el("div.trpg-tutorial-row.trpg-tutorial-cards", [
       el("i", { text: "話しかける · 話術" }), el("i", { class: "best", text: "様子を見る · 観察  おすすめ" }), el("i", { text: "準備する · 手際" })]),

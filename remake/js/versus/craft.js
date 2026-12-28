@@ -50,7 +50,7 @@ function coachFor(cs, { first, retry, judges, avatar }) {
     const lines = compact ? [[instructions[0][0], brief]] : instructions;
     const steps = lines.map(([target, say], i) => i === lines.length - 1 ? { target, say }
       : { target, say, skippable: true, startLabel: "とばす" });
-    return { brief, steps, detail: steps.map(s => s.say).join(voice ? " " : "。") };
+    return { brief, steps, detail: steps.map(s => s.say).join(voice ? " " : "\n") };
   }
   const lessonHelp = {
     water: lesson(line("water", "点線の間で指を離すッ！ 多ければ「こぼす」！", "点線の間まで「注ぐ」。多ければ「こぼす」だ"), [

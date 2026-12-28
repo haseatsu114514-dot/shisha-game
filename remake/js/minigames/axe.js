@@ -123,7 +123,7 @@ function shortHiyori(text, phase, shot, called, context, actor) {
     return lines[shot.outcome] || "次も見てるね";
   }
   if (phase === "choice" && called && !context.suddenDeath) return "キルショットね";
-  const first = text.trim().replace(/^…+\s*/u, "").split(/[。！？\n]/u)[0];
+  const first = text.trim().replace(/^…+\s*/u, "").split(/[！？\n]/u)[0];
   if (first && first.length <= 10) return first;
   if (context.suddenDeath) return "ここで決着ね";
   if (phase === "summary") return "いい勝負だったね";

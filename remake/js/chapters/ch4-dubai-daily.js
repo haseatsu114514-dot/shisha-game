@@ -224,7 +224,7 @@ const spotNow = entry => {
       ? `昼はシフト（店番・2コマ・${pay}）にも入れる。`
       : "シフト（店番・2コマ）は昼から入れる。";
     const freeForShift = !workShift.blocked && spendableMoney(state) < (current.cost || 0);
-    return { ...current, workShift, ...(freeForShift ? { cost: 0, visitTarget: null } : {}), desc: `${current.desc}${shiftNote}` };
+    return { ...current, workShift, ...(freeForShift ? { cost: 0, visitTarget: null } : {}), desc: `${current.desc} ${shiftNote}` };
   }
   // 締めくくりは一台を頼む来店ではない。地図の所持金判定にも無料を伝える。
   return current?.place === "longlong" && finaleAtVisit(LONGLONG_CHAR)

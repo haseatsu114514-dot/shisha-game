@@ -37,7 +37,7 @@ export function playCard({ session, el, icon, open, close, choose }) {
     if (marks.size === games.length) {
       ticket.replaceChildren(el("span.tt-ticket-token", [stamp()]), el("b", "ハイタッチ"), el("i.tt-ticket-arrow", { "aria-hidden": "true" }));
     }
-    const title = marks.size === games.length ? "てつことハイタッチ！" : "今日の遊び　" + games.filter(g => !marks.has(g)).map(g => g.name).join("、");
+    const title = marks.size === games.length ? "てつことハイタッチ！" : "今日の遊び　" + games.filter(g => !marks.has(g)).map(g => g.name).join("・");
     ticket.setAttribute("aria-label", title + "　肉球 " + marks.size + " / 3");
     ticket.title = title;
   }

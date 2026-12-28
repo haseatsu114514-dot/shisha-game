@@ -306,11 +306,11 @@ function voteReason(p, cs, judges) {
   const second = judges.filter(judge => last[judge]?.second === "hajime");
   const secondPick = p.comparisonBallot ? "比較票で" : "二番手に";
   const who = [first.length ? `${names(first)}が一番に` : "", second.length ? `${names(second)}が${secondPick}` : ""]
-    .filter(Boolean).join("、");
+    .filter(Boolean).join(" ");
   const noVotes = p.comparisonBallot ? "今回は本命票も比較票も入らなかった。" : "今回は、どの審査員の上位2人にも入らなかった。";
   // 最終評価だけの試合（FVO02）は票が一度きりなので「今回」と言わない。
   const gained = p.finalOnly ? `持ち点 +${got}点。` : `今回 +${got}点。`;
-  const lines = [got > 0 ? `${gained}${who ? `${who}推した。` : ""}` : noVotes];
+  const lines = [got > 0 ? `${gained}${who ? ` ${who}推した。` : ""}` : noVotes];
   const parts = partScores(cs, p.voted - 1);
   if (parts.length) {
     const weakest = parts.reduce((low, part) => part.score < low.score ? part : low);

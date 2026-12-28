@@ -312,7 +312,7 @@ export function createHomeScene(frame) {
         }, [
           packageArt(id, 5.2), el("span", leafName(id)), el("b", g + "g"), el("small", `残り${before - g}g`),
         ]))),
-        el("p.vth-note", { text: conditionText.replace(/^体力を使う。/, "") })]),
+        el("p.vth-note", { text: conditionText.replace(/^体力を使う /, "") })]),
       el("div.vth-actions", actions.map((a) => a.button)));
     dial.paint(stock.map(({ id, g }) => [id, g]));
     return { dial: true };

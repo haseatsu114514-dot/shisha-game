@@ -612,7 +612,7 @@ async function renderSecondCupReady(owner) {
     : "二台目は提供のあと、同じ一台を二度調整する。";
   card(owner, "second-cup", "二台目", "同じダブルアップル12g。今度は、目の前の客を待つ一台を作る。", [
     button(owner, "二台目を作る", "second-cup-start", () => craftSecondCup(owner), true),
-  ], tally + note, CH5_MATCH_SCENES.beforeSecond);
+  ], `${tally} ${note}`, CH5_MATCH_SCENES.beforeSecond);
 }
 
 /** U1 の制作開始境界。入場後、二本目だけ実制作する。U5: セッション途中は保存・工程 rollback しない。 */

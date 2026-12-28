@@ -964,7 +964,7 @@ function applyLevels(g, s = state) {
   if (games?.length) {
     const xp = games.reduce((total, bonus) => total + bonus.xp, 0);
     const name = games.length === 1 ? games[0].label : `ミニゲームで${games.length}件達成`;
-    emit("vertical-reward", { kind: "minigame", name, xp, text: games.map(b => b.label).join("、") });
+    emit("vertical-reward", { kind: "minigame", name, xp, text: games.map(b => b.label).join("・") });
   }
   if (!bonuses) for (const gift of claimed) announceGift(gift);
   return { from, to, parts, milestone, claimed };

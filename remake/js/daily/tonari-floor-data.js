@@ -530,6 +530,7 @@ export const RANKS = Object.freeze([
  * 客と並ぶミックスは決めてある（tonari-floor-model.js の createFloorTutorial）。text＝スミさんの言葉（台詞なので句点で終えない）、
  * panel＝接客の画面の中で読む言葉（その段は画面の中に出す）。並びと段の中身は tonari-floor-view.js の TUTORIAL_FLOW。
  */
+// 改行のある行は、縦画面で「読む段」と「やる段」に分けて出す（looks/vertical/floor-scene.js の FLOW の part）
 export const TUTORIAL = Object.freeze({
   hello: "一通りやってみるぞ。客は来たら、空いてる卓に勝手に座る",
   arrive: "……来たな。卓の上を見てろ",
@@ -537,7 +538,7 @@ export const TUTORIAL = Object.freeze({
   open: "1卓を押して、注文を聞いてこい",
   pick: "札の左の大きい印が、客の気分と同じなら◎だ。◎の一台を出せ",
   prep: "仕込みは勝手に進む。仕上がれば、卓へ運ばれる",
-  shuffle: "2卓はリラックスの気分だが、合う一台が並んでない。リロードで並べ直せ",
+  shuffle: "2卓はリラックスの気分だが、合う一台が並んでない\nリロードで並べ直せ",
   shuffling: "リロードの間は出せない。待たせた分だけ、客の満足は下がるぞ",
   quick: "右の一覧の札を押せば、そのまま出せる。◎の札を押せ",
   prep2: "出した一台は枠ごと消える。並びが減ったら、リロードで並べ直せ",
@@ -545,8 +546,8 @@ export const TUTORIAL = Object.freeze({
   careAnswer: "むせてるな。吸い方を案内してやれ",
   tend: "2卓の炭が減ってきた。言われる前に整えに行け。押すだけでいい",
   bill: "1卓がお会計だ。会計も、押すだけでいい",
-  fever: "いい接客をすると、フィーバーの灯りが溜まる。光っているボタンを押してみろ",
-  feverWait: "フィーバーの間は、卓が最高の居心地になる。灯りが減っていくのを見てろ",
+  fever: "いい接客をすると、フィーバーの灯りが溜まる\n光っているボタンを押してみろ",
+  feverWait: "フィーバーの間は、卓が最高の居心地になる\n灯りが減っていくのを見てろ",
   feverStop: "もう一度押せば切れるぞ。使わなかった灯りは、次に取っておける",
   done: "……一通りは以上だ。あとは本番で、手際を見せろ",
   nudge: "そこじゃない。光ってる所だ",

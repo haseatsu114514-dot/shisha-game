@@ -603,7 +603,7 @@ async function deliver({ charId, scene, text }, { guide = true, errand = false }
   if (guide) {
     if (errand && f._delivery_schedule_v2 && registrationOpen()) {
       const next = 1 + DELIVERIES.filter(d => f[`_delivery_${d.charId}_done`]).length;
-      text = `配達 ${next}/${DELIVERIES.length}　${text}次は${next === 1 ? "EDEN" : "参加登録"}へ。`;
+      text = `配達 ${next}/${DELIVERIES.length}　${text} 次は${next === 1 ? "EDEN" : "参加登録"}へ。`;
     }
     const destination = await chooseSpot({ guide: { pin: charId, text, free: errand ? "配達（朝の届け物・代金なし）" : "配達（帰り道・代金なし）" } });
     if (state !== owner || destination !== charId) return false;

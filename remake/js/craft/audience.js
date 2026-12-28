@@ -23,10 +23,10 @@ function wrapNote(note) {
   if (note.dataset.limit === signature && note.dataset.wrapped === raw) return;
   note.dataset.limit = signature; note.dataset.wrapped = raw;
   let lines = autoWrap(raw, limit).split("\n");
-  // 2行に収まる短い一言は、両側が枠に入るなら最後の読点・句点で折る（「少しずつ／整えよう」より「見ながら、／少しずつ」）。
+  // 2行に収まる短い一言は、両側が枠に入るなら最後の区切りの空白で折る（「少しずつ／整えよう」より「見ながら／少しずつ」）。
   if (lines.length === 2 && !raw.includes("\n")) {
-    const at = Math.max(...["、", "。", "！", "？"].map((p) => raw.lastIndexOf(p, limit - 1)));
-    if (at > 0 && at < raw.length - 1 && raw.length - at - 1 <= limit) lines = [raw.slice(0, at + 1), raw.slice(at + 1)];
+    const at = Math.max(...[" ", "！", "？"].map((p) => raw.lastIndexOf(p, limit - 1)));
+    if (at > 0 && at < raw.length - 1 && raw.length - at - 1 <= limit) lines = [raw.slice(0, at + 1).trimEnd(), raw.slice(at + 1).trimStart()];
   }
   clearTimeout(notePagers.get(note)); notePagers.delete(note);
   const broken = (rows) => rows.flatMap((line, i) => (i ? [el("br"), line] : [line]));

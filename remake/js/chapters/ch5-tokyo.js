@@ -128,7 +128,7 @@ const chainPin = (entry, value) => (chainStageAt(value, entry.id)
 /** 東京の地図に出す今の行き先（帰りの配送便は昼だけ）。 */
 export const tokyoSpotsNow = (value = state) => TOKYO_SPOTS.filter(entry => entry.id !== "ch5_tokyo_kumogama" || workshopOpen(value)).map(entry => entry.id === HOME_ID ? vanPin(entry, value)
   : entry.shift ? Object.freeze({ ...chainPin(entry, value), workShift: mukaiWorkShift(), sideVisit: tetsukoDropIn(value),
-    desc: `${entry.desc}店番は${mukaiShiftPayText(value)}。` })
+    desc: `${entry.desc} 店番は${mukaiShiftPayText(value)}。` })
   : chainPin(entry, value));
 
 export const inTokyo = (value = state) => value?.flags?._ch2_region === TOKYO;

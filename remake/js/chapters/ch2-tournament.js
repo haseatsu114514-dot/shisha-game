@@ -238,12 +238,12 @@ export function voteReason(p, cs, final = false) {
   const names = list => list.map(j => displayName(j, state)).join("・");
   const firsts = judges.filter(j => last[j]?.first === "hajime"), seconds = judges.filter(j => last[j]?.second === "hajime");
   const secondPick = p.comparisonBallot ? "比較票で" : "二番手に";
-  const who = [firsts.length ? `${names(firsts)}が一番に` : "", seconds.length ? `${names(seconds)}が${secondPick}` : ""].filter(Boolean).join("、");
+  const who = [firsts.length ? `${names(firsts)}が一番に` : "", seconds.length ? `${names(seconds)}が${secondPick}` : ""].filter(Boolean).join(" ");
   const noVotes = p.comparisonBallot ? "今回は本命票も比較票も入らなかった。" : "今回は、どの審査員の上位2人にも入らなかった。";
   // 最終評価だけの試合（FVO01）は票が一度きりなので「今回」と言わない。
   const gained = p.finalOnly ? `持ち点 +${got}点。` : `今回 +${got}点。`;
-  const lines = [got > 0 ? `${gained}${who ? `${who}推した。` : ""}` : noVotes];
-  if (final && p.finalOnly) lines[0] += "顔の下の目盛りは残りの持ち点。全員が10点を使い切った。";
+  const lines = [got > 0 ? `${gained}${who ? ` ${who}推した。` : ""}` : noVotes];
+  if (final && p.finalOnly) lines[0] += " 顔の下の目盛りは残りの持ち点。全員が10点を使い切った。";
   const parts = partScores(cs, p.voted - 1);
   if (parts.length) {
     const weakest = parts.reduce((low, part) => part.score < low.score ? part : low);

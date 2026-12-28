@@ -49,7 +49,7 @@ export async function visitKannondo({ direct = false, onExit = null, courtyard =
     const { modal } = await import("../core/ui.js");
     if (!current()) return false;
     const intro = automatic ? "境内の小話は一日一回。" : "火種で心得の盤のマスを灯せる。";
-    const go = await modal({ title: label, className: "kannondo-dialog", body: `${intro}時間も体力も使わない。${courtyard?.why ? `<br>${courtyard.why}。` : ""}`, options: [
+    const go = await modal({ title: label, className: "kannondo-dialog", body: `${intro} 時間も体力も使わない。${courtyard?.why ? `<br>${courtyard.why}。` : ""}`, options: [
       ...(automatic ? [] : [{ label: "盤を開く", value: true, primary: true, test: "kannon-reflect" }]),
       ...(courtyard && !courtyard.why ? [{ label: "境内の小話を読む", value: "courtyard", test: "kannon-visit" }] : []),
       { label: "戻る", value: false, test: "kannon-back" },

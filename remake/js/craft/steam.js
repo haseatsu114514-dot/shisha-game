@@ -130,20 +130,20 @@ export async function runSteamDodge(cs) {
     if (panel) await resultCard(panel,{title:"0分蒸らし",lines:["待たずに立ち上げる。吸い出しで低温から熱を運ぼう"]});
     return;
   }
-  const dodgeHelp = "雑念を避けよう。被弾するたび作り全体の評価に効く蒸らし点が下がり、次の吸い出しに暴走マスが増える。蒸らし後の温度は被弾では変わらない。";
+  const dodgeHelp = "雑念を避けよう\n被弾するたび作り全体の評価に効く蒸らし点が下がり、次の吸い出しに暴走マスが増える\n蒸らし後の温度は被弾では変わらない";
   const levels = levelGrowth();
   const trained = hasAttackTraining(state.flags);
   const shark = (levels || trained) && growthLesson(state, "M-W7");
   const iai = levels && (trained || growthLesson(state, "M-S1") || shark);
   const manualAttack = !levels;
   const attackHelp = iai && !tutorial
-    ? (shark ? "サメが前方の結晶に自動で噛みつく。被弾せずに3つ砕くごとに、周りの雑念も消す。" : "前方の結晶は「居合い」で自動的に斬り払う。被弾せずに斬り続けると、刃が広がる。")
+    ? (shark ? "サメが前方の結晶に自動で噛みつく\n被弾せずに3つ砕くごとに、周りの雑念も消す" : "前方の結晶は「居合い」で自動的に斬り払う\n被弾せずに斬り続けると、刃が広がる")
     : manualAttack && trained
-    ? "アタックはZ／ボタンで上側の前方を斬る。移動中も向きは変わらない。コンボが3・6になると刃が水色→紫→金に変わり、範囲が広がって再使用も早くなる。小さな物体弾も斬れる。空振り・リフレッシュでは維持し、被弾で途切れる。次の蒸らしでは0から始まる。"
+    ? "アタックはZ／ボタンで上側の前方を斬る\n移動中も向きは変わらない\nコンボが3・6になると刃が水色→紫→金に変わり、範囲が広がって再使用も早くなる\n小さな物体弾も斬れる\n空振り・リフレッシュでは維持し、被弾で途切れる\n次の蒸らしでは0から始まる"
     : "";
   const windHelp = extraRefresh && levels && !tutorial
-    ? "返し風で増えた最後の1回は、消せる範囲が半分。それまでにリフレッシュで周りの雑念を一度に3つ以上消すと、最後も通常の範囲に！" : "";
-  const panel = stepPanel("steam", "蒸らし", dodgeHelp + attackHelp + windHelp, { brief: "" });
+    ? "返し風で増えた最後の1回は、消せる範囲が半分\nそれまでにリフレッシュで周りの雑念を一度に3つ以上消すと、最後も通常の範囲に！" : "";
+  const panel = stepPanel("steam", "蒸らし", [dodgeHelp, attackHelp, windHelp].filter(Boolean).join("\n"), { brief: "" });
   const isCurrent = () => state === owner && benchRoot(cs) === root && panel.dataset.step === "steam";
   // 縦は同じ面積（570×570）で、枠の形に合わせた長方形（portraitDodgeSize）。描画・出現位置・接触判定・指の座標がこの寸法を共用する。
   const portrait = root.ownerDocument?.documentElement.dataset.vt === "on";

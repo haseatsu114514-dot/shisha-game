@@ -784,7 +784,7 @@ export function flavorBandHint(flavor) {
   const makerKey = makerOfFlavor(flavor.id, { [flavor.id]: flavor });
   const hint = [MAKER_TRAIT_LINES[makerKey] || MAKER_TRAIT_LINES.af];
   if (flavor.thermal_expression?.quality === "range") hint.push("適温の中なら、低めも高めも同じ評価で作り分けられる");
-  return hint.join("。") + "。";
+  return hint.join(" ");
 }
 
 

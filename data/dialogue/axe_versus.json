@@ -7,52 +7,52 @@
       {
         "id": "before",
         "speaker": "hiyori",
-        "text": "次は私の番。斧の重さで、飛ばされないようにしなきゃ……"
+        "text": "次は私の番\n斧の重さで、飛ばされないようにしなきゃ……"
       },
       {
         "id": "call",
         "speaker": "hiyori",
-        "text": "キルショット。儚く、青い的を狙うね"
+        "text": "キルショット\n儚く、青い的を狙うね"
       },
       {
         "id": "hit",
         "speaker": "hiyori",
-        "text": "うん、刺さった。風が運んでくれたのかも……"
+        "text": "うん、刺さった\n風が運んでくれたのかも……"
       },
       {
         "id": "bull",
         "speaker": "hiyori",
-        "text": "真ん中。今のは、木のほうから寄ってきたの"
+        "text": "真ん中\n今のは、木のほうから寄ってきたの"
       },
       {
         "id": "killshot",
         "speaker": "hiyori",
-        "text": "よっしゃあ！ ……こほん。今のは、命のささやき"
+        "text": "よっしゃあ！ ……こほん\n今のは、命のささやき"
       },
       {
         "id": "killshot-miss",
         "speaker": "hiyori",
-        "text": "外れちゃった……。小さいね、あの青"
+        "text": "外れちゃった……\n小さいね、あの青"
       },
       {
         "id": "miss",
         "speaker": "hiyori",
-        "text": "あ、的の外。次は落ち着いて"
+        "text": "あ、的の外\n次は落ち着いて"
       },
       {
         "id": "drop",
         "speaker": "hiyori",
-        "text": "斧、重たすぎて……。私の細腕だと、こうなるの"
+        "text": "斧、重たすぎて……\n私の細腕だと、こうなるの"
       },
       {
         "id": "ahead",
         "speaker": "hiyori",
-        "text": "まだ私が前だね。消える前に、勝ち切りたいな"
+        "text": "まだ私が前だね\n消える前に、勝ち切りたいな"
       },
       {
         "id": "behind",
         "speaker": "hiyori",
-        "text": "追いつけるかな。次の一投、集中"
+        "text": "追いつけるかな\n次の一投、集中"
       },
       {
         "id": "caught-player",
@@ -62,12 +62,12 @@
       {
         "id": "caught-rival",
         "speaker": "hiyori",
-        "text": "並ばれちゃった……。ちょっとだけ、悔しいな"
+        "text": "並ばれちゃった……\nちょっとだけ、悔しいな"
       },
       {
         "id": "passed-rival",
         "speaker": "hiyori",
-        "text": "抜かれた……。今の、もう一回見たいな"
+        "text": "抜かれた……\n今の、もう一回見たいな"
       },
       {
         "id": "passed-player",
@@ -77,7 +77,7 @@
       {
         "id": "last-tied",
         "speaker": "hiyori",
-        "text": "同点で最後の一投かぁ。……手、震えてない？"
+        "text": "同点で最後の一投かぁ\n……手、震えてない？"
       },
       {
         "id": "blue-chance",
@@ -97,67 +97,67 @@
       {
         "id": "level",
         "speaker": "hiyori",
-        "text": "同じ点だね。次、どう狙おうかな"
+        "text": "同じ点だね\n次、どう狙おうかな"
       },
       {
         "id": "player",
         "speaker": "hiyori",
-        "text": "負けちゃった。儚いから、仕方ないね、……次は勝つ"
+        "text": "負けちゃった\n儚いから、仕方ないね、……次は勝つ"
       },
       {
         "id": "opponent",
         "speaker": "hiyori",
-        "text": "私の勝ち。儚いのに、勝っちゃった"
+        "text": "私の勝ち\n儚いのに、勝っちゃった"
       },
       {
         "id": "draw",
         "speaker": "hiyori",
-        "text": "引き分けだね。楽しかった"
+        "text": "引き分けだね\n楽しかった"
       },
       {
         "id": "last",
         "speaker": "hiyori",
-        "text": "私のラスト。儚く……いや、全力でいく"
+        "text": "私のラスト\n儚く……いや、全力でいく"
       },
       {
         "id": "player-last",
         "speaker": "hiyori",
-        "text": "はじめくんの最後の一投。どこを狙う？"
+        "text": "はじめくんの最後の一投\nどこを狙う？"
       },
       {
         "id": "big-ahead",
         "speaker": "hiyori",
-        "text": "ふふ、だいぶ離したね。消える前に逃げ切るよ"
+        "text": "ふふ、だいぶ離したね\n消える前に逃げ切るよ"
       },
       {
         "id": "big-behind",
         "speaker": "hiyori",
-        "text": "点差、開いちゃった。ここから巻き返すから"
+        "text": "点差、開いちゃった\nここから巻き返すから"
       },
       {
         "id": "switch",
         "speaker": "hiyori",
-        "text": "後半だね。的を交代。木目が変わると、気分も変わる"
+        "text": "後半だね\n的を交代\n木目が変わると、気分も変わる"
       },
       {
         "id": "sudden",
         "speaker": "hiyori",
-        "text": "同点。キルショットで決着、だね、……儚い勝負"
+        "text": "同点\nキルショットで決着、だね、……儚い勝負"
       },
       {
         "id": "sudden-call",
         "speaker": "hiyori",
-        "text": "私のサドンデス。青い的だけを見る"
+        "text": "私のサドンデス\n青い的だけを見る"
       },
       {
         "id": "sudden-hit",
         "speaker": "hiyori",
-        "text": "よしっ！ ……こほん。青に、届いた"
+        "text": "よしっ！ ……こほん\n青に、届いた"
       },
       {
         "id": "sudden-miss",
         "speaker": "hiyori",
-        "text": "外した……。まだ終わりじゃない、よね"
+        "text": "外した……\nまだ終わりじゃない、よね"
       },
       {
         "id": "sudden-player-hit",
@@ -167,7 +167,7 @@
       {
         "id": "sudden-player-miss",
         "speaker": "hiyori",
-        "text": "惜しい。次は私の番"
+        "text": "惜しい\n次は私の番"
       }
     ],
     "adam": {

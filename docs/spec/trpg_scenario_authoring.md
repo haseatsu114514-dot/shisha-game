@@ -53,7 +53,7 @@ python3 tools/lint_dialogue.py trpg_<名前>                             # 台�
 - 仲間のPL席は2つ。スキルは1人が `prepare`（準備に＋7）、もう1人が `serve`（クライマックスに＋7）。
 - `campaign.seats` はGMとはじめと持ち込み主を `required: true`、それ以外の仲間は `false`。任意の空席はサイの店の常連が埋める。鉄仮面さん・スミさん・なるは入れない。
 - 仲間の役は `companionBuilds.<席>.<プレイヤー>` に2案。1案目は `cast[].sheet` と同じ内容。各案に `making`（本人が役を紹介する2〜4行、`metadata.making: true`）。好きなもの（`likes`）とパロディを入れて、本人らしく。
-- はじめの役は `builder`（見た目4・出自3・`statHelp`）。出自1つ目＝ `cast` のはじめの sheet。
+- はじめの役は `builder`（見た目4・出自3・`statHelp`）。`statHelp` は「短い説明\n使う場面」の2行で書く（遊び方の案内は1行目だけを出す）。出自1つ目＝ `cast` のはじめの sheet。
 - 能力値は 観察 `eye`・手際 `hand`・話術 `talk`・度胸 `nerve`。各1〜5、合計11以下。
 
 ## 宣言（行動の3択）

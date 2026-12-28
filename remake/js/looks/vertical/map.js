@@ -306,7 +306,7 @@ export function createMapScene(frame) {
       el("div.vt-work-slip", [note, el("strong", phrase)]),
     ]);
     SE.card();
-    return modal({ title: `${pin.name}の貼り紙`, body: note + phrase, verticalCard,
+    return modal({ title: `${pin.name}の貼り紙`, body: `${note} ${phrase}`, verticalCard,
       options: [{ label: "地図へ戻る", value: null, verticalIcon: "back", test: "bath-note-close" }] });
   });
   bathButton.setAttribute("aria-label", "貼り紙を読む");

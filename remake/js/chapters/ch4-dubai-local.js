@@ -60,7 +60,7 @@ export const DUBAI_HEAT = Object.freeze({
 export function dubaiSpotAt(entry, slot) {
   const heat = entry && dubaiDaytime(slot) ? DUBAI_HEAT[entry.place] : null;
   if (!heat) return entry;
-  return Object.freeze({ ...entry, stamina: (entry.stamina || 0) + heat.extra, desc: `${entry.desc}${heat.desc}`, heat: heat.note });
+  return Object.freeze({ ...entry, stamina: (entry.stamina || 0) + heat.extra, desc: `${entry.desc} ${heat.desc}`, heat: heat.note });
 }
 
 // ---- 夜の店 -------------------------------------------------------------------------------

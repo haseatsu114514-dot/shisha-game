@@ -17,7 +17,7 @@ export function configureFirstBrew(cs) {
   cs.eventNote = "サッパリ系・吸い感は軽め";
   cs.orderDraw = "軽い";
   cs.orderFlavorIds = [...FIRST_BREW_FLAVORS];
-  cs.orderHint = "この3つはどれもサッパリ系の注文に合う。単体でも混ぜても合計12gだ。AHはメーカーの略だ。左下で特徴を読める。葉を入れると右に温度計が出る。緑は適温、虹は最適だ。熱の調整はあとだ";
+  cs.orderHint = "この3つはどれもサッパリ系の注文に合う\n単体でも混ぜても合計12gだ\nAHはメーカーの略だ\n左下で特徴を読める\n葉を入れると右に温度計が出る\n緑は適温、虹は最適だ\n熱の調整はあとだ"; // 改行は説明の段の区切り
   cs.lessonHelp = { mix: { brief: "＋で1g、長押しで続けて追加。合計12gにする", detail: `スミ「${cs.orderHint}」` } };
   return cs;
 }

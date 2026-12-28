@@ -246,7 +246,8 @@ export function mountRush(host, preset = null, { signal, se = 1, reducedMotion, 
     const lines = tutorial
       ? data.dialogues.flatMap((d) => d.lines)
       : (opponent === "hiyori" ? data.axe_versus : data.axe_versus[opponent]).lines;
-    return Object.fromEntries(lines.map((l) => [l.id, l.text]));
+    // 改行は、縦の投げで短く出す一文の区切り（minigames/axe.js）。ここでは全文を続けて出す
+    return Object.fromEntries(lines.map((l) => [l.id, l.text.replaceAll("\n", " ")]));
   }
   // The whole field is inert until these resources arrive. One stalled sheet or
   // script must not permanently lock a visit. A retry owns a fresh timeout.

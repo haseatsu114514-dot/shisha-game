@@ -12,7 +12,7 @@ import { state } from "../core/state.js";
 import { SE } from "../core/audio.js";
 import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
 import { ballotFlavorComment, ballotTemperatureComment, ballotRankComment, ballotLikingComment, ballotTastingComment } from "./judge-ballot-comment.js";
-import { feedbackLine, evaluationOf } from "./feedback.js";
+import { feedbackLead, evaluationOf } from "./feedback.js";
 import { regulationFor } from "./steps.js";
 import { craftRankThresholds } from "./common.js";
 import { craftRankProgress, CRAFT_GRADES } from "./rank-hud.js";
@@ -30,14 +30,14 @@ function finalGrade(craft) {
 
 function commentFor(judge, round, craft) {
   if (round === 1 && Number.isFinite(craft?.heat?.score)) {
-    return feedbackLine(judge, "heat", evaluationOf(craft.heat.score));
+    return feedbackLead(judge, "heat", evaluationOf(craft.heat.score));
   }
   // 古い記録と最終審査にも、次の工程や勝敗を先取りしない一言を使う。
   return {
     samechan: "もう一口欲しくなるかのう。",
-    uezono: "もう一口吸いたくなるか。そこを見たよ",
+    uezono: "もう一口吸いたくなるかを見たよ",
     dr_charcoal: "炭の熱の伝わり方を見ました。",
-    sensu: "……吸う人に、どう届く煙か。そこを見た",
+    sensu: "……吸う人にどう届く煙かを見た",
     emil: "一口目のあとに、どんな味が残るかを見た",
     da_silva: "吸った人の顔が浮かんだぞ。",
   }[judge] || "この一台に投票します";
@@ -344,7 +344,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
       if (!to.length && judge === "sensu" && round === 1) line.textContent = "……準備だけでは、票は入れん。";
       else {
         const phrase = liking || tasting || impression || temperature || rank || (talksAboutLeaves && ballotFlavorComment(judge, craft?.mix, requiredFlavor)) || commentFor(judge, round, craft);
-        line.textContent = phrase.match(/^[^。！？!?]+[。！？!?]?/u)?.[0] || phrase;
+        line.textContent = phrase;
       }
     }
     setStep(nextLabel().text);

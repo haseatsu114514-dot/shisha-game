@@ -251,7 +251,7 @@ async function openCateringDesk() {
   const { offer, last } = cateringState(state);
   if (!offer || state.day > offer.until) {
     const previous = cateringRequestById(last?.id);
-    const report = previous ? `前回は${last.performer === "tsumugi" ? "つむぎ" : "はじめ"}が「${previous.title}」を担当した。` : "";
+    const report = previous ? `前回は${last.performer === "tsumugi" ? "つむぎ" : "はじめ"}が「${previous.title}」を担当した ` : "";
     await modal({ title: "出張シーシャ", body: `${report}今は依頼がない。次の依頼はスミさんからLIMEで届く。`, options: [back] });
     return false;
   }

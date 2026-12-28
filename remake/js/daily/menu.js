@@ -904,7 +904,7 @@ function growthForecast(level, g, learned = false) {
   const skill = skills[0] || review;
   if (!skill && !stats.length) return null;
   const info = review ? `経験値＋${REVIEW_EXP}` : skill?.short ||
-    [...stats.map(s => s.hint), ...extras.map(extra => extra.short)].join("。");
+    [...stats.map(s => s.hint), ...extras.map(extra => extra.short)].join(" ");
   const icon = !skill ? null : level === MAX_LEVEL ? "peak" : skill.id === "M-S1" ? "perk_dodge" : `skill_${skill.id}`;
   return el(icon ? "div.dm-forecast.dm-milestone" : "div.dm-forecast", [
     el("b.dm-at-level", { text: `Lv.${level}` }),
