@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """プレビュー配信と、textだけの保存が本心・演出を保持することを検査。"""
 import json
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,10 +21,78 @@ class TextEditorServerTests(unittest.TestCase):
                 lines = server.load_lines(path.name)
                 self.assertEqual(lines[0]["inner"], "本心")
                 self.assertEqual(lines[1]["type"], "note")
-                server.save_line(path.name, lines[0]["path"], "演出\n[imp]発言[/imp]")
+                server.save_line(path.name, lines[0]["path"], "演出\n[imp]発言[/imp]",
+                                 version=lines[0]["version"], original="発言")
             expected = source
             expected["dialogues"][0]["lines"][0]["text"] = "演出\n[imp]発言[/imp]"
             self.assertEqual(json.loads(path.read_text()), expected)
+
+    def test_edit_one_duplicate_in_branch_preserving_raw_bytes(self):
+        raw = ('{\r\n "dialogues": [ {"lines":[{"text":"同じ"}],'
+               ' "branches":{"a/b~":[{"text":"同じ"},{"fx":"\\u0041", "text":"同じ"}]}} ]\r\n}')
+        with tempfile.TemporaryDirectory() as tmp, patch.object(server, "DIALOGUE_DIR", Path(tmp)):
+            path = Path(tmp) / "fixture.json"
+            path.write_bytes(raw.encode())
+            row = server.load_lines(path.name)[-1]
+            new = '改行\n「"」\\🔥'
+            expected = raw.replace(' "text":"同じ"', ' "text":' + json.dumps(new, ensure_ascii=False))
+            args = {"version": row["version"], "original": "同じ"}
+            server.save_line(path.name, row["path"], new, **args)
+            self.assertEqual(path.read_bytes(), expected.encode())
+            with self.assertRaises(server.data.Conflict):
+                server.save_line(path.name, "0/lines/0", "古い版", **args)
+            self.assertEqual(path.read_bytes(), expected.encode())
+
+    def test_refuse_malformed_path_and_interrupted_write(self):
+        raw = b'{"dialogues":[{"lines":[{"text":"old"},{"type":"choice","text":""}]}]}'
+        with tempfile.TemporaryDirectory() as tmp, patch.object(server, "DIALOGUE_DIR", Path(tmp)):
+            path = Path(tmp) / "fixture.json"
+            path.write_bytes(raw)
+            for key in ("0/lines/-1", "0/lines/1", "0/lines/00", "0/other/0", "0/lines/0/x"):
+                with self.assertRaises(ValueError):
+                    server.save_line(path.name, key, "new", version=server.data.version(raw), original="old")
+            with self.assertRaises(ValueError):
+                server.load_lines("../fixture.json")
+            with patch.object(server.data.os, "replace", side_effect=OSError("full")), self.assertRaises(OSError):
+                server.save_line(path.name, "0/lines/0", "new", version=server.data.version(raw), original="old")
+            self.assertEqual(path.read_bytes(), raw)
+            self.assertEqual(list(Path(tmp).iterdir()), [path])
+
+    def test_commit_never_takes_another_change(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(server, "ROOT", Path(tmp)):
+            directory = Path(tmp) / "data/dialogue"
+            directory.mkdir(parents=True)
+            file = directory / "scene.json"
+            file.write_text('{"dialogues":[{"lines":[{"text":"old"}]}]}', encoding="utf-8")
+
+            def local(*args):
+                return subprocess.check_output(["git", *args], cwd=tmp, text=True)
+
+            local("init", "-q", "-b", "editor-test")
+            local("config", "user.name", "Editor Test")
+            local("config", "user.email", "editor@example.invalid")
+            local("config", "commit.gpgsign", "false")
+            local("add", "data")
+            local("commit", "-qm", "base")
+            with patch.object(server, "DIALOGUE_DIR", directory), patch.object(
+                    server, "do_validate", return_value=(True, "OK")):
+                work = server.Workspace()
+                item = {"file": file.name, "path": "0/lines/0", "version": server.data.version(file.read_bytes()),
+                        "original": "old", "text": "new"}
+                item["version"] = work.save(item)["version"]
+                snap = work.status()["snapshot"]
+                work.save(dict(item, original="new", text="latest"))
+                self.assertEqual(work.status()["changes"][0]["before"], "old")
+                self.assertFalse(work.commit("outdated", False, snap)[0])
+                snap = work.status()["snapshot"]
+                (Path(tmp) / "other").write_text("another change")
+                local("add", "other")
+                self.assertFalse(work.commit("mixed", False, snap)[0])
+                self.assertEqual(local("diff", "--cached", "--name-only"), "other\n")
+                local("restore", "--staged", "other")
+                self.assertTrue(work.commit("only mine", False, snap)[0])
+                self.assertEqual(local("diff", "--name-only", "HEAD^", "HEAD"), "data/dialogue/scene.json\n")
+                self.assertEqual(work.status()["changes"], [])
 
     def test_preview_allowlist_is_present_and_confined(self):
         self.assertNotIn("/AGENTS.md", server.PREVIEW_FILES)
