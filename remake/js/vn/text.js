@@ -431,7 +431,8 @@ export function wrapDiagnostics(raw, limit = WRAP_LIMIT, layout = {}) {
   const diagnostics = [];
   String(raw).split("\n").forEach((segment, paragraph) => {
     const tokens = tokensOf(segment), info = boundaryInfo(tokens, limit, layout);
-    const rows = naturalWrap(segment, limit, layout, layout.maxLines);
+    // 読み上げ用に後で足す行末の空白は幅に含めず、組版が選んだ空白の手前で禁則を判定する。
+    const rows = naturalWrap(segment, limit, { ...layout, keepWrapSpaces: false }, layout.maxLines);
     let at = 0;
     rows.forEach((line, row) => {
       at += tokensOf(line).length;
