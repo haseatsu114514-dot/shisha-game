@@ -14,7 +14,7 @@ export function castName(id, label) {
   return name;
 }
 
-// はじめは対戦用に表情を指定した時だけ立ち絵を使う。取得できなければ従来の紹介絵。
+// 立ち絵を取得できなければ従来の紹介絵。
 export function castArt(id, cls = "", face) {
   const image = el("img.sv-cast" + cls, { alt: "" });
   function poster() {
@@ -25,11 +25,12 @@ export function castArt(id, cls = "", face) {
     image.style.setProperty("--h", height);
     image.src = graphicIntro(id, "vertical-poster").portrait;
   }
-  if (id === "hajime" && !face) poster();
+  const src = selectionPortrait(id, face);
+  if (!src) poster();
   else {
     image.dataset.boss = id;
     image.addEventListener("error", poster, { once: true });
-    image.src = selectionPortrait(id, face);
+    image.src = src;
   }
   return image;
 }

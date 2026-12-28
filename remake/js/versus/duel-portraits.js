@@ -1,18 +1,27 @@
 // 対戦に入ってから読み込む。タイトルの入場絵にはデータローダが不要。
 import { el } from "../core/util.js";
 import { faceFrame, makingUrl, portraitInfo } from "../core/data.js";
+import { standingFrame } from "../core/standing-frames.js";
+import { selectionPortrait } from "./guests.js";
 
-// 表情差分は目の高さをそろえて配置。原画は896×1200、基準寸法は顔の一辺。
-export function expressionArt(character, face, cls) {
-  const info = face && portraitInfo(character, face);
-  const frame = info && faceFrame(character, info.style);
+// 博士の笑顔など、身を乗り出す表情は通常の顔枠から外れる。会話と同じ差分ごとの目の位置を使う。
+export function expressionFrame(character, face) {
+  const src = face && selectionPortrait(character, face);
+  const frame = src && faceFrame(character, "new");
   if (!frame) return null;
-  const [x, y] = frame.eye;
-  // 博士の驚きと高笑いは、眼鏡ひとつぶん身を乗り出す。
-  const eyeX = character === "dr_charcoal" && ["evil", "surprise"].includes(face) ? x - 43 : x;
+  const info = portraitInfo(character, face, "latest");
+  const pose = standingFrame(info, info?.src);
+  return { src, eye: pose ? [pose.x, pose.y] : frame.eye, unit: frame.unit, side: frame.box[2] };
+}
+
+// 元絵は896×1200、基準寸法は顔の一辺。
+export function expressionArt(character, face, cls) {
+  const frame = expressionFrame(character, face);
+  if (!frame) return null;
+  const { src, eye: [x, y], side } = frame;
   return el("img.sv-cast" + cls, {
-    alt: "", src: info.src, draggable: false, dataset: { character, face },
-    style: { "--x": eyeX * 100 / 896, "--y": y * 100 / 896, "--h": frame.box[2] * 100 / 896 },
+    alt: "", src, draggable: false, dataset: { character, face },
+    style: { "--x": x * 100 / 896, "--y": y * 100 / 896, "--h": side * 100 / 896 },
   });
 }
 
