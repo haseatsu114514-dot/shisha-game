@@ -588,7 +588,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "最後の炭は お客さんがホースを置くのを待ってから 外へ寄せる",
+          "text": "お客さんがホースを置くのを待って 最後の炭を外へ寄せる",
           "portrait": "hajime",
           "portrait_face": "normal"
         },
@@ -3077,7 +3077,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "味が遠い日も 吸う人が熱いって言ってくれたら 直せました"
+          "text": "味が遠い日も お客さんに熱いって言われたら 直せました"
         },
         {
           "speaker": "dr_charcoal",
