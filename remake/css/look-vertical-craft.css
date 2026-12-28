@@ -2132,6 +2132,11 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc-draw-target-key::before, .vtc-draw-target {
   content: ""; width: 9px; height: 7px; background: currentColor; clip-path: polygon(0 0,100% 0,50% 100%);
 }
+/* 両端に好みが割れた時だけ、水位の上の空きと完成予想の凡例を加減点に使う。 */
+.vtc-water-impact { grid-area: 1 / 1; place-self: start center; font: 800 12px/1.35 var(--font); }
+.vtc-draw-target-key[data-impact]::before { display: none; }
+.vtc :is(.vtc-water-impact, .vtc-draw-target-key)[data-impact] { color: #ffb89f; }
+.vtc :is(.vtc-water-impact, .vtc-draw-target-key)[data-impact="全員＋"] { color: #8af4cc; }
 .vtc-draw-target { position: absolute; }
 .draw-gauge-track .vtc-draw-target { left: var(--target); top: -12px; translate: -50% 0; }
 .vtc > .draw-feel-gauge:has(.vtc-draw-target-key) {

@@ -17,7 +17,7 @@ import { rigFinishSkin, rigModelName } from "./rig-model.js";
 import { waterReflections } from "./water-reflections.js";
 import { bottleLiquid, spillStream } from "./water-tilt.js";
 import { waterBottle, waterBottleFinish } from "./water-bottle.js";
-import { drawTargets, drawWantsOf, wantMarks } from "./draw-wants.js";
+import { drawImpact, drawTargets, drawWantsOf, wantMarks, waterAdvice } from "./draw-wants.js";
 import { speech } from "./tutorial.js";
 
 const ART = imgFileUrl("ui/vertical-craft/");
@@ -116,6 +116,8 @@ export const waterView = {
     const outTag = el("small.vtc-suction-out", { hidden: true });
     const wants = drawWantsOf(cs);
     const targets = wants && drawTargets(cs, wants);
+    const advice = wants && waterAdvice(cs, wants);
+    const impact = wants && el("small.vtc-water-impact", { hidden: true });
     const scale = el("div.vtc-suction", { "aria-hidden": "true", dataset: { test: "vt-water-suction", zone: "short", out: "" } }, [
       el("b.vtc-suction-title", { text: "吸い感" }),
       targets?.key,
@@ -128,12 +130,12 @@ export const waterView = {
           el("i.vtc-suction-now"),
           targets?.marks,
         ]),
-        outTag,
+        outTag, impact,
       ]),
     ]);
     let goal = null;
     const pic = el("div.vtc-water-pic", { dataset: { test: "vt-water-pic", zone: "low" }, role: "group", "aria-label": "ボトルの水量" }, [bottle, scale, spillStatus]);
-    if (targets) pic.setAttribute("aria-description", targets.description);
+    if (targets) pic.setAttribute("aria-description", targets.description + "。" + advice);
     const round = (cls, key, label, inner, lab) => el(`button.vtc-ok.${cls}`, { type: "button", "aria-label": label, dataset: { key, test: `vt-water-${key}` } }, [
       el("span.vtc-ok-t.vtc-tool-t", { html: inner }), el("small.vtc-lab", { text: lab }), el("small.vtc-long", { text: "長押し" }),
     ]);
@@ -221,7 +223,8 @@ export const waterView = {
       const lossText = loss && spillCutPct ? `${loss}\n台の効果で減点−${spillCutPct}%` : loss;
       if (spillStatus.textContent !== lossText) { spillStatus.textContent = lossText; spillStatus.hidden = !lossText; }
       const match = `。${OUTSIDE_TEXT[scale.dataset.out] || "吸い感　" + waterDrawFeel(live.level)}`;
-      const label = `ボトルの水量 ${Math.round(live.level * 100)}%${match}${lossText ? "。" + lossText : ""}`;
+      const points = impact?.textContent ? "　" + impact.textContent : "";
+      const label = `ボトルの水量 ${Math.round(live.level * 100)}%${match}${points}${lossText ? "。" + lossText : ""}`;
       if (pic.getAttribute("aria-label") !== label) pic.setAttribute("aria-label", label);
       if (live.flow !== lastFlow) {
         pic.classList.toggle("pouring", live.flow === "pour");
@@ -248,7 +251,15 @@ export const waterView = {
         outTag.hidden = !out;
       }
       if (outside) zone = outside === "high" ? "excess" : "short";
-      if (scale.dataset.zone !== zone) scale.dataset.zone = zone;
+      if (scale.dataset.zone !== zone) {
+        scale.dataset.zone = zone;
+        if (impact) {
+          const text = outside ? "" : drawImpact(wants, waterDrawFeel(level));
+          impact.textContent = text;
+          impact.dataset.impact = text;
+          impact.hidden = !text;
+        }
+      }
     }
     function step(dt, now, { level: wl, flow, tilt }) {
       const N = 28, margin = w * .5, DX = (w + 2 * margin) / (N - 1), still = !!motion?.matches;
@@ -364,8 +375,8 @@ export const waterView = {
     return {
       pic, ctrl,
       spots: { bottle, waterStart: [bottle, scale], suction: scale, band: [bottle, scale], hold: [drain, pour], ok },
-      coach: bench => (direct ? direct.reading.coach : bench.querySelector(".water-coach")?.textContent) 
-        || (wants ? "三角が審査員の好みだ。近くで指を離せ" : "黄色い点線の間で、狙った吸い感になったら離せ"),
+      coach: bench => (direct ? direct.reading.coach : bench.querySelector(".water-coach")?.textContent)
+        || advice || "黄色い点線の間で、狙った吸い感になったら離せ",
       thermo: () => null, // 試作の水入れは温度計を出さない（加熱前の帯は配合・詰め方で見る）
       sync(livePanel, bench) {
         const sourceChanged = panel !== livePanel || !liveStep?.isConnected;

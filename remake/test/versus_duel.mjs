@@ -166,7 +166,7 @@ const fresh = entry(80, { lemon: 2, mint: 10 }, "軽い");
 assert.equal(compareEntries(RIVALS[3], apple, fresh, pair).winner, 1);
 assert.equal(compareEntries(RIVALS[3], fresh, apple, [...pair].reverse()).winner, 0);
 // 票が動く境目（差0.05点）は切り上げる。席を入れ替えても同じ人に同じ票が入る。
-for (const [score, winner] of [[80.21, 0], [80.22, 0], [80.23, null]]) {
+for (const [score, winner] of [[81.22, 0], [81.225, 0], [81.23, null]]) {
   const chars = [{ character: "minto" }, { character: "hajime" }];
   const a = entry(80, { peach: 12 }), b = entry(score, { blueberry: 3, mint: 9 }, "軽い");
   const forward = compareEntries(RIVALS[1], a, b, chars);

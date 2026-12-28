@@ -60,6 +60,7 @@ export function ruleSheetTree(chapter = state?.chapter || 1, { guestAnnounced = 
       ...(!legacyFourth(chapter, match) ? notes("審査員の好み",
         "技術・吸い感・味の比重は審査員ごとに違う。",
         "吸い感は同じ「軽い」でも目印に近いほど高評価。水量・詰め方・穴あけで合わせよう。",
+        "好みと同じ段は＋2〜3点、隣は＋1点、正反対は−1点。軽い派と重い派がいても「普通」なら全員に加点。",
         "味は好きな葉の割合が多いほど上がり、苦手な味で下がる。") : []),
     ] },
   ] };

@@ -1,10 +1,9 @@
-// 好みの基準点。吸い感の区間が合えば位置に応じて2〜3点、味は入れた割合で好き度を平均して−3〜＋3点。
+// 好みの基準点。吸い感は一致・隣・正反対の三段階、味は入れた割合で好き度を平均して−3〜＋3点。
 // 出来（tasting.js）は誰が見ても同じ点。好みの重みは投票の評価にだけ掛け、講評には基準点を使う。
-import { DRAW_LEVELS, JUDGE_TASTING, drawCenter, drawMiss, judgeWeights } from "../core/judge-preferences.js";
+import { DRAW_LEVELS, JUDGE_TASTING, drawCenter, drawPoints, judgeWeights } from "../core/judge-preferences.js";
 import { drawFeel, drawResistance } from "./draw-feel.js";
 import { tasteShares } from "./leaf-tastes.js";
 
-const DRAW_MATCH = 3;
 const LIKING = { 大好き: 3, 好き: 1.5, 苦手: -3 };
 const NOTICED = 1; // 味の分がこれより小さい時は、審査員も話題にしない。
 
@@ -36,15 +35,10 @@ export function judgeLiking(judge, craft, contestant = "hajime") {
   if (!likes || !cup) return { draw: 0, taste: 0 };
   const shares = mix ? tasteShares(cup.mix) : {};
   // 位置を保存していない旧作は双方とも区間だけを見る。相手の持ち味は区間の中央。
-  let draw = 0;
-  if (felt && cup.draw === likes.draw) {
-    draw = DRAW_MATCH;
-    if (Number.isFinite(craft.waterResult.resistance)) {
-      draw -= drawMiss(judge, contestant === "hajime" ? drawResistance(craft) : drawCenter(cup.draw));
-    }
-  }
+  const resistance = felt && Number.isFinite(craft.waterResult.resistance)
+    ? (contestant === "hajime" ? drawResistance(craft) : drawCenter(cup.draw)) : null;
   return {
-    draw,
+    draw: felt ? drawPoints(judge, cup.draw, resistance) : 0,
     taste: Object.entries(shares).reduce((sum, [taste, share]) => sum + share * (LIKING[likes.taste[taste]] ?? 0), 0),
   };
 }
@@ -64,9 +58,10 @@ export function likingPoints(judge, craft, contestant) {
 /** 好みで話すこと（remake/data/broadcast.json の judgeBallot の項目名）。評価が大きく動いた順。 */
 export function likingRemarks(judge, craft) {
   const { draw, taste } = judgeLiking(judge, craft), felt = feltDraw(craft), wanted = JUDGE_TASTING[judge]?.draw;
-  const good = [["tasteGood", taste], ["drawMatch", draw]].filter(([, points]) => points >= NOTICED)
+  // 隣の区間も加点される。「好みどおり」の台詞は一致した時だけ、軽すぎ・重すぎは正反対の時だけ。
+  const good = [["tasteGood", taste], ["drawMatch", felt === wanted ? draw : 0]].filter(([, points]) => points >= NOTICED)
     .sort((a, b) => b[1] - a[1]).map(([key]) => key);
   const bad = taste <= -NOTICED ? ["tasteBad"] : [];
-  if (wanted && felt && felt !== wanted) bad.push(DRAW_LEVELS.indexOf(felt) < DRAW_LEVELS.indexOf(wanted) ? "drawLight" : "drawHeavy");
+  if (draw < 0) bad.push(DRAW_LEVELS.indexOf(felt) < DRAW_LEVELS.indexOf(wanted) ? "drawLight" : "drawHeavy");
   return { good, bad };
 }

@@ -1566,6 +1566,7 @@ html, body { overscroll-behavior: none; }
 .sv-marks i { display: flex; align-items: center; gap: .35em; padding: .08em .5em; font: 800 12px/1.4 var(--font); color: #4f4660; background: #ece8f2; }
 .sv-marks b { font-weight: 900; }
 .sv-marks [data-mark="◎"] { color: #5c269a; background: #e4d6ff; }
+.sv-marks [data-mark="○"] { color: #125347; background: #ccf4e7; }
 .sv-marks [data-mark="×"] { color: #8f1d38; background: #ffdfe4; }
 .sv-marks [data-label="好物"] { color: var(--night); background: var(--yellow); } /* 隠れていた好みに当たった印 */
 .sv-prize {

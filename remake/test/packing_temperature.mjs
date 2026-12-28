@@ -59,10 +59,13 @@ assert.equal(reading(24) - reading(36), 1.5);
 assert(reading(60, "firm") < reading(48, "firm"));
 const damage = packs.map(pack => leafDamagePerPull({ ...base, pack }));
 assert.ok(damage[0] > damage[1] && damage[1] > damage[2]);
-// 各区間の中央は全員が狙う位置から0.25離れ、3点から0.375引く。区間が違う場合は0点。
+// 各区間の中央は全員が狙う位置から0.25離れ、3点から0.375引く。隣は＋1点、正反対は−1点。
 const likes = pack => Object.keys(JUDGE_TASTING).filter(judge => judgeLiking(judge, { ...normal, pack }).draw === 2.625);
 assert.deepEqual(packs.map(likes), [["samechan", "dr_charcoal"], ["uezono", "sensu"], ["emil", "da_silva"]]);
-for (const judge of Object.keys(JUDGE_TASTING)) for (const pack of packs) assert([0, 2.625].includes(judgeLiking(judge, { ...normal, pack }).draw));
+const byPreference = { 軽い: [2.625, 1, -1], 普通: [1, 2.625, 1], 重い: [-1, 1, 2.625] };
+for (const [judge, { draw }] of Object.entries(JUDGE_TASTING)) {
+  assert.deepEqual(packs.map(pack => judgeLiking(judge, { ...normal, pack }).draw), byPreference[draw], judge);
+}
 // 同じ「軽い」の内側で、水量または穴の数で好みに合わせられる。途中保存を経ても同じ位置。
 for (const [water, total, same, doctor] of [[.45, 24, 3, 2.125], [.47, 24, 2.125, 3], [.45, 20, 2.125, 3]]) {
   const cs = JSON.parse(JSON.stringify({ water, waterResult: evaluateWater(water, 0), holes: { total } }));

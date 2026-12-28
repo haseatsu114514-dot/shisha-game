@@ -77,13 +77,13 @@ for (const closeRace of [true, false]) {
 }
 // 新規試合・最後に全票を入れる方式。主人公の有無も、支払済み賞金も変えない。
 // 第2章は、吸い感の好みで審査員の一番が分かれて決選になる（好みが付かない一台なら、三人とも同じ順に入れる）。
-for (const [chapter, api, weatherSeed, total, drawFeel, finalists, winner] of [
-  [2, ch2, 5, 90, "重い", ["hajime", "ageha"], "hajime"],
+for (const [chapter, api, weatherSeed, total, waterResult, finalists, winner] of [
+  [2, ch2, 1, 89.5, { drawFeel: "重い", resistance: 1 }, ["hajime", "kuraudo"], "hajime"],
   [3, ch3, 1, 89, null, ["hajime", "steve"], "steve"],
   [3, ch3, 24, 68, null, ["steve", "volk"], "volk"],
 ]) {
   const s = Object.assign(newState(), { chapter, weatherSeed, day: chapter === 2 ? 28 : 42, money: 8000 });
-  const p = api.startAttempt(s, { careHistory: [{ score: total }, { score: total }], total, waterResult: { drawFeel } });
+  const p = api.startAttempt(s, { careHistory: [{ score: total }, { score: total }], total, waterResult });
   p.step = 11;
   for (let i = 0; i < 4; i++) api.castVotes(p, i, total);
   api.recordResult(s, total);
