@@ -12,7 +12,7 @@ import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { judgesButton } from "./judges-button.js";
 import { castArt, castName } from "./cast.js";
 import { victoryMark } from "./victory-mark.js";
-import { FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, level, levelGain,
+import { FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, canSelectFighter, level, levelGain,
   nextOpponent, completeMatch, lossCount, SSS_SCORE } from "./rules.js";
 import { VS_OFFICIAL_X_URL } from "./links.js";
 
@@ -203,14 +203,17 @@ async function startFree(challenge = false) {
   if (challenge) consumeInvite();
   else sound("confirm");
   window.removeEventListener("storage", resumeLabel);
+  // 保存できなかった勝利も、タイトルに戻ったこの画面では有効。
+  progress = timer.atTitle();
+  const canSelect = id => canSelectFighter(progress, id);
   show(el("div.sv-wait", { role: "status", text: challenge ? "挑戦状を開いています…" : "対戦の準備中…" }));
   try {
     if (challenge) {
       const game = await prepare();
-      await game.freeBattle({ show, sound, music, challenge, replaceInviteHash });
+      await game.freeBattle({ show, sound, music, challenge, replaceInviteHash, canSelect });
     } else {
       const [{ playDuelMenu }, friends] = await Promise.all([import("./duel-menu.js"), roomsAvailable()]);
-      await playDuelMenu({ show, sound, music, friends, invite, consumeInvite, prepare: prepareFreeBattle });
+      await playDuelMenu({ show, sound, music, friends, invite, consumeInvite, canSelect, prepare: prepareFreeBattle });
     }
     if (challenge && location.hash.startsWith("#ghost=")) replaceInviteHash();
     returnToTitle(free);

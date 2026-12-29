@@ -253,6 +253,14 @@
 }
 .vd-choice img { position: absolute; left: -2%; bottom: 3%; height: 98%; width: 52%; object-fit: contain; }
 .vd-choice[data-char="ageha"] img { bottom: 7%; }
+#versus :is(.vd-choice, .vg-faces button):disabled img { filter: brightness(0); opacity: .55; }
+#versus .vd-choice:disabled b {
+  inset: 0;
+  width: auto;
+  align-content: center;
+  font-size: var(--vd-caption, 12px);
+  line-height: 1.2;
+}
 .vd-choice b {
   position: absolute;
   right: 2px;

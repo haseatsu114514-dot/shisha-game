@@ -347,6 +347,11 @@ export function freshProgress(clears = 0) {
   return { xp: 0, defeated: [], flavors: storyFlavors([]), clears, mix: {}, gramsUsed: {}, elapsedMs: 0 };
 }
 
+// 四店撃破で開くのは博士戦。対戦の選手になるのは博士に勝ってからで、次の周にも引き継ぐ。
+export function canSelectFighter(progress, id) {
+  return id === FINAL.id ? progress.clears > 0 : id === "hajime" || !!byId(id);
+}
+
 export function completeMatch(progress, rival, won, mix) {
   const final = rival.id === FINAL.id;
   if (progress.defeated.includes(rival.id) || (final && progress.defeated.length < 4)) return progress;
@@ -397,7 +402,9 @@ export function loadProgress(unavailable = freshProgress()) {
       const grams = count(data.gramsUsed?.[id]) || lastMix[id];
       if (grams) gramsUsed[id] = grams;
     }
-    const progress = { xp: count(data.xp), defeated, flavors, clears: count(data.clears), mix: lastMix, gramsUsed, elapsedMs };
+    // 回数が欠けた記録は、四店と博士の撃破を確認できた場合だけ初回クリアを補う。
+    const clears = count(data.clears) || (defeated.includes(FINAL.id) ? 1 : 0);
+    const progress = { xp: count(data.xp), defeated, flavors, clears, mix: lastMix, gramsUsed, elapsedMs };
     // 勝敗が確定した記録と旧セーブには挑戦先がない。博士も四店撃破後だけ復元する。
     const challenger = data.challenger;
     if (challenger && nextOpponent({ defeated, challenger })?.id === challenger) progress.challenger = challenger;

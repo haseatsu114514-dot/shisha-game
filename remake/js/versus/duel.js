@@ -17,7 +17,7 @@ import { matchScore, showDuelResult } from "./duel-result.js";
 import { drawSeat, withSeat } from "./duel-panel.js";
 import { createStamps } from "./duel-stamps.js";
 
-import { names, errors, shopOf, button, profile, makerTag, poster, venue } from "./duel-menu.js";
+import { names, errors, shopOf, button, playableProfile, makerTag, poster, venue } from "./duel-menu.js";
 
 const readyCaption = `1戦勝負　葉${Object.keys(FLAVORS).length}種と機材3組は共通`;
 const stages = { water: "水入れ", mix: "配合", pack: "詰め", holes: "穴あけ", heat: "炭焼き", timer: "蒸らし", steam: "雑念回避", pull: "吸い出し" };
@@ -176,7 +176,7 @@ async function cpuBattle(ui, { player, cpu, rival, skill, bestOf, ghost }) {
 
 export async function playFree(ui, config, start) {
   if (ui.challenge) {
-    const player = profile();
+    const player = playableProfile(ui.canSelect);
     return playChallenges(ui, ghost => {
       ui.music("duel");
       // 登場・対戦中の顔は挑戦状のアイコン。審査には一台を作った本人を渡す。

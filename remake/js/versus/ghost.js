@@ -45,14 +45,16 @@ const emblem = () => el("span.vg-mark", { "aria-hidden": "true", html:
   '<svg viewBox="0 0 40 40" fill="currentColor"><path fill-rule="evenodd" d="M4 36V19a16 16 0 1 1 32 0v17l-8-5-8 6-8-6zM9 14q0 13 10 7v-3zm22 0-10 4v3q10 6 10-7z"/></svg>' });
 
 // 顔札は、送る側ではアイコン、受けた側では自分の選手を選ぶ。
-function faces(label, current, choose) {
+function faces(label, current, choose, canSelect = () => true) {
   const group = el("div.vg-faces", { role: "group", "aria-label": label });
   for (const { id, name } of fighters) {
-    const pick = el("button", { type: "button", "aria-label": name, "aria-pressed": String(id === current),
-      onclick() {
+    const locked = !canSelect(id);
+    const pick = el("button", { type: "button", disabled: locked, "aria-pressed": String(id === current),
+      "aria-label": locked ? name + "はストーリークリアで解放" : name,
+      onclick: !locked && (() => {
         for (const item of group.children) item.setAttribute("aria-pressed", String(item === pick));
         choose(id);
-      },
+      }),
     }, [el("img", { src: faceIconUrl(id), alt: "" })]);
     group.append(pick);
   }
@@ -191,7 +193,7 @@ function acceptChallenge({ show, sound }, ghost, current) {
   });
 }
 
-export function ghostRound({ show, sound }, { ghost, series, stage, player, makerTag }) {
+export function ghostRound({ show, sound, canSelect }, { ghost, series, stage, player, makerTag }) {
   const serious = series.wins[0] > 0;
   const round = series.shops.length;
   const owner = fighters.find(f => f.id === ghost.character);
@@ -201,7 +203,7 @@ export function ghostRound({ show, sound }, { ghost, series, stage, player, make
       sound("cursor");
       player.character = id;
       current.replaceChildren(makerTag(id, 0));
-    });
+    }, canSelect);
     const start = button("sv-go", "勝負開始", () => { sound("confirm"); resolve(true); });
     const back = button("sv-back", "挑戦状へ", () => { sound("cursor"); resolve(false); });
     show(el("section.vd-menu.vg-round", { class: serious && "is-serious" }, [
