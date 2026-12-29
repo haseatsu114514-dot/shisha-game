@@ -70,9 +70,9 @@ export async function openBeachTrial({ exitLabel = "タイトルへ戻る" } = {
       actions.push(el("button.btn", { type: "button", text: "誰も誘わずに宿へ戻る", dataset: { test: test("invite-none") }, onclick: () => resolve(null) }));
       const panel = el("main.ch2-contest.beach-trial", { dataset: { test: test("invite") } }, [
         el("header.ch2-contest-header", [el("div", [el("p", { text: "第四章 ／ 水着回の試写" }), el("h1", { text: "解散のあと" })])]),
-        el("p.ch2-contest-description", { text: "ひとまず解散になった。前夜祭まで、もう少しだけ時間がある。誰か誘う？" }),
+        el("p.ch2-contest-description", { text: "ひとまず解散になった 前夜祭まで もう少しだけ時間がある 誰か誘う？" }),
         el("div.ch2-contest-actions", actions),
-        el("p.ch2-contest-note", { text: "誘っても誘わなくても、好感度や明日の大会には影響しません。" }),
+        el("p.ch2-contest-note", { text: "誘っても誘わなくても 好感度や明日の大会には影響しません" }),
       ]);
       showScreen("ch4", panel);
     });
@@ -109,9 +109,9 @@ export async function openBeachTrial({ exitLabel = "タイトルへ戻る" } = {
     await enterScene(bgUrl(CH4_BEACH_BG));
     const present = cast();
     const invitees = chapterFourBeachInvitees(state, present);
-    const summary = `来ている人 ${present.length}人。` + (invitees.length
+    const summary = `来ている人 ${present.length}人 ` + (invitees.length
       ? `解散のあとに誘える恋人: ${invitees.map(id => name(id, "private")).join("・")}（一人だけ選べる）`
-      : "来ている恋人はいないので、解散のあと「誰か誘う？」は出ません。");
+      : "来ている恋人はいないので 解散のあと「誰か誘う？」は出ません");
     const panel = el("main.ch2-contest.beach-trial", { dataset: { test: test("hub") } }, [
       el("header.ch2-contest-header", [el("div", [el("p", { text: "第四章 ／ 水着回の試写（みんなで行く版）" }), el("h1", { text: "宿の裏の砂浜" })])]),
       el("p.ch2-contest-description", { text: summary, dataset: { test: test("summary") } }),
@@ -136,7 +136,7 @@ export async function openBeachTrial({ exitLabel = "タイトルへ戻る" } = {
           finish();
         } }),
       ]),
-      el("p.ch2-contest-note", { text: "上から、組み合わせ・来る人（押すと切り替え）・恋人（来ている人だけ誘える）。試写用の使い捨ての状態です。本編のセーブ・好感度・進行には触れません。" }),
+      el("p.ch2-contest-note", { text: "上から 組み合わせ・来る人（押すと切り替え）・恋人（来ている人だけ誘える） 試写用の使い捨ての状態です 本編のセーブ・好感度・進行には触れません" }),
     ]);
     showScreen("ch4", panel);
   }

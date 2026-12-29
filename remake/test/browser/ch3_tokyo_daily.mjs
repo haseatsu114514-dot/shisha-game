@@ -4,7 +4,7 @@
 // → 夜の本筋（肩に残る勝利）→ 奥の部屋で寝る → DAY3 の朝、を実UIで通す。途中で保存→リロードし、同じ時間帯から再開する。
 // HUD は TOKYO、地図は東京。帰り道の地元向けの一言は出ない。
 import assert from "node:assert/strict";
-import { baseURL, checkMapActionLayout, pickMapPin, suite } from "./support.mjs";
+import { baseURL, checkMapActionLayout, pickMapPin, sourceStageSuite } from "./support.mjs";
 import { onlyPart } from "./part.mjs";
 
 const dt = name => `[data-test="${name}"]`;
@@ -68,7 +68,7 @@ async function seed(page, extraFlags = {}) {
   }, extraFlags);
 }
 
-await suite("ch3-tokyo-daily", async check => {
+await sourceStageSuite("ch3-tokyo-daily", async check => {
   check = onlyPart(check);
   for (const mode of ["customer", "work"]) await check(`vertical-mukai-${mode}`, async page => {
     await seed(page, { _vertical_map_tutorial_done: true, _award_tutorial: 4,
@@ -123,7 +123,7 @@ await suite("ch3-tokyo-daily", async check => {
     await page.locator(dt("rule-sheet-close")).click();
     // DAY2 の朝: 初出勤（配達）で昼を使い、夜の行動の地図が出る。
     await tokyoMap(page, { day: 33, slot: 1 });
-    const freeGuide = page.locator('.map-notice', { hasText: '今夜は、地図から好きな行き先を選べる。' });
+    const freeGuide = page.locator('.map-notice', { hasText: '今夜は 地図から好きな行き先を選べる' });
     await freeGuide.waitFor();
     let state = await get(page);
     assert.equal(state.flags._ch3_intro.routeVersion, 3);

@@ -50,7 +50,7 @@ export function mountWaterPour(panel, {
   nextBtn.hidden = true;
   const side = h("section.wpour-info", { "aria-label": "水入れ" }, [
     h("div.wpour-head", {}, [h("div", {}, [h("h2", { text: "水入れ" }), h("small", { text: "ガラス部" })])]),
-    h("p.wpour-goal", { text: "金の目安線に、水面をぴったり合わせる" }),
+    h("p.wpour-goal", { text: "金の目安線に 水面をぴったり合わせる" }),
     status,
     h("div.wpour-actions", {}, [pourBtn, tiltBtn, decideBtn]),
     h("p.wpour-spilled", {}, ["こぼした水 ", spilledOut]),

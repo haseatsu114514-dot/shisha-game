@@ -1,10 +1,11 @@
 // DAY14朝の旧保存を入口とするfixture。自然なDAY13→14はch2_storyが別途検証する。
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 const shots=process.env.SHOTS;
 if(shots)fs.mkdirSync(shots,{recursive:true});
-const capture=async(page,name)=>{if(shots)await page.screenshot({path:`${shots}/${name}.png`});};
-import { suite, assertFits } from './support.mjs';
+const capture=async(page,name)=>{if(shots)await savePortrait(page, {path:`${shots}/${name}.png`});};
+import { sourceStageSuite, assertFits } from './support.mjs';
 import { onlyPart } from "./part.mjs";
 import { assertCraftProgress } from './craft_progress_assertions.mjs';
 import { confirmAppearanceSetup, prepareAppearanceCatalog } from './appearance_setup.mjs';
@@ -246,7 +247,7 @@ async function seedChapterThreeMeeting(page,sceneId,known=[]) {
   },{sceneId,known});
   await page.locator(`[data-test="ch3-intro-scene"][data-scene="${sceneId}"]`).waitFor();
 }
-await suite('ch2-tournament',async check=>{
+await sourceStageSuite('ch2-tournament',async check=>{
   check = onlyPart(check);
   for (const result of [null, 'hot']) await check(`strawberry-stations-${result ?? 'old'}`, async page => {
     // 旧版で苺を試作済みでも同じ台詞で進み、再読込後は作業台の場面を繰り返さない。
@@ -585,7 +586,7 @@ await suite('ch2-tournament',async check=>{
       const reason=board.locator(dt('tournament-result-reason'));
       const details=board.locator(t('vote-reason'));
       // 最終評価だけの試合（FVO01）: 票は最後の一回だけ。見せる票は接戦に詰めて配る（VBD04）。
-      assert.match(await reason.textContent(),/^最後の投票で、2位に[1-3]点差をつけた。$/);
+      assert.match(await reason.textContent(),/^最後の投票で 2位に[1-3]点差をつけた$/);
       assert(await reason.evaluate(node=>parseFloat(getComputedStyle(node).fontSize)>=24),'The result reason is displayed as a larger line');
       assert.equal(await details.evaluate(node=>node.open),false);
       assert.equal(await details.locator('p').first().isVisible(),false);
@@ -598,7 +599,7 @@ await suite('ch2-tournament',async check=>{
       const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
       return r.top>=card.top-1&&r.bottom<=card.bottom+1&&(hit===button||button.contains(hit));}),'The continue button must be visible inside the card');
     await assertFits(page,`${t('continue')}, .ch2-contest-rival`);
-    await page.screenshot({path:`${process.env.ARTIFACT_DIR||'.codex/artifacts/remake-browser'}/ch2-vote-ceremony-${final?'result':'votes'}.png`});
+    await savePortrait(page, {path:`${process.env.ARTIFACT_DIR||'.codex/artifacts/remake-browser'}/ch2-vote-ceremony-${final?'result':'votes'}.png`});
   });
 
   // 結果発表（TSH10）: その場で結果が出た時だけ、板の前に10カウント、票が出そろった後に大見出し。開き直した時は流さない。

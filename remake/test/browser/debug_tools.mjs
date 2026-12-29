@@ -1,6 +1,6 @@
 // デバッグ用の道具（remake/js/dev/）: ?debug=1 で出る・?debug=0 で消える・タイトルの版の表示を5回押して出し入れ・何倍速・シーシャ作りの自動・便利ボタン。
 import assert from "node:assert/strict";
-import { suite, baseURL } from "./support.mjs";
+import { sourceStageSuite, baseURL } from "./support.mjs";
 import { turnToTrpgBook } from "./trpg_start.mjs";
 
 const t = id => `[data-test="${id}"]`;
@@ -14,7 +14,7 @@ const openPanel = async page => {
   await page.locator(t("debug-panel")).waitFor();
 };
 
-await suite("debug-tools", async check => {
+await sourceStageSuite("debug-tools", async check => {
   await check("minigames-start-directly-without-writing-normal-save", async page => {
     const games = [
       ["axe", "axe-game"], ["camel", "camel-game"], ["desert", "sandboard-frame"],

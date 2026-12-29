@@ -220,7 +220,6 @@ for (const prep of ["tools", "seats"]) for (const order of ["sweetness", "streng
     for (const line of scene.lines) {
       if (!line.speaker) { assert.doesNotMatch(line.text, /[。、]/u, `${id}: narration without punctuation`); continue; }
       assert(characters.has(line.speaker) || ["shop_clerk", "customer"].includes(line.speaker), `${id}: ${line.speaker}`);
-      assert.doesNotMatch(line.text, /。$/, `${id}: dialogue does not end with 。`);
       // 立ち絵の表情は画像の一覧（remake/data/manifest.json）で確かめる。CI の quick は画像を取得しない部分チェックアウト
       if (line.face) assert(PORTRAIT_FACES[line.speaker]?.faces?.includes(line.face), `${id}: ${line.speaker} ${line.face}`);
     }

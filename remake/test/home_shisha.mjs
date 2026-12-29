@@ -497,7 +497,7 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
   const confirm = async () => {
     await advance("home-shisha-recipe", "recipe");
     await advance("home-recipe-sumi_basic", "sumi_basic");
-    assert.match(text(pending[0].body), /12g.*ダブルアップル：8g使用 → 残り12g.*AH クールミント：4g使用 → 残り26g/);
+    assert.match(text(pending[0].body), /12g.*ダブルアップル：8g使用 → 残り12g クールミント：4g使用 → 残り26g/);
     assert.match(text(pending[0].body), /体調：好調 → 通常/);
     assert.match(text(pending[0].body), /炭は3個（残り54個 → 51個）/, "炭の個数も確認に出す");
     assert.doesNotMatch(text(pending[0].body), /体力\s*\d|63|39/);
@@ -576,7 +576,7 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
     assert.equal(JSON.stringify(state), before); assert.equal(saves, 0);
   }
   // 雨の夜（RNY02）: 作り方を選ぶ小窓に、湿気で熱が入りにくいこと・作りパートで適温に仕上げると熟練度が多めに育つことを添える。晴れの夜は出さない
-  const rainText = /雨の夜は湿気で熱が入りにくい。適温に仕上げると、熟練度が多めに育つ。/;
+  const rainText = /雨の夜は湿気で熱が入りにくい 適温に仕上げると 熟練度が多めに育つ/;
   for (const rainy of [false, true]) {
     rainyNight = rainy;
     const night = start();
@@ -594,7 +594,7 @@ for (const taste of ["great", "fine", "meh"]) for (const id of [rig.SUMI_RIG, ri
   assert.equal(home.homeRainBonus(true, { ...done, pull: { inZone: false } }), false, "適温を外したら上乗せなし");
   assert.equal(home.homeRainBonus(true, { ...done, failed: "burnt" }), false, "失敗した一台は上乗せなし");
   assert.equal(home.homeRainBonus(true, null), false, "配合だけ（作りパートなし）は上乗せなし");
-  const rainLine = "（雨の夜は、なんだかうまい気がする。……気のせいかな）";
+  const rainLine = "（雨の夜は なんだかうまい気がする ……気のせいかな）";
   const said = (opts) => home.homeShishaDialogue({ mix: { mint: 12 } }, rig.homeRig(newGame()) || { id: "home_rig_set" }, () => 0, opts).lines.map((l) => l.text);
   assert(said({ rainy: true }).includes(rainLine), "雨の夜は一言足す");
   assert(!said({ rainy: false }).includes(rainLine), "晴れの夜は言わない");

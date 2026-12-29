@@ -56,7 +56,7 @@ for (const [id, s] of Object.entries(LOVER_CONTINUE_SCRIPTS)) {
   for (const text of [...cues.map(c => c.text), ...Object.values(s.reactions).flatMap(r => r.text)]) {
     assert(width(text) <= 22, `${id}: one line: ${text}`);
     assert.doesNotMatch(text, /[（）]/, `${id}: no inner monologue: ${text}`);
-    assert.doesNotMatch(text, /。$/, `${id}: no sentence-final 。: ${text}`);
+    assert.doesNotMatch(text, /[。、]/, `${id}: no 句読点: ${text}`);
   }
   assert.match(s.cues.at(-1).text, /(？|\?|ですか)$/, `${id}: the last line hands the decision back`);
   // 連敗の短縮 [0,2,5,6] でも単独で読める行だけが残る（index 2・5 は前の行を受けない）。

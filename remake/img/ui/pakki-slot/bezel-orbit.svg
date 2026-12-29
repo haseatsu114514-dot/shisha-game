@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 408 294" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="chrome" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".08" stop-color="#d5d1e3"/>
+      <stop offset=".2" stop-color="#83758e"/><stop offset=".28" stop-color="#fdfaff"/>
+      <stop offset=".43" stop-color="#b6b4cf"/><stop offset=".48" stop-color="#716082"/>
+      <stop offset=".5" stop-color="#493553"/><stop offset=".68" stop-color="#9585a9"/>
+      <stop offset=".82" stop-color="#faf6ff"/><stop offset=".94" stop-color="#b4a4c2"/>
+      <stop offset="1" stop-color="#51365e"/>
+    </linearGradient>
+    <linearGradient id="paint" x2=".12" y2="1">
+      <stop stop-color="#653492"/><stop offset=".11" stop-color="#271039"/>
+      <stop offset=".15" stop-color="#422264"/><stop offset=".4" stop-color="#723e9c"/>
+      <stop offset=".52" stop-color="#3c195f"/><stop offset=".8" stop-color="#210e39"/>
+      <stop offset=".9" stop-color="#54287f"/><stop offset="1" stop-color="#230934"/>
+    </linearGradient>
+    <linearGradient id="inner" x2="0" y2="1">
+      <stop stop-color="#2c153e"/><stop offset=".07" stop-color="#90849f"/>
+      <stop offset=".34" stop-color="#483955"/><stop offset=".85" stop-color="#251736"/>
+      <stop offset="1" stop-color="#e8d1fd"/>
+    </linearGradient>
+    <g id="bolt" stroke-linecap="round">
+      <circle r="6.1" fill="url(#chrome)" stroke="#221033" stroke-width="2.6"/>
+      <path d="M-2 2L2-2" stroke="#38234e" stroke-width="2.2"/>
+    </g>
+    <g id="edge">
+      <use href="#bolt" x="21" y="19"/>
+      <use href="#bolt" x="21" y="276"/>
+      <path d="M42 17H128M39 281H131" stroke="#1b0c29" stroke-width="7" stroke-linecap="round"/>
+      <path d="M42 16H128M39 280H131" stroke="#bf9dd5" stroke-width="2" stroke-linecap="round"/>
+      <path d="M13 46V113M13 194V250" stroke="#e8c6ff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+      <path d="M7 115L29 137V169L7 191" fill="#170922" stroke="#a087b4" stroke-width="2"/>
+      <path d="M12 140L26 153L12 166Z" fill="#ffe28b" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+    </g>
+  </defs>
+  <rect x="2" y="2" width="404" height="290" rx="30" fill="url(#chrome)" stroke="#1f0a2c" stroke-width="4"/>
+  <rect x="9" y="9" width="390" height="276" rx="23" fill="url(#paint)" stroke="#21102e" stroke-width="3"/>
+  <rect x="26" y="28" width="356" height="248" rx="18" fill="#1a1024" stroke="url(#inner)" stroke-width="4"/>
+  <use href="#edge"/><use href="#edge" transform="translate(408) scale(-1 1)"/>
+  <path d="M154 281H254" stroke="#1d1029" stroke-width="6" stroke-linecap="round"/>
+  <path d="M154 280H254" stroke="#ebdeff" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 8"/>
+</svg>

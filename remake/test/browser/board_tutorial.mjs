@@ -1,5 +1,5 @@
 // 心得の盤のはじめての案内（growth-board-tutorial.js・2026-11-02 オーナー）: キャラの台詞ではなく画面の部品を光らせて説明し、
-// 最初の火種（手元が3つになるまでの火種。SBD153）で実際に灯す。観音堂は火種が0でも初回だけ開ける。済んだら二度と出さない。飛ばすこともできる。
+// 最初の火種（手元が3つになるまでの火種。SBD153）で実際に灯す。済んだら二度と出さない。飛ばすこともできる。
 import assert from "node:assert/strict";
 import { legacyBoardSuite } from "./legacy-board.mjs";
 import { baseURL } from "./support.mjs";
@@ -19,9 +19,8 @@ async function openKannon(page, earned = 0) {
     (await import("./js/vn/engine.js")).vnTest.turbo = true;
     window.T = { core, growth: await import("./js/core/growth.js") };
     if (priorEarned) window.T.growth.ensureGrowth().earned = priorEarned;
-    window.T.run = window.T.growth.reflectAtSpot("kannon", { boardOnly: true });
+    window.T.run = window.T.growth.openGrowthBoard({ place: "kannon" });
   }, earned);
-  await page.locator(t("vt-kannon-reflect")).click();
   await page.locator(t("vt-board-primary")).waitFor({ timeout: 60000 });
   assert.equal(await page.locator("#fx > .gboard, .gb-tutorial").count(), 0, "縦で開いた盤と案内を横の舞台に作らない");
 }
@@ -34,7 +33,7 @@ await legacyBoardSuite("board-tutorial", async (runCheck) => {
   const check = (label, body) => runCheck(label, body, { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   await check("first-board-explains-step-by-step-with-starter-fire", async (page) => {
     await openKannon(page);
-    // 火種が0でも、はじめての観音堂では盤が開き、最初の火種を3つもらえる（SBD153「最初あるのは3個」。前は6つ）
+    // 火種が0でも、はじめて灯せる盤では最初の火種を3つもらえる（SBD153「最初あるのは3個」。前は6つ）
     await page.locator(tutorial).waitFor();
     assert.equal(await hidane(page), 3);
     assert.equal(await earned(page), 3);
@@ -43,8 +42,8 @@ await legacyBoardSuite("board-tutorial", async (runCheck) => {
     await page.locator(t("vt-board-tutorial-next")).click(); // 盤
     // 火種（#1801 U5）: 色のマス（旧 台座。SBD163）は色の火だけなので、火種は「ひし形のマスを除き」どの盤のマスにも使える
     const wallet = await page.locator(tutorial).textContent();
-    assert.match(wallet, /火種は、ひし形のマスを除き、どの盤のマスにも使える。/);
-    assert.match(wallet, /色つきの火は、ひし形の色のマスだけに使う。/);
+    assert.match(wallet, /火種は ひし形のマスを除き どの盤のマスにも使える/);
+    assert.match(wallet, /色つきの火は ひし形の色のマスだけに使う/);
     for (let n = 0; n < 3; n++) await page.locator(t("vt-board-tutorial-next")).click(); // 火種・3枚の盤・マスの形
     // 光っているマスを押す → 「灯す」を押す（どちらも押すと次へ進む）。灯すとその場で確定して保存する（SBD168）
     const target = await page.locator(".vb-node.s-available").first().getAttribute("data-test");
@@ -54,7 +53,7 @@ await legacyBoardSuite("board-tutorial", async (runCheck) => {
     assert.equal(await page.evaluate(() => window.T.core.state.growth.nodes.length), 1, "灯したその場で確定する");
     assert.match(await page.locator(tutorial).textContent(), /ひとつ心得が身についた/);
     await page.locator(t("vt-board-tutorial-next")).click(); // 続けて灯す
-    assert.match(await page.locator(tutorial).textContent(), /選ぶだけなら、火種は減らない/, "右のパネルの案内");
+    assert.match(await page.locator(tutorial).textContent(), /選ぶだけなら 火種は減らない/, "右のパネルの案内");
     await page.locator(t("vt-board-tutorial-next")).click(); // 右のパネル
     assert.match(await page.locator(tutorial).textContent(), /絵つきの見方/);
     await page.locator(t("vt-board-tutorial-done")).click(); // 絵つきの見方 → 灯しはじめる
@@ -70,7 +69,7 @@ await legacyBoardSuite("board-tutorial", async (runCheck) => {
     await help.locator(t("sheet-board-help-tab-rules")).click();
     const rules = await help.locator(t("sheet-board-help-pages")).textContent();
     assert.match(rules, /再訪の基本EXP（直近4日）/);
-    assert.match(rules, /4回目から基本EXPが減る。毎日1回ずつ通うと、4日目からは通常の80%/);
+    assert.match(rules, /4回目から基本EXPが減る 毎日1回ずつ通うと 4日目からは通常の80%/);
     await help.locator(t("sheet-board-help-close")).click();
     await help.waitFor({ state: "hidden" });
     await page.locator(t("vt-board-close")).click();
@@ -80,8 +79,7 @@ await legacyBoardSuite("board-tutorial", async (runCheck) => {
     assert.equal(after.fire, 2, "The rest of the starter fire stays");
     assert.equal(await earned(page), 3, "支払後も累計獲得は3");
     // 二度目は案内も最初の火種も無い
-    await page.evaluate(() => { window.T.run = window.T.growth.reflectAtSpot("kannon", { boardOnly: true }); });
-    await page.locator(t("vt-kannon-reflect")).click();
+    await page.evaluate(() => { window.T.run = window.T.growth.openGrowthBoard({ place: "kannon" }); });
     await page.locator(t("vt-board-primary")).waitFor();
     assert.equal(await page.locator(tutorial).count(), 0, "The tutorial runs once");
     assert.equal(await hidane(page), 2, "The starter fire is given once");
@@ -143,7 +141,7 @@ await legacyBoardSuite("board-tutorial", async (runCheck) => {
     await page.locator(t("vt-board-tutorial-next")).click();
     assert.match(await page.locator(tutorial).textContent(), /火種を1つ渡しておく/);
     // 最後の1つで受け取りが上限に届いた: 火種で色のマスも灯せる（盤の「（火種も可）」と同じ決まり）
-    assert.match(await page.locator(tutorial).textContent(), /火種は、色のマスにも、どの盤のマスにも使える。/);
+    assert.match(await page.locator(tutorial).textContent(), /火種は 色のマスにも どの盤のマスにも使える/);
   });
 
   await check("late-first-opening-at-cap-grants-nothing", async (page) => {
@@ -153,7 +151,7 @@ await legacyBoardSuite("board-tutorial", async (runCheck) => {
     assert.equal(await earned(page), CAP);
     await page.locator(t("vt-board-tutorial-next")).click();
     assert.match(await page.locator(tutorial).textContent(), /火種の獲得は上限に届いている/);
-    assert.match(await page.locator(tutorial).textContent(), /火種は、色のマスにも、どの盤のマスにも使える。/);
+    assert.match(await page.locator(tutorial).textContent(), /火種は 色のマスにも どの盤のマスにも使える/);
     assert.doesNotMatch(await page.locator(tutorial).textContent(), /ひし形のマスを除き/);
     await page.locator(t("vt-board-tutorial-next")).click(); // 3枚の盤
     await page.locator(t("vt-board-tutorial-next")).click(); // マスの形

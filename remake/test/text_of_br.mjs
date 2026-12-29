@@ -10,15 +10,15 @@ const span = (children, textContent) => ({ nodeType: 1, tagName: "SPAN", childNo
 
 // 閉店後の試作カード（ch5-daily.js）: 「試したこと」と「スミさんの返答」は <br> 区切り。
 const card = div(
-  [text("試したこと: 炭を一つ減らして、温度を抑える"), br(), text("スミさんの返答: 柔らかいが、最初の三口が薄い。")],
-  "試したこと: 炭を一つ減らして、温度を抑えるスミさんの返答: 柔らかいが、最初の三口が薄い。",
+  [text("試したこと: 炭を一つ減らして 温度を抑える"), br(), text("スミさんの返答: 柔らかいが 最初の三口が薄い")],
+  "試したこと: 炭を一つ減らして 温度を抑えるスミさんの返答: 柔らかいが 最初の三口が薄い",
 );
-assert.equal(textOf(card), "試したこと: 炭を一つ減らして、温度を抑える スミさんの返答: 柔らかいが、最初の三口が薄い。");
+assert.equal(textOf(card), "試したこと: 炭を一つ減らして 温度を抑える スミさんの返答: 柔らかいが 最初の三口が薄い");
 
 // 入れ子の要素・前後の空白・改行文字は従来どおり1つの空白へ畳む。
 assert.equal(textOf(div([span([text("  a\n b  ")], "  a\n b  ")], "  a\n b  ")), "a b");
-assert.equal(textOf(div([text("寝ると自動でセーブします。"), br(), span([text("前のセーブ")], "前のセーブ")])),
-  "寝ると自動でセーブします。前のセーブ");
+assert.equal(textOf(div([text("寝ると自動でセーブします"), br(), span([text("前のセーブ")], "前のセーブ")])),
+  "寝ると自動でセーブします 前のセーブ");
 assert.equal(textOf(null), "");
 assert.equal(textOf(div([], "")), "");
 

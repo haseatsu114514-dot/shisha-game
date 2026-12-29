@@ -3,12 +3,14 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { suite, assertFits } from "./support.mjs";
+import { suite, pickMapPin } from "./support.mjs";
+import { savePortrait } from "./portrait.mjs";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const evidence = path.resolve(root, process.env.ARTIFACT_DIR || ".codex/artifacts/ch2-followups");
 fs.mkdirSync(evidence, { recursive: true });
-const map = '[data-destination-selection]:not(.done)';
+// 水族館など新しい場所を紹介している間は店を選び直せない。
+const map = '.vt-shell[data-scene="map"] .vt-map[data-region="widehanga"]:not(.revealing)';
 const t = name => `[data-test="${name}"]`;
 // ピンと visitedDay は店ID（shopId）キー。クラウドの店IDは ch2_rei のまま（人物ID kuraudo とは分離）。
 const spotId = id => id === "kuraudo" ? "ch2_rei" : `ch2_${id}`;
@@ -24,6 +26,7 @@ async function setup(page, id, stop = null) {
     v.flags = { _ch1_cleared: true, _ch2_day1: { startDay: 15, stage: "complete", titleSeen: true },
       _ch2_preparation_started: true, _ch2_region: "widehanga", _morning_16: true,
       _ch2_talks: { [id]: 9 }, _lime_tut: 1, _lime_opened: true,
+      _vertical_map_tutorial_done: true, _award_tutorial: 4,
       _hiyori_meeting_done: true, _hiyori_message_delivered: true };
     for (const who of ["ageha", "kumicho", "kuraudo"]) { v.met[who] = true; v.flags[`_intro_${who}`] = true; }
     v.affinity[id] = 9; // preceding chat read; followup is the heart1 scene
@@ -46,11 +49,13 @@ async function setup(page, id, stop = null) {
   await page.locator(map).waitFor();
 }
 async function go(page, id, touch) {
-  if (touch) await page.locator(t(`pin-${spotId(id)}`)).tap(); else await page.locator(t(`pin-${spotId(id)}`)).click();
-  if (touch) await page.locator(t("map-go")).tap(); else await page.locator(t("map-go")).click();
+  await pickMapPin(page, spotId(id));
+  const action = page.locator(t("vt-a"));
+  if (touch) await action.tap(); else await action.click();
 }
 async function reload(page) {
-  await page.reload(); await page.locator(t("title-continue")).click();
+  await page.reload();
+  await page.locator('.vt-tt-ready [data-test="vt-title-continue"]:enabled').tap({ timeout: 30000 });
   await page.locator(map).waitFor();
   await page.evaluate(() => { window.__remake.vnTest.turbo = true; });
 }
@@ -78,32 +83,43 @@ await suite("ch2-followups", async check => {
       unchangedRecords(before,after);
       const trace = await page.evaluate(() => window.__followupTrace);
       assert.deepEqual(trace.filter(l => l.scene === `remake_ch2_${id}_followup`).map(({ speaker, face, text }) => ({ speaker, face, text })), followups[`remake_ch2_${id}_followup`].lines);
-      await page.locator(t(`pin-${spotId(id)}`)).click(); assert.equal(await page.locator(t("map-go")).count(),0);
+      await pickMapPin(page, spotId(id));
+      assert(await page.locator(t("vt-a")).isDisabled(), "No repeat visit on the same day");
       await reload(page); const saved = await current(page);
       for (const key of ["money","stats","slot","visitedDay","visits","flags","reel"]) assert.deepEqual(saved[key], after[key], key);
-    }, id === "kuraudo" ? { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true } : {});
+    }, id === "kuraudo" ? { viewport: { width: 320, height: 568 } } : {});
     for (const stop of [{ ageha: 6, kumicho: 5, kuraudo: 7 }[id], followups[`remake_ch2_${id}_followup`].lines.length]) {
       await check(`${id}-interrupt-at-line-${stop}`, async page => {
         await setup(page,id,stop); const before = await current(page);
         await go(page,id); await page.waitForFunction(() => window.__followupStopped);
-        await page.locator("#vn.active .vn-text").waitFor();
+        const dialogue = page.locator('.vt-shell[data-scene="vn"]');
+        const line = followups[`remake_ch2_${id}_followup`].lines[stop - 1];
+        await dialogue.locator(t("vt-text")).filter({ hasText: line.text.slice(0, 5) }).waitFor();
         assert.equal((await current(page)).flags._ch2_followup_done?.[id],undefined);
         assert.equal((await current(page)).money,before.money,"No charge before normal termination");
-        await page.locator("#vn.active .vn-next.show").waitFor();
-        // 枠の疑似要素は装飾として外へ張り出す。本文・名前・送り印の可読域を個別検査する。
-        await assertFits(page,".vn-box .vn-text, .vn-box .vn-next");
-        assert(await page.locator(".vn-box").evaluate(box => {
-          const r = box.getBoundingClientRect();
-          return r.left >= 0 && r.top >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1;
-        }), "Dialogue box remains inside the viewport");
-        assert(await page.locator(".vn-box .vn-name").evaluate(name => {
-          const r = name.getBoundingClientRect(), range = document.createRange();
-          range.selectNodeContents(name);
-          const t = range.getBoundingClientRect();
+        await dialogue.locator(".vt-next:not([hidden])").waitFor();
+        // 縦画面の会話欄は #stage の外。本文・送り印と話者名を実際の表示領域で検査する。
+        for (const selector of [".vt-glass", ".vt-text", ".vt-next"]) {
+          assert(await dialogue.locator(selector).evaluate(node => {
+            const r = node.getBoundingClientRect();
+            return r.width > 0 && r.height > 0 && r.left >= 0 && r.top >= 0
+              && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1
+              && node.scrollWidth <= node.clientWidth + 1 && node.scrollHeight <= node.clientHeight + 1;
+          }), `${selector} fits the viewport`);
+        }
+        const name = dialogue.locator(t("vt-name"));
+        assert.equal(await name.isVisible(), !!line.speaker, "Only dialogue displays a speaker");
+        if (line.speaker) assert(await name.evaluate(name => {
+          // 縦の名前欄は b の行ボックスと横線。フォントの上下余白を含む Range は本文枠との重なりも見る。
+          const label = name.querySelector("b"), range = document.createRange();
+          range.selectNodeContents(label);
+          const r = name.getBoundingClientRect(), b = label.getBoundingClientRect(), text = range.getBoundingClientRect();
           return r.left >= 0 && r.right <= innerWidth + 1 && r.top >= 0 && r.bottom <= innerHeight + 1
-            && t.left >= r.left - 1 && t.right <= r.right + 1 && t.top >= r.top - 1 && t.bottom <= r.bottom + 1;
+            && b.left >= r.left - 1 && b.right <= r.right + 1 && b.top >= r.top - 1 && b.bottom <= r.bottom + 1
+            && text.width > 0 && text.left >= b.left - 1 && text.right <= b.right + 1 && text.top >= 0
+            && text.bottom <= name.nextElementSibling.getBoundingClientRect().top + 1;
         }), "Speaker text fits its name plate and viewport");
-        await page.screenshot({path:path.join(evidence,`${id}-line-${stop}-current-art.png`)});
+        await savePortrait(page, { path: path.join(evidence, `${id}-line-${stop}-current-art.png`) });
         await reload(page); const after = await current(page);
         for (const key of ["money","stamina","stats","slot","visitedDay","visits"]) assert.deepEqual(after[key],before[key],key);
         assert.equal(after.flags._ch2_followup_done?.[id],undefined); unchangedRecords(before,after);

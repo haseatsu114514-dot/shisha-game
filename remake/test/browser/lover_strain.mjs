@@ -1,7 +1,7 @@
 // すれ違い（恋人の裏の数値・台帳 STR）: 実際の画面で、朝の予兆（LIMEと、はじめの独り言）・夜の帰り道の別れ話と3つの答え・遠くの恋人の電話（STR12）・
 // 友達に戻った後の扱い・実際の一日の流れ（朝と夜）へのつながりを確かめる。決まりと台本の検査は remake/test/lover_strain.mjs。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 async function setup(page) {
   page.setDefaultTimeout(30000);
@@ -34,10 +34,10 @@ async function setup(page) {
     return { saved: H.core.save(), notices: H.toasts() };
   });
   assert.equal(firstSave.saved, true);
-  assert.deepEqual(firstSave.notices, ["このブラウザに保存しました。"]);
+  assert.deepEqual(firstSave.notices, ["このブラウザに保存しました"]);
 }
 
-await suite("lover-strain", async check => {
+await sourceStageSuite("lover-strain", async check => {
   // 朝の予兆: 段ごとに一度、本人のLIMEと、理由の分かる独り言。未読が残っている相手からは重ねて届かない。
   await check("morning-signs-arrive-as-lime-and-a-monologue", async page => {
     await setup(page);
@@ -62,13 +62,13 @@ await suite("lover-strain", async check => {
     });
     assert.equal(result.first, 1, "One LIME this morning");
     assert.deepEqual(result.firstInbox.at(-1), ["_lover_strain_tsumugi_s1_t20", false, ["……最近 カレンダーの丸が 増えてません", "……忙しい ですよね ……それだけ です"]]);
-    assert.deepEqual(result.firstToasts, ["（……つむぎちゃんの誘いを、続けて断っている）"], "The monologue names the reason");
+    assert.deepEqual(result.firstToasts, ["（……つむぎちゃんの誘いを 続けて断っている）"], "The monologue names the reason");
     assert.equal(result.again, 0, "Once a day");
     assert.equal(result.second, 0, "Her unread message is not buried under another");
     assert.equal(result.secondCount, 2);
-    assert.deepEqual(result.secondToasts, ["（……つむぎちゃんを、ずっと待たせている。まずい）"]);
+    assert.deepEqual(result.secondToasts, ["（……つむぎちゃんを ずっと待たせている まずい）"]);
     assert.equal(result.rio, 1);
-    assert.deepEqual(result.rioToasts, ["（……凛想さんの目が、前より鋭い気がする）"]);
+    assert.deepEqual(result.rioToasts, ["（……凛想さんの目が 前より鋭い気がする）"]);
     assert.deepEqual(result.rioItem, [{ id: "_lover_strain_rio_s2_t20", replyState: "waiting",
       lines: ["モルモットくん", "近いうちに 話がある 業務連絡じゃないほうの", "……時間 空けといて"], replies: ["すみません 時間つくります", "何かありましたか"] }]);
     assert(!result.rioMorning.some(([sender, type]) => sender === "rio" && type === "chat"), "Her usual morning line stops at this stage");
@@ -93,7 +93,7 @@ await suite("lover-strain", async check => {
       return out;
     });
     assert.equal(result.ok, true);
-    assert.equal(result.beat, "——帰り道、栞さんが待っていた。");
+    assert.equal(result.beat, "——帰り道 栞さんが待っていた");
     const at = (read, needle) => read.findIndex(text => text.includes(needle));
     assert(at(result.read, "栞|早めに閉めたの") >= 0, `She speaks as Shiori in a private scene: ${result.read.slice(0, 5).join(" / ")}`);
     assert(at(result.read, "誘うたびに 断られるでしょ") > at(result.read, "早めに閉めたの"), "The reason comes after the opening");
@@ -130,13 +130,13 @@ await suite("lover-strain", async check => {
       return out;
     });
     assert.equal(result.noor, true);
-    assert.equal(result.noorBeat, "——夜、ヌールさんからテレビ電話がかかってきた。");
+    assert.equal(result.noorBeat, "——夜 ヌールさんからテレビ電話がかかってきた");
     assert(result.noorRead.some(text => text.includes("LIME 何日も開いてないでしょ")), "Noor names the reason");
     assert(result.noorRead.some(text => text.includes("友達に 戻らない？")));
     assert.deepEqual(result.afterNoor.lovers, ["noor"], "Held back: still lovers");
     assert.equal(result.afterNoor.strain.noor.v, 1);
     assert.equal(result.mashiro, true);
-    assert.equal(result.mashiroBeat, "——夜、ましろちゃんから電話がかかってきた。");
+    assert.equal(result.mashiroBeat, "——夜 ましろちゃんから電話がかかってきた");
     assert(result.mashiroRead.some(text => text.includes("人を試すのは もうやめたから")), "Mashiro senses it without testing him");
     assert.deepEqual(result.afterMashiro.lovers, [], "Accepted: back to friends");
     assert.deepEqual(result.afterMashiro.friend, ["_friend_mashiro"]);
@@ -178,7 +178,7 @@ await suite("lover-strain", async check => {
     assert(result.endRead.some(text => text.includes("この実験は ここまで")));
     assert.deepEqual(result.afterEnd.lovers, ["tsumugi"], "Back to friends");
     assert.deepEqual(result.afterEnd.friend, ["_friend_rio"]);
-    assert.deepEqual(result.toasts, ["凛想さんと、友達に戻った。"]);
+    assert.deepEqual(result.toasts, ["凛想さんと 友達に戻った"]);
     assert.equal(result.pending, null, "The promised date is gone");
     assert(!result.messages.includes("rio"), "No more lover LIME from her");
     assert.equal(result.loverAgain, false);
@@ -208,13 +208,13 @@ await suite("lover-strain", async check => {
       return out;
     });
     assert.equal(result.wait, true);
-    assert.equal(result.beat, "（……凛想さんの顔が、ふと浮かんだ）");
-    assert(result.waitRead.some(text => text.includes("▶|……今は、やめておく")) && result.waitRead.some(text => text.includes("もう少し、考えよう")));
+    assert.equal(result.beat, "（……凛想さんの顔が ふと浮かんだ）");
+    assert(result.waitRead.some(text => text.includes("▶|……今は やめておく")) && result.waitRead.some(text => text.includes("もう少し 考えよう")));
     assert.deepEqual(result.afterWait.lovers, [], "Not asking changes nothing");
     assert.equal(result.sameWeek, false, "The thought does not come back the same week");
     assert.equal(result.go, true);
     const at = needle => result.goRead.findIndex(text => text.includes(needle));
-    assert(at("▶|もう一度、気持ちを伝える") >= 0 && at("もう一度 付き合ってください") > at("▶|もう一度、気持ちを伝える"), "Hajime is the one who asks");
+    assert(at("▶|もう一度 気持ちを伝える") >= 0 && at("もう一度 付き合ってください") > at("▶|もう一度 気持ちを伝える"), "Hajime is the one who asks");
     assert(at("おかえり モルモットくん") > at("条件はひとつ"), "She names one condition and takes him back");
     assert.equal(result.lover, true);
     assert.deepEqual(result.after.lovers, ["rio"]);
@@ -222,7 +222,7 @@ await suite("lover-strain", async check => {
     assert.deepEqual(result.after.temp, []);
     assert.deepEqual([result.level, result.pts], [2, 20], "The bond she had is kept");
     assert.equal(result.after.strain.rio.reunited, true);
-    assert.deepEqual(result.toasts, ["凛想さんと、もう一度付き合うことになった。"]);
+    assert.deepEqual(result.toasts, ["凛想さんと もう一度付き合うことになった"]);
     assert.deepEqual([result.after.money, result.after.stamina, result.after.stats], [result.before.money, result.before.stamina, result.before.stats]);
     assert.equal(result.again, false);
     assert.equal(result.sameChapter, false, "Not in the chapter she left");

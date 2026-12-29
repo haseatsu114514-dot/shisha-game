@@ -592,7 +592,7 @@ export async function resultSplash(rank, { event = "SMOKE CROWN CUP", face = nul
     el("div.ts-splash-copy", [
       el("small.ts-splash-eyebrow", { text: event }),
       el("div.winner-lockup", [crest, el("h2", { text: win ? "CHAMPION" : `${rank}位` }),
-        el("p", { text: win ? "逢縁 はじめ" : "この一台の記録を、次の挑戦へ。" })]),
+        el("p", { text: win ? "逢縁 はじめ" : "この一台の記録を 次の挑戦へ" })]),
     ]),
     el("span.ts-splash-tap", { text: "自動で結果画面へ" }),
   ]);

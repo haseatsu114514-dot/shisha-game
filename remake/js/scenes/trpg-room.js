@@ -13,7 +13,7 @@ export function openTrpgRoom(onReturn) {
   return withSceneLoading(styles, "場面を準備しています…").then(() => {
     if (layers.screen.firstElementChild === previous) return showRoom(onReturn);
   }, () => {
-    if (layers.screen.firstElementChild === previous) toast("本棚を準備できませんでした。もう一度お試しください。");
+    if (layers.screen.firstElementChild === previous) toast("本棚を準備できませんでした もう一度お試しください");
   });
 }
 

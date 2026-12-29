@@ -1,4 +1,5 @@
 // #694: isolated real-browser playtest. Existing Playwright + Chrome only; no downloads.
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import http from "node:http";
@@ -217,10 +218,10 @@ try {
     const craftCss = 'link[href$="css/craft.css"], link[href$="css/bundle-craft-base.css"]';
     await page.locator(craftCss).evaluate(n => { n.disabled = true; });
     const oldStyle = await page.addStyleTag({ content: baseline });
-    await page.locator(".stove").screenshot({ path: path.join(output, label + "-before.png") });
+    await savePortrait(page.locator(".stove"), { path: path.join(output, label + "-before.png") });
     await oldStyle.evaluate(n => n.remove());
     await page.locator(craftCss).evaluate(n => { n.disabled = false; });
-    await page.locator(".stove").screenshot({ path: path.join(output, label + "-after.png") });
+    await savePortrait(page.locator(".stove"), { path: path.join(output, label + "-after.png") });
     const glow = await page.locator(".coal.pikan").first().evaluate(n => ({
       filter: getComputedStyle(n.querySelector(".coal-sprite")).filter,
       animation: getComputedStyle(n.querySelector(".coal-sprite")).animationName,

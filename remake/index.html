@@ -257,7 +257,7 @@
   <p id="module-recovery-message"></p>
   <button class="btn primary" type="button" data-test="module-recovery-retry" autofocus>もう一度読み込む</button>
 </dialog>
-<noscript>このゲームは JavaScript が必要です。</noscript>
+<noscript>このゲームは JavaScript が必要です</noscript>
 <script>
 // 公開版をインストール可能にする。更新確認は起動ごとに行い、プレイ中の再読み込みはしない。
 if ("serviceWorker" in navigator) {
@@ -282,8 +282,8 @@ if ("serviceWorker" in navigator) {
     if (!isLoading()) return;
     stopWatching();
     message.textContent = slow
-      ? "読み込みに時間がかかっています。通信を確認して、もう一度お試しください。"
-      : "読み込みに失敗しました。通信を確認して、もう一度お試しください。";
+      ? "読み込みに時間がかかっています 通信を確認して もう一度お試しください"
+      : "読み込みに失敗しました 通信を確認して もう一度お試しください";
     message.hidden = false;
     bootScreen.classList.remove("is-preparing");
     bootScreen.classList.add("is-failed");
@@ -361,8 +361,8 @@ if ("serviceWorker" in navigator) {
     if (recovery.open) return;
     document.getElementById("update-note")?.remove();
     recovery.querySelector("p").textContent = resumeAfterUpdate()
-      ? "読み直すと、最後のオートセーブから再開します。"
-      : "通信を確認してから、ゲームを読み直してください。";
+      ? "読み直すと 最後のオートセーブから再開します"
+      : "通信を確認してから ゲームを読み直してください";
     recoveryBgmFade = fadeRecoveryBgm?.();
     recovery.showModal();
   });

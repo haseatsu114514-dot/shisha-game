@@ -20,8 +20,8 @@ export function titleRecord({ elapsedMs, gramsUsed, mix }) {
   const tied = b && grams[a] === grams[b];
   const blend = tied && (mix[a] ?? 0) === (mix[b] ?? 0);
   const name = pace + (!a ? "煙使い" : blend ? "調香師" : titles[a]);
-  const reason = !a ? "配合の記録がありません" : blend ? "使用量が同じで、決勝でも同量！"
-    : tied ? "同量の中で、決勝に多く使った味" : "いちばん使った味";
+  const reason = !a ? "配合の記録がありません" : blend ? "使用量が同じで 決勝でも同量！"
+    : tied ? "同量の中で 決勝に多く使った味" : "いちばん使った味";
   const favorites = ranked.filter(id => grams[id] === grams[a] && (mix[id] ?? 0) === (mix[a] ?? 0));
   return { name, reason, ranked, grams, favorites };
 }

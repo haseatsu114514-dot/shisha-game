@@ -1,5 +1,6 @@
 // 家の一服を実DOMで操作し、葉・体力・能力端数と保存復帰を検証する。
 // 起動: python3 remake/tools/serve_preview.py --port 8123 --test-no-cloud-save
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { suite, baseURL, storageSnapshot } from "./support.mjs";
@@ -162,7 +163,7 @@ await suite("home-shisha", async check => {
     assert.deepEqual(saved.trials, [{ day: 8, mix: trial }]);
     await openRecipes(page);
     assert.match(await page.locator(t("sheet-menu-home-trials")).innerText(), /DAY 8.*ダブルアップル 6g.*ミント 4g.*レモン 2g/s);
-    await page.screenshot({ path: `${out}/home-trial-menu.png` });
+    await savePortrait(page, { path: `${out}/home-trial-menu.png` });
     await hit("vt-a");
     await page.waitForFunction(() => closedMenu);
     await page.evaluate(async () => {
@@ -179,7 +180,7 @@ await suite("home-shisha", async check => {
     assert.deepEqual(await page.evaluate(() => trialCraft.mix), { double_apple: 5, mint: 3, lemon: 2 });
     assert.deepEqual(await page.evaluate(() => __remake.state.growth.memory.homeTrials[0].mix), trial);
     await page.locator(".vtc-mix-recall summary").tap();
-    await page.screenshot({ path: `${out}/home-trial-tournament.png` });
+    await savePortrait(page, { path: `${out}/home-trial-tournament.png` });
     await hit("vt-mix-ok");
     const result = await page.evaluate(async () => {
       await mixDone;
@@ -261,7 +262,7 @@ await suite("home-shisha", async check => {
     await openLeaf(page, "mint");
     assert.deepEqual(await page.locator(`${t("sheet-menu-samples")} [data-recipe]`).evaluateAll(rows => rows.map(row => row.dataset.recipe)), samplesOf("mint").map(r => r.id));
     await hit("sheet-recipe-own_1");
-    assert.match(await page.locator(t("sheet-recipe-detail")).innerText(), /AH レモン 7g ／ AH バニラ 5g[\s\S]*レモン 7：バニラ 5[\s\S]*DAY 6/);
+    assert.match(await page.locator(t("sheet-recipe-detail")).innerText(), /(?<!AH )レモン 7g ／ バニラ 5g[\s\S]*レモン 7：バニラ 5[\s\S]*DAY 6/);
     await hit("sheet-own-recipe-rename");
     await page.locator(`input${t("own-rename-name")}`).fill("冬休み"); await hit("sheet-own-rename-ok");
     await page.locator(t("sheet-recipe-detail")).filter({ hasText: "冬休み" }).waitFor();
@@ -351,7 +352,7 @@ await suite("home-shisha", async check => {
       const card = page.locator(t("sheet-menu-samples"));
       assert.deepEqual(await card.locator("button").allInnerTexts(), ["ライム", "ダブルアップル"]);
       assert.equal(await page.locator("[data-recipe]").count(), 0);
-      assert.match(await page.locator(t("sheet-menu-own-recipes")).innerText(), /名前をつけると、ここに載る/);
+      assert.match(await page.locator(t("sheet-menu-own-recipes")).innerText(), /名前をつけると ここに載る/);
       assert.doesNotMatch(await card.innerText(), /[0-9]+[／/][0-9]+|[?？]/);
       const search = page.getByRole("searchbox", { name: "レシピ名や葉の名前で検索" });
       const known = [...samplesOf("lime"), ...samplesOf("double_apple")];
@@ -371,7 +372,7 @@ await suite("home-shisha", async check => {
       const detail = page.locator(t("sheet-recipe-detail"));
       assert.match(await detail.innerText(), /材料：.*ライム.*レモン/);
       assert.match(await page.locator(t("sheet-recipe-ratio")).innerText(), /^割合の目安：ライム 1：レモン 3$/);
-      assert.match(await detail.innerText(), /使っても使わなくても、評価は変わらない/);
+      assert.match(await detail.innerText(), /使っても使わなくても 評価は変わらない/);
       assert.doesNotMatch(await detail.innerText(), /黄金比|発見|記帳日|DAY/, "どこで知ったかは持たない（RCE08）");
       const text = detail.locator(".s-recipe-detail-text");
       const scroll = page.locator(menuBody);
@@ -393,7 +394,7 @@ await suite("home-shisha", async check => {
       await scroll.evaluate(node => { node.scrollTop = 0; });
       await page.locator(t("sheet-recipe-back")).scrollIntoViewIfNeeded();
       await assertFits(page, '[data-test="sheet-recipe-back"]');
-      await page.screenshot({ path: `${out}/recipe-details-${label}.png` });
+      await savePortrait(page, { path: `${out}/recipe-details-${label}.png` });
       assert.equal(await page.evaluate(() => recipeClosed), false, "詳細閲覧中もMENUの呼出元を再開しない");
       await page.locator(t("sheet-recipe-back")).click();
       await page.locator(t("sheet-recipe-lime_second_puff")).waitFor();
@@ -488,7 +489,7 @@ await suite("home-shisha", async check => {
       assert.equal(await page.locator(".vth-legend .vth-chip-leaf").filter({ hasText: "レモン" }).locator("b").textContent(), "75%");
       assert.equal(await page.locator(".vth-legend .vth-chip-leaf").filter({ hasText: "ミント" }).locator("b").textContent(), "25%");
       await assertFits(page, ".vth-leaf, .vth-step, .vth-action");
-      await page.screenshot({ path: `${out}/home-shisha-${label}-mix.png` });
+      await savePortrait(page, { path: `${out}/home-shisha-${label}-mix.png` });
       // 画面操作は実入力。決定後の短い会話だけをturboで送る。
       await page.evaluate(() => { __remake.vnTest.turbo = true; });
       await hit("vt-home-mix-ok"); await page.waitForFunction(() => homeDone === true);
@@ -511,7 +512,7 @@ await suite("home-shisha", async check => {
       await checkLeaf(page, "lemon", 9, 2);
       await checkLeaf(page, "mint", 3, 14);
       await assertFits(page, ".vth-action");
-      await page.screenshot({ path: `${out}/home-trial-${label}.png` });
+      await savePortrait(page, { path: `${out}/home-trial-${label}.png` });
       await hit("vt-home-recipe-edit");
       await hit("vt-home-minus");
       assert(await page.locator(t("vt-home-mix-ok")).isDisabled());
@@ -557,13 +558,13 @@ await suite("home-shisha", async check => {
     };
     const before = await snapshot(page), storage = await storageSnapshot(page);
     await choose();
-    assert.equal(flavorById.cool_mint.short_name, "AH クールミント");
+    assert.equal(flavorById.cool_mint.short_name, "クールミント");
     await checkLeaf(page, "cool_mint", 4, 26);
     await checkLeaf(page, "double_apple", 8, 12);
     assert.match(await page.locator(".vth-note").innerText(), /体調：好調 → 通常/);
     assert.doesNotMatch(await page.locator(".vth-note").innerText(), /\d/);
     await assertFits(page, ".vth-page p, .vth-uses li, .vth-action");
-    await page.screenshot({ path: `${out}/home-recipe-confirmation.png` });
+    await savePortrait(page, { path: `${out}/home-recipe-confirmation.png` });
     assert.deepEqual(await snapshot(page), before); assert.deepEqual(await storageSnapshot(page), storage);
     await page.keyboard.press("Escape"); await hit("vt-home-shisha-skip");
     await page.waitForFunction(() => homeDone === false);
@@ -707,4 +708,4 @@ await suite("home-shisha", async check => {
       assert.equal(await page.evaluate(() => __remake.state.flags._home_shisha_day), persisted.flags._home_shisha_day);
     }, options);
   }
-}, { entry: entry.href, readySelector: t("vt-title-new") });
+}, { isMobile: false, hasTouch: false, entry: entry.href, readySelector: t("vt-title-new") });

@@ -114,7 +114,7 @@ export function addActivityTutorial(root, {
         !isPortrait() || (once && hasSeen())) return false;
     const pages = steps
       .filter((step) => step?.text)
-      .map((step) => ({ ...step, say: step.text.replace(/。$/, "") }));
+      .map((step) => ({ ...step, say: step.text }));
     if (!pages.length) return false;
     // 段を送るたびに吹き出しがボタンを描き直すので、最後の段に終了時の操作名を渡す。
     pages.at(-1).startLabel ??= finishLabel;

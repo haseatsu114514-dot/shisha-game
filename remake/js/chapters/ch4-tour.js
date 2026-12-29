@@ -2,7 +2,7 @@
 // （誰と行こうかって選ぶ）も候補に出す」）。ドバイの日常（版2）のDAY1の昼の行動を使う強制イベント（ch4-dubai-daily.js の slotEvent）。
 // 到着の宿（ch4_arrival_inn）で会場の下見へ出たなるが、通行証が無くて門前払いされて戻ってくる（通行証は今夜の説明会で配る）。
 // 同行の恋人がいれば、その人となるのどちらと回るかを選ぶ（恋人が先）。いなければなると回る。
-// 金のスーク → クリーク → 夕方のモスク（外から）。どの場所の初回の場面（スパイスの試し・旅装の男・渡し舟・モスクの見学）も先取りしない。
+// 金のスーク → クリーク → 夕方の橋の上。どの場所の初回の場面（スパイスの試し・旅装の男・渡し舟）も先取りしない。
 // 好感度・能力・お金・持ち物は動かさない。読み終えた時だけ、回った相手を旗に残す。
 import { OVERSEAS_HEROINES, overseasCompanion } from "../core/overseas-companion.js";
 import { chapterFourDaily, chapterFourProgress } from "./ch4-progress.js";

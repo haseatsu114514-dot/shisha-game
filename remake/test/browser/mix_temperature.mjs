@@ -1,8 +1,9 @@
 // #401: real gram buttons and production steam/pull/care routes; rendering and judgments must agree.
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import path from "node:path";
 import fs from "node:fs";
-import { suite, assertFits, baseURL } from "./support.mjs";
+import { sourceStageSuite, assertFits, baseURL } from "./support.mjs";
 
 const near = (actual, expected, label = "") => assert(Math.abs(actual - expected) < .002, `${label}: ${actual} != ${expected}`);
 const shots = process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser";
@@ -76,7 +77,7 @@ const keep = async page => {
   await page.waitForFunction(() => !document.querySelector(".pull-play")?.dataset.draw);
 };
 
-await suite("mix-temperature", async check => {
+await sourceStageSuite("mix-temperature", async check => {
   await check("retired-leaves-portrait", async page => {
     const saved = await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
@@ -101,7 +102,7 @@ await suite("mix-temperature", async check => {
     assert.deepEqual(await shelf.evaluateAll(nodes => nodes.map(n => n.dataset.test.slice("vt-mix-select-".length)).sort()),
       ["afsahr_strawberry", "double_apple", "mint", "strawberry"]);
     assert(await button("ok").isDisabled());
-    assert.match(await page.locator('[data-test="vt-craft-coach"] .vtc-say').innerText(), /^ストロベリー4g以上、合計/);
+    assert.match(await page.locator('[data-test="vt-craft-coach"] .vtc-say').innerText(), /^ストロベリー4g以上 合計/);
     // #5956（オーナー決定 2026-12-22）: 棚タップが最初の1gを入れるため、＋の回数は目標から1回引く。
     for (const [id, grams] of [["afsahr_strawberry", 3], ["double_apple", 10]]) {
       await button("select-" + id).tap();
@@ -136,7 +137,7 @@ await suite("mix-temperature", async check => {
     await comparison.locator("summary").waitFor();
     assert.equal(await page.locator('[data-test="opt-rokuro_wan"] .equipment-family').innerText(), "ストレート");
     assert.equal(await page.locator('[data-test="opt-rokuro_wan_phunnel"] .equipment-family').innerText(), "ファンネル");
-    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, "portrait-equipment-choices.png"), animations: "disabled" });
+    if (process.env.SHOTS) await savePortrait(page, { path: path.join(process.env.SHOTS, "portrait-equipment-choices.png"), animations: "disabled" });
     await comparison.locator("summary").click();
     const changed = comparison.locator("li").filter({ hasText: "80beat" }).locator(".vt-gear-stats .changed");
     assert.match((await changed.allTextContents()).join(" "), /一口で ＋12 → 15%/);
@@ -145,7 +146,7 @@ await suite("mix-temperature", async check => {
     for (const name of ["雲窯の椀ハガル", "雲窯の椀ファンネル"]) {
       assert.match(await comparison.locator("li").filter({ hasText: name }).textContent(), /適温の幅 1.04 → 1倍/);
     }
-    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, "portrait-equipment-comparison.png"), animations: "disabled" });
+    if (process.env.SHOTS) await savePortrait(page, { path: path.join(process.env.SHOTS, "portrait-equipment-comparison.png"), animations: "disabled" });
     await comparison.locator("summary").click();
     await page.locator('[data-test="opt-silicone_bowl"]').click();
     const flavorTab = id => page.locator(`.vtc-genres button[data-genre="${id}"]`);
@@ -211,7 +212,7 @@ await suite("mix-temperature", async check => {
       assert.equal(await page.locator('[data-test="mix-ratio-mint"]').textContent(), "比率 100%");
       assert.match(await page.locator('.flavor-row[data-flavor="mint"]').textContent(), /課題（支給）/);
       await assertFits(page, '.mix-temperature-preview, .mix-temperature, .mix-temperature-legend, [data-test="mix-ok"]');
-      await page.screenshot({ path: path.join(shots, `mix-temperature-preview-${name}.png`) });
+      await savePortrait(page, { path: path.join(shots, `mix-temperature-preview-${name}.png`) });
       await page.locator('[data-test="mix-ok"]').click(); await page.evaluate(() => QA.run);
       const mix = await page.evaluate(() => ({ mix: QA.cs.mix, mintStock: QA.core.state.flavorStock.mint || 0 }));
       assert.deepEqual(mix, { mix: { mint: 12 }, mintStock: 0 });
@@ -311,7 +312,7 @@ await suite("mix-temperature", async check => {
         await expectBands(page, bands.t);
         await assertFits(page, '.mix-temperature-preview, .mix-temperature-legend, [data-test="mix-ok"]');
         rows.push({ id, ...bands });
-        await page.screenshot({ path: path.join(shots, `thermal-${id}-${name}.png`) });
+        await savePortrait(page, { path: path.join(shots, `thermal-${id}-${name}.png`) });
         await page.locator('[data-test="mix-ok"]').click(); await page.evaluate(() => QA.run);
         // Same initial heat, weather, equipment, packing and two keep inputs; only the recipe changes.
         await page.evaluate(() => {
@@ -418,7 +419,7 @@ await suite("mix-temperature", async check => {
           && node.scrollHeight <= node.clientHeight + 1 && text.left >= box.left - 1 && text.right <= box.right + 1
           && text.top >= box.top - 1 && text.bottom <= box.bottom + 1 && node.contains(front);
       }), "The low/high label must fit and remain in front of the audience panel, including while coals are cooling");
-      await page.screenshot({ path: path.join(shots, `expression-${care ? "care" : "pull"}-${band}-landscape.png`) });
+      await savePortrait(page, { path: path.join(shots, `expression-${care ? "care" : "pull"}-${band}-landscape.png`) });
       // Finish each live stage before mounting the next shisha; a cancelled care is an error.
       await keep(page);
       if (!care) await keep(page);

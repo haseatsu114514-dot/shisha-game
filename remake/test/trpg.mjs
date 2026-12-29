@@ -391,7 +391,7 @@ test("every GM on the shelf has the whole set of table chatter, in the GM's and 
     assert.equal(block.lines[0].speaker, gm, "the GM speaks first: " + gm + " " + kind);
     for (const line of block.lines) {
       assert([gm, "hajime"].includes(line.speaker) && faces[line.speaker], line.speaker);
-      assert(!/。$/.test(line.text) && !line.text.includes("\n"), line.text);
+      assert(!/[。、\n]/.test(line.text), line.text);
       assert(Array.from(line.text).reduce((n, c) => n + (c.codePointAt(0) <= 255 ? 0.5 : 1), 0) <= 48, line.text);
     }
     // The dice rule changed (TRF01): a critical is any 20 and a fumble any 1 that ends in trouble, so the lines never say "ゾロ目" for them.

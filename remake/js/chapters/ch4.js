@@ -34,7 +34,6 @@ import { CH4_PROLOGUE, CH4_RESOLUTION, CH4_SCENE_BG, CH4_SCENE_BGM, CH4_DEFAULT_
 const CH4_SPOT_SCENES = CH4_SCENE_FILES.ch4_spots;
 import { chapterFourMapModel } from "./ch4-map-model.js";
 import { openShop } from "../daily/shop.js";
-import { canReflect, reflectAt } from "../daily/reflection.js";
 import { canChooseOverseasCompanion, chooseOverseasCompanion, overseasCompanionCandidates, overseasCompanion } from "../core/overseas-companion.js";
 import { chapterFourFinalDialogue, chapterFourDefeatDialogue, chapterFourPlanReview, chapterFourPlanTaste } from "./ch4-verdict.js";
 import { craftReviewLines } from "../craft/advice.js";
@@ -310,11 +309,11 @@ async function renderCompanionChoice(owner) {
   };
   const lovers = overseasCompanionCandidates(state);
   card(owner, "companion", "出発前・同行の選択",
-    lovers.length ? "ドバイへ一緒に行ける恋人は1人まで。ほかの恋人も、別の便で応援に来られる。"
-      : "今回は、一緒に行く恋人はいない。",
+    lovers.length ? "ドバイへ一緒に行ける恋人は1人まで ほかの恋人も 別の便で応援に来られる"
+      : "今回は 一緒に行く恋人はいない",
     [...lovers.map(id => button(owner, displayName(id, state, { context: "private" }), `companion-${id}`, choose(id))),
       button(owner, "同行なし", "companion-none", choose(null), !lovers.length)],
-    chapterFourPrepPending(state) ? "準備初日の昼はtonariで特訓。夜は地図で行き先を選べる。" : "");
+    chapterFourPrepPending(state) ? "準備初日の昼はtonariで特訓 夜は地図で行き先を選べる" : "");
 }
 
 /** 読んだ後にその場にいる人へ、心得の盤で灯した授業を相談できる場面（SBD91。灯していなければ何も起きない） */
@@ -324,7 +323,7 @@ async function renderScene(owner, scene, dayLabel) {
   await enterScene(bgUrl(CH4_SCENE_BG[scene.id]));
   const lover = scene.location === "tonari" ? await loverActions(owner, { home: true }) : [];
   if (!current(owner)) return;
-  card(owner, "scene", `${dayLabel ? `${dayLabel}・` : ""}${scene.label}`, `${scene.location}で、次の話を読む。`, [
+  card(owner, "scene", `${dayLabel ? `${dayLabel}・` : ""}${scene.label}`, `${scene.location}で 次の話を読む`, [
     button(owner, "続きを読む", "continue", async () => {
       if (!await readAndCommit(owner, scene.id)) return;
       // 結果発表の後、会場の片づけで王煙楼に相談する
@@ -378,11 +377,11 @@ async function loverActions(owner, { home = false } = {}) {
 }
 
 async function renderFree(owner) {
-  const model = chapterFourMapModel(state, { canReflect: canReflect() });
+  const model = chapterFourMapModel(state);
   await enterScene(bgUrl(model.background));
   const lover = await loverActions(owner);
   if (!current(owner)) return;
-  card(owner, "free", `DAY ${model.day}・自由行動`, `ドバイの街を歩く。大会まであと${model.daysLeft}日。`,
+  card(owner, "free", `DAY ${model.day}・自由行動`, `ドバイの街を歩く 大会まであと${model.daysLeft}日`,
     [...model.destinations.map(destination => {
       const choice = button(owner, destination.label, `go-${destination.id}`, () => visit(owner, destination.id), destination.kind === "end_day", destination.ok === false);
       if (choice.run) return choice;
@@ -414,13 +413,8 @@ async function renderDubaiDaily(owner) {
 
 /** 行き先の場面を順に再生してマップへ戻る。日が進むのは「その日を終える」だけ。 */
 async function visit(owner, id) {
-  const destination = chapterFourMapModel(state, { canReflect: canReflect() })?.destinations.find(item => item.id === id);
+  const destination = chapterFourMapModel(state)?.destinations.find(item => item.id === id);
   if (!current(owner) || !destination || destination.ok === false) return;
-  if (destination.kind === "reflect") {
-    await reflectAt("dubai_mosque");
-    if (current(owner)) await renderStage(owner);
-    return;
-  }
   if (destination.kind === "camel") {
     // ラクダレース（任意）。会話→レース→結果の会話と保存は ch4-camel-race.js が進める。レース中の中断は controller で止める。
     const controller = new AbortController();
@@ -503,8 +497,8 @@ async function renderEve(owner) {
     // 必須場面の後、大会日へ進む前に、前夜の過ごし方を一度だけ確定する（#1895）。
     if (!state.flags._ch4_evening) { await renderEvening(owner); return; }
     if (!await runTournamentEve() || !current(owner)) return;
-    // 夜の会話も経験に含め、精算してから内省する。既読の前夜をLOADしてもXPは積み増さない。
-    await presentNight({ evePlace: "dubai_waterside" });
+    // 夜の会話も経験に含めて精算する。既読の前夜をLOADしてもXPは積み増さない。
+    await presentNight();
     if (!current(owner)) return;
     if (!finishChapterFourEve(state)) throw new Error("前夜を終えられません");
     owner.growthDay = state.day;
@@ -519,7 +513,7 @@ async function renderEve(owner) {
   await enterScene(bgUrl(CH4_SCENE_BG[next.lead || next.id]));
   if (!current(owner)) return;
   card(owner, "eve", `DAY ${chapterFourEveDay(state)}・${dusk ? "前夜祭の日" : "前夜"}`,
-    dusk ? "夕方になった。前夜祭の前に、少し時間がある。" : "夜になった。大会の前に、済ませておくことが残っている。", [
+    dusk ? "夕方になった 前夜祭の前に 少し時間がある" : "夜になった 大会の前に 済ませておくことが残っている", [
       button(owner, "続きを読む", "continue", async () => {
         for (const id of [next.lead, next.id].filter(Boolean)) {
           if (!await readAndCommit(owner, id)) return;
@@ -532,7 +526,7 @@ async function renderEve(owner) {
           if (!await readAndCommit(owner, evening.scene)) return;
           await renderStage(owner);
         })),
-    ], dusk ? "夕方を過ごしても、明日の大会には影響しません。前夜祭が始まると終わります。" : "", next.id);
+    ], dusk ? "夕方を過ごしても 明日の大会には影響しません 前夜祭が始まると終わります" : "", next.id);
 }
 
 /**
@@ -574,8 +568,8 @@ async function renderBeachInvite(owner, invitees, page = 0) {
   if (paged && start + size < invitees.length) actions.push(button(owner, "ほかの人を見る", "beach-invite-more", () => renderBeachInvite(owner, invitees, page + 1)));
   actions.push(button(owner, "誰も誘わずに宿へ戻る", "beach-invite-none", () => finishBeach(owner, null)));
   card(owner, "beach-invite", `DAY ${chapterFourEveDay(state)}・前夜祭の日`,
-    "ひとまず解散になった。前夜祭まで、もう少しだけ時間がある。誰か誘う？", actions,
-    "誘っても誘わなくても、好感度や明日の大会には影響しません。", CH4_BEACH_SCENES.dusk);
+    "ひとまず解散になった 前夜祭まで もう少しだけ時間がある 誰か誘う？", actions,
+    "誘っても誘わなくても 好感度や明日の大会には影響しません", CH4_BEACH_SCENES.dusk);
 }
 
 async function finishBeach(owner, invited) {
@@ -593,7 +587,7 @@ async function renderArrival(owner, arrival) {
   if (!current(owner)) return;
   const another = [CH4_ARRIVAL_SCENES, CH4_FRIEND_ARRIVAL_SCENES, CH4_GUEST_ARRIVAL_SCENES].flatMap(Object.values)
     .some(id => chapterFourRead(state, id));
-  const text = another ? "別の便で応援に来てくれる人が、もう一人着いたらしい。" : "別の便で応援に来てくれる人が、ドバイに着いたらしい。";
+  const text = another ? "別の便で応援に来てくれる人が もう一人着いたらしい" : "別の便で応援に来てくれる人が ドバイに着いたらしい";
   card(owner, "arrival", `DAY ${chapterFourEveDay(state)}・前夜祭の日`, text, [
     button(owner, "続きを読む", "continue", async () => {
       // 最後まで読んだ時だけ確定・保存する。中断・LOADでは同じ到着からやり直す。
@@ -626,11 +620,11 @@ async function renderEvening(owner) {
   const name = displayName(partner, state, { context: "private" });
   await enterScene(bgUrl(CH4_EVENING_BG));
   if (!current(owner)) return;
-  card(owner, "evening", `DAY ${chapterFourEveDay(state)}・前夜`, `大会前夜。${name}と過ごす時間がある。`, [
+  card(owner, "evening", `DAY ${chapterFourEveDay(state)}・前夜`, `大会前夜 ${name}と過ごす時間がある`, [
     button(owner, `${name}と過ごす`, "evening-date",
       () => settle(selectChapterFourEvening(routes, state, partner)), true),
     button(owner, "ひとりで休む", "evening-rest", () => settle(selectChapterFourEvening(routes, state))),
-  ], "どちらを選んでも、明日の大会には影響しません。");
+  ], "どちらを選んでも 明日の大会には影響しません");
 }
 
 async function renderTournament(owner) {
@@ -646,9 +640,9 @@ async function renderTournament(owner) {
   }
   const format = progress.match?.craft ? progress.match.craft.tournamentFormat : formatForChapter(4);
   card(owner, "tournament", `DAY ${chapterFourTournamentDay(state)}・大会当日`,
-    format ? `規定${format.grams}g・審査${format.minutes}分・調整${format.rounds}回` : "会場へ向かう。",
+    format ? `規定${format.grams}g・審査${format.minutes}分・調整${format.rounds}回` : "会場へ向かう",
     [button(owner, "大会へ", "start", () => runTournament(owner), true)],
-    progress.attempts ? "同じ大会に、もう一度挑む。" : "", CH4_TOURNAMENT_SCENES.start);
+    progress.attempts ? "同じ大会に もう一度挑む" : "", CH4_TOURNAMENT_SCENES.start);
 }
 
 /** 確定済み result の票と順位だけを再表示する。再開時も投票・報酬には触れない。 */
@@ -659,7 +653,7 @@ async function showChapterFourCommittedResult(result) {
   const match = chapterFourProgress(state).match;
   const votes = result.votes || match?.votes;
   const judgeCount = Object.keys(votes || {}).length;
-  const notes = [result.failure ? "完了した工程から振り返ろう。" : `はじめは${result.rank}位。審査員の票が出揃った。`,
+  const notes = [result.failure ? "完了した工程から振り返ろう" : `はじめは${result.rank}位 審査員の票が出揃った`,
     ...(result.failure ? [] : [`総合 ${result.total.toFixed(1)} ／ ${parts}`]),
     ...craftReviewLines(match?.craft)];
   const mix = hasFlavorCardMix(match?.craft?.mix) ? { ...match.craft.mix } : null;
@@ -677,7 +671,7 @@ async function showChapterFourCommittedResult(result) {
     const { resultCountdown } = await import("../craft/result.js");
     const { CH4_CONTESTANTS } = await import("./ch4-tournament-state.js");
     await resultCountdown(match.craft, show_.countdownKind(result.rank), null, { contestants: CH4_CONTESTANTS, progress: match,
-      event: "HAZE: GRAND SMOKE", sub: match.finalOnly ? `審査員${judgeCount}人、持ち点の行方。` : `審査員${judgeCount}人、最後の持ち点の行方。`, nameOf: chapterFourNameOf });
+      event: "HAZE: GRAND SMOKE", sub: match.finalOnly ? `審査員${judgeCount}人 持ち点の行方` : `審査員${judgeCount}人 最後の持ち点の行方`, nameOf: chapterFourNameOf });
     retireScreen();
   }
   const options = [
@@ -797,15 +791,15 @@ async function renderDefeat(owner, variant = null, { fresh = false } = {}) {
 }
 
 const RECAP_STRATEGY = Object.freeze({
-  sakura: "桜を軸にした配合で、世界の卓に立った。",
-  peach: "桃を軸にした配合で、世界の卓に立った。",
-  tea: "茶を軸にした配合で、世界の卓に立った。",
+  sakura: "桜を軸にした配合で 世界の卓に立った",
+  peach: "桃を軸にした配合で 世界の卓に立った",
+  tea: "茶を軸にした配合で 世界の卓に立った",
 });
 
 /** 完了カードの振り返り。選んだ配合と、ドバイで足を運んだ場所だけを短く添える。 */
 function chapterFourRecap(value) {
   const { read } = chapterFourProgress(value);
-  const lines = ["世界大会を終え、日本へ戻った。"];
+  const lines = ["世界大会を終え 日本へ戻った"];
   const craft = chapterFourProgress(value).match?.craft;
   const strategy = craft ? chapterFourPlanReview(value, craft) : RECAP_STRATEGY[value.flags._ch4_strategy];
   if (strategy) lines.push(strategy);
@@ -815,9 +809,9 @@ function chapterFourRecap(value) {
   if (read.ch4_dubai_souq) visited.push("スーク");
   if (read.ch4_festa) visited.push("FESTA");
   if (read.ch4_dubai_cafe) visited.push("カフェ");
-  if (visited.length) lines.push(`ドバイでは${visited.join("・")}に足を運んだ。`);
-  if (read.ch4_alley_cafe_quiet) lines.push("路地のカフェで、静かな夜も過ごした。");
-  return lines.join("");
+  if (visited.length) lines.push(`ドバイでは${visited.join("・")}に足を運んだ`);
+  if (read.ch4_alley_cafe_quiet) lines.push("路地のカフェで 静かな夜も過ごした");
+  return lines.join(" ");
 }
 
 function renderComplete(owner) {
@@ -827,16 +821,16 @@ function renderComplete(owner) {
     await mod.beginChapterFive();
   }, true);
   const actions = completionActions(owner, button, next, { onTitle: () => { save(); location.reload(); } });
-  card(owner, "complete", "第四章・完", chapterFourRecap(state), actions, "第五章・機械仕掛けの神へ進めます。", "",
+  card(owner, "complete", "第四章・完", chapterFourRecap(state), actions, "第五章・機械仕掛けの神へ進めます", "",
   // 第1章と同じ比較。固定の祝福では能力を足さず、実際に伸びた分だけを重ねる。
   el("div.end-radar", { dataset: { test: test("growth") } }, [
     chapterGrowthChart(state, 300),
-    el("p", { text: "この章で伸びたもの ── 淡い面が章のはじめ、明るい面がいまの自分。" }),
+    el("p", { text: "この章で伸びたもの ── 淡い面が章のはじめ 明るい面がいまの自分" }),
   ]));
 }
 
 function renderError(owner, error) {
-  card(owner, "error", "第4章を再開できませんでした", "通信と保存地点を確認してください。読み終えた場面から再開できます。", [
+  card(owner, "error", "第4章を再開できませんでした", "通信と保存地点を確認してください 読み終えた場面から再開できます", [
     button(owner, "もう一度読み込む", "retry", chapterRetryAction(error, () => state.chapter === 4 ? resumeChapterFour() : beginChapterFour()), true),
     ...chapterRecoveryActions(error, owner, button, chapterFourProgress),
   ]);

@@ -1,6 +1,6 @@
 // Select only tools implemented on the served branch. Missing requested tools fail.
 import assert from "node:assert/strict";
-import { suite, storageSnapshot } from "./support.mjs";
+import { sourceStageSuite, storageSnapshot } from "./support.mjs";
 
 const arg = process.argv.slice(2);
 assert(arg.length <= 1 && (!arg.length || arg[0].startsWith("--tools=")), "Usage: node dev_tools.mjs [--tools=inspect,preview,rehearsal]");
@@ -70,7 +70,7 @@ async function rehearsal(page, id = "qa_browser") {
   return frame;
 }
 
-await suite("dev-tools", async check => {
+await sourceStageSuite("dev-tools", async check => {
   // Assertion lives in the test page; public API exposure is part of the check.
   async function ready(page) {
     await page.evaluate(() => {

@@ -52,6 +52,9 @@ export function wrapProblems(text, paginate) {
   return { pages, problems };
 }
 
+/** 画面に出る形。斧投げの一言は、短い札に出す最初の一文を改行で示している（全文を出す時は空白でつなぐ。minigames/axe.js）。 */
+export const shownText = (file, text) => file === "axe_versus.json" ? text.replaceAll("\n", " ") : text;
+
 /** 台詞 JSON から text を持つ行を集める（dialogue_id は親から引き継ぐ）。 */
 export function dialogueTexts(json, file) {
   const out = [];
@@ -59,7 +62,7 @@ export function dialogueTexts(json, file) {
     if (Array.isArray(node)) return node.forEach((x) => walk(x, id));
     if (!node || typeof node !== "object") return;
     const did = node.dialogue_id || id;
-    if (typeof node.text === "string" && node.text.trim()) out.push({ file, id: did || "", speaker: node.speaker || "", text: node.text });
+    if (typeof node.text === "string" && node.text.trim()) out.push({ file, id: did || "", speaker: node.speaker || "", text: shownText(file, node.text) });
     for (const [k, v] of Object.entries(node)) if (k !== "text" && v && typeof v === "object") walk(v, did);
   })(json, "");
   return out;

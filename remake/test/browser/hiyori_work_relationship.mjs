@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {suite,assertFits} from './support.mjs';
+import {sourceStageSuite,assertFits} from './support.mjs';
 async function setup(page){await page.evaluate(async()=>{
  window.W={core:await import('./js/core/state.js'),data:await import('./js/core/data.js'),vn:await import('./js/vn/engine.js'),daily:await import('./js/daily/hiyori.js'),route:await import('./js/core/hiyori-route.js'),bonds:await import('./js/daily/bonds.js'),romance:await import('./js/daily/romance.js')};
  await W.data.loadDeferredDialogues();
@@ -16,7 +16,7 @@ async function setup(page){await page.evaluate(async()=>{
  W.readHearts=(s=W.core.state)=>Object.assign(s.flags,{_hiyori_peach_talk_done:true,_hiyori_promise_done:true});
 });}
 async function work(page,answer=0){return page.evaluate(async answer=>{W.vn.vnTest.choose=()=>answer;const done=await W.daily.playHiyoriEvent('work_talk');if(done)W.readHearts();return done;},answer);}
-await suite('hiyori-work-relationship',async run=>{
+await sourceStageSuite('hiyori-work-relationship',async run=>{
  const check=(label,...args)=>!process.env.TEST_CASES||label.includes(process.env.TEST_CASES)?run(label,...args):Promise.resolve();
  await check('tonari-presence-question-can-play',async page=>{
   await setup(page);

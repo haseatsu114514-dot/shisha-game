@@ -170,7 +170,7 @@ s.chapter = 1;
 let scenario = (await openScenario()).done;
 button("B3").click();
 assert.equal(button("B3").dataset.status, "short", "Colored fire never pays a plain node");
-assert.match(stateLine(), /火種があと1つ要る。色の火は色のマスだけに使う/);
+assert.match(stateLine(), /火種があと1つ要る 色の火は色のマスだけに使う/);
 assert.doesNotMatch(stateLine(), /あと-/);
 await closeScenario(scenario);
 
@@ -214,7 +214,7 @@ Object.assign(g, { nodes: ["B3", "B6", "B9"], paid: { B3: { any: 1 }, B6: { any:
   hidane: { any: 17, body: 0, sense: 0, wisdom: 0 }, earned: growth.BOARD_TOTAL, target: null });
 scenario = (await openScenario()).done;
 button("BG1").click();
-assert.match(root.querySelector(".gb-p-sub").textContent, /上限に届いた後は、火種でも灯せる/);
+assert.match(root.querySelector(".gb-p-sub").textContent, /上限に届いた後は 火種でも灯せる/);
 assert.equal(root.querySelector('[data-test="board-light"]').textContent, "灯す（火種1）");
 lightSelected();
 button("K07").click(); lightSelected();
@@ -274,7 +274,7 @@ await closeScenario(scenario);
 g.nodes = [mentalId];
 scenario = (await openScenario()).done;
 button("K13").click();
-assert.equal(overlapText(), "同じ効果の✦「弾消しで回復」を習得済み。重ねても増えない");
+assert.equal(overlapText(), "同じ効果の✦「弾消しで回復」を習得済み 重ねても増えない");
 assert.match(sideText(), /火種6/, "The note does not change K13's cost (7→6 in v16, SBD157)");
 openSense(); button(mentalId).click();
 assert.equal(overlapText(), null, "The owned side itself has no note");
@@ -285,13 +285,13 @@ scenario = (await openScenario()).done;
 button("K13").click();
 assert.equal(overlapText(), null, "The owned skill itself has no note");
 openSense(); button(mentalId).click();
-assert.equal(overlapText(), "大会の蒸らしでは、習得済みの「声援」と同じ効果。重ねても増えない",
+assert.equal(overlapText(), "大会の蒸らしでは 習得済みの「声援」と同じ効果 重ねても増えない",
   "K13 only covers tournaments, so the ✦ square overlaps there only");
 await closeScenario(scenario);
 g.nodes = [];
 // 組み直しの下書きで灯した同じ効果も「習得済み」と知らせる。灯した後の自分自身・関係の無いマスには出さない
-assert.equal(board.overlapNote(board.NODE_BY_ID.K13, { nodes: [] }, new Set([mentalId])), "同じ効果の✦「弾消しで回復」を習得済み。重ねても増えない");
-assert.equal(board.overlapNote(board.NODE_BY_ID[mentalId], { nodes: [] }, new Set(["K13"])), "大会の蒸らしでは、習得済みの「声援」と同じ効果。重ねても増えない");
+assert.equal(board.overlapNote(board.NODE_BY_ID.K13, { nodes: [] }, new Set([mentalId])), "同じ効果の✦「弾消しで回復」を習得済み 重ねても増えない");
+assert.equal(board.overlapNote(board.NODE_BY_ID[mentalId], { nodes: [] }, new Set(["K13"])), "大会の蒸らしでは 習得済みの「声援」と同じ効果 重ねても増えない");
 assert.equal(board.overlapNote(board.NODE_BY_ID.K13, { nodes: ["K13", mentalId] }, new Set(["K13", mentalId])), null);
 assert.equal(board.overlapNote(board.NODE_BY_ID.K12, { nodes: [mentalId] }, new Set([mentalId])), null);
 console.log("PASS board overlap note: K13 and ✦mental (same OR condition) say 「重ねても増えない」 before lighting; owned/respec-draft wording; no cost change");

@@ -1,4 +1,5 @@
 // Isolated production VN + exchange + real save/load UI; no full chapter playthrough.
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -109,7 +110,7 @@ try {
       return { stage:rect(document.querySelector('.mo-lime')), toast:rect(document.querySelector('.mo-lime-toast')),
         phone:rect(document.querySelector('.mo-lime-phone')), rows:[...document.querySelectorAll('.mo-lime-row')].map(rect) };
     });
-    await page.screenshot({ path: path.join(out, label + '-exchange.png') });
+    await savePortrait(page, { path: path.join(out, label + '-exchange.png') });
     for (const r of [boxes.toast, boxes.phone, ...boxes.rows]) {
       assert(r.x >= boxes.stage.x - 1 && r.y >= boxes.stage.y - 1);
       assert(r.x + r.w <= boxes.stage.x + boxes.stage.w + 1);

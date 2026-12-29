@@ -20,18 +20,18 @@ export function tournamentResultReason(rows, { rounds, quality, beforeLast, care
   const beforeWinner = beforeLast?.[0]?.id;
   if (beforeWinner && beforeWinner !== winner.id && (won || beforeWinner === mine.id)) {
     const place = won ? "はじめが首位に立った" : "首位を奪われた";
-    return margin === 0 ? `千翠の最後の1点で同点。判定で${place}。` : `千翠の最後の1点で${place}。`;
+    return margin === 0 ? `千翠の最後の1点で同点 判定で${place}` : `千翠の最後の1点で${place}`;
   }
   if (margin === 0) {
     const result = won ? "首位に立った" : "首位に届かなかった";
     return quality?.[winner.id] > quality?.[other.id]
-      ? `持ち点は同点。一台の出来栄えで${result}。`
-      : `持ち点は同点。同点時の判定で${result}。`;
+      ? `持ち点は同点 一台の出来栄えで${result}`
+      : `持ち点は同点 同点時の判定で${result}`;
   }
 
   // 最終評価だけの試合（FVO）: 途中の回は票なし（null）で、最後の一回だけ。
   if (Array.isArray(rounds) && rounds.length === labels.length && rounds.slice(0, -1).every(round => round === null) && rounds.at(-1))
-    return won ? `最後の投票で、2位に${margin}点差をつけた。` : `最後の投票で、首位に${margin}点及ばなかった。`;
+    return won ? `最後の投票で 2位に${margin}点差をつけた` : `最後の投票で 首位に${margin}点及ばなかった`;
   // 途中から記録を始めた旧セーブでは、全工程を比較できる時だけ決め手を挙げる。
   let swing = 0, decidingRound;
   if (labels.every((_, i) => rounds?.[i])) {
@@ -43,17 +43,17 @@ export function tournamentResultReason(rows, { rounds, quality, beforeLast, care
   }
   if (decidingRound) {
     const gap = won ? `2位より${swing}点多く取った` : `首位に${swing}点及ばなかった`;
-    return `${decidingRound}で、${gap}${margin !== swing ? `。最終${margin}点差` : ""}。`;
+    return `${decidingRound}で ${gap}${margin !== swing ? ` 最終${margin}点差` : ""}`;
   }
-  return won ? `持ち点で2位に${margin}点差をつけた。` : `首位に持ち点で${margin}点及ばなかった。`;
+  return won ? `持ち点で2位に${margin}点差をつけた` : `首位に持ち点で${margin}点及ばなかった`;
 }
 
 /** 第5章の挙手は二台分の合計。台ごとの票を読み、工程別の票は仮定しない。 */
 export function exhibitionResultReason(tally) {
   const second = tally.second.hajime - tally.second.machine;
   const total = tally.total.hajime - tally.total.machine;
-  if (total > 0) return `二台目の挙手で${second}票差をつけ、合計${total}票差で逆転した。`;
-  if (total === 0) return `二台目で${second}票差を返し、合計で並んだ。`;
-  return second < 0 ? `二台目で${-second}票差がつき、合計で${-total}票届かなかった。`
-    : `二台目は同票。一台目の${-total}票差が残った。`;
+  if (total > 0) return `二台目の挙手で${second}票差をつけ 合計${total}票差で逆転した`;
+  if (total === 0) return `二台目で${second}票差を返し 合計で並んだ`;
+  return second < 0 ? `二台目で${-second}票差がつき 合計で${-total}票届かなかった`
+    : `二台目は同票 一台目の${-total}票差が残った`;
 }

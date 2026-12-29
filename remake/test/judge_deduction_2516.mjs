@@ -10,7 +10,7 @@ const width = text => [...text].reduce((sum, char) => sum + (char.charCodeAt(0) 
 // 一行に収まる・句点や改行を含まない。博士は味そのものを評さない。
 for (const judge of judges) for (const [key, text] of Object.entries(JUDGE_DEDUCTION_LINES[judge])) {
   assert(width(text) <= 22, `${judge}/${key} exceeds the one-line copy budget`);
-  assert(!/[\n。]/u.test(text), `${judge}/${key}`);
+  assert(!/[\n。、]/u.test(text), `${judge}/${key}`);
   if (judge === "dr_charcoal") assert(!/味|香り/u.test(text), `dr_charcoal/${key} must not judge taste`);
 }
 

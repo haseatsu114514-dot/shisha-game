@@ -32,21 +32,21 @@ const CALL_KIND = Object.freeze({ mashiro: "電話", noor: "テレビ電話" });
 // はじめの呼び方（別れ話の台本の地の文・台詞と同じ）。ほかの相手は、私的な場面の呼び名（みんとは「栞さん」）
 const CALL = Object.freeze({ tsumugi: "つむぎちゃん", rio: "凛想さん", hiyori: "ひよりさん", mashiro: "ましろちゃん", noor: "ヌールさん" });
 /** 別れ話の前の一拍（地元の恋人は帰り道、遠くの恋人は夜の電話） */
-export const strainTalkBeat = id => remote(id) ? `——夜、${name(id)}から${CALL_KIND[id] || "電話"}がかかってきた。`
-  : `——帰り道、${name(id)}が待っていた。`;
+export const strainTalkBeat = id => remote(id) ? `——夜 ${name(id)}から${CALL_KIND[id] || "電話"}がかかってきた`
+  : `——帰り道 ${name(id)}が待っていた`;
 const name = (id) => CALL[id] || callName(id, state, { context: "private" });
 
 // はじめの独り言（朝に一度だけ）。LIMEを開かない人にも、何がまずいのかが分かるように理由ごとに言う
 const MONOLOGUE = {
   1: {
-    unread: (n) => `（……${n}のLIME、まだ開いていない）`,
-    decline: (n) => `（……${n}の誘いを、続けて断っている）`,
-    suspect: (n) => `（……最近、${n}とちゃんと話せていない）`,
+    unread: (n) => `（……${n}のLIME まだ開いていない）`,
+    decline: (n) => `（……${n}の誘いを 続けて断っている）`,
+    suspect: (n) => `（……最近 ${n}とちゃんと話せていない）`,
   },
   2: {
-    unread: (n) => `（……${n}のLIMEを、ずっと放ってある。まずい）`,
-    decline: (n) => `（……${n}を、ずっと待たせている。まずい）`,
-    suspect: (n) => `（……${n}の目が、前より鋭い気がする）`,
+    unread: (n) => `（……${n}のLIMEを ずっと放ってある まずい）`,
+    decline: (n) => `（……${n}を ずっと待たせている まずい）`,
+    suspect: (n) => `（……${n}の目が 前より鋭い気がする）`,
   },
 };
 
@@ -107,12 +107,12 @@ export async function maybeStrainTalk(beat, { busyNight = false } = {}) {
   const who = name(pick.id);
   settleStrainTalk(state, pick.id, outcome);
   save();
-  if (outcome === "end") toast(`${who}と、友達に戻った。`, { ms: 4600 });
+  if (outcome === "end") toast(`${who}と 友達に戻った`, { ms: 4600 });
   return true;
 }
 
 // やり直しを申し込むかどうか（告白の前の一拍 romance.js の gateScene と同じ形）。申し込むのは、はじめのほうから
-const REUNION_WAIT = { speaker: "", text: "（……同じことを繰り返さないと、言い切れるだろうか。もう少し、考えよう）" };
+const REUNION_WAIT = { speaker: "", text: "（……同じことを繰り返さないと 言い切れるだろうか もう少し 考えよう）" };
 const reunionGate = (id) => {
   // ほかに交際相手がいる時だけ、約束の前に一度立ち止まる（#5259。core/romance-hesitation.js）。独身なら現稿の二択。
   const pause = reunionHesitation(state, id, name(id));
@@ -121,12 +121,12 @@ const reunionGate = (id) => {
     metadata: { private_scene: true },
     lines: [
       ...(pause ? pause.lines : [
-        { speaker: "", text: `（……${name(id)}と友達に戻った、あの夜のことを考えてしまう）` },
-        { speaker: "", text: "（今度は、俺からちゃんと話したい）" },
+        { speaker: "", text: `（……${name(id)}と友達に戻った あの夜のことを考えてしまう）` },
+        { speaker: "", text: "（今度は 俺からちゃんと話したい）" },
       ]),
       { type: "choice", id: "strain_reunion_gate", prompt: "再告白について聞かれている", choices: pause ? pause.choices : [
-        { text: "もう一度、気持ちを伝える", next: "go" },
-        { text: "……今は、やめておく", next: "wait" },
+        { text: "もう一度 気持ちを伝える", next: "go" },
+        { text: "……今は やめておく", next: "wait" },
       ] },
     ],
     branches: {
@@ -146,7 +146,7 @@ export async function maybeStrainReunion(beat, { busyNight = false } = {}) {
   const scene = DB.dialogues[`strain_reunion_${id}`];
   if (!scene?.lines?.length) return false;
   delete state.flags[STRAIN_REUNION_FLAG];
-  await beat(`（……${name(id)}の顔が、ふと浮かんだ）`);
+  await beat(`（……${name(id)}の顔が ふと浮かんだ）`);
   if (state !== owner) return false;
   const gate = await play(reunionGate(id), { bg: sceneBgFor(id) });
   if (state !== owner) return false;
@@ -160,7 +160,7 @@ export async function maybeStrainReunion(beat, { busyNight = false } = {}) {
   if (!settleStrainReunion(state, id)) return false;
   rejoinLover(id);
   save();
-  toast(`${who}と、もう一度付き合うことになった。`, { ms: 4600 });
+  toast(`${who}と もう一度付き合うことになった`, { ms: 4600 });
   return true;
 }
 

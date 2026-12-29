@@ -1,6 +1,6 @@
 // 縦の卓を実寸で検査する。札、審査の数字、案内、設定をすべて対象にする。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 import { trial, ui, hand, tap, phase, start, settle, checkBoxes } from "./ichidai_support.mjs";
 
 async function readable(page, scene) {
@@ -55,7 +55,7 @@ async function readable(page, scene) {
   assert.deepEqual(problems, [], scene);
 }
 
-await suite("ichidai-phone-text", async check => {
+await sourceStageSuite("ichidai-phone-text", async check => {
   for (const [width, height, players] of [[390, 844, 2], [320, 568, 2], [320, 568, 4], [430, 932, 4]]) {
     await check(`portrait-${width}x${height}-${players}`, async page => {
       assert.equal(await page.locator("#rotate-hint").isVisible(), false);

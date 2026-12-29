@@ -1,7 +1,7 @@
 // 選ぶ工程の初回説明（#3028「説明の次にボタン」）: 初回は説明が先に出て閉じるまで操作できず、
 // 既読が残るので2回目は直接操作できる。support.mjs の stepIntro オプションでこのスイートだけ案内を出す。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 async function init(page) {
   await page.evaluate(async () => {
@@ -19,7 +19,7 @@ async function init(page) {
   });
 }
 
-await suite("step-intro", async check => {
+await sourceStageSuite("step-intro", async check => {
   await check("mix-intro-first-time-only", async page => {
     await init(page);
     await page.evaluate(async () => {

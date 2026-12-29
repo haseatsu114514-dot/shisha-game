@@ -80,12 +80,12 @@ export function detail(id) {
   const c = CARDS[id];
   const mates = Object.values(CARDS).filter(b => b.id === c.partner || b.partner === id);
   const names = mates.map(b => `「${b.name}」`).join("か");
-  const combo = c.kind === "trick" ? "技は基本2点。ペアは成立しません。1枚目に出すと相手の追熱を封じます（専属サメちゃんは突破）。" :
-    `${c.kind === "staff" ? "ブレンド" : "キャスト"}と組むと＋1点。${names ? names + "となら代わりに＋2点。" : ""}`;
+  const combo = c.kind === "trick" ? "技は基本2点 ペアは成立しません 1枚目に出すと相手の追熱を封じます（専属サメちゃんは突破）" :
+    `${c.kind === "staff" ? "ブレンド" : "キャスト"}と組むと＋1点${names ? ` ${names}となら代わりに＋2点` : ""}`;
   return `<div class="info">
     <div class="traits">${suitMark(c.suit)} ・ ${label[c.kind]} ・ ${c.title}</div>
     <h3>${c.name}</h3>
     <p>適温 ${range(c)}　出した後の熱 ${shift(c.delta)}</p><p>${combo}</p>
-    ${c.leaf && c.leaf !== id ? `<p>口火と専属りおの判定は「${CARDS[c.leaf].name}」と同じです。</p>` : ""}
+    ${c.leaf && c.leaf !== id ? `<p>口火と専属りおの判定は「${CARDS[c.leaf].name}」と同じです</p>` : ""}
   </div>`;
 }

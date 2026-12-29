@@ -96,7 +96,8 @@ python3 tools/check_dialogue_references.py --base origin/main --json
 `text-style` スキルの規範に沿った目安です（正本チェックは `python3 tools/lint_dialogue.py`）。
 
 - **全角48字超** … ページ区切りを確認する目安です。文字幅・文節・強調・本心によって分割は変わります。字数だけで本文を分割・改稿しないでください。
-- **句読点** は「レビュー一覧」から個別に確認します。旧表記への自動整形は行いません。
+- **句読点** は「レビュー一覧」で前後の台詞を見ながら個別に確認します。台詞・地の文ともに文末には何も付けず、区切りが要るところに半角スペースを1つ入れます。「わかりました。じゃあ、明日。」は「わかりました じゃあ 明日」になります。
+  店名「貴方ノ為ノ此ノ煙。」の句点と、画面に出ない報酬キューの区切りは残してください。
 - **手動改行を含む** … `autoWrap` に任せるのが基本。演出でどうしても要るときだけ。
 
 ## 改行と確認の方針
@@ -123,7 +124,7 @@ python3 tools/check_dialogue_references.py --base origin/main --json
 現行版（`remake/`）は `data/dialogue/*.json` を直接読むので、ビルドは不要です。保存後、ゲームを再読み込みすれば反映されます。
 
 - **台詞の検査** で `python3 tools/lint_dialogue.py` と `python3 tools/check_dialogue_links.py` を実行します。保存時には `tools/check_dialogue_text_only.py` の処理で許可した本文だけの変更か照合しています。
-- **折り返しと変更分の組版** は任意の追加検査です。`node remake/test/text_wrap.mjs` と、今回の変更がある場合は `node tools/check_changed_dialogue_layout.mjs --records … --output …` を実行します。後者にはPlaywrightとChromiumが必要です。通常レイアウトの4条件を検査して結果を表示し、一時ファイルは終了時に片付けます。縦本編のボタンや演出、補間後の表示は別に確認します。
+- **折り返しと変更分の組版** は任意の追加検査です。`node remake/test/text_wrap.mjs` と、今回の変更がある場合は `node tools/check_changed_dialogue_layout.mjs --records … --output …` を実行します。後者にはPlaywrightとChromiumが必要です。縦画面の会話欄を4条件（390×844、320×568、幅を狭めた場合、本心を併記した場合）で検査して結果を表示し、一時ファイルは終了時に片付けます。縦本編のボタンや演出、補間後の表示は別に確認します。
 - 書き直すと以前の検査結果は古くなります。「Git反映」は毎回、現在の台詞と分岐の検査を通してから対象をもう一度照合します。
 
 ## リポジトリに反映する（コミット & プッシュ）
@@ -156,4 +157,5 @@ python3 tools/check_dialogue_references.py --base origin/main --json
 ## 関連
 
 - 句読点・改行の規範: `.claude/skills/text-style/SKILL.md`
+- 表記の変更候補を確認するには、リポジトリのルートで `python3 tools/tidy_dialogue_text.py --dry-run` を実行します。ファイルは書き換えません。
 - 構造リンタ: `python3 tools/lint_dialogue.py`（旧名混入・話者ID・行長・報酬キュー・句読点）

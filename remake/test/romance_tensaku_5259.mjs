@@ -77,9 +77,9 @@ const hiyoriConfessionScript = pureFunction("daily/romance.js", "hiyoriConfessio
   assert.equal(reunionHesitation({ lovers: [] }, "tsumugi", "つむぎちゃん"), null);
   assert.equal(reunionHesitation({ lovers: ["tsumugi"] }, "tsumugi", "つむぎちゃん"), null, "the target is not another lover");
   const known = reunionHesitation({ lovers: ["minto"], flags: { _minto_name_known: true } }, "tsumugi", "つむぎちゃん");
-  assert.deepEqual(texts(known.lines), ["（……栞さんの顔が浮かんだ）", "（つむぎちゃんに、今度はちゃんと向き合うって、俺、言えるのか）"]);
-  assert.deepEqual(known.choices.map(c => [c.text, c.next]), [["今は、やめておく", "wait"], ["それでも、もう一度付き合ってほしいと伝える", "go"]]);
-  assert.deepEqual(texts(known.go), ["（……付き合ってる人がいることは、言わないでおく）"]);
+  assert.deepEqual(texts(known.lines), ["（……栞さんの顔が浮かんだ）", "（つむぎちゃんに 今度はちゃんと向き合うって 俺 言えるのか）"]);
+  assert.deepEqual(known.choices.map(c => [c.text, c.next]), [["今は やめておく", "wait"], ["それでも もう一度付き合ってほしいと伝える", "go"]]);
+  assert.deepEqual(texts(known.go), ["（……付き合ってる人がいることは 言わないでおく）"]);
   const two = reunionHesitation({ lovers: ["minto", "rio"], flags: {} }, "tsumugi", "つむぎちゃん");
   assert.deepEqual(texts(two.lines).slice(0, 2), ["（……みんとさんの顔が浮かんだ）", "（……凛想さんの顔が浮かんだ）"], "everyone, by the names he knows");
   const strain = source("daily/lover-strain.js");

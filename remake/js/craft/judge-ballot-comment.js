@@ -21,7 +21,7 @@ function describeBlend(leaves, requiredFlavor) {
     const side = leaves.filter(leaf => leaf.family !== requiredFlavor);
     const categories = [...new Set(side.map(leaf => leaf.category))].join("と");
     const { base } = mixPercents({ base: requiredGrams, side: total - requiredGrams });
-    return `課題の葉が${base}％、残りは${categories}`;
+    return `課題の葉が${base}％ 残りは${categories}`;
   }
 
   const groups = new Map();
@@ -34,7 +34,7 @@ function describeBlend(leaves, requiredFlavor) {
 
   const [[category, grams], ...side] = [...groups].sort((a, b) => b[1] - a[1]);
   const { base } = mixPercents({ base: grams, side: total - grams });
-  return `${category}が${base}％、残りは${side.map(([name]) => name).join("と")}`;
+  return `${category}が${base}％ 残りは${side.map(([name]) => name).join("と")}`;
 }
 
 export function ballotFlavorComment(judge, mix, requiredFlavor) {

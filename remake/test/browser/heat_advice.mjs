@@ -1,8 +1,8 @@
 // #694: real runHeat -> resultCard -> audience advice. No private-function extraction.
 import assert from "node:assert/strict";
-import { suite, storageSnapshot } from "./support.mjs";
+import { sourceStageSuite, storageSnapshot } from "./support.mjs";
 
-await suite("heat-advice", async check => {
+await sourceStageSuite("heat-advice", async check => {
   const cases = [
     ["tutorial", "late-auto"], ["tutorial", "early"], ["tutorial", "mixed"],
     ["drill", "late-auto"], ["drill", "early"], ["drill", "mixed"],
@@ -62,7 +62,7 @@ await suite("heat-advice", async check => {
       await feedback.waitFor({ state: "visible" });
       const text = await feedback.textContent();
       if (pattern === "late-auto") {
-        assert.match(text, /取り出しが遅れた.*炭がフラッシュしたら、待たずに取り出そう/);
+        assert.match(text, /取り出しが遅れた.*炭がフラッシュしたら 待たずに取り出そう/);
         assert(!/消えるまで待|焦らず待/.test(text), "Late timeout must not advise waiting longer");
       } else if (pattern === "early") {
         assert.match(text, /早く取り出した.*フラッシュの合図まで待とう/);
@@ -75,7 +75,7 @@ await suite("heat-advice", async check => {
       await page.locator('[data-test="step-details"]').click();
       if (pattern !== "early") {
         // #4198: この2パターンの「過ぎた炭」は全て自動落下。結果の行は自動落下用の文になる。
-        assert.match(await page.locator(".rc-lines").innerText(), /自動で落ちた炭は、取り上げた炭より評価が低い/);
+        assert.match(await page.locator(".rc-lines").innerText(), /自動で落ちた炭は 取り上げた炭より評価が低い/);
       }
       assert(!/次は.*待とう/.test(summary), "The summary must describe the picks without contradicting timing advice");
       // #4198: 自動落下の炭は工程点14に下がったため、見守る人の評価も△になる（旧仕様は○）。

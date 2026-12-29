@@ -2,7 +2,7 @@
 // リアルタイム受信のように打ち込み演出つきで1件ずつ流さず、開いた瞬間にまとめて出す。
 // 場面の中で届く物語分（story）は従来どおり1件ずつ流れることもあわせて確認する。
 import assert from "node:assert/strict";
-import { suite, baseURL } from "./support.mjs";
+import { sourceStageSuite, baseURL } from "./support.mjs";
 
 const control = (page, test) => page.locator(`[data-test="${test}"]`);
 
@@ -28,7 +28,7 @@ const OBSERVER = () => {
   }).observe(document.body, { childList: true, subtree: true });
 };
 
-await suite("lime-unread-bulk", async check => {
+await sourceStageSuite("lime-unread-bulk", async check => {
   await check("portrait-list-reply-without-hidden-phone", async page => {
     await page.evaluate(async () => {
       const { newGame } = await import("./js/core/state.js");

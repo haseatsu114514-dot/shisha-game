@@ -4,58 +4,70 @@
 // who＝名前に添える肩書き。はじめか、その店とのつながりを一言で。puppet＝腹話術（表情 ventriloquism）の間に話している相棒。
 // talk＝対戦前の会話でその人が来ている回だけ入る掛け合い、cheer＝はじめが勝った後のひとこと（どちらも話者・本文・表情。script.js の ["guest"] に入る）。
 // 次の行が常連のひとことになる店では、画面に店主が残るように店主の台詞で終える。
-import { characterArtStem } from "../core/portrait-resolver.js";
 import { mobUrl } from "../../previews/portrait-stage/mob-art.mjs";
 
-// 選択画面と記念カードは、会話でも見せる表情をそろえる。
-const expressions = { naru: "smile", ageha: "normal", adam: "serious", minto: "wink", dr_charcoal: "serious" };
-export const selectionPortrait = (id, face = expressions[id]) => {
-  const stem = characterArtStem(id);
-  return `img/sprites/character_variants/new/handdrawn/${stem}/chr_${stem}_${face}.webp`;
+// 選手6人の立ち絵。目の位置と身長は元絵の896×1200の座標に合わせてある。
+// 表情を指定しない選択札・記念カード・タイトルは同じ絵を使う。
+const expressions = { hajime: "serious", naru: "smile", ageha: "normal", adam: "serious", minto: "wink", dr_charcoal: "serious" };
+export const selectionPortrait = (id, face = expressions[id]) =>
+  Object.hasOwn(expressions, id) ? `img/ui/versus/dot/${id}_${face}.webp` : null;
+
+// 会話用の差分だけ。選手や投票札には加えず、第1章の通常絵は同じファイルを参照する。
+const guestFaces = {
+  sumi: ["smile"], samechan: ["smile", "ventriloquism"], maki: ["smile", "excited"],
+  tsumugi: ["normal", "smile"], sai: ["smile"], hiyori: ["sad", "smile"],
+  mashiro: ["normal", "smile", "surprise"], kumicho: ["smile", "smug"],
+  rio: ["smile"], steve: ["smile"], pakki: ["smile", "excited"],
 };
+export function guestPortrait(id, face) {
+  if (face === "normal" && (id === "sumi" || id === "pakki")) {
+    return `img/sprites/character_variants/dot/${id}/chr_${id}_normal.webp`;
+  }
+  return guestFaces[id]?.includes(face) ? `img/ui/versus/dot/guests/${id}_${face}.webp` : null;
+}
 
 export const visitors = {
   naru: [
     {
       id: "sumi", name: "スミさん", who: "はじめの師匠",
       talk: [
-        ["naru", "おいはじめ。なんで客席に、お前の師匠がいるんだよ", "surprise"],
-        ["sumi", "ただの客だ。口は出さねえ。……はじめ、肩の力抜け", "smile"],
+        ["naru", "おいはじめ なんで客席に お前の師匠がいるんだよ", "surprise"],
+        ["sumi", "ただの客だ 口は出さねえ ……はじめ 肩の力抜け", "smile"],
         ["naru", "もう出してるじゃねえか", "surprise"],
-        ["hajime", "スミさん、うちの店は……？"],
-        ["sumi", "閉めてきた。店主も見習いも、ここにいるからな", "smile"],
+        ["hajime", "スミさん うちの店は……？"],
+        ["sumi", "閉めてきた 店主も見習いも ここにいるからな", "smile"],
       ],
       cheer: [
-        ["sumi", "いい火だった。……なる、うちの見習いに負けた気分はどうだ", "smile"],
-        ["naru", "スミさん、いちばん嬉しそうな顔してるぞ", "smile"],
+        ["sumi", "いい火だった ……なる うちの見習いに負けた気分はどうだ", "smile"],
+        ["naru", "スミさん いちばん嬉しそうな顔してるぞ", "smile"],
       ],
     },
     {
       id: "samechan", name: "サメちゃん", who: "シーシャ屋SHISHARKの店主",
       puppet: { name: "コロちゃん", who: "サメちゃんの相棒" },
       talk: [
-        ["samechan", "なる、開店の準備を見てもろうた礼じゃ。今日は応援に来たのじゃ", "smile"],
-        ["naru", "おう、好きなとこ座れよ。……コロちゃんも一席いるのか？", "surprise"],
-        ["samechan", "余の席である。尾びれを振れる広さにせよ", "ventriloquism"],
-        ["a", "そこ、最前列なのに……どうぞ、王様"],
+        ["samechan", "なる 開店の準備を見てもろうた礼じゃ 今日は応援に来たのじゃ", "smile"],
+        ["naru", "おう 好きなとこ座れよ ……コロちゃんも一席いるのか？", "surprise"],
+        ["samechan", "余の席である 尾びれを振れる広さにせよ", "ventriloquism"],
+        ["a", "そこ 最前列なのに……どうぞ 王様"],
       ],
       cheer: [
-        ["samechan", "負けた台も、褒めてつかわす。甘かったぞ", "ventriloquism"],
-        ["naru", "……王様に慰められてるよ、俺", "sad"],
+        ["samechan", "負けた台も 褒めてつかわす 甘かったぞ", "ventriloquism"],
+        ["naru", "……王様に慰められてるよ 俺", "sad"],
       ],
     },
     {
       id: "maki", name: "斧崎マキ", who: "斧投げBarの店主",
       talk: [
-        ["maki", "はじめ、肩の力抜きな！ うちで斧投げるときと同じだよ！", "smile"],
+        ["maki", "はじめ 肩の力抜きな！ うちで斧投げるときと同じだよ！", "smile"],
         ["a", "斧……？"],
-        ["hajime", "斧投げBarの店主さんです。今日は、投げません"],
-        ["naru", "ここ、俺の店だよな。俺の応援はねえのか？", "surprise"],
-        ["maki", "あるよ！ なるは、まず手首だね！", "excited"],
+        ["hajime", "斧投げBarの店主さんです 今日は 投げません"],
+        ["naru", "ここ 俺の店だよな 俺の応援はねえのか？", "surprise"],
+        ["maki", "あるよ！ なるは まず手首だね！", "excited"],
       ],
       cheer: [
-        ["maki", "ふたりとも、いい手首だったよ！ 次は斧で勝負しな！", "excited"],
-        ["naru", "……それなら、俺が勝てるのか？", "surprise"],
+        ["maki", "ふたりとも いい手首だったよ！ 次は斧で勝負しな！", "excited"],
+        ["naru", "……それなら 俺が勝てるのか？", "surprise"],
       ],
     },
   ],
@@ -63,73 +75,73 @@ export const visitors = {
     {
       id: "tsumugi", name: "つむぎ", who: "はじめのバイト先の常連",
       talk: [
-        ["tsumugi", "……お店に行ったら、はじめさん、いなかったので", "normal"],
-        ["hajime", "つむぎちゃん！？ うちの常連さんが、なんでここに"],
-        ["tsumugi", "……手元、描きに来ました。負けたところも、ちゃんと", "smile"],
+        ["tsumugi", "……お店に行ったら はじめさん いなかったので", "normal"],
+        ["hajime", "つむぎちゃん！？ うちの常連さんが なんでここに"],
+        ["tsumugi", "……手元 描きに来ました 負けたところも ちゃんと", "smile"],
       ],
-      cheer: [["tsumugi", "……アイス、もう描いてあります。三段で", "smile"]],
+      cheer: [["tsumugi", "……アイス もう描いてあります 三段で", "smile"]],
     },
     {
       id: "sai", name: "六角サイ", who: "ボドゲカフェの店長",
       talk: [
-        ["sai", "おや。もう勝敗がついたんですか？", "smile"],
-        ["hajime", "ついてません。……サイさん、ボドゲカフェは？"],
-        ["sai", "お休みにしました。勝負ごとは、見逃せませんので", "smile"],
+        ["sai", "おや もう勝敗がついたんですか？", "smile"],
+        ["hajime", "ついてません ……サイさん ボドゲカフェは？"],
+        ["sai", "お休みにしました 勝負ごとは 見逃せませんので", "smile"],
       ],
-      cheer: [["sai", "おや。では、アイスは店長のおごりですね", "smile"]],
+      cheer: [["sai", "おや では アイスは店長のおごりですね", "smile"]],
     },
   ],
   adam: [
     {
       id: "mashiro", name: "ましろ", who: "東京の姉妹店の店員",
       talk: [
-        ["mashiro", "ふぁ……。今の、夢の中でも聞いたよぉ", "normal"],
-        ["hajime", "ましろちゃん！？ 東京の姉妹店から、わざわざ？"],
-        ["mashiro", "電車で寝てたら、着いちゃったぁ", "smile"],
-        ["adam", "……夢の俺も、間違ってはいないな", "serious"],
+        ["mashiro", "ふぁ…… 今の 夢の中でも聞いたよぉ", "normal"],
+        ["hajime", "ましろちゃん！？ 東京の姉妹店から わざわざ？"],
+        ["mashiro", "電車で寝てたら 着いちゃったぁ", "smile"],
+        ["adam", "……夢の俺も 間違ってはいないな", "serious"],
       ],
-      cheer: [["mashiro", "……ふぁ。びっくりして、目ぇ覚めちゃったよぉ", "surprise"]],
+      cheer: [["mashiro", "……ふぁ びっくりして 目ぇ覚めちゃったよぉ", "surprise"]],
     },
     {
       id: "kumicho", name: "神崎竜二", who: "シーシャ屋・侠煙堂の店主",
       talk: [
-        ["kumicho", "総督。俺も今、言いかけやした", "smile"],
-        ["adam", "……お前まで、先に言うな", "surprise"],
-        ["hajime", "（神崎さん、自分の店があるのに、ここの常連なのか……）"],
+        ["kumicho", "総督 俺も今 言いかけやした", "smile"],
+        ["adam", "……お前まで 先に言うな", "surprise"],
+        ["hajime", "（神崎さん 自分の店があるのに ここの常連なのか……）"],
       ],
-      cheer: [["kumicho", "総督に認めさせるたぁ、大したもんでさ、あんちゃん", "smug"]],
+      cheer: [["kumicho", "総督に認めさせるたぁ 大したもんでさ あんちゃん", "smug"]],
     },
   ],
   minto: [
     {
       id: "hiyori", name: "ひより", who: "はじめのバイト先の元スタッフ",
       talk: [
-        ["hiyori", "そんなに冷えたら、私、消えちゃうかも……", "sad"],
-        ["minto", "ひよりさんには、あったかい紅茶ね♡", "smile"],
-        ["hiyori", "ミルクもお願い。……そっちは二倍で", "smile"],
-        ["hajime", "（うちの店の先輩、今日も儚い……のか？）"],
+        ["hiyori", "そんなに冷えたら 私 消えちゃうかも……", "sad"],
+        ["minto", "ひよりさんには あったかい紅茶ね♡", "smile"],
+        ["hiyori", "ミルクもお願い ……そっちは二倍で", "smile"],
+        ["hajime", "（うちの店の先輩 今日も儚い……のか？）"],
       ],
-      cheer: [["hiyori", "私も、もうひと口だけ。……消えるのは、そのあとで", "smile"]],
+      cheer: [["hiyori", "私も もうひと口だけ ……消えるのは そのあとで", "smile"]],
     },
     {
       id: "rio", name: "凛想", who: "フレーバーの仕入れ先",
       talk: [
-        ["rio", "ふふっ。商売上手ね、みんとちゃん", "smile"],
-        ["minto", "りおちゃーん♡ ミントの仕入れも、二倍でお願い♡", "wink"],
-        ["rio", "注文、確かに。……モルモットくんは、新作の試し吸いもね", "smile"],
-        ["hajime", "（仕入れ先の人に、また試される……）"],
+        ["rio", "ふふっ 商売上手ね みんとちゃん", "smile"],
+        ["minto", "りおちゃーん♡ ミントの仕入れも 二倍でお願い♡", "wink"],
+        ["rio", "注文 確かに ……モルモットくんは 新作の試し吸いもね", "smile"],
+        ["hajime", "（仕入れ先の人に また試される……）"],
       ],
-      cheer: [["rio", "おかわり、私にも。……これは、仕事じゃなくてね", "smile"]],
+      cheer: [["rio", "おかわり 私にも ……これは 仕事じゃなくてね", "smile"]],
     },
     {
       id: "steve", name: "スティーブ", who: "東京のシーシャ屋の店主",
       talk: [
-        ["steve", "ヘイ、ハジメ。東京から、二口目を吸いに来た", "smile"],
-        ["minto", "スティーブさん、まずは一口目からね♡", "smile"],
-        ["steve", "ノー、ノー。本番は二口目だ。俺の店でもそう言ってる", "smile"],
-        ["hajime", "（ミント二倍の、二口目……？）"],
+        ["steve", "ヘイ ハジメ 東京から 二口目を吸いに来た", "smile"],
+        ["minto", "スティーブさん まずは一口目からね♡", "smile"],
+        ["steve", "ノー ノー 本番は二口目だ 俺の店でもそう言ってる", "smile"],
+        ["hajime", "（ミント二倍の 二口目……？）"],
       ],
-      cheer: [["steve", "ヘイ、まだ片づけるな。俺の二口目が残ってる", "smile"]],
+      cheer: [["steve", "ヘイ まだ片づけるな 俺の二口目が残ってる", "smile"]],
     },
   ],
 };

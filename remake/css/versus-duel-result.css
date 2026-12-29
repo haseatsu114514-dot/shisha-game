@@ -1,7 +1,9 @@
 /* 対戦モード。投票札・得票と比較表を同じ席の色で結ぶ。 */
-#versus .sv-duel-result {
-  --one: #ff83ac;
+.sv-duel-result, .sv-dr-breakdown, .sv-dr-package {
+  --one: #ff6998;
   --two: #ffdb5d;
+}
+#versus .sv-duel-result {
   --base: var(--night);
   --caption: calc(12px / var(--sv-scale));
   --space: clamp(3px,1.1cqh,12px);
@@ -30,6 +32,21 @@
   & > .vd-stamp-open svg { width: min(6cqw,3.3cqh); }
   & > .sv-go:not([hidden]) ~ .vd-stamp-open { grid-row: 3 / 5; height: 60%; }
 }
+/* 結果では外側の角を使い、内側のスチルと比較中の目元を空ける。 */
+body:has(.sv-duel-result) .vd-stamps > .vd-bubble:not(:empty) {
+  width: 31%;
+  & .vd-emote { width: 29%; object-position: top; }
+  & small { right: auto; left: 0; translate: none; bottom: 0; }
+  & small[data-compact^="×"] {
+    font-size: 0;
+    &::after { content: attr(data-compact); font: 900 12px/1.2 var(--font); }
+  }
+  &[data-seat="1"] {
+    left: auto; right: 1%;
+    & .vd-sticker { flex-direction: row-reverse; }
+    & small { left: auto; right: 0; }
+  }
+}
 #versus .sv-duel-result [hidden] { display: none; }
 .sv-duel-result [data-seat="0"] { --color: var(--one); }
 .sv-duel-result [data-seat="1"] { --color: var(--two); }
@@ -40,15 +57,14 @@
   display: grid;
   grid-template: minmax(0,1fr) auto auto / 1fr 1fr;
   column-gap: 2px;
-  background: var(--base);
-  box-shadow: 0 2px var(--base);
+  background: var(--brass-line) center / 2px 100% no-repeat, var(--base);
 }
 .sv-dr-player { display: grid; grid-row: 1 / -1; grid-template-rows: minmax(0,1fr) auto auto; grid-template-rows: subgrid; min-width: 0; }
 .sv-dr-face {
   container: dr-face / size;
   overflow: hidden;
   position: relative;
-  background: linear-gradient(115deg,#fff5 14%,#fff1 14% 20%,transparent 20% 77%,#220d3121 77%),var(--color);
+  background: var(--screentone), linear-gradient(155deg,var(--color) 12%,#53207b 88%);
 }
 .sv-dr-face .sv-cast { --head: min(112cqw,86cqh); --at-x: 50%; --at-y: 40%; }
 .sv-dr-face .sv-dr-reaction {
@@ -84,15 +100,18 @@
   color: white;
   clip-path: polygon(0 0,100% 0,90% 100%,0 100%);
 }
-.sv-dr-player[data-self="true"] .sv-dr-name { color: var(--base); background: var(--color); }
+.sv-dr-player[data-self="true"] .sv-dr-name { --plate: #632976; }
 .sv-dr-tag span { white-space: nowrap; }
 .sv-dr-name {
   overflow-wrap: anywhere;
   text-wrap: balance;
   font-size: clamp(14px,5cqw,24px);
   line-height: 1.14;
-  padding: .23em 1cqw;
+  padding: .17em 1cqw .29em;
   align-content: center;
+  background: linear-gradient(115deg,transparent 62%,#10072080 62%),linear-gradient(var(--plate,#39205d),#180c30);
+  box-shadow: inset 0 -3px var(--color);
+  text-shadow: 1px 2px var(--base);
 }
 .sv-dr-name.long { font-size: clamp(12px,4.55cqw,22px); letter-spacing: -.035em; }
 .sv-duel-result h1 {
@@ -113,15 +132,17 @@
   padding: .17em .72em .21em;
   font: 900 min(7.1cqw,4.4cqh)/1.2 var(--font);
   color: white;
-  background: #18142f;
-  border-block: 2px solid #eee5ff;
+  background: var(--brass-line) top / 100% 2px no-repeat, var(--brass-line) bottom / 100% 2px no-repeat,
+    linear-gradient(115deg,var(--enamel) 64%,var(--base) 64%);
   transform: skewX(-9deg);
   -webkit-text-stroke: 0;
-  text-shadow: none;
+  text-shadow: 0 2px var(--base), -1px 3px #a42a72;
 }
 .sv-duel-result h1.is-draw { font-size: min(11cqw,6cqh); }
 .sv-duel-result h1.is-loss { color: white; text-shadow: .05em .06em #7137b4, .1em .12em var(--base); }
-.sv-dr-player.is-winner .sv-dr-face { background: repeating-conic-gradient(at 47% 42%,#fff7 0deg 9deg,transparent 9deg 17deg), var(--color); }
+.sv-dr-player.is-winner .sv-dr-face {
+  background: var(--screentone), repeating-conic-gradient(at 47% 42%,#fff7 0deg 9deg,transparent 9deg 17deg), var(--color);
+}
 .sv-dr-player.is-winner .sv-dr-face::after {
   content: "WIN";
   position: absolute;
@@ -157,7 +178,7 @@
   grid-template: 1fr 1.25fr / var(--wing) min(14cqw,7.5cqh) minmax(0,1fr) var(--wing);
   column-gap: 1.4cqw;
   align-items: center;
-  background: var(--paper);
+  background: linear-gradient(112deg,var(--silver) 33%,#f8f4ff 33% 85%,var(--silver) 85%);
   box-shadow: 0 2px var(--base);
   font-size: max(12px / var(--sv-scale),3.55cqw);
   line-height: 1.3;
@@ -180,9 +201,9 @@
 .sv-dr-votes i svg { display: block; width: min(7.5cqw,3.8cqh); }
 .sv-dr-votes li[data-seat="0"] > i { grid-column: 4; }
 .sv-dr-votes li:not([data-seat]) {
-  background: #393353;
-  box-shadow: inset 0 0 0 1px #706589;
-  & span { color: #ded8f0; }
+  background: linear-gradient(112deg,#452a73 33%,#261441 33% 85%,transparent 85%), var(--screentone), var(--enamel);
+  box-shadow: inset 0 0 0 1px #876db1;
+  & span { color: var(--silver); }
   & img { filter: brightness(0) invert(.76); }
   &::after { content: "…"; grid-area: 2 / 3; align-self: start; color: white; }
 }
@@ -320,7 +341,7 @@
 }
 .sv-dr-compare td:first-child > i { transform: scaleX(-1); }
 .sv-dr-blend th { background: #efdefe; color: #491d75; }
-.sv-dr-blend tr:nth-child(-n+2) th { background: #4b2680; color: white; }
+.sv-dr-blend tr:nth-child(-n+2) th { background: var(--enamel); color: white; }
 .sv-dr-blend tr:nth-child(-n+2) { height: clamp(24px,2.3em,10cqh); }
 .sv-dr-blend tr:nth-child(2) > * { border-block: 1px solid #c5b3da; }
 .sv-dr-blend .sv-steps { display: inline-flex; gap: .13em; margin-left: .38em; vertical-align: middle; }
@@ -384,7 +405,7 @@
   .sv-dr-blend.short td:has(> i) { font-size: 1.35em; }
 }
 /* 5工程を同じ順で並べ、両側に値があるときのみ高い方に印を付ける。 */
-.sv-dr-work th { background: #462079; color: var(--paper); }
+.sv-dr-work th { background: var(--enamel); color: var(--paper); }
 .sv-dr-work th svg { display: block; margin: 0 auto .14em; width: min(1.45em,5cqh); color: #ffe780; }
 .sv-dr-work tr:nth-child(2) th, .sv-dr-work tr:nth-child(4) th { background: #542e8b; }
 .sv-dr-work tr:nth-child(-n+5) td { font-size: 1.15em; font-style: italic; }
@@ -426,7 +447,23 @@
   font: 900 max(13px / var(--sv-scale),4cqw)/1.3 var(--font);
 }
 #versus .sv-duel-result :is(.sv-go,.sv-back) { height: 100%; clip-path: var(--sv-notches); }
-#versus .sv-duel-result .sv-go { box-shadow: var(--sv-gilt); border: 0; }
+#versus .sv-duel-result .sv-go { border: 0; text-shadow: 0 1px #fff8bb; }
+/* 開票中の帯と決定ボタンだけにドット書体を使い、勝利の金文字と投票理由を保つ。 */
+#versus.vs-dot-ready .sv-duel-result :is(h1:not(.is-done),.sv-go) {
+  font-family: var(--font-dot);
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: .035em;
+  -webkit-text-stroke: .04em currentColor;
+}
+#versus .sv-duel-result .sv-go::after {
+  content: "";
+  width: .64em;
+  height: .87em;
+  right: 6%;
+  background: var(--night);
+  clip-path: polygon(0 0,100% 50%,0 100%);
+}
 #versus .sv-duel-result footer .sv-back { letter-spacing: .02em; }
 #versus .sv-duel-result > .sv-go { grid-row: 3 / 5; align-self: center; height: 60%; }
 .sv-dr-views { display: flex; gap: clamp(3px,1.6cqw,8px); }
@@ -437,18 +474,21 @@
   justify-content: center;
   gap: .32em;
   color: white;
-  background: #352e57;
-  box-shadow: inset 0 1px #8776aa80;
+  box-shadow: inset 0 2px #af83ea,inset 0 -3px var(--base);
   font: 900 max(15px,4.4cqw)/1.3 var(--font);
   letter-spacing: .02em;
 }
 .sv-dr-views small { font-size: max(var(--caption), .7em); letter-spacing: 0; }
 .sv-dr-views button:has(small:not([hidden])) span { display: none; }
 .sv-dr-views svg { display: block; width: 1.28em; height: 1.28em; }
-#versus .sv-dr-views button[aria-pressed="true"] {
-  background: #6545a4;
-  box-shadow: inset 0 -3px #cabbff, inset 0 1px #cabbff;
+#versus .sv-duel-result .sv-dr-views button[aria-pressed="false"] { background: var(--enamel); }
+#versus .sv-duel-result .sv-dr-views button[aria-pressed="true"] {
+  background: linear-gradient(#fff6b8,#ffd347 65%);
+  box-shadow: inset 0 -3px #c56529, inset 0 2px #fff6c2;
   clip-path: polygon(0 0,100% 0,100% 78%,90% 100%,0 100%);
+}
+#versus .sv-duel-result :is(.sv-go,.sv-back,.sv-dr-views button[aria-pressed="true"]):focus-visible {
+  outline-color: var(--base);
 }
 @container versus (height < 525px) {
   #versus .sv-duel-result { --space: 3px; grid-template-rows: minmax(0,1fr) 132px var(--tap) var(--tap); }
@@ -709,13 +749,11 @@
   & tr > :first-child { background: #ffe7ed; color: #881441; }
   & tr > :last-child { background: #fff1cf; color: #773806; }
   & tr > :nth-child(2) { background: #48237c; color: white; width: 38%; }
-  & thead tr > :first-child { background: #ff88ad; color: var(--ink); }
-  & thead tr > :last-child { background: var(--gold); color: var(--ink); }
+  & :is(thead,tfoot) tr > :first-child { background: var(--one); color: var(--ink); }
+  & :is(thead,tfoot) tr > :last-child { background: var(--two); color: var(--ink); }
   & tbody td { border-bottom: 1px solid #cdb8e6; }
   & tfoot tr > * { border-top: 4px solid #21173a; }
   & tfoot td { font-size: 1.6em; font-style: italic; }
-  & tfoot td:first-child { background: #ff88ad; color: var(--ink); }
-  & tfoot td:last-child { background: #ffdb5d; color: var(--ink); }
   & tfoot th:nth-child(2) { background: #37205b; }
 }
 /* 好み表の行高を引き継ぐと、内訳の6行が閉じるボタンを押し出す。 */
@@ -755,8 +793,8 @@
     box-shadow: 0 0 0 3px var(--ink), 0 0 0 5px white;
   }
   & > div { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; color: var(--ink); }
-  & > div span { display: flex; align-items: center; justify-content: space-evenly; background: #ff88ad; }
-  & > div span + span { background: var(--gold); }
+  & > div span { display: flex; align-items: center; justify-content: space-evenly; background: var(--one); }
+  & > div span + span { background: var(--two); }
   & strong { font-size: 1.5em; font-style: italic; }
 }
 .sv-dr-genres, .sv-dr-genres span { display: flex; align-items: center; }

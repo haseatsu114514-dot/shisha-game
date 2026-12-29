@@ -35,7 +35,7 @@ for (const m of ch3Day) {
   assert.equal(m.sender, 'samechan');
   for (const line of m.messages) {
     assert(!line.text.includes('\n') && [...line.text].length <= 48, `${m.id}: ${line.text}`);
-    assert(!line.text.endsWith('。'), `${m.id}: 台詞の文末に句点を付けない`);
+    assert(!/[。、]/.test(line.text), `${m.id}: 句読点を使わない`);
   }
   for (const r of m.replies || []) assert([...r.text].length <= 19, `${m.id} reply`);
 }

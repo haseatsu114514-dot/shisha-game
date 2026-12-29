@@ -1,4 +1,5 @@
 // 採用ロゴの看板・入店表示と、未解放／SKIP／読込失敗の境界を実画面で確認する。
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { installShopGreetingReader } from "./browser/shop_greeting_reader.mjs";
@@ -63,7 +64,7 @@ try {
     assert(info.people.some(n=>n.role==="guest"));
     assert(info.eventBadges.includes("naru"));
     assert(info.labels.includes("喫茶こはく") && !info.overflow);
-    if (shots) await page.screenshot({path:`${shots}/map-${size.width}.png`});
+    if (shots) await savePortrait(page, {path:`${shots}/map-${size.width}.png`});
     checks++;
   }
   await page.setViewportSize({width:1331,height:760});
@@ -83,7 +84,7 @@ try {
     await card.waitFor({state:"visible"});
     assert.equal(await card.locator('.store-logo').getAttribute('data-store-logo'), id);
     assert.equal(await card.locator('img').evaluate(n=>n.complete && n.naturalWidth>0),true);
-    if (shots) { await page.waitForTimeout(180); await page.screenshot({path:`${shots}/arrival-${id}.png`}); }
+    if (shots) { await page.waitForTimeout(180); await savePortrait(page, {path:`${shots}/arrival-${id}.png`}); }
     await page.keyboard.press("Space");
     assert.equal(await page.evaluate(()=>T.arrived),null);
     await page.waitForFunction(id=>T.arrived===id,id);

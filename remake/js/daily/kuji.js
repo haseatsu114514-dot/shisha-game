@@ -146,7 +146,7 @@ function grantSkinPrize(prize) {
   if (!missing.length) {
     const n = addCoalPieces("flat_charcoal", prize.dupeCoal);
     return {
-      dupText: n ? `所持済みのため、フラット炭を${n}個受け取った` : "所持済み。フラット炭の在庫は上限です",
+      dupText: n ? `所持済みのため フラット炭を${n}個受け取った` : "所持済み フラット炭の在庫は上限です",
       dupShort: n ? `炭+${n}` : "炭上限",
     };
   }
@@ -154,7 +154,7 @@ function grantSkinPrize(prize) {
   if (prize.mouthpieceId && missing.length === 1) {
     const id = missing[0];
     const name = TOOL_SKINS[id] ? `限定色「${TOOL_SKINS[id].name}」` : `マウスピース「${MOUTHPIECES[id].name}」`;
-    return { desc: `${name}を手に入れ、セットが揃った。` };
+    return { desc: `${name}を手に入れ セットが揃った` };
   }
   return null;
 }
@@ -168,7 +168,7 @@ function grant(prize, price = 0) {
   if (prize.type === "coal") {
     const n = addCoalPieces(prize.coalId, prize.pieces);
     if (n === prize.pieces) return null;
-    return { desc: n ? `在庫の上限まで${n}個受け取った。` : "炭の在庫は上限です。" };
+    return { desc: n ? `在庫の上限まで${n}個受け取った` : "炭の在庫は上限です" };
   }
   // 炭は消耗品（COAL01）。何度当たっても箱（boxes・無ければ1箱）が在庫に加わる
   if (prize.equipId && isCoal(prize.equipId)) {
@@ -199,8 +199,8 @@ const yen2 = (n) => `¥${Math.round(n).toLocaleString("ja-JP")}`;
 const withDupe = (prize, cash) => cash == null ? prize : typeof cash === "object" ? { ...prize, ...cash } : { ...prize, dupCash: cash };
 /** 結果の札に出す重複の文を賞に添える（dupText＝1回引きの札の文、dupShort＝連続の小さい札の短い表記。見せ方は kuji-reveal.js） */
 const noted = (prize) => prize.dupCash == null && prize.dupTicket == null ? prize : { ...prize,
-  dupText: prize.dupTicket == null ? `持っているので、中古買い取りの${yen(prize.dupCash)}を受け取った`
-    : prize.dupTicket > 0 ? `持っているので、くじ券を${prize.dupTicket}枚受け取った` : `持っている（くじ券は${KUJI_TICKET_MAX}枚まで）`,
+  dupText: prize.dupTicket == null ? `持っているので 中古買い取りの${yen(prize.dupCash)}を受け取った`
+    : prize.dupTicket > 0 ? `持っているので くじ券を${prize.dupTicket}枚受け取った` : `持っている（くじ券は${KUJI_TICKET_MAX}枚まで）`,
   dupShort: prize.dupTicket == null ? yen(prize.dupCash) : prize.dupTicket > 0 ? `券+${prize.dupTicket}` : "券上限" };
 
 /** ラストワン賞の付与。新箱はスキン（NIGHTSIDE「黒宵」）、引き途中の旧箱は従来の装備＋経過措置で新スキンも併せて渡す。
@@ -214,7 +214,7 @@ function grantLastOne(g, box, price) {
     if (ownsAnySkin(state, lo.skinId)) {
       const cash = lo.sell || 0;
       if (cash) addMoney(cash);
-      return [{ ...lo, dupText: `もう持っているので、代替金の${yen2(cash)}を受け取った` }];
+      return [{ ...lo, dupText: `もう持っているので 代替金の${yen2(cash)}を受け取った` }];
     }
     // IDが不正な時も札だけは出す（代替金は出さない）。
     claimAnySkin(state, lo.skinId);
@@ -348,7 +348,7 @@ function showLineup(g, box, initial) {
       const contents = finish?.finish ? `${rigStageName(gear.id)} ＋ ${gear.kuji_only ? "限定" : ""}スキン「${finish.name}」`
         : gear ? equipmentUse(gear).use
         : p.flavors?.map(({ id, grams }) => {
-          const name = (DB.flavorById[id]?.name || id).replace(/^アルファーヘブン /, "AH ");
+          const name = DB.flavorById[id]?.short_name || id;
           return each ? name : `${name} ${grams}g`;
         }).join("・");
       const owned = gear && !coal && state.owned.includes(gear.id);
@@ -379,13 +379,13 @@ function showLineup(g, box, initial) {
         el("img.kuji-ramune-art", { src: ramune.image, alt: "" }),
         el("div.kuji-ramune-copy", [
           el("b", { text: `S賞初回　${ramune.name} ×1` }),
-          el("small", { text: received ? "受け取り済み" : `体力が減ったら持ち物から使える。大会中は使用不可。${ramune.effect}。` }),
+          el("small", { text: received ? "受け取り済み" : `体力が減ったら持ち物から使える 大会中は使用不可 ${ramune.effect}` }),
         ]),
       ]));
     }
     const skins = rank === "A" && usesLegacyABonus(box) && g.aSkins;
     if (skins?.length) {
-      const tools = skins.every(id => RIG_SKINS[id]) ? "ホースとトング、台" : "ホースとトング";
+      const tools = skins.every(id => RIG_SKINS[id]) ? "ホースとトング 台" : "ホースとトング";
       const next = nextToolSkin(state, g);
       items.unshift(el("div.kuji-skins", [
         el("b", { text: `A賞特典　${tools}のスキン` }),
@@ -586,13 +586,13 @@ export function kujiClerkLine(box, { first = false, rio = false, rioName = "凛�
   const drawn = drawnPrizes(box);
   const last = drawn.at(-1);
   const emptied = drawn.length > 0 && drawn.length >= box.order.length && !!box.lastOne;
-  if (emptied) return say("last_one", "最後の一枚、持っていったね。箱、空っぽ……ちょっと寂しいね",
-    "最後の一枚、おめでとうございます。空の箱、記念に持っていきます？ ……冗談です");
-  if (last?.rank === "S") return say("top", "……出たね。引いた時の顔、試香の時より正直だった",
-    "出ました！ ……すみません、思わず鐘を鳴らしそうになりました");
-  if (kujiDryStreak(box) >= KUJI_DRY_STREAK) return say("dry", "十回続けて、上の賞なし。統計的には、そろそろ……統計は、慰めにならないけど",
-    "あの……今日は、もうやめておきます？ いえ、止めはしないですけど");
-  if (first && !rio) return say("first", "", "ガラガラを一回まわすと、玉が一つ出ます。まわす時は、だいたいみんな無言になります");
+  if (emptied) return say("last_one", "最後の一枚 持っていったね 箱 空っぽ……ちょっと寂しいね",
+    "最後の一枚 おめでとうございます 空の箱 記念に持っていきます？ ……冗談です");
+  if (last?.rank === "S") return say("top", "……出たね 引いた時の顔 試香の時より正直だった",
+    "出ました！ ……すみません 思わず鐘を鳴らしそうになりました");
+  if (kujiDryStreak(box) >= KUJI_DRY_STREAK) return say("dry", "十回続けて 上の賞なし 統計的には そろそろ……統計は 慰めにならないけど",
+    "あの……今日は もうやめておきます？ いえ 止めはしないですけど");
+  if (first && !rio) return say("first", "", "ガラガラを一回まわすと 玉が一つ出ます まわす時は だいたいみんな無言になります");
   return null;
 }
 
@@ -601,49 +601,49 @@ function openKujiGuide({ g, box }) {
   const tickets = kujiTicketsPerDraw(box.price ?? g.price);
   const paragraph = (text, cls) => ({ tag: "p", text, cls });
   const lines = [
-    paragraph("「引く」を押すと自動で回る。タップですぐに回せる。ガラガラを1回まわすと玉が1つ出て、色で賞が決まる。同じ賞の中でも、どの景品かは抽選で決まる。残りの玉の数と賞品は上に出ている。くじは1階で、昼も夜も引ける。店ごとに1種類で、ほかの街の Dr.fookah には別のくじがある。"),
+    paragraph("「引く」を押すと自動で回る タップですぐに回せる ガラガラを1回まわすと玉が1つ出て 色で賞が決まる 同じ賞の中でも どの景品かは抽選で決まる 残りの玉の数と賞品は上に出ている くじは1階で 昼も夜も引ける 店ごとに1種類で ほかの街の Dr.fookah には別のくじがある"),
   ];
   if (g.limited) {
     const stands = box.prizes.filter(p => p.rank === "S").map(p => p.name);
-    lines.push(paragraph(`S賞はⅢ型の特注台と限定スキンのセット。仕上げは${stands.join("・")}の3種類。`));
+    lines.push(paragraph(`S賞はⅢ型の特注台と限定スキンのセット 仕上げは${stands.join("・")}の3種類`));
   }
   if (box.prizes.some(p => p.type === "stand")) {
-    lines.push(paragraph("第1章の大会公式台がⅠ型。Ⅱ型は吸い出しと水入れのどちらかに特化し、Ⅲ型は両方を助ける。手に入れた型から自由に選べる。"));
-    lines.push(paragraph("台が当たると、その外観も手に入る。「持ち物」→「シーシャ用品」→「着せ替え」で好きな台にスキンを付けよう。性能は本体で決まる。"));
+    lines.push(paragraph("第1章の大会公式台がⅠ型 Ⅱ型は吸い出しと水入れのどちらかに特化し Ⅲ型は両方を助ける 手に入れた型から自由に選べる"));
+    lines.push(paragraph("台が当たると その外観も手に入る 「持ち物」→「シーシャ用品」→「着せ替え」で好きな台にスキンを付けよう 性能は本体で決まる"));
   }
-  if (g.extraB?.length) lines.push(paragraph(`最後の1玉を引くと、${DB.kuji.meta.refillDays}日後に新しい箱が届く。B賞の一部はそのたびに入れ替わる。`));
+  if (g.extraB?.length) lines.push(paragraph(`最後の1玉を引くと ${DB.kuji.meta.refillDays}日後に新しい箱が届く B賞の一部はそのたびに入れ替わる`));
   const ramune = RAMUNE[g.firstSRamune];
   if (ramune) {
-    const target = g.limited ? "限定台3種のうち、最初の1台" : "この店で初めて引いたS賞";
-    lines.push(paragraph(`${target}に「${ramune.name}」が1個付く。箱が補充されても、周回しても一度だけ。`));
+    const target = g.limited ? "限定台3種のうち 最初の1台" : "この店で初めて引いたS賞";
+    lines.push(paragraph(`${target}に「${ramune.name}」が1個付く 箱が補充されても 周回しても一度だけ`));
   }
   const sets = box.prizes.filter(isSkinSet);
   if (sets.length) {
-    lines.push(paragraph(`A賞はハガルなどの機材かスキンセットのどちらか1点。セットは${sets.map(p => p.name).join("、")}。一部を持っていれば残りが手に入り、すべて所持済みならフラット炭${sets[0].dupeCoal}個に替わる。`));
+    lines.push(paragraph(`A賞はハガルなどの機材かスキンセットのどちらか1点 セットは${sets.map(p => p.name).join("・")} 一部を持っていれば残りが手に入り すべて所持済みならフラット炭${sets[0].dupeCoal}個に替わる`));
   } else if (usesLegacyABonus(box) && g.aSkins?.length) {
-    const names = g.aSkins.map(id => `「${TOOL_SKINS[id].name}」`).join("、");
-    const tools = g.aSkins.every(id => RIG_SKINS[id]) ? "ホースとトング、台の外観" : "ホースとトング";
-    lines.push(paragraph(`このくじでA賞を引くと、${names}の順に限定色が1色ずつもらえる。各色一度だけ。持ち物の「シーシャ用品」で${tools}を別々に着せ替えられる。性能は変わらない。`));
+    const names = g.aSkins.map(id => `「${TOOL_SKINS[id].name}」`).join(" ");
+    const tools = g.aSkins.every(id => RIG_SKINS[id]) ? "ホースとトング 台の外観" : "ホースとトング";
+    lines.push(paragraph(`このくじでA賞を引くと ${names}の順に限定色が1色ずつもらえる 各色一度だけ 持ち物の「シーシャ用品」で${tools}を別々に着せ替えられる 性能は変わらない`));
   }
   if (box.prizes.some(p => rigBackdropName(p.equipId)) || g.aSkins?.some(rigBackdropName)) {
-    lines.push(paragraph("台のスキンを手に入れると、専用の撮影背景も使える。持ち物の「シーシャ用品」から「マイシーシャ」を開いて、好きな台と組み合わせよう。"));
+    lines.push(paragraph("台のスキンを手に入れると 専用の撮影背景も使える 持ち物の「シーシャ用品」から「マイシーシャ」を開いて 好きな台と組み合わせよう"));
   }
   const skinPrize = box.prizes.find(p => p.rank === "C" && p.type === "skin");
   if (skinPrize) {
-    lines.push(paragraph(`C賞はフレーバー、炭の小分け、マウスピース・ホース・トングの単品スキン。持っているスキンが当たったら、代わりにフラット炭が${skinPrize.dupeCoal}個もらえる。`));
+    lines.push(paragraph(`C賞はフレーバー 炭の小分け マウスピース・ホース・トングの単品スキン 持っているスキンが当たったら 代わりにフラット炭が${skinPrize.dupeCoal}個もらえる`));
   }
-  if (box.lastOne?.type === "skin") lines.push(paragraph(`最後の1玉を引くと、ラストワン賞の限定スキンがもらえる。どのスキンかは引くまで秘密。もう持っている時は、代替金${yen2(box.lastOne.sell || 0)}に替わる。`));
+  if (box.lastOne?.type === "skin") lines.push(paragraph(`最後の1玉を引くと ラストワン賞の限定スキンがもらえる どのスキンかは引くまで秘密 もう持っている時は 代替金${yen2(box.lastOne.sell || 0)}に替わる`));
   const firstB = firstBOffer(g);
-  if (firstB?.xp) lines.push(paragraph(`この店で初めてB賞を引くと、基本経験値${firstB.xp}がもらえる。補充や周回をまたいでも、各店で一度だけ。`));
+  if (firstB?.xp) lines.push(paragraph(`この店で初めてB賞を引くと 基本経験値${firstB.xp}がもらえる 補充や周回をまたいでも 各店で一度だけ`));
   // 売り場では短くまとめた景品名も、ここではすべて載せる。
   for (const rank of RANKS.slice(1)) {
     const names = box.prizes.filter(p => p.rank === rank)
       .map(p => p.bonusTickets ? `${p.name}（くじ券${p.bonusTickets}枚付き）` : p.name);
     if (names.length) lines.push(paragraph(`${rank}賞: ${names.join("・")}`, "kuji-detail-prizes"));
   }
-  if (g.limited) lines.push(paragraph(`持っている限定の台が当たったら、お金ではなく、このくじ1回分のくじ券（${tickets}枚）に替わる。`));
-  lines.push(paragraph(`くじ券は、どのくじにも1枚500円分として使える（このくじは1回${tickets}枚）。何枚かあれば、まとめて引ける。`
-    + `Dr.fookahで買い物をすると、${SHOP_TICKET_YEN.toLocaleString("ja-JP")}円ごとにサービスで1枚もらえる。アワードの報酬にも付く。`));
+  if (g.limited) lines.push(paragraph(`持っている限定の台が当たったら お金ではなく このくじ1回分のくじ券（${tickets}枚）に替わる`));
+  lines.push(paragraph(`くじ券は どのくじにも1枚500円分として使える（このくじは1回${tickets}枚） 何枚かあれば まとめて引ける `
+    + `Dr.fookahで買い物をすると ${SHOP_TICKET_YEN.toLocaleString("ja-JP")}円ごとにサービスで1枚もらえる アワードの報酬にも付く`));
   const tree = { tag: "div", cls: "kuji-detail", children: lines };
   return modal({
     title: "くじの案内", className: "shop-dialog",
@@ -669,7 +669,7 @@ export function kujiRows(rerender, shop = "home", budget = () => spendableMoney(
   const firstSeen = !state.flags._kuji_seen;
   state.flags._kuji_seen = true;
   // 初回にリオが居る時のひと言は台詞なのでそのまま出し、棚の案内は「?」を押して開く。
-  if (firstSeen && staffed && shop === "home") rows.push(el("p.kuji-note", { text: `${displayName("rio", state)}「これ、実は在庫しょぶ……なんでもない。引きは引き。直感で行きなさい」` }));
+  if (firstSeen && staffed && shop === "home") rows.push(el("p.kuji-note", { text: `${displayName("rio", state)}「これ 実は在庫しょぶ……なんでもない 引きは引き 直感で行きなさい」` }));
   // 棚の前のひとこと（初めて・外れ続き・S賞やラストワン賞の直後。上の kujiClerkLine・SPC26）。凛想は地元の本店に居る時だけ
   const stock = list.map((g) => ({ g, box: boxOf(g) }));
   const clerk = kujiClerkLine(stock[0].box, { first: firstSeen, rio: staffed && shop === "home", rioName: displayName("rio", state) });

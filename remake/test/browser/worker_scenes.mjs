@@ -1,12 +1,13 @@
 // #402: 本番の素材待ち・工程/表情・一口/泡の同期をPCと実タッチイベントで検証。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 import { aimFoil, startFoil } from "./foil_input.mjs";
 
 const shots = process.env.SHOTS;
 if (shots) fs.mkdirSync(shots, { recursive: true });
-const capture = async (page, name) => { if (shots) await page.screenshot({ path: `${shots}/${name}.png` }); };
+const capture = async (page, name) => { if (shots) await savePortrait(page, { path: `${shots}/${name}.png` }); };
 async function init(page) {
   await page.evaluate(async () => {
     const state = await import("./js/core/state.js"); state.newGame();
@@ -70,7 +71,7 @@ async function assertHolePositions(page) {
   });
 }
 
-await suite("worker-scenes", async check => {
+await sourceStageSuite("worker-scenes", async check => {
   for (const [name, options] of [
     ["pc", {}],
     ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }],

@@ -343,7 +343,7 @@ html:root[data-density="phone"] body:not(:root) .result-table .rt-votes {
 html:root[data-density="phone"] body:not(:root) .result-table .rt-pt { font-size: max(26px, var(--wide-text)); }
 /* 入場の紹介カード: スミさんのひと言を文節で折り返す */
 html:root[data-density="phone"] body:not(:root) .ent-note { line-height: 1.45; word-break: auto-phrase; text-wrap: balance; }
-/* GAME OVER: ワイドでは左右の余白を地の色で塗る（会場の絵が覗いていた）。「初回は時間制限なし」の注記を規格の文字に */
+/* GAME OVER: ワイドでは左右の余白を地の色で塗る（会場の絵が覗いていた）。難易度選択の注記を規格の文字に */
 body:not(:root) #stage[data-wide] .end-screen.gameover { box-shadow: 0 0 0 var(--stage-gutter) #120a1c; }
 /* 注記は横持ちスマホでも実寸12px以上（#2190 P24 の下限）。補助文の規格（実寸11.5px）だけだと下回るため、大きい方を取る */
 html:root[data-density="phone"] body:not(:root) .gameover .go-limit-note { font-size: max(var(--phone-sub), calc(12.5px / var(--k, 1))); }

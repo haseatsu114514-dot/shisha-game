@@ -1,11 +1,11 @@
 // 実際のGAME OVER入口。素材待ちで20秒を減らさず、BGMを準備してから画面を始める。
 import assert from "node:assert/strict";
-import { suite } from "./browser/support.mjs";
+import { sourceStageSuite } from "./browser/support.mjs";
 
 const continueTracks = "**/assets/audio/bgm/{bgm_pinch.bgm,bgm_continue_urgent.mp3}";
 const rejectTrack = route => route.fulfill({ status: 200, contentType: "application/octet-stream", body: "invalid-audio" });
 
-await suite("continue-readiness", async check => {
+await sourceStageSuite("continue-readiness", async check => {
   await check("bundled-bgm", async page => {
     const requests = [];
     page.on("request", request => requests.push(request.url()));

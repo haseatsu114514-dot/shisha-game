@@ -237,8 +237,8 @@ function close(actual, expected, label) {
 
 // 偶奇の台詞はオーナー承認の文言だけ。偶奇の合計を変えず、実際と逆のヒントを出さない。
 const kind = (id) => reel.SETTING_HINTS.find((h) => h.id === id);
-eq(kind("odd").lines, ["いち、さん、ご！ 今日はこのリズムが好き♪", "今日は奇数が気になるな〜"]);
-eq(kind("even").lines, ["に、よん、ろく！ 今日はこのリズムが好き♪", "今日は偶数が気になるな〜"]);
+eq(kind("odd").lines, ["いち さん ご！ 今日はこのリズムが好き♪", "今日は奇数が気になるな〜"]);
+eq(kind("even").lines, ["に よん ろく！ 今日はこのリズムが好き♪", "今日は偶数が気になるな〜"]);
 const weights = Object.fromEntries(reel.SETTING_HINTS.map((h) => [h.id, [1, 2, 3, 4, 5, 6].map((s) => h.w(s))]));
 eq(weights, {
   neutral: [40, 40, 40, 40, 40, 40], odd: [22, 0, 22, 0, 22, 0], even: [0, 22, 0, 22, 0, 22],
@@ -434,7 +434,7 @@ assert.equal(reel.changeSetting, undefined);
 // ココタンの旧台詞は現在の口調で表示し、同じ示唆をもう一度聞いても種類を増やさない。
 {
   const machine = core.newGame().reel;
-  const old = ["オレ、今日は目が冴えてるぜ！", "今日のオレ、ちょっと本気かもよ？", "……今日は、オレにまかせな。"];
+  const old = ["オレ 今日は目が冴えてるぜ！", "今日のオレ ちょっと本気かもよ？", "……今日は オレにまかせな"];
   const updated = ["ge2", "ge4", "six"].map(id => kind(id).lines[0]);
   Object.assign(machine, { setting: 6, settingDraws: 2, note: {
     hints: old.map((text, i) => ({ text, period: i ? 1 : 2 })), lastHint: old[0], heard: [...old],
@@ -570,7 +570,7 @@ eq(summary.history.map((h) => h.ren), s.reel.pending.filter((r) => reel.core.PEK
   assert.equal(run.reel.pending.at(-1).games, 3, "天井のカウントは持ち越す");
   const now = run.reel.note.periods[1];
   eq(now, { since: run.reel.settingSince, spins: 1, big: 0, reg: 1, bell: 0, cherry: 1, replay: 0,
-    freeze: 0, current: 0, maxGap: 1, history: [{ ...run.reel.settingSince, kind: "REG", games: 1, ren: false }] });
+    freeze: 0, current: 0, maxGap: 1, history: [{ ...run.reel.settingSince, kind: "REG", games: 1, ren: false, spin: 4, period: 1, chain: 1 }] });
   spin("cherry", "big"); spin("miss");
   const beforeLoad = plain(reel.noteSummary(run.reel));
   core.save(); core.load(); run = core.state;
@@ -613,6 +613,7 @@ eq(summary.history.map((h) => h.ren), s.reel.pending.filter((r) => reel.core.PEK
   run.day += 7;
   for (let i = 0; i < 12; i++) spin("big");
   const summary = reel.noteSummary(run.reel);
+  assert.equal(summary.partial, true, "累計へ追記した後も旧版の未記録項目は不明のまま");
   assert.equal(summary.big, 13);
   assert.equal(summary.history.length, 10);
   assert.equal(summary.periodStats.current.big, 12);

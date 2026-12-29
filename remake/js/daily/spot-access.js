@@ -30,13 +30,12 @@ export function spotAvailability(s, { guide = null, visitBlock = null } = {}) {
     const tag = isTemporaryClosed(s) ? "本日臨時休業" : isEarlyClosed(s) ? "今夜は早じまい" : "本日定休日";
     return { ok: false, why: tag, tag };
   }
-  if (s.boardOnly) return { ok: true }; // 旧セーブの通常訪問済みにかかわらず、盤は何度でも開ける
   if (invitationRevisitBlocked(s)) {
     return { ok: false, why: "今日はもう行った", tag: "今日はもう行った" };
   }
   // 博士の研究所（ch5_lab）は、紹介を読んだ日でも、もう一度行って挑める
   if (!["shop", "rest", "tonari", "trpg", "axe", "ch5_lab"].includes(s.kind) && visitedToday(s.id)) return { ok: false, why: "今日はもう行った", tag: "今日はもう行った" };
-  if (s.cost && !freeGuide(s, guide) && spendableMoney(state) < s.cost) return { ok: false, why: `お金が足りない（${yen(s.cost)}${returnFareReserve(state) ? "。柚ヶ谷では帰りの200円も残す" : ""}）`, tag: "お金が足りない" };
+  if (s.cost && !freeGuide(s, guide) && spendableMoney(state) < s.cost) return { ok: false, why: `お金が足りない（${yen(s.cost)}${returnFareReserve(state) ? " 柚ヶ谷では帰りの200円も残す" : ""}）`, tag: "お金が足りない" };
   return { ok: true };
 }
 

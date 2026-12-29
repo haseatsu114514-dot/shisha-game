@@ -45,7 +45,7 @@ const eveNotes = Object.fromEntries([...eve.matchAll(/\n  ([a-z_]+): "([^"]+)"/g
 assert.deepEqual(Object.keys(eveNotes).sort(), ["drill", "practice", "sleep_early", "talk_sumi"]);
 for (const note of Object.values(eveNotes)) {
   assert.ok([...note].length <= 48, note);
-  assert.ok(!note.endsWith("。"), note);
+  assert.ok(!/[。、]/.test(note), note);
 }
 assert.equal(new Set(Object.values(eveNotes)).size, 4);
 assert.ok(src.includes('el("div.ent-note", [el("small.ent-speaker", { text: "はじめ" }), el("span", { text: `（${me && heroNote ? heroNote : c.note}）` })])'));

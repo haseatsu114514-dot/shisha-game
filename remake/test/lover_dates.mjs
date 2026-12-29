@@ -244,7 +244,7 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
     const scene = dateScene("tsumugi", venue);
     assert.equal(scene.dialogue_id, "remake_date_tsumugi");
     assert.equal(scene.metadata.bg, `res://assets/backgrounds/${venue.bg}`);
-    assert.match(scene.lines[0].text, new RegExp(`^${slot === 0 ? "定休日の午後。" : "仕事を終えてから。"}『${venue.name}』で、.+といつもの一台を分け合う。$`));
+    assert.match(scene.lines[0].text, new RegExp(`^${slot === 0 ? "定休日の午後" : "仕事を終えてから"} 『${venue.name}』で .+といつもの一台を分け合う$`));
     assert.ok(width(scene.lines[0].text) <= 48, scene.lines[0].text);
     assert.deepEqual(scene.lines.slice(1, -1).map(line => line.text), plan.short.lines.map(line => line.text));
     assert.deepEqual(scene.lines.slice(1, -1).map(line => line.speaker), plan.short.lines.map(line => line.speaker ?? "tsumugi"));
@@ -350,7 +350,7 @@ console.log("OK: Mashiro keeps her tea preferences and speaks about her own tast
       assert.ok(["", who, "hajime"].includes(line.speaker), `${id}: speaker ${line.speaker}`);
     }
     // 台詞の文末に句点を付けない
-    assert.ok(!scene.lines.some(line => /。$/.test(line.speaker ? line.text : "")), `${id}: no sentence-final 。 in speech`);
+    assert.ok(!scene.lines.some(line => /[。、]/.test(line.text || "")), `${id}: no 句読点`);
   }
   const milestone = id => dialogues.find(entry => entry.dialogue_id === id);
   assert.doesNotMatch(sceneText(milestone("lover_minto_lv3_b")), /既読スルー|言い訳/);

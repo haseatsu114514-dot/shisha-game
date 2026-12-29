@@ -11,10 +11,10 @@ import { createTypedHtml } from "../vn/typed-html.js";
 import { standingFrame } from "../core/standing-frames.js";
 import { headAxis } from "./head-axis.js";
 import { bgmLevel, setBgmLevel } from "./bgm.js";
-import { judgePortrait, visitorOf } from "./guests.js";
+import { guestPortrait, judgePortrait, selectionPortrait, visitorOf } from "./guests.js";
 import { guestBookButton, rememberGuestLine } from "./story-guests.js";
 import { FINAL, RIVALS, lossCount } from "./rules.js";
-import { scenes, coach, lossLines, ending as epilogue } from "./script.js";
+import { scenes, coach, shopIntro, winLines, lossLines, ending as epilogue } from "./script.js";
 
 // 名前のない常連は、座っている席から呼び名と色を引く。立ち絵は出さず、直前に話していた人を薄くする。
 const SEATS = { a: 0, b: 1, c: 2, all: 0 };
@@ -22,6 +22,7 @@ const APPRENTICE = "シーシャ屋の見習い";
 
 /** 名前の札に出すもの。note＝名前に添える一言（常連はその人らしさ、名前のある人は、はじめやこの店とのつながり）。 */
 function speakerOf(rival, speaker, face) {
+  if (speaker === "walkIn") return { name: "一見さん", note: "", tint: accentOf("hajime") };
   const regular = rival.judges[SEATS[speaker]];
   if (regular) {
     const everyone = speaker === "all";
@@ -39,11 +40,12 @@ function speakerOf(rival, speaker, face) {
 // 登場演出の間に初めの一枚を用意し、デコードした要素をそのまま本番に使う。
 let opening;
 const backdrop = rival => el("img.vt-bgimg", { src: bgUrl(rival.bg), alt: "" });
-export async function prepareIntro(rival) {
-  const [speaker, , face] = scenes[rival.id].intro[0];
+export async function prepareIntro(rival, first = false) {
+  const lines = shopIntro(rival.id, first, shortMode());
+  const [speaker, , face] = lines[0];
   const bg = backdrop(rival);
   const pose = actor(speaker, face);
-  opening = { id: rival.id, bg, pose };
+  opening = { id: rival.id, bg, pose, lines };
   // 演出を飛ばした場合も通信不良で画面を止めず、届いた絵から表示する。
   let timer;
   await Promise.race([
@@ -62,9 +64,11 @@ export function intro(rival) {
   const ready = opening?.id === rival.id ? opening : null;
   opening = null;
   // 勝敗はまだ決まっていない。どちらも最初の表情だけを本編の先読み列に渡す。
-  const { intro: lines, brief, win, loss } = scenes[rival.id];
-  preload([win[0], loss[0]].map(([id, , face]) => portraitInfo(id, face).src), 0);
-  return play(rival, withGuest(rival, openingLines(lines, brief), "talk"), { leap: "バトルへ", introduce: true, ready });
+  const { win, briefWin, loss } = scenes[rival.id];
+  const lines = ready?.lines ?? shopIntro(rival.id, false, shortMode());
+  const victory = shortMode() && briefWin ? briefWin : win[0];
+  preload([victory, loss[0]].map(([id, , face]) => actorSource(portraitInfo(id, face))), 0);
+  return play(rival, withGuest(rival, lines, "talk"), { leap: "バトルへ", introduce: true, ready });
 }
 
 /** 初めての勝負で、水入れを教わる前に。店の会話を飛ばしても、誰が教えるのかは必ず分かるようにする。 */
@@ -74,11 +78,11 @@ export const beforeVote = rival => play(rival, coach.vote, { leap: "投票へ" }
 
 export function outro(rival, outcome) {
   const { won, first, still } = outcome;
-  if (won && shortMode()) {
-    return play(rival, [scenes[rival.id].win[0]], { leap: "結果へ", still });
-  }
-  const result = won ? "win" : "loss";
-  const lines = won ? withGuest(rival, scenes[rival.id].win, "cheer") : lossLines(rival.id, outcome);
+  const brief = won && shortMode();
+  const script = won ? winLines(rival.id, outcome, brief) : lossLines(rival.id, outcome);
+  if (brief) return play(rival, script, { leap: "結果へ", still });
+  const result = won ? "win" : outcome.failed ? "failed" : "loss";
+  const lines = won ? withGuest(rival, script, "cheer") : script;
   return play(rival, first ? [...lines, ...coach[result]] : lines, { leap: "結果へ" });
 }
 
@@ -93,7 +97,7 @@ export function ending(progress, leap) {
       return { ...guest, code: alias, alias: rival.name + "の店の常連" };
     }),
     ...["naru", "ageha"].map(id => visitorOf(id, 0)), // バイト先の二人（スミさん・つむぎ）
-    ...[...RIVALS, FINAL].map(({ id, name }) => ({ id, name, who: "今夜は、お客さん" })),
+    ...[...RIVALS, FINAL].map(({ id, name }) => ({ id, name, who: "今夜は お客さん" })),
   ];
   const losses = Math.max(0, Math.round(lossCount(progress))); // 壊れた記録でも、会話に端数や負の数を出さない
   const script = lines(losses, progress.defeated);
@@ -111,12 +115,17 @@ const gaze = (rival, ids) => el("div.vs-gaze", { style: { "--beat": GAZE_MS + "m
   }),
 ]);
 
+// 会話の配置は standingFrame が参照する元絵のまま、先読みと表示で同じ差分を引く。
+const actorSource = info => selectionPortrait(info.folder, info.face) ?? guestPortrait(info.folder, info.face) ?? info.src;
+
 // 高さは日常の会話と同じ（vertical/talk.js）。足元を画面高の138%、身長を118%基準にし、横は顔が中央に来る所に立たせる。
 function actor(speaker, face) {
-  // はじめの視点で進める。自分や常連の台詞では、直前の相手を画面に残す。
-  if (speaker === "hajime" || speaker in SEATS) return null;
+  // はじめの視点で進める。自分やお客さんの台詞では、直前の相手を画面に残す。
+  if (speaker === "hajime" || speaker === "walkIn" || speaker in SEATS) return null;
   const info = portraitInfo(speaker, face);
-  const pose = el("img.vt-actor", { src: info.src, alt: "", dataset: { id: speaker } });
+  const src = actorSource(info);
+  const pose = el("img.vt-actor", { src, alt: "", dataset: { id: speaker } });
+  if (src !== info.src) pose.addEventListener("error", () => { pose.src = info.src; }, { once: true });
   if (speaker !== "pakki") {
     const height = 118 * (1 + (info.scale - 1) * .6) / info.h;
     pose.style.height = height + "%";

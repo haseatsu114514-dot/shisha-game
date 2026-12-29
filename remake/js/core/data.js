@@ -52,7 +52,6 @@ const DIALOGUE_FILES = [
   "craft_inner_voice", // 自主練の作業中・工程終了後のはじめの内心
   "venue_hours", // 店主の案内と街の昼夜差分
   "axe_bar_discovery", // BARの噂と、正式な初対面とは独立した匿名目撃
-  "growth_reflection", // 心得の盤: 参拝の場所での内省と大会前夜の内省（SPEC 2.8）
   "growth_lessons", // 心得の盤: 授業（はじめが相談して話を聞く場面。SPEC 2.6）
   "chapter_poems", // 巻頭ポエム（序詩と第1〜5章の章頭詩。brand/chant_poems.md・scenes/chapter-poem.js）
 ];
@@ -303,6 +302,7 @@ export function limeAccountName(id, state) {
 
 // 表示用の軽い WebP（remake/img/・tools/build_images.py が作る）。一覧に無い画像は assets/ の PNG を読む
 let WEBP = new Set();
+let imageOverrides;
 // #983で採用した顔修正を、同名URLに残った旧画像のキャッシュと区別する。
 // 2026-10-28: #1081 I03 でみんと通常を斜め向きへ復元したため revision を更新。
 // 2026-11-02: 立ち絵の規格（TS09）でみんと営業姿の頭を私服の大きさへ作り直したため revision を更新。
@@ -315,14 +315,15 @@ function faceCorrectionVersion(rel) {
  * 本編の読み込み（loadAll）を通らない単体のページ（一台勝負の試遊ページなど）が、manifest だけを読み込んで使うとき。
  * DB.manifest だけを差し替えると WebP の一覧が空のままで、img() が元の PNG を指してしまう（顔アイコンが出ない）ので、一緒にそろえる
  */
-export function useManifest(manifest) {
+export function useManifest(manifest, overrides = null) {
   DB.manifest = manifest;
   WEBP = new Set(manifest.webp || []);
+  imageOverrides = overrides;
 }
 /** assets/ からの相対パス（例 "backgrounds/bg_x.png"）→ 実際に読む URL */
 export function img(rel) {
   const url = WEBP.has(rel) ? `img/${rel.replace(/\.png$/, ".webp")}` : `${ROOT}assets/${rel}`;
-  return url + faceCorrectionVersion(rel);
+  return (imageOverrides?.get(url) ?? url) + faceCorrectionVersion(rel);
 }
 
 // 旧ファイル名 → 最新版（参照だけ差し替える）
@@ -339,7 +340,7 @@ const BG_ALIASES = {
 };
 
 // 昼夜の差分がある場所（無印・_day は時間帯で切り替える。明示の _night は演出なのでそのまま）
-const BG_TIME_BASE = new Set(["bg_tonari_inside", "bg_tonari_outside", "bg_home", "bg_c_station", "bg_cafe", "bg_street", "bg_kannon", "bg_choizap", "bg_tokyo_park", "bg_tokyo_benten", "bg_tokyo_station", "bg_mukai_backdoor", "bg_shiori_room", "bg_kumogama_studio"]); // bg_mukai_backdoor: てつこといっしょの裏口（TKT01・未着。届くまでは sceneBg が null を返し、画面は bg_street に戻る）
+const BG_TIME_BASE = new Set(["bg_tonari_inside", "bg_tonari_outside", "bg_home", "bg_c_station", "bg_cafe", "bg_street", "bg_kannon", "bg_choizap", "bg_tokyo_park", "bg_tokyo_station", "bg_mukai_backdoor", "bg_shiori_room", "bg_kumogama_studio"]); // bg_mukai_backdoor: てつこといっしょの裏口（TKT01・未着。届くまでは sceneBg が null を返し、画面は bg_street に戻る）
 // 昼の版だけが別にある店（第3章の東京の4店。#3282 B3・B4・B8・B9）。無印の絵は窓の外が夕方〜夜で、そのまま夜に使う。
 // 昼の版を使うのは、時間帯が「昼」と**明示された**時だけ（時間帯を渡さない呼び出しは今までどおり無印の絵）:
 //   時間帯を渡さない呼び出しは、昼か夜かを知らないまま呼んでいる（第3章の夜の場面にも使われる）。昼の絵へ替えると夜の場面が昼になる。

@@ -1,6 +1,6 @@
 // #2190 final report 9: hidden HUD controls must leave AX and keyboard navigation.
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const viewport = { width: 1180, height: 757 };
 const menu = '[data-test="hud-menu"]';
@@ -38,7 +38,7 @@ async function assertHiddenHud(page) {
   }
 }
 
-await suite("hud-visibility-2190", async check => {
+await sourceStageSuite("hud-visibility-2190", async check => {
   await check("hide-update-direct-class-and-focus-restore", async page => {
     await prepareHud(page);
     assert.equal(await page.locator("#hud").getByRole("button", { name: "MENU", exact: true }).count(), 1);

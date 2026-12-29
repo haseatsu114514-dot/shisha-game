@@ -1,3 +1,4 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import { readFile, writeFile } from "node:fs/promises";
 
@@ -35,7 +36,7 @@ try {
       const [download] = await Promise.all([
         page.waitForEvent("download", { timeout: 15000 }), save.click(),
       ]).catch(async error => {
-        await page.screenshot({ path: `/tmp/craft-result-failed-${viewport.width}.png` });
+        await savePortrait(page, { path: `/tmp/craft-result-failed-${viewport.width}.png` });
         console.error(await page.locator(".rt-save").innerText(), await save.isDisabled());
         throw error;
       });
@@ -52,7 +53,7 @@ try {
     assert(!requests.some(url => !url.startsWith("data:") && !url.startsWith("http://127.0.0.1:")), "Saving makes no external request");
     assert(await page.evaluate(() => JSON.stringify(cardSession) === beforeCard));
     assert.deepEqual(errors, []);
-    await page.screenshot({ path: `/tmp/craft-result-${viewport.width}.png` });
+    await savePortrait(page, { path: `/tmp/craft-result-${viewport.width}.png` });
     await next.click();
     await page.evaluate(() => cardResult);
     console.log(`PASS craft result PNG download ${viewport.width}x${viewport.height}`);

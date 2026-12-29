@@ -1579,11 +1579,11 @@ export const SE = {
   },
   slotStop: (i = 0) => {
     if (!seEnabled() || rotateHeld) return;
-    const freq = [523, 659, 784][i];
-    noise({ filter: 2700, dur: .023, vol: .22 });
+    const freq = [523, 622, 740][i];
+    noise({ filter: 2450 + i * 180, dur: .021, vol: .17 });
     tone({ freq: 265, to: 96, type: "triangle", dur: .065, vol: .17, attack: .001 });
-    tone({ freq, type: "square", dur: .081, vol: .064, delay: .009, attack: .002 });
-    tone({ freq: freq * 2, dur: .12, vol: .072, delay: .012 });
+    tone({ freq, type: "triangle", dur: .085, vol: .105, delay: .008, attack: .002 });
+    tone({ freq: freq * 2, dur: i === 2 ? .072 : .1, vol: .055, delay: .012 });
   },
   // 点灯の一撃に続く「ぷぷぷっ」。プレミアだけ高音のきらめきが追いかける。
   slotPeka: (premium = false) => {
@@ -1938,7 +1938,7 @@ function versusReady(load, ms) {
   ]).finally(() => clearTimeout(timeout));
 }
 
-// 2.8秒の名乗りで英語の数字だけを読み、続けて名前を呼ぶ。読込待ちでカードを止めず、
+// 2.8秒の名乗りで英語の数字（One〜Four）に続けて名前を呼ぶ。読込待ちでカードを止めず、
 // 間に合わなかった音は後追いしない。早送りでは予約と再生中の声を両方止める。
 export function createEntryCalls(ids) {
   if (!seEnabled() || rotateHeld) return null;
@@ -2800,7 +2800,7 @@ export function playBgm(key, { resumeFading = false, continueCraft = false } = {
       a.playbackRate = key === "bgm_continue_urgent" && !packed ? 1.08 : 1;
       a.preservesPitch = keepBgmPitch(key);
       // VS選択曲は初回タップで解禁した同じ要素に渡す。次の店へ進めば残りの取得も止める。
-      a.src = key === "bgm_vs_select" && /\.mp3$/i.test(sourceUrl) ? streamMp3(a, sourceUrl, key) : sourceUrl;
+      a.src = (key === "bgm_vs_select" || key === "bgm_vs_duel") && /\.mp3$/i.test(sourceUrl) ? streamMp3(a, sourceUrl, key) : sourceUrl;
       reusableTrackActive = true;
       if (prevSrc && prevSrc !== sourceUrl) releasePacked(prevSrc);
       start();

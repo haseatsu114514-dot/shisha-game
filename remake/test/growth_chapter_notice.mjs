@@ -27,7 +27,7 @@ const notice = await import("../js/core/growth-chapter-notice.js");
 const { takeChapterBoardNotice: take, chapterBoardCards: cards, respecMapNotice: band } = notice;
 
 const keyAt = (st, chapter) => `${respec.cycleOf(st)}:${chapter}`;
-const noPeriod = list => list.forEach(c => ["main", "sub", "fx"].forEach(k => assert.ok(!String(c[k] ?? "").endsWith("。"), `${k} の行末に句点を付けない: ${c[k]}`)));
+const noPeriod = list => list.forEach(c => ["main", "sub", "fx"].forEach(k => assert.ok(!/[。、]/.test(String(c[k] ?? "")), `${k} に句読点を使わない: ${c[k]}`)));
 
 core.newGame();
 const s = core.state;
@@ -59,8 +59,8 @@ const ch2Cards = cards(ch2);
 assert.deepEqual(ch2Cards.map(c => c.main), ["今なら盤を組み直せる"]);
 noPeriod(ch2Cards);
 assert.equal(take(s), null, "知らせは章ごとに一度");
-assert.equal(band(s), "心得の盤の組み直しは、最初の行動まで", "開いている間は地図の案内に添える");
-assert.equal(notice.takeRespecCloseWarning(s), "この行動をすると、この章の組み直しは閉じます", "開いている間の最初の確認で、閉じることを添える");
+assert.equal(band(s), "心得の盤の組み直しは 最初の行動まで", "開いている間は地図の案内に添える");
+assert.equal(notice.takeRespecCloseWarning(s), "この行動をすると この章の組み直しは閉じます", "開いている間の最初の確認で、閉じることを添える");
 assert.equal(notice.takeRespecCloseWarning(s), "", "確認の一言は一度だけ");
 respec.closeRespecOpportunity(g);
 assert.equal(notice.takeRespecCloseWarning(s), "", "閉じた後は添えない");

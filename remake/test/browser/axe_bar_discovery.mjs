@@ -1,6 +1,6 @@
 // #577: 実VN・店舗入口・共通予定・実SAVE/LOADで新規と旧保存を分ける。
 import assert from "node:assert/strict";
-import { suite, baseURL, pickMapPin } from "./support.mjs";
+import { sourceStageSuite, baseURL, pickMapPin } from "./support.mjs";
 const t = id => `[data-test="${id}"]`;
 const touch = { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true };
 
@@ -60,7 +60,7 @@ async function beginSighting(page) {
   await page.locator("#vn.active").waitFor();
 }
 
-await suite("axe-bar-discovery", async check => {
+await sourceStageSuite("axe-bar-discovery", async check => {
   for (const [device, options, mode] of [["pc", {}, "normal"], ["touch", touch, "skip"], ["auto", {}, "auto"]]) {
     await check(`${device}-rumor-sighting-next-day`, async page => {
       if (device === "touch") {

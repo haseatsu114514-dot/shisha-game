@@ -295,7 +295,7 @@ for (const meta of [null, META({ carryPackage: null }), META()]) {
   const statsRow = body.children.find(row => row.children.includes(statsInput));
   const [statsLabel, statsNote] = statsRow.children[0].children;
   assert.equal(statsLabel, "レベル・能力・習得スキル");
-  assert.equal(statsNote.children[1], "引き継ぐ強さに応じて、第1〜4章の大会の相手も強くなります。");
+  assert.equal(statsNote.children[1], "引き継ぐ強さに応じて 第1〜4章の大会の相手も強くなります");
   // 縦だけの時の切り替え（中身の木）も4グループで、横のチェックと同じ選択を読み書きする
   const switches = fx.modalCalls[0].args.verticalSheet.tree.children.flatMap(row => row.children || []).filter(item => item?.check).map(item => item.check);
   assert.deepEqual([...switches.map(check => check.test)], ["cycle-group-stats", "cycle-group-money", "cycle-group-items", "cycle-group-knowledge"]);
@@ -308,7 +308,7 @@ for (const meta of [null, META({ carryPackage: null }), META()]) {
   fx.modalCalls[0].resolve(true);
   await flush();
   assert.equal(fx.modalCalls.length, 2, "オートセーブ確認が出る");
-  assert.ok(String(fx.modalCalls[1].args.body).includes("現在の進行（1周目・第3章）が新しいオートセーブに置き換わります。"));
+  assert.ok(String(fx.modalCalls[1].args.body).includes("現在の進行（1周目・第3章）が新しいオートセーブに置き換わります"));
   fx.modalCalls[1].resolve(true);
   const result = await p;
   assert.deepEqual(plain(result), { started: true });
@@ -341,7 +341,7 @@ for (const meta of [null, META({ carryPackage: null }), META()]) {
   await flush();
   fx.modalCalls[0].resolve(true);
   await flush();
-  assert.ok(String(fx.modalCalls[1].args.body).includes("現在の進行（2周目・第5章）が新しいオートセーブに置き換わります。"));
+  assert.ok(String(fx.modalCalls[1].args.body).includes("現在の進行（2周目・第5章）が新しいオートセーブに置き換わります"));
   fx.modalCalls[1].resolve(false);
   assert.deepEqual(plain(await p), { started: false, reason: "cancelled" });
   assert.equal(fx.calls.startNextCycle.length, 0);
@@ -469,7 +469,7 @@ for (const meta of [null, META({ carryPackage: null }), META()]) {
   await flush();
   assert.equal(fx.modalCalls.length, 1, "上書き確認が出る");
   assert.equal(fx.modalCalls[0].args.title, "はじめから");
-  assert.ok(String(fx.modalCalls[0].args.body).includes("現在の進行（1周目・第2章）が新しいオートセーブに置き換わります。"),
+  assert.ok(String(fx.modalCalls[0].args.body).includes("現在の進行（1周目・第2章）が新しいオートセーブに置き換わります"),
     "上書き範囲（オートセーブのみ・手動枠は残る）を明示する");
   // やめる: セーブに触れない
   fx.modalCalls[0].resolve(false);
@@ -486,7 +486,7 @@ for (const meta of [null, META({ carryPackage: null }), META()]) {
   await flush();
   findByTest(fx.screens.at(-1).root, "title-new").onclick();
   await flush();
-  assert.ok(String(fx.modalCalls[0].args.body).includes("現在の進行（2周目・第4章）が新しいオートセーブに置き換わります。"));
+  assert.ok(String(fx.modalCalls[0].args.body).includes("現在の進行（2周目・第4章）が新しいオートセーブに置き換わります"));
 }
 {
   // セーブ無しでは確認を出さずそのまま開始する（上書きするものが無い）

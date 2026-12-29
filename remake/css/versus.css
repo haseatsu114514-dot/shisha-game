@@ -6,7 +6,9 @@
 /* 単体ページは1画面で完結する。遊んでいる指で引っ張って更新・ページ送りが起きないようにする。 */
 html, body { overscroll-behavior: none; }
 /* 本編の縦画面を基準にフルとXの2面だけを使う。バーの高さや工程ごとに中身を押し縮めない。
-   幅390未満は同じ座標系で全体を等倍比縮小する。ダイアログの当たり判定はブラウザに任せる。 */
+   幅390未満は同じ座標系で全体を等倍比縮小する。ダイアログの当たり判定はブラウザに任せる。
+   --sv-width は px に確定させる（look-vertical-continue.css の --page-w と同じ理由。混ざったままだと --sv-scale を誤る Safari がある）。 */
+@property --sv-width { syntax: "<length>"; inherits: true; initial-value: 390px; }
 :root[data-vs-size] {
   --sv-height: min(100dvh, var(--sv-visible, 100dvh));
   --sv-ratio: 390 / 844;
@@ -386,6 +388,8 @@ html, body { overscroll-behavior: none; }
   right: -9%;
   opacity: .46;
 }
+/* 選手とゲストのドット立ち絵だけ。読み込み失敗時に戻す元絵には適用しない。 */
+img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-face i { image-rendering: pixelated; }
 /* 立ち絵の顔の中心と高さ。原画の横幅を100とし、faceFrames.new の目の位置から各表情を調整。 */
 [data-boss="hajime"] { --x: 55.1; --y: 17.8; --h: 23.5; }
 [data-boss="naru"] { --x: 48.9; --y: 16.5; --h: 22.3; }
@@ -647,6 +651,11 @@ html, body { overscroll-behavior: none; }
   border: 1.5px solid var(--judge-color, #dfd2ff);
   background: var(--menu-mark), #e8dcff;
 }
+/* 未着・取得失敗でも、空の丸ではなく仮の人影を見せる。 */
+.sv-judge-chip .sv-guest.pending {
+  background: radial-gradient(circle at 50% 37%, var(--night) 23%, transparent 25%),
+    radial-gradient(ellipse 43% 47% at 50% 104%, var(--night) 96%, transparent 100%);
+}
 .sv-judge-tag {
   padding: .08em .45em;
   font-size: max(var(--judge-min), 3.1cqw);
@@ -778,7 +787,7 @@ html, body { overscroll-behavior: none; }
   min-height: 2.6em;
   font-size: max(var(--judge-min), 3.65cqw);
   line-height: 1.3;
-  text-wrap: pretty;
+  text-wrap: var(--tidy);
 }
 .sv-icon {
   grid-row: span 2;
@@ -882,7 +891,7 @@ html, body { overscroll-behavior: none; }
 @media (prefers-reduced-motion: no-preference) {
   .sv-box > .shop-product-art { animation: sv-box-in .25s ease-out; }
 }
-@keyframes sv-box-in { from { opacity: 0; rotate: -23deg; translate: -2cqw 0; } }
+@keyframes sv-box-in { from { rotate: -15deg; } }
 
 /* 札が使える高さには、Xの上下バーと端末の安全域を含めない。 */
 @media (height < 730px) {
@@ -1230,6 +1239,7 @@ html, body { overscroll-behavior: none; }
   --opponent: #ff99cd;
   --yellow: #ffdf5f;
   --space: min(1.6cqh, 3.2cqw);
+  --result-label: calc(12px / var(--sv-scale));
   padding: 0 4cqw max(env(safe-area-inset-bottom), 2.4cqh);
   gap: var(--space);
   font-size: max(14px, 4.2cqw);
@@ -1350,7 +1360,7 @@ html, body { overscroll-behavior: none; }
   background: linear-gradient(110deg, var(--yellow) 49%, var(--night) 49% 51%, var(--opponent) 51%);
   clip-path: polygon(0 3.5cqw, 100% 0, 100% 1cqw, 0 4.5cqw);
 }
-.sv-score .sv-totals { grid-column: 1 / -1; }
+.sv-score-top { grid-column: 1 / -1; }
 .sv-quality { font-size: max(12px, 3.75cqw); line-height: 1.24; text-wrap: balance; }
 .sv-quality span { display: block; font-size: max(12px,3.34cqw); color: #eddffc; }
 .sv-quality b {
@@ -1463,10 +1473,10 @@ html, body { overscroll-behavior: none; }
 .sv-report-face + .sv-report-face { left: auto; right: 0; scale: -1 1; background: var(--opponent); }
 .sv-report-face img { --head: 20cqw; --at-x: 46%; --at-y: 16%; }
 .sv-report header:has(.is-doctor) .sv-report-face + .sv-report-face img { --head: 17cqw; --at-y: 12%; }
-.sv-report .sv-totals { grid-template-columns: 1fr 33% 1fr; }
+.sv-report .sv-totals { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
 .sv-report .sv-totals > span {
   background: var(--night);
-  padding-block: .15em;
+  padding: .15em .25em;
   align-self: end;
   font-size: max(12px, 3.9cqw);
 }
@@ -1483,24 +1493,29 @@ html, body { overscroll-behavior: none; }
   background: var(--violet);
   color: white;
 }
-#versus .sv-runoff {
+.sv-runoff {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 2cqw;
-  margin-inline: -2.6cqw;
-  margin-top: -2.5cqw;
+  flex-wrap: wrap;
+  gap: .18em .75em;
   background: #351861;
-  font-size: max(12px, 3.65cqw);
-  padding: .25em .15em;
+  font-size: max(12px, 3.5cqw);
+  padding: .3em .5em;
   line-height: 1.3;
 }
+.sv-score .sv-runoff {
+  margin-top: .35em;
+  font-size: max(var(--result-label), 3.5cqw);
+}
+.sv-report .sv-runoff { flex: none; }
 .sv-runoff b { color: var(--yellow); }
 .sv-result[data-result="lose"] .sv-runoff b { color: var(--opponent); }
 .sv-report ol {
   list-style: none;
   margin: 0;
   padding: 0;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -1548,8 +1563,8 @@ html, body { overscroll-behavior: none; }
 .sv-report li[data-pick="hajime"] { border-left-color: var(--pick); border-right-color: transparent; }
 .sv-report li[data-pick="hold"] { border-color: transparent; }
 .sv-report .sv-icon { width: 100%; border: 2px solid var(--pick); background: var(--pick); }
-.sv-report li b { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .5em; color: #5c269a; font-size: max(13px, 4cqw); }
-.sv-report li b small { font-size: max(12px, .8em); color: #6d5490; }
+.sv-report li > b { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .5em; color: #5c269a; font-size: max(13px, 4cqw); }
+.sv-report li > b small { font-size: max(12px, .8em); color: #6d5490; }
 .sv-report strong {
   padding: .16em .8em;
   white-space: nowrap;
@@ -1558,12 +1573,13 @@ html, body { overscroll-behavior: none; }
   clip-path: var(--menu-cut);
 }
 .sv-report [data-pick="hold"] strong { background: #493860; color: #f4eaff; }
-.sv-report li p { grid-column: 2 / -1; text-wrap: pretty; }
+.sv-report li p { grid-column: 2 / -1; text-wrap: var(--tidy); }
 /* 票を決めた三つ（出来・吸い感・味）。◎は足りている、△はもう少し、×は合っていない。 */
 .sv-marks { display: flex; flex-wrap: wrap; gap: .3em .5em; margin-top: .3em; }
 .sv-marks i { display: flex; align-items: center; gap: .35em; padding: .08em .5em; font: 800 12px/1.4 var(--font); color: #4f4660; background: #ece8f2; }
 .sv-marks b { font-weight: 900; }
 .sv-marks [data-mark="◎"] { color: #5c269a; background: #e4d6ff; }
+.sv-marks [data-mark="○"] { color: #125347; background: #ccf4e7; }
 .sv-marks [data-mark="×"] { color: #8f1d38; background: #ffdfe4; }
 .sv-marks [data-label="好物"] { color: var(--night); background: var(--yellow); } /* 隠れていた好みに当たった印 */
 .sv-prize {
@@ -1863,20 +1879,11 @@ html, body { overscroll-behavior: none; }
   .sv-score strong { line-height: 1.8; }
   .sv-voters { gap: 1.1cqw; }
   .sv-report header { padding-top: 1.1cqw; }
-  #versus .sv-runoff { margin-top: -1.65cqw; }
   .sv-report li { font-size: max(12px,4cqw); }
   .sv-report[open] { gap: 1.65cqw; }
   .sv-tip { font-size: max(13px,4cqw); }
 }
 @container versus (width < 300px) {
-  .sv-report .sv-totals > span { font-size: 12px; letter-spacing: -.06em; }
-  .sv-report .sv-totals.is-doctor { grid-template-columns: 1fr 30% 1fr; }
-  .sv-report li { grid-template-columns: 13cqw minmax(0,1fr) auto; padding-inline: 1.4cqw; }
-  .sv-report li b { font-size: 12px; line-height: 1.15; text-wrap: balance; }
-  .sv-marks { gap: .24em; }
-  .sv-marks i { gap: .14em; padding-inline: .18em; }
-  .sv-report strong { padding-inline: .59em; font-size: 12px; }
-  .sv-report .sv-totals b { font-size: 12.3cqw; }
   #versus .sv-score { padding-inline: 2.1cqw; }
   .sv-voters span { width: 7.1cqw; }
   .sv-score strong { letter-spacing: -.03em; clip-path: none; padding-block: .07em; }
@@ -1884,6 +1891,49 @@ html, body { overscroll-behavior: none; }
   .sv-quality span { font-size: 12px; letter-spacing: -.05em; }
   .sv-exp { grid-template-columns: 13% 1fr auto; }
   .sv-exp span b { font-size: 1.05em; }
+}
+/* 結果は本体と一緒に縮む。投票ダイアログは等倍なので実画面の寸法で詰める。 */
+@media (max-width: 370px), (max-height: 780px) {
+  #versus .sv-all-clear { --space: 1.15cqh; }
+  .sv-all-clear :is(.sv-score .sv-totals > span, .sv-quality span, .sv-quality small,
+    .sv-time small, .sv-exp > b, .sv-exp > span, .sv-exp small, .sv-shop, .sv-winner h1 small),
+  #versus .sv-all-clear .sv-score strong,
+  #versus .sv-result.sv-all-clear .sv-tip {
+    font-size: max(var(--result-label), 3.8cqw);
+    letter-spacing: 0;
+  }
+  #versus .sv-all-clear .sv-score {
+    padding-inline: 2.8cqw;
+    column-gap: 1cqw;
+    row-gap: 1.2cqw;
+  }
+  .sv-all-clear .sv-voters { gap: 1.05cqw; }
+  .sv-all-clear .sv-quality b { white-space: nowrap; }
+  .sv-all-clear .sv-score strong::after { display: none; }
+  .sv-all-clear .sv-exp { grid-template-columns: 13% 1fr auto; padding: 1.5cqw 2cqw; }
+  .sv-all-clear .sv-exp small { line-height: 1.25; }
+  #versus .sv-all-clear .sv-review { font-size: var(--result-label); }
+  #versus .sv-all-clear footer .sv-go { min-height: calc(44px / var(--sv-scale)); }
+}
+@media (max-width: 350px), (max-height: 610px) {
+  .sv-report[open] { gap: 1.5cqw; }
+  .sv-report header { padding-top: 1.5cqw; }
+  .sv-report .sv-totals > span { font-size: max(12px, 3.6cqw); }
+  .sv-report .sv-totals b { font-size: min(12cqw, 40px); }
+  .sv-report li {
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 4px 8px;
+    padding: 8px 6px;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+  .sv-report .sv-icon { grid-row: 1 / span 2; align-self: center; }
+  .sv-report li > b { font-size: 14px; }
+  .sv-report strong { padding-inline: .55em; font-size: 12px; }
+  .sv-report .sv-marks { gap: .25em .35em; }
+  .sv-report .sv-marks i { padding-inline: .3em; }
+  #versus .sv-report-actions :is(.sv-back, .sv-more) { min-height: 44px; padding-block: .4em; }
 }
 /* 通常の敗北は開票の顔札と声を組にする。判定を振り返る場面はココタンが担当。 */
 .sv-voters .sv-echo {
@@ -2224,7 +2274,7 @@ html, body { overscroll-behavior: none; }
   transform: rotate(-45deg) translateY(-4px);
 }
 .sv-sizing svg { width: 100%; stroke: currentColor; stroke-width: 2.5; fill: none; }
-.sv-sizing small { display: block; margin-top: .2em; font: 700 clamp(13px,3.65vw,14px)/1.35 var(--font); text-wrap: pretty; }
+.sv-sizing small { display: block; margin-top: .2em; font: 700 clamp(13px,3.65vw,14px)/1.35 var(--font); text-wrap: var(--tidy); }
 /* 会話は二択の画面サイズと独立したスイッチ。 */
 .sv-sizing button.sv-quick {
   background: #e9dfff;
@@ -2275,7 +2325,7 @@ html, body { overscroll-behavior: none; }
 .sv-browser-tip { display: grid; grid-template-columns: 40px 1fr; gap: .6em; align-items: center; }
 .sv-browser-tip svg { color: #422171; }
 .sv-browser-tip .sv-out-arrow { stroke: #ffce42; stroke-width: 7; paint-order: stroke; }
-.sv-browser p { margin: 0; font-size: 14px; line-height: 1.45; text-wrap: pretty; }
+.sv-browser p { margin: 0; font-size: 14px; line-height: 1.45; text-wrap: var(--tidy); }
 .sv-browser-tip p { margin-top: .3em; font-weight: 700; color: #513d6a; }
 .sv-browser #sv-browser-warning {
   padding: .4em .7em;

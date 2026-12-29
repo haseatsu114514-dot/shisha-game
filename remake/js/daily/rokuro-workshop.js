@@ -83,11 +83,11 @@ export async function visitWorkshop({ signal, isCurrent = () => true, holdSaveUn
       const keepBest = keepsOlderPiece(owner, pending);
       const heldLabel = held ? `${TIER_LABEL[TIERS.includes(held.tier) ? held.tier : "normal"]}${held.grade}` : "";
       const status = keepBest ? "手元優先" : held ? "記録更新" : "初入手";
-      const use = keepBest ? `手元の${heldLabel}を残す。` : held ? `手元の${heldLabel}と入れ替える。` : "";
+      const use = keepBest ? `手元の${heldLabel}を残す` : held ? `手元の${heldLabel}と入れ替える` : "";
       const pick = await modal({ title: spec.name, signal: controller.signal,
         renderDetails: () => pickupTicket(spec, status),
-        body: `${spec.family === "phunnel" ? "保温系と好相性" : "直熱系向き"}。${pending.warped ? "縁に歪みあり。" : ""}`
-          + use,
+        body: [spec.family === "phunnel" ? "保温系と好相性" : "直熱系向き",
+          pending.warped && "縁に歪みあり", use].filter(Boolean).join(" "),
         options: [{ label: keepBest ? "手元の器を装備" : "受け取って装備", value: "equip", test: "rokuro-equip", primary: true },
           { label: keepBest ? "装備を変えずに完了" : "受け取って保管", value: "store", test: "rokuro-store" },
           { label: "あとで受け取る", value: null, test: "rokuro-back" }] });
@@ -98,7 +98,7 @@ export async function visitWorkshop({ signal, isCurrent = () => true, holdSaveUn
     const affordable = () => spendableMoney(owner) >= ROKURO_FEE;
     const playNow = await modal({ title: ROKURO_PLACE.label, signal: controller.signal,
       renderDetails: () => participationTicket("kumogama", "ろくろ体験", { fee: ROKURO_FEE, action: "昼1回" }),
-      body: affordable() ? "窯入れで精算。中断は消費なし。翌日から無料で受け取れます。" : "体験料が足りません。",
+      body: affordable() ? "窯入れで精算 中断は消費なし 翌日から無料で受け取れます" : "体験料が足りません",
       options: [{ label: "ハガルを挽く", sub: "ファンネル／ストレート", value: true, disabled: !affordable(), primary: true, test: "rokuro-play" },
         { label: "地図に戻る", value: false, test: "rokuro-back" }] });
     if (!playNow || !current() || !affordable()) return false;
@@ -124,7 +124,7 @@ export async function visitWorkshop({ signal, isCurrent = () => true, holdSaveUn
     if (top) recordTierClear(owner, "rokuro", top);
     return true;
   } catch (error) {
-    if (current()) { console.error(error); toast("工房を開けませんでした。地図からもう一度入れます"); }
+    if (current()) { console.error(error); toast("工房を開けませんでした 地図からもう一度入れます"); }
     return false;
   } finally {
     active = false;

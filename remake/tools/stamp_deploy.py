@@ -157,9 +157,10 @@ def stamp(site: Path, build: str, built_at: str) -> None:
         sys.exit("stamp_deploy: remake/js/bundle/main.js が無い（先に node remake/tools/build_js_bundle.mjs）")
     shutil.copytree(remake / "js", remake / js_dir, dirs_exist_ok=True)
     # VSの入口は公開版にだけ適用。無版のフォールバックには元のモジュールを残す。
-    entrance = remake / js_dir / "bundle/versus-entry.js"
-    if entrance.is_file():
-        entrance.replace(remake / js_dir / "versus/entry.js")
+    for bundled, source in (("versus-entry.js", "entry.js"), ("versus-menu.js", "duel-menu.js")):
+        entry = remake / js_dir / "bundle" / bundled
+        if entry.is_file():
+            entry.replace(remake / js_dir / "versus" / source)
 
     html = index.read_text(encoding="utf-8")
     html = replace_required(html, r'import\("\./js/main\.js"\)', f'import("./{js_dir}/bundle/main.js")', "本体の import")

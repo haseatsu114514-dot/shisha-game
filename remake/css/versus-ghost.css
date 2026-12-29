@@ -1,9 +1,14 @@
-/* 水煙VSの挑戦状。炭の赤と真鍮の黄、煙から挑戦者の顔が浮かぶ一枚絵。 */
+/* 挑戦状。選手選択と同じ夜景に、挑戦者の席は黄、自分の席はピンク。 */
+#versus :is(.vg-invite,.vg-invalid,.vg-round), .vg-editor {
+  --vg-cut: polygon(0 8px,8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%);
+  --vg-main: linear-gradient(112deg,transparent 84%,#ffa926 84%),linear-gradient(#fff293,#ffde55 52%,#ffce44 52%);
+  --vg-line: var(--brass-line) bottom / 100% 2px no-repeat;
+}
 #versus :is(.vg-invite,.vg-invalid,.vg-round) {
   --tap: max(44px,44px / var(--sv-scale));
   --caption: max(4cqw,12px / var(--sv-scale));
-  --night: var(--sv-coal);
-  background: var(--sv-cabinet);
+  --night: var(--ink-night);
+  background: linear-gradient(#1e0f3c99,#150c32d9 66%,#150c32b8),var(--alley) center bottom / 100% 44% no-repeat,#2c145d;
 }
 #versus .vg-invite {
   display: grid;
@@ -12,11 +17,16 @@
   padding: var(--sv-safe-t) 0 var(--sv-safe-b);
   gap: 0;
   justify-items: center;
-  background: radial-gradient(ellipse 90% 38% at 70% 72%,#77182080,transparent),#100e18;
 }
-.vg-mark { display: inline-flex; width: 1.65em; color: var(--sv-brass); transform: rotate(-10deg); }
+.vg-mark { display: inline-flex; width: 1.65em; color: #ffdb5d; transform: rotate(-10deg); }
 .vg-mark svg { width: 100%; }
 .vg-invalid .vg-mark { width: 23cqw; align-self: center; }
+.vg-invalid h1 { font-size: 7cqw; text-shadow: -1px 3px #a42a72; }
+#versus .vg-invalid p { color: var(--silver); font-size: var(--caption); text-wrap: balance; }
+.vg-ribbon, .vg-round header, .vg-editor-head {
+  background: var(--vg-line),linear-gradient(110deg,#1d0c3d 10%,#321560db 62%,#14072d6b 62%),
+    var(--plume) right center / 60% 130% no-repeat,#170d34;
+}
 .vg-ribbon {
   display: flex;
   width: 100%;
@@ -24,10 +34,10 @@
   gap: .5em;
   font: italic 900 4.7cqw/1.1 var(--font);
   padding: 1.4cqh 5cqw;
-  background: linear-gradient(106deg,transparent 35%,#a8211b 35.2% 36%,transparent 36.2% 37%,#e5301c 37.2%,#a00d24);
-  border-bottom: 3px solid var(--sv-brass);
+  border-bottom: 3px solid transparent;
+  background-origin: border-box;
 }
-.vg-ribbon b { margin-left: auto; font-weight: 900; }
+.vg-ribbon b { margin-left: auto; font-weight: 900; text-shadow: -1px 2px #a42a72; }
 .vg-poster, .vg-rival { position: relative; width: 100%; isolation: isolate; }
 .vg-burst {
   position: absolute;
@@ -35,10 +45,10 @@
   container-type: size;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at center,#fffbdc 18%,transparent 63%),
-    radial-gradient(#3a091d44 1px,transparent 1.5px) 0 0 / 5px 5px,
-    repeating-conic-gradient(from -12deg at 50% 43%,#ffaf32 0 2deg,transparent 2.3deg 11deg,#ff9137 12deg 15deg,transparent 15.2deg 21deg),
-    radial-gradient(ellipse at center,#ff9b22 26%,#e32d15 68%,#720520);
+    var(--plume) center bottom / 130% 48% no-repeat,
+    radial-gradient(#22114370 1px,transparent 1.3px) 0 0 / 5px 5px,
+    repeating-conic-gradient(from 14deg at 50% 42%,#fff2 0 7deg,transparent 7deg 18deg),
+    linear-gradient(158deg,var(--vg-halo,#ffdb5d),#53207b 80%);
 }
 .vg-burst::after {
   content: "";
@@ -57,18 +67,18 @@
 .vg-poster h1 {
   position: absolute;
   bottom: 1cqh;
-  width: 100%;
+  inset-inline: 2%;
   transform: rotate(-6deg) skewX(-12deg);
   font: 900 8.2cqw/1.15 "Suien Title",var(--font);
   paint-order: stroke fill;
   -webkit-text-stroke: .17em #100914;
-  text-shadow: .06em .1em #aa1321;
+  text-shadow: .06em .1em #a42a72;
 }
 .vg-poster h1 span {
   display: block;
   margin: 0 18% .3cqh -2%;
   padding: .12em .4em;
-  background: linear-gradient(92deg,#120c19 83%,transparent);
+  background: linear-gradient(92deg,var(--night) 73%,transparent);
 }
 .vg-poster h1 strong {
   display: block;
@@ -76,14 +86,14 @@
   font-size: 14.5cqw;
   color: #ffe26b;
   -webkit-text-stroke-width: .15em;
-  text-shadow: .06em .08em #b81b11, .11em .14em #100914;
+  text-shadow: .06em .08em #bf246b, .11em .14em var(--night);
 }
 .vg-speech { width: 100%; padding: 2.3cqh 4cqw 1.6cqh; }
 .vg-speech bdi {
   display: inline-block;
   max-width: 100%;
   overflow-wrap: anywhere;
-  background: var(--sv-brass);
+  background: #ffdb5d;
   padding: .08em 1.3em;
   color: var(--night);
   font: italic 900 5.3cqw/1.3 var(--font);
@@ -101,19 +111,42 @@
   align-items: center;
   gap: 3cqw;
   color: var(--sv-edge);
-  font-size: 4.35cqw;
+  font-size: max(4.35cqw,var(--caption));
   padding-bottom: 1.6cqh;
 }
-.vg-format::before, .vg-format::after { content: ""; width: 12cqw; height: 2px; background: var(--sv-brass); }
+.vg-format::before, .vg-format::after { content: ""; width: 12cqw; height: 2px; background: var(--brass-line); }
 #versus .vg-invite .sv-go {
-  background: linear-gradient(#ffea7d,#ffb22e);
   width: 90%;
   height: max(var(--tap),9.5cqh);
   font-size: 6.35cqw;
-  box-shadow: inset 0 -4px #de6611,inset 0 3px #fff6cd;
+}
+#versus :is(.vg-invite,.vg-round) .sv-go, .vg-editor .vg-copy {
+  background: var(--vg-main);
+  color: var(--ink-night);
+  box-shadow: inset 0 2px #fff6c2,inset 0 -4px #c56529;
+  clip-path: var(--vg-cut);
   border: none;
 }
-#versus .vg-back { min-height: var(--tap); font-size: var(--caption); padding-inline: 2em; color: #edddcd; }
+#versus .vg-round .sv-back {
+  background: var(--silver);
+  box-shadow: inset 0 -3px #9674c5;
+  clip-path: var(--vg-cut);
+  border: none;
+  font-size: var(--caption);
+  letter-spacing: .02em;
+}
+#versus .vg-back { min-height: var(--tap); font-size: var(--caption); padding-inline: 2em; color: var(--silver); }
+#versus.vs-dot-ready :is(.vg-ribbon b,.vg-rival strong,.vg-invite .sv-go,.vg-round .sv-go) {
+  font-family: var(--font-dot);
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: .02em;
+  -webkit-text-stroke: .04em currentColor;
+}
+#versus.vs-dot-ready :is(.vg-invite,.vg-round) .sv-go::after {
+  font-family: var(--font);
+  -webkit-text-stroke: 0;
+}
 @media (prefers-reduced-motion: no-preference) {
   body:not(.reduce-shake) .vg-invite .vg-portrait { animation: vg-enter .52s ease-out backwards; }
   body:not(.reduce-shake) .vg-poster h1 { animation: vg-hit .25s .35s cubic-bezier(.18,.82,.44,1.22) backwards; }
@@ -128,19 +161,34 @@
 /* 挑戦者と投稿者は同じ六人から選ぶ。 */
 .vg-faces { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 3px; }
 :is(#versus, .vg-editor) .vg-faces button {
+  position: relative;
   aspect-ratio: 1;
-  background: #302735;
-  border: 2px solid #8e7682;
+  background: linear-gradient(110deg,#674598 44%,#261441 44%);
+  border: 2px solid #8d72c2;
   overflow: hidden;
 }
 .vg-faces img { width: 100%; height: 100%; object-fit: cover; display: block; }
 :is(#versus, .vg-editor) .vg-faces button[aria-pressed="true"] {
-  border-color: var(--sv-edge);
-  background: var(--sv-ember);
-  box-shadow: 0 0 0 1px var(--sv-brass);
+  border-color: var(--pink,#ff6998);
+  background: var(--pink,#ff6998);
+  box-shadow: 0 2px var(--pink,#ff6998);
 }
-.vg-round header { background: var(--sv-coal); border-color: var(--sv-brass); font-size: var(--caption); }
-.vg-round header b { color: var(--sv-brass); font: italic 900 6cqw/1 var(--font); }
+.vg-faces button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 27%;
+  aspect-ratio: 1;
+  clip-path: polygon(0 0,100% 0,0 100%);
+  background: linear-gradient(135deg,var(--ink-night) 37%,var(--pink,#ff6998) 38%);
+}
+.vg-round header {
+  border-color: transparent;
+  background-origin: border-box;
+  font-size: var(--caption);
+}
+.vg-round header b { color: var(--gold); font: italic 900 6cqw/1 var(--font); }
 .vg-round .vg-rival { flex: 1 0 15cqh; }
 .vg-rival .vg-portrait { --at-y: 44%; --head: min(75cqw,93cqh); }
 .vg-rival strong {
@@ -150,22 +198,25 @@
   font: italic 900 7cqw/1.2 var(--font);
   padding: .05em .7em;
   transform: rotate(-5deg);
-  background: var(--night);
+  background: var(--vg-line),var(--night);
+  color: var(--gold);
   clip-path: polygon(6% 0,100% 0,94% 100%,0 100%);
 }
-.is-serious .vg-burst { background-color: #ce002a; background-blend-mode: screen,multiply,multiply,multiply; }
-.is-serious .vg-rival strong { color: var(--yellow); background: #b4001c; font-size: 9cqw; }
+.is-serious .vg-burst { --vg-halo: #ff762c; }
+.is-serious .vg-rival strong { color: var(--night); background: var(--gold); font-size: 9cqw; }
 #versus .vg-call { margin: 0; font-size: 4.6cqw; }
 .vg-bonus { font-size: var(--caption); color: var(--sv-edge); }
-.vg-round .vd-maker { height: 2.3em; font-size: var(--caption); gap: .35em; background: #211b24; }
-.vg-round .vd-shop { border: 1px solid var(--sv-brass); }
-.vg-round .vd-shop small { font-size: var(--caption); }
+.vg-round .vd-maker { height: 2.3em; font-size: var(--caption); gap: .35em; background: var(--night); }
+.vg-round .vd-maker > strong { color: var(--pink); }
+.vg-round .vd-maker > b { background: var(--pink); color: var(--night); }
+#versus .vg-round .vd-shop { box-shadow: inset 0 0 0 1px #aa97de; }
+.vg-round .vd-shop :is(b,small) { font-size: var(--caption); }
 
 /* 開票の札と区別し、投稿画面はOSのキーボード・共有シートからも戻れるダイアログに。 */
 #versus .sv-dr-views button.vg-create {
-  color: var(--sv-edge);
-  background: #631e27;
-  box-shadow: inset 0 0 0 2px #ffbb61;
+  color: #ffdb5d;
+  background: var(--enamel);
+  box-shadow: inset 0 0 0 1px #ffdb5d;
   font-size: max(4.1cqw,var(--caption));
 }
 #versus .sv-dr-record ~ .sv-dr-views:has(.vg-create) button > span { display: none; }
@@ -175,32 +226,62 @@
   width: min(96vw,420px);
   max-width: 96vw;
   max-height: 96dvh;
-  border: 2px solid var(--sv-brass);
+  border: 2px solid #b28ade;
   padding: 0;
   color: white;
-  background: var(--sv-coal);
+  background: linear-gradient(#180c35bb,#180c35ed),var(--alley) center bottom / 100% 64% no-repeat,var(--enamel);
   font: 700 16px/1.4 var(--font);
   text-align: center;
   overscroll-behavior: contain;
 }
 .vg-editor::backdrop { background: #0b0616cb; }
-.vg-editor button, .vg-share a { color: inherit; background: #423641; font: inherit; cursor: pointer; border: none; padding: 0; }
+.vg-editor button, .vg-share a {
+  color: inherit;
+  background: var(--enamel);
+  box-shadow: inset 0 2px #af83ea,inset 0 -3px #160e34;
+  font: inherit;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+}
 .vg-editor-head, .vg-editor label, .vg-share a { display: flex; align-items: center; justify-content: center; gap: .5em; }
-.vg-editor-head { background: linear-gradient(110deg,#af1025,#532125); padding: 4px 12px; }
-.vg-editor h2 { font-size: 20px; margin: 0 auto 0 0; }
-.vg-editor .vg-close { min-height: 44px; padding: 0 14px; background: var(--night,#211721); }
+.vg-editor-head { padding: 4px 12px; }
+.vg-editor h2 { font-size: 20px; margin: 0 auto 0 0; text-shadow: -1px 2px #a42a72; }
+.vg-editor .vg-close { min-height: 44px; padding: 0 14px; background: var(--silver); color: var(--ink-night); clip-path: var(--vg-cut); }
 .vg-editor-body { display: grid; padding: 14px 10px 6px; gap: 10px; grid-template-columns: minmax(0,1fr); }
 .vg-editor-body bdi { overflow-wrap: anywhere; }
 .vg-lead { font-size: clamp(18px,5vw,22px); color: var(--sv-edge); transform: skew(-8deg); }
-.vg-editor small { color: var(--sv-brass); }
+.vg-editor small { color: #ffdb5d; }
 .vg-lines { display: grid; grid-template-columns: 44px 1fr 44px; align-items: stretch; min-height: 60px; }
+.vg-lines button { color: #ffdb5d; }
 .vg-lines b { align-self: center; text-wrap: balance; }
-.vg-editor label { min-height: 44px; font-size: 15px; background: #32262d; cursor: pointer; }
-.vg-editor input[type="checkbox"] { accent-color: #ad1623; width: 22px; height: 22px; }
-.vg-editor p { font-size: 14px; margin: 0; text-align: left; color: #eadfd4; }
+.vg-editor label { min-height: 44px; font-size: 15px; background: var(--enamel); cursor: pointer; }
+.vg-editor input[type="checkbox"] { accent-color: #ffdb5d; width: 22px; height: 22px; }
+.vg-editor p { font-size: 14px; margin: 0; text-align: left; color: var(--silver); }
 .vg-share { display: grid; grid-template-columns: 38fr 62fr; gap: 6px; }
-.vg-share a { text-decoration: none; }
-.vg-editor .vg-copy { background: var(--sv-brass); color: var(--sv-coal); font-weight: 900; min-height: 48px; }
+.vg-share a { text-decoration: none; clip-path: var(--vg-cut); }
+.vg-editor .vg-copy { font-weight: 900; min-height: 48px; }
 .vg-editor .vg-status { text-align: center; min-height: 1.4em; color: var(--sv-edge); }
 .vg-editor input[type="text"] { font: inherit; user-select: text; color: #17131a; background: white; }
 .vg-editor :focus-visible { outline: 3px solid white; outline-offset: -4px; }
+#versus :is(.vg-invite,.vg-round) :is(.sv-go,.sv-back):focus-visible,
+.vg-editor :is(.vg-close,.vg-copy):focus-visible { outline-color: var(--ink-night); }
+
+/* 時間制の工程でも入力を遮らずに、新しい挑戦状の開き方を知らせる。 */
+.vg-notice {
+  position: fixed;
+  z-index: 1100;
+  top: max(8px,env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(96vw,420px);
+  padding: 8px;
+  border: 2px solid var(--sv-brass);
+  background: var(--ink-night);
+  color: white;
+  font: 700 14px/1.5 var(--font);
+  text-align: center;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}

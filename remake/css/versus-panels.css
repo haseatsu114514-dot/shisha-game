@@ -1,0 +1,111 @@
+/* 水煙VSの設定とデータ。台詞、説明、数値は本文書体のままにする。
+   設定・ログなど body 直下に開くダイアログにも、書体の読み込み完了を反映。 */
+.versus:has(> #versus.vs-dot-ready) :is(.sv-sizing, .sv-browser, .vd-options, .vd-profile) h2,
+.versus:has(> #versus.vs-dot-ready) .sv-judges-sheet header h2,
+.versus:has(> #versus.vs-dot-ready) .vs-story .vt-sheet header > span {
+  font-family: var(--font-dot);
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: .015em;
+  -webkit-text-stroke: .035em currentColor;
+}
+.vs-story .vt-sheet header .vs-log-range { -webkit-text-stroke: 0; }
+.versus :is(.vs-story .vt-sheet, .sv-judges-sheet) header {
+  background: var(--brass-line) bottom / 100% 2px no-repeat,
+    linear-gradient(110deg, #1d0c3d, #321560e0 62%, #14072d6b 62%),
+    var(--plume) right center / 60% 130% no-repeat, #170d34;
+  border-bottom-color: transparent;
+  background-origin: border-box;
+}
+.versus .vs-story .vt-sheet header > span { text-shadow: 0 2px #1d0b3a, -1px 3px #a42a72; }
+.versus .sv-judges-sheet { --ink: var(--ink-night); }
+.versus .sv-judges-sheet .sv-steps .on { background: #6834ac; }
+
+/* 画面サイズ・難易度・本数は選択印を残して同じ黄色の札にする。 */
+.versus .sv-sizing [data-size][aria-pressed="true"],
+#versus .vd-options :is(.vd-level, .vd-series button)[aria-pressed="true"] {
+  color: var(--ink-night);
+  background: linear-gradient(112deg, transparent 85%, #ffad33 85%), linear-gradient(#fff195, #ffda51);
+  box-shadow: inset 0 2px #fff8c0, inset 0 -3px #da842a;
+}
+
+/* 選手札の縁と網点をデータ画面にもつなげる。名前と店の紋が重なる部分は暗くする。 */
+.versus .vd-profile {
+  --night: var(--ink-night);
+  background: linear-gradient(115deg, #f5f0ff 68%, #ebe1ff 68%);
+  box-shadow: 0 0 0 2px #ceb3ff, 0 6px var(--night);
+}
+.versus .vd-profile header {
+  background: linear-gradient(110deg, var(--enamel) 40%, var(--ink-night) 40% 76%, #26124a 76%);
+}
+.versus .vd-profile header::before {
+  background: radial-gradient(#32134766 1px, transparent 1.2px) 0 0 / 4px 4px, var(--gold);
+}
+.versus .vd-profile header h2 { background: none; padding: 0; }
+.versus .vd-profile header h2::before { content: none; }
+.vd-profile header h2 small {
+  width: fit-content;
+  margin-bottom: .4em;
+  padding: .15em 1.1em .15em .65em;
+  color: var(--night);
+  background: var(--gold);
+  clip-path: polygon(0 0, 100% 0, 90% 100%, 0 100%);
+  font-family: var(--font);
+  font-weight: 900;
+  -webkit-text-stroke: 0;
+}
+.versus .vd-profile .vd-tools small { color: #562898; }
+.versus .vd-profile .vd-done {
+  color: var(--night);
+  background: linear-gradient(#ffec91, #ffcc3b);
+  clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
+  box-shadow: inset 0 -4px #e58225;
+}
+.versus :is(.sv-sizing, .vd-profile, .vd-options, .sv-judges-sheet, .vs-story .vt-sheet) button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -5px;
+}
+
+/* 音量は既存の3択のまま。選択中の印が会話の操作ボタン用の地色に埋もれないようにする。 */
+.versus .vs-story .vt-sheet .vs-speeds .vt-chip[aria-pressed] {
+  /* タップ時に縮んでも高さは44px以上。 */
+  min-height: 48px;
+  background: #e8ddff;
+  color: var(--vt-plum);
+  box-shadow: inset 0 -3px #b7a2dd;
+  text-shadow: none;
+}
+.versus .vs-story .vt-sheet .vs-speeds .vt-chip[aria-pressed="true"] {
+  background: var(--vt-gold);
+  box-shadow: inset 0 -3px #da842a;
+}
+/* 本編と同じ音符とボタン名を残し、音量の3段階を装飾で示す。 */
+.vs-story .vt-sheet .vs-speeds[aria-label="音楽"] .vt-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .24em;
+}
+.vs-story .vs-speeds[aria-label="音楽"] .vt-chip::after {
+  content: "";
+  order: -1;
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: var(--speaker) center / contain no-repeat;
+  mask: var(--speaker) center / contain no-repeat;
+  pointer-events: none;
+}
+.vs-story .vs-speeds[aria-label="音楽"] {
+  & > :nth-child(1) { --speaker: url("../vendor/phosphor/speaker-slash-bold.svg"); }
+  & > :nth-child(2) { --speaker: url("../vendor/phosphor/speaker-low-bold.svg"); }
+  & > :nth-child(3) { --speaker: url("../vendor/phosphor/speaker-high-bold.svg"); }
+}
+@media (forced-colors: active) {
+  .vs-story .vs-speeds .vt-chip[aria-pressed="true"]::before,
+  .vs-story .vs-speeds[aria-label="音楽"] .vt-chip::after {
+    forced-color-adjust: none;
+    background: ButtonText;
+  }
+}

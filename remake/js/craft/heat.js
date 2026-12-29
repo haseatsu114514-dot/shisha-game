@@ -79,10 +79,10 @@ export async function runHeat(cs) {
     ],
     lines: [
       picks.map((g) => HEAT_GRADES[g].label).join("・"),
-      res.just === coalCount(cs) ? "全部、取り頃で取れた。火が素直だ" : res.just ? "取り頃で取れた炭がある" : "取り頃を逃した。焼け具合が読みにくい",
-      timings.some(timing => timing.phase === "over" && !timing.automatic) ? "待ちすぎた炭にも火は入っているが、炭が小さくなり熱が落ちやすい。生焼けより減点は軽い" : "",
-      timings.some(timing => timing.automatic) ? "自動で落ちた炭は、取り上げた炭より評価が低い" : "",
-      res.early ? "黒い面が残る炭がある。えぐみが出やすい" : "",
+      res.just === coalCount(cs) ? "全部 取り頃で取れた 火が素直だ" : res.just ? "取り頃で取れた炭がある" : "取り頃を逃した 焼け具合が読みにくい",
+      timings.some(timing => timing.phase === "over" && !timing.automatic) ? "待ちすぎた炭にも火は入っているが 炭が小さくなり熱が落ちやすい 生焼けより減点は軽い" : "",
+      timings.some(timing => timing.automatic) ? "自動で落ちた炭は 取り上げた炭より評価が低い" : "",
+      res.early ? "黒い面が残る炭がある えぐみが出やすい" : "",
     ],
   });
 }
@@ -94,10 +94,10 @@ function coalTimingScore(accuracy, criticals) {
 function heatAdvice(res) {
   const early = res.picks.some(p => ["raw", "early", "pre"].includes(p));
   const late = res.picks.some(p => ["hot", "over"].includes(p));
-  if (early && late) return "早い炭と遅い炭がある。フラッシュした炭から取り出そう";
-  if (late) return res.over ? "取り出しが遅れた炭がある。次は炭がフラッシュしたら、待たずに取り出そう"
-    : "少し遅れた炭がある。次はフラッシュしている間に取り出そう";
-  return early ? "早く取り出した炭がある。次はフラッシュの合図まで待とう" : "";
+  if (early && late) return "早い炭と遅い炭がある フラッシュした炭から取り出そう";
+  if (late) return res.over ? "取り出しが遅れた炭がある 次は炭がフラッシュしたら 待たずに取り出そう"
+    : "少し遅れた炭がある 次はフラッシュしている間に取り出そう";
+  return early ? "早く取り出した炭がある 次はフラッシュの合図まで待とう" : "";
 }
 
 // 1〜4個の炭を焼く本体。熱管理の交換では焼き直さず、焼いておいた炭をトングで持ってくる（#2213。K11 もそちらで効く）。

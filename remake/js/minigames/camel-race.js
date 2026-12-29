@@ -26,7 +26,7 @@ import { CamelRaceDuel } from "./camel-race-duel.js";
 import { camelStaminaReadout, camelNextGoal, SPURT_RESERVE } from "./camel-race-feedback.js";
 
 export const CAMEL_RACE_TITLE = "CAMEL RACE";
-const CUP_TIME_NOTE = "この訪問中の再挑戦では日付は進まない。完走して戻ると昼の1行動を使う。";
+const CUP_TIME_NOTE = "この訪問中の再挑戦では日付は進まない 完走して戻ると昼の1行動を使う";
 const W = 1280, H = 720;
 const PX_PER_M = 18;              // 1m＝18px（画面に約70mが入る）
 const PLAYER_SCREEN_X = 420;      // 自分のラクダの基本の位置。速くなると前へ、遅くなると後ろへ少しずれる（カメラが遅れて追う）
@@ -61,30 +61,30 @@ const CUE_AT = Object.freeze({ dx: -26, dy: -77, inner: 24, outer: 52 });
 const FARIS_ICON = new URL("../../../assets/ui/face_icons/face_faris.png", import.meta.url).href;
 // 助手席のファーリスの声（実況の代わり）。一人称は俺、はじめは「ハジメ」。台詞の末尾に「。」を付けない（text-style）。
 const CALLS = Object.freeze({
-  intro: "ハジメ、手前の金のゼッケンがハビーバだ！",
+  intro: "ハジメ 手前の金のゼッケンがハビーバだ！",
   go: "出た！ 左に「今！」と出たら声だぞ！",
-  lead: "先頭だ！ ハビーバ、いい顔してる！",
+  lead: "先頭だ！ ハビーバ いい顔してる！",
   pass: name => `${name}を抜いた！ その調子！`,
-  passed: name => `${name}が来た！ 声、声！`,
-  leader: name => `${name}が前に出た。まだ焦るなよ`,
+  passed: name => `${name}が来た！ 声 声！`,
+  leader: name => `${name}が前に出た まだ焦るなよ`,
   half: "半分！ スパートの分の息は残しとけよ",
   spurt: "ここからだ！ 残した息でムチを使え！",
   last100: "あと100！ いけいけいけ！",
   tired: "ハビーバがバテてる……ムチを離して声で整えろ",
-  combo: "その声だ、ハビーバが乗ってきた！",
+  combo: "その声だ ハビーバが乗ってきた！",
   // 駆け引き（風よけ・競り合い）は、初めて起きた時にファーリスが教える。
-  draft: name => `${name}の後ろは風よけだ、息が戻るぞ`,
+  draft: name => `${name}の後ろは風よけだ 息が戻るぞ`,
   duel: name => `${name}が粘る！ 声を当てるかムチで抜け！`,
   duelWon: name => `競り勝った！ ${name}は気落ちしたぞ`,
-  duelHeld: name => `${name}に粘られた。息を整えてもう一度だ`,
-  closing: name => `${name}がすぐ後ろだ、気を抜くなよ`,
+  duelHeld: name => `${name}に粘られた 息を整えてもう一度だ`,
+  closing: name => `${name}がすぐ後ろだ 気を抜くなよ`,
   photo: "写真判定だ……！",
   // 最初の1本だけ、走りながら教える（2026-11-13・CRF20）。10回続いた声はほめる（CRF22）。
-  coachVoice: "焦るな、ボタンに「今！」と出るまで待て",
-  coachWhip: "次はムチだ。押している間、ぐっと伸びるぞ",
+  coachVoice: "焦るな ボタンに「今！」と出るまで待て",
+  coachWhip: "次はムチだ 押している間 ぐっと伸びるぞ",
   coachRelease: "そこで離せ！ 離せば息が戻る",
   combo10: "10連続！ 息ぴったりだ！",
-  finish: ["勝った！ 1着だ、ハジメ！", "2着！ あと少しだった！", "3着か。次はもっといける", "最下位……でも、ちゃんと走りきった"],
+  finish: ["勝った！ 1着だ ハジメ！", "2着！ あと少しだった！", "3着か 次はもっといける", "最下位……でも ちゃんと走りきった"],
 });
 const ICONS = Object.freeze({
   voice: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2v5.6h3.8l5 4.2V5l-5 4.2z" fill="currentColor"/><path d="M15.6 8.6a4.8 4.8 0 0 1 0 6.8M18.2 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
@@ -94,15 +94,15 @@ const ICONS = Object.freeze({
 const TUTORIAL = [
   // どのページも絵と一言（2026-11-27 オーナー「文字で説明しすぎず、UIやボタンで視覚的に」「まだ文字が多い」）。細かい決まり（more）は「くわしく」を押した時だけ出す。
   // 4ページ目は駆け引き（風よけと競り合い・2026-11-11）。キーの名前（Space・X）は出さない（2026-11-27 オーナー「PC版のスペースとかの表示を全てのゲームから無くす」）。結果・大会選びの「？」から読み直せる。
-  { icon: "camel", art: "howto-camel", title: "ラクダは、自分で走る", body: "★がハビーバ。声とムチを送るだけ。",
-    more: "手前を走る金のゼッケン（★）がハビーバ。操縦はしない。背中のロボット騎手へ「声」と「ムチ」を送るだけ。" },
-  { icon: "voice", art: "howto-voice", title: "声 ── 左のボタン", body: "「今！」が出たら押す。輪が重なると PERFECT。",
-    more: "金の輪が縮み、左のボタンに「今！」が出たら声が届く。内側の輪と重なった瞬間なら PERFECT で、ぐっと伸びる。外したり連打したりすると、スタミナ（息）が減る。" },
-  { icon: "signal", art: "howto-whip", title: "ムチ ── 右を長押し", body: "押すと加速、息が減る。空になる前に離す。",
-    more: "押している間は加速して息が減り、離すと調子に応じて回復。40以下で注意、30未満は減速。空になる前に離し、輪に合わせた声で整える。ゲージの白い印は終盤3秒ぶんの目安。最後の4分の1の LAST SPURT はムチがよく効く。" },
+  { icon: "camel", art: "howto-camel", title: "ラクダは 自分で走る", body: "★がハビーバ 声とムチを送るだけ",
+    more: "手前を走る金のゼッケン（★）がハビーバ 操縦はしない 背中のロボット騎手へ「声」と「ムチ」を送るだけ" },
+  { icon: "voice", art: "howto-voice", title: "声 ── 左のボタン", body: "「今！」が出たら押す 輪が重なると PERFECT",
+    more: "金の輪が縮み 左のボタンに「今！」が出たら声が届く 内側の輪と重なった瞬間なら PERFECT で ぐっと伸びる 外したり連打したりすると スタミナ（息）が減る" },
+  { icon: "signal", art: "howto-whip", title: "ムチ ── 右を長押し", body: "押すと加速 息が減る 空になる前に離す",
+    more: "押している間は加速して息が減り 離すと調子に応じて回復 40以下で注意 30未満は減速 空になる前に離し 輪に合わせた声で整える ゲージの白い印は終盤3秒ぶんの目安 最後の4分の1の LAST SPURT はムチがよく効く" },
   // 駆け引き（2026-11-11）。絵は CR-WD07（#3217）。
-  { icon: "camel", art: "howto-tactics", title: "前のラクダを使う", body: "真後ろは風よけ。並んだら声かムチで抜く。",
-    more: "前のラクダのすぐ後ろは風よけ。息が戻り、ムチも軽くなる。並びかけると相手が粘るので、声を当てるかムチで抜き切る。競り負けた相手は気落ちして遅くなる。" },
+  { icon: "camel", art: "howto-tactics", title: "前のラクダを使う", body: "真後ろは風よけ 並んだら声かムチで抜く",
+    more: "前のラクダのすぐ後ろは風よけ 息が戻り ムチも軽くなる 並びかけると相手が粘るので 声を当てるかムチで抜き切る 競り負けた相手は気落ちして遅くなる" },
 ];
 /**
  * 手応え（演出）の数値（2026-11-13・CRF。docs/spec/camel_race.md §11・§11.1）。競走の規則（camel-race-model.js）と違い凍結しない。
@@ -660,10 +660,10 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
     id: "camel", speaker: "faris", name: "ファーリス", face: callIcon.src, auto: false,
     isPortrait: portraitNow, remember: false,
     steps: [
-      { target: voiceButton, text: "ハビーバは自分で走る。輪が重なる「今！」で声だ", onShow: () => renderVoiceCue("on") },
+      { target: voiceButton, text: "ハビーバは自分で走る 輪が重なる「今！」で声だ", onShow: () => renderVoiceCue("on") },
       { target: signalButton, text: "ムチは押している間だけ加速するぞ", onShow: () => renderVoiceCue("off") },
-      { target: staminaNode, text: "これが息の残りだ。減ったらムチを離して休ませろ" },
-      { target: progressNode, text: "終盤の印まで息を残せ。最後の直線で一気に抜くぞ！" },
+      { target: staminaNode, text: "これが息の残りだ 減ったらムチを離して休ませろ" },
+      { target: progressNode, text: "終盤の印まで息を残せ 最後の直線で一気に抜くぞ！" },
     ],
   });
   // 音の解禁はユーザー操作が起点（自動再生制限）。本編は main.js が全体で受けているが、
@@ -969,7 +969,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
     flashButton(signalButton, "boost");
     const spurtWhip = result.type === "spurt";
     sfx("whoosh", spurtWhip ? FEEL.se.whipSpurt : FEEL.se.whip);
-    hajime(spurtWhip ? "ラストだ、いけーっ！" : "いけっ！", "excited");
+    hajime(spurtWhip ? "ラストだ いけーっ！" : "いけっ！", "excited");
     // 入れた瞬間: 体が前へ伸び、画面が前後に揺れ、ラクダの後ろで砂が爆ぜる。
     setShake(spurtWhip ? "whipSpurt" : "whip"); setStretch("player", FEEL.stretchWhip); kick(FEEL.kickWhip);
     if (!reducedMotion) {
@@ -1150,7 +1150,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
     });
     sheet.replaceChildren(el("div.camel-card.camel-pause-card", { dataset: { test: "camel-paused" } }, [
       help, el("p.camel-eyebrow", { text: "PAUSE" }), el("h2", { text: "一時停止" }),
-      el("p", { text: "レースは止まっている。つづけると、3・2・1 のあとに走り出す。" }),
+      el("p", { text: "レースは止まっている つづけると 3・2・1 のあとに走り出す" }),
       el("div.camel-card-actions", allowRetry ? [resume, restart, quit] : [resume, quit]),
     ]));
     sheet.hidden = false;
@@ -1250,9 +1250,9 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
     // 時間の決まり（下の小さな文）は、スマホでは札に出さず title で読む（#2729）
     sheet.replaceChildren(el("div.camel-card.camel-cup-card", { title: CUP_TIME_NOTE, dataset: { test: "camel-cups" } }, [
       el("p.camel-eyebrow", { text: "HABIBA RACING CLUB" }),
-      el("h2", { text: "ハビーバと、次の大会へ" }),
+      el("h2", { text: "ハビーバと 次の大会へ" }),
       // 段の開き方は書かない（2026-12-19 オーナー「初級からやっていけばあくって分かる」）
-      el("p", { text: levelGrowth() ? "上級大会で初めて3位以内に入ると経験値ボーナス。" : "上級大会で3位以内なら火種がひとつ（一度だけ）。" }),
+      el("p", { text: levelGrowth() ? "上級大会で初めて3位以内に入ると経験値ボーナス" : "上級大会で3位以内なら火種がひとつ（一度だけ）" }),
       el("div.camel-cups", CAMEL_CUPS.map((cup, index) => {
         const enabled = unlocked.has(cup.id);
         const mastered = cupRecords[cup.id]?.mastered || runs.some(run => cup.id === "standard" ? camelMastered(run) : cup.id === "expert" && camelExpert(run));
@@ -1309,7 +1309,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
     measureView();
     announce("まもなくスタート。手前の金のゼッケンが自分のラクダ（ハビーバ）。");
     say(CALLS.intro, true);
-    hajime("よし、いくぞ", "serious", Math.min(2.4, countdownTotal));
+    hajime("よし いくぞ", "serious", Math.min(2.4, countdownTotal));
     root.focus({ preventScroll: true });
     buildStandings();
     renderStandings();
@@ -1394,7 +1394,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
           edge ? `${photo ? "写真判定 ・ " : ""}${edge.name}と ${edge.seconds.toFixed(2)}秒差` : "", "goal");
         sfx(rank === 1 ? "fanfare" : rank <= 3 ? "jingle" : "crowd", FEEL.se.goal);
         say(photo && rank === 1 ? `${CALLS.photo} ${CALLS.finish[0]}` : CALLS.finish[rank - 1] || CALLS.finish.at(-1), true);
-        hajime(["やったー！", "くそっ、あと少し！", "まだまだ……", "うそだろ……"][rank - 1] || "……", rank === 1 ? "smile" : rank === 4 ? "sad" : "serious", 3);
+        hajime(["やったー！", "くそっ あと少し！", "まだまだ……", "うそだろ……"][rank - 1] || "……", rank === 1 ? "smile" : rank === 4 ? "sad" : "serious", 3);
         if (!reducedMotion) {
           // ゴールの瞬間: 一瞬止まり、暗く落ちてから白く光り、揺れ、少しのあいだスローで線を越える。
           slow = FEEL.goalSlow; stop(FEEL.stopGoal); setShake("goal"); setFlash("goal");
@@ -1441,7 +1441,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
       else if (event.kind === "whip" && event.type === "ready") {
         // ムチがまた使えるようになった合図（音・ボタンの光・文字）。
         sfx("good", FEEL.se.whipReady); flashButton(signalButton, "boost");
-        floaters.push({ text: "ムチ、いける！", kind: "up", row: 1, age: 0, life: 1.1 });
+        floaters.push({ text: "ムチ いける！", kind: "up", row: 1, age: 0, life: 1.1 });
       }
       else if (event.kind === "spurt" && !spurtShown) {
         spurtShown = true; showBanner("", "spurt", 1.6, "", "last-spurt"); announce("ラストスパート。ムチを押し続けるなら今。");
@@ -2404,7 +2404,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
     if (Math.abs(cue.dt) <= CUE.perfect) { ctx.fillStyle = "rgba(255,230,160,0.35)"; ctx.beginPath(); ctx.arc(cx, cy, CUE_AT.inner, 0, Math.PI * 2); ctx.fill(); }
     // 最初の1本の最初の輪には、輪のすぐ上に一言（「あなたのラクダ」の札と同じ金の札）。押す場所は左下のボタンが光って示す。
     if (coach?.step === "voice" || detached) {
-      const text = coach?.step === "voice" ? (Math.abs(cue.dt) <= CUE.good ? "いま、声！" : "「今！」が出たら声！") : "ハビーバ";
+      const text = coach?.step === "voice" ? (Math.abs(cue.dt) <= CUE.good ? "いま 声！" : "「今！」が出たら声！") : "ハビーバ";
       const sprite = getCueLabelSprite(text, textScale);
       ctx.drawImage(sprite.canvas, cx - sprite.ox, cy - CUE_AT.inner - CUE_AT.outer - 14 - 17 * textScale - sprite.oy, sprite.cw, sprite.ch);
     }
@@ -2775,9 +2775,9 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
         .map(([label, value]) => el("li", [el("small", { text: label }), el("b", { text: String(value) })]))),
       nextNode,
       isBest ? el("p.camel-best", { text: "自己ベスト更新！", dataset: { test: "camel-new-best" } }) : null,
-      camelMastered(run) ? el("p.camel-best", { text: `中級認定！ 連打に頼らず、声と息を合わせた走り。追加の${levelGrowth() ? "経験値" : "火種"}は初回認定時のみ。` })
+      camelMastered(run) ? el("p.camel-best", { text: `中級認定！ 連打に頼らず 声と息を合わせた走り 追加の${levelGrowth() ? "経験値" : "火種"}は初回認定時のみ` })
         : camelExpert(run) ? el("p.camel-best", { text: "称号獲得：砂漠の名調教師" })
-        : run.cup === "expert" && camelCupQualified(run) ? el("p.camel-best", { text: "上級クリア！ 次は1位・S・連打なしで称号。", dataset: { test: "camel-top-clear" } }) : null,
+        : run.cup === "expert" && camelCupQualified(run) ? el("p.camel-best", { text: "上級クリア！ 次は1位・S・連打なしで称号", dataset: { test: "camel-top-clear" } }) : null,
       el("div.camel-card-actions", allowRetry ? [again, choose, leave] : [leave]),
     ]);
     const statsNode = card.querySelector(".camel-stats");

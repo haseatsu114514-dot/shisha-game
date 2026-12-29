@@ -32,7 +32,7 @@ export function counter(panel, { stock, mix, support }, hero, trick) {
     <div class="shelf">${shelf}</div>
     <h3>専属サポート <small>一人を選んで効果を確認</small></h3>
     <div class="choices">${Object.keys(supports).filter(k=>fits(k,mix)).map(k=>btn("staff-"+k,face(k)+`<span>${CARDS[k].name}</span>`,"choice",`aria-pressed="${k===support}"`)).join("")}</div>
-    ${mix.filter(id => !deck.includes(id)).map(id => `<p class="no-leaf">${CARDS[hero].name}の山に${CARDS[id].name}札なし。味と専属は有効。</p>`).join("")}
+    ${mix.filter(id => !deck.includes(id)).map(id => `<p class="no-leaf">${CARDS[hero].name}の山に${CARDS[id].name}札なし 味と専属は有効</p>`).join("")}
     <h3>常連の採点 <small>◎ 大好き　○ 好き　× 苦手</small></h3>
     <div class="tastings">
       <div class="aroma-row"><small>2枚目の熱 → 味の点</small>${heatLabels}</div>

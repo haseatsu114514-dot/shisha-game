@@ -50,16 +50,16 @@ export function chapterRecoveryActions(error, session, button, validateStart) {
   if (!checkpoint) {
     const unavailable = button(session, label, "restart-chapter", () => {});
     unavailable.disabled = true;
-    return [unavailable, el("p.ch2-contest-note", { text: "この周回の章開始時の保存が見つかりません。", role: "status" })];
+    return [unavailable, el("p.ch2-contest-note", { text: "この周回の章開始時の保存が見つかりません", role: "status" })];
   }
   return [button(session, label, "restart-chapter", async () => {
     const confirmed = await modal({ title: label,
-      body: "この章で進めた内容を取り消し、章の開始時点をオートセーブします。",
+      body: "この章で進めた内容を取り消し 章の開始時点をオートセーブします",
       options: [{ label: "再開する", value: true, primary: true, test: "chapter-restart-confirm" },
         { label: "戻る", value: false, test: "chapter-restart-cancel" }] });
     if (!confirmed || state !== owner) return;
     if (!restartChapterFromSave(owner, checkpoint)) {
-      toast("章開始時の状態を保存できなかったため、再開できませんでした。");
+      toast("章開始時の状態を保存できなかったため 再開できませんでした");
       return;
     }
     requestResumeOnBoot();

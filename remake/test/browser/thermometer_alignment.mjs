@@ -1,8 +1,8 @@
 // #324 / #637: the current-temperature arrow and shared effective band must agree.
 import assert from "node:assert/strict";
-import { suite, storageSnapshot, baseURL } from "./support.mjs";
+import { sourceStageSuite, storageSnapshot, baseURL } from "./support.mjs";
 
-await suite("thermometer-alignment", async check => {
+await sourceStageSuite("thermometer-alignment", async check => {
   await check("portrait-flavor-heights", async page => {
     const { centers, forecast } = await page.evaluate(async () => {
       const { createThermo } = await import("./js/looks/vertical/craft/thermo.js");

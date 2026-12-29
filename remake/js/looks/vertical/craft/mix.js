@@ -1,3 +1,4 @@
+import { imagePath } from "../../../core/img-file.js";
 // 本編の在庫と計量ボタンを、縦試作のジャンル別の棚に並べる。
 import { generatedFlavorArt, flavorPackageArt } from "../../../daily/shop-product-art.js";
 import { mixBandLabel } from "../../../craft/thermometer.js";
@@ -23,8 +24,7 @@ import { mixHeatPlan } from "./equipment.js";
 import { leafTastes } from "../../../craft/leaf-tastes.js";
 
 const shelfState = new WeakMap();
-const art = new URL("previews/portrait-stage/img/", document.baseURI);
-const image = (cls, name) => el("img." + cls, { src: new URL(name + ".webp", art).href, alt: "" });
+const image = (cls, name) => el("img." + cls, { src: new URL(imagePath("previews/portrait-stage/img/" + name + ".webp"), document.baseURI).href, alt: "" });
 function genre(id, named) {
   const { name, icon, color } = GENRES[id];
   return el(named ? "button.vtc-genre" : "i.vtc-genre", { type: named ? "button" : null,
@@ -50,7 +50,7 @@ function mixAdvice(rule, onboarding) {
   if (!total) {
     if (exact) return `${flavor}だけを${exact}g量る`;
     const weight = `合計${rule.minimum}g${rule.fixed || (onboarding && rule.minimum === rule.cap) ? "" : "以上"}`;
-    return flavor ? `${flavor}${required}g以上、${weight}` : weight + "で配合を決める";
+    return flavor ? `${flavor}${required}g以上 ${weight}` : weight + "で配合を決める";
   }
   if (singleConflict) return "葉を1種類にするか「単体で勝負」を解除";
   if (exact && (total > Number(exact) || total !== Number(rule.grams))) return `${flavor}だけで${exact}gに調整`;
@@ -209,8 +209,8 @@ export const mixView = {
   match: panel => panel.craftStep?.id === "mix",
   tutorial: ({ lines, extras }) => [
     ...lines.map(say => ({ target: "ctrl", say })),
-    { target: "shelf", say: "棚から葉を選ぶ。押すたびに1gずつ入るぞ" },
-    { target: "selected", say: "＋と−で1gずつ調整だ。長押しでも変えられる" },
+    { target: "shelf", say: "棚から葉を選ぶ 押すたびに1gずつ入るぞ" },
+    { target: "selected", say: "＋と−で1gずつ調整だ 長押しでも変えられる" },
     ...extras.map(line => ({ target: "ctrl", ...line })),
   ],
   create({ sync, hold }) {

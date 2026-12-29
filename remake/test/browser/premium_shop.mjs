@@ -1,7 +1,7 @@
 // 各店の機材タブに発売済みの機材を並べ、詳細に同じ分類を出す。購入はSAVE/LOADでも保持する。
 // 炭は消耗品なので、どの店でも今の章までに出た炭を並べる（PRO の炭は第3章から新発売・COAL04〜05）。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 async function setup(page, values) {
   await page.evaluate(async values => {
@@ -17,7 +17,7 @@ async function setup(page, values) {
 const tap = (page, test) => page.locator(`[data-test="${test}"]`).click();
 const rowIds = page => page.locator('.shop-row.product .shop-product').evaluateAll(nodes => nodes.map(n => n.dataset.test.replace(/^detail-/, "")));
 
-await suite("premium-shop", async check => {
+await sourceStageSuite("premium-shop", async check => {
   await check("widehanga-chapter2", async page => {
     await setup(page, { chapter: 2, flags: { _ch2_region: "widehanga" } });
     await page.evaluate(() => P.open({ branch: "widehanga" }));

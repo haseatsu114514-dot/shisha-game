@@ -2,13 +2,13 @@
 // 画面、CPU、採点が同じ evaluate を使う。DOM・保存・時計には依存しない。
 const SUITS = ["甘味", "清涼", "果実"];
 const SKILLS = {
-  exact: ["ぴたり+2", "熱が目標と同じなら、この一口に2点加える。", (p) => p.diff === 0 ? 2 : 0],
-  near: ["差1で+2", "熱が目標より1だけ高いか低ければ、この一口に2点加える。", (p) => p.diff === 1 ? 2 : 0],
-  solo: ["単独+1", "この札だけを出せば、この一口に1点加える。", (p) => p.count === 1 ? 1 : 0],
-  pair: ["ペア+2", "ほかの札と一緒に出せば、この一口に2点加える。", (p) => p.count === 2 ? 2 : 0],
-  chase: ["逆転+2", "この一口が始まるとき、首位より点が低ければ2点加える。", (p) => p.behind ? 2 : 0],
-  scent: ["香り+1", "この札の香りが注文と同じなら、香りの2点に加えてもう1点。", (p, card) => card.suit === p.suit ? 1 : 0],
-  after: ["次回+2", "次の一口に2点加える。最後の一口で出しても加点はない。", () => 0],
+  exact: ["ぴたり+2", "熱が目標と同じなら この一口に2点加える", (p) => p.diff === 0 ? 2 : 0],
+  near: ["差1で+2", "熱が目標より1だけ高いか低ければ この一口に2点加える", (p) => p.diff === 1 ? 2 : 0],
+  solo: ["単独+1", "この札だけを出せば この一口に1点加える", (p) => p.count === 1 ? 1 : 0],
+  pair: ["ペア+2", "ほかの札と一緒に出せば この一口に2点加える", (p) => p.count === 2 ? 2 : 0],
+  chase: ["逆転+2", "この一口が始まるとき 首位より点が低ければ2点加える", (p) => p.behind ? 2 : 0],
+  scent: ["香り+1", "この札の香りが注文と同じなら 香りの2点に加えてもう1点", (p, card) => card.suit === p.suit ? 1 : 0],
+  after: ["次回+2", "次の一口に2点加える 最後の一口で出しても加点はない", () => 0],
 };
 function card(id, name, delta, suit, effect) {
   const [skill, text] = SKILLS[effect];
@@ -46,32 +46,32 @@ export const CARDS = Object.freeze(Object.fromEntries(catalog.map((c) => [c.id, 
 
 // 各18枚。上げる札7枚、下げる札7枚、熱を保つ札4枚を基本に、得意な手を変える。
 export const DECKS = Object.freeze([
-  { id: "s1", name: "はじめの一台", description: "1枚で点を取れる札が多く、熱を合わせやすい。", cards: [
+  { id: "s1", name: "はじめの一台", description: "1枚で点を取れる札が多く 熱を合わせやすい", cards: [
     "heat_in", "all_in", "fan", "add_coal", "duel", "hype", "breath",
     "loosen", "ash_tap", "heat_out", "ice_hose", "blow", "tongs", "go_second",
     "show_smoke", "windguard", "diffuser", "encore",
   ] },
-  { id: "s2", name: "香りの余韻", description: "次の一口に加点を残し、大事な場面で票を取る。", cards: [
+  { id: "s2", name: "香りの余韻", description: "次の一口に加点を残し 大事な場面で票を取る", cards: [
     "heat_in", "inner", "venue_heat", "fan", "breath", "add_coal", "hype",
     "loosen", "reset", "ash_tap", "ice_hose", "outer", "blow", "go_second",
     "timer", "windguard", "encore", "read",
   ] },
-  { id: "a", name: "重ねる香り", description: "注文の香りと2枚出しを重ねて高得点を狙う。", cards: [
+  { id: "a", name: "重ねる香り", description: "注文の香りと2枚出しを重ねて高得点を狙う", cards: [
     "inner", "venue_heat", "heat_in", "add_coal", "duel", "buyout", "hype",
     "reset", "loosen", "outer", "heat_out", "ice_hose", "go_second", "tongs",
     "show_smoke", "windguard", "diffuser", "read",
   ] },
-  { id: "b", name: "強火の勝負", description: "熱を2ずつ動かす札をそろえ、大きな変化に強い。", cards: [
+  { id: "b", name: "強火の勝負", description: "熱を2ずつ動かす札をそろえ 大きな変化に強い", cards: [
     "all_in", "venue_heat", "inner", "heat_in", "add_coal", "duel", "hype",
     "reset", "heat_out", "ice_hose", "draft", "outer", "go_second", "blow",
     "show_smoke", "windguard", "read", "encore",
   ] },
-  { id: "c", name: "繊細な火加減", description: "小さな熱の変化を刻み、目標ぴったりを狙う。", cards: [
+  { id: "c", name: "繊細な火加減", description: "小さな熱の変化を刻み 目標ぴったりを狙う", cards: [
     "heat_in", "inner", "all_in", "fan", "breath", "duel", "buyout",
     "loosen", "ash_tap", "heat_out", "outer", "ice_hose", "blow", "tongs",
     "show_smoke", "timer", "diffuser", "read",
   ] },
-  { id: "d", name: "逆転の一服", description: "追い上げに強い札と、ペアの加点で勝負を決める。", cards: [
+  { id: "d", name: "逆転の一服", description: "追い上げに強い札と ペアの加点で勝負を決める", cards: [
     "inner", "venue_heat", "breath", "add_coal", "duel", "buyout", "hype",
     "reset", "loosen", "heat_out", "draft", "outer", "blow", "go_second",
     "timer", "windguard", "diffuser", "read",
@@ -80,11 +80,11 @@ export const DECKS = Object.freeze([
 const deckById = (id) => DECKS.find((d) => d.id === id);
 
 export const TOURS = Object.freeze([
-  { id: "practice", name: "練習試合", description: "熱4〜6。変化は1ずつで穏やか。" },
-  { id: "crown", name: "SMOKE CROWN CUP", description: "熱3〜5。低い熱を保つ大会。" },
-  { id: "open_cloud", name: "HAZE: OPEN CLOUD", description: "熱3〜7。次の注文まで見て調整。" },
-  { id: "national", name: "HAZE: NATIONAL TOKYO", description: "熱5〜7。高い熱が続く大会。" },
-  { id: "grand", name: "HAZE: GRAND SMOKE", description: "低温と高温が交互に来る大勝負。" },
+  { id: "practice", name: "練習試合", description: "熱4〜6 変化は1ずつで穏やか" },
+  { id: "crown", name: "SMOKE CROWN CUP", description: "熱3〜5 低い熱を保つ大会" },
+  { id: "open_cloud", name: "HAZE: OPEN CLOUD", description: "熱3〜7 次の注文まで見て調整" },
+  { id: "national", name: "HAZE: NATIONAL TOKYO", description: "熱5〜7 高い熱が続く大会" },
+  { id: "grand", name: "HAZE: GRAND SMOKE", description: "低温と高温が交互に来る大勝負" },
 ]);
 
 // シャッフルは開局時だけ。手札の交換や予測の回数が他の席の乱数を動かすことはない。

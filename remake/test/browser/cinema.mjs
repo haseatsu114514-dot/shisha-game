@@ -1,6 +1,7 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { baseURL, pickMapPin, suite, assertFits } from "./support.mjs";
+import { baseURL, pickMapPin, sourceStageSuite, assertFits } from "./support.mjs";
 
 const map = '[data-destination-selection]:not(.done)';
 const t = id => `[data-test="${id}"]`;
@@ -13,7 +14,7 @@ assert.deepEqual(fs.readdirSync(new URL("../../img/cinema-posters/", import.meta
   "poster_ch4_shark_C.webp", "poster_ch4_shisha_C.webp", "poster_ch4_zombie_A.webp",
   "poster_ch5_champ_C.webp", "poster_ch5_monster_A.webp", "poster_ch5_shark_B.webp",
 ]);
-const capture = async (page, name) => { if (shots) await page.screenshot({ path: `${shots}/${name}.png` }); };
+const capture = async (page, name) => { if (shots) await savePortrait(page, { path: `${shots}/${name}.png` }); };
 async function setup(page, { introduced = false, run = false } = {}) {
   page.setDefaultTimeout(30000);
   await page.evaluate(async ({ introduced, run }) => {
@@ -57,7 +58,7 @@ async function setup(page, { introduced = false, run = false } = {}) {
 async function settled(page) {
   await page.waitForFunction(() => !document.querySelector('.map[data-revealing="true"]'));
 }
-await suite("cinema", async check => {
+await sourceStageSuite("cinema", async check => {
   for (const [width, height, introduced] of [[320, 568, false], [390, 844, true]]) {
     await check(`save-data-${introduced ? "screening" : "introduction"}-retry`, async page => {
       let requests = 0;

@@ -1,6 +1,6 @@
 // 素材・予想・実際の味を読み分ける。葉の特徴は熟練度で分かっていく（買ったばかりはざっくり・FMI01〜03）ことを実画面で確認する。
 import assert from "node:assert/strict";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 
 async function setupMix(page, mastered = false) {
   await page.evaluate(async mastered => {
@@ -61,7 +61,7 @@ async function feature(page, closeTest, { level = 1 } = {}) {
     assert.match(await card.locator('[data-test="flavor-next"]').innerText(), /ひととおり分かった/);
     assert.doesNotMatch(all, /熟練度★3で分かる/);
     assert.match(await card.locator('[data-test="flavor-life"]').textContent(), /^葉の持ち：/);
-    assert.match(await card.locator('[data-test="flavor-effect"]').textContent(), /この葉だけで作ると、香りと大会での評価が大きく上がる/);
+    assert.match(await card.locator('[data-test="flavor-effect"]').textContent(), /この葉だけで作ると 香りと大会での評価が大きく上がる/);
   }
   assert.match(text, /品質点ではありません/);
   assert.equal(await card.locator(".flavor-guide-more").evaluate(node => node.open), false, "Long explanations start collapsed");
@@ -71,7 +71,7 @@ async function feature(page, closeTest, { level = 1 } = {}) {
   return bars;
 }
 
-await suite("flavor-expression", async check => {
+await sourceStageSuite("flavor-expression", async check => {
   for (const [platform, options] of [["desktop", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await check(`features-and-forecast-${platform}`, async page => {
       await setupMix(page);

@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { baseURL, suite } from "./support.mjs";
+import { baseURL, sourceStageSuite } from "./support.mjs";
 
 const t = name => `[data-test="desert-${name}"]`;
-await suite("desert-ride-guide", async check => {
+await sourceStageSuite("desert-ride-guide", async check => {
   for (const [suffix, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }]]) {
     await check(`return-direction-and-reset-${suffix}`, async page => {
       await page.locator(t("page-start")).click();
@@ -47,7 +47,7 @@ await suite("desert-ride-guide", async check => {
       });
       assert(layout.top >= 0 && layout.bottom < 0.18, "the compact lesson stays above the course");
       const lines = await page.evaluate(async () => (await import("./js/minigames/desert-ride.js")).TUTORIAL_LINES);
-      assert(lines.every(line => line.length <= 36 && !/[。！!？?]/.test(line)), "every lesson is one short sentence");
+      assert(lines.every(line => line.length <= 36 && !/[。、！!？?]/.test(line)), "every lesson is one short sentence");
       if (suffix === "pc") await page.keyboard.press("Space");
       else await page.locator(t("jump")).tap();
       await page.waitForFunction(() => document.querySelector('[data-test="desert-action-cue"]').textContent.endsWith("自動着地"));

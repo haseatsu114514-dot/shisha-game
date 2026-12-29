@@ -13,36 +13,36 @@ import { showMode, stageLights, tournamentStylesReady } from "../craft/tournamen
 // 章ごとの入場カード。ring＝二つ名、note＝はじめの心の声。face は人物素材の id（内部名と違う人物だけ）。
 export const ENTRANCE_CARDS = Object.freeze({
   1: [
-    { id: "naru", ring: "孤高の探求者", note: "なるさんなら、レモンの香りをどこまで拾うだろう" },
-    { id: "adam", ring: "ダブルアップルの匠", note: "ダブルアップルにレモンか。俺ならどっちを立てるだろう" },
-    { id: "minto", ring: "甘い嵐", note: "甘い煙であれだけ評判の人だ。酸味をどう使うんだろう" },
-    { id: "hajime", ring: "tonariの新星", note: "……俺だ。よし、行こう" },
+    { id: "naru", ring: "孤高の探求者", note: "なるさんなら レモンの香りをどこまで拾うだろう" },
+    { id: "adam", ring: "ダブルアップルの匠", note: "ダブルアップルにレモンか 俺ならどっちを立てるだろう" },
+    { id: "minto", ring: "甘い嵐", note: "甘い煙であれだけ評判の人だ 酸味をどう使うんだろう" },
+    { id: "hajime", ring: "tonariの新星", note: "……俺だ よし 行こう" },
   ],
   2: [
-    { id: "ageha", ring: "MELTY PUFF の直感", note: "あげはさん、もう葉を決めてるのかな。迷いが顔に出ない" },
-    { id: "kumicho", ring: "スジを通す煙", note: "神崎さんの煙、あんなに穏やかなのに味が残るんだよな" },
-    { id: "kuraudo", ring: "カシスの余韻", note: "吸い終わった後の香りか。クラウドさんならそこまで考えてそうだ" },
-    { id: "hajime", ring: "橙須の新星", note: "手順は頭に入ってる。よし、最後まで作りきろ" },
+    { id: "ageha", ring: "MELTY PUFF の直感", note: "あげはさん もう葉を決めてるのかな 迷いが顔に出ない" },
+    { id: "kumicho", ring: "スジを通す煙", note: "神崎さんの煙 あんなに穏やかなのに味が残るんだよな" },
+    { id: "kuraudo", ring: "カシスの余韻", note: "吸い終わった後の香りか クラウドさんならそこまで考えてそうだ" },
+    { id: "hajime", ring: "橙須の新星", note: "手順は頭に入ってる よし 最後まで作りきろ" },
   ],
   3: [
-    { id: "ayatori", ring: "煙幕の勝負師", note: "洞吹さん、何を混ぜたんだろう。……もう考えさせられてる" },
-    { id: "steve", ring: "低温の研究家", note: "スティーブさんなら、低い熱でチョコの甘さを引き出せそうだ" },
-    { id: "volk", ring: "鉄の煙", note: "ヴォルクさんは手がぶれない。二度目の調整も強そうだ" },
-    { id: "hajime", ring: "A県を背負う職人", note: "……呼ばれた。息を吐こう。よし、俺の番だ" },
+    { id: "ayatori", ring: "煙幕の勝負師", note: "洞吹さん 何を混ぜたんだろう ……もう考えさせられてる" },
+    { id: "steve", ring: "低温の研究家", note: "スティーブさんなら 低い熱でチョコの甘さを引き出せそうだ" },
+    { id: "volk", ring: "鉄の煙", note: "ヴォルクさんは手がぶれない 二度目の調整も強そうだ" },
+    { id: "hajime", ring: "A県を背負う職人", note: "……呼ばれた 息を吐こう よし 俺の番だ" },
   ],
   4: [
-    { id: "naru", ring: "孤高の探求者", note: "なるとまた同じ舞台だ。あの甘さ、今日はどう来るかな" },
-    { id: "master_hookah", ring: "龍々水煙館の宗師", note: "王さん、客席を見てる。もう吸う人の息を見てるのか" },
-    { id: "sheikh", ring: "世界王者", note: "あれだけ歓声が上がっても、王者は自分の間で歩くんだな" },
-    { id: "hajime", ring: "日本を背負う職人", note: "ここまで来た。俺の一台、吸ってもらおう" },
+    { id: "naru", ring: "孤高の探求者", note: "なるとまた同じ舞台だ あの甘さ 今日はどう来るかな" },
+    { id: "master_hookah", ring: "龍々水煙館の宗師", note: "王さん 客席を見てる もう吸う人の息を見てるのか" },
+    { id: "sheikh", ring: "世界王者", note: "あれだけ歓声が上がっても 王者は自分の間で歩くんだな" },
+    { id: "hajime", ring: "日本を背負う職人", note: "ここまで来た 俺の一台 吸ってもらおう" },
   ],
 });
 
 // ミント2gが課題の旧セーブでだけ、ライバルの入場時に思い浮かべる香りを変える。
 const MINT_NOTES = Object.freeze({
-  naru: "なるさんなら、ミントの清涼感をどこまで引き出すだろう",
-  adam: "ダブルアップルにミントか。俺ならどっちを立てるだろう",
-  minto: "甘い煙であれだけ評判の人だ。清涼感をどう使うんだろう",
+  naru: "なるさんなら ミントの清涼感をどこまで引き出すだろう",
+  adam: "ダブルアップルにミントか 俺ならどっちを立てるだろう",
+  minto: "甘い煙であれだけ評判の人だ 清涼感をどう使うんだろう",
 });
 
 const NAME = { master_hookah: "王 煙楼" };
@@ -58,10 +58,10 @@ const ENTRY_FRAMING = Object.freeze({
 
 // 第1章の自分の番では、前夜の過ごし方を思い返す。未選択なら通常のカードを使う。
 export const CH1_EVE_NOTES = Object.freeze({
-  practice: "昨日は最後まで通せた。今日もあの手順でいこう",
-  talk_sumi: "俺が決められるのは、出す煙だ。よし、作ろう",
-  sleep_early: "よく寝た。手も軽い。よし、行ける",
-  drill: "昨日何度もやったところだ。一つずついこう",
+  practice: "昨日は最後まで通せた 今日もあの手順でいこう",
+  talk_sumi: "俺が決められるのは 出す煙だ よし 作ろう",
+  sleep_early: "よく寝た 手も軽い よし 行ける",
+  drill: "昨日何度もやったところだ 一つずついこう",
 });
 
 // 透過原画が届いた層だけ文字と置き換える。通信中や欠番でも名乗りは読める。
@@ -148,6 +148,7 @@ export async function playEntrance(chapterOrCards, { auto = Boolean(window.__rem
           el("div.ent-note", [el("small.ent-speaker", { text: "はじめ" }), el("span", { text: `（${me && heroNote ? heroNote : c.note}）` })]),
         ]),
       ]);
+      if (framing) card.dataset.frame = c.face || c.id;
       if (art?.color) card.style.setProperty("--entry-ink", art.color);
       host.querySelector(".ent-card")?.remove();
       host.append(card);

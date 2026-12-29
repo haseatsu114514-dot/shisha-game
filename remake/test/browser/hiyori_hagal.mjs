@@ -1,7 +1,8 @@
 // Production equipment and scripts, with explicit prerequisite fixtures.
 // Natural New Game reachability is covered separately by hiyori_axe_natural.mjs.
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
-import { suite, assertFits } from './support.mjs';
+import { sourceStageSuite, assertFits } from './support.mjs';
 
 const gift = 'suyaki_hiyori'; // Legacy save equipment ID and gift metadata.
 const pair = ['bond_hiyori_a'];
@@ -88,7 +89,7 @@ const work = page => page.evaluate(async () => {
   if (done) Object.assign(H.core.state.flags, { _hiyori_peach_talk_done: true, _hiyori_promise_done: true });
   return done;
 });
-await suite('hiyori-hagal', async allCheck => {
+await sourceStageSuite('hiyori-hagal', async allCheck => {
   // Focused reruns are optional; CI executes every assertion by default.
   const check = (label, body, options) => !process.env.CASE_FILTER || label.includes(process.env.CASE_FILTER)
     ? allCheck(label, body, options) : Promise.resolve();
@@ -303,7 +304,7 @@ await suite('hiyori-hagal', async allCheck => {
       assert.deepEqual(await page.evaluate(() => H.cs.mix), { peach: 3, mint: 17 }, 'The 21st gram must be refused');
       assert.match(await page.locator('.mix-amount .lcd').innerText(), /20\.0 g \/ 20 g/);
       await assertFits(page, '.mix-vessel,.mix-footer');
-      await page.screenshot({ path: `${process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser'}/hiyori-hagal-${device}-mix.png` });
+      await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser'}/hiyori-hagal-${device}-mix.png` });
       await press('[data-test="mix-ok"]'); await page.evaluate(() => H.running);
       await page.evaluate(() => { H.running = H.steps.stepPack(H.cs); });
       await page.locator('[data-test="pack-confirm"]').waitFor();
@@ -319,7 +320,7 @@ await suite('hiyori-hagal', async allCheck => {
           'saturate(.5) hue-rotate(30deg) brightness(.83)');
       }
       await assertFits(page, '.pack-vessel-art,.pack-choice,.pack-footer');
-      await page.screenshot({ path: `${process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser'}/hiyori-hagal-${device}-pack.png` });
+      await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser'}/hiyori-hagal-${device}-pack.png` });
       await (touch ? page.locator('[data-test="pack-confirm"]').tap() : page.locator('[data-test="pack-confirm"]').click());
       await page.evaluate(() => H.running);
       const saved = await page.evaluate(() => {
@@ -351,7 +352,7 @@ await suite('hiyori-hagal', async allCheck => {
       assert.equal(await page.locator('.mo-gift-title').textContent(), titles);
       assert.equal(await page.locator('.mo-gift-hero').evaluate(n => Number(getComputedStyle(n).opacity)), 1);
       await assertFits(page, '.mo-gift-name');
-      await page.screenshot({ path: `${process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser'}/hiyori-hagal-${device}-gift-${variant}-visible.png` });
+      await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser'}/hiyori-hagal-${device}-gift-${variant}-visible.png` });
       await page.evaluate(() => { Element.prototype.animate = H.nativeAnimate; H.releasePresentation(); });
       await page.evaluate(() => H.running);
     }, options);
@@ -376,12 +377,12 @@ await suite('hiyori-hagal', async allCheck => {
           nameOnScreen: name.right <= innerWidth + 1 && name.left >= 0 };
       });
       assert.equal(shown.src, `img/mouthpieces/${pair[0]}.webp`);
-      assert.match(shown.giver, /ひよりから、あなたへ/);
+      assert.match(shown.giver, /ひよりから あなたへ/);
       assert.equal(shown.name, `「${titles}」`);
-      assert.equal(shown.msg, 'マウスピースを両手で受け取った。');
+      assert.equal(shown.msg, 'マウスピースを両手で受け取った');
       assert(shown.nameOnScreen, 'The gift name must fit on screen');
       await assertFits(page, '.mo-gift-h-name');
-      await page.screenshot({ path: `${process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser'}/hiyori-hagal-${device}-gift-c-visible.png` });
+      await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser'}/hiyori-hagal-${device}-gift-c-visible.png` });
       await page.locator('.mo-gift-h-close').click();
       await page.evaluate(() => H.running);
       assert.equal(await page.locator('.mo').count(), 0, 'The gift motion cleaned up');

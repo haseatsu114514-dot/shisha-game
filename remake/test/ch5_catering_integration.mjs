@@ -139,7 +139,7 @@ assert.equal(saved, 0);
 reset();
 let { entry, note } = reserve('housewarming', true);
 assert.match(note, /つむぎに任せた.*手取り7,500円/);
-assert.match(C.chapterFiveCateringSpot().desc, /つむぎが担当。手取り7,500円/);
+assert.match(C.chapterFiveCateringSpot().desc, /つむぎが担当 手取り7,500円/);
 assert.equal(current.slot, 0); assert.equal(current.stamina, 100); assert.equal(current.money, 1000);
 assert.match(C.chapterFiveCateringSpot().unavailable, /つむぎ/);
 current.day++; current.slot = 0;
@@ -160,7 +160,7 @@ current.slot = 1; assert.equal(schedule.namespace.tsumugiAtTonari(current), true
 // An existing reservation retains the former full amount in both its map entry and the final LIME.
 reset(); reserve('wedding_party', true);
 delete current.flags[M.CATERING_FLAG].offer.payout;
-assert.match(C.chapterFiveCateringSpot().desc, /つむぎが担当。手取り25,000円/);
+assert.match(C.chapterFiveCateringSpot().desc, /つむぎが担当 手取り25,000円/);
 current.day++; current.slot = 2;
 assert.equal(C.settleCateringWork().paid, 25000);
 assert.equal(current.money, 26000);
@@ -172,7 +172,7 @@ assert.match(C.chapterFiveCateringSpot().desc, /自分で行くと手取り15,00
 choices = [null];
 assert.equal((await C.performCateringSpot({ id: M.CATERING_SPOT_ID })).used, false);
 assert.equal(current.money, 1000); assert.equal(current.stamina, 100);
-assert.match(modals[0].body, /15,000円.*くじ券を5枚か10枚もらえる。\nつむぎに任せると手取り7,500円/);
+assert.match(modals[0].body, /15,000円.*くじ券を5枚か10枚もらえる\nつむぎに任せると手取り7,500円/);
 choices = ['go']; playing = [{ cancelled: true }];
 await C.performCateringSpot({ id: M.CATERING_SPOT_ID });
 assert.equal(current.money, 1000);
@@ -282,7 +282,7 @@ for (const repeat of [false, true]) for (const fit of ['best', 'ok', 'off']) {
   assert.equal(scenes[1].dialogue_id, resultId);
   const [wait, ...rest] = scenes[1].lines;
   assert.equal(wait.speaker, '');
-  assert.equal(wait.text, '炭を起こして載せ、葉に熱が回るのを待った。');
+  assert.equal(wait.text, '炭を起こして載せ 葉に熱が回るのを待った');
   assert.deepEqual(rest, [...DB.dialogues[resultId].lines, ...(repeat ? [] : DB.dialogues[M.cateringCloseId(fit, 0)].lines)]);
   assert(!rest.some(line => line.text === wait.text), '同じ再生で待ち描写を繰り返さない');
 }

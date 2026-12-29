@@ -1,9 +1,10 @@
 // Actual adopted rasters in the production conversation UI, not a comparison mockup.
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { suite } from './support.mjs';
+import { sourceStageSuite } from './support.mjs';
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const out = path.resolve(root, process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser');
 const measurements = [];
@@ -69,10 +70,10 @@ async function inspect(page, label, tag) {
     assert.ok(sorted[0].headRight<=sorted[1].headLeft,`${tag}: overlapping upper silhouettes ${JSON.stringify(rows)}`);
   }
   measurements.push({label,tag,rows});
-  await page.screenshot({path:path.join(out,`framing-${label}-${tag}.jpg`),quality:90});
+  await savePortrait(page, {path:path.join(out,`framing-${label}-${tag}.jpg`),quality:90});
   return rows;
 }
-await suite('portrait-framing',async check=>{
+await sourceStageSuite('portrait-framing',async check=>{
   for(const [label,options] of [['desktop',{viewport:{width:1280,height:720}}],['landscape-touch',{viewport:{width:844,height:390},hasTouch:true}]]){
     const viewportArg=process.argv.find(arg=>arg.startsWith('--viewport='))?.split('=')[1];
     if(viewportArg && viewportArg!==label)continue;
@@ -127,7 +128,7 @@ await suite('portrait-framing',async check=>{
         const introSrc=await page.locator('.cutin .ci-portrait').getAttribute('src');
         if(art==='classic')assert.ok(!introSrc.includes('character_variants/'),'classic cutin must use classic frame source');
         if(art==='graphic')assert.equal(await page.evaluate(()=>window.framingMorphSeen),true,'graphic cutin did not enter standing-portrait morph');
-        await page.screenshot({path:path.join(out,`framing-${label}-sumi-intro-${art}.jpg`),quality:90});
+        await savePortrait(page, {path:path.join(out,`framing-${label}-sumi-intro-${art}.jpg`),quality:90});
         await page.evaluate(()=>window.framingIntro);
         assert.equal(await page.locator('.cutin').count(),0);
         assert.equal(await page.locator('#vn.intro-morph-dialog-hidden').count(),0,'dialogue did not return after morph');

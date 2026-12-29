@@ -152,7 +152,7 @@ function useLegacyRules(p, version) {
 // 同じ出来の一台でも、吸い感が好みに合う審査員の票だけが動く（VSF48）。一律に高い記録では一致する。
 {
   // 桜はスイートも持ち、エミルの味の点も動く。吸い感だけの比較はリラックス単独のローズに固定。
-  const cup = drawFeel => drive(entry(), { ...craft(91), mix: { rose: 12 }, waterResult: { drawFeel } });
+  const cup = drawFeel => drive(entry(), { ...craft(92), mix: { rose: 12 }, waterResult: { drawFeel } });
   const heavy = cup("重い"), light = cup("軽い");
   assert.equal(heavy.result.rulesVersion, CH4_RULES_VERSION);
   // 審査の票（順位を決める票）。接戦の配り方（VBD04）で見せる票は、この順位のまま差を詰める。
@@ -163,7 +163,7 @@ function useLegacyRules(p, version) {
   }
   assert.equal(favorite(light, "dr_charcoal"), "hajime", "軽い吸い感が好みに合う");
   assert.notEqual(favorite(heavy, "dr_charcoal"), "hajime");
-  assert.deepEqual(heavy.judged.sensu, light.judged.sensu, "好みに関わらない吸い感では動かない");
+  assert.deepEqual(heavy.judged.sensu, light.judged.sensu, "普通派はどちらも隣で同じ加点");
   const agreed = drive(entry(), craft(100));
   for (const judge of CH4_JUDGES) {
     const expected = agreed.roundVotes.reduce((sum, r) => {
@@ -264,7 +264,7 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   assert.equal(reg.flavor, leaf); assert.equal(reg.min, 0); assert.equal(reg.free, true);
   const cs = craft(); cs.mix = { [leaf]: 1, mint: 11 };
   const text = c => chapterFourReviewLines(value, c).map(row => row.text).join("\n");
-  assert.match(text(cs), /1g、配合の8%/);
+  assert.match(text(cs), /1g 配合の8%/);
   assert.match(text({ ...cs, mix: { mint: 12 } }), /本番では使わず/);
   assert.match(chapterFourCraftAdvice(value, 1).join("\n"), /出発前の方針/);
 }
@@ -281,7 +281,7 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
     const value = entry(); value.flags._ch4_strategy = plan;
     return { lines: chapterFourReviewLines(value, cs).map(row => row.text).join("\n"), taste: chapterFourPlanTaste(value, cs) };
   };
-  assert.match(review("peach", served({ peach: 8, black_tea: 4 })).lines, /甘さは、狙いどおりに届いていた/);
+  assert.match(review("peach", served({ peach: 8, black_tea: 4 })).lines, /甘さは 狙いどおりに届いていた/);
   assert.match(review("peach", served({ peach: 4, mint: 8 })).lines, /狙いにあと一歩/);
   assert.match(review("peach", served({ peach: 2, black_tea: 10 })).lines, /狙いより控えめ/);
   assert.match(review("peach", served({ peach: 8, black_tea: 4 }, "cold")).lines, /熱が合わず/);
@@ -310,7 +310,7 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   value.flags._ch4_hall_waited = true;
   assert.match(chapterFourCraftAdvice(value, 9).join("\n"), /五分で一口目が重くなった/);
   value.flags._ch4_hall_coal_moved = true; delete value.flags._ch4_hall_waited;
-  assert.match(chapterFourCraftAdvice(value, 9).join("\n"), /炭を一つ離すと、重さが止まった/);
+  assert.match(chapterFourCraftAdvice(value, 9).join("\n"), /炭を一つ離すと 重さが止まった/);
   assert.doesNotMatch(chapterFourCraftAdvice(value, 10).join("\n"), /冷房が止まった/);
   delete value.flags._ch4_hall_coal_moved;
   cs.careHistory[1].score = 10;
@@ -324,7 +324,7 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   const finalText = final.lines.map(row => row.text).join("\n");
   assert(!final.lines.some(row => /普通のブロンドをほぐす|急がせず 炭を一つ離した|少し休んだら また吸いたい/.test(row.text)));
   // 味の1行＋熱の1行だけを差し込み、配合%・調整マーク・太陽の講評（結果モーダルの役目）は繰り返さない。
-  assert.match(finalText, /桜の香りが、まっすぐ立つ/);
+  assert.match(finalText, /桜の香りが まっすぐ立つ/);
   assert.match(finalText, /熱は落ち着いている/);
   assert.doesNotMatch(finalText, /配合の\d+%|調整\d回目：|熱が暴れてる/);
   const scripted = finalScene.lines.length - final.lines.length;
@@ -363,9 +363,9 @@ for (const [plan, leaf] of [["sakura", "sakura"], ["peach", "peach"], ["tea", "b
   };
   assert.equal(lastWords(undefined), null, "An old save without the record reads the script as written");
   assert.match(lastWords([true, true, true]), /三度とも/);
-  assert.match(lastWords([true, true]), /二度、聞いてくれた/);
-  assert.match(lastWords([true, false]), /一度、聞いてくれた/);
-  assert.match(lastWords([false, true]), /一度、聞いてくれた/);
+  assert.match(lastWords([true, true]), /二度 聞いてくれた/);
+  assert.match(lastWords([true, false]), /一度 聞いてくれた/);
+  assert.match(lastWords([false, true]), /一度 聞いてくれた/);
   assert.match(lastWords([false, false]), /何も聞かれなかった/);
   const plain = chapterFourFinalDialogue(finalScene, value, { ...cs, customerChecks: [] }).lines.length;
   for (const checks of [[true, true], [true, false], [false, false]]) {

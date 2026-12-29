@@ -66,7 +66,7 @@ const replyUi={gen:0,live:()=>true,bubble:async(text,mine)=>shown.push({text,min
 await historyPhone.runItem(replied,replyUi,[]);
 assert.equal(replied.result,'accepted');assert.equal(replied.log[1].stamp,'sumi-ok');
 const promise=state.pendingInvite;
-historyPhone.rescheduleInvitation(promise,'体調を考え、約束を別の日に改めることにした');
+historyPhone.rescheduleInvitation(promise,'体調を考え 約束を別の日に改めることにした');
 assert.equal(state.pendingInvite,null);assert.equal(replied.needsResend,true);
 const stored=JSON.stringify(state);const savedItem=JSON.parse(JSON.stringify(replied));
 for(const item of [replied,savedItem]) {
@@ -74,22 +74,22 @@ for(const item of [replied,savedItem]) {
  await historyPhone.runItem(item,replyUi,[]);
  assert(shown.some(x=>x.mine&&x.text==='入ります！'),'accepted reply remains visible after postponement/load');
  assert.equal(media.length,1,'acceptance stamp remains visible');
- assert(notes.includes('体調を考え、約束を別の日に改めることにした'));
+ assert(notes.includes('体調を考え 約束を別の日に改めることにした'));
  assert(!notes.includes('返信するタイミングを逃した'));
  shown.length=0;media.length=0;notes.length=0;
  historyPhone.drawHistory([item],replyUi);
  assert(shown.some(x=>x.mine&&x.text==='入ります！'));assert.equal(media.length,1);
- assert(notes.includes('体調を考え、約束を別の日に改めることにした'));
+ assert(notes.includes('体調を考え 約束を別の日に改めることにした'));
  assert(!notes.includes('返信するタイミングを逃した'));
 }
 assert.equal(JSON.stringify(state),stored,'history replay does not change reservation, reward or saved data');
 // Legacy pending promises may have no accepted inbox item; retain their actual postponement note.
 reset();const recoveredPromise={event:'__sumi_baito__',sender:'sumi',day:4,slot:0,originId:'legacy-shift'};state.pendingInvite=recoveredPromise;
-const recovered=historyPhone.rescheduleInvitation(recoveredPromise,'体調を考え、約束を別の日に改めることにした');
+const recovered=historyPhone.rescheduleInvitation(recoveredPromise,'体調を考え 約束を別の日に改めることにした');
 assert.equal(recovered.log.some(entry=>entry.me),false);notes.length=0;
 await historyPhone.runItem(JSON.parse(JSON.stringify(recovered)),replyUi,[]);
-assert(notes.includes('体調を考え、約束を別の日に改めることにした'));assert(!notes.includes('返信するタイミングを逃した'));
-notes.length=0;historyPhone.drawHistory([recovered],replyUi);assert(notes.includes('体調を考え、約束を別の日に改めることにした'));
+assert(notes.includes('体調を考え 約束を別の日に改めることにした'));assert(!notes.includes('返信するタイミングを逃した'));
+notes.length=0;historyPhone.drawHistory([recovered],replyUi);assert(notes.includes('体調を考え 約束を別の日に改めることにした'));
 // The warning must describe the exact existing automatic-decline set, before any choice.
 const makeInvite=(id,extra={})=>({id,day:4,read:true,done:false,log:[],msg:{id,sender:id,type:'invitation',accept_event:'free_'+id,time_slot:'night',messages:[],...extra}});
 for(const firstHint of [false,true]) {

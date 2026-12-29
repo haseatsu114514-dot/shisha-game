@@ -8,7 +8,7 @@ import { flavorPackageArt } from "../daily/shop-product-art.js";
 export function notifyPracticeLemon(s, own) {
   if (s.chapter !== 1 || s.phase !== "daily" || s.flags._legacy_mint_tournament) return;
   if (own?.lemon > 0 && s.flavorStock.lemon === 0) {
-    emit("notice", { text: "練習用のレモンが切れた。大会では支給される。" });
+    emit("notice", { text: "練習用のレモンが切れた 大会では支給される" });
   }
 }
 

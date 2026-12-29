@@ -1,7 +1,7 @@
 // #326: 本番LIME→マップ割り込み→夜の試飲→翌朝をPC/タッチで通す。
 import assert from 'node:assert/strict';
-import { suite, assertFits } from './support.mjs';
-await suite('lime-close-1081', async check => {
+import { sourceStageSuite, assertFits } from './support.mjs';
+await sourceStageSuite('lime-close-1081', async check => {
   for (const [label, options, read, legacy] of [
     ['pc', {}, true, true],
     ['touch', { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, true, true],

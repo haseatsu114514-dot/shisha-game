@@ -1,8 +1,14 @@
 # ココタンスロットの図柄
 
-小筐体と拡大盤のココタン（内部ID `pakki`）は、頭だけの専用の絵 `symbol-cocotan.webp`（324×400）。小さくても顔が読めるようトングの耳を短く描き、下から赤く熱を入れてある。原画と書き出しは `asset_sources/portraits/cocotan-usagi/`。表示は `remake/css/reel.css` の `.sym-pakki`。スロノートの見出しとリーチのカットインも同じ絵。上のランプは通常の顔アイコンを使う。
+小筐体と拡大盤のココタン（内部ID `pakki`）は、頭だけの専用の絵 `symbol-cocotan.webp`（324×400）。小さくても顔が読めるようトングの耳を短く描き、下から赤く熱を入れてある。原画と書き出しは `asset_sources/portraits/cocotan-usagi/`。表示は `remake/css/reel-cabinet.css` の `.sym-pakki`。スロノートの見出しとリーチのカットインも同じ絵。上のランプは通常の顔アイコンを使う。
 
-赤7・BARは `symbols-premium.webp`、ベル・チェリー・水滴・煙は `symbols.webp` を参照する。ブランクは中段右の薄紫の煙を使い、17px、不透明度62%で表示する。画像に残る炭3個と旧マスコットの図柄は使わない。
+赤7・BARは `symbols-premium.webp`、ベル・チェリー・水滴・煙は `symbols.webp` を参照する。小筐体のコマ高26pxでは赤7が幅31px、BARが幅30px。ブランクは中段右の薄紫の煙を高さ16px、不透明度54%で表示する。拡大盤（コマ高66px）・説明・履歴では `--slot-scale` に応じて同じ絵を拡縮する。画像に残る炭3個と旧マスコットの図柄は使わない。
+
+## 縦画面の筐体
+
+通常盤と拡大盤は幅136を基準に、紫のコンロとホース `cocotan-stove.svg`、吸い口レバー `cocotan-mouthpiece.svg`、焼き網 `cocotan-grate.svg` を組み合わせる。網は上半分が消灯、下半分が点灯。告知に合わせて切り替える。レバーの支点は右下の入賞灯の外側、ホースの口金に合わせている。
+
+`remake/css/reel-stove.css` で各段の左右に入賞灯を置く。リール停止で成立した中段または右下がりの両端だけを光らせる。チェリーは対応するセルだけを表示する。レバーの可動域は `remake/css/look-vertical-live.css`、先読みは `remake/js/daily/map.js` の `warmPortraitReel` で管理する。
 
 ## 旧パッキースロットの生成記録
 

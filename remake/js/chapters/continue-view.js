@@ -30,7 +30,7 @@ export function continueFraming(info) {
     top: eyeHeight === null ? frame.top : measured.y / 1200 - eyeHeight * frame.size };
 }
 
-const EMPHASIS = ["俺たち全員", "俺たちはまだやれる", "断固反対", "カルダモンが絶滅", "まだ終わってねえ", "お前と勝ちてえ", "勝手に", "ちょっと待て", "ずっと、見てますから", "何枚も何枚も", "もう一回だけ", "ぎゅってする", "次の香り", "ワンチャン", "コンティニュー", "王命じゃ", "もう一度見たい", "もう一台", "俺のシーシャ", "諦める"];
+const EMPHASIS = ["俺たち全員", "俺たちはまだやれる", "断固反対", "カルダモンが絶滅", "まだ終わってねえ", "お前と勝ちてえ", "勝手に", "ちょっと待て", "ずっと 見てますから", "何枚も何枚も", "もう一回だけ", "ぎゅってする", "次の香り", "ワンチャン", "コンティニュー", "王命じゃ", "もう一度見たい", "もう一台", "俺のシーシャ", "諦める"];
 // 顔の高さ(px)。テロップを1行にした分、人物を大きく映す（2026-10-10）。
 const FACE_PX = 256;
 const HEAD_PADDING = 24;
@@ -38,7 +38,7 @@ const HEAD_PADDING = 24;
 const NEON_FACE_PX = 524.8;
 const NEON_FACE_CENTER_Y = 273;
 
-export function createContinueView({ script, speaker, character, chapter, opponent = null, assist = false, timed = false, lover = speaker !== "sumi", layout = "neon", background = "stage", onType = null }) {
+export function createContinueView({ script, speaker, character, chapter, opponent = null, assist = false, lover = speaker !== "sumi", layout = "neon", background = "stage", onType = null }) {
   // C 漫画（manga・灯火の土台）と A 熾火（ember・保留）（CV58〜CV61）。部品の組み方は neon と同じで、飾りと CSS だけが違う。
   const look = CONTINUE_LOOKS.includes(layout) ? layout : null;
   const neon = layout === "neon" || !!look;
@@ -71,7 +71,7 @@ export function createContinueView({ script, speaker, character, chapter, oppone
   framePortrait(portrait);
   const caption = el("p.go-speech-text", { "aria-hidden": "true" });
   const timerLive = el("p.go-a11y.go-time-announcement", { "aria-live": "polite", "aria-atomic": "true" });
-  const description = !opponent && el("p.go-a11y.go-return-description", { id: "continue-return", text: "大会の最初から作り直します。在庫と体力は大会開始時に戻ります。救済を選ぶと体力が全回復します。" });
+  const description = !opponent && el("p.go-a11y.go-return-description", { id: "continue-return", text: "大会の最初から作り直します 在庫と体力は大会開始時に戻ります 救済を選ぶと体力が全回復します" });
   const live = el("p.go-a11y", { "aria-live": "polite", "aria-atomic": "true" });
   const dialogue = el("button.go-dialogue", { type: "button", "aria-label": "台詞を送る", dataset: { test: "continue-caption" } }, [caption]);
   const count = el("span.go-count", { text: "20" });
@@ -120,14 +120,12 @@ export function createContinueView({ script, speaker, character, chapter, oppone
     ...(bar ? [bar] : []),
     ...(echoLayer ? [echoLayer] : []),
     el("header.go-heading", [title, clock, ...(topActions ? [actions] : [])]),
-    !opponent && el("p.go-limit-note", { class: assist ? "go-incentive" : "",
-      text: assist ? (timed ? "時間切れでタイトルへ ◆ 難易度選択可" : "初回はカウント後も難易度を選べます")
-        : "初回は時間制限なし（カウントは演出です）",
-      "aria-hidden": "true" }),
+    assist && el("p.go-limit-note.go-incentive", {
+      text: "時間切れでタイトルへ ◆ 難易度選択可", "aria-hidden": "true" }),
     el("div.go-left", [el("div.go-portrait", [image])]),
     el("div.go-right", [
       ...(!topActions ? [actions] : []),
-      dialogue, live, (!opponent || timed) && timerLive, description,
+      dialogue, live, timerLive, description,
       el("div.go-playback", [el("div.go-caption-controls", [next, proceed])]),
     ]),
     el("div.go-effect", { "aria-hidden": "true" }, [effectWord,
@@ -143,8 +141,6 @@ export function createContinueView({ script, speaker, character, chapter, oppone
     const text = String(remaining);
     if (count.textContent !== text) {
       count.textContent = text;
-      // 初回の時間制限なしで「∞」になったとき（C 漫画は「あと」「秒」を消す）。
-      clock.classList.toggle("go-count-endless", text === "∞");
       if (neon) {
         count.classList.remove("go-count-tick");
         void count.offsetWidth;

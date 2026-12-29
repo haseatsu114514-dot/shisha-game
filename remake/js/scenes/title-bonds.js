@@ -77,7 +77,7 @@ function showBonds(owner, headline) {
     }) : null;
     const body = el("div.gal-digest-body", { dataset: { test: "title-bonds-body" } }, [
       log.length ? lastCard(log[0], owner)
-        : el("p.gal-empty", { text: "好感度のイベントを読み終えると、ここに振り返りが残ります。", dataset: { test: "title-bonds-empty" } }),
+        : el("p.gal-empty", { text: "好感度のイベントを読み終えると ここに振り返りが残ります", dataset: { test: "title-bonds-empty" } }),
       all,
       heartList(owner),
     ].filter(Boolean));

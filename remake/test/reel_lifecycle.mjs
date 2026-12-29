@@ -1,4 +1,5 @@
 // 実ブラウザで、回転中のマップ再表示と夜の行動の演出を検証する。
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import fs from "node:fs";
@@ -69,11 +70,12 @@ async function checkInstallation(label, run, touch = false, preview = false) {
   const assertGuide = async (growthMode) => {
     const guide = page.locator('[data-test="reel-guide-card"]');
     const text = await guide.innerText();
+    assert.match(text, /追い炭チャンス\s*BIGやフリーズのあとは5回転/);
     if (growthMode) {
       assert.match(text, /チェリー・ベル・ボーナスで経験値/);
       assert.match(text, /ハズレ・リプレイはなし/);
       assert.doesNotMatch(text, /能力は少し伸びる/);
-    } else assert.match(text, /能力は少し伸びる。天井で必ず当たる/);
+    } else assert.match(text, /能力は少し伸びる 天井で必ず当たる/);
     const widths = await guide.locator('.rn-tile-body').evaluateAll(nodes => nodes.map(n => [n.scrollWidth, n.clientWidth]));
     for (const [scroll, client] of widths) assert(scroll <= client + 1, "遊び方が横にはみ出した");
   };
@@ -341,8 +343,10 @@ try {
       assert(await note.locator(".rn-panel").evaluate(n => n.scrollWidth <= n.clientWidth + 1));
     };
     await counter(4, 1, 1, 0);
+    assert.match(await note.locator(".rn-latest").innerText(), /追い炭チャンス\s*残り3G/);
     await select("過去");
     await counter(3, 0, 1, 1);
+    assert.doesNotMatch(await note.locator(".rn-latest").innerText(), /追い炭チャンス/);
     await select("‹ 古い");
     await counter(2, 1, 0, 1);
     await select("新しい ›");
@@ -370,7 +374,7 @@ try {
       startInstall();
       const sameTask = installTask === reel.installReel();
       return { count: copy.count, exp: results.reduce((n, r) => n + r.exp, 0),
-        xp: results.reduce((n, r) => n + (growth.SLOT_EXP[r.overlap || r.role] || 0), 0), before, sameTask };
+        xp: results.reduce((n, r) => n + (growth.slotExpForLevel(r.overlap || r.role, core.state.growth?.level || 1)), 0), before, sameTask };
     });
     assert(expected.sameTask, "二重導入が別の説明を作った");
     await readIntro();
@@ -380,7 +384,7 @@ try {
       const night = document.querySelector('.reel-night.show');
       return !!night && Number(getComputedStyle(night).opacity) >= .99;
     });
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/first-spin-${touch ? "touch" : "pc"}.png` });
+    if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/first-spin-${touch ? "touch" : "pc"}.png` });
     await finish();
     const after = await page.evaluate(() => installSnapshot());
     assert.equal(after.count, expected.count, "通常抽選と回転数が違う");

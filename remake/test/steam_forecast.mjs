@@ -1,5 +1,6 @@
 // 実際のタイマー操作で天候・予測を読み、全工程の温度計位置と弾幕中の時計を確かめる。
 // CHROME_EXECUTABLE_PATH=/usr/bin/chromium SHOTS=<任意> node remake/test/steam_forecast.mjs
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -39,7 +40,7 @@ const geometry = page => page.locator('.thermo').evaluate(n => {
   const r = n.getBoundingClientRect();
   return [r.x, r.y, r.width, r.height].map(v => Math.round(v * 100) / 100);
 });
-const screenshot = async (page, name) => { if (shots) await page.screenshot({ path: `${shots}/${name}.png` }); };
+const screenshot = async (page, name) => { if (shots) await savePortrait(page, { path: `${shots}/${name}.png` }); };
 // 通常／精密／通常を、実際のスティックのドラッグで比べる。スマホはタッチ入力。
 const stickSpeed = async (page, mobile) => {
   const r = await page.locator('[data-test="dodge-pad"]').boundingBox();

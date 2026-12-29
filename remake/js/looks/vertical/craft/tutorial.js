@@ -3,14 +3,14 @@
 // スミさんの一言（顔と吹き出し）と、その一言が指す所だけを明るく抜いて見せる。一言は段に分け、画面のどこを押しても次の段へ進む
 // （前の段へは戻らない）。最後の段の「やってみる」で本編の「説明を閉じて進む」へ中継する（本編の時計はそこから動く）。
 // 段は工程の画面の定義（craft/<工程>.js の書き出し）の tutorial が決める:
-//   tutorial(guide) => [{ target, say, label?, image? }]（配列をそのまま書いてもよい）。無い工程・null を返した時は、本編の説明の文を「。」で区切った段にし、
+//   tutorial(guide) => [{ target, say, label?, image? }]（配列をそのまま書いてもよい）。無い工程・null を返した時は、本編の説明の文を改行で区切った段にし、
 //   どの段も操作の段（ctrl）全体を指す（あとから足す工程も、tutorial を書く前からそのまま動く）。
 //   guide … 本編の説明の文: { text: 本文（「スミ「…」」の括弧を外す）, lines: 本文を段に分けた文の並び, extras: 補足（本編が「？」へ足す
 //           一覧の行は { label: 名前, say }、段落は { say }）, mode: 一台の種類（tutorial・practice・tournament など） }
 //   target … 明るく抜く所。"pic"（真ん中の絵）・"ctrl"（いちばん下の操作）・"thermo"（右の温度計）・工程の画面が spots に持たせた名前・
 //            (view) => 要素（要素の配列なら全部を囲む）。配列は「見えている最初の物」（例: ["thermo", "lcd"]＝温度計が無ければ液晶）。
 //            どれも見えなければ ctrl、それも無ければ抜かずに暗くするだけ。
-//   say    … 一言（台詞なので末尾に「。」を付けない・2行まで。text-style）。label は一覧の行の名前（吹き出しの上に小さく出す）。
+//   say    … 一言（句読点は使わず半角スペースで区切る・2行まで。text-style）。label は一覧の行の名前（吹き出しの上に小さく出す）。
 //            行は本編の組版（vn/layout.js の paginateForBox）が吹き出しの幅で折る。2行に収まらなければ字を一段小さくする。
 //   image  … その段の見本画像の属性（src・alt・width・height）。
 // 見せ方は試作の店番のチュートリアル（previews/portrait-stage/floor.mjs・floor.css。VPM03 のやる所が光る形と、スミさんの言葉の吹き出し・
@@ -33,20 +33,23 @@ export function showSpeechLines(node, pages, highlight = false) {
 export const speech = (text) => String(text || "").trim().replace(/^スミ「([\s\S]*)」$/, "$1").trim();
 
 /**
- * 説明の文を段に分ける: 「。」で区切り（末尾の「。」は付けない）、続けて読んでも短い2文（合わせて room 字まで）は1つの段にまとめる。
- * 段の文を増やさず、区切り方だけを変える。
+ * 説明の文を段に分ける: 改行（\n）で区切り、続けて読んでも短い2文（合わせて room 字まで）は1つの段にまとめる。
+ * 句読点を使わない書き方（#6371）では、空白が文の終わりか途中かを決められないので、段の区切りは説明の側に改行で書く。
+ * 改行は、縦画面の外でそのまま出した時は空白1つに見える。
  */
 export function sayLines(text, room = 20) {
   const out = [];
-  for (const part of String(text || "").split("。").map((s) => s.trim()).filter(Boolean)) {
+  let joined = false; // 直前の段が、もう2文をまとめた物か
+  for (const part of String(text || "").split("\n").map((s) => s.trim()).filter(Boolean)) {
     const last = out.at(-1);
-    if (last && !last.includes("。") && last.length + part.length + 1 <= room) out[out.length - 1] = `${last}。${part}`;
+    joined = !!last && !joined && last.length + part.length + 1 <= room;
+    if (joined) out[out.length - 1] = `${last} ${part}`;
     else out.push(part);
   }
   return out;
 }
 
-const plain = (node) => node?.textContent?.replace(/\s+/g, " ").trim() || "";
+const plain = (node) => node?.textContent?.replace(/[^\S\n]+/g, " ").trim() || ""; // 段の区切りの改行は残す
 
 /** 本編の説明の箱（.bench-guide-tip）から、段にする文を読む。お手本の入口・一台の記録・注記と閉じるボタンは読まない。 */
 export function readGuide(tip, mode = "") {
@@ -56,7 +59,7 @@ export function readGuide(tip, mode = "") {
     for (const entry of tip.extras) {
       if (typeof entry === "string") {
         for (const say of sayLines(speech(entry))) extras.push({ say });
-      } else if (entry?.text) extras.push({ label: entry.label, say: speech(entry.text).replace(/。$/, "") });
+      } else if (entry?.text) extras.push({ label: entry.label, say: speech(entry.text) });
     }
     return { text, lines: sayLines(text), extras, mode };
   }
@@ -69,7 +72,7 @@ export function readGuide(tip, mode = "") {
       if (node.tagName === "LI") {
         const name = node.querySelector(":scope > b");
         const rest = [...node.childNodes].filter((child) => child !== name).map(plain).filter(Boolean).join(" ");
-        if (rest) extras.push({ label: plain(name), say: speech(rest).replace(/。$/, "") });
+        if (rest) extras.push({ label: plain(name), say: speech(rest) });
       } else for (const say of sayLines(speech(plain(node)))) extras.push({ say });
     }
   }

@@ -1593,32 +1593,6 @@
    "prompt": "tools/bg_prompts.txt タイトル背景　雨の窓辺（2026-12-21）",
    "note": "雨の街に面した無人の窓際。縦画面では横位置76%のシーシャ台を中央に置く。"
   },
-  "bg_tokyo_benten_day.png": {
-   "place": "tokyo_benten",
-   "time": "day",
-   "weather": "",
-   "size": [
-    1672,
-    941
-   ],
-   "luma": 110,
-   "blob": "9558b11c387863b670bd0da6d9c55bbb00c4f7f7",
-   "accepted": "2026-11-11 オーナー全採用（#3285）。Codex の内蔵生成の上限 1672x941 の原寸で使う",
-   "prompt": "tools/bg_prompts.txt PK03"
-  },
-  "bg_tokyo_benten_night.png": {
-   "place": "tokyo_benten",
-   "time": "night",
-   "weather": "",
-   "size": [
-    1672,
-    941
-   ],
-   "luma": 47,
-   "blob": "448ffc3ff565e97c091bc45cbd4bad483410fb7e",
-   "accepted": "2026-11-11 オーナー全採用（#3285）。Codex の内蔵生成の上限 1672x941 の原寸で使う",
-   "prompt": "tools/bg_prompts.txt PK04"
-  },
   "bg_tokyo_map_day.png": {
    "place": "tokyo_map",
    "time": "day",

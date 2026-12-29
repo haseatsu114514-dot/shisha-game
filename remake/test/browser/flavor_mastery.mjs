@@ -1,6 +1,7 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
-import { suite, baseURL } from './support.mjs';
-await suite('flavor-mastery',async check=>{
+import { sourceStageSuite, baseURL } from './support.mjs';
+await sourceStageSuite('flavor-mastery',async check=>{
  for(const [practiceKind,width,height] of [['early',390,844],['midcheck',320,568]])await check(`chapter-two-${practiceKind}`,async page=>{
   await page.evaluate(async practiceKind=>{
    const core=await import('./js/core/state.js');const s=core.newGame();s.chapter=2;s.flavorStock={lemon:1};
@@ -108,7 +109,7 @@ await suite('flavor-mastery',async check=>{
   await row.waitFor();const image=row.locator('[data-product-art="spring_water"] img');
   await image.evaluate(im=>im.decode());
   assert.match(await image.getAttribute('src'),/\/img\/shop\/afsahr\/spring_water\.webp$/);
-  await row.screenshot({path:`.codex/artifacts/remake-browser/spring-water-product-${touch?'touch':'pc'}.png`});
+  await savePortrait(row, {path:`.codex/artifacts/remake-browser/spring-water-product-${touch?'touch':'pc'}.png`});
   await page.locator('[data-test="buy-spring_water"]').click();await page.locator('[data-test="shop-checkout"]').click();
   assert.deepEqual(await page.evaluate(()=>({stock:SW.core.state.flavorStock.spring_water,money:SW.core.state.money})),{stock:50,money:30000 - 1700}); // 初期所持金から商品の代金を引く。
   await page.locator('[data-test="shop-leave"]').click();

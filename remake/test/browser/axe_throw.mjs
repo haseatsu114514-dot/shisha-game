@@ -1,6 +1,7 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
-import { suite, baseURL, storageSnapshot } from "./support.mjs";
+import { sourceStageSuite, baseURL, storageSnapshot } from "./support.mjs";
 import { KILLS, CLUSTERS } from "../../js/minigames/axe-model.js";
 const shotsPath = process.env.COMPARISON_DIR;
 const ignoreTitleSeResourceLimit = failure => failure.startsWith("net::ERR_INSUFFICIENT_RESOURCES ") && failure.includes("/assets/audio/se/");
@@ -92,7 +93,7 @@ async function standalone(page, { touch = false, keyboard = false, league = fals
   if (league) { await page.locator('[data-test="axe-setup"]').waitFor(); if (keyboard) await page.keyboard.press("Enter"); else await press(page,'[data-test="axe-setup-start"]',touch); }
   await phase(page,"choice");
 }
-await suite("axe-throw", async run => {
+await sourceStageSuite("axe-throw", async run => {
   const check=(label,...args)=>!process.env.TEST_CASES || label.includes(process.env.TEST_CASES) ? run(label,...args) : Promise.resolve();
   await check('front-perspective-actual-flight-frames',async page=>{
     await standalone(page);
@@ -115,14 +116,14 @@ await suite("axe-throw", async run => {
         assert.equal(await game(page).getAttribute('data-phase'),'flight','the contact frame is held before the result');
         assert.equal(await game(page).getAttribute('data-hitstop'),'true');
         assert.equal(await page.locator('.axe-flight-trail').getAttribute('opacity'),'0','no trail while held');
-        if(shotsPath)await page.locator('.axe-target').screenshot({path:shotsPath+'/front-contact-hold.png'});
+        if(shotsPath)await savePortrait(page.locator('.axe-target'), {path:shotsPath+'/front-contact-hold.png'});
         await page.clock.runFor(140);
       } else if(ms)await page.clock.runFor(ms);
       const shape=page.locator(label==='impact'?'.axe-impacts>g':'.axe-flight');
       frames.push(await shape.evaluate(n=>({pitch:Number(n.dataset.pitch),depth:Number(n.dataset.depth),
         faces:[...n.querySelectorAll('polygon')].map(p=>p.dataset.face),transform:n.getAttribute('transform')})));
       assert.equal(await shape.locator('image').count(),0);
-      if(shotsPath)await page.locator('.axe-target').screenshot({path:shotsPath+'/front-'+label+'.png'});
+      if(shotsPath)await savePortrait(page.locator('.axe-target'), {path:shotsPath+'/front-'+label+'.png'});
     }
     assert(frames[0].pitch===0&&frames[1].pitch< -80&&frames[2].pitch< -170&&frames[3].pitch< -260, JSON.stringify(frames));
     assert(frames[1].faces.includes('handle-end'));assert(frames[2].faces.includes('blade-front'));
@@ -146,7 +147,7 @@ await suite("axe-throw", async run => {
     await pressReady(page, touch);await phase(page,'flight');
     const landing=await game(page).evaluate(n=>({x:Number(n.dataset.landingX),y:Number(n.dataset.landingY)}));
     await page.waitForTimeout(180);
-    if(shotsPath)await page.screenshot({path:shotsPath+'/'+label+'-flight.png'});
+    if(shotsPath)await savePortrait(page, {path:shotsPath+'/'+label+'-flight.png'});
     await press(page,'[data-test="axe-rules"]',touch);
     const paused=await page.locator('.axe-flight').getAttribute('transform');await page.waitForTimeout(850);
     assert.equal(await page.locator('.axe-flight').getAttribute('transform'),paused,'Rules freeze flight too');
@@ -163,7 +164,7 @@ await suite("axe-throw", async run => {
     assert(await page.locator('.axe-impacts>g polygon').count()>0);
     assert.doesNotMatch(await page.locator('.axe-flight').getAttribute('transform'),/rotate/,'No rotation in the screen plane');
     assert.deepEqual(await game(page).evaluate(n=>({x:Number(n.dataset.landingX),y:Number(n.dataset.landingY)})),landing);
-    if(shotsPath)await page.screenshot({path:shotsPath+'/'+label+'-result.png'});
+    if(shotsPath)await savePortrait(page, {path:shotsPath+'/'+label+'-result.png'});
     await pressReady(page,touch);await phase(page,'choice');
     await pressReady(page,touch);await phase(page,'horizontal');await stopGauge(page,.96,touch);
     await phase(page,'vertical');await stopGauge(page,.96,touch);await phase(page,'power');
@@ -188,7 +189,7 @@ await suite("axe-throw", async run => {
     assert.deepEqual(cards.map(c=>c.title),['ねらう','投げる','得点','キルショット']);
     assert(cards.every(c=>c.fits&&c.seen&&c.note.length<=12),JSON.stringify(cards));
     assert.equal(await help.locator('.axe-rules-scroll > section').first().isVisible(),false,'the written rules stay folded until asked');
-    if(shotsPath)await page.screenshot({path:shotsPath+'/'+label+'-top.png'});
+    if(shotsPath)await savePortrait(page, {path:shotsPath+'/'+label+'-top.png'});
     await press(page,'[data-test="axe-rules-more"]',touch);
     assert.equal(await help.locator('[data-test="axe-rules-more"]').textContent(),'図解にもどる');
     assert.equal(await help.locator('[data-test="axe-how-cards"]').isVisible(),false);
@@ -197,7 +198,7 @@ await suite("axe-throw", async run => {
     assert(await scroll.evaluate(n=>n.scrollTop>0&&n.scrollWidth<=n.clientWidth));
     const bounds=await help.locator('.axe-rules-card').boundingBox(),view=page.viewportSize();
     assert(bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=view.width+1&&bounds.y+bounds.height<=view.height+1);
-    if(shotsPath)await page.screenshot({path:shotsPath+'/'+label+'.png'});
+    if(shotsPath)await savePortrait(page, {path:shotsPath+'/'+label+'.png'});
     await press(page,'[data-test="axe-rules-close"]',touch);assert.equal(await help.count(),0);
     await standalone(page,{touch});await pressReady(page,touch);await phase(page,'horizontal');
     await stopGauge(page,.5,touch);await phase(page,'vertical');await stopGauge(page,.5,touch);await phase(page,'power');
@@ -250,7 +251,7 @@ await suite("axe-throw", async run => {
     }
     await phase(page,"summary"); await page.locator('[data-test="axe-action"]:not([disabled])').waitFor();
     assert.match(await page.locator(".axe-note").textContent(),/合計 .*22点/);
-    if (shotsPath) await page.screenshot({path:shotsPath + "/" + label + "-summary.png"});
+    if (shotsPath) await savePortrait(page, {path:shotsPath + "/" + label + "-summary.png"});
     await press(page,'[data-test="axe-retry"]',touch); await phase(page,"choice");
     assert.equal(await page.locator('[data-test="axe-round"]').textContent(),"1 / 3 投");
     assert.match(await page.locator(".axe-call-status").textContent(),/残り2回/);
@@ -280,7 +281,7 @@ await suite("axe-throw", async run => {
     }
     await phase(page,"summary"); await page.locator('[data-test="axe-action"]:not([disabled])').waitFor();
     await fit(page); assert.match(await page.locator(".axe-note").textContent(),/64点/);
-    if(shotsPath) await page.screenshot({path:shotsPath + "/league-shark-summary.png"});
+    if(shotsPath) await savePortrait(page, {path:shotsPath + "/league-shark-summary.png"});
     await pressReady(page); assert.deepEqual(await storageSnapshot(page),before);
     assert.match(await page.locator(".axe-intro > p").first().textContent(),/前回の記録/);
   });
@@ -382,7 +383,7 @@ await suite("axe-throw", async run => {
     await phase(page, "choice"); assert.equal(await game(page).count(), 1); await fit(page);
     await shoot(page); await fit(page);
     await page.locator('[data-test="axe-rules"]').click();await page.locator('[data-test="axe-rules-panel"]').waitFor();
-    if(shotsPath)await page.screenshot({path:shotsPath+'/story-rules-'+relationship+'.png'});
+    if(shotsPath)await savePortrait(page, {path:shotsPath+'/story-rules-'+relationship+'.png'});
     await page.evaluate(() => A.abort.abort()); const result = await page.evaluate(() => A.flow);
     assert(!result.completed && result.cancelled && result.throws.length === 1);
     assert.equal(await game(page).count(), 0);

@@ -464,7 +464,7 @@ await suite("save-transfer", async run => {
     assert(await go.isDisabled());
     assert.equal(await input.inputValue(), "");
     await page.evaluate(() => { window.rejectFileRead(new Error("file unavailable")); });
-    await page.getByText("ファイルを読めません。もう一度選んでください。").waitFor();
+    await page.getByText("ファイルを読めません もう一度選んでください").waitFor();
     assert(await go.isDisabled());
     assert.deepEqual(await rawOf(page), before);
   });
@@ -620,4 +620,4 @@ await suite("save-transfer", async run => {
     assert.equal(await page.locator('meta[name="apple-mobile-web-app-status-bar-style"]').getAttribute("content"), "black-translucent");
     assert.equal(await page.locator('link[rel="apple-touch-icon"]').count(), 1);
   });
-}, { entry: portraitEntry.href, readySelector: '[data-test="vt-title-new"]' });
+}, { isMobile: false, hasTouch: false, entry: portraitEntry.href, readySelector: '[data-test="vt-title-new"]' });

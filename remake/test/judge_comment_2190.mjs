@@ -10,7 +10,7 @@ import { improvementOf } from "../js/craft/advice.js";
 const round = (inZone = true) => ({ temp: .54, score: inZone ? 95 : 40, inZone });
 const cup = (quality = 80) => ({ parts: { shisha: quality }, pull: round(), careHistory: [round(), round()] });
 const saved = cs => JSON.parse(JSON.stringify(cs));
-const repeat = /同じ手順でもう一台作り、今回の仕上がりを再現/;
+const repeat = /同じ手順でもう一台作り 今回の仕上がりを再現/;
 
 // Reproduce the score-axis mismatch with the actual flavor data and production scoring.
 globalThis.document = { addEventListener() {} };
@@ -37,19 +37,19 @@ newGame();
   assert.equal(evaluationOf(cs.parts.shisha).mark, "○", "An actual composite cup score can remain below the temperature scores");
   assert.match(feedbackLine("uezono", "pull", evaluationOf(cs.parts.shisha)), /温度をもっと揃えたい/, "Reproduce the original cause");
   const restored = saved(cs), before = JSON.stringify(restored);
-  assert.match(judgeComment(restored), /提供も2回の調整も、いい温度だった/);
+  assert.match(judgeComment(restored), /提供も2回の調整も いい温度だった/);
   assert.equal(JSON.stringify(restored), before);
   const stronger = saved(cs);
   Object.assign(stronger.holes, { score: 95, evenness: .95, outerEven: .95 });
   Object.assign(stronger.heat, { score: 95, heatPower: 95, heatStability: 95, burnRisk: 5, aromaRetention: 95 });
   delete stronger.stats; finalize(stronger);
   assert.equal(evaluationOf(stronger.parts.shisha).mark, "○");
-  assert.match(improvementOf(stronger), /蒸らしでは雑念が近づく前に、心を空いている方へ動か/,
+  assert.match(improvementOf(stronger), /蒸らしでは雑念が近づく前に 心を空いている方へ動か/,
     "Recorded steam results can explain what to practice despite three recorded temperature successes");
 }
 
 // 調整回数が異なる新規戦は、最後の一口の記録が揃ってから全工程の温度を褒める。
-for (const [chapter, praise] of [[1, /最初の一口から最後まで、いい温度/], [4, /提供も3回の調整も、いい温度/]]) {
+for (const [chapter, praise] of [[1, /最初の一口から最後まで いい温度/], [4, /提供も3回の調整も いい温度/]]) {
   const tournamentFormat = formatForChapter(chapter);
   const cs = { ...cup(), tournamentFormat, careHistory: Array.from({ length: tournamentFormat.rounds }, () => round()) };
   assert.match(judgeComment(saved(cs)), praise);
@@ -60,7 +60,7 @@ for (const [chapter, praise] of [[1, /最初の一口から最後まで、いい
 // The complete cup can be ○/△ while all three recorded temperature results succeeded.
 for (const quality of [40, 65, 80, 89, 90, 100]) {
   const cs = saved(cup(quality)), before = JSON.stringify(cs);
-  assert.match(judgeComment(cs), /提供も2回の調整も、いい温度だった/);
+  assert.match(judgeComment(cs), /提供も2回の調整も いい温度だった/);
   assert.doesNotMatch(judgeComment(cs), /もっと揃え|合わなかった/);
   assert.equal(allRecordedTemperaturesIdeal(cs), true);
   assert.match(improvementOf(cs), repeat);
@@ -82,7 +82,7 @@ for (const index of [0, 1, 2]) {
   cs.pull.temp = temperatureBands(cs).ideal[0] + .001;
   cs.leaf = { hp: 2, max: 5, burn: 1, dmg: 10, steps: 10 };
   assert(!isIdealTemperature(cs.pull.temp, temperatureBands(cs)), "Fixture reproduces the later narrower band");
-  assert.match(judgeComment(saved(cs)), /提供も2回の調整も、いい温度だった/);
+  assert.match(judgeComment(saved(cs)), /提供も2回の調整も いい温度だった/);
   assert.match(improvementOf(saved(cs)), repeat);
 }
 
@@ -134,7 +134,7 @@ for (const [part, expected] of [["holes", /針が目印に重なったところ/
 }
 
 // Stage-specific feedback and the established evaluation thresholds remain unchanged.
-assert.equal(feedbackLine("uezono", "pull", evaluationOf(80)), "いいねえ。次は温度をもっと揃えたいね");
+assert.equal(feedbackLine("uezono", "pull", evaluationOf(80)), "いいねえ 次は温度をもっと揃えたいね");
 assert.deepEqual([64, 65, 89, 90].map(value => evaluationOf(value).mark), ["△", "○", "○", "◎"]);
 console.log("PASS: saved stage temperatures drive final comments; composite quality, legacy data and leaf narrowing stay separate");
 
@@ -164,7 +164,7 @@ DB.broadcast = JSON.parse(fs.readFileSync(new URL("../data/broadcast.json", impo
 for (const judge of ["uezono", "samechan", "dr_charcoal", "sensu", "emil", "da_silva"]) {
   for (const [kind, mix, expectedDetail] of [
     ["single", { lemon: 12, mint: 0 }, "課題の葉"],
-    ["mix", { cola: 1, mint: 4, lemon: 7 }, "課題の葉が58％、残りは清涼系と甘い系統"],
+    ["mix", { cola: 1, mint: 4, lemon: 7 }, "課題の葉が58％ 残りは清涼系と甘い系統"],
   ]) {
     const pool = DB.broadcast.judgeBallot[judge][kind];
     const expected = pool.map(template => template.replace(/\{base\}|\{blend\}/, expectedDetail));
@@ -179,15 +179,15 @@ for (const judge of ["uezono", "samechan", "dr_charcoal", "sensu", "emil", "da_s
 }
 
 for (const [challenge, mix, expected] of [
-  ["strawberry", { afsahr_strawberry: 8, mint: 2, rose: 2 }, "課題の葉が67％、残りは清涼系と花の香り"],
-  ["strawberry", { afsahr_strawberry: 4, strawberry: 4, mint: 2, rose: 2 }, "課題の葉が67％、残りは清涼系と花の香り"],
+  ["strawberry", { afsahr_strawberry: 8, mint: 2, rose: 2 }, "課題の葉が67％ 残りは清涼系と花の香り"],
+  ["strawberry", { afsahr_strawberry: 4, strawberry: 4, mint: 2, rose: 2 }, "課題の葉が67％ 残りは清涼系と花の香り"],
   ["strawberry", { afsahr_strawberry: 8, strawberry: 4 }, "課題と同系統の葉どうしで67対33"],
   ["mint", { mint: 8, cool_mint: 4 }, "課題と同系統の葉どうしで67対33"],
-  ["chocolate", { chocolate: 4, mint: 8 }, "課題の葉が33％、残りは清涼系"],
+  ["chocolate", { chocolate: 4, mint: 8 }, "課題の葉が33％ 残りは清涼系"],
   ["mint", { mint: 12 }, /課題の葉(?:一本|だけ)/],
   [null, { peach: 12 }, /果実系(?:一本|だけ)/],
   [null, { mango: 8, peach: 4 }, "果実系どうしで67対33"],
-  [null, { mango: 4, peach: 4, mint: 5 }, "果実系が62％、残りは清涼系"],
+  [null, { mango: 4, peach: 4, mint: 5 }, "果実系が62％ 残りは清涼系"],
 ]) {
   const line = ballotFlavorComment("emil", mix, challenge);
   if (expected instanceof RegExp) assert.match(line, expected);
@@ -215,10 +215,11 @@ const forHajime = [{ id: "hajime", points: 1 }], forNaru = [{ id: "naru", points
   assert.equal(ballotLikingComment("emil", 2, served, forNaru), voices.emil.tasteBad);
   assert.equal(ballotLikingComment("samechan", 2, served, forNaru), voices.samechan.tasteBad);
   assert.equal(ballotLikingComment("samechan", 3, served, forNaru), voices.samechan.drawHeavy);
-  for (const judge of ["dr_charcoal", "sensu"]) assert.equal(ballotLikingComment(judge, 2, served, forNaru), voices[judge].drawHeavy);
-  assert.equal(ballotLikingComment("sensu", 2, { ...served, pull: { ...served.pull, inZone: false, over: true, temp: .9 } }, forNaru), null);
+  assert.equal(ballotLikingComment("dr_charcoal", 2, served, forNaru), voices.dr_charcoal.drawHeavy);
+  for (const vote of [forNaru, forHajime]) assert.equal(ballotLikingComment("sensu", 2, served, vote), null, "隣の吸い感は好みどおりとも重すぎとも言わない");
+  assert.equal(ballotLikingComment("dr_charcoal", 2, { ...served, pull: { ...served.pull, inZone: false, over: true, temp: .9 } }, forNaru), null);
   for (const voice of Object.values(voices)) for (const key of ["tasteGood", "tasteBad", "drawLight", "drawHeavy"])
-    if (voice[key]) assert(voice[key].length <= 26 && !/[。！？].|\n/u.test(voice[key]), `${key}: ${voice[key]}`);
+    if (voice[key]) assert(voice[key].length <= 26 && !/[！？].|\n| .* /u.test(voice[key]), `${key}: ${voice[key]}`);
 }
 
 // 同じ文を全銘柄に当てて、銘柄ごとの台本なしで台帳の属性を引けることを確かめる。
@@ -257,7 +258,7 @@ console.log("PASS: ballot feedback reflects the required flavor family, proporti
   assert.equal(taste(shifted, 1), null);
   assert.match(taste(shifted, 3), /酸味をはっきり/);
   assert.match(taste(shifted, 4), /酸味を穏やかに/);
-  assert.match(judgeComment(shifted), /提供も2回の調整も、いい温度だった/);
+  assert.match(judgeComment(shifted), /提供も2回の調整も いい温度だった/);
   const later = saved(shifted);
   later.leaf = { hp: 1, max: 5, dmg: 12 };
   assert.equal(taste(later, 2), taste(make(mix, [.05]), 2));
@@ -335,7 +336,7 @@ console.log("PASS: ballot feedback reflects the required flavor family, proporti
       assert.equal(ballotTastingComment(judge, 4, cs, true), comment);
       assert.equal(review.item === null, temperature.inZone);
       assert(comment.length <= 24 && review.text.length <= 22);
-      assert.doesNotMatch(comment, /[。！？].|\n/u, "The ballot displays just the first sentence");
+      assert.doesNotMatch(comment, /[！？].|\n| .* /u, "The ballot displays just one short sentence");
       assert.notEqual(review.text, comment);
       if (judge === "dr_charcoal") assert.doesNotMatch(comment + review.text, /味|香り/u);
       lines.add(comment);
@@ -357,7 +358,8 @@ console.log("PASS: ballot feedback reflects the required flavor family, proporti
   assert.equal(ballot("emil", { ...craft, ...drawCup, mix: { chocolate: 12 } }), ballot("emil"));
   // 結果の一言は、適温で終えた台なら好みに合わなかった所を挙げる。熱を外して終えた台は、一口の感想が先。
   const heavy = { ...craft, ...drawCup };
-  assert.deepEqual(judgeDeductionReason(heavy, "sensu"), { item: "draw", text: `吸い感：${DB.broadcast.judgeBallot.sensu.drawHeavy}` });
+  assert.deepEqual(judgeDeductionReason(heavy, "dr_charcoal"), { item: "draw", text: `吸い感：${DB.broadcast.judgeBallot.dr_charcoal.drawHeavy}` });
+  assert.deepEqual(judgeDeductionReason(heavy, "sensu"), judgeDeductionReason(craft, "sensu"), "隣の吸い感では減点理由にしない");
   assert.deepEqual(judgeDeductionReason({ ...heavy, mix: { mint: 12 } }, "emil"), { item: "taste", text: `味：${DB.broadcast.judgeBallot.emil.tasteBad}` });
   assert.deepEqual(judgeDeductionReason(heavy, "emil"), judgeDeductionReason(craft, "emil"), "好みに合えば一口の感想のまま");
   const overheated = saved(heavy);

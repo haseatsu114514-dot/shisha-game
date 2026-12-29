@@ -71,7 +71,7 @@ export function servingScene(cs, image, serving) {
     ? cs.pull.doubleRing ? "双煙リング" : "煙の輪"
     : "";
   const effect = ring
-    ? `${ring}${signature ? "も決まり、" : "で"}総合評価が${signature || cs.pull.doubleRing ? "さらに" : "少し"}上昇`
+    ? `${ring}${signature ? "も決まり " : "で"}総合評価が${signature || cs.pull.doubleRing ? "さらに" : "少し"}上昇`
     : signature ? "総合評価が少し上昇" : "";
   const glints = [[18, 25], [79, 17], [25, 65], [68, 44], [87, 75], [34, 8], [12, 50], [73, 86]];
   return el("section.vtc-serve", { dataset: { test: "vt-craft-serve" } }, [

@@ -1,5 +1,6 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 
 async function setup(page) {
   await page.evaluate(async () => {
@@ -16,7 +17,7 @@ async function setup(page) {
   });
 }
 
-await suite("lover-hidden-growth", async check => {
+await sourceStageSuite("lover-hidden-growth", async check => {
   await check("tsumugi-finale-waits-for-chapter1-submission", async page => {
     await setup(page);
     const result = await page.evaluate(() => {
@@ -78,7 +79,7 @@ await suite("lover-hidden-growth", async check => {
         assert(!rows.find(r => r.text.includes("みんと")).lover);
         assert(rows.find(r => r.text.includes("なる")).text.includes("友達"));
         await assertFits(page, ".st-people, .pp-row, .pp-relation");
-        if (level === 1) await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/${mode}-status-hearts.png` });
+        if (level === 1) await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/${mode}-status-hearts.png` });
         await page.locator('[data-test="status-close"]').click();
         assert(await page.evaluate(() => H.before === JSON.stringify(H.core.state)
           && H.beforeSave === localStorage.getItem(H.core.SAVE_KEY)), "STATUS changed saved private growth or rewards");
@@ -119,7 +120,7 @@ await suite("lover-hidden-growth", async check => {
         assert(!/Lv\.|\d|P/.test(card.text.replaceAll("BOND UP", "").replaceAll("BOND", "")), card.text);
         if (points === 19) assert(card.text.includes("恋人との絆が深まった"));
         await assertFits(page, ".gain-card.bond");
-        await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/${mode}-bond-${points}.png` });
+        await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/${mode}-bond-${points}.png` });
         const loaded = await page.evaluate(async () => {
           await H.ui.bannersIdle(); H.core.newGame(); H.core.load();
           return { pts: H.core.state.lovePts.rio, level: H.core.state.loveLevel.rio, carry: H.core.state.loveCarry.rio,

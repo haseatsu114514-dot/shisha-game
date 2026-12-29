@@ -17,18 +17,18 @@ DB.flavorById = {
 const lemonSingle = servedTasteLine({ mix: { lemon: 12 } });
 const lemonMint = servedTasteLine({ mix: { lemon: 8, mint: 4 } });
 const vanillaLemon = servedTasteLine({ mix: { vanilla: 8, lemon: 4 } });
-assert.match(lemonSingle, /レモンの香りが、まっすぐ立つ/);
-assert.match(lemonMint, /レモンに、ミントが重なる/);
-assert.match(vanillaLemon, /バニラに、レモンが重なる/);
+assert.match(lemonSingle, /レモンの香りが まっすぐ立つ/);
+assert.match(lemonMint, /レモンに ミントが重なる/);
+assert.match(vanillaLemon, /バニラに レモンが重なる/);
 assert.equal(new Set([lemonSingle, lemonMint, vanillaLemon]).size, 3, '代表3配合は別の一言になる');
 for (const line of [lemonSingle, lemonMint, vanillaLemon]) assert(!/個性も薄い|華やかさはない/.test(line));
 // メーカー表記は散文に出さない。
 for (const line of [lemonSingle, lemonMint, vanillaLemon]) assert(!/A[HF] |ドバジ /.test(line));
 
 // 少量の葉を主役にしない（レモン11g＋バニラ1g はレモン単独扱い）。
-assert.match(servedTasteLine({ mix: { lemon: 11, vanilla: 1 } }), /レモンの香りが、まっすぐ立つ/);
+assert.match(servedTasteLine({ mix: { lemon: 11, vanilla: 1 } }), /レモンの香りが まっすぐ立つ/);
 // 銘柄違いの同系統は合算して主役になる（ミント計5g＞レモン4g）。
-assert.match(servedTasteLine({ mix: { lemon: 4, mint: 3, cool_mint: 2 } }), /ミントに、レモンが重なる/);
+assert.match(servedTasteLine({ mix: { lemon: 4, mint: 3, cool_mint: 2 } }), /ミントに レモンが重なる/);
 // 配合不明・空は中立文（品質を捏造しない）。
 assert.match(servedTasteLine({ mix: {} }), /一口ずつ確かめる/);
 assert.match(servedTasteLine({}), /一口ずつ確かめる/);
@@ -40,8 +40,8 @@ assert.match(servedStateLine({ ...cs, pull: { temp: bands.center } }), /熱は�
 assert.match(servedStateLine({ ...cs, pull: { temp: bands.ideal[1] + 0.05 } }), /熱が前へ出る/);
 assert.match(servedStateLine({ ...cs, pull: { temp: bands.ideal[0] - 0.05 } }), /香りはまだ遠い/);
 // 温度未記録（旧セーブ・履歴不足）は中立文。
-assert.match(servedStateLine({ ...cs, pull: {} }), /ここから、同じ一台を整えていく/);
-assert.match(servedStateLine({ ...cs }), /ここから、同じ一台を整えていく/);
+assert.match(servedStateLine({ ...cs, pull: {} }), /ここから 同じ一台を整えていく/);
+assert.match(servedStateLine({ ...cs }), /ここから 同じ一台を整えていく/);
 // 良好帯の状態文は、高い／低いと取り違えない。
 assert.notEqual(servedStateLine({ ...cs, pull: { temp: bands.center } }),
   servedStateLine({ ...cs, pull: { temp: bands.ideal[1] + 0.05 } }));
@@ -60,7 +60,7 @@ assert.equal(servedMixWords({ mix: { lemon: 4, mint: 3, cool_mint: 2 } }), 'ミ�
 assert.equal(servedMixWords({ mix: { vanilla: 2, lemon: 6, mint: 3 } }), 'レモンとミントとバニラ');
 assert.equal(servedMixWords({ mix: { gummy: 7, mist: 5 } }), 'しろくまグミとマウンテンミスト');
 DB.flavorById.peach = { short_name: 'AH ピーチ', heat_tolerance: 1 };
-assert.equal(servedMixWords({ mix: { lemon: 5, mint: 3, vanilla: 2, peach: 1 } }), 'レモンとミントとバニラと、ほかに1つ');
+assert.equal(servedMixWords({ mix: { lemon: 5, mint: 3, vanilla: 2, peach: 1 } }), 'レモンとミントとバニラと ほかに1つ');
 assert.equal(servedMixWords({ mix: {} }), null);
 assert.equal(servedMixWords({}), null);
 assert.equal(servedMixWords(null), null);

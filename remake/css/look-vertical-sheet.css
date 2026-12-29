@@ -93,6 +93,8 @@
 }
 .vt-sheet-host .vt-sheet-pane .rs-btn.rs-row { flex-wrap: wrap; }
 .vt-sheet-host .vt-sheet-pane .rs-btn.rs-col { flex-direction: column; align-items: stretch; }
+/* 売却のボタンは高さ44pxに1行。上へ寄らないよう縦の中央に置く。 */
+.vt-sheet-host .vt-sheet-pane .s-shop-row > .rs-btn.rs-col:not(.s-shop-product) { justify-content: center; }
 .vt-sheet-host .vt-sheet-pane .rs-btn:active:not([disabled]),
 .vt-sheet-host .vt-sheet-pane .rs-check:active:not([disabled]) { transform: translate(calc(var(--d) * 1), calc(var(--d) * 1)); box-shadow: calc(var(--d) * 1) calc(var(--d) * 1) 0 var(--r-black); }
 .vt-sheet-host .vt-sheet-pane .rs-btn.s-primary { background: var(--r-gold); border: calc(var(--d) * 2) solid var(--r-ink); color: var(--r-ink); }
@@ -162,6 +164,8 @@
 .vt-sheet-pane .s-lcr-dot { position: absolute; right: calc(var(--d) * -2); top: calc(var(--d) * -2); width: calc(var(--d) * 6); height: calc(var(--d) * 6); background: #ff5a6e; border: calc(var(--d) * 1) solid var(--r-black); }
 .vt-sheet-pane .s-lcr-main { flex: 1 1 auto; min-width: 0; }
 .vt-sheet-pane .s-lcr-name { color: var(--r-gold); }
+/* 写した箱は flex になり「…」が出ないので、1行で略す文字だけ block に戻す */
+.vt-sheet-pane :is(.s-lcr-name, .s-lcr-preview, .s-lime-name, .s-dm-name) { display: block; }
 .vt-sheet-pane .s-lcr-preview { color: var(--r-lilac); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vt-sheet-pane .s-lcr-side { flex: none; align-items: flex-end; color: var(--r-dim); }
 .vt-sheet-pane .s-lcr-tag { padding: 0 calc(var(--d) * 2); background: var(--r-gold); color: var(--r-ink); }
@@ -176,7 +180,7 @@
   color: var(--r-ink);
 }
 .vt-sheet-pane .s-lime-row.s-me .s-lime-bubble { background: #bfe8b0; }
-.vt-sheet-pane .s-lime-bubble { line-break: strict; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+.vt-sheet-pane .s-lime-bubble { display: block; line-break: strict; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; } /* 文は1つの流れで折る。縦に並べる箱（rs-col）のままだと、折り直した断片が別の段になる（#6356） */
 .vt-sheet-pane .s-typing .s-lime-bubble::after { content: "…"; }
 .vt-sheet-pane .s-lime-note { align-self: center; color: var(--r-dim); text-align: center; }
 .vt-sheet-pane .s-lime-note.s-day { padding: 0 calc(var(--d) * 6); border: calc(var(--d) * 1) solid var(--r-line); }
@@ -596,7 +600,8 @@
    店の経費の札（字が長い）の時だけ、名前の下の段に出す */
 .vt-sheet-pane .s-shop-row.s-product .s-shop-unit {
   position: absolute;
-  right: calc(var(--card-pad) + .2 * var(--u));
+  /* 終わりの「）」の右半分は空きなので、そのぶん右へ寄せて値段との間を空ける（320幅の「¥1,000 1箱（54個）」）。 */
+  right: calc(var(--card-pad) + .2 * var(--u) - .4em);
   /* 同じ行高の中で、小さい字を約 (1.75u − 1.15u) × 0.436 下げて値段のベースラインにそろえる。 */
   bottom: calc(var(--card-pad) + var(--step-h) + var(--card-gap) - .24 * var(--u));
   color: var(--r-dim);
@@ -1034,7 +1039,8 @@
   flex: 0 0 35%; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) auto;
   contain: size; align-items: center; min-width: 0; padding-bottom: var(--u);
 }
-.vt-loadout-stand img { filter: drop-shadow(2px 2px white) drop-shadow(2px 3px var(--plum)); }
+/* height: 100% だと iPhone では下の「使用中の台」まで絵が伸びる（#6356） */
+.vt-loadout-stand .vt-loadout-model { height: auto; align-self: stretch; filter: drop-shadow(2px 2px white) drop-shadow(2px 3px var(--plum)); }
 .vt-loadout-stand span {
   writing-mode: vertical-rl; padding: .4em .2em; border-inline-start: 3px solid var(--accent);
   background: var(--plum); font-size: max(12px, calc(1.35 * var(--u))); font-weight: 700;
@@ -1124,7 +1130,8 @@
   display: grid; justify-items: center; align-content: center; position: relative; min-width: 0;
   grid-template-rows: calc(7 * var(--u)) auto auto; gap: 2px; padding: 3px 0;
   border: 2px solid var(--hairline); border-radius: 2px; background: white; color: inherit; font: inherit;
-  & img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(1px 2px 1px #35195542); }
+  /* height: 100% だと iPhone では行ではなく札全体の高さになり、絵が下の文字に重なる（#6356） */
+  & img { width: 100%; height: auto; align-self: stretch; object-fit: contain; filter: drop-shadow(1px 2px 1px #35195542); }
   & .vt-rig-status { padding: .07em .6em; color: var(--violet); }
   &[data-status="equipped"] .vt-rig-status { background: var(--violet); clip-path: var(--menu-cut); color: white; }
   &[data-status="locked"] { background: var(--wash); color: #5b506e; border-style: dashed; }

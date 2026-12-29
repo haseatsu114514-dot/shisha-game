@@ -1,8 +1,9 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { suite, baseURL } from "./support.mjs";
+import { sourceStageSuite, baseURL } from "./support.mjs";
 
-await suite("loading-gate", async check => {
+await sourceStageSuite("loading-gate", async check => {
   for (const [label, viewport] of [["pc", { width: 1280, height: 900 }], ["mobile", { width: 390, height: 844 }]]) {
     await check(label, async page => {
       const storage = await page.evaluate(() => JSON.stringify({ local: { ...localStorage }, session: { ...sessionStorage } }));
@@ -18,7 +19,7 @@ await suite("loading-gate", async check => {
       assert.equal(await page.locator('.loading-bubble').count(), 2);
       assert.match(await page.locator('.loading-bubble').first().innerText(), /テキスト台詞1/);
       assert.equal(await page.locator('.loading-gate button, .loading-gate progress, .loading-gate figcaption').count(), 0);
-      await page.screenshot({ path: path.resolve(`.codex/artifacts/remake-browser/loading-comic-${label}.png`) });
+      await savePortrait(page, { path: path.resolve(`.codex/artifacts/remake-browser/loading-comic-${label}.png`) });
       const boxes = await page.locator('.loading-panels img').evaluateAll(nodes => nodes.map(node => {
         const box = node.getBoundingClientRect();
         return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, width: box.width, natural: node.naturalWidth };
@@ -138,7 +139,7 @@ await suite("loading-gate", async check => {
       assert(shown.nudge.top >= shown.gauge.bottom - 1, `The arrow stays below the bar ${JSON.stringify(shown)}`);
       assert.deepEqual(shown.proceed, before, 'The button does not move');
       assert.equal(await page.evaluate(() => window.readySounds), 1, 'The ready sound plays once');
-      await page.screenshot({ path: path.resolve(`.codex/artifacts/remake-browser/loading-${label}.png`) });
+      await savePortrait(page, { path: path.resolve(`.codex/artifacts/remake-browser/loading-${label}.png`) });
       const arrow = await page.locator('.loading-nudge-arrow').boundingBox();
       await page.mouse.click(arrow.x + arrow.width / 2, arrow.y + arrow.height / 2);
       await page.locator('.loading-gate').waitFor({ state: 'detached' });
@@ -222,7 +223,7 @@ await suite("loading-gate", async check => {
     assert(layout.widths.every(width => width >= 280), `Panels must be large in portrait, got ${layout.widths}`);
     assert(layout.bubbleFont >= 14, `Bubble text must stay readable in portrait, got ${layout.bubbleFont}px`);
     assert(layout.withinViewport, 'Portrait layout stays within the viewport');
-    await page.screenshot({ path: path.resolve('.codex/artifacts/remake-browser/loading-comic-portrait.png') });
+    await savePortrait(page, { path: path.resolve('.codex/artifacts/remake-browser/loading-comic-portrait.png') });
     await page.locator('.loading-gate.is-ready').waitFor();
     await page.keyboard.press('Enter');
     await page.locator('.loading-gate').waitFor({ state: 'detached' });
@@ -273,7 +274,7 @@ await suite("loading-gate", async check => {
     });
     assert(Math.abs(edges.centred.above - edges.centred.below) <= 2, `The stack is centred on the screen, got ${JSON.stringify(edges)}`);
     assert(edges.withFoot.below >= 21, `The prompt ends above the home indicator area, got ${JSON.stringify(edges)}`);
-    await page.screenshot({ path: path.resolve('.codex/artifacts/remake-browser/loading-comic-phone-landscape.png') });
+    await savePortrait(page, { path: path.resolve('.codex/artifacts/remake-browser/loading-comic-phone-landscape.png') });
     await page.locator('.loading-status').tap();
     await page.locator('.loading-gate').waitFor({ state: 'detached' });
     assert.match(await page.locator('#result').textContent(), /準備完了/);

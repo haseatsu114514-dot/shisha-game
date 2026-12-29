@@ -2,7 +2,7 @@
 // ゴールの余韻・短い再スタート・次の目標・動き軽減。長さは __desertRide.feel（実行中に書き換えられる）で延ばして、コマの速さに左右されずに確かめる。
 // 本編の接続と画面の基本は desert_ride.mjs。CI で1本の制限時間（5分）に収まるよう、手応えの検査は別のスイート（desert-ride-feel）にした。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const t = name => `[data-test="${name}"]`;
 const ride = (page, code) => page.evaluate(code);
@@ -13,7 +13,7 @@ const autoplayToResult = async (page, skill = "expert") => {
   await phase(page, "result");
 };
 
-await suite("desert-ride-feel", async check => {
+await sourceStageSuite("desert-ride-feel", async check => {
   // 2026-11-13 手応えレビューの反映: 止め（ヒットストップ）・立て直しの合図・押した瞬間の傾き・潰し伸ばし・ゴールの余韻・短い再スタート・次の目標。
   // 長さは __desertRide.feel（実行中に書き換えられる）で延ばして、コマの速さに左右されずに確かめる。
   await check("feel-hit-stop-recover-cue-lean-squash-goal-afterglow-short-retry-and-next-goal", async page => {

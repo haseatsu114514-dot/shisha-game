@@ -76,6 +76,8 @@
   <link rel="stylesheet" href="css/versus-duel-result.css">
   <link rel="stylesheet" href="css/versus-ghost.css">
   <link rel="stylesheet" href="css/versus-ember.css">
+  <link rel="stylesheet" href="css/versus-midnight.css">
+  <link rel="stylesheet" href="css/versus-panels.css">
 </head>
 <body class="versus craft-stage">
   <template id="poster-shisha">
@@ -112,9 +114,10 @@
         </span>
       </span>
       <span class="sv-title-mark">
+        <span class="sv-logo-vapor" aria-hidden="true"></span>
         <img src="img/ui/versus/logo.svg" alt="水煙VS（シーシャバーサス）" fetchpriority="high">
       </span>
-      <span class="sv-catch">香りと煙で、ライバル店に挑め！</span>
+      <span class="sv-catch">香りと煙で ライバル店に挑め！</span>
       <span class="sv-start">ストーリーモード</span>
     </button>
     <div class="sv-size">
@@ -127,20 +130,39 @@
       </button>
     </div>
     <div class="sv-title-notes">
-      <p class="sv-env-note">スマートフォンでのプレイを推奨しています。アプリ内ブラウザで正常に動作しない場合は、SafariまたはChromeでお試しください</p>
+      <p class="sv-env-note">スマートフォンでのプレイを推奨しています<br>アプリ内ブラウザで正常に動作しない場合は<br>SafariまたはChromeでお試しください</p>
       <p class="sv-contact-note">不具合のご報告・お問い合わせは<a class="sv-official-x" target="_blank" rel="noopener noreferrer">公式X</a>まで</p>
     </div>
-    <noscript>水煙VSを遊ぶには JavaScript が必要です。</noscript>
+    <noscript>水煙VSを遊ぶには JavaScript が必要です</noscript>
   </main>
   <!-- template の外で選択用の立ち絵を取得。起動スクリプトやタイトル演出の完了を待たない。 -->
   <div id="poster-rivals" hidden>
     <span class="sv-sides">
-      <span><img class="sv-cast" fetchpriority="low" data-boss="naru" alt="" src="img/sprites/character_variants/new/handdrawn/naru/chr_naru_smile.webp"></span>
-      <span><img class="sv-cast" fetchpriority="low" data-boss="ageha" alt="" src="img/sprites/character_variants/new/handdrawn/ageha/chr_ageha_normal.webp"></span>
-      <span><img class="sv-cast" fetchpriority="low" data-boss="adam" alt="" src="img/sprites/character_variants/new/handdrawn/adam/chr_adam_serious.webp"></span>
-      <span><img class="sv-cast" fetchpriority="low" data-boss="minto" alt="" src="img/sprites/character_variants/new/handdrawn/minto/chr_minto_wink.webp"></span>
+      <span><img class="sv-cast" fetchpriority="low" data-boss="naru" alt="" src="img/ui/versus/dot/naru_smile.webp"></span>
+      <span><img class="sv-cast" fetchpriority="low" data-boss="ageha" alt="" src="img/ui/versus/dot/ageha_normal.webp"></span>
+      <span><img class="sv-cast" fetchpriority="low" data-boss="adam" alt="" src="img/ui/versus/dot/adam_serious.webp"></span>
+      <span><img class="sv-cast" fetchpriority="low" data-boss="minto" alt="" src="img/ui/versus/dot/minto_wink.webp"></span>
     </span>
   </div>
+  <!-- 開店前の一枚。相手の札と作業台はこの下で通常どおり準備する。 -->
+  <dialog class="sv-letter" aria-labelledby="sv-letter-title">
+    <form method="dialog">
+      <header>開店前　はじめのバイト先</header>
+      <div class="sv-letter-paper">
+        <div class="sv-letter-to">逢縁 はじめ 様</div>
+        <h2 id="sv-letter-title">挑戦状</h2>
+        <strong>店主４人とシーシャで勝負！</strong>
+        <div class="sv-letter-rivals"></div>
+        <p>審査員は 各店の常連３人<br>票を多く取った方の勝ちです</p>
+        <p>４人にも挑戦状を送りました<br>全員に勝てば 次は私が相手です</p>
+      </div>
+      <div class="sv-letter-talk">
+        <p><b>スミ</b><span>追伸「君じゃ一票も取れない」<br>だとよ はじめ</span></p>
+        <p><b>はじめ</b><span>……言ってくれますね<br>その勝負 受けます！</span></p>
+      </div>
+      <button autofocus>最初の相手を選ぶ ▶</button>
+    </form>
+  </dialog>
   <dialog class="sv-sizing" aria-labelledby="sv-sizing-title">
     <h2 id="sv-sizing-title">画面と会話の設定</h2>
     <button type="button" data-size="x" aria-pressed="true">
@@ -165,11 +187,11 @@
     </button></form>
     <div class="sv-browser-tip">
       <svg viewBox="0 0 48 56" aria-hidden="true"><rect x="3" y="2" width="31" height="52" rx="5"/><path d="M14 8h9M14 48h9"/><path d="M18 35 40 13M26 13h14v14" class="sv-out-arrow"/></svg>
-      <div>ここでは全画面にできません。<p>アプリの「…」からもブラウザで開けます。</p>
-        <p class="sv-iphone-tip" hidden>Safariの共有メニューから「ホーム画面に追加」を選べます。</p>
+      <div>ここでは全画面にできません<p>アプリの「…」からもブラウザで開けます</p>
+        <p class="sv-iphone-tip" hidden>Safariの共有メニューから「ホーム画面に追加」を選べます</p>
       </div>
     </div>
-    <p id="sv-browser-warning">ブラウザを変えると、戦績を引き継げない場合があります。</p>
+    <p id="sv-browser-warning">ブラウザを変えると 戦績を引き継げない場合があります</p>
     <a target="_blank" rel="noopener noreferrer">ブラウザで開く
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4H3v17h17v-9M10 14 21 3M14 3h7v7"/></svg>
     </a>

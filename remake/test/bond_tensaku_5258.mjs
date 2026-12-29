@@ -56,13 +56,13 @@ const pureFunction = (path, name) => {
   const kuraudoRevisitScript = pureFunction("chapters/ch2-preparation.js", "kuraudoRevisitScript");
   const replyFor = flags => kuraudoRevisitScript(revisit, flags).lines[at + 1].text;
   assert.equal(replyFor({ _kuraudo_moonflower_scene: true }), "……夜の景色が浮かんだって言ったろ 今度は 明け方");
-  assert.equal(replyFor({ _kuraudo_moonflower_listen: true }), "……サビ以外も って これ 一曲目の出だしがいい");
+  assert.equal(replyFor({ _kuraudo_moonflower_listen: true }), "……「サビ以外も」って これ 一曲目の出だしがいい");
   assert.equal(replyFor({}), "……キミに聴かせたくて 選んだ");
   assert.equal(kuraudoRevisitScript(revisit, {}), revisit, "no record: the loaded script as is");
   assert.equal(revisit.lines[at + 1].text, "……キミに聴かせたくて 選んだ", "the loaded script is never modified");
   assert.match(source("chapters/ch2-preparation.js"), /scene === "remake_ch2_kuraudo_revisit" \? kuraudoRevisitScript\(dialogue, state\.flags\)/);
   const all = JSON.stringify(revisit);
-  for (const gone of ["かける夜に、来て", "かける夜は、キミに聴いてほしかった", "前に、ほかの話も聞きたいって言ってたから"]) assert(!all.includes(gone), gone);
+  for (const gone of ["かける夜に 来て", "かける夜は キミに聴いてほしかった", "前に ほかの話も聞きたいって言ってたから"]) assert(!all.includes(gone), gone);
   for (const kept of ["……この人たち 音を減らして 間を広げてる", "……そう それ", "……今度 店で流す その夜に来たら 感想を聞かせて"])
     assert(texts(revisit.lines).includes(kept), kept);
   assert(!/恋|好きだ/.test([reply.text, ...texts(Object.values(revisit.branches).flat())].join("")), "no romance in the replies");

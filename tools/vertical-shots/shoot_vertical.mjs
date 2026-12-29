@@ -412,7 +412,7 @@ const SCENES = [
       core.config.textSpeed = 4; core.config.reduceShake = true;
       void play({ dialogue_id: "__shot_pair", metadata: { bg: "bg_tonari_inside" }, lines: [
         { speaker: "minto", face: "normal", text: "いらっしゃい！ 今日はなににする？" },
-        { speaker: "hajime", face: "normal", text: "いつものミントで、少し軽めにお願いします。" },
+        { speaker: "hajime", face: "normal", text: "いつものミントで 少し軽めにお願いします" },
       ] });
     });
     await page.waitForFunction(() => document.querySelector(".vt-text")?.textContent?.includes("いらっしゃい"), null, { timeout: 20000 });

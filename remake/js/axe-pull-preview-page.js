@@ -41,7 +41,7 @@ function cancel() { game?.cancelPull(); space=false; if(pointer!==null) { const 
 function start() { cancel(); game=new AxePullSession({mode:$('mode').value,division:$('division').value,difficulty:$('difficulty').value,equipmentId:ownsAxe(demoWallet,$('equipment').value)?$('equipment').value:bestOwnedAxe(demoWallet).id}); flight=0; marks.replaceChildren(); axe.replaceChildren(); $('menu').close(); $('summary').close(); blocked=false; last=0; update(); focusScene(); }
 function update() {
   const active=game.canAim()||game.phase==='pull'; $('score').textContent=`${totalOf(game.shots)}点 · ${Math.min(game.shots.length+1,game.rules.throws)}/${game.rules.throws}${game.match?`\nひより ${totalOf(game.match.opponent)}点`:''}`;
-  $('instruction').textContent=game.phase==='result'?`${game.actor==='opponent'?'ひより · ':''}${game.last.score}点${game.last.stuck?'':' / 落下'}`:game.phase==='flight'?(game.actor==='opponent'?'ひよりの投擲':''):game.suddenDeath?'サドンデス · 指定の青を狙う':!game.selected?'的をタップして、狙いを決める':game.phase==='pull'?'離して投げる':'右のハンドルを引く';
+  $('instruction').textContent=game.phase==='result'?`${game.actor==='opponent'?'ひより · ':''}${game.last.score}点${game.last.stuck?'':' / 落下'}`:game.phase==='flight'?(game.actor==='opponent'?'ひよりの投擲':''):game.suddenDeath?'サドンデス · 指定の青を狙う':!game.selected?'的をタップして 狙いを決める':game.phase==='pull'?'離して投げる':'右のハンドルを引く';
   $('next').hidden=game.phase!=='result'; $('next').textContent=game.match&&game.actor==='player'?'ひよりの番へ':game.shots.length===game.rules.throws?'結果へ':'次の一投'; $('pull').hidden=!active; $('grip').disabled=!active||!game.selected;
   for (const b of $('calls').children) { b.disabled=!game.canAim()||game.suddenDeath||!canCall(b.dataset.call,game.shots,game.rules.throws); b.setAttribute('aria-pressed',String(game.called===b.dataset.call)); }
   const closed=closuresOf(game.shots,game.shots.length,game.rules.throws,game.division);
@@ -87,7 +87,7 @@ function renderShop(preferred) {
     button.addEventListener('click', () => { if (buyAxe(demoWallet, gear.id)) { renderShop(bestOwnedAxe(demoWallet).id); } });
     $('axe-offers').append(button);
   }
-  $('axe-effect').textContent = axeEffect(AXE_EQUIPMENT[$('equipment').value] || HOUSE_AXE) + '（本編）。「この設定で最初から」で反映。';
+  $('axe-effect').textContent = axeEffect(AXE_EQUIPMENT[$('equipment').value] || HOUSE_AXE) + '（本編） 「この設定で最初から」で反映';
 }
 $('equipment').addEventListener('change', renderShop);
 renderShop(); start(); requestAnimationFrame(frame);

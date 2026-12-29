@@ -1,6 +1,6 @@
 // 全国大会の一台・四回投票・勝敗境界を本番UIで確認する。
 import assert from "node:assert/strict";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 
 const t = name => `[data-test="ch3-tournament-${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
@@ -42,7 +42,7 @@ async function seed(page, auto = "good", overrides = {}, { atPull = false } = {}
   }, { auto, overrides, atPull });
 }
 
-await suite("ch3-tournament", async check => {
+await sourceStageSuite("ch3-tournament", async check => {
   // IR19: 大会の朝、会場へ向かう前に恋人の応援のLIMEが届く（第1・2章と同じ形）。地元のつむぎは配信で見る側の文面、
   // 東京に住むましろはいつもの文面。返事をして閉じると朝のカードへ。もう一度入っても重ねて届かない。
   await check("lover-cheers-arrive-once-before-the-venue", async page => {

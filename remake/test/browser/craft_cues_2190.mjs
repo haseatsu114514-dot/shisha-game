@@ -1,8 +1,8 @@
 // #2190 P04/P15: real practice entry and five real pulls, with fixture state kept separate from public play.
 import assert from "node:assert/strict";
-import { suite, storageSnapshot, assertFits } from "./support.mjs";
+import { sourceStageSuite, storageSnapshot, assertFits } from "./support.mjs";
 
-await suite("craft-cues-2190", async check => {
+await sourceStageSuite("craft-cues-2190", async check => {
   for (const viewport of [{ width: 1180, height: 740 }, { width: 1280, height: 720 }]) {
     await check(`midcheck-${viewport.width}x${viewport.height}`, async page => {
       await page.evaluate(async () => {
@@ -75,7 +75,7 @@ await suite("craft-cues-2190", async check => {
         assert.equal(await page.locator('[data-test="pull-count"]').getAttribute("data-pulls"), String(i));
         if (i === 1) assert.match(await page.locator('[data-test="craft-feedback"]').textContent(), /まだ合わせられる/);
         if (i === 2) {
-          assert.match(await page.locator('[data-test="craft-feedback"]').textContent(), /2口吸ったぞ。温度を見て「提供する」か、もう一口だ/);
+          assert.match(await page.locator('[data-test="craft-feedback"]').textContent(), /2口吸ったぞ 温度を見て「提供する」か もう一口だ/);
           assert(await page.locator('[data-test="pull-serve"]').isEnabled());
         }
       }

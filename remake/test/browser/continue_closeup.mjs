@@ -1,4 +1,5 @@
 // #590: adopted C from first display, all canonical expressions, fixed across caption/face changes.
+import { savePortrait } from "./portrait.mjs";
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -127,7 +128,7 @@ try {
       assert.ok(m.faceBox.cy + m.faceBox.size / 2 <= m.caption.y + 1, 'face bbox reaches subtitle');
       assert.ok(m.faceBox.cx + m.faceBox.size / 2 <= m.hud.x, 'face bbox reaches HUD');
       records.push(m);
-      if (viewport.width === 1280) await page.screenshot({ path: path.join(out, `${speaker}-${face}.png`) });
+      if (viewport.width === 1280) await savePortrait(page, { path: path.join(out, `${speaker}-${face}.png`) });
     }
   }
   for (const speaker of speakers) {

@@ -1,6 +1,6 @@
 // #442 / old #338. Real chapter-2 modules/VN/save fixtures; later-chapter reachability is not implemented.
 import assert from "node:assert/strict";
-import { baseURL, suite, assertFits } from "./support.mjs";
+import { baseURL, sourceStageSuite, assertFits } from "./support.mjs";
 
 function checkGift(state, received = true) {
   assert(!state.owned.includes("suyaki_samechan"));
@@ -47,7 +47,7 @@ async function setup(page, restore = false) {
   }, restore);
 }
 
-await suite("samechan-confession", async check => {
+await sourceStageSuite("samechan-confession", async check => {
   const run = check;
   check = (...args) => !process.env.TEST_CASES || args[0].includes(process.env.TEST_CASES) ? run(...args) : Promise.resolve();
   await check("samechan-confession-bgm", async page => {
@@ -152,7 +152,7 @@ await suite("samechan-confession", async check => {
         const asked = []; let cancelled = false, reasked = null;
         K.vn.vnTest.choose = (_, labels) => {
           asked.push(labels.slice());
-          const back = labels.indexOf("いったん、言葉を飲み込む");
+          const back = labels.indexOf("いったん 言葉を飲み込む");
           if (back >= 0 && !cancelled) { cancelled = true; return back; }
           if (cancelled && !reasked && labels[0]?.startsWith("「好きです")) reasked = { guilt: s.guilt || 0, lovers: s.lovers.slice() };
           return Math.max(0, labels.findIndex(label => label.startsWith("それでも")));
@@ -172,7 +172,7 @@ await suite("samechan-confession", async check => {
       // 迷いの1段目で飲み込むと、同じ告白の質問へ戻る（その時点で罪悪感も恋人も変わらない）
       assert(r.cancelled, `hesitation was not offered: ${JSON.stringify(r.asked)}`);
       assert.deepEqual(r.reasked, { guilt: 0, lovers: ["rio"] });
-      assert(r.asked.some(labels => labels.includes("それでも、付き合うと伝える")), JSON.stringify(r.asked));
+      assert(r.asked.some(labels => labels.includes("それでも 付き合うと伝える")), JSON.stringify(r.asked));
       assert.deepEqual(r.accepted.lovers, ["rio", "samechan"]); assert.equal(r.accepted.guilt, 3);
       assert.equal(r.accepted.loveLevel.rio, 3); assert.equal(r.accepted.lovePts.rio, 34);
       assert.equal(r.accepted.loveCarry.rio, 0.5); assert.equal(r.accepted.loverSince.rio, 4);

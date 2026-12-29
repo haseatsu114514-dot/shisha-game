@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { autoWrap, gapKinds, paginate, WRAP_LIMIT, MAX_PAGE_LINES, textWidth } from "../js/vn/text.js";
-import { plainLength, wrapProblems } from "./text_wrap_rules.mjs";
+import { plainLength, shownText, wrapProblems } from "./text_wrap_rules.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const strip = (s) => s.replace(/\[\/?[a-z]+\]/g, "");
@@ -93,7 +93,7 @@ function walk(node, file, id) {
   if (Array.isArray(node)) return node.forEach((x) => walk(x, file, id));
   if (!node || typeof node !== "object") return;
   const did = node.dialogue_id || id;
-  if (typeof node.text === "string" && node.text.trim()) texts.push({ file, id: did, text: node.text });
+  if (typeof node.text === "string" && node.text.trim()) texts.push({ file, id: did, text: shownText(file, node.text) });
   for (const [k, v] of Object.entries(node)) if (k !== "text" && typeof v === "object") walk(v, file, did);
 }
 for (const f of files) walk(JSON.parse(fs.readFileSync(path.join(root, "data/dialogue", f), "utf8")), f, "");

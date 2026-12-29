@@ -289,7 +289,7 @@ function renderStop(stop, failed = false) {
   session.scene = "stop";
   showHud(false);
   const title = stop.sceneLabel || stop.name;
-  const lead = failed ? "店の背景を読み込めませんでした。再読み込みするか、地図へ戻れます。" : "少し中を見せてもらうか、次の場所へ向かおう。";
+  const lead = failed ? "店の背景を読み込めませんでした 再読み込みするか 地図へ戻れます" : "少し中を見せてもらうか 次の場所へ向かおう";
   const inside = async () => {
     if (delivering) return visit(stop);
     const owner = session;
@@ -358,8 +358,8 @@ function renderMap() {
   const progressText = () => deliveries?.accepted
     ? `配達 ${delivered} / 3 ・ 会場 ${visited.has("c_station") ? "確認済み" : "未確認"}`
     : `挨拶 ${visited.size} / ${STOPS.length}`;
-  const returnNote = !visited.has("c_station") ? "県大会ホールの入口と搬入場所も確認しよう。"
-    : !chapterTwoDeliveriesDone(state) ? "残りの包みを届けてから、スミさんへ報告しよう。" : deliveries?.accepted ? "三軒への配達と会場の確認を終えた。駅からtonariへ戻ろう。" : "会場までの道を覚えた。駅からtonariへ戻ろう。";
+  const returnNote = !visited.has("c_station") ? "県大会ホールの入口と搬入場所も確認しよう"
+    : !chapterTwoDeliveriesDone(state) ? "残りの包みを届けてから スミさんへ報告しよう" : deliveries?.accepted ? "三軒への配達と会場の確認を終えた 駅からtonariへ戻ろう" : "会場までの道を覚えた 駅からtonariへ戻ろう";
   const go = stop => perform(async () => {
     if (stop.id === "station") return returnHome();
     if (stop.id === "c_station" && hallUnavailable) return;
@@ -398,8 +398,8 @@ function renderMap() {
     const details = [
       el("h2.mi-banner", { text: stop.name }),
       el("p.mi-desc", { text: isStation ? returnNote : stop.outing || stop.shop ? stop.dayOneDesc || stop.desc
-        : stop.id === "c_station" ? (hallUnavailable ? CITY_HALL.unavailable : "C.STATIONと同じビルの県大会ホール。入口と搬入場所を確認する。")
-        : pending ? "tonariから預かった包みを渡して、ご挨拶しよう。" : "顔を見て挨拶した店。中をのぞくこともできます。" }),
+        : stop.id === "c_station" ? (hallUnavailable ? CITY_HALL.unavailable : "C.STATIONと同じビルの県大会ホール 入口と搬入場所を確認する")
+        : pending ? "tonariから預かった包みを渡して ご挨拶しよう" : "顔を見て挨拶した店 中をのぞくこともできます" }),
     ];
     if ((!isStation || canReturn) && !(stop.id === "c_station" && hallUnavailable)) details.push(el("button.mi-go", { type: "button", dataset: { test: test("go") }, disabled: session.busy,
       text: isStation ? "tonariへ戻る" : pending ? "配達して挨拶する" : stop.shop ? "仕入れに行く" : stop.outing ? "立ち寄る" : "ここへ行く", onclick: () => go(stop) }));
@@ -475,14 +475,14 @@ function renderMap() {
     showHud(true);
     return;
   }
-  info.append(el("h2.mi-banner", { text: "配達しながら、街を知ろう" }),
-    el("p.mi-desc", { text: deliveries?.accepted ? "三つの包みを届けて、会場を下見しよう。順番は自由で、代金も行動も使いません。行き先を選ぼう。" : "会場の確認と、新しい店へのご挨拶。行き先を選ぼう。" }));
+  info.append(el("h2.mi-banner", { text: "配達しながら 街を知ろう" }),
+    el("p.mi-desc", { text: deliveries?.accepted ? "三つの包みを届けて 会場を下見しよう 順番は自由で 代金も行動も使いません 行き先を選ぼう" : "会場の確認と 新しい店へのご挨拶 行き先を選ぼう" }));
   if (!deliveries) info.append(button("スミさんの配達メモ", "delivery-offer", deliveryOffer));
   root.append(
     el("div.map-pins", { "aria-label": `${CH2_CITY_NAME}の行き先` }, pins), info,
     el("aside.map-notice.ch2-route-note", [el("strong", { text: "進み具合" }), el("span", { text: progressText(), dataset: { test: test("route-progress") } })]),
   );
-  if (!session.mapAvailable) root.append(el("div.map-notice.ch2-map-warning", { role: "status" }, [el("span", { text: "地図の絵を読み込めませんでした。行き先は選べます。" }), button("再読み込み", "retry-map", async () => { if (await mapBackground()) renderMap(); })]));
+  if (!session.mapAvailable) root.append(el("div.map-notice.ch2-map-warning", { role: "status" }, [el("span", { text: "地図の絵を読み込めませんでした 行き先は選べます" }), button("再読み込み", "retry-map", async () => { if (await mapBackground()) renderMap(); })]));
   showScreen("map", root);
   focus(nextStop === "station" ? "station" : `pin-${nextStop}`);
   layers.hud.replaceChildren(el("div.hud", [
@@ -548,7 +548,7 @@ function renderError(error, retry) {
   session.scene = "error";
   layers.hud.replaceChildren();
   showScreen("ch2-error", el("main.ch2-shell.ch2-error", { dataset: { test: test("error") } }, [el("div.ch2-error-card.panel", [
-    el("h1", { text: "第2章を読み込めませんでした" }), el("p", { text: "通信を確認してください。最後に保存したところから再開できます。" }),
+    el("h1", { text: "第2章を読み込めませんでした" }), el("p", { text: "通信を確認してください 最後に保存したところから再開できます" }),
     el("div.ch2-actions", [button("もう一度試す", "retry", chapterRetryAction(error, retry), true), button("メニュー", "menu", openMenu)]),
   ])]));
   focus("retry");

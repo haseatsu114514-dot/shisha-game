@@ -1,5 +1,6 @@
 // Explicit inputs only. Browser uses the runtime's layout/text modules; no corpus traversal.
 import fs from "node:fs";
+import { savePortrait, portraitOptions } from "../remake/test/browser/portrait.mjs";
 import path from "node:path";
 import http from "node:http";
 import { createHash } from "node:crypto";
@@ -43,15 +44,16 @@ export async function checkRecords(records, { output, executablePath, playwright
     return report;
   }
   const { chromium } = createRequire(import.meta.url)(playwrightModule || "playwright");
-  const allowed = new Set(["remake/css/base.css", "remake/css/ui-art.css", "remake/css/ui-inner.css", "remake/css/vn.css", "remake/js/vn/text.js", "remake/js/vn/budoux_ja.js",
+  const allowed = new Set(["remake/css/base.css", "remake/css/rotate-guard.css", "remake/css/look-vertical.css", "remake/css/vn.css", "remake/js/vn/text.js", "remake/js/vn/budoux_ja.js",
     "remake/js/vn/layout.js", "remake/js/vn/inner.js", "remake/fonts/NotoSansJP-Core.woff2", "remake/fonts/NotoSansJP-Bold.woff2",
     "remake/fonts/NotoSansJP-Supp-Bold.woff2"]);
-  const html = `<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    ${["base", "vn", "ui-art", "ui-inner"].map(name => `<link rel="stylesheet" href="/remake/css/${name}.css">`).join("")}
-    <style>:root{--art-panel:none}</style>
-    <div id="viewport"><div id="stage"><div id="vn" class="active"><div class="vn-box">
-    <div class="vn-name show">組版検査</div><div class="vn-text"></div><div class="vn-inner" hidden></div>
-    <div class="vn-next show">▼</div></div></div></div></div></html>`;
+  const html = `<!doctype html><html lang="ja" data-look="vertical" data-vt="on" data-vt-only="on" data-vt-shell="on">
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    ${["base", "vn", "look-vertical"].map(name => `<link rel="stylesheet" href="/remake/css/${name}.css">`).join("")}
+    <div class="vt-shell" data-scene="vn"><div class="vt-body"><div class="vt-telop">
+    <div class="vt-name"><b>組版検査</b></div>
+    <div class="vt-glass"><p class="vt-text"></p><p class="vt-inner" hidden></p><i class="vt-next"></i></div>
+    </div></div></div></html>`;
   const server = http.createServer((req, res) => {
     const name = new URL(req.url, "http://localhost").pathname.slice(1);
     if (!name) { res.setHeader("Content-Type", "text/html; charset=utf-8"); res.end(html); return; }
@@ -65,20 +67,20 @@ export async function checkRecords(records, { output, executablePath, playwright
   const results = [], errors = [];
   try {
     browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) });
-    const context = await browser.newContext(); // fresh isolated, no existing browser/account
+    const context = await browser.newContext({ isMobile: true, hasTouch: true }); // fresh isolated, no existing browser/account
     await context.route("**/*", route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
     const page = await context.newPage();
     page.on("pageerror", e => errors.push(e.message));
+    const short = { width: 320, height: 568 };
     for (const mode of [
-      { name: "normal", width: 998, viewport: {width:1280,height:720} },
-      { name: "mobile", width: 998, viewport: {width:844,height:390} },
-      { name: "narrow", width: 520, viewport: {width:844,height:390} },
-      { name: "inner", width: 700, viewport: {width:1280,height:720}, forceInner: true },
+      { name: "normal", viewport: portraitOptions.viewport },
+      { name: "mobile", viewport: short },
+      { name: "narrow", viewport: short, width: 520 },
+      { name: "inner", viewport: portraitOptions.viewport, forceInner: true },
     ]) {
       await page.setViewportSize(mode.viewport);
       await page.goto(origin);
       await page.evaluate(async () => {
-        document.querySelector("#stage").style.setProperty("--k", Math.min(innerWidth / 1280, innerHeight / 720));
         await Promise.all([500,700].map(w => document.fonts.load(`${w} 32px "Suien Gothic"`, "水煙念のため")));
         await document.fonts.ready;
       });
@@ -87,32 +89,39 @@ export async function checkRecords(records, { output, executablePath, playwright
           const { dialoguePages, paginateForBox } = await import("/remake/js/vn/layout.js");
           const { paginate, formatHtml, wrapDiagnostics, WRAP_LIMIT } = await import("/remake/js/vn/text.js");
           const { playerInner } = await import("/remake/js/vn/inner.js");
-          const text = document.querySelector(".vn-text"), inner = document.querySelector(".vn-inner");
-          const box = document.querySelector(".vn-box"), stage = document.querySelector("#stage");
-          const syntheticWidth = ["narrow", "inner"].includes(mode.name);
-          text.style.width = inner.style.width = syntheticWidth ? `${mode.width}px` : "";
-          // Force-inner mode exercises one-line speech with an explicitly marked fixture thought.
+          const text = document.querySelector(".vt-text"), inner = document.querySelector(".vt-inner");
+          const box = document.querySelector(".vt-glass"), stage = document.querySelector(".vt-shell");
+          box.dataset.kind = record.speaker ? "speech" : "narration";
+          document.querySelector(".vt-name").hidden = !record.speaker;
+          // 本編の縦専用の改ページ（vn/engine.js）。端末の丸め誤差を避けるため32px換算で測る。
+          const root = getComputedStyle(document.documentElement);
+          const metrics = {
+            width: mode.width ?? 548, fontStyle: "normal", fontFamily: root.getPropertyValue("--font"),
+            fontSize: "32px", fontWeight: root.getPropertyValue("--vt-dialogue-weight"),
+            letterSpacing: 32 * (record.speaker ? 0.03 : 0.05),
+            wordSpacing: 32 * parseFloat(root.getPropertyValue("--ja-gap") || 0),
+          };
           const thought = playerInner(record) || (mode.forceInner ? "（検査用の本心）" : "");
-          box.classList.toggle("has-inner", !!thought);
-          box.classList.toggle("narration", !record.speaker);
-          const pages = dialoguePages(record.text, thought, text, inner);
+          const pages = dialoguePages(record.text, thought, text, inner, { metrics });
           let diagnostics = [];
           paginateForBox(record.text, text, (value, layout) => {
             diagnostics = wrapDiagnostics(value, WRAP_LIMIT, layout).map(d => ({field:"text", ...d}));
             return paginate(value, layout);
-          }, thought ? 1 : 2);
+          }, thought ? 1 : 2, false, metrics);
           if (thought) paginateForBox(thought, inner, (value, layout) => {
             const adjusted = {...layout, measure: s => layout.measure(`（${s}）`)};
             diagnostics.push(...wrapDiagnostics(value.slice(1,-1), WRAP_LIMIT - 2, adjusted).map(d => ({field:"inner", ...d})));
             return [];
-          });
+          }, 1, false, metrics);
           const renders = pages.map(p => {
             text.innerHTML = formatHtml(p.text); inner.hidden = !p.inner; inner.innerHTML = formatHtml(p.inner);
             const b = box.getBoundingClientRect();
             const contents = [text, ...(p.inner ? [inner] : [])];
             return { ...p, fits: contents.every(el => {
               const r = el.getBoundingClientRect();
-              return el.scrollWidth <= el.clientWidth + 1 && r.left >= b.left - 1 && r.right <= b.right + 1 && r.bottom <= b.bottom + 1;
+              // 手動改行で残す空行は、タグだけで高さが0になることがある。
+              return r.width > 0 && (!el.textContent || r.height > 0) && el.scrollWidth <= el.clientWidth + 1 &&
+                r.left >= b.left - 1 && r.right <= b.right + 1 && r.top >= b.top - 1 && r.bottom <= b.bottom + 1;
             }) };
           });
           text.innerHTML = formatHtml(pages[0].text); inner.hidden = !pages[0].inner; inner.innerHTML = formatHtml(pages[0].inner);
@@ -122,13 +131,12 @@ export async function checkRecords(records, { output, executablePath, playwright
             document.documentElement.scrollWidth <= innerWidth && document.documentElement.scrollHeight <= innerHeight;
           return { pages: renders, diagnostics, width:text.clientWidth, font:getComputedStyle(text).fontFamily,
             fontReady:document.fonts.check('500 32px "Suien Gothic"') && document.fonts.check('700 32px "Suien Gothic"'),
-            syntheticWidth, stage:stageRect, box:boxRect, viewportFits, scale:Math.min(innerWidth/1280,innerHeight/720),
+            syntheticWidth: !!mode.width, layoutWidth: metrics.width, stage:stageRect, box:boxRect, viewportFits,
             syntheticInner: !!mode.forceInner && !playerInner(record) };
         }, {record, mode});
         const key = `${record.file}:${record.id}:${record.path}`;
         const screenshot = `${mode.name}-${index}-${createHash("sha256").update(key).digest("hex").slice(0,10)}.png`;
-        await page.screenshot({ path:path.join(output, screenshot) });
-        const png = fs.readFileSync(path.join(output, screenshot));
+        const png = await savePortrait(page, { path:path.join(output, screenshot) });
         const screenshotSize = { width:png.readUInt32BE(16), height:png.readUInt32BE(20) };
         results.push({ key, mode:mode.name, viewport:mode.viewport, screenshot, screenshotSize, ...result });
       }
@@ -138,7 +146,7 @@ export async function checkRecords(records, { output, executablePath, playwright
     if (browser) await browser.close();
     await new Promise(resolve => server.close(resolve));
   }
-  const report = { scope:"changed records, isolated shared-layout harness; no full game boot", records:records.length, results, errors };
+  const report = { scope:"changed records, isolated portrait dialogue layout; no full game boot", records:records.length, results, errors };
   fs.writeFileSync(path.join(output, "results.json"), JSON.stringify(report, null, 2) + "\n");
   return report;
 }

@@ -63,7 +63,7 @@ function decorateEncore(root, back, fore) {
   const decorative = { "aria-hidden": "true" };
   root.querySelector(".go-title").append(
     el("span.encore-logo", decorative, ["CONTINUE", el("span", ["?"])]),
-    el("span.encore-motto", decorative, ["もう一度、", el("b", ["火"]), "を灯せ"])
+    el("span.encore-motto", decorative, ["もう一度 ", el("b", ["火"]), "を灯せ"])
   );
   root.querySelector(".go-retry").prepend(
     el("span.encore-call", decorative),

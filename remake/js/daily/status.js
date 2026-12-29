@@ -117,7 +117,7 @@ export function chapterGrowthChart(s = state, size = 300) {
 /** 盤を使う時のステータス（段なし）: 三角のグラフと、盤ごとの灯した数・恩恵の合計 */
 function boardMeTab() {
   const lit = new Set(growthView().nodes); // 見るだけ。成長データが無くても作らない
-  const note = el("p.st-note", { text: "心得の盤で灯した分だけ三角が広がる。" });
+  const note = el("p.st-note", { text: "心得の盤で灯した分だけ三角が広がる" });
   const rows = BOARD_KEYS.map((k) => {
     const count = statCount(k, lit), sums = perkTotals(k, lit).filter((p) => p.sum);
     return el(`div.st-row.st-b-${k}`, {
@@ -142,7 +142,7 @@ function boardMeTab() {
       ...rows,
       el("div.st-misc", [
         el("div", { text: `所持金 ${yen(state.money)}` }),
-        el("div", { text: `体力 ${condition.label} ── ${condition.hint}。眠ると回復し、外出すると行き先に応じて疲れる。` }),
+        el("div", { text: `体力 ${condition.label} ── ${condition.hint} 眠ると回復し 外出すると行き先に応じて疲れる` }),
       ]),
       note,
     ]),
@@ -199,10 +199,10 @@ export function tierFx(k) {
 function meTab() {
   if (levelGrowth()) return el("div.st-me", [
     el("div.st-radar", [chapterGrowthChart()]),
-    el("div.st-side", [el("p.st-note", { text: "章のはじめからの成長。次の習得はメニューの「育成」で確認できる。" })]),
+    el("div.st-side", [el("p.st-note", { text: "章のはじめからの成長 次の習得はメニューの「育成」で確認できる" })]),
   ]);
   if (growthEnabled()) return boardMeTab();
-  const note = el("p.st-note", { text: "淡い面は章のはじめ、明るい面が今の自分。" });
+  const note = el("p.st-note", { text: "淡い面は章のはじめ 明るい面が今の自分" });
   const rows = STAT_KEYS.map((k) => {
     const progress = nextStepProgress(k);
     return el(`div.st-row.st-${k}`, {
@@ -232,7 +232,7 @@ function meTab() {
       ...rows,
       el("div.st-misc", [
         el("div", { text: `所持金 ${yen(state.money)}` }),
-        el("div", { text: `体力 ${condition.label} ── ${condition.hint}。眠ると回復し、外出すると行き先に応じて疲れる。` }),
+        el("div", { text: `体力 ${condition.label} ── ${condition.hint} 眠ると回復し 外出すると行き先に応じて疲れる` }),
       ]),
       note,
     ]),
@@ -267,8 +267,8 @@ function peopleTab() {
     ]);
   });
   return el("div.st-people", [
-    el("p.pp-guide", { text: "♥は親しさ。交流の進み方は相手によって異なる。♥3で恋愛か友情を選び、どちらでも♥5で贈り物をもらえる相手がいる。「恋愛ルート」は交際前。付き合うと「恋人」に変わる。絆と次の会い方はメニューの「人間関係」で名前を開いて確認しよう。" }),
-    ...(rows.length ? rows : [el("p", { text: "まだ誰とも親しくなっていない。" })]),
+    el("p.pp-guide", { text: "♥は親しさ 交流の進み方は相手によって異なる ♥3で恋愛か友情を選び どちらでも♥5で贈り物をもらえる相手がいる 「恋愛ルート」は交際前 付き合うと「恋人」に変わる 絆と次の会い方はメニューの「人間関係」で名前を開いて確認しよう" }),
+    ...(rows.length ? rows : [el("p", { text: "まだ誰とも親しくなっていない" })]),
   ]);
 }
 
@@ -320,7 +320,7 @@ export function ownRecipeDetails(entry, create = el) {
     create("div.recipe-detail-text", [
       create("p", { text: `材料：${leaves.join(" ／ ")}` }),
       create("p", { text: `割合の目安：${ownRatioText(entry)}`, dataset: { test: "recipe-ratio" } }),
-      create("p.st-note", { text: "家で同じ葉から作り直せる。" }),
+      create("p.st-note", { text: "家で同じ葉から作り直せる" }),
       ...craftMemoRows(entry.id, create),
       entry.day ? create("p", { text: `記帳日：DAY ${entry.day}` }) : null,
     ]),
@@ -340,8 +340,8 @@ function recipeDetails(recipe, create = el) {
       create("p", { text: `割合の目安：${recipeRatioText(recipe)}`, dataset: { test: "recipe-ratio" } }),
       // 黄金比（#627）はオーナーが確定したレシピだけにあり、無いレシピでは行を出さない（HSN07）
       recipe.golden ? create("p", { text: `黄金比：${recipeRatioText(recipe, recipe.golden)}（割合）` }) : null,
-      recipe.impression ? create("p", { text: `こんな香りかも。${recipe.impression}。` }) : null,
-      create("p.st-note", { text: "同じ系統の銘柄でも作れる。使っても使わなくても、評価は変わらない。" }),
+      recipe.impression ? create("p", { text: `こんな香りかも ${recipe.impression}` }) : null,
+      create("p.st-note", { text: "同じ系統の銘柄でも作れる 使っても使わなくても 評価は変わらない" }),
     ]),
   ]);
 }
@@ -374,7 +374,7 @@ function itemsTab(showRecipe) {
     })(),
     el("h4", { text: "フレーバー" }),
     el("div.chips", fl.length ? fl.map((f) => el("span.chip", [f.short_name || f.name, el("small.chip-g", { text: grams(f.id) })])) : [el("span.chip.dim", { text: "所持0" })]),
-    el("p.st-note", { text: "1箱50g。自宅の試作・店への持ち込み・大会の課題以外の葉で減る。大会の課題フレーバーは支給され、好きなだけ使える（在庫は減らない）。熟練度はLv.5まで。" }),
+    el("p.st-note", { text: "1箱50g 自宅の試作・店への持ち込み・大会の課題以外の葉で減る 大会の課題フレーバーは支給され 好きなだけ使える（在庫は減らない） 熟練度はLv.5まで" }),
     growthCraftMemo(state,"_free") ? el("div.recipe-detail", { dataset: { test: "craft-memo-free" } }, [
       el("h4", { text: "レシピ名のない一台のメモ" }), ...craftMemoRows("_free"),
     ]) : null,

@@ -1,8 +1,9 @@
 // #505: 本番UIから購入・案内・行動枠・セーブ境界を検証する。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { suite, assertFits, baseURL } from "./support.mjs";
+import { sourceStageSuite, assertFits, baseURL } from "./support.mjs";
 
 async function setup(page, values = {}) {
   await page.evaluate(async values => {
@@ -37,11 +38,11 @@ const cartonPaths = Object.fromEntries(Object.entries(CARTONS).flatMap(([folder,
 const HMD = ['tanukish_lid', 'amaburst_hms']; // 2026-11-11 オーナー採用の絵（#2741）。絵が無いときの「HMD」の札は equipment-art-fallback で見る
 const artifacts = path.resolve(process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser');
 fs.mkdirSync(artifacts, { recursive: true });
-const capture = (page, name) => page.screenshot({ path: path.join(artifacts, `shop-art-${name}.png`) });
+const capture = (page, name) => savePortrait(page, { path: path.join(artifacts, `shop-art-${name}.png`) });
 const tap = (page, test) => page.locator(`[data-test="${test}"]`).click();
 const snapshot = page => page.evaluate(() => ({ money: S.core.state.money, stock: S.core.state.flavorStock, slot: S.core.state.slot, stamina: S.core.state.stamina }));
 
-await suite("shop-ui", async check => {
+await sourceStageSuite("shop-ui", async check => {
   const selected = process.env.TEST_CASES?.split(",");
   const run = (name, body, options = {}) => !selected || selected.includes(name) ? check(name, body, { reducedMotion: "reduce", ...options }) : Promise.resolve();
   await run("portrait-shop-without-hidden-counter", async page => {
@@ -195,7 +196,7 @@ await suite("shop-ui", async check => {
     await page.evaluate(() => { S.core.save(); S.core.newGame(); S.core.load(); });
     assert.equal((await snapshot(page)).stock.vanilla, 20, 'Saved vanilla stock keeps its ID and grams');
     await open(page);
-    assert.match(await page.locator('[data-test="detail-vanilla"] b').innerText(), /^AH バニラ/);
+    assert.match(await page.locator('[data-test="detail-vanilla"] b').innerText(), /^バニラ/);
     await tap(page, 'buy-vanilla'); await tap(page, 'shop-checkout');
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem(S.core.SAVE_KEY)));
     assert.equal(saved.flavorStock.vanilla, 70);
@@ -263,11 +264,8 @@ await suite("shop-ui", async check => {
       }
       for (const id of await page.evaluate(() => S.shop.SHOP_FLAVORS)) {
         const button = page.locator(`[data-test="detail-${id}"]`);
-        // 一覧では2社を略し、旧セーブでも商品IDと採用済みの絵はそのまま使う。
-        const expectedName = await page.evaluate(id => {
-          const item = S.data.DB.flavorById[id];
-          return (item.short_name || item.name).replace(/^アフサール /, 'AS ');
-        }, id);
+        // 一覧は味の名前だけ（メーカーは箱の絵で分かる）。旧セーブでも商品IDと採用済みの絵はそのまま使う。
+        const expectedName = await page.evaluate(id => S.data.DB.flavorById[id].name.split(' ').slice(1).join(' '), id);
         assert.equal(await button.locator('b').innerText(), `${expectedName} 1箱（50g）`);
         await button.scrollIntoViewIfNeeded();
         // Every carton is recorded in its real list and detail context.
@@ -463,7 +461,7 @@ await suite("shop-ui", async check => {
       await assertFits(page, '.shop-back, .shop-checkout, .shop-summary, .shop-tabs');
       await page.locator('[data-category="deep"]').click();
       assert.equal(await page.locator('.shop-row.product').count(), 4);
-      await tap(page, 'shop-summary'); assert.match(await page.locator('.shop-order').innerText(), /AH ミント × 2/);
+      await tap(page, 'shop-summary'); assert.match(await page.locator('.shop-order').innerText(), /^(?!.*AH ミント)[\s\S]*ミント × 2/);
       await page.getByRole('button', { name: '一覧に戻る', exact: true }).click();
       await tap(page, 'shop-checkout');
       const after = await snapshot(page);
@@ -723,7 +721,7 @@ await suite("shop-ui", async check => {
     let saved = await savedState();
     assert.equal(saved.money, 30000 - 10200);
     assert.equal(saved.kujiTickets, 1 + 2, "10,200円の会計で2枚");
-    assert.match(await page.locator('.toast.good').last().innerText(), /仕入れが完了しました。サービスで、くじ券を2枚もらった/);
+    assert.match(await page.locator('.toast.good').last().innerText(), /仕入れが完了しました サービスで くじ券を2枚もらった/);
     for (let i = 0; i < 2; i++) await tap(page, 'buy-vanilla'); // 3,400円
     await tap(page, 'shop-checkout');
     saved = await savedState();
@@ -775,7 +773,7 @@ await suite("shop-ui", async check => {
       const reach = platform === 'touch' ? 38 : 44;
       assert(help.across >= reach && help.down >= reach, `「?」の押せる範囲は見た目より広い（${reach}px 以上）: ${JSON.stringify(help)}`);
       await tap(page, 'kuji-help');
-      assert.match(await page.locator('.modal-box.shop-dialog').innerText(), /ガラガラを1回まわすと玉が1つ出て、色で賞が決まる。同じ賞の中でも、どの景品かは抽選で決まる。残りの玉の数と賞品は上に出ている/);
+      assert.match(await page.locator('.modal-box.shop-dialog').innerText(), /ガラガラを1回まわすと玉が1つ出て 色で賞が決まる 同じ賞の中でも どの景品かは抽選で決まる 残りの玉の数と賞品は上に出ている/);
       assert.match(await page.locator('.kuji-detail-prizes').first().innerText(), /A賞.*琥珀アマバースト/);
       await page.locator('[data-test="kuji-help-close"]').click();
       await page.locator('[data-test="shop-leave"]').click();
@@ -837,7 +835,7 @@ await suite("shop-ui", async check => {
       assert.match(await page.locator('.kuji-row').first().innerText(), /玉の残り\s*44\/45/);
       await tap(page, 'kuji-g10000');
       await page.locator('.kuji-card.reveal').waitFor();
-      assert.match(await page.locator('.kuji-card.reveal .kuji-dupe').innerText(), /持っているので、中古買い取りの8,000円を受け取った/);
+      assert.match(await page.locator('.kuji-card.reveal .kuji-dupe').innerText(), /持っているので 中古買い取りの8,000円を受け取った/);
       await capture(page, `kuji-tiers-dupe-${platform}`);
       await tap(page, 'kuji-reveal');
       saved = await page.evaluate(() => JSON.parse(localStorage.getItem(S.core.SAVE_KEY)));
@@ -892,8 +890,8 @@ await suite("shop-ui", async check => {
       assert.match(detail, /A賞.*天空ファンネル.*紅炎アマバースト（くじ券20枚付き）/s);
       assert.match(detail, /B賞.*南国リゾート 5種セット（各60g）（くじ券20枚付き）/s);
       assert.match(detail, /このくじ1回分のくじ券（40枚）に替わる/);
-      assert.match(detail, /くじ券は、どのくじにも1枚500円分として使える（このくじは1回40枚）/);
-      assert.match(detail, /Dr\.fookahで買い物をすると、5,000円ごとにサービスで1枚もらえる/);
+      assert.match(detail, /くじ券は どのくじにも1枚500円分として使える（このくじは1回40枚）/);
+      assert.match(detail, /Dr\.fookahで買い物をすると 5,000円ごとにサービスで1枚もらえる/);
       await tap(page, 'kuji-help-close');
       // 先頭は持っている限定台（40枚に替わる）、次は券の付かないC賞にして支払いだけを見る。
       await page.evaluate(() => {
@@ -908,7 +906,7 @@ await suite("shop-ui", async check => {
       await row.locator('[data-test="kuji-g20000"]').scrollIntoViewIfNeeded(); await tap(page, 'kuji-g20000');
       await page.locator('.kuji-card.reveal').waitFor();
       assert.match(await page.locator('.kuji-card.reveal').innerText(), /S賞[\s\S]*MELTY PUFF柄の特注台/);
-      assert.match(await page.locator('.kuji-card.reveal .kuji-dupe').innerText(), /持っているので、くじ券を40枚受け取った/);
+      assert.match(await page.locator('.kuji-card.reveal .kuji-dupe').innerText(), /持っているので くじ券を40枚受け取った/);
       await capture(page, `kuji-limited-dupe-${platform}`);
       await tap(page, 'kuji-reveal');
       let saved = await savedState();

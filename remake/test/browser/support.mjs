@@ -7,16 +7,30 @@ import { installLoadingComicReader } from "./loading_reader.mjs";
 import { installGrowthAcknowledger } from "./growth_ack.mjs";
 import { installShopGreetingReader } from "./shop_greeting_reader.mjs";
 import { installStaminaGuideReader } from "./stamina_guide_reader.mjs";
+import { baseURL, portraitOptions, savePortrait } from "./portrait.mjs";
+
+export { baseURL, portraitOptions };
 
 const { chromium } = createRequire(import.meta.url)("playwright");
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-export const baseURL = process.env.BASE_URL || "http://127.0.0.1:8123/remake/";
 export const artifacts = path.resolve(root, process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser");
+
+// まだ旧舞台の DOM に依存する回帰検査だけが明示して使う。新しい検査は suite で本編を開く。
+export function sourceStageSuite(name, run, options) {
+  return suite(name, run, {
+    entry: baseURL, readySelector: process.env.READY_SELECTOR || '[data-test="title-new"]',
+    viewport: { width: 1280, height: 720 }, isMobile: false, hasTouch: false,
+    ...options,
+  });
+}
 
 // Each case uses a new browser context: no existing player's storage is opened.
 export async function suite(name, run, {
-  entry = baseURL,
-  readySelector = process.env.READY_SELECTOR || '[data-test="title-new"]',
+  entry = portraitOptions.entry,
+  readySelector = portraitOptions.readySelector,
+  viewport = portraitOptions.viewport,
+  isMobile = portraitOptions.isMobile,
+  hasTouch = portraitOptions.hasTouch,
   initScript = null,
   readLoadingComics = true,
   acknowledgeGrowth = true,
@@ -45,7 +59,7 @@ export async function suite(name, run, {
     if (process.env.CASE_FILTER && label !== process.env.CASE_FILTER) return;
     const { pageEntry = entry, pageReadySelector = readySelector, ignoreFailedResource = () => false, ...contextOptions } = options;
     const caseBrowser = browser || await launch();
-    const context = await caseBrowser.newContext({ viewport: { width: 1280, height: 720 }, ...contextOptions });
+    const context = await caseBrowser.newContext({ viewport, isMobile, hasTouch, ...contextOptions });
     // 普通のブラウザ回帰で本番のゲスト保存を起動させない。
     await context.route(/\/cloud-save-config\.json(?:\?.*)?$/, route =>
       route.fulfill({ json: {} }));
@@ -83,12 +97,12 @@ export async function suite(name, run, {
       await body(page);
       assert.deepEqual(errors, [], "Unexpected browser errors");
       assert.deepEqual(failedResources.filter(failure => !ignoreFailedResource(failure)), [], "Failed resource requests");
-      await page.screenshot({ path: `${prefix}.png` });
+      await savePortrait(page, { path: `${prefix}.png` });
       results.push({ label, status: "passed" });
       console.log(`[${name}] PASS: ${label}`);
     } catch (error) {
       results.push({ label, status: "failed", error: error.stack || String(error), errors, failedResources });
-      await page.screenshot({ path: `${prefix}-failed.png` }).catch(() => {});
+      await savePortrait(page, { path: `${prefix}-failed.png` }).catch(() => {});
       console.error(`[${name}] FAIL: ${label}\n${error.stack || error}`);
     } finally {
       await context.close();
@@ -281,8 +295,8 @@ export async function checkMapActionLayout(page, spot, actionId) {
       });
       assert(signClip, `${context}: the selected shop's decoded sign settles inside the viewport`);
     }
-    await page.screenshot({ path: path.join(artifacts, `shop-${spot}-${viewport.width}.png`) });
-    if (signClip) await page.screenshot({ path: path.join(artifacts, `shop-${spot}-map-sign.png`), clip: signClip });
+    await savePortrait(page, { path: path.join(artifacts, `shop-${spot}-${viewport.width}.png`) });
+    if (signClip) await savePortrait(page, { path: path.join(artifacts, `shop-${spot}-map-sign.png`), clip: signClip });
   }
   await page.setViewportSize(original);
   await page.emulateMedia({ reducedMotion: reducedMotion ? "reduce" : "no-preference" });

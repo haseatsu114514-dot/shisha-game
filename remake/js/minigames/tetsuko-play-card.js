@@ -2,12 +2,12 @@
 import { canAct, dislikes } from "./tetsuko-model.js";
 
 const GAMES = {
-  pet: { icon: "hand", name: "なでなで", tip: "頭やあご、背中をなでよう。", action: "pet" },
-  brush: { icon: "brush", name: "毛並みのお手入れ", tip: "ブラシを背中にひと通し。", action: "brush" },
-  play: { icon: "teaser", name: "ねこパンチ", tip: "じゃらしを振って、前足を誘おう。", action: "play" },
-  treat: { icon: "treat", name: "おやつの時間", tip: "おやつをひと皿、選んであげよう。", action: "treat" },
-  watch: { icon: "watch", name: "のんびりひと休み", tip: "そばで見守る（ふれあい1回）。", action: "watch" },
-  decor: { icon: "decor", name: "小物で遊ぼう", tip: "小物を置いて、庭でタップしよう。", action: "decor" },
+  pet: { icon: "hand", name: "なでなで", tip: "頭やあご 背中をなでよう", action: "pet" },
+  brush: { icon: "brush", name: "毛並みのお手入れ", tip: "ブラシを背中にひと通し", action: "brush" },
+  play: { icon: "teaser", name: "ねこパンチ", tip: "じゃらしを振って 前足を誘おう", action: "play" },
+  treat: { icon: "treat", name: "おやつの時間", tip: "おやつをひと皿 選んであげよう", action: "treat" },
+  watch: { icon: "watch", name: "のんびりひと休み", tip: "そばで見守る（ふれあい1回）", action: "watch" },
+  decor: { icon: "decor", name: "小物で遊ぼう", tip: "小物を置いて 庭でタップしよう", action: "decor" },
 };
 export function gamesForToday(session) {
   const order = {
@@ -37,7 +37,7 @@ export function playCard({ session, el, icon, open, close, choose }) {
     if (marks.size === games.length) {
       ticket.replaceChildren(el("span.tt-ticket-token", [stamp()]), el("b", "ハイタッチ"), el("i.tt-ticket-arrow", { "aria-hidden": "true" }));
     }
-    const title = marks.size === games.length ? "てつことハイタッチ！" : "今日の遊び　" + games.filter(g => !marks.has(g)).map(g => g.name).join("、");
+    const title = marks.size === games.length ? "てつことハイタッチ！" : "今日の遊び　" + games.filter(g => !marks.has(g)).map(g => g.name).join("・");
     ticket.setAttribute("aria-label", title + "　肉球 " + marks.size + " / 3");
     ticket.title = title;
   }
@@ -60,7 +60,7 @@ export function playCard({ session, el, icon, open, close, choose }) {
       const requested = games.find(game => game.action === session.wish?.kind && !marks.has(game));
       return el("section.tt-card-sheet", [
         el("h3", { text: "今日の遊び" }),
-        el("p", { text: requested ? `「${requested.name}」をおねだり中！` : "好きな順に、てつことひと遊び。" }),
+        el("p", { text: requested ? `「${requested.name}」をおねだり中！` : "好きな順に てつことひと遊び" }),
         ...games.map(game => {
           const done = marks.has(game);
           return el("button.tt-game-line", { type: "button", disabled: done, onclick: () => choose(game),
@@ -70,7 +70,7 @@ export function playCard({ session, el, icon, open, close, choose }) {
             done ? stamp() : el("i.tt-ticket-arrow", { "aria-hidden": "true" }),
           ]);
         }),
-        el("p.tt-card-prize", [stamp(), el("b", "3つ集めて、てつことハイタッチ！")]),
+        el("p.tt-card-prize", [stamp(), el("b", "3つ集めて てつことハイタッチ！")]),
         el("button.tt-card-back", { type: "button", text: "もどる", onclick: close, dataset: { test: "tetsuko-task-close" } }),
       ]);
     },

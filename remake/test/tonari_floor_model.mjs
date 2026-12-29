@@ -123,11 +123,11 @@ test("台本: 気分4つ・ミックスの一覧・ケア・客・夜の種類�
     assert.ok(VERBS.some((v) => v.id === call.verb) && call.lines.length >= 3);
     for (const { said, sight, good, reply } of call.lines) {
       const back = call.verb === "chat" ? reply : good; // 雑談は、客の話しかけとはじめの返しの二回（TFL72）
-      assert.ok(said && !said.endsWith("。") && back && !back.endsWith("。"));
-      assert.ok(sight.endsWith("。"));
+      assert.ok(said && !/[。、]/.test(said) && back && !/[。、]/.test(back));
+      assert.ok(sight && !/[。、]/.test(sight));
     }
   }
-  assert.ok(CALL_MISS.length >= 3 && CALL_MISS.every((line) => !line.endsWith("。")));
+  assert.ok(CALL_MISS.length >= 3 && CALL_MISS.every((line) => !/[。、]/.test(line)));
   for (const night of Object.values(NIGHTS)) {
     assert.equal(night.cast.length, night.arrive.length, night.id);
     assert.ok(night.cast.every((kind) => GUESTS[kind]) && night.arrive.every((t, i) => i === 0 || t >= night.arrive[i - 1]));
@@ -138,7 +138,7 @@ test("台本: 気分4つ・ミックスの一覧・ケア・客・夜の種類�
     assert.ok(night.length <= FLOOR_NIGHT_MAX, `${v.id}.${night.id}: ${night.length}刻み（${night.length / 2}秒）`);
     assert.equal(floorTimeLeft(createFloorNight({ venue: v.id, night: night.id, level: 2, chapter: 3 })), "2:00", `${v.id}.${night.id}`);
   }
-  for (const lines of Object.values(SERVE_LINES)) for (const line of lines) assert.ok(!line.endsWith("。"), line);
+  for (const lines of Object.values(SERVE_LINES)) for (const line of lines) assert.ok(!/[。、]/.test(line), line);
   assert.deepEqual(Object.keys(SERVE_LINES), ["best", "good", "fair", "off"]);
   assert.ok(SEND_LINES.extend.every((line) => /おかわり|もう一台/.test(line)), "延長とは言わない（おかわり）");
   assert.deepEqual([PRICE.shisha, PRICE.charge, PRICE.top, PRICE.drink], [2000, 700, 1500, 600]);
@@ -234,7 +234,7 @@ test("同じ種なら同じ一晩。操作も経過も元の state を書き換�
   const seen = new Set();
   for (let seed = 0; seed < 30; seed++) for (const g of Object.values(createFloorNight({ seed, level: 3 }).guests)) {
     assert.deepEqual(Object.keys(g.order), ["wish", "quote"]);
-    assert.ok(WISH_IDS.includes(g.order.wish) && g.order.quote.length <= 24 && !g.order.quote.endsWith("。"), g.order.quote);
+    assert.ok(WISH_IDS.includes(g.order.wish) && g.order.quote.length <= 24 && !/[。、]/.test(g.order.quote), g.order.quote);
     assert.ok(!labels.some((label) => g.order.quote.includes(label)), `名指ししない: ${g.order.quote}`);
     const profile = FLOOR_EXTRAS[g.extraId] ?? UNUSUAL_GUESTS[g.art];
     if (profile) assert.equal(g.order.quote, profile.wants[g.order.wish]);
@@ -321,7 +321,7 @@ for (const [id, guest] of Object.entries(FLOOR_EXTRAS)) test(`国内の店番の
   if (guest.portrait != null) assert.equal(typeof guest.portrait, "boolean");
   for (const wish of WISH_IDS) {
     const line = guest.wants[wish];
-    assert.ok(line.trim() && line.length <= 24 && !line.endsWith("。"), wish);
+    assert.ok(line.trim() && line.length <= 24 && !/[。、]/.test(line), wish);
     assert.ok(!Object.values(FLAVORS).some(f => line.includes(f.label)), wish);
   }
   assert.ok(guest.lines.best.trim() && guest.lines.bye.trim());
@@ -685,7 +685,7 @@ test("三店舗の一般客は、来店・声かけ・見送りの三つの短�
       const story = (guest) => ["welcome", "relax", "bye"].map((part) => floorSmallTalk(s, guest, part));
       const lines = [...story(g1), ...story(g2)];
       assert.equal(new Set(lines).size, 6, kind);
-      assert.ok(lines.every((line) => line && [...line].length <= 20 && !line.endsWith("。")), kind);
+      assert.ok(lines.every((line) => line && [...line].length <= 20 && !/[。、]/.test(line)), kind);
     }
   }
 });
@@ -782,13 +782,13 @@ test("雑談の台本: 味・趣味・何気ない話・愚痴をたっぷり。
     assert.ok(!/[？?]$/.test(row.reply), `返しは質問で終えず、言い切って会話を閉じる: ${row.reply}`);
     for (const key of ["said", "reply"]) {
       const line = row[key];
-      assert.ok(line && !line.endsWith("。"), `台詞は句点で終えない: ${line}`);
+      assert.ok(line && !/[。、]/.test(line), `句読点を使わない: ${line}`);
       assert.ok([...line].length <= 20, `できる限り短く（20字まで・TFL74）: ${line}`);
-      assert.ok((line.match(/。/g) || []).length <= 2, line);
+      assert.ok((line.match(/ /g) || []).length <= 2, line);
       assert.ok(!lines.has(line), `同じ台詞を使い回さない: ${line}`);
       lines.add(line);
     }
-    assert.ok(row.sight.endsWith("。") && [...row.sight].length <= 22 && !lines.has(row.sight), row.sight);
+    assert.ok(row.sight && !/[。、]/.test(row.sight) && [...row.sight].length <= 22 && !lines.has(row.sight), row.sight);
     lines.add(row.sight);
     assert.ok(!/大会|本番|優勝|予選|審査|決勝/.test(`${row.said}${row.reply}${row.sight}`), `大会の前後どちらでも通る: ${row.said}`);
     assert.ok(!row.by || CHAT_SPEAKERS[row.by], row.by);
@@ -1222,7 +1222,7 @@ test("レアな来店: 本編の人物は三組目として来て、その人の
     const own = [who.order.quote, who.refill.quote, ...["best", "good", "off", "fav", "miss", "check", "skip", "bye", "byeLow", "mad"].map((k) => who.lines[k]),
       ...["thin", "harsh", "thirsty"].flatMap((k) => [who.lines.calls[k].said, who.lines.calls[k].good])];
     for (const line of own) {
-      assert.ok(line && !line.endsWith("。") && !mobSays.has(line), `${who.id}: ${line}`);
+      assert.ok(line && !/[。、]/.test(line) && !mobSays.has(line), `${who.id}: ${line}`);
       quotes.add(line);
     }
     assert.ok(!/大会|本番|優勝|予選/.test(own.join("")), `${who.id}: 大会の前後どちらでも通る言葉`);
@@ -1353,7 +1353,7 @@ test("盤の仕事が早い: シャッフルが2秒→1秒。入れ替えの間�
   assert.deepEqual(shuffled.hand, plain.hand);
 });
 
-test("盤の波に乗る: フィーバーが、くつろいでいる卓の3つまで広がる", () => {
+test("盤の波に乗る: フィーバーが くつろいでいる卓の3つまで広がる", () => {
   const open = (floorPerks) => {
     let s = createFloorNight({ seed: 5, level: 2, night: "full", floorPerks });
     for (let i = 0; i < 80; i++) {
@@ -1492,7 +1492,7 @@ test("レアな来店のおかわり: その人の口調でおかわりの気分
     assert.ok(refill, `${who.id}: おかわりを言い出す`);
     const guest = refill.guests.g3;
     assert.deepEqual([guest.order, at(refill, id).line], [{ wish: who.refill.wish, quote: who.refill.quote }, who.refill.quote]);
-    if (who.id === "adam") assert.match(guest.order.quote, /もう一台、刺激のある/);
+    if (who.id === "adam") assert.match(guest.order.quote, /もう一台 刺激のある/);
     const late = until(refill, (x) => at(x, id).phase === "bill", 40);
     assert.equal(at(late, id).line, who.lines.skip, "聞きそびれたら、その人の言葉で会計に回る");
   }
@@ -1567,7 +1567,7 @@ test("チュートリアル（TFL64）: 客と並びが決まっていて、待�
   assert.ok(s.feverLeft > 0 && !s.done);
   assert.equal(floorTutorialCue(createFloorNight({ seed: 1 }), "fever").fever, 0, "本番の営業には効かない");
   for (const id of ["hello", "arrive", "wish", "open", "pick", "prep", "shuffle", "shuffling", "quick", "prep2", "care", "careAnswer", "tend", "bill", "fever", "done", "nudge"]) {
-    assert.ok(TUTORIAL[id] && !TUTORIAL[id].endsWith("。"), id);
+    assert.ok(TUTORIAL[id] && !/[。、]/.test(TUTORIAL[id]), id);
   }
 });
 
@@ -1687,7 +1687,7 @@ test("雨の雑談（RNY03）: 雨の日だけの話は雨の日にだけ、晴�
   const rainOnly = CHAT_COMMON.filter((c) => c.weather === "rain");
   assert.ok(rainOnly.length >= 5 && rainOnly.every((c) => c.topic === "taste"), "どの店でも通る、雨の日の味の話");
   assert.ok(rainOnly.some((c) => /おいしい|うまい/.test(c.said)), "雨の日はおいしい気がする、という客がいる");
-  assert.ok(rainOnly.some((c) => /気のせい|確かめた人は、まだいない/.test(c.reply)), "本当かどうかは言い切らない");
+  assert.ok(rainOnly.some((c) => /気のせい|確かめた人は まだいない/.test(c.reply)), "本当かどうかは言い切らない");
   const shown = (rainy) => {
     const s = serveFirst(createFloorNight({ seed: 11, level: 3, night: "usual", rainy }));
     s.upcoming = [];

@@ -563,11 +563,11 @@ export function runTonariFloor({
             break;
           case "left":
             SE.miss(); hit(e.tableId, "off"); flashNow("bad"); pop(e.tableId, "帰った…", "off", "anger");
-            log(guest.charId ? `${e.tableId}卓　${guest.name}「${e.line}」` : `${e.tableId}卓の${guest.name}が、待ちきれずに帰ってしまいました`, "bad");
+            log(guest.charId ? `${e.tableId}卓　${guest.name}「${e.line}」` : `${e.tableId}卓の${guest.name}が 待ちきれずに帰ってしまいました`, "bad");
             break;
           case "order":
             SE.click(); log(`${e.tableId}卓　${e.refill ? "おかわりに" : ""}${mixName(e.mix)}を仕込みはじめた`);
-            if (e.refill) { SE.money(); showBanner("トップ替え、いただきました！", `おかわり ＋${yen(venuePrice.top)}`); }
+            if (e.refill) { SE.money(); showBanner("トップ替え いただきました！", `おかわり ＋${yen(venuePrice.top)}`); }
             break;
           case "shuffle": SE.whoosh(); log(`ミックスを入れ替える（${seconds(e.ticks)}秒かかる）`); break;
           case "shuffleDone": SE.select(); log("新しいミックスが並んだ", "good"); break;
@@ -583,7 +583,7 @@ export function runTonariFloor({
             break;
           }
           case "tend": SE.good(); hit(e.tableId, "tend"); pop(e.tableId, "いい調整", "best", "best"); log(`${e.tableId}卓　炭を整えた`, "good"); break;
-          case "call": SE.tick(); log(e.coal ? `${e.tableId}卓　炭を見てほしそうです` : `${e.tableId}卓で、お客さんの様子が変わりました`, e.coal ? "bad" : ""); break;
+          case "call": SE.tick(); log(e.coal ? `${e.tableId}卓　炭を見てほしそうです` : `${e.tableId}卓で お客さんの様子が変わりました`, e.coal ? "bad" : ""); break;
           case "care":
             if (e.ok) { SE.perfect(); hit(e.tableId, "good"); pop(e.tableId, "いいケア", "best", "best"); } else { SE.miss(); hit(e.tableId, "off"); pop(e.tableId, "ちがった…", "off", "bad"); }
             // 雑談の返しは店の側の言葉なので、話した人の名前を添える（TFL72）
@@ -605,7 +605,7 @@ export function runTonariFloor({
             say(e.tableId, e.line, "good");
             log(`${e.tableId}卓　おかわりの注文！「${e.line}」`, "good");
             break;
-          case "refillMissed": SE.miss(); pop(e.tableId, "おかわり逃した", "off"); log(`${e.tableId}卓　おかわりを聞きそびれて、お会計に`, "bad"); break;
+          case "refillMissed": SE.miss(); pop(e.tableId, "おかわり逃した", "off"); log(`${e.tableId}卓　おかわりを聞きそびれて お会計に`, "bad"); break;
           case "billReady": SE.tick(); log(`${e.tableId}卓がお会計です`); break;
           case "bill":
             SE.money();
@@ -812,7 +812,7 @@ export function runTonariFloor({
       if (leftSec <= 10 && leftSec < lastFinal && !state.done && mode === "live") { lastFinal = leftSec; if (!calm()) SE.tick(); }
       if (!lastCalled && leftTicks <= venueLastCall && !state.done && mode === "live") {
         lastCalled = true;
-        if (leftTicks > venueLastCall - 4) { SE.count(); showBanner("ラストオーダー", "新しい来店は、ここまで"); log("ラストオーダーです", ""); }
+        if (leftTicks > venueLastCall - 4) { SE.count(); showBanner("ラストオーダー", "新しい来店は ここまで"); log("ラストオーダーです", ""); }
       }
       // 使った分だけ減るゲージ（最大300＝3ストック、100で15秒分・小分け使用可）。発動中は同じボタンで切り上げられる。
       const feverOn = state.feverLeft > 0;
@@ -839,7 +839,7 @@ export function runTonariFloor({
       if (duskArt && !duskShown && floorDusk(state)) {
         duskShown = true;
         host.dataset.dusk = "true";
-        if (!state.done) log(v.duskLog || "外が暗くなってきた。夜の客が入りはじめる", "good");
+        if (!state.done) log(v.duskLog || "外が暗くなってきた 夜の客が入りはじめる", "good");
       }
       const hint = floorHint(state);
       for (const spot of refs.spots) spot.root.dataset.guide = String(state.level === 0 && !coach && String(hint.tableId) === spot.root.dataset.id);
@@ -1204,8 +1204,8 @@ export function runTonariFloor({
       const how = (v.introHints || [
         ["order", "客の気分と同じ印のミックスを出す"],
         ["shuffle", "合うのが無ければリロード（{shuffle}かかる）"],
-        ["add", "炭が減ったら、頼まれる前に調整へ"],
-        ["lamp", "フィーバーはもう一度押すと終了。残りは次に使える"],
+        ["add", "炭が減ったら 頼まれる前に調整へ"],
+        ["lamp", "フィーバーはもう一度押すと終了 残りは次に使える"],
       ]).map(([icon, text]) => [icon, text.replace("{shuffle}", shuffleCost)]);
       return el("section.tf-intro", { role: "dialog", "aria-modal": "true", "aria-labelledby": "tf-intro-title", dataset: test("intro") }, [
         el("div.tf-intro-card", {}, [
@@ -1220,7 +1220,7 @@ export function runTonariFloor({
             // 遊び方をもう一度（スミさんのチュートリアル。営業はその後で、同じ一日を始める）
             offerTutorial ? option("店番の練習", "スミさんと一通りやってみる", () => { SE.select(); settle({ again: "tutorial" }); }, { key: "tutorial", icon: "practice" }) : null,
           ]),
-          level === 0 ? el("small.tf-intro-note", { text: "選んでいる間と休止中は、時間が止まります。店の売上は、はじめの所持金には入りません。" }) : null,
+          level === 0 ? el("small.tf-intro-note", { text: "選んでいる間と休止中は 時間が止まります 店の売上は はじめの所持金には入りません" }) : null,
         ]),
       ]);
     }
@@ -1250,10 +1250,10 @@ export function runTonariFloor({
           tab: "system", canSave: () => false, current: () => alive(),
           // 営業の途中を保存しない。離れる時は、画面だけ片付けて勤務前の保存へ戻る。
           leave: () => { leaving = true; retire(host); },
-          saveRule: "営業中は保存しません。最後に保存した勤務前の場所から再開できます。",
+          saveRule: "営業中は保存しません 最後に保存した勤務前の場所から再開できます",
         });
       } catch {
-        if (alive()) toast("本編メニューを開けませんでした。", { kind: "warn" });
+        if (alive()) toast("本編メニューを開けませんでした", { kind: "warn" });
       } finally {
         if (!leaving) { outerMenu = false; layer.inert = false; layer.querySelector(".tf-option")?.focus({ preventScroll: true }); }
       }
@@ -1265,8 +1265,8 @@ export function runTonariFloor({
           el("p.tf-eyebrow", { text: v.name }),
           el("h2#tf-pause-title", { text: closing ? "早じまいにする？" : "ひと休み" }),
           el("p", { text: closing
-            ? "いまいる客を送り出して、店を閉めます。基本給はそのまま、歩合は閉店までの売上で決まります。"
-            : "休止中は、店の時間が止まっています。" }),
+            ? "いまいる客を送り出して 店を閉めます 基本給はそのまま 歩合は閉店までの売上で決まります"
+            : "休止中は 店の時間が止まっています" }),
           coach ? el("div.tf-options", { dataset: { count: 2 } }, [
             option("つづける", "", resume, { primary: true, key: "resume" }),
             option("説明を飛ばす", "そのまま営業へ", () => finishTutorial(true), { key: "skip-tutorial" }),
@@ -1344,7 +1344,7 @@ export function runTonariFloor({
               ]),
               // これまでの売上の最高を超えた夜だけ、合計の下に出す
               record ? el("p.tf-slip-record", { dataset: test("record") }, [el("b", { text: "自己ベスト！" }), el("span", { text: `これまで ${yen(topSales)}` })]) : null,
-              result.visitor ? el("p.tf-slip-visitor", { dataset: test("visitor"), text: `今日は、${state.guests.g3.name}が遊びに来た` }) : null,
+              result.visitor ? el("p.tf-slip-visitor", { dataset: test("visitor"), text: `今日は ${state.guests.g3.name}が遊びに来た` }) : null,
             ]),
             el("div.tf-slip-side", {}, [
               el("div.tf-stamp", { dataset: { ...test("rank"), rank: result.rank } }, [el("i", { "aria-hidden": true }), el("b", { text: result.stamp })]),

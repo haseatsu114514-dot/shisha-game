@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { suite, baseURL, storageSnapshot } from "./support.mjs";
+import { sourceStageSuite, baseURL, storageSnapshot } from "./support.mjs";
 
-await suite("conversation-ui", async check => {
+await sourceStageSuite("conversation-ui", async check => {
   await check("paper-safe-area-and-work-costume", async page => {
     // The preview omits phone-density.css. Exercise the real game with a home-bar inset.
     await page.goto(baseURL);

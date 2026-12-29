@@ -455,9 +455,6 @@
 .end-screen.gameover[data-layout="manga"] .go-clock::after { position: absolute; z-index: 1; font: 900 34px / 1 var(--font); color: #111; -webkit-text-stroke: 5px #fff; paint-order: stroke fill; }
 .end-screen.gameover[data-layout="manga"] .go-clock::before { content: "あと"; left: -30px; top: 22px; transform: rotate(-9deg); }
 .end-screen.gameover[data-layout="manga"] .go-clock::after { content: "秒"; right: 0; bottom: 12px; transform: rotate(-6deg); }
-/* 初回（時間制限なし）で「∞」になったら「あと」「秒」は付けない。 */
-.end-screen.gameover[data-layout="manga"] .go-clock.go-count-endless::before,
-.end-screen.gameover[data-layout="manga"] .go-clock.go-count-endless::after { content: none; }
 .end-screen.gameover[data-layout="manga"] .go-limit-note {
   top: 192px; left: 832px; right: auto; width: 190px; padding: 0; border: 0; background: none; color: #111;
   font-size: max(16px, calc(12.5px / var(--k, 1))); font-weight: 700; line-height: 1.35; text-align: left; text-wrap: balance;
@@ -613,7 +610,6 @@
 .gameover .go-limit-note { display: none; position: absolute; z-index: 4; top: 220px; right: 30px; width: 300px;
   margin: 0; padding: 10px 14px; border: 1px solid #f4e6fc55; border-radius: 8px; background: #100b19e8;
   color: #f8edff; font-size: 24px; line-height: 1.5; text-align: center; pointer-events: none; }
-.gameover[data-time-limit="none"][data-phase="speaking"] .go-limit-note { display: block; }
 .gameover .go-playback { position: absolute; top: 66px; right: 0; }
 .gameover .go-caption-controls { display: flex; justify-content: flex-end; }
 .gameover :is(.go-next,.go-proceed) {
@@ -1264,7 +1260,7 @@
   margin-top: min(3cqh, 20px);
   font: 600 min(23px, 4.6cqh)/1.45 var(--font);
   color: #51433e;
-  text-wrap: pretty;
+  text-wrap: var(--tidy);
 }
 
 /* 材料が多い時、先に行間を詰めて文字の大きさを保つ。 */

@@ -3,7 +3,7 @@ import { el } from "../core/util.js";
 import { displayName, portraitInfo, faceIconUrl, faceFrame } from "../core/data.js";
 import { state } from "../core/state.js";
 import { evaluationOf, feedbackLine, commentaryLine, tutorialGuide, innerVoiceLine, watchLine } from "./feedback.js";
-import { autoWrap } from "../vn/text.js";
+import { wrapLines } from "../vn/text.js";
 import { growthSkill } from "../core/growth-effects.js";
 import { imageReady, modal } from "../core/ui.js";
 
@@ -22,11 +22,14 @@ function wrapNote(note) {
   const signature = `${limit}/${maxLines}`;
   if (note.dataset.limit === signature && note.dataset.wrapped === raw) return;
   note.dataset.limit = signature; note.dataset.wrapped = raw;
-  let lines = autoWrap(raw, limit).split("\n");
-  // 2行に収まる短い一言は、両側が枠に入るなら最後の読点・句点で折る（「少しずつ／整えよう」より「見ながら、／少しずつ」）。
+  let lines = wrapLines(raw, limit);
+  // 2行に収まる短い一言は、両側が枠に入るなら最後の区切りの空白で折る（「少しずつ／整えよう」より「見ながら／少しずつ」）。
   if (lines.length === 2 && !raw.includes("\n")) {
-    const at = Math.max(...["、", "。", "！", "？"].map((p) => raw.lastIndexOf(p, limit - 1)));
-    if (at > 0 && at < raw.length - 1 && raw.length - at - 1 <= limit) lines = [raw.slice(0, at + 1), raw.slice(at + 1)];
+    const at = Math.max(...[" ", "！", "？"].map((p) => raw.lastIndexOf(p, limit - 1)));
+    if (at > 0 && at < raw.length - 1 && raw.length - at - 1 <= limit) {
+      const next = at + 1 + raw.slice(at + 1).search(/[^ ]/); // 区切りの空白は前の行に残す
+      lines = [raw.slice(0, next), raw.slice(next)];
+    }
   }
   clearTimeout(notePagers.get(note)); notePagers.delete(note);
   const broken = (rows) => rows.flatMap((line, i) => (i ? [el("br"), line] : [line]));
@@ -36,7 +39,7 @@ function wrapNote(note) {
     return;
   }
   // 札に収まらない長い一言（PHN）: 行の右端に「続き」の印の場所を1字ぶん空けて折り直し、同じ場所で数行ずつ送る。
-  lines = autoWrap(raw, Math.max(6, limit - 1)).split("\n");
+  lines = wrapLines(raw, Math.max(6, limit - 1));
   const count = Math.ceil(lines.length / maxLines), per = Math.ceil(lines.length / count);
   const pages = Array.from({ length: count }, (_, i) => lines.slice(i * per, (i + 1) * per)).filter((rows) => rows.length);
   const nodes = pages.map((rows, i) => el("span.audience-page", { dataset: { on: String(i === 0) } }, broken(rows)));
@@ -239,7 +242,7 @@ export function buildAudience(cs, { direct = false } = {}) {
         // 穴あけのレッスンから深さの助言が届いたら、札の最初のページに直し方まで収める。
         const shallowLesson = cs.mode === "tutorial" && id === "sumi" && step === "holes"
           && text && cs.holes?.holeSizes?.shallow > 0;
-        setNote(shallowLesson ? "穴が浅いな。少し長く押せ" : text || feedbackLine(id, step, evaluation));
+        setNote(shallowLesson ? "穴が浅いな 少し長く押せ" : text || feedbackLine(id, step, evaluation));
       }
     },
   };

@@ -1,8 +1,9 @@
 // Issue 360 Set C: actual show_cg commands, gallery IDs, slow loading and save protection.
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { suite, storageSnapshot, assertFits } from "./browser/support.mjs";
+import { sourceStageSuite, storageSnapshot, assertFits } from "./browser/support.mjs";
 
 const cases = [
   ["cg_ch1_sumi_training", "ch1_day5_sumi_story"],
@@ -49,7 +50,7 @@ async function showFixture(page, id, dialogue) {
   }, { id, dialogue });
 }
 
-await suite("ch1-cg-art", async check => {
+await sourceStageSuite("ch1-cg-art", async check => {
   fs.mkdirSync(artifacts, { recursive: true });
   for (const [device, viewport] of [["pc", { width: 1920, height: 1080 }], ["touch", { width: 844, height: 390 }]]) {
     const options = { viewport, ...(device === "touch" ? { isMobile: true, hasTouch: true } : {}) };
@@ -63,7 +64,7 @@ await suite("ch1-cg-art", async check => {
         && Number(getComputedStyle(document.getElementById("vn")).opacity) >= .99
         && document.querySelector(".vn-text")?.textContent.length > 0, id);
       await assertFits(page, ".vn-text");
-      await page.screenshot({ path: path.join(artifacts, `${device}-${id}-vn.png`) });
+      await savePortrait(page, { path: path.join(artifacts, `${device}-${id}-vn.png`) });
       assert.deepEqual(withoutGallery(await storageSnapshot(page)), saved, "Showing CG modified persisted game state");
       assert.equal(await page.evaluate(id => JSON.parse(localStorage.getItem("suien_remake_gallery")).includes(id), id), true);
       await page.locator('[data-test="vn-skip"]').click();
@@ -148,7 +149,7 @@ await suite("ch1-cg-art", async check => {
       && document.querySelector(".vn-text")?.textContent.length > 0);
     await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(150);
     await assertFits(page, ".vn-text");
-    await page.screenshot({ path: path.join(artifacts, "touch-portrait-first-smoke-vn.png") });
+    await savePortrait(page, { path: path.join(artifacts, "touch-portrait-first-smoke-vn.png") });
     await page.setViewportSize({ width: 844, height: 390 }); await assertFits(page, ".vn-text");
     assert.equal(await page.locator(".vn-cg.show").getAttribute("data-cg"), "cg_oneesan_first_smoke");
   }, { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });

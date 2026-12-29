@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 52" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="steel">
+      <stop stop-color="#413351"/><stop offset=".2" stop-color="#9891b8"/><stop offset=".4" stop-color="#fcf7ff"/>
+      <stop offset=".61" stop-color="#c2bdde"/><stop offset=".84" stop-color="#6b6388"/><stop offset="1" stop-color="#45415e"/>
+    </linearGradient>
+    <radialGradient id="knob" cx=".31" cy=".23" r=".82">
+      <stop stop-color="#fda5bb"/><stop offset=".28" stop-color="#ee5278"/><stop offset=".65" stop-color="#bd1c50"/>
+      <stop offset=".87" stop-color="#720e32"/><stop offset="1" stop-color="#450e2d"/>
+    </radialGradient>
+    <linearGradient id="band">
+      <stop stop-color="#86404a"/><stop offset=".27" stop-color="#ffedb5"/><stop offset=".52" stop-color="#ffbb6d"/><stop offset="1" stop-color="#a55732"/>
+    </linearGradient>
+  </defs>
+  <!-- 独立した球形ノブ。筐体側面の固定軸は従来と同位置。 -->
+  <g stroke="#24162e" stroke-width=".9">
+    <path d="M7 24H12L12.5 46H6.5Z" fill="url(#steel)"/>
+    <path d="M5.65 42.7Q9.5 41.5 13.35 42.7V47.8Q9.5 49 5.65 47.8Z" fill="url(#steel)"/>
+    <path d="M5.95 43.85Q9.5 43 13.05 43.85" stroke="#fffae9" stroke-width=".5" fill="none"/>
+    <path d="M6.25 23H12.75V26.3Q9.5 27.1 6.25 26.3Z" fill="url(#band)"/>
+    <circle cx="9.5" cy="17.5" r="7.86" fill="url(#knob)" stroke-width="1.12"/>
+    <path d="M2.6 17.3A6.95 6.95 0 0 1 16.25 16" fill="none" stroke="#ffd5cc" stroke-width=".61"/>
+    <ellipse cx="7.25" cy="14" rx="3.1" ry="1.62" transform="rotate(-24 7.25 14)" stroke="none" fill="#fff3ef"/>
+    <path d="M12.4 22.6Q14.6 21.4 14.94 19.47" fill="none" stroke="#ff8493" stroke-width=".72"/>
+  </g>
+</svg>

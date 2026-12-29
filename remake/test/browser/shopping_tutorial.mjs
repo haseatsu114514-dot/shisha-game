@@ -1,6 +1,7 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
-import {suite, baseURL} from './support.mjs';
-await suite('shopping-tutorial',async check=>{
+import {sourceStageSuite, baseURL} from './support.mjs';
+await sourceStageSuite('shopping-tutorial',async check=>{
  for(const touch of [false,true]) await check(touch?'touch':'pc',async page=>{
   await page.evaluate(async()=>{
    const core=await import('./js/core/state.js');const s=core.newGame();
@@ -12,7 +13,7 @@ await suite('shopping-tutorial',async check=>{
   const box=await lemon.boundingBox();assert(box.y>=0&&box.y+box.height< (touch?390:720));
   await page.locator('[data-test="shop-leave"]').click();
   assert.doesNotMatch(await page.locator('#toasts').innerText(),/スミ/);
-  await page.screenshot({path:`/tmp/1081-shop-${touch?'touch':'pc'}.png`});
+  await savePortrait(page, {path:`/tmp/1081-shop-${touch?'touch':'pc'}.png`});
   const mint = page.locator('[data-test="buy-mint"]');
   await mint.click(); // 仕入れ前の注意と、直後の③は別の段なので待たずに出す。
   assert.match(await page.locator('#toasts').innerText(), /先に頼まれた.*レモン.*購入/);
@@ -57,7 +58,7 @@ await suite('shopping-tutorial',async check=>{
   assert.doesNotMatch(await page.locator('#toasts').innerText(),/仕入れ ご苦労/);
   const gift = page.getByRole('dialog', { name: 'スミさんから受け取った' });
   await gift.waitFor();
-  assert.match(await gift.innerText(), /AH レモン[\s\S]*1箱（50g）/);
+  assert.match(await gift.innerText(), /(?<!AH )レモン[\s\S]*1箱（50g）/);
   await gift.getByRole('button', { name: '閉じる' }).click();
  },touch?{viewport:{width:844,height:390},isMobile:true,hasTouch:true}:{});
 
@@ -80,7 +81,7 @@ await suite('shopping-tutorial',async check=>{
   const close = page.locator('[data-test="sheet-lemon-gift-close"]');
   await close.waitFor();
   const sheet = page.locator('.vt-sheet-pane[data-kind="modal"]');
-  assert.match(await sheet.innerText(), /AH レモン[\s\S]*1箱（50g）/);
+  assert.match(await sheet.innerText(), /(?<!AH )レモン[\s\S]*1箱（50g）/);
   const art = sheet.locator('img[src*="/shop/af-master/lemon.webp"]');
   await art.waitFor();
   await art.evaluate(img => img.decode());
@@ -95,7 +96,7 @@ await suite('shopping-tutorial',async check=>{
    const r = button.getBoundingClientRect(), hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
    return button === hit || button.contains(hit);
   }));
-  if (process.env.ARTIFACT_DIR) await page.screenshot({ path: process.env.ARTIFACT_DIR + '/sumi-lemon-gift-portrait.png' });
+  if (process.env.ARTIFACT_DIR) await savePortrait(page, { path: process.env.ARTIFACT_DIR + '/sumi-lemon-gift-portrait.png' });
   await close.tap();
   await page.locator('[data-test="vt-map-guide"]').filter({ hasText: 'KEMURIYA' }).waitFor();
   await page.reload({ waitUntil: 'load' });

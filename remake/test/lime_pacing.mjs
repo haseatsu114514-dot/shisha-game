@@ -436,7 +436,7 @@ for (const id of ["tsumugi", "minto"]) {
   s.flags._story_shuraba_unresolved = true;
   const held = relationshipStatus("noor");
   assert.equal(held.label, "夕日の約束は保留中");
-  assert.equal(held.hint, "今は砂丘で競走だけできる。まず、あの日のことを話し直そう");
+  assert.equal(held.hint, "今は砂丘で競走だけできる まず あの日のことを話し直そう");
   delete s.flags._story_shuraba_unresolved;
   assert.equal(relationshipStatus("noor").label, "告白を選べる", "話し直した後は約束の案内に戻る");
   console.log("[LM12] PASS noor sunset promise held while shuraba unresolved (#5266)");
@@ -464,7 +464,7 @@ for (const id of ["tsumugi", "minto"]) {
   dubai.flags._ch2_region = "dubai";
   lover(dubai, 44, "mashiro");
   const dubaiHint = relationshipStatus("mashiro").hint;
-  assert.match(dubaiHint, /東京のmukaiに入ると、二人の時間を過ごせる/);
+  assert.match(dubaiHint, /東京のmukaiに入ると 二人の時間を過ごせる/);
   assert.ok(!dubaiHint.includes("配送便"), "ドバイ滞在中に配送便で東京へとは案内しない");
   // 第3章・東京で同日に過ごした後は、節目が残っていない時だけ「今日は一緒に過ごした」と案内する。
   const tokyo = core.newGame();
@@ -473,14 +473,14 @@ for (const id of ["tsumugi", "minto"]) {
   lover(tokyo, 30, "mashiro");
   tokyo.flags._mashiro_time = { count: 1, day: 40 };
   tokyo.loverEventsSeen = ["lover_mashiro_lv1", "lover_mashiro_lv2", "lover_mashiro_lv2_b"];
-  assert.match(relationshipStatus("mashiro").hint, /今日は一緒に過ごした。また別の日にmukaiで/);
+  assert.match(relationshipStatus("mashiro").hint, /今日は一緒に過ごした また別の日にmukaiで/);
   // #5622: Lv2の後編（lover_mashiro_lv2_b）だけ未読なら、当日まだ mukai で読めるため「また別の日」と案内しない。
   tokyo.loverEventsSeen = ["lover_mashiro_lv1", "lover_mashiro_lv2"];
-  assert.match(relationshipStatus("mashiro").hint, /mukaiに入ると、二人の時間を過ごせる/);
+  assert.match(relationshipStatus("mashiro").hint, /mukaiに入ると 二人の時間を過ごせる/);
   assert.ok(!relationshipStatus("mashiro").hint.includes("また別の日"), "後編が未読の日は別の日と断定しない");
   // 節目が残っている日は、同日に過ごした後でも mukai の枠が開くため通常の案内を保つ。
   tokyo.loverEventsSeen = ["lover_mashiro_lv1"];
-  assert.match(relationshipStatus("mashiro").hint, /mukaiに入ると、二人の時間を過ごせる/);
+  assert.match(relationshipStatus("mashiro").hint, /mukaiに入ると 二人の時間を過ごせる/);
   // クラウドの店名は句点ごと括ってから助詞をつなぐ。
   const home = core.newGame();
   Object.assign(home, { chapter: 5, phase: "daily", day: 71, slot: 0 });

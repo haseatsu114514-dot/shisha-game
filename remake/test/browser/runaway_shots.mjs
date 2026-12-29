@@ -1,6 +1,7 @@
 // #4993 の3案を本物の吸い出し画面で撮る。
 // python3 remake/tools/serve_preview.py --port 8149
 // CHROME_EXECUTABLE_PATH=... node remake/test/browser/runaway_shots.mjs
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -44,7 +45,7 @@ try {
     assert.equal(await page.locator(".vtc-pull-dial .pull-runaway-cell").count(), 3);
     assert.equal(await page.locator(".vtc-pull-dial").getAttribute("data-runaway-design"), design);
     assert.deepEqual(errors, []);
-    await page.screenshot({ path: path.join(target, `design-${design}.png`) });
+    await savePortrait(page, { path: path.join(target, `design-${design}.png`) });
     await page.close();
   }
 } finally {

@@ -3,7 +3,8 @@
 // 相手は、こちらの出来に表情と短い一言で応える。操作は受けず、工程も止めない。
 // 相手の出来や進みの速さは出さない（勝敗は投票で決まるため、優劣の予告に見せない）。台詞の土台は #6078（選曲待ち）の「作業中のライバルの一言」。
 import { el } from "../core/util.js";
-import { faceFrame, faceIconUrl, portraitInfo } from "../core/data.js";
+import { faceIconUrl } from "../core/data.js";
+import { expressionFrame } from "./duel-portraits.js";
 import { accentOf } from "../looks/vertical/talk.js";
 import { shortFlavor } from "./rules.js";
 
@@ -16,65 +17,65 @@ const FACE_RATIO = 44 / 46; // 顔の枠の縦÷横（css/versus-craft.css の .
 // favorite: その店の常連や博士戦の四人が喜びそうな葉（wants）が、2g以上ずつ入っていた時の一言。
 const FOES = {
   naru: {
-    open: ["先に始めてるぜ。手は抜かねえからな", "よし、いつもの手順でいくか"],
-    mix: name => `${name}か。……メモ取っていいか？`,
-    wants: ["mint"], favorite: "ミントか。あいつ、もうこっち見てるぞ",
-    just: "全部、俺と同時かよ。やるな",
-    early: "その炭、俺ならもうちょい待つぜ",
-    late: "灰が白いな。ひと振りしとけよ",
-    last: ["いい匂いさせてんな。でも、勝つのは俺だ", "こっちも仕上げだ。最後まで抜くなよ"],
+    open: ["先に始めてるぜ 手は抜かねえからな", "よし いつもの手順でいくか"],
+    mix: name => `${name}か ……メモ取っていいか？`,
+    wants: ["mint"], favorite: "ミントか あいつ もうこっち見てるぞ",
+    just: "全部 俺と同時かよ やるな",
+    early: "その炭 俺ならもうちょい待つぜ",
+    late: "灰が白いな ひと振りしとけよ",
+    last: ["いい匂いさせてんな でも 勝つのは俺だ", "こっちも仕上げだ 最後まで抜くなよ"],
   },
   ageha: {
-    open: ["もう決めちゃった！ うち、今日はこれ♪", "見ててよ！ 今日のうち、絶好調だから♪"],
-    mix: name => `${name}だ！ 一口目、うちが予約っ♪`,
+    open: ["もう決めちゃった！ うち 今日はこれ♪", "見ててよ！ 今日のうち 絶好調だから♪"],
+    mix: name => `${name}だ！ 一口目 うちが予約っ♪`,
     wants: ["vanilla"], favorite: "それバニラでしょ？ アイスとっとけばー！",
-    just: "ピカッ、パッて！ ハジメっち、うますぎ！",
-    early: "えっ、もう取るの？ うちまだだよ！",
-    late: "ハジメっち、それ炭ちっちゃくない？",
-    last: ["その煙きれい！ でも、うちだって負けない！", "こっちもラスト！ 絶対負けないからね！"],
+    just: "ピカッ パッて！ ハジメっち うますぎ！",
+    early: "えっ もう取るの？ うちまだだよ！",
+    late: "ハジメっち それ炭ちっちゃくない？",
+    last: ["その煙きれい！ でも うちだって負けない！", "こっちもラスト！ 絶対負けないからね！"],
   },
   adam: {
-    open: ["俺の葉は、もう決まっている", "炭を起こす前から、勝負は始まっている"],
-    mix: name => name === "ダブルアップル" ? "……分かっているな、はじめ" : `${name}か。俺はダブルアップルだ`,
-    wants: ["white_gummy_bear"], favorite: "パイナップルか。半分は正解だ",
-    just: "……見事だ。炭に文句はない",
-    early: "まだ黒いな。炭にも食べ頃がある",
-    late: "待ちすぎだ。炭は熟さんぞ",
-    last: ["ここからだ。香りは、最後の一口で決まる", "急ぐな。ダブルアップルは逃げん"],
+    open: ["俺の葉は もう決まっている", "炭を起こす前から 勝負は始まっている"],
+    mix: name => name === "ダブルアップル" ? "……分かっているな はじめ" : `${name}か 俺はダブルアップルだ`,
+    wants: ["white_gummy_bear"], favorite: "パイナップルか 半分は正解だ",
+    just: "……見事だ 炭に文句はない",
+    early: "まだ黒いな 炭にも食べ頃がある",
+    late: "待ちすぎだ 炭は熟さんぞ",
+    last: ["ここからだ 香りは 最後の一口で決まる", "急ぐな ダブルアップルは逃げん"],
   },
   minto: {
-    open: ["みんとの手元、見ちゃだめだよ？♡", "今日も本気のミント、作っちゃうね♡"],
+    open: ["みんとの手元 見ちゃだめだよ？♡", "今日も本気のミント 作っちゃうね♡"],
     mix: name => `${name}を指名？ 見る目あるね♡`,
     wants: ["double_apple"], favorite: "ダブルアップル？ ふたりも指名したの？♡",
-    just: "炭ばっかり見てたね。次は、みんとね♡",
+    just: "炭ばっかり見てたね 次は みんとね♡",
     early: "もう待てなかったの？ せっかちさん♡",
-    late: "みんとなら、そんなに待たせないよ？♡",
-    last: ["最後まで、みんとのこと意識しててね♡", "みんとの一台、もう仕上がるよ♡"],
+    late: "みんとなら そんなに待たせないよ？♡",
+    last: ["最後まで みんとのこと意識しててね♡", "みんとの一台 もう仕上がるよ♡"],
   },
   dr_charcoal: {
-    open: ["さて、炭から選ぼうか。いい音だ", "計測開始。……ああ、こっちの話だよ"],
-    mix: name => `${name}か。熱の入り方、測っていい？`,
-    wants: ["vanilla", "white_gummy_bear", "double_apple", "mint"], favorite: "四人の味が揃ったね。みんな、前のめりだ",
-    just: "今の手つき、うちの機械に教えてくれない？",
-    early: "そこで取るのか。芯の温度を知りたいな",
-    late: "少し縮んだね。その炭、量っていい？",
-    last: ["いい温度だ。……いや、自分の台が先だ", "さあ、仕上げだ。負けるつもりはないよ"],
+    open: ["さて 炭から選ぼうか いい音だ", "計測開始 ……ああ こっちの話だよ"],
+    mix: name => `${name}か 熱の入り方 測っていい？`,
+    wants: ["vanilla", "white_gummy_bear", "double_apple", "mint"], favorite: "四人の味が揃ったね みんな 前のめりだ",
+    just: "今の手つき うちの機械に教えてくれない？",
+    early: "そこで取るのか 芯の温度を知りたいな",
+    late: "少し縮んだね その炭 量っていい？",
+    last: ["いい温度だ ……いや 自分の台が先だ", "さあ 仕上げだ 負けるつもりはないよ"],
   },
 };
 
 /** 顔札と同じ枠で、立ち絵から表情だけを切り抜く。届くまではふだんの顔のまま。 */
 function expression(id, face, ratio) {
-  const info = portraitInfo(id, face);
-  const frame = info && faceFrame(id, info.style);
+  const frame = expressionFrame(id, face);
   if (!frame) return null;
-  const [x, y, side] = frame.box, tall = side * ratio;
+  const { src, eye: [x, y], side } = frame;
+  const tall = side * ratio;
   const image = new Image();
   image.fetchPriority = "low";
-  image.src = info.src;
+  image.src = src;
   const node = el("i", { hidden: true, dataset: { face }, style: {
-    backgroundImage: `url("${info.src}")`,
+    backgroundImage: `url("${src}")`,
     backgroundSize: `${896 / side * 100}% auto`,
-    backgroundPosition: `${x / (896 - side) * 100}% ${(y + (side - tall) * .72) / (1200 - tall) * 100}%`,
+    backgroundPosition: `${(x - side / 2) / (896 - side) * 100}% ${(y - tall * .55) / (1200 - tall) * 100}%`,
   } });
   image.decode().then(() => { node.dataset.ready = "true"; }, () => {});
   return node;

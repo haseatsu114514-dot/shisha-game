@@ -255,7 +255,7 @@ export function mountMiniGameDebug() {
           host.replaceChildren();
           const note = document.createElement("p");
           note.style.cssText = "color:#f4f0e6;font:14px/1.6 system-ui,sans-serif;padding:24px 16px 8px;margin:0";
-          note.textContent = "DJ の画面を読み込めませんでした。通信状態を確認するか、下のリンクから直接開いてください。";
+          note.textContent = "DJ の画面を読み込めませんでした 通信状態を確認するか 下のリンクから直接開いてください";
           const link = document.createElement("a");
           link.href = djUrl(game.djSet, { muted: !!(config.mute || config.muted), volume: config.bgmVolume });
           link.textContent = "DJ を直接開く";

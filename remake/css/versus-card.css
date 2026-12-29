@@ -335,7 +335,7 @@
 }
 .sv-record strong span { color: white; }
 .sv-record strong {
-  font-size: 7.6cqw;
+  font-size: min(7.6cqw, 84cqw / var(--letters)); /* 長い称号（悠久のファイナルフリー使い）も1行に収める */
   font-weight: 900;
   color: var(--yellow);
   paint-order: stroke fill;

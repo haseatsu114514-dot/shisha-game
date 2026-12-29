@@ -2,7 +2,7 @@
 export const FACILITY_EXTRA_SHEET = new URL('../../../assets/ui/map-facilities-extra-579.webp', import.meta.url).href;
 export const CINEMA_ICON = new URL('../../../assets/ui/map-rojiura-cinema.webp', import.meta.url).href;
 // 1枚ずつの透過 WebP（長辺384px）。追加分は 2026-11-02 MPI（Codex の候補からオーナーが採用）。
-// 観音堂・自宅・喫茶こはくは、3つ並びの元絵（334KB）を地図のたびに待たせていたので、1つずつに切り出した（#6012・remake/tools/build_map_signs.py）。
+// 自宅・喫茶こはくは、観音堂と3つ並びの元絵（334KB）を地図のたびに待たせていたので、1つずつに切り出した（#6012・remake/tools/build_map_signs.py）。
 const single = (file, label, [width, height], badge) => Object.freeze({ badge: Object.freeze(badge), label,
   src: new URL(`../../../assets/ui/${file}`, import.meta.url).href,
   sheetSize: Object.freeze([width, height]), rect: Object.freeze([0, 0, width, height]) });
@@ -11,7 +11,6 @@ export const FACILITY_ICONS = Object.freeze({
   tournament_hall: single('map-tournament-hall.svg', '県大会ホール', [64, 64], [60, 12]),
   rojiura_cinema: Object.freeze({ badge: Object.freeze([476, 170]), label: '路地裏シネマ', src: CINEMA_ICON,
     sheetSize: Object.freeze([512, 512]), rect: Object.freeze([0, 0, 512, 512]) }),
-  kannondo: single('map-facilities-kannondo.webp', '観音堂', [384, 264], [340, 74]),
   home: single('map-facilities-home.webp', '自宅', [384, 322], [354, 90]),
   kohaku: single('map-facilities-kohaku.webp', '喫茶こはく', [384, 364], [300, 128]),
   axe_bar: Object.freeze({ badge: Object.freeze([688, 153]), label: '斧投げBar', extra: true, rect: Object.freeze([56, 14, 655, 495]) }),
@@ -24,7 +23,6 @@ export const FACILITY_ICONS = Object.freeze({
   shinkansen_station: single('map-facilities-shinkansen-station.webp', '新幹線の駅', [384, 354], [312, 175]),
   dubai_souq: single('map-facilities-dubai-souq.webp', 'スーク', [384, 324], [380, 89]),
   dubai_creek: single('map-facilities-dubai-creek.webp', 'クリーク沿い', [384, 298], [378, 132]),
-  dubai_mosque: single('map-facilities-dubai-mosque.webp', '風の回廊モスク', [384, 327], [378, 147]),
   dubai_inn: single('map-facilities-dubai-inn.webp', '旧市街の宿', [384, 347], [380, 157]),
   dubai_inn_lobby: single('map-facilities-dubai-inn-lobby.webp', '宿のロビー', [384, 311], [372, 80]),
   dubai_practice_hall: single('map-facilities-dubai-practice-hall.webp', '公式練習会場', [384, 269], [368, 67]),
@@ -38,18 +36,16 @@ export const FACILITY_ICONS = Object.freeze({
   dubai_courtyard: single('map-facilities-dubai-courtyard.webp', 'シェイクの屋敷の中庭', [384, 245], [380, 134]),
   dubai_guest_room: single('map-facilities-dubai-guest-room.webp', 'シェイクの屋敷の客間', [384, 288], [337, 128]),
   air_travel: single('map-facilities-air-travel.webp', '飛行機', [384, 219], [380, 108]),
-  tokyo_benten: single('map-facilities-tokyo-benten.webp', '池の弁天堂', [384, 246], [360, 66]),
   pottery_wheel: single('map-facilities-pottery-wheel.webp', '雲窯のろくろ工房', [384, 240], [360, 111]),
 });
 export const FACILITY_ICON_SIZES = Object.freeze([32, 48, 64, 80, 96, 128]);
-const SPOT_ICONS = Object.freeze({ kannon: 'kannondo', rest: 'home', cafe: 'kohaku',
+const SPOT_ICONS = Object.freeze({ rest: 'home', cafe: 'kohaku',
   rojiura_cinema: 'rojiura_cinema',
   axe_bar: 'axe_bar', choizap: 'choizap', trpg_bar: 'trpg_bar',
   ch3_tokyo_gym: 'choizap', // 第3章の東京のサクッとジム（同じチェーンの高架下の店）
   ch5_tokyo_gym: 'choizap', // 第5章の東京でも同じ店（会員の時だけ地図に出る）
   // 東京の再訪では第3章と同じ施設の絵を使う。
   ch3_tokyo_park: 'tokyo_park', ch5_tokyo_park: 'tokyo_park', ch3_tokyo_room: 'mukai_back_room', ch5_tokyo_attic: 'mukai_attic',
-  ch3_tokyo_shrine: 'tokyo_benten', ch5_tokyo_shrine: 'tokyo_benten',
   ch3_tokyo_kumogama: 'pottery_wheel', ch5_tokyo_kumogama: 'pottery_wheel',
   ch5_call: 'smartphone', // 第3章の「地元と連絡」は地図から外し、右上の LIME の一番上の行に（オーナー決定 2026-11-02）
   // 第5章の東京への行き来は Dr.fookah の配送便（FIN13）。当初は文字の盾（「便」）だったが、配送便専用の絵を #3022 で制作し
@@ -58,10 +54,10 @@ const SPOT_ICONS = Object.freeze({ kannon: 'kannondo', rest: 'home', cafe: 'koha
   ch5_to_dubai: 'air_travel', ch5_dubai_home: 'air_travel',
   // ラクダレース場（店先は章の行き先データで絵を指定）。
   ch4_dubai_dunes: 'desert_dunes', ch4_dubai_camel: 'camel_race_track',
-  ch4_dubai_souq: 'dubai_souq', ch4_dubai_creek: 'dubai_creek', ch4_dubai_mosque: 'dubai_mosque', ch4_dubai_inn: 'dubai_inn',
+  ch4_dubai_souq: 'dubai_souq', ch4_dubai_creek: 'dubai_creek', ch4_dubai_inn: 'dubai_inn',
   ch4_dubai_naru: 'dubai_inn_lobby', ch4_dubai_practice: 'dubai_practice_hall',
   // 第5章のドバイも同じ場所の絵（SLG05）
-  ch5_dubai_souq: 'dubai_souq', ch5_dubai_creek: 'dubai_creek', ch5_dubai_mosque: 'dubai_mosque',
+  ch5_dubai_souq: 'dubai_souq', ch5_dubai_creek: 'dubai_creek',
   ch5_dubai_sheikh: 'dubai_residence', ch5_dubai_taiyo: 'dubai_courtyard', ch5_dubai_guest: 'dubai_guest_room' });
 export const hasFacilityIcon = (spotId, art = SPOT_ICONS[spotId]) => typeof art === 'string' && Object.hasOwn(FACILITY_ICONS, art);
 

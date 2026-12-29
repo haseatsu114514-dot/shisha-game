@@ -14,24 +14,24 @@ for (const data of [bytes, copy]) {
   assert.equal(createHash('sha1').update(`blob ${data.length}\0`).update(data).digest('hex'), '76fea0c4c5d0fd46364b9ed5df5fa0826d11eda4');
 }
 assert.deepEqual(Object.entries(FACILITY_ICONS).map(([id, { label }]) => [id, label]),
-  [['tournament_hall', '県大会ホール'], ['rojiura_cinema', '路地裏シネマ'], ['kannondo', '観音堂'], ['home', '自宅'], ['kohaku', '喫茶こはく'], ['axe_bar', '斧投げBar'],
+  [['tournament_hall', '県大会ホール'], ['rojiura_cinema', '路地裏シネマ'], ['home', '自宅'], ['kohaku', '喫茶こはく'], ['axe_bar', '斧投げBar'],
     ['choizap', 'サクッとジム'], ['trpg_bar', 'ボドゲカフェ'],
     // MPI（2026-11-02 オーナー採用）: 1枚ずつの透過 WebP
     ['tokyo_park', '東京の公園'], ['mukai_back_room', 'mukaiの奥の部屋'], ['mukai_attic', 'mukaiの屋根裏'], ['smartphone', 'スマホ'],
-    ['shinkansen_station', '新幹線の駅'], ['dubai_souq', 'スーク'], ['dubai_creek', 'クリーク沿い'], ['dubai_mosque', '風の回廊モスク'],
+    ['shinkansen_station', '新幹線の駅'], ['dubai_souq', 'スーク'], ['dubai_creek', 'クリーク沿い'],
     ['dubai_inn', '旧市街の宿'], ['dubai_inn_lobby', '宿のロビー'], ['dubai_practice_hall', '公式練習会場'],
     // MPI07: 後から入ったドバイの行き先
     ['desert_dunes', 'サンドボード集合場所'], ['fookah_storefront', 'Dr.fookah の店先'], ['camel_race_track', 'ラクダレース場'],
     // #3022: 配送便のトラック（2026-11-10 オーナー採用）
     ['delivery_truck', '配送便'],
     ['dubai_residence', 'シェイクの屋敷'], ['dubai_courtyard', 'シェイクの屋敷の中庭'], ['dubai_guest_room', 'シェイクの屋敷の客間'], ['air_travel', '飛行機'],
-    ['tokyo_benten', '池の弁天堂'], ['pottery_wheel', '雲窯のろくろ工房']]);
-for (const id of ['kannon', 'rest', 'cafe', 'rojiura_cinema', 'axe_bar', 'choizap', 'trpg_bar', 'ch3_tokyo_gym', 'ch5_tokyo_gym',
+    ['pottery_wheel', '雲窯のろくろ工房']]);
+for (const id of ['rest', 'cafe', 'rojiura_cinema', 'axe_bar', 'choizap', 'trpg_bar', 'ch3_tokyo_gym', 'ch5_tokyo_gym',
   'ch3_tokyo_park', 'ch5_tokyo_park', 'ch3_tokyo_room', 'ch5_tokyo_attic', 'ch5_call',
-  'ch4_dubai_souq', 'ch4_dubai_creek', 'ch4_dubai_mosque', 'ch4_dubai_inn', 'ch4_dubai_naru', 'ch4_dubai_practice', 'ch4_dubai_dunes', 'ch4_dubai_camel',
-  'ch5_dubai_souq', 'ch5_dubai_creek', 'ch5_dubai_mosque',
+  'ch4_dubai_souq', 'ch4_dubai_creek', 'ch4_dubai_inn', 'ch4_dubai_naru', 'ch4_dubai_practice', 'ch4_dubai_dunes', 'ch4_dubai_camel',
+  'ch5_dubai_souq', 'ch5_dubai_creek',
   'ch5_dubai_sheikh', 'ch5_dubai_taiyo', 'ch5_dubai_guest', 'ch5_dubai_home', 'ch5_to_dubai',
-  'ch3_tokyo_shrine', 'ch5_tokyo_shrine', 'ch3_tokyo_kumogama', 'ch5_tokyo_kumogama',
+  'ch3_tokyo_kumogama', 'ch5_tokyo_kumogama',
   'ch5_to_tokyo', 'ch5_tokyo_home']) assert(hasFacilityIcon(id), id);
 for (const id of ['tonari', 'naru', 'adam', 'minto', 'shop', 'c_station', '__proto__']) assert(!hasFacilityIcon(id), 'Store logos must keep their own role');
 // シーシャの店は専用のロゴを使う。
@@ -54,7 +54,7 @@ assert.equal(analysis.status, 0, analysis.stderr);
 const observed = JSON.parse(analysis.stdout);
 assert.deepEqual(observed.bounds, [[23, 89, 834, 646], [844, 127, 1503, 679], [1554, 106, 2118, 641]]);
 assert.equal(observed.alpha252, 188024); assert.equal(observed.alpha253, 476313);
-// 観音堂・自宅・喫茶こはくは、この元絵から1つずつ切り出した絵を使う（remake/tools/build_map_signs.py）。
+// 自宅・喫茶こはくは、この元絵（左から観音堂・自宅・喫茶こはく）から1つずつ切り出した絵を使う（remake/tools/build_map_signs.py）。
 const signTool = new URL('../tools/build_map_signs.py', import.meta.url).pathname;
 const cuts = spawnSync('python3', ['-B', '-c', `
 import json,os,sys
@@ -64,14 +64,14 @@ print(json.dumps(FACILITIES))
 `, signTool], { encoding: 'utf8' });
 assert.equal(cuts.status, 0, cuts.stderr);
 const cutRects = JSON.parse(cuts.stdout);
-assert.deepEqual(Object.keys(cutRects), ['kannondo', 'home', 'kohaku']);
+assert.deepEqual(Object.keys(cutRects), ['home', 'kohaku']);
 for (const [index, [id, rect]] of Object.entries(cutRects).entries()) {
   assert.equal(FACILITY_ICONS[id].src, new URL(`../../assets/ui/map-facilities-${id}.webp`, import.meta.url).href);
-  const [x, y, w, h] = rect, [left, top, right, bottom] = observed.bounds[index];
+  const slot = index + 1, [x, y, w, h] = rect, [left, top, right, bottom] = observed.bounds[slot];
   assert(x <= left - 2 && y <= top - 2 && x + w >= right + 2 && y + h >= bottom + 2, 'Source art clipped');
   assert(x >= 0 && y >= 0 && x + w <= 2172 && y + h <= 724);
   for (const [other, bounds] of observed.bounds.entries()) {
-    if (other !== index) assert(x + w <= bounds[0] || x >= bounds[2], 'Neighbor art leaks into crop');
+    if (other !== slot) assert(x + w <= bounds[0] || x >= bounds[2], 'Neighbor art leaks into crop');
   }
 }
 // 切り出した絵（施設3つと、地図の看板に出す小さい店ロゴ）が、今の元絵・切り出し位置から作った物と同じか。
@@ -124,7 +124,7 @@ JSON.stringify(Object.fromEntries(rasterEntries.map(([id, e]) => [id, { ...e, pa
 assert.equal(anchors.status, 0, anchors.stderr);
 // 単独画像は定義と同じ寸法で、外周1pxが完全に透明。
 const singles = rasterEntries.filter(([, e]) => e.src && e.src !== new URL('../../assets/ui/map-rojiura-cinema.webp', import.meta.url).href);
-assert.equal(singles.length, 24);
+assert.equal(singles.length, 21);
 const singleCheck = spawnSync('python3', ['-c', `
 from PIL import Image
 import json,sys

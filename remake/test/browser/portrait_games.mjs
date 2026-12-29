@@ -2,7 +2,7 @@
 // 本編のゲームを layout: "portrait" で動かした時に、絵・HUD・押す所が縦の画面に収まり、タッチで動くこと。既定（横）には印が付かないこと。
 // DJ は本体のページ（remake/previews/dj/）で両方の皿と横フェーダーを一度に操作できること。
 import assert from "node:assert/strict";
-import { baseURL, suite } from "./support.mjs";
+import { baseURL, sourceStageSuite } from "./support.mjs";
 import { assertTrpgRerolls, startTrpgStory, turnToTrpgBook } from "./trpg_start.mjs";
 
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
@@ -29,7 +29,7 @@ async function hold(page, selector, ms, probe) {
   return value;
 }
 
-await suite("portrait-games", async check => {
+await sourceStageSuite("portrait-games", async check => {
   for (const [suffix, options] of [["phone", PHONE], ["short", SHORT]]) {
     await check(`desert-ride-portrait-layout-${suffix}`, async page => {
       const root = page.locator('[data-test="desert-ride"]');
@@ -262,7 +262,7 @@ await suite("portrait-games", async check => {
             assert.match(await guide.innerText(), /「戻す」か「進める」を長押し/);
             assert.deepEqual(await page.locator(".nudge:visible").allTextContents(), ["戻す", "進める"]);
           } else if (target === ".pads") {
-            assert.match(await guide.innerText(), /タップでON、もう一度でOFF.*１拍目.*かけっぱなし/);
+            assert.match(await guide.innerText(), /タップでON もう一度でOFF.*１拍目.*かけっぱなし/);
           } else if (target === ".heat") {
             assert.match(await guide.innerText(), /聴き比べ[\s\S]*リクエスト[\s\S]*チャレンジ/);
           } else if (target === "#platter-a") {

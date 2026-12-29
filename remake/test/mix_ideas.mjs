@@ -39,7 +39,7 @@ function keepsTheRecipe(id, scene, longest) {
   for (const line of spoken) {
     const shown = line.text.replace("{leaf}", longest);
     assert.ok(width(shown) <= 48 && !shown.includes("\n"), `${id}: ${shown}`);
-    if (line.speaker) assert.ok(!/。[）]?$/.test(shown), `${id}: ${shown}`);
+    assert.ok(!/[。、]/.test(shown), `${id}: ${shown}`);
     assert.ok(!/大会|審査|本番|決勝|優勝/.test(shown), `${id}: 大会の前後どちらでも読む: ${shown}`);
     assert.ok(!/半分ずつ|同じだけ|割合|対[一二三四五六七八九十\d]|[一二三四五六七八九十\d]+(割|グラム|g)|レシピ帳/.test(shown), `${id}: 割合を教えない: ${shown}`);
     const named = names.find(name => shown.includes(name));
@@ -71,7 +71,7 @@ for (const { id } of HOME_IDEAS) {
   assert.ok(spoken.length >= 3 && spoken.length <= 5, `${id}: 今夜の独り言に収まる長さ`);
   assert.ok(spoken.some(l => l.text.includes("{leaf}")), `${id}: 今夜の葉から始まる`);
   for (const line of spoken) {
-    assert.ok(["", "hajime"].includes(line.speaker) && (!line.speaker || /^（.*[^。]）$/.test(line.text)), `${id}: 夜の独り言: ${line.text}`);
+    assert.ok(["", "hajime"].includes(line.speaker) && (!line.speaker || /^（[^。、]*）$/.test(line.text)), `${id}: 夜の独り言: ${line.text}`);
     assert.ok(!/足りない|惜しい|正解|もう少し|直す/.test(line.text), `${id}: 今夜の一台を評しない: ${line.text}`);
   }
 }

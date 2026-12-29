@@ -173,7 +173,7 @@ for (const d of file.dialogues) {
     }
     assert(!line.type, `${d.dialogue_id}: no affinity, flags or rewards from the script`);
     assert.equal(typeof line.text, "string");
-    if (line.speaker) assert(!line.text.endsWith("。"), `${d.dialogue_id}: no 句点 at the end of a spoken line`);
+    assert(!/[。、]/.test(line.text), `${d.dialogue_id}: no 句読点`);
   }
   assert(!/(が(少し|かなり|大きく)?上がった|好感度|告白|恋人|付き合)/.test(JSON.stringify(d)), `${d.dialogue_id}: no growth cue or romance`);
 }

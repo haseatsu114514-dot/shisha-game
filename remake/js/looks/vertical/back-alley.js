@@ -28,13 +28,13 @@ function parcelContents({ label, reward: { skins, ramune, tickets } }) {
 
 // 聞かれたら本編の手がかりだけを教える。合言葉そのものは現地で見つける。
 function hintLine(save) {
-  if (!hasGift(save, ENTRY_GIFT)) return "……アワードの「エントリー完了」だ。\n三日月のメモが挟まってる。";
+  if (!hasGift(save, ENTRY_GIFT)) return "……アワードの「エントリー完了」だ\n三日月のメモが挟まってる";
   if (!hasGift(save, BATH_GIFT)) {
     return save.flags._kumicho_sento_introduced
-      ? `……${CH2_SENTO_NAME}の貼り紙、見たか？\n三日月が目印だ。`
-      : "侠煙堂の店主、竜二に湯処を教わりな。\nそこに妙な貼り紙があるらしいぜ。";
+      ? `……${CH2_SENTO_NAME}の貼り紙 見たか？\n三日月が目印だ`
+      : "侠煙堂の店主 竜二に湯処を教わりな\nそこに妙な貼り紙があるらしいぜ";
   }
-  return "……たまに、催しの知らせに混じってる。\n聞き逃すなよ。";
+  return "……たまに 催しの知らせに混じってる\n聞き逃すなよ";
 }
 
 export function openBackAlley(available, onReceived) {
@@ -74,7 +74,7 @@ export function openBackAlley(available, onReceived) {
     dialogue,
   ]);
   let offer = null;
-  const greeting = () => receivedGiftCount(owner) ? "……またあんたか。\n今度の合言葉は？" : "……声を落とせ。上に聞こえる。\n合言葉は？";
+  const greeting = () => receivedGiftCount(owner) ? "……またあんたか\n今度の合言葉は？" : "……声を落とせ 上に聞こえる\n合言葉は？";
   function ask() {
     offer = null;
     dialog.dataset.step = "ask";
@@ -95,7 +95,7 @@ export function openBackAlley(available, onReceived) {
   });
   function received(gift, already) {
     dialog.dataset.step = "received";
-    line.textContent = already ? "……その包みなら、もう渡したろ。" : "……いいか。俺とは会ってない。";
+    line.textContent = already ? "……その包みなら もう渡したろ" : "……いいか 俺とは会ってない";
     hint.hidden = input.hidden = true;
     back.textContent = already ? "立ち去る" : "包みをしまう";
     action.textContent = "別の合言葉";
@@ -114,9 +114,9 @@ export function openBackAlley(available, onReceived) {
     if (result.reason === "owned") return received(result.gift, true);
     if (result.reason === "invalid" || result.reason === "full") {
       if (offer) ask();
-      line.textContent = result.reason === "invalid" ? "……そいつは違う。\n誰に聞いたんだ、そんなの。"
-        : result.gift.reward.tickets ? "……くじ券がいっぱいだ。\n少し使ってから来な。"
-        : "……ラムネはもう持てないな。\n少し減らしてから来な。";
+      line.textContent = result.reason === "invalid" ? "……そいつは違う\n誰に聞いたんだ そんなの"
+        : result.gift.reward.tickets ? "……くじ券がいっぱいだ\n少し使ってから来な"
+        : "……ラムネはもう持てないな\n少し減らしてから来な";
       input.setAttribute("aria-invalid", "true");
       input.focus();
       input.select();
@@ -124,15 +124,15 @@ export function openBackAlley(available, onReceived) {
     }
     if (!result.ok) {
       line.textContent = result.reason === "conflict"
-        ? "別のタブでセーブが更新されました。最新のセーブを読み込んでください。"
-        : "保存できませんでした。空き容量や保存設定を確認して、もう一度お試しください。";
+        ? "別のタブでセーブが更新されました 最新のセーブを読み込んでください"
+        : "保存できませんでした 空き容量や保存設定を確認して もう一度お試しください";
       return;
     }
     if (!offer) {
       offer = result.gift;
       dialog.dataset.step = "offer";
       hint.hidden = input.hidden = true;
-      line.textContent = "……あんたか。ほら、例のブツだ。\n表の通りじゃ開けるなよ。";
+      line.textContent = "……あんたか ほら 例のブツだ\n表の通りじゃ開けるなよ";
       action.textContent = "包みを受け取る";
       action.focus({ preventScroll: true });
       SE.card();

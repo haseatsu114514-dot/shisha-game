@@ -31,7 +31,7 @@ const nationalBroadcast=JSON.parse(fs.readFileSync(new URL('../data/broadcast.js
 assert(nationalBroadcast.rivalComments.length && nationalBroadcast.rivalFeed.length);
 assert(!/なる選手|あげは|神崎|クラウド|アダム|みんと/.test(JSON.stringify(nationalBroadcast)));
 for (const [pack,expected] of [['fluffy',/ふわっと/],['normal',/均等/],['firm',/しっかり/]]) {
- const lines=text('packed',{...cs,pack});assert.match(lines,expected);assert.match(lines,/ミント 8g、ストロベリー 4g/);
+ const lines=text('packed',{...cs,pack});assert.match(lines,expected);assert.match(lines,/ミント 8g・ストロベリー 4g/);
  assert(!/成功|失敗|完璧/.test(lines));
 }
 assert.match(text('packed',{...cs,mix:{mint:12,afsahr_strawberry:0}}),/一本で/);
@@ -219,7 +219,7 @@ assert(!nationalInterludeSpeakers.some(s=>['uezono','naru','adam','minto','ageha
  for (const [pack,expected] of [['fluffy',/ふわっと/],['normal',/均等/],['firm',/しっかり/]]) {
   const d=say('packed',undefined,{...c4,pack});
   assert(d.lines.some(l=>l.speaker==='da_silva')&&d.lines.some(l=>l.speaker==='emil'),'chapter4 packed uses its judges');
-  assert.match(d.lines.map(l=>l.text).join('\n'),expected);assert.match(d.lines.map(l=>l.text).join('\n'),/ミント 8g、ストロベリー 4g/);
+  assert.match(d.lines.map(l=>l.text).join('\n'),expected);assert.match(d.lines.map(l=>l.text).join('\n'),/ミント 8g・ストロベリー 4g/);
  }
  assert(!lines('packed',undefined,{...c4,mix:{mint:12,afsahr_strawberry:NaN}}).includes('NaN'));
  // 蒸らしの間は、なる・王煙楼・シェイクの三人それぞれの待ち方を見せる。

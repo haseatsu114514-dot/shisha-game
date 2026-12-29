@@ -1,3 +1,4 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -53,7 +54,7 @@ async function twistStep(page) {
 // 劇場（と劇場の中で選ぶ札）が片付いて、結果の窓が出るまで待つ
 async function settled(p){await p.waitForFunction(()=>document.querySelector('[data-test="trpg-settle"]')&&!document.querySelector('.trpg-roll-show'),null,{timeout:20000});}
 // 劇場の中で選ぶ札（2026-11-27 オーナー決定: スキルは劇場の中で選ぶ）を、その画面の大きさで撮って、丸ごと見えて押せる 44px 以上の札かを見る
-async function fitShow(p,label,tests){await settledPreview(p);await p.mouse.move(0,0);await assertTrpgChoiceFits(p,tests);await p.screenshot({path:path.join(out,label+'.png')});}
+async function fitShow(p,label,tests){await settledPreview(p);await p.mouse.move(0,0);await assertTrpgChoiceFits(p,tests);await savePortrait(p, {path:path.join(out,label+'.png')});}
 async function fitRerolls(p, label) {
   await ctl(p, 'trpg-show-keep').waitFor({ timeout: 20000 });
   const rerolls = await assertTrpgRerolls(p);
@@ -108,7 +109,7 @@ async function fitPreparation(p, label, tests) {
       }
       return errors;
     }, tests);
-    await p.screenshot({ path: path.join(out, screen + '.png') });
+    await savePortrait(p, { path: path.join(out, screen + '.png') });
     assert.deepEqual(failures, [], screen);
   }
 }
@@ -144,7 +145,7 @@ async function fit(p,label){
  const saveFailure=async v=>{
   if(v.failures.length||!v.hits.every(Boolean)){
    fs.writeFileSync(path.join(out,label+'-probe-failure.json'),JSON.stringify({probe:v,layout:await p.evaluate(layoutSnapshot)},null,2)+'\n');
-   await p.screenshot({path:path.join(out,label+'-probe-failure.png')});
+   await savePortrait(p, {path:path.join(out,label+'-probe-failure.png')});
   }
  };
  const visibility=[];
@@ -203,10 +204,10 @@ async function fit(p,label){
    assert(textSize>=11.9,label+' helper explanation must remain readable');
  }
 
- results.push({label,visibility,...metrics});await p.screenshot({path:path.join(out,label+'.png')});
+ results.push({label,visibility,...metrics});await savePortrait(p, {path:path.join(out,label+'.png')});
  } catch(error) {
   fs.writeFileSync(path.join(out,label+'-failure.json'),JSON.stringify(await p.evaluate(layoutSnapshot),null,2)+'\n');
-  await p.screenshot({path:path.join(out,label+'-failure.png')});
+  await savePortrait(p, {path:path.join(out,label+'-failure.png')});
   throw error;
  }
 }
@@ -345,7 +346,7 @@ try{
  assert.equal(Object.keys(seeds).length,3);
  for(const [grade,seed] of Object.entries(seeds)){
    const c=await browser.newContext({viewport:phone});const p=await c.newPage();await p.goto(base+`trpg-preview.html?harness=1&scenario=ordinary-cup&seed=${seed}`);await startTrpgStory(p);await lines(p);await declare(p);
-   const shown=await rollTrpgCheck(p,{press:async selector=>{await p.locator(selector).click();if(selector==='[data-test="trpg-roll"]'){assert(await ctl(p,'trpg-roll').isDisabled());await p.screenshot({path:path.join(out,'rolling-'+grade+'.png')});}}});
+   const shown=await rollTrpgCheck(p,{press:async selector=>{await p.locator(selector).click();if(selector==='[data-test="trpg-roll"]'){assert(await ctl(p,'trpg-roll').isDisabled());await savePortrait(p, {path:path.join(out,'rolling-'+grade+'.png')});}}});
    assert.equal(shown.reroll,grade!=='success','The show offers a reroll exactly when the roll does not succeed');
    await ctl(p,'trpg-settle').waitFor();assert.equal(await ctl(p,'trpg-roll-total').getAttribute('data-grade'),grade);await fit(p,'grade-'+grade);await c.close();
  }

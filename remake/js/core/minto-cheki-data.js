@@ -9,7 +9,7 @@ const cheki = (slug, label) => ({ id: `minto_cheki_${slug}`, cg: `cg_minto_cheki
 const solo = (slug, label, words) => ({
   ...cheki(slug, label), scene: `minto_cheki_${slug}`, kind: "solo",
   name: `みんとのチェキ（${label}）`, cost: MINTO_CHEKI_PRICE,
-  description: `PEPPERMINTで頼んだチェキ。余白に『${words}』。`,
+  description: `PEPPERMINTで頼んだチェキ 余白に『${words}』`,
 });
 const twoShot = (slug, label, description, picturedSolo = false) => ({
   ...cheki(slug, label), scene: `minto_twoshot_${slug}`, kind: "twoShot", twoShot: true,
@@ -20,7 +20,7 @@ const secret = (slug, label, words) => ({
   id: `minto_secret_cheki_${slug}`, cg: `cg_minto_secret_cheki_${slug}`, label,
   scene: `minto_secret_cheki_${slug}`, kind: "secret", secret: true,
   name: `ないしょのチェキ（${label}）`, cost: 0,
-  description: `閉店後の店で撮った、私服のみんと。トレイの下からこっそりくれた。余白に『${words}』。`,
+  description: `閉店後の店で撮った 私服のみんと トレイの下からこっそりくれた 余白に『${words}』`,
 });
 
 /** 頼んで撮るチェキ（無作為・被りなし） */
@@ -37,10 +37,10 @@ export const MINTO_CHEKIS = Object.freeze([
 
 /** 会話の流れで撮って渡すチェキ（2ショットと一人。既存来店イベントと同じ順） */
 export const MINTO_TWOSHOT_CHEKIS = Object.freeze([
-  twoShot("stiff_peace", "かたいピース", "常連さんのおごりで、みんなの前で撮った2ショット。余白に『かたいよ〜？ 次は笑ってね』。"),
-  twoShot("drink", "ピンクのソーダ", "水分をとっていなかった日に、飲んだ証拠にと、みんとが撮ってくれた一枚。余白に『ちゃんと 飲んでね♡』。", true),
-  twoShot("horns_prank", "ツノのいたずら", "シャッターの直前に、みんとが両手で指のツノを立てた一枚。余白に『小悪魔の いたずら♡』。", true),
-  twoShot("side_by_side", "相性チェック", "「シーシャ相性チェック」のプレゼントに、みんとが撮ってくれた一枚。余白に『相性 ばっちり♡』。", true),
+  twoShot("stiff_peace", "かたいピース", "常連さんのおごりで みんなの前で撮った2ショット 余白に『かたいよ〜？ 次は笑ってね』"),
+  twoShot("drink", "ピンクのソーダ", "水分をとっていなかった日に 飲んだ証拠にと みんとが撮ってくれた一枚 余白に『ちゃんと 飲んでね♡』", true),
+  twoShot("horns_prank", "ツノのいたずら", "シャッターの直前に みんとが両手で指のツノを立てた一枚 余白に『小悪魔の いたずら♡』", true),
+  twoShot("side_by_side", "相性チェック", "「シーシャ相性チェック」のプレゼントに みんとが撮ってくれた一枚 余白に『相性 ばっちり♡』", true),
 ].map(Object.freeze));
 
 /** こっそりくれる私服の一枚 */

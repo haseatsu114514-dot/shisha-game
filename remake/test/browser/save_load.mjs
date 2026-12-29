@@ -476,7 +476,7 @@ await suite("save-load", async check => {
       assert.doesNotMatch(await shop.getAttribute("aria-label"), /在店：/);
       await pin("tonari");
       assert.match(await blockReason(), /この後もtonari.*別のところ/);
-      assert.match(await action.getAttribute("aria-label"), /この後、必須の予定あり/);
+      assert.match(await action.getAttribute("aria-label"), /この後 必須の予定あり/);
       assert(await action.isDisabled(), "no earlier paid visit can start");
       assert.deepEqual(await progress(), before, "blocked selection must not charge or consume time/visits");
       // 320×568 では tonari の「仕事」が全体表示の家に重なる。Dr.fookahを選んでから家の看板を押す。
@@ -537,7 +537,7 @@ await suite("save-load", async check => {
     assert(finished.sketch && finished.submitted, "DAY11 fixed submission must actually finish");
     await pin("tonari");
     assert.equal(await blockReason(), "", "completed event must not permanently suppress visits");
-    assert.doesNotMatch(await action.getAttribute("aria-label"), /この後、必須の予定あり/);
+    assert.doesNotMatch(await action.getAttribute("aria-label"), /この後 必須の予定あり/);
     assert(await action.isEnabled());
   }, options);
 

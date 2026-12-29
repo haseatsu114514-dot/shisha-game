@@ -30,7 +30,7 @@ for (const [id, scene] of Object.entries(scenes)) {
   }
   for (const line of lines) {
     assert.equal(typeof line.text, "string", `${id}: 台詞の行には text がある`);
-    assert.doesNotMatch(line.text, /\n|が(少し|かなり|大きく)?上がった。/, `${id}: 手動改行・報酬の言い回しを入れない`);
+    assert.doesNotMatch(line.text, /\n|が(少し|かなり|大きく)?上がった(?=[ 。]|$)/, `${id}: 手動改行・報酬の言い回しを入れない`);
     assert.doesNotMatch(line.text, /大会|本番|明日の/, `${id}: 大会の前後どちらでも読めるよう、大会を前提にしない`);
   }
 }

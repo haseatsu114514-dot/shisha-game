@@ -37,7 +37,7 @@ newGame();
   const leaf = ensureFlavorLife({ mix: { vanilla: 12 } }, { vanilla: { mix_life: .9 } });
   assert.match(flavorLeafDescription(leaf), /残り3\.5\/3\.5枚/);
   applyLeafDamage(leaf, .5);
-  assert.match(flavorLeafDescription(clone(leaf)), /残り3\/3\.5枚、使用中の葉は茶色/);
+  assert.match(flavorLeafDescription(clone(leaf)), /残り3\/3\.5枚 使用中の葉は茶色/);
 }
 
 // 2) 蒸らし→提供で傷んだ葉が、調整の場面（別画面＋途中SAVE/LOAD）へそのまま引き継がれる。

@@ -88,19 +88,19 @@ export function mixImpressionComment(judge, round, cs) {
   if (!now || now.outside) return null;
   const change = compare(now, reading(records[index - 1]));
   if (judge === "dr_charcoal") {
-    if (change?.label === "立て直し") return "先ほどより、今の熱加減が私には合います";
-    if (last && records.every(r => recordedTemperatureState(r) === true)) return "最後まで、熱の加減が私にはちょうどいいです";
-    if (index === 1 && change) return "調整の前も後も、私には心地よい熱加減です";
-    if (!index) return "一口目の熱加減、私にはちょうどいいですね";
+    if (change?.label === "立て直し") return "先ほどより 今の熱加減が私には合います";
+    if (last && records.every(r => recordedTemperatureState(r) === true)) return "最後まで 熱の加減が私にはちょうどいいです";
+    if (index === 1 && change) return "調整の前も後も 私には心地よい熱加減です";
+    if (!index) return "一口目の熱加減 私にはちょうどいいですね";
     return null;
   }
   if (!["uezono", "samechan", "emil"].includes(judge)) return null;
 
   const note = prominentNote(now);
   if (change?.label === "立て直し") return {
-    uezono: "さっきより、今の一口のほうが僕は好きだねえ",
+    uezono: "さっきより 今の一口のほうが僕は好きだねえ",
     samechan: "わしには今のほうがしっくりくるのう",
-    emil: "私なら、今の一口をもう一度頼むよ",
+    emil: "私なら 今の一口をもう一度頼むよ",
   }[judge];
   if (change?.note) {
     const shift = change.up ? "はっきり" : "穏やかに";
@@ -111,9 +111,9 @@ export function mixImpressionComment(judge, round, cs) {
     }[judge];
   }
   if (change && last && note && note === prominentNote(reading(records[index - 1]))) return {
-    uezono: `さっきの${note}、今も感じるねえ`,
+    uezono: `さっきの${note} 今も感じるねえ`,
     samechan: `わしには今も${note}が印象に残るのう`,
-    emil: `もう一度吸っても、${note}が印象に残るよ`,
+    emil: `もう一度吸っても ${note}が印象に残るよ`,
   }[judge];
   if (!note || index) return null;
   return {

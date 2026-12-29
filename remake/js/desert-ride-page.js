@@ -17,7 +17,7 @@ const app = document.getElementById("desert-app");
 initStandaloneMinigame("desert");
 const readBest = (key = KEY) => { try { const v = JSON.parse(localStorage.getItem(key) || "null"); return v && Number.isFinite(v.score) ? v : null; } catch { return null; } };
 let reduce = calmFlash();
-function menu(message = "狙いは、S。") {
+function menu(message = "狙いは S") {
   const best = readBest(), easyBest = readBest(EASY_KEY);
   const bests = desertDisplayBests({ easyBest, bests: best?.bests });
   const reduceBox = el("input", { type: "checkbox", dataset: { test: "desert-page-reduce" }, onchange: e => { reduce = e.target.checked; } });
@@ -52,7 +52,7 @@ function menu(message = "狙いは、S。") {
     } });
     app.hidden = false;
     const last = results.at(-1);
-    menu(last ? `前回 ${last.score.toLocaleString("ja-JP")}点 ／ ${last.rank}` : "狙いは、S。");
+    menu(last ? `前回 ${last.score.toLocaleString("ja-JP")}点 ／ ${last.rank}` : "狙いは S");
   };
   // 出さない行は null。replaceChildren は null を「null」という文字で入れてしまうので、外してから並べる。
   app.replaceChildren(...[
@@ -74,7 +74,7 @@ function menu(message = "狙いは、S。") {
       el("button.btn", { type: "button", text: "練習から始める", dataset: { test: "desert-page-tutorial" }, onclick: start(true) }),
     ]),
     el("p", { style: { marginTop: "16px" } }, [el("label", [reduceBox, el("span", { text: "動きを減らす（揺れ・閃光・速度線なし）" })])]),
-    best?.beatNoor ? el("p", { text: "ヌールに勝った。なるが、砂丘で待っている。", dataset: { test: "desert-page-naru" } }) : null,
+    best?.beatNoor ? el("p", { text: "ヌールに勝った なるが 砂丘で待っている", dataset: { test: "desert-page-naru" } }) : null,
   ].filter(Boolean));
 }
 menu();

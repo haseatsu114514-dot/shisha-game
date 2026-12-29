@@ -2,12 +2,12 @@
 import { state } from "./state.js";
 import { presentNight } from "./growth.js";
 
-export async function chapterGrowthNight(owner, isCurrent, options = {}) {
+export async function chapterGrowthNight(owner, isCurrent) {
   if (!isCurrent()) return false;
   const previousDay = owner.growthDay ?? state.day;
   owner.growthDay = state.day;
   if (state.day > previousDay) {
-    await presentNight(options);
+    await presentNight();
     if (!isCurrent()) return false;
   }
   return true;

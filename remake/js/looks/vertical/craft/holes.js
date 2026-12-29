@@ -13,7 +13,6 @@ import { HOLE_TEMPLATES, DEFAULT_HOLE_TEMPLATE, ringsForTemplate } from "../../.
 import { TUTORIAL_STEP_HELP } from "../../../craft/bench-ui.js";
 import { sayLines, speech } from "./tutorial.js";
 
-const FOIL = imgFileUrl("ui/making/foil_interactive_top.webp");
 // 箔の上の穴の半径（箔の幅を200とした値。試作の HOLE_R）。本編の穴の深さ（.foil-hole の shallow・small・wide・large）ごと
 // 2026-12-05 #4874: 旧 3／4／5 は小さすぎて（画面で直径 5〜9px・差は1〜2px）針先の輪の内側に隠れ、浅い／深いの差が見えなかった。
 // 実際の穴径比（0.2：1：1.35：1.7）を保ったまま、輪より外へはみ出す大きさへ広げた（判定・採点は本編の HOLE_SIZES のまま変えない）
@@ -91,11 +90,11 @@ export const holesView = {
   persist: true, // 配置選び→穴あけ→結果で本編が部品を作り直しても、同じ画面のまま描き替える（結果の間も開けた穴を残す）
   // 説明のスポットライトの段（craft/tutorial.js）。本編の説明の文を段に分け、アルミ・刺す・開けた穴の数を順に指す
   tutorial: ({ text, lines, extras, mode }) => text === HOLES_HELP ? [
-    { target: "foil", say: "穴が多いほど吸いは軽く、少ないほど重くなる" },
-    { target: ["cards", "foil"], say: "狙う吸い感に合わせて、配置を選べ" },
-    { target: "foil", say: "針先の輪がひし形に重なったら押せ。見送ってもまた狙えるぞ" },
-    { target: "poke", label: "浅い穴は対象外。GOOD以上を続けるとCOMBOだ", say: "金色で離せ。押す長さを揃えるんだ" },
-    { target: "draw", say: "白い点が今の吸い感、点線の輪が完成予想だ" },
+    { target: "foil", say: "穴が多いほど吸いは軽く 少ないほど重くなる" },
+    { target: ["cards", "foil"], say: "狙う吸い感に合わせて 配置を選べ" },
+    { target: "foil", say: "針先の輪がひし形に重なったら押せ 見送ってもまた狙えるぞ" },
+    { target: "poke", label: "浅い穴は対象外 GOOD以上を続けるとCOMBOだ", say: "金色で離せ 押す長さを揃えるんだ" },
+    { target: "draw", say: "白い点が今の吸い感 点線の輪が完成予想だ" },
   ] : [
     // 一覧の行は、二文以上なら一文ずつの段にする（2行に収める）
     ...(mode === "drill" && extras.some(line => line.label === "狙う")
@@ -122,7 +121,9 @@ export const holesView = {
     const needle = liveSvg.firstElementChild;
     const grow = needle.querySelector(".vtc-grow"), halo = needle.querySelector(".vtc-grow-halo"), pressArc = needle.querySelector(".vtc-press-arc");
     const dots = el("div.vtc-foil-dots"); // 前回の穴の開け直しで押す穴
-    const foil = el("div.vtc-foil", { dataset: { test: "vt-holes-foil" } }, [el("img", { src: FOIL, alt: "", draggable: "false" }), marks, dots]);
+    const foil = el("div.vtc-foil", { dataset: { test: "vt-holes-foil" } }, [el("img", {
+      src: imgFileUrl("ui/making/foil_interactive_top.webp"), alt: "", draggable: "false",
+    }), marks, dots]);
     const pic = el("div.vtc-holes-pic", [foil]);
 
     // ---- 配置選び
@@ -142,9 +143,10 @@ export const holesView = {
     const count = el("span.vtc-hole-count", { role: "img", dataset: { test: "vt-holes-count" }, html: icon(HOLES_ICON) }, [countNum, countAll, currentRing]);
     const next = el("button.vtc-cta.vtc-hole-next", { type: "button", hidden: true, dataset: { test: "vt-holes-next" } });
     const timing = el("b", { text: "◆ で押す" }), length = el("b", { text: "金色で離す" });
+    const positionLabel = el("small", { text: "押す位置" });
     const lengthLabel = el("small", { text: "押す長さ" });
     const judges = el("div.vtc-judges", { "aria-live": "polite", "aria-atomic": "true", dataset: { test: "vt-holes-judge" } }, [
-      el("span", [el("small", { text: "押す位置" }), timing]),
+      el("span", [positionLabel, timing]),
       el("span", [lengthLabel, length]),
     ]);
     const streak = el("b", { text: "0" });
@@ -375,13 +377,15 @@ export const holesView = {
     }
 
     // 判定は操作の上に二つだけ。穴に数字や判定札を重ねない。
-    function drawFeedback({ timing: mark, depth, combo: chain }, holes = []) {
+    function drawFeedback({ timing: mark, depth, combo: chain }, holes = [], pressing = false) {
       const retry = holes.length >= 2 && holes.at(-1).depth === "shallow" && holes.at(-2).depth === "shallow";
       const missed = versus && MISSED[mark];
-      const label = missed ? "指を離して" : retry ? "金色まで長押し" : "押す長さ";
+      const action = missed ? "空打ち（＋0穴）" : "押す位置";
+      if (positionLabel.textContent !== action) positionLabel.textContent = action;
+      const label = missed ? (pressing ? "指を離して" : "もう一度") : retry ? "金色まで長押し" : "押す長さ";
       if (lengthLabel.textContent !== label) lengthLabel.textContent = label;
       const position = MISSED[mark] || mark || "◆ で押す";
-      const size = missed ? "◆を待つ" : LENGTH[depth] || (MISSED[mark] ? "―" : "金色で離す");
+      const size = missed ? (pressing ? "◆を待つ" : "◆で押す") : LENGTH[depth] || (MISSED[mark] ? "―" : "金色で離す");
       if (timing.textContent !== position) {
         timing.textContent = position;
         timing.dataset.tone = MISSED[mark] ? "miss" : "hit";
@@ -408,11 +412,11 @@ export const holesView = {
       },
       coach: () => panel?.craftStep?.coach || ({
         choose: !versus && cards.childElementCount > 3
-          ? "穴が多いほど軽くなるぞ。札を左に滑らせると12穴も選べる"
-          : "穴が多い・大きいと軽く、少ないと重くなるぞ。",
-        next: "次はもう一つ内側の目印を狙え。",
-        done: "タイミングと穴の揃いを見てみよう。",
-      })[ctrlSig.split("|")[0]] || (holeCount === 0 ? "輪をひし形に合わせろ。見送ってもまた狙えるぞ。" : "目印で押せ。毎回同じ長さで離すんだ。"),
+          ? "穴が多いほど軽くなるぞ 札を左に滑らせると12穴も選べる"
+          : "穴が多い・大きいと軽く 少ないと重くなるぞ",
+        next: "次はもう一つ内側の目印を狙え",
+        done: "タイミングと穴の揃いを見てみよう",
+      })[ctrlSig.split("|")[0]] || (holeCount === 0 ? "輪をひし形に合わせろ 見送ってもまた狙えるぞ" : "目印で押せ 毎回同じ長さで離すんだ"),
       thermo: () => null, // 試作の穴あけは温度計を出さない（箔を真ん中に大きく）
       sync(livePanel, bench) {
         panel = livePanel;
@@ -456,8 +460,8 @@ export const holesView = {
         renderCursor(active.cursor);
         const { holes, feedback } = active;
         // 初めて押すまでは説明を残す。タイミングと穴の大きさは一緒に読み上げる。
-        if (hasPressed && (feedback.depth || !active.cursor.pressing)) {
-          drawFeedback(feedback, holes);
+        if (hasPressed && (feedback.depth || !active.cursor.pressing || (versus && MISSED[feedback.timing]))) {
+          drawFeedback(feedback, holes, active.cursor.pressing);
           attr(judges, "aria-busy", "false");
         }
         drawCount(holes, active.planned);

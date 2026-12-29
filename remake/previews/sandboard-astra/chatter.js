@@ -1,29 +1,29 @@
 // 砂丘での二人の呼び方は ch4_desert.json に合わせる。左がヌール、右がなる。
 const calls = {
-  start: [["ハジメ、手加減しないよ！", "serious"], ["はじめ、勝負だ！", "excited"]],
-  startFast: [["今日の砂、速いでしょ？", "smile"], ["おっ、板が走るな！", "smile"]],
-  bolt: [["あっ、それも拾うの？", "surprise"], ["よく拾ったな！", "smile"]],
-  extended: [["えっ、まだ加速するの？", "surprise"], ["そこでつなぐか！", "surprise"]],
-  flow: [["そこ、私も狙ってた！", "serious"], ["その砂、よく滑るだろ？", "normal"]],
-  boost: [["わっ、ハジメが本気だ！", "surprise"], ["ここまで取っといたのか！", "serious"]],
-  trick: [["くるっときれいに回ったね！", "smile"], ["おっ、いい回転だ！", "smile"]],
-  double: [["目、回ってない？", "normal"], ["今の、あとで教えろよ！", "smile"]],
-  land: [["着地、私より上手かも！", "blush"], ["膝、うまく使ったな！", "normal"]],
-  near: [["ひゃっ、すれすれ！", "surprise"], ["今の、わざと寄せたのか？", "surprise"]],
+  start: [["ハジメ 手加減しないよ！", "serious"], ["はじめ 勝負だ！", "excited"]],
+  startFast: [["今日の砂 速いでしょ？", "smile"], ["おっ 板が走るな！", "smile"]],
+  bolt: [["あっ それも拾うの？", "surprise"], ["よく拾ったな！", "smile"]],
+  extended: [["えっ まだ加速するの？", "surprise"], ["そこでつなぐか！", "surprise"]],
+  flow: [["そこ 私も狙ってた！", "serious"], ["その砂 よく滑るだろ？", "normal"]],
+  boost: [["わっ ハジメが本気だ！", "surprise"], ["ここまで取っといたのか！", "serious"]],
+  trick: [["くるっときれいに回ったね！", "smile"], ["おっ いい回転だ！", "smile"]],
+  double: [["目 回ってない？", "normal"], ["今の あとで教えろよ！", "smile"]],
+  land: [["着地 私より上手かも！", "blush"], ["膝 うまく使ったな！", "normal"]],
+  near: [["ひゃっ すれすれ！", "surprise"], ["今の わざと寄せたのか？", "surprise"]],
   smash: [["岩まで吹っ飛んだ！", "surprise"], ["岩ごとかよ！", "surprise"]],
-  recover: [["もう立てたの？　速い！", "smile"], ["よし、戻ってきたな！", "excited"]],
-  fall: [["大丈夫？　焦らないで！", "sad"], ["慌てんな、まだいける！", "serious"]],
-  passed: [["あっ、抜いたなー！", "surprise"], ["くっそ、そこで抜くか！", "serious"]],
-  pass: [["お先に、ハジメ！", "smile"], ["そこ、空いてたぜ！", "smile"]],
-  ahead: [["私を置いてく気？", "sad"], ["くっそ、いい滑りだな！", "smile"]],
-  behind: [["ほら、追いついてみて！", "normal"], ["追いついてこいよ！", "excited"]],
-  close: [["ふふ、いい勝負だね！", "blush"], ["並ぶと燃えるな！", "excited"]],
-  hill: [["この坂、私のお気に入り！", "smile"], ["もう一本滑りてえな！", "smile"]],
-  fun: [["ハジメ、楽しいでしょ？", "smile"], ["ははっ、楽しいなこれ！", "excited"]],
-  sand: [["口、閉じて！　砂入るよ！", "serious"], ["……口に砂、入った", "sad"]],
-  finishAhead: [["まだ追いつけるもん！", "serious"], ["まだだ、追い抜くぞ！", "serious"]],
+  recover: [["もう立てたの？　速い！", "smile"], ["よし 戻ってきたな！", "excited"]],
+  fall: [["大丈夫？　焦らないで！", "sad"], ["慌てんな まだいける！", "serious"]],
+  passed: [["あっ 抜いたなー！", "surprise"], ["くっそ そこで抜くか！", "serious"]],
+  pass: [["お先に ハジメ！", "smile"], ["そこ 空いてたぜ！", "smile"]],
+  ahead: [["私を置いてく気？", "sad"], ["くっそ いい滑りだな！", "smile"]],
+  behind: [["ほら 追いついてみて！", "normal"], ["追いついてこいよ！", "excited"]],
+  close: [["ふふ いい勝負だね！", "blush"], ["並ぶと燃えるな！", "excited"]],
+  hill: [["この坂 私のお気に入り！", "smile"], ["もう一本滑りてえな！", "smile"]],
+  fun: [["ハジメ 楽しいでしょ？", "smile"], ["ははっ 楽しいなこれ！", "excited"]],
+  sand: [["口 閉じて！　砂入るよ！", "serious"], ["……口に砂 入った", "sad"]],
+  finishAhead: [["まだ追いつけるもん！", "serious"], ["まだだ 追い抜くぞ！", "serious"]],
   finishBehind: [["先に着いちゃうよー！", "smile"], ["最後まで気は抜かねえよ", "normal"]],
-  finishClose: [["やだ、負けたくない！", "serious"], ["絶対に負けねえ！", "serious"]],
+  finishClose: [["やだ 負けたくない！", "serious"], ["絶対に負けねえ！", "serious"]],
 };
 
 // 先頭の走行距離で間を空け、抜きつ抜かれつや技の直後を優先する。
@@ -105,27 +105,27 @@ export function finishLine(r, delta, previous, firstLead = 0, photo = false) {
   const naru = r.race.who === "naru";
   if (!r.race.won) return ["smile", naru ? "今度はどこで仕掛けてくる？" : "次はどこで私を抜くつもり？"];
   if (r.maxCombo >= 10) return ["surprise", naru ? `${r.maxCombo}コンボ？　よくつないだな！` : `${r.maxCombo}コンボ！　どこまで続くの？`];
-  return ["serious", naru ? "もう一本！　このまま帰れるかよ。" : "ハジメの通ったとこ、次は私が行く！"];
+  return ["serious", naru ? "もう一本！　このまま帰れるかよ" : "ハジメの通ったとこ 次は私が行く！"];
 }
 
 function reaction(r, delta, firstLead, photo) {
   const naru = r.race.who === "naru";
   const { won } = r.race;
   if (won && firstLead < 0) return ["surprise", naru ? "最後の最後で差すかよ！" : "もう勝ったと思ってたのに！"];
-  if (!won && firstLead > 0) return ["smile", naru ? "よっしゃ、最後に抜き返したぜ！" : "追いついた！　もう、息が……！"];
+  if (!won && firstLead > 0) return ["smile", naru ? "よっしゃ 最後に抜き返したぜ！" : "追いついた！　もう 息が……！"];
   if (photo) return won
-    ? ["surprise", naru ? "うっそ、板の先っぽかよ！" : "えっ、私が先だと思ったのに！"]
-    : ["smile", naru ? "ふぅ……今のは危なかったぜ。" : "ふふっ、最後は息、止めてたよ。"];
+    ? ["surprise", naru ? "うっそ 板の先っぽかよ！" : "えっ 私が先だと思ったのに！"]
+    : ["smile", naru ? "ふぅ……今のは危なかったぜ" : "ふふっ 最後は息 止めてたよ"];
   if (delta < 0) return won
     ? ["surprise", naru ? "また速くなってる！　もう一本だ！" : "また速くなったの？　ずるい！"]
-    : ["serious", naru ? "タイム縮めたな。次も逃げ切るぜ！" : "さっきより速いね。次は危ないかも。"];
+    : ["serious", naru ? "タイム縮めたな 次も逃げ切るぜ！" : "さっきより速いね 次は危ないかも"];
   if (!won) {
-    if (r.falls > r.recoveries) return ["serious", naru ? "転んだらすぐ「復帰」だ！" : "転んだ瞬間に「復帰」、押してみて！"];
-    if (!r.boosts) return ["normal", naru ? "金色の砂でブースト、試したか？" : "金色の砂でブーストしてみて！"];
-    if (!r.perfect) return ["normal", naru ? "白線が黄色に入るまで待てよ。" : "白線が黄色に入ったら着地だよ。"];
-    return ["smile", naru ? "ははっ、次も先に着くぜ！" : "もう一本行く？　私、まだ滑れるよ！"];
+    if (r.falls > r.recoveries) return ["serious", naru ? "転んだらすぐ「復帰」だ！" : "転んだ瞬間に「復帰」 押してみて！"];
+    if (!r.boosts) return ["normal", naru ? "金色の砂でブースト 試したか？" : "金色の砂でブーストしてみて！"];
+    if (!r.perfect) return ["normal", naru ? "白線が黄色に入るまで待てよ" : "白線が黄色に入ったら着地だよ"];
+    return ["smile", naru ? "ははっ 次も先に着くぜ！" : "もう一本行く？　私 まだ滑れるよ！"];
   }
   if (r.bestTrick >= 720) return ["surprise", naru ? "二回転まで決めて勝つのかよ！" : "二回転に見とれちゃった！"];
-  if (!r.falls) return ["smile", naru ? "一度も転ばねえんだもんなあ。" : "一回も転ばなかったね、ハジメ！"];
-  return ["serious", naru ? "もう一本だ。次は負けねえ！" : "悔しい！　もう一回、同じ坂で！"];
+  if (!r.falls) return ["smile", naru ? "一度も転ばねえんだもんなあ" : "一回も転ばなかったね ハジメ！"];
+  return ["serious", naru ? "もう一本だ 次は負けねえ！" : "悔しい！　もう一回 同じ坂で！"];
 }

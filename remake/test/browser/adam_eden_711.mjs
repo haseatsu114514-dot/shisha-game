@@ -1,6 +1,6 @@
 // #711: focused adopted-art rendering on the real game entry, PC and touch.
 // Uses existing Playwright/preview infrastructure; installs or fetches nothing.
-// Screenshots still require visual review of color, identity, labels and texture.
+// 旧画面の数値と遷移の検査。見た目の確認は本編の縦画面で行う。
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,8 +22,6 @@ const report = { test: 'adam-eden-711', ref: process.env.TEST_REF || null, prHea
   rule: 'Adam anatomical left green/right red; front screen left red/right green. Adopted EDEN interior apple pairs screen left green/right red.',
   visualReviewRequired: true, chapterPlaythrough: false, cases: [] };
 function saveReport() {
-  report.screenshotBytes = fs.readdirSync(OUT).filter(x => x.endsWith('.jpg'))
-    .reduce((total, filename) => total + fs.statSync(path.join(OUT, filename)).size, 0);
   fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(report, null, 2) + '\n');
 }
 saveReport();
@@ -44,13 +42,6 @@ async function setup(page) {
     ui.clearScreen();
     window.A711 = { core, data, ui, vn };
   });
-}
-
-async function shot(page, stem) {
-  // Opaque game screenshots stay small; original alpha is measured separately.
-  const filename = `${stem}.jpg`;
-  await page.screenshot({ path: path.join(OUT, filename), type: 'jpeg', quality: 80 });
-  return filename;
 }
 
 async function advance(page, touch) {
@@ -160,8 +151,6 @@ async function textFits(page, selector) {
 }
 
 async function runScene(page, row, touch) {
-  const prefix = row.device + '-' + row.name;
-  row.screenshots = [];
   if (row.name === 'expressions') {
     await page.evaluate(faces => {
       A711.task = A711.vn.play({ dialogue_id: '__issue711_expressions',
@@ -180,7 +169,6 @@ async function runScene(page, row, touch) {
       assert.equal(m.width, 896); assert.equal(m.height, 1200); assert.equal(m.position, 'center');
       assert.equal(m.edges, 0); assert(m.transparent > 0 && m.headTop >= m.stage.top - .5, JSON.stringify(m));
       row.expressions.push({ face, ...m });
-      row.screenshots.push(await shot(page, `${prefix}-${face}`));
       if (i < FACES.length - 1) await advance(page, touch);
     }
     assert.equal(new Set(row.expressions.map(x => JSON.stringify(x.box))).size, 1, 'Expression frame moved');
@@ -195,7 +183,6 @@ async function runScene(page, row, touch) {
     assert(row.images.some(x => x.src.endsWith('/img/ui/character_intros/graphic/adam.webp') && x.width === 1024 && x.height === 1024));
     assert(row.images.some(x => x.src.endsWith('/img/ui/character_intros/graphic/bg_adam.webp') && x.width === 1024 && x.height === 1672));
     row.text = await textFits(page, '.cutin .ci-title, .cutin .ci-name, .cutin .ci-line');
-    row.screenshots.push(await shot(page, prefix));
     await page.evaluate(() => A711.task);
     assert.equal(await page.locator('.cutin').count(), 0);
   } else if (row.name === 'map-and-entry') {
@@ -225,7 +212,6 @@ async function runScene(page, row, touch) {
         contained: logo.top >= shield.top && logo.bottom <= shield.bottom };
     });
     assert(row.pin.centerError < .1 && row.pin.contained, JSON.stringify(row.pin));
-    row.screenshots.push(await shot(page, prefix + '-pin'));
     if (touch) await page.locator('[data-test="map-go"]').tap();
     else await page.locator('[data-test="map-go"]').click();
     const card = page.locator('[data-test="store-arrival"][data-store="adam"]');
@@ -233,13 +219,11 @@ async function runScene(page, row, touch) {
     row.entryImages = await images(page, '[data-test="store-arrival"][data-store="adam"] img');
     assert(row.entryImages.some(x => x.src.endsWith('/store_logos/eden.webp')));
     await page.waitForTimeout(180);
-    row.screenshots.push(await shot(page, prefix + '-arrival'));
     await page.waitForFunction(() => A711.arrived);
     row.background = await background(page, '#bg');
     assert(row.background.src.endsWith('/bg_eden_shop.webp'));
     assert.equal(row.background.renderer, 'css-background', 'Adopted EDEN art already includes tabletop hookahs; do not overlay old props');
     assert.equal(row.background.layers.length, 1, 'EDEN must use the adopted background without duplicate equipment');
-    row.screenshots.push(await shot(page, prefix + '-background'));
   } else if (row.name === 'eden-visit') {
     await page.evaluate(async () => { A711.task = (await import('./js/daily/spots.js')).visitChar('adam'); });
     await page.locator('.vn-box').waitFor();
@@ -252,7 +236,6 @@ async function runScene(page, row, touch) {
     assert.equal(row.background.renderer, 'css-background', 'EDEN visits must not restore old equipment overlays');
     assert.equal(row.background.layers.length, 1, 'EDEN visit must show only the adopted background');
     await page.waitForTimeout(1300);
-    row.screenshots.push(await shot(page, prefix));
   } else if (row.name === 'tournament-stage') {
     await page.evaluate(() => {
       A711.task = A711.vn.play('ch1_tournament_match', { bg: 'res://assets/backgrounds/bg_tournament_stage.png' });
@@ -263,7 +246,6 @@ async function runScene(page, row, touch) {
     assert(row.background.src.endsWith('/bg_tournament_stage.webp'));
     assert.deepEqual([row.background.width, row.background.height], [1024, 2048]);
     row.text = await textFits(page, '.vn-text');
-    row.screenshots.push(await shot(page, prefix));
   } else if (row.name === 'preserved-title') {
     row.preservedTitleSHA256 = await assertPreserved(page, '/remake/img/ui/chapters/ch1-title.webp');
     await page.evaluate(async () => { A711.task = (await import('./js/chapters/ch1-title-motion.js')).playCh1Title(); });
@@ -278,7 +260,6 @@ async function runScene(page, row, touch) {
         fits: r.left >= -.5 && r.top >= -.5 && r.right <= innerWidth + .5 && r.bottom <= innerHeight + .5 };
     });
     assert(row.title.originalPixels && row.title.fits && row.title.fit === 'contain', JSON.stringify(row.title));
-    row.screenshots.push(await shot(page, prefix));
     await page.evaluate(() => A711.task);
   }
 }
@@ -320,13 +301,11 @@ try {
       row.status = 'passed'; console.log(`PASS adam-eden-711 ${device}/${name}`);
     } catch (error) {
       row.status = 'failed'; row.failure = error.stack || String(error);
-      row.failureScreenshot = await shot(page, `${device}-${name}-failed`).catch(() => null);
       console.error(`FAIL adam-eden-711 ${device}/${name}: ${error.message}`);
     } finally { await context.close(); saveReport(); }
   }
 } finally {
   await browser.close();
   saveReport();
-  console.log(`adam-eden-711 screenshot payload: ${report.screenshotBytes} bytes; target dedicated ZIP <= 3 MB`);
 }
 assert(report.cases.length && report.cases.every(x => x.status === 'passed'), 'Some #711 browser checks failed; review results.json');

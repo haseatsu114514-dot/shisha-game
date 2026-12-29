@@ -1,3 +1,4 @@
+import { savePortrait } from "./browser/portrait.mjs";
 import { useLegacyBoard } from './browser/legacy-board.mjs';
 import { installSteamGeometry } from './browser/steam_geometry.mjs';
 // 8秒リチャージ式の範囲消去、初期の回復なし、成長による範囲・1段階回復、根性★とK06で増えるストック（SB01）。
@@ -94,7 +95,7 @@ async function checkRefresh(name, viewport, mobile) {
   await page.waitForFunction(()=>!document.querySelector('[data-test="dodge-refresh"]').disabled);
   await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'x',repeat:true,bubbles:true})));
   assert.equal(await button.getAttribute('data-remaining'),'1','Repeated key spent the only refresh');
-  if(shots) await page.screenshot({path:`${shots}/${name}-refresh-medium-before.png`});
+  if(shots) await savePortrait(page, {path:`${shots}/${name}-refresh-medium-before.png`});
   const medium=await page.evaluate(()=>new Promise((resolve,reject)=>{
     const deadline=performance.now()+8000;
     const box = document.querySelector('.dodge');
@@ -147,7 +148,7 @@ async function checkRefresh(name, viewport, mobile) {
     return {same:hit===mental.dataset.hits,shield:document.querySelector('.dodge-heart').classList.contains('shield')};
   });
   if(shield.same&&!medium.shieldBefore) assert(!shield.shield,'Base refresh granted invulnerability');
-  if(shots) await page.screenshot({path:`${shots}/${name}-refresh-medium-after.png`});
+  if(shots) await savePortrait(page, {path:`${shots}/${name}-refresh-medium-after.png`});
   await page.waitForFunction(()=>spawnTimes.next,null,{timeout:1500});
   assert(await page.evaluate(()=>spawnTimes.next-spawnTimes.at)<800,'Refresh postponed the spawning schedule');
   await page.evaluate(()=>window.dispatchEvent(new KeyboardEvent('keydown',{key:'x',repeat:true,bubbles:true})));
@@ -191,7 +192,7 @@ async function checkRefresh(name, viewport, mobile) {
   const recovered=await page.evaluate(()=>consume('x'));
   assert.equal(recovered.levelBefore,'shaken');assert.equal(recovered.levelAfter,'unsteady','Growth refresh must recover exactly one mental level');
   assert(recovered.missesUnchanged&&recovered.tempUnchanged&&recovered.correctlyRemoved);
-  if(shots) await page.screenshot({path:`${shots}/${name}-refresh-grown-recovery.png`});
+  if(shots) await savePortrait(page, {path:`${shots}/${name}-refresh-grown-recovery.png`});
   await finish();
 
   await page.evaluate(()=>startSteam(100));

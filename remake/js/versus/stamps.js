@@ -4,7 +4,7 @@ export const STAMPS = {
     hello: "お願いします",
     wow: "いい煙だ！",
     gg: "ありがとう！",
-    ready: "よし、完璧！",
+    ready: "よし 完璧！",
     oops: "やらかした…",
     come: "どうです？",
   },
@@ -41,7 +41,7 @@ export const STAMPS = {
     come: "覚悟してね♡",
   },
   dr_charcoal: {
-    hello: "やあ、どうも",
+    hello: "やあ どうも",
     wow: "いい熱だ！",
     gg: "いい勝負だね",
     ready: "計算通りだ",

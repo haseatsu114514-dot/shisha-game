@@ -91,14 +91,14 @@ function repeatScene(id) {
   return pool.length ? pool[(state.flags._ch2_talks?.[id] || 0) % pool.length] : `remake_ch2_${id}_repeat`;
 }
 const descriptions = {
-  ageha: "平成ギャルの店。あげはと香りの話を。",
-  kumicho: "雑居ビルの2階で、神崎と仕事の話をする。",
-  kuraudo: "CDとギターの店。クラウドと曲の話をする。",
+  ageha: "平成ギャルの店 あげはと香りの話を",
+  kumicho: "雑居ビルの2階で 神崎と仕事の話をする",
+  kuraudo: "CDとギターの店 クラウドと曲の話をする",
 };
 const unknownDescriptions = {
-  ageha: "クマとギャル小物が並ぶシーシャ店。",
-  kumicho: "雑居ビルの2階。黒い鉄扉の上に防犯カメラ。",
-  kuraudo: "V系好きが集う、CDとギターのシーシャ屋。",
+  ageha: "クマとギャル小物が並ぶシーシャ店",
+  kumicho: "雑居ビルの2階 黒い鉄扉の上に防犯カメラ",
+  kuraudo: "V系好きが集う CDとギターのシーシャ屋",
 };
 export const PREPARATION_SPOTS = STOPS.filter(stop => ROOMS[stop.id]).map(stop => ({
   ...stop, id: (stop.shopId || `ch2_${stop.id}`), charId: stop.id, kind: "rival", region: "widehanga",
@@ -137,19 +137,19 @@ export async function visitCityRegular(spot, { staminaGuard }) {
   if (!(await staminaGuard(spot.stamina))) return { used: false, exerted: false };
   const owner = state;
   try { await loadRegularScenes(); } catch {
-    toast("会話を読み込めませんでした。代金と行動は減っていません。地図から選び直せます");
+    toast("会話を読み込めませんでした 代金と行動は減っていません 地図から選び直せます");
     return { used: false, exerted: false };
   }
   if (state !== owner) return { used: false, exerted: false };
   if (!await withScenePreparation(imageReady(ROOMS[id], 15000))) {
-    toast("室内を読み込めませんでした。代金と行動は減っていません。地図から選び直せます");
+    toast("室内を読み込めませんでした 代金と行動は減っていません 地図から選び直せます");
     return { used: false, exerted: false };
   }
   // ♥5の締めくくりの後（#3693）: いつもの小会話の代わりに、♥5後の場面を一度ずつ。読み終えたら短い汎用（core/bond-after.js）。
   const after = bondAfterNext(state, id);
   if (after) {
     try { await loadBondAfterScenes(DB); } catch {
-      toast("会話を読み込めませんでした。代金と行動は減っていません。地図から選び直せます");
+      toast("会話を読み込めませんでした 代金と行動は減っていません 地図から選び直せます");
       return { used: false, exerted: false };
     }
     if (state !== owner) return { used: false, exerted: false };
@@ -247,7 +247,7 @@ export async function visitPreparationSpot(spot, { staminaGuard, work, roamer = 
   const { first, live, sole, stages, stage, followup, finale, story, later, repeat, sticker, after } = cityVisitConversation(id);
   if (after) {
     try { await loadBondAfterScenes(DB); } catch {
-      toast("会話を読み込めませんでした。代金と行動は減っていません。地図から選び直せます");
+      toast("会話を読み込めませんでした 代金と行動は減っていません 地図から選び直せます");
       return { used: false, exerted: false };
     }
     if (state !== owner) return { used: false, exerted: false };
@@ -258,11 +258,11 @@ export async function visitPreparationSpot(spot, { staminaGuard, work, roamer = 
   const followupDialogue = followup ? DB.dialogues[`remake_ch2_${id}_followup`] : null;
   if (!dialogue?.lines?.length || (followup || stage?.done) && !(followupDialogue || dialogue)?.lines?.every(line => line && !line.type
     && typeof line.text === "string" && line.text.length > 0 && typeof line.speaker === "string" && typeof line.face === "string")) {
-    toast("会話を読み込めませんでした。代金と行動は減っていません。地図から選び直せます");
+    toast("会話を読み込めませんでした 代金と行動は減っていません 地図から選び直せます");
     return { used: false, exerted: false };
   }
   if (!await withScenePreparation(imageReady(ROOMS[spot.charId], 15000))) {
-    toast("室内を読み込めませんでした。代金と行動は減っていません。地図から選び直せます");
+    toast("室内を読み込めませんでした 代金と行動は減っていません 地図から選び直せます");
     return { used: false, exerted: false };
   }
   if (state !== owner) return { used: false, exerted: false };
@@ -412,17 +412,17 @@ const ROAMER_CITY_SHOPS = () => state.chapter === 2 ? PREPARATION_SPOTS : [];
 
 function morningCityNotices(nightEvents, day) {
   const notices = [];
-  if (chapterTwoDaySceneDue(state, day, DB.dialogues)) notices.push("今日の昼にまだ用事がある。");
+  if (chapterTwoDaySceneDue(state, day, DB.dialogues)) notices.push("今日の昼にまだ用事がある");
   const tonight = new Set(nightPlan(nightEvents));
   const fixed = nightEvents[state.day];
   if (fixed?.schedule === "fixed" && !fixed.done()) tonight.add(fixed);
-  if (tonight.size) notices.push(`今夜の予定（自動）は${[...tonight].map(event => `「${event.label}」`).join("、")}。`);
+  if (tonight.size) notices.push(`今夜の予定（自動）は${[...tonight].map(event => `「${event.label}」`).join(" ")}`);
 
   const homeVisits = ["adam", "minto"].map(id => storyVisitDue({ ...state, slot: 0 }, id)
     || storyVisitDue({ ...state, slot: 1 }, id)).filter(Boolean);
   const prep = craftPrepDue(state);
   const first = [], unread = homeVisits.map(visit => visit.label);
-  if (prep) notices.push(`地元tonariの「入る」で${prep.label}（DAY${prep.until}まで）。`);
+  if (prep) notices.push(`地元tonariの「入る」で${prep.label}（DAY${prep.until}まで）`);
   for (const spot of PREPARATION_SPOTS) {
     if (isClosed(spot)) continue;
     const id = spot.charId, talk = cityVisitConversation(id);
@@ -434,11 +434,11 @@ function morningCityNotices(nightEvents, day) {
   for (const spot of knownCityOutings(state)) {
     if (spot.kind === "outing" ? !state.flags[`_ch2_visited_${spot.id}`] : !state.flags._intro_sai) first.push(spot.label);
   }
-  if (first.length) notices.push(`初めての利用は「${first.join("」「")}」。`);
-  if (unread.length) notices.push(`新しい話は「${unread.join("」「")}」。`);
+  if (first.length) notices.push(`初めての利用は「${first.join("」「")}」`);
+  if (unread.length) notices.push(`新しい話は「${unread.join("」「")}」`);
   if (state.inbox?.some(item => item.day === state.day && !item.read && !item.done
-    && (item.msg?.important || item.msg?.type === "invitation" || item.msg?.replies?.length))) notices.push("LIMEに未読の用件がある。");
-  if (state.pendingInvite && (state.pendingInvite.day ?? state.day) === state.day) notices.push("今日はLIMEで決めた約束がある。");
+    && (item.msg?.important || item.msg?.type === "invitation" || item.msg?.replies?.length))) notices.push("LIMEに未読の用件がある");
+  if (state.pendingInvite && (state.pendingInvite.day ?? state.day) === state.day) notices.push("今日はLIMEで決めた約束がある");
   return notices;
 }
 
@@ -477,7 +477,7 @@ export async function runChapterTwoPreparation() {
         if (!clinicNoticeShown && state.day === startDay + 5 && state.flags._ch2_read_ch2_ent_clinic
             && !state.flags._ch2_read_ch2_lingering_smell) {
           clinicNoticeShown = true;
-          toast("スミさんへの報告は自動。記録や再診の操作は不要です", { ms: 5500 });
+          toast("スミさんへの報告は自動 記録や再診の操作は不要です", { ms: 5500 });
         }
       },
       regions: [

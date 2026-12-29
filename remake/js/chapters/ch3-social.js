@@ -95,11 +95,11 @@ export function tokyoVisitReminder() {
   const id = state.tokyoVisits?.wish?.characterId;
   const mark = id && markedVisit(id);
   return mark?.consultDay === state.day
-    ? `${displayName(id, state, { context: "private" })}と${wishDateLabel(mark.date)}に会うなら、今日LIMEの「地元との連絡」へ。`
+    ? `${displayName(id, state, { context: "private" })}と${wishDateLabel(mark.date)}に会うなら 今日LIMEの「地元との連絡」へ`
     : "";
 }
 
-const tripLabel = trip => `${timeLabel(trip.meetup)}に東京駅で合流、${timeLabel(trip.date)}に散歩。${dayLabel(trip.returnDay)}に帰郷。`;
+const tripLabel = trip => `${timeLabel(trip.meetup)}に東京駅で合流 ${timeLabel(trip.date)}に散歩 ${dayLabel(trip.returnDay)}に帰郷`;
 
 // ---- 恋人のほうから届く「東京へ行ってもいい？」（MPI09・オーナー「連絡はあっちからくるように」） ----------
 // 東京にいる間、地元の恋人から訪問の相談が LIME で届き、返事で約束が決まる。こちらから誘う画面（地元との連絡）も残す。
@@ -146,12 +146,12 @@ registerLimeReplyAction("tokyo_visit_book", item => {
     return `日程を組み直して約束した：${tripLabel(fresh)}`;
   }
   delete tokyoVisitState(state).offers[id];
-  return "予定が合わず、今回は会えなかった。また相談しよう。";
+  return "予定が合わず 今回は会えなかった また相談しよう";
 });
 registerLimeReplyAction("tokyo_visit_decline", item => {
   // 断っても関係は変わらない。少しあけてから、また相談が届く。
   delete tokyoVisitState(state).offers[item.msg.sender];
-  return "今回は見送った。また都合が合えば相談しよう。";
+  return "今回は見送った また都合が合えば相談しよう";
 });
 
 export async function openTokyoLime({ signal = null } = {}) {
@@ -171,21 +171,21 @@ export async function openTokyoLime({ signal = null } = {}) {
     if (notes[id]) return notes[id];
     const character = definitions.characters[id];
     if (!character) return chapterThreeStoryContacts(state).includes(id)
-      ? "東京で交わした連絡の記録。" : "同じ東京にいる恋人。";
-    if (!(state.lovers || []).includes(id)) return playerRegion(state) === "home" ? character.homeSummary || "地元へ戻った。" : character.summary || "地元からの連絡。";
+      ? "東京で交わした連絡の記録" : "同じ東京にいる恋人";
+    if (!(state.lovers || []).includes(id)) return playerRegion(state) === "home" ? character.homeSummary || "地元へ戻った" : character.summary || "地元からの連絡";
     const offer = state.tokyoVisits.offers[id];
     if (offer) return `${offer.held ? "保留中の訪問" : "訪問の相談"}：${tripLabel(offer)}`;
     const plan = latestPlan(id);
-    if (plan && plan.status !== "returned") return `${plan.met ? "合流済み。" : plan.status === "arrived" ? "東京駅に到着。" : "予約済み。"}${tripLabel(plan)}${plan.dateDone ? " 散歩を終えた。" : ""}`;
-    if (playerRegion(state) === "home") return "地元へ戻った。次に会える日を、また相談しよう。";
-    return `${plan ? "訪問を終えて帰郷済み。" : "地元からの連絡。"}離れていても、二人の関係は続いている。`;
+    if (plan && plan.status !== "returned") return `${plan.met ? "合流済み " : plan.status === "arrived" ? "東京駅に到着 " : "予約済み "}${tripLabel(plan)}${plan.dateDone ? " 散歩を終えた" : ""}`;
+    if (playerRegion(state) === "home") return "地元へ戻った 次に会える日を また相談しよう";
+    return `${plan ? "訪問を終えて帰郷済み " : "地元からの連絡 "}離れていても 二人の関係は続いている`;
   };
   const summary = id => {
     const mark = markedVisit(id);
     if (!mark) return contactSummary(id);
-    const when = mark.consultDay === undefined ? "今の予定では相談できない。"
-      : mark.consultDay === state.day ? "今日、日程を相談できる。" : `${dayLabel(mark.consultDay)}にLIMEで相談しよう。`;
-    return `${contactSummary(id)}　会いたい日：${wishDateLabel(mark.date)}。${when}`;
+    const when = mark.consultDay === undefined ? "今の予定では相談できない"
+      : mark.consultDay === state.day ? "今日 日程を相談できる" : `${dayLabel(mark.consultDay)}にLIMEで相談しよう`;
+    return `${contactSummary(id)}　会いたい日：${wishDateLabel(mark.date)} ${when}`;
   };
   const actions = id => {
     const dates = tokyoVisitDates(state, definitions, id);
@@ -218,7 +218,7 @@ export async function openTokyoLime({ signal = null } = {}) {
     return [...options, ...planner];
   };
   const guide = playerRegion(state) === "tokyo" && !state.flags._ch3_lime_contact_guide
-    ? "届いた話はトークで読める。地元の恋人と会う相談は☎「地元との連絡」から。雑談は1人1日1回、時間は使わない。" : "";
+    ? "届いた話はトークで読める 地元の恋人と会う相談は☎「地元との連絡」から 雑談は1人1日1回 時間は使わない" : "";
   if (guide) state.flags._ch3_lime_contact_guide = true;
   save();
   const onAction = (id, action) => {
@@ -244,37 +244,37 @@ export async function openTokyoLime({ signal = null } = {}) {
           gainAffinity(id, 1, { source: "lime" });
         } else {
           const local = characterRegion(state, definitions, id) === playerRegion(state);
-          logMessage(id, `chat_${key}`, "今、少し話せる？", playerRegion(state) === "home" ? character.homeChat : local ? character.localChat : dailyLine(character.chat));
+          logMessage(id, `chat_${key}`, "今 少し話せる？", playerRegion(state) === "home" ? character.homeChat : local ? character.localChat : dailyLine(character.chat));
         }
         state.tokyoVisits.chats[id] = key;
-      } else notes[id] = "今日のやり取りはトークに残っている。また落ち着いた時に話そう。";
+      } else notes[id] = "今日のやり取りはトークに残っている また落ち着いた時に話そう";
     }
     if (action === "offer") {
       const proposal = proposeTokyoVisit(state, definitions, id);
       if (proposal) {
         state.tokyoVisits.offers[id] = proposal;
-        logMessage(id, `offer_${proposal.arrivalDay}`, "東京で会える日を相談したい。", character.offer);
-      } else notes[id] = "今の予定では、移動・合流・散歩の時間を確保できない。また都合の合う時に相談しよう。";
+        logMessage(id, `offer_${proposal.arrivalDay}`, "東京で会える日を相談したい", character.offer);
+      } else notes[id] = "今の予定では 移動・合流・散歩の時間を確保できない また都合の合う時に相談しよう";
     }
     if (action === "book") {
       const proposal = state.tokyoVisits.offers[id];
-      if (bookTokyoVisit(state, definitions, proposal)) logMessage(id, `book_${proposal.arrivalDay}`, "その日程で会おう。", tripLabel(proposal));
+      if (bookTokyoVisit(state, definitions, proposal)) logMessage(id, `book_${proposal.arrivalDay}`, "その日程で会おう", tripLabel(proposal));
       else {
         delete state.tokyoVisits.offers[id];
-        notes[id] = "予定が変わったため、もう一度空いている日を相談しよう。関係は変わらない。";
+        notes[id] = "予定が変わったため もう一度空いている日を相談しよう 関係は変わらない";
       }
     }
     if (action === "hold") {
       // 取り消しても次回の相談を失効させず、旧pendingInviteや好感度を触らない。
       state.tokyoVisits.offers[id].held = true;
-      notes[id] = "訪問は保留にした。次に都合が合う時、ここからまた相談できる。";
+      notes[id] = "訪問は保留にした 次に都合が合う時 ここからまた相談できる";
     }
     save();
   };
   try {
     await openLime({ contactView: {
       contacts, summary, actions, onAction, signal: closer.signal, title: "地元との連絡", guide,
-      empty: "連絡先を交換した恋人や地元の友人がいると、ここから連絡できます。",
+      empty: "連絡先を交換した恋人や地元の友人がいると ここから連絡できます",
     } });
   } finally { signal?.removeEventListener("abort", forward); }
   if (!loverRead || state !== owner || signal?.aborted) return;

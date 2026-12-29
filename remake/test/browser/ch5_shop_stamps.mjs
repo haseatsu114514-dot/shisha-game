@@ -4,7 +4,7 @@
 // 2. 帳面の最後の一店（C.STATION）で判子 → 地元がそろった20枚＋全部そろった20枚＝くじ券40枚（くじ券は1枚500円分・GCH25）。
 // 3. LIME の一番上の「店めぐり帳」の行 → 帳面が開き、地域ごとの判子と「判子 10/10」が見える（時間は使わない）。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
@@ -76,7 +76,7 @@ async function visit(page, id) {
 }
 const book = state => state.flags._ch5_shop_stamps ?? null;
 
-await suite("ch5-shop-stamps", async check => {
+await sourceStageSuite("ch5-shop-stamps", async check => {
   await check("first-stamp-then-repeat-visit", async page => {
     await seed(page);
     await mapReady(page, { day: 51, slot: 0 });
@@ -121,7 +121,7 @@ await suite("ch5-shop-stamps", async check => {
     assert.equal(state.money, before.money - 2500, "C.STATION's usual price; the book gives no money");
     const notes = await toasts(page);
     assert(notes.some(text => /判子をもらった：C\.STATION（10\/10）/.test(text)), notes.join(" | "));
-    assert(notes.some(text => /店めぐり帳が全部そろった。Dr\.fookahから、くじ券を40枚もらった/.test(text)), notes.join(" | "));
+    assert(notes.some(text => /店めぐり帳が全部そろった Dr\.fookahから くじ券を40枚もらった/.test(text)), notes.join(" | "));
 
     // LIME の一番上の行から帳面を開く（時間は使わない）
     await page.locator(dt("hud-phone")).click();
@@ -159,7 +159,7 @@ await suite("ch5-shop-stamps", async check => {
     const panel = page.locator(`#modal.show ${dt("shop-stamps")}`);
     await panel.waitFor();
     assert.equal(await panel.locator(dt("shop-stamps-total")).textContent(), "判子 2/10");
-    assert.match(await panel.textContent(), /任意の店 0\/3。/);
+    assert.match(await panel.textContent(), /任意の店 0\/3/);
     assert.equal(await panel.locator(`${dt("shop-stamp-adam")}[data-stamped="1"]`).count(), 1);
     assert.equal(await panel.locator(`${dt("shop-stamp-naru")}[data-stamped="0"]`).count(), 1);
     assert.match(await panel.locator(dt("shop-stamps-home")).textContent(), /1\/4/);

@@ -283,7 +283,7 @@ for (const chapter of [4, 5]) {
   let owner = reset();
   await api.openMenu(owner);
   assert.equal(dialogs[0].title, chapter === 4 ? '第四章 MENU' : '第五章 MENU');
-  assert.equal(dialogs[0].body, '読み終えた場面から再開できます。');
+  assert.equal(dialogs[0].body, '読み終えた場面から再開できます');
   assert.deepEqual(JSON.parse(JSON.stringify(dialogs[0].options)), [
     { label: '設定', value: 'config', test: `ch${chapter}-config` },
     { label: 'タイトルへ戻る', value: 'title', test: `ch${chapter}-title` },

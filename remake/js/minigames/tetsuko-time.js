@@ -455,7 +455,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       const rect = titleScreen.getBoundingClientRect();
       mascot.call((event.clientX - rect.left) / rect.width);
     } }, [
-      el("p.tt-title-goal", "なでて、遊んで、なかよしに。"),
+      el("p.tt-title-goal", "なでて 遊んで なかよしに"),
       mascot.node,
       el("div.tt-title-menu", [
         titleStart,
@@ -485,15 +485,15 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     // トンネルに入っているときは道具を見せる。膝の一枚絵では猫に重ねてある当たり判定を使う。
     const petSpot = () => cat.dataset.pose === "tunnel" ? dockButtons.pet : cat;
     const tutorialSteps = [
-      { target: petSpot, text: "頭やあごをなでてみてねぇ。長押しすると、好きな場所を教えてくれるかも" },
-      { target: dockButtons.play, text: "じゃらしは指で動かせるよ。先っぽを追いかけてくるの" },
-      { target: joyBar, text: "ハートは今日のごきげん。吹き出しをそのまま押しても応えられるよぉ" },
-      { target: () => [turnBar, today.ticket], text: "「ふれあい」は残りの回数だよ。左上の札に肉球を3つ集めると、ハイタッチできるの" },
-      { target: shot, text: `「ほか」を開いてね。ハートが${PHOTO_HEARTS}つあれば、手帳に載るしぐさを撮影できるよぉ` },
-      { target: bookButton, text: "しぐさはてつこ手帳に、会った猫は猫図鑑に残るよ" },
-      { target: joyBar, text: "帰る時のハートが多いほど、てつこちゃんと仲良くなれるよぉ" },
-      { target: pantryButton, text: "ごはんを買って置いとくとね、今度は誰かに似た子が来るよぉ" },
-      { target: petSpot, text: "ふふ、てつこちゃんって、こう見えてボスの器なんだよぉ" },
+      { target: petSpot, text: "頭やあごをなでてみてねぇ 長押しすると 好きな場所を教えてくれるかも" },
+      { target: dockButtons.play, text: "じゃらしは指で動かせるよ 先っぽを追いかけてくるの" },
+      { target: joyBar, text: "ハートは今日のごきげん 吹き出しをそのまま押しても応えられるよぉ" },
+      { target: () => [turnBar, today.ticket], text: "「ふれあい」は残りの回数だよ 左上の札に肉球を3つ集めると ハイタッチできるの" },
+      { target: shot, text: `「ほか」を開いてね ハートが${PHOTO_HEARTS}つあれば 手帳に載るしぐさを撮影できるよぉ` },
+      { target: bookButton, text: "しぐさはてつこ手帳に 会った猫は猫図鑑に残るよ" },
+      { target: joyBar, text: "帰る時のハートが多いほど てつこちゃんと仲良くなれるよぉ" },
+      { target: pantryButton, text: "ごはんを買って置いとくとね 今度は誰かに似た子が来るよぉ" },
+      { target: petSpot, text: "ふふ てつこちゃんって こう見えてボスの器なんだよぉ" },
     ];
 
     // -- 表示の更新
@@ -560,7 +560,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       session.yard.firstLookalike = null;
       if (firstVisitor && session.metMashiro) {
         if (message && !besideCaption) setCaption(message);
-        showLine(name("mashiro"), "「ほら、ボスの風格に引かれて来たよぉ。てつこちゃんに気に入られると、もっと増えるの」");
+        showLine(name("mashiro"), "「ほら ボスの風格に引かれて来たよぉ てつこちゃんに気に入られると もっと増えるの」");
         wakeCaption(PHOTO_HOLD_MS);
       } else if (firstLookalike?.mashiro && session.metMashiro && session.metMukai) {
         setCaption(`ましろ「${firstLookalike.mashiro}」`);
@@ -568,7 +568,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
         wakeCaption(PHOTO_HOLD_MS);
       } else if (firstLookalike?.afterGathering && session.metMashiro) {
         setCaption(firstLookalike.greeting);
-        showLine(name("mashiro"), "「首をかしげるとこまで、はじめくんにそっくりだねぇ」");
+        showLine(name("mashiro"), "「首をかしげるとこまで はじめくんにそっくりだねぇ」");
         wakeCaption(PHOTO_HOLD_MS);
       } else if (firstLookalike?.greeting) {
         setCaption(firstLookalike.greeting);
@@ -742,7 +742,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
           noteInput();
           if (session.stage === 0 && !session.turns && !session.wish) {
             ghost.hidden = reduced;
-            showLine("ましろ", "「はじめくんも、頭をそっとなでてみて？」");
+            showLine("ましろ", "「はじめくんも 頭をそっとなでてみて？」");
           }
           if (!session.turns) wakeCaption();
           schedule();
@@ -844,7 +844,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       quickShot.hidden = !shot.classList.contains("ready") || leaving || wrapping || pouncing || !!panel;
       if (!quickShot.hidden) quickShot.setAttribute("aria-label", gathering ? "猫集会を撮る" : `${momentById(session.moment).name}を撮る`);
       shot.title = gathering ? "裏口の猫集会を撮る（P）" : shootable ? `今のしぐさ（${momentById(session.moment)?.name}）を写真に残す（P）`
-        : visible ? `ハートが${PHOTO_HEARTS}つあると、撮らせてくれる` : "しぐさが見えると撮影できる";
+        : visible ? `ハートが${PHOTO_HEARTS}つあると 撮らせてくれる` : "しぐさが見えると撮影できる";
       decorButton.classList.toggle("new", session.newProps.length > 0);
       decorButton.disabled = leaving || wrapping;
       // 最後のしぐさを見てからでも、帰る前に次回のごはんを買える。
@@ -1259,7 +1259,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
         card.dataset.gift = "1";
         SE.twinkle?.();
         if (outcome.gifts.length)
-          setCaption(outcome.gifts.length > 1 ? "てつこが、どこからか宝物を運んできた。" : `てつこが、${BOND_GIFTS.find(item => item.id === outcome.gifts[0])?.name}を足もとに置いていった。`);
+          setCaption(outcome.gifts.length > 1 ? "てつこが どこからか宝物を運んできた" : `てつこが ${BOND_GIFTS.find(item => item.id === outcome.gifts[0])?.name}を足もとに置いていった`);
       }, reduced ? 0 : RESULT_GIFT_MS));
       const readyAt = hasReward && !reduced ? RESULT_GIFT_MS : RESULT_FILL_MS + 500;
       resultTimers.push(setTimeout(() => card.removeAttribute("aria-disabled"), readyAt));
@@ -1323,7 +1323,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       setTool(item.tool);
       dockButtons[game.action].focus({ preventScroll: true });
       line.hidden = true;
-      const tip = game.action === "pet" ? "てつこを長押しすると、好きな場所がわかるよ。" : "下の道具を押しても遊べるよ。";
+      const tip = game.action === "pet" ? "てつこを長押しすると 好きな場所がわかるよ" : "下の道具を押しても遊べるよ";
       setCaption(game.tip, { tip });
       quietUntil = Date.now() + CAPTION_MS;
     }
@@ -1756,7 +1756,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
           if (done) return;
           closePanel();
           if (recorded) {
-            if (group) setCaption("てつこを囲む猫たちを、手帳の一枚に残した。");
+            if (group) setCaption("てつこを囲む猫たちを 手帳の一枚に残した");
             else { toast("photo", id); flyToBook(id, guest ? blackCat : null); }
             photoUntil = 0;
           } else photoUntil = Date.now() + PHOTO_HOLD_MS;
@@ -1787,7 +1787,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       const guide = session.focus && discoveryGuide(session, session.focus);
       const target = session.wish || (guide && guide.id === session.focus ? { ...guide, moment: guide.id } : null);
       const cageTip = selected === "cage" && (canPlaceProp(session, "bed", "cage")
-        ? "寝床に置くと、てつこが自由に出入りする" : "先に床の大きな小物を片づけよう");
+        ? "寝床に置くと てつこが自由に出入りする" : "先に床の大きな小物を片づけよう");
       drawer.hidden = false;
       drawer.replaceChildren(
         el("div.tt-drawer-head", [
@@ -1829,7 +1829,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
         })),
         el("small.tt-drawer-tip", { role: "status", text: shopOpen ? "所持金 " + yen(session.wallet.balance)
           : selected ? cageTip || "光った場所をタップして置く" : SLOTS.some(slot => session.props[slot])
-            ? "置いた小物をタップして片づける" : "小物を選んで、好きな場所に置こう" }),
+            ? "置いた小物をタップして片づける" : "小物を選んで 好きな場所に置こう" }),
       );
     }
     function renderSlots() {
@@ -2035,7 +2035,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
           el("i.tt-tape"), known ? thumb(pick.id, { photo }) : el("span.tt-thumb.unknown", { text: "？" }),
           el("small", { text: print ? "写真を開く" : photo ? dayLabel(photo.day) || "写真" : known ? "写真はまだ" : "" }),
         ]),
-        el("h4", { text: known ? pick.name : clue ? "今日、探せそう！" : "まだ見つけていない" }),
+        el("h4", { text: known ? pick.name : clue ? "今日 探せそう！" : "まだ見つけていない" }),
         el("p.tt-detail-memo", { text: known ? pick.memo : clue?.text || pick.hint }),
         aside ? el("p.tt-book-thought", { "aria-label": `てつこの心の声　${aside}` },
           [el("i.tt-paw", { "aria-hidden": "true" }), `（${aside}）`]) : null,
@@ -2045,7 +2045,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
           closePanel();
           renderWish();
           line.hidden = true;
-          setCaption(clue.text, { tip: clue.kind === "decor" ? "「もようがえ」で、印のついた小物を選ぼう。" : "" });
+          setCaption(clue.text, { tip: clue.kind === "decor" ? "「もようがえ」で 印のついた小物を選ぼう" : "" });
           quietUntil = Date.now() + AFTER_ACTION_MS;
         } }) : null,
       ]);
@@ -2151,7 +2151,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
         } else if (choice) {
           SE.select?.();
           line.hidden = true;
-          setCaption("てつこから離れたところに、" + choice.name + "を置いた。");
+          setCaption("てつこから離れたところに " + choice.name + "を置いた");
         }
         button.focus({ preventScroll: true });
       } });
@@ -2165,8 +2165,8 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
       renderButtons();
       const { foodDay, servings } = session.yard.record;
       const content = foodDay ? el("p.tt-stock-note", { text: servings
-        ? `置きごはんはあと${servings}食。次に来る日まで、ここに置いておこう。`
-        : "いつもの小皿を置いておいた。" }) : null;
+        ? `置きごはんはあと${servings}食 次に来る日まで ここに置いておこう`
+        : "いつもの小皿を置いておいた" }) : null;
       pauseDialog = openMinigamePause(host, { id: "tetsuko", title: "そろそろ帰る？", quitLabel: "帰る", content,
         onResume: closePanel,
         onQuit: () => { closePanelQuietly(); leave(); },

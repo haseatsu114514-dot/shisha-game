@@ -318,6 +318,9 @@ const LEAF_MAKER_TEXT = [
   [/(?:AH|ドバジ|アフサール) (桜)/g, "フォースフェクタ $1"],
 ];
 const currentFlavorText = text => LEAF_MAKER_TEXT.reduce((now, [from, to]) => now.replace(from, to), text.replace(/\bAF(?= )/g, "AH"));
+// 景品の葉の名前にはメーカー名を付けない（箱の絵で分かる。オーナー 2026-12-27）。同じ味の葉が2つある2品だけ残す（flavors.json の short_name と同じ）。
+const prizeLeafText = text => currentFlavorText(text)
+  .replace(/(^|・)(?!ナイトサイド アールグレイ|アフサール ストロベリー)(?:AH|ドバジ|アフサール|フワリ|フォースフェクタ|ナイトサイド) /g, "$1");
 
 const currentLeaf = id => typeof id === "string" && Object.hasOwn(RETIRED_FLAVOR_IDS, id) ? RETIRED_FLAVOR_IDS[id] : id;
 // 手持ちと配合のグラム数は足す。熟練度は同じ系統で共有していたので高い方だけ残す。
@@ -346,8 +349,8 @@ export function migrateFlavorIds(s) {
       if (Array.isArray(prize.flavors)) for (const leaf of prize.flavors) {
         if (leaf?.id) leaf.id = currentLeaf(leaf.id);
       }
-      if (typeof prize.name === "string") prize.name = currentFlavorText(prize.name);
-      if (typeof prize.desc === "string") prize.desc = currentFlavorText(prize.desc);
+      if (typeof prize.name === "string") prize.name = prizeLeafText(prize.name);
+      if (typeof prize.desc === "string") prize.desc = prizeLeafText(prize.desc);
     }
   }
   const f = s.flags || {}, memory = s.growth?.memory, first = f._ch1_opening?.firstBrew;

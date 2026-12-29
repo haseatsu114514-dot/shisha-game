@@ -38,7 +38,7 @@ export function openChapterThreeMap(value, scenes, options = {}) {
     const forecast = tomorrowForecast(value);
     const note = el("p.ch3-map-note", { text: model.note + (forecast ? ` ／ 明日は${forecast}` : "") });
     const imageError = el("p.ch3-map-image-error", {
-      hidden: true, role: "status", text: "地図を読み込めませんでした。地点の一覧は利用できます。",
+      hidden: true, role: "status", text: "地図を読み込めませんでした 地点の一覧は利用できます",
       dataset: { test: "ch3-map-image-error" },
     });
     const art = el("img.ch3-map-art", {
@@ -55,15 +55,15 @@ export function openChapterThreeMap(value, scenes, options = {}) {
         node.setAttribute("aria-pressed", String(node.dataset.place === pin.id));
       }
       const status = pin.gym
-        ? model.member ? "いつもの会員証で全国の店舗を利用できます。追加の入会費はかかりません。"
-          : "利用には会員登録が必要です。"
+        ? model.member ? "いつもの会員証で全国の店舗を利用できます 追加の入会費はかかりません"
+          : "利用には会員登録が必要です"
         : pin.actions?.length ? "行き先" : pin.current ? "今の場面の場所" : "訪ねた場所";
       const actions = (pin.actions || []).map(action => el("div.ch3-map-action", [
         el("p.ch3-map-reason", { text: action.reasonText || "" }),
         action.ok ? el(`button.btn${action.consumes === false ? "" : ".primary"}`, {
           type: "button", text: `${action.label}${action.consumes === false ? "（予定は進まない）" : "（1行動）"}`,
           dataset: { test: `ch3-map-action-${action.id}` }, onclick: () => close({ action: action.id }),
-        }) : el("p", { text: action.why || "今は選べません。" }),
+        }) : el("p", { text: action.why || "今は選べません" }),
       ]));
       details.replaceChildren(
         ...(hasStoreLogo(`ch3_${pin.id}`) ? [storeLogo(`ch3_${pin.id}`, { width: 180, height: 104 })] : []),
@@ -72,7 +72,7 @@ export function openChapterThreeMap(value, scenes, options = {}) {
           type: "button", text: "トレーニングする（1行動）", dataset: { test: "ch3-map-gym" }, onclick: () => close("gym"),
         })] : []),
         ...(pin.gym && model.member && !model.canTrain
-          ? [el("p", { text: model.freeTime ? "今日は休んで次の予定に備えよう。" : "自由時間に利用できます。" })] : []));
+          ? [el("p", { text: model.freeTime ? "今日は休んで次の予定に備えよう" : "自由時間に利用できます" })] : []));
     }
     for (const [index, pin] of model.pins.entries()) {
       const mark = pin.gym ? "筋" : String(index + 1);

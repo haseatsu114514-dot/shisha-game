@@ -4,7 +4,7 @@ import { faceIconUrl } from "../core/data.js";
 import { buildShareText, buildXIntentUrl } from "../core/share-image.js";
 import { castArt } from "./cast.js";
 import { FINAL, RIVALS } from "./rules.js";
-import { ghostUrl } from "./ghost-link.js";
+import { ghostUrl, readGhost } from "./ghost-link.js";
 import { ghostBoost, GHOST_SUPPORT } from "./duel-rules.js";
 
 const fighters = [{ id: "hajime", name: "はじめ" }, ...RIVALS, FINAL];
@@ -13,28 +13,28 @@ const format = "三本勝負・2本先取";
 // 公開済みURLのひとことが変わらないよう、並び順は固定。
 const voices = {
   hajime: {
-    faces: ["smug", "serious"], serious: "ここからは、俺だって本気だ！",
-    lines: ["俺の一台、超えられる？", "今までで一番の出来だ！", "最後のひと吸いまで勝負だ！", "一緒に一台、作ってみようよ", "負けたら、皿洗いは俺で！"],
+    faces: ["smug", "serious"], serious: "ここからは 俺だって本気だ！",
+    lines: ["俺の一台 超えられる？", "今までで一番の出来だ！", "最後のひと吸いまで勝負だ！", "一緒に一台 作ってみようよ", "負けたら 皿洗いは俺で！"],
   },
   naru: {
-    faces: ["smile", "serious"], serious: "……やるじゃねえか。こっからだぞ",
-    lines: ["おい、勝ち方は考えてきたか？", "こいつはちょっと自信あるぞ", "遠慮すんな。全力で来いよ！", "お前の一台も吸わせてくれよ", "負けたらおやつ抜きかよ……"],
+    faces: ["smile", "serious"], serious: "……やるじゃねえか こっからだぞ",
+    lines: ["おい 勝ち方は考えてきたか？", "こいつはちょっと自信あるぞ", "遠慮すんな 全力で来いよ！", "お前の一台も吸わせてくれよ", "負けたらおやつ抜きかよ……"],
   },
   ageha: {
-    faces: ["smile", "serious"], serious: "うち、負けず嫌いなんだよね！",
-    lines: ["うちに勝てるってホント？", "今日のうち、絶好調だよ♪", "真っ向勝負といこうよ！", "どんな香りか楽しみだなっ", "負けたら反省会ね。朝まで！"],
+    faces: ["smile", "serious"], serious: "うち 負けず嫌いなんだよね！",
+    lines: ["うちに勝てるってホント？", "今日のうち 絶好調だよ♪", "真っ向勝負といこうよ！", "どんな香りか楽しみだなっ", "負けたら反省会ね 朝まで！"],
   },
   adam: {
-    faces: ["smile", "intense"], serious: "……少し、見くびっていたようだ",
-    lines: ["ほう。勝てると思って来たのか？", "敗北を知りたいものだ", "全力で来い。こちらも全力だ", "君の一台、楽しみにしているぞ", "負けたら今日はもう帰る"],
+    faces: ["smile", "intense"], serious: "……少し 見くびっていたようだ",
+    lines: ["ほう 勝てると思って来たのか？", "敗北を知りたいものだ", "全力で来い こちらも全力だ", "君の一台 楽しみにしているぞ", "負けたら今日はもう帰る"],
   },
   minto: {
-    faces: ["wink", "normal"], serious: "……もう、手加減しないからねっ",
-    lines: ["みんとに勝つ気で来たの？", "この香り、忘れられないよ♡", "本気の一台、見せてねっ！", "来てくれたんだ。うれしいなっ", "負けたら泣いちゃうかも。うそ♡"],
+    faces: ["wink", "normal"], serious: "……もう 手加減しないからねっ",
+    lines: ["みんとに勝つ気で来たの？", "この香り 忘れられないよ♡", "本気の一台 見せてねっ！", "来てくれたんだ うれしいなっ", "負けたら泣いちゃうかも うそ♡"],
   },
   dr_charcoal: {
-    faces: ["smile", "evil"], serious: "まさかの誤差だ。再計算しようか",
-    lines: ["君にこの一台を超えられるかな？", "勝利は計算済みだよ", "さあ、限界を超えてみたまえ！", "君の仮説を聞かせてくれるかい？", "負けたら論文を書き直すよ"],
+    faces: ["smile", "evil"], serious: "まさかの誤差だ 再計算しようか",
+    lines: ["君にこの一台を超えられるかな？", "勝利は計算済みだよ", "さあ 限界を超えてみたまえ！", "君の仮説を聞かせてくれるかい？", "負けたら論文を書き直すよ"],
   },
 };
 
@@ -108,7 +108,7 @@ export function openChallenge(player, entry, shop, sound) {
       el("bdi", ghost.name), icons, number, el("div.vg-lines", [arrow(-1), speech, arrow(1)]),
       el("label", [el("input", { type: "checkbox", onchange(e) { ghost.reveal = e.target.checked; update(); } }),
         "三本勝負の決着後に配合を公開"]),
-      el("p", "名前と一台の記録をURLに含めます。配合は画面で伏せても、URLを解析すると読めます。"),
+      el("p", "名前と一台の記録をURLに含めます 配合は画面で伏せても URLを解析すると読めます"),
       el("div.vg-share", [post, copy]), manual, status,
     ]),
   ]);
@@ -118,16 +118,66 @@ export function openChallenge(player, entry, shop, sound) {
   dialog.showModal();
 }
 
+// 読み込み中も含め、受諾前は最後に開いたURLを表示する。
+export async function playChallenges(ui, play) {
+  while (location.hash.startsWith("#ghost=")) {
+    const current = location.hash;
+    const ghost = readGhost(current);
+    const accepted = await acceptChallenge(ui, ghost, current);
+    if (location.hash !== current) continue;
+    if (!accepted) return;
+
+    // 受諾後は選手選択・制作・開票を中断しない。自分で勝負を抜けた時だけ次の一通へ。
+    let pending, timeout;
+    const notice = el("div.vg-notice", { role: "status" });
+    function receive(event) {
+      // 連続で貼られても一通ずつ検証する。後から届いた別のURLを上書きしない。
+      const hash = new URL(event.newURL).hash;
+      if (hash === current || (hash && !hash.startsWith("#ghost="))) return;
+      if (location.hash === hash) ui.replaceInviteHash(current);
+      if (!hash) return; // タイトルの履歴に戻っても勝負と保留中の一通は維持する。
+      const next = readGhost(hash);
+      if (next) pending = hash;
+      notice.textContent = next
+        ? next.name + "の挑戦状を受け取りました。\n「挑戦状へ」か「終了」で開きます。"
+        : "新しい挑戦状を読み取れません。今の勝負を続けます。";
+      document.body.append(notice);
+      clearTimeout(timeout);
+      timeout = setTimeout(() => notice.remove(), 4500);
+    }
+    window.addEventListener("hashchange", receive);
+    try {
+      await play(ghost);
+    } finally {
+      window.removeEventListener("hashchange", receive);
+      clearTimeout(timeout);
+      notice.remove();
+    }
+    // 退出が hashchange より早い場合も、無効なURLで保留を捨てない。
+    const hash = location.hash;
+    if (hash && !hash.startsWith("#ghost=")) return;
+    const next = hash !== current && readGhost(hash) ? hash : pending ?? current;
+    if (next !== hash) ui.replaceInviteHash(next);
+  }
+}
+
 // 店・作り手・審査員は受諾後に初めて見せる。無効なURLも攻略に入らずタイトルへ。
-export function acceptChallenge({ show, sound }, ghost) {
+function acceptChallenge({ show, sound }, ghost, current) {
   return new Promise(resolve => {
-    const back = button("vg-back", "タイトルへ", () => { sound("cursor"); resolve(false); });
+    // 連続で貼られた古いイベントでは、いま表示している挑戦状を閉じない。
+    const changed = () => { if (location.hash !== current) finish(false); };
+    function finish(accepted) {
+      window.removeEventListener("hashchange", changed);
+      resolve(accepted);
+    }
+    window.addEventListener("hashchange", changed);
+    const back = button("vg-back", "タイトルへ", () => { sound("cursor"); finish(false); });
     if (!ghost) {
-      show(el("section.vg-invalid", [emblem(), el("h1", "挑戦状を読み取れません"), el("p", "URLの末尾までコピーして、もう一度開いてください。"), back]));
+      show(el("section.vg-invalid", [emblem(), el("h1", "挑戦状を読み取れません"), el("p", "URLの末尾までコピーして もう一度開いてください"), back]));
       back.focus();
       return;
     }
-    const start = button("sv-go", "勝つつもりで来た", () => { sound("enter"); resolve(true); });
+    const start = button("sv-go", "勝つつもりで来た", () => { sound("enter"); finish(true); });
     show(el("section.vg-invite", [
       el("div.vg-ribbon", [emblem(), "水煙VS", el("b", "ゴーストからの挑戦状")]),
       el("div.vg-poster", [
@@ -159,9 +209,9 @@ export function ghostRound({ show, sound }, { ghost, series, stage, player, make
       el("div.vd-body", [
         el("div.vg-rival", [el("div.vg-burst", [portrait(ghost.icon, serious)]),
           el("strong", serious ? "本気モード" : "ゴースト戦")]),
-        el("p.vg-call", serious ? "「" + voices[ghost.icon].serious + "」" : "審査員の好みを読んで、2票を狙え！"),
+        el("p.vg-call", serious ? "「" + voices[ghost.icon].serious + "」" : "審査員の好みを読んで 2票を狙え！"),
         el("p.vg-bonus", ["作り手　" + owner.name + "　技術＋" + ghostBoost(series) + "点", el("br"),
-          "審査員Bだけ、ゴーストにさらに＋" + GHOST_SUPPORT + "点"]),
+          "審査員Bだけ ゴーストにさらに＋" + GHOST_SUPPORT + "点"]),
         stage, current, select,
       ]),
       el("footer", [back, start]),

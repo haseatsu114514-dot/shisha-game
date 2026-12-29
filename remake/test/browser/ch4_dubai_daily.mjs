@@ -8,7 +8,7 @@
 // 街の手触り（2026-11-02 オーナー「2以外は採用」）: 昼の屋外は暑さで体力を多めに使い、カフェ・専門店は夜がにぎわう（夜の一行・
 // 初めての夜は短い場面）。スークの後は屋台で軽く買える（体力が少し戻る）。値段には約何ディルハムかを添える。
 import assert from "node:assert/strict";
-import { baseURL, checkMapActionLayout, openVerticalMapList, pickMapPin, suite } from "./support.mjs";
+import { baseURL, checkMapActionLayout, openVerticalMapList, pickMapPin, sourceStageSuite } from "./support.mjs";
 import { onlyPart } from "./part.mjs";
 
 const dt = name => `[data-test="${name}"]`;
@@ -22,7 +22,7 @@ const dubaiMap = (page, { day, slot } = {}) => page.waitForFunction(([day, slot]
   const s = window.__remake?.state;
   return s && (day === undefined || s.day === day) && (slot === undefined || s.slot === slot)
     && document.querySelector('.map:not(.done) [data-test="pin-ch4_dubai_inn"]') && !document.querySelector("#modal.show")
-    // 新しく出た行き先（モスクなど）のお披露目の間はピンを押せないので、終わるのを待つ
+    // 新しく出た行き先のお披露目の間はピンを押せないので、終わるのを待つ
     && !document.querySelector(".map[data-revealing]");
 }, [day, slot], { timeout: 60000 });
 async function go(page, pin) {
@@ -83,7 +83,7 @@ async function seed(page, adjust = null) {
   }, adjust ? adjust.toString() : null);
 }
 
-await suite("ch4-dubai-daily", async check => {
+await sourceStageSuite("ch4-dubai-daily", async check => {
   check = onlyPart(check);
   for (const [width, height, file] of [[390, 844, "ch4_tour"], [320, 568, "ch4_companion"]]) {
     await check(`cold-retry-${file}`, async page => {
@@ -553,7 +553,7 @@ await suite("ch4-dubai-daily", async check => {
     state = await get(page);
     assert.deepEqual(state.flags._ch4_cafe_orders, { grape_mint: 1, mint: 1, double_apple: 1 }, "Omakase serves one not yet tried");
     const log = await backlog(page);
-    assert(log.includes("選ばれたのは、ダブルアップルだった。"));
+    assert(log.includes("選ばれたのは ダブルアップルだった"));
     assert(!log.some(line => line.includes("ダブルアップルを頼み")), "おまかせの後に二台目を注文しない");
     assert.equal(state.flags._ch4.read.ch4_dubai_cafe_revisit, true);
     assert.equal(state.flags._ch4_dubai_talks.center_cafe, 1);
@@ -587,7 +587,7 @@ await suite("ch4-dubai-daily", async check => {
     assert.deepEqual(await page.locator(".ch4-souq-stall .modal-actions button").allInnerTexts(),
       ["カラクチャイ 100円（約2ディルハム）", "シャワルマ 500円（約10ディルハム）", "ルカイマット 500円（約10ディルハム）", "何も買わない"]);
     assert.match(await page.locator(".ch4-souq-stall .modal-body").innerText(), /「マルハバ」/);
-    assert.equal(await page.locator(".toast", { hasText: "昼の暑さで、いつもより体力を使った" }).count(), 1, "The heat is shown");
+    assert.equal(await page.locator(".toast", { hasText: "昼の暑さで いつもより体力を使った" }).count(), 1, "The heat is shown");
     await page.locator(dt("stall-shawarma")).click();
     await dubaiMap(page, { day: 51, slot: 1 });
     state = await get(page);
@@ -966,7 +966,7 @@ await suite("ch4-dubai-daily", async check => {
     assert.deepEqual({ minto: state.affinity.minto, hiyori: state.affinity.hiyori }, { minto: before.affinity.minto, hiyori: before.affinity.hiyori });
     assert.equal(state.money, before.money);
     const log = await backlog(page);
-    for (const text of ["（栞さん、ひよりさん……みんな、来てくれた）", "（二人とも この宿の この廊下のどこかにいる）", "夕方の六時の欄に 約束が二つ並んでいる",
+    for (const text of ["（栞さん ひよりさん……みんな 来てくれた）", "（二人とも この宿の この廊下のどこかにいる）", "夕方の六時の欄に 約束が二つ並んでいる",
       "はじめくん 六時にロビーでお茶しよ 前夜祭の前に ちょっとだけ", "六時にロビーで 前夜祭の案内を説明するね 全部読んでおいたから",
       "…砂浜！ みんなで砂浜に行こうって ちょうど言いに来たところで！"])
       assert(log.includes(text), `the lovers scene: ${text}`);

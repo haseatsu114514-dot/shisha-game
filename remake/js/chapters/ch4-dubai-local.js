@@ -49,8 +49,8 @@ export const creekSpotScenes = rows => Object.fromEntries(CREEK_SPOT_IDS.map(id 
  * desc は地図の説明に足す一文、note は行った後に出す一言。
  */
 export const DUBAI_HEAT = Object.freeze({
-  souq: Object.freeze({ extra: -5, desc: "昼は暑く、いつもより体力を使う。", note: "昼の暑さで、いつもより体力を使った" }),
-  creek: Object.freeze({ extra: -8, desc: "昼は日差しが強く、夜ほどは休まらない。", note: "昼の日差しで、夜ほどは休めなかった" }),
+  souq: Object.freeze({ extra: -5, desc: "昼は暑く いつもより体力を使う", note: "昼の暑さで いつもより体力を使った" }),
+  creek: Object.freeze({ extra: -8, desc: "昼は日差しが強く 夜ほどは休まらない", note: "昼の日差しで 夜ほどは休めなかった" }),
 });
 
 /**
@@ -60,7 +60,7 @@ export const DUBAI_HEAT = Object.freeze({
 export function dubaiSpotAt(entry, slot) {
   const heat = entry && dubaiDaytime(slot) ? DUBAI_HEAT[entry.place] : null;
   if (!heat) return entry;
-  return Object.freeze({ ...entry, stamina: (entry.stamina || 0) + heat.extra, desc: `${entry.desc}${heat.desc}`, heat: heat.note });
+  return Object.freeze({ ...entry, stamina: (entry.stamina || 0) + heat.extra, desc: `${entry.desc} ${heat.desc}`, heat: heat.note });
 }
 
 // ---- 夜の店 -------------------------------------------------------------------------------

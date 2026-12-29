@@ -1,6 +1,7 @@
 // #705: play the production visits, legacy exchange path and existing motion.
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
-import {suite} from './support.mjs';
+import {sourceStageSuite} from './support.mjs';
 
 async function setup(page, id, variant='new') {
   await page.evaluate(async ({id,variant})=>{
@@ -20,7 +21,7 @@ async function visit(page,id) {
   await page.evaluate(id=>{E.run=E.spots.visitChar(id)},id);
   await page.evaluate(()=>E.run);
 }
-await suite('early-contacts-705',async check=>{
+await sourceStageSuite('early-contacts-705',async check=>{
   for(const [device,options] of [['pc',{}],['touch',{viewport:{width:844,height:390},isMobile:true,hasTouch:true}]]) {
     for(const id of ['naru','adam']) {
       await check(`${device}-${id}-first-and-legacy`,async page=>{
@@ -64,7 +65,7 @@ await suite('early-contacts-705',async check=>{
         await page.locator('.mo-lime-toast').waitFor();
         await page.waitForFunction(()=>getComputedStyle(document.querySelector('.mo-lime-toast')).opacity==='1');
         assert.match(await page.locator('.mo-lime').innerText(),id==='naru'?/鳴切亮太.*友だちに追加しました/s:/アダム.*友だちに追加しました/s);
-        await page.screenshot({path:`${process.env.ARTIFACT_DIR||'.codex/artifacts/remake-browser'}/${device}-${id}-exchange.png`});
+        await savePortrait(page, {path:`${process.env.ARTIFACT_DIR||'.codex/artifacts/remake-browser'}/${device}-${id}-exchange.png`});
         await page.locator('.mo-lime').waitFor({state:'detached'});await page.evaluate(()=>E.run);
         assert.equal(await page.evaluate(id=>E.spots.hasContact(id),id),true);
         assert.equal(await page.evaluate(id=>E.core.state.contacts.filter(x=>x===id).length,id),1);

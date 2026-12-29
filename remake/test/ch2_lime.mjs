@@ -39,7 +39,7 @@ for (const m of ch2Day) {
 }
 // 祝福は返信を一つ選ぶ（本文の「ありがとう、と打ちかけて」の続きを実際に送る）。
 for (const m of ch2Day.filter(m => m.trigger_condition === 'ch2_victory')) assert.equal(m.replies.length, 1, m.id);
-assert.match(dialogue('ch2_tournament'), /ありがとう と打ちかけて/);
+assert.match(dialogue('ch2_tournament'), /「ありがとう」と打ちかけて/);
 assert.doesNotMatch(dialogue('ch2_tournament'), /送信するまで ずいぶん時間がかかった/);
 
 // 大会の朝: 第1章と同じ収集処理を使い、前夜の返事に応えるつむぎの1通を必ず含める。
@@ -83,7 +83,7 @@ assert.match(dialogue('ch2_isolation'), /謝りのLIMEを送った 既読はつ�
 reset({ _ch2_naru_listened: true, _ch2_read_ch2_naru_confrontation: true, _ch2_read_ch2_naru_window: true });
 recordSentLime();
 assert.deepEqual(ids(state.inbox), ['ch2_sent_naru_where']);
-assert.match(dialogue('ch2_isolation'), /今どこにいますか と打って送る/);
+assert.match(dialogue('ch2_isolation'), /「今どこにいますか」と打って送る/);
 // 大会後の「終わりました」は、決着後の場面を読んだ時だけ。
 recordSentLime(state, 'tasteless');
 assert.deepEqual(ids(state.inbox), ['ch2_sent_naru_where', 'ch2_sent_naru_finished']);
@@ -116,5 +116,5 @@ assert.match(story, /recordSentLime\(owner\)/);
 // スミさんが次なら従来どおりスミさんと言う。先行トークを飛ばさない順序（requiredMessageIds が先）も維持する。
 assert.match(tournament, /const required = \[\.\.\.\(notice\.requiredMessageIds \|\| \[\]\), key\]/);
 assert.match(tournament, /card\(owner, "tokyo", "東京への連絡", tokyoMessageGuide\(\)/);
-assert.match(tournament, /function tokyoMessageGuide\(\) \{[\s\S]*?next === key\) return "スミさんからのLIMEを読んで、次の行き先を確かめよう。";[\s\S]*?return "みんなからのLIMEを確認してから、スミさんの連絡で次の行き先を確かめよう。";/);
+assert.match(tournament, /function tokyoMessageGuide\(\) \{[\s\S]*?next === key\) return "スミさんからのLIMEを読んで 次の行き先を確かめよう";[\s\S]*?return "みんなからのLIMEを確認してから スミさんの連絡で次の行き先を確かめよう";/);
 console.log('ch2_lime: ok');

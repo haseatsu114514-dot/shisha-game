@@ -65,11 +65,12 @@
 }
 .sv-rival:enabled .sv-face { inset: 0; }
 .sv-rival:enabled .sv-cast {
-  --head: min(69cqw, var(--room) * .87);
+  --head: min(77cqw, var(--room) * .96);
   --at-y: calc(var(--room) * .43);
 }
+.sv-rival:enabled [data-boss="ageha"] { --at-y: calc(var(--room) * .35); }
 .sv-rival[aria-pressed="true"] .sv-cast {
-  --head: min(82cqw, var(--room) * .97);
+  --head: min(86cqw, var(--room) * 1.03);
 }
 .sv-rival:enabled .sv-label {
   inset: auto 0 0;
@@ -298,7 +299,6 @@ body.reduce-shake .vs-story .vt-actor { --vt-actor-breath: none; }
   body:not(.reduce-shake) .sv-rival[aria-pressed="true"] .sv-cast {
     animation: var(--sv-breath,none), sv-step-in .25s ease-out;
   }
-  .sv-rival[aria-pressed="true"] .sv-label b { animation: sv-sign .18s ease-out; }
   body:not(.reduce-shake) .battle-vs[data-mode="full"] .vs-call {
     animation: sv-announce var(--span) var(--gate) linear both;
   }

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 async function prepare(page) {
   await page.evaluate(async () => {
@@ -42,7 +42,7 @@ async function prepare(page) {
   });
 }
 
-await suite("vn-speaker-atomic-2190", async check => {
+await sourceStageSuite("vn-speaker-atomic-2190", async check => {
   for (const mode of ["manual", "auto", "skip"]) {
     await check(`entry-wait-${mode}`, async page => {
       await prepare(page);
@@ -105,7 +105,7 @@ await suite("vn-speaker-atomic-2190", async check => {
       atomic.controller.abort(); await atomic.scene;
       atomic.vn.vnTest.turbo = true; atomic.vn.vnTest.choose = () => 0;
       atomic.vn.play({ dialogue_id: "hidden-reward-choice", lines: [
-        { text: "……【技術】が少し上がった。" },
+        { text: "……【技術】が少し上がった" },
         { type: "choice", choices: [{ text: "進む" }] },
         { text: "選択のあと。" },
       ] }).then(result => { atomic.rewardResult = result; });

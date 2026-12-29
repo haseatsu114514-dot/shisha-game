@@ -2,7 +2,7 @@
 // 昼の行動の消費と1日1回、途中でやめた場合の非消費、実セーブ→ロード後の継続、再挑戦で報酬が増えないこと。
 // もう一件は、ドバイ14日の日常ループの地図（ch4-dubai-daily.js・#2297）から同じ流れに入り、昼の枠を一度だけ使うこと。
 import assert from "node:assert/strict";
-import { suite, baseURL } from "./support.mjs";
+import { sourceStageSuite, baseURL } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
@@ -77,7 +77,7 @@ const endDay = async (page, nextDay) => {
   await freeDay(page, nextDay);
 };
 
-await suite("ch4-camel-race", async check => {
+await sourceStageSuite("ch4-camel-race", async check => {
   await check("meet-invite-watch-race-record-and-replay-on-one-save", async page => {
     await seed(page);
     await loadSlot(page);
@@ -247,7 +247,7 @@ async function seedDaily(page, camel = null) {
   }, camel);
 }
 
-await suite("ch4-camel-race-daily", async check => {
+await sourceStageSuite("ch4-camel-race-daily", async check => {
   await check("daily-map-meet-is-free-and-race-spends-the-day-slot-once", async page => {
     await seedDaily(page);
     await loadSlot(page);
@@ -298,7 +298,7 @@ await suite("ch4-camel-race-daily", async check => {
   });
 });
 
-await suite("ch4-camel-cups", async check => {
+await sourceStageSuite("ch4-camel-cups", async check => {
   await check("cup-unlocks-cancel-multiple-runs-and-save-load", async page => {
     await seedDaily(page, { stage: 3, watched: true, plays: 1, lastPlayDay: null, best: null });
     await loadSlot(page);
@@ -392,7 +392,7 @@ async function expectLabel(locator, pattern) {
 
 // 独立ページで操作の手ごたえを確かめる（2026-11-02 オーナー「ラクダ操ってる感」）: ムチは X／右のボタンを押している間だけ効き、
 // 離すと止まる。押している間は速度計が赤く、スタミナが減る。窓のはじめ・幕の絵が読めている。
-await suite("ch4-camel-race-controls", async check => {
+await sourceStageSuite("ch4-camel-race-controls", async check => {
   await check("whip-works-only-while-held-by-key-and-by-pointer", async page => {
     await page.locator(dt("camel-menu-quick")).click();
     const game = page.locator(dt("camel-game"));

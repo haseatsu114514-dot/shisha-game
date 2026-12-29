@@ -172,7 +172,7 @@ export class Play {
         if (this.life.signal.aborted) return;
         this.board.hold(this.pending);
         if (this.paused) return;
-        this.advice.textContent = reason === "lean" ? "横に流さず、まっすぐ上へ" : "もう少し上へスワイプして離そう";
+        this.advice.textContent = reason === "lean" ? "横に流さず まっすぐ上へ" : "もう少し上へスワイプして離そう";
       },
     });
     for (const el of [this.action, board]) {
@@ -511,7 +511,7 @@ export class Play {
       else if (gap > -6) tip = (1 - gap) + "点以上で逆転";
       else if (gap === -6) tip = "赤の6点で同点";
     }
-    if (phase === "ready" && this.called) tip = killPlaces[this.called] + "の青だけが得点 ・ 中心8点、外側7点";
+    if (phase === "ready" && this.called) tip = killPlaces[this.called] + "の青だけが得点 ・ 中心8点 外側7点";
     else if (phase === "ready" && !s.match && !s.tutorial && this.index === count - 1) tip = finalTip(s, available);
     if (phase === "power" && s.tutorial) tip = "的か画面下から上へスワイプ";
     if (phase === "cpu" || phase === "flight") {
@@ -577,7 +577,7 @@ export class Play {
         detail.dataset.test = "axe-steadiness";
         detail.textContent = "マイ斧で針が" + Math.round((1 - s.steady) * 100) + "%ゆっくり";
       } else if (cleared) {
-        caption.textContent = "目標達成！　" + (target ? target.rank + "まであと" + target.need + "点" : "Sランク");
+        caption.textContent = "目標達成！ " + (target ? target.rank + "まであと" + target.need + "点" : "Sランク");
         detail.textContent = this.clearedNow[0].short + (cleared > 1 ? "　ほか" + (cleared - 1) + "件" : "");
       } else if (goal && phase !== "result") {
         caption.textContent = "目標（右上のⅡで一覧）";
@@ -620,6 +620,7 @@ export class Play {
     } else {
       if (phase === "summary") context.grade = s.result().grade;
       line = reaction(id, phase, s.shots, this.called, context);
+      line = { ...line, text: line.text.replaceAll("\n", " ") };
     }
     const rival = this.$(".cut");
     rival.dataset.id = s.tutorial ? "coach" : id;

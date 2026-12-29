@@ -4,6 +4,10 @@
   font:700 var(--u) Suien,sans-serif;color:white}
 body,h1,h2,p{margin:0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* 句読点の代わりの半角スペース（#6371）。幅は本編の css/base.css と同じ。英字だけの見出しと計器は書体のまま */
+:root{--ja-gap:.25em}
+*,:before,:after{word-spacing:var(--ja-gap)}
+svg,.camera-title,.speed{--ja-gap:0em}
 #dunes{position:relative;width:39rem;height:100dvh;margin:auto;overflow:hidden;isolation:isolate;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--ink);container-type:size}
 button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;padding:0;touch-action:manipulation;display:flex;align-items:center;justify-content:center}
 button:active{filter:brightness(.78)}

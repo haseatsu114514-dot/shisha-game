@@ -128,8 +128,8 @@ function dressPull(view) {
       else if (completed === limit) advice = `「${serve}」で完了しよう`;
       else if (remaining <= 0 && tone === "optimal") advice = `虹に届いた！「${serve}」で仕上げよう`;
       else if (dial.dataset.rainbowStops) advice = "虹の星に針が来たら「吸う」を押そう";
-      else if (tone === "cool" || tone === "cold") advice = "右の赤で吸って、虹に近づけよう";
-      else if (tone === "hot" || tone === "danger") advice = "左の青で吸って、虹に近づけよう";
+      else if (tone === "cool" || tone === "cold") advice = "右の赤で吸って 虹に近づけよう";
+      else if (tone === "hot" || tone === "danger") advice = "左の青で吸って 虹に近づけよう";
       else advice = "";
     },
     coach: bench => advice || view.coach(bench),

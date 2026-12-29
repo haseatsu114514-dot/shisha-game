@@ -382,6 +382,8 @@ html:root body:not(:root) #stage #modal > .modal-box.ts-contest-modal .modal-act
 .ent-tag-label, .ent-tag > img { grid-area: 1 / 1; }
 .ent-tag-label { align-self: center; font: 500 19px/1 var(--font); letter-spacing: .12em; white-space: nowrap; }
 .ent-tag > img, .ent-number > img { width: 100%; height: 100%; object-fit: contain; object-position: left center; pointer-events: none; }
+/* Safari は 100% の高さを行ではなく札全体から取り、見出しが番号に重なる。1行目と同じ高さを持たせる（#6356） */
+.ent-tag > img { height: 23px; }
 .ent-tag.printed > .ent-tag-label, .ent-number.printed { color: transparent; }
 .ent-number {
   position: relative; grid-area: 2 / 1; width: 88px; height: 100%;

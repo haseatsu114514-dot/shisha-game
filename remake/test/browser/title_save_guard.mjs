@@ -1,6 +1,6 @@
 // #4026 現在DAY7・AUTOはDAY5。各ケースは独立したブラウザーコンテキストで実行する。
 import assert from "node:assert/strict";
-import { baseURL, suite } from "./support.mjs";
+import { baseURL, sourceStageSuite } from "./support.mjs";
 
 const fixture = new URL("test/browser/fixtures/title_save.html", baseURL);
 const button = (page, name) => page.getByRole("button", { name, exact: true });
@@ -28,7 +28,7 @@ async function assertLeft(page, day, attempts) {
   [day, day, attempts, "yes"]);
 }
 
-await suite("title-save-guard", async check => {
+await sourceStageSuite("title-save-guard", async check => {
   await check("save-failure-indicator-until-recovery", async page => {
     const indicator = page.locator(".save-failed-notice");
     const prompt = indicator.locator("p");
@@ -45,7 +45,7 @@ await suite("title-save-guard", async check => {
     assert.equal(await prompt.isVisible(), false);
     await indicator.locator("summary").focus();
     await page.keyboard.press("Enter");
-    assert.equal(await prompt.innerText(), "この端末に保存できていません。空き容量やブラウザの設定を確かめてください");
+    assert.equal(await prompt.innerText(), "この端末に保存できていません 空き容量やブラウザの設定を確かめてください");
     assert.equal(await prompt.isVisible(), true);
     assert.equal(await page.evaluate(() => { qa.fail = false; return qa.core.save(); }), true);
     assert.equal(await indicator.count(), 0);

@@ -5,11 +5,11 @@ import { makingUrl } from "../core/data.js";
 import { imageReady } from "../core/ui.js";
 
 export const WORKER_SCENES = Object.freeze({
-  mix: { file: "hajime_craft_mix.png", description: "閉じたタッパーを前に、はじめが香りの組み合わせを考えている" },
+  mix: { file: "hajime_craft_mix.png", description: "閉じたタッパーを前に はじめが香りの組み合わせを考えている" },
   pack: { file: "hajime_craft_pack.png", description: "はじめの手がハガルに葉をほぐして詰めている" },
-  holes: { file: "hajime_craft_holes.png", description: "掌でハガルを支え、張ったアルミに針で小穴を開けている" },
+  holes: { file: "hajime_craft_holes.png", description: "掌でハガルを支え 張ったアルミに針で小穴を開けている" },
   heat: { asset: "ui/vertical-craft/craft-coal-hajime.webp", description: "トングを持ったはじめが炭の焼け具合を待っている" },
-  pull: { file: "hajime_craft_pull_rest.png", description: "はじめがホースの硬いハンドルと吸い口を持ち、煙を確かめている" },
+  pull: { file: "hajime_craft_pull_rest.png", description: "はじめがホースの硬いハンドルと吸い口を持ち 煙を確かめている" },
   inhale: { file: "hajime_craft_pull.png", description: "はじめがハンドル先端の吸い口から吸っている" },
 });
 

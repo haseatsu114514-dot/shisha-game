@@ -17,9 +17,9 @@ function sheet(host, title, contents, actions) {
 
 export function offerTrialNotes(host, start) {
   sheet(host, "ボドゲカフェの試遊", [
-    el("p", { text: "好きな本を選んで、自由に遊んでください。記録する場合は、本棚の右上にある「終了」で試遊を終えられます。" }),
-    el("p", { text: "遊びやすさを確かめるため、本の題と、最初の判定や結末まで進んだかを記録してもよいですか？" }),
-    el("p.trpg-feedback-note", { text: "記録はこの画面だけに残ります。外部には送信しません。終了時に自分で保存できます。" }),
+    el("p", { text: "好きな本を選んで 自由に遊んでください 記録する場合は 本棚の右上にある「終了」で試遊を終えられます" }),
+    el("p", { text: "遊びやすさを確かめるため 本の題と 最初の判定や結末まで進んだかを記録してもよいですか？" }),
+    el("p.trpg-feedback-note", { text: "記録はこの画面だけに残ります 外部には送信しません 終了時に自分で保存できます" }),
   ], [
     action("accept", "同意して遊ぶ", () => start(trialNotes())),
     action("decline", "記録せず遊ぶ", () => start(null)),
@@ -53,8 +53,8 @@ function trialNotes() {
       }
       sheet(host, "試遊の記録", [
         el("p.trpg-feedback-record", { text: record, tabindex: "0", dataset: { test: "trpg-feedback-record" } }),
-        el("label", ["続けた理由や、ここで終える理由は？（任意）", comment]),
-        el("p.trpg-feedback-note", { text: "名前や連絡先は書かないでください。記録は送信されず、画面を閉じると消えます。" }),
+        el("label", ["続けた理由や ここで終える理由は？（任意）", comment]),
+        el("p.trpg-feedback-note", { text: "名前や連絡先は書かないでください 記録は送信されず 画面を閉じると消えます" }),
       ], [
         action("download", "端末に保存", download),
         action("exit", "閉じてタイトルへ", exit),

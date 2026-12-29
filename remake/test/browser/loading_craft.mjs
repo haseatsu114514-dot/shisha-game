@@ -1,6 +1,7 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { suite, baseURL } from './support.mjs';
+import { sourceStageSuite, baseURL } from './support.mjs';
 import { LOADING_COMICS } from '../../js/core/loading-comics.js';
 
 // The bench preview picks one eligible comic at random (see selectLoadingComic
@@ -18,7 +19,7 @@ assert(eligibleComics.length > 0, 'At least one registered comic must be eligibl
 
 const escapeRegExp = text => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-await suite('loading-craft', async check => {
+await sourceStageSuite('loading-craft', async check => {
   for (const [label, viewport] of [['pc', { width: 1280, height: 720 }], ['mobile', { width: 844, height: 390 }]]) {
     await check(label, async page => {
       const storage = await page.evaluate(() => JSON.stringify({ ...localStorage }));
@@ -81,7 +82,7 @@ await suite('loading-craft', async check => {
         const matrix = new DOMMatrix(getComputedStyle(node).transform);
         return matrix.b === 0 && matrix.c === 0;
       }), true, 'The comic sheet stays horizontal, including after its entrance');
-      await page.locator("#stage").screenshot({ path: path.resolve(`.codex/artifacts/remake-browser/loading-ingame-${label}.png`) });
+      await savePortrait(page.locator("#stage"), { path: path.resolve(`.codex/artifacts/remake-browser/loading-ingame-${label}.png`) });
       const indicator = await page.locator('.loading-status').evaluate(node => {
         const box = node.getBoundingClientRect(), stage = node.closest('.loading-gate').getBoundingClientRect();
         const center = box.left + box.width / 2;

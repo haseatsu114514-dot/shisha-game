@@ -1,6 +1,6 @@
 // #783: 店の練習は私物を減らさない。旧ファイル名は既存CIの入口として維持。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 import { confirmAppearanceSetup, prepareAppearanceCatalog } from "./appearance_setup.mjs";
 import { confirmWaterSetup } from "./water_setup.mjs";
 prepareAppearanceCatalog();
@@ -27,7 +27,7 @@ const snapshot = page => page.evaluate(async () => {
     saved: JSON.parse(localStorage.getItem(core.SAVE_KEY)).flavorStock };
 });
 
-await suite("shop-practice-stock", async check => {
+await sourceStageSuite("shop-practice-stock", async check => {
   for (const [label, options] of [["pc", {}], ["touch", touch]]) {
     await check(`${label}-full-practice-save-load-preserves-stock`, async page => {
       const stock = { double_apple: 1, mint: 1 };

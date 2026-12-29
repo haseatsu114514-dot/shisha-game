@@ -1,5 +1,6 @@
 // 採用した演出を通常速度で再生。終端の光の打ち切り、チェキの着地/CG受け渡し、入力と幕の後片付けを確認。
 // CHROME_EXECUTABLE_PATH=... SHOTS=/tmp/motion-review node remake/test/motion_endings.mjs
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -201,7 +202,7 @@ async function checkScene(name, viewport, label, variant = null, stallPenFrames 
     }
     await page.keyboard.press("Enter");
     assert.equal(await page.evaluate(() => audit.keys), 1, `${name}: input stayed blocked after cleanup`);
-    if (shots) { await page.waitForTimeout(300); await page.screenshot({ path: `${shots}/${label}-${name}-after.png` }); }
+    if (shots) { await page.waitForTimeout(300); await savePortrait(page, { path: `${shots}/${label}-${name}-after.png` }); }
     console.log(`PASS ${label} ${name}`);
   } finally {
     const video = page.video(); await context.close();
@@ -272,7 +273,7 @@ async function checkTrains() {
       assert.equal(await page.evaluate(() => audit.keys), 0);
       if (shots && route) {
         await page.waitForFunction(() => trainAudit.window || trainAudit.error);
-        await page.screenshot({ path: `${shots}/train-${name}-covered.png` });
+        await savePortrait(page, { path: `${shots}/train-${name}-covered.png` });
       }
       await page.waitForFunction(() => trainAudit.done || trainAudit.error);
       const { elapsed, window: view, ...result } = await page.evaluate(() => trainAudit);
@@ -377,7 +378,7 @@ async function checkShinkansen() {
         keys: audit.keys,
       }));
       assert.deepEqual(visible, { title: label, car: true, ride: name, keys: 0 });
-      if (shots) await page.screenshot({ path: `${shots}/shinkansen-${name}-covered.png` });
+      if (shots) await savePortrait(page, { path: `${shots}/shinkansen-${name}-covered.png` });
       await page.waitForFunction(() => shnAudit.done);
       const result = await page.evaluate(() => ({ ...shnAudit,
         overlays: document.querySelectorAll(".mo-shinkansen").length, coveringAfter: T.transitions.isCovering() }));

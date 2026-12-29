@@ -1,0 +1,186 @@
+/* 縦画面の通常盤と揃え中の拡大盤。幅136を基準に、場面切替前の一コマ目から同じ絵を使う。 */
+:root[data-look="vertical"] #stage :is(.reel-widget, .rc-machine) .rw-wings {
+  inset: calc(-10 * var(--unit)) auto auto calc(-14 * var(--unit));
+  width: calc(178 * var(--unit));
+  height: calc(166 * var(--unit));
+  aspect-ratio: auto;
+  background: url("../img/ui/pakki-slot/cocotan-stove.svg") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 calc(3 * var(--unit)) calc(2.5 * var(--unit)) #160d2980);
+  /* 一体の枠に旧羽の拡縮をかけるとリールからずれる。 */
+  animation: none;
+}
+:root[data-look="vertical"] #stage :is(.reel-widget, .rc-machine) .rw-machine { background: none; }
+/* 枠色は予告・逆回転・停止ロックで上書きできるようにする。 */
+:where(:root[data-look="vertical"] #stage) :is(.reel-widget, .rc-machine) .rw-machine { border-color: transparent; }
+:root[data-look="vertical"] #stage :is(.reel-widget, .rc-machine) :is(.rw-reel, .rc-reel) {
+  border-radius: calc(2.4 * var(--unit));
+  background: linear-gradient(#b3a9c4, #fff 19% 81%, #b3a9c4);
+  box-shadow: 0 0 0 calc(.65 * var(--unit)) #1f1337;
+}
+:root[data-look="vertical"] #stage :is(.reel-widget, .rc-machine) :is(.rw-reel, .rc-reel)::before {
+  background: linear-gradient(#39224f44, transparent 16% 84%, #39224f44),
+    linear-gradient(90deg, #5b236422, transparent 13% 87%, #5b236422);
+}
+:root[data-look="vertical"] #stage :is(.reel-widget, .rc-machine) .rw-lamp-wrap { top: calc(-1.85 * var(--unit)); }
+:root[data-look="vertical"] #stage :is(.reel-widget, .rc-machine) .rw-halo {
+  inset: -3%;
+  background: #402134;
+  box-shadow: none;
+}
+:root[data-look="vertical"] #stage :is(.reel-widget, .rc-machine) .rw-halo::before,
+:root[data-look="vertical"] #stage :is(.reel-widget, .rc-machine) .rw-halo::after { display: none; }
+:root[data-look="vertical"] #stage .reel-widget .rw-lamp:not(.lit) {
+  background: repeating-linear-gradient(45deg, #5b31421e 0 var(--unit), transparent var(--unit) calc(5 * var(--unit))),
+    repeating-linear-gradient(-45deg, #5b31421e 0 var(--unit), transparent var(--unit) calc(5 * var(--unit))),
+    radial-gradient(circle, #fff5db 35%, #f7e1cc 65%, #be8e93);
+  border-color: #5a2a40;
+}
+:root[data-look="vertical"] #stage .reel-widget .rw-lamp:not(.lit) .rw-face { opacity: 1; }
+:root[data-look="vertical"] #stage :is(.reel-widget, .rc-machine) .rw-lamp.lit { border-color: #fff4ad; }
+:root[data-look="vertical"] #stage :is(.reel-widget, .rc-machine).lamp-lit .rw-halo {
+  inset: -8%;
+  box-shadow: 0 0 calc(5 * var(--unit)) #ff9012;
+  background: repeating-conic-gradient(#ffedaa 0deg 3deg, #ef7025 3deg 12deg);
+}
+:root[data-look="vertical"] #stage :is(.reel-widget, .rc-machine).lamp-lit[data-lamp-pattern="rainbow"] .rw-halo {
+  background: conic-gradient(#ff71bd, #ffa54d, #f8ef55, #63ffbf, #3ce8ff, #ad7aff, #ff71bd);
+}
+:root[data-look="vertical"] #stage :is(.reel-widget, .rc-machine) .rw-lamp-rays {
+  inset: -12%;
+  mask: radial-gradient(transparent 58%, black 62% 69%, transparent 70%);
+}
+
+/* 三つの停止灯。回転・減速・停電の色と三三七拍子は共通の状態に従う。 */
+:root[data-look="vertical"] #stage :is(.reel-widget, .rc-machine) .rw-rail {
+  inset: calc(135.6 * var(--unit)) calc(9.5 * var(--unit)) auto;
+  z-index: 2; /* 焼き網は顔の上、停止灯は第一停止の鍵の下。 */
+  align-items: center;
+  border: 0;
+  padding: 0;
+  height: calc(16 * var(--unit));
+  background: none;
+  box-shadow: none;
+}
+:root[data-look="vertical"] #stage :is(.reel-widget, .rc-machine) .rw-rail i {
+  position: relative;
+  width: calc(20 * var(--unit));
+  height: calc(16 * var(--unit));
+  border-radius: 50%;
+  background: linear-gradient(160deg, #523270, #f4daff 27%, #492360 57%, #cbbaf0 91%);
+  box-shadow: 0 0 0 calc(.65 * var(--unit)) #402144, 0 var(--unit) 0 #ffffff82;
+}
+:where(:root[data-look="vertical"] #stage) :is(.reel-widget, .rc-machine) .rw-rail i { color: #fb274c; }
+:root[data-look="vertical"] #stage :is(.reel-widget, .rc-machine) .rw-rail i::before {
+  content: "";
+  position: absolute;
+  inset: 4% 8% 10%;
+  border-radius: 50%;
+  border: calc(.9 * var(--unit)) solid #390e31;
+  background: linear-gradient(#fff7, transparent 42%, #40011c55 71%, #40011ca8 77%),
+    radial-gradient(ellipse at 48% 86%, #fff6, currentColor 51%, #0006 100%), currentColor;
+}
+:root[data-look="vertical"] #stage :is(.reel-widget, .rc-machine) .rw-rail i::after {
+  content: "";
+  position: absolute;
+  inset: 15% 40% 53% 21%;
+  border-radius: 50%;
+  background: linear-gradient(#fffd, #fff6);
+  transform: rotate(-8deg);
+}
+:root[data-look="vertical"] #stage :is(.reel-widget, .rc-machine).lamp-lit .rw-rail i {
+  box-shadow: 0 0 0 calc(.65 * var(--unit)) #7c1643, 0 0 calc(3 * var(--unit)) #ffa827;
+}
+:root[data-look="vertical"] #stage .reel-widget.reverse-spin .rw-rail i { clip-path: none; color: #9c57d2; }
+:root[data-look="vertical"] #stage .reel-widget.reverse-spin .rw-rail i::after {
+  inset: 18% 31% 29%;
+  background: #fff;
+  transform: none;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 100% 52%, 66% 52%, 66% 100%, 34% 100%, 34% 52%, 0 52%);
+}
+:root[data-look="vertical"] #stage .reel-widget.stop-lights-locked .rw-rail i { color: #65537c; }
+:root[data-look="vertical"] #stage .reel-widget.power-loss .rw-rail i { color: #37132b; }
+
+/* 焼き網は顔の手前。上半分が消灯、下半分が点灯。 */
+:root[data-look="vertical"] #stage :is(.reel-widget, .rc-machine) .rw-rail::before {
+  content: "";
+  position: absolute;
+  top: calc(-94.25 * var(--unit));
+  left: 50%;
+  translate: -50% 0;
+  width: calc(68 * var(--unit));
+  height: calc(14.65 * var(--unit));
+  background: url("../img/ui/pakki-slot/cocotan-grate.svg") center top / 100% 200% no-repeat;
+}
+:root[data-look="vertical"] #stage :is(.reel-widget, .rc-machine).lamp-lit .rw-rail::before {
+  background-position: center bottom;
+  filter: drop-shadow(0 calc(-1.2 * var(--unit)) calc(1.6 * var(--unit)) #ff901d);
+}
+:root[data-look="vertical"] #stage :is(.reel-widget, .rc-machine)[data-lamp-pattern="rhythm"] .rw-wings::after {
+  clip-path: inset(11% 12% 70% 5% round 8%);
+}
+:root[data-look="vertical"] #stage :is(.reel-widget, .rc-machine)[data-lamp-pattern="rhythm"] .rw-rail i { color: #ffda67; }
+
+/* 左右に3段の入賞灯。中段を常時指さず、停止目の確定後だけ両端を結ぶ。
+   チェリーは対応するセルだけを光らせる。 */
+:root[data-look="vertical"] #stage :is(.reel-widget, .rc-machine) .rw-machine::before {
+  --gem: radial-gradient(circle, #d7bee9 0 12%, #906baf 23%, #3e275a 41%, #1a1034 44% 50%, #f8d699 54%, #c8986e 60%, transparent 64%);
+  --glint: radial-gradient(circle, white 0 15%, #fff9af 21%, var(--beam, #ffb220) 31%, #fff2ba 37%, var(--beam, #ffab1e) 44%, transparent 69%);
+  --light: none;
+  --bulb: calc(10 * var(--unit)) calc(10 * var(--unit));
+  --glow: calc(18 * var(--unit)) calc(18 * var(--unit));
+  --left: calc(50% - 66 * var(--unit));
+  --right: calc(50% + 66 * var(--unit));
+  --top: calc(50% - 26 * var(--unit));
+  --bottom: calc(50% + 26 * var(--unit));
+  z-index: 3;
+  inset: calc(50% + 2 * var(--unit)) auto auto 50%;
+  width: calc(156 * var(--unit));
+  height: calc(84 * var(--unit));
+  transform: translate(-50%, -50%);
+  background:
+    var(--light) var(--left) var(--start-row, 50%) / var(--glow) no-repeat,
+    var(--light) var(--right) var(--end-row, 50%) / var(--glow) no-repeat,
+    var(--gem) var(--left) var(--top) / var(--bulb) no-repeat,
+    var(--gem) var(--left) 50% / var(--bulb) no-repeat,
+    var(--gem) var(--left) var(--bottom) / var(--bulb) no-repeat,
+    var(--gem) var(--right) var(--top) / var(--bulb) no-repeat,
+    var(--gem) var(--right) 50% / var(--bulb) no-repeat,
+    var(--gem) var(--right) var(--bottom) / var(--bulb) no-repeat;
+}
+:root[data-look="vertical"] #stage .rc-board.done .rc-machine .rw-machine::before,
+:root[data-look="vertical"] #stage .reel-widget .rw-machine:not(:has(.spinning, .mirrored)):has(
+  .rw-reel:first-child .is-winning > :is(.sym-bell, .sym-replay, .sym-pakki)
+):has(.rw-reel:last-child .is-winning)::before {
+  --light: var(--glint);
+}
+:root[data-look="vertical"] #stage .rc-board.done.reg .rc-machine .rw-machine::before { --beam: #70dfff; }
+:root[data-look="vertical"] #stage .rc-board.done.big.diagonal .rc-machine .rw-machine::before {
+  --start-row: var(--top);
+  --end-row: var(--bottom);
+}
+:root[data-look="vertical"] #stage .reel-widget .rw-machine:has(.is-winning > .sym-replay)::before { --beam: #41cafa; }
+:root[data-look="vertical"] #stage .reel-widget .rw-machine:has(.is-winning > .sym-pakki)::before { --beam: #59f1b0; }
+:root[data-look="vertical"] #stage :is(.reel-widget, .rc-machine) :is(.rw-reel, .rc-reel)::after {
+  box-shadow: none;
+  animation: none;
+  border: 0;
+  inset: 0;
+  height: auto;
+  background: linear-gradient(transparent 33%, #58397622 33% 33.6%, transparent 33.6% 66.4%, #58397622 66.4% 67%, transparent 67%);
+}
+:root[data-look="vertical"] #stage .rc-board.done .rc-cellr.is-winning {
+  background: radial-gradient(ellipse, #ffec94 2%, #fff3cb 65%, #ffbe34);
+  box-shadow: inset 0 0 0 var(--unit) #bf5808, inset 0 0 0 calc(2 * var(--unit)) #ffeb80;
+  border-radius: calc(2 * var(--unit));
+}
+:root[data-look="vertical"] #stage .rc-board.done.reg .rc-cellr.is-winning {
+  background: radial-gradient(ellipse, #99f4ff, #e1ffff 70%, #5baeff);
+  box-shadow: inset 0 0 0 var(--unit) #2d699f, inset 0 0 0 calc(2 * var(--unit)) #8edfff;
+}
+/* 流星は残し、7と7の間だけ光条を濃くする。 */
+:root[data-look="vertical"] #stage .rc-board.done.diagonal .rc-diagonal-line {
+  background: linear-gradient(90deg, transparent 9%, #fff6a9 18%, white 25%, #fff6a9 32%, transparent 41% 59%, #fff6a9 68%, white 75%, #fff6a9 82%, transparent 91%);
+  box-shadow: none;
+  height: calc(1.8 * var(--unit));
+}

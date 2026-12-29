@@ -15,11 +15,11 @@ const cost = m => invitationCost(m.accept_event) + invitationTravelFare(m.accept
 const place = m => m.lover ? (m.accept_event.startsWith("date_first_") ? "初デート" : "デート")
   : DB.friends.friends[m.sender].place;
 const dayBusy = () => {
-  if (state.pendingInvite) return "今日はもう約束がある。また今度にしよう。";
+  if (state.pendingInvite) return "今日はもう約束がある また今度にしよう";
   if (state.inbox.some(i => i.day === state.day && i.msg?.type === "invitation" && i.result === "accepted" && i.completed))
-    return "今日はもう会った。次の約束は明日から。";
+    return "今日はもう会った 次の約束は明日から";
   if (state.inbox.some(i => !i.done && i.day === state.day && i.msg?.type === "invitation"))
-    return "先に、届いている誘いに返事をしよう。";
+    return "先に 届いている誘いに返事をしよう";
   return "";
 };
 
@@ -49,8 +49,8 @@ export function inviteView(only = null) {
     return [when(m), cost(m) ? yen(cost(m)) : "無料", cost(m) > spendableMoney(state) ? "所持金不足" : ""].filter(Boolean).join("・");
   };
   const summary = id => {
-    if (state.pendingInvite?.sender === id) return "約束ができた。スマホを閉じて、時間になったら会いに行こう。";
-    if (state.pendingInvite) return "今日はもう約束がある。";
+    if (state.pendingInvite?.sender === id) return "約束ができた スマホを閉じて 時間になったら会いに行こう";
+    if (state.pendingInvite) return "今日はもう約束がある";
     const m = sessions.get(id);
     const fare = invitationTravelFare(m.accept_event, state);
     return [when(m), place(m), "1行動", cost(m) ? yen(cost(m)) : "無料",
@@ -68,7 +68,7 @@ export function inviteView(only = null) {
     const casual = ["tsumugi", "naru", "ageha", "samechan", "da_silva"].includes(id);
     const ask = m.lover ? (casual ? "二人で会える？" : "二人で会えますか？")
       : casual ? "一緒に一服しない？" : "一緒に一服しませんか？";
-    const intro = `${when(m)}、${ask}`;
+    const intro = `${when(m)} ${ask}`;
     const reply = m.lover ? DB.lover.inviteConfirm[id] : DB.friends.friends[id].invite.confirm;
     hasContact(id); // 連絡先が交換済みの旧セーブを約束の成立時に補完
     const item = deliverLimeMessage({ ...m, outgoing: true, messages: [{ me: true, text: intro }, { sender: id, text: reply }] });
@@ -80,8 +80,8 @@ export function inviteView(only = null) {
   };
   return { title: "こちらから誘う", contacts, preview, summary, actions, onAction,
     history: item => item.msg?.outgoing && item.day === state.day,
-    empty: dayBusy() || "今は誘える人がいない。トークを確認したり、会える街で日を改めたりしよう。",
-    guide: sessions.size ? "会うと1行動。相手を選んで、場所と費用を確認しよう。" : "" };
+    empty: dayBusy() || "今は誘える人がいない トークを確認したり 会える街で日を改めたりしよう",
+    guide: sessions.size ? "会うと1行動 相手を選んで 場所と費用を確認しよう" : "" };
 }
 
 export function inviteShortcut() {

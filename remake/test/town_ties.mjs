@@ -66,7 +66,7 @@ check("every scene exists, keeps the text rules, and marks itself read at the en
     assert.deepEqual([...speakers].filter((who) => who !== "hajime").sort(), [...cast].sort(), id);
     for (const l of rows) {
       if (l.speaker) assert(portraits[l.speaker].faces.includes(l.face), `${id}: ${l.speaker}/${l.face}`);
-      if (l.speaker) assert(!/。）?$/.test(l.text), `${id}: ${l.text}`);
+      assert(!/[。、]/.test(l.text), `${id}: ${l.text}`);
       assert(!l.text.includes("\n"), l.text);
       assert(l.text.length <= 48, `${id} ${l.text.length}: ${l.text}`);
     }
@@ -221,19 +221,6 @@ check("Naru and Rio at the cafe: after the pudding visit, with both met, on a da
   s.flags._spot_seen_cafe_naru_rio = true;
   assert.notEqual(spotEncounterDue("cafe", 6, s, dialogues), "cafe_naru_rio", "once");
   assert(!quietSpotPool({ id: "cafe", pool: ["cafe_herb_tea", "cafe_naru_rio"] }, 0).includes("cafe_naru_rio"));
-});
-
-check("Naru feeding Adam at the temple: only after the parcel story continued at EDEN, by day, with both met", () => {
-  const both = { adam: true, naru: true };
-  const before = save({ met: both, flags: { _spot_seen_kannon_adam: true } });
-  assert.equal(spotEncounterDue("kannon", 4, before, dialogues), "kannon_oldman", "without the EDEN follow-up the old order holds");
-  const s = save({ met: both, flags: { _spot_seen_kannon_adam: true, _spot_follow_adam: true } });
-  assert.equal(spotEncounterDue("kannon", 4, s, dialogues), "kannon_adam_lunch");
-  assert.equal(spotEncounterDue("kannon", 4, { ...s, slot: 1 }, dialogues), null, "daytime only");
-  assert.equal(spotEncounterDue("kannon", 4, { ...s, met: { adam: true } }, dialogues), "kannon_oldman", "Naru unmet");
-  assert.notEqual(spotEncounterDue("kannon", 4, { ...s, chapter: 2, flags: { ...s.flags, ...rift } }, dialogues), "kannon_adam_lunch", "Naru left town");
-  s.flags._spot_seen_kannon_adam_lunch = true;
-  assert.equal(spotEncounterDue("kannon", 6, s, dialogues), "kannon_oldman", "once, then the rest of the list");
 });
 
 check("follow-ups at each shop: one per visit, each read once, the older ones unchanged", () => {
