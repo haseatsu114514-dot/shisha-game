@@ -188,7 +188,7 @@ function coachFor(cs, { first, retry, judges, avatar }) {
   return { lessonCoach, lessonHelp, onMixSelection };
 }
 
-export async function runVersusCraft({ rival, again = false, judges, flavorIds, stats, first, retry, final = false, equipment, stage, duelOpponent, avatar, onFailure }) {
+export async function runVersusCraft({ rival, again = false, judges, flavorIds, stats, first, retry, final = false, equipment, stage, duelOpponent, avatar, previousMix, local }) {
   // 専用ページの一時状態。連戦しても前の一台の疲労を持ち越さない。
   Object.assign(state.stats, stats);
   state.stamina = maxStamina();
@@ -197,6 +197,8 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
   state.owned = [...new Set([...state.owned, equipment.bowl, equipment.hms])];
   const cs = newSession(first ? "tutorial" : "practice");
   Object.assign(cs.equip, equipment);
+  // 連戦中だけ前の自分の葉を候補にする。穴あけは毎回自分で行う。
+  if (previousMix) cs.preparation = { previous: { mix: previousMix } };
   Object.assign(cs, {
     practiceKind: "versus", steamRival: !first && !duelOpponent ? rival.id : null,
     audienceIds: [], stage,
@@ -237,7 +239,7 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
     const resistance = onDrawScale(drawResistance(cs));
     const draw = shisha ? { feel: drawLabel(resistance), resistance } : { feel: null };
     // フリー対戦の審査へ渡すのは完成した一台だけ。
-    if (cs.failed) onFailure?.(cs.failed);
+    if (local) Object.assign(local, { failure: cs.failed, forecast: cs.foilForecast });
     const steps = { water: cs.waterResult?.score ?? null, pack: null, holes: cs.holes?.score ?? null,
       heat: cs.heat?.score ?? null, steam: cs.steam?.score ?? null, pull: cs.pull?.score ?? null };
     if (duelOpponent) return {
@@ -246,7 +248,7 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
       steps,
     };
     return {
-      mix: cs.mix, failed: cs.failed,
+      mix: cs.mix, failed: cs.failed, forecast: cs.foilForecast,
       steps: { ...steps, holes: cs.holes?.skipped ? null : steps.holes, quality: shisha?.craftQuality },
       score, ...draw,
     };

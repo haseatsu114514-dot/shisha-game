@@ -8,7 +8,9 @@
 // 「決定」を押せる形で見せる（押しても本編へは届かない）。説明のスポットライト（craft/tutorial.js・VPN32）は、アルミ→刺す→開けた穴の数の順に明るく抜く。
 import { imgFileUrl } from "../../../core/img-file.js";
 import { el } from "../../../core/util.js";
-import { PRESS, RINGS, STANDARD_OPENINGS, effectiveOpenings, foilWarmupLevel } from "../../../craft/holes_logic.js";
+import { onDrawScale, drawLabel } from "../../../core/judge-preferences.js";
+import { drawResistance } from "../../../craft/draw-feel.js";
+import { PRESS, RINGS, STANDARD_OPENINGS, foilWarmupLevel } from "../../../craft/holes_logic.js";
 import { HOLE_TEMPLATES, DEFAULT_HOLE_TEMPLATE, ringsForTemplate } from "../../../craft/holes_templates.js";
 import { TUTORIAL_STEP_HELP } from "../../../craft/bench-ui.js";
 import { sayLines, speech } from "./tutorial.js";
@@ -439,13 +441,16 @@ export const holesView = {
         const holes = cs?.holes;
         if (!versus || !holes || !report) return;
         const draw = report.items.find(([label]) => label === "吸い感");
-        if (!draw || draw.length > 2 || !Number.isFinite(holes.targets)) return;
-        // 配置の予想は、目印をすべて標準の小穴で開けたときの値。
-        const delta = effectiveOpenings(holes) - holes.targets;
-        if (delta > 1e-8) draw.push("穴が広く 予想より軽い側に");
-        else if (delta < -1e-8) draw.push(holes.total < holes.targets
-          ? "残った目印があり 予想より重い側に"
-          : "穴が浅く 予想より重い側に");
+        if (!draw || draw.length > 2 || !Number.isFinite(cs.foilForecast)) return;
+        const delta = onDrawScale(drawResistance(cs)) - cs.foilForecast;
+        if (Math.abs(delta) < 1e-8) {
+          draw.push("予想どおり");
+          return;
+        }
+        const reason = delta < 0 ? "穴が広く" : holes.total < holes.targets ? "穴が少なく" : "穴が浅く";
+        const shift = delta < 0 ? "軽めに" : "重めに";
+        const before = drawLabel(cs.foilForecast);
+        draw.push(before === draw[1] ? reason + " 予想より" + shift : "予想は「" + before + "」　" + reason + shift);
       },
       thermo: () => null, // 試作の穴あけは温度計を出さない（箔を真ん中に大きく）
       sync(livePanel, bench) {

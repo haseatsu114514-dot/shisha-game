@@ -1,7 +1,7 @@
 // 票を取れなかった相手に絞り、同じ技術点単位で一番響いた要因を一つ返す。
 // 点数・好物・勝敗はここで判定し直さない。画面とコンティニューで同じ助言を使う。
 import { GENRES } from "../core/flavor-genres.js";
-import { drawCenter, drawTarget } from "../core/judge-preferences.js";
+import { drawCenter, drawLabel, drawPoints, drawTarget } from "../core/judge-preferences.js";
 import { favoriteTaste } from "./rules.js";
 
 const parts = {
@@ -42,6 +42,14 @@ export function lossHint(rows, craft, otherSteps) {
   const who = guest.code ?? guest.name;
   if (axis === "feel") {
     const actual = craft.resistance ?? drawCenter(craft.feel);
+    const forecast = craft.forecast;
+    // 予想の方が実際に高く採点される場合だけ、穴数を変えずに押し加減を直す。
+    if (Number.isFinite(forecast) && drawPoints(guest, drawLabel(forecast), forecast) > drawPoints(guest, craft.feel, actual) + 1e-8) {
+      const before = drawLabel(forecast);
+      const shift = before === craft.feel ? (actual < forecast ? "軽め" : "重め") : craft.feel;
+      return { guest, cause: who + "は「" + guest.feel + "」派　予想" + before + "→" + shift,
+        action: actual < forecast ? "穴が広め　金色になったらすぐ離そう" : "穴が浅め　金色になるまで押そう" };
+    }
     const heavier = actual < drawTarget(guest);
     return { guest, cause: who + "は「" + guest.feel + "」派",
       action: guest.feel === craft.feel ? "吸い感を三角の位置に近づけよう"

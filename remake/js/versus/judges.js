@@ -5,7 +5,7 @@ import { el } from "../core/util.js";
 import { DRAW_LEVELS, JUDGE_AXES, drawPosition, drawTarget, judgeWeights, preferenceLabel } from "../core/judge-preferences.js";
 import { GENRES } from "../core/flavor-genres.js";
 import { judgePortrait } from "./guests.js";
-import { FINAL, favoriteTaste, likingOf, popularity, preference } from "./rules.js";
+import { FINAL, shortFlavor, favoriteTaste, likingOf, popularity, preference } from "./rules.js";
 
 /** 選択画面の顔札とひとこと。好みはいちばん好きな味だけを「フルーティ大好き」の形で出し、博士戦は「甘い派・刺激派」で分ける。 */
 export function judgeEntries(rival) {
@@ -152,15 +152,37 @@ function balanceHint(guest) {
   ]);
 }
 
+// 初勝利までの任意の作例。常連の隠し好物は参照せず、最初の棚から一例だけ挙げる。
+const firstLeaf = { naru: "chocolate", ageha: "peach", adam: "lavender", minto: "lemon" };
+function judgeTip(rival, beginner) {
+  const tip = "味と吸い感の好みが似た２人を探そう";
+  const leaf = firstLeaf[rival.id];
+  if (!beginner || !leaf) return el("p.sv-judge-tip", tip);
+  const [a, , c] = rival.judges;
+  const example = shortFlavor(leaf) + "で「" + a.feel + "」を狙おう";
+  const prompt = el("span", tip);
+  const label = el("b", "最初の一台の例を見る");
+  const button = el("button.sv-judge-example", {
+    type: "button", "aria-expanded": "false",
+    onclick() {
+      const open = button.getAttribute("aria-expanded") !== "true";
+      button.setAttribute("aria-expanded", String(open));
+      prompt.textContent = open ? a.code + "と" + c.code + "は" + GENRES[favoriteTaste(a)].name + "が好き" : tip;
+      label.textContent = open ? example : "最初の一台の例を見る";
+    },
+  }, [prompt, label]);
+  return button;
+}
+
 /** 審査員データの札を開く。closed は閉じるまで待つ約束、working は作業中（作業台を止めている）。 */
-export function openJudgeSheet(rival, { working = false, maker, genre } = {}) {
+export function openJudgeSheet(rival, { working = false, maker, genre, beginner = false } = {}) {
   return judgeDialog(rival.shop + "の審査員データ", [
     el("header", [
       el("h2", "審査員データ"),
       working ? el("b", "一時停止中") : el("span", rival.id === FINAL.id ? "FINAL　" + rival.shop : rival.shop),
     ]),
     rival.seat === "balance" && balanceHint(rival.judges[1]),
-    rival.id !== FINAL.id && rival.seat !== "balance" && el("p.sv-judge-tip", "味と吸い感の好みが似た２人を探そう"),
+    rival.id !== FINAL.id && rival.seat !== "balance" && judgeTip(rival, beginner),
     judgeTable(rival.judges, genre),
     el("div.sv-taste-key", [
       ["hot", "大人気"], ["favorite", "大好き"], ["liked", "好き"],
