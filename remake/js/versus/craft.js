@@ -60,7 +60,7 @@ function coachFor(cs, { first, retry, judges, avatar }) {
     mix: lesson(mixTip, voice ? [
       ["shelf", voice.shelf],
       ["genres", voice.genres],
-      ...(avatar.mixEdge ? [["summary", voice.edge]] : []),
+      ...(avatar.mixEdge ? [["summary", "得意と苦手の差が6gを超えると味に補正"]] : []),
       ["summary", voice.summary(MIX_LIMIT)],
     ] : [
       ["shelf", first ? "葉を押すと1g！ 箱の印が 味の種類ですよ〜♪" : "葉を押すと1g 箱の印が味の種類だ"],
@@ -122,7 +122,7 @@ function coachFor(cs, { first, retry, judges, avatar }) {
         if (pickedFlavor && !cs.mix[pickedFlavor]) return voice.makeRoom;
         if (!avatar.mixEdge) return voice.full;
         const edge = avatar.mixEdge(cs.mix);
-        return voice.bonus(edge ? `${edge > 0 ? "＋" : "−"}${Math.abs(edge)}点` : "±0点", edge);
+        return edge ? `味の補正${edge > 0 ? "＋" : "−"}${Math.abs(edge)}点` : "味の補正±0点";
       }
       if (id === "mix" && step?.rule?.total > 0) {
         const left = step.rule.minimum - step.rule.total;

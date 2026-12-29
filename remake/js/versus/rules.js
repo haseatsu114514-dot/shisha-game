@@ -5,6 +5,7 @@ import { MOB_ART } from "../../previews/portrait-stage/mob-art.mjs";
 import { DRAW_MAX, WEIGHTS, judgeWeights, drawPoints } from "../core/judge-preferences.js";
 import { GENRES } from "../core/flavor-genres.js";
 import { FLAVORS as SHELF } from "../daily/floor-flavors.js";
+import { GACHA_CAST, STARTER_FIGHTERS, unlockedStages } from "./roster.js";
 
 export const MIX_LIMIT = 6;
 export const FLAVORS = {
@@ -23,10 +24,10 @@ export const LEAF_TASTES = Object.fromEntries(Object.keys(FLAVORS).map(id => {
 }));
 const STARTERS = ["blueberry", "lemon", "peach", "cola", "rose", "chocolate", "lavender", "mountain_mist"];
 export const ONE_PAN = ["midsummer", "blue_guava", "final_free"];
-const COLORS = ["#ff9aca", "#86dcd0", "#f4c684", "#aabfff"];
+const COLORS = ["#ff9aca", "#86dcd0", "#f4c684", "#aabfff", "#f0d48a"];
 const guests = MOB_ART.tonari;
 
-// 四店の審査員は三人とも、その店の常連（2026-12-25 オーナー）。名前のない客なので「常連A・B・C」と呼び、その人らしいひとこと（alias）を添える。
+// 四店の審査員は三人とも、その店の常連（2026-12-25 オーナー）。画面にはあだ名（alias）だけを出し、席の目印 code は内部に残す。
 // 店主の味方はいない。技術・吸い感・味の比重は人ごとに違う。taste に無い味は「ふつう」。
 // どの店も、同じ味が好きな二人（A・C）と、別の味が大好きな一人（B）。その味は店ごとに違い、前の店で勝った配合は次の店では通らない。
 // 二人に合わせれば勝てて、三人とも合わせられれば完全勝利。審査員データを見て、葉を選び直してもらう。
@@ -34,13 +35,14 @@ const guests = MOB_ART.tonari;
 //   味の名前は言わない。身近な物からすぐ味が浮かぶ、やさしいなぞなぞにする（「スーッとしたい」では答えそのもの、「心が落ち着く」では難しすぎた）。
 //   A・C は初めから持っている葉、B はよその店主からもらう葉。左上から順に回ると、もらった葉が次の店の B に刺さる。
 // treat＝好物で入れた票、hit＝好きな味で入れた票、win＝味は違っても入れた票、spoiled＝苦手な味で落とした票のひとこと。
-// visitor はその回に店へ来ている本編の人物。会話に出るだけで、審査はしない。
+// visitors はその店に来ている本編の人物。会話に出るだけで、審査はしない。
 function shop({ judges, role = "店主", ...rival }, clears) {
+  const guests = visitorOf(rival.id);
   return {
-    ...rival, who: rival.shop + "の" + role, visitor: visitorOf(rival.id, clears),
+    ...rival, who: rival.shop + "の" + role, visitors: guests, visitor: guests[0],
     judges: judges.map(({ person, ...guest }, i) => {
       const code = "常連" + "ABC"[i];
-      return { ...person, ...guest, code, name: `${code}（${guest.alias}）`, color: COLORS[i] };
+      return { ...person, ...guest, code, name: guest.alias, color: COLORS[i] };
     }),
   };
 }
@@ -50,19 +52,19 @@ const shops = [
   {
     id: "naru", name: "なる", title: "お菓子系の理論派店主", shop: "KEMURIYA", bg: "kemurikusa", reward: "vanilla",
     judges: [
-      { person: guests["friends-b"][0], alias: "最前列", flavor: "chocolate", comment: "バレンタインの売り場も 最前列に並ぶよ ……自分用に",
+      { person: guests["friends-b"][0], alias: "ブロンドマン", flavor: "chocolate", comment: "ブロンドリーフこそ至高 バレンタインの甘い香りも ブロンドに合うんだ",
         weights: WEIGHTS.taste, offset: .25, feel: "重い", taste: { sweet: "大好き", deep: "苦手" },
-        treat: "チョコだ！ 二月まで 待てなかったんだよね", hit: "甘くておいしい！ 最前列にいてよかった",
-        win: "好みとは違うのに また吸いたくなる", lose: "なるさんの台のほうが また並びたくなるな",
-        spoiled: "落ち着きすぎて 最前列で寝るところだった" },
-      { person: guests["train-b"][1], alias: "歯医者帰り", flavor: "mint", comment: "歯みがきしたあとの 口の中が好き 風が吹いてるみたいで",
+        treat: "チョコだ！ ブロンドリーフに こんなに合うとはね！", hit: "甘くておいしい！ ブロンドリーフこそ至高！",
+        win: "ブロンドリーフじゃないのに また吸いたくなる", lose: "なるさんの台のほうが ブロンドリーフが輝いてるな",
+        spoiled: "落ち着きすぎて ブロンドの髪まで くすむところだった" },
+      { person: guests["train-b"][1], alias: "自称オーナーと仲良い", flavor: "mint", comment: "なるとは古い仲でね 歯みがきのあとみたいに 口の中に風が吹く味が好きなんだ",
         weights: WEIGHTS.tech, offset: 0, feel: "普通", taste: { fresh: "大好き" },
-        treat: "ミントだ！ 口の中の風 これこれ！", hit: "口の中に 風が吹いた これは効くなあ",
-        win: "思ってたのと違う でも うまい", lose: "今日は 口の中の風がやんだままだな" },
+        treat: "ミントだ！ なるの好みも 俺は知ってるんだ！", hit: "口の中に 風が吹いた なるの友達として これは効くなあ",
+        win: "なるの店でも こんな味は初めてだ", lose: "今日はなるの勝ちだ 仲良しとして鼻が高いな" },
       { person: guests["train-a"][0], alias: "グラム警察", flavor: "cola", comment: "黒くてしゅわしゅわのが好きです 骨は溶けていません 異常なし",
         weights: WEIGHTS.standard, offset: -.25, feel: "重い", taste: { sweet: "大好き", fresh: "好き", fruit: "苦手" },
         treat: "コーラでしたか 骨にも仕上がりにも 異常なしです", hit: "甘さが グラムどおり出ています 異常なし",
-        win: "この仕上がり 見逃せません もう一口", lose: "仕上がりは なるさんが正確でした",
+        win: "この仕上がり 見逃せません もう一口", lose: "仕上がりの正確さでは なるさんの勝ちです",
         spoiled: "果汁のぶん 重さが合いません ……調べ直しです",
         swayed: "隣の人の顔を見たら もう一口ほしくなりました", draw: "いい勝負でした 一票は しまっておきます",
         hitLoss: "味は好みです でも 出来は向こうが上でした", cold: "温度が落ちていました もう少し早ければよかったです",
@@ -80,7 +82,7 @@ const shops = [
         swayed: "隣があんなに喜ぶから つられて一票入れたぞ！", draw: "どっちもいいぞ！ 今日は選べない！",
         hitLoss: "好きな味だったぞ！ でも 一票はあっちだ！", cold: "冷めてしまったぞ！ 次は温かいうちにもう一台だ！",
         leaf: "香りが抜けてしまったぞ！ もう少し早く吸いたかった！", burnt: "焦げてしまったぞ！ また来てくれ！" },
-      { person: guests["talkers-b"][1], alias: "ギャル友", flavor: "vanilla", comment: "コンビニのアイス 五分悩んで 結局いつもの白いやつ",
+      { person: guests["talkers-b"][1], alias: "あげはのギャル友", flavor: "vanilla", comment: "コンビニのアイス 五分悩んで 結局いつもの白いやつ",
         weights: WEIGHTS.tech, offset: .25, feel: "普通", taste: { sweet: "大好き", fresh: "好き" },
         treat: "バニラだ！ 五分悩んだ答え ここにあった！", hit: "え これもうパフェじゃん！ 迷わず一票！",
         win: "迷ってたのに 気づいたら入れてた！", lose: "うーん……今日は あっちにしとく！" },
@@ -97,48 +99,48 @@ const shops = [
   {
     id: "adam", name: "アダム", title: "ダブルアップルの伝道師", shop: "EDEN", bg: "bg_eden_shop", reward: "double_apple",
     judges: [
-      { person: guests.elder[1], alias: "質問係", flavor: "rose", comment: "質問です 花屋さんの前って つい足が止まりませんか？",
-        weights: WEIGHTS.taste, offset: -.25, feel: "重い", taste: { deep: "大好き", sweet: "苦手" },
-        treat: "質問です このローズ おかわりできますか？",
-        win: "質問がなくなりました おいしいです", lose: "質問です 総督の台 もう一台ありますか？",
-        spoiled: "質問です ……これは デザートですか？",
-        swayed: "隣があまりに喜ぶので つられて入れてしまいました", draw: "質問です 今日はどちらもよくて 選べないのですが",
-        hitLoss: "好きな味でした でも 一票はあちらにします", cold: "冷めていました 温かいのをもう一台 いただけますか？",
-        leaf: "香りが抜けていましたね もう少し早く吸いたかったです", burnt: "焦げてしまいましたね また来てください" },
+      { person: guests.elder[1], alias: "未認可フレーバー警察", flavor: "lemon", comment: "そのフレーバー 認可は降りてるよな？ ……黄色いのをかじったみたいに 目が覚める香りなら 通していい",
+        weights: WEIGHTS.taste, offset: -.25, feel: "重い", taste: { fresh: "大好き", sweet: "苦手" },
+        treat: "レモンか 認可は降りてるよな？ ……よし 昔からある刺激だ 通ってよし",
+        win: "認可は降りてるよな？ ……よし 正規品の味だ", lose: "総督の棚は 全部認可済みだ",
+        spoiled: "認可は降りてるよな？ ……この甘さで？",
+        swayed: "隣があまりに安心した顔をするので つい一票入れてしまった", draw: "どちらも認可済みの味だ ……今日は決められない",
+        hitLoss: "味は認可済みだ だが 出来は総督が上だった", cold: "冷めてる ……この温度で 認可は降りてるよな？",
+        leaf: "香りが抜けてる これでは 認可の確かめようがない", burnt: "焦げてる 認可は降りてるよな？ ……この焦げ具合で？" },
       { person: guests.reader[0], alias: "読書のふり", flavor: "white_gummy_bear", comment: "酢豚に入ってる あの果物 うれしい派なんです",
-        weights: WEIGHTS.tech, offset: -.25, feel: "普通", taste: { fruit: "大好き", sweet: "好き" },
+        weights: WEIGHTS.tech, offset: -.25, feel: "普通", taste: { fruit: "大好き", fresh: "好き" },
         treat: "パイナップルだ！ ……読書のふり ばれました？", hit: "果物の香りだ 本を閉じて 吸っていました",
         win: "これはこれで 新しい一ページ", lose: "あれが出てくるのは 次の巻なのかな",
         draw: "うーん これは決められませんね", hitLoss: "待っていた味なんです でも 今日は向こうですね",
         cold: "うーん ぬるいですね 熱いのを待っていたのですが", leaf: "香りが どこかへ行ってしまったみたいです",
         burnt: "うーん にがいですね 焦げる前に呼んでください" },
-      { person: guests["friends-a"][1], alias: "炭しか見ない", flavor: "rose", comment: "赤くなった炭って 花束に見えるよな",
-        weights: WEIGHTS.tech, offset: .25, feel: "重い", taste: { deep: "大好き", fruit: "苦手" },
-        treat: "ローズか 炭の花束に よく似合う",
-        win: "いい炭だった ……味？ うまいよ", lose: "炭は 総督のほうが落ち着いてた",
-        spoiled: "果物の香りで もう焼くことしか考えられなかった" },
+      { person: guests["friends-a"][1], alias: "野煙先輩", flavor: "lemon", comment: "煙でスッゲェ白くなってる ……炭のあと 黄色いのをかじったみたいに 目が覚めるんだよな",
+        weights: WEIGHTS.tech, offset: .25, feel: "重い", taste: { fresh: "大好き", sweet: "苦手" },
+        treat: "レモン 濃スギィ！ いいゾ〜これ",
+        win: "やりますねぇ いい煙だ", lose: "…多少はね？ 総督の台こそ 王道を往く味だ",
+        spoiled: "果物 ゆるスギィ！ もう炭のことしか考えられない" },
     ],
   },
   {
     id: "minto", name: "みんと", title: "人気No.1キャスト", shop: "PEPPERMINT", role: "店長", bg: "peppermint", reward: "mint",
     judges: [
-      { person: guests.first[0], alias: "目が合った", flavor: "lemon", comment: "すっぱいと 片目つぶっちゃうの ……今のウインク 見てた？",
+      { person: guests.first[0], alias: "みんと狂", flavor: "lemon", comment: "みんとちゃんのためなら すっぱくて片目つぶってもいいの ……今のウインク 私にだよね？",
         weights: WEIGHTS.draw, offset: .25, feel: "軽い", taste: { fresh: "大好き", fruit: "好き" },
-        treat: "レモン 大好き！ ……今 私のために選んだ？", hit: "さっぱりしてて 好き！ ……今 目が合った？",
-        win: "いつもの味じゃないのに 目が離せない", lose: "すっぱくて片目つぶったら みんとちゃんと目が合っちゃった♡",
-        draw: "どっちもよくて 今日は選べないよ" },
-      { person: guests.elder[0], alias: "帽子が迷子", flavor: "double_apple", comment: "白雪姫がかじったやつを 毎日二個 元気のもとだよ",
+        treat: "レモン 大好き！ ……みんとちゃんが 私のために選んだ？", hit: "さっぱりしてて 好き！ ……みんとちゃん 今 見てた？",
+        win: "いつもの味じゃないのに みんとちゃんより目が離せない ……なんてね", lose: "みんとちゃんの勝ち♡ 今日も尊い♡",
+        draw: "どっちもみんとちゃん級で 今日は選べないよ" },
+      { person: guests.elder[0], alias: "ダークウーメン", flavor: "double_apple", comment: "ダークリーフで じっくり吸うのが好き 白雪姫がかじった あの赤いのを 二つ並べたくなる香りね",
         weights: WEIGHTS.tech, offset: 0, feel: "普通", taste: { deep: "大好き", sweet: "好き" },
-        treat: "ダブルアップルか 帽子より先に いいものが見つかったねえ", hit: "落ち着くねえ 帽子は 明日探そう",
-        win: "落ち着きはしない だが 腕がいい", lose: "今日の二個目が まだなんだがね",
-        draw: "うーん これは決められないねえ", hitLoss: "待っていた味だよ だが 今日は向こうだねえ",
-        cold: "うーん ぬるいねえ 熱いのを待っていたんだがね", leaf: "香りが どこかへ行ってしまったみたいだねえ",
-        burnt: "うーん にがい 焦げる前に呼んでくれよ" },
-      { person: guests["students-b"][0], alias: "延長四回目", flavor: "lemon", comment: "唐揚げに 勝手にしぼる派です ……ごめんなさい",
+        treat: "ダブルアップルか ダークリーフに よく合う濃さね", hit: "落ち着くね この濃さ 悪くない",
+        win: "濃さは足りない でも 腕はいいね", lose: "今日の濃さは みんとちゃんの台が上ね",
+        draw: "うーん これは決められないね", hitLoss: "待っていた味だ でも 今日は向こうね",
+        cold: "うーん ぬるいね 熱いのを待っていたのに", leaf: "香りが どこかへ行ってしまったみたいね",
+        burnt: "うーん にがい 焦げる前に呼んでくれない？" },
+      { person: guests["students-b"][0], alias: "週14通い", flavor: "lemon", comment: "一日二回 来るたびに 唐揚げにしぼるやつを頼みます ……ごめんなさい",
         weights: WEIGHTS.draw, offset: -.25, feel: "軽い", taste: { fresh: "大好き", sweet: "苦手" },
-        treat: "レモンですね 勝手にしぼっても 怒られませんでした", hit: "スーッとしました 五回目も いけそうです",
-        win: "待ったぶんだけ おいしい 延長して正解でした", lose: "五回目は みんとちゃんの台で延長します",
-        spoiled: "甘いのは さっきの延長で食べ過ぎました ……ごめんなさい",
+        treat: "レモンですね 今日の二回目も これです", hit: "スーッとしました 今日の二回目も いけそうです",
+        win: "通ったぶんだけ おいしい また来て正解でした", lose: "次の一回は みんとちゃんの台で過ごします",
+        spoiled: "甘いのは さっきの一回目で食べ過ぎました ……ごめんなさい",
         swayed: "隣の人の顔を見たら 私ももう一口ほしくなりました", draw: "いい勝負でした 一票は しまっておきますね",
         hitLoss: "味は好みです でも 出来は向こうが上でしょうか", cold: "温度が落ちていました もう少し早ければ……",
         leaf: "葉が先に疲れていましたね 出すのが遅かったみたいです", burnt: "これは焦げていますね 熱の入れすぎみたいです" },
@@ -150,8 +152,10 @@ export const rivalsForRound = clears => shops.map(row => shop(row, clears));
 export const RIVALS = rivalsForRound(0);
 
 const byId = id => RIVALS.find(rival => rival.id === id);
+export const stageById = (id, progress = freshProgress()) =>
+  byId(id) ?? storyBoss(id) ?? stagesFor(progress).find(stage => stage.id === id);
 
-// 博士戦の審査員は、四人の店主。甘い派と刺激派の二人ずつで、片方だけに合わせると2対2の決選になる（2026-12-25 オーナー「好みがバラバラすぎて混乱しそう」）。
+// 博士戦とダークメカ戦の審査員は、四人の店主とスミさん。ほかの勝負は店の常連三人。
 // 吸い感は全員「普通」、苦手な味は無し。好物（flavor）は、自分がはじめに渡した葉。四人ぶん揃えるのが、いちばん確かな一台。
 // treat・hitLoss は自分の味の名前を言うので、その葉が入った一台にだけ使う。
 function owner(id, camp, weights, offset, taste, lines) {
@@ -184,8 +188,25 @@ export const FINAL = {
       draw: "……一票では 足りんな", hitLoss: "ダブルアップルはいい だが 博士に一票だ",
       cold: "冷めたか 熱は 博士の勝ちだ", leaf: "……香りは待ってくれん", burnt: "焦がした数なら まだ俺が上だ",
     }),
+    { id: "sumi", name: "スミさん", who: "はじめの師匠", idle: "sumi", flavor: "mint", camp: "師匠",
+      weights: WEIGHTS.standard, offset: 0, feel: "普通", taste: { fresh: "好き", sweet: "好き" },
+      color: COLORS[4],
+      treat: "ミントか 悪くない", win: "今日の一台は 筋が通ってる", lose: "まだまだだな",
+      draw: "どっちも もう一口だ", hitLoss: "味はいい だが 今日は向こうだ",
+      cold: "冷めてるぞ", leaf: "香りが飛んだ", burnt: "焦がすな" },
   ],
 };
+
+// 博士に勝ったあとだけ出る真のラスボス。選手にはならない。審査は博士戦と同じ五人。
+export const TRUE_FINAL = {
+  id: "dark_mecha", name: "ダークメカチャコール博士", title: "黒い試作", who: "黒い試作",
+  shop: "SMOKE LAB", bg: "bg_smoke_lab_duel_day", reward: null,
+  hint: "ゴゴゴ……ダークメカチャコール博士 降臨",
+  judges: FINAL.judges,
+};
+
+export const isFinalBattle = id => id === FINAL.id || id === TRUE_FINAL.id;
+export const storyBoss = id => id === TRUE_FINAL.id ? TRUE_FINAL : id === FINAL.id ? FINAL : null;
 
 const UPGRADES = [
   ["sense", "ジャストの幅が 少し広がった"],
@@ -213,7 +234,8 @@ export function stats(xp) {
 
 // 中断した相手がまだ選べる時だけその札へ戻す。通常は相性を示さず、左上から選ぶ。
 export function nextOpponent({ defeated, challenger }, rivals = RIVALS) {
-  if (defeated.includes(FINAL.id)) return null;
+  if (defeated.includes(TRUE_FINAL.id)) return null;
+  if (defeated.includes(FINAL.id)) return TRUE_FINAL;
   const open = rivals.filter(r => !defeated.includes(r.id));
   return open.find(r => r.id === challenger) ?? open[0] ?? FINAL;
 }
@@ -222,7 +244,7 @@ export function nextOpponent({ defeated, challenger }, rivals = RIVALS) {
 const LINES = [69, 77, 83, 85];
 const FINAL_LINE = 94;
 function lineFor(rival, progress) {
-  if (rival.id === FINAL.id) return FINAL_LINE;
+  if (isFinalBattle(rival.id)) return FINAL_LINE;
   return LINES[Math.min(LINES.length - 1, progress.defeated.length)];
 }
 
@@ -284,7 +306,7 @@ export function appraise(guest, { score, feel, resistance, mix }) {
   };
 }
 
-// 店の三人がどこでも使うひとこと。隣どうしで同じことを言わないよう、常連A・B・Cで変える。
+// 店の三人がどこでも使うひとこと。隣どうしで同じことを言わないよう、席ごとに変える。
 // swayed＝隣の人の好物につられて入れた票。
 const SHARED = {
   swayed: ["隣があんまり喜ぶから つられて入れちゃった", "隣のうれしそうな顔で 決まりだね", "隣の人の顔を見たら もう一口ほしくなった"],
@@ -300,7 +322,7 @@ export function judge(rival, progress, craft) {
   const score = failed ? 0 : craft.score;
   const need = lineFor(rival, progress);
   // もらった葉が誰かの好物なら、その店がわく。博士戦の店主たちは、隣につられない。
-  const lively = rival.id !== FINAL.id && !failed && rival.judges.some(guest => isGift(guest) && treated(guest, mix));
+  const lively = !isFinalBattle(rival.id) && !failed && rival.judges.some(guest => isGift(guest) && treated(guest, mix));
   const ballots = rival.judges.map((guest, i) => {
     const say = mood => guest[mood] ?? SHARED[mood]?.[i] ?? guest.win;
     if (failed) return { ...guest, winner: rival.id, line: say(failed), marks: [] };
@@ -320,7 +342,7 @@ export function judge(rival, progress, craft) {
     const most = PREFERENCE_BONUS + treatOf(guest) + (isGift(guest) ? 0 : TREAT.around);
     const mark = (points, good, fair) => points >= good ? "◎" : points >= fair ? "△" : "×";
     const w = judgeWeights(guest);
-    const goodWork = rival.id === FINAL.id ? need - PREFERENCE_BONUS + feelLoss + TASTE.best * w.taste / w.tech * STORY_TASTE_WEIGHT : need;
+    const goodWork = isFinalBattle(rival.id) ? need - PREFERENCE_BONUS + feelLoss + TASTE.best * w.taste / w.tech * STORY_TASTE_WEIGHT : need;
     const marks = [
       ["出来", mark(work, goodWork, need - most)],
       ["吸い感", feel > 1 ? "◎" : feel === 1 ? "○" : "△"],
@@ -338,23 +360,41 @@ export function judge(rival, progress, craft) {
 }
 
 // 初戦は店の主な好みを覚える8種。1勝したら、旧セーブからの再開でもONE PANを棚に並べる。
-function storyFlavors(defeated) {
+function storyFlavors(defeated, extra = []) {
   const rewards = defeated.map(id => byId(id)?.reward).filter(Boolean);
-  return [...STARTERS, ...rewards, ...(rewards.length ? ONE_PAN : [])];
+  return [...new Set([...STARTERS, ...rewards, ...(rewards.length ? ONE_PAN : []), ...extra.filter(id => FLAVORS[id])])];
 }
+
+const emptyMeta = () => ({ coins: 0, unlocks: [], extraFlavors: [], gachaTutorial: false });
 
 export function freshProgress(clears = 0) {
-  return { xp: 0, defeated: [], flavors: storyFlavors([]), clears, mix: {}, gramsUsed: {}, elapsedMs: 0 };
+  return { xp: 0, defeated: [], flavors: storyFlavors([]), clears, mix: {}, gramsUsed: {}, elapsedMs: 0, ...emptyMeta() };
 }
 
-// 四店撃破で開くのは博士戦。対戦の選手になるのは博士に勝ってからで、次の周にも引き継ぐ。
+export function stagesFor(progress) {
+  return [...RIVALS, ...unlockedStages(progress, RIVALS[0].judges)];
+}
+
+// 初期選手ははじめと四店の店主。隠しキャラと博士はくじでだけ開く。ダークメカは選手にしない。
 export function canSelectFighter(progress, id) {
-  return id === FINAL.id ? progress.clears > 0 : id === "hajime" || !!byId(id);
+  return STARTER_FIGHTERS.includes(id) || (progress.unlocks ?? []).includes(id);
+}
+
+export function coinsForBattle({ won, score = 0 }) {
+  return 1 + (won || score >= 90 ? 1 : 0);
+}
+
+export function awardCoins(progress, result) {
+  const earned = coinsForBattle(result);
+  return { progress: { ...progress, coins: (progress.coins ?? 0) + earned }, earned };
 }
 
 export function completeMatch(progress, rival, won, mix) {
-  const final = rival.id === FINAL.id;
-  if (progress.defeated.includes(rival.id) || (final && progress.defeated.length < 4)) return progress;
+  const shopsDone = RIVALS.every(shop => progress.defeated.includes(shop.id));
+  if (progress.defeated.includes(rival.id)) return progress;
+  if (rival.id === FINAL.id && !shopsDone) return progress;
+  if (rival.id === TRUE_FINAL.id && !progress.defeated.includes(FINAL.id)) return progress;
+  if (!byId(rival.id) && !isFinalBattle(rival.id)) return progress;
   // 負けた一台にもその人の好みが出る。途中で中断した配合や再表示は足さない。
   const gramsUsed = { ...progress.gramsUsed };
   for (const id of progress.flavors) {
@@ -362,10 +402,14 @@ export function completeMatch(progress, rival, won, mix) {
     if (grams) gramsUsed[id] = (gramsUsed[id] ?? 0) + grams;
   }
   const defeated = won ? [...progress.defeated, rival.id] : progress.defeated;
+  const extraFlavors = progress.extraFlavors ?? [];
+  const { challenger, ...kept } = progress;
   return {
+    ...kept,
     xp: progress.xp + (won ? WIN_XP : LOSS_XP),
-    defeated, flavors: storyFlavors(defeated),
-    clears: progress.clears + (won && final ? 1 : 0),
+    defeated, flavors: storyFlavors(defeated, extraFlavors),
+    extraFlavors,
+    clears: progress.clears + (won && rival.id === TRUE_FINAL.id ? 1 : 0),
     mix: { ...mix }, gramsUsed,
     elapsedMs: progress.elapsedMs,
   };
@@ -382,9 +426,15 @@ export function loadProgress(unavailable = freshProgress()) {
     const data = JSON.parse(raw);
     if (!Array.isArray(data?.defeated)) return freshProgress();
     // 破損した記録でも、報酬の重複や博士の早期解禁を避ける。味は撃破順から復元できる。
-    const defeated = [...new Set(data.defeated)].filter(byId);
-    const flavors = storyFlavors(defeated);
-    if (defeated.length === 4 && data.defeated.includes(FINAL.id)) defeated.push(FINAL.id);
+    const defeated = [...new Set(data.defeated)].filter(id => byId(id) || isFinalBattle(id));
+    const extraFlavors = Array.isArray(data.extraFlavors) ? data.extraFlavors.filter(id => FLAVORS[id]) : [];
+    const flavors = storyFlavors(defeated, extraFlavors);
+    if (RIVALS.every(shop => defeated.includes(shop.id)) && data.defeated.includes(FINAL.id) && !defeated.includes(FINAL.id)) defeated.push(FINAL.id);
+    // 旧セーブで博士撃破済みなら、当時のクリア扱いに合わせてダークメカも撃破済みにする。
+    if (count(data.clears) && defeated.includes(FINAL.id) && !defeated.includes(TRUE_FINAL.id) && !data.defeated.includes(TRUE_FINAL.id)) {
+      defeated.push(TRUE_FINAL.id);
+    }
+    if (defeated.includes(TRUE_FINAL.id) && !defeated.includes(FINAL.id)) defeated.push(FINAL.id);
     const mix = {};
     for (const id of flavors) {
       // あげはの旧報酬で作った記念カードも、配合量を保ったまま読み替える。
@@ -403,8 +453,10 @@ export function loadProgress(unavailable = freshProgress()) {
       if (grams) gramsUsed[id] = grams;
     }
     // 回数が欠けた記録は、四店と博士の撃破を確認できた場合だけ初回クリアを補う。
-    const clears = count(data.clears) || (defeated.includes(FINAL.id) ? 1 : 0);
-    const progress = { xp: count(data.xp), defeated, flavors, clears, mix: lastMix, gramsUsed, elapsedMs };
+    const clears = count(data.clears) || (defeated.includes(TRUE_FINAL.id) ? 1 : 0);
+    const unlocks = Array.isArray(data.unlocks) ? [...new Set(data.unlocks)].filter(id => GACHA_CAST.some(row => row.id === id)) : [];
+    const progress = { xp: count(data.xp), defeated, flavors, clears, mix: lastMix, gramsUsed, elapsedMs,
+      coins: count(data.coins), unlocks, extraFlavors, gachaTutorial: data.gachaTutorial === true };
     // 勝敗が確定した記録と旧セーブには挑戦先がない。博士も四店撃破後だけ復元する。
     const challenger = data.challenger;
     if (challenger && nextOpponent({ defeated, challenger })?.id === challenger) progress.challenger = challenger;

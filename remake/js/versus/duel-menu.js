@@ -1,9 +1,11 @@
 // CPU戦と合言葉の部屋に共通する選手選択。制作・対戦演出の初期化前から使える。
 import { el } from "../core/util.js";
 import { bgUrl, faceIconUrl } from "../core/data.js";
+import { characterArtStem } from "../core/portrait-resolver.js";
 import { GENRES } from "../core/flavor-genres.js";
 import { characterCrest } from "../vn/intro-graphic.js";
-import { FINAL, RIVALS } from "./rules.js";
+import { FINAL, RIVALS, loadProgress, stagesFor } from "./rules.js";
+import { GACHA_CAST } from "./roster.js";
 import { fighterArt } from "./cast.js";
 import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { rivalTools } from "./duel-tools.js";
@@ -13,22 +15,22 @@ import { drawSeat, withSeat } from "./duel-panel.js";
 import { duelFaceUrl } from "./duel-face.js";
 import { openRoom, pendingSelection, savedRoom, validCode } from "./duel-room.js";
 
-export const names = { hajime: "はじめ", ...Object.fromEntries([...RIVALS, FINAL].map(r => [r.id, r.name])) };
+export const names = { hajime: "はじめ", ...Object.fromEntries([...RIVALS, FINAL, ...GACHA_CAST].map(r => [r.id, r.name])) };
 const formatLabel = n => n === 1 ? "1戦勝負" : "3本勝負";
 export const errors = {
   expired: "部屋が閉じました 新しい合言葉で遊べます", forbidden: "この席には戻れません",
   full: "この部屋は満席です", invalid: "名前と合言葉を確認してください",
   busy: "ただいま満室です 少し待ってからお試しください", phase: "部屋の状況を確認しています",
   network: "対戦サーバーに接続できません 通信を確認してください",
-  locked: "チャコール博士はストーリークリアで解放",
+  locked: "くじで解放",
 };
 const key = "suien_versus_player_v1";
-export const shopOf = id => RIVALS.find(r => r.id === id);
+export const shopOf = id => stagesFor(loadProgress()).find(r => r.id === id) ?? RIVALS.find(r => r.id === id);
 export const button = (cls, text, onclick) => el("button." + cls, { type: "button", text, onclick });
 const focusOn = node => node.focus({ preventScroll: true });
 
 // 対戦画面を開くのに制作データを待たせない。背景は4店、顔は選手6人に限る。
-const menuFace = id => faceIconUrl(id) ?? `img/ui/face_icons/new/face_${id === "dr_charcoal" ? "dr_kemuri" : id}.webp`;
+const menuFace = id => faceIconUrl(id) ?? `img/ui/face_icons/new/face_${characterArtStem(id)}.webp`;
 const menuBackground = rival => bgUrl(rival.bg) ?? `img/backgrounds/${rival.bg}.webp`;
 
 function profile() {
@@ -58,7 +60,7 @@ function tasteMarks(id) {
       el("span", { "aria-hidden": "true", html: `<svg viewBox="0 0 24 24">${icon}</svg>` }),
       el("span", name), el("strong", { "aria-label": i ? "苦手" : "得意" }, i ? "▼" : "▲"),
     ]);
-  }) : "バランス型";
+  }) : "";
   const label = tastes ? GENRES[tastes[0]].label + "が得意、" + GENRES[tastes[1]].label + "が苦手" : traits;
   return el("span.vd-traits", { role: "img", "aria-label": label }, traits);
 }
@@ -138,12 +140,11 @@ function profileSheet(id, sound) {
       el("h2", [el("small", "選手データ"), names[id]]),
     ]),
     el("section", [
-      tastes ? el("div.vd-rating", tastes.map((key, i) => el("div", [
+      el("div.vd-rating", tastes.map((key, i) => el("div", [
         el("b", [(i ? "▼ " : "▲ ") + GENRES[key].label]),
         el("span", ["最大 ", el("strong", (i ? "−" : "＋") + MAX_FLAVOR_EDGE), "点"]),
-      ]))) : el("b.vd-even", "バランス型"),
-      el("p", tastes ? ["得意と苦手の差が6gを超えると味に補正", el("br"), "味が2系統の葉は重さを半分ずつ計算"]
-        : "どの系統でも味の補正はゼロ 常連の好みに合わせて自由に配合しよう"),
+      ]))),
+      el("p", ["得意と苦手の差が6gを超えると味に補正", el("br"), "味が2系統の葉は重さを半分ずつ計算"]),
     ]),
     tools && el("div", "下の道具は見た目だけ変わります"),
     tools && el("div.vd-tools", items.map(([label, name, src]) => el("figure", [
@@ -213,8 +214,9 @@ function setup(ui, config) {
     // 自店を設定できるのは1Pだけ。CPUのキャラを編集中でも審査員の表は自分の味と見比べる。
     const host = () => makerTag(config.player.character, 0);
     const changes = delta => {
-      const index = RIVALS.findIndex(r => r.id === config.rival.id);
-      config.rival = withSeat(RIVALS[(index + RIVALS.length + delta) % RIVALS.length], config.rival.seat);
+      const shops = stagesFor(loadProgress());
+      const index = Math.max(0, shops.findIndex(r => r.id === config.rival.id));
+      config.rival = withSeat(shops[(index + shops.length + delta) % shops.length], config.rival.seat);
       sound("cursor");
       stage.replaceChildren(venue(config.rival, changes, sound, host));
       updateConditions();

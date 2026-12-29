@@ -30,7 +30,7 @@ export function withSeat(shop, seat) {
   if (!guest) return shop;
   const [a, b, c] = shop.judges;
   const code = guest.code ?? b.code;
-  const middle = { code, weights: b.weights, color: b.color, verdict: guest.comment, ...guest, name: code + "（" + guest.alias + "）",
+  const middle = { code, weights: b.weights, color: b.color, verdict: guest.comment, ...guest, name: guest.alias,
     portrait: "img/ui/versus/" + guest.id + ".svg" };
   return { ...shop, seat, judges: [a, middle, c] };
 }

@@ -9,6 +9,7 @@ import { waterResistance } from "../js/craft/water.js";
 import { RIVALS, freshProgress, judge } from "../js/versus/rules.js";
 import { withSeat } from "../js/versus/duel-panel.js";
 import { compareEntries, compareGhost, flavorEdge, ghostBoost, ghostVenue, isDuelEntry, makeCpuEntry } from "../js/versus/duel-rules.js";
+import { SPECIALTIES } from "../js/versus/roster.js";
 import { ghostUrl, readGhost } from "../js/versus/ghost-link.js";
 import { nextGhostSeries, nextSeries, scoreSeries, seriesWinner, startingSeries } from "../js/versus/duel-series.js";
 
@@ -145,7 +146,11 @@ assert.equal(compareEntries(naru, half, sweet).votes[1].marks, undefined);
 // 得意・苦手は味の判定だけを動かす。得意と苦手の差が半分を超えた分だけ、正負対称。
 for (const [id, good, weak] of [
   ["naru", "chocolate", "rose"], ["ageha", "peach", "mint"],
-  ["adam", "rose", "chocolate"], ["minto", "mint", "peach"],
+  ["adam", "mint", "chocolate"], ["minto", "mint", "rose"],
+  ["dr_charcoal", "chocolate", "peach"], ["mashiro", "rose", "chocolate"],
+  ["kumicho", "chocolate", "mint"], ["rio", "rose", "mint"],
+  ["ayatori", "rose", "peach"], ["hiyori", "peach", "chocolate"],
+  ["hajime", "peach", "rose"], ["samechan", "mint", "peach"],
 ]) {
   assert.equal(flavorEdge(id, { [good]: 12 }), .6);
   assert.equal(flavorEdge(id, { [weak]: 12 }), -.6);
@@ -155,7 +160,8 @@ for (const [id, good, weak] of [
   assert.equal(flavorEdge(id, {}), 0);
 }
 assert.equal(flavorEdge("naru", { chocolate: 7, mint: 5 }), .1);
-assert.equal(flavorEdge("adam", { chocolate: 7, mint: 5 }), -.1);
+assert.equal(flavorEdge("adam", { chocolate: 7, mint: 5 }), 0);
+assert.equal(flavorEdge("adam", { mint: 12 }), .6);
 for (const id of ["cola", "midsummer"]) {
   assert.equal(flavorEdge("naru", { [id]: 12 }), 0);
   assert.equal(flavorEdge("adam", { [id]: 12 }), 0);
@@ -164,6 +170,24 @@ assert.equal(flavorEdge("ageha", { white_gummy_bear: 12 }), 0);
 assert.equal(flavorEdge("ageha", { double_apple: 12 }), 0);
 // 定番の葉にも箱の印の通りの補正。同じ系統のレモンと差をつけない。
 assert.equal(flavorEdge("adam", { double_apple: 10, chocolate: 2 }), 0);
+assert.deepEqual(SPECIALTIES.hiyori, ["fruit", "sweet"]);
+assert.deepEqual(SPECIALTIES.rio, ["deep", "fresh"]);
+assert.deepEqual(SPECIALTIES.mashiro, ["deep", "sweet"]);
+assert.deepEqual(SPECIALTIES.ayatori, ["deep", "fruit"]);
+assert.deepEqual(SPECIALTIES.kumicho, ["sweet", "fresh"]);
+assert.deepEqual(SPECIALTIES.adam, ["fresh", "sweet"]);
+assert.deepEqual(SPECIALTIES.dr_charcoal, ["sweet", "fruit"]);
+assert.deepEqual(SPECIALTIES.hajime, ["fruit", "deep"]);
+assert.deepEqual(SPECIALTIES.samechan, ["fresh", "fruit"]);
+assert.deepEqual(SPECIALTIES.minto, ["fresh", "deep"]);
+assert.equal(flavorEdge("minto", { peach: 12 }), 0);
+assert.equal(flavorEdge("minto", { rose: 12 }), -.6);
+assert.equal(flavorEdge("hajime", { peach: 12 }), .6);
+assert.equal(flavorEdge("hajime", { rose: 12 }), -.6);
+assert.equal(flavorEdge("samechan", { mint: 12 }), .6);
+assert.equal(flavorEdge("dr_charcoal", { chocolate: 12 }), .6);
+assert.equal(flavorEdge("dr_charcoal", { peach: 12 }), -.6);
+assert.equal(new Set(Object.values(SPECIALTIES).map(pair => pair.join("/"))).size, 12);
 for (const character of ["hajime", "dr_charcoal", "naru", "ageha", "adam", "minto"]) {
   for (let g = 1; g <= 12; g++) {
     const withLeaf = id => flavorEdge(character, { [id]: g, rose: 12 - g });
@@ -177,7 +201,7 @@ const fresh = entry(80, { lemon: 2, mint: 10 }, "軽い");
 assert.equal(compareEntries(RIVALS[3], apple, fresh, pair).winner, 1);
 assert.equal(compareEntries(RIVALS[3], fresh, apple, [...pair].reverse()).winner, 0);
 // 票が動く境目（差0.05点）は切り上げる。席を入れ替えても同じ人に同じ票が入る。
-for (const [score, winner] of [[80.12, 0], [80.125, 0], [80.13, null]]) {
+for (const [score, winner] of [[80.72, 0], [80.725, 0], [80.73, null]]) {
   const chars = [{ character: "minto" }, { character: "hajime" }];
   const a = entry(80, { peach: 12 }), b = entry(score, { blueberry: 3, mint: 9 }, "軽い");
   const forward = compareEntries(RIVALS[1], a, b, chars);
@@ -221,7 +245,7 @@ assert.throws(() => compareEntries(naru, { ...sweet, relief: 1 }, floral), TypeE
 assert.ok(makeCpuEntry("ageha", "easy", naru, () => 0).failed);
 assert.equal(makeCpuEntry("dr_charcoal", "normal", naru, () => .5).steps.heat, 82);
 for (const rival of RIVALS) {
-  for (const id of ["naru", "ageha", "adam", "minto", "dr_charcoal", "hajime"]) {
+  for (const id of ["naru", "ageha", "adam", "minto", "dr_charcoal", "hajime", "rio", "samechan", "hiyori", "mashiro", "kumicho", "ayatori"]) {
     const scores = ["easy", "normal", "hard"].map(level => {
       const cup = makeCpuEntry(id, level, rival, () => .5);
       assert.ok(isDuelEntry(cup));

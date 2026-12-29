@@ -134,16 +134,23 @@ async function match(ui, game, room) {
 async function results(ui, game) {
   game.stamps.vote();
   ui.music("vote");
+  if (!game.friend) {
+    const { loadProgress, saveProgress, awardCoins } = await import("./rules.js");
+    const paid = awardCoins(loadProgress(), { won: game.result.winner === game.side, score: game.entries[game.side].score });
+    saveProgress(paid.progress);
+    game.coins = { earned: paid.earned, total: paid.progress.coins };
+  }
   const action = await showDuelResult({ ...game, sound: ui.sound, show: ui.show, music: ui.music });
   ui.music("duel");
   return action;
 }
 
 async function cpuBattle(ui, { player, cpu, rival, skill, bestOf, ghost }) {
-  const players = [player, cpu], side = 0;
+  let players = [player, cpu], side = 0;
   let previous;
   let series = bestOf === 3 ? startingSeries(rival.id) : null;
   do {
+    players = [player, cpu];
     if (ghost) {
       const stage = venue(rival, null, ui.sound, () => makerTag(player.character, side));
       if (!await ghostRound(ui, { ghost, series, stage, player, makerTag })) return;

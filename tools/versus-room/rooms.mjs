@@ -7,7 +7,7 @@ import { drawSeat, withSeat } from "../../remake/js/versus/duel-panel.js";
 import { compareEntries, isDuelEntry } from "../../remake/js/versus/duel-rules.js";
 import { nextSeries, scoreSeries, startingSeries } from "../../remake/js/versus/duel-series.js";
 
-const CHARACTERS = ["hajime", ...RIVALS.map(r => r.id), "dr_charcoal"];
+const CHARACTERS = ["hajime", ...RIVALS.map(r => r.id), "dr_charcoal", "rio", "samechan", "hiyori", "mashiro", "kumicho", "ayatori"];
 const STEPS = ["water", "mix", "pack", "holes", "heat", "timer", "steam", "pull"];
 const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const MINUTE = 60_000;

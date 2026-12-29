@@ -17,18 +17,20 @@ export function castName(id, label) {
 // 立ち絵を取得できなければ従来の紹介絵。
 export function castArt(id, cls = "", face) {
   const image = el("img.sv-cast" + cls, { alt: "" });
+  const artId = id === "dark_mecha" ? "dr_charcoal" : id;
+  if (id === "dark_mecha") image.classList.add("is-dark-mecha");
   function poster() {
     delete image.dataset.boss;
-    const [x, y, height] = id === "dr_charcoal" ? [47, 30, 59] : headOf(id);
+    const [x, y, height] = artId === "dr_charcoal" ? [47, 30, 59] : headOf(artId);
     image.style.setProperty("--x", x);
     image.style.setProperty("--y", y);
     image.style.setProperty("--h", height);
-    image.src = graphicIntro(id, "vertical-poster").portrait;
+    image.src = graphicIntro(artId, "vertical-poster").portrait;
   }
-  const src = selectionPortrait(id, face);
+  const src = selectionPortrait(artId, face);
   if (!src) poster();
   else {
-    image.dataset.boss = id;
+    image.dataset.boss = artId;
     image.addEventListener("error", poster, { once: true });
     image.src = src;
   }

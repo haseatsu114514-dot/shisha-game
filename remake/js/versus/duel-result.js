@@ -30,108 +30,108 @@ const decisions = {
     label: "同点",
     path: "M3 6h18v4H3zm0 8h18v4H3z",
     lines: {
-      "最前列": "両方 当たりだ",
-      "歯医者帰り": "うーん 互角だな",
+      "ブロンドマン": "どっちも至高だ",
+      "自称オーナーと仲良い": "なるの友達でも 決められない",
       "グラム警察": "差はゼロです",
       "ひとり応援団": "二人に拍手！",
-      "まだ迷ってる": "まだ決まんない…",
+      "あげはのギャル友": "まだ決まんない…",
       "充電2%": "二台とも撮った",
-      "質問係": "一票ずつはダメ？",
+      "未認可フレーバー警察": "両方 認可済みか？",
       "読書のふり": "どっちも捨て難い",
-      "炭しか見ない": "こりゃ五分だな",
-      "目が合った": "二人ともずるいよ",
-      "帽子が迷子": "票まで迷子だ",
-      "延長四回目": "判定も延長で！",
+      "野煙先輩": "…多少はね？",
+      "みんと狂": "どっちも推せる",
+      "ダークウーメン": "決め手に欠けるね",
+      "週14通い": "また明日 決めます",
     },
   },
   "一台を仕上げた": {
     label: "完成",
     path: "M1 12l4-4 5 5L20 3l4 4-14 14z",
     lines: {
-      "最前列": "待ってました！",
-      "歯医者帰り": "ふう 一服できる",
+      "ブロンドマン": "ブロンド 輝いた！",
+      "自称オーナーと仲良い": "なるの店で 一服だ",
       "グラム警察": "一台 確認！",
       "ひとり応援団": "よくやったー！",
-      "まだ迷ってる": "今度は迷わない",
+      "あげはのギャル友": "今度は迷わない",
       "充電2%": "撮影 間に合った",
-      "質問係": "もう吸っていい？",
+      "未認可フレーバー警察": "認可 確認した",
       "読書のふり": "あ できてる",
-      "炭しか見ない": "よし 火が入った",
-      "目が合った": "こっちにお願い",
-      "帽子が迷子": "来た来た！",
-      "延長四回目": "これでまた一服",
+      "野煙先輩": "いいゾ〜これ",
+      "みんと狂": "みんとちゃんに届け",
+      "ダークウーメン": "いい煙ね",
+      "週14通い": "今日の二回目に ぴったり",
     },
   },
   "どちらも提供できず": {
     label: "未提供",
     path: "M2 5l3-3 7 7 7-7 3 3-7 7 7 7-3 3-7-7-7 7-3-3 7-7z",
     lines: {
-      "最前列": "もう一回見たい！",
-      "歯医者帰り": "まだ待てるよ",
+      "ブロンドマン": "ブロンド まだかな",
+      "自称オーナーと仲良い": "仲良しでも 待てるさ",
       "グラム警察": "提供 ゼロ台か…",
       "ひとり応援団": "二人とも次だ！",
-      "まだ迷ってる": "あれ 両方？",
+      "あげはのギャル友": "あれ 両方？",
       "充電2%": "充電してくるね",
-      "質問係": "どっちもお休み？",
+      "未認可フレーバー警察": "どっちも 未確認だ",
       "読書のふり": "続き 読んでるね",
-      "炭しか見ない": "炭 足りてるか？",
-      "目が合った": "次は頼むね",
-      "帽子が迷子": "帽子 探してくる",
-      "延長四回目": "待つのは慣れてる",
+      "野煙先輩": "ファッ!? 炭は？",
+      "みんと狂": "みんとちゃん 待ってる",
+      "ダークウーメン": "煙 待ってるわ",
+      "週14通い": "次の回まで 待ちます",
     },
   },
   "技術点が上": {
     label: "技術",
     path: "M12 1c1 5-5 6-4 12-2-1-2-3-2-4C0 17 6 23 12 23s12-7 6-16q0 3-2 4c1-4-1-8-4-10Zm0 12c0 3-4 4-3 7q3 3 6 0 1-3-3-7Z",
     lines: {
-      "最前列": "この腕なら並ぶよ",
-      "歯医者帰り": "腕 いいなあ",
+      "ブロンドマン": "この腕 まぶしいね",
+      "自称オーナーと仲良い": "なるの見る目は確かだ",
       "グラム警察": "腕前 異常なし",
       "ひとり応援団": "ブラボーッ！",
-      "まだ迷ってる": "腕で決めた！",
+      "あげはのギャル友": "腕で決めた！",
       "充電2%": "手元 撮らせて！",
-      "質問係": "お弟子さん募集は？",
+      "未認可フレーバー警察": "この腕は 確かだ",
       "読書のふり": "本 閉じちゃった",
-      "炭しか見ない": "やるな 職人",
-      "目が合った": "その腕 惚れそう",
-      "帽子が迷子": "こりゃ脱帽だよ",
-      "延長四回目": "延長 五回目！",
+      "野煙先輩": "やりますねぇ",
+      "みんと狂": "その腕 推せる",
+      "ダークウーメン": "見事な腕ね",
+      "週14通い": "通う価値 あります",
     },
   },
   "味が好みに近い": {
     label: "味",
     path: "M2 20C6 12 11 10 16 7Q10 9 6 13C5 3 17 5 22 1c0 16-7 19-14 16l-4 5Z",
     lines: {
-      "最前列": "この味 おかわり",
-      "歯医者帰り": "歯みがき あとで",
+      "ブロンドマン": "ブロンドに合う味",
+      "自称オーナーと仲良い": "口の中 すっきり",
       "グラム警察": "この味は要記録",
       "ひとり応援団": "この味に一票だ！",
-      "まだ迷ってる": "味なら即決！",
+      "あげはのギャル友": "味なら即決！",
       "充電2%": "この味 メモった",
-      "質問係": "配合 聞いても？",
+      "未認可フレーバー警察": "この味 認可済み",
       "読書のふり": "余韻に浸ってます",
-      "炭しか見ない": "……味？ こっち",
-      "目が合った": "この味 覚えとく",
-      "帽子が迷子": "こっちの味だねえ",
-      "延長四回目": "次もこの味で！",
+      "野煙先輩": "王道を往く味だ",
+      "みんと狂": "この味 尊い",
+      "ダークウーメン": "この濃さ いいね",
+      "週14通い": "次の回も この味で",
     },
   },
   "吸い感が好みに近い": {
     label: "吸い感",
     path: "M2 11h12a5 5 0 1 0-5-6l3 .6A2 2 0 1 1 14 8H4Zm0 5h15a2 2 0 1 1-2 2.4l-3 .6a5 5 0 1 0 5-6H4Zm0 5h7l1-3H4Z",
     lines: {
-      "最前列": "もうひと吸い！",
-      "歯医者帰り": "すうっ はあ〜",
+      "ブロンドマン": "至高のひと吸い！",
+      "自称オーナーと仲良い": "風が吹いたな",
       "グラム警察": "吸い心地 良好",
       "ひとり応援団": "声が出るぞーっ！",
-      "まだ迷ってる": "吸ったら決まった",
+      "あげはのギャル友": "吸ったら決まった",
       "充電2%": "ひと吸いで充電！",
-      "質問係": "もう一口いい？",
+      "未認可フレーバー警察": "吸い心地も 問題なし",
       "読書のふり": "読書のお供にぜひ",
-      "炭しか見ない": "吸い心地で選んだ",
-      "目が合った": "ふうっ いいかも",
-      "帽子が迷子": "吸いやすいねえ",
-      "延長四回目": "もう一口だけ……",
+      "野煙先輩": "煙 白スギィ！",
+      "みんと狂": "尊いひと吸い",
+      "ダークウーメン": "じっくり吸えるね",
+      "週14通い": "もう一回だけ……",
     },
   },
 };
@@ -346,13 +346,13 @@ export function duelHint(rival, entries, players, side, votes, failure, conceale
   const support = missed.find(({ vote }) => vote.reason.startsWith("推しに"));
   const regular = missed.filter(row => row !== support && row.guest.id !== "balance");
   if (support && !regular.length) {
-    return { cause: "ゴースト" + support.vote.reason, action: "別の２人の好みを狙ってみよう" };
+    return { cause: "ゴースト" + support.vote.reason, action: "別の2人の好みを狙ってみよう" };
   }
   // 半分先生は別の採点表。単独で決めた時と、100点中半分以上の差がついた時に取り上げる。
   const marks = missed.find(({ guest }) => guest.id === "balance")?.vote.marks;
   if (marks && (!regular.length || marks[1 - side] - marks[side] >= 50)) {
     const parts = balanceParts(mine);
-    const action = parts.gap !== 0 || parts.penalty > 0 ? "果物だけの葉を２種類 ６gずつにしよう"
+    const action = parts.gap !== 0 || parts.penalty > 0 ? "果物だけの葉を2種類 6gずつにしよう"
       : !parts.preferred ? "吸い感を「普通」に合わせよう" : "工程の点を上げて差をつけよう";
     return { cause: "半分先生 " + marks[side] + "点 ／ 相手 " + marks[1 - side] + "点", action };
   }
@@ -375,7 +375,7 @@ export function duelHint(rival, entries, players, side, votes, failure, conceale
   return lossHint(rows, { ...mine, steps: { ...mine.steps, quality: mine.quality } }, { ...other.steps, quality: other.quality });
 }
 
-export async function showDuelResult({ players, entries, result, rival, side, sound, show, music, friend, series, stamps, roomEnded, ghost, failure, forecast }) {
+export async function showDuelResult({ players, entries, result, rival, side, sound, show, music, friend, series, stamps, roomEnded, ghost, failure, forecast, coins: gameCoins }) {
   const { votes, winner } = result;
   // 見送りも含め全員分を照合。総合成績の欄では個別の試合の満票を表示しない。
   const swept = winner === side && votes.length === rival.judges.length && votes.every(v => v.side === side);
@@ -395,7 +395,7 @@ export async function showDuelResult({ players, entries, result, rival, side, so
   const title = el("h1", { "aria-live": "polite", text: "開票" });
   const slips = rival.judges.map(guest => el("li", [
     el("img", { src: judgePortrait(guest), alt: "" }),
-    el("span", [el("span", guest.code), el("b", guest.alias)]),
+    el("span", [el("b", guest.alias ?? guest.name)]),
   ]));
   const list = el("ol.sv-dr-votes", { "aria-live": "polite" }, slips);
   const conceal = ghost && (!ghost.reveal || seriesWinner(series) === null);
@@ -541,6 +541,7 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     music(outcome === "win" ? "win" : "result");
     title.replaceChildren(outcome === "draw" ? "引き分け" : outcome === "win" ? victoryMark(swept ? "完全勝利" : "勝利") : "敗北");
     title.classList.add("is-done", "is-" + outcome);
+    if (gameCoins) title.parentElement.append(el("p.sv-dr-coins", "コイン ＋" + gameCoins.earned + "　所持 " + gameCoins.total));
     if (outcome === "loss") {
       const hint = duelHint(rival, comparison, ghost ? [players[0], ghost] : players, side, votes, failure, conceal);
       title.parentElement.append(el("div.sv-dr-hint", { role: "status" }, [
@@ -555,7 +556,7 @@ export async function showDuelResult({ players, entries, result, rival, side, so
         ? GENRES[favoriteTaste(guest)].name + "が好き　吸い感は「" + guest.feel + "」"
         : "「" + guest.comment + "」";
       title.parentElement.append(el("div.sv-dr-hint.sv-dr-last-vote", { role: "status" }, [
-        el("b", "満票まであと１票　" + guest.code + "のヒント"), el("span", hint),
+        el("b", "満票まであと1票　" + (guest.alias ?? guest.name) + "のヒント"), el("span", hint),
       ]));
     }
     skip.hidden = true;

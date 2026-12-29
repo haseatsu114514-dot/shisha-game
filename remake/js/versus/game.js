@@ -15,7 +15,7 @@ import { voteBroadcast } from "./vote.js";
 import { judgePortrait, regularArt } from "./guests.js";
 import { expressionFrame } from "./duel-portraits.js";
 import { bustOf, showMoves } from "../craft/tournament-show.js";
-import { FLAVORS, shortFlavor, FINAL, RIVALS, judge, stats, steamStage } from "./rules.js";
+import { FLAVORS, shortFlavor, FINAL, RIVALS, judge, stats, steamStage, isFinalBattle } from "./rules.js";
 import { intro, meetCoach, beforeVote, outro } from "./story.js";
 import { storyHint } from "./feedback.js";
 import { chooseEquipment } from "./equipment.js";
@@ -80,7 +80,7 @@ export async function fight(rival, progress, retry, sound, onPause) {
   const learning = !progress.defeated.length;
   state.flavors = [...progress.flavors];
   state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 12]));
-  bgm(rival.id === FINAL.id ? "lab" : "shop");
+  bgm(isFinalBattle(rival.id) ? "lab" : "shop");
   if (!retry) {
     if (showMoves()) void preloadVersusAudio(null, { rushOnly: true, duel: ["hajime", rival.id], clearCalls: true });
     await intro(rival);
@@ -102,7 +102,7 @@ export async function fight(rival, progress, retry, sound, onPause) {
       rival, judges, again: retry, previousMix: retry ? progress.mix : null,
       equipment, stage: steamStage(progress),
       flavorIds: state.flavors, stats: stats(progress.xp), first: learning, retry: learning && !first,
-      final: rival.id === FINAL.id,
+      final: isFinalBattle(rival.id),
     });
   } finally {
     judges.dispose();
@@ -115,7 +115,7 @@ export async function fight(rival, progress, retry, sound, onPause) {
 
 // 開票中の顔札と、結果から読み返す票で同じ絵を使う。
 export const ballotIcon = (rival, guest) =>
-  rival.id === FINAL.id ? faceIconUrl(guest.id) : judgePortrait(guest);
+  isFinalBattle(rival.id) ? faceIconUrl(guest.id) : judgePortrait(guest);
 
 // 博士戦の店主と常連の影絵を、目の位置と顔の大きさを合わせて置く。
 function judgeBust(guest, options) {
@@ -134,7 +134,7 @@ function judgeBust(guest, options) {
 
 export async function announce(rival, match, first, still) {
   const isCurrent = () => true; // 単体ページには対戦を中断するロード・章移動がない。
-  const final = rival.id === FINAL.id;
+  const final = isFinalBattle(rival.id);
   if (!match.won) preload(nextSumiPortraits(), 0);
   bgm("vote");
   if (first) await beforeVote(rival);
