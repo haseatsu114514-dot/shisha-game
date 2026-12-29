@@ -149,12 +149,28 @@ const sizes = root.querySelector(".sv-size");
 const titleNotes = root.querySelector(".sv-title-notes");
 const officialX = titleNotes?.querySelector(".sv-official-x");
 if (officialX) officialX.href = VS_OFFICIAL_X_URL;
-// 対戦モードでは攻略の時計を始めない。
-let invite = /^#room=([a-z0-9]{6})$/i.exec(location.hash)?.[1];
-const friends = !!invite || new URLSearchParams(location.search).get("friends") === "1";
-const free = el("button.sv-free", { type: "button", dataset: invite ? { invite: "1" } : {} }, [
-  el("span", invite ? "招待を開く" : "対戦モード"),
-]);
+// GitHub Pages は静的配信のみ。対戦サーバーの有無は遊ぶ人にURLで指定させない。
+const staticPages = location.hostname.endsWith(".github.io");
+let invite;
+async function roomsAvailable() {
+  if (staticPages) return false;
+  // 招待からは直接入る。接続が途切れても入力済みの合言葉で再試行できる。
+  if (invite) return true;
+  try {
+    const response = await fetch("/api/versus/status", {
+      mode: "same-origin", credentials: "omit", redirect: "error", cache: "no-store",
+      signal: AbortSignal.timeout(1500),
+    });
+    return response.ok && (await response.json())?.ok === true;
+  } catch { return false; } // 対戦サーバーがなくてもCPU戦は遊べる。
+}
+const free = el("button.sv-free", { type: "button" }, [el("span", "対戦モード")]);
+function syncInvite() {
+  invite = staticPages ? null : /^#room=([a-z0-9]{6})$/i.exec(location.hash)?.[1];
+  if (invite) free.dataset.invite = "1";
+  else delete free.dataset.invite;
+  free.lastElementChild.textContent = invite ? "招待を開く" : "対戦モード";
+}
 title.after(free);
 // タイトルと対戦ボタンだけで上下移動。設定・本編にはキーを持ち越さない。
 for (const button of [title, free]) {
@@ -175,11 +191,8 @@ function replaceInviteHash(hash = "") {
   }
 }
 function consumeInvite() {
-  if (!invite) return;
+  if (invite && location.hash.toLowerCase() === "#room=" + invite.toLowerCase()) replaceInviteHash();
   invite = null;
-  delete free.dataset.invite;
-  free.lastElementChild.textContent = "対戦モード";
-  if (/^#room=/i.test(location.hash)) replaceInviteHash();
 }
 free.onclick = () => startFree();
 async function startFree(challenge = false) {
@@ -192,7 +205,7 @@ async function startFree(challenge = false) {
       const game = await prepare();
       await game.freeBattle({ show, sound, music, challenge, replaceInviteHash });
     } else {
-      const { playDuelMenu } = await import("./duel-menu.js");
+      const [{ playDuelMenu }, friends] = await Promise.all([import("./duel-menu.js"), roomsAvailable()]);
       await playDuelMenu({ show, sound, music, friends, invite, consumeInvite, prepare: prepareFreeBattle });
     }
     if (challenge && location.hash.startsWith("#ghost=")) replaceInviteHash();
@@ -206,6 +219,7 @@ function returnToTitle(focusTarget = title) {
   if (sheet?.querySelector("canvas")) cardAtTitle = { sheet, progress };
   // 要素と同じページを使い続け、全画面と表示設定、保存不可の端末での手元の記録を保つ。
   show(...[title, free, sizes, titleNotes].filter(Boolean));
+  syncInvite();
   resumeLabel();
   window.addEventListener("storage", resumeLabel);
   focusTarget.focus({ preventScroll: true });
@@ -999,12 +1013,14 @@ async function showVictory(rival, still) {
 }
 
 // タイトルからの起動だけを担当。起動後の貼り直しは挑戦状側で扱う。
-function openChallenge() {
-  if (!title.isConnected || !location.hash.startsWith("#ghost=")) return;
+function openTitleLink() {
+  if (!title.isConnected) return;
+  syncInvite();
+  if (!location.hash.startsWith("#ghost=")) return;
   delete title.dataset.start;
   void startFree(true);
 }
-window.addEventListener("hashchange", openChallenge);
-openChallenge();
+window.addEventListener("hashchange", openTitleLink);
+openTitleLink();
 if (title.dataset.start === "pending") title.click();
 warmSelection();

@@ -193,8 +193,8 @@ function roomPanel(ui, room, action, entry) {
     const board = el("div.vd-pair");
     const message = el("p.vd-notice", { role: "status" });
     const codeButton = button("vd-code", null, async () => {
-      const url = new URL(location.href);
-      url.search = "?friends=1";
+      const url = new URL("versus.html", location.href);
+      url.username = url.password = "";
       url.hash = "room=" + code;
       try {
         await navigator.clipboard.writeText(url.href);
