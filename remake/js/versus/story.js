@@ -17,7 +17,7 @@ import { guestBookButton, rememberGuestLine } from "./story-guests.js";
 import { FINAL, RIVALS, lossCount } from "./rules.js";
 import { scenes, coach, shopIntro, winLines, lossLines, ending as epilogue } from "./script.js";
 
-// 名前のない常連は、座っている席から呼び名と色を引く。立ち絵は出さず、直前に話していた人を薄くする。
+// 常連は席から呼び名・色・顔札を引き、立ち絵は直前の話者を残す。
 const SEATS = { a: 0, b: 1, c: 2, all: 0 };
 const APPRENTICE = "シーシャ屋の見習い";
 
@@ -422,8 +422,10 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
       const note = who.always || introduce && !met.has(who.name) ? who.note : "";
       met.add(who.name);
       const thought = line.startsWith("（");
+      const regular = speaker in SEATS;
       const current = actors.lastElementChild;
       const incoming = cast[i];
+      actors.classList.toggle("vs-offscreen-speaker", regular || speaker === "walkIn");
       if (!incoming) {
         current?.classList.add("hush");
       } else {
@@ -440,8 +442,16 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
       }
       name.classList.toggle("thought", thought);
       name.innerHTML = thought ? icon("think") : "";
+      if (regular) {
+        const faces = speaker === "all" ? rival.judges.map(judgePortrait) : [who.icon];
+        name.style.setProperty("--acc", who.tint);
+        name.append(el("span.vs-speaker-faces", { "aria-hidden": "true" }, faces.map(src =>
+          el("img", { src, alt: "", decoding: "async", onerror: event => event.currentTarget.remove() }))));
+      } else {
+        name.style.removeProperty("--acc");
+      }
       name.append(el("b", who.name));
-      if (note) name.append(el("small", { class: speaker in SEATS ? "alias" : "", text: note }));
+      if (note) name.append(el("small", { class: regular ? "alias" : "", text: note }));
       glass.dataset.kind = thought ? "thought" : "say";
       log.push({ ...who, note, line });
       pages = dialoguePages(line, "", text);

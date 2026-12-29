@@ -11,6 +11,9 @@ const hasKeys = (v, keys) => isRecord(v) && Object.keys(v).length === keys.lengt
 const points = x => Number.isFinite(x) && x >= 0 && x <= 100;
 const stepSum = steps => rated.reduce((sum, k) => sum + steps[k], 0);
 
+// 通信済みの一台も、検証と同じ式で5項目目を復元できる。
+export const qualityOf = entry => entry.failed ? null : entry.score * 5 - stepSum(entry.steps);
+
 /** 送信するのは一台の記録だけ。攻略の救済補正、任意の機材、未定義の葉は受け付けない。 */
 export function isDuelEntry(value) {
   const keys = ["mix", "feel", "score", "failed", "equipment", "steps"];
@@ -31,7 +34,7 @@ export function isDuelEntry(value) {
   if (failed === true) return score === 0 && feel === null;
   if (failed !== false || !DRAW_LEVELS.includes(feel) || !points(score) || !rated.every(k => points(steps[k]))) return false;
   // rivalCraftScore は穴・炭・蒸らし・吸い出しと完成品質の平均。5項目目が範囲外なら成立しない。
-  const quality = score * 5 - stepSum(steps);
+  const quality = qualityOf(value);
   return quality >= -1e-8 && quality <= 100 + 1e-8;
 }
 
@@ -77,18 +80,24 @@ export function ghostVenue(shop) {
 // 二台の差を0.1点まで見る。0.05点ちょうどが計算誤差で見送りにならないようにする。
 const tied = diff => Math.round(Math.abs(diff) * 10 + 1e-9) === 0;
 
-function vote(guest, a, b, edge, support) {
-  if (a.failed || b.failed) {
-    if (a.failed && b.failed) return { side: null, reason: "どちらも提供できず" };
-    return { side: a.failed ? 1 : 0, reason: "一台を仕上げた" };
-  }
-  if (guest.id === "balance") return balanceVote(a, b);
+// 開票と敗因の説明を同じ計算に揃える。正の値は a に有利。
+export function voteGaps(guest, a, b, edge) {
   const left = appraise(guest, a), right = appraise(guest, b);
   const gaps = [
     [right.tasteLoss - left.tasteLoss + left.bonus - right.bonus + edge, "味が好みに近い"],
     [right.feelLoss - left.feelLoss, "吸い感が好みに近い"],
     [left.work - right.work, "技術点が上"],
   ];
+  return { gaps, left };
+}
+
+function vote(guest, a, b, edge, support) {
+  if (a.failed || b.failed) {
+    if (a.failed && b.failed) return { side: null, reason: "どちらも提供できず" };
+    return { side: a.failed ? 1 : 0, reason: "一台を仕上げた" };
+  }
+  if (guest.id === "balance") return balanceVote(a, b);
+  const { gaps } = voteGaps(guest, a, b, edge);
   const base = gaps.reduce((sum, [points]) => sum + points, 0);
   const diff = base - support;
   if (tied(diff)) return { side: null, reason: "甲乙つけがたい" };
@@ -121,10 +130,12 @@ function compare(rival, a, b, players, ghostSeries) {
   return { votes, winner: lead === 0 ? null : lead > 0 ? 0 : 1 };
 }
 
-const levels = {
-  easy: { skill: 64, read: .2, miss: .05 },
-  normal: { skill: 79, read: .55, miss: .03 },
-  hard: { skill: 91, read: .9, miss: .02 },
+// 目安は常連に配合と吸い感を合わせた場合の勝率5割付近（4店の席を抽選）。
+export const CPU_DIFFICULTIES = {
+  easy: { label: "やさしい", benchmark: 58, skill: 64, read: .2, miss: .05 },
+  normal: { label: "ふつう", benchmark: 76, skill: 79, read: .55, miss: .03 },
+  challenging: { label: "やや強い", benchmark: 83, skill: 85, read: .73, miss: .025 },
+  hard: { label: "強い", benchmark: 90, skill: 91, read: .9, miss: .02 },
 };
 const signatures = {
   hajime: ["lemon", "blueberry", "rose"], naru: ["chocolate", "vanilla", "cola"],
@@ -134,8 +145,8 @@ const signatures = {
 
 /** CPUは相手の一台を見る前に作る。難易度で操作の精度と、客席の好みを読む確率を変える。 */
 export function makeCpuEntry(character, difficulty, rival, random = Math.random) {
-  if (!Object.hasOwn(signatures, character) || !Object.hasOwn(levels, difficulty)) throw new TypeError("対戦設定が不正です");
-  const { skill, read, miss } = levels[difficulty];
+  if (!Object.hasOwn(signatures, character) || !Object.hasOwn(CPU_DIFFICULTIES, difficulty)) throw new TypeError("対戦設定が不正です");
+  const { skill, read, miss } = CPU_DIFFICULTIES[difficulty];
   const pick = ids => ids[Math.floor(random() * ids.length)];
   const minto = character === "minto", ageha = character === "ageha";
   // 常連A・Cの好む系統と吸い感を読めるか。好物の正解や相手の配合は見ない。

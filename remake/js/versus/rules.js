@@ -323,7 +323,9 @@ export function judge(rival, progress, craft) {
       ["吸い感", feel > 1 ? "◎" : feel === 1 ? "○" : "△"],
       treat && taste >= 0 ? ["好物", "◎"] : ["味", mark(taste, 0, -TASTE.slope * TASTE.even)],
     ];
-    return { ...guest, winner, line: say(mood), marks };
+    // 出来の不足分には好物・周囲の加点を反映し、味や吸い感の減点と二重に数えない。
+    const loss = { work: need - (work + PREFERENCE_BONUS + bonus + around), taste: tasteLoss, feel: feelLoss, liked: pleased };
+    return { ...guest, winner, line: say(mood), marks, loss };
   });
   // 同票なら演出側で一度だけ決選する。見送りを得票に置き換えない。
   const votesFor = id => ballots.filter(vote => vote.winner === id).length;

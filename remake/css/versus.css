@@ -1934,7 +1934,7 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
   .sv-report .sv-marks i { padding-inline: .3em; }
   #versus .sv-report-actions :is(.sv-back, .sv-more) { min-height: 44px; padding-block: .4em; }
 }
-/* 通常の敗北は開票の顔札と声を組にする。判定を振り返る場面はココタンが担当。 */
+/* 好みを振り返るときだけ、該当する顔札を指す。 */
 .sv-voters .sv-echo {
   outline: max(1px, .46cqw) solid var(--paper);
   outline-offset: .28cqw;
@@ -2852,6 +2852,7 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
   position: absolute; bottom: 1px; transform: translateX(-50%);
   border: 5px solid transparent; border-top: 8px solid #e21a60; border-bottom: 0; filter: drop-shadow(0 1px 1px white);
 }
+.sv-judge-tip { margin: .25em 0; color: var(--gold); text-align: center; }
 .sv-judges-sheet footer { display: grid; justify-items: center; padding: 4px 8px 12px; }
 .sv-judges-sheet .sv-judges-close {
   appearance: none;
@@ -2913,5 +2914,19 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
     &::before { content: ""; }
     .vtc-ok-t { color: white; text-shadow: 0 2px 5px #0b0812; }
     & ~ .vtc-water-amount { color: #ffe0a1; }
+  }
+}
+
+/* 「灯火」の台詞を遮らず、選択肢のすぐ上に再戦の一手を残す。 */
+:root[data-vt-continue] #screen > .gameover:not([data-choice], [data-timed-out=true]):has(.sv-continue-tip) {
+  .go-dialogue, .go-look-name { translate: 0 -36px; }
+  .sv-continue-tip {
+    display: grid;
+    font-size: max(24px, calc(12px / var(--page-scale)));
+    line-height: 1.35;
+    font-weight: 900;
+    letter-spacing: 0;
+    color: #ffdb8c;
+    & span { color: white; }
   }
 }

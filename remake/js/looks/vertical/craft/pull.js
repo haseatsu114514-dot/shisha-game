@@ -104,7 +104,6 @@ function serveSignal(step, wear) {
   if (wear) return ["wear", "次の一口で葉が減る"];
   return ["open", "提供できます"];
 }
-
 export const pullView = {
   id: "pull", step: "pull", intro: true,
   match: panel => panel.craftStep?.id === "pull",
@@ -400,9 +399,11 @@ export const pullView = {
         else advice = "";
         for (const { button, kind, label, dots } of buttons) {
           const serve = kind === "serve";
-          const text = serve ? serveLabel : kind === "deep" ? "ズボー" : draw ? "吸っている…" : "吸う";
+          const cool = versus && serve && canServe && (tone === "cool" || tone === "cold");
+          const text = serve ? (cool ? "ぬるいまま提供" : serveLabel) : kind === "deep" ? "ズボー" : draw ? "吸っている…" : "吸う";
           setText(label, kind === "stop" ? "吸う" : text);
           if (serve) {
+            setData(button, "coolWarning", cool);
             setClass(button, "lesson-serve-cue", !versus && step.cue);
             setClass(button, "gold-finish", !versus && canServe && tone === "platinum");
             setClass(button, "rainbow-finish", canServe && tone === "optimal");

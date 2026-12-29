@@ -155,10 +155,15 @@
         <p>４人にも挑戦状を送りました<br>全員に勝てば 次は私が相手です</p>
       </div>
       <div class="sv-letter-talk">
-        <p><b>スミ</b><span>追伸「君じゃ一票も取れない」<br>だとよ はじめ</span></p>
+        <p><b>スミ</b><span>「君じゃ一票も取れない」だとよ<br>好みが似た二人を狙え</span></p>
         <p><b>はじめ</b><span>……言ってくれますね<br>その勝負 受けます！</span></p>
       </div>
-      <button autofocus>最初の相手を選ぶ ▶</button>
+      <div class="sv-letter-actions">
+        <button type="button" class="sv-quick sv-letter-quick" aria-pressed="false">
+          <span>会話を短く</span><b aria-hidden="true">OFF</b>
+        </button>
+        <button autofocus>最初の相手を選ぶ ▶</button>
+      </div>
     </form>
   </dialog>
   <dialog class="sv-sizing" aria-labelledby="sv-sizing-title">
@@ -243,19 +248,23 @@
     // ページの版を確認中でも、画面と会話の設定をすぐ変えられるようにする。
     const sizing = document.querySelector(".sv-sizing");
     const sizeButtons = sizing.querySelectorAll("[data-size]");
-    const quick = sizing.querySelector(".sv-quick");
+    const quickButtons = document.querySelectorAll(".sv-quick");
     const quickKey = "suien_versus_quick";
     function setQuick(enabled) {
       document.documentElement.toggleAttribute("data-vs-quick", enabled);
-      quick.setAttribute("aria-pressed", String(enabled));
-      quick.querySelector("b").textContent = enabled ? "ON" : "OFF";
+      for (const button of quickButtons) {
+        button.setAttribute("aria-pressed", String(enabled));
+        button.querySelector("b").textContent = enabled ? "ON" : "OFF";
+      }
     }
     try { setQuick(localStorage.getItem(quickKey) === "1"); } catch { /* 通常の台本で始める */ }
-    quick.onclick = () => {
-      const enabled = quick.getAttribute("aria-pressed") !== "true";
-      setQuick(enabled);
-      try { localStorage.setItem(quickKey, enabled ? "1" : "0"); } catch { /* 今回だけ */ }
-    };
+    for (const button of quickButtons) {
+      button.onclick = () => {
+        const enabled = button.getAttribute("aria-pressed") !== "true";
+        setQuick(enabled);
+        try { localStorage.setItem(quickKey, enabled ? "1" : "0"); } catch { /* 今回だけ */ }
+      };
+    }
     document.querySelector(".sv-settings").onclick = () => {
       sizing.showModal();
       sizing.querySelector('[data-size][aria-pressed="true"]').focus({ preventScroll: true });

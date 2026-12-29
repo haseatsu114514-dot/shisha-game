@@ -300,6 +300,7 @@ export const mixView = {
       }
       for (const item of rows) item.tile.hidden = !!genre && !item.families.includes(genre);
       const visible = rows.filter(item => !item.tile.hidden);
+      if (summary) shelf.toggleAttribute("data-filtered", !!genre);
       shelf.style.setProperty("--shelf-columns", Math.max(1, Math.min(visible.length, 3)));
       shelf.toggleAttribute("data-overflow", visible.length > 3);
       prev.hidden = next.hidden = visible.length <= 3;
@@ -401,8 +402,15 @@ export const mixView = {
               // メーカー名は選択欄だけ。棚を探すときは商品と系統が目印になる。
               const maker = MAKER_SPECS[leaf?.maker]?.label;
               if (maker) info.append(el("small.vtc-vs-maker", maker));
-              info.append(caption, el("small.vtc-vs-tastes", families.map(key =>
-                el("span", { text: GENRES[key].label, style: { color: GENRES[key].color } }))));
+              info.append(caption, el("small.vtc-vs-tastes", families.map(key => {
+                const fans = cs.mixTasteFans?.(key);
+                return el("span", { style: { color: GENRES[key].color } }, [
+                  GENRES[key].label,
+                  fans != null && el("b.vtc-vs-fans", {
+                    role: "img", "aria-label": "好きな審査員" + fans + "人", text: "♥" + fans + "人",
+                  }),
+                ]);
+              })));
             } else info.replaceChildren(caption, el("span.vtc-mix-feature", { text: "特徴を見る" }));
             const stockText = row.stock.replace(/^残り/, "手持ち ");
             // 熱の向きは熟練度★2から分かる（FMI01・craft/flavor-knowledge.js）。洞察3段か、盤の「葉の熱の向き」があれば★1から

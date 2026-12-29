@@ -141,7 +141,8 @@ export const waterView = {
     ]);
     const drain = round("vtc-hold.vtc-w-drain", "drain", "こぼす（長押し）", DRAIN_SVG, "こぼす");
     const pour = round("vtc-hold.vtc-w-pour", "pour", "注ぐ（長押し）", POUR_SVG, "注ぐ");
-    const ok = el("button.vtc-ok.vtc-w-ok", { type: "button", "aria-label": "この水量で進む", dataset: { key: "ok", test: "vt-water-ok" } }, [el("span.vtc-ok-t", { text: "決定" })]);
+    const decision = el("span.vtc-ok-t", { text: "決定" });
+    const ok = el("button.vtc-ok.vtc-w-ok", { type: "button", "aria-label": "この水量で進む", dataset: { key: "ok", test: "vt-water-ok" } }, [decision]);
     const reading = el("span.vtc-water-amount", { "aria-hidden": "true" });
     const ctrl = el("div.vtc-water-ctrl", [drain, pour, ok, reading]);
     let panel = null, liveStep = null, liveMeter = null, direct = null, sig = "";
@@ -210,14 +211,22 @@ export const waterView = {
         pic.dataset.zone = live.zone;
       }
       syncScale(live);
-      const outside = cs?.practiceKind === "versus" && live.level > 0 && scale.dataset.out;
-      const prefix = outside ? (outside === "high" ? "多い" : "少ない") : "水量";
-      const amount = `${prefix} ${Math.floor(live.level * 100)}%`;
+      const versus = cs?.practiceKind === "versus";
+      const outside = scale.dataset.out;
+      const percent = `${Math.floor(live.level * 100)}%`;
+      const warning = versus && (live.level < .01 ? "水なし" : outside === "none" || outside === "low" ? "水不足" : "");
+      const prefix = versus && outside === "high" ? "多い" : "水量";
+      const amount = `${prefix} ${percent}`;
+      if (versus) {
+        const label = warning ? `${warning}で決定` : "決定";
+        if (decision.textContent !== label) decision.textContent = label;
+        ok.toggleAttribute("data-water-warning", !!warning);
+        attr(ok, "aria-label", `${warning ? label + "、" : ""}${amount}、この水量で進む`);
+      }
       if (reading.textContent !== amount) {
         reading.textContent = amount;
-        if (cs?.practiceKind === "versus") ok.setAttribute("aria-label", `${amount}、この水量で進む`);
-        ctrl.toggleAttribute("data-empty", live.level < .01);
       }
+      ctrl.toggleAttribute("data-empty", live.level < .01);
       const loss = live.flow === "pour" && live.level >= 1 ? `あふれています　${live.spilled}%`
         : live.spilled ? `こぼした量 ${live.spilled}%` : "";
       const lossText = loss && spillCutPct ? `${loss}\n台の効果で減点−${spillCutPct}%` : loss;

@@ -17,6 +17,7 @@ import { expressionFrame } from "./duel-portraits.js";
 import { bustOf, showMoves } from "../craft/tournament-show.js";
 import { FLAVORS, shortFlavor, FINAL, RIVALS, judge, stats, steamStage } from "./rules.js";
 import { intro, meetCoach, beforeVote, outro } from "./story.js";
+import { storyHint } from "./feedback.js";
 import { chooseEquipment } from "./equipment.js";
 import { runVersusCraft } from "./craft.js";
 import { bgm, initVersusBgm } from "./bgm.js";
@@ -63,12 +64,14 @@ export async function init(earlyAudio = null) {
 }
 
 // 結果で記録済みの経験値を引き継ぐ。VSの結果曲を流したまま選ぶ。
-export function continueMatch(rival, losses, retry, back) {
+export function continueMatch(rival, losses, retry, back, hint) {
   const leave = next => { clearScreen(); next(); };
-  showScreen("end", buildGameOver({
+  const screen = buildGameOver({
     opponent: rival.name, context: { lossOrdinal: losses }, soundEffects: false,
     onRetry: () => leave(retry), onTitle: () => leave(back),
-  }));
+  });
+  if (hint) screen.append(el("p.go-limit-note.sv-continue-tip", [el("b", hint.cause), el("span", hint.action)]));
+  showScreen("end", screen);
 }
 
 export async function fight(rival, progress, retry, sound, onPause) {
@@ -107,7 +110,7 @@ export async function fight(rival, progress, retry, sound, onPause) {
   const votes = judge(rival, progress, craft);
   const runoff = votes.playerVotes === votes.rivalVotes;
   const won = runoff ? Math.random() < .5 : votes.playerVotes > votes.rivalVotes;
-  return { ...votes, mix: craft.mix, failed: craft.failed, tip: craft.tip, won, runoff };
+  return { ...votes, mix: craft.mix, failed: craft.failed, hint: won ? null : storyHint(votes, craft), won, runoff };
 }
 
 // 開票中の顔札と、結果から読み返す票で同じ絵を使う。

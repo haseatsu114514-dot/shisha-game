@@ -10,7 +10,9 @@ import { flavorPackageArt } from "../daily/shop-product-art.js";
 import { fighterArt } from "./cast.js";
 import { victoryMark } from "./victory-mark.js";
 import { seriesWinner } from "./duel-series.js";
-import { flavorEdge } from "./duel-rules.js";
+import { flavorEdge, qualityOf, voteGaps } from "./duel-rules.js";
+import { drawCenter } from "../core/judge-preferences.js";
+import { failureHint, lossHint } from "./feedback.js";
 import { openChallenge } from "./ghost.js";
 import { expressionArt } from "./duel-portraits.js";
 import { judgePortrait } from "./guests.js";
@@ -163,7 +165,8 @@ function balanceTable(parts, marks) {
 
 // 作業台の順に、左右のゲージの間で工程を示す。
 const steps = {
-  water: ["水入れ", "M12 1C9 6 4 10 4 15a8 8 0 0 0 16 0C20 10 15 6 12 1Zm-5 13h2q0 4 4 4v2q-6 0-6-6Z"],
+  water: ["水入れ（参考）", "M12 1C9 6 4 10 4 15a8 8 0 0 0 16 0C20 10 15 6 12 1Zm-5 13h2q0 4 4 4v2q-6 0-6-6Z"],
+  quality: ["完成品質", "M12 1 15 8 23 9 17 15 18 23 12 19 6 23 7 15 1 9 9 8z"],
   holes: ["穴あけ", "M2 12a10 10 0 1 1 20 0 10 10 0 1 1-20 0Zm6-6v3h3V6zm6 0v3h3V6zm-9 5v3h3v-3zm6 0v3h3v-3zm6 0v3h3v-3zm-9 5v3h3v-3zm6 0v3h3v-3z"],
   heat: ["炭焼き", decisions["技術点が上"].path],
   steam: ["雑念回避", "M10 3h4v4h-4zM3 10h4v4H3zm14 0h4v4h-4zM6 21l6-12 6 12-6-3z"],
@@ -222,7 +225,8 @@ function recipes(entries, players, sound, hiddenMix) {
   const density = flavors.length <= 2 ? "few short" : flavors.length <= 4 ? "few" : flavors.length >= 8 ? "many" : "";
   return el("table", { "aria-label": "1Pと2Pの一台を比較" }, [
     el("tbody.sv-dr-scores", [
-      row("技術点", entries.map(e => e.failed ? "失敗" : e.score.toFixed(1) + "点")),
+      row("技術点", entries.map(e => e.failed ? "失敗" : [e.score.toFixed(1) + "点",
+        e.boost && el("small.sv-dr-boost", "加点＋" + number(e.boost) + "込み")])),
     ]),
     el("tbody.sv-dr-blend", { class: density }, [
       row("吸い感", entries.map(e => e.feel ?? "─"), { feel: true }),
@@ -235,7 +239,7 @@ function recipes(entries, players, sound, hiddenMix) {
       ...flavors.map(id => row(shortFlavor(id), entries.map(e => e.mix ? e.mix[id] ?? 0 : hiddenMix), { leaf: id })),
     ]),
     el("tbody.sv-dr-work", { hidden: true }, [
-      ...Object.entries(steps).map(([id, [name, step]]) => row(name, entries.map(e => e.steps[id]), { step })),
+      ...Object.entries(steps).map(([id, [name, step]]) => row(name, entries.map(e => id === "quality" ? e.quality : e.steps[id]), { step })),
       row("ハガル", entries.map(e => kitName(e.equipment.bowl)), { kit: true }),
       row("熱管理器", entries.map(e => kitName(e.equipment.hms))),
     ]),
@@ -332,7 +336,44 @@ function stillButton(character, outcome, sound) {
   return trigger;
 }
 
-export async function showDuelResult({ players, entries, result, rival, side, sound, show, music, friend, series, stamps, roomEnded, ghost }) {
+// 見送りと獲得済みの票を除く。相手の配合が非公開のときは、開票済みの理由だけを使う。
+export function duelHint(rival, entries, players, side, votes, failure, concealed = false) {
+  const mine = entries[side], other = entries[1 - side];
+  if (mine.failed) return failureHint(failure);
+  const missed = rival.judges.flatMap((guest, i) => votes[i].side === 1 - side ? [{ guest, vote: votes[i] }] : []);
+  const support = missed.find(({ vote }) => vote.reason.startsWith("推しに"));
+  const regular = missed.filter(row => row !== support && row.guest.id !== "balance");
+  if (support && !regular.length) {
+    return { cause: "ゴースト" + support.vote.reason, action: "別の２人の好みを狙ってみよう" };
+  }
+  // 半分先生は別の採点表。単独で決めた時と、100点中半分以上の差がついた時に取り上げる。
+  const marks = missed.find(({ guest }) => guest.id === "balance")?.vote.marks;
+  if (marks && (!regular.length || marks[1 - side] - marks[side] >= 50)) {
+    const parts = balanceParts(mine);
+    const action = parts.gap !== 0 || parts.penalty > 0 ? "果物だけの葉を２種類 ６gずつにしよう"
+      : !parts.preferred ? "吸い感を「普通」に合わせよう" : "工程の点を上げて差をつけよう";
+    return { cause: "半分先生 " + marks[side] + "点 ／ 相手 " + marks[1 - side] + "点", action };
+  }
+  const center = e => ({ ...e, resistance: e.resistance ?? drawCenter(e.feel) });
+  const a = center(mine), b = center(other);
+  const edge = concealed ? 0 : flavorEdge(players[side].character, a.mix) - flavorEdge(players[1 - side].character, b.mix);
+  const rows = regular.map(({ guest, vote }) => {
+    if (concealed) {
+      return { guest, taste: +(vote.reason === "味が好みに近い"), feel: +(vote.reason === "吸い感が好みに近い"),
+        work: +(vote.reason === "技術点が上"), tasteLoss: 0 };
+    }
+    const { gaps, left } = voteGaps(guest, a, b, edge);
+    return { guest, taste: -gaps[0][0], feel: -gaps[1][0], work: -gaps[2][0], tasteLoss: left.tasteLoss, liked: left.taste >= 0 };
+  });
+  // 同じ一台でも、ゴーストの加点だけで技術点の優劣が変わる。
+  if (other.boost && other.score > mine.score && other.score - other.boost <= mine.score &&
+      regular.every(({ vote }) => vote.reason === "技術点が上")) {
+    return { cause: "ゴーストの技術点に＋" + number(other.boost), action: "仕上がりの点を少し上げよう" };
+  }
+  return lossHint(rows, { ...mine, steps: { ...mine.steps, quality: mine.quality } }, { ...other.steps, quality: other.quality });
+}
+
+export async function showDuelResult({ players, entries, result, rival, side, sound, show, music, friend, series, stamps, roomEnded, ghost, failure }) {
   const { votes, winner } = result;
   // 見送りも含め全員分を照合。総合成績の欄では個別の試合の満票を表示しない。
   const swept = winner === side && votes.length === rival.judges.length && votes.every(v => v.side === side);
@@ -356,7 +397,12 @@ export async function showDuelResult({ players, entries, result, rival, side, so
   ]));
   const list = el("ol.sv-dr-votes", { "aria-live": "polite" }, slips);
   const conceal = ghost && (!ghost.reveal || seriesWinner(series) === null);
-  const table = recipes(conceal ? [entries[0], { ...entries[1], mix: null }] : entries,
+  // ゴーストの本気加点は総合点のみ。元の一台から完成品質を取り出す。
+  const comparison = entries.map((entry, i) => ({
+    ...entry, quality: qualityOf(i === 1 && ghost ? ghost.entry : entry), mix: i === 1 && conceal ? null : entry.mix,
+    boost: i === 1 && ghost ? entry.score - ghost.entry.score : undefined,
+  }));
+  const table = recipes(comparison,
     ghost ? [players[0], ghost] : players, sound, ghost?.reveal ? "決着後" : "非公開");
   const details = el("div.sv-dr-compare", { hidden: true, tabindex: "0" }, [table]);
   const skip = el("button.sv-go", { type: "button", text: "結果を見る", onclick: () => finish(true) });
@@ -493,6 +539,12 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     music(outcome === "win" ? "win" : "result");
     title.replaceChildren(outcome === "draw" ? "引き分け" : outcome === "win" ? victoryMark(swept ? "完全勝利" : "勝利") : "敗北");
     title.classList.add("is-done", "is-" + outcome);
+    if (outcome === "loss") {
+      const hint = duelHint(rival, comparison, ghost ? [players[0], ghost] : players, side, votes, failure, conceal);
+      title.parentElement.append(el("div.sv-dr-hint", { role: "status" }, [
+        el("b", (record ? "最終戦　" : "") + hint.cause), el("span", hint.action),
+      ]));
+    }
     skip.hidden = true;
     stamps.finish(result);
     const character = players[side].character;

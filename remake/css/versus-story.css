@@ -29,6 +29,12 @@
 .vs-story .vt-bgimg { width: 100%; height: 100%; object-fit: cover; }
 .vs-story .vt-bgimg[data-room] { image-rendering: pixelated; }
 .vs-story .vt-bgimg[data-room="kemurikusa"] { filter: contrast(.84) brightness(1.1); }
+.vs-story-stage.vs-offscreen-speaker > .vt-actor.hush {
+  filter: brightness(.55) saturate(.8) drop-shadow(0 var(--u) calc(2 * var(--u)) #0009);
+}
+.vs-story-stage.vs-offscreen-speaker > .vs-gaze.hush .vt-actor {
+  filter: brightness(.55) saturate(.8);
+}
 /* 背景と立ち絵の間。窓や天板に沿って反射だけがゆっくり動く。 */
 .vs-room-light { display: none; }
 @media (prefers-reduced-motion: no-preference) {
@@ -241,6 +247,20 @@
   letter-spacing: .02em;
 }
 .vs-story .vt-name .alias { margin-left: -.9em; font-size: max(13px, calc(1.9 * var(--u))); }
+.vs-story .vs-speaker-faces {
+  display: flex;
+  flex: none;
+}
+.vs-story .vs-speaker-faces:empty { display: none; }
+.vs-story .vs-speaker-faces img {
+  width: clamp(24px, calc(3.15 * var(--u)), 34px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid var(--acc, #ffdc80);
+  border-radius: 50%;
+  background: #f3e9d6;
+}
+.vs-story .vs-speaker-faces img + img { margin-inline-start: -4px; }
 /* 小さな画面では台詞欄とパッドの間だけをタップ範囲に足す。 */
 .vs-story .vt-chips .vt-chip::after {
   content: "";
