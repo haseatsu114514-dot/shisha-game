@@ -89,7 +89,7 @@ export async function fight(rival, progress, retry, sound, onPause) {
   bgm("gear");
   // SHISHA MAKE START の風切りと打音。機材を選んでいる間に読んでおく。
   for (const file of ["ui_whoosh.wav", "axe_throw/cue_drum.wav"]) loadSeBuffer(file);
-  const judges = createJudgeData(rival, { sound, onPause });
+  const judges = createJudgeData(rival, { sound, onPause, beginner: learning && !progress.clears });
   let craft;
   try {
     // 作業中にこの店の常連だけを順に読む。決勝の店主は本編の bustOf が描く。
@@ -99,7 +99,7 @@ export async function fight(rival, progress, retry, sound, onPause) {
     // 二周目の初戦でも作り方は教えるが、もう知っている相手なので名乗らない。
     if (first && !progress.clears) await meetCoach(rival);
     craft = await runVersusCraft({
-      rival, judges, again: retry,
+      rival, judges, again: retry, previousMix: retry ? progress.mix : null,
       equipment, stage: steamStage(progress),
       flavorIds: state.flavors, stats: stats(progress.xp), first: learning, retry: learning && !first,
       final: rival.id === FINAL.id,

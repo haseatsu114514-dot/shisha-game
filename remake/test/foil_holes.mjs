@@ -382,6 +382,16 @@ await punchRing(23);
 await advance(); await active.running;
 assert.equal(active.cs.holes.total, 24);
 
+// VSは一刺しごとに予想が動いても、選択時の予想を結果まで覚えている。
+active = await start(null, "outer24", "practice", undefined, true, { practiceKind: "versus", pack: "firm" });
+assert.equal(active.cs.foilForecast, 1);
+panel.drawGauge = {};
+await punchAt(idealAt(), 50);
+assert(panel.drawGauge.forecast > active.cs.foilForecast);
+await punchRing(23);
+await advance(); await active.running;
+assert.equal(active.cs.foilForecast, 1);
+
 // #5957: 描画が止まっている間（0.25秒以内）の押下は、最後に表示した針の位置で判定する。
 // 目印に重なる瞬間までフレームを回し、そのまま200msフレームを止めて押すと、従来は現在時刻の再計算で空打ちになった。
 active = await start(null, "outer24");

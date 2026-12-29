@@ -2,6 +2,7 @@
 // テンプレートの配置を選び、光る目印の近くを動く針が重なった瞬間に押して刺す。見送った目印は何度でも狙える。
 // タイミング判定は押した瞬間に時間窓（holes_logic.js の TIMING_WINDOWS_MS）で確定し、押している長さで穴の大きさが決まる。
 // 採点はタイミング精度70%＋押し時間の中央値偏差によるサイズ安定性30%。実際の穴数・リング配置を後工程の熱へ渡す。
+import { onDrawScale } from "../core/judge-preferences.js";
 import { updateDrawGauge } from "./draw-gauge.js";
 import { drawFeel, drawLabel, drawResistance, lightDrawLesson } from "./draw-feel.js";
 import { el, sleep, clamp, rand } from "../core/util.js";
@@ -136,9 +137,11 @@ async function chooseTemplate(panel, cs, freshPhases) {
       }
       const warmup = foilWarmupLevel(holes);
       // 吸い感は、水と詰め方に穴を加えた完成の見込み（左上の吸い感の目盛りと同じ。穴だけで見ると目盛りと食い違った）
-      step.draw = `吸い感：${drawFeel({ ...cs, holes })}`;
-      step.heat = `熱：${warmup > 0 ? "上がりやすい" : warmup < 0 ? "上がりにくい" : "標準"}`;
       const forecast = drawResistance({ ...cs, holes });
+      step.draw = `吸い感：${drawLabel(forecast)}`;
+      step.heat = `熱：${warmup > 0 ? "上がりやすい" : warmup < 0 ? "上がりにくい" : "標準"}`;
+      // 穴あけ中の目盛りは一刺しごとに動く。VSの振り返りには配置選択時の予想を残す。
+      if (cs.practiceKind === "versus") cs.foilForecast = onDrawScale(forecast);
       if (panel.directCraft) Object.assign(panel.drawGauge, { current: currentDraw, forecast });
       else updateDrawGauge(benchRoot(cs)?.querySelector(".draw-feel-gauge"), currentDraw, forecast);
       render?.();

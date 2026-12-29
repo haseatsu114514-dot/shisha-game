@@ -122,7 +122,7 @@ function flyGram(ctrl, bar, grams, item, at, full) {
 }
 
 // 水煙VSは棚の上に6枠の内訳。絞り込み中もここから全ての葉を選び直せる。
-function versusSummary(ctrl, spots, ok, { mixLimit, onMixSelection }) {
+function versusSummary(ctrl, spots, ok, { mixLimit, onMixSelection }, reuse) {
   const kinds = el("strong"), grams = el("strong"), capacity = el("b");
   const target = el("div.vtc-mix-target", { role: "group" }, [
     el("span", [kinds, " / " + mixLimit + "種"]),
@@ -131,7 +131,7 @@ function versusSummary(ctrl, spots, ok, { mixLimit, onMixSelection }) {
   const bar = el("div.vtc-mix-bar", { "aria-hidden": "true" });
   const empty = el("span", "葉をタップして1gずつ");
   let full = false;
-  const list = el("div.vtc-mix-list", { role: "group", "aria-label": "配合の内訳" }, [empty]);
+  const list = el("div.vtc-mix-list", { role: "group", "aria-label": "配合の内訳" }, [empty, reuse]);
   spots.summary = el("div.vtc-mix-summary", { dataset: { test: "vt-mix-summary" } }, [
     target, bar, list,
   ]);
@@ -188,7 +188,8 @@ function versusSummary(ctrl, spots, ok, { mixLimit, onMixSelection }) {
       }
       if (full && !atCapacity) bar.classList.remove("sv-mix-full");
       full = atCapacity;
-      setFlag(empty, "hidden", total > 0);
+      setFlag(empty, "hidden", total > 0 || !!reuse);
+      if (reuse) setFlag(reuse, "hidden", total > 0);
       setText(kinds, String(used));
       setText(grams, String(total));
       if (capacity.textContent !== cap + "g") {
@@ -277,6 +278,26 @@ export const mixView = {
       }
       return button;
     }
+    function previousMixButton(live) {
+      const source = live.reuse;
+      if (!source) return null;
+      const button = el("button.vtc-mix-use-previous", {
+        type: "button", hidden: true, text: "前回の配合を使う", dataset: { test: "vt-" + source.test },
+        onclick(event) {
+          if (!available() || panel.craftStep !== live || Number(live.rule.total) !== 0 || source.disabled) return;
+          source.run();
+          const restored = rows.find(item => item.row.grams > 0);
+          if (restored && !chosen?.row.grams) {
+            if (restored.tile.hidden) filter("", restored);
+            else select(restored);
+          }
+          sync();
+          if (event.detail === 0 && chosen?.row.grams) chosen.minus.focus({ preventScroll: true });
+        },
+      });
+      extras.push({ source, button });
+      return button;
+    }
     function select(item) {
       if (chosen !== item) {
         if (chosen) {
@@ -352,7 +373,7 @@ export const mixView = {
           const craft = usesCraftEquipment(cs);
           const versus = cs?.practiceKind === "versus";
           if (versus) {
-            summary = versusSummary(ctrl, spots, ok, cs);
+            summary = versusSummary(ctrl, spots, ok, cs, previousMixButton(live));
             spots.genres = genres;
             genres.prepend(el("button.vtc-all", {
               type: "button", text: "すべて", dataset: { genre: "" },
@@ -373,10 +394,12 @@ export const mixView = {
             extras.push({ source, button });
             return button;
           };
-          for (const source of [live.reuse, live.single]) if (source) tools.append(option(source));
-          if (live.recall.length) {
+          for (const source of [!versus && live.reuse, live.single]) if (source) tools.append(option(source));
+          // VSの同店再戦では直前の一台を内訳から呼び出せる。レシピ帳に同じ項目を重ねない。
+          const recall = versus && live.reuse ? live.recall.filter(item => item.test !== "mix-recall-last") : live.recall;
+          if (recall.length) {
             tools.append(el("details.vtc-mix-recall", [
-              el("summary", { text: "レシピ帳" }), el("div", live.recall.map(option)),
+              el("summary", { text: "レシピ帳" }), el("div", recall.map(option)),
             ]));
           }
           tools.hidden = !tools.childElementCount;

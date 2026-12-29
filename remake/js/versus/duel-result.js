@@ -11,13 +11,13 @@ import { fighterArt } from "./cast.js";
 import { victoryMark } from "./victory-mark.js";
 import { seriesWinner } from "./duel-series.js";
 import { flavorEdge, qualityOf, voteGaps } from "./duel-rules.js";
-import { drawCenter } from "../core/judge-preferences.js";
+import { drawCenter, drawLabel } from "../core/judge-preferences.js";
 import { failureHint, lossHint } from "./feedback.js";
 import { openChallenge } from "./ghost.js";
 import { expressionArt } from "./duel-portraits.js";
 import { judgePortrait } from "./guests.js";
 import { GENRES } from "../core/flavor-genres.js";
-import { FINAL, FLAVORS, LEAF_TASTES, RIVALS, shortFlavor } from "./rules.js";
+import { FINAL, FLAVORS, LEAF_TASTES, RIVALS, favoriteTaste, shortFlavor } from "./rules.js";
 
 const names = { hajime: "はじめ", ...Object.fromEntries([...RIVALS, FINAL].map(r => [r.id, r.name])) };
 const seat = i => i === null ? "見送り" : (i + 1) + "P";
@@ -204,6 +204,8 @@ function recipes(entries, players, sound, hiddenMix) {
       const best = step && cells.every(Number.isFinite) && Number(label) > Number(number(cells[1 - i]));
       return el("td", { dataset: { seat: i }, class: best ? "best" : "" }, [
         kit && el("span.sv-dr-kit", [kitArt(entries[i].equipment)]),
+        feel && value !== "─" && Number.isFinite(entries[i].forecast)
+          && el("small.sv-dr-forecast", "予想 " + drawLabel(entries[i].forecast)),
         el("span", label),
         feel && value !== "─" && feelMark(value, entries[i].resistance),
         amount !== null && (!leaf || value > 0) && el("i", {
@@ -373,7 +375,7 @@ export function duelHint(rival, entries, players, side, votes, failure, conceale
   return lossHint(rows, { ...mine, steps: { ...mine.steps, quality: mine.quality } }, { ...other.steps, quality: other.quality });
 }
 
-export async function showDuelResult({ players, entries, result, rival, side, sound, show, music, friend, series, stamps, roomEnded, ghost, failure }) {
+export async function showDuelResult({ players, entries, result, rival, side, sound, show, music, friend, series, stamps, roomEnded, ghost, failure, forecast }) {
   const { votes, winner } = result;
   // 見送りも含め全員分を照合。総合成績の欄では個別の試合の満票を表示しない。
   const swept = winner === side && votes.length === rival.judges.length && votes.every(v => v.side === side);
@@ -399,7 +401,7 @@ export async function showDuelResult({ players, entries, result, rival, side, so
   const conceal = ghost && (!ghost.reveal || seriesWinner(series) === null);
   // ゴーストの本気加点は総合点のみ。元の一台から完成品質を取り出す。
   const comparison = entries.map((entry, i) => ({
-    ...entry, quality: qualityOf(i === 1 && ghost ? ghost.entry : entry), mix: i === 1 && conceal ? null : entry.mix,
+    ...entry, forecast: i === side ? forecast : undefined, quality: qualityOf(i === 1 && ghost ? ghost.entry : entry), mix: i === 1 && conceal ? null : entry.mix,
     boost: i === 1 && ghost ? entry.score - ghost.entry.score : undefined,
   }));
   const table = recipes(comparison,
@@ -543,6 +545,17 @@ export async function showDuelResult({ players, entries, result, rival, side, so
       const hint = duelHint(rival, comparison, ghost ? [players[0], ghost] : players, side, votes, failure, conceal);
       title.parentElement.append(el("div.sv-dr-hint", { role: "status" }, [
         el("b", (record ? "最終戦　" : "") + hint.cause), el("span", hint.action),
+      ]));
+    } else if (outcome === "win" && !series && !friend && !ghost && totals[side] === rival.judges.length - 1) {
+      // 同じ顔ぶれで再戦できるCPUの一戦勝負。相手に入れた人も、見送った人も対象。
+      const index = votes.findIndex(v => v.side !== side);
+      const guest = rival.judges[index];
+      // 飛び入りのひとことが投票欄に出ていれば、同じ台詞を繰り返さず好みを添える。
+      const hint = guest.comment === votes[index].reason
+        ? GENRES[favoriteTaste(guest)].name + "が好き　吸い感は「" + guest.feel + "」"
+        : "「" + guest.comment + "」";
+      title.parentElement.append(el("div.sv-dr-hint.sv-dr-last-vote", { role: "status" }, [
+        el("b", "満票まであと１票　" + guest.code + "のヒント"), el("span", hint),
       ]));
     }
     skip.hidden = true;

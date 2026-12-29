@@ -258,6 +258,25 @@ for (const routeVersion of [1, 3]) {
   assert.match(retryTip({ holes: { score: 55 }, pull: { score: 0 } }), /提供/);
   assert.match(retryTip({ holes: { score: 0, skipped: true }, heat: { score: 55 } }), /炭/);
   assert.equal(retryTip({ steam: { score: 65 }, pull: { score: 90 } }), undefined);
+  // 予想どおりなら取れた吸い感の点を落としたときだけ、穴数ではなく押し加減を案内する。
+  const { storyHint } = await import("../js/versus/feedback.js");
+  function drawHint(shop, score, mix, feel, resistance, forecast) {
+    const craft = { ...cup(score, mix, feel), resistance, forecast };
+    const votes = judge(shop, start, craft);
+    assert(votes.playerVotes < votes.rivalVotes);
+    return storyHint(votes, craft);
+  }
+  const wide = drawHint(RIVALS[0], 60.5, { chocolate: 12 }, "軽い", -1, 1);
+  assert.match(wide.cause, /予想重い→軽い/);
+  assert.match(wide.action, /すぐ離そう/);
+  const shallow = drawHint(RIVALS[3], 60, { lemon: 12 }, "重い", 1, -1);
+  assert.match(shallow.cause, /予想軽い→重い/);
+  assert.match(shallow.action, /金色になるまで押そう/);
+  for (const forecast of [-1.25, -1, undefined]) {
+    const hint = drawHint(RIVALS[0], 60.5, { chocolate: 12 }, "軽い", -1, forecast);
+    assert.match(hint.action, /穴を減らして重く/);
+    assert.doesNotMatch(hint.cause, /予想/);
+  }
   const { rivalCraftScore } = await import("../js/craft/score.js");
   const served = { holes: { score: 70 }, heat: { score: 50 }, careHistory: [] };
   assert.equal(rivalCraftScore(served, { craftQuality: 90 }), 70);

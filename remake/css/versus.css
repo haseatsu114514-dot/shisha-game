@@ -2855,6 +2855,23 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
   border: 5px solid transparent; border-top: 8px solid #e21a60; border-bottom: 0; filter: drop-shadow(0 1px 1px white);
 }
 .sv-judge-tip { margin: .25em 0; color: var(--gold); text-align: center; }
+.sv-judge-example {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  width: calc(100% - 16px);
+  min-height: 46px;
+  margin: 5px auto 0;
+  padding: 3px;
+  color: white;
+  background: #361e5b;
+  border: 1px solid #966bb9;
+  font: 700 clamp(13px,3.65vw,16px)/1.35 var(--font);
+}
+.sv-judge-example b { color: var(--gold); font-weight: 900; }
+.sv-judge-example b::after { content: " ▼"; font-size: .85em; }
+.sv-judge-example[aria-expanded="true"] b::after { content: " ▲"; }
 .sv-judges-sheet footer { display: grid; justify-items: center; padding: 4px 8px 12px; }
 .sv-judges-sheet .sv-judges-close {
   appearance: none;

@@ -99,7 +99,7 @@ function opponent(other, seat, judges, room, stamps, ghost) {
   };
 }
 
-async function make(ui, { players, rival, side, stamps, onFailure }, room) {
+async function make(ui, { players, rival, side, stamps, previousMix, local }, room) {
   ui.music("gear");
   const id = players[side].character;
   const judges = createJudgeData(rival, { sound: ui.sound, maker: () => makerTag(id, side, true) });
@@ -112,7 +112,7 @@ async function make(ui, { players, rival, side, stamps, onFailure }, room) {
     const avatar = { id, mixLabel: makerTag(id), tools: rivalTools(id), name: names[id], face: duelFaceUrl(id), intro: castArt(id, ".vd-fighter") };
     // 未完成の配合を12gに換算しない。正負の幅は投票と同じ計算のみを使う。
     if (SPECIALTIES[id]) avatar.mixEdge = mix => flavorEdge(id, mix);
-    return await runVersusCraft({ rival, equipment, judges, avatar, onFailure, flavorIds: state.flavors, stats: stats(400),
+    return await runVersusCraft({ rival, equipment, judges, avatar, previousMix, local, flavorIds: state.flavors, stats: stats(400),
       first: false, retry: true, stage: "local", duelOpponent: opponent(players[1 - side], 1 - side, judges.button, room, stamps, rival.seat === "ghost") });
   } finally { judges.dispose(); }
 }
@@ -141,6 +141,7 @@ async function results(ui, game) {
 
 async function cpuBattle(ui, { player, cpu, rival, skill, bestOf, ghost }) {
   const players = [player, cpu], side = 0;
+  let previous;
   let series = bestOf === 3 ? startingSeries(rival.id) : null;
   do {
     if (ghost) {
@@ -150,15 +151,16 @@ async function cpuBattle(ui, { player, cpu, rival, skill, bestOf, ghost }) {
     const stamps = createStamps(players, side);
     try {
       const cpuEntry = ghost?.entry ?? makeCpuEntry(cpu.character, skill, rival);
-      // 焦げ・冷め・葉切れの区別は自分の画面だけ。部屋や挑戦状の一台の形式を変えない。
-      let failure;
-      const onFailure = reason => { failure = reason; };
-      const entries = [await match(ui, { players, side, rival, series, stamps, onFailure }), cpuEntry];
+      // 吸い感の予想と失敗の種類は自分の画面だけ。部屋や挑戦状へは送らない。
+      const local = {};
+      const previousMix = previous?.shop === rival.id ? previous.mix : null;
+      const entries = [await match(ui, { players, side, rival, series, stamps, previousMix, local }), cpuEntry];
       const result = ghost ? compareGhost(rival, ...entries, [player, ghost], series) : compareEntries(rival, ...entries, players);
       // 採点時の技術点を結果にも使う。開票後の勝ち数でこの一戦を本気扱いにしない。
       if (ghost) entries[1] = { ...cpuEntry, score: cpuEntry.score + ghostBoost(series) };
       if (series) series = scoreSeries(series, result);
-      if (await results(ui, { players, entries, result, rival, side, series, stamps, friend: false, ghost, failure }) !== "rematch") return;
+      if (await results(ui, { players, entries, result, rival, side, series, stamps, friend: false, ghost, ...local }) !== "rematch") return;
+      previous = { shop: rival.id, mix: entries[side].mix };
     } finally { stamps.dispose(); }
     if (ghost) {
       series = nextGhostSeries(series);
@@ -299,7 +301,7 @@ function roomPanel(ui, room, action, entry) {
 }
 
 async function friendBattle(ui, room) {
-  let stamps, failure;
+  let stamps, previous, local = {};
   try {
     for (;;) {
       const { players, phase, side, series } = room.state;
@@ -308,17 +310,19 @@ async function friendBattle(ui, room) {
         if (!await roomPanel(ui, room, "ready")) break;
       } else if (phase === "playing") {
         stamps ??= createStamps(players, side, room);
-        const onFailure = reason => { failure = reason; };
-        const entry = players[side].submitted ? null : await match(ui, { players, rival, side, series, stamps, onFailure }, room);
+        const previousMix = previous?.shop === rival.id ? previous.mix : null;
+        const entry = players[side].submitted ? null : await match(ui, { players, rival, side, series, stamps, previousMix, local }, room);
         if (!await roomPanel(ui, room, "submit", entry)) break;
       } else {
+        // 結果を開いた後に相手が退室しても、自分の一台はこの開票のものを使う。
+        previous = { shop: rival.id, mix: room.state.entries[side].mix };
         if (!players[side].rematch) {
           stamps ??= createStamps(players, side, room);
-          if (await results(ui, { ...room.state, rival, stamps, failure, friend: true, roomEnded: room.ended }) !== "rematch") break;
+          if (await results(ui, { ...room.state, rival, stamps, ...local, friend: true, roomEnded: room.ended }) !== "rematch") break;
         }
         stamps?.dispose();
         stamps = null;
-        failure = null;
+        local = {};
         if (!await roomPanel(ui, room, "rematch")) break;
       }
     }

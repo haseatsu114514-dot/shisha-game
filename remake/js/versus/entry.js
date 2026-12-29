@@ -355,7 +355,7 @@ function choose(fresh = false) {
   const judges = judgesButton(async () => {
     clearInterval(chatterTimer);
     sound("cursor");
-    await openJudgeSheet(selected).closed;
+    await openJudgeSheet(selected, { beginner: !count && !progress.clears }).closed;
     sound("confirm");
     judges.focus({ preventScroll: true });
   });

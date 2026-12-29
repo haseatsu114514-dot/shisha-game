@@ -313,7 +313,7 @@ body:has(.sv-duel-result) .vd-stamps > .vd-bubble:not(:empty) {
   background: var(--base);
 }
 .sv-dr-scores td { position: relative; font-size: 1.33em; font-style: italic; color: var(--base); }
-.sv-dr-boost { display: block; font: 900 max(var(--caption),.62em)/1.1 var(--font); }
+.sv-dr-boost, .sv-dr-forecast { display: block; font: 900 max(var(--caption),.62em)/1.1 var(--font); }
 .sv-dr-scores td::before {
   content: "";
   position: absolute;
@@ -875,5 +875,6 @@ body:has(.sv-duel-result) .vd-stamps > .vd-bubble:not(:empty) {
   text-align: center;
   & b { color: var(--yellow); }
 }
+.sv-dr-last-vote span { text-wrap: balance; }
 .sv-duel-result.is-comparing .sv-dr-hint { display: none; }
 .sv-dr-work tr:first-child th { font-size: max(var(--caption),.85em); }
