@@ -44,20 +44,6 @@
       <stop offset=".83" stop-color="#53306b"/>
       <stop offset="1" stop-color="#39214e"/>
     </radialGradient>
-    <linearGradient id="vase" x2="1" y2=".22">
-      <stop stop-color="#514680"/>
-      <stop offset=".19" stop-color="#adfcf1"/>
-      <stop offset=".36" stop-color="#63cedf"/>
-      <stop offset=".75" stop-color="#237a9d"/>
-      <stop offset="1" stop-color="#a2eef7"/>
-    </linearGradient>
-    <linearGradient id="rose" x2="1" y2=".22">
-      <stop stop-color="#632e5c"/>
-      <stop offset=".22" stop-color="#ffedc1"/>
-      <stop offset=".4" stop-color="#ffa97d"/>
-      <stop offset=".78" stop-color="#cb5e72"/>
-      <stop offset="1" stop-color="#ffbdc0"/>
-    </linearGradient>
     <path id="shell" d="M-9 41Q-9 31 -4 25Q-1 6 20 6Q38 7 48 2Q68 -9 88 2Q98 7 116 6Q137 6 140 25Q145 31 145 41V133Q150 153 131 154H5Q-14 153 -9 133Z"/>
     <path id="sky" d="M-5 43Q-7 34 0 26Q3 10 19 10Q39 10 49 5Q68 -4 87 5Q97 10 117 10Q133 10 136 26Q143 34 141 43Q141 50 130 50H6Q-5 50 -5 43Z"/>
     <g id="spark">
@@ -71,65 +57,6 @@
       <stop offset=".89" stop-color="#b2b7d4"/>
       <stop offset="1" stop-color="#fff2d5"/>
     </linearGradient>
-    <linearGradient id="glass">
-      <stop stop-color="#d2e3ff" stop-opacity=".85"/>
-      <stop offset=".28" stop-color="#e5eaff" stop-opacity=".45"/>
-      <stop offset=".66" stop-color="#8874b9" stop-opacity=".46"/>
-      <stop offset=".91" stop-color="#b6bdf7" stop-opacity=".75"/>
-      <stop offset="1" stop-color="#ffefd5"/>
-    </linearGradient>
-    <!-- シリコンボウルとロートス。炭は低い蓋の中。 -->
-    <g id="bowl" stroke="#231833" stroke-width=".58">
-      <path d="M13.3 16.5H20.7C20.7 19.2 18.5 19 18.5 20.2L18.7 22Q17 22.4 15.3 22L15.5 20.2C15.5 19 13.3 19.2 13.3 16.5Z" fill="#2d243b"/>
-      <path d="M13.8 17.6Q16 18 20.2 17.6M14.6 18.45Q16.4 19.3 16 21.4" fill="none" stroke="#a69ac0" stroke-width=".48"/>
-      <path d="M20 14.8L22.9 14.7Q23.55 14.7 23.4 15.8H20Z" fill="#2a2036"/>
-      <path d="M20.3 15.1H22.8" stroke="#b6a3a4" stroke-width=".32"/>
-      <path d="M13.45 16.8L13.68 14.65Q13.9 13.35 17 13.35T20.32 14.65L20.55 16.8Q17 17.45 13.45 16.8Z" fill="url(#steel)"/>
-      <ellipse cx="17" cy="14.25" rx="3.1" ry=".97" fill="#eae0d6" stroke-width=".38"/>
-      <path d="M14.6 14.5Q14.65 13.86 15.9 14.04Q15.3 14.7 14.6 14.5M16.3 14.8Q16.5 14.15 17.26 14.25Q17.1 14.98 16.3 14.8M18 14Q19.1 13.8 19.5 14.5Q18.52 14.69 18 14" fill="#231833" stroke="none"/>
-      <ellipse cx="17" cy="13.55" rx=".59" ry=".39" stroke-width=".27" fill="#fff9e6"/>
-      <path d="M14.15 16.45L14.85 16.58M15.55 16.61h.01M18.45 16.61h.01M19.15 16.58L19.85 16.45" stroke-width=".38"/>
-    </g>
-    <g id="stand" stroke="#211831" stroke-width=".7">
-      <ellipse cx="17" cy="44.65" rx="8.8" ry="1.05" fill="#24143a" stroke="none" opacity=".65"/>
-      <!-- 透明なガラスと水面を通るダウンステム。水の色は左右の台から継承。 -->
-      <path d="M14.65 33H19.35V35.2C19.35 37.55 23.85 38.65 23.85 41.55Q23.85 43.1 21.95 44L22.3 44.6Q17 45.15 11.7 44.6L12.05 44Q10.15 43.1 10.15 41.55C10.15 38.65 14.65 37.55 14.65 35.2Z" fill="url(#glass)" stroke-width=".9"/>
-      <path d="M15.95 33H18.05V39.8Q17 40.35 15.95 39.8Z" fill="url(#steel)" stroke="#484166" stroke-width=".42"/>
-      <path d="M13.8 37.85Q17 37.15 20.2 37.85C22.05 39.45 23.05 40.1 23.05 41.55Q23.05 42.75 21.3 43.4Q17 43.85 12.7 43.4Q10.95 42.75 10.95 41.55C10.95 40.1 11.95 39.45 13.8 37.85Z" opacity=".78" stroke="none"/>
-      <path d="M11.65 41.65L13.6 43L15 41.7L16.7 43.2L18.55 41.6L20.4 43L22.35 41.65Q17 42.3 11.65 41.65" fill="white" stroke="none" opacity=".33"/>
-      <path d="M13.8 37.85Q17 38.55 20.2 37.85M13 43.9Q17 44.25 21 43.9" stroke="#e7faff" stroke-width=".45" fill="none"/>
-      <path d="M15.5 34.6V35.3M14.3 38C12.95 39.3 11.45 40.1 11.95 41.6" fill="none" stroke="white" stroke-width=".78"/>
-      <path d="M20.85 39.6Q23 41.5 21.75 42.4" fill="none" stroke="#fff5e4" stroke-width=".53"/>
-      <!-- 上から下まで一本のステム、短い弁とホース側の口金。 -->
-      <g fill="url(#steel)">
-        <path d="M16 21.4H18V31H16Z"/>
-        <path d="M16 26H18M16 28.95H18" stroke-width=".38"/>
-        <path d="M18.3 30.8L21.7 28.7L22.9 30.6L18.7 33Z"/>
-        <path d="M15.3 31L13.2 29.8L12.35 31.3L15 32.85Z"/>
-        <path d="M15.8 29.95H18.2Q19.65 30.4 19.65 31.75V33.45Q17 33.95 14.35 33.45V31.75Q14.35 30.4 15.8 29.95Z"/>
-        <path d="M14.7 32.6Q17 33.05 19.3 32.6" fill="none" stroke-width=".42"/>
-        <path d="M8.35 23.45Q17 22.55 25.65 23.45Q25.55 24.85 17 24.85T8.35 23.45Z"/>
-        <path d="M9.1 23.6Q17 24.25 24.9 23.6" fill="none" stroke-width=".44" stroke="white"/>
-      </g>
-      <use href="#bowl"/>
-    </g>
-    <g id="handle" stroke="#1c152c" stroke-width=".58">
-      <rect x="-.3" y="-1.03" width="3" height="2.06" fill="#ced7ec" rx=".24"/>
-      <path d="M1.5 -1.22L11 -1V1L1.5 1.22Z" fill="#29253d"/>
-      <path d="M2.15 -.6L10.5 -.45" stroke="#c4b9da" stroke-width=".48"/>
-      <path d="M10.8 -1L16.65 -.68V.68L10.8 1Z" fill="#dce4fc"/>
-      <path d="M16.7 0H18.2" stroke-width="1.48"/>
-    </g>
-    <path id="silicone" d="M22.25 29.7C28.25 24.85 33.15 29.8 30.45 36.7C27.05 45.65 8.9 39.25 4.1 43.85Q.45 47.2 10.5 47.2" fill="none"/>
-    <g id="hookah" transform="translate(.55)">
-      <use href="#silicone" stroke="#efd8f7" stroke-width="2.8"/>
-      <use href="#silicone" stroke="#1b1732" stroke-width="2.04"/>
-      <use href="#silicone" stroke="#635b88" stroke-width=".55" y="-.36"/>
-      <use href="#stand"/>
-      <use href="#handle" transform="translate(10.5 47.2) rotate(-2)"/>
-      <use href="#spark" transform="translate(6 20.5) scale(.76)"/>
-      <use href="#spark" transform="translate(29.6 18.5) scale(.8)"/>
-    </g>
     <g id="side">
       <rect x="-3" y="57.4" width="10" height="75.4" rx="5" fill="#381e50" stroke="#fed391" stroke-width=".8"/>
       <path d="M2 60V130" stroke="#b182b9" fill="none" stroke-width=".6"/>
@@ -137,20 +64,29 @@
       <use href="#spark" transform="translate(2 108) scale(.74)"/>
       <path d="M-6 63Q-8 93 -6 125" fill="none" stroke="#f4deff" opacity=".54" stroke-width="1.5"/>
     </g>
-    <path id="hose" d="M126 35C164 45 164 134 155 137Q146 141 146 129" fill="none"/>
   </defs>
-  <use href="#hose" stroke="#20102e" stroke-width="6.4"/>
-  <use href="#hose" stroke="#8e5ace" stroke-width="4.8"/>
-  <use href="#hose" stroke="#463380" stroke-width="2.9"/>
-  <use href="#hose" stroke="#f6bcff" stroke-width=".7" transform="translate(-.25 -1.5)"/>
-  <use href="#hose" stroke="#ffd990" stroke-width="4.8" stroke-dasharray=".96 3.8" stroke-linecap="butt" opacity=".88"/>
   <rect x="1" y="141" width="134" height="14" rx="7" fill="#230e26"/>
   <use href="#shell" fill="url(#case)" stroke="#22112e" stroke-width="2.6"/>
   <use href="#shell" stroke="url(#gold)" stroke-width="1" fill="none"/>
   <use href="#sky" fill="url(#wine)" stroke="#ffcf97" stroke-width="1.25"/>
   <path d="M-3 40Q-3 15 19 13Q32 13 46 8L48 15Q34 20 29 29Q14 31 -3 40M139 40Q139 15 117 13Q104 13 90 8L88 15Q102 20 107 29Q122 31 139 40" fill="white" opacity=".115"/>
-  <use href="#hookah" fill="url(#vase)"/>
-  <use href="#hookah" transform="translate(136) scale(-1 1)" fill="url(#rose)"/>
+  <defs>
+    <linearGradient id="satin" x1="0" y1=".7" x2=".5" y2="0">
+      <stop stop-color="#dbbcef" stop-opacity=".26"/>
+      <stop offset=".52" stop-color="#ffedfa" stop-opacity=".94"/>
+      <stop offset="1" stop-color="#bda9ff" stop-opacity=".65"/>
+    </linearGradient>
+    <g id="aroma">
+      <path d="M42 40.7C29 34 22.5 50.8 9 42.3C-2.5 35 4.7 22.9 13.9 25.1C24 27.5 19.7 38.9 13.4 35.6C10.6 34.2 11.8 30.7 14.2 31.5C11 31.5 13 35.35 15.25 33.6C18.1 31.4 14 26.6 9.6 29C3.75 32 9.1 39.3 16.45 39C25.95 38.6 33 30.5 42 40.7Z" fill="url(#satin)"/>
+      <path d="M23 36.4C35 28.5 15.6 24.8 24.2 17.7C28.6 14 33.65 17.7 32.1 21.7C33 17.2 25.1 17.3 25.9 21.8C26.45 25.2 35.6 32.8 23 36.4Z" fill="url(#satin)"/>
+      <path d="M36.55 43C28 40.3 24 49 12 46Q22.3 47 28.7 43Q34 40.5 36.55 43" fill="#d9baf6" opacity=".83"/>
+      <use href="#spark" transform="translate(15.2 18.7) scale(.95)"/>
+      <use href="#spark" transform="translate(33.1 27.4) scale(.68)"/>
+      <circle cx="7.6" cy="22.5" r=".7" fill="#ffe9bf"/>
+    </g>
+  </defs>
+  <use href="#aroma"/>
+  <use href="#aroma" transform="translate(136) scale(-1 1)"/>
   <path d="M-8 49Q7 53 23 51L42 49H94L113 51Q129 53 144 49V53H-8Z" fill="url(#gold)" stroke="#421738" stroke-width=".6"/>
   <rect x="7.4" y="53" width="121.2" height="85.3" rx="5.5" fill="#26112e" stroke="url(#gold)" stroke-width="1.45"/>
   <use href="#side"/>
@@ -162,6 +98,6 @@
   <circle cx="68" cy="23.15" r="30.6" stroke="#381e39" stroke-width="1.6" fill="url(#gold)"/>
   <circle cx="68" cy="23.15" r="28.45" stroke="#713c40" stroke-width=".9" fill="#351726"/>
   <circle cx="68" cy="23.15" r="26.6" stroke="#d99058" stroke-width="1.3" stroke-dasharray="1.6 2.8" fill="#421c23"/>
-  <rect x="141" y="125" width="10" height="7" rx="2" fill="url(#gold)" stroke="#20102e"/>
-  <rect x="142" y="130" width="8" height="3" rx="1.5" fill="url(#vase)" stroke="#20102e" stroke-width=".8"/>
+  <path d="M140.5 122.1H146A6.7 6.7 0 0 1 146 135.5H140.5Z" fill="url(#steel)" stroke="#291635" stroke-width="1.02"/>
+  <circle cx="146" cy="128.8" r="5.28" fill="#3b2446" stroke="url(#gold)" stroke-width=".8"/>
 </svg>
