@@ -693,7 +693,17 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
   clip-path: var(--menu-cut);
   white-space: nowrap;
 }
-/* 長いあだ名は札だけ小さくして、折り返さないチップに収める。 */
+/* 五文字以上のあだ名は札だけ小さくして、折り返さないチップに収める。 */
+.sv-judge-tag.is-mid {
+  padding-inline: .18em;
+  font-size: max(9px, 2.15cqw);
+  letter-spacing: -.06em;
+  clip-path: none;
+}
+.sv-judge-chip:has(.sv-judge-tag.is-mid) .sv-icon {
+  width: max(16px, 4.8cqw);
+  height: max(16px, 4.8cqw);
+}
 .sv-judge-tag.is-long {
   min-width: 0;
   padding-inline: .04em;
@@ -705,9 +715,11 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
   width: max(16px, 4.6cqw);
   height: max(16px, 4.6cqw);
 }
-@media (max-width: 340px) {
+@media (max-width: 420px) {
+  .sv-judge-tag.is-mid { font-size: 10px; letter-spacing: -.08em; }
+  .sv-judge-chip:has(.sv-judge-tag.is-mid) .sv-icon,
   .sv-judge-chip:has(.sv-judge-tag.is-long) .sv-icon { display: none; }
-  .sv-judge-tag.is-long { font-size: 8px; letter-spacing: -.08em; }
+  .sv-judge-tag.is-long { font-size: 8px; letter-spacing: -.1em; }
 }
 .sv-judge-chip .sv-judge-pref {
   display: block;
@@ -2798,7 +2810,8 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
 .sv-judges-sheet thead td { width: 82px; color: var(--gold); text-align: center; vertical-align: bottom; padding-bottom: 9px; }
 .sv-judges-sheet thead th { padding: 3px 0 8px; vertical-align: top; }
 .sv-judges-sheet thead b { display: block; font: 900 17px/1.4 var(--font); white-space: nowrap; text-shadow: 1px 2px var(--ink); }
-.sv-judges-sheet thead b.is-long { font-size: 9px; letter-spacing: -.12em; }
+.sv-judges-sheet thead b.is-mid { font-size: 12px; letter-spacing: -.06em; }
+.sv-judges-sheet thead b.is-long { font-size: 9px; letter-spacing: -.12em; white-space: normal; line-height: 1.15; }
 .sv-judges-sheet thead small { display: block; font: 700 12px/1.35 var(--font); color: #f6ecff; white-space: nowrap; }
 .sv-judges-sheet .sv-judge-face {
   position: relative;
@@ -2946,6 +2959,7 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
   .sv-judges-sheet header span { font-size: 12px; white-space: nowrap; }
   .sv-judges-sheet thead small { letter-spacing: -.055em; }
   .sv-judges-sheet thead b { font-size: 13px; letter-spacing: -.04em; }
+  .sv-judges-sheet thead b.is-mid { font-size: 11px; letter-spacing: -.08em; }
   .sv-judges-sheet table:has(thead th:nth-child(5)) :is(b, .sv-steps) { letter-spacing: -.03em; font-size: 13px; }
   .sv-judges-sheet table:has(thead th:nth-child(5)) .sv-priority td { font-size: 12px; line-height: 1.2; }
   .sv-judges-sheet table:has(thead th:nth-child(6)) :is(b, .sv-steps) { letter-spacing: -.06em; font-size: 11px; }

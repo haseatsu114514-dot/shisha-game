@@ -35,10 +35,11 @@ const guests = MOB_ART.tonari;
 //   味の名前は言わない。身近な物からすぐ味が浮かぶ、やさしいなぞなぞにする（「スーッとしたい」では答えそのもの、「心が落ち着く」では難しすぎた）。
 //   A・C は初めから持っている葉、B はよその店主からもらう葉。左上から順に回ると、もらった葉が次の店の B に刺さる。
 // treat＝好物で入れた票、hit＝好きな味で入れた票、win＝味は違っても入れた票、spoiled＝苦手な味で落とした票のひとこと。
-// visitor はその回に店へ来ている本編の人物。会話に出るだけで、審査はしない。
+// visitors はその店に来ている本編の人物。会話に出るだけで、審査はしない。
 function shop({ judges, role = "店主", ...rival }, clears) {
+  const guests = visitorOf(rival.id);
   return {
-    ...rival, who: rival.shop + "の" + role, visitor: visitorOf(rival.id, clears),
+    ...rival, who: rival.shop + "の" + role, visitors: guests, visitor: guests[0],
     judges: judges.map(({ person, ...guest }, i) => {
       const code = "常連" + "ABC"[i];
       return { ...person, ...guest, code, name: guest.alias, color: COLORS[i] };

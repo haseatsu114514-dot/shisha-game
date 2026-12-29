@@ -86,7 +86,7 @@ function judgeTable(judges, genre) {
   return el("table", [
     el("thead", [el("tr", [el("td", "人気度"), ...judges.map(guest => el("th", { scope: "col", style: { "--judge-color": guest.color } }, [
       el("span.sv-judge-face", [el("img", { src: judgePortrait(guest), alt: "", class: guest.portrait ? "guest-art" : guest.code ? "shadow" : "" })]),
-      el("b", { class: [...(guest.alias ?? guest.name)].length >= 8 ? "is-long" : "" }, guest.alias ?? guest.name),
+      el("b", { class: [...(guest.alias ?? guest.name)].length >= 8 ? "is-long" : [...(guest.alias ?? guest.name)].length >= 5 ? "is-mid" : "" }, guest.alias ?? guest.name),
       guest.camp && el("small", guest.camp),
     ]))])]),
     el("tbody", [

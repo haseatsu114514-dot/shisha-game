@@ -365,7 +365,7 @@ function choose(fresh = false) {
     comment.dataset.seat = String(seat);
     comment.style.setProperty("--judge-color", entry.color);
     comment.replaceChildren(
-      el("small", [el("b", { class: [...entry.role].length >= 8 ? "is-long" : "" }, entry.role)]),
+      el("small", [el("b", { class: [...entry.role].length >= 8 ? "is-long" : [...entry.role].length >= 5 ? "is-mid" : "" }, entry.role)]),
       el("span.sv-next-judge", { "aria-hidden": "true", text: "次の審査員" }),
       el("span.sv-line", entry.comment),
     );
@@ -452,7 +452,7 @@ function choose(fresh = false) {
     }, [
       el("span.sv-judge-who", [
         el("span.sv-icon", [icons[i]]),
-        el("b.sv-judge-tag", { class: [...entry.role].length >= 8 ? "is-long" : "" }, entry.role),
+        el("b.sv-judge-tag", { class: [...entry.role].length >= 8 ? "is-long" : [...entry.role].length >= 5 ? "is-mid" : "" }, entry.role),
       ]),
       // いちばん細い画面でだけ、「リラックス／大好き」と味の名前の後ろで折れる。
       el("strong.sv-judge-pref", entry.preference.split(/(?=大好き$)|(?<!大)(?=好き$)/).flatMap(part => [part, el("wbr")])),

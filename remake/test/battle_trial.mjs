@@ -758,16 +758,16 @@ for (const routeVersion of [1, 3]) {
       assert(Object.keys(FLAVORS).every(id => !JSON.stringify(entries).includes(shortFlavor(id))));
       // 本編の人物は会話に出るだけ。審査員は周回しても同じ常連のまま。
       assert.deepEqual(rival.judges.map(g => g.id), RIVALS[i].judges.map(g => g.id));
-      assert(rival.visitor.who && rival.visitor.talk.length && rival.visitor.cheer.length);
-      assert(rival.judges.every(g => g.id !== rival.visitor.id));
+      assert(rival.visitors.length === 2 && rival.visitors.every(guest => guest.who && guest.talk.length));
+      assert(rival.visitors.every(guest => rival.judges.every(g => g.id !== guest.id)));
     }
   }
-  // 会話のゲストは一周ごとに次の人へ。一周目は、はじめの店につながりのある人だけ。
-  const visitors = i => [0, 1, 2, 3].map(clears => rivalsForRound(clears)[i].visitor.id);
-  assert.deepEqual(visitors(0), ["sumi", "samechan", "maki", "sumi"]);
-  assert.deepEqual(visitors(1), ["tsumugi", "sai", "tsumugi", "sai"]);
-  assert.deepEqual(visitors(2), ["mashiro", "kumicho", "mashiro", "kumicho"]);
-  assert.deepEqual(visitors(3), ["hiyori", "rio", "steve", "hiyori"]);
+  // 会話のゲストは一本の通しで固定。周回では入れ替わらない。審査もしない。
+  const visitors = i => [0, 1, 2, 3].map(clears => rivalsForRound(clears)[i].visitors.map(guest => guest.id));
+  assert.deepEqual(visitors(0), Array(4).fill(["hiyori", "mashiro"]));
+  assert.deepEqual(visitors(1), Array(4).fill(["samechan", "ayatori"]));
+  assert.deepEqual(visitors(2), Array(4).fill(["kumicho", "tsumugi"]));
+  assert.deepEqual(visitors(3), Array(4).fill(["rio", "sumi"]));
   const finalEntries = judgeEntries(FINAL);
   assert.deepEqual(finalEntries.map(e => [e.id, e.preference]), [["naru", "甘い派"], ["ageha", "甘い派"], ["minto", "刺激派"], ["adam", "刺激派"], ["sumi", "師匠"]]);
   assert(finalEntries.every(e => !e.role && !("flavor" in e) && e.portrait.endsWith(`/face_icons/new/face_${e.id}.webp`)));

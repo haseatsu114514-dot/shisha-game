@@ -31,8 +31,9 @@ function speakerOf(rival, speaker, face) {
     return { name: everyone ? "常連三人" : regular.name, note: shopNote ? `（${regular.alias}）` : "", always: true,
       tint: regular.color, icon: judgePortrait(regular) };
   }
-  const visitor = rival.visitor?.id === speaker;
-  const person = visitor ? rival.visitor : [rival, ...rival.judges].find(({ id }) => id === speaker);
+  const guests = rival.visitors ?? (rival.visitor ? [rival.visitor] : []);
+  const visitor = guests.find(guest => guest.id === speaker);
+  const person = visitor ?? [rival, ...rival.judges].find(({ id }) => id === speaker);
   // VSでは本編の面識にかかわらず店での呼び名を使う。腹話術の間は相棒が話す。
   const { name, who } = face === "ventriloquism" && person?.puppet || person || {};
   return { name: name ?? realName(speaker), note: who ?? (speaker === "hajime" ? APPRENTICE : ""), always: visitor,
@@ -56,7 +57,7 @@ export async function prepareIntro(rival, first = false) {
 }
 
 const withGuest = (rival, lines, part) =>
-  lines.flatMap(line => line[0] === "guest" ? rival.visitor[part] : [line]);
+  lines.flatMap(line => line[0] === "guest" ? (rival.visitors ?? [rival.visitor]).flatMap(guest => guest?.[part] ?? []) : [line]);
 
 const shortMode = () => document.documentElement.hasAttribute("data-vs-quick");
 const openingLines = (lines, brief) => shortMode() ? brief.map(index => lines[index]) : lines;
@@ -97,7 +98,7 @@ export function ending(progress, leap) {
       const { alias, ...guest } = rival.judges[seat];
       return { ...guest, name: alias, alias: rival.name + "の店の常連" };
     }),
-    ...["naru", "ageha"].map(id => visitorOf(id, 0)), // バイト先の二人（スミさん・つむぎ）
+    ...RIVALS.flatMap(shop => visitorOf(shop.id)),
     ...[...RIVALS, FINAL].map(({ id, name }) => ({ id, name, who: "今夜は お客さん" })),
   ];
   const losses = Math.max(0, Math.round(lossCount(progress))); // 壊れた記録でも、会話に端数や負の数を出さない
