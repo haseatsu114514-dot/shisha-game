@@ -2,7 +2,7 @@
 import base64
 import re
 from pathlib import Path
-from zipfile import ZipFile, ZIP_DEFLATED
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 ROOT = Path(__file__).resolve().parent
 NAME = "suien-qa.html"
@@ -19,5 +19,8 @@ def embed(match):
 if __name__ == "__main__":
     source = (ROOT / "editor.html").read_text(encoding="utf-8")
     html = re.sub(r"(?:\.\./\.\.|illust)/[\w./-]+\.webp", embed, source)
-    with ZipFile(ROOT / "suien-qa.zip", "w", ZIP_DEFLATED) as archive:
-        archive.writestr(NAME, html)
+    # 書き出した時刻だけで別のLFSオブジェクトが増えないよう、格納日時を固定する。
+    entry = ZipInfo(NAME, date_time=(1980, 1, 1, 0, 0, 0))
+    entry.create_system = 3  # OSごとにZIPのヘッダーが変わるのを防ぐ
+    with ZipFile(ROOT / "suien-qa.zip", "w") as archive:
+        archive.writestr(entry, html, compress_type=ZIP_DEFLATED)
