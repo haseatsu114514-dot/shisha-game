@@ -372,6 +372,8 @@ function setup(ui, config) {
       }
       enter.textContent = label;
       try {
+        // 別の合言葉で参加する時は、再読込で元の招待が入力内容を上書きしないようにする。
+        if (action === "join" && ui.invite && config.code !== ui.invite.toUpperCase()) ui.consumeInvite();
         const result = action === "cpu" ? true : await openRoom(action, action === "state" ? seat :
           { ...player, ...(action === "join" ? { code: config.code } : { shop: config.rival.id, seat: config.rival.seat, bestOf: config.bestOf }) });
         if (action !== "state") {
@@ -398,13 +400,15 @@ function setup(ui, config) {
 }
 
 export async function playDuelMenu(ui) {
+  // #room だけの招待は消費するとURLから消える。同じタブの席・再試行があれば入口を残す。
+  const retry = pendingSelection(ui.invite);
+  const friend = !!(ui.invite || retry || savedRoom());
+  if (friend && !ui.friends) ui = { ...ui, friends: true };
   const config = { player: profile(), cpu: { name: "なる", character: "naru" }, skill: "normal", bestOf: 1,
-    rival: RIVALS[0], friend: !!ui.invite || (ui.friends && !!savedRoom()), code: ui.invite ?? "" };
-  const retry = ui.friends && pendingSelection(ui.invite);
+    rival: RIVALS[0], friend, code: ui.invite ?? "" };
   let restoreShop = false;
   if (retry && validName(retry.name) && Object.hasOwn(names, retry.character)
       && (retry.code || shopOf(retry.shop))) {
-    config.friend = true;
     config.player = { name: retry.name, character: retry.character };
     config.code = retry.code ?? "";
     config.bestOf = retry.bestOf ?? 1;
