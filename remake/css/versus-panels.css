@@ -21,6 +21,42 @@
 .versus .sv-judges-sheet { --ink: var(--ink-night); }
 .versus .sv-judges-sheet .sv-steps .on { background: #6834ac; }
 
+/* 会話設定と同じ右上の札。対戦設定は項目だけがスクロールする。 */
+.versus :is(.sv-sizing, .vd-options) > h2 {
+  min-height: 56px;
+  padding-right: 98px;
+  padding-left: min(1em, 4vw);
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.sv-sizing { padding-bottom: 0; }
+.vd-options[open] { grid-template-rows: auto minmax(0, 1fr); }
+.versus .sv-sizing form button,
+#versus .vd-options .vd-options-close {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .24em;
+  margin: 0;
+  box-shadow: none;
+  width: 86px;
+  min-height: 44px;
+  font: 900 14px/1 var(--font);
+  background: #fffef9;
+  color: var(--ink-night);
+  clip-path: polygon(6% 4%, 100% 0, 94% 95%, 0 100%);
+}
+.sv-sizing form button::before, .vd-options-close::before {
+  content: "×" / "";
+}
+#versus .vd-options .vd-options-close:focus-visible {
+  outline-color: currentColor;
+}
+
 /* 画面サイズ・難易度・本数は選択印を残して同じ黄色の札にする。 */
 .versus .sv-sizing [data-size][aria-pressed="true"],
 #versus .vd-options :is(.vd-level, .vd-series button)[aria-pressed="true"] {

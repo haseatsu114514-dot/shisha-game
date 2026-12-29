@@ -1,5 +1,9 @@
 /* 水煙VS専用。作業台に色変数を流さず、店先と対戦の紙面だけに夜景を刷る。 */
 .versus {
+  /* 選手選択の1P・2Pと同じ順。 */
+  --vs-p1: #ff6998;
+  --vs-p2: #ffdb5d;
+  --vs-go-face: linear-gradient(112deg,transparent 84%,#ffa926 84%),linear-gradient(#fff293,#ffde55 52%,#ffce44 52%);
   --alley: url("../img/ui/versus/midnight.svg");
   --plume: url("../img/ui/versus/plume.svg");
   --ink-night: #120a29;
@@ -126,7 +130,7 @@
 }
 .versus .sv-sizing [data-size][aria-pressed="false"], .versus .vd-profile section { background:#251542; }
 .versus .sv-sizing button.sv-quick[aria-pressed="false"] { background:#ded0fa; border-color:#7644ba; }
-.versus .sv-sizing button.sv-quick[aria-pressed="true"], .versus .sv-sizing form button { background:#502299; }
+.versus .sv-sizing button.sv-quick[aria-pressed="true"] { background:#502299; }
 .versus :is(.vd-options,.sv-judges-sheet,.sv-report) {
   background:#1a0e38;
   border-color:#ceb3ff;
@@ -161,7 +165,16 @@
 .versus .battle-vs .vs-plane::before { mask-image:linear-gradient(black 60%,transparent); z-index:1; bottom:40%; height:18%; opacity:.3; }
 .versus .battle-vs .vs-fighter:nth-child(even) .vs-plane::before { bottom:42%; rotate:180deg; }
 
-/* 票の左右と店色は固定。結果の主役にだけ放射状の光を置く。 */
+/* 店ごとの色とは別に、開票から内訳・決選まで左をはじめ、右を相手に固定する。 */
+#versus .sv-result { --opponent: var(--vs-p2); }
+.sv-result .sv-totals > span:first-child,
+.sv-result .sv-totals b span:first-child,
+.sv-result .sv-runoff b { color: var(--vs-p1); }
+.sv-result .sv-score::before {
+  background: linear-gradient(110deg, var(--vs-p1) 49%, var(--night) 49% 51%, var(--vs-p2) 51%);
+}
+.sv-result [data-pick="hajime"] { --pick: var(--vs-p1); }
+.sv-result .sv-report-face:first-child { background: var(--vs-p1); }
 #versus .sv-result .sv-score {
   background:var(--brass-line) center top / 100% 2px no-repeat,
     linear-gradient(112deg,#513060,#1c0d3d 38% 62%,#65215e);
@@ -177,8 +190,34 @@
   background:linear-gradient(106deg,transparent 18%,#25105c99),var(--scene) center 25% / cover;
 }
 #versus :is(.sv-result,.sv-duel-result,.vd-select) .sv-go {
-  background:linear-gradient(112deg,transparent 84%,#ffa926 84%),linear-gradient(#fff293,#ffde55 52%,#ffce44 52%);
+  background:var(--vs-go-face);
   box-shadow:inset 0 2px #fff6c2,inset 0 -4px #c56529;
+}
+
+/* 水煙VSの再戦。灯火と残り時間は残し、選択中だけ結果画面の決定ボタンを使う。 */
+:root[data-vt-continue] .versus #screen > .gameover[data-encore="light"]:not([data-choice], [data-timed-out=true]) {
+  --cta: var(--vs-go-face);
+  --text-on-cta: var(--ink-night);
+  .go-look-fore {
+    background: linear-gradient(transparent calc(var(--panel-end) - 345px), #130914ee calc(var(--panel-end) - 187px),
+      #1f1038 var(--panel-end), var(--ink-night));
+  }
+  .go-retry {
+    border: 0;
+    border-radius: 0;
+    clip-path: polygon(5% 0,100% 0,95% 100%,0 100%);
+    box-shadow: inset 0 4px #fff6c2, inset 0 -7px #c56529;
+    outline: none;
+    text-shadow: none;
+  }
+  .go-retry:focus-visible { outline: 5px solid var(--ink-night); outline-offset: -14px; }
+  .go-retry::after { content: none; }
+  .encore-call { font: 900 45px/1.12 var(--font); letter-spacing: 0; }
+  .encore-fire { left: 8%; width: 8%; }
+  .encore-arrow { right: 8%; width: 5%; }
+  .go-quit { color: #f9ebff; }
+  .go-quit:not(:disabled):is(:focus-visible,:hover,:active) { background: #372158; }
+  .go-quit .go-choice-label { border-color: #b39edc; }
 }
 @media (prefers-reduced-motion:no-preference) {
   .versus:not(.reduce-shake) .sv-logo-vapor { animation:vs-exhale 5s ease-in-out infinite alternate; }
