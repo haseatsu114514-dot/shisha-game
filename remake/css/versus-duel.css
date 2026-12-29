@@ -659,31 +659,6 @@
 }
 .vd-pull-player .vd-fighter { --head: 39cqw; --at-x: 55%; --at-y: 23%; }
 .vd-pull-player .vd-fighter[data-character="dr_charcoal"] { --head: 57cqw; }
-/* アダムの吸い出しと吐煙。原画1コマ（627角）のホース部分だけ提供時に合わせて緑にする。
-   口元の飾り、金の帯、赤い髪とトングには色を重ねない。 */
-.vd-pose-pull[data-character="adam"]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: url("../img/ui/versus/dot/poses/adam.webp") 50% 0 / 300% 100% no-repeat;
-  filter: hue-rotate(94deg) saturate(.9) brightness(1.4);
-  clip-path: polygon(
-    34.1% 71.8%, 37.6% 72.6%, 35.9% 79.3%, 32.2% 78.1%, 34.1% 71.8%,
-    30.3% 80.7%, 34.3% 82%, 29.3% 89.3%, 25.4% 87.7%, 30.3% 80.7%,
-    24.2% 89.8%, 28.1% 91.9%, 21.7% 98.1%, 18.3% 95.5%, 24.2% 89.8%,
-    16.7% 96.8%, 20.6% 100%, 14% 100%, 16.7% 96.8%, 24.2% 89.8%,
-    30.3% 80.7%
-  );
-}
-.exhaling .vd-pose-pull[data-character="adam"]::after {
-  background-position-x: 100%;
-  clip-path: polygon(
-    26.8% 74.3%, 30.1% 74.5%, 29.5% 81.7%, 25.8% 80.7%, 26.8% 74.3%,
-    25.7% 83.6%, 29.3% 84.1%, 27.1% 91.9%, 23.3% 90.6%, 25.7% 83.6%,
-    21.9% 92.8%, 25.7% 94.6%, 21.1% 100%, 15.9% 100%, 19.5% 96.5%,
-    21.9% 92.8%, 25.7% 83.6%
-  );
-}
 .vd-pull-player + .vtc-pull-smoke { left: 60%; top: 35%; }
 @media (prefers-reduced-motion: no-preference) {
   body:not(.reduce-shake) .exhaling .vd-pull-player .vd-fighter {

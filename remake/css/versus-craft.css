@@ -587,6 +587,13 @@
   top: calc(5.6 * var(--u));
   filter: drop-shadow(-1px 0 1px #d0a6ef88) drop-shadow(0 var(--u) calc(1.5 * var(--u)) #09060bd9);
 }
+/* はじめのドット絵は色縁を残し、体・トング・指を重ねた後に影を一度だけ落とす。 */
+.vtc .vtc-coal-hero:has(> .vtc-coal-base[src*="/versus/dot/poses/"]) {
+  filter: drop-shadow(.35cqw .6cqw .45cqw #210f3d66);
+}
+.vtc .vtc-coal-base[src*="/versus/dot/poses/"] {
+  filter: brightness(var(--coal-brightness, .86));
+}
 .vtc .vtc-heat-pic {
   background: radial-gradient(ellipse at 48% 38%, #9e81c65c 18%, transparent 58%, #160f22a1 92%);
 }
@@ -1874,6 +1881,9 @@
   mask-composite: intersect;
 }
 /* 星盤の集中顔を、そのまま無心時の心境欄にも寄せる。 */
+.vtc[data-step="dodge"] .dodge-hajime-bg:has(.vd-calm[src*="/versus/dot/poses/"]) {
+  filter: none;
+}
 .vtc[data-step="dodge"] :is(.vd-steam-player,.sv-dodge-face) img.vd-calm {
   position: absolute;
   width: calc(.79 * var(--dial-size));
