@@ -649,11 +649,16 @@
   --at-x: 43%;
   --at-y: 48%;
   transform: none;
-  filter: drop-shadow(1px 1px #160e33) drop-shadow(0 3px 6px #20083188);
+  filter: var(--sv-cast-shadow, drop-shadow(1px 1px #160e33) drop-shadow(0 3px 6px #20083188));
 }
 .sv-play .sv-sides :nth-child(even) img { --at-x: 52%; }
 .sv-play .sv-sides img[data-boss="ageha"] { --at-x: 46%; --at-y: 44%; --head: min(76cqw, 72cqh); }
 .sv-play .sv-sides img[data-boss="minto"] { --at-x: 55%; }
+/* 台の下段だけ、原画の目線を元の位置に戻す。みんとの角には上端の余白を残す。 */
+.sv-play[data-poster="table"] .sv-sides img[data-boss="adam"] { --at-y: calc(48% - var(--w) * 15 / 896); }
+.sv-play[data-poster="table"] .sv-sides img[data-boss="minto"] {
+  --at-y: max(calc(48% - var(--w) * 25 / 896), calc(3% + var(--w) * 101 / 896));
+}
 /* 短い画面では右上の髪飾りと設定ボタン、口元と題字の間を空ける。 */
 @media (max-width: 370px), (max-height: 710px) {
   .sv-play .sv-sides img[data-boss="ageha"] { --at-x: 41%; --at-y: 39%; --head: min(69cqw, 61cqh); }

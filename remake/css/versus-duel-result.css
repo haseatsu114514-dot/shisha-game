@@ -70,7 +70,7 @@ body:has(.sv-duel-result) .vd-stamps > .vd-bubble:not(:empty) {
 .sv-dr-face .sv-dr-reaction {
   --head: min(94cqw,73cqh);
   --at-y: 41%;
-  filter: drop-shadow(2px 1px 0 var(--base));
+  filter: var(--sv-cast-shadow, drop-shadow(2px 1px 0 var(--base)));
 }
 .sv-dr-player[data-seat="0"] .sv-dr-reaction { --at-x: 53%; }
 .sv-dr-player[data-seat="1"] .sv-dr-reaction { --at-x: 47%; }

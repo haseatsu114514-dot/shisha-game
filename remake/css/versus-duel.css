@@ -78,7 +78,7 @@
   font: italic 900 15cqw/1 var(--font);
   overflow: hidden;
 }
-.vd-art img { --head: min(69cqw, 92cqh); --at-x: 44%; --at-y: 49%; filter: drop-shadow(1cqw .5cqw #210f3d); }
+.vd-art img { --head: min(69cqw, 92cqh); --at-x: 44%; --at-y: 49%; filter: var(--sv-cast-shadow, drop-shadow(1cqw .5cqw #210f3d)); }
 [data-side="1"] .vd-art img { --at-x: 56%; }
 .vd-player[aria-pressed="false"] .vd-art { filter: saturate(.83) brightness(.9); }
 @media (prefers-reduced-motion: no-preference) {

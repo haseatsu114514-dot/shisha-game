@@ -396,9 +396,11 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
 [data-boss="adam"] { --x: 48.2; --y: 17; --h: 23.2; }
 [data-boss="minto"] { --x: 46.9; --y: 18; --h: 23.7; }
 [data-boss="dr_charcoal"] { --x: 43.8; --y: 17; --h: 21.9; }
+/* 選手のドット絵は外周を髪や服の色に合わせている。濃い二重線にならない影を共用する。 */
+.sv-cast[src*="/versus/dot/"] { --sv-cast-shadow: drop-shadow(.35cqw .6cqw .45cqw #210f3d66); }
 .sv-portrait {
   --room: calc(100cqh - 48px);
-  filter: drop-shadow(1.25cqw 1cqw #211236);
+  filter: var(--sv-cast-shadow, drop-shadow(1.25cqw 1cqw #211236));
 }
 .sv-face .sv-cast {
   --head: min(57cqw, var(--room) * .72);
@@ -1072,7 +1074,7 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
   --at-y: 25cqh;
   /* 寄りの立ち絵も下端が見えないように名乗りの背景になじませる。 */
   mask-image: linear-gradient(#000 88%, transparent);
-  filter: drop-shadow(-1.1cqw 0 var(--accent)) drop-shadow(1.6cqw .8cqw #120720);
+  filter: var(--sv-cast-shadow, drop-shadow(-1.1cqw 0 var(--accent)) drop-shadow(1.6cqw .8cqw #120720));
 }
 .sv-stage .sv-no {
   left: 4.5cqw;
@@ -1169,7 +1171,7 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
   padding-inline: .85em;
   clip-path: polygon(.4em 0, 100% 0, calc(100% - .4em) 100%, 0 100%);
 }
-.sv-eyes-art { --head: 105cqw; --at-x: 50%; --at-y: calc(50% - 25cqw); filter: drop-shadow(1.4cqw 0 #120720); }
+.sv-eyes-art { --head: 105cqw; --at-x: 50%; --at-y: calc(50% - 25cqw); filter: var(--sv-cast-shadow, drop-shadow(1.4cqw 0 #120720)); }
 .sv-eyes-art[data-boss] { --head: 96cqw; --at-y: calc(50% - 10cqw); }
 /* 博士の白衣は名札の裏まで、目元の帯は眼鏡の光まで入れる。 */
 .sv-stage[data-rival="dr_charcoal"] .sv-boss:not([data-boss]) { --head: clamp(30cqh, 63cqw, 33cqh); --at-y: 27cqh; }
@@ -1293,7 +1295,7 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
   --at-x: 44%;
   --at-y: calc(36% + env(safe-area-inset-top) / 3);
   position: absolute;
-  filter: drop-shadow(-.6cqw 0 white) drop-shadow(1.3cqw .4cqw #22083d);
+  filter: var(--sv-cast-shadow, drop-shadow(-.6cqw 0 white) drop-shadow(1.3cqw .4cqw #22083d));
 }
 .sv-winner h1 {
   position: absolute;
