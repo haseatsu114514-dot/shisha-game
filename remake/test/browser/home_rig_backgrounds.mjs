@@ -124,6 +124,9 @@ await sourceStageSuite("home-rig-backgrounds", async check => {
       await page.evaluate(async ({ id, served, bowl, hms }) => {
         HQ.core.state.owned = [...HQ.core.STARTER_EQUIPMENT, id, bowl, hms];
         Object.assign(HQ.core.state.equip, { bowl, hms });
+        // 各素材の原寸を測るため、自前の台は仕上げを明示する。
+        const { equipSkin } = await import("./js/core/tool-skins.js");
+        equipSkin(HQ.core.state, "rig", id === "home_rig_set" ? null : id);
         const file = served ? HQ.art.HOME_SHISHA_BG : "bg_home_night.png";
         await HQ.ui.setBg(HQ.data.img(`backgrounds/${file}`), { instant: true });
       }, { id, served, bowl, hms });

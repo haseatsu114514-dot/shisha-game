@@ -266,6 +266,11 @@ export function equippedSkin(state, tool) {
   return ownsSkin(state, id) ? catalog[id] ?? null : null;
 }
 
+// 本編の標準表示はステンレス台。着せ替えの選択・所持判定や性能を決める装備IDとは分ける。
+export function rigAppearance(state) {
+  return equippedSkin(state, "rig") ?? RIG_SKINS.stand_stainless;
+}
+
 export function equipSkin(state, tool, id) {
   const catalog = skinsFor(tool);
   if (!catalog || (id !== null && (!ownsSkin(state, id) || !Object.hasOwn(catalog, id)))) return false;

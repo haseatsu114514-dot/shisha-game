@@ -4,7 +4,7 @@ import { equippedRigId, rigStageName } from "../../core/home-rig-pick.js";
 import { imgFileUrl } from "../../core/img-file.js";
 import { toolImage, toolTint } from "./tool-art.js";
 import { imageToDataUrl, loadImage } from "../../core/share-image.js";
-import { equippedHandleSkin, equippedSkin, RIG_SKINS } from "../../core/tool-skins.js";
+import { equippedHandleSkin, equippedSkin, rigAppearance, RIG_SKINS } from "../../core/tool-skins.js";
 import { cardStyle, drawCard } from "./shisha-card.js";
 import { rigPortrait } from "./rig-portrait.js";
 
@@ -21,7 +21,7 @@ export const LOCATIONS = [
 
 export function photoKit(owner) {
   const rig = equippedRigId(owner);
-  const skin = equippedSkin(owner, "rig") ?? RIG_SKINS[rig];
+  const skin = rigAppearance(owner);
   const hose = equippedSkin(owner, "hose");
   const tongs = equippedSkin(owner, "tongs");
   const mouthpiece = equippedSkin(owner, "mouthpiece");
