@@ -6,7 +6,7 @@ import { buildGameOver, nextSumiPortraits } from "../chapters/gameover.js";
 import { initLayers, showScreen, clearScreen } from "../core/ui.js";
 import { initStageFit } from "../core/stage-fit.js";
 import { initSideArea } from "../core/side-area.js";
-import { loadSeBuffer, unlockAudio } from "../core/audio.js";
+import { loadSeBuffer, preloadVersusAudio, unlockAudio } from "../core/audio.js";
 import { setActive } from "../looks/vertical.js";
 import * as sceneModule from "../looks/vertical/scenes-versus.js";
 import { playDuel, playDuelResult } from "../chapters/battle-versus.js";
@@ -14,7 +14,7 @@ import { showRivalBallots } from "../daily/rival-vote-show.js";
 import { voteBroadcast } from "./vote.js";
 import { judgePortrait, regularArt } from "./guests.js";
 import { expressionFrame } from "./duel-portraits.js";
-import { bustOf } from "../craft/tournament-show.js";
+import { bustOf, showMoves } from "../craft/tournament-show.js";
 import { FLAVORS, shortFlavor, FINAL, RIVALS, judge, stats, steamStage } from "./rules.js";
 import { intro, meetCoach, beforeVote, outro } from "./story.js";
 import { storyHint } from "./feedback.js";
@@ -81,7 +81,10 @@ export async function fight(rival, progress, retry, sound, onPause) {
   state.flavors = [...progress.flavors];
   state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 12]));
   bgm(rival.id === FINAL.id ? "lab" : "shop");
-  if (!retry) await intro(rival);
+  if (!retry) {
+    if (showMoves()) void preloadVersusAudio(null, { rushOnly: true, duel: ["hajime", rival.id], clearCalls: true });
+    await intro(rival);
+  }
   await playDuel(rival.id, undefined, "タップでスキップ");
   bgm("gear");
   // SHISHA MAKE START の風切りと打音。機材を選んでいる間に読んでおく。

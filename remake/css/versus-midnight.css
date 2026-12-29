@@ -425,30 +425,33 @@
   pointer-events:none;
 }
 
-/* 大きな見出し・主操作だけをドット書体に。説明や数値には本文用の書体を残す。 */
-#versus.vs-dot-ready :is(.sv-select, .vd-select, .sv-gear) > header > h1 {
-  font-family: var(--font-dot);
-  font-weight: 400;
-  font-style: normal;
-  transform: none;
-  letter-spacing: .015em;
-  -webkit-text-stroke: .035em currentColor;
+/* 選択画面と主操作にだけ使う。設定・選手名などのドット書体とは別に読み込む。 */
+@font-face {
+  font-family: "PixelMplus12";
+  src: url("../fonts/PixelMplus12-Bold-Versus.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
 }
-#versus.vs-dot-ready :is(.sv-select, .vd-select) > header > h1 {
-  text-shadow: 0 2px #1d0b3a, -1px 3px #a42a72;
-}
-#versus.vs-dot-ready .sv-play[data-poster="table"] .sv-start,
-#versus.vs-dot-ready .sv-free > span,
-#versus.vs-dot-ready .sv-select .sv-pad .vt-a-t,
-#versus.vs-dot-ready .vd-select > footer .sv-go {
-  font-family: var(--font-dot);
-  font-weight: 400;
+#versus.vs-pixel-ready :is(.sv-select, .vd-select, .sv-gear) > header > h1,
+#versus.vs-pixel-ready .sv-play[data-poster="table"] .sv-start,
+#versus.vs-pixel-ready .sv-free > span,
+#versus.vs-pixel-ready .sv-select .sv-pad .vt-a-t,
+#versus.vs-pixel-ready :is(.vd-select, .vg-round) > footer .sv-go {
+  font-family: "PixelMplus12", var(--font-dot);
+  font-weight: 700;
   font-style: normal;
   letter-spacing: .035em;
-  -webkit-text-stroke: .04em currentColor;
+  -webkit-text-stroke: 0;
 }
-#versus.vs-dot-ready .sv-start > small,
-#versus.vs-dot-ready .vd-select > footer .sv-go::after {
+#versus.vs-pixel-ready :is(.sv-select, .vd-select, .sv-gear) > header > h1 {
+  transform: none;
+  letter-spacing: .015em;
+}
+#versus.vs-pixel-ready :is(.sv-select, .vd-select) > header > h1 {
+  text-shadow: 0 2px #1d0b3a, -1px 3px #a42a72;
+}
+#versus.vs-pixel-ready .sv-start > small,
+#versus.vs-pixel-ready :is(.vd-select, .vg-round) > footer .sv-go::after {
   font-family: var(--font);
   font-weight: 900;
   -webkit-text-stroke: 0;

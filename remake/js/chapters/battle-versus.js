@@ -238,7 +238,8 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
     SMOKE_RING, MARK, MEDALLION, SCROLLS, FILIGREE, ...(still ? [] : [SCALE, NEEDLE]),
     ...(title?.urls || []), ...cast.flatMap(p => p.urls),
   ].filter(Boolean);
-  const audio = still ? null : createVersusAudio(chapter, { rushOnly: true, duel });
+  const clearCalls = !!duel && document.body.classList.contains("versus");
+  const audio = still ? null : createVersusAudio(chapter, { rushOnly: true, duel, clearCalls });
   const { node, canvas } = versusStage(cast, mode, intro, duration);
   if (skipLabel) node.append(el("span.sv-duel-skip", skipLabel));
   const events = new AbortController();
@@ -295,7 +296,10 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
         if (still) return;
 
         audio.start();
-        if (duel || title) later(async () => {
+        // 水煙VSは曲の開始時に予約し、幕の描画が遅れても長い名前まで読み切る。
+        // 音が揃わなければ幕が開くまで読み込みを待ち、開始の合図だけでも鳴らす。
+        const queued = clearCalls && audio.announce(impact / 1000, { requireAll: true });
+        if (!queued && (duel || title)) later(async () => {
           await Promise.allSettled(shutter.getAnimations().map(a => a.finished));
           if (events.signal.aborted || !intro.isConnected || !canStart()) return;
           if (performance.now() - started >= gate || (title && !title.card.isConnected)) return;

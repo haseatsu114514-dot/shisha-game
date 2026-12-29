@@ -416,14 +416,15 @@
   top: auto;
   bottom: calc(100% - var(--stage) * .99 + var(--pipe-height) * .77);
 }
+/* ドット台の開口中心 (316, 58) は基準枠の上端から1.8%。火の粉と赤熱を同じ傾きにする。 */
 .sv-embers {
   position: absolute;
   left: 50%;
-  top: -1.92%;
+  top: .25%;
   width: 15%;
   height: 3.1%;
   translate: -50%;
-  rotate: 13deg;
+  rotate: -19deg;
 }
 .sv-embers::before {
   content: "";
@@ -434,9 +435,9 @@
 .sv-play[data-poster="table"] .sv-rig::after {
   content: "";
   position: absolute;
-  inset: -1.92% 42.6% auto;
+  inset: .6% 42.6% auto;
   height: 2.42%;
-  rotate: 15deg;
+  rotate: -19deg;
   border-radius: 50%;
   background: radial-gradient(ellipse at 55% 98%, #ffcc68e0, #ff5a2699 44%, transparent 74%);
 }

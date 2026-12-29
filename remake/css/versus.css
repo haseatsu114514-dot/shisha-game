@@ -142,7 +142,7 @@ html, body { overscroll-behavior: none; }
   border: 1.4cqw solid #fff6ce;
   box-shadow: 0 0 0 1.2cqw #ffb032, 0 0 0 1.5cqw #fffdeb;
 }
-/* 本編の提供台と同じ正射影（rigProjection("pro")、ファンネルと保温系の組み合わせ）。 */
+/* 台の基準枠は632×1000。機材選択のタヌキッシュリッドに合わせて上に40px描き足した。 */
 .sv-rig {
   position: absolute;
   left: 50%;
@@ -153,15 +153,14 @@ html, body { overscroll-behavior: none; }
   rotate: 7deg;
   filter: drop-shadow(-.65cqw -.35cqw white) drop-shadow(.65cqw .45cqw white) drop-shadow(1.55cqw 1.45cqw #32115d);
 }
-.sv-rig img { position: absolute; width: 100%; left: 0; top: 0; }
-.sv-rig img + img {
-  height: 28.29%;
-  width: auto;
-  left: 50%;
-  top: 10.72%;
-  transform: translate(-50%, -50%);
+.sv-rig img {
+  position: absolute;
+  width: 100%;
+  height: auto;
+  left: 0;
+  top: -4%;
+  image-rendering: pixelated;
 }
-.sv-rig img:last-child { height: 23.76%; translate: 0 -9.63%; }
 .sv-pack {
   position: absolute;
   width: min(38cqw,19cqh);

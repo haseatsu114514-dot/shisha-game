@@ -1,0 +1,22 @@
+PixelMplus12 Bold (2013-06-02) — itouhiro
+https://github.com/itouhiro/PixelMplus/releases/tag/v1.0.0
+PixelMplus12-Bold-Versus.woff2 is a subset for 水煙VS.
+
+pyftsubset PixelMplus12-Bold.ttf --text='ストーリーモード対戦モード招待を開く選手選択勝負開始部屋を作る参加する対戦の準備中…対戦相手を選べ決勝戦勝負機材を選べLOADING' --flavor=woff2 --output-file=PixelMplus12-Bold-Versus.woff2
+
+M+ FONTS                                Copyright (C) 2002-2013 M+ FONTS PROJECT
+
+-
+
+LICENSE_E
+
+
+
+
+These fonts are free software.
+Unlimited permission is granted to use, copy, and distribute them, with
+or without modification, either commercially or noncommercially.
+THESE FONTS ARE PROVIDED "AS IS" WITHOUT WARRANTY.
+
+
+http://mplus-fonts.sourceforge.jp/mplus-outline-fonts/
