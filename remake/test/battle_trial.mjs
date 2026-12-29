@@ -209,7 +209,7 @@ for (const routeVersion of [1, 3]) {
 // 水煙VSの一台勝負は本編の保存と独立。敗戦、再開、全順路、博士戦と周回の境目を通す。
 {
   const { FLAVORS, LEAF_TASTES, RIVALS, FINAL, freshProgress, loadProgress, saveProgress, completeMatch,
-    level, stats, nextOpponent, judge, lossCount, steamStage, shortFlavor, favoriteTaste } = await import("../js/versus/rules.js");
+    level, stats, nextOpponent, canSelectFighter, judge, lossCount, steamStage, shortFlavor, favoriteTaste } = await import("../js/versus/rules.js");
   const { GENRES } = await import("../js/core/flavor-genres.js");
   const { scenes, coach } = await import("../js/versus/script.js");
   const hints = { naru: "歯みがき", ageha: "白いやつ", adam: "南の島", minto: "赤いのを 二つ" };
@@ -353,6 +353,25 @@ for (const routeVersion of [1, 3]) {
   saveProgress({ ...allDone, challenger: FINAL.id });
   assert.deepEqual(loadProgress(), allDone);
   assert.equal(nextOpponent(loadProgress()), null);
+
+  // 博士戦の解禁と対戦選手の解放は別。旧版で博士を選んだ名前も消さない。
+  const { playableProfile } = await import("../js/versus/duel-menu.js");
+  const doctor = { name: "テスト", character: FINAL.id };
+  for (const p of [start, finalAttempt, completeMatch(finalAttempt, FINAL, false, all)]) {
+    const canSelect = id => canSelectFighter(p, id);
+    assert.equal(canSelect(FINAL.id), false);
+    assert.deepEqual(playableProfile(canSelect, doctor), { ...doctor, character: "hajime" });
+    for (const id of ["hajime", ...RIVALS.map(r => r.id)]) assert(canSelect(id));
+  }
+  for (const p of [allDone, loadProgress(), freshProgress(allDone.clears)]) {
+    const canSelect = id => canSelectFighter(p, id);
+    assert(canSelect(FINAL.id));
+    assert.deepEqual(playableProfile(canSelect, doctor), doctor);
+  }
+  saveProgress({ ...start, defeated: [FINAL.id], clears: "1" });
+  assert.equal(canSelectFighter(loadProgress(), FINAL.id), false);
+  saveProgress({ ...allDone, clears: undefined });
+  assert.deepEqual(loadProgress(), allDone);
 
   // 旧仕様の審査補正が渡されても、出来・ランク・票のすべてを変えない。
   const close = judge(FINAL, finalRun, cup(85, plain));

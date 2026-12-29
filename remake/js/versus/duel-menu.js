@@ -20,6 +20,7 @@ export const errors = {
   full: "この部屋は満席です", invalid: "名前と合言葉を確認してください",
   busy: "ただいま満室です 少し待ってからお試しください", phase: "部屋の状況を確認しています",
   network: "対戦サーバーに接続できません 通信を確認してください",
+  locked: "チャコール博士はストーリークリアで解放",
 };
 const key = "suien_versus_player_v1";
 export const shopOf = id => RIVALS.find(r => r.id === id);
@@ -30,12 +31,17 @@ const focusOn = node => node.focus({ preventScroll: true });
 const menuFace = id => faceIconUrl(id) ?? `img/ui/face_icons/new/face_${id === "dr_charcoal" ? "dr_kemuri" : id}.webp`;
 const menuBackground = rival => bgUrl(rival.bg) ?? `img/backgrounds/${rival.bg}.webp`;
 
-export function profile() {
+function profile() {
   try {
     const data = JSON.parse(localStorage.getItem(key));
     if (typeof data?.name === "string" && validName(data.name) && Object.hasOwn(names, data.character)) return data;
   } catch { /* 保存不可でもこの一戦は遊べる */ }
   return { name: "プレイヤー", character: "hajime" };
+}
+
+// 旧版の選手や再試行の控えが未解放でも、入力済みの名前は使う。
+export function playableProfile(canSelect, { name, character } = profile()) {
+  return { name, character: canSelect(character) ? character : "hajime" };
 }
 
 function nameTag(p) {
@@ -277,7 +283,7 @@ function setup(ui, config) {
         const two = id === pair[1]?.character ? (config.friend ? "自分" : "2P") : "";
         b.dataset.one = one;
         b.dataset.two = two;
-        b.setAttribute("aria-label", [names[id], one, two].filter(Boolean).join(" "));
+        b.setAttribute("aria-label", b.disabled ? errors.locked : [names[id], one, two].filter(Boolean).join(" "));
         b.setAttribute("aria-pressed", String(id === target.character));
       }
       cast.dataset.side = active;
@@ -292,15 +298,16 @@ function setup(ui, config) {
       updateAction();
     }
     for (const [id, label] of Object.entries(names)) {
-      const pick = el("button.vd-choice", { type: "button", dataset: { char: id }, "aria-label": label,
-        onclick: () => {
+      const locked = !ui.canSelect(id);
+      const pick = el("button.vd-choice", { type: "button", dataset: { char: id }, disabled: locked,
+        onclick: !locked && (() => {
           sound("cursor");
           if (side) config.cpu = { character: id, name: label };
           else config.player.character = id;
           refresh();
-        },
+        }),
       }, [el("span", [el("img", { src: menuFace(id), alt: "", fetchpriority: "low" })]),
-        el("b", id === "dr_charcoal" ? "博士" : label)]);
+        el("b", locked ? ["博士", el("br"), "クリア後"] : id === FINAL.id ? "博士" : label)]);
       cast.append(pick);
     }
     // 縦に余裕のある時は三列、短い画面では横一列。実際の列数に合わせて移動する。
@@ -309,9 +316,12 @@ function setup(ui, config) {
       const choices = [...cast.children];
       const columns = getComputedStyle(cast).gridTemplateColumns.split(" ").length;
       const delta = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: columns, ArrowUp: -columns }[event.key];
-      if (!delta) return;
+      let index = choices.indexOf(event.target);
+      if (!delta || index < 0 || event.target.disabled) return;
       event.preventDefault();
-      const next = choices[(choices.indexOf(event.target) + delta + choices.length) % choices.length];
+      // 未解放の札を飛ばす。上下移動では列を保つ。
+      do { index = (index + delta + choices.length) % choices.length; } while (choices[index].disabled);
+      const next = choices[index];
       next.focus();
       next.click();
     });
@@ -408,6 +418,11 @@ function setup(ui, config) {
           config.player = player;
           try { localStorage.setItem(key, JSON.stringify(player)); } catch { /* 保存できなくても続行 */ }
         }
+        // 旧版で博士を選んだ席への復帰も、自分の選手だけを確認する。部屋は閉じない。
+        if (action === "state" && !ui.canSelect(result.state.players[result.state.side].character)) {
+          result.dispose();
+          throw new Error("locked");
+        }
         resolve(result);
       } catch (e) {
         screen.inert = false;
@@ -444,6 +459,7 @@ export async function playDuelMenu(ui) {
       restoreShop = true;
     }
   }
+  config.player = playableProfile(ui.canSelect, config.player);
   // 作成の再試行では通常席（seatなし）も含めて初戦の抽選をやり直さない。
   if (!restoreShop) config.rival = withSeat(config.rival, drawSeat());
   for (;;) {
