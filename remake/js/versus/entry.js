@@ -810,6 +810,7 @@ function result(rival, match, prev, saved, game, still) {
     ]),
     !won && (match.failed ? retryGuide(match.failed, match.hint) : rematchNote(rival, match.hint, game)),
     won && el("p.sv-tip", victoryTip(rival)),
+    clear && el("p.sv-tip.sv-guest-note", "1〜3周目は、お店に来るゲストの顔ぶれが周回ごとに変わるよ！ 次は誰に会えるかな？"),
     !saved && el("small.sv-save-warning", { role: "alert", text: "この端末では進行を保存できません" }),
     el("footer", won ? [action(clear ? "エンディングへ" : "次の相手へ", proceed)] :
       [action("コンティニューへ", () => {
