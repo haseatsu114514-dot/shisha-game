@@ -1,4 +1,4 @@
-// 炭焼き・吸い出し・吐煙の順で正方形3コマ。口元は吐煙1コマの原寸、目は蒸らし絵の百分率。
+// 炭焼き・吸い出し・吐煙の順で正方形3コマ。口元は原画の座標、目は蒸らし絵の百分率。
 import { el } from "../core/util.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { coalHeroArt } from "../looks/vertical/craft/heat-tongs.js";
@@ -6,11 +6,11 @@ import { coalHeroArt } from "../looks/vertical/craft/heat-tongs.js";
 // 顔と髪飾りが左上の口数表示に隠れないよう、吸い出し枠内の中心と幅を百分率で指定。
 const poses = {
   hajime:      { eyes: [50, 28] },
-  naru:        { mouth: [320, 212], eyes: [47, 26], pullX: 56 },
-  ageha:       { mouth: [316, 253], eyes: [47, 32], pullX: 57, pullWidth: 90 },
-  adam:        { mouth: [312, 228], eyes: [50, 27], pullX: 53 },
-  minto:       { mouth: [284, 265], eyes: [50, 33], pullX: 56.5 },
-  dr_charcoal: { mouth: [304, 229], eyes: [49, 27], pullX: 56.5, pullY: 3.8, pullWidth: 98, tilt: 5.5 },
+  naru:        { mouth: [355, 219], eyes: [48, 24], pullX: 56 },
+  ageha:       { mouth: [355, 280], eyes: [49, 31], pullX: 57, pullWidth: 90 },
+  adam:        { mouth: [372, 246], eyes: [50, 26], pullX: 53 },
+  minto:       { mouth: [340, 280], eyes: [50, 31], pullX: 56.5 },
+  dr_charcoal: { mouth: [357, 241], eyes: [48, 27], pullX: 56.5, pullY: 3.8, pullWidth: 98, tilt: 5.5 },
 };
 
 export function makerPoses({ id, intro }) {
@@ -21,6 +21,7 @@ export function makerPoses({ id, intro }) {
   // はじめの指はトングの手前に重ね、吸い口・ホースは各ポーズの上から着せ替える。
   if (id === "hajime") {
     const coal = { ...coalHeroArt(), base: art("-heat"), fingers: art("-fingers") };
+    // 吸い口の着せ替えは原寸で合成するため、この2枚は798×1200で書き出す。
     const hose = { hold: art("-pull"), rest: art("-exhale") };
     return { coal, hose, steam, urls: { heat: Object.values(coal), pull: Object.values(hose), steam: [portrait] } };
   }
@@ -31,8 +32,8 @@ export function makerPoses({ id, intro }) {
     img.addEventListener("error", () => sheet.replaceWith(intro.cloneNode(false)), { once: true });
     return sheet;
   }
-  // 博士の肩を中央に寄せる。口元を回転の中心にして、吸い出しと吐煙で煙の起点を固定する。
-  const mouthX = mouth[0] / 627, mouthY = mouth[1] / 627;
+  // 元のゲーム用画像（1コマ724角）と同じ構図。口元を比率に直し、ドット絵でも回転の中心と煙の起点をそろえる。
+  const mouthX = mouth[0] / 724, mouthY = mouth[1] / 724;
   return {
     urls: { heat: [atlas], pull: [atlas], steam: [portrait] },
     heat: () => frame("heat"),
