@@ -403,7 +403,7 @@
   width: calc(18 * var(--unit));
   height: calc(52 * var(--unit));
   z-index: 3;
-  /* コンロ右側のホースの口金に吸い口の支点を合わせる。 */
+  /* 丸いレバーの支点を筐体右側の固定軸に合わせる。 */
   transform-origin: 52.8% 92%;
   filter: drop-shadow(0 calc(.9 * var(--unit)) calc(.75 * var(--unit)) #0c080d99);
   background: url("../img/ui/pakki-slot/cocotan-mouthpiece.svg") center / 100% 100% no-repeat;
@@ -412,10 +412,10 @@
 :is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) .rw-lever-arm::after,
 :is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) .rw-lever-pivot { display: none; }
 :is(#stage[data-portrait-scene="reel"], :root[data-vt="on"] #stage) .lever-pull .rw-lever-arm { animation-name: rw-lever-portrait; }
-/* 支点を固定し、右端からはみ出さず奥へ押し込む。 */
+/* 支点を固定し、丸いノブの縦横比を保って奥へ押し込む。 */
 @keyframes rw-lever-portrait {
-  35% { transform: rotate(18deg) scaleY(.64); }
-  72% { transform: rotate(-3deg) scaleY(1.02); }
+  35% { transform: rotate(18deg) scale(.75); }
+  72% { transform: rotate(-3deg) scale(1.02); }
 }
 .reduce-shake #stage .lever-pull .rw-lever-arm { animation: none; }
 
