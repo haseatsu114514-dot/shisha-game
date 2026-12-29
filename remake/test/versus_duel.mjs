@@ -29,8 +29,9 @@ assert.match(match.votes[0].reason, /味/);
 assert.equal(compareEntries(adam, sweet, floral).winner, 1);
 assert.equal(compareEntries(naru, sweet, entry(74, sweet.mix, "軽い")).winner, 0);
 
-// 同じ味が好きなAとCでも、技術差が好みの差を上回る境目が違う。14点差なら技術で逆転。
-assert.deepEqual(compareEntries(naru, sweet, entry(88, floral.mix)).votes.map(v => v.side), [0, 1, 1]);
+// チョコ対ローズの味・好物の差はAが12.8点、Cが7.2点。10点差で逆転、14点差なら全票。
+assert.deepEqual(compareEntries(naru, sweet, entry(84, floral.mix)).votes.map(v => v.side), [0, 1, 1]);
+assert.deepEqual(compareEntries(naru, sweet, entry(88, floral.mix)).votes.map(v => v.side), [1, 1, 1]);
 
 // 技術点・配合・吸い感が同じなら、どの工程で稼いでも全店で同票。
 for (const rival of RIVALS) {
@@ -107,11 +108,16 @@ assert.equal(compareEntries(naru, half, sweet).votes[1].marks, undefined);
   assert.equal(venue.judges[1].id, naru.judges[1].id);
   const play = cup => compareGhost(venue, cup, ghost, [], serious);
   assert.equal(play(close).winner, 1);
-  // コーラは半量が刺激。2gならCの好物に届き、6gならBの応援も覆す。
-  const draw = play({ ...entry(80, { chocolate: 10, cola: 2 }), resistance: waterResistance(.54) });
+  // 2gでCの好物に届くが、本気の加点と吸い感の差も効く。技術点を0.1ずつ上げて逆転する。
+  const cola = (score, grams) => play({ ...entry(score, { chocolate: 12 - grams, cola: grams }), resistance: waterResistance(.54) });
+  assert.deepEqual(cola(80, 2).votes.map(v => v.side), [null, 1, 1]);
+  const draw = cola(80.1, 2);
   assert.equal(draw.winner, null);
-  assert.deepEqual(draw.votes.map(v => v.side), [null, 1, 0]);
-  assert.equal(play({ ...entry(80, { chocolate: 6, cola: 6 }), resistance: waterResistance(.54) }).winner, 0);
+  assert.deepEqual(draw.votes.map(v => v.side), [0, 1, null]);
+  assert.equal(cola(80.2, 2).winner, 0);
+  // コーラを6gに増やすとBの応援を覆し、同じ80点で敗北から引き分けに変わる。
+  assert.deepEqual(cola(80, 6).votes.map(v => v.side), [null, 0, 1]);
+  assert.equal(cola(80.1, 6).winner, 0);
   assert.deepEqual(nextSeries(scoreSeries(serious, draw), () => 0), serious);
 
   // なるの店ではBの応援を味で覆し、同じ「重い」でも水量を1%動かしてAの票を取れる。
@@ -171,7 +177,7 @@ const fresh = entry(80, { lemon: 2, mint: 10 }, "軽い");
 assert.equal(compareEntries(RIVALS[3], apple, fresh, pair).winner, 1);
 assert.equal(compareEntries(RIVALS[3], fresh, apple, [...pair].reverse()).winner, 0);
 // 票が動く境目（差0.05点）は切り上げる。席を入れ替えても同じ人に同じ票が入る。
-for (const [score, winner] of [[81.22, 0], [81.225, 0], [81.23, null]]) {
+for (const [score, winner] of [[80.12, 0], [80.125, 0], [80.13, null]]) {
   const chars = [{ character: "minto" }, { character: "hajime" }];
   const a = entry(80, { peach: 12 }), b = entry(score, { blueberry: 3, mint: 9 }, "軽い");
   const forward = compareEntries(RIVALS[1], a, b, chars);

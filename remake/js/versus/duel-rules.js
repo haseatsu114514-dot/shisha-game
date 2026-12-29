@@ -80,11 +80,15 @@ export function ghostVenue(shop) {
 // 二台の差を0.1点まで見る。0.05点ちょうどが計算誤差で見送りにならないようにする。
 const tied = diff => Math.round(Math.abs(diff) * 10 + 1e-9) === 0;
 
+// 対戦では味と好物の差を合わせて2割抑える。選手の得意・苦手は表示どおりの点数で足す。
+const DUEL_RECIPE_WEIGHT = .8;
+
 // 開票と敗因の説明を同じ計算に揃える。正の値は a に有利。
 export function voteGaps(guest, a, b, edge) {
   const left = appraise(guest, a), right = appraise(guest, b);
+  const recipeGap = right.tasteLoss - left.tasteLoss + left.bonus - right.bonus;
   const gaps = [
-    [right.tasteLoss - left.tasteLoss + left.bonus - right.bonus + edge, "味が好みに近い"],
+    [recipeGap * DUEL_RECIPE_WEIGHT + edge, "味が好みに近い"],
     [right.feelLoss - left.feelLoss, "吸い感が好みに近い"],
     [left.work - right.work, "技術点が上"],
   ];
@@ -132,8 +136,8 @@ function compare(rival, a, b, players, ghostSeries) {
 
 // 目安は常連に配合と吸い感を合わせた場合の勝率5割付近（4店の席を抽選）。
 export const CPU_DIFFICULTIES = {
-  easy: { label: "やさしい", benchmark: 58, skill: 64, read: .2, miss: .05 },
-  normal: { label: "ふつう", benchmark: 76, skill: 79, read: .55, miss: .03 },
+  easy: { label: "やさしい", benchmark: 59, skill: 64, read: .2, miss: .05 },
+  normal: { label: "ふつう", benchmark: 77, skill: 79, read: .55, miss: .03 },
   challenging: { label: "やや強い", benchmark: 83, skill: 85, read: .73, miss: .025 },
   hard: { label: "強い", benchmark: 90, skill: 91, read: .9, miss: .02 },
 };
