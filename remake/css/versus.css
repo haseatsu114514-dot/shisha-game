@@ -96,11 +96,13 @@ html, body { overscroll-behavior: none; }
   justify-content: center;
   gap: 1.65cqh;
 }
-#versus :is(.sv-title, .sv-free) {
+#versus :is(.sv-title, .sv-free, .sv-gacha-open) {
   --foot: max(calc(var(--sv-notes-reserve) + 4px), 9.6cqh);
   --cta-h: 8.2cqh;
   --cta-gap: max(8px, 1.15cqh);
-  --free: max(10.2cqh, calc(var(--foot) + 49px));
+  --gacha-h: 36px;
+  --gacha-gap: 6px;
+  --free: max(10.2cqh, calc(var(--foot) + 49px + var(--gacha-h) + var(--gacha-gap)));
   --start: calc(var(--free) + var(--cta-h) + var(--cta-gap));
 }
 #versus .sv-title {
@@ -264,14 +266,24 @@ html, body { overscroll-behavior: none; }
 #versus .sv-free:active { scale: .96; }
 #versus .sv-free:focus-visible { outline-offset: -5px; }
 #versus .sv-gacha-open {
-  bottom: calc(var(--free) - 40px);
+  position: absolute;
+  z-index: 2;
+  bottom: calc(var(--free) - var(--gacha-gap) - var(--gacha-h));
   left: 24%;
   right: 24%;
-  height: 32px;
-  font-size: 3.8cqw;
+  height: var(--gacha-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 900 max(12px, 3.8cqw)/1 var(--font);
+  letter-spacing: .05em;
+  clip-path: var(--menu-cut);
   background: #3a2460;
   color: #ffe9a8;
+  border: 0;
 }
+#versus .sv-gacha-open:active { scale: .96; }
+#versus .sv-gacha-open:focus-visible { outline-offset: -5px; }
 .sv-gacha { color: #241433; background: #f7f1ff; }
 .sv-gacha .sv-go, .sv-gacha .sv-back, .sv-gacha .sv-judges-close {
   min-height: 44px;
@@ -288,7 +300,7 @@ html, body { overscroll-behavior: none; }
 .sv-gacha-coach { display: flex; gap: 10px; padding: 0 12px 8px; }
 .sv-gacha-coach img { width: 48px; height: 48px; }
 .sv-gacha-result { min-height: 2.4em; padding: 0 12px 8px; }
-.sv-judge-strip.is-final-judges .sv-owner-name { font-size: max(10px, 2.6cqw); }
+.sv-judge-strip.is-final-judges .sv-owner-name { font-size: max(12px, 2.6cqw); }
 
 /* 4店を2行2列に並べ、上下左右で選ぶ。 */
 .sv-select header { display: flex; align-items: center; justify-content: space-between; }
@@ -693,33 +705,27 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
   clip-path: var(--menu-cut);
   white-space: nowrap;
 }
-/* 五文字以上のあだ名は札だけ小さくして、折り返さないチップに収める。 */
-.sv-judge-tag.is-mid {
-  padding-inline: .18em;
-  font-size: max(9px, 2.15cqw);
-  letter-spacing: -.06em;
-  clip-path: none;
-}
-.sv-judge-chip:has(.sv-judge-tag.is-mid) .sv-icon {
-  width: max(16px, 4.8cqw);
-  height: max(16px, 4.8cqw);
-}
+/* 五文字以上のあだ名は札を12px以上のまま折り返し、狭い画面では顔アイコンを隠して収める。 */
+.sv-judge-tag.is-mid,
 .sv-judge-tag.is-long {
   min-width: 0;
-  padding-inline: .04em;
-  font-size: max(5.5px, 1.15cqw);
-  letter-spacing: -.2em;
+  padding-inline: .12em;
+  font-size: max(12px, 2.7cqw);
+  letter-spacing: -.04em;
   clip-path: none;
+  white-space: normal;
+  line-height: 1.15;
 }
+.sv-judge-chip:has(.sv-judge-tag.is-mid) .sv-icon,
 .sv-judge-chip:has(.sv-judge-tag.is-long) .sv-icon {
   width: max(16px, 4.6cqw);
   height: max(16px, 4.6cqw);
 }
 @media (max-width: 420px) {
-  .sv-judge-tag.is-mid { font-size: 10px; letter-spacing: -.08em; }
   .sv-judge-chip:has(.sv-judge-tag.is-mid) .sv-icon,
   .sv-judge-chip:has(.sv-judge-tag.is-long) .sv-icon { display: none; }
-  .sv-judge-tag.is-long { font-size: 8px; letter-spacing: -.1em; }
+  .sv-judge-tag.is-mid,
+  .sv-judge-tag.is-long { font-size: 12px; letter-spacing: -.04em; }
 }
 .sv-judge-chip .sv-judge-pref {
   display: block;
@@ -801,8 +807,9 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
 }
 .sv-comment small b.is-long {
   padding-inline: .28em;
-  font-size: max(9px, 2cqw);
-  letter-spacing: -.08em;
+  font-size: max(12px, 2.4cqw);
+  letter-spacing: -.04em;
+  white-space: normal;
 }
 .sv-next-judge {
   display: inline-flex;
@@ -2810,8 +2817,8 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
 .sv-judges-sheet thead td { width: 82px; color: var(--gold); text-align: center; vertical-align: bottom; padding-bottom: 9px; }
 .sv-judges-sheet thead th { padding: 3px 0 8px; vertical-align: top; }
 .sv-judges-sheet thead b { display: block; font: 900 17px/1.4 var(--font); white-space: nowrap; text-shadow: 1px 2px var(--ink); }
-.sv-judges-sheet thead b.is-mid { font-size: 12px; letter-spacing: -.06em; }
-.sv-judges-sheet thead b.is-long { font-size: 9px; letter-spacing: -.12em; white-space: normal; line-height: 1.15; }
+.sv-judges-sheet thead b.is-mid { font-size: 12px; letter-spacing: -.04em; }
+.sv-judges-sheet thead b.is-long { font-size: 12px; letter-spacing: -.04em; white-space: normal; line-height: 1.15; }
 .sv-judges-sheet thead small { display: block; font: 700 12px/1.35 var(--font); color: #f6ecff; white-space: nowrap; }
 .sv-judges-sheet .sv-judge-face {
   position: relative;
@@ -2959,24 +2966,24 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
   .sv-judges-sheet header span { font-size: 12px; white-space: nowrap; }
   .sv-judges-sheet thead small { letter-spacing: -.055em; }
   .sv-judges-sheet thead b { font-size: 13px; letter-spacing: -.04em; }
-  .sv-judges-sheet thead b.is-mid { font-size: 11px; letter-spacing: -.08em; }
+  .sv-judges-sheet thead b.is-mid { font-size: 12px; letter-spacing: -.04em; }
   .sv-judges-sheet table:has(thead th:nth-child(5)) :is(b, .sv-steps) { letter-spacing: -.03em; font-size: 13px; }
   .sv-judges-sheet table:has(thead th:nth-child(5)) .sv-priority td { font-size: 12px; line-height: 1.2; }
-  .sv-judges-sheet table:has(thead th:nth-child(6)) :is(b, .sv-steps) { letter-spacing: -.06em; font-size: 11px; }
-  .sv-judges-sheet table:has(thead th:nth-child(6)) .sv-priority td { font-size: 11px; line-height: 1.15; }
+  .sv-judges-sheet table:has(thead th:nth-child(6)) :is(b, .sv-steps) { letter-spacing: -.04em; font-size: 12px; }
+  .sv-judges-sheet table:has(thead th:nth-child(6)) .sv-priority td { font-size: 12px; line-height: 1.15; }
 }
 @media (max-width: 340px) {
   .sv-judges-sheet table { padding-inline: 4px; }
   .sv-judges-sheet .sv-taste-key { margin-inline: 4px; }
-  .sv-judges-sheet thead b { font-size: 11px; letter-spacing: -.08em; }
-  .sv-judges-sheet thead b.is-long { font-size: 9px; letter-spacing: 0; white-space: normal; line-height: 1.15; }
+  .sv-judges-sheet thead b { font-size: 12px; letter-spacing: -.04em; }
+  .sv-judges-sheet thead b.is-long { font-size: 12px; letter-spacing: 0; white-space: normal; line-height: 1.15; }
   .sv-judges-sheet .sv-judge-face { width: 28px; }
 }
 @media (max-height: 680px) {
   .sv-judges-sheet .sv-taste-key { padding-block: 2px; margin-bottom: 3px; }
   .sv-taste-key .sv-demand { --mark: 14px; }
-  .sv-judges-sheet thead b { font-size: 12px; letter-spacing: -.06em; }
-  .sv-judges-sheet thead b.is-long { font-size: 9px; letter-spacing: 0; white-space: normal; line-height: 1.15; }
+  .sv-judges-sheet thead b { font-size: 12px; letter-spacing: -.04em; }
+  .sv-judges-sheet thead b.is-long { font-size: 12px; letter-spacing: 0; white-space: normal; line-height: 1.15; }
   .sv-judges-sheet header { padding-block: 4px; }
   .sv-judges-sheet table { padding-block: 2px; }
   .sv-judges-sheet thead th { padding-block: 1px 3px; }

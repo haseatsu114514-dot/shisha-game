@@ -177,7 +177,7 @@ function syncInvite() {
   free.lastElementChild.textContent = invite ? "招待を開く" : "対戦モード";
 }
 title.after(free);
-const gachaBtn = el("button.sv-free.sv-gacha-open", { type: "button" }, [el("span", "くじ")]);
+const gachaBtn = el("button.sv-gacha-open", { type: "button" }, [el("span", "くじ")]);
 free.after(gachaBtn);
 gachaBtn.onclick = async () => {
   sound("confirm");

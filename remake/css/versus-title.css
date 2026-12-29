@@ -167,9 +167,11 @@
 }
 
 /* D 夜のラウンジ。店の奥のランプから手前の一台へ。 */
-#versus:has(.sv-title[data-poster="lounge"]) :is(.sv-title, .sv-free) {
+#versus:has(.sv-title[data-poster="lounge"]) :is(.sv-title, .sv-free, .sv-gacha-open) {
   --cta-h: max(44px, 7.7cqh);
-  --free: max(10.5cqh, calc(var(--foot) + 50px));
+  --gacha-h: 36px;
+  --gacha-gap: 6px;
+  --free: max(10.5cqh, calc(var(--foot) + 50px + var(--gacha-h) + var(--gacha-gap)));
 }
 #versus .sv-title[data-poster="lounge"] {
   --ink: #160b20;
@@ -273,14 +275,16 @@
   overflow: visible;
   box-shadow: none;
 }
-#versus:has(.sv-play) :is(.sv-play, .sv-free) {
+#versus:has(.sv-play) :is(.sv-play, .sv-free, .sv-gacha-open) {
   --cta-h: max(44px, 7.2cqh);
   --cta-gap: max(8px, 1.15cqh);
-  --free: calc(var(--foot) + max(50px, 6.4cqh) - var(--lower, 0px) * .45);
+  --gacha-h: 36px;
+  --gacha-gap: 6px;
+  --free: calc(var(--foot) + max(50px, 6.4cqh) + var(--gacha-h) + var(--gacha-gap) - var(--lower, 0px) * .45);
   --start: calc(var(--free) + var(--cta-h) + var(--cta-gap));
 }
-#versus:has(.sv-full[hidden]) :is(.sv-play, .sv-free) {
-  --free: calc(var(--sv-notes-reserve) + 12px - var(--lower, 0px) * .45);
+#versus:has(.sv-full[hidden]) :is(.sv-play, .sv-free, .sv-gacha-open) {
+  --free: calc(var(--sv-notes-reserve) + 12px + var(--gacha-h) + var(--gacha-gap) - var(--lower, 0px) * .45);
 }
 #versus .sv-play {
   --stage: calc(100% - var(--start) - 9cqh);

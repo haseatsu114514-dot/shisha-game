@@ -4,6 +4,7 @@
 // talk＝対戦前の会話でその人が来ている回だけ入る掛け合い、cheer＝はじめが勝った後のひとこと（どちらも話者・本文・表情。script.js の ["guest"] に入る）。
 // 次の行が常連のひとことになる店では、画面に店主が残るように店主の台詞で終える。
 import { mobUrl } from "../../previews/portrait-stage/mob-art.mjs";
+import { characterArtStem } from "../core/portrait-resolver.js";
 
 // 選手6人の立ち絵。目の位置と身長は元絵の896×1200の座標に合わせてある。
 // 表情を指定しない選択札・記念カード・タイトルは同じ絵を使う。
@@ -98,4 +99,4 @@ const REGULAR_FRAMES = {
 const shadow = name => mobUrl(`../shadow/${name}.webp`);
 export const regularArt = guest => ({ src: shadow(guest.id + "-body"), ...REGULAR_FRAMES[guest.id] });
 /** 丸い札（選択画面・LOG・投票・結果）。常連は影、博士戦の店主は顔。 */
-export const judgePortrait = guest => guest.portrait ?? (guest.code ? shadow(guest.id) : `img/ui/face_icons/new/face_${guest.id}.webp`);
+export const judgePortrait = guest => guest.portrait ?? (guest.code ? shadow(guest.id) : `img/ui/face_icons/new/face_${characterArtStem(guest.id)}.webp`);

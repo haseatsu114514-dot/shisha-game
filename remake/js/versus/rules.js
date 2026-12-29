@@ -117,7 +117,7 @@ const shops = [
       { person: guests["friends-a"][1], alias: "野煙先輩", flavor: "lemon", comment: "煙でスッゲェ白くなってる ……炭のあと 黄色いのをかじったみたいに 目が覚めるんだよな",
         weights: WEIGHTS.tech, offset: .25, feel: "重い", taste: { fresh: "大好き", sweet: "苦手" },
         treat: "レモン 濃スギィ！ いいゾ〜これ",
-        win: "やりますねぇ いい煙だ", lose: "ま 多少はね？ 総督の台こそ 王道を往く味だ",
+        win: "やりますねぇ いい煙だ", lose: "…多少はね？ 総督の台こそ 王道を往く味だ",
         spoiled: "果物 ゆるスギィ！ もう炭のことしか考えられない" },
     ],
   },

@@ -1,6 +1,7 @@
 // CPU戦と合言葉の部屋に共通する選手選択。制作・対戦演出の初期化前から使える。
 import { el } from "../core/util.js";
 import { bgUrl, faceIconUrl } from "../core/data.js";
+import { characterArtStem } from "../core/portrait-resolver.js";
 import { GENRES } from "../core/flavor-genres.js";
 import { characterCrest } from "../vn/intro-graphic.js";
 import { FINAL, RIVALS, loadProgress, stagesFor } from "./rules.js";
@@ -29,7 +30,7 @@ export const button = (cls, text, onclick) => el("button." + cls, { type: "butto
 const focusOn = node => node.focus({ preventScroll: true });
 
 // 対戦画面を開くのに制作データを待たせない。背景は4店、顔は選手6人に限る。
-const menuFace = id => faceIconUrl(id) ?? `img/ui/face_icons/new/face_${id === "dr_charcoal" ? "dr_kemuri" : id}.webp`;
+const menuFace = id => faceIconUrl(id) ?? `img/ui/face_icons/new/face_${characterArtStem(id)}.webp`;
 const menuBackground = rival => bgUrl(rival.bg) ?? `img/backgrounds/${rival.bg}.webp`;
 
 function profile() {
