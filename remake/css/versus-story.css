@@ -27,6 +27,30 @@
 .vs-story::backdrop { background: var(--sv-surround, #160d26); }
 .vs-story .vs-story-next .vt-glyph { stroke: #211236; stroke-width: 3.2; filter: none; }
 .vs-story .vt-bgimg { width: 100%; height: 100%; object-fit: cover; }
+.vs-story .vt-bgimg[data-room] { image-rendering: pixelated; }
+.vs-story .vt-bgimg[data-room="kemurikusa"] { filter: contrast(.84) brightness(1.1); }
+/* 背景と立ち絵の間。窓や天板に沿って反射だけがゆっくり動く。 */
+.vs-room-light { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vs-room-light {
+    display: block;
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+  .vs-reflection {
+    position: absolute;
+    background: radial-gradient(ellipse closest-side, #ffe7a9a8, transparent);
+    animation: vs-reflection 8s ease-in-out infinite alternate;
+  }
+}
+@keyframes vs-reflection {
+  from { transform: translateX(-35%); opacity: .08; }
+  50% { opacity: .5; }
+  to { transform: translateX(35%); opacity: .15; }
+}
 /* 短い勝利会話では上の一枚に寄せる。下にある台詞枠をまたがない。 */
 .vs-story [data-victory] > .sv-victory-art {
   position: absolute;

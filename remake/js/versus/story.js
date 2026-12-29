@@ -1,6 +1,6 @@
 import { isInterrupted, watchGameVisibility } from "../core/rotate-guard.js";
 // 水煙VSの会話の画面。台本は script.js、その回のゲストの掛け合いは guests.js。
-import { bgUrl, faceFrame, faceIconUrl, realName, portraitInfo, preload } from "../core/data.js";
+import { faceFrame, faceIconUrl, realName, portraitInfo, preload } from "../core/data.js";
 import { el } from "../core/util.js";
 import { loadVnFonts } from "../core/vn-fonts.js";
 import { createFrame, icon } from "../looks/vertical/frame.js";
@@ -9,6 +9,7 @@ import { dialoguePages } from "../vn/layout.js";
 import { formatHtml, visibleLength } from "../vn/text.js";
 import { createTypedHtml } from "../vn/typed-html.js";
 import { standingFrame } from "../core/standing-frames.js";
+import { backdrop, mountBackdrop } from "./backdrop.js";
 import { headAxis } from "./head-axis.js";
 import { bgmLevel, setBgmLevel } from "./bgm.js";
 import { guestPortrait, judgePortrait, selectionPortrait, visitorOf } from "./guests.js";
@@ -39,7 +40,6 @@ function speakerOf(rival, speaker, face) {
 
 // 登場演出の間に初めの一枚を用意し、デコードした要素をそのまま本番に使う。
 let opening;
-const backdrop = rival => el("img.vt-bgimg", { src: bgUrl(rival.bg), alt: "" });
 export async function prepareIntro(rival, first = false) {
   const lines = shopIntro(rival.id, first, shortMode());
   const [speaker, , face] = lines[0];
@@ -328,7 +328,6 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
   const next = el("i.vt-next", { "aria-hidden": "true" });
   const glass = el("div.vt-glass", [text, next]);
   const bg = ready?.bg || backdrop(rival);
-  frame.setAmbient(bg.src);
   if (still) {
     // 一枚に一言だけ。送りと結果を兼ねるボタンを親指の位置に残す。
     frame.root.classList.add("vs-concession");
@@ -341,7 +340,7 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
   frame.buttonA.classList.add("vs-story-next");
   frame.buttonA.autofocus = true;
   frame.picture.dataset.kind = "stage";
-  frame.picture.append(bg);
+  mountBackdrop(frame, bg);
   frame.picture.append(actors);
   // 読込が間に合わなければ先に立ち絵で一言。次に進んだ後に届いた絵は結果画面に任せる。
   function reveal() {
