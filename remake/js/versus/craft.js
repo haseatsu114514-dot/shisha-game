@@ -11,7 +11,7 @@ import { evaluationOf } from "../craft/feedback.js";
 import { drawLabel, drawResistance } from "../craft/draw-feel.js";
 import { DRAW_LEVELS, hasOppositeFans, onDrawScale } from "../core/judge-preferences.js";
 import { markGenreTabs } from "./judges.js";
-import { MIX_LIMIT, ONE_PAN } from "./rules.js";
+import { MIX_LIMIT, ONE_PAN, preference } from "./rules.js";
 import { workHint } from "./feedback.js";
 import { versusRank } from "./rank.js";
 import { DUEL_LINES } from "./duel-lines.js";
@@ -203,6 +203,7 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
     previewDuel: !final, previewCup: final,
     orderFlavorIds: [...flavorIds], mixLimit: MIX_LIMIT,
     setupGenreTabs: tabs => markGenreTabs(rival.judges, tabs),
+    mixTasteFans: taste => rival.judges.filter(guest => preference(guest, taste) > 0).length,
     rankModel: versusRank(craft => computeShisha(craft).craftQuality),
     judges: rival.judges,
     drawWants: DRAW_LEVELS.map(feel => rival.judges.filter(guest => guest.feel === feel).map(({ id }) => id)),

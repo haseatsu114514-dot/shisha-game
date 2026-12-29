@@ -8,7 +8,7 @@
 // 「決定」を押せる形で見せる（押しても本編へは届かない）。説明のスポットライト（craft/tutorial.js・VPN32）は、アルミ→刺す→開けた穴の数の順に明るく抜く。
 import { imgFileUrl } from "../../../core/img-file.js";
 import { el } from "../../../core/util.js";
-import { PRESS, RINGS, STANDARD_OPENINGS, foilWarmupLevel } from "../../../craft/holes_logic.js";
+import { PRESS, RINGS, STANDARD_OPENINGS, effectiveOpenings, foilWarmupLevel } from "../../../craft/holes_logic.js";
 import { HOLE_TEMPLATES, DEFAULT_HOLE_TEMPLATE, ringsForTemplate } from "../../../craft/holes_templates.js";
 import { TUTORIAL_STEP_HELP } from "../../../craft/bench-ui.js";
 import { sayLines, speech } from "./tutorial.js";
@@ -121,6 +121,13 @@ export const holesView = {
     if (track) svg.prepend(track);
     const needle = liveSvg.firstElementChild;
     const grow = needle.querySelector(".vtc-grow"), halo = needle.querySelector(".vtc-grow-halo"), pressArc = needle.querySelector(".vtc-press-arc");
+    const releaseCue = versus ? document.createElementNS(svg.namespaceURI, "g") : null;
+    if (releaseCue) {
+      releaseCue.classList.add("sv-foil-release");
+      releaseCue.setAttribute("visibility", "hidden");
+      releaseCue.innerHTML = '<rect x="-32" y="-10" width="64" height="20" rx="4"/><text y="1">今 離す</text>';
+      needle.append(releaseCue);
+    }
     const dots = el("div.vtc-foil-dots"); // 前回の穴の開け直しで押す穴
     const foil = el("div.vtc-foil", { dataset: { test: "vt-holes-foil" } }, [el("img", {
       src: imgFileUrl("ui/making/foil_interactive_top.webp"), alt: "", draggable: "false",
@@ -209,6 +216,11 @@ export const holesView = {
       if (!pressing) pressedAt = 0;
       const depth = pressing ? snapshot.depth || "shallow" : "";
       const zone = ZONES[depth] || "";
+      if (releaseCue) {
+        const cue = zone === "good" && active?.holes.length === 0;
+        attr(releaseCue, "visibility", cue ? "visible" : "hidden");
+        if (cue) attr(releaseCue, "transform", `translate(0 ${snapshot.y <= 0 ? 25 : -25})`);
+      }
       // 色が満ちるまでの間は本編の「浅い」の長さ（PRESS.shallow）。満ちたら金＝離す時
       const t = pressing ? (depth === "shallow" ? Math.min(1, (now - pressedAt) / (PRESS.shallow * 1000)) : 1) : 0;
       const level = pressing ? 1 - (1 - t) ** 2 : 0;
@@ -423,6 +435,18 @@ export const holesView = {
         next: "次はもう一つ内側の目印を狙え",
         done: "タイミングと穴の揃いを見てみよう",
       })[ctrlSig.split("|")[0]] || (holeCount === 0 ? "輪をひし形に合わせろ 見送ってもまた狙えるぞ" : "目印で押せ 毎回同じ長さで離すんだ"),
+      showResult(report) {
+        const holes = cs?.holes;
+        if (!versus || !holes || !report) return;
+        const draw = report.items.find(([label]) => label === "吸い感");
+        if (!draw || draw.length > 2 || !Number.isFinite(holes.targets)) return;
+        // 配置の予想は、目印をすべて標準の小穴で開けたときの値。
+        const delta = effectiveOpenings(holes) - holes.targets;
+        if (delta > 1e-8) draw.push("穴が広く 予想より軽い側に");
+        else if (delta < -1e-8) draw.push(holes.total < holes.targets
+          ? "残った目印があり 予想より重い側に"
+          : "穴が浅く 予想より重い側に");
+      },
       thermo: () => null, // 試作の穴あけは温度計を出さない（箔を真ん中に大きく）
       sync(livePanel, bench) {
         panel = livePanel;
@@ -441,6 +465,7 @@ export const holesView = {
           attr(grow, "r", "0");
           attr(halo, "r", "0");
           attr(pressArc, "opacity", "0");
+          if (releaseCue) attr(releaseCue, "visibility", "hidden");
         }
         ctrl.dataset.phase = pic.dataset.phase = phase;
         if (!explaining || phase !== "idle") showPlans = false;

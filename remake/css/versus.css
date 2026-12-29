@@ -2852,6 +2852,7 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
   position: absolute; bottom: 1px; transform: translateX(-50%);
   border: 5px solid transparent; border-top: 8px solid #e21a60; border-bottom: 0; filter: drop-shadow(0 1px 1px white);
 }
+.sv-judge-tip { margin: .25em 0; color: var(--gold); text-align: center; }
 .sv-judges-sheet footer { display: grid; justify-items: center; padding: 4px 8px 12px; }
 .sv-judges-sheet .sv-judges-close {
   appearance: none;

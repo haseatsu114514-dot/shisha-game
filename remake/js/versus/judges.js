@@ -160,6 +160,7 @@ export function openJudgeSheet(rival, { working = false, maker, genre } = {}) {
       working ? el("b", "一時停止中") : el("span", rival.id === FINAL.id ? "FINAL　" + rival.shop : rival.shop),
     ]),
     rival.seat === "balance" && balanceHint(rival.judges[1]),
+    rival.id !== FINAL.id && rival.seat !== "balance" && el("p.sv-judge-tip", "味と吸い感の好みが似た２人を探そう"),
     judgeTable(rival.judges, genre),
     el("div.sv-taste-key", [
       ["hot", "大人気"], ["favorite", "大好き"], ["liked", "好き"],

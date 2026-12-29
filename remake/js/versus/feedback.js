@@ -25,7 +25,7 @@ export function workHint(steps, other) {
   // ストーリーは伸びしろ、対戦では相手に差をつけられた工程を優先。
   const gap = key => (other?.[key] ?? 100) - steps[key];
   const key = Object.keys(parts).filter(k => Number.isFinite(steps[k])).sort((a, b) => gap(b) - gap(a))[0];
-  if (!key || gap(key) < .05) return { cause: "あと一歩の勝負", action: "審査員の好物のヒントを探そう" };
+  if (!key || gap(key) < .05) return { cause: "技術点は僅差", action: "一つずつ工程の点を伸ばそう" };
   const [label, action] = parts[key];
   const points = value => Number(value.toFixed(1)) + "点";
   const cause = label + " " + points(steps[key]) + (other ? " ／ 相手 " + points(other[key]) : "");
@@ -54,7 +54,7 @@ export function lossHint(rows, craft, otherSteps) {
   // 味が満点でも相手の好物ボーナスや選手の補正で差がつくことがある。
   if (!tasteLoss) return { guest, cause: who + "の票は味の差", action: "好物のヒントをもう一度見よう" };
   const genre = GENRES[favoriteTaste(guest)].name;
-  return { guest, cause: who + (liked ? "にはもう少し濃く" : "の好みと違ったかも"),
+  return { guest, cause: who + (liked ? "にはもう少し濃く" : "には味が合わないかも"),
     action: genre + "の割合を増やしてみよう" };
 }
 

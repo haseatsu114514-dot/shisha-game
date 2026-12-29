@@ -225,7 +225,8 @@ function recipes(entries, players, sound, hiddenMix) {
   const density = flavors.length <= 2 ? "few short" : flavors.length <= 4 ? "few" : flavors.length >= 8 ? "many" : "";
   return el("table", { "aria-label": "1Pと2Pの一台を比較" }, [
     el("tbody.sv-dr-scores", [
-      row("技術点", entries.map(e => e.failed ? "失敗" : e.score.toFixed(1) + "点")),
+      row("技術点", entries.map(e => e.failed ? "失敗" : [e.score.toFixed(1) + "点",
+        e.boost && el("small.sv-dr-boost", "加点＋" + number(e.boost) + "込み")])),
     ]),
     el("tbody.sv-dr-blend", { class: density }, [
       row("吸い感", entries.map(e => e.feel ?? "─"), { feel: true }),
@@ -340,12 +341,18 @@ export function duelHint(rival, entries, players, side, votes, failure, conceale
   const mine = entries[side], other = entries[1 - side];
   if (mine.failed) return failureHint(failure);
   const missed = rival.judges.flatMap((guest, i) => votes[i].side === 1 - side ? [{ guest, vote: votes[i] }] : []);
-  const regular = missed.filter(({ guest }) => guest.id !== "balance");
-  if (!regular.length) {
+  const support = missed.find(({ vote }) => vote.reason.startsWith("推しに"));
+  const regular = missed.filter(row => row !== support && row.guest.id !== "balance");
+  if (support && !regular.length) {
+    return { cause: "ゴースト" + support.vote.reason, action: "別の２人の好みを狙ってみよう" };
+  }
+  // 半分先生は別の採点表。単独で決めた時と、100点中半分以上の差がついた時に取り上げる。
+  const marks = missed.find(({ guest }) => guest.id === "balance")?.vote.marks;
+  if (marks && (!regular.length || marks[1 - side] - marks[side] >= 50)) {
     const parts = balanceParts(mine);
     const action = parts.gap !== 0 || parts.penalty > 0 ? "果物だけの葉を２種類 ６gずつにしよう"
       : !parts.preferred ? "吸い感を「普通」に合わせよう" : "工程の点を上げて差をつけよう";
-    return { cause: "半分先生の票を逃した", action };
+    return { cause: "半分先生 " + marks[side] + "点 ／ 相手 " + marks[1 - side] + "点", action };
   }
   const center = e => ({ ...e, resistance: e.resistance ?? drawCenter(e.feel) });
   const a = center(mine), b = center(other);
@@ -358,6 +365,11 @@ export function duelHint(rival, entries, players, side, votes, failure, conceale
     const { gaps, left } = voteGaps(guest, a, b, edge);
     return { guest, taste: -gaps[0][0], feel: -gaps[1][0], work: -gaps[2][0], tasteLoss: left.tasteLoss, liked: left.taste >= 0 };
   });
+  // 同じ一台でも、ゴーストの加点だけで技術点の優劣が変わる。
+  if (other.boost && other.score > mine.score && other.score - other.boost <= mine.score &&
+      regular.every(({ vote }) => vote.reason === "技術点が上")) {
+    return { cause: "ゴーストの技術点に＋" + number(other.boost), action: "仕上がりの点を少し上げよう" };
+  }
   return lossHint(rows, { ...mine, steps: { ...mine.steps, quality: mine.quality } }, { ...other.steps, quality: other.quality });
 }
 
@@ -388,6 +400,7 @@ export async function showDuelResult({ players, entries, result, rival, side, so
   // ゴーストの本気加点は総合点のみ。元の一台から完成品質を取り出す。
   const comparison = entries.map((entry, i) => ({
     ...entry, quality: qualityOf(i === 1 && ghost ? ghost.entry : entry), mix: i === 1 && conceal ? null : entry.mix,
+    boost: i === 1 && ghost ? entry.score - ghost.entry.score : undefined,
   }));
   const table = recipes(comparison,
     ghost ? [players[0], ghost] : players, sound, ghost?.reveal ? "決着後" : "非公開");
