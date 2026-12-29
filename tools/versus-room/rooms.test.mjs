@@ -566,3 +566,47 @@ test("実クライアントは連打数を一度だけ表示し、ミュート�
   assert.equal((await other()).step, "heat");
   assert.equal((await other()).grade, "A");
 });
+
+test("別々のリクエストで同時に作成・提供・再戦しても同じ席と一本分の勝敗を保つ", async t => {
+  const { DatabaseSync } = await import("node:sqlite");
+  const { readFileSync } = await import("node:fs");
+  const { actStored } = await import("./room-store.mjs");
+  const sql = new DatabaseSync(":memory:");
+  t.after(() => sql.close());
+  sql.exec(readFileSync(new URL("./0000_rooms.sql", import.meta.url), "utf8"));
+  // 問い合わせごとの await で読み取りと書き込みを交差させ、競合した操作を再実行する。
+  const db = {
+    prepare(query) {
+      const statement = sql.prepare(query);
+      return {
+        bind(...params) {
+          return {
+            async first() { return statement.get(...params) ?? null; },
+            async run() { return { meta: statement.run(...params) }; },
+          };
+        },
+      };
+    },
+  };
+  let now = 10_000;
+  const call = (action, data) => actStored(db, action, data, now);
+  const request = { ...player, bestOf: 3, attempt: "a".repeat(48) };
+  const [a, retry] = await Promise.all([call("create", request), call("create", request)]);
+  assert.deepEqual(auth(a), auth(retry));
+  const b = await call("join", { ...player, code: a.code, attempt: "b".repeat(48) });
+  const both = action => Promise.all([a, b].map(seat => call(action, auth(seat))));
+  await both("ready");
+  now += 3_001;
+  await Promise.all([call("submit", { ...auth(a), entry }), call("submit", { ...auth(b), entry: failed })]);
+  const [left, right] = await both("state");
+  assert.deepEqual(left.result, right.result);
+  assert.deepEqual(left.series.wins, [1, 0]);
+  await both("rematch");
+  const next = await call("state", auth(a));
+  assert.equal(next.round, 2);
+  assert.equal(next.phase, "lobby");
+  assert.deepEqual(next.series.wins, [1, 0]);
+  now += 300_000;
+  await assert.rejects(call("state", auth(next)), { status: 410 });
+  assert.equal(sql.prepare("SELECT count(*) AS n FROM vs_rooms").get().n, 0);
+});

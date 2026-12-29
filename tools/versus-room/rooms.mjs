@@ -1,5 +1,4 @@
-// #6148 二つの席と、いま作っている一台だけをプロセス内で預かる。攻略のセーブは読まない。
-import { randomBytes, randomInt } from "node:crypto";
+// #6148 二つの席と、いま作っている一台だけを預かる。攻略のセーブは読まない。
 import { CRAFT_GRADES } from "../../remake/js/craft/rank-hud.js";
 import { MAX_TAPS, STAMP_WINDOW, validStamp } from "../../remake/js/versus/stamps.js";
 import { RIVALS } from "../../remake/js/versus/rules.js";
@@ -13,6 +12,13 @@ const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const MINUTE = 60_000;
 const ONLINE = 15_000;
 const COUNTDOWN = 3_000;
+
+// Node と Worker 共通。合言葉の32文字と次の会場候補を等確率で選ぶ。
+function randomInt(count) {
+  const byte = new Uint8Array(1);
+  do crypto.getRandomValues(byte); while (byte[0] >= 256 - 256 % count);
+  return byte[0] % count;
+}
 
 export class RoomError extends Error {
   constructor(status, kind) {
@@ -30,7 +36,9 @@ function seat({ name, character, attempt }, now) {
   name = name.trim().normalize("NFC");
   check(name && [...name].length <= 10 && !/[<>\p{Control}\p{Bidi_Control}\p{Surrogate}\p{Zl}\p{Zp}]/u.test(name)
     && /[^\p{White_Space}\p{Default_Ignorable_Code_Point}]/u.test(name));
-  return { token: randomBytes(24).toString("base64url"), name, character, last: now, attempt };
+  const bytes = crypto.getRandomValues(new Uint8Array(24));
+  const token = btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_");
+  return { token, name, character, last: now, attempt };
 }
 
 // 受付直後の応答が届かなかった端末だけを元の席に戻す。鍵は snapshot には載せない。
@@ -56,9 +64,9 @@ function reset(room, rival, now) {
   }
 }
 
-function expired(room, now) {
+export function expiresAt(room) {
   // 提供後に端末を閉じても、まだ作っている相手を退室させない。
-  return now >= room.deadline || room.players.some(p => p && !p.entry && now - p.last >= 5 * MINUTE);
+  return Math.min(room.deadline, ...room.players.filter(p => p && !p.entry).map(p => p.last + 5 * MINUTE));
 }
 // 表示する連打数と、種類を変えても共通の送信上限を分ける。回数と時刻はサーバーで決める。
 function recordStamp(self, id, now) {
@@ -91,11 +99,10 @@ function snapshot(room, side, now) {
   };
 }
 
-// 同じプロセスでリクエストごとに同期的に一回処理。提出・開票・次戦への切り替えを分割しない。
-export function createRooms() {
-  const rooms = new Map();
+// 提出・開票・次戦への切り替えを分割しない。D1 の場合は該当する一室だけで実行する。
+export function createRooms(rooms = new Map()) {
   function sweep(now) {
-    for (const [code, room] of rooms) if (expired(room, now)) rooms.delete(code);
+    for (const [code, room] of rooms) if (now >= expiresAt(room)) rooms.delete(code);
   }
   function act(action, data, now) {
     check(data && typeof data === "object" && !Array.isArray(data));
@@ -131,7 +138,7 @@ export function createRooms() {
     const code = data.code.trim().toUpperCase();
     check(/^[A-HJ-NP-Z2-9]{6}$/.test(code));
     const room = rooms.get(code);
-    if (!room || expired(room, now)) {
+    if (!room || now >= expiresAt(room)) {
       rooms.delete(code);
       throw new RoomError(410, "expired");
     }

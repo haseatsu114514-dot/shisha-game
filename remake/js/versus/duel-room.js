@@ -1,3 +1,5 @@
+import { fetchRoom } from "./room-api.js";
+
 // 合言葉は部屋の入口。自分の席に戻る鍵は招待URLに載せず、このタブだけに持つ。
 const KEY = "suien_versus_room_v1";
 export const validCode = code => typeof code === "string" && /^[A-HJ-NP-Z2-9]{6}$/i.test(code.trim());
@@ -23,9 +25,8 @@ async function request(action, data) {
   const timeout = setTimeout(() => controller.abort(), 6000);
   let reply;
   try {
-    const response = await fetch("/api/versus/" + action, {
+    const response = await fetchRoom(action, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data),
-      mode: "same-origin", credentials: "omit", redirect: "error", cache: "no-store",
       signal: controller.signal, keepalive: action === "leave",
     });
     reply = await response.json();

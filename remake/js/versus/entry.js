@@ -15,6 +15,7 @@ import { victoryMark } from "./victory-mark.js";
 import { FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, level, levelGain,
   nextOpponent, completeMatch, lossCount, SSS_SCORE } from "./rules.js";
 import { VS_OFFICIAL_X_URL } from "./links.js";
+import { fetchRoom, roomOrigin } from "./room-api.js";
 
 installRotateGuard();
 installPhraseWrap(); // 画面の文字を語の途中で折らない（#6356）
@@ -153,24 +154,19 @@ const sizes = root.querySelector(".sv-size");
 const titleNotes = root.querySelector(".sv-title-notes");
 const officialX = titleNotes?.querySelector(".sv-official-x");
 if (officialX) officialX.href = VS_OFFICIAL_X_URL;
-// GitHub Pages は静的配信のみ。対戦サーバーの有無は遊ぶ人にURLで指定させない。
-const staticPages = location.hostname.endsWith(".github.io");
 let invite;
 async function roomsAvailable() {
-  if (staticPages) return false;
-  // 招待からは直接入る。接続が途切れても入力済みの合言葉で再試行できる。
-  if (invite) return true;
+  if (roomOrigin === null) return false;
+  // 公式版は友達と遊ぶ時だけ通信する。招待時も合言葉を残し、接続失敗後に再試行できる。
+  if (roomOrigin || invite) return true;
   try {
-    const response = await fetch("/api/versus/status", {
-      mode: "same-origin", credentials: "omit", redirect: "error", cache: "no-store",
-      signal: AbortSignal.timeout(1500),
-    });
+    const response = await fetchRoom("status", { signal: AbortSignal.timeout(1500) });
     return response.ok && (await response.json())?.ok === true;
   } catch { return false; } // 対戦サーバーがなくてもCPU戦は遊べる。
 }
 const free = el("button.sv-free", { type: "button" }, [el("span", "対戦モード")]);
 function syncInvite() {
-  invite = staticPages ? null : /^#room=([a-z0-9]{6})$/i.exec(location.hash)?.[1];
+  invite = roomOrigin === null ? null : /^#room=([a-z0-9]{6})$/i.exec(location.hash)?.[1];
   if (invite) free.dataset.invite = "1";
   else delete free.dataset.invite;
   free.lastElementChild.textContent = invite ? "招待を開く" : "対戦モード";
