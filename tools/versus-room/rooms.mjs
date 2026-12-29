@@ -30,6 +30,11 @@ function check(valid, status = 400, kind = "invalid") {
   if (!valid) throw new RoomError(status, kind);
 }
 
+function roomCode(value) {
+  check(typeof value === "string" && /^[A-HJ-NP-Z2-9]{6}$/i.test(value.trim()));
+  return value.trim().toUpperCase();
+}
+
 function seat({ name, character, attempt }, now) {
   check(attempt === undefined || (typeof attempt === "string" && /^[0-9a-f]{48}$/.test(attempt)));
   check(typeof name === "string" && CHARACTERS.includes(character));
@@ -111,32 +116,32 @@ export function createRooms(rooms = new Map()) {
       check(rival);
       const { bestOf = 1 } = data;
       check(bestOf === 1 || bestOf === 3);
+      const requested = data.code === undefined ? undefined : roomCode(data.code);
       sweep(now);
       if (data.attempt) {
         for (const room of rooms.values()) {
           if (room.createAttempt !== data.attempt) continue;
           // 席の再取得を終えた後も、部屋が残る間は遅れて届いた同じ作成要求を拒む。
           check(room.players[0].attempt, 409, "forbidden");
-          check(room.rival.id === rival.id && (room.series ? 3 : 1) === bestOf
+          check(room.requested === requested && room.rival.id === rival.id && (room.series ? 3 : 1) === bestOf
             && room.rival.seat === withSeat(rival, data.seat).seat);
           return retry(room, 0, data, now);
         }
       }
+      check(!rooms.has(requested), 409, "taken");
       check(rooms.size < 128, 503, "busy");
-      let code;
-      do {
+      let code = requested;
+      while (!code || rooms.has(code)) {
         code = Array.from({ length: 6 }, () => LETTERS[randomInt(LETTERS.length)]).join("");
-      } while (rooms.has(code));
-      const room = { code, createAttempt: data.attempt, round: 0, players: [seat(data, now), null] };
+      }
+      const room = { code, requested, createAttempt: data.attempt, round: 0, players: [seat(data, now), null] };
       if (bestOf === 3) room.series = startingSeries(rival.id);
       reset(room, withSeat(rival, data.seat), now);
       rooms.set(code, room);
       return snapshot(room, 0, now);
     }
 
-    check(typeof data.code === "string");
-    const code = data.code.trim().toUpperCase();
-    check(/^[A-HJ-NP-Z2-9]{6}$/.test(code));
+    const code = roomCode(data.code);
     const room = rooms.get(code);
     if (!room || now >= expiresAt(room)) {
       rooms.delete(code);

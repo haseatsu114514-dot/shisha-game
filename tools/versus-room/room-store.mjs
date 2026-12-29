@@ -82,6 +82,11 @@ export async function actStored(db, action, data, now = Date.now()) {
       `).bind(state, expiresAt(room), crypto.randomUUID(), room.code, row.version);
     }
     if ((await write.run()).meta.changes) return reply;
+    // 指定した合言葉を先に確保したのが同じ作成要求なら、次の周回で元の席を返す。
+    if (create && !room && data.code !== undefined) {
+      const owner = await db.prepare("SELECT attempt FROM vs_rooms WHERE code = ?").bind(reply.code).first();
+      if (owner && (!data.attempt || owner.attempt !== data.attempt)) throw new RoomError(409, "taken");
+    }
   }
   throw new RoomError(503, "busy");
 }

@@ -183,11 +183,13 @@ for (const button of [title, free]) {
   });
 }
 function replaceInviteHash(hash = "") {
+  const url = new URL(location.href);
+  url.hash = hash;
   try {
-    history.replaceState(history.state, "", location.pathname + location.search + hash);
+    history.replaceState(history.state, "", url.href);
   } catch {
     // 履歴の書き換えが制限された場合も、ページを再読込せず末尾だけを替える。
-    location.replace(hash || "#");
+    location.replace(url.href);
   }
 }
 function consumeInvite() {
