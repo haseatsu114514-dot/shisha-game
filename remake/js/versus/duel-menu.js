@@ -350,12 +350,12 @@ function setup(ui, config) {
       const player = { name: name.value.trim().normalize("NFC"), character: config.player.character };
       config.code = code.value.trim().toUpperCase();
       if (action !== "state" && !validName(player.name)) {
-        warn("名前は1〜10文字で入力してください");
+        warn("名前は1〜10文字　半角の「<」「>」は使えません");
         name.focus();
         return;
       }
       if (action === "join" && !validCode(config.code)) {
-        warn("合言葉は英数字6文字です");
+        warn("合言葉は半角英数字6文字　I・O・0・1は使えません");
         code.focus();
         return;
       }
