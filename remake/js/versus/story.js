@@ -1,6 +1,6 @@
 import { isInterrupted, watchGameVisibility } from "../core/rotate-guard.js";
 // 水煙VSの会話の画面。台本は script.js、その回のゲストの掛け合いは guests.js。
-import { faceFrame, faceIconUrl, realName, portraitInfo, preload } from "../core/data.js";
+import { DB, faceFrame, faceIconUrl, realName, portraitInfo, preload } from "../core/data.js";
 import { el } from "../core/util.js";
 import { loadVnFonts } from "../core/vn-fonts.js";
 import { createFrame, icon } from "../looks/vertical/frame.js";
@@ -118,7 +118,22 @@ const gaze = (rival, ids) => el("div.vs-gaze", { style: { "--beat": GAZE_MS + "m
 // 会話の配置は standingFrame が参照する元絵のまま、先読みと表示で同じ差分を引く。
 const actorSource = info => selectionPortrait(info.folder, info.face) ?? guestPortrait(info.folder, info.face) ?? info.src;
 
-// 高さは日常の会話と同じ（vertical/talk.js）。足元を画面高の138%、身長を118%基準にし、横は顔が中央に来る所に立たせる。
+// 通常立ち絵の頭頂（portrait_metrics.json の原画1200px）と靴底（ドット絵750px）。
+// 帽子・角・跳ね毛は身長に含めない。表情が変わっても拡大率は固定。
+const standingLimits = {
+  naru: [63, 712], ageha: [224, 734],
+  adam: [64, 711], minto: [84, 712], dr_charcoal: [77, 712],
+};
+function standingSize(id, src) {
+  const cm = DB.characters[id]?.height_cm;
+  if (!cm || !Object.hasOwn(standingLimits, id) || !src.startsWith("img/ui/versus/dot/")) return null;
+  const [crown, shoe] = standingLimits[id];
+  const foot = shoe / 750;
+  // はじめの従来の頭頂〜靴底を基準にし、CSS の scale(1.03) と原点 32% を含めて足元をそろえる。
+  const height = 115.2 * (cm / 172) / (foot - crown / 1200);
+  return { height, top: 140.5 - height * (foot + .03 * (foot - .32)) };
+}
+
 function actor(speaker, face) {
   // はじめの視点で進める。自分やお客さんの台詞では、直前の相手を画面に残す。
   if (speaker === "hajime" || speaker === "walkIn" || speaker in SEATS) return null;
@@ -126,7 +141,11 @@ function actor(speaker, face) {
   const src = actorSource(info);
   const pose = el("img.vt-actor", { src, alt: "", dataset: { id: speaker } });
   if (src !== info.src) pose.addEventListener("error", () => { pose.src = info.src; }, { once: true });
-  if (speaker !== "pakki") {
+  const size = standingSize(speaker, src);
+  if (size) {
+    pose.style.height = size.height + "%";
+    pose.style.top = size.top + "%";
+  } else if (speaker !== "pakki") {
     const height = 118 * (1 + (info.scale - 1) * .6) / info.h;
     pose.style.height = height + "%";
     pose.style.top = 138 - height * (1 - info.b) + "%";
@@ -139,7 +158,8 @@ function actor(speaker, face) {
     const shiftY = speaker === "tetsuko" && info.face === "sleep"
       ? ((faceFrame(info.folder, info.style)?.eye?.[1] ?? measured.y) - measured.y) * 1.03
       : measured.shiftY;
-    pose.style.setProperty("--eye-shift", shiftY / 1200 * 100 + "%");
+    const neutral = size && standingFrame({ ...info, face: "normal" }, info.src);
+    pose.style.setProperty("--eye-shift", (shiftY - (neutral?.shiftY ?? 0)) / 1200 * 100 + "%");
     pose.style.transformOrigin = axis + "% 32%";
   } else if (speaker !== "pakki") {
     const frame = faceFrame(info.folder, info.style);
