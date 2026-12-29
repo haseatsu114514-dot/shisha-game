@@ -47,6 +47,15 @@ class PreviewHandler(SimpleHTTPRequestHandler):
             self.end_headers()
             return BytesIO(b"{}")
         route = urlsplit(self.path).path
+        # 通常のプレビューは静的配信。対戦サーバー経由ではサーバー自身が応答する。
+        if route == "/api/versus/status":
+            body = b'{"ok":false}'
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            return BytesIO(body)
         if self.test_source_stage and route in {
             "/remake/", "/remake/index.html", "/remake/axe-throw.html", "/remake/camel-race.html",
             "/remake/desert-ride.html", "/remake/craft-preview.html", "/remake/continue-preview.html",

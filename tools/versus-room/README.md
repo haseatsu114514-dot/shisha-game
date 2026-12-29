@@ -1,6 +1,6 @@
 # 水煙VS　合言葉の部屋
 
-身内の試遊向けの、2席だけの対戦サーバーです。攻略やCPU戦には不要です。静的なサイト単独ではフレンド対戦は使えません。追加パッケージは不要です。
+[水煙VS](https://haseatsu114514-dot.github.io/shisha-game/remake/versus.html) のストーリー・CPU戦・挑戦状は静的配信で遊べます。合言葉で2人が同時に遊ぶときだけ、このサーバーを使います。ゲーム本体は同じ `remake/versus.html` です。追加パッケージは不要です。
 
 ## ローカルで二人分を試す
 
@@ -14,11 +14,13 @@ python3 remake/tools/serve_preview.py --port 8767
 node tools/versus-room/dev.mjs 8767
 ```
 
-1. 別々のブラウザか、通常とプライベートの2窓で [水煙VSを開く](http://127.0.0.1:8911/remake/versus.html?friends=1)。
+1. 別々のブラウザか、通常とプライベートの2窓で [水煙VSを開く](http://127.0.0.1:8911/remake/versus.html)。
 2. タイトルの「対戦モード」から「友達と」を選び、片方で部屋を作る。
 3. もう一方で合言葉を入力するか、招待URLを開く。例は `http://127.0.0.1:8911/remake/versus.html#room=XYZABC`。末尾6文字を今回の合言葉に入れ替える。
 
-開発用の入口は 127.0.0.1 の8911番に限り、ゲームの指定ファイルだけを中継します。接続確認は `GET /api/versus/status`、部屋の進行テストは `node --test tools/versus-room/rooms.test.mjs` です。
+「対戦モード」を開くと同じサイトの `GET /api/versus/status` を確認し、`{"ok":true}` が返ると「友達と」が表示されます。以前の `?friends=1` は不要です。招待の `#room=合言葉` はそのまま使えます。GitHub Pages では対戦サーバーへの通信を行いません。
+
+開発用の入口は 127.0.0.1 の8911番に限り、ゲームの指定ファイルだけを中継します。部屋の進行テストは `node --test tools/versus-room/rooms.test.mjs` です。
 
 ## ゲームとAPIを別プロセスにする場合
 
