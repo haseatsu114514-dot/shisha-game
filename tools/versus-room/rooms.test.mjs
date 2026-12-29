@@ -37,6 +37,125 @@ async function local(t) {
   return { url, post, pair, tick: n => { now += n; } };
 }
 
+test("作成・参加の応答だけが失われたら同じ操作で元の席へ戻れる", async t => {
+  const { post, tick } = await local(t);
+  const create = { ...player, bestOf: 3, attempt: "a".repeat(48) };
+  const a = await post("create", create);
+  assert.deepEqual(auth(await post("create", create)), auth(a));
+  await post("create", { ...create, bestOf: 1 }, 400);
+  const join = { ...player, code: a.code, attempt: "b".repeat(48) };
+  await post("join", { ...join, attempt: "short" }, 400);
+  const b = await post("join", join);
+  tick(16_000);
+  await post("join", { ...join, attempt: create.attempt }, 409);
+  await post("join", { ...join, name: "別名" }, 409);
+  await post("join", { ...player, code: a.code }, 409);
+  const resumed = await post("join", join);
+  assert.deepEqual(auth(resumed), auth(b));
+  assert.ok(resumed.players[1].online);
+  const host = await post("state", auth(a));
+  // 通常通信後に遅着した作成要求は、席を再取得せず新しい部屋も作らない。
+  await post("create", create, 409);
+  assert.ok(!JSON.stringify([host, resumed]).includes(join.attempt));
+  assert.ok(!JSON.stringify([host, resumed]).includes(create.attempt));
+  assert.ok(!JSON.stringify(host).includes(b.token));
+  await post("ready", auth(a));
+  assert.equal((await post("ready", auth(b))).phase, "countdown");
+  await post("join", join, 409);
+  await post("leave", auth(a));
+  await post("join", join, 410);
+  const expired = await post("create", create);
+  await post("join", { ...join, code: expired.code });
+  tick(300_000);
+  await post("join", { ...join, code: expired.code }, 410);
+});
+
+test("実クライアントは混雑と連続した応答消失をまたいで、同じ席だけに再試行する", async t => {
+  const { url, tick } = await local(t);
+  const { openRoom } = await import("../../remake/js/versus/duel-room.js");
+  const original = globalThis.fetch;
+  globalThis.window = new EventTarget();
+  globalThis.document = new EventTarget();
+  let now = 0;
+  t.mock.method(Date, "now", () => now);
+  t.after(() => {
+    globalThis.fetch = original;
+    delete globalThis.window;
+    delete globalThis.document;
+  });
+  for (const failure of ["busy", "network"]) {
+    let first, calls = 0;
+    globalThis.fetch = async (path, options) => {
+      calls++;
+      if (calls === 2 && failure === "busy") return Response.json({ error: "busy" }, { status: 429 });
+      const response = await original(new URL(path, url), options);
+      if (calls > 2) return response;
+      assert.equal(response.status, 200);
+      first ??= await response.json();
+      throw new TypeError("connection reset");
+    };
+    await assert.rejects(openRoom("create", player), /network/);
+    tick(240_000); now += 240_000;
+    await assert.rejects(openRoom("create", player), new RegExp(failure));
+    const wait = failure === "busy" ? 1000 : 90_000;
+    tick(wait); now += wait;
+    const client = await openRoom("create", player);
+    client.dispose();
+    assert.deepEqual(auth(client.state), auth(first), failure);
+  }
+});
+
+test("作成・参加の未着応答は再読込後も同じ席へ戻り、成功後は再試行情報を消す", async t => {
+  const { url } = await local(t);
+  const original = globalThis.fetch;
+  const storage = new Map();
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "sessionStorage");
+  Object.defineProperty(globalThis, "sessionStorage", { configurable: true, value: {
+    getItem: key => storage.get(key) ?? null,
+    setItem: (key, value) => storage.set(key, value),
+    removeItem: key => storage.delete(key),
+  } });
+  globalThis.window = new EventTarget();
+  globalThis.document = new EventTarget();
+  t.after(() => {
+    globalThis.fetch = original;
+    delete globalThis.window;
+    delete globalThis.document;
+    if (previous) Object.defineProperty(globalThis, "sessionStorage", previous);
+    else delete globalThis.sessionStorage;
+  });
+  // ページを作り直すごとにモジュール内の変数を捨て、このタブの保存内容だけ引き継ぐ。
+  let page = 0;
+  const reload = () => import(`../../remake/js/versus/duel-room.js?reload=${++page}`);
+  let code;
+  for (const action of ["create", "join"]) {
+    storage.clear();
+    const body = action === "create" ? { ...player, seat: "brass", bestOf: 3 }
+      : { name: player.name, character: player.character, code };
+    let first;
+    globalThis.fetch = async (path, options) => {
+      const reply = await original(new URL(path, url), options);
+      if (first) return reply;
+      first = await reply.json();
+      assert.equal(reply.status, 200);
+      // エラーの通知より先に再読み込みされても、選択を復元できる。
+      assert.deepEqual((await reload()).pendingSelection(), body);
+      throw new TypeError("connection reset");
+    };
+    await assert.rejects((await reload()).openRoom(action, body), /network/);
+    const client = await reload();
+    assert.deepEqual(client.pendingSelection(), body);
+    assert.equal(client.pendingSelection(first.code === "ABCDEF" ? "BCDEFG" : "ABCDEF"), null);
+    const room = await client.openRoom(action, body);
+    room.dispose();
+    assert.deepEqual(auth(room.state), auth(first));
+    code = first.code;
+    const next = await reload();
+    assert.equal(next.pendingSelection(), null);
+    assert.deepEqual(next.savedRoom(), { code, token: first.token });
+  }
+});
+
 test("同キャラ同名の席を区別し、両者の提供まで中身を伏せ、遅れて届いた通知を次戦に持ち越さない", async t => {
   const { post, pair, tick } = await local(t);
   const [a, b] = await pair();

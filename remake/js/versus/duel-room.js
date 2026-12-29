@@ -40,14 +40,81 @@ async function request(action, data) {
   return reply;
 }
 
+// 応答前に再読み込みされても同じ席を求められるよう、送信前にこのタブだけに控える。
+const PENDING = "suien_versus_open_v1";
+const RETRY_WINDOW = 5 * 60_000;
+let pendingOpen;
+
+function remember(value) {
+  pendingOpen = value;
+  try {
+    if (value) sessionStorage.setItem(PENDING, JSON.stringify(value));
+    else sessionStorage.removeItem(PENDING);
+  } catch { /* 保存不可でも同じ画面では再試行できる。 */ }
+}
+
+function pending() {
+  if (pendingOpen === undefined) {
+    try { pendingOpen = JSON.parse(sessionStorage.getItem(PENDING)); }
+    catch { remember(null); }
+  }
+  if (pendingOpen == null) return null;
+  const { action, body, attempt, until } = pendingOpen;
+  const left = until - Date.now();
+  if (Number.isFinite(until) && left > 0 && left <= RETRY_WINDOW
+      && typeof attempt === "string" && /^[0-9a-f]{48}$/.test(attempt)
+      && typeof body?.name === "string" && typeof body.character === "string"
+      && (action === "join" ? validCode(body.code)
+        : action === "create" && typeof body.shop === "string"
+          && (body.seat == null || typeof body.seat === "string") && [1, 3].includes(body.bestOf ?? 1))) {
+    return pendingOpen;
+  }
+  remember(null);
+  return null;
+}
+
+// メニューに渡すのは選択内容だけ。別の招待を開いた場合は新しい合言葉を優先。
+export function pendingSelection(invite) {
+  const current = pending();
+  if (!current) return null;
+  const { action, body } = current;
+  if (invite && (action !== "join" || invite.toUpperCase() !== body.code)) return null;
+  return selection(action, body);
+}
+
+// 入力順や省略された既定値に依存せず、作成・参加に必要な項目だけを控える。
+function selection(action, { name, character, code, shop, seat, bestOf = 1 }) {
+  return action === "join" ? { name, character, code: code.trim().toUpperCase() }
+    : { name, character, shop, seat: seat ?? undefined, bestOf };
+}
+
+function opening(action, body) {
+  if (action === "state") return { ...body, resume: true };
+  const current = pending();
+  const choice = selection(action, body);
+  if (current?.action !== action || JSON.stringify(current.body) !== JSON.stringify(choice)) {
+    const bytes = crypto.getRandomValues(new Uint8Array(24));
+    const attempt = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
+    remember({ action, body: choice, attempt, until: Date.now() + RETRY_WINDOW });
+  }
+  return { ...body, attempt: pendingOpen.attempt };
+}
+
 export async function openRoom(action, body) {
   let state;
+  const data = opening(action, body);
   try {
-    state = await request(action, action === "state" ? { ...body, resume: true } : body);
+    state = await request(action, data);
   } catch (e) {
+    if (pendingOpen && pendingOpen.attempt === data.attempt) {
+      // 再送の応答も失った場合は、サーバーが席を更新した可能性がある。混雑中は元の試行を残す。
+      if (e.message === "network") remember({ ...pendingOpen, until: Date.now() + RETRY_WINDOW });
+      else if (e.message !== "busy") remember(null);
+    }
     if (action === "state" && ended(e.message)) forget(body);
     throw e;
   }
+  if (data.attempt && pendingOpen?.attempt === data.attempt) remember(null);
   const seat = { code: state.code, token: state.token };
   try { sessionStorage.setItem(KEY, JSON.stringify(seat)); } catch { /* 保存不可 */ }
 
