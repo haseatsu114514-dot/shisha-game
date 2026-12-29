@@ -1,6 +1,6 @@
 // 記念写真用。提供と同じ正射影の一台を、画面に挿入せずに透過画像へまとめる。
 import { equippedRigId } from "../../core/home-rig-pick.js";
-import { equippedHandleSkin, equippedSkin, RIG_SKINS } from "../../core/tool-skins.js";
+import { equippedHandleSkin, equippedSkin, rigAppearance, RIG_SKINS } from "../../core/tool-skins.js";
 import { imageToDataUrl, loadImage, svgToDataUrl } from "../../core/share-image.js";
 import { rigProjection, servedArt, servedLayout, servedPart } from "../../craft/served-art.js";
 import { colorHose, finishRig, mountDeskMouthpiece } from "./craft/hose.js";
@@ -41,11 +41,11 @@ function crop(ctx) {
   return out;
 }
 
-/** 現在の装備を撮る。自前の台がないときは大会と同じ公式台を使う。 */
+/** 現在の装備を撮る。支給台でも同じ標準外観・着せ替えを使う。 */
 export async function rigPortrait(owner) {
   // 宵月は専用モデルを持たず、装備中の台の上に仕上げを重ねる。
-  const skin = equippedSkin(owner, "rig");
-  const model = skin?.model ?? RIG_SKINS[equippedRigId(owner)].model;
+  const skin = rigAppearance(owner);
+  const model = skin.model ?? RIG_SKINS[equippedRigId(owner)].model;
   const { width, center, size, px } = rigProjection(model);
   const scene = document.createElementNS(SVG, "svg");
   function picture(key, x, y, w, h) {

@@ -6,7 +6,7 @@ import { TOURNAMENT_VENUE_BG } from "./tournament-venues.js";
 import { imgFileUrl } from "./img-file.js";
 import { rigProjection, servedArt, servedPart } from "../craft/served-art.js";
 import { pickHomeRigId, SUMI_RIG, PRO_RIG } from "./home-rig-pick.js";
-import { equippedSkin } from "./tool-skins.js";
+import { rigAppearance } from "./tool-skins.js";
 
 // Blenderの透過PNG原寸と不透明部分の外接矩形。背景・ショップ・くじで同じ絵を使う。
 function standArt(file, width, crop) {
@@ -42,8 +42,8 @@ export function homeRigFile(id) {
 
 // 使用中の台にだけスキンを重ねる。撮影小道具や商品一覧は元の絵を参照する。
 function displayedRig(prop) {
-  const skin = prop.owned !== SUMI_RIG && equippedSkin(state, "rig");
-  if (!skin) return prop;
+  if (prop.owned === SUMI_RIG) return prop;
+  const skin = rigAppearance(state);
   // 所持台の外観はその台の原寸・切り抜き・設置高で描く。シリーズ専用の絵は特注台と同形。
   const art = homeRigProp(skin.id) ?? { ...CUSTOM_STAND, image: skin.image };
   return { ...art, owned: prop.owned, model: skin.model };

@@ -4983,7 +4983,9 @@ await sourceStageSuite(part ? `look_vertical_${part}` : "look_vertical", async (
       const gear = prepareServing(cs);
       await Promise.all([...gear.querySelectorAll("img")].map(i => i.decode()));
       const shop = prepareServing({ ...cs, mode: "tutorial" });
+      equipSkin(s, "rig", "stand_custom_melty");
       const limited = prepareServing({ ...cs, equip: { ...cs.equip, rig: "stand_custom_melty" } });
+      equipSkin(s, "rig", null);
       const four = prepareServing({ ...cs, place: "four", coalTypes: Array(4).fill("dense_cube_charcoal") });
       const fourLid = four.querySelector(".vtc-serve-hms");
       await fourLid.decode();
@@ -4999,7 +5001,7 @@ await sourceStageSuite(part ? `look_vertical_${part}` : "look_vertical", async (
         } };
       }
       return {
-        rig: gear.dataset.rig, fourLid: fourLid.src.split("/").pop(),
+        equipped: cs.equip.rig, rig: gear.dataset.rig, fourLid: fourLid.src.split("/").pop(),
         stockHose: !!shop.querySelector("[data-hose-skin]"),
         limitedHose: limited.querySelector('[data-hose-skin="ruby"] image')?.href.baseVal.split("/").pop(),
         parts: [...gear.querySelectorAll("[data-equipment]")].map(i => [i.dataset.equipment, i.src.split("/").pop(), i.style.filter]),
@@ -5008,7 +5010,8 @@ await sourceStageSuite(part ? `look_vertical_${part}` : "look_vertical", async (
         blind: result({ blindService: true }), home: result({ mode: "home" }),
       };
     });
-    assert.equal(summary.rig, "stand_stainless", "the session keeps its chosen stand");
+    assert.equal(summary.equipped, "stand_stainless", "the session keeps its chosen stand");
+    assert.equal(summary.rig, "stand_stainless", "標準の見た目は装備した台にかかわらずステンレス台");
     assert.equal(summary.stockHose, false, "店の見本台には選んだ色を重ねない");
     assert.equal(summary.limitedHose, "hose_served_stand_custom.webp", "限定台も特注台のホースと同じ形");
     await checkHose(page.locator(".vtc-serve-model"), "ruby", "served_stand_stainless");
@@ -5518,7 +5521,7 @@ await sourceStageSuite(part ? `look_vertical_${part}` : "look_vertical", async (
   await check("equipped-glass-in-the-water-step", async page => {
     await waitScene(page, "title");
     for (const [mode, rig, model, rim] of [
-      ["rehearsal", "stand_walnut", "stand_walnut", 123],
+      ["rehearsal", "stand_walnut", "stand_stainless", 87],
       ["home", "home_rig_set", "tabletop", 370],
     ]) {
       await page.evaluate(async ({ rig, mode }) => {
