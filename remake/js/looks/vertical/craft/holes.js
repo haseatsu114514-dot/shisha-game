@@ -12,6 +12,7 @@ import { PRESS, RINGS, STANDARD_OPENINGS, foilWarmupLevel } from "../../../craft
 import { HOLE_TEMPLATES, DEFAULT_HOLE_TEMPLATE, ringsForTemplate } from "../../../craft/holes_templates.js";
 import { TUTORIAL_STEP_HELP } from "../../../craft/bench-ui.js";
 import { sayLines, speech } from "./tutorial.js";
+import { createHolePractice } from "./holes-drill.js";
 
 // 箔の上の穴の半径（箔の幅を200とした値。試作の HOLE_R）。本編の穴の深さ（.foil-hole の shallow・small・wide・large）ごと
 // 2026-12-05 #4874: 旧 3／4／5 は小さすぎて（画面で直径 5〜9px・差は1〜2px）針先の輪の内側に隠れ、浅い／深いの差が見えなかった。
@@ -132,7 +133,11 @@ export const holesView = {
     const plan = versus ? el("div.sv-foil-plan") : null;
     const info = el("div.vtc-packinfo.vtc-ht-info", { role: "status", "aria-live": "polite", dataset: { test: "vt-holes-info" } }, plan ? [el("small", "穴を開ける順番"), plan] : [infoDraw, infoHeat]);
     const start = el("button.vtc-ok.vtc-ht-ok", { type: "button", "aria-label": "この配置で穴あけを始める", dataset: { test: "vt-holes-start" } }, [el("span.vtc-ok-t", { text: "決定" })]);
-    const choose = el("div.vtc-ht", [cards, info, start]);
+    const practice = versus ? createHolePractice(hold, NEEDLE_SVG) : null;
+    const drill = practice && el("button.sv-foil-practice", {
+      type: "button", "aria-haspopup": "dialog", onclick: () => { if (chooser()) practice.open(drill); },
+    }, "穴あけを練習");
+    const choose = el("div.vtc-ht", [cards, info, drill, start, practice?.dialog]);
     // ---- 穴あけ
     const verb = el("small.vtc-lab", { text: "刺す" });
     const poke = el("button.vtc-ok.vtc-hold.vtc-poke", { type: "button", "aria-label": "刺す（長押し）", dataset: { test: "vt-holes-poke" } }, [
@@ -311,6 +316,7 @@ export const holesView = {
         if (infoHeat.textContent !== step.heat) infoHeat.textContent = step.heat;
       }
       start.disabled = !explaining && (paused || step.disabled);
+      if (drill) drill.disabled = paused || explaining;
       attr(start, "aria-label", step.startLabel);
       ctrlSig = "choose|";
     }
@@ -477,6 +483,7 @@ export const holesView = {
         poke.disabled = !explaining && (paused || active.disabled) && !poke.classList.contains("pressing");
       },
       leave() {
+        practice?.close();
         cancelAnimationFrame(reactRaf); reactRaf = 0;
         bindPunch(null);
         panel = null;

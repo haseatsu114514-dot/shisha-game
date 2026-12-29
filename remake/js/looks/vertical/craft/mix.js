@@ -300,6 +300,7 @@ export const mixView = {
       }
       for (const item of rows) item.tile.hidden = !!genre && !item.families.includes(genre);
       const visible = rows.filter(item => !item.tile.hidden);
+      if (summary) shelf.toggleAttribute("data-filtered", !!genre);
       shelf.style.setProperty("--shelf-columns", Math.max(1, Math.min(visible.length, 3)));
       shelf.toggleAttribute("data-overflow", visible.length > 3);
       prev.hidden = next.hidden = visible.length <= 3;

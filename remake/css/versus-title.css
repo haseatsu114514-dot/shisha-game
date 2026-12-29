@@ -786,11 +786,11 @@
   padding: 1.6cqh 3cqw;
   background: #170e25e8;
   border-block: 1px solid #d7b6ff80;
-  font-size: 4cqw;
+  font-size: max(12px, 4cqw);
 }
 .sv-letter-talk p {
   display: grid;
-  grid-template-columns: 3.7em 1fr;
+  grid-template-columns: 3.1em 1fr;
   gap: 1cqw;
   margin: 0;
 }
@@ -800,6 +800,7 @@
 .sv-letter button {
   appearance: none;
   border: none;
+  min-height: 44px;
   padding: 1.4cqh 1cqw;
   background: #ffe375;
   color: #1c102a;
@@ -810,3 +811,25 @@
 }
 .sv-letter button:active { transform: translateY(2px); }
 .sv-letter button:focus-visible { outline: 3px solid white; outline-offset: 2px; }
+.sv-letter-actions { display: grid; gap: clamp(7px, 1.25cqh, 12px); }
+.sv-letter button.sv-letter-quick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .9em;
+  padding: .28em .8em;
+  color: #fff6e7;
+  font-size: max(14px, 4.35cqw);
+  background: #241436;
+  border: 1px solid #bea2e688;
+  box-shadow: none;
+}
+.sv-letter-quick b {
+  min-width: 3.3em;
+  padding: .15em .4em;
+  color: #fff6e7;
+  background: #554564;
+  text-align: center;
+  font-size: .9em;
+}
+.sv-letter-quick[aria-pressed="true"] b { color: #281240; background: #ffe375; }

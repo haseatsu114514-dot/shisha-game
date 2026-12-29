@@ -344,12 +344,25 @@
   box-shadow: inset 0 1px #8776aa80;
   background: #352e57;
 }
+.vd-fields .vd-cpu > b { width: 2.35em; }
+#versus .vd-fields .vd-level {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: clamp(12px, 3.8cqw, 14px);
+  white-space: nowrap;
+}
+.vd-level-hint {
+  padding: .3em .45em 0;
+  color: #e3dcfc;
+  font: 700 13px/1.35 var(--font);
+  text-wrap: balance;
+}
 #versus .vd-select :is(.vd-level,.vd-series button)[aria-pressed="true"] {
   background: #6545a4;
   color: white;
   box-shadow: inset 0 -3px #cabbff, inset 0 1px #cabbff;
 }
-.vd-select :is(.vd-level,.vd-series button)[aria-pressed="true"]::before {
+.vd-select .vd-series button[aria-pressed="true"]::before {
   content: "";
   display: inline-block;
   width: .9em;
@@ -444,13 +457,38 @@
 .vd-notice { margin: 0; font: 700 max(var(--vd-caption,12px),3.4cqw)/1.42 var(--font); text-wrap: balance; color: #fff7dc; }
 #versus .vd-menu footer button { min-height: var(--tap); }
 .vd-menu footer { display: grid; grid-template-columns: 31% 1fr; padding: 0 4cqw; gap: 2cqw; }
-/* キャラ選択中は絵と席の切替に集中。対戦条件は別の操作面へまとめる。 */
+/* CPU戦の会場とルールを勝負開始の前に出し、この行から設定を開く。 */
 .vd-select footer { grid-template-columns: 23% 24% 1fr; }
+.vd-select footer:has(.vd-settings[data-cpu]) { grid-template-columns: 23% 1fr; }
 #versus .vd-select footer .vd-settings {
   font: 900 max(15px,4cqw)/1.2 var(--font);
   background: #50392c;
   box-shadow: inset 0 2px #dfb579, inset 0 -4px #2e1c17;
 }
+#versus .vd-select footer .vd-settings[data-cpu] {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 2.6cqw;
+  gap: 2cqw;
+  font-size: max(calc(12px / var(--sv-scale, 1)), 3.45cqw);
+}
+.vd-conditions {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  flex-wrap: wrap;
+  gap: .12em .55em;
+  line-height: 1.1;
+}
+.vd-conditions[hidden] { display: none; }
+.vd-conditions span { white-space: nowrap; }
+.vd-conditions span:first-child { color: var(--gold); }
+.vd-conditions span + span { padding-inline-start: .5em; border-inline-start: 1px solid #aa97de; }
+.vd-settings[data-cpu] > b { flex: none; white-space: nowrap; }
+.vd-settings[data-cpu] > b::after { content: " ▶"; font-size: .7em; }
 #versus .vd-select footer .sv-go { padding-right: 4cqw; }
 #versus .vd-select footer .sv-go::after { right: 6%; }
 

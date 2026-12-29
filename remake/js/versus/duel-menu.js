@@ -7,14 +7,14 @@ import { FINAL, RIVALS } from "./rules.js";
 import { fighterArt } from "./cast.js";
 import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { rivalTools } from "./duel-tools.js";
-import { MAX_FLAVOR_EDGE, SPECIALTIES } from "./duel-rules.js";
+import { CPU_DIFFICULTIES, MAX_FLAVOR_EDGE, SPECIALTIES } from "./duel-rules.js";
 import { validName } from "./ghost-link.js";
 import { drawSeat, withSeat } from "./duel-panel.js";
 import { duelFaceUrl } from "./duel-face.js";
 import { openRoom, pendingSelection, savedRoom, validCode } from "./duel-room.js";
 
 export const names = { hajime: "はじめ", ...Object.fromEntries([...RIVALS, FINAL].map(r => [r.id, r.name])) };
-const skills = { easy: "やさしい", normal: "ふつう", hard: "強い" };
+const formatLabel = n => n === 1 ? "1戦勝負" : "3本勝負";
 export const errors = {
   expired: "部屋が閉じました 新しい合言葉で遊べます", forbidden: "この席には戻れません",
   full: "この部屋は満席です", invalid: "名前と合言葉を確認してください",
@@ -186,15 +186,22 @@ function setup(ui, config) {
     const cast = el("div.vd-cast", { role: "group", "aria-label": "キャラを選ぶ" });
     const room = el("div.vd-online");
     const owner = el("b");
-    const difficulty = el("div.vd-row.vd-cpu", { role: "group", "aria-label": "CPUの強さ" }, [el("b", "CPU"), ...Object.entries(skills).map(([id, label]) =>
-      button("vd-level", label, () => { config.skill = id; sound("cursor"); updateLevel(); }))]);
+    const levels = Object.entries(CPU_DIFFICULTIES).map(([id, { label }]) => {
+      const pick = button("vd-level", label, () => { config.skill = id; sound("cursor"); updateLevel(); });
+      return [id, pick];
+    });
+    const levelHint = el("p.vd-level-hint", { role: "status" });
+    const difficulty = el("div.vd-difficulty", [
+      el("div.vd-row.vd-cpu", { role: "group", "aria-label": "CPUの強さ" }, [el("b", "CPU"), ...levels.map(([, pick]) => pick)]),
+      levelHint,
+    ]);
     const format = el("div.vd-row.vd-series", { role: "group", "aria-label": "対戦形式" }, [
       el("b", "ルール"),
       ...[1, 3].map(n => el("button", { type: "button", dataset: { bestOf: n }, onclick() {
         config.bestOf = n;
         sound("cursor");
         updateAction();
-      } }, n === 1 ? "1戦勝負" : "3本勝負")),
+      } }, formatLabel(n))),
     ]);
     const stage = el("div.vd-stage");
     // 自店を設定できるのは1Pだけ。CPUのキャラを編集中でも審査員の表は自分の味と見比べる。
@@ -204,6 +211,7 @@ function setup(ui, config) {
       config.rival = withSeat(RIVALS[(index + RIVALS.length + delta) % RIVALS.length], config.rival.seat);
       sound("cursor");
       stage.replaceChildren(venue(config.rival, changes, sound, host));
+      updateConditions();
       focusOn(stage.querySelector(delta > 0 ? ".next" : ".prev"));
     };
 
@@ -230,6 +238,7 @@ function setup(ui, config) {
       notice.textContent = join ? "相手のお店とルールで対戦！"
         : config.bestOf === 3 ? "先に2勝！ 引き分けは同じ店で再戦"
         : config.friend ? "招待を受けたら合言葉を入力" : "左右の矢印で対戦するお店を変更";
+      updateConditions();
     }
     const heading = el("h1", "選手選択");
     const mode = friends && button("vd-mode", "", () => {
@@ -242,7 +251,10 @@ function setup(ui, config) {
       return { name: [...name.value.trim()].slice(0, 10).join("") || names[config.player.character], character: config.player.character };
     }
     function updateLevel() {
-      [...difficulty.querySelectorAll("button")].forEach((b, i) => b.setAttribute("aria-pressed", String(config.skill === Object.keys(skills)[i])));
+      for (const [id, pick] of levels) pick.setAttribute("aria-pressed", String(config.skill === id));
+      const { benchmark } = CPU_DIFFICULTIES[config.skill];
+      levelHint.textContent = "味と吸い感を合わせて " + benchmark + "点前後で接戦";
+      updateConditions();
     }
     function refresh() {
       owner.textContent = config.friend ? "名前" : "1P名";
@@ -323,11 +335,27 @@ function setup(ui, config) {
       if (!stage.firstElementChild) stage.append(venue(config.rival, changes, sound, host));
       if (!options.open) options.showModal();
     }
-    const settings = button("vd-settings", "設定", () => {
+    const settingsLabel = el("b", "設定");
+    const conditions = el("span.vd-conditions");
+    const settings = button("vd-settings", null, () => {
       sound("confirm");
       showOptions();
     });
+    settings.append(conditions, settingsLabel);
     settings.setAttribute("aria-haspopup", "dialog");
+    function updateConditions() {
+      settings.toggleAttribute("data-cpu", !config.friend);
+      conditions.hidden = config.friend;
+      settingsLabel.textContent = config.friend ? "設定" : "対戦設定";
+      if (config.friend) {
+        settings.removeAttribute("aria-label");
+        return;
+      }
+      const cpuLabel = "CPU " + CPU_DIFFICULTIES[config.skill].label;
+      const current = [cpuLabel, config.rival.shop, config.bestOf === 1 ? "1戦" : "3本"];
+      conditions.replaceChildren(...current.map(label => el("span", label)));
+      settings.setAttribute("aria-label", [cpuLabel, config.rival.shop, formatLabel(config.bestOf), "対戦設定"].join("、"));
+    }
     options.addEventListener("close", () => {
       if (screen.inert || !screen.isConnected) return;
       sound("cursor");

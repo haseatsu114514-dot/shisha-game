@@ -12,6 +12,7 @@ import { drawLabel, drawResistance } from "../craft/draw-feel.js";
 import { DRAW_LEVELS, hasOppositeFans, onDrawScale } from "../core/judge-preferences.js";
 import { markGenreTabs } from "./judges.js";
 import { MIX_LIMIT, ONE_PAN } from "./rules.js";
+import { workHint } from "./feedback.js";
 import { versusRank } from "./rank.js";
 import { DUEL_LINES } from "./duel-lines.js";
 import { makerPoses } from "./duel-poses.js";
@@ -23,18 +24,12 @@ import { createPartCall } from "./part-call.js";
 
 // 本編で△になった操作があれば、再戦の前に一つだけ振り返る。味の正解は教えない。
 export function retryTip(cs) {
-  const tips = {
-    holes: "ひし形で針を押し 金色で離そう",
-    heat: "炭は白く光った順に取ろう",
-    steam: "囲まれる前にリフレッシュを使おう",
-    pull: "温度計が虹に入ったら提供しよう",
-  };
-  const weak = Object.keys(tips).filter(id => {
+  const steps = {};
+  for (const id of ["holes", "heat", "steam", "pull"]) {
     const step = cs[id];
-    return !step?.skipped && Number.isFinite(step?.score) && evaluationOf(step.score).kind === "bad";
-  });
-  weak.sort((a, b) => cs[a].score - cs[b].score);
-  return tips[weak[0]];
+    if (!step?.skipped && Number.isFinite(step?.score) && evaluationOf(step.score).kind === "bad") steps[id] = step.score;
+  }
+  if (Object.keys(steps).length) return workHint(steps).action;
 }
 
 // 水・詰め方・穴の合計が仕上がり。両端に好みが分かれた時は「普通」の効果も示す。
@@ -193,7 +188,7 @@ function coachFor(cs, { first, retry, judges, avatar }) {
   return { lessonCoach, lessonHelp, onMixSelection };
 }
 
-export async function runVersusCraft({ rival, again = false, judges, flavorIds, stats, first, retry, final = false, equipment, stage, duelOpponent, avatar }) {
+export async function runVersusCraft({ rival, again = false, judges, flavorIds, stats, first, retry, final = false, equipment, stage, duelOpponent, avatar, onFailure }) {
   // 専用ページの一時状態。連戦しても前の一台の疲労を持ち越さない。
   Object.assign(state.stats, stats);
   state.stamina = maxStamina();
@@ -241,14 +236,17 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
     const resistance = onDrawScale(drawResistance(cs));
     const draw = shisha ? { feel: drawLabel(resistance), resistance } : { feel: null };
     // フリー対戦の審査へ渡すのは完成した一台だけ。
+    if (cs.failed) onFailure?.(cs.failed);
+    const steps = { water: cs.waterResult?.score ?? null, pack: null, holes: cs.holes?.score ?? null,
+      heat: cs.heat?.score ?? null, steam: cs.steam?.score ?? null, pull: cs.pull?.score ?? null };
     if (duelOpponent) return {
       mix: Object.fromEntries(Object.entries(cs.mix).filter(([, grams]) => grams > 0)),
       score, equipment, failed: !!cs.failed, ...draw,
-      steps: { water: cs.waterResult?.score ?? null, pack: null, holes: cs.holes?.score ?? null,
-        heat: cs.heat?.score ?? null, steam: cs.steam?.score ?? null, pull: cs.pull?.score ?? null },
+      steps,
     };
     return {
-      mix: cs.mix, failed: cs.failed, tip: retryTip(cs),
+      mix: cs.mix, failed: cs.failed,
+      steps: { ...steps, holes: cs.holes?.skipped ? null : steps.holes, quality: shisha?.craftQuality },
       score, ...draw,
     };
   } catch (error) {

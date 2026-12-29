@@ -408,7 +408,7 @@ body:has(.sv-duel-result) .vd-stamps > .vd-bubble:not(:empty) {
 .sv-dr-work th { background: var(--enamel); color: var(--paper); }
 .sv-dr-work th svg { display: block; margin: 0 auto .14em; width: min(1.45em,5cqh); color: #ffe780; }
 .sv-dr-work tr:nth-child(2) th, .sv-dr-work tr:nth-child(4) th { background: #542e8b; }
-.sv-dr-work tr:nth-child(-n+5) td { font-size: 1.15em; font-style: italic; }
+.sv-dr-work tr:nth-child(-n+6) td { font-size: 1.15em; font-style: italic; }
 .sv-dr-work tr + tr td { border-top: 1px solid #e1d4ec; }
 .sv-dr-work td.best { background: var(--tint); }
 .sv-dr-work td.best span { display: inline-block; padding-inline: .48em; background: var(--color); clip-path: var(--menu-cut); }
@@ -423,7 +423,7 @@ body:has(.sv-duel-result) .vd-stamps > .vd-bubble:not(:empty) {
 .sv-dr-kit .art { height: 100%; aspect-ratio: var(--ratio); }
 @container comparison (height < 21em) {
   .sv-dr-work th svg, .sv-dr-kit { display: none; }
-  .sv-dr-work tr:nth-child(-n+5) td { font-size: 1em; }
+  .sv-dr-work tr:nth-child(-n+6) td { font-size: 1em; }
   .sv-dr-work tr:last-child > * { vertical-align: middle; }
 }
 #versus .sv-duel-result.is-comparing { grid-template-rows: minmax(0,var(--dr-header,24%)) minmax(0,1fr) max(var(--tap),6cqh) max(var(--tap),7cqh); }
@@ -857,3 +857,22 @@ body:has(.sv-duel-result) .vd-stamps > .vd-bubble:not(:empty) {
   background: #ffda6c;
   clip-path: polygon(14% 0,100% 0,100% 100%,0 100%);
 }
+
+/* 開票が済んだら選手名の下に入れる。比較中は表に高さを戻す。 */
+.sv-duel-result:not(.is-comparing) header:has(.sv-dr-hint) {
+  grid-template-rows: minmax(0,1fr) auto auto auto;
+  .sv-dr-player { grid-row: 1 / 4; }
+}
+.sv-dr-hint {
+  grid-area: 4 / 1 / 5 / -1;
+  display: grid;
+  justify-items: center;
+  padding: .3em 1em;
+  background: var(--night);
+  color: white;
+  font: 900 max(var(--caption),3.9cqw)/1.4 var(--font);
+  text-align: center;
+  & b { color: var(--yellow); }
+}
+.sv-duel-result.is-comparing .sv-dr-hint { display: none; }
+.sv-dr-work tr:first-child th { font-size: max(var(--caption),.85em); }

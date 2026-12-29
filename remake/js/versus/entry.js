@@ -98,7 +98,6 @@ function warmDetails(rival) {
   judgeIcons(rival, judgeEntries(rival));
   if (rival.reward) rewardBox(cardFor(rival), rival);
 }
-const seatName = ({ code }) => code ?? "店主";
 const action = (label, onclick, cls = "sv-go") => el("button." + cls, { type: "button", text: label,
   onclick: () => { sound("confirm"); onclick(); } });
 // 最初はタイトルで使う2音だけ。対戦相手の選択音は札を並べる時に準備する。
@@ -608,46 +607,29 @@ async function battle(rival, retry = false) {
   } catch (error) { failed(error); }
 }
 
-function nextTip(rival, { won, failed, tip }) {
-  if (won) {
-    if (rival.id === FINAL.id) return progress.elapsedMs == null
-      ? "最後に勝利の一台を記念カードに！" : "最後にクリアタイム入りの記念カード！";
-    if (progress.defeated.length === RIVALS.length) return "４店撃破！ 次は差出人と勝負！";
-    return "次はどの店に この味を持ち込もう？";
-  }
-  if (failed === "cold") return "右のオレンジで「吸う」";
-  if (failed === "leaf") return "赤い葉が残るうちに提供";
-  if (failed === "burnt") return "熱い時は左の青で「吸う」";
-  if (tip) return tip;
-  return rival.id === FINAL.id ? "あの4人 何を楽しみにしてたっけ？" : "審査員の好みを見てから 葉を選ぼう";
+function victoryTip(rival) {
+  if (rival.id === FINAL.id) return progress.elapsedMs == null
+    ? "最後に勝利の一台を記念カードに！" : "最後にクリアタイム入りの記念カード！";
+  if (progress.defeated.length === RIVALS.length) return "４店撃破！ 次は差出人と勝負！";
+  return "次はどの店に この味を持ち込もう？";
 }
 
 // 吸い出しの針をどちらで止めるか、実際のダイヤルと同じ色と向きで示す。
-function retryGuide(failure, advice) {
-  const cause = { burnt: "焦げてしまった…", cold: "冷めてしまった…", leaf: "香りが抜けてしまった…" }[failure];
+function retryGuide(failure, { cause, action }) {
   const icon = failure === "leaf"
     ? el("img", { src: "img/ui/making/ui_mockup_flavor_leaf.webp", alt: "" })
     : el("span.sv-retry-dial", { "aria-hidden": "true" }, [el("i")]);
   return el("div.sv-retry", { dataset: { cause: failure } }, [
-    icon, el("small", cause), el("p.sv-tip", advice),
+    icon, el("small", cause), el("p.sv-tip", action),
   ]);
 }
 
-// △があれば作業台の助言を優先。なければ開票で実際に聞いた声を一つだけ残す。
-// 味の相性や必要量は参照しない。決選で全員が見送りの場合も発言を取り違えない。
-function rematchVoice(rival, { won, failed, ballots, tip }) {
-  if (won || failed || tip) return;
-  const votes = ballots.filter(v => v.winner === rival.id);
-  return rival.id === FINAL.id ? votes[0] : votes.at(-1);
-}
-
-function rematchNote(rival, voice, game, advice) {
-  const src = voice ? game.ballotIcon(rival, voice) : "img/ui/face_icons/new/face_pakki.webp";
-  const role = !voice ? "次の一台" : seatName(voice);
+function rematchNote(rival, { guest, cause, action }, game) {
+  const src = guest ? game.ballotIcon(rival, guest) : "img/ui/face_icons/new/face_pakki.webp";
   return el("div.sv-rematch", [
     el("span.sv-icon", [el("img", { src, alt: "" })]),
-    el("small", [el("b", role), voice?.alias ?? voice?.name]),
-    el("p.sv-tip", voice ? voice.line : advice),
+    el("small", [el("b", "次の一台"), cause]),
+    el("p.sv-tip", action),
   ]);
 }
 
@@ -658,7 +640,7 @@ const marksOf = ({ marks }) => marks.length > 0 && el("span.sv-marks", marks.map
 const rankUrl = grade => `img/ui/craft-rank/rank-${grade}.webp`;
 
 // その場で確定した票を読み返す。見送りは誰の得票にも加えず、決選もやり直さない。
-function scorePanel(rival, match, game, reviewing, voice) {
+function scorePanel(rival, match, game, reviewing, focusVote) {
   const { ballots, playerVotes, rivalVotes, runoff, failed, score, grade } = match;
   const quality = !failed && el("span.sv-quality", [
     el("span", "一台の出来"),
@@ -692,7 +674,7 @@ function scorePanel(rival, match, game, reviewing, voice) {
   }, [
     el("span.sv-score-top", [totals(), runoff && decision()]),
     el("span.sv-voters", seats.map(({ vote, face, verdict, pick }) =>
-      el("span", { class: vote === voice ? "sv-echo" : "", dataset: { pick }, role: "img", "aria-label": vote.name + "　" + verdict }, [face()]))),
+      el("span", { class: vote === focusVote ? "sv-echo" : "", dataset: { pick }, role: "img", "aria-label": vote.name + "　" + verdict }, [face()]))),
     quality,
     el("strong", match.won ? "投票を見る" : "投票の内訳"),
   ]);
@@ -781,8 +763,6 @@ function result(rival, match, prev, saved, game, still) {
     choose(clear);
   }
   const fill = xp => Math.min(1, xp / 800);
-  const advice = nextTip(rival, match);
-  const voice = rematchVoice(rival, match);
   const screen = el("section.sv-result", { class: clear ? "sv-all-clear" : match.perfect ? "sv-perfect" : "", dataset: { result: won ? "win" : "lose" } }, [
     el("div.sv-winner", { style: { "--scene": 'url("' + new URL(art(winner).background, document.baseURI) + '")' } }, [
       clear ? el("img", { src: "img/ui/conversation_cutin/hajime_resolve.webp", alt: "" })
@@ -791,7 +771,7 @@ function result(rival, match, prev, saved, game, still) {
       el("h1", [clear && match.perfect && el("small", "完全勝利"),
         won ? victoryMark(clear ? "全員撃破！" : match.perfect ? "完全勝利" : "勝利") : "敗北"]),
     ]),
-    scorePanel(rival, match, game, reviewing, voice),
+    scorePanel(rival, match, game, reviewing, match.hint?.guest),
     won && rival.reward && el("div.sv-prize", [
       el("span.sv-prize-art", { "aria-hidden": "true" }, [
         el("img.sv-prize-seal", { src: characterCrest(rival.id), alt: "" }),
@@ -823,13 +803,13 @@ function result(rival, match, prev, saved, game, still) {
       }, [el("i")]),
       el("small", up ? levelGain(progress.xp) : lv === 9 ? "はじめのレベルは最大だ" : "レベルアップまで 経験値あと" + (100 - progress.xp % 100)),
     ]),
-    !won && (match.failed ? retryGuide(match.failed, advice) : rematchNote(rival, voice, game, advice)),
-    won && el("p.sv-tip", advice),
+    !won && (match.failed ? retryGuide(match.failed, match.hint) : rematchNote(rival, match.hint, game)),
+    won && el("p.sv-tip", victoryTip(rival)),
     !saved && el("small.sv-save-warning", { role: "alert", text: "この端末では進行を保存できません" }),
     el("footer", won ? [action(clear ? "エンディングへ" : "次の相手へ", proceed)] :
       [action("コンティニューへ", () => {
         root.hidden = true;
-        game.continueMatch(rival, lossCount(progress), () => battle(rival, true), choose);
+        game.continueMatch(rival, lossCount(progress), () => battle(rival, true), choose, match.hint);
       })]),
   ]);
   // 通常はここから任意で開く。短い会話で先に見た一枚も、同じ絵を使って見返せる。
