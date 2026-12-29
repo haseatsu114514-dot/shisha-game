@@ -240,6 +240,8 @@ export const versusGrade = score => craftRankProgress(Math.round(score * 10) / 1
 // 味は、入れた割合で好き度を平均する。大好きな味が半分か、好きな味だけなら満点で、そこから離れるほど引く。
 // 吸い感と味は満点からの差を技術点の単位に換算。満点で必要な技術点は全員共通で、好物のおまけは別枠。
 const LIKING = { 大好き: 2, 好き: 1, ふつう: 0, 苦手: -2 };
+// ストーリーでは味を外したときの減点だけを1割抑える。好物と店全体の加点はそのまま。
+const STORY_TASTE_WEIGHT = .9;
 const PREFERENCE_BONUS = 5; // 吸い感と味が両方満点のときの上乗せ。合格に必要な技術点は従来どおり。
 const TASTE = { best: 2.5, worst: -10, slope: 10, even: .65 }; // 平均が even で差し引きゼロ
 // 隠しステータスの好物が 2g から入った時の上乗せ。初めから持っている葉（starter）は、本人に少しだけ。
@@ -302,7 +304,8 @@ export function judge(rival, progress, craft) {
   const ballots = rival.judges.map((guest, i) => {
     const say = mood => guest[mood] ?? SHARED[mood]?.[i] ?? guest.win;
     if (failed) return { ...guest, winner: rival.id, line: say(failed), marks: [] };
-    const { work, feel, taste, feelLoss, tasteLoss, bonus, share, treat } = appraise(guest, craft);
+    const { work, feel, taste, feelLoss, tasteLoss: rawTasteLoss, bonus, share, treat } = appraise(guest, craft);
+    const tasteLoss = rawTasteLoss * STORY_TASTE_WEIGHT;
     const around = lively && !(treat && isGift(guest)) ? TREAT.around : 0;
     const value = work + PREFERENCE_BONUS + bonus + around - (feelLoss + tasteLoss);
     const winner = value >= need ? "hajime" : value > need - 3 ? null : rival.id;
@@ -317,7 +320,7 @@ export function judge(rival, progress, craft) {
     const most = PREFERENCE_BONUS + treatOf(guest) + (isGift(guest) ? 0 : TREAT.around);
     const mark = (points, good, fair) => points >= good ? "◎" : points >= fair ? "△" : "×";
     const w = judgeWeights(guest);
-    const goodWork = rival.id === FINAL.id ? need - PREFERENCE_BONUS + feelLoss + TASTE.best * w.taste / w.tech : need;
+    const goodWork = rival.id === FINAL.id ? need - PREFERENCE_BONUS + feelLoss + TASTE.best * w.taste / w.tech * STORY_TASTE_WEIGHT : need;
     const marks = [
       ["出来", mark(work, goodWork, need - most)],
       ["吸い感", feel > 1 ? "◎" : feel === 1 ? "○" : "△"],
