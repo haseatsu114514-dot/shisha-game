@@ -27,7 +27,8 @@ function speakerOf(rival, speaker, face) {
   const regular = rival.judges[SEATS[speaker]];
   if (regular) {
     const everyone = speaker === "all";
-    return { name: everyone ? "常連A・B・C" : regular.code, note: everyone ? "" : `（${regular.alias}）`, always: true,
+    const shopNote = !everyone && regular.alias && regular.alias !== regular.name;
+    return { name: everyone ? "常連三人" : regular.name, note: shopNote ? `（${regular.alias}）` : "", always: true,
       tint: regular.color, icon: judgePortrait(regular) };
   }
   const visitor = rival.visitor?.id === speaker;
@@ -67,7 +68,7 @@ export function intro(rival) {
   const { win, briefWin, loss } = scenes[rival.id];
   const lines = ready?.lines ?? shopIntro(rival.id, false, shortMode());
   const victory = shortMode() && briefWin ? briefWin : win[0];
-  preload([victory, loss[0]].map(([id, , face]) => actorSource(portraitInfo(id, face))), 0);
+  preload([victory, loss[0]].map(([id, , face]) => actorSource(portraitInfo(id === "dark_mecha" ? "dr_charcoal" : id, face))), 0);
   return play(rival, withGuest(rival, lines, "talk"), { leap: "バトルへ", introduce: true, ready });
 }
 
@@ -90,11 +91,11 @@ export function outro(rival, outcome) {
 export function ending(progress, leap) {
   const { regulars, brief, lines, title, ...shop } = epilogue;
   const judges = [
-    // 四店の常連が混ざるので、「常連A」の代わりに呼び名で呼び、どの店の人かを添える。
+    // 四店の常連が混ざるので、あだ名を名前にし、どの店の人かを添える。
     ...regulars.map(([id, seat]) => {
       const rival = RIVALS.find(row => row.id === id);
       const { alias, ...guest } = rival.judges[seat];
-      return { ...guest, code: alias, alias: rival.name + "の店の常連" };
+      return { ...guest, name: alias, alias: rival.name + "の店の常連" };
     }),
     ...["naru", "ageha"].map(id => visitorOf(id, 0)), // バイト先の二人（スミさん・つむぎ）
     ...[...RIVALS, FINAL].map(({ id, name }) => ({ id, name, who: "今夜は お客さん" })),
@@ -137,7 +138,7 @@ function standingSize(id, src) {
 function actor(speaker, face) {
   // はじめの視点で進める。自分やお客さんの台詞では、直前の相手を画面に残す。
   if (speaker === "hajime" || speaker === "walkIn" || speaker in SEATS) return null;
-  const info = portraitInfo(speaker, face);
+  const info = portraitInfo(speaker === "dark_mecha" ? "dr_charcoal" : speaker, face);
   const src = actorSource(info);
   const pose = el("img.vt-actor", { src, alt: "", dataset: { id: speaker } });
   if (src !== info.src) pose.addEventListener("error", () => { pose.src = info.src; }, { once: true });

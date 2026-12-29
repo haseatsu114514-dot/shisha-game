@@ -12,7 +12,7 @@ export function judgeEntries(rival) {
   return rival.judges.map(guest => {
     const taste = favoriteTaste(guest);
     return {
-      id: guest.id, role: guest.code, name: guest.name, comment: guest.comment,
+      id: guest.id, role: guest.code ? guest.alias : undefined, name: guest.name, comment: guest.comment,
       preference: guest.camp ?? GENRES[taste].label + guest.taste[taste], taste: GENRES[taste].color,
       color: guest.color, portrait: judgePortrait(guest),
     };
@@ -86,7 +86,8 @@ function judgeTable(judges, genre) {
   return el("table", [
     el("thead", [el("tr", [el("td", "人気度"), ...judges.map(guest => el("th", { scope: "col", style: { "--judge-color": guest.color } }, [
       el("span.sv-judge-face", [el("img", { src: judgePortrait(guest), alt: "", class: guest.portrait ? "guest-art" : guest.code ? "shadow" : "" })]),
-      el("b", guest.code ?? guest.name), el("small", guest.alias ?? guest.camp),
+      el("b", { class: [...(guest.alias ?? guest.name)].length >= 8 ? "is-long" : "" }, guest.alias ?? guest.name),
+      guest.camp && el("small", guest.camp),
     ]))])]),
     el("tbody", [
       row("採点基準", weights.map(w => {
@@ -153,9 +154,9 @@ function balanceHint(guest) {
 }
 
 // 初勝利までの任意の作例。常連の隠し好物は参照せず、最初の棚から一例だけ挙げる。
-const firstLeaf = { naru: "chocolate", ageha: "peach", adam: "lavender", minto: "lemon" };
+const firstLeaf = { naru: "chocolate", ageha: "peach", adam: "lemon", minto: "lemon" };
 function judgeTip(rival, beginner) {
-  const tip = "味と吸い感の好みが似た２人を探そう";
+  const tip = "味と吸い感の好みが同じ二人を探そう";
   const leaf = firstLeaf[rival.id];
   if (!beginner || !leaf) return el("p.sv-judge-tip", tip);
   const [a, , c] = rival.judges;
@@ -167,7 +168,7 @@ function judgeTip(rival, beginner) {
     onclick() {
       const open = button.getAttribute("aria-expanded") !== "true";
       button.setAttribute("aria-expanded", String(open));
-      prompt.textContent = open ? a.code + "と" + c.code + "は" + GENRES[favoriteTaste(a)].name + "が好き" : tip;
+      prompt.textContent = open ? a.alias + "と" + c.alias + "は" + GENRES[favoriteTaste(a)].name + "が好き" : tip;
       label.textContent = open ? example : "最初の一台の例を見る";
     },
   }, [prompt, label]);
@@ -179,10 +180,10 @@ export function openJudgeSheet(rival, { working = false, maker, genre, beginner 
   return judgeDialog(rival.shop + "の審査員データ", [
     el("header", [
       el("h2", "審査員データ"),
-      working ? el("b", "一時停止中") : el("span", rival.id === FINAL.id ? "FINAL　" + rival.shop : rival.shop),
+      working ? el("b", "一時停止中") : el("span", rival.id === FINAL.id || rival.id === "dark_mecha" ? "FINAL　" + rival.shop : rival.shop),
     ]),
     rival.seat === "balance" && balanceHint(rival.judges[1]),
-    rival.id !== FINAL.id && rival.seat !== "balance" && judgeTip(rival, beginner),
+    rival.id !== FINAL.id && rival.id !== "dark_mecha" && rival.seat !== "balance" && judgeTip(rival, beginner),
     judgeTable(rival.judges, genre),
     el("div.sv-taste-key", [
       ["hot", "大人気"], ["favorite", "大好き"], ["liked", "好き"],

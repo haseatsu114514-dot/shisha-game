@@ -9,7 +9,7 @@ import { ghostBoost, GHOST_SUPPORT } from "./duel-rules.js";
 
 const fighters = [{ id: "hajime", name: "はじめ" }, ...RIVALS, FINAL];
 const headline = "俺のミックスを倒してみろ！";
-const format = "三本勝負・2本先取";
+const format = "3本勝負・2本先取";
 // 公開済みURLのひとことが変わらないよう、並び順は固定。
 const voices = {
   hajime: {
@@ -109,7 +109,7 @@ export function openChallenge(player, entry, shop, sound) {
       el("b.vg-lead", headline),
       el("bdi", ghost.name), icons, number, el("div.vg-lines", [arrow(-1), speech, arrow(1)]),
       el("label", [el("input", { type: "checkbox", onchange(e) { ghost.reveal = e.target.checked; update(); } }),
-        "三本勝負の決着後に配合を公開"]),
+        "3本勝負の決着後に配合を公開"]),
       el("p", "名前と一台の記録をURLに含めます 配合は画面で伏せても URLを解析すると読めます"),
       el("div.vg-share", [post, copy]), manual, status,
     ]),
@@ -141,8 +141,8 @@ export async function playChallenges(ui, play) {
       const next = readGhost(hash);
       if (next) pending = hash;
       notice.textContent = next
-        ? next.name + "の挑戦状を受け取りました。\n「挑戦状へ」か「終了」で開きます。"
-        : "新しい挑戦状を読み取れません。今の勝負を続けます。";
+        ? next.name + "の挑戦状を受け取りました\n「挑戦状へ」か「終了」で開きます"
+        : "新しい挑戦状を読み取れません 今の勝負を続けます";
       document.body.append(notice);
       clearTimeout(timeout);
       timeout = setTimeout(() => notice.remove(), 4500);

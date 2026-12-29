@@ -8,9 +8,9 @@ import { mobUrl } from "../../previews/portrait-stage/mob-art.mjs";
 
 // 選手6人の立ち絵。目の位置と身長は元絵の896×1200の座標に合わせてある。
 // 表情を指定しない選択札・記念カード・タイトルは同じ絵を使う。
-const expressions = { hajime: "serious", naru: "smile", ageha: "normal", adam: "serious", minto: "wink", dr_charcoal: "serious" };
+const expressions = { hajime: "serious", naru: "smile", ageha: "normal", adam: "serious", minto: "wink", dr_charcoal: "serious", dark_mecha: "serious" };
 export const selectionPortrait = (id, face = expressions[id]) =>
-  Object.hasOwn(expressions, id) ? `img/ui/versus/dot/${id}_${face}.webp` : null;
+  Object.hasOwn(expressions, id) ? `img/ui/versus/dot/${id === "dark_mecha" ? "dr_charcoal" : id}_${face}.webp` : null;
 
 // 会話用の差分だけ。選手や投票札には加えず、第1章の通常絵は同じファイルを参照する。
 const guestFaces = {
@@ -49,7 +49,7 @@ export const visitors = {
         ["samechan", "なる 開店の準備を見てもろうた礼じゃ 今日は応援に来たのじゃ", "smile"],
         ["naru", "おう 好きなとこ座れよ ……コロちゃんも一席いるのか？", "surprise"],
         ["samechan", "余の席である 尾びれを振れる広さにせよ", "ventriloquism"],
-        ["a", "そこ 最前列なのに……どうぞ 王様"],
+        ["a", "そこ ブロンドの特等席なのに……どうぞ 王様"],
       ],
       cheer: [
         ["samechan", "負けた台も 褒めてつかわす 甘かったぞ", "ventriloquism"],

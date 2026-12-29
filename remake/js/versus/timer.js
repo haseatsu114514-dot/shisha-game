@@ -1,5 +1,5 @@
-// 水煙VSの1周。タイトルを抜けてから博士に勝つまで、表示されていた区間だけを足す。
-import { FINAL, PROGRESS_KEY, loadProgress, saveProgress } from "./rules.js";
+// 水煙VSの1周。タイトルを抜けてからダークメカに勝つまで、表示されていた区間だけを足す。
+import { PROGRESS_KEY, loadProgress, saveProgress } from "./rules.js";
 
 export function formatPlayTime(ms) {
   if (!Number.isSafeInteger(ms) || ms < 0) return "記録なし";
@@ -37,7 +37,7 @@ export function createPlayTimer(current, page = window) {
   }
   function start() {
     const progress = current();
-    playing = progress.elapsedMs != null && !progress.defeated.includes(FINAL.id);
+    playing = progress.elapsedMs != null && !progress.defeated.includes("dark_mecha");
     resume();
   }
   function checkpoint() {
@@ -47,7 +47,7 @@ export function createPlayTimer(current, page = window) {
       progress.elapsedMs += Math.max(0, at - since);
       since = at;
     }
-    if (progress.defeated.includes(FINAL.id)) {
+    if (progress.defeated.includes("dark_mecha")) {
       playing = false;
       since = null;
     }
@@ -94,7 +94,7 @@ export function createPlayTimer(current, page = window) {
     const saved = temporary ? null : loadProgress(null);
     if (!sync(saved)) return null;
     const progress = current();
-    if (!progress.defeated.includes(FINAL.id)) next.elapsedMs = progress.elapsedMs;
+    if (!progress.defeated.includes("dark_mecha")) next.elapsedMs = progress.elapsedMs;
     // 古いタブの離脱は経過時間だけを更新し、後から選んだ店を上書きしない。
     if (next === progress) next = withLatestChallenge(next, saved);
     const written = saved !== null && saveProgress(next);
@@ -104,7 +104,7 @@ export function createPlayTimer(current, page = window) {
   }
   // 勝敗・周回の保存。別タブの進行と衝突したら null、保存不可なら false で手元の一台を続ける。
   async function save(next) {
-    if (next.defeated.includes(FINAL.id)) {
+    if (next.defeated.includes("dark_mecha")) {
       checkpoint();
       playing = false;
       since = null;

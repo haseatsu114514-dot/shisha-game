@@ -39,7 +39,7 @@ export function lossHint(rows, craft, otherSteps) {
   const axis = ["work", "taste", "feel"].sort((a, b) => total(b) - total(a))[0];
   if (axis === "work" || total(axis) < .05) return workHint(craft.steps, otherSteps);
   const { guest, tasteLoss, liked } = rows.reduce((a, b) => a[axis] >= b[axis] ? a : b);
-  const who = guest.code ?? guest.name;
+  const who = guest.alias ?? guest.name;
   if (axis === "feel") {
     const actual = craft.resistance ?? drawCenter(craft.feel);
     const forecast = craft.forecast;
@@ -57,7 +57,7 @@ export function lossHint(rows, craft, otherSteps) {
   }
   // 好物の名前は明かさず、少量だけ入っていた時は量を変えるきっかけを作る。
   if (craft.mix[guest.flavor] === 1) {
-    return { guest, cause: who + "には香りが弱いかも", action: "１gだけ入れた葉を少し増やそう" };
+    return { guest, cause: who + "には香りが弱いかも", action: "1gだけ入れた葉を少し増やそう" };
   }
   // 味が満点でも相手の好物ボーナスや選手の補正で差がつくことがある。
   if (!tasteLoss) return { guest, cause: who + "の票は味の差", action: "好物のヒントをもう一度見よう" };

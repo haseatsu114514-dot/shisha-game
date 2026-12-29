@@ -44,8 +44,9 @@
 .sv-roll-sign img { width: 1.7em; height: 1.7em; object-fit: contain; }
 .sv-roll-alias { font-size: max(var(--roll-label), 3.4cqw); color: var(--accent, #e8d6bd); }
 .sv-roll dl { display: grid; gap: .5em; margin-top: 1.3em; font-size: max(var(--roll-label), 3.55cqw); }
-.sv-roll dl > div { display: grid; grid-template-columns: 6em 13.2em; gap: .9em; white-space: nowrap; }
+.sv-roll dl > div { display: grid; grid-template-columns: minmax(6em, 10.4em) minmax(0, 1fr); gap: .9em; white-space: nowrap; }
 .sv-roll dt { text-align: right; color: var(--accent, #e8d6bd); }
+.sv-roll dt.is-long { font-size: .72em; letter-spacing: -.04em; }
 .sv-roll dd { text-align: left; }
 .sv-roll h3 { font-size: max(var(--roll-label), 3.6cqw); letter-spacing: .2em; color: var(--yellow); margin-bottom: .7em; }
 .sv-roll-credit p { font-size: max(var(--roll-label), 3.5cqw); line-height: 1.8; }
