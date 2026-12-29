@@ -14,7 +14,7 @@ import { bgmLevel, setBgmLevel } from "./bgm.js";
 import { guestPortrait, judgePortrait, selectionPortrait, visitorOf } from "./guests.js";
 import { guestBookButton, rememberGuestLine } from "./story-guests.js";
 import { FINAL, RIVALS, lossCount } from "./rules.js";
-import { scenes, coach, winLines, lossLines, ending as epilogue } from "./script.js";
+import { scenes, coach, shopIntro, winLines, lossLines, ending as epilogue } from "./script.js";
 
 // 名前のない常連は、座っている席から呼び名と色を引く。立ち絵は出さず、直前に話していた人を薄くする。
 const SEATS = { a: 0, b: 1, c: 2, all: 0 };
@@ -40,11 +40,12 @@ function speakerOf(rival, speaker, face) {
 // 登場演出の間に初めの一枚を用意し、デコードした要素をそのまま本番に使う。
 let opening;
 const backdrop = rival => el("img.vt-bgimg", { src: bgUrl(rival.bg), alt: "" });
-export async function prepareIntro(rival) {
-  const [speaker, , face] = scenes[rival.id].intro[0];
+export async function prepareIntro(rival, first = false) {
+  const lines = shopIntro(rival.id, first, shortMode());
+  const [speaker, , face] = lines[0];
   const bg = backdrop(rival);
   const pose = actor(speaker, face);
-  opening = { id: rival.id, bg, pose };
+  opening = { id: rival.id, bg, pose, lines };
   // 演出を飛ばした場合も通信不良で画面を止めず、届いた絵から表示する。
   let timer;
   await Promise.race([
@@ -63,10 +64,11 @@ export function intro(rival) {
   const ready = opening?.id === rival.id ? opening : null;
   opening = null;
   // 勝敗はまだ決まっていない。どちらも最初の表情だけを本編の先読み列に渡す。
-  const { intro: lines, brief, win, briefWin, loss } = scenes[rival.id];
+  const { win, briefWin, loss } = scenes[rival.id];
+  const lines = ready?.lines ?? shopIntro(rival.id, false, shortMode());
   const victory = shortMode() && briefWin ? briefWin : win[0];
   preload([victory, loss[0]].map(([id, , face]) => actorSource(portraitInfo(id, face))), 0);
-  return play(rival, withGuest(rival, openingLines(lines, brief), "talk"), { leap: "バトルへ", introduce: true, ready });
+  return play(rival, withGuest(rival, lines, "talk"), { leap: "バトルへ", introduce: true, ready });
 }
 
 /** 初めての勝負で、水入れを教わる前に。店の会話を飛ばしても、誰が教えるのかは必ず分かるようにする。 */

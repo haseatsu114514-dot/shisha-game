@@ -10,9 +10,12 @@
 // brief は短く読む時に残す intro の行番号（0始まり、ゲスト差し込み前）。名乗り・審査員の一言・味のヒントは残す。
 export const scenes = {
   naru: {
-    brief: [0, 1, 2, 6, 7, 9, 11, 13],
+    postscript: "見ろよ この挑戦状 「君じゃ一票も取れない」だとよ",
+    invitation: "挑戦状は読んだぜ はじめ 俺の台は丸見えだ 好きに見てけ",
+    escort: "行くぞ はじめ！ 決勝は俺たち四人が審査員だ",
+    brief: [0, 1, 6, 7, 10, 12],
     intro: [
-      ["naru", "よう はじめ 俺の台は丸見えだ 好きに見てけ", "smile"],
+      ["naru", "俺の台は丸見えだ 好きに見てけ", "smile"],
       ["a", "じゃあ最前列で！ いつもの 甘くて重いやつ！"],
       ["c", "私も同じで 1グラムの差も見逃しません"],
       ["naru", "お前らに言ってねえよ ……いや いいけどさ", "surprise"],
@@ -20,7 +23,6 @@ export const scenes = {
       ["guest"],
       ["naru", "審査はうちの常連三人 みんな俺の味方だぞ", "smile"],
       ["a", "なるさんは好き！ でも票は味で決めるよ！"],
-      ["naru", "……そこは 俺に入れとけよ", "sad"],
       ["b", "甘いの 歯医者さんに止められてて……"],
       ["naru", "……なんでうちに来たんだよ", "surprise"],
       ["b", "歯みがきのあとみたいな一台も あるかなと思って"],
@@ -50,9 +52,12 @@ export const scenes = {
     ],
   },
   ageha: {
-    brief: [0, 1, 4, 7, 8, 10, 13, 14],
+    postscript: "ハジメっち！ うちに来た挑戦状さ 「君じゃ一票も取れない」って！",
+    invitation: "うちの挑戦状に「負けたらアイスおごり」って足しといたよ♪",
+    escort: "決勝はうちら四人が審査員だって！ 行こ ハジメっち！",
+    brief: [0, 4, 8, 10, 13, 14],
     intro: [
-      ["ageha", "ハジメっち！ 負けたほうがアイスおごりね！", "smile"],
+      ["ageha", "じゃあ うちらで決めよ！ 負けたほうがアイスおごりね！", "smile"],
       ["b", "私のもお願い どれにしよう……"],
       ["ageha", "だって！ ハジメっち ふたつね♪", "smile"],
       ["hajime", "もう俺が負けてる"],
@@ -93,10 +98,13 @@ export const scenes = {
     ],
   },
   adam: {
-    brief: [0, 1, 2, 10, 11, 12, 15, 16],
+    postscript: "俺宛ての挑戦状だ 「君じゃ一票も取れない」 ……よく言ったものだ",
+    invitation: "挑戦状は受け取ったぞ はじめ 煙には 二種類ある",
+    escort: "決勝の審査は俺たち四人だ ……会場へ案内しよう",
+    brief: [0, 1, 2, 9, 11, 14],
     briefWin: ["adam", "……今日だけは はじめの一台をすすめよう", "smile"],
     intro: [
-      ["adam", "……来たな はじめ 煙には 二種類ある", "serious"],
+      ["adam", "いいだろう はじめ 煙には 二種類ある", "serious"],
       ["hajime", "ダブルアップルと それ以外ですよね"],
       ["adam", "先に言うな", "surprise"],
       ["guest"],
@@ -104,14 +112,12 @@ export const scenes = {
       ["adam", "品切れだ ダブルアップルならある", "serious"],
       ["walkIn", "じゃあ メニューの この甘いやつは？"],
       ["adam", "品切れだ ダブルアップルならある", "serious"],
-      ["hajime", "（あの棚 端から端までダブルアップルだ……）"],
       ["adam", "メーカーは選べるぞ", "smile"],
       ["a", "質問です 花の香りで ずしっと吸えるおすすめは？"],
       ["adam", "ダブルアップルだ", "intense"],
       ["b", "私は 今読んでる小説に出てくる 南の島みたいなのを"],
       ["c", "炭が花みたいに咲いた ……摘んでもいいですか"],
-      ["adam", "……トングで摘め", "smile"],
-      ["adam", "審査は常連のお前たち三人だ 味で決めろ", "serious"],
+      ["adam", "よそ見するな 審査はお前たち三人だ 味で決めろ", "serious"],
       ["adam", "来い はじめ 原点の味を教えてやる", "intense"],
     ],
     win: [
@@ -136,7 +142,10 @@ export const scenes = {
     ],
   },
   minto: {
-    brief: [0, 4, 5, 6, 8, 11, 12, 15],
+    postscript: "みんとに来た挑戦状 「君じゃ一票も取れない」だって♡",
+    invitation: "みんと宛ての挑戦状 はじめくんの指名かと思った♡",
+    escort: "決勝はみんとたち四人が審査員♡ ご案内しまーす！",
+    brief: [0, 4, 5, 8, 12, 14],
     intro: [
       ["minto", "はじめくん 指名ありがとっ♡ 負ける準備はできた？", "wink"],
       ["a", "今のウインク 私にだよね？"],
@@ -151,7 +160,6 @@ export const scenes = {
       ["guest"],
       ["minto", "審査員はこの三人♡ はじめくん みんなの注文 覚えた？", "smile"],
       ["a", "票は味で決めるね 軽くて 片目つぶるほどすっぱいの♡"],
-      ["minto", "えーっ そこは甘くしてよ♡", "surprise"],
       ["hajime", "（唐揚げを分ける相手のことまで 覚えてるのか）"],
       ["minto", "それじゃ 開演でーすっ♡", "wink"],
     ],
@@ -178,25 +186,28 @@ export const scenes = {
     ],
   },
   dr_charcoal: {
-    brief: [0, 1, 2, 3, 4, 5, 6, 15],
+    brief: [0, 1, 3, 12, 13, 15, 16, 18],
     intro: [
-      ["dr_charcoal", "やあ 逢縁くん 四人との勝負 全部記録してあるよ", "smile"],
+      ["dr_charcoal", "やあ 逢縁くん 五通の挑戦状を送ったのは私だよ", "smile"],
+      ["ageha", "あーっ！ またチャコール博士じゃん！", "smile"],
+      ["hajime", "五人全員に「一票も取れない」って書いたんですか？"],
+      ["dr_charcoal", "この四人に勝った人と どうしても勝負がしたくてね", "smile"],
+      ["minto", "博士 ふつうに誘っても行くよ？ みんとたち♡", "wink"],
+      ["naru", "こないだも 新作のハガルの感想 朝まで聞かれたぞ", "surprise"],
+      ["dr_charcoal", "でも 今も使ってくれてるね", "smile"],
+      ["naru", "……使いやすいんだよ", "sad"],
+      ["hajime", "えっ じゃあ 俺が使ってるハガルも……？"],
+      ["dr_charcoal", "それ作ったの 俺だもん", "smile"],
+      ["adam", "……次はダブルアップル専用を頼む", "serious"],
+      ["dr_charcoal", "前向きに検討しよう", "smile"],
       ["naru", "審査は俺たち四人だ 吸い感は全員 普通で頼むぜ", "smile"],
-      ["ageha", "うちは甘い派！ 甘いのが いちばんアガるし♪", "smile"],
-      ["naru", "俺も甘い派だ ……バイブスじゃなくて 理論でな", "serious"],
+      ["ageha", "なると うちは甘い派！ 甘いのが いちばんアガるし♪", "smile"],
+      ["naru", "俺はバイブスじゃなくて 理論でな", "serious"],
       ["minto", "えーっ ドキドキが足りないよ？ みんとは刺激派♡", "wink"],
       ["adam", "刺激派だ ダブルアップルほど 刺激的な味はない", "intense"],
       ["hajime", "（甘い派と刺激派 四人からもらった葉を 一台に……？）"],
-      ["dr_charcoal", "ちなみに その道具 それ作ったの 俺だもん", "smile"],
-      ["ageha", "えっ ハガルも？ 全部！？", "surprise"],
-      ["dr_charcoal", "四人とも ずっと使ってくれているね", "normal"],
-      ["naru", "じゃあ俺ら 全員博士の客じゃねえか", "surprise"],
-      ["minto", "博士 お会計は割り勘でいい？♡", "wink"],
-      ["adam", "……博士 ダブルアップル専用は ないのか", "serious"],
-      ["dr_charcoal", "前向きに検討しよう", "smile"],
-      ["dr_charcoal", "道具は熱を運ぶだけだよ 勝ってきたのは 君の手だ", "normal"],
-      ["dr_charcoal", "今日は記録係じゃない 作り手として 勝ちに来たよ", "serious"],
-      ["hajime", "はい ……お願いします 博士"],
+      ["dr_charcoal", "さあ 逢縁くん 約束どおり 次は私が相手だ", "serious"],
+      ["hajime", "博士にも 勝ちます！"],
     ],
     win: [
       ["dr_charcoal", "私の負けだ いい熱だったよ 逢縁くん", "smile"],
@@ -218,19 +229,35 @@ export const scenes = {
   },
 };
 
+// 最初に選んだ一店でだけ追伸を見比べ、残りは店主ごとの返事から始める。
+export function shopIntro(id, first, brief) {
+  const scene = scenes[id];
+  const lines = brief ? scene.brief.map(i => scene.intro[i]) : scene.intro;
+  if (!scene.postscript) return lines;
+  const greeting = [id, first ? scene.postscript : scene.invitation, lines[0][2]];
+  return first ? [greeting, ["hajime", "……その追伸 俺のにも書いてありますよ"], ...lines] : [greeting, ...lines.slice(1)];
+}
+
 // 各店の常連Bは、別の店でもらえる葉が好物。投票で実際に好物が当たり、票も得た時だけ拾う。
-export function winLines(id, { ballots = [], perfect, runoff }, brief) {
-  const { win, briefWin, giftWin } = scenes[id];
+export function winLines(id, { ballots = [], perfect, runoff, lastShop }, brief) {
+  const { win, briefWin, giftWin, escort } = scenes[id];
   if (id === "dr_charcoal") {
     let first = win[0];
     if (runoff) first = [id, "同票からの決選か ……私の負けだ もう一口だけいいかな", "smile"];
     else if (perfect) first = [id, "四人とも君か ……実は私も 君に一票だ", "smile"];
     return brief ? [first] : [first, ...win.slice(1)];
   }
-  if (brief) return [briefWin ?? win[0]];
+  if (brief) {
+    const reaction = briefWin ?? win[0];
+    return [lastShop ? [id, escort, reaction[2]] : reaction];
+  }
   const regular = ballots[1];
-  if (regular?.winner !== "hajime" || !regular.marks.some(([item]) => item === "好物")) return win;
-  return win.flatMap(line => line[0] === "b" ? giftWin : [line]);
+  const gift = regular?.winner === "hajime" && regular.marks.some(([item]) => item === "好物");
+  const lines = gift ? win.flatMap(line => line[0] === "b" ? giftWin : [line]) : win;
+  if (!lastShop) return lines;
+  return [...lines, ["hajime", "あれ？ そっちの挑戦状 まだ続きが……"],
+    [id, "「四人とも負けたら 彼を決勝会場へ案内してください」", "smile"],
+    [id, escort, "smile"]];
 }
 
 // 提供までたどり着けなかったときは、常連が味を比べたことにしない。
@@ -248,20 +275,23 @@ const servingHints = {
   burnt: "（焦がした…… 熱くなったら 左の青で冷まそう）",
   leaf: "（香りが飛んだ 次は赤い葉が残ってるうちに出そう）",
 };
-export function lossLines(id, { failed, ballots = [], tip, runoff }) {
-  const [first, second, thought] = scenes[id].loss;
+export function lossLines(id, { failed, ballots = [], tip, runoff, first, playerVotes }) {
+  const [reaction, second, thought] = scenes[id].loss;
   if (servingHints[failed]) {
-    return [[id, failedReplies[id], first[2]], ["hajime", servingHints[failed]]];
+    return [[id, failedReplies[id], reaction[2]], ["hajime", servingHints[failed]]];
   }
   const verdict = runoff && id === "dr_charcoal"
     ? [id, "決選は私の勝ちだ ……同じ四人に 明日も聞いてみたいね", "serious"]
-    : first;
+    : reaction;
   const matched = ballots.filter(({ marks }) =>
     marks.some(([item, grade]) => item === "吸い感" && grade === "◎") &&
     marks.some(([item, grade]) => (item === "味" || item === "好物") && grade === "◎"));
   const keepMix = matched.length > ballots.length / 2;
   const retry = tip ? `（${tip} 今の配合でもう一度）` : "（好みはつかんだ あとは この一台をもっと丁寧に仕上げる）";
-  return [verdict, second, keepMix ? ["hajime", retry] : thought];
+  const lines = [verdict, second];
+  // 初戦で負けても、実際に票をもらったら挑戦状の予想を覆せる。
+  if (first && playerVotes > 0) lines.push(["hajime", "（よし！ 俺にも票が入った！）"]);
+  return [...lines, keepMix ? ["hajime", retry] : thought];
 }
 
 // 作り方を教えるココタン。初戦だけ、水入れの前に自分から名乗る（店の会話を飛ばしても出る）。

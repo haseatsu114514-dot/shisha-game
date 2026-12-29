@@ -149,7 +149,7 @@ const sizes = root.querySelector(".sv-size");
 const titleNotes = root.querySelector(".sv-title-notes");
 const officialX = titleNotes?.querySelector(".sv-official-x");
 if (officialX) officialX.href = VS_OFFICIAL_X_URL;
-// 通常のスタートは従来どおり選択画面に直行。対戦モードでは攻略の時計を始めない。
+// 対戦モードでは攻略の時計を始めない。
 let invite = /^#room=([a-z0-9]{6})$/i.exec(location.hash)?.[1];
 const friends = !!invite || new URLSearchParams(location.search).get("friends") === "1";
 const free = el("button.sv-free", { type: "button", dataset: invite ? { invite: "1" } : {} }, [
@@ -455,6 +455,14 @@ function choose(fresh = false) {
     if (menu.isConnected) open.filter(rival => rival !== selected).forEach(warmDetails);
   });
   go.focus({ preventScroll: true });
+  // 新しい周の開店前だけ。札を先に並べ、読み終えると「勝負」にフォーカスが戻る。
+  if (!progress.defeated.length && !progress.xp && !progress.challenger && progress.elapsedMs === 0) {
+    const letter = document.querySelector(".sv-letter");
+    letter.querySelector(".sv-letter-rivals").replaceChildren(...rivals.map(({ id, name }) =>
+      el("span", [castArt(id), el("b", name)])));
+    letter.onclose = () => sound("confirm");
+    letter.showModal();
+  }
 }
 
 let ready;
@@ -560,9 +568,10 @@ async function curtain() {
 async function battle(rival, retry = false) {
   try {
     if (timer.challenge(rival.id) === null) return changedElsewhere();
+    const first = progress.xp === 0;
     root.querySelectorAll("button").forEach(button => { button.disabled = true; });
     const pending = prepare().then(async game => {
-      if (!retry) await game.prepareIntro(rival);
+      if (!retry) await game.prepareIntro(rival, first);
       return game;
     });
     const opening = retry ? Promise.resolve() : entrance(rival);
@@ -570,7 +579,6 @@ async function battle(rival, retry = false) {
     const [game] = await Promise.all([pending, opening]).finally(() => clearTimeout(wait));
     await curtain();
     root.hidden = true;
-    const first = progress.xp === 0;
     const match = await game.fight(rival, progress, retry, sound, timer.setPaused);
     const prev = progress.xp;
     const next = completeMatch(progress, rival, match.won, match.mix);
@@ -580,7 +588,8 @@ async function battle(rival, retry = false) {
     // 開票中に準備する。絵を待って勝負を止めない。
     const still = match.won && preload(`img/ui/versus/victory/${rival.id}.webp`, "sv-victory-art");
     if (!match.failed) preload(rankUrl(match.grade), "sv-rank", "low");
-    await game.announce(rival, match, first, still);
+    const lastShop = match.won && progress.defeated.length === RIVALS.length && rival.id !== FINAL.id;
+    await game.announce(rival, { ...match, lastShop }, first, still);
     result(rival, match, prev, saved, game, still);
   } catch (error) { failed(error); }
 }
@@ -589,7 +598,7 @@ function nextTip(rival, { won, failed, tip }) {
   if (won) {
     if (rival.id === FINAL.id) return progress.elapsedMs == null
       ? "最後に勝利の一台を記念カードに！" : "最後にクリアタイム入りの記念カード！";
-    if (progress.defeated.length === RIVALS.length) return "4店撃破！ 最後の相手が現れた！";
+    if (progress.defeated.length === RIVALS.length) return "４店撃破！ 次は差出人と勝負！";
     return "次はどの店に この味を持ち込もう？";
   }
   if (failed === "cold") return "右のオレンジで「吸う」";
