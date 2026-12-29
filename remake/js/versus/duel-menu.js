@@ -11,7 +11,7 @@ import { MAX_FLAVOR_EDGE, SPECIALTIES } from "./duel-rules.js";
 import { validName } from "./ghost-link.js";
 import { drawSeat, withSeat } from "./duel-panel.js";
 import { duelFaceUrl } from "./duel-face.js";
-import { openRoom, savedRoom, validCode } from "./duel-room.js";
+import { openRoom, pendingSelection, savedRoom, validCode } from "./duel-room.js";
 
 export const names = { hajime: "はじめ", ...Object.fromEntries([...RIVALS, FINAL].map(r => [r.id, r.name])) };
 const skills = { easy: "やさしい", normal: "ふつう", hard: "強い" };
@@ -372,6 +372,8 @@ function setup(ui, config) {
       }
       enter.textContent = label;
       try {
+        // 別の合言葉で参加する時は、再読込で元の招待が入力内容を上書きしないようにする。
+        if (action === "join" && ui.invite && config.code !== ui.invite.toUpperCase()) ui.consumeInvite();
         const result = action === "cpu" ? true : await openRoom(action, action === "state" ? seat :
           { ...player, ...(action === "join" ? { code: config.code } : { shop: config.rival.id, seat: config.rival.seat, bestOf: config.bestOf }) });
         if (action !== "state") {
@@ -398,14 +400,30 @@ function setup(ui, config) {
 }
 
 export async function playDuelMenu(ui) {
+  // 招待消費後も、対戦サーバーが利用可能なら同じタブの席・再試行を復元する。
+  const retry = ui.friends && pendingSelection(ui.invite);
+  const friend = !!(ui.invite || (ui.friends && (retry || savedRoom())));
   const config = { player: profile(), cpu: { name: "なる", character: "naru" }, skill: "normal", bestOf: 1,
-    rival: RIVALS[0], friend: !!ui.invite || (ui.friends && !!savedRoom()), code: ui.invite ?? "" };
+    rival: RIVALS[0], friend, code: ui.invite ?? "" };
+  let restoreShop = false;
+  if (retry && validName(retry.name) && Object.hasOwn(names, retry.character)
+      && (retry.code || shopOf(retry.shop))) {
+    config.player = { name: retry.name, character: retry.character };
+    config.code = retry.code ?? "";
+    config.bestOf = retry.bestOf ?? 1;
+    if (retry.shop) {
+      config.rival = withSeat(shopOf(retry.shop), retry.seat);
+      restoreShop = true;
+    }
+  }
+  // 作成の再試行では通常席（seatなし）も含めて初戦の抽選をやり直さない。
+  if (!restoreShop) config.rival = withSeat(config.rival, drawSeat());
   for (;;) {
     ui.music("duel");
-    config.rival = withSeat(shopOf(config.rival.id), drawSeat());
     const start = await setup(ui, config);
     if (!start) return;
     const game = await ui.prepare();
     await game.freeBattle(ui, config, start);
+    config.rival = withSeat(shopOf(config.rival.id), drawSeat());
   }
 }

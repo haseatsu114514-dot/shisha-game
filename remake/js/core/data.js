@@ -174,9 +174,8 @@ export async function loadTitleData({ bonds = false } = {}) {
   DB.relationshipDigests = digestsFrom(digests);
 }
 
-export async function loadAll(onProgress = () => {}) {
+async function loadBootFiles(jobs, onProgress = () => {}) {
   globalThis.performance?.setResourceTimingBufferSize?.(1000);
-  const jobs = [...BOOT_FILES.keys()];
   let done = 0, next = 0, failed = false;
   const results = [];
   // 同時に JSON_CONCURRENCY 本まで（公開側は HTTP/2、手元のプレビューサーバーもスレッド型なので 8 本でも溢れない。#3552 の波状取得対策）。
@@ -198,31 +197,50 @@ export async function loadAll(onProgress = () => {}) {
   await Promise.all(Array.from({ length: Math.min(JSON_CONCURRENCY, jobs.length) }, worker));
   const raw = Object.fromEntries(results);
 
-  bootRequests.clear();
+  for (const key of jobs) bootRequests.delete(key);
+  return raw;
+}
+
+// 本編と制作試遊で、同じ素材・機材・葉・台本の索引を使う。
+function applyCraftData(raw) {
   addCharacters(raw.characters);
-  DB.samechan = raw["dlg:samechan"] || {};
-  DB.hiyori = raw["dlg:hiyori"] || {};
-  DB.relationshipMemories = Object.fromEntries(raw.relationshipMemories.memories.map((m) => [m.id, m]));
-  DB.relationshipDigests = digestsFrom(raw.relationshipDigests);
   DB.flavors = raw.flavors.flavors.filter((f) => (f.leaf || "blond") === "blond"); // はじめはブロンドのみ（正史）
   DB.flavorById = Object.fromEntries(raw.flavors.flavors.map((f) => [f.id, f]));
   DB.equipment = raw.equipment.equipment;
   DB.equipById = Object.fromEntries(DB.equipment.map((e) => [e.id, e]));
-  DB.lime = raw.lime.messages;
-  DB.limeTemplates = raw.lime.templates;
   DB.recipes = raw.recipes.recipes;
-  DB.kuji = raw.kuji;
-  DB.lover = raw.lover;
-  DB.friends = raw.friends;
-  DB.casualLime = raw.casualLime;
-  DB.statusTexts = raw.statusTexts;
   DB.broadcast = raw.broadcast;
-  DB.choiceHints = raw.choiceHints;
   useManifest(raw.manifest);
   for (const [key, v] of Object.entries(raw)) {
     if (!key.startsWith("dlg:")) continue;
     for (const d of v.dialogues || []) DB.dialogues[d.dialogue_id] = d;
   }
+}
+
+// 独立した作業台では、章詩や日常会話の通信を待たない。工程中の内心と講評は残す。
+export async function loadCraftPreviewData() {
+  applyCraftData(await loadBootFiles([
+    "manifest", "characters", "flavors", "equipment", "recipes", "broadcast",
+    "dlg:craft_inner_voice", "dlg:ch1_tournament",
+  ]));
+  return DB;
+}
+
+export async function loadAll(onProgress) {
+  const raw = await loadBootFiles([...BOOT_FILES.keys()], onProgress);
+  applyCraftData(raw);
+  DB.samechan = raw["dlg:samechan"] || {};
+  DB.hiyori = raw["dlg:hiyori"] || {};
+  DB.relationshipMemories = Object.fromEntries(raw.relationshipMemories.memories.map((m) => [m.id, m]));
+  DB.relationshipDigests = digestsFrom(raw.relationshipDigests);
+  DB.lime = raw.lime.messages;
+  DB.limeTemplates = raw.lime.templates;
+  DB.kuji = raw.kuji;
+  DB.lover = raw.lover;
+  DB.friends = raw.friends;
+  DB.casualLime = raw.casualLime;
+  DB.statusTexts = raw.statusTexts;
+  DB.choiceHints = raw.choiceHints;
   return DB;
 }
 

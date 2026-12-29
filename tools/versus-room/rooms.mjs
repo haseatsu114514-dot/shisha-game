@@ -24,12 +24,22 @@ function check(valid, status = 400, kind = "invalid") {
   if (!valid) throw new RoomError(status, kind);
 }
 
-function seat({ name, character }, now) {
+function seat({ name, character, attempt }, now) {
+  check(attempt === undefined || (typeof attempt === "string" && /^[0-9a-f]{48}$/.test(attempt)));
   check(typeof name === "string" && CHARACTERS.includes(character));
   name = name.trim().normalize("NFC");
   check(name && [...name].length <= 10 && !/[<>\p{Control}\p{Bidi_Control}\p{Surrogate}\p{Zl}\p{Zp}]/u.test(name)
     && /[^\p{White_Space}\p{Default_Ignorable_Code_Point}]/u.test(name));
-  return { token: randomBytes(24).toString("base64url"), name, character, last: now };
+  return { token: randomBytes(24).toString("base64url"), name, character, last: now, attempt };
+}
+
+// 受付直後の応答が届かなかった端末だけを元の席に戻す。鍵は snapshot には載せない。
+function retry(room, side, data, now) {
+  const p = room.players[side];
+  check(p.attempt && p.attempt === data.attempt && p.character === data.character
+    && typeof data.name === "string" && p.name === data.name.trim().normalize("NFC"), 409, "full");
+  p.last = now;
+  return snapshot(room, side, now);
 }
 
 function resetSeat(p) {
@@ -95,12 +105,22 @@ export function createRooms() {
       const { bestOf = 1 } = data;
       check(bestOf === 1 || bestOf === 3);
       sweep(now);
+      if (data.attempt) {
+        for (const room of rooms.values()) {
+          if (room.createAttempt !== data.attempt) continue;
+          // 席の再取得を終えた後も、部屋が残る間は遅れて届いた同じ作成要求を拒む。
+          check(room.players[0].attempt, 409, "forbidden");
+          check(room.rival.id === rival.id && (room.series ? 3 : 1) === bestOf
+            && room.rival.seat === withSeat(rival, data.seat).seat);
+          return retry(room, 0, data, now);
+        }
+      }
       check(rooms.size < 128, 503, "busy");
       let code;
       do {
         code = Array.from({ length: 6 }, () => LETTERS[randomInt(LETTERS.length)]).join("");
       } while (rooms.has(code));
-      const room = { code, round: 0, players: [seat(data, now), null] };
+      const room = { code, createAttempt: data.attempt, round: 0, players: [seat(data, now), null] };
       if (bestOf === 3) room.series = startingSeries(rival.id);
       reset(room, withSeat(rival, data.seat), now);
       rooms.set(code, room);
@@ -117,7 +137,7 @@ export function createRooms() {
     }
     const { players } = room;
     if (action === "join") {
-      check(!players[1], 409, "full");
+      if (players[1]) return retry(room, 1, data, now);
       players[1] = seat(data, now);
       resetSeat(players[1]);
       return snapshot(room, 1, now);
@@ -126,6 +146,8 @@ export function createRooms() {
     const side = players.findIndex(p => p && p.token === data.token);
     check(side !== -1, 403, "forbidden");
     const self = players[side];
+    // 通常の席トークンで通信できたら、作成・参加時の再送用の鍵は役目を終える。
+    self.attempt = undefined;
     // 再送や前の試合で遅れた通知で次の一台を上書きしない。
     if (action !== "state") {
       check(Number.isSafeInteger(data.round) && data.round > 0 && data.round <= room.round);
