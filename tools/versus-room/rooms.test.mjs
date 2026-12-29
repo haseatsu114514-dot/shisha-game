@@ -569,11 +569,15 @@ test("実クライアントは連打数を一度だけ表示し、ミュート�
 
 test("別々のリクエストで同時に作成・提供・再戦しても同じ席と一本分の勝敗を保つ", async t => {
   const { DatabaseSync } = await import("node:sqlite");
-  const { readFileSync } = await import("node:fs");
+  const { existsSync, readFileSync } = await import("node:fs");
+  const { execFileSync } = await import("node:child_process");
   const { actStored } = await import("./room-store.mjs");
   const sql = new DatabaseSync(":memory:");
   t.after(() => sql.close());
-  sql.exec(readFileSync(new URL("./0000_rooms.sql", import.meta.url), "utf8"));
+  // quick CI の sparse checkout では SQL が未展開なので、同じコミットから読む。
+  const migration = new URL("./0000_rooms.sql", import.meta.url);
+  sql.exec(existsSync(migration) ? readFileSync(migration, "utf8")
+    : execFileSync("git", ["show", "HEAD:tools/versus-room/0000_rooms.sql"], { encoding: "utf8" }));
   // 問い合わせごとの await で読み取りと書き込みを交差させ、競合した操作を再実行する。
   const db = {
     prepare(query) {
