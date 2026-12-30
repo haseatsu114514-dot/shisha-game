@@ -1,5 +1,6 @@
 // 対戦モードはタイトルから独立して出入りする。攻略の進行、経験値、時計には触れない。
 import { el } from "../core/util.js";
+import { withDuelPortraits } from "./duel-judge-art.js";
 import { duelFaceUrl } from "./duel-face.js";
 import { playBattleVersus } from "../chapters/battle-versus.js";
 import { CRAFT_GRADES } from "../craft/rank-hud.js";
@@ -101,7 +102,7 @@ function opponent(other, seat, judges, room, stamps, ghost) {
 async function make(ui, { players, rival, side, stamps, previousMix, local }, room) {
   ui.music("gear");
   const id = players[side].character;
-  const judges = createJudgeData(rival, { sound: ui.sound, maker: () => makerTag(id, side, true) });
+  const judges = createJudgeData(withDuelPortraits(rival), { sound: ui.sound, maker: () => makerTag(id, side, true) });
   try {
     const equipment = await chooseEquipment(rival, true, ui.sound, judges, { ...players[side], side }, room?.ended);
     if (!equipment) return null;
