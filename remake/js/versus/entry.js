@@ -106,8 +106,10 @@ function warmDetails(rival) {
 }
 const action = (label, onclick, cls = "sv-go") => el("button." + cls, { type: "button", text: label,
   onclick: () => { sound("confirm"); onclick(); } });
-// 最初はタイトルで使う2音だけ。対戦相手の選択音は札を並べる時に準備する。
-const sounds = new Map();
+// 作業台の読込前から、本編の SE.uiCursor と同じ録音・標準音量で鳴らす。
+const cursor = new Audio("../assets/audio/se/ui_cursor.wav");
+cursor.volume = .22 * 3.75 * .7; // core/audio.js のゲイン × 録音補正 × 既定のSE音量
+const sounds = new Map([["cursor", cursor]]);
 function effectFor(name) {
   if (!sounds.has(name)) {
     const effect = new Audio("../assets/audio/se/versus/" + name + ".mp3");
@@ -117,7 +119,6 @@ function effectFor(name) {
   return sounds.get(name);
 }
 effectFor("confirm");
-effectFor("cursor");
 function sound(name) {
   const effect = effectFor(name);
   effect.currentTime = 0;
@@ -398,7 +399,6 @@ function choose(fresh = false) {
       onclick: () => move(dir), html: '<svg class="vt-tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l8 13H4z" fill="currentColor"/></svg>',
     })));
   const open = rivals.filter(r => !progress.defeated.includes(r.id));
-  if (open.length > 1) effectFor("pick");
   const player = el("div.sv-player", [
     el("span", [el("img", { src: "img/ui/face_icons/new/face_hajime.webp", alt: "はじめ" })]),
     el("b", "Lv." + level(progress.xp)),
@@ -416,7 +416,7 @@ function choose(fresh = false) {
   const controls = el("div.sv-pad", [open.length > 1 && pad, player, go]);
   function select(rival, audible = true) {
     if (audible && selected === rival) return nextComment();
-    if (audible) sound("pick");
+    if (audible) sound("cursor");
     clearInterval(chatterTimer);
     selected = rival;
     menu.dataset.selected = rival.id;
