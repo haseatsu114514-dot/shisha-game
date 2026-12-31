@@ -7,6 +7,7 @@ import { characterCrest } from "../vn/intro-graphic.js";
 import { FIGHTER_NAMES as names, RIVALS, loadProgress, stagesFor } from "./rules.js";
 import { STARTER_FIGHTERS } from "./roster.js";
 import { fighterArt } from "./cast.js";
+import { withDuelPortraits } from "./duel-judge-art.js";
 import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { rivalTools } from "./duel-tools.js";
 import { CPU_DIFFICULTIES, MAX_FLAVOR_EDGE, SPECIALTIES } from "./duel-rules.js";
@@ -105,7 +106,8 @@ export function poster(players, { cpu = false, select, side, preview = false } =
   ]);
 }
 
-export function venue(rival, change, sound, maker) {
+export function venue(shop, change, sound, maker) {
+  const rival = withDuelPortraits(shop);
   const bench = judgeEntries(rival);
   const special = rival.seat === "balance";
   const label = special ? "レア！採点基準を見る" : "審査員を見る";

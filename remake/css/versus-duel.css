@@ -1157,6 +1157,15 @@ body > .vd-score > b { font-size: 1.3em; }
   & b { font-size: 14px; }
 }
 .sv-judges-sheet .sv-judge-face .guest-art { filter: drop-shadow(2px 0 var(--paper)); }
+/* 対戦専用の顔の下で、長いあだ名が隣の常連の列にかからないようにする。 */
+@media (max-width: 360px) {
+  .sv-judges-sheet thead .sv-judge-face:has(.guest-art) + b:is(.is-mid, .is-long) {
+    white-space: normal;
+    text-wrap: balance;
+    letter-spacing: -.04em;
+    line-height: 1.4;
+  }
+}
 
 /* 定型スタンプ。試合のフレームに追従し、作業中だけ相手欄の中に収める。 */
 .vd-stamps {

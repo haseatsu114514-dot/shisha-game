@@ -16,6 +16,7 @@ import { failureHint, lossHint } from "./feedback.js";
 import { openChallenge } from "./ghost.js";
 import { expressionArt } from "./duel-portraits.js";
 import { judgePortrait } from "./guests.js";
+import { withDuelPortraits } from "./duel-judge-art.js";
 import { GENRES } from "../core/flavor-genres.js";
 import { FIGHTER_NAMES as names, FINAL, FLAVORS, LEAF_TASTES, RIVALS, favoriteTaste, shortFlavor } from "./rules.js";
 
@@ -392,7 +393,7 @@ export async function showDuelResult({ players, entries, result, rival, side, so
   const ready = portraits.length && portraits.every(img => img?.decode)
     && Promise.all(portraits.map(img => img.decode())).then(() => true, () => false);
   const title = el("h1", { "aria-live": "polite", text: "開票" });
-  const slips = rival.judges.map(guest => el("li", [
+  const slips = withDuelPortraits(rival).judges.map(guest => el("li", [
     el("img", { src: judgePortrait(guest), alt: "" }),
     el("span", [el("b", guest.alias ?? guest.name)]),
   ]));
