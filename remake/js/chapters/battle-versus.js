@@ -5,7 +5,7 @@ import { layers, imageReady } from "../core/ui.js";
 import { createVersusAudio } from "../core/audio.js";
 import { STORE_LOGOS, storeLogo, storeLogoPinUrl, storeLogoUrl } from "../core/store-logos.js";
 import { bolt } from "../core/lightning.js";
-import { characterCrest, graphicIntro, headOf } from "../vn/intro-graphic.js";
+import { characterCrest, DOCTOR_INTRO, graphicIntro, headOf } from "../vn/intro-graphic.js";
 import { showMode, tournamentStylesReady } from "../craft/tournament-show.js";
 import { tournamentTitle } from "./tournament-title.js";
 
@@ -26,8 +26,7 @@ const SHOPS = {
 // 東京の店は看板の和名。シェイクは店章を付けず、博士と9000には共通の研究室の紋を付ける。
 const LABELS = { volk: "鉄の煙", sheikh: "無所属", dr_charcoal: "SMOKE LAB", shisha_9000: "SMOKE LAB" };
 
-// 水煙VSの通常博士だけ、袖をまくる登場絵を使う。地図用の看板が届くまでは SL を残す。
-const DOCTOR_INTRO = "img/ui/versus/intro/dr_charcoal.webp";
+// 地図用の看板が届くまでは SL を残す。
 function labInsignia(doctor) {
   const initials = el("i.vs-insignia", "SL");
   if (doctor) {
