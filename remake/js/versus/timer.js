@@ -94,6 +94,12 @@ export function createPlayTimer(current, page = window) {
     const saved = temporary ? null : loadProgress(null);
     if (!sync(saved)) return null;
     const progress = current();
+    // 古い記念カードから次周を始める時、別タブのくじ・対戦の獲得分を巻き戻さない。
+    if (saved && progress.defeated.includes("dark_mecha") && !next.defeated.length) {
+      const base = unsavedBase ?? progress;
+      if (saved.coins !== base.coins || saved.gachaTutorial !== base.gachaTutorial
+          || saved.unlocks.join() !== base.unlocks.join() || saved.extraFlavors.join() !== base.extraFlavors.join()) return null;
+    }
     if (!progress.defeated.includes("dark_mecha")) next.elapsedMs = progress.elapsedMs;
     // 古いタブの離脱は経過時間だけを更新し、後から選んだ店を上書きしない。
     if (next === progress) next = withLatestChallenge(next, saved);

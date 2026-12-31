@@ -371,6 +371,12 @@ export function freshProgress(clears = 0) {
   return { xp: 0, defeated: [], flavors: storyFlavors([]), clears, mix: {}, gramsUsed: {}, elapsedMs: 0, ...emptyMeta() };
 }
 
+// 記念カードの「最初から」。今周の戦績と店の報酬だけを戻し、コインとくじの獲得分は残す。
+export function nextRound({ clears, coins, unlocks, extraFlavors, gachaTutorial }) {
+  return { ...freshProgress(clears), coins, unlocks: [...unlocks], gachaTutorial,
+    extraFlavors: [...extraFlavors], flavors: storyFlavors([], extraFlavors) };
+}
+
 export function stagesFor(progress) {
   return [...RIVALS, ...unlockedStages(progress, RIVALS[0].judges)];
 }

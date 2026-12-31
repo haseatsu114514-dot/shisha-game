@@ -13,7 +13,7 @@ import { judgesButton } from "./judges-button.js";
 import { selectionPortrait } from "./guests.js";
 import { castArt, castName } from "./cast.js";
 import { victoryMark } from "./victory-mark.js";
-import { FINAL, TRUE_FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, canSelectFighter, level, levelGain,
+import { FINAL, TRUE_FINAL, RIVALS, rivalsForRound, FLAVORS, nextRound, loadProgress, canSelectFighter, level, levelGain,
   nextOpponent, completeMatch, awardCoins, isFinalBattle, storyBoss, lossCount, SSS_SCORE } from "./rules.js";
 import { maybeTutorial, openGacha } from "./gacha.js";
 import { VS_OFFICIAL_X_URL } from "./links.js";
@@ -959,7 +959,7 @@ async function printSheet(fresh) {
   // ロールだけが届かない時は、ボタンを出さずにカードを使ってもらう。
   const [{ showCard }, credits] = await Promise.all([import("./card.js"), import("./staff-roll.js").catch(() => null)]);
   const sheet = await showCard(progress, async allowUnsaved => {
-    const next = freshProgress(progress.clears);
+    const next = nextRound(progress);
     if (allowUnsaved) timer.playWithoutSaving();
     else {
       const saved = await timer.save(next);
