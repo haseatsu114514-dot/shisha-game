@@ -1,0 +1,74 @@
+/* 水煙VS デザイントークン。
+   タイトル画面とストーリーモードのキャラ選択画面の意匠を正とし、他UIをここへ寄せる。
+   既存の --paper / --yellow / --night / --burst / --screentone（versus.css）を参照する。
+   シーシャ作りパートへ波及させないため、適用は #versus 配下に限定する。 */
+#versus {
+  /* 基本色（ナイト3段階へ集約。細かな明暗は半透明レイヤーで出す） */
+  --vs-night: var(--night);
+  --vs-night-deep: #140a24;
+  --vs-night-light: #372a4a;
+  --vs-paper: var(--paper);
+  --vs-ink: var(--night);
+  --vs-black: #000;
+  --vs-yellow: var(--yellow);
+
+  /* アクセント4色（キャラ選択画面の配色。主ボタンの黄色とは別管理） */
+  --vs-accent-yellow: #ffbc14;
+  --vs-accent-pink: #ff5799;
+  --vs-accent-red: #e52f41;
+  --vs-accent-green: #29c999;
+
+  /* 用途別 */
+  --vs-bg: var(--vs-night);
+  --vs-surface-dark: var(--vs-night-light);
+  --vs-surface-light: var(--vs-paper);
+  --vs-text: var(--vs-paper);
+  --vs-text-inverse: var(--vs-ink);
+  --vs-text-sub: #ded5eb;
+  --vs-primary: var(--vs-yellow);
+  --vs-primary-text: var(--vs-black);
+  --vs-overlay: rgb(20 10 36 / 80%);
+
+  /* 質感 */
+  --vs-burst: var(--burst);
+  --vs-screentone: var(--screentone);
+
+  /* 形状（角型・太枠・ぼかさない印刷物風の影） */
+  --vs-radius: 0px;
+  --vs-border: 2px;
+  --vs-border-strong: 3px;
+  --vs-shadow-sm: 2px 2px 0 #140a24;
+  --vs-shadow-md: 4px 4px 0 #140a24;
+  --vs-shadow-lg: 6px 6px 0 #140a24;
+
+  /* 文字（12px未満禁止・太字中心） */
+  --vs-font-xs: 12px;
+  --vs-font-sm: 14px;
+  --vs-font-md: 16px;
+  --vs-font-lg: 18px;
+  --vs-font-xl: 24px;
+  --vs-font-2xl: 32px;
+  --vs-weight-body: 700;
+  --vs-weight-heading: 900;
+  --vs-leading-body: 1.5;
+  --vs-leading-heading: 1.2;
+
+  /* 余白（4px単位） */
+  --vs-space-1: 4px;
+  --vs-space-2: 8px;
+  --vs-space-3: 12px;
+  --vs-space-4: 16px;
+  --vs-space-5: 20px;
+  --vs-space-6: 24px;
+  --vs-space-8: 32px;
+  --vs-gutter: 16px;
+
+  /* 操作 */
+  --vs-hit-min: 48px;
+  --vs-button-height: 52px;
+  --vs-button-primary-height: 60px;
+
+  /* 動き */
+  --vs-motion-fast: 100ms;
+  --vs-motion-normal: 180ms;
+}

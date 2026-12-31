@@ -899,7 +899,7 @@
 }
 .vd-profile {
   --night: #201134;
-  --gold: #ffe477;
+  --gold: var(--vs-yellow);
   color: var(--night);
   background: #fff9ec;
   border: 3px solid var(--night);
