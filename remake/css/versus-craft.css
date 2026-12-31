@@ -152,6 +152,10 @@
   }
 }
 .vtc[data-step="mix"] .vtc-mix-arrow { display: none; }
+.vtc[data-step="mix"] .vtc-coach .vtc-say-text {
+  font-size: max(1em, 12px / var(--sv-scale, 1));
+  line-height: 1.4;
+}
 .vtc[data-step="mix"] .vtc-genres {
   grid-template-columns: max(var(--mix-key), 4.8 * var(--u)) repeat(4,minmax(0,1fr));
   gap: 2px;
@@ -182,7 +186,7 @@
 .vtc[data-step="mix"] .vtc-genres b { font: inherit; }
 .vtc[data-step="mix"] .vtc-genres .sv-demand {
   flex-basis: 100%;
-  --mark: min(2.4 * var(--u), max(18px / var(--sv-scale, 1), 2.1 * var(--u)));
+  --mark: clamp(18px / var(--sv-scale, 1), 2.3 * var(--u), 20px / var(--sv-scale, 1));
 }
 .vtc[data-step="mix"] .vtc-genres [aria-pressed="true"] {
   background: #e5cef9;
