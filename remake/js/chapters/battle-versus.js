@@ -3,7 +3,7 @@ import { el, rand } from "../core/util.js";
 import { realName } from "../core/data.js";
 import { layers, imageReady } from "../core/ui.js";
 import { createVersusAudio } from "../core/audio.js";
-import { STORE_LOGOS, storeLogo, storeLogoUrl } from "../core/store-logos.js";
+import { STORE_LOGOS, storeLogo, storeLogoPinUrl, storeLogoUrl } from "../core/store-logos.js";
 import { bolt } from "../core/lightning.js";
 import { characterCrest, graphicIntro, headOf } from "../vn/intro-graphic.js";
 import { showMode, tournamentStylesReady } from "../craft/tournament-show.js";
@@ -26,6 +26,19 @@ const SHOPS = {
 // 東京の店は看板の和名。シェイクは店章を付けず、博士と9000には共通の研究室の紋を付ける。
 const LABELS = { volk: "鉄の煙", sheikh: "無所属", dr_charcoal: "SMOKE LAB", shisha_9000: "SMOKE LAB" };
 
+// 水煙VSの通常博士だけ、袖をまくる登場絵を使う。地図用の看板が届くまでは SL を残す。
+const DOCTOR_INTRO = "img/ui/versus/intro/dr_charcoal.webp";
+function labInsignia(doctor) {
+  const initials = el("i.vs-insignia", "SL");
+  if (doctor) {
+    el("img.vs-lab-mark", {
+      src: storeLogoPinUrl("ch5_lab"), alt: "", draggable: "false",
+      onload: e => initials.replaceWith(e.currentTarget),
+    });
+  }
+  return initials;
+}
+
 // 左上から入場順。最初の帯と立ち絵の差し色をそろえる。
 const CUP_COLORS = ["#b51c37", "#3150a2", "#a33063", "#188276"];
 // 一対一は上のはじめが青。大会の入場順と配色は変えない。
@@ -42,19 +55,28 @@ function fighter(id, tint, profile) {
   const name = profile?.name ?? (id === "master_hookah" ? "王 煙楼" : realName(id));
   const art = profile?.portrait ? profile : graphicIntro(id, "vertical-poster");
   const crest = characterCrest(id);
+  const doctor = id === "dr_charcoal" && document.body.classList.contains("versus");
   const shop = SHOPS[id];
   const label = profile?.label || LABELS[id] || STORE_LOGOS[shop]?.name;
   const emblem = shop ? storeLogo(shop, { width: 74, height: 56, mapPin: true })
-    : label === "SMOKE LAB" && el("i.vs-insignia", { text: "SL" });
+    : label === "SMOKE LAB" && labInsignia(doctor);
   const affiliation = label && el("div.vs-affiliation", [
     emblem ? el("span.vs-shield", { "aria-hidden": "true" }, [emblem]) : null,
     el("span.vs-shop", { text: label }),
   ]);
   const [x, y, height] = profile?.head ?? headOf(id);
+  const frame = { width: `${10000 / height}%`, left: `${-100 * x / height}%`, top: `${-100 * y / height}%` };
   const portrait = art && el("img.vs-art", {
-    src: art.portrait, alt: "", draggable: "false", onerror: e => e.currentTarget.remove(),
-    style: { width: `${10000 / height}%`, left: `${-100 * x / height}%`, top: `${-100 * y / height}%` },
+    src: doctor ? DOCTOR_INTRO : art.portrait, alt: "", draggable: "false",
+    dataset: doctor ? { labPortrait: "" } : null, style: doctor ? null : frame,
   });
+  if (portrait) portrait.onerror = ({ currentTarget: img }) => {
+    if (!img.hasAttribute("data-lab-portrait")) return img.remove();
+    // 寄りと引きの両方で、読込失敗時は本編の絵とその顔位置へ戻す。
+    delete img.dataset.labPortrait;
+    Object.assign(img.style, frame);
+    img.src = art.portrait;
+  };
   const panel = el("div.vs-fighter", {
     dataset: { id }, style: { "--tint": tint },
   }, [
@@ -73,7 +95,7 @@ function fighter(id, tint, profile) {
       affiliation,
     ]),
   ]);
-  return { panel, portrait, name, label, crest, tint, urls: [art?.portrait, storeLogoUrl(shop), crest] };
+  return { panel, portrait, name, label, crest, tint, urls: [portrait?.getAttribute("src"), storeLogoUrl(shop), crest] };
 }
 
 // 文字と店章の周りには境界の光を描かない。
@@ -133,7 +155,7 @@ function overture(cast, title) {
     const art = portrait?.cloneNode();
     if (art) {
       art.className = "vs-detail";
-      art.onerror = () => art.remove();
+      art.onerror = portrait.onerror;
     }
     return el("div.vs-strip", { style: { "--tint": tint, "--letters": [...name].length } }, [
       crest && el("img.vs-print", { src: crest, alt: "", draggable: "false", onerror: e => e.currentTarget.remove() }),
