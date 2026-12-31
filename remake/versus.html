@@ -190,12 +190,12 @@
     </button></form>
     <div class="sv-browser-tip">
       <svg viewBox="0 0 48 56" aria-hidden="true"><rect x="3" y="2" width="31" height="52" rx="5"/><path d="M14 8h9M14 48h9"/><path d="M18 35 40 13M26 13h14v14" class="sv-out-arrow"/></svg>
-      <div>ここでは全画面にできません<p>アプリの「…」からもブラウザで開けます</p>
+      <div>ここでは全画面にできません<p>アプリ内なら「…」からブラウザで開けます</p>
         <p class="sv-iphone-tip" hidden>Safariの共有メニューから「ホーム画面に追加」を選べます</p>
       </div>
     </div>
     <p id="sv-browser-warning">ブラウザを変えると 戦績を引き継げない場合があります</p>
-    <a target="_blank" rel="noopener noreferrer">ブラウザで開く
+    <a target="_blank" rel="noopener noreferrer">別タブで開く
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4H3v17h17v-9M10 14 21 3M14 3h7v7"/></svg>
     </a>
     <button type="button" class="sv-copy-url" aria-live="polite">
@@ -293,7 +293,7 @@
     full.hidden = standalone;
     if (standalone) setFrame("normal");
     function updateFull() {
-      full.querySelector("span").textContent = expanded() ? "全画面を解除" : supported ? "全画面にする" : "ブラウザで開く";
+      full.querySelector("span").textContent = expanded() ? "全画面を解除" : supported ? "全画面にする" : "全画面の案内";
       if (supported) full.setAttribute("aria-pressed", String(!!expanded()));
       else full.setAttribute("aria-haspopup", "dialog");
       if (expanded() && !beforeExpand) {

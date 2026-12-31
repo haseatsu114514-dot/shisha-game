@@ -171,18 +171,6 @@ html, body { overscroll-behavior: none; }
 .sv-peach { left: -2%; bottom: 29%; rotate: -18deg; }
 .sv-lemon { left: 6%; bottom: 8%; rotate: -9deg; }
 .sv-berry { right: -1%; bottom: 11%; rotate: 17deg; }
-.sv-display::before {
-  content: "";
-  position: absolute;
-  width: 35%;
-  height: 38%;
-  left: 23%;
-  top: 0;
-  background: var(--vt-smoke-mark) center / contain no-repeat;
-  filter: brightness(3) drop-shadow(.5cqw .8cqw #ffc552);
-  transform: rotate(45deg);
-  opacity: .85;
-}
 .sv-display::after {
   content: "";
   position: absolute;
@@ -2391,7 +2379,7 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
 .sv-browser :is(button,a) { gap: .36em; }
 .sv-browser :is(button,a) svg { width: 1.2em; height: 1.2em; }
 .sv-browser-tip { display: grid; grid-template-columns: 40px 1fr; gap: .6em; align-items: center; }
-.sv-browser-tip svg { color: #422171; }
+.sv-browser-tip svg { width: 100%; color: #422171; }
 .sv-browser-tip .sv-out-arrow { stroke: #ffce42; stroke-width: 7; paint-order: stroke; }
 .sv-browser p { margin: 0; font-size: 14px; line-height: 1.45; text-wrap: var(--tidy); }
 .sv-browser-tip p { margin-top: .3em; font-weight: 700; color: #513d6a; }
