@@ -861,6 +861,18 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
 .sv-hint strong:not(.sv-judge-pref) { color: var(--yellow); }
 .sv-select:not(.is-final) .sv-hint { gap: 1.2cqh; }
 .sv-comment .sv-line { align-content: center; }
+/* 通常4店の審査員は名前2行・コメント3行の場所を確保。長文は必要なだけ伸びる。 */
+.sv-select:not(.is-final) .sv-judge-who { min-height: calc(2.46 * max(var(--judge-min), 3.1cqw)); }
+.sv-select:not(.is-final) .sv-judge-tag:is(.is-mid, .is-long) {
+  font-size: max(var(--judge-min), 2.7cqw);
+  text-wrap: balance;
+}
+.sv-select:not(.is-final) .sv-comment small b {
+  clip-path: none;
+  padding-inline: .45em;
+  font-size: max(var(--judge-min), 2.95cqw);
+}
+.sv-select:not(.is-final) .sv-comment .sv-line { min-height: 3.9em; }
 .sv-reward {
   display: grid;
   grid-template-columns: 23% 1fr;

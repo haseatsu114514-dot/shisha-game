@@ -85,7 +85,11 @@ export function makerTag(id, seat, inMatch = false) {
 
 // 選手選択と通信対戦の待機画面で使う立ち絵。
 function duelArt(id, seat) {
-  return fighterArt(id, seat, id === "minto" ? "normal" : "serious");
+  const face = id === "minto" ? "normal" : "serious";
+  const portrait = fighterArt(id, seat, face);
+  // 選択・待機のクラウドは右向きの rei 原画。右席だけ反転する。
+  if (id === "kuraudo") portrait.classList.toggle("vd-mirror", seat === 1);
+  return portrait;
 }
 
 export function poster(players, { cpu = false, select, side, preview = false } = {}) {
