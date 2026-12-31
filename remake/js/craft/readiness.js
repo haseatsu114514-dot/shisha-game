@@ -41,7 +41,7 @@ const VERTICAL_SHARED_FILES = {
   pull: ["ui_mockup_flavor_leaf.png"],
 };
 const VERTICAL_PROPS = {
-  water: ["ui-sink-faucet", "ui-bottle-open"],
+  water: ["ui-sink-faucet"],
   heat: ["ui-stove-zoom"],
   timer: ["ui-ktimer-tall"],
 };
@@ -54,7 +54,8 @@ function verticalCraftAssetUrls(step, cs) {
   if (doc?.documentElement?.dataset?.vt !== "on") return [];
   const artStep = ["care", "care1", "care2", "care3"].includes(step) ? "pull" : step;
   const props = (VERTICAL_PROPS[artStep] || []).map(file => imgFileUrl(`ui/vertical-craft/${file}.webp`));
-  if (artStep === "water" && (cs?.practiceKind === "versus" || cs?.duelTools?.rig)) props.push(servedArt("water_" + (rigModelName(cs) || "pro")));
+  // 水入れで実際に重ねるガラスを先読みする。未所持やレッスンのフォールバックは waterView と同じ。
+  if (artStep === "water") props.push(servedArt("water_" + (rigModelName(cs) || "pro")));
   // 炭を取る瞬間のトングも選手の絵と一緒に読み込む。
   if (artStep === "heat" && cs?.duelTools?.tongs) props.push(coalHeroArt(cs.duelTools.tongs).jaw);
   if (cs?.makerPoses?.urls[artStep]) return [...props, ...cs.makerPoses.urls[artStep]];

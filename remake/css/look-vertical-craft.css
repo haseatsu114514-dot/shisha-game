@@ -409,14 +409,15 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 .vtc-water-pic { --bw: min(calc(24 * var(--u)), calc((100cqh - var(--cp) - 16.4 * var(--u)) / 1.63)); position: absolute; inset: 0; background: radial-gradient(ellipse 70% 46% at 50% 60%, #ffe2a61f, transparent 70%); }
 /* ボトル（540×800）: 蛇口のてっぺんがランクのすぐ下、カウンターの手前の縁が一言の段の真ん中に来る高さ。流し台の真ん中が画面の真ん中 */
 .vtc-bottle { position: absolute; left: calc(50% - var(--bw) * 0.179); top: calc(11.6 * var(--u) + var(--bw) * 0.3325); width: var(--bw); aspect-ratio: 540 / 800; transform: translateX(-50%); }
+.vtc-glass, .vtc-bottle mask image, .vtc-sink { image-rendering: auto; }
 .vtc-glass, .vtc-bottle-svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
-.vtc-glass { transform-origin: 50% 42.5%; transform: rotate(0deg); filter: drop-shadow(0 calc(1.2 * var(--u)) calc(1.8 * var(--u)) #000b); pointer-events: none; }
+.vtc-glass { transform-origin: 50% 42.5%; transform: rotate(0deg); filter: var(--glass-tone) drop-shadow(0 calc(1.2 * var(--u)) calc(1.8 * var(--u)) #000b); pointer-events: none; }
 .vtc-bottle-svg { overflow: visible; pointer-events: none; }
 /* 水面の更新に流し台・ガラスの大きな影を巻き込まない。水入れの間だけレイヤーを分ける。 */
 .vtc-bottle-svg, .vtc-glass { will-change: transform; }
 /* 流し台と蛇口（1152×1010）。手前の縁から下をもう1枚ボトルの上に重ね、ボトルの足を流し台の中に隠す */
-.vtc-sink { position: absolute; z-index: 0; left: var(--sink-left); top: var(--sink-top); width: var(--sink-width); max-width: none; height: auto; pointer-events: none; filter: drop-shadow(0 var(--u) calc(1.6 * var(--u)) #0009); }
-.vtc-sink.front { z-index: 1; filter: none; -webkit-clip-path: inset(85.3% 0 0 0); clip-path: inset(85.3% 0 0 0); }
+.vtc-sink { position: absolute; z-index: 0; left: var(--sink-left); top: var(--sink-top); width: var(--sink-width); max-width: none; height: auto; pointer-events: none; filter: var(--sink-tone) drop-shadow(0 var(--u) calc(1.6 * var(--u)) #0009); }
+.vtc-sink.front { z-index: 1; filter: var(--sink-tone); -webkit-clip-path: inset(85.3% 0 0 0); clip-path: inset(85.3% 0 0 0); }
 /* 前板の下は流し台の下の戸棚（ステンレスの扉）で、いちばん下の段の上まで埋める */
 .vtc-cabinet { position: absolute; z-index: 1; left: var(--sink-left); width: var(--sink-width); top: calc(var(--sink-bottom) - 0.2 * var(--u)); height: calc(60 * var(--u)); pointer-events: none;
   background: linear-gradient(180deg, #00000066 0, transparent calc(0.8 * var(--u))), repeating-linear-gradient(90deg, transparent 0 calc(25% - 0.1 * var(--u)), #0000004d calc(25% - 0.1 * var(--u)) 25%), linear-gradient(180deg, #8a6e5c, #5a463d 40%, #2c2027); }
@@ -2423,6 +2424,9 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   display: block; position: relative; aspect-ratio: var(--aspect);
   height: min(94cqh, 94cqw / var(--aspect)); transform-origin: 50% var(--head-center);
 }
+/* 共通原画の光沢を少し持ち上げる。着せ替え・炭の発光・影は子要素の指定を維持。 */
+.vtc-scale-vessel, .vtc-pack-vessel, .vtc-card-vessel,
+.vtc-serve-model, .vtc-serve-detail { filter: brightness(1.08) contrast(1.04) saturate(1.08); }
 .vtc-serve-model img { position: absolute; pointer-events: none; }
 .vtc-serve-body { inset: 0; height: 100%; width: 100%; }
 .vtc-serve-bowl, .vtc-serve-hms {

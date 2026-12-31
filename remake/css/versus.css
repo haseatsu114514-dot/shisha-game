@@ -414,7 +414,7 @@ html, body { overscroll-behavior: none; }
   opacity: .46;
 }
 /* 選手とゲストのドット立ち絵だけ。読み込み失敗時に戻す元絵には適用しない。 */
-img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-face i { image-rendering: pixelated; }
+img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.webp"])), .vt-actor[src*="/character_variants/dot/"], .vs-foe-face i { image-rendering: pixelated; }
 /* 立ち絵の顔の中心と高さ。原画の横幅を100とし、faceFrames.new の目の位置から各表情を調整。 */
 [data-boss="hajime"] { --x: 55.1; --y: 17.8; --h: 23.5; }
 [data-boss="naru"] { --x: 48.9; --y: 16.5; --h: 22.3; }
@@ -2527,7 +2527,7 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
   position: relative;
   padding: 2cqw;
   transform: translateX(8%) rotate(-8deg);
-  filter: drop-shadow(-2px -2px white) drop-shadow(2px 2px white) drop-shadow(2px 6px 2px #210a3a80);
+  filter: brightness(1.08) contrast(1.04) saturate(1.08) drop-shadow(-2px -2px white) drop-shadow(2px 2px white) drop-shadow(2px 6px 2px #210a3a80);
 }
 .sv-kit-details {
   display: grid;
