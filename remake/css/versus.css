@@ -2784,28 +2784,37 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
   height: 12px;
   border-inline: 4px solid var(--gold);
 }
-/* 好みと人気度の印を上下で対にし、作り手の補正と分ける。 */
+/* 全体と個人を上下に並べ、共通の「ふつう」「苦手」は右にまとめる。 */
 .sv-taste-key {
   display: grid;
-  grid-template-columns: repeat(6,minmax(0,1fr));
-  padding-block: 4px;
-  margin: 0 8px 5px;
-  font-size: 12px;
-  background: #37196b;
+  grid-template-columns: 46px 1fr 1fr 60px;
+  row-gap: 3px;
+  margin: 0 8px 4px;
+  padding: 4px 3px;
+  background: #301857;
+  color: white;
+  font: 800 12px/1 var(--font);
 }
-.sv-taste-key > span {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
+.sv-taste-scope, .sv-taste-key > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
   white-space: nowrap;
 }
-.sv-taste-key > span + span { border-left: 1px solid #70499b; }
-.sv-taste-key .sv-demand { --mark: 16px; }
+.sv-taste-scope { color: var(--gold); }
+.sv-taste-scope svg { width: 1.3em; height: 1.25em; fill: currentColor; }
+.sv-taste-key > span { height: 19px; }
+.sv-taste-key .sv-taste-common { border-left: 1px solid #79529e; }
+.sv-taste-key .sv-taste-order { gap: 1px; }
+.sv-taste-key .sv-demand { --mark: 18px; }
+.sv-taste-key .sv-demand[data-status="favorite"] { --mark: 15px; }
 .sv-judges-sheet table { width: 100%; padding: 8px; border-spacing: var(--gap); table-layout: fixed; }
 .sv-judges-sheet :is(th, td) { padding: 0; font-weight: 900; }
 .sv-judges-sheet thead td { width: 82px; color: var(--gold); text-align: center; vertical-align: bottom; padding-bottom: 9px; }
 .sv-judges-sheet thead th { padding: 3px 0 8px; vertical-align: top; }
 .sv-judges-sheet thead b { display: block; font: 900 17px/1.4 var(--font); white-space: nowrap; text-shadow: 1px 2px var(--ink); }
+.sv-judges-sheet table:has(thead th:nth-child(6)) thead b { font-size: 13px; letter-spacing: -.03em; }
 .sv-judges-sheet thead b.is-mid { font-size: 12px; letter-spacing: -.04em; }
 .sv-judges-sheet thead b.is-long { font-size: 12px; letter-spacing: -.04em; white-space: normal; line-height: 1.15; }
 .sv-judges-sheet thead small { display: block; font: 700 12px/1.35 var(--font); color: #f6ecff; white-space: nowrap; }
@@ -2832,42 +2841,42 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
 /* 絞り込み中は棚のタブと同じ黄色を、その系統の見出しに。 */
 .sv-judges-sheet tbody tr[aria-current] th { background: var(--gold); color: var(--ink); }
 .sv-judges-sheet tr[aria-current] th .sv-demand-line i { color: var(--ink); }
-/* 目の前の審査員の好み。色が判りにくい時も、形と個数で読めるようにする。 */
+/* 個人は枠なし。2個のときも1つの図柄として列幅に収める。 */
 .sv-demand {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   vertical-align: middle;
-  --heart: #ff799e;
-  --crack: #c8b8ff;
-  --neutral: #c6b6d7;
   --mark: 17px;
+  --heart: #ff8dab;
+  --crack: #decfff;
+  --neutral: #f3edf9;
 }
-.sv-demand svg {
-  display: block;
-  width: var(--mark);
-  height: var(--mark);
-  fill: var(--heart);
-}
+.sv-demand svg { display: block; min-width: 0; width: var(--mark); height: var(--mark); fill: var(--heart); }
 .sv-demand .shine { fill: none; stroke: #fff5eb; stroke-width: 2.1; stroke-linecap: round; }
-.sv-demand .crown { fill: #ffdc59; width: calc(var(--mark) * 1.14); }
-.sv-demand .jewel { fill: #b63550; }
-.sv-demand[data-status="mixed"] { gap: 2px; }
 .sv-demand .crack { fill: var(--crack); }
 .sv-demand .dash { fill: var(--neutral); }
-.sv-demand[data-status="hot"] .heart { width: calc(var(--mark) * .8); }
-.sv-judges-sheet tbody td .sv-demand,
-.sv-judges-sheet tr[aria-current] th .sv-demand,
-.vtc-genres [aria-pressed="true"] .sv-demand {
-  --heart: #d31652;
+.sv-demand[data-status="favorite"] svg { width: calc(1.82 * var(--mark)); height: calc(1.26 * var(--mark)); }
+.sv-judges-sheet tbody td .sv-demand {
+  --mark: 23px;
+  --heart: #c70b43;
   --crack: #6335b4;
-  --neutral: #776286;
+  --neutral: #695579;
+  max-width: calc(100% - 8px);
 }
-.sv-judges-sheet tr[aria-current] th .crown,
-.vtc-genres [aria-pressed="true"] .crown { fill: #702945; }
-.sv-judges-sheet tr[aria-current] th .jewel,
-.vtc-genres [aria-pressed="true"] .jewel { fill: #fff6b9; }
-.sv-judges-sheet tbody td .sv-demand { --mark: 24px; gap: 1px; }
+.sv-judges-sheet table:has(thead th:nth-child(6)) tbody td .sv-demand {
+  --mark: clamp(19px, 7vw - 3.4px, 23px);
+}
+/* 全体はタブと左端で同じ枠を使い、選択中は明暗を反転。 */
+.sv-overall svg { width: calc(2.28 * var(--mark)); }
+.sv-overall .frame { fill: #231339; stroke: #fae4b3; }
+.sv-judges-sheet tr[aria-current] th .sv-overall,
+.vtc-genres [aria-pressed="true"] .sv-overall {
+  --heart: #b10840;
+  --crack: #4a267f;
+  --neutral: #45244e;
+  & .frame { fill: #fff4ce; stroke: #240e37; }
+}
 .sv-demand-line {
   display: flex; align-items: center; justify-content: center;
   line-height: 1.25; letter-spacing: -.05em;
@@ -2950,7 +2959,8 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
 }
 .sv-judges-sheet .sv-judges-close:active { translate: 0 2px; background: #fff0a5; }
 @media (max-width: 379px) {
-  .sv-judges-sheet thead td { width: 74px; }
+  .sv-judges-sheet thead td { width: 74px; font-size: 12px; }
+  .sv-taste-key { grid-template-columns: 44px 1.28fr 1fr 58px; margin-inline: 4px; }
   .sv-judges-sheet h2 { padding-inline: 10px 20px; font-size: 18px; }
   .sv-judges-sheet header span { font-size: 12px; white-space: nowrap; }
   .sv-judges-sheet thead small { letter-spacing: -.055em; }
@@ -2963,17 +2973,20 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
 }
 @media (max-width: 340px) {
   .sv-judges-sheet table { padding-inline: 4px; }
-  .sv-judges-sheet .sv-taste-key { margin-inline: 4px; }
+  .sv-judges-sheet table:has(thead th:nth-child(6)) thead b:not(.is-long) { letter-spacing: -.1em; }
   .sv-judges-sheet thead b { font-size: 12px; letter-spacing: -.04em; }
   .sv-judges-sheet thead b.is-long { font-size: 12px; letter-spacing: 0; white-space: normal; line-height: 1.15; }
   .sv-judges-sheet .sv-judge-face { width: 28px; }
 }
 @media (max-height: 680px) {
-  .sv-judges-sheet .sv-taste-key { padding-block: 2px; margin-bottom: 3px; }
-  .sv-taste-key .sv-demand { --mark: 14px; }
+  .sv-taste-key { padding: 1px 2px; row-gap: 1px; margin-bottom: 1px; }
+  .sv-taste-key > span { height: 17px; }
+  .sv-taste-key .sv-demand { --mark: 16px; }
+  .sv-taste-key .sv-demand[data-status="favorite"] { --mark: 14px; }
   .sv-judges-sheet thead b { font-size: 12px; letter-spacing: -.04em; }
   .sv-judges-sheet thead b.is-long { font-size: 12px; letter-spacing: 0; white-space: normal; line-height: 1.15; }
   .sv-judges-sheet header { padding-block: 4px; }
+  .sv-judges-sheet:has(thead .is-long) header { padding-block: 1px; }
   .sv-judges-sheet table { padding-block: 2px; }
   .sv-judges-sheet thead th { padding-block: 1px 3px; }
   .sv-judges-sheet .sv-judge-face { margin-bottom: 1px; }
