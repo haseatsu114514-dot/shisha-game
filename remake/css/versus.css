@@ -2562,12 +2562,26 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
 }
 .sv-kits { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 2.2cqw; }
 #versus .sv-kit {
+  --kit-edge: var(--paper);
   position: relative;
   display: grid;
   grid-template-rows: minmax(0,1fr) auto;
-  background: var(--paper);
-  border: 2px solid var(--paper);
+  background: var(--kit-edge);
+  border: 2px solid var(--kit-edge);
   clip-path: polygon(0 0,88% 0,100% 9%,100% 100%,12% 100%,0 91%);
+}
+/* 矩形の枠が切れる斜辺だけを補う。チェックの疑似要素はボタン側に残す。 */
+.sv-kit-name::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom left, var(--kit-edge) 49%, transparent 51%) top right,
+    linear-gradient(to top right, var(--kit-edge) 49%, transparent 51%) bottom left;
+  /* ほぼ45度の切り口で直線部と同じ2px幅にする。 */
+  background-size: calc(12% + 2.8px) calc(9% + 2.8px);
+  background-repeat: no-repeat;
 }
 .sv-kit-art {
   background: radial-gradient(ellipse at 50% 36%, white, #e8daf6);
@@ -2582,8 +2596,7 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   font-weight: 900;
 }
 #versus .sv-kit[aria-pressed="true"] {
-  border-color: var(--yellow);
-  background: var(--yellow);
+  --kit-edge: var(--yellow);
   translate: 0 -1cqh;
 }
 .sv-kit[aria-pressed="true"] .sv-kit-name { color: var(--night); background: var(--yellow); }
