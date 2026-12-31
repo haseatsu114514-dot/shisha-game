@@ -178,9 +178,11 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
   const save = el("button.sv-back", { type: "button" }, [mark("M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"), "画像を保存"]);
   const share = el("button.sv-go", { type: "button" }, [mark("M12 15V3M7 8l5-5 5 5M6 12H4v9h16v-9h-2"), "Xに投稿"]);
   const hashtag = "#水煙VS";
+  // 投稿文はゴースト挑戦状と同じ骨格で短く。撃破順と配合はカード画像側が持つ。
   const text = buildShareText({
-    lead: [title + " 全員撃破！" + (progress.elapsedMs == null ? "" : " クリアタイム " + time),
-      message, order, "勝利の一台 " + summary].join("\n"),
+    lead: ["🏆 俺を止められるやつ いないのか？",
+      message + (progress.elapsedMs == null ? "" : " クリアタイム " + time),
+      "店主全員撃破"].join("\n"),
     hashtag, url: new URL("versus.html", SHARE_GAME_URL).href,
   });
   // 画像しか渡せない端末でも、共有前に本文を用意できる。操作なしにクリップボードを上書きしない。

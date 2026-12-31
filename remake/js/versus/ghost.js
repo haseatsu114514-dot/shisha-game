@@ -1,7 +1,9 @@
 // SNSの挑戦状。見せる顔は自由に選べる。味の得手不得手は実際の作り手のもの。
 import { el } from "../core/util.js";
 import { faceIconUrl } from "../core/data.js";
-import { buildShareText, buildXIntentUrl } from "../core/share-image.js";
+import { buildShareText, buildXIntentUrl, exportFilename, IMAGE_DOWNLOAD_STARTED,
+  saveCanvasImage, shareCanvasImage } from "../core/share-image.js";
+import { drawGhostCard } from "./ghost-card.js";
 import { castArt } from "./cast.js";
 import { FIGHTER_NAMES } from "./rules.js";
 import { GHOST_ICONS, ghostUrl, readGhost } from "./ghost-link.js";
@@ -85,6 +87,39 @@ export function openChallenge(player, entry, shop, sound) {
   const status = el("p.vg-status", { role: "status" });
   const manual = el("input", { type: "text", readonly: true, "aria-label": "挑戦用URL", hidden: true, onclick: e => e.target.select() });
   const post = el("a", { target: "_blank", rel: "noopener noreferrer" }, "Xで共有");
+  // 挑戦状カード。顔・ひとことを替えるたびに描き直し、投稿文は現行のまま添える。
+  const card = el("canvas.vg-card", { width: 1080, height: 1080, lang: "ja", role: "img",
+    "aria-label": headline + "　" + ghost.name + "の挑戦状カード" });
+  let cardSeq = 0;
+  let cardReady = false;
+  const saveCard = button("vg-card-save", "カードを保存", () => exportCard(false));
+  const shareCard = button("vg-card-share", "カードで投稿", () => exportCard(true));
+  saveCard.disabled = shareCard.disabled = true;
+  async function exportCard(postIt) {
+    if (!cardReady) return;
+    sound("confirm");
+    saveCard.disabled = shareCard.disabled = true;
+    try {
+      const options = { filename: exportFilename("suien-vs-ghost"), hashtag: "#水煙VS",
+        text: buildShareText({ lead: postLead(), hashtag: "#水煙VS", url: manual.value }) };
+      const result = postIt ? await shareCanvasImage(card, options) : await saveCanvasImage(card, options);
+      if (result.method === "download") status.textContent = IMAGE_DOWNLOAD_STARTED;
+      if (result.method === "web-share" && !result.withText) {
+        status.textContent = "共有は画像のみ 投稿文はXで共有から";
+      }
+      if (result.method === "fallback") {
+        status.textContent = "保存した画像を添付";
+        if (!result.popupOpened) status.append(el("a", {
+          href: result.intentUrl, target: "_blank", rel: "noopener noreferrer", text: "Xで開く",
+        }));
+      }
+    } catch {
+      status.textContent = "カードを書き出せませんでした もう一度お試しください";
+    } finally {
+      saveCard.disabled = shareCard.disabled = !cardReady;
+    }
+  }
+  const postLead = () => "👻 " + headline + "\n" + ghost.name + " " + quote(ghost) + "\n" + format;
   const copy = button("vg-copy", "URLをコピー", async () => {
     const url = manual.value;
     sound("confirm");
@@ -101,11 +136,22 @@ export function openChallenge(player, entry, shop, sound) {
     sound("cursor");
     speech.textContent = quote(ghost);
     number.textContent = "ひとこと　" + (ghost.line + 1) + " / " + voices[ghost.icon].lines.length;
-    const lead = "👻 " + headline + "\n" + ghost.name + " " + speech.textContent + "\n" + format;
     manual.hidden = true;
     manual.value = ghostUrl(ghost);
-    post.href = buildXIntentUrl(buildShareText({ lead, hashtag: "#水煙VS", url: manual.value }), "#水煙VS");
+    post.href = buildXIntentUrl(buildShareText({ lead: postLead(), hashtag: "#水煙VS", url: manual.value }), "#水煙VS");
     status.textContent = "";
+    // 描き直しの競合では最後の選択だけを残す。失敗しても本文共有はそのまま使える。
+    const seq = ++cardSeq;
+    cardReady = false;
+    saveCard.disabled = shareCard.disabled = true;
+    drawGhostCard(card, { name: ghost.name, icon: ghost.icon,
+      face: voices[ghost.icon].faces[0], quote: quote(ghost), headline, format })
+      .then(() => {
+        if (seq !== cardSeq) return;
+        cardReady = true;
+        saveCard.disabled = shareCard.disabled = false;
+      })
+      .catch(() => { if (seq === cardSeq) status.textContent = "カードを描けませんでした 本文の共有は使えます"; });
   }
   const close = button("vg-close", "戻る", () => dialog.close());
   const dialog = el("dialog.vg-editor", { "aria-label": "挑戦状を作る" }, [
@@ -116,7 +162,9 @@ export function openChallenge(player, entry, shop, sound) {
       el("label", [el("input", { type: "checkbox", onchange(e) { ghost.reveal = e.target.checked; update(); } }),
         "3本勝負の決着後に配合を公開"]),
       el("p", "名前と一台の記録をURLに含めます 配合は画面で伏せても URLを解析すると読めます"),
-      el("div.vg-share", [post, copy]), manual, status,
+      card,
+      el("div.vg-share", [post, copy]),
+      el("div.vg-share.vg-share-card", [saveCard, shareCard]), manual, status,
     ]),
   ]);
   dialog.addEventListener("close", () => { dialog.remove(); sound("cursor"); }, { once: true });

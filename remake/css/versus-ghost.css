@@ -260,7 +260,11 @@
 .vg-editor label { min-height: 44px; font-size: 15px; background: var(--enamel); cursor: pointer; }
 .vg-editor input[type="checkbox"] { accent-color: #ffdb5d; width: 22px; height: 22px; }
 .vg-editor p { font-size: 14px; margin: 0; text-align: left; color: var(--silver); }
+.vg-card { width: min(100%,300px); aspect-ratio: 1; justify-self: center; border: 2px solid #b28ade; }
 .vg-share { display: grid; grid-template-columns: 38fr 62fr; gap: 6px; }
+.vg-share-card { grid-template-columns: 1fr 1fr; }
+.vg-share-card button { min-height: 48px; font-weight: 900; clip-path: var(--vg-cut); }
+.vg-share-card button:disabled { opacity: .45; cursor: default; }
 .vg-share a { text-decoration: none; clip-path: var(--vg-cut); }
 .vg-editor .vg-copy { font-weight: 900; min-height: 48px; }
 .vg-editor .vg-status { text-align: center; min-height: 1.4em; color: var(--sv-edge); }
