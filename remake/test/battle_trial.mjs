@@ -271,7 +271,7 @@ for (const routeVersion of [1, 3]) {
   assert.match(wide.action, /すぐ離そう/);
   const shallow = drawHint(RIVALS[3], 60, { lemon: 12 }, "重い", 1, -1);
   assert.match(shallow.cause, /予想軽い→重い/);
-  assert.match(shallow.action, /金色になるまで押そう/);
+  assert.match(shallow.action, /「今離す」まで押そう/);
   for (const forecast of [-1.25, -1, undefined]) {
     const hint = drawHint(RIVALS[0], 60.5, { chocolate: 12 }, "軽い", -1, forecast);
     assert.match(hint.action, /穴を減らして重く/);

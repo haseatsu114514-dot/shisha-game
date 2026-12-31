@@ -5,7 +5,7 @@ import { drawCenter, drawLabel, drawPoints, drawTarget } from "../core/judge-pre
 import { favoriteTaste } from "./rules.js";
 
 const parts = {
-  holes: ["穴あけ", "ひし形で押して 金色で離そう"],
+  holes: ["穴あけ", "輪と◆で「刺す」 針先の「今離す」で離そう"],
   heat: ["炭焼き", "白く光った炭からすぐ取ろう"],
   steam: ["雑念回避", "囲まれる前にリフレッシュしよう"],
   pull: ["吸い出し", "温度計が虹に入ったら提供しよう"],
@@ -48,7 +48,7 @@ export function lossHint(rows, craft, otherSteps) {
       const before = drawLabel(forecast);
       const shift = before === craft.feel ? (actual < forecast ? "軽め" : "重め") : craft.feel;
       return { guest, cause: who + "は「" + guest.feel + "」派　予想" + before + "→" + shift,
-        action: actual < forecast ? "穴が広め　金色になったらすぐ離そう" : "穴が浅め　金色になるまで押そう" };
+        action: actual < forecast ? "穴が広め　「今離す」ですぐ離そう" : "穴が浅め　「今離す」まで押そう" };
     }
     const heavier = actual < drawTarget(guest);
     return { guest, cause: who + "は「" + guest.feel + "」派",
