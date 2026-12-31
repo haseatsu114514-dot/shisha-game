@@ -194,6 +194,11 @@
 }
 /* あげはの顔を両席とも対戦マークの上に出す。 */
 .vd-select button.vd-player[data-char="ageha"] .vd-art img { --at-y: 34%; }
+/* 席札と名前の間に肩まで収める。対戦中のトリミングには適用しない。 */
+.vd-select .vd-player[data-char="kuraudo"] .vd-art img[data-boss] {
+  --head: min(67cqw, 47cqh);
+  --at-y: 33%;
+}
 .vd-style {
   position: absolute;
   inset: auto 0 0;
