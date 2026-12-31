@@ -49,10 +49,11 @@ export const STEAM_TABLES = Object.freeze([
     waves: { crescent: 1, lotus: 1, irisBeam: 1, diagonal: 2, hourglass: 2, butterfly: 2, diamondRanks: 2, portcullis: 2, crossRanks: 3, latticeBeam: 3 } },
 ].map(table => Object.freeze({ ...table, eased: Object.freeze(table.eased), waves: Object.freeze(table.waves) })));
 
-/** 舞台の格からその回の表を選ぶ。緩和は表の段を変えず、同じ表の eased 値で行う。 */
-export function steamTableFor(stage) {
+/** VS は練習以外で一段上の表を使う。緩和は選んだ表の eased 値で行う。 */
+export function steamTableFor(stage, versus = false) {
   const rank = (Object.hasOwn(STEAM_STAGES, stage) ? STEAM_STAGES[stage] : STEAM_STAGES.practice).rank;
-  return STEAM_TABLES.find(table => table.rank === rank);
+  const target = versus && rank > 0 ? Math.min(rank + 1, STEAM_STAGES.exhibition.rank) : rank;
+  return STEAM_TABLES.find(table => table.rank === target);
 }
 
 /** 一回の蒸らしで使う値。eased のときは表の eased を重ね、波の候補は同じ表のまま。 */

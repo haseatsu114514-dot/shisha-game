@@ -7,6 +7,7 @@
 export const HEAT_TUNING = {
   startBurn: 0.82,          // 開始時に着火画像を重ねる割合（見た目）
   windowBase: 0.5,          // 取り出し窓（ジャスト帯）の基準の広さ（秒）。能力・体調・チュートリアルで変わる
+  versusWindowScale: 0.8,  // 水煙VSだけ、光ってからジャスト終了までを2割短くする
   superiorTongBonus: 0.05,  // 上物トング（くじ景品）所持で窓へ加える秒。「取り頃が少し長くなる」効果
   earlyPenalty: { raw: 15, early: 45 }, // 早取りの得点（黒い面が残る＝重め）
   autoDropScore: 14,       // 自動落下は生焼けの早取りより低い

@@ -104,9 +104,11 @@ function heatAdvice(res) {
 export async function burnCoals(cs, panel, { count = 3, compact = false, onPick = null } = {}) {
   const tutorial = cs.mode === "tutorial";
   const types = coalTypes(cs, count);
-  const justSec = coalJustSeconds(skill.window(cs), tutorial, state?.goods || []);
-  const baseJustSec = coalJustSeconds(skill.window(cs) / (1 + 0.45 * effectTier("sense")), tutorial, state?.goods || []);
-  const plainBase = coalJustSeconds(skill.window(cs) / (1 + 0.45 * effectTier("sense")), tutorial, []);
+  const windowScale = skill.window(cs) * (cs.practiceKind === "versus" ? HEAT_TUNING.versusWindowScale : 1);
+  const withoutSense = windowScale / (1 + 0.45 * effectTier("sense"));
+  const justSec = coalJustSeconds(windowScale, tutorial, state?.goods || []);
+  const baseJustSec = coalJustSeconds(withoutSense, tutorial, state?.goods || []);
+  const plainBase = coalJustSeconds(withoutSense, tutorial);
   const clarity = skill.clarity(cs);
 
   await waitBenchReady(cs, "heat", { count });

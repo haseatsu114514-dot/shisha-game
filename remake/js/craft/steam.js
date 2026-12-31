@@ -31,13 +31,13 @@ import { MIND_LEVELS } from "./steam-mind.js";
 import { effectVisible, effectBadge, effectLine } from "./effect-visual.js";
 import { portraitDodgeSize } from "./dodge-field.js";
 
-// 同じ相手は同じ順番。勝利数に応じた速度で、得意の図案を一つおきに繰り返す。
+// 固有の図案で開幕し、星座の間に本編の光板と光線を挟む。短い蒸らしでも同じ図案を繰り返さない。
 const DUETS = new Map([
-  ["naru", ["sugar", "drop", "sugar", "pinwheel"]],
-  ["ageha", ["ribbon", "butterfly", "ribbon", "swallow"]],
-  ["adam", ["apples", "lantern", "apples", "shell"]],
-  ["minto", ["mint", "sprout", "mint", "snowflake"]],
-  ["dr_charcoal", ["turbine", "sunburst", "turbine", "hourglass"]],
+  ["naru", ["sugar", "brickwork", "drop", "stairBeam", "pinwheel"]],
+  ["ageha", ["ribbon", "combBeam", "butterfly", "arrowRanks", "swallow"]],
+  ["adam", ["apples", "countersteps", "lantern", "relayBeam", "shell"]],
+  ["minto", ["mint", "splitBeam", "sprout", "battens", "snowflake"]],
+  ["dr_charcoal", ["turbine", "twoGates", "sunburst", "mirrorBeam", "hourglass"]],
 ]);
 const VS_LIMIT = 72;
 const VS_BEAT = 60 / 126;
@@ -110,10 +110,11 @@ export async function runSteamDodge(cs) {
   const effect = refreshEffect(cs);
   const tutorial = cs.mode === "tutorial";
   const eased = tutorial || cs.retryAssist;
-  // 本番と自主練・リハーサルで章に応じた弾幕を使う。
-  const stage = steamStageOf(cs), table = steamTableFor(stage), pace = steamPace(table, eased);
-  const duet = cs.practiceKind === "versus" && !tutorial && DUETS.get(cs.steamRival);
-  if (duet) pace.waveEvery = (table.rank >= 3 ? 6 : 7) * VS_BEAT;
+  // VSは弾幕だけ一段上げる。心の重圧と固有弾幕の拍数は元の舞台を使う。
+  const versus = cs.practiceKind === "versus" && !tutorial;
+  const stage = steamStageOf(cs), table = steamTableFor(stage, versus), pace = steamPace(table, eased);
+  const duet = versus && DUETS.get(cs.steamRival);
+  if (duet) pace.waveEvery = (STEAM_STAGES[stage].rank >= 3 ? 6 : 7) * VS_BEAT;
   // 旧「0分立ち上げ」の習得者だけ、待たずに吸い出しへ進める。
   if (cs.zeroSteam && state.growth?.legacyZeroSteam !== true) delete cs.zeroSteam;
   const seconds = steamSecondsOf(cs), min = seconds / 60;
@@ -909,7 +910,7 @@ export async function runSteamDodge(cs) {
           const kind = duet ? duet[phrase % duet.length] : opening ? (random() < .5 ? "fallingStars" : "passingStars") : nextWaveKind();
           // 切れ目を一節ずつ左右へ渡す。最初の向きだけは回ごとに反転する。
           const lead = chapterWaves && !opening ? firstSide * (phrase % 2 ? -1 : 1) : 0;
-          const cueX = duet ? W * (.5 + lead * .115)
+          const cueX = duet ? W * (.5 + lead * .13)
             : clamp(hx + lead * Math.min(W * (table.rank === 1 ? .10 : .14), 84), 16, W - 16);
           const plan = planWave(kind, { width: W, height: H, hx: cueX, hy, random: duet ? () => .5 : random });
           const { warn, speed } = waveTiming(table, pace, kind);
