@@ -116,7 +116,8 @@ export function printCard(canvas, rows, progress, { portraits, rivals, boxes, lo
     for (let x = 0; x < 1280; x += 40) rect(x, 0, 17, 185, "#e8c6ff16");
   }
   ctx.restore();
-  if (logo) ctx.drawImage(logo, 29, 12, 325, 178);
+  // 上枠の下端（y=18）と撃破順の写真（y=181）の間に、読みの帯から下線まで収める。
+  if (logo) ctx.drawImage(logo, 39, 16, 304, 166);
   else {
     text("シーシャバーサス", 186, 54, 36, accent, "center", 310);
     text("水煙VS", 186, 145, 98, type, "center", 315);

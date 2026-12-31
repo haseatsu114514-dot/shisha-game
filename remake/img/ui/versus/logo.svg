@@ -1,57 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 620 339" role="img" aria-label="水煙VS シーシャバーサス">
-  <defs>
-    <linearGradient id="pearl" x2="0" y2="1">
-      <stop stop-color="#fff"/>
-      <stop offset=".16" stop-color="#faeeff"/><stop offset=".19" stop-color="#fff"/><stop offset=".58" stop-color="#f8f3ff"/>
-      <stop offset=".585" stop-color="#a887fa"/>
-      <stop offset="1" stop-color="#f8fbff"/>
-    </linearGradient>
-    <linearGradient id="fire" x2=".18" y2="1">
-      <stop stop-color="#fffab9"/>
-      <stop offset=".41" stop-color="#ffe245"/>
-      <stop offset=".415" stop-color="#ffaf20"/>
-      <stop offset="1" stop-color="#ff4e42"/>
-    </linearGradient>
-    <!-- 水  左の払いと右下の煙の返し -->
-    <path id="water" transform="translate(-3 0) scale(.94 1)" d="M60 4L100 0L97 27Q100 57 111 67L136 21L164 34Q143 64 120 81Q134 102 161 107Q145 124 143 140Q114 123 96 78V143Q94 163 48 166L37 136Q75 143 71 128L70 66Q55 127 -12 150Q24 123 35 71L2 76L7 45L54 43L70 51V23ZM7 88L27 83L20 95L-12 99Z"/>
-    <!-- 煙  火偏と垔 -->
-    <path id="smoke" transform="translate(-2 0)" fill-rule="evenodd" d="M158 41L175 29L182 62L162 80ZM182 11L211 2L211 50L225 21L236 34L233 52L211 70L207 79Q215 103 236 108L222 135L200 106Q188 142 149 157Q188 105 186 47ZM226 10L340 2L333 27L307 27V39L333 37L329 95L234 98L233 44L259 42V32L230 34ZM277 30V41L289 40V29ZM253 62V78L262 77V61ZM277 60V77L287 76V60ZM304 59V76L313 75V58ZM267 96L296 94V105L325 101L321 123L295 124V134L340 129L334 154L216 160L228 137L268 135V126L242 128L239 109L268 107Z"/>
-    <!-- ベースラインを越える V と、炎に沿う S -->
-    <path id="vs" d="M326 30L416 14L392 31L388 109L453 3L500 -1L462 39L360 188L349 183L353 51ZM557 19L548 65Q510 29 483 60Q477 67 509 72Q568 81 538 120Q506 161 434 151L418 163L429 110Q464 137 500 111Q510 101 480 99Q427 93 453 54Q482 13 543 25Z"/>
-    <g id="word"><use xlink:href="#water"/><use xlink:href="#smoke"/><use xlink:href="#vs"/></g>
-    <!-- 8文字の字面とベースラインを合わせ、両方の長音符を共用する。 -->
-    <path id="shi" d="M6 1L23 7L19 15L2 9ZM3 14L20 20L16 28L0 22ZM3 33Q29 32 36 8L45 13Q36 41 4 43Z"/>
-    <path id="bar" d="M1 18L43 17L40 27H0Z"/>
-    <path id="ya" d="M2 19L14 17L12 9L22 7L24 15L45 11Q43 26 33 33L26 27Q30 25 32 22L26 23L30 41L20 43L16 25L1 28Z"/>
-    <path id="ba" d="M0 36Q9 24 11 7L22 9Q20 29 10 40ZM24 10L33 7Q41 21 43 36L32 39Q31 24 24 10ZM31 0H37L40 9H34ZM40 0H46L49 9H43Z"/>
-    <path id="sa" d="M1 11H8V4H18V11H28V3H38V11H45L44 20H38Q38 36 17 42L11 34Q27 29 28 20H18V28H8V20H0Z"/>
-    <path id="su" d="M5 5H39Q37 16 31 24L44 34L36 42L24 31Q16 38 4 41L-2 32Q19 26 25 14H3Z"/>
-    <g id="shisha"><use xlink:href="#shi"/><use xlink:href="#bar" x="53"/><use xlink:href="#shi" x="104"/><use xlink:href="#ya" x="151"/></g>
-    <g id="versus"><use xlink:href="#ba"/><use xlink:href="#bar" x="53"/><use xlink:href="#sa" x="105"/><use xlink:href="#su" x="157"/></g>
-  </defs>
-  <g transform="translate(56 124) rotate(-6) skewX(-13)" stroke-linejoin="round">
-    <path fill="#ff4379" d="M-21 206L138 173L98 186L291 132L568 90L493 128L558 120L422 174L433 163L291 194L327 177L-22 228L40 205Z"/>
-    <path fill="#21102f" d="M-24 165L27 113L66 1L231 39L308 7L412 13L558 -18L519 33L551 105L505 146L359 201L149 172L2 198L68 172Z"/>
-    <use xlink:href="#word" stroke="#c594ff" stroke-width="27" transform="translate(-2 9)"/>
-    <use xlink:href="#word" stroke="#110829" stroke-width="24" transform="translate(-2 9)"/>
-    <use xlink:href="#word" stroke="#170a33" stroke-width="17"/>
-    <use xlink:href="#word" fill="#7846ce" transform="translate(0 7)"/>
-    <use xlink:href="#word" fill="none" stroke="#e1d6ff" stroke-width="3" transform="translate(-1 2)"/>
-    <g fill="url(#pearl)">
-      <use xlink:href="#water"/><use xlink:href="#smoke"/>
-    </g>
-    <use xlink:href="#vs" fill="url(#fire)" stroke="#1c0b2a" stroke-width="12" paint-order="stroke"/>
-    <!-- 刃先で光る金属の返しと、煙を切る火の粉 -->
-    <path fill="#fff9cf" d="M351 41L392 28L362 41L363 125ZM450 51L465 36L419 95ZM464 78Q478 85 532 89L499 89ZM440 134Q484 146 527 118Q499 147 440 134Z"/>
-    <path fill="#ff9d26" d="M403 178L464 158L426 177ZM457 181L510 158L489 173ZM526 148L558 127L547 141Z"/>
-    <!-- 本体と同じ傾きの帯に、読みをそれぞれの字面の中央に置く。 -->
-    <g fill="#fffaf1">
-      <path fill="#311563" stroke="none" d="M-24 5L13 -43L-3 -38L26 -65L557 -65L539 -45L554 -49L518 -8L351 -4L64 -5Z"/>
-      <path fill="#ba87ff" d="M26 -65H557L403 -61H30L7 -42ZM-18 0L143 -6L21 1Z"/>
-      <path fill="#ffb52e" d="M286 -52L299 -60L286 -35L297 -42L268 -10L280 -33L271 -29Z"/>
-      <use xlink:href="#shisha" transform="translate(37 -56) scale(1.13 .89)"/>
-      <use xlink:href="#versus" fill="#ffda65" transform="translate(302 -56) scale(1.08 .89)"/>
-    </g>
-    <path fill="#fffdf2" d="M-14 206L218 167Q102 194 -14 206ZM398 173Q483 156 557 125Q493 160 398 173ZM435 193L478 175L456 189Z"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 620 339" role="img" aria-label="水煙VS（シーシャ バーサス）">
+<title>水煙VS（シーシャ バーサス）</title>
+<desc>A案。水・煙・V・Sと読みを図形で組んだタイトルロゴ。</desc>
+<defs>
+<path id="k0" d="M6 0L24 5L21 14L3 9ZM2 13L20 18L17 27L0 22ZM3 32C23 31 31 22 36 6L46 12C39 33 28 40 6 43Z"/>
+<path id="k1" d="M0 17H44V27H0Z"/>
+<path id="k2" d="M10 9L20 7L22 15L42 12L44 17Q42 28 32 35L26 28Q31 25 32 22L24 24L28 42L18 44L14 25L2 27L0 18L12 17Z"/>
+<path id="k3" d="M0 35Q10 24 11 6L22 8Q20 30 10 41ZM24 9L32 6L35 13H38Q44 24 46 37L35 41Q32 23 24 9ZM33 1L39 0L42 10L36 11ZM42 0L48 -1L51 9L45 10Z"/>
+<path id="k4" d="M1 9H9V1H19V9H29V0H40V9H47V19H40Q40 37 19 43L12 35Q29 32 29 19H19V29H9V19H1Z"/>
+<path id="k5" d="M4 3H42Q40 15 33 25L47 35L39 43L26 32Q17 40 6 43L0 34Q21 28 27 13H4Z"/><g id="reading-left"><use xlink:href="#k0" x="0"/><use xlink:href="#k1" x="53"/><use xlink:href="#k0" x="106"/><use xlink:href="#k2" x="159"/></g><g id="reading-right"><use xlink:href="#k3" x="0"/><use xlink:href="#k1" x="57"/><use xlink:href="#k4" x="108"/><use xlink:href="#k5" x="161"/></g>
+
+<!-- 水。縦鉤、横からの左払い、右上の払い、右下の払い -->
+<g id="sui">
+ <path d="M68 65L99 61V199Q99 228 67 228L42 228L34 201H61Q68 201 68 195Z"/>
+ <path d="M8 106L51 102L61 110C57 152 37 188 5 208L-1 179C14 168 26 150 30 130L5 133Z"/>
+ <path d="M86 131Q115 109 123 77L145 88Q132 128 98 146Z"/>
+ <path d="M91 103Q112 158 144 176L130 204Q105 188 89 146Z"/>
+</g>
+<!-- 煙。火偏の左右の点と、垔の三つの窓 -->
+<g id="en">
+ <path d="M151 105L167 97L172 128L155 138Z M179 68L204 64V119L217 89L225 107L211 134L204 129L202 144Q209 164 228 177L216 201L194 175Q186 205 156 225L147 205Q179 177 179 122Z"/>
+ <path fill-rule="evenodd" d="M225 69L329 65L326 86L301 87V99L324 98V159L229 163V102L253 101V89L225 90Z M272 88V101L282 100V88Z M246 120V143L258 142V119Z M271 119V142L283 141V118Z M296 118V141L308 140V117Z"/>
+ <path d="M262 155L289 154V169L319 168L317 187L289 188V200L328 198L324 221L216 225L222 203L262 202V189L232 190V170L262 169Z"/>
+</g>
+<path id="v" d="M335 78L390 65L384 151L441 61L489 56L371 244L351 249L344 97Z"/>
+<path id="s" d="M563 68L550 116Q524 100 498 110C482 116 486 123 510 128C554 138 563 160 537 191Q501 232 415 218L432 171Q464 190 498 179C511 172 508 167 484 161Q420 147 456 98Q488 57 563 68Z"/>
+<g id="kanji"><use xlink:href="#sui" /><use xlink:href="#en" /></g>
+<g id="latin"><use xlink:href="#v" /><use xlink:href="#s" /></g>
+<g id="full"><use xlink:href="#kanji" /><use xlink:href="#latin" /></g>
+<linearGradient id="chrome" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="4" y2="229"><stop offset="0%" stop-color="#dac9ff"/><stop offset="19%" stop-color="#ffffff"/><stop offset="51%" stop-color="#f9faff"/><stop offset="51.2%" stop-color="#b098ff"/><stop offset="69%" stop-color="#cebaff"/><stop offset="100%" stop-color="#fffbff"/></linearGradient>
+<linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="44%" stop-color="#e5dcff"/><stop offset="65%" stop-color="#9672ee"/><stop offset="100%" stop-color="#f5eaff"/></linearGradient>
+<linearGradient id="blaze" gradientUnits="userSpaceOnUse" x1="0" y1="62" x2="18" y2="240"><stop offset="0%" stop-color="#fffbac"/><stop offset="32%" stop-color="#ffe335"/><stop offset="46%" stop-color="#ffce28"/><stop offset="46.1%" stop-color="#ff9618"/><stop offset="83%" stop-color="#ff572a"/><stop offset="100%" stop-color="#ff2a63"/></linearGradient>
+<linearGradient id="ruby" x2="1" y2="0"><stop offset="0%" stop-color="#ff28a3"/><stop offset="70%" stop-color="#ff3d66"/><stop offset="100%" stop-color="#ff8321"/></linearGradient>
+<linearGradient id="label" x2="1" y2="0"><stop offset="0%" stop-color="#31115c"/><stop offset="48%" stop-color="#5528a9"/><stop offset="52%" stop-color="#642147"/><stop offset="100%" stop-color="#371335"/></linearGradient>
+
+</defs>
+<g transform="matrix(1 -.103 -.143 1 48 69)" stroke-linejoin="round">
+ <!-- 独立した稲妻の下線 -->
+ <path fill="#15072f" d="M27 114L57 51L531 28L524 76L545 171L422 224L333 242L105 232L24 206L83 177Z"/>
+ <path fill="url(#ruby)" d="M-5 262L257 219L223 233L464 214L548 188L467 231L519 216L380 248L314 231L80 264L127 246Z"/>
+ <path fill="#ffe2e5" d="M22 257L206 225L175 236ZM400 242L510 218L466 232Z"/>
+ <use xlink:href="#full" fill="#130721" stroke="#b689ff" stroke-width="27" transform="translate(-1 7)"/>
+ <use xlink:href="#full" fill="#130721" stroke="#180b32" stroke-width="22" transform="translate(-1 7)"/>
+ <use xlink:href="#full" fill="#160928" stroke="#160928" stroke-width="17" transform="translate(0 0)"/>
+ <use xlink:href="#kanji" fill="#6338ce" stroke="#6338ce" stroke-width="3" transform="translate(0 7)"/>
+ <use xlink:href="#kanji" fill="url(#chrome)" stroke="url(#edge)" stroke-width="1.75" transform="translate(0 0)"/>
+ <use xlink:href="#kanji" fill="url(#chrome)"/>
+ <use xlink:href="#latin" fill="#1a0b31" stroke="#1a0b31" stroke-width="15" transform="translate(0 0)"/>
+ <use xlink:href="#latin" fill="#b51754" stroke="#aa163d" stroke-width="3" transform="translate(0 7)"/>
+ <use xlink:href="#s" fill="url(#blaze)" stroke="#ffdf68" stroke-width="2" transform="translate(0 0)"/>
+ <use xlink:href="#v" fill="#1a0b31" stroke="#1a0b31" stroke-width="13" transform="translate(0 0)"/>
+ <use xlink:href="#v" fill="#b51754" stroke="#aa163d" stroke-width="2" transform="translate(0 6)"/>
+ <use xlink:href="#v" fill="url(#blaze)" stroke="#ffdf68" stroke-width="2" transform="translate(0 0)"/>
+ <path fill="#fffcd8" d="M340 79L385 70L352 82L356 169L349 93Z M439 73L475 61L457 74L399 154Z M483 87Q503 67 556 71L532 76Q506 74 483 87Z M493 129Q531 133 541 150L525 141Z M439 208Q509 215 538 177Q510 221 439 208Z"/>
+ <path fill="#fff" d="M61 220L84 215L93 206Q90 222 61 220ZM12 110L47 106L14 115ZM232 72L313 70L232 76ZM238 206L313 204L258 210Z"/>
+ <!-- ルビ -->
+ <path fill="#170b32" stroke="#160829" stroke-width="7" d="M25 1H562L529 55H-4Z"/>
+ <path fill="url(#label)" d="M27 1H560L528 52H-2Z"/>
+ <path fill="#d6bfff" d="M-5 55L26 0H251L230 4H29L12 37Z"/>
+ <path fill="#ffad42" d="M303 1H562L530 54L536 33L552 5H341Z"/>
+ <path fill="#ffc635" d="M282 1L305 -4L282 22L298 18L260 59L273 31L257 34Z"/>
+ <path fill="#fff7d6" d="M283 3L300 -2L276 24Z"/>
+ <use xlink:href="#reading-left" transform="translate(38 8) scale(1.02 .9)" fill="#fff"/>
+ <use xlink:href="#reading-right" transform="translate(310 8) scale(1.01 .9)" fill="#ffe06c"/>
+</g>
 </svg>
