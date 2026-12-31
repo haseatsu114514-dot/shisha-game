@@ -4,7 +4,7 @@ import { flavorPackageArt } from "../daily/shop-product-art.js";
 import { buildFlavorCardData, formatFlavorCardGrams } from "../craft/flavor-card.js";
 import { buildShareText, exportFilename, IMAGE_DOWNLOAD_STARTED, saveCanvasImage,
   shareCanvasImage, SHARE_GAME_URL } from "../core/share-image.js";
-import { FINAL, RIVALS, FLAVORS, shortFlavor } from "./rules.js";
+import { RIVALS, FLAVORS, shortFlavor } from "./rules.js";
 import { formatPlayTime } from "./timer.js";
 import { DESIGNS, prepareCard, printCard } from "./card-art.js";
 import { titleRecord } from "./epithet.js";
@@ -21,7 +21,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
   const title = "水煙VS（シーシャバーサス）";
   const time = formatPlayTime(progress.elapsedMs);
   const { name: earned, reason, ranked, grams, favorites } = titleRecord(progress);
-  const order = progress.defeated.map(id => id === FINAL.id ? "？？？" : RIVALS.find(r => r.id === id).name).join("→");
+  const order = progress.defeated.map(id => RIVALS.find(r => r.id === id)?.name ?? "？？？").join("→");
   // 初回は画面に載せる前に描く。言語を固定し、絵柄を切り替えても同じ字形・字幅にする。
   const canvas = el("canvas", { width: 1080, height: 1080, lang: "ja", role: "img",
     "aria-label": title + "　全員撃破　称号「" + earned + "」　左から撃破順 " + order + "　クリアタイム " + time + "　勝利の一台　" + mix.join("、") });

@@ -4,7 +4,7 @@ import { formatFlavorCardGrams } from "../craft/flavor-card.js";
 import { loadImage } from "../core/share-image.js";
 import { graphicIntro, headOf } from "../vn/intro-graphic.js";
 import { generatedFlavorArt } from "../daily/shop-product-art.js";
-import { FINAL, RIVALS, FLAVORS, level } from "./rules.js";
+import { FINAL, TRUE_FINAL, RIVALS, FLAVORS, isFinalBattle, level } from "./rules.js";
 import { formatPlayTime } from "./timer.js";
 import { epithet } from "./epithet.js";
 import { selectionPortrait } from "./guests.js";
@@ -14,9 +14,10 @@ export const DESIGNS = [
   { name: "夜煙", base: "#211236", type: "#fff5ff", accent: "#ffafe2", band: "#7425b7", paper: "#291442", ink: "#fff5ff" },
   { name: "喫茶", base: "#ffedcd", type: "#40211f", accent: "#a3222c", band: "#552227", paper: "#ffedcd", ink: "#422322" },
 ];
-const COLORS = { naru: "#ffda54", ageha: "#ff75af", minto: "#77ffb4", adam: "#fc5b51", dr_charcoal: "#81c8ff" };
+const COLORS = { naru: "#ffda54", ageha: "#ff75af", minto: "#77ffb4", adam: "#fc5b51",
+  [FINAL.id]: "#81c8ff", [TRUE_FINAL.id]: "#be99ff" };
 
-// 最後の相手の顔は書き出し先に描かない。filter 非対応でも輪郭だけを合成する。
+// 決勝の二人の顔は書き出し先に描かない。filter 非対応でも輪郭だけを合成する。
 function silhouette(portrait) {
   const shadow = el("canvas", { width: 454, height: 454 });
   const ctx = shadow.getContext("2d");
@@ -43,11 +44,11 @@ export async function prepareCard(defeated, rows, earned) {
 
     Promise.all(defeated.map(async id => {
       try {
-        const image = await loadImage(graphicIntro(id, "vertical-poster").portrait, { timeoutMs: 4000 });
-        return id === FINAL.id ? silhouette(image) : image;
+        const image = await loadImage(graphicIntro(isFinalBattle(id) ? FINAL.id : id, "vertical-poster").portrait, { timeoutMs: 4000 });
+        return isFinalBattle(id) ? silhouette(image) : image;
       } catch { return null; }
     })),
-    Promise.all(defeated.map(id => id === FINAL.id ? null :
+    Promise.all(defeated.map(id => isFinalBattle(id) ? null :
       loadImage(selectionPortrait(id), { timeoutMs: 4000 }).catch(() => null))),
     loadImage("img/ui/versus/logo.svg", { timeoutMs: 4000 }).catch(() => null),
     loadImage("img/ui/face_icons/new/face_hajime.webp", { timeoutMs: 4000 }).catch(() => null),
@@ -128,30 +129,33 @@ export function printCard(canvas, rows, progress, { portraits, rivals, boxes, lo
     ctx.shadowBlur = 16;
     ctx.shadowColor = "#ff4aad";
   }
-  for (let i = 0; i < 5; i++) star(498 + i * 44, 49, 20, accent);
+  for (let i = 0; i < defeated.length; i++) star(674 - i * 44, 49, 20, accent);
   text(cafe ? "全 員 撃 破" : "ALL CLEAR!", 999, 65, 46, type, "right");
   const earned = epithet(progress);
   if (!cafe) text(earned, 722, 155, 72, "#220e39", "center", 644);
   text(earned, 718, 148, 72, accent, "center", 644);
   ctx.restore();
 
-  // 五人を左から撃破順に。絵が届かなかったときも最後の名前は伏せる。
+  // 旧記録の五枠と現在の六枠を同じ幅に収める。決勝の二枠は画像がなくても匿名にする。
+  const slot = 1080 / defeated.length;
+  const scale = Math.min(1, slot / 216);
   defeated.forEach((id, i) => {
-    const x = i * 216;
-    const secret = id === FINAL.id;
+    const x = i * slot, center = x + slot / 2;
+    const secret = isFinalBattle(id);
     ctx.save();
     ctx.beginPath();
-    if (cafe) ctx.ellipse(x + 108, 337, 100, 143, 0, 0, 2 * Math.PI);
+    if (cafe) ctx.ellipse(center, 337, 100 * scale, 143, 0, 0, 2 * Math.PI);
     else {
-      const slant = neon ? 0 : 33;
+      const slant = neon ? 0 : 33 * scale;
+      const last = i === defeated.length - 1;
       ctx.moveTo(i ? x + slant + 4 : 0, 181);
-      ctx.lineTo(i === 4 ? 1080 : x + 212 + slant, 181);
-      ctx.lineTo(i === 4 ? 1080 : x + 212 - slant, 543);
+      ctx.lineTo(last ? 1080 : x + slot - 4 + slant, 181);
+      ctx.lineTo(last ? 1080 : x + slot - 4 - slant, 543);
       ctx.lineTo(i ? x - slant + 4 : 0, 543);
       ctx.closePath();
     }
     ctx.clip();
-    const tone = COLORS[id];
+    const tone = COLORS[id] ?? accent;
     rect(0, 178, 1080, 370, gradient(0, 180, 0, 362, tone, tone, base));
     if (!cafe && !neon) {
       ctx.fillStyle = "#ffffff40";
@@ -167,31 +171,31 @@ export function printCard(canvas, rows, progress, { portraits, rivals, boxes, lo
     if (neon) for (let y = 183; y < 540; y += 8) rect(0, y, 1080, 3, "#220d3855");
     if (!secret && !neon && rivals[i]) {
       const [cx, cy, width] = eyeLine[id];
-      const w = cafe ? width * .81 : width;
+      const w = width * scale * (cafe ? .81 : 1);
       const h = w * rivals[i].naturalHeight / rivals[i].naturalWidth;
-      ctx.drawImage(rivals[i], x + 108 - cx * w, (cafe ? 331 : 316) - cy * h, w, h);
+      ctx.drawImage(rivals[i], center - cx * w, (cafe ? 331 : 316) - cy * h, w, h);
     } else if (portraits[i]) {
-      // 顔の大きさは五人でそろえる。伏せた最後の一人だけは、影が窓に収まる大きさのまま。
+      // 影は大きいまま、店主は枠幅に合わせて縮小する。
       const image = portraits[i], [headX, headY, height] = headOf(id);
-      const width = secret ? (cafe ? 400 : 454) : 100 * (cafe ? 142 : 185) / height;
+      const width = secret ? (cafe ? 400 : 454) : 100 * scale * (cafe ? 142 : 185) / height;
       if (secret && neon) {
         ctx.shadowColor = "#fea5ff";
         ctx.shadowBlur = 14;
       }
-      const left = secret ? x + 128 - width / 2 : x + 114 - width * headX / 100;
+      const left = secret ? center + 20 - width / 2 : center + 6 - width * headX / 100;
       const top = secret ? (cafe ? 212 : 189) : 318 - width * headY / 100;
       ctx.drawImage(image, left, top, width, width * image.height / image.width);
     } else if (!secret) {
-      text(RIVALS.find(r => r.id === id).name, x + 108, 360, 46, "#211236", "center", 185);
+      text(RIVALS.find(r => r.id === id)?.name ?? "？？？", center, 360, 46, "#211236", "center", 185 * scale);
     }
     if (secret) {
       ctx.shadowBlur = 0;
-      text("？？？", x + 110, 366, 70, portraits[i] ? "#ffe477" : "#211236", "center", 168);
+      text("？？？", center, 366, 70, portraits[i] ? "#ffe477" : "#211236", "center", 168 * scale);
     }
     ctx.restore();
     ctx.save();
     // クリアした順番を写真の隅に焼き込む。
-    const serial = x + (cafe ? 58 : !i ? 54 : neon ? 42 : 68);
+    const serial = x + (cafe ? 58 : !i ? 54 : neon ? 42 : 68) * scale;
     ctx.translate(serial, 225);
     ctx.fillStyle = "#211236";
     ctx.beginPath();
@@ -200,7 +204,8 @@ export function printCard(canvas, rows, progress, { portraits, rivals, boxes, lo
     text("0" + (i + 1), 0, 13, 34, "#ffe477", "center");
     ctx.restore();
     ctx.save();
-    ctx.translate(x + (neon || cafe || i === 0 ? 108 : 90), 479);
+    ctx.translate(center - (neon || cafe || i === 0 ? 0 : 18 * scale), 479);
+    ctx.scale(scale, scale);
     ctx.rotate(i % 2 ? -.115 : -.155);
     rect(-84, -41, 173, 95, "#200d31");
     rect(-84, -46, 168, 92, gradient(0, -46, 0, 92, "#ee2d46", "#a60626"));

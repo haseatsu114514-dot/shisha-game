@@ -13,8 +13,7 @@ const PIXEL_FACES = new Set([
   "ayatori", "steve", "volk", "sheikh", "master_hookah", "dr_charcoal",
 ]);
 
-function face(id, name) {
-  const fallback = faceIconUrl(id);
+function face(id, name, fallback = faceIconUrl(id)) {
   const pixel = PIXEL_FACES.has(id);
   const src = pixel ? imgFileUrl(`ui/winner-roulette/${id}.png`) : fallback;
   const icon = el("span.rf-face", [el("b", { text: Array.from(name)[0] })]);
@@ -33,16 +32,17 @@ function face(id, name) {
 const ems = text => [...text].reduce((n, c) => n + (c.codePointAt(0) > 0xff ? 1 : .62), 0);
 
 /** 固定針は12時。全員に同じ数のマスを配り、各顔だけ円盤と逆に回して常に正立させる。 */
-export async function showWinnerRoulette({ finalists, winner, runoff, duel }, eventName, nameOf) {
+export async function showWinnerRoulette({ finalists, winner, runoff, duel, profile }, eventName, nameOf) {
   const mode = showMode(), moving = mode !== "still" && mode !== "off" && typeof Element.prototype.animate === "function";
   const count = finalists.length, slots = count === 2 ? 8 : count * 3, step = 360 / slots;
   const stop = finalists.indexOf(winner);
   const travel = (Math.round((34 + stop) / slots) * slots - stop) * step;
   const sectors = [], faces = [];
+  const playerFace = id => face(id, nameOf(id), id === profile?.id ? profile.face : undefined);
   const cells = Array.from({ length: slots }, (_, i) => {
     const k = i % count, id = finalists[k];
     sectors.push(INKS[k] + " " + i * step + "deg " + ((i + 1) * step - 1) + "deg", "#0d061a 0 " + (i + 1) * step + "deg");
-    const icon = face(id, nameOf(id));
+    const icon = playerFace(id);
     faces.push(icon);
     return el("div.rf-seat", { dataset: { id }, style: { "--a": i * step + "deg" } }, [el("div.rf-socket", [icon])]);
   });
@@ -110,7 +110,7 @@ export async function showWinnerRoulette({ finalists, winner, runoff, duel }, ev
     if (!active()) return;
     screen.dataset.reveal = "winner";
     screen.dataset.winner = winner;
-    hub.replaceChildren(face(winner, nameOf(winner)), crestSvg({ laurel: false }));
+    hub.replaceChildren(playerFace(winner), crestSvg({ laurel: false }));
     banner.replaceChildren(el("span", { text: duel ? "勝者" : "優勝" }), el("strong", { text: nameOf(winner) }));
     skip.hidden = true;
     if (mode !== "off") {

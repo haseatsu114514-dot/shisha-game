@@ -1972,7 +1972,9 @@ export function createEntryCalls(ids) {
 const BATTLE_START = ["battle", "start"].map(callFile);
 
 // 四人の名前は個別入場で呼び終えているので、冒頭では大会名を読む。
-function versusIntro(chapter, { duel, rushOnly }) {
+function versusIntro(chapter, { duel, rushOnly, skipNames }) {
+  // 専用の名乗りがない対戦は「Battle Start」だけを予約する。
+  if (duel && skipNames) return [];
   if (duel) return [duel[0], "versus", duel[1]].map(callFile);
   return rushOnly && chapter ? [callFile(`cup-${chapter}`)] : [];
 }
@@ -1985,7 +1987,7 @@ export function preloadVersusAudio(chapter, options = {}) {
   if ((options.clearCalls ? seAllowed() : seEnabled()) && !rotateHeld) {
     const intro = versusIntro(chapter, options);
     files.push(...cues.map(versusFile));
-    if (intro.length) files.push(...intro, ...BATTLE_START);
+    if (intro.length || options.duel) files.push(...intro, ...BATTLE_START);
   }
   if (canScore()) files.unshift(versusMusic(chapter));
   return Promise.all(files.map(loadSeBuffer));
@@ -2031,7 +2033,7 @@ export function createVersusAudio(chapter, options = {}) {
       }
     },
     announce(impact = 5.8, { requireAll = false } = {}) {
-      if (announced || startedAt == null || !active() || !intro.length) return false;
+      if (announced || startedAt == null || !active() || (!intro.length && !options.duel)) return false;
       const namesReady = intro.every(file => seBuffers.has(file));
       const startReady = BATTLE_START.every(file => seBuffers.has(file));
       if (requireAll && (!namesReady || !startReady)) return false;
@@ -2041,11 +2043,11 @@ export function createVersusAudio(chapter, options = {}) {
       const extra = options.clearCalls && options.duel?.[0] === "dr_charcoal" ? .2 : 0;
       const cueAt = i => first + .8 * i + (i ? extra : 0);
       const tail = options.duel ? .2 : .42;
-      const seconds = namesReady ? cueAt(intro.length - 1) - first + seBuffers.get(intro.at(-1)).duration - tail : 0;
+      const seconds = namesReady && intro.length ? cueAt(intro.length - 1) - first + seBuffers.get(intro.at(-1)).duration - tail : 0;
       const battle = startedAt + impact - 1.36;
       // 幕が大幅に遅れて両方が入らない場合、一対一は開始の合図、大会は大会名を優先する。
       const fits = first + seconds <= battle;
-      if (namesReady && (fits || !options.duel)) {
+      if (intro.length && namesReady && (fits || !options.duel)) {
         score?.duck(first, seconds, options.clearCalls ? .52 : options.duel ? .68 : .6);
         intro.forEach((file, i) => call(file, i === 1 ? .84 : 1, cueAt(i), i + 1 < intro.length ? cueAt(i + 1) : battle));
         announced = true;

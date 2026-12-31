@@ -6,5 +6,5 @@ import { hasDotPortrait } from "./guests.js";
 // 対戦中の選手だけ、選択札と同じ表情のドット絵から切り出した顔を使う。
 // 単体ページでは manifest 前でも、絵のファイル名（洞吹は saku）で顔を出す。
 export const duelFaceUrl = id => hasDotPortrait(id)
-  ? imgFileUrl(`ui/versus/faces/${id === "dark_mecha" ? "dr_charcoal" : id}.webp`)
+  ? imgFileUrl(`ui/versus/faces/${id}.webp`)
   : (faceIconUrl(id) ?? imgFileUrl(`ui/face_icons/new/face_${characterArtStem(id)}.webp`));

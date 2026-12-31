@@ -125,6 +125,22 @@
 @starting-style {
   .vs-story :is(.vt-actor, .vs-gaze).leave + .vt-actor { opacity: 0; }
 }
+.vs-story .vt-actor[data-id="dark_mecha"] {
+  top: 0;
+  height: 122%;
+}
+.vs-story .vt-actor[data-id="dark_mecha"]:is([data-face="win"], [data-face="lose"]) {
+  /* 一番下の靴を台詞枠の上に置く。着地時はネジの上の余白が大きい。 */
+  top: calc(4.4 * var(--u));
+  width: 97%;
+  height: calc(100% - 19.5 * var(--u));
+  object-fit: contain;
+  object-position: center bottom;
+}
+.vs-story .vt-actor[data-id="dark_mecha"][data-face="lose"] {
+  top: 0;
+  height: calc(100% - 15 * var(--u));
+}
 .vs-story .vt-actor[data-id="pakki"] {
   bottom: calc(9 * var(--u));
   height: min(calc((100% - 16 * var(--u)) / .8225), calc(49 * var(--u)));
@@ -575,6 +591,11 @@
 }
 .vs-story-lines .vt-name::after { content: none; }
 .vs-story-lines .vt-name b { letter-spacing: .045em; }
+.vs-story-lines .vt-name.vs-mecha:has(small) b {
+  font-size: calc(1.9 * var(--u));
+  letter-spacing: 0;
+}
+.vs-story-lines .vt-name.vs-mecha small { white-space: nowrap; }
 .vs-story .vs-story-lines .vt-glass {
   border-radius: 4px;
   border-color: #361854;

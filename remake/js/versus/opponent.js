@@ -4,9 +4,10 @@
 // 相手の出来や進みの速さは出さない（勝敗は投票で決まるため、優劣の予告に見せない）。台詞の土台は #6078（選曲待ち）の「作業中のライバルの一言」。
 import { el } from "../core/util.js";
 import { faceIconUrl } from "../core/data.js";
+import { duelFaceUrl } from "./duel-face.js";
 import { expressionFrame } from "./duel-portraits.js";
 import { accentOf } from "../looks/vertical/talk.js";
-import { shortFlavor } from "./rules.js";
+import { FINAL, TRUE_FINAL, shortFlavor } from "./rules.js";
 
 const GRADES = ["D", "C", "B", "A", "S", "SS", "SSS"];
 // 一言は水入れ・配合の後・炭焼きの後・吸い出しの、一戦で最大4回だけ。針を刺す間と雑念をよける間は話さない。
@@ -81,11 +82,15 @@ function expression(id, face, ratio) {
   return node;
 }
 
+export const opponentFace = id => id === TRUE_FINAL.id ? duelFaceUrl(id) : faceIconUrl(id);
+
 /** judges は右端に置く「審査員」のボタン（judge-data.js）。 */
 export function createOpponent(rival, again = false, judges = null) {
-  const lines = FOES[rival.id];
-  const faces = ["surprise", "smile"].map(face => expression(rival.id, face, FACE_RATIO)).filter(Boolean);
-  const card = el("div.vs-foe-card", [el("div.vs-foe-face", [el("img", { src: faceIconUrl(rival.id), alt: "" }), ...faces])]);
+  // 試作機は博士の台詞を使い、表情の代わりに顔札の動きだけで反応する。
+  const mecha = rival.id === TRUE_FINAL.id;
+  const lines = FOES[mecha ? FINAL.id : rival.id];
+  const faces = mecha ? [] : ["surprise", "smile"].map(face => expression(rival.id, face, FACE_RATIO)).filter(Boolean);
+  const card = el("div.vs-foe-card", [el("div.vs-foe-face", [el("img", { src: opponentFace(rival.id), alt: "" }), ...faces])]);
   const talk = el("p.vs-foe-say", { "aria-live": "polite", dataset: { test: "vs-foe-say" } });
   const root = el("div.vs-foe", { style: { "--foe": accentOf(rival.id) } }, [
     el("div.vs-foe-seat", { role: "img", "aria-label": `対戦相手の${rival.name}` }, [card]), talk, judges,
