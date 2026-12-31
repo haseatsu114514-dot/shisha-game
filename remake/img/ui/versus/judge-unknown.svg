@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <title>謎の審査員</title>
+  <path fill="#4c2d84" d="M0 0h48v48H0z"/>
+  <path fill="#7654b4" d="M0 0h28L0 28zm48 48H28l20-20z"/>
+  <path fill="#1a1035" d="M7 48v-6q0-7 11-9v-3q-6-4-6-13a12 12 0 0 1 24 0q0 9-6 13v3q11 2 11 9v6z"/>
+  <path fill="#ffda5c" d="M15 17v-4l4-4h10l4 4v7l-6 5v3h-6v-6l6-5v-3h-6v3zm6 14h6v6h-6z"/>
+</svg>

@@ -145,7 +145,7 @@ function judgeBust(guest, options) {
   ]);
 }
 
-export async function announce(rival, match, first, still) {
+export async function announce(rival, match, first) {
   const isCurrent = () => true; // 単体ページには対戦を中断するロード・章移動がない。
   const final = isFinalBattle(rival.id);
   if (!match.won) preload(nextSumiPortraits(), 0);
@@ -167,5 +167,5 @@ export async function announce(rival, match, first, still) {
   if (match.runoff) await playDuelResult(rival.id, { result: match.won ? "win" : "lose", runoff: true }, isCurrent, profile);
   // 勝利の講評は落ち着いた曲で聞かせ、結果の大見出しで勝利曲に切り替える。
   bgm(match.won ? "afterglow" : "result");
-  await outro(rival, { ...match, first, still });
+  await outro(rival, { ...match, first });
 }
