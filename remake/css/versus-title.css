@@ -44,7 +44,6 @@
   bottom: 5%;
   translate: -54%;
 }
-.sv-title[data-poster="rivals"] .sv-display::before,
 .sv-title[data-poster="rivals"] .sv-pack { display: none; }
 .sv-title[data-poster="rivals"] .sv-display::after { left: 55%; top: 16%; }
 .sv-title[data-poster="rivals"] .sv-catch {
@@ -73,12 +72,10 @@
   inset: max(22%,env(safe-area-inset-top)) 0 calc(var(--tag) + 2%);
 }
 .sv-title[data-poster="mix"] .sv-display::before {
+  content: "";
+  position: absolute;
   inset: 56% -30% -25%;
-  width: auto;
-  height: auto;
   z-index: -1;
-  filter: none;
-  opacity: 1;
   transform: rotate(-5deg);
   border-top: 1.2cqw solid #fff7ce;
   box-shadow: 0 -1cqw #ffb931,0 -2.4cqw #ff4fa9;
@@ -196,16 +193,6 @@
 .sv-title[data-poster="lounge"] .sv-display {
   inset: max(26%,calc(env(safe-area-inset-top) + 22%)) 0 calc(var(--start) + 12%);
 }
-.sv-title[data-poster="lounge"] .sv-display::before {
-  inset: -30% -15% auto;
-  width: auto;
-  filter: none;
-  height: 57%;
-  transform: none;
-  transform-origin: center bottom;
-  background: url("../img/ui/making/smoke_thick.webp") center / auto 100% no-repeat;
-  opacity: .62;
-}
 .sv-title[data-poster="lounge"] .sv-display::after { content: none; }
 .sv-title[data-poster="lounge"] .sv-sun {
   inset: 83% -25% auto;
@@ -262,10 +249,6 @@
   aspect-ratio: 300/28;
   background: url("../img/ui/title/filigree.svg") center/contain no-repeat;
 }
-@media (prefers-reduced-motion:no-preference) {
-  .sv-title[data-poster="lounge"] .sv-display::before { animation: lounge-drift 7s ease-in-out infinite alternate; }
-}
-@keyframes lounge-drift { to { opacity: .84; transform: scale(1.15) skewX(-8deg); } }
 
 /* 対戦と仕込みの実画面を、メニューと同じ紫の奥に沈める。 */
 /* カウンターの絵は画面の端まで続け、上隅の設定と下の注記には安全域を残す。 */
@@ -326,17 +309,6 @@
   clip-path: none;
   background: linear-gradient(#2f104e57,transparent 39%,#5a2d9622 59%,#210e42 88%,#1c0b35),
     radial-gradient(ellipse 50% 46% at 50% 42%, #bd88ff, transparent),var(--menu-mark);
-}
-.sv-play .sv-display::before {
-  width: 104%;
-  height: 41%;
-  top: -6%;
-  left: -2%;
-  filter: blur(1px);
-  opacity: .53;
-  z-index: 1;
-  transform: none;
-  background: url("../img/ui/making/smoke_thick.webp") center bottom / auto 100% no-repeat;
 }
 .sv-play .sv-rig {
   bottom: calc(100% - var(--stage) * .99);
@@ -399,6 +371,12 @@
   transform: none;
   opacity: .47;
 }
+/* 水入れ写真の左側を使い、写真内の吸い感の目盛りを背景の窓から外す。 */
+.sv-play[data-poster="table"] .sv-scenes img[src*="/versus/pour.webp"] {
+  object-position: left;
+  transform-origin: left;
+  scale: 1.5;
+}
 .sv-play[data-poster="table"] .sv-display::after {
   background: radial-gradient(ellipse 48% 2.2% at 50% calc(var(--stage) * .962), #130920de 36%, transparent 94%),
     /* 背景を動かしても作業中の文字が操作列に残らないよう、台の下端で暗転する。 */
@@ -409,16 +387,10 @@
 .sv-play[data-poster="table"] .sv-rig {
   height: var(--pipe-height);
 }
-/* 炭火のカウンター。火の位置を台に固定し、画面の高さが変わっても煙の根元を離さない。 */
 .sv-play[data-poster="table"] .sv-title-mark {
   top: calc(var(--stage) * .505 - var(--bleed) - var(--mark-width) * .265);
   pointer-events: none;
   filter: drop-shadow(0 1.1cqw .65cqw #2307298c);
-}
-.sv-play[data-poster="table"] .sv-display::before {
-  height: min(63cqw, 34cqh);
-  top: auto;
-  bottom: calc(100% - var(--stage) * .99 + var(--pipe-height) * .77);
 }
 /* ドット台の開口中心 (316, 58) は基準枠の上端から1.8%。火の粉と赤熱を同じ傾きにする。 */
 .sv-embers {
@@ -465,15 +437,7 @@
   #versus:has(.sv-play[data-poster="table"]) .sv-free { font-size: min(5.65cqw,4cqh); }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .sv-play .sv-display::before {
-    transform-origin: center bottom;
-    animation: sv-smoke 6.5s ease-in-out infinite alternate;
-  }
-}
-@keyframes sv-smoke { to { transform: scale(1.12) skewX(-7deg); opacity: .32; } }
-
-/* すぐ押せるまま一台に寄る。ロゴの着地後に照りを走らせ、待機中は炭と煙を動かす。 */
+/* すぐ押せるまま一台に寄る。ロゴの着地後に照りを走らせ、待機中は炭火と火の粉を動かす。 */
 @media (prefers-reduced-motion: no-preference) {
   .sv-play[data-poster="table"] .sv-scenes { animation: sv-counter-pan 16s ease-in-out infinite alternate; }
   .sv-play[data-poster="table"] .sv-rig {
@@ -482,17 +446,6 @@
   }
   .sv-play[data-poster="table"] .sv-rig::after,
   .sv-embers::before { animation: sv-coal 2.85s ease-in-out infinite alternate; }
-  .sv-embers::after {
-    content: "";
-    position: absolute;
-    left: -110%;
-    bottom: 0;
-    width: 320%;
-    aspect-ratio: 1.3;
-    transform-origin: center bottom;
-    background: url("../img/ui/making/smoke_thick.webp") center bottom / 100% 100% no-repeat;
-    animation: sv-vapor 4.6s -1.2s ease-out infinite;
-  }
   .sv-embers i {
     --drift: 7cqw;
     position: absolute;
@@ -593,11 +546,6 @@
 @keyframes sv-counter-pan { from { translate: -1% -1%; } to { translate: 1.2% 3%; } }
 @keyframes sv-counter-rig { from { transform: scale(.89); } }
 @keyframes sv-coal { 0%, 41% { opacity: .6; } 19%, 76% { opacity: 1; } 100% { opacity: .76; } }
-@keyframes sv-vapor {
-  0% { opacity: 0; transform: rotate(-12deg) scale(.45); }
-  38% { opacity: .68; }
-  100% { opacity: 0; transform: translate(-18%,-52%) rotate(-25deg) scale(1.23); }
-}
 @keyframes sv-ember {
   0% { transform: translate(0,0) scale(.55); opacity: 0; }
   22% { opacity: 1; }
@@ -616,6 +564,13 @@
 }
 @keyframes sv-counter-start { from { translate: 0 2cqh; opacity: .45; } }
 
+/* 受け皿とホースは、枠を越えた髪より手前に固定する。 */
+.sv-play[data-poster="table"] .sv-rig {
+  z-index: 2;
+  /* 皿の下の継ぎ目が題字に隠れないよう、炭火と台を一緒に少し上げる。 */
+  translate: -50% -1.5%;
+}
+
 /* 店選びと同じ四人を、中央の台とロゴの上下に振り分ける。 */
 .sv-play[data-poster="table"] .sv-sides {
   inset: 0 -2% auto;
@@ -624,7 +579,7 @@
   place-content: space-between;
   z-index: 1;
   pointer-events: none;
-  mask-image: linear-gradient(#000 86%, transparent 98%);
+  mask-image: linear-gradient(#000 89%, transparent 98%);
 }
 /* 4人と台の奥に、眼鏡がほのかに見える博士の影。 */
 .sv-play[data-poster="table"] .sv-sides::before {
@@ -640,37 +595,53 @@
   filter: grayscale(1) brightness(.5) contrast(1.32) sepia(1) saturate(3) hue-rotate(211deg);
   mask-image: linear-gradient(#000 53%, transparent 92%);
 }
-.sv-play .sv-sides span {
+/* 斜めの見切りは背景だけに掛け、人物は隣の余白にも描く。 */
+.sv-play[data-poster="table"] .sv-sides span {
   container-type: size;
-  background: radial-gradient(ellipse at 40% 60%, var(--accent), transparent 90%), #160f38;
+  overflow: visible;
+}
+.sv-play[data-poster="table"] .sv-sides span::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   clip-path: polygon(0 0, 100% 0, 74% 100%, 0 92%);
 }
-.sv-play .sv-sides span:nth-child(even) { clip-path: polygon(0 0, 100% 0, 100% 92%, 26% 100%); }
+.sv-play[data-poster="table"] .sv-sides span:nth-child(even)::before {
+  clip-path: polygon(0 0, 100% 0, 100% 92%, 26% 100%);
+}
 .sv-play .sv-sides span:nth-child(n+3) { rotate: -7deg; }
 .sv-play .sv-sides span:last-child { rotate: 7deg; }
 .sv-play .sv-sides img {
-  --head: min(87cqw, 84cqh);
-  --at-x: 43%;
-  --at-y: 48%;
   transform: none;
   filter: var(--sv-cast-shadow, drop-shadow(1px 1px #160e33) drop-shadow(0 3px 6px #20083188));
 }
-.sv-play .sv-sides :nth-child(even) img { --at-x: 52%; }
-.sv-play .sv-sides img[data-boss="ageha"] { --at-x: 46%; --at-y: 44%; --head: min(76cqw, 72cqh); }
-.sv-play .sv-sides img[data-boss="minto"] { --at-x: 55%; }
-/* 台の下段だけ、原画の目線を元の位置に戻す。みんとの角には上端の余白を残す。 */
-.sv-play[data-poster="table"] .sv-sides img[data-boss="adam"] { --at-y: calc(48% - var(--w) * 15 / 896); }
+/* 上段の人物は肩から下を題字の奥へフェードさせ、下段まで伸ばさない。 */
+.sv-play[data-poster="table"] .sv-sides span:nth-child(-n+2) img {
+  --face-y: calc(var(--w) * var(--y) / 100);
+  mask-image: linear-gradient(#000 calc(var(--face-y) + 36cqh), transparent calc(var(--face-y) + 68cqh));
+}
+.sv-play[data-poster="table"] .sv-sides img[data-boss="naru"] {
+  --at-x: 53%;
+  --at-y: 41%;
+  --head: min(88cqw, 80cqh);
+}
+.sv-play[data-poster="table"] .sv-sides img[data-boss="ageha"] {
+  /* 左の毛束を受け皿の上に出し、上端の余白があるときは髪留めを設定ボタンから離す。 */
+  --at-x: calc(40% - min(6cqw, env(safe-area-inset-top) * .3));
+  --at-y: 36%;
+  --head: min(64cqw, 60cqh);
+}
+/* 台が縦に伸びるほど、下段の顔を渦とホースから外へ逃がす。 */
+.sv-play[data-poster="table"] .sv-sides img[data-boss="adam"] {
+  --at-x: clamp(42%, 110% - 60cqh, 48%);
+  --at-y: 53%;
+  --head: min(71cqw, 72cqh);
+}
 .sv-play[data-poster="table"] .sv-sides img[data-boss="minto"] {
-  --at-y: max(calc(48% - var(--w) * 25 / 896), calc(3% + var(--w) * 101 / 896));
-}
-/* 短い画面では右上の髪飾りと設定ボタン、口元と題字の間を空ける。 */
-@media (max-width: 370px), (max-height: 710px) {
-  .sv-play .sv-sides img[data-boss="ageha"] { --at-x: 41%; --at-y: 39%; --head: min(69cqw, 61cqh); }
-}
-/* 縦長の台はホースが右上まで回る。髪と目の前には通さない。 */
-:root[data-vs-size="normal"] .sv-play .sv-sides [data-boss="minto"] {
-  --at-x: 60%;
-  --head: min(72cqw, 74cqh);
+  --at-x: clamp(53%, 8% + 51cqh, 71%);
+  --at-y: 44%;
+  --head: min(69cqw, 79cqh);
+  filter: drop-shadow(0 0 1cqw #94eeffbf) var(--sv-cast-shadow);
 }
 
 #versus:has(.sv-play[data-poster="table"]) .sv-settings {

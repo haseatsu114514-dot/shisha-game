@@ -30,7 +30,8 @@
   background: linear-gradient(transparent 60%,#18093555),linear-gradient(#1d0d48aa,#6333a578 calc(var(--stage) * .56),#25114e calc(var(--stage) * .96),transparent var(--stage)),
     var(--alley) center bottom / 100% calc(100% - var(--stage)) no-repeat;
 }
-#versus .sv-play[data-poster="table"] .sv-sides span {
+#versus .sv-play[data-poster="table"] .sv-sides span { background: none; }
+#versus .sv-play[data-poster="table"] .sv-sides span::before {
   background:
     linear-gradient(var(--sv-slice),transparent 69%,#ffebb9 69.3% 70%,#170b35 70.4% 72%,#d19bff 72.3% 73%,transparent 73.3%),
     radial-gradient(#1b0d44aa 1px,transparent 1.2px) 0 0 / 4px 4px,
@@ -408,12 +409,12 @@
   70% { scale:.9; opacity:1; }
 }
 
-/* 台に沿って渦を描き、顔とガラスの手前は空ける。 */
+/* 縦長の画面でも渦がアダムの顔を覆わないよう、飾りの幅だけを制限する。 */
 .sv-play[data-poster="table"] .sv-rig::before {
   content:"";
   position:absolute;
   inset:0;
-  background:url("../img/ui/versus/spiral.svg") center / 100% 100% no-repeat;
+  background:url("../img/ui/versus/spiral.svg") center / min(100%, 66cqw) 100% no-repeat;
   mask-image:linear-gradient(transparent 8%,#000 24%);
   opacity:.83;
 }
