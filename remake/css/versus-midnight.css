@@ -468,12 +468,12 @@
   mix-blend-mode:screen;
 }
 
-/* 袖をまくる博士の頭の中心と高さ。座標は原画の幅を100とする。 */
+/* 眼鏡に手を添える博士の頭の中心と高さ。座標は原画の幅を100とする。 */
 .versus .battle-vs [data-lab-portrait] {
-  width:calc(10000% / 40);
-  left:calc(-4600% / 40);
-  top:calc(-2600% / 40);
-  transform-origin:46% 26%;
+  width:calc(10000% / 38);
+  left:calc(-4500% / 38);
+  top:calc(-2300% / 38);
+  transform-origin:45% 23%;
 }
 .versus .battle-vs[data-count="2"] .vs-zoom:has([data-lab-portrait]) {
   width:min(52cqw,24cqh);

@@ -75,7 +75,7 @@ export function introSources(id, intro = introOf(id) || {}, verticalStyle = "gra
   // 登場カットインの配置は現行原画用。会話の画風設定と独立して選ぶ。
   let p = portraitInfo(id, intro.face || "normal", "classic");
   let art = DB.manifest.introArt?.[id];
-  const graphic = art && p ? graphicIntro(id, verticalPortraits() ? verticalStyle : config.introArtStyle) : null;
+  const graphic = art && p ? graphicIntro(id, verticalPortraits() ? verticalStyle : config.introArtStyle, verticalStyle === "vertical-poster") : null;
   if (graphic) {
     // 新しい絵柄: 人物は専用の一枚絵、配置は共通。背景は描き直した分だけ差し替える
     p = { ...p, src: graphic.portrait, face: "graphic" };
