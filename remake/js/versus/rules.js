@@ -375,7 +375,15 @@ export function stagesFor(progress) {
   return [...RIVALS, ...unlockedStages(progress, RIVALS[0].judges)];
 }
 
-// 初期選手ははじめと四店の店主。隠しキャラと博士はくじでだけ開く。ダークメカは選手にしない。
+// 選手選択・結果・挑戦状・通信で共通の名簿。対戦専用のクラウドは攻略の四店に加えない。
+export const FIGHTER_NAMES = {
+  hajime: "はじめ",
+  ...Object.fromEntries(RIVALS.map(r => [r.id, r.name])),
+  kuraudo: "†黒羅雨℃†",
+  ...Object.fromEntries(GACHA_CAST.map(r => [r.id, r.name])),
+};
+
+// 隠しキャラと博士はくじでだけ開く。ダークメカは選手にしない。
 export function canSelectFighter(progress, id) {
   return STARTER_FIGHTERS.includes(id) || (progress.unlocks ?? []).includes(id);
 }

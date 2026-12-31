@@ -433,6 +433,7 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
 [data-boss="ageha"] { --x: 53.6; --y: 33.3; --h: 22.9; }
 [data-boss="adam"] { --x: 48.2; --y: 17; --h: 23.2; }
 [data-boss="minto"] { --x: 46.9; --y: 18; --h: 23.7; }
+[data-boss="kuraudo"] { --x: 54.6; --y: 18.6; --h: 23; }
 [data-boss="dr_charcoal"] { --x: 43.8; --y: 17; --h: 21.9; }
 /* 選手のドット絵は外周を髪や服の色に合わせている。濃い二重線にならない影を共用する。 */
 .sv-cast[src*="/versus/dot/"] { --sv-cast-shadow: drop-shadow(.35cqw .6cqw .45cqw #210f3d66); }

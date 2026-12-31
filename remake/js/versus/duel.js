@@ -17,7 +17,7 @@ import { matchScore, showDuelResult } from "./duel-result.js";
 import { drawSeat, withSeat } from "./duel-panel.js";
 import { createStamps } from "./duel-stamps.js";
 
-import { names, errors, shopOf, button, playableProfile, makerTag, poster, venue } from "./duel-menu.js";
+import { names, shortName, errors, shopOf, button, playableProfile, makerTag, poster, venue } from "./duel-menu.js";
 
 const readyCaption = `1戦勝負　葉${Object.keys(FLAVORS).length}種と機材3組は共通`;
 const stages = { water: "水入れ", mix: "配合", pack: "詰め", holes: "穴あけ", heat: "炭焼き", timer: "蒸らし", steam: "雑念回避", pull: "吸い出し" };
@@ -42,10 +42,9 @@ function liveOpponent(other, seat, room) {
   const rail = el("span.vd-live-rail", { "aria-hidden": "true" }, parts.map(() => el("i")));
   const label = (seat + 1) + "P ";
   const name = names[other.character];
-  const shortName = other.character === "dr_charcoal" ? "博士" : name;
   const root = el("div.vd-live", [
     el("img.vd-live-face", { src: duelFaceUrl(other.character), alt: "" }),
-    el("b.vd-live-name", { text: label + shortName, title: label + name }), step, badge, rail,
+    el("b.vd-live-name", { text: label + shortName(other.character), title: label + name }), step, badge, rail,
   ]);
   function update() {
     const { text, part, grade, away } = liveStatus(room.state.players[seat], room);
@@ -78,7 +77,7 @@ function opponent(other, seat, judges, room, stamps, ghost) {
     el("div.vs-foe-seat", [el("div.vs-foe-card", [el("div.vs-foe-face", [
       el("img", { src: duelFaceUrl(other.character), alt: other.name }),
     ])])]),
-    el("p.vs-foe-say", [el("b", ghost ? "ゴースト" : (seat + 1) + "P CPU"), el("span", names[other.character])]),
+    el("p.vs-foe-say", [el("b", ghost ? "ゴースト" : (seat + 1) + "P CPU"), el("span", shortName(other.character))]),
   );
   root.append(judges);
   stamps.attach(root, live?.root);

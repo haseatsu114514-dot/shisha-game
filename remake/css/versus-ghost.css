@@ -158,8 +158,8 @@
 }
 @keyframes vg-hit { from { opacity: 0; scale: 1.4; } }
 
-/* 挑戦者と投稿者は同じ六人から選ぶ。 */
-.vg-faces { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 3px; }
+/* 挑戦者と投稿者の顔札を一列に等分。 */
+.vg-faces { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 3px; }
 :is(#versus, .vg-editor) .vg-faces button {
   position: relative;
   aspect-ratio: 1;
@@ -206,7 +206,9 @@
 .is-serious .vg-rival strong { color: var(--night); background: var(--gold); font-size: 9cqw; }
 #versus .vg-call { margin: 0; font-size: 4.6cqw; }
 .vg-bonus { font-size: var(--caption); color: var(--sv-edge); }
-.vg-round .vd-maker { height: 2.3em; font-size: var(--caption); gap: .35em; background: var(--night); }
+.vg-round .vd-maker { flex-wrap: wrap; font-size: var(--caption); gap: 0 .35em; background: var(--night); }
+.vg-round .vd-maker img { height: 2.3em; }
+.vg-round .vd-traits { flex-basis: 100%; justify-content: center; }
 .vg-round .vd-maker > strong { color: var(--pink); }
 .vg-round .vd-maker > b { background: var(--pink); color: var(--night); }
 #versus .vg-round .vd-shop { box-shadow: inset 0 0 0 1px #aa97de; }

@@ -17,9 +17,8 @@ import { openChallenge } from "./ghost.js";
 import { expressionArt } from "./duel-portraits.js";
 import { judgePortrait } from "./guests.js";
 import { GENRES } from "../core/flavor-genres.js";
-import { FINAL, FLAVORS, LEAF_TASTES, RIVALS, favoriteTaste, shortFlavor } from "./rules.js";
+import { FIGHTER_NAMES as names, FINAL, FLAVORS, LEAF_TASTES, RIVALS, favoriteTaste, shortFlavor } from "./rules.js";
 
-const names = { hajime: "はじめ", ...Object.fromEntries([...RIVALS, FINAL].map(r => [r.id, r.name])) };
 const seat = i => i === null ? "見送り" : (i + 1) + "P";
 const number = n => n == null ? "─" : String(Math.round(n * 10) / 10);
 
@@ -251,7 +250,7 @@ function recipes(entries, players, sound, hiddenMix) {
 // 勝敗の発表でだけ、入場時の立ち絵から勝敗に合わせた表情に切り替える。
 const reactions = {
   hajime: ["excited", "sad"], naru: ["excited", "sad"], ageha: ["smile", "sad"],
-  adam: ["smile", "surprise"], minto: ["wink", "sad"], dr_charcoal: ["evil", "surprise"],
+  adam: ["smile", "surprise"], minto: ["wink", "sad"], kuraudo: ["smile", "sad"], dr_charcoal: ["evil", "surprise"],
 };
 
 function reaction(character, won, side) {

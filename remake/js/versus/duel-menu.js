@@ -4,8 +4,8 @@ import { bgUrl, faceIconUrl } from "../core/data.js";
 import { characterArtStem } from "../core/portrait-resolver.js";
 import { GENRES } from "../core/flavor-genres.js";
 import { characterCrest } from "../vn/intro-graphic.js";
-import { FINAL, RIVALS, loadProgress, stagesFor } from "./rules.js";
-import { GACHA_CAST } from "./roster.js";
+import { FIGHTER_NAMES as names, RIVALS, loadProgress, stagesFor } from "./rules.js";
+import { STARTER_FIGHTERS } from "./roster.js";
 import { fighterArt } from "./cast.js";
 import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { rivalTools } from "./duel-tools.js";
@@ -15,7 +15,9 @@ import { drawSeat, withSeat } from "./duel-panel.js";
 import { duelFaceUrl } from "./duel-face.js";
 import { openRoom, pendingSelection, savedRoom, validCode } from "./duel-room.js";
 
-export const names = { hajime: "はじめ", ...Object.fromEntries([...RIVALS, FINAL, ...GACHA_CAST].map(r => [r.id, r.name])) };
+export { names };
+// 札や配合中の狭い欄では読みを使い、選択中の名前・選手データには正式名を残す。
+export const shortName = id => id === "kuraudo" ? "クラウド" : id === "dr_charcoal" ? "博士" : names[id];
 const formatLabel = n => n === 1 ? "1戦勝負" : "3本勝負";
 export const errors = {
   expired: "部屋が閉じました 新しい合言葉で遊べます", forbidden: "この席には戻れません",
@@ -29,7 +31,7 @@ export const shopOf = id => stagesFor(loadProgress()).find(r => r.id === id) ?? 
 export const button = (cls, text, onclick) => el("button." + cls, { type: "button", text, onclick });
 const focusOn = node => node.focus({ preventScroll: true });
 
-// 対戦画面を開くのに制作データを待たせない。背景は4店、顔は選手6人に限る。
+// 対戦画面を開くのに制作データを待たせない。顔は選手のアイコンだけで表示する。
 const menuFace = id => faceIconUrl(id) ?? `img/ui/face_icons/new/face_${characterArtStem(id)}.webp`;
 const menuBackground = rival => bgUrl(rival.bg) ?? `img/backgrounds/${rival.bg}.webp`;
 
@@ -60,7 +62,7 @@ function tasteMarks(id) {
       el("span", { "aria-hidden": "true", html: `<svg viewBox="0 0 24 24">${icon}</svg>` }),
       el("span", name), el("strong", { "aria-label": i ? "苦手" : "得意" }, i ? "▼" : "▲"),
     ]);
-  }) : "";
+  }) : "バランス型・補正なし";
   const label = tastes ? GENRES[tastes[0]].label + "が得意、" + GENRES[tastes[1]].label + "が苦手" : traits;
   return el("span.vd-traits", { role: "img", "aria-label": label }, traits);
 }
@@ -73,10 +75,10 @@ function styleTag(id) {
 export function makerTag(id, seat, inMatch = false) {
   const marks = tasteMarks(id);
   const side = seat == null ? "" : (seat + 1) + "P";
-  return el("span.vd-maker", { role: "img", "aria-label": side + names[id] + "　" + marks.getAttribute("aria-label") }, [
+  return el("span.vd-maker", { dataset: { char: id }, role: "img", "aria-label": side + names[id] + "　" + marks.getAttribute("aria-label") }, [
     side && el("strong", { dataset: { side: seat } }, side),
     side && el("img", { src: inMatch ? duelFaceUrl(id) : menuFace(id), alt: "" }),
-    el("b", names[id]), marks,
+    el("b", shortName(id)), marks,
   ]);
 }
 
@@ -139,12 +141,15 @@ function profileSheet(id, sound) {
       el("img.vd-head", { src: menuFace(id), alt: "" }),
       el("h2", [el("small", "選手データ"), names[id]]),
     ]),
-    el("section", [
+    tastes ? el("section", [
       el("div.vd-rating", tastes.map((key, i) => el("div", [
         el("b", [(i ? "▼ " : "▲ ") + GENRES[key].label]),
         el("span", ["最大 ", el("strong", (i ? "−" : "＋") + MAX_FLAVOR_EDGE), "点"]),
       ]))),
       el("p", ["得意と苦手の差が6gを超えると味に補正", el("br"), "味が2系統の葉は重さを半分ずつ計算"]),
+    ]) : el("section", [
+      el("div.vd-even", "バランス型"),
+      el("p", ["どんな配合でもキャラ補正は0点", el("br"), "審査員の好みに合わせて自由に作ろう"]),
     ]),
     tools && el("div", "下の道具は見た目だけ変わります"),
     tools && el("div.vd-tools", items.map(([label, name, src]) => el("figure", [
@@ -301,7 +306,9 @@ function setup(ui, config) {
     }
     for (const [id, label] of Object.entries(names)) {
       const locked = !ui.canSelect(id);
+      const initial = STARTER_FIGHTERS.includes(id);
       const pick = el("button.vd-choice", { type: "button", dataset: { char: id }, disabled: locked,
+        class: !initial && "vd-unlock", title: locked ? errors.locked : label,
         onclick: !locked && (() => {
           sound("cursor");
           if (side) config.cpu = { character: id, name: label };
@@ -309,21 +316,26 @@ function setup(ui, config) {
           refresh();
         }),
       }, [el("span", [el("img", { src: menuFace(id), alt: "", fetchpriority: "low" })]),
-        el("b", locked ? ["博士", el("br"), "クリア後"] : id === FINAL.id ? "博士" : label)]);
+        el("b", locked ? "くじ" : shortName(id))]);
       cast.append(pick);
     }
-    // 縦に余裕のある時は三列、短い画面では横一列。実際の列数に合わせて移動する。
+    // 初期選手とくじの列数が違うので、上下は次の行で中心が一番近い選手へ移る。
     cast.addEventListener("keydown", event => {
       if (!event.key.startsWith("Arrow") || event.isComposing) return;
-      const choices = [...cast.children];
-      const columns = getComputedStyle(cast).gridTemplateColumns.split(" ").length;
-      const delta = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: columns, ArrowUp: -columns }[event.key];
-      let index = choices.indexOf(event.target);
-      if (!delta || index < 0 || event.target.disabled) return;
+      const choices = [...cast.children].filter(b => !b.disabled);
+      const current = event.target;
+      if (!choices.includes(current)) return;
       event.preventDefault();
-      // 未解放の札を飛ばす。上下移動では列を保つ。
-      do { index = (index + delta + choices.length) % choices.length; } while (choices[index].disabled);
-      const next = choices[index];
+      const step = event.key === "ArrowUp" || event.key === "ArrowLeft" ? -1 : 1;
+      const cycle = (list, item) => list[(list.indexOf(item) + step + list.length) % list.length];
+      let next = cycle(choices, current);
+      if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+        const rows = [...new Set(choices.map(b => b.offsetTop))];
+        const row = cycle(rows, current.offsetTop);
+        const center = b => b.offsetLeft + b.offsetWidth / 2;
+        const distance = b => Math.abs(center(b) - center(current));
+        next = choices.filter(b => b.offsetTop === row).sort((a, b) => distance(a) - distance(b))[0];
+      }
       next.focus();
       next.click();
     });

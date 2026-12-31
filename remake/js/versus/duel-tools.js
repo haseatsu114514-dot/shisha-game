@@ -8,6 +8,7 @@ const colors = {
   ageha: { tools: "peach", rig: "stand_custom_melty" },
   adam: { tools: "ruby", rig: "ruby" },
   minto: { tools: "mint", rig: "lime" },
+  kuraudo: { tools: "lilac", rig: "shitsuya" },
   dr_charcoal: { tools: "aurora", rig: "aurora" },
 };
 
