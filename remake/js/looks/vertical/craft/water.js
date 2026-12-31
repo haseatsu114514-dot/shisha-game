@@ -96,8 +96,21 @@ export const waterView = {
       return [px - shift + scale * (dx * Math.cos(a) - dy * Math.sin(a)), py + scale * (dx * Math.sin(a) + dy * Math.cos(a))];
     };
     const faucet = imgFileUrl("ui/vertical-craft/ui-sink-faucet.webp");
-    const bottle = el("div.vtc-bottle", { style: sinkStyle, html: `<img class="vtc-sink" src="${faucet}" alt="" draggable="false">
-      <svg class="vtc-bottle-svg" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><clipPath id="${id}"><path class="vtc-w-clip" d="${inner}"/></clipPath>
+    // 本編とVSで同じガラス・金属の仕上げを使う。色つきの台は固有の色を残す。
+    const finishStyle = {
+      ...sinkStyle,
+      "--glass-tone": model === "pro" ? `url(#${id}-pro)` : "brightness(1.04) saturate(1.05)",
+      "--sink-tone": `url(#${id}-sink)`,
+    };
+    const bottle = el("div.vtc-bottle", { style: finishStyle, html: `<img class="vtc-sink" src="${faucet}" alt="" draggable="false">
+      <svg class="vtc-bottle-svg" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs>
+        <filter id="${id}-pro" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+          <feColorMatrix type="matrix" values=".685 .358 -.196 0 .246  .091 .686 .168 0 .121  -.805 .229 1.289 0 .363  0 0 0 1 0"/>
+        </filter>
+        <filter id="${id}-sink" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+          <feColorMatrix type="matrix" values="1.084 -.119 .032 0 .029  .105 .95 -.011 0 -.035  -.080 .185 .777 0 .089  0 0 0 1 0"/>
+        </filter>
+        <clipPath id="${id}"><path class="vtc-w-clip" d="${inner}"/></clipPath>
         <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d5dfe0"/><stop offset="0.2" stop-color="#9bb2ba"/><stop offset="1" stop-color="#5b7482"/></linearGradient>
         <linearGradient id="${id}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c3d6db" stop-opacity="0.55"/><stop offset="0.4" stop-color="#fff" stop-opacity="0.92"/><stop offset="1" stop-color="#a8c4cc" stop-opacity="0.65"/></linearGradient></defs>
         <g clip-path="url(#${id})"><path class="vtc-w-body" fill="url(#${id}g)" d=""/><path class="vtc-w-deep" d=""/>
