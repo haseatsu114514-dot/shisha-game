@@ -1345,8 +1345,8 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-shell[data-layout="full"] .vt-over { inset: 0; }
 .vt-tt {
   --acc: var(--vt-gold);
-  --row: clamp(44px, 6.45cqh, calc(5.65 * var(--u)));
-  --pad-b: max(3cqh, var(--safe-b));
+  --row: clamp(44px, 6.15cqh, calc(5.65 * var(--u)));
+  --pad-b: max(1.5cqh, 8px, var(--safe-b));
   --tt-rows: 5;
   --tt-low: calc(var(--row) * var(--tt-rows) + var(--pad-b));
   position: absolute; inset: 0; overflow: hidden;
@@ -1434,7 +1434,11 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-tt-ja { justify-self: end; font-size: max(13px, calc(1.5 * var(--u))); font-weight: 700; color: var(--vt-paper); letter-spacing: .01em; }
 .vt-tt-rate, .vt-tt-note { font: 700 max(12px, calc(1.28 * var(--u)))/1.1 "Suien Title", var(--gothic); color: var(--vt-gold); letter-spacing: .02em; text-shadow: none; }
 /* 周回数・章・日付は英字の下に一行ぶん確保する。 */
-.vt-tt-item:has(.vt-tt-note:not([hidden])) .vt-tt-icon { grid-row: span 2; }
+.vt-tt-item:has(.vt-tt-note:not([hidden])) {
+  row-gap: 0;
+  & .vt-tt-icon { grid-row: span 2; }
+  & .vt-tt-en { line-height: .9; }
+}
 .vt-tt-note { grid-column: 2 / -1; overflow: hidden; text-overflow: ellipsis; line-height: 1.28; letter-spacing: 0; }
 /* 右側の紫の斜線の上でも和文を読めるようにする。選択中の黄札には墨の縁を付けない。 */
 .vt-tt-item:not([aria-current="true"]) :is(.vt-tt-ja, .vt-tt-note, .vt-tt-rate) {
@@ -1460,7 +1464,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
   body:not(.reduce-shake) .vt-tt-item:active:not(:disabled) { transform: scale(.98); }
 }
 /* 背の低い端末も1項目1行。あそびばを含む6行のときは高さを少し詰める。 */
-.vt-tt:where(:has(.vt-tt-item:nth-child(6))) { --row: clamp(44px, 5.9cqh, calc(5.65 * var(--u))); }
+.vt-tt:where(:has(.vt-tt-item:nth-child(6))) { --row: clamp(44px, 5.8cqh, calc(5.65 * var(--u))); }
 @container vtshell (min-aspect-ratio: 1 / 2) {
   .vt-tt-brand { margin-bottom: 1.2cqh; }
   .vt-tt-logo { width: 36cqh; }
