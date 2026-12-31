@@ -250,7 +250,8 @@ export const waterView = {
       }
       const match = `。${OUTSIDE_TEXT[scale.dataset.out] || "吸い感　" + waterDrawFeel(live.level)}`;
       const points = impact?.textContent ? "　" + impact.textContent : "";
-      const label = `ボトルの水量 ${Math.round(live.level * 100)}%${match}${points}${lossText ? "。" + lossText : ""}`;
+      const bottlePercent = versus ? percent : `${Math.round(live.level * 100)}%`;
+      const label = `ボトルの水量 ${bottlePercent}${match}${points}${lossText ? "。" + lossText : ""}`;
       if (pic.getAttribute("aria-label") !== label) pic.setAttribute("aria-label", label);
       // 入力の切替・目盛り・判定は間引かず、高リフレッシュ環境の水の絵だけ約60Hzまでにする。
       if (live.flow === lastFlow && last && now - last < 15) {

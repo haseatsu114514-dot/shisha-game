@@ -544,7 +544,7 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     if (outcome === "loss") {
       const hint = duelHint(rival, comparison, ghost ? [players[0], ghost] : players, side, votes, failure, conceal);
       title.parentElement.append(el("div.sv-dr-hint", { role: "status" }, [
-        el("b", (record ? "最終戦　" : "") + hint.cause), el("span", hint.action),
+        el("b", (record ? roundLabel(series) + "　" : "") + hint.cause), el("span", hint.action),
       ]));
     } else if (outcome === "win" && !series && !friend && !ghost && totals[side] === rival.judges.length - 1) {
       // 同じ顔ぶれで再戦できるCPUの一戦勝負。相手に入れた人も、見送った人も対象。

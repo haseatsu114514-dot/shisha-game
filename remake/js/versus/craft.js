@@ -164,7 +164,8 @@ function coachFor(cs, { first, retry, judges, avatar }) {
           return line("serve", "虹に届きましたッ！ 「提供する」を押しましょう♪", "虹に届いた！「提供する」で仕上げよう");
         }
         if (step.canServe && !step.canPull) {
-          return line("last", "吸い出しはここまでですッ！ 「提供する」を押しましょう", "吸い出しはここまでだ 「提供する」で仕上げよう");
+          const last = line("last", "吸い出しはここまでですッ！ 「提供する」を押しましょう", "吸い出しはここまでだ 「提供する」で仕上げよう");
+          return step.tone === "cool" || step.tone === "cold" ? last.replace("「提供する」", "「ぬるいまま提供」") : last;
         }
         if (step.canServe) {
           const ready = first && !voice ? "このまま提供できますッ！" : "このまま提供できる";
