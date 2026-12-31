@@ -1330,7 +1330,6 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   transform: translateX(-50%);
 }
 .sv-result .sv-winner .sv-cheer {
-  /* 右手の下にスチルの操作面を空ける。 */
   --head: min(35cqw, 46cqh);
   --at-x: 41%;
   --at-y: 34%;
@@ -1402,12 +1401,13 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
 #versus .sv-score {
   position: relative;
   margin: calc(-1 * var(--space) - 1.8cqw) -4cqw 0;
-  padding: 3.8cqw 4cqw 2.65cqw;
+  padding: 3.8cqw 3cqw 2.65cqw;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  /* 5人の票を中央に保ち、点数と投票ボタンに同じ幅を確保する。 */
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   row-gap: 1.85cqw;
-  column-gap: 1.4cqw;
+  column-gap: 1.2cqw;
   font-weight: 900;
   background: linear-gradient(110deg, #51303a, #20132f 39% 61%, #48213e);
   border-bottom: 1px solid #9761b9;
@@ -1428,16 +1428,18 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1cqw;
-  font-size: max(14px,4.65cqw);
+  gap: .7cqw;
+  white-space: nowrap;
+  font-size: max(14px,4.45cqw);
   font-weight: 900;
   font-variant-numeric: tabular-nums;
 }
-.sv-quality img { width: 10cqw; height: 8cqw; object-fit: contain; }
+.sv-quality img { width: 8.6cqw; height: 7.6cqw; object-fit: contain; }
+.sv-quality i { font-size: 3.6cqw; color: var(--yellow); }
 .sv-quality small { display: block; color: var(--yellow); font-size: max(12px, 3.4cqw); }
 .sv-voters {
   display: flex;
-  gap: 1.35cqw;
+  gap: 1.1cqw;
   grid-column: 2;
   grid-row: 2;
   padding-bottom: 2.65cqw;
@@ -1447,7 +1449,7 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
 .sv-result [data-pick="hold"] { --pick: #dcd2f7; }
 .sv-voters span {
   position: relative;
-  width: 7.55cqw;
+  width: 7.05cqw;
   aspect-ratio: 1;
   background: var(--pick);
   border-radius: 50%;
@@ -1474,26 +1476,17 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
 .sv-result .sv-score strong {
   display: flex;
   white-space: nowrap;
-  clip-path: var(--menu-cut);
+  clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
   align-items: center;
   justify-content: center;
   min-height: 11.4cqw;
-  gap: .35em;
   color: var(--night);
   background: #f6eeff;
   box-shadow: inset 0 .65cqw white, inset 0 -1.1cqw #bd91f8;
   padding-bottom: .55cqw;
-  font-size: max(12px, 3.85cqw);
+  font-size: max(12px, 3.75cqw);
   line-height: 1.2;
-  letter-spacing: -.045em;
-}
-.sv-result .sv-score strong::after {
-  content: "";
-  font-size: .76em;
-  width: .65em;
-  height: .9em;
-  background: var(--violet);
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  letter-spacing: 0;
 }
 
 /* 投票の控え。開票順・実際の発言・投票先を一人ずつ読めるようにする。 */
@@ -1665,7 +1658,7 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
 }
 .sv-prize > div { flex: 1; }
 /* 勝利の札の中で店の紋が光り、煙を割って報酬の箱が左に着地する。
-   右側は商品名のための場所。見せ場の間もスチルや次の相手へ進める。 */
+   右側は商品名のための場所。見せ場の間も次の相手へ進める。 */
 .sv-prize-art {
   position: relative;
   width: 19cqw;
@@ -1782,12 +1775,12 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
 @keyframes sv-new-glint { 0%,100% { opacity: 0; } 15%,70% { opacity: 1; } }
 @keyframes sv-new-sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 @keyframes sv-new-spark { 0%,100% { transform: scale(0); } 46% { transform: scale(1) rotate(90deg); } }
-/* 決勝の一枚。目元は空け、下の帯に5店の紋を撃破順で捺す。 */
+/* 決勝の一枚。目元は空け、下の帯に6人の紋を撃破順で捺す。 */
 .sv-result.sv-all-clear .sv-winner > img:not(.sv-cast) {
-  height: 112%;
-  left: 52%;
+  height: min(112%, 102cqw);
+  left: 40%;
   top: auto;
-  bottom: -13%;
+  bottom: 0;
 }
 .sv-result.sv-all-clear .sv-winner h1 {
   font-size: min(13.4cqw, 15cqh);
@@ -1854,11 +1847,6 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   .sv-result.sv-all-clear .sv-winner h1 { font-size: min(10.8cqw, 21cqh); right: 2%; }
   .sv-result.sv-perfect .sv-winner h1 { font-size: min(12cqw, 24cqh); right: 4%; }
   .sv-result .sv-winner h1 small { font-size: 12px; }
-  #versus .sv-result[data-result="win"] .sv-review {
-    width: max(64px, 20cqw);
-    height: clamp(54px, 38cqh, 22cqw);
-    bottom: 8%;
-  }
 }
 @container winner (height < 172px) {
   .sv-shop:has(+ h1 small) { display: none; }
@@ -1867,7 +1855,7 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   .sv-shop { display: none; }
 }
 /* 博士の胸像だけは髪から顎までが大きい。眼鏡と口が下端で切れないよう引く。 */
-.sv-result:has(.sv-totals.is-doctor) .sv-winner > .sv-cast {
+.sv-result[data-result="lose"]:has(.sv-totals.is-doctor) .sv-winner > .sv-cast {
   --head: min(45cqw, 55cqh);
   --at-y: 36%;
 }
@@ -1942,8 +1930,6 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   .sv-exp small { font-size: max(12px, 3.85cqw); letter-spacing: -.025em; }
   .sv-totals.is-doctor b { font-size: 10cqw; }
   #versus .sv-result footer .sv-go:not(:only-child) { padding-right: 5cqw; }
-  .sv-score strong { line-height: 1.8; }
-  .sv-voters { gap: 1.1cqw; }
   .sv-report header { padding-top: 1.1cqw; }
   .sv-report li { font-size: max(12px,4cqw); }
   .sv-report[open] { gap: 1.65cqw; }
@@ -1951,9 +1937,6 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
 }
 @container versus (width < 300px) {
   #versus .sv-score { padding-inline: 2.1cqw; }
-  .sv-voters span { width: 7.1cqw; }
-  .sv-score strong { letter-spacing: -.03em; clip-path: none; padding-block: .07em; }
-  .sv-score strong::after { display: none; }
   .sv-quality span { font-size: 12px; letter-spacing: -.05em; }
   .sv-exp { grid-template-columns: 13% 1fr auto; }
   .sv-exp span b { font-size: 1.05em; }
@@ -1974,11 +1957,8 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
     row-gap: 1.2cqw;
   }
   .sv-all-clear .sv-voters { gap: 1.05cqw; }
-  .sv-all-clear .sv-quality b { white-space: nowrap; }
-  .sv-all-clear .sv-score strong::after { display: none; }
   .sv-all-clear .sv-exp { grid-template-columns: 13% 1fr auto; padding: 1.5cqw 2cqw; }
   .sv-all-clear .sv-exp small { line-height: 1.25; }
-  #versus .sv-all-clear .sv-review { font-size: var(--result-label); }
   #versus .sv-all-clear footer .sv-go { min-height: calc(44px / var(--sv-scale)); }
 }
 @media (max-width: 350px), (max-height: 610px) {
@@ -2654,110 +2634,6 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
     from { translate: -4% 0; scale: .83; }
     70% { scale: 1.05; }
   }
-}
-
-/* 倒れた姿と足元の小物まで見せる。撃破印は絵の下端から余白にかけて押す。 */
-#versus .sv-victory {
-  --foot: max(3cqh, calc(env(safe-area-inset-bottom) + 4px));
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: flex-start;
-  background: #180b21;
-}
-.sv-victory-art {
-  width: 100%;
-  height: calc(100% - var(--foot) - 6cqw);
-  object-fit: cover;
-  mask-image: linear-gradient(black 94%, transparent);
-}
-/* 縦長の画面でも、床についた手、髪飾り、りんご、両側の翼を残す。 */
-.sv-victory[data-rival="dark_mecha"] .sv-victory-art {
-  object-fit: contain;
-  background: radial-gradient(ellipse at 50% 56%, #ffa549, #8b315a 44%, #24102e 76%);
-}
-.sv-victory[data-rival="naru"] .sv-victory-art { object-position: 0% center; }
-.sv-victory[data-rival="ageha"] .sv-victory-art { object-position: 33% center; }
-.sv-victory[data-rival="adam"] .sv-victory-art { object-position: 42% center; }
-.sv-victory[data-rival="minto"] .sv-victory-art {
-  max-height: 193cqw;
-  object-position: 32% center;
-}
-.sv-victory .sv-cleared {
-  top: auto;
-  left: 5cqw;
-  bottom: var(--foot);
-  translate: none;
-  rotate: -7deg;
-  font-size: max(16px, 6cqw);
-}
-.sv-victory .sv-cleared span { font-size: .78em; margin-right: .5em; }
-.sv-victory small {
-  position: absolute;
-  right: 5cqw;
-  bottom: var(--foot);
-  font-size: max(13px, 3.85cqw);
-  line-height: 2.3;
-  text-shadow: 0 1px 3px #140722, 0 0 6px #140722;
-}
-.sv-victory small::after { content: "▶"; margin-left: .45em; color: var(--yellow); }
-@media (prefers-reduced-motion: no-preference) {
-  .sv-victory .sv-cleared { animation: sv-stamp .34s ease-out; }
-}
-
-/* 結果の写真から、保存や採点には戻らず同じ一枚を開く。 */
-#versus .sv-review {
-  display: flex;
-  justify-content: center;
-  align-items: end;
-  gap: .22em;
-  position: absolute;
-  bottom: 6%;
-  left: 4%;
-  width: max(58px, 22.5cqw);
-  height: clamp(52px, 28cqw, 80%);
-  transform: rotate(-3deg);
-  background: var(--picture) center 22% / cover;
-  border: max(2px, .65cqw) solid var(--paper);
-  box-shadow: 0 0 0 .45cqw var(--night), .9cqw 1.2cqw var(--night);
-  color: #341459;
-  font-size: max(12px, 4cqw);
-  font-weight: 900;
-  line-height: 1.4;
-}
-.sv-review span {
-  display: grid;
-  align-items: center;
-  height: 1.4em;
-  color: var(--violet);
-}
-.sv-review svg {
-  width: 1.25em;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-}
-.sv-review::before {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 1.45em;
-  z-index: -1;
-  background: var(--paper);
-}
-#versus .sv-review[data-notice] {
-  background: var(--night);
-}
-.sv-review[data-notice]::after {
-  content: attr(data-notice);
-  position: absolute;
-  inset: 0 0 1.45em;
-  display: grid;
-  place-items: center;
-  color: var(--yellow);
 }
 
 /* 審査員データ。顔札の下に一枚の採点表を敷き、同じ行で好みを比べる。 */

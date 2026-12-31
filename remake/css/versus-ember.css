@@ -630,7 +630,7 @@ body.reduce-shake .vs-story .vt-actor { --vt-actor-breath: none; }
 .sv-gilt.is-grand .sv-glint::after { top: 1.31em; }
 .sv-glint i { display: none; }
 
-/* 判を置く幅は両端の票数、スチルの額、講評の投票欄を避けて場面別に決める。 */
+/* 判を置く幅は両端の票数、講評の投票欄を避けて場面別に決める。 */
 .sv-verdict[data-side="player"]:not([data-perfect]) {
   background: repeating-conic-gradient(at 46% 40%,#fff2 0 2deg,transparent 2deg 11deg),
     radial-gradient(ellipse at 46% 42%,#efaf34,#972b19 48%,#200f1c 83%);

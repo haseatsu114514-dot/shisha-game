@@ -10,7 +10,6 @@ import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { characterCrest, graphicIntro } from "../vn/intro-graphic.js";
 import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { judgesButton } from "./judges-button.js";
-import { selectionPortrait } from "./guests.js";
 import { castArt, castName } from "./cast.js";
 import { victoryMark } from "./victory-mark.js";
 import { FINAL, TRUE_FINAL, RIVALS, rivalsForRound, FLAVORS, nextRound, loadProgress, canSelectFighter, level, levelGain,
@@ -103,7 +102,8 @@ function judgeIcons(rival, entries) {
 }
 function warmDetails(rival) {
   if (navigator.connection?.saveData) return;
-  judgeIcons(rival, judgeEntries(rival));
+  // タイトルで先読みした顔も、そのまま選択画面で再利用される。
+  judgeIcons(rival, judgeEntries(shownRival(rival)));
   if (rival.reward) rewardBox(cardFor(rival), rival);
 }
 const action = (label, onclick, cls = "sv-go") => el("button." + cls, { type: "button", text: label,
@@ -329,8 +329,10 @@ function finalCard() {
 
 function shownRival(rival) {
   if (!isFinalBattle(rival.id)) return rival;
+  // 選択札と審査員データで同じ匿名の顔を使う。対戦開始後は元の審査員を表示する。
   return { ...rival, judges: rival.judges.map(guest => ({
-    ...guest, name: "？？？", alias: "？？？", comment: "勝負が始まると分かる", camp: "？？？",
+    ...guest, name: "？？？", alias: "？？？", comment: "勝負が始まると分かる", camp: null,
+    portrait: "img/ui/versus/judge-unknown.svg", color: "#c6aeff",
   })) };
 }
 
@@ -433,10 +435,9 @@ function choose(fresh = false) {
         el("div.sv-final-judges", [
           el("span.sv-judges-title", "審査員"),
           el("div.sv-judge-strip.is-final-judges", currentEntries.map((entry, i) =>
-            el("div.sv-judge-chip.is-owner", { style: { "--judge-color": entry.color, "--taste": entry.taste } }, [
+            el("div.sv-judge-chip.is-owner", { style: { "--judge-color": entry.color } }, [
               el("span.sv-icon", [icons[i]]),
               el("b.sv-owner-name", entry.name),
-              el("small.sv-judge-pref", entry.preference),
             ]))),
           judges,
         ]),
@@ -630,13 +631,10 @@ async function battle(rival, retry = false) {
     if (saved === null) return changedElsewhere();
     progress = next;
     // 開票中に準備する。絵を待って勝負を止めない。
-    // 勝敗ははじめ視点。撃破後に見返すのは、相手が負けた姿。
-    const still = match.won && preload(rival.id === TRUE_FINAL.id
-      ? selectionPortrait(rival.id, "lose") : `img/ui/versus/victory/${rival.id}.webp`, "sv-victory-art");
     if (!match.failed) preload(rankUrl(match.grade), "sv-rank", "low");
     const lastShop = match.won && RIVALS.every(shop => progress.defeated.includes(shop.id)) && !isFinalBattle(rival.id);
-    await game.announce(rival, { ...match, lastShop }, first, still);
-    result(rival, match, prev, saved, game, still);
+    await game.announce(rival, { ...match, lastShop }, first);
+    result(rival, match, prev, saved, game);
   } catch (error) { failed(error); }
 }
 
@@ -680,7 +678,10 @@ function scorePanel(rival, match, game, reviewing, focusVote) {
     el("span", "一台の出来"),
     el("b", [
       Number(score.toFixed(1)) + "点",
-      el("img", { src: rankUrl(grade), alt: "ランク " + grade }),
+      el("img", {
+        src: rankUrl(grade), alt: "ランク " + grade,
+        onerror: event => event.currentTarget.replaceWith(el("i", { text: grade, "aria-label": "ランク " + grade })),
+      }),
     ]),
     grade === "SS" && el("small", "SSSまであと" + Number((SSS_SCORE - score).toFixed(1)) + "点"),
   ]);
@@ -766,13 +767,13 @@ function scorePanel(rival, match, game, reviewing, focusVote) {
   return panel;
 }
 
-function result(rival, match, prev, saved, game, still) {
+function result(rival, match, prev, saved, game) {
   const { won } = match;
   const lv = level(progress.xp);
   const up = level(prev) < lv;
   const winner = won ? "hajime" : rival.id;
   const clear = won && rival.id === TRUE_FINAL.id;
-  // 最後の結果だけ、ボタンの下の線が尽きたらエンディングへ。見返した直後は改めて8秒取る。
+  // 最後の結果だけ、ボタンの下の線が尽きたらエンディングへ。投票を閉じた後は改めて8秒取る。
   const bar = clear && el("i.sv-bonus-time", { "aria-hidden": "true" });
   let countdown, stopWatching;
   function reviewing(open) {
@@ -800,8 +801,7 @@ function result(rival, match, prev, saved, game, still) {
   const fill = xp => Math.min(1, xp / 800);
   const screen = el("section.sv-result", { class: clear ? "sv-all-clear" : match.perfect ? "sv-perfect" : "", dataset: { result: won ? "win" : "lose" } }, [
     el("div.sv-winner", { style: { "--scene": 'url("' + new URL(art(winner).background, document.baseURI) + '")' } }, [
-      clear ? el("img", { src: "img/ui/conversation_cutin/hajime_resolve.webp", alt: "" })
-        : won ? game.victoryPortrait(el("img", { src: art(winner).portrait, alt: "" }))
+      won ? game.victoryPortrait(el("img", { src: art(winner).portrait, alt: "はじめ" }))
         : castArt(rival.id, "", rival.id === TRUE_FINAL.id ? "win" : undefined),
       el("span.sv-shop", [el("img", { src: characterCrest(artId(rival.id)), alt: "" }), rival.shop]),
       el("h1", [clear && match.perfect && el("small", "完全勝利"),
@@ -849,46 +849,13 @@ function result(rival, match, prev, saved, game, still) {
         game.continueMatch(rival, lossCount(progress), () => battle(rival, true), choose, match.hint);
       })]),
   ]);
-  // 通常はここから任意で開く。短い会話で先に見た一枚も、同じ絵を使って見返せる。
-  if (still) {
-    const source = still.src;
-    let attempt = 0, pending;
-    const review = action("スチル", async () => {
-      if (!still.naturalWidth) {
-        still.src = source + "?retry=" + ++attempt;
-        updateReview();
-        reviewing(false);
-        return;
-      }
-      reviewing(true);
-      screen.inert = true;
-      await showVictory(rival, still);
-      screen.inert = false;
-      review.focus({ preventScroll: true });
-      reviewing(false);
-    }, "sv-review");
-    review.prepend(el("span", { "aria-hidden": "true",
-      html: '<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/></svg>',
-    }));
-    function updateReview(timedOut = false) {
-      clearTimeout(pending);
-      const ready = still.naturalWidth > 0;
-      review.disabled = !ready && !still.complete && !timedOut;
-      const label = ready ? "見る" : review.disabled ? "読込中" : "再読込";
-      review.setAttribute("aria-label", rival.name + "のスチルを" + label);
-      if (ready) {
-        delete review.dataset.notice;
-        review.style.setProperty("--picture", 'url("' + still.src + '")');
-      } else {
-        review.dataset.notice = label;
-        // 遅いだけなら元の写真も引き続き待つ。押すまでは通信を増やさない。
-        if (review.disabled) pending = setTimeout(() => updateReview(true), 4000);
-      }
-    }
-    // 開票・会話中に失敗した場合も、同じ写真の位置から読み直せる。
-    still.onload = still.onerror = () => updateReview();
-    updateReview();
-    screen.querySelector(".sv-winner").append(review);
+  if (clear) {
+    // 専用絵が届くまでは通常の勝利ポーズを残す。読み込みに失敗しても空席にしない。
+    const stage = screen.querySelector(".sv-winner");
+    const portrait = new Image();
+    portrait.alt = "";
+    portrait.onload = () => stage.querySelector(":scope > img")?.replaceWith(portrait);
+    portrait.src = "img/ui/conversation_cutin/hajime_resolve.webp";
   }
   if (won && rival.reward) game.markNewFlavor(rival.reward);
   show(screen);
@@ -1016,23 +983,6 @@ async function printSheet(fresh) {
     roll.querySelector(".sv-film-skip").focus({ preventScroll: true });
   }
   return { sheet, playTrailer };
-}
-
-async function showVictory(rival, still) {
-  const screen = el("button.sv-victory", {
-    type: "button", dataset: { rival: rival.id }, "aria-label": rival.name + "を撃破　結果へ",
-    onkeydown(event) {
-      if (event.repeat && event.key === "Enter") event.preventDefault();
-      if (!event.repeat && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === "z") this.click();
-    },
-  }, [
-    still, el("strong.sv-cleared", [el("span", rival.id === TRUE_FINAL.id ? "ダークメカ" : rival.name), "撃破"]), el("small", "結果へ"),
-  ]);
-  root.append(screen);
-  screen.focus({ preventScroll: true });
-  await new Promise(resolve => { screen.onclick = resolve; });
-  screen.remove();
-  sound("confirm");
 }
 
 // タイトルからの起動だけを担当。起動後の貼り直しは挑戦状側で扱う。

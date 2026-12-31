@@ -82,12 +82,12 @@ export const meetCoach = rival => play(rival, openingLines(coach.hello, coach.br
 export const beforeVote = rival => play(rival, coach.vote, { leap: "投票へ" });
 
 export function outro(rival, outcome) {
-  const { won, first, still } = outcome;
+  const { won, first } = outcome;
   const brief = won && shortMode();
   const dialogue = won ? winLines(rival.id, outcome, brief) : lossLines(rival.id, outcome);
   const script = rival.id === TRUE_FINAL.id ? dialogue.map(line =>
     line[0] === rival.id ? [rival.id, line[1], won ? "lose" : "win"] : line) : dialogue;
-  if (brief) return play(rival, script, { leap: "結果へ", still });
+  if (brief) return play(rival, script, { leap: "結果へ", brief });
   const result = won ? "win" : outcome.failed ? "failed" : "loss";
   const lines = won ? withGuest(rival, script, "cheer") : script;
   return play(rival, first ? [...lines, ...coach[result]] : lines, { leap: "結果へ" });
@@ -346,7 +346,7 @@ const LEAP_ICON = '<svg class="vt-ic" viewBox="0 0 24 24" aria-hidden="true"><pa
  * 会話を一場面。leap＝全部とばすボタンの行き先、introduce＝店主とはじめも、初めて話すときに肩書きを出す、
  * debut＝初めて出てくる人を飛び込ませる、ready＝先に用意した一枚目、title＝幕が上がる前に暗い画面へ出す一行。
  */
-async function play(rival, lines, { leap, introduce = false, debut = false, ready = null, still = null, title = "" }) {
+async function play(rival, lines, { leap, introduce = false, debut = false, ready = null, brief = false, title = "" }) {
   // 立ち絵は少し先の台詞の分だけ用意する。全員ぶんを一度に頼むと、いま話す人の絵が後回しになる。
   const cast = [];
   function summon(last) {
@@ -365,8 +365,8 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
   const next = el("i.vt-next", { "aria-hidden": "true" });
   const glass = el("div.vt-glass", [text, next]);
   const bg = ready?.bg || backdrop(rival);
-  if (still) {
-    // 一枚に一言だけ。送りと結果を兼ねるボタンを親指の位置に残す。
+  if (brief) {
+    // 短縮時は一言だけ。送りと結果を兼ねるボタンを親指の位置に残す。
     frame.root.classList.add("vs-concession");
     frame.setPad({ a: { face: "ok", label: leap, text: leap } });
     frame.buttonA.parentElement.append(el("strong.sv-cleared", "撃破"));
@@ -379,22 +379,12 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
   frame.picture.dataset.kind = "stage";
   mountBackdrop(frame, bg);
   frame.picture.append(actors);
-  // 読込が間に合わなければ先に立ち絵で一言。次に進んだ後に届いた絵は結果画面に任せる。
-  function reveal() {
-    frame.picture.dataset.victory = rival.id;
-    frame.picture.append(still);
-  }
-  // ダークメカは透明な同じ敗北絵を立ち絵と二重に出さない。
-  if (still && rival.id !== TRUE_FINAL.id) {
-    if (still.naturalWidth) reveal();
-    else still.addEventListener("load", reveal, { once: true });
-  }
   frame.telop.classList.add("vs-story-lines");
   frame.telop.append(name, glass);
   frame.root.hidden = false;
   frame.root.dataset.scene = "vn";
   // 絵のタップは台詞送りなので、とばすボタンは絵の外（外枠の直下）に置く。
-  if (!still) frame.root.append(el("button.vt-chip.vs-story-leap", {
+  if (!brief) frame.root.append(el("button.vt-chip.vs-story-leap", {
     type: "button", "aria-label": "会話をとばして" + leap, onclick: () => dialog.close(),
   }, [el("span", leap), el("i", { html: LEAP_ICON })]));
   const dusk = title && el("button.vs-dusk", { type: "button", text: title, onclick: lift });
@@ -500,7 +490,7 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
     html = formatHtml(pages.shift().text);
     length = visibleLength(html);
     next.hidden = true;
-    if (pace === FAST || still) return complete();
+    if (pace === FAST || brief) return complete();
     const start = performance.now();
     const seen = lines[i][2];
     const watch = Array.isArray(seen) ? seen.length * GAZE_MS : 0; // 全員と目が合うまで、送りの印を出さない
@@ -513,7 +503,7 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
     tick();
   }
 
-  if (!still) setPace(null);
+  if (!brief) setPace(null);
   // 戻る操作で未読の会話まで飛ばさない。ログ・設定は内側の dialog で閉じる。
   function stay(event) {
     event.preventDefault();
@@ -548,7 +538,6 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
     clearTimeout(timer);
     cancelAnimationFrame(typing);
     stopWatching();
-    if (still) still.removeEventListener("load", reveal);
     dialog.remove();
   }
 }
