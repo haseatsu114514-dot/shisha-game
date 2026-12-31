@@ -15,6 +15,8 @@ export function createHolePractice(hold, needleArt) {
   const depth = el("div.sv-drill-depth", { "aria-hidden": "true", hidden: true }, [
     el("span.sv-drill-fill"),
   ]);
+  const cue = el("b.sv-drill-cue");
+  depth.append(cue);
   const feedback = el("p.sv-drill-feedback", { role: "status" });
   const pressLabel = el("span");
   const press = el("button.sv-drill-press", { type: "button" }, [
@@ -36,9 +38,9 @@ export function createHolePractice(hold, needleArt) {
     timing.hidden = next !== "timing";
     depth.hidden = next !== "length";
     press.hidden = next === "done";
-    setText(pressLabel, next === "timing" ? "刺す" : "長押し");
-    setText(instruction, next === "timing" ? "1　針の輪がひし形に重なったら押す"
-      : next === "length" ? "2　押し続けて、金色になったら離す" : "練習完了");
+    setText(pressLabel, "刺す");
+    setText(instruction, next === "timing" ? "① 輪と◆が重なったら「刺す」を押す"
+      : next === "length" ? "② 「刺す」を押したまま ゲージに「今離す」が出たらすぐ離す" : "練習完了");
   }
 
   function paint(now) {
@@ -52,13 +54,15 @@ export function createHolePractice(hold, needleArt) {
       const gold = size === "small";
       depth.style.setProperty("--progress", Math.min(1, elapsed / pressLimit(slow)));
       setData(dialog, "pressZone", size === "shallow" ? "under" : gold ? "gold" : "over");
-      setText(pressLabel, gold ? "離す" : size === "shallow" ? "押し続ける" : "長すぎる");
+      setText(cue, gold ? "今離す" : size === "shallow" ? "そのまま" : "押しすぎ");
+      setText(pressLabel, cue.textContent);
     }
     if (stage !== "done") frame = requestAnimationFrame(paint);
   }
 
   const pressHold = hold(press, () => {
     if (!dialog.open || isInterrupted() || stage === "done") return null;
+    setText(feedback, ""); // 新しい合図と前回の「長すぎます」などを同時に見せない。
     if (stage === "timing") {
       const { errMs } = sweep(performance.now());
       const hit = judgeTiming(errMs) !== "MISS";
@@ -76,14 +80,15 @@ export function createHolePractice(hold, needleArt) {
       pressed = null;
       if (!dialog.open) return;
       if (size === "small") {
-        setText(feedback, "金色で離せました");
+        setText(feedback, "大きさぴったり！ 本番も「今離す」で離しましょう");
         show("done");
         close.focus({ preventScroll: true });
       } else {
-        setText(feedback, size === "shallow" ? "短すぎます。金色になるまで押し続けましょう" : "長すぎます。金色の間に離しましょう");
+        setText(feedback, size === "shallow" ? "穴が小さいです 「今離す」まで押しましょう" : "穴が大きいです 「今離す」が出たらすぐ離しましょう");
         delete dialog.dataset.pressZone;
         depth.style.removeProperty("--progress");
-        setText(pressLabel, "長押し");
+        setText(pressLabel, "刺す");
+        setText(cue, "");
       }
     };
   });
@@ -101,6 +106,7 @@ export function createHolePractice(hold, needleArt) {
       opener = button;
       delete dialog.dataset.pressZone;
       depth.style.removeProperty("--progress");
+      setText(cue, "");
       setText(feedback, "");
       show("timing");
       dialog.showModal();

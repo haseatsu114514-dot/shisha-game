@@ -857,6 +857,11 @@
 
 /* 初回説明は右側を「次へ」→「やってみる」の順に押せるようにする。 */
 .vtc .vtc-tut-text.small { font-size: max(12px, .88em); }
+/* 全体表示でも穴あけの見本と一緒に読む2行を実寸12px以上に保つ。 */
+.vtc[data-step="holes"] .vtc-tut-text {
+  font-size: max(12px / var(--sv-scale, 1), 1em);
+  letter-spacing: .01em;
+}
 .vtc .vtc-tut-next {
   width: auto;
   height: auto;
@@ -1641,6 +1646,16 @@
 }
 .sv-drill-target { left: 50%; width: 16px; aspect-ratio: 1; rotate: 45deg; background: #ffdb7b; }
 .sv-drill-fill { display: block; width: calc(var(--progress, 0) * 100%); height: 100%; border-radius: 5px; background: #e3d1f3; }
+.sv-drill-cue:not(:empty) {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  padding: 0 .55em;
+  background: #291437;
+  color: white;
+  border-radius: 4px;
+  font-size: 18px;
+}
 .sv-hole-drill[data-press-zone="gold"] :is(.sv-drill-fill, .sv-drill-press) { color: #341b26; background: #ffdf78; }
 .sv-hole-drill[data-press-zone="over"] :is(.sv-drill-fill, .sv-drill-press) { color: #371425; background: #ff9884; }
 .sv-hole-drill footer { display: flex; gap: 8px; }
@@ -1692,7 +1707,17 @@
 .vtc[data-step="holes"] .vtc-hole-combo b {
   font: italic 900 max(22px, calc(3.2 * var(--u)))/1.1 "Suien Poster", var(--font);
 }
-.vtc[data-step="holes"] .vtc-poke .vtc-lab { font-size: max(12px, calc(var(--hb) * .12)); }
+.vtc[data-step="holes"] .vtc-poke .vtc-lab {
+  font-size: max(14px / var(--sv-scale, 1), calc(var(--hb) * .13));
+  line-height: 1.45;
+  bottom: 11%;
+  letter-spacing: .01em;
+}
+.vtc[data-step="holes"] .vtc-judges:not([aria-busy="true"]) { opacity: 1; }
+.vtc[data-step="holes"] .vtc-judges b {
+  font-size: max(14px / var(--sv-scale, 1), 1.8 * var(--u));
+  letter-spacing: .01em;
+}
 .vtc[data-step="holes"] .vtc-hole-count, .vtc[data-step="holes"] .vtc-hole-combo { bottom: var(--edge); }
 @container vtshell (width < 292px) {
   .vtc[data-step="holes"] .vtc-coach .vtc-say { letter-spacing: -.015em; line-height: 1.35; }
@@ -1702,10 +1727,77 @@
 .sv-foil-orbit { stroke: #2b13358c; stroke-width: 1.2; stroke-dasharray: 1 2; }
 .sv-foil-seam { stroke: #ffde6a; stroke-width: 1.65; }
 .complete > .sv-foil-seam { stroke: #fff2ab; stroke-width: 2.6; }
+.vtc:not([data-tut]) .sv-foil-example,
+.vtc[data-tut] .vtc-foil-plane:has(.sv-foil-example) :is(.vtc-foil-marks, .vtc-needle:not(.sv-foil-example)) { display: none; }
+.sv-foil-example > rect { fill: #ffd252; stroke: #361638; stroke-width: 1.6; }
+.sv-foil-example.pressing > rect { display: none; }
+/* VSの針先と「？」の見本。太い二重丸が離し時。通り過ぎると破線に変わる。 */
+.vtc[data-step="holes"] .vtc-foil-live {
+  & .vtc-grow.good { fill: #ffda44; stroke: #fff8bb; }
+  & .vtc-grow.good ~ .vtc-tip { stroke: #ffdf53; stroke-width: 2.5; }
+  & .vtc-grow.good ~ .vtc-tip-rim { stroke-width: 5; }
+  & .vtc-grow.over { stroke: #ff947f; stroke-width: 2.2; stroke-dasharray: 4 2; }
+  & .vtc-grow.over ~ :is(.vtc-tip, .vtc-tip-rim) { visibility: hidden; }
+  & .vtc-needle:has(.vtc-grow.miss) .vtc-press-track { visibility: hidden; }
+  & .vtc-grow.miss ~ .vtc-tip { stroke-dasharray: 3 2; }
+}
+/* 位置がGOODでも押しすぎなら金縁にしない。確定した穴の径はそのまま。 */
+.vtc[data-step="holes"] .vtc-foil-marks {
+  & .sv-foil-rim { fill: #381d2f; stroke: #ffdb40; stroke-width: 1.6; }
+  & .vtc-hole[data-depth="small"] { stroke: #ffed88; stroke-width: 1.5; }
+  & .vtc-hole[data-depth="shallow"] { stroke: #fffdf7; stroke-width: 1.4; }
+  & .vtc-hole:is([data-depth="wide"], [data-depth="large"]) {
+    stroke: #ff9685; stroke-width: 1.7; stroke-dasharray: 3 2;
+  }
+}
+.vtc[data-step="holes"] .vtc-judges {
+  & span[data-size="small"] {
+    background: linear-gradient(105deg, #ffcc48, #fff09c 55%, #ffce51);
+    clip-path: polygon(5% 0, 100% 0, 95% 100%, 0 100%);
+    color: #321931;
+  }
+  & span[data-size="small"] :is(small, b) { color: inherit; }
+  & span[data-size="small"] b::before {
+    content: "";
+    display: inline-block;
+    width: .82em; height: .82em;
+    vertical-align: -.02em;
+    margin-right: .3em;
+    box-sizing: border-box;
+    border: .12em solid;
+    border-radius: 50%;
+    background: radial-gradient(circle, currentColor 46%, transparent 50%);
+  }
+}
+.sv-foil-impact { fill: none; stroke-linecap: round; opacity: 0; }
+.sv-foil-impact path { stroke: #ffdf41; stroke-width: 2.6; filter: drop-shadow(0 0 1px #481936); }
+.sv-foil-impact circle { stroke: #633749; stroke-width: 1.6; stroke-dasharray: 2 3; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .sv-foil-impact {
+    opacity: 1;
+    & path { animation: sv-foil-rays .4s ease-out both; }
+    & circle { animation: sv-foil-fade .22s ease-out both; }
+  }
+}
+body.reduce-shake .vtc[data-step="holes"] :is(.vtc-poke, .vtc-poke .vtc-fill) { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .vtc[data-step="holes"] :is(.vtc-poke, .vtc-poke .vtc-fill) { animation: none; }
+}
+@keyframes sv-foil-rays {
+  from { opacity: 1; transform: scale(.72); stroke: #fffbbc; }
+  45% { opacity: 1; }
+  to { opacity: 0; transform: scale(1.28); }
+}
+@keyframes sv-foil-fade {
+  from { opacity: .85; transform: scale(1.18); }
+  to { opacity: 0; transform: scale(.92); }
+}
 .sv-foil-release rect { fill: #ffdf78; stroke: #371e32; stroke-width: 1.5; }
+.sv-foil-release[data-zone="under"] rect { fill: #fff4e0; }
+.sv-foil-release[data-zone="over"] rect { fill: #ff9884; }
 .sv-foil-release text {
   fill: #301727;
-  font: 900 13px var(--font);
+  font: 900 16px var(--font);
   text-anchor: middle;
   dominant-baseline: central;
 }
