@@ -452,6 +452,41 @@
 .versus .battle-vs[data-count="2"] .vs-shield {
   clip-path:polygon(9% 0,100% 0,100% 87%,91% 100%,0 100%,0 13%);
 }
+/* 博士の所属札だけを白抜きにする。地図・背後の個人紋は元の配色のまま。 */
+.versus .battle-vs[data-count="2"] [data-id="dr_charcoal"] .vs-shop { color:#fff; }
+.versus .battle-vs .vs-shield:has(.vs-lab-mark) {
+  background:#180e30;
+  box-shadow:inset 0 0 0 2px #fff;
+}
+.versus .battle-vs .vs-lab-mark {
+  width:calc(100% - 4px);
+  height:calc(100% - 4px);
+  object-fit:contain;
+  /* 紫の光を落として、細線を白く残す。 */
+  background:#000;
+  filter:grayscale(1) contrast(2.1) brightness(2.5);
+  mix-blend-mode:screen;
+}
+
+/* 袖をまくる博士の頭の中心と高さ。座標は原画の幅を100とする。 */
+.versus .battle-vs [data-lab-portrait] {
+  width:calc(10000% / 40);
+  left:calc(-4600% / 40);
+  top:calc(-2600% / 40);
+  transform-origin:46% 26%;
+}
+.versus .battle-vs[data-count="2"] .vs-zoom:has([data-lab-portrait]) {
+  width:min(52cqw,24cqh);
+  left:calc(var(--light) + var(--side) * 5%);
+  top:calc(44% + var(--side) * 5%);
+}
+.versus .battle-vs[data-count="2"] .vs-head:has([data-lab-portrait]) {
+  width:min(44cqw,20.5cqh);
+  translate:calc(var(--side) * 4%) 0;
+}
+.versus .battle-vs :is(.vs-strip,.vs-fighter):first-child [data-lab-portrait] {
+  transform:scaleX(-1);
+}
 #versus .sv-result[data-result="lose"] .sv-winner h1 {
   text-shadow:-.05em .06em #804bba,-.09em .1em #1b0e30;
 }
