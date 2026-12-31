@@ -39,7 +39,7 @@ export function isDuelEntry(value) {
   return quality >= -1e-8 && quality <= 100 + 1e-8;
 }
 
-// 得意・苦手の順。12人とも専門型で、同じ組は使わない。
+// 得意・苦手の順。はじめはどの配合でも補正なし。
 export const SPECIALTIES = ROSTER_SPECIALTIES;
 
 // 12gのうち、得意と苦手を相殺して半分を超えた分だけ。1gで0.1点、最大0.6点。
@@ -142,7 +142,8 @@ export const CPU_DIFFICULTIES = {
 const signatures = {
   hajime: ["lemon", "blueberry", "rose"], naru: ["chocolate", "vanilla", "cola"],
   ageha: ["peach", "white_gummy_bear", "blueberry"], adam: ["double_apple"],
-  minto: ["mint", "lemon"], dr_charcoal: ["cola", "chocolate", "vanilla"],
+  minto: ["mint", "lemon"], kuraudo: ["blueberry", "lemon", "rose"],
+  dr_charcoal: ["cola", "chocolate", "vanilla"],
   rio: ["blueberry", "peach"], samechan: ["mint", "blueberry"], hiyori: ["peach", "lemon"],
   mashiro: ["rose", "cola"], kumicho: ["chocolate", "vanilla"], ayatori: ["mint", "peach"],
 };
@@ -169,7 +170,7 @@ export function makeCpuEntry(character, difficulty, rival, random = Math.random)
   const { bowl, hms } = pick(EQUIPMENT_STYLES);
   // CPUの工程精度。なるとひよりは安定、あげはと洞吹陣は振れ幅が大きい。失敗はあげはだけ。
   const spread = character === "naru" ? 7 : character === "hiyori" ? 9 : ageha || character === "ayatori" ? 16 : 13;
-  const aim = skill + (ageha || character === "ayatori" ? 1 : character === "hajime" ? .5 : 0);
+  const aim = skill + (ageha || character === "ayatori" ? 1 : character === "kuraudo" ? .5 : 0);
   const roll = (bonus = 0) => Math.max(0, Math.min(100, Math.round(aim + bonus + (random() * 2 - 1) * spread)));
   const steps = { water: roll(), pack: null, holes: roll(character === "kumicho" ? 2 : 0),
     heat: roll(character === "dr_charcoal" ? 3 : 0), steam: roll(character === "rio" ? 2 : 0),

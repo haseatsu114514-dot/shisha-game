@@ -357,14 +357,14 @@ for (const routeVersion of [1, 3]) {
   saveProgress(storyClear);
   assert.equal(nextOpponent(loadProgress()), null);
 
-  // 博士はストーリークリア後にくじへ入る。初期選手ははじめと四店の店主。
+  // 博士はストーリークリア後にくじへ入る。初期選手ははじめ、四店の店主、クラウド。
   const { playableProfile } = await import("../js/versus/duel-menu.js");
   const doctor = { name: "テスト", character: FINAL.id };
   for (const p of [start, finalAttempt, allDone, storyClear, loadProgress(), freshProgress(storyClear.clears)]) {
     const canSelect = id => canSelectFighter(p, id);
     assert.equal(canSelect(FINAL.id), Boolean(p.unlocks?.includes(FINAL.id)));
     if (!p.unlocks?.includes(FINAL.id)) assert.deepEqual(playableProfile(canSelect, doctor), { ...doctor, character: "hajime" });
-    for (const id of ["hajime", ...RIVALS.map(r => r.id)]) assert(canSelect(id));
+    for (const id of ["hajime", ...RIVALS.map(r => r.id), "kuraudo"]) assert(canSelect(id));
   }
   assert.equal(canSelectFighter({ ...storyClear, unlocks: [FINAL.id] }, FINAL.id), true);
   saveProgress({ ...start, defeated: [FINAL.id], clears: "1" });

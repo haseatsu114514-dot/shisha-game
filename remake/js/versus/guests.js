@@ -6,11 +6,18 @@
 import { mobUrl } from "../../previews/portrait-stage/mob-art.mjs";
 import { characterArtStem } from "../core/portrait-resolver.js";
 
-// 選手6人の立ち絵。目の位置と身長は元絵の896×1200の座標に合わせてある。
+// 選手の立ち絵。目の位置と身長は元絵の896×1200の座標に合わせてある。
 // 表情を指定しない選択札・記念カード・タイトルは同じ絵を使う。
 const expressions = { hajime: "serious", naru: "smile", ageha: "normal", adam: "serious", minto: "wink", dr_charcoal: "serious", dark_mecha: "serious" };
-export const selectionPortrait = (id, face = expressions[id]) =>
-  Object.hasOwn(expressions, id) ? `img/ui/versus/dot/${id === "dark_mecha" ? "dr_charcoal" : id}_${face}.webp` : null;
+export const hasDotPortrait = id => Object.hasOwn(expressions, id);
+export function selectionPortrait(id, face = expressions[id]) {
+  // クラウドは本編の立ち絵を使い、顔札やスタンプも同じ原画にそろえる。
+  if (id === "kuraudo") {
+    const stem = characterArtStem(id);
+    return `img/sprites/character_variants/new/${stem}/chr_${stem}_${face ?? "serious"}.webp`;
+  }
+  return hasDotPortrait(id) ? `img/ui/versus/dot/${id === "dark_mecha" ? "dr_charcoal" : id}_${face}.webp` : null;
+}
 
 // 会話用の差分だけ。選手や投票札には加えず、第1章の通常絵は同じファイルを参照する。
 const guestFaces = {

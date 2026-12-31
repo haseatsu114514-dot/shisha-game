@@ -1,9 +1,9 @@
 // 水煙VSの選手と、くじで開く隠しキャラ・店。周回ごとの顔ぶれは持たない。
-export const STARTER_FIGHTERS = ["hajime", "naru", "ageha", "adam", "minto"];
+export const STARTER_FIGHTERS = ["hajime", "naru", "ageha", "adam", "minto", "kuraudo"];
 
-// 12人とも得意・苦手の二つ。同じ組は使わず、必ず裏返しの相手がいる。
+// はじめは得意・苦手のないバランス型。残り12人で4系統の全組み合わせを担当する。
 export const SPECIALTIES = {
-  hajime: ["fruit", "deep"], ayatori: ["deep", "fruit"],
+  kuraudo: ["fruit", "deep"], ayatori: ["deep", "fruit"],
   rio: ["deep", "fresh"], samechan: ["fresh", "fruit"],
   naru: ["sweet", "deep"], mashiro: ["deep", "sweet"],
   kumicho: ["sweet", "fresh"], adam: ["fresh", "sweet"],

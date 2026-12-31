@@ -40,6 +40,14 @@ export const STAMPS = {
     oops: "えーっ！？",
     come: "覚悟してね♡",
   },
+  kuraudo: {
+    hello: "……よろしく",
+    wow: "いい余韻だ",
+    gg: "また一緒に",
+    ready: "今だな",
+    oops: "……早かった",
+    come: "聴き比べよう",
+  },
   dr_charcoal: {
     hello: "やあ どうも",
     wow: "いい熱だ！",

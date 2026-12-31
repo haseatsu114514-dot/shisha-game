@@ -150,7 +150,7 @@ for (const [id, good, weak] of [
   ["dr_charcoal", "chocolate", "peach"], ["mashiro", "rose", "chocolate"],
   ["kumicho", "chocolate", "mint"], ["rio", "rose", "mint"],
   ["ayatori", "rose", "peach"], ["hiyori", "peach", "chocolate"],
-  ["hajime", "peach", "rose"], ["samechan", "mint", "peach"],
+  ["kuraudo", "peach", "rose"], ["samechan", "mint", "peach"],
 ]) {
   assert.equal(flavorEdge(id, { [good]: 12 }), .6);
   assert.equal(flavorEdge(id, { [weak]: 12 }), -.6);
@@ -177,18 +177,18 @@ assert.deepEqual(SPECIALTIES.ayatori, ["deep", "fruit"]);
 assert.deepEqual(SPECIALTIES.kumicho, ["sweet", "fresh"]);
 assert.deepEqual(SPECIALTIES.adam, ["fresh", "sweet"]);
 assert.deepEqual(SPECIALTIES.dr_charcoal, ["sweet", "fruit"]);
-assert.deepEqual(SPECIALTIES.hajime, ["fruit", "deep"]);
+assert.deepEqual(SPECIALTIES.kuraudo, ["fruit", "deep"]);
 assert.deepEqual(SPECIALTIES.samechan, ["fresh", "fruit"]);
 assert.deepEqual(SPECIALTIES.minto, ["fresh", "deep"]);
 assert.equal(flavorEdge("minto", { peach: 12 }), 0);
 assert.equal(flavorEdge("minto", { rose: 12 }), -.6);
-assert.equal(flavorEdge("hajime", { peach: 12 }), .6);
-assert.equal(flavorEdge("hajime", { rose: 12 }), -.6);
+assert.equal(flavorEdge("hajime", { peach: 12 }), 0);
+assert.equal(flavorEdge("hajime", { rose: 12 }), 0);
 assert.equal(flavorEdge("samechan", { mint: 12 }), .6);
 assert.equal(flavorEdge("dr_charcoal", { chocolate: 12 }), .6);
 assert.equal(flavorEdge("dr_charcoal", { peach: 12 }), -.6);
 assert.equal(new Set(Object.values(SPECIALTIES).map(pair => pair.join("/"))).size, 12);
-for (const character of ["hajime", "dr_charcoal", "naru", "ageha", "adam", "minto"]) {
+for (const character of ["hajime", "dr_charcoal", "naru", "ageha", "adam", "minto", "kuraudo"]) {
   for (let g = 1; g <= 12; g++) {
     const withLeaf = id => flavorEdge(character, { [id]: g, rose: 12 - g });
     assert.equal(withLeaf("double_apple"), withLeaf("lemon"));
@@ -245,7 +245,7 @@ assert.throws(() => compareEntries(naru, { ...sweet, relief: 1 }, floral), TypeE
 assert.ok(makeCpuEntry("ageha", "easy", naru, () => 0).failed);
 assert.equal(makeCpuEntry("dr_charcoal", "normal", naru, () => .5).steps.heat, 82);
 for (const rival of RIVALS) {
-  for (const id of ["naru", "ageha", "adam", "minto", "dr_charcoal", "hajime", "rio", "samechan", "hiyori", "mashiro", "kumicho", "ayatori"]) {
+  for (const id of ["naru", "ageha", "adam", "minto", "kuraudo", "dr_charcoal", "hajime", "rio", "samechan", "hiyori", "mashiro", "kumicho", "ayatori"]) {
     const scores = ["easy", "normal", "hard"].map(level => {
       const cup = makeCpuEntry(id, level, rival, () => .5);
       assert.ok(isDuelEntry(cup));

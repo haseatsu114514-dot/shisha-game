@@ -3,11 +3,10 @@ import { el } from "../core/util.js";
 import { faceIconUrl } from "../core/data.js";
 import { buildShareText, buildXIntentUrl } from "../core/share-image.js";
 import { castArt } from "./cast.js";
-import { FINAL, RIVALS } from "./rules.js";
-import { ghostUrl, readGhost } from "./ghost-link.js";
+import { FIGHTER_NAMES } from "./rules.js";
+import { GHOST_ICONS, ghostUrl, readGhost } from "./ghost-link.js";
 import { ghostBoost, GHOST_SUPPORT } from "./duel-rules.js";
 
-const fighters = [{ id: "hajime", name: "はじめ" }, ...RIVALS, FINAL];
 const headline = "俺のミックスを倒してみろ！";
 const format = "3本勝負・2本先取";
 // 公開済みURLのひとことが変わらないよう、並び順は固定。
@@ -32,6 +31,10 @@ const voices = {
     faces: ["wink", "normal"], serious: "……もう 手加減しないからねっ",
     lines: ["みんとに勝つ気で来たの？", "この香り 忘れられないよ♡", "本気の一台 見せてねっ！", "来てくれたんだ うれしいなっ", "負けたら泣いちゃうかも うそ♡"],
   },
+  kuraudo: {
+    faces: ["normal", "serious"], serious: "……いいな 次は俺が取る",
+    lines: ["キミの一台も 吸ってみたい", "この余韻 気に入ってる", "二口目まで 待ってくれ", "好きな曲 一曲かけていいか", "負けたら もう一戦 頼む"],
+  },
   dr_charcoal: {
     faces: ["smile", "evil"], serious: "まさかの誤差だ 再計算しようか",
     lines: ["君にこの一台を超えられるかな？", "勝利は計算済みだよ", "さあ 限界を超えてみたまえ！", "君の仮説を聞かせてくれるかい？", "負けたら論文を書き直すよ"],
@@ -47,10 +50,11 @@ const emblem = () => el("span.vg-mark", { "aria-hidden": "true", html:
 // 顔札は、送る側ではアイコン、受けた側では自分の選手を選ぶ。
 function faces(label, current, choose, canSelect = () => true) {
   const group = el("div.vg-faces", { role: "group", "aria-label": label });
-  for (const { id, name } of fighters) {
+  for (const id of GHOST_ICONS) {
+    const name = FIGHTER_NAMES[id];
     const locked = !canSelect(id);
     const pick = el("button", { type: "button", disabled: locked, "aria-pressed": String(id === current),
-      "aria-label": locked ? name + "はストーリークリアで解放" : name,
+      "aria-label": locked ? name + "はくじで解放" : name,
       onclick: !locked && (() => {
         for (const item of group.children) item.setAttribute("aria-pressed", String(item === pick));
         choose(id);
@@ -62,7 +66,8 @@ function faces(label, current, choose, canSelect = () => true) {
 }
 
 export function openChallenge(player, entry, shop, sound) {
-  const ghost = { name: player.name, character: player.character, entry, shop, icon: player.character, line: 0, reveal: false };
+  const icon = GHOST_ICONS.includes(player.character) ? player.character : "hajime";
+  const ghost = { name: player.name, character: player.character, entry, shop, icon, line: 0, reveal: false };
   const icons = faces("挑戦状の顔", ghost.icon, id => {
     ghost.icon = id;
     update();
@@ -196,7 +201,7 @@ function acceptChallenge({ show, sound }, ghost, current) {
 export function ghostRound({ show, sound, canSelect }, { ghost, series, stage, player, makerTag }) {
   const serious = series.wins[0] > 0;
   const round = series.shops.length;
-  const owner = fighters.find(f => f.id === ghost.character);
+  const owner = FIGHTER_NAMES[ghost.character];
   return new Promise(resolve => {
     const current = el("div.vg-maker", [makerTag(player.character, 0)]);
     const select = round === 1 && faces("自分の選手を選ぶ", player.character, id => {
@@ -212,7 +217,7 @@ export function ghostRound({ show, sound, canSelect }, { ghost, series, stage, p
         el("div.vg-rival", [el("div.vg-burst", [portrait(ghost.icon, serious)]),
           el("strong", serious ? "本気モード" : "ゴースト戦")]),
         el("p.vg-call", serious ? "「" + voices[ghost.icon].serious + "」" : "審査員の好みを読んで 2票を狙え！"),
-        el("p.vg-bonus", ["作り手　" + owner.name + "　技術＋" + ghostBoost(series) + "点", el("br"),
+        el("p.vg-bonus", ["作り手　" + owner + "　技術＋" + ghostBoost(series) + "点", el("br"),
           "審査員Bだけ ゴーストにさらに＋" + GHOST_SUPPORT + "点"]),
         stage, current, select,
       ]),
