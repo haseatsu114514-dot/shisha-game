@@ -1,6 +1,6 @@
 // 水面と受け口は本編が動かす。水の中の反射だけを底の曲面に沿って傾ける。
 // 絵の座標は 水入れ用の各ボトル と同じ 540 × 800。
-export function waterReflections(pic, colored) {
+export function waterReflections(pic, colored, attr) {
   const bottle = pic.querySelector(".vtc-bottle");
   const q = s => bottle.querySelector(s);
   const glass = q(".vtc-w-clip"), body = q(".vtc-w-body"), surface = q(".vtc-w-surf");
@@ -112,20 +112,18 @@ export function waterReflections(pic, colored) {
   const rings = [...ripple.querySelectorAll(".astra-water-crest")];
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   let started = 0, lastHit = 0, lastDetail = 0;
-  return function update(now, y) {
+  return function update(now, y, tip, shown) {
     const turn = glass.getAttribute("transform");
     if (turn && turn !== base.getAttribute("transform")) {
       base.setAttribute("transform", turn);
       glassMask.setAttribute("transform", turn);
     }
-    const stream = jet.getAttribute("d");
-    if (!stream && !started) return;
-    const active = !still.matches && !!body.getAttribute("d");
-    // 注ぎ始めだけ水柱の先端を確認。閉めた後は、最後の水が落ちきるまで追う。
-    if (active && stream) {
+    if (tip == null && !started) return;
+    const active = !still.matches && shown;
+    // 水柱を描いた座標をそのまま使い、SVG更新直後の同期レイアウトを避ける。
+    if (active && tip != null) {
       if (!started) {
-        const tip = jet.getBBox();
-        if (tip.y + tip.height < y - 14) return;
+        if (tip < y - 14) return;
         started = now;
       }
       lastHit = now;
@@ -134,8 +132,8 @@ export function waterReflections(pic, colored) {
     const fade = Math.max(0, 1 - (now - lastHit) / 550);
     const alpha = active ? Math.min(1, (now - started) / 90, fade) : 0;
     for (const layer of [impact, ripple]) {
-      layer.setAttribute("opacity", alpha.toFixed(2));
-      layer.setAttribute("transform", `translate(270 ${y.toFixed(1)})`);
+      attr(layer, "opacity", alpha.toFixed(2));
+      attr(layer, "transform", `translate(270 ${y.toFixed(1)})`);
     }
     if (!fade || !active) { started = 0; return; }
 
@@ -150,9 +148,9 @@ export function waterReflections(pic, colored) {
       const dx = Math.round(x * .6);
       const d = `M-${x} ${tilt} C-${dx} ${h + tilt} ${dx} ${h - tilt} ${x} 0
         M${x - 2} -1 C${dx} -${h - tilt} -${dx} -${h + tilt} -${x - 5} 0`;
-      crest.parentNode.setAttribute("opacity", Math.min(1, p * 12, (1 - p) * 2.4).toFixed(2));
-      crest.setAttribute("d", d);
-      crest.previousElementSibling.setAttribute("d", d);
+      attr(crest.parentNode, "opacity", Math.min(1, p * 12, (1 - p) * 2.4).toFixed(2));
+      attr(crest, "d", d);
+      attr(crest.previousElementSibling, "d", d);
     });
     // 巻き込まれてから浮かぶ細かい泡。粒ごとに DOM を作らず1パスにまとめる。
     let bubbles = "";
@@ -163,6 +161,6 @@ export function waterReflections(pic, colored) {
       const r = 1.5 + i % 4;
       bubbles += `M${x} ${depth}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 -${2 * r} 0`;
     }
-    air.setAttribute("d", bubbles);
+    attr(air, "d", bubbles);
   };
 }

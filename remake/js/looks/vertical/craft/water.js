@@ -182,8 +182,6 @@ export const waterView = {
       skin: q(".vtc-w-skin"), glass: q(".vtc-glass"), clip: q(".vtc-w-clip"), body: q(".vtc-w-body"), deep: q(".vtc-w-deep"), surf: q(".vtc-w-surf"), guide: q(".vtc-w-line2"), stream: q(".fx .vtc-w-stream"), streamIn: q(".vtc-w-stream.in"),
       spill: q(".vtc-w-spill"), fxClip: q(".vtc-w-fxclip"),
       bubEls: [...bottle.querySelectorAll(".vtc-w-bubbles circle")], dropEls: [...bottle.querySelectorAll(".vtc-w-drops circle")] };
-    // 試遊と装備台で同じ光と泡を使う。水の描画中だけ更新する。
-    const reflect = waterReflections(pic, model !== "pro" || !!skin);
     const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     let raf = 0, last = 0, lastFlow = null, lastRotation = null, deepOffsetSet = false, idleFrames = 0, scalePos = "";
     const written = new WeakMap();
@@ -193,6 +191,9 @@ export const waterView = {
       if (values.get(name) === value) return;
       values.set(name, value); node.setAttribute(name, value);
     };
+    // 試遊と装備台で同じ光と泡を使う。水の描画中だけ更新する。
+    const reflect = waterReflections(pic, model !== "pro" || !!skin, attr);
+    let lastSpray = 0;
     const wake = () => { if (!raf && panel) { last = 0; raf = requestAnimationFrame(frame); } };
     // 試遊版は水位と流れに合わせて音を変える。
     const notifyFlow = () => {
@@ -217,8 +218,6 @@ export const waterView = {
     function frame(now) {
       raf = 0;
       if (!panel || !pic.isConnected) return;
-      const dt = Math.min(0.05, last ? (now - last) / 1000 : 0);
-      last = now;
       const live = readLive();
       if (pic.dataset.zone !== live.zone) {
         pic.dataset.zone = live.zone;
@@ -237,17 +236,29 @@ export const waterView = {
         attr(ok, "aria-label", `${warning ? label + "、" : ""}${amount}、この水量で進む`);
       }
       if (reading.textContent !== amount) {
-        reading.textContent = amount;
+        if (reading.firstChild) reading.firstChild.data = amount;
+        else reading.textContent = amount;
       }
       ctrl.toggleAttribute("data-empty", live.level < .01);
       const loss = live.flow === "pour" && live.level >= 1 ? `あふれています　${live.spilled}%`
         : live.spilled ? `こぼした量 ${live.spilled}%` : "";
       const lossText = loss && spillCutPct ? `${loss}\n台の効果で減点−${spillCutPct}%` : loss;
-      if (spillStatus.textContent !== lossText) { spillStatus.textContent = lossText; spillStatus.hidden = !lossText; }
+      if (spillStatus.textContent !== lossText) {
+        if (spillStatus.firstChild) spillStatus.firstChild.data = lossText;
+        else spillStatus.textContent = lossText;
+        if (spillStatus.hidden !== !lossText) spillStatus.hidden = !lossText;
+      }
       const match = `。${OUTSIDE_TEXT[scale.dataset.out] || "吸い感　" + waterDrawFeel(live.level)}`;
       const points = impact?.textContent ? "　" + impact.textContent : "";
       const label = `ボトルの水量 ${Math.round(live.level * 100)}%${match}${points}${lossText ? "。" + lossText : ""}`;
       if (pic.getAttribute("aria-label") !== label) pic.setAttribute("aria-label", label);
+      // 入力の切替・目盛り・判定は間引かず、高リフレッシュ環境の水の絵だけ約60Hzまでにする。
+      if (live.flow === lastFlow && last && now - last < 15) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      const dt = Math.min(0.05, last ? (now - last) / 1000 : 0);
+      last = now;
       if (live.flow !== lastFlow) {
         pic.classList.toggle("pouring", live.flow === "pour");
         pic.classList.toggle("draining", live.flow === "drain");
@@ -353,9 +364,15 @@ export const waterView = {
         lastRotation = rotation;
       }
       const y = (i) => level + (1 - progress) * (S.slope * (i * DX - margin - axisX) + S.h[i]);
-      let top = `M${-margin - DX} ${y(0).toFixed(1)} L${-margin} ${y(0).toFixed(1)}`;
-      for (let i = 1; i < N; i++) { const xm = (i - 0.5) * DX - margin, ym = (y(i - 1) + y(i)) / 2; top += ` Q${((i - 1) * DX - margin).toFixed(1)} ${y(i - 1).toFixed(1)} ${xm.toFixed(1)} ${ym.toFixed(1)}`; }
-      top += ` L${w + margin} ${y(N - 1).toFixed(1)} L${w + margin + DX} ${y(N - 1).toFixed(1)}`;
+      // 傾け切ったときの水面は完全に水平。空の時も曲線列を組み立てない。
+      let top = "";
+      if (wl > 0 && progress === 1) {
+        top = `M${-margin - DX} ${level.toFixed(1)} H${w + margin + DX}`;
+      } else if (wl > 0) {
+        top = `M${-margin - DX} ${y(0).toFixed(1)} L${-margin} ${y(0).toFixed(1)}`;
+        for (let i = 1; i < N; i++) { const xm = (i - 0.5) * DX - margin, ym = (y(i - 1) + y(i)) / 2; top += ` Q${((i - 1) * DX - margin).toFixed(1)} ${y(i - 1).toFixed(1)} ${xm.toFixed(1)} ${ym.toFixed(1)}`; }
+        top += ` L${w + margin} ${y(N - 1).toFixed(1)} L${w + margin + DX} ${y(N - 1).toFixed(1)}`;
+      }
       const shown = wl > 0;
       const fill = shown ? `${top} V${h + 260} H${-margin - DX} Z` : "";
       attr(S.body, "d", fill);
@@ -363,7 +380,8 @@ export const waterView = {
       if (!deepOffsetSet) { attr(S.deep, "transform", "translate(0 18)"); deepOffsetSet = true; }
       attr(S.surf, "d", shown ? top : "");
       // 水流（上が少し太く、下へ細る。わずかに揺れる）
-      if (S.head != null && S.head - S.tail > 4) {
+      const showStream = S.head != null && S.head - S.tail > 4;
+      if (showStream) {
         const t = now / 1000, wob = (yy) => Math.sin(t * 19 + yy * 0.045) * 1.6 + Math.sin(t * 31 + yy * 0.09) * 0.8, y0 = S.tail, y1 = S.head, seg = 6;
         let lft = "", rgt = "";
         for (let k = 0; k <= seg; k++) { const yy = y0 + (y1 - y0) * k / seg, half = 13 - 4.5 * k / seg + Math.sin(t * 23 + k) * 0.7, cx = F.nx + (still ? 0 : wob(yy)); lft += `${k ? "L" : "M"}${(cx - half).toFixed(1)} ${yy.toFixed(1)} `; rgt = `L${(cx + half).toFixed(1)} ${yy.toFixed(1)} ` + rgt; }
@@ -388,10 +406,14 @@ export const waterView = {
         }
       }
       S.bub = S.bub.filter((b) => { b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; return b.t < b.life && b.y > level - 4; });
-      S.bubEls.forEach((node, i) => { const b = S.bub[i]; if (b) { attr(node, "cx", b.x.toFixed(1)); attr(node, "cy", b.y.toFixed(1)); attr(node, "r", b.r.toFixed(1)); const opacity = (0.75 * (1 - b.t / b.life)).toFixed(2); if (node.style.opacity !== opacity) node.style.opacity = opacity; } else attr(node, "r", "0"); });
       S.drops = S.drops.filter((p) => { p.t += dt; p.vy += 1500 * dt; p.x += p.vx * dt; p.y += p.vy * dt; return p.t < 0.7 && (p.vy < 0 || p.y < level + 4); });
-      S.dropEls.forEach((node, i) => { const p = S.drops[i]; if (p) { attr(node, "cx", p.x.toFixed(1)); attr(node, "cy", p.y.toFixed(1)); attr(node, "r", p.r.toFixed(1)); } else attr(node, "r", "0"); });
-      reflect(now, level);
+      // 小さな泡としぶきだけ約30Hz。水が止まる時は残った粒も確実に消す。
+      if (now - lastSpray >= 31 || (!S.bub.length && !S.drops.length)) {
+        lastSpray = now;
+        S.bubEls.forEach((node, i) => { const b = S.bub[i]; if (b) { attr(node, "cx", b.x.toFixed(1)); attr(node, "cy", b.y.toFixed(1)); attr(node, "r", b.r.toFixed(1)); const opacity = (0.75 * (1 - b.t / b.life)).toFixed(2); if (node.style.opacity !== opacity) node.style.opacity = opacity; } else attr(node, "r", "0"); });
+        S.dropEls.forEach((node, i) => { const p = S.drops[i]; if (p) { attr(node, "cx", p.x.toFixed(1)); attr(node, "cy", p.y.toFixed(1)); attr(node, "r", p.r.toFixed(1)); } else attr(node, "r", "0"); });
+      }
+      reflect(now, level, showStream ? S.head : null, shown);
     }
 
     return {
