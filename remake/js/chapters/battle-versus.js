@@ -38,18 +38,19 @@ const SEAMS = [
 ];
 const DUEL = [[center, [100, 45.78]], [center, [0, 54.22]]];
 
-function fighter(id, tint, name = id === "master_hookah" ? "王 煙楼" : realName(id)) {
-  const art = graphicIntro(id, "vertical-poster");
+function fighter(id, tint, profile) {
+  const name = profile?.name ?? (id === "master_hookah" ? "王 煙楼" : realName(id));
+  const art = profile?.portrait ? profile : graphicIntro(id, "vertical-poster");
   const crest = characterCrest(id);
   const shop = SHOPS[id];
-  const label = LABELS[id] || STORE_LOGOS[shop]?.name;
+  const label = profile?.label || LABELS[id] || STORE_LOGOS[shop]?.name;
   const emblem = shop ? storeLogo(shop, { width: 74, height: 56, mapPin: true })
     : label === "SMOKE LAB" && el("i.vs-insignia", { text: "SL" });
   const affiliation = label && el("div.vs-affiliation", [
     emblem ? el("span.vs-shield", { "aria-hidden": "true" }, [emblem]) : null,
     el("span.vs-shop", { text: label }),
   ]);
-  const [x, y, height] = headOf(id);
+  const [x, y, height] = profile?.head ?? headOf(id);
   const portrait = art && el("img.vs-art", {
     src: art.portrait, alt: "", draggable: "false", onerror: e => e.currentTarget.remove(),
     style: { width: `${10000 / height}%`, left: `${-100 * x / height}%`, top: `${-100 * y / height}%` },
@@ -191,7 +192,7 @@ function versusStage(cast, mode, intro, duration) {
 }
 
 export function cupPreview(players, still) {
-  const cast = players.map(({ id, name }, i) => fighter(id, CUP_COLORS[i], name));
+  const cast = players.map(({ id, name }, i) => fighter(id, CUP_COLORS[i], { name }));
   const { node, canvas } = versusStage(cast, still ? "still" : "full", still ? null : overture(cast), 8000);
   const ctx = canvas.getContext("2d");
   if (ctx) {
@@ -201,10 +202,11 @@ export function cupPreview(players, still) {
   return node;
 }
 
-export const playDuel = (rival, canStart, skipLabel) => playBattleVersus(["hajime", rival], null, null, canStart, skipLabel);
+export const playDuel = (rival, canStart, skipLabel, profile) =>
+  playBattleVersus(["hajime", rival], null, null, canStart, skipLabel, profile);
 
 // 本編のなる戦と地図の一台勝負。保存済みの勝敗だけを読み、引き分け・提供失敗では従来の講評へ。
-export async function playDuelResult(rival, match, current) {
+export async function playDuelResult(rival, match, current, profile) {
   if (match?.failed || !["win", "lose"].includes(match?.result) || !current()
       || showMode() === "off" || !document.documentElement.hasAttribute("data-vt")) return;
   try {
@@ -214,15 +216,16 @@ export async function playDuelResult(rival, match, current) {
     if (styles) await styles;
     if (!current()) return;
     const winner = match.result === "win" ? "hajime" : rival;
-    await showWinnerRoulette({ finalists: ["hajime", rival], winner, duel: true, runoff: match.runoff },
-      match.ballots && !match.runoff ? "常連の投票結果" : "RIVAL BATTLE", id => id === "hajime" ? "はじめ" : realName(id));
+    const nameOf = id => id === "hajime" ? "はじめ" : profile?.name ?? realName(id);
+    await showWinnerRoulette({ finalists: ["hajime", rival], winner, duel: true, runoff: match.runoff, profile },
+      match.ballots && !match.runoff ? "常連の投票結果" : "RIVAL BATTLE", nameOf);
   } catch (error) {
     // 発表の読み込みに失敗しても、記録済みの勝負をやり直さずに会話を続ける。
     console.warn("一台勝負の発表を省略しました", error);
   }
 }
 
-export async function playBattleVersus(ids, entrance, chapter = null, canStart = () => true, skipLabel = null) {
+export async function playBattleVersus(ids, entrance, chapter = null, canStart = () => true, skipLabel = null, profile) {
   const mode = showMode();
   if (mode === "off" || !layers.fx) return;
   const four = ids.length === 4, still = mode === "still";
@@ -232,14 +235,14 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
   const lead = still ? (title ? 1800 : 0) : gate + 240;
   const duration = still ? lead + 1800 : 8000;
   const colors = four ? CUP_COLORS : DUEL_COLORS;
-  const cast = ids.map((id, i) => fighter(id, colors[i]));
+  const cast = ids.map((id, i) => fighter(id, colors[i], id === profile?.id ? profile : undefined));
   const intro = still ? title?.card : overture(cast, title);
   const urls = [
     SMOKE_RING, MARK, MEDALLION, SCROLLS, FILIGREE, ...(still ? [] : [SCALE, NEEDLE]),
     ...(title?.urls || []), ...cast.flatMap(p => p.urls),
   ].filter(Boolean);
   const clearCalls = !!duel && document.body.classList.contains("versus");
-  const audio = still ? null : createVersusAudio(chapter, { rushOnly: true, duel, clearCalls });
+  const audio = still ? null : createVersusAudio(chapter, { rushOnly: true, duel, clearCalls, skipNames: profile?.skipNames });
   const { node, canvas } = versusStage(cast, mode, intro, duration);
   if (skipLabel) node.append(el("span.sv-duel-skip", skipLabel));
   const events = new AbortController();

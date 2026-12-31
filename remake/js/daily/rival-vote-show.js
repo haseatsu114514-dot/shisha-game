@@ -28,7 +28,8 @@ export async function showRivalBallots(who, match, { bg, isCurrent, autoAdvanceM
       gifts: ballots.map(({ id, winner }) => ({ judge: id, to: winner ? [{ id: winner, points: 1 }] : [] })),
       bustOf: (id, options) => panel?.bustOf?.(id, options)
         ?? el("span.ballot-bust", [el("img", { src: portraitUrl(id), alt: "", decoding: "async" })]),
-      regulars: { autoAdvanceMs, broadcast: panel?.broadcast, noun: panel?.noun, names: mapping("name"), preferences: mapping("preference"), comments: mapping("line"), portraitUrl, venue, isCurrent },
+      regulars: { autoAdvanceMs, broadcast: panel?.broadcast, noun: panel?.noun, profile: panel?.profile,
+        names: mapping("name"), preferences: mapping("preference"), comments: mapping("line"), portraitUrl, venue, isCurrent },
     });
     return await ceremony.done;
   } finally {

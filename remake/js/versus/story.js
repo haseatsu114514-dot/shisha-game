@@ -10,11 +10,12 @@ import { formatHtml, visibleLength } from "../vn/text.js";
 import { createTypedHtml } from "../vn/typed-html.js";
 import { standingFrame } from "../core/standing-frames.js";
 import { backdrop, mountBackdrop } from "./backdrop.js";
+import { duelFaceUrl } from "./duel-face.js";
 import { headAxis } from "./head-axis.js";
 import { bgmLevel, setBgmLevel } from "./bgm.js";
 import { guestPortrait, judgePortrait, selectionPortrait, visitorOf } from "./guests.js";
 import { guestBookButton, rememberGuestLine } from "./story-guests.js";
-import { FINAL, RIVALS, lossCount } from "./rules.js";
+import { FINAL, TRUE_FINAL, RIVALS, lossCount } from "./rules.js";
 import { scenes, coach, shopIntro, winLines, lossLines, ending as epilogue } from "./script.js";
 
 // 常連は席から呼び名・色・顔札を引き、立ち絵は直前の話者を残す。
@@ -37,7 +38,7 @@ function speakerOf(rival, speaker, face) {
   // VSでは本編の面識にかかわらず店での呼び名を使う。腹話術の間は相棒が話す。
   const { name, who } = face === "ventriloquism" && person?.puppet || person || {};
   return { name: name ?? realName(speaker), note: who ?? (speaker === "hajime" ? APPRENTICE : ""), always: visitor,
-    tint: accentOf(speaker), icon: faceIconUrl(speaker) };
+    tint: accentOf(speaker), icon: speaker === TRUE_FINAL.id ? duelFaceUrl(speaker) : faceIconUrl(speaker) };
 }
 
 // 登場演出の間に初めの一枚を用意し、デコードした要素をそのまま本番に使う。
@@ -69,7 +70,9 @@ export function intro(rival) {
   const { win, briefWin, loss } = scenes[rival.id];
   const lines = ready?.lines ?? shopIntro(rival.id, false, shortMode());
   const victory = shortMode() && briefWin ? briefWin : win[0];
-  preload([victory, loss[0]].map(([id, , face]) => actorSource(portraitInfo(id === "dark_mecha" ? "dr_charcoal" : id, face))), 0);
+  preload(rival.id === TRUE_FINAL.id
+    ? ["lose", "win"].map(pose => selectionPortrait(rival.id, pose))
+    : [victory, loss[0]].map(([id, , face]) => actorSource(portraitInfo(id, face))), 0);
   return play(rival, withGuest(rival, lines, "talk"), { leap: "バトルへ", introduce: true, ready });
 }
 
@@ -81,7 +84,9 @@ export const beforeVote = rival => play(rival, coach.vote, { leap: "投票へ" }
 export function outro(rival, outcome) {
   const { won, first, still } = outcome;
   const brief = won && shortMode();
-  const script = won ? winLines(rival.id, outcome, brief) : lossLines(rival.id, outcome);
+  const dialogue = won ? winLines(rival.id, outcome, brief) : lossLines(rival.id, outcome);
+  const script = rival.id === TRUE_FINAL.id ? dialogue.map(line =>
+    line[0] === rival.id ? [rival.id, line[1], won ? "lose" : "win"] : line) : dialogue;
   if (brief) return play(rival, script, { leap: "結果へ", still });
   const result = won ? "win" : outcome.failed ? "failed" : "loss";
   const lines = won ? withGuest(rival, script, "cheer") : script;
@@ -102,7 +107,8 @@ export function ending(progress, leap) {
     ...[...RIVALS, FINAL].map(({ id, name }) => ({ id, name, who: "今夜は お客さん" })),
   ];
   const losses = Math.max(0, Math.round(lossCount(progress))); // 壊れた記録でも、会話に端数や負の数を出さない
-  const script = lines(losses, progress.defeated);
+  // 店に来るのは四店の店主と博士。試作機の分まで博士を二度映さない。
+  const script = lines(losses, progress.defeated.filter(id => id !== TRUE_FINAL.id));
   return play({ ...shop, judges }, openingLines(script, brief), { leap, title, introduce: true });
 }
 
@@ -139,7 +145,16 @@ function standingSize(id, src) {
 function actor(speaker, face) {
   // はじめの視点で進める。自分やお客さんの台詞では、直前の相手を画面に残す。
   if (speaker === "hajime" || speaker === "walkIn" || speaker in SEATS) return null;
-  const info = portraitInfo(speaker === "dark_mecha" ? "dr_charcoal" : speaker, face);
+  if (speaker === TRUE_FINAL.id) {
+    const src = selectionPortrait(speaker, face);
+    const pose = el("img.vt-actor", { src, alt: "", dataset: { id: speaker, face } });
+    if (src !== selectionPortrait(speaker)) pose.addEventListener("error", () => {
+      delete pose.dataset.face;
+      pose.src = selectionPortrait(speaker);
+    }, { once: true });
+    return pose;
+  }
+  const info = portraitInfo(speaker, face);
   const src = actorSource(info);
   const pose = el("img.vt-actor", { src, alt: "", dataset: { id: speaker } });
   if (src !== info.src) pose.addEventListener("error", () => { pose.src = info.src; }, { once: true });
@@ -369,8 +384,11 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
     frame.picture.dataset.victory = rival.id;
     frame.picture.append(still);
   }
-  if (still?.naturalWidth) reveal();
-  else if (still) still.addEventListener("load", reveal, { once: true });
+  // ダークメカは透明な同じ敗北絵を立ち絵と二重に出さない。
+  if (still && rival.id !== TRUE_FINAL.id) {
+    if (still.naturalWidth) reveal();
+    else still.addEventListener("load", reveal, { once: true });
+  }
   frame.telop.classList.add("vs-story-lines");
   frame.telop.append(name, glass);
   frame.root.hidden = false;
@@ -463,6 +481,7 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
         frame.setAccent(who.tint);
       }
       name.classList.toggle("thought", thought);
+      name.classList.toggle("vs-mecha", speaker === TRUE_FINAL.id);
       name.innerHTML = thought ? icon("think") : "";
       if (regular) {
         const faces = speaker === "all" ? rival.judges.map(judgePortrait) : [who.icon];

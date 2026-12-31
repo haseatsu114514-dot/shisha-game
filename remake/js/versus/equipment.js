@@ -1,8 +1,9 @@
 // 本編の相性がよいハガル＋熱管理器を一式で選ぶ。配合の量と炭の数は全員共通。
-import { DB, bgUrl, faceIconUrl } from "../core/data.js";
+import { DB, bgUrl } from "../core/data.js";
 import { imageReady } from "../core/ui.js";
 import { el } from "../core/util.js";
 import { duelFaceUrl } from "./duel-face.js";
+import { opponentFace } from "./opponent.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { makingArtwork } from "../core/making-art.js";
 import { mountedBowlArtFile } from "../craft/art.js";
@@ -113,7 +114,7 @@ export function chooseEquipment(rival, first, sound, judges, player = null, room
     if (!player) {
       void imageReady(imgFileUrl("ui/served/water_pro.webp"), null, { keep: true });
       void imageReady(imgFileUrl("atelier/lamps/opal.webp"), null);
-      void imageReady(faceIconUrl(rival.id), null);
+      void imageReady(opponentFace(rival.id), null);
       void imageReady(imgFileUrl("ui/face_icons/new/face_pakki.webp"), null);
     }
     void warmBenchEntry(first && !player ? "tutorial" : "practice", "water").catch(() => {});

@@ -29,9 +29,9 @@ function celebrate(banner) {
   at(STAMP.first + STAMP.every * 3 + 120, () => { SE.fanfare(); SE.crowd(2.2); });
 }
 
-export function voteBroadcast(rival, match) {
+export function voteBroadcast(rival, match, rivalName = rival.name) {
   const { ballots, won, runoff, perfect, playerVotes, rivalVotes } = match;
-  const name = id => id === "hajime" ? "はじめ" : rival.name;
+  const name = id => id === "hajime" ? "はじめ" : rivalName;
   return ({ dialog, stage, comment }) => {
     dialog.classList.add("sv-ballots");
     const slip = el("div.sv-slip");

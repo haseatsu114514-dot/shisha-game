@@ -10,10 +10,11 @@ import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { characterCrest, graphicIntro } from "../vn/intro-graphic.js";
 import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { judgesButton } from "./judges-button.js";
+import { selectionPortrait } from "./guests.js";
 import { castArt, castName } from "./cast.js";
 import { victoryMark } from "./victory-mark.js";
-import { FINAL, TRUE_FINAL, RIVALS, rivalsForRound, FLAVORS, freshProgress, loadProgress, canSelectFighter, level, levelGain,
-  nextOpponent, completeMatch, awardCoins, isFinalBattle, lossCount, SSS_SCORE } from "./rules.js";
+import { FINAL, TRUE_FINAL, RIVALS, rivalsForRound, FLAVORS, nextRound, loadProgress, canSelectFighter, level, levelGain,
+  nextOpponent, completeMatch, awardCoins, isFinalBattle, storyBoss, lossCount, SSS_SCORE } from "./rules.js";
 import { maybeTutorial, openGacha } from "./gacha.js";
 import { VS_OFFICIAL_X_URL } from "./links.js";
 
@@ -33,8 +34,9 @@ let progress = loadProgress();
 const timer = createPlayTimer(() => progress);
 // 背景は縦の画面に映る中央だけを切り出した物を使う（元の横長の絵は、4分の3が画面の外だった。#6113 の9）。
 const TALL_WALLS = new Set(["naru", "ageha", "minto"]);
+const artId = id => id === TRUE_FINAL.id ? FINAL.id : id;
 const art = id => {
-  const poster = graphicIntro(id === "dark_mecha" ? "dr_charcoal" : id, "vertical-poster");
+  const poster = graphicIntro(artId(id), "vertical-poster");
   return TALL_WALLS.has(id) ? { ...poster, background: `img/ui/versus/wall-${id}.webp` } : poster;
 };
 // タイトルの裏で選択画面の絵をデコードする。表示時にもその要素を使い、再読込を避ける。
@@ -47,7 +49,7 @@ function faceOf(id) {
   const owner = castArt(id, ".sv-portrait");
   owner.decode?.().catch(() => {});
   return el("span.sv-face", [
-    preload(art(id).background, "sv-scene", "low"), preload(characterCrest(id), "sv-shop-seal"), owner,
+    preload(art(id).background, "sv-scene", "low"), preload(characterCrest(artId(id)), "sv-shop-seal"), owner,
   ]);
 }
 // すぐスタートされた場合も、選択画面から同じ絵を要求できる。タイトルの読込を待たせない。
@@ -344,7 +346,8 @@ function choose(fresh = false) {
   const final = isFinalBattle(selected.id);
   if (final) cardFor(selected);
   const grid = el("div.sv-grid", rivals.map(rival => card(rival, select)));
-  const count = progress.defeated.length;
+  const open = rivals.filter(r => !progress.defeated.includes(r.id));
+  const count = rivals.length - open.length;
   const tally = el("div.sv-tally", [
     el("span", "撃破"), el("b", String(count)), " / " + rivals.length,
     el("i", { "aria-hidden": "true" }, rivals.map(rival =>
@@ -398,7 +401,6 @@ function choose(fresh = false) {
       type: "button", "aria-label": ["上","左","右","下"][i], dataset: { dir },
       onclick: () => move(dir), html: '<svg class="vt-tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l8 13H4z" fill="currentColor"/></svg>',
     })));
-  const open = rivals.filter(r => !progress.defeated.includes(r.id));
   const player = el("div.sv-player", [
     el("span", [el("img", { src: "img/ui/face_icons/new/face_hajime.webp", alt: "はじめ" })]),
     el("b", "Lv." + level(progress.xp)),
@@ -545,7 +547,7 @@ function entrance(rival) {
   const card = root.querySelector(final ? ".sv-final" : `.sv-rival[data-rival="${rival.id}"]`)?.getBoundingClientRect();
   const page = root.getBoundingClientRect();
   const from = card && [card.top - page.top, page.right - card.right, page.bottom - card.bottom, card.left - page.left];
-  const crest = characterCrest(rival.id === "dark_mecha" ? "dr_charcoal" : rival.id);
+  const crest = characterCrest(artId(rival.id));
   const boss = castArt(rival.id, ".sv-boss");
   const stage = el("button.sv-stage", {
     type: "button", dataset: { rival: rival.id },
@@ -628,7 +630,9 @@ async function battle(rival, retry = false) {
     if (saved === null) return changedElsewhere();
     progress = next;
     // 開票中に準備する。絵を待って勝負を止めない。
-    const still = match.won && preload(`img/ui/versus/victory/${rival.id === "dark_mecha" ? "dr_charcoal" : rival.id}.webp`, "sv-victory-art");
+    // 勝敗ははじめ視点。撃破後に見返すのは、相手が負けた姿。
+    const still = match.won && preload(rival.id === TRUE_FINAL.id
+      ? selectionPortrait(rival.id, "lose") : `img/ui/versus/victory/${rival.id}.webp`, "sv-victory-art");
     if (!match.failed) preload(rankUrl(match.grade), "sv-rank", "low");
     const lastShop = match.won && RIVALS.every(shop => progress.defeated.includes(shop.id)) && !isFinalBattle(rival.id);
     await game.announce(rival, { ...match, lastShop }, first, still);
@@ -681,15 +685,16 @@ function scorePanel(rival, match, game, reviewing, focusVote) {
     grade === "SS" && el("small", "SSSまであと" + Number((SSS_SCORE - score).toFixed(1)) + "点"),
   ]);
   // 得票欄は開票時と同じく、はじめが黄・相手がピンク。同票の決選結果は票数に加えない。
-    const totals = () => el("span.sv-totals", { class: isFinalBattle(rival.id) ? "is-doctor" : "" }, [
+  const scoreName = rival.id === TRUE_FINAL.id ? "ダークメカ" : rival.name;
+  const totals = () => el("span.sv-totals", { class: isFinalBattle(rival.id) ? "is-doctor" : "" }, [
     el("span", "はじめ"),
     el("b", [el("span", String(playerVotes)), " − ", el("span", String(rivalVotes))]),
-    el("span", rival.name),
+    el("span", scoreName),
   ]);
   const held = ballots.length - playerVotes - rivalVotes;
   const decision = () => el("span.sv-runoff", [
     el("span", held ? "同票・見送り" + held + "票" : "同票"),
-    el("b", "決選ルーレットで" + (match.won ? "はじめ" : rival.name) + "の勝ち"),
+    el("b", "決選ルーレットで" + (match.won ? "はじめ" : scoreName) + "の勝ち"),
   ]);
   // 開票の顔札と同じ順に残す。黄は左、桃は右、見送りは横線。
   const seats = ballots.map(vote => {
@@ -796,8 +801,9 @@ function result(rival, match, prev, saved, game, still) {
   const screen = el("section.sv-result", { class: clear ? "sv-all-clear" : match.perfect ? "sv-perfect" : "", dataset: { result: won ? "win" : "lose" } }, [
     el("div.sv-winner", { style: { "--scene": 'url("' + new URL(art(winner).background, document.baseURI) + '")' } }, [
       clear ? el("img", { src: "img/ui/conversation_cutin/hajime_resolve.webp", alt: "" })
-        : won ? game.victoryPortrait(el("img", { src: art(winner).portrait, alt: "" })) : castArt(rival.id),
-      el("span.sv-shop", [el("img", { src: characterCrest(rival.id), alt: "" }), rival.shop]),
+        : won ? game.victoryPortrait(el("img", { src: art(winner).portrait, alt: "" }))
+        : castArt(rival.id, "", rival.id === TRUE_FINAL.id ? "win" : undefined),
+      el("span.sv-shop", [el("img", { src: characterCrest(artId(rival.id)), alt: "" }), rival.shop]),
       el("h1", [clear && match.perfect && el("small", "完全勝利"),
         won ? victoryMark(clear ? "全員撃破！" : match.perfect ? "完全勝利" : "勝利") : "敗北"]),
     ]),
@@ -818,7 +824,7 @@ function result(rival, match, prev, saved, game, still) {
     clear && el("div.sv-time", [
       el("ol.sv-honors", { "aria-label": "撃破順" }, progress.defeated.map((id, i) =>
         el("li", { style: { "--i": i } }, [
-          el("img", { src: characterCrest(id), alt: (id === FINAL.id ? FINAL : RIVALS.find(r => r.id === id)).name }),
+          el("img", { src: characterCrest(artId(id)), alt: (storyBoss(id) ?? RIVALS.find(r => r.id === id))?.name ?? "" }),
         ]))),
       el("div", [el("small", "クリアタイム"), el("b", formatPlayTime(progress.elapsedMs))]),
     ]),
@@ -953,7 +959,7 @@ async function printSheet(fresh) {
   // ロールだけが届かない時は、ボタンを出さずにカードを使ってもらう。
   const [{ showCard }, credits] = await Promise.all([import("./card.js"), import("./staff-roll.js").catch(() => null)]);
   const sheet = await showCard(progress, async allowUnsaved => {
-    const next = freshProgress(progress.clears);
+    const next = nextRound(progress);
     if (allowUnsaved) timer.playWithoutSaving();
     else {
       const saved = await timer.save(next);
@@ -1020,7 +1026,7 @@ async function showVictory(rival, still) {
       if (!event.repeat && !event.ctrlKey && !event.metaKey && event.key.toLowerCase() === "z") this.click();
     },
   }, [
-    still, el("strong.sv-cleared", [el("span", rival.name), "撃破"]), el("small", "結果へ"),
+    still, el("strong.sv-cleared", [el("span", rival.id === TRUE_FINAL.id ? "ダークメカ" : rival.name), "撃破"]), el("small", "結果へ"),
   ]);
   root.append(screen);
   screen.focus({ preventScroll: true });

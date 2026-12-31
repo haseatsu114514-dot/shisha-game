@@ -282,7 +282,6 @@ html, body { overscroll-behavior: none; }
   background: #ffe36a;
 }
 .sv-gacha .sv-back, .sv-gacha .sv-judges-close { background: #e7dcff; }
-.sv-cast.is-dark-mecha { filter: grayscale(.35) brightness(.55) contrast(1.15); }
 .sv-gacha { border: 0; padding: 0; width: min(92vw, 420px); background: #1b1230; color: #f6ecff; }
 .sv-gacha header, .sv-gacha footer { display: flex; justify-content: space-between; gap: 8px; padding: 12px; }
 .sv-gacha-coach { display: flex; gap: 10px; padding: 0 12px 8px; }
@@ -374,6 +373,7 @@ html, body { overscroll-behavior: none; }
 #versus :is([data-rival="ageha"],[data-selected="ageha"]) { --accent: #ff90cc; }
 #versus :is([data-rival="adam"],[data-selected="adam"]) { --accent: #ff7773; }
 #versus :is([data-rival="minto"],[data-selected="minto"]) { --accent: #67f9be; }
+#versus [data-rival="dark_mecha"] { --accent: #ff765e; }
 #versus [data-rival="dr_charcoal"] { --accent: #b9edff; }
 #versus .sv-rival[aria-pressed="true"] {
   border-color: #fff7bb;
@@ -422,6 +422,9 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
 [data-boss="adam"] { --x: 48.2; --y: 17; --h: 23.2; }
 [data-boss="minto"] { --x: 46.9; --y: 18; --h: 23.7; }
 [data-boss="kuraudo"] { --x: 54.6; --y: 18.6; --h: 23; }
+[data-boss="dark_mecha"] { --x: 45.5; --y: 24.5; --h: 33; }
+[data-boss="dark_mecha"][data-face="win"] { --x: 57; --y: 24; }
+[data-boss="dark_mecha"][data-face="lose"] { --x: 47; --y: 58; }
 [data-boss="dr_charcoal"] { --x: 43.8; --y: 17; --h: 21.9; }
 /* 選手のドット絵は外周を髪や服の色に合わせている。濃い二重線にならない影を共用する。 */
 .sv-cast[src*="/versus/dot/"] { --sv-cast-shadow: drop-shadow(.35cqw .6cqw .45cqw #210f3d66); }
@@ -606,6 +609,7 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
   text-shadow: .06em .08em #3a0516;
   clip-path: polygon(0 0,100% 0,93% 50%,100% 100%,0 100%,7% 50%);
 }
+.sv-final[data-rival="dark_mecha"] b { font-size: min(4cqw, 2.1cqh); }
 .sv-final b {
   position: absolute;
   inset: auto 0 0;
@@ -1184,6 +1188,7 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
   height: 14cqh;
   font: 700 22cqw/1 "Suien Name", var(--font);
 }
+.sv-stage[data-rival="dark_mecha"] .sv-name { width: 96cqw; font-size: 7.5cqw; }
 .sv-stage[data-rival="dr_charcoal"] .sv-name { width: 91cqw; font-size: 12cqw; }
 .sv-floor small {
   font: 700 4cqw/1.25 var(--font);
@@ -1865,6 +1870,11 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
 .sv-result:has(.sv-totals.is-doctor) .sv-winner > .sv-cast {
   --head: min(45cqw, 55cqh);
   --at-y: 36%;
+}
+.sv-result .sv-winner > .sv-cast[data-boss="dark_mecha"] {
+  --head: min(34cqw, 48cqh);
+  --at-x: 52%;
+  --at-y: 39%;
 }
 .sv-exp {
   display: grid;
@@ -2651,6 +2661,10 @@ img[src*="/versus/dot/"], .vt-actor[src*="/character_variants/dot/"], .vs-foe-fa
   mask-image: linear-gradient(black 94%, transparent);
 }
 /* 縦長の画面でも、床についた手、髪飾り、りんご、両側の翼を残す。 */
+.sv-victory[data-rival="dark_mecha"] .sv-victory-art {
+  object-fit: contain;
+  background: radial-gradient(ellipse at 50% 56%, #ffa549, #8b315a 44%, #24102e 76%);
+}
 .sv-victory[data-rival="naru"] .sv-victory-art { object-position: 0% center; }
 .sv-victory[data-rival="ageha"] .sv-victory-art { object-position: 33% center; }
 .sv-victory[data-rival="adam"] .sv-victory-art { object-position: 42% center; }

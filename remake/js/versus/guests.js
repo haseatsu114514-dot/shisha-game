@@ -16,7 +16,8 @@ export function selectionPortrait(id, face = expressions[id]) {
     const stem = characterArtStem(id);
     return `img/sprites/character_variants/new/${stem}/chr_${stem}_${face ?? "serious"}.webp`;
   }
-  return hasDotPortrait(id) ? `img/ui/versus/dot/${id === "dark_mecha" ? "dr_charcoal" : id}_${face}.webp` : null;
+  if (id === "dark_mecha" && face !== "win" && face !== "lose") face = expressions[id];
+  return hasDotPortrait(id) ? `img/ui/versus/dot/${id}_${face}.webp` : null;
 }
 
 // 会話用の差分だけ。選手や投票札には加えず、第1章の通常絵は同じファイルを参照する。

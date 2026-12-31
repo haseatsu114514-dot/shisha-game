@@ -52,7 +52,8 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   const processSeat = round % gifts.length;
   const rankSeat = round === finalRound ? (processSeat + 1) % gifts.length : -1;
   const grade = round === finalRound ? finalGrade(craft) : null;
-  const nameOf = id => id === "hajime" ? "はじめ" : displayName(id, state);
+  const profile = regulars?.profile;
+  const nameOf = id => id === "hajime" ? "はじめ" : id === profile?.id ? profile.name : displayName(id, state);
   const motion = !still;
   const noun = regulars ? regulars.noun || "常連" : "審査員";
 
@@ -98,7 +99,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   // ---- 出場者の札（2列×2段。並びがそのまま順位）
   const lanes = new Map();
   const items = rankBefore.map(({ id, rank }) => {
-    const face = faceIconUrl(id);
+    const face = id === profile?.id ? profile.face : faceIconUrl(id);
     const gauge = gaugeOf(before, id, judges, base, colorOf);
     const score = el("b.ballot-score");
     const crown = el("i.ballot-crown", { "aria-hidden": "true", html: CROWN });

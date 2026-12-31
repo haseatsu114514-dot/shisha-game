@@ -3,7 +3,7 @@
 import { isInterrupted, watchGameVisibility } from "../core/rotate-guard.js";
 import { el } from "../core/util.js";
 import { characterCrest } from "../vn/intro-graphic.js";
-import { FINAL, RIVALS, shortFlavor } from "./rules.js";
+import { FINAL, TRUE_FINAL, RIVALS, shortFlavor } from "./rules.js";
 
 const TIME = 43; // 流れきるまでの秒数。長くしない（2026-12-26 オーナー）。一行は4秒ほど見えている
 // それぞれの店の会話とドラマ（script.js）の続きになる一言だけにする。常連は席順（rules.js の judges）。
@@ -58,9 +58,11 @@ export function staffRoll(progress, done, sound) {
   };
   const skip = el("button.sv-film-skip", { type: "button", text: "とばす", onclick: leave });
   const home = el("button.sv-go", { type: "button", text: "記念カードに戻る", onclick: leave });
+  // 一つの研究室には博士と試作機がいる。後日談と勝利絵は店ごとに一度だけ。
+  const shops = progress.defeated.filter(id => id !== TRUE_FINAL.id);
   const blocks = [
     el("div.sv-roll-head", { dataset: { still: "title" } }, [el("small", "STAFF ROLL"), el("h2", "それからの みんな")]),
-    ...progress.defeated.map(shop),
+    ...shops.map(shop),
     el("div.sv-roll-shop", { dataset: { still: "tonari" } }, [
       el("p.sv-roll-sign", "tonari"), el("p.sv-roll-alias", "はじめのバイト先"), rows(HOME),
     ]),
@@ -87,7 +89,7 @@ export function staffRoll(progress, done, sound) {
   const still = (id, src) => el("img", { src, alt: "", dataset: { still: id }, onerror: e => e.currentTarget.remove() });
   const stills = el("div.sv-roll-stills", { "aria-hidden": "true" }, [
     el("div", { dataset: { still: "title" }, class: "now" }, [el("img", { src: "img/ui/versus/logo.svg", alt: "" })]),
-    ...progress.defeated.map(id => still(id, `img/ui/versus/victory/${id}.webp`)),
+    ...shops.map(id => still(id, `img/ui/versus/victory/${id}.webp`)),
     still("tonari", "img/backgrounds/bg_tonari_inside_night.webp"),
   ]);
   const roll = el("section.sv-roll", { "aria-label": "スタッフロール", onkeydown(event) {

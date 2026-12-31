@@ -12,10 +12,11 @@ import * as sceneModule from "../looks/vertical/scenes-versus.js";
 import { playDuel, playDuelResult } from "../chapters/battle-versus.js";
 import { showRivalBallots } from "../daily/rival-vote-show.js";
 import { voteBroadcast } from "./vote.js";
-import { judgePortrait, regularArt } from "./guests.js";
+import { judgePortrait, regularArt, selectionPortrait } from "./guests.js";
+import { duelFaceUrl } from "./duel-face.js";
 import { expressionFrame } from "./duel-portraits.js";
 import { bustOf, showMoves } from "../craft/tournament-show.js";
-import { FLAVORS, shortFlavor, FINAL, RIVALS, judge, stats, steamStage, isFinalBattle } from "./rules.js";
+import { FLAVORS, shortFlavor, FINAL, TRUE_FINAL, RIVALS, judge, stats, steamStage, isFinalBattle } from "./rules.js";
 import { intro, meetCoach, beforeVote, outro } from "./story.js";
 import { storyHint } from "./feedback.js";
 import { chooseEquipment } from "./equipment.js";
@@ -74,6 +75,15 @@ export function continueMatch(rival, losses, retry, back, hint) {
   showScreen("end", screen);
 }
 
+// 本編の人物表には加えない試作機。入場の頭の位置は headOf と同じく原画の幅を100とする。
+function duelProfile(rival) {
+  if (rival.id !== TRUE_FINAL.id) return;
+  return {
+    id: rival.id, name: "ダークメカ", label: rival.shop, skipNames: true,
+    portrait: selectionPortrait(rival.id), head: [45.5, 24.5, 33], face: duelFaceUrl(rival.id),
+  };
+}
+
 export async function fight(rival, progress, retry, sound, onPause) {
   unlockAudio({ warm: false });
   const first = progress.xp === 0;
@@ -81,11 +91,14 @@ export async function fight(rival, progress, retry, sound, onPause) {
   state.flavors = [...progress.flavors];
   state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 12]));
   bgm(isFinalBattle(rival.id) ? "lab" : "shop");
+  const profile = duelProfile(rival);
   if (!retry) {
-    if (showMoves()) void preloadVersusAudio(null, { rushOnly: true, duel: ["hajime", rival.id], clearCalls: true });
+    if (showMoves()) void preloadVersusAudio(null, {
+      rushOnly: true, duel: ["hajime", rival.id], clearCalls: true, skipNames: profile?.skipNames,
+    });
     await intro(rival);
   }
-  await playDuel(rival.id, undefined, "タップでスキップ");
+  await playDuel(rival.id, undefined, "タップでスキップ", profile);
   bgm("gear");
   // SHISHA MAKE START の風切りと打音。機材を選んでいる間に読んでおく。
   for (const file of ["ui_whoosh.wav", "axe_throw/cue_drum.wav"]) loadSeBuffer(file);
@@ -139,17 +152,19 @@ export async function announce(rival, match, first, still) {
   bgm("vote");
   if (first) await beforeVote(rival);
   const seats = new Map(rival.judges.map(guest => [guest.id, guest]));
+  const profile = duelProfile(rival);
   await showRivalBallots(rival.id, match, {
     bg: rival.bg, isCurrent, autoAdvanceMs: 2350,
     panel: {
-      broadcast: voteBroadcast(rival, match),
+      profile,
+      broadcast: voteBroadcast(rival, match, profile?.name),
       noun: final ? "店主" : "審査員",
       portrait: id => ballotIcon(rival, seats.get(id)),
       // 右上は顔札、投票中は大会と同じ目の位置で立ち絵を見せる。
       bustOf: (id, options) => judgeBust(seats.get(id), options),
     },
   });
-  if (match.runoff) await playDuelResult(rival.id, { result: match.won ? "win" : "lose", runoff: true }, isCurrent);
+  if (match.runoff) await playDuelResult(rival.id, { result: match.won ? "win" : "lose", runoff: true }, isCurrent, profile);
   // 勝利の講評は落ち着いた曲で聞かせ、結果の大見出しで勝利曲に切り替える。
   bgm(match.won ? "afterglow" : "result");
   await outro(rival, { ...match, first, still });

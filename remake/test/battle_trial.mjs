@@ -208,7 +208,7 @@ for (const routeVersion of [1, 3]) {
 
 // 水煙VSの一台勝負は本編の保存と独立。敗戦、再開、全順路、博士戦と周回の境目を通す。
 {
-  const { FLAVORS, LEAF_TASTES, RIVALS, FINAL, TRUE_FINAL, freshProgress, loadProgress, saveProgress, completeMatch,
+  const { FLAVORS, LEAF_TASTES, RIVALS, FINAL, TRUE_FINAL, freshProgress, nextRound, loadProgress, saveProgress, completeMatch,
     level, stats, nextOpponent, canSelectFighter, judge, lossCount, steamStage, shortFlavor, favoriteTaste } = await import("../js/versus/rules.js");
   const { GENRES } = await import("../js/core/flavor-genres.js");
   const { scenes, coach } = await import("../js/versus/script.js");
@@ -647,6 +647,19 @@ for (const routeVersion of [1, 3]) {
   assert.equal(await timer.save(next), true);
   run = next;
   assert.equal(loadProgress().elapsedMs, 8500);
+
+  // 6戦目の記念カードから次周へ。くじの獲得分とコインを保ち、古いカードで別タブの報酬を消さない。
+  const inventory = { coins: 37, unlocks: ["samechan", "kumicho", FINAL.id], extraFlavors: ["vanilla"], gachaTutorial: true };
+  saveProgress({ ...cleared, ...inventory });
+  run = loadProgress();
+  const nextRoundStart = nextRound(run);
+  assert.deepEqual(nextRoundStart, { ...start, ...inventory, clears: 1, flavors: [...start.flavors, "vanilla"] });
+  saveProgress({ ...run, coins: 38 });
+  assert.equal(await timer.save(nextRoundStart), null);
+  assert.equal(loadProgress().coins, 38);
+  run = loadProgress();
+  assert.equal(await timer.save(nextRound(run)), true);
+  assert.deepEqual(loadProgress(), { ...nextRoundStart, coins: 38 });
 
   // 別のタブですでに次の周回に入ったら、古いカードの「最初から」でも戻さない。
   saveProgress(cleared);
