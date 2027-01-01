@@ -71,9 +71,12 @@ export function chooseEquipment(rival, first, sound, judges, player = null, room
     let guide;
     const help = el("button.sv-gear-help", { type: "button", text: "?", "aria-label": "機材選びの説明", onclick() {
       // 作業台に入る前の画面。既読や初期選択を変えず、性能の説明は選んだ機材の吹き出しを使う。
+      // 初戦はまだココタンを紹介していない。機材の吹き出しと同じく はじめが確認する。
+      const self = first && !player;
       guide ??= addActivityTutorial(screen, {
         id: "vs-gear", auto: false, remember: false, signal: roomEnded,
-        speaker: "pakki", name: player?.name ?? "ココタン", face: player && duelFaceUrl(player.character),
+        speaker: self ? "hajime" : "pakki", name: player?.name ?? (self ? "はじめ" : "ココタン"),
+        face: player && duelFaceUrl(player.character),
         steps: [
           { target: ".sv-kits", text: "札を押して ハガルと熱管理器をセットで選びます", skippable: true, startLabel: "閉じる" },
           { target: ".sv-gear-tip", text: "熱の入り方を見比べて 選んだら「この機材で水入れへ」" },
