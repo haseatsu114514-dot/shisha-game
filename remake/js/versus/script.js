@@ -1,3 +1,5 @@
+import { retryThought } from "./story-review.js";
+
 // 水煙VSの会話の台本。一行は「話者・本文・表情」。画面の動きは story.js。
 // a・b・c＝その店の常連三人（rules.js の審査員三人）、all＝三人が声をそろえる、hajime＝顔を出さない主人公、
 // ["guest"]＝その回に来ているゲストの掛け合い（guests.js の talk。勝った後は cheer）。
@@ -261,8 +263,16 @@ export function shopIntro(id, first, brief) {
   return first ? [greeting, ["hajime", "……その追伸 俺のにも書いてありますよ"], ...lines] : [greeting, ...lines.slice(1)];
 }
 
+// 勝った時は相手の第一声を聞いてから振り返る。短縮時は一言で結果へ進む。
+export function winLines(id, outcome, brief) {
+  const lines = victoryLines(id, outcome, brief);
+  if (brief) return lines;
+  const thought = retryThought(outcome);
+  return thought ? [lines[0], ["hajime", thought], ...lines.slice(1)] : lines;
+}
+
 // 各店の常連Bは、別の店でもらえる葉が好物。投票で実際に好物が当たり、票も得た時だけ拾う。
-export function winLines(id, { ballots = [], perfect, runoff, lastShop }, brief) {
+function victoryLines(id, { ballots = [], perfect, runoff, lastShop }, brief) {
   const { win, briefWin, giftWin, escort } = scenes[id];
   if (id === "dr_charcoal" || id === "dark_mecha") {
     let first = win[0];
@@ -299,7 +309,8 @@ const servingHints = {
   burnt: "（焦がした…… 熱くなったら 左の青で冷まそう）",
   leaf: "（香りが飛んだ 次は赤い葉が残ってるうちに出そう）",
 };
-export function lossLines(id, { failed, ballots = [], tip, runoff, first, playerVotes }) {
+export function lossLines(id, outcome) {
+  const { failed, ballots = [], tip, runoff, first, playerVotes } = outcome;
   const [reaction, second, thought] = scenes[id].loss;
   if (servingHints[failed]) {
     return [[id, failedReplies[id], reaction[2]], ["hajime", servingHints[failed]]];
@@ -307,6 +318,8 @@ export function lossLines(id, { failed, ballots = [], tip, runoff, first, player
   const verdict = runoff && id === "dr_charcoal"
     ? [id, "決選は私の勝ちだ ……同じ四人に 明日も聞いてみたいね", "serious"]
     : reaction;
+  const improvement = retryThought(outcome);
+  if (improvement) return [verdict, second, ["hajime", improvement]];
   const matched = ballots.filter(({ marks }) =>
     marks.some(([item, grade]) => item === "吸い感" && grade === "◎") &&
     marks.some(([item, grade]) => (item === "味" || item === "好物") && grade === "◎"));
