@@ -20,7 +20,7 @@ import { FINAL, TRUE_FINAL, RIVALS, rivalsForRound, FLAVORS, nextRound, loadProg
 import { maybeTutorial, openGacha } from "./gacha.js";
 import { coinIcon, coinReward } from "./coins.js";
 import { VS_OFFICIAL_X_URL } from "./links.js";
-import { fetchRoom, roomOrigin } from "./room-api.js";
+import { roomOrigin, roomStatus } from "./room-api.js";
 
 installRotateGuard();
 installPhraseWrap(); // 画面の文字を語の途中で折らない（#6356）
@@ -166,11 +166,8 @@ let invite;
 async function roomsAvailable() {
   if (roomOrigin === null) return false;
   // 公式版は友達と遊ぶ時だけ通信する。招待時も合言葉を残し、接続失敗後に再試行できる。
-  if (roomOrigin || invite) return true;
-  try {
-    const response = await fetchRoom("status", { signal: AbortSignal.timeout(1500) });
-    return response.ok && (await response.json())?.ok === true;
-  } catch { return false; } // 対戦サーバーがなくてもCPU戦は遊べる。
+  // 対戦サーバーがなくてもCPU戦は遊べる。
+  return !!(roomOrigin || invite || await roomStatus());
 }
 const free = el("button.sv-free", { type: "button" }, [el("span", "対戦モード")]);
 function syncInvite() {

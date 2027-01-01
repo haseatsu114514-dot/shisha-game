@@ -1,5 +1,6 @@
-// フリー対戦限定。店の主流を好むA・Cは固定し、B席にだけ飛び入りを迎える。
-import { LEAF_TASTES } from "./rules.js";
+// フリー対戦限定。店の常連十人（regulars.js）から三人が座る。A・Cは店の主流、Bは別の味が好きな人か、飛び入り。
+import { CREWS } from "./regulars.js";
+import { LEAF_TASTES, duelStage } from "./rules.js";
 
 const balance = {
   id: "balance", alias: "半分先生", code: "特別B", color: "#ff8870",
@@ -16,6 +17,27 @@ const regulars = [
     taste: { fresh: "大好き", fruit: "好き", deep: "苦手" }, comment: "帆が膨らんだぞ" },
 ];
 
+// 座る三人は「主流・別の味・主流」の番号3桁。部屋の二人には、この番号だけを渡す。
+export const HOME_BENCH = "001"; // その店のいつもの三人
+const MAINS = 6, OTHERS = 4;
+export const validBench = bench => typeof bench === "string" && /^[0-5][0-3][0-5]$/.test(bench) && bench[0] !== bench[2];
+
+export function drawBench(random = Math.random) {
+  const pick = n => Math.floor(random() * n);
+  const a = pick(MAINS);
+  return [a, pick(OTHERS), (a + 1 + pick(MAINS - 1)) % MAINS].join("");
+}
+
+// 番号のない更新前の部屋では、票を数えるサーバーと同じ、店に登録された三人のまま。
+function withBench(shop, bench) {
+  if (!validBench(bench)) return shop;
+  const { mains, others } = CREWS[shop.id];
+  return { ...shop, bench, judges: [mains[bench[0]], others[bench[1]], mains[bench[2]]].map((guest, i) => {
+    const { code, color } = shop.judges[i];
+    return { ...guest, code, color, name: guest.alias };
+  }) };
+}
+
 export function drawSeat(random = Math.random) {
   const roll = random();
   // 半分先生5%、飛び入りの常連は各15%、残り50%は店の常連。
@@ -24,7 +46,13 @@ export function drawSeat(random = Math.random) {
   return null;
 }
 
-// 部屋からはIDだけ受け取る。従来の部屋・通常席は店本来の三人。
+/** 店・B席・三人の番号から、一戦の会場を組み立てる。部屋から届いた状態もそのまま渡せる。 */
+export const duelVenue = ({ shop, seat, bench }) => withSeat(withBench(duelStage(shop), bench), seat);
+
+/** その店で審査する三人を引く。 */
+export const drawVenue = (shop, random) => duelVenue({ shop, seat: drawSeat(random), bench: drawBench(random) });
+
+// 部屋からはIDだけ受け取る。通常席なら、店の三人のまま。
 export function withSeat(shop, seat) {
   const guest = [balance, ...regulars].find(g => g.id === seat);
   if (!guest) return shop;

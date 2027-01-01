@@ -369,9 +369,13 @@ for (const routeVersion of [1, 3]) {
   }
   assert.equal(canSelectFighter({ ...storyClear, unlocks: [FINAL.id] }, FINAL.id), true);
   // クラウドが初期選手だった旧セーブ（rosterVなし）は解放済みとして引き継ぎ、新規セーブでは開かない。
-  const { rosterV, ...legacySave } = start;
-  saveProgress(legacySave);
+  // 選手と一緒に店も開いていた頃のセーブ（stagesなし）は、使えていた店だけを持ったまま引き継ぐ。
+  const { rosterV, stages, ...legacySave } = start;
+  saveProgress({ ...legacySave, unlocks: ["sumi", "samechan"] });
   assert.equal(canSelectFighter(loadProgress(), "kuraudo"), true);
+  assert.deepEqual(loadProgress().stages, ["samechan", "kuraudo"]);
+  saveProgress({ ...start, unlocks: ["samechan"], stages: ["rio", "rio", "sumi", "naru"] });
+  assert.deepEqual(loadProgress().stages, ["rio"]);
   saveProgress(start);
   assert.equal(canSelectFighter(loadProgress(), "kuraudo"), false);
   saveProgress({ ...start, defeated: [FINAL.id], clears: "1" });
@@ -612,19 +616,19 @@ for (const routeVersion of [1, 3]) {
   {
     const { gachaAvailability, pullGacha } = await import("../js/versus/gacha-draw.js");
     const { FIGHTER_NAMES, stagesFor } = await import("../js/versus/rules.js");
-    const { GACHA_CAST } = await import("../js/versus/roster.js");
+    const { GACHA_CAST, STAGE_CAST } = await import("../js/versus/roster.js");
     assert.equal(Object.keys(FIGHTER_NAMES).length, 14);
     assert.deepEqual(Object.keys(FIGHTER_NAMES).filter(id => canSelectFighter(start, id)),
       ["hajime", ...RIVALS.map(r => r.id)]);
     const random = () => .99;
-    run = { ...start, coins: 14 };
+    run = { ...start, coins: 21 };
     saveProgress(run);
     const startOfDraw = run;
     const stale = createPlayTimer(() => startOfDraw, page);
     const first = pullGacha(run, { count: 10, random });
     assert.equal(first.prizes.length, 1);
     assert.equal(first.prize.id, "sumi");
-    assert.equal(first.progress.coins, 14);
+    assert.equal(first.progress.coins, 21);
     assert.equal(await timer.save(first.progress), true);
     run = loadProgress();
     assert.deepEqual(run, first.progress);
@@ -642,30 +646,37 @@ for (const routeVersion of [1, 3]) {
     await acknowledge();
     assert.equal(pullGacha(run, { tutorial: true }).reason, "tutorial");
     assert.equal(pullGacha({ ...run, coins: 9 }, { count: 10 }).reason, "coins");
-    const batch = pullGacha(run, { count: 10, random });
-    assert.equal(new Set(batch.prizes.map(row => row.id)).size, 10);
-    assert.equal(await timer.save(batch.progress), true);
-    run = loadProgress();
-    assert.deepEqual(run, batch.progress);
-    assert.equal(run.coins, 4);
-    assert.deepEqual(nextRound(run).pendingGacha, run.pendingGacha);
-    await acknowledge();
-    assert.equal(gachaAvailability(run, { count: 10 }).cost, 4);
+    for (const left of [11, 1]) {
+      const batch = pullGacha(run, { count: 10, random });
+      assert.equal(new Set(batch.prizes.map(row => row.kind + row.id)).size, 10);
+      assert.equal(await timer.save(batch.progress), true);
+      run = loadProgress();
+      assert.deepEqual(run, batch.progress);
+      assert.equal(run.coins, left);
+      assert.deepEqual(nextRound(run).pendingGacha, run.pendingGacha);
+      await acknowledge();
+    }
+    assert.equal(gachaAvailability(run, { count: 10 }).cost, 1);
     const rest = pullGacha(run, { count: 10, random });
-    assert.equal(rest.prizes.length, 4);
+    assert.equal(rest.prizes.length, 1);
     assert.equal(await timer.save(rest.progress), true);
     run = loadProgress();
     assert.equal(run.coins, 0);
     assert.equal(run.unlocks.length, 8);
-    assert(!run.unlocks.includes(FINAL.id));
+    assert.equal(run.stages.length, 7);
+    assert.equal(stagesFor(run).length, RIVALS.length + 7);
+    assert(!run.unlocks.includes(FINAL.id) && !run.stages.includes(FINAL.id));
     await acknowledge();
     assert.equal(pullGacha(run).reason, "empty");
-    const boss = pullGacha({ ...run, coins: 1, clears: 1 });
-    assert.equal(boss.prize.id, FINAL.id);
+    const boss = pullGacha({ ...run, coins: 2, clears: 1 }, { count: 10 });
+    assert.deepEqual(boss.prizes.map(row => row.kind + ":" + row.id).sort(), ["character:" + FINAL.id, "stage:" + FINAL.id]);
     assert.deepEqual([...boss.progress.unlocks].sort(), GACHA_CAST.map(row => row.id).sort());
+    assert.deepEqual([...boss.progress.stages].sort(), STAGE_CAST.map(row => row.id).sort());
     // 未確認結果の破損から解放権を作らず、他の獲得物も消さない。
-    saveProgress({ ...run, pendingGacha: [{ kind: "character", id: FINAL.id }] });
-    assert.deepEqual(loadProgress(), run);
+    for (const kind of ["character", "stage"]) {
+      saveProgress({ ...run, pendingGacha: [{ kind, id: FINAL.id }] });
+      assert.deepEqual(loadProgress(), run);
+    }
     saveProgress({ ...run, coins: 11 });
     const paid = await timer.rewardDuel({ side: 0, entries: [{ score: 80 }], result: { winner: 0 } });
     assert.equal(paid.earned, 2);
@@ -768,7 +779,7 @@ for (const routeVersion of [1, 3]) {
   assert.equal(loadProgress().elapsedMs, 8500);
 
   // 6戦目の記念カードから次周へ。くじの獲得分とコインを保ち、古いカードで別タブの報酬を消さない。
-  const inventory = { coins: 37, unlocks: ["samechan", "kumicho", FINAL.id], extraFlavors: ["vanilla"], gachaTutorial: true };
+  const inventory = { coins: 37, unlocks: ["samechan", "kumicho", FINAL.id], stages: ["rio", "samechan"], extraFlavors: ["vanilla"], gachaTutorial: true };
   saveProgress({ ...cleared, ...inventory });
   run = loadProgress();
   const nextRoundStart = nextRound(run);

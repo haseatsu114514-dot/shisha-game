@@ -1,12 +1,12 @@
 // CPU戦と合言葉の部屋に共通する選手選択。制作・対戦演出の初期化前から使える。
 import { el } from "../core/util.js";
-import { bgUrl, faceIconUrl } from "../core/data.js";
+import { faceIconUrl } from "../core/data.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { toolImage, toolTint } from "../looks/vertical/tool-art.js";
 import { characterArtStem } from "../core/portrait-resolver.js";
 import { GENRES } from "../core/flavor-genres.js";
 import { characterCrest } from "../vn/intro-graphic.js";
-import { FIGHTER_NAMES as names, RIVALS, duelStage, loadProgress, stagesFor } from "./rules.js";
+import { FIGHTER_NAMES as names, RIVALS, loadProgress, stagesFor } from "./rules.js";
 import { STARTER_FIGHTERS } from "./roster.js";
 import { fighterArt } from "./cast.js";
 import { withDuelPortraits } from "./duel-judge-art.js";
@@ -14,9 +14,11 @@ import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { rivalTools } from "./duel-tools.js";
 import { CPU_DIFFICULTIES, MAX_FLAVOR_EDGE, SPECIALTIES } from "./duel-rules.js";
 import { validName } from "./ghost-link.js";
-import { drawSeat, withSeat } from "./duel-panel.js";
+import { drawVenue, duelVenue } from "./duel-panel.js";
 import { duelFaceUrl } from "./duel-face.js";
+import { shopScene } from "./shop-scene.js";
 import { openRoom, pendingSelection, savedRoom, validCode } from "./duel-room.js";
+import { roomStatus } from "./room-api.js";
 
 export { names };
 // 札や配合中の狭い欄では読みを使い、選択中の名前・選手データには正式名を残す。
@@ -32,13 +34,11 @@ export const errors = {
   locked: "くじで解放",
 };
 const key = "suien_versus_player_v1";
-export { duelStage as shopOf };
 export const button = (cls, text, onclick) => el("button." + cls, { type: "button", text, onclick });
 const focusOn = node => node.focus({ preventScroll: true });
 
 // 対戦画面を開くのに制作データを待たせない。顔は選手のアイコンだけで表示する。
 const menuFace = id => faceIconUrl(id) ?? `img/ui/face_icons/new/face_${characterArtStem(id)}.webp`;
-const menuBackground = rival => bgUrl(rival.bg) ?? `img/backgrounds/${rival.bg}.webp`;
 
 function profile() {
   try {
@@ -111,6 +111,9 @@ export function poster(players, { cpu = false, select, side, preview = false } =
   ]);
 }
 
+// 長い店名を二行で見せる時は「貴方ノ為ノ／此ノ煙。」で折る。
+const shopLines = shop => shop.split(/(?<=為ノ)/).map((part, _, parts) => parts.length > 1 ? el("i", part) : part);
+
 export function venue(shop, change, sound, maker) {
   const rival = withDuelPortraits(shop);
   const bench = judgeEntries(rival);
@@ -120,15 +123,23 @@ export function venue(shop, change, sound, maker) {
     "aria-label": delta < 0 ? "前のお店" : "次のお店", onclick: () => change(delta) });
   return el("div.vd-venue", [
     change && move(-1),
-    el("button.vd-shop", { type: "button", "aria-label": rival.shop + "の審査員データ" + (special ? "、半分先生が登場。" + label : ""), "aria-haspopup": "dialog",
+    el("button.vd-shop", { type: "button", class: special && "is-rare", "aria-label": rival.shop + "の審査員データ" + (special ? "、半分先生が登場。" + label : ""), "aria-haspopup": "dialog",
       onclick: () => { sound("cursor"); openJudgeSheet(rival, { maker: maker() }); } }, [
-      el("img.vd-scene", { src: menuBackground(rival), alt: "" }),
+      el("img.vd-scene", { src: shopScene(rival.bg), alt: "" }),
       el("img.vd-crest", { src: characterCrest(rival.id), alt: "" }),
-      el("b", rival.shop), el("span", bench.map(g => el("img", { src: g.portrait, alt: "" }))),
+      el("b", shopLines(rival.shop)), el("span", bench.map(g => el("img", { src: g.portrait, alt: "" }))),
       el("small", label),
     ]),
     change && move(1),
   ]);
+}
+
+// 会場の札を差し替える。前の店の審査員データは閉じ、押していた矢印から続けて替えられるようにする。
+export function showVenue(stage, ...shop) {
+  document.querySelector("dialog.sv-judges-sheet[open]")?.close();
+  const focused = stage.contains(document.activeElement) && document.activeElement.className;
+  stage.replaceChildren(venue(...shop));
+  if (focused) stage.getElementsByClassName(focused)[0]?.focus({ preventScroll: true });
 }
 
 // 選手データを押した時だけ道具と補正を詳しく見る。数値は両プレイヤーに共通。
@@ -245,12 +256,23 @@ function setup(ui, config) {
     const changes = delta => {
       const shops = stagesFor(loadProgress());
       const index = Math.max(0, shops.findIndex(r => r.id === config.rival.id));
-      config.rival = withSeat(shops[(index + shops.length + delta) % shops.length], config.rival.seat);
+      const { seat, bench } = config.rival;
+      config.rival = duelVenue({ shop: shops[(index + shops.length + delta) % shops.length].id, seat, bench });
       sound("cursor");
-      stage.replaceChildren(venue(config.rival, changes, sound, host));
+      drawStage();
       updateConditions();
-      focusOn(stage.querySelector(delta > 0 ? ".next" : ".prev"));
     };
+    // 更新前の対戦サーバーは、店に登録された三人で票を数える。部屋を作る前から、実際に審査する顔ぶれを見せる。
+    let drawsBench = false;
+    function drawStage() {
+      const { id: shop, seat } = config.rival;
+      showVenue(stage, config.friend && !drawsBench ? duelVenue({ shop, seat }) : config.rival, changes, sound, host);
+    }
+    async function checkServer() {
+      if (!config.friend || drawsBench) return;
+      drawsBench = !!(await roomStatus())?.bench;
+      if (drawsBench && stage.isConnected && stage.firstElementChild) drawStage();
+    }
 
     // 作成側は合言葉を指定しても1Pのまま。空欄ならサーバーが自動で決める。
     const joining = () => config.friend && config.roomAction === "join";
@@ -281,7 +303,9 @@ function setup(ui, config) {
       config.friend = !config.friend;
       side = 0;
       sound("cursor");
+      stage.replaceChildren();
       refresh();
+      void checkServer();
     });
     function playerInfo() {
       return { name: [...name.value.trim()].slice(0, 10).join("") || names[config.player.character], character: config.player.character };
@@ -379,7 +403,7 @@ function setup(ui, config) {
     ]);
     function showOptions() {
       // 選手選択だけを開いた時は、まだ見えない会場の絵を読まない。
-      if (!stage.firstElementChild) stage.append(venue(config.rival, changes, sound, host));
+      if (!stage.firstElementChild) drawStage();
       if (!options.open) options.showModal();
     }
     const settingsLabel = el("b", "設定");
@@ -449,9 +473,10 @@ function setup(ui, config) {
       try {
         // 別の合言葉で参加する時は、再読込で元の招待が入力内容を上書きしないようにする。
         if (action === "join" && ui.invite && config.code !== ui.invite.toUpperCase()) ui.consumeInvite();
+        // 持っている店を伝えると、同じ部屋で遊んでいる間だけ相手も使える。
         const result = action === "cpu" ? true : await openRoom(action, action === "state" ? seat :
-          { ...player, ...(config.code && { code: config.code }),
-            ...(action === "create" && { shop: config.rival.id, seat: config.rival.seat, bestOf: config.bestOf }) });
+          { ...player, stages: loadProgress().stages, ...(config.code && { code: config.code }),
+            ...(action === "create" && { shop: config.rival.id, seat: config.rival.seat, bench: config.rival.bench, bestOf: config.bestOf }) });
         if (action !== "state") {
           config.player = player;
           try { localStorage.setItem(key, JSON.stringify(player)); } catch { /* 保存できなくても続行 */ }
@@ -472,6 +497,7 @@ function setup(ui, config) {
     }
     refresh();
     show(screen);
+    void checkServer();
     focusOn(enter);
     // 札を描いてから制作を準備する。選手・会場・審査員はすぐ操作できる。
     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -494,13 +520,13 @@ export async function playDuelMenu(ui) {
     config.roomAction = retry.shop ? "create" : "join";
     config.bestOf = retry.bestOf ?? 1;
     if (retry.shop) {
-      config.rival = withSeat(duelStage(retry.shop), retry.seat);
+      config.rival = duelVenue(retry);
       restoreShop = true;
     }
   }
   config.player = playableProfile(ui.canSelect, config.player);
   // 作成の再試行では通常席（seatなし）も含めて初戦の抽選をやり直さない。
-  if (!restoreShop) config.rival = withSeat(config.rival, drawSeat());
+  if (!restoreShop) config.rival = drawVenue(config.rival.id);
   for (;;) {
     ui.music("duel");
     const start = await setup(ui, config);
@@ -509,6 +535,6 @@ export async function playDuelMenu(ui) {
     const action = await game.freeBattle(ui, config, start);
     if (action === "challenge") return action;
     if (!config.code) config.roomAction = "create";
-    config.rival = withSeat(duelStage(config.rival.id), drawSeat());
+    config.rival = drawVenue(config.rival.id);
   }
 }

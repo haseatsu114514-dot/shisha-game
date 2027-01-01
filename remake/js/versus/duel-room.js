@@ -1,6 +1,7 @@
 import { ROOM_RULES } from "./room-version.js";
 import { duelStage, FIGHTER_NAMES } from "./rules.js";
 import { fetchRoom } from "./room-api.js";
+import { validBench } from "./duel-panel.js";
 
 // 合言葉は部屋の入口。自分の席に戻る鍵は招待URLに載せず、このタブだけに持つ。
 const KEY = "suien_versus_room_v2";
@@ -75,7 +76,8 @@ function pending() {
       && typeof body?.name === "string" && typeof body.character === "string"
       && (action === "join" ? validCode(body.code)
         : action === "create" && typeof body.shop === "string" && (body.code === undefined || validCode(body.code))
-          && (body.seat == null || typeof body.seat === "string") && [1, 3].includes(body.bestOf ?? 1))) {
+          && (body.seat == null || typeof body.seat === "string") && (body.bench === undefined || validBench(body.bench))
+          && [1, 3].includes(body.bestOf ?? 1))) {
     return pendingOpen;
   }
   remember(null);
@@ -92,9 +94,9 @@ export function pendingSelection(invite) {
 }
 
 // 入力順や省略された既定値に依存せず、作成・参加に必要な項目だけを控える。
-function selection(action, { name, character, code, shop, seat, bestOf = 1 }) {
+function selection(action, { name, character, code, shop, seat, bench, bestOf = 1 }) {
   return action === "join" ? { name, character, code: code.trim().toUpperCase() }
-    : { name, character, shop, seat: seat ?? undefined, bestOf, ...(code && { code: code.trim().toUpperCase() }) };
+    : { name, character, shop, seat: seat ?? undefined, ...(bench && { bench }), bestOf, ...(code && { code: code.trim().toUpperCase() }) };
 }
 
 function opening(action, body) {

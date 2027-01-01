@@ -6,7 +6,7 @@ import { MOB_ART } from "../../previews/portrait-stage/mob-art.mjs";
 import { DRAW_MAX, WEIGHTS, judgeWeights, drawPoints } from "../core/judge-preferences.js";
 import { GENRES } from "../core/flavor-genres.js";
 import { FLAVORS as SHELF } from "../daily/floor-flavors.js";
-import { GACHA_CAST, STARTER_FIGHTERS, unlockedStages } from "./roster.js";
+import { GACHA_CAST, STAGE_CAST, STARTER_FIGHTERS, unlockedStages } from "./roster.js";
 
 export const MIX_LIMIT = 6;
 export const FLAVORS = {
@@ -367,15 +367,15 @@ function storyFlavors(defeated, extra = []) {
 }
 
 // rosterV 2: クラウドが初期選手からくじ解放へ移った版。旧セーブの移行判定に使う。
-const emptyMeta = () => ({ coins: 0, unlocks: [], extraFlavors: [], gachaTutorial: false, rosterV: 2 });
+const emptyMeta = () => ({ coins: 0, unlocks: [], stages: [], extraFlavors: [], gachaTutorial: false, rosterV: 2 });
 
 export function freshProgress(clears = 0) {
   return { xp: 0, defeated: [], flavors: storyFlavors([]), clears, mix: {}, gramsUsed: {}, elapsedMs: 0, ...emptyMeta() };
 }
 
 // 記念カードの「最初から」。今周の戦績と店の報酬だけを戻し、コインとくじの獲得分は残す。
-export function nextRound({ clears, coins, unlocks, extraFlavors, gachaTutorial, paidDuels, pendingGacha }) {
-  return { ...freshProgress(clears), coins, unlocks: [...unlocks], gachaTutorial,
+export function nextRound({ clears, coins, unlocks, stages, extraFlavors, gachaTutorial, paidDuels, pendingGacha }) {
+  return { ...freshProgress(clears), coins, unlocks: [...unlocks], stages: [...stages], gachaTutorial,
     ...(paidDuels && { paidDuels }), ...(pendingGacha && { pendingGacha }),
     extraFlavors: [...extraFlavors], flavors: storyFlavors([], extraFlavors) };
 }
@@ -384,8 +384,8 @@ export function stagesFor(progress) {
   return [...RIVALS, ...unlockedStages(progress, RIVALS[0].judges)];
 }
 
-// 店の選択は手元の解放状況に従う。招待・開票では主催者が選んだ店を両席で同じように復元する。
-const duelStages = stagesFor({ unlocks: GACHA_CAST.map(row => row.id) });
+// 店の選択は手元の解放状況に従う。招待・開票では、持っていない店も両席で同じように復元する。
+const duelStages = stagesFor({ stages: STAGE_CAST.map(row => row.id) });
 export const duelStage = id => duelStages.find(stage => stage.id === id);
 
 // 選手選択・結果・挑戦状・通信で共通の名簿。クラウド含むくじ解放組は GACHA_CAST から引く。
@@ -486,14 +486,16 @@ export function loadProgress(unavailable = freshProgress()) {
     const unlocks = Array.isArray(data.unlocks) ? [...new Set(data.unlocks)].filter(id => GACHA_CAST.some(row => row.id === id)) : [];
     // クラウドが初期選手だった旧セーブは、使えていた分を解放済みとして引き継ぐ。
     if (data.rosterV !== 2 && !unlocks.includes("kuraudo")) unlocks.push("kuraudo");
+    // 選手を引くと店も一緒に開いていた頃のセーブは、使えていた店をそのまま引き継ぐ。
+    const stages = [...new Set(Array.isArray(data.stages) ? data.stages : unlocks)].filter(id => STAGE_CAST.some(row => row.id === id));
     const progress = { xp: count(data.xp), defeated, flavors, clears, mix: lastMix, gramsUsed, elapsedMs,
-      coins: count(data.coins), unlocks, extraFlavors, gachaTutorial: data.gachaTutorial === true, rosterV: 2 };
+      coins: count(data.coins), unlocks, stages, extraFlavors, gachaTutorial: data.gachaTutorial === true, rosterV: 2 };
     if (validDifficulty(data.difficulty)) progress.difficulty = data.difficulty;
     // 未確認の札は表示だけを復元する。獲得済みのIDを最大10件、重複なしで受け取る。
     const pending = data.pendingGacha;
+    const owned = new Map([["character", unlocks], ["stage", stages], ["flavor", extraFlavors]]);
     if (progress.gachaTutorial && Array.isArray(pending) && pending.length > 0 && pending.length <= 10
-        && pending.every(card => card?.kind === "character" ? unlocks.includes(card.id)
-          : card?.kind === "flavor" && extraFlavors.includes(card.id))
+        && pending.every(card => owned.get(card?.kind)?.includes(card.id))
         && new Set(pending.map(card => card.kind + ":" + card.id)).size === pending.length) {
       progress.pendingGacha = pending.map(({ kind, id }) => ({ kind, id }));
     }

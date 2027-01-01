@@ -12,3 +12,16 @@ export function fetchRoom(action, options) {
     redirect: "error", cache: "no-store", referrerPolicy: "no-referrer",
   });
 }
+
+// 対戦サーバーが動いているか。bench が付くのは、店の常連十人から引いた三人と、二人の店の共有に対応した版。
+// つながらなかった時は覚えず、次に友達と遊ぶ時に確かめ直す。
+let status;
+export async function roomStatus() {
+  try {
+    if (status) return status;
+    const response = await fetchRoom("status", { signal: AbortSignal.timeout(1500) });
+    const reply = response.ok ? await response.json() : null;
+    if (reply?.ok === true) status = reply;
+    return status ?? null;
+  } catch { return null; }
+}

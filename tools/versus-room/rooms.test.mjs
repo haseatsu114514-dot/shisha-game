@@ -360,6 +360,50 @@ test("三本勝負の抽選は未使用店だけ。終了後は最初の店も�
   assert.deepEqual(third.wins, [1, 1]);
 });
 
+test("二人のどちらかが持つ店だけを選べる。替えたら準備をやり直し、使い終えた店へは戻れない", async t => {
+  const { post, tick } = await local(t);
+  const create = { ...player, shop: "naru", bench: "123", stages: ["rio"], bestOf: 3, code: "PUFF23", attempt: "a".repeat(48) };
+  for (const bench of [undefined, "121", "923", "1234", ["123"]]) await post("create", { ...create, bench }, 400);
+  await post("create", { ...create, stages: ["naru"] }, 400);
+  const host = await post("create", create);
+  assert.deepEqual([host.bench, host.stages], ["123", ["rio"]]);
+  const join = { ...player, code: host.code };
+  // 更新前のゲームは登録の三人を見せるので、違う顔ぶれのまま対戦を始めない。
+  assert.deepEqual(await post("join", join, 409), { error: "version" });
+  const guest = await post("join", { ...join, stages: ["samechan"] });
+  assert.deepEqual(guest.stages, ["rio", "samechan"]);
+  let a = auth(host), b = auth(guest);
+  const ready = async (seat, shop) => (await post("ready", { ...seat, shop })).players.map(p => p.ready);
+  for (const shop of ["hiyori", "toString", undefined]) await post("stage", { ...b, shop }, 400);
+  assert.equal((await post("stage", { ...b, shop: "samechan" })).shop, "samechan");
+  // 店を替えた後でも、応答だけを失った作成者は元の席に戻れる。
+  assert.deepEqual(auth(await post("create", create)), a);
+  assert.deepEqual(await ready(b, "samechan"), [false, true]);
+  const swapped = await post("stage", { ...a, shop: "rio" });
+  assert.deepEqual(swapped.series.shops, ["rio"]);
+  assert.ok(swapped.players.every(p => !p.ready));
+  // 入れ違いに届いた、前の店への「準備完了」では始めない。
+  assert.deepEqual(await ready(b, "samechan"), [false, false]);
+  await ready(b, "rio");
+  await ready(a, "rio");
+  await post("stage", { ...a, shop: "samechan" }, 409);
+  tick(3000);
+  await post("submit", { ...a, entry });
+  await post("submit", { ...b, entry: failed });
+  await post("stage", { ...a, shop: "samechan" }, 409);
+  await post("rematch", a);
+  const next = await post("rematch", b);
+  b = auth(next);
+  assert.equal(next.phase, "lobby");
+  await post("stage", { ...b, shop: "rio" }, 400);
+  assert.deepEqual((await post("stage", { ...b, shop: "samechan" })).series, { wins: [1, 0], shops: ["rio", "samechan"], rounds: [{ winner: 0, votes: [3, 0] }] });
+  // 更新前のゲームが作った部屋には、登録の三人のまま入る。
+  const old = await post("create", player);
+  const visitor = await post("join", { ...player, code: old.code, stages: ["rio"] });
+  assert.ok(!("bench" in visitor) && !("stages" in visitor));
+  await post("stage", { ...auth(visitor), shop: "naru" }, 409);
+});
+
 test("提供順や送信時の申告によらず、対戦開始時の席と配合で味を判定する", async t => {
   const { post, tick } = await local(t);
   async function play(cup) {
@@ -412,7 +456,7 @@ test("回線が戻るまで開始を待つ。提供した席は離れても一�
 
 test("APIは部屋一覧を返さず、意図しない送信元・形式・プロフィールを拒否", async t => {
   const { post, url } = await local(t);
-  assert.deepEqual(await (await fetch(url + "status")).json(), { ok: true, rules: ROOM_RULES });
+  assert.deepEqual(await (await fetch(url + "status")).json(), { ok: true, rules: ROOM_RULES, bench: true });
   assert.deepEqual(await post("create", { ...player, rules: "old" }, 409), { error: "version" });
   assert.deepEqual(await post("create", { ...player, rules: undefined }, 409), { error: "version" });
   assert.equal((await fetch(url + "rooms")).status, 404);
@@ -645,12 +689,11 @@ test("別々のリクエストで同時に作成・提供・再戦しても同�
   await assert.rejects(call("create", custom), { status: 409, message: "taken" });
   assert.equal((await call("state", auth(owner))).players[1], null);
   await call("leave", auth(owner));
-  const request = { ...player, shop: "hiyori", seat: "bun", bestOf: 3, attempt: "a".repeat(48) };
+  const request = { ...player, shop: "hiyori", seat: "bun", bench: "405", stages: ["hiyori"], bestOf: 3, attempt: "a".repeat(48) };
   const [a, retry] = await Promise.all([call("create", request), call("create", request)]);
   assert.deepEqual(auth(a), auth(retry));
-  const b = await call("join", { ...player, code: a.code, attempt: "b".repeat(48) });
-  assert.equal(b.shop, "hiyori");
-  assert.equal(b.seat, "bun");
+  const b = await call("join", { ...player, code: a.code, stages: ["rio"], attempt: "b".repeat(48) });
+  assert.deepEqual([b.shop, b.seat, b.bench, b.stages], ["hiyori", "bun", "405", ["rio", "hiyori"]]);
   const both = action => Promise.all([a, b].map(seat => call(action, auth(seat))));
   await both("ready");
   now += 3_001;
