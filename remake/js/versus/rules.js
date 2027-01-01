@@ -242,39 +242,75 @@ export function nextOpponent({ defeated, challenger }, rivals = RIVALS) {
   return open.find(r => r.id === challenger) ?? open[0] ?? FINAL;
 }
 
-// ストーリーの投票だけに適用。順路によらず同じ訪問数なら同じ基準で、再戦でも下げない。
-function lineFor(rival, progress) {
+// 投票と敗因の見積もりで、各席の出来・味の比重・合格点を共有する。再戦でも基準は下げない。
+function storyPanel(rival, progress, score, steps) {
   const { lines } = storyDifficulty(progress.difficulty);
-  if (rival.id === TRUE_FINAL.id) return lines.mecha;
-  if (rival.id === FINAL.id) return lines.doctor;
-  return lines.shops[Math.min(lines.shops.length - 1, progress.defeated.length)];
+  if (isFinalBattle(rival.id)) {
+    const mecha = rival.id === TRUE_FINAL.id;
+    const [base, adam, sumi] = mecha ? lines.mecha : lines.doctor;
+    return [base, base, base, adam, sumi].map(need =>
+      ({ need, work: score, tasteWeight: lines.taste[mecha ? 5 : 4], steamLoss: 0 }));
+  }
+  const i = Math.min(lines.shops.length - 1, progress.defeated.length);
+  // 普通の両端の常連は蒸らしを重視。総合点に対する補正は最大15点。
+  const focus = lines.steamWeight && Number.isFinite(steps?.steam)
+    ? Math.max(-15, Math.min(15, (steps.steam - score) * lines.steamWeight)) : 0;
+  const regular = {
+    need: lines.shops[i] + (lines.offsets?.[rival.id]?.[i] ?? 0),
+    work: score + focus, steamLoss: Math.max(0, -focus),
+    tasteWeight: i === 0 ? lines.introTaste ?? lines.taste[i] : lines.taste[i],
+  };
+  return [regular, { need: lines.b[i], work: score, tasteWeight: lines.taste[i], steamLoss: 0 }, regular];
 }
 
 // 蒸らしの雑念も、撃破した人数で一段ずつ激しくなる（craft/steam-patterns.js の STEAM_STAGES）。
 const STEAM_STAGE = ["practice", "local", "prefectural", "national", "world"];
 export const steamStage = ({ defeated }) => STEAM_STAGE[Math.min(4, defeated.length)];
 
-// 水煙VSは調整なし。仕上がりの点で評価し、味の好みは投票にだけ効かせる。
+// フリー対戦は調整なし。仕上がりの点で評価し、味の好みは投票にだけ効かせる。
 export const SSS_SCORE = 93;
 export const VS_FLOORS = Object.freeze([0, 50, 65, 80, 87, 90, SSS_SCORE]);
 // 画面に出す小数1桁でランクを決め、「93点なのにSS」にならないようにする。
 export const versusGrade = score => craftRankProgress(Math.round(score * 10) / 10, VS_FLOORS).grade;
 
+// ストーリーだけ、四つの操作で最も苦手な工程を少し重く見る。完成品質は平均にのみ含む。
+export const STORY_FLOORS = Object.freeze([0, 50, 65, 80, 87, 91, 95.2]);
+const SKILLS = { holes: "穴あけ", heat: "炭焼き", steam: "蒸らし", pull: "吸い出し" };
+const SSS_MIN = 90;
+const weakStep = steps => Object.keys(SKILLS).find(id => !(steps?.[id] >= SSS_MIN));
+
+export function storyScore(raw, steps) {
+  const scores = Object.keys(SKILLS).map(id => steps?.[id]).filter(Number.isFinite);
+  return raw - .05 * (raw - Math.min(raw, ...scores));
+}
+
+export function storyGrade(score, steps) {
+  const grade = craftRankProgress(Math.round(score * 10) / 10, STORY_FLOORS).grade;
+  return grade === "SSS" && weakStep(steps) ? "SS" : grade;
+}
+
+function sssHint(score, steps) {
+  const left = (Math.round(STORY_FLOORS.at(-1) * 10) - Math.round(score * 10)) / 10;
+  if (left > 0) return "SSSまであと" + left + "点";
+  return "SSSには" + SKILLS[weakStep(steps)] + SSS_MIN + "点";
+}
+
 // 審査員が見るのは三つだけ: 上手にできたか（出来の点）・吸い感・味（2026-12-25 オーナー）。どれも審査員データか作業中の画面に出ている。
 // 味は、入れた割合で好き度を平均する。大好きな味が半分か、好きな味だけなら満点で、そこから離れるほど引く。
-// 吸い感と味は満点からの差を技術点の単位に換算。満点で必要な技術点は全員共通で、好物のおまけは別枠。
+// 吸い感と味は満点からの差を技術点の単位に換算。合格点は席ごとに決まり、好物のおまけは別枠。
 const LIKING = { 大好き: 2, 好き: 1, ふつう: 0, 苦手: -2 };
-// ストーリーでは味を外したときの減点だけを1割抑える。好物と店全体の加点はそのまま。
-const STORY_TASTE_WEIGHT = .9;
-const PREFERENCE_BONUS = 5; // 吸い感と味が両方満点のときの上乗せ。合格に必要な技術点は従来どおり。
+const PREFERENCE_BONUS = 4;
+const STORY_AROUND = .5;
 const TASTE = { best: 2.5, worst: -10, slope: 10, even: .65 }; // 平均が even で差し引きゼロ
 // 隠しステータスの好物が 2g から入った時の上乗せ。初めから持っている葉（starter）は、本人に少しだけ。
 // ボスからもらった葉（gift）は、ほかの味がどうでも本人の味が満点になる。店の常連には強く刺さり、隣の二人もつられる（around）。
 // gift は、吸い感がひとつ違っても本人が先に喜ぶ大きさにする（つられた人だけが票を入れないように）。博士戦の店主（owner）は控えめ。
+// appraise の bonus はフリー対戦用。ストーリーの加点は下の storyTreat を使う。
 const TREAT = { grams: 2, starter: 1, gift: 4.5, owner: 2, around: 1.5 };
 const treated = (guest, mix) => mix[guest.flavor] >= TREAT.grams;
 const isGift = guest => !STARTERS.includes(guest.flavor);
 const treatOf = guest => !isGift(guest) ? TREAT.starter : guest.code ? TREAT.gift : TREAT.owner;
+const storyTreat = guest => !isGift(guest) ? TREAT.starter : guest.code ? 3 : 1.5;
 export const likingOf = (guest, taste) => guest.taste[taste] ?? "ふつう";
 // 配合時の人気度も、投票と同じ好き度で集計する。好物や配合比、得票の予想は含めない。
 export const preference = (guest, taste) => LIKING[likingOf(guest, taste)];
@@ -286,13 +322,14 @@ const tasteScore = liking => Math.max(TASTE.worst, Math.min(TASTE.best, TASTE.sl
 
 // 敗因の助言だけに使う。今出せる葉で吸い感満点、味と好物もそれぞれ最大と見積もる。
 // 同じ一台で同時に満たせない条件も足し、配合や吸い感だけで挽回できる可能性を残す。
-export function needsMoreStoryWork(rival, progress, score) {
+export function needsMoreStoryWork(rival, progress, score, steps) {
   if (!Number.isFinite(score)) return false;
   const leaves = (progress.flavors ?? []).filter(id => Object.hasOwn(LEAF_TASTES, id));
   if (!leaves.length || !rival.judges.length) return false;
   const stock = new Set(leaves);
-  const need = lineFor(rival, progress);
-  return rival.judges.every(guest => {
+  const panel = storyPanel(rival, progress, score, steps);
+  return rival.judges.every((guest, i) => {
+    const { need, work, tasteWeight } = panel[i];
     const hasTreat = stock.has(guest.flavor);
     const bestLiking = Math.max(...leaves.map(id => {
       const tastes = LEAF_TASTES[id];
@@ -300,10 +337,10 @@ export function needsMoreStoryWork(rival, progress, score) {
     }));
     const taste = hasTreat && isGift(guest) ? TASTE.best : tasteScore(bestLiking);
     const weights = judgeWeights(guest);
-    const tasteLoss = (TASTE.best - taste) * weights.taste / weights.tech * STORY_TASTE_WEIGHT;
+    const tasteLoss = (TASTE.best - taste) * weights.taste / weights.tech * tasteWeight;
     const around = !isFinalBattle(rival.id) && rival.judges.some(other =>
-      other !== guest && isGift(other) && stock.has(other.flavor)) ? TREAT.around : 0;
-    const maximum = score + PREFERENCE_BONUS + (hasTreat ? treatOf(guest) : 0) + around - tasteLoss;
+      other !== guest && isGift(other) && stock.has(other.flavor)) ? STORY_AROUND : 0;
+    const maximum = work + PREFERENCE_BONUS + (hasTreat ? storyTreat(guest) : 0) + around - tasteLoss;
     return maximum < need - 1e-8;
   });
 }
@@ -347,18 +384,21 @@ const SHARED = {
 
 export function judge(rival, progress, craft) {
   const { failed, mix } = craft;
-  const score = failed ? 0 : craft.score;
-  const need = lineFor(rival, progress);
+  const score = failed ? 0 : storyScore(craft.score, craft.steps);
+  const panel = storyPanel(rival, progress, score, craft.steps);
   // もらった葉が誰かの好物なら、その店がわく。博士戦の店主たちは、隣につられない。
   const lively = !isFinalBattle(rival.id) && !failed && rival.judges.some(guest => isGift(guest) && treated(guest, mix));
+  const swayed = [];
   const ballots = rival.judges.map((guest, i) => {
     const say = mood => guest[mood] ?? SHARED[mood]?.[i] ?? guest.win;
     if (failed) return { ...guest, winner: rival.id, line: say(failed), marks: [] };
-    const { work, feel, taste, feelLoss, tasteLoss: rawTasteLoss, bonus, share, treat } = appraise(guest, craft);
-    const tasteLoss = rawTasteLoss * STORY_TASTE_WEIGHT;
-    const around = lively && !(treat && isGift(guest)) ? TREAT.around : 0;
+    const { need, work, tasteWeight, steamLoss } = panel[i];
+    const { feel, taste, feelLoss: draw, tasteLoss: flavor, share, treat } = appraise(guest, craft);
+    const feelLoss = draw * 1.1, tasteLoss = flavor * tasteWeight;
+    const bonus = treat ? storyTreat(guest) : 0;
+    const around = lively && !(treat && isGift(guest)) ? STORY_AROUND : 0;
     const value = work + PREFERENCE_BONUS + bonus + around - (feelLoss + tasteLoss);
-    const winner = value >= need ? "hajime" : value > need - 3 ? null : rival.id;
+    const winner = value >= need ? "hajime" : value > need - 1.5 ? null : rival.id;
     // 決勝の審査員は、好物の葉が入った時だけ好みが当たったと言う。常連は、いちばん好きな味がはっきり出ていればいい。
     const pleased = treat || (guest.code && taste >= 0 && share[favoriteTaste(guest)] >= 1 / 3);
     const spoiled = taste < 0 && Object.keys(guest.taste).some(id => guest.taste[id] === "苦手" && share[id] >= 1 / 6);
@@ -367,23 +407,31 @@ export function judge(rival, progress, craft) {
       : spoiled ? "spoiled" : pleased ? "hitLoss" : "lose";
     // 内訳には三つとも出す。出来は、好みも好物も全部合わせても届かない点なら×。好物に当たった票は、味の代わりに「好物」と明かす。
     // 決勝は三角とのずれも含め、味の◎が最低点（0点）でも票が入る出来から◎にする。
-    const most = PREFERENCE_BONUS + treatOf(guest) + (isFinalBattle(rival.id) || isGift(guest) ? 0 : TREAT.around);
+    const most = PREFERENCE_BONUS + storyTreat(guest) + (isFinalBattle(rival.id) || isGift(guest) ? 0 : STORY_AROUND);
     const mark = (points, good, fair) => points >= good ? "◎" : points >= fair ? "△" : "×";
     const w = judgeWeights(guest);
-    const goodWork = isFinalBattle(rival.id) ? need - PREFERENCE_BONUS + feelLoss + TASTE.best * w.taste / w.tech * STORY_TASTE_WEIGHT : need;
+    const goodWork = isFinalBattle(rival.id) ? need - PREFERENCE_BONUS + feelLoss + TASTE.best * w.taste / w.tech * tasteWeight : need;
     const marks = [
       ["出来", mark(work, goodWork, need - most)],
       ["吸い感", feel > 1 ? "◎" : feel === 1 ? "○" : "△"],
       treat && taste >= 0 ? ["好物", "◎"] : ["味", mark(taste, 0, -TASTE.slope * TASTE.even)],
     ];
     // 出来の不足分には好物・周囲の加点を反映し、味や吸い感の減点と二重に数えない。
-    const loss = { work: need - (work + PREFERENCE_BONUS + bonus + around), taste: tasteLoss, feel: feelLoss, liked: pleased };
+    const loss = { work: need - (work + PREFERENCE_BONUS + bonus + around),
+      taste: tasteLoss, feel: feelLoss, liked: pleased, steamLoss };
+    if (mood === "swayed") swayed.push(i);
     return { ...guest, winner, line: say(mood), marks, loss };
   });
+  // 好物の本人から票が入らなかった時は、隣が投票に釣られたように言わせない。
+  if (ballots[1]?.winner !== "hajime") {
+    for (const i of swayed) ballots[i].line = ballots[i].win;
+  }
   // 同票なら演出側で一度だけ決選する。見送りを得票に置き換えない。
   const votesFor = id => ballots.filter(vote => vote.winner === id).length;
   const playerVotes = votesFor("hajime");
-  return { score, grade: versusGrade(score), ballots, playerVotes, rivalVotes: votesFor(rival.id),
+  const grade = storyGrade(score, craft.steps);
+  return { score, grade, sssHint: grade === "SS" ? sssHint(score, craft.steps) : null,
+    ballots, playerVotes, rivalVotes: votesFor(rival.id),
     perfect: playerVotes === ballots.length }; // 全員の票を取った「完全勝利」。見送りがいれば、ふつうの勝利
 }
 

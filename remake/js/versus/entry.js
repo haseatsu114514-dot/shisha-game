@@ -16,7 +16,7 @@ import { judgesButton } from "./judges-button.js";
 import { castArt, castName } from "./cast.js";
 import { victoryMark } from "./victory-mark.js";
 import { FINAL, TRUE_FINAL, RIVALS, rivalsForRound, FLAVORS, nextRound, loadProgress, canSelectFighter,
-  nextOpponent, completeMatch, isFirstMatch, isFinalBattle, storyBoss, lossCount, SSS_SCORE } from "./rules.js";
+  nextOpponent, completeMatch, isFirstMatch, isFinalBattle, storyBoss, lossCount } from "./rules.js";
 import { maybeTutorial, openGacha } from "./gacha.js";
 import { coinIcon, coinReward } from "./coins.js";
 import { VS_OFFICIAL_X_URL } from "./links.js";
@@ -712,13 +712,13 @@ function scorePanel(rival, match, game, reviewing, focusVote) {
   const quality = !failed && el("span.sv-quality", [
     el("span", "一台の出来"),
     el("b", [
-      Number(score.toFixed(1)) + "点",
+      Math.round(score * 10) / 10 + "点",
       el("img", {
         src: rankUrl(grade), alt: "ランク " + grade,
         onerror: event => event.currentTarget.replaceWith(el("i", { text: grade, "aria-label": "ランク " + grade })),
       }),
     ]),
-    grade === "SS" && el("small", "SSSまであと" + Number((SSS_SCORE - score).toFixed(1)) + "点"),
+    match.sssHint && el("small", match.sssHint),
   ]);
   // 得票欄は開票時と同じく、はじめが黄・相手がピンク。同票の決選結果は票数に加えない。
   const scoreName = rival.id === TRUE_FINAL.id ? "ダークメカ" : rival.name;
