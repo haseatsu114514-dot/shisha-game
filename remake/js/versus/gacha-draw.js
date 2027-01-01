@@ -1,8 +1,23 @@
 // #6452 の一括抽選。保存が済むまで画面に結果を渡さない。金額と引ける枚数は表示と抽選で共通。
-import { FLAVORS, shortFlavor } from "./rules.js";
+import { FLAVORS, PROGRESS_KEY, shortFlavor } from "./rules.js";
 import { GACHA_CAST, gachaPool } from "./roster.js";
 
 const flavorsLeft = progress => Object.keys(FLAVORS).filter(id => !progress.flavors.includes(id));
+
+// 保存直後、別タブにはまだ古い localStorage が見えることがある。
+// くじの獲得数は周回をまたいで必ず増える。同じ枚数からの抽選だけを結果確認まで押さえ、
+// 新しい記録を読んだタブの次の抽選や、対戦報酬の保存は待たせない。
+export function reserveDraw(progress, locks = globalThis.navigator?.locks) {
+  if (!locks) return () => {}; // 非対応の環境でも保存時の進行照合は行う。
+  const count = progress.unlocks.length + progress.extraFlavors.length;
+  return new Promise((grant, reject) => {
+    locks.request(PROGRESS_KEY + ":draw:" + count, { ifAvailable: true }, lock => {
+      if (!lock) return grant(null);
+      // ロックを取得した時点で呼び出し元に解放用の関数を渡す。
+      return new Promise(release => grant(release));
+    }).catch(reject);
+  });
+}
 
 export function gachaAvailability(progress, { count = 1 } = {}) {
   const characters = gachaPool(progress).length;
