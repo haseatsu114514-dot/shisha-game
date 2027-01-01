@@ -3,7 +3,7 @@
 // それまではプレースホルダ表示で、抽選・解放・保存・挨拶の口は完成形として動く。
 import { el } from "../core/util.js";
 import { FLAVORS, shortFlavor, saveProgress } from "./rules.js";
-import { GACHA_CAST, gachaPool } from "./roster.js";
+import { gachaPool } from "./roster.js";
 import { greetingText } from "./gacha-greetings.js";
 
 // #6479 納品物の差し替え口。ファイル配置後に各パスを有効化するだけでよい。
@@ -59,8 +59,8 @@ export function gachaAvailability(progress, { tutorial = false } = {}) {
 function prizeText(prize) {
   if (!prize) return "これ以上は出ないよ";
   return prize.kind === "character"
-    ? prize.name + "が使えるようになったッ！ " + prize.shop + "でも対戦できるよ"
-    : prize.name + "が棚に並んだッ！ 何度でも使えるよ";
+    ? prize.name + "が対戦で使えるようになったッ！ " + prize.shop + "でも対戦できるよ"
+    : prize.name + "が対戦で使えるようになったッ！ 何度でも使えるよ";
 }
 
 const DRAW_MS = 1200;
@@ -87,8 +87,8 @@ export function openGacha({ progress, save, sound, tutorial = false }) {
     const greeting = el("div.sv-gacha-greeting", { hidden: true }, [
       el("b.sv-gacha-greeting-name"),
       el("p.sv-gacha-greeting-text"),
+      el("p.sv-gacha-greeting-note", "対戦で使えるようになったよ"),
     ]);
-    const collection = el("div.sv-gacha-collection");
     const pull = el("button.sv-go", { type: "button" });
     const skip = el("button.sv-back", { type: "button", text: "スキップ", hidden: true });
     const next = el("button.sv-go", { type: "button", text: "次へ", hidden: true });
@@ -110,7 +110,6 @@ export function openGacha({ progress, save, sound, tutorial = false }) {
       el("div.sv-gacha-stage", [king, card]),
       message,
       greeting,
-      collection,
       el("footer", [pull, skip, next, back, close]),
     ]);
 
@@ -122,20 +121,6 @@ export function openGacha({ progress, save, sound, tutorial = false }) {
       img.onerror = () => { img.hidden = true; label.hidden = false; box.dataset.art = "placeholder"; };
       if (img.getAttribute("src") !== src) img.src = src;
       else if (img.complete && img.naturalWidth) img.onload();
-    };
-
-    const renderCollection = () => {
-      const unlocked = GACHA_CAST.filter(row => current.unlocks.includes(row.id)).length;
-      const flavorTotal = Object.keys(FLAVORS).length;
-      const flavorOwned = Object.keys(FLAVORS).filter(id => current.flavors.includes(id)).length;
-      collection.replaceChildren(
-        el("p.sv-gacha-collection-head", `隠しキャラ ${unlocked} / ${GACHA_CAST.length}　フレーバー ${flavorOwned} / ${flavorTotal}`),
-        el("ul.sv-gacha-collection-list", GACHA_CAST.map(row => {
-          const open = current.unlocks.includes(row.id);
-          // 未解放は名前・肩書きを出さない（博士もクリア前後を問わず「？」）。
-          return el("li", { dataset: { open: open ? "1" : "0" } }, open ? row.name : "？");
-        })),
-      );
     };
 
     const render = () => {
@@ -169,7 +154,6 @@ export function openGacha({ progress, save, sound, tutorial = false }) {
         message.textContent = avail.reason === "empty" ? "現在引ける景品はすべて獲得しました"
           : avail.reason === "coins" ? "コインが足りないよ" : "";
       }
-      renderCollection();
     };
 
     const setState = nextState => {
