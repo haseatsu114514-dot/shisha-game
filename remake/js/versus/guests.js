@@ -28,15 +28,15 @@ export function duelPortrait(id, face) {
   return `img/sprites/character_variants/new/${stem}/chr_${stem}_${face ?? "normal"}.webp`;
 }
 
-// 会話用の差分だけ。選手や投票札には加えず、第1章の通常絵は同じファイルを参照する。
+// 会話用の差分だけ。スミさんの通常顔もVS専用とし、ココタンの通常顔だけ第1章と共用する。
 const guestFaces = {
-  sumi: ["smile"], samechan: ["smile", "ventriloquism"], maki: ["smile", "excited"],
+  sumi: ["normal", "smile"], samechan: ["smile", "ventriloquism"], maki: ["smile", "excited"],
   tsumugi: ["normal", "smile"], sai: ["smile"], hiyori: ["sad", "smile"],
   mashiro: ["normal", "smile", "surprise"], kumicho: ["smile", "smug"],
   rio: ["smile"], ayatori: ["smile"], pakki: ["smile", "excited"],
 };
 export function guestPortrait(id, face) {
-  if (face === "normal" && (id === "sumi" || id === "pakki")) {
+  if (id === "pakki" && face === "normal") {
     return `img/sprites/character_variants/dot/${id}/chr_${id}_normal.webp`;
   }
   return guestFaces[id]?.includes(face) ? `img/ui/versus/dot/guests/${id}_${face}.webp` : null;
