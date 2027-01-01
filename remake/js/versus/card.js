@@ -1,4 +1,4 @@
-// 博士に勝った配合、撃破順、1周のタイムを同じ一枚に残す。
+// 最後の一台の配合、撃破順、1周のタイムを同じ一枚に残す。
 import { el } from "../core/util.js";
 import { flavorPackageArt } from "../daily/shop-product-art.js";
 import { buildFlavorCardData, formatFlavorCardGrams } from "../craft/flavor-card.js";
@@ -8,6 +8,7 @@ import { RIVALS, FLAVORS, shortFlavor } from "./rules.js";
 import { formatPlayTime } from "./timer.js";
 import { DESIGNS, prepareCard, printCard } from "./card-art.js";
 import { titleRecord } from "./epithet.js";
+import { coinIcon } from "./coins.js";
 import { chooseDifficulty } from "./difficulty-menu.js";
 import { storyDifficulty } from "./story-difficulty.js";
 
@@ -15,7 +16,9 @@ const mark = path => el("span", { "aria-hidden": "true",
   html: `<svg viewBox="0 0 24 24"><path d="${path}"/></svg>` });
 const loupe = () => mark("M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M10 7v6");
 
-export async function showCard(progress, onRestart, sound = () => {}, onTitle, onTrailer, onEnding) {
+export async function showCard(progress, {
+  sound, current, onTitle, onDuel, onGacha, onRestart, onExtra, onEnding, hasCredits,
+}) {
   const flavors = Object.fromEntries(Object.entries(FLAVORS).map(([id, name]) => [id, { name }]));
   const { rows } = buildFlavorCardData({ mix: progress.mix, flavors });
   const mix = rows.map(r => r.name + formatFlavorCardGrams(r.grams));
@@ -102,36 +105,80 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
     sound("confirm");
     onTitle();
   } }, [mark("M3 10 12 3l9 7v11h-6v-7H9v7H3Z"), "タイトルへ"]);
-  const preview = el("button.sv-replay-promo", { type: "button", onclick: () => {
+  const gift = el("button.sv-card-gift", { type: "button", onclick: () => {
     sound("confirm");
-    onTrailer();
-  } }, [
-    mark("M3 5h7l2 2 2-2h7v14h-7l-2 2-2-2H3zM12 7v14"), "おまけ",
-  ]);
-  const ending = onEnding && el("button.sv-card-ending", { type: "button", onclick: () => {
+    onExtra(gift, true);
+  } }, [mark("M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9C2 9 5 0 9 4l3 5 3-5c4-4 7 5-3 5"), "クリア特典"]);
+  const more = el("button.sv-card-more", {
+    type: "button", "aria-haspopup": "dialog", onclick: openMenu,
+  }, ["もっと遊ぶ", mark("M9 5l7 7-7 7")]);
+  const tools = el("div.sv-card-tools", [home, gift, more]);
+
+  function openMenu() {
     sound("confirm");
-    onEnding();
-  } }, [mark("M4 4h16v16H4zM8 4v16M16 4v16M4 9.3h4M4 14.7h4M16 9.3h4M16 14.7h4"), "エンディング"]);
-  const restart = el("button.sv-card-reset", { type: "button", async onclick() {
-    sound("cursor");
-    const difficulty = await chooseDifficulty(restart.closest("#versus"), sound);
-    if (!difficulty) return;
-    let allowUnsaved = false;
-    const confirm = el("div.sv-reset", { role: "dialog", "aria-label": "次の周回", "aria-modal": "true" }, [
-      el("p", "今のカードを消して「" + storyDifficulty(difficulty).label + "」で最初から遊びますか？"),
-      el("button.sv-go", { type: "button", text: "最初から遊ぶ", async onclick() {
-        confirm.inert = true; // 保存が終わるまで、周回を重ねて開始しない。
-        if (await onRestart(allowUnsaved, difficulty) !== false) return;
-        allowUnsaved = true;
-        confirm.inert = false;
-        confirm.querySelector("p").textContent = "この端末では新しい周回を保存できません";
-        this.textContent = "保存せずに遊ぶ";
-        confirm.querySelector(".sv-back").focus({ preventScroll: true });
-      } }),
+    const coins = el("b");
+    const gachaTitle = el("b");
+    const gachaHint = el("small");
+    function update() {
+      const { pendingGacha, coins: total } = current();
+      coins.textContent = total + "枚";
+      gachaTitle.textContent = pendingGacha ? "ガチャ結果" : "カードガチャ";
+      gachaHint.textContent = pendingGacha ? "引いたカードを見る" : "選手と舞台を解放";
+    }
+    const art = file => el("img", { src: "img/ui/versus/" + file + ".webp", alt: "" });
+    const option = (cls, content, action) => el("button." + cls, {
+      type: "button", async onclick({ currentTarget }) {
+        if (action !== onDuel) sound("cursor");
+        await action(currentTarget);
+        if (menu.isConnected) update();
+      },
+    }, content);
+    const duel = option("sv-card-duel", [
+      el("span", [el("b", "対戦モード"), el("small", "好きな選手で勝負")]),
+      el("i", [art("faces/hajime"), art("faces/naru")]),
+    ], onDuel);
+    const draw = option("sv-card-draw", [
+      el("span", [gachaTitle, gachaHint]),
+      el("i", [art("gacha/card/vanilla"), art("gacha/card/cola")]),
+    ], onGacha);
+    const restart = option("sv-card-reset", [
+      el("span", [el("b", "もう一周"), el("small", "難易度を選び直す")]),
+      el("i", [art("faces/dr_charcoal")]),
+    ], chooseNextRound);
+    const replay = option("sv-card-ending", [mark("M4 6h16v14H4zM8 2l4 4 4-4M10 10l5 3-5 3z"), "エンディング"], button => onEnding(button, true));
+    const roll = hasCredits && option("sv-card-credits", [mark("M4 4h16v16H4zM8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"), "スタッフロール"], button => onEnding(button, false));
+    const preview = option("sv-replay-promo", [mark("M4 3l16 9-16 9z"), "『水煙前線』の予告を見る"], button => onExtra(button, false));
+    const menu = el("div.sv-postgame", { role: "dialog", "aria-modal": "true", "aria-label": "もっと遊ぶ" }, [
+      el("div.sv-postgame-head", [el("h2", "もっと遊ぶ"), el("span", [coinIcon(), coins])]),
+      el("div.sv-postgame-play", [duel, draw, restart]),
+      el("div.sv-postgame-watch", [replay, roll, preview]),
     ]);
-    openSheet(restart, confirm);
-  } }, [mark("M4 4v6h6M4 10a8.5 8.5 0 1 1 1 7"), "最初から"]);
-  const tools = el("div.sv-card-tools", [home, preview, ending, restart]);
+    update();
+    openSheet(more, menu);
+    menu.querySelector(".sv-back").textContent = "記念カードに戻る";
+    duel.focus({ preventScroll: true });
+
+    async function chooseNextRound() {
+      const difficulty = await chooseDifficulty(restart.closest("#versus"), sound);
+      if (!difficulty) return;
+      let allowUnsaved = false;
+      const confirm = el("div.sv-reset", { role: "dialog", "aria-label": "次の周回", "aria-modal": "true" }, [
+        el("p", ["今の記念カードを消して", el("br"), "「" + storyDifficulty(difficulty).label + "」で次の周へ進みますか？"]),
+        el("small", "コインとガチャの景品は引き継ぎます"),
+        el("button.sv-go", { type: "button", text: "次の周へ進む", async onclick() {
+          confirm.inert = true;
+          if (await onRestart(allowUnsaved, difficulty) !== false) return;
+          allowUnsaved = true;
+          confirm.inert = false;
+          confirm.querySelector("p").textContent = "この端末では新しい周回を保存できません";
+          confirm.querySelector("small").textContent = "今の記念カードは端末に残ります";
+          this.textContent = "保存せずに遊ぶ";
+          confirm.querySelector(".sv-back").focus({ preventScroll: true });
+        } }),
+      ]);
+      openSheet(restart, confirm, menu);
+    }
+  }
   let active, flip, art;
   function newSelector(afterSelect) {
     const options = el("div.sv-designs", { role: "group", "aria-label": "フレーバーカードの絵柄" });

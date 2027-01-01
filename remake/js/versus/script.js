@@ -391,7 +391,7 @@ export const ending = {
     ["dr_charcoal", "一票ずつ 引き分けか ……今夜は 測らないでおこう", "smile"],
     ["hajime", "（勝負した人たちが みんな同じ煙の中にいる）", crowd],
     ["b", "今日の二回目 お願いします ……週14のうちの"],
-    ["tsumugi", "……博士戦の一台 カードにしました", "normal"],
+    ["tsumugi", "……最後の一台 カードにしました", "normal"],
     ["tsumugi", "……なくさないでください", "smile"],
     ["sumi", "はじめ ……この先は もっと広いぞ", "smile"],
     ["dr_charcoal", "黒いのは 試作にすぎない", "serious"],

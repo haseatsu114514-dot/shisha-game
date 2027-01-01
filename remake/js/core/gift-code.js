@@ -1,7 +1,7 @@
 // 侠煙堂の合言葉。言葉は共有でき、見つけた順にかかわらず今のセーブで各一回受け取れる。
 // 入力や発見場所は保存しない。配布を追加するときは、過去の受け取りと重ならない id を使う。
 import { state, autoSaveResult } from "./state.js";
-import { VS_PHRASE, VS_RAMUNE, VS_RIG_SKINS } from "./versus-gift.js";
+import { hasVersusClear, VS_RAMUNE, VS_RIG_SKINS } from "./versus-gift.js";
 import { claimSkin, ownsSkin } from "./tool-skins.js";
 import { giveRamune } from "./ramune.js";
 import { KUJI_TICKET_MAX } from "./rules.js";
@@ -15,12 +15,15 @@ export const BATH_GIFT = {
   id: "bath", phrase: "ゆげ", label: "湯上がりの包み",
   reward: { tickets: 1 },
 };
+// 水煙VSのセーブと、過去に控えた合言葉は同じ包みの受け取り口。受取履歴も共通。
+const VERSUS_GIFT = {
+  id: "versus", label: "水煙VS特典", reward: { skins: VS_RIG_SKINS, ramune: VS_RAMUNE },
+};
 // 告知で配る分は本編の手がかりに出さない。
 const GIFTS = [
   ENTRY_GIFT, BATH_GIFT,
   { id: "promo01", phrase: "ひばな", label: "催しの記念品", reward: { ramune: { id: "totemo_sugoi_ramune", count: 1 } } },
-  // 以前のクリア画面を控えていた人も、同じ包みを一度だけ受け取れる。
-  { id: "versus", phrase: VS_PHRASE, aliases: ["しょうりのいっぷく"], label: "水煙VS特典", reward: { skins: VS_RIG_SKINS, ramune: VS_RAMUNE } },
+  { ...VERSUS_GIFT, phrase: "いっぷく", aliases: ["しょうりのいっぷく"] },
 ];
 
 function normalize(value) {
@@ -46,7 +49,17 @@ export function receivedGiftCount(save) {
 export function checkGiftCode(value) {
   const phrase = normalize(value);
   const gift = GIFTS.find(item => item.phrase === phrase || item.aliases?.includes(phrase));
-  if (!gift) return { ok: false, reason: "invalid" };
+  return gift ? checkGift(gift) : { ok: false, reason: "invalid" };
+}
+
+export function checkVersusGift() {
+  if (!Number.isInteger(state?.chapter) || state.chapter < 2 || !hasVersusClear()) {
+    return { ok: false, reason: "unavailable" };
+  }
+  return checkGift(VERSUS_GIFT);
+}
+
+function checkGift(gift) {
   if (!state?.flags) return { ok: false, reason: "inactive" };
   if (hasGift(state, gift)) return { ok: false, reason: "owned", gift };
   const { tickets, ramune } = gift.reward;
@@ -58,7 +71,14 @@ export function checkGiftCode(value) {
 }
 
 export function redeemGiftCode(value) {
-  const check = checkGiftCode(value);
+  return redeemGift(checkGiftCode(value));
+}
+
+export function redeemVersusGift() {
+  return redeemGift(checkVersusGift());
+}
+
+function redeemGift(check) {
   if (!check.ok) return check;
 
   // 消耗しても再配布しない。特典と受け取りの印を同じセーブに書き、保存できなければ両方を戻す。
