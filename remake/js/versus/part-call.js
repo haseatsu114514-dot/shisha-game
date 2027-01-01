@@ -3,12 +3,12 @@
 // 初回の説明・相手の一言・3・2・1 は、見出しが去ってから始まる（looks/vertical/craft.js）。
 import { SE } from "../core/audio.js";
 import { el } from "../core/util.js";
+import { UI_ICONS } from "../core/ui-icons.js";
 import { craftIcon, STEP_ICONS } from "../looks/vertical/craft/step-icons.js";
 
-const HEART = '<path d="M12 20C5.5 15.2 3.5 12 3.5 8.9a4.4 4.4 0 0 1 8.5-1.5 4.4 4.4 0 0 1 8.5 1.5C20.5 12 18.5 15.2 12 20Z"/>';
 const PARTS = [
   ["water", "水入れ"], ["mix", "配合"], ["pack", "詰め"], ["holes", "穴あけ"],
-  ["heat", "炭焼き"], ["timer", "蒸らし", STEP_ICONS.steam], ["dodge", "雑念回避", HEART], ["pull", "吸い出し"],
+  ["heat", "炭焼き"], ["timer", "蒸らし", STEP_ICONS.steam], ["dodge", "雑念回避", UI_ICONS.heart], ["pull", "吸い出し"],
 ];
 // SHOW_MS は退場も含む表示時間。続けて押していた指で消えないよう、出てすぐの操作では引かない。
 const SHOW_MS = 1300, LEAVE_MS = 200, MIN_MS = 350;

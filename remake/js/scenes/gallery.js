@@ -14,6 +14,7 @@ import { printedPurikura, doodledPhoto } from "../core/purikura-photo.js";
 import { awardEntries, awardStats, scanAwards, awardKnownCharacters } from "../core/awards.js";
 import { AWARD_TIERS, AWARD_TIER_ORDER, FIRST_AWARD } from "../core/awards-data.js";
 import { awardArt } from "../core/award-art.js";
+import { rewardMark, tierMark } from "../core/reward-marks.js";
 import { rewardItems, claimStatus, claimableAwardIds, claimAward } from "../core/award-rewards.js";
 import { ENTRY_GIFT, receivedGiftCount } from "../core/gift-code.js";
 import { ALLEY_LOCATION, openBackAlley } from "../looks/vertical/back-alley.js";
@@ -62,37 +63,14 @@ export function awardRevealStage(e, { saves = [], reachedChapter = awardReachedC
   return e.locked ? "hint" : "available";
 }
 
-const REWARD_ICON_DIR = new URL("../../img/ui/awards/", import.meta.url).href;
-
-function rewardImage(kind) {
-  return el("img.gal-award-reward-icon", {
-    alt: "", loading: "lazy", decoding: "async", src: `${REWARD_ICON_DIR}reward-${kind}.webp`,
-  });
-}
+const rewardImage = src => el("img.gal-award-reward-icon", { src, alt: "", loading: "lazy", decoding: "async" });
 
 function rewardIcon({ kind, flavorId, amount, image }) {
-  if (kind === "purikura") {
-    return el("img.gal-award-reward-icon", {
-      src: "img/ui/awards/reward-purikura.svg", alt: "", loading: "lazy", decoding: "async",
-    });
-  }
   if (kind === "flavor") {
-    return flavorPackageArt(flavorId, 1.1, { unit: "em", lazy: true, fallback: () => rewardImage("flavor") });
+    return flavorPackageArt(flavorId, 1.1, { unit: "em", lazy: true, fallback: () => rewardImage("img/ui/awards/reward-flavor.webp") });
   }
-  if (kind === "exp") {
-    if (amount >= 2000) return rewardImage("exp-platinum");
-    if (amount >= 500) return rewardImage("exp-gold");
-    if (amount >= 200) return rewardImage("exp-blue");
-    return rewardImage("exp");
-  }
-  if (kind === "ramune") return el("img.gal-award-reward-icon", { src: image, alt: "", loading: "lazy", decoding: "async" });
-  if (kind === "money") {
-    if (amount >= 300000) return rewardImage("money-bundle");
-    if (amount >= 50000) return rewardImage("money-stack");
-    return rewardImage("money");
-  }
-  if (kind === "kuji") return rewardImage(kind);
-  return hidaneIcon(kind);
+  if (kind === "ramune") return rewardImage(image);
+  return rewardMark(kind, amount) || hidaneIcon(kind);
 }
 
 // 報酬は絵と中身だけを見せる。「報酬：」は読み上げにだけ残す。
@@ -117,7 +95,7 @@ export function galleryAwardsPanel(entries = awardEntries(), {
   const reachedChapter = awardReachedChapter(saves, clearedChapters);
   const tiers = el("div.gal-award-tiers", AWARD_TIER_ORDER.filter(tier => stats.byTier[tier]).map(tier =>
     el(`span.tier-${tier}`, { title: AWARD_TIERS[tier].label }, [
-      el("img", { src: AWARD_TIERS[tier].cup, alt: AWARD_TIERS[tier].label, decoding: "async" }),
+      tierMark(tier, AWARD_TIERS[tier].label),
       el("b", { text: `${stats.byTier[tier].earned}/${stats.byTier[tier].total}` }),
     ])));
   const row = e => {
@@ -144,7 +122,7 @@ export function galleryAwardsPanel(entries = awardEntries(), {
           el("span.gal-award-body", [
             el("strong.gal-award-name", { text: e.earned ? e.name : "？？？" }), status,
             el("span.gal-award-facts", [
-              el("span.gal-award-tier", [el("img", { src: tier.cup, alt: "", loading: "lazy", decoding: "async" }), tier.label]),
+              el("span.gal-award-tier", [tierMark(e.tier), tier.label]),
               hasReward ? awardRewardLine(rewards, stage === "concealed") : null,
               entryNote ? el("span.gal-gift-mark", "三日月のメモ") : null,
             ]),

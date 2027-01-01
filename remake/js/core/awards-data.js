@@ -14,10 +14,10 @@
 import { CHARACTER_STAMPS } from "./purikura-character-stamps.js";
 
 export const AWARD_TIERS = Object.freeze({
-  bronze: Object.freeze({ label: "ブロンズ", cup: "img/ui/awards/cup-bronze.webp" , frame: "img/ui/awards/tierframe-bronze.webp" }),
-  silver: Object.freeze({ label: "シルバー", cup: "img/ui/awards/cup-silver.webp" , frame: "img/ui/awards/tierframe-silver.webp" }),
-  gold: Object.freeze({ label: "ゴールド", cup: "img/ui/awards/cup-gold.webp" , frame: "img/ui/awards/tierframe-gold.webp" }),
-  platinum: Object.freeze({ label: "プラチナ", cup: "img/ui/awards/cup-platinum.webp" , frame: "img/ui/awards/tierframe-platinum.webp" }),
+  bronze: Object.freeze({ label: "ブロンズ", frame: "img/ui/awards/tierframe-bronze.webp" }),
+  silver: Object.freeze({ label: "シルバー", frame: "img/ui/awards/tierframe-silver.webp" }),
+  gold: Object.freeze({ label: "ゴールド", frame: "img/ui/awards/tierframe-gold.webp" }),
+  platinum: Object.freeze({ label: "プラチナ", frame: "img/ui/awards/tierframe-platinum.webp" }),
 });
 export const AWARD_TIER_ORDER = Object.freeze(["bronze", "silver", "gold", "platinum"]);
 /**

@@ -10,7 +10,7 @@ import { renderObject } from "../core/atelier.js";
 // 日常パート（calendar.js の runDaily）の HUD の MENU から開く。章別のMENUもここへ寄せていく。
 import { portraitOnly, syncMeasurePark } from "../core/portrait-mode.js";
 import { imgFileUrl } from "../core/img-file.js";
-import { uiIcon } from "../core/ui-icons.js";
+import { uiIcon, uiIconNode } from "../core/ui-icons.js";
 import { el as dom, yen } from "../core/util.js";
 import { menuPart, menuPips } from "../looks/vertical/menu-sheet.js";
 import { toolColors } from "../looks/vertical/tool-colors.js";
@@ -31,7 +31,7 @@ import { homeTrials, trialDayLabel } from "../core/growth-memory.js";
 import { levelGrowth } from "../core/growth-mode.js";
 import { personalSkill, levelRewards, nextLevelSkill, levelSkillCount, knownLevelSkills, REVIEW_EXP } from "../core/level-skills.js";
 import { MAX_LEVEL, growthEnabled, growthView, gaugeAt, hidaneTotal, openGrowthBoard } from "../core/growth.js";
-import { BOARD_KEYS, BOARD_JA, BOARD_WHERE, statTotal, statCount, perkTotals, perkIcon } from "../core/growth-board.js";
+import { BOARD_KEYS, BOARD_JA, BOARD_WHERE, statTotal, statCount, perkTotals, PERK_MARKS } from "../core/growth-board.js";
 import { returnToTitle } from "../scenes/saves.js";
 import { isRainy } from "./weather.js";
 import { shopClimate } from "./story-date.js";
@@ -948,7 +948,7 @@ function levelStatus(seen) {
     stats.length ? group(`成長した能力　${stats.length}`, "perks", () => [
       el("section.dm-card.dm-attributes", stats.map(({ key, name, bonus, hint }) =>
         el("div.dm-attribute", [
-          el("img", { src: imgFileUrl(`ui/growth_board/icons/${perkIcon(key)}.webp`), alt: "" }),
+          uiIconNode(PERK_MARKS[key], "ui-ic dm-attribute-mark"),
           el("div.dm-reward-info", [el("b", { text: name }), el("span", { text: hint })]),
           el("b.dm-stat-bonus", { text: bonus }),
         ]))),

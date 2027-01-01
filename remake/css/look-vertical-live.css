@@ -238,13 +238,14 @@
   }
 
   /* アワード: 左の紫に絵、右に名前と報酬 */
-  & .gal-awards { --award-bronze: #8d4a1c; --award-silver: #55617c; --award-gold: #8a6100; --award-platinum: #6a44b8; display: grid; align-content: start; }
+  & .gal-awards { --award-bronze: #8d4a1c; --award-silver: #55617c; --award-gold: #8a6100; --award-platinum: #6a44b8;
+    --mark-bronze: #bd6b30; --mark-silver: #8494b0; --mark-gold: #dc9d00; --mark-platinum: #a27bf0; --mark-violet: #8d5be0; --mark-blue: #3f86dc; --mark-amber: #cf7d1c; --mark-pink: #e25c9e; display: grid; align-content: start; }
   & .gal-award-summary {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--u); padding: calc(1.2 * var(--u)) calc(1.35 * var(--u)); border: var(--dot) solid var(--hairline); border-radius: calc(2 * var(--dot)); background: white; color: inherit;
     & strong { color: inherit; font: 700 var(--t-l)/1 var(--font); letter-spacing: 0; white-space: nowrap; & b { color: var(--vt-violet); font: italic 900 calc(3.1 * var(--u))/1 var(--vt-poster); } }
     & .gal-award-claim { flex: 1 1 100%; }
   }
-  & .gal-award-tiers { display: flex; flex-wrap: nowrap; gap: calc(1.1 * var(--u)); & span { gap: .25em; color: inherit; font: 700 var(--t-s)/1 var(--font); } & img { width: 1.6em; height: 1.6em; } }
+  & .gal-award-tiers { display: flex; flex-wrap: nowrap; gap: calc(1.1 * var(--u)); & span { gap: .25em; color: inherit; font: 700 var(--t-s)/1 var(--font); } & svg { width: 1.6em; height: 1.6em; } }
   & .gal-gift {
     display: flex; align-items: center; gap: var(--u); padding: .45em .75em;
     min-height: max(calc(46 * var(--dot)), calc(5.1 * var(--u))); border: 0; cursor: pointer;
@@ -279,8 +280,9 @@
   & .gal-award-detail[open] > .gal-award-toggle { background: none; }
   & .gal-award-name { color: inherit; font: 700 max(calc(14 * var(--dot)), calc(1.6 * var(--u)))/1.35 var(--font); }
   & .gal-award-facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .1em .9em; font: 700 var(--t-s)/1.45 var(--font); }
-  & .gal-award-tier { display: inline-flex; align-items: center; gap: .2em; color: var(--award-c); font: inherit; letter-spacing: 0; & img { width: 1.35em; height: 1.35em; object-fit: contain; } }
+  & .gal-award-tier { display: inline-flex; align-items: center; gap: .2em; color: var(--award-c); font: inherit; letter-spacing: 0; }
   & .gal-award-reward { display: contents; color: inherit; font: inherit; }
+  & .gal-award-reward-item > .award-mark { margin-inline-end: .28em; vertical-align: -.3em; }
   & .gal-award-reward-item > :is(.gal-award-reward-icon, .hidane-icon, .shop-product-art) { width: 1.3em; height: 1.3em; vertical-align: -.28em; }
   & .gal-award[data-stage="concealed"] .gal-award-reward { display: none; }
   & .gal-award-state { padding: .2em .8em; background: var(--vt-gold); clip-path: var(--vt-cut); font: 700 var(--t-s)/1.4 var(--font); white-space: nowrap; }

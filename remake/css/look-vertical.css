@@ -2446,8 +2446,8 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   display: grid; grid-template-columns: 2.3em 1fr auto; align-items: center; gap: .7em;
 }
 .vt-shell[data-sheet="menu"] .s-dm-attribute + .s-dm-attribute { padding-top: .65em; border-top: 1px solid var(--hairline); }
-.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-attribute .rs-img {
-  width: 2.3em; height: 2.3em; object-fit: contain; padding: .32em; background: var(--plum); clip-path: var(--menu-cut);
+.vt-shell[data-sheet="menu"] .dm-attribute-mark {
+  box-sizing: border-box; width: 2.3em; height: 2.3em; padding: .42em; color: #fff2d2; background: var(--plum); clip-path: var(--menu-cut);
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-stat-bonus { font-size: 1.15em; color: var(--violet); font-weight: 700; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-forecasts .s-dm-forecast {
@@ -2457,7 +2457,10 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-at-level {
   background: var(--violet); color: white; text-align: center; padding: .12em .2em; clip-path: var(--menu-cut); font-weight: 700;
 }
-.vt-ink-icon .vt-exp-icon { position: relative; width: 86%; }
+/* 紙の上の印は、白抜きに濃い縁を付けて切り抜きの帯にそろえる */
+.vt-ink-icon .vt-exp-icon { position: relative; display: grid; color: white; filter: drop-shadow(.12em .14em 0 #2010328c); }
+.vt-exp-icon > svg { width: calc(5.1 * var(--u)); height: calc(5.1 * var(--u)); }
+.vt-exp-icon path { stroke: var(--ink); stroke-width: 34; stroke-linejoin: round; paint-order: stroke; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-forecasts .s-dm-milestone {
   grid-template-columns: 3.6em 1fr 2.7em;
 }
@@ -4514,6 +4517,7 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
     & small { font: 700 13px/1.4 var(--font); color: #d7dce5; }
     & span { display: flex; align-items: center; justify-content: center; gap: .65em; }
     & img { width: 2.5em; height: 2em; object-fit: contain; }
+    & .award-mark > svg { width: 1.6em; height: 1.6em; }
   }
   & .alley-rig {
     position: relative; height: clamp(100px, 20dvh, 196px); background: linear-gradient(135deg, #626477, #1b2231);

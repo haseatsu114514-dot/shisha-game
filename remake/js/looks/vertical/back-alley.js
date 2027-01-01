@@ -1,6 +1,7 @@
 // 侠煙堂の裏。地図とアワードから同じ取引を開き、合言葉はこの場限りで扱う。
 import { el } from "../../core/util.js";
 import { imgFileUrl } from "../../core/img-file.js";
+import { rewardMark } from "../../core/reward-marks.js";
 import { CH2_CITY_NAME, CH2_SENTO_NAME } from "../../core/city-locations.js";
 import { STORE_LOGOS } from "../../core/store-logos.js";
 import { SE } from "../../core/audio.js";
@@ -22,7 +23,7 @@ function parcelContents({ label, reward: { skins, ramune, tickets } }) {
       el("b", rig.finish), el("i", { html: rigPreview(rig, null) }),
     ])),
     item ? el("span", [el("img", { src: item.image, alt: "" }), item.name + " ×" + ramune.count]) : null,
-    tickets ? el("span", [el("img", { src: imgFileUrl("ui/awards/reward-kuji.webp"), alt: "" }), "くじ券 ×" + tickets]) : null,
+    tickets ? el("span", [rewardMark("kuji"), "くじ券 ×" + tickets]) : null,
     el("small", skins ? "持ち物 → シーシャ用品で着せ替えできます"
       : tickets ? `どのくじにも使えます（1枚${KUJI_TICKET_YEN}円分）` : item.effect),
   ]);

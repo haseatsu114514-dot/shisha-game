@@ -1659,6 +1659,19 @@ html:root[data-density="phone"] .reel-widget { scale: 1.2; transform-origin: lef
 .tier-silver { --award-c: var(--award-silver); }
 .tier-gold { --award-c: var(--award-gold); }
 .tier-platinum { --award-c: var(--award-platinum); }
+/* 等級のカップと報酬の印（js/core/reward-marks.js）。色は data-tone で決め、大きさは文字に合わせる */
+.award-mark {
+  display: inline-grid; flex: none; vertical-align: -.24em; color: var(--award-c);
+}
+.award-mark > svg { width: 1.3em; height: 1.3em; margin: 0; }
+.award-mark[data-tone="bronze"] { color: var(--mark-bronze, var(--award-bronze)); }
+.award-mark[data-tone="silver"] { color: var(--mark-silver, var(--award-silver)); }
+.award-mark[data-tone="gold"] { color: var(--mark-gold, var(--award-gold)); }
+.award-mark[data-tone="platinum"] { color: var(--mark-platinum, var(--award-platinum)); }
+.award-mark[data-tone="violet"] { color: var(--mark-violet, #c9a4ff); }
+.award-mark[data-tone="blue"] { color: var(--mark-blue, #8cc4ff); }
+.award-mark[data-tone="amber"] { color: var(--mark-amber, #ffc98a); }
+.award-mark[data-tone="pink"] { color: var(--mark-pink, #ff9ccb); }
 
 /* ───────── 獲得の知らせ ───────── */
 /* 横画面・旧版: 右上。縦画面は下で上書きして、上のHUDのすぐ下の帯へ。押せず、フォーカスも取らない。
@@ -1710,7 +1723,6 @@ html:root[data-density="phone"] .reel-widget { scale: 1.2; transform-origin: lef
 @keyframes award-pop { from { transform: scale(.7); } }
 .award-notice-text { display: grid; gap: calc(2 * var(--s)); min-width: 0; }
 .award-notice-head { display: flex; align-items: center; gap: calc(5 * var(--s)); font-size: calc(12 * var(--s)); font-weight: 700; letter-spacing: .02em; color: var(--award-c); }
-.award-notice-cup { width: calc(16 * var(--s)); height: calc(16 * var(--s)); object-fit: contain; }
 .award-notice-name { overflow: hidden; font-size: calc(16 * var(--s)); font-weight: 700; line-height: 1.3; letter-spacing: .02em; text-overflow: ellipsis; white-space: nowrap; }
 
 /* 縦画面: 縦の外枠の幅（--vt-width）を390等分した単位で、上のHUDのすぐ下・左右中央に置く */
@@ -1770,7 +1782,6 @@ html:root[data-ui-theme="paper"] .gal-switch button:focus-visible { outline: 3px
 .gal-award-summary strong { font-size: 18px; letter-spacing: .04em; color: #fff; }
 .gal-award-tiers { display: flex; flex-wrap: wrap; gap: 6px 12px; }
 .gal-award-tiers span { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--award-c); }
-.gal-award-tiers img { width: 22px; height: 22px; object-fit: contain; }
 .gal-award-section { margin: 10px 0 0; padding: 8px 14px; border-radius: 10px; background: linear-gradient(90deg, #3a2457, #1a1128); color: #fff; font-size: 17px; letter-spacing: .06em; }
 .gal-award-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .gal-award {

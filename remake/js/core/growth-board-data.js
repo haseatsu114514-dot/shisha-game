@@ -171,6 +171,12 @@ export const SQUARE_PERKS = {
 const FLOOR_PERK_ICONS = { floorRare: "skill_K19", floorTop: "skill_K11", floorMatch: "skill_K02", exp: "skill_K24", luck: "skill_K26" };
 export const perkIcon = (key) => FLOOR_PERK_ICONS[key] ?? `perk_${key}`;
 
+/** 伸びた能力の一覧に置く印（core/ui-icons.js の名前）。技の絵は盤と同じ skill_* を使う。 */
+export const PERK_MARKS = {
+  heat: "fire", tongue: "star", stamina: "vital", pull: "wind", charm: "heart", gauge: "gauge", sleep: "night", leaf: "leaf", exp: "exp",
+  dodge: "guard", floorRare: "crowd", coal: "cube", breath: "wave", floorMatch: "order", stage: "shine", luck: "clover", floorTop: "again",
+};
+
 /** 効く場面（盤の札・右のパネル） */
 export const BOARD_WHERE = {
   body: "普段の体力・好感度の上がりやすさ・大会の加点（第一印象）・店番のレア客と歩合",
