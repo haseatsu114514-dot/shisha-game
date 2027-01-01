@@ -264,7 +264,7 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
     const checkCurrent = () => {
       if (roomEnded?.aborted) throw new DOMException("Room closed", "AbortError");
     };
-    const served = await makeToServing(cs, { signal: roomEnded, checkCurrent,
+    const served = await makeToServing(cs, { signal: roomEnded, checkCurrent, waitForOpponent: duelOpponent?.waitForOpponent,
       onStep: (step, craft) => opponent.react(step, craft) });
     if (!served) throw new Error("Versus craft interrupted");
     const shisha = cs.failed ? null : computeShisha(cs);

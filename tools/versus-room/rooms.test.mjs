@@ -584,6 +584,73 @@ test("再戦の成立直後に前の画面から退室でき、次戦で準備�
   }
 });
 
+test("合言葉対戦は1パート先で待ち、相手の到達・提供・退室で待機が終わる", { timeout: 5000 }, async t => {
+  const { openRoom } = await import("../../remake/js/versus/duel-room.js");
+  const { url, post, pair, tick } = await local(t);
+  const original = globalThis.fetch;
+  globalThis.window = new EventTarget();
+  globalThis.document = new EventTarget();
+  const clients = [];
+  t.after(() => {
+    for (const client of clients) client.dispose();
+    delete globalThis.window;
+    delete globalThis.document;
+  });
+  let offline = false;
+  t.mock.method(globalThis, "fetch", (path, options) => {
+    if (offline && path.startsWith("/")) throw new Error("offline");
+    return original(new URL(path, url), options);
+  });
+  async function start() {
+    const [a, b] = await pair();
+    await post("ready", a);
+    await post("ready", b);
+    tick(3000);
+    const room = await openRoom("state", a);
+    clients.push(room);
+    return { room, b };
+  }
+  const { room, b } = await start();
+  for (const part of ["water", "mix", "pack", "holes", "heat", "timer", "steam"]) {
+    // 相手はまだ一つ前。待つ側が終えた工程は描画を挟まなくても相手に届く。
+    let released = false, waiting = false;
+    const gate = room.waitForOpponent(part, () => { waiting = true; }).then(() => { released = true; });
+    await room.send("state");
+    assert.equal((await post("state", b)).players[0].step, part);
+    assert.ok(waiting && !released, part);
+    await post("step", { ...b, step: part });
+    if (part === "mix") {
+      offline = true;
+      await assert.rejects(room.send("state"), /network/);
+      assert.equal(released, false);
+      offline = false;
+    }
+    await room.send("state");
+    await gate;
+    await room.waitForOpponent(part, () => assert.fail("同じ工程なら次へ進める"));
+  }
+  const submitted = await start();
+  const last = submitted.room.waitForOpponent("water", () => {});
+  await post("submit", { ...submitted.b, entry });
+  await submitted.room.send("state");
+  await last;
+
+  const ended = await start();
+  const pending = ended.room.waitForOpponent("water", () => {});
+  await post("leave", ended.b);
+  await assert.rejects(ended.room.send("state"), /expired/);
+  await pending;
+  assert.equal(ended.room.ended.reason, "expired");
+
+  const leaving = await start();
+  const stopped = leaving.room.waitForOpponent("water", () => {});
+  leaving.room.requestLeave();
+  await stopped;
+  assert.equal(leaving.room.ended.reason, "left");
+  await leaving.room.close();
+  await post("state", leaving.b, 410);
+});
+
 test("実クライアントは連打数を一度だけ表示し、ミュート・切断中の回数を含めず、非表示中は復帰時に受け取る", async t => {
   const { openRoom } = await import("../../remake/js/versus/duel-room.js");
   const { url, post, pair, tick } = await local(t);
