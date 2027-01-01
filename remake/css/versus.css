@@ -2853,6 +2853,11 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
     line-height: 1.32;
   }
   & .vtc-mix-list > span b { display: block; color: #ffe49a; }
+  & .vtc-mix-list .vtc-mix-name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   & .vtc-mix-summary {
     font-size: var(--mix-text);
     grid-template-rows: max(38px / var(--sv-scale), 4.6 * var(--u)) calc(.6 * var(--u));
@@ -2865,6 +2870,10 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   & .vtc-scale-digits { font-size: max(var(--mix-text), .075 * var(--scale-w)); }
   & .vtc-mix-controls .vtc-mix-ok { font-size: max(var(--mix-text), 1.46 * var(--u)); }
 
+  /* 最終ページが1〜3箱なら、絞り込みと同じく実際の箱数で棚を分ける。 */
+  & .vtc-mix-shelf .vtc-leaves:not(:has(.vtc-leaf:nth-child(4 of :not([hidden])))) {
+    --vs-columns: var(--shelf-columns);
+  }
   /* 絞り込んで1段になっても名前は小さくしない。 */
   & .vtc-mix-shelf .vtc-leaves:not(:has(.vtc-leaf:nth-child(5 of :not([hidden])))) .vtc-leaf {
     font-size: max(var(--mix-text), 1.47 * var(--u));
