@@ -71,7 +71,7 @@ export function createJudgeData(rival, { sound, onPause, maker, beginner } = {})
   }, [el("span.vs-judges-face", { html: CARD }, [el("b", "審査員")])]);
 
   return {
-    button, show,
+    button, show, onPause,
     dispose() {
       sheet?.close();
       button.remove();

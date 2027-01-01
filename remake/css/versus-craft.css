@@ -1232,6 +1232,24 @@
     radial-gradient(circle at 81% 74%, currentColor 12%, transparent 15%);
 }
 .vtc-dodge-layouts [data-layout="mirror"]::before { transform: scaleX(-1); }
+/* 操作の切替と「？」の間。盤面やスティックに重ねず、タッチも取らない。 */
+.sv-graze {
+  position: absolute;
+  left: calc(100% + .85 * var(--u));
+  height: 100%;
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 5px;
+  align-content: center;
+  color: #efffff;
+  font: 800 max(12px, 1.5 * var(--u))/1 var(--font);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.sv-graze b { color: #7ffbe7; font-variant-numeric: tabular-nums; }
+.sv-graze div { grid-column: 1/-1; display: flex; gap: 3px; }
+.sv-graze i { flex: 1; height: 5px; background: #62516f; transform: skew(-15deg); }
+.sv-graze i.lit { background: #7ffbe7; box-shadow: 0 0 5px #25ddd9a6; }
 .vtc[data-step="dodge"] .vtc-dodge-input .vtc-dodge-layouts button[aria-pressed="true"] {
   color: #2d173a;
   background: linear-gradient(#ffe3a1, #ffc466);

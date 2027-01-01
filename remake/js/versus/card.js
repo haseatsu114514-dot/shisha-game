@@ -8,6 +8,8 @@ import { RIVALS, FLAVORS, shortFlavor } from "./rules.js";
 import { formatPlayTime } from "./timer.js";
 import { DESIGNS, prepareCard, printCard } from "./card-art.js";
 import { titleRecord } from "./epithet.js";
+import { chooseDifficulty } from "./difficulty-menu.js";
+import { storyDifficulty } from "./story-difficulty.js";
 
 const mark = path => el("span", { "aria-hidden": "true",
   html: `<svg viewBox="0 0 24 24"><path d="${path}"/></svg>` });
@@ -18,7 +20,8 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
   const { rows } = buildFlavorCardData({ mix: progress.mix, flavors });
   const mix = rows.map(r => r.name + formatFlavorCardGrams(r.grams));
   const summary = mix.join("・");
-  const title = "水煙VS（シーシャバーサス）";
+  const course = progress.difficulty ? storyDifficulty(progress.difficulty).label : "旧記録";
+  const title = "水煙VS（シーシャバーサス）　" + course;
   const time = formatPlayTime(progress.elapsedMs);
   const { name: earned, reason, ranked, grams, favorites } = titleRecord(progress);
   const order = progress.defeated.map(id => RIVALS.find(r => r.id === id)?.name ?? "？？？").join("→");
@@ -109,14 +112,16 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
     sound("confirm");
     onEnding();
   } }, [mark("M4 4h16v16H4zM8 4v16M16 4v16M4 9.3h4M4 14.7h4M16 9.3h4M16 14.7h4"), "エンディング"]);
-  const restart = el("button.sv-card-reset", { type: "button", onclick: () => {
+  const restart = el("button.sv-card-reset", { type: "button", async onclick() {
     sound("cursor");
+    const difficulty = await chooseDifficulty(restart.closest("#versus"), sound);
+    if (!difficulty) return;
     let allowUnsaved = false;
     const confirm = el("div.sv-reset", { role: "dialog", "aria-label": "次の周回", "aria-modal": "true" }, [
-      el("p", "今のカードを消して 最初から遊びますか？"),
+      el("p", "今のカードを消して「" + storyDifficulty(difficulty).label + "」で最初から遊びますか？"),
       el("button.sv-go", { type: "button", text: "最初から遊ぶ", async onclick() {
         confirm.inert = true; // 保存が終わるまで、周回を重ねて開始しない。
-        if (await onRestart(allowUnsaved) !== false) return;
+        if (await onRestart(allowUnsaved, difficulty) !== false) return;
         allowUnsaved = true;
         confirm.inert = false;
         confirm.querySelector("p").textContent = "この端末では新しい周回を保存できません";
@@ -169,7 +174,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
   } catch {
     // Canvas非対応や旧版に配合がない場合も、記録を読んで次の周回に進める。
     section.append(el("div.sv-plain-card", [
-      el("strong", earned), el("p", "クリアタイム　" + time), el("p", order),
+      el("strong", earned), el("p", course + "　クリアタイム　" + time), el("p", order),
       el("p", summary || "配合の記録がありません"),
     ]), tools);
     return section;

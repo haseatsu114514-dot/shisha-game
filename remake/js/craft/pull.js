@@ -865,7 +865,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     if (steamHits && nextBands && !runawayCells) {
       // 虹がまだ盤に無い時は、虹の温度へ向かう側（温めるなら右端、冷ますなら左端）に寄せる（2026-12-09 オーナー指摘）
       const toward = coreTemp < (nextBands.rainbow[0] + nextBands.rainbow[1]) / 2 ? 1 : 0;
-      runawayCells = chooseRunawayCells(steamHits, cellCount, rainbow, platinumStops, greenRangesAt(platinumStops), toward);
+      runawayCells = chooseRunawayCells(steamHits, cellCount, rainbow, platinumStops, greenRangesAt(platinumStops), toward, step.edges, cs.roomMatch);
       cs.runawayCells = [...runawayCells];
       if (runawayAlert) {
         runawayAlert.textContent = `蒸らしで${steamHits}回被弾 → 暴走マス${runawayCells.length}個発生！`;

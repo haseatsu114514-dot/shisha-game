@@ -1,6 +1,9 @@
 // タイトルと選択画面は、作業台や会話のデータが届く前から操作できる。
 import { installRotateGuard, isInterrupted, watchGameVisibility } from "../core/rotate-guard.js";
 import { createPlayTimer, formatPlayTime } from "./timer.js";
+import { refreshGain } from "./level-benefits.js";
+import { chooseDifficulty } from "./difficulty-menu.js";
+import { needsDifficulty, storyDifficulty } from "./story-difficulty.js";
 import { createEarlyAudioUnlock } from "./audio-prime.js";
 import { installPressFeel } from "../looks/vertical/press-feel.js";
 import { installPhraseWrap } from "../core/phrase-wrap.js";
@@ -263,7 +266,7 @@ function resumeLabel() {
   balance.textContent = progress.coins + "枚";
   const clear = progress.defeated.includes(TRUE_FINAL.id);
   const interrupted = progress.challenger && nextOpponent(progress);
-  const resume = interrupted || progress.xp || progress.elapsedMs;
+  const resume = !needsDifficulty(progress);
   const start = title.querySelector(".sv-start");
   start.textContent = "ストーリーモード";
   if (clear) {
@@ -271,17 +274,26 @@ function resumeLabel() {
   } else if (resume) {
     const name = interrupted?.id === FINAL.id ? "博士" : interrupted?.id === TRUE_FINAL.id ? "ダークメカ" : interrupted?.name;
     const note = name ? name + "戦の前" : "つづき";
-    start.append(el("small", note));
+    start.append(el("small", note + "・" + storyDifficulty(progress.difficulty).label));
   }
   title.setAttribute("aria-label", "水煙VS（シーシャバーサス）　" + title.querySelector(".sv-catch").textContent + "　" + start.textContent);
 }
 resumeLabel();
 window.addEventListener("storage", resumeLabel);
-title.onclick = () => {
+title.onclick = async () => {
+  // 全画面化に失敗した時の「このまま遊ぶ」もタイトルの click を呼ぶ。
+  if (root.querySelector(".sv-difficulty")) return;
   window.removeEventListener("storage", resumeLabel);
   delete title.dataset.start;
   progress = timer.atTitle();
   sound("confirm");
+  if (needsDifficulty(progress)) {
+    const difficulty = await chooseDifficulty(root, sound);
+    if (!difficulty) return returnToTitle();
+    const next = { ...progress, difficulty };
+    if (await timer.save(next) === null) return changedElsewhere();
+    progress = next;
+  }
   // タイトルで待っている間は対戦を読まない。選択画面と同時に作業台・曲の準備を始める。
   afterPaint().then(prepare).catch(() => {});
   const previous = cardAtTitle;
@@ -491,7 +503,8 @@ function choose(fresh = false) {
     ]));
   }
   const menu = el(final ? "section.sv-select.is-final" : "section.sv-select", [
-    el("header", [el("h1", final ? "決勝戦" : "対戦相手を選べ"), tally]),
+    el("header", [el("h1", final ? "決勝戦" : "相手を選べ"),
+      el("span.sv-level-tag", storyDifficulty(progress.difficulty).label), tally]),
     el("div.sv-roster", [grid, final && finalCard()]), hint, controls,
   ]);
   menu.onkeydown = event => {
@@ -786,6 +799,7 @@ function result(rival, match, prev, saved, game) {
   const { won } = match;
   const lv = level(progress.xp);
   const up = level(prev) < lv;
+  const refresh = refreshGain(prev, progress.xp);
   const winner = won ? "hajime" : rival.id;
   const clear = won && rival.id === TRUE_FINAL.id;
   // 最後の結果だけ、ボタンの下の線が尽きたらエンディングへ。投票を閉じた後は改めて8秒取る。
@@ -845,14 +859,15 @@ function result(rival, match, prev, saved, game) {
     ]),
     el("div.sv-exp", { dataset: { up } }, [
       el("img", { src: "img/ui/face_icons/new/face_hajime.webp", alt: "はじめ" }),
-      el("b", "経験値 ＋" + (progress.xp - prev)),
+      el("b", storyDifficulty(progress.difficulty).label + "　経験値 ＋" + (progress.xp - prev)),
       el("span", [(up ? "Lv." + level(prev) + " → " : ""), el("b", "Lv." + lv + (lv === 9 ? " MAX" : ""))]),
       el("div.sv-meter", {
         role: "meter", "aria-label": "レベルの進み具合", "aria-valuetext": "レベル" + lv,
         "aria-valuemin": 1, "aria-valuemax": 9, "aria-valuenow": lv,
         style: { "--from": fill(prev), "--to": fill(progress.xp) },
       }, [el("i")]),
-      el("small", up ? levelGain(progress.xp) : lv === 9 ? "はじめのレベルは最大だ" : "レベルアップまで 経験値あと" + (100 - progress.xp % 100)),
+      el("small", up ? [levelGain(progress.xp), refresh && el("br"), refresh && el("strong", refresh)]
+        : lv === 9 ? "はじめのレベルは最大だ" : "レベルアップまで 経験値あと" + (100 - progress.xp % 100)),
     ]),
     coinReward({ earned: match.coins, total: progress.coins }),
     !won && (match.failed ? retryGuide(match.failed, match.hint) : rematchNote(rival, match.hint, game)),
@@ -940,8 +955,8 @@ async function finish(fresh) {
 async function printSheet(fresh) {
   // ロールだけが届かない時は、ボタンを出さずにカードを使ってもらう。
   const [{ showCard }, credits] = await Promise.all([import("./card.js"), import("./staff-roll.js").catch(() => null)]);
-  const sheet = await showCard(progress, async allowUnsaved => {
-    const next = nextRound(progress);
+  const sheet = await showCard(progress, async (allowUnsaved, difficulty) => {
+    const next = { ...nextRound(progress), difficulty };
     if (allowUnsaved) timer.playWithoutSaving();
     else {
       const saved = await timer.save(next);

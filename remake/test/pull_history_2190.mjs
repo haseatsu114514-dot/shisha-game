@@ -269,7 +269,7 @@ for (const { grade, hits } of [{ grade: "early", hits: 0 }, { grade: "just", hit
     cs.steam = { score: hits ? 73 : 100, hits, temp: conditions.temperatureAfterSteam(cs, 600, variation) };
     await h.runAuto(cs);
     for (let round = 1; round <= 2 && !cs.failed; round++) await h.runAuto(cs, round);
-    if (hits) assert.equal(cs.runawayCells.length, hits, "All four runaway cells are active");
+    if (hits) assert.equal(cs.runawayCells.length, 2 * hits, "Each of the four hits creates two runaway cells");
     assert.equal(cs.failed, "burnt", `Burn automation must actually burn the Chapter 3 craft (${grade}/${hits})`);
     const failedResult = cs.care || cs.pull;
     assert.equal(failedResult.failed, "burnt");
@@ -278,7 +278,7 @@ for (const { grade, hits } of [{ grade: "early", hits: 0 }, { grade: "just", hit
     assert.equal(cs.burnt, true);
   }
 }
-console.log("PASS burn automation: six wide-hole Chapter 3 cases, including four runaway cells");
+console.log("PASS burn automation: six wide-hole Chapter 3 cases, including eight runaway cells");
 
 // 本番の吸い出しの終了時に試喫のための一台を固定する。後から届く調整結果では更新しない。
 {

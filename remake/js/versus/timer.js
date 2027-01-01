@@ -53,7 +53,8 @@ export function createPlayTimer(current, page = window) {
     }
   }
   // 対戦とくじでは経験値が変わらない。古いタブの離脱や周回で残高を巻き戻さない。
-  const sameProgress = (a, b) => a.xp === b.xp && a.clears === b.clears && a.defeated.join() === b.defeated.join()
+  const sameProgress = (a, b) => a.difficulty === b.difficulty && a.xp === b.xp
+    && a.clears === b.clears && a.defeated.join() === b.defeated.join()
     && a.coins === b.coins && a.gachaTutorial === b.gachaTutorial
     && a.unlocks.join() === b.unlocks.join() && a.extraFlavors.join() === b.extraFlavors.join()
     && a.paidDuels?.join() === b.paidDuels?.join();

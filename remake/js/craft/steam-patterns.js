@@ -32,19 +32,19 @@ export const STEAM_TABLES = Object.freeze([
   { id: "calm", rank: 0, spawnEvery: .46, speedScale: 1, objects: 2, waveEvery: 2.8, waveSpeed: 205, warn: .75,
     eased: { spawnEvery: .85, speedScale: .7, objects: 1, waveEvery: 4, waveSpeed: 140, warn: .75 },
     waves: { sweep: 1 } },
-  { id: "local", rank: 1, spawnEvery: .60, speedScale: .80, objects: 1, waveEvery: 3.1, waveSpeed: 190, warn: 1.05,
+  { id: "local", rank: 1, spawnEvery: .56, speedScale: .83, objects: 1, waveEvery: 2.90, waveSpeed: 198, warn: 1.05,
     eased: { spawnEvery: 1.4, speedScale: .60, objects: 1, waveEvery: 4, waveSpeed: 140, warn: 1.2 },
     waves: { drop: 1, fan: 1, splitGate: 1, twinRanks: 2, rain: 2, sprout: 2, gateBeam: 2, twinBeam: 2, pinwheel: 3, staircase: 3 } },
-  { id: "stir", rank: 2, spawnEvery: .57, speedScale: .86, objects: 1, waveEvery: 2.95, waveSpeed: 203, warn: 1,
+  { id: "stir", rank: 2, spawnEvery: .53, speedScale: .89, objects: 1, waveEvery: 2.76, waveSpeed: 211, warn: 1,
     eased: { spawnEvery: 1.35, speedScale: .64, objects: 1, waveEvery: 3.85, waveSpeed: 148, warn: 1.15 },
     waves: { lantern: 1, fountain: 1, risingPosts: 1, stairCurtain: 2, beads: 2, kite: 2, stairBeam: 2, relayBeam: 2, swallow: 3, brickwork: 3 } },
-  { id: "swell", rank: 3, spawnEvery: .54, speedScale: .92, objects: 2, waveEvery: 2.8, waveSpeed: 216, warn: .95,
+  { id: "swell", rank: 3, spawnEvery: .50, speedScale: .96, objects: 2, waveEvery: 2.64, waveSpeed: 225, warn: .95,
     eased: { spawnEvery: 1.3, speedScale: .68, objects: 1, waveEvery: 3.7, waveSpeed: 156, warn: 1.1 },
     waves: { shell: 1, crown: 1, arrowRanks: 1, chevron: 2, comet: 2, arrowhead: 2, harpBeam: 2, combBeam: 2, pincer: 3, countersteps: 3 } },
-  { id: "whirl", rank: 4, spawnEvery: .51, speedScale: .98, objects: 2, waveEvery: 2.65, waveSpeed: 229, warn: .90,
+  { id: "whirl", rank: 4, spawnEvery: .47, speedScale: 1.02, objects: 2, waveEvery: 2.55, waveSpeed: 238, warn: .90,
     eased: { spawnEvery: 1.25, speedScale: .72, objects: 1, waveEvery: 3.55, waveSpeed: 164, warn: 1.05 },
     waves: { snowflake: 1, ring: 1, splitBeam: 1, ramparts: 2, cascade: 2, vine: 2, mirrorBeam: 2, battens: 2, sunburst: 3, twoGates: 3 } },
-  { id: "storm", rank: 5, spawnEvery: .48, speedScale: 1.04, objects: 2, waveEvery: 2.5, waveSpeed: 242, warn: .85,
+  { id: "storm", rank: 5, spawnEvery: .44, speedScale: 1.08, objects: 2, waveEvery: 2.50, waveSpeed: 252, warn: .85,
     eased: { spawnEvery: 1.2, speedScale: .76, objects: 1, waveEvery: 3.4, waveSpeed: 172, warn: 1 },
     waves: { crescent: 1, lotus: 1, irisBeam: 1, diagonal: 2, hourglass: 2, butterfly: 2, diamondRanks: 2, portcullis: 2, crossRanks: 3, latticeBeam: 3 } },
 ].map(table => Object.freeze({ ...table, eased: Object.freeze(table.eased), waves: Object.freeze(table.waves) })));
@@ -56,7 +56,11 @@ export function steamTableFor(stage) {
 }
 
 /** 一回の蒸らしで使う値。eased のときは表の eased を重ね、波の候補は同じ表のまま。 */
-export function steamPace(table, eased = false) {
+export function steamPace(table, eased = false, roomMatch = false) {
+  // 合言葉対戦は常に local。対戦APIの版を変えるまでは従来の出現間隔・速度を保つ。
+  if (roomMatch && !eased) {
+    return { spawnEvery: .60, speedScale: .80, objects: 1, waveEvery: 3.1, waveSpeed: 190, warn: 1.05 };
+  }
   const base = eased ? table.eased : table;
   return { spawnEvery: base.spawnEvery, speedScale: base.speedScale, objects: base.objects,
     waveEvery: base.waveEvery, waveSpeed: base.waveSpeed, warn: base.warn };
@@ -122,12 +126,12 @@ export function aimedEntry(width, height, hx, hy, chapterWave, random = Math.ran
   return { x, y, angle: Math.atan2(hy - y, hx - x) };
 }
 
-export function planWave(kind, { width, height, hx, hy, random = Math.random }) {
+export function planWave(kind, { width, height, hx, hy, random = Math.random, gapScale = 1 }) {
   if (kind === "fallingStars" || kind === "passingStars") {
     return { kind, opening: true, side: "top",
       openingX: width / 2, halfGap: width * .25 };
   }
-  const stars = planConstellation(kind, width, hx, random);
+  const stars = planConstellation(kind, width, hx, random, gapScale);
   if (stars) return stars;
   const line = planLineWave(kind, width, hx, random);
   if (line) return line;

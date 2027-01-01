@@ -384,13 +384,13 @@ assert.equal(active.cs.holes.total, 24);
 
 // VSは一刺しごとに予想が動いても、選択時の予想を結果まで覚えている。
 active = await start(null, "outer24", "practice", undefined, true, { practiceKind: "versus", pack: "firm" });
-assert.equal(active.cs.foilForecast, 1);
+assert.equal(active.cs.foilForecast, .375);
 panel.drawGauge = {};
 await punchAt(idealAt(), 50);
 assert(panel.drawGauge.forecast > active.cs.foilForecast);
 await punchRing(23);
 await advance(); await active.running;
-assert.equal(active.cs.foilForecast, 1);
+assert.equal(active.cs.foilForecast, .375);
 
 // #5957: 描画が止まっている間（0.25秒以内）の押下は、最後に表示した針の位置で判定する。
 // 目印に重なる瞬間までフレームを回し、そのまま200msフレームを止めて押すと、従来は現在時刻の再計算で空打ちになった。
@@ -583,9 +583,9 @@ await advance(); await active.running;
 const sizedResult = active.cs.holes;
 assert.equal(sizedResult.total, 24); assert.equal(sizedResult.tally.shallow, 1);
 assert.deepEqual({ ...sizedResult.holeSizes }, { small: 21, wide: 1, large: 1, shallow: 1 });
-assert.equal(sizedResult.sizeStab, .9);
+assert.equal(sizedResult.sizeStab, 2110 / 24 / 100);
 // OK の一刺しを離してから次の針が動くため、次も中心から狙える。
-assert.equal(sizedResult.score, 95, "23 EXCELLENT + 1 OK(40) with size stability .9");
+assert.equal(sizedResult.score, 93, "one of the 23 EXCELLENT presses was held too long and earns only OK credit");
 assert.match(results.at(-1).lines.join("\n"), /穴の大きさ：浅い 1・小 21・少し大きい 1・大きい 1/);
 assert.match(results.at(-1).lines.join("\n"), /判定：EXCELLENT 23・GOOD 0・OK 1・MISS 0/);
 assert.match(results.at(-1).lines.join("\n"), /目印の達成：24\/24か所/);

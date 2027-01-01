@@ -168,26 +168,36 @@ export const pullView = {
     const countLabel = el("span", { role: "status", text: "吸った回数" });
     const countBox = el("div.vtc-pull-count", [countLabel, countNum]);
     let shownBounds, shownStops, shownCount;
-    let alertKey = "", alertTimers = [], advice = "";
+    let alertKey = "", alertFrame = 0, alertTimers = [], advice = "";
     const setClass = (node, name, on) => {
       if (node.classList.contains(name) !== on) node.classList.toggle(name, on);
     };
-    const clearAlertTimers = () => { alertTimers.forEach(clearTimeout); alertTimers = []; };
+    const clearAlertTimers = () => {
+      if (alertFrame) cancelAnimationFrame(alertFrame);
+      alertTimers.forEach(clearTimeout);
+      alertTimers = [];
+    };
     /** 被弾の数と決まった暴走マスの数が替わった時だけ出し直し、RUNAWAY_ALERT_MS 後に薄れて消える。 */
     function showRunawayAlert(hits, cells) {
       const key = hits && cells ? `${hits}|${cells}` : "";
       if (key === alertKey) return;
       alertKey = key;
       clearAlertTimers();
+      // 短いカウントやスキップ時も、止められる最初の瞬間には全ての危険が見えるようにする。
+      setClass(gauge, "runaway-ready", !!key);
       runawayAlert.classList.remove("leaving");
       const warning = !versus && runawayDesign() === "a"
         ? `被弾${hits}回 → 暴走${cells}個　！を避けろ`
         : `蒸らし被弾 ${hits}回 → 暴走マス ${cells}個`;
       setText(runawayAlert, key ? warning : "");
       if (!key) return;
-      alertTimers.push(setTimeout(() => runawayAlert.classList.add("leaving"), RUNAWAY_ALERT_MS));
-      alertTimers.push(setTimeout(() => { runawayAlert.classList.remove("leaving"); setText(runawayAlert, ""); },
-        RUNAWAY_ALERT_MS + RUNAWAY_ALERT_FADE_MS));
+      // カウント明けの重い描画に表示時間を取られないよう、次のフレームから計る。
+      alertFrame = requestAnimationFrame(() => {
+        alertFrame = 0;
+        alertTimers.push(setTimeout(() => runawayAlert.classList.add("leaving"), RUNAWAY_ALERT_MS));
+        alertTimers.push(setTimeout(() => { runawayAlert.classList.remove("leaving"); setText(runawayAlert, ""); },
+          RUNAWAY_ALERT_MS + RUNAWAY_ALERT_FADE_MS));
+      });
     }
     const actions = el("div.vtc-pull-actions");
     const rig = el("span.vtc-pull-rig", { hidden: true });
@@ -299,6 +309,7 @@ export const pullView = {
       return { button, kind, label, dots };
     }
     function bind(next) {
+      if (alertKey) showRunawayAlert(0, 0);
       step = next;
       setText(countLabel, "吸った回数");
       setData(ctrl, "care", String(step.care));
@@ -330,7 +341,6 @@ export const pullView = {
       if (shownBounds === bounds && shownStops === rainbowStops) return;
       shownBounds = bounds;
       shownStops = rainbowStops;
-      showRunawayAlert(step.steamHits, runawayCells.length);
       if (runawayCells.length) setData(gauge, "runawayDesign", design);
       setData(gauge, "rainbowStops", rainbowStops.length ? JSON.stringify(rainbowStops) : "");
       setData(gauge, "platinumStops", platinumStops.length ? JSON.stringify(platinumStops) : "");
@@ -366,6 +376,8 @@ export const pullView = {
         const { care, completed, limit, min, canServe, canPull, serveLabel, tone, draw } = step;
         const remaining = min - completed;
         showDial();
+        // 盤はカウントダウン中に決まる。個数の通知は「吸う」が使えるようになってから4秒。
+        if (canPull && step.steamHits && !alertKey) showRunawayAlert(step.steamHits, step.runawayCells.length);
         if (step.showLeaves) renderPullLeaves(life, cs.leaf);
         setText(countNum, `${completed} / ${limit}`);
         const wearNext = canPull && step.nextWear() > 0;

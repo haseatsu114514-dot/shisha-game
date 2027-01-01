@@ -196,7 +196,7 @@ for (const [challenge, mix, expected] of [
 }
 
 // 好みの一言（VSF48）。はじめに入れた時は合った所を、いちばんにしなかった時は合わなかった所を話す。吸う前の準備の回では話さない。
-const drawCup = { water: .5, pack: "firm", waterResult: { drawFeel: "普通" } }; // ふつうの水位をデンスパックにして、重い吸い感になった一台
+const drawCup = { water: .51, pack: "firm", waterResult: { drawFeel: "普通", resistance: .25 } }; // 普通の重め寄りの水位にデンスパックを合わせて、重くなった一台
 const forHajime = [{ id: "hajime", points: 1 }], forNaru = [{ id: "naru", points: 1 }];
 {
   const voices = DB.broadcast.judgeBallot, sweet = { ...drawCup, mix: { chocolate: 12 } };

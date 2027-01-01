@@ -1,7 +1,9 @@
 // 蒸らしの被弾は既存の蒸らしスコアにだけ反映する。ここでは盤面上の危険だけを追加する。
 export const RUNAWAY_TUNING = Object.freeze({ minHeat: .045, maxHeat: .09, leafDamage: 1 });
-// 「蒸らしで○回被弾 → 暴走マス○個」の知らせを出しておく長さ（ミリ秒）。マスが決まった時に出し、これだけ経ったら消す
-// （ずっとは出さない。2026-12-09 オーナー指示。縦は looks/vertical/craft/pull.js が同じ長さで消す）
+// 被弾回数そのものは蒸らしの採点・集中・表示に共用。吸い出しの盤面にだけ倍率を掛ける。
+export const RUNAWAY_CELLS_PER_HIT = 2;
+export const RUNAWAY_HIT_GUIDE = `被弾1回で吸い出しに暴走マス${RUNAWAY_CELLS_PER_HIT}個`;
+// 被弾回数と暴走マス数の通知時間（ミリ秒）。縦画面はカウントダウン明けから数える（VCP02）。
 export const RUNAWAY_ALERT_MS = 4000;
 export const runawayDesign = () => {
   // VMテスト等の素の実行環境では URLSearchParams が無いことがある。その時は既定の a に倒す。
@@ -16,14 +18,19 @@ export const runawayDesign = () => {
  * （温める必要があれば右＝上げ吸い、冷ます必要があれば左＝下げ吸い）を虹の代わりにする（toward: 0＝左端の外・1＝右端の外）。
  * 一番低い温度と一番高い温度の両端に分かれて出るのは変（2026-12-09 オーナー指摘「虹に近い方面に産まれて欲しい」）。
  */
-export function chooseRunawayCells(hits, count, rainbow, platinum = [], green = [], toward = null) {
-  const n = Math.min(count, Math.max(0, Math.floor(Number(hits) || 0)));
+export function chooseRunawayCells(hits, count, rainbow, platinum = [], green = [], toward = null, edges = null, roomMatch = false) {
+  const perHit = roomMatch ? 1 : RUNAWAY_CELLS_PER_HIT;
+  const n = Math.min(count, Math.max(0, Math.floor(Number(hits) || 0)) * perHit);
   if (!n) return [];
   const middle = rainbow ? (rainbow[0] + rainbow[1]) * count / 2 : Number.isFinite(toward) ? toward * count : count / 2;
   const isRainbow = i => !!rainbow && (i + .5) / count >= rainbow[0] && (i + .5) / count < rainbow[1];
   const isPlatinum = i => platinum.some(([from, to]) => (i + .5) / count >= from && (i + .5) / count < to);
   const isGreen = i => green.some(([from, to]) => (i + .5) / count >= from && (i + .5) / count < to);
-  const tier = i => isPlatinum(i) ? 0 : isGreen(i) ? 1 : 2;
+  // 虹がまだ無いと、4被弾で上げ吸い（または下げ吸い）の8マスが全滅する。
+  // 必要な側のキープ寄り2マスだけを最後に回す。レッスンも実際の区切りを使い、個数は減らさない。
+  const edge = !roomMatch && !rainbow && edges && (toward === 0 || toward === 1) ? Math.round(edges[toward] * count) : null;
+  const last = i => edge !== null && (toward === 1 ? i >= edge && i < edge + 2 : i < edge && i >= edge - 2);
+  const tier = i => last(i) ? 3 : isPlatinum(i) ? 0 : isGreen(i) ? 1 : 2;
   const distance = i => Math.abs(i + .5 - middle);
   return Array.from({ length: count }, (_, i) => i).filter(i => !isRainbow(i))
     .sort((a, b) => tier(a) - tier(b)
