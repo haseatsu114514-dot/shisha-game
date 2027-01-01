@@ -15,16 +15,17 @@ function loadRead() {
 const lineId = (shop, guest, part, index) => [shop.id, guest.id, part, index].join("/");
 
 export function rememberGuestLine(shop, entry) {
-  const guest = shop.visitor;
-  if (!guest) return;
-  for (const part of ["talk", "cheer"]) {
-    const index = guest[part].indexOf(entry);
-    if (index < 0) continue;
-    const id = lineId(shop, guest, part, index);
-    if (read.has(id)) return;
-    loadRead();
-    read.add(id);
-    try { localStorage.setItem(key, JSON.stringify([...read])); } catch { /* このページだけで使う。 */ }
+  const guests = shop.visitors ?? (shop.visitor ? [shop.visitor] : []);
+  for (const guest of guests) {
+    for (const part of ["talk", "cheer"]) {
+      const index = guest[part].indexOf(entry);
+      if (index < 0) continue;
+      const id = lineId(shop, guest, part, index);
+      if (read.has(id)) return;
+      loadRead();
+      read.add(id);
+      try { localStorage.setItem(key, JSON.stringify([...read])); } catch { /* このページだけで使う。 */ }
+    }
   }
 }
 

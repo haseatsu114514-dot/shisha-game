@@ -12,13 +12,19 @@ import { bump, calmFx, flyHidane, hidaneIcon, igniteOn, reducedMotion } from "..
 function levelReward(notice) {
   const { skills, stats, extras, reviews } = levelRewards(notice.from, notice.to, state?.growth);
   const labels = stats.map(s => s.label);
-  const text = [...labels, ...reviews.map(s => `${s.name}を復習、経験値＋${REVIEW_EXP}`), ...skills.map(s => `「${s.name}」を習得`), ...extras.map(e => e.short)].join("、");
+  const text = [...labels, ...reviews.map(s => `${s.name}を復習 経験値＋${REVIEW_EXP}`), ...skills.map(s => `「${s.name}」を習得${s.id === "K06" ? " " + s.short : ""}`), ...extras.map(e => e.short)].join(" ");
   const growth = `能力${stats.length}項目アップ`;
   const learned = skills.length === 1 ? skills[0].name : `スキル${skills.length}件習得`;
+  const radius = stats.find(item => item.key === "breath");
+  const wind = skills.find(item => item.id === "K06");
   let title, reward;
   if (notice.to === MAX_LEVEL && skills.length) {
     title = "奥義習得";
     reward = skills.at(-1).name;
+  } else if (wind || (radius && skills.length)) {
+    // 飛び級でも範囲・回数を件数だけにしない。読み上げには全件を残す。
+    title = radius?.label ?? "返し風を習得";
+    reward = wind ? "リフレッシュ＋1回" : learned;
   } else if (skills.length) {
     title = stats.length ? growth : "スキル習得";
     reward = learned;

@@ -1,6 +1,6 @@
 // #788: 斧投げBARとひよりの斧投げで、開始時に斧投げ曲、終了・中断で元の曲へ戻る。再入場で二重に鳴らさない。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 import { flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
 const t = id => `[data-test="${id}"]`;
 const bgm = page => page.evaluate(() => A.audio.currentBgm());
@@ -29,7 +29,7 @@ async function waitBgm(page, key) {
   await page.waitForFunction(key => A.audio.currentBgm() === key, key);
 }
 
-await suite("axe-bgm-788", async check => {
+await sourceStageSuite("axe-bgm-788", async check => {
   await check("axe-bar-enter-reenter-leave-and-abort", async page => {
     await setup(page);
     await page.evaluate(() => {

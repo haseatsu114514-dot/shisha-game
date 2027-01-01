@@ -10,19 +10,20 @@ const PARTS = [
   ["water", "水入れ"], ["mix", "配合"], ["pack", "詰め"], ["holes", "穴あけ"],
   ["heat", "炭焼き"], ["timer", "蒸らし", STEP_ICONS.steam], ["dodge", "雑念回避", HEART], ["pull", "吸い出し"],
 ];
-// SHOW_MS は出てから引き始めるまで。続けて押していた指で消えないよう、出てすぐの操作では引かない。
+// SHOW_MS は退場も含む表示時間。続けて押していた指で消えないよう、出てすぐの操作では引かない。
 const SHOW_MS = 1300, LEAVE_MS = 200, MIN_MS = 350;
 // 数えを待たせたまま、縦の画面がこれだけ戻らなければ、見出しを待たずに始める。
 const LOST_MS = 1500;
 
 export function createPartCall() {
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
   const number = el("b.vs-part-no"), name = el("strong.vs-part-name");
   const stops = PARTS.map(([id, , icon = STEP_ICONS[id]]) => el("li", { html: craftIcon(icon) }));
   const root = el("div.vs-part", { hidden: true, role: "status", dataset: { test: "vs-part-call" } }, [
     el("div.vs-part-band", [number, name, el("ol.vs-part-line", { "aria-hidden": "true" }, stops)]),
   ]);
   let step = "", waiting = false, held = false, shownAt = 0, timer = 0, waiters = [];
-  const busy = () => waiting || !root.hidden && root.dataset.leaving === undefined;
+  const busy = () => waiting || !root.hidden;
 
   // その工程の見出しが去ったら、待たせていた数えを始める。
   function release() {
@@ -38,19 +39,24 @@ export function createPartCall() {
     root.hidden = true;
     delete root.dataset.leaving;
   }
-  function leave() {
+  function leave(immediate = false) {
     if (root.hidden || root.dataset.leaving !== undefined) return;
     clearTimeout(timer);
     root.dataset.leaving = "";
-    timer = setTimeout(hide, LEAVE_MS);
-    release();
-    call.onLeave?.();
+    const finish = () => {
+      hide();
+      release();
+      call.onLeave?.();
+    };
+    // 帯が画面から消えてから説明とカウントを出す。退出中の帯を説明に重ねない。
+    if (immediate || still.matches) finish();
+    else timer = setTimeout(finish, LEAVE_MS);
   }
   function press(event) {
     if (event.repeat) return;
     held = !root.hidden;
     // 「審査員」を押した時は引かない。先に数えが始まると、そのボタンが効かなくなる。
-    if (held && performance.now() - shownAt > MIN_MS && !event.target.closest?.(".vs-judges")) leave();
+    if (held && performance.now() - shownAt > MIN_MS && !event.target.closest?.(".vs-judges")) leave(true);
   }
   // 見出しの間に触れた指で、入れ替わりに出る説明まで進めない（離した時の click は説明の方へ届く）。
   function click(event) {
@@ -67,13 +73,13 @@ export function createPartCall() {
     name.textContent = PARTS[at][1];
     stops.forEach((stop, i) => { stop.className = i < at ? "done" : i === at ? "now" : ""; });
     shownAt = performance.now();
-    timer = setTimeout(leave, SHOW_MS);
+    timer = setTimeout(leave, SHOW_MS - (still.matches ? 0 : LEAVE_MS));
     SE.whoosh();
   }
 
   const call = {
     root,
-    /** 見出しが引き始めた時に呼ぶ（作業台の描き替え）。 */
+    /** 見出しが消えた時に呼ぶ（作業台の描き替え）。 */
     onLeave: null,
     /** 見出しを待っているか、出している間。 */
     get busy() { return busy(); },

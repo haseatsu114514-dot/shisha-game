@@ -1579,11 +1579,11 @@ export const SE = {
   },
   slotStop: (i = 0) => {
     if (!seEnabled() || rotateHeld) return;
-    const freq = [523, 659, 784][i];
-    noise({ filter: 2700, dur: .023, vol: .22 });
+    const freq = [523, 622, 740][i];
+    noise({ filter: 2450 + i * 180, dur: .021, vol: .17 });
     tone({ freq: 265, to: 96, type: "triangle", dur: .065, vol: .17, attack: .001 });
-    tone({ freq, type: "square", dur: .081, vol: .064, delay: .009, attack: .002 });
-    tone({ freq: freq * 2, dur: .12, vol: .072, delay: .012 });
+    tone({ freq, type: "triangle", dur: .085, vol: .105, delay: .008, attack: .002 });
+    tone({ freq: freq * 2, dur: i === 2 ? .072 : .1, vol: .055, delay: .012 });
   },
   // 点灯の一撃に続く「ぷぷぷっ」。プレミアだけ高音のきらめきが追いかける。
   slotPeka: (premium = false) => {
@@ -1938,7 +1938,7 @@ function versusReady(load, ms) {
   ]).finally(() => clearTimeout(timeout));
 }
 
-// 2.8秒の名乗りに「Entry number ...」と名前を収める。読込待ちでカードを止めず、
+// 2.8秒の名乗りで英語の数字（One〜Four）に続けて名前を呼ぶ。読込待ちでカードを止めず、
 // 間に合わなかった音は後追いしない。早送りでは予約と再生中の声を両方止める。
 export function createEntryCalls(ids) {
   if (!seEnabled() || rotateHeld) return null;
@@ -1972,7 +1972,9 @@ export function createEntryCalls(ids) {
 const BATTLE_START = ["battle", "start"].map(callFile);
 
 // 四人の名前は個別入場で呼び終えているので、冒頭では大会名を読む。
-function versusIntro(chapter, { duel, rushOnly }) {
+function versusIntro(chapter, { duel, rushOnly, skipNames }) {
+  // 専用の名乗りがない対戦は「Battle Start」だけを予約する。
+  if (duel && skipNames) return [];
   if (duel) return [duel[0], "versus", duel[1]].map(callFile);
   return rushOnly && chapter ? [callFile(`cup-${chapter}`)] : [];
 }
@@ -1981,10 +1983,11 @@ function versusIntro(chapter, { duel, rushOnly }) {
 export function preloadVersusAudio(chapter, options = {}) {
   const cues = options.rushOnly ? ["rush"] : ["rush", "impact", "arc", ...(chapter ? ["charge", "crest"] : [])];
   const files = [];
-  if (seEnabled() && !rotateHeld) {
+  // 水煙VSは操作直後の AudioContext 復帰中でもコールの読み込みを始める。
+  if ((options.clearCalls ? seAllowed() : seEnabled()) && !rotateHeld) {
     const intro = versusIntro(chapter, options);
     files.push(...cues.map(versusFile));
-    if (intro.length) files.push(...intro, ...BATTLE_START);
+    if (intro.length || options.duel) files.push(...intro, ...BATTLE_START);
   }
   if (canScore()) files.unshift(versusMusic(chapter));
   return Promise.all(files.map(loadSeBuffer));
@@ -2012,6 +2015,13 @@ export function createVersusAudio(chapter, options = {}) {
     if (voice) voices.push(voice);
     return voice;
   }
+  function call(file, gain, at, next) {
+    const voice = play(file, gain, 1, seBus, at);
+    if (!voice || !options.clearCalls) return;
+    // 声の速さは変えず、次の言葉に重なる残響を短くする。
+    const tail = Math.min(voice.source.buffer.duration - .42, next - at - .12);
+    voice.output.gain.setTargetAtTime(0, at + Math.max(0, tail), .055);
+  }
   return {
     ready,
     start() {
@@ -2022,29 +2032,33 @@ export function createVersusAudio(chapter, options = {}) {
         winds.push(noise({ filter: 300, sweepTo: 4600, dur: .4, vol: .38 }));
       }
     },
-    announce(impact = 5.8) {
-      if (announced || startedAt == null || !active() || !intro.length) return false;
-      if (!intro.every(file => seBuffers.has(file))) return false;
-      // 顔のアップに合わせて、曲の1秒から0.8秒間隔で二人を呼ぶ。
+    announce(impact = 5.8, { requireAll = false } = {}) {
+      if (announced || startedAt == null || !active() || (!intro.length && !options.duel)) return false;
+      const namesReady = intro.every(file => seBuffers.has(file));
+      const startReady = BATTLE_START.every(file => seBuffers.has(file));
+      if (requireAll && (!namesReady || !startReady)) return false;
+      if (!namesReady && !options.clearCalls) return false;
+      // 1Pが博士の時だけ最初の呼びかけを1秒取り、語尾と「Versus」を重ねない。
       const first = Math.max(ctx.currentTime, startedAt + 1);
-      const interval = .8;
+      const extra = options.clearCalls && options.duel?.[0] === "dr_charcoal" ? .2 : 0;
+      const cueAt = i => first + .8 * i + (i ? extra : 0);
       const tail = options.duel ? .2 : .42;
-      const seconds = (intro.length - 1) * interval + seBuffers.get(intro.at(-1)).duration - tail;
+      const seconds = namesReady && intro.length ? cueAt(intro.length - 1) - first + seBuffers.get(intro.at(-1)).duration - tail : 0;
       const battle = startedAt + impact - 1.36;
       // 幕が大幅に遅れて両方が入らない場合、一対一は開始の合図、大会は大会名を優先する。
       const fits = first + seconds <= battle;
-      if (fits || !options.duel) {
-        score?.duck(first, seconds, options.duel ? .68 : .6);
-        intro.forEach((file, i) => play(file, i === 1 ? .84 : 1, 1, seBus, first + interval * i));
+      if (intro.length && namesReady && (fits || !options.duel)) {
+        score?.duck(first, seconds, options.clearCalls ? .52 : options.duel ? .68 : .6);
+        intro.forEach((file, i) => call(file, i === 1 ? .84 : 1, cueAt(i), i + 1 < intro.length ? cueAt(i + 1) : battle));
         announced = true;
       }
 
       // Battle の強勢を4.6秒、Start の母音を立ち絵が現れる最後の一打に合わせる。
-      if ((fits || options.duel) && BATTLE_START.every(file => seBuffers.has(file))) {
+      if ((fits || options.duel) && startReady && (!options.clearCalls || battle >= ctx.currentTime)) {
         const times = [battle, startedAt + impact - .2];
         BATTLE_START.forEach((file, i) => {
-          score?.duck(times[i], seBuffers.get(file).duration - .42, .6);
-          play(file, 1, 1, seBus, times[i]);
+          score?.duck(times[i], seBuffers.get(file).duration - .42, options.clearCalls ? .46 : .6);
+          call(file, options.clearCalls && i === 1 ? 1.08 : 1, times[i], times[i + 1] ?? Infinity);
         });
         announced = true;
       }
@@ -2800,7 +2814,7 @@ export function playBgm(key, { resumeFading = false, continueCraft = false } = {
       a.playbackRate = key === "bgm_continue_urgent" && !packed ? 1.08 : 1;
       a.preservesPitch = keepBgmPitch(key);
       // VS選択曲は初回タップで解禁した同じ要素に渡す。次の店へ進めば残りの取得も止める。
-      a.src = key === "bgm_vs_select" && /\.mp3$/i.test(sourceUrl) ? streamMp3(a, sourceUrl, key) : sourceUrl;
+      a.src = (key === "bgm_vs_select" || key === "bgm_vs_duel") && /\.mp3$/i.test(sourceUrl) ? streamMp3(a, sourceUrl, key) : sourceUrl;
       reusableTrackActive = true;
       if (prevSrc && prevSrc !== sourceUrl) releasePacked(prevSrc);
       start();

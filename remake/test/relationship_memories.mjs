@@ -227,7 +227,7 @@ try {
     "僕もだよぉ 教わったことと 失敗したことばっかり",
     "……明日は それ全部で作ります",
   ], "ch3 eve reflection: latest three rivals, then Hajime's doubt and his own answer (no closing thought first)");
-  assert(!eves.ch3.includes("（誰かにもらったものまで、消さなくていい）"), "ch3 eve answered the doubt before Hajime said it");
+  assert(!eves.ch3.includes("（誰かにもらったものまで 消さなくていい）"), "ch3 eve answered the doubt before Hajime said it");
   assert(!eves.ch3.some((t) => t.startsWith("トングを持つ")), "ch3 eve is outdoors; no tongs lead");
   assert.deepEqual(eves.memories, ["volk_measure", "mashiro_pace", "da_silva_shop", "sheikh_asked", "master_hookah_wait"]);
   assert.deepEqual(eves.reread, eves.memories, "Re-reading FESTA duplicated a memory");
@@ -237,19 +237,19 @@ try {
     "（太陽さんに「誰に来てほしい？」と聞かれて 俺の店の形が少し見えた）",
     "（吸いづらくないかと聞いたら 路地裏のあの人は 久しぶりだと笑った）",
     "（王煙楼は こちらの都合で待たせるのと 相手を待つのは違うと言った）",
-    "（誰かにもらったものまで、消さなくていい）",
+    "（誰かにもらったものまで 消さなくていい）",
   ], "ch4 eve reflection closes the last required eve scene");
   assert(!eves.ch4.some((t) => /シェイク|ヴォルク|ましろ/.test(t)), "ch4 eve revealed the traveler or reached past the newest three");
   assert(eves.unchanged, "ch4 eve reflection changed state");
   const ch5Eve = after(eves.ch5, "……はい");
   assert.deepEqual(ch5Eve.slice(0, 4), [
-    "トングを持つ。誰かと過ごした時間が、ふとよみがえった。",
+    "トングを持つ 誰かと過ごした時間が ふとよみがえった",
     "（ましろちゃんの隣では 答えを急がずに座っていられた）",
-    "（誰かにもらったものまで、消さなくていい）",
+    "（誰かにもらったものまで 消さなくていい）",
     "一台目を吸った客が ホースを膝に置いて待っている",
   ], "ch5 reflection recalls the People tab cast, not the ch4 eve trio");
   assert(ch4Eve.slice(1, 4).every((t) => !eves.ch5.includes(t)), "ch5 reflection repeated the ch4 eve");
-  assert.equal(eves.plain[0], "トングを持つ。誰かと過ごした時間が、ふとよみがえった。");
+  assert.equal(eves.plain[0], "トングを持つ 誰かと過ごした時間が ふとよみがえった");
   assert.deepEqual(errors, []);
   console.log("[remake relationships] 6 solo routes, branches, re-read, invalid IDs, latest 3 people, SNS, save/old slots, ch3/ch4/ch5 reflections: PASS");
 } finally {

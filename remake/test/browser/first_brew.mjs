@@ -1,7 +1,8 @@
 // 初回の実配合→感想、説明中の時計、敗北回数と今回だけの補助を実UIで確認。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 if (process.env.SHOTS) fs.mkdirSync(process.env.SHOTS, { recursive: true });
 
 async function init(page) {
@@ -24,7 +25,7 @@ async function init(page) {
 }
 const guide = page => page.locator(".bench-guide summary");
 const closeIntro = page => page.locator('.bench-guide[open] [data-test="bench-guide-close"]').click();
-const shot = async (page, name) => { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` }); };
+const shot = async (page, name) => { if (process.env.SHOTS) await savePortrait(page, { path: `${process.env.SHOTS}/${name}.png` }); };
 
 // 長い支給葉リストはスクロールして操作する。全ボタンの到達性を個別に検査する。
 async function assertFirstMixControlsReachable(page) {
@@ -65,7 +66,7 @@ async function assertFirstMixControlsReachable(page) {
   assert.deepEqual(await amounts.allTextContents(), beforeNavigation, 'スクロールで配合を変えない');
 }
 
-await suite("first-brew", async check => {
+await sourceStageSuite("first-brew", async check => {
   await check("craft-focused-buttons", async page => {
     await page.evaluate(async () => {
       const { keys } = await import("./js/craft/common.js");
@@ -111,7 +112,7 @@ await suite("first-brew", async check => {
     await page.waitForFunction(() => window.cs.heat !== null, null, { timeout: 20000 });
     assert.equal(await page.evaluate(() => cs.heat.over), 3);
     await page.locator('[data-test="step-next"]').waitFor();
-    assert.match((await page.locator('[data-test="craft-feedback"]').innerText()).replace(/\n/g, ""), /炭がフラッシュしたら、待たずに取り出そう/);
+    assert.match((await page.locator('[data-test="craft-feedback"]').textContent()).replace(/\n/g, ""), /炭がフラッシュしたら 待たずに取り出そう/);
     assert.doesNotMatch(await page.locator('[data-test="craft-feedback"]').innerText(), /焦らず待つ/);
     if (!touch) {
       await page.locator('[data-test="step-next"]').click();

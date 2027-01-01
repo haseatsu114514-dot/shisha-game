@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { suite, assertFits, baseURL } from "./support.mjs";
+import { sourceStageSuite, assertFits, baseURL } from "./support.mjs";
 import { trpgCafeOptions, waitForTrpgShelf } from "./trpg_start.mjs";
 
 const t = id => `[data-test="${id}"]`;
@@ -41,7 +41,7 @@ const portraitReady = (page, id) => page.waitForFunction(id => {
   return img?.complete && img.naturalWidth > 0;
 }, id);
 
-await suite("venue-hours", async runCheck => {
+await sourceStageSuite("venue-hours", async runCheck => {
   const check = (name, ...args) => !process.env.CASE_FILTER || name.includes(process.env.CASE_FILTER) ? runCheck(name, ...args) : Promise.resolve();
   for (const [label, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     await check(label + "-day-map-and-entry-guards", async page => {
@@ -144,21 +144,19 @@ await suite("venue-hours", async runCheck => {
     assert.equal(await snapshot(page), fresh);
   });
 
-  await check("unmanned-gym-and-quiet-night-temple", async page => {
+  await check("unmanned-gym-and-quiet-night-visit", async page => {
     await setup(page);
     const result = await page.evaluate(async () => {
       await V.vn.play("choizap_lesson");
       const dayLines = V.vn.backlog().map(l => l.text).join(" ");
-      V.core.state.slot = 1; V.core.state.spotVisits = { kannon: 1, choizap: 1 };
+      V.core.state.slot = 1; V.core.state.spotVisits = { choizap: 1 };
       V.core.state.flags._spot_last_choizap = 1; // 利用者と話した次の、静かな訪問
-      await V.spots.visitSpot(V.spots.spotById("kannon"));
       await V.spots.visitSpot(V.spots.spotById("choizap"));
-      return { dayLines, lines: V.vn.backlog().map(l => l.text).join(" "), flags: V.core.state.flags };
+      return { dayLines, lines: V.vn.backlog().map(l => l.text).join(" ") };
     });
     assert.match(result.dayLines, /アプリで受付を済ませ そのままフォーム動画を開く/);
     assert(!/スタッフが来る|フォームを直される/.test(result.dayLines));
     // 夜の束の一本目（束ごとに順番に読む。daily/spots.js の quietTurn）
-    assert.match(result.lines, /夜の境内/); assert.match(result.lines, /夜のサクッとジム 入口でアプリをかざすと ロックが外れた/);
-    assert(!result.flags._spot_seen_kannon_adam && !result.flags._spot_seen_kannon_oldman);
+    assert.match(result.lines, /夜のサクッとジム 入口でアプリをかざすと ロックが外れた/);
   });
 });

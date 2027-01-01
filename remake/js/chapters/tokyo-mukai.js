@@ -34,28 +34,28 @@ export async function takeMukaiSeat(owner) {
   const { url, tint } = sceneBg("bg_mukai_shop", timeOfDay());
   await setBg(url, { tint });
   if (state !== owner) return { used: false, exerted: false };
-  toast("mukaiの客席で、ゆっくり一服した");
+  toast("mukaiの客席で ゆっくり一服した");
   return { used: true, exerted: false };
 }
 
 export const MUKAI_ORDERS = Object.freeze([
-  { id: "after_coffee", text: "コーヒーのあとに、甘すぎないのを", labels: ["ヘーゼルナッツ＋コーヒー", "ブラックティー＋オレンジ"],
+  { id: "after_coffee", text: "コーヒーのあとに 甘すぎないのを", labels: ["ヘーゼルナッツ＋コーヒー", "ブラックティー＋オレンジ"],
     mixes: [{ hazelnut: 8, coffee: 4 }, { black_tea: 8, orange: 4 }] },
-  { id: "light_break", text: "仕事の合間に。軽くて、すっきりするやつ", labels: ["レモンティー＋ミント", "ジャスミン＋レモン"],
+  { id: "light_break", text: "仕事の合間に 軽くて すっきりするやつ", labels: ["レモンティー＋ミント", "ジャスミン＋レモン"],
     mixes: [{ lemon_tea: 9, mint: 3 }, { jasmine: 8, lemon: 4 }] },
   { id: "sweet_latte", text: "甘いラテみたいなのが吸いたいな", labels: ["キャラメル＋バニラ", "カプチーノ＋チョコレート"],
     mixes: [{ caramel: 8, vanilla: 4 }, { cappuccino: 8, chocolate: 4 }] },
-  { id: "slow_heavy", text: "重めでいい。ゆっくり吸いたい", labels: ["ダークチョコ＋シナモン", "ダブルアップル＋カルダモン少量"],
+  { id: "slow_heavy", text: "重めでいい ゆっくり吸いたい", labels: ["ダークチョコ＋シナモン", "ダブルアップル＋カルダモン少量"],
     mixes: [{ dark_chocolate: 8, cinnamon: 4 }, { double_apple: 10, cardamom: 2 }] },
   // 任される注文（#2020 E）。前の日までに一度シフトに入ってから混ざる。知らない客の好みを聞き出す（labels は何を聞くか）、
   // あいまいな注文の解釈を選ぶ（labels はどう読むか）。mixes は聞いた／読んだ結果の一台。ask＝注文の後の問い。
-  { id: "first_timer", entrusted: true, text: "シーシャ、初めてで。何を頼めばいいのか……", ask: "作る前に、一つ聞いてみる。",
+  { id: "first_timer", entrusted: true, text: "シーシャ 初めてで 何を頼めばいいのか……", ask: "作る前に 一つ聞いてみる",
     labels: ["普段よく飲むものを聞く", "今日ここへ来たわけを聞く"], mixes: [{ black_tea: 8, peach: 4 }, { absal_earlgrey: 8, lemon: 4 }] },
-  { id: "anything_fine", entrusted: true, text: "何でもいいです。……おまかせで", ask: "作る前に、一つ聞いてみる。",
+  { id: "anything_fine", entrusted: true, text: "何でもいいです ……おまかせで", ask: "作る前に 一つ聞いてみる",
     labels: ["このあとの予定を聞く", "今日は何をしてきたか聞く"], mixes: [{ lime: 8, mint: 4 }, { chamomile: 8, honey: 4 }] },
-  { id: "tokyo_like", entrusted: true, text: "東京っぽいのを。地方から出てきたばかりで", ask: "「東京っぽい」を、どう読む？",
+  { id: "tokyo_like", entrusted: true, text: "東京っぽいのを 地方から出てきたばかりで", ask: "「東京っぽい」を どう読む？",
     labels: ["この店のラテに寄せる", "来たばかりの気持ちに寄せる"], mixes: [{ caramel: 8, coffee: 4 }, { milk: 8, honey: 4 }] },
-  { id: "celebration", entrusted: true, text: "今日はお祝いなんだ。それっぽいのを頼むよ", ask: "「お祝い」を、どう読む？",
+  { id: "celebration", entrusted: true, text: "今日はお祝いなんだ それっぽいのを頼むよ", ask: "「お祝い」を どう読む？",
     labels: ["華やかな香りで祝う", "長く話せる一台で祝う"], mixes: [{ cherry: 8, rose: 4 }, { biscuit: 8, black_tea: 4 }] },
 ].map(order => Object.freeze(order)));
 export const MUKAI_REACTION_IDS = Object.freeze(MUKAI_ORDERS.flatMap(order => [0, 1].map(index => `mukai_shift_${order.id}_${index}`)));

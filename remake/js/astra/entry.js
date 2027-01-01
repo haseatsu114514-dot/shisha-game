@@ -7,6 +7,6 @@ import(src).then(m => m.boot()).catch(error => {
   if (leaving && error.name === "AbortError") return;
   console.error(error);
   const notice = document.getElementById("trial-loading");
-  notice.innerHTML = '<p>作業台を開けませんでした。<a href="">もう一度読み込む</a></p>';
+  notice.innerHTML = '<p>作業台を開けませんでした <a href="">もう一度読み込む</a></p>';
   notice.hidden = false;
 });

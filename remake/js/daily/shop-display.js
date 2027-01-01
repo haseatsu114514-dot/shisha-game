@@ -2,11 +2,10 @@
 export const shopText = (text) => String(text || "")
   .replace(/^OP(?=\s|$)/, "ONE PAN")
   .replace(/\bA[HF]\b/g, "アルファーヘブン").replace(/アルファヘブン/g, "アルファーヘブン");
-export const shopProductName = (item) => shopText(item.short_name || item.name);
-// 一覧と注文内容ではメーカー名だけを略す。商品説明とお使いの案内では正式名を使う。
-export const shopListName = (item) => shopProductName(item)
-  .replace(/^ONE PAN(?=\s|$)/, "OP")
-  .replace(/^アルファーヘブン(?=\s|$)/, "AH").replace(/^アフサール(?=\s|$)/, "AS");
+// 商品の説明の見出しだけ、メーカー名の付いた正式名。
+export const shopProductName = (item) => shopText(item.name || item.short_name);
+// 売り場の札・注文・受け取りは味の名前だけ。メーカーは箱の絵で分かる（オーナー 2026-12-27）。
+export const shopListName = (item) => String(item.short_name || item.name || "");
 
 /** 絞込済みの品をメーカー初出順にまとめ、メーカー内の既存順を保つ。 */
 export function groupShopFlavors(items) {

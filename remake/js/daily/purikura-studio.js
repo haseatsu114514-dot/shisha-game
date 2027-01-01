@@ -152,7 +152,7 @@ export function openPurikuraStudio({
     const availableStamps = DOODLE_STAMPS.filter((st) => st.cat !== "character" || unlockedStamps.has(st.id));
     const stampButtons = availableStamps.map((st) => el("button.pks-stamp", { type: "button", title: st.label, "aria-label": st.label, dataset: { id: st.id, cat: st.cat || "all", test: `pks-stamp-${st.id}` }, onclick: () => addStamp(st.id) },
       [svg("svg", { viewBox: "-60 -60 120 120", "aria-hidden": "true" }, [stampExample(st.id)])]));
-    const stampHint = el("p.pks-hint", { hidden: true, text: "好感度♥5のアワード報酬を受け取ると使えます。" });
+    const stampHint = el("p.pks-hint", { hidden: true, text: "好感度♥5のアワード報酬を受け取ると使えます" });
     // スタンプのカテゴリ絞り込み（増えてきたのでタブで選ぶ。2026-12-05 オーナー指示）
     const applyStampCat = () => {
       for (const b of stampButtons) b.hidden = stampCat !== "all" && b.dataset.cat !== stampCat;
@@ -351,7 +351,7 @@ export function openPurikuraStudio({
     });
     const leave = button("pks-leave", "pks-auto", autoLabel, () => {
       if (phase === "start") preview(null);
-      else confirm("おまかせに戻す？", "今の背景も小道具も、らくがきも消えるよ", "おまかせにする", "pks-auto-confirm", () => preview(null));
+      else confirm("おまかせに戻す？", "今の背景も小道具も らくがきも消えるよ", "おまかせにする", "pks-auto-confirm", () => preview(null));
     });
     const back = button("pks-leave", "pks-back", "戻る", () => go("start"));
     const edit = button("pks-leave", "purikura-doodle-self", "描き直す", () => go(result ? "edit" : "background"));
@@ -542,7 +542,7 @@ export function openPurikuraStudio({
       const stamp = tab === "stamp" && item?.t === "stamp" && availableStamps.find(st => st.id === item.id);
       tip.textContent = ({
         pen: erasing ? "消しゴムで線をなぞろう" : "指でらくがき！\n2本指で拡大・移動",
-        text: "文字を置いたら、指で好きなところへ",
+        text: "文字を置いたら 指で好きなところへ",
         stamp: stamp ? `${stamp.label}\n指で動かせるよ` : "タップで貼って\n指で動かせるよ",
         bg: "上と下で違う背景にもできるよ",
         rig: photo.fourPanel ? "下の段にシーシャ台を飾ろう" : "下のコマにシーシャ台を飾ろう",
@@ -552,7 +552,7 @@ export function openPurikuraStudio({
     function addText() {
       const text = [...input.value.trim()].slice(0, DOODLE_LIMITS.text).join("");
       if (!text) { input.focus(); return; }
-      if (!editing && doc.items.length >= DOODLE_LIMITS.items) return notify("文字かスタンプを消すと、また置けるよ");
+      if (!editing && doc.items.length >= DOODLE_LIMITS.items) return notify("文字かスタンプを消すと また置けるよ");
       record();
       closeShelf();
       const it = editing ? doc.items[selected] : { t: "text", ...spot(placed++, viewBounds[view]), s: 1, r: -4, ...style };
@@ -574,7 +574,7 @@ export function openPurikuraStudio({
       return true;
     }
     function addStamp(id) {
-      if (doc.items.length >= DOODLE_LIMITS.items) return notify("文字かスタンプを消すと、また置けるよ");
+      if (doc.items.length >= DOODLE_LIMITS.items) return notify("文字かスタンプを消すと また置けるよ");
       record();
       closeShelf();
       doc.items.push({ t: "stamp", ...spot(placed++, viewBounds[view]), s: 1, r: Math.round(Math.random() * 24 - 12), id, c: stampColor });
@@ -589,7 +589,7 @@ export function openPurikuraStudio({
       getDoc: () => doc, getBounds: () => viewBounds[view],
       getTool: () => phase !== "edit" ? null : tab !== "pen" ? "move" : erasing ? "erase" : "pen",
       revert: snapshot => { doc = JSON.parse(snapshot); },
-      onLimit: () => notify("線を消すか、1つ戻すとまた描けるよ"),
+      onLimit: () => notify("線を消すか 1つ戻すとまた描けるよ"),
     });
     const zoom = photoZoom({
       wrap, photo: photoBox, endGesture, enabled: drawing,
@@ -697,7 +697,7 @@ export function openPurikuraStudio({
             record();
             doc.items.push({ t: "stamp", ...mark, x: 520, y: 130, s: 0.85, r: 12 });
             render();
-            notify(agehaStarter ? "あげは「ハジメっちも描いてよ♡」" : `${partnerName}が星をひとつ貼った。`);
+            notify(agehaStarter ? "あげは「ハジメっちも描いてよ♡」" : `${partnerName}が星をひとつ貼った`);
           }
         }
       }

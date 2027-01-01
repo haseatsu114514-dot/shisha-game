@@ -131,3 +131,45 @@ for (const resume of [audio.applyVolumes, () => audio.unlockAudio({ warm: false 
   step(1500);
   assert.equal(elements.at(-1).volume, config.bgmVolume);
 }
+
+// 水煙VSの音楽設定（なし／小さめ／ふつう）は本編の設定と同じ保存先へ残る（#6429）。
+// 保存しないとリロードで既定の 0.5 に戻っていた。
+{
+  const vsConfig = { bgmVolume: .35 };
+  const saved = [];
+  let applied = 0;
+  const vsContext = vm.createContext({
+    document: { hidden: false, addEventListener() {} },
+    addEventListener() {},
+    console,
+  });
+  const vsModule = new vm.SourceTextModule(
+    await fs.readFile(new URL("../js/versus/bgm.js", import.meta.url), "utf8"), { context: vsContext });
+  await vsModule.link((specifier) => {
+    const exports = specifier.endsWith("core/state.js")
+      ? { config: vsConfig, saveConfig: () => saved.push(vsConfig.bgmVolume) }
+      : specifier.endsWith("core/audio.js")
+        ? { adoptBgmPlayer() {}, applyVolumes: () => { applied += 1; }, playBgm() {}, silenceBgm: () => () => {}, syncUnlockBgm() {} }
+        : specifier.endsWith("core/story-audio.js")
+          ? { storyBgm: (scene) => scene }
+          : { createElementPrimer: () => null };
+    return new vm.SyntheticModule(Object.keys(exports), function () {
+      for (const [key, value] of Object.entries(exports)) this.setExport(key, value);
+    }, { context: vsContext });
+  });
+  await vsModule.evaluate();
+  const vsBgm = vsModule.namespace;
+  assert.equal(vsBgm.bgmLevel(), 1, "中間の音量は近い段（小さめ）として表示する");
+  vsBgm.setBgmLevel(0);
+  assert.equal(vsConfig.bgmVolume, 0);
+  assert.deepEqual(saved, [0], "「なし」が保存される");
+  vsBgm.setBgmLevel(2);
+  assert.equal(vsConfig.bgmVolume, .5);
+  assert.deepEqual(saved, [0, .5], "「ふつう」が保存される");
+  assert.equal(vsBgm.bgmLevel(), 2);
+  assert.equal(applied, 2, "変更のたびに音量へ反映する");
+  vsBgm.setBgmLevel(9);
+  assert.equal(vsConfig.bgmVolume, .5, "範囲外の段では変えない");
+  assert.deepEqual(saved, [0, .5], "範囲外の段では保存しない");
+  console.log("[VS BGM level] PASS: 音楽設定が保存され、中間の値は近い段で表示される");
+}

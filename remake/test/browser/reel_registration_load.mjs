@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { baseURL, suite } from './support.mjs';
+import { baseURL, sourceStageSuite } from './support.mjs';
 
 const artifacts = process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser';
 const summaries = [];
@@ -165,6 +165,17 @@ async function noonMapNext(page, touch) {
 /** 初回の当たりの支払い。旧しくみは能力Pの合計、心得の盤（通常プレイの既定・SBD97）は経験値（SPEC 1.8） */
 const statSum = (stats) => Object.values(stats).reduce((a, b) => a + b, 0);
 const payoutOf = (snap, board) => board ? (snap.growthXp ?? snap.growth?.xp ?? 0) : statSum(snap.stats);
+// seed 1 の初回はハズレ。精算後に加わるのは直近の行動だけ。
+function checkSettledNote(actual, committed) {
+  const [r] = committed.reel.pending;
+  assert.equal(r.role, "miss");
+  const lastAction = [{ spin: 1, period: r.period, action: 1, ...r.date, kind: "", role: "miss",
+    overlap: r.overlap, effect: "", stops: r.stops, line: r.stops,
+    ...(r.expMode ? { level: r.level, xp: 0 } : { got: r.exp, target: r.target }) }];
+  const expected = structuredClone(committed.reel.note);
+  expected.lastAction = expected.periods[r.period].lastAction = lastAction;
+  assert.deepEqual(actual, expected);
+}
 async function snapshot(page) {
   return page.evaluate(async () => {
     const { state: s } = await import('./js/core/state.js');
@@ -212,7 +223,7 @@ async function startDay2(page, touch) {
   await receiptToIntro(page, touch);
 }
 
-await suite('reel-registration-load', async check => {
+await sourceStageSuite('reel-registration-load', async check => {
   const portraitEntry = new URL(baseURL);
   portraitEntry.searchParams.set('look', 'vertical');
   await check('portrait-day2-briefing-slow-background', async page => {
@@ -274,7 +285,7 @@ await suite('reel-registration-load', async check => {
     const beforeRules = await snapshot(page);
     await tap(page, '[data-test="day2-guide-rules"]', touch);
     const rules = page.locator('[data-test="rule-sheet"]');
-    assert.match(await rules.innerText(), /準備・提供・調整に分けて投票。総得票で順位を決める/);
+    assert.match(await rules.innerText(), /準備・提供・調整に分けて投票 総得票で順位を決める/);
     await tap(page, '[data-test="rule-sheet"] summary', touch);
     assert.match(await rules.innerText(), /どこで何点入れるかは審査員次第.*もう一口吸いたい一台/s);
     await tap(page, '[data-test="rule-sheet-close"]', touch);
@@ -310,9 +321,9 @@ await suite('reel-registration-load', async check => {
         const copy = structuredClone(state.reel);
         const results = core.spinSeries(copy, { chapterFirst: true, reset: true });
         const { growthEnabled } = await import('./js/core/growth-mode.js');
-        const { SLOT_EXP } = await import('./js/core/growth.js');
+        const { slotExpForLevel } = await import('./js/core/growth.js');
         const board = growthEnabled();
-        const exp = board ? results.reduce((n, r) => n + (r.quiet ? 0 : SLOT_EXP[r.overlap || r.role] || 0), 0)
+        const exp = board ? results.reduce((n, r) => n + (r.quiet ? 0 : slotExpForLevel(r.overlap || r.role, state.growth?.level || 1)), 0)
           : results.reduce((n, r) => n + r.exp, 0);
         return { count: copy.count, exp, board, lock: copy.lock };
       });
@@ -389,7 +400,7 @@ await suite('reel-registration-load', async check => {
         assert.deepEqual(resumed.xp, committed.statXp);
         assert.equal(payoutOf(resumed, expected.board) - payoutOf(committed, expected.board),
           expected.exp, 'Second interruption changed payout');
-        assert.deepEqual(resumed.note, committed.reel.note);
+        checkSettledNote(resumed.note, committed);
       }
       await noonMapNext(page, touch);
       const after = await snapshot(page);
@@ -423,7 +434,7 @@ await suite('reel-registration-load', async check => {
         assert.equal(gain, expected.exp, 'Lost or duplicated first-spin payout');
         if (beforeLoad.reel.count > 0) {
           assert.deepEqual(after.xp, beforeLoad.statXp);
-          assert.deepEqual(after.note, beforeLoad.reel.note);
+          checkSettledNote(after.note, beforeLoad);
         }
       }
       await loadTitle(page, touch);

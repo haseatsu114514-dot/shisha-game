@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 204">
+  <defs>
+    <linearGradient id="silver">
+      <stop stop-color="#615375"/><stop offset=".18" stop-color="#cdc6e8"/>
+      <stop offset=".35" stop-color="#fff"/><stop offset=".52" stop-color="#ac9aba"/>
+      <stop offset=".67" stop-color="#443859"/><stop offset="1" stop-color="#cdb5dd"/>
+    </linearGradient>
+    <radialGradient id="gem" cx=".29" cy=".23" r=".78">
+      <stop stop-color="#fcf8ff"/><stop offset=".21" stop-color="#d3baff"/>
+      <stop offset=".41" stop-color="#a259e9"/><stop offset=".72" stop-color="#5a2192"/>
+      <stop offset=".95" stop-color="#2a1046"/><stop offset="1" stop-color="#934ab1"/>
+    </radialGradient>
+  </defs>
+  <g fill="url(#silver)" stroke="#1a112a" stroke-width="3.5">
+    <path d="M2 157H28Q46 157 46 180T28 202H2Z"/>
+    <g transform="rotate(11 26 179)">
+      <rect x="17" y="26" width="18" height="155" rx="5"/>
+      <path d="M7 43H45L39 60L36 68H16L12 60Z"/>
+      <circle cx="26" cy="29" r="27" fill="url(#gem)"/>
+      <path d="M6 25Q10 12 22 11" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      <path d="M17 48Q36 53 45 34Q42 54 17 48" fill="#dc92ff" stroke="none"/>
+      <rect x="12" y="62" width="28" height="7" rx="3"/>
+    </g>
+    <circle cx="28" cy="179" r="19" fill="#261338"/>
+    <circle cx="28" cy="179" r="14"/>
+    <circle cx="28" cy="179" r="7" fill="url(#gem)"/>
+  </g>
+</svg>

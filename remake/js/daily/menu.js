@@ -330,7 +330,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {}, stillCurrent }) {
       };
       showSoul();
       return el("div.dm-recipe", [back, ownRecipeDetails(recipe, el),
-        el("div.dm-soul-choice", [soul, el("p.dm-note", { text: "同じ配合で仕上げると総合評価が少し上がる。選べるのは一台だけ。" })]),
+        el("div.dm-soul-choice", [soul, el("p.dm-note", { text: "同じ配合で仕上げると総合評価が少し上がる 選べるのは一台だけ" })]),
         el("div.dm-own-actions", [act("rename", "名前を変える"), act("remove", "レシピ帳から外す")])]);
     };
     const openRecipe = (id) => {
@@ -395,7 +395,7 @@ function showMenu(initial, { saveOk, saveRule, seen = {}, stillCurrent }) {
         if (!current()) return;
         console.error(error);
         button.disabled = false;
-        toast("マイシーシャを開けませんでした。もう一度お試しください。", { kind: "warn" });
+        toast("マイシーシャを開けませんでした もう一度お試しください", { kind: "warn" });
       }
     };
 
@@ -691,7 +691,7 @@ function summary() {
   const item = (label, value, cls, ...extra) => el(`span.dm-sum${cls}`, [el("small.dm-caption", { text: label }), value, ...extra]);
   const tip = el("p.dm-health-tip", { id: "dm-health-tip", hidden: true, dataset: { test: "menu-condition" } }, [
     el("b", { text: `体力 ${state.stamina} / ${capacity}（${now.label}）` }),
-    ` ── ${now.hint}。眠ると回復し、外出すると行き先に応じて疲れる。バーは最大体力に対する残量、色は基礎体力に対する残量を示す。`,
+    ` ── ${now.hint} 眠ると回復し 外出すると行き先に応じて疲れる バーは最大体力に対する残量 色は基礎体力に対する残量を示す`,
   ]);
   const help = el("button.dm-help", { type: "button", text: "?", "aria-label": "体力の説明", "aria-expanded": "false", "aria-controls": "dm-health-tip",
     dataset: { test: "menu-condition-help" }, onclick: () => {
@@ -779,7 +779,7 @@ function agenda(seen) {
     el("small.dm-group-count", { text: `${rows.length}件` }),
   ]);
   const section = menuDetails("details.dm-card.dm-agenda", heading, seen, "schedule", () => [
-    rows.length ? el("ul.dm-appointments", rows) : el("p.dm-empty", { text: "決まっている予定はありません。" }),
+    rows.length ? el("ul.dm-appointments", rows) : el("p.dm-empty", { text: "決まっている予定はありません" }),
   ], true);
   section.dataset.test = portraitOnly() ? "sheet-menu-agenda" : "menu-agenda";
   if (!portraitOnly() || !plan.days.length) return section;
@@ -884,8 +884,8 @@ function statusTab(openBoard, seen) {
   };
   return [
     ...tabHeading(openBoard ? "育てる能力を選ぶ" : "能力の効果を見る", growthEnabled()
-      ? ["レベルが上がると火種が増えます。", openBoard ? "火種でマスを灯すと、その能力が伸びます。" : "能力を選ぶと、どんな効果があるか読めます。"]
-      : ["↑はこの章のはじめから伸びた能力。"], "status"),
+      ? ["レベルが上がると火種が増えます", openBoard ? "火種でマスを灯すと その能力が伸びます" : "能力を選ぶと どんな効果があるか読めます"]
+      : ["↑はこの章のはじめから伸びた能力"], "status"),
     ...(growthEnabled() ? growthCards(select, openBoard, seen) : [statRows(select)]),
     note,
   ];
@@ -905,7 +905,7 @@ function growthForecast(level, g, learned = false) {
   const skill = skills[0] || review;
   if (!skill && !stats.length) return null;
   const info = review ? `経験値＋${REVIEW_EXP}` : skill?.short ||
-    [...stats.map(s => s.hint), ...extras.map(extra => extra.short)].join("。");
+    [...stats.map(s => s.hint), ...extras.map(extra => extra.short)].join(" ");
   const icon = !skill ? null : level === MAX_LEVEL ? "peak" : skill.id === "M-S1" ? "perk_dodge" : `skill_${skill.id}`;
   return el(icon ? "div.dm-forecast.dm-milestone" : "div.dm-forecast", [
     el("b.dm-at-level", { text: `Lv.${level}` }),
@@ -938,11 +938,11 @@ function levelStatus(seen) {
   const group = (title, key, items, open = false) => menuDetails("details.dm-reading-key",
     el("summary.dm-btn", { text: title, dataset: { test: `menu-${key}` } }), seen, key, items, open);
   return [
-    ...tabHeading("ステータスとスキル", ["レベルが上がると、能力が2つ伸びるか、スキルを1つ覚えます。",
-      "覚えた技は条件がそろうと自動で効きます。装備や発動の操作は要りません。",
-      "Lv.50で25の技が揃います。その後は10レベルごとに新しい技を、最高のLv.99で奥義を覚えます。",
-      "ミニゲームでも初めて条件を達成すると経験値が入ります。斧投げなら10投でAランク以上を狙ってみましょう。",
-      "交流の★は人間関係の♥と同じです。ライバルの技は交流が★5になると覚えます。対戦の勝敗は問いません。"], "status"),
+    ...tabHeading("ステータスとスキル", ["レベルが上がると 能力が2つ伸びるか スキルを1つ覚えます",
+      "覚えた技は条件がそろうと自動で効きます 装備や発動の操作は要りません",
+      "Lv.50で25の技が揃います その後は10レベルごとに新しい技を 最高のLv.99で奥義を覚えます",
+      "ミニゲームでも初めて条件を達成すると経験値が入ります 斧投げなら10投でAランク以上を狙ってみましょう",
+      "交流の★は人間関係の♥と同じです ライバルの技は交流が★5になると覚えます 対戦の勝敗は問いません"], "status"),
     levelMeter(gauge, gauge.max ? "最高レベル" : `次のレベルまで 経験値 ${gauge.left}`),
     levelOutlook(gauge, g),
     stats.length ? group(`成長した能力　${stats.length}`, "perks", () => [
@@ -1000,7 +1000,7 @@ function growthCards(select, openBoard, seen) {
       ]),
     ]),
     !openBoard && hidane > 0 ? el("p.dm-fire-help", { text: state.chapter === 1 && !state.flags?._kannon_growth_intro_done
-      ? "物語が進むと、火種で能力を育てられます。" : "火種は地図で行き先を選ぶときに使えます。" }) : null,
+      ? "物語が進むと 火種で能力を育てられます" : "火種は地図で行き先を選ぶときに使えます" }) : null,
     el(openBoard ? "section.dm-card.dm-board.dm-board-choices" : "section.dm-card.dm-board", [
       ...BOARD_KEYS.map((k) => {
         const count = statCount(k, lit), total = statTotal(k) || 1;
@@ -1078,13 +1078,13 @@ function peopleTab(choose, seen) {
       if (memory) detail.append(el("p.dm-memory", { text: memory }));
       if (hint) detail.append(el("p.dm-hint", { text: hint }));
       if (state.chapter === 3 && state.flags._ch3_delivery_return && chapterDay(state) === 2 && ["ayatori", "steve", "volk"].includes(id)) {
-        detail.append(el("p.dm-hint", { text: "配達は顔合わせ。お客として訪ねられるようになると、地図に店が出ます。" }));
+        detail.append(el("p.dm-hint", { text: "配達は顔合わせ お客として訪ねられるようになると 地図に店が出ます" }));
       }
       if (state.chapter === 3 && id === "ayatori" && !lv && state.flags._ch3_read_ch3_ayatori_bakery) {
-        detail.append(el("p.dm-hint", { text: "煙幕では♥が変わらない話もあります。パン屋の話は「交流の記録」の「置いてきた組」で振り返れます。" }));
+        detail.append(el("p.dm-hint", { text: "煙幕では♥が変わらない話もあります パン屋の話は「交流の記録」の「置いてきた組」で振り返れます" }));
       }
       if (gifts.length) detail.append(el("p.dm-gift", { text: `贈り物：${gifts.join("・")}` }));
-      if (!detail.childElementCount) detail.append(el("p.dm-hint", { text: "まだ思い出は少ない。" }));
+      if (!detail.childElementCount) detail.append(el("p.dm-hint", { text: "まだ思い出は少ない" }));
     };
     if (!detail.hidden) fillDetail();
     const row = el(`button.dm-person${lover ? ".lover" : ""}`, {
@@ -1114,7 +1114,7 @@ function peopleTab(choose, seen) {
   });
   return [
     el("section.dm-card.dm-people", { role: "list", dataset: { test: "menu-people" } },
-      rows.length ? rows : [el("p.dm-empty", { text: "出会った人がここに並びます。" })]),
+      rows.length ? rows : [el("p.dm-empty", { text: "出会った人がここに並びます" })]),
     // 図鑑（#4871 オーナー決定: 常連図鑑は人間関係の中へ。図鑑と収集記録はそのまま）。開いて閉じると、このタブへ戻る
     el("section.dm-card.dm-books", { dataset: { test: "menu-books" } }, [
       el("div.dm-card-head", [el("span.dm-strong", { text: "図鑑・記録" })]),
@@ -1127,9 +1127,9 @@ function peopleTab(choose, seen) {
       ]),
     ]),
     menuDetails("details.dm-reading-key", el("summary.dm-btn", { text: "親しさの見方" }), seen, "peopleHelp", () => [
-      state.chapter === 5 ? el("p", { text: "第5章で迎える節目でも、恋愛か友情かを選べる。前の章から持ち越した告白は、帰郷後の夜に。LIMEの「こちらから誘う」で、今日会える友達や恋人を確かめよう。" }) : null,
-      el("p", { text: "♥は親しさ（好感度）。まずは街で相手を訪ねて、話を重ねよう。進み方は相手によって違う。恋愛・友情の分岐がある相手は♥3で方向を選ぶ。恋愛ルートでも、♥5で友達のままを選べる相手がいる。特別なイベントと贈り物がある相手は、どちらの道でも♥5で受け取れる。" }),
-      el("p", { text: "恋愛ルートはまだ交際前で、付き合うと「恋人」に変わる。交際後はデートやLIMEで絆がLv5まで深まる。" }),
+      state.chapter === 5 ? el("p", { text: "第5章で迎える節目でも 恋愛か友情かを選べる 前の章から持ち越した告白は 帰郷後の夜に LIMEの「こちらから誘う」で 今日会える友達や恋人を確かめよう" }) : null,
+      el("p", { text: "♥は親しさ（好感度） まずは街で相手を訪ねて 話を重ねよう 進み方は相手によって違う 恋愛・友情の分岐がある相手は♥3で方向を選ぶ 恋愛ルートでも ♥5で友達のままを選べる相手がいる 特別なイベントと贈り物がある相手は どちらの道でも♥5で受け取れる" }),
+      el("p", { text: "恋愛ルートはまだ交際前で 付き合うと「恋人」に変わる 交際後はデートやLIMEで絆がLv5まで深まる" }),
     ]),
   ];
 }
@@ -1208,13 +1208,13 @@ function equipmentContents(openGear, seen) {
       ])),
       gifts.length ? el("div.dm-gifts", gifts.map(item => giftNote(item, el))) : null,
       hasCoalTraining(state.flags) && coalsInStock().some(id => !coalChoices().includes(id))
-        ? el("p.dm-note", { text: "同じ形の炭は、PROがあれば候補はPROのみ。" }) : null,
+        ? el("p.dm-note", { text: "同じ形の炭は PROがあれば候補はPROのみ" }) : null,
     ]);
   return [
     el("div.dm-equip-pair", [slot("bowl", bowl), el("span.dm-equip-plus", { text: "＋" }), slot("hms", hms)]),
     pair ? el("p.dm-equip-match", { text: `組み合わせ効果　${pair.name}　${pair.hint}` }) : null,
     slot("charcoal", charcoal),
-    hasRig && !homeCoalsReady(state) ? el("p.dm-note", { text: `家では同じ炭が${HOME_SHISHA_COALS}個必要。炭を替えるか、Dr.fookahで買い足そう。` }) : null,
+    hasRig && !homeCoalsReady(state) ? el("p.dm-note", { text: `家では同じ炭が${HOME_SHISHA_COALS}個必要 炭を替えるか Dr.fookahで買い足そう` }) : null,
     rig ? el("button.dm-btn.dm-equip-slot.dm-equip-rig", {
       type: "button", disabled: !hasRig, dataset: { test: "menu-slot-rig" }, onclick: () => openGear("rig"),
     }, [
@@ -1246,9 +1246,9 @@ function recipeBook(seen, openRecipe, card) {
   const groups = sampleBook(state, DB.recipes, DB.flavorById).reverse();
   const cards = () => [
     card("オリジナルレシピ", [own.length ? el("div.dm-recipe-list", own.map(row))
-      : el("p.dm-empty", { text: "家で組んだ一台に名前をつけると、ここに載る。" })], "menu-own-recipes"),
+      : el("p.dm-empty", { text: "家で組んだ一台に名前をつけると ここに載る" })], "menu-own-recipes"),
     card("サンプルレシピ", [
-      el("p.dm-note", { text: "葉を手に入れると、その葉の5つが載る。数字は葉を混ぜる割合の目安。使わなくても、評価は変わらない。" }),
+      el("p.dm-note", { text: "葉を手に入れると その葉の5つが載る 数字は葉を混ぜる割合の目安 使わなくても 評価は変わらない" }),
       ...groups.map(({ leaf, recipes }) => menuDetails("details.dm-leaf-samples",
         el("summary.dm-btn", { text: recipeLeafName(leaf), dataset: { test: `sample-leaf-${leaf}` } }),
         seen, `samples-${leaf}`, () => [el("div.dm-recipe-list", recipes.map(row))])),
@@ -1272,7 +1272,7 @@ function recipeBook(seen, openRecipe, card) {
     keys ||= all.map(r => { const node = row(r); return { node, text: normalize(node.textContent) }; });
     const hits = keys.filter(({ text }) => words.every(word => text.includes(word))).map(({ node }) => node);
     list.replaceChildren(card("見つかったレシピ", [hits.length ? el("div.dm-recipe-list", hits)
-      : el("p.dm-empty", { text: "この言葉に合う配合は見つからなかった。" })], "menu-recipe-hits"));
+      : el("p.dm-empty", { text: "この言葉に合う配合は見つからなかった" })], "menu-recipe-hits"));
   };
   search.addEventListener("input", filter);
   if (search.value) filter();
@@ -1297,7 +1297,7 @@ function consumableList(stock, active, open, seen) {
   const ids = seen.consumableIds ||= new Set();
   for (const item of stock) ids.add(item.id);
   const items = CONSUMABLES.filter(item => ids.has(item.id));
-  if (!items.length) return [el("p.dm-empty", { text: "消費アイテムは持っていません。" })];
+  if (!items.length) return [el("p.dm-empty", { text: "消費アイテムは持っていません" })];
   const row = item => {
     const count = state.ramuneStock[item.id] || 0;
     const current = active.find(a => a.id === item.id);
@@ -1323,7 +1323,7 @@ function consumableList(stock, active, open, seen) {
   };
   return [
     // 案内も、行と同じく在庫が尽きるまでではなくタブを移るまで残す（連打中に行の位置を動かさない）。
-    el("p.dm-note", { text: "使いたい品を押すと、効果を確認してから使えるよ。" }),
+    el("p.dm-note", { text: "使いたい品を押すと 効果を確認してから使えるよ" }),
     el("div.dm-stock", [items.some(item => item.recovery) ? consumableHealth() : null, ...items.map(row)]),
   ];
 }
@@ -1417,9 +1417,9 @@ function itemsTab(openRecipe, openGear, openMyShisha, openConsumable, seen, chan
       ]), seen, "cases", cases) : null,
     ]),
     menuDetails("details.dm-reading-key", el("summary.dm-btn", { text: "在庫・熟練度の見方" }), seen, "itemHelp", () => [
-      el("p", { text: "在庫はグラム数、丸い目盛りは熟練度（Lv.5まで）。" }),
-      el("p", { text: "0gになった葉の熟練度は「在庫なしの熟練度」で確認できます。" }),
-      el("p", { text: "チェキ・プリはギャラリーで見られます。" }),
+      el("p", { text: "在庫はグラム数 丸い目盛りは熟練度（Lv.5まで）" }),
+      el("p", { text: "0gになった葉の熟練度は「在庫なしの熟練度」で確認できます" }),
+      el("p", { text: "チェキ・プリはギャラリーで見られます" }),
     ]),
   ];
 }
@@ -1430,7 +1430,7 @@ function itemsTab(openRecipe, openGear, openMyShisha, openConsumable, seen, chan
  *  セーブできない場面だけ、戻るとどこから再開するかを添える。手帳では左に「自室の机」が並ぶ。 */
 function leaveRow(choose, saveOk, saveRule, desk = null) {
   return el("div.dm-leave", { dataset: { test: "menu-leave" } }, [
-    saveOk ? null : el("p.dm-note", { dataset: { test: "menu-save-note" }, text: saveRule || "タイトルへ戻ると、最後のオートセーブから再開します。" }),
+    saveOk ? null : el("p.dm-note", { dataset: { test: "menu-save-note" }, text: saveRule || "タイトルへ戻ると 最後のオートセーブから再開します" }),
     desk,
     el("button.dm-btn.dm-sys", { type: "button", text: saveOk ? "セーブしてタイトルへ" : "タイトルへ戻る", dataset: { test: "menu-title" }, onclick: () => choose("title") }),
   ]);

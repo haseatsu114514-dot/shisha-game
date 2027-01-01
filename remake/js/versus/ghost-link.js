@@ -1,18 +1,19 @@
 // 挑戦状は URL のフラグメント内で完結。配合の公開設定はゲーム内の表示用で、暗号化ではない。
 import { SHARE_GAME_URL } from "../core/share-image.js";
-import { FINAL, RIVALS } from "./rules.js";
+import { FIGHTER_NAMES, duelStage } from "./rules.js";
 import { isDuelEntry } from "./duel-rules.js";
 
 const prefix = "#ghost=1.";
-const fighters = ["hajime", ...RIVALS.map(r => r.id), FINAL.id];
+// 全選手の顔札を受け取る。自分の解放条件は選択時だけに適用し、発行済みURLを無効にしない。
+export const GHOST_ICONS = Object.keys(FIGHTER_NAMES);
 export const validName = name => typeof name === "string" && [...name].length <= 10
   && !/[<>\p{Control}\p{Bidi_Control}\p{Surrogate}\p{Zl}\p{Zp}]/u.test(name)
   && /[^\p{White_Space}\p{Default_Ignorable_Code_Point}]/u.test(name);
 
 function valid({ name, character, icon, line, reveal, shop, entry }) {
-  return validName(name) && fighters.includes(character) && fighters.includes(icon)
+  return validName(name) && GHOST_ICONS.includes(character) && GHOST_ICONS.includes(icon)
     && Number.isInteger(line) && line >= 0 && line < 5 && typeof reveal === "boolean"
-    && RIVALS.some(r => r.id === shop) && isDuelEntry(entry) && !entry.failed;
+    && !!duelStage(shop) && isDuelEntry(entry) && !entry.failed;
 }
 
 // 表示用の顔と採点に使う作り手は別。IDをそのまま持たせ、並び替えで過去の一台を変えない。

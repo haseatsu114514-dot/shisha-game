@@ -1,7 +1,7 @@
 // Real WebAudio output, including the quiet ticks before the final five seconds.
 import assert from "node:assert/strict";
-import { suite } from "./browser/support.mjs";
-await suite("continue-output", async check => {
+import { sourceStageSuite } from "./browser/support.mjs";
+await sourceStageSuite("continue-output", async check => {
   for (const music of [false, true]) await check(music ? "with-bgm" : "without-bgm", async page => {
     await page.mouse.click(4, 4);
     const result = await page.evaluate(async music => {

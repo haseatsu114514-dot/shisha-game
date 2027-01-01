@@ -30,8 +30,8 @@ function invitation(stage, cs, begin) {
     title(el("em", "見本の一台")),
     el("div.ac-entry", [
       img(showArt("crown.svg")),
-      el("h1", "審査、開幕。"),
-      el("p", ["審査員は一人10点。", el("br"), "4度の投票で、今夜の一台が決まる。"]),
+      el("h1", "審査 開幕"),
+      el("p", ["審査員は一人10点", el("br"), "4度の投票で 今夜の一台が決まる"]),
       el("div.ac-ticket", [face("hajime"), "はじめ", el("i", "総合 " + cs.total.toFixed(1)), el("b", cs.rank)]),
       button("見本の審査を見る", begin),
       link("自分の一台で出場する", "?mode=cup", "ac-sub"),
@@ -159,7 +159,7 @@ function finalBoard(result, match) {
   }
   tabs.append(button("審査員別", () => selection(false), "ac-tab"), button("工程別", () => selection(true), "ac-tab"));
   selection(false);
-  return el("section.ac-record", [tabs, grid, el("small", "合計は初期点1点を含む。最後の1点は調整2に加算。")]);
+  return el("section.ac-record", [tabs, grid, el("small", "合計は初期点1点を含む 最後の1点は調整2に加算")]);
 }
 
 function champion(stage, match, review, replay) {

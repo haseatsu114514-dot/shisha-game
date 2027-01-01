@@ -1,7 +1,8 @@
 // #4865: 実際の精算→成長リング→その場の Lv 更新。SHOTS 指定時は縦の証跡を残す。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { suite, baseURL } from "./support.mjs";
+import { sourceStageSuite, baseURL } from "./support.mjs";
 
 const shots = process.env.SHOTS;
 if (shots) fs.mkdirSync(shots, { recursive: true });
@@ -10,15 +11,15 @@ const cases = [
   { name: "gain", before: 80, role: "bell", gain: 15 },
   { name: "boundary", before: 190, role: "bell", gain: 15 },
   { name: "multiple-levels", before: 200, role: "big", actionXp: 250, gain: 500 },
-  { name: "auto-reg", before: 80, role: "reg", actionXp: 70, gain: 70, width: 320, height: 568 },
-  { name: "auto-freeze", before: 80, role: "freeze", actionXp: 30, gain: 90 },
+  { name: "auto-reg", before: 80, role: "reg", actionXp: 70, gain: 90, width: 320, height: 568 },
+  { name: "auto-freeze", before: 80, role: "freeze", actionXp: 30, gain: 200 },
   { name: "max-level", before: "max", role: "bell", gain: 15 },
   { name: "reduced-motion", before: 190, role: "bell", gain: 15, reduced: true },
   { name: "short-portrait", before: 190, role: "bell", gain: 15, height: 664 },
   { name: "miss", before: 80, role: "miss", gain: 0 },
 ];
 
-await suite("slot-growth", async check => {
+await sourceStageSuite("slot-growth", async check => {
   for (const test of cases) await check(test.name, async page => {
     if (test.reduced) await page.emulateMedia({ reducedMotion: "reduce" });
     // 撮影時は補間が始まった瞬間にページ内で半分の位置へ止める。外から待つと短い補間を取り逃がす。
@@ -49,6 +50,12 @@ await suite("slot-growth", async check => {
       Object.assign(state.reel, { installed: true, introDone: true, settingGuideDone: true, seed: 1,
         lock: { count: 0, role: test.role, overlap: null, cue: "green" } });
       reel.onAction({ spent: 10, ...(test.actionXp == null ? {} : { xp: test.actionXp }) });
+      if (test.name === "multiple-levels") {
+        // 旧セーブで抽選済みの大きな上乗せを読み戻し、複数レベルの補間も引き続き検査。
+        const [old] = state.reel.pending;
+        delete old.slotXp;
+        old.actionXp = test.actionXp;
+      }
       window.slotGrowthProbe = { core, reel, growth, before, samples: [] };
       // 実際のフレームでリング・Lvと回転中のXPを観測する。
       const sample = () => {
@@ -110,13 +117,13 @@ await suite("slot-growth", async check => {
       if (shots && test.name === "gain") {
         // 撮影の間だけ補間を止め、途中の弧を確実に記録する。実演出のDOMは変えない。
         await page.waitForFunction(() => window.slotGrowthHeld);
-        await page.screenshot({ path: `${shots}/390x844-gain.png` });
+        await savePortrait(page, { path: `${shots}/390x844-gain.png` });
         await page.evaluate(() => window.slotGrowthHeld.play());
       }
       await page.waitForFunction(level => document.querySelector('.rw-growth-level')?.textContent === `Lv.${level}`, expected.level);
       if (expected.level > expected.old) {
         assert.equal(await page.locator('.rw-growth-message').innerText(), "レベルアップ！");
-        if (shots && test.name === "boundary") await page.screenshot({ path: `${shots}/390x844-levelup.png` });
+        if (shots && test.name === "boundary") await savePortrait(page, { path: `${shots}/390x844-levelup.png` });
       }
       const bounds = await page.locator(card).boundingBox();
       assert(bounds && bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= (test.width || 390) + 1

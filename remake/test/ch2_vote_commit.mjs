@@ -46,11 +46,11 @@ const fresh = round => ({ voted: round,
 });
 let comparisons = 0;
 const compare = (left, right, label) => { assert.deepEqual(left, right, label); comparisons++; };
-// 出来だけなら組長の86が境目。吸い感の記録がある一台は、上園の好みに合うクラウド（84＋3）との比べになる。
+// 出来だけなら組長の86が境目。吸い感の記録があると、上園は組長（86＋1）とクラウド（84＋3）を同点とする。
 for (const [craft, rows] of [
   [undefined, [[85.99, "kumicho", "hajime"], [86, "hajime", "kumicho"], [86.01, "hajime", "kumicho"]]],
-  [{ waterResult: { drawFeel: "普通" } }, [[83.99, "kuraudo", "hajime"], [84, "hajime", "kuraudo"], [84.01, "hajime", "kuraudo"]]],
-  [{ waterResult: { drawFeel: "軽い" } }, [[86.99, "kuraudo", "hajime"], [87, "hajime", "kuraudo"], [87.01, "hajime", "kuraudo"]]],
+  [{ waterResult: { drawFeel: "普通" } }, [[83.99, "kumicho", "kuraudo"], [84, "hajime", "kumicho"], [84.01, "hajime", "kumicho"]]],
+  [{ waterResult: { drawFeel: "軽い" } }, [[85.99, "kumicho", "kuraudo"], [86, "hajime", "kumicho"], [86.01, "hajime", "kumicho"]]],
 ]) for (const [score, first, second] of rows) {
   const vote = { ...fresh(1), ...(craft ? { craft } : {}) };
   assert(castVotes(vote, 1, score));

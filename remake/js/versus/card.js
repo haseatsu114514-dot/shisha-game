@@ -4,10 +4,12 @@ import { flavorPackageArt } from "../daily/shop-product-art.js";
 import { buildFlavorCardData, formatFlavorCardGrams } from "../craft/flavor-card.js";
 import { buildShareText, exportFilename, IMAGE_DOWNLOAD_STARTED, saveCanvasImage,
   shareCanvasImage, SHARE_GAME_URL } from "../core/share-image.js";
-import { FINAL, RIVALS, FLAVORS, shortFlavor } from "./rules.js";
+import { RIVALS, FLAVORS, shortFlavor } from "./rules.js";
 import { formatPlayTime } from "./timer.js";
 import { DESIGNS, prepareCard, printCard } from "./card-art.js";
 import { titleRecord } from "./epithet.js";
+import { chooseDifficulty } from "./difficulty-menu.js";
+import { storyDifficulty } from "./story-difficulty.js";
 
 const mark = path => el("span", { "aria-hidden": "true",
   html: `<svg viewBox="0 0 24 24"><path d="${path}"/></svg>` });
@@ -16,14 +18,16 @@ const loupe = () => mark("M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M
 export async function showCard(progress, onRestart, sound = () => {}, onTitle, onTrailer, onEnding) {
   const flavors = Object.fromEntries(Object.entries(FLAVORS).map(([id, name]) => [id, { name }]));
   const { rows } = buildFlavorCardData({ mix: progress.mix, flavors });
-  const summary = rows.map(r => r.name + formatFlavorCardGrams(r.grams)).join("、");
-  const title = "水煙VS（シーシャバーサス）";
+  const mix = rows.map(r => r.name + formatFlavorCardGrams(r.grams));
+  const summary = mix.join("・");
+  const course = progress.difficulty ? storyDifficulty(progress.difficulty).label : "旧記録";
+  const title = "水煙VS（シーシャバーサス）　" + course;
   const time = formatPlayTime(progress.elapsedMs);
   const { name: earned, reason, ranked, grams, favorites } = titleRecord(progress);
-  const order = progress.defeated.map(id => id === FINAL.id ? "？？？" : RIVALS.find(r => r.id === id).name).join("→");
+  const order = progress.defeated.map(id => RIVALS.find(r => r.id === id)?.name ?? "？？？").join("→");
   // 初回は画面に載せる前に描く。言語を固定し、絵柄を切り替えても同じ字形・字幅にする。
   const canvas = el("canvas", { width: 1080, height: 1080, lang: "ja", role: "img",
-    "aria-label": title + "　全員撃破　称号「" + earned + "」　左から撃破順 " + order + "　クリアタイム " + time + "　勝利の一台　" + summary });
+    "aria-label": title + "　全員撃破　称号「" + earned + "」　左から撃破順 " + order + "　クリアタイム " + time + "　勝利の一台　" + mix.join("、") });
   const message = "称号「" + earned + "」";
   // 拡大中も称号と集計はそのまま置き、閉じたら見ていた商品に戻す。
   function inspectFlavor(id, trigger) {
@@ -38,7 +42,8 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
     const split = earned.indexOf("の") + 1;
     openSheet(badge, el("div.sv-record", { role: "dialog", "aria-label": "称号の由来", "aria-modal": "true" }, [
       el("div.sv-title-award", [
-        el("small", "獲得称号"), el("strong", [el("span", earned.slice(0, split)), earned.slice(split)]),
+        el("small", "獲得称号"),
+        el("strong", { style: { "--letters": earned.length } }, [el("span", earned.slice(0, split)), earned.slice(split)]),
       ]),
       el("div.sv-ledger", [
         el("div.sv-pace", [
@@ -107,17 +112,19 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
     sound("confirm");
     onEnding();
   } }, [mark("M4 4h16v16H4zM8 4v16M16 4v16M4 9.3h4M4 14.7h4M16 9.3h4M16 14.7h4"), "エンディング"]);
-  const restart = el("button.sv-card-reset", { type: "button", onclick: () => {
+  const restart = el("button.sv-card-reset", { type: "button", async onclick() {
     sound("cursor");
+    const difficulty = await chooseDifficulty(restart.closest("#versus"), sound);
+    if (!difficulty) return;
     let allowUnsaved = false;
     const confirm = el("div.sv-reset", { role: "dialog", "aria-label": "次の周回", "aria-modal": "true" }, [
-      el("p", "今のカードを消して、最初から遊びますか？"),
+      el("p", "今のカードを消して「" + storyDifficulty(difficulty).label + "」で最初から遊びますか？"),
       el("button.sv-go", { type: "button", text: "最初から遊ぶ", async onclick() {
         confirm.inert = true; // 保存が終わるまで、周回を重ねて開始しない。
-        if (await onRestart(allowUnsaved) !== false) return;
+        if (await onRestart(allowUnsaved, difficulty) !== false) return;
         allowUnsaved = true;
         confirm.inert = false;
-        confirm.querySelector("p").textContent = "この端末では新しい周回を保存できません。";
+        confirm.querySelector("p").textContent = "この端末では新しい周回を保存できません";
         this.textContent = "保存せずに遊ぶ";
         confirm.querySelector(".sv-back").focus({ preventScroll: true });
       } }),
@@ -167,7 +174,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
   } catch {
     // Canvas非対応や旧版に配合がない場合も、記録を読んで次の周回に進める。
     section.append(el("div.sv-plain-card", [
-      el("strong", earned), el("p", "クリアタイム　" + time), el("p", order),
+      el("strong", earned), el("p", course + "　クリアタイム　" + time), el("p", order),
       el("p", summary || "配合の記録がありません"),
     ]), tools);
     return section;
@@ -213,7 +220,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
       const result = post ? await shareCanvasImage(canvas, options) : await saveCanvasImage(canvas, options);
       if (result.method === "download") notify(IMAGE_DOWNLOAD_STARTED);
       if (result.method === "web-share" && !result.withText) {
-        notify("共有は画像のみ。投稿文は下からコピー");
+        notify("共有は画像のみ 投稿文は下からコピー");
       }
       if (result.method === "fallback") {
         notify("保存した画像を添付");
@@ -223,7 +230,7 @@ export async function showCard(progress, onRestart, sound = () => {}, onTitle, o
         }));
       }
     } catch {
-      notify("画像を書き出せませんでした。もう一度お試しください");
+      notify("画像を書き出せませんでした もう一度お試しください");
     } finally {
       share.disabled = save.disabled = copy.disabled = badge.disabled = inspect.disabled = photo.disabled = false;
       selector.inert = tools.inert = false;

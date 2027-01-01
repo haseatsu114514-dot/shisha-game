@@ -117,7 +117,7 @@ assert.equal(halfResult.timingScore, 90);
 assert.equal(halfResult.sizeScore, 90);
 assert.equal(halfResult.score, 90, "EXCELLENT 12 + GOOD 12 with size 90 reaches the S hole minimum");
 const longPress = evaluateFoil(ringOf(judgedHoles(Array(24).fill("EXCELLENT"), .30, 1.7)), {}, 1);
-assert.equal(longPress.score, 85, "all auto-confirmed long presses cap at 85");
+assert.equal(longPress.score, 28, "an automatic large hole earns at most OK timing and no size points");
 const shallowAll = evaluateFoil(ringOf(judgedHoles(Array(24).fill("EXCELLENT"), .035, .2)), {}, 1);
 assert.equal(shallowAll.score, 70, "all shallow caps at 70");
 const withMiss = evaluateFoil(ringOf(judgedHoles(Array(23).fill("EXCELLENT")), 24), {}, 1);

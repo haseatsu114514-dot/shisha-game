@@ -7,6 +7,7 @@ const VOICES = {
   ageha:       { hz: 494, type: "sine",     partial: 3,    mix: .20 },
   adam:        { hz: 220, type: "triangle", partial: 1.5,  mix: .32 },
   minto:       { hz: 523, type: "sine",     partial: 2.02, mix: .28 },
+  kuraudo:     { hz: 247, type: "triangle", partial: 3,    mix: .22 },
   dr_charcoal: { hz: 294, type: "sine",     partial: 2.76, mix: .38 },
 };
 
@@ -21,7 +22,7 @@ const PHRASES = {
 };
 
 export function playStampSound(character, id, repeat = 0) {
-  const { hz, type, partial, mix } = VOICES[character];
+  const { hz, type, partial, mix } = VOICES[character] ?? VOICES.hajime;
   const pitch = key => hz * 2 ** (key / 12);
   const phrase = PHRASES[id];
   // 連打は最後の一音だけ短く返し、少しずつ音を上げる。

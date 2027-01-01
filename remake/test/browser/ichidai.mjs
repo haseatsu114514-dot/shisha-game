@@ -1,9 +1,9 @@
 // 一台勝負は単体で遊ぶ。旧ルールの炭・葉・準備の検査に代えて、縦の対戦を最後の一口まで遊ぶ。
 import assert from "node:assert/strict";
-import { suite, baseURL, storageSnapshot } from "./support.mjs";
+import { sourceStageSuite, baseURL, storageSnapshot } from "./support.mjs";
 import { phone, trial, id, ui, hand, tap, phase, start, checkImages, checkBoxes, playRound } from "./ichidai_support.mjs";
 
-await suite("ichidai", async check => {
+await sourceStageSuite("ichidai", async check => {
   await check("standalone-only", async page => {
     await page.waitForFunction(() => window.__verticalLook?.scene?.() === "title");
     assert.equal(await page.locator('[data-test="debug-minigame-ichidai"]').count(), 0, "DBG に出ない");

@@ -1,8 +1,9 @@
 // Packing shows the confirmed mix temperature bands; packing only changes the heat-entry note.
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import path from "node:path";
 import fs from "node:fs";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 
 const shots = process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser";
 fs.mkdirSync(shots, { recursive: true });
@@ -23,7 +24,7 @@ async function prepare(page) {
   });
 }
 
-await suite("packing-temperature", async check => {
+await sourceStageSuite("packing-temperature", async check => {
   await check("pack-gauge-1280", async page => {
     await prepare(page);
     await page.evaluate(() => { QA.run = QA.steps.stepPack(QA.cs); });
@@ -62,7 +63,7 @@ await suite("packing-temperature", async check => {
     assert.equal(await page.locator('[data-test="pack-temperature-preview"]').getAttribute("data-pack"), "firm");
 
     await assertFits(page, '[data-test="pack-temperature-preview"], .mix-temperature, .mix-temperature-legend, [data-test="pack-confirm"]');
-    await page.screenshot({ path: path.join(shots, "packing-temperature-1280.png") });
+    await savePortrait(page, { path: path.join(shots, "packing-temperature-1280.png") });
 
     const before = await page.evaluate(() => JSON.stringify({ mix: QA.cs.mix, mixInfo: QA.cs.mixInfo }));
     await page.locator('[data-test="pack-confirm"]').click();

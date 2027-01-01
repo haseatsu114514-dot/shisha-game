@@ -1,6 +1,7 @@
 // 縦試作の入口を経由せず、本編の操作・回転・終了コールバックを確かめる。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
-import { suite, baseURL } from "./support.mjs";
+import { sourceStageSuite, baseURL } from "./support.mjs";
 import { assertAxeStuck, flick, flickFromHandle, stanceAt } from "./axe_flick_input.mjs";
 import { turnToTrpgBook, waitForTrpgShelf } from "./trpg_start.mjs";
 
@@ -47,7 +48,7 @@ async function swipeButton(page) {
   return guide;
 }
 
-await suite("portrait_live_scenes", async check => {
+await sourceStageSuite("portrait_live_scenes", async check => {
   await check("steam-tutorial-help-fits-and-closes", async page => {
     await start(page);
     await page.evaluate(async () => {
@@ -350,7 +351,7 @@ await suite("portrait_live_scenes", async check => {
         return root.querySelector('.fl-table[data-sel="true"]')?.dataset.id === id && root.querySelector(".fl-guest")?.textContent.includes(id);
       }, id);
     }
-    await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/floor-five-tables.png` });
+    await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/floor-five-tables.png` });
   }, options);
 
   for (const legacy of [false, true]) await check(legacy ? "floor-delicious-lie-legacy" : "floor-delicious-lie", async page => {
@@ -841,7 +842,7 @@ await suite("portrait_live_scenes", async check => {
     await floor.locator(".fl-forecast-today").waitFor();
     assert.equal(await page.evaluate(async () => (await import("./js/core/state.js")).state.money), 5000);
     await floorAct(page, "fl-howto");
-    await floor.locator(".fl-forecast").filter({ hasText: "店員と、一通りやってみる" }).waitFor();
+    await floor.locator(".fl-forecast").filter({ hasText: "店員と 一通りやってみる" }).waitFor();
     await page.evaluate(() => window.floorAbort.abort());
     const outcome = await page.evaluate(async () => {
       const { state } = await import("./js/core/state.js");

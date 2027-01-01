@@ -46,8 +46,8 @@ function realJSON(url) {
 }
 const fixtureFetch = async (url) => ({ ok: true, status: 200, json: async () => realJSON(url) });
 
-// 起動時は37ファイル（casual_lime.json・巻頭ポエムの chapter_poems.json・交流の記録の relationship_digests.json（#5332）を含む。旧バイトの接客台本 baito_events.json は TFL63 で廃止）を読み、同時接続が8本を超えない。
-const bootFiles = 37;
+// 起動時は36ファイル（casual_lime.json・巻頭ポエムの chapter_poems.json・交流の記録の relationship_digests.json（#5332）を含む。旧バイトの接客台本 baito_events.json は TFL63 で廃止）を読み、同時接続が8本を超えない。
+const bootFiles = 36;
 const requests = [];
 let active = 0, maximum = 0;
 const all = await loader(async (url, options) => {
@@ -72,11 +72,33 @@ await all.loadTitleData({ bonds: true });
 assert.deepEqual(requests.slice(1), ["../data/characters.json", "../data/relationship_digests.json"], "The memories row adds only its own data");
 assert(all.DB.characters.tsumugi && all.DB.relationshipDigests.digests.length);
 await all.loadAll((p) => progress.push(p));
+// 制作だけの試遊で、無関係な章詩・交流の通信を待たない。機材・内心・講評は本編とそろえる。
+const previewRequests = [];
+const preview = await loader(async url => {
+  previewRequests.push(url);
+  return fixtureFetch(url);
+});
+await preview.loadCraftPreviewData();
+assert.equal(previewRequests.length, 8);
+assert(!previewRequests.includes("../data/dialogue/chapter_poems.json"));
+for (const file of ["craft_inner_voice", "ch1_tournament"]) {
+  const lines = realJSON(`../data/dialogue/${file}.json`).dialogues;
+  assert(lines.length);
+  for (const d of lines) assert.deepEqual(preview.DB.dialogues[d.dialogue_id], all.DB.dialogues[d.dialogue_id]);
+}
+for (const key of ["characters", "manifest", "flavorById", "equipById", "recipes", "broadcast"]) {
+  // 別々の VM の索引はプロトタイプが異なるので、データ本体を同一の領域で比較する。
+  assert.deepEqual(structuredClone(preview.DB[key]), structuredClone(all.DB[key]), key);
+}
+const failedPreview = await loader(url => url === "../data/equipment.json" ? { ok: false, status: 404 } : fixtureFetch(url));
+await assert.rejects(failedPreview.loadCraftPreviewData(), /equipment\.json: HTTP 404/);
+assert.equal(Object.keys(failedPreview.DB.characters).length, 0);
+console.log("[craft preview] 8 JSON files, craft dialogues and catalog, equipment error: PASS");
 // The restored catalog keeps the saved vanilla ID and the lottery reward aligned.
 const vanilla = all.DB.flavorById.vanilla;
 assert.equal(vanilla.maker, "af");
 assert.equal(vanilla.name, "アルファーヘブン バニラ");
-assert.equal(vanilla.short_name, "AH バニラ");
+assert.equal(vanilla.short_name, "バニラ");
 assert.equal(vanilla.price, 1700);
 const vanillaReward = Object.values(realJSON("../data/kuji.json").grades).flatMap(grade => grade.prizes).find(item => item.flavorId === "vanilla");
 assert(vanillaReward.name.startsWith(vanilla.short_name));

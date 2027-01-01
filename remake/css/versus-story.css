@@ -1,3 +1,15 @@
+/* 入場の白い幕の上でも読めるようにする。タップは演出全体で受ける。 */
+.battle-vs .sv-duel-skip {
+  z-index: 7;
+  right: 3cqw;
+  bottom: max(2cqh, var(--sv-safe-b, 0px));
+  padding: .38em .8em;
+  background: #160d26e6;
+  color: white;
+  font: 800 4.4cqw/1.35 var(--font);
+  border-left: .25em solid #ffda58;
+}
+
 /* 日常と共通の縦画面。外側は本編や作業台に入力を渡さないための透明なモーダル。 */
 .vs-story {
   position: fixed;
@@ -15,20 +27,36 @@
 .vs-story::backdrop { background: var(--sv-surround, #160d26); }
 .vs-story .vs-story-next .vt-glyph { stroke: #211236; stroke-width: 3.2; filter: none; }
 .vs-story .vt-bgimg { width: 100%; height: 100%; object-fit: cover; }
-/* 短い勝利会話では上の一枚に寄せる。下にある台詞枠をまたがない。 */
-.vs-story [data-victory] > .sv-victory-art {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: var(--face-x, 50%) 36%;
-  mask-image: none;
+.vs-story .vt-bgimg[data-room] { image-rendering: pixelated; }
+.vs-story .vt-bgimg[data-room="kemurikusa"] { filter: contrast(.84) brightness(1.1); }
+.vs-story-stage.vs-offscreen-speaker > .vt-actor.hush {
+  filter: brightness(.55) saturate(.8) drop-shadow(0 var(--u) calc(2 * var(--u)) #0009);
 }
-.vs-story [data-victory="naru"] { --face-x: 0%; }
-.vs-story [data-victory="ageha"] { --face-x: 33%; }
-.vs-story [data-victory="adam"] { --face-x: 42%; }
-.vs-story [data-victory="minto"] { --face-x: 32%; }
+.vs-story-stage.vs-offscreen-speaker > .vs-gaze.hush .vt-actor {
+  filter: brightness(.55) saturate(.8);
+}
+/* 背景と立ち絵の間。窓や天板に沿って反射だけがゆっくり動く。 */
+.vs-room-light { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vs-room-light {
+    display: block;
+    position: absolute;
+    inset: 0;
+    container-type: size;
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+  .vs-reflection {
+    position: absolute;
+    background: radial-gradient(ellipse closest-side, #ffe7a9a8, transparent);
+    animation: vs-reflection 8s ease-in-out infinite alternate;
+  }
+}
+@keyframes vs-reflection {
+  from { transform: translateX(-35%); opacity: .08; }
+  50% { opacity: .5; }
+  to { transform: translateX(35%); opacity: .15; }
+}
 /* 一言で締める時は十字キーと早送りの分まで絵を広げ、店の撃破印を押す。 */
 .vs-story .vt-shell.vs-concession > * {
   --bottom-h: calc(max(64px, 8.8 * var(--u)) + var(--sv-safe-b));
@@ -82,6 +110,22 @@
 /* 冒頭はすぐ見せ、話者が交代するときだけ二人を同じフレームで入れ替える。 */
 @starting-style {
   .vs-story :is(.vt-actor, .vs-gaze).leave + .vt-actor { opacity: 0; }
+}
+.vs-story .vt-actor[data-id="dark_mecha"] {
+  top: 0;
+  height: 122%;
+}
+.vs-story .vt-actor[data-id="dark_mecha"]:is([data-face="win"], [data-face="lose"]) {
+  /* 一番下の靴を台詞枠の上に置く。着地時はネジの上の余白が大きい。 */
+  top: calc(4.4 * var(--u));
+  width: 97%;
+  height: calc(100% - 19.5 * var(--u));
+  object-fit: contain;
+  object-position: center bottom;
+}
+.vs-story .vt-actor[data-id="dark_mecha"][data-face="lose"] {
+  top: 0;
+  height: calc(100% - 15 * var(--u));
 }
 .vs-story .vt-actor[data-id="pakki"] {
   bottom: calc(9 * var(--u));
@@ -205,6 +249,20 @@
   letter-spacing: .02em;
 }
 .vs-story .vt-name .alias { margin-left: -.9em; font-size: max(13px, calc(1.9 * var(--u))); }
+.vs-story .vs-speaker-faces {
+  display: flex;
+  flex: none;
+}
+.vs-story .vs-speaker-faces:empty { display: none; }
+.vs-story .vs-speaker-faces img {
+  width: clamp(24px, calc(3.15 * var(--u)), 34px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: 1px solid var(--acc, #ffdc80);
+  border-radius: 50%;
+  background: #f3e9d6;
+}
+.vs-story .vs-speaker-faces img + img { margin-inline-start: -4px; }
 /* 小さな画面では台詞欄とパッドの間だけをタップ範囲に足す。 */
 .vs-story .vt-chips .vt-chip::after {
   content: "";
@@ -303,7 +361,7 @@
   padding-left: calc(var(--face) + .65em);
   min-height: var(--face);
   margin: 0;
-  text-wrap: pretty;
+  text-wrap: var(--tidy);
 }
 .vs-story .vs-log-line + p { margin-top: .45em; padding-top: .45em; border-top: 1px solid #d7c5ed; }
 .vs-story .vs-log-face {
@@ -519,6 +577,11 @@
 }
 .vs-story-lines .vt-name::after { content: none; }
 .vs-story-lines .vt-name b { letter-spacing: .045em; }
+.vs-story-lines .vt-name.vs-mecha:has(small) b {
+  font-size: calc(1.9 * var(--u));
+  letter-spacing: 0;
+}
+.vs-story-lines .vt-name.vs-mecha small { white-space: nowrap; }
 .vs-story .vs-story-lines .vt-glass {
   border-radius: 4px;
   border-color: #361854;
@@ -564,6 +627,10 @@
 .vs-story .vt-chips {
   --chip-h: calc(var(--chips-h) - 10px);
   padding-block: 6px 4px;
+}
+/* 会話の操作列は、画面全体を縮小した後も文字を12px以上に保つ。 */
+.vs-story .vt-shell .vt-chips .vt-chip {
+  font-size: max(12px / var(--sv-scale), 1.25 * var(--u));
 }
 .vs-story .vt-shell button.vs-story-leap {
   top: max(calc(.9 * var(--u)), var(--sv-safe-t));

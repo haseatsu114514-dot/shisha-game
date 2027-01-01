@@ -66,15 +66,15 @@ const fullVisits = FRESHNESS.findIndex(rate => rate < 1);
 export const FRESHNESS_HELP = {
   period: `直近${FRESHNESS_DAYS}日`,
   firstReduced: fullVisits + 1,
-  intro: `今日を含む${FRESHNESS_DAYS}日間で、同じ人や場所を訪れると${fullVisits + 1}回目から基本EXPが減ります。`,
+  intro: `今日を含む${FRESHNESS_DAYS}日間で 同じ人や場所を訪れると${fullVisits + 1}回目から基本EXPが減ります`,
   steps: FRESHNESS.slice(fullVisits - 1).map((rate, i) => {
     const count = fullVisits + i;
     const label = i === 0 ? `1〜${count}回` : `${count}回${count === FRESHNESS.length ? "〜" : ""}`;
     return { label, percent: Math.round(rate * 100) };
   }),
-  reset: `別の場所に寄っても回数は残ります。${FRESHNESS_DAYS}日前の分は数えません。`,
-  other: "好感度や回復量、初めて読む話のボーナスは減りません。",
-  slot: "体力を使うと、スロットでEXPが増えることもあります。",
+  reset: `別の場所に寄っても回数は残ります ${FRESHNESS_DAYS}日前の分は数えません`,
+  other: "好感度や回復量 初めて読む話のボーナスは減りません",
+  slot: "体力を使うと スロットでEXPが増えることもあります",
 };
 
 // 旧セーブの章累計には日付が無い。通いの発見には残し、新鮮さは日付のある行動から数え始める。
@@ -486,13 +486,13 @@ export function holdExpChip() {
 function scaledExp(s, base, { key, first, chapterScaled }) {
   const firstBonus = first && growthSkill(s, "K04") ? 1 + SKILL_TUNING.first : 1;
   const chapterMultiplier = chapterScaled ? 1 : CHAPTER_MULT[s.chapter] || 1;
-  // スロットは「学び」を含む行動経験値への上乗せなので、ここでは「勘」だけを使う。
+  // スロットの専用報酬には「勘」だけが効く。
   const perks = growthPerks(s);
   const perkBonus = 1 + ((key === "pakki_slot" ? perks?.luck : perks?.exp) || 0) / 100;
   return Math.round(base * chapterMultiplier * firstBonus * perkBonus);
 }
 
-// 加算と記録だけ行う。ミニゲームの初回報酬は行動EXPと分け、スロットで再び倍増させない。
+// 加算と記録だけ行う。ミニゲームの初回報酬は行動EXPと分ける。
 function creditExp(g, value, key) {
   const amount = Math.min(totalExpFor(MAX_LEVEL) - g.xp, value);
   if (!(amount > 0)) return 0;
@@ -522,14 +522,28 @@ export function gainExp(base, { key = null, tag = null, silent = false, source =
   return amount;
 }
 
-// 旧セーブの未精算結果と登録時の体験回転は、行動EXPを持たないため固定報酬を使う。
+// 行動内容に左右されない上乗せ。必要EXPが急に伸びるLv.11〜30だけ刻みを細かくする。
+// 配列の順はチェリー・ベル・REG・BIG（専用役も同額）・フリーズ。
+const SLOT_AWARDS = [
+  [ 1, 10, 15,  90, 130, 200],
+  [11, 12, 19, 100, 145, 220],
+  [21, 15, 23, 110, 160, 240],
+  [31, 18, 27, 120, 175, 265],
+  [61, 20, 30, 130, 190, 285],
+];
+export function slotExpForLevel(role, level) {
+  const [, cherry, bell, reg, big, freeze] = SLOT_AWARDS.findLast(([min]) => level >= min) || SLOT_AWARDS[0];
+  return { cherry, bell, reg, big, rare: big, freeze }[role] || 0;
+}
+
+// 旧セーブ専用。行動EXPのある保留は当時の倍率、ない保留は当時の固定報酬＋章補正。
 export const SLOT_EXP = { cherry: 10, bell: 15, reg: 90, big: 130, rare: 130, freeze: 200 };
 const SLOT_EXP_MULTIPLIERS = { cherry: 1.25, bell: 1.5, reg: 2, big: 3, rare: 3, freeze: 4 };
-/** スロットの当たり1回ぶんの経験値を入れる。通知はスロットの演出で出す。戻り値=入った量 */
-export function awardSlotExp(role, { committed = false, actionXp } = {}) {
-  // 行動で獲得した分には章倍率が入っている。スロットでは倍率の増加分だけを加える。
-  const chapterScaled = Number.isFinite(actionXp);
-  const base = chapterScaled ? actionXp * ((SLOT_EXP_MULTIPLIERS[role] ?? 1) - 1) : SLOT_EXP[role];
+/** スロットの当たり1回ぶんの経験値を入れる。戻り値は上限を反映した実増加。 */
+export function awardSlotExp(role, { committed = false, actionXp, slotXp } = {}) {
+  const chapterScaled = Number.isFinite(slotXp) || Number.isFinite(actionXp);
+  const base = Number.isFinite(slotXp) ? slotXp
+    : chapterScaled ? actionXp * ((SLOT_EXP_MULTIPLIERS[role] ?? 1) - 1) : SLOT_EXP[role];
   return gainExp(base, { key: "pakki_slot", silent: true, committedSlot: committed, chapterScaled });
 }
 
@@ -966,7 +980,7 @@ function applyLevels(g, s = state) {
   if (games?.length) {
     const xp = games.reduce((total, bonus) => total + bonus.xp, 0);
     const name = games.length === 1 ? games[0].label : `ミニゲームで${games.length}件達成`;
-    emit("vertical-reward", { kind: "minigame", name, xp, text: games.map(b => b.label).join("、") });
+    emit("vertical-reward", { kind: "minigame", name, xp, text: games.map(b => b.label).join("・") });
   }
   if (!bonuses) for (const gift of claimed) announceGift(gift);
   return { from, to, parts, milestone, claimed };
@@ -989,34 +1003,19 @@ export function settleGrowth() {
 /**
  * 寝る直前の区切り。寝る前のレベルアップ演出は無い（SBD108）。レベルと火種は経験値が届いたその場で入っている（SBD122）。
  * ここでは、前の保存に残っていた分と遊びのご褒美・くじの火種を拾い、今日の覚えを空にして保存する。
- * evePlace（大会前夜）があれば、火種が残っている時だけ内省の場面で盤を開く（2.8・#1690）。
  * 戻り値=settleGrowth の結果（この時に上がった分。ふつうは from＝to）
  */
-export async function presentNight({ evePlace = null } = {}) {
+export async function presentNight() {
   if (!growthEnabled()) return null;
-  const owner = state;
-  // 進行と一緒に先に保存する。内省の途中のLOADでも火種を失わず、別ownerを触らない。
   const result = settleGrowth();
   ensureGrowth().today = newDay();
   save();
-  if (!levelSystem() && evePlace && state === owner) {
-    const { eveReflection } = await import("../daily/reflection.js");
-    if (state === owner) await eveReflection(evePlace);
-  }
-  return state === owner ? result : null;
-}
-
-/** 地元の観音堂の入口。DAY3の案内と、自由行動での参拝に使う。 */
-export async function reflectAtSpot(spotId, options) {
-  if (spotId !== "kannon" || !growthEnabled() || !state) return false;
-  const owner = state;
-  const { visitKannondo } = await import("../daily/reflection.js");
-  return state === owner && visitKannondo(options);
+  return result;
 }
 
 /**
  * 盤の画面を開き、閉じるまで待つ。大会の当日は開かない。
- * 内省の場所と地図のメニューから灯せる。場所の指定がない時は閲覧のみ。
+ * 旧セーブの盤の検査用。通常プレイ（レベル制）では開かない。場所（place）を渡した時だけ灯せる。
  */
 export async function openGrowthBoard({ place = null, board = null, onExit = null } = {}) {
   if (levelSystem() || !growthEnabled() || !state || state.phase === "tournament") return null;

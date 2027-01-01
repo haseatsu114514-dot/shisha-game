@@ -1,4 +1,5 @@
 // Map rendering in isolated saves. BASELINE=1 records the unmodified main.
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -99,7 +100,7 @@ try {
       }));
       assert(!pins.some(p => p.id === 'kannon'));
       if (scenario === 'locked') {
-        for (const id of ['kannon', 'cafe', 'choizap', 'c_station']) {
+        for (const id of ['cafe', 'choizap', 'c_station']) {
           assert(!pins.some(p => p.id === id), `${id}: undiscovered facility must be absent`);
         }
       }
@@ -162,7 +163,7 @@ try {
         }), `${device}/${layout}/${scenario}: rotate guard must intercept map input`);
       }
       if (scenario === 'day' || device === 'pc' && layout === 'normal') {
-        await page.screenshot({ path: path.join(out, `${phase}-${device}-${layout}-${scenario}.jpg`), type: 'jpeg', quality: 80 });
+        await savePortrait(page, { path: path.join(out, `${phase}-${device}-${layout}-${scenario}.jpg`), type: 'jpeg', quality: 80 });
       }
       if (scenario === 'day' && !rotates) {
         for (const id of Object.keys(expected)) {
@@ -220,7 +221,7 @@ try {
       assert.equal(await page.evaluate(() => JSON.stringify(F.core.state)), saved);
       if (device === 'pc' && layout === 'normal') {
         const r = await pin.boundingBox();
-        await page.screenshot({ path: path.join(out, `${phase}-contact-${id}.png`),
+        await savePortrait(page, { path: path.join(out, `${phase}-contact-${id}.png`),
           clip: { x: r.x-16, y: r.y-16, width: r.width+32, height: r.height+32 } });
       }
       contacts.push({ id, delta, stateUnchanged: true });

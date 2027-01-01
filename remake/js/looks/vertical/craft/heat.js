@@ -14,8 +14,6 @@ import { coalSpriteFiles, STOVE_ZOOM_SPOTS } from "../../../craft/heat_view.js";
 import { coalHero, risingSparks, fireLayers, heatEffects } from "./heat-effects.js";
 import { speech } from "./tutorial.js";
 
-const ART = imgFileUrl("ui/vertical-craft/");
-const MAKING = imgFileUrl("ui/making/");
 // 本編の説明（チュートリアルの初回と「？」。TUTORIAL_STEP_HELP.heat）。この文の時は段を分けて、指す所を決める
 const HEAT_HELP = speech(TUTORIAL_STEP_HELP.heat.detail);
 
@@ -25,7 +23,7 @@ export function coalLayers(type, live) {
   const layers = [el("i.vtc-c-seat")];
   for (const [target, file] of Object.entries(files)) {
     if (!live && !["cold", "lit", "hot"].includes(target)) continue;
-    const src = (live && makingArtwork(file)?.url) || MAKING + file.replace(/\.png$/, ".webp");
+    const src = (live && makingArtwork(file)?.url) || imgFileUrl("ui/making/" + file.replace(/\.png$/, ".webp"));
     layers.push(el(`img.vtc-c-${target}`, { src, alt: "", draggable: "false" }));
   }
   return layers;
@@ -44,12 +42,12 @@ function inkTargets(button) {
 /** 炭選びから取り出す瞬間まで、同じ作業台を使う。 */
 export function heatScene(cs) {
   const glow = el("i.vtc-heat-glow");
-  const portrait = cs?.makerPoses?.heat() ?? cs?.craftPortrait?.cloneNode(false);
-  const hero = portrait ? el("div.vd-heat-player", [portrait]) : coalHero();
+  const portrait = cs?.makerPoses?.heat?.() ?? cs?.craftPortrait?.cloneNode(false);
+  const hero = portrait ? el("div.vd-heat-player", [portrait]) : coalHero(cs?.makerPoses?.coal);
   const judges = el("div.vtc-coal-judges", { "aria-live": "polite", dataset: { test: "vt-heat-judge" } });
   const up = el("div.vtc-coal-up", [glow, hero, judges]);
   const pic = el("div.vtc-heat-pic", { dataset: { test: "vt-heat-pic" } }, [up]);
-  const stove = el("div.vtc-stove", { dataset: { test: "vt-heat-stove" } }, [el("img", { src: `${ART}ui-stove-zoom.webp`, alt: "", draggable: "false" })]);
+  const stove = el("div.vtc-stove", { dataset: { test: "vt-heat-stove" } }, [el("img", { src: imgFileUrl("ui/vertical-craft/ui-stove-zoom.webp"), alt: "", draggable: "false" })]);
   stove.style.setProperty("--start-burn", String(HEAT_TUNING.startBurn));
   const ctrl = el("div.vtc-heat-ctrl", [stove]);
   return { up, hero, judges, pic, stove, ctrl };
@@ -63,7 +61,7 @@ export const heatView = {
   // 実演は開始前の仮の炭だけ。本番中に「？」を開いたら、その時の焼け具合を保つ。
   tutorial: ({ text, lines }) => text === HEAT_HELP ? [
     { target: "hero", say: "炭の全面に火を入れる工程だ" }, // 本編の文のまま
-    { target: "coal", label: "光るのは各1回。待ちすぎると自動で回収されて減点だ", say: HEAT_PICK_CUE },
+    { target: "coal", label: "光るのは各1回 待ちすぎると自動で回収されて減点だ", say: HEAT_PICK_CUE },
   ] : lines.map((say) => ({ target: "coals", say })),
   create({ cs } = {}) {
     const { up, hero, judges, pic, stove, ctrl } = heatScene(cs);

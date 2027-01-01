@@ -49,7 +49,7 @@ async function runCase(role, variant, remount = false) {
   await waitFor(() => document.querySelector(".rc-board"));
   checkReelSymbols(document.querySelectorAll(".rc-strip"));
   let frames = 0, rightOnly = 0, slowing = 0, remounted = false, diagonalLit = false;
-  const slowPositions = new Set();
+  const slowPositions = new Set(), brakePhases = new Set();
   const frameTimes = [];
   while (document.querySelector(".rc-board")) {
     await nextFrame();
@@ -80,7 +80,9 @@ async function runCase(role, variant, remount = false) {
         await nextFrame(); // 新しい筐体にも次の描画フレームで追従する。
       }
     }
-    if (large[2].style.transition.includes("1.25s") && !document.querySelector(".rc-board.done")) {
+    if (document.querySelector(".rc-board.braking")) {
+      check(!document.querySelector(".reel-cutin[data-bonus], .rc-board .rc-emblem"), "減速中に当選役の装飾が出た");
+      brakePhases.add(large[2].style.transitionDuration);
       slowing++;
       slowPositions.add(Math.round(pos(large[2], 66) * 1000));
     }
@@ -90,6 +92,7 @@ async function runCase(role, variant, remount = false) {
   const rafFps = elapsedSeconds > 0 ? frames / elapsedSeconds : 0;
   const diag = `frames=${frames} rightOnly=${rightOnly} slowing=${slowing} slowPositions=${slowPositions.size} rafFps=${rafFps.toFixed(1)} warns=${JSON.stringify(reelWarns)}`;
   check(frames > 60 && rightOnly > 10 && slowing > 10, `右だけ回転・減速する区間を検証できなかった [${diag}]`);
+  check(brakePhases.has("0.83s") && brakePhases.has("0.42s"), "共通の減速区間と最後の分岐が揃っていない");
   check(slowPositions.size > 10, `最後のリールが実際に減速しながら動いていない [${diag}]`);
   check(!remount || remounted, "筐体の再マウントを検証できなかった");
   check(!document.querySelector(".rw-strip.mirrored"), "演出終了後に同期処理が残っている");

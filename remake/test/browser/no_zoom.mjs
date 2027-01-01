@@ -1,7 +1,7 @@
 // #2826: 縦画面の廃止（タイトルから回転案内のみ）とダブルタップ拡大の抑止（ピンチ拡大は止めない）。
 // iOS Safari 実機のダブルタップ拡大そのものはここでは再現できない（イベント経路と CSS の確認まで）。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 // 同じ要素へ touchend を続けて送り、各回の defaultPrevented と、生成された click の数を返す。
 const taps = (page, gaps) => page.evaluate(async gaps => {
@@ -29,7 +29,7 @@ const armNoZoom = page => page.evaluate(async () => {
   m.installNoZoom(document, { force: true });
 });
 
-await suite("no-zoom-and-landscape-only", async check => {
+await sourceStageSuite("no-zoom-and-landscape-only", async check => {
   await check("double-tap-is-stopped-but-single-and-slow-taps-pass", async page => {
     await armNoZoom(page);
     // 速い2回目だけ止め、click は自前で1回送る。ゆっくりした2回目・1回目は触らない。

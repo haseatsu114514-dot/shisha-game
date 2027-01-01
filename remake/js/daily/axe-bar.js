@@ -90,7 +90,7 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
       if (!current()) return false;
       // 台本を読めなかった時は、これまでどおり一言だけで紹介へ進む
       const first = DB.dialogues.axe_bar_first_visit?.lines?.length ? "axe_bar_first_visit"
-        : { lines: [{ speaker: "hajime", text: "あの、ここで投げてみたくて" }] };
+        : { lines: [{ speaker: "hajime", text: "あの ここで投げてみたくて" }] };
       if (!await read(first)) return false;
       await playIntro("maki");
       if (!current()) return false;
@@ -129,13 +129,13 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
             ]));
           return;
         }
-        const reason = owner.visitedDay.axe_bar === day ? "今日はもう投げ終えた。記録を見ていこう。"
-          : !canPay() ? `参加費${yen(AXE_BAR.playCost)}が足りない。記録を見るだけなら無料。` : owner.stamina <= 0 ? "今日は体を休めよう。記録を見るだけなら無料。" : "";
+        const reason = owner.visitedDay.axe_bar === day ? "今日はもう投げ終えた 記録を見ていこう"
+          : !canPay() ? `参加費${yen(AXE_BAR.playCost)}が足りない 記録を見るだけなら無料` : owner.stamina <= 0 ? "今日は体を休めよう 記録を見るだけなら無料" : "";
         const ticket = reason ? participationTicket("axe_bar", "記録閲覧・無料練習")
           : participationTicket("axe_bar", "初回確定時", {
             fee: AXE_BAR.playCost, action: "夜1回", usesStamina: owner.stamina > staminaAfter(AXE_BAR.stamina),
           });
-        status.replaceChildren(ticket, el("p.sub-lead", { text: reason || "3投練習も対象。今夜は以降無料。レッスン・自由練習・記録閲覧・途中終了は消費なし。" }));
+        status.replaceChildren(ticket, el("p.sub-lead", { text: reason || "3投練習も対象 今夜は以降無料 レッスン・自由練習・記録閲覧・途中終了は消費なし" }));
       };
       updateStatus();
       const practiceButton = (freePractice, label) => el("button.btn.ghost.axe-bar-lesson", { type: "button",
@@ -150,7 +150,7 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
           // A finished lesson counts as the owner's first-play tutorial, so the first paid game does not repeat it.
           if (!freePractice && lesson.completed && current()) owner.flags._axe_lesson_done = true;
         }
-        catch (error) { if (current()) { console.error(error); toast("練習を開けませんでした。もう一度お試しください。"); } }
+        catch (error) { if (current()) { console.error(error); toast("練習を開けませんでした もう一度お試しください"); } }
         finally {
           lessonOpen = false;
           if (current() && host.isConnected) { host.hidden = false; host.inert = false; opener.focus(); }
@@ -206,16 +206,16 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
                 gearId = item.id; renderGear(); gear.querySelector(`[data-test="axe-select-${item.id}"]`)?.focus();
               } }),
           ] : [gearOffer(owner, item.id, { isCurrent: () => current() && !picked && !lessonOpen && gearOpen, onBought: bought => {
-            gearId = bought.id; save(); toast(`「${bought.name}」を買った。${bought.effect}`, { kind: "good" });
+            gearId = bought.id; save(); toast(`「${bought.name}」を買った ${bought.effect}`, { kind: "good" });
             renderGear();
             for (const button of playButtons) button.disabled = !available();
             updateStatus();
             gear.querySelector(`[data-test="axe-select-${bought.id}"]`)?.focus();
           } })];
-          return el("div.axe-bar-gear-card", { title: item.description || "無料の店の斧でも満点を狙える。" }, content);
+          return el("div.axe-bar-gear-card", { title: item.description || "無料の店の斧でも満点を狙える" }, content);
         });
         gear.replaceChildren(el("h2.sub-title", { text: "マイ斧" }),
-          el("p.axe-bar-gear-note", { text: `所持金 ${yen(owner.money)}。購入は任意で、上位の斧からでも買える。購入すると自動で選択。自由練習でも使える。レッスンだけは店の斧。` }),
+          el("p.axe-bar-gear-note", { text: `所持金 ${yen(owner.money)} 購入は任意で 上位の斧からでも買える 購入すると自動で選択 自由練習でも使える レッスンだけは店の斧` }),
           el("div.axe-bar-gear-grid", { role: "group", "aria-label": "購入または今回使う斧を選択" }, cards),
           el("button.btn.ghost.sub-back", { type: "button", text: "← 店に戻る", dataset: { test: "axe-bar-gear-back" }, onclick: closeGear }));
       };
@@ -236,9 +236,9 @@ async function openAxeBar({ staminaGuard = async () => true, signal } = {}) {
         el("summary", { text: "ひとりプレイの記録" }),
         el("p.axe-bar-tier-line", { text: tierLine(owner, "axe"), dataset: { test: "axe-bar-tier-line" } }),
         el("p", { text: (masteryRecord(owner, "axe").done ? "" : PLAY_MASTERY.axe.title + "まで　") + masteryLine(owner, "axe"), dataset: { test: "axe-mastery" } }),
-        el("div.axe-bar-records", [Object.keys(records).some(key => key !== "career") ? el("strong", { text: "マキがつけた、はじめの記録" }) : null, ...Object.entries(modes).map(([id, label]) => {
+        el("div.axe-bar-records", [Object.keys(records).some(key => key !== "career") ? el("strong", { text: "マキがつけた はじめの記録" }) : null, ...Object.entries(modes).map(([id, label]) => {
           const last = records[id]?.last;
-          return el("p", { text: last ? `${label}の前回：${last.total}点（各投 ${last.throws.map(shot => shot.score).join(" / ")}${last.division ? " · " + DIVISIONS[last.division]?.name : ""}）` : `${label}：結果を確定すると各投の点が残る。` });
+          return el("p", { text: last ? `${label}の前回：${last.total}点（各投 ${last.throws.map(shot => shot.score).join(" / ")}${last.division ? " · " + DIVISIONS[last.division]?.name : ""}）` : `${label}：結果を確定すると各投の点が残る` });
         }), careerLine(records.career) ? el("p.axe-bar-career", { text: careerLine(records.career), dataset: { test: "axe-bar-career" } }) : null]),
       ]);
       history.addEventListener("toggle", () => {

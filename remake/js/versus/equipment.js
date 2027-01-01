@@ -1,19 +1,23 @@
 // 本編の相性がよいハガル＋熱管理器を一式で選ぶ。配合の量と炭の数は全員共通。
-import { DB, bgUrl, faceIconUrl } from "../core/data.js";
+import { DB, bgUrl } from "../core/data.js";
+import { imageReady } from "../core/ui.js";
 import { el } from "../core/util.js";
+import { duelFaceUrl } from "./duel-face.js";
+import { opponentFace } from "./opponent.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { makingArtwork } from "../core/making-art.js";
 import { mountedBowlArtFile } from "../craft/art.js";
 import { EQUIPMENT_STYLES } from "../craft/equipment-style.js";
 import { warmBenchEntry } from "../craft/session.js";
 import { judgesButton } from "./judges-button.js";
+import { addActivityTutorial } from "../core/activity-tutorial.js";
 
 const kits = ["silicone_bowl", "hagal_80beat", "suyaki_hagal"]
   .map(id => EQUIPMENT_STYLES.find(style => style.bowl === id));
 const tips = {
-  silicone_bowl: "熱がゆっくり入る。\n初めてならこれ！",
-  hagal_80beat: "温まったら、\nなかなか冷めない。",
-  suyaki_hagal: "ひと吸いで\n温度が上がりやすい。",
+  silicone_bowl: "熱がゆっくり入る\n初めてならこれ！",
+  hagal_80beat: "温まったら\nなかなか冷めない",
+  suyaki_hagal: "ひと吸いで\n温度が上がりやすい",
 };
 
 // 組み上げた絵の余白を除いた範囲を、見本と選択ボタンの両方に収める。
@@ -64,11 +68,28 @@ export function chooseEquipment(rival, first, sound, judges, player = null, room
   return new Promise(resolve => {
     const peek = judgesButton(judges.show);
     peek.dataset.test = "vs-gear-judges";
+    let guide;
+    const help = el("button.sv-gear-help", { type: "button", text: "?", "aria-label": "機材選びの説明", onclick() {
+      // 作業台に入る前の画面。既読や初期選択を変えず、性能の説明は選んだ機材の吹き出しを使う。
+      guide ??= addActivityTutorial(screen, {
+        id: "vs-gear", auto: false, remember: false, signal: roomEnded,
+        speaker: "pakki", name: player?.name ?? "ココタン", face: player && duelFaceUrl(player.character),
+        steps: [
+          { target: ".sv-kits", text: "札を押して ハガルと熱管理器をセットで選びます", skippable: true, startLabel: "閉じる" },
+          { target: ".sv-gear-tip", text: "熱の入り方を見比べて 選んだら「この機材で水入れへ」" },
+        ],
+        onClose: () => judges.onPause?.(false),
+      });
+      if (guide.open({ finishLabel: "閉じる", skipLabel: "" })) judges.onPause?.(true);
+    } });
     const cancel = () => {
+      if (guide?.showing) judges.onPause?.(false);
+      guide?.destroy();
       screen.remove();
       resolve(null);
     };
     const go = el("button.sv-go", { type: "button", text: "この機材で水入れへ", onclick: () => {
+      guide?.destroy();
       roomEnded?.removeEventListener("abort", cancel);
       sound("confirm");
       const { bowl, hms } = kits[index];
@@ -97,7 +118,7 @@ export function chooseEquipment(rival, first, sound, judges, player = null, room
       el("div.sv-kit-stage", samples),
       el("div.sv-kits", { role: "group", "aria-label": "ハガルと熱管理器" }, items),
       el("div.sv-gear-tip", [
-        el("img", { src: player ? faceIconUrl(player.character) : imgFileUrl("ui/face_icons/new/face_hajime.webp"), alt: player?.name ?? "はじめ" }), line,
+        el("img", { src: player ? duelFaceUrl(player.character) : imgFileUrl("ui/face_icons/new/face_hajime.webp"), alt: player?.name ?? "はじめ" }), line, help,
       ]),
       go,
     ]);
@@ -108,6 +129,12 @@ export function chooseEquipment(rival, first, sound, judges, player = null, room
     go.focus({ preventScroll: true });
     // 機材の見本を先に出し、選んでいる間に作業台と水入れの絵を読む。
     // 先読みが間に合わなくても、機材決定後の通常の入場処理が待つ。
+    if (!player) {
+      void imageReady(imgFileUrl("ui/served/water_pro.webp"), null, { keep: true });
+      void imageReady(imgFileUrl("atelier/lamps/opal.webp"), null);
+      void imageReady(opponentFace(rival.id), null);
+      void imageReady(imgFileUrl("ui/face_icons/new/face_pakki.webp"), null);
+    }
     void warmBenchEntry(first && !player ? "tutorial" : "practice", "water").catch(() => {});
   });
 }

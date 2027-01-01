@@ -1,8 +1,8 @@
 // #2190 final item 6: saved craft fixtures rendered through the actual final result table.
 import assert from "node:assert/strict";
-import { suite, baseURL, assertFits, storageSnapshot } from "./support.mjs";
+import { sourceStageSuite, baseURL, assertFits, storageSnapshot } from "./support.mjs";
 
-await suite("judge-comment-2190", async check => {
+await sourceStageSuite("judge-comment-2190", async check => {
   await check("vertical-mix-change", async page => {
     await page.evaluate(async () => {
       const core = await import("./js/core/state.js");
@@ -38,7 +38,7 @@ await suite("judge-comment-2190", async check => {
     await line.waitFor();
     assert.equal(await dialog.getAttribute("data-judge"), "dr_charcoal");
     // 第1章では調整1回目が最終。提供と調整の両方が適温だったときの講評。
-    assert.equal(await line.innerText(), "最後まで、熱の加減が私にはちょうどいいです");
+    assert.equal(await line.innerText(), "最後まで 熱の加減が私にはちょうどいいです");
     await dialog.locator(".ballot-skip").tap();
     await page.locator('[data-test="standings-next"]').tap();
     await page.evaluate(() => window.standingsDone);
@@ -68,10 +68,10 @@ await suite("judge-comment-2190", async check => {
       });
       let storage = await storageSnapshot(page);
       for (const [kind, expected] of [
-        ["three-ideal", /提供も2回の調整も、いい温度だった/],
-        ["three-ideal-next", /提供も2回の調整も、いい温度だった/],
+        ["three-ideal", /提供も2回の調整も いい温度だった/],
+        ["three-ideal-next", /提供も2回の調整も いい温度だった/],
         ["recorded-miss", /温度が合わなかったところ/],
-        ["legacy", /いいねえ。そのまま丁寧にいこう/],
+        ["legacy", /いいねえ そのまま丁寧にいこう/],
       ]) {
         await page.evaluate(kind => {
           J.cs = JSON.parse(J.saved);
@@ -126,7 +126,7 @@ await suite("judge-comment-2190", async check => {
         assert.equal(await quality.locator(".craft-evaluation").textContent(), "○");
         await assertFits(page, ".rt-judge-comment");
         if (kind === "three-ideal-next") {
-          assert.match(await page.locator(".rt-next-tip").innerText(), /蒸らしでは雑念が近づく前に、心を空いている方へ動か/);
+          assert.match(await page.locator(".rt-next-tip").innerText(), /蒸らしでは雑念が近づく前に 心を空いている方へ動か/);
           await page.locator(".rt-next-tip").scrollIntoViewIfNeeded();
           await assertFits(page, ".rt-next-tip");
         }

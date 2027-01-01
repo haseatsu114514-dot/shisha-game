@@ -25,7 +25,7 @@ const DOT_BACKGROUNDS_CH1 = [
 const DOT_BACKGROUNDS_CH2 = [
   "bg_axe_lounge_night", "bg_ch2_ageha_closed_night", "bg_ch2_venue_bench_night", "bg_kannon_night", "bg_kemurikusa_outside_night", "bg_ramen_counter_night",
   "bg_rojiura_cinema", "bg_rojiura_cinema_detective", "bg_rojiura_cinema_monster", "bg_rojiura_cinema_space", "bg_smoke_lab", "bg_smoke_lab_duel_day",
-  "bg_station_walk_night", "bg_tokyo_benten_day", "bg_tokyo_benten_night", "bg_tokyo_park_day", "bg_tokyo_park_night", "bg_toosu_park_day", "bg_tournament_tokyo_day", "bg_tournament_yuzugaya_dusk",
+  "bg_station_walk_night", "bg_tokyo_park_day", "bg_tokyo_park_night", "bg_toosu_park_day", "bg_tournament_tokyo_day", "bg_tournament_yuzugaya_dusk",
 ];
 // 第3章（東京駅・ホテル・各店・クラブ）
 const DOT_BACKGROUNDS_CH3 = [

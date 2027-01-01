@@ -133,9 +133,9 @@ export function galleryAwardsPanel(entries = awardEntries(), {
     const status = !e.earned ? el("span.sr-only", { text: "未獲得" })
       : pending ? el("span.gal-award-state", { text: "未受取" })
       : claimed ? el("span.gal-award-claimed", { "aria-label": "受け取り済み", title: "受け取り済み", role: "img", text: "✓", dataset: { test: "gal-award-claimed-" + e.id } }) : null;
-    const condition = stranger ? "まだ出会っていない人のアワード。"
+    const condition = stranger ? "まだ出会っていない人のアワード"
       : stage === "concealed" ? "？？？"
-      : stage === "hint" ? e.locked || `第${e.chapter}章の物語を進める。` : e.condition;
+      : stage === "hint" ? e.locked || `第${e.chapter}章の物語を進める` : e.condition;
     return el(`li.gal-award.tier-${e.tier}${e.earned ? "" : ".locked"}`, { dataset: { test: "gal-award-" + e.id, earned: String(e.earned), stage } }, [
       el("details.gal-award-detail", { open: expanded.has(e.id), dataset: { awardId: e.id } }, [
         el("summary.gal-award-toggle", [
@@ -152,11 +152,11 @@ export function galleryAwardsPanel(entries = awardEntries(), {
         ]),
         el("div.gal-award-detail-body", [
           el("p.gal-award-cond", { text: condition }),
-          e.earned && e.reward?.purikuraStamps?.length ? el("p.gal-award-cond", { text: "第2章のプリクラで、受け取ったスタンプを「スタンプ」→「スペシャル」から使える。" }) : null,
+          e.earned && e.reward?.purikuraStamps?.length ? el("p.gal-award-cond", { text: "第2章のプリクラで 受け取ったスタンプを「スタンプ」→「スペシャル」から使える" }) : null,
           pending ? claimLine(e) : null,
           entryNote ? el("div.gal-gift-note", [
             el("b", ["合言葉は", el("em", `「${ENTRY_GIFT.phrase}」`)]),
-            el("span", "フードの男に耳打ちしろ。"),
+            el("span", "フードの男に耳打ちしろ"),
             el("small", "MENU → アワード → あいことば"),
           ]) : null,
         ]),
@@ -328,12 +328,12 @@ export function openGallery() {
         // 収集率の行に無い恋人（ひより・サメちゃん・ヌール等）も、内部IDではなく名前で出す
         el("strong", { text: Object.hasOwn(CHAR_LABELS, char) ? CHAR_LABELS[char] : photoName(char) }),
         record.becameLover ? el("p", { text: "恋人成立" }) : null,
-        record.eventsSeen.length ? el("p", { text: `閲覧した段階・派生：${record.eventsSeen.join("、")}` }) : null,
+        record.eventsSeen.length ? el("p", { text: `閲覧した段階・派生：${record.eventsSeen.join("・")}` }) : null,
         record.trueEndAsLover ? el("p", { text: "真エンド同行" }) : null,
       ])),
     ]) : null;
     const grid = el("div.gal-grid", { id: "gallery-items", role: "tabpanel" });
-    const note = el("p.gal-note", { text: "見た一枚や受け取った写真が残ります。" });
+    const note = el("p.gal-note", { text: "見た一枚や受け取った写真が残ります" });
     const tools = el("div.gal-viewer-tools");
     const content = el("div.gal-viewer-content");
     const position = el("span", { "aria-live": "polite" });
@@ -417,7 +417,7 @@ export function openGallery() {
       return el("img.gal-media-image", { src: url, alt: name, onerror: e => {
         if (!e.target.isConnected || !content.contains(e.target)) return;
         e.target.hidden = true;
-        content.append(el("p.gal-media-error", { text: "画像を読み込めませんでした。閉じて、もう一度開いてください。" }));
+        content.append(el("p.gal-media-error", { text: "画像を読み込めませんでした 閉じて もう一度開いてください" }));
       } });
     }
     // CGの実際のimgを待つ。失敗表示はimage()の既存ハンドラに任せる。
@@ -553,7 +553,7 @@ export function openGallery() {
       }));
       if (routes && tab === "all" && !char) grid.prepend(routes);
       if (!items.length) {
-        grid.append(el("p.gal-empty", { text: "該当する作品はありません。" }));
+        grid.append(el("p.gal-empty", { text: "該当する作品はありません" }));
         if (char) grid.append(el("button.gal-reset", { text: "絞り込みを解除", onclick: () => {
           character.value = ""; render(); character.focus(); SE.select();
         } }));

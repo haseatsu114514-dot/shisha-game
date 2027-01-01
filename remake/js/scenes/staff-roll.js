@@ -39,7 +39,7 @@ export const STAFF_MUSIC = Object.freeze([
   { title: "月明かりの灯台", composer: "甘茶", source: "甘茶の音楽工房" },
   { title: "Firebrand", composer: "Kevin MacLeod", source: "incompetech.com・CC BY 4.0",
     license: "音楽：Kevin MacLeod（incompetech.com）– Licensed under Creative Commons: By Attribution 4.0 License http://creativecommons.org/licenses/by/4.0/",
-    edit: "原曲の一部を抜粋し、ループと音量を調整",
+    edit: "原曲の一部を抜粋し ループと音量を調整",
     url: "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100830" },
   { title: "EMGコール", source: "BGMer – https://bgmer.net/" },
   // TRPGのシナリオ別BGM（OpenGameArt・CC0。オーナー「クレジットは載せる」2026-11-10。出典は asset_sources/music/trpg-audio/）
@@ -134,7 +134,7 @@ const RANK_VOICE = [
   "Kyutai「Pocket TTS」／ ONNX版：KevinAHM",
   "モデル：CC BY 4.0",
   "https://creativecommons.org/licenses/by/4.0/",
-  "合成音声を抜粋し、速度や反響・打音を調整",
+  "合成音声を抜粋し 速度や反響・打音を調整",
 ];
 const RANK_PRESETS = [
   "Cosette：Expresso（Tu Anh Nguyen ほか）",
@@ -312,7 +312,7 @@ export async function playStaffRoll({ durationMs = STAFF_ROLL_MS, skippable = st
   // つむぎの黒板と、スミさんから預かった店の鍵。最後の一行はスクロールから外して残す。
   const closing = parts.pop();
   closing.prepend(
-    el("span.staff-roll-welcome", { text: "はじめての方も、どうぞ" }),
+    el("span.staff-roll-welcome", { text: "はじめての方も どうぞ" }),
     el("div.staff-roll-key", { "aria-hidden": "true", html: `
       <svg viewBox="0 0 168 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
         <circle cx="24" cy="24" r="19"/><circle cx="24" cy="24" r="13" stroke-width="1.5"/>

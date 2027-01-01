@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const metrics = [];
 async function init(page) {
@@ -14,7 +14,7 @@ async function init(page) {
   });
 }
 
-await suite("craft-readiness", async check => {
+await sourceStageSuite("craft-readiness", async check => {
   await check("unrelated-art-and-cached-reopen", async page => {
     // main.warmUp() ends with this image: since #3500 the title warm-up is one bounded job at a time
     // (fonts, dialogues, UI art, then the chapter-1 backgrounds), and bg_home_day is the last of them.

@@ -45,7 +45,7 @@ const keep = value => structuredClone({ lovers: value.lovers, affinity: value.af
   const otherNames = id => OVERSEAS_HEROINES.filter(other => other !== id).map(other => names[other]).filter(Boolean);
   for (const id of CH4_TOUR_PARTNERS) {
     const lines = dialogues[CH4_TOUR_SCENES.with[id]].lines;
-    // 金のスーク → クリーク → 夕方のモスク（背景は行の bg で切り替える）
+    // 金のスーク → クリーク → 夕方の橋の上（背景は行の bg で切り替える）
     assert.deepEqual(lines.filter(line => line.type === "bg").map(line => line.bg), ["bg_dubai_souq_day", "bg_dubai_map", "bg_dubai_map_dusk"], id);
     const speakers = new Set(lines.filter(line => !line.type).map(line => line.speaker));
     assert.deepEqual([...speakers].filter(speaker => !["", "hajime", id].includes(speaker)), [], `${id}: only the partner and Hajime speak`);

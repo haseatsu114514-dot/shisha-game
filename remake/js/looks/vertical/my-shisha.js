@@ -178,7 +178,7 @@ export function myShisha(owner, back) {
       el("label", ["番号", number]),
       el("label", ["コーデ名（10文字まで）", title]),
       el("label", [list, "下に装備一覧を入れる"]),
-      el("small", "この撮影中だけ有効です。空欄で初期値に戻ります。"),
+      el("small", "この撮影中だけ有効です 空欄で初期値に戻ります"),
       el("div", [cancel, apply]),
     ]), cancel);
   }
@@ -293,7 +293,7 @@ export function myShisha(owner, back) {
       if (ticket !== version) return;
       props = blob = null;
       retry.hidden = false;
-      status.textContent = "撮影できませんでした。もう一度お試しください";
+      status.textContent = "撮影できませんでした もう一度お試しください";
     } finally {
       if (ticket === version) {
         loading.hidden = true;
@@ -321,7 +321,7 @@ export function myShisha(owner, back) {
         status.textContent = IMAGE_DOWNLOAD_STARTED;
       }
     } catch {
-      status.textContent = "画像を渡せませんでした。もう一度お試しください";
+      status.textContent = "画像を渡せませんでした もう一度お試しください";
     } finally {
       busy = false;
       updateButtons();

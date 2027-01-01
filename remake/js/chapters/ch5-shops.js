@@ -45,11 +45,11 @@ const talksOf = id => chapterFiveTalkIds(`ch5_${id}`);
 
 export const CH5_SHOPS = Object.freeze([
   shop(homeBase("naru"), { talkWith: "naru", stat: CHAR_STAT.naru, bg: VISIT_BG.naru, affinity: 5,
-    talks: talksOf("naru_shop"), desc: "なるの店。再開してから、前からの客が戻ってきた。" }),
+    talks: talksOf("naru_shop"), desc: "なるの店 再開してから 前からの客が戻ってきた" }),
   shop(homeBase("c_station"), { bg: "bg_c_station", talks: ["ch5_c_station", "ch5_c_station_b", "ch5_c_station_c"],
-    desc: "大会を運営するチェーン店。世界大会の後は、少し落ち着かない。" }),
+    desc: "大会を運営するチェーン店 世界大会の後は 少し落ち着かない" }),
   shop(homeBase("minto"), { talkWith: "minto", stat: CHAR_STAT.minto, bg: VISIT_BG.minto, affinity: 5,
-    needsMet: true, talks: talksOf("minto_shop"), desc: "みんとのコンセプトカフェ。今日も、ミントの香りがする。" }),
+    needsMet: true, talks: talksOf("minto_shop"), desc: "みんとのコンセプトカフェ 今日も ミントの香りがする" }),
 ]);
 // Dr.fookah の2階（凛想・夜だけ・BLC08）。地図のピンは1階の店のままで、来店の時に階を選ぶ（ch5-daily.js）。
 // ほかのヒロインの店と同じ通いの小会話にする。締めくくり前の人だけ、第1・2章の続き（段階の会話・問い・締めくくり）を読む（RMC02）。代金はかからない。
@@ -57,7 +57,7 @@ const SHOWROOM_ID = "ch5_rio_showroom";
 // extras: 通いの小会話の代わりに一度だけ読む、街の人同士の話（REL06）。after は先に読む通いの小会話の数、met は居合わせる人、
 // seen は先に読んでおく extras（#3468 E案の仕入れ相談は、お茶の場面の続き）。lover はその人が恋人の時だけ（#4010）。相関の正本は brand/character_profiles.md「キャラ同士のつながり」。
 const showroom = () => shop(homeBase("shop"), { id: SHOWROOM_ID, talkWith: "rio", stat: CHAR_STAT.rio, bg: VISIT_BG.rio, affinity: 5,
-  needsMet: true, stamina: -14, talks: talksOf("rio_shop"), desc: "Dr.fookah の2階。夜は、凛想さんがショールームにいる。",
+  needsMet: true, stamina: -14, talks: talksOf("rio_shop"), desc: "Dr.fookah の2階 夜は 凛想さんがショールームにいる",
   extras: Object.freeze([Object.freeze({ scene: "ch5_rio_naru_tea", after: 1, met: "naru" }),
     Object.freeze({ scene: "ch5_rio_naru_order", after: 2, met: "naru", seen: "ch5_rio_naru_tea" })]) });
 /** 今、Dr.fookah の2階へ上がれるか（凛想に会ったことがあり、夜）。上がれるならその通い店、無ければ null。 */
@@ -68,10 +68,10 @@ export function chapterFiveShowroom(value = state) {
 // SHISHARK は台本データ（samechan.json の spot）、MELTY PUFF は柚ヶ谷の店から作る（読み込み後に決まる）。
 const samechanShop = () => shop(DB.samechan?.spot && { ...DB.samechan.spot, region: "home" }, {
   talkWith: "samechan", stat: "insight", bg: DB.samechan?.spot?.bg || "bg_shishark", affinity: 5,
-  needsMet: true, talks: talksOf("samechan_shop"), desc: "海とサメがモチーフの店。サメちゃんと側近がいる。" });
+  needsMet: true, talks: talksOf("samechan_shop"), desc: "海とサメがモチーフの店 サメちゃんと側近がいる" });
 const agehaShop = () => shop(PREPARATION_SPOTS.find(spot => spot.charId === "ageha"), {
   talkWith: "ageha", stat: "sense", bgUrl: PREPARATION_SPOTS.find(spot => spot.charId === "ageha")?.previewUrl, affinity: 5,
-  needsMet: true, talks: talksOf("ageha_shop"), desc: "あげはの店。ギャルとオタクで、今日もにぎやか。",
+  needsMet: true, talks: talksOf("ageha_shop"), desc: "あげはの店 ギャルとオタクで 今日もにぎやか",
   // 恋人のあげはの時だけの一度きりの場面（#4010。ほかの恋人の第3章の東京の合流に当たる）。lover は、その人が恋人の時だけ読む
   extras: Object.freeze([Object.freeze({ scene: "ch5_ageha_lover_two_hands", after: 1, lover: "ageha" }),
     Object.freeze({ scene: "ch5_ageha_lover_closing", after: 2, lover: "ageha", seen: "ch5_ageha_lover_two_hands" })]) });
@@ -192,7 +192,7 @@ export async function performChapterFiveShop(spot, { staminaGuard } = {}) {
   if (!entry) return null;
   const owner = state;
   try { await loadShopScenes(entry); } catch {
-    toast("会話を読み込めませんでした。代金と行動は減っていません。地図から選び直せます");
+    toast("会話を読み込めませんでした 代金と行動は減っていません 地図から選び直せます");
     return unused;
   }
   if (state !== owner) return unused;
@@ -293,7 +293,7 @@ async function agehaRomanceVisit(entry, owner) {
     if (state !== owner || !await playQuestionVisit("ageha", { bg: shopBg, deferSave: true }) || state !== owner) return unused;
   } else {
     try { await loadConfessionDialogue(); } catch {
-      toast("会話を読み込めませんでした。代金と行動は減っていません。地図から選び直せます");
+      toast("会話を読み込めませんでした 代金と行動は減っていません 地図から選び直せます");
       return unused;
     }
     if (state !== owner || agehaChapterFiveRomanceScene(state) !== scene || !DB.dialogues[scene]?.lines?.length) return unused;
@@ -352,12 +352,12 @@ export function chapterFiveTonariTalks(value = state) {
 async function hiyoriSeat(owner, entry, { staminaGuard = null } = {}) {
   const axe = hiyoriChapterFiveStep() === "axe_reveal";
   if (axe && !hiyoriAxeAffordable()) {
-    toast("斧投げには、参加費3000円と体力が要る");
+    toast("斧投げには 参加費3000円と体力が要る");
     return unused;
   }
   if (axe && staminaGuard && !await staminaGuard(-10)) return unused;
   try { await loadDeferredDialogues(); } catch {
-    toast("会話を読み込めませんでした。地図からもう一度選べます");
+    toast("会話を読み込めませんでした 地図からもう一度選べます");
     return unused;
   }
   if (state !== owner || !entry.available(owner)) return unused;
@@ -374,7 +374,7 @@ async function hiyoriSeat(owner, entry, { staminaGuard = null } = {}) {
  */
 async function hiyoriSumiTalk(owner) {
   try { await loadDeferredDialogues(); } catch {
-    toast("会話を読み込めませんでした。地図からもう一度選べます");
+    toast("会話を読み込めませんでした 地図からもう一度選べます");
     return unused;
   }
   if (state !== owner || !hiyoriChapterFiveSumiTalkDue(owner)) return unused;
@@ -395,7 +395,7 @@ export async function performChapterFiveTonariTalk(id, opts = {}) {
   if (id === "ch5_tonari_hiyori") {
     const next = bondAfterNext(owner, "hiyori");
     try { await loadBondAfterScenes(DB); } catch {
-      toast("会話を読み込めませんでした。地図からもう一度選べます");
+      toast("会話を読み込めませんでした 地図からもう一度選べます");
       return unused;
     }
     if (state !== owner || !entry.available(owner)) return unused;
@@ -414,7 +414,7 @@ export async function performChapterFiveTonariTalk(id, opts = {}) {
   const chain = after ? null : await chainVisitDue(id, owner);
   if (!chain) {
     try { await loadScenes("ch5_shops", after ? [scene] : topics); } catch {
-      toast("会話を読み込めませんでした。地図からもう一度選べます");
+      toast("会話を読み込めませんでした 地図からもう一度選べます");
       return unused;
     }
   }

@@ -21,7 +21,7 @@ export async function visitAfterVictory() {
     .map(s => ({ ...s, cost: s.fee || 0, hasNew: () => outings.some(o => o.place === s.place && o.affinityWith && !outingCounts(owner)[o.id]) }));
   refreshWeather();
   const choice = await chooseSpot({
-    regionId: "tokyo", allowBattle: true, notice: "帰る前に、どこに寄ろう。",
+    regionId: "tokyo", allowBattle: true, notice: "帰る前に どこに寄ろう",
     regions: [{ id: "tokyo", label: "東京", background: () => bgUrl(`bg_tokyo_map_${timeOfDay()}`), spots: () => spots }],
   });
   if (!current()) return false;
@@ -36,7 +36,7 @@ export async function visitAfterVictory() {
     addStamina(spot.stamina);
     return true;
   }
-  if (spot.fee && state.stamina <= 0) { toast("体力が残っていない。少し休もう。"); return false; }
+  if (spot.fee && state.stamina <= 0) { toast("体力が残っていない 少し休もう"); return false; }
   // 来店は好感度が進む外出だけ。行動を使わない寄り道の台本には入店料を取らない。
   const outing = outings.find(o => o.place === spot.place && o.id !== "enmaku_notes")
     || TOKYO_OUTINGS.find(o => o.place === spot.place && o.regular);

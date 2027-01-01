@@ -213,8 +213,8 @@ export function samechanSpot() {
   // 開店準備中の店先（台本 samechan.json の preparing）。店先の絵は夜だけなので、初対面も夜に読む。
   const preparing = { ...spot, ...(DB.samechan.preparing || {}), preparing: true };
   if (!samechanEncounterDue()) return { ...preparing, unavailable: preparing.waitWhy || "開店は試煙会の次の日", unavailableTag: preparing.waitTag || "開店準備中" };
-  if (state.slot !== 1) return { ...preparing, unavailable: preparing.dayWhy || "昼は工事中。夜に灯りがつく", unavailableTag: preparing.dayTag || "昼は工事中" };
-  return { ...preparing, mapSummary: "開店準備中。店先で話す（無料・1行動）" };
+  if (state.slot !== 1) return { ...preparing, unavailable: preparing.dayWhy || "昼は工事中 夜に灯りがつく", unavailableTag: preparing.dayTag || "昼は工事中" };
+  return { ...preparing, mapSummary: "開店準備中 店先で話す（無料・1行動）" };
 }
 
 /** 開店準備中の店先を夜に訪ねる（#5293）。読み終えたら行動を使う。料金・体力は使わない。 */

@@ -42,10 +42,10 @@ const { bowlArtFiles, mountedBowlArtFile, packingBowlPreview, showMixAmount } = 
 
 const craftGear = DB.equipment.filter(item => ["bowl", "hms"].includes(item.type));
 for (const bowl of craftGear.filter(item => item.type === "bowl")) {
-  assert(equipmentUse(bowl).use.startsWith(`通常最大${bowl.capacity}g。`), bowl.id);
+  assert(equipmentUse(bowl).use.startsWith(`通常最大${bowl.capacity}g `), bowl.id);
   for (const [chapter, grams] of [[1, 10], [2, 15], [3, 20], [4, 20]]) {
     const cs = applyTournamentFormat({ chapter, mode: "tournament" });
-    assert(equipmentUse(bowl, cs).use.startsWith(`大会規定${grams}g。`), bowl.id);
+    assert(equipmentUse(bowl, cs).use.startsWith(`大会規定${grams}g `), bowl.id);
   }
 }
 const basicArt = new Set();

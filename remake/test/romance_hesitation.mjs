@@ -49,7 +49,7 @@ check("呼称・名乗りの境界・凛想の立ち絵ID", () => {
   assert.equal(loverCallName("ageha", { ...base(["ageha"]), loverEventsSeen: ["lover_ageha_lv1"] }), "あげは");
   const agehaSeen = { ...base(["ageha"]), loverEventsSeen: ["lover_ageha_lv1"] };
   const hesitation = createRomanceHesitation(agehaSeen, { target: "noor", kind: "commit" });
-  assert.equal(hesitation.view().memories[0].line.text, "（あげはの顔が、浮かんだ）");
+  assert.equal(hesitation.view().memories[0].line.text, "（あげはの顔が 浮かんだ）");
   assert.equal(hesitation.choose("continue", agehaSeen).status, "pending");
   assert.deepEqual(hesitation.choose("continue", agehaSeen).apology.map(l => l.text), ["（あげは……ごめん）"]);
   assert.deepEqual(ids.map(id => loverCallName(id, base())), ["栞さん", "つむぎちゃん", "凛想さん", "あげはさん", "ましろちゃん", "サメちゃん", "ひよりさん", "ヌールさん"]);
@@ -75,7 +75,7 @@ check("2回の意思選択後のみ交際時に全員へ謝る。再クリック
   assert.equal(p.choose("continue", s).status, "pending");
   const result = p.choose("continue", s);
   assert.equal(result.status, "accepted");
-  assert.deepEqual(result.apology.map(l => l.text), ["（ひよりさん、栞さん、あげはさん、つむぎちゃん、ましろちゃん……ごめん）"]);
+  assert.deepEqual(result.apology.map(l => l.text), ["（ひよりさん 栞さん あげはさん つむぎちゃん ましろちゃん……ごめん）"]);
   assert.equal(p.choose("continue", s).status, "closed");
   assert.equal(JSON.stringify(s), before);
   const court = createRomanceHesitation(s, { target: "noor", kind: "court", choiceId: "bond_q1_noor" });

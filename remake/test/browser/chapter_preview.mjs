@@ -1,9 +1,9 @@
 // 予告を廃止した章末導線（第2〜4章末→次章のタイトルコールだけ）を検証する。旧予告の既読フラグは無視して保全する。
 // 章タイトル自体の描画・入力・画像遅延/失敗は chapter_titles.mjs が担う。
 import assert from "node:assert/strict";
-import { suite, assertFits, storageSnapshot } from "./support.mjs";
+import { sourceStageSuite, assertFits, storageSnapshot } from "./support.mjs";
 const preview = '[data-test="chapter-preview"]';
-await suite("chapter-preview", async check => {
+await sourceStageSuite("chapter-preview", async check => {
   for (const seen of [undefined,false,true]) await check("ch2-clear-title-only-"+String(seen), async page => {
     page.setDefaultTimeout(30000);
     await page.evaluate(async () => {

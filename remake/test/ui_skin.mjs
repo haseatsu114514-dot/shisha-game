@@ -1,5 +1,6 @@
 // 簡潔な能力通知と5色・所持金の桁・盤なしでは経験値の半分の長さから始まる体力ゲージ（#3821）を持つHUDを実ブラウザで確認。
 // サーバーを8123で起動後: node remake/test/ui_skin.mjs（SHOTSで確認画像の保存先）
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -138,7 +139,7 @@ try {
     // 根性による最大体力の増加では伸ばさない。盤で伸びる幅と旧能力モードの従来幅は tutorial_growth.mjs で見る。
     assert.equal(geometry[1].barWidth, geometry[0].barWidth, "Stamina window length changed with maximum capacity");
     assert.equal(geometry[0].barWidth, 60, "Stamina window does not start at half the shared gauge length");
-    if (shots) await page.screenshot({ path: `${shots}/fixed-hud-${viewport.width}.png` });
+    if (shots) await savePortrait(page, { path: `${shots}/fixed-hud-${viewport.width}.png` });
   }
   console.log("[ui skin] PASS: 7 generated images, stable money/controls and fixed stamina window at desktop and mobile sizes");
   await setViewportAndFit(page, { width: 1280, height: 720 });
@@ -258,7 +259,7 @@ try {
   });
   assert.deepEqual(colors.map((c) => c.color), ["#f2c34c", "#6cc6e8", "#ef7a5e", "#b49aef", "#65c9bb"]);
   assert(colors.every((c) => c.art.includes("reward-clean.webp") && c.mask.includes("reward-clean.webp") && c.badge.includes("panel.webp")), "Original smoke-free frame or badge were missing");
-  if (shots) await page.screenshot({ path: `${shots}/stat-colors.png` });
+  if (shots) await savePortrait(page, { path: `${shots}/stat-colors.png` });
   assert.deepEqual(errors, []);
   console.log("[ui skin] PASS: all five status colors and the original smoke-free frame remain");
 } finally {

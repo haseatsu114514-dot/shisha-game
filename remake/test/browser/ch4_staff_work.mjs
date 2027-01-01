@@ -1,7 +1,7 @@
 // ドバイ14日ルートの固定夜→実会話→共通の熱管理→世界大会の記憶。
 // 日常の育成や既存の任意試作は回さず、章定義が返す実際の夜予定を実ブラウザで実行する。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
@@ -135,7 +135,7 @@ async function careReady(page) {
 
 const text = (log, id) => log.lines.filter(line => line.id === id).map(line => line.text).join("\n");
 
-await suite("ch4-staff-work", async check => {
+await sourceStageSuite("ch4-staff-work", async check => {
   for (const spec of [
     { role: 0, order: 0, preparation: "tools", question: "sweetness", result: "good", coals: 3, place: "std", reloadAt: "notebook" },
     { role: 1, order: 1, preparation: "seats", question: "strength", result: "rough", coals: 0, place: null, reloadAt: "care" },

@@ -12,7 +12,7 @@ import { formatForChapter } from "../../craft/tournament-format.js";
 import { equipSpecOf, temperatureBands } from "../../craft/temperature-model.js";
 import { equippedRigId, homeRigXp, isOwnedRig, PRO_RIG, RIG_STAGES, rigStage, rigStageName } from "../../core/home-rig-pick.js";
 import { homeRigFile, homeRigImage } from "../../core/scene-art.js";
-import { equippedSkin } from "../../core/tool-skins.js";
+import { equippedSkin, rigAppearance } from "../../core/tool-skins.js";
 import { equipmentFamilyName, matchingEquipmentStyle } from "../../craft/equipment-style.js";
 
 const SLOT = { bowl: "ハガル", hms: "ヒーマネ", charcoal: "炭", rig: "台" };
@@ -21,7 +21,6 @@ const LETTERING = { bowl: "BOWL", hms: "HMD", charcoal: "COAL", rig: "RIG" };
 const MODELS = new Map([
   ["silicone_bowl", "月白"],
   ["amaburst_hms", "星火"],
-  [PRO_RIG, "星冠"],
 ]);
 const modelUrl = id => imgFileUrl(`shop/equipment-v2/${id}_seikan.webp`);
 
@@ -289,11 +288,10 @@ function loadoutView({ choices, back, auto, compare }) {
   }
 
   if (stand) {
-    const skin = equippedSkin(state, "rig");
-    const official = !skin && rig.id === PRO_RIG;
-    stand.src = official ? modelUrl(PRO_RIG) : homeRigImage(rig.id);
-    stand.alt = skin ? `${rig.name}（${skin.name}）` : modelName(rig);
-    standName.textContent = skin ? `使用中・${skin.name}` : official ? `大会公式・${MODELS.get(PRO_RIG)}` : "使用中の台";
+    const skin = rigAppearance(state);
+    stand.src = homeRigImage(rig.id);
+    stand.alt = `${rig.name}（${skin.name}）`;
+    standName.textContent = `使用中・${skin.name}`;
   }
   preview();
   return view;

@@ -104,7 +104,6 @@ function serveSignal(step, wear) {
   if (wear) return ["wear", "次の一口で葉が減る"];
   return ["open", "提供できます"];
 }
-
 export const pullView = {
   id: "pull", step: "pull", intro: true,
   match: panel => panel.craftStep?.id === "pull",
@@ -120,7 +119,8 @@ export const pullView = {
     const art = new URL("previews/portrait-stage/img/", document.baseURI);
     const skin = equippedSkin(state, "hose");
     function portrait(pose, file) {
-      const image = el("img", { src: new URL(`${file}.webp`, art).href, alt: "" });
+      const src = cs?.makerPoses?.hose?.[pose] ?? new URL(`${file}.webp`, art).href;
+      const image = el("img", { src, alt: "" });
       return el("div.vtc-pull-pose." + pose, [image, portraitHose(image, pose, skin)]);
     }
     const pic = el("div.vtc-pull-art", [el("div.vtc-pull-sky", { "aria-hidden": "true" })]);
@@ -136,7 +136,7 @@ export const pullView = {
     }
     const smoke = el("div.vtc-pull-smoke");
     actor.append(smoke);
-    if (cs?.makerPoses) Object.assign(smoke.style, cs.makerPoses.mouth);
+    if (cs?.makerPoses?.mouth) Object.assign(smoke.style, cs.makerPoses.mouth);
     const bands = el("div.vtc-pull-bands", { html: meterHtml(undefined, false) });
     bands.firstElementChild?.setAttribute("viewBox", DIAL_BOX);
     const pointer = el("div.vtc-pull-pointer", { "aria-hidden": "true", html: DIAL_HAND });
@@ -168,26 +168,36 @@ export const pullView = {
     const countLabel = el("span", { role: "status", text: "吸った回数" });
     const countBox = el("div.vtc-pull-count", [countLabel, countNum]);
     let shownBounds, shownStops, shownCount;
-    let alertKey = "", alertTimers = [], advice = "";
+    let alertKey = "", alertFrame = 0, alertTimers = [], advice = "";
     const setClass = (node, name, on) => {
       if (node.classList.contains(name) !== on) node.classList.toggle(name, on);
     };
-    const clearAlertTimers = () => { alertTimers.forEach(clearTimeout); alertTimers = []; };
+    const clearAlertTimers = () => {
+      if (alertFrame) cancelAnimationFrame(alertFrame);
+      alertTimers.forEach(clearTimeout);
+      alertTimers = [];
+    };
     /** 被弾の数と決まった暴走マスの数が替わった時だけ出し直し、RUNAWAY_ALERT_MS 後に薄れて消える。 */
     function showRunawayAlert(hits, cells) {
       const key = hits && cells ? `${hits}|${cells}` : "";
       if (key === alertKey) return;
       alertKey = key;
       clearAlertTimers();
+      // 短いカウントやスキップ時も、止められる最初の瞬間には全ての危険が見えるようにする。
+      setClass(gauge, "runaway-ready", !!key);
       runawayAlert.classList.remove("leaving");
       const warning = !versus && runawayDesign() === "a"
         ? `被弾${hits}回 → 暴走${cells}個　！を避けろ`
         : `蒸らし被弾 ${hits}回 → 暴走マス ${cells}個`;
       setText(runawayAlert, key ? warning : "");
       if (!key) return;
-      alertTimers.push(setTimeout(() => runawayAlert.classList.add("leaving"), RUNAWAY_ALERT_MS));
-      alertTimers.push(setTimeout(() => { runawayAlert.classList.remove("leaving"); setText(runawayAlert, ""); },
-        RUNAWAY_ALERT_MS + RUNAWAY_ALERT_FADE_MS));
+      // カウント明けの重い描画に表示時間を取られないよう、次のフレームから計る。
+      alertFrame = requestAnimationFrame(() => {
+        alertFrame = 0;
+        alertTimers.push(setTimeout(() => runawayAlert.classList.add("leaving"), RUNAWAY_ALERT_MS));
+        alertTimers.push(setTimeout(() => { runawayAlert.classList.remove("leaving"); setText(runawayAlert, ""); },
+          RUNAWAY_ALERT_MS + RUNAWAY_ALERT_FADE_MS));
+      });
     }
     const actions = el("div.vtc-pull-actions");
     const rig = el("span.vtc-pull-rig", { hidden: true });
@@ -299,6 +309,7 @@ export const pullView = {
       return { button, kind, label, dots };
     }
     function bind(next) {
+      if (alertKey) showRunawayAlert(0, 0);
       step = next;
       setText(countLabel, "吸った回数");
       setData(ctrl, "care", String(step.care));
@@ -330,7 +341,6 @@ export const pullView = {
       if (shownBounds === bounds && shownStops === rainbowStops) return;
       shownBounds = bounds;
       shownStops = rainbowStops;
-      showRunawayAlert(step.steamHits, runawayCells.length);
       if (runawayCells.length) setData(gauge, "runawayDesign", design);
       setData(gauge, "rainbowStops", rainbowStops.length ? JSON.stringify(rainbowStops) : "");
       setData(gauge, "platinumStops", platinumStops.length ? JSON.stringify(platinumStops) : "");
@@ -366,6 +376,8 @@ export const pullView = {
         const { care, completed, limit, min, canServe, canPull, serveLabel, tone, draw } = step;
         const remaining = min - completed;
         showDial();
+        // 盤はカウントダウン中に決まる。個数の通知は「吸う」が使えるようになってから4秒。
+        if (canPull && step.steamHits && !alertKey) showRunawayAlert(step.steamHits, step.runawayCells.length);
         if (step.showLeaves) renderPullLeaves(life, cs.leaf);
         setText(countNum, `${completed} / ${limit}`);
         const wearNext = canPull && step.nextWear() > 0;
@@ -388,20 +400,22 @@ export const pullView = {
         setData(ctrl, "draw", draw);
         if (!versus && step.lessonAdvice) advice = "";
         else if (step.drawStatus) advice = step.drawStatus;
-        else if (completed && tone === "optimal") advice = remaining > 0 ? "虹だ！　その調子だ" : `虹に届いた！「${serveLabel}」で仕上げよう`;
-        else if (!versus && completed && tone === "platinum") advice = remaining > 0 ? "うまい！　いい煙だ" : "いい煙だ！　これでいこう";
+        else if (completed && tone === "optimal") advice = remaining > 0 ? "虹だ！ その調子だ" : `虹に届いた！「${serveLabel}」で仕上げよう`;
+        else if (!versus && completed && tone === "platinum") advice = remaining > 0 ? "うまい！ いい煙だ" : "いい煙だ！ これでいこう";
         else if (completed === limit) advice = `「${serveLabel}」で完了しよう`;
         else if (tone === "attack") advice = "";
         else if (step.rainbowStops.length) advice = "虹の星に針が来たら「吸う」を押そう";
         else if (versus && tone === "platinum") advice = "あと少し！ 虹を狙おう";
-        else if (tone === "cool" || tone === "cold") advice = "右の赤で吸って、虹に近づけよう";
-        else if (tone === "hot" || tone === "danger") advice = "左の青で吸って、虹に近づけよう";
+        else if (tone === "cool" || tone === "cold") advice = "右の赤で吸って 虹に近づけよう";
+        else if (tone === "hot" || tone === "danger") advice = "左の青で吸って 虹に近づけよう";
         else advice = "";
         for (const { button, kind, label, dots } of buttons) {
           const serve = kind === "serve";
-          const text = serve ? serveLabel : kind === "deep" ? "ズボー" : draw ? "吸っている…" : "吸う";
+          const cool = versus && serve && canServe && (tone === "cool" || tone === "cold");
+          const text = serve ? (cool ? "ぬるいまま提供" : serveLabel) : kind === "deep" ? "ズボー" : draw ? "吸っている…" : "吸う";
           setText(label, kind === "stop" ? "吸う" : text);
           if (serve) {
+            setData(button, "coolWarning", cool);
             setClass(button, "lesson-serve-cue", !versus && step.cue);
             setClass(button, "gold-finish", !versus && canServe && tone === "platinum");
             setClass(button, "rainbow-finish", canServe && tone === "optimal");
@@ -411,7 +425,7 @@ export const pullView = {
           const wear = !serve && wearNext, over = completed + 1 > step.safeLimit, risk = wear && over;
           setClass(button, "leaf-risk", wear);
           setClass(button, "double", risk && care);
-          const progress = versus && serve && remaining > 0 ? "、あと" + remaining + "口" : dots.children.length ? " " + completed + "口" : "";
+          const progress = versus && serve && remaining > 0 ? "あと" + remaining + "口" : dots.children.length ? " " + completed + "口" : "";
           setAttr(button, "aria-label", text + progress + (risk ? "、次の一口で葉が傷みます" : wear ? "、次の一口で葉が減ります" : ""));
           if (shownCount !== completed) {
             for (let i = 0; i < dots.children.length; i++) setClass(dots.children[i], "on", i < completed);

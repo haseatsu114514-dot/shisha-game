@@ -24,7 +24,7 @@ async function loadFirstChapter() {
   try {
     return await withFirstChapterLoading(import("../chapters/ch1.js"));
   } catch {
-    toast("本編を読み込めませんでした。通信を確認して、もう一度お試しください。");
+    toast("本編を読み込めませんでした 通信を確認して もう一度お試しください");
     return null;
   }
 }
@@ -93,9 +93,9 @@ export function startPackageFromMeta(meta) {
 }
 
 const CYCLE_GROUPS = [
-  ["stats", "レベル・能力・習得スキル", "引き継ぐ強さに応じて、第1〜4章の大会の相手も強くなります。", "growth"],
+  ["stats", "レベル・能力・習得スキル", "引き継ぐ強さに応じて 第1〜4章の大会の相手も強くなります", "growth"],
   ["money", "所持金", "", "coin"],
-  ["items", "所持品", "好感度でもらった贈り物も含みます。", "bag"],
+  ["items", "所持品", "好感度でもらった贈り物も含みます", "bag"],
   ["knowledge", "知識・記録", "", "book"],
 ];
 let nextCycleStarting = false;
@@ -113,15 +113,15 @@ export async function openNextCycleOptions(meta) {
     if (!pkg) {
       await modal({
         title: "周回開始",
-        body: "保存情報を確認できないため、周回を開始できません。",
+        body: "保存情報を確認できないため 周回を開始できません",
         options: [{ label: "閉じる", value: true, primary: true, test: "cycle-nopkg-close" }],
       });
       return { started: false, reason: "no-package" };
     }
     const nextCycle = pkg.fromCycle + 1;
     const groups = Object.fromEntries(CYCLE_GROUPS.map(([key]) => [key, true]));
-    const lead = `${pkg.fromCycle}周目から引き継ぐものを選んでください。`;
-    const notice = "好感度や恋愛、出会いの記録は引き継がれません。物語は最初から始まります。";
+    const lead = `${pkg.fromCycle}周目から引き継ぐものを選んでください`;
+    const notice = "好感度や恋愛 出会いの記録は引き継がれません 物語は最初から始まります";
     const rows = () => CYCLE_GROUPS.map(([key, label, note]) => {
       const input = el("input", {
         type: "checkbox",
@@ -179,7 +179,7 @@ export async function openNextCycleOptions(meta) {
     } catch {
       await modal({
         title: "周回開始",
-        body: "周回開始の準備ができていないため、開始できません。",
+        body: "周回開始の準備ができていないため 開始できません",
         options: [{ label: "閉じる", value: true, primary: true, test: "cycle-unavailable-close" }],
       });
       return { started: false, reason: "unavailable" };
@@ -193,7 +193,7 @@ export async function openNextCycleOptions(meta) {
       || currentSave?.key !== existing?.key || currentSave?.raw !== existing?.raw) {
       await modal({
         title: "周回開始",
-        body: "保存情報が変わったため、周回を開始できません。タイトルからやり直してください。",
+        body: "保存情報が変わったため 周回を開始できません タイトルからやり直してください",
         options: [{ label: "閉じる", value: true, primary: true, test: "cycle-changed-close" }],
       });
       return { started: false, reason: "changed" };
@@ -295,7 +295,7 @@ function galleryLabel() {
 
 function overwriteProgressText(entry) {
   const progress = entry.data ? `（${entry.data.cycle ?? 1}周目・第${entry.data.chapter ?? 1}章）` : "";
-  return `現在の進行${progress}が新しいオートセーブに置き換わります。`;
+  return `現在の進行${progress}が新しいオートセーブに置き換わります`;
 }
 
 // #5186: showScreen の差し替えに合わせて、縦タイトルのデータも入れ替える。
@@ -348,7 +348,7 @@ export function showTitle(preparedArt = null) {
         if (!chapter) { leaving = false; refresh(); return; }
         const now = peekResumeSaveEntry();
         if (now?.key !== saved?.key || now?.raw !== saved?.raw) {
-          toast("別のタブでオートセーブが更新されました。内容を確認して、選び直してください。", { kind: "warn" });
+          toast("別のタブでオートセーブが更新されました 内容を確認して 選び直してください", { kind: "warn" });
           leaving = false;
           refresh();
           return;

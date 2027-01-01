@@ -28,7 +28,7 @@ export function resultSaveButton(cs) {
       link.remove();
       status.textContent = IMAGE_DOWNLOAD_STARTED;
     } catch {
-      status.textContent = "画像を保存できませんでした。もう一度お試しください";
+      status.textContent = "画像を保存できませんでした もう一度お試しください";
     } finally {
       button.disabled = false;
     }

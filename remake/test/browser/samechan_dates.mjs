@@ -1,6 +1,6 @@
 // #465 / old #340: saved-lover chapter-2 UI fixtures, not full chapter-2 reachability.
 import assert from "node:assert/strict";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 
 async function setup(page, restore = false) {
   page.setDefaultTimeout(30000);
@@ -27,7 +27,7 @@ async function setup(page, restore = false) {
   }, restore);
 }
 
-await suite("samechan-dates", async check => {
+await sourceStageSuite("samechan-dates", async check => {
   const run = check;
   check = (...args) => !process.env.TEST_CASES || args[0].includes(process.env.TEST_CASES) ? run(...args) : Promise.resolve();
   for (const [mode, opts] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
@@ -47,7 +47,7 @@ await suite("samechan-dates", async check => {
       });
       assert.equal(r.result.done, true); assert.equal(r.chose, 0, "an everyday date has no choice");
       assert.equal(r.events.filter(id => id === "remake_date_samechan").length, 1);
-      assert(r.log.some(text => /『KEMURIYA』で、.+といつもの一台を分け合う。/.test(text)), "the first everyday date is at KEMURIYA");
+      assert(r.log.some(text => /『KEMURIYA』で .+といつもの一台を分け合う/.test(text)), "the first everyday date is at KEMURIYA");
       for (const text of r.kemuriya) assert(r.log.includes(text), `missing line: ${text}`);
       assert.equal(r.s.money, r.before.money - 3000); assert.equal(r.s.flags._date_topic_samechan, 8);
       assert.equal(r.s.lastDate.samechan, 4); assert(r.s.flags._samechan_date.complete);

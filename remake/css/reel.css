@@ -1,6 +1,10 @@
+@import url("reel-note.css");
+@import url("reel-cabinet.css");
+@import url("reel-premiums.css");
+@import url("reel-stove.css");
 /* ============================================================
    ポワッとココタン（日常スロット）— マップ左下のミニ筐体
-   見た目は旧版 web/css/reel.css を踏襲（ランプ・光条・レバー・溜め・カットイン）
+   筐体と図柄の寸法は reel-cabinet.css、縦専用の枠は reel-stove.css、レバーは look-vertical-live.css。
    ============================================================ */
 .reel-widget {
   --slot-scale: 1;
@@ -13,7 +17,7 @@
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
   transition: transform 0.25s;
 }
-.reel-widget.lamp-lit { transform: scale(1.06); }
+body:not(.reduce-shake) .reel-widget.lamp-lit { transform: scale(1.06); }
 /* ガックンは予告やボーナスの点灯と区別し、止まった図柄だけを一度揺らす。 */
 .rw-gakkun-sign {
   position: absolute;
@@ -49,8 +53,8 @@
   33%, 82% { opacity: 1; scale: 1; }
   to { opacity: 0; translate: 0 -4px; }
 }
-/* ランプ・枠・レバー・プレートは共通寸法。拡大時はコマの高さと同じ倍率で描く。 */
-.rw-lamp-wrap { position: relative; width: calc(50px * var(--slot-scale)); margin: 0 auto calc(-8px * var(--slot-scale)); z-index: 2; }
+/* 小盤も拡大盤もランプ外周の下端を中央の窓枠に合わせ、上段図柄を隠さない。 */
+.rw-lamp-wrap { position: relative; width: calc(50px * var(--slot-scale)); margin: 0 auto calc(-6px * var(--slot-scale)); z-index: 2; }
 .rw-lamp {
   position: relative;
   display: block;
@@ -106,8 +110,8 @@
   animation: rw-powa-ember .8s var(--powa-delay, 0s) both, rw-powa-breathe .55s ease-in-out calc(.8s + var(--powa-delay, 0s)) infinite alternate;
 }
 .lamp-lit .rw-powa { animation: rw-powa-bloom .95s var(--powa-delay, 0s) both; }
-/* 揃え画面は点灯したあとの続き。暗い炭へ戻さず、いちばん明るい所から落ち着かせる。 */
-.rc-machine { --powa-delay: -.26s; }
+/* 早送りしてもいちばん明るい瞬間から。通常は小盤で始まった呼吸を引き継ぐ。 */
+.rc-machine { --powa-delay: min(-.26s, var(--pakki-lamp-delay, 0s)); }
 .rw-lamp.lit::before,
 .reel-widget.lamp-premium .rw-lamp.lit::after {
   content: "";
@@ -153,8 +157,9 @@
   100% { transform: scale(1); filter: brightness(1); }
 }
 @keyframes rw-powa-ember {
-  0% { opacity: 0; animation-timing-function: ease-in; }
-  28%, 100% { opacity: 1; }
+  0% { opacity: .45; clip-path: inset(93% 0 0); }
+  14% { opacity: 1; clip-path: inset(54% 0 0); }
+  32%, 100% { opacity: 1; clip-path: inset(0); }
 }
 @keyframes rw-powa-breathe { to { filter: brightness(1.16) saturate(1.08); } }
 @keyframes rw-powa-bloom {
@@ -256,40 +261,6 @@
   animation: rw-opacity-pulse 2.4s ease-in-out infinite;
 }
 
-.rw-machine {
-  position: relative;
-  display: flex;
-  justify-content: center;
-  gap: calc(3px * var(--slot-scale));
-  padding: calc(10px * var(--slot-scale)) calc(6px * var(--slot-scale)) calc(6px * var(--slot-scale));
-  background: linear-gradient(180deg, #2c2433, #16121c);
-  border: calc(2px * var(--slot-scale)) solid rgba(244, 210, 122, 0.5);
-  border-radius: calc(10px * var(--slot-scale));
-}
-.rw-reel, .rc-reel {
-  position: relative;
-  width: calc(36px * var(--slot-scale));
-  height: calc(78px * var(--slot-scale)); /* 3コマ窓 */
-  overflow: hidden;
-  background: linear-gradient(180deg, #d9d4cc, #fbf8f2 30%, #fbf8f2 70%, #d9d4cc);
-  /* 3コマの高さを枠線で削らない。下段も上段と同じ余白を保つ。 */
-  border: 0;
-  box-shadow: inset 0 0 0 calc(1px * var(--slot-scale)) rgba(255, 255, 255, 0.12);
-  border-radius: calc(4px * var(--slot-scale));
-}
-.rw-reel::after, .rc-reel::after { /* 中段ライン */
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(26px * var(--slot-scale));
-  height: calc(26px * var(--slot-scale));
-  border-top: calc(1px * var(--slot-scale)) solid rgba(244, 210, 122, 0.25);
-  border-bottom: calc(1px * var(--slot-scale)) solid rgba(244, 210, 122, 0.25);
-  pointer-events: none;
-}
-.reel-widget.win-flash .rw-reel::after, .rc-machine.lamp-lit .rc-reel::after { border-color: rgba(255, 232, 140, 0.95); box-shadow: 0 0 10px rgba(255, 212, 90, 0.6); }
-.rw-strip { will-change: transform; }
 .rw-strip.spinning { animation: rw-spin 0.28s linear infinite; filter: blur(1.2px); }
 /* ボーナス中は拡大盤を描画元にする。小筐体自身の回転・着地補間は重ねない。 */
 .rw-strip.mirrored { transition: none; }
@@ -318,37 +289,6 @@
 }
 /* 下向きに回る（実機と同じ）。--loop＝1周ぶんの高さ（JS がコマ数から入れる） */
 @keyframes rw-spin { from { transform: translateY(var(--loop)); } to { transform: translateY(0); } }
-.rw-cell, .rc-cellr { height: calc(26px * var(--slot-scale)); display: grid; place-items: center; }
-.sym {
-  /* 等分セルの中心ではなく、絵の輪郭＋4pxの透過余白を中心に置く。 */
-  --symbol-size: 22px;
-  --art-scale: calc(var(--symbol-size) * var(--slot-scale) / var(--sprite-max));
-  display: block;
-  width: calc(var(--sprite-width) * var(--art-scale));
-  height: calc(var(--sprite-height) * var(--art-scale));
-  background-image: url("../img/ui/pakki-slot/symbols.webp");
-  background-size: calc(1254 * var(--art-scale)) calc(1254 * var(--art-scale));
-  background-position: calc(-1 * var(--sprite-x) * var(--art-scale)) calc(-1 * var(--sprite-y) * var(--art-scale));
-  background-repeat: no-repeat;
-}
-.sym-seven, .sym-bar {
-  background-image: url("../img/ui/pakki-slot/symbols-premium.webp");
-}
-/* 横長の7とBARも、輪郭＋透過余白の縦横比を保ってコマ内へ置く。 */
-.sym-seven { --symbol-size: 28px; --sprite-x: 73; --sprite-y: 241; --sprite-width: 508; --sprite-height: 287; --sprite-max: 508; }
-.sym-bar { --symbol-size: 26px; --sprite-x: 677; --sprite-y: 270; --sprite-width: 518; --sprite-height: 245; --sprite-max: 518; }
-.sym-bell { --sprite-x: 856; --sprite-y: 51; --sprite-width: 349; --sprite-height: 368; --sprite-max: 368; }
-.sym-cherry { --symbol-size: 21px; --sprite-x: 46; --sprite-y: 478; --sprite-width: 375; --sprite-height: 349; --sprite-max: 375; }
-.sym-replay { --sprite-x: 484; --sprite-y: 469; --sprite-width: 283; --sprite-height: 361; --sprite-max: 361; }
-/* ブランクは symbols.webp の中段右にある薄紫の煙。 */
-.sym-smoke { --symbol-size: 17px; --sprite-x: 856; --sprite-y: 456; --sprite-width: 364; --sprite-height: 378; --sprite-max: 378; opacity: 0.62; filter: grayscale(.35); }
-/* 下から赤く熱の入ったココタンの頭だけの絵。小さくても顔が読めるよう、トングの耳を短く描いてある。ランプは通常の顔。 */
-.sym-pakki {
-  --symbol-size: 25px;
-  --sprite-x: 0; --sprite-y: 0; --sprite-width: 324; --sprite-height: 400; --sprite-max: 400;
-  background-image: url("../img/ui/pakki-slot/symbol-cocotan.webp");
-  background-size: 100% 100%;
-}
 /* 小役とプレミアの停止目を短く強調する。ランプの告知とは独立。 */
 .rw-cell.is-winning:has(> .sym-cherry) { --hit-color: #f474a4; }
 .rw-cell.is-winning:has(> .sym-replay) { --hit-color: #20b6dc; }
@@ -433,25 +373,6 @@
 .lamp-lit .rw-halo::after { opacity: 1; }
 .lamp-lit[data-lamp-pattern="rainbow"] .rw-halo { background: conic-gradient(#ff5ec4, #ffad35, #ecff63, #00ffb7, #57e0ff, #a27aff, #ff5ec4); }
 .lamp-lit .rw-lamp-rays { inset: -18%; z-index: -1; }
-.rw-rail {
-  position: absolute;
-  inset: calc(100% - 3 * var(--unit)) 6% auto;
-  display: flex;
-  justify-content: space-around;
-  padding: calc(4 * var(--unit)) 1% calc(2 * var(--unit));
-  background: linear-gradient(#301054, #6938a2 58%, #240e48) padding-box, var(--metal) border-box;
-  border: calc(1.5 * var(--unit)) solid transparent;
-  border-radius: 0 0 calc(9 * var(--unit)) calc(9 * var(--unit));
-  box-shadow: 0 var(--unit) 0 #310a21;
-  pointer-events: none;
-}
-.rw-rail i {
-  width: 24%;
-  height: calc(4 * var(--unit));
-  border-radius: calc(2 * var(--unit));
-  background: radial-gradient(circle, currentColor 40%, transparent 60%) left center / 20% 100%;
-  color: #9764cb;
-}
 .rw-machine:has(> :nth-child(1) > .spinning) ~ .rw-rail i:first-child,
 .rw-machine:has(> :nth-child(2) > .spinning) ~ .rw-rail i:nth-child(2),
 .rw-machine:has(> :nth-child(3) > .spinning) ~ .rw-rail i:last-child,
@@ -459,24 +380,6 @@
 :is(.win-flash, .flash-blue, .done) .rw-rail i {
   color: var(--bonus-ink, var(--pakki-lamp-core, #bdfcff));
   filter: drop-shadow(0 0 var(--unit) var(--bonus-light, #ffb63d));
-}
-/* 窓の上下だけを陰にして、回るドラムの曲面と有効ラインを出す。 */
-:is(.rw-reel, .rc-reel)::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: linear-gradient(#34173077, #58304813 20%, transparent 34% 66%, #51253619 82%, #31112380),
-    linear-gradient(90deg, #360b231f, transparent 10% 90%, #360b231f);
-}
-.rc-cellr.is-winning {
-  background: linear-gradient(transparent, var(--bonus-ink) 40% 60%, transparent);
-  box-shadow: inset 0 0 0 2px var(--bonus-accent);
-}
-.rc-cellr.is-winning .sym {
-  scale: 1.13;
-  filter: drop-shadow(0 2px 3px var(--bonus-light));
 }
 @media (prefers-reduced-motion: no-preference) {
   .reel-widget.lamp-lit .rw-wings { animation: rw-spread .42s cubic-bezier(.2, 1.6, .42, 1); }
@@ -491,11 +394,6 @@
   from { scale: .82; opacity: 1; }
   to { scale: 2.4; opacity: 0; }
 }
-@keyframes rw-hit {
-  0% { scale: .86; }
-  38% { scale: 1.25; rotate: -6deg; }
-}
-
 /* パッキーの吹き出し */
 .rw-bubble {
   position: absolute;
@@ -616,7 +514,6 @@
 .rc-aim { min-height: 32px; margin-bottom: 48px; font-size: max(22px, 11.5px / var(--k, 1)); line-height: 1.5; font-weight: 700; letter-spacing: 0.06em; color: #ffd95e; }
 /* 揃え用の大きなリール（窓は3コマ・中段にライン） */
 .rc-reels { transition: box-shadow 0.3s, border-color 0.3s; }
-.rc-strip { will-change: transform; }
 .rc-strip.spinning { animation: rw-spin 0.32s linear infinite; filter: blur(1.6px); }
 .rc-strip.land { transition: transform 0.14s cubic-bezier(0.2, 1.6, 0.4, 1); }
 .rc-board.diagonal .rc-reel::after { border-color: transparent; box-shadow: none; }
@@ -714,8 +611,14 @@
   .rc-boot-bar::before { animation: rc-load 1.12s steps(16) .2s both; }
 }
 body.reduce-shake .reel-cutin.freeze::before,
-body.reduce-shake .reel-widget.power-loss,
-body.reduce-shake .reel-widget.lamp-lit .rw-halo::before { animation: none; }
+body.reduce-shake .reel-widget.power-loss { animation: none; }
+/* 小筐体と揃え中の拡大盤は、橙の顔と告知を残し、点滅と光の回転を止める。 */
+body.reduce-shake :is(.reel-widget, .rc-machine).lamp-lit :is(.rw-wings, .rw-lamp-wrap, .rw-lamp-wrap *),
+body.reduce-shake :is(.reel-widget, .rc-machine).lamp-lit :is(.rw-wings, .rw-lamp-wrap, .rw-lamp-wrap *)::before,
+body.reduce-shake :is(.reel-widget, .rc-machine).lamp-lit :is(.rw-wings, .rw-lamp-wrap, .rw-lamp-wrap *)::after {
+  animation: none;
+  transition: none;
+}
 @keyframes rc-power {
   0% { opacity: .8; scale: 1 24; }
   23% { scale: 1 1; opacity: 1; }
@@ -808,7 +711,7 @@ body.reduce-shake .reel-widget.lamp-lit .rw-halo::before { animation: none; }
 }
 .ri-title { margin: 0; font-size: 32px; font-weight: 900; letter-spacing: -.04em; line-height: 1.4; }
 .ri-title::after { content: ""; display: block; height: 13px; background: #d3afff; margin: -12px auto 0; transform: skew(-20deg); position: relative; z-index: -1; }
-.ri-text { display: grid; align-items: center; min-height: 161px; padding-block: 13px; font-size: 27px; line-height: 1.55; text-wrap: pretty; }
+.ri-text { display: grid; align-items: center; min-height: 161px; padding-block: 13px; font-size: 27px; line-height: 1.55; text-wrap: var(--tidy); }
 .ri-diagram { padding: 16px 10px; color: var(--ri-paper); background: var(--ri-ink); }
 .ri-flow, .ri-examples { display: flex; justify-content: space-evenly; }
 .ri-step { position: relative; display: grid; grid-template-rows: 62px auto; gap: 5px; flex: 1; justify-items: center; align-items: center; font-size: 24px; }
@@ -870,151 +773,6 @@ body.reduce-shake .reel-widget.lamp-lit .rw-halo::before { animation: none; }
   border: 1px solid rgba(205, 184, 230, 0.45);
   border-radius: 4px;
 }
-
-/* ---- スロノート。ページを送っても見出し・閉じる札を上端に残す。 ---- */
-.reel-intro.reel-note {
-  --rn-ink: #261447; --rn-gold: #ffd361; --rn-paper: #fffbf6; --rn-violet: #9958ec;
-  --rn-big: #ff7260; --rn-reg: #54e6d2;
-  --rn-display: "DejaVu Sans", "Arial Black", Arial, sans-serif;
-  background: var(--rn-ink);
-}
-.reel-note .rn-panel {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  width: min(860px, 100%); height: 100%; overflow-y: auto; overscroll-behavior: contain;
-  color: var(--rn-ink); background: var(--rn-paper); font: 500 24px/1.4 var(--font);
-  font-variant-numeric: tabular-nums;
-}
-#stage[data-portrait-scene] .reel-note .rn-panel {
-  width: 100%; max-height: 100%;
-  padding-block: calc(env(safe-area-inset-top, 0px) / var(--k)) calc(env(safe-area-inset-bottom, 0px) / var(--k));
-}
-.reel-note .rn-panel button, #stage[data-portrait-scene] .reel-note .rn-panel button {
-  border: 0; cursor: pointer; font-weight: 700; min-height: max(76px, 44px / var(--k, 1));
-}
-.reel-note button:focus-visible { outline: 4px solid #359def; outline-offset: -4px; }
-.reel-note button:active { filter: brightness(1.35); }
-.rn-head {
-  position: sticky; top: 0; z-index: 2;
-  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 18px;
-  padding: 22px 20px 0;
-  background:
-    url("../img/ui/pakki-slot/symbol-cocotan.webp") 61% 7px / auto 128px no-repeat,
-    radial-gradient(#26144730 1px, transparent 2px) 0 0 / 7px 7px,
-    linear-gradient(114deg, #d6b3ff 0 42%, var(--rn-violet) 42.3% 70%, #5822a8 70.3%);
-}
-.rn-title { display: grid; justify-items: start; gap: 3px; transform: rotate(-4deg) translateY(-3px); }
-.rn-title span { font: italic 900 24px/1 var(--rn-display); letter-spacing: .05em; }
-.rn-title b { color: var(--rn-paper); background: var(--rn-ink); padding: 4px 22px 9px; font: 900 40px/1.1 var(--font); clip-path: polygon(4% 0,100% 3%,95% 100%,0 96%); }
-.rn-close { padding-inline: 26px; color: var(--rn-ink); background: var(--rn-paper); clip-path: polygon(8% 10%,100% 5%,91% 90%,0 95%); }
-.rn-nav {
-  grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1.1fr;
-  margin-inline: -20px; padding: 7px 10px 0; background: var(--rn-ink);
-}
-.rn-nav button { background: transparent; color: #fff; }
-.rn-nav button[aria-pressed="true"] { color: var(--rn-ink); background: var(--rn-gold); clip-path: polygon(8% 6%,100% 0,94% 100%,0 100%); }
-.rn-cols, .rn-guide, .rn-setting-box { padding: 0 24px; }
-.rn-panel h3 {
-  margin: 28px 0 10px; padding: 0 0 9px; border-bottom: 3px solid currentColor; font: 900 26px/1.32 var(--font);
-}
-.rn-panel h3::before { content: ""; display: inline-block; width: 15px; height: 1em; margin: 0 14px 0 4px; background: var(--rn-violet); transform: skew(-14deg); vertical-align: -.08em; }
-/* 期間切替は筐体側の操作。ノートの見出しとページ送りから分ける。 */
-.rn-controls { background: var(--rn-ink); color: white; padding: 16px 24px 0; font-weight: 700; }
-.rn-scope { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.rn-scope button {
-  color: #efe4ff; background: #49336e; border-radius: 9px;
-  box-shadow: inset 0 3px 0 #ffffff26, inset 0 -5px 0 #0004;
-}
-.rn-scope button[aria-pressed="true"] {
-  color: var(--rn-reg); background: #110c20; box-shadow: inset 0 0 0 3px currentColor;
-}
-.rn-period { display: flex; justify-content: center; align-items: center; padding-top: 12px; text-align: center; }
-.rn-period span { flex: 1; }
-.rn-period button { background: transparent; color: var(--rn-gold); min-width: 120px; }
-.rn-period button:disabled { color: #b3a7cb; opacity: .65; cursor: default; }
-.rn-caption { margin: 12px 0 0; }
-.rn-odds { width: 100%; text-align: center; border-collapse: collapse; font-weight: 700; }
-.rn-odds thead { background: var(--rn-ink); color: white; }
-.rn-odds thead th:nth-child(2) { color: var(--rn-big); }
-.rn-odds thead th:nth-child(3) { color: var(--rn-reg); }
-.rn-odds th, .rn-odds td { padding: 9px 0; }
-.rn-odds tbody tr:nth-child(even) { background: #eee6fc; }
-.rn-odds tbody tr:last-child { background: #d5f4ec; }
-.rn-odds tfoot { color: var(--rn-ink); background: var(--rn-gold); border-top: 4px solid var(--rn-ink); }
-.rn-counter {
-  color: white; margin-inline: -24px; padding: 18px 24px 24px; border-bottom: 7px solid var(--rn-violet);
-  background: radial-gradient(#ffffff0b 1px, transparent 2px) 0 0 / 6px 6px, linear-gradient(var(--rn-ink), #422674);
-}
-.rn-scores, .rn-games { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center; }
-.rn-scores { gap: 8px; }
-.rn-scores > div { color: var(--rn-gold); background: #130d25; padding: 8px 6px; box-shadow: inset 0 0 0 2px #ffffff30; }
-.rn-scores > div:first-child { color: var(--rn-big); }
-.rn-scores > div:nth-child(2) { color: var(--rn-reg); }
-.rn-scores b { display: block; font: 900 24px/34px var(--font); }
-.rn-scores > div:not(:last-child) b { font: italic 900 30px/34px var(--rn-display); letter-spacing: .06em; }
-.rn-digits { display: block; margin: 10px 6px; }
-.rn-digits svg { display: block; width: 100%; height: 70px; transform: skew(-5deg); filter: drop-shadow(0 0 5px color-mix(in srgb, currentColor 40%, transparent)); }
-.rn-scores span:last-child { color: #fff; font: 700 24px/1.3 var(--rn-display); }
-.rn-games { padding: 16px 0 0; }
-.rn-games span + span { border-left: 2px solid #ffffff38; }
-.rn-games b { display: block; color: var(--rn-gold); font: italic 900 30px/1.25 var(--rn-display); }
-.rn-chart-head { display: flex; justify-content: space-between; margin-top: 16px; border-top: 2px solid #ffffff38; padding: 10px 0 6px; }
-.rn-chart {
-  display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 7px;
-  padding: 10px; background: #130d25; font: 700 24px/1.2 var(--rn-display);
-}
-.rn-chart div { display: grid; grid-template-rows: auto 128px auto; justify-items: center; gap: 5px; min-width: 0; }
-.rn-chart b { overflow-wrap: anywhere; max-width: 100%; }
-.rn-chart i {
-  align-self: end; width: 100%; height: var(--bar); min-height: 6px;
-  background: repeating-linear-gradient(to top, var(--lit) 0 6px, transparent 6px 8px); transform-origin: bottom;
-}
-.rn-chart strong { color: var(--lit); }
-.rn-cols :is(.k-big,.k-premium) { --lit: var(--rn-big); --print: #bd3624; }
-.rn-cols .k-reg { --lit: var(--rn-reg); --print: #046e68; }
-.rn-cols .k-freeze { --lit: var(--rn-gold); --print: #996100; }
-@media (prefers-reduced-motion: no-preference) {
-  .rn-chart i { animation: rn-count .34s ease-out; }
-}
-@keyframes rn-count { from { transform: scaleY(0); } }
-.rn-table { width: 100%; border-collapse: collapse; }
-.rn-table th { text-align: left; font-weight: 700; }
-.rn-table td { text-align: right; padding: 5px 0; }
-.rn-table td:last-child { color: #624c3c; }
-.rn-table tr + tr, .rn-history li + li, .rn-hints li + li { border-top: 2px dotted #26144738; }
-.rn-history, .rn-hints { margin: 0; padding: 0; list-style: none; }
-.rn-history li { display: grid; grid-template-columns: 1.3fr .7fr 1fr; align-items: baseline; text-align: right; padding-block: 6px; }
-.rn-history b { text-align: left; color: var(--print); }
-.rn-history small { font-size: inherit; color: #624c3c; }
-.rn-ren { margin-left: 8px; }
-.rn-empty, .rn-setting { margin: 10px 0; line-height: 1.55; }
-.rn-hints { background: #d5f4ec; border-left: 6px solid #168b80; padding: 4px 12px; }
-.rn-hints li { padding-block: 10px; }
-#stage .rn-panel :is(button.ri-next, .rn-review) {
-  display: block; width: calc(100% - 48px); margin: 24px auto;
-  text-align: center; color: var(--rn-paper); background: var(--rn-ink); animation: none;
-}
-#stage .rn-panel button.rn-review { width: 100%; background: var(--rn-gold); color: var(--rn-ink); }
-
-/* 絵と短い説明を並べ、図柄は筐体のものを使う。 */
-.rn-card { --slot-scale: 1.6; }
-.rn-tile {
-  display: grid; grid-template-columns: auto 1fr;
-  grid-template-areas: "head head" "body body";
-  align-items: center; gap: 2px 12px; padding: 12px 0; border-bottom: 2px dotted #26144738;
-}
-.rn-tile.has-art { grid-template-areas: "head head" "art body"; }
-.rn-tile-head { grid-area: head; font-weight: 900; letter-spacing: .04em; color: #ad3721; }
-.rn-tile-body { grid-area: body; line-height: 1.4; }
-.rn-art { grid-area: art; display: flex; align-items: center; gap: 4px; }
-.rn-art.lamp { position: relative; }
-.rn-art.lamp .rw-face-lit { opacity: 1; }
-.rn-art.lamp .rw-face { width: 60px; height: 60px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c0, #e8a93e 75%); box-shadow: 0 0 10px 3px #ffc850cc; }
-.rn-art.syms { padding: 2px 4px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px #0003; }
-.rn-sym { display: grid; place-items: center; width: calc(26px * var(--slot-scale)); height: calc(26px * var(--slot-scale)); }
-.cue-chip { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 6px; font-style: normal; font-size: 24px; font-weight: 900; background: #120e18; }
-.cue-chip.cue-blue { color: #5cb2ff; }
-.cue-chip.cue-green { color: #4fe07a; }
-.cue-chip.cue-red { color: #ff4040; }
 
 /* 暗幕はステージの左右の余白まで覆う。 */
 .reel-intro { inset: 0 calc(-1 * var(--stage-gutter, 0px)); }

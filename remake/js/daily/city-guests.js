@@ -74,7 +74,7 @@ export async function visitCityGuestAtShop(spot, { scheduledVisit = cityGuestAtS
   try {
     try { await loadDialogues(); }
     catch {
-      if (current()) toast("来店中の客の会話を読み込めませんでした。通常の訪問は完了しています");
+      if (current()) toast("来店中の客の会話を読み込めませんでした 通常の訪問は完了しています");
       return false;
     }
     if (!current()) return false;

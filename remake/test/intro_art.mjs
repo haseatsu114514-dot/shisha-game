@@ -1,5 +1,6 @@
 // 採用した登場イラスト・前夜の未知あげは・新人物PNG・昼夜マップの本編接続。
 // 8123でpreviewを起動後: CHROME_EXECUTABLE_PATH=/usr/bin/chromium node remake/test/intro_art.mjs
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { mkdir, readFile } from "node:fs/promises";
@@ -77,7 +78,7 @@ try {
   assert(!unknown.met && unknown.initialSeen && !unknown.namedSeen && unknown.backgroundLoaded);
   assert.equal(unknown.skipping, false, "未知のあげはの初登場で SKIP が止まる");
   assert.equal(unknown.pointerEvents, "auto", "通常のカットインが背後への入力を遮る");
-  if (shots) await page.screenshot({ path: `${shots}/ageha_unknown_in_story.png` });
+  if (shots) await savePortrait(page, { path: `${shots}/ageha_unknown_in_story.png` });
   await page.locator('.cutin[data-char="ageha"][data-variant="unknown"]').waitFor({ state: "detached" });
   assert.equal(await page.locator('[data-test="vn-skip"]').getAttribute("aria-pressed"), "false",
     "カットインが自動で閉じた後も、Control を押し直すまで SKIP は再開しない");
@@ -109,7 +110,7 @@ try {
   assert.equal(await page.locator(".cutin .ci-title").textContent(), "バイブスの天才");
   assert.equal(await page.locator(".cutin .ci-line").textContent(), "「うち超感覚派なんだよね〜」");
   assert((await page.locator(".cutin .ci-portrait").getAttribute("src")).split("?")[0].endsWith("chr_ageha_normal.webp"));
-  if (shots) await page.screenshot({ path: `${shots}/ageha_professional.png` });
+  if (shots) await savePortrait(page, { path: `${shots}/ageha_professional.png` });
   await page.evaluate(() => T.done);
   assert.equal(await page.evaluate(() => T.intro.needsIntro("ageha")), false);
 
@@ -129,7 +130,7 @@ try {
   assert.equal(await page.evaluate(() => document.querySelector(".cutin").getAnimations({ subtree: true }).length), 0);
   await page.keyboard.press("Enter");
   assert.equal(await page.locator(".cutin:not(.out)").count(), 1);
-  if (shots) await page.screenshot({ path: `${shots}/ageha_unknown_mobile.png` });
+  if (shots) await savePortrait(page, { path: `${shots}/ageha_unknown_mobile.png` });
   await page.evaluate(() => T.done);
   await page.setViewportSize({ width: 1280, height: 720 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -207,7 +208,7 @@ try {
       const expected = moved[pin.id] || { x: pin.x_percent, y: pin.y_percent }; // mainでHUDを避けて移動済みの施設を反映。
       assert.deepEqual(position, expected, `${tod}:${pin.id}の座標が変わった`);
     }
-    if (shots) await page.screenshot({ path: `${shots}/map_${tod}.png` });
+    if (shots) await savePortrait(page, { path: `${shots}/map_${tod}.png` });
     await page.evaluate(() => T.map.interruptMap("__test_done"));
     await page.evaluate(() => T.mapTask);
   }

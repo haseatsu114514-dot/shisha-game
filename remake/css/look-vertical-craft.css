@@ -379,6 +379,10 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 .vtc-help { position: absolute; right: 0; bottom: calc(0.6 * var(--u)); z-index: 2; width: calc(3.2 * var(--u)); height: calc(3.2 * var(--u)); display: grid; place-items: center; border: calc(0.1 * var(--u)) solid #ffffff4d; border-radius: 50%;
   font-size: calc(1.7 * var(--u)); font-weight: 700; line-height: 1; color: #ffffffd9; background: #120c1dcc; box-shadow: 0 calc(0.3 * var(--u)) calc(0.8 * var(--u)) #000a; -webkit-backdrop-filter: blur(var(--u)); backdrop-filter: blur(var(--u)); }
 .vtc-help:active { color: var(--deep); background: var(--acc); }
+/* 小さな画面では「？」のまわりも押せる。下の操作ボタン側には広げすぎない。 */
+.vtc-help::after { content: ""; position: absolute; inset: min(0px, 50% - 22px) min(0px, 50% - 20px) -4px; }
+/* 熱管理では上が蓋を押す領域。説明の押し幅は下に確保する。 */
+.vtc[data-step="care"] .vtc-help::after { top: 0; bottom: min(-4px, 100% - 40px); }
 .vtc-ctrl { position: relative; height: var(--cp); }
 .vtc-ctrl > * { position: absolute; inset: 0; }
 
@@ -409,14 +413,15 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 .vtc-water-pic { --bw: min(calc(24 * var(--u)), calc((100cqh - var(--cp) - 16.4 * var(--u)) / 1.63)); position: absolute; inset: 0; background: radial-gradient(ellipse 70% 46% at 50% 60%, #ffe2a61f, transparent 70%); }
 /* ボトル（540×800）: 蛇口のてっぺんがランクのすぐ下、カウンターの手前の縁が一言の段の真ん中に来る高さ。流し台の真ん中が画面の真ん中 */
 .vtc-bottle { position: absolute; left: calc(50% - var(--bw) * 0.179); top: calc(11.6 * var(--u) + var(--bw) * 0.3325); width: var(--bw); aspect-ratio: 540 / 800; transform: translateX(-50%); }
+.vtc-glass, .vtc-bottle mask image, .vtc-sink { image-rendering: auto; }
 .vtc-glass, .vtc-bottle-svg { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
-.vtc-glass { transform-origin: 50% 42.5%; transform: rotate(0deg); filter: drop-shadow(0 calc(1.2 * var(--u)) calc(1.8 * var(--u)) #000b); pointer-events: none; }
+.vtc-glass { transform-origin: 50% 42.5%; transform: rotate(0deg); filter: var(--glass-tone) drop-shadow(0 calc(1.2 * var(--u)) calc(1.8 * var(--u)) #000b); pointer-events: none; }
 .vtc-bottle-svg { overflow: visible; pointer-events: none; }
 /* 水面の更新に流し台・ガラスの大きな影を巻き込まない。水入れの間だけレイヤーを分ける。 */
 .vtc-bottle-svg, .vtc-glass { will-change: transform; }
 /* 流し台と蛇口（1152×1010）。手前の縁から下をもう1枚ボトルの上に重ね、ボトルの足を流し台の中に隠す */
-.vtc-sink { position: absolute; z-index: 0; left: var(--sink-left); top: var(--sink-top); width: var(--sink-width); max-width: none; height: auto; pointer-events: none; filter: drop-shadow(0 var(--u) calc(1.6 * var(--u)) #0009); }
-.vtc-sink.front { z-index: 1; filter: none; -webkit-clip-path: inset(85.3% 0 0 0); clip-path: inset(85.3% 0 0 0); }
+.vtc-sink { position: absolute; z-index: 0; left: var(--sink-left); top: var(--sink-top); width: var(--sink-width); max-width: none; height: auto; pointer-events: none; filter: var(--sink-tone) drop-shadow(0 var(--u) calc(1.6 * var(--u)) #0009); }
+.vtc-sink.front { z-index: 1; filter: var(--sink-tone); -webkit-clip-path: inset(85.3% 0 0 0); clip-path: inset(85.3% 0 0 0); }
 /* 前板の下は流し台の下の戸棚（ステンレスの扉）で、いちばん下の段の上まで埋める */
 .vtc-cabinet { position: absolute; z-index: 1; left: var(--sink-left); width: var(--sink-width); top: calc(var(--sink-bottom) - 0.2 * var(--u)); height: calc(60 * var(--u)); pointer-events: none;
   background: linear-gradient(180deg, #00000066 0, transparent calc(0.8 * var(--u))), repeating-linear-gradient(90deg, transparent 0 calc(25% - 0.1 * var(--u)), #0000004d calc(25% - 0.1 * var(--u)) 25%), linear-gradient(180deg, #8a6e5c, #5a463d 40%, #2c2027); }
@@ -1196,6 +1201,7 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 /* 吸い出しと調整の成功帯。use で参照するダイヤルの中へ色を継承する。 */
 .vtc-pull-dial { --pull-just-fill: #52c580; --pull-just-stroke: #a6ffd3; --pull-just-glow: #5ce29899; }
 .vtc-pull-dial svg { width:100%; height:100%; }
+.vtc-pull-dial.runaway-ready .pull-runaway-cell { animation: none; }
 .vtc-pull-dial .runaway-border { stroke-width:3; }
 .vtc-pull-dial .runaway-symbol { font-size:12px; stroke-width:1.5px; }
 .vtc-pull-dial[data-runaway-design="f"] .runaway-symbol { font-size:20px; stroke-width:2px; }
@@ -1481,6 +1487,7 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s 
 .vtc-pull-status strong:is([data-tone="hot"], [data-tone="danger"]) { color: #ff846e; }
 .vtc-pull-status strong[data-tone="platinum"] { color: #ffecad; }
 .vtc-pull-status strong[data-tone="attack"] { color: #ff84c8; }
+.vtc-pull-status > :not(strong) { flex: none; white-space: nowrap; } /* 折れるのは中央の状態だけ */
 .vtc-pull-target { margin-left: auto; color: var(--pull-gold, #ffce84); }
 
 .vtc[data-step="pull"]:not([data-result]) .vtc-telop {
@@ -2130,6 +2137,11 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc-draw-target-key::before, .vtc-draw-target {
   content: ""; width: 9px; height: 7px; background: currentColor; clip-path: polygon(0 0,100% 0,50% 100%);
 }
+/* 両端に好みが割れた時だけ、水位の上の空きと完成予想の凡例を加減点に使う。 */
+.vtc-water-impact { grid-area: 1 / 1; place-self: start center; font: 800 12px/1.35 var(--font); }
+.vtc-draw-target-key[data-impact]::before { display: none; }
+.vtc :is(.vtc-water-impact, .vtc-draw-target-key)[data-impact] { color: #ffb89f; }
+.vtc :is(.vtc-water-impact, .vtc-draw-target-key)[data-impact="全員＋"] { color: #8af4cc; }
 .vtc-draw-target { position: absolute; }
 .draw-gauge-track .vtc-draw-target { left: var(--target); top: -12px; translate: -50% 0; }
 .vtc > .draw-feel-gauge:has(.vtc-draw-target-key) {
@@ -2416,6 +2428,9 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   display: block; position: relative; aspect-ratio: var(--aspect);
   height: min(94cqh, 94cqw / var(--aspect)); transform-origin: 50% var(--head-center);
 }
+/* 共通原画の光沢を少し持ち上げる。着せ替え・炭の発光・影は子要素の指定を維持。 */
+.vtc-scale-vessel, .vtc-pack-vessel, .vtc-card-vessel,
+.vtc-serve-model, .vtc-serve-detail { filter: brightness(1.08) contrast(1.04) saturate(1.08); }
 .vtc-serve-model img { position: absolute; pointer-events: none; }
 .vtc-serve-body { inset: 0; height: 100%; width: 100%; }
 .vtc-serve-bowl, .vtc-serve-hms {

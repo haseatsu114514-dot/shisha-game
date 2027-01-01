@@ -1,7 +1,7 @@
 // 第1章末: 予告なしでクリア画面→既存の第2章タイトルへ。旧予告フラグは無視して保全する。
 import assert from "node:assert/strict";
-import { suite, baseURL, assertFits, storageSnapshot } from "./support.mjs";
-await suite("ch1-preview",async check=>{
+import { sourceStageSuite, baseURL, assertFits, storageSnapshot } from "./support.mjs";
+await sourceStageSuite("ch1-preview",async check=>{
   for (const [width, height] of [[390, 844], [320, 568]]) {
     await check(`portrait-clear-${width}`, async page => {
       await page.evaluate(async () => {

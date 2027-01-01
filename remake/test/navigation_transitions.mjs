@@ -1,6 +1,6 @@
 // 実際のマップの行き先と、背景→会話/メニューの引き継ぎを通常速度で確認する。
 import assert from "node:assert/strict";
-import { suite } from "./browser/support.mjs";
+import { sourceStageSuite } from "./browser/support.mjs";
 
 const desktop = { width: 1280, height: 720 }, mobile = { width: 844, height: 390 };
 
@@ -58,7 +58,7 @@ async function verify(page, selector, expected = null) {
   return audit;
 }
 
-await suite("navigation-transitions", async (check) => {
+await sourceStageSuite("navigation-transitions", async (check) => {
   for (const mode of ["normal", "reduced", "cancel-flip"]) {
     await check(`dawn-numbers-${mode}`, async (page) => {
       const result = await page.evaluate(async mode => {

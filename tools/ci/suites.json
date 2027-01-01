@@ -6,6 +6,7 @@
     "remake/test/browser/package-lock.json",
     "remake/tools/serve_preview.py",
     "remake/test/browser/support.mjs",
+    "remake/test/browser/portrait.mjs",
     "remake/test/browser/part.mjs",
     "remake/css/base.css",
     "remake/js/main.js",
@@ -467,12 +468,6 @@
       "run": ["node remake/test/typography_css.mjs"]
     },
     {
-      "id": "reflection-routes",
-      "title": "Tokyo/Dubai reflection routes, visiting hours and save/load (#1788 #1801)",
-      "kind": "quick",
-      "run": ["node --experimental-vm-modules remake/test/reflection_routes.mjs"]
-    },
-    {
       "id": "status-steps",
       "title": "Status 10-step conversion and effect tables",
       "kind": "quick",
@@ -482,7 +477,7 @@
       "id": "growth-levelup",
       "title": "Growth EXP, night level-up and hidane behind GROWTH_BOARD",
       "kind": "quick",
-      "run": ["node remake/test/growth_levelup.mjs", "node remake/test/growth_board.mjs", "node --experimental-vm-modules remake/test/slot_exp.mjs", "node --experimental-vm-modules remake/test/kannon_growth.mjs", "node remake/test/growth_effects.mjs", "node remake/test/growth_unique_skills.mjs", "node --experimental-vm-modules remake/test/growth_chapter_rewards.mjs", "node --experimental-vm-modules remake/test/growth_board_screen.mjs", "node remake/test/growth_chapter_notice.mjs", "node remake/test/proto_hmd_mw9.mjs", "node remake/test/outer24_lesson.mjs"]
+      "run": ["node remake/test/growth_levelup.mjs", "node remake/test/growth_board.mjs", "node --experimental-vm-modules remake/test/slot_exp.mjs", "node remake/test/growth_effects.mjs", "node remake/test/growth_unique_skills.mjs", "node --experimental-vm-modules remake/test/growth_chapter_rewards.mjs", "node --experimental-vm-modules remake/test/growth_board_screen.mjs", "node remake/test/growth_chapter_notice.mjs", "node remake/test/proto_hmd_mw9.mjs", "node remake/test/outer24_lesson.mjs"]
     },
     {
       "id": "growth-starter-accounting",
@@ -683,11 +678,9 @@
         "remake/js/core/growth-board.js",
         "remake/js/core/growth-board-data.js",
         "remake/js/daily/growth-board-screen.js",
-        "remake/js/daily/reflection.js",
         "remake/js/daily/spots.js",
         "remake/js/daily/map.js",
         "remake/js/daily/map-reveals.js",
-        "data/dialogue/growth_reflection.json",
         "data/dialogue/growth_lessons.json",
         "remake/js/daily/tonari.js",
         "remake/js/daily/hud.js",
@@ -795,7 +788,6 @@
       "paths": [
         "remake/js/daily/growth-board-tutorial.js",
         "remake/js/daily/growth-board-screen.js",
-        "remake/js/daily/reflection.js",
         "remake/js/core/growth.js",
         "remake/js/core/growth-starter.js",
         "remake/test/browser/board_tutorial.mjs",
@@ -834,7 +826,6 @@
       "paths": [
         "remake/js/chapters/ch1.js",
         "remake/js/daily/calendar.js",
-        "remake/js/daily/reflection.js",
         "remake/js/daily/growth-board-*.js",
         "remake/js/core/growth.js",
         "remake/js/daily/spots.js",
@@ -2051,7 +2042,7 @@
     },
     {
       "id": "ch2-main",
-      "title": "Chapter 2 browser suite ch2_main",
+      "title": "第2章の縦画面で初日の配達、仕入れ、プリクラ、セーブと再開を確認",
       "kind": "browser",
       "weight": 2.8,
       "timeout": 10,
@@ -2995,7 +2986,7 @@
     },
     {
       "id": "ch2-followups",
-      "title": "Chapter 2 browser suite ch2_followups",
+      "title": "第2章の縦画面で交流完了、中断、再読込、再訪制限を確認",
       "kind": "browser",
       "weight": 1.1,
       "timeout": 10,
@@ -3862,8 +3853,8 @@
         "remake/js/vn/inner.js",
         "remake/css/vn.css",
         "remake/css/base.css",
-        "remake/css/ui-art.css",
-        "remake/css/ui-inner.css",
+        "remake/css/look-vertical.css",
+        "remake/css/rotate-guard.css",
         "remake/fonts/NotoSansJP-Core.woff2",
         "remake/fonts/NotoSansJP-Bold.woff2",
         "remake/test/text_wrap.mjs",
@@ -4031,7 +4022,7 @@
     {
       "id": "game-layout",
       "independentCommands": true,
-      "title": "Landscape-only game display on PC and touch, legacy DS preference migration",
+      "title": "縦画面の練習、会話、駅、旧セーブ再開とタッチ操作",
       "kind": "browser",
       "weight": 4.8,
       "timeout": 20,
@@ -5354,7 +5345,7 @@
     },
     {
       "id": "logo-j06",
-      "title": "Chapter 2 store logo map surfaces",
+      "title": "第2章の縦地図の店舗看板、再開、施設解放、画像の読込失敗",
       "kind": "browser",
       "weight": 1,
       "timeout": 5,

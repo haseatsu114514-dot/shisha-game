@@ -27,8 +27,8 @@ const tonightInvite = value => {
 
 /** 配送便に乗れない理由（乗れる時は null）。地図のピンと、選んだ時の確認で同じものを使う。 */
 export function tokyoVanBlock(value) {
-  if ((value?.slot ?? 0) !== 0) return { why: "配送便は昼に出る。夜は便が無い", tag: "便は昼だけ" };
-  if (tonightInvite(value)) return { why: "今夜はLIMEの約束がある。配送便はまた今度", tag: "今夜は約束" };
+  if ((value?.slot ?? 0) !== 0) return { why: "配送便は昼に出る 夜は便が無い", tag: "便は昼だけ" };
+  if (tonightInvite(value)) return { why: "今夜はLIMEの約束がある 配送便はまた今度", tag: "今夜は約束" };
   return null;
 }
 

@@ -311,6 +311,8 @@ await suite("battle-versus", async check => {
   await check("duel-external-stamp-keyboard", async page => {
     await page.locator(".sv-free").tap();
     await page.locator(".vd-menu").waitFor({ timeout: 30000 });
+    // 選手選択は舞台の準備を待たず表示される。演出を直接呼ぶ前に舞台の初期化を待つ。
+    await page.locator("#vt-motion").waitFor({ state: "attached" });
     await page.evaluate(async () => {
       document.getElementById("versus").hidden = true; // 選択画面を片付けて舞台を出す
       const { createStamps } = await import("./js/versus/duel-stamps.js");
@@ -456,4 +458,4 @@ await suite("battle-versus", async check => {
     await page.locator("#vn.active").waitFor({ state: "attached" });
     assert.equal(await page.locator(vs).count(), 0);
   }, { ...short, reducedMotion: "reduce" });
-}, { entry: baseURL + "?look=vertical", readySelector: '[data-test="vt-title-new"]' });
+}, { isMobile: false, hasTouch: false, entry: baseURL + "?look=vertical", readySelector: '[data-test="vt-title-new"]' });

@@ -3,7 +3,7 @@
 // 初回はフル（採用パターン b のコイン）、2回目以降は短縮（brief の CLOSED 札だけ）になること。
 // 初回は設定がオンでも必ずフルで見せる。PC と横持ちの両方で確認する。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 async function startGame(page) {
   await page.evaluate(async () => {
@@ -54,7 +54,7 @@ async function runShift(page) {
   return kind;
 }
 
-await suite("short_seen", async (check) => {
+await sourceStageSuite("short_seen", async (check) => {
   await check("legacy-values-stay-unmodified-until-toggled", async (page) => {
     const core = await page.evaluate(async () => {
       const state = await import("./js/core/state.js");

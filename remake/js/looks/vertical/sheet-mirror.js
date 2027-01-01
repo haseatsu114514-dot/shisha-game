@@ -9,6 +9,7 @@
 //     元のクラスは「s-元の名前」として写しに付ける（画面ごとの見た目の調整に使う）
 import { sourceSize, stageParked } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
+import { phraseHost, phraseSource, phraseText } from "../../core/phrase-wrap.js";
 import { affinityNoticeModel } from "../../core/ui.js";
 import { limeReplyAffinity, limeCoachView } from "../../daily/phone.js";
 import { icon } from "./frame.js";
@@ -130,9 +131,9 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots
   };
 
   function setChildren(parent, list) {
-    const now = parent.childNodes;
-    if (now.length === list.length && list.every((node, i) => now[i] === node)) return;
-    parent.replaceChildren(...list);
+    const now = parent.childNodes, want = list.map(phraseHost);
+    if (now.length === want.length && want.every((node, i) => now[i] === node)) return;
+    parent.replaceChildren(...want);
   }
   function setAttr(node, name, value) {
     if (value == null || value === false) { if (node.hasAttribute(name)) node.removeAttribute(name); return; }
@@ -152,10 +153,10 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots
   function textNode(src) {
     // LIME の名前・プレビュー・本文は、絵文字だけでも意味を持つ（#5662）。本文の強調タグの中も含む。
     const inLime = src.parentElement?.closest(".lime-name, .lcr-name, .lcr-preview, .lime-bubble");
-    const data = inLime ? src.data : clean(src.data);
+    const full = phraseText(src), data = inLime ? full : clean(full);
     let node = cache.get(src);
     if (!node || node.nodeType !== Node.TEXT_NODE) { node = document.createTextNode(data); cache.set(src, node); }
-    else if (node.data !== data) node.data = data;
+    else if (phraseText(node) !== data) node.data = data;
     return node;
   }
 
@@ -209,7 +210,8 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots
     return node;
   }
 
-  const children = (src) => [...src.childNodes].map(mirror).filter(Boolean);
+  // 元の文字が折り直してあっても（core/phrase-wrap.js）、写すのは折る前の1つの文字
+  const children = (src) => [...src.childNodes].map((child) => mirror(phraseSource(child))).filter(Boolean);
 
   function fill(node, src, spec) {
     switch (spec.kind) {
@@ -411,8 +413,8 @@ function createMirror({ testPrefix = "sheet-", onRelay = () => {}, affinitySlots
 
   /** 部品に付ける文字（同じ文字なら同じ text node を使い回す）。 */
   function labelNode(owner, value) {
-    const first = owner.firstChild;
-    if (first?.nodeType === Node.TEXT_NODE && owner.childNodes.length === 1) { if (first.data !== value) first.data = value; return first; }
+    const first = phraseSource(owner.firstChild);
+    if (first?.nodeType === Node.TEXT_NODE && owner.childNodes.length === 1) { if (phraseText(first) !== value) first.data = value; return first; }
     return document.createTextNode(value);
   }
 

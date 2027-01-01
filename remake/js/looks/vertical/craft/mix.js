@@ -1,3 +1,4 @@
+import { imagePath } from "../../../core/img-file.js";
 // 本編の在庫と計量ボタンを、縦試作のジャンル別の棚に並べる。
 import { generatedFlavorArt, flavorPackageArt } from "../../../daily/shop-product-art.js";
 import { mixBandLabel } from "../../../craft/thermometer.js";
@@ -23,8 +24,9 @@ import { mixHeatPlan } from "./equipment.js";
 import { leafTastes } from "../../../craft/leaf-tastes.js";
 
 const shelfState = new WeakMap();
-const art = new URL("previews/portrait-stage/img/", document.baseURI);
-const image = (cls, name) => el("img." + cls, { src: new URL(name + ".webp", art).href, alt: "" });
+// VSは12箱まで従来の2段。これを超える棚だけ、4列2段ずつめくる。
+const VS_PAGE_SIZE = 8;
+const image = (cls, name) => el("img." + cls, { src: new URL(imagePath("previews/portrait-stage/img/" + name + ".webp"), document.baseURI).href, alt: "" });
 function genre(id, named) {
   const { name, icon, color } = GENRES[id];
   return el(named ? "button.vtc-genre" : "i.vtc-genre", { type: named ? "button" : null,
@@ -50,7 +52,7 @@ function mixAdvice(rule, onboarding) {
   if (!total) {
     if (exact) return `${flavor}だけを${exact}g量る`;
     const weight = `合計${rule.minimum}g${rule.fixed || (onboarding && rule.minimum === rule.cap) ? "" : "以上"}`;
-    return flavor ? `${flavor}${required}g以上、${weight}` : weight + "で配合を決める";
+    return flavor ? `${flavor}${required}g以上 ${weight}` : weight + "で配合を決める";
   }
   if (singleConflict) return "葉を1種類にするか「単体で勝負」を解除";
   if (exact && (total > Number(exact) || total !== Number(rule.grams))) return `${flavor}だけで${exact}gに調整`;
@@ -122,7 +124,7 @@ function flyGram(ctrl, bar, grams, item, at, full) {
 }
 
 // 水煙VSは棚の上に6枠の内訳。絞り込み中もここから全ての葉を選び直せる。
-function versusSummary(ctrl, spots, ok, { mixLimit, onMixSelection }) {
+function versusSummary(ctrl, spots, ok, { mixLimit, onMixSelection }, reuse) {
   const kinds = el("strong"), grams = el("strong"), capacity = el("b");
   const target = el("div.vtc-mix-target", { role: "group" }, [
     el("span", [kinds, " / " + mixLimit + "種"]),
@@ -131,7 +133,7 @@ function versusSummary(ctrl, spots, ok, { mixLimit, onMixSelection }) {
   const bar = el("div.vtc-mix-bar", { "aria-hidden": "true" });
   const empty = el("span", "葉をタップして1gずつ");
   let full = false;
-  const list = el("div.vtc-mix-list", { role: "group", "aria-label": "配合の内訳" }, [empty]);
+  const list = el("div.vtc-mix-list", { role: "group", "aria-label": "配合の内訳" }, [empty, reuse]);
   spots.summary = el("div.vtc-mix-summary", { dataset: { test: "vt-mix-summary" } }, [
     target, bar, list,
   ]);
@@ -188,7 +190,8 @@ function versusSummary(ctrl, spots, ok, { mixLimit, onMixSelection }) {
       }
       if (full && !atCapacity) bar.classList.remove("sv-mix-full");
       full = atCapacity;
-      setFlag(empty, "hidden", total > 0);
+      setFlag(empty, "hidden", total > 0 || !!reuse);
+      if (reuse) setFlag(reuse, "hidden", total > 0);
       setText(kinds, String(used));
       setText(grams, String(total));
       if (capacity.textContent !== cap + "g") {
@@ -209,8 +212,8 @@ export const mixView = {
   match: panel => panel.craftStep?.id === "mix",
   tutorial: ({ lines, extras }) => [
     ...lines.map(say => ({ target: "ctrl", say })),
-    { target: "shelf", say: "棚から葉を選ぶ。押すたびに1gずつ入るぞ" },
-    { target: "selected", say: "＋と−で1gずつ調整だ。長押しでも変えられる" },
+    { target: "shelf", say: "棚から葉を選ぶ 押すたびに1gずつ入るぞ" },
+    { target: "selected", say: "＋と−で1gずつ調整だ 長押しでも変えられる" },
     ...extras.map(line => ({ target: "ctrl", ...line })),
   ],
   create({ sync, hold }) {
@@ -219,11 +222,13 @@ export const mixView = {
     const pic = el("div.vtc-scale", [image("vtc-scale-base", "ui-scale"), vessel, grams]);
     const shelf = el("div.vtc-leaves", { "aria-label": "フレーバーの棚", role: "group" });
     const genres = el("div.vtc-genres", { role: "group", "aria-label": "味で絞り込む" });
-    // 横送りはブラウザーのスクロールに任せる。指をずらした操作のクリックは計量に渡さない。
+    // 本編はブラウザーの横スクロール。VSのページ送りも指を離したときに計量しない。
+    let pager, pageCount = 1;
     let pointer = null, moved = false;
     shelf.addEventListener("pointerdown", event => {
       if (!event.isPrimary) return;
       pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      if (pageCount > 1) event.target.setPointerCapture(event.pointerId);
       moved = false;
     });
     shelf.addEventListener("pointermove", event => {
@@ -236,7 +241,13 @@ export const mixView = {
       pointer = null;
     });
     shelf.addEventListener("pointerup", event => {
-      if (event.pointerId === pointer?.id) pointer = null;
+      if (event.pointerId !== pointer?.id) return;
+      const dx = event.clientX - pointer.x, dy = event.clientY - pointer.y;
+      pointer = null;
+      if (pageCount > 1 && Math.abs(dx) >= 32 && Math.abs(dx) > Math.abs(dy)) {
+        moved = true;
+        turnPage(dx < 0 ? 1 : -1);
+      }
     });
     const arrow = (direction, label) => el("button.vtc-mix-arrow", {
       type: "button", "aria-label": label, text: direction < 0 ? "‹" : "›",
@@ -245,7 +256,7 @@ export const mixView = {
     const prev = arrow(-1, "前の葉"), next = arrow(1, "次の葉");
     const shelfRow = el("div.vtc-mix-shelf", [prev, shelf, next]);
     function edges() {
-      // VSは全件を段組みで表示する。横送りのために棚を測り直さない。
+      // VSのページ送りはスクロール位置に依存しない。
       if (summary) return;
       setFlag(prev, "disabled", shelf.scrollLeft < 1);
       setFlag(next, "disabled", shelf.scrollLeft + shelf.clientWidth >= shelf.scrollWidth - 1);
@@ -277,6 +288,26 @@ export const mixView = {
       }
       return button;
     }
+    function previousMixButton(live) {
+      const source = live.reuse;
+      if (!source) return null;
+      const button = el("button.vtc-mix-use-previous", {
+        type: "button", hidden: true, text: "前回の配合を使う", dataset: { test: "vt-" + source.test },
+        onclick(event) {
+          if (!available() || panel.craftStep !== live || Number(live.rule.total) !== 0 || source.disabled) return;
+          source.run();
+          const restored = rows.find(item => item.row.grams > 0);
+          if (restored && !chosen?.row.grams) {
+            if (restored.tile.hidden) filter("", restored);
+            else select(restored);
+          }
+          sync();
+          if (event.detail === 0 && chosen?.row.grams) chosen.minus.focus({ preventScroll: true });
+        },
+      });
+      extras.push({ source, button });
+      return button;
+    }
     function select(item) {
       if (chosen !== item) {
         if (chosen) {
@@ -293,13 +324,38 @@ export const mixView = {
       summary?.select(item, true);
       if (!summary && !item.tile.hidden) item.tile.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
-    function filter(genre, focus = chosen) {
+    function turnPage(direction) {
+      if (!available() || pageCount < 2) return;
+      const page = selection.page + direction;
+      if (page < 0 || page >= pageCount) return;
+      filter(selection.genre, chosen, page);
+      sync();
+    }
+    function filter(genre, focus = chosen, page) {
       selection.genre = genre;
       for (const chip of genres.children) {
         chip.setAttribute("aria-pressed", String(chip.dataset.genre === genre));
       }
-      for (const item of rows) item.tile.hidden = !!genre && !item.families.includes(genre);
-      const visible = rows.filter(item => !item.tile.hidden);
+      const matches = rows.filter(item => !genre || item.families.includes(genre));
+      let visible = matches;
+      if (summary) {
+        shelf.toggleAttribute("data-filtered", !!genre);
+        pageCount = matches.length > 12 ? Math.ceil(matches.length / VS_PAGE_SIZE) : 1;
+        setFlag(pager, "hidden", pageCount === 1);
+        if (pageCount > 1) {
+          const index = page ?? Math.floor(Math.max(0, matches.indexOf(focus)) / VS_PAGE_SIZE);
+          const start = index * VS_PAGE_SIZE;
+          visible = matches.slice(start, start + VS_PAGE_SIZE);
+          selection.page = index;
+          const last = index === pageCount - 1;
+          setText(pager.firstElementChild, (index + 1) + " / " + pageCount);
+          setText(pager.lastElementChild, last ? "戻る" : "次へ");
+          pager.toggleAttribute("data-back", last);
+          setAttr(pager, "aria-label", `銘柄の棚 ${index + 1} / ${pageCount}、${last ? "最初のページに戻る" : "次のページへ"}`);
+        } else selection.page = 0;
+      }
+      const shown = new Set(visible);
+      for (const item of rows) setFlag(item.tile, "hidden", !shown.has(item));
       shelf.style.setProperty("--shelf-columns", Math.max(1, Math.min(visible.length, 3)));
       shelf.toggleAttribute("data-overflow", visible.length > 3);
       prev.hidden = next.hidden = visible.length <= 3;
@@ -351,7 +407,12 @@ export const mixView = {
           const craft = usesCraftEquipment(cs);
           const versus = cs?.practiceKind === "versus";
           if (versus) {
-            summary = versusSummary(ctrl, spots, ok, cs);
+            summary = versusSummary(ctrl, spots, ok, cs, previousMixButton(live));
+            pager = el("button.vtc-mix-page", {
+              type: "button", hidden: true, dataset: { test: "vt-mix-page" },
+              onclick: () => turnPage(selection.page === pageCount - 1 ? -selection.page : 1),
+            }, [el("span", { "aria-live": "polite" }), el("b")]);
+            shelfRow.append(pager);
             spots.genres = genres;
             genres.prepend(el("button.vtc-all", {
               type: "button", text: "すべて", dataset: { genre: "" },
@@ -372,10 +433,12 @@ export const mixView = {
             extras.push({ source, button });
             return button;
           };
-          for (const source of [live.reuse, live.single]) if (source) tools.append(option(source));
-          if (live.recall.length) {
+          for (const source of [!versus && live.reuse, live.single]) if (source) tools.append(option(source));
+          // VSの同店再戦では直前の一台を内訳から呼び出せる。レシピ帳に同じ項目を重ねない。
+          const recall = versus && live.reuse ? live.recall.filter(item => item.test !== "mix-recall-last") : live.recall;
+          if (recall.length) {
             tools.append(el("details.vtc-mix-recall", [
-              el("summary", { text: "レシピ帳" }), el("div", live.recall.map(option)),
+              el("summary", { text: "レシピ帳" }), el("div", recall.map(option)),
             ]));
           }
           tools.hidden = !tools.childElementCount;
@@ -401,8 +464,15 @@ export const mixView = {
               // メーカー名は選択欄だけ。棚を探すときは商品と系統が目印になる。
               const maker = MAKER_SPECS[leaf?.maker]?.label;
               if (maker) info.append(el("small.vtc-vs-maker", maker));
-              info.append(caption, el("small.vtc-vs-tastes", families.map(key =>
-                el("span", { text: GENRES[key].label, style: { color: GENRES[key].color } }))));
+              info.append(caption, el("small.vtc-vs-tastes", families.map(key => {
+                const fans = cs.mixTasteFans?.(key);
+                return el("span", { style: { color: GENRES[key].color } }, [
+                  GENRES[key].label,
+                  fans != null && el("b.vtc-vs-fans", {
+                    role: "img", "aria-label": "好きな審査員" + fans + "人", text: "♥" + fans + "人",
+                  }),
+                ]);
+              })));
             } else info.replaceChildren(caption, el("span.vtc-mix-feature", { text: "特徴を見る" }));
             const stockText = row.stock.replace(/^残り/, "手持ち ");
             // 熱の向きは熟練度★2から分かる（FMI01・craft/flavor-knowledge.js）。洞察3段か、盤の「葉の熱の向き」があれば★1から
@@ -418,7 +488,8 @@ export const mixView = {
             if (versus) item.amount.prepend(pack.cloneNode(true));
             if (summary) item.summary = summary.add(item, name, pack, () => {
               // 上限で別の系統と入れ替えるときは、次に足す葉の棚を閉じない。
-              if (item.tile.hidden && !live.rule.atLimit && live.rule.total < live.rule.cap) filter("", item);
+              if (item.tile.hidden && (!selection.genre || item.families.includes(selection.genre))) filter(selection.genre, item);
+              else if (item.tile.hidden && !live.rule.atLimit && live.rule.total < live.rule.cap) filter("", item);
               else select(item);
               sync();
             });
@@ -474,7 +545,7 @@ export const mixView = {
         }
         // 棚外の葉が0gになったら、解禁された棚へ戻す。長押しは上で停止済み。
         if (returnToShelf) {
-          filter(selection.genre);
+          filter(selection.genre, chosen, selection.page);
           if (moveFocus) chosen.tile.focus({ preventScroll: true });
         }
         if (summary) ctrl.classList.toggle("at-limit", !!rule.atLimit && !!chosen?.tile.hidden);

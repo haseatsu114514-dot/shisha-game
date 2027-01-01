@@ -63,22 +63,23 @@ const RANK_HIT_PAUSE = .9;
 // dodge枠は784×414px。根性1段の半径90pxから10段の画面全体まで広がる。
 // SB01: 基本1回、組長の「サウナでととのう」で基本2回。根性★4（内部値61〜・7段）と★5（81〜・9段）で1回ずつ増え、返し風の1回と合算する。
 // 第1章は根性の上限48なので★では増えない。回数が多すぎればバランス再測定で調整する（オーナー仮判断・合算案）。
-export function refreshStock() {
-  const guts = step("guts"); // 7段＝★4（61〜）、9段＝★5（81〜）
+export function refreshStock(cs = null) {
+  const guts = step("guts", cs?.versusStats); // 7段＝★4（61〜）、9段＝★5（81〜）
   const base = growthLesson(state, "M-W4") ? 2 : 1;
   return base + (guts >= 7 ? 1 : 0) + (guts >= 9 ? 1 : 0) + (growthSkill(state, "K06") ? 1 : 0);
 }
 // メンタル回復はどれか1つで効く（重ねても増えない）。盤の右のパネルがそれを知らせる（growth-board-data.js の OVERLAPS）。判定を変えたらそちらも直す
 export function refreshEffect(cs = null) {
-  const level = step("guts");
-  return { radius: REFRESH_RADII[level - 1] + (growthPerks(state)?.breath || 0),
+  const level = step("guts", cs?.versusStats);
+  const bonus = cs?.practiceKind === "versus" ? cs.refreshBonus ?? 0 : 0;
+  return { radius: REFRESH_RADII[level - 1] + (growthPerks(state)?.breath || 0) + bonus,
     mentalRecovery: refreshRestoresMental(level) || growthFeature(state, "mental") || cs?.mode === "tournament" && growthSkill(state, "K13"),
     label: REFRESH_LABELS[level - 1] };
 }
 
 /** 旧根性の縮小分に、盤の「かわし」の縮小分を足す。保存値への書き戻しはしない。 */
-export function steamHeartRadius(focus = 1) {
-  return heartHitRadius(tier01("guts"), focus)
+export function steamHeartRadius(focus = 1, cs = null) {
+  return heartHitRadius(tier01("guts", cs?.versusStats), focus)
     - heartHitRadius(0, focus) * (growthPerks(state)?.dodge || 0) / 100;
 }
 
@@ -105,14 +106,21 @@ export async function runSteamDodge(cs) {
   const root = benchRoot(cs);
   if (state !== owner || !root) return;
   SE.coalPlace();
-  const stock = refreshStock();
+  const stock = refreshStock(cs);
   const extraRefresh = growthSkill(state, "K06");
   const effect = refreshEffect(cs);
   const tutorial = cs.mode === "tutorial";
   const eased = tutorial || cs.retryAssist;
   // 本番と自主練・リハーサルで章に応じた弾幕を使う。
-  const stage = steamStageOf(cs), table = steamTableFor(stage), pace = steamPace(table, eased);
+  const stage = steamStageOf(cs), table = steamTableFor(stage), pace = steamPace(table, eased, cs.roomMatch);
   const duet = cs.practiceKind === "versus" && !tutorial && DUETS.get(cs.steamRival);
+  // 選んだ難易度は一台の作業だけに使用。予告・楽曲の拍・弾数上限は共通。
+  const course = cs.storyPace;
+  if (course) {
+    pace.speedScale *= course.speed;
+    pace.waveSpeed *= course.speed;
+    pace.spawnEvery *= course.interval;
+  }
   if (duet) pace.waveEvery = (table.rank >= 3 ? 6 : 7) * VS_BEAT;
   // 旧「0分立ち上げ」の習得者だけ、待たずに吸い出しへ進める。
   if (cs.zeroSteam && state.growth?.legacyZeroSteam !== true) delete cs.zeroSteam;
@@ -121,29 +129,36 @@ export async function runSteamDodge(cs) {
   if (seconds === 0) {
     // 縦画面は待つ工程が無いので、作業台の画面を挟まず吸い出しへ進む（#5948）
     const direct = root.ownerDocument?.documentElement.dataset.vt === "on";
-    const panel = direct ? null : stepPanel("steam", "0分蒸らし", "蒸らさず、低温から吸って立ち上げる");
+    const panel = direct ? null : stepPanel("steam", "0分蒸らし", "蒸らさず 低温から吸って立ち上げる");
     const temp = temperatureAfterSteam(cs,0,cs.steamVariation ?? 0);
     cs.steam = { min:0, seconds:0, temp, hits:0, score:100, refreshesUsed:0, slashesUsed:0, wordsCut:0, combo:0, maxCombo:0, zeroSteam:true };
     // 回避をしていないので、次の工程のジャストボーナスは作らない。
     settleGrowthPhase(state,cs,"steam",cs.steam,false);
     scoreStep(cs,"steam",cs.steam.score); setBenchTemperature(cs,temp); refreshBench();
-    if (panel) await resultCard(panel,{title:"0分蒸らし",lines:["待たずに立ち上げる。吸い出しで低温から熱を運ぼう"]});
+    if (panel) await resultCard(panel,{title:"0分蒸らし",lines:["待たずに立ち上げる 吸い出しで低温から熱を運ぼう"]});
     return;
   }
-  const dodgeHelp = "雑念を避けよう。被弾するたび作り全体の評価に効く蒸らし点が下がり、次の吸い出しに暴走マスが増える。蒸らし後の温度は被弾では変わらない。";
+  const dodgeHelp = [
+    "ハートの白丸に弾が当たると蒸らし点が下がる",
+    "盤面かスティックをドラッグして雑念を避けよう",
+    "「精密」でゆっくり移動 もう一度押すと元に戻る",
+    Number.isFinite(effect.radius) ? "「リフレッシュ」でハートの周りの弾を消せる" : "「リフレッシュ」で画面全体の弾を消せる",
+    growthLesson(state, "M-B6") && Number.isFinite(effect.radius) ? "この一台の最初のリフレッシュだけ画面全体に届く" : "",
+    "被弾すると吸い出しに暴走マスが増える 蒸らし後の温度は変わらない",
+  ].filter(Boolean).join("\n");
   const levels = levelGrowth();
   const trained = hasAttackTraining(state.flags);
   const shark = (levels || trained) && growthLesson(state, "M-W7");
   const iai = levels && (trained || growthLesson(state, "M-S1") || shark);
   const manualAttack = !levels;
   const attackHelp = iai && !tutorial
-    ? (shark ? "サメが前方の結晶に自動で噛みつく。被弾せずに3つ砕くごとに、周りの雑念も消す。" : "前方の結晶は「居合い」で自動的に斬り払う。被弾せずに斬り続けると、刃が広がる。")
+    ? (shark ? "サメが前方の結晶に自動で噛みつく\n被弾せずに3つ砕くごとに 周りの雑念も消す" : "前方の結晶は「居合い」で自動的に斬り払う\n被弾せずに斬り続けると 刃が広がる")
     : manualAttack && trained
-    ? "アタックはZ／ボタンで上側の前方を斬る。移動中も向きは変わらない。コンボが3・6になると刃が水色→紫→金に変わり、範囲が広がって再使用も早くなる。小さな物体弾も斬れる。空振り・リフレッシュでは維持し、被弾で途切れる。次の蒸らしでは0から始まる。"
+    ? "アタックはZ／ボタンで上側の前方を斬る\n移動中も向きは変わらない\nコンボが3・6になると刃が水色→紫→金に変わり 範囲が広がって再使用も早くなる\n小さな物体弾も斬れる\n空振り・リフレッシュでは維持し 被弾で途切れる\n次の蒸らしでは0から始まる"
     : "";
   const windHelp = extraRefresh && levels && !tutorial
-    ? "返し風で増えた最後の1回は、消せる範囲が半分。それまでにリフレッシュで周りの雑念を一度に3つ以上消すと、最後も通常の範囲に！" : "";
-  const panel = stepPanel("steam", "蒸らし", dodgeHelp + attackHelp + windHelp, { brief: "" });
+    ? "返し風で増えた最後の1回は 消せる範囲が半分\nそれまでにリフレッシュで周りの雑念を一度に3つ以上消すと 最後も通常の範囲に！" : "";
+  const panel = stepPanel("steam", "蒸らし", [dodgeHelp, attackHelp, windHelp].filter(Boolean).join("\n"), { brief: "" });
   const isCurrent = () => state === owner && benchRoot(cs) === root && panel.dataset.step === "steam";
   // 縦は同じ面積（570×570）で、枠の形に合わせた長方形（portraitDodgeSize）。描画・出現位置・接触判定・指の座標がこの寸法を共用する。
   const portrait = root.ownerDocument?.documentElement.dataset.vt === "on";
@@ -209,11 +224,11 @@ export async function runSteamDodge(cs) {
   const chapterWaves = !tutorial && (table.rank > 0 || !!duet);
   const firstWave = tutorial ? 4 : chapterWaves ? 0 : table.waveEvery;
   const focus = craftCondition(cs).focus;
-  const hitR = steamHeartRadius(focus);
+  const hitR = steamHeartRadius(focus, cs);
   const recovery = STEAM_TUNING.invulnerable + steamRecoveryBonus(state);
   heart.style.setProperty("--heart-size", `${HEART_SIZE}px`);
   heart.style.setProperty("--hit-diameter", `${hitR * 2}px`);
-  const spawnEvery = pace.spawnEvery * (1 + 0.25 * tier01("insight")) * focus;
+  const spawnEvery = pace.spawnEvery * (1 + 0.25 * tier01("insight", cs.versusStats)) * focus;
   let hx = W / 2, hy = H / 2, hits = 0, lastHit = -Infinity, refreshes = stock;
   let rankTick = 0, rankProgress = 0, rankElapsed = 0, rankScore = 100, unhitTime = 0;
   let grazes = 0, bulletsCleared = 0;
@@ -487,10 +502,11 @@ export async function runSteamDodge(cs) {
     setData(refreshBtn, "cooldown", cooldownText);
     setData(refreshBtn, "cooling", cooling);
     setText(refreshCharge, cooling ? `${cooldownText}秒` : "");
-    const bonus = returnWind ? "。返し風で最後の1回も通常の範囲"
-      : extraRefresh && refreshes === 1 ? `。${stock === 2 ? "2回目" : "最後の1回"}は半分の範囲` : "";
-    const label = `リフレッシュ。${effect.label}の雑念を消す${bonus}`;
-    const uses = stock > 1 ? `。残り${refreshes}回` : "";
+    const bonus = returnWind ? "返し風で最後の1回も通常の範囲"
+      : extraRefresh && refreshes === 1 ? `${stock === 2 ? "2回目" : "最後の1回"}は半分の範囲` : "";
+    const area = growthLesson(state, "M-B6") && !cs.festaRefreshUsed ? "画面全体" : effect.label;
+    const label = `リフレッシュ ${area}の雑念を消す${bonus}`;
+    const uses = stock > 1 ? `残り${refreshes}回` : "";
     setAttr(refreshBtn, "aria-label", `${label}${uses}。${!running ? "操作停止中" : hasRemaining ? `再使用まで${cooldownText}秒` : "使用可能"}`);
     setFlag(refreshBtn, "disabled", !running || hasRemaining);
   };
@@ -813,7 +829,7 @@ export async function runSteamDodge(cs) {
       const start = el("button.btn.primary.craft-warmup-start", { text: "蒸らしを始める", dataset: { test: "steam-warmup-start" } });
       const practice = el("div.steam-warmup", [
         el("b", { text: "移動の練習・採点なし" }),
-        el("p", { text: "画面のドラッグか、スティックでハートを動かせます。" }),
+        el("p", { text: "画面のドラッグか スティックでハートを動かせます" }),
         start,
       ]);
       box.append(practice);
@@ -909,9 +925,10 @@ export async function runSteamDodge(cs) {
           const kind = duet ? duet[phrase % duet.length] : opening ? (random() < .5 ? "fallingStars" : "passingStars") : nextWaveKind();
           // 切れ目を一節ずつ左右へ渡す。最初の向きだけは回ごとに反転する。
           const lead = chapterWaves && !opening ? firstSide * (phrase % 2 ? -1 : 1) : 0;
-          const cueX = duet ? W * (.5 + lead * .115)
+          const cueX = duet ? W * (.5 + lead * (eased ? .115 : course?.offset ?? .115))
             : clamp(hx + lead * Math.min(W * (table.rank === 1 ? .10 : .14), 84), 16, W - 16);
-          const plan = planWave(kind, { width: W, height: H, hx: cueX, hy, random: duet ? () => .5 : random });
+          const plan = planWave(kind, { width: W, height: H, hx: cueX, hy, random: duet ? () => .5 : random,
+            gapScale: duet ? course?.gap : undefined });
           const { warn, speed } = waveTiming(table, pace, kind);
           const shots = waveBullets(plan, { width: W, height: H, speed });
           if (duet && bullets.length + shots.length > VS_LIMIT) {
@@ -1011,7 +1028,7 @@ export async function runSteamDodge(cs) {
             rankScore = settleGrowthPhase(state, { ...cs, growthPhases: { ...cs.growthPhases } }, "steam", { score: steamScoreFor(cs, hits) });
             publishRank(false, true);
             wordsCut = 0;
-            if (slashFeedback) slashFeedback.textContent = "被弾。コンボが途切れた";
+            if (slashFeedback) slashFeedback.textContent = "被弾 コンボが途切れた";
             slashLabel();
             syncMental(mental.hit(time, hits));
             reactAudience(cs, "miss");
@@ -1078,6 +1095,7 @@ export async function runSteamDodge(cs) {
         raf = requestAnimationFrame(loop);
       };
       gameClock.onPauseChange?.((paused) => {
+        if (paused) { keysDown.clear(); resetPad(); pointerTarget = null; dodgePointer = null; }
         if (!paused && running && isCurrent() && !raf) {
           last = gameClock.now();
           pollAttackPad(false);
@@ -1118,12 +1136,13 @@ export async function runSteamDodge(cs) {
   if (!isCurrent()) return;
   // CRN10: 雑念よけの出来が、次の吸い出しの針と芯にどう効くかを、ボタンを押す前に読めるようにする
   const focusNote = renewal ? steamFocusNote(cs) : null; // 桜井版は出さない（CRN16）
+  const vsReport = cs.practiceKind === "versus" ? cs.rankModel?.steamReport?.(cs.steam) : null;
   await resultCard(panel, {
     title: "雑念回避 結果",
     report: {
-      score: cs.steam.score,
+      score: vsReport?.score ?? cs.steam.score,
       status: outcome,
-      note: focusNote?.line,
+      note: vsReport ? [vsReport.note, focusNote?.line].filter(Boolean).join("　") : focusNote?.line,
       items: [
         ["蒸らし", steamTimeLabel(seconds)],
         ["リフレッシュ", `${refreshesUsed}回`],
@@ -1131,14 +1150,14 @@ export async function runSteamDodge(cs) {
     },
     summary: [hits === 0 ? "雑念に一度もつかまらなかった" : `雑念に${hits}回つかまった`, focusNote?.line].filter(Boolean),
     lines: [
-      rainy ? "雨の日は熱の立ち上がりが少し遅い。吸い出しで温度を確かめよう" : "",
-      `${steamTimeLabel(seconds)}蒸らした。${hits === 0 ? "最後まで一度も揺れなかった" : `雑念に${hits}回つかまった`}`,
-      cs.steam.refreshesUsed ? `リフレッシュで${cs.steam.refreshesUsed}回、雑念を吹き払った` : "",
+      rainy ? "雨の日は熱の立ち上がりが少し遅い 吸い出しで温度を確かめよう" : "",
+      `${steamTimeLabel(seconds)}蒸らした ${hits === 0 ? "最後まで一度も揺れなかった" : `雑念に${hits}回つかまった`}`,
+      cs.steam.refreshesUsed ? `リフレッシュで${cs.steam.refreshesUsed}回 雑念を吹き払った` : "",
       effectLine("insight", "察", "洞察で雑念が少し減っていた"),
       "",
-      clearSeconds >= 2 ? "途中から雑念が遠のいて、無心で待てた" : peakMind === "shaken" && STEAM_STAGES[stage].pressure >= .15 ? "舞台の大きさに、心が呑まれかけた" : "",
-      "吸い出しで熱を整える。温度計は緑で合格、虹が理想",
-      min >= 8 ? "じっくり待った分、熱が入り、吸い出しに余裕ができる" : min <= 3 ? "早めの立ち上げ。温度合わせは忙しくなる" : "香りの輪郭を残した。吸い出しでしっかり熱を入れよう",
+      clearSeconds >= 2 ? "途中から雑念が遠のいて 無心で待てた" : peakMind === "shaken" && STEAM_STAGES[stage].pressure >= .15 ? "舞台の大きさに 心が呑まれかけた" : "",
+      "吸い出しで熱を整える 温度計は緑で合格 虹が理想",
+      min >= 8 ? "じっくり待った分 熱が入り 吸い出しに余裕ができる" : min <= 3 ? "早めの立ち上げ 温度合わせは忙しくなる" : "香りの輪郭を残した 吸い出しでしっかり熱を入れよう",
     ],
   });
 }

@@ -533,10 +533,10 @@ for (const [category, threshold] of [["steady", 95.5], ["recovered", 97.5], ["of
 
 // 二本目の完成後は票・結果を保存から読む。同数は勝ちにならず、敗北と同じ後日談へ進む。
 for (const [total, category, expected, reason] of [
-  [90, "steady", "win", "二台目の挙手で6票差をつけ、合計4票差で逆転した。"],
-  [84, "recovered", "tie", "二台目で2票差を返し、合計で並んだ。"],
-  [81, "offband", "loss", "二台目は同票。一台目の2票差が残った。"],
-  [63, "offband", "loss", "二台目で12票差がつき、合計で14票届かなかった。"],
+  [90, "steady", "win", "二台目の挙手で6票差をつけ 合計4票差で逆転した"],
+  [84, "recovered", "tie", "二台目で2票差を返し 合計で並んだ"],
+  [81, "offband", "loss", "二台目は同票 一台目の2票差が残った"],
+  [63, "offband", "loss", "二台目で12票差がつき 合計で14票届かなかった"],
 ]) {
   const match = toBeforeSecond();
   assert.equal(recordChapterFiveSecondCup(match, { total, category }), true);
@@ -1004,7 +1004,7 @@ for (const scenes of [
     assert(normal.some(([, body]) => body === text), text);
   // 駅の向こうの新店は出さない（#5275）
   assert(!files.ending.some(row => row.lines.some(line => /駅の向こう/.test(line.text || ""))), "No new shop across the station");
-  assert(!normal.some(([, body]) => body === "tonariは任せた。お前の店の名前は、その先まで取っとけ"), "The old ending line is replaced");
+  assert(!normal.some(([, body]) => body === "tonariは任せた お前の店の名前は その先まで取っとけ"), "The old ending line is replaced");
   assert.deepEqual(endingLines("ending_salaryman_name").filter(([speaker]) => speaker).slice(0, 5).map(([, text]) => text), [
     "ダブルアップルにミント少し ですね", "……今日の [pause]良かったよ", "……笑いました？",
     "……表です 表克己 いつも ありがとうございます", "ありがとうございます……また明日"]);
@@ -1609,7 +1609,7 @@ for (const [base, change] of [
     assert(scene.lines.some(line => line.speaker === m.sender), `${m.id}: ${m.sender} must appear in ${m.after_scene}`);
     for (const line of m.messages) {
       assert.equal(line.sender, m.sender);
-      assert(width(line.text) <= 48 && !line.text.includes("\n") && !line.text.endsWith("。"), `${m.id}: ${line.text}`);
+      assert(width(line.text) <= 48 && !line.text.includes("\n") && !/[。、]/.test(line.text), `${m.id}: ${line.text}`);
     }
     assert(m.replies?.length >= 1, `${m.id}: the player can answer`);
     for (const reply of m.replies) {
@@ -1705,7 +1705,7 @@ for (const [base, change] of [
   const lines = id => files.ch5_main.find(row => row.dialogue_id === id).lines;
   // 一人称は僕、台詞の文末に句点を付けない。
   for (const id of Object.values(CH5_MASHIRO_LOVER_ECHO)) for (const line of lines(id)) {
-    if (line.speaker) assert(!/。$/.test(line.text), `${id}: ${line.text}`);
+    assert(!/[。、]/.test(line.text), `${id}: ${line.text}`);
     if (line.speaker === "mashiro") assert(!/私|あたし/.test(line.text), `${id}: ${line.text}`);
   }
 }

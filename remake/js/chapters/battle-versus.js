@@ -3,9 +3,9 @@ import { el, rand } from "../core/util.js";
 import { realName } from "../core/data.js";
 import { layers, imageReady } from "../core/ui.js";
 import { createVersusAudio } from "../core/audio.js";
-import { STORE_LOGOS, storeLogo, storeLogoUrl } from "../core/store-logos.js";
+import { STORE_LOGOS, storeLogo, storeLogoPinUrl, storeLogoUrl } from "../core/store-logos.js";
 import { bolt } from "../core/lightning.js";
-import { characterCrest, graphicIntro, headOf } from "../vn/intro-graphic.js";
+import { characterCrest, DOCTOR_INTRO, graphicIntro, headOf } from "../vn/intro-graphic.js";
 import { showMode, tournamentStylesReady } from "../craft/tournament-show.js";
 import { tournamentTitle } from "./tournament-title.js";
 
@@ -26,6 +26,18 @@ const SHOPS = {
 // 東京の店は看板の和名。シェイクは店章を付けず、博士と9000には共通の研究室の紋を付ける。
 const LABELS = { volk: "鉄の煙", sheikh: "無所属", dr_charcoal: "SMOKE LAB", shisha_9000: "SMOKE LAB" };
 
+// 地図用の看板が届くまでは SL を残す。
+function labInsignia(doctor) {
+  const initials = el("i.vs-insignia", "SL");
+  if (doctor) {
+    el("img.vs-lab-mark", {
+      src: storeLogoPinUrl("ch5_lab"), alt: "", draggable: "false",
+      onload: e => initials.replaceWith(e.currentTarget),
+    });
+  }
+  return initials;
+}
+
 // 左上から入場順。最初の帯と立ち絵の差し色をそろえる。
 const CUP_COLORS = ["#b51c37", "#3150a2", "#a33063", "#188276"];
 // 一対一は上のはじめが青。大会の入場順と配色は変えない。
@@ -38,22 +50,32 @@ const SEAMS = [
 ];
 const DUEL = [[center, [100, 45.78]], [center, [0, 54.22]]];
 
-function fighter(id, tint, name = id === "master_hookah" ? "王 煙楼" : realName(id)) {
-  const art = graphicIntro(id, "vertical-poster");
+function fighter(id, tint, profile) {
+  const name = profile?.name ?? (id === "master_hookah" ? "王 煙楼" : realName(id));
+  const art = profile?.portrait ? profile : graphicIntro(id, "vertical-poster");
   const crest = characterCrest(id);
+  const doctor = id === "dr_charcoal" && document.body.classList.contains("versus");
   const shop = SHOPS[id];
-  const label = LABELS[id] || STORE_LOGOS[shop]?.name;
+  const label = profile?.label || LABELS[id] || STORE_LOGOS[shop]?.name;
   const emblem = shop ? storeLogo(shop, { width: 74, height: 56, mapPin: true })
-    : label === "SMOKE LAB" && el("i.vs-insignia", { text: "SL" });
+    : label === "SMOKE LAB" && labInsignia(doctor);
   const affiliation = label && el("div.vs-affiliation", [
     emblem ? el("span.vs-shield", { "aria-hidden": "true" }, [emblem]) : null,
     el("span.vs-shop", { text: label }),
   ]);
-  const [x, y, height] = headOf(id);
+  const [x, y, height] = profile?.head ?? headOf(id);
+  const frame = { width: `${10000 / height}%`, left: `${-100 * x / height}%`, top: `${-100 * y / height}%` };
   const portrait = art && el("img.vs-art", {
-    src: art.portrait, alt: "", draggable: "false", onerror: e => e.currentTarget.remove(),
-    style: { width: `${10000 / height}%`, left: `${-100 * x / height}%`, top: `${-100 * y / height}%` },
+    src: doctor ? DOCTOR_INTRO : art.portrait, alt: "", draggable: "false",
+    dataset: doctor ? { labPortrait: "" } : null, style: doctor ? null : frame,
   });
+  if (portrait) portrait.onerror = ({ currentTarget: img }) => {
+    if (!img.hasAttribute("data-lab-portrait")) return img.remove();
+    // 寄りと引きの両方で、読込失敗時は本編の絵とその顔位置へ戻す。
+    delete img.dataset.labPortrait;
+    Object.assign(img.style, frame);
+    img.src = art.portrait;
+  };
   const panel = el("div.vs-fighter", {
     dataset: { id }, style: { "--tint": tint },
   }, [
@@ -72,7 +94,7 @@ function fighter(id, tint, name = id === "master_hookah" ? "王 煙楼" : realNa
       affiliation,
     ]),
   ]);
-  return { panel, portrait, name, label, crest, tint, urls: [art?.portrait, storeLogoUrl(shop), crest] };
+  return { panel, portrait, name, label, crest, tint, urls: [portrait?.getAttribute("src"), storeLogoUrl(shop), crest] };
 }
 
 // 文字と店章の周りには境界の光を描かない。
@@ -132,7 +154,7 @@ function overture(cast, title) {
     const art = portrait?.cloneNode();
     if (art) {
       art.className = "vs-detail";
-      art.onerror = () => art.remove();
+      art.onerror = portrait.onerror;
     }
     return el("div.vs-strip", { style: { "--tint": tint, "--letters": [...name].length } }, [
       crest && el("img.vs-print", { src: crest, alt: "", draggable: "false", onerror: e => e.currentTarget.remove() }),
@@ -191,7 +213,7 @@ function versusStage(cast, mode, intro, duration) {
 }
 
 export function cupPreview(players, still) {
-  const cast = players.map(({ id, name }, i) => fighter(id, CUP_COLORS[i], name));
+  const cast = players.map(({ id, name }, i) => fighter(id, CUP_COLORS[i], { name }));
   const { node, canvas } = versusStage(cast, still ? "still" : "full", still ? null : overture(cast), 8000);
   const ctx = canvas.getContext("2d");
   if (ctx) {
@@ -201,10 +223,11 @@ export function cupPreview(players, still) {
   return node;
 }
 
-export const playDuel = (rival, canStart) => playBattleVersus(["hajime", rival], null, null, canStart);
+export const playDuel = (rival, canStart, skipLabel, profile) =>
+  playBattleVersus(["hajime", rival], null, null, canStart, skipLabel, profile);
 
 // 本編のなる戦と地図の一台勝負。保存済みの勝敗だけを読み、引き分け・提供失敗では従来の講評へ。
-export async function playDuelResult(rival, match, current) {
+export async function playDuelResult(rival, match, current, profile) {
   if (match?.failed || !["win", "lose"].includes(match?.result) || !current()
       || showMode() === "off" || !document.documentElement.hasAttribute("data-vt")) return;
   try {
@@ -214,15 +237,16 @@ export async function playDuelResult(rival, match, current) {
     if (styles) await styles;
     if (!current()) return;
     const winner = match.result === "win" ? "hajime" : rival;
-    await showWinnerRoulette({ finalists: ["hajime", rival], winner, duel: true, runoff: match.runoff },
-      match.ballots && !match.runoff ? "常連の投票結果" : "RIVAL BATTLE", id => id === "hajime" ? "はじめ" : realName(id));
+    const nameOf = id => id === "hajime" ? "はじめ" : profile?.name ?? realName(id);
+    await showWinnerRoulette({ finalists: ["hajime", rival], winner, duel: true, runoff: match.runoff, profile },
+      match.ballots && !match.runoff ? "常連の投票結果" : "RIVAL BATTLE", nameOf);
   } catch (error) {
     // 発表の読み込みに失敗しても、記録済みの勝負をやり直さずに会話を続ける。
     console.warn("一台勝負の発表を省略しました", error);
   }
 }
 
-export async function playBattleVersus(ids, entrance, chapter = null, canStart = () => true) {
+export async function playBattleVersus(ids, entrance, chapter = null, canStart = () => true, skipLabel = null, profile) {
   const mode = showMode();
   if (mode === "off" || !layers.fx) return;
   const four = ids.length === 4, still = mode === "still";
@@ -232,14 +256,16 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
   const lead = still ? (title ? 1800 : 0) : gate + 240;
   const duration = still ? lead + 1800 : 8000;
   const colors = four ? CUP_COLORS : DUEL_COLORS;
-  const cast = ids.map((id, i) => fighter(id, colors[i]));
+  const cast = ids.map((id, i) => fighter(id, colors[i], id === profile?.id ? profile : undefined));
   const intro = still ? title?.card : overture(cast, title);
   const urls = [
     SMOKE_RING, MARK, MEDALLION, SCROLLS, FILIGREE, ...(still ? [] : [SCALE, NEEDLE]),
     ...(title?.urls || []), ...cast.flatMap(p => p.urls),
   ].filter(Boolean);
-  const audio = still ? null : createVersusAudio(chapter, { rushOnly: true, duel });
+  const clearCalls = !!duel && document.body.classList.contains("versus");
+  const audio = still ? null : createVersusAudio(chapter, { rushOnly: true, duel, clearCalls, skipNames: profile?.skipNames });
   const { node, canvas } = versusStage(cast, mode, intro, duration);
+  if (skipLabel) node.append(el("span.sv-duel-skip", skipLabel));
   const events = new AbortController();
   const timers = [];
   let resize, removal;
@@ -294,7 +320,10 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
         if (still) return;
 
         audio.start();
-        if (duel || title) later(async () => {
+        // 水煙VSは曲の開始時に予約し、幕の描画が遅れても長い名前まで読み切る。
+        // 音が揃わなければ幕が開くまで読み込みを待ち、開始の合図だけでも鳴らす。
+        const queued = clearCalls && audio.announce(impact / 1000, { requireAll: true });
+        if (!queued && (duel || title)) later(async () => {
           await Promise.allSettled(shutter.getAnimations().map(a => a.finished));
           if (events.signal.aborted || !intro.isConnected || !canStart()) return;
           if (performance.now() - started >= gate || (title && !title.card.isConnected)) return;

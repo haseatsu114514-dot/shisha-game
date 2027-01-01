@@ -4,8 +4,9 @@
 // 2. 「今回は見送ります」→ 何も減らず、地図にも出ない。次の依頼は数日後。
 // 3. 期限: 引き受けたまま日が過ぎたら、スミさんの「気にすんな」が届いて地図から消える。返事をしないまま締め切られた依頼は、返事のボタンが出ない。
 // 4. 縦の地図の tonari から未返信の依頼をつむぎに任せ、再開後も予約を確かめる。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
-import { artifacts, baseURL, checkMapActionLayout, pickMapPin, suite } from "./support.mjs";
+import { artifacts, baseURL, checkMapActionLayout, pickMapPin, sourceStageSuite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
@@ -77,7 +78,7 @@ async function replyToSumi(page, text, note, advice = null) {
 }
 const offerOf = state => state.flags._ch5_catering?.offer ?? null;
 
-await suite("ch5-catering", async check => {
+await sourceStageSuite("ch5-catering", async check => {
   await check("business-origin-skip-and-save-load-once", async page => {
     // 第5章ではスミさんの初登場は通過済み。未見だとカットインがSKIPを止める（#4875）。
     await seed(page, { day: START, turbo: false, flags: { _intro_sumi: true } });
@@ -187,7 +188,7 @@ await suite("ch5-catering", async check => {
     await page.locator(dt("vt-work-dispatch")).waitFor();
     assert.equal(await page.locator(dt("vt-work-shift") + " b").innerText(), "店に立つ");
     assert.equal(await page.locator(dt("vt-work-dispatch") + " b").innerText(), "出張シーシャ");
-    await page.screenshot({ path: `${artifacts}/shop-tonari-work-menu.png` });
+    await savePortrait(page, { path: `${artifacts}/shop-tonari-work-menu.png` });
     await tap("vt-work-back");
     await selectTonari(page);
     await tap("vt-work");
@@ -381,7 +382,7 @@ await suite("ch5-catering", async check => {
 
     // 返事をしないまま締め切られた依頼: 返事のボタンを出さず、締め切りの一言だけ
     const msg = { id: "ch5-catering:wedding_party:d49", sender: "sumi", type: "chat", ch5Catering: "wedding_party",
-      messages: ["店のLIMEに、出張の頼みが来てる。お前に回すぞ"],
+      messages: ["店のLIMEに 出張の頼みが来てる お前に回すぞ"],
       replies: [{ text: "引き受けます", action: "ch5_catering_accept", response: "おう", affinity: 0 },
         { text: "今回は見送ります", action: "ch5_catering_decline", response: "わかった", affinity: 0 }] };
     await seed(page, { day: 51, flags: { _ch5_catering: { next: 0, offers: 1, served: {}, last: null,
@@ -394,7 +395,7 @@ await suite("ch5-catering", async check => {
     assert.deepEqual([item.done, item.replyState], [true, "expired"]);
     await page.locator(dt("hud-phone")).click();
     await page.locator(dt("lime-chat-sumi")).click();
-    await page.locator(".lime-chat .lime-note", { hasText: "返事をしないまま、締め切りを過ぎてしまった" }).waitFor();
+    await page.locator(".lime-chat .lime-note", { hasText: "返事をしないまま 締め切りを過ぎてしまった" }).waitFor();
     assert.equal(await page.getByRole("button", { name: "引き受けます", exact: true }).count(), 0, "no reply buttons after the deadline");
     await page.locator(dt("phone-next")).click();
     await page.locator(dt("phone-close")).click();

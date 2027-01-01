@@ -374,7 +374,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "ぽつり と それだけだった"
+          "text": "ぽつりと それだけだった"
         },
         {
           "speaker": "hajime",
@@ -553,7 +553,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……少し でも 今はこのままがいいんです"
+          "text": "……少し ……でも 今はこのままがいいんです"
         },
         {
           "speaker": "hajime",
@@ -668,7 +668,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……寝顔の話 とか ……この前みたいに そっちが いいです"
+          "text": "……寝顔の話とか ……この前みたいに そっちが いいです"
         },
         {
           "speaker": "hajime",
@@ -1445,7 +1445,7 @@
           {
             "speaker": "tsumugi",
             "face": "normal",
-            "text": "……また 見せてください ……また っていうか これからも 煙の色"
+            "text": "……また 見せてください ……「また」っていうか これからも 煙の色"
           }
         ],
         "break_before": [

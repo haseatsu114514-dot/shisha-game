@@ -74,8 +74,8 @@ try {
     };
     walk(DB.lime); walk(DB.friends); walk(DB.lover);
     // phone.js の誘いの既定の返事
-    ["行きます！（行動を1回使う）", "すみません、先に別の約束があって……", "ごめん、先に別の約束をしてしまった",
-      "すみません、今日は難しいです……", "あとで返事する（トーク一覧へ）", "（今日はもう別の約束がある）"].forEach((t) => texts.add(t));
+    ["行きます！（行動を1回使う）", "すみません 先に別の約束があって……", "ごめん 先に別の約束をしてしまった",
+      "すみません 今日は難しいです……", "あとで返事する（トーク一覧へ）", "（今日はもう別の約束がある）"].forEach((t) => texts.add(t));
     const overlay = document.createElement("div"); overlay.className = "phone-overlay show";
     const phone = document.createElement("div"); phone.className = "phone";
     const actions = document.createElement("div"); actions.className = "lime-actions";

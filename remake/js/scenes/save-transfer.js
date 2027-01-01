@@ -279,11 +279,11 @@ export const fullscreenEntry = () =>
   isFullscreen() ? "fullscreen" : isStandalone() ? null : canFullscreen() ? "fullscreen" : isIPhone() ? "a2hs" : null;
 
 const HOME_HELP = [
-  "ホーム画面に追加すると全画面で遊べます。",
-  "Safari の共有ボタン →「ホーム画面に追加」。",
-  "Safari のまま遊ぶなら「ぁあ」メニュー →「ツールバーを非表示」（iOS 15 以降）。",
-  "全画面でも端末を縦向きにして遊んでください。",
-  "ホーム画面版は Safari と保存場所が別です。先にタイトルの「DATA」で「書き出し」、ホーム画面版の「DATA」で「読み込み」を選んでください。",
+  "ホーム画面に追加すると全画面で遊べます",
+  "Safari の共有ボタン →「ホーム画面に追加」",
+  "Safari のまま遊ぶなら「ぁあ」メニュー →「ツールバーを非表示」（iOS 15 以降）",
+  "全画面でも端末を縦向きにして遊んでください",
+  "ホーム画面版は Safari と保存場所が別です 先にタイトルの「DATA」で「書き出し」 ホーム画面版の「DATA」で「読み込み」を選んでください",
 ];
 
 // 同じハンドラを登録し、いま開いている設定のボタンだけを更新する。
@@ -353,7 +353,7 @@ const transferTextArea = (attrs, { large = false } = {}) => el(`textarea.xfer-te
 async function openExport({ asCode = false } = {}) {
   // #4776: AUTO があっても旧手動枠を独立に選べるように、読める枠が複数あれば先に選ばせる。
   let candidates;
-  try { candidates = listExportableSaveEntries(); } catch { toast("記録を読み取れないため、書き出せませんでした"); return; }
+  try { candidates = listExportableSaveEntries(); } catch { toast("記録を読み取れないため 書き出せませんでした"); return; }
   if (!candidates.length) {
     let anyRaw = false;
     try { anyRaw = SAVE_SLOTS.some((slot) => localStorage.getItem(slot.key) !== null); } catch { anyRaw = false; }
@@ -362,7 +362,7 @@ async function openExport({ asCode = false } = {}) {
   }
   let entry = candidates[0];
   if (candidates.length > 1) {
-    const lead = asCode ? "引き継ぐセーブを1件選んでください。" : "ファイルに保存するセーブを1件選んでください。";
+    const lead = asCode ? "引き継ぐセーブを1件選んでください" : "ファイルに保存するセーブを1件選んでください";
     const picked = await modal({ title: "書き出すセーブの選択", className: "xfer-modal",
       body: () => el("div.xfer-help", [el("p", { text: lead })]),
       sheet: () => paragraphs([lead]),
@@ -388,7 +388,7 @@ async function openExport({ asCode = false } = {}) {
 async function openExportDialog(entry, { skipped, asCode }) {
   const now = new Date();
   let snapshot;
-  try { snapshot = exportSnapshotFor(entry.raw, now.getTime(), { includeSettings: asCode }); } catch { toast("記録を読み取れないため、書き出せませんでした"); return; }
+  try { snapshot = exportSnapshotFor(entry.raw, now.getTime(), { includeSettings: asCode }); } catch { toast("記録を読み取れないため 書き出せませんでした"); return; }
   const { text } = snapshot;
   if (!text) {
     toast("書き出せるセーブがありません");
@@ -411,21 +411,21 @@ async function openExportDialog(entry, { skipped, asCode }) {
     const a = el("a", { href: url, download: `suien-save-${stamp}Z.txt` });
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    say("ダウンロード先に .txt ファイルがあるか確認してください。");
+    say("ダウンロード先に .txt ファイルがあるか確認してください");
   };
   const fileOption = { label: "ファイルを保存", test: "export-file", primary: !asCode, keep: download };
   const copyOption = { label: asCode ? "コピー" : "文字列をコピー", test: "export-copy", primary: asCode,
     keep: async () => {
       say(await copyText(text, area)
-        ? "コピーしました。メモなどに貼り付けて保管してください。"
-        : "コピーできませんでした。文字列を長押しし、すべて選択してコピーしてください。");
+        ? "コピーしました メモなどに貼り付けて保管してください"
+        : "コピーできませんでした 文字列を長押しし すべて選択してコピーしてください");
     } };
   const summary = entry.key === SAVE_KEY ? `${entry.label}　${progressLabel(entry.s)}` : `書き出す枠：${entry.label}（${chapterDay(entry.s)}日目）`;
-  const lead = asCode ? "コードをコピーし、移動先で「コピーしたセーブを読み込む」に貼り付けます。"
-    : "セーブを .txt で保存するか、文字列をコピーしてください。";
-  const missing = skipped.length ? `読み取れなかった枠は含みません：${skipped.join("、")}` : "";
-  const note = asCode ? "セーブ・ギャラリー等の共通記録・設定を含みます。コードは他の人に見せないでください。"
-    : "セーブ・CG・写真・ルート記録・周回解放を含みます。設定と本文の既読は含みません。";
+  const lead = asCode ? "コードをコピーし 移動先で「コピーしたセーブを読み込む」に貼り付けます"
+    : "セーブを .txt で保存するか 文字列をコピーしてください";
+  const missing = skipped.length ? `読み取れなかった枠は含みません：${skipped.join("・")}` : "";
+  const note = asCode ? "セーブ・ギャラリー等の共通記録・設定を含みます コードは他の人に見せないでください"
+    : "セーブ・CG・写真・ルート記録・周回解放を含みます 設定と本文の既読は含みません";
   await modal({ title: asCode ? "引き継ぎコードの発行" : "セーブの書き出し", focusTest: asCode ? "export-copy" : undefined,
     body: () => el("div.xfer-help", [
       el("p.xfer-summary", { text: summary }),
@@ -481,7 +481,7 @@ async function openImport({ asCode = false } = {}) {
     paste(""); // ファイルを選んだのに、前に貼った文字列を読み込ませない。
     if (selected.size > MAX_TRANSFER_SIZE) {
       read(false);
-      say("ファイルが大きすぎます。ゲームから書き出した .txt を選んでください。");
+      say("ファイルが大きすぎます ゲームから書き出した .txt を選んでください");
       syncButton();
       return;
     }
@@ -492,17 +492,17 @@ async function openImport({ asCode = false } = {}) {
       const contents = await selected.text();
       if (active()) {
         paste(contents);
-        say(contents.trim() ? "ファイルを開きました。内容を確認してください。" : "ファイルが空です。");
+        say(contents.trim() ? "ファイルを開きました 内容を確認してください" : "ファイルが空です");
       }
     } catch {
-      if (active()) say("ファイルを読めません。もう一度選んでください。");
+      if (active()) say("ファイルを読めません もう一度選んでください");
     } finally {
       if (active()) { read(false); syncButton(); }
     }
   });
-  const lead = asCode ? "元の端末でコピーしたコードを先頭から最後まで貼り付けてください。"
-    : "保存した .txt ファイルを選ぶか、書き出した文字列を貼り付けてください。";
-  const note = "次の画面で読み込むセーブを確認できます。ここではまだ保存されません。";
+  const lead = asCode ? "元の端末でコピーしたコードを先頭から最後まで貼り付けてください"
+    : "保存した .txt ファイルを選ぶか 書き出した文字列を貼り付けてください";
+  const note = "次の画面で読み込むセーブを確認できます ここではまだ保存されません";
   const prompt = modal({ title: asCode ? "引き継ぎコードの読み込み" : "セーブの読み込み", focusTest: file ? "import-pick" : undefined,
     body: () => el("div.xfer-help", [
       el("p", { text: lead }),
@@ -533,11 +533,11 @@ async function openImport({ asCode = false } = {}) {
 async function openImportWith(text) {
   const error = body => modal({ title: "読み込めません", body, sheet: () => body, options: [{ label: "閉じる", value: true, primary: true, test: "import-error-ok" }] });
   const candidates = parseSaveTextCandidates(text);
-  if (!candidates) return error("セーブが壊れているか、今の版では読めない形式です。ファイルやコードの全文を確認してください。今のセーブはそのままです。");
+  if (!candidates) return error("セーブが壊れているか 今の版では読めない形式です ファイルやコードの全文を確認してください 今のセーブはそのままです");
   // #4776: 旧引っ越しファイルに両枠が入っている時は、AUTO 優先で無言に決めず読み込む側に選ばせる。
   let entry = candidates[0];
   if (candidates.length > 1) {
-    const lead = "複数のセーブが含まれています。読み込むセーブを1件選んでください。";
+    const lead = "複数のセーブが含まれています 読み込むセーブを1件選んでください";
     const picked = await modal({ title: "読み込むセーブの選択", className: "xfer-modal",
       body: () => el("div.xfer-help", [el("p", { text: lead })]),
       sheet: () => paragraphs([lead]),
@@ -563,11 +563,11 @@ async function openImportWith(text) {
   const savedAt = Number.isFinite(date.getTime())
     ? date.toLocaleString("ja-JP", { dateStyle: "medium", timeStyle: "short" }) : "";
   const picking = `読み込むセーブ　${progressLabel(entry.s)}`, stamp = savedAt ? `保存日時　${savedAt}` : "";
-  const overwrite = replacing ? `この端末のオートセーブ${hasDay ? `（${progressLabel(old)}）` : ""}を上書きします。残す場合は先にバックアップしてください。`
-    : "この端末のオートセーブに保存し、タイトルに戻ります。";
-  const merge = slots.config ? "この端末のゲーム設定のうち、コードに含まれる項目だけを上書きします。CG・写真・ルート・周回などの共通記録は今の記録と統合します。"
-    : slots.progress ? "CG・写真・ルート・周回の記録は今の記録と統合。設定と本文の既読は変えません。"
-      : "旧形式のため、今のCG・ルート・周回記録は変えません。";
+  const overwrite = replacing ? `この端末のオートセーブ${hasDay ? `（${progressLabel(old)}）` : ""}を上書きします 残す場合は先にバックアップしてください`
+    : "この端末のオートセーブに保存し タイトルに戻ります";
+  const merge = slots.config ? "この端末のゲーム設定のうち コードに含まれる項目だけを上書きします CG・写真・ルート・周回などの共通記録は今の記録と統合します"
+    : slots.progress ? "CG・写真・ルート・周回の記録は今の記録と統合 設定と本文の既読は変えません"
+      : "旧形式のため 今のCG・ルート・周回記録は変えません";
   const ok = await modal({ title: "読み込みの確認", className: "xfer-modal", focusTest: "import-abort",
     body: () => el("div.xfer-help", [
       el("p.xfer-summary", [
@@ -586,8 +586,8 @@ async function openImportWith(text) {
     ] }),
     options: [{ label: replacing ? "上書きして読み込む" : "読み込んで保存", value: true, primary: true, test: "import-confirm" }, { label: "やめる", value: false, test: "import-abort" }] });
   if (!ok) return;
-  if (readSlotRaw(SAVE_KEY) !== expectedAutoRaw) return error("オートセーブが更新されたため、上書きしませんでした。読み込む内容をもう一度確認してください。");
-  if (!applySlots(slots)) return error("保存できませんでした。セーブと累積記録の保存状態を確認してください。");
+  if (readSlotRaw(SAVE_KEY) !== expectedAutoRaw) return error("オートセーブが更新されたため 上書きしませんでした 読み込む内容をもう一度確認してください");
+  if (!applySlots(slots)) return error("保存できませんでした セーブと累積記録の保存状態を確認してください");
   try {
     if (cardSession() || localStorage.getItem(CLOUD_SAVE_SESSION_KEY) === "1") pendingBackup(true);
   } catch { /* インポートしたセーブは端末に残る */ }
@@ -595,10 +595,10 @@ async function openImportWith(text) {
 }
 
 const SAVE_HELP = [
-  "同じブラウザーで同じ配布リンクを開けば、続きから遊べます。アカウントは不要です。",
-  "Xアプリの中からSafariやChromeに移ると、前のセーブが表示されないことがあります。",
-  "移動前に「今のセーブをコピー」。移動先で「コピーしたセーブを読み込む」を選び、貼り付けます。",
-  "ファイルは別の「書き出し」と「読み込み」から。シークレットモードを閉じる前やデータを消す前にも控えてください。",
+  "同じブラウザーで同じ配布リンクを開けば 続きから遊べます アカウントは不要です",
+  "Xアプリの中からSafariやChromeに移ると 前のセーブが表示されないことがあります",
+  "移動前に「今のセーブをコピー」 移動先で「コピーしたセーブを読み込む」を選び 貼り付けます",
+  "ファイルは別の「書き出し」と「読み込み」から シークレットモードを閉じる前やデータを消す前にも控えてください",
 ];
 
 /**
@@ -608,7 +608,7 @@ const SAVE_HELP = [
  */
 export async function openSaveTransfer({ onlineAction, recoveryAction, previousAction, retryAction } = {}) {
   const guide = onlineAction ? [...SAVE_HELP,
-    "「オンラインのセーブを確認」では、Googleで保存したデータを別の端末でも同じアカウントで読み込めます。",
+    "「オンラインのセーブを確認」では Googleで保存したデータを別の端末でも同じアカウントで読み込めます",
   ] : SAVE_HELP;
   const help = () => modal({ title: "セーブの保存と引っ越し", className: "xfer-modal",
     body: () => el("div.xfer-help", { dataset: { test: "save-storage-guide" } }, guide.map(t => el("p", { text: t }))),
@@ -622,19 +622,19 @@ export async function openSaveTransfer({ onlineAction, recoveryAction, previousA
   // ボタン: [文字, 検査名, 押した時, 押せない]
   const sections = [
     { test: "save-transfer-code", title: "引き継ぎコード", purpose: "機種変更・データ削除に",
-      lead: "元の端末でコピーし、移動先で貼り付けます。設定も引き継げます。", buttons: [
+      lead: "元の端末でコピーし 移動先で貼り付けます 設定も引き継げます", buttons: [
         ["今のセーブをコピー", "transfer-code-issue", () => openExport({ asCode: true }), !canExport],
         ["コピーしたセーブを読み込む", "transfer-code-import", () => openImport({ asCode: true })],
       ] },
     { test: "save-transfer-file", title: "ファイルでバックアップ",
-      lead: "セーブと共通記録を .txt ファイルに保存します。設定は含みません。", buttons: [
+      lead: "セーブと共通記録を .txt ファイルに保存します 設定は含みません", buttons: [
         ["書き出し", "save-export", () => openExport(), !canExport],
         ["読み込み", "save-import", () => openImport()],
       ] },
   ];
   const helpButton = ["引き継ぎの手順と注意点", "save-transfer-help", help];
   const backup = canExport ? backupLabel() : "";
-  const recoveryLead = recoveryAction ? "X で遊ぶ方へ。復旧カードの写真が1枚あれば、その後のセーブも戻せます。" : "";
+  const recoveryLead = recoveryAction ? "X で遊ぶ方へ 復旧カードの写真が1枚あれば その後のセーブも戻せます" : "";
   const button = ([text, test, onclick, disabled = false]) => el("button.btn.small.xfer-btn", { type: "button", text, dataset: { test }, onclick, disabled });
   const buttonTree = ([text, test, run, disabled = false]) => ({ tag: "button", cls: "btn small xfer-btn", test, text, run, disabled });
   const active = cardSession();

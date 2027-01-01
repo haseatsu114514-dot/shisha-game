@@ -3,7 +3,7 @@
 // （3日目の昼に耳鼻科、夜に出発前夜）→ 出発の朝の新幹線 → 東京DAY1の場面カード、を実UIで通す。
 // 途中で保存→リロードし、同じ日・同じ時間帯から再開することも確認する。章頭の回想と章題は ch2_tournament が見る。
 import assert from "node:assert/strict";
-import { suite, baseURL, pickMapPin } from "./support.mjs";
+import { sourceStageSuite, baseURL, pickMapPin } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
@@ -69,7 +69,7 @@ async function seed(page, { regulars = false } = {}) {
   }, regulars);
 }
 
-await suite("ch3-departure-prep", async check => {
+await sourceStageSuite("ch3-departure-prep", async check => {
   await check("three-prep-days-at-home-then-shinkansen-to-tokyo-day-one", async page => {
     await seed(page);
     await loadSlot(page);

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 160" preserveAspectRatio="none">
+  <defs>
+    <g id="curl">
+      <path fill="#5b28a0" d="M-8 9C39 84 66 5 118 28C174 54 106 93 54 67C89 99 145 65 216 109Q267 142 345 106Q252 178-8 149Z"/>
+      <path fill="#9d69df" d="M-8 9C31 79 87 2 128 35C159 60 99 83 67 60C122 80 146 39 107 41C78 42 20 97-8 9Z"/>
+      <path fill="#e1baff" d="M8 33C44 59 77 18 112 29C74 26 39 69 8 33ZM40 54Q81 88 128 73Q81 94 40 54Z"/>
+      <path fill="#37206b" d="M-8 68Q8 34 44 72C88 115 121 66 199 109Q113 92 68 121Q14 140-8 101Z"/>
+      <path fill="#160c36" d="M-5 83C28 57 32 137 128 100Q78 148 9 110L-5 128Z"/>
+      <path fill="#ffb03e" d="M67 27l14-12-7 11zm87 44 24-6-21 10zM24 59l5-4-2 5z"/>
+    </g>
+  </defs>
+  <use href="#curl"/><use href="#curl" transform="translate(400 -18) scale(-.84 1.18)"/>
+</svg>

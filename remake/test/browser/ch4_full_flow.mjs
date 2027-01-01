@@ -2,9 +2,10 @@
 // 第3章クリア済みセーブから、aftermath完了カード→「第4章へ進む」→プロローグ→自由行動（スーク・FESTA・路地裏）→
 // 前夜→大会→勝ち側の本線→完了カードまでを、1本のセーブで実UI・実saveだけで通す。
 // 自由行動の途中で実セーブ→リロード→再開し、進行が壊れないことも確認する。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { suite, baseURL, pickMapPin } from "./support.mjs";
+import { sourceStageSuite, baseURL, pickMapPin } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 // 調整前の問い（3回）を送る。最終評価だけの試合（FVO03）は途中順位の板を出さないので、板が出たら失敗にする。
@@ -31,7 +32,7 @@ const observeTournament = page => page.evaluate(() => {
   window.__ch4Observed = { text: new Set(), comments: new Set() };
   window.__ch4Observer = new MutationObserver(() => {
     const text = [...document.querySelectorAll(".vn-text, .audience-note")].map(node => node.dataset.raw || node.textContent).join("\n");
-    for (const phrase of ["出発前の方針：桜", "出発前の方針：茶", "出発前に選んだ桜の方針", "出発前に選んだ茶の方針", "桜の香りが、まっすぐ立つ", "葉が焦げた",
+    for (const phrase of ["出発前の方針：桜", "出発前の方針：茶", "出発前に選んだ桜の方針", "出発前に選んだ茶の方針", "桜の香りが まっすぐ立つ", "葉が焦げた",
       // #2031: 制作中の掛け合い（開幕・提供後・調整1の後）
       "誰のための一台か", "客の呼吸は まだ続いている", "直した跡が 煙に出ている",
       "炭を動かしたあとの煙も 四台とも見せてください"])
@@ -167,7 +168,7 @@ const holdReading = page => page.evaluate(() => {
   window.__beachVN.vnTest.turbo = false;
 });
 
-await suite("ch4-full-flow", async check => {
+await sourceStageSuite("ch4-full-flow", async check => {
   for (const [label, withSwim, cancel] of [
     ["beach-regular-portraits", false, false],
     ["beach-swim-portraits", true, false],
@@ -264,7 +265,7 @@ await suite("ch4-full-flow", async check => {
       const minto = page.locator(dt("ch4-companion-minto"));
       const none = page.locator(dt("ch4-companion-none"));
       const artifacts = path.resolve(process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser");
-      await page.screenshot({ path: path.join(artifacts, `${label}-landscape.png`) });
+      await savePortrait(page, { path: path.join(artifacts, `${label}-landscape.png`) });
       if (partnered) {
         assert.equal(await mashiro.innerText(), "ましろ");
         assert.equal(await minto.innerText(), known ? "栞" : "みんと");
@@ -428,7 +429,7 @@ await suite("ch4-full-flow", async check => {
     await freeDay(page, 3);
     assert.equal((await get(page)).flags._ch4.day, 3);
     await page.getByText("路地裏のカフェに再訪できるようになった", { exact: true }).waitFor();
-    assert.match(await page.locator(dt("ch4-free")).innerText(), /再訪できるようになった。/);
+    assert.match(await page.locator(dt("ch4-free")).innerText(), /再訪できるようになった/);
     const beforeRevisit = await get(page);
     await page.locator(dt("ch4-go-alley_cafe")).click();
     await committed(page, "ch4_alley_cafe_quiet");
@@ -517,7 +518,7 @@ await suite("ch4-full-flow", async check => {
       chapter4: structuredClone((await import("./js/core/data.js")).DB.broadcast.chapter4) }));
     assert(observed.text.includes("出発前の方針：桜"), "ch4_craft_advice_1 must reflect the strategy");
     assert(observed.text.includes("出発前に選んだ桜の方針"), "The live broadcast must reflect the strategy");
-    assert(observed.text.includes("桜の香りが、まっすぐ立つ"), "ch4_final must state the actual blend's taste");
+    assert(observed.text.includes("桜の香りが まっすぐ立つ"), "ch4_final must state the actual blend's taste");
     assert(observed.text.includes("炭を動かしたあとの煙も 四台とも見せてください"), "The doctor appears in the world tournament's panel");
     // #2031: 第1〜3章と同じく、制作の合間に審査員とライバルの掛け合いが入る。
     for (const phrase of ["誰のための一台か", "客の呼吸は まだ続いている", "直した跡が 煙に出ている"])
@@ -533,7 +534,7 @@ await suite("ch4-full-flow", async check => {
       await page.locator(dt("ch4-continue")).click();
     }
     await page.locator(dt("ch4-complete")).waitFor();
-    assert.match(await page.locator(dt("ch4-complete")).innerText(), /出発前に選んだ桜は20g、配合の100%/,
+    assert.match(await page.locator(dt("ch4-complete")).innerText(), /出発前に選んだ桜は20g 配合の100%/,
       "chapterFourRecap must show the chosen plan and actual blend");
 
     // 第4章開始時との比較。レベル制はレベル・通常技・交流技、旧方式は5能力を表示する。
@@ -634,7 +635,7 @@ await suite("ch4-full-flow", async check => {
     assert.deepEqual(await points(), expected.after);
     assert.equal(await page.evaluate(() => window.boardClosed), false, "Skipping the ceremony does not close the board");
     await next.and(page.locator(":enabled")).waitFor();
-    await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/ch4-standings-board.png` });
+    await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/ch4-standings-board.png` });
     await next.click();
     await page.waitForFunction(() => window.boardClosed === true);
   });

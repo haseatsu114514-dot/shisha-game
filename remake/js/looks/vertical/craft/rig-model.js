@@ -1,12 +1,13 @@
 // 水入れと提供では、制作開始時に確定した台を同じモデルで描く。
 import { state } from "../../../core/state.js";
-import { equippedSkin } from "../../../core/tool-skins.js";
+import { equippedSkin, rigAppearance } from "../../../core/tool-skins.js";
 import { equippedRigId, isOwnedRig, pickHomeRigId, PRO_RIG, SUMI_RIG } from "../../../core/home-rig-pick.js";
 
 const isMatch = cs => cs.mode === "tournament" || cs.previewCup || cs.previewDuel || cs.practiceOrder === "naru_match";
 
 export function rigFinishSkin(cs) {
-  return cs?.duelTools?.rig ?? equippedSkin(state, "rig");
+  if (cs?.practiceKind === "versus" || cs?.duelTools) return cs.duelTools?.rig ?? equippedSkin(state, "rig");
+  return rigAppearance(state);
 }
 
 export function rigModelName(cs) {

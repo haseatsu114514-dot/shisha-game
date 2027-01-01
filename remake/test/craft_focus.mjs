@@ -1,5 +1,6 @@
 // 制作UI・実際のタイマー操作・温度の引継ぎ・集中による吸い出し難易度。
 // NODE_PATH=... CHROME_EXECUTABLE_PATH=... node remake/test/craft_focus.mjs
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -41,7 +42,7 @@ const open = async (viewport, mobile = false) => {
   return page;
 };
 const loaded = page => page.waitForFunction(() => [...document.querySelectorAll('.audience-face img, .worker-actor')].every(i => i.complete && i.naturalWidth));
-const capture = async (page, name) => { if (shots) { await page.waitForTimeout(220); await page.screenshot({ path: `${shots}/${name}.png` }); } };
+const capture = async (page, name) => { if (shots) { await page.waitForTimeout(220); await savePortrait(page, { path: `${shots}/${name}.png` }); } };
 try {
   const page = await open({ width: 1280, height: 720 });
   await page.evaluate(async () => {

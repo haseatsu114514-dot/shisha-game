@@ -1,4 +1,5 @@
 // #590: real browser/controller, actual rotate-hint CSS, overlapping pauses and owner/cleanup boundaries.
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -103,10 +104,15 @@ try {
       } else document.querySelector('[data-test="590-menu-close"]').click();
     }, value);
     await mount({ context: { lossOrdinal: 1 }, soundEffects: false });
-    await page.clock.runFor(22000);
-    assert.equal((await snapshot()).phase, "speaking", "first loss has no automatic timeout");
-    assert.equal((await snapshot()).count, "∞", "first loss keeps the countdown animation before showing no limit");
+    await page.clock.runFor(19900);
+    assert.equal((await snapshot()).phase, "speaking");
+    assert.equal((await snapshot()).count, "1");
     assert(await page.locator('[data-test="retry"],[data-test="game-over-title"]').evaluateAll(buttons => buttons.every(button => !button.disabled)));
+    await page.clock.runFor(100);
+    assert.equal((await snapshot()).phase, "gameover");
+    assert.equal((await snapshot()).count, "0");
+    await page.clock.runFor(2500);
+    assert.deepEqual((await snapshot()).calls, ["title"]);
     if (touch) {
       await page.setViewportSize({ width: 390, height: 844 });
       await mount({ context: { lossOrdinal: 2 } });
@@ -200,7 +206,7 @@ try {
           y: (r.top + r.height * (f.top + f.size / 2) - s.top) / k };
       });
       assert(Math.abs(face.size - 524.8) < .1 && Math.abs(face.x - 640) < .1 && Math.abs(face.y - 273) < .1);
-      await page.screenshot({ path: path.join(out, `continue-${width}.png`) });
+      await savePortrait(page, { path: path.join(out, `continue-${width}.png`) });
       await page.clock.fastForward(20000);
       assert.equal((await snapshot()).phase, "gameover");
       const logo = await page.evaluate(() => {
@@ -213,7 +219,7 @@ try {
             && [...__go.querySelectorAll(".go-clock,.go-count-back,.end-actions")].every(e => e.hidden) };
       });
       assert(Math.abs(logo.x - 640) <= 1 && Math.abs(logo.y - 360) <= 1 && logo.hidden);
-      await page.screenshot({ path: path.join(out, `gameover-${width}.png`) });
+      await savePortrait(page, { path: path.join(out, `gameover-${width}.png`) });
       await page.clock.runFor(2000);
       assert.deepEqual((await snapshot()).calls, ["title"]);
       geometry.push({ width, height, face, logo });
@@ -227,7 +233,7 @@ try {
     assert.equal((await snapshot()).count, "18");
     assert.equal((await snapshot()).paused, "false");
     assert.deepEqual((await snapshot()).notes, [], "soundEffects=false emits no SE");
-    await page.screenshot({ path: path.join(out, `${touch ? "touch" : "pc"}.png`) });
+    await savePortrait(page, { path: path.join(out, `${touch ? "touch" : "pc"}.png`) });
     await page.evaluate(() => __go.cleanupContinue());
     assert.deepEqual(errors, []);
     assert.deepEqual([...new Set(missing)], [], "required runtime assets must load");

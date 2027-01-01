@@ -53,7 +53,7 @@
         { "speaker": "", "face": "", "text": "C.STATIONの待合が なにやらざわついている" },
         { "speaker": "", "face": "", "text": "スタッフが壁に 記事のコピーを貼り出していた 覆面レビューサイトの商店街特集らしい" },
         { "speaker": "customer", "face": "normal", "text": "見た？ 『tonari 路地裏の名店 若い作り手の一台が 店の空気ごとうまい』だって" },
-        { "speaker": "hajime", "face": "surprise", "text": "（うちの店だ……！ 若い作り手って 俺のこと か……？）" },
+        { "speaker": "hajime", "face": "surprise", "text": "（うちの店だ……！ 若い作り手って 俺のことか……？）" },
         { "speaker": "", "face": "", "text": "あの日のハンチング帽を思い出す ……そうか あの人だったんだ" },
         { "type": "motion", "id": "c_station_judges" },
         { "speaker": "", "face": "", "text": "その夜 記事を読んだスミさんが 給料とは別に売上ボーナスを渡してくれた" },

@@ -211,7 +211,7 @@ for (const file of [
 }
 // 地面の切り抜きと音色は表示中の背景に追随する。昼夜とも地面に9か所の着水点。
 for (const [place, names] of Object.entries({
-  park: ["tokyo_park_day", "tokyo_park_night", "tokyo_benten_day", "tokyo_benten_night", "toosu_park_day"],
+  park: ["tokyo_park_day", "tokyo_park_night", "toosu_park_day"],
   station: ["tokyo_station_day", "tokyo_station_night", "widehanga_station_day"],
   street: ["club_seam_entrance", "mukai_backdoor_day", "mukai_backdoor_night", "ch2_venue_bench_night",
     "kemurikusa_outside_night", "station_walk_night", "shishark", "shishark_preparing_night"],

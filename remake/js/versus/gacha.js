@@ -1,0 +1,243 @@
+import { cabinetAudio } from "./kemking-audio.js";
+// 水煙VS。抽選は pullGacha、保存と画面遷移は openGacha、筐体は kemking.js。
+import { el } from "../core/util.js";
+import { FLAVORS, freshProgress } from "./rules.js";
+import { GACHA_CAST } from "./roster.js";
+import { greetingText } from "./gacha-greetings.js";
+import { cabinet, awardCard } from "./kemking.js";
+import { gachaAvailability, prizeInfo, pullGacha, reserveDraw } from "./gacha-draw.js";
+
+export { gachaAvailability, pullGacha };
+
+function prizeText(prize) {
+  return prize.kind === "character"
+    ? prize.name + "が対戦で使えるようになったッ！" + (prize.shop ? " " + prize.shop + "でも対戦できるよ" : "")
+    : prize.name + "が使えるようになったッ！ 何度でも使えるよ";
+}
+
+const GUARD_MS = 200;
+// クリア前も博士を分母に含める。最初から持つフレーバーは対象外。
+function completion(progress) {
+  const initial = freshProgress().flavors;
+  const flavors = Object.keys(FLAVORS).filter(id => !initial.includes(id));
+  const got = GACHA_CAST.filter(row => progress.unlocks.includes(row.id)).length
+    + flavors.filter(id => progress.flavors.includes(id)).length;
+  return Math.floor(100 * got / (GACHA_CAST.length + flavors.length));
+}
+
+export function openGacha({ progress, save, tutorial = false }) {
+  return new Promise(resolve => {
+    let current = progress;
+    let releaseDraw;
+    let state = "idle";
+    let prizes = current.pendingGacha?.map(prizeInfo) ?? [];
+    let index = 0, writing = false;
+    const prize = () => prizes[index];
+    let guardUntil = 0;
+    let closed = false;
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const audio = cabinetAudio();
+    const king = cabinet({ setState, onResult: reveal, play: audio.play, reduced });
+    let reviewing = !!prizes.length;
+    const { card, prepare } = awardCard();
+    const call = el("h2.kk-call");
+    const tier = el("span.kk-tier");
+    const message = el("p.sv-gacha-result", { role: "status" });
+    const greeting = el("div.sv-gacha-greeting", { hidden: true });
+    const award = el("div.kk-award", { hidden: true }, [
+      el("div.kk-banner", [tier, call]), card, message, greeting,
+    ]);
+    king.view.append(award);
+    const hint = el("p.kk-hint", { role: "status" });
+    const coach = el("div.sv-gacha-coach", [
+      el("img", { src: "img/ui/face_icons/new/face_pakki.webp", alt: "ココタン" }),
+      el("div", ["最初の1回はキャラが当たるッ！", el("br"), "次からは1コインで引けるよ"]),
+    ]);
+    const button = (name, text) => el("button.sv-gacha-" + name, { type: "button", text });
+    const again = button("again", "もう1回（1コイン）");
+    const batch = button("batch", "");
+    const skip = button("skip", "スキップ");
+    const next = button("next", "次へ");
+    const back = button("back", "完了");
+    const close = button("close", "閉じる");
+    const dialog = el("dialog.sv-gacha", {
+      "aria-label": "爆煙王者ケムキング カードガチャ",
+      dataset: { mode: tutorial ? "tutorial" : "normal" },
+    }, [
+      el("header", [close, skip]), king.view,
+      el("footer", [hint, coach, batch, back, next, again]), el("div.kk-street"),
+    ]);
+
+    function setState(value) {
+      state = value;
+      if (["guide", "result", "greeting", "summary"].includes(state)) guardUntil = Date.now() + GUARD_MS;
+      const idle = state === "idle", summary = state === "summary", failed = state === "error";
+      const result = state === "result" || state === "greeting";
+      const fighter = prize()?.kind === "character";
+      const multiple = prizes.length > 1;
+      const speak = state === "result" && fighter && greetingText(prize().id);
+      dialog.dataset.state = state;
+      dialog.dataset.kind = result ? (fighter ? "fighter" : "flavor") : "none";
+      // 表示中の獲得分は確定済み。「もう1回」は結果の確認と次の購入を一度に保存する。
+      const confirmed = { ...current, pendingGacha: undefined };
+      const avail = gachaAvailability(confirmed);
+      const ten = gachaAvailability(confirmed, { count: 10 });
+      const reason = avail.reason === "empty" ? "今引ける景品はすべて獲得しました"
+        : avail.reason === "coins" ? "コインが足りないよ" : "";
+      if (idle || failed) king.idle(current, avail.free, completion(current), idle && avail.canPull);
+      else king.start.hidden = true;
+      award.hidden = !(result || summary);
+      card.hidden = summary;
+      skip.hidden = idle || summary || failed || (result && !multiple);
+      skip.textContent = result ? "まとめて見る" : "スキップ";
+      close.hidden = !(idle || summary || result || failed);
+      coach.hidden = !(idle && avail.free && avail.canPull);
+      batch.hidden = !idle || ten.count < 2;
+      batch.disabled = !ten.canPull;
+      batch.textContent = ten.count + "連（" + ten.cost + "コイン）";
+      hint.hidden = !coach.hidden || !(idle || failed || state === "guide");
+      hint.textContent = idle ? reason || "「はじめる」を押してね" : "カードが でてくるよ！";
+      greeting.hidden = state !== "greeting";
+      message.hidden = !greeting.hidden;
+      next.hidden = !summary && !(result && (speak || multiple));
+      next.textContent = summary ? "1枚ずつ見る" : speak ? "次へ"
+        : index + 1 < prizes.length ? "次のカード" : "結果一覧";
+      back.hidden = !summary && (!result || !next.hidden);
+      again.hidden = !result || tutorial || !next.hidden;
+      again.disabled = !avail.canPull;
+      again.textContent = avail.canPull ? "もう1回（1コイン）" : avail.reason === "coins" ? "コイン不足" : "獲得済み";
+    }
+
+    function reveal() {
+      if (!prize() || closed || writing) return;
+      king.stop();
+      const fighter = prize().kind === "character";
+      call.textContent = fighter ? "参戦ッ！" : "入荷ッ！";
+      tier.textContent = (fighter ? "レア" : "コモン") + (prizes.length > 1 ? " " + (index + 1) + "/" + prizes.length : "");
+      message.textContent = prizeText(prize());
+      audio.stop();
+      audio.play(fighter ? "rare" : "common");
+      setState("result");
+      (next.hidden ? back : next).focus({ preventScroll: true });
+    }
+
+    // まとめて開いても全ての札を見直せる。中断時は次回の入場で先頭から再表示する。
+    function summary() {
+      reviewing = true;
+      audio.stop();
+      call.textContent = "今回のカード";
+      tier.textContent = prizes.length + "枚";
+      message.replaceChildren(...prizes.map(row => el("span", [row.name, el("br")])));
+      setState("summary");
+      back.focus({ preventScroll: true });
+    }
+
+    async function write(value) {
+      writing = dialog.inert = true;
+      let result, release;
+      try {
+        if (value.pendingGacha) release = await reserveDraw(current);
+        result = release === null ? null : await save(value);
+      }
+      catch { result = false; }
+      finally { writing = dialog.inert = false; }
+      if (result === true) {
+        releaseDraw?.();
+        releaseDraw = release;
+        current = value;
+        return true;
+      }
+      release?.();
+      setState("error");
+      hint.textContent = result === null ? "記録が変わりました 開き直してください" : "保存できませんでした コインはそのままです";
+      close.focus({ preventScroll: true });
+      return false;
+    }
+
+    const blocked = () => closed || writing || Date.now() < guardUntil;
+    async function startDraw(count) {
+      if (blocked() || (state !== "idle" && (tutorial || again.hidden))) return;
+      const free = gachaAvailability(current).free;
+      const drawn = pullGacha({ ...current, pendingGacha: undefined }, { count });
+      if (!drawn.prize) return;
+      audio.stop();
+      audio.play("click");
+      if (!await write(drawn.progress)) return;
+      reviewing = false;
+      prizes = drawn.prizes;
+      index = 0;
+
+      prepare(prize());
+      king.dispense({ rare: prize().kind === "character", free });
+      skip.focus({ preventScroll: true });
+    }
+
+    king.start.onclick = again.onclick = () => startDraw(1);
+    batch.onclick = () => startDraw(10);
+    skip.onclick = () => {
+      if (blocked() || skip.hidden) return;
+      if (state === "result" || state === "greeting") summary();
+      else reveal();
+    };
+    next.onclick = () => {
+      if (blocked() || next.hidden) return;
+      if (state === "result" && prize().kind === "character" && greetingText(prize().id)) {
+        greeting.replaceChildren(el("b", prize().name), el("p", greetingText(prize().id)));
+        setState("greeting");
+        (next.hidden ? back : next).focus({ preventScroll: true });
+        return;
+      }
+      if (state === "summary") index = 0;
+      else if (index + 1 < prizes.length) index++;
+      else return summary();
+      prepare(prize());
+      if (reviewing) return reveal();
+      guardUntil = Date.now() + GUARD_MS;
+      audio.stop();
+      king.dispense({ rare: prize().kind === "character", quick: true });
+      skip.focus({ preventScroll: true });
+    };
+    back.onclick = async () => {
+      if (blocked() || back.hidden) return;
+      const { pendingGacha, ...confirmed } = current;
+      if (!await write(confirmed)) return;
+      if (tutorial) return finish();
+      prizes = [];
+      index = 0;
+      guardUntil = Date.now() + GUARD_MS;
+      audio.stop();
+      setState("idle");
+      focusStart();
+    };
+    function focusStart() {
+      (king.start.disabled ? close : king.start).focus({ preventScroll: true });
+    }
+    function finish() {
+      if (closed || writing) return;
+      closed = true;
+      releaseDraw?.();
+      audio.destroy();
+      king.destroy();
+      if (dialog.open) dialog.close();
+      dialog.remove();
+      resolve(current);
+    }
+    close.onclick = finish;
+    dialog.addEventListener("cancel", event => { if (writing) event.preventDefault(); });
+    dialog.addEventListener("close", finish, { once: true });
+    dialog.addEventListener("keydown", e => {
+      if (e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault();
+    });
+    document.body.append(dialog);
+    setState("idle");
+    dialog.showModal();
+    if (prizes.length) {
+      prepare(prize());
+      reveal();
+    } else focusStart();
+  });
+}
+
+export function maybeTutorial(progress) {
+  return !progress.gachaTutorial && (progress.coins ?? 0) > 0 && gachaAvailability(progress).free;
+}

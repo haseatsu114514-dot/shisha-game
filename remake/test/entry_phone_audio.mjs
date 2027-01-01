@@ -160,9 +160,7 @@ for (const [spot, background, tint, sky, expected] of [
   ['ch5_tokyo_park', park, null, 'rain', 0],
   ['ch5_tokyo_park', park, 'night', 'sun', 0],
   ['ch5_tokyo_park', 'bg_tokyo_park_night.webp', null, 'sun', 0],
-  ['ch5_tokyo_shrine', park, null, 'sun', 0],
-  ['ch5_tokyo_shrine', 'bg_tokyo_benten_day.webp', null, 'sun', 1],
-  ['kannon', 'bg_kannon_day.png', null, 'sun', 1],
+  ['ch5_tokyo_gym', park, null, 'sun', 0],
 ]) {
   const before = outdoorBirds;
   weather = sky;

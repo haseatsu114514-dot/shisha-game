@@ -16,10 +16,12 @@ import { chapterDay } from "../core/chapter-clock.js";
 import { gainStat, step } from "../core/stats.js";
 import { DB, faceIconUrl } from "../core/data.js";
 import { SE, silenceBgm } from "../core/audio.js";
-import { growthEnabled, awardSlotExp, levelForExp, totalExpFor, expToNext, MAX_LEVEL } from "../core/growth.js";
+import { growthEnabled, awardSlotExp, slotExpForLevel, levelForExp, totalExpFor, expToNext, MAX_LEVEL } from "../core/growth.js";
 import { bonusEmblem } from "./reel-emblem.js";
 import { startCelebration } from "./reel-celebration.js";
-import { startFlight } from "./reel-flight.js";
+import { startFlight, warmFlight } from "./reel-flight.js";
+import { albumButton, historyDetail, lastAction, ZONE_NAME } from "./reel-journal.js";
+import { premiumArt } from "./reel-premiums.js";
 import { reelBigCount, reelHintText } from "../core/reel-progress.js";
 
 // ================================================================ 抽選
@@ -245,6 +247,7 @@ const BIG_PREMIUM_CHANCE = 0.25;
 
 function bigPremiumFor(result, seed) {
   if (result.role !== "big" && result.overlap !== "big") return "";
+  if (result.effect != null) return result.effect;
   if (result.n < 0) return PREMIUM_REEL_PATTERNS.includes(result.variant) ? result.variant : "";
   // 役と停止目の乱数は使わない。同じ保留結果ならロードしても同じ演出を選ぶ。
   const pick = rngFor(seed ^ 0x2f64b9c5, result.n)();
@@ -489,13 +492,13 @@ function pickTarget() {
 }
 
 /** 自分で選び、実際に体力を消費した日常行動の終了後に抽選結果を確定する。 */
-export function onAction({ spent = 0, xp } = {}) {
+export function onAction({ spent = 0 } = {}) {
   if (!(spent > 0) || !state?.reel?.installed || state.phase !== "daily") { statBuffer = {}; return; }
-  commitSpinSeries(xp);
+  commitSpinSeries();
 }
 
 // 行動後と初回体験で、同じ手順で抽選してノートに記録する。
-function commitSpinSeries(actionXp) {
+function commitSpinSeries() {
   const reel = state.reel;
   const chapterFirst = reel.lastChapter !== state.chapter;
   reel.lastChapter = state.chapter;
@@ -511,14 +514,28 @@ function commitSpinSeries(actionXp) {
   sessionFirst = false;
   const target = pickTarget();
   const expMode = growthEnabled();
-  for (const r of spinSeries(reel, { chapterFirst, reset })) {
+  const level = state.growth?.level || 1;
+  const series = spinSeries(reel, { chapterFirst, reset });
+  for (const r of series) {
     // 同じハマりで一度だけ。再遊技も1回転として数え、当たった回転では加算しない。
     if (r.games === SETTING_DRY_SPELL_SPINS && !isPekaRoll(r.role, r.overlap)) {
       reel.settingDrySpells = (reel.settingDrySpells || 0) + 1;
     }
     r.applied = false;
     r.expMode = expMode;
-    if (expMode && Number.isFinite(actionXp)) r.actionXp = actionXp;
+    if (expMode) {
+      r.level = level;
+      r.slotXp = slotExpForLevel(r.overlap || r.role, level);
+    }
+    r.spin = r.n + 1;
+    r.period = Number.isInteger(reel.settingDraws) ? reel.settingDraws : 0;
+    r.action = series[0].n + 1;
+    r.last = r === series.at(-1);
+    r.date = today();
+    r.effect = r.role === "freeze" ? "freeze" : r.role === "rare"
+      ? (isPakkiLine(r.stops) ? "triple" : "centerCherry") : bigPremiumFor(r, reel.seed);
+    r.pres = presentation(r, reel.seed);
+
     if (!expMode) r.target = target;
     recordNote(reel, r);
     reel.pending.push(r);
@@ -528,12 +545,10 @@ function commitSpinSeries(actionXp) {
 /** 未適用の抽選結果を精算し、実増加と適用済みフラグを一緒に保存する。 */
 export function applyReward(r) {
   if (r?.applied !== false || r.n < 0 || !state?.reel?.pending?.includes(r)) return;
+  const xpBefore = state.growth?.xp ?? 0;
   if (r.expMode) {
-    const xpBefore = state.growth?.xp ?? 0;
-    r.xp = r.quiet ? 0 : awardSlotExp(r.overlap || r.role, { committed: true, actionXp: r.actionXp });
+    r.xp = r.quiet ? 0 : awardSlotExp(r.overlap || r.role, { committed: true, actionXp: r.actionXp, slotXp: r.slotXp });
     r.got = 0;
-    // 経験値が入ったその場で、ゲージと伸びた分を見せる（#4865）。レベルが上がった時はゲージ側でもその場で Lv を進める
-    if (r.xp > 0) showExpGauge(xpBefore, state.growth?.xp ?? xpBefore);
   } else {
     const before = { ...state.stats };
     selfGain = true;
@@ -548,7 +563,9 @@ export function applyReward(r) {
     if (step(key) > Math.max(1, Math.ceil(before[key] / 10))) r.starTo = step(key);
   }
   r.applied = true;
+  if (r.spin != null) settleNote(state.reel.note, r);
   save({ quiet: true });
+  if (r.xp > 0) showExpGauge(xpBefore, state.growth?.xp ?? xpBefore);
 }
 
 // ---------------------------------------------------------------- 経験値ゲージ（#4865）
@@ -588,7 +605,7 @@ function showExpGauge(xpBefore, xpAfter) {
   const run = ++expGaugeRun, owner = state, host = widget;
   expGauge?.remove();
   const lv = el("strong.rw-growth-level");
-  const message = el("span.rw-growth-message", { text: "ひとつ、成長！" });
+  const message = el("span.rw-growth-message", { text: "ひとつ 成長！" });
   const ring = el("div.rw-growth-ring", { "aria-hidden": "true" });
   ring.innerHTML = '<svg viewBox="0 0 100 100"><circle class="rw-growth-track" cx="50" cy="50" r="44" pathLength="100"/><circle class="rw-growth-base" cx="50" cy="50" r="44" pathLength="100"/><circle class="rw-growth-gain" cx="50" cy="50" r="44" pathLength="100"/></svg>';
   const face = faceIconUrl("hajime");
@@ -655,16 +672,53 @@ const bonusKind = (r) => r.role === "freeze" ? "FREEZE" : r.role === "rare" ? "P
   : r.role === "big" || r.overlap === "big" ? "BIG" : r.role === "reg" || r.overlap === "reg" ? "REG" : "";
 const HISTORY_MAX = 10;
 
-function addHistory(stats, kind, games, ren) {
-  (stats.history ||= []).unshift({ kind, games, ren, ...today() });
+// 抽選の乱数と分離し、再開・高速精算でも告知と停止目を一致させる。
+function presentation(r, seed) {
+  if (!isPekaRoll(r.role, r.overlap)) return "";
+  if (r.role === "freeze" || ["reverse", "lock"].includes(r.effect)) return r.effect;
+  if (announcesBeforeStop(r, seed, true)) return "pre";
+  if (r.overlap || r.premium || r.cued) return "beat";
+  const draw = rngFor(seed ^ 0x53ed08a9, r.n)();
+  return draw < .08 ? "reach" : draw < .7 ? "beat" : "sync";
+}
+const noticeNames = { pre: "先ポワ", sync: "後ポワ・同時", beat: "後ポワ・一拍", reach: "後ポワ・リーチ目",
+  freeze: "フリーズ", reverse: "逆回転後", lock: "第一停止後" };
+function settleNote(note, r) {
+  const { spin, period, role, overlap, effect, pres, action, date, level } = r;
+  const kind = bonusKind(r);
+  const line = kind ? bonusLine(kind !== "REG", effect === "diagonal") : r.stops;
+  const stops = pres === "reach" ? reachStops(r.n, role)
+    : pres === "reverse" ? line : ["pre", "lock", "freeze"].includes(pres) ? null : r.stops;
+  const entry = { spin, period, action, ...date, kind, role, overlap, effect, stops, line,
+    ...(noticeNames[pres] && { notice: noticeNames[pres] }),
+    ...(r.expMode ? { level, xp: r.xp } : { got: r.got, target: r.target }) };
+  for (const stats of [note, note.periods?.[period]]) {
+    if (!stats) continue;
+    const hit = stats.history?.find(h => h.spin === spin);
+    if (hit) Object.assign(hit, entry);
+    // 保存→ロードで累計と期間の参照は別になる。双方を回転番号で更新する。
+    if (stats.lastAction?.[0]?.action > action) continue;
+    if (stats.lastAction?.[0]?.action !== action) stats.lastAction = [];
+    stats.lastAction.push(entry);
+  }
+  if (effect) {
+    const gallery = note.gallery ||= {};
+    const item = gallery[effect] ||= { ...date, firstAt: new Date().toISOString(), spin, count: 0 };
+    item.count++;
+  }
+}
+
+function addHistory(stats, kind, games, ren, r) {
+  const previous = stats.history?.[0];
+  const chain = !ren ? 1 : previous?.chain ? previous.chain + 1 : null;
+  (stats.history ||= []).unshift({ kind, games, ren, chain, spin: r.spin, period: r.period, ...r.date });
   stats.history.length = Math.min(stats.history.length, HISTORY_MAX);
 }
 
 // ガックンだけのロードでは区切らない。同じ設定を引き直しても抽選番号は変わる。
 function recordPeriod(reel, r, kind) {
   const periods = reel.note.periods ||= {};
-  const period = Number.isInteger(reel.settingDraws) ? reel.settingDraws : 0;
-  const stats = periods[period] ||= {
+  const stats = periods[r.period] ||= {
     since: reel.settingSince, spins: 0, big: 0, reg: 0, bell: 0, cherry: 0, replay: 0,
     freeze: 0, current: 0, maxGap: 0, history: [],
   };
@@ -682,12 +736,14 @@ function recordPeriod(reel, r, kind) {
   const games = Math.min(stats.spins, r.games);
   stats.current = kind ? 0 : games;
   stats.maxGap = Math.max(stats.maxGap || 0, games);
-  if (kind) addHistory(stats, kind, games, stats.history.length > 0 && r.ren);
+  if (kind) addHistory(stats, kind, games, stats.history.length > 0 && r.ren, r);
 }
 
 /** ココタンスロットノートの記録（役ごとの回数・ハマり・当たり履歴・フリーズ殿堂入り） */
 function recordNote(reel, r) {
   const note = reel.note || (reel.note = {});
+  // 途中から記録を始めた累計は、初回追記後も未記録の小役や最大ハマりをゼロ扱いしない。
+  if (r.n > 0 && note.maxGap == null) note.partial = true;
   note[r.role] = (note[r.role] || 0) + 1;
   if (r.overlap) {
     note.cherryOverlap = (note.cherryOverlap || 0) + 1;
@@ -697,7 +753,7 @@ function recordNote(reel, r) {
   note.maxGap = Math.max(note.maxGap || 0, r.games); // 最大ハマり（当たった回転も含めた回転数）
   const kind = bonusKind(r);
   recordPeriod(reel, r, kind);
-  if (kind) addHistory(note, kind, r.games, !!r.ren);
+  if (kind) addHistory(note, kind, r.games, !!r.ren, r);
   if (r.role === "freeze") (note.freezeLog ||= []).push({ ...today(), spin: r.n + 1 });
 }
 
@@ -707,13 +763,13 @@ function recordNote(reel, r) {
 // 偶奇の台詞（#634）をまとめた重み22はそのまま、実際の設定に合う側だけに振る（#5379）。
 export const SETTING_HINTS = [
   { id: "neutral", w: () => 40, lines: ["今日もぷかぷかいこう♪", "ほどほどにがんばる〜", "ふつうがいちばん！", "いい煙の予感……？"] },
-  { id: "odd", w: (s) => (s % 2 ? 22 : 0), lines: ["いち、さん、ご！ 今日はこのリズムが好き♪", "今日は奇数が気になるな〜"] },
-  { id: "even", w: (s) => (s % 2 ? 0 : 22), lines: ["に、よん、ろく！ 今日はこのリズムが好き♪", "今日は偶数が気になるな〜"] },
-  { id: "low", w: (s) => (s <= 2 ? 14 : s <= 4 ? 7 : 3), lines: ["今日はのんびりいこ〜", "ふぁ〜、ねむねむ……", "ゆっくりでいいよね〜"] },
-  { id: "high", w: (s) => (s >= 5 ? 14 : s >= 3 ? 7 : 3), lines: ["ぷぷっ、なんだか調子いい！", "体が軽いぞっ", "キミ、ツイてるかもね♪"] },
-  { id: "ge2", w: (s) => (s >= 2 ? 4 : 0), lines: ["ボク、今日はねぼすけじゃないよ！"] },             // 設定2以上確定
-  { id: "ge4", w: (s) => (s >= 4 ? 4 : 0), lines: ["今日のボク、ちょっと本気かも？"] },         // 設定4以上確定
-  { id: "six", w: (s) => (s === 6 ? 5 : 0), lines: ["……今日は、ボクにまかせて。"] },             // 設定6確定
+  { id: "odd", w: (s) => (s % 2 ? 22 : 0), lines: ["いち さん ご！ 今日はこのリズムが好き♪", "今日は奇数が気になるな〜"] },
+  { id: "even", w: (s) => (s % 2 ? 0 : 22), lines: ["に よん ろく！ 今日はこのリズムが好き♪", "今日は偶数が気になるな〜"] },
+  { id: "low", w: (s) => (s <= 2 ? 14 : s <= 4 ? 7 : 3), lines: ["今日はのんびりいこ〜", "ふぁ〜 ねむねむ……", "ゆっくりでいいよね〜"] },
+  { id: "high", w: (s) => (s >= 5 ? 14 : s >= 3 ? 7 : 3), lines: ["ぷぷっ なんだか調子いい！", "体が軽いぞっ", "キミ ツイてるかもね♪"] },
+  { id: "ge2", w: (s) => (s >= 2 ? 4 : 0), lines: ["ボク 今日はねぼすけじゃないよ！"] },             // 設定2以上確定
+  { id: "ge4", w: (s) => (s >= 4 ? 4 : 0), lines: ["今日のボク ちょっと本気かも？"] },         // 設定4以上確定
+  { id: "six", w: (s) => (s === 6 ? 5 : 0), lines: ["……今日は ボクにまかせて"] },             // 設定6確定
 ];
 export function settingHint(setting) {
   if (!Number.isInteger(setting) || !SETTINGS[setting]) return SETTING_HINTS[0].lines[0];
@@ -770,6 +826,7 @@ const lampFaces = () => [pakkiFace(), el("span.rw-face-lit", { "aria-hidden": "t
 function cabinetParts(lamp, machine) {
   return [
     el("span.rw-wings", { "aria-hidden": "true" }),
+    premiumArt(),
     el("div.rw-lamp-wrap", [el("span.rw-lamp-rays"), el("span.rw-halo"), el("span.rw-powa"), lamp]),
     el("span.rw-lever-arm", { "aria-hidden": "true" }, [el("span.rw-lever-pivot")]),
     machine,
@@ -787,10 +844,10 @@ function buildWidget() {
     el("div.rw-bubble"),
   ]);
   // 押せる範囲はランプの外側まで広げる（スマホ横持ちで実寸44px・#2840）。ランプ本体のタップもここへ届く
-  w.querySelector(".rw-lamp-wrap").onclick = () => {
+  w.addEventListener("click", e => {
     if (bonusWait) settleBonus(bonusWait, false);
-    else if (!busy) openNote();
-  };
+    else if (!busy && !w.closest(".reel-night") && e.target.closest(".rw-lamp-wrap")) openNote();
+  });
   return w;
 }
 const strips = () => [...widget.querySelectorAll(".rw-strip")];
@@ -851,8 +908,15 @@ function pick(pool) {
 }
 // 短い当選反応だけを未見優先にする。抽選用の乱数は使わない。
 // 「ポワッ」は当たりの時だけ言う合言葉。ハズレや予告の台詞には使わない。
-const WIN_LINES = ["ポワッ！ 当たりだよ！", "ポワッ！ 光ったよ！", "ポワッ！ ぷぷぷっ！", "ポワッ！ 来た来た！"];
-const REN_LINES = ["ポワッ！ また光った！", "ポワッ！ まだ光るよ！", "ポワッ！ ついてるね！"];
+// seenLines は添字で記録するため、新しい台詞は末尾に追加する。
+const WIN_LINES = [
+  "ポワッ！ 当たりだよ！", "ポワッ！ 光ったよ！", "ポワッ！ ぷぷぷっ！", "ポワッ！ 来た来た！",
+  "ポワッ！ この色、\nアツいでしょ？", "ポワッ！ 照れてないよ\n焼けてるの！",
+];
+const REN_LINES = [
+  "ポワッ！ また光った！", "ポワッ！ まだ光るよ！", "ポワッ！ ついてるね！",
+  "ポワッ！ まだアツい！",
+];
 function pickFresh(pool, key) {
   if (!pool.length) return "";
   const seenLines = state.reel.seenLines || (state.reel.seenLines = {});
@@ -874,6 +938,7 @@ const POWA_MS = 1250;
 function lampOn(result, fast = false) {
   if (!alive()) return;
   const pattern = lampPatternFor(result, state.reel.seed);
+  widget.lampStartedAt = performance.now();
   widget.querySelector(".rw-lamp").classList.add("lit");
   widget.classList.add("lamp-lit", "win-flash");
   widget.classList.remove("warm");
@@ -906,7 +971,7 @@ export function mountReel(host, { delay = 500, pendingOnly = false } = {}) {
   if (state.reel.introDone && !state.reel.settingGuideDone) {
     state.reel.settingGuideDone = true;
     save({ quiet: true });
-    toast("ココタンスロットに『設定』の説明が増えたよ。メニューのスロットノートで読めるよ");
+    toast("ココタンスロットに『設定』の説明が増えたよ メニューのスロットノートで読めるよ");
   }
   const queue = state.reel.pending;
   const notice = !!state.reel.settingNotice;
@@ -926,7 +991,7 @@ export function mountReel(host, { delay = 500, pendingOnly = false } = {}) {
       if (notice) await presentSettingChange({ skipAnimation });
       if (state !== owner) return;
       const items = queue.slice();
-      for (const r of items) updatePendingStops(r, owner.reel.seed);
+      for (const r of items) if (r.spin == null) updatePendingStops(r, owner.reel.seed);
       if (skipAnimation) {
         // 高速化では回転演出を飛ばし、止まったものとしてその場で精算する（報酬の適用タイミングは通常演出と揃える）
         for (const r of items) {
@@ -947,8 +1012,8 @@ export function mountReel(host, { delay = 500, pendingOnly = false } = {}) {
       if (delay) await sleep(delay);
       for (const [i, r] of items.entries()) {
         if (state !== owner || queue[0] !== r) return;
-        // 積み残しが複数なら最後の1件だけフル演出。リプレイ連鎖は何が起きたか分かるようにフルで見せる
-        const fast = i < items.length - 1 && !(r.role === "replay" || r.afterReplay);
+        // 積み残しの通常回だけ短縮。ボーナスと再遊技はノートに残す停止目を省かない。
+        const fast = i < items.length - 1 && !isPekaRoll(r.role, r.overlap) && r.role !== "replay" && !r.afterReplay;
         await presentSpin(r, fast);
         if (state !== owner || queue[0] !== r || r.applied === false) return;
         queue.shift();
@@ -974,16 +1039,18 @@ export async function presentNow({ label = "今夜のスロット", hideLabelInP
   const caption = el("div.rn-label", { text: label });
   caption.toggleAttribute("data-hide-in-portrait", hideLabelInPortrait);
   const host = el("div.reel-night", [caption, el("div.rw-result", { role: "status" })]);
+  host.addEventListener("click", event => event.stopPropagation());
   layers.fx.append(host);
   requestAnimationFrame(() => host.classList.add("show"));
   // フェードインした時点で今夜の回転を始めておく。前回の停止出目を見せて待たない。
   await mountReel(host, { delay: 0 });
   if (config?.fastDaily) { host.remove(); return; }
-  await sleep(900);
+  const miss = host.querySelector('.rw-result[data-role="miss"]');
+  if (state === owner) await waitForReel(owner, miss ? 575 : 900, host);
   // 成長リングを見せ終えてから閉じる。先に閉じると縦画面の配置が外れ、リングが画面外へずれる。
   await expGaugeDone;
   host.classList.remove("show");
-  await sleep(300);
+  await sleep(220);
   host.remove();
 }
 
@@ -1035,31 +1102,23 @@ async function presentSpin(r, fast) {
   if (!fast && premium === "lock") return presentStopLock(r, owner, ss);
   // 先告知: レバーオンで光ったら、ハズレ目を見せずにこの回転で揃えにいく
   const portrait = document.documentElement.dataset.look === "vertical";
-  if (!fast && announcesBeforeStop(r, owner.reel.seed, portrait)) return presentPreAnnounce(r);
+  const pre = !r.sample && r.pres != null ? r.pres === "pre" : announcesBeforeStop(r, owner.reel.seed, portrait);
+  if (!fast && pre) return presentPreAnnounce(r);
 
   // 前の回転で文字色予告が出た次ゲーム: 筐体の枠がその色でうっすら光り、リールを溜めてから止める
   const cued = fast ? "" : r.cued || "";
   if (cued) widget.classList.add("cued", `cued-${cued}`);
-  const spinMs = fast ? 120 : cued ? 700 : r.role === "miss" ? 240 : 420;
-  const gap = fast ? 40 : cued ? 260 : 130;
-  const willPeka = PEKA.includes(r.role) || !!r.overlap;
-  const tension = !fast && ((willPeka && r.role !== "cherry") || !!cued);
-  const tensionMs = tension ? 560 : 0;
-  let pres = null;
-  if (!fast && !r.cued && !r.overlap && !r.premium && r.variant === "after" && (r.role === "reg" || r.role === "big")) {
-    const patterns = [{ id: "beat", weight: 66 }, { id: "sync", weight: 33 }, { id: "reach", weight: 1 }];
-    let seen = Array.isArray(state.reel.seenPres) ? state.reel.seenPres : [];
-    if (patterns.every(({ id }) => seen.includes(id))) seen = [];
-    pres = pickWeighted(Math.random, patterns.map(({ id, weight }) => ({
-      id, weight: weight * (seen.includes(id) ? 1 : 2),
-    })));
-    if (!seen.includes(pres)) seen.push(pres);
-    state.reel.seenPres = patterns.every(({ id }) => seen.includes(id)) ? [] : seen;
-  }
+  // 普段もときどき第三停止に間を入れる。間だけでは当否を判別できない。
+  const spinMs = fast ? 120 : cued ? 570 : 255;
+  const gap = fast ? 40 : cued ? 205 : 130;
+  const willPeka = isPekaRoll(r.role, r.overlap);
+  const tension = !fast && (!!cued || rngFor(owner.reel.seed ^ 0x47b1cc23, r.n)() < .12);
+  const tensionMs = tension ? 235 : 0;
+  const pres = r.pres ?? presentation(r, owner.reel.seed);
   const shownStops = pres === "reach" ? reachStops(r.n, r.role) : r.stops;
-  await sleep(spinMs);
+  if (!await waitForReel(owner, spinMs, widget)) return;
   for (let i = 0; i < 3; i++) {
-    await sleep(i === 0 ? 0 : gap + (i === 2 ? tensionMs : 0));
+    if (i && !await waitForReel(owner, gap + (i === 2 ? tensionMs : 0), widget)) return;
     if (!alive()) break;
     const s = ss[i];
     setStop(s, shownStops[i]);
@@ -1069,16 +1128,16 @@ async function presentSpin(r, fast) {
     if (tension && i === 1) widget.classList.add("tension");
     if (i === 2) widget.classList.remove("tension");
   }
-  // 同期点灯とリーチ目は、第三停止からの待ちを afterStop だけで管理する。
-  if (pres !== "sync" && pres !== "reach") await sleep(fast ? 60 : 200);
+  // 小役は停止した場所を即座に点灯。後告知の間は afterStop だけで扱う。
   if (state !== owner) return;
   if (alive()) widget.classList.remove("tension", "cued", ...CUE_ORDER.map((c) => `cued-${c}`));
-  state.reel.shown = shownStops;
-  if (!willPeka || (fast && r.role === "freeze")) applyReward(r);
+  if (!r.sample) state.reel.shown = shownStops;
+  if (!willPeka) applyReward(r);
   if (result && !fast && !willPeka) {
     // ココタンの冗談だけでは分かりにくい、止まった役とリプレイを短く明示。
     result.dataset.role = r.role;
     result.textContent = { miss: "ハズレ", replay: "リプレイ", cherry: "チェリー", bell: "ベル" }[r.role] || "";
+    if (r.xp > 0) result.append(el("b", { text: `　EXP +${r.xp}` }));
   }
   await afterStop(r, fast, pres, owner);
   // 文字色予告（次ゲーム）: 止まったあとにココタンが色付きの文字でつぶやく
@@ -1094,12 +1153,12 @@ async function presentSpin(r, fast) {
 // 文字色予告の台詞。色で期待度が分かるよう、色ごとに口調の熱さをそろえる
 const CUE_LINES = {
   blue: ["ん？ 次……？", "おや？", "ぷ？", "なにか来る？"],
-  green: ["次、きてるかも……！", "…この感じ……", "ちょっと期待して！", "ぷぷ……次……？"],
-  red: ["次、アツいかも！", "ドキドキしてきた……！", "チャンスかもっ！", "これは……！"],
+  green: ["次 きてるかも……！", "…この感じ……", "ちょっと期待して！", "ぷぷ……次……？"],
+  red: ["次 アツいかも！", "ドキドキしてきた……！", "チャンスかもっ！", "これは……！", "次、ボクよりアツいかも！"],
 };
 const CUE_SE = { red: () => SE.puka() };
 // 緑以上の予告が外れたとき
-const CUE_MISS = ["…あれ……？", "…ごめん……！", "今のはナシで！", "おかしいな〜", "期待させちゃった？", "ぐぬぬ、次こそ！"];
+const CUE_MISS = ["…あれ……？", "…ごめん……！", "今のはナシで！", "おかしいな〜", "期待させちゃった？", "ぐぬぬ 次こそ！", "アツいの、ボクだけだった♪"];
 
 // 役の恩恵をココタン口調で（数値は出さず体感語で）
 function benefitLine(r) {
@@ -1115,24 +1174,25 @@ function benefitLine(r) {
 const CEILING_HINTS = {
   far: ["……近いかも？", "そろそろ？", "…来そう", "気配がする……", "んん？", "ボクの勘が……"],
   near: ["もうすぐ……！？", "近い……！", "ピクッ……！", "あと少し……？", "うずうず……！", "そろそろかなっ？"],
-  soon: ["次っ……！？", "来るかもっ！", "いつ光っても……！", "ビンビンくる……！", "うおっ、もう！", "ためてためて……！"],
+  soon: ["次っ……！？", "来るかもっ！", "いつ光っても……！", "ビンビンくる……！", "うおっ もう！", "ためてためて……！"],
 };
 // ココタンの人格＝かわいい見た目で他人事、たまに毒、基本ごきげん
 const FUN_MISS = [
-  "はずれ〜♪", "ぷぷっ、ノーカン！", "むむ、惜しい", "今、力ためてる！たぶん", "ボクはウソつくよ♪",
+  "はずれ〜♪", "ぷぷっ ノーカン！", "むむ 惜しい", "今 力ためてる！たぶん", "ボクはウソつくよ♪",
   "やる気は満タン！", "次に期待してね♪", "知ってた（嘘）", "ボクのせいじゃないよ？",
-  "煙、いい色〜", "まばたきした？", "今のは練習！", "宇宙を感じる……", "ぷかぷか〜", "ぐぬぬ",
-  "……はっ、寝てた", "ノーコメントで！", "むむむ", "ぼちぼち〜", "外れの音も、わりと好き",
-  "ふー、ねむい", "鼻がムズムズ", "おっと", "んっ、今の見た？", "へいきへいき", "ボクは元気〜",
+  "煙 いい色〜", "まばたきした？", "今のは練習！", "宇宙を感じる……", "ぷかぷか〜", "ぐぬぬ",
+  "……はっ 寝てた", "ノーコメントで！", "むむむ", "ぼちぼち〜", "外れの音も わりと好き",
+  "ふー ねむい", "鼻がムズムズ", "おっと", "んっ 今の見た？", "へいきへいき", "ボクは元気〜",
   "もういっちょ！", "ぷっぷくぷー", "なんでもないよ", "むにゃ……", "しゃきーん",
-  "おなかすいた", "次こそ次こそ", "ボクを信じて？", "うーん、地味", "運も仕込みのうち！",
+  "おなかすいた", "次こそ次こそ", "ボクを信じて？", "うーん 地味", "運も仕込みのうち！",
   "ぼー……", "…来るかと思った", "ふっかーつ！", "そういう日もある", "夢は次回に持ち越し！",
-  "けむに巻かれたね♪", "回すキミの顔、真剣〜", "光る予定は未定！", "ハズレも実力のうち♪",
+  "けむに巻かれたね♪", "回すキミの顔 真剣〜", "光る予定は未定！", "ハズレも実力のうち♪",
 ];
 const RARE_MISS = [
-  "ねえ、たまにはボクの話も♪", "（小声）誰が作ったんだろ、これ", "スミさん、さっき笑ってたよ？",
-  "今、いい匂いした。気のせい？", "案外いいコンビかもね", "キミの煙、ボク好きだよ",
-  "ボク、夜はどこで寝てると思う？", "光る瞬間はね、ボクにも見えないんだ",
+  "ねえ たまにはボクの話も♪", "（小声）誰が作ったんだろ これ", "スミさん さっき笑ってたよ？",
+  "今 いい匂いした 気のせい？", "案外いいコンビかもね", "キミの煙 ボク好きだよ",
+  "ボク 夜はどこで寝てると思う？", "光る瞬間はね ボクにも見えないんだ",
+  "ボクの前世？ ヤシの実の殻だよ♪",
 ];
 const bonusName = (r) => (r.role === "big" || r.overlap === "big" ? "ビッグボーナス" : r.role === "rare" ? "プレミア" : "レギュラーボーナス");
 
@@ -1162,9 +1222,10 @@ async function afterStop(r, fast, pres, owner) {
       widget?.classList.add("flash-blue"); SE.slotPrize(r.role);
       bubble("リプレイ成立！", 0);
       setTimeout(() => widget?.classList.remove("flash-blue"), 520);
-      await sleep(1050);
+      if (!await waitForReel(owner, 555, widget)) return;
+      if (r.last) { bubble("ここまで！", 850); return; }
       bubble("……もう1回転！", 1000); SE.puka();
-      await sleep(650);
+      await waitForReel(owner, 450, widget);
       return;
     case "cherry":
     case "bell": {
@@ -1208,9 +1269,9 @@ async function afterStop(r, fast, pres, owner) {
     case "reg":
     case "big":
       // 後告知: 同期点灯／リーチ目を見せる間／従来の一拍。
-      await sleep(fast ? 0 : pres === "sync" ? 40 : pres === "reach" ? 600 : 420);
+      if (!fast && pres !== "sync" && !await waitForReel(owner, pres === "reach" ? 660 : 310, widget)) return;
       if (state !== owner) return;
-      return peka(r, fast, r.ren ? pickFresh(REN_LINES, "ren") : pickFresh(WIN_LINES, "win"), owner);
+      return peka(r, fast, r.sample ? "ポワッ！" : r.ren ? pickFresh(REN_LINES, "ren") : pickFresh(WIN_LINES, "win"), owner);
     default:
       announce(r);
   }
@@ -1219,11 +1280,10 @@ async function afterStop(r, fast, pres, owner) {
 // 先告知: レバーを叩いた瞬間にランプが光る → 小筐体は回したまま、大きなリールでこの回転を赤7に止める
 async function presentPreAnnounce(r) {
   const owner = state;
-  const lampStartedAt = performance.now();
   lampOn(r);
+  const lampStartedAt = widget.lampStartedAt;
   bubble("先ポワッ！", 0, "powa");
-  await sleep(POWA_MS);
-  if (state !== owner) return;
+  if (!await waitForReel(owner, POWA_MS, widget)) return;
   await new Promise((done) => settleBonus({ result: r, done, owner, lampStartedAt, mode: "pre" }, false));
 }
 
@@ -1249,7 +1309,7 @@ async function presentStopLock(r, owner, reels) {
     setStop(reels[i], line[i]);
     SE.slotStop(i);
   }
-  owner.reel.shown = line;
+  if (!r.sample) owner.reel.shown = line;
   await sleep(250);
   if (state === owner) await new Promise((done) => settleBonus({ result: r, owner, done, mode: "landed" }, false));
 }
@@ -1272,6 +1332,7 @@ function settleBonus({ result: b, done, owner, lampStartedAt, mode = "post" }, f
   bonusWait = null;
   if (state !== owner) { done(); return; }
   const reel = owner.reel, host = widget;
+  lampStartedAt ??= host?.lampStartedAt;
   lampOff();
   bubble("", 1);
   if (!fast && alive()) {
@@ -1284,16 +1345,20 @@ function settleBonus({ result: b, done, owner, lampStartedAt, mode = "post" }, f
   const finish = async () => {
     // 演出の途中で何が落ちても done は必ず解決する（未解決だと mountReel の busy が固まる） #1359
     try {
-      if (state !== owner) return;
+      if (state !== owner || b.sample) return;
       applyReward(b);
       announce(b);
       if (!fast) {
         const cls = isBig ? "hot" : null;
         // 設定の一言は結果看板の直後に出し、読み終える前に台を閉じたり次の回転へ持ち越したりしない。
-        if (b.n >= 0 && Math.random() < 0.3) {
-          const hint = settingHint(ensureSetting(reel));
-          rememberHint(hint);
-          bubble(hint, 2300, "setting");
+        // 一言を出さなかった場合も保留に記録。説明中に再開しても同じ回転で二度記帳しない。
+        if (b.n >= 0 && b.hint == null && (b.period == null || b.period === reel.settingDraws)) {
+          b.hint = Math.random() < 0.3 ? settingHint(ensureSetting(reel)) : "";
+          if (b.hint) rememberHint(b.hint);
+          save({ quiet: true });
+        }
+        if (b.hint) {
+          bubble(b.hint, 2300, "setting");
           if (!await waitForReel(owner, 2300)) return;
         } else {
           bubble(`${bonusName(b)}ッ！`, 950, cls);
@@ -1302,7 +1367,7 @@ function settleBonus({ result: b, done, owner, lampStartedAt, mode = "post" }, f
           }, 1000);
           if (b.zone && !reel.learned?.zone && !await waitForReel(owner, 3000)) return;
         }
-        if (b.zone) await learnOnce("zone", `ココタンタイム！次の${JUG_REN.games}回転は当たりやすいよ！`, reel, host);
+        if (b.zone) await learnOnce("zone", `${ZONE_NAME}！ 次の${JUG_REN.games}回転は光りやすいよ！`, reel, host);
       }
     } catch (e) {
       console.warn("[reel] bonus finish", e);
@@ -1314,7 +1379,7 @@ function settleBonus({ result: b, done, owner, lampStartedAt, mode = "post" }, f
   const lineUp = bonusLine(isBig, diagonal);
   if (fast || !alive()) {
     if (alive()) setStops(lineUp);
-    state.reel.shown = lineUp;
+    if (!b.sample) state.reel.shown = lineUp;
     return finish();
   }
   // 揃え演出が reject しても finish を実行し、done（= 進行の再開）を保証する #1359
@@ -1410,11 +1475,11 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt,
     return el("div.rc-reel", [st]);
   });
   const strips3 = reels.map((r) => r.firstChild);
-  const aim = el("div.rc-aim", { text: mode === "pre" ? "先ポワッ！　このまま赤7を狙え──" : mode === "post" ? "ポワッ！　もう1回転、赤7を狙え──" : "" });
+  const aim = el("div.rc-aim", { text: mode === "pre" ? "先ポワッ！ このまま赤7を狙え──" : mode === "post" ? "ポワッ！ もう1回転 赤7を狙え──" : "" });
   const bonus = result.role === "freeze" ? "freeze" : isBig ? "big" : "reg";
   const labelText = el("span.rc-label-text", { text: "BONUS" });
   const label = el("div.rc-label", [labelText]);
-  if (portrait) label.insertAdjacentHTML("beforeend", bonusEmblem(bonus));
+
   if (bonus === "freeze") label.classList.add("rc-freeze-label");
   const lamp = el("div.rw-lamp.rc-lamp.lit", lampFaces());
   // 小筐体で始めた点滅の続きから、揃え演出のランプを再生する。
@@ -1429,7 +1494,7 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt,
     board.append(el("span.rc-reach-sign", { role: "img", "aria-label": "リーチ！" }),
       el("div.rc-pakki", { "aria-hidden": "true" }, [el("span", "ぷぷぷっ！")]));
   }
-  const cut = el("div.reel-cutin.bonus", { dataset: { bonus } }, [board]);
+  const cut = el("div.reel-cutin.bonus", [board]);
   if (bonus === "freeze") cut.classList.add("rc-freeze", "boom");
   const waitStop = (ms, onTap) => waitForReel(owner, ms, cut, onTap);
   cut.style.pointerEvents = "auto";
@@ -1466,17 +1531,24 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt,
       if (!await waitStop(750)) return;
       if (performance.now() - firstBeat >= 350) SE.heartbeat();
       if (!await waitStop(750)) return;
-      // 最後の右リール: 4コマ手前から、減速しながら止める。
+      // 右はBIG・REGで同じ位置から減速し、最後の1コマで分岐する。
       board.classList.add("braking");
       const r3 = strips3[2];
       const right = STRIPS[2];
       r3.classList.remove("spinning");
       r3.style.transition = "none";
-      r3.style.transform = `translateY(${bty(right, line[2] + 4)}px)`;
+      r3.style.transform = `translateY(${bty(right, bonusLine(true)[2] + 4)}px)`;
       void r3.offsetWidth;
-      r3.style.transition = "transform 1.25s cubic-bezier(0.1, 0.62, 0.16, 1)";
+      // 終端ぎりぎりまで右の答えを読ませない。軽減時は中間位置を止め絵にする。
+      const still = document.body.classList.contains("reduce-shake") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!still) {
+        r3.style.transition = "transform .83s cubic-bezier(.28,.37,.65,.8)";
+        r3.style.transform = `translateY(${bty(right, bonusLine(true)[2] + 1.5)}px)`;
+        if (!await waitStop(830)) return;
+        r3.style.transition = "transform .42s cubic-bezier(.22,.35,.3,1)";
+      } else if (!await waitStop(390)) return;
       r3.style.transform = `translateY(${bty(right, line[2])}px)`;
-      const landed = await waitStop(1280, () => {
+      const landed = await waitStop(still ? 40 : 450, () => {
         r3.style.transition = "none";
         r3.style.transform = `translateY(${bty(right, line[2])}px)`;
       });
@@ -1484,6 +1556,7 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt,
       SE.slotStop(2);
     }
     board.classList.remove("reach", "braking");
+    cut.dataset.bonus = bonus;
     if (portrait) {
       // 斜めなら左上・中段・右下、通常なら中段だけに着地の光を当てる。
       strips3.forEach((strip, i) => {
@@ -1491,6 +1564,7 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt,
       });
       stopCelebration = startCelebration(cut, bonus);
     }
+    if (portrait) label.insertAdjacentHTML("beforeend", bonusEmblem(bonus));
     board.classList.add("done", bonus);
     aim.textContent = diagonal ? "斜め7揃い！！" : isBig ? "赤7・赤7・赤7！！" : "赤7・赤7・BAR";
     labelText.textContent = bonus === "freeze" ? "FREEZE BONUS" : isBig ? "BIG BONUS" : "REGULAR BONUS";
@@ -1498,17 +1572,17 @@ async function alignBonus(isBig, line, result, mode, lampPattern, lampStartedAt,
     SE.slotFinale(bonus);
     if (state === owner) {
       if (alive()) setStops(line);
-      owner.reel.shown = line;
+      if (!result.sample) owner.reel.shown = line;
       const portraitReel = portrait && cut.closest('#stage[data-portrait-scene="reel"]');
       if (bonus === "freeze") {
         board.append(el("div.rc-zone.rc-freeze-sub", { text: "ロングフリーズ！" }));
       } else if (result.zone) {
-        const text = "ココタンタイム！";
+        const text = `${ZONE_NAME}！`;
         if (portraitReel) board.append(el("div.rc-zone", { text }));
         else bubble(text, 2600);
       }
       // 揃った時点の実増加を使う。精算済みの保留を再生しても applyReward は二重に加算しない。
-      if (portraitReel && result.expMode) {
+      if (!result.sample && portraitReel && result.expMode) {
         applyReward(result);
         if (result.xp > 0) board.append(bonusExpBadge(result.xp, isBig));
       }
@@ -1534,7 +1608,7 @@ const REVERSE_TIMINGS = [
 async function reverseReels(reels, positions, line) {
   const animations = [];
   try {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (document.body.classList.contains("reduce-shake") || matchMedia("(prefers-reduced-motion: reduce)").matches) {
       await sleep(650);
       return;
     }
@@ -1575,7 +1649,7 @@ async function presentReverse(r, owner, reels) {
     SE.heartbeat();
     await reverseReels(reels, positions, line);
     if (state !== owner) return;
-    state.reel.shown = line;
+    if (!r.sample) state.reel.shown = line;
     host.classList.remove("reverse-spin");
     lampOn(r);
     bubble("ポワッ！", 0, "powa");
@@ -1597,11 +1671,11 @@ async function presentFreeze(r, owner, reels) {
     if (state !== owner) return;
     const line = bonusLine(true);
     setStops(line);
-    owner.reel.shown = line;
+    if (!r.sample) owner.reel.shown = line;
     await alignBonus(true, line, r, "landed", "rainbow", null, false);
   } finally {
     restoreBgm();
-    if (state === owner) {
+    if (state === owner && !r.sample) {
       bubble("フリーズ！ すごいの引いたね！", 3000);
       announce(r);
     }
@@ -1609,6 +1683,7 @@ async function presentFreeze(r, owner, reels) {
 }
 
 async function freezeFilm(host, owner, reels) {
+  warmFlight();
   const cut = el("div.reel-cutin.freeze");
   let stopFlight;
   try {
@@ -1660,7 +1735,7 @@ const rateText = (spins, hits) => hits > 0 && spins > 0 ? `1/${(spins / hits).to
 
 function counterSummary(stats) {
   const { spins = 0, big = 0, reg = 0, bell = 0, cherry = 0, replay = 0, freeze = 0, history = [] } = stats;
-  const partial = !!stats.partial || (stats.period != null && !stats.history);
+  const partial = !!stats.partial || (stats.period != null && !stats.history) || (spins > 0 && stats.maxGap == null);
   const current = stats.current ?? (partial ? null : 0);
   const maxGap = partial ? null : stats.maxGap || 0;
   const rows = [
@@ -1668,7 +1743,7 @@ function counterSummary(stats) {
     [partial ? "BB＋RB" : "ボーナス合算", big + reg + (partial ? 0 : freeze)],
     ["チェリー", partial ? null : cherry], ["ベル", bell], ["リプレイ", partial ? null : replay],
   ].map(([label, count]) => [label, count, rateText(spins, count)]);
-  return { spins, big, reg, freeze, rows, current, maxGap, history, partial };
+  return { spins, big, reg, freeze, rows, current, maxGap, history, partial, lastAction: stats.lastAction };
 }
 
 /** ノートの数字（表示用・純粋関数）。BIGはプレミアとチェリー重複BIGを含む */
@@ -1683,6 +1758,7 @@ export function noteSummary(reel) {
       ...n, spins: reel?.count || 0, big: reelBigCount(n), reg: (n.reg || 0) + (n.overlapReg || 0),
       current: reel?.bonusGap || 0,
     }),
+    gallery: n.gallery || {},
     freezeLog: n.freezeLog || [],
     period,
     periodStats: {
@@ -1699,28 +1775,40 @@ export function noteSummary(reel) {
 // 遊び方カード（#639 オーナー「店にあるスロットのラミネートくらい文字を減らして」）。
 // 短い見出し＋ひとこと＋絵。確率の数字は出さない（#634）。
 // art: "lamp"=光ったココタン／図柄の配列=リールの図柄／"cue"=青緑赤の色見本
-const LEGACY_REWARD_GUIDE = { head: "ハズレでも", body: "能力は少し伸びる。天井で必ず当たる" };
-const EXP_REWARD_GUIDE = { head: "その行動の報酬", body: "チェリー・ベル・ボーナスで経験値アップ。ハズレ・リプレイはなし" };
+const LEGACY_REWARD_GUIDE = { head: "ハズレでも", body: "能力は少し伸びる 天井で必ず当たる" };
+const EXP_REWARD_GUIDE = { head: "レベルで変わる上乗せ", body: "チェリー・ベル・ボーナスで経験値を獲得 ハズレ・リプレイはなし" };
 export const GUIDE = [
-  { head: "ポワッと光ったら当たり", body: "体がオレンジに光ればボーナス！ 点滅しても当たりだよ", art: "lamp" },
+  { head: "ポワッと光ったら当たり", body: "黒い炭がオレンジに変わればボーナス！", art: "lamp" },
   { head: "BIG", body: "7・7・7", art: ["seven", "seven", "seven"] },
   { head: "REG", body: "7・7・BAR", art: ["seven", "seven", "bar"] },
-  { head: "次ゲーム予告", body: "色文字が出たら、次のゲームの当たりに期待！", art: "cue" },
+  { head: "次ゲーム予告", body: "色文字が出たら 次のゲームの当たりに期待！", art: "cue" },
   LEGACY_REWARD_GUIDE,
+  { head: "もう1回転", body: "水滴が3つ揃うと再遊技 体力はそのまま 1行動で合計4回転まで", art: ["replay", "replay", "replay"] },
+  { head: "左下のチェリー", body: "左だけに止まるとチャンス 少し待って光ればボーナスも！", art: ["cherry"] },
+  { head: "記録の見方", body: "1Gは1回転 ハマりは前の当たりからの回転数 棒を押すと詳細へ" },
+  { head: ZONE_NAME, body: `BIGやフリーズのあとは${JUG_REN.games}回転、当たりやすくなるよ！ 残りは「記録」で確認` },
   { head: "設定1〜6", body: "大きいほど当たりやすい（必ず当たるわけではない）" },
-  { head: "設定が変わる", body: "前回の抽選から7日／章が変わると選び直し。同じ設定や低い設定もある" },
+  { head: "設定が変わる", body: "前回の抽選から7日／章が変わると選び直し 同じ設定や低い設定もある" },
   { head: "ガックン", body: "リールがガクッ＝章の始まり・設定変更後・ロード後の合図" },
-  { head: "設定のヒント", body: "奇数・偶数のヒントは本当。次の当たりは確定ではない" },
+  { head: "設定のヒント", body: "奇数・偶数のヒントは本当 次の当たりは確定ではない" },
 ];
 /** 現在の成長モードに合わせたノートの遊び方。 */
 export function guideTiles() {
-  return growthEnabled() ? GUIDE.map((g) => g === LEGACY_REWARD_GUIDE ? EXP_REWARD_GUIDE : g) : GUIDE;
+  if (!growthEnabled()) return GUIDE;
+  const level = state?.growth?.level || 1;
+  const base = role => slotExpForLevel(role, level);
+  return GUIDE.flatMap(g => g !== LEGACY_REWARD_GUIDE ? [g] : [
+    EXP_REWARD_GUIDE,
+    { head: `Lv.${level} の基本EXP`, body: `チェリー +${base("cherry")} ／ ベル +${base("bell")}` },
+    { head: `Lv.${level} のボーナス`, body: `REG +${base("reg")} ／ BIG +${base("big")} ／ フリーズ +${base("freeze")}` },
+    { head: "実際の上乗せ", body: "重複時はボーナス分のみ 勘や上限を反映した分は「記録」で確認" },
+  ]);
 }
 const DETAIL_GUIDE = [
-  { head: "先ポワと後ポワ", body: "レバーと同時に光る先ポワ、止まってから光る後ポワがあるよ" },
-  { head: "揃え直し", body: "光ったあとのもうひと回転は精算用。新しい抽選ではないよ" },
-  { head: "天井の気配", body: "長く光らなくても、必ず当たる天井があるよ。近づくとココタンがそわそわ" },
-  { head: "ヒントの読み方", body: "「いち、さん、ご」は奇数、「に、よん、ろく」は偶数。元気なだけでは高設定とは限らないよ" },
+  { head: "先ポワと後ポワ", body: "レバーと同時に光る先ポワ 止まってから光る後ポワがあるよ" },
+  { head: "揃え直し", body: "光ったあとのもうひと回転は精算用 新しい抽選ではないよ" },
+  { head: "天井の気配", body: "長く光らなくても 必ず当たる天井があるよ 近づくとココタンがそわそわ" },
+  { head: "ヒントの読み方", body: "「いち さん ご」は奇数 「に よん ろく」は偶数 元気なだけでは高設定とは限らないよ" },
 ];
 const CUE_JA = { blue: "青", green: "緑", red: "赤" };
 
@@ -1749,12 +1837,17 @@ function noteDigits(count) {
     html: `<svg viewBox="0 0 ${value.length * 36 - 8} 50" stroke="currentColor" stroke-width="5" focusable="false">${art}</svg>` });
 }
 
-const periodDate = since => since ? `第${since.chapter}章 DAY${displayDay(since)}から` : "";
+function noteDay(record) {
+  const day = displayDay(record);
+  return Number.isInteger(record.chapter) && Number.isInteger(day) ? `第${record.chapter}章 DAY${day}` : "—";
+}
+const periodDate = since => since ? `${noteDay(since)}から` : "";
 
-function noteRecords(summary, zoneLeft) {
+function noteRecords(summary, zoneLeft, detail, play) {
   const { current, past } = summary.periodStats;
-  const controls = el("div.rn-controls", { onclick: e => e.stopPropagation() });
+  const controls = el("div.rn-controls");
   const records = el("div.rn-records");
+  const album = albumButton(summary.gallery, detail, noteDay, play);
   // 期間集計のない旧セーブでも、最初に残っている記録を見せる。
   let scope = !current && !past.length && summary.spins ? "total" : "current";
   let index = 0;
@@ -1773,8 +1866,8 @@ function noteRecords(summary, zoneLeft) {
     const previous = scope === "past";
     const stats = previous ? past[index] : current;
     if (previous && !stats) {
-      period.textContent = "リセットすると、ここに前の台データが残るよ。";
-      records.replaceChildren();
+      period.textContent = "リセットすると ここに前の台データが残るよ";
+      records.replaceChildren(album);
       return;
     }
     if (previous) {
@@ -1787,49 +1880,63 @@ function noteRecords(summary, zoneLeft) {
         : periodDate(summary.settingSince) || "最初の回転から";
     }
     const data = scope === "total" ? summary : counterSummary(stats || {});
-    records.replaceChildren(noteCounter(data, previous, scope === "current" ? zoneLeft : 0));
+    records.replaceChildren(noteCounter(data, previous, previous ? 0 : zoneLeft, album, detail, play));
   };
   controls.append(tabs, period);
   render();
   return el("div", [controls, records]);
 }
 
-function noteCounter(s, previous, zoneLeft) {
-  // 棒の高さは当たるまでの回転数。新しい順の履歴と同じ並びで、未記録は補わない。
-  const peak = Math.max(CEILING.mainRun + 1, ...s.history.map(h => h.games));
-  const chart = s.history.length ? el("div.rn-chart", { "aria-hidden": "true" }, s.history.map(h =>
+function noteCounter(s, previous, zoneLeft, album, detail, play) {
+  const peak = Math.max(4, ...s.history.map(h => h.games || 0));
+  const view = (h, i) => e => {
+    const host = e.currentTarget.closest(".rn-cols");
+    for (const button of host.querySelectorAll("[data-hit]")) {
+      button.setAttribute("aria-pressed", String(Number(button.dataset.hit) === i));
+    }
+    detail("当たり履歴", historyDetail(h, STRIPS, noteDay(h), play), e.currentTarget);
+  };
+  const chart = s.history.length ? el("div.rn-chart", s.history.map((h, i) =>
     el(`div.k-${h.kind.toLowerCase()}`, [
-      el("b", { text: h.games }),
-      el("i", { style: { "--bar": `${100 * h.games / peak}%` } }),
-      el("strong", { text: h.kind[0] }),
+      el("button", {
+        type: "button", dataset: { hit: i }, onclick: view(h, i),
+        "aria-label": `${i + 1}件目 ${h.kind} ${h.games}Gの詳細`,
+      }, [
+        el("b", { text: h.games ?? "—" }),
+        el("i", { style: { "--bar": `${100 * (h.games || 0) / peak}%` } }),
+        el("strong", { text: h.kind[0] }),
+      ]),
     ])
   )) : null;
-  // 連チャンは何連目かの数字だけ（×3）。履歴は新しい順なので、古い側へ続く連の数を数える
-  const renCount = (i) => { let n = 1; while (s.history[i]?.ren) { n += 1; i += 1; } return n; };
   const history = s.history.length
     ? el("ol.rn-history", s.history.map((h, i) => el(`li.k-${h.kind.toLowerCase()}`, [
-      el("b", [h.kind, h.ren ? el("span.rn-ren", { text: `×${renCount(i)}`, title: `${renCount(i)}連` }) : null]),
-      el("span", { text: `${h.games}G` }), el("small", { text: `第${h.chapter}章 DAY${displayDay(h)}` }),
+      el("button", { type: "button", dataset: { hit: i }, onclick: view(h, i) }, [
+        el("b", [h.kind === "PREMIUM" ? "プレミア" : h.kind,
+          h.chain > 1 ? el("span.rn-ren", { text: `×${h.chain}`, title: `${h.chain}連` }) : null]),
+        el("span", h.games == null ? "—" : `${h.games}G`),
+        el("small", noteDay(h)),
+        el("span", { "aria-hidden": "true", text: "›" }),
+      ]),
     ])))
-    : el("p.rn-empty", { text: s.partial ? "保存された履歴はありません" : previous ? "この期間は当たりなし" : "まだ当たりはないよ。光るのを待とう！" });
+    : el("p.rn-empty", s.partial ? "保存された履歴はありません" : previous ? "この期間は当たりなし" : "まだ当たりはないよ 光るのを待とう！");
   return el("div.rn-cols", [
     el("section.rn-counter", [
-      zoneLeft > 0 ? el("p.rn-caption", { text: `ココタンタイム中！ あと${zoneLeft}回転は当たりやすいよ。` }) : null,
+      lastAction(s, zoneLeft, previous),
       el("div.rn-scores", s.rows.slice(0, 3).map(([label, count, rate]) =>
-        el("div", [el("b", { text: label }), noteDigits(count), el("span", { text: rate })]))),
+        el("div", [el("b", label), noteDigits(count), el("span", rate)]))),
       el("div.rn-games", [["総回転", s.spins], [previous ? "最終ハマり" : "現在のハマり", s.current], ["最大ハマり", s.maxGap]].map(([label, count]) =>
-        el("span", [label, el("b", { text: count == null ? "—" : `${count}G` })]))),
-      el("p.rn-caption", { text: "1Gは1回転。ハマりは前のボーナスからの回転数だよ。" }),
-      chart ? el("div.rn-chart-head", ["当たりまでの回転数", el("span", { text: "新 → 旧" })]) : null,
+        el("span", [label, el("b", count == null ? "—" : `${count}G`)]))),
+      chart ? el("div.rn-chart-head", ["当たりまでのG数", el("span", "新 → 旧　タップで詳細")]) : null,
       chart,
-      s.partial ? el("p.rn-caption", { text: "旧版で記録されなかった項目は「—」。履歴は更新後の分のみ。" }) : null,
-      !s.partial && s.freeze ? el("p.rn-caption", { text: `合算にはフリーズ${s.freeze}回を含む` }) : null,
+      s.partial ? el("p.rn-caption", "旧版の未記録は「—」 履歴は記録のある分のみ") : null,
+      !s.partial && s.freeze ? el("p.rn-caption", `合算にはフリーズ${s.freeze}回を含む`) : null,
     ]),
-    el("section", [el("h3", { text: "小役・リプレイ" }),
-      el("p.rn-setting", { text: `リプレイは体力を使わずもう1回転。1行動で合計${REPLAY_CHAIN_MAX}回転まで。` }),
-      el("table.rn-table", s.rows.slice(3).map(([label, count, rate]) =>
-        el("tr", [el("th", { text: label }), el("td", { text: count == null ? "—" : `${count}回` }), el("td", { text: rate })])))]),
-    el("section", [el("h3", { text: "当たり履歴（新しい順）" }), history]),
+    el("div.rn-ledger", [el("b", "C.STATION"), album]),
+    el("section", [el("h3", "当たり履歴　新しい順"), history]),
+    el("section", [el("h3", "小役・リプレイ"),
+      el("table.rn-table", s.rows.slice(3).map(([label, count, rate], i) =>
+        el("tr", [el("th", [el(`i.sym.sym-${["cherry", "bell", "replay"][i]}`), label]),
+          el("td", count == null ? "—" : `${count}回`), el("td", rate)])))]),
   ]);
 }
 
@@ -1839,7 +1946,7 @@ function settingTable(current) {
     el("th", { text: label, scope: "row" }),
     ...[big, reg, big + reg, bell].map(weight => el("td", { text: rateText(spins, weight) })),
   ]);
-  return el("table.rn-odds", { "aria-label": "設定別の基本確率" }, [
+  return el("table.rn-odds", { "aria-label": "通常時の理論値" }, [
     el("thead", [el("tr", ["設定", "BB", "RB", "BB＋RB", "ベル"].map(text => el("th", { text, scope: "col" })))]),
     el("tbody", Object.entries(SETTINGS).map(([setting, cfg]) => row(setting, TOTAL_WEIGHT, cfg))),
     current ? el("tfoot", [row("今回", current.spins, current)]) : null,
@@ -1847,23 +1954,37 @@ function settingTable(current) {
 }
 
 function noteHints(s) {
-  const hints = list => el("ul.rn-hints", list.map(h => el("li", { text: `第${h.chapter}章 DAY${displayDay(h)}「${h.text}」` })));
+  // 分類は聞いた一言の種類だけで決める。内部設定は表示に渡さない。
+  const marks = {
+    odd: "確定　奇数", even: "確定　偶数", ge2: "確定　2以上", ge4: "確定　4以上", six: "確定　6",
+    low: "傾向　低め", high: "傾向　高め", neutral: "雑談",
+  };
+  const hints = list => el("ul.rn-hints", list.map(h => {
+    const kind = SETTING_HINTS.find(item => item.lines.includes(h.text))?.id;
+    return el("li", [
+      el("div.rn-line", [
+        el("b", { text: marks[kind] ?? "—", dataset: { hint: kind ?? "unknown" } }),
+        el("span", noteDay(h)),
+      ]), `「${h.text}」`,
+    ]);
+  }));
   return el("section.rn-setting-box", [
     el("h3.rn-hint-head", { text: s.settingSince ? `今の設定のヒント（${periodDate(s.settingSince)}）` : "今の設定のヒント" }),
     s.currentHints.length ? hints(s.currentHints)
-      : el("p.rn-empty", { text: "まだないよ。設定が変わったときや、ボーナスのあとに出ることがあるよ" }),
-    el("h3", { text: "設定別の基本確率" }),
-    el("p.rn-setting", { text: "高設定ほどREG（RB）がBIG（BB）に近づき、設定6で同率。少ない回転では偏るよ。" }),
+      : el("p.rn-empty", { text: "まだないよ 設定が変わったときや ボーナスのあとに出ることがあるよ" }),
+    el("h3", { text: "通常時の理論値" }),
+    el("p.rn-setting", { text: "高設定ほどREG（RB）がBIG（BB）に近づき 設定6で同率 少ない回転では偏るよ" }),
     settingTable(s.periodStats.current),
-    s.periodStats.current ? el("p.rn-setting", { text: `「今回」は今の設定で回した${s.periodStats.current.spins}Gの実績だよ。` }) : null,
-    el("p.rn-setting", { text: "チェリーと同時に当たったボーナスも含むよ。特別な大当たり（プレミア）はBBに数えるよ。天井やBIG直後などは確率が変わるよ。" }),
-    s.pastHints.length ? el("h3", { text: "過去のヒント" }) : null,
-    s.pastHints.length ? hints(s.pastHints) : null,
+    s.periodStats.current ? el("p.rn-setting", { text: `「今回」は今の設定で回した${s.periodStats.current.spins}Gの実績だよ` }) : null,
+    el("p.rn-setting", { text: "重複当選はBBかRBに プレミアの出目はBBに含みます フリーズは記録の合算のみ 天井やBIG直後は確率が変わります" }),
+    s.pastHints.length ? el("details.rn-past", [
+      el("summary", "過去のヒントを見る"), hints(s.pastHints),
+    ]) : null,
     el("h3", { text: "演出の見方" }), guideCard(DETAIL_GUIDE),
     el("h3", { text: "設定のしくみ" }),
-    el("p.rn-setting", { text: `設定は秘密。${s.settingChanges ? `これまでに${s.settingChanges}回選び直したよ。` : ""}前回の抽選から${SETTING_DAYS}日たつか、章が変わると選び直すよ。同じ設定でも台データはリセット。「記録」で過去と累計を見られるよ。` }),
-    el("p.rn-setting", { text: `基本の配分　${Object.entries(SETTINGS).map(([id, setting]) => `設定${id} ${setting.weight}%`).join(" ／ ")}。高設定ほどベルとボーナスが出やすい。` }),
-    el("p.rn-setting", { text: `リールが止まる特別演出「フリーズ」は1セーブにつき${FREEZE_CONTROL.maxPerSave}回まで。持ち物を引き継ぐ周回では、回数も引き継ぐ。` }),
+    el("p.rn-setting", { text: `設定は秘密 ${s.settingChanges ? `これまでに${s.settingChanges}回選び直したよ ` : ""}前回の抽選から${SETTING_DAYS}日たつか 章が変わると選び直すよ 同じ設定でも台データはリセット 「記録」で過去と累計を見られるよ` }),
+    el("p.rn-setting", { text: `基本の配分　${Object.entries(SETTINGS).map(([id, setting]) => `設定${id} ${setting.weight}%`).join(" ／ ")} 高設定ほどベルとボーナスが出やすい` }),
+    el("p.rn-setting", { text: `リールが止まる特別演出「フリーズ」は1セーブにつき${FREEZE_CONTROL.maxPerSave}回まで 持ち物を引き継ぐ周回では 回数も引き継ぐ` }),
   ]);
 }
 
@@ -1872,7 +1993,11 @@ export function openNote() {
   const owner = state, summary = noteSummary(owner.reel);
   SE.click?.();
   return new Promise((resolve) => {
+    const stack = [];
+    let closed = false;
     const close = () => {
+      if (closed) return;
+      closed = true;
       unsubscribe();
       window.removeEventListener("keydown", onKey);
       if (box.parentElement === layers.modal) {
@@ -1893,17 +2018,51 @@ export function openNote() {
       }
       if (e.key !== "Escape" || e.repeat) return;
       e.preventDefault();
+      if (stack.length) return back();
       SE.cancel?.();
       close();
     };
     const review = el("button.rn-review", { type: "button", text: "ココタンの説明をもう一度", dataset: { test: "reel-note-review" },
       onclick: async () => {
         SE.click?.();
+        const top = panel.scrollTop;
         const read = await showIntro({ review: true });
         if (!read || state !== owner || layers.modal.childElementCount) return close();
-        mount(review);
+        mount(review, top);
       } });
-    const pages = [noteRecords(summary, owner.reel.zoneLeft), el("div.rn-guide", [review, guideCard()]), noteHints(summary)];
+    // 保存データを作り直さず、元の紙面・スクロール・押した札をまとめて復帰させる。
+    const play = async (id, trigger) => {
+      if (!box.isConnected || !summary.gallery[id]?.count) return;
+      const top = panel.scrollTop;
+      box.remove();
+      if (!layers.modal.childElementCount) layers.modal.classList.remove("show");
+      try {
+        await previewEffect(id);
+      } finally {
+        if (!closed && state === owner && !layers.modal.childElementCount) mount(trigger, top);
+        else close();
+      }
+    };
+    const detail = (title, body, trigger) => {
+      stack.push({ node: content.firstElementChild, top: panel.scrollTop, trigger });
+      const button = el("button.rn-back", { type: "button", text: "‹ 戻る", onclick: back });
+      content.replaceChildren(el("div.rn-detail", [
+        el("div.rn-detail-head", [button, el("b", title)]), body,
+      ]));
+      next.textContent = stack.length > 1 ? "図鑑に戻る" : "記録に戻る";
+      panel.scrollTop = 0;
+      button.focus({ preventScroll: true });
+      SE.click?.();
+    };
+    const back = () => {
+      const { node, top, trigger } = stack.pop();
+      content.replaceChildren(node);
+      next.textContent = stack.length ? "記録に戻る" : `${labels[page + 1]}へ　›`;
+      panel.scrollTop = top;
+      trigger.focus({ preventScroll: true });
+      SE.cancel?.();
+    };
+    const pages = [noteRecords(summary, owner.reel.zoneLeft, detail, play), el("div.rn-guide", [review, guideCard()]), noteHints(summary)];
     const labels = ["記録", "遊び方", "設定・ヒント"];
     const nav = el("nav.rn-nav", { "aria-label": "スロノート" }, labels.map((text, i) =>
       el("button", { type: "button", text, onclick: () => show(i) })));
@@ -1924,6 +2083,7 @@ export function openNote() {
     const unsubscribe = on("hud", () => { if (state !== owner) close(); });
     let page = 0;
     const show = i => {
+      stack.length = 0;
       page = i;
       [...nav.children].forEach((btn, index) => btn.setAttribute("aria-pressed", String(index === page)));
       content.replaceChildren(pages[page]);
@@ -1934,9 +2094,10 @@ export function openNote() {
         nav.children[page].focus({ preventScroll: true });
       }
     };
-    const mount = focus => {
+    const mount = (focus, top = 0) => {
       layers.modal.replaceChildren(box);
       layers.modal.classList.add("show");
+      panel.scrollTop = top;
       focus.focus({ preventScroll: true });
     };
     show(0);
@@ -1944,7 +2105,8 @@ export function openNote() {
     window.addEventListener("keydown", onKey);
     // 従来の本文タップでのページ送りも残す。見出しの札と説明の再生は独立。
     box.onclick = e => {
-      if (e.target.closest(".rn-head, .rn-review")) return;
+      if (e.target !== next && (stack.length || e.target.closest(".rn-head, button, details, .rn-controls, .rn-history, .rn-chart"))) return;
+      if (stack.length) return back();
       if (page + 1 < pages.length) show(page + 1);
       else close();
     };
@@ -2052,13 +2214,13 @@ function showIntro({ review = false } = {}) {
       steps.textContent = bonus ? "02 / 02" : "01 / 02";
       title.textContent = bonus ? "ポワッと光ったら当たり！" : "体力を使う自由行動のあとに自動で回転！";
       text.textContent = bonus
-        ? "体がポワッとオレンジに光ったらボーナス！ 点滅しても当たりだよ。"
-        : review ? "ボクはココタン！ 体力を使って行動したら、あとはボクにまかせてね！"
-          : "ボクはココタン！ C.STATION公式アプリ『ポワッとココタン』、インストール完了〜！";
+        ? "黒い炭がポワッとオレンジに光ったらボーナス！ 点滅しても当たりだよ"
+        : review ? "ボクはココタン！ 体力を使って行動したら あとはボクにまかせてね！"
+          : "ボクはココタン！ C.STATION公式アプリ『ポワッとココタン』 インストール完了〜！";
       diagram.replaceChildren(introIllustration(bonus, expMode));
       tip.replaceChildren(...(bonus
-        ? [expMode ? "ベルが3つ揃うか、左にチェリーで経験値！" : "ハズレでも能力は少し伸びるよ！", "記録はメニューの「スロノート」へ！"]
-        : ["追加の体力は不要。止めるのもボクにおまかせ！"]).map(line => el("div", line)));
+        ? [expMode ? "ベルが3つ揃うか 左にチェリーで経験値！" : "ハズレでも能力は少し伸びるよ！", "記録はメニューの「スロノート」へ！"]
+        : ["追加の体力は不要 止めるのもボクにおまかせ！"]).map(line => el("div", line)));
       const trial = owner.flags._pakki_first_spin_pending && !owner.reel.count && !owner.reel.pending.length;
       next.textContent = !bonus ? "次へ" : review ? "ノートへ戻る" : trial ? "体力を使わずに1回まわす" : "説明を閉じる";
     };
@@ -2095,6 +2257,31 @@ function showIntro({ review = false } = {}) {
     next.focus({ preventScroll: true });
     SE.phone();
   });
+}
+
+// 図鑑の見本は本物の描画だけを借りる。保留・抽選・示唆・既読・セーブには触れない。
+export async function previewEffect(id) {
+  const owner = state;
+  if (!owner || busy || ![...PREMIUM_LAMP_PATTERNS, ...PREMIUM_REEL_PATTERNS, "centerCherry", "triple", "freeze"].includes(id)) return;
+  const role = id === "freeze" ? "freeze" : ["centerCherry", "triple"].includes(id) ? "rare" : "big";
+  const stops = id === "triple" ? [...PAKKI_STOPS] : id === "centerCherry" ? [MIDDLE_CHERRY_STOP, 4, 5] : [LEFT_BAR_AIM_STOP, 3, 12];
+  const sample = { n: -1, sample: true, role, stops, variant: "after", premium: role !== "big", effect: id, pres: "beat" };
+  const previous = widget;
+  const host = el("div.reel-night.show", [el("div.rn-label", "演出図鑑　見本再生")]);
+  host.style.pointerEvents = "auto";
+  host.addEventListener("click", event => event.stopPropagation());
+  widget = buildWidget();
+  host.append(widget);
+  layers.fx.append(host);
+  busy = true;
+  try {
+    setStops([LEFT_BAR_AIM_STOP, 1, 2]);
+    await presentSpin(sample, false);
+  } finally {
+    host.remove();
+    widget = previous;
+    busy = false;
+  }
 }
 
 /** 演出確認用: 役を偽造して演出だけ再生（カウンタ・報酬は動かさない）。__remake.reel.force("big", "before") */

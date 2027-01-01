@@ -1,6 +1,6 @@
 // Set B: established asset IDs, PC/touch UI, fixed night variants and real window rain.
 import assert from "node:assert/strict";
-import { suite, storageSnapshot, assertFits } from "./browser/support.mjs";
+import { sourceStageSuite, storageSnapshot, assertFits } from "./browser/support.mjs";
 
 const cases = [
   ["bg_c_station_day", "day", "naru", "ch1_meet_rivals"],
@@ -22,7 +22,7 @@ const cases = [
 // ほかの絵は今までどおり 1920×1080。
 const EXPECTED_SIZE = { bg_tournament_stage: [1024, 2048], bg_fookah_showroom: [756, 1344] };
 
-await suite("ch1-facility-art", async check => {
+await sourceStageSuite("ch1-facility-art", async check => {
   for (const [device, viewport] of [["pc", { width: 1920, height: 1080 }], ["touch", { width: 844, height: 390 }]]) {
     for (const [id, time, speaker, dialogue] of cases) {
       await check(`${device}-${id}`, async page => {

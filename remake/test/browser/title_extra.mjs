@@ -416,4 +416,4 @@ await suite("title_extra", async (check) => {
     await page.locator(t("extra-close")).tap();
     await page.locator(t("extra-screen")).waitFor({ state: "detached" });
   }, { ...portrait, isMobile: true, hasTouch: true });
-}, { entry: new URL("?look=vertical", baseURL).href, readySelector: t("vt-title-new") });
+}, { isMobile: false, hasTouch: false, entry: new URL("?look=vertical", baseURL).href, readySelector: t("vt-title-new") });

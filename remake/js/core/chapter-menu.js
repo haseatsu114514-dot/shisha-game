@@ -4,7 +4,7 @@ import { returnToTitle } from "../scenes/saves.js";
 
 /** タイトルへ戻るときに、controllerの中断前にonLeaveを呼ぶ。 */
 export function createChapterMenu({
-  current, test, title, body = "読み終えた場面から再開できます。", showConfig = true,
+  current, test, title, body = "読み終えた場面から再開できます", showConfig = true,
   rulesAvailable = () => false, rulesLabel = "規則書", onLeave,
 }) {
   return async function openMenu(owner) {

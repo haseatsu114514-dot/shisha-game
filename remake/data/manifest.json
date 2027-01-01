@@ -1,6 +1,6 @@
 {
  "_comment": "自動生成。編集しない。再生成: python3 remake/tools/build_manifest.py",
- "generated": "2026-12-26 03:12 UTC",
+ "generated": "2026-12-28 19:50 UTC",
  "portraits": {
   "adam": {
    "faces": [
@@ -615,8 +615,6 @@
   "bg_street_overcast_day.png",
   "bg_street_overcast_night.png",
   "bg_title.png",
-  "bg_tokyo_benten_day.png",
-  "bg_tokyo_benten_night.png",
   "bg_tokyo_map_day.png",
   "bg_tokyo_map_night.png",
   "bg_tokyo_map_tall_day.png",
@@ -3371,7 +3369,13 @@
   "bgm_trpg_shark.mp3",
   "bgm_trpg_space.mp3",
   "bgm_trpg_stage.mp3",
+  "bgm_vs_afterglow.mp3",
+  "bgm_vs_duel.mp3",
+  "bgm_vs_plan.mp3",
   "bgm_vs_select.mp3",
+  "bgm_vs_street.mp3",
+  "bgm_vs_vote.mp3",
+  "bgm_vs_win.mp3",
   "bgm_window.mp3",
   "bgm_world_stage.mp3",
   "bgm_yuzugaya.mp3",
@@ -3499,8 +3503,6 @@
   "backgrounds/bg_street_overcast_day.png",
   "backgrounds/bg_street_overcast_night.png",
   "backgrounds/bg_title.png",
-  "backgrounds/bg_tokyo_benten_day.png",
-  "backgrounds/bg_tokyo_benten_night.png",
   "backgrounds/bg_tokyo_map_day.png",
   "backgrounds/bg_tokyo_map_night.png",
   "backgrounds/bg_tokyo_map_tall_day.png",

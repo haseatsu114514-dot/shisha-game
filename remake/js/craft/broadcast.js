@@ -140,7 +140,7 @@ export function block(cs, step) {
   clearComments();
   const bc = DB.broadcast || {};
   const plan = cs.chapter === 4 && step === "mix" ? { sakura: "桜", peach: "桃", tea: "茶" }[state.flags?._ch4_strategy] : null;
-  if (plan) tickerSay(`ココタン「出発前に選んだ${plan}の方針で、配合に入ったァ！」`);
+  if (plan) tickerSay(`ココタン「出発前に選んだ${plan}の方針で 配合に入ったァ！」`);
   else if (bc.mc?.[step]) tickerSay(`ココタン「${bc.mc[step]}」`);
 }
 

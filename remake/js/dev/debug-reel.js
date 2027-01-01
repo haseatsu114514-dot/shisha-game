@@ -195,7 +195,7 @@ export async function openDebugReel(host, signal) {
   const screen = el("section.dbg-reel-screen", { dataset: { test: "debug-reel-screen", portraitLive: "reel" }, "aria-label": "ココタンスロット（デバッグ試遊）" }, [
     el("header.dbg-reel-head", [
       el("h2", { text: "ポワッとココタン（デバッグ試遊）" }),
-      el("p.dbg-reel-sub", { text: "使い捨ての状態で動作します。本編の状態・セーブには触れず、閉じると破棄されます。" }),
+      el("p.dbg-reel-sub", { text: "使い捨ての状態で動作します 本編の状態・セーブには触れず 閉じると破棄されます" }),
       statsEl,
     ]),
     el("div.dbg-reel-stage", [cabinet]),

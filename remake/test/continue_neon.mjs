@@ -1,5 +1,6 @@
 // 参照UI専用: 1080p/720p/スマホ、顔の保護、実時計HUD、軽減・停止・キーボード。
 // CHROME_EXECUTABLE_PATH=/usr/bin/chromium node remake/test/continue_neon.mjs
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -92,34 +93,25 @@ try {
     assert(safe.hudOutsideFace && safe.imagesLoaded);
   }
   console.log("PASS: generated brush title / frames, dynamic labels, face protection and 1080p / 720p / phone");
-  // #2190 P24: the first count is an animation, so show that before it reaches infinity.
-  const limitNote = page.locator(".go-limit-note");
-  for (const { width, height, minFont } of [{ width: 1180, height: 740, minFont: 16 }, { width: 844, height: 390, minFont: 12 }]) {
-    await resize({ width, height });
-    await mount({ variant: 0, context: { lossOrdinal: 1 } });
-    assert(await limitNote.isVisible(), "the initial unlimited-time explanation must be visible");
-    assert.equal(await limitNote.textContent(), "初回は時間制限なし（カウントは演出です）");
-    assert.equal((await reading()).count, "20", "keep the initial countdown animation");
-    assert.match(await page.locator(".go-time-announcement").textContent(), /初回は時間制限がありません/);
-    const noteLayout = await limitNote.evaluate(note => {
-      const box = note.getBoundingClientRect(), stage = document.querySelector(".gameover").getBoundingClientRect();
-      const separate = other => { const r = other.getBoundingClientRect(); return box.right <= r.left || box.left >= r.right || box.bottom <= r.top || box.top >= r.bottom; };
-      return { inside: box.left >= stage.left && box.right <= stage.right && box.top >= stage.top && box.bottom <= stage.bottom,
-        insideViewport: box.left >= 0 && box.right <= innerWidth && box.top >= 0 && box.bottom <= innerHeight,
-        separate: [...document.querySelectorAll(".go-clock,.go-dialogue,.end-actions")].every(separate),
-        renderedFont: parseFloat(getComputedStyle(note).fontSize) * stage.width / 1280 };
-    });
-    assert(noteLayout.inside && noteLayout.insideViewport && noteLayout.separate && noteLayout.renderedFont >= minFont,
-      `${width}×${height}: ${JSON.stringify(noteLayout)}`);
+  // 初回も再挑戦と同じ20秒。期限前は選べ、0で一度だけ戻る。
+  for (const viewport of [{ width: 1180, height: 740 }, { width: 844, height: 390 }]) {
+    await resize(viewport);
+    for (const lossOrdinal of [1, 2]) {
+      await mount({ variant: 0, context: { lossOrdinal } });
+      assert.equal(await page.locator(".go-limit-note").count(), 0);
+      assert.equal((await reading()).count, "20");
+      assert.match(await page.locator(".go-time-announcement").textContent(), /20秒以内に選択/);
+      await page.clock.runFor(19900);
+      assert.equal((await reading()).count, "1");
+      assert.deepEqual(await page.evaluate(() => __decisions), []);
+      await page.clock.runFor(100);
+      assert.equal((await reading()).count, "0");
+      assert.equal(await page.locator(".gameover").getAttribute("data-phase"), "gameover");
+      await page.clock.runFor(2500);
+      assert.deepEqual(await page.evaluate(() => __decisions), ["title"]);
+    }
   }
-  await page.clock.runFor(21000);
-  assert.equal((await reading()).count, "∞");
-  assert(await limitNote.isVisible(), "the explanation remains visible after the animated count");
-  assert.deepEqual(await page.evaluate(() => __decisions), [], "the first count must not choose automatically");
-  await mount({ variant: 0, context: { lossOrdinal: 2 } });
-  assert(await limitNote.isHidden(), "repeat losses must not show the unlimited-time explanation");
-  assert.match(await page.locator(".go-time-announcement").textContent(), /20秒以内に選択/);
-  console.log("PASS: first-loss unlimited-time note readable and within viewport at 1180×740 / 844×390; animation and repeat-loss deadline announcement preserved");
+  console.log("PASS: first and repeat losses enforce the same 20-second deadline");
   // #590: measure the actual scaled target, feedback handoff, guard and both callbacks.
   const saved = await page.evaluate(async () => JSON.stringify({ state: (await import("./js/core/state.js")).state, storage: { ...localStorage } }));
   for (const viewport of [{ width: 1280, height: 720 }, { width: 844, height: 390 }, { width: 667, height: 375 }, { width: 390, height: 844 }]) {
@@ -154,7 +146,7 @@ try {
       assert(await page.locator(".go-letter").evaluateAll(letters => letters.every(n => n.classList.contains("go-on"))));
       if (process.env.SHOTS && choice === "retry" && !reducedMotion) {
         fs.mkdirSync(process.env.SHOTS, { recursive: true });
-        await page.screenshot({ path: `${process.env.SHOTS}/proceed-${viewport.width}.png` });
+        await savePortrait(page, { path: `${process.env.SHOTS}/proceed-${viewport.width}.png` });
       }
       await page.evaluate(() => document.querySelector(".go-proceed").click());
       assert.equal(await page.locator(".gameover").getAttribute("data-phase"), "leaving", "next press leaves after the full reaction");
@@ -248,8 +240,8 @@ try {
     assert.equal((await reading()).count, "3");
     assert.deepEqual(await page.evaluate(() => __decisions), []);
     await page.clock.runFor(3000);
-    assert.equal(await page.locator(".gameover").getAttribute("data-phase"), lossOrdinal === 1 ? "speaking" : "gameover");
-    if (lossOrdinal === 1) assert.equal((await reading()).count, "∞");
+    assert.equal(await page.locator(".gameover").getAttribute("data-phase"), "gameover");
+    assert.equal((await reading()).count, "0");
   }
   // Measure every visible input after stage scaling, including narrow portrait viewports.
   for (const viewport of [{ width: 844, height: 390 }, { width: 667, height: 375 },

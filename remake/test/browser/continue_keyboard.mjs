@@ -1,4 +1,5 @@
 // #590: actual native button keyboard activation, focus order and held-key boundaries.
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -81,7 +82,7 @@ try {
     await page.keyboard.press('ArrowLeft'); assert.equal(await focus(), 'retry');
     await page.locator('.gameover img').evaluateAll(imgs => Promise.all(imgs.map(i => i.decode())));
     await page.clock.runFor(700);
-    await page.screenshot({ path: `${out}/${touch ? 'touch' : 'pc'}-${reducedMotion ? 'reduced' : 'normal'}.png` });
+    await savePortrait(page, { path: `${out}/${touch ? 'touch' : 'pc'}-${reducedMotion ? 'reduced' : 'normal'}.png` });
 
     // A key held before this screen must neither choose on repeat nor on Space release.
     for (const key of ['Enter', ' ']) {

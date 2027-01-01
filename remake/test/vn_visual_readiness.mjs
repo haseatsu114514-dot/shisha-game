@@ -1,6 +1,6 @@
 // SKIPでも未読込の表情を出さず、CGと場面転換が終わってから次へ進む。
 import assert from "node:assert/strict";
-import { baseURL, suite } from "./browser/support.mjs";
+import { baseURL, sourceStageSuite } from "./browser/support.mjs";
 
 async function prepare(page) {
   await page.evaluate(async () => {
@@ -20,7 +20,7 @@ async function prepare(page) {
   });
 }
 
-await suite("vn-visual-readiness", async (check) => {
+await sourceStageSuite("vn-visual-readiness", async (check) => {
   for (const [label, viewport] of [["portrait-pc", { width: 1280, height: 720 }], ["portrait-mobile", { width: 844, height: 390 }]]) {
     await check(label, async page => {
       await prepare(page);
@@ -57,7 +57,7 @@ await suite("vn-visual-readiness", async (check) => {
     page.on("request", request => { if (request.url().endsWith(`/${id}.webp`)) requests.push(request.url()); });
     await page.evaluate(id => {
       window.scene = V.engine.play({ dialogue_id: "ch3-portrait", lines: [
-        { type: "show_cg", cg_id: id }, { text: "少年は絵を伏せた " },
+        { type: "show_cg", cg_id: id }, { text: "少年は絵を伏せた。" },
       ] });
     }, id);
     await page.locator(`.vt-cg.tall[data-cg="${id}"]`).waitFor();
@@ -110,12 +110,12 @@ await suite("vn-visual-readiness", async (check) => {
       };
       requestAnimationFrame(sample);
       window.scene = V.engine.play({ dialogue_id: "skip-curtain", lines: [
-        { speaker: "sumi", text: "家へ帰る" },
+        { speaker: "sumi", text: "家へ帰る。" },
         { type: "bg", bg: "bg_home" },
         { type: "choice", choices: [{ text: "休む" }] },
       ] });
     });
-    await page.waitForFunction(() => document.querySelector(".vn-text").textContent === "家へ帰る");
+    await page.waitForFunction(() => document.querySelector(".vn-text").textContent === "家へ帰る。");
     await page.locator('[data-test="vn-skip"]').click();
     await page.locator('[data-test="choice-0"]').waitFor();
     await page.waitForFunction(() => audit.ended !== null);

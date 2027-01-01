@@ -1,10 +1,11 @@
 // #533: 見比べて確定・針穴の残留・目印と光の分離を本番の工程で操作する。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { suite, assertFits, storageSnapshot, baseURL } from "./support.mjs";
+import { sourceStageSuite, assertFits, storageSnapshot, baseURL } from "./support.mjs";
 const shots = process.env.SHOTS;
 if (shots) fs.mkdirSync(shots, { recursive: true });
-const capture = async (page, name) => { if (shots) await page.screenshot({ path: `${shots}/${name}.png` }); };
+const capture = async (page, name) => { if (shots) await savePortrait(page, { path: `${shots}/${name}.png` }); };
 const click = (page, selector, touch) => touch ? page.locator(selector).tap() : page.locator(selector).click();
 async function demoKeyboardLoop(page) {
   await page.waitForFunction(() => document.activeElement?.classList.contains("bench-demo-skip"));
@@ -48,7 +49,7 @@ async function setup(page) {
     await F.session.openBench(F.cs).ready;
   });
 }
-await suite("craft-materials", async check => {
+await sourceStageSuite("craft-materials", async check => {
   for (const [device, touch, options] of [["pc", false, {}], ["touch", true,
     { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" }]]) {
     await check(`${device}-foil-free-lid-shows-vent-guidance`, async page => {
@@ -286,7 +287,9 @@ await suite("craft-materials", async check => {
       await assertFits(page, ".foil, .hr-side, .hr-punch, .hr-row");
       // #2937: 凡例・集計・採点の説明は「?」へ。基本画面には置かない。
       assert.equal(await page.locator(".foil-legend, .hr-score, .hr-combo, .hr-role").count(), 0, "Foil base screen must stay uncluttered");
-      assert.equal(await page.locator('.bench-guide-extra[data-test="hole-guide"] li').count(), 6);
+      const guideItems = page.locator('.bench-guide-extra[data-test="hole-guide"] li');
+      assert.deepEqual(await guideItems.evaluateAll(items => items.map(item => item.querySelector("b")?.textContent)),
+        ["狙う", "押し加減", "次へ", "吸い感", "採点", "外周", "中周"]);
       // リング開始時も一刺しの後も、目印の手前から中央まで通常400ms。3連続ごとに同じリングで加速する。
       const slow = await page.evaluate(() => F.common.skill.slow(F.cs) * 1.3);
       const centerMs = combo => 400 * slow / (1 + Math.min(4, Math.floor(combo / 3)) * 0.04);

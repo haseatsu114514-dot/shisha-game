@@ -27,12 +27,12 @@ export function chapterFourStaffNight(value) {
   if (!daily(value)) return null;
   const record = chapterFourStaffWork(value), today = day(value);
   if (today === 3 && !read(value, CH4_STAFF_IDS.notice))
-    return { id: "notice", label: "明日の搬入確認", beat: "宿へ戻ると、会場から道具の受け渡しの連絡が届いていた。" };
+    return { id: "notice", label: "明日の搬入確認", beat: "宿へ戻ると 会場から道具の受け渡しの連絡が届いていた" };
   if (today === 4 && read(value, CH4_STAFF_IDS.notice) && !record?.preparation?.read)
-    return { id: "preparation", label: "会場を開ける人たち", beat: "連絡のあった共用ブースへ、借りる道具を受け取りに向かう。" };
+    return { id: "preparation", label: "会場を開ける人たち", beat: "連絡のあった共用ブースへ 借りる道具を受け取りに向かう" };
   // 片づけの後の合間（serviceBreak）を読み終えるまでが、DAY9の夜の仕事
   if (today === 9 && record?.preparation?.read && !(record.service?.read && read(value, CH4_STAFF_IDS.serviceBreak)))
-    return { id: "service", label: "海の向こうで、一人に出す", beat: "道具を受け取った共用ブースで、あのスタッフに声をかけられた。" };
+    return { id: "service", label: "海の向こうで 一人に出す", beat: "道具を受け取った共用ブースで あのスタッフに声をかけられた" };
   return null;
 }
 
@@ -136,10 +136,10 @@ export async function runChapterFourStaffNight(value, { read: readScene, adjust,
 
 // 作り直しを頼んだ時は、台を戻す代わりに水を運び、事情を伝えている。休憩から再開しても同じ記録を使う。
 const FAILED_SERVICE = Object.freeze({
-  service_check: "最初のご希望を聞いてからも、お客さんの様子を確かめていましたね",
-  service_check_reply: "はい。最初に聞くだけじゃ、分からないこともありました",
-  service_check_lesson: "途中でも、短い言葉で確かめるのが大事ですね",
-  service_recall: "うん。途中でも、お客さんと話したよ",
+  service_check: "最初のご希望を聞いてからも お客さんの様子を確かめていましたね",
+  service_check_reply: "はい 最初に聞くだけじゃ 分からないこともありました",
+  service_check_lesson: "途中でも 短い言葉で確かめるのが大事ですね",
+  service_recall: "うん 途中でも お客さんと話したよ",
 });
 
 /** 中断後の実選択だけを復元し、後日の記憶も完了した体験から組み立てる。読み取りでは保存を変えない。 */

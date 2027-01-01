@@ -24,7 +24,7 @@ export const CH4_FINAL_RIVAL_SHIFT = 1.4;
 // 世界大会の熟練度加点を抑えた分、相手の補正も小さくする。開始済みの試合は従来通り。
 function tastingRivalShift(craft) {
   if (!tournamentFormat(craft)) return 1.2;
-  return craft.levelFinal ? -1.05 : -.6;
+  return craft.levelFinal ? -1.05 : -1.2;
 }
 // 世界大会では元の工程別の実力を4割残す（なるの中盤、シェイクの終盤）。
 export const CH4_RIVAL_FORM_SHARE = 0.6;

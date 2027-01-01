@@ -63,14 +63,14 @@ export const chapterFourNoorEveDate = value => {
 const CH4_NOOR_STAR = Object.freeze({
   win: Object.freeze([
     { type: "bg", bg: "res://assets/backgrounds/bg_dubai_cafe_salim_day.png" },
-    { speaker: "", face: "", text: "地図を開く前に、カフェ・オアシスの前で手を振る人が見えた。" },
-    { speaker: "noor", face: "smile", text: "おかえり、ハジメ。迷わなかった？" },
-    { speaker: "hajime", face: "smile", text: "はい。星、一つで十分でした" },
-    { speaker: "", face: "", text: "グラスを二つ、軽く合わせた。ひと口飲んだら、やっと「ただいま」が出た。" },
+    { speaker: "", face: "", text: "地図を開く前に カフェ・オアシスの前で手を振る人が見えた" },
+    { speaker: "noor", face: "smile", text: "おかえり ハジメ 迷わなかった？" },
+    { speaker: "hajime", face: "smile", text: "はい 星 一つで十分でした" },
+    { speaker: "", face: "", text: "グラスを二つ 軽く合わせた ひと口飲んだら やっと「ただいま」が出た" },
   ]),
   loss: Object.freeze([
-    { speaker: "", face: "", text: "ヌールさんから写真が一枚届いた。湯気の立つグラスが二つ。" },
-    { speaker: "hajime", face: "normal", text: "……今、行きます" },
+    { speaker: "", face: "", text: "ヌールさんから写真が一枚届いた 湯気の立つグラスが二つ" },
+    { speaker: "hajime", face: "normal", text: "……今 行きます" },
   ]),
 });
 

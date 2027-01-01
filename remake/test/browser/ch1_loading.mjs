@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import {suite, storageSnapshot as rawStorageSnapshot} from './support.mjs';
+import {sourceStageSuite, storageSnapshot as rawStorageSnapshot} from './support.mjs';
 // #1950: 既読SKIPのため、読んだ台詞の記録（suien_remake_seen_dialogue_lines）は意図して保存される。
 // ここで守るのはセーブ等それ以外の保存が読み込み待ちで変わらないこと。
 const SEEN_LINES_KEY='suien_remake_seen_dialogue_lines';
@@ -31,7 +31,7 @@ async function remember(page,label) {
   measurements.push({label,...row});return row;
 }
 
-try { await suite('ch1-loading',async check=>{
+try { await sourceStageSuite('ch1-loading',async check=>{
   for(const [device,options] of [['touch',{viewport:{width:844,height:390},isMobile:true,hasTouch:true}]]) {
     await check(`${device}-warm-scene`,async page=>{
       await prepare(page);
@@ -124,7 +124,7 @@ try { await suite('ch1-loading',async check=>{
       await page.route('**/chr_minto_ura_normal.webp',async route=>{await held;await route.continue();});
       try {
         await page.evaluate(()=>{L.stop=new AbortController();L.start=performance.now();
-          L.play=L.vn.play({dialogue_id:'loading_required',lines:[{text:'お姉さんが入ってきた ',portrait:'oneesan',portrait_face:'ura_normal'},
+          L.play=L.vn.play({dialogue_id:'loading_required',lines:[{text:'お姉さんが入ってきた。',portrait:'oneesan',portrait_face:'ura_normal'},
             {type:'choice',choices:[{text:'話を聞く',next:'end'}]}],branches:{end:[]}},{signal:L.stop.signal});});
         await page.locator('[data-test="vn-loading"]').waitFor();
         for(let i=0;i<5;i++){await page.keyboard.press('Enter');await page.mouse.click(500,450);}

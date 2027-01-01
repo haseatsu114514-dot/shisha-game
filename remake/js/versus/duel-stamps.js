@@ -1,17 +1,26 @@
 import { el } from "../core/util.js";
 import { STAMPS, MAX_TAPS, STAMP_WINDOW, validStamp } from "./stamps.js";
 import { playStampSound } from "./stamp-sound.js";
+import { duelFaceUrl } from "./duel-face.js";
+import { hasDotPortrait } from "./guests.js";
 
 const KEY = "suien_vs_stamp_mute";
+const stampLines = character => STAMPS[character] ?? STAMPS.hajime;
 
 function sticker(id, character) {
+  // 専用のドット絵がない選手は、対戦中と同じ本人の顔札を使う。
   const art = el("img.vd-emote", {
-    src: `img/ui/versus/stamps/${character}-${id}.webp`, alt: "", draggable: "false",
+    src: hasDotPortrait(character) ? `img/ui/versus/stamps/${character}-${id}.webp` : duelFaceUrl(character),
+    alt: "", draggable: "false",
   });
   // 回線が不安定でも台詞と連打の操作は残す。
-  art.onerror = () => { art.style.visibility = "hidden"; };
+  const hideArt = () => { art.style.visibility = "hidden"; };
+  art.onerror = character === "kuraudo" ? () => {
+    art.onerror = hideArt;
+    art.src = duelFaceUrl(character);
+  } : hideArt;
   return el("span.vd-sticker", { dataset: { stamp: id } }, [
-    art, el("b", STAMPS[character][id]),
+    art, el("b", stampLines(character)[id]),
   ]);
 }
 
@@ -22,6 +31,7 @@ export function createStamps(players, side, room) {
   let stopSound;
   let sent = 0, cleared = 0, shown = 0;
   const character = players[side].character;
+  const lines = stampLines(character);
   let last = -Infinity, phase = "start";
   try { muted = localStorage.getItem(KEY) === "1"; } catch { /* この試合だけ */ }
   const bubble = el("div.vd-bubble", { role: "status" });
@@ -69,7 +79,7 @@ export function createStamps(players, side, room) {
     quick = id;
     if (id) {
       trigger.replaceChildren(sticker(id, character).firstChild, el("b", "長押し"));
-      trigger.setAttribute("aria-label", STAMPS[character][id] + "を送る。長押しか下矢印で変更");
+      trigger.setAttribute("aria-label", lines[id] + "を送る。長押しか下矢印で変更");
     } else {
       trigger.replaceChildren(...defaultIcon);
       trigger.setAttribute("aria-label", "スタンプ");
@@ -81,9 +91,9 @@ export function createStamps(players, side, room) {
     choosing = change;
     backdrop = false;
     heading.textContent = change ? "セット" : "スタンプ";
-    hint.textContent = change ? "選んでセット。次のタップで送信" : "選んで送信。スタンプボタン長押しでセット";
+    hint.textContent = change ? "選んでセット 次のタップで送信" : "選んで送信 スタンプボタン長押しでセット";
     unset.hidden = !quick;
-    if (!grid.childElementCount) for (const id of Object.keys(STAMPS[character])) {
+    if (!grid.childElementCount) for (const id of Object.keys(lines)) {
       grid.append(el("button", { type: "button", value: id,
         onclick: () => choosing ? select(id) : send(id) }, [sticker(id, character)]));
     }
@@ -180,7 +190,7 @@ export function createStamps(players, side, room) {
       const art = sticker(id, players[seat].character);
       tag = el("small", text);
       if (own) bubble.replaceChildren(el("button.vd-repeat", {
-        type: "button", "aria-label": STAMPS[character][id] + "をもう一度送る",
+        type: "button", "aria-label": lines[id] + "をもう一度送る",
         onclick: () => send(id),
       }, [tag, art]));
       else bubble.replaceChildren(tag, art);

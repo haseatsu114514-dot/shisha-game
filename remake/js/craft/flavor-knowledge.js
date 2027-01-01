@@ -12,11 +12,11 @@ export const KNOWLEDGE_MAX = 5;
 // その★で新しく分かること（★1は買ったばかり）。特徴の札で使う。熟練度アップの通知には載せない。
 export const KNOWLEDGE_UNLOCKS = MASTERY_UNLOCKS;
 export const KNOWLEDGE_STAGES = Object.freeze({
-  1: "使い始めの葉。特徴はざっくり分かる",
-  2: "少し使った葉。熱の合わせ方が分かってきた",
-  3: "使い慣れてきた葉。強さと適温幅が分かる",
-  4: "よく知った葉。得意な温度帯まで分かる",
-  5: "知り尽くした葉。持ちの良さまで分かる",
+  1: "使い始めの葉 特徴はざっくり分かる",
+  2: "少し使った葉 熱の合わせ方が分かってきた",
+  3: "使い慣れてきた葉 強さと適温幅が分かる",
+  4: "よく知った葉 得意な温度帯まで分かる",
+  5: "知り尽くした葉 持ちの良さまで分かる",
 });
 const clampLevel = level => Math.max(1, Math.min(KNOWLEDGE_MAX, Math.floor(Number(level) || 1)));
 
@@ -31,9 +31,9 @@ export function roughRange(value, level) {
 /** 葉の持ち（mix_life → 開始時の葉の枚数で言う。枚数の物差しは leafCountFromLife が正）。 */
 export function leafLifeLabel(flavor) {
   const count = leafCountFromLife(Number(flavor?.mix_life));
-  if (count >= 4.5) return "長持ち。少し吸いすぎても持ちこたえる";
-  if (count <= 3.5) return "傷みやすい。吸いすぎに気をつける";
-  return "ふつう。吸いすぎれば傷む";
+  if (count >= 4.5) return "長持ち 少し吸いすぎても持ちこたえる";
+  if (count <= 3.5) return "傷みやすい 吸いすぎに気をつける";
+  return "ふつう 吸いすぎれば傷む";
 }
 
 /** 熟練度 level（1〜5）の時に分かっている情報。見せない所は null。 */

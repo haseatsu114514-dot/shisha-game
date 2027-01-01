@@ -32,8 +32,8 @@ export function diceShop(root, state, { isCurrent, onBought }) {
           el("i", { text: active ? "装備中" : item === next ? "次の段階" : item.diceTier < tier ? "購入済み" : "" }),
         ]);
       })),
-      el("p.trpg-dice-note", { text: "順に買い替えると、次の卓から効果が上がります。出る目は変わりません。" }),
-      el("p.trpg-dice-note", { text: "盛り上がりが3・6・10に届くと勢いが付き、次の判定に＋4。水晶は最初から勢いが1つ付きます。" }),
+      el("p.trpg-dice-note", { text: "順に買い替えると 次の卓から効果が上がります 出る目は変わりません" }),
+      el("p.trpg-dice-note", { text: "盛り上がりが3・6・10に届くと勢いが付き 次の判定に＋4 水晶は最初から勢いが1つ付きます" }),
     ] });
     if (!panel || !next) return;
     const ok = gearStatus(state, next.id).ok;

@@ -61,7 +61,7 @@ if (mode === 'star') registerHooks({ load(url, context, nextLoad) {
   const loaded = nextLoad(url, context);
   if (!url.endsWith('/core/stats.js')) return loaded;
   const source = String(loaded.source);
-  const current = 'return (step(key) - 1) / 9;';
+  const current = 'return (step(key, matchStats) - 1) / 9;';
   assert.equal(source.split(current).length, 2, 'tier01 source changed: update the legacy comparison');
   return { ...loaded, source: source.replace(current, 'return (star(key) - 1) / 4;') };
 }});

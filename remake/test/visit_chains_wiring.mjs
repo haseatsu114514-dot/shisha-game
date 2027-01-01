@@ -547,7 +547,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
     visitAffinity: () => 5, affinityLevel: () => 0, spendableMoney, finaleAtVisit: () => false,
     consultLessons: async () => {}, nextDubaiBondStory: () => null, DUBAI_LETTER_AGAIN: [], DUBAI_LETTER_DAYS: 2,
     CH5_CAMEL_MEET: { scene: "ch5_camel_meet" }, CH4_CAMEL_SCENE_FILES: { ch4_camel_race: [] }, SHEIKH_BOND_IDS: [], TAIYO_BOND_IDS: [],
-    CAMEL_DAILY_SPOT_ID: "camel", MOSQUE_VISITING_HOURS: {}, CAFE_TASTE_IDS: [],
+    CAMEL_DAILY_SPOT_ID: "camel", CAFE_TASTE_IDS: [],
     // クリーク沿いの場面の束（SPV03・ch4-dubai-local.js）。台本の一覧は配列で読むので、空で差し込む
     CREEK_SCENES: { day: [], night: [] }, CREEK_SPOT_IDS: [], CREEK_TURN: "dubai_creek", creekSpotScenes: () => ({}), quietTurn: () => null,
     chainStageAt: chains.chainStageAt, chainVisitDue, playChainStage,
@@ -763,7 +763,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
   shown = [];
   await call();
   assert.equal(played.at(-1), "ch5_chain_pair_2");
-  assert(shown.some(t => t === "だから目を閉じた だそうだ"), "1段目の答えが返る");
+  assert(shown.some(t => t === "「だから目を閉じた」だそうだ"), "1段目の答えが返る");
   assert(chains.chainFinished(state, "ch5_sheikh_pair"));
   state.finales = { sheikh: { route: "friend" }, da_silva: { route: "friend" } };
   for (const spot of [sheikh, taiyo]) assert.equal(dubaiBondHasNew(spot), true, "締めくくりの後も未読の話がある");
@@ -780,7 +780,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
     modal: async options => { modalCalls.push(options.title); return options.className === "ch4-cafe-order" ? "omakase" : innPick; },
     addMoney: n => { state.money += n; }, addStamina: n => { state.stamina += n; }, earnStat() {}, gainAffinity() {},
     affinityLevel: () => 0, visitAffinity: () => 5, spendableMoney: value => value.money, finaleAtVisit: () => false,
-    consultLessons: async () => {}, canReflect: () => false,
+    consultLessons: async () => {},
     CH4_PLACE_BG: { inn: "bg_inn" }, CH4_SCENE_BG: {}, DUBAI_DEADLINES, NARU_TALK_DEADLINES, CH4_DAILY_EVE_DAY: 13, CH4_FREE_SCENE_IDS: [],
     chapterFourProgress: value => value.flags._ch4, syncChapterFourDay() {}, chapterFourSecondAvailable: () => false,
     camelDailySpot: () => null, desertDailySpots: () => [], desertDailySpotById: () => null,
@@ -911,7 +911,7 @@ const { chainVisitDue, playChainStage, loadVisitChains } = playModule.ns;
     layers: { hud: { firstElementChild: null } }, setBg: async () => {}, toast() {}, play, readDialogues, showHud() {},
     modal: async config => { options.splice(0, options.length, ...config.options); return mukaiPick(config.options); },
     addMoney() {}, addStamina: n => { state.stamina += n; }, earnStat() {}, gainAffinity() {}, earnSceneCompletion() {},
-    TOKYO_VISIT_COST: 3500, spendableMoney: value => value.money, canReflect: () => false, consultLessons: async () => {},
+    TOKYO_VISIT_COST: 3500, spendableMoney: value => value.money, consultLessons: async () => {},
     loadStoryRoutes: async () => ({}), availableOptionalScenes: () => [], chapterThreeOutingCandidates: () => [],
     availableChapterThreeTrials: () => [], loverMilestonesDue: () => [], questionVisitDue: () => false, finaleAtVisit: () => false,
     OUTING_DIALOGUE_IDS: [], ROOM_REST_IDS: [], OUTINGS_FLAG: "_ch3_outings", outingCounts: value => value.flags._ch3_outings || {}, mukaiShiftPay: () => 10000,

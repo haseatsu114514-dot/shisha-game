@@ -1,6 +1,7 @@
 // #382: saved-lover UI routes, NOT new-game reachability of later-chapter characters.
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 import { onlyPart } from "./part.mjs";
 
 async function prepare(page, id = "tsumugi", legacy = false) {
@@ -32,7 +33,7 @@ async function prepare(page, id = "tsumugi", legacy = false) {
 }
 
 const modes = [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]];
-await suite("lover-date-route", async check => {
+await sourceStageSuite("lover-date-route", async check => {
   check = onlyPart(check);
   const run = check;
   check = (...args) => !process.env.TEST_CASES || args[0].includes(process.env.TEST_CASES) ? run(...args) : Promise.resolve();
@@ -61,7 +62,7 @@ await suite("lover-date-route", async check => {
         await press(page, `[data-test="lime-chat-${id === "minto" ? "minto_private" : id}"]`);
         await page.locator('[data-test="reply-0"]:not([disabled])').waitFor();
         await assertFits(page, ".lime-actions .lime-reply");
-        if (id === "tsumugi") await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/${mode}-tsumugi-invitation.png` });
+        if (id === "tsumugi") await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/${mode}-tsumugi-invitation.png` });
         await press(page, '[data-test="reply-0"]');
         await press(page, '[data-test="phone-next"]'); await press(page, '[data-test="phone-close"]');
         const booked = await page.evaluate(() => structuredClone(D.core.state.pendingInvite));
@@ -75,7 +76,7 @@ await suite("lover-date-route", async check => {
         for (let n = 0; n < 100; n++) {
           if (await page.locator(".vn-choice").count()) {
             await assertFits(page, ".vn-choice");
-            await page.screenshot({ path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/${mode}-${id}-date-choice.png` });
+            await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser"}/${mode}-${id}-date-choice.png` });
             await press(page, `.vn-choice:nth-child(${choice + 1})`); chosen = true;
           } else if (await page.evaluate(() => !document.querySelector("#vn.active"))) break;
           else await press(page, ".vn-box");
@@ -162,7 +163,7 @@ await suite("lover-date-route", async check => {
       assert.equal(result.day, 5); assert.equal(result.dates, 1);
       assert.equal(result.choices, 0, "an everyday date has no choice");
       assert.match(result.bg, /kemurikusa\.png$/, "the first everyday date is at KEMURIYA");
-      assert.match(result.lines[0], /『KEMURIYA』で、.+といつもの一台を分け合う。$/);
+      assert.match(result.lines[0], /『KEMURIYA』で .+といつもの一台を分け合う$/);
       assert.deepEqual(result.lines.slice(1, 4), result.kemuriya);
       assert.equal(result.lastDate, 4); assert.equal(result.count, 8); assert.equal(result.savedCount, 8);
       assert.equal(result.pending, null); assert(result.pts > result.beforePts, "affinity from the date");

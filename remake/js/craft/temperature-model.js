@@ -482,9 +482,9 @@ export function makerMixProfile(cs, flavorById = DB.flavorById) {
 // ---------------------------------------------------------------- 機材性能比較・初心者向けリアル用語ガイド
 
 export const EQUIP_CATEGORY_GUIDE = Object.freeze({
-  bowl: "ボウル（ハガル）：フレーバー（葉）を詰める器。容量と材質で「適温の広さ・味の濃さ・温まる速さ」が変わる。",
-  hms: "HMD（ヒートマネジメント）：ボウルの上に載せて炭を入れる金属製の蓋。適温帯の広さや熱安定が変わる。",
-  charcoal: "炭（チャコール）：熱源。フラット（平型）とキューブ（角型）では、熱の持ちと燃える時間が違う。",
+  bowl: "ボウル（ハガル）：フレーバー（葉）を詰める器 容量と材質で「適温の広さ・味の濃さ・温まる速さ」が変わる",
+  hms: "HMD（ヒートマネジメント）：ボウルの上に載せて炭を入れる金属製の蓋 適温帯の広さや熱安定が変わる",
+  charcoal: "炭（チャコール）：熱源 フラット（平型）とキューブ（角型）では 熱の持ちと燃える時間が違う",
 });
 
 const flatThreePower = coalWarmth({ equip: { charcoal: "flat_charcoal" } }).power;
@@ -492,140 +492,140 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
   ...Object.fromEntries(rokuroSpecs.map(spec => {
     const structure = spec.family === "phunnel" ? "中央1穴のファンネル" : "底に5穴あるストレート";
     return [spec.id, Object.freeze({ ...spec, type: "bowl", bowlType: spec.family, warmup: `容量${spec.capacity}g`, hold: `示温釉・${spec.quirk}`,
-      summary: `自分で挽いた${structure}。熱で藍から朱へ色が移る示温釉で、蒸らし温度の目安が洞察★${spec.insightBonus}つ分細かく読める。${spec.quirkNote}。` })];
+      summary: `自分で挽いた${structure} 熱で藍から朱へ色が移る示温釉で 蒸らし温度の目安が洞察★${spec.insightBonus}つ分細かく読める ${spec.quirkNote}` })];
   })),
   silicone_bowl: Object.freeze({
     id: "silicone_bowl", type: "bowl", bowlType: "phunnel", capacity: 12, widthFactor: 1.00,
     steamRate: .94, pullRate: .84, aroma: "delicate",
     warmup: "標準（12g）", hold: "標準（基準）",
-    summary: "中央1穴のシリコン製ファンネル。熱が穏やかに入り、適温帯の感覚を掴みやすい。",
+    summary: "中央1穴のシリコン製ファンネル 熱が穏やかに入り 適温帯の感覚を掴みやすい",
   }),
   frost_silicone: Object.freeze({
     id: "frost_silicone", type: "bowl", bowlType: "phunnel", capacity: 14, widthFactor: EQUIP_WIDTH_FACTORS.bowl.frost_silicone,
     steamRate: .94, pullRate: .84, wobbleRate: .70, aroma: "delicate",
     warmup: "穏やか（14g）", hold: "味+8・持続+6",
-    summary: "シリコンの穏やかな熱の入り方を保ち、適温幅を8%広げる。低温向きのアメリカ系の葉は、適温の低めで香りが立つ。",
+    summary: "シリコンの穏やかな熱の入り方を保ち 適温幅を8%広げる 低温向きのアメリカ系の葉は 適温の低めで香りが立つ",
   }),
   hagal_80beat: Object.freeze({
     id: "hagal_80beat", type: "bowl", bowlType: "phunnel", capacity: 15, widthFactor: 1.08,
     steamRate: 1.05, pullRate: 1.08,
     warmup: "やや穏やか（15g）", hold: "高め（味+12・持続+9）",
-    summary: "中央1穴のファンネル構造。シロップが落ちず適温帯が+8%広がり、味の厚みと持ちも伸びる。",
+    summary: "中央1穴のファンネル構造 シロップが落ちず適温帯が+8%広がり 味の厚みと持ちも伸びる",
   }),
   nightside_premier_hagal: Object.freeze({
     id: "nightside_premier_hagal", type: "bowl", bowlType: "phunnel", capacity: 15, widthFactor: 1.12,
     pullRate: .82, coolingRate: .90, wobbleRate: .55,
     warmup: "やや穏やか（15g）", hold: "高め（味+12・持続+9）",
-    summary: "適温帯が+12%広がる精密ファンネルボウル。繊細なミックスでも温度を保ちやすい。",
+    summary: "適温帯が+12%広がる精密ファンネルボウル 繊細なミックスでも温度を保ちやすい",
   }),
   kumogama_phunnel: Object.freeze({
     id: "kumogama_phunnel", type: "bowl", bowlType: "phunnel", capacity: 16, widthFactor: 1.10,
     steamRate: .98, pullRate: .97, coolingRate: .92, aroma: "firstCare",
     warmup: "やや穏やか（16g）", hold: "高め（味+16・持続+12）",
-    summary: "中央の筒が高く、シロップが葉の下へ落ちにくいファンネル。適温帯が10%広く、16gまで詰められる。",
+    summary: "中央の筒が高く シロップが葉の下へ落ちにくいファンネル 適温帯が10%広く 16gまで詰められる",
   }),
   moon_phunnel: Object.freeze({
     id: "moon_phunnel", type: "bowl", bowlType: "phunnel", capacity: 18, widthFactor: EQUIP_WIDTH_FACTORS.bowl.moon_phunnel,
     steamRate: .98, pullRate: .97, coolingRate: .86, aroma: "firstCare",
     warmup: "やや穏やか（18g）", hold: "味+24・持続+18",
-    summary: "適温幅が15%広く、提供後も温かさが続く。提供と最初の調整を近い適温で終えるほど香りが残る。",
+    summary: "適温幅が15%広く 提供後も温かさが続く 提供と最初の調整を近い適温で終えるほど香りが残る",
   }),
   celestial_phunnel: Object.freeze({
     id: "celestial_phunnel", type: "bowl", bowlType: "phunnel", capacity: 19, widthFactor: EQUIP_WIDTH_FACTORS.bowl.celestial_phunnel,
     steamRate: .98, pullRate: .97, coolingRate: .82, aroma: "firstCare",
     warmup: "やや穏やか（19g）", hold: "味+28・持続+21",
-    summary: "適温幅が18%広く、月白よりも冷めにくい。提供と最初の調整を近い適温で終えるほど香りが残る。",
+    summary: "適温幅が18%広く 月白よりも冷めにくい 提供と最初の調整を近い適温で終えるほど香りが残る",
   }),
   suyaki_hagal: Object.freeze({
     id: "suyaki_hagal", type: "bowl", bowlType: "straight", capacity: 20, widthFactor: 0.90,
     steamRate: .90, pullRate: .90, coolingRate: .78,
     warmup: "ゆっくり（大容量20g）", hold: "最大（味+32・持続+24）",
     fitNote: "タヌキッシュリッド装着不可（ロートスHMD／アマバースト等を使用）",
-    summary: "底に5穴あるストレートハガル。適温帯が10%狭く、芯まで温めると厚みのある味を出せる。",
+    summary: "底に5穴あるストレートハガル 適温帯が10%狭く 芯まで温めると厚みのある味を出せる",
   }),
   obsidian_straight: Object.freeze({
     id: "obsidian_straight", type: "bowl", bowlType: "straight", capacity: 20, widthFactor: EQUIP_WIDTH_FACTORS.bowl.obsidian_straight,
     steamRate: .90, pullRate: .90, coolingRate: .72, wobbleRate: .75,
     warmup: "ゆっくり（20g）", hold: "味+32・持続+24",
     fitNote: "タヌキッシュリッド装着不可",
-    summary: "20gのストレート。適温幅が基準より6%広く、冷めにくい。調整中の温度のぶれを25%抑える。",
+    summary: "20gのストレート 適温幅が基準より6%広く 冷めにくい 調整中の温度のぶれを25%抑える",
   }),
   lotos_hagal: Object.freeze({
     id: "lotos_hagal", type: "hms", widthFactor: 1.00, stabilityBonus: 2,
     fitNote: "全ボウル対応・アルミなし可",
-    summary: "適温帯の広さの基準になるHMD。熱安定を+2補正する。",
+    summary: "適温帯の広さの基準になるHMD 熱安定を+2補正する",
   }),
   lotos_plus: Object.freeze({
     id: "lotos_plus", type: "hms", widthFactor: 1.04, stabilityBonus: 4,
     pullRate: .90, wobbleRate: .65,
     fitNote: "全ボウル対応・アルミなし可",
-    summary: "ロートスより適温帯が4%広く、熱安定が2高い。",
+    summary: "ロートスより適温帯が4%広く 熱安定が2高い",
   }),
   aurora_lotos: Object.freeze({
     id: "aurora_lotos", type: "hms", widthFactor: EQUIP_WIDTH_FACTORS.hms.aurora_lotos, stabilityBonus: 8,
     pullRate: .90, wobbleRate: .45,
     fitNote: "全ボウル対応",
-    summary: "熱安定+8。適温幅が10%広く、ロートスプラスと同じ穏やかな一口で温度のぶれをさらに抑える。",
+    summary: "熱安定+8 適温幅が10%広く ロートスプラスと同じ穏やかな一口で温度のぶれをさらに抑える",
   }),
   tanukish_lid: Object.freeze({
     id: "tanukish_lid", type: "hms", widthFactor: 1.08, stabilityBonus: 5,
     fitNote: "通常容量20gのストレートハガルを除くボウル",
-    summary: "ロートスより適温帯が8%広く、熱安定が3高い。",
+    summary: "ロートスより適温帯が8%広く 熱安定が3高い",
   }),
   winkwink_hagal: Object.freeze({
     id: "winkwink_hagal", type: "hms", widthFactor: 1.05, stabilityBonus: 4,
     steamRate: .94, pullRate: .94, coolingRate: .82, exchangeTime: 1.45,
     fitNote: "全ボウル対応",
-    summary: "20gのストレートにも載る大型タヌキッシュ。適温帯は基準より5%広く、熱安定を+4補正する。",
+    summary: "20gのストレートにも載る大型タヌキッシュ 適温帯は基準より5%広く 熱安定を+4補正する",
   }),
   crown_lid: Object.freeze({
     id: "crown_lid", type: "hms", widthFactor: EQUIP_WIDTH_FACTORS.hms.crown_lid, stabilityBonus: 6,
     steamRate: .94, pullRate: .94, coolingRate: .80,
     fitNote: "全ボウル対応",
-    summary: "20gのストレートにも載る保温蓋。適温幅を12%広げ、熱安定+6。炭交換は標準の速さ。",
+    summary: "20gのストレートにも載る保温蓋 適温幅を12%広げ 熱安定+6 炭交換は標準の速さ",
   }),
   amaburst_hms: Object.freeze({
     id: "amaburst_hms", type: "hms", widthFactor: 0.88, stabilityBonus: 0,
     steamRate: 1.08, pullRate: 1.15,
     fitNote: "全ボウル対応",
-    summary: "適温帯は基準より12%狭い。熱安定の補正は0。",
+    summary: "適温帯は基準より12%狭い 熱安定の補正は0",
   }),
   amber_amaburst: Object.freeze({
     id: "amber_amaburst", type: "hms", widthFactor: EQUIP_WIDTH_FACTORS.hms.amber_amaburst, stabilityBonus: 2,
     steamRate: 1.08, pullRate: 1.15,
     fitNote: "全ボウル対応",
-    summary: "アマバーストの高火力を保ち、適温幅は標準まで広がる。熱安定+2。炭交換は標準の速さ。",
+    summary: "アマバーストの高火力を保ち 適温幅は標準まで広がる 熱安定+2 炭交換は標準の速さ",
   }),
   flare_amaburst: Object.freeze({
     id: "flare_amaburst", type: "hms", widthFactor: EQUIP_WIDTH_FACTORS.hms.flare_amaburst, stabilityBonus: 3,
     steamRate: 1.08, pullRate: 1.15, exchangeTime: .75,
     fitNote: "全ボウル対応",
-    summary: "アマバーストと同じ高火力で、炭の交換時間を25%短縮。適温幅は基準より2%広く、熱安定+3。",
+    summary: "アマバーストと同じ高火力で 炭の交換時間を25%短縮 適温幅は基準より2%広く 熱安定+3",
   }),
   dr_kemuri_proto_hmd: Object.freeze({
     id: "dr_kemuri_proto_hmd", type: "hms", widthFactor: 1.06, stabilityBonus: 4,
     fitNote: "全ボウル対応",
-    summary: "チャコール博士の試作の銀の蓋。適温帯が+6%広がり、葉が傷んだときの適温帯の縮みを半分にする。",
+    summary: "チャコール博士の試作の銀の蓋 適温帯が+6%広がり 葉が傷んだときの適温帯の縮みを半分にする",
   }),
   flat_charcoal: Object.freeze({
     id: "flat_charcoal", type: "charcoal", widthFactor: 1.04, power: flatThreePower, response: 1.00, burnRisk: 0, smokeBonus: 0,
     warmup: `穏やか・安定（火力×${flatThreePower.toFixed(2)}）`, responseLabel: "標準（1口ずつ微調整しやすい）",
-    summary: "平型のココナッツ炭。適温帯が広く（×1.04）、追加の焦げリスクが0。香りを守り、低温〜標準帯の葉を丁寧に仕上げるのに向く。",
+    summary: "平型のココナッツ炭 適温帯が広く（×1.04） 追加の焦げリスクが0 香りを守り 低温〜標準帯の葉を丁寧に仕上げるのに向く",
   }),
   dense_flat_charcoal: Object.freeze({
     id: "dense_flat_charcoal", type: "charcoal", widthFactor: 1.06, power: flatThreePower, response: 1.00, burnRisk: 0, smokeBonus: 0,
     warmup: `穏やか・安定（火力×${flatThreePower.toFixed(2)}）`, responseLabel: "標準（1口ずつ微調整しやすい）",
-    summary: "フラット炭の上位版（PRO）。火力と焦げやすさは同じで、適温帯が少し広い（×1.06）。熱が長持ちし、短い蒸らしでも温まりやすい。",
+    summary: "フラット炭の上位版（PRO） 火力と焦げやすさは同じで 適温帯が少し広い（×1.06） 熱が長持ちし 短い蒸らしでも温まりやすい",
   }),
   cube_charcoal: Object.freeze({
     id: "cube_charcoal", type: "charcoal", widthFactor: 0.94, power: 1.13, response: 1.12, burnRisk: 7.5, smokeBonus: 6,
     warmup: "強い（火力×1.13・煙量+6）", responseLabel: "強め（吸引で熱が上がりやすい）",
-    summary: "角型の高火力炭。煙の量（+6）と立ち上がりに優れる反面、適温帯が狭まり（×0.94）焦げリスク（+7.5）も上がるため温度管理が重要。",
+    summary: "角型の高火力炭 煙の量（+6）と立ち上がりに優れる反面 適温帯が狭まり（×0.94）焦げリスク（+7.5）も上がるため温度管理が重要",
   }),
   dense_cube_charcoal: Object.freeze({
     id: "dense_cube_charcoal", type: "charcoal", widthFactor: 0.96, power: 1.13, response: 1.12, burnRisk: 7.5, smokeBonus: 6,
     warmup: "強い（火力×1.13・煙量+6）", responseLabel: "強め（吸引で熱が上がりやすい）",
-    summary: "キューブ炭の上位版（PRO）。火力・煙量・焦げリスクはキューブと同じで、適温帯はキューブ（×0.94）より少し広い（×0.96）。熱が長持ちし、短い蒸らしでも温まりやすい。",
+    summary: "キューブ炭の上位版（PRO） 火力・煙量・焦げリスクはキューブと同じで 適温帯はキューブ（×0.94）より少し広い（×0.96） 熱が長持ちし 短い蒸らしでも温まりやすい",
   }),
 });
 
@@ -663,7 +663,7 @@ export function equipSpecOf(id, pieces) {
     return {
       ...EQUIP_THERMAL_SPECS.suyaki_hagal,
       id,
-      summary: "使い込んだ専用の素焼きハガル。対応する系統の葉を3g以上詰めると、染み込んだ香りが立つ。",
+      summary: "使い込んだ専用の素焼きハガル 対応する系統の葉を3g以上詰めると 染み込んだ香りが立つ",
     };
   }
   return null;
@@ -702,7 +702,7 @@ export function compareEquipment(targetId, currentId, pieces) {
       label: "容量・味の持ち",
       value: same || capDiff === 0
         ? `${target.capacity}g（${target.hold}）`
-        : `${current.capacity}g → ${target.capacity}g（${capDiff > 0 ? "味と持続が伸びるが、蒸らしは長めが目安" : "少ない葉で素早く温まる"}）`,
+        : `${current.capacity}g → ${target.capacity}g（${capDiff > 0 ? "味と持続が伸びるが 蒸らしは長めが目安" : "少ない葉で素早く温まる"}）`,
       tone: "neutral",
     });
     rows.push({ label: "温まり方", value: target.warmup, tone: "neutral" });
@@ -775,22 +775,22 @@ export function flavorThermalGuide(flavor) {
 
 /** 札に出す単品時の帯の特徴（メーカー個性の一言）。温度ラベルやドバジの耐久説明は flavorThermalGuide に任せる。 */
 const MAKER_TRAIT_LINES = Object.freeze({
-  af: "虹が広めで、金と緑はやや狭い",
-  afsahr: "虹が広めで、葉によって帯の幅が変わる",
-  dobaj: "AHよりやや低温寄り。虹は細く、金と緑が広い",
-  forcefect: "低温寄り。虹が特に広く、金と緑は狭い",
-  fuwari: "じっくり温まる低温向きの葉。金と緑が狭く、虹を狙いやすい",
-  jibier: "やや低温寄り。虹が広く、葉によって適温の幅が変わる",
-  nightside: "高温寄りのテクニカル型。虹が広めで、金と緑が狭い",
-  onepan: "虹が特に広く、金と緑はごく狭い。虹で提供すると、OPの割合が多いほど完成品質が上がる",
+  af: "虹が広めで 金と緑はやや狭い",
+  afsahr: "虹が広めで 葉によって帯の幅が変わる",
+  dobaj: "AHよりやや低温寄り 虹は細く 金と緑が広い",
+  forcefect: "低温寄り 虹が特に広く 金と緑は狭い",
+  fuwari: "じっくり温まる低温向きの葉 金と緑が狭く 虹を狙いやすい",
+  jibier: "やや低温寄り 虹が広く 葉によって適温の幅が変わる",
+  nightside: "高温寄りのテクニカル型 虹が広めで 金と緑が狭い",
+  onepan: "虹が特に広く 金と緑はごく狭い 虹で提供すると OPの割合が多いほど完成品質が上がる",
 });
 
 export function flavorBandHint(flavor) {
   if (!flavor) return "";
   const makerKey = makerOfFlavor(flavor.id, { [flavor.id]: flavor });
   const hint = [MAKER_TRAIT_LINES[makerKey] || MAKER_TRAIT_LINES.af];
-  if (flavor.thermal_expression?.quality === "range") hint.push("適温の中なら、低めも高めも同じ評価で作り分けられる");
-  return hint.join("。") + "。";
+  if (flavor.thermal_expression?.quality === "range") hint.push("適温の中なら 低めも高めも同じ評価で作り分けられる");
+  return hint.join(" ");
 }
 
 

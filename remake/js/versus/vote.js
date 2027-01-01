@@ -29,9 +29,9 @@ function celebrate(banner) {
   at(STAMP.first + STAMP.every * 3 + 120, () => { SE.fanfare(); SE.crowd(2.2); });
 }
 
-export function voteBroadcast(rival, match) {
+export function voteBroadcast(rival, match, rivalName = rival.name) {
   const { ballots, won, runoff, perfect, playerVotes, rivalVotes } = match;
-  const name = id => id === "hajime" ? "はじめ" : rival.name;
+  const name = id => id === "hajime" ? "はじめ" : rivalName;
   return ({ dialog, stage, comment }) => {
     dialog.classList.add("sv-ballots");
     const slip = el("div.sv-slip");
@@ -108,7 +108,7 @@ export function voteBroadcast(rival, match) {
         dialog.querySelector(".ballot-board").hidden = true;
         stage.replaceChildren(banner);
         if (perfect) celebrate(banner);
-        else if (!runoff && won) SE.crowd(1.25);
+        else if (!runoff && won) { SE.fanfare(); SE.crowd(1.25); }
         else SE.whoosh();
         return { label: runoff ? "決選ルーレットへ" : "講評へ", duration: perfect ? 3400 : 1550 };
       },

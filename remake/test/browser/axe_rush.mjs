@@ -527,4 +527,4 @@ await suite('axe-rush', async check => {
     assert.equal(result.stats.streak, 3);
     assert.equal(await root(page).count(), 0);
   }, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
-}, { entry: new URL('?look=vertical', baseURL).href, readySelector: '[data-test="vt-title-new"]' });
+}, { isMobile: false, hasTouch: false, entry: new URL('?look=vertical', baseURL).href, readySelector: '[data-test="vt-title-new"]' });

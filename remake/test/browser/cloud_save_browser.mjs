@@ -1,7 +1,7 @@
 // クラウド保存は「使う人だけ・セーブしたときだけ送る」（2026-12-12 オーナー指示・CLS01〜03）。
 // Firebase の SDK はテスト用の小さな偽物に差し替え、どの時点で読み込み、いつ送るかだけを確かめる（本物の通信はしない）。
 import assert from "node:assert/strict";
-import { baseURL, suite } from "./support.mjs";
+import { baseURL, sourceStageSuite } from "./support.mjs";
 
 const SESSION_KEY = "suien_cloud_save_enabled";
 const CONFIG = { apiKey: "test", authDomain: "example.invalid", projectId: "test", appId: "test", guestBackup: true };
@@ -91,7 +91,7 @@ async function openCloudFromTitle(page) {
 // 送るのを待つ間（セーブから3秒後に1回）より長く待ってから、何も起きていないことを確かめる
 const settle = page => page.waitForTimeout(4500);
 
-await suite("cloud-save-browser", async check => {
+await sourceStageSuite("cloud-save-browser", async check => {
   await check("stalled-configuration-allows-local-actions-and-a-fresh-retry", async page => {
     const sdk = await useFakeCloud(page);
     let calls = 0;
@@ -193,7 +193,7 @@ await suite("cloud-save-browser", async check => {
     await page.waitForFunction(key => localStorage.getItem(key) === null, SESSION_KEY);
     await openCloudFromTitle(page);
     await page.locator('[data-test="vt-cloud-save-backup"]').filter({ hasText: "Googleアカウントを連携" }).click();
-    await page.locator('[data-test="vt-telop"]').getByText("クラウドに保存しました。").waitFor();
+    await page.locator('[data-test="vt-telop"]').getByText("クラウドに保存しました").waitFor();
     let after = await cloud(page);
     assert.deepEqual(after.calls, ["link"], "the old guest is linked, not replaced by a new account");
     assert.equal(after.store["old-guest"].revision, 1);
@@ -216,7 +216,7 @@ await suite("cloud-save-browser", async check => {
     await openCloudFromTitle(page);
     // 縦画面のシートに写ったボタンを押す（本編の小窓はその裏で動く）
     await page.locator('[data-test="vt-cloud-save-backup"]').click();
-    await page.locator('[data-test="vt-telop"]').getByText("クラウドに保存しました。").waitFor();
+    await page.locator('[data-test="vt-telop"]').getByText("クラウドに保存しました").waitFor();
     const after = await cloud(page);
     assert.deepEqual(after.calls, ["google"]);
     assert.equal(after.store["google-player"].revision, 1);
@@ -250,7 +250,7 @@ await suite("cloud-save-browser", async check => {
     await logout.waitFor();
     assert.equal(await page.locator("#modal .modal-box *").count(), 0, "no hidden landscape cloud dialog");
     const lead = await page.locator(".vt-glass .vt-text").textContent();
-    for (const part of ["player@example.invalid", "この端末 第1章 DAY 3", "クラウド 第1章 DAY 3", "読み込むときは、クラウド側の進行を確認してください。"]) {
+    for (const part of ["player@example.invalid", "この端末 第1章 DAY 3", "クラウド 第1章 DAY 3", "読み込むときは クラウド側の進行を確認してください"]) {
       assert(lead.includes(part), `the status text shows ${part}`);
     }
     for (const test of ["cloud-save-upload", "cloud-save-restore", "cloud-save-logout"]) {

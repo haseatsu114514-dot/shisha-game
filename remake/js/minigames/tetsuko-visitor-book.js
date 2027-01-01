@@ -49,7 +49,7 @@ export function renderVisitorBook(book, { el, yard, selected, page = 0, select, 
       isRareVisitor(selectedCat) && el("span.tt-visitor-rare", [star(), "レア"]),
       visits ? selectedCat.name + (regularVisitor(visits) ? "　常連" : "") : "まだ会っていない猫",
     ]),
-    el("p.tt-detail-memo", { text: visits ? `${selectedCat.coat}・遊びに来た日　${visits}日。 ${selectedCat.memo}` : selectedCat.hint }),
+    el("p.tt-detail-memo", { text: visits ? `${selectedCat.coat}・遊びに来た日　${visits}日 ${selectedCat.memo}` : selectedCat.hint }),
     visits > 0 && el("p.tt-guest-comment", [el("b", { text: "はじめ" }), "「" + visitorComment(selectedCat, yard) + "」"]),
   ]) : photo ? photoDetail() : null;
   book.replaceChildren(el("div.tt-book-spread.tt-visitor-book", [

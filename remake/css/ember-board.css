@@ -174,7 +174,7 @@ html:has(> body.eb-board){background:#0e0a19}
 .eb-board [data-status=unlocked] .meta span{color:var(--tint)}
 .eb-board h2{font-size:24px;margin:4px 0 7px}
 .eb-board .text .feature{display:block;color:var(--gold);font-size:.96em}
-.eb-board .text p{color:#f4ebf8;line-height:1.45;text-wrap:pretty}
+.eb-board .text p{color:#f4ebf8;line-height:1.45;text-wrap:var(--tidy)}
 .eb-board [data-act=detail]{position:absolute;right:0;top:0;padding:6px 9px 6px 12px;font-size:12px;font-weight:700;gap:3px;color:#dbcde6;background:#332642;border-color:#c7afda66}
 .eb-board [data-act=detail] svg{width:13px}
 .eb-board .action{position:relative;flex-direction:column;gap:7px;min-width:190px}

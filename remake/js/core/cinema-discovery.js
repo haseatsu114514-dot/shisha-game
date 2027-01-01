@@ -90,8 +90,8 @@ export function buildCinemaSelectDialogue(game) {
     metadata: { min_chapter: 2 },
     lines: [
       { type: "screen", scene: "off" }, // 選ぶ間のスクリーンは暗いまま。上映の台本の最初の screen 行で映り始める
-      { speaker: "", face: "", text: "電球の灯る看板をくぐり、小さな上映室の赤い席に座った" },
-      { speaker: "", face: "", text: "窓口の手書きの札に、今期の上映が並んでいる" },
+      { speaker: "", face: "", text: "電球の灯る看板をくぐり 小さな上映室の赤い席に座った" },
+      { speaker: "", face: "", text: "窓口の手書きの札に 今期の上映が並んでいる" },
       { speaker: "hajime", face: "normal", text: "（どれを見る？）" },
       // ポスターを横に送って選ぶ（engine.js の layout "posters"）。見た作品も、もう一度選べる。
       { type: "choice", id: "cinema_pick", layout: "posters", choices: films.map(item => ({
@@ -109,5 +109,5 @@ export const CINEMA = Object.freeze({
   x: 30, y: 84, theme: "stadium", glyph: "映",
   cost: 1000, stamina: -8, stat: "insight",
   bg: "bg_rojiura_cinema", preview: "bg_rojiura_cinema",
-  desc: "サメ映画が定番の名画座。映画を観るとEXPが多めに入る。1,000円・体力消費・1行動。",
+  desc: "サメ映画が定番の名画座 映画を観るとEXPが多めに入る 1,000円・体力消費・1行動",
 });

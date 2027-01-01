@@ -16,37 +16,37 @@ export const HOBBY_GEAR = Object.freeze({
   gear_hatchet: Object.freeze({
     id: "gear_hatchet", name: "マイ斧（投擲用ハチェット）", short: "マイ斧", price: 5000, venue: "axe_bar", chapterMin: 1,
     effect: "照準の針が1割ゆっくり",
-    description: "マキの店で扱う投擲用のハチェット。刃と柄の重さが手になじみ、照準の針が少しゆっくりになる。店の10投・3投で使う。",
+    description: "マキの店で扱う投擲用のハチェット 刃と柄の重さが手になじみ 照準の針が少しゆっくりになる 店の10投・3投で使う",
   }),
   gear_hatchet_balanced: Object.freeze({
     id: "gear_hatchet_balanced", name: "バランス・ハチェット", short: "バランス斧", price: 9000, venue: "axe_bar", chapterMin: 1,
     effect: "照準の針が2割ゆっくり",
-    description: "店の10投・3投で使えるマイ斧。照準の針がゆっくりで、狙いやすい。",
+    description: "店の10投・3投で使えるマイ斧 照準の針がゆっくりで 狙いやすい",
   }),
   gear_hatchet_precision: Object.freeze({
     id: "gear_hatchet_precision", name: "プレシジョン・ハチェット", short: "プレシジョン斧", price: 15000, venue: "axe_bar", chapterMin: 1,
     effect: "照準の針が3割ゆっくり",
-    description: "握りと重心を丁寧に調整したマイ斧。店の10投・3投で選んで使う。狙いやすさは増すが、得点や的の大きさは変わらない。",
+    description: "握りと重心を丁寧に調整したマイ斧 店の10投・3投で選んで使う 狙いやすさは増すが 得点や的の大きさは変わらない",
   }),
   gear_dice: Object.freeze({
     id: "gear_dice", name: "マイダイス（20面2個とトレイ）", short: "マイダイス", diceTier: 1, material: "基本セット", price: 1000, venue: "trpg_bar", chapterMin: 2,
     effect: "卓の盛り上がりが1から始まる",
-    description: "六角サイの店で選んだ、20面ダイス2個と折りたたみのダイストレイ。自分のダイスを並べると、卓が少しあたたまった状態で始まる。出る目は変わらない。",
+    description: "六角サイの店で選んだ 20面ダイス2個と折りたたみのダイストレイ 自分のダイスを並べると 卓が少しあたたまった状態で始まる 出る目は変わらない",
   }),
   gear_dice_2: Object.freeze({
     id: "gear_dice_2", name: "マイダイス・真鍮", short: "マイダイス・真鍮", diceTier: 2, material: "真鍮", price: 3000, venue: "trpg_bar", chapterMin: 2,
     effect: "卓の盛り上がりが2から始まる",
-    description: "真鍮の縁取りの20面ダイス。卓の盛り上がりが2から始まる。出る目は変わらない。",
+    description: "真鍮の縁取りの20面ダイス 卓の盛り上がりが2から始まる 出る目は変わらない",
   }),
   gear_dice_3: Object.freeze({
     id: "gear_dice_3", name: "マイダイス・水晶", short: "マイダイス・水晶", diceTier: 3, material: "水晶", price: 10000, venue: "trpg_bar", chapterMin: 2,
     effect: "卓の盛り上がりが3から始まる",
-    description: "水晶の20面ダイス。卓の盛り上がりが3から始まり、勢いが1つ付く。出る目は変わらない。",
+    description: "水晶の20面ダイス 卓の盛り上がりが3から始まり 勢いが1つ付く 出る目は変わらない",
   }),
   gear_headphones: Object.freeze({
     id: "gear_headphones", name: "モニターヘッドホン", short: "ヘッドホン", price: 20000, venue: "club", chapterMin: 3,
-    effect: "▶の判定が前後1/4拍広がり、初級のPERFECTの幅が1.5倍に",
-    description: "ヨルが勧めるDJ用の密閉型ヘッドホン。次の曲を耳で先に聴けるので、▶を押す瞬間を合わせやすい。",
+    effect: "▶の判定が前後1/4拍広がり 初級のPERFECTの幅が1.5倍に",
+    description: "ヨルが勧めるDJ用の密閉型ヘッドホン 次の曲を耳で先に聴けるので ▶を押す瞬間を合わせやすい",
   }),
 });
 

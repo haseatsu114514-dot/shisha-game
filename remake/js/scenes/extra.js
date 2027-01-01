@@ -19,11 +19,11 @@ import { extraSaves, loadExtraProgress } from "./extra-progress.js";
 
 /** 英字の見出し（題字のロゴが無い遊びの題）と一言（2行まで・VPL29）。 */
 const INFO = {
-  axe: { kicker: "AXE THROWING", line: "狙うは真ん中か、キルショットか！" },
-  trpg: { kicker: "BOARD GAME CAFE", line: "卓を囲んで物語を遊ぶ。" },
-  dj: { kicker: "DJ MIX", line: "曲をつないで、フロアを沸かせる。" },
+  axe: { kicker: "AXE THROWING", line: "狙うは真ん中か キルショットか！" },
+  trpg: { kicker: "BOARD GAME CAFE", line: "卓を囲んで物語を遊ぶ" },
+  dj: { kicker: "DJ MIX", line: "曲をつないで フロアを沸かせる" },
   camel: { kicker: "CAMEL RACE", line: "ロボット騎手と大会へ！" },
-  desert: { kicker: "SANDBOARD", line: "夕日の砂丘を滑り降りる。" },
+  desert: { kicker: "SANDBOARD", line: "夕日の砂丘を滑り降りる" },
 };
 /**
  * 枠で見せる実際の画面（3枚ずつ）。斧投げは AXE RUSH の縦画面、ほかは EXTRA のために撮ったもの
@@ -72,7 +72,7 @@ function chipsFor(id, progress) {
   if (id === "trpg") return p.club ? [
     { label: `本 ${p.books}冊`, note: "本棚", open: true },
     { label: `物語 ${p.cleared}`, note: "クリア", open: true },
-  ] : [{ label: "結成したて。店の常連と遊ぶ", open: true }];
+  ] : [{ label: "結成したて 店の常連と遊ぶ", open: true }];
   return [];
 }
 /** 開いている中でいちばん上の段。DJ の初級は従来どおり MIRROR BALL から。 */
@@ -155,7 +155,7 @@ async function play(id, pick, progress) {
   }
   stopBgm(0.3);
   try { await START[id](host, controller.signal, pick, progress); }
-  catch (error) { console.error(`[extra] ${id} を開始できませんでした`, error); toast("遊びを始められませんでした。もう一度お試しください"); }
+  catch (error) { console.error(`[extra] ${id} を開始できませんでした`, error); toast("遊びを始められませんでした もう一度お試しください"); }
   finally { controller.abort(); host.remove(); }
 }
 
@@ -185,7 +185,7 @@ function extraScreen(played, progress) {
       : el("b.xs-title-text.is-locked", { text: "LOCKED" });
     const chipRow = el("div.xs-chips", { dataset: { test: `extra-chips-${game.id}` } });
     const flyers = game.id === "dj" && open && !!progress?.dj;
-    const line = el("p.xs-line", { text: open ? INFO[game.id].line : "本編で遊ぶと開きます。" });
+    const line = el("p.xs-line", { text: open ? INFO[game.id].line : "本編で遊ぶと開きます" });
     if (flyers) {
       chipRow.setAttribute("role", "group");
       chipRow.setAttribute("aria-label", "パーティを選ぶ");

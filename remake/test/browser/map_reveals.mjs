@@ -1,3 +1,4 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -117,7 +118,7 @@ try {
       // 選択状態の置き場はモードで違う（行き先モードは dataset.selectedSpot、ピンモードは .sel）ので、
       // 本編の縦マップと look_vertical が読むのと同じ式で見る（CI の fixture サーバではピンモードになる）。
       assert.equal(await currentMap.evaluate(m => m.dataset.selectedSpot || m.querySelector('.map-pins > .spot-pin.sel')?.dataset.spot), 'choizap');
-      assert((await page.locator('.vt-dest').innerText()).includes('昼夜営業。入会後すぐ運動。会費の引落なし。体力を使って上限を伸ばす。'), 'the new spot card shows its desc');
+      assert((await page.locator('.vt-dest').innerText()).includes('昼夜営業 入会後すぐ運動 会費の引落なし 体力を使って上限を伸ばす'), 'the new spot card shows its desc');
       // #5751: 任意の遊び場だけが開いた日は、地図の操作を止めず看板だけを光らせる。
       const playSave = await page.evaluate(() => {
         R.core.state.slot = 1;
@@ -192,7 +193,7 @@ try {
     }
     if (name === 'pc') {
       await page.evaluate(() => document.querySelectorAll('.newly-revealed').forEach(pin => pin.getAnimations({ subtree: true }).forEach(a => { a.pause(); a.currentTime = 280; })));
-      await page.screenshot({ path: `${out}/unlock-pop.jpg`, type: 'jpeg', quality: 80 });
+      await savePortrait(page, { path: `${out}/unlock-pop.jpg`, type: 'jpeg', quality: 80 });
       await page.evaluate(() => document.querySelectorAll('.newly-revealed').forEach(pin => pin.getAnimations({ subtree: true }).forEach(a => a.play())));
     }
     // After the unlock label, keep a quiet pause before guides and callbacks.

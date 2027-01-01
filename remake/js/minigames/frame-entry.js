@@ -19,7 +19,7 @@ export function watchFrameEntry(frame, label, cancel, prepare = null) {
     if (!active) return;
     stop();
     cancel();
-    emit("notice", { text: `${label}を読み込めませんでした。もう一度お試しください` });
+    emit("notice", { text: `${label}を読み込めませんでした もう一度お試しください` });
   }
   function ready() {
     if (!active) return;

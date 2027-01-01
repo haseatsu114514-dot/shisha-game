@@ -40,7 +40,7 @@
     {
       "dialogue_id": "ch2_night_echo",
       "lines": [
-        {"speaker": "", "face": "", "text": "苺 と聞いて 昨夜のつむぎの声がよみがえった 紙の端の 小さな赤"},
+        {"speaker": "", "face": "", "text": "「苺」と聞いて 昨夜のつむぎの声がよみがえった 紙の端の 小さな赤"},
         {"speaker": "", "face": "", "text": "「……今日の絵だって 分かるので」"},
         {"speaker": "hajime", "face": "normal", "text": "（……俺なら あの赤 塗り直してただろうな）"}
       ]

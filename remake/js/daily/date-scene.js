@@ -93,7 +93,7 @@ function shortDateScene(id, venue, short, { growth = true } = {}) {
     dialogue_id: `remake_date_${id}`,
     metadata: dateMetadata(id, venue),
     lines: [
-      { speaker: "", text: `${state.slot === 0 ? "定休日の午後。" : "仕事を終えてから。"}『${venue.name}』で、${name}といつもの一台を分け合う。` },
+      { speaker: "", text: `${state.slot === 0 ? "定休日の午後 " : "仕事を終えてから "}『${venue.name}』で ${name}といつもの一台を分け合う` },
       ...short.lines.map(line => ({ speaker: line.speaker ?? id, ...(line.face ? { face: line.face } : {}), text: line.text,
         ...(line.inner ? { inner: line.inner } : {}), ...(line.voice ? { voice: line.voice } : {}) })), // voice: コロちゃんの腹話術（korochan）
       ...(growth ? [{ type: "apply", stats: { [short.stat]: 2 } }] : []),
@@ -127,9 +127,9 @@ export function dateScene(id, venue, { choice = null, choiceFlags = null, growth
     dialogue_id: `remake_date_${id}`,
     metadata: dateMetadata(id, venue),
     lines: [
-      { speaker: "", text: `${state.slot === 0 ? "定休日の午後。" : "それぞれの仕事を終えてから。"}約束の店——『${venue.name}』。${venue.note}。店先で、${name}が待っていた。` },
+      { speaker: "", text: `${state.slot === 0 ? "定休日の午後 " : "それぞれの仕事を終えてから "}約束の店——『${venue.name}』 ${venue.note} 店先で ${name}が待っていた` },
       { speaker: id, face: sc.arrive.face, text: sc.arrive.text, inner: sc.arrive.inner },
-      { speaker: "", text: "2人で1台を頼んで、向かい合う。よその店の煙を、よその客として吸う時間。" },
+      { speaker: "", text: "2人で1台を頼んで 向かい合う よその店の煙を よその客として吸う時間" },
       { speaker: id, face: sc.mid.face, text: sc.mid.text, inner: sc.mid.inner },
       { speaker: "", text: sc.choiceQ },
       ...(choice ? branches[choice] : [{ type: "choice", prompt: sc.choicePrompt, choices: [
@@ -137,8 +137,8 @@ export function dateScene(id, venue, { choice = null, choiceFlags = null, growth
       ] }]),
       ...(branchClosing ? [] : [closing()]),
       { speaker: "", text: maxed
-        ? "（もう何も進めなくていい。ただ隣にいる——それだけの時間が、いちばん贅沢だ）"
-        : "（よその店の煙も、隣にこの人がいると、ぜんぶ思い出の味になる）" },
+        ? "（もう何も進めなくていい ただ隣にいる——それだけの時間が いちばん贅沢だ）"
+        : "（よその店の煙も 隣にこの人がいると ぜんぶ思い出の味になる）" },
     ], branches,
   };
 }

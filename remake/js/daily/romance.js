@@ -117,17 +117,17 @@ const gateScene = (id) => ({
   dialogue_id: `remake_confession_gate_${id}`,
   metadata: { private_scene: true },
   lines: [
-    { speaker: "", text: `（……${privateCall(id)}のことを考えると、胸の奥がずっと落ち着かない）` },
-    { speaker: "", text: "（この気持ちに、名前をつけるなら——）" },
+    { speaker: "", text: `（……${privateCall(id)}のことを考えると 胸の奥がずっと落ち着かない）` },
+    { speaker: "", text: "（この気持ちに 名前をつけるなら——）" },
     { type: "choice", prompt: "告白のタイミングについて聞かれている", choices: [
-      { text: "今日、想いを伝えよう", next: "go" },
-      { text: "……まだ、今は胸にしまっておく（後日また選べる）", next: "wait" },
+      { text: "今日 想いを伝えよう", next: "go" },
+      { text: "……まだ 今は胸にしまっておく（後日また選べる）", next: "wait" },
     ] },
   ],
   branches: {
     go: [{ type: "set_flag", flag: "_confession_go" }],
     // 第5章に大会は無い（持ち越した告白が届くのは帰郷後の第5章。目の前にあるのは博士との勝負）
-    wait: [{ speaker: "", text: `（${(state.chapter || 1) >= 5 ? "博士との勝負" : "大会"}のこと、店のこと。……今は目の前のことに集中しよう。でも、いつかきっと）` }],
+    wait: [{ speaker: "", text: `（${(state.chapter || 1) >= 5 ? "博士との勝負" : "大会"}のこと 店のこと ……今は目の前のことに集中しよう でも いつかきっと）` }],
   },
 });
 
@@ -227,7 +227,7 @@ async function playNightConfession(beat, { busyNight, companion, current }) {
     delete flags._confession_wait;
   }
   delete finales[id].waitUntil;
-  await beat(companion === id ? "——別れ際、もう少しだけ話したくなった。" : id === "ageha" ? "——と、そのとき。" : `（……${privateCall(id)}の顔が、ふと浮かんだ）`);
+  await beat(companion === id ? "——別れ際 もう少しだけ話したくなった" : id === "ageha" ? "——と そのとき" : `（……${privateCall(id)}の顔が ふと浮かんだ）`);
   if (!current() || !nightWalkConfession(id)) return false;
   // 恋人がいる時の迷いは、正式な返事の直前に共通VNで確認する。
   if (!state.lovers.length && id !== "ageha") {
@@ -254,12 +254,12 @@ async function playNightConfession(beat, { busyNight, companion, current }) {
       metadata: { bg: "res://assets/backgrounds/bg_street_night.png", private_scene: true },
       lines: [
         { speaker: "", text: companion === id
-          ? "私服の彼女が足を止めた。何か言いたそうに、小さく息を吸う。"
-          : "仕事を終えて、私服の彼女と待ち合わせた。話し始める前に、彼女が小さく息を吸った。" },
-        { speaker: "minto", face: "ura_normal", text: "……改めて、ちゃんと名乗るね。木成頼栞。お店では『みんと』だけど、2人の時は、栞って呼んでくれたら嬉しい" },
+          ? "私服の彼女が足を止めた 何か言いたそうに 小さく息を吸う"
+          : "仕事を終えて 私服の彼女と待ち合わせた 話し始める前に 彼女が小さく息を吸った" },
+        { speaker: "minto", face: "ura_normal", text: "……改めて ちゃんと名乗るね 木成頼栞 お店では『みんと』だけど 2人の時は 栞って呼んでくれたら嬉しい" },
         { type: "set_flag", flag: "_minto_name_known" }, // ここから名前欄も「栞」
-        { speaker: "hajime", face: "normal", text: "栞さん。……教えてくれて、ありがとう" },
-        { speaker: "minto", face: "ura_smile", text: "……うん。その呼び方、ちょっと照れるけど。ちゃんと、私に話しかけてくれてる感じがする" },
+        { speaker: "hajime", face: "normal", text: "栞さん ……教えてくれて ありがとう" },
+        { speaker: "minto", face: "ura_smile", text: "……うん その呼び方 ちょっと照れるけど ちゃんと 私に話しかけてくれてる感じがする" },
       ],
     });
     if (!current()) return false;
@@ -463,7 +463,7 @@ function dateOffer(id, { fixedNight, anniversary = null, manual = false, offers 
   if (state.limeRead.includes(key)) return null;
   const time = schedule.time_slot;
   const opening = L().inviteOpening?.[id]?.[time]
-    || (time === "noon" ? "今日はお休み。午後に会えたらうれしいな" : "今日は仕事を終えてから、少し会える？");
+    || (time === "noon" ? "今日はお休み 午後に会えたらうれしいな" : "今日は仕事を終えてから 少し会える？");
   const messages = anniversary ? [...anniversary.messages, first ? L().firstDate[id][time] : L().anniversaryInvite?.[id]?.[time] || opening]
     : first ? [L().firstDate[id][time]] : [opening, ...((maxed && L().inviteLinesMax?.[id]) || L().inviteLines?.[id] || [])];
   return { first, lastInvite, anniversary, msg: {

@@ -53,7 +53,7 @@ export function actualExpressionCard(cs, temp) {
     cs.waterResult?.drawFeel ? el("span.flavor-guide-caption", { text: `吸い感　${drawFeel(cs)}` }) : null,
     flavorAxes([["sweetness", "甘い印象"], ["cooling", "清涼感"], ["body", "煙の量"]].map(([key, label]) =>
       ({ key, label, value: expression.values[key] }))),
-    el("small.flavor-guide-caption", { text: "配合と提供時の温度で感じる強さ（0〜10）。強さと品質は別です。" }),
+    el("small.flavor-guide-caption", { text: "配合と提供時の温度で感じる強さ（0〜10） 強さと品質は別です" }),
   ]);
 }
 
@@ -64,26 +64,26 @@ export function actualExpressionCard(cs, temp) {
 export function flavorFeatureCard(flavor, { description = "", makerLabel = "", level, el = defaultElement } = {}) {
   const know = knowledgeOf(flavor, level), thermal = flavorThermalGuide(flavor);
   const effect = know.level > 1
-    ? `この葉だけで作ると、香りと大会での評価が${know.level >= 4 ? "大きく" : "少し"}上がる`
-    : "使い慣れると、香りと大会での評価が上がる";
+    ? `この葉だけで作ると 香りと大会での評価が${know.level >= 4 ? "大きく" : "少し"}上がる`
+    : "使い慣れると 香りと大会での評価が上がる";
   return el("section.flavor-feature-card", { dataset: { test: "flavor-feature-card", level: String(know.level) } }, [
     el("p.flavor-guide-stage", { dataset: { test: "flavor-stage" }, text: know.stage }),
     know.tags.length ? el("div.flavor-guide-tags", know.tags.map(text => el("span", { text }))) : null,
     flavorAxes(know.axes, { rough: know.rough, el }),
-    el("p.flavor-guide-note", { dataset: { test: "flavor-heat-note" }, text: know.heatNote || "熱の合わせ方は、まだ分からない。使って確かめよう" }),
+    el("p.flavor-guide-note", { dataset: { test: "flavor-heat-note" }, text: know.heatNote || "熱の合わせ方は まだ分からない 使って確かめよう" }),
     know.tempBand ? el("p.flavor-guide-note", { dataset: { test: "flavor-temp-band" }, text: know.tempBand }) : null,
     know.thermalNote ? el("p.flavor-guide-note", { dataset: { test: "flavor-thermal-note" }, text: know.thermalNote }) : null,
     know.bandHint ? el("p.flavor-guide-note", { dataset: { test: "flavor-band-hint" }, text: know.bandHint }) : null,
     el("small.flavor-guide-caption", { text: know.rough
-      ? "葉の特徴。使い慣れていないので強さはだいたい。品質点ではありません。"
-      : "葉の特徴。棒は強さの目安で、品質点ではありません。" }),
+      ? "葉の特徴 使い慣れていないので強さはおおよその目安 品質点ではありません"
+      : "葉の特徴 棒は強さの目安で 品質点ではありません" }),
     el("p.flavor-guide-next", { dataset: { test: "flavor-next" }, text: know.next
       ? `熟練度★${know.next.level}で：${know.next.text}が分かる`
-      : "この葉のことは、ひととおり分かった" }),
+      : "この葉のことは ひととおり分かった" }),
     el("details.flavor-guide-more", [
       el("summary", { text: "香り・メーカーの特徴" }),
       description ? el("p", { text: description }) : null,
-      el("p", { text: "甘い香り・お菓子感は香りの系統。感じる甘さは配合と加熱で変わります。" }),
+      el("p", { text: "甘い香り・お菓子感は香りの系統 感じる甘さは配合と加熱で変わります" }),
       thermal ? el("p", { dataset: { test: "shop-flavor-guide" }, text: `${makerLabel || thermal.makerLabel} ／ 適温幅：${know.width || "熟練度★3で分かる"}` }) : null,
       know.trait ? el("p", { text: know.trait }) : null,
       know.life ? el("p", { dataset: { test: "flavor-life" }, text: `葉の持ち：${know.life}` }) : null,
@@ -102,7 +102,7 @@ export function mixForecastCard(cs, { precision = 0, mastery, aroma } = {}) {
     : level >= 4 ? "大会の評価が大きく上昇" : "大会の評価が少し上昇";
   const title = el("b", { text: aroma?.headline || "仕上がりの目安" });
   if (!forecast.selected) return el("div.flavor-forecast", [title,
-    el("p.flavor-guide-note", { text: "葉を足すと、仕上がりの予想を表示します。" })]);
+    el("p.flavor-guide-note", { text: "葉を足すと 仕上がりの予想を表示します" })]);
   const rangeLabel = precision < .35 ? "広い" : precision < .7 ? "ほどほど" : "絞れる";
   const content = [
     // 文は「仕上がりの目安 · 予想幅：○○」のまま。見出しと予想幅を分けておく（スマホの小さな札では見出しを頭に、予想幅を棒の下へ置く・css/craft-phone.css）
@@ -117,9 +117,9 @@ export function mixForecastCard(cs, { precision = 0, mastery, aroma } = {}) {
         ? `熟練 ${stars} · ${cs.mode === "tournament" ? contest : "香りと予想に効く"}`
         : "予想の読み方" }),
       aroma?.detail ? el("p", { text: aroma.detail }) : null,
-      el("p", { text: `${forecast.note}。実際の仕上がりは加熱で変わります。` }),
-      el("p", { text: "棒が長いほど強い傾向（品質ではありません）。使い慣れた葉ほど予想幅が絞れます。" }),
-      mastery ? el("p", { text: "熟練は使った量の比率で、香りの再現・予測・大会での評価に効きます。使い込んだ葉ほど、特徴も詳しく分かります。" }) : null,
+      el("p", { text: `${forecast.note} 実際の仕上がりは加熱で変わります` }),
+      el("p", { text: "棒が長いほど強い傾向（品質ではありません） 使い慣れた葉ほど予想幅が絞れます" }),
+      mastery ? el("p", { text: "熟練は使った量の比率で 香りの再現・予測・大会での評価に効きます 使い込んだ葉ほど 特徴も詳しく分かります" }) : null,
     ]),
   ];
   return el("div.flavor-forecast", { dataset: { test: "mix-forecast", precision: format(precision), expressive: String(forecast.expressive) } },
@@ -128,34 +128,34 @@ export function mixForecastCard(cs, { precision = 0, mastery, aroma } = {}) {
 
 // 文言は現行の計算に効く性能に限る。HMDの未接続の温まり方・蓄熱は説明しない。
 const ROKURO_USE = {
-  tsutsu: ["深い筒に熱がこもり、適温の幅は狭め", "蒸らしで早く温まり、冷めにくい"],
+  tsutsu: ["深い筒に熱がこもり 適温の幅は狭め", "蒸らしで早く温まり 冷めにくい"],
   wan: ["適温の幅はやや狭め", "示温釉の色がいちばん読みやすい"],
-  hira: ["浅く口が開き、適温の幅はふつう", "ひと口で熱が大きく動き、すぐ冷める"],
+  hira: ["浅く口が開き 適温の幅はふつう", "ひと口で熱が大きく動き すぐ冷める"],
 };
 const EQUIPMENT_USE = {
   silicone_bowl: ["熱が穏やかに入る基本の器", "高温向きの葉は長めに蒸らそう"],
-  hagal_80beat: ["適温の幅が広く、熱が入りやすい", "多く詰めるほど蒸らしは長め"],
+  hagal_80beat: ["適温の幅が広く 熱が入りやすい", "多く詰めるほど蒸らしは長め"],
   nightside_premier_hagal: ["温度を合わせやすい器", "多く詰めるほど蒸らしは長め"],
-  suyaki_hagal: ["じっくり温めると熱が長持ち", "適温幅は狭め。温度合わせが要る"],
+  suyaki_hagal: ["じっくり温めると熱が長持ち", "適温幅は狭め 温度合わせが要る"],
   lotos_hagal: ["全サイズ対応の基本HMD", "熱の合わせ方を覚える基準に"],
-  tanukish_lid: ["適温幅が広く、温度を合わせやすい", "通常容量20gのストレートハガルには装着できない"],
-  winkwink_hagal: ["大きい器にも対応。適温幅が広め", "容量はハガル側で決まる"],
-  amaburst_hms: ["全サイズ対応。繊細な温度合わせに", "適温幅が狭いので温度を見よう"],
+  tanukish_lid: ["適温幅が広く 温度を合わせやすい", "通常容量20gのストレートハガルには装着できない"],
+  winkwink_hagal: ["大きい器にも対応 適温幅が広め", "容量はハガル側で決まる"],
+  amaburst_hms: ["全サイズ対応 繊細な温度合わせに", "適温幅が狭いので温度を見よう"],
   flat_charcoal: ["低めの熱へ細かく合わせやすい", "大容量・デンスは立ち上げ長め"],
   cube_charcoal: ["大容量・デンスにも熱を入れやすい", "温度の上がりすぎに注意"],
   kumogama_phunnel: ["適温幅がやや広い器", "多く詰めるほど蒸らしは長め"],
-  lotos_plus: ["アルミ不要の全サイズ対応。熱が安定しやすい", "適温幅はタヌキッシュリッドより狭い"],
+  lotos_plus: ["アルミ不要の全サイズ対応 熱が安定しやすい", "適温幅はタヌキッシュリッドより狭い"],
   frost_silicone: ["調整中の温度のぶれを30%抑える", "フォースフェクタとフワリの低温向きの葉は適温の低めを狙おう"],
-  amber_amaburst: ["高火力で適温幅は標準。熱安定+2", "一口で熱が入りやすいので吸いすぎに注意"],
-  flare_amaburst: ["高火力で炭交換が25%短い。熱安定+3", "一口の温度上昇が大きいので過熱に注意"],
+  amber_amaburst: ["高火力で適温幅は標準 熱安定+2", "一口で熱が入りやすいので吸いすぎに注意"],
+  flare_amaburst: ["高火力で炭交換が25%短い 熱安定+3", "一口の温度上昇が大きいので過熱に注意"],
   moon_phunnel: ["適温幅が15%広く冷めにくい", "最初の調整で提供時の適温に寄せると香りが残る"],
   celestial_phunnel: ["適温幅が18%広く月白より冷めにくい", "最初の調整で提供時の適温に寄せると香りが残る"],
-  crown_lid: ["全サイズ対応。適温幅+12%・熱安定+6", "熱が長持ちするので炭の足しすぎに注意"],
+  crown_lid: ["全サイズ対応 適温幅+12%・熱安定+6", "熱が長持ちするので炭の足しすぎに注意"],
   obsidian_straight: ["冷めにくく調整中のぶれを25%抑える", "小型のタヌキッシュリッドは使えない"],
-  aurora_lotos: ["一口が穏やかでぶれが少ない。熱安定+8", "温度を大きく上げる時は早めに動こう"],
-  dr_kemuri_proto_hmd: ["全サイズ対応。適温幅がやや広く、葉が傷んでも帯が狭まりにくい", "店では売っていない博士の試作品"],
-  dense_flat_charcoal: ["フラット炭より熱が長持ちし、短い蒸らしでも温まる", "炭を選べるのはキューブ炭を覚えてから"],
-  dense_cube_charcoal: ["キューブ炭より熱が長持ちし、短い蒸らしでも温まる", "温度の上がりすぎに注意"],
+  aurora_lotos: ["一口が穏やかでぶれが少ない 熱安定+8", "温度を大きく上げる時は早めに動こう"],
+  dr_kemuri_proto_hmd: ["全サイズ対応 適温幅がやや広く 葉が傷んでも帯が狭まりにくい", "店では売っていない博士の試作品"],
+  dense_flat_charcoal: ["フラット炭より熱が長持ちし 短い蒸らしでも温まる", "炭を選べるのはキューブ炭を覚えてから"],
+  dense_cube_charcoal: ["キューブ炭より熱が長持ちし 短い蒸らしでも温まる", "温度の上がりすぎに注意"],
 };
 
 export function equipmentUse(item, cs) {
@@ -163,12 +163,12 @@ export function equipmentUse(item, cs) {
     return { use: `家シーシャ1回で熟練度の経験値${item.home_xp}`, caution: rigPerformance(item.id).hint };
   }
   const [use, caution] = ROKURO_USE[rokuroShape(item?.id)] || EQUIPMENT_USE[item?.base || item?.id] || (String(item?.id || "").startsWith("suyaki_")
-    ? ["使い込んだ香りを活かす", "葉の系統を合わせ、温度は丁寧に"]
+    ? ["使い込んだ香りを活かす", "葉の系統を合わせ 温度は丁寧に"]
     : [item?.description || "", ""]);
   if (item?.type === "bowl") {
     const format = tournamentFormat(cs);
     const grams = format ? `大会規定${format.grams}g` : `通常最大${item.capacity}g`;
-    return { use: `${grams}。${use}`, caution };
+    return { use: `${grams} ${use}`, caution };
   }
   return { use, caution };
 }
@@ -181,9 +181,9 @@ export function equipmentGuide(item, currentId, pieces, el = defaultElement, cs)
   if (target?.type === "bowl") {
     const format = tournamentFormat(cs);
     if (format) {
-      rows.push({ label: "大会規定", value: `どの器でも${format.grams}g。審査は${format.minutes}分` });
+      rows.push({ label: "大会規定", value: `どの器でも${format.grams}g 審査は${format.minutes}分` });
     } else {
-      rows.push({ label: "通常容量", value: `${current.capacity}g → ${target.capacity}g。葉を増やす時は蒸らしも長めに` });
+      rows.push({ label: "通常容量", value: `${current.capacity}g → ${target.capacity}g 葉を増やす時は蒸らしも長めに` });
       if (!rokuroShape(item.id) && target.capacity > 12) rows.push({ label: "満量時の補正", value: `${target.hold}（12g比）` });
     }
   }
@@ -204,11 +204,11 @@ export function equipmentGuide(item, currentId, pieces, el = defaultElement, cs)
     const heat = id => coalWarmth({ equip: { charcoal: id }, place: "triangle" });
     const before = heat(current.id), after = heat(target.id);
     rows.push({ label: "3個の加熱", value: `×${before.power.toFixed(2)} → ×${after.power.toFixed(2)}` },
-      { label: "上げ吸いの反応", value: `×${before.pullResponse.toFixed(2)} → ×${after.pullResponse.toFixed(2)}。大きいほど1口で熱が入る` });
+      { label: "上げ吸いの反応", value: `×${before.pullResponse.toFixed(2)} → ×${after.pullResponse.toFixed(2)} 大きいほど1口で熱が入る` });
     // PRO（COAL02）: 蒸らしの温まりやすさと、提供後の冷え方（小さいほど熱が長持ち）
     if (before.steamFactor !== after.steamFactor || before.coolFactor !== after.coolFactor) rows.push(
-      { label: "蒸らしの温まり", value: `×${before.steamFactor.toFixed(2)} → ×${after.steamFactor.toFixed(2)}。大きいほど短い蒸らしで温まる` },
-      { label: "提供後の冷え方", value: `×${before.coolFactor.toFixed(2)} → ×${after.coolFactor.toFixed(2)}。小さいほど熱が長持ち` });
+      { label: "蒸らしの温まり", value: `×${before.steamFactor.toFixed(2)} → ×${after.steamFactor.toFixed(2)} 大きいほど短い蒸らしで温まる` },
+      { label: "提供後の冷え方", value: `×${before.coolFactor.toFixed(2)} → ×${after.coolFactor.toFixed(2)} 小さいほど熱が長持ち` });
   }
   return el("div.equipment-guide", [
     family ? el("span.equipment-family", { text: family === "ファンネル" ? "ファンネル（中央に穴が1つ）" : family, dataset: { family: item.family } }) : null,

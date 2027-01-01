@@ -24,7 +24,6 @@ export const CH4_PRIZE = 300000;
 // ---- 背景の対応表（1か所に集約）----------------------------------------------------
 // 第4章の場所と場面の背景対応。
 export const CH4_PLACE_BG = Object.freeze({
-  mosque: "bg_dubai_map_dusk", // 内省の現行代替背景を維持（#1788 の画像選別は別作業）
   map: "bg_dubai_map",            // クリークと橋のある夕景を、同じ構図のまま昼の光にした版
   mapDusk: "bg_dubai_map_dusk",   // クリークと橋を見下ろす夕景。夜の行動枠と旧行程の前夜日に使う
   souq: "bg_dubai_souq_day",
@@ -254,17 +253,17 @@ export const CH4_GUEST_ARRIVAL_SCENES = Object.freeze({
 // ドバイの本筋の夜（2026-11-15 オーナー「本筋の補充」・SPC27）。day 以降の夜に、前のものを読んでから一つずつ
 // （ch4-dubai-daily.js の夜。期限の出会いや店の手伝いがある夜は次の夜へ送る）。前夜（DAY13）に入ったら、未読でも足さない。
 export const CH4_STORY_NIGHTS = Object.freeze([
-  { id: "ch4_story_briefing", day: 1, label: "出場者説明会", beat: "夜。大会の運営に呼ばれて、会場の会議室へ──", bg: "bg_dubai_grand_smoke_stage" },
-  { id: "ch4_story_venue", day: 3, label: "会場の下見", beat: "夜。本番の会場を、一度見ておくことにした──", bg: TOURNAMENT_VENUE_BG[4] },
-  { id: "ch4_story_market", day: 5, label: "勝負の炭と葉", beat: "夕方。勝負に使う炭と葉を探しに、スークへ──", bg: "bg_dubai_souq_day" },
-  { id: "ch4_story_sumi_call", day: 7, label: "時差の電話", beat: "夜。宿の部屋で、スマホが鳴った──", bg: "bg_dubai_inn_night" },
+  { id: "ch4_story_briefing", day: 1, label: "出場者説明会", beat: "夜 大会の運営に呼ばれて 会場の会議室へ──", bg: "bg_dubai_grand_smoke_stage" },
+  { id: "ch4_story_venue", day: 3, label: "会場の下見", beat: "夜 本番の会場を 一度見ておくことにした──", bg: TOURNAMENT_VENUE_BG[4] },
+  { id: "ch4_story_market", day: 5, label: "勝負の炭と葉", beat: "夕方 勝負に使う炭と葉を探しに スークへ──", bg: "bg_dubai_souq_day" },
+  { id: "ch4_story_sumi_call", day: 7, label: "時差の電話", beat: "夜 宿の部屋で スマホが鳴った──", bg: "bg_dubai_inn_night" },
   // VOL21 第2弾: 通りのカフェの外席で、現地の客の休み方を見る。電話の後に置く（DAY12 の買い出し→電話の救済を崩さない）
-  { id: "ch4_story_night_seats", day: 8, label: "夜に座る街", beat: "夜。この街の人が座る夜を、見に行った──", bg: "bg_dubai_street_night" },
-  { id: "ch4_story_press", day: 9, label: "記者会見", beat: "夜。日本代表の記者会見に呼ばれた──", bg: "bg_dubai_grand_smoke_stage" },
+  { id: "ch4_story_night_seats", day: 8, label: "夜に座る街", beat: "夜 この街の人が座る夜を 見に行った──", bg: "bg_dubai_street_night" },
+  { id: "ch4_story_press", day: 9, label: "記者会見", beat: "夜 日本代表の記者会見に呼ばれた──", bg: "bg_dubai_grand_smoke_stage" },
   // RLS09（本編・大会を第1章の量に）: 地元の常連さんたちの色紙の写真
-  { id: "ch4_story_yosegaki", day: 11, label: "地元からの色紙", beat: "夜。地元から、写真が一枚届いた──", bg: "bg_dubai_inn_night" },
+  { id: "ch4_story_yosegaki", day: 11, label: "地元からの色紙", beat: "夜 地元から 写真が一枚届いた──", bg: "bg_dubai_inn_night" },
   // VOL21 第2弾（第4章を第1章の量に）: 宿の夜番のおじさんに、現地の客として一台を作り直す。最後の自由な夜（DAY12）
-  { id: "ch4_story_bench", day: 12, label: "宿の前のベンチ", beat: "夜。宿の前のベンチに、小さな火が見えた──", bg: "bg_dubai_street_night" },
+  { id: "ch4_story_bench", day: 12, label: "宿の前のベンチ", beat: "夜 宿の前のベンチに 小さな火が見えた──", bg: "bg_dubai_street_night" },
 ].map(entry => Object.freeze(entry)));
 export const CH4_STORY_FILES = Object.freeze({ ch4_dubai_story: Object.freeze(CH4_STORY_NIGHTS.map(entry => entry.id)) });
 // 前夜祭（王煙楼の招待）が始まった印。ここから先は到着を足さない（ロビーの出迎えを前夜祭の後に回さない）。
@@ -346,13 +345,13 @@ const DEPARTURE_MEMORY = Object.freeze({
 /** 回想の入りの地の文。call ははじめの私的な呼び方、first はその朝の最初の回想か。 */
 export function chapterFourDepartureMemoryLead(id, call, first) {
   const memory = DEPARTURE_MEMORY[id] || { memory: "初めて二人で出かけた日" };
-  if (memory.photo) return [first ? "出発の朝。荷物を閉じる前に、スマホの写真を一枚開いた。" : "スマホの写真を、もう一枚開いた。",
-    "初めて二人で出かけた日の、あの一枚だ。"];
-  return [first ? `出発の朝、${call}と${memory.memory}のことを思い出した。` : `${call}と${memory.memory}のことも、思い出した。`];
+  if (memory.photo) return [first ? "出発の朝 荷物を閉じる前に スマホの写真を一枚開いた" : "スマホの写真を もう一枚開いた",
+    "初めて二人で出かけた日の あの一枚だ"];
+  return [first ? `出発の朝 ${call}と${memory.memory}のことを思い出した` : `${call}と${memory.memory}のことも 思い出した`];
 }
 /** 最後に読んだ回想のあと、出発の朝へ戻る一文。 */
 export const chapterFourDepartureMemoryReturn = lastId => DEPARTURE_MEMORY[lastId]?.photo
-  ? "画面を消すと、空港へ出る時間だった。" : "思い出から顔を上げると、空港へ出る時間だった。";
+  ? "画面を消すと 空港へ出る時間だった" : "思い出から顔を上げると 空港へ出る時間だった";
 
 /** 保存の形と、part と日付の整合を確認する。不正な保存は throw（状態は変更しない）。 */
 export function chapterFourProgress(value) {

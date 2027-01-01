@@ -1248,7 +1248,7 @@ async function showLine(line) {
       }
       return [];
     });
-    text = clauses.length ? `……${clauses.join("。")}。` : "";
+    text = clauses.length ? `……${clauses.join(" ")}` : "";
     if (!text) return next();
   }
   // 未読に到達した時点でSKIPを止める。最後まで送った行だけを既読にする。
@@ -1320,7 +1320,7 @@ function showCutin(r, cue, src) {
   cutin?.show(cue, src, { still: reducedMotion(), bg: cutinBackdrop(), typing: !!r.typing });
 }
 
-// 報酬キュー: 「……【技術】と【センス】が少し上がった。」の規定フレーズを読んで加算する
+// 能力加算の制御行は句点で区切る。画面とログに残す好感度の文だけ半角スペースでつなぐ。
 // （1〜2=少し／3〜4=無印／5〜7=かなり／8〜=大きく）。台詞側の書式は CLAUDE.md が正本
 const CUE_AMOUNT = [["大きく上がった", 8], ["かなり上がった", 6], ["少し上がった", 2], ["上がった", 3]];
 const CUE_STAT = { 技術: "technique", センス: "sense", 根性: "guts", 魅力: "charm", 洞察: "insight" };

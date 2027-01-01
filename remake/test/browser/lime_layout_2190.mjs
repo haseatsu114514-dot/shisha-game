@@ -1,6 +1,6 @@
 // #2190 P12/P19: production LIME at the reported desktop size and horizontal touch size.
 import assert from "node:assert/strict";
-import { suite, baseURL } from "./support.mjs";
+import { sourceStageSuite, baseURL } from "./support.mjs";
 
 async function open(page, { id, money = 30000, read = false }) {
   await page.evaluate(async ({ id, money, read }) => {
@@ -39,7 +39,7 @@ async function assertEndVisible(page, selector) {
   assert(result.remaining <= 2, "last message is visible without an extra scroll after replies appear");
 }
 
-await suite("lime-layout-2190", async check => {
+await sourceStageSuite("lime-layout-2190", async check => {
   for (const [device, options] of [
     ["pc", { viewport: { width: 1180, height: 740 } }],
     ["landscape-touch", { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }],

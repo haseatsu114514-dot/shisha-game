@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 import { waitForSetupContinuation } from "./appearance_setup.mjs";
 import { confirmWaterSetup } from "./water_setup.mjs";
 import fs from "node:fs";
@@ -14,7 +14,7 @@ const sourceFile = file => {
   return fs.existsSync(local) ? fs.readFileSync(local) : execFileSync("git", ["-C", repositoryRoot, "show", `HEAD:${sourceDir}${file}`]);
 };
 
-await suite("setup-continuation", async check => {
+await sourceStageSuite("setup-continuation", async check => {
   await check("selected appearance stays inside the worker window and clear of dialogue on resize", async page => {
     for (const file of ["candidates.json", "render-preview.json"]) {
       await page.route(`**/skin-candidates-issue374/${file}`, route => route.fulfill({ contentType: "application/json", body: sourceFile(file) }));

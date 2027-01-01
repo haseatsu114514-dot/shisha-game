@@ -42,7 +42,7 @@ assert(added.some(line => /二十四/.test(line.text)), "外周に二十四の�
 for (const line of added) {
   assert(!line.text.includes("\n"), "手動改行なし");
   assert([...line.text].length <= 48, `48字以内: ${line.text}`);
-  if (line.speaker) assert(!line.text.endsWith("。"), `台詞の末尾に「。」なし: ${line.text}`);
+  assert(!/[。、]/.test(line.text), `句読点なし: ${line.text}`);
 }
 
 // 3. 第1章を逃しても、炭の習得と独立してカルダモンを教われる。

@@ -1,10 +1,11 @@
 // 実画面で加速/息の警告/回復/再挑戦。観客ティッカーは廃止。競走モデルは自然に進める。
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 const artifacts = process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser';
-const capture = async (page, name) => { fs.mkdirSync(artifacts, { recursive: true }); await page.screenshot({ path: path.join(artifacts, `camel-stamina-${name}.png`) }); };
-import { suite, baseURL } from './support.mjs';
+const capture = async (page, name) => { fs.mkdirSync(artifacts, { recursive: true }); await savePortrait(page, { path: path.join(artifacts, `camel-stamina-${name}.png`) }); };
+import { sourceStageSuite, baseURL } from './support.mjs';
 
 async function launch(page, { reduced = false } = {}) {
   await page.evaluate(async ({ reduced }) => {
@@ -26,7 +27,7 @@ async function launch(page, { reduced = false } = {}) {
   await page.waitForFunction(() => document.querySelector('[data-test="camel-game"]')?.dataset.phase === 'race');
 }
 
-await suite('camel-stamina-feedback', async check => {
+await sourceStageSuite('camel-stamina-feedback', async check => {
   for (const mobile of [false, true]) await check(mobile ? 'touch-width-warning-recovery' : 'desktop-warning-recovery', async page => {
     await launch(page);
     await page.locator('[data-test="camel-boost-label"]').waitFor({ state: 'visible' });

@@ -31,7 +31,7 @@
 | 参考資料（siryou等）の写真をゲームのリポジトリへ入れない | なし | 未（pre-commit での検出が候補） |
 | `.gitattributes` の生成ブロックを手で消さない（画像とGit LFS） | なし（生成は `gen_lfs_legacy_attributes.sh`） | 未（CI差分チェックが候補） |
 | CIに `asset_sources/` を読ませるときの `suites.json` sparse と生成ブロックの整合 | なし | 未 |
-| checkout前に `git lfs install --skip-repo`、git-lfs の有無 | なし（`.githooks/pre-push` が upload を担う） | 未 |
+| [AI作業時のLFS自動取得の抑制](agent_rules_reference.md#リポジトリ取得の詳細)、git-lfs の有無 | なし（`.githooks/pre-push` が upload を担う） | 未 |
 | `git add` 後に新規画像がLFS管理か `git lfs ls-files` で確認 | pre-push が upload 時に検証 | 部分 |
 | 終了前の未保存・未push確認（`git status` / `git log @{u}..HEAD`） | なし | 未（定型スクリプト化が候補） |
 | 要望台帳（`docs/owner_requests.md`）のID採番 | なし | 未（台帳リンタが候補） |

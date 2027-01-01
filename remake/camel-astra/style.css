@@ -43,6 +43,9 @@
   font-size:min(4.1cqw, 2.4cqh);
 }
 * { box-sizing:border-box; }
+/* 句読点の代わりの半角スペース（#6371）。幅（--ja-gap）は本編の css/base.css から届く。英字だけの見出しと計器は書体のまま */
+*, ::before, ::after { word-spacing:var(--ja-gap,.25em); }
+svg,.kicker { --ja-gap:0em; }
 [hidden] { display:none !important; }
 .shell { position:relative; isolation:isolate; overflow:hidden; width:100%; height:100%; container-type:size; }
 section,.cover,canvas { position:absolute; inset:0; width:100%; height:100%; }

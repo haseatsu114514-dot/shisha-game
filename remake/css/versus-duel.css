@@ -78,7 +78,7 @@
   font: italic 900 15cqw/1 var(--font);
   overflow: hidden;
 }
-.vd-art img { --head: min(69cqw, 92cqh); --at-x: 44%; --at-y: 49%; filter: drop-shadow(1cqw .5cqw #210f3d); }
+.vd-art img { --head: min(69cqw, 92cqh); --at-x: 44%; --at-y: 49%; filter: var(--sv-cast-shadow, drop-shadow(1cqw .5cqw #210f3d)); }
 [data-side="1"] .vd-art img { --at-x: 56%; }
 .vd-player[aria-pressed="false"] .vd-art { filter: saturate(.83) brightness(.9); }
 @media (prefers-reduced-motion: no-preference) {
@@ -142,7 +142,7 @@
   --vd-label: max(60px,18%,var(--vd-caption) * 3.7);
 }
 .vd-select .vd-art { inset-block-end: var(--vd-label); }
-.vd-select .vd-art img { --head: min(95cqw,71cqh); --at-y: 40%; }
+.vd-select .vd-art img { --head: min(101cqw,75cqh); --at-y: 40%; }
 /* 博士は首を傾げた胸像。両席とも眼鏡を中央の切り口から離す。 */
 .vd-select [data-char="dr_charcoal"] .vd-art img { --at-x: 32%; }
 .vd-select [data-char="dr_charcoal"][data-side="1"] .vd-art img { --at-x: 68%; }
@@ -190,7 +190,14 @@
   .vd-select button.vd-player .vd-art { inset-block-start: var(--seat-h); }
   .vd-select button.vd-player .vd-art img { --at-y: 38%; }
   /* はじめだけ帽子を含めた紹介絵なので、他の立ち絵より頭頂に余白を取る。 */
-  .vd-select button.vd-player[data-char="hajime"] .vd-art img { --head: min(89cqw,63cqh); }
+  .vd-select button.vd-player[data-char="hajime"] .vd-art img { --head: min(93cqw,66cqh); }
+}
+/* あげはの顔を両席とも対戦マークの上に出す。 */
+.vd-select button.vd-player[data-char="ageha"] .vd-art img { --at-y: 34%; }
+/* 席札と名前の間に肩まで収める。対戦中のトリミングには適用しない。 */
+.vd-select .vd-player[data-char="kuraudo"] .vd-art img[data-boss] {
+  --head: min(67cqw, 47cqh);
+  --at-y: 33%;
 }
 .vd-style {
   position: absolute;
@@ -226,17 +233,23 @@
 }
 .vd-style i:last-child { color: #d4bdfa; }
 .vd-style i span:nth-child(2) { color: #fff9ee; }
-.vd-player:is([data-char="naru"],[data-char="adam"]) .vd-style svg { display: none; }
+.vd-player:is([data-char="naru"],[data-char="adam"],[data-char="kuraudo"]) .vd-style svg { display: none; }
 .vd-style strong { order: -1; }
 .vd-style svg { display: block; width: 1.21em; color: var(--ink); }
-/* 顔と名前は別の列。陣営の帯は両方残し、操作中の札だけを白い角で囲う。 */
+/* 初期選手は3列×2段、くじの7人は顔札で1段。 */
 .vd-cast {
   display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
+  grid-template-columns: repeat(21,minmax(0,1fr));
   grid-auto-rows: max(var(--tap),min(19cqw,10cqh));
-  gap: 6px;
+  gap: 5px 4px;
   margin-block: 3px;
 }
+.vd-choice { grid-column: span 7; }
+.vd-choice.vd-unlock { grid-column: span 3; }
+.vd-choice.vd-unlock img { width: 100%; height: 100%; inset: 0; }
+.vd-choice.vd-unlock:enabled b { display: none; }
+.vd-select .vd-unlock::before, .vd-select .vd-unlock::after { inset: auto 1px 0 auto; padding: 2px; }
+.vd-select .vd-unlock:not([data-one=""]):not([data-two=""])::before { left: 0; right: auto; }
 #versus .vd-choice {
   position: relative;
   min-height: var(--tap);
@@ -249,7 +262,17 @@
   overflow: hidden;
   background: linear-gradient(110deg, #61558a 44%, #32284e 44%);
 }
-.vd-choice img { position: absolute; left: 0; bottom: 6%; height: 90%; width: 48%; object-fit: contain; }
+.vd-choice img { position: absolute; left: -2%; bottom: 3%; height: 98%; width: 52%; object-fit: contain; }
+.vd-choice[data-char="ageha"] img { bottom: 7%; }
+.vd-choice[data-char="kuraudo"] b { width: 56%; font-size: max(var(--vd-caption),3.3cqw); white-space: nowrap; }
+#versus :is(.vd-choice, .vg-faces button):disabled img { filter: brightness(0); opacity: .55; }
+#versus .vd-choice:disabled b {
+  inset: 0;
+  width: auto;
+  align-content: center;
+  font-size: var(--vd-caption, 12px);
+  line-height: 1.2;
+}
 .vd-choice b {
   position: absolute;
   right: 2px;
@@ -297,10 +320,11 @@
 }
 @container versus (height < 631px) {
   .vd-select .vd-body { gap: 5px; padding-block: 4px; }
-  .vd-select .vd-cast { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 2px; padding: 2px; }
-  .vd-select .vd-choice b { display: none; }
+  .vd-select .vd-cast { grid-template-columns: repeat(42,minmax(0,1fr)); gap: 2px; padding: 2px; }
+  .vd-select .vd-unlock { grid-column: span 6; }
+  .vd-select .vd-choice:enabled b { display: none; }
   .vd-select .vd-choice span { clip-path: none; }
-  .vd-select .vd-choice img { width: 100%; height: 100%; object-fit: cover; top: 0; }
+  .vd-select .vd-choice img { width: 100%; height: 100%; object-fit: cover; inset: 0; }
   .vd-select .vd-choice::before,.vd-select .vd-choice::after { inset: auto 2px 0 auto; padding: 2px 3px; }
   .vd-select .vd-choice:not([data-one=""]):not([data-two=""])::before { left: 0; right: auto; }
 }
@@ -341,12 +365,25 @@
   box-shadow: inset 0 1px #8776aa80;
   background: #352e57;
 }
+.vd-fields .vd-cpu > b { width: 2.35em; }
+#versus .vd-fields .vd-level {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: clamp(12px, 3.8cqw, 14px);
+  white-space: nowrap;
+}
+.vd-level-hint {
+  padding: .3em .45em 0;
+  color: #e3dcfc;
+  font: 700 13px/1.35 var(--font);
+  text-wrap: balance;
+}
 #versus .vd-select :is(.vd-level,.vd-series button)[aria-pressed="true"] {
   background: #6545a4;
   color: white;
   box-shadow: inset 0 -3px #cabbff, inset 0 1px #cabbff;
 }
-.vd-select :is(.vd-level,.vd-series button)[aria-pressed="true"]::before {
+.vd-select .vd-series button[aria-pressed="true"]::before {
   content: "";
   display: inline-block;
   width: .9em;
@@ -441,13 +478,38 @@
 .vd-notice { margin: 0; font: 700 max(var(--vd-caption,12px),3.4cqw)/1.42 var(--font); text-wrap: balance; color: #fff7dc; }
 #versus .vd-menu footer button { min-height: var(--tap); }
 .vd-menu footer { display: grid; grid-template-columns: 31% 1fr; padding: 0 4cqw; gap: 2cqw; }
-/* キャラ選択中は絵と席の切替に集中。対戦条件は別の操作面へまとめる。 */
+/* CPU戦の会場とルールを勝負開始の前に出し、この行から設定を開く。 */
 .vd-select footer { grid-template-columns: 23% 24% 1fr; }
+.vd-select footer:has(.vd-settings[data-cpu]) { grid-template-columns: 23% 1fr; }
 #versus .vd-select footer .vd-settings {
   font: 900 max(15px,4cqw)/1.2 var(--font);
   background: #50392c;
   box-shadow: inset 0 2px #dfb579, inset 0 -4px #2e1c17;
 }
+#versus .vd-select footer .vd-settings[data-cpu] {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 2.6cqw;
+  gap: 2cqw;
+  font-size: max(calc(12px / var(--sv-scale, 1)), 3.45cqw);
+}
+.vd-conditions {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  flex-wrap: wrap;
+  gap: .12em .55em;
+  line-height: 1.1;
+}
+.vd-conditions[hidden] { display: none; }
+.vd-conditions span { white-space: nowrap; }
+.vd-conditions span:first-child { color: var(--gold); }
+.vd-conditions span + span { padding-inline-start: .5em; border-inline-start: 1px solid #aa97de; }
+.vd-settings[data-cpu] > b { flex: none; white-space: nowrap; }
+.vd-settings[data-cpu] > b::after { content: " ▶"; font-size: .7em; }
 #versus .vd-select footer .sv-go { padding-right: 4cqw; }
 #versus .vd-select footer .sv-go::after { right: 6%; }
 
@@ -783,6 +845,10 @@
 
 /* 配合中は採点が動かない。ランクの位置に相手の進み具合と接続状態を残す。 */
 .vtc[data-step="mix"]:has(.vd-opponent) .vtc-rank { visibility: hidden; }
+/* ランク札の代わりに出る対戦相手の欄から、秤の下端まで温度帯を広く見せる。 */
+.vtc[data-step="mix"]:has(.vd-opponent) > .vtc-thermo {
+  --gauge-top: calc(var(--mix-top) + max(var(--mix-key), 5.1 * var(--u)) + .9 * var(--u));
+}
 .vtc[data-step="mix"] .vs-foe.vd-opponent {
   width: calc(100% - 2 * var(--draw-gauge-left));
   & .vs-judges { order: -1; }
@@ -942,6 +1008,7 @@
   line-height: 1.35;
   letter-spacing: -.025em;
   & .vd-maker { font-size: max(13px,1.36 * var(--u)); height: 1.8em; }
+  & .vd-maker[data-char="kuraudo"] svg { display: none; }
   & .vtc-say-text { margin: .15em .3em .25em; text-align: center; }
 }
 .sv-judges-sheet > div > .vd-maker {
@@ -1099,6 +1166,15 @@ body > .vd-score > b { font-size: 1.3em; }
   & b { font-size: 14px; }
 }
 .sv-judges-sheet .sv-judge-face .guest-art { filter: drop-shadow(2px 0 var(--paper)); }
+/* 対戦専用の顔の下で、長いあだ名が隣の常連の列にかからないようにする。 */
+@media (max-width: 360px) {
+  .sv-judges-sheet thead .sv-judge-face:has(.guest-art) + b:is(.is-mid, .is-long) {
+    white-space: normal;
+    text-wrap: balance;
+    letter-spacing: -.04em;
+    line-height: 1.4;
+  }
+}
 
 /* 定型スタンプ。試合のフレームに追従し、作業中だけ相手欄の中に収める。 */
 .vd-stamps {

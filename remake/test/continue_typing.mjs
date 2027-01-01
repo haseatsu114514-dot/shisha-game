@@ -1,4 +1,5 @@
 // #454/#466: centered typewriter, white captions, adopted C face framing and selection-only gold buttons.
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -157,7 +158,7 @@ try {
     }
     const counts = await page.evaluate(() => { C.observer.disconnect(); return C.counts; });
     assert(counts.every((n, i) => i === 0 || n - counts[i - 1] === 1), "Letters appear one at a time");
-    await page.screenshot({ path: `${shots}/${label}-typing.png` });
+    await savePortrait(page, { path: `${shots}/${label}-typing.png` });
     const beforeClick = await read(page);
     await tap('[data-test="continue-caption"]');
     const full = await read(page); assert.equal(full.prefix, target.text); captionIsStatic(full);

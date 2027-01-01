@@ -3,7 +3,7 @@
 // 1本のセーブで実UI・実saveだけで通す。導入の途中・大会の投票中・aftermathの途中でセーブ→リロードを挟み、
 // 跨ぎで場面や投票が再演されず進行が壊れないことも確認する。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const intro = id => `[data-test="ch3-intro-scene"][data-scene="${id}"]`;
@@ -59,7 +59,7 @@ async function seed(page) {
   });
 }
 
-await suite("ch3-full-flow", async check => {
+await sourceStageSuite("ch3-full-flow", async check => {
   await check("chapter-three-intro-tournament-win-and-aftermath-on-one-save", async page => {
     await seed(page);
     // 1. プロローグ完了
@@ -286,7 +286,7 @@ await suite("ch3-full-flow", async check => {
     await page.evaluate(async () => {
       window.__confessionConfirmations = [];
       (await import("./js/vn/engine.js")).vnTest.choose = (_id, labels) => {
-        const proceed = labels.findIndex(label => label.startsWith("それでも、"));
+        const proceed = labels.findIndex(label => label.startsWith("それでも"));
         if (proceed >= 0) window.__confessionConfirmations.push(labels[proceed]);
         return proceed >= 0 ? proceed : 0;
       };
@@ -294,7 +294,7 @@ await suite("ch3-full-flow", async check => {
     await page.locator(dt("ch3-aftermath-ageha-confession-continue")).click();
     await page.locator(dt("ch3-aftermath-complete")).waitFor();
     assert.deepEqual(await page.evaluate(() => window.__confessionConfirmations),
-      ["それでも、気持ちを確かめる", "それでも、付き合うと伝える"], "Both existing-partner confirmations must be read before accepting");
+      ["それでも 気持ちを確かめる", "それでも 付き合うと伝える"], "Both existing-partner confirmations must be read before accepting");
     assert((await get(page)).lovers.includes("ageha"), "The accepted confession adds ageha after both confirmations");
 
     // 5. 最終state

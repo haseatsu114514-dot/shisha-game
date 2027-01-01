@@ -19,13 +19,14 @@ const solo = [COMPANIONS.hiyori, COMPANIONS.shark].flatMap(c => {
 const speeches = [...solo, ...[...versus.lines, ...versus.adam.lines, ...lesson].map(l => l.text)];
 
 test("keep short Japanese words, hesitations and numbers together in the speech bubble", () => {
-  for (const word of ["小さな", "小さい", "……こほん。", "キルショット", "1投"]) {
+  for (const word of ["小さな", "小さい", "……こほん", "キルショット", "1投"]) {
     const examples = speeches.filter(s => s.includes(word));
     assert.ok(examples.length, word);
     for (const text of examples) assert.ok(wrapSpeech(text).includes(word), text);
   }
   const call = COMPANIONS.hiyori.call[0];
-  assert.equal(wrapSpeech(call), call.replace("。", "。\n"));
+  assert.match(call, /^キルショット\n[^\n]+$/);
+  assert.equal(wrapSpeech(call), call); // 技の名前のあとだけで折れ、残りは1行に収まる
 });
 
 test("solo, match and lesson dialogue fits the bubble and result quote without truncation", () => {

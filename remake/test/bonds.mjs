@@ -386,7 +386,7 @@ try {
     const route = state.finales.tsumugi.route;
     const due = state.flags._confession_due;
     state.slot = 2;
-    pick("今日、想いを伝えよう", "付き合ってください", "好き");
+    pick("今日 想いを伝えよう", "付き合ってください", "好き");
     const confessed = await romance.maybeConfession(async () => {});
     return { q1, text, route, due, confessed, lovers: state.lovers.slice(), romance: bonds.romanceValue("tsumugi"), owned: window.T.gifts(state) };
   });
@@ -744,7 +744,7 @@ try {
       Object.assign(clash, { day: 9, lastBaitoDay: 9, contacts: ["naru", "tsumugi"], met: { naru: true, tsumugi: true } });
       const plain = DB.lime;
       DB.lime = [...plain, { id: "_test_story_invite", sender: "tsumugi", type: "invitation", chapter: 1, trigger_condition: "flag",
-        trigger_flag: "_test_story_invite", time_slot: "night", accept_event: "test_story_event", messages: ["……今夜、少しだけ会えますか"] }];
+        trigger_flag: "_test_story_invite", time_slot: "night", accept_event: "test_story_event", messages: ["……今夜 少しだけ会えますか"] }];
       clash.flags._test_story_invite = true;
       const withStory = phone.morningMessages({ fixedNight: () => false }).map((m) => `${m.sender}:${m.type}`);
       DB.lime = plain;
@@ -912,7 +912,7 @@ try {
       assert.equal(result.after.romanceChoices.bond_q1_rio.value, value);
       assert(result.after.flags._rio_affinity_question_done && result.after.flags._rio_sample_received);
       assert.equal(result.after.flavorStock.nightside_earlgrey, 50);
-      assert(!result.log.includes("黒い袋を前掛けのポケットに沈めて、店を出た"));
+      assert(!result.log.includes("黒い袋を前掛けのポケットに沈めて 店を出た"));
       assert.deepEqual(result.loaded.romanceChoices, result.after.romanceChoices);
       assert.equal(result.again, false); assert.deepEqual(result.repeated, result.loaded);
     } finally { await rioPage.close(); }

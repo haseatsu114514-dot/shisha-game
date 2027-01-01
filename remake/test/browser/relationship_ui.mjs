@@ -1,6 +1,6 @@
 // 関係の選択を実際に押し、回答・次の導線・保存データの不変性をPC／タッチで確かめる。
 import assert from "node:assert/strict";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 
 async function setup(page) {
   await page.evaluate(async () => {
@@ -75,7 +75,7 @@ const reactions = {
   minto: [/私も お店の外だと ちょっと緊張しちゃう/, /お店の話を 気楽にできる人/],
 };
 
-await suite("relationship-ui", async check => {
+await sourceStageSuite("relationship-ui", async check => {
   for (const [device, options] of [["pc", {}], ["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
     const press = async (page, selector) => device === "touch" ? page.locator(selector).tap() : page.locator(selector).click();
     // SKIP は場面をまたいで入ったまま（#3558 項目7・#4228）。入っていない時だけ押して入れる（押すと切れるので）。
@@ -238,7 +238,7 @@ await suite("relationship-ui", async check => {
         ["legacy-final-answer", { points: 66, finalAnswer: 1, finale: "romance" }, "告白を選べる", /帰り道/],
         ["held-confession", { points: 66, answer: 1, finalAnswer: 1, finale: "romance", wait: true }, "告白を選べる", /後日の夜/],
         // 東京・ドバイにいる間は帰り道の告白を始めない（IR33）。帰ってからだと案内する
-        ["away-confession", { points: 66, answer: 1, finalAnswer: 1, finale: "romance", region: "tokyo" }, "告白を選べる", /帰ってから、夜の帰り道/],
+        ["away-confession", { points: 66, answer: 1, finalAnswer: 1, finale: "romance", region: "tokyo" }, "告白を選べる", /帰ってから 夜の帰り道/],
       ]) {
         await page.evaluate(f => {
           const s = R.fresh(); s.met.rio = true; s.affinity.rio = f.points; s.story.rio = 6; // 固有会話6本を読了（#1696で4本目、#2025で♥4・♥5の5・6本目を追加）
@@ -360,7 +360,7 @@ await suite("relationship-ui", async check => {
       const row = page.locator('[data-person="steve"]');
       assert.equal(await row.count(), 1, "Steve is listed once met");
       assert.equal(await row.locator(".pp-relation").textContent(), "交流中");
-      assert.equal(await row.locator(".pp-next").textContent(), "次にSmoke & Gloryで会うと、特別なイベントへ。");
+      assert.equal(await row.locator(".pp-next").textContent(), "次にSmoke & Gloryで会うと 特別なイベントへ");
       assert.equal(await row.locator(".ui-heart").evaluateAll(hearts => hearts.filter(h => h.style.getPropertyValue("--fill") === "100%").length), 5);
       await row.scrollIntoViewIfNeeded();
       await assertFits(page, '[data-person="steve"], [data-person="steve"] .pp-next');
@@ -406,13 +406,13 @@ await suite("relationship-ui", async check => {
         return await row.locator(".pp-next").count() ? await row.locator(".pp-next").textContent() : null;
       };
       await status(page);
-      assert.equal(await next("ayatori"), "次に煙幕で会うと、特別なイベントへ。");
-      assert.equal(await next("volk"), "次に鉄の煙で会うと、特別なイベントへ。");
+      assert.equal(await next("ayatori"), "次に煙幕で会うと 特別なイベントへ");
+      assert.equal(await next("volk"), "次に鉄の煙で会うと 特別なイベントへ");
       await page.locator('[data-person="volk"]').scrollIntoViewIfNeeded();
       await assertFits(page, '[data-person="ayatori"] .pp-next, [data-person="volk"] .pp-next');
       await closeStatus(page);
       for (const [later, ayatori, volk] of [
-        [s => { s.flags._ch3_aftermath = { version: 3, winDay: 40, stage: R.bonds.VOLK_LAST_AFTERMATH_STAGE }; }, null, "次に鉄の煙で会うと、特別なイベントへ。"],
+        [s => { s.flags._ch3_aftermath = { version: 3, winDay: 40, stage: R.bonds.VOLK_LAST_AFTERMATH_STAGE }; }, null, "次に鉄の煙で会うと 特別なイベントへ"],
         [s => { s.flags._ch3_aftermath.stage += 1; }, null, null],
         [s => { s.chapter = 5; delete s.flags._ch3_aftermath; delete s.flags._lime_contact_volk; }, null, null],
       ]) {

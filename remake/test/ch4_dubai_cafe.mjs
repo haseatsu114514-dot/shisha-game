@@ -75,7 +75,7 @@ for (const item of CAFE_MENU) {
 // ダブルアップルの正史（アニスとリコリスの二つのスパイス。果汁の林檎味にしない）
 const apple = daily.ch4_dubai_taste_double_apple.lines.map(line => line.text).join("");
 assert(apple.includes("アニス") && apple.includes("リコリス") && !/林檎飴|果汁感|甘酸っぱい林檎/.test(apple));
-for (const place of CAFE_PLACES) assert(OMAKASE_LINE[place]?.endsWith("。"), place);
+for (const place of CAFE_PLACES) assert(OMAKASE_LINE[place] && !/[。、]/.test(OMAKASE_LINE[place]), place);
 
 // ---- 来店の場面との並び・文化の会話 ---------------------------------------------------------
 const dailySource = read("../js/chapters/ch4-dubai-daily.js");
@@ -99,7 +99,7 @@ for (const id of culture) {
 assert(TALKS_AFTER_ORDER.includes("ch4_alley_talk_c"));
 assert.match(daily.ch4_alley_talk_c.lines[0].text, /^吸い終えるころには/);
 assert.doesNotMatch(daily.ch4_alley_talk_c.lines.map(line => line.text).join(""), /閉店|誰もいない|夜の風|一日の終わり/);
-assert.doesNotMatch(daily.ch4_naru_dubai_7.lines.map(line => line.text).join(""), /夜、水をもらい/);
+assert.doesNotMatch(daily.ch4_naru_dubai_7.lines.map(line => line.text).join(""), /夜 水をもらい/);
 // 場面の中で吸う回（約束の一台・あの男の葉）には注文を重ねない
 assert.deepEqual([...SMOKED_IN_SCENE], ["ch4_stranger_second", "ch4_alley_cafe_quiet"]);
 // カフェ・ランタンの最初の場面は、店を出る選択肢で終わらない（そのまま一台頼む）

@@ -1,9 +1,17 @@
 // #6148　席順と一台だけで再現できること。攻略の進行や端末に依存しない。
 import assert from "node:assert/strict";
+import { img, useManifest } from "../js/core/data.js";
+import { imagePath, imgFileUrl } from "../js/core/img-file.js";
+import { TOOL_SKINS } from "../js/core/tool-skins.js";
+import { useVersusGear } from "../js/versus/gear-art.js";
+import { rivalTools } from "../js/versus/duel-tools.js";
 import { waterResistance } from "../js/craft/water.js";
-import { RIVALS, freshProgress, judge } from "../js/versus/rules.js";
+import { RIVALS, awardCoins, freshProgress, judge, loadProgress, nextRound, saveProgress } from "../js/versus/rules.js";
+import { createPlayTimer } from "../js/versus/timer.js";
+import { pullGacha, reserveDraw } from "../js/versus/gacha-draw.js";
 import { withSeat } from "../js/versus/duel-panel.js";
 import { compareEntries, compareGhost, flavorEdge, ghostBoost, ghostVenue, isDuelEntry, makeCpuEntry } from "../js/versus/duel-rules.js";
+import { SPECIALTIES } from "../js/versus/roster.js";
 import { ghostUrl, readGhost } from "../js/versus/ghost-link.js";
 import { nextGhostSeries, nextSeries, scoreSeries, seriesWinner, startingSeries } from "../js/versus/duel-series.js";
 
@@ -24,8 +32,9 @@ assert.match(match.votes[0].reason, /味/);
 assert.equal(compareEntries(adam, sweet, floral).winner, 1);
 assert.equal(compareEntries(naru, sweet, entry(74, sweet.mix, "軽い")).winner, 0);
 
-// 同じ味が好きなAとCでも、技術差が好みの差を上回る境目が違う。14点差なら技術で逆転。
-assert.deepEqual(compareEntries(naru, sweet, entry(88, floral.mix)).votes.map(v => v.side), [0, 1, 1]);
+// チョコ対ローズの味・好物の差はAが12.8点、Cが7.2点。10点差で逆転、14点差なら全票。
+assert.deepEqual(compareEntries(naru, sweet, entry(84, floral.mix)).votes.map(v => v.side), [0, 1, 1]);
+assert.deepEqual(compareEntries(naru, sweet, entry(88, floral.mix)).votes.map(v => v.side), [1, 1, 1]);
 
 // 技術点・配合・吸い感が同じなら、どの工程で稼いでも全店で同票。
 for (const rival of RIVALS) {
@@ -102,11 +111,16 @@ assert.equal(compareEntries(naru, half, sweet).votes[1].marks, undefined);
   assert.equal(venue.judges[1].id, naru.judges[1].id);
   const play = cup => compareGhost(venue, cup, ghost, [], serious);
   assert.equal(play(close).winner, 1);
-  // コーラは半量が刺激。2gならCの好物に届き、6gならBの応援も覆す。
-  const draw = play({ ...entry(80, { chocolate: 10, cola: 2 }), resistance: waterResistance(.54) });
+  // 2gでCの好物に届くが、本気の加点と吸い感の差も効く。技術点を0.1ずつ上げて逆転する。
+  const cola = (score, grams) => play({ ...entry(score, { chocolate: 12 - grams, cola: grams }), resistance: waterResistance(.54) });
+  assert.deepEqual(cola(80, 2).votes.map(v => v.side), [null, 1, 1]);
+  const draw = cola(80.1, 2);
   assert.equal(draw.winner, null);
-  assert.deepEqual(draw.votes.map(v => v.side), [null, 1, 0]);
-  assert.equal(play({ ...entry(80, { chocolate: 6, cola: 6 }), resistance: waterResistance(.54) }).winner, 0);
+  assert.deepEqual(draw.votes.map(v => v.side), [0, 1, null]);
+  assert.equal(cola(80.2, 2).winner, 0);
+  // コーラを6gに増やすとBの応援を覆し、同じ80点で敗北から引き分けに変わる。
+  assert.deepEqual(cola(80, 6).votes.map(v => v.side), [null, 0, 1]);
+  assert.equal(cola(80.1, 6).winner, 0);
   assert.deepEqual(nextSeries(scoreSeries(serious, draw), () => 0), serious);
 
   // なるの店ではBの応援を味で覆し、同じ「重い」でも水量を1%動かしてAの票を取れる。
@@ -134,7 +148,11 @@ assert.equal(compareEntries(naru, half, sweet).votes[1].marks, undefined);
 // 得意・苦手は味の判定だけを動かす。得意と苦手の差が半分を超えた分だけ、正負対称。
 for (const [id, good, weak] of [
   ["naru", "chocolate", "rose"], ["ageha", "peach", "mint"],
-  ["adam", "rose", "chocolate"], ["minto", "mint", "peach"],
+  ["adam", "mint", "chocolate"], ["minto", "mint", "rose"],
+  ["dr_charcoal", "chocolate", "peach"], ["mashiro", "rose", "chocolate"],
+  ["kumicho", "chocolate", "mint"], ["rio", "rose", "mint"],
+  ["ayatori", "rose", "peach"], ["hiyori", "peach", "chocolate"],
+  ["kuraudo", "peach", "rose"], ["samechan", "mint", "peach"],
 ]) {
   assert.equal(flavorEdge(id, { [good]: 12 }), .6);
   assert.equal(flavorEdge(id, { [weak]: 12 }), -.6);
@@ -144,7 +162,8 @@ for (const [id, good, weak] of [
   assert.equal(flavorEdge(id, {}), 0);
 }
 assert.equal(flavorEdge("naru", { chocolate: 7, mint: 5 }), .1);
-assert.equal(flavorEdge("adam", { chocolate: 7, mint: 5 }), -.1);
+assert.equal(flavorEdge("adam", { chocolate: 7, mint: 5 }), 0);
+assert.equal(flavorEdge("adam", { mint: 12 }), .6);
 for (const id of ["cola", "midsummer"]) {
   assert.equal(flavorEdge("naru", { [id]: 12 }), 0);
   assert.equal(flavorEdge("adam", { [id]: 12 }), 0);
@@ -153,7 +172,25 @@ assert.equal(flavorEdge("ageha", { white_gummy_bear: 12 }), 0);
 assert.equal(flavorEdge("ageha", { double_apple: 12 }), 0);
 // 定番の葉にも箱の印の通りの補正。同じ系統のレモンと差をつけない。
 assert.equal(flavorEdge("adam", { double_apple: 10, chocolate: 2 }), 0);
-for (const character of ["hajime", "dr_charcoal", "naru", "ageha", "adam", "minto"]) {
+assert.deepEqual(SPECIALTIES.hiyori, ["fruit", "sweet"]);
+assert.deepEqual(SPECIALTIES.rio, ["deep", "fresh"]);
+assert.deepEqual(SPECIALTIES.mashiro, ["deep", "sweet"]);
+assert.deepEqual(SPECIALTIES.ayatori, ["deep", "fruit"]);
+assert.deepEqual(SPECIALTIES.kumicho, ["sweet", "fresh"]);
+assert.deepEqual(SPECIALTIES.adam, ["fresh", "sweet"]);
+assert.deepEqual(SPECIALTIES.dr_charcoal, ["sweet", "fruit"]);
+assert.deepEqual(SPECIALTIES.kuraudo, ["fruit", "deep"]);
+assert.deepEqual(SPECIALTIES.samechan, ["fresh", "fruit"]);
+assert.deepEqual(SPECIALTIES.minto, ["fresh", "deep"]);
+assert.equal(flavorEdge("minto", { peach: 12 }), 0);
+assert.equal(flavorEdge("minto", { rose: 12 }), -.6);
+assert.equal(flavorEdge("hajime", { peach: 12 }), 0);
+assert.equal(flavorEdge("hajime", { rose: 12 }), 0);
+assert.equal(flavorEdge("samechan", { mint: 12 }), .6);
+assert.equal(flavorEdge("dr_charcoal", { chocolate: 12 }), .6);
+assert.equal(flavorEdge("dr_charcoal", { peach: 12 }), -.6);
+assert.equal(new Set(Object.values(SPECIALTIES).map(pair => pair.join("/"))).size, 12);
+for (const character of ["hajime", "dr_charcoal", "naru", "ageha", "adam", "minto", "kuraudo"]) {
   for (let g = 1; g <= 12; g++) {
     const withLeaf = id => flavorEdge(character, { [id]: g, rose: 12 - g });
     assert.equal(withLeaf("double_apple"), withLeaf("lemon"));
@@ -166,7 +203,7 @@ const fresh = entry(80, { lemon: 2, mint: 10 }, "軽い");
 assert.equal(compareEntries(RIVALS[3], apple, fresh, pair).winner, 1);
 assert.equal(compareEntries(RIVALS[3], fresh, apple, [...pair].reverse()).winner, 0);
 // 票が動く境目（差0.05点）は切り上げる。席を入れ替えても同じ人に同じ票が入る。
-for (const [score, winner] of [[80.21, 0], [80.22, 0], [80.23, null]]) {
+for (const [score, winner] of [[80.72, 0], [80.725, 0], [80.73, null]]) {
   const chars = [{ character: "minto" }, { character: "hajime" }];
   const a = entry(80, { peach: 12 }), b = entry(score, { blueberry: 3, mint: 9 }, "軽い");
   const forward = compareEntries(RIVALS[1], a, b, chars);
@@ -210,7 +247,7 @@ assert.throws(() => compareEntries(naru, { ...sweet, relief: 1 }, floral), TypeE
 assert.ok(makeCpuEntry("ageha", "easy", naru, () => 0).failed);
 assert.equal(makeCpuEntry("dr_charcoal", "normal", naru, () => .5).steps.heat, 82);
 for (const rival of RIVALS) {
-  for (const id of ["naru", "ageha", "adam", "minto", "dr_charcoal", "hajime"]) {
+  for (const id of ["naru", "ageha", "adam", "minto", "kuraudo", "dr_charcoal", "hajime", "rio", "samechan", "hiyori", "mashiro", "kumicho", "ayatori"]) {
     const scores = ["easy", "normal", "hard"].map(level => {
       const cup = makeCpuEntry(id, level, rival, () => .5);
       assert.ok(isDuelEntry(cup));
@@ -228,4 +265,94 @@ for (const rival of RIVALS) {
 }
 assert.deepEqual(arcade, freshProgress());
 assert.deepEqual(judge(naru, arcade, sweet), before);
+
+// 勝利と90点以上が重なっても合計2枚。敗北・引き分けでも1枚は持ち帰る。
+{
+  assert.equal(awardCoins(arcade, { won: false, score: 89.9 }).earned, 1);
+  assert.equal(awardCoins(arcade, { won: false, score: 90 }).earned, 2);
+  assert.equal(awardCoins(arcade, { won: true, score: 99 }).earned, 2);
+  const memory = new Map();
+  const previous = globalThis.localStorage;
+  globalThis.localStorage = { getItem: k => memory.get(k), setItem: (k, v) => memory.set(k, v) };
+  try {
+    const page = { document: { addEventListener() {} }, addEventListener() {} };
+    let run = { ...freshProgress(), challenger: "naru", xp: 60, elapsedMs: 2300 };
+    saveProgress(run);
+    const old = run;
+    const timer = createPlayTimer(() => run, page);
+    const cpu = { side: 0, entries: [entry(70), entry(95)], result: { winner: 1 } };
+    run = (await timer.rewardDuel(cpu)).progress;
+    assert.deepEqual(loadProgress(), { ...old, coins: 1 });
+    const room = { ...cpu, friend: true, code: "ABCD23", side: 1, round: 1 };
+    run = (await timer.rewardDuel(room)).progress;
+    assert.equal(run.coins, 3);
+    const stale = createPlayTimer(() => old, page);
+    assert.equal(await stale.save(old), null, "古いタブから残高を巻き戻せない");
+    assert.deepEqual(stale.atTitle(), run);
+    assert.equal((await stale.rewardDuel(room)).earned, 0, "開票済みの部屋に戻っても二重取りできない");
+    const next = { ...room, round: 2, entries: [entry(72), entry(72)], result: { winner: null } };
+    run = (await timer.rewardDuel(next)).progress;
+    assert.equal(run.coins, 4);
+    assert.equal(loadProgress().coins, 4);
+    run = nextRound(run);
+    saveProgress(run);
+    assert.equal((await timer.rewardDuel(next)).earned, 0, "周回をまたいで受取済み");
+    assert.equal((await timer.rewardDuel(cpu)).progress.coins, 5, "同じ相手とのCPU再戦も対象");
+    const reopened = { ...room, receipt: "a".repeat(32) };
+    run = (await timer.rewardDuel(reopened)).progress;
+    assert.equal(run.coins, 7, "合言葉・席・ラウンドが同じ新しい部屋にも付与");
+    assert.equal((await timer.rewardDuel(reopened)).earned, 0);
+    assert.equal((await timer.rewardDuel({ ...reopened, receipt: "b".repeat(32) })).earned, 2);
+
+    // 対戦報酬で同じくじを同時に引く。保存結果の通知がまだ届かないタブからは引けない。
+    const held = new Set();
+    const locks = { async request(name, options, fn) {
+      assert.equal(options.ifAvailable, true);
+      if (held.has(name)) return fn(null);
+      held.add(name);
+      try { return await fn({ name }); } finally { held.delete(name); }
+    } };
+    run = { ...loadProgress(), gachaTutorial: true };
+    saveProgress(run);
+    const release = await reserveDraw(run, locks);
+    const draw = pullGacha(run, { random: () => 0 });
+    assert.equal(await timer.save(draw.progress), true);
+    assert.equal(await reserveDraw({ ...run }, locks), null);
+    assert.equal(loadProgress().coins, run.coins - 1);
+    // 反映済みのタブで次の一枚を引く権利は、前のカードを表示中でも確保できる。
+    const nextRelease = await reserveDraw(loadProgress(), locks);
+    nextRelease();
+    release();
+    await Promise.resolve();
+    assert.equal(held.size, 0);
+  } finally {
+    if (previous === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = previous;
+  }
+}
+
+// モジュールを読むだけでは本編・タイトルの画像を変えない。試合中も対象外の絵はそのまま。
+const model = "ui/served/served_stand_custom_ruby.webp";
+const original = "img/" + model;
+const dots = "img/ui/versus/dot/equipment/";
+assert.equal(imagePath(original), original);
+assert.ok(imgFileUrl(model).endsWith("/" + original));
+const red = TOOL_SKINS.ruby.base;
+const png = model.replace(/\.webp$/, ".png");
+const manifest = { webp: [png] };
+useManifest(manifest);
+assert.equal(img(png), original);
+useManifest(manifest, useVersusGear());
+assert.equal(img(png), dots + model);
+useManifest(manifest);
+assert.equal(img(png), original);
+assert.equal(imagePath(original), dots + model);
+assert.ok(imgFileUrl(model).endsWith("/" + dots + model));
+assert.equal(imagePath("img/ui/versus/logo.svg"), "img/ui/versus/logo.svg");
+const tools = rivalTools("adam");
+assert.equal(tools.rig.model, "stand_custom_ruby");
+assert.equal(tools.hose.base, "#63b339");
+assert.equal(tools.tongs.base, red);
+assert.equal(TOOL_SKINS.ruby.base, red);
+assert.equal(tools.mouthpiece.rest, dots + "mouthpieces/rest/bond_adam_a.webp");
 console.log("水煙VS 対戦モードの比較審査・引き分け・提出記録・攻略の分離 OK");

@@ -6,7 +6,7 @@ import { shareCatSouvenir } from "../daily/tetsuko-souvenirs.js";
 //   - 本筋の場面: 昼の行動を使う場面（slotEvent）と夜の予定（nightEvents）。並びと日付は ch3-progress.js の CH3_DAILY_PLAN
 //   - 恋人の東京訪問: 約束した時間帯に、合流・散歩が一つの行動として入る（core/tokyo-visits.js）
 //   - 行き先: mukai（手伝い・ましろちゃんとの時間・店番・作業台・裏口のてつこ）・煙幕・Smoke & Glory・鉄の煙・公園・
-//     東京の店・サクッとジム・池の弁天堂・クラブSEAM・mukaiの奥の部屋（地元との連絡は右上の LIME の一番上の行）
+//     東京の店・サクッとジム・クラブSEAM・mukaiの奥の部屋（地元との連絡は右上の LIME の一番上の行）
 //   - 寄り道（任意の場面）は、その場所を訪ねた時に一つずつ読む（行動を使うので選んで読む。台本の能力報酬も効く）。
 //     遠くからの電話（みんと・つむぎ・ひより）は、本筋の予定が無い夜に一つ届く
 //     地元からの電話（スミさん・アダム・凛想・神崎・サメちゃん・クラウド）は、奥の部屋で休んだ時に一本ずつ届く（#3097 第2弾）
@@ -24,7 +24,6 @@ import { TOKYO_VISIT_COST, quietTurn } from "../daily/spots.js";
 import { TOKYO_GYM_SCENES, TOKYO_GYM_IDS, TOKYO_GYM_TURN } from "./ch3-activity-progress.js";
 import { spendableMoney } from "../core/travel-budget.js";
 import { ROKURO_PLACE, kilnPiece, workshopOpen } from "../core/rokuro.js";
-import { canReflect, reflectAt } from "../daily/reflection.js";
 import { consultLessons } from "../core/growth.js";
 import { readDialogues, loadStoryRoutes } from "../core/chapter-data.js";
 import { chapterDay } from "../core/chapter-clock.js";
@@ -100,31 +99,28 @@ const spot = fields => Object.freeze({ region: TOKYO, kind: "ch3_tokyo", ...fiel
 const visitBg = { mukai: "bg_mukai_shop", enmaku: "bg_yohaku_shop", steve: "bg_steve_shop", volk: "bg_volk_shop", park: "bg_tokyo_park" };
 export const CH3_TOKYO_SPOTS = Object.freeze([
   spot({ id: "ch3_tokyo_mukai", place: "mukai", label: "mukai", area: "高架下の商店街", x: 29.6, y: 62.7, theme: "baito", glyph: "店",
-    face: "mukai_master", teacher: "mashiro", preview: "bg_mukai_shop", desc: "客席で一服したり、ましろと過ごしたりできる。帰りに裏口のてつこにも会える。" }),
+    face: "mukai_master", teacher: "mashiro", preview: "bg_mukai_shop", desc: "客席で一服したり ましろと過ごしたりできる 帰りに裏口のてつこにも会える" }),
   // 東京のライバルの店の定休日（day % 7。2026-11-28 オーナー「東京やドバイの店にも定休日を作って」）。mukai は働いている店なので休まない
   spot({ id: "ch3_tokyo_enmaku", place: "enmaku", label: "煙幕", area: "洞吹の店", x: 45.3, y: 49.7, theme: "rival", glyph: "煙", closedOn: 3,
-    face: "ayatori", teacher: "ayatori", freshnessKey: "ayatori", preview: "bg_yohaku_shop", fee: TOKYO_VISIT_COST, desc: "洞吹の店。お茶と、ノートの続き。", met: "ayatori" }),
+    face: "ayatori", teacher: "ayatori", freshnessKey: "ayatori", preview: "bg_yohaku_shop", fee: TOKYO_VISIT_COST, desc: "洞吹の店 お茶と ノートの続き", met: "ayatori" }),
   spot({ id: "ch3_tokyo_steve", place: "steve", label: "Smoke & Glory", area: "スティーブの店", x: 23.3, y: 36.1, theme: "rival", glyph: "煙", closedOn: 4,
-    face: "steve", teacher: "steve", freshnessKey: "steve", preview: "bg_steve_shop", fee: TOKYO_VISIT_COST, desc: "タイマーの並ぶ店。", met: "steve" }),
+    face: "steve", teacher: "steve", freshnessKey: "steve", preview: "bg_steve_shop", fee: TOKYO_VISIT_COST, desc: "タイマーの並ぶ店", met: "steve" }),
   spot({ id: "ch3_tokyo_volk", place: "volk", label: "鉄の煙", area: "ヴォルクの店", x: 55.9, y: 40.4, theme: "rival", glyph: "煙", closedOn: 1,
-    face: "volk", teacher: "volk", freshnessKey: "volk", preview: "bg_volk_shop", fee: TOKYO_VISIT_COST, desc: "熱と部屋を測る店。", met: "volk" }),
+    face: "volk", teacher: "volk", freshnessKey: "volk", preview: "bg_volk_shop", fee: TOKYO_VISIT_COST, desc: "熱と部屋を測る店", met: "volk" }),
   spot({ id: "ch3_tokyo_kumogama", place: "kumogama", ...ROKURO_PLACE,
-    desc: "ろくろでハガルを挽く。体験は昼の行動1回・3,000円。受け取りは翌日から。" }),
+    desc: "ろくろでハガルを挽く 体験は昼の行動1回・3,000円 受け取りは翌日から" }),
   spot({ id: "ch3_tokyo_park", walk: true, place: "park", label: "公園", area: "池のある公園", x: 69, y: 62, theme: "park", glyph: "園",
-    preview: "bg_tokyo_park", stamina: 20, desc: "何も決めずに歩いて、少し体を休める。" }),
+    preview: "bg_tokyo_park", stamina: 20, desc: "何も決めずに歩いて 少し体を休める" }),
   spot({ id: "ch3_tokyo_shop", place: "shop", label: "Dr.fookah 東京店", area: "駅前の店", x: 15, y: 51, theme: "shop", glyph: "卸",
-    preview: "bg_fookah_tokyo", noTime: true, desc: "東京の店。葉を買える（時間は使わない）。" }),
+    preview: "bg_fookah_tokyo", noTime: true, desc: "東京の店 葉を買える（時間は使わない）" }),
   spot({ id: "ch3_tokyo_gym", place: "gym", freshnessKey: "tokyo:gym", label: "サクッとジム", area: "高架下のジム", x: 34.9, y: 75.9, theme: "gym", glyph: "体",
-    preview: "bg_choizap", stamina: -8, stat: "charm", gym: true, desc: "全国の店で使える会員証で、体を動かす。" }),
-  // 公園の池に浮かぶお堂。id は仮置きの「路地裏の神社」の時のまま（互換）
-  spot({ id: "ch3_tokyo_shrine", place: "shrine", label: "池の弁天堂", area: "公園の池", x: 91, y: 73, theme: "rest", glyph: "弁",
-    preview: "bg_tokyo_benten", noTime: true, desc: "池に浮かぶ小さなお堂に手を合わせる。時間は使わない。" }),
+    preview: "bg_choizap", stamina: -8, stat: "charm", gym: true, desc: "全国の店で使える会員証で 体を動かす" }),
   // 店名は入口で知る（DJS12）。店主の針間ヨルに会うまでは「地下の店」と出す（daily/map.js の charId・unknownLabel）。
   spot({ id: "ch3_tokyo_club", place: "club", label: "クラブSEAM", area: "路地の地下", x: 86, y: 50, theme: "stadium", glyph: "♪",
-    charId: "yoru", unknownLabel: "地下の店", unknownDesc: "地下から低い音がする。のぞいてみる。",
-    preview: "bg_club_seam_entrance", desc: "セットを選んで曲をつなぐ。" }),
+    charId: "yoru", unknownLabel: "地下の店", unknownDesc: "地下から低い音がする のぞいてみる",
+    preview: "bg_club_seam_entrance", desc: "セットを選んで曲をつなぐ" }),
   spot({ id: "ch3_tokyo_room", place: "room", label: "mukaiの奥の部屋", area: "店の奥", x: 45, y: 63, theme: "rest", glyph: "休",
-    preview: "bg_mukai_shop", stamina: 55, desc: "寝泊まりしている部屋で休む。体力が大きく戻る。" }),
+    preview: "bg_mukai_shop", stamina: 55, desc: "寝泊まりしている部屋で休む 体力が大きく戻る" }),
 ].map(entry => Object.freeze(Object.defineProperties({ ...entry, hasNew: () => spotHasNew(entry) }, entry.fee ? {
   // 地図の利用料（daily/spot-access.js・map.js が読む）。締めくくり（♥5）は客の一台ではなく代金がかからないので、
   // 一台分のお金が無い日は利用料なしで入れて、締めくくりだけを選べる（visitRivalShop は fee で払えるかを見る）。
@@ -157,7 +153,6 @@ export function chapterThreeTokyoSpots() {
     if (["enmaku", "steve", "volk"].includes(entry.place)) return !!rivalFinaleAt(entry.place) || optionalAt(entry.place).length > 0 || outingsAt(entry.place).length > 0;
     if (entry.place === "kumogama") return workshopOpen(state);
     if (entry.place === "gym") return !!state.flags._gym_member;
-    if (entry.place === "shrine") return canReflect(state);
     if (entry.place === "club") return night;
     return true;
   }).map(entry => entry.place === "mukai" && outingById("mukai_help") ? { ...entry, sideVisit: tetsukoDropIn(state),
@@ -209,7 +204,7 @@ export function chapterThreeTokyoDefinition(io) {
         regions: [{ id: TOKYO, label: "東京", background: () => bgUrl(`bg_tokyo_map_${timeOfDay()}`), spots: chapterThreeTokyoSpots }],
         onRegionChange: () => {},
         visitReminder: tokyoSocial?.tokyoVisitReminder(),
-        notice: firstFreeNight ? "今夜は、地図から好きな行き先を選べる。" : "",
+        notice: firstFreeNight ? "今夜は 地図から好きな行き先を選べる" : "",
         onShown: firstFreeNight ? () => {
           if (state !== owner) return;
           state.flags._ch3_free_night_guide = true;
@@ -295,7 +290,7 @@ function tokyoSlotEvent(io) {
   if (scene) return { run: () => readStorySlot(io) };
   const visit = dueVisitNow();
   if (visit) return {
-    beat: visit.plan.met ? `${visit.name}と、東京の街を歩く約束の時間だ──` : `${visit.name}を、東京駅へ迎えに行く時間だ──`,
+    beat: visit.plan.met ? `${visit.name}と 東京の街を歩く約束の時間だ──` : `${visit.name}を 東京駅へ迎えに行く時間だ──`,
     run: () => meetTokyoVisitor(visit),
   };
   return null;
@@ -389,13 +384,13 @@ function tokyoNightEvent(io) {
   const scene = dueNightScene();
   if (scene) return {
     id: `tokyo-night:${scene.id}`, schedule: "fixed", pin: scene.location === "mukai" ? "ch3_tokyo_mukai" : null,
-    label: scene.label, beat: scene.id === "ch3_individuality_doubt" ? "夜。全国大会の会場へ──" : `夜。${scene.location}へ──`,
+    label: scene.label, beat: scene.id === "ch3_individuality_doubt" ? "夜 全国大会の会場へ──" : `夜 ${scene.location}へ──`,
     done: () => !dueNightScene(),
     run: () => readStoryNight(io),
   };
   const call = dueCall();
   if (call) return {
-    id: `tokyo-call:${call.id}`, schedule: "fixed", pin: null, label: call.label, beat: "夜。奥の部屋で、スマホが震えた──",
+    id: `tokyo-call:${call.id}`, schedule: "fixed", pin: null, label: call.label, beat: "夜 奥の部屋で スマホが震えた──",
     done: () => state.flags[CALL_NIGHT_FLAG] === state.day || !dueCall(),
     run: () => readCall(io, call),
   };
@@ -489,7 +484,6 @@ async function performTokyoSpot(entry, io, { staminaGuard, holdSaveUntilActionEn
   await refreshOptional();
   if (state !== owner) return unused;
   if (entry.place === "shop") { await openShop({ branch: "tokyo" }); return unused; }
-  if (entry.place === "shrine") { await keepDailyHud(() => reflectAt("tokyo_shrine")); return unused; }
   if (entry.place === "kumogama") {
     const { visitWorkshop } = await import("../daily/rokuro-workshop.js");
     const used = await keepDailyHud(() => visitWorkshop({ isCurrent: () => state === owner, holdSaveUntilActionEnds }));
@@ -599,14 +593,14 @@ async function visitRivalShop(entry, io, staminaGuard, owner) {
     ...optionalAt(entry.place).map(scene => ({ label: scene.label, value: `scene:${scene.id}` })),
     ...outingsAt(entry.place).map(outing => ({ label: `${outing.label.replace(/\s*に(顔を出す|寄る)$/, "")}：${outingReason(state, outing)}`, value: `outing:${outing.id}` })),
   ];
-  if (!finale && !paid.length) { toast("今日は、話すことが思いつかない"); return unused; }
+  if (!finale && !paid.length) { toast("今日は 話すことが思いつかない"); return unused; }
   const cost = entry.fee || 0;
   // 締めくくりは代金がかからないので、お金が足りない日もそれだけは選べる（客の一台の寄り道・外出は出さない）
   const short = cost > spendableMoney(state);
   if (short && !finale) { toast(`お金が足りない（${cost.toLocaleString("ja-JP")}円）`, { se: "error" }); return unused; }
   const choices = [...finale ? [{ label: finale.label, value: `finale:${finale.who}` }] : [], ...short ? [] : paid];
   const pick = choices.length === 1 ? choices[0].value : await modal({ title: entry.label, className: "tokyo-visit-choice",
-    body: finale ? "何をしに行こう。" : `客として店に入る。どの話も${cost.toLocaleString("ja-JP")}円・1行動。`,
+    body: finale ? "何をしに行こう" : `客として店に入る どの話も${cost.toLocaleString("ja-JP")}円・1行動`,
     options: [...choices.map((choice, index) => ({ ...choice, test: `tokyo-${entry.place}-${index}` })),
       { label: "やめておく", value: null, test: "tokyo-visit-cancel" }] });
   if (!pick || state !== owner) return unused;
@@ -638,7 +632,7 @@ async function chooseMukai(owner, customer) {
   // 締めくくりを友人として迎えた後は、♥5後の場面を「ましろと話す」で読む（#3693。5本の後は短い汎用）。
   const loverReady = await prepareLoverMilestones(["mashiro"]);
   if (state !== owner) return null;
-  if (!loverReady && owner.lovers?.includes("mashiro")) toast("恋人の会話を読み込めませんでした。もう一度お試しください");
+  if (!loverReady && owner.lovers?.includes("mashiro")) toast("恋人の会話を読み込めませんでした もう一度お試しください");
   // 同じ日に再入店できないので、恋人の時間で未読の締めくくりを隠さない。
   const loverTime = loverReady && mashiroTimeOpen(state, { milestoneDue: mashiroMilestoneDue() });
   const bond = questionVisitDue("mashiro") ? "question"
@@ -664,7 +658,7 @@ async function chooseMukai(owner, customer) {
   const cat = customer ? null : tetsukoDropIn(owner);
   if (cat) choices.splice(choices.findIndex(item => item.value === "outing:mukai_help") + 1, 0, cat);
   return modal({ title: "mukai", className: "tokyo-visit-choice", body: customer
-    ? "一服も会話も各1行動。店番ゲームは地図の「仕事」から。" : "何をしよう。",
+    ? "一服も会話も各1行動 店番ゲームは地図の「仕事」から" : "何をしよう",
     options: [...choices, { label: "やめておく", value: null, test: "tokyo-visit-cancel" }] });
 }
 
@@ -730,7 +724,7 @@ const chainOptions = place => {
 async function readChainHere(place, staminaGuard, owner) {
   const due = await chainVisitDue(place);
   if (state !== owner) return unused;
-  if (!due) { toast("会話を読み込めませんでした。行動は使っていません"); return unused; }
+  if (!due) { toast("会話を読み込めませんでした 行動は使っていません"); return unused; }
   if (!(await staminaGuard(-10))) return unused;
   if (!await playChainStage(due, id => readPlain(id, visitBg[place] || "bg_mukai_shop", owner)) || state !== owner) return unused;
   addStamina(-10);
@@ -756,7 +750,7 @@ async function readMashiroBond(kind, staminaGuard, owner) {
     const after = bondAfterNext(state, "mashiro");
     if (!after) return unused;
     try { await loadBondAfterScenes(DB); } catch {
-      toast("会話を読み込めませんでした。行動は使っていません");
+      toast("会話を読み込めませんでした 行動は使っていません");
       return unused;
     }
     done = state === owner && await readPlain(after.scene, "bg_mukai_shop", owner);
@@ -781,7 +775,7 @@ async function readMashiroBond(kind, staminaGuard, owner) {
 async function offerTetsuko(owner) {
   if (!outingById("tetsuko")) return;
   if (tetsukoPlayedToday(state)) {
-    await modal({ title: "裏口のてつこ", body: "帰りに裏口をのぞくと、てつこはベンチで休んでいる。今日はもう遊んだので、また明日にしよう。",
+    await modal({ title: "裏口のてつこ", body: "帰りに裏口をのぞくと てつこはベンチで休んでいる 今日はもう遊んだので また明日にしよう",
       options: [
         { label: "てつこといっしょ（今日はもう遊んだ）", value: null, test: "tokyo-tetsuko-done", disabled: true },
         { label: "そっとしておく", value: null, test: "tokyo-tetsuko-no", primary: true },
@@ -825,6 +819,6 @@ function settleTetsukoVisit(outing, result) {
   if (settled.memoriesSaved) save();
   if (!settled.committed) return false;
   addStamina(settled.stamina);
-  toast(outing.toast || "てつこに、少し元気をもらった", { kind: "good" });
+  toast(outing.toast || "てつこに 少し元気をもらった", { kind: "good" });
   return true;
 }

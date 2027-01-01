@@ -100,7 +100,7 @@ export async function visitDesert(destination, { day, isCurrent = () => true, si
         if (!completeDesertCafeVisit(owner, visit, day, { legacy })) return false;
         if (paid) addMoney(-DESERT_CAFE_PRICE);
         save(); changed = true;
-        if (noorConfessionWaiting(owner)) toast("次の砂丘で、ヌールが待っている（ツアー代はいらない）", { kind: "good" });
+        if (noorConfessionWaiting(owner)) toast("次の砂丘で ヌールが待っている（ツアー代はいらない）", { kind: "good" });
         return changed;
       }
       const id = visit.id;
@@ -140,7 +140,7 @@ export async function visitDesert(destination, { day, isCurrent = () => true, si
     const confessionDay = status.invited === true;
     if (confessionDay) {
       try { await loadNoorConfession(); } catch {
-        if (current()) toast("会話を読み込めませんでした。もう一度お試しください");
+        if (current()) toast("会話を読み込めませんでした もう一度お試しください");
         return false;
       }
     } else if (!owner.flags._story_shuraba_unresolved && owner.lovers?.includes(DESERT_GUIDE)) await prepareLoveAffinity([DESERT_GUIDE], { signal });
@@ -207,7 +207,7 @@ export async function visitDesert(destination, { day, isCurrent = () => true, si
         const best = saved.newBest && !saved.firstClear ? saved.tier === "easy" ? " 初級の自己ベスト更新" : " 自己ベスト更新" : "";
         if (saved.who === "naru") toast(`${naruName}「${firstLine(saved.won ? DESERT_NARU_LINES.win : DESERT_NARU_LINES.lose)}」${best}`, { kind: "good" });
         else toast(`${name}「${firstLine(saved.won ? DESERT_RACE_WIN_LINE : `venue_noor_result_${result.rank}`)}」${best}`, { kind: "good" });
-        if (saved.firstClear) toast("初めての完走。砂丘の写真を、ヌールが撮ってくれた", { kind: "good" });
+        if (saved.firstClear) toast("初めての完走 砂丘の写真を ヌールが撮ってくれた", { kind: "good" });
         // 初完走・上級・達人など、今回の記録時に実際に加算された経験値だけを見せる。
         const xp = (owner.growth?.xp ?? 0) - xpBefore;
         const note = [tierUnlockNote("desert", saved.tierAdded), xp > 0 && "合計経験値\u00a0+" + xp].filter(Boolean).join("　");

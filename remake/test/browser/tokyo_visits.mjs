@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 const t = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
 async function seed(page, { lovers = ["tsumugi", "minto", "rio", "samechan", "hiyori"], schema = null } = {}) {
@@ -40,7 +40,7 @@ async function phoneSettled(page) {
 }
 async function open(page) { await page.evaluate(() => { void import("./js/chapters/ch3-social.js").then(module => module.openTokyoLime()); }); }
 async function close(page) { await page.locator(t("lime-back")).click(); await page.locator(t("phone-close")).click(); await page.locator(".phone-overlay").waitFor({ state: "detached" }); }
-await suite("tokyo-visits", async check => {
+await sourceStageSuite("tokyo-visits", async check => {
   await check("mark-eve-then-consult", async page => {
     await seed(page, { lovers: ["tsumugi"] });
     await page.evaluate(() => { window.__remake.state.flags._ch3_intro.routeVersion = 3; });
@@ -48,7 +48,7 @@ await suite("tokyo-visits", async check => {
     await contact();
     await page.locator(t("lime-travel-wish")).click();
     await page.locator(t("lime-travel-dates")).selectOption("mark-d13-night");
-    assert.match(await page.locator(".lime-chat").innerText(), /大会前夜（DAY 13 夜）。DAY 10/);
+    assert.match(await page.locator(".lime-chat").innerText(), /大会前夜（DAY 13 夜） DAY 10/);
     await close(page);
     const reminder = await page.evaluate(async () => {
       const core = await import("./js/core/state.js");

@@ -4,6 +4,8 @@ import { characterArtStem } from "../core/portrait-resolver.js";
 // 設定「登場カットインの絵柄」で旧（立ち絵）へいつでも戻せる。素材と指示文: asset_sources/character-intros/graphic-20261031/
 // 絵の差し替え: python3 tools/intro_graphic_import.py <id> <原画.png> [--background]（手順は同フォルダの README）
 const ROOT = "img/ui/character_intros/graphic/";
+// 初登場と水煙VSの開幕で共用。カードや大会入場は従来の構図を保つ。
+export const DOCTOR_INTRO = `${ROOT}dr_kemuri-silver.webp`;
 // 登場ポスターと対戦の両方で同じ人物の紋を使う。席順や章には依存しない。
 const CRESTS = new Set([
   "hajime", "naru", "adam", "minto", "sumi", "ageha", "kumicho", "kuraudo", "ayatori", "steve", "volk",
@@ -79,13 +81,13 @@ export const headOf = id => HEADS[id] || [50, 25, 40];
 export const hasScaledFrame = (id) => Object.hasOwn(FRAME_OVERRIDES, characterArtStem(id));
 
 /** 新しい絵柄で出す素材。旧絵柄の設定か、素材の無い人物は null */
-export function graphicIntro(id, style) {
+export function graphicIntro(id, style, debut = false) {
   id = characterArtStem(id); // Graphic frames and filenames are indexed by the art, not the save ID.
   if (style === "classic" || !PORTRAITS.has(id)) return null;
   // 縦用のみんとは髪先を補った絵。同じ URL を会話中に先読みしてからカットインで使う。
   const portrait = style === "vertical-poster" && id === "minto" ? "minto-vertical" : id;
   return {
-    portrait: `${ROOT}${portrait}.webp`,
+    portrait: debut && id === "dr_kemuri" ? DOCTOR_INTRO : `${ROOT}${portrait}.webp`,
     background: BACKGROUNDS.has(id) ? `${ROOT}bg_${id}.webp` : null,
     frame: { ...GRAPHIC_FRAME, ...FRAME_OVERRIDES[id] },
   };

@@ -3,27 +3,29 @@
 import { isInterrupted, watchGameVisibility } from "../core/rotate-guard.js";
 import { el } from "../core/util.js";
 import { characterCrest } from "../vn/intro-graphic.js";
-import { FINAL, RIVALS, shortFlavor } from "./rules.js";
+import { FINAL, TRUE_FINAL, RIVALS, shortFlavor } from "./rules.js";
 
 const TIME = 43; // 流れきるまでの秒数。長くしない（2026-12-26 オーナー）。一行は4秒ほど見えている
 // それぞれの店の会話とドラマ（script.js）の続きになる一言だけにする。常連は席順（rules.js の judges）。
 const REGULARS = {
-  naru: ["最前列を、なるに取られた", "みんとの店にも、通い始めた", "三段アイスも、計量済み"],
-  ageha: ["応援団、ふたりになった", "アイスの味で、まだ迷ってる", "充電満タン。……容量がない"],
-  adam: ["質問を、アダムに取られた", "南の島の本を、読み終えた", "勝ち負けは、まだ知らない"],
-  minto: ["今、あなたとも目が合った", "帽子は、頭の上にあった", "七回目で、朝になった"],
+  naru: ["ブロンドリーフを なるに褒められた", "なるとの仲を また自慢した", "三段アイスも 計量済み"],
+  ageha: ["応援団 ふたりになった", "アイスの味で まだ迷ってる", "充電満タン ……容量がない"],
+  adam: ["新しい味も ひとつだけ認可した", "南の島の本を 読み終えた", "屋上で また炭を焼いている"],
+  minto: ["みんとちゃんの写真 また増えた", "ブロンドリーフの話は 聞かなかったことにした", "週14回 きっちり通った"],
 };
 // 博士戦の審査員は四人の店主なので、店主の一言は最後にまとめる。
 const OWNERS = {
-  naru: ["なる", "盗んだ味を、新作にした"],
-  ageha: ["あげは", "三段アイスを、四段にした"],
-  adam: ["アダム", "ランドの土地を、探し始めた"],
-  minto: ["みんと", "はじめくんを、また指名した"],
-  dr_charcoal: ["博士", "翌朝、やっぱり測りに来た"],
+  naru: ["なる", "盗んだ味を 新作にした"],
+  ageha: ["あげは", "三段アイスを 四段にした"],
+  adam: ["アダム", "ダブルアップルランドの土地を 探し始めた"],
+  minto: ["みんと", "はじめくんを また指名した"],
+  dr_charcoal: ["博士", "翌朝 やっぱり測りに来た"],
 };
-const HOME = [["スミさん", "グラスを、十七個洗った"], ["つむぎ", "カードを、もう一枚作った"], ["はじめ", "翌日も、いつもどおりバイト"]];
+const HOME = [["スミさん", "グラスを 十七個洗った"], ["つむぎ", "カードを もう一枚作った"], ["はじめ", "翌日も いつもどおりバイト"]];
 
-const rows = list => el("dl", list.map(([who, what]) => el("div", [el("dt", who), el("dd", what)])));
+const rows = list => el("dl", list.map(([who, what]) => el("div", [
+  el("dt", { class: [...who].length >= 8 ? "is-long" : "" }, who), el("dd", what),
+])));
 
 function shop(id, i, defeated) {
   const last = id === FINAL.id;
@@ -56,9 +58,11 @@ export function staffRoll(progress, done, sound) {
   };
   const skip = el("button.sv-film-skip", { type: "button", text: "とばす", onclick: leave });
   const home = el("button.sv-go", { type: "button", text: "記念カードに戻る", onclick: leave });
+  // 一つの研究室には博士と試作機がいる。後日談と勝利絵は店ごとに一度だけ。
+  const shops = progress.defeated.filter(id => id !== TRUE_FINAL.id);
   const blocks = [
-    el("div.sv-roll-head", { dataset: { still: "title" } }, [el("small", "STAFF ROLL"), el("h2", "それからの、みんな")]),
-    ...progress.defeated.map(shop),
+    el("div.sv-roll-head", { dataset: { still: "title" } }, [el("small", "STAFF ROLL"), el("h2", "それからの みんな")]),
+    ...shops.map(shop),
     el("div.sv-roll-shop", { dataset: { still: "tonari" } }, [
       el("p.sv-roll-sign", "tonari"), el("p.sv-roll-alias", "はじめのバイト先"), rows(HOME),
     ]),
@@ -69,12 +73,12 @@ export function staffRoll(progress, done, sound) {
       "Joseph Sardin（BigSoundBank）", "Till Behrend（OpenGameArt）／Kenney"),
     notes("コールとランクの声", "hexgrad「Kokoro-82M」（Apache License 2.0）", "ONNX版 thewh1teagle",
       "Kyutai「Pocket TTS」（CC BY 4.0）", "ONNX版 KevinAHM", "話者 Cosette：Expresso（元録音 CC BY-NC 4.0）",
-      "合成音声を抜粋し、速度や反響・打音を調整", "creativecommons.org/licenses/by/4.0/"),
+      "合成音声を抜粋し 速度や反響・打音を調整", "creativecommons.org/licenses/by/4.0/"),
     notes("書体と改行", "Noto Sans JP（Adobe・Google）", "Zen Old Mincho（The Zen Old Mincho Project Authors）",
       "Barlow（The Barlow Project Authors）", "以上 SIL Open Font License 1.1", "BudouX（Google LLC・Apache License 2.0）"),
     credit("勝利の一台", "あなた", winning.join("・")),
     el("div.sv-roll-end", { dataset: { still: "tonari" } }, [
-      el("h2", "またのご来店を、お待ちしております"),
+      el("h2", "またのご来店を お待ちしております"),
       el("img", { src: "../promo/img/logo-s.webp", alt: "水煙前線 -EN:CODE-" }),
       el("p", "本編は2027年初頭リリース予定"),
       home,
@@ -85,7 +89,7 @@ export function staffRoll(progress, done, sound) {
   const still = (id, src) => el("img", { src, alt: "", dataset: { still: id }, onerror: e => e.currentTarget.remove() });
   const stills = el("div.sv-roll-stills", { "aria-hidden": "true" }, [
     el("div", { dataset: { still: "title" }, class: "now" }, [el("img", { src: "img/ui/versus/logo.svg", alt: "" })]),
-    ...progress.defeated.map(id => still(id, `img/ui/versus/victory/${id}.webp`)),
+    ...shops.map(id => still(id, `img/ui/versus/victory/${id}.webp`)),
     still("tonari", "img/backgrounds/bg_tonari_inside_night.webp"),
   ]);
   const roll = el("section.sv-roll", { "aria-label": "スタッフロール", onkeydown(event) {

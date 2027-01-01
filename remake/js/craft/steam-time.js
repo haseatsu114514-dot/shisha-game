@@ -3,8 +3,10 @@ import { clamp } from "../core/util.js";
 
 const PRESET_MINUTES = Object.freeze([3, 5, 8]);
 export const steamPresets = cs => cs?.steamPresets ?? PRESET_MINUTES;
+export const STEAM_MINUTE_STEP = 60;
+export const STEAM_SECOND_STEP = 10;
 export const MAX_STEAM_SECONDS = 10 * 60;
-export const normalizeSteamSeconds = (seconds) => clamp(Math.round((Number.isFinite(seconds) ? seconds : 300) / 10) * 10, 0, MAX_STEAM_SECONDS);
+export const normalizeSteamSeconds = (seconds) => clamp(Math.round((Number.isFinite(seconds) ? seconds : 300) / STEAM_SECOND_STEP) * STEAM_SECOND_STEP, 0, MAX_STEAM_SECONDS);
 
 export function steamSecondsOf(cs) {
   const seconds = cs?.steamSeconds ?? cs?.steam?.seconds ?? (cs?.steamMin != null ? cs.steamMin * 60 : (cs?.steam?.min ?? 5) * 60);

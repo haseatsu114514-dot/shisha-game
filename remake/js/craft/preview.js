@@ -1,8 +1,8 @@
 // 本編と同じ工程を、保存済みのゲームを読み書きせず試す入口。
-// ?step= pack（既定）/holes/heat/water/steam/pull/care/full。full は装備中の機材で立ち上げから調整2回目までの通しの一台（CRN・P0）。
+// ?step= pack（既定）/holes/heat/water/steam/pull/care/full。full は装備中の機材で立ち上げから規定の調整完了までの通しの一台（CRN・P0）。
 // ?mode=rehearsal|tournament で場面（ランク・ライバルの小窓の出方）を切り替える（既定はリハーサル。pack〜heat・water は従来どおりレッスン）。
 // ?step=steam&chapter=1〜5 で章ごとの弾幕を、&steamSeconds=600 でタイマー10分を、&attack=1 で習得済みのアタックを試せる。
-import { loadAll } from "../core/data.js";
+import { loadCraftPreviewData } from "../core/data.js";
 import { newGame, state } from "../core/state.js";
 import { CRAFT_VERSIONS, craftVersionFrom } from "../core/craft-version.js";
 import { initLayers, layers, withSceneLoading } from "../core/ui.js";
@@ -24,6 +24,7 @@ import { steamSecondsOf } from "./steam-time.js";
 import { ATTACK_UNLOCK } from "./attack-training.js";
 import { runPull, runCare, PULL_TUNING } from "./pull.js";
 import { HEAT_TUNING } from "./heat_logic.js";
+import { careRounds } from "./tournament-format.js";
 import { finalize } from "./score.js";
 import { newCarePracticeSession, CRAFT_STEPS } from "./practice.js";
 import { mountWaterPour } from "./water-pour-view.js";
@@ -62,7 +63,7 @@ function endCard(title, links, grade = null) {
   layers.screen.append(el("section.craft-preview-end", [
     grade ? el("img.craft-preview-rank", { src: `img/ui/craft-rank/rank-${grade}.webp`, alt: `ランク ${grade}`, dataset: { test: "preview-final-rank" } }) : null,
     el("h1", { text: title }),
-    el("p", { text: "上のメニューから、何度でも試せます。" }),
+    el("p", { text: "上のメニューから 何度でも試せます" }),
     ...links.map(([text, href], i) => el(`a.btn${i ? "" : ".primary"}`, { href, text })),
   ]));
 }
@@ -88,7 +89,7 @@ export async function boot() {
   installRotateGuard(); // 横持ちの回転ガード中は、制作の時計と音を止める（#2941）
   initLayers();
   initCraftStage(); // 新しい配置（?craftStage=1）も本編と同じ切り替えで試せる
-  await withSceneLoading(Promise.all([loadAll(), document.fonts.ready]), "作業台を準備しています…", { notice: false });
+  await withSceneLoading(Promise.all([loadCraftPreviewData(), document.fonts.ready]), "作業台を準備しています…", { notice: false });
   newGame(); // メモリ上の一台だけ。load / save / 設定の読込は呼ばない。
   const query = new URLSearchParams(location.search);
   applyTune(query.get("tune"));
@@ -152,6 +153,11 @@ export async function boot() {
       installRankVoiceTrial(bench, iceTrial);
     }
   }
+  async function playCareRounds() {
+    for (let round = 1; round <= careRounds(cs) && !cs.failed; round++) {
+      await runCare(cs, { round });
+    }
+  }
   async function play() {
     activeStep(step);
     if (step === "water-setup") {
@@ -161,7 +167,7 @@ export async function boot() {
     }
     if (step === "water") {
       // 試作：本編の工程列（#743）には入れず、試遊だけで遊ぶ。何本でも続けられる。
-      const panel = stepPanel("setup", "水入れ", "長押しで注ぐ。入れすぎたら長押しでボトルを傾けてこぼす。揺れが収まってから、金の目安線に水面を合わせて「決める」", { brief: "目安線ぴったりに水を入れる" });
+      const panel = stepPanel("setup", "水入れ", "長押しで注ぐ 入れすぎたら長押しでボトルを傾けてこぼす 揺れが収まってから 金の目安線に水面を合わせて「決める」", { brief: "目安線ぴったりに水を入れる" });
       globalThis.__waterPourPreview = mountWaterPour(panel, { sound: SE, endless: true }); // 確認用の読み取り口
       return;
     }
@@ -174,22 +180,22 @@ export async function boot() {
       await runHeat(cs);
       const replay = new URLSearchParams(query);
       replay.delete("charcoal");
-      endCard("炭焼き、おつかれさま。", query.get("plan") === "1" ? [["もう一度", location.search]] : [["フラット炭でもう一度", `?${replay}`], ["キューブ炭で試す", `?${replay}&charcoal=cube`]]);
+      endCard("炭焼き おつかれさま", query.get("plan") === "1" ? [["もう一度", location.search]] : [["フラット炭でもう一度", `?${replay}`], ["キューブ炭で試す", `?${replay}&charcoal=cube`]]);
       return;
     }
     if (step === "steam") {
       await runSteamDodge(cs);
-      endCard("蒸らし、おつかれさま。", [["もう一度", location.search], ["続けて吸い出し", "craft-preview.html?step=pull"]]);
+      endCard("蒸らし おつかれさま", [["もう一度", location.search], ["続けて吸い出し", "craft-preview.html?step=pull"]]);
       return;
     }
     if (step === "pull") {
       await runPull(cs);
-      endCard("一服、おつかれさま。", [["もう一度", location.search], ["調整で遊ぶ", "craft-preview.html?step=care"]]);
+      endCard("一服 おつかれさま", [["もう一度", location.search], ["調整で遊ぶ", "craft-preview.html?step=care"]]);
       return;
     }
     if (step === "care") {
-      for (const round of [1, 2]) { await runCare(cs, { round }); if (cs.failed) break; }
-      endCard("調整、おつかれさま。", [["もう一度", location.search], ["通しで一台", "craft-preview.html?step=full"]]);
+      await playCareRounds();
+      endCard("調整 おつかれさま", [["もう一度", location.search], ["通しで一台", "craft-preview.html?step=full"]]);
       return;
     }
     if (step === "full") {
@@ -197,20 +203,20 @@ export async function boot() {
       await stepWater(cs); await stepMix(cs); await stepPack(cs);
       await runHoles(cs); await stepPlace(cs); await runHeat(cs); await stepSteamTime(cs); await runSteamDodge(cs);
       await runPull(cs);
-      for (const round of [1, 2]) { if (cs.failed) break; await runCare(cs, { round }); }
+      await playCareRounds();
       finalize(cs);
       const grade = Number.isFinite(cs.rankScore) ? cs.rank : craftRankProgress(cs.total, craftRankThresholds(cs)).grade;
-      endCard(`一台、できあがり。総合 ${cs.total}`, [["もう一台", location.search], ["大会の雰囲気で", "craft-preview.html?step=full&mode=tournament"]], grade);
+      endCard(`一台 できあがり 総合 ${cs.total}`, [["もう一台", location.search], ["大会の雰囲気で", "craft-preview.html?step=full&mode=tournament"]], grade);
       return;
     }
     if (step === "pack") await stepPack(cs);
     activeStep("holes");
     await runHoles(cs);
-    endCard("一枚、できあがり。", [["もう一度、穴あけをする", "craft-preview.html?step=holes"], ["詰め方を見比べる", "craft-preview.html"]]);
+    endCard("一枚 できあがり", [["もう一度 穴あけをする", "craft-preview.html?step=holes"], ["詰め方を見比べる", "craft-preview.html"]]);
   }
   play().finally(() => vertical?.setActive(false)).then(() => { globalThis.__craftPreview.done = true; }, error => {
     const loading = document.getElementById("craft-preview-loading");
-    loading.textContent = "試遊を続けられませんでした。ページを再読み込みしてください。";
+    loading.textContent = "試遊を続けられませんでした ページを再読み込みしてください";
     loading.hidden = false; console.error(error);
   });
 }

@@ -3,7 +3,7 @@ import { portraitInfo, bgUrl, faceIconUrl } from "../core/data.js";
 import { makingArtUrl } from "../core/making-art.js";
 import { timeOfDay } from "../core/state.js";
 import { imageReady } from "../core/ui.js";
-import { imgFileUrl } from "../core/img-file.js";
+import { imgFileUrl, imagePath } from "../core/img-file.js";
 import { portraitOnly } from "../core/portrait-mode.js";
 import { generatedFlavorArt } from "../daily/shop-product-art.js";
 import { coalCount, coalTypes } from "./coals.js";
@@ -41,7 +41,7 @@ const VERTICAL_SHARED_FILES = {
   pull: ["ui_mockup_flavor_leaf.png"],
 };
 const VERTICAL_PROPS = {
-  water: ["ui-sink-faucet", "ui-bottle-open"],
+  water: ["ui-sink-faucet"],
   heat: ["ui-stove-zoom"],
   timer: ["ui-ktimer-tall"],
 };
@@ -54,7 +54,8 @@ function verticalCraftAssetUrls(step, cs) {
   if (doc?.documentElement?.dataset?.vt !== "on") return [];
   const artStep = ["care", "care1", "care2", "care3"].includes(step) ? "pull" : step;
   const props = (VERTICAL_PROPS[artStep] || []).map(file => imgFileUrl(`ui/vertical-craft/${file}.webp`));
-  if (artStep === "water" && cs?.duelTools?.rig) props.push(servedArt("water_" + (rigModelName(cs) || "pro")));
+  // 水入れで実際に重ねるガラスを先読みする。未所持やレッスンのフォールバックは waterView と同じ。
+  if (artStep === "water") props.push(servedArt("water_" + (rigModelName(cs) || "pro")));
   // 炭を取る瞬間のトングも選手の絵と一緒に読み込む。
   if (artStep === "heat" && cs?.duelTools?.tongs) props.push(coalHeroArt(cs.duelTools.tongs).jaw);
   if (cs?.makerPoses?.urls[artStep]) return [...props, ...cs.makerPoses.urls[artStep]];
@@ -64,7 +65,7 @@ function verticalCraftAssetUrls(step, cs) {
   return [
     ...props,
     ...(artStep === "heat" ? Object.values(coalHeroArt()) : []),
-    ...(VERTICAL_PREVIEW_ART[artStep] || []).map(file => new URL(`previews/portrait-stage/img/${file}.webp`, doc.baseURI).href),
+    ...(VERTICAL_PREVIEW_ART[artStep] || []).map(file => new URL(imagePath(`previews/portrait-stage/img/${file}.webp`), doc.baseURI).href),
   ];
 }
 

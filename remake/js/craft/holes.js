@@ -2,6 +2,7 @@
 // テンプレートの配置を選び、光る目印の近くを動く針が重なった瞬間に押して刺す。見送った目印は何度でも狙える。
 // タイミング判定は押した瞬間に時間窓（holes_logic.js の TIMING_WINDOWS_MS）で確定し、押している長さで穴の大きさが決まる。
 // 採点はタイミング精度70%＋押し時間の中央値偏差によるサイズ安定性30%。実際の穴数・リング配置を後工程の熱へ渡す。
+import { onDrawScale } from "../core/judge-preferences.js";
 import { updateDrawGauge } from "./draw-gauge.js";
 import { drawFeel, drawLabel, drawResistance, lightDrawLesson } from "./draw-feel.js";
 import { el, sleep, clamp, rand } from "../core/util.js";
@@ -122,9 +123,9 @@ async function chooseTemplate(panel, cs, freshPhases) {
     function previewDraw() {
       const { template: selected, reuse: recalled } = step.selected;
       step.disabled = lighten && selected.id !== LIGHT_HOLE_TEMPLATE;
-      step.coach = !lightLesson ? "" : !lighten ? "今は軽い。「普通」の配置ならそのままだ"
+      step.coach = !lightLesson ? "" : !lighten ? "今は軽い 「普通」の配置ならそのままだ"
         : step.disabled ? "今日は穴を多くして「軽くする」でいくぞ"
-        : "それでいこう。外周から順に、同じ加減で開けるぞ";
+        : "それでいこう 外周から順に 同じ加減で開けるぞ";
       step.startLabel = recalled ? (redo.size ? "選んだ穴を開け直す" : "この配置で進む")
         : illustrated ? "穴あけを始める" : "この配置で穴あけを始める";
       // 呼び出した穴は実際の径、開け直しと新規の目印は標準の小穴で予想する。
@@ -136,9 +137,11 @@ async function chooseTemplate(panel, cs, freshPhases) {
       }
       const warmup = foilWarmupLevel(holes);
       // 吸い感は、水と詰め方に穴を加えた完成の見込み（左上の吸い感の目盛りと同じ。穴だけで見ると目盛りと食い違った）
-      step.draw = `吸い感：${drawFeel({ ...cs, holes })}`;
-      step.heat = `熱：${warmup > 0 ? "上がりやすい" : warmup < 0 ? "上がりにくい" : "標準"}`;
       const forecast = drawResistance({ ...cs, holes });
+      step.draw = `吸い感：${drawLabel(forecast)}`;
+      step.heat = `熱：${warmup > 0 ? "上がりやすい" : warmup < 0 ? "上がりにくい" : "標準"}`;
+      // 穴あけ中の目盛りは一刺しごとに動く。VSの振り返りには配置選択時の予想を残す。
+      if (cs.practiceKind === "versus") cs.foilForecast = onDrawScale(forecast);
       if (panel.directCraft) Object.assign(panel.drawGauge, { current: currentDraw, forecast });
       else updateDrawGauge(benchRoot(cs)?.querySelector(".draw-feel-gauge"), currentDraw, forecast);
       render?.();
@@ -174,12 +177,12 @@ function mountTemplate(panel, step, illustrated, lightLesson, previous) {
   const startLabel = el("span.btn-label");
   const start = el("button.btn.primary", { dataset: { test: "hole-start" } }, [startLabel]);
   start.addEventListener("click", step.confirm);
-  const editHint = previous ? el("small.hole-reuse-hint", { text: "そのまま使うか、開け直す穴だけ選べる。" }) : null;
+  const editHint = previous ? el("small.hole-reuse-hint", { text: "そのまま使うか 開け直す穴だけ選べる" }) : null;
   const cards = previous ? [choices[0], editHint, ...choices.slice(1)] : choices;
   const help = el("details.ht-help", [
     el("summary", { text: "配置と熱の回り方" }),
     illustrated ? counts : null,
-    el("p", { text: "穴が少ないほど熱がこもる。穴の数と配置で熱の回り方が変わる" }),
+    el("p", { text: "穴が少ないほど熱がこもる 穴の数と配置で熱の回り方が変わる" }),
     illustrated ? note : null,
   ]);
   const title = el("b.ht-title", { text: illustrated ? "穴の配置" : "穴あけテンプレート" });
@@ -202,7 +205,7 @@ function mountTemplate(panel, step, illustrated, lightLesson, previous) {
     choices.forEach((button, i) => button.setAttribute("aria-pressed", String(step.options[i] === step.selected)));
     if (editHint) editHint.hidden = !recalled;
     counts.textContent = templateCountsLabel(selected);
-    note.textContent = `計${Object.values(selected.counts).reduce((sum, count) => sum + count, 0)}穴。熱の広がりは配置でも変わる`;
+    note.textContent = `計${Object.values(selected.counts).reduce((sum, count) => sum + count, 0)}穴 熱の広がりは配置でも変わる`;
     const plane = el("div.foil-target-plane");
     preview.replaceChildren(foilSurface(), plane);
     preview.setAttribute("role", recalled ? "group" : "img");
@@ -265,7 +268,7 @@ function mountFoil(panel, { D, rings, template, basePerfWin, renewal }) {
       effectVisible("technique") ? effectBadge("technique", "技") : null,
       senseBand(basePerfWin, 12), effectLine("technique", "技", "技術で針がゆっくり"),
       el("div.hr-time", [el("span", { text: "TIME" }), timeBar]), feedback, plan,
-      el("p.hr-depth-hint", { dataset: { test: "hole-depth-hint" }, text: "同じ長さで押し続けると、穴の大きさが揃う。" }),
+      el("p.hr-depth-hint", { dataset: { test: "hole-depth-hint" }, text: "同じ長さで押し続けると 穴の大きさが揃う" }),
       punchBtn, renewal ? null : el("div.hr-row", [nextBtn, doneBtn])]);
   panel.append(el("div.holes", [el("div.hr-stage", [disc]), side]));
   return { disc, ringEls, markers, holesLayer, cursor, plane, ringLabel, timeFill, feedback, plan, pressMeter, punchLabel, punchBtn, nextBtn, doneBtn, side };
@@ -285,7 +288,7 @@ export async function runHoles(cs) {
   const root = benchRoot(cs);
   const isCurrent = () => gameState === owner && benchRoot(cs) === root;
   // 穴あけのお手本動画は廃止（#3815）。押し加減は「穴を開ける」の中の目盛りと「?」の説明で伝える。
-  const panel = stepPanel("holes", "アルミ穴あけ", "配置図を見てテンプレートを選ぶ。開始すると、光る目印の近くを針が動く", { brief: "穴の配置を選んでから、穴あけを始める", directDraw: true });
+  const panel = stepPanel("holes", "アルミ穴あけ", "配置図を見てテンプレートを選ぶ\n開始すると 光る目印の近くを針が動く", { brief: "穴の配置を選んでから 穴あけを始める", directDraw: true });
   if (tutorial && !await explainTutorialStep(cs, "holes")) return;
   // 開始直後のプレビューと本番で目印の配置がずれないよう、リングごとの開始位相はここで一度だけ決めて両方で共有する。
   const freshPhases = new Map(RINGS.map((ring) => [ring.id, rand(0, Math.PI * 2)]));
@@ -294,8 +297,7 @@ export async function runHoles(cs) {
   // リニューアル（CRN02・05・08）: リングが埋まると自動で次へ・判定は穴のそば・刺した点の閃光・結果でアルミを残す。
   // 桜井版（CRN16）: リニューアル前のとおり「次のリングへ」「穴あけを終えて結果へ」のボタン・判定は右の札・小さな火の粉だけ。
   const renewal = renewalCraft(cs);
-  stepPanel("holes", "アルミ穴あけ", renewal ? "針が目印に重なったら押し、少し押し込んで離す。見送っても同じ目印を狙える。リングが埋まると次へ進む"
-    : "針が目印に重なったら押し、少し押し込んでから離す。見送っても同じ目印を狙える。次の輪があれば「次のリングへ」。全て開けたら「結果へ」", { directDraw: true });
+  stepPanel("holes", "アルミ穴あけ", "目印で長押し 金色で離す", { directDraw: true });
   const rings = ringsForTemplate(template);
   SE.foilPunchWarm?.(); // 刺す音に重ねる既存の録音を先に読んでおく
   const slow = skill.slow(cs) * (tutorial ? HOLES_TUNING.lessonSlow : 1);
@@ -306,16 +308,18 @@ export async function runHoles(cs) {
     * assistEffect(cs).slow;
   // 操作の詳しい説明・凡例・採点は「?」へ。基本画面には置かない（ミニゲームUI共通の方針）。
   const guide = [
-    ["狙う", "針が光る目印に重なったら押す。通り過ぎても同じ目印に戻ってくる"],
-    ["押し加減", "70ms以上押すと標準の穴。同じ長さで押すと大きさが揃う。浅すぎると空気が通りにくい"],
-    ["吸い感", "水と詰め方に穴の通りが加わる。穴が多い・大きいほど軽く、少ないほど重くなり熱もこもる。白い点は現在、点線の輪は完成予想"],
-    ["採点", `各目印の理想タイミングとの差（EXCELLENT ±${TIMING_WINDOWS_MS.excellent}ms／GOOD ±${TIMING_WINDOWS_MS.good}ms／OK ±${TIMING_WINDOWS_MS.ok}ms）が70点、押し時間の揃いが30点。GOOD以上で3穴続けるごとに少し加速。見送ると元の速さに戻る`],
+    ["狙う", "針の輪がひし形に重なったら長押し\n見送ってもまた狙える"],
+    ["押し加減", "金色で離すと穴が揃う\n浅い穴と大穴は減点だ"],
+    ["次へ", renewal ? "リングが埋まると次へ進む" : "輪を埋めたら「次のリングへ」 最後は「結果へ」"],
+    ["吸い感", "穴が多い・大きいほど軽く 少ないほど重く熱もこもる\n白い点は現在 点線の輪は完成予想"],
+    ["採点", cs.roomMatch ? "タイミングが70点 大きさの揃いが30点\n浅い穴を除きGOOD以上が3回続くと加速 見送ると元に戻る"
+      : `タイミングが70点 押し加減が30点\n基本はEXCELLENT ±${TIMING_WINDOWS_MS.excellent}ms／GOOD ±${TIMING_WINDOWS_MS.good}ms／OK ±${TIMING_WINDOWS_MS.ok}ms\n大穴はタイミングもOK分まで 浅い穴と大穴はコンボが切れる\nGOOD以上が3回続くと加速 見送ると元に戻る`],
     ...rings.map(ring => [ring.label, ring.role]),
     // スマホの右の列は狭く、能力の効果は「技」「感」の札だけを出す。中身はここで読む（css/craft-phone.css。PC は今までどおり画面に出る）
     ...(effectVisible("technique") ? [["技", "技術で針がゆっくり", "bench-guide-phone"]] : []),
     ...(effectVisible("sense") ? [["感", "センスで成功の幅が広がる", "bench-guide-phone"]] : []),
   ];
-  const timeHint = "時間が過ぎても、選んだ配置を最後まで開けられる";
+  const timeHint = "時間が過ぎても 選んだ配置を最後まで開けられる";
   if (panel.directCraft) panel.addGuideExtra?.([...guide.map(([label, text]) => ({ label, text })), timeHint]);
   else root?.querySelector(".bench-guide-tip > p")?.after(el("div.bench-guide-extra", { dataset: { test: "hole-guide" } }, [
     el("ul", guide.map(([label, text, only]) => el(only ? `li.${only}` : "li", [el("b", { text: label }), el("span", { text })]))),
@@ -381,13 +385,15 @@ export async function runHoles(cs) {
       remaining ? drawResistance({ ...cs, holes: projected }) : null);
   };
   showDraw();
+  const countsForCombo = (depth, kind) =>
+    depth !== "shallow" && (cs.roomMatch || depth !== "large") && (kind === "perfect" || kind === "good");
   const countHole = (ring, { size, kind }) => {
     const key = sizeNames.get(size) || "small";
     actualHoles.holeSizes[key] = (actualHoles.holeSizes[key] || 0) + 1;
     actualHoles.total++;
     showDraw();
     if (size === HOLE_SIZES.shallow) tally.shallow++;
-    else if (kind === "perfect" || kind === "good") tally[kind]++;
+    else if (countsForCombo(key, kind)) tally[kind]++;
     else {
       ring.extra++;
       tally[kind === "close" ? "tooClose" : "rough"]++;
@@ -407,7 +413,7 @@ export async function runHoles(cs) {
   // 確定時と同じ式と残り時間で見積もる。最後の一刺しの時点で確定の点と一致する（#4567）。
   const publishRank = (pulse = false, at = elapsed, miss = false) => {
     const timeRatio = Math.max(0, limit - (previousElapsed + at)) / limit;
-    setBenchRankProgress(cs, { step: "holes", ...liveFoilProgress(state, timeRatio, press?.judge) }, { pulse, miss, preview: !!press?.judged });
+    setBenchRankProgress(cs, { step: "holes", ...liveFoilProgress(state, timeRatio, press?.judge, cs.roomMatch) }, { pulse, miss, preview: !!press?.judged });
   };
   let ri = Math.max(0, state.findIndex(ring => ring.taken.includes(false)));
   const gameClock = createCraftClock(panel);
@@ -523,7 +529,7 @@ export async function runHoles(cs) {
     if (cursor.style.getPropertyValue?.("--press") !== pressed) cursor.style.setProperty("--press", pressed);
     putData(cursor, "depth", depth);
     if (tutorial) putText(punchLabel, firstHole && depth
-      ? (depth === "shallow" ? "少し押したまま" : depth === "small" ? "今、離そう" : "次は早めに離そう")
+      ? (depth === "shallow" ? "少し押したまま" : depth === "small" ? "今 離そう" : "次は早めに離そう")
       : "穴を開ける");
     if (pressMeter) {
       if (punchBtn.style.getPropertyValue?.("--press") !== pressed) punchBtn.style.setProperty("--press", pressed);
@@ -563,7 +569,7 @@ export async function runHoles(cs) {
     highlightNext();
   };
   const addHoleDot = (a, r, kind, depth, reference) => {
-    step.holes.push({ ...point(a, r), depth, good: depth !== "shallow" && (kind === "perfect" || kind === "good") });
+    step.holes.push({ ...point(a, r), depth, good: countsForCombo(depth, kind) });
     changed();
     if (!holesLayer) return;
     const h = el(`i.foil-hole.${kind}.${depth}${reference ? ".reference" : ""}`);
@@ -587,10 +593,10 @@ export async function runHoles(cs) {
     if (doneBtn) putProp(doneBtn, "disabled", step.next !== "done");
     // 初めの一行は操作の案内（新しい配置では常設しない・CSL15）。完成などの知らせは出す。
     putData(plan, "tone", ready || ringDone || timeUp ? "notice" : "hint");
-    putText(plan, ready ? renewal ? "選んだ配置が完成。結果へ" : "選んだ配置が完成。結果を確認しよう"
-      : ringDone ? renewal ? "リング完成。次のリングへ" : "リング完成。「次のリングへ」で残りの目印を開けよう"
-      : timeUp ? "目安時間を過ぎました。穴あけは続けられます"
-      : "光る目印に針が重なったら、押し込んで刺す");
+    putText(plan, ready ? renewal ? "選んだ配置が完成 結果へ" : "選んだ配置が完成 結果を確認しよう"
+      : ringDone ? renewal ? "リング完成 次のリングへ" : "リング完成 「次のリングへ」で残りの目印を開けよう"
+      : timeUp ? "目安時間を過ぎました 穴あけは続けられます"
+      : "光る目印に針が重なったら 押し込んで刺す");
   };
 
   const advanceRing = () => {
@@ -688,9 +694,9 @@ export async function runHoles(cs) {
     const hole = { a, d: Math.abs(pending.errMs), size, kind, k, judge: pending.judge, errMs: pending.errMs, dur: held, depth };
     ring.holes.push(hole);
     // 前回の配置から引き継いだ穴は数えず、今回自分で刺した穴だけ。
-    if (pending.source !== "auto" && pending.judge === "EXCELLENT") manualJusts++;
+    const clean = countsForCombo(depth, kind);
+    if ((cs.roomMatch || clean) && pending.source !== "auto" && pending.judge === "EXCELLENT") manualJusts++;
     countHole(ring, hole);
-    const clean = depth !== "shallow" && (pending.judge === "EXCELLENT" || pending.judge === "GOOD");
     publishRank(clean, t, !clean);
     // 開け直しでは、前の一台から残した穴を飛ばして次の空きだけを狙う。
     const next = ring.taken.indexOf(false);
@@ -705,11 +711,13 @@ export async function runHoles(cs) {
     }
     showPunch(pending.judge, depth);
     if (depth === "shallow") {
-      judged(firstHole ? "浅い穴。次は少し長く" : "浅い穴。少し長く", "rough", a, ring.r);
+      judged(firstHole ? "浅い穴 次は少し長く" : "浅い穴 少し長く", "rough", a, ring.r);
+    } else if (!cs.roomMatch && depth === "large") {
+      judged("大きな穴 金色で離そう", "rough", a, ring.r);
     }
     firstHole = false;
-    addHoleDot(a, ring.r, depth === "shallow" ? "rough" : kind, depth, ri === 0 && k === 0);
-    if (depth !== "shallow" && (kind === "perfect" || kind === "good")) {
+    addHoleDot(a, ring.r, clean || (cs.roomMatch && depth !== "shallow") ? kind : "rough", depth, ri === 0 && k === 0);
+    if (clean) {
       // 刺した点に、小さな閃光・輪・火の粉を重ねる（CRN05）
       const [hx, hy] = posOf(a, ring.r), at = { x: `${50 + hx * 50}%`, y: `${50 + hy * 50}%` };
       if (plane && !renewal) sparks(plane, { ...at, n: 5, spread: 55 }); // 桜井版: リニューアル前の小さな火の粉だけ
@@ -813,7 +821,7 @@ export async function runHoles(cs) {
   if (recalled) {
     for (const ring of state) for (const hole of ring.holes) {
       const depth = depthOf(hole.size);
-      addHoleDot(hole.a, ring.r, depth === "shallow" ? "rough" : hole.kind, depth, ring === state[0] && hole.k === 0);
+      addHoleDot(hole.a, ring.r, depth === "shallow" || (!cs.roomMatch && depth === "large") ? "rough" : hole.kind, depth, ring === state[0] && hole.k === 0);
     }
     drawTime();
     publishRank();
@@ -836,7 +844,7 @@ export async function runHoles(cs) {
   // ---- 目印ごとのタイミングと押す長さの揃いで採点。
   if (redo.size) for (const ring of state) ring.holes.sort((a, b) => a.k - b.k);
   const totalElapsed = previousElapsed + elapsed;
-  const res = evaluate(state, tally, Math.max(0, limit - totalElapsed) / limit, goodWin);
+  const res = evaluate(state, tally, Math.max(0, limit - totalElapsed) / limit, goodWin, cs.roomMatch);
   res.manualJusts = manualJusts;
   res.templateId = template.id;
   res.templateLabel = template.label;
@@ -861,17 +869,18 @@ export async function runHoles(cs) {
     disc.classList.add("finished");
   } else if (disc) panel.replaceChildren(); // 桜井版: 結果を出す前に穴あけ操作を片付け、完了ボタンとの重なりを防ぐ（リニューアル前のとおり）
   const accuracy = `タイミング精度 ${Math.round(res.precision * 100)}%・大きさの揃い ${Math.round(res.sizeStab * 100)}%`;
-  const shallowAdvice = "短いタップで穴が浅くなった。少し長く押してから離そう";
-  const depthFirst = res.holeSizes.shallow > 0 && res.holeSizes.shallow * 2 >= res.total;
+  const shallowAdvice = "短いタップで穴が浅くなった 少し長く押してから離そう";
+  const depthAdvice = !cs.roomMatch && res.holeSizes.large ? `大きな穴が${res.holeSizes.large}個で減点 金色で離そう`
+    : res.holeSizes.shallow && res.holeSizes.shallow * 2 >= res.total ? shallowAdvice : "";
   const spacingAdvice = res.precision > 0.8 ? "目印の中心に合わせられた" : "針が目印に重なる瞬間を見て押そう";
-  const lessonAdvice = depthFirst ? shallowAdvice : res.precision <= 0.8 ? spacingAdvice
+  const lessonAdvice = depthAdvice || (res.precision <= 0.8 ? spacingAdvice
     : res.holeSizes.shallow ? shallowAdvice
-    : res.sizeStab < .8 ? "穴の大きさを揃えよう。毎回同じ長さで離してみて" : spacingAdvice;
+    : res.sizeStab < .8 ? "穴の大きさを揃えよう 毎回同じ長さで離してみて" : spacingAdvice);
   await resultCard(panel, {
     title: "穴あけ 結果",
     report: {
       score: res.score,
-      note: tutorial ? lessonAdvice : depthFirst ? shallowAdvice : template.label,
+      note: tutorial ? lessonAdvice : depthAdvice || template.label,
       items: [
         ["タイミング精度", `${Math.round(res.precision * 100)}%`],
         ["穴径の揃い", `${Math.round(res.sizeStab * 100)}%`],
@@ -883,11 +892,11 @@ export async function runHoles(cs) {
     advice: tutorial ? lessonAdvice : "",
     ...(renewal ? { summary: [
       accuracy,
-      tutorial ? lessonAdvice : depthFirst ? shallowAdvice : spacingAdvice,
+      tutorial ? lessonAdvice : depthAdvice || spacingAdvice,
       `吸い感　${drawFeel(cs)}`,
     ] } : {}),
     lines: [
-      depthFirst ? shallowAdvice : "",
+      depthAdvice,
       accuracy,
       `吸い感　${drawFeel(cs)}`,
       `テンプレート：${template.label}`,
@@ -896,10 +905,10 @@ export async function runHoles(cs) {
       `判定：EXCELLENT ${res.judges.excellent}・GOOD ${res.judges.good}・OK ${res.judges.ok}・MISS ${res.judges.miss}`,
       `穴あけ入力：${res.total + (res.tally.blank || 0)}回 ／ 空打ち：${res.tally.blank || 0}回 ／ 浅い穴：${res.tally.shallow}回`,
       `実際に開いた穴：外周 ${res.outer}・中周 ${res.middle}${template.counts.inner ? `・内周 ${res.inner}` : ""}（計 ${res.total} 穴）`,
-      "開いた穴はそのまま残り、間隔と熱の回り方に影響する",
+      "開いた穴はそのまま残り 間隔と熱の回り方に影響する",
       `穴の大きさ：浅い ${res.holeSizes.shallow}・小 ${res.holeSizes.small}・少し大きい ${res.holeSizes.wide}・大きい ${res.holeSizes.large}`,
-      res.holeSizes.shallow && !depthFirst ? shallowAdvice : "",
-      res.outerEven > 0.8 ? "外周がきれいに揃った。熱が全体に回りそうだ" : "",
+      res.holeSizes.shallow && depthAdvice !== shallowAdvice ? shallowAdvice : "",
+      res.outerEven > 0.8 ? "外周がきれいに揃った 熱が全体に回りそうだ" : "",
     ],
   });
 
@@ -930,7 +939,7 @@ export async function runHoles(cs) {
   }
 }
 
-export function evaluate(rings, tally, timeRatio, goodWin) {
-  const result = evaluateFoil(rings, tally, timeRatio, goodWin);
+export function evaluate(rings, tally, timeRatio, goodWin, roomMatch = false) {
+  const result = evaluateFoil(rings, tally, timeRatio, goodWin, { roomMatch });
   return { ...result, grade: gradeOf(result.score) };
 }

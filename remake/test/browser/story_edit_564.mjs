@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { suite } from './support.mjs';
+import { sourceStageSuite } from './support.mjs';
 
 async function setup(page) {
   await page.evaluate(async () => {
@@ -11,7 +11,7 @@ async function setup(page) {
     E.vn.hooks.onLine = (id, line) => E.lines.push(line.text);
   });
 }
-await suite('story-edit-564', async check => {
+await sourceStageSuite('story-edit-564', async check => {
   await check('gift-dialogue-reload-and-legacy-branch', async page => {
     await setup(page);
     const result = await page.evaluate(async () => {

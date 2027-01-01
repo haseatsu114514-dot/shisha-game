@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 146">
+  <defs>
+    <linearGradient id="heat" x2=".13" y2="1">
+      <stop stop-color="#fffddd"/><stop offset=".44" stop-color="#ffe35c"/>
+      <stop offset=".45" stop-color="#ffad22"/><stop offset="1" stop-color="#ff443d"/>
+    </linearGradient>
+    <path id="mark" d="M26 41L87 26L74 39L69 83L111 14L140 11L122 30L53 128L44 125L48 52ZM164 24L157 52Q132 32 118 54Q116 57 136 59Q178 64 148 91Q129 109 85 106L77 113L87 78Q108 93 130 80Q134 76 114 76Q81 74 101 49Q118 24 156 28Z"/>
+  </defs>
+  <path fill="#ff2867" d="M1 115L58 72L21 84L161 7L135 36L192 14L141 71L171 61L90 126L105 107L31 144L51 110Z"/>
+  <path fill="#180935" d="M14 107L74 62L35 73L129 22L120 42L184 18L134 68L159 62L76 125L92 106L35 138L57 100Z"/>
+  <g stroke-linejoin="round">
+    <use href="#mark" stroke="#fca5fa" stroke-width="13" transform="translate(-1 4)"/>
+    <use href="#mark" stroke="#140524" stroke-width="11" transform="translate(-1 4)"/>
+    <use href="#mark" stroke="#140524" stroke-width="9" fill="#d53738"/>
+    <use href="#mark" fill="url(#heat)"/>
+  </g>
+  <path fill="#fffcde" d="M45 40L75 31L53 42L52 86ZM91 59L111 24L107 35ZM96 94Q130 99 146 84Q131 103 96 94ZM154 12Q154 32 174 32Q154 32 154 52Q154 32 134 32Q154 32 154 12Z"/>
+  <path fill="#ffb831" d="M18 71L7 55L28 67ZM7 88L29 77L21 85ZM161 107L184 93L169 108ZM127 117L159 108L137 119Z"/>
+</svg>

@@ -1,8 +1,7 @@
 /* 開票順と投票先。顔札に残る印は得票欄と同じ左右・色。 */
 .sv-ballots {
   --coin: url("../img/ui/tournament-show/vote-token.webp") center / contain no-repeat;
-  --p1: #ffdf5f;
-  --p2: #ff99cd;
+  --ballot-gold: #ffdf5f; /* 進行表示・操作の金色は投票先と別。 */
   --paper: #fffaf2;
   --ink: #28133e;
   --print: radial-gradient(#50207625 .23cqw,transparent .27cqw) 0 0 / 1.25cqw 1.25cqw;
@@ -11,7 +10,7 @@
 .sv-ballots .ballot-header {
   padding: max(3cqw,env(safe-area-inset-top) + 1.8cqw) 0 3cqw;
   background: linear-gradient(105deg,#30215d, #18112e 80%);
-  box-shadow: 0 .55cqw var(--p1),0 1.2cqw #26122d;
+  box-shadow: 0 .55cqw var(--ballot-gold),0 1.2cqw #26122d;
 }
 .sv-ballots .ballot-broadcast {
   gap: 1.75cqw; margin: 0; padding: 0 3cqw;
@@ -31,7 +30,7 @@
   font: italic 900 3.45cqw/1.2 "DejaVu Sans",sans-serif;
   letter-spacing: 0; background: none; color: #f9efff;
 }
-.sv-ballots .ballot-event b { color: var(--p1); font-size: 5.8cqw; }
+.sv-ballots .ballot-event b { color: var(--ballot-gold); font-size: 5.8cqw; }
 .sv-ballots .ballot-progress {
   z-index: 3; right: 2.3cqw; top: max(1.6cqw,env(safe-area-inset-top));
   padding: 0; gap: 1.4cqw; background: none; box-shadow: none;
@@ -42,13 +41,13 @@
 .sv-ballots .ballot-progress img { border-radius: inherit; }
 .sv-ballots .ballot-progress li.lit { opacity: 1; background: #c8b0ee; }
 .sv-ballots .ballot-progress li[aria-current] {
-  z-index: 1; opacity: 1; background: var(--paper); box-shadow: 0 0 0 .65cqw var(--p1);
+  z-index: 1; opacity: 1; background: var(--paper); box-shadow: 0 0 0 .65cqw var(--ballot-gold);
 }
 .sv-ballots .ballot-progress li[data-pick]::after {
   position: absolute; content: ""; bottom: -4cqw; left: 1.25cqw; width: 5.3cqw; height: 3.3cqw;
-  background: var(--p1); clip-path: polygon(0 50%,56% 0,56% 25%,100% 25%,100% 75%,56% 75%,56% 100%);
+  background: var(--vs-p1); clip-path: polygon(0 50%,56% 0,56% 25%,100% 25%,100% 75%,56% 75%,56% 100%);
 }
-.sv-ballots .ballot-progress li[data-pick="rival"]::after { background: var(--p2); transform: scaleX(-1); }
+.sv-ballots .ballot-progress li[data-pick="rival"]::after { background: var(--vs-p2); transform: scaleX(-1); }
 .sv-ballots .ballot-progress li[data-pick="hold"]::after { background: white; clip-path: inset(35% 6%); }
 
 /* 名前のある人も常連も、頭の大きさと目の高さをそろえ、胸から上まで見せる。 */
@@ -56,8 +55,8 @@
 .sv-ballots .ballot-hero {
   background: radial-gradient(ellipse at 50% 42%, var(--light, #53268733), #100825a8 90%);
 }
-.sv-ballots[data-pick="player"] .ballot-hero { --light: #ffc73f88; }
-.sv-ballots[data-pick="rival"] .ballot-hero { --light: #ff588b88; }
+.sv-ballots[data-pick="player"] .ballot-hero { --light: color-mix(in srgb, var(--vs-p1) 53%, transparent); }
+.sv-ballots[data-pick="rival"] .ballot-hero { --light: color-mix(in srgb, var(--vs-p2) 53%, transparent); }
 .sv-ballots .ballot-bust { --ballot-face: min(31cqw, 30cqh); --ballot-eye-y: 40%; }
 
 /* 対戦の開票時だけ、一人一票の金貨を手元から得票欄へ飛ばす。 */
@@ -120,7 +119,7 @@
   background: repeating-linear-gradient(90deg,#a387d9 0 .7cqw,transparent .7cqw 1.45cqw);
 }
 .sv-slip {
-  --edge: var(--p1);
+  --edge: var(--vs-p1);
   --enter: -90%;
   position: relative;
   justify-self: start;
@@ -155,9 +154,9 @@
   clip-path: polygon(0 0,96% 0,93% 13%,100% 13%,91% 77%,95% 77%,88% 100%,0 100%);
   background: var(--print),var(--edge);
 }
-.sv-slip::before { translate: .6cqw 1cqw; background: #ff416a; }
+.sv-slip::before { translate: .6cqw 1cqw; background: color-mix(in srgb, var(--edge) 65%, #c6193c); }
 .sv-ballots[data-pick="rival"] .sv-slip {
-  --edge: var(--p2);
+  --edge: var(--vs-p2);
   --enter: 90%;
   padding-inline: 9cqw 4cqw;
   rotate: 4deg;
@@ -189,7 +188,7 @@
 .versus .sv-ballots .ballot-lanes .ballot-lane {
   --face: 12.2cqw;
   --h: 1.9cqw;
-  --side: var(--p2);
+  --side: var(--vs-p2);
   --field: #40235e;
   display: grid; grid-template-columns: var(--face) minmax(0,1fr) auto;
   grid-template-rows: auto auto;
@@ -197,13 +196,14 @@
   background: var(--print), linear-gradient(110deg,var(--side) 27%,var(--field) 27.3%);
   border: .4cqw solid #725190; border-radius: 0; box-shadow: none;
 }
-.versus .sv-ballots .ballot-lanes .ballot-lane.me { --side: var(--p1); }
+.versus .sv-ballots .ballot-lanes .ballot-lane.me { --side: var(--vs-p1); }
 .versus .sv-ballots[data-pick="player"] .ballot-lane.me,
 .versus .sv-ballots[data-pick="rival"] .ballot-lane:not(.me) {
   border-color: var(--side);
   --field: #6134aa;
   box-shadow: 0 .65cqw var(--side);
 }
+.sv-ballots .ballot-lane.hit::after { --hit-c: var(--side); }
 .sv-ballots .ballot-face { border-radius: 0; box-shadow: none; background: none; }
 .sv-ballots .ballot-face img { border-radius: 0; }
 .versus .sv-ballots .ballot-lanes .ballot-contestant-name {
@@ -225,7 +225,7 @@
 }
 .sv-ballots .ballot-next {
   width: 60%; gap: 3cqw; letter-spacing: .03em; font-weight: 900;
-  color: var(--ink); background: var(--p1);
+  color: var(--ink); background: var(--ballot-gold);
   border: 0; border-radius: 0; text-shadow: none;
   box-shadow: inset 0 -1.1cqw #f69d29;
   clip-path: polygon(6% 3%,100% 0,94% 97%,0 100%);
@@ -260,7 +260,7 @@
 
 /* 投票が終われば、操作札以外は左右の対戦ポスターと確定した票だけ。 */
 .sv-verdict {
-  --tone: var(--p1);
+  --tone: var(--vs-p1);
   position: absolute;
   inset: 0;
   z-index: 4;
@@ -270,7 +270,7 @@
   overflow: hidden;
   pointer-events: none;
 }
-.sv-verdict[data-side="rival"] { --tone: var(--p2); }
+.sv-verdict[data-side="rival"] { --tone: var(--vs-p2); }
 .sv-verdict[data-side="draw"] { --tone: #f9f5ff; }
 .sv-cuts {
   position: absolute;
@@ -287,11 +287,11 @@
 .sv-cuts > div {
   position: absolute;
   inset: 0;
-  background: var(--print),#ffc647;
+  background: var(--print),var(--vs-p1);
   clip-path: polygon(0 0, 57% 0, 40% 100%, 0 100%);
 }
 .sv-cuts > div + div {
-  background: var(--print),#ff5995;
+  background: var(--print),var(--vs-p2);
   clip-path: polygon(60% 0, 100% 0, 100% 100%, 43% 100%);
 }
 .sv-cuts b {
@@ -346,8 +346,8 @@
   margin-top: min(5.5cqw,3cqh);
   align-items: start;
 }
-.sv-vote-total div { --color: var(--p1); }
-.sv-vote-total div:last-of-type { --color: var(--p2); }
+.sv-vote-total div { --color: var(--vs-p1); }
+.sv-vote-total div:last-of-type { --color: var(--vs-p2); }
 .sv-vote-total b {
   display: block;
   font: italic 900 min(20cqw,10.8cqh)/1 "DejaVu Sans",sans-serif;
@@ -476,8 +476,10 @@
 }
 
 /* VSでは本編のコンティニュー用CSSを読まない。決選の間だけ同じ幅640の縦舞台を使う。 */
+@property --page-w { syntax: "<length>"; inherits: false; initial-value: 0px; }
 .versus #stage:has(#screen > .rf[data-kind="duel"]) {
-  --page-scale: tan(atan2(min(var(--vt-width),560px),640px));
+  --page-w: min(var(--vt-width), 560px); /* px に確定してから割る（look-vertical-continue.css と同じ） */
+  --page-scale: tan(atan2(var(--page-w), 640px));
   width: 640px;
   height: min(1390px,calc(var(--sv-height) / var(--page-scale)));
   top: calc(var(--sv-height) / 2);

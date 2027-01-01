@@ -321,7 +321,7 @@ export function createBoardScene(frame) {
       const total = perkTotals(node.board, v.unlocked).find((p) => p.key === node.perk);
       if (total?.sum > 0) paras.push([`この盤の「${total.name}」：${total.text}`, "dim"]);
     } else if (node.kind === "gate") {
-      paras.push([perk?.text, "eff"], [`${HIDANE_NAME[node.board]}などの色の火で灯す。灯すと、この先の道が開く`]);
+      paras.push([perk?.text, "eff"], [`${HIDANE_NAME[node.board]}などの色の火で灯す 灯すと この先の道が開く`]);
     } else if (node.kind === "skill") {
       paras.push([node.text, "eff"], [`効く場面：${node.scene}　火種${node.cost}`, "dim"]);
     } else {
@@ -408,7 +408,7 @@ export function createBoardScene(frame) {
     }).join("");
     refs.sheet.innerHTML = `<div class="vb-sheet-card eb-choices" data-test="vt-board-choices">
       <h2>${emberEmblem}今灯せるマス</h2>
-      <span class="eb-sr">選ぶだけなら火種は減りません。</span>${rows}
+      <span class="eb-sr">選ぶだけなら火種は減りません </span>${rows}
       <div class="eb-choice-actions">
         ${pages > 1 ? `<button type="button" class="vb-btn" data-act="choices-more" data-test="vt-board-more">ほかの候補 <span>${choicePage + 1}/${pages}</span>${mark("more")}</button>` : ""}
         <button type="button" class="vb-btn" data-act="sheet-close">盤へ戻る</button>
@@ -440,7 +440,7 @@ export function createBoardScene(frame) {
       return `<button type="button" class="vb-goal k-${n.kind}" data-act="goal" data-id="${n.id}" aria-label="${esc(name)}"><span class="vb-goal-ico">${emberMotif(n) || image(nodeIcon(n), nodeGlyph(n))}</span><b>${esc(name)}</b>${side}</button>`;
     }).join("");
     refs.sheet.innerHTML = `<div class="vb-sheet-card" style="--bc:${COLOR[board]}"><div class="vb-sum-head"><b>${BOARD_JA[board]}盤</b><span>${statCount(board, v.unlocked)}/${statTotal(board)}</span></div>
-      <div class="vb-perks">${perks}</div><small class="vb-sum-label">近くのスキル（押すと、そのマスへ）</small><div class="vb-goals">${rows}</div>
+      <div class="vb-perks">${perks}</div><small class="vb-sum-label">近くのスキル（押すと そのマスへ）</small><div class="vb-goals">${rows}</div>
       <button type="button" class="vb-btn" data-act="sheet-close">盤へ戻る</button></div>`;
   }
 

@@ -5,6 +5,7 @@ import { sessionAtBench } from "../../../craft/session.js";
 import { waveColors } from "../../../craft/steam-art.js";
 import { MIND_LABELS } from "../../../craft/steam-mind.js";
 import { setPortraitDodgeRatio } from "../../../craft/dodge-field.js";
+import { RUNAWAY_HIT_GUIDE } from "../../../craft/runaway-cells.js";
 import { portraitTools } from "./art.js";
 
 const PAD_LAYOUT_KEY = "suien.verticalDodgePadLayout";
@@ -85,7 +86,9 @@ function padLayouts(ctrl, persist) {
     try { saved = localStorage.getItem(PAD_LAYOUT_KEY); } catch { /* 初期配置を使う */ }
   }
   select(saved);
-  ctrl.append(el("div.vtc-dodge-layouts", { role: "group", "aria-label": "操作パッドの配置" }, buttons));
+  const layouts = el("div.vtc-dodge-layouts", { role: "group", "aria-label": "操作パッドの配置" }, buttons);
+  ctrl.append(layouts);
+  return layouts;
 }
 
 /**
@@ -128,8 +131,9 @@ export const dodgeView = {
   tutorial: ({ lines, extras }) => [
     ...lines.map(say => {
       const target = GUIDE_SPOTS.find(([word]) => say.includes(word))?.[1] ?? "field";
-      const label = say.includes("白丸") ? "飛んでくる弾が雑念だ。時間切れまでよけろ"
-        : target === "refresh" ? "使い切ったら、表示された秒数だけ待てばまた使える" : "";
+      const label = say.includes("白丸") ? "飛んでくる弾が雑念だ 時間切れまでよけろ"
+        : say.includes("ペナルティ") || say.includes("暴走マス") ? RUNAWAY_HIT_GUIDE
+        : target === "refresh" ? "使い切ると8秒で補充される" : "";
       return { say, target, label };
     }),
     ...extras.map(line => ({ target: "controls", ...line })),
@@ -154,8 +158,18 @@ export const dodgeView = {
     ]);
     const pic = el("div.vtc-dodge-arena", [outcome, status]);
     const ctrl = el("div.vtc-dodge-input");
-    padLayouts(ctrl, cs?.practiceKind !== "versus");
+    const layouts = padLayouts(ctrl, !versus);
     const spots = { field: pic, controls: ctrl };
+    const limit = versus && cs.rankModel?.grazeLimit;
+    let grazeCount, shownGrazes;
+    if (limit) {
+      grazeCount = el("b");
+      spots.graze = el("div.sv-graze", [
+        el("span", "かすり"), grazeCount,
+        el("div", { "aria-hidden": "true" }, Array.from({ length: limit }, () => el("i"))),
+      ]);
+      layouts.append(spots.graze);
+    }
     let resize, source, board, sourceBench, vtc;
     const vtcRoot = () => (vtc?.isConnected ? vtc : (vtc = pic.closest(".vtc")));
     const restores = [holdPage([pic, ctrl])], icons = [];
@@ -171,7 +185,7 @@ export const dodgeView = {
       restores.push(() => anchor.replaceWith(node));
     }
     return { pic, ctrl, spots,
-      coach: () => "ハートを動かして、雑念をよけよう",
+      coach: () => "ハートを動かして 雑念をよけよう",
       thermo: () => null,
       // 盤の真ん中の言葉は、結果の札と同じ時に出す。次の定期描画を待つと、札だけが先に出て盤が空に見える
       showResult(report) {
@@ -256,6 +270,12 @@ export const dodgeView = {
           if (versus) {
             setData(status, "level", level);
             setText(left, String(direct?.dodgeSecondsLeft ?? 0).padStart(2, "0"));
+            const filled = Math.min(limit, cs?.steamLive?.grazes ?? cs?.steam?.grazes ?? 0);
+            if (grazeCount && shownGrazes !== filled) {
+              shownGrazes = filled;
+              setText(grazeCount, filled + "/" + limit);
+              [...spots.graze.lastChild.children].forEach((pip, i) => pip.classList.toggle("lit", i < filled));
+            }
           }
         }
       },

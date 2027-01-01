@@ -7,6 +7,7 @@ import { selectionPortrait } from "./guests.js";
 // 名乗りの描き文字。画像が届くまでは名前を文字で表示する。
 export function castName(id, label) {
   const name = el("span.sv-name", label);
+  if (id === "dark_mecha") return name;
   const lettering = el("img", {
     alt: label, onload: () => name.replaceChildren(lettering),
     src: `img/ui/versus/names/${id}.svg`,
@@ -14,10 +15,15 @@ export function castName(id, label) {
   return name;
 }
 
-// はじめは対戦用に表情を指定した時だけ立ち絵を使う。取得できなければ従来の紹介絵。
+// 立ち絵を取得できなければ従来の紹介絵。
 export function castArt(id, cls = "", face) {
   const image = el("img.sv-cast" + cls, { alt: "" });
   function poster() {
+    if (id === "dark_mecha") {
+      delete image.dataset.face;
+      image.src = selectionPortrait(id);
+      return;
+    }
     delete image.dataset.boss;
     const [x, y, height] = id === "dr_charcoal" ? [47, 30, 59] : headOf(id);
     image.style.setProperty("--x", x);
@@ -25,18 +31,22 @@ export function castArt(id, cls = "", face) {
     image.style.setProperty("--h", height);
     image.src = graphicIntro(id, "vertical-poster").portrait;
   }
-  if (id === "hajime" && !face) poster();
+  const src = selectionPortrait(id, face);
+  if (!src) poster();
   else {
     image.dataset.boss = id;
+    if (face) image.dataset.face = face;
     image.addEventListener("error", poster, { once: true });
-    image.src = selectionPortrait(id, face);
+    image.src = src;
   }
   return image;
 }
 
 // 左右で同じ人物を選んでも向き合う。試合中は結果まで席順と向きを保つ。
+export const mirrorFighter = (id, seat) => (id === "hajime" || id === "kuraudo") === (seat === 1);
+
 export function fighterArt(id, seat, face) {
   const portrait = castArt(id, ".vd-fighter", face);
-  if ((id === "hajime") === (seat === 1)) portrait.classList.add("vd-mirror");
+  if (mirrorFighter(id, seat)) portrait.classList.add("vd-mirror");
   return portrait;
 }

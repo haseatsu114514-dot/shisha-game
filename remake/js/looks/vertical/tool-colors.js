@@ -1,10 +1,9 @@
 // 持ち物のシーシャ用品。所持した見た目を道具ごとに選び、標準にも戻せる。
 import { el } from "../../core/util.js";
-import { displayName, img } from "../../core/data.js";
+import { displayName } from "../../core/data.js";
 import { equippedRigId, rigStageName } from "../../core/home-rig-pick.js";
-import { homeRigFile } from "../../core/scene-art.js";
 import {
-  BOND_MOUTHPIECES, TOOL_SKINS, MOUTHPIECES, HANDLE_SKINS, ownsSkin, equippedSkin, paletteSkinsFor,
+  BOND_MOUTHPIECES, TOOL_SKINS, MOUTHPIECES, HANDLE_SKINS, ownsSkin, equippedSkin, paletteSkinsFor, rigAppearance,
   VS_SKINS, VS_BLACK_SKINS,
   ownsHandleSkin, equippedHandleSkin, equipSkin,
 } from "../../core/tool-skins.js";
@@ -91,7 +90,7 @@ export function toolColors(owner, apply) {
         if (current?.moonlight) {
           art.innerHTML = rigPreview(current, equippedSkin(owner, "hose"));
         } else {
-          const src = current?.image ?? img("ui/scene_props/" + homeRigFile(equippedRigId(owner)));
+          const src = rigAppearance(owner).image;
           art.replaceChildren(el("img", { src, alt: "", draggable: "false" }));
         }
       } else if (mouthpiece || handle) {
@@ -142,7 +141,7 @@ export function toolColors(owner, apply) {
             sets.length ? el("strong", { text: "シリーズ" }) : null, ...sets,
           ]),
           el("small.vt-rig-body", { text: "本体　" + rigStageName(equippedRigId(owner)) }),
-          el("small.vt-rig-note", ["性能はそのまま。標準を選ぶと本体の外観に戻ります。", el("br"), "借りた卓上台は対象外"]),
+          el("small.vt-rig-note", ["性能はそのまま 標準の外観はステンレス台です", el("br"), "借りた卓上台は対象外"]),
         ]),
       ]);
     }

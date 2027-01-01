@@ -45,7 +45,8 @@ const NONE = Object.freeze({ kind: "none" }), GAP = Object.freeze({ kind: "gap" 
 /** 画面の一番上の層（top layer）に開いた <dialog>（第3章の東京の地図など）。自分の作りで縦持ちにも並ぶので、そのまま見せる。 */
 export function topDialog() {
   // 水煙VSの審査員データとスタンプは作業台の上に重ねる。一時停止は審査員側だけで扱う。
-  const modals = Array.from(document.querySelectorAll("dialog[open]:not(.sv-judges-sheet, .vd-stamp-sheet)")).filter(dialog => {
+  // 対戦の作業台に属する小窓では、背後の縦画面を保つ。
+  const modals = Array.from(document.querySelectorAll("dialog[open]:not(.sv-judges-sheet, .vd-stamp-sheet, .sv-hole-drill)")).filter(dialog => {
     try { return dialog.matches(":modal"); } catch { return true; }
   });
   // 重なった場合、中央を覆うダイアログ（またはその backdrop）が一番手前。

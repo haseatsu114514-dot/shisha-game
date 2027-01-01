@@ -45,6 +45,7 @@ const values = {
   "chapter-features.js": { chapterFeatureEnabled },
   "hiyori-route.js": { hiyoriEventStatus: () => "disabled", hiyoriRoute: () => ({}), hiyoriFinaleReady: () => false },
   "util.js": { el, clamp, sleep: async () => {}, fitOneLine: () => {}, yen: (n) => `¥${n}` },
+  "phrase-wrap.js": { wrapPhrases: noop },
   "data.js": { DB: db, loadLoverEvents: async () => db, loadConfessionDialogue: async () => db,
     displayName: (id) => id, limeAccountName: (id) => id, callName: (id) => id, faceIconUrl: () => null },
   "lime-icons.js": { customLimeIconUrl: () => null },
@@ -469,7 +470,7 @@ console.log("[lime balance] PASS");
     assert.match(anniv.messages.at(-1), /今夜/);
     const busy = phone.morningMessages({ fixedNight: () => true }).find(m => m.id === anniv.id);
     assert.equal(busy.type, "chat");
-    assert.doesNotMatch(JSON.stringify(busy), /閉店後|今夜|夜、お祝い|ケーキ買っとく/);
+    assert.doesNotMatch(JSON.stringify(busy), /閉店後|今夜|夜 お祝い|ケーキ買っとく/);
     assert.ok(!offer({ fixedNight: () => true }));
     deliver([anniv]);
     state.lastDate[id] = state.day;

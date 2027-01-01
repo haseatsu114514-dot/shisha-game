@@ -1,7 +1,8 @@
 // New default input: exercise real mouse and touch events, not injected game outcomes.
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
-import { suite, baseURL, storageSnapshot } from './support.mjs';
+import { sourceStageSuite, baseURL, storageSnapshot } from './support.mjs';
 import { flick, flickFromHandle, flickFromBoard, stanceAt } from './axe_flick_input.mjs';
 const root = page => page.locator('[data-test="axe-game"]');
 const phase = (page, value) => page.waitForFunction(value => document.querySelector('[data-test="axe-game"]')?.dataset.phase === value, value);
@@ -9,7 +10,7 @@ const handle = page => page.locator('[data-test="axe-pull-handle"]');
 const ready = page => page.locator('[data-test="axe-action"]:not([disabled])');
 const shotsPath = process.env.COMPARISON_DIR;
 if (shotsPath) await fs.mkdir(shotsPath, { recursive: true });
-async function capture(page, label) { if (shotsPath) await page.screenshot({ path: `${shotsPath}/${label}.png` }); }
+async function capture(page, label) { if (shotsPath) await savePortrait(page, { path: `${shotsPath}/${label}.png` }); }
 async function start(page, touch = false) {
   await page.goto(new URL('axe-throw.html', baseURL).href);
   await page.locator('[data-test="axe-start"]').waitFor();
@@ -41,7 +42,7 @@ async function keyStance(page) {
   }
   await handle(page).waitFor();
 }
-await suite('axe-tap-pull', async check => {
+await sourceStageSuite('axe-tap-pull', async check => {
   for (const [label, context, touch] of [
     ['pc', { viewport: { width: 1280, height: 720 } }, false],
     ['touch-landscape', { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, true],
@@ -385,7 +386,7 @@ await suite('axe-tap-pull', async check => {
 }, { entry: new URL('axe-throw.html', baseURL).href, readySelector: '[data-test="axe-start"]', freshBrowserPerCase: true });
 
 // 2026-11-13 オーナー「狙いの定め方が分かりずらい、的の真ん中かキルショットのやつとか」: 金の三角が止めたい所を指し、針が重なると緑になる
-await suite('axe-tap-pull-aim-guide', async check => {
+await sourceStageSuite('axe-tap-pull-aim-guide', async check => {
   await check('called-throws-spend-on-landing-and-skip-closed-rows', async page => {
     await start(page);
     await page.clock.install({ time: new Date('2026-11-19T12:00:00Z') });

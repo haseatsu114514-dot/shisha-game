@@ -1,7 +1,8 @@
 // 水煙VSの対戦モード。CPU戦と合言葉の部屋で同じ審査を行う。進行・抽選・端末の保存には触れない。
 import { DRAW_LEVELS, drawCenter, drawLabel, drawTarget, onDrawScale } from "../core/judge-preferences.js";
 import { EQUIPMENT_STYLES } from "../craft/equipment-style.js";
-import { appraise, favoriteTaste, FLAVORS, LEAF_TASTES, MIX_LIMIT, RIVALS } from "./rules.js";
+import { appraise, favoriteTaste, FLAVORS, LEAF_TASTES, MIX_LIMIT, duelStage } from "./rules.js";
+import { SPECIALTIES as ROSTER_SPECIALTIES } from "./roster.js";
 import { balanceVote } from "./duel-panel.js";
 
 const rated = ["holes", "heat", "steam", "pull"];
@@ -10,6 +11,9 @@ const isRecord = v => v !== null && typeof v === "object" && Object.getPrototype
 const hasKeys = (v, keys) => isRecord(v) && Object.keys(v).length === keys.length && keys.every(k => Object.hasOwn(v, k));
 const points = x => Number.isFinite(x) && x >= 0 && x <= 100;
 const stepSum = steps => rated.reduce((sum, k) => sum + steps[k], 0);
+
+// 通信済みの一台も、検証と同じ式で5項目目を復元できる。
+export const qualityOf = entry => entry.failed ? null : entry.score * 5 - stepSum(entry.steps);
 
 /** 送信するのは一台の記録だけ。攻略の救済補正、任意の機材、未定義の葉は受け付けない。 */
 export function isDuelEntry(value) {
@@ -31,15 +35,12 @@ export function isDuelEntry(value) {
   if (failed === true) return score === 0 && feel === null;
   if (failed !== false || !DRAW_LEVELS.includes(feel) || !points(score) || !rated.every(k => points(steps[k]))) return false;
   // rivalCraftScore は穴・炭・蒸らし・吸い出しと完成品質の平均。5項目目が範囲外なら成立しない。
-  const quality = score * 5 - stepSum(steps);
+  const quality = qualityOf(value);
   return quality >= -1e-8 && quality <= 100 + 1e-8;
 }
 
-// 得意・苦手の順。はじめと博士には味の補正がない。
-export const SPECIALTIES = {
-  naru: ["sweet", "deep"], ageha: ["fruit", "fresh"],
-  adam: ["deep", "sweet"], minto: ["fresh", "fruit"],
-};
+// 得意・苦手の順。はじめとスミさんはどの配合でも補正なし。
+export const SPECIALTIES = ROSTER_SPECIALTIES;
 
 // 12gのうち、得意と苦手を相殺して半分を超えた分だけ。1gで0.1点、最大0.6点。
 export const MAX_FLAVOR_EDGE = .6;
@@ -50,11 +51,11 @@ export function flavorEdge(character, mix) {
   const [good, weak] = SPECIALTIES[character];
   let grams = 0, edge = 0;
   for (const [id, weight] of Object.entries(mix)) {
-    const tastes = LEAF_TASTES[id];
+    const leaf = LEAF_TASTES[id];
     grams += weight;
-    for (const taste of tastes) {
-      if (taste === good) edge += weight / tastes.length;
-      if (taste === weak) edge -= weight / tastes.length;
+    for (const taste of leaf) {
+      if (taste === good) edge += weight / leaf.length;
+      if (taste === weak) edge -= weight / leaf.length;
     }
   }
   // 少量混ぜただけで三票とも動かないようにする。負のゼロは返さない。
@@ -68,7 +69,7 @@ export const GHOST_SUPPORT = 1;
 export const ghostBoost = series => series.wins[0] ? .5 : .2;
 
 export function ghostVenue(shop) {
-  const [a, b, c] = RIVALS.find(r => r.id === shop.id).judges;
+  const [a, b, c] = duelStage(shop.id).judges;
   const code = "CPU B", alias = "ゴースト推し";
   const fan = { ...b, code, alias, name: `${code}（${alias}）`, comment: `ゴーストに＋${GHOST_SUPPORT}点！` };
   return { ...shop, seat: "ghost", judges: [a, fan, c] };
@@ -77,18 +78,28 @@ export function ghostVenue(shop) {
 // 二台の差を0.1点まで見る。0.05点ちょうどが計算誤差で見送りにならないようにする。
 const tied = diff => Math.round(Math.abs(diff) * 10 + 1e-9) === 0;
 
+// 対戦では味と好物の差を合わせて2割抑える。選手の得意・苦手は表示どおりの点数で足す。
+const DUEL_RECIPE_WEIGHT = .8;
+
+// 開票と敗因の説明を同じ計算に揃える。正の値は a に有利。
+export function voteGaps(guest, a, b, edge) {
+  const left = appraise(guest, a), right = appraise(guest, b);
+  const recipeGap = right.tasteLoss - left.tasteLoss + left.bonus - right.bonus;
+  const gaps = [
+    [recipeGap * DUEL_RECIPE_WEIGHT + edge, "味が好みに近い"],
+    [right.feelLoss - left.feelLoss, "吸い感が好みに近い"],
+    [left.work - right.work, "技術点が上"],
+  ];
+  return { gaps, left };
+}
+
 function vote(guest, a, b, edge, support) {
   if (a.failed || b.failed) {
     if (a.failed && b.failed) return { side: null, reason: "どちらも提供できず" };
     return { side: a.failed ? 1 : 0, reason: "一台を仕上げた" };
   }
   if (guest.id === "balance") return balanceVote(a, b);
-  const left = appraise(guest, a), right = appraise(guest, b);
-  const gaps = [
-    [right.tasteLoss - left.tasteLoss + left.bonus - right.bonus + edge, "味が好みに近い"],
-    [right.feelLoss - left.feelLoss, "吸い感が好みに近い"],
-    [left.work - right.work, "技術点が上"],
-  ];
+  const { gaps } = voteGaps(guest, a, b, edge);
   const base = gaps.reduce((sum, [points]) => sum + points, 0);
   const diff = base - support;
   if (tied(diff)) return { side: null, reason: "甲乙つけがたい" };
@@ -121,21 +132,27 @@ function compare(rival, a, b, players, ghostSeries) {
   return { votes, winner: lead === 0 ? null : lead > 0 ? 0 : 1 };
 }
 
-const levels = {
-  easy: { skill: 64, read: .2, miss: .05 },
-  normal: { skill: 79, read: .55, miss: .03 },
-  hard: { skill: 91, read: .9, miss: .02 },
+// 目安は常連に配合と吸い感を合わせた場合の勝率5割付近（4店の席を抽選）。
+export const CPU_DIFFICULTIES = {
+  easy: { label: "やさしい", benchmark: 59, skill: 64, read: .2, miss: .05 },
+  normal: { label: "ふつう", benchmark: 77, skill: 79, read: .55, miss: .03 },
+  challenging: { label: "やや強い", benchmark: 83, skill: 85, read: .73, miss: .025 },
+  hard: { label: "強い", benchmark: 90, skill: 91, read: .9, miss: .02 },
 };
+const balancedLeaves = ["lemon", "blueberry", "rose"];
 const signatures = {
-  hajime: ["lemon", "blueberry", "rose"], naru: ["chocolate", "vanilla", "cola"],
+  hajime: balancedLeaves, sumi: balancedLeaves, naru: ["chocolate", "vanilla", "cola"],
   ageha: ["peach", "white_gummy_bear", "blueberry"], adam: ["double_apple"],
-  minto: ["mint", "lemon"], dr_charcoal: ["rose", "cola", "mint"],
+  minto: ["mint", "lemon"], kuraudo: ["blueberry", "lemon", "rose"],
+  dr_charcoal: ["cola", "chocolate", "vanilla"],
+  rio: ["blueberry", "peach"], samechan: ["mint", "blueberry"], hiyori: ["peach", "lemon"],
+  mashiro: ["rose", "cola"], kumicho: ["chocolate", "vanilla"], ayatori: ["mint", "peach"],
 };
 
 /** CPUは相手の一台を見る前に作る。難易度で操作の精度と、客席の好みを読む確率を変える。 */
 export function makeCpuEntry(character, difficulty, rival, random = Math.random) {
-  if (!Object.hasOwn(signatures, character) || !Object.hasOwn(levels, difficulty)) throw new TypeError("対戦設定が不正です");
-  const { skill, read, miss } = levels[difficulty];
+  if (!Object.hasOwn(signatures, character) || !Object.hasOwn(CPU_DIFFICULTIES, difficulty)) throw new TypeError("対戦設定が不正です");
+  const { skill, read, miss } = CPU_DIFFICULTIES[difficulty];
   const pick = ids => ids[Math.floor(random() * ids.length)];
   const minto = character === "minto", ageha = character === "ageha";
   // 常連A・Cの好む系統と吸い感を読めるか。好物の正解や相手の配合は見ない。
@@ -152,12 +169,13 @@ export function makeCpuEntry(character, difficulty, rival, random = Math.random)
   mix[side] = (mix[side] ?? 0) + (12 - grams - accent);
   const feel = target?.feel ?? pick(DRAW_LEVELS);
   const { bowl, hms } = pick(EQUIPMENT_STYLES);
-  // CPUの工程精度。なるは安定、あげはは失敗もある分だけ高め。博士の強みは炭に限定。
-  const spread = character === "naru" ? 7 : ageha ? 16 : 13;
-  const aim = skill + (ageha ? 1 : character === "hajime" ? .5 : 0);
+  // CPUの工程精度。なるとひよりは安定、あげはと洞吹陣は振れ幅が大きい。失敗はあげはだけ。
+  const spread = character === "naru" ? 7 : character === "hiyori" ? 9 : ageha || character === "ayatori" ? 16 : 13;
+  const aim = skill + (ageha || character === "ayatori" ? 1 : character === "kuraudo" ? .5 : 0);
   const roll = (bonus = 0) => Math.max(0, Math.min(100, Math.round(aim + bonus + (random() * 2 - 1) * spread)));
-  const steps = { water: roll(), pack: null, holes: roll(), heat: roll(character === "dr_charcoal" ? 3 : 0),
-    steam: roll(), pull: roll() };
+  const steps = { water: roll(), pack: null, holes: roll(character === "kumicho" ? 2 : 0),
+    heat: roll(character === "dr_charcoal" ? 3 : 0), steam: roll(character === "rio" ? 2 : 0),
+    pull: roll(character === "mashiro" ? 2 : 0) };
   const failed = ageha && random() < miss;
   if (failed) steps.pull = 0;
   const score = failed ? 0 : (stepSum(steps) + roll()) / 5;

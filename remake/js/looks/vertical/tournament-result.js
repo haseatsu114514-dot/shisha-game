@@ -74,7 +74,7 @@ function arrangeRecord(table) {
     : null;
 
   // 上段：はじめ立ち絵＋見出し＋ランク紋章＋総合点（本編のランク・総合点をそのまま表示）
-  const heading = FAIL_HEADINGS[failed] || "一台、完成。";
+  const heading = FAIL_HEADINGS[failed] || "一台 完成";
   const eyebrow = rank ? `SMOKE CROWN CUP · ${rank === 1 ? "優勝" : `${rank}位`}` : "SMOKE CROWN CUP";
   const gradeNode = rankBadge
     ? keep(rankBadge)

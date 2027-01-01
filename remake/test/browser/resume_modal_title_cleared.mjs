@@ -1,6 +1,6 @@
 // #3514: LOAD直後、会話より先にモーダルが出る再開でも、タイトル画面がモーダルの背後に残らない。
 import assert from "node:assert/strict";
-import { baseURL, suite } from "./support.mjs";
+import { baseURL, sourceStageSuite } from "./support.mjs";
 
 const entry = new URL("?look=vertical&verticalOnly=1", baseURL).href;
 const readySelector = '.vt-tt-ready [data-test="vt-title-new"]';
@@ -35,7 +35,7 @@ async function assertTitleCleared(page) {
   assert.equal(await page.locator('#screen [data-vertical-title], #screen .title, [data-test="vt-title"], [data-test="vt-title-dialog-art"]').count(), 0);
 }
 
-await suite("resume-modal-title-cleared", async check => {
+await sourceStageSuite("resume-modal-title-cleared", async check => {
   await check("LOAD直後の最初のモーダルの背後にタイトルが無い", async page => {
     await resumeDay2(page, { pendingSpin: true });
     const intro = page.locator('[data-test="reel-intro"]');

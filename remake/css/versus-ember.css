@@ -65,11 +65,12 @@
 }
 .sv-rival:enabled .sv-face { inset: 0; }
 .sv-rival:enabled .sv-cast {
-  --head: min(69cqw, var(--room) * .87);
+  --head: min(77cqw, var(--room) * .96);
   --at-y: calc(var(--room) * .43);
 }
+.sv-rival:enabled [data-boss="ageha"] { --at-y: calc(var(--room) * .35); }
 .sv-rival[aria-pressed="true"] .sv-cast {
-  --head: min(82cqw, var(--room) * .97);
+  --head: min(86cqw, var(--room) * 1.03);
 }
 .sv-rival:enabled .sv-label {
   inset: auto 0 0;
@@ -298,7 +299,6 @@ body.reduce-shake .vs-story .vt-actor { --vt-actor-breath: none; }
   body:not(.reduce-shake) .sv-rival[aria-pressed="true"] .sv-cast {
     animation: var(--sv-breath,none), sv-step-in .25s ease-out;
   }
-  .sv-rival[aria-pressed="true"] .sv-label b { animation: sv-sign .18s ease-out; }
   body:not(.reduce-shake) .battle-vs[data-mode="full"] .vs-call {
     animation: sv-announce var(--span) var(--gate) linear both;
   }
@@ -407,16 +407,22 @@ body.reduce-shake .vs-story .vt-actor { --vt-actor-breath: none; }
   100% { scale: 1; }
 }
 
-/* 縦長を短い端末に収めるとき、12字分の得手・不得手を斜線から離す。 */
+/* 中央の斜めの切り口（14%）を避け、得意・苦手の印と味を組にして折り返す。 */
 .vd-select .vd-style { grid-template-columns: minmax(0,1fr); }
-.vd-select .vd-style .vd-traits { white-space: nowrap; }
+.vd-select [data-side="0"] .vd-style { padding-right: 16%; }
+.vd-select [data-side="1"] .vd-style { padding-left: 16%; }
+.vd-select .vd-style .vd-traits { white-space: nowrap; flex-wrap: wrap; row-gap: 0; }
 @media (max-height: 790px), (max-width: 365px) {
-  .vd-select .vd-style .vd-traits {
-    gap: .15em;
-    font-size: min(3.6cqw,var(--vd-caption));
-  }
+  .vd-select .vd-style .vd-traits { column-gap: .15em; }
   .vd-select .vd-style i { letter-spacing: -.06em; }
   .vd-select .vd-style i span:first-child { display: none; }
+}
+/* 一方だけ二段になる場合も、左右の名前を同じ高さに置く。 */
+@media (max-height: 670px) {
+  :root[data-vs-size="normal"] .vd-select .vd-style .vd-traits {
+    min-height: 2.6em;
+    align-content: center;
+  }
 }
 .versus :is(.sv-sizing,.sv-browser) {
   background: #fff4dc;
@@ -624,7 +630,7 @@ body.reduce-shake .vs-story .vt-actor { --vt-actor-breath: none; }
 .sv-gilt.is-grand .sv-glint::after { top: 1.31em; }
 .sv-glint i { display: none; }
 
-/* 判を置く幅は両端の票数、スチルの額、講評の投票欄を避けて場面別に決める。 */
+/* 判を置く幅は両端の票数、講評の投票欄を避けて場面別に決める。 */
 .sv-verdict[data-side="player"]:not([data-perfect]) {
   background: repeating-conic-gradient(at 46% 40%,#fff2 0 2deg,transparent 2deg 11deg),
     radial-gradient(ellipse at 46% 42%,#efaf34,#972b19 48%,#200f1c 83%);

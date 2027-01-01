@@ -23,10 +23,10 @@ export function equipmentPreview(cs, { candidate = false, create = el, showArt =
     ["葉を詰める量", format ? `大会規定 ${format.grams}g（全ハガル共通）` : `最大${bowl?.capacity || bowlItem?.capacity || 12}g`],
     ["適温の合わせやすさ", `適温幅 ×${width.toFixed(2)}（道具一式の補正）`],
     ["熱の安定", `仕上がり補正 +${hms?.stabilityBonus || 0}`],
-    ["炭3個の加熱", `×${heat.power.toFixed(2)}。大きいほど熱が強く入る`],
-    ["上げ吸い", `炭の反応 ×${heat.pullResponse.toFixed(2)}。大きいほど一口で温度が上がる`],
+    ["炭3個の加熱", `×${heat.power.toFixed(2)} 大きいほど熱が強く入る`],
+    ["上げ吸い", `炭の反応 ×${heat.pullResponse.toFixed(2)} 大きいほど一口で温度が上がる`],
     ["一式の熱の入り方", `蒸らし ×${warmup.toFixed(2)} ／ 一口 ×${response.toFixed(2)}`],
-    ["アルミの工程", foil ? "あり：アルミを張って、穴を開ける" : "なし：穴あけを飛ばして、通気を選ぶ"],
+    ["アルミの工程", foil ? "あり：アルミを張って 穴を開ける" : "なし：穴あけを飛ばして 通気を選ぶ"],
   ];
   return create("section.equipment-guide.equipment-set-preview", { dataset: { test: "setup-preview" }, "aria-label": "一式の性能プレビュー" }, [
     create("b", { text: candidate ? "この候補で組む一式" : "装備中の一式" }),
@@ -36,6 +36,6 @@ export function equipmentPreview(cs, { candidate = false, create = el, showArt =
     style ? create("span.equipment-family.equipment-pair", { text: `${style.name} · ${style.hint}`, dataset: { family: bowlItem.family } }) : null,
     showArt && mountedBowlArt(cs, 38, "equipment-mounted-preview"),
     create("dl.equipment-guide-rows", rows.flatMap(([label, value]) => [create("dt", { text: label }), create("dd", { text: value })])),
-    create("small.flavor-guide-caption", { text: "炭は3個での目安。葉の配合や、この後の配置・吸い方でも仕上がりは変わるよ" }),
+    create("small.flavor-guide-caption", { text: "炭は3個での目安 葉の配合や この後の配置・吸い方でも仕上がりは変わるよ" }),
   ]);
 }

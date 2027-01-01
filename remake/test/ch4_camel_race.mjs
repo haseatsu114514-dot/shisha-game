@@ -180,7 +180,7 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
   assert.equal(spotOf().unavailable, "", "the race opens the next daytime");
   value.slot = 1;
   assert.equal(spotOf().unavailableTag, "昼の行動で参加");
-  assert.equal(spotOf().unavailable, "レースは朝。明日の「昼の行動」で参加しよう");
+  assert.equal(spotOf().unavailable, "レースは朝 明日の「昼の行動」で参加しよう");
   value.slot = 0;
   recordCamelRaceResult(value, { total: 70, rank: 2, grade: "A", time: 52 });
   assert.equal(spotOf().unavailableTag, "今日はもう走った");
@@ -348,7 +348,7 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
   assert.equal(camelDailySpot(value, fields).unavailable, "");
   value.slot = 1;
   assert.equal(camelDailySpot(value, fields).unavailableTag, "昼の行動で参加");
-  assert.equal(camelDailySpot(value, fields).unavailable, "レースは朝。明日の「昼の行動」で参加しよう");
+  assert.equal(camelDailySpot(value, fields).unavailable, "レースは朝 明日の「昼の行動」で参加しよう");
   assert.equal(chapterFiveCamelMeetDue(value), false, "a Chapter 4 racer needs no shop-front meeting");
   // 2026-11-07 オーナー決定「第4章のラクダレースを飛ばしたプレイヤーも、第5章側で前提を補ってルートに入れる」:
   // 第4章で走っていない人（知らない・知り合っただけ・誘われただけ・本番を見ただけ）は、第5章では店先の場面（時間は使わない）から。
@@ -360,7 +360,7 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
     assert(chapterFiveCamelMeetDue(value), label);
     const meet = camelRaceDestination(value);
     assert.deepEqual([meet.ok, meet.consumes, meet.label], [true, false,
-      (camel?.stage || 0) === 0 ? "Dr.fookah ドバイ店の店先で、店員と話す" : "Dr.fookah ドバイ店で、ファーリスに顔を出す"], label);
+      (camel?.stage || 0) === 0 ? "Dr.fookah ドバイ店の店先で 店員と話す" : "Dr.fookah ドバイ店で ファーリスに顔を出す"], label);
     spot = camelDailySpot(value, fields);
     assert.deepEqual([spot.label, spot.x, spot.y, spot.preview, spot.unavailable, spot.hasNew()], ["Dr.fookah の店先", 46, 42, CAMEL_SHOP_BG, "", true], label);
     assert.deepEqual([spot.facilityIcon, spot.destinationType, spot.storeLogo], ["fookah_storefront", "meeting", null], label);
@@ -372,7 +372,7 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
     assert.equal(value.flags[CH5_CAMEL_MEET.flag], true, label);
     assert.equal(chapterFiveCamelMeetDue(value), false, label);
     spot = camelDailySpot(value, fields);
-    assert.deepEqual([spot.label, spot.unavailable, spot.unavailableTag], ["ラクダレース場", "レースは明日の朝。六時に店の前で待ち合わせ", "レースは明日の朝"], label);
+    assert.deepEqual([spot.label, spot.unavailable, spot.unavailableTag], ["ラクダレース場", "レースは明日の朝 六時に店の前で待ち合わせ", "レースは明日の朝"], label);
     assert.deepEqual([spot.facilityIcon, spot.destinationType, spot.storeLogo], ["camel_race_track", "game", "dubai_camel_race"], label);
     value.day = 61;
     const race = camelRaceDestination(value);
@@ -383,7 +383,7 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
   value = newState();
   Object.assign(value, { chapter: 4, phase: "daily", day: 48, slot: 0 });
   value.flags[CAMEL_FLAG] = { stage: CAMEL_STAGES.invited, meetDay: 47, inviteDay: 48 };
-  assert.equal(camelRaceDestination(value).why, "レースは明日の朝。宿の前で迎えに来てくれる", "Chapter 4 keeps the inn pick-up line");
+  assert.equal(camelRaceDestination(value).why, "レースは明日の朝 宿の前で迎えに来てくれる", "Chapter 4 keeps the inn pick-up line");
   assert.equal(chapterFiveCamelMeetDue(value), false);
   assert.equal(advanceChapterFiveCamelMeet(value), false, "the Chapter 5 meeting never advances a Chapter 4 save");
   // 第5章でも、ドバイ以外（地元・隣町・東京）や自由行動の外では出ない。ほかの章の値でも開かない
@@ -430,7 +430,7 @@ const camelOf = value => chapterFourMapModel(value).destinations.find(item => it
   assert.match(ch5Dubai, /owner\.flags\[CH5_CAMEL_KNOWN\] = camel\.stage === CAMEL_STAGES\.unknown \? 0 : camel\.watched \? 3 : camel\.stage/);
   assert.match(ch5Dubai, /delete owner\.flags\[CH5_CAMEL_KNOWN\]/);
   assert.match(ch5Dubai, /owner\.flags\[CAMEL_AGAIN\.flag\] = true/);
-  assert.match(ch5Dubai, /レースは明日の朝。「昼の行動」で参加しよう/);
+  assert.match(ch5Dubai, /レースは明日の朝 「昼の行動」で参加しよう/);
 }
 // 初回の会話は読了まで待つ。再訪は、通いの朝のやり取り（VAR04・daily/venue-arrivals.js）を挟んでレースへ。第5章の最初の再会だけは残す。
 {

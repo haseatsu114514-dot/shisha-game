@@ -1,6 +1,7 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { baseURL, suite, assertFits } from './support.mjs';
+import { baseURL, sourceStageSuite, assertFits } from './support.mjs';
 import { assertCraftProgress } from './craft_progress_assertions.mjs';
 
 const overlaps = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
@@ -38,7 +39,7 @@ async function assertHeaderControls(page, checkClicks) {
   await page.locator('.bench-guide summary').click({ trial: true });
 }
 
-await suite('craft-rank-wire', async check => {
+await sourceStageSuite('craft-rank-wire', async check => {
   await check('portrait-rank-music', async page => {
     // 実音源をデコードし、音声時計上の本編とつなぎの開始時刻を記録する。
     await page.evaluate(async () => {
@@ -205,7 +206,7 @@ await suite('craft-rank-wire', async check => {
       if (process.env.SHOTS && ['session-pc', 'session-touch'].includes(name)) {
         fs.mkdirSync(process.env.SHOTS, { recursive: true });
         await page.waitForTimeout(400);
-        await page.screenshot({ path: `${process.env.SHOTS}/U6-${name === 'session-touch' ? 'touch' : 'PC'}-${grade}.png` });
+        await savePortrait(page, { path: `${process.env.SHOTS}/U6-${name === 'session-touch' ? 'touch' : 'PC'}-${grade}.png` });
       }
     }
 

@@ -1,3 +1,4 @@
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -200,11 +201,11 @@ async function run(label, params, options, body, beforeLoad = null) {
     assert.equal(storage.save, '{"schema":11,"day":8,"sentinel":"existing-player"}');
     assert.equal(storage.slot, "manual-save-sentinel");
     assert.equal(storage.other, "keep-me");
-    await page.screenshot({ path: path.join(artifacts, label + ".png") });
+    await savePortrait(page, { path: path.join(artifacts, label + ".png") });
     results.push({ label, status: "passed" });
     console.log("PASS " + label);
   } catch (error) {
-    await page.screenshot({ path: path.join(artifacts, label + "-failed.png") }).catch(() => {});
+    await savePortrait(page, { path: path.join(artifacts, label + "-failed.png") }).catch(() => {});
     results.push({ label, status: "failed", error: error.stack, errors });
     console.error("FAIL " + label + "\n" + error.stack);
   } finally { await context.close(); }
@@ -224,14 +225,14 @@ try {
   });
   await run("quiet-pc-keyboard", { seed: "9", traveler: "quiet" }, {}, async page => {
     await begin(page, true);
-    await page.screenshot({ path: path.join(artifacts, "explore-pc.png") });
+    await savePortrait(page, { path: path.join(artifacts, "explore-pc.png") });
     await (await revealTrpgSpot(page, '[data-test="trpg-spot-notebook"]')).press("Enter");
     await nextLines(page, true);
     await page.locator('[data-test="trpg-compare-notes"]').click();
     assert((await page.locator(".trpg-note-card").first().textContent()).includes("ノート"));
     await page.keyboard.press("Escape");
     await explore(page, { spots: ["menu", "window"] });
-    await page.screenshot({ path: path.join(artifacts, "prepare-pc.png") });
+    await savePortrait(page, { path: path.join(artifacts, "prepare-pc.png") });
     await finish(page, { aroma: "tea", seat: "window", approach: "quiet" });
     assert.equal(await page.locator('[data-test="trpg-ending-title"]').textContent(), "雨音のある一台");
     await page.locator('[data-test="trpg-finish"]').click();
@@ -367,7 +368,7 @@ try {
       const [back, result] = await Promise.all(['[data-test="trpg-hypothesis-back"]', '[data-test="trpg-search-result"]'].map(sel =>
         page.locator(sel).evaluate(n => { const r = n.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; })));
       assert(back.bottom <= result.top + 1 && Math.abs((back.left + back.right) - (result.left + result.right)) < 4, "The two are stacked under the cards");
-      await page.screenshot({ path: path.join(artifacts, label + ".png") });
+      await savePortrait(page, { path: path.join(artifacts, label + ".png") });
       // 開き直しても同じ結果。出目は転がし直さない。
       assert.equal(await page.locator('[data-test="trpg-hypothesis-back"]').textContent(), "調査に戻る");
       await hit(page, '[data-test="trpg-hypothesis-back"]');
@@ -379,7 +380,7 @@ try {
       await hit(page, '[data-test="trpg-hypothesis-quiet"]'); await nextLines(page);
       assert.equal((await snap()).hypothesis, "quiet"); assert.equal((await snap()).profileId, "quiet");
       await hit(page, '[data-test="trpg-help"]');
-      assert.match(await page.locator(".trpg-help-glossary").nth(1).textContent(), /じっくり調べる.*自分の役の観察で判定。勢いは使わず、星の評価にも含めない。成功で2つ、ひと手間で1つ/);
+      assert.match(await page.locator(".trpg-help-glossary").nth(1).textContent(), /じっくり調べる.*自分の役の観察で判定 勢いは使わず 星の評価にも含めない 成功で2つ ひと手間で1つ/);
       // 「？」を閉じて卓に戻してから終える（押した直後のボタンは、名前の札が一瞬だけ下に出る）。
       await hit(page, '[data-test="trpg-help-close"]');
       await page.evaluate(() => document.activeElement?.blur());
@@ -839,7 +840,7 @@ try {
     }));
     assert.deepEqual(reach.filter(Boolean), [], "Every book can be scrolled into view");
     await page.locator(".trpg-library-books").evaluate(list => { list.scrollTop = 0; });
-    await page.screenshot({ path: path.join(artifacts, "library-pc.png") });
+    await savePortrait(page, { path: path.join(artifacts, "library-pc.png") });
     await hit(page, '[data-test="trpg-select-ordinary-cup"]');
     await page.locator('[data-test="trpg-start"]').waitFor();
     assert.equal((await page.evaluate(() => __trpg.snapshot())).scenarioId, "ordinary-cup");
@@ -849,7 +850,7 @@ try {
     await page.locator('[data-test="trpg-start"]').waitFor();
     assert.equal((await page.evaluate(() => __trpg.snapshot())).scenarioId, "shark-last-order");
     assert((await page.locator(".trpg-cover-person").first().textContent()).includes("サメちゃん"));
-    await page.screenshot({ path: path.join(artifacts, "shark-cover.png") });
+    await savePortrait(page, { path: path.join(artifacts, "shark-cover.png") });
   });
   await run("library-picture-book-reread", {}, {}, async page => {
     const overlay = page.locator('[data-test="trpg-picturebook"]');
@@ -919,7 +920,7 @@ try {
     await hit(page, '[data-test="trpg-notes-close"]');
     await hit(page, '[data-test="trpg-consult-hiyori"]'); await nextLines(page);
     assert.equal((await page.evaluate(() => __trpg.snapshot())).pressure, pressure);
-    if (movie.label === "shark-scent-pc") await page.screenshot({ path: path.join(artifacts, "shark-explore-pc.png") });
+    if (movie.label === "shark-scent-pc") await savePortrait(page, { path: path.join(artifacts, "shark-explore-pc.png") });
     await hit(page, '[data-test="trpg-interpret"]');
     await hit(page, '[data-test="trpg-hypothesis-' + movie.profile + '"]'); await nextLines(page);
     await twistStep(page);

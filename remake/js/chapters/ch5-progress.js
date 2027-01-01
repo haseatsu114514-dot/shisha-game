@@ -216,12 +216,12 @@ export const CH5_MASHIRO_LOVER_ECHO = Object.freeze({
 // 直すか、そのまま手に覚えさせるかを選ぶ。選んだ内容は二杯目の前と帰店後の会話に返る。
 // Q11 仮判断（2026-11-24）: 試作を記録するときに体力だけを一度使う。再調整もこの試作に含める。
 export const CH5_PREP_TRIAL_STAMINA = 10;
-export const CH5_PREP_TRIAL_STAMINA_NOTE = "体力が足りないため、試作できない。";
+export const CH5_PREP_TRIAL_STAMINA_NOTE = "体力が足りないため 試作できない";
 const PREP_PRACTICE = "ch5_free_tonari_practice";
 export const CH5_PREP_TRIALS = Object.freeze([
-  { id: "heat", label: "炭を一つ減らして、温度を抑える", point: "柔らかいが、最初の三口が薄い。", adjust: "蒸らしを足して、もう一台" },
-  { id: "pack", label: "詰めをふんわりにして、軽くする", point: "軽いが、炭を寄せたら一気に焦げる。", adjust: "炭を縁へ逃がして、もう一台" },
-  { id: "aroma", label: "立ち上がりの香りを、強く出す", point: "派手だが、一時間吸う客には重い。", adjust: "炭を一つ離して、もう一台" },
+  { id: "heat", label: "炭を一つ減らして 温度を抑える", point: "柔らかいが 最初の三口が薄い", adjust: "蒸らしを足して もう一台" },
+  { id: "pack", label: "詰めをふんわりにして 軽くする", point: "軽いが 炭を寄せたら一気に焦げる", adjust: "炭を縁へ逃がして もう一台" },
+  { id: "aroma", label: "立ち上がりの香りを 強く出す", point: "派手だが 一時間吸う客には重い", adjust: "炭を一つ離して もう一台" },
 ].map(trial => Object.freeze(trial)));
 const PREP_TRIAL_IDS = CH5_PREP_TRIALS.map(trial => trial.id);
 const prepEchoId = (kind, prep) => `ch5_prep_${kind}_${prep.trial}_${prep.adjusted ? "adjusted" : "kept"}`;
@@ -526,7 +526,7 @@ export function returnForChapterFiveDeadline(value) {
 }
 
 /** 挑む場所の知らせ（自由行動の最初の地図で一度）。 */
-export const CH5_CALL_OPEN_NOTE = "博士への挑戦は、いつでもできる。柚ヶ谷の研究所か、自宅の電話で。";
+export const CH5_CALL_OPEN_NOTE = "博士への挑戦は いつでもできる 柚ヶ谷の研究所か 自宅の電話で";
 
 export const canAffordChapterFivePrepTrial = value => value.stamina >= CH5_PREP_TRIAL_STAMINA;
 

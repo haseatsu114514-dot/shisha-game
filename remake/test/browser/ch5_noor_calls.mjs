@@ -3,7 +3,7 @@
 // 同じ日の夜には続けて鳴らない。恋人でなければいつもの休む場面。電話の途中で別の保存に替わったら（LOAD）記録しない。
 // 届く条件・台本の検査は remake/test/ch5_noor_calls.mjs。
 import assert from "node:assert/strict";
-import { suite } from "./support.mjs";
+import { sourceStageSuite } from "./support.mjs";
 
 const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
@@ -55,7 +55,7 @@ async function seed(page, { lover = true, day = 51, slot = 0, flags = {} } = {})
 
 }
 
-await suite("ch5-noor-calls", async check => {
+await sourceStageSuite("ch5-noor-calls", async check => {
   await check("lover-rests-at-home-and-takes-the-dubai-morning-call-then-a-quiet-night", async page => {
     await seed(page);
     await mapReady(page, { day: 51, slot: 0 });

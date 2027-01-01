@@ -1,4 +1,5 @@
 // Paper notifications and board interaction use the production UI on desktop and touch.
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import { legacyBoardSuite } from "./legacy-board.mjs";
 import { assertFits } from "./support.mjs";
@@ -60,7 +61,7 @@ await legacyBoardSuite("board-notification-visibility", async check => {
       assert((await cardContrasts(page)).filter(r => r.selector === "gc-main").every(r => r.ratio < 4.5));
       await page.locator(".gain-card.info .gc-main").evaluateAll(nodes => nodes.forEach(n => n.style.removeProperty("color")));
       assert((await cardContrasts(page)).every(r => r.ratio >= 4.5));
-      await page.screenshot({ path: `/tmp/paper-notifications-${touch ? "touch" : "desktop"}.png` });
+      await savePortrait(page, { path: `/tmp/paper-notifications-${touch ? "touch" : "desktop"}.png` });
       await page.clock.resume();
       await page.evaluate(() => visibilityTest.ui.bannersIdle());
 
@@ -133,7 +134,7 @@ await legacyBoardSuite("board-notification-visibility", async check => {
       assert.equal(await lit.getAttribute("data-status"), "unlocked");
       assert.equal(await lit.locator(".gb-node-state").innerText(), "✓");
       await assertFits(page, ".gb-footer");
-      await page.screenshot({ path: `/tmp/board-lit-${touch ? "touch" : "desktop"}.png` });
+      await savePortrait(page, { path: `/tmp/board-lit-${touch ? "touch" : "desktop"}.png` });
       await page.locator('[data-test="board-close"]').click();
       await page.evaluate(() => visibilityTest.done);
     }, touch ? { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, reducedMotion: "reduce" } : { reducedMotion: "reduce" });

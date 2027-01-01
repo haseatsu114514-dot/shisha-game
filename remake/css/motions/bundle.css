@@ -629,41 +629,52 @@ html:root[data-density="phone"] body:not(:root) .kj-actions .btn { min-height: m
 
 /* 札と抽選器は同じ舞台。賞の色の放射線を景品の後ろで回す。 */
 .vt-kj .kj-backdrop { background: #060927; }
-.vt-kj .kj-prize-night { width: 100%; height: 100%; opacity: .76; }
+.vt-kj .kj-prize-night { width: 100%; height: 100%; opacity: .72; }
 .vt-kj .kuji-card {
-  --kj-enamel: #5563b2;
-  --kj-letter: #e5f6ff;
-  --kj-trim: linear-gradient(120deg, var(--kj-letter), #fff 45%, var(--kj-letter) 60%);
+  --kj-enamel: #273652;
+  --kj-letter: #e6f2ff;
+  --kj-trim: linear-gradient(138deg, var(--kj-letter), var(--kj-deep) 28%, var(--kj-hi) 51%, var(--kj-deep) 78%, var(--kj-letter));
 }
-.vt-kj .rank-A { --kj-enamel: #d63466; --kj-letter: #ff8aaa; }
-.vt-kj .rank-B { --kj-enamel: #2b63d8; --kj-letter: #72e3ff; }
-.vt-kj .rank-S { --kj-enamel: #f19223; --kj-letter: #ffdf3c; --kj-stock: url("../../img/ui/kuji/stock-gold.webp"); }
-.vt-kj .rank-LAST { --kj-enamel: #5534aa; --kj-letter: #cfb9ff; --kj-stock: url("../../img/ui/kuji/stock-silver.webp"); }
+.vt-kj .rank-A { --kj-enamel: #751631; --kj-letter: #ff9e91; }
+.vt-kj .rank-B { --kj-enamel: #103887; --kj-letter: #85e4ff; }
+.vt-kj .rank-S { --kj-enamel: #934321; --kj-letter: #ffdc80; --kj-stock: url("../../img/ui/kuji/stock-gold.webp"); }
+.vt-kj .rank-LAST { --kj-enamel: #311f64; --kj-letter: #d4caff; --kj-stock: url("../../img/ui/kuji/stock-silver.webp"); }
 .vt-kj .kuji-card.reveal, .vt-kj .kuji-multi-panel .kuji-short, .vt-kj .kuji-card.reveal .kj-art > span { animation-fill-mode: backwards; }
 .vt-kj .kuji-card:not(.kuji-short) {
-  width: 620px; min-height: 0; grid-template-columns: minmax(0, 1fr); text-align: center;
-  border: 6px solid transparent; border-radius: 36px;
-  background: linear-gradient(#161538e8, #191542fa 60%) padding-box,
-    var(--kj-stock, linear-gradient(#151641,#322d66)) center / 100% 100% padding-box, var(--kj-trim) border-box;
-  box-shadow: 0 12px 0 #100d36, 0 18px 60px #090728b0;
+  width: 616px; min-height: 0; grid-template-columns: minmax(0, 1fr); text-align: center;
+  border: 5px solid transparent; border-radius: 29px;
+  background: linear-gradient(#171431c7, #0c1027f5 65%) padding-box,
+    var(--kj-stock, linear-gradient(#131b39,#221a37)) center / 100% 100% padding-box, var(--kj-trim) border-box;
+  box-shadow: inset 0 0 0 7px #140f20, inset 0 0 0 9px var(--kj-deep), 0 15px 54px #03021a;
 }
 .vt-kj .kuji-card:not(.kuji-short) .kj-art {
-  isolation: isolate; height: 480px; margin: 16px 16px 0; border-radius: 19px;
-  background: radial-gradient(ellipse, var(--kj-letter) 15%, var(--kj-enamel) 85%, transparent 150%),
-    url("../../img/ui/kuji/award-window.webp") center / 100% 100% no-repeat;
+  isolation: isolate; height: 450px; margin: 22px 22px 0; border-radius: 12px 12px 46% 46% / 12px 12px 12% 12%;
+  background: radial-gradient(circle at 50% 46%, var(--kj-hi), var(--kj-main) 22%, var(--kj-enamel) 60%, #100d26 91%),
+    var(--kj-window, none) center / 100% 100% no-repeat;
+  box-shadow: inset 0 0 0 3px var(--kj-letter), 0 7px 25px #030113;
+}
+.vt-kj .kuji-card.rank-LAST:not(.kuji-short) .kj-art {
+  --kj-window: url("../../img/ui/kuji/award-window.webp");
+  background-blend-mode: multiply;
+}
+/* ラストワンの道具の単体絵は、縦長の原画も横長のプレビューも枠の中央に収める。 */
+.vt-kj .kuji-card.rank-LAST .kj-art-img > :is(img, svg) {
+  display: block; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain;
 }
 .vt-kj .kuji-card:not(.kuji-short) .kj-art::before {
-  content: ""; position: absolute; width: 820px; aspect-ratio: 1; z-index: -1;
-  background: repeating-conic-gradient(#fff5 0 7deg, transparent 7deg 20deg);
+  content: ""; position: absolute; width: 740px; aspect-ratio: 1; z-index: -1; border-radius: 50%;
+  background: radial-gradient(circle, transparent 36%, var(--kj-hi) 36.3%, transparent 36.6% 39%, var(--kj-hi) 39.3%, transparent 40%),
+    repeating-conic-gradient(#fffb 0 .6deg, transparent 1deg 3deg, #fff4 4deg 7deg, transparent 8deg 15deg);
+  mask-image: radial-gradient(closest-side, transparent 6%, #0009 45%, #000d 56%, transparent 89%);
 }
 .vt-kj .kuji-card:not(.kuji-short) .kj-art::after {
   content: ""; position: absolute; inset: 0;
-  background: url("../../img/ui/kuji/sparkle.webp") 10% 37% / 84px no-repeat, url("../../img/ui/kuji/sparkle.webp") 91% 67% / 70px no-repeat,
-    radial-gradient(circle, #fff4 0 2px, transparent 2.5px) 0 0 / 14px 14px;
-  mask-image: radial-gradient(ellipse, transparent 47%, #000 75%);
+  background: url("../../img/ui/kuji/sparkle.webp") 13% 34% / 116px no-repeat,
+    url("../../img/ui/kuji/sparkle.webp") 86% 62% / 103px no-repeat,
+    url("../../img/ui/kuji/sparkle.webp") 19% 43% / 34px no-repeat;
 }
-.vt-kj .kuji-card.reveal .kj-art > span { scale: 1.58; filter: drop-shadow(0 7px 0 #14154555); }
-.vt-kj .kuji-card.reveal .kj-art > .kj-art-fan { scale: 1.42; }
+.vt-kj .kuji-card.reveal .kj-art > span { scale: 1.51; filter: drop-shadow(0 9px 10px #100521aa); }
+.vt-kj .kuji-card.reveal .kj-art > .kj-art-fan { scale: 1.35; }
 .kuji-card :is(.kuji-first-s, .kuji-skin-reward, .kuji-first-b) { display: flex; flex-wrap: wrap; align-items: center; gap: .1em .65em; }
 .kuji-card .kuji-first-b > * { white-space: nowrap; }
 .vt-kj .kuji-card:not(.kuji-short) .kuji-hidane:is(.kuji-first-s, .kuji-skin-reward, .kuji-first-b) {
@@ -687,54 +698,51 @@ html:root[data-density="phone"] body:not(:root) .kj-actions .btn { min-height: m
 .kuji-card .kuji-first-s img { width: 2.2em; height: 1.8em; object-fit: contain; }
 .vt-kj .kuji-card:not(.kuji-short) .kuji-first-s { column-gap: .4em; }
 .vt-kj .kuji-short .kuji-first-s { text-wrap: balance; line-height: 1.15; }
-.vt-kj .kuji-card:not(.kuji-short) .kj-body { align-items: center; gap: 15px; padding: 18px 38px 46px; }
+.vt-kj .kuji-card:not(.kuji-short) .kj-body { align-items: center; gap: 12px; padding: 0 36px 42px; }
 .vt-kj .kuji-card:not(.kuji-short) .kuji-rank {
-  font: 900 96px/1.15 var(--font); letter-spacing: .02em;
-  color: var(--kj-letter); background: none; -webkit-text-stroke: 2px; transform: skewX(-6deg);
-  filter: drop-shadow(0 6px 0 #09073c);
+  padding: 8px 42px 3px; color: var(--kj-letter);
+  font: 900 83px/1.15 var(--font); letter-spacing: .015em;
+  background: linear-gradient(#fffefa 12%, var(--kj-letter) 56%, var(--kj-main) 94%);
+  background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px #180919) drop-shadow(0 0 8px #09051e);
 }
-.vt-kj .kuji-card.rank-LAST:not(.kuji-short) .kuji-rank { font-size: 60px; }
+.vt-kj .kuji-card.rank-LAST:not(.kuji-short) .kuji-rank { font-size: 54px; padding-top: 16px; }
 .vt-kj .kuji-card:not(.kuji-short) .kuji-rank::before, .vt-kj .kuji-card:not(.kuji-short) .kuji-rank::after {
-  content: ""; position: absolute; right: 115%; top: 33%; width: 52px; height: 32px;
-  background: repeating-linear-gradient(-58deg, var(--kj-letter) 0 7px, transparent 7px 15px);
+  content: ""; position: absolute; right: 100%; top: 37%; width: 92px; height: 26px;
+  background: url("../../img/ui/kuji/kuji-inlay.svg") center / 100% 100% no-repeat;
+  transform: rotate(180deg); filter: brightness(2);
 }
-.vt-kj .kuji-card:not(.kuji-short) .kuji-rank::after { right: auto; left: 115%; transform: scaleX(-1); }
+.vt-kj .kuji-card:not(.kuji-short) .kuji-rank::after { right: auto; left: 100%; transform: none; }
 .vt-kj .kuji-card:not(.kuji-short) .kuji-name {
-  width: 100%; font-size: 39px; padding: 12px 0 0; color: #fff5e2;
-  border-image: linear-gradient(90deg, transparent, var(--kj-letter), transparent) 1; text-wrap: balance;
+  width: 100%; font-size: 40px; padding: 0; color: #fff6e5; border: 0; text-wrap: balance;
 }
-.vt-kj .kuji-card:not(.kuji-short) :is(.kuji-desc, .kuji-dupe, .kuji-hidane) { font-size: 27px; color: #e0eaf2; text-wrap: balance; line-break: strict; }
-.vt-kj .kuji-card:not(.kuji-short) .kuji-dupe { margin: 0 auto; color: #ffe299; border-color: #dcad64; }
+.vt-kj .kuji-card:not(.kuji-short) :is(.kuji-desc, .kuji-dupe, .kuji-hidane) {
+  font-size: 28px; font-weight: 700; color: #e0e8fa; text-wrap: balance; line-break: strict; line-height: 1.45;
+}
+.vt-kj .kuji-card:not(.kuji-short) :is(.kuji-bonus, .kuji-dupe) { margin: 0 auto; color: #ffdc8c; border-color: #dcad64; }
 .vt-kj .kuji-card:not(.kuji-short) .kuji-close {
-  width: 92px; height: 92px; font-size: 38px; top: -14px; right: -14px; color: #fff;
-  border: 4px solid var(--kj-letter); background: #191542;
-  box-shadow: 0 5px 18px #0006;
+  width: 94px; height: 94px; font-size: 44px; top: -12px; right: -12px; color: #fff6dc;
+  border: 3px solid var(--kj-letter); background: #101122; box-shadow: 0 5px 18px #0006;
 }
 .vt-kj .kuji-card:not(.kuji-short) .kuji-close:focus-visible { outline: 4px solid white; }
 .vt-kj .kuji-card.rank-S:not(.kuji-short) .kj-banner {
-  top: -38px; display: grid; place-items: center; box-sizing: border-box;
-  width: 370px; height: 84px; padding: 0; background: #dc185b; color: white;
-  clip-path: polygon(6% 0,100% 0,94% 100%,0 100%);
-  font: 900 42px/1 var(--font); letter-spacing: .09em; text-indent: .09em;
-  text-shadow: 0 3px #811d73; filter: none;
-}
-.vt-kj .kj-banner::before, .vt-kj .kj-banner::after {
-  content: ""; position: absolute; inset-inline-start: 14%; top: 28px;
-  width: 25px; height: 29px; background: #ffee4b;
-  clip-path: polygon(50% 0, 65% 36%, 100% 50%, 65% 64%, 50% 100%, 35% 64%, 0 50%, 35% 36%);
-}
-.vt-kj .kj-banner::after {
-  inset-inline-start: auto; inset-inline-end: 14%;
+  top: -42px; display: grid; place-items: center; box-sizing: border-box;
+  width: 358px; height: 92px; padding: 0; color: #411424;
+  font: 900 38px/1 var(--font); letter-spacing: .085em; text-indent: .085em;
 }
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.reduce-shake) .vt-kj .kuji-card.reveal:not(.kuji-short) .kj-art::before { animation: kj-spin 48s linear infinite; }
-  body:not(.reduce-shake) .vt-kj .kuji-card.reveal { animation: kj-unfold .63s cubic-bezier(.16,.82,.27,1.1) backwards; }
+  body:not(.reduce-shake) .vt-kj .kuji-card.reveal:not(.kuji-short) .kj-art::before { animation: kj-spin 64s linear infinite; }
+  body:not(.reduce-shake) .vt-kj .kuji-card.reveal { animation: kj-unfold .54s cubic-bezier(.15,.81,.29,1.06) backwards; }
+  body:not(.reduce-shake) .vt-kj .kuji-card.reveal .kuji-rank { animation: kj-seal .45s .25s cubic-bezier(.22,.91,.31,1.19) backwards; }
+  body:not(.reduce-shake) .vt-kj .kuji-card.reveal .kuji-hidane { animation: kj-rise .34s .53s backwards; }
 }
 @keyframes kj-unfold {
-  0% { transform: scale(.18) rotate(-12deg); border-radius: 50%; opacity: 0; }
-  46% { transform: scale(.98,.68); opacity: 1; }
+  0% { transform: perspective(1300px) rotateX(26deg) scale(.48); opacity: 0; }
+  50% { opacity: 1; }
 }
-
+@keyframes kj-seal {
+  from { opacity: 0; transform: translateY(-44px) scale(1.64); }
+}
 .vt-kj .kuji-card.reveal:is(.rank-S, .rank-LAST)::after {
   box-sizing: border-box; padding: 12px; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude; animation-iteration-count: 1;
@@ -743,10 +751,15 @@ body.reduce-shake .vt-kj .kuji-card::after { animation: none; }
 
 /* 10連＋ラストワンも左右に二枚ずつ。各列は景品と、賞・品名・重複の順。 */
 .kuji-overlay.vt-kj.kuji-multi { padding: 32px 10px; }
-.vt-kj .kuji-multi-panel { width: 100%; padding: 8px 0; }
+/* 追加景品が多いときも結果を閉じられるよう、一覧だけスクロールさせる。 */
+.vt-kj .kuji-multi-panel { display: flex; flex-direction: column; width: 100%; padding: 8px 0; overflow: hidden; }
+.vt-kj .kuji-multi-panel > :is(h2, .kj-actions) { flex: none; }
 .vt-kj .kuji-multi-panel h2 { font: 900 42px/1.3 var(--font); color: #ffdf3c; background: radial-gradient(ellipse, #060c21 30%, transparent 75%); }
 .vt-kj .kuji-multi-panel h2::before, .vt-kj .kuji-multi-panel h2::after { width: 108px; }
-.vt-kj .kuji-multi-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.vt-kj .kuji-multi-cards {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: max-content;
+  gap: 12px; padding-block: 6px; margin-bottom: 12px; overflow-y: auto; overscroll-behavior: contain;
+}
 .vt-kj .kuji-multi-cards > .kuji-card.kuji-short:last-child:nth-child(odd) { grid-column: 1 / -1; }
 /* ラストワン込みの6段目は横長の1枚。品名の長い景品と重複が並んでも、下の操作を押せるようにする。 */
 .kuji-overlay.vt-kj.kuji-multi:has(.kuji-multi-cards[data-n="11"], .kuji-mouthpiece-reward) { padding-block: 14px; }
@@ -755,23 +768,23 @@ body.reduce-shake .vt-kj .kuji-card::after { animation: none; }
 .vt-kj .kuji-multi-cards[data-n="11"] > .kuji-short:last-child { min-height: 124px; }
 .vt-kj .kuji-card.kuji-short {
   min-height: 152px; display: grid; grid-template-columns: 86px minmax(0, 1fr); align-items: center; text-align: left;
-  border: 3px solid transparent; border-radius: 18px;
+  border: 3px solid transparent; border-image: none; border-radius: 16px;
   /* 横長の札でも色の境目が品名にかからないよう、絵の列に合わせる。 */
-  background: linear-gradient(100deg, var(--kj-enamel) 90px, #201b4e 92px) padding-box, var(--kj-trim) border-box;
+  background: linear-gradient(120deg, var(--kj-enamel), #0e1128 62%) padding-box, var(--kj-trim) border-box;
   box-shadow: inset 0 0 0 3px #0a1637, 0 4px 8px #0006;
 }
 .vt-kj .kuji-card.kuji-short:is(.rank-S,.rank-LAST) { box-shadow: inset 0 0 18px var(--kj-glow), 0 0 10px var(--kj-glow); }
 .vt-kj .kuji-short .kj-art {
-  height: 98px; margin: 0 0 0 5px; grid-template-columns: minmax(0, 1fr); border-radius: 50% 50% 12px 12px;
+  height: 81px; margin: 0 0 0 5px; grid-template-columns: minmax(0, 1fr); border-radius: 50%;
   background: radial-gradient(ellipse, #fff7da 10%, var(--kj-hi) 45%, var(--kj-deep) 100%);
 }
 .vt-kj .kuji-short .kj-art > span { scale: .7; }
 .vt-kj .kuji-short .kj-art > .kj-art-fan { scale: .5; }
 .vt-kj .kuji-short .kj-body { align-items: flex-start; gap: 4px; padding: 12px 16px 12px 12px; }
-.vt-kj .kuji-short .kuji-rank { position: static; font-size: 26px; border-radius: 6px; }
+.vt-kj .kuji-short .kuji-rank { position: static; font-size: 27px; border-radius: 6px; }
 .vt-kj .kuji-short.rank-LAST .kuji-rank { font-size: 27px; }
 .vt-kj .kuji-short .kuji-name { width: 100%; overflow-wrap: anywhere; color: #fff; font-size: 27px; line-height: 1.2; text-wrap: balance; }
-.vt-kj .kuji-short :is(.kuji-hidane, .kuji-dupe) { font-size: 25px; color: #ffe19d; padding: 0; border: none; background: none; }
+.vt-kj .kuji-short :is(.kuji-hidane, .kuji-dupe) { font: 700 27px/1.25 var(--font); color: #ffe19d; padding: 0; border: none; background: none; }
 .vt-kj .kuji-short .kuji-mouthpiece-reward { gap: .4em; font-size: 27px; line-height: 1.16; }
 .vt-kj .kuji-short .kuji-mouthpiece-label { color: var(--kj-letter); }
 .kuji-short .kuji-mouthpiece-reward img { width: .85em; height: 2.25em; }
@@ -791,7 +804,7 @@ body.reduce-shake .vt-kj .kuji-card::after { animation: none; }
   .vt-kj .kuji-multi-cards:is([data-n="11"], :has(.kuji-mouthpiece-reward)) .kuji-short .kj-body { padding-block: 10px; }
 }
 .vt-kj .kuji-card.kuji-short.kuji-facedown {
-  background: linear-gradient(108deg,#42379d, #1f1e56 80%) padding-box, var(--kj-trim) border-box;
+  background: linear-gradient(108deg,#27274b, #11152d 80%) padding-box, var(--kj-trim) border-box;
 }
 .vt-kj .kuji-short.kuji-facedown .kj-ball::before {
   content: ""; position: absolute; inset: -12px; border: 2px solid #ffdf94; border-radius: 50%; outline: 1px dashed #f9f4cd; outline-offset: 5px;
@@ -841,28 +854,41 @@ html:root .kuji-overlay.vt-kj.kuji-multi .kj-actions .kuji-flip-all {
 
 /* 縦の福引きのガラス胴。夜景・光・抽選器はそれぞれ画面全体を使う。 */
 .kj-night-stage { overflow: hidden; }
+.kj-night-draw .kj-pearl-shot { background: transparent; }
+.kj-night-draw .kj-pearl-product { top: 0; width: 448px; }
 .kj-night-stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .kj-night-stage .kj-night { transform-origin: 50% 44.4%; }
 .kj-night-stage .kj-axle-inlay {
   top: 0; left: 50%; width: 94px; height: 94px;
-  border: 6px solid #fff; border-radius: 50%; box-shadow: 0 0 18px 5px #ffe94d, inset 0 0 12px #ffdc41;
+  border: 3px solid #fff9be; border-radius: 50%; box-shadow: 0 0 26px 6px #ffc657, inset 0 0 20px #ffa633;
 }
 .kj-night-title {
-  position: absolute; left: 50%; top: 13.8%; width: 610px;
+  position: absolute; left: 50%; top: 12.8%; width: 600px;
   transform: translate(-50%,-50%) scale(var(--kj-scale)); text-align: center;
-  font-family: var(--font); color: #fff;
+  font-family: var(--font); color: #fff9ea;
 }
+.kj-brand {
+  display: flex; align-items: center; justify-content: center; gap: 19px;
+  font: bold 29px/1.35 Georgia, serif; letter-spacing: .09em; color: #ffe094;
+}
+.kj-brand::before, .kj-brand::after {
+  content: ""; width: 113px; height: 22px;
+  background: url("../../img/ui/kuji/kuji-inlay.svg") right / 54px 22px no-repeat,
+    linear-gradient(90deg, transparent, #d59137) left center / 77px 2px no-repeat;
+  filter: brightness(1.65);
+}
+.kj-brand::after { transform: scaleX(-1); }
 .kj-night-title .kj-sign-title {
-  display: flex; align-items: center; justify-content: center; gap: 20px;
-  transform: rotate(-5deg) skew(-8deg);
-  border: none; padding: 0 0 28px; font: 900 69px/1.3 var(--font);
-  letter-spacing: .015em; color: #ffeb66; white-space: nowrap;
-  -webkit-text-stroke: 13px #151641; paint-order: stroke fill;
-  text-shadow: 0 6px #151641; filter: drop-shadow(0 6px #ff4576);
+  margin: 5px auto 21px; padding: 0; width: fit-content; border: none;
+  font: 900 60px/1.28 var(--font); letter-spacing: .065em; white-space: nowrap;
+  background: linear-gradient(#fffdf6 20%, #ffedb9 55%, #fbbc59 85%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 3px #84371b) drop-shadow(0 4px 6px #050818);
 }
 .kj-key {
-  display: flex; width: max-content; margin: auto; padding: 7px 28px 10px; gap: 27px;
-  font-size: 28px; font-weight: 700; border-radius: 48px; background: #151641;
+  display: flex; width: max-content; margin: auto; padding: 8px 24px 10px; gap: 24px;
+  font-size: 28px; font-weight: 800; border-radius: 42px; background: #0a0c22cc;
+  border: 2px solid #e4b57e70;
 }
 .kj-key span { display: flex; align-items: center; gap: 7px; }
 .kj-key i {
@@ -871,63 +897,49 @@ html:root .kuji-overlay.vt-kj.kuji-multi .kj-actions .kuji-flip-all {
   box-shadow: inset 0 -6px #15164144;
 }
 .vt-kj-stage .kj-crank {
-  cursor: pointer; pointer-events: auto; border: none; padding: 0; background: transparent; color: #151641;
-  font: 900 38px/1.5 var(--font); letter-spacing: .06em; touch-action: manipulation;
+  cursor: grab; pointer-events: auto; border: none; padding: 0; background: transparent; color: #371918;
+  font: 900 36px/1.4 var(--font); letter-spacing: .025em; touch-action: none;
 }
 .kj-crank span {
-  position: absolute; top: calc(72.2% + 169px * var(--kj-scale)); left: 50%;
-  display: flex; gap: 19px; align-items: center; justify-content: center; width: 396px; height: 85px;
-  transform: translate(-50%,-50%) scale(var(--kj-scale));
-  background: #ffdc41; border: 6px solid #151641; border-radius: 50px;
-  box-shadow: inset 0 5px #fff5a6, inset 0 -7px #ff9828, 0 7px #151641;
+  position: absolute; top: calc(72% + 165px * var(--kj-scale)); left: 50%;
+  display: flex; gap: 18px; align-items: center; justify-content: center; width: 428px; height: 96px;
+  transform: translate(-50%,-50%) scale(var(--kj-scale)); cursor: pointer;
+  border: 4px solid #ffe7a2; border-radius: 54px;
+  background: linear-gradient(174deg, #fff6c5 5%, #ffce72 52%, #f7a44e);
+  box-shadow: inset 0 -7px #e5893d, 0 5px #924826, 0 12px 24px #120917;
 }
-.kj-crank span::before, .kj-crank span::after {
-  content: ""; width: 23px; height: 31px; background: #151641;
-  clip-path: polygon(0 0,100% 50%,0 100%,34% 50%);
+.kj-crank span::before {
+  content: ""; width: 32px; height: 32px;
+  border: 5px solid; border-right-color: transparent; border-radius: 50%; transform: rotate(-32deg);
 }
-.kj-crank span::after { transform: scaleX(-1); }
-.kj-crank:focus-visible span { outline: 5px solid #fff; }
+.kj-crank span::after {
+  content: ""; position: absolute; left: 78px; top: 30px;
+  width: 18px; height: 20px; background: currentColor; clip-path: polygon(0 70%,100% 0,100% 100%);
+}
+/* 縦の余白が少ない場合は二つの操作を一列に収める。 */
+@container (height < 1340px) {
+  .kj-crank span { top: calc(100% - 85px); left: calc(50% - 104px); }
+}
+.kj-crank:active { cursor: grabbing; }
+.kj-crank:active span { translate: 0 5px; }
+.kj-crank:focus-visible span, .vt-kj .kj-skip:focus-visible { outline: 5px solid #fff; outline-offset: 6px; }
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.reduce-shake) .kj-crank span { animation: kj-start .7s ease-in-out infinite alternate; }
+  body:not(.reduce-shake) .kj-crank span { animation: kj-start .8s ease-in-out infinite alternate; }
 }
-@keyframes kj-start { to { translate: 0 -7px; } }
-.vt-kj-stage .kj-night-draw .kj-skip { background: #151641; border: 3px solid #adacfa; color: #fff; }
+@keyframes kj-start { to { box-shadow: inset 0 -7px #e5893d, 0 5px #924826, 0 0 42px #ffb73280; } }
+.vt-kj-stage .kj-night-draw .kj-skip { background: #0c0e22e8; border: 2px solid #c49d74; color: #ffe9be; letter-spacing: .035em; }
 .kj-tally {
   position: absolute; left: 50%; top: 7.5%; transform: translate(-50%,-50%) scale(var(--kj-scale));
-  width: 220px; text-align: center; color: #fff; opacity: 0; background: #151641; border-radius: 42px;
+  width: 220px; text-align: center; color: #ffedbf; opacity: 0; background: #0d0c20; border: 2px solid #bb8b53; border-radius: 42px;
   font: 700 42px/1.5 var(--font); letter-spacing: .025em; font-variant-numeric: tabular-nums;
 }
-.kj-night-draw .kj-pearl-shot {
-  --pearl-light: #ffdc41;
-  background: radial-gradient(closest-side, #4a3adb, #151641e8 95%);
-}
-.kj-night-draw .kj-pearl-shot[data-rank="LAST"] { --pearl-light: #ad94ff; }
-.kj-night-draw canvas.kj-pearl-product { width: 81%; }
-.kj-night-draw .kj-pearl-caustic { opacity: .35; }
-.kj-night-draw .kj-pearl-shot::before, .kj-night-draw .kj-pearl-shot::after {
-  content: ""; position: absolute; left: 50%; top: 48%; z-index: -1;
-  width: 150%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%;
-  background: repeating-conic-gradient(var(--pearl-light) 0deg 3deg, transparent 3.1deg 15deg),
-    radial-gradient(closest-side, white, var(--pearl-light) 29%, transparent 75%);
-  mask: radial-gradient(closest-side, #000 35%, #0007 57%, transparent 88%);
-  animation: kj-pearl-light .89s cubic-bezier(.18,.72,.3,1) both;
-}
-.kj-night-draw .kj-pearl-shot::after {
-  width: 108%; background: repeating-conic-gradient(white 0deg 6deg, transparent 6.1deg 45deg);
-  animation-direction: reverse;
-}
-@keyframes kj-pearl-light {
-  from { transform: rotate(-44deg) scale(.32); opacity: 0; }
-  to { transform: rotate(10deg) scale(1.25); opacity: .92; }
-}
-
 /* 売り場の見出しと連数。札の列と左右端を合わせる。 */
 .vt-kj .kuji-multi-panel h2 {
   justify-content: space-between;
   margin-inline: 6px;
   padding: 5px 20px;
-  background: #151641;
-  border-left: 10px solid #ffdc41;
+  color: #ffe3a3; background: linear-gradient(90deg, #0f0e24ef, #1f1837e0);
+  border-left: 6px solid #f1c475;
   letter-spacing: .04em;
   font-size: 36px;
 }
@@ -939,8 +951,7 @@ html:root .kuji-overlay.vt-kj.kuji-multi .kj-actions .kuji-flip-all {
   justify-content: center;
   gap: 12px;
   flex: 0 0 320px;
-  color: #ffdf3c;
-  text-shadow: 0 3px 2px #151641;
+  color: #ffedbe; background: #0e0e22e6; border-radius: 48px; padding: 12px;
   text-align: center;
   font: 900 34px/1.2 var(--font);
 }
@@ -956,6 +967,22 @@ html:root .kuji-overlay.vt-kj.kuji-multi .kj-actions .kuji-flip-all {
   opacity: 1;
   transform: none;
   background: var(--kj-ball-art) center / contain no-repeat;
+}
+
+
+/* 高さが限られる端末では景品の窓を先に縮める。追加報酬や長い名前を省略しない。 */
+.vt-kj, .vt-kj .kj-showcase { container-type: size; }
+.vt-kj .kuji-card:not(.kuji-short) { max-height: calc(100cqh - 120px); }
+.vt-kj .kuji-card:not(.kuji-short) .kj-body { overflow-y: auto; min-height: 0; justify-content: safe center; }
+@container (height < 1290px) {
+  .vt-kj .kuji-card:not(.kuji-short) .kj-art { height: 345px; }
+  .vt-kj .kuji-multi-cards:has(> :nth-child(9)) { row-gap: 8px; }
+  .vt-kj .kuji-card:not(.kuji-short) .kj-art > span { scale: 1.12; }
+  .vt-kj .kuji-card:not(.kuji-short) .kj-body { gap: 9px; padding-bottom: 29px; }
+}
+body.reduce-shake .kuji-overlay.vt-kj, body.reduce-shake .vt-kj :is(.kuji-card, .kuji-card *, .kj-rays, .kj-halo, .kj-ball) { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .kuji-overlay.vt-kj, .vt-kj *, .vt-kj *::before, .vt-kj *::after { animation: none !important; transition: none !important; }
 }
 
 /* ===== css/motions/purikura.css ===== */

@@ -105,8 +105,8 @@ for(const phase of ['invite','mode','guest','shot','receive'])for(const outcome 
  f.setMode(phase==='guest'?'guest':'solo');
  f.setPlay(async id=>{if((phase==='invite'&&id==='remake_ch2_purikura_invite')||(phase==='shot'&&id==='remake_ch2_purikura_solo')){const r=intercept();return r?{id,visited:[]}:{cancelled:true};}return {id,visited:[]};});
  f.setModal(o=>{
-  if((phase==='mode'&&o.title==='プリクラ、撮っていく？')||(phase==='guest'&&o.title==='誰と撮る？')||(phase==='receive'&&o.options.some(x=>x.test==='purikura-receive'))){const r=intercept();return r===null?null:o.title==='誰と撮る？'?(phase==='guest'?'kumicho':'solo'):o.title==='プリクラ、撮っていく？'?'solo':true;}
-  return o.title==='プリクラ、撮っていく？'?(phase==='guest'?'guest':'solo'):o.title==='誰と撮る？'?(phase==='guest'?'kumicho':'solo'):true;
+  if((phase==='mode'&&o.title==='プリクラ 撮っていく？')||(phase==='guest'&&o.title==='誰と撮る？')||(phase==='receive'&&o.options.some(x=>x.test==='purikura-receive'))){const r=intercept();return r===null?null:o.title==='誰と撮る？'?(phase==='guest'?'kumicho':'solo'):o.title==='プリクラ 撮っていく？'?'solo':true;}
+  return o.title==='プリクラ 撮っていく？'?(phase==='guest'?'guest':'solo'):o.title==='誰と撮る？'?(phase==='guest'?'kumicho':'solo'):true;
  });
  const job=f.offer(controller.signal);if(outcome==='throw')await assert.rejects(job,/controlled interruption/);else {const result=await job;assert.equal(result,outcome==='cancel'&&['mode','guest'].includes(phase)?true:false);}
  assert(hit);assert.equal(original.money,1000);assert.equal(original.flags._ageha_purikura_history,undefined);assert.equal(original.keepsakes.length,0);
@@ -130,7 +130,7 @@ await check('same-owner day advance during shot cannot commit to a new visit',as
 await check('receipt cancel can retry without charge; only normal receive advances solo history',async f=>{let cancel=true;f.setModal(o=>o.options.some(x=>x.test==='purikura-receive')?(cancel?null:true):'solo');assert.equal(await f.offer(),false);assert.equal(f.state.flags._ageha_purikura_history,undefined);cancel=false;assert.equal(await f.offer(),true);assert.equal(f.state.money,600);assert.equal(f.state.flags._ageha_purikura_history.length,1);});
 await check('display declares 400yen before mode choice and at receipt', async f => {
  await f.offer();
- const choice=f.log.find(l=>l.title==='プリクラ、撮っていく？');
+ const choice=f.log.find(l=>l.title==='プリクラ 撮っていく？');
  const textOf=n=>typeof n==='string'?n:[n.attrs?.text,...(n.children||[]).map(textOf)].join('');
  assert.match(textOf(choice.details),/料金400円行動なし体力消費なし/);
  assert.doesNotMatch(choice.body,/追加の代金.*使いません/);
@@ -224,8 +224,8 @@ await check('PFC18 picker: slot-limited pictures, untaken first, then any; no pi
 const tests=l=>l.options.map(o=>o.test).join(',');
 await check('PFC19 shoot first, then Ageha suggests the present acquaintance and any partner can be chosen',async f=>{
  f.state.money=999999;f.setMode('pair');assert.equal(await f.offer(),true);
- assert.equal(f.log.filter(l=>l.kind==='modal').map(l=>l.title).join('|'),'プリクラ、撮っていく？|誰と撮る？|今日のプリクラ');
- assert.equal(tests(f.log.find(l=>l.title==='プリクラ、撮っていく？')),'purikura-shoot,purikura-skip');
+ assert.equal(f.log.filter(l=>l.kind==='modal').map(l=>l.title).join('|'),'プリクラ 撮っていく？|誰と撮る？|今日のプリクラ');
+ assert.equal(tests(f.log.find(l=>l.title==='プリクラ 撮っていく？')),'purikura-shoot,purikura-skip');
  const pick=f.log.find(l=>l.title==='誰と撮る？');
  assert.equal(tests(pick),'purikura-with-kumicho,purikura-with-kuraudo,purikura-pair,purikura-solo,purikura-guest-back');
  assert.equal(pick.options[0].label,'神崎と撮る');assert.equal(pick.options[0].primary,true,'Ageha recommends the acquaintance');

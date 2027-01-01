@@ -1,3 +1,4 @@
+import { savePortrait } from "./portrait.mjs";
 import { installSteamGeometry } from './steam_geometry.mjs';
 // #356: production bullets, controlled RAF/monotonic clock; no edits to #380's refresh suite.
 import assert from 'node:assert/strict';
@@ -30,7 +31,7 @@ const shot=async(page,name)=>{
     window.shotAnimations=[...document.querySelectorAll('.dodge-crystal-cut,.dodge-slash-fx,.dodge-slash-impact')].flatMap(n=>n.getAnimations({subtree:true}));
     for(const animation of shotAnimations){animation.pause();animation.currentTime=100;}
   });
-  await page.screenshot({path:`${shots}/${name}.png`});
+  await savePortrait(page, {path:`${shots}/${name}.png`});
   await page.evaluate(()=>shotAnimations.forEach(a=>a.play()));
 };
 try {
@@ -84,6 +85,9 @@ try {
         const reach = Number(button().dataset.reach);
         return enemies().filter(b => inStroke(b,reach));
       };
+      // この固定パターンの扇弾は横だけが曲がり、中央の隙間を守る位置で傾きが変わる。
+      // 弾の時計に沿って進む縦の実移動を比較する。直進する結晶は斜めの移動距離を使う。
+      const travel = (a,b) => a.crystal ? Math.hypot(a.x-b.x,a.y-b.y) : Math.abs(a.y-b.y);
       window.strike=()=>{
         const wasGlow=document.querySelector('[data-test="dodge"]').dataset.afterglow==="true";
         const velocities=new Map();
@@ -94,11 +98,11 @@ try {
           for(const b of enemies()){
             const p=original.get(b.node), q=prior?.get(b.node);
             if(!p || !dt)continue;
-            const speed=Math.hypot(b.x-p.x,b.y-p.y)/dt;
-            if(speed<=1)continue;
+            if(Math.hypot(b.x-p.x,b.y-p.y)/dt<=1)continue;
+            const speed=travel(b,p)/dt;
             // 直前の2区間の実移動から加速分を測る。区間の平均速度はその中点での速度。
             // 判定する20msで弾の時計は13ms進むので、中点間は (20+13)/2 ms。
-            const previous=q ? Math.hypot(p.x-q.x,p.y-q.y)/dt : speed;
+            const previous=q ? travel(p,q)/dt : speed;
             velocities.set(b.node,speed+(speed-previous)*(1+.65)/2);
           }
         }
@@ -114,7 +118,7 @@ try {
         if(captureGlow){
           const original=new Map(enemies().map(b=>[b.node,b])),previousTime=now;advance();
           const dt=Math.min(.05,(now-previousTime)/1000);
-          for(const b of enemies()){const p=original.get(b.node),v=velocities.get(b.node);if(p&&v!=null&&dt>0)slowRatios.push(Math.hypot(b.x-p.x,b.y-p.y)/dt/v);}
+          for(const b of enemies()){const p=original.get(b.node),v=velocities.get(b.node);if(p&&v!=null&&dt>0)slowRatios.push(travel(b,p)/dt/v);}
         }
         const halves=[...document.querySelectorAll('.dodge-crystal-cut')];
         return {lateral,sharkPulse:!!document.querySelector('[data-test="shark-bite"][data-pulse="true"]'),wasGlow,slowRatios,glow:document.querySelector('[data-test="dodge"]').dataset.afterglow,before,words,pieces:halves.length,split:halves.every(n=>n.children.length===2&&!!n.children[0].querySelector('svg')&&n.children[0].innerHTML===n.children[1].innerHTML),still:halves.every(n=>[...n.children].every(h=>getComputedStyle(h).animationName==='none')),near:near.length,removed,after:Number(button().dataset.cutWords),recharge:Number(button().dataset.cooldown),reach:Number(button().dataset.reach),feedback:document.querySelector('[data-test="slash-feedback"]').textContent};

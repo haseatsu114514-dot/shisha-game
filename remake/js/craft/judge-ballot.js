@@ -12,7 +12,7 @@ import { state } from "../core/state.js";
 import { SE } from "../core/audio.js";
 import { TOURNAMENT_VENUE_BG } from "../core/tournament-venues.js";
 import { ballotFlavorComment, ballotTemperatureComment, ballotRankComment, ballotLikingComment, ballotTastingComment } from "./judge-ballot-comment.js";
-import { feedbackLine, evaluationOf } from "./feedback.js";
+import { feedbackLead, evaluationOf } from "./feedback.js";
 import { regulationFor } from "./steps.js";
 import { craftRankThresholds } from "./common.js";
 import { craftRankProgress, CRAFT_GRADES } from "./rank-hud.js";
@@ -30,16 +30,16 @@ function finalGrade(craft) {
 
 function commentFor(judge, round, craft) {
   if (round === 1 && Number.isFinite(craft?.heat?.score)) {
-    return feedbackLine(judge, "heat", evaluationOf(craft.heat.score));
+    return feedbackLead(judge, "heat", evaluationOf(craft.heat.score));
   }
   // 古い記録と最終審査にも、次の工程や勝敗を先取りしない一言を使う。
   return {
-    samechan: "もう一口欲しくなるかのう。",
-    uezono: "もう一口吸いたくなるか。そこを見たよ",
-    dr_charcoal: "炭の熱の伝わり方を見ました。",
-    sensu: "……吸う人に、どう届く煙か。そこを見た",
-    emil: "一口目のあとに、どんな味が残るかを見た",
-    da_silva: "吸った人の顔が浮かんだぞ。",
+    samechan: "もう一口欲しくなるかのう",
+    uezono: "もう一口吸いたくなるかを見たよ",
+    dr_charcoal: "炭の熱の伝わり方を見ました",
+    sensu: "……吸う人にどう届く煙かを見た",
+    emil: "一口目のあとに どんな味が残るかを見た",
+    da_silva: "吸った人の顔が浮かんだぞ",
   }[judge] || "この一台に投票します";
 }
 
@@ -52,7 +52,8 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   const processSeat = round % gifts.length;
   const rankSeat = round === finalRound ? (processSeat + 1) % gifts.length : -1;
   const grade = round === finalRound ? finalGrade(craft) : null;
-  const nameOf = id => id === "hajime" ? "はじめ" : displayName(id, state);
+  const profile = regulars?.profile;
+  const nameOf = id => id === "hajime" ? "はじめ" : id === profile?.id ? profile.name : displayName(id, state);
   const motion = !still;
   const noun = regulars ? regulars.noun || "常連" : "審査員";
 
@@ -98,7 +99,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   // ---- 出場者の札（2列×2段。並びがそのまま順位）
   const lanes = new Map();
   const items = rankBefore.map(({ id, rank }) => {
-    const face = faceIconUrl(id);
+    const face = id === profile?.id ? profile.face : faceIconUrl(id);
     const gauge = gaugeOf(before, id, judges, base, colorOf);
     const score = el("b.ballot-score");
     const crown = el("i.ballot-crown", { "aria-hidden": "true", html: CROWN });
@@ -341,10 +342,10 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
       const temperature = index === processSeat ? ballotTemperatureComment(judge, round, craft) : null;
       const rank = index === rankSeat ? ballotRankComment(judge, grade) : null;
       const talksAboutLeaves = gifts.length === 1 || index !== processSeat || round === finalRound;
-      if (!to.length && judge === "sensu" && round === 1) line.textContent = "……準備だけでは、票は入れん。";
+      if (!to.length && judge === "sensu" && round === 1) line.textContent = "……準備だけでは 票は入れん";
       else {
         const phrase = liking || tasting || impression || temperature || rank || (talksAboutLeaves && ballotFlavorComment(judge, craft?.mix, requiredFlavor)) || commentFor(judge, round, craft);
-        line.textContent = phrase.match(/^[^。！？!?]+[。！？!?]?/u)?.[0] || phrase;
+        line.textContent = phrase;
       }
     }
     setStep(nextLabel().text);

@@ -10,12 +10,12 @@ export const opponentId = id => RIVALS.find(p => p.id === id)?.id ?? RIVALS[0].i
 function rules(root) {
   const modal = el("dialog.ac-detail.ad-rules", { "aria-label": "一台勝負のルール" }, [
     el("h2", "常連の心をつかめ"),
-    el("p", "お客さんは一人一票。二台を吸い比べて、点の高い方に投票する。2票以上で勝ちだ。"),
+    el("p", "お客さんは一人一票 二台を吸い比べて 点の高い方に投票する 2票以上で勝ちだ"),
     el("section", [
       ...[["常連それぞれの好み", 50], ["工程の総合点", 25], ["一台の完成度", 25]].map(([text, value]) =>
         el("div.ac-metric", [text, el("b", value + "点")])),
     ]),
-    el("p", "ライバルは自分の得意な一台で挑んでくる。評価が同点なら挑戦者のはじめに一票。"),
+    el("p", "ライバルは自分の得意な一台で挑んでくる 評価が同点なら挑戦者のはじめに一票"),
     button("閉じる", () => modal.close(), "ac-close"),
   ]);
   modal.addEventListener("close", () => modal.remove(), { once: true });

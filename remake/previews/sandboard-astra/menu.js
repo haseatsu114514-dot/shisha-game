@@ -29,22 +29,22 @@ export const soundButton = muted => `<button class="audio" aria-label="${muted ?
 // 選んだ段の案内と、ヌールにもう一度話しかけたときの滑り方のコツ。
 const briefings = {
   easy: {
-    intro: ["smile", "初級は岩が少ないよ。", "ハジメ、私より先にゴールできる？"],
-    tip: ["normal", "岩を見てると、そっちに行っちゃうよ。", "ほら、通りたい隙間のほうを見て。"],
+    intro: ["smile", "初級は岩が少ないよ", "ハジメ 私より先にゴールできる？"],
+    tip: ["normal", "岩を見てると そっちに行っちゃうよ", "ほら 通りたい隙間のほうを見て"],
   },
   normal: {
-    intro: ["normal", "中級は、岩の間を縫って滑るよ。", "そろそろ私も飛ばしていい？"],
-    tip: ["smile", "台で跳んで、白線が黄色に入ったら", "「着地」！　そこで私を抜けるかも。"],
-    locked: ["smile", "まずは初級で私に勝ってみて。", "そしたら、岩の多い中級に行こう！"],
+    intro: ["normal", "中級は 岩の間を縫って滑るよ", "そろそろ私も飛ばしていい？"],
+    tip: ["smile", "台で跳んで 白線が黄色に入ったら", "「着地」！　そこで私を抜けるかも"],
+    locked: ["smile", "まずは初級で私に勝ってみて", "そしたら 岩の多い中級に行こう！"],
   },
   hard: {
-    intro: ["serious", "上級は岩だらけだよ。", "私も一回転、決めていくからね！"],
-    tip: ["blush", "金色の砂でブーストすると速いよ。", "……って、私が教えちゃダメか！"],
-    locked: ["surprise", "もう上級に行きたいの？", "ふふっ、中級で私に勝ったらね。"],
+    intro: ["serious", "上級は岩だらけだよ", "私も一回転 決めていくからね！"],
+    tip: ["blush", "金色の砂でブーストすると速いよ", "……って 私が教えちゃダメか！"],
+    locked: ["surprise", "もう上級に行きたいの？", "ふふっ 中級で私に勝ったらね"],
   },
   naru: {
-    intro: ["surprise", "次はなるが相手だよ。", "あの二回転、私も教わりたいな。"],
-    tip: ["serious", "なるに追いつくなら、稲妻を狙って。", "加速中に取れば、ブーストが延びるよ！"],
+    intro: ["surprise", "次はなるが相手だよ", "あの二回転 私も教わりたいな"],
+    tip: ["serious", "なるに追いつくなら 稲妻を狙って", "加速中に取れば ブーストが延びるよ！"],
   },
 };
 
@@ -110,21 +110,21 @@ export function pause({ muted, reduced, embedded }) {
     ${start("resume", "再開する")}${helpButton()}${btn("retry", "最初から")}${btn("home", "メニューへ")}${embedded ? btn("exit", "砂丘を下りる") : ""}`);
 }
 export function guide(locked, state, fromPause = false) {
-  const hint = locked ? "誰が来るか、気になる？<br>私に勝ったら紹介するね！"
-    : "私より先にゴールしてね！" + (state.embedded ? "" : "<br>中級か上級で勝てば次の相手だよ。");
+  const hint = locked ? "誰が来るか 気になる？<br>私に勝ったら紹介するね！"
+    : "私より先にゴールしてね！" + (state.embedded ? "" : "<br>中級か上級で勝てば次の相手だよ");
   // 本編（embedded）では段と隠しレースの開き方を書かない（2026-12-19 オーナー「初級からやっていけばあくって分かる」）
-  const condition = state.embedded ? "" : "中級か上級でヌールに勝つと隠しレースが開きます。";
+  const condition = state.embedded ? "" : "中級か上級でヌールに勝つと隠しレースが開きます";
   const lessons = `
-    <p><b>左右で岩をよけよう</b>急坂で加速。カーブは内側へ。<br>岩すれすれで得点アップ！</p>
-    <p><b>水色の台でジャンプ！</b>空中で左か右を長押しして回転！<br>矢印を離し、白線が黄色に入ったら「着地」！</p>
-    <p><b>25%からブーストで岩を砕こう</b>長押しで連続。深い砂で止まるよ。<br>転んだら黄色い輪が消える前に「復帰」！<br>25%未満でも残り全部で復帰できるよ。</p>
-    <p><b>稲妻で25%補給</b>ブースト中なら最大0.75秒延長。<br>金色の砂でブーストすると最高速だよ！</p>
+    <p><b>左右で岩をよけよう</b>急坂で加速 カーブは内側へ<br>岩すれすれで得点アップ！</p>
+    <p><b>水色の台でジャンプ！</b>空中で左か右を長押しして回転！<br>矢印を離し 白線が黄色に入ったら「着地」！</p>
+    <p><b>25%からブーストで岩を砕こう</b>長押しで連続 深い砂で止まるよ<br>転んだら黄色い輪が消える前に「復帰」！<br>25%未満でも残り全部で復帰できるよ</p>
+    <p><b>稲妻で25%補給</b>ブースト中なら最大0.75秒延長<br>金色の砂でブーストすると最高速だよ！</p>
     `;
   return panel(locked ? "隠しレース" : "遊び方", locked ? "ヌールの秘密" : "ヌールのレッスン", `
     <div class="guide">
     <div><img src="${face("noor")}" alt="ヌール"><b>${hint}</b></div>
     ${locked ? (condition ? `<p>${condition}</p>` : "") : lessons}
-    ${state.tierNotes?.hard ? "<p>上級の初クリアで経験値がもらえます。</p>" : ""}
+    ${state.tierNotes?.hard ? "<p>上級の初クリアで経験値がもらえます</p>" : ""}
     ${state.legacyBest ? `<p>旧コースの記録 ${number(state.legacyBest.score)}点 ／ ${state.legacyBest.rank}</p>` : ""}
     </div>${fromPause ? btn("back-to-pause", "一時停止に戻る", "primary") : btn("home", "戻る", "primary")}`);
 }
@@ -148,7 +148,7 @@ export function results(r, record, unlocked, pinned, stats, state, awardNote, de
     feedback = `<div class="verdict"><b>${margin}</b>${delta === null ? "" : `<span class="${delta < 0 ? "faster" : ""}">${difference(delta)}</span>`}</div>
       <div class="reply" data-mood="${mood}"><img src="${scenery}shout_${duel.who}.webp" alt="${rivalName(duel.who)}"><p>${line}</p></div>`;
   } else {
-    const tip = !r.perfect ? "白線が黄色に入ったら「着地」を押そう！" : !r.tricks ? "大ジャンプ中、左か右を長押しで回転！" : "次は本番でヌールと勝負！";
+    const tip = !r.perfect ? "白線が黄色に入ったら「着地」を押そう！" : !r.tricks ? "大ジャンプ中 左か右を長押しで回転！" : "次は本番でヌールと勝負！";
     feedback = `<p class="note">${tip}</p>`;
   }
   const progress = awardNote || unlocked ? `<div class="prizes">

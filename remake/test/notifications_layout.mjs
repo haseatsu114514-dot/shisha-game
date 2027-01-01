@@ -1,4 +1,5 @@
 // #322: 実LIME返信の通知、今回の獲得/レベル到達、長い発話と本心の固定枠をPC/タッチ画面で確認。
+import { savePortrait } from "./browser/portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -59,7 +60,7 @@ try {
         pointer: getComputedStyle(banners).pointerEvents, fits: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight };
     });
     assert.deepEqual(layer, { front: true, coveredByWipe: true, pointer: "none", fits: true });
-    if (shots) await page.screenshot({ path: `${shots}/${label}-lime.png` });
+    if (shots) await savePortrait(page, { path: `${shots}/${label}-lime.png` });
     // カードが表示中でもLIMEを操作できる。
     await page.locator('[data-test="lime-back"]').click();
     await page.locator('[data-test="phone-close"]').click();
@@ -76,7 +77,7 @@ try {
       assert.equal(await page.locator(".gc-points").count(), 0, "レベル到達時に＋数値を表示しない");
       assert.equal(await page.locator(".gc-main").textContent(), "魅力 3段に上がった", "能力値21・26はどちらも3段（10ごとに1段）。段到達は見出しの1行で出す（#1685 T3）");
       const after = await page.evaluate(() => JSON.stringify(QA.core.state));
-      if (shots && amount === 1) { await page.waitForTimeout(500); await page.screenshot({ path: `${shots}/${label}-level.png` }); }
+      if (shots && amount === 1) { await page.waitForTimeout(500); await savePortrait(page, { path: `${shots}/${label}-level.png` }); }
       await page.evaluate(() => QA.ui.bannersIdle());
       assert.equal(await page.evaluate(() => JSON.stringify(QA.core.state)), after);
     }
@@ -109,7 +110,7 @@ try {
       assert(geometry.contained, JSON.stringify(geometry));
       if (geometry.inner) {
         innerPages++;
-        if (shots && innerPages === 1) await page.screenshot({ path: `${shots}/${label}-dialogue.png` });
+        if (shots && innerPages === 1) await savePortrait(page, { path: `${shots}/${label}-dialogue.png` });
       }
       await page.keyboard.press("Enter");
       // 次の話者の立ち絵を待っている間、前ページの送り印が残る。入力を連打しない。

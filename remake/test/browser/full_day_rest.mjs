@@ -1,8 +1,9 @@
 // #367: production calendar, actual chapter scenes, save/load and PC/touch input.
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { suite, assertFits } from "./support.mjs";
+import { sourceStageSuite, assertFits } from "./support.mjs";
 const artifacts = path.resolve(fileURLToPath(new URL("../../../", import.meta.url)), process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser");
 
 async function setup(page) {
@@ -40,7 +41,7 @@ async function goHome(page, touch) {
   await select('[data-test="pin-rest"]'); await select('[data-test="map-go"]');
 }
 
-await suite("full-day-rest", async check => {
+await sourceStageSuite("full-day-rest", async check => {
   const run = check;
   check = (...args) => !process.env.TEST_CASES || args[0].includes(process.env.TEST_CASES) ? run(...args) : Promise.resolve();
   for (const [label, options, touch] of [["touch", { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }, true]]) {
@@ -49,9 +50,9 @@ await suite("full-day-rest", async check => {
       await page.evaluate(() => { const s = R.fresh(2, 0, 10); delete s.flags._ev_salaryman; R.run(); });
       await mapAt(page, 2, 0); await goHome(page, touch);
       await page.locator('[data-test="rest-full"]').waitFor();
-      await page.getByText(/今は昼。残り2枠/).waitFor();
+      await page.getByText(/今は昼 残り2枠/).waitFor();
       await assertFits(page, ".rest-modal, .rest-modal .btn");
-      await page.screenshot({ path: path.join(artifacts, `full-day-rest-${label}-rest-dialog.png`), animations: "disabled" });
+      await savePortrait(page, { path: path.join(artifacts, `full-day-rest-${label}-rest-dialog.png`), animations: "disabled" });
       const before = await page.evaluate(() => ({ day: R.core.state.day, slot: R.core.state.slot, stamina: R.core.state.stamina }));
       assert.deepEqual(before, { day: 2, slot: 0, stamina: 10 });
       await page.locator('[data-test="rest-cancel"]').click(); await mapAt(page, 2, 0);
@@ -101,8 +102,8 @@ await suite("full-day-rest", async check => {
       await page.evaluate(() => { const s = R.fresh(9, 1, 10); delete s.flags._ev_meet_rivals; R.run(); });
       await mapAt(page, 9, 1); await goHome(page, touch);
       await page.locator('[data-test="rest-full"]').waitFor();
-      await page.getByText(/今は夜。残り1枠/).waitFor();
-      await page.getByText(/出場者説明会には参加します。/).waitFor();
+      await page.getByText(/今は夜 残り1枠/).waitFor();
+      await page.getByText(/出場者説明会には参加します/).waitFor();
       await assertFits(page, ".rest-modal, .rest-modal .btn");
       await page.locator('[data-test="rest-full"]').click(); await mapAt(page, 10, 0);
       const result = await page.evaluate(() => ({ stamina: R.core.state.stamina, done: R.core.state.flags._ev_meet_rivals,
@@ -157,7 +158,7 @@ await suite("full-day-rest", async check => {
         R.run();
       });
       await mapAt(page, 4, 0); await goHome(page, touch);
-      await page.getByText(/夜はスミさんとの約束を優先します。/).waitFor();
+      await page.getByText(/夜はスミさんとの約束を優先します/).waitFor();
       await page.locator('[data-test="rest-full"]').click();
       // 体力10のまま夜の約束（店番）へ向かうので、行動後の体力の確認が出る（休んだ日でも確認は出す。2026-11-27 オーナー判断）
       await page.getByText("行動後の体力に注意").waitFor(); await page.locator('[data-test="stamina-go"]').click();

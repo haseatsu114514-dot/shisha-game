@@ -38,30 +38,30 @@ export const tutorialPending = (s) => !switchedOff() && !!s?.flags && !s.flags[T
  */
 export const TUTORIAL_STEPS = Object.freeze([
   { id: "intro", title: "育成", target: '[data-test="board-viewport"]',
-    text: ["これまでの一服を振り返ろう。", "「内省」では、心得の盤を育てられる。", "レベルが上がると、火種がたまる。"] },
+    text: ["これまでの一服を振り返ろう", "「内省」では 心得の盤を育てられる", "レベルが上がると 火種がたまる"] },
   // 財布は粒の絵と数だけ（SBD116）。どの粒が何かをここで伝える。
   // 火種はふつうのマスだけ、色の火はひし形の色のマスだけ（SBD169。火種で色のマスを灯せるのは受け取りが上限に届いた後だけ。core/growth-board.js の paymentFor）。
   // 上限の時は CAPPED_WHITE_LINE に替える（#1801 U5）
   { id: "wallet", title: "火種", target: '[data-test="board-wallet"]',
-    text: ["白い粒は、ふつうの「火種」。", `はじめての今回は、火種を${STARTER_HIDANE}つ渡しておく。`, "火種は、ひし形のマスを除き、どの盤のマスにも使える。", "色つきの火は、ひし形の色のマスだけに使う。"] },
+    text: ["白い粒は ふつうの「火種」", `はじめての今回は 火種を${STARTER_HIDANE}つ渡しておく`, "火種は ひし形のマスを除き どの盤のマスにも使える", "色つきの火は ひし形の色のマスだけに使う"] },
   { id: "tabs", title: "3枚の盤", target: ".gb-tabs",
-    text: ["盤は「才能」「感覚」「理論」の3枚。", "ここで切り替える。どの盤から灯してもいい。"] },
+    text: ["盤は「才能」「感覚」「理論」の3枚", "ここで切り替える どの盤から灯してもいい"] },
   { id: "kinds", title: "マスの形", target: '[data-test="board-viewport"]', place: "above",
-    text: ["丸の中の絵が伸びる力を表す。六角の枠はスキル。", "顔の札は、その人から教わるスキル。条件は札を選ぶと出る。", "ひし形の枠に角炭があるのが色のマス。色の火で灯すと先が開く。"] },
+    text: ["丸の中の絵が伸びる力を表す 六角の枠はスキル", "顔の札は その人から教わるスキル 条件は札を選ぶと出る", "ひし形の枠に角炭があるのが色のマス 色の火で灯すと先が開く"] },
   { id: "pick", title: "灯せるマス", target: ".gb-node.s-available", wait: "selected", place: "above",
-    text: ["金の輪がついたマスは今灯せる。", "まずは中央の火の隣を選ぼう。"] },
+    text: ["金の輪がついたマスは今灯せる", "まずは中央の火の隣を選ぼう"] },
   // 灯すとその場で確定する（仮置きと「決定」は無い。SBD168）
   { id: "light", title: "灯す", target: ".gb-light", wait: "lit",
-    text: ["このマスで伸びる力は、効果に表示される。", "「灯す」を押そう。"] },
+    text: ["このマスで伸びる力は 効果に表示される", "「灯す」を押そう"] },
   { id: "more", title: "続けて灯す", target: '[data-test="board-viewport"]',
-    text: ["これで、ひとつ心得が身についた。", "太い光の道と✓が灯した印だ。", "ほかのマスも、続けて灯せる。"] },
+    text: ["これで ひとつ心得が身についた", "太い光の道と✓が灯した印だ", "ほかのマスも 続けて灯せる"] },
   { id: "side", title: "効果のパネル", target: '[data-test="board-preview"]',
-    text: ["マスを選ぶと、効果が表示される。", "選ぶだけなら、火種は減らない。"] },
+    text: ["マスを選ぶと 効果が表示される", "選ぶだけなら 火種は減らない"] },
   { id: "help", title: "絵つきの見方", target: '[data-test="board-help"]',
-    text: ["マスの印や火種のもらい方は「？」で確認できる。", "次からは地図のメニューにある「心得の盤」でも、", "時間や体力を使わずに灯せる。"] },
+    text: ["マスの印や火種のもらい方は「？」で確認できる", "次からは地図のメニューにある「心得の盤」でも", "時間や体力を使わずに灯せる"] },
 ]);
 /** 火種の受け取りが上限に届いた後の「火種」の行（その時は火種で色のマスも灯せる） */
-export const CAPPED_WHITE_LINE = "火種は、色のマスにも、どの盤のマスにも使える。";
+export const CAPPED_WHITE_LINE = "火種は 色のマスにも どの盤のマスにも使える";
 
 const STYLE_ID = "gb-tutorial-style";
 const STYLE = `
@@ -70,7 +70,7 @@ const STYLE = `
 .gb-tutorial-spot{position:absolute;border-radius:12px;box-shadow:0 0 0 9999px var(--gb-tutorial-shade,rgba(8,6,16,.55)),0 0 0 3px var(--gold-hi,#ffe2a6),0 0 18px 4px rgba(255,226,166,.55);transition:all .25s ease;pointer-events:none}
 .gb-tutorial-bubble{position:absolute;max-width:min(var(--gb-tutorial-width,420px),calc(100% - 32px));background:var(--panel,rgba(16,12,28,.94));color:var(--text,#f4ede0);border:1px solid var(--panel-edge,rgba(232,194,122,.5));border-radius:12px;padding:14px 16px 12px;box-shadow:0 8px 28px rgba(0,0,0,.45);pointer-events:auto;font-size:15px;line-height:1.6}
 .gb-tutorial-bubble h3{margin:0 0 6px;font-size:16px;color:var(--gold,#e8c27a)}
-.gb-tutorial-bubble p{margin:0;word-break:auto-phrase;text-wrap:pretty}
+.gb-tutorial-bubble p{margin:0;word-break:auto-phrase;text-wrap:var(--tidy)}
 .gb-tutorial-bubble .gb-tutorial-row{display:flex;align-items:center;gap:8px;margin-top:10px}
 .gb-tutorial-bubble .gb-tutorial-count{margin-right:auto;font-size:12px;color:var(--text-dim,#b6aa96)}
 .gb-tutorial-bubble .gb-tutorial-wait{font-size:13px;color:var(--gold-hi,#ffe2a6)}
@@ -110,9 +110,9 @@ export function startBoardTutorial(root, { onDone = () => {}, starterAmount = ST
   function update() {
     const s = step();
     // null＝渡すものが無い（前に受け取った・もう手元に足りている）、0＝上限で渡せなかった
-    const starterText = starterAmount === null ? "火種の残りはここで確認できる。"
-      : starterAmount === 0 ? "火種の獲得は上限に届いている。"
-        : `はじめての今回は、火種を${starterAmount}つ渡しておく。`;
+    const starterText = starterAmount === null ? "火種の残りはここで確認できる"
+      : starterAmount === 0 ? "火種の獲得は上限に届いている"
+        : `はじめての今回は 火種を${starterAmount}つ渡しておく`;
     const lines = s.id === "wallet" ? [s.text[0], starterText, capped ? CAPPED_WHITE_LINE : s.text[2], s.text[3]] : s.text;
     const last = index === steps.length - 1;
     model = {

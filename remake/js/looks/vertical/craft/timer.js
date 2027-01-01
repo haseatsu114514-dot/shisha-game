@@ -9,14 +9,14 @@ import { imgFileUrl } from "../../../core/img-file.js";
 import { el } from "../../../core/util.js";
 import { TUTORIAL_STEP_HELP } from "../../../craft/bench-ui.js";
 import { sessionAtBench } from "../../../craft/session.js";
-import { steamPresets, clockTime } from "../../../craft/steam-time.js";
+import { steamPresets, clockTime, steamTimeLabel, STEAM_MINUTE_STEP, STEAM_SECOND_STEP } from "../../../craft/steam-time.js";
 import { speech } from "./tutorial.js";
 
-const ART = imgFileUrl("ui/vertical-craft/");
 // 縦長のキッチンタイマーの絵（試作の KTIMER）。液晶＝左・上・幅・高さ（絵に対する %）、ボタン＝中心の横・縦・幅・高さ（%）・字の大きさ（cqw）
 const KTIMER = { ar: [885, 1207], lcd: [12.54, 12.84, 74.58, 29.16],
   keys: { min: [29.49, 58.74, 33.0, 13.58, 8.4], sec: [69.04, 58.91, 32.54, 13.25, 8.4], reset: [29.27, 77.97, 32.55, 13.59, 5], start: [68.81, 77.8, 32.09, 13.25, 4.6] } };
 const KEY_TEXT = { min: ["分"], sec: ["秒"], start: ["スタート", "＆ストップ"], reset: ["リセット"] };
+const INCREMENTS = { min: steamTimeLabel(STEAM_MINUTE_STEP), sec: steamTimeLabel(STEAM_SECOND_STEP) };
 // 液晶の7つの区画（本編 craft/digital-clock.js と同じ形）
 const SEG_DIGITS = ["abcdef", "bc", "abdeg", "abcdg", "bcfg", "acdfg", "acdefg", "abc", "abcdefg", "abcdfg"];
 const SEG_PATHS = { a: "M6 2h28l4 4-4 4H6L2 6Z", b: "m38 8 4 4v20l-4 4-4-4V12Z", c: "m38 38 4 4v20l-4 4-4-4V42Z", d: "M6 64h28l4 4-4 4H6l-4-4Z",
@@ -30,7 +30,7 @@ const pc = (v) => `${v}%`;
 // 本編 craft/timer.js の runSteamTimer が stepPanel に渡す文（TIMER_HINT。本編の文が変わったら、既定の段＝「。」で区切って操作の段を指す、に戻る）。
 // この2つの文の時は段を分けて、指す所を決める
 const TIMER_HELP = speech(TUTORIAL_STEP_HELP.timer.detail);
-const TIMER_HINT = "分・秒ボタンか下の時間で蒸らし時間を設定し、スタートで開始する";
+const TIMER_HINT = "分・秒ボタンか下の時間で蒸らし時間を設定し スタートで開始する";
 const ABOUT_HEAT = /温度|目安/;
 
 export const timerView = {
@@ -43,19 +43,20 @@ export const timerView = {
     // 補足（「?」に本編が足す雑念回避と温度の話）: 温度の話なら温度計、ほかは液晶を指す
     const extra = extras.map((line) => ({ ...line, target: ABOUT_HEAT.test(line.say) ? ["thermo", "lcd"] : "lcd" }));
     if (text === TIMER_HELP) return [
-      { target: "timer", label: "時計はゲーム内の時間だ。実際は短い弾よけに挑むぞ", say: "葉全体に熱をなじませる工程だ" }, // 本編の文のまま
-      { target: "presets", say: "3分・5分・8分は押せば一発だ。迷ったら5分" }, // 足した文（早見の札。「迷ったら5分」は作る場面の一言と同じ）
-      { target: ["thermo", "lcd"], label: "緑に届かなくても次の吸い出しで温度を上げられる", say: "熱の目安を見て、3〜10分の範囲で時間を決めろ" }, // 本編の文のまま
+      { target: "timer", label: "時計はゲーム内の時間だ 実際は短い弾よけに挑むぞ", say: "葉全体に熱をなじませる工程だ" }, // 本編の文のまま
+      { target: "presets", say: "3分・5分・8分は押せば一発だ 迷ったら5分" }, // 足した文（早見の札。「迷ったら5分」は作る場面の一言と同じ）
+      { target: ["thermo", "lcd"], label: "緑に届かなくても次の吸い出しで温度を上げられる", say: "熱の目安を見て 3〜10分の範囲で時間を決めろ" }, // 本編の文のまま
       // 「分は1分、秒は10秒ずつ」（ボタンに＋1分・＋10秒とある）と「時間を決めたら、スタートだ」は省いた（2026-12-19 オーナー・TRIM10）
     ];
     // 本編の文は一文で3行になるので、スミさんの口調の2つの段に分ける（練習の時間は案内しない）
     if (text === TIMER_HINT) return [
-      { target: "set", say: "分・秒か下の時間で、蒸らし時間を決めろ" }, // 足した文（本編の「分・秒ボタンか下の時間で蒸らし時間を設定し」を口調に）
+      { target: "set", say: "分・秒か下の時間で 蒸らし時間を決めろ" }, // 足した文（本編の「分・秒ボタンか下の時間で蒸らし時間を設定し」を口調に）
       ...extra,
     ];
     return [...lines.map((say) => ({ target: "ctrl", say })), ...extra];
   },
   create({ sync, cs, presetMinutes = steamPresets() }) {
+    const versus = cs?.practiceKind === "versus";
     let panel = null, sig = "", started = false, seconds = 0;
     let shownDigits = "";
     const lcd = el("output.vtc-lcd", { "aria-live": "polite", dataset: { test: "vt-timer-lcd" },
@@ -65,13 +66,16 @@ export const timerView = {
     const keys = {};
     for (const [id, [x, y, w, h, fs]] of Object.entries(KTIMER.keys)) {
       // 水煙VSは押すとすぐ雑念回避へ進む。実機の「ストップ」は使わない。
-      const captions = id === "start" && cs?.practiceKind === "versus" ? ["スタート"] : KEY_TEXT[id];
-      keys[id] = el(`button.vtc-kt.vtc-kt-${id}`, { type: "button", dataset: { key: id, test: `vt-timer-key-${id}` },
+      const captions = versus && INCREMENTS[id] ? ["＋" + INCREMENTS[id]]
+        : versus && id === "start" ? ["スタート"] : KEY_TEXT[id];
+      keys[id] = el(`button.vtc-kt.vtc-kt-${id}`, { type: "button",
+        "aria-label": versus && INCREMENTS[id] ? INCREMENTS[id] + "足す" : null,
+        dataset: { key: id, test: `vt-timer-key-${id}` },
         style: { left: pc(x), top: pc(y), width: pc(w), height: pc(h), fontSize: `${fs}cqw` } },
         captions.flatMap((line, i) => (i ? [el("br"), line] : [line])));
     }
     const ktimer = el("div.vtc-ktimer", { style: { "--ar": String(KTIMER.ar[0] / KTIMER.ar[1]), aspectRatio: `${KTIMER.ar[0]} / ${KTIMER.ar[1]}` } }, [
-      el("img", { src: `${ART}ui-ktimer-tall.webp`, alt: "", draggable: "false" }), lcd, ...Object.values(keys),
+      el("img", { src: imgFileUrl("ui/vertical-craft/ui-ktimer-tall.webp"), alt: "", draggable: "false" }), lcd, ...Object.values(keys),
     ]);
     const shorten = el("button.vtc-shorten", { type: "button", hidden: true, dataset: { test: "vt-timer-shorten" } });
     const stage = el("div.vtc-timer", [ktimer]);
@@ -82,8 +86,8 @@ export const timerView = {
     const round = (key, label, text, lab) => el(`button.vtc-ok.vtc-t-${key}`, { type: "button", "aria-label": label, dataset: { key, test: `vt-timer-${key}` } }, [
       el("span.vtc-ok-t", { text }), lab ? el("small.vtc-lab", { text: lab }) : null,
     ]);
-    const tMin = round("min", "1分足す", "分", "＋1分");
-    const tSec = round("sec", "10秒足す", "秒", "＋10秒");
+    const tMin = round("min", INCREMENTS.min + "足す", "分", "＋" + INCREMENTS.min);
+    const tSec = round("sec", INCREMENTS.sec + "足す", "秒", "＋" + INCREMENTS.sec);
     const tStart = round("start", "スタート", "スタート");
     const ctrl = el("div.vtc-timer-ctrl", [presetRow, tMin, tSec, tStart]);
 
@@ -94,8 +98,8 @@ export const timerView = {
       if (!kt) return;
       hitMotion.get(key)?.cancel();
       hitMotion.set(key, kt.animate([
-        { backgroundColor: "#0003", transform: "translate(-50%, calc(-50% + 0.25cqw))" },
-        { backgroundColor: "transparent", transform: "translate(-50%, -50%)" },
+        { ...(versus ? { filter: "brightness(.82)" } : { backgroundColor: "#0003" }), transform: "translate(-50%, calc(-50% + 0.25cqw))" },
+        { ...(versus ? { filter: "none" } : { backgroundColor: "transparent" }), transform: "translate(-50%, -50%)" },
       ], { duration: 200, easing: "ease-out" }));
     };
     function press(key) {
@@ -120,15 +124,15 @@ export const timerView = {
       coach: (bench) => {
         const hint = panel?.craftStep?.steveHint;
         if (hint) return hint;
-        if (sessionAtBench(bench)?.environment?.rainy) return "雨で熱が入りにくい。いつもより長めに蒸らせ";
-        return ["tournament", "rehearsal"].includes(bench.dataset.mode) ? "時間を決めたら、スタートだ" : "時間を決めろ。迷ったら5分";
+        if (sessionAtBench(bench)?.environment?.rainy) return "雨で熱が入りにくい いつもより長めに蒸らせ";
+        return ["tournament", "rehearsal"].includes(bench.dataset.mode) ? "時間を決めたら スタートだ" : "時間を決めろ 迷ったら5分";
       },
       thermo() {
         const step = panel?.craftStep;
         if (!step?.forecast) return null;
         const { bands, bounds, text } = step.forecast;
         return { bands, bounds, timer: step, seconds, mode: "forecast", note: "目安",
-          label: bounds ? `蒸らし後の温度の目安 ${text}。${step.main}` : "蒸らし後の温度の目安" };
+          label: bounds ? `蒸らし後の温度の目安 ${text} ${step.main}` : "蒸らし後の温度の目安" };
       },
       get seconds() { return seconds; },
       sync(livePanel) {

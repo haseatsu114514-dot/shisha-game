@@ -3,10 +3,11 @@
 // 1280×720／横持ちタッチ（844×390・568×320）で紙が舞台に収まりタブに届くことと、
 // スマホの縦持ち（390×844・320×568）は回転ガードが HUD・MENU への入力を止め、横へ戻すと同じ状態から続くこと（#2789）を確かめる。
 // 縦専用の起動時は、縦のタブや装備の操作だけで進み、裏に横の紙面や操作を作らない（#5702）。
+import { savePortrait } from "./portrait.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { baseURL, suite } from "./support.mjs";
+import { baseURL, sourceStageSuite } from "./support.mjs";
 import { rotateThroughGuard } from "./rotate_guard.mjs";
 
 const out = path.resolve(process.env.ARTIFACT_DIR || ".codex/artifacts/remake-browser");
@@ -114,11 +115,11 @@ async function visitTabs(page, label, press) {
     assert.equal(await page.locator(".dmenu").getAttribute("data-tab"), tab);
     assert.equal(await page.locator(t(`menu-tab-${tab}`)).getAttribute("aria-selected"), "true");
     await assertLayout(page, `${label}/${tab}`);
-    await page.screenshot({ path: path.join(out, `daily-menu-${label}-${tab}.png`) });
+    await savePortrait(page, { path: path.join(out, `daily-menu-${label}-${tab}.png`) });
   }
 }
 
-await suite("daily-menu", async (check) => {
+await sourceStageSuite("daily-menu", async (check) => {
   await check("portrait-menu-without-hidden-tabs", async page => {
     await page.evaluate(async () => {
       const s = (await import("./js/core/state.js")).newGame();
@@ -266,7 +267,7 @@ await suite("daily-menu", async (check) => {
     await page.locator(t("menu-person-minto")).click();
     assert.equal(await page.locator(t("menu-person-detail-sumi")).isVisible(), false, "one row open at a time");
     assert.match(await page.locator(t("menu-person-detail-minto")).innerText(), /贈り物：みんとが育てたミント専用ハガル/);
-    await page.screenshot({ path: path.join(out, "daily-menu-pc-people-open.png") });
+    await savePortrait(page, { path: path.join(out, "daily-menu-pc-people-open.png") });
     // 常連図鑑は人間関係タブの中（#4871）。左の帯には出さない
     assert.equal(await page.locator(`.dmenu .dm-panel ${t("menu-floor-guest-book")}`).count(), 1);
     assert.equal(await page.locator(`.dmenu .dm-side ${t("menu-floor-guest-book")}`).count(), 0);
@@ -284,7 +285,7 @@ await suite("daily-menu", async (check) => {
     await page.locator(t("cfg-close")).click();
     assert(await page.locator(t("recipe-detail")).isVisible());
     assert.equal(await page.locator(".dm-recipe > :first-child").getAttribute("data-test"), "recipe-back");
-    await page.screenshot({ path: path.join(out, "daily-menu-pc-recipe.png") });
+    await savePortrait(page, { path: path.join(out, "daily-menu-pc-recipe.png") });
     await page.keyboard.press("Escape");
     await page.locator(t("recipe-detail")).waitFor({ state: "detached" });
     assert.equal(await page.evaluate(() => document.activeElement?.dataset.test), "recipe-sumi_basic");
@@ -327,7 +328,7 @@ await suite("daily-menu", async (check) => {
     assert.equal(await page.locator(".dm-forecast").count(), 2);
     assert.equal(await page.locator(".dmenu .radar").count(), 0);
     await assertLayout(page, "pc-growth");
-    await page.screenshot({ path: path.join(out, "daily-menu-pc-growth-status.png") });
+    await savePortrait(page, { path: path.join(out, "daily-menu-pc-growth-status.png") });
     await page.locator(t("menu-known")).click();
     assert.match(await page.locator(".dmenu").innerText(), /Lv\.3/);
     assert.equal(await page.locator(t("growth-board")).count(), 0);
