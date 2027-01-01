@@ -8,6 +8,7 @@ import { rivalTools } from "../js/versus/duel-tools.js";
 import { waterResistance } from "../js/craft/water.js";
 import { RIVALS, awardCoins, freshProgress, judge, loadProgress, nextRound, saveProgress } from "../js/versus/rules.js";
 import { createPlayTimer } from "../js/versus/timer.js";
+import { pullGacha, reserveDraw } from "../js/versus/gacha-draw.js";
 import { withSeat } from "../js/versus/duel-panel.js";
 import { compareEntries, compareGhost, flavorEdge, ghostBoost, ghostVenue, isDuelEntry, makeCpuEntry } from "../js/versus/duel-rules.js";
 import { SPECIALTIES } from "../js/versus/roster.js";
@@ -302,6 +303,28 @@ assert.deepEqual(judge(naru, arcade, sweet), before);
     assert.equal(run.coins, 7, "合言葉・席・ラウンドが同じ新しい部屋にも付与");
     assert.equal((await timer.rewardDuel(reopened)).earned, 0);
     assert.equal((await timer.rewardDuel({ ...reopened, receipt: "b".repeat(32) })).earned, 2);
+
+    // 対戦報酬で同じくじを同時に引く。保存結果の通知がまだ届かないタブからは引けない。
+    const held = new Set();
+    const locks = { async request(name, options, fn) {
+      assert.equal(options.ifAvailable, true);
+      if (held.has(name)) return fn(null);
+      held.add(name);
+      try { return await fn({ name }); } finally { held.delete(name); }
+    } };
+    run = { ...loadProgress(), gachaTutorial: true };
+    saveProgress(run);
+    const release = await reserveDraw(run, locks);
+    const draw = pullGacha(run, { random: () => 0 });
+    assert.equal(await timer.save(draw.progress), true);
+    assert.equal(await reserveDraw({ ...run }, locks), null);
+    assert.equal(loadProgress().coins, run.coins - 1);
+    // 反映済みのタブで次の一枚を引く権利は、前のカードを表示中でも確保できる。
+    const nextRelease = await reserveDraw(loadProgress(), locks);
+    nextRelease();
+    release();
+    await Promise.resolve();
+    assert.equal(held.size, 0);
   } finally {
     if (previous === undefined) delete globalThis.localStorage;
     else globalThis.localStorage = previous;

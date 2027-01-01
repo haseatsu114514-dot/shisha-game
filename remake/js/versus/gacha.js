@@ -4,7 +4,7 @@ import { FLAVORS, freshProgress } from "./rules.js";
 import { GACHA_CAST } from "./roster.js";
 import { greetingText } from "./gacha-greetings.js";
 import { cabinet, awardCard } from "./kemking.js";
-import { gachaAvailability, prizeInfo, pullGacha } from "./gacha-draw.js";
+import { gachaAvailability, prizeInfo, pullGacha, reserveDraw } from "./gacha-draw.js";
 
 export { gachaAvailability, pullGacha };
 
@@ -32,6 +32,7 @@ function completion(progress) {
 export function openGacha({ progress, save, sound, tutorial = false }) {
   return new Promise(resolve => {
     let current = progress;
+    let releaseDraw;
     let state = "idle";
     let prizes = current.pendingGacha?.map(prizeInfo) ?? [];
     let index = 0, writing = false;
@@ -133,14 +134,20 @@ export function openGacha({ progress, save, sound, tutorial = false }) {
 
     async function write(value) {
       writing = dialog.inert = true;
-      let result;
-      try { result = await save(value); }
+      let result, release;
+      try {
+        if (value.pendingGacha) release = await reserveDraw(current);
+        result = release === null ? null : await save(value);
+      }
       catch { result = false; }
       finally { writing = dialog.inert = false; }
       if (result === true) {
+        releaseDraw?.();
+        releaseDraw = release;
         current = value;
         return true;
       }
+      release?.();
       setState("error");
       hint.textContent = result === null ? "記録が変わりました 開き直してください" : "保存できませんでした コインはそのままです";
       close.focus({ preventScroll: true });
@@ -198,6 +205,7 @@ export function openGacha({ progress, save, sound, tutorial = false }) {
     function finish() {
       if (closed || writing) return;
       closed = true;
+      releaseDraw?.();
       king.destroy();
       if (dialog.open) dialog.close();
       dialog.remove();
