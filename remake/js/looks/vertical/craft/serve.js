@@ -29,6 +29,29 @@ export function prepareServing(cs) {
   }
   const photo = el("span.vtc-serve-photo", [model]);
   const gear = cs.onboarding ? equipment.label.replace("HMD", "HMD（熱管理器）") : equipment.label;
+  // 水煙VSでは完成した台だけを全体表示にする。拡大用のボタンや俯瞰絵は作らない。
+  const versus = cs.practiceKind === "versus";
+  const display = versus ? el("div.vs-serve-full", {
+    role: "img", "aria-label": `完成したシーシャ　${gear}`,
+    dataset: { test: "vs-serve-full", rig: name, hms: equipment.hms.shape },
+  }, [photo]) : inspectGear(name, equipment, gear, photo);
+
+  // 通信エラー時に部品が浮かないよう完成済みの代替絵を一枚だけ使う。
+  const fallback = () => {
+    body.style.clipPath = "";
+    body.src = imgFileUrl("ui/scene_props/shisha_c_station.webp");
+    model.replaceChildren(body);
+    if (versus) return;
+    display.disabled = true;
+    display.removeAttribute("aria-pressed");
+    display.setAttribute("aria-label", gear);
+    display.querySelector(".vtc-serve-lens")?.remove();
+  };
+  for (const image of [body, bowl, hms]) image.addEventListener("error", fallback, { once: true });
+  return display;
+}
+
+function inspectGear(name, equipment, gear, photo) {
   const details = el("span.vtc-serve-equipment", gear);
   const lens = el("span.vtc-serve-lens", { html: ZOOM_LENS });
   const inspect = el("button.vtc-serve-inspect", {
@@ -41,18 +64,6 @@ export function prepareServing(cs) {
       inspect.setAttribute("aria-label", on ? `機材を拡大　${gear}` : "台の全体を見る");
     },
   }, [photo, details, lens]);
-
-  // 通信エラー時に部品が浮かないよう完成済みの代替絵を一枚だけ使う。
-  const fallback = () => {
-    body.style.clipPath = "";
-    body.src = imgFileUrl("ui/scene_props/shisha_c_station.webp");
-    model.replaceChildren(body);
-    inspect.disabled = true;
-    inspect.removeAttribute("aria-pressed");
-    inspect.setAttribute("aria-label", gear);
-    lens.remove();
-  };
-  for (const image of [body, bowl, hms]) image.addEventListener("error", fallback, { once: true });
   return inspect;
 }
 
@@ -63,7 +74,9 @@ const arch = `<svg viewBox="0 0 300 450" fill="none" stroke="currentColor" aria-
   <path d="M8 139l6 15-6 15-6-15zM292 139l6 15-6 15-6-15z" fill="currentColor"/>
 </svg>`;
 
-export function servingScene(cs, image, serving) {
+export function servingScene(cs, image, isService) {
+  // 水煙VSも「提供」で進むが、審査前は完成した一台を見せる。
+  const serving = isService && cs.practiceKind !== "versus";
   const blend = servedMixWords(cs);
   const soul = cs.mixInfo?.soulName;
   const signature = cs.mode !== "home" && soulBonus(cs) > 0;
@@ -89,6 +102,6 @@ export function servingScene(cs, image, serving) {
         style: { left: x + "%", top: y + "%", "--lag": (i * 137) + "ms", "--size": (i % 3 + 1) },
       })),
     ]),
-    (serving && cs.practiceKind !== "versus" && servingFlavors(cs)) || (blend && el("b.vtc-serve-blend", blend)),
+    (serving && servingFlavors(cs)) || (blend && el("b.vtc-serve-blend", blend)),
   ]);
 }

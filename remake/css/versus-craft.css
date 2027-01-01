@@ -2004,10 +2004,12 @@ body.reduce-shake .vtc[data-step="holes"] :is(.vtc-poke, .vtc-poke .vtc-fill) { 
   letter-spacing: .02em;
   text-indent: .02em;
 }
-.vtc .vtc-serve-lens {
-  background: #211236;
-  border-color: #ffe477;
-  color: #ffe477;
+.vs-serve-full {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+}
+.vs-serve-full[data-hms="tanukish_lid"] .vtc-serve-model { height: min(91cqh, 94cqw / var(--aspect)); }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vs-serve-full .vtc-serve-water { animation: vtc-settle 1.1s ease-in-out .22s; }
 }
 
 /* 6種とも絞り込みの外なら、内訳で選択中の葉の「−」から枠を空ける。 */
