@@ -78,6 +78,7 @@
   <link rel="stylesheet" href="css/versus-ember.css">
   <link rel="stylesheet" href="css/versus-midnight.css">
   <link rel="stylesheet" href="css/versus-panels.css">
+  <link rel="stylesheet" href="css/versus-dot.css">
 </head>
 <body class="versus craft-stage">
   <template id="poster-shisha">
@@ -120,10 +121,10 @@
     </button>
     <div class="sv-size">
       <button type="button" class="sv-settings" aria-label="画面と会話の設定" aria-haspopup="dialog" title="画面と会話の設定">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 2-.4 2.5-2.3 1.3-2.5-.7L2 9l1.9 1.8v2.4L2 15l2.3 3.9 2.5-.7 2.3 1.3.4 2.5h5l.4-2.5 2.3-1.3 2.5.7L22 15l-1.9-1.8v-2.4L22 9l-2.3-3.9-2.5.7-2.3-1.3-.4-2.5Z"/><circle cx="12" cy="12" r="3.5"/></svg>
+        <svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><path d="M10 1h4v2h-4zM5 3h2v1h-2zM9 3h6v1h-6zM17 3h2v1h-2zM4 4h16v1h-16zM3 5h18v2h-18zM4 7h16v2h-16zM3 9h7v1h-7zM14 9h7v1h-7zM1 10h8v4h-8zM15 10h8v4h-8zM3 14h7v1h-7zM14 14h7v1h-7zM4 15h16v2h-16zM3 17h18v2h-18zM4 19h16v1h-16zM5 20h2v1h-2zM9 20h6v1h-6zM17 20h2v1h-2zM10 21h4v2h-4z"/></svg>
       </button>
       <button type="button" class="sv-full" aria-haspopup="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+        <svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 1h7v1h-7zM15 1h7v1h-7zM1 2h8v2h-8zM15 2h8v2h-8zM1 4h3v5h-3zM20 4h3v5h-3zM1 15h3v5h-3zM20 15h3v5h-3zM1 20h8v2h-8zM15 20h8v2h-8zM2 22h7v1h-7zM15 22h7v1h-7z"/></svg>
         <span>全画面にする</span>
       </button>
     </div>
@@ -155,7 +156,7 @@
         <p>あとは 勝手に戦え</p>
       </div>
       <div class="sv-letter-talk">
-        <p><b>スミ</b><span>「君じゃ一票も取れない」だとよ<br>年末でトナリは使えねえ<br>相手の店に乗り込むぞ<br>審査はその店の常連3人だ</span></p>
+        <p><b>スミ</b><span>追伸「君じゃ一票も取れない」だとよ<br>うちは夜まで 仕込みで使えねえ<br>相手の店に乗り込むぞ<br>審査はその店の常連3人だ</span></p>
         <p><b>はじめ</b><span>……言ってくれますね<br>その勝負 受けます！</span></p>
       </div>
       <div class="sv-letter-actions">
@@ -169,15 +170,15 @@
   <dialog class="sv-sizing" aria-labelledby="sv-sizing-title">
     <h2 id="sv-sizing-title">画面と会話の設定</h2>
     <button type="button" data-size="x" aria-pressed="true">
-      <svg viewBox="0 0 40 56" aria-hidden="true"><rect x="4" y="1" width="32" height="54" rx="5"/><path d="M5 9h30M5 47h30M17 51h6M13 23l7-7 7 7M13 33l7 7 7-7M20 17v22"/></svg>
+      <svg viewBox="0 0 14 20" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0h12v1h-12zM0 1h14v1h-14zM0 2h2v14h-2zM12 2h2v14h-2zM6 3h2v1h-2zM5 4h4v1h-4zM4 5h6v1h-6zM6 6h2v6h-2zM4 12h6v1h-6zM5 13h4v1h-4zM6 14h2v1h-2zM0 16h14v1h-14zM0 17h6v1h-6zM8 17h6v1h-6zM0 18h14v1h-14zM1 19h12v1h-12z"/></svg>
       <span>X用<small>アプリ内の縦画面に合わせる</small></span>
     </button>
     <button type="button" data-size="normal" aria-pressed="false">
-      <svg viewBox="0 0 40 56" aria-hidden="true"><rect x="4" y="1" width="32" height="54" rx="5"/><path d="M17 51h6M9 13h22v30H9zM13 23v-6h6m2 22h6v-6"/></svg>
+      <svg viewBox="0 0 14 20" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0h12v1h-12zM0 1h14v1h-14zM0 2h2v14h-2zM12 2h2v14h-2zM3 3h3v1h-3zM8 3h3v1h-3zM3 4h1v2h-1zM10 4h1v2h-1zM3 12h1v2h-1zM10 12h1v2h-1zM3 14h3v1h-3zM8 14h3v1h-3zM0 16h14v1h-14zM0 17h6v1h-6zM8 17h6v1h-6zM0 18h14v1h-14zM1 19h12v1h-12z"/></svg>
       <span>縦長表示<small>画面の上下の余白を減らす</small></span>
     </button>
     <button type="button" class="sv-quick" aria-pressed="false">
-      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 5h34v23H20l-10 8v-8H3z"/><path d="m12 11 6 6-6 6m9-12 6 6-6 6"/></svg>
+      <svg viewBox="0 0 16 14" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0h14v1h-14zM0 1h16v1h-16zM0 2h2v7h-2zM14 2h2v7h-2zM4 3h2v1h-2zM8 3h2v1h-2zM5 4h2v1h-2zM9 4h2v1h-2zM6 5h2v1h-2zM10 5h2v1h-2zM5 6h2v1h-2zM9 6h2v1h-2zM4 7h2v1h-2zM8 7h2v1h-2zM0 9h16v1h-16zM1 10h14v1h-14zM3 11h4v1h-4zM3 12h3v1h-3zM3 13h2v1h-2z"/></svg>
       <span>会話を短く<small>勝ったら一枚絵とひとこと</small></span>
       <b aria-hidden="true">OFF</b>
     </button>
@@ -186,20 +187,20 @@
   <dialog class="sv-browser" aria-labelledby="sv-browser-title" aria-describedby="sv-browser-warning">
     <h2 id="sv-browser-title">全画面で遊ぶには</h2>
     <form method="dialog"><button aria-label="閉じる" autofocus>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+      <svg viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h2v1h-2zM8 0h2v1h-2zM0 1h3v1h-3zM7 1h3v1h-3zM1 2h3v1h-3zM6 2h3v1h-3zM2 3h6v1h-6zM3 4h4v2h-4zM2 6h6v1h-6zM1 7h3v1h-3zM6 7h3v1h-3zM0 8h3v1h-3zM7 8h3v1h-3zM0 9h2v1h-2zM8 9h2v1h-2z"/></svg>
     </button></form>
     <div class="sv-browser-tip">
-      <svg viewBox="0 0 48 56" aria-hidden="true"><rect x="3" y="2" width="31" height="52" rx="5"/><path d="M14 8h9M14 48h9"/><path d="M18 35 40 13M26 13h14v14" class="sv-out-arrow"/></svg>
+      <svg viewBox="0 0 20 23" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 3h9v1h-9zM0 4h10v1h-10zM0 5h2v14h-2zM12 5h1v1h-1zM13 12h1v1h-1zM12 13h2v6h-2zM0 19h14v1h-14zM0 20h6v1h-6zM8 20h6v1h-6zM0 21h14v1h-14zM1 22h12v1h-12zM11 2h8v2h-8zM16 4h3v1h-3zM15 5h4v1h-4zM14 6h5v1h-5zM13 7h3v1h-3zM17 7h2v3h-2zM12 8h3v1h-3zM11 9h3v1h-3zM10 10h3v1h-3zM9 11h3v1h-3zM8 12h3v1h-3zM8 13h2v1h-2z"/><path d="M10 1h10v1h-10zM10 2h1v2h-1zM19 2h1v8h-1zM10 4h6v1h-6zM13 5h2v1h-2zM12 6h2v1h-2zM11 7h2v1h-2zM16 7h1v1h-1zM10 8h2v1h-2zM15 8h2v1h-2zM9 9h2v1h-2zM14 9h3v1h-3zM8 10h2v1h-2zM13 10h2v1h-2zM16 10h4v1h-4zM7 11h2v1h-2zM12 11h2v1h-2zM7 12h1v2h-1zM11 12h2v1h-2zM10 13h2v1h-2zM7 14h4v1h-4z" class="sv-out-arrow"/></svg>
       <div>ここでは全画面にできません<p>アプリ内なら「…」からブラウザで開けます</p>
         <p class="sv-iphone-tip" hidden>Safariの共有メニューから「ホーム画面に追加」を選べます</p>
       </div>
     </div>
     <p id="sv-browser-warning">ブラウザを変えると 戦績を引き継げない場合があります</p>
     <a target="_blank" rel="noopener noreferrer">別タブで開く
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4H3v17h17v-9M10 14 21 3M14 3h7v7"/></svg>
+      <svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><path d="M15 1h8v2h-8zM16 3h7v1h-7zM2 4h9v1h-9zM17 4h6v1h-6zM1 5h10v2h-10zM16 5h7v1h-7zM15 6h8v1h-8zM1 7h3v13h-3zM14 7h5v1h-5zM20 7h3v1h-3zM13 8h5v1h-5zM21 8h2v1h-2zM12 9h5v1h-5zM11 10h5v1h-5zM10 11h5v1h-5zM9 12h5v1h-5zM8 13h5v1h-5zM7 14h5v1h-5zM6 15h5v1h-5zM17 15h3v5h-3zM7 16h3v1h-3zM8 17h1v1h-1zM1 20h19v2h-19zM2 22h17v1h-17z"/></svg>
     </a>
     <button type="button" class="sv-copy-url" aria-live="polite">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17H3V3h12v3M9 9h12v12H9Z"/></svg>
+      <svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><path d="M8 1h8v1h-8zM17 1h1v1h-1zM7 2h9v5h-9zM17 2h2v1h-2zM17 3h3v1h-3zM17 4h4v1h-4zM3 5h3v1h-3zM17 5h5v1h-5zM2 6h4v14h-4zM7 7h15v11h-15zM8 18h13v1h-13zM2 20h14v2h-14zM3 22h12v1h-12z"/></svg>
       <span>URLをコピー</span>
     </button>
     <label class="sv-manual-url" hidden>長押しでURLをコピー

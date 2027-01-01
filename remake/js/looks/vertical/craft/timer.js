@@ -89,6 +89,8 @@ export const timerView = {
     const tMin = round("min", INCREMENTS.min + "足す", "分", "＋" + INCREMENTS.min);
     const tSec = round("sec", INCREMENTS.sec + "足す", "秒", "＋" + INCREMENTS.sec);
     const tStart = round("start", "スタート", "スタート");
+    const duration = versus && el("small.vtc-lab", { hidden: true });
+    if (duration) tStart.append(duration);
     const ctrl = el("div.vtc-timer-ctrl", [presetRow, tMin, tSec, tStart]);
 
     const hitMotion = new Map();
@@ -144,6 +146,12 @@ export const timerView = {
         const next = JSON.stringify([clock, state, step?.canShorten, step?.shortened, started]);
         if (next === sig) return;
         sig = next;
+        if (duration) {
+          const show = !state.start && step?.dodgeSeconds > 0;
+          duration.hidden = !show;
+          duration.textContent = show ? "約" + step.dodgeSeconds + "秒" : "";
+          tStart.setAttribute("aria-label", show ? "スタート、回避は" + duration.textContent : "スタート");
+        }
         const digits = clock.replace(":", "").padStart(4, "0");
         if (digits !== shownDigits) {
           digitGroups.forEach((group, i) => {

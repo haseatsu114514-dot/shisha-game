@@ -18,7 +18,7 @@ export const scenes = {
     brief: [0, 1, 6, 7, 10, 12],
     intro: [
       ["naru", "俺の台は丸見えだ 好きに見てけ", "smile"],
-      ["a", "じゃあブロンドリーフで！ いつもの 甘くて重いやつ！"],
+      ["a", "じゃあ最前列で！ ブロンドの 甘くて重いやつ！"],
       ["c", "私も同じで 1グラムの差も見逃しません"],
       ["naru", "お前らに言ってねえよ ……いや いいけどさ", "surprise"],
       ["naru", "料理の専門学校で 嫌ってほど量ったからな その1グラムで甘さが変わるんだ", "smile"],
@@ -28,14 +28,15 @@ export const scenes = {
       ["b", "なるとは古い仲でね 甘いのはちょっと……"],
       ["naru", "……誰が古い仲だよ なんでうちに来たんだよ", "surprise"],
       ["b", "歯みがきのあとみたいな一台も あるかなと思って"],
-      ["naru", "仲良しの自慢はいい ……はじめ 任せた", "smile"],
+      ["naru", "ねえよ ……はじめ 任せた", "smile"],
       ["naru", "俺に勝ったら バニラ持ってけ ……まあ 渡す気はねえけどな", "excited"],
     ],
     win: [
       ["naru", "……負けた もう一口くれよ どこで差がついた？", "surprise"],
       ["c", "1グラム単位で 記録してあります"],
       ["naru", "細けえな ……あとで それ見せてくれ", "smile"],
-      ["a", "なるさんが負けたの この目で見ちゃった…… ブロンドリーフこそ至高なのに"],
+      ["a", "なるさんが負けたの 最前列で見ちゃった……"],
+      ["a", "……でも 勝ったのもブロンドだ！ やっぱり至高！"],
       ["guest"],
       ["b", "もう一台だけ ……なるには内緒で"],
       ["naru", "今日はもう三台目だろ！ ……ほら はじめ バニラ持ってけ", "smile"],
@@ -43,14 +44,14 @@ export const scenes = {
       ["naru", "言ったな？ 盗みに行くからな", "excited"],
     ],
     giftWin: [
-      ["b", "あのスーッとするやつ どこのですか？"],
+      ["b", "あのスーッとするやつ ……どこの店の？"],
       ["hajime", "みんとさんにもらいました"],
-      ["b", "今度 なるに会いに寄ります ……今日はもう一台だけ"],
+      ["b", "みんとちゃんか 古い仲でね ……今日はもう一台だけ"],
     ],
     loss: [
       ["naru", "まだまだ 何度でも来いよ また並べようぜ", "smile"],
-      ["a", "次もブロンドリーフで頼むよ 負けないで ふたりとも"],
-      ["hajime", "（ブロンドマンとグラム警察 二人とも甘いのを 重めで頼んでたな）"],
+      ["a", "次も最前列で見るよ 負けないで ふたりとも"],
+      ["hajime", "（ブロンドの人とグラム警察 甘いのを重めで 頼んでたな）"],
     ],
   },
   ageha: {
@@ -103,7 +104,7 @@ export const scenes = {
     postscript: "俺宛ての挑戦状だ 「君じゃ一票も取れない」 ……よく言ったものだ",
     invitation: "挑戦状は受け取ったぞ はじめ 煙には 二種類ある",
     escort: "次は決勝だ ……会場へ案内しよう",
-    brief: [0, 1, 2, 9, 11, 14],
+    brief: [0, 1, 2, 8, 10, 14],
     briefWin: ["adam", "……今日だけは はじめの一台をすすめよう", "smile"],
     intro: [
       ["adam", "いいだろう はじめ 煙には 二種類ある", "serious"],
@@ -113,11 +114,11 @@ export const scenes = {
       ["walkIn", "レモンのシーシャ ありますか？"],
       ["adam", "品切れだ ダブルアップルならある", "serious"],
       ["walkIn", "じゃあ メニューの この甘いやつは？"],
-      ["adam", "品切れだ ダブルアップルならある", "serious"],
-      ["adam", "メーカーは選べるぞ", "smile"],
-      ["a", "認可は降りてるよな？ 鼻へ抜ける 刺激のあるのは？"],
+      ["adam", "品切れだ ダブルアップルならある ……メーカーは選べるぞ", "smile"],
+      ["a", "花の香りで ずしっと吸えるのは？ ……認可は降りてるよな？"],
       ["adam", "ダブルアップルだ", "intense"],
       ["b", "私は 今読んでる小説に出てくる 南の島みたいなのを"],
+      ["adam", "島より楽園だ いつか ダブルアップルランドを造る", "serious"],
       ["c", "まずさぁ 屋上あんだけど…… 炭焼いてかない？"],
       ["adam", "よそ見するな 審査はお前たち三人だ 味で決めろ", "serious"],
       ["adam", "来い はじめ 原点の味を教えてやる", "intense"],
@@ -139,8 +140,8 @@ export const scenes = {
     ],
     loss: [
       ["adam", "俺の好みに合わせる必要はないぞ", "serious"],
-      ["a", "認可は降りてるよな？ 総督の好みは……いえ ダブルアップル 知ってました"],
-      ["hajime", "（未認可フレーバー警察も 野煙先輩も 鼻へ抜ける刺激だ 吸い心地は重めだ）"],
+      ["a", "総督の好みは…… 聞くまでもない 認可済みだ"],
+      ["hajime", "（警察と先輩は 花の香り 吸い心地は 重めだな）"],
     ],
   },
   minto: {
@@ -155,21 +156,21 @@ export const scenes = {
       ["all", "歯磨き粉じゃなーい！"],
       ["c", "今日の二回目！ あと唐揚げに いつもの……"],
       ["minto", "すっぱいのね♡ 半分だけ絞っといたよ", "smile"],
-      ["b", "おや 私のぶんは濃いめかい よく覚えてるね"],
+      ["b", "あら 私のぶんは濃いめね よく覚えてるじゃない"],
       ["minto", "もちろん♡ 濃いのもいつものね", "wink"],
-      ["b", "うちの庭で採れた赤いのを 二つどうぞ"],
+      ["b", "庭の赤いのを 二つどうぞ ……毒はないわよ"],
       ["minto", "わぁ うれしい♡ じゃあ ミントも二倍にするね♡", "smile"],
       ["guest"],
       ["minto", "審査員は常連の三人♡ はじめくん みんなの注文 覚えた？", "smile"],
       ["a", "みんとちゃん推しだけど 票は味で決めるね 軽くて 片目つぶるほどすっぱいの♡"],
-      ["hajime", "（唐揚げを分ける相手のことまで 覚えてるのか）"],
+      ["hajime", "（絞る量まで 覚えてるのか……）"],
       ["minto", "それじゃ 開演でーすっ♡", "wink"],
     ],
     win: [
       ["minto", "えーっ はじめくんの勝ち？ ……悔しいけど おかわりしたい♡", "surprise"],
       ["a", "みんとちゃんは負けても最強！ 異論は認めない！"],
       ["minto", "……えへへ その声だけで みんと もう一台作れちゃう♡", "smile"],
-      ["b", "いい勝負だったね ……煙が まだ濃いわ"],
+      ["b", "いい勝負だったわ ……煙が まだ濃いもの"],
       ["minto", "おかわり いくよね？ 濃いのもあるよ♡", "wink"],
       ["c", "今日の三回目 ……いえ また明日の一回目 お願いします"],
       ["guest"],
@@ -177,7 +178,7 @@ export const scenes = {
       ["hajime", "忘れないよ また 指名する"],
     ],
     giftWin: [
-      ["b", "うちの庭のりんごと 同じ香りがしたね"],
+      ["b", "うちの庭のりんごと 同じ香りがしたわ"],
       ["hajime", "アダムさんに伝えときます きっと喜びますよ"],
       ["b", "よろしくね ……この香り もう一口ほしいわ"],
     ],
@@ -212,7 +213,6 @@ export const scenes = {
       ["hajime", "博士にも 勝ちます！"],
     ],
     win: [
-      ["dr_charcoal", "おかげで ついに完成したよ！", "smile"],
       ["dr_charcoal", "私の負けだ いい熱だったよ 逢縁くん", "smile"],
       ["naru", "よっしゃあ！ ……って 俺も負けた側だったわ", "excited"],
       ["ageha", "ハジメっち 最強じゃん！ よーし アイスおごっちゃう！", "smile"],
@@ -223,6 +223,7 @@ export const scenes = {
       ["dr_charcoal", "作ろうか？", "smile"],
       ["dr_charcoal", "今の一台 もう一度最初から測らせてくれないか", "serious"],
       ["hajime", "今日はもう 閉店です"],
+      ["dr_charcoal", "そうか ……では閉店の前に もう一人だけ いいかな", "smile"],
     ],
     loss: [
       ["dr_charcoal", "私の勝ちだ 逢縁くん 次は誰の一票を取りにいく？", "serious"],
@@ -233,23 +234,30 @@ export const scenes = {
   dark_mecha: {
     brief: [0, 1, 3, 4, 5, 6, 7],
     intro: [
-      ["dr_charcoal", "逢縁くん 見せたいものがある", "smile"],
-      ["dark_mecha", "ゴゴゴ……ダークメカチャコール博士 降臨", "serious"],
+      ["dr_charcoal", "紹介するよ 試作一号だ ……これで 最後の記録がそろう", "smile"],
+      ["dark_mecha", "ゴゴゴ……ダークメカチャコール博士 起動完了", "serious"],
       ["dr_charcoal", "それ作ったの 俺だもん", "smile"],
-      ["hajime", "……なんで黒くしたんですか"],
+      ["hajime", "……なんで角つけたんですか"],
       ["naru", "ダーク要素 いる？", "surprise"],
       ["adam", "……悪くない 威厳がある", "serious"],
-      ["dark_mecha", "次の課題は 花と果実の香りだ 重めに仕上げろ", "serious"],
-      ["hajime", "黒い試作にも 勝ちます！"],
+      ["dark_mecha", "課題ヲ通達スル 花ト果実ノ香リ 重メニ仕上ゲヨ", "serious"],
+      ["hajime", "メカの博士にも 勝ちます！"],
     ],
     win: [
-      ["dark_mecha", "……計測不能 だが 負けは負けだ", "serious"],
-      ["hajime", "いろんなものが重なって やっと一台になるんだ"],
-      ["hajime", "決まった中身がないから 今日の分が入るんだよ"],
+      ["dark_mecha", "……計測不能 再計測……不能 ワガ敗北ヲ認メル", "serious"],
+      ["dr_charcoal", "おかげで ついに完成したよ！", "smile"],
+      ["naru", "……負けたのに 何がだよ", "surprise"],
+      ["dr_charcoal", "こっちの話だよ ……ひとつ 聞いてもいいかな", "smile"],
+      ["dr_charcoal", "同じ葉 同じ重さなのに どうして毎回 違うんだろうね", "serious"],
+      ["hajime", "吸う人が 毎回 違いますから"],
+      ["hajime", "だから 毎日 店に立つんです"],
+      ["dr_charcoal", "……それは 測れないね", "smile"],
+      ["ageha", "待って 今のもう一回言って！ 撮るから！", "surprise"],
+      ["hajime", "今度こそ 閉店です！"],
     ],
     loss: [
-      ["dark_mecha", "ゴゴゴ……まだ 黒い方が上だ", "serious"],
-      ["hajime", "（花が好きな二人と 果物が好きな二人 それにスミさんか）"],
+      ["dark_mecha", "ゴゴゴ……判定 メカガ上ダ", "serious"],
+      ["naru", "機械に負けんな はじめ もう一台だ！", "excited"],
       ["hajime", "（花と果実を半分ずつ 重めで三人の好みに合わせよう）"],
     ],
   },
@@ -274,15 +282,21 @@ export function winLines(id, outcome, brief) {
   return thought ? [lines[0], ["hajime", thought], ...lines.slice(1)] : lines;
 }
 
+// 決勝で、全員の票を取った時と、決選で勝った時だけの一言。
+const finalWins = {
+  dr_charcoal: { perfect: "五人とも君か ……実は私も 君に一票だ", runoff: "同票からの決選か ……もう一口だけ いいかな" },
+  dark_mecha: { perfect: "五票 全テ ハジメ ……計測不能 敗北ヲ認メル", runoff: "同票 ……誤差ノ範囲 ダガ 敗北ヲ認メル" },
+};
+
 // 各店の常連Bは、別の店でもらえる葉が好物。投票で実際に好物が当たり、票も得た時だけ拾う。
-function victoryLines(id, { ballots = [], perfect, runoff, lastShop }, brief) {
+function victoryLines(id, { ballots = [], perfect, runoff, lastShop, first }, brief) {
   const { win, briefWin, giftWin, escort } = scenes[id];
-  if (id === "dark_mecha") return brief ? [win[0]] : win;
-  if (id === "dr_charcoal") {
-    let first = win[0];
-    if (runoff) first = [id, "同票からの決選か ……私の負けだ もう一口だけいいかな", "smile"];
-    else if (perfect) first = [id, "五人とも君か ……実は私も 君に一票だ", "smile"];
-    return brief ? [first] : [first, ...win.slice(1)];
+  if (finalWins[id]) {
+    const words = finalWins[id][runoff ? "runoff" : perfect ? "perfect" : ""];
+    const opening = words ? [id, words, win[0][2]] : win[0];
+    if (brief) return [opening];
+    // 博士はこのあとで負けを認める。メカは、負けの一言そのものを言い換える。
+    return words && id === "dr_charcoal" ? [opening, ...win] : [opening, ...win.slice(1)];
   }
   if (brief) {
     const reaction = briefWin ?? win[0];
@@ -291,7 +305,8 @@ function victoryLines(id, { ballots = [], perfect, runoff, lastShop }, brief) {
   const regular = ballots[1];
   const gift = regular?.winner === "hajime" && regular.marks.some(([item]) => item === "好物");
   const lines = gift ? win.flatMap(line => line[0] === "b" ? giftWin : [line]) : win;
-  if (!lastShop) return lines;
+  // 負けても一票入れば挑戦状の予想を覆せる（lossLines）。最初の店で勝てば、それ以上。
+  if (!lastShop) return first ? [...lines, ["hajime", "（一票どころか 勝った……！）"]] : lines;
   return [...lines, ["hajime", "あれ？ そっちの挑戦状 まだ続きが……"],
     [id, "「四人とも負けたら 彼を決勝会場へ案内してください」", "smile"],
     [id, escort, "smile"]];
@@ -304,7 +319,7 @@ const failedReplies = {
   adam: "葉ならまだある ……ダブルアップルでよければな",
   minto: "お客さん まだ誰も帰ってないよ？ もう一台いけるね♡",
   dr_charcoal: "ここで止めよう どこで手を打てたか 一緒に記録を見ようか",
-  dark_mecha: "ゴゴゴ……もう一台 計測する",
+  dark_mecha: "ゴゴゴ……計測中断 次ノ一台ヲ要求スル",
 };
 
 // 敗北時の最後の独白。味と吸い感が既に合っていたら、仕上げ方を振り返る。
@@ -372,7 +387,7 @@ export const coach = {
 
 // 全員に勝った夜の締め（VSF67）。四店の店主と常連と博士が、客としてはじめのバイト先へ来る。ここまでの勝負で言ったことを、一人ずつ返す。
 // tonari は、はじめの店ではなくバイト先（店主はスミさん）。店名の由来は本編の終わりで明かすので、ここでは触れない。
-// つむぎの一言は記念カードへ。スミさんの言葉で店の場面を締め、博士の研究所へ。
+// つむぎの一言は記念カードへ。スミさんの言葉で店の場面を締め、博士の研究所（下の awakening）へ。
 // a・b は、常連のうち声を出す二人（regulars の順。店の id と、何人目の席か）。
 // 全員がいることは、並べた絵ではなく、はじめの視線で見せる。表情の場所に人の並び（crowd＝倒した順）を書いた行で、一人ずつ目が合う（story.js の gaze）。
 const lossesIn = count => "一二三四五六七八九十"[count - 1]; // 十一回からは、本人も数えていない
@@ -382,7 +397,7 @@ export const ending = {
   regulars: [["naru", 2], ["minto", 2]],
   brief: [0, 1, 2, 3, 5, 9, 10, 17, 19, 21],
   lines: (losses, crowd) => [
-    ["sumi", "おう 帰ったか ……何回負けた？", "smile"],
+    ["sumi", "おう 遅かったな はじめ ……何回負けた？ 数えてたか？", "smile"],
     ["hajime", losses ? (losses > 10 ? "数えきれません" : lossesIn(losses) + "回です") + " ……でも 全員に勝ちました"
       : "一回も ……全員に 勝ちました"],
     ["sumi", losses ? "そうか " + (losses > 10 ? "全部" : "その" + lossesIn(losses) + "回") + " 忘れるなよ"
@@ -393,7 +408,7 @@ export const ending = {
     ["naru", "よう 約束どおり 盗みに来たぞ ……最前列 空いてるか？", "excited"],
     ["ageha", "アイス 全員ぶん買ってきたよ！ もちろん 三段ね♪", "smile"],
     ["minto", "今日は みんとがはじめくんを指名しちゃう♡", "wink"],
-    ["adam", "……質問だ 今日のおすすめは？", "serious"],
+    ["adam", "……今日のおすすめは？ 認可は 降りてるよな？", "serious"],
     ["hajime", "全部です もらった味 四つとも入れます"],
     ["a", "3グラムずつ ……異常なしです"],
     ["naru", "……うめえ バニラの勝ちだな", "surprise"],
@@ -402,11 +417,20 @@ export const ending = {
     ["adam", "ダブルアップルだ", "intense"],
     ["dr_charcoal", "一票ずつ 引き分けか ……今夜は 測らないでおこう", "smile"],
     ["hajime", "（勝負した人たちが みんな同じ煙の中にいる）", crowd],
-    ["b", "今日の二回目 お願いします ……週14のうちの"],
+    ["b", "……明日の一回目まで 待てませんでした"],
     ["tsumugi", "……最後の一台 カードにしました", "normal"],
     ["tsumugi", "……なくさないでください", "smile"],
     ["sumi", "はじめ ……この先は もっと広いぞ", "smile"],
-    ["dr_charcoal", "黒いのは 試作にすぎない", "serious"],
-    ["dr_charcoal", "……本当に作りたかったものが そろそろ完成か", "smile"],
+  ],
+};
+
+// 店の場面を最後まで見た時だけ続く、短い幕後。メカに勝って「完成した」ものに、博士が声をかける。
+// 相手の姿・名前・返事は、本編まで出さない。
+export const awakening = {
+  title: "その夜遅く 博士の研究所で",
+  shop: "SMOKE LAB", sub: "博士の研究所", bg: "bg_smoke_lab", night: true,
+  lines: [
+    ["dr_charcoal", "メカは 試作にすぎない", "serious"],
+    ["dr_charcoal", "……おはよう やっと動いたね", "smile"],
   ],
 };

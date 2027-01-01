@@ -9,14 +9,14 @@
 // lines は開票のひとこと。好物や内訳は明かさない。順番は、同点・相手だけ未提供・二人とも未提供・技術・味・吸い感（duel-result.js の decisions と同じ）。
 // id は影絵の名前（末尾の -r は左右を返したもの）。人を足したら python3 tools/make_face_icons.py --shadows で作る。
 import { WEIGHTS } from "../core/judge-preferences.js";
-import { RIVALS } from "./rules.js";
+import { DUEL_SHOPS } from "./rules.js";
 
 const { standard, tech, draw, taste: palate } = WEIGHTS;
 
 // 店の主流（大好きな味・吸い感）と、そこに集まる人たち。
 function crew(shop, favorite, feel, mains, others) {
-  // はじめの四店は、ストーリーの三人がそのまま先頭に入る。
-  const [a, b, c] = RIVALS.find(rival => rival.id === shop)?.judges ?? [];
+  // はじめの四店は、ストーリーの三人が先頭に入る。EDENの好みだけは対戦用（rules.js の DUEL_SHOPS）。
+  const [a, b, c] = DUEL_SHOPS.find(rival => rival.id === shop)?.judges ?? [];
   const regulars = mains.map(guest => ({ ...guest, feel, taste: { [favorite]: "大好き", ...guest.taste } }));
   const visitors = others.map(guest => ({ feel: "普通", ...guest }));
   return [shop, { mains: a ? [a, c, ...regulars] : regulars, others: b ? [b, ...visitors] : visitors }];

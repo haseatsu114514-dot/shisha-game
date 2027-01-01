@@ -28,7 +28,7 @@ function pauseBench(bench) {
 
 // 作業中のボタンを一度押した審査員の顔ぶれ。同じ相手への再挑戦では、もう動かさない。
 const seen = new Set();
-const CARD = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8.4" cy="10" r="2.3"/><path d="M4.9 16.4a3.6 3.6 0 0 1 7 0M15 9.6h3.6M15 13.6h3.6"/></svg>';
+const CARD = '<svg viewBox="0 0 20 16" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0h18v1h-18zM0 1h20v1h-20zM0 2h2v12h-2zM18 2h2v12h-2zM5 4h2v1h-2zM4 5h4v2h-4zM11 5h5v2h-5zM5 7h2v1h-2zM4 9h4v1h-4zM11 9h5v2h-5zM3 10h6v2h-6zM0 14h20v1h-20zM1 15h18v1h-18z"/></svg>'; // 20×16粒
 
 export function createJudgeData(rival, { sound, onPause, maker, beginner } = {}) {
   const faces = rival.judges.map(guest => guest.id).join();

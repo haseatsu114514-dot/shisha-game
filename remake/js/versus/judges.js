@@ -4,6 +4,7 @@
 import { el } from "../core/util.js";
 import { DRAW_LEVELS, JUDGE_AXES, drawPosition, drawTarget, judgeWeights, preferenceLabel } from "../core/judge-preferences.js";
 import { GENRES } from "../core/flavor-genres.js";
+import { likingDot, overallDot, tasteDot, whoDot } from "./dot-icons.js";
 import { judgePortrait } from "./guests.js";
 import { FINAL, shortFlavor, favoriteTaste, likingOf, popularity, preference } from "./rules.js";
 
@@ -38,69 +39,55 @@ function demand(judges, id) {
   return judges.some(guest => preference(guest, id) < 0) ? ["mixed", "賛否"] : ["even", "ふつう"];
 }
 
-// 枠つきは全体、枠なしは個人。左上と右下の2個を1枚のSVGに収め、狭い列でも組を分けて見せる。
-const heart = '<path d="M12 21C8 17.7 1.4 13.3 1.4 7.8C1.4 2.1 8.6 .2 12 5.3C15.4 .2 22.6 2.1 22.6 7.8C22.6 13.3 16 17.7 12 21Z"/>';
-const shine = '<path class="shine" d="M5 8q.2-2 2.4-2.4"/>';
-const crack = '<path class="crack" d="M8.8 20.3C5 16.5.3 12.7.3 7.4C.3 2 6.8.6 9.4 4.5L5.7 10.7L9.6 12.4ZM16.3 6C18.7 2 23.8 4.5 23.8 9.2C23.8 15 17.9 19.1 13 22.7L16.2 14L13 12Z"/>';
-const frame = '<path class="frame" d="M5 1H45L41 19H1Z" stroke-width="1.45" stroke-linejoin="round"/>';
-const place = (shape, x, y, scale) => `<g transform="translate(${x} ${y}) scale(${scale})">${shape}</g>`;
-const personal = {
-  favorite: place(heart + shine, 0, -1, .91) + place(heart + shine, 22.2, 7, .91),
-  liked: heart + shine, low: crack, even: '<path class="dash" d="M5 10h14v4H5z"/>',
-};
-const overall = {
-  hot: place(heart, 7, .5, .58) + place(heart, 24.4, 5.45, .58),
-  liked: place(heart, 14.7, 2, .69),
-  // 賛否だけは横並び。斜め2個の強い好みと区別する。
-  mixed: place(heart, 6.9, 2.9, .625) + place(crack, 23.4, 1.9, .695),
-  low: place(crack, 15.1, 2, .65), even: '<path class="dash" d="M17 8.5h12v3H17z"/>',
-};
-const svg = (size, body) => `<svg viewBox="0 0 ${size}" aria-hidden="true">${body}</svg>`;
-
-function tasteIcon(status, label) {
-  const html = svg(status === "favorite" ? "44 30" : "24 24", personal[status]);
-  return el("span.sv-demand", { role: "img", "aria-label": label, dataset: { status }, html });
+// 好きはハート、大好きは金の星。枠つきは全体、枠なしは個人。
+function tasteIcon(status, label, small) {
+  return el("span.sv-demand", { role: "img", "aria-label": label, dataset: { status }, html: likingDot(status, small) });
 }
 
 function overallIcon(status, label) {
-  return el("span.sv-demand.sv-overall", {
-    role: "img", "aria-label": label, dataset: { status }, html: svg("46 20", frame + overall[status]),
-  });
+  return el("span.sv-demand.sv-overall", { role: "img", "aria-label": label, dataset: { status }, html: overallDot(status) });
 }
 
 function tasteScope(group) {
-  const people = group
-    ? '<circle cx="8" cy="5.6" r="4.4"/><circle cx="17.7" cy="6.5" r="3.6"/><path d="M0 18v-1a8 7 0 0 1 16 0v1zm17.8 0c.3-3.1-1-5.6-3.3-7.4A6.9 6.9 0 0 1 24 17v1Z"/>'
-    : '<circle cx="12" cy="5.6" r="4.4"/><path d="M4 18v-1a8 7 0 0 1 16 0v1Z"/>';
-  return el("span.sv-taste-scope", { html: svg("24 20", people) }, group ? "全体" : "個人");
+  return el("span.sv-taste-scope", { html: whoDot(group ? "all" : "one") }, group ? "全体" : "個人");
 }
 
-function tasteKey() {
+function tasteKey(working) {
+  if (working) {
+    return el("div.sv-work-key", [["favorite", "大好き"], ["liked", "好き"], ["even", "ふつう"], ["low", "苦手"]]
+      .map(([status, label]) => el("span", [tasteIcon(status, label, true), el("span", { "aria-hidden": true }, label)])));
+  }
+  const mark = (status, label) => tasteIcon(status, label, true);
   return el("div.sv-taste-key", {
-    role: "img", "aria-label": "枠つきは全体の人気度、枠なしは個人の好み。ハート1つは人気または好き、斜め2つは大人気または大好き。横線はふつう、割れたハートは苦手、2種類のハートの横並びは賛否。",
+    role: "img", "aria-label": "枠つきは全体の人気度、枠なしは個人の好み。ハートは人気または好き、星は大人気または大好き。横線はふつう、割れたハートは苦手、2種類のハートの横並びは賛否。",
   }, [
     tasteScope(true),
     el("span.sv-taste-order", [overallIcon("hot", "大人気"), "＞", overallIcon("liked", "人気")]),
     el("span", [overallIcon("mixed", "賛否"), "賛否"]),
-    el("span.sv-taste-common", [tasteIcon("even", "ふつう"), "ふつう"]),
+    el("span.sv-taste-common", [mark("even", "ふつう"), "ふつう"]),
     tasteScope(false),
-    el("span", [tasteIcon("favorite", "大好き"), "大好き"]),
-    el("span", [tasteIcon("liked", "好き"), "好き"]),
-    el("span.sv-taste-common", [tasteIcon("low", "苦手"), "苦手"]),
+    el("span", [mark("favorite", "大好き"), "大好き"]),
+    el("span", [mark("liked", "好き"), "好き"]),
+    el("span.sv-taste-common", [mark("low", "苦手"), "苦手"]),
   ]);
 }
 
+// 作業中はタブと表に同じ印を一つだけ置き、好みの分かれる味は「賛否」と示す。
+function workPopularity(status, label) {
+  const badge = el("span.sv-demand.sv-overall", { dataset: { status }, role: "img", "aria-label": label });
+  if (status === "mixed") badge.append(label);
+  else badge.innerHTML = likingDot(status === "hot" ? "favorite" : status, true);
+  return badge;
+}
+
 export function markGenreTabs(judges, tabs) {
-  const hot = [], liked = [];
   const details = new Map();
   for (const tab of tabs.children) {
     const id = tab.dataset.genre;
     if (!id) continue;
     const [status, label] = demand(judges, id);
     const name = GENRES[id].label;
-    if (status === "hot") hot.push(name);
-    if (status === "liked") liked.push(name);
-    // タブは重みつきの合計。下の「♥○人」は好き・大好きの人数だけを数える。
+    // タブは重みつきの合計。下の「好き○人」は好き・大好きの人数だけを数える。
     const votes = judges.map(guest => preference(guest, id));
     const fans = votes.filter(n => n > 0).length;
     const dislikes = votes.filter(n => n < 0).length;
@@ -108,29 +95,24 @@ export function markGenreTabs(judges, tabs) {
     const counts = fans || dislikes ? `好き${fans}人・苦手${dislikes}人` : "全員ふつう";
     details.set(id, title + "　" + counts);
     tab.setAttribute("aria-label", name + "で絞り込む、審査員の人気度は" + label + "、" + counts);
-    const badge = overallIcon(status, label);
-    badge.append(label);
+    tab.querySelector("svg").outerHTML = tasteDot(id);
+    const badge = workPopularity(status, label);
+    badge.setAttribute("aria-hidden", "true");
     tab.append(badge);
   }
 
   // 0gの案内だけを使い、前回の配合の呼び出しや計量中の内訳を残す。
   const list = tabs.parentElement.querySelector(".vtc-mix-list");
   const empty = list.querySelector(":scope > span");
-  const favorites = hot.length ? hot : liked;
-  const level = hot.length ? "大人気" : "人気";
   const balance = judges.some(guest => guest.id === "balance");
   if (balance) list.parentElement.classList.add("sv-half");
-  const overview = balance ? "半分先生の注文"
-    : favorites.length > 2 ? level + "の味から選んでみよう"
-    : favorites.length ? favorites.join("・") + "が" + level
-    : "審査員の好みをチェック";
-  const hint = el("b"), action = el("span");
-  empty.replaceChildren(hint, action);
+  const overview = balance ? "半分先生の注文" : "葉をタップで＋1g";
+  const hint = el("b");
+  empty.replaceChildren(hint);
+  if (balance) empty.append("果物2種を6gずつ・吸い感は普通");
   function explain() {
     const detail = details.get(tabs.querySelector('[aria-pressed="true"]')?.dataset.genre);
     hint.textContent = detail || overview;
-    action.textContent = balance ? "果物2種を6gずつ・吸い感は普通"
-      : detail ? "葉をタップで＋1g" : "味で絞る → 葉をタップで＋1g";
   }
   queueMicrotask(explain); // 棚が選択中の味を復元した後に読む。
   tabs.addEventListener("click", explain);
@@ -138,40 +120,48 @@ export function markGenreTabs(judges, tabs) {
 }
 
 // 表の左端も配合のタブと同じく、味の名前の下に全員分の反応を置く。
-function tasteHeading(judges, id) {
-  const { label, color, icon } = GENRES[id];
+function tasteHeading(judges, id, working) {
+  const { label, color } = GENRES[id];
   return [
     el("span.sv-demand-line", [
-      el("i", { style: { "--taste": color }, html: `<svg aria-hidden="true" viewBox="0 0 24 24">${icon}</svg>` }),
+      el("i", { style: { "--taste": color }, html: tasteDot(id) }),
       label,
     ]),
-    overallIcon(...demand(judges, id)),
+    (working ? workPopularity : overallIcon)(...demand(judges, id)),
   ];
 }
 
-function judgeTable(judges, genre) {
+function judgeTable(judges, genre, working) {
   const row = (label, cells, props = {}) => el("tr", props, [el("th", { scope: "row" }, label), ...cells]);
   const axes = Object.entries(JUDGE_AXES);
   const weights = judges.map(guest => guest.id === "balance" ? null : judgeWeights(guest));
-  return el("table", [
+  // 制作中は等倍の項目を繰り返さず、重みのある項目に倍率を直接添える。
+  const priority = w => {
+    if (!w) return el("td", "特別");
+    const boosted = axes.filter(([key]) => w[key] !== 1);
+    return el("td", boosted.length ? boosted.map(([key, name]) =>
+      el("span", [name, el("b", "×" + w[key].toFixed(1))])) : "標準");
+  };
+  return el("table", { class: working && "sv-work-table" }, [
     el("thead", [el("tr", [el("td", tasteScope(true)), ...judges.map(guest => el("th", { scope: "col", style: { "--judge-color": guest.color } }, [
       el("span.sv-judge-face", [el("img", { src: judgePortrait(guest), alt: "", class: guest.portrait ? "guest-art" : guest.code ? "shadow" : "" })]),
       el("b", { class: [...(guest.alias ?? guest.name)].length >= 8 ? "is-long" : [...(guest.alias ?? guest.name)].length >= 5 ? "is-mid" : "" }, guest.alias ?? guest.name),
-      guest.camp && el("small", guest.camp),
+      !working && guest.camp && el("small", guest.camp),
     ]))])]),
     el("tbody", [
-      row("採点基準", weights.map(w => {
-        const label = w ? preferenceLabel(w) : "特別採点";
-        return el("td", label.endsWith("重視") ? [label.slice(0, -2), el("wbr"), "重視"] : label);
-      }), { class: "sv-weight sv-priority" }),
-      ...axes.map(([key, label], i) => row(label, weights.map(w => {
+      working ? row("重視", weights.map(priority), { class: "sv-weight sv-priority" })
+        : row("採点基準", weights.map(w => {
+          const label = w ? preferenceLabel(w) : "特別採点";
+          return el("td", label.endsWith("重視") ? [label.slice(0, -2), el("wbr"), "重視"] : label);
+        }), { class: "sv-weight sv-priority" }),
+      ...(working ? [] : axes.map(([key, label], i) => row(label, weights.map(w => {
         if (!w) return i === 0 && el("td", { rowspan: axes.length }, "技術1割");
         return el("td", { class: w[key] > 1 && "emphasis" }, "×" + w[key].toFixed(1));
-      }), { class: "sv-weight" })),
-      row(["吸い感", el("br"), el("span.sv-draw-key", "好み")], judges.map(guest => el("td", [
-        el("b", "♥" + guest.feel), feelMark(guest.feel, guest.id === "balance" ? null : drawTarget(guest)),
+      }), { class: "sv-weight" }))),
+      row(working ? "吸い感" : ["吸い感", el("br"), el("span.sv-draw-key", "好み")], judges.map(guest => el("td", [
+        el("b", working ? guest.feel : "♥" + guest.feel), feelMark(guest.feel, guest.id === "balance" ? null : drawTarget(guest)),
       ])), { class: "sv-feel" }),
-      ...Object.keys(GENRES).map(id => row(tasteHeading(judges, id), judges.map(guest => {
+      ...Object.keys(GENRES).map(id => row(tasteHeading(judges, id, working), judges.map(guest => {
         const level = likingOf(guest, id), score = preference(guest, id);
         const status = score > 1 ? "favorite" : score > 0 ? "liked" : score < 0 ? "low" : "even";
         return el("td", { dataset: { level } }, [tasteIcon(status, level)]);
@@ -223,6 +213,16 @@ function balanceHint(guest) {
   ]);
 }
 
+// 作業台では狙う配合と吸い感を先に見せ、計算の内訳は同じ札で開く。
+function balanceGuide(guest) {
+  return el("details.sv-work-guide", [
+    el("summary.sv-judge-more", [
+      el("b", guest.alias), el("span", ["フルーティ2種を6gずつ", el("br"), "吸い感は「" + guest.feel + "」"]),
+    ]),
+    balanceHint(guest),
+  ]);
+}
+
 // 初勝利までの任意の作例。常連の隠し好物は参照せず、最初の棚から一例だけ挙げる。
 const firstLeaf = { naru: "chocolate", ageha: "peach", adam: "lemon", minto: "lemon" };
 function judgeTip(rival, beginner) {
@@ -252,10 +252,10 @@ export function openJudgeSheet(rival, { working = false, maker, genre, beginner 
       el("h2", "審査員データ"),
       working ? el("b", "一時停止中") : el("span", rival.id === FINAL.id || rival.id === "dark_mecha" ? "FINAL　" + rival.shop : rival.shop),
     ]),
-    rival.seat === "balance" && balanceHint(rival.judges[1]),
-    rival.id !== FINAL.id && rival.id !== "dark_mecha" && rival.seat !== "balance" && judgeTip(rival, beginner),
-    judgeTable(rival.judges, genre),
-    tasteKey(),
+    rival.seat === "balance" && (working ? balanceGuide(rival.judges[1]) : balanceHint(rival.judges[1])),
+    (!working || beginner) && rival.id !== FINAL.id && rival.id !== "dark_mecha" && rival.seat !== "balance" && judgeTip(rival, beginner),
+    judgeTable(rival.judges, genre, working),
+    tasteKey(working),
     maker,
   ], working);
 }

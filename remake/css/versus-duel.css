@@ -154,23 +154,24 @@
 .vd-select .vd-player[aria-pressed="true"] .vd-side::before {
   content: "";
   display: inline-block;
-  width: .55em;
-  height: .75em;
+  width: 6px;
+  height: 11px;
   margin-right: .35em;
-  clip-path: polygon(0 0,100% 50%,0 100%);
   background: currentColor;
+  -webkit-mask: var(--dot-next) center / 100% 100% no-repeat;
+  mask: var(--dot-next) center / 100% 100% no-repeat;
 }
 /* 絵で席を切り替える時は、操作中の三角に対し、もう一方に往復矢印を置く。 */
 .vd-select button.vd-player[aria-pressed="false"] .vd-side::before {
   content: "";
   display: inline-block;
-  width: 1.25em;
-  height: 1em;
+  width: 16px;
+  height: 12px;
   margin-right: .4em;
   vertical-align: -.12em;
   background: currentColor;
-  clip-path: polygon(0 20%,65% 20%,65% 0,100% 30%,65% 60%,65% 40%,0 40%,
-                     0 20%,0 70%,35% 40%,35% 60%,100% 60%,100% 80%,35% 80%,35% 100%,0 70%);
+  -webkit-mask: var(--dot-swap) center / 100% 100% no-repeat;
+  mask: var(--dot-swap) center / 100% 100% no-repeat;
 }
 @container versus (height >= 660px) {
   /* 顔の上に独立した切替帯。帽子と髪飾りのため、絵は帯の下から描く。 */
@@ -235,7 +236,7 @@
 .vd-style i span:nth-child(2) { color: #fff9ee; }
 .vd-player:is([data-char="naru"],[data-char="adam"],[data-char="kuraudo"]) .vd-style svg { display: none; }
 .vd-style strong { order: -1; }
-.vd-style svg { display: block; width: 1.21em; color: var(--ink); }
+.vd-style svg { display: block; color: var(--ink); }
 /* 初期選手は3列×2段、くじの7人は顔札で1段。 */
 .vd-cast {
   display: grid;
@@ -335,11 +336,11 @@
   content: "";
   position: absolute;
   right: 4%;
-  width: .4em;
-  height: 1.25em;
-  rotate: 43deg;
+  width: 24px;
+  height: 24px;
   background: #6f4885;
-  clip-path: polygon(0 0,100% 0,100% 84%,50% 100%,0 84%,0 22%,100% 22%,100% 14%,0 14%);
+  -webkit-mask: var(--dot-pencil) center / 100% 100% no-repeat;
+  mask: var(--dot-pencil) center / 100% 100% no-repeat;
   pointer-events: none;
 }
 .vd-name:focus-within::after { display: none; }
@@ -386,11 +387,12 @@
 .vd-select .vd-series button[aria-pressed="true"]::before {
   content: "";
   display: inline-block;
-  width: .9em;
-  height: .8em;
+  width: 12px;
+  height: 9px;
   margin-right: .3em;
   background: currentColor;
-  clip-path: polygon(0 48%,17% 29%,40% 55%,83% 0,100% 18%,40% 100%);
+  -webkit-mask: var(--dot-check) center / 100% 100% no-repeat;
+  mask: var(--dot-check) center / 100% 100% no-repeat;
 }
 #versus .vd-select footer .sv-back { letter-spacing: .02em; }
 .vd-select .vd-stage { margin-top: .5cqh; }
@@ -400,13 +402,13 @@
   content: "";
   display: inline-block;
   margin-left: .3em;
-  width: .53em;
-  height: .78em;
+  width: 6px;
+  height: 11px;
   background: currentColor;
-  clip-path: polygon(0 0,100% 50%,0 100%);
+  -webkit-mask: var(--dot-next) center / 100% 100% no-repeat;
+  mask: var(--dot-next) center / 100% 100% no-repeat;
 }
-.vd-select .vd-shop b { font: italic 900 min(6.2cqw,21px)/1.2 var(--sv-score-face); letter-spacing: .03em; }
-.vd-select .vd-shop b:has(i) { font-size: min(4.8cqw,18px); }
+.vd-select .vd-shop b { padding-right: 0; line-height: 1.2; }
 .vd-select .vd-shop .vd-scene { mask-image: linear-gradient(95deg, #0002 15%, #0006 52%, black 86%); }
 .vd-select .vd-venue { gap: 6px; }
 #versus .vd-select .vd-shop { box-shadow: inset 0 0 0 1px #aa97de; }
@@ -424,12 +426,13 @@
 .vd-arrow::before {
   display: block;
   content: "";
-  width: 3.1cqw;
-  height: 5cqw;
+  width: 24px;
+  height: 24px;
   margin: auto;
-  clip-path: polygon(0 0,30% 0,100% 50%,30% 100%,0 100%,62% 50%);
   scale: -1 1;
   background: var(--yellow);
+  -webkit-mask: var(--dot-angle) center / 100% 100% no-repeat;
+  mask: var(--dot-angle) center / 100% 100% no-repeat;
 }
 .vd-arrow.next::before { scale: 1; }
 #versus .vd-select .vd-arrow { background: #443767; box-shadow: inset 0 1px #9485c8, inset 0 -3px #30244e; }
@@ -441,13 +444,6 @@
 #versus .vd-select footer button { border: 0; clip-path: var(--sv-notches); }
 #versus .vd-select footer .sv-go { box-shadow: var(--sv-gilt); }
 #versus :is(.vd-select,.sv-duel-result) footer .sv-back { box-shadow: inset 0 2px white, inset 0 -4px #b699da; border: 0; }
-#versus .vd-select footer .sv-go::after {
-  content: "";
-  width: .64em;
-  height: .87em;
-  background: var(--night);
-  clip-path: polygon(0 0,100% 50%,0 100%);
-}
 #versus .vd-shop {
   position: relative;
   flex: 1;
@@ -515,7 +511,16 @@
 .vd-conditions span:first-child { color: var(--gold); }
 .vd-conditions span + span { padding-inline-start: .5em; border-inline-start: 1px solid #aa97de; }
 .vd-settings[data-cpu] > b { flex: none; white-space: nowrap; }
-.vd-settings[data-cpu] > b::after { content: " ▶"; font-size: .7em; }
+.vd-settings[data-cpu] > b::after {
+  content: "";
+  display: inline-block;
+  margin-left: .4em;
+  width: 6px;
+  height: 11px;
+  background: currentColor;
+  -webkit-mask: var(--dot-next) center / 100% 100% no-repeat;
+  mask: var(--dot-next) center / 100% 100% no-repeat;
+}
 #versus .vd-select footer .sv-go { padding-right: 4cqw; }
 #versus .vd-select footer .sv-go::after { right: 6%; }
 
@@ -556,7 +561,7 @@
   overscroll-behavior: contain;
 }
 #versus .vd-fields .vd-venue { height: 74px; }
-.vd-fields .vd-shop span img { width: 6.8cqw; height: 6.8cqw; }
+.vd-fields .vd-shop span img { width: 6.8cqw; height: 6.8cqw; margin-left: -2.6cqw; } /* 長い店の名に場所を譲る */
 @container (width < 352px) {
   .vd-fields .vd-shop .vd-crest { display: none; }
   #versus .vd-fields .vd-shop { grid-template-columns: 0 1fr auto; }
@@ -639,7 +644,7 @@
   color: var(--taste);
   font-size: 12px;
 }
-.vd-tour-map th svg { width: 22px; height: 22px; display: block; margin: 0 auto 2px; }
+.vd-tour-map th svg { display: block; margin: 0 auto 4px; }
 .vd-tour-map td { padding: 0; }
 .vd-tour-shop {
   width: 100%;
@@ -983,27 +988,50 @@
 /* 共通のカウント位置を保ち、数字が重なる間だけパッドの表示を抑える。 */
 .vtc[data-step="dodge"]:has(.vd-opponent):has(> .vtc-count:not([hidden])) .vtc-dodge-layouts { opacity: .06; }
 
-/* 配合中は採点が動かない。ランクの位置に相手の進み具合と接続状態を残す。 */
-.vtc[data-step="mix"]:has(.vd-opponent) .vtc-rank { visibility: hidden; }
-/* ランク札の代わりに出る対戦相手の欄から、秤の下端まで温度帯を広く見せる。 */
-.vtc[data-step="mix"]:has(.vd-opponent) > .vtc-thermo {
-  --gauge-top: calc(var(--mix-top) + max(var(--mix-key), 5.1 * var(--u)) + .9 * var(--u));
-}
+/* 配合だけ相手と接続状況を操作ボタンの下へ。中央の器と右の自分の評価を空ける。 */
 .vtc[data-step="mix"] .vs-foe.vd-opponent {
-  width: calc(100% - 2 * var(--draw-gauge-left));
+  width: var(--mix-side);
+  left: var(--mix-edge);
+  justify-content: space-between;
+  gap: 2px;
   & .vs-judges { order: -1; }
+  & .vd-stamp-open {
+    margin: 0;
+    width: max(52px, 5.1 * var(--u));
+    height: 100%;
+    padding: 2px 0;
+    white-space: nowrap;
+    & svg { width: 22px; }
+  }
+  & :is(.vs-foe-say, .vd-live) {
+    position: absolute;
+    inset: calc(100% + 6px) 0 auto;
+    width: 100%;
+    margin: 0;
+  }
   & .vs-foe-say {
     display: flex;
-    flex: none;
-    margin-left: auto;
-    width: max(82px,10 * var(--u));
-    height: max(36px, 4.4 * var(--u));
-    clip-path: none;
     flex-direction: column;
     gap: 0;
-    letter-spacing: -.045em;
+    height: max(34px, 4.1 * var(--u));
+    clip-path: none;
     line-height: 1.25;
     & b { padding-block: 0; }
+  }
+  /* 顔・選手名と工程・相手のランクを別の行にし、スタンプにも名前の全幅を渡す。 */
+  & .vd-live {
+    --portrait: max(19px, 2.1 * var(--u));
+    --badge: max(19px, 2.1 * var(--u));
+    height: max(50px, 5.1 * var(--u));
+    font-size: max(12px, 1.25 * var(--u));
+    & .vd-live-face { grid-row: 1; }
+    & .vd-live-name { grid-column: 2 / 4; }
+    & .vd-live-step { grid-column: 1 / 3; }
+    & .vd-live-grade { grid-row: 2; }
+    & .vd-live-rail { grid-column: 1 / 4; }
+    & .vd-bubble:not(:empty) { inset: 2px; }
+    & .vd-bubble .vd-emote { height: var(--portrait); }
+    & .vd-bubble b { white-space: nowrap; font-size: 12px; }
   }
 }
 @container vtshell (width < 365px) {
@@ -1138,7 +1166,7 @@
 .vd-maker i { display: flex; align-items: center; font-style: normal; }
 .vd-maker i strong { order: -1; color: #ffdf70; margin-right: .12em; }
 .vd-maker i:last-child strong { color: #d9b3ff; }
-.vd-maker svg { display: block; width: 1.12em; margin-right: .14em; color: var(--ink); }
+.vd-maker svg { display: block; margin-right: 1px; color: var(--ink); }
 .vtc[data-step="mix"] .vtc-coach .vtc-say:has(.vd-maker) {
   padding: 0;
   overflow: hidden;
@@ -1330,7 +1358,6 @@ body > .vd-score > b { font-size: 1.3em; }
   border: 2px solid #ffdf60; border-radius: 14px; background: #391565;
   color: #ffeb80; font: 900 12px/1 var(--font); box-shadow: 0 3px #190d2d;
 }
-.vd-stamp-open svg { width: 26px; }
 .vd-stamps > .vd-stamp-open { position: absolute; left: 56%; top: max(6px, env(safe-area-inset-top)); }
 body:has(.battle-vs) .vd-stamps > .vd-stamp-open { left: auto; right: 3%; }
 body:has(.vd-lobby) .vd-stamps > .vd-stamp-open { left: 50%; translate: -50%; top: 24%; }
@@ -1428,7 +1455,10 @@ body:has(.sv-duel-result,.vd-lobby,.vtc:where([data-step="mix"],[data-step="pack
   & b { flex: 1; text-align: center; margin: -1.25em 0 0 -.25em; font-size: clamp(12px,calc(var(--sv-width) * .036),16px); }
   & small { position: absolute; right: 30%; translate: 50%; bottom: 6%; z-index: 1; padding: 1px 4px; }
 }
-body:has(.vtc[data-step="mix"]) .vd-stamps > .vd-bubble:not(:empty) { left: auto; right: 1%; }
+body:has(.vtc[data-step="mix"]) .vd-stamps > .vd-bubble:not(:empty) {
+  top: calc(max(env(safe-area-inset-top), 8px) + 50px);
+  width: 30%;
+}
 body:has(.sv-duel-result .vd-score) .vd-bubble:not(:empty) { top: calc(5.5% + var(--sv-safe-t)); }
 body:has(.vd-lobby) .vd-bubble:not(:empty) { top: 24%; }
 body:has(.sv-duel-result,.vd-lobby) .vd-bubble[data-seat="1"] { left: auto; right: 1%; }
@@ -1441,7 +1471,7 @@ body:has(.vd-bubble[data-seat="1"]:not(:empty)) .sv-dr-player.is-winner[data-sea
 .vd-opponent .vd-stamp-open { position: relative; }
 .vd-opponent .vd-stamp-open::after { content: ""; position: absolute; inset: -5px -3px; }
 
-/* 友達対戦の相手欄。操作中は上段に固定し、配合ではこれまで通り右に置く。 */
+/* 友達対戦の相手欄。配合では左の操作ボタンの下に置く。 */
 .vtc:not([data-step="mix"]) .vd-opponent:has(.vd-live) {
   width: max(230px, 26.1 * var(--u)); max-width: calc(100% - var(--draw-gauge-left) - 8.5 * var(--u));
 }
@@ -1458,7 +1488,6 @@ body:has(.vd-bubble[data-seat="1"]:not(:empty)) .sv-dr-player.is-winner[data-sea
   border-radius: 8px; text-align: center; white-space: nowrap;
   font: 900 max(12px,1.47 * var(--u))/1 var(--font); letter-spacing: -.065em; color: white;
 }
-.vtc[data-step="mix"] .vd-live { flex: 0 0 max(134px,15 * var(--u)); margin-left: auto; }
 .vd-live-face { grid-row: 1 / 4; width: 100%; height: 100%; min-height: 0; object-fit: cover; border-radius: 5px; background: var(--foe); }
 .vd-live-name, .vd-live-step { grid-column: 2; align-self: center; overflow: hidden; text-overflow: ellipsis; }
 .vd-live-name { color: var(--foe); grid-row: 1; }

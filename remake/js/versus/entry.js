@@ -16,7 +16,7 @@ import { judgesButton } from "./judges-button.js";
 import { castArt, castName } from "./cast.js";
 import { victoryMark } from "./victory-mark.js";
 import { FINAL, TRUE_FINAL, RIVALS, rivalsForRound, FLAVORS, nextRound, loadProgress, canSelectFighter,
-  nextOpponent, completeMatch, isFirstMatch, isFinalBattle, storyBoss, lossCount, SSS_SCORE } from "./rules.js";
+  nextOpponent, completeMatch, isFirstMatch, isFinalBattle, storyBoss, lossCount } from "./rules.js";
 import { maybeTutorial, openGacha } from "./gacha.js";
 import { coinIcon, coinReward } from "./coins.js";
 import { VS_OFFICIAL_X_URL } from "./links.js";
@@ -513,7 +513,7 @@ function choose(fresh = false) {
     ]));
   }
   const menu = el(final ? "section.sv-select.is-final" : "section.sv-select", [
-    el("header", [el("h1", final ? "決勝戦" : "相手を選べ"),
+    el("header", [el("h1", selected.id === TRUE_FINAL.id ? "最終決戦" : final ? "決勝戦" : "相手を選べ"),
       el("span.sv-course-tag", storyDifficulty(progress.difficulty).label), tally]),
     el("div.sv-roster", [grid, final && finalCard()]), hint, controls,
   ]);
@@ -676,7 +676,7 @@ async function battle(rival, retry = false) {
 function victoryTip(rival) {
   if (rival.id === TRUE_FINAL.id) return progress.elapsedMs == null
     ? "最後に勝利の一台を記念カードに！" : "最後にクリアタイム入りの記念カード！";
-  if (rival.id === FINAL.id) return "博士に勝った！ 次は黒い試作と勝負！";
+  if (rival.id === FINAL.id) return "博士に勝った！ ……奥で 何か動いてる？";
   if (RIVALS.every(shop => progress.defeated.includes(shop.id))) return "4店撃破！ 次は差出人と勝負！";
   return "次はどの店に この味を持ち込もう？";
 }
@@ -712,13 +712,13 @@ function scorePanel(rival, match, game, reviewing, focusVote) {
   const quality = !failed && el("span.sv-quality", [
     el("span", "一台の出来"),
     el("b", [
-      Number(score.toFixed(1)) + "点",
+      Math.round(score * 10) / 10 + "点",
       el("img", {
         src: rankUrl(grade), alt: "ランク " + grade,
         onerror: event => event.currentTarget.replaceWith(el("i", { text: grade, "aria-label": "ランク " + grade })),
       }),
     ]),
-    grade === "SS" && el("small", "SSSまであと" + Number((SSS_SCORE - score).toFixed(1)) + "点"),
+    match.sssHint && el("small", match.sssHint),
   ]);
   // 得票欄は開票時と同じく、はじめが黄・相手がピンク。同票の決選結果は票数に加えない。
   const scoreName = rival.id === TRUE_FINAL.id ? "ダークメカ" : rival.name;

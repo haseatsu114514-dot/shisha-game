@@ -16,7 +16,7 @@ import { bgmLevel, setBgmLevel } from "./bgm.js";
 import { guestPortrait, judgePortrait, selectionPortrait, visitorOf } from "./guests.js";
 import { guestBookButton, rememberGuestLine } from "./story-guests.js";
 import { FINAL, TRUE_FINAL, RIVALS, lossCount } from "./rules.js";
-import { scenes, coach, shopIntro, winLines, lossLines, ending as epilogue } from "./script.js";
+import { scenes, coach, shopIntro, winLines, lossLines, ending as epilogue, awakening } from "./script.js";
 
 // 常連は席から呼び名・色・顔札を引き、立ち絵は直前の話者を残す。
 const SEATS = { a: 0, b: 1, c: 2, all: 0 };
@@ -94,7 +94,7 @@ export function outro(rival, outcome) {
 }
 
 /** 全員に勝った夜。leap＝とばした時に始まるもの。 */
-export function ending(progress, leap) {
+export async function ending(progress, leap) {
   const { regulars, brief, lines, title, ...shop } = epilogue;
   const judges = [
     // 四店の常連が混ざるので、あだ名を名前にし、どの店の人かを添える。
@@ -111,7 +111,11 @@ export function ending(progress, leap) {
   const losses = Math.max(0, Math.round(lossCount(progress))); // 壊れた記録でも、会話に端数や負の数を出さない
   // 店に来るのは四店の店主と博士。試作機の分まで博士を二度映さない。
   const script = lines(losses, progress.defeated.filter(id => id !== TRUE_FINAL.id));
-  return play({ ...shop, judges }, openingLines(script, brief), { leap, title, introduce: true });
+  const read = await play({ ...shop, judges }, openingLines(script, brief), { leap, title, introduce: true });
+  // とばした時と「会話を短く」の時は、研究所の幕後も一緒に省く。
+  if (!read || shortMode()) return;
+  const { title: later, lines: words, ...lab } = awakening;
+  await play({ ...lab, judges: [FINAL] }, words, { leap, title: later });
 }
 
 // はじめの視線。店の中を見渡して、一人ずつ目が合う。台本では、表情の場所に見る順の id を並べる。
@@ -340,13 +344,15 @@ function showSheet(frame, log, resume, line, rival) {
 
 // 早送りは一枚をこれだけ見せて次へ。誰が話しているかは分かり、一場面が3秒ほどで終わる。
 const FAST_MS = 140;
+const READ = "read"; // 最後の一枚まで進めて閉じた印
 // 自動で進む二つは、補助ボタンの ID をそのまま状態に使う。同時には働かない。
 const AUTO = "vn-auto", FAST = "vn-skip";
-const LEAP_ICON = '<svg class="vt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l11-7z" class="f"/><path d="M18.5 5.5v13"/></svg>';
+const LEAP_ICON = '<svg class="vt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l11-7z" fill="currentColor"/><path d="M18.5 5.5v13" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"/></svg>';
 
 /**
  * 会話を一場面。leap＝全部とばすボタンの行き先、introduce＝店主とはじめも、初めて話すときに肩書きを出す、
  * debut＝最初の立ち絵をゆっくり見せる、ready＝先に用意した一枚目、title＝幕が上がる前に暗い画面へ出す一行。
+ * 最後の一枚まで進めた時だけ true を返す（とばした時は false）。
  */
 async function play(rival, lines, { leap, introduce = false, debut = false, ready = null, brief = false, title = "" }) {
   // 立ち絵は少し先の台詞の分だけ用意する。全員ぶんを一度に頼むと、いま話す人の絵が後回しになる。
@@ -446,7 +452,7 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
   }
   function render() {
     if (!pages.length) {
-      if (++i === lines.length) return dialog.close();
+      if (++i === lines.length) return dialog.close(READ);
       summon(i + 3);
       const [speaker, line, face, alias] = lines[i];
       const who = speakerOf(rival, speaker, face);
@@ -544,4 +550,5 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
     stopWatching();
     dialog.remove();
   }
+  return dialog.returnValue === READ;
 }

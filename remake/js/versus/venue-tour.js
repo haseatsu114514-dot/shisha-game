@@ -1,6 +1,7 @@
 import { el } from "../core/util.js";
 import { GENRES } from "../core/flavor-genres.js";
 import { DRAW_LEVELS } from "../core/judge-preferences.js";
+import { tasteDot } from "./dot-icons.js";
 import { CREWS } from "./regulars.js";
 import { STAGE_CAST } from "./roster.js";
 import { favoriteTaste, stagesFor } from "./rules.js";
@@ -51,7 +52,7 @@ export function openVenueTour({ trigger, progress, current, onSelect, sound }) {
 
   const row = ([genre, style]) => el("tr", [
     el("th", { scope: "row", style: { "--taste": style.color } }, [
-      el("span", { "aria-hidden": "true", html: `<svg viewBox="0 0 24 24">${style.icon}</svg>` }),
+      el("span", { "aria-hidden": "true", html: tasteDot(genre) }),
       style.label,
     ]),
     ...DRAW_LEVELS.map(feel => {

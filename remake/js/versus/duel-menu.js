@@ -9,6 +9,7 @@ import { characterCrest } from "../vn/intro-graphic.js";
 import { FIGHTER_NAMES as names, RIVALS, loadProgress, stagesFor } from "./rules.js";
 import { STARTER_FIGHTERS } from "./roster.js";
 import { fighterArt } from "./cast.js";
+import { tasteDot } from "./dot-icons.js";
 import { withDuelPortraits } from "./duel-judge-art.js";
 import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { rivalTools } from "./duel-tools.js";
@@ -63,9 +64,9 @@ function nameTag(p) {
 function tasteMarks(id) {
   const tastes = SPECIALTIES[id];
   const traits = tastes ? tastes.map((key, i) => {
-    const { icon, color, name } = GENRES[key];
+    const { color, name } = GENRES[key];
     return el("i", { style: { "--ink": color }, title: name + (i ? "が苦手" : "が得意") }, [
-      el("span", { "aria-hidden": "true", html: `<svg viewBox="0 0 24 24">${icon}</svg>` }),
+      el("span", { html: tasteDot(key) }),
       el("span", name), el("strong", { "aria-label": i ? "苦手" : "得意" }, i ? "▼" : "▲"),
     ]);
   }) : "バランス型・補正なし";

@@ -33,8 +33,9 @@ const rooms = {
 };
 
 // 先読みと見渡しも同じ絵を使う。専用画像が届かなければ元の店舗絵に戻す。
-export function backdrop({ bg }) {
-  if (!Object.hasOwn(rooms, bg)) return el("img.vt-bgimg", { src: bgUrl(bg), alt: "" });
+// night＝灯りを落とした部屋。昼の絵を暗くして見せる（css/versus-story.css）。
+export function backdrop({ bg, night }) {
+  if (!Object.hasOwn(rooms, bg)) return el("img.vt-bgimg", { src: bgUrl(bg), alt: "", dataset: night ? { night: "" } : {} });
   const image = el("img.vt-bgimg", { alt: "", dataset: { room: bg } });
   image.addEventListener("error", () => {
     delete image.dataset.room;
