@@ -9,6 +9,12 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2027-01-02 フレンドバトルの待機画面の二人を大きくする（VSF89）
+
+| ID | 状態 | オーナー要望・対応 |
+|---|---|---|
+| VSF89 | ✅ 本PR | **「フレンドバトルのこれ真ん中のやつ上のスペース気になる　位置やサイズ調整を」**（待機画面の写真つき） → 二人の頭の上が枠の高さの4分の1ほど空いていたので、絵を大きくして上へ寄せた（ドット絵の選手は約1.3倍、ほかの選手は約1.1倍）。置く高さを頭の大きさから決め、画面の縦の長さが変わっても空かないようにした。VSの印は顔にかからない高さへ、提供後の待機中に出る「スタンプ」ボタンは枠の上の境目へ動かした |
+
 ## 2027-01-02 水煙VSのストーリーを直す: 四店の循環・ダークメカ・「ついに完成したぞ」（VSF80〜88）
 
 ストーリーの添削で出した「先に直したい7つ」と、決めてほしいことのうちA（四店の好み）・C（メカ戦の決め台詞）への返事。B（野煙先輩の語録）とD（ダークウーメンの表記）は今のまま。作業中に #6522・#6527・#6529・#6534・#6537 が先に入ったので、重なった所は新しい形に合わせた。
