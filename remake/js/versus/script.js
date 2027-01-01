@@ -212,7 +212,7 @@ export const scenes = {
       ["hajime", "博士にも 勝ちます！"],
     ],
     win: [
-      ["dr_charcoal", "おかげで ついに完成したぞ！", "smile"],
+      ["dr_charcoal", "おかげで ついに完成したよ！", "smile"],
       ["dr_charcoal", "私の負けだ いい熱だったよ 逢縁くん", "smile"],
       ["naru", "よっしゃあ！ ……って 俺も負けた側だったわ", "excited"],
       ["ageha", "ハジメっち 最強じゃん！ よーし アイスおごっちゃう！", "smile"],

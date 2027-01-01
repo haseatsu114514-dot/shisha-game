@@ -48,7 +48,7 @@ function coachFor(cs, { first, retry, judges, avatar, review = false }) {
     if (first) return `予想は「${label}」ですッ！\n` + (n ? `好みが合うのは${n}人です♪` : "好みが合う人はいませんね〜");
     return `予想は「${label}」\n` + (n ? `好みが合うのは${n}人だ` : "好みが合う人はいないな");
   };
-  const mixTip = line("mix", "枠のハートはみんなの好み！\n斜め2つの方が強いですッ♪", "枠内は全体の好みだ\n斜め2つの方が強いぞ");
+  const mixTip = line("mix", "枠のハートはみんなの好み！\n斜め2つの方が強いですッ♪", "枠内は全体の好みだ\n斜め2つの方が強い");
   const clearArea = Number.isFinite(refreshEffect(cs).radius) ? "ハートの周り" : "画面全体";
   function lesson(brief, instructions, compact = !review && (retry || !!voice)) {
     const lines = compact ? [[instructions[0][0], brief]] : instructions;
@@ -59,8 +59,8 @@ function coachFor(cs, { first, retry, judges, avatar, review = false }) {
   const lessonHelp = {
     water: lesson(line("water", "点線の間で指を離すッ！ 多ければ「こぼす」！", "点線の間まで「注ぐ」 多ければ「こぼす」だ"), [
       ["band", first ? "黄色い点線の間が適量です♪ 多いほど 重い吸い感ですッ！" : "水が多いほど吸い感は重くなる"],
-      ["suction", first ? "三角は審査員の好みですッ♪ ピッタリじゃなくても大丈夫！" : "三角は審査員の好みだ 少しずれても大丈夫だぞ"],
-      ["suction", first ? "三角の近くなら高得点！ お隣の段でも加点ですよ〜♪" : "三角の近くなら高得点だ 隣の段でも加点されるぞ"],
+      ["suction", first ? "三角は審査員の好みですッ♪ ピッタリじゃなくても大丈夫！" : "三角は審査員の好みだ 少しずれても大丈夫"],
+      ["suction", first ? "三角の近くなら高得点！ お隣の段でも加点ですよ〜♪" : "三角の近くなら高得点だ 隣の段でも加点される"],
       [() => judges.button, first ? "審査員の好みを見たい時は ここですッ！" : "審査員の好みは ここでいつでも見られる"],
       ["hold", first ? "「注ぐ」も「こぼす」も長押しですッ！ 離すと止まります" : "長押しで注ぐ 多ければ少しこぼそう"],
     ]),
@@ -83,7 +83,7 @@ function coachFor(cs, { first, retry, judges, avatar, review = false }) {
     holes: lesson(line("holes", "輪と◆が重なったら「刺す」！\n「今離す」でパッと離してね♪", "輪と◆が重なったら「刺す」\n「今離す」でサッと離そう"), [
       [["cards", "foil"], first ? "穴が多いほど軽く 少ないほど重くなりますよ〜♪" : "まずは配置を選ぼう 穴が多いほど軽く吸える"],
       ["aim", first ? "針先の輪が◆に重なったら 下の「刺す」を長押ししてね♪" : "針先の輪が◆に重なったら 下の「刺す」を長押ししよう"],
-      ["hold", first ? "線が伸びて穴が広がりますよ♪\n毎回、押す長さをそろえてね♪" : "線が伸びて穴が広がるぞ\n毎回、押す長さをそろえよう"],
+      ["hold", first ? "線が伸びて穴が広がりますよ♪\n毎回 押す長さをそろえてね♪" : "線が伸びて穴が広がる\n毎回 押す長さをそろえよう"],
       ["release", first ? "「今離す」が出たらすぐ離して\n二重丸なら穴は標準の大きさ♪" : "「今離す」が出たらすぐ離そう\n二重丸なら穴は標準の大きさだ"],
       ["over", first ? "「押しすぎ」は穴が大きい合図\n線が一周したら「長すぎる」！" : "「押しすぎ」は穴が大きい合図\n線が一周すると「長すぎる」だ"],
     ], false),
@@ -164,7 +164,7 @@ function coachFor(cs, { first, retry, judges, avatar, review = false }) {
       if (id === "pack" && step?.selected) {
         const now = drawLabel(drawResistance({ ...cs, pack: step.selected.value, holes: null }));
         if (voice) return voice.packed(now);
-        return first ? `水と詰め方で「${now}」ですッ！ 次の穴でも動きますよ〜♪` : `水と詰め方で「${now}」 穴でもう一度動かせるぞ`;
+        return first ? `水と詰め方で「${now}」ですッ！ 次の穴でも動きますよ〜♪` : `水と詰め方で「${now}」\n穴でもう一度動かせる`;
       }
       if (id === "holes" && step?.phase === "choose") {
         const [, done] = step.draw?.split("：") ?? [];
