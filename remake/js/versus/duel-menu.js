@@ -4,7 +4,7 @@ import { bgUrl, faceIconUrl } from "../core/data.js";
 import { characterArtStem } from "../core/portrait-resolver.js";
 import { GENRES } from "../core/flavor-genres.js";
 import { characterCrest } from "../vn/intro-graphic.js";
-import { FIGHTER_NAMES as names, RIVALS, loadProgress, stagesFor } from "./rules.js";
+import { FIGHTER_NAMES as names, RIVALS, duelStage, loadProgress, stagesFor } from "./rules.js";
 import { STARTER_FIGHTERS } from "./roster.js";
 import { fighterArt } from "./cast.js";
 import { withDuelPortraits } from "./duel-judge-art.js";
@@ -22,13 +22,15 @@ export const shortName = id => id === "kuraudo" ? "クラウド" : id === "dr_ch
 const formatLabel = n => n === 1 ? "1戦勝負" : "3本勝負";
 export const errors = {
   expired: "部屋が閉じました 新しい合言葉で遊べます", forbidden: "この席には戻れません",
+  taken: "この合言葉は使用中です　別の合言葉を選んでください",
   full: "この部屋は満席です", invalid: "名前と合言葉を確認してください",
   busy: "少し待ってから もう一度お試しください", phase: "部屋の状況を確認しています",
   network: "対戦サーバーに接続できません 通信を確認してください",
+  version: "対戦ルールが更新されました ページを再読み込みしてください",
   locked: "くじで解放",
 };
 const key = "suien_versus_player_v1";
-export const shopOf = id => stagesFor(loadProgress()).find(r => r.id === id) ?? RIVALS.find(r => r.id === id);
+export { duelStage as shopOf };
 export const button = (cls, text, onclick) => el("button." + cls, { type: "button", text, onclick });
 const focusOn = node => node.focus({ preventScroll: true });
 
@@ -181,12 +183,12 @@ function setup(ui, config) {
     const code = el("input", { type: "text", maxlength: 6, autocapitalize: "characters", autocomplete: "off",
       value: config.code, placeholder: "合言葉6文字", "aria-label": "合言葉", spellcheck: "false", enterkeyhint: "go",
       onkeydown: e => {
-        if (e.key === "Enter" && !e.isComposing && code.value.trim()) start("join");
+        if (e.key === "Enter" && !e.isComposing && code.value.trim()) start(config.roomAction);
       } });
     function resetCode() {
       code.value = config.code = "";
       ui.consumeInvite();
-      codeChanged();
+      updateAction();
     }
     const clear = button("vd-clear", "消す", () => {
       sound("cursor");
@@ -203,6 +205,17 @@ function setup(ui, config) {
     const board = el("div.vd-pair");
     const cast = el("div.vd-cast", { role: "group", "aria-label": "キャラを選ぶ" });
     const room = el("div.vd-online");
+    const roomMode = el("div.vd-row.vd-series", { role: "group", "aria-label": "部屋" }, [
+      el("b", "部屋"),
+      ...["create", "join"].map(action => el("button", {
+        type: "button", dataset: { roomAction: action }, onclick() {
+          sound("cursor");
+          config.roomAction = action;
+          if (action === "create" && ui.invite) ui.consumeInvite();
+          refresh();
+        },
+      }, action === "create" ? "作る" : "参加")),
+    ]);
     const owner = el("b");
     const levels = Object.entries(CPU_DIFFICULTIES).map(([id, { label }]) => {
       const pick = button("vd-level", label, () => { config.skill = id; sound("cursor"); updateLevel(); });
@@ -234,29 +247,28 @@ function setup(ui, config) {
       focusOn(stage.querySelector(delta > 0 ? ".next" : ".prev"));
     };
 
-    // 合言葉を入れた時は相手の会場に参加する。部屋作成と参加を同じ位置で切り替える。
-    const joining = () => config.friend && !!code.value.trim();
+    // 作成側は合言葉を指定しても1Pのまま。空欄ならサーバーが自動で決める。
+    const joining = () => config.friend && config.roomAction === "join";
     const enter = button("sv-go", "勝負開始", () => start(!config.friend ? "cpu" : joining() ? "join" : "create"));
-    function codeChanged() {
-      // 作成と参加が切り替わる時だけ、左右の選手を入れ替える。
-      if (Number(joining()) !== ownSeat) refresh();
-      else updateAction();
-    }
     function updateAction() {
       const join = joining();
       format.hidden = stage.hidden = join;
       for (const b of format.querySelectorAll("button")) {
         b.setAttribute("aria-pressed", String(config.bestOf === Number(b.dataset.bestOf)));
       }
-      clear.hidden = !join;
+      for (const b of roomMode.querySelectorAll("button")) {
+        b.setAttribute("aria-pressed", String(config.roomAction === b.dataset.roomAction));
+      }
+      code.placeholder = join ? "相手の合言葉" : "空欄で自動発行";
+      clear.hidden = !code.value.trim();
       enter.classList.toggle("vd-join", join);
       enter.textContent = !config.friend ? "勝負開始" : join ? "参加する" : "部屋を作る";
       guide.textContent = !config.friend ? "1P・2Pの絵で切替　▲得意　▼苦手"
-        : join ? "招待を受けたお店で対戦" : "合言葉の入力は「設定」から";
+        : join ? "招待を受けたお店で対戦" : "合言葉の指定・参加は「設定」から";
       delete notice.dataset.warning;
-      notice.textContent = join ? "相手のお店とルールで対戦！"
+      notice.textContent = config.friend ? "半角英数字6文字　I・O・0・1は使えません"
         : config.bestOf === 3 ? "先に2勝！ 引き分けは同じ店で再戦"
-        : config.friend ? "招待を受けたら合言葉を入力" : "左右の矢印で対戦するお店を変更";
+        : "左右の矢印で対戦するお店を変更";
       updateConditions();
     }
     const heading = el("h1", "選手選択");
@@ -302,7 +314,7 @@ function setup(ui, config) {
       cast.dataset.side = active;
       updateLevel();
       difficulty.hidden = config.friend;
-      room.hidden = !config.friend;
+      roomMode.hidden = room.hidden = !config.friend;
       info.dataset.char = target.character;
       info.dataset.side = active;
       badge.textContent = (active + 1) + "P";
@@ -345,11 +357,11 @@ function setup(ui, config) {
       next.focus();
       next.click();
     });
-    code.oninput = () => code.value.trim() ? codeChanged() : resetCode();
+    code.oninput = () => code.value.trim() ? updateAction() : resetCode();
     name.oninput = () => {
       if (notice.hasAttribute("data-warning")) updateAction();
     };
-    room.append(el("label.vd-pass", [el("b", "参加"), code]), clear);
+    room.append(el("label.vd-pass", [el("b", "合言葉"), code]), clear);
     const seat = savedRoom();
     if (seat && friends) room.append(button("vd-resume", "部屋に戻る　" + seat.code, () => start("state")));
     // 選択はその場で反映。名前の欄へ自動フォーカスしてキーボードを出さない。
@@ -357,7 +369,7 @@ function setup(ui, config) {
     close.autofocus = true;
     const options = el("dialog.vd-options", { "aria-label": "対戦設定" }, [
       el("h2", "対戦設定"),
-      el("div.vd-fields", [el("label.vd-row.vd-name", [owner, name]), difficulty, format, stage, room, notice]),
+      el("div.vd-fields", [el("label.vd-row.vd-name", [owner, name]), difficulty, roomMode, room, format, stage, notice]),
       close,
     ]);
     function showOptions() {
@@ -412,7 +424,7 @@ function setup(ui, config) {
         name.focus();
         return;
       }
-      if (action === "join" && !validCode(config.code)) {
+      if ((action === "join" || (action === "create" && config.code)) && !validCode(config.code)) {
         warn("合言葉は半角英数字6文字　I・O・0・1は使えません");
         code.focus();
         return;
@@ -433,7 +445,8 @@ function setup(ui, config) {
         // 別の合言葉で参加する時は、再読込で元の招待が入力内容を上書きしないようにする。
         if (action === "join" && ui.invite && config.code !== ui.invite.toUpperCase()) ui.consumeInvite();
         const result = action === "cpu" ? true : await openRoom(action, action === "state" ? seat :
-          { ...player, ...(action === "join" ? { code: config.code } : { shop: config.rival.id, seat: config.rival.seat, bestOf: config.bestOf }) });
+          { ...player, ...(config.code && { code: config.code }),
+            ...(action === "create" && { shop: config.rival.id, seat: config.rival.seat, bestOf: config.bestOf }) });
         if (action !== "state") {
           config.player = player;
           try { localStorage.setItem(key, JSON.stringify(player)); } catch { /* 保存できなくても続行 */ }
@@ -467,15 +480,16 @@ export async function playDuelMenu(ui) {
   const retry = ui.friends && pendingSelection(ui.invite);
   const friend = !!(ui.invite || (ui.friends && (retry || savedRoom())));
   const config = { player: profile(), cpu: { name: "なる", character: "naru" }, skill: "normal", bestOf: 1,
-    rival: RIVALS[0], friend, code: ui.invite ?? "" };
+    rival: RIVALS[0], friend, roomAction: ui.invite ? "join" : "create", code: ui.invite ?? "" };
   let restoreShop = false;
   if (retry && validName(retry.name) && Object.hasOwn(names, retry.character)
-      && (retry.code || shopOf(retry.shop))) {
+      && (retry.shop ? stagesFor(loadProgress()).some(r => r.id === retry.shop) : retry.code)) {
     config.player = { name: retry.name, character: retry.character };
     config.code = retry.code ?? "";
+    config.roomAction = retry.shop ? "create" : "join";
     config.bestOf = retry.bestOf ?? 1;
     if (retry.shop) {
-      config.rival = withSeat(shopOf(retry.shop), retry.seat);
+      config.rival = withSeat(duelStage(retry.shop), retry.seat);
       restoreShop = true;
     }
   }
@@ -488,6 +502,7 @@ export async function playDuelMenu(ui) {
     if (!start) return;
     const game = await ui.prepare();
     await game.freeBattle(ui, config, start);
-    config.rival = withSeat(shopOf(config.rival.id), drawSeat());
+    if (!config.code) config.roomAction = "create";
+    config.rival = withSeat(duelStage(config.rival.id), drawSeat());
   }
 }

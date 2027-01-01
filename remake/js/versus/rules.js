@@ -382,6 +382,10 @@ export function stagesFor(progress) {
   return [...RIVALS, ...unlockedStages(progress, RIVALS[0].judges)];
 }
 
+// 店の選択は手元の解放状況に従う。招待・開票では主催者が選んだ店を両席で同じように復元する。
+const duelStages = stagesFor({ unlocks: GACHA_CAST.map(row => row.id) });
+export const duelStage = id => duelStages.find(stage => stage.id === id);
+
 // 選手選択・結果・挑戦状・通信で共通の名簿。対戦専用のクラウドは攻略の四店に加えない。
 export const FIGHTER_NAMES = {
   hajime: "はじめ",

@@ -7319,7 +7319,7 @@ await sourceStageSuite(part ? `look_vertical_${part}` : "look_vertical", async (
       const player = JSON.stringify({ name: "テスト", character: "minto" });
       localStorage.setItem("suien_versus_v1", progress);
       localStorage.setItem("suien_versus_player_v1", player);
-      sessionStorage.setItem("suien_versus_room_v1", room);
+      sessionStorage.setItem("suien_versus_room_v2", room);
       const entry = makeCpuEntry("naru", "normal", RIVALS[0], () => .5);
       const link = name => new URL(ghostUrl({ name, character: "naru", icon: "adam", line: 0, reveal: false, shop: RIVALS[0].id, entry })).hash;
       return { hash: link("挑戦者"), nextHash: link("次の挑戦者"), progress, player };
@@ -7356,6 +7356,6 @@ await sourceStageSuite(part ? `look_vertical_${part}` : "look_vertical", async (
     assert.equal(new URL(page.url()).search, "?friends=1");
     assert.deepEqual(requests, []);
     assert.deepEqual(await page.evaluate(() => [localStorage.getItem("suien_versus_v1"),
-      localStorage.getItem("suien_versus_player_v1"), sessionStorage.getItem("suien_versus_room_v1")]), [progress, player, saved]);
+      localStorage.getItem("suien_versus_player_v1"), sessionStorage.getItem("suien_versus_room_v2")]), [progress, player, saved]);
   }, { ...TALL, pageEntry: new URL("versus.html", baseURL).href, pageReadySelector: ".sv-free" });
 }, { acknowledgeGrowth: false }); // 盤を自分で操作する（成長のお知らせを自動で閉じる仕組みは、開いた盤をすぐ閉じてしまう）
