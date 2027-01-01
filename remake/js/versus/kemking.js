@@ -115,14 +115,24 @@ export function cabinet({ setState, onTake, reduced }) {
 }
 
 export function awardCard() {
-  const face = el("img.sv-gacha-face", { alt: "" });
-  const foil = el("span.kk-foil");
-  const card = el("div.sv-gacha-card", [
-    el("img.kk-reverse", { src: part("card"), alt: "" }),
-    el("div.kk-front", [face, foil]),
-  ]);
+  const reverse = el("img.kk-reverse", { src: part("card"), alt: "" });
+  const front = el("div.kk-front");
+  const card = el("div.sv-gacha-card", [reverse, front]);
   const prepare = prize => {
     const src = art + "card/" + prize.id;
+    // 連続表示で前の選手が新しい名前と一緒に残らないよう、読込中は裏面を見せる。
+    const face = el("img.sv-gacha-face");
+    const foil = el("span.kk-foil");
+    front.replaceChildren(face, foil);
+    front.hidden = true;
+    reverse.style.transform = "none";
+    reverse.style.backfaceVisibility = "visible";
+    face.onload = face.onerror = () => {
+      if (face.parentNode !== front) return;
+      reverse.style.transform = "";
+      reverse.style.backfaceVisibility = "";
+      front.hidden = false;
+    };
     face.src = src + ".webp";
     face.alt = prize.name;
     // 人物、文字、バーコードを抜いた箔版だけが光る。コモンでは読み込まない。
