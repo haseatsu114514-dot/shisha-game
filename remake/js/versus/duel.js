@@ -5,7 +5,7 @@ import { duelFaceUrl } from "./duel-face.js";
 import { playBattleVersus } from "../chapters/battle-versus.js";
 import { CRAFT_GRADES } from "../craft/rank-hud.js";
 import { state } from "../core/state.js";
-import { FLAVORS, stats } from "./rules.js";
+import { FLAVORS, duelStage, loadProgress, stagesFor, stats } from "./rules.js";
 import { castArt } from "./cast.js";
 import { createJudgeData } from "./judge-data.js";
 import { rivalTools } from "./duel-tools.js";
@@ -15,15 +15,16 @@ import { compareEntries, makeCpuEntry, flavorEdge, SPECIALTIES, compareGhost, gh
 import { playChallenges, ghostRound } from "./ghost.js";
 import { nextGhostSeries, nextSeries, scoreSeries, seriesWinner, startingSeries } from "./duel-series.js";
 import { matchScore, showDuelResult } from "./duel-result.js";
-import { drawSeat, withSeat } from "./duel-panel.js";
+import { drawVenue, duelVenue } from "./duel-panel.js";
 import { createStamps } from "./duel-stamps.js";
 
-import { names, shortName, errors, shopOf, button, playableProfile, makerTag, poster, venue } from "./duel-menu.js";
+import { names, shortName, errors, button, playableProfile, makerTag, poster, showVenue, venue } from "./duel-menu.js";
 
 const readyCaption = `1戦勝負　葉${Object.keys(FLAVORS).length}種と機材3組は共通`;
 const stages = { water: "水入れ", mix: "配合", pack: "詰め", holes: "穴あけ", heat: "炭焼き", timer: "蒸らし", steam: "雑念回避", pull: "吸い出し" };
 const parts = Object.keys(stages);
-const roomShop = state => withSeat(shopOf(state.shop), state.seat);
+// くじで引いた店も含め、自分が持っている店。CPU戦の二戦目からは、この中から選ぶ。
+const ownShops = () => stagesFor(loadProgress()).map(shop => shop.id);
 
 // 工程はパート見出しの順。共有するのは制作中の目安だけで、配合・点数・票は開票まで伏せる。
 function liveStatus(player, { error, ended }) {
@@ -169,12 +170,12 @@ async function cpuBattle(ui, { player, cpu, rival, skill, bestOf, ghost }) {
     } finally { stamps.dispose(); }
     if (ghost) {
       series = nextGhostSeries(series);
-      rival = ghostVenue(shopOf(series.shops.at(-1)));
+      rival = ghostVenue(duelStage(series.shops.at(-1)));
     } else if (series) {
-      series = nextSeries(series, n => Math.floor(Math.random() * n));
+      series = nextSeries(series, n => Math.floor(Math.random() * n), ownShops());
       const shop = series.shops.at(-1);
       // 同じ店の再戦では審査員を残し、比較しながら配合を変えられるようにする。
-      if (shop !== rival.id) rival = withSeat(shopOf(shop), drawSeat());
+      if (shop !== rival.id) rival = drawVenue(shop);
     }
   } while (true);
 }
@@ -186,7 +187,7 @@ export async function playFree(ui, config, start) {
       ui.music("duel");
       // 登場・対戦中の顔は挑戦状のアイコン。審査には一台を作った本人を渡す。
       const cpu = { name: ghost.name, character: ghost.icon };
-      return cpuBattle(ui, { player, cpu, rival: ghostVenue(shopOf(ghost.shop)), bestOf: 3, ghost });
+      return cpuBattle(ui, { player, cpu, rival: ghostVenue(duelStage(ghost.shop)), bestOf: 3, ghost });
     });
   }
   if (start === true) return cpuBattle(ui, config);
@@ -202,8 +203,31 @@ function roomPanel(ui, room, action, entry) {
   return new Promise(resolve => {
     const { code, side, round, series } = room.state;
     const continuing = series && seriesWinner(series) === null;
-    const rival = roomShop(room.state);
+    const own = ownShops();
     const board = el("div.vd-pair");
+    const stage = el("div");
+    // 店は二人が準備を終えるまで替えられる。相手が持っている店も、同じ部屋にいる間は選べる。
+    let shown, picked, swapped = false;
+    function drawStage() {
+      const { shop, seat, bench, stages } = room.state;
+      const key = [shop, seat, bench].join();
+      if (shown === key) return;
+      swapped = shown !== undefined && shop !== picked;
+      shown = key;
+      showVenue(stage, duelVenue(room.state), action === "ready" && stages && change, ui.sound,
+        () => makerTag(room.state.players[side].character, side));
+    }
+    async function change(delta) {
+      if (busy) return;
+      const { shop, stages, series } = room.state;
+      // 三本勝負で使い終えた店には戻れない。
+      const used = series?.shops.slice(0, -1) ?? [];
+      const shops = stagesFor({ stages }).map(row => row.id).filter(id => !used.includes(id));
+      picked = shops.at((shops.indexOf(shop) + delta) % shops.length);
+      ui.sound("cursor");
+      await post("stage", { shop: picked });
+      picked = null;
+    }
     const message = el("p.vd-notice", { role: "status" });
     const codeButton = button("vd-code", null, async () => {
       const url = new URL("versus.html", location.href);
@@ -223,10 +247,10 @@ function roomPanel(ui, room, action, entry) {
     const phase = el("div.vd-phase", { role: "status" });
     const screen = el("section.vd-menu.vd-lobby", [
       el("header", series ? [matchScore(series)] : [el("h1", "FRIEND BATTLE"), el("b", (side + 1) + "P")]),
-      el("div.vd-body", [codeButton, board, venue(rival, null, ui.sound, () => makerTag(room.state.players[side].character, side)), phase, message]),
+      el("div.vd-body", [codeButton, board, stage, phase, message]),
       el("footer", [exit, send]),
     ]);
-    let busy = false, stopped = false, previous, manual, error, countdown;
+    let busy = null, stopped = false, previous, manual, error, countdown;
     const interval = setInterval(render, 200);
     function finish(next) {
       if (stopped) return;
@@ -236,21 +260,25 @@ function roomPanel(ui, room, action, entry) {
       document.querySelector("dialog.sv-judges-sheet[open]")?.close();
       resolve(next);
     }
-    async function request() {
+    function request() {
+      swapped = false;
+      return post(action, entry ? { entry } : action === "ready" ? { shop: room.state.shop } : {});
+    }
+    async function post(kind, payload) {
       if (busy || stopped) return;
-      busy = true;
+      busy = kind;
       manual = false;
       error = null;
       // 自動送信中の提供・再戦を、次のラウンドの「準備完了」として一瞬見せない。
       render();
       if (stopped) return;
       try {
-        await room.send(action, entry ? { entry } : {});
+        await room.send(kind, payload);
       } catch (e) {
         error = errors[e.message] ?? "接続できませんでした もう一度お試しください";
-        manual = true;
+        manual = kind === action;
       } finally {
-        busy = false;
+        busy = null;
         if (!stopped) render();
       }
     }
@@ -265,6 +293,8 @@ function roomPanel(ui, room, action, entry) {
         board.replaceChildren(poster(s.players, { side }));
         previous = !!other;
       }
+      drawStage();
+      for (const arrow of stage.querySelectorAll(".vd-arrow")) arrow.disabled = ended || s.phase !== "lobby";
       if (action === "ready") {
         for (const [i, tile] of board.querySelectorAll(".vd-player").entries()) {
           const ready = String(Boolean(!ended && s.players[i]?.ready && s.players[i].online));
@@ -287,10 +317,12 @@ function roomPanel(ui, room, action, entry) {
       if (room.error === "network") status = "再接続中…";
       const text = ended ? errors[room.error] : status;
       if (phase.textContent !== text) phase.textContent = text;
-      const caption = ended ? "" : manual ? error : action === "ready" ? (series ? "3本勝負　先に2勝で決着！" : readyCaption)
+      const caption = ended ? "" : error ? error
+        : action === "ready" ? (swapped ? "相手がお店を替えました" : !own.includes(s.shop) ? "相手のお店！ 一緒に遊ぶ間は使えるよ"
+          : series ? "3本勝負　先に2勝で決着！" : readyCaption)
         : action === "submit" ? "二人が提供したら開票！"
         : series?.draw ? "引き分け 同じお店でもう一度！" : "次の勝負ではお店と審査員が替わります";
-      message.toggleAttribute("data-warning", !!manual && !ended);
+      message.toggleAttribute("data-warning", !!error && !ended);
       if (message.textContent !== caption) message.textContent = caption;
       if (ended && !codeButton.hidden) {
         codeButton.hidden = true;
@@ -299,7 +331,7 @@ function roomPanel(ui, room, action, entry) {
       send.hidden = ended;
       send.disabled = ended || busy || done;
       send.textContent = done ? ({ready:"準備OK", submit:"提供済み", rematch:"申込済み"})[action]
-        : busy ? "送信中…" : manual ? "再送する" : "準備完了";
+        : busy === action ? "送信中…" : manual ? "再送する" : "準備完了";
     }
     ui.show(screen);
     render();
@@ -312,7 +344,7 @@ async function friendBattle(ui, room) {
   try {
     for (;;) {
       const { players, phase, side, series } = room.state;
-      const rival = roomShop(room.state);
+      const rival = duelVenue(room.state);
       if (phase === "lobby" || phase === "countdown") {
         if (!await roomPanel(ui, room, "ready")) break;
       } else if (phase === "playing") {

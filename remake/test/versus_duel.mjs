@@ -6,12 +6,12 @@ import { TOOL_SKINS } from "../js/core/tool-skins.js";
 import { useVersusGear } from "../js/versus/gear-art.js";
 import { rivalTools } from "../js/versus/duel-tools.js";
 import { waterResistance } from "../js/craft/water.js";
-import { RIVALS, awardCoins, freshProgress, judge, loadProgress, nextRound, saveProgress } from "../js/versus/rules.js";
+import { LEAF_TASTES, RIVALS, awardCoins, favoriteTaste, freshProgress, judge, loadProgress, nextRound, saveProgress } from "../js/versus/rules.js";
 import { createPlayTimer } from "../js/versus/timer.js";
 import { pullGacha, reserveDraw } from "../js/versus/gacha-draw.js";
-import { withSeat } from "../js/versus/duel-panel.js";
+import { duelVenue, validBench, withSeat } from "../js/versus/duel-panel.js";
 import { compareEntries, compareGhost, flavorEdge, ghostBoost, ghostVenue, isDuelEntry, makeCpuEntry } from "../js/versus/duel-rules.js";
-import { SPECIALTIES } from "../js/versus/roster.js";
+import { SPECIALTIES, STAGE_CAST } from "../js/versus/roster.js";
 import { ghostUrl, readGhost } from "../js/versus/ghost-link.js";
 import { nextGhostSeries, nextSeries, scoreSeries, seriesWinner, startingSeries } from "../js/versus/duel-series.js";
 
@@ -31,6 +31,23 @@ assert.deepEqual(match.votes.map(v => v.side), [0, 1, 0]);
 assert.match(match.votes[0].reason, /味/);
 assert.equal(compareEntries(adam, sweet, floral).winner, 1);
 assert.equal(compareEntries(naru, sweet, entry(74, sweet.mix, "軽い")).winner, 0);
+
+// 部屋で渡すのは席の番号だけ。どの店のどの番号でも、主流の二人と別の味の一人が重ならずに座り、票を入れられる。
+const benches = Array.from({ length: 1000 }, (_, i) => String(i).padStart(3, "0")).filter(validBench);
+assert.equal(benches.length, 120);
+for (const { id: shop } of [...RIVALS, ...STAGE_CAST]) {
+  const met = new Set();
+  for (const bench of benches) {
+    const venue = duelVenue({ shop, bench }), [a, b, c] = venue.judges;
+    assert.equal(new Set(venue.judges.map(g => g.name)).size, 3);
+    assert.deepEqual([favoriteTaste(c), c.feel], [favoriteTaste(a), a.feel]);
+    assert.notEqual(favoriteTaste(b), favoriteTaste(a));
+    assert(venue.judges.every(g => g.comment && LEAF_TASTES[g.flavor]));
+    assert(compareEntries(venue, sweet, floral).votes.every(v => v.side !== undefined));
+    for (const guest of venue.judges) met.add(guest.name);
+  }
+  assert.equal(met.size, 10);
+}
 
 // チョコ対ローズの味・好物の差はAが12.8点、Cが7.2点。10点差で逆転、14点差なら全票。
 assert.deepEqual(compareEntries(naru, sweet, entry(84, floral.mix)).votes.map(v => v.side), [0, 1, 1]);

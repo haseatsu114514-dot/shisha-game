@@ -3,11 +3,13 @@ import { ROOM_RULES } from "../../remake/js/versus/room-version.js";
 import { CRAFT_GRADES } from "../../remake/js/craft/rank-hud.js";
 import { MAX_TAPS, STAMP_WINDOW, validStamp } from "../../remake/js/versus/stamps.js";
 import { FIGHTER_NAMES, RIVALS, duelStage } from "../../remake/js/versus/rules.js";
-import { drawSeat, withSeat } from "../../remake/js/versus/duel-panel.js";
+import { STAGE_CAST } from "../../remake/js/versus/roster.js";
+import { drawSeat, drawVenue, duelVenue, validBench } from "../../remake/js/versus/duel-panel.js";
 import { compareEntries, isDuelEntry } from "../../remake/js/versus/duel-rules.js";
 import { nextSeries, scoreSeries, startingSeries } from "../../remake/js/versus/duel-series.js";
 
 const CHARACTERS = Object.keys(FIGHTER_NAMES);
+const STAGES = STAGE_CAST.map(row => row.id);
 const STEPS = ["water", "mix", "pack", "holes", "heat", "timer", "steam", "pull"];
 const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const MINUTE = 60_000;
@@ -41,7 +43,9 @@ function roomCode(value) {
   return value.trim().toUpperCase();
 }
 
-function seat({ name, character, attempt }, now) {
+// stages はその人がくじで引いた店。送ってこない更新前のゲームとは、店に登録された三人の審査員で遊ぶ。
+function seat({ name, character, attempt, stages }, now) {
+  check(stages === undefined || (Array.isArray(stages) && stages.length <= STAGES.length && stages.every(id => STAGES.includes(id))));
   check(attempt === undefined || (typeof attempt === "string" && /^[0-9a-f]{48}$/.test(attempt)));
   check(typeof name === "string" && CHARACTERS.includes(character));
   name = name.trim().normalize("NFC");
@@ -49,8 +53,12 @@ function seat({ name, character, attempt }, now) {
     && /[^\p{White_Space}\p{Default_Ignorable_Code_Point}]/u.test(name));
   const bytes = crypto.getRandomValues(new Uint8Array(24));
   const token = btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_");
-  return { token, name, character, last: now, attempt };
+  return { token, name, character, last: now, attempt, stages };
 }
+
+// 二人のどちらかが持っている店は、同じ部屋で遊んでいる間だけ二人とも使える。
+const sharedStages = room => STAGES.filter(id => room.rival.bench && room.players.some(p => p?.stages?.includes(id)));
+const roomShops = room => [...RIVALS.map(shop => shop.id), ...sharedStages(room)];
 
 // 受付直後の応答が届かなかった端末だけを元の席に戻す。鍵は snapshot には載せない。
 function retry(room, side, data, now) {
@@ -100,6 +108,7 @@ function snapshot(room, side, now) {
   const phase = result ? "result" : start === null ? "lobby" : countdownMs ? "countdown" : "playing";
   return {
     code, side, token: players[side].token, round, shop: rival.id, seat: rival.seat, phase, countdownMs,
+    ...(rival.bench && { bench: rival.bench, stages: sharedStages(room) }),
     ...(stamp && now - stamp.at < 5000 && { stamp: { id: stamp.id, seq: stamp.seq, count: stamp.count } }),
     ...(room.series && { series: room.series }),
     players: players.map(p => p && ({
@@ -119,19 +128,21 @@ export function createRooms(rooms = new Map()) {
   function act(action, data, now) {
     check(data && typeof data === "object" && !Array.isArray(data));
     if (action === "create") {
-      const rival = duelStage(data.shop);
-      check(rival && (data.seat == null || withSeat(rival, data.seat).seat === data.seat));
+      check(duelStage(data.shop) && (!data.stages || validBench(data.bench)));
+      const rival = duelVenue({ shop: data.shop, seat: data.seat, bench: data.stages && data.bench });
+      check(data.seat == null || rival.seat === data.seat);
       const { bestOf = 1 } = data;
       check(bestOf === 1 || bestOf === 3);
       const requested = data.code === undefined ? undefined : roomCode(data.code);
+      const asked = JSON.stringify([requested, bestOf, rival.id, rival.seat, rival.bench]);
       sweep(now);
       if (data.attempt) {
         for (const room of rooms.values()) {
           if (room.createAttempt !== data.attempt) continue;
           // 席の再取得を終えた後も、部屋が残る間は遅れて届いた同じ作成要求を拒む。
           check(room.players[0].attempt, 409, "forbidden");
-          check(room.requested === requested && room.rival.id === rival.id && (room.series ? 3 : 1) === bestOf
-            && room.rival.seat === withSeat(rival, data.seat).seat);
+          // 店は入室後に替えられるので、作成時に頼まれた内容どうしで比べる。
+          check(room.asked === asked);
           return retry(room, 0, data, now);
         }
       }
@@ -141,9 +152,9 @@ export function createRooms(rooms = new Map()) {
       while (!code || rooms.has(code)) {
         code = Array.from({ length: 6 }, () => LETTERS[randomInt(LETTERS.length)]).join("");
       }
-      const room = { code, requested, createAttempt: data.attempt, round: 0, players: [seat(data, now), null] };
+      const room = { code, asked, createAttempt: data.attempt, round: 0, players: [seat(data, now), null] };
       if (bestOf === 3) room.series = startingSeries(rival.id);
-      reset(room, withSeat(rival, data.seat), now);
+      reset(room, rival, now);
       rooms.set(code, room);
       return snapshot(room, 0, now);
     }
@@ -157,6 +168,7 @@ export function createRooms(rooms = new Map()) {
     const { players } = room;
     if (action === "join") {
       if (players[1]) return retry(room, 1, data, now);
+      check(!room.rival.bench || data.stages, 409, "version");
       players[1] = seat(data, now);
       resetSeat(players[1]);
       return snapshot(room, 1, now);
@@ -178,7 +190,17 @@ export function createRooms(rooms = new Map()) {
       rooms.delete(code);
       return { ok: true };
     } else if (action === "ready") {
-      self.ready = true;
+      // 相手が店を替えたのと入れ違いに届いた分は、まだ見ていない店への返事なので数えない。
+      if (data.shop === undefined || data.shop === room.rival.id) self.ready = true;
+    } else if (action === "stage") {
+      check(room.rival.bench && room.start === null, 409, "phase");
+      const used = room.series?.shops.slice(0, -1) ?? [];
+      check(roomShops(room).includes(data.shop) && !used.includes(data.shop));
+      if (data.shop !== room.rival.id) {
+        room.rival = drawVenue(data.shop);
+        if (room.series) room.series = { ...room.series, shops: [...used, data.shop] };
+        for (const p of players) if (p) p.ready = false;
+      }
     } else if (action === "stamp") {
       check(room.start !== null && now >= room.start && !self.rematch, 409, "phase");
       recordStamp(self, data.id, now);
@@ -211,15 +233,18 @@ export function createRooms(rooms = new Map()) {
     self.last = now;
     const together = players.every(p => p && now - p.last < ONLINE);
     if (together && room.result && players.every(p => p.rematch)) {
+      const shops = roomShops(room);
       let shop;
       if (room.series) {
-        room.series = nextSeries(room.series, randomInt);
-        shop = duelStage(room.series.shops.at(-1));
+        room.series = nextSeries(room.series, randomInt, shops);
+        shop = room.series.shops.at(-1);
       } else {
-        const others = RIVALS.filter(r => r.id !== room.rival.id);
+        const others = shops.filter(id => id !== room.rival.id);
         shop = others[randomInt(others.length)];
       }
-      reset(room, withSeat(shop, drawSeat()), now);
+      // 引き分けの取り直しは、前の一台と比べられるように同じ審査員のまま。
+      reset(room, shop === room.rival.id ? room.rival
+        : room.rival.bench ? drawVenue(shop) : duelVenue({ shop, seat: drawSeat() }), now);
     }
     if (together && room.start === null && players.every(p => p.ready)) {
       room.start = now + COUNTDOWN;

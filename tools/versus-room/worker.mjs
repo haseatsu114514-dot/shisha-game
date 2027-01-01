@@ -5,7 +5,7 @@ import { checkRules, RoomError } from "./rooms.mjs";
 
 const GAME = "https://haseatsu114514-dot.github.io/shisha-game/remake/versus.html";
 const ORIGIN = new URL(GAME).origin;
-const ACTION = /^\/api\/versus\/(create|join|state|ready|step|stamp|submit|rematch|leave)$/;
+const ACTION = /^\/api\/versus\/(create|join|state|stage|ready|step|stamp|submit|rematch|leave)$/;
 const MAX_BYTES = 4096;
 
 async function readAction(req) {
@@ -50,7 +50,7 @@ export default {
       if (origin && !allowed) return json({ error: "forbidden" }, 403);
       try {
         await env.DB.prepare("SELECT 1 FROM vs_rooms LIMIT 1").first();
-        return json({ ok: true, rules: ROOM_RULES });
+        return json({ ok: true, rules: ROOM_RULES, bench: true });
       } catch { return json({ error: "busy" }, 503); }
     }
     const action = ACTION.exec(pathname)?.[1];

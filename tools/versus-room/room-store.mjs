@@ -1,7 +1,7 @@
 // D1 では各リクエストが別の Worker に届く。判定はローカルと同じ rooms.mjs に任せる。
 import { ROOM_RULES } from "../../remake/js/versus/room-version.js";
 import { FIGHTER_NAMES, duelStage } from "../../remake/js/versus/rules.js";
-import { withSeat } from "../../remake/js/versus/duel-panel.js";
+import { duelVenue } from "../../remake/js/versus/duel-panel.js";
 import { createRooms, expiresAt, RoomError } from "./rooms.mjs";
 
 export function purgeExpired(db, now = Date.now()) {
@@ -23,18 +23,18 @@ async function invite(db, now) {
 
 function encode(room) {
   // 店・審査員は既存データから復元する。絵や台詞は保存しない。
-  const { id, seat } = room.rival;
-  return JSON.stringify({ ...room, rules: ROOM_RULES, rival: { id, seat } });
+  const { id, seat, bench } = room.rival;
+  return JSON.stringify({ ...room, rules: ROOM_RULES, rival: { id, seat, bench } });
 }
 
 function decode(state) {
   const room = JSON.parse(state);
   if (room.rules !== ROOM_RULES) throw new RoomError(410, "expired");
-  const shop = duelStage(room.rival.id);
-  if (!shop || room.players.some(p => p && !Object.hasOwn(FIGHTER_NAMES, p.character))) {
+  const { id: shop, seat, bench } = room.rival;
+  if (!duelStage(shop) || room.players.some(p => p && !Object.hasOwn(FIGHTER_NAMES, p.character))) {
     throw new RoomError(410, "expired");
   }
-  room.rival = withSeat(shop, room.rival.seat);
+  room.rival = duelVenue({ shop, seat, bench });
   return room;
 }
 

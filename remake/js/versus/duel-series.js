@@ -20,13 +20,14 @@ export function scoreSeries(series, { winner, votes }) {
 }
 
 // 引き分けは同じ店で取り直し。二勝後の再戦は直前の店だけを外し、一から始める。
-export function nextSeries(series, pickIndex) {
+// 候補は、CPU戦なら自分、合言葉の部屋なら二人の持っている店。挑戦状は通常の四店だけを回る。
+export function nextSeries(series, pickIndex, shopIds = RIVALS.map(shop => shop.id)) {
   const { wins, shops, rounds } = series;
   if (series.draw) return { wins, shops, rounds };
   const restart = seriesWinner(series) !== null;
   const used = restart ? shops.slice(-1) : shops;
-  const choices = RIVALS.filter(r => !used.includes(r.id));
-  const id = choices[pickIndex(choices.length)].id;
+  const choices = shopIds.filter(id => !used.includes(id));
+  const id = choices[pickIndex(choices.length)];
   return restart ? startingSeries(id) : { wins, shops: [...shops, id], rounds };
 }
 

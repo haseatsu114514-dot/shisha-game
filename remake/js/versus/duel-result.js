@@ -27,6 +27,7 @@ const number = n => n == null ? "─" : String(Math.round(n * 10) / 10);
 
 // 同じ技術点で三票が揃っても、聞こえてくる声は一人ずつ違う。
 // 決め手は通信で届いた理由そのまま。好物や内訳を台詞から明かさない。
+// ここに書くのはストーリーにも出る十二人の声。対戦だけに来る常連は、同じ順番で自分の声（regulars.js の lines）を持つ。
 const decisions = {
   "甲乙つけがたい": {
     label: "同点",
@@ -140,7 +141,7 @@ const decisions = {
 
 function comment(slip, guest, reason) {
   const decision = decisions[reason];
-  const line = decision?.lines?.[guest.alias];
+  const line = decision?.lines[guest.alias] ?? guest.lines?.[Object.keys(decisions).indexOf(reason)];
   if (!line) return slip.append(el("strong", reason));
   slip.append(el("strong", line), el("i", { title: reason, "aria-label": reason, role: "img" }, [
     el("div", { html: `<svg viewBox="0 0 24 24"><path d="${decision.path}" fill="currentColor" fill-rule="evenodd"/></svg>` }),

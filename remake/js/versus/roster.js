@@ -1,4 +1,4 @@
-// 水煙VSの選手と、くじで開く隠しキャラ・店。周回ごとの顔ぶれは持たない。
+// 水煙VSの選手と、くじで開く隠しキャラ・ステージ。周回ごとの顔ぶれは持たない。
 // 初期選手ははじめ＋四店の店主。クラウドはくじ解放（2027-01-01 オーナー決定）。
 export const STARTER_FIGHTERS = ["hajime", "naru", "ageha", "adam", "minto"];
 
@@ -24,12 +24,17 @@ export const GACHA_CAST = [
   { id: "dr_charcoal", name: "チャコール博士", shop: "SMOKE LAB", bg: "bg_smoke_lab_duel_day", title: "シーシャ機材発明家", afterClear: true },
 ];
 
-export const gachaPool = progress => GACHA_CAST.filter(row =>
-  (!row.afterClear || progress.clears > 0) && !progress.unlocks.includes(row.id));
+// 博士とSMOKE LABは、ダークメカに勝つまで出ない。
+const appears = (row, progress) => !row.afterClear || progress.clears > 0;
+export const gachaPool = progress => GACHA_CAST.filter(row => appears(row, progress) && !progress.unlocks.includes(row.id));
 
-export const unlockedStages = (progress, judges) => GACHA_CAST
-  // スミさんは選手のみ。tonariを重ねて登録したり、別の会場の権利を付与したりしない。
-  .filter(row => row.shop && progress.unlocks.includes(row.id))
+// ステージは選手とは別の景品（2027-01-01 オーナー決定）。IDはその店を本拠地にする選手と同じ。
+// スミさんは選手のみ。tonariを重ねて登録したり、別の会場の権利を付与したりしない。
+export const STAGE_CAST = GACHA_CAST.filter(row => row.shop);
+export const stagePool = progress => STAGE_CAST.filter(row => appears(row, progress) && !progress.stages.includes(row.id));
+
+export const unlockedStages = (progress, judges) => STAGE_CAST
+  .filter(row => progress.stages.includes(row.id))
   .map(row => ({
     id: row.id, name: row.name, title: row.title, shop: row.shop, bg: row.bg, reward: null,
     judges: judges.map((guest, i) => ({ ...guest, color: guest.color })),

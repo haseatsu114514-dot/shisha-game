@@ -3187,12 +3187,39 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   text-shadow: -.45cqw .5cqw #e14023, -.96cqw 1.2cqw #100922, .6cqw 1cqw #100922;
 }
 .kk-tier { font-size: max(13px, 4.6cqw); padding: .08em .6em; background: #e7ddff; color: #180c30; }
-.sv-gacha[data-kind="fighter"] .kk-tier { background: var(--kk-brass); }
+.sv-gacha:is([data-kind="character"], [data-kind="stage"]) .kk-tier { background: var(--kk-brass); }
 .sv-gacha-card { width: 66cqw; aspect-ratio: 2/3; transform-style: preserve-3d; }
 .kk-reverse, .kk-front { backface-visibility: hidden; }
 .kk-reverse { transform: rotateY(180deg); }
 .kk-front { border-radius: 3% / 2%; box-shadow: 0 1cqw 4cqw #110729; }
-.sv-gacha[data-kind="fighter"] .kk-front { box-shadow: 0 0 7cqw #ffe6a588; }
+.sv-gacha:is([data-kind="character"], [data-kind="stage"]) .kk-front { box-shadow: 0 0 7cqw #ffe6a588; }
+/* 絵が届くまでのステージカード。選手のカード（512×768）の枠に合わせ、番号・名前・絵の窓だけを重ねる。 */
+.kk-stage { position: absolute; inset: 0; container-type: inline-size; }
+.sv-gacha-card .kk-stage img {
+  inset: 22.1% auto auto 15.4%;
+  width: 69.3%;
+  height: 74.1%;
+  object-fit: cover;
+  clip-path: polygon(5.5% 0,94.5% 0,100% 3.4%,100% 96.6%,94.5% 100%,5.5% 100%,0 96.6%,0 3.4%);
+}
+.kk-stage :is(b, strong) { position: absolute; display: grid; place-items: center; line-height: 1; white-space: nowrap; }
+.kk-stage b {
+  inset: 4.3% 18% auto 64.4%;
+  height: 2.9%;
+  background: linear-gradient(#a9adb5,#dadde1 45%,#b9bdc4);
+  color: #14161f;
+  font: 700 4.5cqw/1 "DejaVu Sans",sans-serif;
+  letter-spacing: -.02em;
+}
+.kk-stage strong {
+  inset: 11.1% 17.5% auto;
+  height: 9.1%;
+  background: linear-gradient(#323544,#1a1b25 45%,#0c0e18 76%,#0e111b);
+  color: #ffc768;
+  font-size: min(10.4cqw, 62cqw / var(--chars));
+  text-shadow: 0 .03em #b9691d, .03em .06em #8c4512, 0 0 .2em #000;
+}
+.kk-stage ~ .kk-foil { --foil: linear-gradient(#0009,#0009); clip-path: inset(22.1% 15.4% 3.8%); }
 .kk-foil {
   -webkit-mask: var(--foil) center / 100% 100% no-repeat;
   mask: var(--foil) center / 100% 100% no-repeat;

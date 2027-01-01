@@ -13,6 +13,7 @@
 - 絵の一覧: `remake/previews/portrait-stage/mob-art.mjs` の `MOB_ART`（店 → 本編の客の絵のID → パターンの並び）。キーは本編の `GUESTS`（`remake/js/daily/tonari-floor-data.js`）・`MUKAI_GUESTS`・`DUBAI_GUESTS`（`remake/js/daily/floor-venues.js`）と同じ。二人連れ（party 2）は `種類-a`・`種類-b`
 - このフォルダ: 原画（1536×1024・RGBA・WebP 品質95。`<id>-original.webp`。66枚で約13.5MB。Git LFS）
 - 試作に導入した肖像は本編の縦画面の店番でも使う。客ごとに、営業の種と客の ID でパターンが決まる
+- 水煙VSの対戦の常連108人（`remake/js/versus/regulars.js`）の影絵は、この肖像の形から作る。肖像を描き直したら `python3 tools/make_face_icons.py --shadows` も実行する
 
 ## 構図（切り出し）
 
