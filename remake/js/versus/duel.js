@@ -124,7 +124,9 @@ async function match(ui, game, room) {
   const score = series && matchScore(series);
   if (score) document.body.append(score);
   try {
-    await playBattleVersus(players.map(p => p.character));
+    const ids = players.map(p => p.character);
+    await playBattleVersus(ids, null, null, undefined, null,
+      ids.includes("sumi") ? { id: "sumi", label: "tonari" } : undefined);
   } finally {
     score?.remove();
   }
@@ -135,7 +137,7 @@ async function results(ui, game) {
   game.stamps.vote();
   ui.music("vote");
   game.coins = await ui.rewardDuel(game);
-  const action = await showDuelResult({ ...game, sound: ui.sound, show: ui.show, music: ui.music });
+  const action = await showDuelResult({ ...game, canSelect: ui.canSelect, sound: ui.sound, show: ui.show, music: ui.music });
   ui.music("duel");
   return action;
 }
@@ -161,7 +163,8 @@ async function cpuBattle(ui, { player, cpu, rival, skill, bestOf, ghost }) {
       // 採点時の技術点を結果にも使う。開票後の勝ち数でこの一戦を本気扱いにしない。
       if (ghost) entries[1] = { ...cpuEntry, score: cpuEntry.score + ghostBoost(series) };
       if (series) series = scoreSeries(series, result);
-      if (await results(ui, { players, entries, result, rival, side, series, stamps, friend: false, ghost, ...local }) !== "rematch") return;
+      const action = await results(ui, { players, entries, result, rival, side, series, stamps, friend: false, ghost, ...local });
+      if (action !== "rematch") return action;
       previous = { shop: rival.id, mix: entries[side].mix };
     } finally { stamps.dispose(); }
     if (ghost) {
@@ -238,7 +241,9 @@ function roomPanel(ui, room, action, entry) {
       busy = true;
       manual = false;
       error = null;
-      send.disabled = true;
+      // 自動送信中の提供・再戦を、次のラウンドの「準備完了」として一瞬見せない。
+      render();
+      if (stopped) return;
       try {
         await room.send(action, entry ? { entry } : {});
       } catch (e) {

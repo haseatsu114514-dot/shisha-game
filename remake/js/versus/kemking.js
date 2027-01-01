@@ -1,4 +1,5 @@
 // Blender 正面投影 384×976。保存や抽選は行わず、確定した1枚を取り出すまでを担当。
+import { duelPortrait } from "./guests.js";
 import { el, clamp } from "../core/util.js";
 
 export const art = "img/ui/versus/gacha/";
@@ -123,10 +124,12 @@ export function awardCard() {
   ]);
   const prepare = prize => {
     const src = art + "card/" + prize.id;
-    face.src = src + ".webp";
+    // スミさんの専用カードがない間は、本人の立ち絵を使い、存在しない箔版は要求しない。
+    const portrait = prize.id === "sumi" && duelPortrait(prize.id, "smile");
+    face.src = portrait || src + ".webp";
     face.alt = prize.name;
     // 人物、文字、バーコードを抜いた箔版だけが光る。コモンでは読み込まない。
-    foil.hidden = prize.kind !== "character";
+    foil.hidden = prize.kind !== "character" || !!portrait;
     if (!foil.hidden) {
       const mask = new URL(src + "-foil.webp", document.baseURI);
       foil.style.setProperty("--foil", 'url("' + mask.href + '")');

@@ -374,9 +374,9 @@ export function freshProgress(clears = 0) {
 }
 
 // 記念カードの「最初から」。今周の戦績と店の報酬だけを戻し、コインとくじの獲得分は残す。
-export function nextRound({ clears, coins, unlocks, extraFlavors, gachaTutorial, paidDuels }) {
+export function nextRound({ clears, coins, unlocks, extraFlavors, gachaTutorial, paidDuels, pendingGacha }) {
   return { ...freshProgress(clears), coins, unlocks: [...unlocks], gachaTutorial,
-    ...(paidDuels && { paidDuels }),
+    ...(paidDuels && { paidDuels }), ...(pendingGacha && { pendingGacha }),
     extraFlavors: [...extraFlavors], flavors: storyFlavors([], extraFlavors) };
 }
 
@@ -397,7 +397,7 @@ export const FIGHTER_NAMES = {
 
 // 隠しキャラと博士はくじでだけ開く。ダークメカは選手にしない。
 export function canSelectFighter(progress, id) {
-  return STARTER_FIGHTERS.includes(id) || (progress.unlocks ?? []).includes(id);
+  return STARTER_FIGHTERS.includes(id) || (Object.hasOwn(FIGHTER_NAMES, id) && (progress.unlocks ?? []).includes(id));
 }
 
 export function coinsForBattle({ won, score = 0 }) {
@@ -454,7 +454,8 @@ export function loadProgress(unavailable = freshProgress()) {
     if (!Array.isArray(data?.defeated)) return freshProgress();
     // 破損した記録でも、報酬の重複や博士の早期解禁を避ける。味は撃破順から復元できる。
     const defeated = [...new Set(data.defeated)].filter(id => byId(id) || isFinalBattle(id));
-    const extraFlavors = Array.isArray(data.extraFlavors) ? data.extraFlavors.filter(id => FLAVORS[id]) : [];
+    const extraFlavors = Array.isArray(data.extraFlavors)
+      ? [...new Set(data.extraFlavors)].filter(id => typeof id === "string" && Object.hasOwn(FLAVORS, id)) : [];
     const flavors = storyFlavors(defeated, extraFlavors);
     if (RIVALS.every(shop => defeated.includes(shop.id)) && data.defeated.includes(FINAL.id) && !defeated.includes(FINAL.id)) defeated.push(FINAL.id);
     // ダークメカと同時に追加された extraFlavors がない旧クリア記録だけを補う。
@@ -488,12 +489,20 @@ export function loadProgress(unavailable = freshProgress()) {
     const progress = { xp: count(data.xp), defeated, flavors, clears, mix: lastMix, gramsUsed, elapsedMs,
       coins: count(data.coins), unlocks, extraFlavors, gachaTutorial: data.gachaTutorial === true, rosterV: 2 };
     if (validDifficulty(data.difficulty)) progress.difficulty = data.difficulty;
+    // 未確認の札は表示だけを復元する。獲得済みのIDを最大10件、重複なしで受け取る。
+    const pending = data.pendingGacha;
+    if (progress.gachaTutorial && Array.isArray(pending) && pending.length > 0 && pending.length <= 10
+        && pending.every(card => card?.kind === "character" ? unlocks.includes(card.id)
+          : card?.kind === "flavor" && extraFlavors.includes(card.id))
+        && new Set(pending.map(card => card.kind + ":" + card.id)).size === pending.length) {
+      progress.pendingGacha = pending.map(({ kind, id }) => ({ kind, id }));
+    }
     // 勝敗が確定した記録と旧セーブには挑戦先がない。博士も四店撃破後だけ復元する。
     const challenger = data.challenger;
     if (challenger && nextOpponent({ defeated, challenger })?.id === challenger) progress.challenger = challenger;
     if (Array.isArray(data.paidDuels)) {
       progress.paidDuels = data.paidDuels.slice(-RECEIPT_LIMIT)
-        .filter(id => typeof id === "string" && /^[A-HJ-NP-Z2-9]{6}:[01]:\d{1,16}$/.test(id));
+        .filter(id => typeof id === "string" && /^(?:[A-HJ-NP-Z2-9]{6}|[0-9a-f]{32}):[01]:\d{1,16}$/.test(id));
     }
     return progress;
   } catch {

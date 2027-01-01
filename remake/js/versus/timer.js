@@ -57,7 +57,8 @@ export function createPlayTimer(current, page = window) {
     && a.clears === b.clears && a.defeated.join() === b.defeated.join()
     && a.coins === b.coins && a.gachaTutorial === b.gachaTutorial
     && a.unlocks.join() === b.unlocks.join() && a.extraFlavors.join() === b.extraFlavors.join()
-    && a.paidDuels?.join() === b.paidDuels?.join();
+    && a.paidDuels?.join() === b.paidDuels?.join()
+    && JSON.stringify(a.pendingGacha) === JSON.stringify(b.pendingGacha);
   function sync(saved = temporary ? null : loadProgress(null)) {
     const progress = current();
     if (saved && !sameProgress(saved, unsavedBase ?? progress)) {
@@ -99,7 +100,10 @@ export function createPlayTimer(current, page = window) {
     const progress = current();
     if (!progress.defeated.includes("dark_mecha")) next.elapsedMs = progress.elapsedMs;
     // 古いタブの離脱は経過時間だけを更新し、後から選んだ店を上書きしない。
-    if (next === progress) next = withLatestChallenge(next, saved);
+    if (next === progress || (next.challenger === progress.challenger && next.xp === progress.xp
+        && next.clears === progress.clears && next.defeated.join() === progress.defeated.join())) {
+      next = withLatestChallenge(next, saved);
+    }
     const written = saved !== null && saveProgress(next);
     if (written) unsavedBase = null;
     else if (!sameProgress(next, progress) || next.challenger !== progress.challenger) unsavedBase ??= progress;
@@ -128,11 +132,12 @@ export function createPlayTimer(current, page = window) {
     return write();
   }
   // 対戦はストーリーの時計・経験値を進めない。再接続時も席の鍵はタブの外へ出さない。
-  function rewardDuel({ friend, code, round, side, entries, result }) {
+  function rewardDuel({ friend, code, receipt, round, side, entries, result }) {
     return locked(() => {
       const saved = temporary ? null : loadProgress(null);
       const base = atTitle(saved);
-      const duelId = friend ? [code, side, round].join(":") : null;
+      // 同じ合言葉を使って作り直した部屋を、前の開票と区別する。旧サーバーの開票は従来の形式。
+      const duelId = friend ? [receipt ?? code, side, round].join(":") : null;
       const paid = awardCoins(base, { won: result.winner === side, score: entries[side].score }, duelId);
       if (paid.earned && !temporary) {
         if (saved && saveProgress(paid.progress)) unsavedBase = null;
