@@ -43,8 +43,10 @@ export function castArt(id, cls = "", face) {
 }
 
 // 左右で同じ人物を選んでも向き合う。試合中は結果まで席順と向きを保つ。
+export const mirrorFighter = (id, seat) => (id === "hajime" || id === "kuraudo") === (seat === 1);
+
 export function fighterArt(id, seat, face) {
   const portrait = castArt(id, ".vd-fighter", face);
-  if ((id === "hajime") === (seat === 1)) portrait.classList.add("vd-mirror");
+  if (mirrorFighter(id, seat)) portrait.classList.add("vd-mirror");
   return portrait;
 }

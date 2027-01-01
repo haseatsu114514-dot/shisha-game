@@ -8,7 +8,7 @@ import { kitArt } from "./equipment.js";
 import { characterCrest } from "../vn/intro-graphic.js";
 import { portraitStillUrl } from "../looks/vertical/stills.js";
 import { flavorPackageArt } from "../daily/shop-product-art.js";
-import { fighterArt } from "./cast.js";
+import { fighterArt, mirrorFighter } from "./cast.js";
 import { victoryMark } from "./victory-mark.js";
 import { seriesWinner } from "./duel-series.js";
 import { flavorEdge, qualityOf, voteGaps } from "./duel-rules.js";
@@ -258,7 +258,7 @@ const reactions = {
 function reaction(character, won, side) {
   const face = reactions[character]?.[won ? 0 : 1];
   const art = expressionArt(character, face, ".sv-dr-reaction");
-  if (art && (character === "hajime") === (side === 1)) art.classList.add("vd-mirror");
+  if (art && mirrorFighter(character, side)) art.classList.add("vd-mirror");
   return art;
 }
 

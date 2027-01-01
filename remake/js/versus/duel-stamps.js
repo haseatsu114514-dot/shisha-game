@@ -14,7 +14,11 @@ function sticker(id, character) {
     alt: "", draggable: "false",
   });
   // 回線が不安定でも台詞と連打の操作は残す。
-  art.onerror = () => { art.style.visibility = "hidden"; };
+  const hideArt = () => { art.style.visibility = "hidden"; };
+  art.onerror = character === "kuraudo" ? () => {
+    art.onerror = hideArt;
+    art.src = duelFaceUrl(character);
+  } : hideArt;
   return el("span.vd-sticker", { dataset: { stamp: id } }, [
     art, el("b", stampLines(character)[id]),
   ]);

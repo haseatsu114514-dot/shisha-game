@@ -421,7 +421,9 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
 [data-boss="ageha"] { --x: 53.6; --y: 33.3; --h: 22.9; }
 [data-boss="adam"] { --x: 48.2; --y: 17; --h: 23.2; }
 [data-boss="minto"] { --x: 46.9; --y: 18; --h: 23.7; }
-[data-boss="kuraudo"] { --x: 54.6; --y: 18.6; --h: 23; }
+[data-boss="kuraudo"] { --x: 54.54; --y: 24.23; --h: 31.53; }
+[data-boss="kuraudo"][data-face]:not([data-face="serious"]) { --x: 59.01; --y: 37.32; --h: 63.80; }
+.sv-dr-reaction[data-character="kuraudo"].vd-mirror { transform: scaleX(-1); }
 [data-boss="dark_mecha"] { --x: 45.5; --y: 24.5; --h: 33; }
 [data-boss="dark_mecha"][data-face="win"] { --x: 57; --y: 24; }
 [data-boss="dark_mecha"][data-face="lose"] { --x: 47; --y: 58; }
