@@ -346,7 +346,7 @@ const LEAP_ICON = '<svg class="vt-ic" viewBox="0 0 24 24" aria-hidden="true"><pa
 
 /**
  * 会話を一場面。leap＝全部とばすボタンの行き先、introduce＝店主とはじめも、初めて話すときに肩書きを出す、
- * debut＝初めて出てくる人を飛び込ませる、ready＝先に用意した一枚目、title＝幕が上がる前に暗い画面へ出す一行。
+ * debut＝最初の立ち絵をゆっくり見せる、ready＝先に用意した一枚目、title＝幕が上がる前に暗い画面へ出す一行。
  */
 async function play(rival, lines, { leap, introduce = false, debut = false, ready = null, brief = false, title = "" }) {
   // 立ち絵は少し先の台詞の分だけ用意する。全員ぶんを一度に頼むと、いま話す人の絵が後回しになる。
@@ -358,7 +358,6 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
     }
   }
   summon(3);
-  if (debut) cast[0].classList.add("debut");
   const frame = createFrame({ a: advance, tapPicture: advance, tapTelop: advance, chip });
   const actors = el("div.vt-actors.vs-story-stage");
   const name = el("div.vt-name");
@@ -449,8 +448,9 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
     if (!pages.length) {
       if (++i === lines.length) return dialog.close();
       summon(i + 3);
-      const [speaker, line, face] = lines[i];
+      const [speaker, line, face, alias] = lines[i];
       const who = speakerOf(rival, speaker, face);
+      if (alias) who.name = alias;
       const note = who.always || introduce && !met.has(who.name) ? who.note : "";
       met.add(who.name);
       const thought = line.startsWith("（");
@@ -461,6 +461,8 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
       if (!incoming) {
         current?.classList.add("hush");
       } else {
+        // はじめの呼びかけには立ち絵がない。返事をしたところで初めて姿を見せる。
+        if (debut && !current) incoming.classList.add("debut");
         const same = current?.dataset.id === speaker;
         if (same && pace !== FAST) incoming.classList.add("hop");
         if (same || pace === FAST) {

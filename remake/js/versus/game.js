@@ -140,7 +140,7 @@ export async function announce(rival, match, first) {
   const final = isFinalBattle(rival.id);
   if (!match.won) preload(sumiPortraits, 0);
   bgm("vote");
-  if (first) await beforeVote(rival);
+  if (first && !match.failed) await beforeVote(rival);
   const seats = new Map(rival.judges.map(guest => [guest.id, guest]));
   const profile = duelProfile(rival);
   await showRivalBallots(rival.id, match, {

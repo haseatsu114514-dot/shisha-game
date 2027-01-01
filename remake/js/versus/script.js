@@ -1,6 +1,6 @@
 import { retryThought } from "./story-review.js";
 
-// 水煙VSの会話の台本。一行は「話者・本文・表情」。画面の動きは story.js。
+// 水煙VSの会話の台本。一行は「話者・本文・表情」。名乗る前だけ四つ目に仮の呼び名を付ける。画面の動きは story.js。
 // a・b・c＝その店の常連三人（rules.js の審査員三人）、all＝三人が声をそろえる、hajime＝顔を出さない主人公、
 // ["guest"]＝その回に来ているゲストの掛け合い（guests.js の talk。勝った後は cheer）。
 // walkIn＝EDENの一見さん。審査には参加しない。
@@ -261,7 +261,9 @@ export function shopIntro(id, first, brief) {
   const lines = brief ? scene.brief.map(i => scene.intro[i]) : scene.intro;
   if (!scene.postscript) return lines;
   const greeting = [id, first ? scene.postscript : scene.invitation, lines[0][2]];
-  return first ? [greeting, ["hajime", "……その追伸 俺のにも書いてありますよ"], ...lines] : [greeting, ...lines.slice(1)];
+  if (!first) return [greeting, ...lines.slice(1)];
+  // 追伸への返事を拾いに来たマイク。持ち主とは機材を選んでから話す。
+  return [greeting, ["hajime", "その追伸 俺のにも…… あの マイク近いです"], ...lines];
 }
 
 // 勝った時は相手の第一声を聞いてから振り返る。短縮時は一言で結果へ進む。
@@ -332,30 +334,38 @@ export function lossLines(id, outcome) {
   return [...lines, keepMix ? ["hajime", retry] : thought];
 }
 
-// 作り方を教えるココタン。初戦だけ、水入れの前に自分から名乗る（店の会話を飛ばしても出る）。
+// 審査員の三人が吸ったあと。勝ち負けにかかわらず、マイクが本音を拾う。
+const anotherPuff = [
+  ["pakki", "……あの もう一口だけ いいですか？", "smile"],
+  ["hajime", "ココタン マイク入ってますよ"],
+];
+
+// 店の会話を飛ばしても、はじめが見つけて声をかけるところから始める。
 export const coach = {
-  brief: [0, 3, 4],
+  brief: [0, 3, 4, 5],
   hello: [
-    ["pakki", "ココナッツ炭の妖精 ココタンですッ！", "smile"],
-    ["pakki", "炭の焼き方は ボクが実演しますッ！", "excited"],
-    ["hajime", "（自分で自分を 焼くのか……？）"],
-    ["pakki", "審査員は三人 票が多い方の勝ち！", "smile"],
-    ["pakki", "まずは水入れですッ！ 審査員の好みを見てくださいね〜♪", "smile"],
+    ["hajime", "金色のマイクの方も あとで一口どうですか？"],
+    ["pakki", "ぷぷぷっ！ ボクに出しても 一票も入りませんよ〜？", "smile", "マイクの主"],
+    ["hajime", "マイクに入ってますよ 吸い口の袋を開ける音"],
+    ["pakki", "……じゃあ 一口だけ♪", "smile", "マイクの主"],
+    ["pakki", "実況は ココナッツ炭の妖精 ココタンですッ！", "excited"],
+    ["pakki", "お礼にボクが教えますッ！ まずは水入れから♪", "smile"],
   ],
   vote: [
-    ["pakki", "できあがりッ！ いよいよ投票ですよ〜♪", "smile"],
-    ["pakki", "出来と吸い感と味 票が多いほうの勝ちですッ！", "excited"],
+    ["pakki", "出来と吸い感と味で三人が投票！ 票が多いほうの勝ちですッ！", "excited"],
+    ["pakki", "……三人のあとで 一口いいんですよね？", "smile"],
   ],
   win: [
-    ["pakki", "やりましたッ！ 次の店でもこの葉 使えますよ♪", "excited"],
-    ["pakki", "大好物の人がいるかもッ！", "smile"],
+    ["pakki", "この葉は次の店でも使えますッ！ 大好物の人がいるかも♪", "excited"],
+    ...anotherPuff,
   ],
   failed: [
-    ["pakki", "次の炭は ボクが焼いときますッ！", "excited"],
+    ["hajime", "……ココタン まだ吸い口 持ってたんですか？"],
+    ["pakki", "次の一台 待ってますからッ！", "smile"],
   ],
   loss: [
-    ["pakki", "もう一台 いきますかッ？", "smile"],
     ["pakki", "「審査員」で好みを見返せますよ〜♪", "excited"],
+    ...anotherPuff,
   ],
 };
 
