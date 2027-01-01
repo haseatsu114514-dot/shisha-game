@@ -64,13 +64,13 @@ const FOES = {
     last: ["いい温度だ ……いや 自分の台が先だ", "さあ 仕上げだ 負けるつもりはないよ"],
   },
   dark_mecha: {
-    open: ["花と果実の香りだ 重めに仕上げろ", "五人のうち 三人は重めを望む"],
-    mix: name => `${name}か ……香りの比率を計測中`,
-    wants: TRUE_FINAL.judges.map(guest => guest.flavor), favorite: "花と果実 ……五人の好物を確認",
-    just: "誤差はわずかだ",
-    early: "早いぞ ……まだ芯が冷たい",
-    late: "遅いぞ ……炭が縮んだ",
-    last: ["最終計測を開始する", "ゴゴゴ……次こそ 私の勝ちだ"],
+    open: ["花ト果実ノ香リ 重メニ仕上ゲヨ", "五名中 三名ガ重メヲ希望"],
+    mix: name => `${name}ヲ検出 配合比ヲ解析中`,
+    wants: TRUE_FINAL.judges.map(guest => guest.flavor), favorite: "五名全員ノ好物ヲ検出",
+    just: "誤差 微小……ヤルナ",
+    early: "早スギル 炭ノ芯ガ低温ダ",
+    late: "遅スギル 炭ノ縮小ヲ検知",
+    last: ["吸イ出シ検知 最終計測開始", "ゴゴゴ……勝ツノハ ワタシダ"],
   },
 };
 
