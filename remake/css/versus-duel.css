@@ -858,27 +858,50 @@
 /* 共通のカウント位置を保ち、数字が重なる間だけパッドの表示を抑える。 */
 .vtc[data-step="dodge"]:has(.vd-opponent):has(> .vtc-count:not([hidden])) .vtc-dodge-layouts { opacity: .06; }
 
-/* 配合中は採点が動かない。ランクの位置に相手の進み具合と接続状態を残す。 */
-.vtc[data-step="mix"]:has(.vd-opponent) .vtc-rank { visibility: hidden; }
-/* ランク札の代わりに出る対戦相手の欄から、秤の下端まで温度帯を広く見せる。 */
-.vtc[data-step="mix"]:has(.vd-opponent) > .vtc-thermo {
-  --gauge-top: calc(var(--mix-top) + max(var(--mix-key), 5.1 * var(--u)) + .9 * var(--u));
-}
+/* 配合だけ相手と接続状況を操作ボタンの下へ。中央の器と右の自分の評価を空ける。 */
 .vtc[data-step="mix"] .vs-foe.vd-opponent {
-  width: calc(100% - 2 * var(--draw-gauge-left));
+  width: var(--mix-side);
+  left: var(--mix-edge);
+  justify-content: space-between;
+  gap: 2px;
   & .vs-judges { order: -1; }
+  & .vd-stamp-open {
+    margin: 0;
+    width: max(52px, 5.1 * var(--u));
+    height: 100%;
+    padding: 2px 0;
+    white-space: nowrap;
+    & svg { width: 22px; }
+  }
+  & :is(.vs-foe-say, .vd-live) {
+    position: absolute;
+    inset: calc(100% + 6px) 0 auto;
+    width: 100%;
+    margin: 0;
+  }
   & .vs-foe-say {
     display: flex;
-    flex: none;
-    margin-left: auto;
-    width: max(82px,10 * var(--u));
-    height: max(36px, 4.4 * var(--u));
-    clip-path: none;
     flex-direction: column;
     gap: 0;
-    letter-spacing: -.045em;
+    height: max(34px, 4.1 * var(--u));
+    clip-path: none;
     line-height: 1.25;
     & b { padding-block: 0; }
+  }
+  /* 顔・選手名と工程・相手のランクを別の行にし、スタンプにも名前の全幅を渡す。 */
+  & .vd-live {
+    --portrait: max(19px, 2.1 * var(--u));
+    --badge: max(19px, 2.1 * var(--u));
+    height: max(50px, 5.1 * var(--u));
+    font-size: max(12px, 1.25 * var(--u));
+    & .vd-live-face { grid-row: 1; }
+    & .vd-live-name { grid-column: 2 / 4; }
+    & .vd-live-step { grid-column: 1 / 3; }
+    & .vd-live-grade { grid-row: 2; }
+    & .vd-live-rail { grid-column: 1 / 4; }
+    & .vd-bubble:not(:empty) { inset: 2px; }
+    & .vd-bubble .vd-emote { height: var(--portrait); }
+    & .vd-bubble b { white-space: nowrap; font-size: 12px; }
   }
 }
 @container vtshell (width < 365px) {
@@ -1303,7 +1326,10 @@ body:has(.sv-duel-result,.vd-lobby,.vtc:where([data-step="mix"],[data-step="pack
   & b { flex: 1; text-align: center; margin: -1.25em 0 0 -.25em; font-size: clamp(12px,calc(var(--sv-width) * .036),16px); }
   & small { position: absolute; right: 30%; translate: 50%; bottom: 6%; z-index: 1; padding: 1px 4px; }
 }
-body:has(.vtc[data-step="mix"]) .vd-stamps > .vd-bubble:not(:empty) { left: auto; right: 1%; }
+body:has(.vtc[data-step="mix"]) .vd-stamps > .vd-bubble:not(:empty) {
+  top: calc(max(env(safe-area-inset-top), 8px) + 50px);
+  width: 30%;
+}
 body:has(.sv-duel-result .vd-score) .vd-bubble:not(:empty) { top: calc(5.5% + var(--sv-safe-t)); }
 body:has(.vd-lobby) .vd-bubble:not(:empty) { top: 24%; }
 body:has(.sv-duel-result,.vd-lobby) .vd-bubble[data-seat="1"] { left: auto; right: 1%; }
@@ -1316,7 +1342,7 @@ body:has(.vd-bubble[data-seat="1"]:not(:empty)) .sv-dr-player.is-winner[data-sea
 .vd-opponent .vd-stamp-open { position: relative; }
 .vd-opponent .vd-stamp-open::after { content: ""; position: absolute; inset: -5px -3px; }
 
-/* 友達対戦の相手欄。操作中は上段に固定し、配合ではこれまで通り右に置く。 */
+/* 友達対戦の相手欄。配合では左の操作ボタンの下に置く。 */
 .vtc:not([data-step="mix"]) .vd-opponent:has(.vd-live) {
   width: max(230px, 26.1 * var(--u)); max-width: calc(100% - var(--draw-gauge-left) - 8.5 * var(--u));
 }
@@ -1333,7 +1359,6 @@ body:has(.vd-bubble[data-seat="1"]:not(:empty)) .sv-dr-player.is-winner[data-sea
   border-radius: 8px; text-align: center; white-space: nowrap;
   font: 900 max(12px,1.47 * var(--u))/1 var(--font); letter-spacing: -.065em; color: white;
 }
-.vtc[data-step="mix"] .vd-live { flex: 0 0 max(134px,15 * var(--u)); margin-left: auto; }
 .vd-live-face { grid-row: 1 / 4; width: 100%; height: 100%; min-height: 0; object-fit: cover; border-radius: 5px; background: var(--foe); }
 .vd-live-name, .vd-live-step { grid-column: 2; align-self: center; overflow: hidden; text-overflow: ellipsis; }
 .vd-live-name { color: var(--foe); grid-row: 1; }
