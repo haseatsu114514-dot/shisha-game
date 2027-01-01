@@ -405,8 +405,7 @@
   background: currentColor;
   clip-path: polygon(0 0,100% 50%,0 100%);
 }
-.vd-select .vd-shop b { font: italic 900 min(6.2cqw,21px)/1.2 var(--sv-score-face); letter-spacing: .03em; }
-.vd-select .vd-shop b:has(i) { font-size: min(4.8cqw,18px); }
+.vd-select .vd-shop b { padding-right: 0; line-height: 1.2; }
 .vd-select .vd-shop .vd-scene { mask-image: linear-gradient(95deg, #0002 15%, #0006 52%, black 86%); }
 .vd-select .vd-venue { gap: 6px; }
 #versus .vd-select .vd-shop { box-shadow: inset 0 0 0 1px #aa97de; }
@@ -556,7 +555,7 @@
   overscroll-behavior: contain;
 }
 #versus .vd-fields .vd-venue { height: 74px; }
-.vd-fields .vd-shop span img { width: 6.8cqw; height: 6.8cqw; }
+.vd-fields .vd-shop span img { width: 6.8cqw; height: 6.8cqw; margin-left: -2.6cqw; } /* 長い店の名に場所を譲る */
 @container (width < 352px) {
   .vd-fields .vd-shop .vd-crest { display: none; }
   #versus .vd-fields .vd-shop { grid-template-columns: 0 1fr auto; }

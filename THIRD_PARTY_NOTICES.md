@@ -26,6 +26,7 @@
 | Yomogi | Copyright 2020 The Yomogi Project Authors | https://github.com/satsuyako/YomogiFont | [OFL-Yomogi.txt](remake/fonts/OFL-Yomogi.txt) |
 | Mochiy Pop One | Copyright 2020 The MochiyPop Project Authors | https://github.com/fontdasu/Mochiypop | [OFL-MochiyPopOne.txt](remake/fonts/OFL-MochiyPopOne.txt) |
 | Barlow Condensed | Copyright 2017 The Barlow Project Authors | https://github.com/jpt/barlow | [OFL-BarlowCondensed.txt](remake/fonts/OFL-BarlowCondensed.txt) |
+| Jersey 10・15・25（水煙VSの数字と英字） | Copyright 2023 The Soft Type Project Authors | https://github.com/scfried/soft-type-jersey | [OFL-Jersey.txt](remake/fonts/OFL-Jersey.txt) |
 
 次の書体だけは M+ FONTS の独自のライセンス（自由に使用・改変・再配布でき、商用もよい。無保証）。
 

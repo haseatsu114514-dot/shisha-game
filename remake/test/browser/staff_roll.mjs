@@ -474,7 +474,7 @@ await sourceStageSuite("staff-roll", async check => {
       ["操作のアイコン：Phosphor Icons – MIT License",
         "フォント：Noto Sans JP（Adobe・Google）／Zen Old Mincho（The Zen Old Mincho Project Authors）／DotGothic16（The DotGothic16 Project Authors） – SIL Open Font License 1.1",
         "フォント：Zen Kaku Gothic New（The Zen Kaku Gothic Project Authors）／Yomogi（The Yomogi Project Authors） – SIL Open Font License 1.1",
-        "フォント：Mochiy Pop One（The MochiyPop Project Authors）／Barlow Condensed（The Barlow Project Authors） – SIL Open Font License 1.1",
+        "フォント：Mochiy Pop One（The MochiyPop Project Authors）／Barlow Condensed（The Barlow Project Authors）／Jersey（The Soft Type Project Authors） – SIL Open Font License 1.1",
         "フォント：PixelMplus12（itouhiro・M+ FONTS PROJECT） – M+ FONTS License",
         "日本語の改行：BudouX（Google LLC） – Apache License 2.0",
         "復旧カードのQRコード生成：uqr（Project Nayuki・Anthony Fu） – MIT License",

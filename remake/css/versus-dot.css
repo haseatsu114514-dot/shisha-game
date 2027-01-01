@@ -1,0 +1,51 @@
+/* 水煙VSの数字と短い英字（票・点・1P・店の名）は、ドットの書体 Jersey で出す（#6372）。
+   S は14px、M は20px、L は34pxの整数倍の時に、1ドットが画面の点へぴったり重なる。大きさはこの倍数だけを使う。
+   切り出しは tools/build_dot_font.py、ライセンスは fonts/OFL-Jersey.txt。
+   傾けるとドットが崩れるので、斜体の指定の中でも立った形が出るように italic へも同じ物を登録する。 */
+@font-face { font-family: "VS Dot S"; src: url("../fonts/Jersey10-Versus.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "VS Dot S"; src: url("../fonts/Jersey10-Versus.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "VS Dot M"; src: url("../fonts/Jersey15-Versus.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "VS Dot M"; src: url("../fonts/Jersey15-Versus.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "VS Dot L"; src: url("../fonts/Jersey25-Versus.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "VS Dot L"; src: url("../fonts/Jersey25-Versus.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+.versus {
+  --dot-s: "VS Dot S", var(--font);
+  --dot-m: "VS Dot M", var(--font);
+  --dot-l: "VS Dot L", var(--font);
+  --dot-s-size: max(14px, 12px / var(--sv-scale)); /* 幅390未満の端末は画面ごと縮むので、実寸12pxを下回らせない */
+}
+
+/* 14px：1P・2P・CPU・ON・店の名 */
+.versus :is(
+  .vd-side, .vd-info > b, .vd-row > b,
+  .vd-score b, .vd-score strong, .sv-dr-tag b,
+  .sv-rival .sv-label small, .sv-player b,
+  .sv-judges-sheet header span, .sv-sizing .sv-quick b
+) { font-family: var(--dot-s); font-size: var(--dot-s-size); letter-spacing: 0; }
+.versus .vd-choice::before, .versus .vd-choice::after { font-family: var(--dot-s); font-size: var(--dot-s-size); }
+
+/* 28px：票の行き先・勝ち抜いた数・勝者の札 */
+.versus :is(.sv-dr-votes li:not([data-seat="null"]) > b, .sv-tally b) { font-family: var(--dot-s); font-size: 28px; letter-spacing: 0; }
+.versus .sv-dr-player.is-winner .sv-dr-face::after { font-family: var(--dot-s); font-size: 28px; line-height: 1; }
+
+/* 20px：比べる点数・店の名 */
+.versus :is(.sv-dr-scores td, .sv-dr-work tr:nth-child(-n+6) td, .vd-select .vd-shop b) { font-family: var(--dot-m); font-size: 20px; letter-spacing: 0; }
+.versus .vd-select .vd-shop b:has(i) { font-size: min(4.8cqw, 18px); } /* 二行に分ける長い店名（日本語） */
+
+/* 68px：開票の大きな票数。顔の枠が低い時は、ドットの粗さを変えずに小さい形へ替える */
+.versus .sv-dr-face strong { font-family: var(--dot-l); font-size: 68px; }
+@container dr-face (height < 120px) { .versus .sv-dr-face strong { font-family: var(--dot-m); font-size: 40px; } }
+
+/* ストーリー：何戦目か・開票・結果 */
+.versus .sv-stage .sv-no small { font-family: var(--dot-m); font-size: 20px; letter-spacing: 0; }
+.versus .sv-stage .sv-no b { font-family: var(--dot-m); font-size: 40px; }
+.versus .sv-ballots :is(.ballot-event, .tournament-live) { font-family: var(--dot-s); font-size: var(--dot-s-size); letter-spacing: 0; }
+.versus .sv-ballots .ballot-lanes .ballot-score, .versus .sv-ballots .ballot-event b { font-family: var(--dot-m); font-size: 20px; letter-spacing: 0; }
+.versus .sv-ballots .sv-slip strong { font-family: var(--dot-m); font-size: 40px; letter-spacing: 0; }
+.versus .sv-ballots .sv-vote-total b { font-family: var(--dot-l); font-size: 68px; letter-spacing: 0; }
+.versus .sv-result :is(.sv-totals, .sv-report .sv-totals) b { font-family: var(--dot-m); font-size: 40px; letter-spacing: 0; }
+.versus .sv-result .sv-time b { font-family: var(--dot-s); font-size: 28px; letter-spacing: 0; }
+.versus .vd-profile .vd-rating strong { font-family: var(--dot-m); font-size: 20px; }
+
+/* 調理の秒読み（3・2・1・GO!） */
+.versus .vtc .vtc-count { font-family: var(--dot-l); font-size: 68px; }

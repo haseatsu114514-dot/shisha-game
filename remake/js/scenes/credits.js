@@ -16,6 +16,7 @@ const CREDITS = [
     ["Yomogi", "The Yomogi Project Authors", OFL, "github.com/satsuyako/YomogiFont"],
     ["Mochiy Pop One", "The MochiyPop Project Authors", OFL, "github.com/fontdasu/Mochiypop"],
     ["Barlow Condensed", "The Barlow Project Authors", OFL, "github.com/jpt/barlow"],
+    ["Jersey", "The Soft Type Project Authors", OFL, "github.com/scfried/soft-type-jersey"],
     ["PixelMplus12", "itouhiro・M+ FONTS PROJECT", "M+ FONTS License", "github.com/itouhiro/PixelMplus"],
   ]],
   ["文章の改行・QRコード", [

@@ -26,13 +26,6 @@
   width: .48em;
   background: linear-gradient(90deg,var(--sv-ember) 22%,transparent 22% 38%,var(--sv-brass) 38%);
 }
-.sv-tally b, .sv-stage .sv-no :is(b,small), .sv-alias small {
-  font-family: var(--sv-score-face);
-  letter-spacing: .02em;
-}
-.sv-tally b { font-size: 8.3cqw; line-height: .86; }
-.sv-stage .sv-no b { font-size: 12cqw; }
-.sv-alias small { font-size: 5.5cqw; letter-spacing: .09em; }
 #versus .sv-start:has(small) {
   font-size: min(4.65cqw,3.5cqh);
   letter-spacing: -.025em;
@@ -45,10 +38,6 @@
   color: var(--sv-edge);
 }
 .sv-rival .sv-label b { letter-spacing: -.04em; }
-.sv-rival .sv-label small {
-  font: italic 900 max(var(--judge-min),3.95cqw)/1.12 var(--sv-score-face);
-  letter-spacing: .075em;
-}
 
 /* 札のタップ領域と十字キーの順序は固定。顔と店名だけが手前にせり出す。 */
 .sv-select:not(.is-final) .sv-roster { margin-inline: -1.8cqw; }
@@ -168,7 +157,6 @@
 .vd-profile h2 { text-shadow: .07em .07em #a33824; }
 .vd-profile section { background: linear-gradient(116deg,#532419,#25212a 65%); }
 .vd-profile .vd-rating > div + div { border-color: #a18774; }
-.vd-profile .vd-rating strong { font-family: var(--sv-score-face); }
 .vd-profile .vd-tools small { color: #87311c; }
 
 .sv-kit-stage::before {
@@ -252,7 +240,6 @@
   height: .24em;
   background: linear-gradient(var(--sv-brass) 55%,transparent 55% 72%,var(--sv-ember) 72%);
 }
-.sv-dr-face strong, .sv-dr-votes li > b { font-family: var(--sv-score-face); font-style: italic; }
 .sv-duel-result h1.is-done { letter-spacing: -.045em; }
 .sv-duel-result h1.is-loss { text-shadow: .05em .06em #47758f,.1em .12em var(--sv-coal); }
 .sv-duel-result h1.is-draw { color: #fff; text-shadow: .05em .06em #796c56; }
@@ -377,7 +364,6 @@ body.reduce-shake .vs-story .vt-actor { --vt-actor-breath: none; }
 }
 .vtc-pull-controls[data-signal="best"] .vtc-pull-status { background: #5d331c; }
 .vtc .vtc-count {
-  font-family: var(--sv-score-face);
   paint-order: stroke;
   -webkit-text-stroke: .11em var(--sv-coal);
   text-shadow: -.05em .075em var(--sv-ember),-.085em .12em var(--sv-coal);
@@ -439,7 +425,6 @@ body.reduce-shake .vs-story .vt-actor { --vt-actor-breath: none; }
   background: radial-gradient(#fff1 .8px,transparent 1px) 0 0 / 4px 4px,linear-gradient(130deg,#603125,#1b191e);
   border-color: var(--sv-edge);
 }
-.sv-judges-sheet header span { font-family: var(--sv-score-face); letter-spacing: .045em; }
 .sv-judges-sheet .sv-steps .on { background: #a43618; }
 
 /* 銘板の斜めの切り口と、メニューの押し込み。上下の選択領域は同幅。 */
@@ -512,12 +497,6 @@ body.reduce-shake .vs-story .vt-actor { --vt-actor-breath: none; }
 .versus .sv-ballots[data-pick="rival"] .ballot-lanes .ballot-lane:not(.me) {
   --field: #65352b;
   border-color: var(--side);
-}
-.versus .sv-ballots .ballot-lanes .ballot-score, .sv-ballots .sv-slip strong,
-.sv-ballots .sv-vote-total b, .sv-ballots .ballot-event b,
-.sv-result .sv-totals b, .sv-result .sv-time b {
-  font-family: var(--sv-score-face);
-  letter-spacing: .025em;
 }
 #versus .sv-result {
   --violet: #853621;
