@@ -2813,12 +2813,10 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
     row-gap: 3px;
   }
   & .vtc-genres .sv-overall {
-    --mark: 1.2em;
     gap: .15em;
     white-space: nowrap;
     font-weight: 900;
   }
-  & .vtc-genres .sv-overall:is([data-status="hot"], [data-status="even"]) { --mark: 1em; }
   & .vtc-genres [aria-pressed="false"] {
     & [data-status="hot"] { color: #ffdf84; }
     & [data-status="liked"] { color: #ffabcd; }

@@ -644,7 +644,7 @@
   color: var(--taste);
   font-size: 12px;
 }
-.vd-tour-map th svg { width: 22px; height: 22px; display: block; margin: 0 auto 2px; }
+.vd-tour-map th svg { display: block; margin: 0 auto 4px; }
 .vd-tour-map td { padding: 0; }
 .vd-tour-shop {
   width: 100%;

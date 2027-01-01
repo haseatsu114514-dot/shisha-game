@@ -40,7 +40,9 @@ const bigStar = p("rim", "M11 0h1v1h-1zM10 1h1v1h-1zM12 1h1v1h-1zM9 2h1v2h-1zM13
   + p("shade", "M21 9h1v1h-1zM20 10h1v1h-1zM19 11h1v1h-1zM18 12h1v1h-1zM17 13h1v1h-1zM16 14h2v2h-2zM16 16h3v2h-3zM11 17h1v1h-1zM9 18h2v1h-2zM12 18h2v1h-2zM17 18h2v1h-2zM7 19h2v1h-2zM14 19h2v1h-2zM18 19h2v1h-2zM5 20h2v1h-2zM16 20h2v1h-2zM19 20h1v1h-1zM3 21h2v1h-2zM18 21h2v1h-2z");
 const star = p("rim", "M7 0h1v1h-1zM6 1h1v2h-1zM8 1h1v2h-1zM5 3h1v1h-1zM9 3h1v1h-1zM1 4h5v1h-5zM9 4h5v1h-5zM0 5h1v1h-1zM14 5h1v1h-1zM1 6h1v1h-1zM13 6h1v1h-1zM2 7h1v1h-1zM12 7h1v1h-1zM3 8h1v2h-1zM11 8h1v2h-1zM2 10h1v2h-1zM7 10h1v1h-1zM12 10h1v2h-1zM5 11h2v1h-2zM8 11h2v1h-2zM1 12h1v1h-1zM3 12h2v1h-2zM10 12h2v1h-2zM13 12h1v1h-1zM2 13h1v1h-1zM12 13h1v1h-1z") + p("star", "M7 1h1v2h-1zM6 3h3v2h-3zM1 5h13v1h-13zM2 6h11v1h-11zM3 7h9v1h-9zM4 8h7v2h-7zM3 10h4v1h-4zM8 10h4v1h-4zM3 11h2v1h-2zM10 11h2v1h-2zM2 12h1v1h-1zM12 12h1v1h-1z");
 const at = (body, x, y) => `<g transform="translate(${x} ${y})">${body}</g>`;
-const frame = p("frame", "M5 0h38v4h-1v5h-1v5h-1v5h-40v-4h1v-5h1v-5h1v-4h2z") + p("well", "M6 1h36v3h-1v5h-1v5h-1v4h-38v-3h1v-5h1v-5h1v-3h2z");
+// 斜めの枠。中身に合わせて横幅だけを変える。
+const frame = w => p("frame", `M5 0h${w - 5}v4h-1v5h-1v5h-1v5h-${w - 3}v-4h1v-5h1v-5h1v-4h2z`)
+  + p("well", `M6 1h${w - 7}v3h-1v5h-1v5h-1v4h-${w - 5}v-3h1v-5h1v-5h1v-3h2z`);
 
 const LIKING = {
   favorite: [23, 23, bigStar], liked: [24, 20, at(bigHeart, 0, -2)], low: [24, 20, `<g transform="scale(2)">${crack}</g>`], even: [14, 4, p("dash", "M0 0h14v4h-14z")],
@@ -49,7 +51,8 @@ const SMALL = {
   favorite: [15, 14, star], liked: [11, 10, heart], low: [12, 10, crack], even: [11, 10, p("dash", "M1 4h9v2h-9z")],
 };
 const FRAMED = {
-  hot: at(star, 14, 3), liked: at(heart, 16, 5), mixed: at(heart, 9, 5) + at(crack, 21, 5), low: at(crack, 15, 5), even: p("dash", "M16 8h11v3h-11z"),
+  hot: [27, at(star, 6, 3)], liked: [27, at(heart, 8, 5)], low: [27, at(crack, 7, 5)], even: [27, p("dash", "M8 8h11v3h-11z")],
+  mixed: [37, at(heart, 6, 5) + at(crack, 18, 5)],
 };
 
 const WHO = { all: "M6 0h4v1h-4zM5 1h6v3h-6zM1 2h2v1h-2zM13 2h2v1h-2zM0 3h4v2h-4zM12 3h4v2h-4zM6 4h4v1h-4zM1 5h2v1h-2zM13 5h2v1h-2zM5 6h6v1h-6zM0 7h3v1h-3zM4 7h8v1h-8zM13 7h3v1h-3zM0 8h2v2h-2zM3 8h10v3h-10zM14 8h2v2h-2z", one: "M6 0h4v1h-4zM5 1h6v3h-6zM6 4h4v1h-4zM5 6h6v1h-6zM4 7h8v1h-8zM3 8h10v3h-10z" };
@@ -65,4 +68,7 @@ export const likingDot = (status, small = false) => svg(...(small ? SMALL : LIKI
 /** 全体（all）と個人（one）の見出し。 */
 export const whoDot = who => svg(16, 11, `<path d="${WHO[who]}"/>`);
 /** 枠つき＝審査員全体の人気度。 */
-export const overallDot = status => svg(43, 19, frame + FRAMED[status]);
+export function overallDot(status) {
+  const [w, body] = FRAMED[status];
+  return svg(w, 19, frame(w) + body);
+}

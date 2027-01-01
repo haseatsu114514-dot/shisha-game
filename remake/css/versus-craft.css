@@ -177,15 +177,15 @@
   font: 700 max(12px, calc(1.26 * var(--u)))/1.38 var(--font);
   letter-spacing: -.05em;
 }
-/* 長いカテゴリ名も同じ行に残して、下段を好みの印だけにする。 */
+/* 長いカテゴリ名も同じ行に残して、下段を好みの印だけにする。味の印は、そのままの大きさで入る幅がある時だけ出す。 */
 .vtc[data-step="mix"] .vtc-genres button > svg {
-  width: min(1.25em, 100% - 4.85em);
+  width: clamp(0px, (100% - 6em) * 999, 1.25em);
   height: 1.25em;
 }
 .vtc[data-step="mix"] .vtc-genres b { font: inherit; }
 .vtc[data-step="mix"] .vtc-genres .sv-demand {
   flex-basis: 100%;
-  & svg { width: max(43px, 40px / var(--sv-scale, 1)); height: auto; } /* 縮めて映す小さな端末でも実寸を保つ */
+  & svg { width: auto; height: max(19px, 18px / var(--sv-scale, 1)); } /* 縮めて映す小さな端末でも実寸を保つ */
 }
 .vtc[data-step="mix"] .vtc-genres [aria-pressed="true"] {
   background: #e5cef9;
