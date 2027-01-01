@@ -195,6 +195,57 @@
   box-shadow:inset 0 2px #fff6c2,inset 0 -4px #c56529;
 }
 
+/* 機材選択のみ。店の絵、席色と判定領域、スタンプの余白は共通のまま。 */
+#versus .sv-gear {
+  --gear-edge: #9279c5;
+  background: linear-gradient(#180d39d9, #27125196 39%, #1d0e41e0 76%, #120a29f5), var(--shop) center / cover;
+}
+#versus .sv-gear h1 { text-shadow: 0 2px #1d0b3a, -1px 3px #a42a72; }
+#versus .sv-gear .sv-kit-stage::before {
+  border-color: #cbb1ff;
+  background:
+    linear-gradient(108deg, transparent 43%, var(--yellow) 43% 44%, #160d36 44.3%, #372060),
+    var(--screentone),
+    radial-gradient(ellipse at 24% 48%, #bd95ff, #8453d7aa 26%, transparent 50%),
+    repeating-conic-gradient(at 24% 48%, #4b2983 0deg 7deg, #362165 7deg 14deg);
+}
+#versus .sv-gear .sv-kit-details { transform: translate(2%, -2%); }
+#versus .sv-gear .sv-kit-details b { text-shadow: .06em .1em #7b286c; }
+#versus .sv-gear .sv-kit-details small {
+  background: #513286;
+  color: #f6efff;
+  font-weight: 800;
+  letter-spacing: .01em;
+}
+#versus .sv-gear .sv-kit[aria-pressed="false"] {
+  --kit-edge: var(--gear-edge);
+}
+#versus .sv-gear .sv-kit[aria-pressed="false"] .sv-kit-art {
+  background: radial-gradient(ellipse at 50% 39%, #685196, #37245e 68%, #291b4b);
+}
+#versus .sv-gear .sv-kit[aria-pressed="false"] .art {
+  filter: drop-shadow(-1px 0 #dbcdffb8) drop-shadow(1px 1px #dbcdffb8) drop-shadow(0 3px 2px #100a22aa);
+}
+#versus .sv-gear .sv-kit[aria-pressed="false"] .sv-kit-name {
+  color: var(--silver);
+  background: var(--ink-night);
+}
+#versus .sv-gear .sv-kit[aria-pressed="true"] .sv-kit-art {
+  background: repeating-conic-gradient(at 50% 42%, #9047a5 0deg 10deg, #602f8a 10deg 20deg);
+}
+#versus .sv-gear .sv-gear-tip img { background: var(--enamel); box-shadow: 0 0 0 2px var(--silver), 0 0 0 4px #4a2b81; }
+#versus .sv-gear .sv-gear-tip p {
+  background: #231544;
+  color: #fffaf2;
+  border-color: var(--gear-edge);
+  box-shadow: inset 4px 0 #bf99ff, 0 3px var(--ink-night);
+}
+#versus .sv-gear .sv-go {
+  color: var(--ink-night);
+  background: var(--vs-go-face);
+  box-shadow: inset 0 2px #fff6bf, inset 0 -4px #bf702c;
+}
+
 /* 水煙VSの再戦。灯火と残り時間は残し、選択中だけ結果画面の決定ボタンを使う。 */
 :root[data-vt-continue] .versus #screen > .gameover[data-encore="light"]:not([data-choice], [data-timed-out=true]) {
   --cta: var(--vs-go-face);
