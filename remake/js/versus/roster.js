@@ -2,7 +2,7 @@
 // 初期選手ははじめ＋四店の店主。クラウドはくじ解放（2027-01-01 オーナー決定）。
 export const STARTER_FIGHTERS = ["hajime", "naru", "ageha", "adam", "minto"];
 
-// はじめは得意・苦手のないバランス型。残り12人で4系統の全組み合わせを担当する。
+// はじめとスミさんは得意・苦手のないバランス型。残り12人で4系統の全組み合わせを担当する。
 export const SPECIALTIES = {
   kuraudo: ["fruit", "deep"], ayatori: ["deep", "fruit"],
   rio: ["deep", "fresh"], samechan: ["fresh", "fruit"],
@@ -20,6 +20,7 @@ export const GACHA_CAST = [
   { id: "mashiro", name: "ましろ", shop: "mukai", bg: "bg_mukai_shop_day", title: "姉妹店の店員" },
   { id: "kumicho", name: "神崎竜二", shop: "侠煙堂", bg: "bg_ryuji_shop", title: "シーシャ組長" },
   { id: "ayatori", name: "洞吹陣", shop: "煙幕", bg: "bg_hideaway", title: "ほらふき" },
+  { id: "sumi", name: "スミさん", title: "tonariの店長" },
   { id: "dr_charcoal", name: "チャコール博士", shop: "SMOKE LAB", bg: "bg_smoke_lab_duel_day", title: "シーシャ機材発明家", afterClear: true },
 ];
 
@@ -27,7 +28,8 @@ export const gachaPool = progress => GACHA_CAST.filter(row =>
   (!row.afterClear || progress.clears > 0) && !progress.unlocks.includes(row.id));
 
 export const unlockedStages = (progress, judges) => GACHA_CAST
-  .filter(row => progress.unlocks.includes(row.id))
+  // スミさんは選手のみ。tonariを重ねて登録したり、別の会場の権利を付与したりしない。
+  .filter(row => row.shop && progress.unlocks.includes(row.id))
   .map(row => ({
     id: row.id, name: row.name, title: row.title, shop: row.shop, bg: row.bg, reward: null,
     judges: judges.map((guest, i) => ({ ...guest, color: guest.color })),

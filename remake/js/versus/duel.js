@@ -124,7 +124,9 @@ async function match(ui, game, room) {
   const score = series && matchScore(series);
   if (score) document.body.append(score);
   try {
-    await playBattleVersus(players.map(p => p.character));
+    const ids = players.map(p => p.character);
+    await playBattleVersus(ids, null, null, undefined, null,
+      ids.includes("sumi") ? { id: "sumi", label: "tonari" } : undefined);
   } finally {
     score?.remove();
   }
@@ -238,7 +240,9 @@ function roomPanel(ui, room, action, entry) {
       busy = true;
       manual = false;
       error = null;
-      send.disabled = true;
+      // 自動送信中の提供・再戦を、次のラウンドの「準備完了」として一瞬見せない。
+      render();
+      if (stopped) return;
       try {
         await room.send(action, entry ? { entry } : {});
       } catch (e) {

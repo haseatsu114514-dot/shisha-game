@@ -645,11 +645,15 @@ test("別々のリクエストで同時に作成・提供・再戦しても同�
   await Promise.all([call("submit", { ...auth(a), entry }), call("submit", { ...auth(b), entry: failed })]);
   const [left, right] = await both("state");
   assert.deepEqual(left.result, right.result);
+  assert.match(left.receipt, /^[a-f0-9]{32}$/);
+  assert.equal(left.receipt, right.receipt);
+  assert.equal((await call("submit", { ...auth(a), entry })).receipt, left.receipt);
   assert.deepEqual(left.series.wins, [1, 0]);
   await both("rematch");
   const next = await call("state", auth(a));
   assert.equal(next.round, 2);
   assert.equal(next.phase, "lobby");
+  assert.equal(next.receipt, undefined);
   assert.deepEqual(next.series.wins, [1, 0]);
   now += 300_000;
   await assert.rejects(call("state", auth(next)), { status: 410 });

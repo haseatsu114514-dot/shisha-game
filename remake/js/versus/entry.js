@@ -12,7 +12,7 @@ import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { judgesButton } from "./judges-button.js";
 import { castArt, castName } from "./cast.js";
 import { victoryMark } from "./victory-mark.js";
-import { FINAL, TRUE_FINAL, RIVALS, rivalsForRound, FLAVORS, nextRound, loadProgress, PROGRESS_KEY, canSelectFighter, level, levelGain,
+import { FINAL, TRUE_FINAL, RIVALS, rivalsForRound, FLAVORS, nextRound, loadProgress, canSelectFighter, level, levelGain,
   nextOpponent, completeMatch, awardCoins, isFinalBattle, storyBoss, lossCount, SSS_SCORE } from "./rules.js";
 import { maybeTutorial, openGacha } from "./gacha.js";
 import { coinIcon, coinReward } from "./coins.js";
@@ -180,19 +180,26 @@ title.after(free);
 const balance = el("b.sv-balance");
 const gachaBtn = el("button.sv-gacha-open", { type: "button" }, [el("span", "カードガチャ"), coinIcon(), balance]);
 free.after(gachaBtn);
-// 別タブの対戦で所持数が変わったら、古い所持数でくじを引かせない。
-window.addEventListener("storage", event => {
-  if (event.key !== PROGRESS_KEY) return;
-  const dialog = document.querySelector("dialog.sv-gacha[open]");
-  if (dialog && !timer.sync()) dialog.close();
-});
-gachaBtn.onclick = async () => {
-  sound("confirm");
-  progress = timer.atTitle();
-  progress = await openGacha({ progress, sound, tutorial: !progress.gachaTutorial });
-  await timer.save(progress);
-  resumeLabel();
-};
+async function drawCards(tutorial = false) {
+  const atTitle = title.isConnected;
+  if (atTitle) {
+    window.removeEventListener("storage", resumeLabel);
+    progress = timer.atTitle();
+  }
+  try {
+    await openGacha({ progress, sound, tutorial, save: async next => {
+      const saved = await timer.save(next);
+      if (saved) progress = next;
+      return saved;
+    } });
+  } finally {
+    if (atTitle && title.isConnected) {
+      resumeLabel();
+      window.addEventListener("storage", resumeLabel);
+    }
+  }
+}
+gachaBtn.onclick = () => { sound("confirm"); void drawCards(); };
 // タイトルの3つのボタン間で上下移動。設定・本編にはキーを持ち越さない。
 const titleButtons = [title, free, gachaBtn];
 for (const button of titleButtons) {
@@ -261,6 +268,7 @@ function resumeLabel() {
   if (!title.isConnected || title.dataset.start === "pending") return;
   progress = timer.atTitle();
   balance.textContent = progress.coins + "枚";
+  gachaBtn.firstElementChild.textContent = progress.pendingGacha ? "ガチャ結果" : "カードガチャ";
   const clear = progress.defeated.includes(TRUE_FINAL.id);
   const interrupted = progress.challenger && nextOpponent(progress);
   const resume = interrupted || progress.xp || progress.elapsedMs;
@@ -877,12 +885,7 @@ function result(rival, match, prev, saved, game) {
   if (won) music("win");
   const next = screen.querySelector(".sv-go");
   next.focus({ preventScroll: true });
-  if (maybeTutorial(progress)) {
-    void openGacha({ progress, sound, tutorial: true }).then(async nextProgress => {
-      progress = nextProgress;
-      await timer.save(progress);
-    });
-  }
+  if (maybeTutorial(progress)) void drawCards(true);
   if (clear) {
     next.append(bar);
     reviewing(false);
