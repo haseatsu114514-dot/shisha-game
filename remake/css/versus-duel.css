@@ -845,6 +845,10 @@
 
 /* 配合中は採点が動かない。ランクの位置に相手の進み具合と接続状態を残す。 */
 .vtc[data-step="mix"]:has(.vd-opponent) .vtc-rank { visibility: hidden; }
+/* ランク札の代わりに出る対戦相手の欄から、秤の下端まで温度帯を広く見せる。 */
+.vtc[data-step="mix"]:has(.vd-opponent) > .vtc-thermo {
+  --gauge-top: calc(var(--mix-top) + max(var(--mix-key), 5.1 * var(--u)) + .9 * var(--u));
+}
 .vtc[data-step="mix"] .vs-foe.vd-opponent {
   width: calc(100% - 2 * var(--draw-gauge-left));
   & .vs-judges { order: -1; }

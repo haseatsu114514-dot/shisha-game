@@ -24,6 +24,8 @@ import { mixHeatPlan } from "./equipment.js";
 import { leafTastes } from "../../../craft/leaf-tastes.js";
 
 const shelfState = new WeakMap();
+// VSは12箱まで従来の2段。これを超える棚だけ、4列2段ずつめくる。
+const VS_PAGE_SIZE = 8;
 const image = (cls, name) => el("img." + cls, { src: new URL(imagePath("previews/portrait-stage/img/" + name + ".webp"), document.baseURI).href, alt: "" });
 function genre(id, named) {
   const { name, icon, color } = GENRES[id];
@@ -220,11 +222,13 @@ export const mixView = {
     const pic = el("div.vtc-scale", [image("vtc-scale-base", "ui-scale"), vessel, grams]);
     const shelf = el("div.vtc-leaves", { "aria-label": "フレーバーの棚", role: "group" });
     const genres = el("div.vtc-genres", { role: "group", "aria-label": "味で絞り込む" });
-    // 横送りはブラウザーのスクロールに任せる。指をずらした操作のクリックは計量に渡さない。
+    // 本編はブラウザーの横スクロール。VSのページ送りも指を離したときに計量しない。
+    let pager, pageCount = 1;
     let pointer = null, moved = false;
     shelf.addEventListener("pointerdown", event => {
       if (!event.isPrimary) return;
       pointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      if (pageCount > 1) event.target.setPointerCapture(event.pointerId);
       moved = false;
     });
     shelf.addEventListener("pointermove", event => {
@@ -237,7 +241,13 @@ export const mixView = {
       pointer = null;
     });
     shelf.addEventListener("pointerup", event => {
-      if (event.pointerId === pointer?.id) pointer = null;
+      if (event.pointerId !== pointer?.id) return;
+      const dx = event.clientX - pointer.x, dy = event.clientY - pointer.y;
+      pointer = null;
+      if (pageCount > 1 && Math.abs(dx) >= 32 && Math.abs(dx) > Math.abs(dy)) {
+        moved = true;
+        turnPage(dx < 0 ? 1 : -1);
+      }
     });
     const arrow = (direction, label) => el("button.vtc-mix-arrow", {
       type: "button", "aria-label": label, text: direction < 0 ? "‹" : "›",
@@ -246,7 +256,7 @@ export const mixView = {
     const prev = arrow(-1, "前の葉"), next = arrow(1, "次の葉");
     const shelfRow = el("div.vtc-mix-shelf", [prev, shelf, next]);
     function edges() {
-      // VSは全件を段組みで表示する。横送りのために棚を測り直さない。
+      // VSのページ送りはスクロール位置に依存しない。
       if (summary) return;
       setFlag(prev, "disabled", shelf.scrollLeft < 1);
       setFlag(next, "disabled", shelf.scrollLeft + shelf.clientWidth >= shelf.scrollWidth - 1);
@@ -314,14 +324,38 @@ export const mixView = {
       summary?.select(item, true);
       if (!summary && !item.tile.hidden) item.tile.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
-    function filter(genre, focus = chosen) {
+    function turnPage(direction) {
+      if (!available() || pageCount < 2) return;
+      const page = selection.page + direction;
+      if (page < 0 || page >= pageCount) return;
+      filter(selection.genre, chosen, page);
+      sync();
+    }
+    function filter(genre, focus = chosen, page) {
       selection.genre = genre;
       for (const chip of genres.children) {
         chip.setAttribute("aria-pressed", String(chip.dataset.genre === genre));
       }
-      for (const item of rows) item.tile.hidden = !!genre && !item.families.includes(genre);
-      const visible = rows.filter(item => !item.tile.hidden);
-      if (summary) shelf.toggleAttribute("data-filtered", !!genre);
+      const matches = rows.filter(item => !genre || item.families.includes(genre));
+      let visible = matches;
+      if (summary) {
+        shelf.toggleAttribute("data-filtered", !!genre);
+        pageCount = matches.length > 12 ? Math.ceil(matches.length / VS_PAGE_SIZE) : 1;
+        setFlag(pager, "hidden", pageCount === 1);
+        if (pageCount > 1) {
+          const index = page ?? Math.floor(Math.max(0, matches.indexOf(focus)) / VS_PAGE_SIZE);
+          const start = index * VS_PAGE_SIZE;
+          visible = matches.slice(start, start + VS_PAGE_SIZE);
+          selection.page = index;
+          const last = index === pageCount - 1;
+          setText(pager.firstElementChild, (index + 1) + " / " + pageCount);
+          setText(pager.lastElementChild, last ? "戻る" : "次へ");
+          pager.toggleAttribute("data-back", last);
+          setAttr(pager, "aria-label", `銘柄の棚 ${index + 1} / ${pageCount}、${last ? "最初のページに戻る" : "次のページへ"}`);
+        } else selection.page = 0;
+      }
+      const shown = new Set(visible);
+      for (const item of rows) setFlag(item.tile, "hidden", !shown.has(item));
       shelf.style.setProperty("--shelf-columns", Math.max(1, Math.min(visible.length, 3)));
       shelf.toggleAttribute("data-overflow", visible.length > 3);
       prev.hidden = next.hidden = visible.length <= 3;
@@ -374,6 +408,11 @@ export const mixView = {
           const versus = cs?.practiceKind === "versus";
           if (versus) {
             summary = versusSummary(ctrl, spots, ok, cs, previousMixButton(live));
+            pager = el("button.vtc-mix-page", {
+              type: "button", hidden: true, dataset: { test: "vt-mix-page" },
+              onclick: () => turnPage(selection.page === pageCount - 1 ? -selection.page : 1),
+            }, [el("span", { "aria-live": "polite" }), el("b")]);
+            shelfRow.append(pager);
             spots.genres = genres;
             genres.prepend(el("button.vtc-all", {
               type: "button", text: "すべて", dataset: { genre: "" },
@@ -449,7 +488,8 @@ export const mixView = {
             if (versus) item.amount.prepend(pack.cloneNode(true));
             if (summary) item.summary = summary.add(item, name, pack, () => {
               // 上限で別の系統と入れ替えるときは、次に足す葉の棚を閉じない。
-              if (item.tile.hidden && !live.rule.atLimit && live.rule.total < live.rule.cap) filter("", item);
+              if (item.tile.hidden && (!selection.genre || item.families.includes(selection.genre))) filter(selection.genre, item);
+              else if (item.tile.hidden && !live.rule.atLimit && live.rule.total < live.rule.cap) filter("", item);
               else select(item);
               sync();
             });
@@ -505,7 +545,7 @@ export const mixView = {
         }
         // 棚外の葉が0gになったら、解禁された棚へ戻す。長押しは上で停止済み。
         if (returnToShelf) {
-          filter(selection.genre);
+          filter(selection.genre, chosen, selection.page);
           if (moveFocus) chosen.tile.focus({ preventScroll: true });
         }
         if (summary) ctrl.classList.toggle("at-limit", !!rule.atLimit && !!chosen?.tile.hidden);
