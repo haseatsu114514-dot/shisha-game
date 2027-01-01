@@ -134,12 +134,7 @@ async function match(ui, game, room) {
 async function results(ui, game) {
   game.stamps.vote();
   ui.music("vote");
-  if (!game.friend) {
-    const { loadProgress, saveProgress, awardCoins } = await import("./rules.js");
-    const paid = awardCoins(loadProgress(), { won: game.result.winner === game.side, score: game.entries[game.side].score });
-    saveProgress(paid.progress);
-    game.coins = { earned: paid.earned, total: paid.progress.coins };
-  }
+  game.coins = await ui.rewardDuel(game);
   const action = await showDuelResult({ ...game, sound: ui.sound, show: ui.show, music: ui.music });
   ui.music("duel");
   return action;
