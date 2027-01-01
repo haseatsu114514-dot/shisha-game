@@ -244,3 +244,22 @@ assert(inside < train && train < shop && shop < cafe);
 audio.setRainAmbience(null);
 assert(beds().every(s => s.stops.length === 1));
 console.log("PASS: rain layers, map / cafe / home, dialogue gain, temple drip, mute and cache");
+
+// #6429: VSは結果曲を流したまま選ぶため soundEffects=false で開く。
+// 無効なCONTINUE音声は、開始・選択・一時停止・離脱のどこでも結果曲へ触れない。
+config.bgmVolume = .5; config.seVolume = 1; audio.applyVolumes();
+audio.playBgm("tonari"); step(1500);
+assert.equal(audio.currentBgm(), "tonari");
+const resultMedia = media.length, resultSources = sources.length;
+const resultEl = media.find(el => el.src === "/tonari.mp3" && el.paused === false) || media.at(-1);
+const resultVolume = resultEl.volume;
+const silent = audio.createContinueAudio({ enabled: false });
+silent.start(); silent.title(); silent.tick(); silent.count(3);
+silent.quiet(); silent.choose("retry", "scan"); silent.expire();
+silent.pause(); silent.resume(); silent.cleanup(); step(500);
+assert.equal(audio.currentBgm(), "tonari", "soundEffects=false must not replace the result BGM");
+assert.equal(media.length, resultMedia, "soundEffects=false must not load continue BGM");
+assert.equal(sources.length, resultSources, "soundEffects=false must not emit CONTINUE SE");
+assert.equal(resultEl.paused, false, "soundEffects=false must not pause the result BGM");
+assert.equal(resultEl.volume, resultVolume, "soundEffects=false must not duck the result BGM");
+console.log("PASS: soundEffects=false keeps the result BGM through the whole CONTINUE lifecycle");

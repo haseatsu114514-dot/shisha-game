@@ -2108,9 +2108,12 @@ export function createVersusAudio(chapter, options = {}) {
 
 /** CONTINUE専用SE。既存AudioContext/設定を共有し、離脱時は予約済みの音も止める。 */
 export function createContinueAudio({ enabled = true } = {}) {
-  let alive = true, paused = false, output = null, restore = 0, holdMix = 1;
+  let alive = true, paused = false, output = null, restore = 0, holdMix = 1, startedMusic = false;
   const voices = new Set();
-  const ownsMusic = () => currentKey === "bgm_continue_urgent" || pendingBgm === "bgm_continue_urgent";
+  // 自分が開始した曲だけを所有する。enabled=false（VSで結果曲を流したまま選ぶ場合）は
+  // 開始も停止もduckもせず、結果曲へ一切触れない。
+  const ownsMusic = () => startedMusic
+    && (currentKey === "bgm_continue_urgent" || pendingBgm === "bgm_continue_urgent");
   function instrument() {
     const c = ensureCtx();
     if (!alive || paused || !enabled || !c || c.state !== "running" || document.hidden
@@ -2171,7 +2174,7 @@ export function createContinueAudio({ enabled = true } = {}) {
     voices.clear();
   }
   return {
-    start() { if (!alive) return; playBgm("bgm_continue_urgent"); pulse(() => { note(85, { to: 32, dur: .28, vol: .32 }); air(.26, .06, 650); }); },
+    start() { if (!alive) return; if (enabled) { startedMusic = true; playBgm("bgm_continue_urgent"); } pulse(() => { note(85, { to: 32, dur: .28, vol: .32 }); air(.26, .06, 650); }); },
     title() { pulse(() => { note(830, { to: 380, dur: .12, type: "triangle", vol: .16 }); note(1220, { dur: .07, vol: .062 }); }); },
     beat() { pulse(() => note(105, { to: 65, dur: .08, vol: .19 })); },
     // 日常の会話と同じ文字送りの声。BGMは下げず、離脱時は他のSEと一緒に止める。
