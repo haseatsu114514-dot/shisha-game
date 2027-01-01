@@ -18,7 +18,7 @@ import { castArt, castName } from "./cast.js";
 import { victoryMark } from "./victory-mark.js";
 import { FINAL, TRUE_FINAL, RIVALS, rivalsForRound, FLAVORS, nextRound, loadProgress, canSelectFighter, level, levelGain,
   nextOpponent, completeMatch, awardCoins, isFinalBattle, storyBoss, lossCount, SSS_SCORE } from "./rules.js";
-import { maybeTutorial, openGacha, shopReward } from "./gacha.js";
+import { maybeTutorial, openGacha } from "./gacha.js";
 import { coinIcon, coinReward } from "./coins.js";
 import { VS_OFFICIAL_X_URL } from "./links.js";
 import { canSaveHere, showSaveGuide } from "./save-guide.js";
@@ -812,7 +812,7 @@ function result(rival, match, prev, saved, game) {
   const up = level(prev) < lv;
   const refresh = refreshGain(prev, progress.xp);
   const winner = won ? "hajime" : rival.id;
-  const reward = won && rival.reward && shopReward(progress, rival);
+  const reward = won && rival.reward && game.shopReward(progress, rival);
   const clear = won && rival.id === TRUE_FINAL.id;
   // 最後の結果だけ、ボタンの下の線が尽きたらエンディングへ。投票を閉じた後は改めて8秒取る。
   const bar = clear && el("i.sv-bonus-time", { "aria-hidden": "true" });

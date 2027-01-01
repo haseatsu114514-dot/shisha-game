@@ -30,7 +30,7 @@ export { bgm };
 export { continueMatch } from "./continue.js";
 export { victoryPortrait } from "./vote.js";
 // 公開版では入口と対戦が別々にビルドされる。獲得と配合の目印は対戦側で共有する。
-export { markNewFlavor } from "./prize.js";
+export { markNewFlavor, shopReward } from "./prize.js";
 export { prepareIntro, ending } from "./story.js";
 export { flavorPackageArt } from "../daily/shop-product-art.js";
 

@@ -1,7 +1,7 @@
 import { cabinetAudio } from "./kemking-audio.js";
 // 水煙VS。抽選は pullGacha、保存と画面遷移は openGacha、筐体は kemking.js。
 import { el } from "../core/util.js";
-import { FLAVORS, ONE_PAN, freshProgress } from "./rules.js";
+import { FLAVORS, freshProgress } from "./rules.js";
 import { GACHA_CAST, STAGE_CAST } from "./roster.js";
 import { greetingText } from "./gacha-greetings.js";
 import { cabinet, awardCard } from "./kemking.js";
@@ -20,17 +20,6 @@ const TEXTS = {
 const isRare = prize => prize.kind !== "flavor";
 
 const GUARD_MS = 200;
-
-// 店の報酬はカードで先に仕入れた葉と重なることがある。
-export function shopReward(progress, rival) {
-  const owned = progress.extraFlavors.includes(rival.reward);
-  const newPan = progress.defeated.length === 1 ? ONE_PAN.filter(id => !progress.extraFlavors.includes(id)).length : 0;
-  return {
-    owned,
-    caption: owned ? "入荷済み・次の周回も使える" : rival.name + "の得意な味（今回のみ）",
-    bonus: newPan ? "ONE PANの" + newPan + "種も今回のみ解禁！" : "",
-  };
-}
 
 // 周回で減らないカードと、今周だけ使える店の報酬を分ける。
 function completion(progress) {
