@@ -1,7 +1,6 @@
 // タイトルと選択画面は、作業台や会話のデータが届く前から操作できる。
 import { installRotateGuard, isInterrupted, watchGameVisibility } from "../core/rotate-guard.js";
 import { createPlayTimer, formatPlayTime } from "./timer.js";
-import { refreshGain } from "./level-benefits.js";
 import { chooseDifficulty } from "./difficulty-menu.js";
 import { needsDifficulty, storyDifficulty } from "./story-difficulty.js";
 import { createEarlyAudioUnlock } from "./audio-prime.js";
@@ -16,8 +15,8 @@ import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { judgesButton } from "./judges-button.js";
 import { castArt, castName } from "./cast.js";
 import { victoryMark } from "./victory-mark.js";
-import { FINAL, TRUE_FINAL, RIVALS, rivalsForRound, FLAVORS, nextRound, loadProgress, canSelectFighter, level, levelGain,
-  nextOpponent, completeMatch, awardCoins, isFinalBattle, storyBoss, lossCount, SSS_SCORE } from "./rules.js";
+import { FINAL, TRUE_FINAL, RIVALS, rivalsForRound, FLAVORS, nextRound, loadProgress, canSelectFighter,
+  nextOpponent, completeMatch, isFirstMatch, isFinalBattle, storyBoss, lossCount, SSS_SCORE } from "./rules.js";
 import { maybeTutorial, openGacha } from "./gacha.js";
 import { coinIcon, coinReward } from "./coins.js";
 import { VS_OFFICIAL_X_URL } from "./links.js";
@@ -438,8 +437,8 @@ function choose(fresh = false) {
       onclick: () => move(dir), html: uiIcon("tri", "vt-tri"),
     })));
   const player = el("div.sv-player", [
-    el("span", [el("img", { src: "img/ui/face_icons/new/face_hajime.webp", alt: "はじめ" })]),
-    el("b", "Lv." + level(progress.xp)),
+    el("span", [el("img", { src: "img/ui/face_icons/new/face_hajime.webp", alt: "" })]),
+    el("b", "はじめ"),
   ]);
   function move(dir) {
     if (open.length < 2) return;
@@ -511,7 +510,7 @@ function choose(fresh = false) {
   }
   const menu = el(final ? "section.sv-select.is-final" : "section.sv-select", [
     el("header", [el("h1", final ? "決勝戦" : "相手を選べ"),
-      el("span.sv-level-tag", storyDifficulty(progress.difficulty).label), tally]),
+      el("span.sv-course-tag", storyDifficulty(progress.difficulty).label), tally]),
     el("div.sv-roster", [grid, final && finalCard()]), hint, controls,
   ]);
   menu.onkeydown = event => {
@@ -533,7 +532,7 @@ function choose(fresh = false) {
   });
   go.focus({ preventScroll: true });
   // 新しい周の開店前だけ。札を先に並べ、読み終えると「勝負」にフォーカスが戻る。
-  if (!progress.defeated.length && !progress.xp && !progress.challenger && progress.elapsedMs === 0) {
+  if (isFirstMatch(progress) && !progress.challenger && progress.elapsedMs === 0) {
     const letter = document.querySelector(".sv-letter");
     letter.querySelector(".sv-letter-rivals").replaceChildren(...rivals.map(({ id, name }) =>
       el("span", [castArt(id), el("b", name)])));
@@ -645,7 +644,7 @@ async function curtain() {
 async function battle(rival, retry = false) {
   try {
     if (timer.challenge(rival.id) === null) return changedElsewhere();
-    const first = progress.xp === 0;
+    const first = isFirstMatch(progress);
     root.querySelectorAll("button").forEach(button => { button.disabled = true; });
     const pending = prepare().then(async game => {
       if (!retry) await game.prepareIntro(rival, first);
@@ -657,19 +656,16 @@ async function battle(rival, retry = false) {
     await curtain();
     root.hidden = true;
     const match = await game.fight(rival, progress, retry, sound, timer.setPaused);
-    const prev = progress.xp;
     const finished = completeMatch(progress, rival, match.won, match.mix);
-    const paid = awardCoins(finished, match);
-    match.coins = paid.earned;
-    const next = paid.progress;
-    const saved = await timer.save(next);
+    match.coins = finished.coins - progress.coins;
+    const saved = await timer.save(finished);
     if (saved === null) return changedElsewhere();
-    progress = next;
+    progress = finished;
     // 開票中に準備する。絵を待って勝負を止めない。
     if (!match.failed) preload(rankUrl(match.grade), "sv-rank", "low");
     const lastShop = match.won && RIVALS.every(shop => progress.defeated.includes(shop.id)) && !isFinalBattle(rival.id);
     await game.announce(rival, { ...match, lastShop }, first);
-    result(rival, match, prev, saved, game);
+    result(rival, match, saved, game);
   } catch (error) { failed(error); }
 }
 
@@ -802,11 +798,8 @@ function scorePanel(rival, match, game, reviewing, focusVote) {
   return panel;
 }
 
-function result(rival, match, prev, saved, game) {
+function result(rival, match, saved, game) {
   const { won } = match;
-  const lv = level(progress.xp);
-  const up = level(prev) < lv;
-  const refresh = refreshGain(prev, progress.xp);
   const winner = won ? "hajime" : rival.id;
   const clear = won && rival.id === TRUE_FINAL.id;
   // 最後の結果だけ、ボタンの下の線が尽きたらエンディングへ。投票を閉じた後は改めて8秒取る。
@@ -834,7 +827,6 @@ function result(rival, match, prev, saved, game) {
     countdown?.cancel();
     choose(clear);
   }
-  const fill = xp => Math.min(1, xp / 800);
   const screen = el("section.sv-result", { class: clear ? "sv-all-clear" : match.perfect ? "sv-perfect" : "", dataset: { result: won ? "win" : "lose" } }, [
     el("div.sv-winner", { style: { "--scene": 'url("' + new URL(art(winner).background, document.baseURI) + '")' } }, [
       won ? game.victoryPortrait(el("img", { src: art(winner).portrait, alt: "はじめ" }))
@@ -864,19 +856,12 @@ function result(rival, match, prev, saved, game) {
         ]))),
       el("div", [el("small", "クリアタイム"), el("b", formatPlayTime(progress.elapsedMs))]),
     ]),
-    el("div.sv-exp", { dataset: { up } }, [
-      el("img", { src: "img/ui/face_icons/new/face_hajime.webp", alt: "はじめ" }),
-      el("b", storyDifficulty(progress.difficulty).label + "　経験値 ＋" + (progress.xp - prev)),
-      el("span", [(up ? "Lv." + level(prev) + " → " : ""), el("b", "Lv." + lv + (lv === 9 ? " MAX" : ""))]),
-      el("div.sv-meter", {
-        role: "meter", "aria-label": "レベルの進み具合", "aria-valuetext": "レベル" + lv,
-        "aria-valuemin": 1, "aria-valuemax": 9, "aria-valuenow": lv,
-        style: { "--from": fill(prev), "--to": fill(progress.xp) },
-      }, [el("i")]),
-      el("small", up ? [levelGain(progress.xp), refresh && el("br"), refresh && el("strong", refresh)]
-        : lv === 9 ? "はじめのレベルは最大だ" : "レベルアップまで 経験値あと" + (100 - progress.xp % 100)),
+    el("div.sv-story-record", [
+      el("span.sv-course-tag", storyDifficulty(progress.difficulty).label),
+      el("span", "この周の戦績"),
+      el("b", progress.defeated.length + "勝 " + lossCount(progress) + "敗"),
     ]),
-    coinReward({ earned: match.coins, total: progress.coins }),
+    match.coins > 0 && coinReward({ earned: match.coins, total: progress.coins }),
     !won && (match.failed ? retryGuide(match.failed, match.hint) : rematchNote(rival, match.hint, game)),
     won && el("p.sv-tip", victoryTip(rival)),
     !saved && el("small.sv-save-warning", { role: "alert", text: "この端末では進行を保存できません" }),

@@ -23,7 +23,7 @@ export function chooseDifficulty(root, sound) {
       onclose: () => { dialog.remove(); resolve(dialog.returnValue || null); } }, [
       el("header", [el("small", "STORY MODE"), el("h1", { id: "sv-difficulty-title", text: "難易度を選べ" })]),
       el("div.sv-courses", { role: "group", "aria-label": "難易度" }, options),
-      el("p", "穴あけ・炭焼き・弾幕が変わります"),
+      el("p", "穴あけ・炭焼き・弾幕と審査が変わります"),
       el("p", "再戦もクリアまで同じ難易度です"),
       el("footer", [back, start]),
     ]);

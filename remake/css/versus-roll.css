@@ -43,11 +43,19 @@
 .sv-roll-sign { display: flex; align-items: center; gap: .4em; font-weight: 900; font-size: 4.6cqw; letter-spacing: .06em; }
 .sv-roll-sign img { width: 1.7em; height: 1.7em; object-fit: contain; }
 .sv-roll-alias { font-size: max(var(--roll-label), 3.4cqw); color: var(--accent, #e8d6bd); }
-.sv-roll dl { display: grid; gap: .5em; margin-top: 1.3em; font-size: max(var(--roll-label), 3.55cqw); }
-.sv-roll dl > div { display: grid; grid-template-columns: minmax(6em, 10.4em) minmax(0, 1fr); gap: .9em; white-space: nowrap; }
+/* 店ごとにいちばん長いあだ名に列を揃え、残り幅で台詞を文節ごとに折り返す。 */
+.sv-roll dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  max-width: 100%;
+  gap: .5em .8em;
+  margin-top: 1.3em;
+  font-size: max(var(--roll-label), 3.55cqw);
+}
+.sv-roll dl > div { display: contents; }
 .sv-roll dt { text-align: right; color: var(--accent, #e8d6bd); }
-.sv-roll dt.is-long { font-size: .72em; letter-spacing: -.04em; }
-.sv-roll dd { text-align: left; }
+.sv-roll dt.is-long { font-size: max(var(--roll-label), .88em); letter-spacing: -.04em; }
+.sv-roll dd { text-align: left; word-break: keep-all; overflow-wrap: anywhere; }
 .sv-roll h3 { font-size: max(var(--roll-label), 3.6cqw); letter-spacing: .2em; color: var(--yellow); margin-bottom: .7em; }
 .sv-roll-credit p { font-size: max(var(--roll-label), 3.5cqw); line-height: 1.8; }
 .sv-roll-credit strong { margin-top: .3em; font: 700 7.6cqw/1.4 "Suien Reel", var(--font); letter-spacing: .14em; }

@@ -231,7 +231,7 @@ export const scenes = {
     ],
   },
   dark_mecha: {
-    brief: [0, 1, 3, 4, 5, 6],
+    brief: [0, 1, 3, 4, 5, 6, 7],
     intro: [
       ["dr_charcoal", "おかげで ついに完成したぞ！", "smile"],
       ["dark_mecha", "ゴゴゴ……ダークメカチャコール博士 降臨", "serious"],
@@ -239,6 +239,7 @@ export const scenes = {
       ["hajime", "……なんで黒くしたんですか"],
       ["naru", "ダーク要素 いる？", "surprise"],
       ["adam", "……悪くない 威厳がある", "serious"],
+      ["dark_mecha", "次の課題は 花と果実の香りだ 重めに仕上げろ", "serious"],
       ["hajime", "黒い試作にも 勝ちます！"],
     ],
     win: [
@@ -248,8 +249,8 @@ export const scenes = {
     ],
     loss: [
       ["dark_mecha", "ゴゴゴ……まだ 黒い方が上だ", "serious"],
-      ["hajime", "（五人の審査 もう一度）"],
-      ["hajime", "（好みは見えた あとは仕上げる）"],
+      ["hajime", "（花が好きな二人と 果物が好きな二人 それにスミさんか）"],
+      ["hajime", "（花と果実を半分ずつ 重めで三人の好みに合わせよう）"],
     ],
   },
 };
@@ -339,7 +340,7 @@ export const coach = {
     ["pakki", "炭の焼き方は ボクが実演しますッ！", "excited"],
     ["hajime", "（自分で自分を 焼くのか……？）"],
     ["pakki", "審査員は三人 票が多い方の勝ち！", "smile"],
-    ["pakki", "経験値は負けても入りますッ！ まずは水入れですよ〜♪", "smile"],
+    ["pakki", "まずは水入れですッ！ 審査員の好みを見てくださいね〜♪", "smile"],
   ],
   vote: [
     ["pakki", "できあがりッ！ いよいよ投票ですよ〜♪", "smile"],
@@ -350,10 +351,10 @@ export const coach = {
     ["pakki", "大好物の人がいるかもッ！", "smile"],
   ],
   failed: [
-    ["pakki", "失敗したぶんも 経験値になりますッ！ 次の炭 焼いときますね！", "excited"],
+    ["pakki", "次の炭は ボクが焼いときますッ！", "excited"],
   ],
   loss: [
-    ["pakki", "経験値 ちゃんと入りましたよッ！", "smile"],
+    ["pakki", "もう一台 いきますかッ？", "smile"],
     ["pakki", "「審査員」で好みを見返せますよ〜♪", "excited"],
   ],
 };
