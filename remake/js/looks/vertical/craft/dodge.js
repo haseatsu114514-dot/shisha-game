@@ -143,16 +143,15 @@ export const dodgeView = {
     const sky = dial();
     const mind = el("b"), hits = el("b");
     const versus = cs?.practiceKind === "versus";
-    const time = el(versus ? "div.sv-steam-clock" : "div", [el("small", versus ? "蒸らし" : "残り時間")]);
-    const left = versus ? el("b") : null;
+    // 本編・VSとも、設定した蒸らし時間から減る時計だけを中央に置く。
+    const time = el(versus ? "div.sv-dodge-time" : "div", [el("small", versus ? "蒸らし" : "残り時間")]);
     const status = el("div.vtc-dodge-status", versus ? [
       el("div.sv-dodge-face", [
         ...(cs.mindPortraits?.() ?? []),
         el("small", "心境"), mind,
       ]),
-      el("div.sv-dodge-time", [el("small", "雑念回避"), left, el("span", "秒")]),
-      el("div.sv-dodge-hits", [el("small", "被弾"), hits, el("span", "回")]),
       time,
+      el("div.sv-dodge-hits", [el("small", "被弾"), hits, el("span", "回")]),
     ] : [
       el("div", [el("small", "心境"), mind]), time, el("div", [el("small", "被弾"), hits]),
     ]);
@@ -269,7 +268,6 @@ export const dodgeView = {
           setText(hits, versus ? String(count) : count + " 回");
           if (versus) {
             setData(status, "level", level);
-            setText(left, String(direct?.dodgeSecondsLeft ?? 0).padStart(2, "0"));
             const filled = Math.min(limit, cs?.steamLive?.grazes ?? cs?.steam?.grazes ?? 0);
             if (grazeCount && shownGrazes !== filled) {
               shownGrazes = filled;
