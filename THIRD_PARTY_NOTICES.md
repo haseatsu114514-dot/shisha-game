@@ -11,7 +11,7 @@
 
 | 素材 | 著作権表示 | ライセンス | 配布元 | 全文 | 使っている所と改変 |
 |---|---|---|---|---|---|
-| Phosphor Icons 2.1.1 | Copyright (c) 2023 Phosphor Icons | MIT License | https://github.com/phosphor-icons/core | [LICENSE-PhosphorIcons.txt](remake/js/core/LICENSE-PhosphorIcons.txt) | 共通の印 `remake/js/core/ui-icons.js`、`remake/css/base.css` の `--ic-*` と記号の書体（矢印・ハート・星・三角・チェックなど20字）。使う形だけを抜き出し、枠を24×24へ縮めた。色は画面ごとに付ける。硬貨と心の声の印は形を組み合わせ、記号の書体は文字の太さに合わせて線を太らせた |
+| Phosphor Icons 2.1.1 | Copyright (c) 2023 Phosphor Icons | MIT License | https://github.com/phosphor-icons/core | [LICENSE-PhosphorIcons.txt](remake/js/core/LICENSE-PhosphorIcons.txt)・[水煙VSの音量の印](remake/vendor/phosphor/LICENSE.txt) | 共通の印 `remake/js/core/ui-icons.js`、`remake/css/base.css` の `--ic-*` と記号の書体（矢印・ハート・星・三角・チェックなど20字）。使う形だけを抜き出し、枠を24×24へ縮めた。色は画面ごとに付ける。硬貨と心の声の印は形を組み合わせ、記号の書体は文字の太さに合わせて線を太らせた |
 
 ## 書体
 
@@ -26,6 +26,12 @@
 | Yomogi | Copyright 2020 The Yomogi Project Authors | https://github.com/satsuyako/YomogiFont | [OFL-Yomogi.txt](remake/fonts/OFL-Yomogi.txt) |
 | Mochiy Pop One | Copyright 2020 The MochiyPop Project Authors | https://github.com/fontdasu/Mochiypop | [OFL-MochiyPopOne.txt](remake/fonts/OFL-MochiyPopOne.txt) |
 | Barlow Condensed | Copyright 2017 The Barlow Project Authors | https://github.com/jpt/barlow | [OFL-BarlowCondensed.txt](remake/fonts/OFL-BarlowCondensed.txt) |
+
+次の書体だけは M+ FONTS の独自のライセンス（自由に使用・改変・再配布でき、商用もよい。無保証）。
+
+| 素材 | 著作権表示 | 配布元 | 全文 |
+|---|---|---|---|
+| PixelMplus12（水煙VSの見出し） | Copyright (C) 2002-2013 M+ FONTS PROJECT（ドット版：itouhiro） | https://github.com/itouhiro/PixelMplus | [LICENSE-PixelMplus.txt](remake/fonts/LICENSE-PixelMplus.txt) |
 
 ## 処理
 
