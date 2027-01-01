@@ -85,12 +85,12 @@ export function mountEditor(root, {player,entry,shop,sound,canSelect,icon,close,
       const result = postIt ? await shareCanvasImage(figure,options) : await saveCanvasImage(figure,options);
       if (rev !== request) return;
       if (result.method === "download") info.textContent = IMAGE_DOWNLOAD_STARTED;
-      if (result.method === "web-share" && !result.withText) info.textContent = "画像のみ共有しました。本文は「本文コピー」からコピーできます。";
+      if (result.method === "web-share" && !result.withText) info.textContent = "画像のみ共有しました 本文は「本文コピー」からコピーできます";
       if (result.method === "fallback") info.textContent = result.popupOpened
-        ? "保存した画像を投稿画面で添付してください。"
-        : "「Xで共有」を押し、保存した画像を添付してください。";
+        ? "保存した画像を投稿画面で添付してください"
+        : "「Xで共有」を押して 保存した画像を添付してください";
     } catch {
-      if (rev === request) info.textContent = "画像を書き出せませんでした。もう一度お試しください。";
+      if (rev === request) info.textContent = "画像を書き出せませんでした もう一度お試しください";
     } finally {
       exporting = false;
       download.disabled = share.disabled = !figure.dataset.ready;
@@ -156,7 +156,7 @@ export function mountEditor(root, {player,entry,shop,sound,canSelect,icon,close,
         if (rev!==request) return;
         figure.dataset.ready="true"; download.disabled=share.disabled=exporting; enlarge.disabled=false;
       } catch (error) {
-        if (rev===request) info.textContent="画像を読み込めませんでした。選手を選び直してください";
+        if (rev===request) info.textContent="画像を読み込めませんでした 選手を選び直してください";
         console.error(error);
       }
     },70);
@@ -189,7 +189,7 @@ export function mountEditor(root, {player,entry,shop,sound,canSelect,icon,close,
       el("summary","名前・セリフ・デザインを編集"),
       el("div.g14fields",[row("表示名",name),row("ミックス名",title),row("セリフ",head,".wide"),
         row("表情",variant),row("背景",skin)]),
-      el("p.g14quiet","ミックス名は投稿画像と本文に、表情と背景は投稿画像に反映します。"),
+      el("p.g14quiet","ミックス名は投稿画像と本文に 表情と背景は投稿画像に反映します"),
     ]),
     el("details.g14details",[
       el("summary","配合の見せ方を変更"),
@@ -199,13 +199,13 @@ export function mountEditor(root, {player,entry,shop,sound,canSelect,icon,close,
     el("details.g14details",[
       el("summary","その他の共有・正方形版"),
       el("div.g14share",[share,tweet,squareButton]),
-      el("p.g14quiet","Xには保存した画像を添付してください。"),
+      el("p.g14quiet","Xには保存した画像を添付してください"),
     ]),
   ]);
   const actions=el("div.g14buttons",[copyURL,copyPost,download]);
   const preview=el("section.g14preview",[
     el("div.g14caption",[el("b","投稿プレビュー"),tryLink]),
-    enlarge, post, hints, el("p.g14quiet","URLには表示名と配合が含まれます。"),
+    enlarge, post, hints, el("p.g14quiet","URLには表示名と配合が含まれます"),
     actions, manual, info,
   ]);
   root.replaceChildren(heading,el("div.g14grid",[fields,preview]));

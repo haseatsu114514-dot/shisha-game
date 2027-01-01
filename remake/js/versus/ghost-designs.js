@@ -1,35 +1,36 @@
 // SuienVS-Ghost-v8.zip / Ghost8/index.html の投稿画像・受取バナー。
 // 順序は v8 の同じ選手の候補順。表情や見出しを足すときは各配列の末尾へ。
+// 間を置く見出しは、1行目の終わりを半角スペースにする。1行につなぐ時だけ残り、絵の行末には付かない。
 function design(face, label, first, last, skin) {
-  return { face, label, first, last, line: first + last, skin };
+  return { face, label, first: first.trimEnd(), last, line: first + last, skin };
 }
 
 export const designs = {
   ageha: [
     design("smile", "笑顔", "うちに勝てるって", "ホント？", 0),
-    design("surprise", "驚き", "えっ、うちに", "勝つ気！？", 0),
+    design("surprise", "驚き", "えっ うちに", "勝つ気！？", 0),
     design("normal", "得意顔", "このミックスに", "勝てるかな？", 1),
     design("serious", "真剣", "手ぇ抜いたら", "怒るよ！", 2),
   ],
   minto: [
     design("wink", "ウインク", "負ける準備は", "できた？", 1),
     design("normal", "薄笑い", "みんとに", "勝つ気なの？", 1),
-    design("smile", "満面の笑み", "本気の一台", "見せてねっ！", 0),
+    design("smile", "満面の笑み", "本気の一台 ", "見せてねっ！", 0),
   ],
   hajime: [
-    design("excited", "大口を開けて", "俺の一台、", "超えられる？", 2),
+    design("excited", "大口を開けて", "俺の一台 ", "超えられる？", 2),
     design("smug", "得意顔", "俺のミックスに", "勝ってみろ！", 1),
   ],
   naru: [
     design("excited", "強気", "その配合で", "俺に勝てるか？", 2),
-    design("smile", "笑顔", "遠慮すんな", "全力で来いよ！", 0),
+    design("smile", "笑顔", "遠慮すんな ", "全力で来いよ！", 0),
   ],
   adam: [
     design("smile", "不敵な笑み", "敗北を", "知りたいものだ", 0),
     design("intense", "気迫", "お前の本気を", "見せてみろ！", 2),
   ],
   kuraudo: [
-    design("normal", "静かな自信", "この余韻、", "キミは超えられる？", 1),
+    design("normal", "静かな自信", "この余韻 ", "キミは超えられる？", 1),
     design("serious", "真剣", "二口目からが", "勝負だ", 2),
   ],
   dr_charcoal: [
@@ -37,23 +38,23 @@ export const designs = {
     design("evil", "悪い笑み", "私の計算を", "覆せるかい？", 1),
   ],
   samechan: [
-    design("smile", "笑顔", "わしの一台、", "破れるかのう？", 0),
-    design("ventriloquism", "コロちゃん", "余の挑戦、", "受けて立つか？", 2),
+    design("smile", "笑顔", "わしの一台 ", "破れるかのう？", 0),
+    design("ventriloquism", "コロちゃん", "余の挑戦 ", "受けて立つか？", 2),
   ],
   mashiro: [
     design("smile", "微笑み", "僕が寝ちゃう前に", "一勝負しよ", 1),
-    design("surprise", "驚き", "えっ、もう一戦？", "目が覚めちゃった", 0),
+    design("surprise", "驚き", "えっ もう一戦？ ", "目が覚めちゃった", 0),
   ],
   ayatori: [
-    design("smile", "笑顔", "僕が勝つって噂、", "聞いた？", 1),
-    design("smug", "得意顔", "百戦無敗だよ", "今日が初戦だけど", 2),
+    design("smile", "笑顔", "僕が勝つって噂 ", "聞いた？", 1),
+    design("smug", "得意顔", "百戦無敗だよ ", "今日が初戦だけど", 2),
   ],
   kumicho: [
-    design("smug", "得意顔", "一台、", "お手合わせ願いやす", 0),
-    design("smile", "笑顔", "正々堂々、", "煙で勝負だ！", 1),
+    design("smug", "得意顔", "一台 ", "お手合わせ願いやす", 0),
+    design("smile", "笑顔", "正々堂々 ", "煙で勝負だ！", 1),
   ],
   rio: [
-    design("smile", "笑顔", "私の配合、", "試してみる？", 2),
+    design("smile", "笑顔", "私の配合 ", "試してみる？", 2),
     design("serious", "真剣", "今度は私が", "試す番ね", 1),
   ],
   hiyori: [
@@ -61,8 +62,8 @@ export const designs = {
     design("sad", "しょんぼり", "煙に溶ける前に", "一勝だけでも…", 1),
   ],
   sumi: [
-    design("smile", "笑顔", "遠慮はいらねえ", "俺を超えてみろ", 2),
-    design("serious", "真剣", "炭は焼けたぞ", "お前の番だ", 0),
+    design("smile", "笑顔", "遠慮はいらねえ ", "俺を超えてみろ", 2),
+    design("serious", "真剣", "炭は焼けたぞ ", "お前の番だ", 0),
   ],
 };
 

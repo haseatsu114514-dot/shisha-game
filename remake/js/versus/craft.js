@@ -153,7 +153,7 @@ function coachFor(cs, { first, retry, judges, avatar, review = false }) {
       if (id === "pack" && step?.selected) {
         const now = drawLabel(drawResistance({ ...cs, pack: step.selected.value, holes: null }));
         if (voice) return voice.packed(now);
-        return first ? `水と詰め方で「${now}」ですッ！ 次の穴でも動きますよ〜♪` : `水と詰め方で「${now}」 穴でもう一度動かせるぞ`;
+        return first ? `水と詰め方で「${now}」ですッ！ 次の穴でも動きますよ〜♪` : `水と詰め方で「${now}」\n穴でもう一度動かせる`;
       }
       if (id === "holes" && step?.phase === "choose") {
         const [, done] = step.draw?.split("：") ?? [];

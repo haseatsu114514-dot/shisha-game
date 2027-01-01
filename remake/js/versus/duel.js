@@ -80,7 +80,7 @@ async function waitForPart(room, finished) {
       if (status.textContent !== text) status.textContent = text;
       if (dialog) return;
       const exit = button("vd-wait-exit", "退室", () => {
-        if (window.confirm("退室すると二人の対戦が終了します。退室しますか？")) room.requestLeave();
+        if (window.confirm("退室すると二人の対戦が終了します 退室しますか？")) room.requestLeave();
       });
       dialog = el("dialog.vd-part-wait", { "aria-label": "相手の進行待ち", oncancel: e => e.preventDefault() }, [
         el("img.vd-wait-face", { src: duelFaceUrl(other.character), alt: shortName(other.character), draggable: "false" }),

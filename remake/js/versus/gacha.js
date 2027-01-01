@@ -13,7 +13,7 @@ export { gachaAvailability, pullGacha };
 const CALLS = { character: "参戦ッ！", stage: "開店ッ！", flavor: "入荷ッ！" };
 const TEXTS = {
   character: ({ name }) => name + "が対戦で使えるようになったッ！",
-  stage: ({ name }) => name + "が開いたッ！ 好きな選手で対戦しよう。設定の「12店の味めぐり」へ",
+  stage: ({ name }) => name + "が開いたッ！ 好きな選手で対戦しよう 設定の「12店の味めぐり」へ",
   flavor: ({ name }) => name + "を入荷！ ストーリーで次の周回も使えるよ",
 };
 // キャラとステージはレア。排出口から煙が出て、札が光る。
