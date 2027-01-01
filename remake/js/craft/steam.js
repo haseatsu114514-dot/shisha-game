@@ -71,8 +71,7 @@ export function refreshStock(cs = null) {
 // メンタル回復はどれか1つで効く（重ねても増えない）。盤の右のパネルがそれを知らせる（growth-board-data.js の OVERLAPS）。判定を変えたらそちらも直す
 export function refreshEffect(cs = null) {
   const level = step("guts", cs?.versusStats);
-  const bonus = cs?.practiceKind === "versus" ? cs.refreshBonus ?? 0 : 0;
-  return { radius: REFRESH_RADII[level - 1] + (growthPerks(state)?.breath || 0) + bonus,
+  return { radius: REFRESH_RADII[level - 1] + (growthPerks(state)?.breath || 0),
     mentalRecovery: refreshRestoresMental(level) || growthFeature(state, "mental") || cs?.mode === "tournament" && growthSkill(state, "K13"),
     label: REFRESH_LABELS[level - 1] };
 }

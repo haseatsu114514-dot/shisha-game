@@ -83,16 +83,6 @@ function packagePreview(container, flavor) {
   image.src = flavor.product.photo;
 }
 
-// 水煙VS（#6072）が同じサイトに公開されるまでは、予告から公式サイトへ案内する。
-async function checkVersus() {
-  try {
-    const response = await fetch("versus.html", { method: "HEAD", cache: "no-store" });
-    if (!response.ok) return;
-    $("versus").href = "versus.html";
-    $("vs-link").textContent = "今すぐ遊ぶ";
-  } catch { /* オフラインでも結果やシェアを使えるようにする。 */ }
-}
-
 export function flavorPost(flavor) {
   return buildShareText({
     lead: `私をシーシャに例えると「${flavor.name}」でした！\n${flavor.quip}\n\n私とミックスするなら あなたは何味？\n#シーシャフレーバー診断 #${flavor.name}`,
@@ -117,7 +107,6 @@ async function finish() {
   $("brand").textContent = flavor.product.brand;
   $("source").textContent = "出典 " + flavor.product.source + " ↗";
   packagePreview($("package"), flavor);
-  checkVersus();
   shareText = flavorPost(flavor);
   $("tweet").href = buildXIntentUrl(shareText);
   $("status").textContent = "";

@@ -19,6 +19,7 @@ import { duelFaceUrl } from "./duel-face.js";
 import { shopScene } from "./shop-scene.js";
 import { openRoom, pendingSelection, savedRoom, validCode } from "./duel-room.js";
 import { roomStatus } from "./room-api.js";
+import { openVenueTour, tourProgress } from "./venue-tour.js";
 
 export { names };
 // 札や配合中の狭い欄では読みを使い、選択中の名前・選手データには正式名を残す。
@@ -253,14 +254,26 @@ function setup(ui, config) {
     const stage = el("div.vd-stage");
     // 自店を設定できるのは1Pだけ。CPUのキャラを編集中でも審査員の表は自分の味と見比べる。
     const host = () => makerTag(config.player.character, 0);
-    const changes = delta => {
-      const shops = stagesFor(loadProgress());
-      const index = Math.max(0, shops.findIndex(r => r.id === config.rival.id));
+    const tourCount = el("b");
+    const tour = el("button.vd-tour-open", {
+      type: "button", "aria-haspopup": "dialog",
+      onclick() {
+        if (config.friend || screen.inert) return;
+        sound("confirm");
+        openVenueTour({ trigger: tour, progress: loadProgress(), current: config.rival.id, onSelect: selectShop, sound });
+      },
+    }, [el("span", "12店の味めぐり"), tourCount]);
+    function selectShop(shop) {
       const { seat, bench } = config.rival;
-      config.rival = duelVenue({ shop: shops[(index + shops.length + delta) % shops.length].id, seat, bench });
+      config.rival = duelVenue({ shop, seat, bench });
       sound("cursor");
       drawStage();
       updateConditions();
+    }
+    const changes = delta => {
+      const shops = stagesFor(loadProgress());
+      const index = Math.max(0, shops.findIndex(r => r.id === config.rival.id));
+      selectShop(shops[(index + shops.length + delta) % shops.length].id);
     };
     // 更新前の対戦サーバーは、店に登録された三人で票を数える。部屋を作る前から、実際に審査する顔ぶれを見せる。
     let drawsBench = false;
@@ -280,6 +293,7 @@ function setup(ui, config) {
     function updateAction() {
       const join = joining();
       format.hidden = stage.hidden = join;
+      tour.hidden = config.friend;
       for (const b of format.querySelectorAll("button")) {
         b.setAttribute("aria-pressed", String(config.bestOf === Number(b.dataset.bestOf)));
       }
@@ -398,12 +412,13 @@ function setup(ui, config) {
     close.autofocus = true;
     const options = el("dialog.vd-options", { "aria-label": "対戦設定" }, [
       el("h2", "対戦設定"),
-      el("div.vd-fields", [el("label.vd-row.vd-name", [owner, name]), difficulty, roomMode, room, format, stage, notice]),
+      el("div.vd-fields", [el("label.vd-row.vd-name", [owner, name]), difficulty, roomMode, room, format, stage, tour, notice]),
       close,
     ]);
     function showOptions() {
       // 選手選択だけを開いた時は、まだ見えない会場の絵を読まない。
       if (!stage.firstElementChild) drawStage();
+      if (!config.friend) tourCount.textContent = tourProgress(loadProgress());
       if (!options.open) options.showModal();
     }
     const settingsLabel = el("b", "設定");

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>水煙VS ｜ クリア特典を引き継ぐ</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: radial-gradient(ellipse at top, #603395, #1b1032 70%); color: #fff;
+    font: 700 16px/1.75 system-ui,sans-serif; display: grid; min-height: 100svh; place-items: center; }
+  main { width: min(88vw, 400px); text-align: center; padding: 1.5em 0 }
+  img { width: 52% }
+  h1 { font-size: clamp(21px, 6vw, 28px); color: #ffe279; margin-bottom: .35em }
+  p { margin: .65em 0; text-wrap: pretty }
+  .item { border-block: 1px solid #b796ed; padding: .7em 0; margin: 1em 0; background: #1c103861 }
+  #info { white-space: pre-line; font-size: clamp(14px, 4.4vw, 16px) }
+  button { min-height: 48px; margin-top: .5em; width: 100%; background: #ffdf73; color: #211036; font: inherit;
+    font-weight: 900; border: none; cursor: pointer; clip-path: polygon(3% 0,100% 0,97% 100%,0 100%) }
+  button:focus-visible { box-shadow: inset 0 0 0 3px white }
+  #back { background: transparent; color: white; text-decoration: underline; clip-path: none }
+</style>
+<main>
+  <img src="img/ui/versus/logo.svg" alt="水煙VS">
+  <h1>『水煙前線』で受け取る</h1>
+  <p class="item">台スキン「宵月」白・黒<br>すごいラムネ × 2</p>
+  <p id="info" role="status">水煙VSのクリアを確認しています…</p>
+  <button id="save" hidden>このブラウザに保存する</button>
+  <button id="back">閉じて水煙VSに戻る</button>
+</main>
+<script type="module">
+  import { hasClearReceipt, saveClearReceipt } from "./js/core/versus-receipt.js";
+
+  const info = document.querySelector("#info");
+  const save = document.querySelector("#save");
+  const back = document.querySelector("#back");
+  back.onclick = () => window.close();
+  function ready() {
+    save.hidden = true;
+    info.textContent = "クリアの印を保存しました。\n同じブラウザで『水煙前線』の\n第2章に進むと受け取れます。\n\n「アワード」→「あいことば」\n→「水煙VS特典」を選んでください。";
+    back.focus();
+  }
+  function stop() {
+    clearTimeout(timeout);
+    window.removeEventListener("message", receive);
+    window.opener = null;
+  }
+  function receive(event) {
+    if (event.origin !== location.origin || !opener || event.source !== opener || event.data !== "sv:cleared") return;
+    stop();
+    if (hasClearReceipt()) return ready();
+    info.textContent = "保存するのはクリアの印だけです。\n水煙VSの進行と本編のセーブは\nそのまま残ります。";
+    save.hidden = false;
+    save.onclick = () => {
+      if (saveClearReceipt()) ready();
+      else info.textContent = "保存できませんでした。ブラウザの保存設定や空き容量を確認して、もう一度お試しください。";
+    };
+    save.focus();
+  }
+  function retry() {
+    stop();
+    info.textContent = "水煙VSの記念カードで「クリア特典」を選び、そこから開いてください。";
+  }
+  const timeout = setTimeout(retry, 8000);
+  if (window.top === window && window.opener) {
+    window.addEventListener("message", receive);
+    opener.postMessage("sv:receipt-ready", location.origin);
+  } else retry();
+</script>
+</html>

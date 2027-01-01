@@ -136,12 +136,15 @@ export function markGenreTabs(judges, tabs) {
   const empty = list.querySelector(":scope > span");
   const favorites = hot.length ? hot : liked;
   const level = hot.length ? "大人気" : "人気";
-  const overview = judges.some(guest => guest.id === "balance") ? "半分先生の条件は「審査員」へ"
+  const balance = judges.some(guest => guest.id === "balance");
+  if (balance) list.parentElement.classList.add("sv-half");
+  const overview = balance ? "半分先生の注文"
     : favorites.length > 2 ? level + "の味から選んでみよう"
     : favorites.length ? favorites.join("・") + "が" + level
     : "審査員の好みをチェック";
   const hint = el("b");
   empty.replaceChildren(hint);
+  if (balance) empty.append("果物2種を6gずつ・吸い感は普通");
   function explain() {
     const detail = details.get(tabs.querySelector('[aria-pressed="true"]')?.dataset.genre);
     hint.textContent = detail || overview;

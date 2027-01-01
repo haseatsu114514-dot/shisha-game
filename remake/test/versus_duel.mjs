@@ -293,7 +293,7 @@ assert.deepEqual(judge(naru, arcade, sweet), before);
   globalThis.localStorage = { getItem: k => memory.get(k), setItem: (k, v) => memory.set(k, v) };
   try {
     const page = { document: { addEventListener() {} }, addEventListener() {} };
-    let run = { ...freshProgress(), challenger: "naru", xp: 60, elapsedMs: 2300 };
+    let run = { ...freshProgress(), challenger: "naru", losses: 1, elapsedMs: 2300 };
     saveProgress(run);
     const old = run;
     const timer = createPlayTimer(() => run, page);

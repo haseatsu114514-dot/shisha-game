@@ -16,12 +16,11 @@ import { judgePortrait, regularArt, selectionPortrait } from "./guests.js";
 import { duelFaceUrl } from "./duel-face.js";
 import { expressionFrame } from "./duel-portraits.js";
 import { bustOf, showMoves } from "../craft/tournament-show.js";
-import { FLAVORS, shortFlavor, FINAL, TRUE_FINAL, RIVALS, judge, stats, steamStage, isFinalBattle } from "./rules.js";
+import { FLAVORS, shortFlavor, FINAL, TRUE_FINAL, RIVALS, judge, STORY_STATS, isFirstMatch, steamStage, isFinalBattle } from "./rules.js";
 import { intro, meetCoach, beforeVote, outro } from "./story.js";
 import { storyHint } from "./feedback.js";
 import { chooseEquipment } from "./equipment.js";
 import { runVersusCraft } from "./craft.js";
-import { storyRefresh } from "./level-benefits.js";
 import { bgm, initVersusBgm } from "./bgm.js";
 import { useVersusGear } from "./gear-art.js";
 import { createJudgeData } from "./judge-data.js";
@@ -30,7 +29,7 @@ export { bgm };
 export { continueMatch } from "./continue.js";
 export { victoryPortrait } from "./vote.js";
 // 公開版では入口と対戦が別々にビルドされる。獲得と配合の目印は対戦側で共有する。
-export { markNewFlavor } from "./prize.js";
+export { markNewFlavor, shopReward } from "./prize.js";
 export { prepareIntro, ending } from "./story.js";
 export { flavorPackageArt } from "../daily/shop-product-art.js";
 
@@ -77,7 +76,7 @@ function duelProfile(rival) {
 
 export async function fight(rival, progress, retry, sound, onPause) {
   unlockAudio({ warm: false });
-  const first = progress.xp === 0;
+  const first = isFirstMatch(progress);
   const learning = !progress.defeated.length;
   state.flavors = [...progress.flavors];
   state.flavorStock = Object.fromEntries(state.flavors.map(id => [id, 12]));
@@ -104,8 +103,8 @@ export async function fight(rival, progress, retry, sound, onPause) {
     if (first && !progress.clears) await meetCoach(rival);
     craft = await runVersusCraft({
       rival, judges, again: retry, previousMix: retry ? progress.mix : null,
-      equipment, stage: steamStage(progress), difficulty: progress.difficulty, refreshBonus: storyRefresh(progress.xp).bonus,
-      flavorIds: state.flavors, stats: stats(progress.xp), first: learning, retry: learning && !first,
+      equipment, stage: steamStage(progress), difficulty: progress.difficulty,
+      flavorIds: state.flavors, stats: STORY_STATS, first: learning, retry: learning && !first,
       final: isFinalBattle(rival.id),
     });
   } finally {
@@ -114,7 +113,7 @@ export async function fight(rival, progress, retry, sound, onPause) {
   const votes = judge(rival, progress, craft);
   const runoff = votes.playerVotes === votes.rivalVotes;
   const won = runoff ? Math.random() < .5 : votes.playerVotes > votes.rivalVotes;
-  return { ...votes, mix: craft.mix, failed: craft.failed, hint: won ? null : storyHint(votes, craft), won, runoff };
+  return { ...votes, mix: craft.mix, failed: craft.failed, hint: won ? null : storyHint(votes, craft, rival, progress), won, runoff };
 }
 
 // 開票中の顔札と、結果から読み返す票で同じ絵を使う。
@@ -141,7 +140,7 @@ export async function announce(rival, match, first) {
   const final = isFinalBattle(rival.id);
   if (!match.won) preload(sumiPortraits, 0);
   bgm("vote");
-  if (first) await beforeVote(rival);
+  if (first && !match.failed) await beforeVote(rival);
   const seats = new Map(rival.judges.map(guest => [guest.id, guest]));
   const profile = duelProfile(rival);
   await showRivalBallots(rival.id, match, {
