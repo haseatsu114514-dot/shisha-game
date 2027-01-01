@@ -6,7 +6,7 @@ import { buildShareText, buildXIntentUrl, exportFilename, IMAGE_DOWNLOAD_STARTED
   saveCanvasImage, shareCanvasImage } from "../core/share-image.js";
 import { voices } from "./ghost-designs.js";
 import { cardPortrait, displayActor } from "./ghost-portraits.js";
-import { mountEditor, banner, revealNow, recipeList, mixTitle } from "./ghost-cards.js";
+import { mountEditor, banner, revealNow, recipeList } from "./ghost-cards.js";
 import { drawGhostCard } from "./ghost-card.js";
 import { castArt } from "./cast.js";
 import { FIGHTER_NAMES, canSelectFighter, loadProgress } from "./rules.js";
@@ -72,16 +72,15 @@ export function openChallenge(player, entry, shop, sound, canSelect) {
   document.body.append(dialog);
   mountEditor(dialog, {
     player, entry, shop, sound, canSelect, icon, close,
-    square: () => {
+    square: settings => {
       close();
-      openSquare(player, entry, shop, sound, canSelect, icon);
+      openSquare({ ...settings, character:player.character, entry, shop }, sound, canSelect);
     },
   });
   dialog.showModal();
 }
 
-function openSquare(player, entry, shop, sound, canSelect, icon) {
-  const ghost = { name: player.name, character: player.character, entry, shop, icon, line: 0, reveal: false };
+function openSquare(ghost, sound, canSelect) {
   const icons = faces("挑戦状の顔", ghost.icon, id => {
     ghost.icon = id;
     update();
@@ -180,7 +179,7 @@ function openSquare(player, entry, shop, sound, canSelect, icon) {
     el("div.vg-editor-body", [
       el("b.vg-lead", headline),
       el("bdi", ghost.name), icons, number, el("div.vg-lines", [arrow(-1), speech, arrow(1)]),
-      el("label", [el("input", { type: "checkbox", onchange(e) { ghost.reveal = e.target.checked; update(); } }),
+      el("label", [el("input", { type: "checkbox", checked: ghost.reveal, onchange(e) { ghost.reveal = e.target.checked; update(); } }),
         "3本勝負の決着後に配合を公開"]),
       el("p", "名前と一台の記録をURLに含めます 配合は画面で伏せても URLを解析すると読めます"),
       preview,
@@ -253,31 +252,15 @@ function acceptChallenge({ show, sound }, ghost, current) {
       back.focus();
       return;
     }
-    if (ghost.card) {
-      const start = button("sv-go", "挑む", () => { sound("enter"); finish(true); });
-      const rules = el("div.g14rules", ["記録にひとりで挑戦", el("b", format)]);
-      const info = revealNow(ghost) ? recipeList(ghost) : el("div.g14private",
-        ghost.reveal ? "配合は3本勝負の決着後に公開" : "このミックスの配合は非公開");
-      const hero = banner(ghost);
-      show(el("section.vg-invite.g14invite", [
-        el("div.vg-ribbon", [el("img.g14logo", {src:"img/ui/versus/logo.svg", alt:"水煙VS"}),el("b","ゴーストからの挑戦状")]),
-        hero,
-        el("div.g14bar", [el("div",[el("bdi",mixTitle(ghost)),el("small",ghost.card.title ? ghost.name + "のミックス" : "作り手　" + FIGHTER_NAMES[ghost.character])]), start]),
-        rules, info,
-        el("div.g14links", [back]),
-      ]));
-      start.focus({ preventScroll:true });
-      return;
-    }
-    const start = button("sv-go", "勝つつもりで来た", () => { sound("enter"); finish(true); });
+    const start = button("sv-go", "この一台に挑む！", () => { sound("enter"); finish(true); });
+    const info = revealNow(ghost) ? recipeList(ghost) : el("div.g14private",
+      ghost.reveal ? "配合は3本勝負の決着後に公開" : "配合は非表示");
     show(el("section.vg-invite", [
-      el("div.vg-ribbon", [emblem(), "水煙VS", el("b", "ゴーストからの挑戦状")]),
-      el("div.vg-poster", [
-        el("div.vg-burst", [portrait(ghost.icon)]),
-        el("h1", [el("span", "俺のミックスを"), el("strong", "倒してみろ！")]),
-      ]),
-      el("div.vg-speech", [el("bdi", ghost.name), el("p", quote(ghost))]),
-      el("p.vg-format", format), start, back,
+      el("div.vg-ribbon", [el("img.g14logo", {src:"img/ui/versus/logo.svg",alt:"水煙VS"}),el("b","ゴーストからの挑戦状")]),
+      banner(ghost),
+      el("div.vg-speech", [el("bdi", ghost.name), ghost.card?.title ? el("strong",ghost.card.title) : "のミックス"]),
+      el("div.g14rules", ["記録にひとりで挑戦", el("b",format)]),
+      info, start, back,
     ]));
     start.focus({ preventScroll: true });
   });

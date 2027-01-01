@@ -8,10 +8,9 @@ import { paintCard } from "./ghost-art.js";
 import { designs, voices } from "./ghost-designs.js";
 
 const button = (text, onclick, cls="") => el("button"+cls, { type:"button", text, onclick });
-const lineFor = g => designs[g.icon][g.card.head]?.line ?? voices[g.icon].lines[g.line];
+const lineFor = g => designs[g.icon][g.card?.head]?.line ?? voices[g.icon].lines[g.line];
 const colors = ["#ff7295","#75e5d1","#ffca61","#b79bff","#ef9c5e","#7cc3ff"];
 export const revealNow = g => g.reveal && !!g.card && g.card.mode !== "after";
-export const mixTitle = g => g.card.title || g.name + "のミックス";
 export function recipeList(g) {
   const rows = Object.entries(g.entry.mix);
   const strip = el("div.g14strip", rows.map(([,weight],i) => el("i",{style:{flex:String(weight),background:colors[i]}})));
@@ -29,7 +28,7 @@ function recipeText(g) {
 }
 function render(canvas,g,hero=false) {
   const {main,all}=recipeText(g);
-  const {mode}=g.card;
+  const mode=g.card?.mode;
   return paintCard(canvas,{...g.card, name:g.name, icon:g.icon, hero, line:lineFor(g),
     recipe:mode==="lead"?main:mode==="file"?all:""});
 }
@@ -42,15 +41,8 @@ export function banner(g) {
   return wrap;
 }
 
-const scopes = {off:"非公開", after:"決着後", name:"名前だけ", lead:"主役", file:"全配合", text:"本文"};
-const explanation = {
-  off:"画像・本文・ゲーム画面で配合を伏せます。",
-  after:"3本勝負の決着後だけ、相手に配合を見せます。",
-  name:"画像には名前だけ。挑戦状を開くと全配合が見えます。",
-  lead:"画像には主役と残りの種類数。リンク先は全配合です。",
-  file:"画像とリンク先に全配合を載せます。",
-  text:"本文とリンク先に全配合を載せます。",
-};
+// 投稿画像や本文に載せる情報と、ゲーム内で決着後に見せる情報は別々に選ぶ。
+const postModes = { off:"載せない", lead:"画像に主役だけ", file:"画像に全配合", text:"本文に全配合" };
 function options(node,labels) {
   node.replaceChildren(...labels.map((text,i)=>el("option",{value:String(i),text})));
 }
@@ -59,13 +51,15 @@ const input = (name,value,placeholder="")=>el("input",{"aria-label":name, type:"
 const select = name => el("select",{"aria-label":name});
 
 export function mountEditor(root, {player,entry,shop,sound,canSelect,icon,close,square}) {
-  let mode = "off", request=0, timer, link="", body="";
-  const name = input("表示名",player.name), title = input("ミックス名","","任意・10文字まで");
+  let request=0, timer, link="", body="";
+  const name = input("表示名",player.name), title = input("ミックス名","","10字まで");
   const head = select("セリフ"), variant = select("表情"), skin = select("背景");
   options(skin,["ゴールド","夜景","スピード"]);
   const who = el("b"), hints = el("p.g14hint"), post = el("p.g14body"), info=el("div.g14message",{role:"status"});
   const roster = el("div.g14faces",{role:"group","aria-label":"カードの顔"});
-  const tabs = el("div.g14modes",{role:"group","aria-label":"配合の見せ方"});
+  const scope = select("投稿に載せる配合");
+  scope.append(...Object.entries(postModes).map(([value,label])=>el("option",{value},label)));
+  const reveal = el("input",{type:"checkbox"});
   const manual = el("textarea",{hidden:true,readonly:true,"aria-label":"手動コピー",onclick:e=>e.target.select()});
   const figure = el("canvas",{role:"img",width:1200,height:1118});
   const enlarge = button("",()=>{
@@ -102,7 +96,7 @@ export function mountEditor(root, {player,entry,shop,sound,canSelect,icon,close,
       download.disabled = share.disabled = !figure.dataset.ready;
     }
   }
-  const tryLink = el("a.g14play", {target:"_blank",rel:"noopener noreferrer"},"挑戦状を開く　▶");
+  const tryLink = el("a.g14play", {target:"_blank",rel:"noopener noreferrer"},"受取画面を見る ↗");
   const copy = async text=>{
     const rev=request;
     try {
@@ -114,13 +108,16 @@ export function mountEditor(root, {player,entry,shop,sound,canSelect,icon,close,
       info.textContent="選択した内容をコピーしてください";
     }
   };
-  const copyURL=button("URLコピー",()=>copy(link));
+  const copyURL=button("URLをコピー",()=>copy(link),".g14copy");
   const copyPost=button("本文コピー",()=>copy(body+"\n"+link));
-  const recipe = el("div.g14ingredients");
+  const squareButton = button("正方形版",()=>square({
+    name:name.value.trim(), icon, line:Number(head.value), reveal:reveal.checked,
+  }));
+  const recipe = recipeList({entry});
   function choose(id) {
     icon=id;
     const rows=designs[id];
-    options(head,[...rows.map(d=>d.line),...voices[id].lines]);
+    options(head,voices[id].lines);
     options(variant,rows.map(d=>d.label));
     skin.value=String(rows[0].skin);
     for (const b of roster.children) b.setAttribute("aria-pressed", String(b.dataset.id===id));
@@ -132,29 +129,30 @@ export function mountEditor(root, {player,entry,shop,sound,canSelect,icon,close,
     clearTimeout(timer);
     const nick=name.value.trim(), mix=title.value.trim();
     const invalid=!validName(nick)?"表示名は1〜10文字で入力してください":mix&&!validName(mix)?"ミックス名は10文字以内で入力してください":"";
-    const lineIndex=Number(head.value)-designs[icon].length;
-    const ghost={name:nick,entry,shop,icon,character:player.character,line:Math.max(0,lineIndex),
-      reveal:mode!=="off",card:{title:mix, mode,variant:Number(variant.value),skin:Number(skin.value),head:Number(head.value)}};
-    hints.textContent=explanation[mode];
-    for (const b of tabs.children) b.setAttribute("aria-pressed",String(b.dataset.mode===mode));
-    recipe.replaceChildren(recipeList(ghost));
+    const mode=scope.value;
+    // 現行版で開ける #ghost=1 を全共有先で使用。画像用の設定はURLに足さない。
+    const ghost={name:nick,entry,shop,icon,character:player.character,line:Number(head.value),reveal:reveal.checked};
+    const poster={...ghost,card:{title:mix,mode,variant:Number(variant.value),skin:Number(skin.value)}};
+    hints.textContent=mode==="off" && !ghost.reveal ? "配合は投稿とゲーム内で非表示" :
+      "配合　"+(mode==="off" ? "投稿なし" : postModes[mode])+" ／ "+(ghost.reveal ? "決着後に公開" : "ゲーム内で非表示");
     info.textContent=invalid; manual.hidden=true; manual.value="";
     delete figure.dataset.ready;
     download.disabled=share.disabled=enlarge.disabled=true;
-    copyURL.disabled=copyPost.disabled=!!invalid;
+    copyURL.disabled=copyPost.disabled=squareButton.disabled=!!invalid;
     link=body=post.textContent="";
     tryLink.removeAttribute("href"); tweet.removeAttribute("href");
     if (invalid) { figure.hidden=true; return; }
     figure.hidden=false;
     link=ghostUrl(ghost); tryLink.href=link;
-    body=(mode==="text"?recipeText(ghost).all+"\n":"")+nick+"のミックスに挑む ↓ #水煙VS";
+    const lead=mix ? nick+"の「"+mix+"」" : nick+"のミックス";
+    body=(mode==="text"?recipeText(ghost).all+"\n":"")+lead+"に挑む ↓ #水煙VS";
     post.textContent=body;
     tweet.href=buildXIntentUrl(body+"\n"+link,"#水煙VS");
-    figure.setAttribute("aria-label",FIGHTER_NAMES[icon]+"「"+lineFor(ghost)+"」 "+mixTitle(ghost));
+    figure.setAttribute("aria-label",FIGHTER_NAMES[icon]+"「"+lineFor(poster)+"」 "+lead);
     timer=setTimeout(async()=>{
       if (!root.isConnected || rev!==request) return;
       try {
-        await render(figure,ghost);
+        await render(figure,poster);
         if (rev!==request) return;
         figure.dataset.ready="true"; download.disabled=share.disabled=exporting; enlarge.disabled=false;
       } catch (error) {
@@ -173,16 +171,11 @@ export function mountEditor(root, {player,entry,shop,sound,canSelect,icon,close,
     b.append(el("img",{src:duelFaceUrl(id),alt:"",draggable:false}));
     roster.append(b);
   }
-  for(const [key,label] of Object.entries(scopes)) {
-    const b=button(label,()=>{mode=key; update();});
-    b.dataset.mode=key; tabs.append(b);
-  }
   variant.addEventListener("change",()=>{
-    head.value=variant.value;
     skin.value=String(designs[icon][Number(variant.value)].skin);
     update();
   });
-  for (const item of [head,skin]) item.addEventListener("change",update);
+  for (const item of [head,skin,scope,reveal]) item.addEventListener("change",update);
   for (const item of [name,title]) item.addEventListener("input",update);
   const heading = el("header.g14top",[
     el("img",{src:"img/ui/versus/logo.svg",alt:"水煙VS"}),
@@ -192,19 +185,30 @@ export function mountEditor(root, {player,entry,shop,sound,canSelect,icon,close,
   const fields=el("section.g14settings",[
     el("div.g14who",[el("span","カードの顔"),who,el("small","作り手　"+FIGHTER_NAMES[player.character])]),
     roster,
-    el("div.g14fields",[row("セリフ",head,".wide"),row("表情セット",variant),row("背景",skin),
-      row("表示名",name),row("ミックス名",title)]),
-    el("h2","配合の見せ方"),tabs,hints,
-    el("details.g14details",[el("summary","配合を確認"),recipe]),
-    el("p.g14quiet","非公開でもURLには名前と配合が含まれます。"),
+    el("details.g14details",[
+      el("summary","名前・セリフ・デザインを編集"),
+      el("div.g14fields",[row("表示名",name),row("ミックス名",title),row("セリフ",head,".wide"),
+        row("表情",variant),row("背景",skin)]),
+      el("p.g14quiet","ミックス名は投稿画像と本文に、表情と背景は投稿画像に反映します。"),
+    ]),
+    el("details.g14details",[
+      el("summary","配合の見せ方を変更"),
+      recipe, row("投稿に載せる配合",scope),
+      el("label.g14reveal",[reveal,"3本勝負の決着後に配合を公開"]),
+    ]),
+    el("details.g14details",[
+      el("summary","その他の共有・正方形版"),
+      el("div.g14share",[share,tweet,squareButton]),
+      el("p.g14quiet","Xには保存した画像を添付してください。"),
+    ]),
   ]);
-  const actions=el("div.g14buttons",[download,copyPost,copyURL]);
+  const actions=el("div.g14buttons",[copyURL,copyPost,download]);
   const preview=el("section.g14preview",[
-    el("div.g14caption",[el("b","X 投稿プレビュー"),el("span","タップで拡大")]),
-    enlarge, post, tryLink, actions, el("div.g14share",[share,tweet,button("正方形版",square)]), manual, info,
+    el("div.g14caption",[el("b","投稿プレビュー"),tryLink]),
+    enlarge, post, hints, el("p.g14quiet","URLには表示名と配合が含まれます。"),
+    actions, manual, info,
   ]);
-  root.replaceChildren(heading,el("div.g14grid",[fields,preview]),
-    el("footer","投稿は自動で送信されません。Xの投稿画面には保存した画像を添付してください。"));
+  root.replaceChildren(heading,el("div.g14grid",[fields,preview]));
   root.addEventListener("close", () => { clearTimeout(timer); request++; }, { once:true });
   choose(icon);
 }
