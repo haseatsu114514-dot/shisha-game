@@ -180,7 +180,7 @@ function syncInvite() {
   free.lastElementChild.textContent = invite ? "招待を開く" : "対戦モード";
 }
 title.after(free);
-const gachaBtn = el("button.sv-gacha-open", { type: "button" }, [el("span", "くじ")]);
+const gachaBtn = el("button.sv-gacha-open", { type: "button" }, [el("span", "カードガチャ")]);
 free.after(gachaBtn);
 gachaBtn.onclick = async () => {
   sound("confirm");
@@ -188,13 +188,15 @@ gachaBtn.onclick = async () => {
   progress = await openGacha({ progress, sound, tutorial: !progress.gachaTutorial });
   await timer.save(progress);
 };
-// タイトルと対戦ボタンだけで上下移動。設定・本編にはキーを持ち越さない。
-for (const button of [title, free]) {
+// タイトルの3つのボタン間で上下移動。設定・本編にはキーを持ち越さない。
+const titleButtons = [title, free, gachaBtn];
+for (const button of titleButtons) {
   button.addEventListener("keydown", event => {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     event.preventDefault();
     if (event.repeat) return;
-    (button === title ? free : title).focus({ preventScroll: true });
+    const step = event.key === "ArrowDown" ? 1 : -1;
+    titleButtons.at((titleButtons.indexOf(button) + step) % titleButtons.length).focus({ preventScroll: true });
     sound("cursor");
   });
 }

@@ -100,7 +100,7 @@ html, body { overscroll-behavior: none; }
   --foot: max(calc(var(--sv-notes-reserve) + 4px), 9.6cqh);
   --cta-h: 8.2cqh;
   --cta-gap: max(8px, 1.15cqh);
-  --gacha-h: 36px;
+  --gacha-h: max(44px, calc(44px / var(--sv-scale, 1)));
   --gacha-gap: 6px;
   --free: max(10.2cqh, calc(var(--foot) + 49px + var(--gacha-h) + var(--gacha-gap)));
   --start: calc(var(--free) + var(--cta-h) + var(--cta-gap));
@@ -263,8 +263,8 @@ html, body { overscroll-behavior: none; }
   display: flex;
   align-items: center;
   justify-content: center;
-  font: 900 max(12px, 3.8cqw)/1 var(--font);
-  letter-spacing: .05em;
+  font: 900 max(calc(12px / var(--sv-scale, 1)), 3.8cqw)/1 var(--font);
+  letter-spacing: .02em;
   clip-path: var(--menu-cut);
   background: #3a2460;
   color: #ffe9a8;
@@ -272,21 +272,6 @@ html, body { overscroll-behavior: none; }
 }
 #versus .sv-gacha-open:active { scale: .96; }
 #versus .sv-gacha-open:focus-visible { outline-offset: -5px; }
-.sv-gacha { color: #241433; background: #f7f1ff; }
-.sv-gacha .sv-go, .sv-gacha .sv-back, .sv-gacha .sv-judges-close {
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 0;
-  font: 900 15px/1.2 var(--font);
-  color: #241433;
-  background: #ffe36a;
-}
-.sv-gacha .sv-back, .sv-gacha .sv-judges-close { background: #e7dcff; }
-.sv-gacha { border: 0; padding: 0; width: min(92vw, 420px); background: #1b1230; color: #f6ecff; }
-.sv-gacha header, .sv-gacha footer { display: flex; justify-content: space-between; gap: 8px; padding: 12px; }
-.sv-gacha-coach { display: flex; gap: 10px; padding: 0 12px 8px; }
-.sv-gacha-coach img { width: 48px; height: 48px; }
-.sv-gacha-result { min-height: 2.4em; padding: 0 12px 8px; }
 .sv-judge-strip.is-final-judges .sv-owner-name { font-size: max(12px, 2.6cqw); }
 
 /* 4店を2行2列に並べ、上下左右で選ぶ。 */
@@ -2943,22 +2928,242 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   }
 }
 
-/* 水煙VSガチャ（#6478）。ケムキング/カードの絵は #6479 完成後に差し替える仮枠。 */
-.sv-gacha { max-height: min(92dvh, 760px); overflow-y: auto; }
-.sv-gacha-stage { display: flex; align-items: flex-end; justify-content: center; gap: 12px; padding: 4px 12px; min-height: 168px; }
-.sv-gacha-king, .sv-gacha-card { display: grid; place-items: center; border: 2px dashed #8f7cc0; background: #241640; color: #cfc0f2; text-align: center; }
-.sv-gacha-king { width: min(42vw, 168px); aspect-ratio: 1; }
-.sv-gacha-card { width: min(28vw, 112px); aspect-ratio: 2 / 3; }
-.sv-gacha-king img, .sv-gacha-card img { width: 100%; height: 100%; object-fit: contain; }
-.sv-gacha-art-label { padding: 8px; font: 700 max(12px, 3.4cqw)/1.4 var(--font); }
-.sv-gacha[data-state="drawing"] .sv-gacha-king { animation: sv-gacha-shake .18s linear infinite alternate; }
-@keyframes sv-gacha-shake { from { translate: -3px 0; } to { translate: 3px -2px; } }
-.sv-gacha-greeting { padding: 0 12px 8px; }
-.sv-gacha-greeting-name { display: block; font: 900 18px/1.3 var(--font); color: #ffe9a8; }
-.sv-gacha-greeting-text { white-space: pre-wrap; margin: 4px 0 0; font-size: max(13px, 3.6cqw); line-height: 1.6; }
-.sv-gacha-greeting-note { margin: 6px 0 0; font-size: max(12px, 3.2cqw); color: #cfc0f2; }
-.sv-gacha footer { flex-wrap: wrap; }
-.sv-gacha footer button[hidden], .sv-gacha-card[hidden], .sv-gacha-greeting[hidden] { display: none; }
+/* 爆煙王者ケムキング。ダイアログ内は端末幅に合わせ、上部のロゴと下部の案内は動かさない。 */
+.sv-gacha {
+  --kk-brass: linear-gradient(105deg,#a45d38,#fff4bd 26%,#f8b441 48%,#ffeab4 78%,#90512d);
+  --kk-yellow: linear-gradient(111deg,transparent 83%,#ffa926 83%),linear-gradient(#fff293 12%,#ffde55 51%,#ffce44 51%);
+  --kk-h: calc(min(100dvh, var(--sv-visible, 100dvh)) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  width: min(100vw, calc(var(--kk-h) * .566), 480px);
+  height: min(var(--kk-h), 216.4vw, 1039px);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  inset: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  container-type: size;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #100922;
+  color: #fff8ef;
+  font: 900 16px/1.35 var(--font);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.sv-gacha[open] { display: flex; flex-direction: column; }
+.sv-gacha::backdrop { background: radial-gradient(ellipse at 50% 35%, #3a1b6e, #100922 65%); }
+.sv-gacha [hidden] { display: none !important; }
+.sv-gacha header {
+  height: clamp(max(44px, 14cqw), 100cqh - 160cqw, 20cqw);
+  background: url("../img/ui/versus/logo.svg") center / contain no-repeat, url("../img/ui/versus/rooftop.svg") center / 100% 100% no-repeat;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 2cqw;
+}
+.sv-gacha button {
+  color: #180c30;
+  font: inherit;
+  min-height: 44px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.sv-gacha button:disabled { filter: grayscale(1); cursor: default; }
+.sv-gacha button:focus-visible { outline: 3px solid white; outline-offset: -4px; }
+.sv-gacha header button {
+  padding: 0 2cqw;
+  font-size: max(12px, 4cqw);
+  background: #100922d9;
+  color: #fff6cf;
+}
+.sv-gacha-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex: 1;
+  max-height: 146cqw;
+  background:
+    radial-gradient(#190b3e99 1px,transparent 1px) 0 0 / 4px 4px,
+    repeating-conic-gradient(from 5deg at 50% 47%,#fff1 0deg 6deg,transparent 6deg 15deg),
+    linear-gradient(#120b2e,#56289b 24%,#361365 85%,#140e28);
+}
+.kk-machine { position: absolute; width: 100%; aspect-ratio: 384/976; transform-origin: top center; }
+.kk-machine.down { transform: scale(var(--zoom)) translateY(calc(-405 / 976 * 100%)); }
+.kk-machine.pan { transition: transform 1020ms cubic-bezier(.36,0,.22,1); }
+.sv-gacha img { display: block; -webkit-user-drag: none; pointer-events: none; image-rendering: auto; }
+.kk-layer, .sv-gacha-card img, .kk-front, .kk-foil { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sv-gacha .kk-layer:first-child, .sv-gacha .kk-slide, .sv-gacha .kk-reverse { image-rendering: pixelated; }
+.kk-machine:not(.guiding) .kk-guide, .kk-machine.guiding :is(.kk-standby, .kk-offer) { display: none; }
+.kk-offer {
+  pointer-events: none;
+  position: absolute;
+  inset: calc(142/976 * 100%) calc(32/384 * 100%) auto;
+  aspect-ratio: 4/3;
+  color: #fffbea;
+  text-shadow: -1px -1px #120a29,1px -1px #120a29,-1px 1px #120a29,1px 1px #120a29,0 2px 1px #120a29;
+  line-height: 1;
+  font-weight: 900;
+}
+.kk-readout {
+  display: flex;
+  justify-content: space-between;
+  position: absolute;
+  inset: 4.5% 4.2% auto;
+  color: #f4f2ff;
+  font-size: max(12px, 4.05cqw);
+  font-variant-numeric: tabular-nums;
+}
+.kk-fee {
+  font-size: max(13px, 5cqw);
+  position: absolute;
+  width: 100%;
+  text-align: center;
+  top: 69.5%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+}
+.kk-fee em { color: #ff6251; font-style: normal; margin-right: .25em; }
+.sv-gacha-start, .sv-gacha-take { position: absolute; left: 50%; transform: translate(-50%, -50%); }
+.sv-gacha-start { top: calc(347 / 976 * 100%); width: 60%; height: calc(56 / 976 * 100%); }
+.sv-gacha-start b {
+  position: absolute;
+  inset: 13% 6%;
+  display: grid;
+  place-items: center;
+  font-size: max(16px, 5.9cqw);
+  font-weight: 900;
+  letter-spacing: .04em;
+  line-height: 1;
+  color: #180c30;
+  background: var(--kk-yellow);
+  clip-path: polygon(6% 0,100% 0,94% 100%,0 100%);
+  box-shadow: inset 0 2px #fff9c4,inset 0 -3px #de5912;
+}
+.sv-gacha-start b::before {
+  content: "";
+  position: absolute;
+  left: 15%;
+  top: 25%;
+  height: 43%;
+  width: 7%;
+  background: #231231;
+  clip-path: polygon(0 0,100% 50%,0 100%);
+}
+.sv-gacha-start:active b { transform: translateY(2px); }
+/* 裏面の移動範囲を排出口でクリップし、金属の縁を手前に重ねる。 */
+.kk-mouth {
+  position: absolute;
+  overflow: hidden;
+  left: calc(132 / 384 * 100%);
+  top: calc(758 / 976 * 100%);
+  width: calc(120 / 384 * 100%);
+  aspect-ratio: 120/162;
+}
+.kk-slide { width: 100%; transform: translateY(-100%); }
+.sv-gacha .sv-gacha-take {
+  top: calc(758 / 976 * 100%);
+  width: calc(132 / 384 * 100%);
+  height: calc(81 / 976 * 100%);
+  transform: translateX(-50%);
+  touch-action: none;
+  cursor: grab;
+}
+.sv-gacha-take:active { cursor: grabbing; }
+.kk-award {
+  position: absolute;
+  inset: 0;
+  perspective: 1100px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3cqw;
+  background:
+    radial-gradient(#190b3e66 1px,transparent 1px) 0 0 / 4px 4px,
+    radial-gradient(ellipse at 50% 55%,#8b68ff88,transparent 65%),
+    repeating-conic-gradient(from 5deg,#52258aa6 0deg 6deg,transparent 6deg 15deg),
+    #110628f5;
+}
+.kk-banner { display: flex; align-items: center; gap: 3cqw; transform: skew(-10deg) rotate(-4deg); }
+.kk-call {
+  margin: 0;
+  font-size: 10cqw;
+  line-height: 1.2;
+  color: #fff6d8;
+  -webkit-text-stroke: .25cqw;
+  text-shadow: -.45cqw .5cqw #e14023, -.96cqw 1.2cqw #100922, .6cqw 1cqw #100922;
+}
+.kk-tier { font-size: max(13px, 4.6cqw); padding: .08em .6em; background: #e7ddff; color: #180c30; }
+.sv-gacha[data-kind="fighter"] .kk-tier { background: var(--kk-brass); }
+.sv-gacha-card { width: 66cqw; aspect-ratio: 2/3; transform-style: preserve-3d; }
+.kk-reverse, .kk-front { backface-visibility: hidden; }
+.kk-reverse { transform: rotateY(180deg); }
+.kk-front { border-radius: 3% / 2%; box-shadow: 0 1cqw 4cqw #110729; }
+.sv-gacha[data-kind="fighter"] .kk-front { box-shadow: 0 0 7cqw #ffe6a588; }
+.kk-foil {
+  -webkit-mask: var(--foil) center / 100% 100% no-repeat;
+  mask: var(--foil) center / 100% 100% no-repeat;
+  background: linear-gradient(116deg,transparent 34%,#53faff55 42%,#ffeb80aa 46%,#fffe 49%,#ea93ff99 53%,#9bfcfd66 56%,transparent 62%) 100% 50% / 360% 100%;
+  mix-blend-mode: screen;
+  animation: kk-shine 3.4s ease-in-out infinite;
+}
+@keyframes kk-shine { 0% { background-position-x: 100%; } 72%, 100% { background-position-x: 0%; } }
+.sv-gacha-result, .sv-gacha-greeting {
+  margin: 0;
+  width: 93%;
+  text-align: center;
+  font-size: max(13px, 4.2cqw);
+  line-height: 1.45;
+  color: #fff8ef;
+  text-shadow: 0 2px 2px #13082e;
+  overflow-wrap: anywhere;
+}
+.sv-gacha-greeting { white-space: pre-wrap; max-height: 34cqw; overflow: auto; }
+.sv-gacha-greeting p { margin: 0; }
+.sv-gacha[data-state="greeting"] .sv-gacha-card { width: 54cqw; }
+.sv-gacha footer {
+  background: var(--kk-brass) top / 100% 2px no-repeat, linear-gradient(110deg,#1d0c3d,#321560db 60%,#14072d6b 60%),#1c0f39;
+  height: max(16cqw, 50px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2cqw;
+  padding: 0 2cqw;
+}
+.kk-hint, .sv-gacha-coach {
+  font-size: max(13px, 4.7cqw);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  color: #fff6cf;
+  text-shadow: 0 2px #170a2e;
+}
+.kk-hint::before {
+  content: "";
+  width: 4cqw;
+  height: 6cqw;
+  background: url("../img/ui/versus/spark.svg") center / contain no-repeat;
+}
+.sv-gacha-coach { font-size: max(12px, 4.1cqw); }
+.sv-gacha-coach img { width: 12cqw; height: 12cqw; object-fit: contain; }
+.sv-gacha footer button {
+  flex: 1;
+  height: 80%;
+  clip-path: polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
+  font-size: max(13px, 4.4cqw);
+  box-shadow: inset 0 -3px #9674c5;
+  background: #e7ddff;
+}
+.sv-gacha footer :is(.sv-gacha-again,.sv-gacha-next) {
+  flex: 1.65;
+  background: var(--kk-yellow);
+  box-shadow: inset 0 -3px #fc572d;
+}
+.sv-gacha footer button:focus-visible { outline-color: #180c30; }
+.kk-street { background: url("../img/ui/versus/midnight.svg") center bottom / 100% 100% no-repeat; flex: 1 0 0; max-height: max(0px,100cqh - 186cqw); }
 @media (prefers-reduced-motion: reduce) {
-  .sv-gacha[data-state="drawing"] .sv-gacha-king { animation: none; }
+  .kk-machine.pan { transition: none; }
+  .kk-foil { animation: none; background-position-x: 50%; opacity: .34; }
 }

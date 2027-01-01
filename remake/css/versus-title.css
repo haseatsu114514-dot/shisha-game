@@ -166,7 +166,7 @@
 /* D 夜のラウンジ。店の奥のランプから手前の一台へ。 */
 #versus:has(.sv-title[data-poster="lounge"]) :is(.sv-title, .sv-free, .sv-gacha-open) {
   --cta-h: max(44px, 7.7cqh);
-  --gacha-h: 36px;
+  --gacha-h: max(44px, calc(44px / var(--sv-scale, 1)));
   --gacha-gap: 6px;
   --free: max(10.5cqh, calc(var(--foot) + 50px + var(--gacha-h) + var(--gacha-gap)));
 }
@@ -261,7 +261,7 @@
 #versus:has(.sv-play) :is(.sv-play, .sv-free, .sv-gacha-open) {
   --cta-h: max(44px, 7.2cqh);
   --cta-gap: max(8px, 1.15cqh);
-  --gacha-h: 36px;
+  --gacha-h: max(44px, calc(44px / var(--sv-scale, 1)));
   --gacha-gap: 6px;
   --free: calc(var(--foot) + max(50px, 6.4cqh) + var(--gacha-h) + var(--gacha-gap) - var(--lower, 0px) * .45);
   --start: calc(var(--free) + var(--cta-h) + var(--cta-gap));

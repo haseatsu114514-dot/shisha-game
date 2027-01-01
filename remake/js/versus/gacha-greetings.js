@@ -1,6 +1,6 @@
 // キャラ解放時の挨拶文言（#6480）。対象はガチャ解放の8人だけ（初期選手は不要）。
 // 文案はここへIDごとに埋めるだけでよい。
-// 空のあいだはガチャ画面が「（挨拶準備中）」を表示し、進行は止まらない。
+// 空のあいだは結果から直接戻れる。
 export const GACHA_GREETINGS = Object.freeze({
   kuraudo: { text: "" },
   rio: { text: "" },
@@ -13,4 +13,4 @@ export const GACHA_GREETINGS = Object.freeze({
 });
 
 export const greetingText = id =>
-  GACHA_GREETINGS[id]?.text?.trim() || "（挨拶準備中）";
+  GACHA_GREETINGS[id]?.text?.trim() || "";
