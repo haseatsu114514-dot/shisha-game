@@ -246,7 +246,8 @@ async function startFree(challenge = false) {
       await game.freeBattle({ show, sound, music, challenge, replaceInviteHash, canSelect, rewardDuel });
     } else {
       const [{ playDuelMenu }, friends] = await Promise.all([import("./duel-menu.js"), roomsAvailable()]);
-      await playDuelMenu({ show, sound, music, friends, invite, consumeInvite, canSelect, rewardDuel, prepare: prepareFreeBattle });
+      const action = await playDuelMenu({ show, sound, music, friends, invite, consumeInvite, canSelect, rewardDuel, prepare: prepareFreeBattle });
+      if (action === "challenge") return startFree(true);
     }
     if (challenge && location.hash.startsWith("#ghost=")) replaceInviteHash();
     returnToTitle(free);
