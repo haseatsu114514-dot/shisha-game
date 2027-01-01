@@ -12,9 +12,10 @@ import { judgeEntries, openJudgeSheet } from "./judges.js";
 import { judgesButton } from "./judges-button.js";
 import { castArt, castName } from "./cast.js";
 import { victoryMark } from "./victory-mark.js";
-import { FINAL, TRUE_FINAL, RIVALS, rivalsForRound, FLAVORS, nextRound, loadProgress, canSelectFighter, level, levelGain,
+import { FINAL, TRUE_FINAL, RIVALS, rivalsForRound, FLAVORS, nextRound, loadProgress, PROGRESS_KEY, canSelectFighter, level, levelGain,
   nextOpponent, completeMatch, awardCoins, isFinalBattle, storyBoss, lossCount, SSS_SCORE } from "./rules.js";
 import { maybeTutorial, openGacha } from "./gacha.js";
+import { coinIcon, coinReward } from "./coins.js";
 import { VS_OFFICIAL_X_URL } from "./links.js";
 
 installRotateGuard();
@@ -180,13 +181,21 @@ function syncInvite() {
   free.lastElementChild.textContent = invite ? "招待を開く" : "対戦モード";
 }
 title.after(free);
-const gachaBtn = el("button.sv-gacha-open", { type: "button" }, [el("span", "カードガチャ")]);
+const balance = el("b.sv-balance");
+const gachaBtn = el("button.sv-gacha-open", { type: "button" }, [el("span", "カードガチャ"), coinIcon(), balance]);
 free.after(gachaBtn);
+// 別タブの対戦で所持数が変わったら、古い所持数でくじを引かせない。
+window.addEventListener("storage", event => {
+  if (event.key !== PROGRESS_KEY) return;
+  const dialog = document.querySelector("dialog.sv-gacha[open]");
+  if (dialog && !timer.sync()) dialog.close();
+});
 gachaBtn.onclick = async () => {
   sound("confirm");
   progress = timer.atTitle();
   progress = await openGacha({ progress, sound, tutorial: !progress.gachaTutorial });
   await timer.save(progress);
+  resumeLabel();
 };
 // タイトルの3つのボタン間で上下移動。設定・本編にはキーを持ち越さない。
 const titleButtons = [title, free, gachaBtn];
@@ -220,14 +229,19 @@ async function startFree(challenge = false) {
   // 保存できなかった勝利も、タイトルに戻ったこの画面では有効。
   progress = timer.atTitle();
   const canSelect = id => canSelectFighter(progress, id);
+  async function rewardDuel(game) {
+    const paid = await timer.rewardDuel(game);
+    progress = paid.progress;
+    return { earned: paid.earned, total: progress.coins };
+  }
   show(el("div.sv-wait", { role: "status", text: challenge ? "挑戦状を開いています…" : "対戦の準備中…" }));
   try {
     if (challenge) {
       const game = await prepare();
-      await game.freeBattle({ show, sound, music, challenge, replaceInviteHash, canSelect });
+      await game.freeBattle({ show, sound, music, challenge, replaceInviteHash, canSelect, rewardDuel });
     } else {
       const [{ playDuelMenu }, friends] = await Promise.all([import("./duel-menu.js"), roomsAvailable()]);
-      await playDuelMenu({ show, sound, music, friends, invite, consumeInvite, canSelect, prepare: prepareFreeBattle });
+      await playDuelMenu({ show, sound, music, friends, invite, consumeInvite, canSelect, rewardDuel, prepare: prepareFreeBattle });
     }
     if (challenge && location.hash.startsWith("#ghost=")) replaceInviteHash();
     returnToTitle(free);
@@ -248,6 +262,7 @@ function returnToTitle(focusTarget = title) {
 function resumeLabel() {
   if (!title.isConnected || title.dataset.start === "pending") return;
   progress = timer.atTitle();
+  balance.textContent = progress.coins + "枚";
   const clear = progress.defeated.includes(TRUE_FINAL.id);
   const interrupted = progress.challenger && nextOpponent(progress);
   const resume = interrupted || progress.xp || progress.elapsedMs;
@@ -841,7 +856,7 @@ function result(rival, match, prev, saved, game) {
       }, [el("i")]),
       el("small", up ? levelGain(progress.xp) : lv === 9 ? "はじめのレベルは最大だ" : "レベルアップまで 経験値あと" + (100 - progress.xp % 100)),
     ]),
-    el("p.sv-tip.sv-coins", "コイン ＋" + (match.coins ?? 0) + "　所持 " + (progress.coins ?? 0)),
+    coinReward({ earned: match.coins, total: progress.coins }),
     !won && (match.failed ? retryGuide(match.failed, match.hint) : rematchNote(rival, match.hint, game)),
     won && el("p.sv-tip", victoryTip(rival)),
     !saved && el("small.sv-save-warning", { role: "alert", text: "この端末では進行を保存できません" }),
