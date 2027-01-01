@@ -384,7 +384,7 @@ export async function showDuelResult({ players, entries, result, rival, side, so
   const units = players.map(() => document.createTextNode("票"));
   const counts = players.map(() => el("strong", "0"));
   const faces = players.map(({ character, name }, i) => el("div.sv-dr-player", { dataset: { seat: i, self: String(i === side) } }, [
-    el("div.sv-dr-face", [fighterArt(character, i), el("div", [counts[i], units[i]])]),
+    el("div.sv-dr-face", { dataset: { fighter: character } }, [fighterArt(character, i), el("div", [counts[i], units[i]])]),
     el("div.sv-dr-tag", [el("b", seat(i) + (i === side ? " あなた" : ghost ? " ゴースト" : friend ? " 相手" : " CPU")),
       friend || i === side ? el("span", names[character]) : null]),
     el("b.sv-dr-name", { class: [...name].length >= 10 && "long" }, [el("bdi", name)]),

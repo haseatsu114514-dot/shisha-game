@@ -74,6 +74,13 @@ body:has(.sv-duel-result) .vd-stamps > .vd-bubble:not(:empty) {
 }
 .sv-dr-player[data-seat="0"] .sv-dr-reaction { --at-x: 53%; }
 .sv-dr-player[data-seat="1"] .sv-dr-reaction { --at-x: 47%; }
+/* クラウドは右向き。通常絵から紹介絵に切り替わっても、席の情報で向きを保つ。 */
+.sv-dr-face[data-fighter="kuraudo"] .vd-fighter {
+  --head: min(96cqw,78cqh);
+  --at-y: 44%;
+  transform: none;
+}
+.sv-dr-player[data-seat="1"] .sv-dr-face[data-fighter="kuraudo"] .sv-cast { transform: scaleX(-1); }
 .sv-dr-face > div {
   position: absolute;
   bottom: 3%;
