@@ -2,8 +2,8 @@
 import { DB, useManifest, faceIconUrl, preload } from "../core/data.js";
 import { el } from "../core/util.js";
 import { enterEphemeralState, newState, state } from "../core/state.js";
-import { buildGameOver, nextSumiPortraits } from "../chapters/gameover.js";
-import { initLayers, showScreen, clearScreen } from "../core/ui.js";
+import { sumiPortraits } from "./continue.js";
+import { initLayers } from "../core/ui.js";
 import { initStageFit } from "../core/stage-fit.js";
 import { initSideArea } from "../core/side-area.js";
 import { loadSeBuffer, preloadVersusAudio, unlockAudio } from "../core/audio.js";
@@ -27,6 +27,7 @@ import { useVersusGear } from "./gear-art.js";
 import { createJudgeData } from "./judge-data.js";
 
 export { bgm };
+export { continueMatch } from "./continue.js";
 export { victoryPortrait } from "./vote.js";
 // 公開版では入口と対戦が別々にビルドされる。獲得と配合の目印は対戦側で共有する。
 export { markNewFlavor } from "./prize.js";
@@ -63,17 +64,6 @@ export async function init(earlyAudio = null) {
   initSideArea({ stage, standalone: true, readSettings: false });
   initLayers();
   await setActive(true, { sceneModule });
-}
-
-// 結果で記録済みの経験値を引き継ぐ。VSの結果曲を流したまま選ぶ。
-export function continueMatch(rival, losses, retry, back, hint) {
-  const leave = next => { clearScreen(); next(); };
-  const screen = buildGameOver({
-    opponent: rival.name, context: { lossOrdinal: losses }, soundEffects: false,
-    onRetry: () => leave(retry), onTitle: () => leave(back),
-  });
-  if (hint) screen.append(el("p.go-limit-note.sv-continue-tip", [el("b", hint.cause), el("span", hint.action)]));
-  showScreen("end", screen);
 }
 
 // 本編の人物表には加えない試作機。入場の頭の位置は headOf と同じく原画の幅を100とする。
@@ -149,7 +139,7 @@ function judgeBust(guest, options) {
 export async function announce(rival, match, first) {
   const isCurrent = () => true; // 単体ページには対戦を中断するロード・章移動がない。
   const final = isFinalBattle(rival.id);
-  if (!match.won) preload(nextSumiPortraits(), 0);
+  if (!match.won) preload(sumiPortraits, 0);
   bgm("vote");
   if (first) await beforeVote(rival);
   const seats = new Map(rival.judges.map(guest => [guest.id, guest]));

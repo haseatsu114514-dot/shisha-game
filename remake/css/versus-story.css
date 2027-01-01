@@ -1,3 +1,5 @@
+@import url("./versus-continue.css");
+
 /* 入場の白い幕の上でも読めるようにする。タップは演出全体で受ける。 */
 .battle-vs .sv-duel-skip {
   z-index: 7;
