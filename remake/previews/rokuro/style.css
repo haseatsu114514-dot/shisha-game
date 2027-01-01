@@ -15,6 +15,7 @@
 :root {--ja-gap:.25em}
 *,::before,::after {word-spacing:var(--ja-gap)}
 svg {--ja-gap:0em}
+.ic {width:1.2em;height:1.2em;vertical-align:-.22em}
 [hidden] {display:none!important}
 html,body {margin:0;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 button {padding:0;border:0;font:inherit;color:inherit;cursor:pointer;background:none}
@@ -39,7 +40,7 @@ html[data-safe-frame] #viewport {padding:0}
 .workshop-name::before {content:"";width:1.7rem;height:1.7rem;transform:rotate(-5deg);border-radius:25% 16%;background:#b94027 url("./kiln.svg") center/99% no-repeat;box-shadow:0 0 0 1px #e98563aa}
 .top-btns {gap:.45rem}
 .round {border:1px solid #c3b0ffa6;border-radius:1.5rem;min-width:max(40px,2.6rem);height:max(40px,2.45rem);background:#211236c7;color:var(--wash);font-size:.86rem;padding:0 .84rem}
-.guide-button::before {content:"?";font:600 .84rem/1.14 sans-serif;display:inline-block;width:1rem;border:1px solid currentColor;border-radius:50%;margin-right:.28rem}
+.guide-button .ic {width:1.3em;height:1.3em;margin-right:.24em;vertical-align:-.28em}
 .scene {position:absolute;inset:0;overflow:hidden}
 .studio,.scene::after,#wheel,#clay3d {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .studio {object-fit:cover;object-position:41% center;filter:brightness(.92)}
@@ -209,8 +210,13 @@ html[data-safe-frame] #viewport {padding:0}
 .pedal .needle {z-index:1;left:-.8rem;right:-.8rem;height:3px;bottom:calc(var(--speed,0)*100% - 1.5px);background:white;box-shadow:0 1px 2px #391600}
 .pedal-cap {font-size:.75rem;color:var(--gold);padding-bottom:.66rem}
 .pedal[data-state=slow],.pedal[data-state=fast] {border-color:var(--warn)}
-.pedal[data-state=slow] .hint::before {content:"▲ "}
-.pedal[data-state=fast] .hint::before {content:"▼ "}
+/* 「回転」の印は、ちょうど良い間は回る矢印。遅い・速い間だけ、直す向きの三角に替わる */
+.pedal .hint {font-style:normal}
+.pedal .spin,.pedal .hint::before {width:1.2em;margin-right:.12em}
+.pedal .hint::before {display:inline-block;text-align:center}
+.pedal:is([data-state=slow],[data-state=fast]) .spin {display:none}
+.pedal[data-state=slow] .hint::before {content:"▲"}
+.pedal[data-state=fast] .hint::before {content:"▼"}
 #board[data-tier=easy] .pedal,#board[data-tier=easy][data-step=center] :is(.g-band,.g-over) {display:none}
 .easy-shapes {grid-area:5/1/6/-1;gap:.38rem;padding:.55rem .55rem .86rem}
 .easy-shapes button {position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.12rem;

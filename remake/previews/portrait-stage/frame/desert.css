@@ -217,18 +217,18 @@
 #stage .dr-result-side:has(> .dr-tier-note) { display: grid; grid-template: "tier note" auto "stats stats" auto "actions actions" 1fr / auto minmax(0, 1fr); }
 #stage .dr-result-tags { grid-area: tier; align-self: center; margin: 0; }
 #stage .dr-result .dr-rows { grid-area: stats; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; padding: 4px 0; border-width: 18px 26px; border-image-width: 18px 26px; }
-/* 記録の1ます: 左に印、右に短い名前と値。印は生成した絵（gpt-image-2.6-sunburst。asset_sources/ui/minigame-visuals-20261127/portrait/）。
+/* 記録の1ます: 左に印、右に短い名前と値。印は共通の印（core/ui-icons.js）を、金の縁の板（生成した絵の中を無地にした物。asset_sources/ui/minigame-visuals-20261127/portrait/）にのせる（#6372）。
    はじめは名前の字を消して印だけにしていたが、オーナー「29になってる鎖付きのやつなんなのかよくわからない」（VPG16）で、印だけでは意味が通じないものがあると分かったので、短い名前を添える */
 #stage .dr-result .dr-row { display: grid; grid-template-columns: 68px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; row-gap: 0; align-items: center; align-content: center; min-width: 0; padding: 5px 0; line-height: 1.2; animation: none; }
-#stage .dr-result .dr-row::before { content: ""; grid-row: 1 / 3; width: 68px; height: 68px; background: var(--stat, none) center / contain no-repeat; filter: drop-shadow(0 3px 3px rgba(20, 8, 2, .5)); }
+#stage .dr-result .dr-stat-mark { display: grid; place-items: center; grid-row: 1 / 3; width: 68px; height: 68px; color: #fff6df; background: url("../../../img/ui/desert_ride_result/stat_plate_dark.webp") center / contain no-repeat; filter: drop-shadow(0 3px 3px rgba(20, 8, 2, .5)); }
+#stage .dr-result .dr-row:is([data-test="desert-combo"], [data-test="desert-landings"], [data-test="desert-boosts"]) .dr-stat-mark { background-image: url("../../../img/ui/desert_ride_result/stat_plate_orange.webp"); }
+#stage .dr-result .dr-stat-mark svg { width: 56%; height: 56%; filter: drop-shadow(0 2px 0 rgba(70, 20, 0, .6)); }
+/* コンボは英字を添える（オーナー「コンボって英語で書いたアイコンにしよう　チェーンと」VPG19） */
+#stage .dr-result .dr-stat-mark:has(> b) { align-content: center; }
+#stage .dr-result .dr-stat-mark b { font: 900 13px/1 "Suien Gothic", sans-serif; letter-spacing: -.02em; transform: scaleY(1.2); text-shadow: 0 2px 0 rgba(70, 20, 0, .6); }
+#stage .dr-result .dr-stat-mark b + svg { width: 52%; height: auto; aspect-ratio: 1; margin: -7px 0 -9px; }
 #stage .dr-result .dr-row > span { grid-column: 2; align-self: end; justify-self: start; text-align: left; font-size: 22px; font-weight: 700; color: #e9caa0; white-space: nowrap; }
 #stage .dr-result .dr-row strong { grid-column: 2; align-self: start; min-width: 0; font-size: 28px; white-space: normal; overflow-wrap: anywhere; text-align: left; }
-#stage .dr-result .dr-row[data-test="desert-time"] { --stat: url("../../../img/ui/desert_ride_result/stat_time.webp"); }
-#stage .dr-result .dr-row[data-test="desert-combo"] { --stat: url("../../../img/ui/desert_ride_result/stat_combo.webp"); }
-#stage .dr-result .dr-row[data-test="desert-falls"] { --stat: url("../../../img/ui/desert_ride_result/stat_fall.webp"); }
-#stage .dr-result .dr-row[data-test="desert-landings"] { --stat: url("../../../img/ui/desert_ride_result/stat_land.webp"); }
-#stage .dr-result .dr-row[data-test="desert-tricks"] { --stat: url("../../../img/ui/desert_ride_result/stat_trick.webp"); }
-#stage .dr-result .dr-row[data-test="desert-boosts"] { --stat: url("../../../img/ui/desert_ride_result/stat_boost.webp"); }
 /* 並び: 時間・コンボ／転倒・ブースト（2列）、着地とトリックは値が長い（「完璧 8 ／ 良い 0」「8 回（最高 720°）」）ので幅いっぱいの行にする（折り返さない。オーナー「トリックの最高とか改行で見ずらい」） */
 #stage .dr-result .dr-row[data-test="desert-time"] { order: 1; } #stage .dr-result .dr-row[data-test="desert-combo"] { order: 2; }
 #stage .dr-result .dr-row[data-test="desert-falls"] { order: 3; } #stage .dr-result .dr-row[data-test="desert-boosts"] { order: 4; }
@@ -255,7 +255,8 @@
   #stage .dr-result .dr-total strong { font-size: 66px; }
   #stage .dr-result-side { gap: 8px; }
   #stage .dr-result .dr-row { grid-template-columns: 56px minmax(0, 1fr); padding: 3px 0; }
-  #stage .dr-result .dr-row::before { width: 56px; height: 56px; }
+  #stage .dr-result .dr-stat-mark { width: 56px; height: 56px; }
+  #stage .dr-result .dr-stat-mark b { font-size: 10.5px; }
   #stage .dr-result .dr-row strong { font-size: 24px; }
   #stage .dr-card.dr-result .dr-actions > .dr-button.dr-button { font-size: 24px; letter-spacing: 0; }
   #stage .dr-card.dr-result .dr-actions > .dr-button.dr-button.primary { min-height: 100px; font-size: 36px; letter-spacing: .2em; }

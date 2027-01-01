@@ -1672,7 +1672,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-shell[data-prompt^="tetsuko-"] [data-test="vt-tokyo-tetsuko-game"] + [data-test="vt-tokyo-tetsuko-yes"] > i {
   --tool: url("../img/ui/tetsuko/ui_tk_icon_hand.webp");
 }
-.vt-shell[data-prompt^="tetsuko-"] [data-test="vt-tokyo-tetsuko-no"] > i { --tool: url("../img/ui/tetsuko/ui_tk_icon_back.webp"); }
+.vt-shell[data-prompt^="tetsuko-"] [data-test="vt-tokyo-tetsuko-no"] > i { background: #b0531b; -webkit-mask: var(--ic-leave) center / contain no-repeat; mask: var(--ic-leave) center / contain no-repeat; }
 .vt-shell[data-prompt^="tetsuko-"] [data-test="vt-tokyo-tetsuko-done"] > i { --tool: url("../img/ui/tetsuko/ui_tk_fx_paw.webp"); }
 
 /* 参加票は三つの数字を一列に。窯の藍とプリクラの桃色は見出しと選択中の札にだけ使う。 */

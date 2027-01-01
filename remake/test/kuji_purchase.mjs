@@ -116,7 +116,7 @@ const layers = {screen:document.querySelector('#screen'), modal:document.querySe
 const toast = text => notices.push(text), SE = new Proxy({}, {get: () => () => {}}), prizeArt = () => null; // 音と景品の絵はこの検査の対象外
 const skinSetDescription = p => p.desc;
 const createKujiAudio = () => SE; // 購入検査ではくじ専用の play・stop も無音にする
-const kujiBallUrl = () => ''; // 当たる物の一覧の賞の玉の絵（GCH22）も対象外
+const kujiMarkUrl = () => ''; // 当たる物の一覧の賞の印（GCH22）も対象外
 function settleGrowth() {
   settlements++;
   const box = state.kuji.g1000;

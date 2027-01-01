@@ -117,7 +117,7 @@
   box-shadow: inset 0 0 0 3px #fff2b7, inset 0 -10px 9px #e77b31b8, 0 4px #ad5221, 0 6px #421d13, 0 8px 16px #080409ab;
 }
 .tt-title-menu .tt-title-btn:first-child span { rotate: -13deg; }
-.tt-title-menu .tt-title-btn:first-child svg { fill: #91411f; stroke: #723014; stroke-width: 1.1; }
+.tt-title-menu .tt-title-btn:first-child svg { color: #91411f; }
 .tt-title-menu .tt-title-btn:first-child::before {
   content: ""; position: absolute; inset: calc(6 * var(--u)); pointer-events: none;
   border: 1px dashed #b35b1e; border-radius: calc(17 * var(--u));
@@ -170,6 +170,7 @@
   color: #ffe6ae; background: var(--tt-leather); border-radius: calc(17 * var(--u));
   box-shadow: var(--tt-seam), var(--shade);
 }
+#stage .tetsuko-time .tt-tools > [data-test="tetsuko-time-back"] .tt-ico { color: #f6a04a; }
 #stage .tetsuko-time .tt-tools > .tt-tool .tt-tool-label { color: inherit; }
 #stage .tetsuko-time .tt-tools > .tt-help-btn { border-radius: 50%; }
 #stage .tetsuko-time .tt-tools > .tt-tool:active:not(:disabled) { color: var(--tt-cocoa); }

@@ -95,7 +95,7 @@ OpenAI の画像 API（`gpt-image-2.6-sunburst`）で生成した原画と、送
 
 | 原画（`portrait/originals/`） | 使う所 | ゲームの絵 |
 |---|---|---|
-| `desert_stats.png`（3列×2段の6つの印） | 砂丘の結果の記録の名前（時間・コンボ・転倒・着地・トリック・ブースト）を、字ではなく印で見せる（縦だけ。`frame/desert.css`） | `remake/img/ui/desert_ride_result/stat_time.webp`・`stat_combo.webp`・`stat_fall.webp`・`stat_land.webp`・`stat_trick.webp`・`stat_boost.webp` |
+| `desert_stats.png`（3列×2段の6つの印） | 砂丘の結果の記録の名前（時間・コンボ・転倒・着地・トリック・ブースト）を、字ではなく印で見せる（縦だけ。`frame/desert.css`） | `remake/img/ui/desert_ride_result/stat_plate_dark.webp`・`stat_plate_orange.webp`（#6372 で、転倒とブーストの印の中を無地に塗り直して板だけにし、上に共通の印をのせる形へ替えた。元の6枚はゲームから外した） |
 | `tk_deck.png` | 「てつこといっしょ」の縦の操作の板の地（段ボール箱の底。上の縁に段ボールの断面）（`frame/tetsuko.css`） | `remake/img/ui/tetsuko/ui_tk_deck_portrait.webp` |
 | `tk_book_portrait.png` | 「てつこといっしょ」の縦の手帳の台紙（縦開きのリング手帳。上の紙にしぐさの札、下の紙に写真と一言）（`frame/tetsuko.css`） | `remake/img/ui/tetsuko/ui_tk_book_portrait.webp` |
 
@@ -112,7 +112,7 @@ OpenAI の画像 API（`gpt-image-2.6-sunburst`）で生成した原画と、送
 | `medal_S.png`・`medal_A.png`・`medal_B.png`・`medal_C.png` | 結果の評価のメダル（字は金属の浮き彫りとして絵に入っている。S 金・A 赤銅・B 銀・C 青銅） | `remake/img/ui/desert_ride_result/rank_s.webp`・`rank_a.webp`・`rank_b.webp`・`rank_c.webp`（512×512） |
 | `plate_rank.png` | ランクの名前（「最高の一本」など）と段の札（「中級」など）の革の名札。字はコード | `…/plate_rank.webp`（720×150。影を除いた範囲で切り出し） |
 | `stamp_best.png` | 自己ベスト更新の赤い漆の札。字はコード | `…/stamp_best.webp`（900×234。絵の傾き 約4.3° を水平に直して切り出し、CSS で −4° に傾ける） |
-| `stat_combo.png` | 縦の結果の「最高コンボ」の印（英字 COMBO と鎖） | `…/stat_combo.webp`（192×192。前の鎖と炎だけの印を置き換え） |
+| `stat_combo.png` | 縦の結果の「最高コンボ」の印（英字 COMBO と鎖） | #6372 でゲームから外した（英字の COMBO と鎖は、板の上に字と共通の印で出す） |
 
 - **参照画像**: 採用済みのメダル（`medal_s`・`medal_a`）・勝ちのリボン・記録の板と、縦の結果の印（`portrait/originals/desert_stats.png`）を渡して、革と金の作りをそろえた
 - **検品**: メダルの字はそれぞれ S・A・B・C の1字だけで、正立・中央。ほかの字・数字なし／COMBO の綴りが正しい（C・O・M・B・O）／名札と漆の札は中が空いていて、字・擬似文字なし

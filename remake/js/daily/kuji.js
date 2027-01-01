@@ -25,7 +25,7 @@ import { kujiTickets, grantKujiTickets, spendKujiTickets } from "./kuji-tickets.
 import { nameParts, reveal, revealMany } from "./kuji-reveal.js";
 import { prizeArt, skinSetDescription } from "./kuji-prize-art.js";
 import { imgFileUrl } from "../core/img-file.js";
-import { kujiBallUrl } from "../motions/kuji-art.js";
+import { kujiMarkUrl } from "../motions/kuji-art.js";
 import { growthSkill, SKILL_TUNING } from "../core/growth-effects.js";
 import { luckyOrder, rotateB } from "./kuji-luck.js";
 
@@ -257,8 +257,8 @@ function leftOf(box) {
 /** 一度に引ける玉の数の上限（連続の演出は10個まで並べる） */
 export const KUJI_BATCH_MAX = 10;
 
-/** 賞の玉（演出と同じ玉の絵。A＝赤・B＝青・C＝白・ラストワン＝黒地に銀の輪） */
-const ballImg = (rank) => el(`img.kuji-ball.rank-${rank}`, { src: kujiBallUrl(rank), alt: "", draggable: "false", decoding: "async" });
+/** 賞の印（演出の玉と同じ色に、等級の文字。ラストワンは黒地に星） */
+const ballImg = (rank) => el(`img.kuji-ball.rank-${rank}`, { src: kujiMarkUrl(rank), alt: "", draggable: "false", decoding: "async" });
 
 /** 名前を「・」でつなぐ。どれも同じ書き添え（「（お試し10g）」など）で終わる時は、外して最後に「各お試し10g」と1回だけ書く。
  * out[i] が true の景品（もう出た物）は薄くする */

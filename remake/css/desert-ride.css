@@ -131,6 +131,7 @@
 .dr-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 22px; margin: 0 auto 12px; max-width: 600px; }
 .dr-row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 12px; border-radius: 8px; background: rgba(255,255,255,.55); font-size: 20px; }
 .dr-row strong { font-variant-numeric: tabular-nums; }
+.dr-stat-mark { display: none; } /* 記録の印は縦画面の結果だけ（previews/portrait-stage/frame/desert.css） */
 .dr-race-result { display: flex; justify-content: center; align-items: baseline; gap: 14px; margin: 6px auto 4px; padding: 6px 18px; max-width: 520px; border-radius: 999px; background: rgba(90,100,50,.16); }
 .dr-race-result b { font-size: 24px; color: #4f5a22; }
 .dr-race-result span { font-size: 16px; font-weight: 700; color: #4a3a34; font-variant-numeric: tabular-nums; }

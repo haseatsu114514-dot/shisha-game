@@ -331,7 +331,7 @@
 .tt-toast .tt-thumb { width: 40px; height: 40px; border-radius: 6px; }
 /* とっておきの札（ハートが5つそろった・今日は、もう満足。§11）のハート */
 .tt-toast-heart { display: block; flex: none; width: 36px; height: 36px; margin-left: 4px; }
-.tt-toast-heart svg { display: block; width: 100%; height: 100%; fill: #f2607c; stroke: var(--tk-ink, #3b2416); stroke-width: 1.8; stroke-linejoin: round; }
+.tt-toast-heart svg { display: block; width: 100%; height: 100%; }
 .tt-stamp { display: inline-block; width: 26px; height: 26px; flex: none; transform: rotate(-12deg); opacity: .85;
   background: radial-gradient(circle at 50% 66%, var(--tt-lav) 0 30%, transparent 32%), radial-gradient(circle at 22% 38%, var(--tt-lav) 0 11%, transparent 13%),
     radial-gradient(circle at 40% 20%, var(--tt-lav) 0 11%, transparent 13%), radial-gradient(circle at 62% 20%, var(--tt-lav) 0 11%, transparent 13%), radial-gradient(circle at 80% 38%, var(--tt-lav) 0 11%, transparent 13%); }
@@ -504,8 +504,11 @@
 .tt-joy { display: flex; gap: 3px; padding: 5px 12px 3px; border: 3px solid var(--tk-ink, #3b2416); border-radius: 24px; background: var(--tk-cream, #fff5e4);
   box-shadow: 0 4px 0 var(--tk-ink, #3b2416), 0 8px 14px rgba(32, 16, 6, .28); }
 .tt-heart { position: relative; display: block; width: 34px; height: 34px; }
-.tt-heart svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #f1dcc2; stroke: var(--tk-ink, #3b2416); stroke-width: 1.8; stroke-linejoin: round; }
-.tt-heart svg + svg { fill: #f2607c; clip-path: inset(calc((1 - var(--f, 0)) * 100%) 0 0 0); transition: clip-path .35s ease-out; }
+/* ハート: 共通の印（core/ui-icons.js の heart）に、赤と縁取りを付ける。空の分は生成り */
+.tt-heart-ic { color: #e95561; overflow: visible; }
+.tt-heart-ic path { stroke: var(--tk-ink, #3b2416); stroke-width: 24; stroke-linejoin: round; paint-order: stroke; }
+.tt-heart svg { position: absolute; inset: 0; width: 100%; height: 100%; color: #fff1dc; }
+.tt-heart svg + svg { color: #e95561; clip-path: inset(calc((1 - var(--f, 0)) * 100%) 0 0 0); transition: clip-path .35s ease-out; }
 .tt-joy.bump { animation: tt-joy-bump .42s ease-out; }
 @keyframes tt-joy-bump { 35% { scale: 1.12; } }
 .tetsuko-time[data-peak="1"] .tt-heart { animation: tt-heart-peak .48s ease-in-out 5; }
@@ -515,7 +518,7 @@
 /* 猫のところから飛んでくるハート（着いたところで、ごきげんが満ちる） */
 .tt-fly-heart { position: absolute; z-index: 26; width: 38px; height: 38px; margin: -19px 0 0 -19px; pointer-events: none; scale: 1.3;
   transition: left .48s cubic-bezier(.5, -.25, .7, 1), top .48s cubic-bezier(.3, .7, .6, 1), scale .48s ease, opacity .48s ease; }
-.tt-fly-heart svg { display: block; width: 100%; height: 100%; fill: #f2607c; stroke: var(--tk-ink, #3b2416); stroke-width: 1.8; stroke-linejoin: round; }
+.tt-fly-heart svg { display: block; width: 100%; height: 100%; }
 .tt-fly-heart.go { scale: .8; opacity: .9; }
 /* ごきげんがいっぱいになった時の明かり（奥の飾りと猫の層の間） */
 .tt-glow { position: absolute; inset: 0; pointer-events: none; opacity: 0;
@@ -595,7 +598,7 @@
 /* ---- 手帳: ごきげんにした通算の回数 */
 .tt-book-joy { display: inline-flex; align-items: center; gap: 5px; margin-left: 18px; color: var(--tk-tabby-text, #a24a12); }
 .tt-book-heart { display: inline-block; width: 18px; height: 18px; }
-.tt-book-heart svg { display: block; width: 100%; height: 100%; fill: #f2607c; stroke: var(--tk-ink, #3b2416); stroke-width: 2; stroke-linejoin: round; }
+.tt-book-heart svg { display: block; width: 100%; height: 100%; }
 
 /* ==== 猫のしぐさ・膝・しっぽの絵（#3214・TKT26・2026-11-11）==== */
 /* しぐさの絵（どれも右向き）も、向きを変える時（data-flip）は左右に返す */
@@ -647,7 +650,7 @@
 .tetsuko-time[data-reduced="true"] .tt-joy.drop { animation: none; }
 .tt-fall-heart { position: absolute; z-index: 26; width: 36px; height: 36px; margin: -18px 0 0 -18px; pointer-events: none; filter: grayscale(.85) brightness(.82);
   animation: tt-fall-heart .85s ease-in forwards; }
-.tt-fall-heart svg { display: block; width: 100%; height: 100%; fill: #f2607c; stroke: var(--tk-ink, #3b2416); stroke-width: 1.8; stroke-linejoin: round; }
+.tt-fall-heart svg { display: block; width: 100%; height: 100%; }
 @keyframes tt-fall-heart { 0% { opacity: 1; transform: translateY(0) rotate(0deg); } 25% { transform: translateY(-14px) rotate(-12deg); } 100% { opacity: 0; transform: translateY(130px) rotate(46deg) scale(.7); } }
 /* 怒りのしるし（嫌がった時。頭の斜め上） */
 .tt-anger { position: absolute; z-index: 3; width: 52px; height: 52px; translate: -50% -50%; pointer-events: none; animation: tt-anger 1.25s ease-out both;
@@ -660,7 +663,7 @@
   border-radius: 14px; background: var(--tk-cream, #fff5e4); font-style: normal; }
 .tt-shot[data-shy="true"] .tt-shot-need { display: inline-flex; }
 .tt-shot-need span { display: block; width: 20px; height: 20px; }
-.tt-shot-need svg { display: block; width: 100%; height: 100%; fill: #f2607c; stroke: var(--tk-ink, #3b2416); stroke-width: 2; stroke-linejoin: round; }
+.tt-shot-need svg { display: block; width: 100%; height: 100%; }
 .tt-shot-need b { font-size: 17px; font-weight: 900; line-height: 1; color: var(--tk-ink, #3b2416); }
 .tt-shot[data-shy="true"] .tt-tool-ico { opacity: .5; }
 /* おみやげ（シール） */
@@ -759,7 +762,7 @@
 @keyframes tt-guest-in { from { opacity: 0; translate: var(--from) 0; } }
 @keyframes tt-guest-out { to { opacity: 0; translate: var(--from) 0; } }
 .tt-visitor-tracks { left: 29%; top: 81%; width: 52px; height: 30px; z-index: 2; color: #492c24; opacity: .48; transform: rotate(-20deg); }
-.tt-visitor-tracks svg { width: 24px; height: 24px; fill: currentColor; }
+.tt-visitor-tracks svg { width: 24px; height: 24px; }
 .tt-visitor-tracks svg:first-child { translate: 0 7px; rotate: -14deg; }
 .tetsuko-time[data-tod="night"] .tt-visitor-tracks { color: #ffc99a; }
 .tetsuko-time[data-reduced="true"] .tt-visitors { transition: none; }

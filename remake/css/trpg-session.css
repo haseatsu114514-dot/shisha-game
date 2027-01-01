@@ -267,7 +267,7 @@
 #stage .trpg-root.trpg-cinematic .trpg-topic .trpg-tool-symbol {
   position: absolute; left: 18px; width: 42px; height: 42px; border: 0; box-shadow: none; background: none; color: #f9d494;
 }
-#stage .trpg-root.trpg-cinematic .trpg-topic .trpg-tool-symbol svg { width: 36px; height: 36px; stroke-width: 1.8; }
+#stage .trpg-root.trpg-cinematic .trpg-topic .trpg-tool-symbol svg { width: 36px; height: 36px; }
 #stage .trpg-root.trpg-cinematic .trpg-topic:not(.selected):enabled::after { content: "›"; position: absolute; right: 22px; color: #ffdf9e; font-size: 36px; }
 #stage .trpg-root.trpg-cinematic .trpg-topic:disabled { opacity: 1; background: #0e1e20e6; border-color: #84948b66; }
 #stage .trpg-root.trpg-cinematic .trpg-topic:disabled :is(strong,.trpg-tool-symbol) { color: #a3b2ad; }

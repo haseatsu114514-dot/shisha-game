@@ -147,6 +147,7 @@ body[data-screen="tetsuko-time"]:has(.tetsuko-time[data-art-bg="false"]) #bg { f
 .tt-help-row { display: grid; grid-template-columns: 38px 104px 1fr; align-items: center; column-gap: 10px; }
 .tt-help-ico { display: grid; place-items: center; width: 38px; height: 38px; border: 2px solid var(--tk-ink); border-radius: 50%; background: var(--tk-cream-2); color: var(--tk-ink-2); }
 .tt-help-ico .tt-ico { width: 24px; height: 24px; }
+.tt-help-ico[data-icon="heart"] { color: #e95561; }
 .tt-help-name { font-size: 16px; font-weight: 800; color: var(--tk-ink); white-space: nowrap; }
 .tt-help-text { font-size: 16px; line-height: 1.45; color: var(--tk-ink); word-break: auto-phrase; }
 .tt-help-note { display: flex; align-items: center; gap: 10px; margin: 12px 0 0; padding-top: 10px; border-top: 2px dashed rgba(110, 67, 37, .3); font-size: 16px; color: var(--tk-ink-2); }
@@ -277,9 +278,7 @@ body[data-screen="tetsuko-time"]:has(.tetsuko-time[data-art-bg="false"]) #bg { f
   html:root[data-density="phone"] .tetsuko-time .tt-help-note { min-height: var(--tk-tap); margin-top: 10px; padding-top: 8px; padding-right: calc(var(--tk-tap) * 1.4 + 20px); }
   html:root[data-density="phone"] .tetsuko-time .tt-help-close { bottom: 14px; }
 }
-/* とっておきの札のハート（§11）: 届いたハートの絵を使う。スマホ横持ちでは文字に合わせて大きく */
-.tetsuko-time[data-art-ui~="tk_heart"] .tt-toast-heart svg { display: none; }
-.tetsuko-time[data-art-ui~="tk_heart"] .tt-toast-heart { background: url("../img/ui/tetsuko/ui_tk_heart.webp") center / contain no-repeat; }
+/* とっておきの札のハート（§11）: スマホ横持ちでは文字に合わせて大きく */
 @media (pointer: coarse) and (hover: none) {
   html:root[data-density="phone"] .tetsuko-time .tt-toast-heart { width: calc(var(--tk-fs) * 1.6); height: calc(var(--tk-fs) * 1.6); }
 }
@@ -322,12 +321,7 @@ html:root .tetsuko-time .tt-tools > .tt-help-btn.tt-help-btn { order: 1; positio
 .tetsuko-time[data-art-ui~="tk_tab"] .tt-tool[data-test="tetsuko-time-back"], .tetsuko-time[data-art-ui~="tk_tab"] .tt-tool[data-test="tetsuko-time-back"]:active:not(:disabled) { background-image: url("../img/ui/tetsuko/ui_tk_tab_door.webp"); }
 .tetsuko-time[data-art-ui~="tk_tab"] .tt-tool:disabled { box-shadow: none; }
 
-/* ごきげんのハート（空の上に、満ちた分だけ下から満のハートを見せる）と、ハートの台 */
-.tetsuko-time[data-art-ui~="tk_heart"] .tt-heart svg, .tetsuko-time[data-art-ui~="tk_heart"] .tt-fly-heart svg, .tetsuko-time[data-art-ui~="tk_heart"] .tt-book-heart svg { display: none; }
-.tetsuko-time[data-art-ui~="tk_heart"] .tt-heart { background: url("../img/ui/tetsuko/ui_tk_heart_empty.webp") center / contain no-repeat; }
-.tetsuko-time[data-art-ui~="tk_heart"] .tt-heart::after { content: ""; position: absolute; inset: 0; background: url("../img/ui/tetsuko/ui_tk_heart.webp") center / contain no-repeat;
-  clip-path: inset(calc((1 - var(--f, 0)) * 100%) 0 0 0); transition: clip-path .35s ease-out; }
-.tetsuko-time[data-art-ui~="tk_heart"] :is(.tt-fly-heart, .tt-book-heart) { background: url("../img/ui/tetsuko/ui_tk_heart.webp") center / contain no-repeat; }
+/* ごきげんのハートの台 */
 .tetsuko-time[data-art-ui~="tk_pill"] .tt-joy { border-style: solid; border-color: transparent; border-width: 0 25px; border-radius: 0; padding: 6px 2px 9px; box-shadow: none;
   background: none; border-image: url("../img/ui/tetsuko/ui_tk_pill.webp") 0 70 fill / 0 25px stretch; }
 
