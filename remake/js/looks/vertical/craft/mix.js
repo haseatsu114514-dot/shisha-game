@@ -205,7 +205,7 @@ function versusSummary(ctrl, spots, ok, { mixLimit, onMixSelection }, reuse) {
       }
       setAttr(target, "aria-label", `最大${mixLimit}種類のうち${used}種類、${cap}g中${total}g`);
       const action = disabled ? "あと" + (cap - total) + "gで決定できる" : "この配合で決定";
-      setText(ok, action);
+      setText(ok, disabled ? "あと" + (cap - total) + "g" : "決定");
       setAttr(ok, "aria-label", action);
       if (added) flyGram(ctrl, bar, grams, added.item, added.at, full);
     },
@@ -478,7 +478,9 @@ export const mixView = {
               info.append(caption, el("small.vtc-vs-tastes", families.map(key => {
                 const fans = cs.mixTasteFans?.(key);
                 return el("span", { style: { color: GENRES[key].color } }, [
-                  GENRES[key].label,
+                  families.length === 1 ? GENRES[key].label : el("span", {
+                    role: "img", "aria-label": GENRES[key].label, html: '<svg aria-hidden="true" viewBox="0 0 24 24">' + GENRES[key].icon + "</svg>",
+                  }),
                   fans != null && el("b.vtc-vs-fans", {
                     role: "img", "aria-label": "好きな審査員" + fans + "人", text: "♥" + fans + "人",
                   }),
@@ -495,8 +497,6 @@ export const mixView = {
             const minus = control(row.minus, true), plus = control(row.plus, true);
             const grams = el("span"), ratio = el("small");
             const item = { id, families, tile, info, minus, plus, row, badge, amount: el("b", [grams, ratio]), grams, ratio, limit: row.limit };
-            // 小さい画面では商品名と増減操作が別の段になる。量の横にも同じ箱を出す。
-            if (versus) item.amount.prepend(pack.cloneNode(true));
             if (summary) item.summary = summary.add(item, name, pack, () => {
               // 上限で別の系統と入れ替えるときは、次に足す葉の棚を閉じない。
               if (item.tile.hidden && (!selection.genre || item.families.includes(selection.genre))) filter(selection.genre, item);
