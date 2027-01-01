@@ -8,7 +8,8 @@ export const CUMULATIVE_FLOORS = Object.freeze([0, 12, 34, 68, 88.5, 95.5, 98]);
 const CHAPTER_ONE_FLOORS = Object.freeze([0, 12, 34, 82, 88.9, 95.5, 98]);
 // 水煙VSは結果画面と同じ境目と配点を、一台の rankModel として渡す（versus/rank.js）。
 export const cumulativeRankFloors = cs => cs.rankModel ? cs.rankModel.floors : cs.chapter === 1 ? CHAPTER_ONE_FLOORS : CUMULATIVE_FLOORS;
-const WEIGHTS = { water: 8, holes: 12, heat: 18, steam: 14, pull: 16, care1: 13, care2: 13, care3: 13 };
+// 2口に集中していた4点を穴あけと蒸らしに配分。調整の回数によらず一台の配点は同じ。
+const WEIGHTS = { water: 8, holes: 13, heat: 18, steam: 17, pull: 12, care1: 13, care2: 13, care3: 13 };
 
 // ヌール「もう一回！」。点は戻さず、守った段の下限と使った工程だけを一台に覚える。
 // 実点で取り返せば保護は終わり。取り返す前でも次のミスでは普通に下がる。

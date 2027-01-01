@@ -106,9 +106,10 @@ const FIGURES = {
   },
 };
 
-export function planConstellation(kind, width, hx, random) {
+export function planConstellation(kind, width, hx, random, gapScale = 1) {
   if (!Object.hasOwn(FIGURES, kind)) return null;
-  const { side = "top", halfGap = 64 } = FIGURES[kind];
+  const { side = "top", halfGap: baseGap = 64 } = FIGURES[kind];
+  const halfGap = baseGap * gapScale;
   const radius = Math.min(72, width * .12);
   // 縦長の盤でも中央に立つだけで全図案を抜けられないよう、端側の余白に合わせて横幅を決める。
   const minRadiusX = 47;

@@ -208,7 +208,7 @@ for (const routeVersion of [1, 3]) {
 
 // 水煙VSの一台勝負は本編の保存と独立。敗戦、再開、全順路、博士戦と周回の境目を通す。
 {
-  const { FLAVORS, LEAF_TASTES, RIVALS, FINAL, TRUE_FINAL, freshProgress, nextRound, loadProgress, saveProgress, completeMatch,
+  const { FLAVORS, LEAF_TASTES, RIVALS, FINAL, TRUE_FINAL, PROGRESS_KEY, freshProgress, nextRound, loadProgress, saveProgress, completeMatch,
     level, stats, nextOpponent, canSelectFighter, judge, lossCount, steamStage, shortFlavor, favoriteTaste } = await import("../js/versus/rules.js");
   const { GENRES } = await import("../js/core/flavor-genres.js");
   const { scenes, coach } = await import("../js/versus/script.js");
@@ -378,6 +378,13 @@ for (const routeVersion of [1, 3]) {
   assert.equal(canSelectFighter(loadProgress(), FINAL.id), false);
   saveProgress({ ...allDone, clears: undefined });
   assert.deepEqual(loadProgress(), allDone);
+  // ダークメカ登場前の記念カードは維持し、今の2周目では博士戦後の再読込で最終戦に戻れる。
+  saveProgress({ xp: allDone.xp, defeated: allDone.defeated, clears: 1 });
+  assert.equal(nextOpponent(loadProgress()), null);
+  const beforeMecha = { ...allDone, clears: 1, difficulty: "hard", challenger: TRUE_FINAL.id };
+  saveProgress(beforeMecha);
+  assert.deepEqual(loadProgress(), beforeMecha);
+  assert.equal(nextOpponent(loadProgress()), TRUE_FINAL);
 
   // 旧仕様の審査補正が渡されても、出来・ランク・票のすべてを変えない。
   const close = judge(FINAL, finalRun, cup(85, plain));
@@ -553,6 +560,45 @@ for (const routeVersion of [1, 3]) {
 
   // タイトル、非表示の区間、クリア後を除外。再読込では未確定の配合を捨て、計測を引き継ぐ。
   const { createPlayTimer, formatPlayTime } = await import("../js/versus/timer.js");
+  // 周回中の難易度は一台単位の情報ではない。未勝利で離脱しても、再戦・別タブからでも保つ。
+  {
+    const { needsDifficulty, storyDifficulty } = await import("../js/versus/story-difficulty.js");
+    assert(needsDifficulty(freshProgress()));
+    assert(needsDifficulty(freshProgress(1)));
+    for (const difficulty of ["easy", "normal", "hard"]) {
+      const chosen = { ...freshProgress(), difficulty };
+      assert(!needsDifficulty(chosen));
+      saveProgress(chosen);
+      assert.deepEqual(loadProgress(), chosen);
+      const loss = completeMatch(loadProgress(), RIVALS[0], false, plain);
+      saveProgress(loss);
+      assert.equal(loadProgress().difficulty, difficulty);
+      const win = completeMatch(loadProgress(), RIVALS[0], true, plain);
+      saveProgress(win);
+      assert.deepEqual(loadProgress(), { ...win, difficulty });
+    }
+    for (const invalid of [undefined, null, "__proto__", "constructor", ["hard"], 1]) {
+      const old = { ...lost, difficulty: invalid };
+      saveProgress(old);
+      const original = localStorage.getItem(PROGRESS_KEY);
+      const loaded = loadProgress();
+      assert(!needsDifficulty(loaded));
+      assert.equal(loaded.difficulty, undefined);
+      assert.equal(storyDifficulty(loaded.difficulty).label, "普通");
+      assert.equal(completeMatch(loaded, RIVALS[0], true, plain).difficulty, "normal");
+      assert.equal(localStorage.getItem(PROGRESS_KEY), original);
+    }
+    let chosen = freshProgress();
+    const other = { ...chosen, difficulty: "hard" };
+    const another = createPlayTimer(() => chosen, Object.assign(new EventTarget(), {
+      document: new EventTarget(), performance: { now: () => 0 },
+    }));
+    saveProgress(other);
+    assert.equal(await another.save({ ...chosen, difficulty: "easy" }), null);
+    chosen = another.atTitle();
+    assert.deepEqual(chosen, other);
+    assert.deepEqual(loadProgress(), other);
+  }
   let clock = 10000, run = freshProgress();
   const page = Object.assign(new EventTarget(), {
     document: new EventTarget(), performance: { now: () => clock },

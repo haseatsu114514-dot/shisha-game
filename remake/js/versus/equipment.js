@@ -10,6 +10,7 @@ import { mountedBowlArtFile } from "../craft/art.js";
 import { EQUIPMENT_STYLES } from "../craft/equipment-style.js";
 import { warmBenchEntry } from "../craft/session.js";
 import { judgesButton } from "./judges-button.js";
+import { addActivityTutorial } from "../core/activity-tutorial.js";
 
 const kits = ["silicone_bowl", "hagal_80beat", "suyaki_hagal"]
   .map(id => EQUIPMENT_STYLES.find(style => style.bowl === id));
@@ -67,11 +68,28 @@ export function chooseEquipment(rival, first, sound, judges, player = null, room
   return new Promise(resolve => {
     const peek = judgesButton(judges.show);
     peek.dataset.test = "vs-gear-judges";
+    let guide;
+    const help = el("button.sv-gear-help", { type: "button", text: "?", "aria-label": "機材選びの説明", onclick() {
+      // 作業台に入る前の画面。既読や初期選択を変えず、性能の説明は選んだ機材の吹き出しを使う。
+      guide ??= addActivityTutorial(screen, {
+        id: "vs-gear", auto: false, remember: false, signal: roomEnded,
+        speaker: "pakki", name: player?.name ?? "ココタン", face: player && duelFaceUrl(player.character),
+        steps: [
+          { target: ".sv-kits", text: "札を押して ハガルと熱管理器をセットで選びます", skippable: true, startLabel: "閉じる" },
+          { target: ".sv-gear-tip", text: "熱の入り方を見比べて 選んだら「この機材で水入れへ」" },
+        ],
+        onClose: () => judges.onPause?.(false),
+      });
+      if (guide.open({ finishLabel: "閉じる", skipLabel: "" })) judges.onPause?.(true);
+    } });
     const cancel = () => {
+      if (guide?.showing) judges.onPause?.(false);
+      guide?.destroy();
       screen.remove();
       resolve(null);
     };
     const go = el("button.sv-go", { type: "button", text: "この機材で水入れへ", onclick: () => {
+      guide?.destroy();
       roomEnded?.removeEventListener("abort", cancel);
       sound("confirm");
       const { bowl, hms } = kits[index];
@@ -100,7 +118,7 @@ export function chooseEquipment(rival, first, sound, judges, player = null, room
       el("div.sv-kit-stage", samples),
       el("div.sv-kits", { role: "group", "aria-label": "ハガルと熱管理器" }, items),
       el("div.sv-gear-tip", [
-        el("img", { src: player ? duelFaceUrl(player.character) : imgFileUrl("ui/face_icons/new/face_hajime.webp"), alt: player?.name ?? "はじめ" }), line,
+        el("img", { src: player ? duelFaceUrl(player.character) : imgFileUrl("ui/face_icons/new/face_hajime.webp"), alt: player?.name ?? "はじめ" }), line, help,
       ]),
       go,
     ]);

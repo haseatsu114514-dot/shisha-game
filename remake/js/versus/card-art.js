@@ -8,6 +8,7 @@ import { FINAL, TRUE_FINAL, RIVALS, FLAVORS, isFinalBattle, level } from "./rule
 import { formatPlayTime } from "./timer.js";
 import { epithet } from "./epithet.js";
 import { selectionPortrait } from "./guests.js";
+import { storyDifficulty } from "./story-difficulty.js";
 
 export const DESIGNS = [
   { name: "激闘", base: "#6029be", type: "#fffef9", accent: "#ffe477", band: "#ff5483", paper: "#fff8ea", ink: "#211236" },
@@ -236,7 +237,7 @@ export function printCard(canvas, rows, progress, { portraits, rivals, boxes, lo
   text("勝利の一台", 176, 611, 52, label);
   text("はじめ  Lv." + level(xp), 177, 665, 42, label);
   const gold = cafe ? "#ffdf90" : accent;
-  text("CLEAR", 548, 608, 37, "#fff8ec");
+  text(progress.difficulty ? storyDifficulty(progress.difficulty).label : "旧記録", 548, 608, 37, "#fff8ec");
   text("TIME", 549, 656, 37, gold);
   const time = formatPlayTime(elapsedMs);
   const timeSize = time.length > 6 || elapsedMs == null ? 79 : 104;

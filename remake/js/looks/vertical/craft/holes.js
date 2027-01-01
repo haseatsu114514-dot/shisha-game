@@ -51,7 +51,7 @@ const LENGTH = { shallow: "短すぎる", small: "ぴったり", wide: "少し�
 const HOLES_HELP = speech(TUTORIAL_STEP_HELP.holes.detail);
 // ほかの文（チュートリアル以外の「？」の本文と、本編 craft/holes.js が足す一覧）は、話している部品を指す。
 // 一覧の行は名前で（リングの名前の行はアルミ）、ほかは中身で決める。並びの先は見えている物（配置選びの間は「刺す」が無いので、操作の段）
-const AIM_BY_LABEL = { 狙う: "foil", 押し加減: "poke", ズレたとき: "foil", 採点: "count", 技: "poke", 感: "poke" };
+const AIM_BY_LABEL = { 狙う: "foil", 押し加減: "poke", 次へ: ["next", "count"], 吸い感: "draw", ズレたとき: "foil", 採点: "count", 技: "poke", 感: "poke" };
 const AIM = [[/リング/, ["next", "count"]], [/テンプレート/, "cards"], [/開始/, "start"], [/押し|離す/, "poke"], [/時間/, "count"]];
 const aimOf = ({ label, say }) => label ? AIM_BY_LABEL[label] || "foil" : AIM.find(([pattern]) => pattern.test(say))?.[1] || "foil";
 
@@ -99,13 +99,14 @@ export const holesView = {
     { target: "foil", say: "穴が多いほど吸いは軽く 少ないほど重くなる" },
     { target: ["cards", "foil"], say: "狙う吸い感に合わせて 配置を選べ" },
     { target: "foil", say: "針先の輪がひし形に重なったら押せ 見送ってもまた狙えるぞ" },
-    { target: "poke", label: "浅い穴は対象外 GOOD以上を続けるとCOMBOだ", say: "金色で離せ 押す長さを揃えるんだ" },
+    { target: "poke", label: "浅い穴と大穴は減点 COMBOも途切れるぞ", say: "金色で離せ 押す長さを揃えるんだ" },
     { target: "draw", say: "白い点が今の吸い感 点線の輪が完成予想だ" },
   ] : [
-    // 一覧の行は、二文以上なら一文ずつの段にする（2行に収める）
-    ...(mode === "drill" && extras.some(line => line.label === "狙う")
-      ? extras.filter(line => ["狙う", "押し加減"].includes(line.label))
-      : [...lines.map((say) => ({ say })), ...extras]).flatMap((line) => sayLines(line.say).map((say) => ({ ...line, say, target: aimOf(line) }))),
+    // 穴あけ中の一覧には操作説明もある。見出しの要約は重ねない。
+    ...(extras.some(line => line.label === "狙う")
+      ? extras.filter(line => mode !== "drill" || ["狙う", "押し加減"].includes(line.label))
+      : [...lines.map((say) => ({ say })), ...extras]).flatMap((line) => sayLines(line.say, mode === "drill" ? 20 : 30)
+        .map((say) => ({ ...line, say, target: aimOf(line) }))),
   ],
   create({ hold, icon, sync, cs }) {
     // 目印と穴は動かない層、針（道具・輪・育つ穴）は毎フレーム書き替える軽い層に分ける

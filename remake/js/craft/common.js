@@ -30,16 +30,25 @@ export const strainWindow = (cs) => 0.88 ** Math.min(3, cs?.strain || 0);
  */
 export const PULL_MAX_SLOW = 1.5;
 
+// VS初勝利後は従来ゼロだった穴あけ・炭焼きへの能力補正を本来の1/4ずつ効かせる。
+// 初勝利前のレッスンには従来の補正がある。吸い出しの針と帯はここを通さない。
+const preparationTier = (cs, key) => tier01(key, cs?.versusStats) * (cs?.versusStats && cs.mode !== "tutorial" ? .25 : 1);
+
 /** 腕前（★）・段取りのマス・体調で針が遅くなる分。疲れと再挑戦の救済は含まない（吸い出しはこの分に上限を掛ける）。 */
-const growthSlow = (cs) => (1 + 0.18 * tier01("technique") + (growthPerks(state)?.gauge || 0) / 100) * craftCondition(cs).slow;
+const growthSlow = (cs, tier = tier01("technique")) => (1 + 0.18 * tier + (growthPerks(state)?.gauge || 0) / 100) * craftCondition(cs).slow;
 
 /** 腕前（★）に、その一台を作り始めたときの体力コンディションと、途中で溜まった疲れを重ねる。 */
 export const skill = {
-  slow: (cs) => growthSlow(cs) * strainSlow(cs) * assistEffect(cs).slow,
+  slow: (cs) => growthSlow(cs, preparationTier(cs, "technique"))
+    * strainSlow(cs) * assistEffect(cs).slow * (cs?.storyPace?.needle ?? 1),
   /** 成長で遅くなる分（extra は集中など工程ごとの倍率）を cap 倍までに抑えてから、疲れと救済を掛ける。 */
   cappedSlow: (cs, cap, extra = 1) => Math.min(cap, growthSlow(cs) * extra) * strainSlow(cs) * assistEffect(cs).slow,
-  window: (cs, kind = "heat") => (1 + 0.45 * tier01("sense") + (growthPerks(state)?.[kind] || 0) / 100)
-    * craftCondition(cs).window * strainWindow(cs) * assistEffect(cs).window,
+  window: (cs, kind = "heat") => {
+    const pull = kind === "pull";
+    const sense = pull ? tier01("sense") : preparationTier(cs, "sense");
+    return (1 + 0.45 * sense + (growthPerks(state)?.[kind] || 0) / 100)
+      * craftCondition(cs).window * strainWindow(cs) * assistEffect(cs).window * (pull ? 1 : cs?.storyPace?.timing ?? 1);
+  },
   clarity: (cs) => clamp(tier01("insight") + craftCondition(cs).focus - 1, 0, 1),
 };
 

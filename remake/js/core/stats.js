@@ -25,13 +25,13 @@ const baseStat = key => state.growth?.levelVersion && expHooks?.levelGrowth?.() 
 export function star(key) {
   return clamp(Math.ceil(baseStat(key) / 20), 1, 5);
 }
-/** 内部値から10段へ。旧セーブの端数も切り上げる。 */
-export function step(key) {
-  return clamp(Math.ceil(baseStat(key) / 10), 1, 10);
+/** 内部値から10段へ。水煙VSの試合で指定された能力は本編のレベル補正と切り分ける。 */
+export function step(key, matchStats) {
+  return clamp(Math.ceil((matchStats?.[key] ?? baseStat(key)) / 10), 1, 10);
 }
 /** 1段の0から10段の1まで、効果量を9等分する。 */
-export function tier01(key) {
-  return (step(key) - 1) / 9;
+export function tier01(key, matchStats) {
+  return (step(key, matchStats) - 1) / 9;
 }
 export function starText(key) {
   const s = step(key);

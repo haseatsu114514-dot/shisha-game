@@ -38,11 +38,11 @@ try {
       window.runawayShotRun = pull.runPull(cs);
     });
     await page.locator('[data-test="vt-pull-stop"]:not([disabled])').waitFor();
-    await page.waitForFunction(() => document.querySelectorAll(".vtc-pull-dial .pull-runaway-cell").length === 3);
+    await page.waitForFunction(() => document.querySelectorAll(".vtc-pull-dial .pull-runaway-cell").length === 6);
     await page.waitForFunction(() => [...document.querySelectorAll(".vtc img[src]")]
       .filter(image => image.getClientRects().length).every(image => image.complete && image.naturalWidth));
     await page.evaluate(() => document.fonts.ready);
-    assert.equal(await page.locator(".vtc-pull-dial .pull-runaway-cell").count(), 3);
+    assert.equal(await page.locator(".vtc-pull-dial .pull-runaway-cell").count(), 6);
     assert.equal(await page.locator(".vtc-pull-dial").getAttribute("data-runaway-design"), design);
     assert.deepEqual(errors, []);
     await savePortrait(page, { path: path.join(target, `design-${design}.png`) });

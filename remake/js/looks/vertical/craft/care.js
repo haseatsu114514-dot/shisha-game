@@ -21,7 +21,7 @@ export const careView = {
       ...line,
       label: line.say.includes("炭を選ぶ間") ? "下の炭をタップで交換・取消 替えない時も「決定」" : line.label,
     })),
-  create() {
+  create({ cs }) {
     const time = el("b.vtc-care-time", { hidden: true, dataset: { test: "vt-care-time" } });
     const forecast = el("span.sr-only", { role: "status" });
     let care, phase, panel, talk, built = null;
@@ -60,6 +60,7 @@ export const careView = {
       coach: () => {
         if (!care) return "";
         const { phase, selected, locked } = care;
+        if (phase === "pull" && cs.mode === "tutorial") return care.inside ? `${care.reach} このまま戻せるぞ` : `${care.reach} 一口試してみろ`;
         if (phase === "pull") return care.inside ? `${care.reach} 戻せば葉が残る` : `${care.reach} 吸うと葉が減る`;
         if (care.hit) return care.steadyFire ? "火の番で葉の傷みを半分に抑えたぞ" : "葉が傷んだ 替えるなら少しずつだ";
         const moved = care.lid && care.lid.on !== care.lid.was;

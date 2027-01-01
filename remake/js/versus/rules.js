@@ -1,6 +1,7 @@
 // 水煙VS。進行とプレイ時間は本編の state と切り離す。対戦中は挑戦先だけを残し、制作の途中経過は残さない。
 import { craftRankProgress } from "../craft/rank-hud.js";
 import { visitorOf } from "./guests.js";
+import { validDifficulty } from "./story-difficulty.js";
 import { MOB_ART } from "../../previews/portrait-stage/mob-art.mjs";
 import { DRAW_MAX, WEIGHTS, judgeWeights, drawPoints } from "../core/judge-preferences.js";
 import { GENRES } from "../core/flavor-genres.js";
@@ -209,10 +210,10 @@ export const isFinalBattle = id => id === FINAL.id || id === TRUE_FINAL.id;
 export const storyBoss = id => id === TRUE_FINAL.id ? TRUE_FINAL : id === FINAL.id ? FINAL : null;
 
 const UPGRADES = [
-  ["sense", "ジャストの幅が 少し広がった"],
+  ["sense", "穴あけと炭焼きの判定が 少し広がった"],
   ["guts", "雑念に 少し当たりにくくなった"],
-  ["technique", "針の動きが 少しゆっくりになった"],
-  ["insight", "蒸らしの雑念が 少し減った"],
+  ["technique", "穴あけの針が 少しゆっくりになった"],
+  ["insight", "蒸らしで結晶が出る間隔が 少し延びた"],
 ];
 
 export const level = xp => Math.min(9, 1 + Math.floor(xp / 100));
@@ -434,6 +435,8 @@ export function completeMatch(progress, rival, won, mix) {
     defeated, flavors: storyFlavors(defeated, extraFlavors),
     extraFlavors,
     clears: progress.clears + (won && rival.id === TRUE_FINAL.id ? 1 : 0),
+    // 未選択の旧周回は普通で継続し、次の勝敗から記録する。読込だけで旧カードを書き換えない。
+    difficulty: validDifficulty(progress.difficulty) ? progress.difficulty : "normal",
     mix: { ...mix }, gramsUsed,
     elapsedMs: progress.elapsedMs,
   };
@@ -455,8 +458,9 @@ export function loadProgress(unavailable = freshProgress()) {
       ? [...new Set(data.extraFlavors)].filter(id => typeof id === "string" && Object.hasOwn(FLAVORS, id)) : [];
     const flavors = storyFlavors(defeated, extraFlavors);
     if (RIVALS.every(shop => defeated.includes(shop.id)) && data.defeated.includes(FINAL.id) && !defeated.includes(FINAL.id)) defeated.push(FINAL.id);
-    // 旧セーブで博士撃破済みなら、当時のクリア扱いに合わせてダークメカも撃破済みにする。
-    if (count(data.clears) && defeated.includes(FINAL.id) && !defeated.includes(TRUE_FINAL.id) && !data.defeated.includes(TRUE_FINAL.id)) {
+    // ダークメカと同時に追加された extraFlavors がない旧クリア記録だけを補う。
+    // 新しい周回の博士戦直後は clears が前周の回数なので、ダークメカ戦を飛ばさない。
+    if (!Array.isArray(data.extraFlavors) && count(data.clears) && defeated.includes(FINAL.id) && !defeated.includes(TRUE_FINAL.id)) {
       defeated.push(TRUE_FINAL.id);
     }
     if (defeated.includes(TRUE_FINAL.id) && !defeated.includes(FINAL.id)) defeated.push(FINAL.id);
@@ -484,6 +488,7 @@ export function loadProgress(unavailable = freshProgress()) {
     if (data.rosterV !== 2 && !unlocks.includes("kuraudo")) unlocks.push("kuraudo");
     const progress = { xp: count(data.xp), defeated, flavors, clears, mix: lastMix, gramsUsed, elapsedMs,
       coins: count(data.coins), unlocks, extraFlavors, gachaTutorial: data.gachaTutorial === true, rosterV: 2 };
+    if (validDifficulty(data.difficulty)) progress.difficulty = data.difficulty;
     // 未確認の札は表示だけを復元する。獲得済みのIDを最大10件、重複なしで受け取る。
     const pending = data.pendingGacha;
     if (progress.gachaTutorial && Array.isArray(pending) && pending.length > 0 && pending.length <= 10

@@ -21,6 +21,8 @@ import { createRankBadge, rankMotionAllowed } from "./craft/rank-badge.js";
 import { createRankLighting } from "./craft/rank-smoke.js";
 import { hitCraftRank } from "../../craft/rank-hud.js";
 import { sessionAtBench } from "../../craft/session.js";
+import { TUTORIAL_STEP_HELP } from "../../craft/bench-ui.js";
+import { lightDrawLesson } from "../../craft/draw-feel.js";
 import { equipSpecOf } from "../../craft/temperature-model.js";
 import { bowlAromaBonus } from "../../craft/temperature-records.js";
 import { relayTap, relayPress, mirrorBackground, liveBackground, textOf } from "./frame.js";
@@ -62,6 +64,24 @@ import { timerView } from "./craft/timer.js";
  *                  例: tutorial: (guide) => [{ target: "pic", say: "…" }, { target: "cards", say: "…" }, { target: "ok", say: "…" }]
  */
 const VIEWS = [waterView, mixView, packView, holesView, coalCountView, heatView, timerView, dodgeView, pullView, careView, { ...pullView, step: "care", intro: false }];
+
+// 調整では、炭を替えた後も同じ工程のまま選択肢と操作が変わる。
+function currentInstructions(step, tutorial) {
+  if (step?.id === "care" && step.phase === "pull") return [
+    { target: "thermo", say: "温度計を見ろ ちょうどよければ「このまま戻す」だ" },
+    { target: "ctrl", say: tutorial ? "「吸って調整する」で試せるぞ 最初の一口は葉が減らない"
+      : "一口試すなら「吸って調整する」だ 吸うたびに葉が減るぞ" },
+  ];
+  if (step?.id === "pull" && step.care) return [
+    { target: "gauge", say: "「吸う」で針を止めて温度を確かめろ" },
+    { target: "actions", say: `一口で「${step.serveLabel}」を押せるぞ ${tutorial ? step.safeLimit + 1 + "口目から葉が減る" : "吸うたびに葉が減る"}` },
+  ];
+  if (step?.id === "coal-count") return [
+    { target: "choices", say: step.options.some(o => o.value === "four" && !o.disabled)
+      ? "炭の数を選べ 4個は火力が強いぶん 焦げやすいぞ" : "今回は炭を3個焼くぞ" },
+    { target: "ctrl", say: "個数を確かめたら「焼く」を押せ" },
+  ];
+}
 
 function momentumNote(cs, step) {
   const { growthPhaseBonus: bonus, growthNextBonus: next } = cs?.[step] ?? {};
@@ -199,12 +219,30 @@ export function createCraftScene(frame) {
   // 本編の「?」の説明（工程の初回の「操作の説明」も同じ）を、スミさんの説明のスポットライトで見せる。最後の段の「やってみる」は本編の
   // 「説明を閉じて進む」へ中継する
   const liveGuide = () => bench?.craftGuide;
+  // 「？」は既読の記録や初回の待機処理には触れず、今の画面にだけ重ねる。
+  let review = null;
+  function endReview() {
+    if (!review) return;
+    const { live, onPause } = review;
+    review = null;
+    live.open = false;
+    if (result.hidden) body.inert = false;
+    onPause?.(false);
+  }
   const spotlight = createSpotlight({
     face: SUMI_FACE,
     onStep: step => view?.guideStep?.(step),
     pick: (target) => typeof target === "function" ? (view ? target(view) : null)
       : target === "pic" ? view?.pic : target === "ctrl" ? view?.ctrl : target === "thermo" ? thermo.root : target === "draw" ? drawGauge : view?.spots?.[target],
     onClose: () => {
+      if (review) {
+        const { returnFocus } = review;
+        endReview();
+        // 説明用に明るく見せたボタンを、次の入力より先に本来の可否へ戻す。
+        view?.sync(panel, bench);
+        if (returnFocus) help.focus({ preventScroll: true });
+        return;
+      }
       const live = liveGuide();
       const button = live?.querySelector?.('[data-test="bench-guide-close"]');
       if (button) relayTap(button);
@@ -275,9 +313,30 @@ export function createCraftScene(frame) {
     if (firstLetter || event.animationName === "vtc-intro-still") SE.introImpact();
   });
   intro.addEventListener("animationend", (event) => { if (event.target.matches(".vtc-intro-title") && ["vtc-intro-leave", "vtc-intro-still"].includes(event.animationName)) endIntro(); });
-  help.addEventListener("click", () => {
-    const guide = liveGuide();
-    if (guide && !guide.hidden) guide.open = true;
+  // キーボードで「？」を押すときだけ、決定キーが同時にゲームに届かないようにする。
+  help.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") event.stopPropagation();
+  });
+  spotlight.root.addEventListener("keydown", event => {
+    if (!review) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      spotlight.root.querySelector(".vtc-tut-go").click();
+    } else if (event.key === "Tab") {
+      event.preventDefault();
+      const buttons = [...spotlight.root.querySelectorAll("button:not([hidden])")];
+      (buttons.find(button => button !== document.activeElement) ?? buttons[0]).focus({ preventScroll: true });
+    }
+  });
+  help.addEventListener("click", event => {
+    const live = liveGuide(), cs = sessionAtBench(bench);
+    if (!live || live.hidden || live.open || !cs || !viewDef || partCall?.busy || !intro.hidden || readingJudges()
+      || !count.hidden || !result.hidden || panel.craftResult || ctrl.querySelector(".pressing")) return;
+    review = { live, view: viewDef, lesson: cs.reviewLesson?.(), onPause: cs.onReview, returnFocus: event.detail === 0 };
+    live.open = true;
+    body.inert = true;
+    review.onPause?.(true);
   });
   function foldCoach(quiet) {
     coach.classList.toggle("quiet", quiet);
@@ -292,6 +351,10 @@ export function createCraftScene(frame) {
 
   /** 工程の画面を差し替える（工程が替わった・本編の部品が作り直された時）。 */
   function mount(nextDef, nextPanel) {
+    if (review) {
+      endReview();
+      spotlight.hide();
+    }
     view?.leave?.();
     view?.pic.remove();
     viewDef = nextDef; panel = nextPanel;
@@ -414,9 +477,17 @@ export function createCraftScene(frame) {
    */
   function syncGuide() {
     const live = liveGuide();
-    setFlag(help, "hidden", !live || live.hidden);
+    if (review && (review.live !== live || !live.open || live.hidden || review.view !== viewDef || !result.hidden)) endReview();
+    setFlag(help, "hidden", !live || live.hidden || !result.hidden);
+    setFlag(help, "disabled", !count.hidden || !!partCall?.busy);
     if (!live?.open || live.hidden || !viewDef || partCall?.busy) { spotlight.hide(); return; }
-    const guide = readGuide(live.querySelector?.(".bench-guide-tip") ?? live, bench.dataset.mode || "");
+    const source = review?.lesson ?? sessionAtBench(bench);
+    // 本編の通常時も水・炭・配置選びは初回と同じ箇所を指す。配合の課題やタイマー、刺し始めた後の説明は現在のものを使う。
+    const explain = review && !source?.lessonHelp && (viewDef === waterView || viewDef === heatView
+      || viewDef === holesView && panel.craftStep?.phase === "choose");
+    const lessonId = explain && viewDef === waterView && lightDrawLesson(source) ? "lightWater" : viewDef.id;
+    const tip = explain ? { text: TUTORIAL_STEP_HELP[lessonId].detail, extras: [] } : live.querySelector?.(".bench-guide-tip") ?? live;
+    const guide = readGuide(tip, bench.dataset.mode || "");
     const previous = shownGuide?.guide;
     if (spotlight.showing && shownGuide?.id === viewDef.id && guide.text === previous.text && guide.extras.length === previous.extras.length
       && guide.extras.every(({ label, say }, i) => label === previous.extras[i].label && say === previous.extras[i].say)) {
@@ -424,10 +495,19 @@ export function createCraftScene(frame) {
       return;
     }
     shownGuide = { id: viewDef.id, guide };
-    const cs = sessionAtBench(bench);
     // 水入れと機材は setup、時間設定と弾幕は steam を共有する。個別の案内を優先。
-    const steps = (cs?.lessonHelp?.[viewDef.id] ?? cs?.lessonHelp?.[viewDef.step])?.steps ?? tutorialSteps(viewDef, guide);
-    spotlight.open(shownGuide, steps, cs?.lessonCoach);
+    const steps = (review && currentInstructions(panel.craftStep, bench.dataset.mode === "tutorial"))
+      ?? (source?.lessonHelp?.[viewDef.id] ?? source?.lessonHelp?.[viewDef.step])?.steps ?? tutorialSteps(viewDef, guide);
+    const pages = review ? steps.map(step => {
+      const page = { ...step, skippable: true, startLabel: "閉じる" };
+      if (viewDef === holesView && panel.craftStep?.phase === "choose" && step.target === "poke") {
+        // 配置選びではまだ「刺す」がない。「決定」を指し、続きの操作だと分かるようにする。
+        page.target = "start";
+        page.label ??= "「決定」で穴あけ開始";
+      }
+      return page;
+    }) : steps;
+    spotlight.open(shownGuide, pages, source?.lessonCoach ?? { name: "スミさん", face: SUMI_FACE });
   }
 
   function clearResult() {
@@ -469,6 +549,9 @@ export function createCraftScene(frame) {
     }
     const evaluation = mark?.mark || "";
     setFlag(result, "hidden", false);
+    // 結果だけ先に同期する経路（panel.onCraftResult）でも、直前の「？」を残さない。
+    setFlag(help, "hidden", true);
+    endReview();
     if (shownResult?.card === card && title === shownResult.title && evaluation === shownResult.evaluation && next === shownResult.next
       && disabled === shownResult.disabled && lines.length === shownResult.lines.length && lines.every((line, i) => line === shownResult.lines[i])) return;
     if (shownResult?.card !== card) {
@@ -740,7 +823,7 @@ export function createCraftScene(frame) {
       backgroundObserver.observe(document.body, { attributeFilter: ["data-weather", "data-weather-sky"] });
       sync();
     },
-    leave() { disconnectBench(); hideIntro(); hideWeather(); backgroundObserver.disconnect(); badge.stop(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
+    leave() { endReview(); disconnectBench(); hideIntro(); hideWeather(); backgroundObserver.disconnect(); badge.stop(); countMotion?.cancel(); spotlight.hide(); mount(null, null); content = null; bench = null; syncComments(); delete bgHost.dataset.sig; },
     sync,
     relayout() {
       backgroundDirty = true;

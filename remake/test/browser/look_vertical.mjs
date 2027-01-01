@@ -38,7 +38,7 @@ const openMapList = openVerticalMapList;
  * 吹き出しが抜いた所と重ならず、一言が2行までで、段の点が段の数だけあること。live を渡すと、一言が本編の説明の文にあるかも見る。
  * 段が替わると抜く所が滑らかに動くので、指す要素を囲むまで待ってから測る。
  */
-async function expectSpot(page, { index, count, target, say, live = "", last = false }) {
+async function expectSpot(page, { index, count, target, say, live = "", last = false, review = false }) {
   const label = `spotlight ${index}/${count} (${target})`;
   await page.waitForFunction(({ index, target }) => {
     const root = document.querySelector('[data-test="vt-craft-tut"]');
@@ -79,7 +79,8 @@ async function expectSpot(page, { index, count, target, say, live = "", last = f
   assert(spot.face.endsWith("face_sumi.webp"), spot.face);
   assert.equal(spot.telop, "hidden", `${label}: the usual line under the picture steps aside (no second face)`);
   assert.deepEqual([spot.dots, spot.on], [count, index], `${label}: one dot per step, the current one lit`);
-  assert.deepEqual([spot.go, spot.next], [last, !last], `${label}: only the last step has "やってみる"`);
+  assert.deepEqual([spot.go, spot.next], [review || last, !last], `${label}: only a replay can always be closed`);
+  if (review) assert.equal(await page.locator(t("vt-craft-tut-go")).textContent(), "閉じる");
   assert(spot.paused, `${label}: the bench's explanation stays open (its clock waits)`);
 }
 /** スポットライトの次の段へ（画面のどこを押しても進む。ここでは上の端の、暗い所を押す）。 */
@@ -4129,19 +4130,20 @@ await sourceStageSuite(part ? `look_vertical_${part}` : "look_vertical", async (
     assert.match(await page.locator(t("vt-pack-info")).innerText(), /温まりやすい/);
     const draw = page.locator(".vtc > .draw-feel-gauge");
     assert.equal(await draw.getAttribute("data-current"), "0");
-    assert.equal(await draw.getAttribute("data-forecast"), "-1");
-    assert.equal(await draw.locator(".draw-gauge-value").textContent(), "普通→軽い");
+    assert.equal(await draw.getAttribute("data-forecast"), "-0.375");
+    assert.equal(await draw.locator(".draw-gauge-value").textContent(), "普通");
+    assert.match(await draw.getAttribute("aria-label"), /完成予想　普通（さらに軽く）/);
     assert(await draw.locator(".draw-gauge-value").isVisible() && await draw.locator(".draw-gauge-preview").isVisible());
-    // 「？」で本編の説明を開くと、同じスポットライトで見せる。画面の大きさが変わると抜く所と吹き出しを置き直す。「やってみる」で本編の説明を閉じる
+    // 「？」で本編の説明を開くと、同じスポットライトで見せる。画面の大きさが変わると抜く所と吹き出しを置き直す。「閉じる」で本編の説明を閉じる
     await page.locator(t("vt-craft-help")).tap();
     await page.waitForFunction(() => document.querySelector("#screen .bench").craftGuide.open);
-    await expectSpot(page, { index: 1, count: packSpots.length, ...packSpots[0] });
+    await expectSpot(page, { index: 1, count: packSpots.length, ...packSpots[0], review: true });
     await page.setViewportSize(SHORT.viewport);
-    await expectSpot(page, { index: 1, count: packSpots.length, ...packSpots[0] });
+    await expectSpot(page, { index: 1, count: packSpots.length, ...packSpots[0], review: true });
     await page.setViewportSize(TALL.viewport);
     for (let i = 1; i < packSpots.length; i++) {
       await nextSpot(page);
-      await expectSpot(page, { index: i + 1, count: packSpots.length, ...packSpots[i] });
+      await expectSpot(page, { index: i + 1, count: packSpots.length, ...packSpots[i], review: true });
     }
     await page.locator(t("vt-craft-tut-go")).tap();
     await page.waitForFunction(() => !document.querySelector("#screen .bench").craftGuide.open);
@@ -4201,12 +4203,12 @@ await sourceStageSuite(part ? `look_vertical_${part}` : "look_vertical", async (
     const thermo = await page.evaluate(() => ({ mode: document.querySelector('[data-test="vt-craft-thermo"]').dataset.mode,
       shown: !document.querySelector('[data-test="vt-craft-thermo"]').hidden, range: !document.querySelector(".vtc-th-range").hidden }));
     assert.deepEqual(thermo, { mode: "forecast", shown: true, range: true });
-    // 「？」: 温度計が出た後は、温度計の目安の段で温度計を明るく抜く。「やってみる」で本編の説明を閉じ、決めた時間はそのまま
+    // 「？」: 温度計が出た後は、温度計の目安の段で温度計を明るく抜く。「閉じる」で本編の説明を閉じ、決めた時間はそのまま
     await page.locator(t("vt-craft-help")).tap();
     await page.waitForFunction(() => document.querySelector("#screen .bench").craftGuide.open);
     for (const [i, spot] of timerSpots(true).entries()) {
       if (i) await nextSpot(page);
-      await expectSpot(page, { index: i + 1, count: 3, ...spot });
+      await expectSpot(page, { index: i + 1, count: 3, ...spot, review: true });
     }
     await page.locator(t("vt-craft-tut-go")).tap();
     await page.waitForFunction(() => !document.querySelector("#screen .bench").craftGuide.open);
@@ -5684,10 +5686,10 @@ await sourceStageSuite(part ? `look_vertical_${part}` : "look_vertical", async (
     } else await page.locator(`#screen ${t("water-pour")}`).waitFor();
     await waitForWater(page);
     await page.locator(t("vt-craft-tut")).waitFor({ state: "hidden" });
-    // 「？」も同じ段（本編は作業台を止めている。外枠のボタンは押せる形のまま）。「やってみる」で閉じると、本編のボタンが生きる
+    // 「？」も同じ段（本編は作業台を止めている。外枠のボタンは押せる形のまま）。「閉じる」で本編のボタンが生きる
     await page.locator(t("vt-craft-help")).tap();
     await page.waitForFunction(() => document.querySelector("#screen .bench").craftGuide.open);
-    await expectSpot(page, { index: 1, count: waterSpots.length, ...waterSpots[0] });
+    await expectSpot(page, { index: 1, count: waterSpots.length, ...waterSpots[0], review: true });
     assert.deepEqual(await waterButtons(), [false, false, false]);
     await finishSpots(page);
     await page.locator(t("vt-craft-tut")).waitFor({ state: "hidden" });
@@ -5852,11 +5854,11 @@ await sourceStageSuite(part ? `look_vertical_${part}` : "look_vertical", async (
     await first.tap();
     assert.equal(await first.getAttribute("aria-pressed"), "true");
     assert.equal(await start.getAttribute("aria-label"), "選んだ穴を開け直す");
-    assert.equal(await gauge.getAttribute("data-forecast"), "1.5", "redo forecasts a standard hole");
+    assert.equal(await gauge.getAttribute("data-forecast"), String(5 / 6), "redo forecasts a standard hole");
     await first.tap();
     assert.equal(await start.getAttribute("aria-label"), "この配置で進む");
     assert.equal(await gauge.getAttribute("data-forecast"), reusedForecast);
-    assert.notEqual(reusedForecast, "1.5");
+    assert.notEqual(reusedForecast, String(5 / 6));
     await first.tap();
     await page.locator(t("vt-hole-template-outer12-middle12")).tap();
     assert.equal(await page.locator(".vtc-redo").count(), 0);
@@ -5931,7 +5933,7 @@ await sourceStageSuite(part ? `look_vertical_${part}` : "look_vertical", async (
       await Promise.all(ring.getAnimations().map(animation => animation.finished));
     });
     for (const [pattern, expected, label] of [
-      ["outer12", "1.5", "普通→重い"], ["outer12-middle16-inner8", "-1.5", "普通→軽い"],
+      ["outer12", String(5 / 6), "普通→重い"], ["outer12-middle16-inner8", String(-5 / 6), "普通→軽い"],
     ]) {
       await page.locator(`.vtc-ht-card[data-live="hole-template-${pattern}"]`).tap();
       await page.locator(`.vtc > .draw-feel-gauge[data-forecast="${expected}"]`).waitFor();
@@ -5967,9 +5969,9 @@ await sourceStageSuite(part ? `look_vertical_${part}` : "look_vertical", async (
     // 配置の札が見える間の同じ説明は、アルミへのフォールバックではなく札そのものを照らす。
     await page.locator(t("vt-craft-help")).tap();
     await page.waitForFunction(() => document.querySelector("#screen .bench").craftGuide.open);
-    await expectSpot(page, { index: 1, count: holesSpots.length, ...holesSpots[0] });
+    await expectSpot(page, { index: 1, count: holesSpots.length, ...holesSpots[0], review: true });
     await nextSpot(page);
-    await expectSpot(page, { index: 2, count: holesSpots.length, ...holesSpots[1], target: ".vtc-ht-cards" });
+    await expectSpot(page, { index: 2, count: holesSpots.length, ...holesSpots[1], target: ".vtc-ht-cards", review: true });
     await finishSpots(page);
     await page.locator(t("vt-craft-tut")).waitFor({ state: "hidden" });
     // 説明中も外枠の決定ボタンは押せる見た目なので、本編側の操作再開も確認する。
@@ -6032,13 +6034,13 @@ await sourceStageSuite(part ? `look_vertical_${part}` : "look_vertical", async (
     assert.equal(await page.locator(".vtc-todo").count(), 23);
     assert.equal(await page.locator(t("vt-holes-count")).getAttribute("aria-label"), "開けた穴 0/24");
     assert.equal(await draw.getAttribute("data-forecast"), "0");
-    // 穴あけの間の「？」も同じ段（本編は作業台を止めている。指す「刺す」は押せる形のまま）。「やってみる」で閉じると穴あけに戻る
+    // 穴あけの間の「？」も同じ段（本編は作業台を止めている。指す「刺す」は押せる形のまま）。「閉じる」で穴あけに戻る
     await page.locator(t("vt-craft-help")).tap();
     await page.waitForFunction(() => document.querySelector("#screen .bench").craftGuide.open);
     await page.clock.resume();
-    await expectSpot(page, { index: 1, count: holesSpots.length, ...holesSpots[0] });
+    await expectSpot(page, { index: 1, count: holesSpots.length, ...holesSpots[0], review: true });
     await nextSpot(page);
-    await expectSpot(page, { index: 2, count: holesSpots.length, ...holesSpots[1] });
+    await expectSpot(page, { index: 2, count: holesSpots.length, ...holesSpots[1], review: true });
     assert.equal(await page.evaluate(() => document.querySelector('[data-test="vt-holes-poke"]').disabled), false);
     const pokeBox = await page.locator(t("vt-holes-poke")).boundingBox();
     await finishSpots(page, pause);

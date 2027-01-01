@@ -40,11 +40,12 @@ const { JUDGE_TASTING, drawPreferenceSummary, TOURNAMENT_PANELS, UNANNOUNCED_SEA
 const draws = ["軽い", "普通", "重い"];
 const normal = { water: .5, waterResult: evaluateWater(.5, 0), pack: "normal" };
 assert.deepEqual([0, .5, 1].map(water => drawFeel({ ...normal, water, waterResult: evaluateWater(water, 0) })), draws);
-assert.deepEqual(packs.map(pack => drawFeel({ ...normal, pack })), draws);
+assert.deepEqual(packs.map(pack => drawResistance({ ...normal, pack })), [-.375, 0, .375]);
+assert.deepEqual(packs.map(pack => drawFeel({ ...normal, pack })), ["普通", "普通", "普通"]);
 assert.deepEqual(["wide", "small", "shallow"].map(size => drawFeel({ ...normal, holes: { total: 24, holeSizes: { [size]: 24 } } })), draws);
 assert.deepEqual([36, 24, 12].map(total => drawFeel({ ...normal, holes: { total } })), draws);
 assert.equal(drawFeel({ ...normal, holes: { skipped: true, total: 0 } }), "普通");
-assert.equal(drawFeel({ ...normal, water: .2, waterResult: evaluateWater(.2, 0), pack: "firm" }), "普通");
+assert.equal(drawFeel({ ...normal, water: .2, waterResult: evaluateWater(.2, 0), pack: "firm" }), "軽い");
 assert.equal(drawFeel({ ...normal, water: .9, waterResult: evaluateWater(.9, 0), pack: "firm", holes: { total: 35 } }), "重い");
 assert.equal(drawFeel({ ...normal, water: .46 }), "普通", "keep a previously confirmed water preference across load");
 assert.equal(drawFeel({ water: .46, pack: "normal" }), "軽い");
@@ -52,19 +53,20 @@ assert.equal(drawFeel({ water: .46, pack: "normal" }), "軽い");
 const reading = (total, pack = "normal") => drawResistance({ ...normal, pack, holes: { total } });
 assert(reading(23) > reading(24) && reading(24) > reading(25));
 assert.equal(drawFeel({ ...normal, holes: { total: 23 } }), "普通");
-// 穴は8穴ごとに詰め方1段ぶん（2026-12-09 に12穴→8穴へ。軽くする36穴・重くする12穴は詰め方1.5段ぶん動く）
-assert.equal(reading(16, "fluffy"), reading(24));
-assert.equal(reading(12) - reading(24), 1.5);
-assert.equal(reading(24) - reading(36), 1.5);
+// 詰め方の1段は標準から3穴ぶん。大きく増減しても水より弱い。
+assert.equal(reading(21, "fluffy"), reading(24));
+assert.equal(reading(12) - reading(24), 5 / 6);
+assert.equal(reading(24) - reading(36), 5 / 6);
 assert(reading(60, "firm") < reading(48, "firm"));
 const damage = packs.map(pack => leafDamagePerPull({ ...base, pack }));
 assert.ok(damage[0] > damage[1] && damage[1] > damage[2]);
 // 各区間の中央は全員が狙う位置から0.25離れ、3点から0.375引く。隣は＋1点、正反対は−1点。
-const likes = pack => Object.keys(JUDGE_TASTING).filter(judge => judgeLiking(judge, { ...normal, pack }).draw === 2.625);
-assert.deepEqual(packs.map(likes), [["samechan", "dr_charcoal"], ["uezono", "sensu"], ["emil", "da_silva"]]);
+const centers = [.46, .50, .54].map(water => ({ ...normal, water, waterResult: evaluateWater(water, 0) }));
+const likes = cs => Object.keys(JUDGE_TASTING).filter(judge => judgeLiking(judge, cs).draw === 2.625);
+assert.deepEqual(centers.map(likes), [["samechan", "dr_charcoal"], ["uezono", "sensu"], ["emil", "da_silva"]]);
 const byPreference = { 軽い: [2.625, 1, -1], 普通: [1, 2.625, 1], 重い: [-1, 1, 2.625] };
 for (const [judge, { draw }] of Object.entries(JUDGE_TASTING)) {
-  assert.deepEqual(packs.map(pack => judgeLiking(judge, { ...normal, pack }).draw), byPreference[draw], judge);
+  assert.deepEqual(centers.map(cs => judgeLiking(judge, cs).draw), byPreference[draw], judge);
 }
 // 同じ「軽い」の内側で、水量または穴の数で好みに合わせられる。途中保存を経ても同じ位置。
 for (const [water, total, same, doctor] of [[.45, 24, 3, 2.125], [.47, 24, 2.125, 3], [.45, 20, 2.125, 3]]) {
