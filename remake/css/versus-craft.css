@@ -131,20 +131,27 @@
   & .vtc-th-bar { width: calc(4.4 * var(--u)); border-radius: 3em; }
 }
 .vtc[data-step="mix"] .vtc-telop { margin-right: var(--thermo-lane); }
-/* 顔の横は持ち味だけを示す。小さな画面では棚と同じ印で得手不得手を示す。 */
-.vtc[data-step="mix"] .vtc-coach .vd-maker {
-  white-space: nowrap;
-  gap: .32em;
-  & > b, & svg { display: none; }
-  & .vd-traits { gap: .3em; }
-  & > span:not(.vd-traits) { color: #ffe477; }
-}
-@container vtshell (width < 415px) {
-  .vtc[data-step="mix"] .vtc-coach .vd-maker:has(.vd-traits i) {
-    & > b { display: block; padding-inline: .4em .55em; }
-    & i span:nth-child(2) { display: none; }
-    & i svg { display: block; margin: 0; }
+/* 顔の横は棚と同じ印で得手不得手と補正値を示す。通常の選手には台詞だけを残す。 */
+.vtc[data-step="mix"] .vtc-coach .vtc-say:has(.vd-maker) {
+  &:not(:has(.vd-traits i)) {
+    min-height: max(40px, 4.3 * var(--u));
+    display: grid;
+    align-content: center;
+    & .vd-maker { display: none; }
   }
+  & .vd-maker {
+    white-space: nowrap;
+    gap: .22em;
+    & > b { padding-inline: .32em .4em; }
+    & .vd-traits { gap: .22em; }
+    & .vd-traits i strong { margin-right: 0; }
+    & .vd-traits i span:nth-child(2) { display: none; }
+    & .vd-traits i svg { display: block; margin: 0; }
+    & > span:not(.vd-traits) { color: #ffe477; }
+  }
+}
+@container vtshell (width < 365px) {
+  .vtc[data-step="mix"] .vtc-coach .vd-maker > b { display: none; }
 }
 
 .vtc[data-step="mix"] {
@@ -157,11 +164,12 @@
   --cp: var(--shelf-height);
   --weigh: calc(var(--work-height) - var(--cp) - var(--scale-bottom));
   /* 秤の接地点は全高の44%。シリコンの器は幅145に対し高さ198。 */
-  --scale-w: min(2 * (52cqw - var(--mix-edge) - var(--mix-side) - 2px), .78 * var(--weigh));
+  --scale-x: clamp(50.8cqw, 166px, 52cqw);
+  --scale-w: min(2 * (var(--scale-x) - var(--mix-edge) - var(--mix-side) - 2px), .78 * var(--weigh));
   --bowl-h: min(56cqw, 1.34 * var(--scale-w), var(--weigh) - .322 * var(--scale-w));
   --low: max(5px, .7 * var(--u));
   & .vtc-scale {
-    left: 52%;
+    left: var(--scale-x);
     bottom: calc(var(--scale-bottom) - var(--coach-gap) - var(--band)
       + .45 * (var(--weigh) - var(--bowl-h) - .322 * var(--scale-w)));
   }
@@ -184,7 +192,7 @@
     --scale-start: calc(var(--mix-side) + 2 * var(--mix-edge) + 80px);
     --scale-w: min(25cqw, .78 * var(--weigh),
       100cqw - var(--scale-start) - var(--rank-size) * var(--vtc-rank-width) - 4px);
-    left: max(63%, calc(var(--scale-start) + var(--scale-w) / 2));
+    left: calc(var(--scale-start) + var(--scale-w) / 2);
     --bowl-h: min(1.28 * var(--scale-w), var(--weigh) - .322 * var(--scale-w));
   }
 }

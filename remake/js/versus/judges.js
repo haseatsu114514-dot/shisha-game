@@ -109,15 +109,12 @@ function workPopularity(status, label) {
 }
 
 export function markGenreTabs(judges, tabs) {
-  const hot = [], liked = [];
   const details = new Map();
   for (const tab of tabs.children) {
     const id = tab.dataset.genre;
     if (!id) continue;
     const [status, label] = demand(judges, id);
     const name = GENRES[id].label;
-    if (status === "hot") hot.push(name);
-    if (status === "liked") liked.push(name);
     // タブは重みつきの合計。下の「♥○人」は好き・大好きの人数だけを数える。
     const votes = judges.map(guest => preference(guest, id));
     const fans = votes.filter(n => n > 0).length;
@@ -134,14 +131,9 @@ export function markGenreTabs(judges, tabs) {
   // 0gの案内だけを使い、前回の配合の呼び出しや計量中の内訳を残す。
   const list = tabs.parentElement.querySelector(".vtc-mix-list");
   const empty = list.querySelector(":scope > span");
-  const favorites = hot.length ? hot : liked;
-  const level = hot.length ? "大人気" : "人気";
   const balance = judges.some(guest => guest.id === "balance");
   if (balance) list.parentElement.classList.add("sv-half");
-  const overview = balance ? "半分先生の注文"
-    : favorites.length > 2 ? level + "の味から選んでみよう"
-    : favorites.length ? favorites.join("・") + "が" + level
-    : "審査員の好みをチェック";
+  const overview = balance ? "半分先生の注文" : "葉をタップで＋1g";
   const hint = el("b");
   empty.replaceChildren(hint);
   if (balance) empty.append("果物2種を6gずつ・吸い感は普通");
