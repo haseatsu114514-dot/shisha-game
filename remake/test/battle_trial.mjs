@@ -212,7 +212,7 @@ for (const routeVersion of [1, 3]) {
     level, stats, nextOpponent, canSelectFighter, judge, lossCount, steamStage, shortFlavor, favoriteTaste } = await import("../js/versus/rules.js");
   const { GENRES } = await import("../js/core/flavor-genres.js");
   const { scenes, coach } = await import("../js/versus/script.js");
-  const hints = { naru: "歯みがき", ageha: "白いやつ", adam: "南の島", minto: "赤いのを 二つ", dr_charcoal: "四人", dark_mecha: "黒くした" };
+  const hints = { naru: "歯みがき", ageha: "白いやつ", adam: "南の島", minto: "赤いのを 二つ", dr_charcoal: "四人", dark_mecha: "角つけた" };
   for (const { id } of [...RIVALS, FINAL, TRUE_FINAL]) {
     const { brief, intro, win } = scenes[id];
     const lines = brief.map(index => intro[index]);
@@ -410,8 +410,7 @@ for (const routeVersion of [1, 3]) {
   assert.deepEqual(LEAF_TASTES.midsummer, ["fresh", "sweet"]);
 
   // 店ごとに、二人（A・C）は同じ味が好きで、一人（B）は別の味を待つ。勝てる味は四店で全部違う。
-  assert.equal(favoriteTaste(RIVALS.find(r => r.id === "adam").judges[0]), "fresh");
-  assert.equal(new Set(RIVALS.filter(r => r.id !== "adam").map(rival => favoriteTaste(rival.judges[0]))).size, 3);
+  assert.equal(new Set(RIVALS.map(rival => favoriteTaste(rival.judges[0]))).size, RIVALS.length);
   // 左上から順に回ると、もらった味が次の店の B の好物に当たる。
   assert.deepEqual(RIVALS.map(rival => rival.judges[1].flavor), RIVALS.map((_, i) => RIVALS.at(i - 1).reward));
   // その配合と吸い感で、三人それぞれの票が何点から入るか。
@@ -444,7 +443,7 @@ for (const routeVersion of [1, 3]) {
     // 初戦の70点は二人の好む味が必要。71点ならみんとの店で果物好きのAと技術重視のBも狙える。
     assert.equal(judge(rival, start, cup(55, plain)).playerVotes, 0);
     for (const id of start.flavors) {
-      const match = LEAF_TASTES[id].includes(favoriteTaste(a)) && !(rival.id === "adam" && id === "cola");
+      const match = LEAF_TASTES[id].includes(favoriteTaste(a));
       const fruit = rival.id === "minto" && LEAF_TASTES[id].includes("fruit");
       for (const score of [70, 71]) {
         const { playerVotes, rivalVotes } = judge(rival, start, cup(score, { [id]: 12 }));
@@ -454,10 +453,7 @@ for (const routeVersion of [1, 3]) {
     // 二戦目: 出来74点では前の店の好物のまま次の店に勝てない。
     for (const next of RIVALS.filter(r => r !== rival)) {
       const { playerVotes, rivalVotes } = judge(next, won, cup(74, { [a.flavor]: 12 }));
-      // EDENとPEPPERMINTはどちらも刺激が好きで、レモン同士なら次の店でも勝てる。
-      if ((rival.id === "adam" && next.id === "minto") || (rival.id === "minto" && next.id === "adam")) {
-        assert(playerVotes >= rivalVotes, `${rival.id} → ${next.id}`);
-      } else assert(playerVotes < rivalVotes, `${rival.id} → ${next.id}`);
+      assert(playerVotes < rivalVotes, `${rival.id} → ${next.id}`);
     }
     // 撃破でもらった味が好物の常連は、2g以上入れると入れてくれる。1gでは好物のおまけが付かない。
     const target = RIVALS.find(r => r.judges[1].flavor === rival.reward);
@@ -465,29 +461,26 @@ for (const routeVersion of [1, 3]) {
     const one = { [base]: 11, [rival.reward]: 1 }, two = { [base]: 10, [rival.reward]: 2 };
     const wished = (score, mix) => winners(judge(target, won, cup(score, mix)))[1];
     assert.deepEqual([64.5, 65, 67.5].map(score => wished(score, two)), [target.id, null, "hajime"]);
-    // EDENのBはレモンの果物寄りでも票を入れる。ほかの店は1gでは好物のおまけが付かない。
-    assert.deepEqual([64.5, 65, 67.5, 74.5].map(score => wished(score, one)),
-      target.id === "adam" ? [target.id, target.id, target.id, "hajime"] : [target.id, target.id, target.id, target.id]);
-    // 76点で1gならBは見送り。二人の票で勝っても完全勝利にはならない。EDENはレモンだけで三人が入る。
+    assert.deepEqual([64.5, 65, 67.5, 74.5].map(score => wished(score, one)), [target.id, target.id, target.id, target.id]);
+    // 76点で1gならBは見送り。二人の票で勝っても完全勝利にはならない。
     const partial = judge(target, won, cup(76, one));
-    assert.deepEqual(winners(partial), target.id === "adam" ? ["hajime", "hajime", "hajime"] : ["hajime", null, "hajime"]);
-    assert.equal(partial.perfect, target.id === "adam");
+    assert.deepEqual(winners(partial), ["hajime", null, "hajime"]);
+    assert.equal(partial.perfect, false);
     // 隣の二人もつられて、1.5点低い出来から入れてくれる。
     const calm = { ...target, judges: target.judges.map((guest, i) => i === 1 ? { ...guest, flavor: null } : guest) };
     const swayed = needs(target, won, two, "普通"), usual = needs(calm, won, two, "普通");
     assert.deepEqual([usual[0] - swayed[0], usual[2] - swayed[2]], [1.5, 1.5]);
     // 二人の好きな味だけならBは75.75点で相手票、76点で見送り。好物まで当てれば全票。
-    assert.deepEqual(winners(judge(target, won, cup(75.75, { [base]: 12 }))),
-      target.id === "adam" ? ["hajime", "hajime", "hajime"] : ["hajime", target.id, "hajime"]);
+    assert.deepEqual(winners(judge(target, won, cup(75.75, { [base]: 12 }))), ["hajime", target.id, "hajime"]);
     assert.deepEqual([{ [base]: 12 }, two].map(mix => judge(target, won, cup(76, mix))).map(r => [r.playerVotes, r.rivalVotes, r.perfect]),
-      target.id === "adam" ? [[3, 0, true], [3, 0, true]] : [[2, 0, false], [3, 0, true]]);
+      [[2, 0, false], [3, 0, true]]);
     // 0.5点刻みの必要点。吸い感は一致・隣・正反対で2点ずつ変わり、常連ごとに比重が違う。
     const liked = target.judges[0].feel, reverse = liked === "軽い" ? "重い" : "軽い";
     const felt = i => [liked, "普通", reverse].map(feel => needs(target, won, two, feel)[i] - swayed[i]);
     const shifts = {
       naru: [[-2, 0, 2], [-2, 0, 2]],
       ageha: [[-2.5, 0, 2.5], [-2, 0, 2]],
-      adam: [[-2, 0, 2], [-1.5, 0, 2]],
+      adam: [[-2, 0, 2], [-2, 0, 1.5]],
       minto: [[-2.5, 0, 2.5], [-2.5, 0, 2.5]],
     };
     assert.deepEqual([felt(0), felt(2)], shifts[target.id]);
@@ -515,11 +508,10 @@ for (const routeVersion of [1, 3]) {
         const threshold = [63, 71, 77, 79][resumed.defeated.length];
         const votesAt = score => winners(judge(rival, resumed, cup(score, mix, a.feel)));
         assert.deepEqual(votesAt(threshold - 1), [null, rival.id, null]);
-        // EDENのBはレモンの果物寄りで見送る。ほかの店はBが店主へ入れる。
-        assert.deepEqual(votesAt(threshold), rival.id === "adam" ? ["hajime", null, "hajime"] : ["hajime", rival.id, "hajime"]);
+        assert.deepEqual(votesAt(threshold), ["hajime", rival.id, "hajime"]);
         // 実際の水位を記録した台でも、区間中央ならAとCの好みの間を取って過半数が狙える。
         const middle = { ...cup(threshold + .5, mix, a.feel), resistance: a.feel === "軽い" ? -1 : 1 };
-        assert.deepEqual(winners(judge(rival, resumed, middle)), rival.id === "adam" ? ["hajime", null, "hajime"] : ["hajime", rival.id, "hajime"]);
+        assert.deepEqual(winners(judge(rival, resumed, middle)), ["hajime", rival.id, "hajime"]);
         const won = completeMatch(resumed, rival, true, plain);
         assert(won.flavors.includes(rival.reward));
         play(won, remaining.filter(r => r !== rival));

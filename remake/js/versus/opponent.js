@@ -7,7 +7,7 @@ import { faceIconUrl } from "../core/data.js";
 import { duelFaceUrl } from "./duel-face.js";
 import { expressionFrame } from "./duel-portraits.js";
 import { accentOf } from "../looks/vertical/talk.js";
-import { FINAL, TRUE_FINAL, shortFlavor } from "./rules.js";
+import { TRUE_FINAL, shortFlavor } from "./rules.js";
 
 const GRADES = ["D", "C", "B", "A", "S", "SS", "SSS"];
 // 一言は水入れ・配合の後・炭焼きの後・吸い出しの、一戦で最大4回だけ。針を刺す間と雑念をよける間は話さない。
@@ -62,6 +62,15 @@ const FOES = {
     late: "少し縮んだね その炭 量っていい？",
     last: ["いい温度だ ……いや 自分の台が先だ", "さあ 仕上げだ 負けるつもりはないよ"],
   },
+  dark_mecha: {
+    open: ["ゴゴゴ……計測 開始", "ゴゴゴ……再計測 開始"],
+    mix: name => `${name}を検出 ……解析中`,
+    wants: ["vanilla", "white_gummy_bear", "double_apple", "mint"], favorite: "四つの味を検出 ……針が振り切れた",
+    just: "誤差 ゼロ ……人間か？",
+    early: "早い 芯の温度が 足りない",
+    late: "遅い 炭が 減っている",
+    last: ["ゴゴゴ……仕上げに入る", "ゴゴゴ……出力 最大だ"],
+  },
 };
 
 /** 顔札と同じ枠で、立ち絵から表情だけを切り抜く。届くまではふだんの顔のまま。 */
@@ -86,9 +95,9 @@ export const opponentFace = id => id === TRUE_FINAL.id ? duelFaceUrl(id) : faceI
 
 /** judges は右端に置く「審査員」のボタン（judge-data.js）。 */
 export function createOpponent(rival, again = false, judges = null) {
-  // 試作機は博士の台詞を使い、表情の代わりに顔札の動きだけで反応する。
+  // 試作機には表情の差分がない。顔札の動きだけで反応する。
   const mecha = rival.id === TRUE_FINAL.id;
-  const lines = FOES[mecha ? FINAL.id : rival.id];
+  const lines = FOES[rival.id];
   const faces = mecha ? [] : ["surprise", "smile"].map(face => expression(rival.id, face, FACE_RATIO)).filter(Boolean);
   const card = el("div.vs-foe-card", [el("div.vs-foe-face", [el("img", { src: opponentFace(rival.id), alt: "" }), ...faces])]);
   const talk = el("p.vs-foe-say", { "aria-live": "polite", dataset: { test: "vs-foe-say" } });

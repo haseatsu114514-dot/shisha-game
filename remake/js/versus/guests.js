@@ -2,6 +2,7 @@
 // 一本の通しなので、店ごとのゲストは固定。二人とも票は入れない。
 // who＝名前に添える肩書き。はじめか、その店とのつながりを一言で。puppet＝腹話術（表情 ventriloquism）の間に話している相棒。
 // talk＝対戦前の会話でその人が来ている回だけ入る掛け合い、cheer＝はじめが勝った後のひとこと（どちらも話者・本文・表情。script.js の ["guest"] に入る）。
+// 審査が常連三人だけなのは、すぐあとで店主が言う。ゲストのひとことは、その人らしさと、来た理由に使う。
 // 次の行が常連のひとことになる店では、画面に店主が残るように店主の台詞で終える。
 import { mobUrl } from "../../previews/portrait-stage/mob-art.mjs";
 import { characterArtStem } from "../core/portrait-resolver.js";
@@ -42,12 +43,12 @@ export const visitors = {
   naru: [
     {
       id: "hiyori", name: "ひより", who: "はじめのバイト先の元スタッフ",
-      talk: [["hiyori", "元店員が票入れたら ずるいですもんね 今日は吸う専で", "smile"]],
-      cheer: [],
+      talk: [["hiyori", "元店員の票は ずるいでしょう？ 儚く 吸うだけにするね……", "sad"]],
+      cheer: [["hiyori", "私も もうひと口だけ ……消えるのは そのあとで", "smile"]],
     },
     {
       id: "mashiro", name: "ましろ", who: "姉妹店の店員",
-      talk: [["mashiro", "僕は作る側だから 今日は見学だよぉ", "normal"]],
+      talk: [["mashiro", "僕は 見てるだけ ……でも 重いのなら 吸うよぉ", "normal"]],
       cheer: [],
     },
   ],
@@ -55,37 +56,38 @@ export const visitors = {
     {
       id: "samechan", name: "サメちゃん", who: "シーシャ屋SHISHARKの店主",
       puppet: { name: "コロちゃん", who: "サメちゃんの相棒" },
-      talk: [["samechan", "わしが票を入れたら 店同士の喧嘩になるじゃろ コロちゃんもそう申しておる", "smile"]],
-      cheer: [],
+      talk: [["samechan", "敵情視察じゃ ……アイスが目当てではないぞ", "smile"],
+        ["samechan", "側近は アイスが目当てである", "ventriloquism"]],
+      cheer: [["samechan", "余の読みどおりである ……アイスを持て", "ventriloquism"]],
     },
     {
       id: "ayatori", name: "洞吹陣", who: "ほらふき",
-      talk: [["ayatori", "僕が審査したら 全員優勝になっちゃうからさ", "smile"]],
+      talk: [["ayatori", "実は 僕も審査員なんだ ……って言ったら 信じる？", "smile"]],
       cheer: [],
     },
   ],
   adam: [
     {
-      id: "kumicho", name: "神崎竜二", who: "組長",
-      talk: [["kumicho", "よその店の勝負に 口は挟まねえ それがスジだ", "smile"]],
-      cheer: [],
+      id: "kumicho", name: "神崎竜二", who: "シーシャ屋・侠煙堂の店主",
+      talk: [["kumicho", "総督 俺も 言いかけやした ……口は挟まねえのが筋でさ", "smile"]],
+      cheer: [["kumicho", "総督に認めさせるたぁ 大したもんでさ あんちゃん", "smug"]],
     },
     {
       id: "tsumugi", name: "つむぎ", who: "tonariの常連",
-      talk: [["tsumugi", "あ ……ここにも 通ってますけど ……tonariと はじめさんが 好きすぎるので ……票は 入れません", "normal"]],
+      talk: [["tsumugi", "……票は 入れません はじめさんに 甘くなるので", "smile"]],
       cheer: [],
     },
   ],
   minto: [
     {
       id: "rio", name: "凛想", who: "フレーバーの仕入れ先",
-      talk: [["rio", "どっちのお店も 取引先だからね 票は入れられないの", "smile"]],
+      talk: [["rio", "どっちの葉も うちの商品だよ ……楽しみだね モルモットくん", "smile"]],
       cheer: [],
     },
     {
       id: "sumi", name: "スミさん", who: "はじめの師匠",
       talk: [["sumi", "師匠が弟子に票入れたら 勝負になんねえだろ 黙って見てる", "smile"]],
-      cheer: [],
+      cheer: [["sumi", "いい火だった ……まだ 浮かれんなよ", "smile"]],
     },
   ],
 };

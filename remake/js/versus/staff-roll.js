@@ -7,19 +7,21 @@ import { FINAL, TRUE_FINAL, RIVALS, shortFlavor } from "./rules.js";
 
 const TIME = 43; // 流れきるまでの秒数。長くしない（2026-12-26 オーナー）。一行は4秒ほど見えている
 // それぞれの店の会話とドラマ（script.js）の続きになる一言だけにする。常連は席順（rules.js の judges）。
+// 一行は折り返さない。幅320の画面でも右で切れないよう、全角13字ほどまで。
 const REGULARS = {
-  naru: ["ブロンドリーフを なるに褒められた", "なるとの仲を また自慢した", "三段アイスも 計量済み"],
+  naru: ["ブロンドを なるに褒められた", "なるとの仲を また自慢した", "三段アイスも 計量済み"],
   ageha: ["応援団 ふたりになった", "アイスの味で まだ迷ってる", "充電満タン ……容量がない"],
-  adam: ["新しい味も ひとつだけ認可した", "南の島の本を 読み終えた", "屋上で また炭を焼いている"],
-  minto: ["みんとちゃんの写真 また増えた", "ブロンドリーフの話は 聞かなかったことにした", "週14回 きっちり通った"],
+  adam: ["新しい味を ひとつ認可した", "南の島の本を 読み終えた", "屋上で また炭を焼いている"],
+  minto: ["みんとちゃんの写真が 増えた", "ブロンドの話は 聞き流した", "週14回 きっちり通った"],
 };
 // 博士戦の審査員は四人の店主なので、店主の一言は最後にまとめる。
 const OWNERS = {
   naru: ["なる", "盗んだ味を 新作にした"],
   ageha: ["あげは", "三段アイスを 四段にした"],
-  adam: ["アダム", "ダブルアップルランドの土地を 探し始めた"],
+  adam: ["アダム", "ランドの土地を 探し始めた"],
   minto: ["みんと", "はじめくんを また指名した"],
   dr_charcoal: ["博士", "翌朝 やっぱり測りに来た"],
+  dark_mecha: ["ダークメカ", "角に 上着を掛けられている"],
 };
 const HOME = [["スミさん", "グラスを 十七個洗った"], ["つむぎ", "カードを もう一枚作った"], ["はじめ", "翌日も いつもどおりバイト"]];
 
@@ -62,7 +64,7 @@ export function staffRoll(progress, done, sound) {
   const shops = progress.defeated.filter(id => id !== TRUE_FINAL.id);
   const blocks = [
     el("div.sv-roll-head", { dataset: { still: "title" } }, [el("small", "STAFF ROLL"), el("h2", "それからの みんな")]),
-    ...shops.map(shop),
+    ...shops.map((id, i) => shop(id, i, progress.defeated)),
     el("div.sv-roll-shop", { dataset: { still: "tonari" } }, [
       el("p.sv-roll-sign", "tonari"), el("p.sv-roll-alias", "はじめのバイト先"), rows(HOME),
     ]),

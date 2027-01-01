@@ -15,8 +15,11 @@ const lab = {
   lead: "私が負けた一台だ",
   title: "……君なら作れるかい？",
 };
+// 負けた夜に完成した本命へ話しかける。姿と名前は本編まで出さない。
+const awake = { ...lab, lead: "メカは 試作にすぎない", title: "……おはよう やっと動いたね" };
+const inLab = cut => cut === awake || cut === lab;
 const cuts = [
-  lab,
+  awake, lab,
   // 前置き。VSの続きではなく、制作中の別の作品の予告だと先に伝える（#6113 の15）。
   {
     id: "preface", backdrop: "img/ui/making/portrait/cold_open_back",
@@ -80,7 +83,7 @@ const cuts = [
   },
 ];
 // 記念カードの「おまけ」からも見返せる。幕後と前置きは予告の枚数に含めない。
-const pagesInTrailer = cuts.slice(2);
+const pagesInTrailer = cuts.slice(3);
 
 const still = (file, cls) => el("img." + cls, {
   src: (file.startsWith("img/") ? file : "../promo/img/" + file) + ".webp",
@@ -138,7 +141,7 @@ function compose(cut) {
 }
 
 // 博士戦の結果でこのモジュールを読む。店での会話の間に研究所と博士を一枚だけ用意する。
-let preparedLab = compose(lab);
+let preparedLab = compose(awake);
 
 // 印刷済みの一枚を縮小して見せる。カード本体は戻った時も同じ絵柄・記録を保つ。
 function cardNotice(canvas, timed) {
@@ -320,6 +323,7 @@ export function trailer(done, sound, canvas, timed) {
       frame.append(cupReady ? opening() : still("gameplay/first-contest", "sv-print"));
     }
     player.dataset.cut = cut.id;
+    player.toggleAttribute("data-more", cut === awake); // 絵を暗くして問いかけだけを残すのは、研究所の二枚目
     clearTimeout(holdTimer);
     clearTimeout(hitTimer);
     delete player.dataset.hold;
@@ -346,8 +350,8 @@ export function trailer(done, sound, canvas, timed) {
     const preface = cut.id === "preface";
     notice.hidden = !preface;
     info.hidden = cut.id !== "encode";
-    heading.textContent = cut === lab ? "その夜 博士の研究所" : "本編予告";
-    player.setAttribute("aria-label", cut === lab ? "水煙VS " + heading.textContent : "水煙前線 -EN:CODE- 本編予告");
+    heading.textContent = inLab(cut) ? "その夜 博士の研究所" : "本編予告";
+    player.setAttribute("aria-label", inLab(cut) ? "水煙VS " + heading.textContent : "水煙前線 -EN:CODE- 本編予告");
     copy.dataset.cut = cut.id;
     const title = el("h2", cut.title);
     // 絵の部分は読み上げ対象外。見出しで技と習得条件を一緒に伝える。

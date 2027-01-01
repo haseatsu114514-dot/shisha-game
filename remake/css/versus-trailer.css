@@ -604,7 +604,7 @@
   .sv-ensemble img { animation: var(--sv-breath,none), sv-develop .45s ease-out both; }
   .sv-caption p { animation: sv-dialogue .4s var(--lead) ease-out both; }
   .sv-caption h2 { animation: sv-dialogue .4s var(--title) ease-out both; }
-  .sv-promo[data-cut="lab"] .sv-film { animation: sv-lab-dim 1.4s 4s ease-in-out forwards; }
+  .sv-promo[data-cut="lab"]:not([data-more]) .sv-film { animation: sv-lab-dim 1.4s 4s ease-in-out forwards; }
   .sv-reel-tag { animation: sv-dialogue .4s 2.3s ease-out both; }
   /* 一枚絵は、止めずにゆっくり動かし続ける。 */
   .sv-promo:is([data-cut="preface"], [data-cut="climax"]) .sv-film-bg { animation: sv-drift 14s ease-out both; }
