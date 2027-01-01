@@ -5,7 +5,7 @@
 @keyframes sv-cursor { to { transform: scale(.966); } }
 /* 単体ページは1画面で完結する。遊んでいる指で引っ張って更新・ページ送りが起きないようにする。 */
 html, body { overscroll-behavior: none; }
-/* 入口は本編の縦画面を基準にフルとXの2面を使う。
+/* 自動では横幅を保って縦に広げる。手動選択は縦長とXの固定比率。
    幅390未満は同じ座標系で全体を等倍比縮小する。ダイアログの当たり判定はブラウザに任せる。
    --sv-width は px に確定させる（look-vertical-continue.css の --page-w と同じ理由。混ざったままだと --sv-scale を誤る Safari がある）。 */
 @property --sv-width { syntax: "<length>"; inherits: true; initial-value: 390px; }
@@ -21,15 +21,18 @@ html, body { overscroll-behavior: none; }
   --sv-safe-b: max(0px, (env(safe-area-inset-bottom, 0px) - var(--sv-offset)) / var(--sv-scale));
   --sv-scale: min(1, tan(atan2(var(--sv-width), 390px)));
 }
-:root[data-vs-size="x"] {
+:root[data-vs-size="x"], :root[data-vs-auto] {
   --sv-ratio: 390 / 690;
+}
+/* 短い画面はX用の比率で縮小し、縦長端末は20:9まで画面いっぱいに使う。 */
+:root[data-vs-auto] {
+  --sv-frame: min(var(--sv-height), var(--sv-width) * 20 / 9);
 }
 /* 制作中は上下の帯の分を作業台に戻す。操作位置とスタンプも同じ表示域を参照する。
    回避は直前の寸法計測中も従来の盤面を保つ。温度計を使う3工程は実幅で組み、表示位置と操作幅を維持する。 */
 :root[data-vs-size="x"]:has(.vtc[data-step]):not(:has(.vtc[data-step="dodge"])),
 :root[data-vs-size]:has(.vtc:is([data-step="mix"], [data-step="timer"], [data-step="pull"]:not([data-result]))) {
   --sv-frame: min(var(--sv-height), 2.2 * var(--sv-width));
-  --sv-work-height: calc(var(--sv-frame) / var(--sv-scale));
   &:has(.vtc:is([data-step="mix"], [data-step="timer"], [data-step="pull"]:not([data-result]))) {
     --sv-width: min(100vw, 560px, max(320px, var(--sv-height) * 390 / 568));
     --sv-scale: 1;
@@ -38,7 +41,7 @@ html, body { overscroll-behavior: none; }
 }
 :root[data-vs-size] :is(#versus, .vt-shell, .judge-ballot) {
   --vt-width: max(390px, var(--sv-width));
-  --shell-h: calc(var(--vt-width) / (var(--sv-ratio)));
+  --shell-h: calc(var(--sv-frame) / var(--sv-scale));
   inset: var(--sv-offset) auto auto 50%;
   margin: 0 0 0 calc(-.5 * var(--vt-width));
   width: var(--vt-width);
@@ -47,7 +50,6 @@ html, body { overscroll-behavior: none; }
   scale: var(--sv-scale);
   &.vt-shell[data-scene="craft"] {
     --vt-width: var(--sv-work-width, max(390px, var(--sv-width)));
-    --shell-h: var(--sv-work-height, calc(var(--vt-width) / (var(--sv-ratio))));
   }
 }
 :root[data-vs-size] .vs-story {
@@ -2351,7 +2353,7 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
 .sv-sizing svg { width: 28px; height: 40px; margin: auto; fill: currentColor; }
 .sv-sizing .sv-quick svg { width: 32px; height: 28px; }
 .sv-sizing small { display: block; margin-top: .2em; font: 700 clamp(13px,3.65vw,14px)/1.35 var(--font); text-wrap: var(--tidy); }
-/* 会話は二択の画面サイズと独立したスイッチ。 */
+/* 会話は画面サイズと独立したスイッチ。 */
 .sv-sizing button.sv-quick {
   background: #e9dfff;
   color: #32145a;

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja" data-look="vertical" data-vs-size="x">
+<html lang="ja" data-look="vertical" data-vs-size="normal" data-vs-auto>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -169,13 +169,17 @@
   </dialog>
   <dialog class="sv-sizing" aria-labelledby="sv-sizing-title">
     <h2 id="sv-sizing-title">画面と会話の設定</h2>
-    <button type="button" data-size="x" aria-pressed="true">
+    <button type="button" data-size="auto" aria-pressed="true">
+      <svg viewBox="0 0 14 20" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 1h5v2H2v3H0zM9 1h5v5h-2V3H9zM0 14h2v3h3v2H0zM12 14h2v5H9v-2h3zM6 5h2v2h1v1h1v1H8v2h2v1H9v1H8v2H6v-2H5v-1H4v-1h2V9H4V8h1V7h1z"/></svg>
+      <span>自動<small>画面の高さに合わせる</small></span>
+    </button>
+    <button type="button" data-size="x" aria-pressed="false">
       <svg viewBox="0 0 14 20" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0h12v1h-12zM0 1h14v1h-14zM0 2h2v14h-2zM12 2h2v14h-2zM6 3h2v1h-2zM5 4h4v1h-4zM4 5h6v1h-6zM6 6h2v6h-2zM4 12h6v1h-6zM5 13h4v1h-4zM6 14h2v1h-2zM0 16h14v1h-14zM0 17h6v1h-6zM8 17h6v1h-6zM0 18h14v1h-14zM1 19h12v1h-12z"/></svg>
       <span>X用<small>アプリ内の縦画面に合わせる</small></span>
     </button>
     <button type="button" data-size="normal" aria-pressed="false">
       <svg viewBox="0 0 14 20" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0h12v1h-12zM0 1h14v1h-14zM0 2h2v14h-2zM12 2h2v14h-2zM3 3h3v1h-3zM8 3h3v1h-3zM3 4h1v2h-1zM10 4h1v2h-1zM3 12h1v2h-1zM10 12h1v2h-1zM3 14h3v1h-3zM8 14h3v1h-3zM0 16h14v1h-14zM0 17h6v1h-6zM8 17h6v1h-6zM0 18h14v1h-14zM1 19h12v1h-12z"/></svg>
-      <span>縦長表示<small>画面の上下の余白を減らす</small></span>
+      <span>縦長表示<small>縦長の比率に固定する</small></span>
     </button>
     <button type="button" class="sv-quick" aria-pressed="false">
       <svg viewBox="0 0 16 14" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0h14v1h-14zM0 1h16v1h-16zM0 2h2v7h-2zM14 2h2v7h-2zM4 3h2v1h-2zM8 3h2v1h-2zM5 4h2v1h-2zM9 4h2v1h-2zM6 5h2v1h-2zM10 5h2v1h-2zM5 6h2v1h-2zM9 6h2v1h-2zM4 7h2v1h-2zM8 7h2v1h-2zM0 9h16v1h-16zM1 10h14v1h-14zM3 11h4v1h-4zM3 12h3v1h-3zM3 13h2v1h-2z"/></svg>
@@ -270,19 +274,37 @@
       sizing.showModal();
       sizing.querySelector('[data-size][aria-pressed="true"]').focus({ preventScroll: true });
     };
-    function setFrame(mode) {
-      document.documentElement.dataset.vsSize = mode;
-      for (const option of sizeButtons) option.setAttribute("aria-pressed", String(option.dataset.size === mode));
+    // 手動選択はこのページだけ。自動の間はアプリ名によらず、今見える高さを使う。
+    const page = document.documentElement;
+    let chosenSize = "auto";
+    function fitFrame() {
+      const viewport = window.visualViewport;
+      const height = viewport?.scale === 1 ? Math.min(innerHeight, viewport.height) : innerHeight;
+      if (!height) return;
+      page.style.setProperty("--sv-visible", height + "px");
+      // 16:9以下では、小さい画面用のボタン配置にする。幅の上限は versus.css と共通。
+      const compact = height * 9 <= Math.min(innerWidth, 560) * 16;
+      const mode = chosenSize === "auto" ? (compact ? "x" : "normal") : chosenSize;
+      if (page.dataset.vsSize !== mode) page.dataset.vsSize = mode;
     }
+    function setFrame(mode) {
+      chosenSize = mode;
+      page.toggleAttribute("data-vs-auto", mode === "auto");
+      for (const option of sizeButtons) option.setAttribute("aria-pressed", String(option.dataset.size === mode));
+      fitFrame();
+    }
+    window.addEventListener("resize", fitFrame);
+    window.visualViewport?.addEventListener("resize", fitFrame);
+    fitFrame();
     for (const button of sizeButtons) button.addEventListener("click", () => {
       setFrame(button.dataset.size);
+      if (expanded()) beforeExpand = chosenSize;
       // X用を明示した人は、開始タップで縦長表示に切り替えない。
-      autoExpand = button.dataset.size === "normal" && !expanded() && !standalone;
+      autoExpand = chosenSize !== "x" && !expanded() && !standalone;
       sizing.close();
     });
     // 対応するブラウザでは、版の確認を待たずに最初のタップで全画面にする。
     // 自分で解除した人は、スタートを押しても全画面に戻さない。
-    const page = document.documentElement;
     const full = document.querySelector(".sv-full");
     const browserSheet = document.querySelector(".sv-browser");
     const request = page.requestFullscreen || page.webkitRequestFullscreen;
@@ -292,15 +314,14 @@
     let autoExpand = !standalone;
     let beforeExpand;
     full.hidden = standalone;
-    if (standalone) setFrame("normal");
     function updateFull() {
       full.querySelector("span").textContent = expanded() ? "全画面を解除" : supported ? "全画面にする" : "全画面の案内";
       if (supported) full.setAttribute("aria-pressed", String(!!expanded()));
       else full.setAttribute("aria-haspopup", "dialog");
       if (expanded() && !beforeExpand) {
         autoExpand = false;
-        beforeExpand = page.dataset.vsSize;
-        setFrame("normal");
+        beforeExpand = chosenSize;
+        if (chosenSize === "x") setFrame("auto");
       } else if (!expanded() && beforeExpand) {
         setFrame(beforeExpand);
         beforeExpand = null;

@@ -318,14 +318,6 @@ title.onclick = async () => {
 };
 title.focus({ preventScroll: true });
 
-// Xのアプリ内では上下のバーで見える高さが変わる。表示設定はこのページ内だけで使う。
-const html = document.documentElement;
-function resize() {
-  const viewport = window.visualViewport;
-  if (viewport && viewport.scale === 1) html.style.setProperty("--sv-visible", viewport.height + "px");
-}
-resize();
-window.visualViewport?.addEventListener("resize", resize);
 document.querySelector(".sv-sizing").addEventListener("click", event => {
   if (event.target.closest("[data-size], .sv-quick")) sound("cursor");
 });
