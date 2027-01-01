@@ -41,6 +41,38 @@ async function publish(page, { served, latest, built = "" }) {
 const noServiceWorker = { serviceWorkers: "block" };
 
 await sourceStageSuite("page-boot", async check => {
+  await check("versus-can-retry-a-missing-boot-script-without-losing-the-invite", async page => {
+    const requests = await publish(page, { served: "abc1234", latest: { build: "abc1234" } });
+    const entry = new URL("js-abc1234/versus/entry.js", baseURL).href;
+    const boot = new URL("js/page-boot.js", baseURL).href;
+    let missing;
+    await page.route(boot, route => missing === boot ? route.fulfill({ status: 503 }) : route.continue());
+    // ここでは入口までを検査。挑戦状の内容を解釈する前に URL を確かめる。
+    await page.route(entry, route => missing === entry ? route.fulfill({ status: 503 }) :
+      route.fulfill({ contentType: "text/javascript", body: "document.body.dataset.recovered = 'yes';" }));
+    for (const [name, script, hash] of [
+      ["boot", boot, "#ghost=1.test"],
+      ["entry", entry, "#ghost=2.test"],
+      ["room", entry, "#room=ABCD23"],
+    ]) {
+      missing = script;
+      // ハッシュだけを替えると同じページ内の移動になり、起動をやり直さない。
+      const url = new URL(`versus.html?look=vertical&test=${name}${hash}`, baseURL).href;
+      await page.goto(url);
+      await page.locator("#versus .sv-error").waitFor();
+      const retry = page.getByRole("button", { name: "読み直す" });
+      assert(await retry.evaluate(button => button === document.activeElement));
+      missing = null;
+      await retry.click();
+      await page.locator('body[data-recovered="yes"]').waitFor({ state: "attached" });
+      assert.equal(page.url(), url);
+    }
+    assert(!requests.some(url => url.endsWith("/js/versus/entry.js")), "混在を避けるため版なしの入口を読まない");
+  }, {
+    ...noServiceWorker, viewport: { width: 390, height: 844 },
+    ignoreFailedResource: failure => /^503 .*\/remake\/(js\/page-boot|js-abc1234\/versus\/entry)\.js$/.test(failure),
+  });
+
   await check("a-stale-trial-page-reopens-at-the-latest-build-and-reads-its-modules-from-that-build", async page => {
     const requests = await publish(page, { served: "old1111", latest: { build: "new2222" } });
     for (const spec of PAGES) {
