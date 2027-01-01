@@ -330,6 +330,22 @@ assert.equal(JSON.stringify(editedFoil.rings[1].holes.filter(hole => hole.k !== 
   JSON.stringify(savedFoil.rings[1].holes.filter(hole => hole.k !== 2)));
 assert.equal(savedFoil.rings[1].holes[2].size, logic.HOLE_SIZES.small);
 
+// 二群に分かれた標準穴を大穴に替えると中央値が移動する。合言葉では従来の式を維持。
+{
+  for (const [versus, roomMatch] of [[false, false], [true, true], [true, false]]) {
+    const score = replace => {
+      const times = Array(24).fill(71).fill(251, 12);
+      if (replace) times[23] = 340;
+      const rs = [{ id: "outer", weight: 1, targets: 24, taken: Array(24).fill(true),
+        holes: times.map((ms, k) => ({ a: k * Math.PI / 12, durationMs: ms,
+          depth: logic.pressDepth(ms / 1000, 1.08), judge: "EXCELLENT" })) }];
+      const result = holes.evaluate(rs, {}, 1, 11, roomMatch, versus);
+      assert.equal(result.score, logic.liveFoilProgress(rs, 1, null, roomMatch, versus).score);
+      return result.score;
+    };
+    assert.deepEqual([score(false), score(true)], roomMatch ? [79, 86] : versus ? [85, 83] : [79, 83]);
+  }
+}
 // 空打ちや見送りでは、同じ目印・完成予想・穴数を維持する。
 active = await start(null, "outer24");
 panel.drawGauge = {};

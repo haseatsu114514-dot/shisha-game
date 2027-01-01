@@ -413,7 +413,7 @@ export async function runHoles(cs) {
   // 確定時と同じ式と残り時間で見積もる。最後の一刺しの時点で確定の点と一致する（#4567）。
   const publishRank = (pulse = false, at = elapsed, miss = false) => {
     const timeRatio = Math.max(0, limit - (previousElapsed + at)) / limit;
-    setBenchRankProgress(cs, { step: "holes", ...liveFoilProgress(state, timeRatio, press?.judge, cs.roomMatch) }, { pulse, miss, preview: !!press?.judged });
+    setBenchRankProgress(cs, { step: "holes", ...liveFoilProgress(state, timeRatio, press?.judge, cs.roomMatch, cs.practiceKind === "versus") }, { pulse, miss, preview: !!press?.judged });
   };
   let ri = Math.max(0, state.findIndex(ring => ring.taken.includes(false)));
   const gameClock = createCraftClock(panel);
@@ -844,7 +844,7 @@ export async function runHoles(cs) {
   // ---- 目印ごとのタイミングと押す長さの揃いで採点。
   if (redo.size) for (const ring of state) ring.holes.sort((a, b) => a.k - b.k);
   const totalElapsed = previousElapsed + elapsed;
-  const res = evaluate(state, tally, Math.max(0, limit - totalElapsed) / limit, goodWin, cs.roomMatch);
+  const res = evaluate(state, tally, Math.max(0, limit - totalElapsed) / limit, goodWin, cs.roomMatch, cs.practiceKind === "versus");
   res.manualJusts = manualJusts;
   res.templateId = template.id;
   res.templateLabel = template.label;
@@ -939,7 +939,7 @@ export async function runHoles(cs) {
   }
 }
 
-export function evaluate(rings, tally, timeRatio, goodWin, roomMatch = false) {
-  const result = evaluateFoil(rings, tally, timeRatio, goodWin, { roomMatch });
+export function evaluate(rings, tally, timeRatio, goodWin, roomMatch = false, versus = false) {
+  const result = evaluateFoil(rings, tally, timeRatio, goodWin, { roomMatch, versus });
   return { ...result, grade: gradeOf(result.score) };
 }
