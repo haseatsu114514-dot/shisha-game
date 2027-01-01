@@ -513,7 +513,7 @@ function choose(fresh = false) {
     ]));
   }
   const menu = el(final ? "section.sv-select.is-final" : "section.sv-select", [
-    el("header", [el("h1", final ? "決勝戦" : "相手を選べ"),
+    el("header", [el("h1", selected.id === TRUE_FINAL.id ? "最終決戦" : final ? "決勝戦" : "相手を選べ"),
       el("span.sv-course-tag", storyDifficulty(progress.difficulty).label), tally]),
     el("div.sv-roster", [grid, final && finalCard()]), hint, controls,
   ]);
@@ -676,7 +676,7 @@ async function battle(rival, retry = false) {
 function victoryTip(rival) {
   if (rival.id === TRUE_FINAL.id) return progress.elapsedMs == null
     ? "最後に勝利の一台を記念カードに！" : "最後にクリアタイム入りの記念カード！";
-  if (rival.id === FINAL.id) return "博士に勝った！ 次は黒い試作と勝負！";
+  if (rival.id === FINAL.id) return "博士に勝った！ ……奥で 何か動いてる？";
   if (RIVALS.every(shop => progress.defeated.includes(shop.id))) return "4店撃破！ 次は差出人と勝負！";
   return "次はどの店に この味を持ち込もう？";
 }

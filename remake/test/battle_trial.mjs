@@ -224,7 +224,7 @@ for (const routeVersion of [1, 3]) {
       for (const rival of RIVALS) assert(lines.some(([speaker]) => speaker === rival.id));
     } else assert(lines.some(([, line]) => line.includes(hints[id])), "常連のヒントを残す");
   }
-  assert(scenes.dark_mecha.brief.some(i => scenes.dark_mecha.intro[i][1].includes("黒くした")));
+  assert(scenes.dark_mecha.brief.some(i => scenes.dark_mecha.intro[i][1].includes("角つけた")));
   assert.match(coach.hello[coach.brief.at(-1)][1], /水入れ/);
   const before = localStorage.getItem(core.SAVE_KEY);
   const cup = (score, mix, feel = "普通") => ({ score, mix, feel });
@@ -439,7 +439,7 @@ for (const routeVersion of [1, 3]) {
   assert.deepEqual(loadProgress(), beforeMecha);
   assert.equal(nextOpponent(loadProgress()), TRUE_FINAL);
 
-  // 博士に全員が票を入れる最低点の一台を黒い試作にも出すと負ける。花と果実の初期の葉で攻略可能。
+  // 博士に全員が票を入れる最低点の一台を試作一号（ダークメカ）にも出すと負ける。花と果実の初期の葉で攻略可能。
   const floral = { rose: 3, lavender: 3, peach: 3, blueberry: 3 };
   const finishedCup = { ...cup(92.4, all), resistance: 0 };
   const floralCup = { ...cup(92.4, floral, "重い"), resistance: 1 };
@@ -494,9 +494,8 @@ for (const routeVersion of [1, 3]) {
   assert.deepEqual(LEAF_TASTES.cola, ["sweet", "fresh"]);
   assert.deepEqual(LEAF_TASTES.midsummer, ["fresh", "sweet"]);
 
-  // 店ごとに、二人（A・C）は同じ味が好きで、一人（B）は別の味を待つ。EDENとPEPPERMINTは刺激派が重なる。
-  assert.equal(favoriteTaste(RIVALS.find(r => r.id === "adam").judges[0]), "fresh");
-  assert.equal(new Set(RIVALS.filter(r => r.id !== "adam").map(rival => favoriteTaste(rival.judges[0]))).size, 3);
+  // 店ごとに、二人（A・C）は同じ味が好きで、一人（B）は別の味を待つ。勝てる味は四店で全部違う。
+  assert.equal(new Set(RIVALS.map(rival => favoriteTaste(rival.judges[0]))).size, RIVALS.length);
   // 左上から順に回ると、もらった味が次の店の B の好物に当たる。
   assert.deepEqual(RIVALS.map(rival => rival.judges[1].flavor), RIVALS.map((_, i) => RIVALS.at(i - 1).reward));
   // その配合と吸い感で、三人それぞれの票が何点から入るか。
@@ -540,7 +539,7 @@ for (const routeVersion of [1, 3]) {
     const winning = {
       naru: [[], ["cola", "chocolate"]],
       ageha: [[], ["peach", "blueberry"]],
-      adam: [["lemon"], ["lemon", "mountain_mist"]],
+      adam: [["rose"], ["rose", "lavender"]],
       minto: [["lemon"], ["lemon", "mountain_mist"]],
     };
     for (const id of start.flavors) {
@@ -549,13 +548,10 @@ for (const routeVersion of [1, 3]) {
         assert.equal(playerVotes > rivalVotes, winning[rival.id][i].includes(id), `${rival.id} ${id} ${score}`);
       }
     }
-    // 二戦目でも前の店の好物で勝てるのはレモン同士の店。
+    // 二戦目は、前の店の好物のままでは次の店に勝てない。
     for (const next of RIVALS.filter(r => r !== rival)) {
       const { playerVotes, rivalVotes } = judge(next, won, cup(81, { [a.flavor]: 12 }));
-      // EDENとPEPPERMINTはどちらも刺激が好きで、レモン同士なら次の店でも勝てる。
-      if ((rival.id === "adam" && next.id === "minto") || (rival.id === "minto" && next.id === "adam")) {
-        assert(playerVotes >= rivalVotes, `${rival.id} → ${next.id}`);
-      } else assert(playerVotes < rivalVotes, `${rival.id} → ${next.id}`);
+      assert(playerVotes < rivalVotes, `${rival.id} → ${next.id}`);
     }
     // 撃破でもらった味が好物の常連は、2g以上で好物のおまけが付く。1gでは好物のおまけが付かない。
     const target = RIVALS.find(r => r.judges[1].flavor === rival.reward);
@@ -564,8 +560,8 @@ for (const routeVersion of [1, 3]) {
     const wished = (score, mix) => winners(judge(target, won, cup(score, mix)))[1];
     assert.deepEqual([84.5, 84.51, 85.99, 86].map(score => wished(score, two)), [target.id, null, null, "hajime"]);
     assert.deepEqual([84.5, 85, 86].map(score => wished(score, one)), [target.id, target.id, target.id]);
-    // EDENのBだけは果物も好む。1gのときも、対戦相手票・見送り・自分票を順に通る。
-    const boundary = { adam: 89, naru: 95 + 1 / 9, ageha: 95 + 1 / 9, minto: 96.5 }[target.id];
+    // 1gのときも、対戦相手票・見送り・自分票を順に通る。どの店のBも、2gの好物があるときより9点以上高い出来が要る。
+    const boundary = { adam: 95 + 11 / 24, naru: 95 + 1 / 9, ageha: 95 + 1 / 9, minto: 96.5 }[target.id];
     assert.deepEqual([boundary - 1.51, boundary - 1, boundary + .01].map(score => wished(score, one)),
       [target.id, null, "hajime"]);
     const partial = judge(target, won, cup(85, two));
@@ -577,14 +573,14 @@ for (const routeVersion of [1, 3]) {
     assert.deepEqual([usual[0] - swayed[0], usual[2] - swayed[2]], [.5, .5]);
     assert.deepEqual(winners(judge(target, won, cup(87.5, { [base]: 12 }))), ["hajime", target.id, "hajime"]);
     assert.deepEqual([{ [base]: 12 }, two].map(mix => judge(target, won, cup(88, mix))).map(r => [r.playerVotes, r.rivalVotes, r.perfect]),
-      target.id === "adam" ? [[2, 0, false], [3, 0, true]] : [[2, 1, false], [3, 0, true]]);
+      [[2, 1, false], [3, 0, true]]);
     // 吸い感による必要点の変化を0.5点刻みで調べる。
     const liked = target.judges[0].feel, reverse = liked === "軽い" ? "重い" : "軽い";
     const felt = i => [liked, "普通", reverse].map(feel => needs(target, won, two, feel)[i] - swayed[i]);
     const shifts = {
       naru: [[-2.5, 0, 2], [-2.5, 0, 2]],
       ageha: [[-3, 0, 2.5], [-2, 0, 2.5]],
-      adam: [[-2, 0, 2.5], [-2, 0, 2]],
+      adam: [[-2.5, 0, 2], [-2, 0, 2]],
       minto: [[-2.5, 0, 3], [-2.5, 0, 3]],
     };
     assert.deepEqual([felt(0), felt(2)], shifts[target.id]);

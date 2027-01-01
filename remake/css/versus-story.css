@@ -31,6 +31,9 @@
 .vs-story .vt-bgimg { width: 100%; height: 100%; object-fit: cover; }
 .vs-story .vt-bgimg[data-room] { image-rendering: pixelated; }
 .vs-story .vt-bgimg[data-room="kemurikusa"] { filter: contrast(.84) brightness(1.1); }
+/* 灯りを落とした研究所（予告の研究所と同じ色合い）。 */
+.vs-story .vt-bgimg[data-night] { filter: grayscale(.8) brightness(.36); }
+.vs-story .vt-bgimg[data-night] ~ .vs-story-stage > .vt-actor { filter: brightness(.74) saturate(.8) drop-shadow(0 var(--u) calc(2 * var(--u)) #0009); }
 .vs-story-stage.vs-offscreen-speaker > .vt-actor.hush {
   filter: brightness(.55) saturate(.8) drop-shadow(0 var(--u) calc(2 * var(--u)) #0009);
 }

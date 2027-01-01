@@ -20,6 +20,7 @@ const OWNERS = {
   adam: ["アダム", "ダブルアップルランドの土地を 探し始めた"],
   minto: ["みんと", "はじめくんを また指名した"],
   dr_charcoal: ["博士", "翌朝 やっぱり測りに来た"],
+  dark_mecha: ["ダークメカ", "角に 上着を掛けられている"],
 };
 const HOME = [["スミさん", "グラスを 十七個洗った"], ["つむぎ", "カードを もう一枚作った"], ["はじめ", "翌日も いつもどおりバイト"]];
 
@@ -62,7 +63,7 @@ export function staffRoll(progress, done, sound) {
   const shops = progress.defeated.filter(id => id !== TRUE_FINAL.id);
   const blocks = [
     el("div.sv-roll-head", { dataset: { still: "title" } }, [el("small", "STAFF ROLL"), el("h2", "それからの みんな")]),
-    ...shops.map(shop),
+    ...shops.map((id, i) => shop(id, i, progress.defeated)),
     el("div.sv-roll-shop", { dataset: { still: "tonari" } }, [
       el("p.sv-roll-sign", "tonari"), el("p.sv-roll-alias", "はじめのバイト先"), rows(HOME),
     ]),

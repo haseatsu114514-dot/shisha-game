@@ -53,14 +53,14 @@ const shops = [
   {
     id: "naru", name: "なる", title: "お菓子系の理論派店主", shop: "KEMURIYA", bg: "kemurikusa", reward: "vanilla",
     judges: [
-      { person: guests["friends-b"][0], alias: "ブロンドマン", flavor: "chocolate", comment: "ブロンドリーフこそ至高 バレンタインの甘い香りも ブロンドに合うんだ",
+      { person: guests.elder[0], alias: "ブロンドマン", flavor: "chocolate", comment: "ブロンドリーフこそ至高 バレンタインの甘い香りも ブロンドに合うんだ",
         weights: WEIGHTS.taste, offset: .25, feel: "重い", taste: { sweet: "大好き", deep: "苦手" },
         treat: "チョコだ！ ブロンドリーフに こんなに合うとはね！", hit: "甘くておいしい！ ブロンドリーフこそ至高！",
-        win: "いつもの甘さとは違うのに また吸いたくなる", lose: "なるさんの台のほうが ブロンドリーフが輝いてるな",
+        win: "好みと違うのに また吸いたくなる ……ブロンドの力か！", lose: "なるさんの台のほうが ブロンドリーフが輝いてるな",
         spoiled: "落ち着きすぎて ブロンドの髪まで くすむところだった" },
       { person: guests["train-b"][1], alias: "自称オーナーと仲良い", flavor: "mint", comment: "なるとは古い仲でね 歯みがきのあとみたいに 口の中に風が吹く味が好きなんだ",
         weights: WEIGHTS.tech, offset: 0, feel: "普通", taste: { fresh: "大好き" },
-        treat: "ミントだ！ なるの好みも 俺は知ってるんだ！", hit: "口の中に 風が吹いた なるの友達として これは効くなあ",
+        treat: "ミントだ！ ほら なる あるじゃないか！", hit: "口の中に 風が吹いた なるの友達として これは効くなあ",
         win: "なるの店でも こんな味は初めてだ", lose: "今日はなるの勝ちだ 仲良しとして鼻が高いな" },
       { person: guests["train-a"][0], alias: "グラム警察", flavor: "cola", comment: "黒くてしゅわしゅわのが好きです 骨は溶けていません 異常なし",
         weights: WEIGHTS.standard, offset: -.25, feel: "重い", taste: { sweet: "大好き", fresh: "好き", fruit: "苦手" },
@@ -100,26 +100,26 @@ const shops = [
   {
     id: "adam", name: "アダム", title: "ダブルアップルの伝道師", shop: "EDEN", bg: "bg_eden_shop", reward: "double_apple",
     judges: [
-      { person: guests.elder[1], alias: "未認可フレーバー警察", flavor: "lemon", comment: "そのフレーバー 認可は降りてるよな？ ……黄色いのをかじったみたいに 目が覚める香りなら 通していい",
-        weights: WEIGHTS.taste, offset: -.25, feel: "重い", taste: { fresh: "大好き", sweet: "苦手" },
-        treat: "レモンか 認可は降りてるよな？ ……よし 昔からある刺激だ 通ってよし",
+      { person: guests.elder[1], alias: "未認可フレーバー警察", flavor: "rose", comment: "認可は降りてるよな？ ……花屋の前を通ったみたいな香りなら 通していい",
+        weights: WEIGHTS.taste, offset: -.25, feel: "重い", taste: { deep: "大好き", sweet: "苦手" },
+        treat: "ローズか 認可は降りてるよな？ ……よし 昔からある花だ 通ってよし",
         win: "認可は降りてるよな？ ……よし 正規品の味だ", lose: "総督の棚は 全部認可済みだ",
         spoiled: "認可は降りてるよな？ ……この甘さで？",
         swayed: "隣があまりに安心した顔をするので つい一票入れてしまった", draw: "どちらも認可済みの味だ ……今日は決められない",
         hitLoss: "味は認可済みだ だが 出来は総督が上だった", cold: "冷めてる ……この温度で 認可は降りてるよな？",
         leaf: "香りが抜けてる これでは 認可の確かめようがない", burnt: "焦げてる 認可は降りてるよな？ ……この焦げ具合で？" },
       { person: guests.reader[0], alias: "読書のふり", flavor: "white_gummy_bear", comment: "酢豚に入ってる あの果物 うれしい派なんです",
-        weights: WEIGHTS.tech, offset: -.25, feel: "普通", taste: { fruit: "大好き", fresh: "好き" },
+        weights: WEIGHTS.tech, offset: -.25, feel: "普通", taste: { fruit: "大好き", sweet: "好き" },
         treat: "パイナップルだ！ ……読書のふり ばれました？", hit: "果物の香りだ 本を閉じて 吸っていました",
         win: "これはこれで 新しい一ページ", lose: "あれが出てくるのは 次の巻なのかな",
         draw: "うーん これは決められませんね", hitLoss: "待っていた味なんです でも 今日は向こうですね",
         cold: "うーん ぬるいですね 熱いのを待っていたのですが", leaf: "香りが どこかへ行ってしまったみたいです",
         burnt: "うーん にがいですね 焦げる前に呼んでください" },
-      { person: guests["friends-a"][1], alias: "野煙先輩", flavor: "lemon", comment: "煙でスッゲェ白くなってる ……炭のあと 黄色いのをかじったみたいに 目が覚めるんだよな",
-        weights: WEIGHTS.tech, offset: .25, feel: "重い", taste: { fresh: "大好き", sweet: "苦手" },
-        treat: "レモン 濃スギィ！ いいゾ〜これ",
+      { person: guests["friends-a"][1], alias: "野煙先輩", flavor: "rose", comment: "煙でスッゲェ白くなってる ……赤くなった炭って 花束に見えるよな",
+        weights: WEIGHTS.tech, offset: .25, feel: "重い", taste: { deep: "大好き", fruit: "苦手" },
+        treat: "ローズ 濃スギィ！ いいゾ〜これ",
         win: "やりますねぇ いい煙だ", lose: "…多少はね？ 総督の台こそ 王道を往く味だ",
-        spoiled: "甘スギィ！ もう炭のことしか考えられない" },
+        spoiled: "果物 ゆるスギィ！ もう炭のことしか考えられない" },
     ],
   },
   {
@@ -130,14 +130,14 @@ const shops = [
         treat: "レモン 大好き！ ……みんとちゃんが 私のために選んだ？", hit: "さっぱりしてて 好き！ ……みんとちゃん 今 見てた？",
         win: "いつもの味じゃないのに みんとちゃんより目が離せない ……なんてね", lose: "みんとちゃんの勝ち♡ 今日も尊い♡",
         draw: "どっちもみんとちゃん級で 今日は選べないよ" },
-      { person: guests.elder[0], alias: "ダークウーメン", flavor: "double_apple", comment: "ダークリーフで じっくり吸うのが好き 白雪姫がかじった あの赤いのを 二つ並べたくなる香りね",
+      { person: guests["friends-b"][0], alias: "ダークウーメン", flavor: "double_apple", comment: "ダークリーフで じっくり吸うのが好き 白雪姫がかじった あの赤いのを 二つ並べたくなる香りね",
         weights: WEIGHTS.tech, offset: 0, feel: "普通", taste: { deep: "大好き", sweet: "好き" },
         treat: "ダブルアップルか ダークリーフに よく合う濃さね", hit: "落ち着くね この濃さ 悪くない",
-        win: "濃さは足りない でも 腕はいいね", lose: "今日の濃さは みんとちゃんの台が上ね",
-        draw: "うーん これは決められないね", hitLoss: "待っていた味だ でも 今日は向こうね",
+        win: "濃さは足りない でも 腕はいいわね", lose: "今日の濃さは みんとちゃんの台が上ね",
+        draw: "うーん これは決められないわね", hitLoss: "待っていた味よ でも 今日は向こうね",
         cold: "うーん ぬるいね 熱いのを待っていたのに", leaf: "香りが どこかへ行ってしまったみたいね",
         burnt: "うーん にがい 焦げる前に呼んでくれない？" },
-      { person: guests["students-b"][0], alias: "週14通い", flavor: "lemon", comment: "一日二回 来るたびに 唐揚げにしぼるやつを頼みます ……ごめんなさい",
+      { person: guests["students-b"][0], alias: "週14通い", flavor: "lemon", comment: "一日二回 唐揚げに 勝手にしぼる派です ……ごめんなさい",
         weights: WEIGHTS.draw, offset: -.25, feel: "軽い", taste: { fresh: "大好き", sweet: "苦手" },
         treat: "レモンですね 今日の二回目も これです", hit: "スーッとしました 今日の二回目も いけそうです",
         win: "通ったぶんだけ おいしい また来て正解でした", lose: "次の一回は みんとちゃんの台で過ごします",
@@ -167,7 +167,7 @@ function owner(id, camp, weights, offset, taste, lines) {
 
 export const FINAL = {
   id: "dr_charcoal", name: "チャコール博士", title: "シーシャ機材発明家", who: "シーシャ機材の発明家", shop: "SMOKE LAB", bg: "bg_smoke_lab_duel_day",
-  reward: null, hint: "君が使ってきた道具 それ作ったの 俺だもん",
+  reward: null, hint: "五通の挑戦状 差出人は この先にいる",
   judges: [
     owner("naru", "甘い派", WEIGHTS.tech, -.25, { sweet: "大好き" }, {
       treat: "バニラ ちゃんと生きてんな", win: "バニラなしで これかよ お前の勝ちだ", lose: "悪い 博士の数字に殴られた",
@@ -198,27 +198,27 @@ export const FINAL = {
   ],
 };
 
-// 黒い試作では同じ五人に別のお題を出す。花と果実を半々にすると両派に届く。
-// 重い派は三人。吸い感と味の好みは審査員データと作業台にもこのまま表示する。
+// 博士に勝ったあとだけ出る真のラスボス。選手にはならない。同じ五人に別のお題を出し、花と果実を半々にすると両派に届く。
+// 重い派は三人。吸い感と味の好みは審査員データと作業台にもこのまま表示する。絵は灰色の鉄の体なので、相手のことは色ではなく「メカ」と呼ぶ。
 const mechaOrders = {
   naru: { camp: "果実派", feel: "普通", taste: { fruit: "大好き" }, flavor: "peach",
-    treat: "ピーチの甘さが ちゃんと残ってるな", win: "後味まで 計算したのか？", lose: "黒いほうが 一枚上だな",
+    treat: "ピーチの甘さが ちゃんと残ってるな", win: "後味まで 計算したのか？", lose: "悪い メカのほうが 一枚上だな",
     hitLoss: "桃はいいんだが 仕上がりはあっちだな" },
   ageha: { camp: "花派", feel: "重い", taste: { deep: "大好き" }, flavor: "rose",
-    treat: "バラの香り！ めっちゃ華やかじゃん♪", win: "えっ もう一口いい？", lose: "黒いの いい香りするんだけど！",
-    hitLoss: "バラは好き！ でも今日は黒いほう！" },
+    treat: "バラの香り！ めっちゃ華やかじゃん♪", win: "えっ もう一口いい？", lose: "メカのくせに いい香りするんだけど！",
+    hitLoss: "バラは好き！ でも今日はメカのほう！" },
   minto: { camp: "果実派", feel: "重い", taste: { fruit: "大好き" }, flavor: "blueberry",
-    treat: "ブルーベリー 濃くて甘いね♡", win: "みんと こっちを指名しまーす♡", lose: "今日は黒い子を指名しちゃう♡",
+    treat: "ブルーベリー 濃くて甘いね♡", win: "みんと こっちを指名しまーす♡", lose: "今日はメカちゃんを指名しちゃう♡",
     hitLoss: "ベリーの香り 惜しかったね♡" },
   adam: { camp: "花派", feel: "普通", taste: { deep: "大好き" }, flavor: "lavender",
-    treat: "ラベンダーか ……落ち着くな", win: "……見事な香りだ", lose: "黒い方に 威厳がある",
-    hitLoss: "ラベンダーはいい だが黒い方が上だ" },
+    treat: "ラベンダーか ……落ち着くな", win: "……見事な香りだ", lose: "メカのほうに 威厳がある",
+    hitLoss: "ラベンダーはいい だがメカが上だ", cold: "冷めたか 熱は メカの勝ちだ" },
   sumi: { camp: "師匠", feel: "重い", taste: { deep: "好き", fruit: "好き" }, flavor: "rose",
     treat: "バラの余韻が いいな" },
 };
 
 export const TRUE_FINAL = {
-  id: "dark_mecha", name: "ダークメカチャコール博士", title: "黒い試作", who: "黒い試作",
+  id: "dark_mecha", name: "ダークメカチャコール博士", title: "試作一号", who: "試作一号",
   shop: "SMOKE LAB", bg: "bg_smoke_lab_duel_day", reward: null,
   hint: "花と果実の香りを 重めの一台に",
   judges: FINAL.judges.map(guest => ({ ...guest, ...mechaOrders[guest.id] })),
@@ -455,8 +455,20 @@ export function nextRound({ clears, coins, unlocks, stages, extraFlavors, gachaT
     extraFlavors: [...extraFlavors], flavors: storyFlavors([], extraFlavors) };
 }
 
+// 対戦モードの四店。顔ぶれはストーリーと同じだが、EDENの三人だけは好みを分ける。
+// 対戦は店主の得意な味が店の主流で（regulars.js）、アダムの店は刺激。ストーリーは四店の主流を全部変えて、どの店から始めても、
+// もらった葉が次の店の常連に刺さる順で回れるようにしている（なる→あげは→アダム→みんと→なる）。
+// ここの好みを変えると公開中の対戦サーバーと採点がずれる。変える時は room-version.js の版も一緒に更新する。
+const edenInDuel = [
+  { flavor: "lemon", taste: { fresh: "大好き", sweet: "苦手" }, comment: "認可は降りてるよな？ ……黄色いのをかじって 目が覚める香りなら 通していい" },
+  { taste: { fruit: "大好き", fresh: "好き" } },
+  { flavor: "lemon", taste: { fresh: "大好き", sweet: "苦手" }, comment: "煙でスッゲェ白くなってる ……炭のあとは 紅茶に浮かべる あの輪切りだよな" },
+];
+export const DUEL_SHOPS = RIVALS.map(rival => rival.id !== "adam" ? rival
+  : { ...rival, judges: rival.judges.map((guest, i) => ({ ...guest, ...edenInDuel[i] })) });
+
 export function stagesFor(progress) {
-  return [...RIVALS, ...unlockedStages(progress, RIVALS[0].judges)];
+  return [...DUEL_SHOPS, ...unlockedStages(progress, RIVALS[0].judges)];
 }
 
 // 店の選択は手元の解放状況に従う。招待・開票では、持っていない店も両席で同じように復元する。
