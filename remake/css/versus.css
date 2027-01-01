@@ -2994,7 +2994,7 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
 .kk-machine.pan { transition: transform 1020ms cubic-bezier(.36,0,.22,1); }
 .sv-gacha img { display: block; -webkit-user-drag: none; pointer-events: none; image-rendering: auto; }
 .kk-layer, .sv-gacha-card img, .kk-front, .kk-foil { position: absolute; inset: 0; width: 100%; height: 100%; }
-.sv-gacha .kk-layer:first-child, .sv-gacha .kk-slide, .sv-gacha .kk-reverse { image-rendering: pixelated; }
+.sv-gacha .kk-layer:first-child { image-rendering: pixelated; }
 .kk-machine:not(.guiding) .kk-guide, .kk-machine.guiding :is(.kk-standby, .kk-offer) { display: none; }
 .kk-offer {
   pointer-events: none;
@@ -3052,25 +3052,40 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   clip-path: polygon(0 0,100% 50%,0 100%);
 }
 .sv-gacha-start:active b { transform: translateY(2px); }
-/* 裏面の移動範囲を排出口でクリップし、金属の縁を手前に重ねる。 */
+/* 384幅に対してカード50、開口58。裏面は2倍で書き出し、上の金具で隠す。 */
 .kk-mouth {
   position: absolute;
   overflow: hidden;
-  left: calc(132 / 384 * 100%);
+  left: calc(167 / 384 * 100%);
   top: calc(758 / 976 * 100%);
-  width: calc(120 / 384 * 100%);
-  aspect-ratio: 120/162;
+  width: calc(50 / 384 * 100%);
+  aspect-ratio: 50/72;
 }
 .kk-slide { width: 100%; transform: translateY(-100%); }
 .sv-gacha .sv-gacha-take {
-  top: calc(758 / 976 * 100%);
-  width: calc(132 / 384 * 100%);
-  height: calc(81 / 976 * 100%);
+  /* 金具から指先の案内まで触れる。小さい端末でも表の絵と当たり判定を独立させる。 */
+  top: calc(744 / 976 * 100%);
+  width: calc(80 / 384 * 100%);
+  min-height: 52px;
+  height: calc(68 / 976 * 100%);
   transform: translateX(-50%);
   touch-action: none;
   cursor: grab;
 }
-.sv-gacha-take:active { cursor: grabbing; }
+.sv-gacha .sv-gacha-take:active { cursor: grabbing; }
+.sv-gacha-take::after {
+  content: "";
+  position: absolute;
+  top: 88%;
+  left: 37.5%;
+  width: 25%;
+  height: 26%;
+  background: #ffeb7a;
+  clip-path: polygon(0 0,50% 24%,100% 0,100% 22%,50% 46%,0 22%,0 54%,50% 78%,100% 54%,100% 76%,50% 100%,0 76%);
+  animation: kk-take .8s ease-in-out infinite alternate;
+}
+@keyframes kk-take { to { translate: 0 24%; } }
+.sv-gacha[data-state="pulling"] .sv-gacha-take::after { visibility: hidden; }
 .kk-award {
   position: absolute;
   inset: 0;
@@ -3165,5 +3180,6 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
 .kk-street { background: url("../img/ui/versus/midnight.svg") center bottom / 100% 100% no-repeat; flex: 1 0 0; max-height: max(0px,100cqh - 186cqw); }
 @media (prefers-reduced-motion: reduce) {
   .kk-machine.pan { transition: none; }
+  .sv-gacha-take::after { animation: none; }
   .kk-foil { animation: none; background-position-x: 50%; opacity: .34; }
 }
