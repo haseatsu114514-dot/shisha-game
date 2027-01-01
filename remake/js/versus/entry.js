@@ -1001,7 +1001,8 @@ async function printSheet() {
       return back(button);
     }
     button.replaceChildren(...extraLabels.get(button));
-    const reel = (gift ? extra.reward : extra.trailer)(() => back(button), sound);
+    const done = () => back(button);
+    const reel = gift ? extra.reward(done, sound, progress) : extra.trailer(done, sound);
     show(reel);
     reel.querySelector(".sv-film-next").focus({ preventScroll: true });
   }

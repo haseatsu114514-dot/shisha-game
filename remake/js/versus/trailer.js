@@ -260,11 +260,39 @@ export function trailer(done, sound) {
   return player;
 }
 
-// 予告を見ずに記念カードから直接開ける。保存できなかった初回は受け取りを約束しない。
-export function reward(done, sound) {
+// 配布用の別サイトから開いた人が、本編と同じ配信元のタブを自分で開く。
+// 直前に開いたタブだけにクリアの有無を伝える。セーブ本体・個人情報は渡さない。
+function receiptButton(player, sound) {
+  const transfer = el("button.sv-receipt", { type: "button", text: "本編用に特典を引き継ぐ ↗" });
+  const status = el("p", { role: "status", text: "新しいタブで保存を確認します" });
+  transfer.onclick = () => {
+    sound("confirm");
+    const tab = window.open("versus-reward.html", "_blank");
+    if (!tab) {
+      status.textContent = "新しいタブを許可してもう一度";
+      return;
+    }
+    function stop() {
+      window.removeEventListener("message", reply);
+      clearTimeout(timeout);
+    }
+    function reply(event) {
+      if (event.origin !== location.origin || event.source !== tab || event.data !== "sv:receipt-ready") return;
+      stop();
+      if (player.isConnected) tab.postMessage("sv:cleared", location.origin);
+    }
+    const timeout = setTimeout(stop, 30000);
+    window.addEventListener("message", reply);
+  };
+  return el("div.sv-after-clear", [transfer, status]);
+}
+
+// ブラウザが埋め込み側の保存を拒んでも、勝利直後は画面上のクリアを確認できる。
+export function reward(done, sound, progress) {
   const player = el("section.sv-promo", { "aria-label": "水煙VS クリア特典" });
   const button = control(sound);
   const saved = hasVersusClear();
+  const embedded = window.top !== window && progress?.clears > 0;
   const finish = button("film-next", "記念カードへ", done);
   const rigName = VS_RIG_SKINS[0].name;
   const ramune = RAMUNE[VS_RAMUNE.id];
@@ -328,11 +356,12 @@ export function reward(done, sound) {
     ]),
     el("div.sv-gift-help", [
       still("logo-s", "sv-gift-logo"),
-      el("p", saved
-        ? ["本編と保存先が同じなら", el("br"), el("b", "『水煙前線』第2章から受取可能")]
+      el("p", embedded
+        ? [saved ? "保存先が違っても" : "進行は保存できません", el("br"), el("b", "特典だけを本編に引き継げます")]
+        : saved ? ["本編と保存先が同じなら", el("br"), el("b", "『水煙前線』第2章から受取可能")]
         : ["クリア記録を保存できていません", el("br"), "本編での受け取りには保存が必要です"]),
     ]),
-    saved && el("div.sv-after-clear", [
+    embedded ? receiptButton(player, sound) : saved && el("div.sv-after-clear", [
       el("strong", "受け取り方（入力不要）"),
       el("p", "アワードの「あいことば」を開いて"),
       el("p", [el("b", "「水煙VS特典」"), "を選ぶと受け取れます"]),

@@ -885,3 +885,13 @@
   .sv-gift .sv-after-clear { animation: sv-dialogue .2s .24s ease-out both; }
 }
 @keyframes sv-host { from { translate: 70% 28%; opacity: .3; } }
+#versus .sv-gift .sv-receipt {
+  background: #502297;
+  color: white;
+  font-weight: 900;
+  font-size: max(14px, 4.45cqw);
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: .5cqh;
+  clip-path: var(--menu-cut);
+}

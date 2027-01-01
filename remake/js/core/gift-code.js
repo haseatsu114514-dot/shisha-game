@@ -2,6 +2,7 @@
 // 入力や発見場所は保存しない。配布を追加するときは、過去の受け取りと重ならない id を使う。
 import { state, autoSaveResult } from "./state.js";
 import { hasVersusClear, VS_RAMUNE, VS_RIG_SKINS } from "./versus-gift.js";
+import { hasClearReceipt } from "./versus-receipt.js";
 import { claimSkin, ownsSkin } from "./tool-skins.js";
 import { giveRamune } from "./ramune.js";
 import { KUJI_TICKET_MAX } from "./rules.js";
@@ -53,7 +54,7 @@ export function checkGiftCode(value) {
 }
 
 export function checkVersusGift() {
-  if (!Number.isInteger(state?.chapter) || state.chapter < 2 || !hasVersusClear()) {
+  if (!Number.isInteger(state?.chapter) || state.chapter < 2 || !(hasVersusClear() || hasClearReceipt())) {
     return { ok: false, reason: "unavailable" };
   }
   return checkGift(VERSUS_GIFT);
