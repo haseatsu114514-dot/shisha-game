@@ -120,17 +120,28 @@
       <span class="sv-start">ストーリーモード</span>
     </button>
     <div class="sv-size">
-      <button type="button" class="sv-settings" aria-label="画面と会話の設定" aria-haspopup="dialog" title="画面と会話の設定">
-        <svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><path d="M10 1h4v2h-4zM5 3h2v1h-2zM9 3h6v1h-6zM17 3h2v1h-2zM4 4h16v1h-16zM3 5h18v2h-18zM4 7h16v2h-16zM3 9h7v1h-7zM14 9h7v1h-7zM1 10h8v4h-8zM15 10h8v4h-8zM3 14h7v1h-7zM14 14h7v1h-7zM4 15h16v2h-16zM3 17h18v2h-18zM4 19h16v1h-16zM5 20h2v1h-2zM9 20h6v1h-6zM17 20h2v1h-2zM10 21h4v2h-4z"/></svg>
-      </button>
       <button type="button" class="sv-full" aria-haspopup="false">
         <svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 1h7v1h-7zM15 1h7v1h-7zM1 2h8v2h-8zM15 2h8v2h-8zM1 4h3v5h-3zM20 4h3v5h-3zM1 15h3v5h-3zM20 15h3v5h-3zM1 20h8v2h-8zM15 20h8v2h-8zM2 22h7v1h-7zM15 22h7v1h-7z"/></svg>
-        <span>全画面にする</span>
+        <span>全画面<span class="sv-full-action">にする</span></span>
+      </button>
+      <button type="button" class="sv-settings" aria-label="画面と会話の設定" aria-haspopup="dialog" title="画面と会話の設定">
+        <svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><path d="M10 1h4v2h-4zM5 3h2v1h-2zM9 3h6v1h-6zM17 3h2v1h-2zM4 4h16v1h-16zM3 5h18v2h-18zM4 7h16v2h-16zM3 9h7v1h-7zM14 9h7v1h-7zM1 10h8v4h-8zM15 10h8v4h-8zM3 14h7v1h-7zM14 14h7v1h-7zM4 15h16v2h-16zM3 17h18v2h-18zM4 19h16v1h-16zM5 20h2v1h-2zM9 20h6v1h-6zM17 20h2v1h-2zM10 21h4v2h-4z"/></svg>
+        <span>設定</span>
       </button>
     </div>
     <div class="sv-title-notes">
-      <p class="sv-env-note">スマートフォンでのプレイを推奨しています<br>アプリ内ブラウザで正常に動作しない場合は<br>SafariまたはChromeでお試しください</p>
-      <p class="sv-contact-note">不具合のご報告・お問い合わせは<a class="sv-official-x" target="_blank" rel="noopener noreferrer">公式X</a>まで</p>
+      <button type="button" class="sv-guide-open" aria-haspopup="dialog" aria-controls="sv-guide">
+        <svg viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true"><path fill-rule="evenodd" d="M7 1h10v2h3v2h2v3h1v8h-1v3h-2v2h-3v2H7v-2H4v-2H2v-3H1V8h1V5h2V3h3zM8 3h8v2h3v2h1v2h1v6h-1v2h-1v2h-3v2H8v-2H5v-2H4v-2H3V9h1V7h1V5h3z"/><path d="M11 6h3v3h-3zM9 11h5v5h2v2H9v-2h2v-3H9z"/></svg>
+        案内
+      </button>
+      <div class="sv-guide-copy">
+        <p class="sv-env-note"><span>スマートフォンでのプレイを推奨しています<span class="sv-guide-only">。</span></span><br>アプリ内ブラウザで正常に動作しない場合は<br>SafariまたはChromeでお試しください<span class="sv-guide-only">。</span></p>
+        <p class="sv-contact-note">不具合のご報告・お問い合わせ<span>は</span><a class="sv-official-x" target="_blank" rel="noopener noreferrer">公式X<span class="sv-guide-only">を開く</span></a><span>まで</span></p>
+      </div>
+      <dialog id="sv-guide" aria-labelledby="sv-guide-title">
+        <h2 id="sv-guide-title">プレイのご案内</h2>
+        <form method="dialog"><button autofocus>閉じる</button></form>
+      </dialog>
     </div>
     <noscript>水煙VSを遊ぶには JavaScript が必要です</noscript>
   </main>
@@ -248,6 +259,15 @@
 
     // ページの版を確認中でも、画面と会話の設定をすぐ変えられるようにする。
     const sizing = document.querySelector(".sv-sizing");
+    // 表紙と案内で同じ説明・公式Xリンクを使い、対戦から戻ったときにも残す。
+    const guide = document.getElementById("sv-guide");
+    const guideCopy = document.querySelector(".sv-guide-copy");
+    document.querySelector(".sv-guide-open").onclick = () => {
+      guide.querySelector("form").before(guideCopy);
+      guide.showModal();
+    };
+    guide.onclose = () => { if (!guide.open) guide.before(guideCopy); };
+
     const sizeButtons = sizing.querySelectorAll("[data-size]");
     const quickButtons = document.querySelectorAll(".sv-quick");
     const quickKey = "suien_versus_quick";
@@ -294,7 +314,7 @@
     full.hidden = standalone;
     if (standalone) setFrame("normal");
     function updateFull() {
-      full.querySelector("span").textContent = expanded() ? "全画面を解除" : supported ? "全画面にする" : "全画面の案内";
+      full.querySelector(".sv-full-action").textContent = expanded() ? "を解除" : supported ? "にする" : "の案内";
       if (supported) full.setAttribute("aria-pressed", String(!!expanded()));
       else full.setAttribute("aria-haspopup", "dialog");
       if (expanded() && !beforeExpand) {

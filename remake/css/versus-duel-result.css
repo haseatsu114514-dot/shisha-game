@@ -878,6 +878,89 @@ body:has(.sv-duel-result) .vd-stamps > .vd-bubble:not(:empty) {
   .sv-dr-hint { grid-row: 5; padding: .15em .6em; line-height: 1.25; }
   .sv-dr-coins { grid-area: auto / 1 / auto / -1; }
 }
+/* 「練習」や「挑戦状」が同じ列に並ぶときも、続きの案内がタブ名を押し出さないようにする。 */
+@media (orientation: portrait) and (max-width: 430px) {
+  #versus .sv-dr-views button:has(small:not([hidden])) {
+    flex-direction: column;
+    gap: 0;
+    line-height: 1.1;
+  }
+  /* 顔枠が低い時は WIN と票数が重ならないドット書体のサイズを選ぶ。 */
+  @container dr-face (height < 76px) {
+    #versus .sv-dr-player.is-winner .sv-dr-face::after { font-size: 14px; }
+  }
+  @container dr-face (height < 58px) {
+    #versus .sv-dr-face strong { font-family: var(--dot-s); font-size: 28px; }
+  }
+  @container dr-face (height < 44px) {
+    #versus .sv-dr-face strong { font-family: var(--dot-m); font-size: 20px; }
+  }
+}
+/* 短い縦画面の開票は両脇の余白も使う。最終行まで読める高さを各票に割り当てる。 */
+@media (orientation: portrait) and (max-width: 430px) and (max-height: 690px) {
+  :root[data-vs-size] #versus:has(> .sv-duel-result) {
+    --sv-scale: 1;
+    --dot-s-size: 14px;
+    --sv-safe-t: 0px;
+    --sv-safe-b: 0px;
+    inset: env(safe-area-inset-top) 0 auto;
+    margin: 0;
+    width: 100%;
+    height: calc(var(--sv-height) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    scale: 1;
+  }
+  :root #versus .sv-duel-result:not(.is-comparing) {
+    --space: 3px;
+    padding-bottom: 0;
+    grid-template-rows: minmax(min-content,1fr) minmax(min-content,30cqh) var(--tap) var(--tap);
+    /* 高さが足りない時だけ、投票理由と操作列まで結果画面内でスクロール。 */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    & header { grid-template-rows: minmax(40px,1fr) auto auto; }
+    & h1.is-done { font-size: min(9.5cqw,7cqh); }
+    & .sv-dr-coins { padding-block: 1px; font-size: 12px; }
+    & .sv-dr-coins .sv-coin { width: 16px; height: 16px; }
+    & .sv-dr-tag { flex-wrap: wrap; }
+    & .sv-dr-hint { padding: 2px 5px; font-size: 12px; line-height: 1.25; }
+    & .sv-dr-talk { padding-block: 7px 2px; font-size: 12px; }
+    & .sv-dr-votes {
+      grid-template-rows: repeat(3,auto);
+      gap: 3px;
+    }
+    & .sv-dr-votes li {
+      grid-template-rows: auto auto;
+      min-height: 40px;
+      padding-block: 2px;
+      font-size: 12px;
+      line-height: 1.2;
+    }
+    & .sv-dr-votes strong { font-size: 13px; line-height: 1.22; }
+    & .sv-dr-votes li:not([data-seat="null"]) > b { font-family: var(--dot-m); font-size: 20px; }
+    & .sv-dr-votes li.is-scored { min-height: 44px; }
+    & .sv-dr-votes li.is-scored:has(.sv-dr-details) { grid-template-columns: var(--wing) 40px minmax(0,1fr) var(--wing); }
+    & .sv-dr-votes li:not(.is-scored) img { height: 31px; }
+    & .sv-dr-votes .is-scored .sv-dr-details { min-height: 18px; margin-bottom: 1px; }
+    & .sv-dr-record [data-seat] strong { font-family: var(--dot-m); font-size: 20px; }
+    & .sv-dr-record .won::after { font-size: 14px; }
+    & .sv-dr-shop b { font-family: var(--dot-s); font-size: 14px; }
+    & > .vd-stamp-open { padding-inline: 0; gap: 1px; }
+    @container versus (height < 450px) {
+      & { --space: 2px; }
+      &:has(> .vd-score) { --score-h: 23px; }
+      & .sv-dr-tag { line-height: 1.25; }
+      & .sv-dr-name { font-size: 13px; line-height: 1.1; padding-block: 1px 3px; }
+      & .sv-dr-talk { padding-block: 6px 1px; line-height: 1.2; }
+      & .sv-dr-talk p { padding-block: 0; }
+      & .sv-dr-hint { padding-block: 1px; line-height: 1.2; }
+      & .sv-dr-votes { gap: 2px; }
+      & .sv-dr-votes li:not(.is-scored) { min-height: 37px; }
+      & .sv-dr-votes i { gap: 0; }
+      & .sv-dr-votes i svg { width: 18px; height: 18px; }
+    }
+  }
+}
+
 .sv-dr-talk {
   grid-area: 4 / 1 / 5 / -1;
   display: grid;
@@ -956,11 +1039,13 @@ body:has(.sv-duel-result) .vd-stamps > .vd-bubble:not(:empty) {
   --pv-line: #a988df;
   --pv-soft: #423165;
   --pv-panel: #2a1c45;
+  --pv-top: max(10px, env(safe-area-inset-top));
+  --pv-bottom: max(10px, env(safe-area-inset-bottom));
   position: fixed;
-  inset: 0;
+  inset: var(--pv-top) 0 calc(100dvh - var(--sv-height) + var(--pv-bottom));
   width: min(calc(100% - 20px), 408px);
   max-width: none;
-  max-height: calc(100dvh - max(10px,env(safe-area-inset-top)) - max(10px,env(safe-area-inset-bottom)));
+  max-height: calc(var(--sv-height) - var(--pv-top) - var(--pv-bottom));
   box-sizing: border-box;
   margin: auto;
   padding: 0;
