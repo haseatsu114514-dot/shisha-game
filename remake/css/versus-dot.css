@@ -1,0 +1,77 @@
+/* 水煙VSの数字と短い英字（票・点・1P・店の名）は、ドットの書体 Jersey で出す（#6372）。
+   S は14px、M は20px、L は34pxの整数倍の時に、1ドットが画面の点へぴったり重なる。大きさはこの倍数だけを使う。
+   切り出しは tools/build_dot_font.py、ライセンスは fonts/OFL-Jersey.txt。
+   傾けるとドットが崩れるので、斜体の指定の中でも立った形が出るように italic へも同じ物を登録する。 */
+@font-face { font-family: "VS Dot S"; src: url("../fonts/Jersey10-Versus.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "VS Dot S"; src: url("../fonts/Jersey10-Versus.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "VS Dot M"; src: url("../fonts/Jersey15-Versus.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "VS Dot M"; src: url("../fonts/Jersey15-Versus.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "VS Dot L"; src: url("../fonts/Jersey25-Versus.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "VS Dot L"; src: url("../fonts/Jersey25-Versus.woff2") format("woff2"); font-weight: 100 900; font-style: italic; font-display: swap; }
+.versus {
+  --dot-s: "VS Dot S", var(--font);
+  --dot-m: "VS Dot M", var(--font);
+  --dot-l: "VS Dot L", var(--font);
+  --dot-s-size: max(14px, 12px / var(--sv-scale)); /* 幅390未満の端末は画面ごと縮むので、実寸12pxを下回らせない */
+  /* 矢印・✓・×などの型抜き。粒の数（右の注記）の整数倍の大きさで使う。angle と pencil は HackerNoon（vendor/hackernoon/SOURCES.txt） */
+  --dot-next: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 11' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM0 1h2v1h-2zM0 2h3v1h-3zM0 3h4v1h-4zM0 4h5v1h-5zM0 5h6v1h-6zM0 6h5v1h-5zM0 7h4v1h-4zM0 8h3v1h-3zM0 9h2v1h-2zM0 10h1v1h-1z'/%3E%3C/svg%3E"); /* 6×11 */
+  --dot-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 9' shape-rendering='crispEdges'%3E%3Cpath d='M10 0h2v1h-2zM9 1h3v1h-3zM8 2h3v1h-3zM7 3h3v1h-3zM0 4h2v1h-2zM6 4h3v1h-3zM0 5h3v1h-3zM5 5h3v1h-3zM1 6h6v1h-6zM2 7h4v1h-4zM3 8h2v1h-2z'/%3E%3C/svg%3E"); /* 12×9 */
+  --dot-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h2v1h-2zM8 0h2v1h-2zM0 1h3v1h-3zM7 1h3v1h-3zM1 2h3v1h-3zM6 2h3v1h-3zM2 3h6v1h-6zM3 4h4v2h-4zM2 6h6v1h-6zM1 7h3v1h-3zM6 7h3v1h-3zM0 8h3v1h-3zM7 8h3v1h-3zM0 9h2v1h-2zM8 9h2v1h-2z'/%3E%3C/svg%3E"); /* 10×10 */
+  --dot-swap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12' shape-rendering='crispEdges'%3E%3Cpath d='M10 0h2v1h-2zM10 1h4v1h-4zM0 2h14v1h-14zM0 3h16v1h-16zM10 4h4v1h-4zM10 5h2v1h-2zM4 6h2v1h-2zM2 7h4v1h-4zM0 8h16v1h-16zM2 9h14v1h-14zM2 10h4v1h-4zM4 11h2v1h-2z'/%3E%3C/svg%3E"); /* 16×12 */
+  --dot-angle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' shape-rendering='crispEdges'%3E%3Cpath d='M8 4h2v1h-2zM7 5h4v1h-4zM7 6h5v1h-5zM8 7h5v1h-5zM9 8h5v1h-5zM10 9h5v1h-5zM11 10h5v1h-5zM12 11h5v2h-5zM11 13h5v1h-5zM10 14h5v1h-5zM9 15h5v1h-5zM8 16h5v1h-5zM7 17h5v1h-5zM7 18h4v1h-4zM8 19h2v1h-2z'/%3E%3C/svg%3E"); /* 24×24 */
+  --dot-pencil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' shape-rendering='crispEdges'%3E%3Cpath d='M17 1h3v1h-3zM16 2h5v1h-5zM15 3h7v1h-7zM15 4h8v1h-8zM16 5h7v1h-7zM12 6h2v1h-2zM17 6h6v1h-6zM11 7h4v1h-4zM18 7h4v1h-4zM10 8h6v1h-6zM19 8h2v1h-2zM9 9h8v1h-8zM8 10h10v1h-10zM7 11h11v1h-11zM6 12h11v1h-11zM5 13h11v1h-11zM6 14h9v1h-9zM3 15h1v1h-1zM7 15h7v1h-7zM2 16h3v1h-3zM8 16h5v1h-5zM1 17h5v1h-5zM9 17h3v1h-3zM1 18h6v1h-6zM10 18h1v1h-1zM1 19h7v1h-7zM1 20h8v1h-8zM1 21h7v1h-7zM1 22h6v1h-6z'/%3E%3C/svg%3E"); /* 24×24 */
+}
+
+/* 14px：1P・2P・CPU・ON・店の名 */
+.versus :is(
+  .vd-side, .vd-info > b, .vd-row > b,
+  .vd-score b, .vd-score strong, .sv-dr-tag b,
+  .sv-rival .sv-label small, .sv-player b,
+  .sv-judges-sheet header span, .sv-sizing .sv-quick b
+) { font-family: var(--dot-s); font-size: var(--dot-s-size); letter-spacing: 0; }
+.versus .vd-choice::before, .versus .vd-choice::after { font-family: var(--dot-s); font-size: var(--dot-s-size); }
+
+/* 28px：票の行き先・勝ち抜いた数・勝者の札 */
+.versus :is(.sv-dr-votes li:not([data-seat="null"]) > b, .sv-tally b) { font-family: var(--dot-s); font-size: 28px; letter-spacing: 0; }
+.versus .sv-dr-player.is-winner .sv-dr-face::after { font-family: var(--dot-s); font-size: 28px; line-height: 1; }
+
+/* 20px：比べる点数・店の名 */
+.versus :is(.sv-dr-scores td, .sv-dr-work tr:nth-child(-n+6) td, .vd-select .vd-shop b) { font-family: var(--dot-m); font-size: 20px; letter-spacing: 0; }
+.versus .vd-select .vd-shop b:has(i) { font-size: min(4.8cqw, 18px); } /* 二行に分ける長い店名（日本語） */
+
+/* 68px：開票の大きな票数。顔の枠が低い時は、ドットの粗さを変えずに小さい形へ替える */
+.versus .sv-dr-face strong { font-family: var(--dot-l); font-size: 68px; }
+@container dr-face (height < 120px) { .versus .sv-dr-face strong { font-family: var(--dot-m); font-size: 40px; } }
+
+/* ストーリー：何戦目か・開票・結果 */
+.versus .sv-stage .sv-no small { font-family: var(--dot-m); font-size: 20px; letter-spacing: 0; }
+.versus .sv-stage .sv-no b { font-family: var(--dot-m); font-size: 40px; }
+.versus .sv-ballots :is(.ballot-event, .tournament-live) { font-family: var(--dot-s); font-size: var(--dot-s-size); letter-spacing: 0; }
+.versus .sv-ballots .ballot-lanes .ballot-score, .versus .sv-ballots .ballot-event b { font-family: var(--dot-m); font-size: 20px; letter-spacing: 0; }
+.versus .sv-ballots .sv-slip strong { font-family: var(--dot-m); font-size: 40px; letter-spacing: 0; }
+.versus .sv-ballots .sv-vote-total b { font-family: var(--dot-l); font-size: 68px; letter-spacing: 0; }
+.versus .sv-result :is(.sv-totals, .sv-report .sv-totals) b { font-family: var(--dot-m); font-size: 40px; letter-spacing: 0; }
+.versus .sv-result .sv-time b { font-family: var(--dot-s); font-size: 28px; letter-spacing: 0; }
+.versus .vd-profile .vd-rating strong { font-family: var(--dot-m); font-size: 20px; }
+
+/* 結果の「配合」「戦績」 */
+.versus .sv-dr-blend td:has(> i) { font-family: var(--dot-m); font-size: 20px; }
+.versus .sv-dr-package > div span { font-family: var(--dot-s); font-size: var(--dot-s-size); }
+.versus .sv-dr-package > div strong { font-family: var(--dot-m); font-size: 20px; }
+.versus .sv-dr-record [data-seat] strong { font-family: var(--dot-s); font-size: 28px; }
+.versus .sv-dr-record .won strong { font-family: var(--dot-m); font-size: 40px; }
+.versus .sv-dr-record .won::after { font-family: var(--dot-s); font-size: var(--dot-s-size); }
+.versus .sv-dr-shop b { font-family: var(--dot-m); font-size: 20px; letter-spacing: 0; }
+
+/* 調理の秒読み（3・2・1・GO!） */
+.versus .vtc .vtc-count { font-family: var(--dot-l); font-size: 68px; }
+
+/* 演出（js/versus/dot-fx.js）。1コマずつ縦に並べた絵を送る。1粒＝1px、遠目に見せる星と煙だけ2px */
+.sv-fx { position: absolute; pointer-events: none; image-rendering: pixelated; animation: sv-fx 1s both; }
+.sv-fx[data-fx="hit"] { width: 266px; height: 264px; translate: -50% -50%; animation-duration: .56s; animation-timing-function: steps(14, jump-none); }
+.sv-fx[data-fx="stars"] { z-index: 1; top: -83px; left: -80px; width: 240px; height: 218px; background-size: 240px auto; animation-duration: 1.45s; animation-timing-function: steps(29, jump-none); }
+[data-seat="1"] .sv-fx[data-fx="stars"] { left: auto; right: -80px; scale: -1 1; }
+.sv-fx[data-fx="fire"] { inset: auto 0 -19px; height: 61px; background-position-x: 50%; animation-duration: 2s; animation-timing-function: steps(20, jump-none); animation-iteration-count: infinite; }
+@container dr-face (height < 120px) { .sv-fx[data-fx="fire"] { bottom: -31px; } }
+@keyframes sv-fx { from { background-position-y: 0; } to { background-position-y: 100%; } }
+.sv-dr-face { isolation: isolate; }

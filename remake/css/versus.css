@@ -40,14 +40,7 @@ html, body { overscroll-behavior: none; }
 }
 /* Xの操作領域は390×690のまま。紙面の外にも煙と店の照明をつなぐ。 */
 .versus {
-  --sv-surround:
-    linear-gradient(90deg, #130c30a6, transparent 35% 65%, #130c30a6),
-    url("../img/ui/versus/rim.svg") center top / var(--sv-width) var(--sv-offset) no-repeat,
-    url("../img/ui/versus/rim.svg") center bottom / var(--sv-width) var(--sv-offset) no-repeat,
-    radial-gradient(ellipse 78% 23% at 20% 0%, #7647db80, transparent),
-    radial-gradient(ellipse 74% 22% at 83% 100%, #a038976b, transparent),
-    #100c26;
-  background: var(--sv-surround);
+  background: var(--sv-surround); /* 絵は versus-midnight.css */
 }
 .versus :is(#versus, .sv-ballots, .vt-shell) {
   box-shadow: 0 1px #ac83df91, 0 -1px #ac83df91, 0 0 25px #070219;
@@ -952,10 +945,11 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   position: absolute;
   right: 2.2cqw;
   bottom: 26%;
-  width: .54em;
-  height: .71em;
-  clip-path: var(--sv-arrow);
+  width: 6px;
+  height: 11px;
   background: var(--night);
+  -webkit-mask: var(--dot-next) center / 100% 100% no-repeat;
+  mask: var(--dot-next) center / 100% 100% no-repeat;
 }
 /* 博士戦は報酬の札が無く、ボタンが横いっぱいになる。1行で真ん中に置く。 */
 #versus .is-final .sv-judges-open { grid-auto-flow: column; place-content: center; font-size: max(var(--judge-min),4.3cqw); }
@@ -1086,7 +1080,18 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   border-block: 2px solid #fff7cd #ffb032;
   clip-path: polygon(4% 0,100% 0,96% 100%,0 100%);
 }
-#versus .sv-go::after { content: "▶"; position: absolute; right: 8%; top: 50%; transform: translateY(-50%); color: var(--night); font-size: .75em; }
+#versus .sv-go::after {
+  content: "";
+  position: absolute;
+  right: 8%;
+  top: 50%;
+  width: 12px;
+  height: 22px;
+  translate: 0 -50%;
+  background: var(--night);
+  -webkit-mask: var(--dot-next) center / 100% 100% no-repeat;
+  mask: var(--dot-next) center / 100% 100% no-repeat;
+}
 #versus .sv-back { background: #eee4ff; font-size: max(15px,4cqw); border-color: var(--paper) #c3a3f0 #bb98eb; }
 #versus button:active:not(:disabled) { filter: brightness(1.35); }
 .sv-wait { position: absolute; inset: auto 0 0; padding: 5cqh; background: var(--night); text-align: center; }
@@ -2200,7 +2205,7 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   border-radius: 50%;
   transform: none;
 }
-.sv-size svg { width: 1.4em; height: 1.4em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.sv-size svg { width: 24px; height: 24px; fill: currentColor; }
 #versus .sv-full {
   bottom: max(calc(var(--sv-notes-reserve) + 4px), 9.6cqh);
   left: 50%;
@@ -2327,7 +2332,8 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   border-width: 0 0 4px 4px;
   transform: rotate(-45deg) translateY(-4px);
 }
-.sv-sizing svg { width: 100%; stroke: currentColor; stroke-width: 2.5; fill: none; }
+.sv-sizing svg { width: 28px; height: 40px; margin: auto; fill: currentColor; }
+.sv-sizing .sv-quick svg { width: 32px; height: 28px; }
 .sv-sizing small { display: block; margin-top: .2em; font: 700 clamp(13px,3.65vw,14px)/1.35 var(--font); text-wrap: var(--tidy); }
 /* 会話は二択の画面サイズと独立したスイッチ。 */
 .sv-sizing button.sv-quick {
@@ -2373,12 +2379,13 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   padding: 0;
   background: white;
 }
-.sv-browser svg { fill: none; stroke: currentColor; stroke-width: 2.5; }
+.sv-browser svg { fill: currentColor; }
 .sv-browser :is(button,a) { gap: .36em; }
-.sv-browser :is(button,a) svg { width: 1.2em; height: 1.2em; }
+.sv-browser :is(button,a) svg { width: 24px; height: 24px; }
+.sv-browser form svg { width: 20px; height: 20px; }
 .sv-browser-tip { display: grid; grid-template-columns: 40px 1fr; gap: .6em; align-items: center; }
-.sv-browser-tip svg { width: 100%; color: #422171; }
-.sv-browser-tip .sv-out-arrow { stroke: #ffce42; stroke-width: 7; paint-order: stroke; }
+.sv-browser-tip svg { width: 40px; height: 46px; color: #422171; }
+.sv-browser-tip .sv-out-arrow { fill: #ffce42; }
 .sv-browser p { margin: 0; font-size: 14px; line-height: 1.45; text-wrap: var(--tidy); }
 .sv-browser-tip p { margin-top: .3em; font-weight: 700; color: #513d6a; }
 .sv-browser #sv-browser-warning {
@@ -2727,12 +2734,10 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   white-space: nowrap;
 }
 .sv-taste-scope { color: var(--gold); }
-.sv-taste-scope svg { width: 1.3em; height: 1.25em; fill: currentColor; }
+.sv-taste-scope svg { flex: none; }
 .sv-taste-key > span { height: 19px; }
 .sv-taste-key .sv-taste-common { border-left: 1px solid #79529e; }
 .sv-taste-key .sv-taste-order { gap: 1px; }
-.sv-taste-key .sv-demand { --mark: 18px; }
-.sv-taste-key .sv-demand[data-status="favorite"] { --mark: 15px; }
 .sv-judges-sheet table { width: 100%; padding: 8px; border-spacing: var(--gap); table-layout: fixed; }
 .sv-judges-sheet :is(th, td) { padding: 0; font-weight: 900; }
 .sv-judges-sheet thead td { width: 82px; color: var(--gold); text-align: center; vertical-align: bottom; padding-bottom: 9px; }
@@ -2765,41 +2770,36 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
 /* 絞り込み中は棚のタブと同じ黄色を、その系統の見出しに。 */
 .sv-judges-sheet tbody tr[aria-current] th { background: var(--gold); color: var(--ink); }
 .sv-judges-sheet tr[aria-current] th .sv-demand-line i { color: var(--ink); }
-/* 個人は枠なし。2個のときも1つの図柄として列幅に収める。 */
+/* 個人は枠なし、全体は枠つき。粒が崩れないよう、大きさは dot-icons.js の粒の数のまま変えない。 */
 .sv-demand {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   vertical-align: middle;
-  --mark: 17px;
-  --heart: #ff8dab;
-  --crack: #decfff;
-  --neutral: #f3edf9;
+  --heart: #ff7fa6;
+  --crack: #cdbcff;
+  --neutral: #fff;
 }
-.sv-demand svg { display: block; min-width: 0; width: var(--mark); height: var(--mark); fill: var(--heart); }
-.sv-demand .shine { fill: none; stroke: #fff5eb; stroke-width: 2.1; stroke-linecap: round; }
+.sv-demand svg { display: block; flex: none; }
+.sv-demand .heart { fill: var(--heart); }
 .sv-demand .crack { fill: var(--crack); }
 .sv-demand .dash { fill: var(--neutral); }
-.sv-demand[data-status="favorite"] svg { width: calc(1.82 * var(--mark)); height: calc(1.26 * var(--mark)); }
-.sv-judges-sheet tbody td .sv-demand {
-  --mark: 23px;
-  --heart: #c70b43;
-  --crack: #6335b4;
-  --neutral: #695579;
-  max-width: calc(100% - 8px);
-}
-.sv-judges-sheet table:has(thead th:nth-child(6)) tbody td .sv-demand {
-  --mark: clamp(19px, 7vw - 3.4px, 23px);
-}
+.sv-demand .light { fill: #fff4dc; }
+.sv-demand .star { fill: #ffd43f; }
+.sv-demand .shade { fill: #f09a1e; }
+.sv-demand .rim { fill: #4a1226; }
+.sv-demand .frame { fill: #fae4b3; }
+.sv-demand .well { fill: #231339; }
+.sv-judges-sheet tbody td .sv-demand { --heart: #c8164a; --crack: #5b2fc0; --neutral: #5d4a78; }
 /* 全体はタブと左端で同じ枠を使い、選択中は明暗を反転。 */
-.sv-overall svg { width: calc(2.28 * var(--mark)); }
-.sv-overall .frame { fill: #231339; stroke: #fae4b3; }
 .sv-judges-sheet tr[aria-current] th .sv-overall,
 .vtc-genres [aria-pressed="true"] .sv-overall {
   --heart: #b10840;
   --crack: #4a267f;
   --neutral: #45244e;
-  & .frame { fill: #fff4ce; stroke: #240e37; }
+  & .frame { fill: #240e37; }
+  & .well { fill: #fff4ce; }
+  & .light { fill: #ffc2d4; }
 }
 
 /* 配合では全体の人気を印と言葉で示す。0gの案内と1gからの内訳は同じ高さ。 */
@@ -2813,12 +2813,10 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
     row-gap: 3px;
   }
   & .vtc-genres .sv-overall {
-    --mark: 1.2em;
     gap: .15em;
     white-space: nowrap;
     font-weight: 900;
   }
-  & .vtc-genres .sv-overall:is([data-status="hot"], [data-status="even"]) { --mark: 1em; }
   & .vtc-genres [aria-pressed="false"] {
     & [data-status="hot"] { color: #ffdf84; }
     & [data-status="liked"] { color: #ffabcd; }
@@ -2929,10 +2927,9 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   display: flex; align-items: center; justify-content: center;
   line-height: 1.25; letter-spacing: -.05em;
 }
-.sv-demand-line i { color: var(--taste); width: 15px; flex: none; }
+.sv-demand-line i { color: var(--taste); width: 16px; flex: none; }
 .sv-judges-sheet tbody th .sv-demand {
   display: flex;
-  --mark: clamp(15px, calc(var(--row) - 17px), 19px);
   margin-top: 2px;
 }
 .sv-judges-sheet svg { display: block; }
@@ -2948,7 +2945,7 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
 .sv-judges-sheet tbody b { display: block; font-size: 14px; line-height: 1.4; white-space: nowrap; }
 .sv-judges-sheet [data-level="大好き"] {
   color: #972048;
-  background: linear-gradient(115deg, #fff7 18%, transparent 18.5%), #ffe57a;
+  background: linear-gradient(112deg, #ff6d9b 30%, #e8316c 30%);
 }
 .sv-judges-sheet [data-level="好き"] { background: #ffebf2; color: #ad2254; }
 .sv-judges-sheet [data-level="苦手"] { background: #e8e1ff; color: #533297; }
@@ -3029,8 +3026,6 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
 @media (max-height: 680px) {
   .sv-taste-key { padding: 1px 2px; row-gap: 1px; margin-bottom: 1px; }
   .sv-taste-key > span { height: 17px; }
-  .sv-taste-key .sv-demand { --mark: 16px; }
-  .sv-taste-key .sv-demand[data-status="favorite"] { --mark: 14px; }
   .sv-judges-sheet thead b { font-size: 12px; letter-spacing: -.04em; }
   .sv-judges-sheet thead b.is-long { font-size: 12px; letter-spacing: 0; white-space: normal; line-height: 1.15; }
   .sv-judges-sheet header { padding-block: 4px; }
@@ -3353,9 +3348,9 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
 }
 .kk-hint::before {
   content: "";
-  width: 4cqw;
-  height: 6cqw;
-  background: url("../img/ui/versus/spark.svg") center / contain no-repeat;
+  width: 17px;
+  height: 24px;
+  background: url("../img/ui/versus/spark-24.svg") center no-repeat;
 }
 .sv-gacha-coach { font-size: max(12px, 4.1cqw); }
 .sv-gacha-coach img { width: 12cqw; height: 12cqw; object-fit: contain; }

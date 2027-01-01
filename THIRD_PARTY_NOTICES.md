@@ -12,6 +12,7 @@
 | 素材 | 著作権表示 | ライセンス | 配布元 | 全文 | 使っている所と改変 |
 |---|---|---|---|---|---|
 | Phosphor Icons 2.1.1 | Copyright (c) 2023 Phosphor Icons | MIT License | https://github.com/phosphor-icons/core | [LICENSE-PhosphorIcons.txt](remake/js/core/LICENSE-PhosphorIcons.txt)・[水煙VSの音量の印](remake/vendor/phosphor/LICENSE.txt) | 共通の印 `remake/js/core/ui-icons.js`、`remake/css/base.css` の `--ic-*` と記号の書体（矢印・ハート・星・三角・チェックなど20字）。使う形だけを抜き出し、枠を24×24へ縮めた。色は画面ごとに付ける。硬貨と心の声の印は形を組み合わせ、記号の書体は文字の太さに合わせて線を太らせた |
+| Pixel Icon Library 1.1.0 | HackerNoon | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)（配布元の表記は「CC 4.0」） | https://github.com/hackernoon/pixel-icon-library | [SOURCES.txt](remake/vendor/hackernoon/SOURCES.txt) | 水煙VSの操作の印 `remake/js/versus/dot-icons.js`・`remake/versus.html`・`remake/css/versus-dot.css`。色を画面に合わせ、ハートに明るい点を足し、矢印は左右反転でも使う |
 
 ## 書体
 
@@ -26,12 +27,19 @@
 | Yomogi | Copyright 2020 The Yomogi Project Authors | https://github.com/satsuyako/YomogiFont | [OFL-Yomogi.txt](remake/fonts/OFL-Yomogi.txt) |
 | Mochiy Pop One | Copyright 2020 The MochiyPop Project Authors | https://github.com/fontdasu/Mochiypop | [OFL-MochiyPopOne.txt](remake/fonts/OFL-MochiyPopOne.txt) |
 | Barlow Condensed | Copyright 2017 The Barlow Project Authors | https://github.com/jpt/barlow | [OFL-BarlowCondensed.txt](remake/fonts/OFL-BarlowCondensed.txt) |
+| Jersey 10・15・25（水煙VSの数字と英字） | Copyright 2023 The Soft Type Project Authors | https://github.com/scfried/soft-type-jersey | [OFL-Jersey.txt](remake/fonts/OFL-Jersey.txt) |
 
 次の書体だけは M+ FONTS の独自のライセンス（自由に使用・改変・再配布でき、商用もよい。無保証）。
 
 | 素材 | 著作権表示 | 配布元 | 全文 |
 |---|---|---|---|
 | PixelMplus12（水煙VSの見出し） | Copyright (C) 2002-2013 M+ FONTS PROJECT（ドット版：itouhiro） | https://github.com/itouhiro/PixelMplus | [LICENSE-PixelMplus.txt](remake/fonts/LICENSE-PixelMplus.txt) |
+
+## 演出
+
+| 素材 | 作者 | ライセンス | 配布元 | 全文 | 使っている所と改変 |
+|---|---|---|---|---|---|
+| Free VFX asset pack | CodeManu | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)（作者の表記は不要） | https://opengameart.org/content/free-vfx-asset-pack | [SOURCES.txt](remake/vendor/codemanu/SOURCES.txt) | 水煙VSの票と勝利の演出 `remake/img/ui/versus/fx-*.webp`。コマを縦に並べ直し、色と色数を変えた |
 
 ## 処理
 

@@ -7,6 +7,7 @@ const OFL = "SIL Open Font License 1.1";
 const CREDITS = [
   ["アイコン", [
     ["Phosphor Icons 2.1.1", "Phosphor Icons", "MIT License", "github.com/phosphor-icons/core", "必要な形だけを使い 色・太さ・大きさを調整"],
+    ["Pixel Icon Library 1.1.0", "HackerNoon", "CC BY 4.0（creativecommons.org/licenses/by/4.0）", "github.com/hackernoon/pixel-icon-library", "水煙VSの印に使用 色を変え 一部の形を調整"],
   ]],
   ["書体", [
     ["Noto Sans JP", "Adobe・Google", OFL, "github.com/notofonts/noto-cjk"],
@@ -16,7 +17,11 @@ const CREDITS = [
     ["Yomogi", "The Yomogi Project Authors", OFL, "github.com/satsuyako/YomogiFont"],
     ["Mochiy Pop One", "The MochiyPop Project Authors", OFL, "github.com/fontdasu/Mochiypop"],
     ["Barlow Condensed", "The Barlow Project Authors", OFL, "github.com/jpt/barlow"],
+    ["Jersey", "The Soft Type Project Authors", OFL, "github.com/scfried/soft-type-jersey"],
     ["PixelMplus12", "itouhiro・M+ FONTS PROJECT", "M+ FONTS License", "github.com/itouhiro/PixelMplus"],
+  ]],
+  ["演出", [
+    ["Free VFX asset pack", "CodeManu", "CC0 1.0", "opengameart.org/content/free-vfx-asset-pack", "水煙VSの票と勝利の演出に使用 色と並べ方を調整"],
   ]],
   ["文章の改行・QRコード", [
     ["BudouX", "Google LLC", "Apache License 2.0", "github.com/google/budoux"],
