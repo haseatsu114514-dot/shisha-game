@@ -9,6 +9,18 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2027-01-01 水煙VSに、ドット調に合う無料素材を当てる（VSD01〜05、#6372）
+
+候補は実画面に当てて見せ、オーナーが「決めて欲しいことは全部推奨で」と決めた。数字と短い英字は Jersey、操作の印は HackerNoon Pixel Icon Library、演出は CodeManu の Free VFX asset pack。パネルの枠は今のまま。出典とライセンスは [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)。
+
+| ID | 状態 | オーナー要望・対応 |
+|---|---|---|
+| VSD01 | ✅ 候補を提出 | **「フリー素材で質が良いやつを当てはめれると良いと思ってる。候補を考えて。ドットテイストではあるからバーサスはそこも考慮して」** → 書体・印・演出・枠を実画面で比べ、組み合わせを1つに絞って出した |
+| VSD02 | ✅ 本PR | **「決めて欲しいことは全部推奨で」**（数字の書体） → 票・点・1P・店の名を Jersey に替えた（`remake/css/versus-dot.css`）。1ドットが画面の点に重なる大きさ（14・20・34pxの整数倍）だけを使う |
+| VSD03 | ✅ 本PR | **「好きと大好きのアイコンは分けたい　大好きを星とか別のにしたり」** → 好きはハート、大好きは金の星。審査員データ・味のタブ・凡例・味方の一言をそろえた |
+| VSD04 | ✅ 本PR | **「決めて欲しいことは全部推奨で」**（印） → 設定・全画面・閉じる・矢印・味・工程・票の理由・炭の印をドットの形に（`remake/js/versus/dot-icons.js`）。「完成品質」は星から✓の印へ替え、大好きの星と混ざらないようにした。上下の帯は選手選択と同じ街並み |
+| VSD05 | 📥 次のPR | **同上**（演出） → 票が入った時の当たり、WINの星、総合勝利の炎 |
+
 ## 2027-01-01 水煙VSのステージ: くじ・カード・対戦での共有・常連10人（VSF76〜79）
 
 | ID | 状態 | オーナー要望・対応 |

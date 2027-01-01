@@ -19,6 +19,7 @@ import { openChallenge } from "./ghost.js";
 import { canPracticeVote, openVotePractice } from "./vote-practice.js";
 import { expressionArt } from "./duel-portraits.js";
 import { judgePortrait } from "./guests.js";
+import { dot, tasteDot } from "./dot-icons.js";
 import { withDuelPortraits } from "./duel-judge-art.js";
 import { GENRES } from "../core/flavor-genres.js";
 import { FIGHTER_NAMES as names, FINAL, FLAVORS, LEAF_TASTES, RIVALS, duelStage, favoriteTaste, shortFlavor } from "./rules.js";
@@ -32,7 +33,7 @@ const number = n => n == null ? "─" : String(Math.round(n * 10) / 10);
 const decisions = {
   "甲乙つけがたい": {
     label: "同点",
-    path: "M3 6h18v4H3zm0 8h18v4H3z",
+    mark: "equal",
     lines: {
       "ブロンドマン": "どっちも至高だ",
       "自称オーナーと仲良い": "なるの友達でも 決められない",
@@ -50,7 +51,7 @@ const decisions = {
   },
   "一台を仕上げた": {
     label: "完成",
-    path: "M1 12l4-4 5 5L20 3l4 4-14 14z",
+    mark: "yes",
     lines: {
       "ブロンドマン": "ブロンド 輝いた！",
       "自称オーナーと仲良い": "なるの店で 一服だ",
@@ -68,7 +69,7 @@ const decisions = {
   },
   "どちらも提供できず": {
     label: "未提供",
-    path: "M2 5l3-3 7 7 7-7 3 3-7 7 7 7-3 3-7-7-7 7-3-3 7-7z",
+    mark: "no",
     lines: {
       "ブロンドマン": "ブロンド まだかな",
       "自称オーナーと仲良い": "仲良しでも 待てるさ",
@@ -86,7 +87,7 @@ const decisions = {
   },
   "技術点が上": {
     label: "技術",
-    path: "M12 1c1 5-5 6-4 12-2-1-2-3-2-4C0 17 6 23 12 23s12-7 6-16q0 3-2 4c1-4-1-8-4-10Zm0 12c0 3-4 4-3 7q3 3 6 0 1-3-3-7Z",
+    mark: "flame",
     lines: {
       "ブロンドマン": "この腕 まぶしいね",
       "自称オーナーと仲良い": "なるの見る目は確かだ",
@@ -104,7 +105,7 @@ const decisions = {
   },
   "味が好みに近い": {
     label: "味",
-    path: "M2 20C6 12 11 10 16 7Q10 9 6 13C5 3 17 5 22 1c0 16-7 19-14 16l-4 5Z",
+    mark: "leaf",
     lines: {
       "ブロンドマン": "ブロンドに合う味",
       "自称オーナーと仲良い": "口の中 すっきり",
@@ -122,7 +123,7 @@ const decisions = {
   },
   "吸い感が好みに近い": {
     label: "吸い感",
-    path: "M2 11h12a5 5 0 1 0-5-6l3 .6A2 2 0 1 1 14 8H4Zm0 5h15a2 2 0 1 1-2 2.4l-3 .6a5 5 0 1 0 5-6H4Zm0 5h7l1-3H4Z",
+    mark: "wind",
     lines: {
       "ブロンドマン": "至高のひと吸い！",
       "自称オーナーと仲良い": "風が吹いたな",
@@ -145,7 +146,7 @@ function comment(slip, guest, reason) {
   const line = decision?.lines[guest.alias] ?? guest.lines?.[Object.keys(decisions).indexOf(reason)];
   if (!line) return slip.append(el("strong", reason));
   slip.append(el("strong", line), el("i", { title: reason, "aria-label": reason, role: "img" }, [
-    el("div", { html: `<svg viewBox="0 0 24 24"><path d="${decision.path}" fill="currentColor" fill-rule="evenodd"/></svg>` }),
+    el("div", { html: dot(decision.mark) }),
     decision.label,
   ]));
 }
@@ -169,12 +170,12 @@ function balanceTable(parts, marks) {
 
 // 作業台の順に、左右のゲージの間で工程を示す。
 const steps = {
-  water: ["水入れ（参考）", "M12 1C9 6 4 10 4 15a8 8 0 0 0 16 0C20 10 15 6 12 1Zm-5 13h2q0 4 4 4v2q-6 0-6-6Z"],
-  quality: ["完成品質", "M12 1 15 8 23 9 17 15 18 23 12 19 6 23 7 15 1 9 9 8z"],
-  holes: ["穴あけ", "M2 12a10 10 0 1 1 20 0 10 10 0 1 1-20 0Zm6-6v3h3V6zm6 0v3h3V6zm-9 5v3h3v-3zm6 0v3h3v-3zm6 0v3h3v-3zm-9 5v3h3v-3zm6 0v3h3v-3z"],
-  heat: ["炭焼き", decisions["技術点が上"].path],
-  steam: ["雑念回避", "M10 3h4v4h-4zM3 10h4v4H3zm14 0h4v4h-4zM6 21l6-12 6 12-6-3z"],
-  pull: ["吸い出し", decisions["吸い感が好みに近い"].path],
+  water: ["水入れ（参考）", "water"],
+  quality: ["完成品質", "check"],
+  holes: ["穴あけ", "holes"],
+  heat: ["炭焼き", "flame"],
+  steam: ["雑念回避", "steam"],
+  pull: ["吸い出し", "wind"],
 };
 
 // 末尾の「ド」「ル」だけを次の行に残さず、狭い時は器の種類の前で折る。
@@ -187,8 +188,8 @@ function inspectBlend(id, grams) {
   const name = FLAVORS[id];
   judgeDialog(name + "の配合", [
     el("header", [el("h2", "配合"), el("div.sv-dr-genres", LEAF_TASTES[id].map(key => {
-      const { icon, color, name } = GENRES[key];
-      return el("span", { style: { color }, html: `<svg aria-hidden="true" viewBox="0 0 24 24">${icon}</svg>${name}` });
+      const { color, name } = GENRES[key];
+      return el("span", { style: { color }, html: tasteDot(key) + name });
     }))]),
     el("div.sv-dr-package", [
       flavorPackageArt(id, 1, { unit: "em", fallback: () => el("i") }),
@@ -218,8 +219,7 @@ function recipes(entries, players, sound, hiddenMix) {
       ]);
     }
     const art = leaf && flavorPackageArt(leaf, 1.85, { unit: "em", fallback: () => document.createDocumentFragment() });
-    const mark = step && el("span", { "aria-hidden": "true",
-      html: `<svg viewBox="0 0 24 24"><path d="${step}" fill-rule="evenodd" fill="currentColor"/></svg>` });
+    const mark = step && el("span", { html: dot(step) });
     const heading = leaf ? el("button.sv-dr-inspect", {
       type: "button", "aria-haspopup": "dialog", "aria-label": FLAVORS[leaf] + "の配合を拡大",
       onclick: () => { sound("cursor"); inspectBlend(leaf, cells); },
@@ -435,18 +435,13 @@ export async function showDuelResult({ canSelect, players, entries, result, riva
   const record = seriesWinner(series) !== null && series.rounds?.length === series.shops.length
     ? scorecard(series) : null;
   // 開票箱、葉の箱、炭、優勝杯。選択中の札に合わせてインクの色を反転する。
-  const symbols = [
-    "M3 12h5l-1-2H4L2 15h20l-2-5h-3l-1 2h4 M2 17h20v5H2z M7 6l8-4 3 6-4 5h-4z",
-    "M3 5l9-3 9 3-9 3z M3 7l8 3v12l-8-3z M13 10l8-3v12l-8 3z",
-    "M2 14h20l-4 7H6z M5 12L3 6l6-2 2 6z M13 10l2-7 6 2-2 7z",
-    "M5 2h14v2h4v4a6 6 0 0 1-6 6h-1l-2 2v3h4v3H6v-3h4v-3l-2-2H7a6 6 0 0 1-6-6V4h4zM5 6H3v2q0 3 3 4zm14 0-1 6q3-1 3-4V6z",
-  ];
+  const symbols = ["vote", "box", "coal", "trophy"];
   const labels = ["投票", "配合", "工程"];
   if (record) labels.push("戦績");
   const views = el("div.sv-dr-views", { role: "group", "aria-label": record ? "最後の一台と戦績" : "二人の一台を比べる", hidden: true },
     labels.map((text, i) => el("button", {
       type: "button", "aria-pressed": String(i === 0), onclick: () => { sound("cursor"); display(i); },
-    }, [el("span", { "aria-hidden": "true", html: `<svg viewBox="0 0 24 24"><path d="${symbols[i]}" fill="currentColor"/></svg>` }), text])));
+    }, [el("span", { html: dot(symbols[i]) }), text])));
   if (canPracticeVote({ entries, friend, ghost, series })) {
     const practice = el("button.sv-dr-practice-open", {
       type: "button", "aria-haspopup": "dialog", "aria-label": "一票を取り返す練習",

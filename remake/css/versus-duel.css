@@ -154,23 +154,24 @@
 .vd-select .vd-player[aria-pressed="true"] .vd-side::before {
   content: "";
   display: inline-block;
-  width: .55em;
-  height: .75em;
+  width: 6px;
+  height: 11px;
   margin-right: .35em;
-  clip-path: polygon(0 0,100% 50%,0 100%);
   background: currentColor;
+  -webkit-mask: var(--dot-next) center / 100% 100% no-repeat;
+  mask: var(--dot-next) center / 100% 100% no-repeat;
 }
 /* 絵で席を切り替える時は、操作中の三角に対し、もう一方に往復矢印を置く。 */
 .vd-select button.vd-player[aria-pressed="false"] .vd-side::before {
   content: "";
   display: inline-block;
-  width: 1.25em;
-  height: 1em;
+  width: 16px;
+  height: 12px;
   margin-right: .4em;
   vertical-align: -.12em;
   background: currentColor;
-  clip-path: polygon(0 20%,65% 20%,65% 0,100% 30%,65% 60%,65% 40%,0 40%,
-                     0 20%,0 70%,35% 40%,35% 60%,100% 60%,100% 80%,35% 80%,35% 100%,0 70%);
+  -webkit-mask: var(--dot-swap) center / 100% 100% no-repeat;
+  mask: var(--dot-swap) center / 100% 100% no-repeat;
 }
 @container versus (height >= 660px) {
   /* 顔の上に独立した切替帯。帽子と髪飾りのため、絵は帯の下から描く。 */
@@ -235,7 +236,7 @@
 .vd-style i span:nth-child(2) { color: #fff9ee; }
 .vd-player:is([data-char="naru"],[data-char="adam"],[data-char="kuraudo"]) .vd-style svg { display: none; }
 .vd-style strong { order: -1; }
-.vd-style svg { display: block; width: 1.21em; color: var(--ink); }
+.vd-style svg { display: block; color: var(--ink); }
 /* 初期選手は3列×2段、くじの7人は顔札で1段。 */
 .vd-cast {
   display: grid;
@@ -335,11 +336,11 @@
   content: "";
   position: absolute;
   right: 4%;
-  width: .4em;
-  height: 1.25em;
-  rotate: 43deg;
+  width: 24px;
+  height: 24px;
   background: #6f4885;
-  clip-path: polygon(0 0,100% 0,100% 84%,50% 100%,0 84%,0 22%,100% 22%,100% 14%,0 14%);
+  -webkit-mask: var(--dot-pencil) center / 100% 100% no-repeat;
+  mask: var(--dot-pencil) center / 100% 100% no-repeat;
   pointer-events: none;
 }
 .vd-name:focus-within::after { display: none; }
@@ -386,11 +387,12 @@
 .vd-select .vd-series button[aria-pressed="true"]::before {
   content: "";
   display: inline-block;
-  width: .9em;
-  height: .8em;
+  width: 12px;
+  height: 9px;
   margin-right: .3em;
   background: currentColor;
-  clip-path: polygon(0 48%,17% 29%,40% 55%,83% 0,100% 18%,40% 100%);
+  -webkit-mask: var(--dot-check) center / 100% 100% no-repeat;
+  mask: var(--dot-check) center / 100% 100% no-repeat;
 }
 #versus .vd-select footer .sv-back { letter-spacing: .02em; }
 .vd-select .vd-stage { margin-top: .5cqh; }
@@ -400,10 +402,11 @@
   content: "";
   display: inline-block;
   margin-left: .3em;
-  width: .53em;
-  height: .78em;
+  width: 6px;
+  height: 11px;
   background: currentColor;
-  clip-path: polygon(0 0,100% 50%,0 100%);
+  -webkit-mask: var(--dot-next) center / 100% 100% no-repeat;
+  mask: var(--dot-next) center / 100% 100% no-repeat;
 }
 .vd-select .vd-shop b { padding-right: 0; line-height: 1.2; }
 .vd-select .vd-shop .vd-scene { mask-image: linear-gradient(95deg, #0002 15%, #0006 52%, black 86%); }
@@ -423,12 +426,13 @@
 .vd-arrow::before {
   display: block;
   content: "";
-  width: 3.1cqw;
-  height: 5cqw;
+  width: 24px;
+  height: 24px;
   margin: auto;
-  clip-path: polygon(0 0,30% 0,100% 50%,30% 100%,0 100%,62% 50%);
   scale: -1 1;
   background: var(--yellow);
+  -webkit-mask: var(--dot-angle) center / 100% 100% no-repeat;
+  mask: var(--dot-angle) center / 100% 100% no-repeat;
 }
 .vd-arrow.next::before { scale: 1; }
 #versus .vd-select .vd-arrow { background: #443767; box-shadow: inset 0 1px #9485c8, inset 0 -3px #30244e; }
@@ -440,13 +444,6 @@
 #versus .vd-select footer button { border: 0; clip-path: var(--sv-notches); }
 #versus .vd-select footer .sv-go { box-shadow: var(--sv-gilt); }
 #versus :is(.vd-select,.sv-duel-result) footer .sv-back { box-shadow: inset 0 2px white, inset 0 -4px #b699da; border: 0; }
-#versus .vd-select footer .sv-go::after {
-  content: "";
-  width: .64em;
-  height: .87em;
-  background: var(--night);
-  clip-path: polygon(0 0,100% 50%,0 100%);
-}
 #versus .vd-shop {
   position: relative;
   flex: 1;
@@ -514,7 +511,16 @@
 .vd-conditions span:first-child { color: var(--gold); }
 .vd-conditions span + span { padding-inline-start: .5em; border-inline-start: 1px solid #aa97de; }
 .vd-settings[data-cpu] > b { flex: none; white-space: nowrap; }
-.vd-settings[data-cpu] > b::after { content: " ▶"; font-size: .7em; }
+.vd-settings[data-cpu] > b::after {
+  content: "";
+  display: inline-block;
+  margin-left: .4em;
+  width: 6px;
+  height: 11px;
+  background: currentColor;
+  -webkit-mask: var(--dot-next) center / 100% 100% no-repeat;
+  mask: var(--dot-next) center / 100% 100% no-repeat;
+}
 #versus .vd-select footer .sv-go { padding-right: 4cqw; }
 #versus .vd-select footer .sv-go::after { right: 6%; }
 
@@ -1137,7 +1143,7 @@
 .vd-maker i { display: flex; align-items: center; font-style: normal; }
 .vd-maker i strong { order: -1; color: #ffdf70; margin-right: .12em; }
 .vd-maker i:last-child strong { color: #d9b3ff; }
-.vd-maker svg { display: block; width: 1.12em; margin-right: .14em; color: var(--ink); }
+.vd-maker svg { display: block; margin-right: 1px; color: var(--ink); }
 .vtc[data-step="mix"] .vtc-coach .vtc-say:has(.vd-maker) {
   padding: 0;
   overflow: hidden;
@@ -1329,7 +1335,6 @@ body > .vd-score > b { font-size: 1.3em; }
   border: 2px solid #ffdf60; border-radius: 14px; background: #391565;
   color: #ffeb80; font: 900 12px/1 var(--font); box-shadow: 0 3px #190d2d;
 }
-.vd-stamp-open svg { width: 26px; }
 .vd-stamps > .vd-stamp-open { position: absolute; left: 56%; top: max(6px, env(safe-area-inset-top)); }
 body:has(.battle-vs) .vd-stamps > .vd-stamp-open { left: auto; right: 3%; }
 body:has(.vd-lobby) .vd-stamps > .vd-stamp-open { left: 50%; translate: -50%; top: 24%; }

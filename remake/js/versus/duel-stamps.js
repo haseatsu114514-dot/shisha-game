@@ -2,6 +2,7 @@ import { el } from "../core/util.js";
 import { STAMPS, MAX_TAPS, STAMP_WINDOW, validStamp } from "./stamps.js";
 import { playStampSound } from "./stamp-sound.js";
 import { duelFaceUrl } from "./duel-face.js";
+import { dot } from "./dot-icons.js";
 import { hasDotPortrait } from "./guests.js";
 
 const KEY = "suien_vs_stamp_mute";
@@ -37,7 +38,7 @@ export function createStamps(players, side, room) {
   try { muted = localStorage.getItem(KEY) === "1"; } catch { /* この試合だけ */ }
   const bubble = el("div.vd-bubble", { role: "status" });
   const trigger = el("button.vd-stamp-open", { type: "button", "aria-label": "スタンプ", "aria-haspopup": "dialog",
-    html: '<svg viewBox="0 0 32 28" aria-hidden="true"><path fill="currentColor" d="M2 5Q2 1 7 1H25Q30 1 30 6V16Q30 21 25 21H14L6 27L7 21Q2 21 2 16Z"/><path stroke="#36184d" stroke-width="3" stroke-linecap="round" d="M9 11h.2m6.8 0h.2m6.8 0h.2"/></svg><b>スタンプ</b>' });
+    html: dot("message") + "<b>スタンプ</b>" });
   const mute = el("button", { type: "button", onkeydown(event) {
     // 一覧を開いたEnterのリピートで、先頭にある受信設定を切り替えない。
     if (event.key === "Enter" && event.repeat) event.preventDefault();

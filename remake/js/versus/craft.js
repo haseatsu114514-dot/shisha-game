@@ -48,7 +48,7 @@ function coachFor(cs, { first, retry, judges, avatar, review = false }) {
     if (first) return `予想は「${label}」ですッ！\n` + (n ? `好みが合うのは${n}人です♪` : "好みが合う人はいませんね〜");
     return `予想は「${label}」\n` + (n ? `好みが合うのは${n}人だ` : "好みが合う人はいないな");
   };
-  const mixTip = line("mix", "枠のハートはみんなの好み！\n斜め2つの方が強いですッ♪", "枠内は全体の好みだ\n斜め2つの方が強いぞ");
+  const mixTip = line("mix", "枠の中はみんなの好み！\nハートより星が強いですッ♪", "枠内は全体の好みだ\nハートより星が強いぞ");
   const clearArea = Number.isFinite(refreshEffect(cs).radius) ? "ハートの周り" : "画面全体";
   function lesson(brief, instructions, compact = !review && (retry || !!voice)) {
     const lines = compact ? [[instructions[0][0], brief]] : instructions;
@@ -71,7 +71,7 @@ function coachFor(cs, { first, retry, judges, avatar, review = false }) {
       ["summary", voice.summary(MIX_LIMIT)],
     ] : [
       ["shelf", first ? "葉を押すと1g！ 箱の印が 味の種類ですよ〜♪" : "葉を押すと1g 箱の印が味の種類だ"],
-      ["genres", first ? "斜めのハート2つが好評ですッ！\nタブで味を絞れますよ〜♪" : "斜めのハート2つが好評だ\nタブで味を絞り込もう"],
+      ["genres", first ? "星の味が大人気ですッ！\nタブで味を絞れますよ〜♪" : "星の味が大人気だ\nタブで味を絞り込もう"],
       ["selected", first ? `最大${MIX_LIMIT}種類！ ＋と−で合計12gですッ！` : `${MIX_LIMIT}種類まで ＋と−で合計12gにしよう`],
     ], !voice && retry),
     pack: lesson(line("pack", "水と詰め方と穴 三つの合わせ技ですッ！", "吸い感は 水・詰め方・穴の合わせ技だ"), [

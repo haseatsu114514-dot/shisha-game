@@ -7,6 +7,7 @@ const OFL = "SIL Open Font License 1.1";
 const CREDITS = [
   ["アイコン", [
     ["Phosphor Icons 2.1.1", "Phosphor Icons", "MIT License", "github.com/phosphor-icons/core", "必要な形だけを使い 色・太さ・大きさを調整"],
+    ["Pixel Icon Library 1.1.0", "HackerNoon", "CC BY 4.0（creativecommons.org/licenses/by/4.0）", "github.com/hackernoon/pixel-icon-library", "水煙VSの印に使用 色を変え 一部の形を調整"],
   ]],
   ["書体", [
     ["Noto Sans JP", "Adobe・Google", OFL, "github.com/notofonts/noto-cjk"],

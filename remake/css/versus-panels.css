@@ -51,7 +51,13 @@
   clip-path: polygon(6% 4%, 100% 0, 94% 95%, 0 100%);
 }
 .sv-sizing form button::before, .vd-options-close::before {
-  content: "×" / "";
+  content: "";
+  width: 10px;
+  height: 10px;
+  margin-right: 1px;
+  background: currentColor;
+  -webkit-mask: var(--dot-close) center / 100% 100% no-repeat;
+  mask: var(--dot-close) center / 100% 100% no-repeat;
 }
 #versus .vd-options .vd-options-close:focus-visible {
   outline-color: currentColor;

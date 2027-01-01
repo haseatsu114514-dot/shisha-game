@@ -10,10 +10,11 @@
   --enamel: #3a206b;
   --silver: #e7ddff;
   --brass-line: linear-gradient(105deg,#a45d38,#fff4bd 26%,#f8b441 48%,#ffeab4 78%,#90512d);
+  /* 上下の帯は、選手選択と同じ街並み。上が屋上、下が路地。 */
   --sv-surround:
-    url("../img/ui/versus/rim.svg") center top / var(--sv-width) var(--sv-offset) no-repeat,
-    url("../img/ui/versus/rim.svg") center bottom / var(--sv-width) var(--sv-offset) no-repeat,
-    radial-gradient(ellipse at 50% 30%,#522491,#110928 77%);
+    url("../img/ui/versus/rooftop.svg") center top / var(--sv-width) var(--sv-offset) no-repeat,
+    var(--alley) center bottom / var(--sv-width) var(--sv-offset) no-repeat,
+    #100922;
 }
 #versus :is(.sv-select,.vd-select,.sv-result,.sv-duel-result) {
   --sv-coal: var(--ink-night);
@@ -77,8 +78,9 @@
   letter-spacing:.015em;
 }
 #versus :is(.sv-select,.vd-select) h1::before {
-  width:.69em;
-  background:url("../img/ui/versus/spark.svg") center / contain no-repeat;
+  width:17px;
+  height:24px;
+  background:url("../img/ui/versus/spark-24.svg") center no-repeat;
 }
 #versus .sv-rival[aria-pressed="false"]:enabled {
   border-color:#8d72c2;
@@ -119,7 +121,7 @@
   left:11%;
   height:76%;
   width:8%;
-  background:url("../img/ui/versus/spark.svg") center / contain no-repeat;
+  background:url("../img/ui/versus/spark-32.svg") center no-repeat;
   filter:drop-shadow(1px 1px #241040);
 }
 #versus .sv-play:active .sv-start,
@@ -353,7 +355,7 @@
 
 /* 炭火の札と横切る店名。 */
 #versus .sv-rival[aria-pressed="true"]::before {
-  background:url("../img/ui/versus/spark.svg") .26em 46% / .95em auto no-repeat,
+  background:url("../img/ui/versus/spark-18.svg") 4px 50% no-repeat,
     linear-gradient(#fff6b8,#ffd347 65%);
   padding-left:1.45em;
   color:var(--ink-night);
@@ -434,10 +436,10 @@
   content:"";
   display:inline-block;
   vertical-align:-.1em;
-  width:.8em;
-  height:1.1em;
+  width:17px;
+  height:24px;
   margin-right:.45em;
-  background:url("../img/ui/versus/spark.svg") center / contain no-repeat;
+  background:url("../img/ui/versus/spark-24.svg") center no-repeat;
   transform:none;
   clip-path:none;
 }

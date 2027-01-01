@@ -81,15 +81,6 @@
 .sv-play[data-poster="table"] .sv-start { left: 7%; right: 7%; }
 #versus:has(.sv-play[data-poster="table"]) .sv-free { left: 7%; right: 7%; }
 
-/* 焼けた金属の外周。左右の余白にも店内の明暗を流す。 */
-.versus {
-  --sv-surround:
-    url("../img/ui/versus/rim.svg") center top / var(--sv-width) var(--sv-offset) no-repeat,
-    url("../img/ui/versus/rim.svg") center bottom / var(--sv-width) var(--sv-offset) no-repeat,
-    radial-gradient(ellipse 70% 28% at 18% 0%, #84342188, transparent),
-    radial-gradient(ellipse 62% 24% at 85% 100%, #b4571661, transparent),
-    #100f15;
-}
 #versus {
   --sv-cabinet:
     linear-gradient(116deg,transparent 24%,#ffbd5314 24% 25%,transparent 25% 68%,#06041030 68%),
