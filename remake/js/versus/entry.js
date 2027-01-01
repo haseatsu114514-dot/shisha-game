@@ -8,6 +8,7 @@ import { createEarlyAudioUnlock } from "./audio-prime.js";
 import { installPressFeel } from "../looks/vertical/press-feel.js";
 import { installPhraseWrap } from "../core/phrase-wrap.js";
 import { el } from "../core/util.js";
+import { uiIcon } from "../core/ui-icons.js";
 import { flavorPackageArt } from "../daily/shop-product-art.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { characterCrest, graphicIntro } from "../vn/intro-graphic.js";
@@ -434,7 +435,7 @@ function choose(fresh = false) {
   const pad = el("div.vt-dpad", { role: "group", "aria-label": "十字キー" },
     directions.map((dir, i) => el("button.vt-dp.vt-dp-" + dir, {
       type: "button", "aria-label": ["上","左","右","下"][i], dataset: { dir },
-      onclick: () => move(dir), html: '<svg class="vt-tri" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l8 13H4z" fill="currentColor"/></svg>',
+      onclick: () => move(dir), html: uiIcon("tri", "vt-tri"),
     })));
   const player = el("div.sv-player", [
     el("span", [el("img", { src: "img/ui/face_icons/new/face_hajime.webp", alt: "はじめ" })]),

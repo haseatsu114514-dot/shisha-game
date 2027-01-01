@@ -322,29 +322,13 @@
 }
 .vt-sheet-pane .own-name::placeholder { color: color-mix(in srgb, var(--r-ink) 52%, transparent); }
 
-/* タイトルの DATA の印。線の色は文字に合わせ、押せない操作も同じ色で示す。面と札は look-vertical.css の data-page。 */
-.vt-shell[data-page] {
-  --xfer-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Crect x='8' y='8' width='13' height='13' rx='2'/%3E%3Cpath d='M16 6V5q0-2-2-2H5q-2 0-2 2v9q0 2 2 2h1'/%3E%3C/svg%3E");
-  --xfer-save: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6'/%3E%3C/svg%3E");
-}
-.vt-shell[data-page] :is([data-test="sheet-transfer-code-issue"], [data-test="sheet-export-copy"]) {
-  --xfer-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Crect x='8' y='8' width='13' height='13' rx='2'/%3E%3Cpath d='M16 6V5q0-2-2-2H5q-2 0-2 2v9q0 2 2 2h1'/%3E%3C/svg%3E");
-}
-.vt-shell[data-page] [data-test="sheet-transfer-code-import"] {
-  --xfer-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M8 5H4v16h16V5h-4M8 2h8v5H8zM12 10v7m-4-4 4 4 4-4'/%3E%3C/svg%3E");
-}
-.vt-shell[data-page] :is([data-test="sheet-save-export"], [data-test="sheet-export-file"]) {
-  --xfer-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M12 3v13m-5-5 5 5 5-5M4 15v6h16v-6'/%3E%3C/svg%3E");
-}
-.vt-shell[data-page] :is([data-test="sheet-save-import"], .s-xfer-pick) {
-  --xfer-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linejoin='round'%3E%3Cpath d='M3 19V5h7l2 3h8v3M3 19l3-8h16l-3 8z'/%3E%3C/svg%3E");
-}
-.vt-shell[data-page] [data-test="sheet-save-transfer-help"] {
-  --xfer-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='9.5'/%3E%3Cpath d='M9 10c0-4 6-4 6 0 0 2-3 2-3 4M12 16v2'/%3E%3C/svg%3E");
-}
-.vt-shell[data-page] [data-test="sheet-cloud-save"] {
-  --xfer-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M7 19a5 5 0 0 1-1-10 6 6 0 0 1 12 1 4.5 4.5 0 0 1 0 9z'/%3E%3C/svg%3E");
-}
+/* タイトルの DATA の印。色は文字に合わせ、押せない操作も同じ色で示す。面と札は look-vertical.css の data-page。 */
+.vt-shell[data-page] { --xfer-icon: var(--ic-copy); --xfer-save: var(--ic-save); }
+.vt-shell[data-page] [data-test="sheet-transfer-code-import"] { --xfer-icon: var(--ic-paste); }
+.vt-shell[data-page] :is([data-test="sheet-save-export"], [data-test="sheet-export-file"]) { --xfer-icon: var(--ic-export); }
+.vt-shell[data-page] :is([data-test="sheet-save-import"], .s-xfer-pick) { --xfer-icon: var(--ic-folder); }
+.vt-shell[data-page] [data-test="sheet-save-transfer-help"] { --xfer-icon: var(--ic-help); }
+.vt-shell[data-page] [data-test="sheet-cloud-save"] { --xfer-icon: var(--ic-cloud); }
 .vt-shell[data-page] :is(.s-xfer-help .s-xfer-btn, [data-test="sheet-cloud-save"], [data-test="sheet-export-copy"], [data-test="sheet-export-file"])::before {
   content: "";
   flex: 0 0 1.25em;
@@ -1056,9 +1040,7 @@
 }
 .vt-loadout-mark svg {
   display: inline-block; height: 1.35em; width: 1.35em; vertical-align: -.3em; margin-right: .25em;
-  stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; fill: none;
 }
-.vt-loadout header .vt-loadout-mark svg { stroke-width: 4; }
 .vt-loadout-spec, .vt-loadout-note { display: flex; align-items: center; justify-content: space-evenly; flex-wrap: wrap; }
 .vt-loadout-spec > span { white-space: nowrap; }
 .vt-loadout-spec b { margin-left: .4em; color: var(--accent); font: italic 900 1.45em var(--display); }
@@ -1155,7 +1137,7 @@
   background: var(--highlight); color: var(--plum); font: 900 calc(2.35 * var(--u)) var(--gothic);
   transform: rotate(-2deg); box-shadow: inset 0 -6px var(--ember);
 }
-.vt-loadout-ok::after { content: "›"; margin-left: .45em; font: 900 1.3em/1 var(--display); }
+.vt-loadout-ok::after { content: "›"; margin-left: .3em; font: 900 1.05em/1 var(--gothic); }
 .vt-loadout-ok:disabled { filter: grayscale(1) brightness(.7); }
 @container vtshell (min-aspect-ratio: 39 / 73) {
   .vt-rig-path [data-stage] { grid-template-rows: calc(5.4 * var(--u)) auto auto; }
@@ -1181,6 +1163,7 @@
 }
 .vt-my-shisha {
   position: relative; min-width: 0; isolation: isolate;
+  & .ui-ic { width: 22px; height: 22px; }
   display: grid; grid-template: auto minmax(180px, 1fr) auto auto auto / minmax(0,1fr);
   background: radial-gradient(ellipse at 50% 38%, #472373, #17112b 72%);
   padding: env(safe-area-inset-top) 0 var(--safe-b);

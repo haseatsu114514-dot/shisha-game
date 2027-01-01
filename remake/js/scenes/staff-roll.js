@@ -145,13 +145,16 @@ const RANK_PRESETS = [
   "https://huggingface.co/kyutai/tts-voices",
 ];
 
-// 書体、改行処理、復旧用QRコードのライセンス文は配布物に同梱している。
+// アイコン、書体、改行処理、復旧用QRコードのライセンス文は配布物に同梱している。
 // remake/fonts/OFL-*.txt・ZenOldMincho-Name-OFL.txt、assets/fonts/OFL-DotGothic16.txt、
-// remake/js/vn/LICENSE-BudouX.txt、remake/vendor/qr/LICENSE.txt。
+// remake/js/vn/LICENSE-BudouX.txt、remake/vendor/qr/LICENSE.txt、remake/js/core/LICENSE-PhosphorIcons.txt。
+// 設定の「使用素材」（scenes/credits.js）と THIRD_PARTY_NOTICES.md にも同じ物を載せる。
 export const STAFF_LICENSES = Object.freeze([
+  "操作のアイコン：Phosphor Icons – MIT License",
   "フォント：Noto Sans JP（Adobe・Google）／Zen Old Mincho（The Zen Old Mincho Project Authors）／DotGothic16（The DotGothic16 Project Authors） – SIL Open Font License 1.1",
   "フォント：Zen Kaku Gothic New（The Zen Kaku Gothic Project Authors）／Yomogi（The Yomogi Project Authors） – SIL Open Font License 1.1",
-  "フォント：Mochiy Pop One（The MochiyPop Project Authors） – SIL Open Font License 1.1",
+  "フォント：Mochiy Pop One（The MochiyPop Project Authors）／Barlow Condensed（The Barlow Project Authors） – SIL Open Font License 1.1",
+  "フォント：PixelMplus12（itouhiro・M+ FONTS PROJECT） – M+ FONTS License",
   "日本語の改行：BudouX（Google LLC） – Apache License 2.0",
   "復旧カードのQRコード生成：uqr（Project Nayuki・Anthony Fu） – MIT License",
   "復旧カードのQRコード読取：jsQR – Apache License 2.0",

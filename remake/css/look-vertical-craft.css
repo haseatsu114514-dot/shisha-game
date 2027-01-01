@@ -2120,8 +2120,7 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc-wants { display: inline-flex; justify-content: center; gap: 1px; }
 .vtc-wants i {
   width: 10px; height: 12px; background: #ffe48f;
-  --person: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Ccircle cx='5' cy='3.2' r='2.7'/%3E%3Cpath d='M.4 12c0-3.400 2-5.200 4.600-5.200s4.600 1.800 4.600 5.200z'/%3E%3C/svg%3E");
-  -webkit-mask: var(--person) center / contain no-repeat; mask: var(--person) center / contain no-repeat;
+  -webkit-mask: var(--ic-user) center / 118% no-repeat; mask: var(--ic-user) center / 118% no-repeat;
 }
 .vtc > .draw-feel-gauge:has(.vtc-want-row) { grid-template: "title value" auto "track track" 25px "wants wants" 14px / auto 1fr; padding-bottom: 4px; }
 .vtc-want-row { grid-area: wants; display: grid; grid-template-columns: repeat(3, 1fr); }
@@ -2442,7 +2441,8 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
   width: clamp(34px, 9cqw, 48px); aspect-ratio: 1; border-radius: 50%;
   border: 1px solid #efc17480; background: #281424aa;
 }
-.vtc-serve-lens svg { width: 56%; }
+.vtc-serve-lens svg { width: 54%; height: auto; }
+.vtc-serve-inspect[aria-pressed="true"] .vtc-serve-lens svg:first-child, .vtc-serve-inspect:not([aria-pressed="true"]) .vtc-serve-lens svg:last-child { display: none; }
 .vtc-serve-equipment {
   display: none; position: absolute; z-index: 1; inset: auto 4% 0; padding: .5em .85em;
   background: linear-gradient(90deg, transparent, #1a0c1dfa 10% 90%, transparent);
@@ -2467,7 +2467,6 @@ body.reduce-shake .vtc-pull-actions .rainbow-finish { animation: none; }
 .vtc-serve-inspect[aria-pressed="true"] .vtc-serve-model:has(+ .vtc-serve-detail) { opacity: 0; }
 .vtc-serve-inspect[aria-pressed="true"] .vtc-serve-detail { opacity: 1; }
 .vtc-serve-inspect[aria-pressed="true"] .vtc-serve-equipment { display: block; }
-.vtc-serve-inspect[aria-pressed="true"] .vtc-serve-lens path:last-child,
 .vtc-serve-stage:has([aria-pressed="true"]) .vtc-serve-plinth { visibility: hidden; }
 .vtc-serve-star { pointer-events: none; z-index: -1; }
 .vtc-serve-star {

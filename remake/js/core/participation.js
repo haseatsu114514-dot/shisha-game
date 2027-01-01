@@ -1,10 +1,10 @@
 import { el, yen } from "./util.js";
 import { storeLogo } from "./store-logos.js";
-import { RESOURCE_ICONS } from "./resource-icons.js";
+import { uiIcon } from "./ui-icons.js";
 
 export function participationTicket(venue, label, { fee = 0, action = "なし", usesStamina = false } = {}) {
   const item = (icon, name, value) => el("div", [
-    el("dt", [el("span", { html: `<svg viewBox="0 0 24 24" aria-hidden="true">${RESOURCE_ICONS[icon]}</svg>` }), name]),
+    el("dt", [el("span", { html: uiIcon(icon) }), name]),
     el("dd", { text: value }),
   ]);
   return el("div.participation-ticket", [

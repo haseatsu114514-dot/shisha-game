@@ -32,14 +32,19 @@ async function stop(page, value, options) {
     // and click the UI control in that frame, without changing game state.
     await page.evaluate(value => new Promise((resolve, reject) => {
       const deadline = performance.now() + 12000;
+      let last = NaN;
       const seek = () => {
         const game = document.querySelector('[data-test="axe-game"]');
         const button = game?.querySelector('[data-test="axe-action"]');
         const t = Number(game?.dataset.timing);
         if (button && !button.disabled && t >= value - .008 && t <= value + .015) {
           button.click(); resolve();
-        } else if (performance.now() < deadline) requestAnimationFrame(seek);
-        else reject(new Error(`Visible gauge never reached ${value}`));
+        } else if (performance.now() < deadline) {
+          // Shift the sampled spots after a miss (axe_throw.mjs explains why a slow runner needs this).
+          if ((last - value) * (t - value) < 0) { const until = performance.now() + 17; while (performance.now() < until); }
+          last = t;
+          requestAnimationFrame(seek);
+        } else reject(new Error(`Visible gauge never reached ${value}`));
       };
       requestAnimationFrame(seek);
     }), value);
