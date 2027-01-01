@@ -20,6 +20,7 @@ import { canPracticeVote, openVotePractice } from "./vote-practice.js";
 import { expressionArt } from "./duel-portraits.js";
 import { judgePortrait } from "./guests.js";
 import { dot, tasteDot } from "./dot-icons.js";
+import { dotFx, loadFx } from "./dot-fx.js";
 import { withDuelPortraits } from "./duel-judge-art.js";
 import { GENRES } from "../core/flavor-genres.js";
 import { FIGHTER_NAMES as names, FINAL, FLAVORS, LEAF_TASTES, RIVALS, duelStage, favoriteTaste, shortFlavor } from "./rules.js";
@@ -415,6 +416,7 @@ export async function showDuelResult({ canSelect, players, entries, result, riva
   const portraits = winner === null ? [] : players.map((p, i) => reaction(p.character, i === winner, i));
   const ready = portraits.length && portraits.every(img => img?.decode)
     && Promise.all(portraits.map(img => img.decode())).then(() => true, () => false);
+  loadFx("hit", "stars", "fire");
   const title = el("h1", { "aria-live": "polite", text: "開票" });
   const slips = withDuelPortraits(rival).judges.map(guest => el("li", [
     el("img", { src: judgePortrait(guest), alt: "" }),
@@ -549,6 +551,12 @@ export async function showDuelResult({ canSelect, players, entries, result, riva
     if (pick !== null && !screen.classList.contains("is-fast")) {
       counts[pick].animate?.([{ transform: "scale(1.32)" }, { transform: "scale(1)" }],
         { duration: 240, easing: "ease-out" });
+      // 増えた数字の真ん中で火花を散らす。
+      const number = counts[pick];
+      const spark = dotFx("hit", {
+        left: Math.round(number.offsetLeft + number.offsetWidth / 2) + "px", top: Math.round(number.offsetTop + number.offsetHeight / 2) + "px",
+      });
+      if (spark) number.parentElement.append(spark);
       // 最後の票と勝敗の発表の間にも、直前の「同票」を残さない。
       title.textContent = totals[0] === totals[1] ? "同票" : "開票";
     }
@@ -560,6 +568,12 @@ export async function showDuelResult({ canSelect, players, entries, result, riva
     while (count < votes.length) reveal();
     if (winner !== null) {
       faces[winner].classList.add("is-winner");
+      const face = faces[winner].querySelector(".sv-dr-face");
+      // WINの札は煙の中から出す。足元の炎は勝負が決まった時だけで、三本勝負の途中では燃やさない。
+      const puff = !fast && dotFx("stars");
+      const fire = (!series || seriesWinner(series) === winner) && dotFx("fire");
+      if (puff) face.append(puff);
+      if (fire) counts[winner].parentElement.before(fire);
       if (strip) strip.replaceWith(matchScore(series));
     }
     if (ready) ready.then(ok => {

@@ -65,3 +65,13 @@
 
 /* 調理の秒読み（3・2・1・GO!） */
 .versus .vtc .vtc-count { font-family: var(--dot-l); font-size: 68px; }
+
+/* 演出（js/versus/dot-fx.js）。1コマずつ縦に並べた絵を送る。1粒＝1px、遠目に見せる星と煙だけ2px */
+.sv-fx { position: absolute; pointer-events: none; image-rendering: pixelated; animation: sv-fx 1s both; }
+.sv-fx[data-fx="hit"] { width: 266px; height: 264px; translate: -50% -50%; animation-duration: .56s; animation-timing-function: steps(14, jump-none); }
+.sv-fx[data-fx="stars"] { z-index: 1; top: -83px; left: -80px; width: 240px; height: 218px; background-size: 240px auto; animation-duration: 1.45s; animation-timing-function: steps(29, jump-none); }
+[data-seat="1"] .sv-fx[data-fx="stars"] { left: auto; right: -80px; scale: -1 1; }
+.sv-fx[data-fx="fire"] { inset: auto 0 -19px; height: 61px; background-position-x: 50%; animation-duration: 2s; animation-timing-function: steps(20, jump-none); animation-iteration-count: infinite; }
+@container dr-face (height < 120px) { .sv-fx[data-fx="fire"] { bottom: -31px; } }
+@keyframes sv-fx { from { background-position-y: 0; } to { background-position-y: 100%; } }
+.sv-dr-face { isolation: isolate; }

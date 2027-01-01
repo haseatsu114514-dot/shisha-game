@@ -152,6 +152,7 @@ const RANK_PRESETS = [
 export const STAFF_LICENSES = Object.freeze([
   "操作のアイコン：Phosphor Icons – MIT License",
   "水煙VSのアイコン：Pixel Icon Library（HackerNoon） – CC BY 4.0（creativecommons.org/licenses/by/4.0）・色と一部の形を変更",
+  "水煙VSの演出：Free VFX asset pack（CodeManu） – CC0 1.0",
   "フォント：Noto Sans JP（Adobe・Google）／Zen Old Mincho（The Zen Old Mincho Project Authors）／DotGothic16（The DotGothic16 Project Authors） – SIL Open Font License 1.1",
   "フォント：Zen Kaku Gothic New（The Zen Kaku Gothic Project Authors）／Yomogi（The Yomogi Project Authors） – SIL Open Font License 1.1",
   "フォント：Mochiy Pop One（The MochiyPop Project Authors）／Barlow Condensed（The Barlow Project Authors）／Jersey（The Soft Type Project Authors） – SIL Open Font License 1.1",

@@ -1,0 +1,14 @@
+Free VFX asset pack
+作者 CodeManu
+配布元と利用条件の確認日 2027-01-01
+https://opengameart.org/content/free-vfx-asset-pack
+
+水煙VSの票と勝利の演出に使う（js/versus/dot-fx.js、css/versus-dot.css の .sv-fx）。
+元の1枚絵からコマを切り出し、縦1列に並べ直して、色数を減らした WebP にした。
+
+fx-hit.webp    Effect_SmallHit_1_532x528.png       票が入った時の火花。14コマ、266×264（元の半分）
+fx-stars.webp  Effect_PuffAndStars_1_120x109.png   WINの星と煙。29コマ、120×109。煙を薄い紫、星を黄と橙に替えた
+fx-fire.webp   Effect_DitheredFire_1_517x246.png   決着の炎。20コマ、242×61。左右を反転した絵をつなぎ、横に並べても切れ目が出ない
+
+ライセンス（配布元の表示）
+  CC0 1.0 Universal（https://creativecommons.org/publicdomain/zero/1.0/）。作者の表記は求められていないが、「使用素材」に載せる。

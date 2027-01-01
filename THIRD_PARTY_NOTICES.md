@@ -35,6 +35,12 @@
 |---|---|---|---|
 | PixelMplus12（水煙VSの見出し） | Copyright (C) 2002-2013 M+ FONTS PROJECT（ドット版：itouhiro） | https://github.com/itouhiro/PixelMplus | [LICENSE-PixelMplus.txt](remake/fonts/LICENSE-PixelMplus.txt) |
 
+## 演出
+
+| 素材 | 作者 | ライセンス | 配布元 | 全文 | 使っている所と改変 |
+|---|---|---|---|---|---|
+| Free VFX asset pack | CodeManu | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)（作者の表記は不要） | https://opengameart.org/content/free-vfx-asset-pack | [SOURCES.txt](remake/vendor/codemanu/SOURCES.txt) | 水煙VSの票と勝利の演出 `remake/img/ui/versus/fx-*.webp`。コマを縦に並べ直し、色と色数を変えた |
+
 ## 処理
 
 | 素材 | 著作権表示 | ライセンス | 配布元 | 全文 | 使っている所 |

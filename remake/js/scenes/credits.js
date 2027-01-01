@@ -20,6 +20,9 @@ const CREDITS = [
     ["Jersey", "The Soft Type Project Authors", OFL, "github.com/scfried/soft-type-jersey"],
     ["PixelMplus12", "itouhiro・M+ FONTS PROJECT", "M+ FONTS License", "github.com/itouhiro/PixelMplus"],
   ]],
+  ["演出", [
+    ["Free VFX asset pack", "CodeManu", "CC0 1.0", "opengameart.org/content/free-vfx-asset-pack", "水煙VSの票と勝利の演出に使用 色と並べ方を調整"],
+  ]],
   ["文章の改行・QRコード", [
     ["BudouX", "Google LLC", "Apache License 2.0", "github.com/google/budoux"],
     ["uqr", "Project Nayuki・Anthony Fu", "MIT License", "github.com/unjs/uqr"],
