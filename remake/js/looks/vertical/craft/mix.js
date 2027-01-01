@@ -276,7 +276,8 @@ export const mixView = {
     let panel, selection, rows = [], chosen, baseSource, baseButton;
     let swapping = false;
     const extras = [], holds = new Map();
-    const available = () => panel?.isConnected && panel.craftStep?.id === "mix" && !panel.closest("[inert]");
+    // 決定後も相手を待つ間は棚が残る。長押しの続きで確定済みの量を変えない。
+    const available = () => panel?.isConnected && panel.craftStep?.id === "mix" && !panel.craftStep.done && !panel.closest("[inert]");
     function control(source, repeat = false) {
       const act = () => {
         if (!available() || button.disabled || source.disabled) return;

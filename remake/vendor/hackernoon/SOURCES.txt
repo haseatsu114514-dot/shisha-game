@@ -1,0 +1,24 @@
+Pixel Icon Library 1.1.0 • Solid
+Copyright (c) 2023 HackerNoon
+配布元と利用条件の確認日 2027-01-01
+https://github.com/hackernoon/pixel-icon-library
+https://www.npmjs.com/package/@hackernoon/pixel-icon-library
+
+水煙VSの操作の印に使う。原本の24×24の粒をそのまま写し、1色の型抜きとして画面の文字色に合わせた。
+cog            設定                    versus.html
+expand         全画面                  versus.html
+external-link  別タブで開く            versus.html
+copy           URLをコピー             versus.html
+message-dots   スタンプ                js/versus/dot-icons.js
+badge-check    完成品質                js/versus/dot-icons.js
+vote-yeah      結果の「投票」          js/versus/dot-icons.js
+trophy         結果の「戦績」          js/versus/dot-icons.js
+heart          一人ずつの「好き」      js/versus/dot-icons.js（明るい点を足した）
+angle-right    左右の送り              css/versus-dot.css（左は左右反転）
+pencil         名前の変更              css/versus-dot.css
+
+ライセンス（配布元の README より）
+  アイコン（.svg / .png）は「CC 4.0」で、作者の表記・ライセンスへのリンク・変更の有無を求めている
+  （Creative Commons Attribution 4.0 International の条件）。アイコン以外のファイルは MIT（LICENSE.txt）。
+  https://creativecommons.org/licenses/by/4.0/
+  CC BY 4.0 の求めに合わせ、作者名・ライセンスへのリンク・変更の有無を「使用素材」とクリアロール、THIRD_PARTY_NOTICES.md に載せる。

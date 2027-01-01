@@ -241,9 +241,9 @@
   font: 700 max(12px, calc(1.26 * var(--u)))/1.38 var(--font);
   letter-spacing: -.05em;
 }
-/* 長いカテゴリ名も同じ行に残して、下段を好みの印だけにする。 */
+/* 長いカテゴリ名も同じ行に残して、下段を好みの印だけにする。味の印は、そのままの大きさで入る幅がある時だけ出す。 */
 .vtc[data-step="mix"] .vtc-genres button > svg {
-  width: min(1.15em, 100% - 5em);
+  width: clamp(0px, (100% - 6em) * 999, 1.25em);
   height: 1.25em;
 }
 .vtc[data-step="mix"] .vtc-genres b { font: inherit; white-space: nowrap; }
@@ -252,7 +252,7 @@
 }
 .vtc[data-step="mix"] .vtc-genres .sv-demand {
   flex-basis: 100%;
-  --mark: clamp(18px / var(--sv-scale, 1), 2.3 * var(--u), 20px / var(--sv-scale, 1));
+  & svg { width: auto; height: max(19px, 18px / var(--sv-scale, 1)); } /* 縮めて映す小さな端末でも実寸を保つ */
 }
 .vtc[data-step="mix"] .vtc-genres [aria-pressed="true"] {
   background: #e5cef9;
@@ -1964,7 +1964,7 @@ body.reduce-shake .vtc[data-step="holes"] :is(.vtc-poke, .vtc-poke .vtc-fill) { 
   position: absolute; inset: 0; display: grid; justify-items: center; align-content: start; padding-top: max(4px, .45 * var(--u)); border-radius: 50%;
   background: radial-gradient(circle at 38% 26%, #fffbe2, #ffdf5e 46%, #f0a91f); box-shadow: inset 0 0 0 1.5px #fff3b0, 0 0 0 2px #2a1540, 0 4px 8px #070312b8;
 }
-.vs-judges-face svg { width: max(20px, 2.2 * var(--u)); fill: none; stroke: #2a1540; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vs-judges-face svg { width: 20px; margin-top: 1px; fill: #2a1540; }
 .vs-judges b {
   position: absolute; left: 50%; bottom: -2px; translate: -50% 0; padding: 1px 3px 2px; border-radius: 4px; white-space: nowrap;
   font: 900 12px/1.1 var(--font); letter-spacing: -.03em; color: #ffe477; background: #2a1540;
