@@ -11,7 +11,7 @@
 
 | 素材 | 著作権表示 | ライセンス | 配布元 | 全文 | 使っている所と改変 |
 |---|---|---|---|---|---|
-| Phosphor Icons 2.1.1 | Copyright (c) 2023 Phosphor Icons | MIT License | https://github.com/phosphor-icons/core | [LICENSE-PhosphorIcons.txt](remake/js/core/LICENSE-PhosphorIcons.txt)・[水煙VSの音量の印](remake/vendor/phosphor/LICENSE.txt) | 共通の印 `remake/js/core/ui-icons.js`、`remake/css/base.css` の `--ic-*` と記号の書体（矢印・ハート・星・三角・チェックなど20字）。使う形だけを抜き出し、枠を24×24へ縮めた。色は画面ごとに付ける。硬貨と心の声の印は形を組み合わせ、記号の書体は文字の太さに合わせて線を太らせた |
+| Phosphor Icons 2.1.1 | Copyright (c) 2023 Phosphor Icons | MIT License | https://github.com/phosphor-icons/core | [LICENSE-PhosphorIcons.txt](remake/js/core/LICENSE-PhosphorIcons.txt)・[水煙VSの音量の印](remake/vendor/phosphor/LICENSE.txt) | 共通の印 `remake/js/core/ui-icons.js`、`remake/css/base.css` の `--ic-*` と記号の書体（矢印・ハート・星・三角・チェックなど20字）。使う形だけを抜き出し、枠を24×24へ縮めた。色は画面ごとに付ける。円の入った硬貨・硬貨の山・札束と、心の声の印は形を組み合わせた。記号の書体は文字の太さに合わせて線を太らせた |
 | Pixel Icon Library 1.1.0 | HackerNoon | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)（配布元の表記は「CC 4.0」） | https://github.com/hackernoon/pixel-icon-library | [SOURCES.txt](remake/vendor/hackernoon/SOURCES.txt) | 水煙VSの操作の印 `remake/js/versus/dot-icons.js`・`remake/versus.html`・`remake/css/versus-dot.css`。色を画面に合わせ、ハートに明るい点を足し、矢印は左右反転でも使う |
 
 ## 書体

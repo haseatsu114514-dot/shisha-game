@@ -4,6 +4,16 @@
    縦専用では共通の層を非描画にし、テロップは CSS の組版幅で改ページする。
    外枠のクラスはすべて vt- で始めて、本編の CSS とぶつからないようにする。 */
 
+/* ボタンとゲージの共通部品（#6372）。画面を足す時も、値を作らずこれを使う。水煙VSの制作画面も同じ値を読む。
+   押している間は、明るい面を少し暗くし（--vt-press）、濃い面には紫を敷く（--vt-press-dark。濃い面は暗くしても押したことが分からない）。
+   ゲージは高さをそろえ、中身の色だけを場面で替える。判定の範囲を色で見せる目盛り（温度計・水量など）には使わない。 */
+:root {
+  --vt-press: brightness(.88);
+  --vt-press-dark: #4d2f8c;
+  --vt-round: 8px;
+  --vt-gauge-h: 8px;
+}
+
 /* 縦画面の共通色。紫のインク、生成りの紙、炭火の琥珀。
    先に開くタイトルも使うので、後から届くファイル（look-vertical-ink.css など）へ移さない（#6012）。 */
 :root[data-vt="on"], .vt-shell, .vt-affinity-layer {
@@ -253,11 +263,11 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-pill .vt-ic { width: calc(1.5 * var(--u)); height: calc(1.5 * var(--u)); }
 .vt-heart { display: grid; color: #ff8fb4; } .vt-coin { display: grid; color: #ffe2a6; }
 .vt-sep { width: calc(0.1 * var(--u)); height: calc(1.5 * var(--u)); background: #ffffff40; }
-.vt-bar { position: relative; display: inline-block; width: calc(4.6 * var(--u) * var(--track, 1)); min-width: calc(2.4 * var(--u)); height: calc(0.7 * var(--u)); border-radius: var(--u); overflow: hidden; background: #ffffff2e; }
-.vt-bar > i { position: absolute; inset: 0 auto 0 0; width: var(--v, 80%); border-radius: inherit; background: linear-gradient(90deg, #6fe0a0, #c3f7d6); box-shadow: 0 0 calc(0.6 * var(--u)) #6fe0a0; }
-.vt-bar.xp { width: calc(3.6 * var(--u)); } .vt-bar.xp > i { background: linear-gradient(90deg, #f1d79a, #fff1cc); box-shadow: 0 0 calc(0.6 * var(--u)) #f1d79a; }
-.vt-bar.st[data-health="yellow"] > i { background: linear-gradient(90deg, #ffd45c, #ffeca6); box-shadow: none; }
-.vt-bar.st[data-health="red"] > i { background: linear-gradient(90deg, #ff6b5e, #ffa59b); box-shadow: none; }
+.vt-bar { position: relative; display: inline-block; width: calc(4.6 * var(--u) * var(--track, 1)); min-width: calc(2.4 * var(--u)); height: var(--vt-gauge-h); border-radius: 2px; overflow: hidden; background: #0b0714; box-shadow: 0 0 0 1px #ffffff3d; }
+.vt-bar > i { position: absolute; inset: 0 auto 0 0; width: var(--v, 80%); background: linear-gradient(#ffffff59 38%, transparent 0) #62d795; }
+.vt-bar.xp { width: calc(3.6 * var(--u)); } .vt-bar.xp > i { background-color: var(--vt-gold); }
+.vt-bar.st[data-health="yellow"] > i { background-color: #ffcb45; }
+.vt-bar.st[data-health="red"] > i { background-color: #ff6b5e; }
 
 /* ───────── 立ち絵と一枚絵 ───────── */
 /* 立ち絵の呼吸アニメ（#4809）。独立プロパティ translate / scale を使い、既存の transform（enter / leave / active / back）と合成する。
@@ -561,7 +571,7 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
   & .vt-glass.prompting::before { font-size: max(12px, calc(1.25 * var(--u))); letter-spacing: .02em; }
   & .vt-next { border-color: var(--vt-gold); filter: none; }
   & .vt-choices > .vt-choice {
-    min-height: max(44px, calc(5.2 * var(--u))); border-radius: 8px;
+    min-height: max(44px, calc(5.2 * var(--u))); border-radius: var(--vt-round);
     transition: background-color .14s, border-color .14s;
     & small { font-size: max(12px, calc(1.3 * var(--u))); letter-spacing: 0; }
     & > i:empty {
@@ -576,7 +586,8 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
       &[data-hint="growth"] b::after { color: inherit; }
     }
     &[aria-disabled="true"] { background: #120c1de8; color: #d9cdf5; box-shadow: none; border-color: #ffffff38; }
-    &:enabled:not([aria-disabled="true"]):is(:active, .vt-down) { filter: brightness(.88); }
+    &:enabled:not([aria-disabled="true"]):is(:active, .vt-down) { background: var(--vt-press-dark); }
+    &[aria-current="true"]:enabled:not([aria-disabled="true"]):is(:active, .vt-down) { background: var(--vt-gold); filter: var(--vt-press); }
     &:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
   }
 }
@@ -602,17 +613,18 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
   transition-duration: .06s; transition-timing-function: ease-out; }
 /* 本編の補助キー。手帳の索引、制作、ゲーム内ゲームには適用しない。 */
 .vt-shell:is([data-scene="map"], [data-scene="vn"], [data-menu="sub"], [data-sheet="coach"]) .vt-chip {
-  min-height: 36px; gap: 1px; border-radius: 8px;
+  min-height: 36px; gap: 1px; border-radius: var(--vt-round);
   font-size: max(12px, calc(1.25 * var(--u))); line-height: 1.1; letter-spacing: 0;
   -webkit-backdrop-filter: none; backdrop-filter: none;
-  &:not(.on):is(:not(.vt-down), [data-id="wide"]) { background: #211236eb; border-color: #fffef966; color: var(--vt-paper); }
+  &:not(.on) { border-color: #fffef966; color: var(--vt-paper); }
+  &:not(.on):is(:not(.vt-down), [data-id="wide"]) { background: #211236eb; }
   & svg { width: calc(1.85 * var(--u)); height: calc(1.85 * var(--u)); }
   & em:not(.fire) { font-size: 12px; font-weight: 900; min-height: 16px; min-width: 16px; }
   &:focus-visible { outline: 2px solid var(--vt-gold); outline-offset: 1px; }
 }
 .vt-shell[data-sheet="coach"] .vt-chip { max-width: calc(12 * var(--u)); }
 /* 地図の寄る／全体は押し込みだけ。選択中も押している間も色は替えない。 */
-.vt-chip.vt-down:not([data-id="wide"]) { background-color: #ffffff2b; }
+.vt-chip.vt-down:not([data-id="wide"]) { background-color: var(--vt-press-dark); }
 .vt-chip.on.vt-down { background-color: color-mix(in srgb, var(--ui) 82%, #08060a); }
 .vt-chip[disabled] { opacity: 0.45; }
 
@@ -995,6 +1007,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
 }
 .vt-pin-lesson { position: absolute; left: 50%; bottom: calc(-1.4 * var(--u)); transform: translateX(-50%); padding: 0 calc(0.5 * var(--u)); border-radius: calc(0.6 * var(--u)); font-style: normal; font-size: calc(1 * var(--u)); font-weight: 900; line-height: 1.5; white-space: nowrap; color: #3a2408; background: #c3f7d6; }
 .vt-pin.off .vt-pin-body { filter: grayscale(0.8) brightness(0.7); }
+.vt-pin-body:has(> .vt-pin-hit:active) { translate: 0 2px; > .vt-pin-sign { filter: var(--vt-press); } }
 .vt-pin.has-art .vt-pin-hit { left: calc(-3.6 * var(--u)); top: calc(-5.6 * var(--u)); width: calc(7.2 * var(--u)); height: calc(6.4 * var(--u)); border-radius: calc(1 * var(--u)); }
 .vt-pin.has-art .vt-pin-body > .vt-pin-hit { left: 50%; top: 50%; transform: translate(-50%, -50%); width: max(100%, 44px); height: max(100%, 44px); }
 /* 全体を見る時は、看板を地図と一緒に少し縮める（重なりすぎないように） */
@@ -1440,7 +1453,7 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-tt-item:not([aria-current="true"]) :is(.vt-tt-ja, .vt-tt-note, .vt-tt-rate) {
   text-shadow: 0 1px 1px var(--vt-plum), 0 0 4px var(--vt-plum);
 }
-.vt-tt-item:enabled:is(:active, .vt-down), .vt-tt-pic:enabled:is(:active, .vt-down) { filter: brightness(.9); }
+.vt-tt-item:enabled:is(:active, .vt-down), .vt-tt-pic:enabled:is(:active, .vt-down) { filter: var(--vt-press); }
 .vt-tt-item[aria-current="true"] {
   z-index: 1; color: var(--vt-plum);
   filter: drop-shadow(-2px 0 white) drop-shadow(2px 0 white) drop-shadow(2px 4px #12061f);
@@ -1586,6 +1599,10 @@ body[data-screen="title"] .vt-autosave { display: none; }
 .vt-shell[data-prompt] .vt-choice[aria-current="true"] > span::after {
   content: ""; position: absolute; right: calc(-2.5 * var(--u)); top: calc(50% - .5em); width: .9em; height: 1em;
   background: currentColor; clip-path: polygon(0 0,55% 10%,100% 50%,36% 100%,0 96%,42% 49%);
+}
+.vt-shell[data-prompt] .vt-choice:enabled:not([aria-disabled="true"]):is(:active, .vt-down) {
+  &:not([aria-current="true"])::after { background: var(--vt-press-dark); }
+  &[aria-current="true"] { filter: var(--vt-press); }
 }
 .vt-shell[data-prompt] .vt-choice[aria-disabled="true"] { color: #b6a9c8; }
 .vt-shell[data-prompt] .vt-choice[aria-disabled="true"]::after { background: #251f31; }
@@ -1772,7 +1789,6 @@ body[data-screen="title"] .vt-autosave { display: none; }
   & .vt-text { font-weight: 700; }
   & .vt-save-point { font-weight: 900; }
   & .vt-save-warning { color: #ffe2a6; }
-  & .vt-choice:enabled:is(:active, .vt-down) { filter: brightness(.88); }
 }
 
 /* ───────── 覆い（場面転換・日付の札・章タイトル・詩） ───────── */
@@ -2043,7 +2059,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell .vt-sheet-host .vt-sheet-pane .rs-btn:is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], .s-on),
 .vt-shell .vt-sheet-host .vt-sheet-pane .rs-check[aria-checked="true"] { color: var(--deep); background: var(--r-lilac); border-color: var(--r-lilac); }
 .vt-shell .vt-sheet-host .vt-sheet-pane .rs-btn.s-primary { color: #3a2408; background: var(--r-gold); border-color: var(--r-gold); }
-.vt-sheet-host .vt-sheet-pane .rs-gauge, .vt-sheet-host .vt-sheet-pane .rs-meter { height: calc(0.8 * var(--u)); border-radius: var(--u); overflow: hidden; }
+.vt-sheet-host .vt-sheet-pane .rs-gauge, .vt-sheet-host .vt-sheet-pane .rs-meter { height: var(--vt-gauge-h); border-radius: 2px; overflow: hidden; }
 .vt-sheet-host .vt-sheet-pane .rs-fill { border-radius: inherit; }
 .vt-sheet-host .vt-sheet-pane img { border-radius: calc(0.6 * var(--u)); }
 .vt-shell[data-scene="sheet"] .vt-telop { visibility: hidden; }
@@ -2288,7 +2304,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell[data-sheet="menu"] .s-dm-condition { color: var(--hp); grid-area: 2 / 2; font-size: 1em; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-vitals :is(.s-dm-health,.s-dm-money) .s-dm-caption { color: var(--plum); font-size: max(12px, calc(1.4 * var(--u))); }
 .vt-shell[data-sheet="menu"] .s-dm-health .s-dm-caption::before { content: ""; display: inline-block; width: 1.35em; height: 1.35em; margin-right: 5px; vertical-align: middle; background: #d74578; -webkit-mask: var(--ic-heart) center / contain no-repeat; mask: var(--ic-heart) center / contain no-repeat; }
-.vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .s-dm-energy.rs-meter { grid-area: 2 / 1; width: 100%; height: var(--u); transform: skewX(-14deg); border-radius: 0; }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .s-dm-energy.rs-meter { grid-area: 2 / 1; width: 100%; }
 .vt-shell[data-sheet="menu"] .s-dm-energy .rs-fill { background: var(--hp); }
 .vt-shell[data-sheet="menu"] .s-dm-money { position: relative; justify-items: center; }
 .vt-shell[data-sheet="menu"] .s-dm-balance { font: italic 900 calc(2.05 * var(--u))/1.25 var(--display), var(--gothic); letter-spacing: 0; }
@@ -2331,7 +2347,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   background: var(--r-deep); font-size: max(13px, calc(1.4 * var(--u))); line-height: 1.65;
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-empty { font-size: max(13px, calc(1.4 * var(--u))); color: var(--r-dim); padding: 6px 0; }
-.vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane :is(.rs-gauge, .rs-meter) { height: max(6px, calc(.7 * var(--u))); border: 0; background: #eae4f5; }
+.vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane :is(.rs-gauge, .rs-meter) { border: 0; border-radius: 0; background: #e3d8f5; transform: skewX(-14deg); }
 .vt-shell[data-sheet="menu"] .s-dm-reading-key { color: var(--r-dim); gap: 8px; font-size: max(13px, calc(1.4 * var(--u))); }
 .vt-shell[data-sheet="menu"] .s-dm-reading-key > .rs-btn::before {
   content: "i"; display: grid; place-content: center; border-radius: 50%; width: 20px; height: 20px;
@@ -2446,8 +2462,8 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   display: grid; grid-template-columns: 2.3em 1fr auto; align-items: center; gap: .7em;
 }
 .vt-shell[data-sheet="menu"] .s-dm-attribute + .s-dm-attribute { padding-top: .65em; border-top: 1px solid var(--hairline); }
-.vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-attribute .rs-img {
-  width: 2.3em; height: 2.3em; object-fit: contain; padding: .32em; background: var(--plum); clip-path: var(--menu-cut);
+.vt-shell[data-sheet="menu"] .dm-attribute-mark {
+  box-sizing: border-box; width: 2.3em; height: 2.3em; padding: .42em; color: #fff2d2; background: var(--plum); clip-path: var(--menu-cut);
 }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-stat-bonus { font-size: 1.15em; color: var(--violet); font-weight: 700; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-forecasts .s-dm-forecast {
@@ -2457,7 +2473,10 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-at-level {
   background: var(--violet); color: white; text-align: center; padding: .12em .2em; clip-path: var(--menu-cut); font-weight: 700;
 }
-.vt-ink-icon .vt-exp-icon { position: relative; width: 86%; }
+/* 紙の上の印は、白抜きに濃い縁を付けて切り抜きの帯にそろえる */
+.vt-ink-icon .vt-exp-icon { position: relative; display: grid; color: white; filter: drop-shadow(.12em .14em 0 #2010328c); }
+.vt-exp-icon > svg { width: calc(5.1 * var(--u)); height: calc(5.1 * var(--u)); }
+.vt-exp-icon path { stroke: var(--ink); stroke-width: 34; stroke-linejoin: round; paint-order: stroke; }
 .vt-shell[data-sheet="menu"] .vt-sheet-host .s-dm-forecasts .s-dm-milestone {
   grid-template-columns: 3.6em 1fr 2.7em;
 }
@@ -2889,7 +2908,6 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
   & .vt-sheet-pane .s-dm-agenda-heading.rs-btn[aria-expanded] {
     clip-path: polygon(0 6%, 100% 0, 98% 94%, 1% 100%);
   }
-  & .s-dm-board-row .rs-gauge, & .s-dm-exp .rs-gauge { transform: skewX(-16deg); border-radius: 0; }
   & .vt-sheet-pane .rs-btn.s-dm-btn:not(.s-dm-help), & .vt-sheet-pane .s-dm-system > .rs-btn { border-radius: 2px; }
   & .s-dm-lv > :last-child, & .s-dm-hidane .s-dm-big { font-family: var(--display); font-style: italic; font-weight: 900; }
 }
@@ -3029,7 +3047,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell[data-sheet="lime"] .vt-sheet-host .rs-foot { display: grid; gap: calc(0.8 * var(--u)); padding: calc(1.1 * var(--u)) calc(1.2 * var(--u)) max(calc(1.6 * var(--u)), env(safe-area-inset-bottom, 0px)); background: #fff; border-top: calc(0.1 * var(--u)) solid var(--ln-line); }
 .vt-shell[data-sheet="lime"] .vt-sheet-host .rs-btn.s-lime-reply { display: flex; align-items: center; justify-content: space-between; gap: var(--u); width: 100%; min-height: calc(5.4 * var(--u)); padding: calc(0.9 * var(--u)) calc(1.7 * var(--u)); border: calc(0.16 * var(--u)) solid var(--ln-green); border-radius: calc(2.8 * var(--u)); font-size: calc(1.68 * var(--u)); font-weight: 700; line-height: 1.4; text-align: left; color: var(--ln-green-ink); background: #fff; box-shadow: none; }
 .vt-shell[data-sheet="lime"] .vt-sheet-host .rs-btn.s-lime-reply.s-ghost { justify-content: center; border-color: transparent; color: var(--ln-ink); background: var(--ln-green); }
-.vt-shell[data-sheet="lime"] .vt-sheet-host .rs-btn.s-lime-reply:is(:active, .vt-down) { filter: brightness(.9); }
+.vt-shell[data-sheet="lime"] .vt-sheet-host .rs-btn.s-lime-reply:is(:active, .vt-down) { filter: var(--vt-press); }
 .vt-shell[data-sheet="lime"] .vt-sheet-host .rs-btn.s-lime-back:is(:active, .vt-down) { background: var(--ln-green-soft); }
 .vt-shell[data-sheet="lime"] .vt-hud { display: none; }
 
@@ -3082,6 +3100,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
     background: none; border: 0; box-shadow: none; filter: drop-shadow(2px 3px #8552ef);
     font: 700 max(12px, calc(1.34 * var(--u)))/1 var(--gothic); letter-spacing: .02em;
   }
+  & .rs-foot > .rs-btn.s-back:is(:active, .vt-down) { filter: var(--vt-press) drop-shadow(2px 3px #8552ef); }
   & .rs-foot > .s-back::before { content: "←" / ""; }
   & .rs-foot > .s-back::after {
     content: ""; position: absolute; z-index: -1; inset: calc(50% - 1.2em) 0; background: var(--vt-paper);
@@ -3270,7 +3289,7 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 
 /* 手帳と同じ紙の操作。選ぶ前の指にも返す。 */
 .vt-shell:is([data-page="config"], [data-page="loop"], [data-page="data"], [data-page="rules"]) .vt-sheet-pane {
-  & :is(.rs-btn, .rs-check, .rs-range):enabled:is(:active, .vt-down) { filter: brightness(.88); }
+  & :is(.rs-btn, .rs-check, .rs-range):enabled:is(:active, .vt-down) { filter: var(--vt-press); }
   & :is(.rs-btn, .rs-check):focus-visible { outline-offset: -2px; }
   & .s-cfg-seg > .rs-btn:not([aria-checked="true"]):is(:active, .vt-down) { color: var(--vt-gold); }
   & .s-rule-fine-print > .rs-btn:not(:only-child) { background: #efe7ff; color: var(--vt-plum); border-color: var(--vt-violet); }
@@ -4496,7 +4515,8 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
     border-radius: 5px; border: 1px solid #77808b; font-weight: 700;
     &.alley-action { flex: 1.55; border-color: var(--seal); color: #261509; background: var(--seal); }
     &:disabled { cursor: default; opacity: .58; }
-    &:enabled:active { filter: brightness(.83); }
+    &:enabled:active { background: var(--vt-press-dark); }
+    &.alley-action:enabled:active { background: var(--seal); filter: var(--vt-press); }
   }
   & .alley-hint {
     flex: none; min-height: 44px; padding: 0; border: none;
@@ -4514,6 +4534,7 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
     & small { font: 700 13px/1.4 var(--font); color: #d7dce5; }
     & span { display: flex; align-items: center; justify-content: center; gap: .65em; }
     & img { width: 2.5em; height: 2em; object-fit: contain; }
+    & .award-mark > svg { width: 1.6em; height: 1.6em; }
   }
   & .alley-rig {
     position: relative; height: clamp(100px, 20dvh, 196px); background: linear-gradient(135deg, #626477, #1b2231);
@@ -4534,7 +4555,7 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
 .vt-shell[data-scene="map"] {
   & .vt-where { padding: 2px var(--u); border-color: var(--vt-gold); background: #211236db; text-shadow: none; }
   & .vt-pill {
-    background: #211236ed; border-color: #e7ddf56b; border-radius: 6px; box-shadow: none;
+    background: #211236ed; border-color: #e7ddf56b; border-radius: var(--vt-round); box-shadow: none;
     -webkit-backdrop-filter: none; backdrop-filter: none;
   }
   & .vt-lv { color: var(--vt-plum); background: var(--vt-gold); border-radius: 2px; }
@@ -4547,7 +4568,7 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
   & .vt-pin-badge.event { font-size: max(12px, 1.4 * var(--u)); }
   & :is(.vt-perk small, .vt-map-objective) { font-size: max(12px, 1.3 * var(--u)); }
   & .vt-dest-summary { font-weight: 700; }
-  & .vt-dest { border-radius: 8px; border-color: #e7ddf56b; background: #211236ed; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  & .vt-dest { border-radius: var(--vt-round); border-color: #e7ddf56b; background: #211236ed; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   & .vt-perk.price { background: var(--vt-plum); border-color: #ffe47799; border-radius: 6px; color: var(--vt-gold); }
   & .vt-work .vt-map-cta-tag { letter-spacing: 0; }
   & .vt-map-actions .vt-choice { font-size: max(14px, 1.74 * var(--u)); letter-spacing: .02em; }
@@ -4562,11 +4583,11 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
 
 /* 行き先一覧。行の選択と営業状況は別々に伝える。 */
 .vt-shell[data-scene="map"] .vt-sheet {
-  background: var(--vt-plum); border-color: #e7ddf59c; border-radius: 8px; overflow: hidden;
+  background: var(--vt-plum); border-color: #e7ddf59c; border-radius: var(--vt-round); overflow: hidden;
   -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 2px 3px var(--vt-plum);
   & header { font-weight: 700; padding: 4px var(--u) 4px calc(1.6 * var(--u)); background: var(--vt-band); border-color: #e7ddf59c; }
   & header button {
-    height: 44px; font-size: 14px; letter-spacing: 0; border-radius: 6px;
+    height: 44px; font-size: 14px; letter-spacing: 0; border-radius: var(--vt-round);
     background: var(--vt-plum); border-color: #e7ddf59c;
   }
   & .vt-row { border-radius: 2px; border-bottom-color: #e7ddf543; }
@@ -4581,7 +4602,7 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
     & small { color: inherit; }
     & em { color: var(--vt-gold); background: var(--vt-plum); }
   }
-  & button:enabled:active { background: var(--vt-violet); color: var(--vt-paper); filter: brightness(.9); }
+  & button:enabled:active { background: var(--vt-press-dark); color: var(--vt-paper); }
   & button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 }
 
@@ -4590,10 +4611,10 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
   & .vtc-tut-text { letter-spacing: 0; }
   & .vtc-tut-text.small { font-size: max(12px, 1.4 * var(--u)); }
   & :is(.vt-map-tutorial-skip, .vtc-tut-next) { font-size: max(12px, 1.35 * var(--u)); }
-  & .vtc-tut-next { border-radius: 6px; box-shadow: inset 0 0 0 1px currentColor; }
+  & .vtc-tut-next { border-radius: var(--vt-round); box-shadow: inset 0 0 0 1px currentColor; }
   & .vtc-tut-next:focus-visible { outline-offset: 2px; }
-  & .vtc-tut-go { border-radius: 6px; min-height: 36px; font-size: max(14px, 1.7 * var(--u)); }
-  & button:active { filter: brightness(.88); }
+  & .vtc-tut-go { border-radius: var(--vt-round); min-height: 36px; font-size: max(14px, 1.7 * var(--u)); }
+  & button:active { filter: var(--vt-press); }
 }
 .vt-shell[data-sheet="modal"]:has([data-test="sheet-day2-guide"]) {
   & .vt-hud { display: none; }
@@ -4602,8 +4623,8 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
   & .rs-head { background: var(--vt-band); padding-block: var(--u); }
   & .rs-head .rs-h { font-weight: 900; line-height: 1.35; color: var(--vt-paper); }
   & [data-test="sheet-day2-guide"] .rs-inl { margin-top: .5em; font-weight: 900; color: var(--vt-gold); }
-  & .rs-foot .rs-btn { min-height: 44px; font-weight: 700; border-radius: 6px; }
-  & .rs-btn:active { filter: brightness(.88); }
+  & .rs-foot .rs-btn { min-height: 44px; font-weight: 700; border-radius: var(--vt-round); }
+  & .rs-btn:active { filter: var(--vt-press); }
 }
 
 /* 左上と行動の上に同じ店名が出る場合だけ、後者を省く。 */
@@ -4611,11 +4632,11 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
 .vt-shell:is([data-menu="card"], [data-menu="stop"], [data-menu="sub"]:has([data-test="vt-tonari-customer"])) {
   & .vt-text { font-weight: 700; }
   & .vt-choice { font-size: max(14px, 1.74 * var(--u)); letter-spacing: .02em; }
-  & .vt-glass.ask { background: #211236ed; border-radius: 8px; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  & .vt-glass.ask { background: #211236ed; border-radius: var(--vt-round); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
 }
 .vt-shell[data-card="work"] .vt-choices .vt-choice:not([aria-disabled="true"]) {
   &:not(.primary) { box-shadow: inset 0 0 0 1px var(--slip-green); color: var(--slip-green); }
-  &:active { color: var(--slip); background: var(--slip-green); filter: brightness(.88); box-shadow: none; }
+  &:active { color: var(--slip); background: var(--slip-green); filter: var(--vt-press); box-shadow: none; }
 }
 
 /* 旧い行程の東京の案内も独自の地図絵とピンを残し、紙面と同じ墨・現在地の黄を使う。 */
@@ -4634,7 +4655,7 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
   & .ch3-map-place small { font-size: 12px; color: inherit; }
   & .ch3-map-place-number { color: var(--vt-gold); background: var(--vt-plum); }
   & :is(.ch3-map-pin, .ch3-map-place)[aria-pressed="true"] { color: var(--vt-plum); background: var(--vt-gold); }
-  & button:enabled:active { filter: brightness(.88); }
+  & button:enabled:active { filter: var(--vt-press); }
 }
 
 /* 買物の入口と通常の売り場、そこから開いた商品詳細だけ。くじの売り場と小窓には適用しない。 */
@@ -4671,9 +4692,9 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
   & .rs-h { font-weight: 800; }
   & :is(.s-shop-row, .s-shop-row.s-product, .s-shop-row .s-shop-owned, .rs-btn.s-shop-product, .s-shop-detail, .s-shop-detail-category, .s-shop-detail-price, .s-flavor-feature-card, .s-equipment-guide) { border-radius: 2px; }
   & .rs-btn:is(.s-shop-step, .s-shop-floor, .s-shop-filter, .s-shop-row > .rs-btn:not(.s-shop-product), .s-flavor-guide-more > .rs-btn, .rs-foot > .rs-btn) {
-    min-height: 44px; border-radius: 6px; font-weight: 700;
+    min-height: 44px; border-radius: var(--vt-round); font-weight: 700;
   }
-  & .rs-btn:enabled:not(.s-shop-product, [data-test="sheet-shop-tab-kuji"]):active { filter: brightness(.88); }
+  & .rs-btn:enabled:not(.s-shop-product, [data-test="sheet-shop-tab-kuji"]):active { filter: var(--vt-press); }
   & .rs-btn:focus-visible:not([data-test="sheet-shop-tab-kuji"]) { outline: 2px solid var(--vt-plum); outline-offset: -2px; }
   & .rs-btn.s-shop-floor:enabled {
     border: 1px solid var(--vt-violet); background: var(--r-panel); box-shadow: var(--shop-raised);
@@ -4686,6 +4707,7 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
   & .rs-btn.s-shop-tab:not([data-test="sheet-shop-tab-kuji"]) { font-size: max(12px, 1.45 * var(--u)); letter-spacing: 0; }
   & .rs-btn.s-shop-tab[aria-pressed="true"] { color: var(--vt-plum); font-weight: 900; }
   & .rs-btn.s-shop-tab[aria-pressed="true"]::after { background: var(--vt-violet); height: 4px; border-radius: 0; }
+  & .rs-btn.s-shop-tab:not([data-test="sheet-shop-tab-kuji"]):active { background: #efe7ff; }
   & .rs-btn.s-shop-filter { min-height: max(36px, 4.2 * var(--u)); }
   & .rs-btn.s-shop-filter[aria-pressed="true"] { color: var(--vt-plum); background: var(--vt-gold); border-color: var(--vt-plum); box-shadow: inset 0 -4px var(--vt-amber); }
   & .s-shop-row.s-product {
@@ -4700,7 +4722,7 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
   & .rs-btn.s-shop-product {
     background: var(--r-paper) padding-box;
     &:active { background: #efe7ff; }
-    &:active .s-shop-product-art { filter: brightness(.88); }
+    &:active .s-shop-product-art { filter: var(--vt-press); }
     &::after {
       content: ""; position: absolute; top: calc(var(--card-pad) + .5em); right: calc(var(--card-pad) + .6em);
       width: .5em; height: .5em; border: solid var(--vt-violet); border-width: 2px 2px 0 0; rotate: 45deg;
@@ -4728,7 +4750,6 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
   [data-test="vt-ch2-morning-home"], [data-test="vt-visit-exp-go"],
   [data-test="vt-shop-clear"], [data-test="vt-shop-sell-confirm"], [data-test="vt-shop-discard-leave"], [data-test="vt-recipe-sample-guide-go"]) {
   & :is(.vt-text, .vt-visit-warning, .rs-blk) { font-weight: 700; }
-  & .vt-choice:enabled:active { filter: brightness(.88); }
 }
 /* 使用不可の理由が1行増える時も、説明と操作を一緒に収める。 */
 @media (max-height: 640px) {
@@ -4752,7 +4773,7 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
   & .s-ramune-details { min-width: 0; font-weight: 900; }
   & .s-ramune-details > :last-child { color: var(--vt-gold); font-size: max(12px, 1.4 * var(--u)); font-weight: 700; }
   & .rs-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  & .rs-foot .rs-btn { min-height: 44px; border-radius: 6px; font-weight: 700; }
+  & .rs-foot .rs-btn { min-height: 44px; border-radius: var(--vt-round); font-weight: 700; }
   & [data-test="sheet-ramune-skip"]:nth-child(3) { grid-column: 1 / -1; }
-  & .rs-btn:active { filter: brightness(.88); }
+  & .rs-btn:active { filter: var(--vt-press); }
 }

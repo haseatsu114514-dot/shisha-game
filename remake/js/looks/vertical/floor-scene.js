@@ -26,6 +26,7 @@ import {
   floorFeverReady, floorOutlook, floorPlan, floorCallLine, floorDusk, floorBill, mixName, mixFlavorNames, mixIsSingle,
   floorFeverMax, floorFeverCost, floorRainNight, FLOOR_TICK_MS, FLOOR_ENCORE_SECONDS,
 } from "../../daily/tonari-floor-model.js";
+import { UI_ICONS } from "../../core/ui-icons.js";
 import { MIXES, WISHES, VERBS, CALLS, MOODS, TUTORIAL, PRICE, UNUSUAL_GUESTS } from "../../daily/tonari-floor-data.js";
 import { floorVenue } from "../../daily/floor-venues.js";
 import { careIllustration, feverTitle, venueMark } from "./floor-illustrations.js";
@@ -107,34 +108,15 @@ const ADAM_MIX = "apple";                        // アダムのダブルアッ�
 const CARE = Object.entries({ heat: "温度", water: "お水", teach: "吸い方", chat: "会話" })
   .map(([id, short]) => ({ id, short, label: id === "heat" ? "温度調整" : VERBS.find((v) => v.id === id).label }));
 
-// 記号（24×24。本編 remake/js/daily/tonari-floor-art.js の GLYPHS と同じ形）
+// 記号。共通の印（core/ui-icons.js）は同じ名前で使え、ここには店番で呼ぶ名前と、店番にしかない印だけを置く
 const FL_ICONS = {
-  tap: '<path d="M9.500 12.500V6a1.600 1.600 0 0 1 3.200 0v5"/><path d="M12.700 10.500a1.500 1.500 0 0 1 3 0v1"/><path d="M15.700 11.500a1.400 1.400 0 0 1 2.800 0V15a6 6 0 0 1-6 6h-.800a5 5 0 0 1-4.200-2.300L4.800 14.400a1.500 1.500 0 0 1 2.500-1.700l2.200 2.800"/><path d="M6.200 5.200a5 5 0 0 1 9.800 0"/>',
-  guest: '<circle cx="12" cy="8" r="3.400"/><path d="M5 20c.600-4 3.400-6 7-6s6.400 2 7 6"/>',
-  order: '<path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h3"/>',
+  guest: UI_ICONS.person, harsh: UI_ICONS.fire, talk: UI_ICONS.say, top: UI_ICONS.again, clean: UI_ICONS.shine, alert: UI_ICONS.bang,
+  coins: UI_ICONS.coin, rain: UI_ICONS.umbrella, fans: UI_ICONS.heart,
   cook: '<path d="M5 11h14a7 7 0 0 1-14 0z"/><path d="M9 21h6M12 18v3"/><path d="M15 3l-3 8"/>',
   thin: '<path d="M9 21c-2-3 2-4 0-7s2-4 0-7"/><path d="M16 8v9m-3-3 3 3 3-3"/>',
-  harsh: '<path d="M12 3c1 4 5 5.500 5 10a5 5 0 0 1-10 0c0-2 1-3.500 2-4.500 0 2 1 3 2 3 1.500-1.500 1.500-5 1-8.500z"/>',
-  glass: '<path d="M7 4h10l-1.200 15a1.500 1.500 0 0 1-1.500 1.400H9.700a1.500 1.500 0 0 1-1.500-1.400z"/><path d="M7.600 9h8.800"/>',
-  ask: '<path d="M4 5h16v11H10l-4 4v-4H4z"/><path d="M10 9.200a2 2 0 1 1 3 1.700c-.700.400-1 .800-1 1.500"/><path d="M12 14.400v.100"/>',
-  talk: '<path d="M4 5h16v11H10l-4 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
-  top: '<path d="M5 12a7 7 0 0 1 12-5l2 2"/><path d="M19 5v4h-4"/><path d="M19 12a7 7 0 0 1-12 5l-2-2"/><path d="M5 19v-4h4"/>',
-  bill: '<path d="M6 3h12v18l-2-1.500-2 1.500-2-1.500-2 1.500-2-1.500-2 1.500z"/><path d="M9 8h6M9 12h6"/>',
-  clean: '<path d="M9 4l1.500 4.500L15 10l-4.500 1.500L9 16l-1.500-4.500L3 10l4.500-1.500z"/><path d="M17 14l.800 2.200L20 17l-2.200.800L17 20l-.800-2.200L14 17l2.200-.800z"/>',
-  alert: '<path d="M12 5v9"/><path d="M12 18v.100"/>',
   add: '<path d="M4 11l5-3 5 3v6l-5 3-5-3z"/><path d="M4 11l5 3 5-3M9 14v6"/><path d="M19 3v6m-3-3h6"/>',
   ease: '<path d="M4 11l5-3 5 3v6l-5 3-5-3z"/><path d="M4 11l5 3 5-3M9 14v6"/><path d="M16 6h6"/>',
-  lamp: '<path d="M12 2v3"/><path d="M8.500 5h7l2.500 8a6 6 0 0 1-12 0z"/><path d="M10 21h4M12 19v2"/>',
-  coins: '<ellipse cx="12" cy="7" rx="6" ry="2.500"/><path d="M6 7v5c0 1.400 2.700 2.500 6 2.500s6-1.100 6-2.500V7"/><path d="M6 12v5c0 1.400 2.700 2.500 6 2.500s6-1.100 6-2.500v-5"/>',
-  clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',
-  queue: '<path d="M7 3h10M7 21h10"/><path d="M8 3c0 4.500 4 5.500 4 9s-4 4.500-4 9M16 3c0 4.500-4 5.500-4 9s4 4.500 4 9"/><path d="M9.500 20 12 17.300 14.500 20z" class="f"/>', // 順番待ち（砂時計。#4646 A2）
-  pause: '<path d="M9 6v12m6-12v12"/>',
-  shuffle: '<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/>',
   anger: '<path d="M9.400 2.600c.400 3.900-2.200 6.500-6.800 6.800M14.600 2.600c-.400 3.900 2.200 6.500 6.800 6.800M9.400 21.400c.400-3.900-2.200-6.500-6.800-6.800M14.600 21.400c-.400-3.900 2.200-6.500 6.800-6.800"/>',
-  star: '<path d="M12 3l2.700 5.600 6.100.800-4.500 4.200 1.100 6.100L12 16.800 6.600 19.700l1.100-6.100L3.200 9.400l6.100-.800z" class="f"/>',
-  rain: '<path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6.200a2 2 0 0 1-4 0M12 3V2"/>',
-  back: '<path d="M10 6l-6 6 6 6M4 12h16"/>',
-  fans: '<path d="M12 20s-7.500-4.600-7.500-10A4.300 4.300 0 0 1 12 7.600 4.300 4.300 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/>',
   wishFruit: '<path d="M12 8.200c-1.700-1.300-4.700-1.100-6.100 1.100-1.600 2.500-.600 6.800 1.700 9.300 1.300 1.500 2.900 1.600 4.400.700 1.500.900 3.100.800 4.400-.700 2.300-2.500 3.300-6.800 1.700-9.300-1.400-2.200-4.400-2.400-6.100-1.100z" class="f"/><path d="M12 8.200c0-2.200 1-3.900 3.200-4.800"/>',
   wishSweet: '<circle cx="12" cy="12" r="4.600" class="f"/><path d="M7.600 12 3 8.200v7.600zM16.400 12 21 8.200v7.600z" class="f"/>',
   wishFresh: '<path d="M10.500 3H19l-5.600 7.100H18L4.700 21l4.400-8H4.600z" class="f"/>',

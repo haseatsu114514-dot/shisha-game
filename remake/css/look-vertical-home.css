@@ -19,6 +19,9 @@
 .vth :is(button, summary):focus-visible { outline: 2px solid var(--gold); outline-offset: -3px; }
 .vth button:disabled { opacity: .55; cursor: default; }
 .vth button:active:not(:disabled,.vth-inspect) { scale: .98; }
+/* 押している間の色（look-vertical.css）。金のボタンは少し暗く、濃い札・丸・文字のボタンは紫。 */
+.vth .vth-action.primary:active:not(:disabled) { filter: var(--vt-press); }
+.vth[data-mode] :is(.vth-action:not(.primary), .vth-leaf, .vth-step):active:not(:disabled) { background: var(--vt-press-dark); }
 .vth :is(.vth-shelf,.vth-page,.vth-legend,.vth-recipes) {
   overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #d5e3f84a transparent;
 }

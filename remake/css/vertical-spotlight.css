@@ -66,6 +66,7 @@
   cursor: pointer;
 }
 .activity-tutorial-skip { margin-left: auto; padding: 0 .45em; border: 0; background: transparent; }
+.activity-tutorial-skip:active { color: var(--acc); }
 .activity-tutorial .vtc-tut-next { width: auto; padding: 0 calc(2.2 * var(--u)) 0 .45em; }
 .activity-tutorial .vtc-tut-next::before { left: auto; right: calc(.6 * var(--u)); }
 .activity-tutorial .vtc-tut-go { font-size: max(12px, calc(1.7 * var(--u))); cursor: pointer; }

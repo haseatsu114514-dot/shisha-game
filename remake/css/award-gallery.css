@@ -48,4 +48,5 @@
   margin-inline-end: .22em;
   vertical-align: -.16em;
 }
+.gal-award-reward-item > .award-mark { margin-inline-end: .22em; }
 .gal-award-reward-icon { object-fit: contain; }

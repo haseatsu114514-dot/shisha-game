@@ -11,6 +11,7 @@ import { SE } from "./audio.js";
 import { AWARD_TIERS, FIRST_AWARD } from "./awards-data.js";
 import { readAwards } from "./awards.js";
 import { awardArt } from "./award-art.js";
+import { tierMark } from "./reward-marks.js";
 
 export const AWARD_NOTICE_MS = 4200;
 /** 後ろに待ちがある時の1件の長さ（名前を読める長さは残す）。 */
@@ -35,7 +36,7 @@ function card({ id, award }) {
     awardArt(award, "award-notice-icon"),
     el("div.award-notice-text", [
       el("span.award-notice-head", [
-        el("img.award-notice-cup", { src: tier.cup, alt: "", width: 16, height: 16, decoding: "async" }),
+        tierMark(award.tier),
         el("span", { text: `アワード獲得・${tier.label}` }),
       ]),
       el("strong.award-notice-name", { text: award.name }),

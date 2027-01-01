@@ -16,6 +16,7 @@ const { TRANSFER_PROGRESS_KEYS, parseTransferProgress, mergedTransferProgress } 
 const { MINTO_CHEKIS } = await import("../js/core/minto-cheki-data.js");
 const { kujiTicketsPerDraw, MAX_MONEY } = await import("../js/core/rules.js");
 const { DOODLE_STAMPS, normalizeDoodle } = await import("../js/core/purikura-doodle.js");
+const { UI_ICONS } = await import("../js/core/ui-icons.js");
 
 const root = new URL("../", import.meta.url);
 // CI の quick は画像を取り出さない sparse checkout なので、Git に登録済みの絵も「ある」と数える
@@ -124,7 +125,7 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
   for (const frame of Object.values(D.AWARD_FRAMES)) assert(hasFile(frame), `${frame} exists`);
   // 人ごとのアワードは「煙の殿堂」の対象外
   assert(D.PLATINUM_TARGETS.every(id => D.AWARD_BY_ID[id].kind !== "character"));
-  for (const tier of Object.values(D.AWARD_TIERS)) assert(hasFile(tier.cup) && hasFile(tier.frame), `${tier.cup} / ${tier.frame} exist`);
+  for (const tier of Object.values(D.AWARD_TIERS)) assert(hasFile(tier.frame), `${tier.frame} exists`);
   // 等級は難しさで（2026-12-03 オーナー「ランク分け再度やって難易度に相応しいのを」）:
   // ゴールドは腕前の挑戦だけ
   const tierOf = id => D.AWARD_BY_ID[id].tier;
@@ -172,6 +173,11 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
     assert.equal(rows.length, D.AWARDS.length);
     const main = rows.filter(n => !n.dataset.test.startsWith("gal-award-bond_"));
     assert.deepEqual([...new Set(main.map(n => D.AWARD_BY_ID[n.dataset.test.slice(10)].tier))], [...D.AWARD_TIER_ORDER]);
+    // 等級の杯と報酬は共通の印。形（data-icon）が印の表にあり、色（data-tone）が awards.css にある。
+    const markCss = fs.readFileSync(new URL("css/awards.css", root), "utf8");
+    const markOf = (node, icon, tone) => walk(node).some(n => n.dataset.icon === icon && n.dataset.tone === tone && n.innerHTML?.includes(UI_ICONS[icon]))
+      && markCss.includes(`.award-mark[data-tone="${tone}"]`);
+    for (const row of rows) assert(markOf(row, "prize", D.AWARD_BY_ID[row.dataset.test.slice(10)].tier), `${row.dataset.test}: 等級の杯`);
     const people = rows.filter(n => n.dataset.test.startsWith("gal-award-bond_")).map(n => n.dataset.test.slice(10));
     assert.deepEqual(people, D.AWARD_TIER_ORDER.flatMap(tier => D.AWARDS.filter(a => a.kind === "character" && a.tier === tier).map(a => a.id)), "人ごとは等級内で元の人の順");
     const future = rows.find(n => n.dataset.test === "gal-award-ch5_win");
@@ -180,11 +186,10 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
     assert(!walk(future).some(n => n.attrs.src?.includes("ch5_win")), "未来の章の絵を読み込まない");
     assert(!walk(future).some(n => n.textContent?.includes("勝負")), "未来の章の条件は伏せる");
     assert(walk(future).some(n => n.textContent === "報酬：？？？"), "未来の章の報酬も伏せる");
-    const purikuraIcon = n => n.attrs.src === "img/ui/awards/reward-purikura.svg";
-    assert(!walk(panel).some(purikuraIcon), "未面識のキャラの報酬アイコンも伏せる");
+    assert(!walk(panel).some(n => n.dataset.icon === "sticker"), "未面識のキャラの報酬アイコンも伏せる");
     const knownPanel = galleryAwardsPanel(A.awardEntries(), { known: new Set(["sumi"]) });
     const sumi = walk(knownPanel).find(n => n.dataset.test === "gal-award-bond_sumi");
-    assert(walk(sumi).some(purikuraIcon) && walk(sumi).some(n => n.textContent?.includes("プリクラスタンプ2個")), "報酬の個数にプリクラマークを添える");
+    assert(markOf(sumi, "sticker", "pink") && walk(sumi).some(n => n.textContent?.includes("プリクラスタンプ2個")), "報酬の個数にプリクラマークを添える");
     const hint = walk(galleryAwardsPanel(A.awardEntries(), { saves: [fiveIntro] })).find(n => n.dataset.test === "gal-award-ch5_win");
     assert.equal(hint.dataset.stage, "hint");
     assert(walk(hint).some(n => n.textContent === D.AWARD_BY_ID.ch5_win.locked));
@@ -195,15 +200,13 @@ const reset = () => { storage.clear(); A.resetAwardsMemory(); events.length = 0;
     assert(walk(available).some(n => n.attrs.src?.includes("minto_cheki")), "条件段階では通常の絵を見せる");
     const hiddenAvailable = walk(galleryAwardsPanel(A.awardEntries(), { saves: [fiveContest] })).find(n => n.dataset.test === "gal-award-ch5_win");
     assert(!walk(hiddenAvailable).some(n => n.attrs.src?.includes("ch5_win")), "隠しアワードは条件段階でも絵を伏せる");
-    for (const [exp, art] of [[199, "exp"], [200, "exp-blue"], [499, "exp-blue"], [500, "exp-gold"], [1999, "exp-gold"], [2000, "exp-platinum"]]) {
+    for (const [exp, tone] of [[199, "violet"], [200, "blue"], [499, "blue"], [500, "gold"], [1999, "gold"], [2000, "platinum"]]) {
       const entry = { ...D.AWARD_BY_ID.first_entry, earned: true, reward: { exp } };
-      const nodes = walk(galleryAwardsPanel([entry]));
-      assert(nodes.some(node => node.attrs.src?.endsWith(`/reward-${art}.webp`)), `経験値${exp}のアイコン`);
+      assert(markOf(galleryAwardsPanel([entry]), "exp", tone), `経験値${exp}のアイコン`);
     }
-    for (const [money, art] of [[49999, "money"], [50000, "money-stack"], [299999, "money-stack"], [300000, "money-bundle"]]) {
+    for (const [money, icon] of [[49999, "coin"], [50000, "coins"], [299999, "coins"], [300000, "cash"]]) {
       const entry = { ...D.AWARD_BY_ID.first_shift, earned: true, reward: { money } };
-      const nodes = walk(galleryAwardsPanel([entry]));
-      assert(nodes.some(node => node.attrs.src?.endsWith(`/reward-${art}.webp`)), `賞金${money}円のアイコン`);
+      assert(markOf(galleryAwardsPanel([entry]), icon, "gold"), `賞金${money}円のアイコン`);
     }
   } finally { globalThis.Node = previousNode; globalThis.document = previousDocument; }
 }

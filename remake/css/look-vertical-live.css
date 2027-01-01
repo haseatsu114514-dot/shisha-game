@@ -74,6 +74,7 @@
     mask-image: linear-gradient(125deg, #0008, transparent 25% 62%, #000);
   }
   & :is(button, summary):focus-visible, & .gal-characters:focus-within { outline: calc(2 * var(--dot)) solid var(--vt-violet); outline-offset: calc(2 * var(--dot)); }
+  & :is(button:enabled, summary, .gal-characters):active { filter: var(--vt-press); }
 
   /* 頭の帯と、右上の戻る紙 */
   & .gal-head {
@@ -118,6 +119,7 @@
       content: ""; position: absolute; z-index: -1; inset: -4% 1% -5%; background: linear-gradient(var(--vt-gold) calc(100% - 4 * var(--dot)), var(--vt-amber) 0); clip-path: var(--vt-tab);
     }
   }
+  & :is(.gal-switch button, .gal-guest-book .gal-tab, .gal-digest-tabs .gal-tab):not([aria-pressed="true"]):active { background: var(--vt-press-dark); }
   & .gal-switch button { font-size: var(--t-l); }
   & .gal-guest-book .gal-tab { flex: none; padding: 0 .5em; font-size: max(calc(13 * var(--dot)), calc(1.45 * var(--u))); }
   & .gal-digest-tabs .gal-tab[aria-pressed="true"]::before { inset: 0; }
@@ -152,7 +154,7 @@
   & .gal-rate b { color: var(--vt-violet); font: italic 900 1.5em/1 var(--vt-poster); }
   /* 件数は下の種類の札にも出るので、読み上げにだけ残す。 */
   & .gal-progress span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  & .gal-meter { grid-column: 1 / -1; height: var(--u); transform: skewX(-14deg); background: linear-gradient(var(--vt-violet) 0 0) 0 0 / var(--rate) 100% no-repeat, #e3d8f5; }
+  & .gal-meter { grid-column: 1 / -1; height: calc(8 * var(--dot)); transform: skewX(-14deg); background: linear-gradient(var(--vt-violet) 0 0) 0 0 / var(--rate) 100% no-repeat, #e3d8f5; }
   & .gal-characters {
     position: relative; flex: none; flex-wrap: nowrap; align-items: center; gap: .45em; min-height: calc(44 * var(--dot)); max-height: none; margin: 0; padding: 0 .9em; overflow: visible;
     border: var(--dot) solid var(--hairline); border-radius: calc(2 * var(--dot)); background: white; box-shadow: var(--lift); color: inherit; font: 700 var(--t-m)/1.2 var(--font); cursor: pointer;
@@ -238,13 +240,14 @@
   }
 
   /* アワード: 左の紫に絵、右に名前と報酬 */
-  & .gal-awards { --award-bronze: #8d4a1c; --award-silver: #55617c; --award-gold: #8a6100; --award-platinum: #6a44b8; display: grid; align-content: start; }
+  & .gal-awards { --award-bronze: #8d4a1c; --award-silver: #55617c; --award-gold: #8a6100; --award-platinum: #6a44b8;
+    --mark-bronze: #bd6b30; --mark-silver: #8494b0; --mark-gold: #dc9d00; --mark-platinum: #a27bf0; --mark-violet: #8d5be0; --mark-blue: #3f86dc; --mark-amber: #cf7d1c; --mark-pink: #e25c9e; display: grid; align-content: start; }
   & .gal-award-summary {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--u); padding: calc(1.2 * var(--u)) calc(1.35 * var(--u)); border: var(--dot) solid var(--hairline); border-radius: calc(2 * var(--dot)); background: white; color: inherit;
-    & strong { color: inherit; font: 700 var(--t-l)/1 var(--font); letter-spacing: 0; white-space: nowrap; & b { color: var(--vt-violet); font: italic 900 calc(3.1 * var(--u))/1 var(--vt-poster); } }
+    & strong { --ja-gap: 0em; color: inherit; font: 700 var(--t-l)/1 var(--font); letter-spacing: 0; white-space: nowrap; & b { color: var(--vt-violet); font: italic 900 calc(3.1 * var(--u))/1 var(--vt-poster); } }
     & .gal-award-claim { flex: 1 1 100%; }
   }
-  & .gal-award-tiers { display: flex; flex-wrap: nowrap; gap: calc(1.1 * var(--u)); & span { gap: .25em; color: inherit; font: 700 var(--t-s)/1 var(--font); } & img { width: 1.6em; height: 1.6em; } }
+  & .gal-award-tiers { display: flex; flex-wrap: nowrap; gap: calc(1.1 * var(--u)); & span { gap: .25em; color: inherit; font: 700 var(--t-s)/1 var(--font); } & svg { width: 1.6em; height: 1.6em; } }
   & .gal-gift {
     display: flex; align-items: center; gap: var(--u); padding: .45em .75em;
     min-height: max(calc(46 * var(--dot)), calc(5.1 * var(--u))); border: 0; cursor: pointer;
@@ -277,10 +280,14 @@
     & .gal-award-body { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .15em .5em; padding-left: calc(.9 * var(--u)); }
   }
   & .gal-award-detail[open] > .gal-award-toggle { background: none; }
+  /* 札の地は外側（.gal-award）が持つ。押している間は札ごと暗くする */
+  & .gal-award:has(> .gal-award-detail > .gal-award-toggle:active) { filter: var(--vt-press); }
+  & .gal-award-toggle:active { filter: none; }
   & .gal-award-name { color: inherit; font: 700 max(calc(14 * var(--dot)), calc(1.6 * var(--u)))/1.35 var(--font); }
   & .gal-award-facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .1em .9em; font: 700 var(--t-s)/1.45 var(--font); }
-  & .gal-award-tier { display: inline-flex; align-items: center; gap: .2em; color: var(--award-c); font: inherit; letter-spacing: 0; & img { width: 1.35em; height: 1.35em; object-fit: contain; } }
+  & .gal-award-tier { display: inline-flex; align-items: center; gap: .2em; color: var(--award-c); font: inherit; letter-spacing: 0; }
   & .gal-award-reward { display: contents; color: inherit; font: inherit; }
+  & .gal-award-reward-item > .award-mark { margin-inline-end: .28em; vertical-align: -.3em; }
   & .gal-award-reward-item > :is(.gal-award-reward-icon, .hidane-icon, .shop-product-art) { width: 1.3em; height: 1.3em; vertical-align: -.28em; }
   & .gal-award[data-stage="concealed"] .gal-award-reward { display: none; }
   & .gal-award-state { padding: .2em .8em; background: var(--vt-gold); clip-path: var(--vt-cut); font: 700 var(--t-s)/1.4 var(--font); white-space: nowrap; }
@@ -1118,7 +1125,7 @@ body:has(#screen > .axe-bar-menu, #stage .axe-rush),
 }
 #stage[data-portrait-scene="axe"] .axe-first-person .axe-call-dial { width: 32px; height: 32px; }
 #stage[data-portrait-scene="axe"] .axe-first-person .axe-call-cancel { width: 82px; }
-#stage[data-portrait-scene="axe"] .axe-first-person .axe-call-controls button:active { translate: none; filter: brightness(.9); }
+#stage[data-portrait-scene="axe"] .axe-first-person .axe-call-controls button:active { translate: none; filter: var(--vt-press); }
 #stage[data-portrait-scene="axe"] .axe-first-person[data-phase="power"] .axe-aim-panel {
   right: auto; bottom: var(--axe-portrait-power-controls);
 }
@@ -1238,7 +1245,6 @@ body:has(#screen > .axe-bar-menu, #stage .axe-rush),
   }
   & .gal-route-records summary { min-height: calc(44 * var(--dot)); }
   & .gal-viewer-tools button:focus-visible { outline-color: var(--vt-gold); outline-offset: calc(-2 * var(--dot)); }
-  & :is(button:enabled, summary, .gal-characters):active { filter: brightness(.9); }
 }
 
 /* 章末。第1章は等倍、第2章以降は幅640の舞台。章を跨いでも成長のグラフと送り先を同じ大きさで読む。 */
@@ -1308,7 +1314,7 @@ body:has(#screen > .axe-bar-menu, #stage .axe-rush),
     border-color: #ffe477; background: #ffe477; color: #211236; text-shadow: none;
     box-shadow: inset 0 calc(-4 * var(--dot)) #ffb032;
   }
-  & .btn:enabled:active { filter: brightness(.9); }
+  & .btn:enabled:active { filter: var(--vt-press); }
 }
 
 /* 大会中継。絵の上の局名と得点を同じ下限で見せる。 */
@@ -1326,7 +1332,7 @@ body:has(#screen > .axe-bar-menu, #stage .axe-rush),
     }
     & :is(.ballot-score, .ballot-name b, .ballot-glass p, .ballot-next) { font-weight: 700; }
     & .ballot-progress { top: calc(max(38px, 4.2 * var(--u)) + env(safe-area-inset-top)); }
-    & .ballot-skip:active { background: #584379; }
+    & .ballot-skip:active { background: var(--vt-press-dark); }
   }
   & :is(.count-screen.ts-count:not(.rf), .sui-cut.ts-final, .standings.tournament-board) {
     --caption: max(21px, 12px / var(--page-scale));
@@ -1339,7 +1345,7 @@ body:has(#screen > .axe-bar-menu, #stage .axe-rush),
     & .rc-card:not(.spot) { filter: none; }
     & .rc-card:not(.spot) .rc-bust { filter: brightness(.58) saturate(.55); }
     & .rc-card > span:last-child { font-size: var(--caption); }
-    & .sd-feed .btn:enabled:active { filter: brightness(.9); }
+    & .sd-feed .btn:enabled:active { filter: var(--vt-press); }
   }
   /* 4人目の得点の下からカットインを出す。 */
   & .sui-cut.ts-final[data-test="final-vote"] .nc-cut { inset: max(624px, 51%) 0 0; }
@@ -1354,7 +1360,7 @@ html:root[data-vt-tournament] body #stage :is(#screen > .ch2-contest:has(> .ch2-
     font-size: max(23px, 12px / var(--page-scale)); letter-spacing: .02em; font-weight: 700;
   }
   & .ch2-contest-rival strong, & .btn.primary, & .tournament-result-reason { font-weight: 700; }
-  & :is(.btn:enabled, summary):active { filter: brightness(.9); }
+  & :is(.btn:enabled, summary):active { filter: var(--vt-press); }
 }
 
 /* 最終章の観客投票。大会名、挙手の内訳、進行の順で読む。 */
@@ -1373,7 +1379,7 @@ html:root[data-vt-tournament] body #stage :is(#screen > .ch2-contest:has(> .ch2-
   & .tournament-result-details[open] { padding-bottom: 14px; }
   /* 全角空白で区切った一台目・二台目・合計を、一台ずつ折り返す。 */
   & .tournament-result-details p { max-inline-size: 14em; text-wrap: balance; color: #fff4df; }
-  & :is(.btn:enabled, summary):active { filter: brightness(.9); }
+  & :is(.btn:enabled, summary):active { filter: var(--vt-press); }
 }
 
 /* 表彰後。点と最終票の加点を横に並べ、短い画面でも最下行まで見切れずに収める。 */
@@ -1393,7 +1399,7 @@ html:root[data-vt-tournament] body #stage :is(#screen > .ch2-contest:has(> .ch2-
     & .rt-pt[data-gain]::after { margin: 0; min-width: 2em; font-size: var(--caption); }
     & .vtr-switch button { padding: 0; border: 1px solid #e2c28a60; font-size: var(--caption); }
     & .vtr-switch .rt-save [role="status"]:not(:empty) { font-weight: 700; font-size: var(--caption); }
-    & button:enabled:active { filter: brightness(.9); }
+    & button:enabled:active { filter: var(--vt-press); }
   }
   & dialog.review {
     & :is(h2, p, small) { font-weight: 700; }

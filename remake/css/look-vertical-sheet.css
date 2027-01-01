@@ -895,7 +895,7 @@
       content: ""; position: absolute; right: 1.1em; bottom: 1.6em;
       width: .65em; height: .65em; border: solid var(--vt-violet); border-width: 3px 3px 0 0; rotate: 45deg;
     }
-    &:is(:active, .vt-down) { filter: brightness(.9); box-shadow: none; }
+    &:is(:active, .vt-down) { filter: var(--vt-press); box-shadow: none; }
   }
 }
 .vt-sheet-pane[data-kind="end"] .rs-head { flex-direction: column; align-items: flex-start; gap: calc(var(--d) * 2); }
@@ -1170,7 +1170,7 @@
   color: #fff; font: 600 15px/1.35 var(--gothic);
   & button { border: 0; padding: 0; color: inherit; font: inherit; min-height: 44px; background: none; text-align: center; }
   & button:focus-visible { outline: 3px solid #ffdd7c; outline-offset: -3px; }
-  & button:active { filter: brightness(.8); }
+  & button:active { filter: var(--vt-press); }
   & button:disabled { opacity: .5; }
   &[data-picking] > :not(.vt-ms-picker) { visibility: hidden; }
   & [hidden] { display: none; }
@@ -1226,7 +1226,7 @@
   & label:has([type="checkbox"]) { grid-template-columns: auto 1fr; gap: 10px; min-height: 36px; }
   & input[type="checkbox"] { width: 20px; height: 20px; margin: 0; accent-color: #ffde7b; }
   & > div { grid-column: 1/-1; display: flex; gap: 12px; }
-  & button { flex: 1; border-radius: 6px; background: #4e386b; }
+  & button { flex: 1; border-radius: var(--vt-round); background: #4e386b; }
   & button:last-child { color: #2a1443; background: #ffe183; }
 }
 .vt-ms-view {

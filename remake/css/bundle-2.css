@@ -288,7 +288,7 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
     --vt-logo-h: min(9.3cqh, 21cqw, 104px);
     --vt-title-h: clamp(32px, 5cqh, 56px);
     --vt-note-h: clamp(26px, 4.6cqh, 48px);
-    --vt-bar-h: clamp(5px, .75cqh, 8px);
+    --vt-bar-h: clamp(6px, .95cqh, 8px);
     --vt-status-h: clamp(24px, 3.6cqh, 36px);
     --vt-go-h: clamp(44px, 6.4cqh, 60px);
     /* 6.5cqh = ロゴ下 + バー上 + 状態の上下。コマ間と題名下には同じ間隔を空ける。 */
@@ -332,7 +332,7 @@ body.reduce-shake :is(.loading-gate, .boot-gate).is-ready .loading-bar::after { 
   .loading-gauge { margin-top: 2.3cqh; }
   .loading-bar, :is(.loading-gate, .boot-gate).is-ready .loading-bar {
     width: var(--vt-art-w); height: var(--vt-bar-h); background: #453b55;
-    border-radius: 1px; box-shadow: none; animation: none;
+    border-radius: 2px; box-shadow: none; animation: none;
   }
   .loading-bar-fill { background: var(--vt-accent); }
   :is(.loading-gate, .boot-gate).is-ready .loading-bar-fill { background: var(--vt-ready); }

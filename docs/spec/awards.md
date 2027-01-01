@@ -186,7 +186,9 @@
 
 どの絵にも、等級の色の豪華な外枠（`tierframe-<等級>.webp`。ブロンズは銅の縁、シルバーは青い水晶、ゴールドは月桂樹と王冠とルビー、プラチナは翼とダイヤと紫の宝石）を重ねる（2026-12-03 オーナー「アワードのランクがゴールドとかあるけど枠をつけたいその色の　豪華な」・`core/award-art.js`）。知らせのカードとギャラリーで同じ。隠しアワード・まだ会っていない人も、中を「？」にして外枠の色は見せる。
 
-`remake/img/ui/awards/<id>.webp`（256×256）と等級の杯 `cup-<等級>.webp`（128×128・透明）、人ごとのアワードの枠 `frame-bond.webp`・等級の外枠 `tierframe-<等級>.webp`（256×256・真ん中が透明）。OpenAI の画像生成 API（`gpt-image-2.6-sunburst`）で描いた。原画・指示文・作り方は [asset_sources/awards-4619/](../../asset_sources/awards-4619/README.md)。
+`remake/img/ui/awards/<id>.webp`（256×256）、人ごとのアワードの枠 `frame-bond.webp`・等級の外枠 `tierframe-<等級>.webp`（256×256・真ん中が透明）。OpenAI の画像生成 API（`gpt-image-2.6-sunburst`）で描いた。原画・指示文・作り方は [asset_sources/awards-4619/](../../asset_sources/awards-4619/README.md)。
+
+等級の杯と報酬の印（経験値・賞金・くじ券・スタンプ）は画像を使わず、共通の印 `remake/js/core/ui-icons.js` を `core/reward-marks.js` が選び、`css/awards.css` の `data-tone` で色を付ける（2026-12-27 #6372）。フレーバー・火種・ラムネは中身の絵のまま。
 
 ## 検証
 

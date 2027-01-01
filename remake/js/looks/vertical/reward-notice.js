@@ -1,7 +1,7 @@
 // 縦の舞台で好感度と同じ空き帯に出す。保存済みの獲得結果だけを受け取る。
 import { el } from "../../core/util.js";
 import { SE } from "../../core/audio.js";
-import { imgFileUrl } from "../../core/img-file.js";
+import { uiIcon } from "../../core/ui-icons.js";
 import { MAX_LEVEL } from "../../core/rules.js";
 import { levelGrowth } from "../../core/growth-mode.js";
 import { state } from "../../core/state.js";
@@ -86,7 +86,7 @@ function minigamePoints({ name, xp }) {
 
 function minigameBand(notice) {
   return meterBand({
-    art: el("img.vt-exp-icon", { src: imgFileUrl("ui/awards/reward-exp-gold.webp"), alt: "" }),
+    art: el("i.vt-exp-icon", { html: uiIcon("exp") }),
     title: "BONUS!!", name: notice.name, label: minigamePoints(notice),
   });
 }
