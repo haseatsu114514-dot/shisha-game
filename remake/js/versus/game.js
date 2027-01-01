@@ -29,7 +29,7 @@ export { bgm };
 export { continueMatch } from "./continue.js";
 export { victoryPortrait } from "./vote.js";
 // 公開版では入口と対戦が別々にビルドされる。獲得と配合の目印は対戦側で共有する。
-export { markNewFlavor } from "./prize.js";
+export { markNewFlavor, shopReward } from "./prize.js";
 export { prepareIntro, ending } from "./story.js";
 export { flavorPackageArt } from "../daily/shop-product-art.js";
 
@@ -113,7 +113,7 @@ export async function fight(rival, progress, retry, sound, onPause) {
   const votes = judge(rival, progress, craft);
   const runoff = votes.playerVotes === votes.rivalVotes;
   const won = runoff ? Math.random() < .5 : votes.playerVotes > votes.rivalVotes;
-  return { ...votes, mix: craft.mix, failed: craft.failed, hint: won ? null : storyHint(votes, craft), won, runoff };
+  return { ...votes, mix: craft.mix, failed: craft.failed, hint: won ? null : storyHint(votes, craft, rival, progress), won, runoff };
 }
 
 // 開票中の顔札と、結果から読み返す票で同じ絵を使う。

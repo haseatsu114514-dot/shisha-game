@@ -22,6 +22,7 @@ export function continueMatch(rival, losses, retry, back, hint) {
   const { cues, duration } = prepareContinueScript(script, {}, { encore: true });
   const title = el("h1", { "aria-live": "polite", text: "CONTINUE?" });
   const count = el("b", { role: "timer" });
+  const clockLabel = el("span", { "aria-hidden": "true", text: "TIME" });
   const text = el("span", { "aria-live": "polite", "aria-atomic": "true" });
   const talk = el("button.svc-talk", { type: "button", onclick: advance, "aria-label": "スミさんの台詞を送る" }, [
     el("span.svc-name", "スミさん"), text,
@@ -36,7 +37,7 @@ export function continueMatch(rival, losses, retry, back, hint) {
     title,
     el("div.svc-scene", [
       el("div.svc-sumi", sumiPortraits.map(portrait)),
-      el("div.svc-clock", [el("span", { "aria-hidden": "true", text: "TIME" }), count]),
+      el("div.svc-clock", [clockLabel, count]),
       hint && el("p.sv-continue-tip", [el("b", hint.cause), el("span", hint.action)]),
     ]),
     talk, again, select,
@@ -79,6 +80,7 @@ export function continueMatch(rival, losses, retry, back, hint) {
       screen.dataset.phase = "gameover";
       title.textContent = "GAME OVER";
       title.setAttribute("aria-label", "ゲームオーバー。いつでも再戦できます");
+      clockLabel.textContent = "再戦できます";
       stop();
       return;
     }

@@ -16,6 +16,7 @@ import { flavorEdge, qualityOf, voteGaps } from "./duel-rules.js";
 import { drawCenter, drawLabel } from "../core/judge-preferences.js";
 import { failureHint, lossHint } from "./feedback.js";
 import { openChallenge } from "./ghost.js";
+import { canPracticeVote, openVotePractice } from "./vote-practice.js";
 import { expressionArt } from "./duel-portraits.js";
 import { judgePortrait } from "./guests.js";
 import { withDuelPortraits } from "./duel-judge-art.js";
@@ -446,6 +447,16 @@ export async function showDuelResult({ canSelect, players, entries, result, riva
     labels.map((text, i) => el("button", {
       type: "button", "aria-pressed": String(i === 0), onclick: () => { sound("cursor"); display(i); },
     }, [el("span", { "aria-hidden": "true", html: `<svg viewBox="0 0 24 24"><path d="${symbols[i]}" fill="currentColor"/></svg>` }), text])));
+  if (canPracticeVote({ entries, friend, ghost, series })) {
+    const practice = el("button.sv-dr-practice-open", {
+      type: "button", "aria-haspopup": "dialog", "aria-label": "一票を取り返す練習",
+      onclick() {
+        sound("cursor");
+        openVotePractice({ players, entries, rival, side, votes, sound, trigger: practice });
+      },
+    }, "練習");
+    views.append(practice);
+  }
   // 発行できるのは自分が提供した一台だけ。対戦相手や部屋の情報は渡さない。
   if (!entries[side].failed) views.append(el("button.vg-create", {
     type: "button", "aria-haspopup": "dialog", "aria-label": "挑戦状を作る",
@@ -632,6 +643,7 @@ export async function showDuelResult({ canSelect, players, entries, result, riva
   return new Promise(resolve => {
     function leave(action) {
       observer?.disconnect();
+      screen.querySelector(".sv-dr-practice[open]")?.close();
       roomEnded?.removeEventListener("abort", endRoom);
       window.removeEventListener("hashchange", receive);
       resolve(action);

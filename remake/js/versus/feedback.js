@@ -6,7 +6,7 @@ import { drawResistance } from "../craft/draw-feel.js";
 import { availableHoleTemplates } from "../craft/holes_templates.js";
 import { WATER } from "../craft/water.js";
 import { noteStoryLoss } from "./story-review.js";
-import { favoriteTaste } from "./rules.js";
+import { favoriteTaste, needsMoreStoryWork } from "./rules.js";
 
 const parts = {
   holes: ["穴あけ", "輪と◆で「刺す」 針先の「今離す」で離そう"],
@@ -110,13 +110,19 @@ export function lossHint(rows, craft, otherSteps, note) {
     action: genre + "の割合を増やしてみよう" };
 }
 
-export function storyHint(votes, craft) {
+export function storyHint(votes, craft, rival, progress) {
   if (craft.failed) return failureHint(craft.failed);
   const note = noteStoryLoss(craft.mix, votes.ballots);
   const missed = votes.ballots.filter(v => v.winner !== "hajime");
   const rows = missed.map(guest => ({ guest, ...guest.loss, tasteLoss: guest.loss.taste }));
   if (!votes.playerVotes && !votes.rivalVotes && rows.every(r => r.tasteLoss === 0 && r.feel < 1)) {
     return { cause: "全員見送り・味は好評", action: "配合はそのまま 出来を磨こう" };
+  }
+  // 大きく負け、手持ちの葉をどう組んでも一票に届かない場合は、先に操作の助言を出す。
+  if (rival && progress && !votes.playerVotes && votes.rivalVotes >= 2 && needsMoreStoryWork(rival, progress, craft.score)) {
+    const hint = workHint(craft.steps, undefined, note);
+    if (rows.some(row => row.tasteLoss >= 6)) hint.cause += "　味にも差";
+    return hint;
   }
   // 出来×は、好物と吸い感が満点でもこの人から一票をもらえない印。
   if (votes.ballots.length && votes.ballots.every(v => v.marks?.some(([label, mark]) => label === "出来" && mark === "×"))) {

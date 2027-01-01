@@ -489,6 +489,17 @@ body:has(.sv-duel-result) .vd-stamps > .vd-bubble:not(:empty) {
 .sv-dr-views small { font-size: max(var(--caption), .7em); letter-spacing: 0; }
 .sv-dr-views button:has(small:not([hidden])) span { display: none; }
 .sv-dr-views svg { display: block; width: 1.28em; height: 1.28em; }
+#versus .sv-dr-views:has(> .sv-dr-practice-open) button {
+  min-width: 0;
+  font-size: max(12px / var(--sv-scale), 3.6cqw);
+}
+#versus .sv-dr-views .sv-dr-practice-open {
+  background: var(--enamel);
+  color: var(--gold);
+}
+@media (max-width: 350px), (max-height: 650px) {
+  .sv-dr-views:has(> .sv-dr-practice-open) button span { display: none; }
+}
 #versus .sv-duel-result .sv-dr-views button[aria-pressed="false"] { background: var(--enamel); }
 #versus .sv-duel-result .sv-dr-views button[aria-pressed="true"] {
   background: linear-gradient(#fff6b8,#ffd347 65%);
@@ -948,3 +959,93 @@ body:has(.sv-duel-result) .vd-stamps > .vd-bubble:not(:empty) {
 }
 #versus .sv-duel-result.is-comparing .sv-dr-coins { display: none; }
 .sv-dr-coins .sv-coin { width: 24px; height: 24px; }
+
+/* 一票を取り返す練習。勝敗の札と操作の行を、縦画面の同じ面で見比べる。 */
+.sv-dr-practice {
+  --pv-line: #a988df;
+  --pv-soft: #423165;
+  --pv-panel: #2a1c45;
+  position: fixed;
+  inset: 0;
+  width: min(calc(100% - 20px), 408px);
+  max-width: none;
+  max-height: calc(100dvh - max(10px,env(safe-area-inset-top)) - max(10px,env(safe-area-inset-bottom)));
+  box-sizing: border-box;
+  margin: auto;
+  padding: 0;
+  border: 2px solid var(--pv-line);
+  background: var(--night);
+  color: var(--paper);
+  text-align: left;
+  font: 700 13px/1.35 var(--font);
+  box-shadow: 0 0 0 3px var(--night), 0 5px var(--night);
+}
+.sv-dr-practice[open] { display: grid; grid-template-rows: auto minmax(0,1fr) auto; }
+.sv-dr-practice::backdrop { background: #0f0819dd; }
+.sv-pv-heading {
+  padding: 8px 10px;
+  background: var(--brass-line) bottom / 100% 2px no-repeat, var(--enamel);
+}
+.sv-pv-heading h2 { margin: 0; font-size: clamp(18px,5.2vw,24px); }
+.sv-pv-heading p { color: #f2e7ff; }
+.sv-pv-body {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 8px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#versus .sv-pv-scoreline {
+  padding: 3px 8px;
+  color: var(--yellow);
+  background: var(--pv-panel);
+  text-align: center;
+  font-size: 17px;
+  font-weight: 900;
+}
+.sv-pv-ballots { width: 100%; border-collapse: collapse; }
+.sv-pv-ballots :is(th,td) { padding: 3px 6px; background: var(--pv-panel); border-bottom: 1px solid var(--pv-soft); }
+.sv-pv-ballots th { font-size: 12px; }
+.sv-pv-ballots thead th { color: #e3d2ff; }
+.sv-pv-ballots td { width: 62px; text-align: center; white-space: nowrap; }
+.sv-pv-ballots [data-vote="self"] { color: #ff9cba; }
+.sv-pv-ballots [data-vote="cpu"] { color: var(--gold); }
+.sv-pv-ballots [data-vote="hold"] { color: #d9c8f1; }
+.sv-pv-ballots [data-changed] { background: var(--pv-soft); box-shadow: inset 0 -2px currentColor; font-weight: 900; }
+.sv-pv-recipe { padding: 5px 8px 7px; background: var(--pv-panel); }
+.sv-pv-row { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.sv-pv-recipe b { color: var(--yellow); }
+.sv-pv-mix { padding-block: 3px 5px; color: #f4ebff; overflow-wrap: anywhere; }
+.sv-pv-select { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; }
+.sv-pv-select label { display: grid; gap: 2px; min-width: 0; color: #e3d2ff; font-size: 12px; }
+.sv-pv-select select {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--pv-line);
+  border-radius: 0;
+  padding: 0 5px;
+  font: 800 13px/1.25 var(--font);
+  color: var(--paper);
+  background: var(--pv-soft);
+}
+.sv-pv-select select:focus-visible { outline: 2px solid var(--yellow); outline-offset: -3px; }
+.sv-pv-tech, .sv-pv-feel { padding-inline-start: 8px; background: var(--pv-panel); }
+.sv-pv-tech div, .sv-pv-feel div { display: flex; gap: 3px; }
+.sv-pv-tech output { padding-inline-start: .3em; color: var(--yellow); font-weight: 900; }
+.sv-pv-actions { display: grid; grid-template-columns: 2fr 3fr; gap: 5px; padding: 0 8px 8px; }
+#versus .sv-dr-practice button {
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 7px;
+  font-weight: 900;
+  background: var(--pv-soft);
+  color: var(--paper);
+  box-shadow: inset 0 -2px var(--night);
+}
+#versus .sv-dr-practice button:disabled { opacity: .5; }
+#versus .sv-dr-practice :is(.sv-pv-move,.sv-pv-close,.sv-pv-draw[aria-pressed="true"]) {
+  background: var(--yellow);
+  color: var(--night);
+  box-shadow: var(--sv-gilt);
+}

@@ -3149,6 +3149,12 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   font-size: max(12px, 4.05cqw);
   font-variant-numeric: tabular-nums;
 }
+.kk-season {
+  display: block;
+  margin-top: .35em;
+  color: #ffe084;
+  font-size: max(12px, 3.5cqw);
+}
 .kk-fee {
   font-size: max(13px, 5cqw);
   position: absolute;
