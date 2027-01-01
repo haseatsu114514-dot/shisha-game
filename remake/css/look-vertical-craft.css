@@ -482,6 +482,10 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 .vtc-card[aria-pressed="true"] { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 24%, #120c1dcc);
   box-shadow: 0 0 0 calc(0.15 * var(--u)) color-mix(in srgb, var(--acc) 55%, transparent), 0 0 calc(2.4 * var(--u)) color-mix(in srgb, var(--acc) 40%, transparent), 0 calc(0.8 * var(--u)) calc(1.6 * var(--u)) #0009; }
 .vtc-card:active:not([disabled]) { transform: translateY(calc(0.15 * var(--u))); }
+/* 押している間の色（look-vertical.css の --vt-press-dark）。沈む丸ボタンと金の板（.vtc-ok・.vtc-cta）は形で返すので入れない。 */
+.vtc :is(.vtc-card, .vtc-genre, .vtc-leaf, .vtc-preset, .vtc-mix-selected button, .vtc-mix-tools button:not(.vtc-base), .vtc-coal-choices button, .vtc-care-lid button:not([aria-pressed="true"]), .vtc-care-back):enabled:active,
+.vtc-coach:active .vtc-say { background: var(--vt-press-dark); }
+.vtc :is(.vtc-mix-tools .vtc-base, .vtc-care-lid [aria-pressed="true"]):enabled:active { filter: var(--vt-press); }
 .vtc-dens { display: flex; gap: calc(0.4 * var(--u)); }
 .vtc-dens i { width: var(--u); height: var(--u); border-radius: 50%; box-shadow: inset 0 0 0 calc(0.16 * var(--u)) #ffffff80; }
 .vtc-dens i.on { background: var(--acc); box-shadow: 0 0 calc(0.6 * var(--u)) var(--acc); }
@@ -1013,6 +1017,7 @@ body:has(#toasts > .toast.rank-guard) .vt-shell[data-scene="craft"] .vt-notice:o
 .vtc-lcd path, .vtc-lcd circle { fill: #192e2812; } .vtc-lcd .on { fill: currentColor; }
 .vtc-kt { position: absolute; transform: translate(-50%, -50%); padding: 0; border: 0; border-radius: 3cqw; background: transparent; color: #27342e; font-weight: 800; line-height: 1.1; mix-blend-mode: multiply; touch-action: manipulation; }
 .vtc-kt:disabled { opacity: 0.4; }
+.vtc-kt:enabled:active { background: #27342e38; box-shadow: inset 0 2px 4px #27342e80; }
 .vtc-timer.go .vtc-lcd { animation: vtc-lcd-go 0.6s steps(2) 1; }
 @keyframes vtc-lcd-go { 50% { opacity: 0.25; } }
 /* 慣れた人だけの「雑念回避を短めにする」（工程の並びのすぐ下） */

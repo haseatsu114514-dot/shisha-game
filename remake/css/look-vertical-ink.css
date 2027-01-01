@@ -585,7 +585,7 @@ body .vt-autosave:not(:empty)::after {
 }
 .vt-shell[data-sheet="menu"][data-notebook] {
   & .vt-a { font-size: max(12px, calc(1.4 * var(--u))); }
-  & :is(.vt-a, .vt-chip:not([data-id="tab-reel"])):enabled:active { filter: brightness(.88); }
+  & :is(.vt-a, .vt-chip:not([data-id="tab-reel"])):enabled:active { filter: var(--vt-press); }
   & :is(.vt-a, .vt-chip:not([data-id="tab-reel"])):focus-visible { outline: 2px solid var(--highlight); outline-offset: -2px; }
 }
 
@@ -601,7 +601,7 @@ body .vt-autosave:not(:empty)::after {
     border: 1px solid var(--hairline); background: var(--paper); box-shadow: 2px 3px var(--hairline);
   }
   & .s-dm-desk + .rs-btn.s-dm-sys { padding-inline: 4px; }
-  & .rs-btn:enabled:active { filter: brightness(.92); box-shadow: none; }
+  & .rs-btn:enabled:active { filter: var(--vt-press); box-shadow: none; }
   & .s-dm-person .s-dm-name { font-size: max(15px, calc(1.6 * var(--u))); font-weight: 800; }
   & :is(.s-dm-chip, .s-dm-in-use, .s-recipe-kind-tag) { font-size: max(12px, calc(1.2 * var(--u))); }
   & .rs-btn.s-dm-person:not([disabled])::after { border-color: var(--violet); border-width: 0 2px 2px 0; }
@@ -622,7 +622,7 @@ body .vt-autosave:not(:empty)::after {
   & .s-dm-compare-arrow { font-size: max(12px, .8em); }
   & .s-dm-compare-details > .rs-btn { scroll-margin-top: 60px; }
   & :is(.vt-my-shisha, .vt-my-shisha-open, .vt-loadout, .dm-recipe-search) { font-weight: 700; }
-  & .vt-my-shisha-open:enabled:active { filter: brightness(.92); }
+  & .vt-my-shisha-open:enabled:active { filter: var(--vt-press); }
   & .vt-my-shisha :is(.vt-ms-head, .vt-ms-gallery) { background: var(--vt-band); }
   & .vt-my-shisha :is(.vt-ms-detail > div, .vt-ms-editor, .vt-ms-editor input[type="text"], .vt-ms-editor button) {
     border-radius: 2px; font-weight: 700;
@@ -685,7 +685,7 @@ body .vt-autosave:not(:empty)::after {
       min-height: 44px; color: var(--vt-plum); background: var(--vt-paper); border: 1px solid var(--vt-plum);
       box-shadow: 2px 3px var(--r-line); border-radius: 2px; font-weight: 800;
       &.s-primary { background: var(--vt-gold); box-shadow: inset 0 -4px var(--vt-amber); }
-      &:enabled:active { filter: brightness(.9); box-shadow: none; }
+      &:enabled:active { filter: var(--vt-press); box-shadow: none; }
     }
     & :is(.rs-btn, input):focus-visible { outline: 2px solid var(--vt-violet); outline-offset: 2px; }
   }
@@ -711,7 +711,7 @@ body .vt-autosave:not(:empty)::after {
     & .rs-body { padding: var(--u); }
     & .rs-btn { text-align: center; align-items: center; justify-content: center; border-radius: 2px; min-height: 36px; }
     & .rs-foot .rs-btn { min-height: 44px; }
-    & .rs-btn:enabled:active { filter: brightness(.9); }
+    & .rs-btn:enabled:active { filter: var(--vt-press); }
     & .s-gh-dots { display: grid; grid-template-columns: 1fr 1.22fr 1.22fr 1fr; gap: 4px; }
     & .rs-btn.s-gh-dot {
       min-width: 0; padding: 4px 2px; font-size: max(12px, calc(1.35 * var(--u))); font-weight: 700;
@@ -739,7 +739,7 @@ body .vt-autosave:not(:empty)::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .vt-shell[data-sheet="menu"] .vt-loadout button:enabled:active { scale: none; filter: brightness(.9); }
+  .vt-shell[data-sheet="menu"] .vt-loadout button:enabled:active { scale: none; filter: var(--vt-press); }
   .vt-shell[data-sheet="menu"] .vt-sheet-host .vt-sheet-pane .rs-btn:enabled:active,
   .vt-shell[data-scene="board"] .vt-board-modal .vt-sheet-pane .rs-btn:enabled:active,
   .vt-shell[data-sheet="modal"]:has([data-test="own-rename-name"]) .vt-sheet-pane .rs-btn:enabled:active {

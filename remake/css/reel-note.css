@@ -22,7 +22,7 @@
   border: 0; cursor: pointer; font-weight: 700; min-height: max(76px, 44px / var(--k, 1));
 }
 .reel-note button:focus-visible { outline: 4px solid #359def; outline-offset: -4px; }
-.reel-note button:active { filter: brightness(1.35); }
+.reel-note button:active { filter: var(--vt-press, brightness(.88)); }
 .rn-head {
   position: sticky; top: 0; z-index: 2;
   display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px;
@@ -41,6 +41,7 @@
   margin-inline: -20px; padding: 7px 10px 0; background: var(--rn-ink);
 }
 .rn-nav button { background: transparent; color: #fff; }
+.rn-nav button:not([aria-pressed="true"]):active { background: var(--vt-press-dark, #4d2f8c); filter: none; }
 .rn-nav button[aria-pressed="true"] { color: var(--rn-ink); background: var(--rn-gold); clip-path: polygon(8% 6%,100% 0,94% 100%,0 100%); }
 .rn-cols, .rn-guide, .rn-setting-box { padding: 0 24px; }
 .rn-panel h3 {
@@ -138,6 +139,7 @@
   display: block; width: calc(100% - 48px); margin: 24px auto;
   text-align: center; color: var(--rn-paper); background: var(--rn-ink); animation: none;
 }
+#stage .rn-panel button.ri-next:active { background: var(--vt-press-dark, #4d2f8c); filter: none; }
 #stage .rn-panel button.rn-review { width: 100%; background: var(--rn-gold); color: var(--rn-ink); }
 
 /* 絵と短い説明を並べ、図柄は筐体のものを使う。 */

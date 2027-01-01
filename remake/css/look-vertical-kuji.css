@@ -449,7 +449,6 @@
   font-weight: 700;
 }
 .vt-sheet-host .vt-sheet-pane .rs-meter.s-kuji-gauge {
-  height: max(5px, .6 * var(--u));
   background: #050b1c;
   border-color: #17354c;
 }

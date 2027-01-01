@@ -154,8 +154,8 @@
 }
 #stage .vtr-scores b { width: 10cqw; text-align: right; font-variant-numeric: tabular-nums; }
 #stage .vtr-scores i {
-  width: 54cqw; height: 1.42cqw; border-radius: 2cqw; margin-left: auto;
-  background: linear-gradient(to right, #89efda, #51b9b5 var(--score), #ffffff20 var(--score));
+  width: 54cqw; height: 2cqw; border-radius: .5cqw; margin-left: auto; box-shadow: 0 0 0 1px #ffffff3d;
+  background: linear-gradient(#ffffff59 38%, transparent 0) 0 0 / var(--score) 100% no-repeat, linear-gradient(to right, #5fd2c1 var(--score), #0b0714 0);
 }
 #stage .vtr-scores .vtr-draw-row strong { margin-left: auto; color: var(--gold); font-size: 3.5cqw; }
 
