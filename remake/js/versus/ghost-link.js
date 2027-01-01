@@ -7,7 +7,8 @@ import { isDuelEntry } from "./duel-rules.js";
 const prefix = "#ghost=1.";
 const fighters = Object.keys(FIGHTER_NAMES);
 // 専用のひとことがある顔札。採点には顔札を持たない選手も含め、作り手本人を使う。
-export const GHOST_ICONS = [...STARTER_FIGHTERS, FINAL.id];
+// クラウドはくじ解放に移ったが、発行済み挑戦状の顔札を無効にしないため残す（未解放時は選択不可）。
+export const GHOST_ICONS = [...STARTER_FIGHTERS, "kuraudo", FINAL.id];
 export const validName = name => typeof name === "string" && [...name].length <= 10
   && !/[<>\p{Control}\p{Bidi_Control}\p{Surrogate}\p{Zl}\p{Zp}]/u.test(name)
   && /[^\p{White_Space}\p{Default_Ignorable_Code_Point}]/u.test(name);

@@ -357,16 +357,23 @@ for (const routeVersion of [1, 3]) {
   saveProgress(storyClear);
   assert.equal(nextOpponent(loadProgress()), null);
 
-  // 博士はストーリークリア後にくじへ入る。初期選手ははじめ、四店の店主、クラウド。
+  // 博士はストーリークリア後にくじへ入る。初期選手ははじめと四店の店主で、クラウドもくじ解放。
   const { playableProfile } = await import("../js/versus/duel-menu.js");
   const doctor = { name: "テスト", character: FINAL.id };
   for (const p of [start, finalAttempt, allDone, storyClear, loadProgress(), freshProgress(storyClear.clears)]) {
     const canSelect = id => canSelectFighter(p, id);
     assert.equal(canSelect(FINAL.id), Boolean(p.unlocks?.includes(FINAL.id)));
+    assert.equal(canSelect("kuraudo"), Boolean(p.unlocks?.includes("kuraudo")));
     if (!p.unlocks?.includes(FINAL.id)) assert.deepEqual(playableProfile(canSelect, doctor), { ...doctor, character: "hajime" });
-    for (const id of ["hajime", ...RIVALS.map(r => r.id), "kuraudo"]) assert(canSelect(id));
+    for (const id of ["hajime", ...RIVALS.map(r => r.id)]) assert(canSelect(id));
   }
   assert.equal(canSelectFighter({ ...storyClear, unlocks: [FINAL.id] }, FINAL.id), true);
+  // クラウドが初期選手だった旧セーブ（rosterVなし）は解放済みとして引き継ぎ、新規セーブでは開かない。
+  const { rosterV, ...legacySave } = start;
+  saveProgress(legacySave);
+  assert.equal(canSelectFighter(loadProgress(), "kuraudo"), true);
+  saveProgress(start);
+  assert.equal(canSelectFighter(loadProgress(), "kuraudo"), false);
   saveProgress({ ...start, defeated: [FINAL.id], clears: "1" });
   assert.equal(canSelectFighter(loadProgress(), FINAL.id), false);
   saveProgress({ ...allDone, clears: undefined });

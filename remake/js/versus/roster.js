@@ -1,5 +1,6 @@
 // 水煙VSの選手と、くじで開く隠しキャラ・店。周回ごとの顔ぶれは持たない。
-export const STARTER_FIGHTERS = ["hajime", "naru", "ageha", "adam", "minto", "kuraudo"];
+// 初期選手ははじめ＋四店の店主。クラウドはくじ解放（2027-01-01 オーナー決定）。
+export const STARTER_FIGHTERS = ["hajime", "naru", "ageha", "adam", "minto"];
 
 // はじめは得意・苦手のないバランス型。残り12人で4系統の全組み合わせを担当する。
 export const SPECIALTIES = {
@@ -12,6 +13,7 @@ export const SPECIALTIES = {
 };
 
 export const GACHA_CAST = [
+  { id: "kuraudo", name: "†黒羅雨℃†", shop: "貴方ノ為ノ此ノ煙。", bg: "assets/backgrounds/bg_ch2_rei_entry.webp", title: "V系シーシャ屋の店長" },
   { id: "rio", name: "凛想", shop: "Dr.fookah", bg: "bg_fookah_showroom", title: "商店街の魔女" },
   { id: "samechan", name: "サメちゃん", shop: "SHISHARK", bg: "bg_shishark", title: "シーシャークの店主" },
   { id: "hiyori", name: "ひより", shop: "tonari", bg: "bg_tonari_inside_day", title: "はじめのバイト先" },

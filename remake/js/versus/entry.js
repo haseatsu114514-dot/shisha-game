@@ -178,7 +178,7 @@ function syncInvite() {
 }
 title.after(free);
 const balance = el("b.sv-balance");
-const gachaBtn = el("button.sv-gacha-open", { type: "button" }, [el("span", "くじ"), coinIcon(), balance]);
+const gachaBtn = el("button.sv-gacha-open", { type: "button" }, [el("span", "カードガチャ"), coinIcon(), balance]);
 free.after(gachaBtn);
 // 別タブの対戦で所持数が変わったら、古い所持数でくじを引かせない。
 window.addEventListener("storage", event => {
@@ -193,13 +193,15 @@ gachaBtn.onclick = async () => {
   await timer.save(progress);
   resumeLabel();
 };
-// タイトルと対戦ボタンだけで上下移動。設定・本編にはキーを持ち越さない。
-for (const button of [title, free]) {
+// タイトルの3つのボタン間で上下移動。設定・本編にはキーを持ち越さない。
+const titleButtons = [title, free, gachaBtn];
+for (const button of titleButtons) {
   button.addEventListener("keydown", event => {
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     event.preventDefault();
     if (event.repeat) return;
-    (button === title ? free : title).focus({ preventScroll: true });
+    const step = event.key === "ArrowDown" ? 1 : -1;
+    titleButtons.at((titleButtons.indexOf(button) + step) % titleButtons.length).focus({ preventScroll: true });
     sound("cursor");
   });
 }
