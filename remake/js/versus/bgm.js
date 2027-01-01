@@ -1,6 +1,6 @@
 // 水煙VSの専用曲。博士の店・制作・敗北・スタッフロールは本編の曲を使う。
 // 対戦開始の8秒は「火花」、作業台は本編の制作曲が、それぞれこの曲を下げて鳴る。
-import { config } from "../core/state.js";
+import { config, saveConfig } from "../core/state.js";
 import { adoptBgmPlayer, applyVolumes, playBgm, silenceBgm, syncUnlockBgm } from "../core/audio.js";
 import { storyBgm } from "../core/story-audio.js";
 import { createElementPrimer } from "./audio-prime.js";
@@ -75,9 +75,13 @@ document.addEventListener("visibilitychange", () => {
 });
 
 const LEVELS = [0, .22, .5];
-export const bgmLevel = () => LEVELS.indexOf(config.bgmVolume);
-/** 0 なし・1 小さめ・2 ふつう。ページを閉じるまで保つ。 */
+// 本編の設定スライダーで中間の値になっている時は、いちばん近い段を選んだことにする。
+export const bgmLevel = () => LEVELS.reduce((best, value, index) =>
+  Math.abs(value - config.bgmVolume) < Math.abs(LEVELS[best] - config.bgmVolume) ? index : best, 0);
+/** 0 なし・1 小さめ・2 ふつう。本編の設定と同じ保存先へ残す（#6429）。 */
 export function setBgmLevel(level) {
+  if (LEVELS[level] == null) return;
   config.bgmVolume = LEVELS[level];
   applyVolumes();
+  saveConfig();
 }
