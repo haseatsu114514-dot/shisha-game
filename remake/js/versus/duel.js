@@ -70,21 +70,34 @@ function liveOpponent(other, seat, room) {
   return { root, update };
 }
 
+// 泡はこの端末だけで遊ぶ。連打しても数を増やし続けず、相手に通知しない。
+function waitBubbles(character) {
+  const bubbles = [8, 24, 16, 31, 74, 90, 81, 66].map((x, i) => el("i", {
+    style: { left: x + "%", top: (15 + i * 29 % 68) + "%", width: (8 + i * 7 % 12) + "px",
+      animationDelay: -i * .43 + "s" },
+  }));
+  return el("button.vd-bubbles", {
+    type: "button", "aria-label": "泡を増やす", "aria-pressed": "false",
+    onclick({ currentTarget }) {
+      currentTarget.setAttribute("aria-pressed", String(currentTarget.getAttribute("aria-pressed") !== "true"));
+    },
+  }, [...bubbles, el("img", { src: duelFaceUrl(character), alt: "", draggable: false })]);
+}
+
 // 完了したパートの操作をもう一度受け付けず、次の見出し・説明・時計も始めない。
 async function waitForPart(room, finished) {
   let dialog;
   const status = el("p", { role: "status" });
   try {
     await room.waitForOpponent(finished, other => {
-      const text = (room.error ? "" : "相手　") + liveStatus(other, room).text;
+      const { text } = liveStatus(other, room);
       if (status.textContent !== text) status.textContent = text;
       if (dialog) return;
       const exit = button("vd-wait-exit", "退室", () => {
         if (window.confirm("退室すると二人の対戦が終了します。退室しますか？")) room.requestLeave();
       });
       dialog = el("dialog.vd-part-wait", { "aria-label": "相手の進行待ち", oncancel: e => e.preventDefault() }, [
-        el("strong", "相手を待っています"), status,
-        el("div", "相手が「" + stages[finished] + "」に入ると"), el("div", "自動で再開します"), exit,
+        waitBubbles(other.character), el("strong", "相手を待っています"), status, exit,
       ]);
       document.body.append(dialog);
       dialog.showModal();
