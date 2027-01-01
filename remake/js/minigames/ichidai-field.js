@@ -262,8 +262,8 @@ function guestTip(g, options, hints, heat) {
   else if (me.plays.length && id === "sumi") info = "調整±2は1枚目のみ";
   else if (me.plays.length && !example && options.length) info = "今回は専属点なし";
   const taste = showingMove ? `この手の味 ${best.taste}点` : tasteHint(g, options);
-  return btn("guest", `${face(id)}<span>${judge.alias}　${judge.feel}　${taste}
-    <br>${CARDS[id].name}　${info}</span>${icon("next")}`, "panel-tip");
+  return btn("guest", `${face(id)}<span>${judge.alias} ${judge.feel} ${taste}
+    <br>${CARDS[id].name} ${info}</span>${icon("next")}`, "panel-tip");
 }
 
 export function board(g, { heat, index, busy, hints, focus }) {
