@@ -694,6 +694,15 @@
 }
 @keyframes vd-exhale { 22% { transform: translateY(-.6%) scale(1.018); } }
 
+/* 中央の蒸らし時計は 10:00 まで同じ幅で表示する。 */
+.vtc-dodge-status > .sv-dodge-time { padding-right: calc(.6 * var(--u)); }
+.sv-dodge-time .clock-value {
+  font: 900 calc(2.55 * var(--u))/1 var(--font);
+  font-variant-numeric: tabular-nums;
+  color: #ffdf78;
+  text-shadow: 0 .05em #a95231;
+}
+
 /* 心境欄は作り手の顔アイコンと下帯を分け、星盤の絵と役割を変える。 */
 .vtc[data-step="dodge"] .sv-dodge-face:has(.vd-mind) {
   padding: 0;
@@ -1211,7 +1220,7 @@ body:has(.vd-lobby) .vd-stamps > .vd-stamp-open { left: 50%; translate: -50%; to
     radial-gradient(ellipse, #542674, #241039 80%);
   color: #ffe475; font: 900 17px/1.2 var(--font);
 }
-/* 雑念回避の残り秒数を一覧の上に残す。 */
+/* 蒸らし時計を一覧の上に残す。 */
 body:has(.vtc[data-step="dodge"]) .vd-stamp-sheet {
   margin-block: auto max(4px,calc(var(--sv-offset) + env(safe-area-inset-bottom)));
 }
