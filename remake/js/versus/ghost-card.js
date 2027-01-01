@@ -21,7 +21,7 @@ async function loadPortrait(icon, face) {
   throw new Error("挑戦状の選手画像を読み込めませんでした");
 }
 
-export async function drawGhostCard({ name, icon, face, quote, headline, format }) {
+export async function drawGhostCard({ name, icon, face, quote, headline, format }, isCurrent) {
   const [portrait] = await Promise.all([
     loadPortrait(icon, face),
     Promise.race([
@@ -29,6 +29,8 @@ export async function drawGhostCard({ name, icon, face, quote, headline, format 
       new Promise(resolve => setTimeout(resolve, 4000)),
     ]),
   ]);
+  // 連打中に読み込みが前後しても、破棄する札のために1080角の領域を確保しない。
+  if (!isCurrent()) return null;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = W;
   const ctx = canvas.getContext("2d");
@@ -79,7 +81,7 @@ export async function drawGhostCard({ name, icon, face, quote, headline, format 
   text("ゴーストからの挑戦状", W - 48, 66, 50, GOLD, "right", 560);
 
   // 顔。頭が帯に被らないよう、上端を帯の下に置いて下端を見出しの裏へ逃がす。
-  if (portrait) {
+  {
     // 全身絵は上半身を大きく。顔が主役になるよう上側だけを切り取る。
     const cropH = portrait.naturalHeight * .58;
     const height = 612;

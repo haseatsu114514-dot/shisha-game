@@ -93,12 +93,12 @@ function faces(label, current, choose, canSelect) {
     const name = FIGHTER_NAMES[id];
     const locked = !canSelect(id);
     const pick = el("button", { type: "button", disabled: locked, "aria-pressed": String(id === current),
-      "aria-label": locked ? name + "はくじで解放" : name,
+      "aria-label": locked ? "未解放の選手 ケムキングで解放" : name,
       onclick: !locked && (() => {
         for (const item of group.querySelectorAll("button")) item.setAttribute("aria-pressed", String(item === pick));
         choose(id);
       }),
-    }, [el("img", { src: duelFaceUrl(id), alt: "" })]);
+    }, locked ? "？" : [el("img", { src: duelFaceUrl(id), alt: "" })]);
     row.append(pick);
   }
   return group;
@@ -109,7 +109,7 @@ export function openChallenge(player, entry, shop, sound, canSelect) {
     const progress = loadProgress();
     canSelect = id => canSelectFighter(progress, id);
   }
-  const icon = canSelect(player.character) ? player.character : "hajime";
+  const icon = GHOST_ICONS.includes(player.character) && canSelect(player.character) ? player.character : "hajime";
   const ghost = { name: player.name, character: player.character, entry, shop, icon, line: 0, reveal: false };
   const icons = faces("挑戦状の顔", ghost.icon, id => {
     ghost.icon = id;
@@ -193,9 +193,9 @@ export function openChallenge(player, entry, shop, sound, canSelect) {
     preview.setAttribute("aria-label", FIGHTER_NAMES[ghost.icon] + "　" + ghost.name + " " + quote(ghost));
     saveCard.disabled = shareCard.disabled = true;
     drawGhostCard({ name: ghost.name, icon: ghost.icon,
-      face: voices[ghost.icon].faces[0], quote: quote(ghost), headline, format })
+      face: voices[ghost.icon].faces[0], quote: quote(ghost), headline, format }, () => seq === cardSeq)
       .then(canvas => {
-        if (seq !== cardSeq) return;
+        if (!canvas || seq !== cardSeq) return;
         card = canvas;
         canvas.style.width = "min(100%, 300px)";
         preview.replaceChildren(canvas);
