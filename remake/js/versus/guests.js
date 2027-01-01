@@ -20,6 +20,14 @@ export function selectionPortrait(id, face = expressions[id]) {
   return hasDotPortrait(id) ? `img/ui/versus/dot/${id}_${face}.webp` : null;
 }
 
+// 対戦用の表情。会話や審査員が使う立ち絵・差分の選び方は変えない。
+export function duelPortrait(id, face) {
+  const existing = selectionPortrait(id, face);
+  if (existing || !Object.hasOwn(guestFaces, id)) return existing;
+  const stem = characterArtStem(id);
+  return `img/sprites/character_variants/new/${stem}/chr_${stem}_${face ?? "normal"}.webp`;
+}
+
 // 会話用の差分だけ。選手や投票札には加えず、第1章の通常絵は同じファイルを参照する。
 const guestFaces = {
   sumi: ["smile"], samechan: ["smile", "ventriloquism"], maki: ["smile", "excited"],

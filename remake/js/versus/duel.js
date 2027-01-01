@@ -124,7 +124,9 @@ async function match(ui, game, room) {
   const score = series && matchScore(series);
   if (score) document.body.append(score);
   try {
-    await playBattleVersus(players.map(p => p.character));
+    const ids = players.map(p => p.character);
+    await playBattleVersus(ids, null, null, undefined, null,
+      ids.includes("sumi") ? { id: "sumi", label: "tonari" } : undefined);
   } finally {
     score?.remove();
   }

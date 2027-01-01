@@ -297,6 +297,11 @@ assert.deepEqual(judge(naru, arcade, sweet), before);
     saveProgress(run);
     assert.equal((await timer.rewardDuel(next)).earned, 0, "周回をまたいで受取済み");
     assert.equal((await timer.rewardDuel(cpu)).progress.coins, 5, "同じ相手とのCPU再戦も対象");
+    const reopened = { ...room, receipt: "a".repeat(32) };
+    run = (await timer.rewardDuel(reopened)).progress;
+    assert.equal(run.coins, 7, "合言葉・席・ラウンドが同じ新しい部屋にも付与");
+    assert.equal((await timer.rewardDuel(reopened)).earned, 0);
+    assert.equal((await timer.rewardDuel({ ...reopened, receipt: "b".repeat(32) })).earned, 2);
   } finally {
     if (previous === undefined) delete globalThis.localStorage;
     else globalThis.localStorage = previous;

@@ -69,6 +69,7 @@ function reset(room, rival, now) {
   room.round++;
   room.start = null;
   room.result = null;
+  room.receipt = undefined;
   room.deadline = now + 10 * MINUTE;
   for (const p of room.players) {
     if (p) resetSeat(p);
@@ -106,7 +107,7 @@ function snapshot(room, side, now) {
       ...(phase === "playing" && !p.entry && now - p.last < ONLINE && p.grade && { grade: p.grade }),
       submitted: !!p.entry, rematch: p.rematch, online: now - p.last < ONLINE,
     })),
-    ...(result && { result, entries: players.map(p => p.entry) }),
+    ...(result && { result, receipt: room.receipt, entries: players.map(p => p.entry) }),
   };
 }
 
@@ -197,6 +198,8 @@ export function createRooms(rooms = new Map()) {
       } else if (!self.entry) {
         check(isDuelEntry(data.entry));
         if (players[1 - side].entry) {
+          // 開票ごとに公開用の受取番号を発行する。両者の再接続・再送では同じ値を返す。
+          room.receipt = crypto.randomUUID().replaceAll("-", "");
           room.result = compareEntries(room.rival, players[0].entry ?? data.entry, players[1].entry ?? data.entry, players);
           if (room.series) room.series = scoreSeries(room.series, room.result);
           room.deadline = now + 10 * MINUTE;

@@ -562,6 +562,72 @@ for (const routeVersion of [1, 3]) {
     page.document.dispatchEvent(new Event("visibilitychange"));
   };
   const timer = createPlayTimer(() => run, page);
+  // 初回・10連・端数分とも、当選した札と消費を同じセーブに残す。別タブ・再読込で二重に引かない。
+  {
+    const { gachaAvailability, pullGacha } = await import("../js/versus/gacha-draw.js");
+    const { FIGHTER_NAMES, stagesFor } = await import("../js/versus/rules.js");
+    const { GACHA_CAST } = await import("../js/versus/roster.js");
+    assert.equal(Object.keys(FIGHTER_NAMES).length, 14);
+    assert.deepEqual(Object.keys(FIGHTER_NAMES).filter(id => canSelectFighter(start, id)),
+      ["hajime", ...RIVALS.map(r => r.id)]);
+    const random = () => .99;
+    run = { ...start, coins: 14 };
+    saveProgress(run);
+    const startOfDraw = run;
+    const stale = createPlayTimer(() => startOfDraw, page);
+    const first = pullGacha(run, { count: 10, random });
+    assert.equal(first.prizes.length, 1);
+    assert.equal(first.prize.id, "sumi");
+    assert.equal(first.progress.coins, 14);
+    assert.equal(await timer.save(first.progress), true);
+    run = loadProgress();
+    assert.deepEqual(run, first.progress);
+    assert.equal(canSelectFighter(run, "sumi"), true);
+    assert.equal(stagesFor(run).length, RIVALS.length);
+    assert.equal(pullGacha(run).reason, "pending");
+    assert.equal(await stale.save(pullGacha(startOfDraw, { random: () => 0 }).progress), null);
+    assert.deepEqual(loadProgress(), run);
+    const acknowledge = async () => {
+      const { pendingGacha, ...confirmed } = run;
+      assert.equal(await timer.save(confirmed), true);
+      run = loadProgress();
+      assert.deepEqual(run, confirmed);
+    };
+    await acknowledge();
+    assert.equal(pullGacha(run, { tutorial: true }).reason, "tutorial");
+    assert.equal(pullGacha({ ...run, coins: 9 }, { count: 10 }).reason, "coins");
+    const batch = pullGacha(run, { count: 10, random });
+    assert.equal(new Set(batch.prizes.map(row => row.id)).size, 10);
+    assert.equal(await timer.save(batch.progress), true);
+    run = loadProgress();
+    assert.deepEqual(run, batch.progress);
+    assert.equal(run.coins, 4);
+    assert.deepEqual(nextRound(run).pendingGacha, run.pendingGacha);
+    await acknowledge();
+    assert.equal(gachaAvailability(run, { count: 10 }).cost, 4);
+    const rest = pullGacha(run, { count: 10, random });
+    assert.equal(rest.prizes.length, 4);
+    assert.equal(await timer.save(rest.progress), true);
+    run = loadProgress();
+    assert.equal(run.coins, 0);
+    assert.equal(run.unlocks.length, 8);
+    assert(!run.unlocks.includes(FINAL.id));
+    await acknowledge();
+    assert.equal(pullGacha(run).reason, "empty");
+    const boss = pullGacha({ ...run, coins: 1, clears: 1 });
+    assert.equal(boss.prize.id, FINAL.id);
+    assert.deepEqual([...boss.progress.unlocks].sort(), GACHA_CAST.map(row => row.id).sort());
+    // 未確認結果の破損から解放権を作らず、他の獲得物も消さない。
+    saveProgress({ ...run, pendingGacha: [{ kind: "character", id: FINAL.id }] });
+    assert.deepEqual(loadProgress(), run);
+    saveProgress({ ...run, coins: 11 });
+    const paid = await timer.rewardDuel({ side: 0, entries: [{ score: 80 }], result: { winner: 0 } });
+    assert.equal(paid.earned, 2);
+    assert.equal(paid.progress.coins, 13);
+    assert.equal(await timer.save(run), null);
+    assert.equal(timer.atTitle().coins, 13);
+    run = freshProgress();
+  }
   saveProgress(run);
   visible(false);
   visible(true);

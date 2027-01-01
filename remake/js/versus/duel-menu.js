@@ -1,6 +1,8 @@
 // CPU戦と合言葉の部屋に共通する選手選択。制作・対戦演出の初期化前から使える。
 import { el } from "../core/util.js";
 import { bgUrl, faceIconUrl } from "../core/data.js";
+import { imgFileUrl } from "../core/img-file.js";
+import { toolImage, toolTint } from "../looks/vertical/tool-art.js";
 import { characterArtStem } from "../core/portrait-resolver.js";
 import { GENRES } from "../core/flavor-genres.js";
 import { characterCrest } from "../vn/intro-graphic.js";
@@ -87,7 +89,7 @@ export function makerTag(id, seat, inMatch = false) {
 
 // 選手選択と通信対戦の待機画面で使う立ち絵。
 function duelArt(id, seat) {
-  const face = id === "minto" ? "normal" : "serious";
+  const face = id === "minto" || id === "sumi" ? "normal" : "serious";
   const portrait = fighterArt(id, seat, face);
   // 選択・待機のクラウドは右向きの rei 原画。右席だけ反転する。
   if (id === "kuraudo") portrait.classList.toggle("vd-mirror", seat === 1);
@@ -137,10 +139,16 @@ function profileSheet(id, sound) {
   const tools = rivalTools(id);
   const tastes = SPECIALTIES[id];
   const close = button("vd-done", "閉じる", () => dialog.close());
+  // 琥珀など専用原画のない色は、本編の道具と同じ標準画像・配色で復元する。
+  const tool = (skin, dir, base, width, height) => {
+    const tint = toolTint(skin);
+    if (!tint) return `img/${dir}/${skin.id}.webp`;
+    return el("span", { html: toolImage(imgFileUrl(`${dir}/${base}.webp`), width, height, tint) });
+  };
   const items = tools && [
     ["台", tools.rig.shortName ?? tools.rig.name, tools.rig.image],
-    ["トング", tools.tongs.name, `img/tongs/${tools.tongs.id}.webp`],
-    ["ホース", tools.hose.name, `img/hoses/${tools.hose.id}.webp`],
+    ["トング", tools.tongs.name, tool(tools.tongs, "tongs", "silver", 1280, 456)],
+    ["ホース", tools.hose.name, tool(tools.hose, "hoses", "standard", 1050, 420)],
     ["マウスピース", tools.mouthpiece.name, tools.mouthpiece.image],
   ];
   const dialog = el("dialog.vd-profile", { "aria-label": names[id] + "の選手データ" }, [
@@ -161,7 +169,7 @@ function profileSheet(id, sound) {
     ]),
     tools && el("div", "下の道具は見た目だけ変わります"),
     tools && el("div.vd-tools", items.map(([label, name, src]) => el("figure", [
-      el("img", { src, alt: "", onerror: e => { e.target.hidden = true; } }),
+      typeof src === "string" ? el("img", { src, alt: "", onerror: e => { e.target.hidden = true; } }) : src,
       el("figcaption", [el("small", label), name]),
     ]))),
     close,

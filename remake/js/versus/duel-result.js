@@ -252,6 +252,9 @@ function recipes(entries, players, sound, hiddenMix) {
 // 勝敗の発表でだけ、入場時の立ち絵から勝敗に合わせた表情に切り替える。
 const reactions = {
   hajime: ["excited", "sad"], naru: ["excited", "sad"], ageha: ["smile", "sad"],
+  sumi: ["smile", "thinking"],
+  samechan: ["excited", "surprise"], mashiro: ["smile", "sad"], ayatori: ["smug", "wild"],
+  kumicho: ["smug", "sad"], rio: ["smile", "shock"], hiyori: ["smile", "sad"],
   adam: ["smile", "surprise"], minto: ["wink", "sad"], kuraudo: ["smile", "sad"], dr_charcoal: ["evil", "surprise"],
 };
 

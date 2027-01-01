@@ -39,7 +39,7 @@ export function isDuelEntry(value) {
   return quality >= -1e-8 && quality <= 100 + 1e-8;
 }
 
-// 得意・苦手の順。はじめはどの配合でも補正なし。
+// 得意・苦手の順。はじめとスミさんはどの配合でも補正なし。
 export const SPECIALTIES = ROSTER_SPECIALTIES;
 
 // 12gのうち、得意と苦手を相殺して半分を超えた分だけ。1gで0.1点、最大0.6点。
@@ -139,8 +139,9 @@ export const CPU_DIFFICULTIES = {
   challenging: { label: "やや強い", benchmark: 83, skill: 85, read: .73, miss: .025 },
   hard: { label: "強い", benchmark: 90, skill: 91, read: .9, miss: .02 },
 };
+const balancedLeaves = ["lemon", "blueberry", "rose"];
 const signatures = {
-  hajime: ["lemon", "blueberry", "rose"], naru: ["chocolate", "vanilla", "cola"],
+  hajime: balancedLeaves, sumi: balancedLeaves, naru: ["chocolate", "vanilla", "cola"],
   ageha: ["peach", "white_gummy_bear", "blueberry"], adam: ["double_apple"],
   minto: ["mint", "lemon"], kuraudo: ["blueberry", "lemon", "rose"],
   dr_charcoal: ["cola", "chocolate", "vanilla"],
