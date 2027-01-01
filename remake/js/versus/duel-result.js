@@ -379,7 +379,7 @@ export function duelHint(rival, entries, players, side, votes, failure, conceale
   return lossHint(rows, { ...mine, steps: { ...mine.steps, quality: mine.quality } }, { ...other.steps, quality: other.quality });
 }
 
-export async function showDuelResult({ players, entries, result, rival, side, sound, show, music, friend, series, stamps, roomEnded, ghost, failure, forecast, coins: gameCoins }) {
+export async function showDuelResult({ canSelect, players, entries, result, rival, side, sound, show, music, friend, series, stamps, roomEnded, ghost, failure, forecast, coins: gameCoins }) {
   const { votes, winner } = result;
   // 見送りも含め全員分を照合。総合成績の欄では個別の試合の満票を表示しない。
   const swept = winner === side && votes.length === rival.judges.length && votes.every(v => v.side === side);
@@ -431,7 +431,7 @@ export async function showDuelResult({ players, entries, result, rival, side, so
   // 発行できるのは自分が提供した一台だけ。対戦相手や部屋の情報は渡さない。
   if (!entries[side].failed) views.append(el("button.vg-create", {
     type: "button", "aria-haspopup": "dialog", "aria-label": "挑戦状を作る",
-    onclick: () => openChallenge(players[side], entries[side], rival.id, sound),
+    onclick: () => openChallenge(players[side], entries[side], rival.id, sound, canSelect),
   }, "挑戦状"));
   // 短い画面では、選択中の札をもう一度押して続きを読める。
   const more = el("small", { hidden: true });
@@ -498,6 +498,7 @@ export async function showDuelResult({ players, entries, result, rival, side, so
   skip.focus({ preventScroll: true });
 
   let timer, count = 0, leader = null;
+  let resultUrl;
   function reveal() {
     const { side: pick, reason, marks } = votes[count];
     const slip = slips[count];
@@ -567,6 +568,8 @@ export async function showDuelResult({ players, entries, result, rival, side, so
         el("b", "満票まであと1票　" + (guest.alias ?? guest.name) + "のヒント"), el("span", hint),
       ]));
     }
+    // スキップ直前に変わったURLは、hashchangeが開票後に届いても受け取らない。
+    resultUrl = location.href;
     skip.hidden = true;
     stamps.finish(result);
     const character = players[side].character;
@@ -602,11 +605,27 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     timer = setTimeout(tick, 720);
   }
   return new Promise(resolve => {
-    const exit = (label, type, action) => el("button." + type, { type: "button", text: label, onclick: () => {
-      sound("confirm");
+    function leave(action) {
       observer?.disconnect();
       roomEnded?.removeEventListener("abort", endRoom);
+      window.removeEventListener("hashchange", receive);
       resolve(action);
+    }
+    function receive({ newURL }) {
+      if (!resultUrl || newURL === resultUrl || newURL !== location.href) return;
+      resultUrl = newURL;
+      if (!location.hash.startsWith("#ghost=")) return;
+      // 発行・内訳ダイアログは結果画面の外にあるため、受取画面に残さない。
+      document.querySelector("dialog.vg-editor[open], dialog.sv-judges-sheet[open]")?.close();
+      leave("challenge");
+    }
+    // 通信戦と受諾済みの挑戦状は、それぞれの進行に任せる。
+    if (!friend && !ghost && (!series || seriesWinner(series) !== null)) {
+      window.addEventListener("hashchange", receive);
+    }
+    const exit = (label, type, action) => el("button." + type, { type: "button", text: label, onclick: () => {
+      sound("confirm");
+      leave(action);
     } });
     const next = !series ? "再戦" : seriesWinner(series) !== null ? "もう一度戦う"
       : series.draw ? "同じ店で再戦" : series.shops.length === 2 ? "最終戦へ" : "第2戦へ";

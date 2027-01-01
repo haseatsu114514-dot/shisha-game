@@ -1,9 +1,12 @@
-// SNSの挑戦状。見せる顔は自由に選べる。味の得手不得手は実際の作り手のもの。
+// SNSの挑戦状。顔は解放済みの選手から選べる。味の得手不得手は実際の作り手のもの。
 import { el } from "../core/util.js";
-import { faceIconUrl } from "../core/data.js";
-import { buildShareText, buildXIntentUrl } from "../core/share-image.js";
+import { duelFaceUrl } from "./duel-face.js";
+import { expressionArt } from "./duel-portraits.js";
+import { buildShareText, buildXIntentUrl, exportFilename, IMAGE_DOWNLOAD_STARTED,
+  saveCanvasImage, shareCanvasImage } from "../core/share-image.js";
+import { drawGhostCard } from "./ghost-card.js";
 import { castArt } from "./cast.js";
-import { FIGHTER_NAMES } from "./rules.js";
+import { FIGHTER_NAMES, canSelectFighter, loadProgress } from "./rules.js";
 import { GHOST_ICONS, ghostUrl, readGhost } from "./ghost-link.js";
 import { ghostBoost, GHOST_SUPPORT } from "./duel-rules.js";
 
@@ -39,39 +42,79 @@ const voices = {
     faces: ["smile", "evil"], serious: "まさかの誤差だ 再計算しようか",
     lines: ["君にこの一台を超えられるかな？", "勝利は計算済みだよ", "さあ 限界を超えてみたまえ！", "君の仮説を聞かせてくれるかい？", "負けたら論文を書き直すよ"],
   },
+  samechan: {
+    faces: ["smile", "serious"], serious: "むう……わしも牙を出すぞ！",
+    lines: ["お主 わしと一服せぬか？", "コロちゃんも太鼓判じゃ！", "七つの海から挑戦じゃ！", "お主の分も席を空けておいたぞ", "負けたらわしが王の椅子じゃと？"],
+  },
+  mashiro: {
+    faces: ["smile", "serious"], serious: "……今ので 目が覚めちゃった",
+    lines: ["僕が寝ちゃう前に 一勝負しよ", "ふふ これ いい匂いだよぉ", "眠そう？ でも手は抜いてないよ", "お茶も淹れたよ 隣あいてるよぉ", "負けたら……もう一台作って？"],
+  },
+  ayatori: {
+    faces: ["smile", "smug"], serious: "……次に君が言うこと もう書いたよ",
+    lines: ["僕が勝つって噂 聞いた？", "百戦無敗だよ 今日が初戦だけど", "勝てそう？ じゃあ予想どおりだ", "君の答えで 僕の予想を外してよ", "負けたら僕が噂を流すよ"],
+  },
+  kumicho: {
+    faces: ["smug", "serious"], serious: "こっからは俺も 仁義を通しやす",
+    lines: ["一台 お手合わせ願いやす", "葉の声を聞いてやりな", "正々堂々 煙でいこうじゃねえか", "一服交わせば もう兄弟でさ", "負けたら足を洗う ……映画の話だ"],
+  },
+  rio: {
+    faces: ["smile", "serious"], serious: "ふうん……今度は私が試す番ね",
+    lines: ["ねえ 君 私と取引しない？", "このサンプル もう私が試したよ", "挑戦するなら ここにサインね", "君の一口目の顔が見たいな", "私が負けたら 次の試香もお願いね"],
+  },
+  hiyori: {
+    faces: ["sad", "smile"], serious: "……よっしゃ！ ここから巻き返す！",
+    lines: ["私が煙に溶けちゃう前に……", "今日の私 ちょっといいかも", "勝負？ 受けて立つに決まってる！", "仕事帰りに 一台どう？", "負けたら儚く散るの……たぶん"],
+  },
+  sumi: {
+    faces: ["smile", "serious"], serious: "……さて 炭を見直すか",
+    lines: ["聞くより吸った方が早い", "今日は いい炭が焼けた", "遠慮はいらねえぞ", "お前の一台も吸わせてくれ", "負けたら 俺が洗い物だ"],
+  },
 };
 
 const button = (cls, text, onclick) => el("button." + cls, { type: "button", text, onclick });
 const quote = ghost => "「" + voices[ghost.icon].lines[ghost.line] + "」";
-const portrait = (icon, serious = false) => castArt(icon, ".vg-portrait", voices[icon].faces[Number(serious)]);
+function portrait(icon, serious = false) {
+  const face = voices[icon].faces[Number(serious)];
+  return expressionArt(icon, face, ".vg-portrait") ?? castArt(icon, ".vg-portrait", face);
+}
 const emblem = () => el("span.vg-mark", { "aria-hidden": "true", html:
   '<svg viewBox="0 0 40 40" fill="currentColor"><path fill-rule="evenodd" d="M4 36V19a16 16 0 1 1 32 0v17l-8-5-8 6-8-6zM9 14q0 13 10 7v-3zm22 0-10 4v3q10 6 10-7z"/></svg>' });
 
 // 顔札は、送る側ではアイコン、受けた側では自分の選手を選ぶ。
-function faces(label, current, choose, canSelect = () => true) {
-  const group = el("div.vg-faces", { role: "group", "aria-label": label });
-  for (const id of GHOST_ICONS) {
+function faces(label, current, choose, canSelect) {
+  const group = el("div", { role: "group", "aria-label": label });
+  let row;
+  for (const [index, id] of GHOST_ICONS.entries()) {
+    if (index % 7 === 0) {
+      row = el("div.vg-faces");
+      group.append(row);
+    }
     const name = FIGHTER_NAMES[id];
     const locked = !canSelect(id);
     const pick = el("button", { type: "button", disabled: locked, "aria-pressed": String(id === current),
       "aria-label": locked ? name + "はくじで解放" : name,
       onclick: !locked && (() => {
-        for (const item of group.children) item.setAttribute("aria-pressed", String(item === pick));
+        for (const item of group.querySelectorAll("button")) item.setAttribute("aria-pressed", String(item === pick));
         choose(id);
       }),
-    }, [el("img", { src: faceIconUrl(id), alt: "" })]);
-    group.append(pick);
+    }, [el("img", { src: duelFaceUrl(id), alt: "" })]);
+    row.append(pick);
   }
   return group;
 }
 
-export function openChallenge(player, entry, shop, sound) {
-  const icon = GHOST_ICONS.includes(player.character) ? player.character : "hajime";
+export function openChallenge(player, entry, shop, sound, canSelect) {
+  if (!canSelect) {
+    const progress = loadProgress();
+    canSelect = id => canSelectFighter(progress, id);
+  }
+  const icon = canSelect(player.character) ? player.character : "hajime";
   const ghost = { name: player.name, character: player.character, entry, shop, icon, line: 0, reveal: false };
   const icons = faces("挑戦状の顔", ghost.icon, id => {
     ghost.icon = id;
     update();
-  });
+  }, canSelect);
   const speech = el("b", { "aria-live": "polite" });
   const number = el("small");
   const arrow = step => el("button", {
@@ -85,6 +128,44 @@ export function openChallenge(player, entry, shop, sound) {
   const status = el("p.vg-status", { role: "status" });
   const manual = el("input", { type: "text", readonly: true, "aria-label": "挑戦用URL", hidden: true, onclick: e => e.target.select() });
   const post = el("a", { target: "_blank", rel: "noopener noreferrer" }, "Xで共有");
+  // 挑戦状カード。顔・ひとことを替えるたびに描き直し、投稿文は現行のまま添える。
+  // 画像の実寸は1080px。プレビューだけ画面の幅に収める。
+  const preview = el("div.vg-card", { lang: "ja", role: "img" });
+  let cardSeq = 0;
+  let card, exporting = false;
+  const saveCard = button("vg-card-save.vg-copy", "画像を保存", () => exportCard(false));
+  const shareCard = button("vg-card-share.vg-copy", "画像付きで共有", () => exportCard(true));
+  saveCard.disabled = shareCard.disabled = true;
+  async function exportCard(postIt) {
+    if (!card || exporting) return;
+    const seq = cardSeq;
+    exporting = true;
+    sound("confirm");
+    status.textContent = "";
+    saveCard.disabled = shareCard.disabled = true;
+    try {
+      const options = { filename: exportFilename("suien-vs-ghost"), hashtag: "#水煙VS",
+        text: buildShareText({ lead: postLead(), hashtag: "#水煙VS", url: manual.value }) };
+      const result = postIt ? await shareCanvasImage(card, options) : await saveCanvasImage(card, options);
+      if (seq !== cardSeq) return;
+      if (result.method === "download") status.textContent = IMAGE_DOWNLOAD_STARTED;
+      if (result.method === "web-share" && !result.withText) {
+        status.textContent = "共有は画像のみ 投稿文はXで共有から";
+      }
+      if (result.method === "fallback") {
+        status.textContent = "保存した画像を添付";
+        if (!result.popupOpened) status.append(el("a", {
+          href: result.intentUrl, target: "_blank", rel: "noopener noreferrer", text: "Xで開く",
+        }));
+      }
+    } catch {
+      if (seq === cardSeq) status.textContent = "カードを書き出せませんでした もう一度お試しください";
+    } finally {
+      exporting = false;
+      saveCard.disabled = shareCard.disabled = !card;
+    }
+  }
+  const postLead = () => "👻 " + headline + "\n" + ghost.name + " " + quote(ghost) + "\n" + format;
   const copy = button("vg-copy", "URLをコピー", async () => {
     const url = manual.value;
     sound("confirm");
@@ -101,11 +182,26 @@ export function openChallenge(player, entry, shop, sound) {
     sound("cursor");
     speech.textContent = quote(ghost);
     number.textContent = "ひとこと　" + (ghost.line + 1) + " / " + voices[ghost.icon].lines.length;
-    const lead = "👻 " + headline + "\n" + ghost.name + " " + speech.textContent + "\n" + format;
     manual.hidden = true;
     manual.value = ghostUrl(ghost);
-    post.href = buildXIntentUrl(buildShareText({ lead, hashtag: "#水煙VS", url: manual.value }), "#水煙VS");
+    post.href = buildXIntentUrl(buildShareText({ lead: postLead(), hashtag: "#水煙VS", url: manual.value }), "#水煙VS");
     status.textContent = "";
+    // 描き直しの競合では最後の選択だけを残す。失敗しても本文共有はそのまま使える。
+    const seq = ++cardSeq;
+    card = null;
+    preview.replaceChildren();
+    preview.setAttribute("aria-label", FIGHTER_NAMES[ghost.icon] + "　" + ghost.name + " " + quote(ghost));
+    saveCard.disabled = shareCard.disabled = true;
+    drawGhostCard({ name: ghost.name, icon: ghost.icon,
+      face: voices[ghost.icon].faces[0], quote: quote(ghost), headline, format })
+      .then(canvas => {
+        if (seq !== cardSeq) return;
+        card = canvas;
+        canvas.style.width = "min(100%, 300px)";
+        preview.replaceChildren(canvas);
+        saveCard.disabled = shareCard.disabled = exporting;
+      })
+      .catch(() => { if (seq === cardSeq) status.textContent = "カードを描けませんでした 本文の共有は使えます"; });
   }
   const close = button("vg-close", "戻る", () => dialog.close());
   const dialog = el("dialog.vg-editor", { "aria-label": "挑戦状を作る" }, [
@@ -116,10 +212,12 @@ export function openChallenge(player, entry, shop, sound) {
       el("label", [el("input", { type: "checkbox", onchange(e) { ghost.reveal = e.target.checked; update(); } }),
         "3本勝負の決着後に配合を公開"]),
       el("p", "名前と一台の記録をURLに含めます 配合は画面で伏せても URLを解析すると読めます"),
-      el("div.vg-share", [post, copy]), manual, status,
+      preview,
+      el("div.vg-share", [post, copy]),
+      el("div.vg-share.vg-share-card", [saveCard, shareCard]), manual, status,
     ]),
   ]);
-  dialog.addEventListener("close", () => { dialog.remove(); sound("cursor"); }, { once: true });
+  dialog.addEventListener("close", () => { cardSeq++; dialog.remove(); sound("cursor"); }, { once: true });
   document.body.append(dialog);
   update();
   dialog.showModal();

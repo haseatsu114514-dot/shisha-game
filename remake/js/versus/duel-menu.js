@@ -509,7 +509,8 @@ export async function playDuelMenu(ui) {
     const start = await setup(ui, config);
     if (!start) return;
     const game = await ui.prepare();
-    await game.freeBattle(ui, config, start);
+    const action = await game.freeBattle(ui, config, start);
+    if (action === "challenge") return action;
     if (!config.code) config.roomAction = "create";
     config.rival = withSeat(duelStage(config.rival.id), drawSeat());
   }
