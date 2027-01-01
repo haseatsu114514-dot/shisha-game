@@ -7287,7 +7287,11 @@ await sourceStageSuite(part ? `look_vertical_${part}` : "look_vertical", async (
       await page.locator(selector).tap();
     }
     const mix = id => page.locator(t("vt-mix-" + id));
-    for (const id of ["blueberry", "mint", "chocolate", "cola", "peach", "rose", "rose"]) {
+    await mix("select-blueberry").tap();
+    await mix("page").tap();
+    await mix("select-mint").tap();
+    await mix("page").tap();
+    for (const id of ["chocolate", "cola", "peach", "rose", "rose"]) {
       await mix("select-" + id).tap();
     }
     await page.locator('.vtc-genres [data-genre="fruit"]').tap();

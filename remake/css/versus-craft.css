@@ -100,7 +100,7 @@
 
 /* 水煙VSの配合。上は秤のために空け、内訳・味のタブ・棚・計量操作はすべて解説の下に置く。 */
 .vtc[data-step="mix"] {
-  --mix-shelf-h: calc(36.3 * var(--u));
+  --mix-shelf-h: calc(34 * var(--u));
   --mix-top: max(var(--u), var(--vs-safe-top));
   --mix-key: calc(44px / var(--sv-scale, 1));
   --scale-bottom: max(66px, 7.6 * var(--u));
@@ -110,10 +110,8 @@
 @container vtshell (max-aspect-ratio: 39 / 80) {
   .vtc[data-step="mix"] { --mix-shelf-h: calc(39 * var(--u)); }
 }
-/* 13〜15箱は5列3段。味を絞っている間も棚の高さを保ち、タブの位置を動かさない。 */
-.vtc[data-step="mix"]:has(.vtc-leaf:nth-child(13)) { --mix-shelf-h: calc(42 * var(--u)); }
 .vtc[data-step="mix"] .vtc-scale {
-  left: 44%;
+  left: 49%;
   bottom: calc(var(--scale-bottom) - var(--coach-gap) - var(--band));
 }
 /* 高さの違う器の口を安全域に入れ、底は金の秤に接地したままにする。 */
@@ -135,6 +133,7 @@
   --gauge-top: calc(max(1.3 * var(--u), var(--vs-safe-top)) + 9.6 * var(--u));
   height: calc(var(--weigh) + var(--mix-top) - var(--gauge-top) + var(--th-note));
 }
+.vtc[data-step="mix"] .vtc-th-bar { width: calc(4.2 * var(--u)); }
 .vtc[data-step="mix"] .vtc-mix-controls {
   grid-template-rows: auto auto minmax(0,1fr) auto;
   gap: calc(.45 * var(--u));
@@ -299,9 +298,10 @@
   right: -6px;
 }
 .vtc[data-step="mix"] .vtc-veil { top: 32%; opacity: .64; }
-.vtc[data-step="mix"] .vtc-mix-footer { grid-template-columns: minmax(0,1fr) calc(11.3 * var(--u)); }
+.vtc[data-step="mix"] .vtc-mix-footer { grid-template-columns: minmax(0,1fr) calc(10 * var(--u)); }
 .vtc[data-step="mix"] .vtc-mix-selected {
-  min-height: 0;
+  /* 味が二つある銘柄を選んでも、決定ボタンと棚の段を動かさない。 */
+  min-height: calc(6.6 * var(--u));
   padding: 0;
   border: 0;
   background: transparent;
@@ -342,7 +342,7 @@
 /* 機種によっては左右の44pxボタンを確保すると商品名に60pxしか残らない。
    メーカー・商品・系統を棚幅で一行にし、選択を変えても棚と操作段を動かさない。 */
 @media (max-width: 375px), (max-height: 700px) {
-  .vtc[data-step="mix"] { --mix-shelf-h: calc(39 * var(--u)); }
+  .vtc[data-step="mix"] { --mix-shelf-h: calc(35 * var(--u)); }
   :root[data-vs-size="normal"] .vtc[data-step="mix"] { --mix-shelf-h: calc(42 * var(--u)); }
   .vtc[data-step="mix"] .vtc-mix-footer {
     grid-template-columns: auto 1fr auto 1.35fr;
@@ -357,8 +357,8 @@
       background: #352147;
       font-size: 14px;
     }
-    & :is(.vtc-vs-maker, .vtc-vs-tastes) { font-size: 13px; }
-    & .vtc-vs-tastes { margin-left: auto; }
+    & :is(.vtc-vs-maker, .vtc-vs-tastes) { font-size: 12px; }
+    & .vtc-vs-tastes { margin-left: auto; flex-wrap: nowrap; }
     & .vtc-mix-selected > b {
       display: flex;
       align-items: center;
@@ -397,10 +397,39 @@
   padding-block: 0 4px;
   background: linear-gradient(#a67246,#422b18) center calc(50% - 2px) / 100% 2px no-repeat;
 }
-.vtc-mix-shelf .vtc-leaves:has(.vtc-leaf:nth-child(13 of :not([hidden]))) {
-  --vs-columns: 5;
-  background: linear-gradient(#a67246,#422b18) center 33% / 100% 2px no-repeat,
-              linear-gradient(#a67246,#422b18) center 66% / 100% 2px no-repeat;
+/* 3段目の代わりに、棚の右の札かスワイプで次の8箱へ。 */
+.vtc-mix-shelf:has(.vtc-mix-page:not([hidden])) .vtc-leaves {
+  touch-action: pan-y pinch-zoom;
+  overflow: hidden;
+  --vs-columns: 4;
+}
+.vtc-mix-page:not([hidden]) {
+  flex: none;
+  width: max(var(--mix-key), 5 * var(--u));
+  margin: 0 0 4px 3px;
+  padding: 0;
+  border: 1px solid #c59356;
+  background: linear-gradient(150deg, #533b4c, #291c33);
+  color: #ffe594;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .6em;
+  font: 800 max(14px, 12px / var(--sv-scale))/1.2 var(--font);
+  font-variant-numeric: tabular-nums;
+  & b::before {
+    content: "";
+    display: block;
+    width: .72em;
+    height: .72em;
+    border: solid currentColor;
+    border-width: 3px 3px 0 0;
+    transform: rotate(45deg);
+    margin: 0 auto .6em;
+  }
+  &[data-back] b::before { transform: rotate(-135deg); }
+  &:active { background: #ffdf81; color: #321b38; }
 }
 /* 320幅でも内側のゲーム盤は390基準で縮むため、端末の横幅を見る。 */
 @media (max-width: 350px) {
@@ -409,12 +438,26 @@
     & .vtc-leaf { padding-inline: 3px; font-size: 13px; }
     & .vtc-leaf-name { letter-spacing: -.025em; }
   }
-  .vtc[data-step="mix"] .vtc-mix-shelf .vtc-leaves[data-filtered]:has(.vtc-leaf:nth-child(7 of :not([hidden]))) {
-    --vs-columns: 4;
-  }
   .vtc[data-step="mix"] .vtc-leaves:not([data-filtered]):has(.vtc-leaf:nth-child(9 of :not([hidden]))) {
-    & .vtc-leaf { --tag: 13px; }
     & .vtc-leaf-name { font-size: 12px; letter-spacing: -.035em; }
+  }
+}
+/* 2段の棚は箱の左に味の印、右に分量。小画面でも2つ目の印が分量と重ならない。 */
+.vtc[data-step="mix"] .vtc-mix-shelf .vtc-leaves:has(.vtc-leaf:nth-child(5 of :not([hidden]))) {
+  --leaf-caption: 2.36em;
+  & .vtc-leaf {
+    --tag: 13px;
+    grid-template-columns: var(--tag) minmax(0,1fr) calc(var(--tag) + 3px);
+    grid-template-rows: minmax(0,1fr) var(--leaf-caption);
+    padding: 1px 2px;
+    gap: 1px;
+  }
+  & .vtc-leaf .fr-package { grid-area: 1 / 2; }
+  & .vtc-leaf-tags { grid-area: 1 / 1; }
+  & .vtc-leaf-grams { grid-area: 1 / 3; align-self: start; white-space: nowrap; }
+  & .vtc-leaf-name { grid-row: 2; line-height: 1.15; letter-spacing: -.065em; }
+  &:not(:has(.vtc-leaf:nth-child(9 of :not([hidden])))) .vtc-leaf {
+    font-size: clamp(13px, 11.5px / var(--sv-scale), 14px);
   }
 }
 .vtc-mix-shelf .vtc-leaves:not(:has(.vtc-leaf:nth-child(5 of :not([hidden])))) {
@@ -581,7 +624,13 @@
 .vtc-mix-list .fr-package { display: grid; place-items: center; width: 50%; height: 84%; container-type: size; }
 .vtc-mix-list .vtc-packet { height: min(100cqh, 100cqw * var(--packet-h)); }
 .vtc-mix-name { display: none; }
-/* 少数の配合は内訳から銘柄を読み取れる。4種以上は絵と分量に絞る。 */
+/* 4種以上でも短い銘柄名と量を読み取れるようにする。 */
+.vtc-mix-list:has(button:nth-child(4 of :not([hidden]))) {
+  & button { flex-direction: column; }
+  & .fr-package { display: none; }
+  & .vtc-mix-name { display: block; max-width: 100%; font-size: 12px; line-height: 1.05; white-space: normal; text-wrap: balance; }
+  & b { font-size: 14px; line-height: 1.1; }
+}
 .vtc-mix-list:not(:has(button:nth-child(4 of :not([hidden])))) {
   grid-template-columns: repeat(3, minmax(0,1fr));
   & button:not(.vtc-mix-use-previous) {
