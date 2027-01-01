@@ -2,6 +2,7 @@
 // 工程の名前と進み具合は、パートが変わる時だけ出す（part-call.js）。
 // 相手は、こちらの出来に表情と短い一言で応える。操作は受けず、工程も止めない。
 // 相手の出来や進みの速さは出さない（勝敗は投票で決まるため、優劣の予告に見せない）。台詞の土台は #6078（選曲待ち）の「作業中のライバルの一言」。
+import { noteStoryCraft } from "./story-review.js";
 import { el } from "../core/util.js";
 import { faceIconUrl } from "../core/data.js";
 import { duelFaceUrl } from "./duel-face.js";
@@ -122,7 +123,9 @@ export function createOpponent(rival, again = false, judges = null) {
   return {
     root,
     /** 工程を終えた時。中身を見て、次の画面で言うことを決めておく。 */
-    react(done, { mix, heat }) {
+    react(done, craft) {
+      if (done === "pull") return noteStoryCraft(rival.id, again, craft);
+      const { mix, heat } = craft;
       if (done === "mix") {
         const [main] = Object.keys(mix || {}).filter(id => mix[id] > 0).sort((a, b) => mix[b] - mix[a]);
         if (!main) return;
