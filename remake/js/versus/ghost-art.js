@@ -81,10 +81,10 @@ export async function paintCard(canvas, {
   const rows = showRows ? recipe.split(/\r?\n/).map(row => row.trim()).filter(Boolean) : [];
   const mainRow = !hero && (mode === "lead" || (!mode && !showRows)) ? recipe : "";
   const fonts = document.fonts?.load('900 48px "Suien Gothic"', text + mixName + lead + recipe + "挑む種").catch(() => {});
-  const [person, vessel, bowl, lid, smoke, brand, city, plume, sky] = await Promise.all([
+  const [person, vessel, bowl, lid, brand, city, plume, sky] = await Promise.all([
     image(cardPortrait(icon, chosen.face).slice(4)).then(renderActor), image("ui/served/served_pro.webp"),
     image("ui/served/hagal_80beat-deep.webp"), image("ui/served/tanukish_lid.webp"),
-    image("ui/making/smoke_thick.webp"), image(!hero && "ui/versus/logo.svg"),
+    image(!hero && "ui/versus/logo.svg"),
     image(skin !== 2 && "ui/versus/midnight.svg"), image(skin === 1 && "ui/versus/plume.svg"),
     image(skin === 2 && "ui/versus/rooftop.svg"), fonts,
   ]);
@@ -152,7 +152,6 @@ export async function paintCard(canvas, {
   ctx.drawImage(person,hx-size*px/100,hy-size*py/100,size,size*person.height/person.width)
   ctx.restore()
   const rh=786,rw=rh*.632,rx=skin===1?-13:719,ry=74,cx=rx+rw/2
-  ctx.save();ctx.globalAlpha=.9;ctx.drawImage(smoke,cx-493,-372,990,792);ctx.restore()
   ctx.save();ctx.shadowColor='#ffecbd';ctx.shadowBlur=15
   ctx.drawImage(vessel,rx,ry,rw,rw*vessel.naturalHeight/vessel.naturalWidth)
   for(const [im,k,delta] of [[bowl,.2829,0],[lid,.2376,-.0963]]){
