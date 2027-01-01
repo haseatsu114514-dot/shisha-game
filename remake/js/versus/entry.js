@@ -669,7 +669,7 @@ async function battle(rival, retry = false) {
     if (!match.failed) preload(rankUrl(match.grade), "sv-rank", "low");
     const lastShop = match.won && RIVALS.every(shop => progress.defeated.includes(shop.id)) && !isFinalBattle(rival.id);
     await game.announce(rival, { ...match, lastShop }, first);
-    await result(rival, match, prev, saved, game);
+    result(rival, match, prev, saved, game);
   } catch (error) { failed(error); }
 }
 
@@ -802,7 +802,7 @@ function scorePanel(rival, match, game, reviewing, focusVote) {
   return panel;
 }
 
-async function result(rival, match, prev, saved, game) {
+function result(rival, match, prev, saved, game) {
   const { won } = match;
   const lv = level(progress.xp);
   const up = level(prev) < lv;
@@ -899,9 +899,11 @@ async function result(rival, match, prev, saved, game) {
   if (won) music("win");
   const next = screen.querySelector(".sv-go");
   next.focus({ preventScroll: true });
-  // 初回ガチャを見ている間は、決勝結果の8秒を進めない。
-  if (maybeTutorial(progress)) await drawCards(true);
-  if (clear && screen.isConnected) {
+  // 初回ガチャが閉じてから、まだ決勝結果にいる場合だけ8秒を数え始める。
+  if (maybeTutorial(progress)) drawCards(true).then(startCountdown).catch(failed);
+  else startCountdown();
+  function startCountdown() {
+    if (!clear || !screen.isConnected) return;
     next.append(bar);
     reviewing(false);
     stopWatching = watchGameVisibility(visibility);
