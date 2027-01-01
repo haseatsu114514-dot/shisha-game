@@ -1,4 +1,4 @@
-// 水煙VSのスタッフロール。いちばん最後に、記念カードから開く（途中で閉じられても、予告・特典・共有は見た後。entry.js の finish）。
+// 水煙VSのスタッフロール。「もっと遊ぶ」から開き、最後に同じメニューへ戻る。
 // 倒した順に勝利のスチルを見せながら、店主と常連の「それから」、続けて制作の名前を流す。
 import { isInterrupted, watchGameVisibility } from "../core/rotate-guard.js";
 import { el } from "../core/util.js";
@@ -46,7 +46,7 @@ const notes = (title, ...lines) => el("div.sv-roll-notes", { dataset: { still: "
   el("h3", title), ...lines.map(line => el("p", line)),
 ]);
 
-/** progress.defeated＝倒した順。done＝記念カードへ戻る。 */
+/** progress.defeated＝倒した順。done＝「もっと遊ぶ」へ戻る。 */
 export function staffRoll(progress, done, sound) {
   const winning = Object.entries(progress.mix || {}).sort(([, a], [, b]) => b - a).map(([id]) => shortFlavor(id));
   const leave = () => {
@@ -57,7 +57,7 @@ export function staffRoll(progress, done, sound) {
     done();
   };
   const skip = el("button.sv-film-skip", { type: "button", text: "とばす", onclick: leave });
-  const home = el("button.sv-go", { type: "button", text: "記念カードに戻る", onclick: leave });
+  const home = el("button.sv-go", { type: "button", text: "メニューに戻る", onclick: leave });
   // 一つの研究室には博士と試作機がいる。後日談と勝利絵は店ごとに一度だけ。
   const shops = progress.defeated.filter(id => id !== TRUE_FINAL.id);
   const blocks = [
@@ -79,8 +79,8 @@ export function staffRoll(progress, done, sound) {
     credit("勝利の一台", "あなた", winning.join("・")),
     el("div.sv-roll-end", { dataset: { still: "tonari" } }, [
       el("h2", "またのご来店を お待ちしております"),
-      el("img", { src: "../promo/img/logo-s.webp", alt: "水煙前線 -EN:CODE-" }),
-      el("p", "本編は2027年初頭リリース予定"),
+      el("img", { src: "img/ui/versus/logo.svg", alt: "水煙VS（シーシャバーサス）" }),
+      el("p", "次の一台は どんな味にしますか？"),
       home,
     ]),
   ];

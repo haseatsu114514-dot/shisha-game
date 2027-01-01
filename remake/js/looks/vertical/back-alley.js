@@ -5,7 +5,9 @@ import { CH2_CITY_NAME, CH2_SENTO_NAME } from "../../core/city-locations.js";
 import { STORE_LOGOS } from "../../core/store-logos.js";
 import { SE } from "../../core/audio.js";
 import { state } from "../../core/state.js";
-import { BATH_GIFT, ENTRY_GIFT, checkGiftCode, hasGift, receivedGiftCount, redeemGiftCode } from "../../core/gift-code.js";
+import {
+  BATH_GIFT, ENTRY_GIFT, checkGiftCode, checkVersusGift, hasGift, receivedGiftCount, redeemGiftCode, redeemVersusGift,
+} from "../../core/gift-code.js";
 import { KUJI_TICKET_YEN } from "../../core/rules.js";
 import { RAMUNE } from "../../core/ramune.js";
 import { rigPreview } from "./rig-preview.js";
@@ -43,6 +45,7 @@ export function openBackAlley(available, onReceived) {
   const line = el("p#alley-line", { role: "status" });
   const back = el("button", { type: "button", text: "立ち去る", onclick: () => dialog.close() });
   const action = el("button.alley-action", { type: "button", text: "耳打ちする", disabled: true });
+  const versus = el("button.alley-versus", { type: "button", text: "水煙VS特典" });
   const input = el("input", {
     type: "text", "aria-label": "合言葉", placeholder: "合言葉を入力", "aria-describedby": "alley-line",
     autocomplete: "off", spellcheck: "false", enterkeyhint: "done",
@@ -54,7 +57,7 @@ export function openBackAlley(available, onReceived) {
   });
   const dialogue = el("div.alley-talk", [
     el("div.alley-speaker", [el("h2", { tabindex: "-1", autofocus: true, text: "フードの男" }), hint]),
-    line, input, controls,
+    line, versus, input, controls,
   ]);
   const dialog = el("dialog.vt-back-alley", {
     "aria-label": ALLEY_LOCATION, dataset: { test: "back-alley" },
@@ -74,11 +77,16 @@ export function openBackAlley(available, onReceived) {
     dialogue,
   ]);
   let offer = null;
-  const greeting = () => receivedGiftCount(owner) ? "……またあんたか\n今度の合言葉は？" : "……声を落とせ 上に聞こえる\n合言葉は？";
+  function greeting() {
+    if (!versus.hidden) return "……水煙VSの包み 預かってるぜ\nほかに合言葉はあるか？";
+    return receivedGiftCount(owner) ? "……またあんたか\n今度の合言葉は？" : "……声を落とせ 上に聞こえる\n合言葉は？";
+  }
   function ask() {
     offer = null;
     dialog.dataset.step = "ask";
     dialogue.querySelector(".alley-goods")?.remove();
+    const result = checkVersusGift();
+    versus.hidden = !result.ok && result.reason !== "full";
     line.textContent = greeting();
     hint.hidden = input.hidden = false;
     input.value = "";
@@ -96,27 +104,39 @@ export function openBackAlley(available, onReceived) {
   function received(gift, already) {
     dialog.dataset.step = "received";
     line.textContent = already ? "……その包みなら もう渡したろ" : "……いいか 俺とは会ってない";
-    hint.hidden = input.hidden = true;
+    hint.hidden = input.hidden = versus.hidden = true;
     back.textContent = already ? "立ち去る" : "包みをしまう";
     action.textContent = "別の合言葉";
     controls.before(parcelContents(gift));
     back.focus({ preventScroll: true });
   }
-  action.addEventListener("click", () => {
-    if (!dialog.open || action.disabled) return;
+  action.addEventListener("click", proceed);
+  versus.addEventListener("click", proceed);
+  function proceed({ currentTarget }) {
+    if (!dialog.open || currentTarget.hidden || currentTarget.disabled) return;
     if (owner !== state || !available()) return dialog.close();
     if (dialog.dataset.step === "received") {
       ask();
       input.focus();
       return;
     }
-    const result = offer ? redeemGiftCode(offer.phrase) : checkGiftCode(input.value);
+    const fromClear = offer?.fromClear ?? (currentTarget === versus);
+    const result = fromClear
+      ? (offer ? redeemVersusGift() : checkVersusGift())
+      : (offer ? redeemGiftCode(offer.gift.phrase) : checkGiftCode(input.value));
     if (result.reason === "owned") return received(result.gift, true);
+    if (result.reason === "unavailable") {
+      ask();
+      line.textContent = "このブラウザで水煙VSのクリア記録を確認できません";
+      back.focus();
+      return;
+    }
     if (result.reason === "invalid" || result.reason === "full") {
       if (offer) ask();
       line.textContent = result.reason === "invalid" ? "……そいつは違う\n誰に聞いたんだ そんなの"
         : result.gift.reward.tickets ? "……くじ券がいっぱいだ\n少し使ってから来な"
         : "……ラムネはもう持てないな\n少し減らしてから来な";
+      if (fromClear) return back.focus();
       input.setAttribute("aria-invalid", "true");
       input.focus();
       input.select();
@@ -129,19 +149,23 @@ export function openBackAlley(available, onReceived) {
       return;
     }
     if (!offer) {
-      offer = result.gift;
+      offer = { gift: result.gift, fromClear };
       dialog.dataset.step = "offer";
-      hint.hidden = input.hidden = true;
-      line.textContent = "……あんたか ほら 例のブツだ\n表の通りじゃ開けるなよ";
+      hint.hidden = input.hidden = versus.hidden = true;
+      if (fromClear) {
+        const { skins, ramune } = offer.gift.reward;
+        line.textContent = `……台の着せ替え「${skins[0].name}」白と黒だ\n${RAMUNE[ramune.id].name}も${ramune.count}つ 入れといたぜ`;
+      } else line.textContent = "……あんたか ほら 例のブツだ\n表の通りじゃ開けるなよ";
       action.textContent = "包みを受け取る";
+      action.disabled = false;
       action.focus({ preventScroll: true });
       SE.card();
       return;
     }
-    received(offer, false);
+    received(offer.gift, false);
     onReceived?.();
     SE.get?.();
-  });
+  }
   // スマホのキーボードが表示領域だけを縮めたときも、入力欄と決定を一緒に見せる。
   const viewport = window.visualViewport;
   if (viewport) {
