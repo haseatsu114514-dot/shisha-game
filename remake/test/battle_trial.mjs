@@ -209,7 +209,7 @@ for (const routeVersion of [1, 3]) {
 // 水煙VSの一台勝負は本編の保存と独立。敗戦、再開、全順路、博士戦と周回の境目を通す。
 {
   const { FLAVORS, LEAF_TASTES, RIVALS, FINAL, TRUE_FINAL, PROGRESS_KEY, freshProgress, nextRound, loadProgress, saveProgress, completeMatch,
-    level, stats, nextOpponent, canSelectFighter, judge, lossCount, steamStage, shortFlavor, favoriteTaste } = await import("../js/versus/rules.js");
+    isFirstMatch, STORY_STATS, DUEL_STATS, nextOpponent, canSelectFighter, judge, lossCount, steamStage, shortFlavor, favoriteTaste } = await import("../js/versus/rules.js");
   const { GENRES } = await import("../js/core/flavor-genres.js");
   const { scenes, coach } = await import("../js/versus/script.js");
   const hints = { naru: "歯みがき", ageha: "白いやつ", adam: "南の島", minto: "赤いのを 二つ", dr_charcoal: "四人", dark_mecha: "黒くした" };
@@ -230,11 +230,17 @@ for (const routeVersion of [1, 3]) {
   const winners = votes => votes.ballots.map(b => b.winner);
   const plain = { lemon: 12 };
   const all = { vanilla: 3, mint: 3, white_gummy_bear: 3, double_apple: 3 };
-  const start = freshProgress();
-  assert.deepEqual(loadProgress(), start);
+  const empty = freshProgress();
+  assert.deepEqual(loadProgress(), empty);
+  assert(isFirstMatch(empty));
+  assert(!("xp" in empty));
+  // 旧来の得票境界を保つ「簡単」で、全24順路と再戦を検証する。
+  const start = { ...empty, difficulty: "easy" };
   assert.deepEqual(completeMatch(start, FINAL, true, all), start);
   const lost = completeMatch(start, RIVALS[0], false, plain);
-  assert.equal(lost.xp, 60);
+  assert.equal(lost.coins, 0);
+  assert.equal(lost.losses, 1);
+  assert(!isFirstMatch(lost));
   assert.deepEqual(lost.flavors, start.flavors);
   // ONE PANは初勝利から。追加前のセーブでも撃破順から補い、その後の配合と累計も復元する。
   const opMix = { midsummer: 6, blue_guava: 4, final_free: 2 };
@@ -250,10 +256,28 @@ for (const routeVersion of [1, 3]) {
   assert.deepEqual(loadProgress(), secondWin);
   assert.deepEqual(secondWin.gramsUsed, { lemon: 24, ...opMix });
   assert.equal(new Set(secondWin.flavors).size, secondWin.flavors.length);
-  assert.equal(level(lost.xp), 1);
-  assert.deepEqual(stats(120), { sense: 60, guts: 20, technique: 20, insight: 20 });
-  assert.equal(level(960), 9);
-  assert.deepEqual(stats(960), { sense: 100, guts: 100, technique: 100, insight: 100 });
+  assert.deepEqual(STORY_STATS, { sense: 30, guts: 40, technique: 30, insight: 30 });
+  assert.deepEqual(DUEL_STATS, { sense: 60, guts: 60, technique: 60, insight: 60 });
+  assert.equal(oneWin.coins, 1);
+  assert.equal(secondWin.coins, 2);
+  assert.equal(completeMatch(secondWin, RIVALS[1], true, opMix), secondWin);
+  assert(!("xp" in secondWin));
+
+  // 旧セーブから敗戦だけを復元。読み込みで書き換えず、次の保存で新形式に移す。
+  for (const [defeated, xp, losses] of [[[], 60, 1], [["naru"], 220, 2], [["naru"], 0, 0]]) {
+    const old = { defeated, xp, coins: 17, unlocks: ["sumi"], rosterV: 2 };
+    saveProgress(old);
+    const loaded = loadProgress();
+    assert.equal(localStorage.getItem(PROGRESS_KEY), JSON.stringify(old));
+    assert.equal(loaded.losses, losses);
+    assert(!isFirstMatch(loaded));
+    assert.equal(loaded.elapsedMs, null);
+    assert.equal(loaded.coins, 17);
+    assert.deepEqual(loaded.unlocks, ["sumi"]);
+    saveProgress(loaded);
+    assert(!("xp" in JSON.parse(localStorage.getItem(PROGRESS_KEY))));
+    assert.deepEqual(loadProgress(), loaded);
+  }
   const { retryTip } = await import("../js/versus/craft.js");
   assert.match(retryTip({ holes: { score: 55 }, pull: { score: 0 } }), /提供/);
   assert.match(retryTip({ holes: { score: 0, skipped: true }, heat: { score: 55 } }), /炭/);
@@ -283,7 +307,7 @@ for (const routeVersion of [1, 3]) {
   // 調整のない決勝でも、ぬるいままの提供と適温での提供で票が分かれる。出来がよくても、好みを見ずには勝てない。
   const end = { holes: { score: 90 }, heat: { score: 100 }, steam: { score: 100 } };
   const finish = pull => rivalCraftScore(end, { craftQuality: 80 }, [end.steam, { score: pull }]);
-  const finals = { defeated: RIVALS.map(r => r.id) };
+  const finals = { difficulty: "easy", defeated: RIVALS.map(r => r.id) };
   assert.equal(judge(FINAL, finals, cup(finish(0), plain)).rivalVotes, 5);
   // レモンだけでも、出来94点なら果物も好きなあげはに届く。
   assert.deepEqual(winners(judge(FINAL, finals, cup(finish(100), plain))), [null, "hajime", "hajime", "hajime", "hajime"]);
@@ -354,6 +378,13 @@ for (const routeVersion of [1, 3]) {
   assert.deepEqual(loadProgress(), allDone);
   assert.equal(nextOpponent(loadProgress()), TRUE_FINAL);
   const storyClear = completeMatch(allDone, TRUE_FINAL, true, all);
+  assert.deepEqual([undefeated.coins, allDone.coins, storyClear.coins], [4, 5, 7]);
+  assert.equal(completeMatch(storyClear, TRUE_FINAL, true, all), storyClear);
+  assert.equal(completeMatch(undefeated, TRUE_FINAL, true, all), undefeated);
+  const newRound = nextRound(storyClear);
+  assert(isFirstMatch(newRound));
+  assert.equal(newRound.coins, 7);
+  assert.equal(completeMatch(newRound, RIVALS[0], true, plain).coins, 8);
   saveProgress(storyClear);
   assert.equal(nextOpponent(loadProgress()), null);
 
@@ -383,13 +414,43 @@ for (const routeVersion of [1, 3]) {
   saveProgress({ ...allDone, clears: undefined });
   assert.deepEqual(loadProgress(), allDone);
   // ダークメカ登場前の記念カードは維持し、今の2周目では博士戦後の再読込で最終戦に戻れる。
-  saveProgress({ xp: allDone.xp, defeated: allDone.defeated, clears: 1 });
+  saveProgress({ xp: 620, defeated: allDone.defeated, clears: 1, coins: 14 });
+  assert.equal(loadProgress().losses, 2, "補ったダークメカを旧記録の勝数に含めない");
+  assert.equal(loadProgress().coins, 14, "旧クリアに報酬を二重加算しない");
   assert.equal(nextOpponent(loadProgress()), null);
   const beforeMecha = { ...allDone, clears: 1, difficulty: "hard", challenger: TRUE_FINAL.id };
   saveProgress(beforeMecha);
   assert.deepEqual(loadProgress(), beforeMecha);
   assert.equal(nextOpponent(loadProgress()), TRUE_FINAL);
 
+  // 黒い試作は博士戦の配合を繰り返すだけでは勝てない。初期の葉でも攻略可能。
+  const floral = { rose: 3, lavender: 3, peach: 3, blueberry: 3 };
+  const finishedCup = { ...cup(92.4, all), resistance: 0 };
+  const floralCup = { ...cup(92.4, floral, "重い"), resistance: 1 };
+  // 同じ出来と配合でも、訪問先ごとに難易度が票に反映される。
+  const courses = ["easy", "normal", "hard"];
+  const votesByCourse = (rival, progress, craft) => courses.map(difficulty =>
+    judge(rival, { ...progress, difficulty }, craft).playerVotes);
+  assert.deepEqual(votesByCourse(RIVALS[0], empty, {
+    ...cup(76, { chocolate: 6, cola: 6 }, "重い"), resistance: 1,
+  }), [3, 2, 0]);
+  assert.deepEqual(votesByCourse(FINAL, undefeated, { ...finishedCup, score: 90 }), [5, 5, 0]);
+  assert.deepEqual(votesByCourse(TRUE_FINAL, allDone, { ...floralCup, score: 91 }), [5, 3, 0]);
+  for (const difficulty of courses) {
+    const doctor = { ...undefeated, difficulty };
+    const mecha = completeMatch(doctor, FINAL, true, all);
+    assert.equal(judge(FINAL, doctor, finishedCup).playerVotes, 5);
+    const repeated = judge(TRUE_FINAL, mecha, finishedCup);
+    assert(repeated.playerVotes < repeated.rivalVotes);
+    assert.equal(judge(TRUE_FINAL, mecha, { ...floralCup, score: 95 }).playerVotes, 5);
+    const retry = completeMatch(mecha, TRUE_FINAL, false, all);
+    assert.equal(retry.coins, 5);
+    assert.deepEqual(judge(TRUE_FINAL, retry, floralCup), judge(TRUE_FINAL, mecha, floralCup));
+    const clearAfterLoss = completeMatch(retry, TRUE_FINAL, true, floral);
+    assert.equal(clearAfterLoss.coins, 7);
+    assert.equal(clearAfterLoss.losses, 1);
+    assert.equal(nextRound(clearAfterLoss).losses, 0);
+  }
   // 旧仕様の審査補正が渡されても、出来・ランク・票のすべてを変えない。
   const close = judge(FINAL, finalRun, cup(85, plain));
   assert.deepEqual([close.score, close.grade, winners(close)[2]], [85, "A", FINAL.id]);
@@ -439,7 +500,7 @@ for (const routeVersion of [1, 3]) {
     assert(rival.judges.every(guest => LEAF_TASTES[guest.flavor].every(taste => guest.taste[taste] !== "苦手")));
     assert([a, c].every(guest => start.flavors.includes(guest.flavor)));
     const won = completeMatch(lost, rival, true, plain);
-    assert.equal(won.xp, 160);
+    assert.deepEqual([won.losses, won.coins], [1, 1]);
     assert.equal(nextOpponent(won), RIVALS.find(r => r !== rival));
     // 初戦の70点は二人の好む味が必要。71点ならみんとの店で果物好きのAと技術重視のBも狙える。
     assert.equal(judge(rival, start, cup(55, plain)).playerVotes, 0);
@@ -548,7 +609,7 @@ for (const routeVersion of [1, 3]) {
     saveProgress(cleared);
     assert.deepEqual(loadProgress(), cleared);
     assert.equal(nextOpponent(cleared), null);
-    assert.deepEqual(freshProgress(cleared.clears), { ...start, clears: 1 });
+    assert.deepEqual(freshProgress(cleared.clears), { ...empty, clears: 1 });
   }
   play(lost, RIVALS);
 
@@ -783,7 +844,7 @@ for (const routeVersion of [1, 3]) {
   saveProgress({ ...cleared, ...inventory });
   run = loadProgress();
   const nextRoundStart = nextRound(run);
-  assert.deepEqual(nextRoundStart, { ...start, ...inventory, clears: 1, flavors: [...start.flavors, "vanilla"] });
+  assert.deepEqual(nextRoundStart, { ...empty, ...inventory, clears: 1, flavors: [...start.flavors, "vanilla"] });
   saveProgress({ ...run, coins: 38 });
   assert.equal(await timer.save(nextRoundStart), null);
   assert.equal(loadProgress().coins, 38);

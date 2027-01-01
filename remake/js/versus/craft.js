@@ -214,7 +214,7 @@ function coachFor(cs, { first, retry, judges, avatar, review = false }) {
   return { lessonCoach, lessonHelp, onMixSelection };
 }
 
-export async function runVersusCraft({ rival, again = false, judges, flavorIds, stats, first, retry, final = false, equipment, stage, difficulty, refreshBonus = 0, duelOpponent, avatar, previousMix, local }) {
+export async function runVersusCraft({ rival, again = false, judges, flavorIds, stats, first, retry, final = false, equipment, stage, difficulty, duelOpponent, avatar, previousMix, local }) {
   // 専用ページの一時状態。連戦しても前の一台の疲労を持ち越さない。
   Object.assign(state.stats, stats);
   state.stamina = maxStamina();
@@ -230,9 +230,9 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
   if (previousMix) cs.preparation = { previous: { mix: previousMix } };
   Object.assign(cs, {
     practiceKind: "versus", roomMatch, steamRival: !first && !duelOpponent ? rival.id : null,
-    // 配合履歴を作ると本編のレベル制が有効になる。試合の成長分は一台にだけ渡す。
+    // 配合履歴を作ると本編のレベル制が有効になる。ストーリーの固定能力は一台にだけ渡す。
     audienceIds: [], stage,
-    ...(!duelOpponent && { versusStats: stats, refreshBonus, storyPace: storyDifficulty(difficulty, first) }),
+    ...(!duelOpponent && { versusStats: stats, storyPace: storyDifficulty(difficulty, first) }),
     previewDuel: !final, previewCup: final,
     orderFlavorIds: [...flavorIds], mixLimit: MIX_LIMIT,
     setupGenreTabs: tabs => markGenreTabs(rival.judges, tabs),

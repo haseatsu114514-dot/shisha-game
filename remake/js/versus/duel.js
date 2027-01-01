@@ -1,11 +1,11 @@
-// 対戦モードはタイトルから独立して出入りする。攻略の進行、経験値、時計には触れない。
+// 対戦モードはタイトルから独立して出入りする。攻略の進行、時計には触れない。
 import { el } from "../core/util.js";
 import { withDuelPortraits } from "./duel-judge-art.js";
 import { duelFaceUrl } from "./duel-face.js";
 import { playBattleVersus } from "../chapters/battle-versus.js";
 import { CRAFT_GRADES } from "../craft/rank-hud.js";
 import { state } from "../core/state.js";
-import { FLAVORS, duelStage, loadProgress, stagesFor, stats } from "./rules.js";
+import { FLAVORS, duelStage, loadProgress, stagesFor, DUEL_STATS } from "./rules.js";
 import { castArt } from "./cast.js";
 import { createJudgeData } from "./judge-data.js";
 import { rivalTools } from "./duel-tools.js";
@@ -113,7 +113,7 @@ async function make(ui, { players, rival, side, stamps, previousMix, local }, ro
     const avatar = { id, mixLabel: makerTag(id), tools: rivalTools(id), name: names[id], face: duelFaceUrl(id), intro: castArt(id, ".vd-fighter") };
     // 未完成の配合を12gに換算しない。正負の幅は投票と同じ計算のみを使う。
     if (SPECIALTIES[id]) avatar.mixEdge = mix => flavorEdge(id, mix);
-    return await runVersusCraft({ rival, equipment, judges, avatar, previousMix, local, flavorIds: state.flavors, stats: stats(400),
+    return await runVersusCraft({ rival, equipment, judges, avatar, previousMix, local, flavorIds: state.flavors, stats: DUEL_STATS,
       first: false, retry: true, stage: "local", duelOpponent: opponent(players[1 - side], 1 - side, judges.button, room, stamps, rival.seat === "ghost") });
   } finally { judges.dispose(); }
 }

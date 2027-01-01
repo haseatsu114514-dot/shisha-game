@@ -4,7 +4,7 @@ import { formatFlavorCardGrams } from "../craft/flavor-card.js";
 import { loadImage } from "../core/share-image.js";
 import { graphicIntro, headOf } from "../vn/intro-graphic.js";
 import { generatedFlavorArt } from "../daily/shop-product-art.js";
-import { FINAL, TRUE_FINAL, RIVALS, FLAVORS, isFinalBattle, level } from "./rules.js";
+import { FINAL, TRUE_FINAL, RIVALS, FLAVORS, isFinalBattle } from "./rules.js";
 import { formatPlayTime } from "./timer.js";
 import { epithet } from "./epithet.js";
 import { selectionPortrait } from "./guests.js";
@@ -68,7 +68,7 @@ const eyeLine = {
 };
 
 export function printCard(canvas, rows, progress, { portraits, rivals, boxes, logo, face }, design) {
-  const { defeated, xp, elapsedMs } = progress;
+  const { defeated, elapsedMs } = progress;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas unavailable");
   const { base, type, accent, band, paper, ink } = DESIGNS[design];
@@ -235,7 +235,7 @@ export function printCard(canvas, rows, progress, { portraits, rivals, boxes, lo
     ctx.restore();
   }
   text("勝利の一台", 176, 611, 52, label);
-  text("はじめ  Lv." + level(xp), 177, 665, 42, label);
+  text("はじめ", 177, 665, 42, label);
   const gold = cafe ? "#ffdf90" : accent;
   text(progress.difficulty ? storyDifficulty(progress.difficulty).label : "旧記録", 548, 608, 37, "#fff8ec");
   text("TIME", 549, 656, 37, gold);

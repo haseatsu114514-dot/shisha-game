@@ -531,9 +531,6 @@ body.reduce-shake .vs-story .vt-actor { --vt-actor-breath: none; }
   background: linear-gradient(110deg,#553622,#19151b 39% 61%,#472134);
   border-color: #b58c57;
 }
-.sv-result .sv-exp { background: linear-gradient(110deg,#49352c,#262128); }
-.sv-result .sv-exp[data-up="false"] { border-color: #c3a180; }
-.sv-result .sv-meter { background: #100e12; }
 .sv-result .sv-time {
   background: linear-gradient(110deg,#20181c 56%,transparent 56.3%),var(--menu-mark),var(--yellow);
 }
@@ -546,10 +543,6 @@ body.reduce-shake .vs-story .vt-actor { --vt-actor-breath: none; }
     animation: sv-clash .45s .07s linear backwards;
   }
   .sv-result[data-result="lose"] .sv-winner h1 { animation: sv-fall .38s ease-out; }
-  body:not(.reduce-shake) .sv-result .sv-exp[data-up="true"] span b {
-    display: inline-block;
-    animation: sv-accent .28s .68s ease-out;
-  }
 }
 
 /* 勝者だけに贈る月桂冠。手前は磨いた金、裏打ちは炭の赤。 */

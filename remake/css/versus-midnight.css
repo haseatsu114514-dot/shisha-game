@@ -421,10 +421,6 @@
 .sv-stage .sv-floor small::after { scale:-1 1; }
 .sv-stage .sv-no { box-shadow:inset 0 -3px var(--accent); }
 .sv-stage .sv-floor::before { opacity:.13; }
-#versus .sv-result .sv-exp {
-  background:linear-gradient(112deg,#442676 19%,#2f1858 19% 75%,#26134b 75%);
-  border-left:3px solid #b992ff;
-}
 .versus :is(.sv-sizing,.sv-browser,.vd-options,.sv-judges-sheet,.sv-report,.vd-profile)::backdrop {
   background:#0d0627cb;
   backdrop-filter:blur(3px);
