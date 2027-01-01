@@ -157,7 +157,8 @@ function holdButton(button, live, keyClick) {
   };
   button.addEventListener("pointerdown", (event) => {
     if (event.button !== 0 || release) return;
-    event.preventDefault();
+    // 配合の±は短押しを click で数える。WebKit は指の pointerdown を取り消すと click も送らない。
+    if (!keyClick || event.pointerType !== "touch") event.preventDefault();
     try { button.setPointerCapture(event.pointerId); } catch { /* 捕まえられない指でも、離した時の pointerup は届く */ }
     start(event.pointerId);
   });
