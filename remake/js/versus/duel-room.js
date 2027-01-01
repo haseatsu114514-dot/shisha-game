@@ -131,7 +131,7 @@ export async function openRoom(action, body) {
 
   // 一時的な切断では開票後も再戦できる。席が無効になった時だけ結果画面に知らせる。
   const endedSeat = new AbortController();
-  let error = null, disposed = false, timer, progress;
+  let error = null, disposed = false, timer, progress, rematchRound;
   // 通信断からの復帰直後は既読位置だけを更新し、切断中の発言は再生しない。
   // タブの表示切替は別扱い: 非表示中は既読を進めず、戻った時に最新の1件を受け取る。
   let listener, seen = state.stamp?.seq ?? 0, interrupted = false, visibility = 0;
@@ -181,6 +181,8 @@ export async function openRoom(action, body) {
         const shownAtStart = visibility, hiddenAtStart = document.hidden;
         interrupted = false;
         const started = performance.now();
+        // 申込の応答が届く前に退室した場合も、どの試合で再戦を押したか区別する。
+        if (kind === "rematch") rematchRound = data.round;
         const next = await request(kind, data);
         if (disposed) throw new Error("expired");
         const roundChanged = state.round !== next.round;
@@ -247,11 +249,21 @@ export async function openRoom(action, body) {
       progress = { step, grade: grade || undefined };
       if (moved) poll();
     },
-    close() {
+    async close() {
       if (endedSeat.signal.aborted) return;
       dispose();
       forget(seat);
-      return request("leave", { ...seat, round: state.round }).catch(() => {});
+      const { round, side, phase } = state;
+      const afterRematch = phase === "result" && (rematchRound === round || state.players[side].rematch);
+      try {
+        const reply = await request("leave", { ...seat, round, afterRematch });
+        // 更新前の対戦APIは古い番号に現在の状態を返す。直後のロビーで本人が未準備の時だけ一度送り直す。
+        if (afterRematch && reply.round === round + 1 && reply.phase === "lobby"
+            && reply.code === seat.code && reply.token === seat.token && reply.side === side
+            && reply.players?.[side]?.ready === false) {
+          await request("leave", { ...seat, round: reply.round });
+        }
+      } catch { /* 通信できなくてもこのタブでは退室する。 */ }
     },
     dispose,
   };

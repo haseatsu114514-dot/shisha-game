@@ -365,6 +365,7 @@ async function friendBattle(ui, room) {
         if (!await roomPanel(ui, room, "rematch")) break;
       }
     }
-    room.close();
+    // 同じ合言葉で作り直す前に退室の応答を待つ。
+    await room.close();
   } finally { stamps?.dispose(); room.dispose(); }
 }

@@ -530,6 +530,60 @@ test("連打を1件にまとめる。表示は99まで、送信上限は席ご�
   assert.deepEqual((await post("state", b)).stamp, { id: "come", seq: 100, count: 99 });
 });
 
+test("再戦の成立直後に前の画面から退室でき、次戦で準備済みの席は閉じない", async t => {
+  const { openRoom } = await import("../../remake/js/versus/duel-room.js");
+  const { url, post, pair, tick } = await local(t);
+  const original = globalThis.fetch;
+  globalThis.window = new EventTarget();
+  globalThis.document = new EventTarget();
+  t.after(() => {
+    globalThis.fetch = original;
+    delete globalThis.window;
+    delete globalThis.document;
+  });
+  for (const legacy of [false, true]) {
+    for (const ready of [false, true]) {
+      const [a, b] = await pair();
+      await post("ready", a);
+      await post("ready", b);
+      tick(3000);
+      await post("submit", { ...a, entry });
+      await post("submit", { ...b, entry });
+      const leaves = [];
+      globalThis.fetch = async (path, options) => {
+        if (path === "/api/versus/leave") {
+          const data = JSON.parse(options.body);
+          leaves.push(data.round);
+          // 既存の対戦APIは再戦直後の目印を読まず、古い番号には現在の状態を返す。
+          if (legacy) delete data.afterRematch;
+          options = { ...options, body: JSON.stringify(data) };
+        }
+        const response = await original(new URL(path, url), options);
+        if (path === "/api/versus/rematch") {
+          // 1Pへの応答がまだ届かないうちに2Pが承諾する。
+          const next = await post("rematch", b);
+          assert.equal(next.round, 2);
+          if (ready) await post("ready", { ...a, round: next.round });
+        }
+        return response;
+      };
+      const room = await openRoom("state", a);
+      try {
+        await room.send("rematch");
+        assert.equal(room.state.round, 1);
+        await room.close();
+      } finally { room.dispose(); }
+      assert.deepEqual(leaves, legacy && !ready ? [1, 2] : [1]);
+      if (ready) {
+        assert.equal((await post("state", b)).players[0].ready, true);
+      } else {
+        await post("state", b, 410);
+        assert.equal((await post("create", { ...player, code: a.code })).code, a.code);
+      }
+    }
+  }
+});
+
 test("実クライアントは連打数を一度だけ表示し、ミュート・切断中の回数を含めず、非表示中は復帰時に受け取る", async t => {
   const { openRoom } = await import("../../remake/js/versus/duel-room.js");
   const { url, post, pair, tick } = await local(t);
