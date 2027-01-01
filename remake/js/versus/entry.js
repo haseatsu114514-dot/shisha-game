@@ -190,7 +190,7 @@ async function drawCards(tutorial = false) {
     progress = timer.atTitle();
   }
   try {
-    await openGacha({ progress, sound, tutorial, save: async next => {
+    await openGacha({ progress, tutorial, save: async next => {
       const saved = await timer.save(next);
       if (saved) progress = next;
       return saved;
