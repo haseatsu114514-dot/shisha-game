@@ -287,7 +287,9 @@ await sourceStageSuite("craft-materials", async check => {
       await assertFits(page, ".foil, .hr-side, .hr-punch, .hr-row");
       // #2937: 凡例・集計・採点の説明は「?」へ。基本画面には置かない。
       assert.equal(await page.locator(".foil-legend, .hr-score, .hr-combo, .hr-role").count(), 0, "Foil base screen must stay uncluttered");
-      assert.equal(await page.locator('.bench-guide-extra[data-test="hole-guide"] li').count(), 6);
+      const guideItems = page.locator('.bench-guide-extra[data-test="hole-guide"] li');
+      assert.deepEqual(await guideItems.evaluateAll(items => items.map(item => item.querySelector("b")?.textContent)),
+        ["狙う", "押し加減", "次へ", "吸い感", "採点", "外周", "中周"]);
       // リング開始時も一刺しの後も、目印の手前から中央まで通常400ms。3連続ごとに同じリングで加速する。
       const slow = await page.evaluate(() => F.common.skill.slow(F.cs) * 1.3);
       const centerMs = combo => 400 * slow / (1 + Math.min(4, Math.floor(combo / 3)) * 0.04);
