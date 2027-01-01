@@ -8,6 +8,16 @@ const DOTS = {
   check: "M10 1h4v1h-4zM9 2h6v1h-6zM5 3h14v1h-14zM4 4h16v1h-16zM3 5h18v3h-18zM3 8h12v1h-12zM16 8h5v1h-5zM2 9h12v1h-12zM17 9h5v1h-5zM1 10h7v1h-7zM9 10h4v1h-4zM17 10h6v1h-6zM1 11h6v2h-6zM10 11h2v1h-2zM16 11h7v1h-7zM15 12h8v1h-8zM1 13h7v1h-7zM14 13h9v1h-9zM2 14h7v1h-7zM13 14h9v1h-9zM3 15h7v1h-7zM12 15h9v1h-9zM3 16h18v3h-18zM4 19h16v1h-16zM5 20h14v1h-14zM9 21h6v1h-6zM10 22h4v1h-4z",
   vote: "M6 4h12v1h-12zM5 5h14v2h-14zM5 7h9v1h-9zM15 7h4v1h-4zM5 8h8v1h-8zM16 8h3v1h-3zM5 9h4v1h-4zM10 9h2v1h-2zM15 9h4v1h-4zM5 10h3v1h-3zM14 10h5v1h-5zM5 11h4v1h-4zM13 11h6v1h-6zM5 12h5v1h-5zM12 12h7v1h-7zM5 13h14v4h-14zM2 14h2v1h-2zM20 14h2v1h-2zM1 15h3v1h-3zM20 15h3v1h-3zM1 16h2v2h-2zM21 16h2v2h-2zM1 18h22v1h-22zM2 19h20v1h-20z",
   trophy: "M6 2h12v2h-12zM1 4h22v2h-22zM1 6h2v3h-2zM5 6h14v1h-14zM21 6h2v3h-2zM6 7h12v2h-12zM2 9h2v2h-2zM7 9h11v1h-11zM20 9h2v2h-2zM7 10h10v2h-10zM3 11h2v1h-2zM19 11h2v1h-2zM4 12h2v1h-2zM8 12h8v1h-8zM18 12h2v1h-2zM5 13h14v1h-14zM6 14h12v1h-12zM9 15h6v1h-6zM11 16h2v3h-2zM7 19h10v3h-10z",
+  clock: "M9 1h6v1h-6zM7 2h10v1h-10zM5 3h14v1h-14zM4 4h16v1h-16zM3 5h8v2h-8zM13 5h8v2h-8zM2 7h9v2h-9zM13 7h9v2h-9zM1 9h10v5h-10zM13 9h10v4h-10zM14 13h9v1h-9zM1 14h11v1h-11zM15 14h8v1h-8zM2 15h11v1h-11zM16 15h6v1h-6zM2 16h12v1h-12zM15 16h7v1h-7zM3 17h18v2h-18zM4 19h16v1h-16zM5 20h14v1h-14zM7 21h10v1h-10zM9 22h6v1h-6z",
+  home: "M11 1h2v1h-2zM10 2h4v1h-4zM9 3h6v1h-6zM8 4h8v1h-8zM7 5h10v1h-10zM6 6h12v1h-12zM5 7h14v1h-14zM4 8h16v1h-16zM3 9h18v1h-18zM2 10h20v1h-20zM1 11h22v1h-22zM4 12h16v4h-16zM4 16h5v6h-5zM15 16h5v6h-5zM5 22h4v1h-4zM15 22h4v1h-4z",
+  save: "M10 1h4v9h-4zM5 7h2v1h-2zM17 7h2v1h-2zM4 8h4v1h-4zM16 8h4v1h-4zM4 9h5v1h-5zM15 9h5v1h-5zM5 10h14v1h-14zM6 11h12v1h-12zM7 12h10v1h-10zM8 13h8v1h-8zM9 14h6v1h-6zM10 15h4v1h-4zM11 16h2v1h-2zM2 20h20v3h-20z",
+  post: "M11 1h2v1h-2zM10 2h4v1h-4zM9 3h6v1h-6zM8 4h8v1h-8zM7 5h10v1h-10zM6 6h12v1h-12zM5 7h14v1h-14zM4 8h5v1h-5zM10 8h4v9h-4zM15 8h5v1h-5zM4 9h4v1h-4zM16 9h4v1h-4zM5 10h2v1h-2zM17 10h2v1h-2zM2 20h20v3h-20z",
+  copy: "M8 1h8v1h-8zM17 1h1v1h-1zM7 2h9v5h-9zM17 2h2v1h-2zM17 3h3v1h-3zM17 4h4v1h-4zM3 5h3v1h-3zM17 5h5v1h-5zM2 6h4v14h-4zM7 7h15v11h-15zM8 18h13v1h-13zM2 20h14v2h-14zM3 22h12v1h-12z",
+  zoom: "M7 1h6v1h-6zM5 2h10v1h-10zM4 3h12v1h-12zM3 4h14v1h-14zM2 5h7v2h-7zM11 5h7v2h-7zM1 7h8v2h-8zM11 7h8v2h-8zM1 9h4v2h-4zM15 9h4v2h-4zM1 11h8v2h-8zM11 11h8v2h-8zM2 13h7v2h-7zM11 13h7v2h-7zM3 15h14v1h-14zM4 16h12v1h-12zM18 16h1v1h-1zM5 17h10v1h-10zM17 17h3v1h-3zM7 18h6v1h-6zM16 18h5v1h-5zM17 19h5v1h-5zM18 20h5v1h-5zM19 21h4v1h-4zM20 22h2v1h-2z",
+  whole: "M2 1h7v1h-7zM15 1h7v1h-7zM1 2h8v2h-8zM15 2h8v2h-8zM1 4h3v5h-3zM20 4h3v5h-3zM1 15h3v5h-3zM20 15h3v5h-3zM1 20h8v2h-8zM15 20h8v2h-8zM2 22h7v1h-7zM15 22h7v1h-7z",
+  film: "M3 5h12v1h-12zM2 6h13v1h-13zM21 6h1v1h-1zM1 7h15v10h-15zM20 7h3v1h-3zM19 8h4v1h-4zM18 9h5v6h-5zM19 15h4v1h-4zM20 16h3v1h-3zM2 17h13v1h-13zM21 17h1v1h-1zM3 18h12v1h-12z",
+  staff: "M5 4h2v1h-2zM17 4h2v1h-2zM4 5h4v1h-4zM10 5h4v1h-4zM16 5h4v1h-4zM4 6h3v1h-3zM9 6h6v1h-6zM17 6h3v1h-3zM5 7h2v1h-2zM8 7h8v4h-8zM17 7h2v1h-2zM2 9h5v1h-5zM17 9h5v1h-5zM1 10h6v2h-6zM17 10h6v2h-6zM9 11h6v1h-6zM2 12h6v1h-6zM10 12h4v1h-4zM16 12h6v1h-6zM8 15h8v1h-8zM6 16h12v1h-12zM5 17h14v1h-14zM4 18h16v3h-16zM5 21h14v1h-14z",
+  play: "M3 1h3v1h-3zM2 2h6v1h-6zM2 3h8v1h-8zM2 4h9v1h-9zM2 5h11v1h-11zM2 6h13v1h-13zM2 7h14v1h-14zM2 8h16v1h-16zM2 9h18v1h-18zM2 10h19v1h-19zM2 11h20v2h-20zM2 13h19v1h-19zM2 14h18v1h-18zM2 15h16v1h-16zM2 16h14v1h-14zM2 17h13v1h-13zM2 18h11v1h-11zM2 19h9v1h-9zM2 20h8v1h-8zM2 21h6v1h-6zM3 22h3v1h-3z",
   // このゲームの絵
   equal: "M3 6h18v4h-18zM3 14h18v4h-18z",
   yes: "M19 3h2v1h-2zM18 4h4v1h-4zM17 5h6v1h-6zM16 6h8v1h-8zM15 7h9v1h-9zM4 8h2v1h-2zM14 8h9v1h-9zM3 9h4v1h-4zM13 9h9v1h-9zM2 10h6v1h-6zM12 10h9v1h-9zM1 11h8v1h-8zM11 11h9v1h-9zM1 12h18v1h-18zM2 13h16v1h-16zM3 14h14v1h-14zM4 15h12v1h-12zM5 16h10v1h-10zM6 17h8v1h-8zM7 18h6v1h-6zM8 19h4v1h-4zM9 20h2v1h-2z",
@@ -19,6 +29,7 @@ const DOTS = {
   holes: "M9 2h6v1h-6zM7 3h10v1h-10zM5 4h14v1h-14zM4 5h16v1h-16zM4 6h4v1h-4zM11 6h3v3h-3zM17 6h3v1h-3zM3 7h5v2h-5zM17 7h4v2h-4zM2 9h20v2h-20zM2 11h3v3h-3zM8 11h3v3h-3zM14 11h3v3h-3zM20 11h2v3h-2zM2 14h20v1h-20zM3 15h18v1h-18zM3 16h5v1h-5zM11 16h3v3h-3zM17 16h4v1h-4zM4 17h4v2h-4zM17 17h3v2h-3zM5 19h14v1h-14zM7 20h10v1h-10zM9 21h6v1h-6z",
   steam: "M10 3h4v4h-4zM3 10h4v4h-4zM11 10h2v2h-2zM17 10h4v4h-4zM10 12h4v2h-4zM9 14h6v2h-6zM8 16h8v2h-8zM7 18h4v1h-4zM13 18h4v1h-4zM7 19h2v1h-2zM15 19h2v1h-2zM6 20h1v1h-1zM17 20h1v1h-1z",
   box: "M11 2h2v1h-2zM8 3h8v1h-8zM5 4h14v2h-14zM8 6h8v1h-8zM3 7h1v1h-1zM11 7h2v1h-2zM20 7h1v1h-1zM3 8h4v1h-4zM17 8h4v1h-4zM3 9h7v1h-7zM14 9h7v1h-7zM3 10h8v9h-8zM13 10h8v9h-8zM4 19h7v1h-7zM13 19h7v1h-7zM7 20h4v1h-4zM13 20h4v1h-4zM10 21h1v1h-1zM13 21h1v1h-1z",
+  gift: "M4 1h5v1h-5zM15 1h5v1h-5zM3 2h7v1h-7zM14 2h7v1h-7zM3 3h2v2h-2zM8 3h3v1h-3zM13 3h3v1h-3zM19 3h2v2h-2zM9 4h6v1h-6zM3 5h3v1h-3zM10 5h4v1h-4zM18 5h3v1h-3zM4 6h6v1h-6zM11 6h2v1h-2zM14 6h6v1h-6zM1 8h9v4h-9zM11 8h2v4h-2zM14 8h9v4h-9zM2 13h8v10h-8zM11 13h2v10h-2zM14 13h8v10h-8z",
   coal: "M15 3h1v1h-1zM8 4h1v1h-1zM15 4h4v1h-4zM5 5h4v1h-4zM14 5h7v2h-7zM3 6h7v2h-7zM14 7h6v1h-6zM4 8h6v1h-6zM13 8h7v2h-7zM4 9h7v1h-7zM4 10h5v1h-5zM15 10h4v1h-4zM5 11h1v1h-1zM18 11h1v1h-1zM2 14h20v1h-20zM3 15h18v2h-18zM4 17h16v1h-16zM5 18h14v2h-14zM6 20h12v1h-12z",
 };
 
@@ -61,6 +72,8 @@ const svg = (w, h, body) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="$
 
 /** 24粒の印。 */
 export const dot = name => svg(24, 24, `<path d="${DOTS[name]}"/>`);
+/** 小さな箱の角に重ねる拡大鏡（12粒）。 */
+export const zoomBadge = () => svg(12, 12, `<path d="M2 0h5v1h-5zM1 1h7v1h-7zM0 2h4v2h-4zM5 2h4v2h-4zM0 4h2v1h-2zM7 4h2v1h-2zM0 5h4v2h-4zM5 5h4v2h-4zM1 7h7v1h-7zM2 8h7v1h-7zM7 9h3v1h-3zM8 10h3v1h-3zM9 11h2v1h-2z"/>`);
 /** 味の印（16粒）。色は文字色を継ぐ。 */
 export const tasteDot = id => svg(16, 16, `<path d="${TASTES[id]}"/>`);
 /** 一人ずつの好み。small は凡例用。 */
