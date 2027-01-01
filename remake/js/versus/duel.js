@@ -1,6 +1,7 @@
 // 対戦モードはタイトルから独立して出入りする。攻略の進行、経験値、時計には触れない。
 import { el } from "../core/util.js";
 import { withDuelPortraits } from "./duel-judge-art.js";
+import { expressionArt } from "./duel-portraits.js";
 import { duelFaceUrl } from "./duel-face.js";
 import { playBattleVersus } from "../chapters/battle-versus.js";
 import { CRAFT_GRADES } from "../craft/rank-hud.js";
@@ -70,18 +71,29 @@ function liveOpponent(other, seat, room) {
   return { root, update };
 }
 
-// 泡はこの端末だけで遊ぶ。連打しても数を増やし続けず、相手に通知しない。
-function waitBubbles(character) {
-  const bubbles = [8, 24, 16, 31, 74, 90, 81, 66].map((x, i) => el("i", {
-    style: { left: x + "%", top: (15 + i * 29 % 68) + "%", width: (8 + i * 7 % 12) + "px",
-      animationDelay: -i * .43 + "s" },
-  }));
-  return el("button.vd-bubbles", {
-    type: "button", "aria-label": "泡を増やす", "aria-pressed": "false",
-    onclick({ currentTarget }) {
-      currentTarget.setAttribute("aria-pressed", String(currentTarget.getAttribute("aria-pressed") !== "true"));
+// 待機中の表情はこの端末だけで切り替える。スタンプや進捗は送らない。
+function waitFace(character) {
+  const frame = el("span", [el("img", { src: duelFaceUrl(character), alt: "", draggable: "false" })]);
+  const faces = ["normal", "smile", "surprise"].map(face => expressionArt(character, face, ".vd-expression")).filter(Boolean);
+  let current = 0;
+  function show() {
+    const image = faces[current];
+    // 読込中や取得失敗なら直前の顔を残す。遅れて届いた表情で新しい選択を上書きしない。
+    if (image?.naturalWidth && frame.firstChild !== image) frame.replaceChildren(image);
+  }
+  for (const image of faces) image.onload = show;
+  show();
+  return el("button.vd-wait-face", {
+    type: "button", "aria-label": shortName(character) + "の表情を変える",
+    onclick() {
+      for (let i = 0; i < faces.length; i++) {
+        current = (current + 1) % faces.length;
+        if (!faces[current].complete || faces[current].naturalWidth) break;
+      }
+      show();
     },
-  }, [...bubbles, el("img", { src: duelFaceUrl(character), alt: "", draggable: false })]);
+  }, [frame, el("i", { "aria-hidden": "true",
+    html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12V6a2 2 0 0 1 4 0v4l6 1q3 1 2 5l-2 6H9l-6-8a2 2 0 0 1 3-2l2 2zM4 8a6 6 0 0 1 12-2"/></svg>' })]);
 }
 
 // 完了したパートの操作をもう一度受け付けず、次の見出し・説明・時計も始めない。
@@ -97,7 +109,7 @@ async function waitForPart(room, finished) {
         if (window.confirm("退室すると二人の対戦が終了します。退室しますか？")) room.requestLeave();
       });
       dialog = el("dialog.vd-part-wait", { "aria-label": "相手の進行待ち", oncancel: e => e.preventDefault() }, [
-        waitBubbles(other.character), el("strong", "相手を待っています"), status, exit,
+        waitFace(other.character), el("strong", "相手を待っています"), status, exit,
       ]);
       document.body.append(dialog);
       dialog.showModal();

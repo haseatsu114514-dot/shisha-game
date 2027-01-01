@@ -1408,30 +1408,23 @@ body:has(.vd-bubble[data-seat="1"]:not(:empty)) .sv-dr-player.is-winner[data-sea
   color: #fff; font: 700 16px/1.5 var(--font); pointer-events: auto;
 }
 .vd-part-wait::backdrop { background: #100928b8; }
-.vd-bubbles {
-  --foam: #75f4df; display: grid; place-items: center; position: relative; overflow: hidden;
-  width: 100%; height: 92px; margin-bottom: 4px; border: 0; padding: 0; background: none;
-  border-radius: 12px; touch-action: manipulation; cursor: pointer;
+.vd-wait-face {
+  position: relative; display: block; margin: 4px auto 12px; padding: 0; width: 92px; height: 92px;
+  border: 2px solid #75f4df; border-radius: 50%; background: #221037; box-shadow: 0 0 14px #75f4df55;
+  touch-action: manipulation; cursor: pointer;
 }
-.vd-bubbles img {
-  position: relative; width: 64px; height: 64px; border-radius: 50%; background: #221037;
-  border: 2px solid var(--foam); box-shadow: 0 0 14px #75f4df55; image-rendering: pixelated;
+.vd-wait-face span { display: block; position: absolute; inset: 0; overflow: hidden; border-radius: 50%; }
+.vd-wait-face img { image-rendering: pixelated; pointer-events: none; }
+.vd-wait-face img:not(.sv-cast) { width: 100%; height: 100%; object-fit: cover; }
+.vd-wait-face .vd-expression { --head: 76px; --at-x: 50%; --at-y: 53%; }
+.vd-wait-face i {
+  position: absolute; right: -5px; bottom: 0; display: grid; place-items: center; width: 28px; height: 28px;
+  color: #27133c; background: #ffe475; border: 2px solid #27133c; border-radius: 50%;
 }
-.vd-bubbles:active img { scale: .94; }
-.vd-bubbles i, .vd-bubbles i::after {
-  position: absolute; aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--foam);
-  background: radial-gradient(circle at 30% 28%, white 9%, transparent 15%), radial-gradient(transparent 35%, var(--foam));
-}
-.vd-bubbles[aria-pressed="true"] { --foam: #ffe475; }
-.vd-bubbles[aria-pressed="true"] i::after { content: ""; width: 50%; top: -65%; left: 95%; }
+.vd-wait-face svg { width: 20px; }
+.vd-wait-face:active { border-color: #ffe475; }
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.reduce-shake) .vd-bubbles i { animation: vd-rise 3.4s linear infinite; }
-}
-@keyframes vd-rise {
-  0% { top: 100%; translate: -5px 0; opacity: 0; }
-  20%, 70% { opacity: 1; }
-  50% { translate: 5px 0; }
-  100% { top: -20%; translate: -5px 0; opacity: 0; }
+  body:not(.reduce-shake) .vd-wait-face:active { scale: .94; }
 }
 .vd-part-wait strong { color: #ffe475; font-size: 20px; }
 .vd-part-wait p { margin: 5px auto 0; width: fit-content; padding: 4px 16px; border-radius: 8px; background: #170c30; color: #75f4df; }
