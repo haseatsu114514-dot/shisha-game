@@ -365,7 +365,8 @@ function storyFlavors(defeated, extra = []) {
   return [...new Set([...STARTERS, ...rewards, ...(rewards.length ? ONE_PAN : []), ...extra.filter(id => FLAVORS[id])])];
 }
 
-const emptyMeta = () => ({ coins: 0, unlocks: [], extraFlavors: [], gachaTutorial: false });
+// rosterV 2: クラウドが初期選手からくじ解放へ移った版。旧セーブの移行判定に使う。
+const emptyMeta = () => ({ coins: 0, unlocks: [], extraFlavors: [], gachaTutorial: false, rosterV: 2 });
 
 export function freshProgress(clears = 0) {
   return { xp: 0, defeated: [], flavors: storyFlavors([]), clears, mix: {}, gramsUsed: {}, elapsedMs: 0, ...emptyMeta() };
@@ -385,11 +386,10 @@ export function stagesFor(progress) {
 const duelStages = stagesFor({ unlocks: GACHA_CAST.map(row => row.id) });
 export const duelStage = id => duelStages.find(stage => stage.id === id);
 
-// 選手選択・結果・挑戦状・通信で共通の名簿。対戦専用のクラウドは攻略の四店に加えない。
+// 選手選択・結果・挑戦状・通信で共通の名簿。クラウド含むくじ解放組は GACHA_CAST から引く。
 export const FIGHTER_NAMES = {
   hajime: "はじめ",
   ...Object.fromEntries(RIVALS.map(r => [r.id, r.name])),
-  kuraudo: "†黒羅雨℃†",
   ...Object.fromEntries(GACHA_CAST.map(r => [r.id, r.name])),
 };
 
@@ -473,8 +473,10 @@ export function loadProgress(unavailable = freshProgress()) {
     // 回数が欠けた記録は、四店と博士の撃破を確認できた場合だけ初回クリアを補う。
     const clears = count(data.clears) || (defeated.includes(TRUE_FINAL.id) ? 1 : 0);
     const unlocks = Array.isArray(data.unlocks) ? [...new Set(data.unlocks)].filter(id => GACHA_CAST.some(row => row.id === id)) : [];
+    // クラウドが初期選手だった旧セーブは、使えていた分を解放済みとして引き継ぐ。
+    if (data.rosterV !== 2 && !unlocks.includes("kuraudo")) unlocks.push("kuraudo");
     const progress = { xp: count(data.xp), defeated, flavors, clears, mix: lastMix, gramsUsed, elapsedMs,
-      coins: count(data.coins), unlocks, extraFlavors, gachaTutorial: data.gachaTutorial === true };
+      coins: count(data.coins), unlocks, extraFlavors, gachaTutorial: data.gachaTutorial === true, rosterV: 2 };
     // 勝敗が確定した記録と旧セーブには挑戦先がない。博士も四店撃破後だけ復元する。
     const challenger = data.challenger;
     if (challenger && nextOpponent({ defeated, challenger })?.id === challenger) progress.challenger = challenger;
