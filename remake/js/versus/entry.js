@@ -1020,6 +1020,8 @@ async function printSheet(fresh) {
 // タイトルからの起動だけを担当。起動後の貼り直しは挑戦状側で扱う。
 function openTitleLink() {
   if (!title.isConnected) return;
+  // 旧試作の挑戦状も受取画面へ。以降の貼り直しや戻る操作は通常の経路に揃える。
+  if (location.hash.startsWith("#g8-")) history.replaceState(history.state, "", "#ghost=" + location.hash.slice(1));
   syncInvite();
   if (!location.hash.startsWith("#ghost=")) return;
   delete title.dataset.start;
