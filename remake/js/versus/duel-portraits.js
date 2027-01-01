@@ -2,11 +2,11 @@
 import { el } from "../core/util.js";
 import { faceFrame, portraitInfo } from "../core/data.js";
 import { standingFrame } from "../core/standing-frames.js";
-import { selectionPortrait } from "./guests.js";
+import { duelPortrait, selectionPortrait } from "./guests.js";
 
 // 博士の笑顔など、身を乗り出す表情は通常の顔枠から外れる。会話と同じ差分ごとの目の位置を使う。
-export function expressionFrame(character, face) {
-  const src = face && selectionPortrait(character, face);
+export function expressionFrame(character, face, portrait = selectionPortrait) {
+  const src = face && portrait(character, face);
   if (src && character === "kuraudo") return face === "serious"
     ? { src, eye: [493, 219], side: 285, width: 904, unit: 285 }
     : { src, eye: [370, 234], side: 400, width: 627, unit: 400 };
@@ -19,7 +19,7 @@ export function expressionFrame(character, face) {
 
 // 基準寸法は顔の一辺。従来の立ち絵は幅896px。
 export function expressionArt(character, face, cls) {
-  const frame = expressionFrame(character, face);
+  const frame = expressionFrame(character, face, duelPortrait);
   if (!frame) return null;
   const { src, eye: [x, y], side, width = 896 } = frame;
   return el("img.sv-cast" + cls, {
@@ -31,7 +31,7 @@ export function expressionArt(character, face, cls) {
 // 弾幕の心境欄。蒸らしに入った時だけ、自分の席の差分を先読みする。
 // 無心では盤と同じ閉眼の絵を寄りで使う。専用絵がない場合は通常の顔を保つ。
 export function mindPortraits(id, icon, poses) {
-  const restless = { adam: "intense", dr_charcoal: "serious", naru: "serious" };
+  const restless = { sumi: "thinking", adam: "intense", dr_charcoal: "serious", naru: "serious" };
   const faces = {
     unsteady: expressionArt(id, restless[id] ?? "sad", ".vd-mood"),
     shaken: expressionArt(id, "surprise", ".vd-mood"),

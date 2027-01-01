@@ -365,16 +365,17 @@ function storyFlavors(defeated, extra = []) {
   return [...new Set([...STARTERS, ...rewards, ...(rewards.length ? ONE_PAN : []), ...extra.filter(id => FLAVORS[id])])];
 }
 
-const emptyMeta = () => ({ coins: 0, unlocks: [], extraFlavors: [], gachaTutorial: false });
+// rosterV 2: クラウドが初期選手からくじ解放へ移った版。旧セーブの移行判定に使う。
+const emptyMeta = () => ({ coins: 0, unlocks: [], extraFlavors: [], gachaTutorial: false, rosterV: 2 });
 
 export function freshProgress(clears = 0) {
   return { xp: 0, defeated: [], flavors: storyFlavors([]), clears, mix: {}, gramsUsed: {}, elapsedMs: 0, ...emptyMeta() };
 }
 
 // 記念カードの「最初から」。今周の戦績と店の報酬だけを戻し、コインとくじの獲得分は残す。
-export function nextRound({ clears, coins, unlocks, extraFlavors, gachaTutorial, paidDuels }) {
+export function nextRound({ clears, coins, unlocks, extraFlavors, gachaTutorial, paidDuels, pendingGacha }) {
   return { ...freshProgress(clears), coins, unlocks: [...unlocks], gachaTutorial,
-    ...(paidDuels && { paidDuels }),
+    ...(paidDuels && { paidDuels }), ...(pendingGacha && { pendingGacha }),
     extraFlavors: [...extraFlavors], flavors: storyFlavors([], extraFlavors) };
 }
 
@@ -386,17 +387,16 @@ export function stagesFor(progress) {
 const duelStages = stagesFor({ unlocks: GACHA_CAST.map(row => row.id) });
 export const duelStage = id => duelStages.find(stage => stage.id === id);
 
-// 選手選択・結果・挑戦状・通信で共通の名簿。対戦専用のクラウドは攻略の四店に加えない。
+// 選手選択・結果・挑戦状・通信で共通の名簿。クラウド含むくじ解放組は GACHA_CAST から引く。
 export const FIGHTER_NAMES = {
   hajime: "はじめ",
   ...Object.fromEntries(RIVALS.map(r => [r.id, r.name])),
-  kuraudo: "†黒羅雨℃†",
   ...Object.fromEntries(GACHA_CAST.map(r => [r.id, r.name])),
 };
 
 // 隠しキャラと博士はくじでだけ開く。ダークメカは選手にしない。
 export function canSelectFighter(progress, id) {
-  return STARTER_FIGHTERS.includes(id) || (progress.unlocks ?? []).includes(id);
+  return STARTER_FIGHTERS.includes(id) || (Object.hasOwn(FIGHTER_NAMES, id) && (progress.unlocks ?? []).includes(id));
 }
 
 export function coinsForBattle({ won, score = 0 }) {
@@ -451,7 +451,8 @@ export function loadProgress(unavailable = freshProgress()) {
     if (!Array.isArray(data?.defeated)) return freshProgress();
     // 破損した記録でも、報酬の重複や博士の早期解禁を避ける。味は撃破順から復元できる。
     const defeated = [...new Set(data.defeated)].filter(id => byId(id) || isFinalBattle(id));
-    const extraFlavors = Array.isArray(data.extraFlavors) ? data.extraFlavors.filter(id => FLAVORS[id]) : [];
+    const extraFlavors = Array.isArray(data.extraFlavors)
+      ? [...new Set(data.extraFlavors)].filter(id => typeof id === "string" && Object.hasOwn(FLAVORS, id)) : [];
     const flavors = storyFlavors(defeated, extraFlavors);
     if (RIVALS.every(shop => defeated.includes(shop.id)) && data.defeated.includes(FINAL.id) && !defeated.includes(FINAL.id)) defeated.push(FINAL.id);
     // 旧セーブで博士撃破済みなら、当時のクリア扱いに合わせてダークメカも撃破済みにする。
@@ -479,14 +480,24 @@ export function loadProgress(unavailable = freshProgress()) {
     // 回数が欠けた記録は、四店と博士の撃破を確認できた場合だけ初回クリアを補う。
     const clears = count(data.clears) || (defeated.includes(TRUE_FINAL.id) ? 1 : 0);
     const unlocks = Array.isArray(data.unlocks) ? [...new Set(data.unlocks)].filter(id => GACHA_CAST.some(row => row.id === id)) : [];
+    // クラウドが初期選手だった旧セーブは、使えていた分を解放済みとして引き継ぐ。
+    if (data.rosterV !== 2 && !unlocks.includes("kuraudo")) unlocks.push("kuraudo");
     const progress = { xp: count(data.xp), defeated, flavors, clears, mix: lastMix, gramsUsed, elapsedMs,
-      coins: count(data.coins), unlocks, extraFlavors, gachaTutorial: data.gachaTutorial === true };
+      coins: count(data.coins), unlocks, extraFlavors, gachaTutorial: data.gachaTutorial === true, rosterV: 2 };
+    // 未確認の札は表示だけを復元する。獲得済みのIDを最大10件、重複なしで受け取る。
+    const pending = data.pendingGacha;
+    if (progress.gachaTutorial && Array.isArray(pending) && pending.length > 0 && pending.length <= 10
+        && pending.every(card => card?.kind === "character" ? unlocks.includes(card.id)
+          : card?.kind === "flavor" && extraFlavors.includes(card.id))
+        && new Set(pending.map(card => card.kind + ":" + card.id)).size === pending.length) {
+      progress.pendingGacha = pending.map(({ kind, id }) => ({ kind, id }));
+    }
     // 勝敗が確定した記録と旧セーブには挑戦先がない。博士も四店撃破後だけ復元する。
     const challenger = data.challenger;
     if (challenger && nextOpponent({ defeated, challenger })?.id === challenger) progress.challenger = challenger;
     if (Array.isArray(data.paidDuels)) {
       progress.paidDuels = data.paidDuels.slice(-RECEIPT_LIMIT)
-        .filter(id => typeof id === "string" && /^[A-HJ-NP-Z2-9]{6}:[01]:\d{1,16}$/.test(id));
+        .filter(id => typeof id === "string" && /^(?:[A-HJ-NP-Z2-9]{6}|[0-9a-f]{32}):[01]:\d{1,16}$/.test(id));
     }
     return progress;
   } catch {
