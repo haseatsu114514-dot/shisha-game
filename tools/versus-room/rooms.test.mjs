@@ -70,6 +70,27 @@ test("作成・参加の応答だけが失われたら同じ操作で元の席�
   await post("join", { ...join, code: expired.code }, 410);
 });
 
+test("合言葉が重なっても元の二席を守り、退室後の同名の部屋には前の鍵で戻れない", async t => {
+  const { post } = await local(t);
+  const request = { ...player, code: "puff23", attempt: "a".repeat(48) };
+  await post("create", { ...request, code: "PUFF01" }, 400);
+  const a = await post("create", request);
+  assert.equal(a.code, "PUFF23");
+  assert.deepEqual(auth(await post("create", { ...request, code: a.code })), auth(a));
+  await post("create", { ...request, code: "PUFF24" }, 400);
+  await post("create", { ...request, code: undefined }, 400);
+  const other = { ...player, code: a.code };
+  assert.deepEqual(await post("create", other, 409), { error: "taken" });
+  const b = await post("join", other);
+  assert.equal((await post("state", auth(b))).side, 1);
+  await post("leave", auth(a));
+  const next = await post("create", other);
+  assert.equal(next.code, a.code);
+  await post("state", auth(a), 403);
+  await post("leave", auth(b), 403);
+  assert.equal((await post("state", auth(next))).side, 0);
+});
+
 test("実クライアントは混雑と連続した応答消失をまたいで、同じ席だけに再試行する", async t => {
   const { url, tick } = await local(t);
   const { openRoom } = await import("../../remake/js/versus/duel-room.js");
@@ -565,4 +586,66 @@ test("実クライアントは連打数を一度だけ表示し、ミュート�
   await poll();
   assert.equal((await other()).step, "heat");
   assert.equal((await other()).grade, "A");
+});
+
+test("別々のリクエストで同時に作成・提供・再戦しても同じ席と一本分の勝敗を保つ", async t => {
+  const { DatabaseSync } = await import("node:sqlite");
+  const { existsSync, readFileSync } = await import("node:fs");
+  const { execFileSync } = await import("node:child_process");
+  const { actStored } = await import("./room-store.mjs");
+  const sql = new DatabaseSync(":memory:");
+  t.after(() => sql.close());
+  // quick CI の sparse checkout では SQL が未展開なので、同じコミットから読む。
+  const migration = new URL("./0000_rooms.sql", import.meta.url);
+  sql.exec(existsSync(migration) ? readFileSync(migration, "utf8")
+    : execFileSync("git", ["show", "HEAD:tools/versus-room/0000_rooms.sql"], { encoding: "utf8" }));
+  // 問い合わせごとの await で読み取りと書き込みを交差させ、競合した操作を再実行する。
+  const db = {
+    prepare(query) {
+      const statement = sql.prepare(query);
+      return {
+        bind(...params) {
+          return {
+            async first() { return statement.get(...params) ?? null; },
+            async run() { return { meta: statement.run(...params) }; },
+          };
+        },
+      };
+    },
+  };
+  let now = 10_000;
+  const call = (action, data) => actStored(db, action, data, now);
+  // まだ誰も取得していない合言葉を別々の人が同時に指定しても、作成できるのは一人。
+  const custom = { ...player, code: "PUFF23" };
+  const rivals = ["c", "d"].map(id => ({ ...custom, attempt: id.repeat(48) }));
+  const claims = await Promise.allSettled(rivals.map(data => call("create", data)));
+  const winners = claims.filter(r => r.status === "fulfilled");
+  assert.equal(winners.length, 1);
+  const owner = winners[0].value;
+  const conflict = claims.find(r => r.status === "rejected").reason;
+  assert.equal(conflict.status, 409);
+  assert.equal(conflict.message, "taken");
+  assert.deepEqual(auth(await call("create", rivals[claims.indexOf(winners[0])])), auth(owner));
+  await assert.rejects(call("create", custom), { status: 409, message: "taken" });
+  assert.equal((await call("state", auth(owner))).players[1], null);
+  await call("leave", auth(owner));
+  const request = { ...player, bestOf: 3, attempt: "a".repeat(48) };
+  const [a, retry] = await Promise.all([call("create", request), call("create", request)]);
+  assert.deepEqual(auth(a), auth(retry));
+  const b = await call("join", { ...player, code: a.code, attempt: "b".repeat(48) });
+  const both = action => Promise.all([a, b].map(seat => call(action, auth(seat))));
+  await both("ready");
+  now += 3_001;
+  await Promise.all([call("submit", { ...auth(a), entry }), call("submit", { ...auth(b), entry: failed })]);
+  const [left, right] = await both("state");
+  assert.deepEqual(left.result, right.result);
+  assert.deepEqual(left.series.wins, [1, 0]);
+  await both("rematch");
+  const next = await call("state", auth(a));
+  assert.equal(next.round, 2);
+  assert.equal(next.phase, "lobby");
+  assert.deepEqual(next.series.wins, [1, 0]);
+  now += 300_000;
+  await assert.rejects(call("state", auth(next)), { status: 410 });
+  assert.equal(sql.prepare("SELECT count(*) AS n FROM vs_rooms").get().n, 0);
 });

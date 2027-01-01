@@ -1,3 +1,5 @@
+import { fetchRoom } from "./room-api.js";
+
 // 合言葉は部屋の入口。自分の席に戻る鍵は招待URLに載せず、このタブだけに持つ。
 const KEY = "suien_versus_room_v1";
 export const validCode = code => typeof code === "string" && /^[A-HJ-NP-Z2-9]{6}$/i.test(code.trim());
@@ -23,9 +25,8 @@ async function request(action, data) {
   const timeout = setTimeout(() => controller.abort(), 6000);
   let reply;
   try {
-    const response = await fetch("/api/versus/" + action, {
+    const response = await fetchRoom(action, {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data),
-      mode: "same-origin", credentials: "omit", redirect: "error", cache: "no-store",
       signal: controller.signal, keepalive: action === "leave",
     });
     reply = await response.json();
@@ -65,7 +66,7 @@ function pending() {
       && typeof attempt === "string" && /^[0-9a-f]{48}$/.test(attempt)
       && typeof body?.name === "string" && typeof body.character === "string"
       && (action === "join" ? validCode(body.code)
-        : action === "create" && typeof body.shop === "string"
+        : action === "create" && typeof body.shop === "string" && (body.code === undefined || validCode(body.code))
           && (body.seat == null || typeof body.seat === "string") && [1, 3].includes(body.bestOf ?? 1))) {
     return pendingOpen;
   }
@@ -85,7 +86,7 @@ export function pendingSelection(invite) {
 // 入力順や省略された既定値に依存せず、作成・参加に必要な項目だけを控える。
 function selection(action, { name, character, code, shop, seat, bestOf = 1 }) {
   return action === "join" ? { name, character, code: code.trim().toUpperCase() }
-    : { name, character, shop, seat: seat ?? undefined, bestOf };
+    : { name, character, shop, seat: seat ?? undefined, bestOf, ...(code && { code: code.trim().toUpperCase() }) };
 }
 
 function opening(action, body) {
