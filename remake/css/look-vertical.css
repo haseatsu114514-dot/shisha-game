@@ -3012,9 +3012,9 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell[data-sheet="lime"] .vt-sheet-host .s-lime-title { order: 1; font-size: calc(2.5 * var(--u)); font-weight: 800; letter-spacing: 0.02em; line-height: 1.2; color: var(--ln-ink); }
 .vt-shell[data-sheet="lime"] .vt-sheet-host .s-lime-logo { order: 2; margin-left: auto; height: calc(2.5 * var(--u)); padding: 0 calc(0.9 * var(--u)); display: grid; place-items: center; border-radius: calc(0.8 * var(--u)); font-size: max(12px, calc(1.2 * var(--u))); font-weight: 900; letter-spacing: .02em; line-height: 1; color: var(--ln-ink); background: var(--ln-green); }
 .vt-shell[data-sheet="lime"] .vt-sheet-host .rs-btn.s-lime-back { flex: none; width: max(44px, calc(4.4 * var(--u))); min-width: 0; height: max(44px, calc(4.4 * var(--u))); min-height: 0; padding: 0; justify-content: center; border: 0; border-radius: 50%; font-size: calc(2.8 * var(--u)); color: var(--ln-ink); background: none; box-shadow: none; }
-/* 戻るは試作と同じ太い「<」（本編の文字「‹」は小さく見えるので、線で描く） */
+/* 戻るは試作と同じ太い「<」。文字「‹」は小さく見えるので、共通の印（#6372）で出す */
 .vt-shell[data-sheet="lime"] .vt-sheet-host .rs-btn.s-lime-back { font-size: 0; }
-.vt-shell[data-sheet="lime"] .vt-sheet-host .rs-btn.s-lime-back::before { content: ""; width: calc(1.3 * var(--u)); height: calc(1.3 * var(--u)); margin-left: calc(0.5 * var(--u)); border-left: calc(0.32 * var(--u)) solid var(--ln-ink); border-bottom: calc(0.32 * var(--u)) solid var(--ln-ink); transform: rotate(45deg); }
+.vt-shell[data-sheet="lime"] .vt-sheet-host .rs-btn.s-lime-back::before { content: ""; width: calc(2.5 * var(--u)); height: calc(2.5 * var(--u)); background: var(--ln-ink); -webkit-mask: var(--ic-prev) center / contain no-repeat; mask: var(--ic-prev) center / contain no-repeat; }
 .vt-shell[data-sheet="lime"] .vt-sheet-host .s-lime-peer { display: flex; align-items: center; gap: var(--u); min-width: 0; }
 .vt-shell[data-sheet="lime"] .vt-sheet-host .s-lime-face { flex: none; width: calc(4.2 * var(--u)); height: calc(4.2 * var(--u)); border-radius: 50%; object-fit: cover; background: #dfe3e8; box-shadow: 0 0 0 calc(0.1 * var(--u)) #00000014; }
 .vt-shell[data-sheet="lime"] .vt-sheet-host .s-lime-face.s-sm { width: calc(3.8 * var(--u)); height: calc(3.8 * var(--u)); }
@@ -3027,6 +3027,8 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-shell[data-sheet="lime"] .vt-sheet-host .rs-btn.s-lime-chat-row:is(:active, .vt-down) { background: var(--ln-green-soft); transform: none; }
 .vt-shell[data-sheet="lime"] .vt-sheet-host .s-lcr-face { position: relative; display: grid; }
 .vt-shell[data-sheet="lime"] .vt-sheet-host .s-lcr-face .s-lime-face { width: calc(5.6 * var(--u)); height: calc(5.6 * var(--u)); }
+/* 相手のいない行（地元との連絡・店めぐり帳・こちらから誘う）は、顔の代わりに共通の印 */
+.vt-shell[data-sheet="lime"] .vt-sheet-host .s-lcr-face .s-lime-mark { display: grid; place-items: center; font-size: calc(2.7 * var(--u)); color: var(--ln-green-ink); background: var(--ln-green-soft); }
 .vt-shell[data-sheet="lime"] .vt-sheet-host .s-lcr-dot { position: absolute; right: 0; top: 0; width: calc(1.4 * var(--u)); height: calc(1.4 * var(--u)); border-radius: 50%; background: #ff5a6e; box-shadow: 0 0 0 calc(0.2 * var(--u)) #fff; }
 .vt-shell[data-sheet="lime"] .vt-sheet-host .s-lcr-main { min-width: 0; display: grid; gap: calc(0.3 * var(--u)); }
 .vt-shell[data-sheet="lime"] .vt-sheet-host .s-lcr-name { font-size: calc(1.72 * var(--u)); font-weight: 700; line-height: 1.35; color: var(--ln-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

@@ -14,7 +14,7 @@
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
   font-size: 13px; font-weight: 700; letter-spacing: .02em; color: #1d2433;
 }
-.mo-lime-status span:last-child { text-align: right; letter-spacing: 1px; }
+.mo-lime-power { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 1.25em; }
 .mo-lime-pages { position: absolute; left: 0; right: 0; top: 37px; bottom: 0; overflow: hidden; background: #fff; }
 .mo-lime-page { position: absolute; inset: 0; background: #fff; }
 .mo-lime-page.profile { opacity: 0; }
@@ -25,7 +25,7 @@
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
   font-size: 19px; font-weight: 700; letter-spacing: 0.06em; white-space: nowrap;
 }
-.mo-lime-back { font-size: 32px; line-height: 1; margin-top: -4px; }
+.mo-lime-back { display: grid; font-size: 22px; line-height: 1; }
 .mo-lime-logo { flex: none; padding: 2px 8px; font-weight: 900; font-size: 14px; letter-spacing: 0.18em; color: var(--lime); background: rgba(255, 255, 255, 0.94); border-radius: 6px; }
 /* 友だち追加の画面 */
 .mo-lime-cover {

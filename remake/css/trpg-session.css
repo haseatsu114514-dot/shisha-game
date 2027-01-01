@@ -198,7 +198,7 @@
 #stage .trpg-root.trpg-cinematic .trpg-dock .trpg-line-count { grid-area: 3 / 1; align-self: center; color: #c9c6ae; font-size: 23px; font-variant-numeric: tabular-nums; letter-spacing: .07em; }
 #stage .trpg-root.trpg-cinematic .trpg-dock .trpg-skip { grid-area: 3 / 2; align-self: center; width: 200px; height: var(--tap); margin: 0; padding: 4px 8px; font-size: 25px; letter-spacing: 0; color: #efe4c4; border-radius: 14px; }
 #stage .trpg-root.trpg-cinematic .trpg-dock .trpg-next { grid-area: 3 / 3; align-self: center; margin: 0; min-width: 168px; width: 236px; min-height: var(--tap); height: var(--tap); border-radius: 14px; font-size: 30px; }
-#stage .trpg-root.trpg-cinematic .trpg-dock .trpg-next::after { content: "❯"; margin-left: 14px; font-size: 23px; }
+#stage .trpg-root.trpg-cinematic .trpg-dock .trpg-next::after { content: ""; display: inline-block; width: 1em; height: 1em; margin-left: 8px; vertical-align: -.14em; background: currentColor; -webkit-mask: var(--ic-next) center / contain no-repeat; mask: var(--ic-next) center / contain no-repeat; }
 #stage .trpg-root.trpg-cinematic.trpg-talking .trpg-dock:is([data-kind="table"],[data-kind="pc"],[data-kind="npc"]) .trpg-speaker-art {
   position: absolute; display: block; bottom: 100%; left: 50%; margin: 0; translate: none; transform: translateX(-50%);
   width: min(640px, calc(var(--portrait-h) * .86)); height: var(--portrait-h); overflow: hidden; border: 0;

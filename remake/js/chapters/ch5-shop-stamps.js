@@ -37,7 +37,7 @@ export function noteShopStamp(spot, value = state) {
 export function shopStampsShortcut(value = state) {
   const progress = shopStampsProgress(value);
   return {
-    id: "ch5_shop_stamps", label: "店めぐり帳", icon: "印",
+    id: "ch5_shop_stamps", label: "店めぐり帳", icon: "stamp",
     sub: progress.complete ? `判子 ${progress.count}/${progress.total}・全部そろった` : `判子 ${progress.count}/${progress.total}・各地のシーシャ屋で一台ずつ`,
     tag: progress.complete ? "達成" : null, attention: !progress.opened,
     run: () => openShopStampBook(),

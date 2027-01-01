@@ -245,7 +245,7 @@ function tokyoContactsShortcut() {
   const reminder = tokyoSocial?.tokyoVisitReminder();
   const summary = state.contacts?.includes("ageha") ? "地元の恋人との相談・あげはとの雑談" : "地元の恋人との相談・連絡の記録";
   return {
-    id: "tokyo_contacts", label: "地元との連絡", icon: "☎",
+    id: "tokyo_contacts", label: "地元との連絡", icon: "call",
     sub: reminder || (offers ? "東京へ来る相談が届いている" : unread ? "恋人から新しいLIME" : summary),
     tag: reminder || offers ? "相談" : null, attention: !!reminder || offers > 0 || unread > 0,
     run: async () => {

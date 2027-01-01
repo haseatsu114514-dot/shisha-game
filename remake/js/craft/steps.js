@@ -577,7 +577,7 @@ export async function stepMix(cs, signal) {
     toast("カルダモンが全体の2割以内 配合に加点", { kind: "good" });
   }
   // 黄金比（#627）: 配合中は出さず、確定したあとだけ知らせる（＋−を押すだけで答えが探せないように）
-  if (cs.mixInfo.golden === "hit") toast(`✨ 黄金比！ ${goldenLabel(r)}`, { kind: "good", se: "twinkle" });
+  if (cs.mixInfo.golden === "hit") toast(`黄金比！ ${goldenLabel(r)}`, { kind: "good", se: "twinkle" });
   else if (cs.mixInfo.golden === "near") {
     const short = (canSeeGoldenShort(step("insight")) || growthFeature(state, "golden")) && cs.mixInfo.goldenShort;
     toast(short ? `黄金比まで あと少し もう少し${leafName(short)}を` : "黄金比まで あと少し",

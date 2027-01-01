@@ -2,7 +2,7 @@ import { faceIconStyle } from "./face-crops.js";
 import { storeLogo } from "../core/store-logos.js";
 import { spendableMoney } from "../core/travel-budget.js";
 import { el, yen } from "../core/util.js";
-import { uiIconNode } from "../core/ui-icons.js";
+import { uiIcon, uiIconNode } from "../core/ui-icons.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { venueHost } from "../core/venue-host.js";
 import { diceTier } from "../core/hobby-gear.js";
@@ -170,7 +170,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
       ]);
       if (trial) {
         panel.append(el("div.trpg-trial-score", { "aria-live": "polite" }, [
-          el("span.trpg-trial-die", { text: trial.rolls.length ? "⚀⚁⚂⚃⚄⚅"[trial.rolls.at(-1) - 1] : "◇", "aria-hidden": "true" }),
+          el("span.trpg-trial-die", { "aria-hidden": "true", html: uiIcon(trial.rolls.length ? `die${trial.rolls.at(-1)}` : "cube") }),
           el("strong", { text: `${trial.total} / 7`, dataset: { test: "trpg-trial-total" } }),
           el("span", { text: trial.done ? trial.total > 7 ? "あふれた！" : trial.total === 7 ? "ぴったり！" : "ここで確定" : "" }),
         ]), el("p", { text: trial.rolls.length ? "出た目：" + trial.rolls.join(" → ") : "最初の一振りをどうぞ" }),
