@@ -112,7 +112,7 @@ export function poster(players, { cpu = false, select, side, preview = false } =
 }
 
 // 長い店名を二行で見せる時は「貴方ノ為ノ／此ノ煙。」で折る。
-const shopLines = shop => shop.split(/(?<=為ノ)/).flatMap((part, i) => i ? [el("wbr"), part] : part);
+const shopLines = shop => shop.split(/(?<=為ノ)/).map((part, _, parts) => parts.length > 1 ? el("i", part) : part);
 
 export function venue(shop, change, sound, maker) {
   const rival = withDuelPortraits(shop);
