@@ -91,13 +91,47 @@ function tasteKey() {
 }
 
 export function markGenreTabs(judges, tabs) {
+  const hot = [], liked = [];
+  const details = new Map();
   for (const tab of tabs.children) {
     const id = tab.dataset.genre;
     if (!id) continue;
     const [status, label] = demand(judges, id);
-    tab.setAttribute("aria-label", GENRES[id].label + "で絞り込む、審査員の人気度は" + label);
-    tab.append(overallIcon(status, label));
+    const name = GENRES[id].label;
+    if (status === "hot") hot.push(name);
+    if (status === "liked") liked.push(name);
+    // タブは重みつきの合計。下の「♥○人」は好き・大好きの人数だけを数える。
+    const votes = judges.map(guest => preference(guest, id));
+    const fans = votes.filter(n => n > 0).length;
+    const dislikes = votes.filter(n => n < 0).length;
+    const title = status === "mixed" ? "賛否両論" : name;
+    const counts = fans || dislikes ? `好き${fans}人・苦手${dislikes}人` : "全員ふつう";
+    details.set(id, title + "　" + counts);
+    tab.setAttribute("aria-label", name + "で絞り込む、審査員の人気度は" + label + "、" + counts);
+    const badge = overallIcon(status, label);
+    badge.append(label);
+    tab.append(badge);
   }
+
+  // 0gの案内だけを使い、前回の配合の呼び出しや計量中の内訳を残す。
+  const list = tabs.parentElement.querySelector(".vtc-mix-list");
+  const empty = list.querySelector(":scope > span");
+  const favorites = hot.length ? hot : liked;
+  const level = hot.length ? "大人気" : "人気";
+  const overview = judges.some(guest => guest.id === "balance") ? "半分先生の条件は「審査員」へ"
+    : favorites.length > 2 ? level + "の味から選んでみよう"
+    : favorites.length ? favorites.join("・") + "が" + level
+    : "審査員の好みをチェック";
+  const hint = el("b"), action = el("span");
+  empty.replaceChildren(hint, action);
+  function explain() {
+    const detail = details.get(tabs.querySelector('[aria-pressed="true"]')?.dataset.genre);
+    hint.textContent = detail || overview;
+    action.textContent = detail ? "葉をタップで＋1g" : "味で絞る → 葉をタップで＋1g";
+  }
+  queueMicrotask(explain); // 棚が選択中の味を復元した後に読む。
+  tabs.addEventListener("click", explain);
+  list.addEventListener("click", explain); // 内訳から別系統の葉を選ぶと絞り込みが外れる。
 }
 
 // 表の左端も配合のタブと同じく、味の名前の下に全員分の反応を置く。
