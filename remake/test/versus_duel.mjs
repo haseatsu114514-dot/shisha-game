@@ -6,7 +6,8 @@ import { TOOL_SKINS } from "../js/core/tool-skins.js";
 import { useVersusGear } from "../js/versus/gear-art.js";
 import { rivalTools } from "../js/versus/duel-tools.js";
 import { waterResistance } from "../js/craft/water.js";
-import { RIVALS, freshProgress, judge } from "../js/versus/rules.js";
+import { RIVALS, awardCoins, freshProgress, judge, loadProgress, nextRound, saveProgress } from "../js/versus/rules.js";
+import { createPlayTimer } from "../js/versus/timer.js";
 import { withSeat } from "../js/versus/duel-panel.js";
 import { compareEntries, compareGhost, flavorEdge, ghostBoost, ghostVenue, isDuelEntry, makeCpuEntry } from "../js/versus/duel-rules.js";
 import { SPECIALTIES } from "../js/versus/roster.js";
@@ -263,6 +264,44 @@ for (const rival of RIVALS) {
 }
 assert.deepEqual(arcade, freshProgress());
 assert.deepEqual(judge(naru, arcade, sweet), before);
+
+// 勝利と90点以上が重なっても合計2枚。敗北・引き分けでも1枚は持ち帰る。
+{
+  assert.equal(awardCoins(arcade, { won: false, score: 89.9 }).earned, 1);
+  assert.equal(awardCoins(arcade, { won: false, score: 90 }).earned, 2);
+  assert.equal(awardCoins(arcade, { won: true, score: 99 }).earned, 2);
+  const memory = new Map();
+  const previous = globalThis.localStorage;
+  globalThis.localStorage = { getItem: k => memory.get(k), setItem: (k, v) => memory.set(k, v) };
+  try {
+    const page = { document: { addEventListener() {} }, addEventListener() {} };
+    let run = { ...freshProgress(), challenger: "naru", xp: 60, elapsedMs: 2300 };
+    saveProgress(run);
+    const old = run;
+    const timer = createPlayTimer(() => run, page);
+    const cpu = { side: 0, entries: [entry(70), entry(95)], result: { winner: 1 } };
+    run = (await timer.rewardDuel(cpu)).progress;
+    assert.deepEqual(loadProgress(), { ...old, coins: 1 });
+    const room = { ...cpu, friend: true, code: "ABCD23", side: 1, round: 1 };
+    run = (await timer.rewardDuel(room)).progress;
+    assert.equal(run.coins, 3);
+    const stale = createPlayTimer(() => old, page);
+    assert.equal(await stale.save(old), null, "古いタブから残高を巻き戻せない");
+    assert.deepEqual(stale.atTitle(), run);
+    assert.equal((await stale.rewardDuel(room)).earned, 0, "開票済みの部屋に戻っても二重取りできない");
+    const next = { ...room, round: 2, entries: [entry(72), entry(72)], result: { winner: null } };
+    run = (await timer.rewardDuel(next)).progress;
+    assert.equal(run.coins, 4);
+    assert.equal(loadProgress().coins, 4);
+    run = nextRound(run);
+    saveProgress(run);
+    assert.equal((await timer.rewardDuel(next)).earned, 0, "周回をまたいで受取済み");
+    assert.equal((await timer.rewardDuel(cpu)).progress.coins, 5, "同じ相手とのCPU再戦も対象");
+  } finally {
+    if (previous === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = previous;
+  }
+}
 
 // モジュールを読むだけでは本編・タイトルの画像を変えない。試合中も対象外の絵はそのまま。
 const model = "ui/served/served_stand_custom_ruby.webp";
