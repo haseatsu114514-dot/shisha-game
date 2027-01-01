@@ -67,13 +67,13 @@ export const waterView = {
   match: (panel) => !!panel.querySelector('[data-test="water-step"]'),
   // チュートリアルは、水入れの部品を出す前に初回の説明を開く（機材の初回の説明とは作業台の見出しで見分ける）
   intro: (bench) => bench.craftTitle === "水入れ",
-  // 説明のスポットライトの段（craft/tutorial.js）。本編の説明の文を段に分け、ボトル・目安の線・注ぐとこぼす・決定を順に指す
+  // ボトル、目安の線、注ぐ・こぼすの順に指し、好みと後工程の説明では吸い感の目盛りを照らす。
   tutorial: ({ text, lines, extras }) => {
     if (text === speech(TUTORIAL_STEP_HELP.lightWater.detail)) {
       return [{ target: "waterStart", label: "右上は一台の途中評価 時間とこぼした量で減点", say: text, startLabel: "注水スタート" }];
     }
     if (text === WATER_HELP) {
-      const targets = ["bottle", "band", "hold", "hold", "suction"];
+      const targets = ["bottle", "band", "hold", "hold", "suction", "suction", "suction"];
       return WATER_LESSON_LINES.map((say, i) => ({ target: targets[i], say }));
     }
     const steps = [...lines.map((say) => ({ say })), ...extras].map((line) => ({ ...line, target: aimOf(line.say) }));

@@ -5659,15 +5659,17 @@ await sourceStageSuite(part ? `look_vertical_${part}` : "look_vertical", async (
     await waitScene(page, "craft");
     await assertCraftShell(page, "water intro");
     // チュートリアルの初回の説明（部品の前）も、水入れの画面のまま、スミさんの説明のスポットライトで見せる（VPN32）:
-    // 本編の説明の文を段に分け、ボトル→目安の線→注ぐ・こぼす→決定を順に明るく抜く（本編は部品を出す前なので、外枠はボタンを押せる形で見せる）
+    // 本編の説明の文を段に分け、ボトル→目安の線→注ぐ・こぼす→吸い感を順に明るく抜く（本編は部品を出す前なので、外枠はボタンを押せる形で見せる）
     await page.locator(t("vt-craft-tut")).waitFor();
     assert.equal(await page.evaluate(() => document.querySelector(".vtc").dataset.step), "water");
     const waterLive = await page.evaluate(() => document.querySelector("#screen .bench").craftGuide.text);
     const waterSpots = [
       { target: ".vtc-bottle", say: "煙は水をくぐって冷える", live: waterLive },
       { target: ".vtc-bottle, .vtc-suction", say: "黄色い点線の間が右のゲージだ 下から軽い・普通・重いの順だ", live: waterLive },
-      { target: `${t("vt-water-drain")}, ${t("vt-water-pour")}`, say: "注ぐのは長押し 大会では手際も見られてる 一度で止めろ", live: waterLive },
+      { target: `${t("vt-water-drain")}, ${t("vt-water-pour")}`, say: "「注ぐ」は長押し 離すと止まる 大会では手際も見られるぞ", live: waterLive },
       { target: `${t("vt-water-drain")}, ${t("vt-water-pour")}`, say: "満タンで注ぎ続けるとあふれるぞ こぼした分もあふれた分も減点だ", live: waterLive },
+      { target: ".vtc-suction", say: "吸い感の好みは人それぞれだ 少しずれても大丈夫だぞ", live: waterLive },
+      { target: ".vtc-suction", say: "「軽い」が好きな審査員も 「普通」なら加点してくれるぞ", live: waterLive },
       { target: ".vtc-suction", say: "水で決めた吸い感は 詰め方と穴あけでも動くぞ", live: waterLive, last: true },
     ];
     const waterButtons = () => page.evaluate(() => ["drain", "pour", "ok"].map((key) => document.querySelector(`[data-test="vt-water-${key}"]`).disabled));
