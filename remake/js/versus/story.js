@@ -103,8 +103,10 @@ export function ending(progress, leap) {
       const { alias, ...guest } = rival.judges[seat];
       return { ...guest, name: alias, alias: rival.name + "の店の常連" };
     }),
-    ...RIVALS.flatMap(shop => visitorOf(shop.id)),
+    // 他店を観戦した店主も、今夜のtonariではお客さん。スミさんは師匠の肩書きで迎える。
+    FINAL.judges.find(guest => guest.id === "sumi"),
     ...[...RIVALS, FINAL].map(({ id, name }) => ({ id, name, who: "今夜は お客さん" })),
+    ...RIVALS.flatMap(shop => visitorOf(shop.id)),
   ];
   const losses = Math.max(0, Math.round(lossCount(progress))); // 壊れた記録でも、会話に端数や負の数を出さない
   // 店に来るのは四店の店主と博士。試作機の分まで博士を二度映さない。

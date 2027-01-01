@@ -1,5 +1,5 @@
 // 会話に顔を出すゲスト（本編の人物）と、名前のない常連の影絵。審査をするのは、店の常連だけ（rules.js）。
-// 一本の通しなので、店ごとのゲストは固定。二人とも票は入れない。
+// 一本の通しなので、店ごとのゲストは固定。観戦中は票を入れない。
 // who＝名前に添える肩書き。はじめか、その店とのつながりを一言で。puppet＝腹話術（表情 ventriloquism）の間に話している相棒。
 // talk＝対戦前の会話でその人が来ている回だけ入る掛け合い、cheer＝はじめが勝った後のひとこと（どちらも話者・本文・表情。script.js の ["guest"] に入る）。
 // 次の行が常連のひとことになる店では、画面に店主が残るように店主の台詞で終える。
@@ -50,6 +50,15 @@ export const visitors = {
       talk: [["mashiro", "僕は作る側だから 今日は見学だよぉ", "normal"]],
       cheer: [],
     },
+    {
+      id: "adam", name: "アダム", who: "EDENの店主",
+      talk: [
+        ["adam", "鳴切 いつもの割れたクッキーを頼む", "serious"],
+        ["naru", "今 焼けたとこだよ ……ほら 半分な", "smile"],
+        ["adam", "……俺のほうが 1グラム重いぞ", "smile"],
+      ],
+      cheer: [],
+    },
   ],
   ageha: [
     {
@@ -61,6 +70,11 @@ export const visitors = {
     {
       id: "ayatori", name: "洞吹陣", who: "ほらふき",
       talk: [["ayatori", "僕が審査したら 全員優勝になっちゃうからさ", "smile"]],
+      cheer: [],
+    },
+    {
+      id: "kumicho", name: "神崎竜二", who: "組長",
+      talk: [["kumicho", "姉貴に挨拶に来ただけなんでね ……アイスは自分で払いやす", "smile"]],
       cheer: [],
     },
   ],
@@ -75,6 +89,14 @@ export const visitors = {
       talk: [["tsumugi", "あ ……ここにも 通ってますけど ……tonariと はじめさんが 好きすぎるので ……票は 入れません", "normal"]],
       cheer: [],
     },
+    {
+      id: "naru", name: "なる", who: "KEMURIYAの店主",
+      talk: [
+        ["naru", "アダムさん 差し入れの弁当も二種類あるぞ 肉と魚 どっちだ？", "smile"],
+        ["adam", "……半分ずつだ", "serious"],
+      ],
+      cheer: [],
+    },
   ],
   minto: [
     {
@@ -83,8 +105,12 @@ export const visitors = {
       cheer: [],
     },
     {
-      id: "sumi", name: "スミさん", who: "はじめの師匠",
-      talk: [["sumi", "師匠が弟子に票入れたら 勝負になんねえだろ 黙って見てる", "smile"]],
+      id: "kuraudo", name: "†黒羅雨℃†", who: "V系シーシャ屋の店長",
+      talk: [
+        ["kuraudo", "俺は観客だ 票は入れない", "serious"],
+        ["hajime", "さっきの「歯磨き粉じゃなーい！」 クラウドさんが一番声出てましたよ"],
+        ["kuraudo", "……一拍 早く入った", "serious"],
+      ],
       cheer: [],
     },
   ],
