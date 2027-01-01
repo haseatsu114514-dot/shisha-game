@@ -1,7 +1,8 @@
 // 同じサイトの /api/versus/ だけをこのプロセスへ転送する。ファイルは一切配信しない。
 import { createServer } from "node:http";
 import { pathToFileURL } from "node:url";
-import { createRooms, RoomError } from "./rooms.mjs";
+import { ROOM_RULES } from "../../remake/js/versus/room-version.js";
+import { checkRules, createRooms, RoomError } from "./rooms.mjs";
 
 const ACTIONS = /^\/api\/versus\/(create|join|state|ready|step|stamp|submit|rematch|leave)$/;
 const LIMIT = 4096;
@@ -41,7 +42,7 @@ export function createRoomServer({ origin, clock = Date.now, game } = {}) {
         throw new RoomError(403, "forbidden");
       }
       if (req.method === "GET" && req.url === "/api/versus/status") {
-        res.end(JSON.stringify({ ok: true }));
+        res.end(JSON.stringify({ ok: true, rules: ROOM_RULES }));
         return;
       }
       if (game && (req.method === "GET" || req.method === "HEAD") && !req.url.startsWith("/api/")) {
@@ -50,12 +51,13 @@ export function createRoomServer({ origin, clock = Date.now, game } = {}) {
       const action = req.method === "POST" && req.url.match(ACTIONS)?.[1];
       if (!action) throw new RoomError(404, "invalid");
       const data = await body(req);
+      checkRules(data);
       const now = clock();
       if (action === "create" || action === "join") {
         if (now >= resetAt) { resetAt = now + 60_000; invites = 0; }
         if (++invites > 120) throw new RoomError(429, "busy");
       }
-      res.end(JSON.stringify(rooms.act(action, data, now)));
+      res.end(JSON.stringify({ ...rooms.act(action, data, now), rules: ROOM_RULES }));
     } catch (error) {
       if (!req.complete) {
         res.setHeader("Connection", "close");

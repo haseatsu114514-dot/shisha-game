@@ -1,6 +1,6 @@
 // 挑戦状は URL のフラグメント内で完結。配合の公開設定はゲーム内の表示用で、暗号化ではない。
 import { SHARE_GAME_URL } from "../core/share-image.js";
-import { FIGHTER_NAMES, FINAL, RIVALS } from "./rules.js";
+import { FIGHTER_NAMES, FINAL, duelStage } from "./rules.js";
 import { STARTER_FIGHTERS } from "./roster.js";
 import { isDuelEntry } from "./duel-rules.js";
 
@@ -16,7 +16,7 @@ export const validName = name => typeof name === "string" && [...name].length <=
 function valid({ name, character, icon, line, reveal, shop, entry }) {
   return validName(name) && fighters.includes(character) && GHOST_ICONS.includes(icon)
     && Number.isInteger(line) && line >= 0 && line < 5 && typeof reveal === "boolean"
-    && RIVALS.some(r => r.id === shop) && isDuelEntry(entry) && !entry.failed;
+    && !!duelStage(shop) && isDuelEntry(entry) && !entry.failed;
 }
 
 // 表示用の顔と採点に使う作り手は別。IDをそのまま持たせ、並び替えで過去の一台を変えない。

@@ -36,5 +36,6 @@ export function nextGhostSeries(series) {
   if (seriesWinner(series) !== null) return startingSeries(first);
   // 既に訪れた店を候補から外すので、末尾に来るまでは同じ位置に次の店がある。
   const index = RIVALS.findIndex(r => r.id === first);
-  return nextSeries(series, n => index < n ? index : 0);
+  // くじの店で発行された挑戦状は、二戦目から通常の四店を先頭順に回る。
+  return nextSeries(series, n => index >= 0 && index < n ? index : 0);
 }

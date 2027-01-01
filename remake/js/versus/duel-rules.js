@@ -1,7 +1,7 @@
 // 水煙VSの対戦モード。CPU戦と合言葉の部屋で同じ審査を行う。進行・抽選・端末の保存には触れない。
 import { DRAW_LEVELS, drawCenter, drawLabel, drawTarget, onDrawScale } from "../core/judge-preferences.js";
 import { EQUIPMENT_STYLES } from "../craft/equipment-style.js";
-import { appraise, favoriteTaste, FLAVORS, LEAF_TASTES, MIX_LIMIT, RIVALS } from "./rules.js";
+import { appraise, favoriteTaste, FLAVORS, LEAF_TASTES, MIX_LIMIT, duelStage } from "./rules.js";
 import { SPECIALTIES as ROSTER_SPECIALTIES } from "./roster.js";
 import { balanceVote } from "./duel-panel.js";
 
@@ -69,7 +69,7 @@ export const GHOST_SUPPORT = 1;
 export const ghostBoost = series => series.wins[0] ? .5 : .2;
 
 export function ghostVenue(shop) {
-  const [a, b, c] = RIVALS.find(r => r.id === shop.id).judges;
+  const [a, b, c] = duelStage(shop.id).judges;
   const code = "CPU B", alias = "ゴースト推し";
   const fan = { ...b, code, alias, name: `${code}（${alias}）`, comment: `ゴーストに＋${GHOST_SUPPORT}点！` };
   return { ...shop, seat: "ghost", judges: [a, fan, c] };
