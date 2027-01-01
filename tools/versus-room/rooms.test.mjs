@@ -447,7 +447,7 @@ test("スタンプは定型6種だけ。相手には最新の一件を届け、�
   for (const id of ["wow", "ready", "oops", "come"]) {
     assert.equal((await post("stamp", { ...a, id })).sentStamp.count, 1);
   }
-  tick(2499);
+  tick(4999);
   assert.deepEqual(await read(), { id: "come", seq: 7, count: 1 });
   tick(1);
   assert.equal(await read(), undefined);
@@ -486,7 +486,7 @@ test("連打を1件にまとめる。表示は99まで、送信上限は席ご�
   assert.deepEqual((await post("state", b)).stamp, { id: "come", seq: 100, count: 99 });
 });
 
-test("実クライアントは連打数を一度だけ表示し、ミュート・切断・離席中の回数を含めない", async t => {
+test("実クライアントは連打数を一度だけ表示し、ミュート・切断中の回数を含めず、非表示中は復帰時に受け取る", async t => {
   const { openRoom } = await import("../../remake/js/versus/duel-room.js");
   const { url, post, pair, tick } = await local(t);
   const [a, b] = await pair();
@@ -552,7 +552,7 @@ test("実クライアントは連打数を一度だけ表示し、ミュート�
   await poll();
   assert.deepEqual(received.at(-1), ["ready", 1]);
   tick(3000);
-  // タブを隠す前に開始した取得が、復帰後に遅れて届く。
+  // 非表示中に送られたスタンプは既読にせず、表示に戻った取得で最新1件を受け取る。
   onResponse = async () => {
     document.hidden = true;
     document.dispatchEvent(new Event("visibilitychange"));
@@ -565,13 +565,25 @@ test("実クライアントは連打数を一度だけ表示し、ミュート�
   onResponse = null;
   await poll();
   await poll();
-  assert.equal(received.length, 4);
+  assert.equal(received.length, 5);
   await tap("oops");
   await poll();
   tick(3000);
   await tap("gg");
   await poll();
-  assert.deepEqual(received.slice(3), [["ready", 1], ["oops", 1], ["gg", 1]]);
+  assert.deepEqual(received.slice(3), [["ready", 1], ["oops", 2], ["oops", 3], ["gg", 1]]);
+  // 背景タブで取得しても既読にせず、表示に戻った直後の取得で受け取る。
+  document.hidden = true;
+  document.dispatchEvent(new Event("visibilitychange"));
+  await tap("wow");
+  await poll();
+  assert.equal(received.length, 7);
+  document.hidden = false;
+  document.dispatchEvent(new Event("visibilitychange"));
+  await poll();
+  await poll();
+  assert.deepEqual(received.at(-1), ["wow", 1]);
+  assert.equal(received.length, 8);
 
   const other = async () => (await post("state", a)).players[1];
   client.step("holes", "D");

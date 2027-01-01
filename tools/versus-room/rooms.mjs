@@ -100,7 +100,7 @@ function snapshot(room, side, now) {
   const phase = result ? "result" : start === null ? "lobby" : countdownMs ? "countdown" : "playing";
   return {
     code, side, token: players[side].token, round, shop: rival.id, seat: rival.seat, phase, countdownMs,
-    ...(stamp && now - stamp.at < 2500 && { stamp: { id: stamp.id, seq: stamp.seq, count: stamp.count } }),
+    ...(stamp && now - stamp.at < 5000 && { stamp: { id: stamp.id, seq: stamp.seq, count: stamp.count } }),
     ...(room.series && { series: room.series }),
     players: players.map(p => p && ({
       name: p.name, character: p.character, ready: p.ready, step: p.step,

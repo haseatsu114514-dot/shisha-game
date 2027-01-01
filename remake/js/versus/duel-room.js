@@ -130,18 +130,23 @@ export async function openRoom(action, body) {
   // 一時的な切断では開票後も再戦できる。席が無効になった時だけ結果画面に知らせる。
   const endedSeat = new AbortController();
   let error = null, disposed = false, timer, progress;
-  // 復帰直後は既読位置だけを更新。非表示中・通信断中の発言は再生しない。
-  let listener, seen = state.stamp?.seq ?? 0, interrupted = false;
+  // 通信断からの復帰直後は既読位置だけを更新し、切断中の発言は再生しない。
+  // タブの表示切替は別扱い: 非表示中は既読を進めず、戻った時に最新の1件を受け取る。
+  let listener, seen = state.stamp?.seq ?? 0, interrupted = false, visibility = 0;
   let ignoredThrough = seen;
   function interrupt() { interrupted = true; }
+  function onVisibility() {
+    visibility++;
+    if (!document.hidden && !disposed) poll();
+  }
   window.addEventListener("offline", interrupt);
-  document.addEventListener("visibilitychange", interrupt);
+  document.addEventListener("visibilitychange", onVisibility);
   let queue = Promise.resolve();
   function dispose() {
     disposed = true;
     listener = null;
     window.removeEventListener("offline", interrupt);
-    document.removeEventListener("visibilitychange", interrupt);
+    document.removeEventListener("visibilitychange", onVisibility);
     clearTimeout(timer);
     window.removeEventListener("online", resume);
   }
@@ -168,25 +173,33 @@ export async function openRoom(action, body) {
     const pending = queue.catch(() => {}).then(async () => {
       if (disposed) throw new Error(error || "expired");
       try {
-        // 通信中の離席を応答で消さない。復帰後に始めた最初の取得で既読にする。
-        const resuming = interrupted || document.hidden || error;
+        // 通信断・ミュート中の発言は既読にして再生しない。非表示中や遅い応答では
+        // 既読を進めず、表示に戻った次の取得でサーバーの保持期限内の最新1件を受け取る。
+        const recover = interrupted || error;
+        const shownAtStart = visibility, hiddenAtStart = document.hidden;
         interrupted = false;
         const started = performance.now();
         const next = await request(kind, data);
         if (disposed) throw new Error("expired");
-        if (state.round !== next.round) seen = ignoredThrough = 0;
-        if (state.round !== next.round || next.players[next.side]?.submitted) progress = null;
+        const roundChanged = state.round !== next.round;
+        if (roundChanged || next.players[next.side]?.submitted) progress = null;
         const stamp = next.stamp;
-        const fresh = stamp && stamp.seq > seen && !resuming && !interrupted && !document.hidden
-          && performance.now() - started < 2500 && next.round === state.round;
-        if (stamp) seen = stamp.seq;
         state = next;
-        if (fresh && listener) {
-          // 受信を切っていた間の連打を、次の一押しに足さない。
-          const count = Math.min(stamp.count, stamp.seq - ignoredThrough);
-          const receive = listener;
-          queueMicrotask(() => { if (!disposed && listener === receive) receive(stamp.id, count); });
-        } else if (!listener || resuming || interrupted || document.hidden) ignoredThrough = seen;
+        if (roundChanged) {
+          seen = ignoredThrough = stamp?.seq ?? 0;
+        } else if (stamp && stamp.seq > seen) {
+          if (recover || interrupted || !listener) {
+            seen = ignoredThrough = stamp.seq;
+          } else if (!hiddenAtStart && shownAtStart === visibility && !document.hidden
+              && performance.now() - started < 2500) {
+            seen = stamp.seq;
+            // 受信を切っていた間の連打を、次の一押しに足さない。
+            const count = Math.min(stamp.count, stamp.seq - ignoredThrough);
+            const receive = listener;
+            queueMicrotask(() => { if (!disposed && listener === receive) receive(stamp.id, count); });
+          }
+          // 非表示・表示切替を跨いだ・遅い応答では未読のままにし、次回取得で受け取る。
+        }
         error = null;
         return state;
       } catch (e) {
