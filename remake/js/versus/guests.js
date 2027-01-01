@@ -60,7 +60,7 @@ export const visitors = {
     },
     {
       id: "ayatori", name: "ほらふき", who: "ほらふき",
-      talk: [["ayatori", "俺が審査したら 全員優勝になっちゃうからさ", "smile"]],
+      talk: [["ayatori", "僕が審査したら 全員優勝になっちゃうからさ", "smile"]],
       cheer: [],
     },
   ],
