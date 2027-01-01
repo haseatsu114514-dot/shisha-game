@@ -1946,8 +1946,6 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   .sv-meter i { animation: sv-gain .55s .22s ease-out backwards; }
 }
 @keyframes sv-gain { from { transform: scaleX(var(--from)); } }
-/* 単体版は本編の daily.css を読まない。 */
-#screen > .end-screen.gameover { position: absolute; inset: 0; }
 .sv-result footer { display: grid; gap: 1cqw; }
 #versus .sv-result footer .sv-back { grid-area: 1/1; letter-spacing: -.03em; }
 #versus .sv-result footer .sv-go { letter-spacing: 0; }
@@ -2959,20 +2957,6 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
     &::before { content: ""; }
     .vtc-ok-t { color: white; text-shadow: 0 2px 5px #0b0812; }
     & ~ .vtc-water-amount { color: #ffe0a1; }
-  }
-}
-
-/* 「灯火」の台詞を遮らず、選択肢のすぐ上に再戦の一手を残す。 */
-:root[data-vt-continue] #screen > .gameover:not([data-choice], [data-timed-out=true]):has(.sv-continue-tip) {
-  .go-dialogue, .go-look-name { translate: 0 -36px; }
-  .sv-continue-tip {
-    display: grid;
-    font-size: max(24px, calc(12px / var(--page-scale)));
-    line-height: 1.35;
-    font-weight: 900;
-    letter-spacing: 0;
-    color: #ffdb8c;
-    & span { color: white; }
   }
 }
 
