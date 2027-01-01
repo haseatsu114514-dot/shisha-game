@@ -56,7 +56,8 @@ export function createPlayTimer(current, page = window) {
   const sameProgress = (a, b) => a.difficulty === b.difficulty && a.xp === b.xp
     && a.clears === b.clears && a.defeated.join() === b.defeated.join()
     && a.coins === b.coins && a.gachaTutorial === b.gachaTutorial
-    && a.unlocks.join() === b.unlocks.join() && a.extraFlavors.join() === b.extraFlavors.join()
+    && a.unlocks.join() === b.unlocks.join() && a.stages.join() === b.stages.join()
+    && a.extraFlavors.join() === b.extraFlavors.join()
     && a.paidDuels?.join() === b.paidDuels?.join()
     && JSON.stringify(a.pendingGacha) === JSON.stringify(b.pendingGacha);
   function sync(saved = temporary ? null : loadProgress(null)) {

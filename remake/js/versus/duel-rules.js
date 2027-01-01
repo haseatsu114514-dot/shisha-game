@@ -1,9 +1,9 @@
 // 水煙VSの対戦モード。CPU戦と合言葉の部屋で同じ審査を行う。進行・抽選・端末の保存には触れない。
 import { DRAW_LEVELS, drawCenter, drawLabel, drawTarget, onDrawScale } from "../core/judge-preferences.js";
 import { EQUIPMENT_STYLES } from "../craft/equipment-style.js";
-import { appraise, favoriteTaste, FLAVORS, LEAF_TASTES, MIX_LIMIT, duelStage } from "./rules.js";
+import { appraise, favoriteTaste, FLAVORS, LEAF_TASTES, MIX_LIMIT } from "./rules.js";
 import { SPECIALTIES as ROSTER_SPECIALTIES } from "./roster.js";
-import { balanceVote } from "./duel-panel.js";
+import { HOME_BENCH, balanceVote, duelVenue } from "./duel-panel.js";
 
 const rated = ["holes", "heat", "steam", "pull"];
 const leaves = Object.keys(FLAVORS);
@@ -64,14 +64,15 @@ export function flavorEdge(character, mix) {
   return Math.sign(edge) * Math.round(excess * MAX_FLAVOR_EDGE * 10 / grams) / 10;
 }
 
-// ゴースト戦は飛び入りの抽選なし。店の常連Bだけが好みを保ったまま2Pを応援する。
+// ゴースト戦は席の抽選なし。その店のいつもの三人が審査し、Bだけが好みを保ったまま2Pを応援する。
 export const GHOST_SUPPORT = 1;
 export const ghostBoost = series => series.wins[0] ? .5 : .2;
 
-export function ghostVenue(shop) {
-  const [a, b, c] = duelStage(shop.id).judges;
+export function ghostVenue({ id }) {
+  const shop = duelVenue({ shop: id, bench: HOME_BENCH });
+  const [a, b, c] = shop.judges;
   const code = "CPU B", alias = "ゴースト推し";
-  const fan = { ...b, code, alias, name: `${code}（${alias}）`, comment: `ゴーストに＋${GHOST_SUPPORT}点！` };
+  const fan = { ...b, code, alias, name: `${code}（${alias}）`, comment: `ゴーストに＋${GHOST_SUPPORT}点！`, lines: null };
   return { ...shop, seat: "ghost", judges: [a, fan, c] };
 }
 

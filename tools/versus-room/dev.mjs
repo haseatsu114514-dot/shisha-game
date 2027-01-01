@@ -22,7 +22,7 @@ const gameFiles = [
   /^\/remake\/previews\/portrait-stage\/mob-art\.mjs$/,
   // ソース版の共通処理が ch4-camel-progress.js 経由で読み込む。
   /^\/remake\/camel-astra\/bond\.js$/,
-  /^\/(remake\/(fonts|img|previews\/portrait-stage\/img)|assets\/(audio|ui|sprites|fonts))\/[\w./-]+\.(webp|png|jpg|svg|woff2|wav|bgm|ogg|mp3)$/,
+  /^\/(remake\/(fonts|img|previews\/portrait-stage\/img)|assets\/(audio|backgrounds|ui|sprites|fonts))\/[\w./-]+\.(webp|png|jpg|svg|woff2|wav|bgm|ogg|mp3)$/,
 ];
 const types = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript",

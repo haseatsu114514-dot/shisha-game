@@ -17,16 +17,17 @@ assets/sprites/characters/{id}/chr_{id}_normal.png の頭部を切り出し、
     python3 tools/make_face_icons.py rio samechan # 指定キャラだけ生成（立ち絵を差し替えたキャラだけ更新する）
     python3 tools/make_face_icons.py --style new adam   # 新バージョンのアダムだけ
     python3 tools/make_face_icons.py --compare  # 立ち絵と顔アイコンの比較シート（asset_sources/reference-sheets/face-icons-by-style.png）
-    python3 tools/make_face_icons.py --shadows  # 水煙VSの審査員の影絵（常連12人の全身と、小さな札）だけ
+    python3 tools/make_face_icons.py --shadows  # 水煙VSの審査員の影絵（ストーリーの常連12人の全身と札、対戦だけの常連108人の札）だけ
 最後に remake/data/manifest.json の顔アイコンの一覧・顔の枠（faceFrames）と WebP を更新する。
 """
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from portrait_metrics import CLASSIC, icon_box, load as load_portrait_metrics, styles as metric_styles  # noqa: E402
@@ -348,6 +349,39 @@ def make_shadows() -> None:
         body.paste(SHADOW, mask=alpha)
         body.save(out / f"{name}-body.webp", quality=90)
         print(name, "eye", [round(x), round(y)], "unit", round(unit, 1))
+    duel_shadows(out)
+
+
+# 対戦モードだけに来る常連（remake/js/versus/regulars.js）は、店番の客の顔絵（256×256）の形を使う。
+# 顔絵は目の高さと頭の大きさがそろっているので、丸い札での顔の位置は全員同じ値でよい。
+DUEL_EYE, DUEL_UNIT = (128, 139), 130
+
+
+def duel_shadows(out: Path) -> None:
+    """名簿に出てくる人の丸い札を作る。名前の末尾の -r は左右を返したもの。肩で切れている絵は、下へ広げながら延ばす"""
+    roster = (REPO_ROOT / "remake" / "js" / "versus" / "regulars.js").read_text(encoding="utf-8")
+    names = re.findall(r'\bid: "([\w-]+)"', roster)
+    side, scale = 3 * DUEL_UNIT, 4 * SIZE / (3 * DUEL_UNIT)
+    for name in names:
+        alpha = Image.open(MOB_DIR / "mob" / f"{name.removesuffix('-r')}.webp").convert("RGBA").getchannel("A")
+        alpha = alpha.point(lambda v: max(0, min(255, round((v - 24) * 1.4))))  # 切り抜きの外に残る薄い汚れは落とす
+        alpha = alpha.crop((0, 0, alpha.width, alpha.getbbox()[3]))
+        alpha = alpha.resize((round(alpha.width * scale), round(alpha.height * scale)), Image.LANCZOS)
+        big = Image.new("L", (4 * SIZE, 4 * SIZE))
+        big.paste(alpha, (round((side / 2 - DUEL_EYE[0]) * scale), round((side * .42 - DUEL_EYE[1]) * scale)))
+        cut = big.getbbox()[3] - 4  # 絵の下端。ここから札の下まで、肩の線をなだらかに広げる
+        row = [x for x in range(big.width) if big.getpixel((x, cut)) > 127]
+        steps = [i / 20 for i in range(21)]
+        drop = lambda t: (t * (big.height - cut + 2)) + cut - 1
+        flare = lambda t: (1 - (1 - t) ** 1.8) * big.width * .1
+        ImageDraw.Draw(big).polygon([(row[0] - flare(t), drop(t)) for t in steps]
+                                    + [(row[-1] + flare(t), drop(t)) for t in reversed(steps)], fill=255)
+        if name.endswith("-r"):
+            big = ImageOps.mirror(big)
+        icon = Image.new("RGBA", (SIZE, SIZE), SHADOW)
+        icon.putalpha(big.resize((SIZE, SIZE), Image.LANCZOS))
+        icon.save(out / f"{name}.webp", quality=90)
+    print("対戦モードの常連", len(names), "人")
 
 
 CONTINUE_CAST = ("sumi", "tsumugi", "minto", "rio", "ageha", "mashiro", "samechan", "hiyori", "noor")

@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 import { ROOM_RULES } from "../../remake/js/versus/room-version.js";
 import { checkRules, createRooms, RoomError } from "./rooms.mjs";
 
-const ACTIONS = /^\/api\/versus\/(create|join|state|ready|step|stamp|submit|rematch|leave)$/;
+const ACTIONS = /^\/api\/versus\/(create|join|state|stage|ready|step|stamp|submit|rematch|leave)$/;
 const LIMIT = 4096;
 async function body(req) {
   if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers["content-type"] ?? "")) {
@@ -42,7 +42,7 @@ export function createRoomServer({ origin, clock = Date.now, game } = {}) {
         throw new RoomError(403, "forbidden");
       }
       if (req.method === "GET" && req.url === "/api/versus/status") {
-        res.end(JSON.stringify({ ok: true, rules: ROOM_RULES }));
+        res.end(JSON.stringify({ ok: true, rules: ROOM_RULES, bench: true }));
         return;
       }
       if (game && (req.method === "GET" || req.method === "HEAD") && !req.url.startsWith("/api/")) {

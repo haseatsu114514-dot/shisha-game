@@ -1,5 +1,7 @@
 // Blender 正面投影 384×976。保存や抽選は行わず、確定した1枚を自動排出するまでを担当。
 import { el } from "../core/util.js";
+import { STAGE_CAST } from "./roster.js";
+import { shopScene } from "./shop-scene.js";
 
 export const art = "img/ui/versus/gacha/";
 const part = name => art + "kemking/" + name + ".png";
@@ -99,30 +101,45 @@ export function cabinet({ setState, onResult, play, reduced }) {
   return { view, start, idle, dispense, stop, destroy() { stop(); resize.disconnect(); } };
 }
 
+// カードの絵（card/stage-<id>.webp と箔の -foil.webp）が届いたステージ。
+// まだの店は、本拠地にしている選手のカードの枠を借り、番号・名前・絵の窓だけを店のものに替える。制作は #6512。
+const STAGE_ART = new Set([]);
+// 横長の店の絵を縦の窓で切る位置（%）。看板・ステージ・棚など、どの店か分かる所を見せる。
+const STAGE_CROP = { kuraudo: 61, samechan: 65, mashiro: 76, ayatori: 19, dr_charcoal: 93 };
+function standIn({ id, name, bg }) {
+  const scene = el("img", { src: shopScene(bg), alt: "", style: { objectPosition: (STAGE_CROP[id] ?? 50) + "%" } });
+  const number = "KV-S" + String(STAGE_CAST.findIndex(row => row.id === id) + 1).padStart(2, "0");
+  return [el("span.kk-stage", [scene, el("b", number), el("strong", { style: { "--chars": [...name].length }, text: name })]), scene];
+}
+
 export function awardCard() {
   const reverse = el("img.kk-reverse", { src: part("card"), alt: "" });
   const front = el("div.kk-front");
   const card = el("div.sv-gacha-card", [reverse, front]);
   const prepare = prize => {
-    const src = art + "card/" + prize.id;
+    const stage = prize.kind === "stage", painted = !stage || STAGE_ART.has(prize.id);
+    const src = art + "card/" + (stage && painted ? "stage-" : "") + prize.id;
     // 連続表示で前の選手が新しい名前と一緒に残らないよう、読込中は裏面を見せる。
     const face = el("img.sv-gacha-face");
     const foil = el("span.kk-foil");
-    front.replaceChildren(face, foil);
+    const [cover, scene] = painted ? [] : standIn(prize);
+    front.replaceChildren(...[face, cover, foil].filter(Boolean));
     front.hidden = true;
     reverse.style.transform = "none";
     reverse.style.backfaceVisibility = "visible";
-    face.onload = face.onerror = () => {
-      if (face.parentNode !== front) return;
+    const loading = new Set([face, scene].filter(Boolean));
+    for (const image of loading) image.onload = image.onerror = () => {
+      loading.delete(image);
+      if (loading.size || face.parentNode !== front) return;
       reverse.style.transform = "";
       reverse.style.backfaceVisibility = "";
       front.hidden = false;
     };
     face.src = src + ".webp";
-    face.alt = prize.name;
+    face.alt = painted ? prize.name : "";
     // 人物、文字、バーコードを抜いた箔版だけが光る。コモンでは読み込まない。
-    foil.hidden = prize.kind !== "character";
-    if (!foil.hidden) {
+    foil.hidden = prize.kind === "flavor";
+    if (painted && !foil.hidden) {
       const mask = new URL(src + "-foil.webp", document.baseURI);
       foil.style.setProperty("--foil", 'url("' + mask.href + '")');
     }

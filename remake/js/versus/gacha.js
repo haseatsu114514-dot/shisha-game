@@ -2,27 +2,29 @@ import { cabinetAudio } from "./kemking-audio.js";
 // 水煙VS。抽選は pullGacha、保存と画面遷移は openGacha、筐体は kemking.js。
 import { el } from "../core/util.js";
 import { FLAVORS, freshProgress } from "./rules.js";
-import { GACHA_CAST } from "./roster.js";
+import { GACHA_CAST, STAGE_CAST } from "./roster.js";
 import { greetingText } from "./gacha-greetings.js";
 import { cabinet, awardCard } from "./kemking.js";
 import { gachaAvailability, prizeInfo, pullGacha, reserveDraw } from "./gacha-draw.js";
 
 export { gachaAvailability, pullGacha };
 
-function prizeText(prize) {
-  return prize.kind === "character"
-    ? prize.name + "が対戦で使えるようになったッ！" + (prize.shop ? " " + prize.shop + "でも対戦できるよ" : "")
-    : prize.name + "が使えるようになったッ！ 何度でも使えるよ";
-}
+const CALLS = { character: "参戦ッ！", stage: "開店ッ！", flavor: "入荷ッ！" };
+const TEXTS = {
+  character: ({ name }) => name + "が対戦で使えるようになったッ！",
+  stage: ({ name, owner }) => name + "が開いたッ！ " + owner + "のホームで対戦できるよ",
+  flavor: ({ name }) => name + "が使えるようになったッ！ 何度でも使えるよ",
+};
+// キャラとステージはレア。排出口から煙が出て、札が光る。
+const isRare = prize => prize.kind !== "flavor";
 
 const GUARD_MS = 200;
-// クリア前も博士を分母に含める。最初から持つフレーバーは対象外。
+// クリア前も博士とSMOKE LABを分母に含める。最初から持つ店とフレーバーは対象外。
 function completion(progress) {
   const initial = freshProgress().flavors;
   const flavors = Object.keys(FLAVORS).filter(id => !initial.includes(id));
-  const got = GACHA_CAST.filter(row => progress.unlocks.includes(row.id)).length
-    + flavors.filter(id => progress.flavors.includes(id)).length;
-  return Math.floor(100 * got / (GACHA_CAST.length + flavors.length));
+  const got = progress.unlocks.length + progress.stages.length + flavors.filter(id => progress.flavors.includes(id)).length;
+  return Math.floor(100 * got / (GACHA_CAST.length + STAGE_CAST.length + flavors.length));
 }
 
 export function openGacha({ progress, save, tutorial = false }) {
@@ -73,11 +75,10 @@ export function openGacha({ progress, save, tutorial = false }) {
       if (["guide", "result", "greeting", "summary"].includes(state)) guardUntil = Date.now() + GUARD_MS;
       const idle = state === "idle", summary = state === "summary", failed = state === "error";
       const result = state === "result" || state === "greeting";
-      const fighter = prize()?.kind === "character";
       const multiple = prizes.length > 1;
-      const speak = state === "result" && fighter && greetingText(prize().id);
+      const speak = state === "result" && prize().kind === "character" && greetingText(prize().id);
       dialog.dataset.state = state;
-      dialog.dataset.kind = result ? (fighter ? "fighter" : "flavor") : "none";
+      dialog.dataset.kind = result ? prize().kind : "none";
       // 表示中の獲得分は確定済み。「もう1回」は結果の確認と次の購入を一度に保存する。
       const confirmed = { ...current, pendingGacha: undefined };
       const avail = gachaAvailability(confirmed);
@@ -111,12 +112,12 @@ export function openGacha({ progress, save, tutorial = false }) {
     function reveal() {
       if (!prize() || closed || writing) return;
       king.stop();
-      const fighter = prize().kind === "character";
-      call.textContent = fighter ? "参戦ッ！" : "入荷ッ！";
-      tier.textContent = (fighter ? "レア" : "コモン") + (prizes.length > 1 ? " " + (index + 1) + "/" + prizes.length : "");
-      message.textContent = prizeText(prize());
+      const { kind } = prize(), rare = isRare(prize());
+      call.textContent = CALLS[kind];
+      tier.textContent = (rare ? "レア" : "コモン") + (prizes.length > 1 ? " " + (index + 1) + "/" + prizes.length : "");
+      message.textContent = TEXTS[kind](prize());
       audio.stop();
-      audio.play(fighter ? "rare" : "common");
+      audio.play(rare ? "rare" : "common");
       setState("result");
       (next.hidden ? back : next).focus({ preventScroll: true });
     }
@@ -168,7 +169,7 @@ export function openGacha({ progress, save, tutorial = false }) {
       index = 0;
 
       prepare(prize());
-      king.dispense({ rare: prize().kind === "character", free });
+      king.dispense({ rare: isRare(prize()), free });
       skip.focus({ preventScroll: true });
     }
 
@@ -194,7 +195,7 @@ export function openGacha({ progress, save, tutorial = false }) {
       if (reviewing) return reveal();
       guardUntil = Date.now() + GUARD_MS;
       audio.stop();
-      king.dispense({ rare: prize().kind === "character", quick: true });
+      king.dispense({ rare: isRare(prize()), quick: true });
       skip.focus({ preventScroll: true });
     };
     back.onclick = async () => {
