@@ -878,3 +878,13 @@ body:has(.sv-duel-result) .vd-stamps > .vd-bubble:not(:empty) {
 .sv-dr-last-vote span { text-wrap: balance; }
 .sv-duel-result.is-comparing .sv-dr-hint { display: none; }
 .sv-dr-work tr:first-child th { font-size: max(var(--caption),.85em); }
+
+/* 開票後の獲得分は両席の名札の下。ヒント用の行と重ねない。 */
+.sv-duel-result:not(.is-comparing) header:has(.sv-dr-coins) {
+  grid-template-rows: minmax(0,1fr) auto auto auto;
+  & .sv-dr-player { grid-row: 1 / 4; }
+  & .sv-dr-coins { grid-area: 4 / 1 / 5 / -1; }
+  & .sv-dr-hint { grid-row: 5; }
+}
+#versus .sv-duel-result.is-comparing .sv-dr-coins { display: none; }
+.sv-dr-coins .sv-coin { width: 24px; height: 24px; }

@@ -1,5 +1,5 @@
 // 水煙VSの1周。タイトルを抜けてからダークメカに勝つまで、表示されていた区間だけを足す。
-import { PROGRESS_KEY, loadProgress, saveProgress } from "./rules.js";
+import { PROGRESS_KEY, awardCoins, loadProgress, saveProgress } from "./rules.js";
 
 export function formatPlayTime(ms) {
   if (!Number.isSafeInteger(ms) || ms < 0) return "記録なし";
@@ -52,8 +52,11 @@ export function createPlayTimer(current, page = window) {
       since = null;
     }
   }
-  // 勝敗ごとに経験値が増え、周回時はクリア数と撃破順が変わる。
-  const sameProgress = (a, b) => a.xp === b.xp && a.clears === b.clears && a.defeated.join() === b.defeated.join();
+  // 対戦とくじでは経験値が変わらない。古いタブの離脱や周回で残高を巻き戻さない。
+  const sameProgress = (a, b) => a.xp === b.xp && a.clears === b.clears && a.defeated.join() === b.defeated.join()
+    && a.coins === b.coins && a.gachaTutorial === b.gachaTutorial
+    && a.unlocks.join() === b.unlocks.join() && a.extraFlavors.join() === b.extraFlavors.join()
+    && a.paidDuels?.join() === b.paidDuels?.join();
   function sync(saved = temporary ? null : loadProgress(null)) {
     const progress = current();
     if (saved && !sameProgress(saved, unsavedBase ?? progress)) {
@@ -68,10 +71,9 @@ export function createPlayTimer(current, page = window) {
     }
     return true;
   }
-  // 別タブで進んだ記録を採用するのはタイトルだけ。照合と取り込みには同じ読み取り結果を使う。
-  function atTitle() {
+  // タイトルと対戦報酬は別タブの進行も引き継ぐ。照合と取り込みには同じ読み取り結果を使う。
+  function atTitle(saved = temporary ? null : loadProgress(null)) {
     if (temporary) return current();
-    const saved = loadProgress(null);
     if (sync(saved)) return withLatestChallenge(current(), saved);
     unsavedBase = null;
     return saved;
@@ -94,12 +96,6 @@ export function createPlayTimer(current, page = window) {
     const saved = temporary ? null : loadProgress(null);
     if (!sync(saved)) return null;
     const progress = current();
-    // 古い記念カードから次周を始める時、別タブのくじ・対戦の獲得分を巻き戻さない。
-    if (saved && progress.defeated.includes("dark_mecha") && !next.defeated.length) {
-      const base = unsavedBase ?? progress;
-      if (saved.coins !== base.coins || saved.gachaTutorial !== base.gachaTutorial
-          || saved.unlocks.join() !== base.unlocks.join() || saved.extraFlavors.join() !== base.extraFlavors.join()) return null;
-    }
     if (!progress.defeated.includes("dark_mecha")) next.elapsedMs = progress.elapsedMs;
     // 古いタブの離脱は経過時間だけを更新し、後から選んだ店を上書きしない。
     if (next === progress) next = withLatestChallenge(next, saved);
@@ -115,11 +111,34 @@ export function createPlayTimer(current, page = window) {
       playing = false;
       since = null;
     }
-    if (temporary) return commit(next);
+    return locked(() => commit(next));
+  }
+  async function locked(write) {
+    if (temporary) return write();
+    let started = false;
     try {
-      if (page.navigator?.locks) return await page.navigator.locks.request(PROGRESS_KEY, () => commit(next));
-    } catch { /* ロックを使えない環境でも、保存直前の照合は行う。 */ }
-    return commit(next);
+      if (page.navigator?.locks) return await page.navigator.locks.request(PROGRESS_KEY, () => {
+        started = true;
+        return write();
+      });
+    } catch (error) {
+      if (started) throw error; // 保存処理自体の失敗で二重に加算しない。
+    }
+    return write();
+  }
+  // 対戦はストーリーの時計・経験値を進めない。再接続時も席の鍵はタブの外へ出さない。
+  function rewardDuel({ friend, code, round, side, entries, result }) {
+    return locked(() => {
+      const saved = temporary ? null : loadProgress(null);
+      const base = atTitle(saved);
+      const duelId = friend ? [code, side, round].join(":") : null;
+      const paid = awardCoins(base, { won: result.winner === side, score: entries[side].score }, duelId);
+      if (paid.earned && !temporary) {
+        if (saved && saveProgress(paid.progress)) unsavedBase = null;
+        else unsavedBase ??= base;
+      }
+      return paid;
+    });
   }
   function pause() {
     // 審査員の札で計測を止めた後も、開く直前までの時間はまだ端末に書いていない。
@@ -135,5 +154,5 @@ export function createPlayTimer(current, page = window) {
   });
   page.addEventListener("pagehide", pause);
   page.addEventListener("pageshow", resume);
-  return { start, checkpoint, sync, atTitle, challenge, save, playWithoutSaving, setPaused };
+  return { start, checkpoint, sync, atTitle, challenge, save, rewardDuel, playWithoutSaving, setPaused };
 }

@@ -1,5 +1,6 @@
 // 対戦モードの開票。名札・票・一台の比較は常に同じ席順。両端末で同じ側に同じ色を出す。
 import { el } from "../core/util.js";
+import { coinReward } from "./coins.js";
 import { DB, bgUrl } from "../core/data.js";
 import { balanceParts } from "./duel-panel.js";
 import { feelMark, judgeDialog, openBalanceSheet } from "./judges.js";
@@ -541,7 +542,11 @@ export async function showDuelResult({ players, entries, result, rival, side, so
     music(outcome === "win" ? "win" : "result");
     title.replaceChildren(outcome === "draw" ? "引き分け" : outcome === "win" ? victoryMark(swept ? "完全勝利" : "勝利") : "敗北");
     title.classList.add("is-done", "is-" + outcome);
-    if (gameCoins) title.parentElement.append(el("p.sv-dr-coins", "コイン ＋" + gameCoins.earned + "　所持 " + gameCoins.total));
+    if (gameCoins) {
+      const reward = coinReward(gameCoins);
+      reward.classList.add("sv-dr-coins");
+      title.parentElement.append(reward);
+    }
     if (outcome === "loss") {
       const hint = duelHint(rival, comparison, ghost ? [players[0], ghost] : players, side, votes, failure, conceal);
       title.parentElement.append(el("div.sv-dr-hint", { role: "status" }, [

@@ -372,8 +372,9 @@ export function freshProgress(clears = 0) {
 }
 
 // 記念カードの「最初から」。今周の戦績と店の報酬だけを戻し、コインとくじの獲得分は残す。
-export function nextRound({ clears, coins, unlocks, extraFlavors, gachaTutorial }) {
+export function nextRound({ clears, coins, unlocks, extraFlavors, gachaTutorial, paidDuels }) {
   return { ...freshProgress(clears), coins, unlocks: [...unlocks], gachaTutorial,
+    ...(paidDuels && { paidDuels }),
     extraFlavors: [...extraFlavors], flavors: storyFlavors([], extraFlavors) };
 }
 
@@ -398,9 +399,14 @@ export function coinsForBattle({ won, score = 0 }) {
   return 1 + (won || score >= 90 ? 1 : 0);
 }
 
-export function awardCoins(progress, result) {
+// 合言葉対戦だけは開票画面から復帰できる。直近の受取記録は残高と同時に保存する。
+const RECEIPT_LIMIT = 8;
+export function awardCoins(progress, result, duelId) {
+  if (duelId && progress.paidDuels?.includes(duelId)) return { progress, earned: 0 };
   const earned = coinsForBattle(result);
-  return { progress: { ...progress, coins: (progress.coins ?? 0) + earned }, earned };
+  const next = { ...progress, coins: (progress.coins ?? 0) + earned };
+  if (duelId) next.paidDuels = [...(progress.paidDuels ?? []), duelId].slice(-RECEIPT_LIMIT);
+  return { progress: next, earned };
 }
 
 export function completeMatch(progress, rival, won, mix) {
@@ -474,6 +480,10 @@ export function loadProgress(unavailable = freshProgress()) {
     // 勝敗が確定した記録と旧セーブには挑戦先がない。博士も四店撃破後だけ復元する。
     const challenger = data.challenger;
     if (challenger && nextOpponent({ defeated, challenger })?.id === challenger) progress.challenger = challenger;
+    if (Array.isArray(data.paidDuels)) {
+      progress.paidDuels = data.paidDuels.slice(-RECEIPT_LIMIT)
+        .filter(id => typeof id === "string" && /^[A-HJ-NP-Z2-9]{6}:[01]:\d{1,16}$/.test(id));
+    }
     return progress;
   } catch {
     return freshProgress();

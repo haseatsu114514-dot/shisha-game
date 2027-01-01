@@ -531,3 +531,50 @@
   font-weight: 900;
   -webkit-text-stroke: 0;
 }
+
+/* くじの残高と、ストーリー・対戦の一戦分の報酬。 */
+.sv-coin { display: block; image-rendering: pixelated; }
+#versus .sv-gacha-open .sv-coin { margin-inline: .9em .3em; }
+.sv-balance { color: var(--vs-p2); letter-spacing: 0; }
+.sv-gacha header > span {
+  display: flex;
+  align-items: center;
+  gap: .35em;
+  font: 700 16px/1 var(--font);
+  color: var(--vs-p2);
+}
+.sv-gacha header > span::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  image-rendering: pixelated;
+  background: url("../img/ui/versus/coin-24.png") center / contain no-repeat;
+}
+#versus .sv-coins {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: .5em;
+  margin: 0;
+  padding-block: 2px;
+  background: linear-gradient(105deg, transparent, #462274 28%, #301859 72%, transparent);
+  font: 700 max(14px,4cqw,12px / var(--sv-scale))/1 var(--font);
+  color: var(--vs-p2);
+}
+.sv-coins > span:last-child {
+  padding-left: .75em;
+  border-left: 1px solid #aa83dc;
+  color: #fff;
+}
+.sv-coin-stack { display: flex; isolation: isolate; }
+.sv-coin-stack .sv-coin + .sv-coin { margin-left: -10px; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .sv-coin-stack img { animation: sv-coin-in .25s ease-out both; }
+  body:not(.reduce-shake) .sv-coin-stack img + img { animation-delay: .18s; }
+}
+@keyframes sv-coin-in {
+  from { opacity: 0; transform: translateY(-7px) scale(.75); }
+  65% { opacity: 1; transform: translateY(1px) scale(1.08); }
+  to { opacity: 1; transform: none; }
+}
