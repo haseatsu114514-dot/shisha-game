@@ -3067,7 +3067,7 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   top: calc(744 / 976 * 100%);
   width: calc(80 / 384 * 100%);
   min-height: 52px;
-  height: calc(68 / 976 * 100%);
+  height: calc(86 / 976 * 100%);
   transform: translateX(-50%);
   touch-action: none;
   cursor: grab;
@@ -3076,10 +3076,10 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
 .sv-gacha-take::after {
   content: "";
   position: absolute;
-  top: 88%;
+  top: 70%;
   left: 37.5%;
   width: 25%;
-  height: 26%;
+  height: 20%;
   background: #ffeb7a;
   clip-path: polygon(0 0,50% 24%,100% 0,100% 22%,50% 46%,0 22%,0 54%,50% 78%,100% 54%,100% 76%,50% 100%,0 76%);
   animation: kk-take .8s ease-in-out infinite alternate;
