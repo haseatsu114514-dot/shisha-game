@@ -119,15 +119,23 @@ export function storyHint(votes, craft, rival, progress) {
     return { cause: "全員見送り・味は好評", action: "配合はそのまま 出来を磨こう" };
   }
   // 大きく負け、手持ちの葉をどう組んでも一票に届かない場合は、先に操作の助言を出す。
-  if (rival && progress && !votes.playerVotes && votes.rivalVotes >= 2 && needsMoreStoryWork(rival, progress, craft.score)) {
+  if (rival && progress && !votes.playerVotes && votes.rivalVotes >= 2 && needsMoreStoryWork(rival, progress, votes.score, craft.steps)) {
     const hint = workHint(craft.steps, undefined, note);
     if (rows.some(row => row.tasteLoss >= 6)) hint.cause += "　味にも差";
     return hint;
+  }
+  // 完全勝利用の一票が遠くても、まず過半数に届くための改善を伝える。
+  const gap = row => row.work + row.taste + row.feel;
+  const needed = Math.floor(votes.ballots.length / 2) + 1 - votes.playerVotes;
+  const closest = rows.sort((a, b) => gap(a) - gap(b)).slice(0, needed);
+  // 蒸らしを出来と同じ点まで上げれば必要な票が取れる時は、その工程を案内する。
+  if (closest.length && closest.every(row => row.steamLoss > 0 && row.steamLoss >= gap(row))) {
+    return workHint({ steam: craft.steps.steam });
   }
   // 出来×は、好物と吸い感が満点でもこの人から一票をもらえない印。
   if (votes.ballots.length && votes.ballots.every(v => v.marks?.some(([label, mark]) => label === "出来" && mark === "×"))) {
     return workHint(craft.steps, undefined, note);
   }
   const supporter = votes.ballots.find(v => v.winner === "hajime");
-  return lossHint(rows, craft, undefined, note && { ...note, supporter: supporter?.name });
+  return lossHint(closest, craft, undefined, note && { ...note, supporter: supporter?.name });
 }
