@@ -38,6 +38,7 @@ from pathlib import Path
 
 JST = timezone(timedelta(hours=9))
 BUILD_META = '<meta name="suien-build" content="dev" data-built="">'
+VS_PUBLIC_URL = "https://double-apple-shrine.github.io/vs/"
 
 # CSS が script の実行を止める前に、初回の版確認だけ開始する。
 # 失敗時も Promise を解決し、起動側の既存の復帰処理に任せる。
@@ -145,6 +146,18 @@ def trim_css(text: str) -> str:
     return CSS_TRIM.sub(lambda m: m[1] or ((" " if re.sub(r"/\*.*?\*/", "", m[2], flags=re.S) else "") if m[2] else "/**/"), text)
 
 
+def stamp_versus_links(js: Path) -> None:
+    """配布用のリンクだけを公開入口に向ける。対戦APIの許可元と本編のURLは変えない。"""
+    # 対戦の招待・挑戦状・戦績・会話の共有。後から付ける #room や #ghost はそのまま。
+    # 起動用バンドル、遅延チャンク、版なしのフォールバックを同じ入口に揃える。
+    for pattern in ("versus/*.js", "bundle/versus*.js", "bundle/vs-*.js"):
+        for file in js.glob(pattern):
+            source = file.read_text(encoding="utf-8")
+            public = source.replace('new URL("versus.html",', f'new URL("{VS_PUBLIC_URL}",')
+            if source != public:
+                file.write_text(public, encoding="utf-8")
+
+
 def stamp(site: Path, build: str, built_at: str) -> None:
     remake = site / "remake"
     index = remake / "index.html"
@@ -155,6 +168,8 @@ def stamp(site: Path, build: str, built_at: str) -> None:
     # 起動バンドルは公開時に build_js_bundle.mjs が作る（コミットしない）。無いまま公開すると起動しない
     if not (remake / "js" / "bundle" / "main.js").is_file():
         sys.exit("stamp_deploy: remake/js/bundle/main.js が無い（先に node remake/tools/build_js_bundle.mjs）")
+    if (remake / "versus.html").is_file():
+        stamp_versus_links(remake / "js")
     shutil.copytree(remake / "js", remake / js_dir, dirs_exist_ok=True)
     # VSの入口は公開版にだけ適用。無版のフォールバックには元のモジュールを残す。
     for bundled, source in (("versus-entry.js", "entry.js"), ("versus-menu.js", "duel-menu.js")):
@@ -221,6 +236,11 @@ def stamp_trial_page(page: Path, remake: Path, build: str, built_at: str) -> Non
     html = html.replace(BUILD_META, build_tag(build, built_at))
     if page.name == "versus.html":
         html = bundle_versus_styles(html, remake)
+        # アプリ内ブラウザの「URLをコピー」にも招待情報を引き継ぐ。
+        html = html.replace(
+            'const url = new URL(location.href);',
+            f'const url = new URL(location.search + location.hash, "{VS_PUBLIC_URL}");',
+        )
     html = html.replace('<script src="js/page-boot.js"', f'<script src="js/page-boot.js?v={build}"')
     html = version_asset_refs(html, "", remake, build)
     # 版確認と並行で取得だけを始める。起動の可否は引き続き page-boot.js が決める。
