@@ -244,7 +244,7 @@
     --mark-bronze: #bd6b30; --mark-silver: #8494b0; --mark-gold: #dc9d00; --mark-platinum: #a27bf0; --mark-violet: #8d5be0; --mark-blue: #3f86dc; --mark-amber: #cf7d1c; --mark-pink: #e25c9e; display: grid; align-content: start; }
   & .gal-award-summary {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--u); padding: calc(1.2 * var(--u)) calc(1.35 * var(--u)); border: var(--dot) solid var(--hairline); border-radius: calc(2 * var(--dot)); background: white; color: inherit;
-    & strong { color: inherit; font: 700 var(--t-l)/1 var(--font); letter-spacing: 0; white-space: nowrap; & b { color: var(--vt-violet); font: italic 900 calc(3.1 * var(--u))/1 var(--vt-poster); } }
+    & strong { --ja-gap: 0em; color: inherit; font: 700 var(--t-l)/1 var(--font); letter-spacing: 0; white-space: nowrap; & b { color: var(--vt-violet); font: italic 900 calc(3.1 * var(--u))/1 var(--vt-poster); } }
     & .gal-award-claim { flex: 1 1 100%; }
   }
   & .gal-award-tiers { display: flex; flex-wrap: nowrap; gap: calc(1.1 * var(--u)); & span { gap: .25em; color: inherit; font: 700 var(--t-s)/1 var(--font); } & svg { width: 1.6em; height: 1.6em; } }
@@ -280,6 +280,9 @@
     & .gal-award-body { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .15em .5em; padding-left: calc(.9 * var(--u)); }
   }
   & .gal-award-detail[open] > .gal-award-toggle { background: none; }
+  /* 札の地は外側（.gal-award）が持つ。押している間は札ごと暗くする */
+  & .gal-award:has(> .gal-award-detail > .gal-award-toggle:active) { filter: var(--vt-press); }
+  & .gal-award-toggle:active { filter: none; }
   & .gal-award-name { color: inherit; font: 700 max(calc(14 * var(--dot)), calc(1.6 * var(--u)))/1.35 var(--font); }
   & .gal-award-facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .1em .9em; font: 700 var(--t-s)/1.45 var(--font); }
   & .gal-award-tier { display: inline-flex; align-items: center; gap: .2em; color: var(--award-c); font: inherit; letter-spacing: 0; }
