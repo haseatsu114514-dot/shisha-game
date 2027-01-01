@@ -149,7 +149,7 @@ function discharge(ctx, four, colors) {
 
 // シーシャの紋を抜けると、同じ選手・同じ順序の顔と名札が同時に入る。
 // 名札の本体は後段にあるので読み上げは重複させない。
-function overture(cast, title) {
+function lineup(cast) {
   const strips = cast.map(({ portrait, name, label, crest, tint }) => {
     const art = portrait?.cloneNode();
     if (art) {
@@ -165,12 +165,16 @@ function overture(cast, title) {
       ]),
     ]);
   });
+  return el("div.vs-lineup", { "aria-hidden": "true" }, [
+    ...strips,
+    el("img.vs-word", { src: MARK, alt: "" }),
+  ]);
+}
+
+function overture(cast, title, poster = false) {
   return el("div.vs-overture", [
     title?.card,
-    el("div.vs-lineup", { "aria-hidden": "true" }, [
-      ...strips,
-      el("img.vs-word", { src: MARK, alt: "" }),
-    ]),
+    !poster && lineup(cast),
     el("div.vs-shutter", { "aria-hidden": "true" }, [
       el("div.vs-clock", [
         el("img.vs-dial", { src: SCALE, alt: "" }),
@@ -251,20 +255,22 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
   if (mode === "off" || !layers.fx) return;
   const four = ids.length === 4, still = mode === "still";
   const duel = ids.length === 2 ? ids : null;
-  // 大会曲の150 BPMを基準にした演出。一対一も同じ8秒で、立ち絵は5.8秒に合わせる。
+  // 大会曲の150 BPMを基準にした演出。一対一も同じ8秒で、VSを5.8秒に合わせる。
   const title = chapter && tournamentTitle(chapter);
   const lead = still ? (title ? 1800 : 0) : gate + 240;
   const duration = still ? lead + 1800 : 8000;
   const colors = four ? CUP_COLORS : DUEL_COLORS;
   const cast = ids.map((id, i) => fighter(id, colors[i], id === profile?.id ? profile : undefined));
-  const intro = still ? title?.card : overture(cast, title);
+  // 水煙VSの名乗りは後段と同じポスターに直接入れる。音の起点になる時計の幕は共通。
+  const versusDuel = !!duel && document.body.classList.contains("versus");
+  const intro = still ? title?.card : overture(cast, title, versusDuel);
   const urls = [
     SMOKE_RING, MARK, MEDALLION, SCROLLS, FILIGREE, ...(still ? [] : [SCALE, NEEDLE]),
     ...(title?.urls || []), ...cast.flatMap(p => p.urls),
   ].filter(Boolean);
-  const clearCalls = !!duel && document.body.classList.contains("versus");
-  const audio = still ? null : createVersusAudio(chapter, { rushOnly: true, duel, clearCalls, skipNames: profile?.skipNames });
+  const audio = still ? null : createVersusAudio(chapter, { rushOnly: true, duel, clearCalls: versusDuel, skipNames: profile?.skipNames });
   const { node, canvas } = versusStage(cast, mode, intro, duration);
+  if (versusDuel && !still) node.classList.add("sv-poster-duel");
   if (skipLabel) node.append(el("span.sv-duel-skip", skipLabel));
   const events = new AbortController();
   const timers = [];
@@ -322,7 +328,7 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
         audio.start();
         // 水煙VSは曲の開始時に予約し、幕の描画が遅れても長い名前まで読み切る。
         // 音が揃わなければ幕が開くまで読み込みを待ち、開始の合図だけでも鳴らす。
-        const queued = clearCalls && audio.announce(impact / 1000, { requireAll: true });
+        const queued = versusDuel && audio.announce(impact / 1000, { requireAll: true });
         if (!queued && (duel || title)) later(async () => {
           await Promise.allSettled(shutter.getAnimations().map(a => a.finished));
           if (events.signal.aborted || !intro.isConnected || !canStart()) return;

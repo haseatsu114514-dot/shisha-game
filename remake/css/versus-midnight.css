@@ -476,6 +476,63 @@
 }
 @keyframes vs-coil { to { translate:0 -1%; opacity:.58; } }
 
+/* 一対一の名乗り。時計の幕が開いたら、同じ人物と札を最後まで残す。
+   audio.js のコール順は 1P → Versus → 2P。博士が先の時だけ語尾を0.2秒待つ。 */
+.sv-poster-duel { --versus-cue:1.8s; }
+.sv-poster-duel:has(> .vs-fighter:first-child[data-id="dr_charcoal"]) { --versus-cue:2s; }
+.sv-poster-duel .vs-fighter { --entry:1s; }
+.sv-poster-duel .vs-fighter:nth-child(2) { --entry:calc(var(--versus-cue) + .8s); }
+.sv-poster-duel .vs-overture { background:transparent; }
+
+/* 揺れ・閃光軽減時は同じ時刻にフェードだけで入る。静止表示には適用しない。 */
+body.versus .sv-poster-duel .vs-head { animation:vs-show .25s var(--entry) backwards; }
+body.versus .sv-poster-duel .vs-caption { animation:vs-show .24s calc(var(--entry) + .035s) backwards; }
+body.versus .sv-poster-duel .vs-plane::after { animation-delay:var(--entry); }
+body.versus .sv-poster-duel .vs-back { animation:sv-paper-light .38s var(--entry) backwards; }
+body.versus .sv-poster-duel .vs-back::before { animation:none; }
+body.versus .sv-poster-duel .vs-personal { animation:sv-paper-crest .48s var(--entry) backwards; }
+body.versus .sv-poster-duel[data-mode="calm"] .vs-personal { animation-name:sv-crest-fade; }
+body.versus .sv-poster-duel[data-mode="full"] .vs-head {
+  animation:sv-print-in .29s calc(var(--entry) - .07s) cubic-bezier(.12,.79,.24,1) backwards;
+}
+body.versus .sv-poster-duel[data-mode="full"] .vs-caption { animation-name:sv-label-in; }
+body.versus .sv-poster-duel[data-mode="full"] .vs-art { animation:sv-poster-push 6.4s var(--entry) linear both; }
+body.versus .sv-poster-duel[data-mode="full"] .vs-type {
+  animation:sv-gold-vs .34s calc(var(--impact) - .095s) cubic-bezier(.22,.7,.28,1) backwards;
+}
+body.versus .sv-poster-duel[data-mode="full"] .vs-volts {
+  animation:sv-edge-light calc(var(--impact) - var(--versus-cue)) var(--versus-cue) linear backwards;
+}
+body.versus .sv-poster-duel[data-mode="full"] .vs-cross {
+  animation:vs-flux .32s calc(var(--versus-cue) - .06s), vs-flux .36s calc(var(--gate) - .08s),
+    vs-flux .32s calc(var(--impact) - .06s);
+}
+/* 個人紋がない時も中央の共通紋を小さく保ち、暗幕で選手を隠さない。 */
+body.versus .sv-poster-duel[data-emblems="common"]::before { content:none; }
+body.versus .sv-poster-duel[data-emblems="common"] .vs-call { top:50%; }
+body.versus .sv-poster-duel[data-emblems="common"] .vs-emblem { --seat:1; --seat-opacity:.45; }
+body.versus .sv-poster-duel .vs-back:not(:has(.vs-personal))::before { opacity:.25; }
+@keyframes sv-paper-light { from { filter:brightness(.47) saturate(.8); } }
+@keyframes sv-paper-crest { from { opacity:1; scale:1; } }
+@keyframes sv-crest-fade { from { opacity:1; } }
+@keyframes sv-print-in {
+  from { opacity:0; transform:translateX(calc(28% * var(--side))); filter:brightness(2.1); }
+  60% { opacity:1; }
+}
+@keyframes sv-label-in { from { opacity:0; translate:calc(-33% * var(--side)) 0; } }
+@keyframes sv-poster-push { from { scale:.988; } to { scale:1.038; } }
+@keyframes sv-gold-vs {
+  from { scale:1.65; opacity:0; }
+  36% { scale:.91; opacity:1; }
+  74% { scale:1.035; }
+}
+@keyframes sv-edge-light {
+  from { opacity:0; }
+  6%, 57% { opacity:.72; }
+  14%, 48% { opacity:.18; }
+  76% { opacity:.42; }
+}
+
 /* 対戦モードの一騎打ちだけに、選手選択の印を再掲。 */
 .versus .battle-vs[data-count="2"] .vs-type img {
   content:url("../img/ui/versus/clash.svg");
