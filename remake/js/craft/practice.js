@@ -31,30 +31,37 @@ function practiceCareReview(cs, round) {
 }
 
 // 日常の一台勝負と水煙VSが同じ手順で提供する。調整・練習の記録は呼び出し側だけで行う。
-export async function makeToServing(cs, { adjustments = false, checkCurrent = () => {}, onStep, review, signal } = {}) {
+export async function makeToServing(cs, { adjustments = false, checkCurrent = () => {}, onStep, review, signal, waitForOpponent } = {}) {
   openBench(cs, { steps: adjustments ? CRAFT_STEPS : CRAFT_STEPS.filter(([id]) => !id.startsWith("care")) });
   await waitBenchReady(cs);
   checkCurrent();
   await stepSetup(cs);
   checkCurrent();
   await stepWater(cs, signal);
+  if (waitForOpponent) await waitForOpponent("water");
   checkCurrent();
   const confirmed = await stepMix(cs, signal);
+  if (confirmed !== false && waitForOpponent) await waitForOpponent("mix");
   checkCurrent();
   if (confirmed === false) return false;
   onStep?.("mix", cs);
   await stepPack(cs, signal);
+  if (waitForOpponent) await waitForOpponent("pack");
   checkCurrent();
   await runHoles(cs);
+  if (waitForOpponent) await waitForOpponent("holes");
   checkCurrent();
   await stepPlace(cs);
   checkCurrent();
   await runHeat(cs);
+  if (waitForOpponent) await waitForOpponent("heat");
   checkCurrent();
   onStep?.("heat", cs);
   await stepSteamTime(cs);
+  if (waitForOpponent) await waitForOpponent("timer");
   checkCurrent();
   await runSteamDodge(cs);
+  if (waitForOpponent) await waitForOpponent("steam");
   checkCurrent();
   await runPull(cs, { review });
   checkCurrent();

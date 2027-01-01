@@ -3,6 +3,9 @@ import { duelStage, FIGHTER_NAMES } from "./rules.js";
 import { fetchRoom } from "./room-api.js";
 import { validBench } from "./duel-panel.js";
 
+export const ROOM_STAGES = { water: "水入れ", mix: "配合", pack: "詰め", holes: "穴あけ", heat: "炭焼き", timer: "蒸らし", steam: "雑念回避", pull: "吸い出し" };
+export const ROOM_PARTS = Object.keys(ROOM_STAGES);
+
 // 合言葉は部屋の入口。自分の席に戻る鍵は招待URLに載せず、このタブだけに持つ。
 const KEY = "suien_versus_room_v2";
 export const validCode = code => typeof code === "string" && /^[A-HJ-NP-Z2-9]{6}$/i.test(code.trim());
@@ -143,9 +146,10 @@ export async function openRoom(action, body) {
   }
   window.addEventListener("offline", interrupt);
   document.addEventListener("visibilitychange", onVisibility);
-  let queue = Promise.resolve();
+  let queue = Promise.resolve(), checkPace;
   function dispose() {
     disposed = true;
+    checkPace?.();
     listener = null;
     window.removeEventListener("offline", interrupt);
     document.removeEventListener("visibilitychange", onVisibility);
@@ -212,6 +216,7 @@ export async function openRoom(action, body) {
         stopIfEnded(error);
         throw e;
       } finally {
+        checkPace?.();
         if (!disposed && queue === pending) timer = setTimeout(poll, 1200);
       }
     });
@@ -249,8 +254,32 @@ export async function openRoom(action, body) {
       progress = { step, grade: grade || undefined };
       if (moved) poll();
     },
+    // 次へ進んでよいのは、相手が今終えたパートに入ってから。機材選びはパート0。
+    // 進捗は部屋の定期取得で再判定する。表示用の「離席中」等で到達済みの工程を巻き戻さない。
+    waitForOpponent(finished, onWait) {
+      if (disposed) return;
+      // 描画を挟まなかった工程も相手に知らせる。互いに未通知のまま待つのを防ぐ。
+      if (progress?.step !== finished) this.step(finished);
+      return new Promise(resolve => {
+        checkPace = () => {
+          const other = state.players[1 - state.side];
+          if (disposed || other.submitted || ROOM_PARTS.indexOf(other.step) >= ROOM_PARTS.indexOf(finished)) {
+            checkPace = null;
+            resolve();
+          } else {
+            onWait(other);
+          }
+        };
+        checkPace();
+      });
+    },
+    requestLeave() {
+      // 待機を解除して制作を中断し、通常の退室経路で一度だけ leave を送る。
+      endedSeat.abort("left");
+      dispose();
+    },
     async close() {
-      if (endedSeat.signal.aborted) return;
+      if (endedSeat.signal.aborted && endedSeat.signal.reason !== "left") return;
       dispose();
       forget(seat);
       const { round, side, phase } = state;

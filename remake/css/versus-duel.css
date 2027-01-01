@@ -1400,3 +1400,17 @@ body:has(.vd-bubble[data-seat="1"]:not(:empty)) .sv-dr-player.is-winner[data-sea
 @keyframes vd-wink { from { scale: .78; rotate: -12deg; } 44% { rotate: 9deg; } 76% { rotate: -5deg; } }
 @keyframes vd-flinch { from { translate: 0 -9%; } 30% { translate: -6% 3%; } 65% { translate: 5% 0; } }
 @keyframes vd-hop { from { scale: .7; } 50% { translate: 0 -7%; scale: 1.05; } 78% { translate: 0 2%; } }
+
+/* 友達対戦で1パート先を終えた時。背後の作業台は次の工程まで操作させない。 */
+.vd-part-wait {
+  box-sizing: border-box; width: min(90vw, 352px); padding: 24px 12px 16px; text-align: center;
+  border: 2px solid #b192ff; border-radius: 18px; background: radial-gradient(ellipse at top, #542674, #241039 80%);
+  color: #fff; font: 700 16px/1.5 var(--font); pointer-events: auto;
+}
+.vd-part-wait::backdrop { background: #100928b8; }
+.vd-part-wait strong { color: #ffe475; font-size: 21px; }
+.vd-part-wait p { margin: 12px auto; width: fit-content; padding: 4px 16px; border-radius: 8px; background: #170c30; color: #75f4df; }
+.vd-wait-exit {
+  margin-top: 18px; min-height: 44px; padding: 0 24px; border: 1px solid #b192ff; border-radius: 12px;
+  font: inherit; color: #fff; background: #321b4d;
+}
