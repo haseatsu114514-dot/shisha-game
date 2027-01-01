@@ -114,7 +114,7 @@ export async function fight(rival, progress, retry, sound, onPause) {
   const votes = judge(rival, progress, craft);
   const runoff = votes.playerVotes === votes.rivalVotes;
   const won = runoff ? Math.random() < .5 : votes.playerVotes > votes.rivalVotes;
-  return { ...votes, mix: craft.mix, failed: craft.failed, hint: won ? null : storyHint(votes, craft), won, runoff };
+  return { ...votes, mix: craft.mix, failed: craft.failed, hint: won ? null : storyHint(votes, craft, rival, progress), won, runoff };
 }
 
 // 開票中の顔札と、結果から読み返す票で同じ絵を使う。

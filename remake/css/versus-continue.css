@@ -88,6 +88,11 @@
     text-shadow: none;
     transform: skew(-12deg);
   }
+  &[data-phase="gameover"] .svc-clock span {
+    font-size: max(4.2cqw, 12px / var(--sv-scale));
+    letter-spacing: .02em;
+    text-indent: 0;
+  }
   & .svc-clock b {
     display: block;
     font: 900 24cqw/1.15 var(--font);

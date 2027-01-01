@@ -663,6 +663,13 @@
   background: linear-gradient(90deg, transparent 8%, #826595, transparent 92%) center top / 100% 1px no-repeat;
 }
 
+.sv-env-note[role="status"] strong { color: #fff1c2; }
+.versus .sv-direct {
+  color: #ffe275;
+  font-weight: 900;
+  text-underline-offset: .17em;
+}
+
 /* 四店に出かける朝の手紙。対戦相手を選ぶ画面と同じ縦枠に一枚で収める。 */
 .sv-letter {
   position: fixed;

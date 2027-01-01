@@ -118,7 +118,9 @@ export function markGenreTabs(judges, tabs) {
   const empty = list.querySelector(":scope > span");
   const favorites = hot.length ? hot : liked;
   const level = hot.length ? "大人気" : "人気";
-  const overview = judges.some(guest => guest.id === "balance") ? "半分先生の条件は「審査員」へ"
+  const balance = judges.some(guest => guest.id === "balance");
+  if (balance) list.parentElement.classList.add("sv-half");
+  const overview = balance ? "半分先生の注文"
     : favorites.length > 2 ? level + "の味から選んでみよう"
     : favorites.length ? favorites.join("・") + "が" + level
     : "審査員の好みをチェック";
@@ -127,7 +129,8 @@ export function markGenreTabs(judges, tabs) {
   function explain() {
     const detail = details.get(tabs.querySelector('[aria-pressed="true"]')?.dataset.genre);
     hint.textContent = detail || overview;
-    action.textContent = detail ? "葉をタップで＋1g" : "味で絞る → 葉をタップで＋1g";
+    action.textContent = balance ? "果物2種を6gずつ・吸い感は普通"
+      : detail ? "葉をタップで＋1g" : "味で絞る → 葉をタップで＋1g";
   }
   queueMicrotask(explain); // 棚が選択中の味を復元した後に読む。
   tabs.addEventListener("click", explain);

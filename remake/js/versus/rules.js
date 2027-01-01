@@ -56,7 +56,7 @@ const shops = [
       { person: guests["friends-b"][0], alias: "ブロンドマン", flavor: "chocolate", comment: "ブロンドリーフこそ至高 バレンタインの甘い香りも ブロンドに合うんだ",
         weights: WEIGHTS.taste, offset: .25, feel: "重い", taste: { sweet: "大好き", deep: "苦手" },
         treat: "チョコだ！ ブロンドリーフに こんなに合うとはね！", hit: "甘くておいしい！ ブロンドリーフこそ至高！",
-        win: "ブロンドリーフじゃないのに また吸いたくなる", lose: "なるさんの台のほうが ブロンドリーフが輝いてるな",
+        win: "いつもの甘さとは違うのに また吸いたくなる", lose: "なるさんの台のほうが ブロンドリーフが輝いてるな",
         spoiled: "落ち着きすぎて ブロンドの髪まで くすむところだった" },
       { person: guests["train-b"][1], alias: "自称オーナーと仲良い", flavor: "mint", comment: "なるとは古い仲でね 歯みがきのあとみたいに 口の中に風が吹く味が好きなんだ",
         weights: WEIGHTS.tech, offset: 0, feel: "普通", taste: { fresh: "大好き" },
@@ -119,7 +119,7 @@ const shops = [
         weights: WEIGHTS.tech, offset: .25, feel: "重い", taste: { fresh: "大好き", sweet: "苦手" },
         treat: "レモン 濃スギィ！ いいゾ〜これ",
         win: "やりますねぇ いい煙だ", lose: "…多少はね？ 総督の台こそ 王道を往く味だ",
-        spoiled: "果物 ゆるスギィ！ もう炭のことしか考えられない" },
+        spoiled: "甘スギィ！ もう炭のことしか考えられない" },
     ],
   },
   {
@@ -281,6 +281,32 @@ export const popularity = (judges, taste) => judges.reduce((sum, guest) => sum +
 /** いちばん好きな味。 */
 export const favoriteTaste = guest => ["大好き", "好き"].flatMap(level => Object.keys(guest.taste).filter(id => guest.taste[id] === level))[0];
 
+const tasteScore = liking => Math.max(TASTE.worst, Math.min(TASTE.best, TASTE.slope * (liking - TASTE.even)));
+
+// 敗因の助言だけに使う。今出せる葉で吸い感満点、味と好物もそれぞれ最大と見積もる。
+// 同じ一台で同時に満たせない条件も足し、配合や吸い感だけで挽回できる可能性を残す。
+export function needsMoreStoryWork(rival, progress, score) {
+  if (!Number.isFinite(score)) return false;
+  const leaves = (progress.flavors ?? []).filter(id => Object.hasOwn(LEAF_TASTES, id));
+  if (!leaves.length || !rival.judges.length) return false;
+  const stock = new Set(leaves);
+  const need = lineFor(rival, progress);
+  return rival.judges.every(guest => {
+    const hasTreat = stock.has(guest.flavor);
+    const bestLiking = Math.max(...leaves.map(id => {
+      const tastes = LEAF_TASTES[id];
+      return tastes.reduce((sum, taste) => sum + preference(guest, taste), 0) / tastes.length;
+    }));
+    const taste = hasTreat && isGift(guest) ? TASTE.best : tasteScore(bestLiking);
+    const weights = judgeWeights(guest);
+    const tasteLoss = (TASTE.best - taste) * weights.taste / weights.tech * STORY_TASTE_WEIGHT;
+    const around = !isFinalBattle(rival.id) && rival.judges.some(other =>
+      other !== guest && isGift(other) && stock.has(other.flavor)) ? TREAT.around : 0;
+    const maximum = score + PREFERENCE_BONUS + (hasTreat ? treatOf(guest) : 0) + around - tasteLoss;
+    return maximum < need - 1e-8;
+  });
+}
+
 /** 一台に占める四つの味の割合。 */
 function tasteShare(mix) {
   const share = Object.fromEntries(Object.keys(GENRES).map(taste => [taste, 0]));
@@ -298,7 +324,7 @@ export function appraise(guest, { score, feel, resistance, mix }) {
   const treat = treated(guest, mix), gift = treat && isGift(guest);
   const w = judgeWeights(guest);
   const draw = drawPoints(guest, feel, resistance);
-  const taste = gift ? TASTE.best : Math.max(TASTE.worst, Math.min(TASTE.best, TASTE.slope * (liked - TASTE.even)));
+  const taste = gift ? TASTE.best : tasteScore(liked);
   return {
     share, treat, work: score, feel: draw, taste,
     feelLoss: (DRAW_MAX - draw) * w.draw / w.tech,

@@ -18,9 +18,10 @@ import { castArt, castName } from "./cast.js";
 import { victoryMark } from "./victory-mark.js";
 import { FINAL, TRUE_FINAL, RIVALS, rivalsForRound, FLAVORS, nextRound, loadProgress, canSelectFighter, level, levelGain,
   nextOpponent, completeMatch, awardCoins, isFinalBattle, storyBoss, lossCount, SSS_SCORE } from "./rules.js";
-import { maybeTutorial, openGacha } from "./gacha.js";
+import { maybeTutorial, openGacha, shopReward } from "./gacha.js";
 import { coinIcon, coinReward } from "./coins.js";
 import { VS_OFFICIAL_X_URL } from "./links.js";
+import { canSaveHere, showSaveGuide } from "./save-guide.js";
 import { roomOrigin, roomStatus } from "./room-api.js";
 
 installRotateGuard();
@@ -161,6 +162,7 @@ async function warmSelection() {
 }
 const sizes = root.querySelector(".sv-size");
 const titleNotes = root.querySelector(".sv-title-notes");
+showSaveGuide(titleNotes?.querySelector(".sv-env-note"));
 const officialX = titleNotes?.querySelector(".sv-official-x");
 if (officialX) officialX.href = VS_OFFICIAL_X_URL;
 let invite;
@@ -172,6 +174,8 @@ async function roomsAvailable() {
 }
 const free = el("button.sv-free", { type: "button" }, [el("span", "対戦モード")]);
 function syncInvite() {
+  const direct = titleNotes?.querySelector(".sv-direct");
+  if (direct) direct.hash = location.hash;
   invite = roomOrigin === null ? null : /^#room=([a-z0-9]{6})$/i.exec(location.hash)?.[1];
   if (invite) free.dataset.invite = "1";
   else delete free.dataset.invite;
@@ -808,6 +812,7 @@ function result(rival, match, prev, saved, game) {
   const up = level(prev) < lv;
   const refresh = refreshGain(prev, progress.xp);
   const winner = won ? "hajime" : rival.id;
+  const reward = won && rival.reward && shopReward(progress, rival);
   const clear = won && rival.id === TRUE_FINAL.id;
   // 最後の結果だけ、ボタンの下の線が尽きたらエンディングへ。投票を閉じた後は改めて8秒取る。
   const bar = clear && el("i.sv-bonus-time", { "aria-hidden": "true" });
@@ -844,17 +849,18 @@ function result(rival, match, prev, saved, game) {
         won ? victoryMark(clear ? "全員撃破！" : match.perfect ? "完全勝利" : "勝利") : "敗北"]),
     ]),
     scorePanel(rival, match, game, reviewing, match.hint?.guest),
-    won && rival.reward && el("div.sv-prize", [
+    reward && el("div.sv-prize", [
       el("span.sv-prize-art", { "aria-hidden": "true" }, [
         el("img.sv-prize-seal", { src: characterCrest(rival.id), alt: "" }),
         el("i.sv-prize-smoke"), el("i.sv-prize-smoke"),
         game.flavorPackageArt(rival.reward, 19, { unit: "cqw",
           fallback: () => el("img.sv-prize-fallback", { src: characterCrest(rival.id), alt: "" }) }),
       ]),
-      el("b.sv-prize-tag", { "aria-hidden": "true", text: "NEW FLAVOR" }),
+      el("b.sv-prize-tag", { "aria-hidden": "true", text: reward.owned ? "IN STOCK" : "NEW FLAVOR" }),
       el("div", [
-        el("small", rival.name + "の得意な味を獲得！"), el("strong", FLAVORS[rival.reward]),
-        progress.defeated.length === 1 && el("small", "ONE PANの3種も解禁！"),
+        el("small", reward.caption),
+        el("strong", FLAVORS[rival.reward]),
+        reward.bonus && el("small", reward.bonus),
       ]),
     ]),
     clear && el("div.sv-time", [
@@ -894,12 +900,12 @@ function result(rival, match, prev, saved, game) {
     portrait.onload = () => stage.querySelector(":scope > img")?.replaceWith(portrait);
     portrait.src = "img/ui/conversation_cutin/hajime_resolve.webp";
   }
-  if (won && rival.reward) game.markNewFlavor(rival.reward);
+  if (reward && !reward.owned) game.markNewFlavor(rival.reward);
   show(screen);
   if (won) music("win");
   const next = screen.querySelector(".sv-go");
   next.focus({ preventScroll: true });
-  if (maybeTutorial(progress)) void drawCards(true);
+  if (saved && maybeTutorial(progress) && canSaveHere()) void drawCards(true);
   if (clear) {
     next.append(bar);
     reviewing(false);

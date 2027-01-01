@@ -233,7 +233,7 @@ export const scenes = {
   dark_mecha: {
     brief: [0, 1, 3, 4, 5, 6],
     intro: [
-      ["dr_charcoal", "おかげで ついに完成したぞ！", "smile"],
+      ["dr_charcoal", "逢縁くん 見せたいものがある", "smile"],
       ["dark_mecha", "ゴゴゴ……ダークメカチャコール博士 降臨", "serious"],
       ["dr_charcoal", "それ作ったの 俺だもん", "smile"],
       ["hajime", "……なんで黒くしたんですか"],
@@ -274,7 +274,8 @@ export function winLines(id, outcome, brief) {
 // 各店の常連Bは、別の店でもらえる葉が好物。投票で実際に好物が当たり、票も得た時だけ拾う。
 function victoryLines(id, { ballots = [], perfect, runoff, lastShop }, brief) {
   const { win, briefWin, giftWin, escort } = scenes[id];
-  if (id === "dr_charcoal" || id === "dark_mecha") {
+  if (id === "dark_mecha") return brief ? [win[0]] : win;
+  if (id === "dr_charcoal") {
     let first = win[0];
     if (runoff) first = [id, "同票からの決選か ……私の負けだ もう一口だけいいかな", "smile"];
     else if (perfect) first = [id, "五人とも君か ……実は私も 君に一票だ", "smile"];
@@ -316,7 +317,7 @@ export function lossLines(id, outcome) {
     return [[id, failedReplies[id], reaction[2]], ["hajime", servingHints[failed]]];
   }
   const verdict = runoff && id === "dr_charcoal"
-    ? [id, "決選は私の勝ちだ ……同じ四人に 明日も聞いてみたいね", "serious"]
+    ? [id, "決選は私の勝ちだ ……同じ五人に 明日も聞いてみたいね", "serious"]
     : reaction;
   const improvement = retryThought(outcome);
   if (improvement) return [verdict, second, ["hajime", improvement]];
@@ -391,7 +392,7 @@ export const ending = {
     ["dr_charcoal", "一票ずつ 引き分けか ……今夜は 測らないでおこう", "smile"],
     ["hajime", "（勝負した人たちが みんな同じ煙の中にいる）", crowd],
     ["b", "今日の二回目 お願いします ……週14のうちの"],
-    ["tsumugi", "……博士戦の一台 カードにしました", "normal"],
+    ["tsumugi", "……最後の一台 カードにしました", "normal"],
     ["tsumugi", "……なくさないでください", "smile"],
     ["sumi", "はじめ ……この先は もっと広いぞ", "smile"],
     ["dr_charcoal", "黒いのは 試作にすぎない", "serious"],

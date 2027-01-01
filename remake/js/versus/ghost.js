@@ -1,5 +1,6 @@
 // SNSの挑戦状。顔は解放済みの選手から選べる。味の得手不得手は実際の作り手のもの。
 import { el } from "../core/util.js";
+import { canSaveHere, directLink } from "./save-guide.js";
 import { duelFaceUrl } from "./duel-face.js";
 import { expressionFrame } from "./duel-portraits.js";
 import { buildShareText, buildXIntentUrl, exportFilename, IMAGE_DOWNLOAD_STARTED,
@@ -259,7 +260,8 @@ function acceptChallenge({ show, sound }, ghost, current) {
       el("div.vg-ribbon", [el("img.g14logo", {src:"img/ui/versus/logo.svg",alt:"水煙VS"}),el("b","ゴーストからの挑戦状")]),
       banner(ghost),
       el("div.vg-speech", [el("bdi", ghost.name), ghost.card?.title ? el("strong",ghost.card.title) : "のミックス"]),
-      el("div.g14rules", ["記録にひとりで挑戦", el("b",format)]),
+      el("div.g14rules", [canSaveHere() ? "記録にひとりで挑戦"
+        : window.top === window ? "この画面では保存できません" : directLink("保存できません　別タブへ"), el("b",format)]),
       info, start, back,
     ]));
     start.focus({ preventScroll: true });
