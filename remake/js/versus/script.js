@@ -234,29 +234,29 @@ export const scenes = {
   dark_mecha: {
     brief: [0, 1, 3, 4, 5, 6, 7],
     intro: [
-      ["dr_charcoal", "紹介しよう 試作一号だ ……最後の記録に 付き合ってくれ", "smile"],
-      ["dark_mecha", "ゴゴゴ……ダークメカチャコール博士 降臨", "serious"],
+      ["dr_charcoal", "紹介するよ 試作一号だ ……これで 最後の記録がそろう", "smile"],
+      ["dark_mecha", "ゴゴゴ……ダークメカチャコール博士 起動完了", "serious"],
       ["dr_charcoal", "それ作ったの 俺だもん", "smile"],
       ["hajime", "……なんで角つけたんですか"],
       ["naru", "ダーク要素 いる？", "surprise"],
       ["adam", "……悪くない 威厳がある", "serious"],
-      ["dark_mecha", "次の課題は 花と果実の香りだ 重めに仕上げろ", "serious"],
+      ["dark_mecha", "課題ヲ通達スル 花ト果実ノ香リ 重メニ仕上ゲヨ", "serious"],
       ["hajime", "メカの博士にも 勝ちます！"],
     ],
     win: [
-      ["dark_mecha", "……計測不能 だが 負けは負けだ", "serious"],
-      ["dr_charcoal", "おかげで ついに完成したぞ！", "smile"],
+      ["dark_mecha", "……計測不能 再計測……不能 ワガ敗北ヲ認メル", "serious"],
+      ["dr_charcoal", "おかげで ついに完成したよ！", "smile"],
       ["naru", "……負けたのに 何がだよ", "surprise"],
       ["dr_charcoal", "こっちの話だよ ……ひとつ 聞いてもいいかな", "smile"],
       ["dr_charcoal", "同じ葉 同じ重さなのに どうして毎回 違うんだろうね", "serious"],
       ["hajime", "吸う人が 毎回 違いますから"],
       ["hajime", "だから 毎日 店に立つんです"],
-      ["dr_charcoal", "……それは 測れないな", "smile"],
+      ["dr_charcoal", "……それは 測れないね", "smile"],
       ["ageha", "待って 今のもう一回言って！ 撮るから！", "surprise"],
       ["hajime", "今度こそ 閉店です！"],
     ],
     loss: [
-      ["dark_mecha", "ゴゴゴ……まだ メカが上だ", "serious"],
+      ["dark_mecha", "ゴゴゴ……判定 メカガ上ダ", "serious"],
       ["naru", "機械に負けんな はじめ もう一台だ！", "excited"],
       ["hajime", "（花と果実を半分ずつ 重めで三人の好みに合わせよう）"],
     ],
@@ -285,7 +285,7 @@ export function winLines(id, outcome, brief) {
 // 決勝で、全員の票を取った時と、決選で勝った時だけの一言。
 const finalWins = {
   dr_charcoal: { perfect: "五人とも君か ……実は私も 君に一票だ", runoff: "同票からの決選か ……もう一口だけ いいかな" },
-  dark_mecha: { perfect: "五票とも はじめか ……計測不能だ", runoff: "同票 ……誤差の範囲だ だが 負けは負けだ" },
+  dark_mecha: { perfect: "五票 全テ ハジメ ……計測不能 敗北ヲ認メル", runoff: "同票 ……誤差ノ範囲 ダガ 敗北ヲ認メル" },
 };
 
 // 各店の常連Bは、別の店でもらえる葉が好物。投票で実際に好物が当たり、票も得た時だけ拾う。
@@ -319,7 +319,7 @@ const failedReplies = {
   adam: "葉ならまだある ……ダブルアップルでよければな",
   minto: "お客さん まだ誰も帰ってないよ？ もう一台いけるね♡",
   dr_charcoal: "ここで止めよう どこで手を打てたか 一緒に記録を見ようか",
-  dark_mecha: "ゴゴゴ……もう一台 計測する",
+  dark_mecha: "ゴゴゴ……計測中断 次ノ一台ヲ要求スル",
 };
 
 // 敗北時の最後の独白。味と吸い感が既に合っていたら、仕上げ方を振り返る。
