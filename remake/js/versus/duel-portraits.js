@@ -7,6 +7,9 @@ import { duelPortrait, selectionPortrait } from "./guests.js";
 // 博士の笑顔など、身を乗り出す表情は通常の顔枠から外れる。会話と同じ差分ごとの目の位置を使う。
 export function expressionFrame(character, face, portrait = selectionPortrait) {
   const src = face && portrait(character, face);
+  if (src && character === "kuraudo") return face === "serious"
+    ? { src, eye: [493, 219], side: 285, width: 904, unit: 285 }
+    : { src, eye: [370, 234], side: 400, width: 627, unit: 400 };
   const frame = src && faceFrame(character, "new");
   if (!frame) return null;
   const info = portraitInfo(character, face, "latest");
@@ -14,14 +17,14 @@ export function expressionFrame(character, face, portrait = selectionPortrait) {
   return { src, eye: pose ? [pose.x, pose.y] : frame.eye, unit: frame.unit, side: frame.box[2] };
 }
 
-// 元絵は896×1200、基準寸法は顔の一辺。
+// 基準寸法は顔の一辺。従来の立ち絵は幅896px。
 export function expressionArt(character, face, cls) {
   const frame = expressionFrame(character, face, duelPortrait);
   if (!frame) return null;
-  const { src, eye: [x, y], side } = frame;
+  const { src, eye: [x, y], side, width = 896 } = frame;
   return el("img.sv-cast" + cls, {
     alt: "", src, draggable: false, dataset: { character, face },
-    style: { "--x": x * 100 / 896, "--y": y * 100 / 896, "--h": side * 100 / 896 },
+    style: { "--x": x * 100 / width, "--y": y * 100 / width, "--h": side * 100 / width },
   });
 }
 
