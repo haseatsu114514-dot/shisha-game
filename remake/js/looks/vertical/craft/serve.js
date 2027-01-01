@@ -76,8 +76,9 @@ const arch = `<svg viewBox="0 0 300 450" fill="none" stroke="currentColor" aria-
 
 export function servingScene(cs, image, isService) {
   // 水煙VSも「提供」で進むが、審査前は完成した一台を見せる。
-  const serving = isService && cs.practiceKind !== "versus";
-  const blend = servedMixWords(cs);
+  const versus = cs.practiceKind === "versus";
+  const serving = isService && !versus;
+  const blend = versus ? "" : servedMixWords(cs);
   const soul = cs.mixInfo?.soulName;
   const signature = cs.mode !== "home" && soulBonus(cs) > 0;
   const ring = cs.mode === "tournament" && cs.pull?.smokeRings
