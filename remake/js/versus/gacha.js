@@ -1,3 +1,4 @@
+import { cabinetAudio } from "./kemking-audio.js";
 // 水煙VS。抽選は pullGacha、保存と画面遷移は openGacha、筐体は kemking.js。
 import { el } from "../core/util.js";
 import { FLAVORS, freshProgress } from "./rules.js";
@@ -15,11 +16,6 @@ function prizeText(prize) {
 }
 
 const GUARD_MS = 200;
-const hints = {
-  guide: "下を見てね！", pan: "下を見てね！", feed: "カードが出てくるよ！",
-  ready: "下に引くか タップ！", pulling: "下に引くか タップ！", release: "どんなカードかな？",
-};
-
 // クリア前も博士を分母に含める。最初から持つフレーバーは対象外。
 function completion(progress) {
   const initial = freshProgress().flavors;
@@ -29,7 +25,7 @@ function completion(progress) {
   return Math.floor(100 * got / (GACHA_CAST.length + flavors.length));
 }
 
-export function openGacha({ progress, save, sound, tutorial = false }) {
+export function openGacha({ progress, save, tutorial = false }) {
   return new Promise(resolve => {
     let current = progress;
     let releaseDraw;
@@ -40,8 +36,10 @@ export function openGacha({ progress, save, sound, tutorial = false }) {
     let guardUntil = 0;
     let closed = false;
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const king = cabinet({ setState, onTake: reveal, reduced });
-    const { card, prepare, flip } = awardCard();
+    const audio = cabinetAudio();
+    const king = cabinet({ setState, onResult: reveal, play: audio.play, reduced });
+    let reviewing = !!prizes.length;
+    const { card, prepare } = awardCard();
     const call = el("h2.kk-call");
     const tier = el("span.kk-tier");
     const message = el("p.sv-gacha-result", { role: "status" });
@@ -97,8 +95,8 @@ export function openGacha({ progress, save, sound, tutorial = false }) {
       batch.hidden = !idle || ten.count < 2;
       batch.disabled = !ten.canPull;
       batch.textContent = ten.count + "連（" + ten.cost + "コイン）";
-      hint.hidden = result || summary || !coach.hidden;
-      hint.textContent = idle ? reason || "「はじめる」を押してね" : hints[state] ?? "";
+      hint.hidden = !coach.hidden || !(idle || failed || state === "guide");
+      hint.textContent = idle ? reason || "「はじめる」を押してね" : "カードが でてくるよ！";
       greeting.hidden = state !== "greeting";
       message.hidden = !greeting.hidden;
       next.hidden = !summary && !(result && (speak || multiple));
@@ -110,21 +108,23 @@ export function openGacha({ progress, save, sound, tutorial = false }) {
       again.textContent = avail.canPull ? "もう1回（1コイン）" : avail.reason === "coins" ? "コイン不足" : "獲得済み";
     }
 
-    function reveal(from) {
+    function reveal() {
       if (!prize() || closed || writing) return;
       king.stop();
       const fighter = prize().kind === "character";
       call.textContent = fighter ? "参戦ッ！" : "入荷ッ！";
       tier.textContent = (fighter ? "レア" : "コモン") + (prizes.length > 1 ? " " + (index + 1) + "/" + prizes.length : "");
       message.textContent = prizeText(prize());
-      sound?.("confirm");
+      audio.stop();
+      audio.play(fighter ? "rare" : "common");
       setState("result");
-      if (!reduced) flip(from);
       (next.hidden ? back : next).focus({ preventScroll: true });
     }
 
     // まとめて開いても全ての札を見直せる。中断時は次回の入場で先頭から再表示する。
     function summary() {
+      reviewing = true;
+      audio.stop();
       call.textContent = "今回のカード";
       tier.textContent = prizes.length + "枚";
       message.replaceChildren(...prizes.map(row => el("span", [row.name, el("br")])));
@@ -157,25 +157,30 @@ export function openGacha({ progress, save, sound, tutorial = false }) {
     const blocked = () => closed || writing || Date.now() < guardUntil;
     async function startDraw(count) {
       if (blocked() || (state !== "idle" && (tutorial || again.hidden))) return;
+      const free = gachaAvailability(current).free;
       const drawn = pullGacha({ ...current, pendingGacha: undefined }, { count });
-      if (!drawn.prize || !await write(drawn.progress)) return;
+      if (!drawn.prize) return;
+      audio.stop();
+      audio.play("click");
+      if (!await write(drawn.progress)) return;
+      reviewing = false;
       prizes = drawn.prizes;
       index = 0;
-      sound?.("confirm");
+
       prepare(prize());
-      king.dispense();
+      king.dispense({ rare: prize().kind === "character", free });
       skip.focus({ preventScroll: true });
     }
 
     king.start.onclick = again.onclick = () => startDraw(1);
     batch.onclick = () => startDraw(10);
     skip.onclick = () => {
-      if (blocked()) return;
+      if (blocked() || skip.hidden) return;
       if (state === "result" || state === "greeting") summary();
       else reveal();
     };
     next.onclick = () => {
-      if (blocked()) return;
+      if (blocked() || next.hidden) return;
       if (state === "result" && prize().kind === "character" && greetingText(prize().id)) {
         greeting.replaceChildren(el("b", prize().name), el("p", greetingText(prize().id)));
         setState("greeting");
@@ -186,16 +191,21 @@ export function openGacha({ progress, save, sound, tutorial = false }) {
       else if (index + 1 < prizes.length) index++;
       else return summary();
       prepare(prize());
-      reveal();
+      if (reviewing) return reveal();
+      guardUntil = Date.now() + GUARD_MS;
+      audio.stop();
+      king.dispense({ rare: prize().kind === "character", quick: true });
+      skip.focus({ preventScroll: true });
     };
     back.onclick = async () => {
-      if (blocked()) return;
+      if (blocked() || back.hidden) return;
       const { pendingGacha, ...confirmed } = current;
       if (!await write(confirmed)) return;
       if (tutorial) return finish();
       prizes = [];
       index = 0;
       guardUntil = Date.now() + GUARD_MS;
+      audio.stop();
       setState("idle");
       focusStart();
     };
@@ -206,6 +216,7 @@ export function openGacha({ progress, save, sound, tutorial = false }) {
       if (closed || writing) return;
       closed = true;
       releaseDraw?.();
+      audio.destroy();
       king.destroy();
       if (dialog.open) dialog.close();
       dialog.remove();

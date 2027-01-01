@@ -3039,7 +3039,7 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
 }
 .kk-machine { position: absolute; width: 100%; aspect-ratio: 384/976; transform-origin: top center; }
 .kk-machine.down { transform: scale(var(--zoom)) translateY(calc(-405 / 976 * 100%)); }
-.kk-machine.pan { transition: transform 1020ms cubic-bezier(.36,0,.22,1); }
+.kk-machine.pan { transition: transform 600ms cubic-bezier(.36,0,.22,1); }
 .sv-gacha img { display: block; -webkit-user-drag: none; pointer-events: none; image-rendering: auto; }
 .kk-layer, .sv-gacha-card img, .kk-front, .kk-foil { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sv-gacha .kk-layer:first-child { image-rendering: pixelated; }
@@ -3073,7 +3073,7 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   white-space: nowrap;
 }
 .kk-fee em { color: #ff6251; font-style: normal; margin-right: .25em; }
-.sv-gacha-start, .sv-gacha-take { position: absolute; left: 50%; transform: translate(-50%, -50%); }
+.sv-gacha-start { position: absolute; left: 50%; transform: translate(-50%, -50%); }
 .sv-gacha-start { top: calc(347 / 976 * 100%); width: 60%; height: calc(56 / 976 * 100%); }
 .sv-gacha-start b {
   position: absolute;
@@ -3110,30 +3110,59 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   aspect-ratio: 50/72;
 }
 .kk-slide { width: 100%; transform: translateY(-100%); }
-.sv-gacha .sv-gacha-take {
-  /* 金具から指先の案内まで触れる。小さい端末でも表の絵と当たり判定を独立させる。 */
-  top: calc(744 / 976 * 100%);
-  width: calc(80 / 384 * 100%);
-  min-height: 52px;
-  height: calc(86 / 976 * 100%);
-  transform: translateX(-50%);
-  touch-action: none;
-  cursor: grab;
+.feeding .kk-slide { transform: none; animation: kk-feed 350ms linear; }
+@keyframes kk-feed { from { transform: translateY(-100%); } }
+.kk-lights {
+  position: absolute;
+  left: 14.32%;
+  top: 72.13%;
+  width: 9.9%;
 }
-.sv-gacha .sv-gacha-take:active { cursor: grabbing; }
-.sv-gacha-take::after {
+.kk-lights + .kk-lights { left: 75.8%; }
+.kk-lights i {
+  display: block;
+  aspect-ratio: 38/13;
+  background: #ffed67;
+  clip-path: polygon(5% 0,50% 76%,95% 0,100% 24%,50% 100%,0 24%);
+  opacity: 0;
+}
+.lit .kk-lights i { animation: kk-light 240ms 305ms; }
+.lit .kk-lights i:nth-child(2) { animation-delay: 395ms; }
+.lit .kk-lights i:nth-child(3) { animation-delay: 485ms; }
+@keyframes kk-light { 30%,60% { opacity: 1; } }
+.kk-ring {
+  display: none;
+  position: absolute;
+  left: 39%;
+  top: 76%;
+  width: 22%;
+  aspect-ratio: 1.65;
+  border-radius: 50%;
+  transform: translateY(28%);
+}
+.kk-ring::before, .kk-ring::after {
   content: "";
   position: absolute;
-  top: 70%;
-  left: 37.5%;
-  width: 25%;
-  height: 20%;
-  background: #ffeb7a;
-  clip-path: polygon(0 0,50% 24%,100% 0,100% 22%,50% 46%,0 22%,0 54%,50% 78%,100% 54%,100% 76%,50% 100%,0 76%);
-  animation: kk-take .8s ease-in-out infinite alternate;
+  inset: 0;
+  border-radius: 49% 51% 46% 54%;
+  box-shadow: 0 0 6px 3px #fff9dd, inset 0 0 6px 3px #fff9dd, 0 0 14px 6px #ffb02c;
+  border: 3px solid #ffe071;
+  filter: blur(1px);
+  clip-path: inset(-60% 50% -60% -60%);
+  --drift: -38%;
 }
-@keyframes kk-take { to { translate: 0 24%; } }
-.sv-gacha[data-state="pulling"] .sv-gacha-take::after { visibility: hidden; }
+.kk-ring::after {
+  clip-path: inset(-60% -60% -60% 50%);
+  --drift: 38%;
+}
+.smoke .kk-ring { display: block; }
+.smoke .kk-ring::before, .smoke .kk-ring::after { animation: kk-puff 640ms ease-out both; }
+@keyframes kk-puff {
+  0% { transform: translateY(-48%) scale(.18); opacity: 0; }
+  35% { transform: scale(.93); opacity: 1; }
+  58% { transform: scale(1); opacity: 1; }
+  100% { transform: translate(var(--drift), -15%) scale(1.28); opacity: 0; filter: blur(6px); }
+}
 .kk-award {
   position: absolute;
   inset: 0;
@@ -3169,7 +3198,7 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   mask: var(--foil) center / 100% 100% no-repeat;
   background: linear-gradient(116deg,transparent 34%,#53faff55 42%,#ffeb80aa 46%,#fffe 49%,#ea93ff99 53%,#9bfcfd66 56%,transparent 62%) 100% 50% / 360% 100%;
   mix-blend-mode: screen;
-  animation: kk-shine 3.4s ease-in-out infinite;
+  animation: kk-shine 720ms ease-in-out both;
 }
 @keyframes kk-shine { 0% { background-position-x: 100%; } 72%, 100% { background-position-x: 0%; } }
 .sv-gacha-result, .sv-gacha-greeting {
@@ -3228,6 +3257,6 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
 .kk-street { background: url("../img/ui/versus/midnight.svg") center bottom / 100% 100% no-repeat; flex: 1 0 0; max-height: max(0px,100cqh - 186cqw); }
 @media (prefers-reduced-motion: reduce) {
   .kk-machine.pan { transition: none; }
-  .sv-gacha-take::after { animation: none; }
+  .feeding .kk-slide, .lit .kk-lights i, .smoke .kk-ring::before, .smoke .kk-ring::after { animation: none; }
   .kk-foil { animation: none; background-position-x: 50%; opacity: .34; }
 }
