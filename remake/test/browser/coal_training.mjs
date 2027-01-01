@@ -10,7 +10,7 @@ const root = path.resolve(fileURLToPath(new URL("../../../", import.meta.url)));
 const output = path.resolve(root, process.env.COAL_ARTIFACTS || ".codex/artifacts/coal-694");
 fs.mkdirSync(output, { recursive: true });
 const missing = new Set(), results = [];
-const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
+const mime = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2" };
 // #2136: the default paper theme uses its own dialogue frame and gothic name font.
 const vnAssets = ["/remake/img/ui/paper/dialogue.webp", "/remake/fonts/NotoSansJP-Core.woff2", "/remake/fonts/NotoSansJP-Bold.woff2"];
 const server = http.createServer((req, res) => {
@@ -45,7 +45,7 @@ try {
     await context.route("**/*", route => {
       const u = new URL(route.request().url());
       // Heat sprites and the adopted VN frame/font are local. Other media remains blocked.
-      const allowed = /\.(html|js|css|json)$/.test(u.pathname) || /\/img\/ui\/making\/heat_[^/]+\.webp$/.test(u.pathname) || vnAssets.includes(u.pathname);
+      const allowed = /\.(html|m?js|css|json)$/.test(u.pathname) || /\/img\/ui\/making\/heat_[^/]+\.webp$/.test(u.pathname) || vnAssets.includes(u.pathname);
       return u.origin === origin && (allowed || u.pathname.endsWith("/")) ? route.continue() : route.abort();
     });
     const page = await context.newPage(), errors = [], vnResponses = new Map();
@@ -221,6 +221,8 @@ try {
     await savePortrait(page.locator(".stove"), { path: path.join(output, label + "-before.png") });
     await oldStyle.evaluate(n => n.remove());
     await page.locator(craftCss).evaluate(n => { n.disabled = false; });
+    // 戻したCSSは読み直しになるので、効いてから光を確かめる
+    await page.waitForFunction(css => document.querySelector(css)?.sheet, craftCss);
     await savePortrait(page.locator(".stove"), { path: path.join(output, label + "-after.png") });
     const glow = await page.locator(".coal.pikan").first().evaluate(n => ({
       filter: getComputedStyle(n.querySelector(".coal-sprite")).filter,
