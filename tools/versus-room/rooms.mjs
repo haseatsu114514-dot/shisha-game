@@ -182,7 +182,10 @@ export function createRooms(rooms = new Map()) {
     // 再送や前の試合で遅れた通知で次の一台を上書きしない。
     if (action !== "state") {
       check(Number.isSafeInteger(data.round) && data.round > 0 && data.round <= room.round);
-      if (data.round < room.round) return snapshot(room, side, now);
+      // 再戦が成立する直前の画面からの退室だけ、次戦の準備前まで受け付ける。
+      const leavingRematch = action === "leave" && data.afterRematch === true
+        && data.round + 1 === room.round && room.start === null && !self.ready;
+      if (data.round < room.round && !leavingRematch) return snapshot(room, side, now);
     }
     // 離席や再読み込みからの復帰後、最初の工程通知までは前の評価を出さない。
     if (now - self.last >= ONLINE || (action === "state" && data.resume === true)) self.grade = null;
