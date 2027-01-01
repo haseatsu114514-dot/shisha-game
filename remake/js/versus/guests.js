@@ -47,7 +47,7 @@ export const visitors = {
     },
     {
       id: "mashiro", name: "ましろ", who: "姉妹店の店員",
-      talk: [["mashiro", "僕は作る側だから 今日は見学です", "normal"]],
+      talk: [["mashiro", "僕は作る側だから 今日は見学だよぉ", "normal"]],
       cheer: [],
     },
   ],
@@ -55,11 +55,11 @@ export const visitors = {
     {
       id: "samechan", name: "サメちゃん", who: "シーシャ屋SHISHARKの店主",
       puppet: { name: "コロちゃん", who: "サメちゃんの相棒" },
-      talk: [["samechan", "わしが票を入れたら 店同士の喧嘩になるじゃろ 余もそう申しておる", "smile"]],
+      talk: [["samechan", "わしが票を入れたら 店同士の喧嘩になるじゃろ コロちゃんもそう申しておる", "smile"]],
       cheer: [],
     },
     {
-      id: "ayatori", name: "ほらふき", who: "ほらふき",
+      id: "ayatori", name: "洞吹陣", who: "ほらふき",
       talk: [["ayatori", "僕が審査したら 全員優勝になっちゃうからさ", "smile"]],
       cheer: [],
     },
@@ -79,7 +79,7 @@ export const visitors = {
   minto: [
     {
       id: "rio", name: "凛想", who: "フレーバーの仕入れ先",
-      talk: [["rio", "どちらのお店も 取引先なので 票は入れられません", "smile"]],
+      talk: [["rio", "どっちのお店も 取引先だからね 票は入れられないの", "smile"]],
       cheer: [],
     },
     {

@@ -70,7 +70,7 @@ export const STAMPS = {
     gg: "礼を言うぞ",
     ready: "傑作じゃぞ！",
     oops: "なんじゃと！",
-    come: "いざ勝負だ",
+    come: "いざ勝負じゃ",
   },
   mashiro: {
     hello: "……どうも",
@@ -100,8 +100,8 @@ export const STAMPS = {
     hello: "ごひいきに",
     wow: "仕入れたい！",
     gg: "また寄ってね",
-    ready: "とっておきよ",
-    oops: "大赤字だわ",
+    ready: "とっておき",
+    oops: "大赤字だよ",
     come: "試してみて",
   },
   hiyori: {
