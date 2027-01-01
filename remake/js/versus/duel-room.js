@@ -1,7 +1,9 @@
+import { ROOM_RULES } from "./room-version.js";
+import { duelStage, FIGHTER_NAMES } from "./rules.js";
 import { fetchRoom } from "./room-api.js";
 
 // 合言葉は部屋の入口。自分の席に戻る鍵は招待URLに載せず、このタブだけに持つ。
-const KEY = "suien_versus_room_v1";
+const KEY = "suien_versus_room_v2";
 export const validCode = code => typeof code === "string" && /^[A-HJ-NP-Z2-9]{6}$/i.test(code.trim());
 const validSeat = data => validCode(data?.code) && typeof data.token === "string" && /^[\w-]{32}$/.test(data.token);
 const ended = reason => ["expired", "forbidden"].includes(reason);
@@ -26,7 +28,7 @@ async function request(action, data) {
   let reply;
   try {
     const response = await fetchRoom(action, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data),
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...data, rules: ROOM_RULES }),
       signal: controller.signal, keepalive: action === "leave",
     });
     reply = await response.json();
@@ -37,12 +39,18 @@ async function request(action, data) {
     clearTimeout(timeout);
   }
   if (typeof reply?.error === "string") throw new Error(reply.error);
-  if (action !== "leave" && (!validSeat(reply) || !Array.isArray(reply.players))) throw new Error("network");
+  if (reply?.rules !== ROOM_RULES) throw new Error("version");
+  if (action !== "leave") {
+    if (!validSeat(reply) || !Array.isArray(reply.players) || !reply.players[reply.side]) throw new Error("network");
+    if (!duelStage(reply.shop) || reply.players.some(p => p && !Object.hasOwn(FIGHTER_NAMES, p.character))) {
+      throw new Error("version");
+    }
+  }
   return reply;
 }
 
 // 応答前に再読み込みされても同じ席を求められるよう、送信前にこのタブだけに控える。
-const PENDING = "suien_versus_open_v1";
+const PENDING = "suien_versus_open_v2";
 const RETRY_WINDOW = 5 * 60_000;
 let pendingOpen;
 
@@ -110,7 +118,7 @@ export async function openRoom(action, body) {
     if (pendingOpen && pendingOpen.attempt === data.attempt) {
       // 再送の応答も失った場合は、サーバーが席を更新した可能性がある。混雑中は元の試行を残す。
       if (e.message === "network") remember({ ...pendingOpen, until: Date.now() + RETRY_WINDOW });
-      else if (e.message !== "busy") remember(null);
+      else if (!["busy", "version"].includes(e.message)) remember(null);
     }
     if (action === "state" && ended(e.message)) forget(body);
     throw e;
@@ -136,6 +144,14 @@ export async function openRoom(action, body) {
     document.removeEventListener("visibilitychange", interrupt);
     clearTimeout(timer);
     window.removeEventListener("online", resume);
+  }
+  function stopIfEnded(reason) {
+    // バージョン違いでは再読み込み後に復帰できるよう、タブの鍵を消さない。
+    if (disposed || (!ended(reason) && reason !== "version")) return;
+    error = reason;
+    if (ended(reason)) forget(seat);
+    dispose();
+    endedSeat.abort(reason);
   }
   function resume() {
     interrupt();
@@ -176,11 +192,7 @@ export async function openRoom(action, body) {
       } catch (e) {
         if (disposed) throw e;
         error = e.message;
-        if (ended(error)) {
-          forget(seat);
-          dispose();
-          endedSeat.abort(error);
-        }
+        stopIfEnded(error);
         throw e;
       } finally {
         if (!disposed && queue === pending) timer = setTimeout(poll, 1200);
@@ -206,8 +218,13 @@ export async function openRoom(action, body) {
     async stamp(id) {
       if (disposed || error || navigator.onLine === false) return false;
       const round = state.round;
-      const reply = await request("stamp", { ...seat, round, id });
-      return !disposed && reply.round === round && state.round === round && reply.sentStamp;
+      try {
+        const reply = await request("stamp", { ...seat, round, id });
+        return !disposed && reply.round === round && state.round === round && reply.sentStamp;
+      } catch (e) {
+        stopIfEnded(e.message);
+        throw e;
+      }
     },
     step(step, grade) {
       // パート移動は即送信。工程内のランク変動は次の定期取得までの一件にまとめる。

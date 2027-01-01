@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
+import { ROOM_RULES } from "../../remake/js/versus/room-version.js";
 import { createRoomServer } from "./server.mjs";
 import { nextSeries, scoreSeries, seriesWinner, startingSeries } from "../../remake/js/versus/duel-series.js";
 
@@ -23,7 +24,7 @@ async function local(t) {
   async function post(action, payload, status = 200, headers = {}) {
     const response = await fetch(url + action, {
       method: "POST", headers: { "Content-Type": "application/json", ...headers },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ rules: ROOM_RULES, ...payload }),
     });
     assert.equal(response.status, status, action);
     assert.equal(response.headers.get("Cache-Control"), "no-store");
@@ -411,14 +412,17 @@ test("回線が戻るまで開始を待つ。提供した席は離れても一�
 
 test("APIは部屋一覧を返さず、意図しない送信元・形式・プロフィールを拒否", async t => {
   const { post, url } = await local(t);
-  assert.deepEqual(await (await fetch(url + "status")).json(), { ok: true });
+  assert.deepEqual(await (await fetch(url + "status")).json(), { ok: true, rules: ROOM_RULES });
+  assert.deepEqual(await post("create", { ...player, rules: "old" }, 409), { error: "version" });
+  assert.deepEqual(await post("create", { ...player, rules: undefined }, 409), { error: "version" });
   assert.equal((await fetch(url + "rooms")).status, 404);
   await post("create", player, 403, { Origin: "https://example.org" });
   await post("create", player, 415, { "Content-Type": "text/plain" });
   await post("create", { ...player, name: "x".repeat(5000) }, 413);
   for (const name of ["", "\u200b", "\u202eabc", "<b>", "あ".repeat(11)]) await post("create", { ...player, name }, 400);
   await post("create", { ...player, character: "toString" }, 400);
-  await post("create", { ...player, shop: "dr_charcoal" }, 400);
+  await post("create", { ...player, shop: "dark_mecha" }, 400);
+  assert.equal((await post("create", { ...player, shop: "dr_charcoal" })).shop, "dr_charcoal");
   await post("create", { ...player, name: "🧋".repeat(10) });
 });
 
@@ -629,10 +633,12 @@ test("別々のリクエストで同時に作成・提供・再戦しても同�
   await assert.rejects(call("create", custom), { status: 409, message: "taken" });
   assert.equal((await call("state", auth(owner))).players[1], null);
   await call("leave", auth(owner));
-  const request = { ...player, bestOf: 3, attempt: "a".repeat(48) };
+  const request = { ...player, shop: "hiyori", seat: "bun", bestOf: 3, attempt: "a".repeat(48) };
   const [a, retry] = await Promise.all([call("create", request), call("create", request)]);
   assert.deepEqual(auth(a), auth(retry));
   const b = await call("join", { ...player, code: a.code, attempt: "b".repeat(48) });
+  assert.equal(b.shop, "hiyori");
+  assert.equal(b.seat, "bun");
   const both = action => Promise.all([a, b].map(seat => call(action, auth(seat))));
   await both("ready");
   now += 3_001;

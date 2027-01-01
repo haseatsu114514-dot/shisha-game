@@ -1,10 +1,10 @@
 // 公開中の水煙VSから、合言葉の部屋だけを受け付ける。ゲーム本体とセーブの置き場所は変えない。
 import { actStored } from "./room-store.mjs";
-import { RoomError } from "./rooms.mjs";
+import { ROOM_RULES } from "../../remake/js/versus/room-version.js";
+import { checkRules, RoomError } from "./rooms.mjs";
 
 const GAME = "https://haseatsu114514-dot.github.io/shisha-game/remake/versus.html";
 const ORIGIN = new URL(GAME).origin;
-const OWNER = "https://suien-versus-api.uranai-rokkon.chatgpt.site";
 const ACTION = /^\/api\/versus\/(create|join|state|ready|step|stamp|submit|rematch|leave)$/;
 const MAX_BYTES = 4096;
 
@@ -34,7 +34,7 @@ export default {
   async fetch(req, env) {
     const { pathname, search } = new URL(req.url);
     const origin = req.headers.get("Origin");
-    const allowed = origin === ORIGIN || origin === OWNER;
+    const allowed = origin === ORIGIN;
     const headers = {
       "Cache-Control": "no-store", "Vary": "Origin", "X-Content-Type-Options": "nosniff",
       "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex",
@@ -50,7 +50,7 @@ export default {
       if (origin && !allowed) return json({ error: "forbidden" }, 403);
       try {
         await env.DB.prepare("SELECT 1 FROM vs_rooms LIMIT 1").first();
-        return json({ ok: true });
+        return json({ ok: true, rules: ROOM_RULES });
       } catch { return json({ error: "busy" }, 503); }
     }
     const action = ACTION.exec(pathname)?.[1];
@@ -65,7 +65,8 @@ export default {
     if (req.method !== "POST") return json({ error: "invalid" }, 405);
     try {
       const data = await readAction(req);
-      return json(await actStored(env.DB, action, data));
+      checkRules(data);
+      return json({ ...await actStored(env.DB, action, data), rules: ROOM_RULES });
     } catch (error) {
       if (error instanceof RoomError) return json({ error: error.message }, error.status);
       return json({ error: "busy" }, 503);

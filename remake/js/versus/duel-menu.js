@@ -4,7 +4,7 @@ import { bgUrl, faceIconUrl } from "../core/data.js";
 import { characterArtStem } from "../core/portrait-resolver.js";
 import { GENRES } from "../core/flavor-genres.js";
 import { characterCrest } from "../vn/intro-graphic.js";
-import { FIGHTER_NAMES as names, RIVALS, loadProgress, stagesFor } from "./rules.js";
+import { FIGHTER_NAMES as names, RIVALS, duelStage, loadProgress, stagesFor } from "./rules.js";
 import { STARTER_FIGHTERS } from "./roster.js";
 import { fighterArt } from "./cast.js";
 import { withDuelPortraits } from "./duel-judge-art.js";
@@ -26,10 +26,11 @@ export const errors = {
   full: "この部屋は満席です", invalid: "名前と合言葉を確認してください",
   busy: "少し待ってから もう一度お試しください", phase: "部屋の状況を確認しています",
   network: "対戦サーバーに接続できません 通信を確認してください",
+  version: "対戦ルールが更新されました ページを再読み込みしてください",
   locked: "くじで解放",
 };
 const key = "suien_versus_player_v1";
-export const shopOf = id => stagesFor(loadProgress()).find(r => r.id === id) ?? RIVALS.find(r => r.id === id);
+export { duelStage as shopOf };
 export const button = (cls, text, onclick) => el("button." + cls, { type: "button", text, onclick });
 const focusOn = node => node.focus({ preventScroll: true });
 
@@ -482,13 +483,13 @@ export async function playDuelMenu(ui) {
     rival: RIVALS[0], friend, roomAction: ui.invite ? "join" : "create", code: ui.invite ?? "" };
   let restoreShop = false;
   if (retry && validName(retry.name) && Object.hasOwn(names, retry.character)
-      && (retry.shop ? shopOf(retry.shop) : retry.code)) {
+      && (retry.shop ? stagesFor(loadProgress()).some(r => r.id === retry.shop) : retry.code)) {
     config.player = { name: retry.name, character: retry.character };
     config.code = retry.code ?? "";
     config.roomAction = retry.shop ? "create" : "join";
     config.bestOf = retry.bestOf ?? 1;
     if (retry.shop) {
-      config.rival = withSeat(shopOf(retry.shop), retry.seat);
+      config.rival = withSeat(duelStage(retry.shop), retry.seat);
       restoreShop = true;
     }
   }
@@ -502,6 +503,6 @@ export async function playDuelMenu(ui) {
     const game = await ui.prepare();
     await game.freeBattle(ui, config, start);
     if (!config.code) config.roomAction = "create";
-    config.rival = withSeat(shopOf(config.rival.id), drawSeat());
+    config.rival = withSeat(duelStage(config.rival.id), drawSeat());
   }
 }

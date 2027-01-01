@@ -1,7 +1,8 @@
 // #6148 二つの席と、いま作っている一台だけを預かる。攻略のセーブは読まない。
+import { ROOM_RULES } from "../../remake/js/versus/room-version.js";
 import { CRAFT_GRADES } from "../../remake/js/craft/rank-hud.js";
 import { MAX_TAPS, STAMP_WINDOW, validStamp } from "../../remake/js/versus/stamps.js";
-import { FIGHTER_NAMES, RIVALS } from "../../remake/js/versus/rules.js";
+import { FIGHTER_NAMES, RIVALS, duelStage } from "../../remake/js/versus/rules.js";
 import { drawSeat, withSeat } from "../../remake/js/versus/duel-panel.js";
 import { compareEntries, isDuelEntry } from "../../remake/js/versus/duel-rules.js";
 import { nextSeries, scoreSeries, startingSeries } from "../../remake/js/versus/duel-series.js";
@@ -28,6 +29,11 @@ export class RoomError extends Error {
 }
 function check(valid, status = 400, kind = "invalid") {
   if (!valid) throw new RoomError(status, kind);
+}
+
+export function checkRules(data) {
+  check(data && typeof data === "object" && !Array.isArray(data));
+  check(data.rules === ROOM_RULES, 409, "version");
 }
 
 function roomCode(value) {
@@ -112,8 +118,8 @@ export function createRooms(rooms = new Map()) {
   function act(action, data, now) {
     check(data && typeof data === "object" && !Array.isArray(data));
     if (action === "create") {
-      const rival = RIVALS.find(r => r.id === data.shop);
-      check(rival);
+      const rival = duelStage(data.shop);
+      check(rival && (data.seat == null || withSeat(rival, data.seat).seat === data.seat));
       const { bestOf = 1 } = data;
       check(bestOf === 1 || bestOf === 3);
       const requested = data.code === undefined ? undefined : roomCode(data.code);
@@ -205,7 +211,7 @@ export function createRooms(rooms = new Map()) {
       let shop;
       if (room.series) {
         room.series = nextSeries(room.series, randomInt);
-        shop = RIVALS.find(r => r.id === room.series.shops.at(-1));
+        shop = duelStage(room.series.shops.at(-1));
       } else {
         const others = RIVALS.filter(r => r.id !== room.rival.id);
         shop = others[randomInt(others.length)];

@@ -18,7 +18,7 @@ import { expressionArt } from "./duel-portraits.js";
 import { judgePortrait } from "./guests.js";
 import { withDuelPortraits } from "./duel-judge-art.js";
 import { GENRES } from "../core/flavor-genres.js";
-import { FIGHTER_NAMES as names, FINAL, FLAVORS, LEAF_TASTES, RIVALS, favoriteTaste, shortFlavor } from "./rules.js";
+import { FIGHTER_NAMES as names, FINAL, FLAVORS, LEAF_TASTES, RIVALS, duelStage, favoriteTaste, shortFlavor } from "./rules.js";
 
 const seat = i => i === null ? "見送り" : (i + 1) + "P";
 const number = n => n == null ? "─" : String(Math.round(n * 10) / 10);
@@ -281,7 +281,7 @@ export function matchScore(series, pending = null) {
 function scorecard(series) {
   return el("ol.sv-dr-record", { "aria-label": "3本勝負の戦績", hidden: true },
     series.rounds.map(({ winner, votes }, i) => {
-      const shop = RIVALS.find(r => r.id === series.shops[i]);
+      const shop = duelStage(series.shops[i]);
       const score = side => el("div", { dataset: { seat: side }, class: side === winner && "won" }, [
         el("strong", String(votes[side])), "票",
       ]);
@@ -611,7 +611,8 @@ export async function showDuelResult({ players, entries, result, rival, side, so
       const focused = document.activeElement === again;
       back.textContent = "戻る";
       again.replaceWith(el("span.sv-dr-ended", { role: "status" },
-        roomEnded.reason === "forbidden" ? "席に戻れません" : "部屋が閉じました"));
+        roomEnded.reason === "version" ? "対戦ルール更新のため再読み込みしてください"
+          : roomEnded.reason === "forbidden" ? "席に戻れません" : "部屋が閉じました"));
       if (focused) back.focus({ preventScroll: true });
     }
     if (roomEnded?.aborted) endRoom();

@@ -1,5 +1,6 @@
 // D1 では各リクエストが別の Worker に届く。判定はローカルと同じ rooms.mjs に任せる。
-import { RIVALS } from "../../remake/js/versus/rules.js";
+import { ROOM_RULES } from "../../remake/js/versus/room-version.js";
+import { FIGHTER_NAMES, duelStage } from "../../remake/js/versus/rules.js";
 import { withSeat } from "../../remake/js/versus/duel-panel.js";
 import { createRooms, expiresAt, RoomError } from "./rooms.mjs";
 
@@ -23,12 +24,17 @@ async function invite(db, now) {
 function encode(room) {
   // 店・審査員は既存データから復元する。絵や台詞は保存しない。
   const { id, seat } = room.rival;
-  return JSON.stringify({ ...room, rival: { id, seat } });
+  return JSON.stringify({ ...room, rules: ROOM_RULES, rival: { id, seat } });
 }
 
 function decode(state) {
   const room = JSON.parse(state);
-  room.rival = withSeat(RIVALS.find(r => r.id === room.rival.id), room.rival.seat);
+  if (room.rules !== ROOM_RULES) throw new RoomError(410, "expired");
+  const shop = duelStage(room.rival.id);
+  if (!shop || room.players.some(p => p && !Object.hasOwn(FIGHTER_NAMES, p.character))) {
+    throw new RoomError(410, "expired");
+  }
+  room.rival = withSeat(shop, room.rival.seat);
   return room;
 }
 
