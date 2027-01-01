@@ -37,13 +37,14 @@ export function cabinet({ setState, onResult, play, reduced }) {
     clearTimeout(timer);
     machine.classList.remove("pan", "smoke", "feeding", "lit");
   }
-  function idle(progress, free, percent, available) {
+  function idle(progress, free, { percent, temporary }, available) {
     stop();
     machine.classList.remove("down", "guiding");
     const known = progress.unlocks.includes("samechan");
     sample.src = part(known ? "same-2x" : "locked-2x");
     sample.alt = known ? "サメちゃんの見本" : "未解放";
-    rate.textContent = "コンプ率 " + percent + "%";
+    rate.textContent = "カード収集率 " + percent + "%";
+    if (temporary) rate.append(el("small.kk-season", "今回だけの葉 " + temporary + "種"));
     credit.textContent = "CREDIT " + String(progress.coins ?? 0).padStart(2, "0");
     fee.replaceChildren(...(free ? ["はじめの1回は むりょう！"] : [el("em", "1回"), " 1コイン"]));
     start.hidden = false;

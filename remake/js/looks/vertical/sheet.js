@@ -7,7 +7,7 @@ import { createSheetMirror } from "./sheet-mirror.js";
 import { notebookAction, syncNotebook } from "./notebook-motion.js";
 import { awardTutorial } from "./award-tutorial.js";
 
-const ICON_OF = { close: "close", back: "back", lime: "chat", "tab-agenda": "calendar", "tab-people": "heart", "tab-items": "bag", "tab-status": "growth", "tab-system": "gear", "tab-config": "gear", "tab-awards": "trophy", "tab-reel": "book", "tab-floor-guest-book": "book", "tab-cat-visitor-book": "book" };
+const ICON_OF = { close: "close", back: "back", lime: "chat", "tab-agenda": "calendar", "tab-people": "bonds", "tab-items": "bag", "tab-status": "growth", "tab-system": "gear", "tab-config": "gear", "tab-awards": "trophy", "tab-reel": "book", "tab-floor-guest-book": "book", "tab-cat-visitor-book": "book" };
 
 export function createSheetScene(frame) {
   const host = el("div.vt-sheet-host", { dataset: { paint: "hd", scene: "sheet", test: "vt-sheet-host" } });
@@ -38,7 +38,7 @@ export function createSheetScene(frame) {
     // 商品の説明の小窓も、売り場と同じ生成りの紙と紫の色で出す（look-vertical-sheet.css の data-tone="shop"）
     host.dataset.tone = fullShop && inner.kind === "modal" ? "shop" : "";
     // 設定・引き継ぎ・次の周回は、手帳と同じ頭の帯と紙で出す（look-vertical.css の data-page）。中身は縦のシートにだけある（#5702）
-    const page = !fullModal ? "" : inner.pane.querySelector(".s-cycle-options") ? "loop" : inner.pane.querySelector(".s-cfg") ? "config"
+    const page = !fullModal ? "" : inner.pane.querySelector(".s-cycle-options") ? "loop" : inner.pane.querySelector(".s-cfg") ? "config" : inner.pane.querySelector(".s-credits") ? "credits"
       : document.querySelector("#modal.show .xfer-box") ? "data"
       : document.querySelector("#modal.show .rule-sheet-modal") ? "rules"
       : document.querySelector("#modal.show .flavor-card-modal") ? "card" : "";

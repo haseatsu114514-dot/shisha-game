@@ -37,7 +37,7 @@ export const TOOL_SKINS = Object.freeze({
   koei: { id: "koei", name: "鋼影", tool: "hose", light: "#626d78", base: "#20262d", dark: "#090d12" },
 });
 
-// 「月あかり」限定のガラスと金具。以前の装備と受取履歴を保つため内部IDは固定する。
+// 水煙VSのガラスと金具。以前の装備と受取履歴を保つため内部IDは固定する。
 export const VS_RIG = Object.freeze({
   id: "raimei", name: "宵月", tool: "rig", moonlight: true, finish: "白",
   light: "#fffef6", base: "#eee4d4", dark: "#967963",
@@ -59,7 +59,7 @@ export const VS_BLACK_SKINS = Object.freeze(VS_SKINS.map(skin => Object.freeze({
 })));
 export const VS_ALL_SKINS = Object.freeze([...VS_SKINS, ...VS_BLACK_SKINS]);
 
-// 水煙VSの記念色はあいことばでのみ解放。くじの景品・収集数・撮影背景には含めない。
+// 水煙VSの記念色はクリア特典。くじの景品・収集数・撮影背景には含めない。
 const vsSkins = Object.fromEntries(VS_ALL_SKINS.map(skin => [skin.id, skin]));
 const vsRigSkins = Object.fromEntries(VS_ALL_SKINS.filter(skin => skin.tool === "rig").map(skin => [skin.id, skin]));
 const toolColors = { ...TOOL_SKINS, ...vsSkins };

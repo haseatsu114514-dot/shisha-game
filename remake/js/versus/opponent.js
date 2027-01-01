@@ -2,6 +2,7 @@
 // 工程の名前と進み具合は、パートが変わる時だけ出す（part-call.js）。
 // 相手は、こちらの出来に表情と短い一言で応える。操作は受けず、工程も止めない。
 // 相手の出来や進みの速さは出さない（勝敗は投票で決まるため、優劣の予告に見せない）。台詞の土台は #6078（選曲待ち）の「作業中のライバルの一言」。
+import { noteStoryCraft } from "./story-review.js";
 import { el } from "../core/util.js";
 import { faceIconUrl } from "../core/data.js";
 import { duelFaceUrl } from "./duel-face.js";
@@ -63,13 +64,13 @@ const FOES = {
     last: ["いい温度だ ……いや 自分の台が先だ", "さあ 仕上げだ 負けるつもりはないよ"],
   },
   dark_mecha: {
-    open: ["ゴゴゴ……計測 開始", "ゴゴゴ……再計測 開始"],
-    mix: name => `${name}を検出 ……解析中`,
-    wants: ["vanilla", "white_gummy_bear", "double_apple", "mint"], favorite: "四つの味を検出 ……針が振り切れた",
-    just: "誤差 ゼロ ……人間か？",
-    early: "早い 芯の温度が 足りない",
-    late: "遅い 炭が 減っている",
-    last: ["ゴゴゴ……仕上げに入る", "ゴゴゴ……出力 最大だ"],
+    open: ["花と果実の香りだ 重めに仕上げろ", "五人のうち 三人は重めを望む"],
+    mix: name => `${name}か ……香りの比率を計測中`,
+    wants: TRUE_FINAL.judges.map(guest => guest.flavor), favorite: "花と果実 ……五人の好物を確認",
+    just: "誤差はわずかだ",
+    early: "早いぞ ……まだ芯が冷たい",
+    late: "遅いぞ ……炭が縮んだ",
+    last: ["最終計測を開始する", "ゴゴゴ……次こそ 私の勝ちだ"],
   },
 };
 
@@ -95,7 +96,7 @@ export const opponentFace = id => id === TRUE_FINAL.id ? duelFaceUrl(id) : faceI
 
 /** judges は右端に置く「審査員」のボタン（judge-data.js）。 */
 export function createOpponent(rival, again = false, judges = null) {
-  // 試作機には表情の差分がない。顔札の動きだけで反応する。
+  // 試作機は表情の代わりに顔札の動きだけで反応する。
   const mecha = rival.id === TRUE_FINAL.id;
   const lines = FOES[rival.id];
   const faces = mecha ? [] : ["surprise", "smile"].map(face => expression(rival.id, face, FACE_RATIO)).filter(Boolean);
@@ -131,7 +132,9 @@ export function createOpponent(rival, again = false, judges = null) {
   return {
     root,
     /** 工程を終えた時。中身を見て、次の画面で言うことを決めておく。 */
-    react(done, { mix, heat }) {
+    react(done, craft) {
+      if (done === "pull") return noteStoryCraft(rival.id, again, craft);
+      const { mix, heat } = craft;
       if (done === "mix") {
         const [main] = Object.keys(mix || {}).filter(id => mix[id] > 0).sort((a, b) => mix[b] - mix[a]);
         if (!main) return;

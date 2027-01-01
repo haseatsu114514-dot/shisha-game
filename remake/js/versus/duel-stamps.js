@@ -8,14 +8,15 @@ const KEY = "suien_vs_stamp_mute";
 const stampLines = character => STAMPS[character] ?? STAMPS.hajime;
 
 function sticker(id, character) {
-  // 専用のドット絵がない選手は、対戦中と同じ本人の顔札を使う。
+  // スミさんは通常の顔札を維持し、スタンプだけ専用絵を使う。
+  const hasStamp = character === "sumi" || hasDotPortrait(character);
   const art = el("img.vd-emote", {
-    src: hasDotPortrait(character) ? `img/ui/versus/stamps/${character}-${id}.webp` : duelFaceUrl(character),
+    src: hasStamp ? `img/ui/versus/stamps/${character}-${id}.webp` : duelFaceUrl(character),
     alt: "", draggable: "false",
   });
   // 回線が不安定でも台詞と連打の操作は残す。
   const hideArt = () => { art.style.visibility = "hidden"; };
-  art.onerror = character === "kuraudo" ? () => {
+  art.onerror = (character === "kuraudo" || character === "sumi") ? () => {
     art.onerror = hideArt;
     art.src = duelFaceUrl(character);
   } : hideArt;

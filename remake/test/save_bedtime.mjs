@@ -8,8 +8,11 @@ import * as core from "../js/core/state.js";
 import { on } from "../js/core/bus.js";
 import { buildCarryPackage } from "../js/core/carry.js";
 import { KUJI_TICKET_MAX } from "../js/core/rules.js";
-import { checkGiftCode, hasVersusGift, redeemGiftCode } from "../js/core/gift-code.js";
-import { VS_PHRASE, VS_RIG_SKINS } from "../js/core/versus-gift.js";
+import {
+  checkGiftCode, checkVersusGift, hasVersusGift, receivedGiftCount, redeemGiftCode, redeemVersusGift,
+} from "../js/core/gift-code.js";
+import { VS_RIG_SKINS } from "../js/core/versus-gift.js";
+import { PROGRESS_KEY, FINAL, RIVALS, TRUE_FINAL } from "../js/versus/rules.js";
 import {
   VS_RIG, VS_HOSE, VS_TONGS, VS_BLACK_SKINS, VS_ALL_SKINS,
   RIG_SKINS, TOOL_SKINS, claimSkin, ownsSkin, equipSkin, equippedSkin, paletteSkinsFor,
@@ -127,6 +130,9 @@ assert.equal(core.flushPendingSave(), true);
 assert.equal(disk().money, 1, "a load drops the deferred progress");
 
 // あいことばは受け取り成功時だけ即時保存。誤入力・競合・保存失敗は再入力できる。
+// 旧画面で控えた合言葉を固定して、配布終了後も両方の表記を確かめる。
+const VS_PHRASE = "いっぷく";
+
 {
   const code = VS_PHRASE;
   const before = JSON.stringify(core.state);
@@ -302,5 +308,83 @@ assert.equal(disk().money, 1234, "with bedtime saves off, every save writes");
   for (const code of ["つき", "ユゲ", "ひばな", VS_PHRASE]) assert.equal(redeemGiftCode(code).reason, "owned");
   assert.equal(core.state.kujiTickets, 0);
   assert.deepEqual(core.state.ramuneStock, {});
+}
+// 本編2章以降はこのブラウザのVSクリア記録で、旧合言葉と同じ包みを一度だけ受け取る。
+{
+  const defeated = [...RIVALS.map(rival => rival.id), FINAL.id];
+  const legacy = JSON.stringify({ defeated, clears: 1 });
+  const cleared = JSON.stringify({ defeated: [...defeated, TRUE_FINAL.id], clears: 1, coins: 8 });
+  files.set(PROGRESS_KEY, legacy);
+  core.newGame();
+  assert.equal(redeemVersusGift().reason, "unavailable", "1章では未解放");
+  core.useBedtimeSaves(true);
+  Object.assign(core.state, { chapter: 2, day: 15, phase: "daily" });
+  claimSkin(core.state, VS_HOSE.id);
+  equipSkin(core.state, "hose", VS_HOSE.id);
+  core.save({ force: true });
+  const before = files.get(core.SAVE_KEY);
+  assert.equal(checkVersusGift().ok, true, "旧クリアでも確認できる");
+  assert.equal(files.get(core.SAVE_KEY), before, "確認だけでは付与しない");
+  assert.equal(files.get(PROGRESS_KEY), legacy, "旧記録を保存し直さない");
+  for (const raw of [null, "{", JSON.stringify({ defeated, clears: 0 })]) {
+    if (raw === null) files.delete(PROGRESS_KEY);
+    else files.set(PROGRESS_KEY, raw);
+    assert.equal(redeemVersusGift().reason, "unavailable", "受取時にもクリアを確認");
+    assert.equal(files.get(core.SAVE_KEY), before);
+  }
+  files.set(PROGRESS_KEY, cleared);
+  const read = localStorage.getItem;
+  localStorage.getItem = key => {
+    if (key === PROGRESS_KEY) throw new Error("storage unavailable");
+    return read(key);
+  };
+  try {
+    assert.equal(redeemVersusGift().reason, "unavailable");
+    assert.equal(files.get(core.SAVE_KEY), before);
+  } finally { localStorage.getItem = read; }
+
+  core.state.ramuneStock.sugoi_ramune = Number.MAX_SAFE_INTEGER;
+  assert.equal(redeemVersusGift().reason, "full");
+  assert.equal(hasVersusGift(core.state), false);
+  delete core.state.ramuneStock.sugoi_ramune;
+  const newer = JSON.stringify({ ...disk(), money: 301 });
+  files.set(core.SAVE_KEY, newer);
+  assert.equal(redeemVersusGift().reason, "conflict");
+  assert.equal(files.get(core.SAVE_KEY), newer);
+  assert.equal(hasVersusGift(core.state), false);
+  assert.deepEqual(core.state.ramuneStock, {});
+  core.load();
+  const write = localStorage.setItem;
+  localStorage.setItem = (key, value) => {
+    if (key === core.SAVE_KEY) throw new Error("storage full");
+    write(key, value);
+  };
+  try {
+    assert.equal(redeemVersusGift().reason, "save");
+    assert.equal(hasVersusGift(core.state), false);
+    assert.deepEqual(core.state.ramuneStock, {});
+    assert.equal(files.get(core.SAVE_KEY), newer);
+  } finally { localStorage.setItem = write; }
+
+  assert.equal(redeemVersusGift().ok, true);
+  assert.equal(files.get(PROGRESS_KEY), cleared, "VSの記録は読み取り専用");
+  assert.equal(hasVersusGift(disk()), true);
+  assert.equal(receivedGiftCount(disk()), 1);
+  assert.equal(equippedSkin(disk(), "hose"), VS_HOSE);
+  assert.deepEqual(disk().ramuneStock, { sugoi_ramune: 2 });
+  core.load();
+  const saved = files.get(core.SAVE_KEY);
+  files.set(PROGRESS_KEY, JSON.stringify({ defeated: [], clears: 1 }));
+  assert.equal(redeemVersusGift().reason, "owned", "周回を始めても再配布しない");
+  assert.equal(redeemGiftCode(VS_PHRASE).reason, "owned");
+  assert.equal(files.get(core.SAVE_KEY), saved);
+
+  core.newGame();
+  core.state.chapter = 3;
+  assert.equal(checkVersusGift().ok, true, "周回中でも未受領なら受け取れる");
+  assert.equal(redeemGiftCode(VS_PHRASE).ok, true);
+  assert.equal(redeemVersusGift().reason, "owned", "旧合言葉で受け取っても再配布しない");
+  assert.deepEqual(disk().ramuneStock, { sugoi_ramune: 2 });
+  files.delete(PROGRESS_KEY);
 }
 console.log("save_bedtime OK: written at night, chapter and tournament turns, the map's save and forced results; not during the day");

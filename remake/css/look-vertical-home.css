@@ -50,9 +50,9 @@
   position: absolute; right: var(--edge); bottom: 14%; display: grid; place-items: center; width: max(40px, 11cqw);
   aspect-ratio: 1; border: 1px solid #efc17499; border-radius: 50%; color: #fff0d4; background: #211423b0;
 }
-.vth-lens svg { width: 56%; }
+.vth-lens svg { width: 54%; height: auto; }
 .vth-inspect[aria-pressed="true"] { cursor: zoom-out; }
-.vth-inspect[aria-pressed="true"] .vth-lens path:last-child,
+.vth-inspect[aria-pressed="true"] .vth-lens svg:first-child, .vth-inspect[aria-pressed="false"] .vth-lens svg:last-child,
 .vth-inspect[aria-pressed="true"] + .vth-caption .vth-rig,
 .vth-inspect[aria-pressed="false"] :is(.vth-detail,.vth-gear-name) { display: none; }
 .vth-gear-name {

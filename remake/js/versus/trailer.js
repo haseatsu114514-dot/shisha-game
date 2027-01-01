@@ -1,10 +1,10 @@
-// 水煙VSの幕後と、本編の予告。章データやセーブは開かない。
+// 記念カードの特典と、任意で開く「水煙前線」の予告。
 import { el } from "../core/util.js";
 import { cupPreview } from "../chapters/battle-versus.js";
 import { withMinigameStyles } from "../minigames/minigame-styles.js";
 import { RIVALS } from "./rules.js";
 import { VS_OFFICIAL_SITE_URL, VS_OFFICIAL_X_URL } from "./links.js";
-import { VS_PHRASE, VS_RIG_SKINS, VS_RAMUNE } from "../core/versus-gift.js";
+import { hasVersusClear, VS_RIG_SKINS, VS_RAMUNE } from "../core/versus-gift.js";
 import { RAMUNE } from "../core/ramune.js";
 import { rigPreview } from "../looks/vertical/rig-preview.js";
 
@@ -15,11 +15,8 @@ const lab = {
   lead: "私が負けた一台だ",
   title: "……君なら作れるかい？",
 };
-// 負けた夜に完成した本命へ話しかける。姿と名前は本編まで出さない。
-const awake = { ...lab, lead: "メカは 試作にすぎない", title: "……おはよう やっと動いたね" };
-const inLab = cut => cut === awake || cut === lab;
 const cuts = [
-  awake, lab,
+  lab,
   // 前置き。VSの続きではなく、制作中の別の作品の予告だと先に伝える（#6113 の15）。
   {
     id: "preface", backdrop: "img/ui/making/portrait/cold_open_back",
@@ -82,8 +79,8 @@ const cuts = [
     lead: "地元を勝ち抜き 東京 そしてドバイへ", title: "目指せ シーシャの世界王者！",
   },
 ];
-// 記念カードの「おまけ」からも見返せる。幕後と前置きは予告の枚数に含めない。
-const pagesInTrailer = cuts.slice(3);
+// 幕後と前置きは予告の枚数に含めない。
+const pagesInTrailer = cuts.slice(2);
 
 const still = (file, cls) => el("img." + cls, {
   src: (file.startsWith("img/") ? file : "../promo/img/" + file) + ".webp",
@@ -140,30 +137,11 @@ function compose(cut) {
   ]);
 }
 
-// 博士戦の結果でこのモジュールを読む。店での会話の間に研究所と博士を一枚だけ用意する。
-let preparedLab = compose(awake);
+const control = sound => (cls, label, handler) => el("button.sv-" + cls, { type: "button", text: label,
+  onclick: () => { sound("cursor"); handler(); } });
 
-// 印刷済みの一枚を縮小して見せる。カード本体は戻った時も同じ絵柄・記録を保つ。
-function cardNotice(canvas, timed) {
-  const note = el("div.sv-card-notice");
-  if (canvas) {
-    const thumb = el("canvas", { width: 144, height: 144, "aria-hidden": "true" });
-    const ctx = thumb.getContext("2d");
-    if (ctx) {
-      ctx.drawImage(canvas, 0, 0, thumb.width, thumb.height);
-      note.append(thumb);
-    }
-    note.append(el("span", [el("b", "最後にクリア特典をゲット！"),
-      timed ? "クリアタイム入りの記念カードも！" : "撃破順入りの記念カードも！"]));
-  } else {
-    note.append(el("span", [el("b", "最後にクリア特典をゲット！"), timed ? "クリアタイムと撃破順も発表！" : "全員の撃破順も発表！"]));
-  }
-  return note;
-}
-
-export function trailer(done, sound, canvas, timed) {
-  let at = 0, nextFrame = preparedLab, cupReady = false, holdTimer, hitTimer;
-  preparedLab = null;
+export function trailer(done, sound) {
+  let at = 0, nextFrame, cupReady = false, holdTimer, hitTimer;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   void document.fonts?.load('700 20px "Suien Reel"', "物語").catch(() => {}); // 前置きの一行目から明朝で出す
   // タイトルから直接カードを開いたときも、対戦に必要なスタイルだけを読み込む。
@@ -175,14 +153,16 @@ export function trailer(done, sound, canvas, timed) {
   const copy = el("div.sv-caption", { "aria-live": "polite", "aria-atomic": "true" });
   const track = el("div.sv-track", { "aria-hidden": "true" }, pagesInTrailer.map(() => el("i")));
   const counter = el("b.sv-page-number");
-  const notice = cardNotice(canvas, timed);
   const player = el("section.sv-promo");
   const heading = el("span");
-  const button = (cls, label, handler) => el("button.sv-" + cls, { type: "button", text: label,
-    onclick: () => { sound("cursor"); handler(); } });
+  const button = control(sound);
   const back = button("film-prev", "前へ", () => display(at - 1));
   const forward = button("film-next", "次へ", () => display(at + 1));
-  const exit = button("film-skip", "とばす", reward);
+  const exit = button("film-skip", "閉じる", () => {
+    clearTimeout(holdTimer);
+    clearTimeout(hitTimer);
+    done();
+  });
   const externalIcon = () => el("span.sv-ext-icon", {
     "aria-hidden": "true",
     html: '<svg viewBox="0 0 24 24"><path d="M12 4H3v17h17v-9M10 14 21 3M14 3h7v7"/></svg>',
@@ -204,109 +184,9 @@ export function trailer(done, sound, canvas, timed) {
       }, [el("span", "公式X"), externalIcon()]),
     ]),
   ]);
-  const pages = [
+  player.append(
     el("div.sv-film-top", [still("logo-s", "sv-film-logo"), heading, exit]), track, visual,
-    copy, notice, info, el("div.sv-film-nav", [back, counter, forward])];
-  player.append(...pages);
-
-  // 予告をとばしても特典は見逃さない。ここ以外に合言葉を載せない。
-  function reward() {
-    const word = el("b.sv-phrase", VS_PHRASE);
-    const copyWord = button("phrase-copy", "コピー", async () => {
-      try {
-        await navigator.clipboard.writeText(VS_PHRASE);
-        copyWord.textContent = "コピー済み";
-      } catch {
-        if (!word.isConnected) return;
-        const range = document.createRange();
-        range.selectNodeContents(word);
-        const selection = window.getSelection();
-        selection?.removeAllRanges();
-        selection?.addRange(range);
-        copyWord.textContent = "長押し";
-      }
-    });
-    const resume = button("film-prev", "戻る", () => {
-      player.replaceChildren(...pages);
-      forward.focus({ preventScroll: true });
-    });
-    const finish = button("film-next", "記念カードへ", done);
-    const rigName = VS_RIG_SKINS[0].name;
-    const ramune = RAMUNE[VS_RAMUNE.id];
-    const art = skin => el("span", { html: rigPreview(skin) });
-
-    function inspect(selected, trigger) {
-      sound("confirm");
-      const item = el("div.sv-showpiece", { "aria-live": "polite" });
-      const close = button("film-next", "閉じる", () => {
-        player.replaceChildren(prize);
-        trigger.focus({ preventScroll: true });
-      });
-      const choices = VS_RIG_SKINS.map(skin => button("finish", skin.finish, () => show(skin)));
-      function show(skin) {
-        if (item.dataset.finish === skin.finish) return;
-        item.dataset.finish = skin.finish;
-        item.replaceChildren(el("div", [
-          art(skin), el("strong", [el("small", "台スキン"), skin.name + "・" + skin.finish]),
-        ]));
-        choices.forEach((option, i) => option.setAttribute("aria-pressed", String(VS_RIG_SKINS[i] === skin)));
-      }
-      const view = el("div.sv-inspect", { role: "group", "aria-label": rigName + "の拡大表示" }, [
-        el("h2", "水煙VS クリア限定"), item,
-        el("div.sv-finishes", { role: "group", "aria-label": "色の切り替え" }, choices),
-        el("div.sv-film-nav", [close]),
-      ]);
-      view.onkeydown = event => {
-        event.stopPropagation();
-        if (event.repeat && ["Escape", "Enter", " ", "ArrowLeft", "ArrowRight"].includes(event.key)) {
-          event.preventDefault();
-          return;
-        }
-        if (event.key === "ArrowLeft") choices[0].click();
-        if (event.key === "ArrowRight") choices[1].click();
-        if (event.key === "Escape") close.click();
-      };
-      show(selected);
-      player.replaceChildren(view);
-      close.focus({ preventScroll: true });
-    }
-
-    const prize = el("div.sv-gift", [
-      el("div.sv-gift-scene", [
-        still("world/shop-tonari", "sv-gift-shop"),
-        el("h2", [
-          el("small", ["水煙VS ", el("br"), "クリア限定"]),
-          el("strong", rigName),
-          el("span", ["台スキン", el("b", "白・黒 2色")]),
-        ]),
-        ...VS_RIG_SKINS.map(skin => el("button.sv-gift-rig", {
-          type: "button", "aria-label": skin.finish + "の台「" + skin.name + "」を拡大",
-          dataset: { finish: skin.finish },
-          onclick: e => inspect(skin, e.currentTarget),
-        }, [art(skin)])),
-        el("span.sv-magnify", "タップで拡大"),
-      ]),
-      el("div.sv-gift-extra", [
-        el("b", "＋"),
-        el("div.sv-ramune", [
-          el("img", { src: ramune.image, alt: "" }), ramune.name, el("small", "×" + VS_RAMUNE.count),
-        ]),
-        still("img/ui/versus/dot/guests/pakki_excited", "sv-gift-host"),
-      ]),
-      el("div.sv-ticket", [
-        el("small", "本編で使える合言葉"),
-        el("div", [word, copyWord]),
-        el("p.sv-ticket-note", "合言葉はスクリーンショットやメモで大切に保管してください"),
-      ]),
-      el("div.sv-gift-help", [
-        still("logo-s", "sv-gift-logo"),
-        el("p", ["本編の", el("b", "2章から"), " この合言葉で", el("br"), "受け取れる！"]),
-      ]),
-      el("div.sv-film-nav", [resume, finish]),
-    ]);
-    player.replaceChildren(prize);
-    finish.focus({ preventScroll: true });
-  }
+    copy, info, el("div.sv-film-nav", [back, counter, forward]));
 
   function opening() {
     const rivals = ["naru", "adam", "minto"].map(id => RIVALS.find(r => r.id === id));
@@ -314,7 +194,7 @@ export function trailer(done, sound, canvas, timed) {
   }
   function display(index) {
     if (index < 0) return;
-    if (index === cuts.length) return reward();
+    if (index === cuts.length) return done();
     at = index;
     const cut = cuts[at];
     const frame = nextFrame?.dataset.cut === cut.id ? nextFrame : compose(cut);
@@ -323,7 +203,6 @@ export function trailer(done, sound, canvas, timed) {
       frame.append(cupReady ? opening() : still("gameplay/first-contest", "sv-print"));
     }
     player.dataset.cut = cut.id;
-    player.toggleAttribute("data-more", cut === awake); // 絵を暗くして問いかけだけを残すのは、研究所の二枚目
     clearTimeout(holdTimer);
     clearTimeout(hitTimer);
     delete player.dataset.hold;
@@ -348,10 +227,9 @@ export function trailer(done, sound, canvas, timed) {
     nextFrame = cuts[index + 1] && compose(cuts[index + 1]);
     if (cupReady && nextFrame?.dataset.cut === "contest") nextFrame.append(opening());
     const preface = cut.id === "preface";
-    notice.hidden = !preface;
     info.hidden = cut.id !== "encode";
-    heading.textContent = inLab(cut) ? "その夜 博士の研究所" : "本編予告";
-    player.setAttribute("aria-label", inLab(cut) ? "水煙VS " + heading.textContent : "水煙前線 -EN:CODE- 本編予告");
+    heading.textContent = cut === lab ? "その夜 博士の研究所" : "本編予告";
+    player.setAttribute("aria-label", cut === lab ? "水煙VS " + heading.textContent : "水煙前線 -EN:CODE- 本編予告");
     copy.dataset.cut = cut.id;
     const title = el("h2", cut.title);
     // 絵の部分は読み上げ対象外。見出しで技と習得条件を一緒に伝える。
@@ -364,7 +242,7 @@ export function trailer(done, sound, canvas, timed) {
     else copy.replaceChildren(lead, title);
     if (!at && document.activeElement === back) forward.focus({ preventScroll: true });
     back.disabled = at === 0;
-    forward.textContent = preface ? "予告を見る" : at === cuts.length - 1 ? "クリア特典へ" : "次へ";
+    forward.textContent = preface ? "予告を見る" : at === cuts.length - 1 ? "メニューに戻る" : "次へ";
     const page = pagesInTrailer.indexOf(cut) + 1;
     counter.textContent = page ? page + " / " + pagesInTrailer.length : "";
     [...track.children].forEach((item, i) => item.classList.toggle("seen", i < page));
@@ -374,16 +252,125 @@ export function trailer(done, sound, canvas, timed) {
       event.preventDefault();
       return;
     }
-    const gift = player.querySelector(".sv-gift");
-    if (gift) {
-      if (event.key === "ArrowLeft") gift.querySelector(".sv-film-prev").click();
-      if (event.key === "Escape" || event.key === "ArrowRight") gift.querySelector(".sv-film-next").click();
-      return;
-    }
     if (event.key === "Escape") exit.click();
     if (event.key === "ArrowLeft") back.click();
     if (event.key === "ArrowRight") forward.click();
   };
   display(0);
+  return player;
+}
+
+// 配布用の別サイトから開いた人が、本編と同じ配信元のタブを自分で開く。
+// 直前に開いたタブだけにクリアの有無を伝える。セーブ本体・個人情報は渡さない。
+function receiptButton(player, sound) {
+  const transfer = el("button.sv-receipt", { type: "button", text: "本編用に特典を引き継ぐ ↗" });
+  const status = el("p", { role: "status", text: "新しいタブで保存を確認します" });
+  transfer.onclick = () => {
+    sound("confirm");
+    const tab = window.open("versus-reward.html", "_blank");
+    if (!tab) {
+      status.textContent = "新しいタブを許可してもう一度";
+      return;
+    }
+    function stop() {
+      window.removeEventListener("message", reply);
+      clearTimeout(timeout);
+    }
+    function reply(event) {
+      if (event.origin !== location.origin || event.source !== tab || event.data !== "sv:receipt-ready") return;
+      stop();
+      if (player.isConnected) tab.postMessage("sv:cleared", location.origin);
+    }
+    const timeout = setTimeout(stop, 30000);
+    window.addEventListener("message", reply);
+  };
+  return el("div.sv-after-clear", [transfer, status]);
+}
+
+// ブラウザが埋め込み側の保存を拒んでも、勝利直後は画面上のクリアを確認できる。
+export function reward(done, sound, progress) {
+  const player = el("section.sv-promo", { "aria-label": "水煙VS クリア特典" });
+  const button = control(sound);
+  const saved = hasVersusClear();
+  const embedded = window.top !== window && progress?.clears > 0;
+  const finish = button("film-next", "記念カードへ", done);
+  const rigName = VS_RIG_SKINS[0].name;
+  const ramune = RAMUNE[VS_RAMUNE.id];
+  const art = skin => el("span", { html: rigPreview(skin) });
+  function inspect(selected, trigger) {
+    sound("confirm");
+    const item = el("div.sv-showpiece", { "aria-live": "polite" });
+    const close = button("film-next", "閉じる", () => {
+      player.replaceChildren(prize);
+      trigger.focus({ preventScroll: true });
+    });
+    const choices = VS_RIG_SKINS.map(skin => button("finish", skin.finish, () => show(skin)));
+    function show(skin) {
+      if (item.dataset.finish === skin.finish) return;
+      item.dataset.finish = skin.finish;
+      item.replaceChildren(el("div", [
+        art(skin), el("strong", [el("small", "台スキン"), skin.name + "・" + skin.finish]),
+      ]));
+      choices.forEach((option, i) => option.setAttribute("aria-pressed", String(VS_RIG_SKINS[i] === skin)));
+    }
+    const view = el("div.sv-inspect", { role: "group", "aria-label": rigName + "の拡大表示" }, [
+      el("h2", "水煙VS クリア特典"), item,
+      el("div.sv-finishes", { role: "group", "aria-label": "色の切り替え" }, choices),
+      el("div.sv-film-nav", [close]),
+    ]);
+    view.onkeydown = event => {
+      event.stopPropagation();
+      if (event.repeat && ["Escape", "Enter", " ", "ArrowLeft", "ArrowRight"].includes(event.key)) {
+        event.preventDefault();
+        return;
+      }
+      if (event.key === "ArrowLeft") choices[0].click();
+      if (event.key === "ArrowRight") choices[1].click();
+      if (event.key === "Escape") close.click();
+    };
+    show(selected);
+    player.replaceChildren(view);
+    close.focus({ preventScroll: true });
+  }
+  const prize = el("div.sv-gift", [
+    el("div.sv-gift-scene", [
+      still("world/shop-tonari", "sv-gift-shop"),
+      el("h2", [
+        el("small", ["水煙VS ", el("br"), "クリア特典"]),
+        el("strong", rigName),
+        el("span", ["台スキン", el("b", "白・黒 2色")]),
+      ]),
+      ...VS_RIG_SKINS.map(skin => el("button.sv-gift-rig", {
+        type: "button", "aria-label": skin.finish + "の台「" + skin.name + "」を拡大",
+        dataset: { finish: skin.finish },
+        onclick: e => inspect(skin, e.currentTarget),
+      }, [art(skin)])),
+      el("span.sv-magnify", "タップで拡大"),
+    ]),
+    el("div.sv-gift-extra", [
+      el("b", "＋"),
+      el("div.sv-ramune", [
+        el("img", { src: ramune.image, alt: "" }), ramune.name, el("small", "×" + VS_RAMUNE.count),
+      ]),
+      still("img/ui/versus/dot/guests/pakki_excited", "sv-gift-host"),
+    ]),
+    el("div.sv-gift-help", [
+      still("logo-s", "sv-gift-logo"),
+      el("p", embedded
+        ? [saved ? "保存先が違っても" : "進行は保存できません", el("br"), el("b", "特典だけを本編に引き継げます")]
+        : saved ? ["本編と保存先が同じなら", el("br"), el("b", "『水煙前線』第2章から受取可能")]
+        : ["クリア記録を保存できていません", el("br"), "本編での受け取りには保存が必要です"]),
+    ]),
+    embedded ? receiptButton(player, sound) : saved && el("div.sv-after-clear", [
+      el("strong", "受け取り方（入力不要）"),
+      el("p", "アワードの「あいことば」を開いて"),
+      el("p", [el("b", "「水煙VS特典」"), "を選ぶと受け取れます"]),
+    ]),
+    el("div.sv-film-nav", [finish]),
+  ]);
+  player.replaceChildren(prize);
+  player.onkeydown = event => {
+    if (event.key === "Escape" && !event.repeat) finish.click();
+  };
   return player;
 }

@@ -575,6 +575,131 @@
   box-shadow: var(--sv-gilt);
   clip-path: var(--sv-notches);
 }
+#versus .vd-tour-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5em;
+  min-height: 42px;
+  padding: .3em .7em;
+  border: 1px solid #b18bdb;
+  background: linear-gradient(100deg, #432966, #2c1949);
+  color: var(--paper);
+  font: 800 14px/1.4 var(--font);
+}
+#versus .vd-tour-open[hidden] { display: none; }
+.vd-tour-open b { color: var(--yellow); }
+
+/* 対戦設定から開く会場図鑑。選手の操作や会場の切り替えは背後の設定に残す。 */
+.vd-venue-tour {
+  --tour-night: #211236;
+  --tour-yellow: #ffe477;
+  box-sizing: border-box;
+  width: min(94vw, 420px);
+  max-width: none;
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);
+  margin: auto;
+  padding: 0;
+  border: 2px solid #bd96e7;
+  border-radius: 0;
+  box-shadow: 0 0 0 3px var(--tour-night), 0 8px var(--tour-night);
+  background: var(--tour-night);
+  color: #fff9f0;
+  font: 700 14px/1.35 var(--font);
+}
+.vd-venue-tour[open] { display: grid; grid-template-rows: auto minmax(0,1fr) auto; }
+.vd-venue-tour::backdrop { background: #10091cbf; }
+.vd-venue-tour header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 10px 12px;
+  background: linear-gradient(112deg, #49286b 60%, #8051a7 60% 63%, #2f1b49 63%);
+  border-bottom: 2px solid #d3a66c;
+}
+.vd-venue-tour h2 { margin: 0; font-size: clamp(18px, 5.6vw, 23px); font-weight: 900; }
+.vd-venue-tour header b { color: var(--tour-yellow); white-space: nowrap; }
+.vd-tour-body {
+  display: grid;
+  gap: 7px;
+  padding: 9px 8px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.vd-venue-tour p { margin: 0; }
+.vd-tour-guide { text-align: center; color: #e9d5f7; font-size: 13px; }
+.vd-tour-map { width: 100%; border-spacing: 3px; table-layout: fixed; }
+.vd-tour-map th { font-size: 13px; text-align: center; font-weight: 800; }
+.vd-tour-map thead th { padding: 3px; background: #3c2758; }
+.vd-tour-map th:first-child { width: 66px; }
+.vd-tour-map tbody th {
+  padding: 2px 0;
+  background: color-mix(in srgb, var(--taste) 13%, #37214f);
+  color: var(--taste);
+  font-size: 12px;
+}
+.vd-tour-map th svg { width: 22px; height: 22px; display: block; margin: 0 auto 2px; }
+.vd-tour-map td { padding: 0; }
+.vd-tour-shop {
+  width: 100%;
+  height: 59px;
+  padding: 2px 1px;
+  border: 1px solid #84679e;
+  background: linear-gradient(145deg, #473264, #332348);
+  color: #fff5e3;
+  font: 800 12px/1.2 var(--font);
+  letter-spacing: -.018em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.vd-tour-shop[data-owned="false"] {
+  color: #dbcee2;
+  border-color: #655375;
+  background: #2c223a;
+}
+.vd-tour-shop[data-current] { border-color: var(--tour-yellow); }
+.vd-tour-shop[aria-pressed="true"] {
+  background: #634380;
+  outline: 2px solid #ead7fa;
+  outline-offset: -3px;
+}
+.vd-tour-shop[data-current][aria-pressed="true"] { outline-color: var(--tour-yellow); }
+.vd-tour-shop small {
+  display: block;
+  width: max-content;
+  margin: 3px auto 0;
+  padding: 0 4px;
+  background: var(--tour-yellow);
+  color: var(--tour-night);
+  font-size: 12px;
+}
+.vd-tour-details {
+  min-height: 64px;
+  padding: 6px 8px;
+  border-top: 1px solid #b090cd;
+  background: #312047;
+  text-align: left;
+}
+.vd-tour-details strong { color: #fff3ba; font-size: 15px; }
+.vd-tour-tendency { color: #f2e9f8; font-size: 13px; }
+.vd-tour-status { color: #e2d1ed; font-size: 12px; }
+.vd-venue-tour footer { display: grid; grid-template-columns: 1fr 1.45fr; gap: 6px; padding: 2px 8px 10px; }
+.vd-venue-tour footer button {
+  min-height: 44px;
+  padding: .25em .35em;
+  border: 1px solid #a283c1;
+  background: #42295b;
+  color: #fff8ec;
+  font: 800 14px/1.35 var(--font);
+}
+.vd-venue-tour .vd-tour-apply:enabled {
+  background: var(--tour-yellow);
+  color: var(--tour-night);
+  border-color: #fff4b6;
+}
+.vd-venue-tour .vd-tour-apply:disabled { opacity: .66; }
+.vd-venue-tour :focus-visible { outline: 2px solid #fff9ee; outline-offset: -4px; }
 @media (prefers-reduced-motion: no-preference) {
   .vd-options[open] { animation: vd-open .16s ease-out; }
   @keyframes vd-open { from { translate: 0 12px; opacity: .5; } }
@@ -693,6 +818,15 @@
   }
 }
 @keyframes vd-exhale { 22% { transform: translateY(-.6%) scale(1.018); } }
+
+/* 中央の蒸らし時計は 10:00 まで同じ幅で表示する。 */
+.vtc-dodge-status > .sv-dodge-time { padding-right: calc(.6 * var(--u)); }
+.sv-dodge-time .clock-value {
+  font: 900 calc(2.55 * var(--u))/1 var(--font);
+  font-variant-numeric: tabular-nums;
+  color: #ffdf78;
+  text-shadow: 0 .05em #a95231;
+}
 
 /* 心境欄は作り手の顔アイコンと下帯を分け、星盤の絵と役割を変える。 */
 .vtc[data-step="dodge"] .sv-dodge-face:has(.vd-mind) {
@@ -1211,7 +1345,7 @@ body:has(.vd-lobby) .vd-stamps > .vd-stamp-open { left: 50%; translate: -50%; to
     radial-gradient(ellipse, #542674, #241039 80%);
   color: #ffe475; font: 900 17px/1.2 var(--font);
 }
-/* 雑念回避の残り秒数を一覧の上に残す。 */
+/* 蒸らし時計を一覧の上に残す。 */
 body:has(.vtc[data-step="dodge"]) .vd-stamp-sheet {
   margin-block: auto max(4px,calc(var(--sv-offset) + env(safe-area-inset-bottom)));
 }
@@ -1391,3 +1525,40 @@ body:has(.vd-bubble[data-seat="1"]:not(:empty)) .sv-dr-player.is-winner[data-sea
 @keyframes vd-wink { from { scale: .78; rotate: -12deg; } 44% { rotate: 9deg; } 76% { rotate: -5deg; } }
 @keyframes vd-flinch { from { translate: 0 -9%; } 30% { translate: -6% 3%; } 65% { translate: 5% 0; } }
 @keyframes vd-hop { from { scale: .7; } 50% { translate: 0 -7%; scale: 1.05; } 78% { translate: 0 2%; } }
+
+/* 友達対戦で1パート先を終えた時。背後の作業台は次の工程まで操作させない。 */
+.vd-part-wait {
+  box-sizing: border-box; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: auto; padding: 16px; border: 0; overflow: hidden; isolation: isolate; text-align: center;
+  background: radial-gradient(ellipse at 45% 43%, #41235d, #1e1037 52%, #0e0822);
+  color: #fff; font: 700 16px/1.5 var(--font); pointer-events: auto; user-select: none;
+}
+.vd-part-wait[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+/* 対戦中の煙を左右に流す。待機を終えるとダイアログと一緒に消える。 */
+.vd-part-wait::before, .vd-part-wait::after {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  width: min(190vw, 110vh); aspect-ratio: 16 / 9;
+  background: url("../img/ui/making/smoke_thick.webp") center / contain no-repeat;
+  opacity: .38;
+}
+.vd-part-wait::before { bottom: -12%; right: 10%; }
+.vd-part-wait::after { top: -14%; left: 8%; rotate: 180deg; opacity: .26; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vd-part-wait::before { animation: vd-drift 9s ease-in-out infinite alternate; }
+  body:not(.reduce-shake) .vd-part-wait::after { animation: vd-drift 13s -6s ease-in-out infinite alternate-reverse; }
+}
+@keyframes vd-drift {
+  from { translate: -5% 11%; opacity: .22; }
+  to { translate: 10% -9%; opacity: .48; }
+}
+.vd-wait-face {
+  width: 96px; height: 96px; margin-bottom: 20px; pointer-events: none; object-fit: cover; image-rendering: pixelated;
+  border-radius: 50%; background: #221037; border: 2px solid #75f4df;
+  box-shadow: 0 0 0 5px #1e1037, 0 0 0 6px #75f4df55, 0 0 28px #75f4df44;
+}
+.vd-part-wait strong { outline: none; color: #ffe475; font-size: 21px; text-shadow: 0 2px 4px #170c30; }
+.vd-part-wait p { margin: 8px 0 0; padding: 4px 16px; border-radius: 8px; background: #170c30; color: #75f4df; }
+.vd-wait-exit {
+  margin-top: 28px; min-height: 44px; padding: 0 24px; border: 1px solid #b192ff; border-radius: 12px;
+  font: inherit; color: #fff; background: #321b4d;
+}

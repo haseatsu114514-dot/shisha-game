@@ -1,3 +1,5 @@
+@import url("./versus-continue.css");
+
 /* 入場の白い幕の上でも読めるようにする。タップは演出全体で受ける。 */
 .battle-vs .sv-duel-skip {
   z-index: 7;
@@ -29,6 +31,9 @@
 .vs-story .vt-bgimg { width: 100%; height: 100%; object-fit: cover; }
 .vs-story .vt-bgimg[data-room] { image-rendering: pixelated; }
 .vs-story .vt-bgimg[data-room="kemurikusa"] { filter: contrast(.84) brightness(1.1); }
+/* 灯りを落とした研究所（予告の研究所と同じ色合い）。 */
+.vs-story .vt-bgimg[data-night] { filter: grayscale(.8) brightness(.36); }
+.vs-story .vt-bgimg[data-night] ~ .vs-story-stage > .vt-actor { filter: brightness(.74) saturate(.8) drop-shadow(0 var(--u) calc(2 * var(--u)) #0009); }
 .vs-story-stage.vs-offscreen-speaker > .vt-actor.hush {
   filter: brightness(.55) saturate(.8) drop-shadow(0 var(--u) calc(2 * var(--u)) #0009);
 }
@@ -131,17 +136,11 @@
   bottom: calc(9 * var(--u));
   height: min(calc((100% - 16 * var(--u)) / .8225), calc(49 * var(--u)));
 }
-/* 初めて出てくるココタンは、台詞の枠の裏から飛び出す。 */
+/* 呼びかけに応じたココタンへ視線を移す。立ち絵の通常のフェードを使う。 */
 @media (prefers-reduced-motion: no-preference) {
-  .vs-story .vt-actor.debut {
-    animation: var(--vt-actor-breath) var(--vt-breath-dur) ease-in-out .62s infinite, vs-debut .62s var(--ease-out) backwards;
+  @starting-style {
+    .vs-story .vt-actor.debut { opacity: 0; }
   }
-}
-@keyframes vs-debut {
-  0% { translate: 0 62%; scale: .72 .6; }
-  46% { translate: 0 -7%; scale: .96 1.07; }
-  72% { translate: 0 1.6%; scale: 1.05 .95; }
-  100% { translate: 0 0; scale: 1; }
 }
 /* はじめの視線。店の中を端から見渡し、五人と一人ずつ目が合う。店の絵は横幅いっぱいまで使って視線と逆へ流し、手前の人はそれより速く動かす。 */
 .vs-gaze { --turn: calc(var(--beat) * .4); position: absolute; inset: 0; transition: opacity .45s ease; }

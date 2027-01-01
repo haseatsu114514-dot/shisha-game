@@ -3,6 +3,9 @@ import { duelStage, FIGHTER_NAMES } from "./rules.js";
 import { fetchRoom } from "./room-api.js";
 import { validBench } from "./duel-panel.js";
 
+export const ROOM_STAGES = { water: "水入れ", mix: "配合", pack: "詰め", holes: "穴あけ", heat: "炭焼き", timer: "蒸らし", steam: "雑念回避", pull: "吸い出し" };
+export const ROOM_PARTS = Object.keys(ROOM_STAGES);
+
 // 合言葉は部屋の入口。自分の席に戻る鍵は招待URLに載せず、このタブだけに持つ。
 const KEY = "suien_versus_room_v2";
 export const validCode = code => typeof code === "string" && /^[A-HJ-NP-Z2-9]{6}$/i.test(code.trim());
@@ -131,7 +134,7 @@ export async function openRoom(action, body) {
 
   // 一時的な切断では開票後も再戦できる。席が無効になった時だけ結果画面に知らせる。
   const endedSeat = new AbortController();
-  let error = null, disposed = false, timer, progress;
+  let error = null, disposed = false, timer, progress, rematchRound;
   // 通信断からの復帰直後は既読位置だけを更新し、切断中の発言は再生しない。
   // タブの表示切替は別扱い: 非表示中は既読を進めず、戻った時に最新の1件を受け取る。
   let listener, seen = state.stamp?.seq ?? 0, interrupted = false, visibility = 0;
@@ -143,9 +146,10 @@ export async function openRoom(action, body) {
   }
   window.addEventListener("offline", interrupt);
   document.addEventListener("visibilitychange", onVisibility);
-  let queue = Promise.resolve();
+  let queue = Promise.resolve(), checkPace;
   function dispose() {
     disposed = true;
+    checkPace?.();
     listener = null;
     window.removeEventListener("offline", interrupt);
     document.removeEventListener("visibilitychange", onVisibility);
@@ -181,6 +185,8 @@ export async function openRoom(action, body) {
         const shownAtStart = visibility, hiddenAtStart = document.hidden;
         interrupted = false;
         const started = performance.now();
+        // 申込の応答が届く前に退室した場合も、どの試合で再戦を押したか区別する。
+        if (kind === "rematch") rematchRound = data.round;
         const next = await request(kind, data);
         if (disposed) throw new Error("expired");
         const roundChanged = state.round !== next.round;
@@ -210,6 +216,7 @@ export async function openRoom(action, body) {
         stopIfEnded(error);
         throw e;
       } finally {
+        checkPace?.();
         if (!disposed && queue === pending) timer = setTimeout(poll, 1200);
       }
     });
@@ -247,11 +254,45 @@ export async function openRoom(action, body) {
       progress = { step, grade: grade || undefined };
       if (moved) poll();
     },
-    close() {
-      if (endedSeat.signal.aborted) return;
+    // 次へ進んでよいのは、相手が今終えたパートに入ってから。機材選びはパート0。
+    // 進捗は部屋の定期取得で再判定する。表示用の「離席中」等で到達済みの工程を巻き戻さない。
+    waitForOpponent(finished, onWait) {
+      if (disposed) return;
+      // 描画を挟まなかった工程も相手に知らせる。互いに未通知のまま待つのを防ぐ。
+      if (progress?.step !== finished) this.step(finished);
+      return new Promise(resolve => {
+        checkPace = () => {
+          const other = state.players[1 - state.side];
+          if (disposed || other.submitted || ROOM_PARTS.indexOf(other.step) >= ROOM_PARTS.indexOf(finished)) {
+            checkPace = null;
+            resolve();
+          } else {
+            onWait(other);
+          }
+        };
+        checkPace();
+      });
+    },
+    requestLeave() {
+      // 待機を解除して制作を中断し、通常の退室経路で一度だけ leave を送る。
+      endedSeat.abort("left");
+      dispose();
+    },
+    async close() {
+      if (endedSeat.signal.aborted && endedSeat.signal.reason !== "left") return;
       dispose();
       forget(seat);
-      return request("leave", { ...seat, round: state.round }).catch(() => {});
+      const { round, side, phase } = state;
+      const afterRematch = phase === "result" && (rematchRound === round || state.players[side].rematch);
+      try {
+        const reply = await request("leave", { ...seat, round, afterRematch });
+        // 更新前の対戦APIは古い番号に現在の状態を返す。直後のロビーで本人が未準備の時だけ一度送り直す。
+        if (afterRematch && reply.round === round + 1 && reply.phase === "lobby"
+            && reply.code === seat.code && reply.token === seat.token && reply.side === side
+            && reply.players?.[side]?.ready === false) {
+          await request("leave", { ...seat, round: reply.round });
+        }
+      } catch { /* 通信できなくてもこのタブでは退室する。 */ }
     },
     dispose,
   };

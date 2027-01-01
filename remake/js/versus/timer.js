@@ -52,8 +52,8 @@ export function createPlayTimer(current, page = window) {
       since = null;
     }
   }
-  // 対戦とくじでは経験値が変わらない。古いタブの離脱や周回で残高を巻き戻さない。
-  const sameProgress = (a, b) => a.difficulty === b.difficulty && a.xp === b.xp
+  // 対戦とくじではストーリーの戦績が変わらない。古いタブの離脱や周回で残高を巻き戻さない。
+  const sameProgress = (a, b) => a.difficulty === b.difficulty && a.losses === b.losses
     && a.clears === b.clears && a.defeated.join() === b.defeated.join()
     && a.coins === b.coins && a.gachaTutorial === b.gachaTutorial
     && a.unlocks.join() === b.unlocks.join() && a.stages.join() === b.stages.join()
@@ -101,7 +101,7 @@ export function createPlayTimer(current, page = window) {
     const progress = current();
     if (!progress.defeated.includes("dark_mecha")) next.elapsedMs = progress.elapsedMs;
     // 古いタブの離脱は経過時間だけを更新し、後から選んだ店を上書きしない。
-    if (next === progress || (next.challenger === progress.challenger && next.xp === progress.xp
+    if (next === progress || (next.challenger === progress.challenger && next.losses === progress.losses
         && next.clears === progress.clears && next.defeated.join() === progress.defeated.join())) {
       next = withLatestChallenge(next, saved);
     }
@@ -132,7 +132,7 @@ export function createPlayTimer(current, page = window) {
     }
     return write();
   }
-  // 対戦はストーリーの時計・経験値を進めない。再接続時も席の鍵はタブの外へ出さない。
+  // 対戦はストーリーの時計・戦績を進めない。再接続時も席の鍵はタブの外へ出さない。
   function rewardDuel({ friend, code, receipt, round, side, entries, result }) {
     return locked(() => {
       const saved = temporary ? null : loadProgress(null);

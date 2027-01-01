@@ -137,7 +137,7 @@ function compare(rival, a, b, players, ghostSeries) {
 export const CPU_DIFFICULTIES = {
   easy: { label: "やさしい", benchmark: 59, skill: 64, read: .2, miss: .05 },
   normal: { label: "ふつう", benchmark: 77, skill: 79, read: .55, miss: .03 },
-  challenging: { label: "やや強い", benchmark: 83, skill: 85, read: .73, miss: .025 },
+  challenging: { label: "やや強い", benchmark: 85, skill: 85.5, read: .74, homeRead: .78, miss: .025 },
   hard: { label: "強い", benchmark: 90, skill: 91, read: .9, miss: .02 },
 };
 const balancedLeaves = ["lemon", "blueberry", "rose"];
@@ -153,18 +153,26 @@ const signatures = {
 /** CPUは相手の一台を見る前に作る。難易度で操作の精度と、客席の好みを読む確率を変える。 */
 export function makeCpuEntry(character, difficulty, rival, random = Math.random) {
   if (!Object.hasOwn(signatures, character) || !Object.hasOwn(CPU_DIFFICULTIES, difficulty)) throw new TypeError("対戦設定が不正です");
-  const { skill, read, miss } = CPU_DIFFICULTIES[difficulty];
+  const { skill, read, homeRead, miss } = CPU_DIFFICULTIES[difficulty];
   const pick = ids => ids[Math.floor(random() * ids.length)];
   const minto = character === "minto", ageha = character === "ageha";
   // 常連A・Cの好む系統と吸い感を読めるか。好物の正解や相手の配合は見ない。
-  // みんとは少し読みが鋭い。主役の葉の量は全員同じ条件にする。
-  const target = random() < read + (minto ? .02 : 0) ? rival.judges[0] : null;
+  // みんとは少し読みが鋭い。自店かどうかは一戦ごとの会場で決める。
+  const home = homeRead != null && character === rival.id;
+  const target = random() < (home ? homeRead : read) + (minto ? .02 : 0) ? rival.judges[0] : null;
   const taste = target ? favoriteTaste(target) : pick(["fruit", "sweet", "fresh", "deep"]);
   const main = pick(leaves.filter(id => LEAF_TASTES[id].length === 1 && LEAF_TASTES[id][0] === taste));
   // 6〜9gの主役に、各自の定番を1〜2gと、もう一つの葉を合わせる。重複分は同じ箱に足す。
   const signature = pick(signatures[character]), side = pick(leaves);
-  const grams = 6 + Math.floor(random() * 4);
+  let grams = 6 + Math.floor(random() * 4);
   const accent = 1 + Math.floor(random() * 2);
+  // 自店でA・Cの好みを読めたとき、どちらかが苦手な葉が脇役だけで5gなら、2gを主役に戻す。
+  // 定番の葉は残し、飛び入りのB席に合わせて作り直すことはしない。
+  const other = rival.judges[2];
+  if (home && target && other && favoriteTaste(other) === taste && 12 - grams - accent === 5
+      && LEAF_TASTES[side].some(t => target.taste[t] === "苦手" || other.taste[t] === "苦手")) {
+    grams += 2;
+  }
   const mix = { [main]: grams };
   mix[signature] = (mix[signature] ?? 0) + accent;
   mix[side] = (mix[side] ?? 0) + (12 - grams - accent);

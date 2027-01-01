@@ -1,0 +1,180 @@
+/* 水煙VSの店先と同じ夜景・ドット体・斜めの決定札。縦長とX用で伸縮するのは人物の段。 */
+#versus section.sv-continue {
+  --gold: #ffe575;
+  --flash: var(--gold);
+  --ink: #130927;
+  --shade: #ac3152;
+  --edge: 5cqw;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) 27cqw max(17cqw, 49px / var(--sv-scale)) max(13cqw, 46px / var(--sv-scale));
+  grid-template-columns: 100%;
+  gap: 2cqh;
+  padding: max(4.5cqh, var(--sv-safe-t)) var(--edge) max(3.5cqh, var(--sv-safe-b));
+  background: linear-gradient(#120a2b, #3c1d75 42%, var(--ink) 82%);
+
+  &.urgent, &[data-phase="gameover"] {
+    --flash: #ff8274;
+    --shade: #b81a69;
+  }
+
+  & h1 {
+    --ja-gap: 0em;
+    position: relative;
+    font: 900 13cqw/1.12 var(--font);
+    color: var(--flash);
+    letter-spacing: .075em;
+    white-space: nowrap;
+    transform: skew(-9deg);
+    -webkit-text-stroke: .035em;
+    text-shadow: 0 -.045em #fffbda, 0 .07em var(--shade), 0 .13em #6d1a57, .06em .18em var(--ink);
+  }
+  & h1::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -2.1cqh;
+    height: 1.5cqw;
+    background: linear-gradient(var(--flash) 0 0) left / calc(100% * var(--remaining)) 100% no-repeat, #74549f;
+    mask: repeating-linear-gradient(90deg, black 0 4.45%, transparent 4.45% 5%);
+  }
+
+  & .svc-scene {
+    position: relative;
+    margin: 0 calc(-1 * var(--edge)) -10cqw;
+    mask-image: linear-gradient(black 85%, transparent);
+    z-index: -1;
+    overflow: hidden;
+    background:
+      linear-gradient(#24104a, transparent 23% 71%, var(--ink) 99%),
+      radial-gradient(ellipse at 69% 48%, #ffbc68aa, #ed448933 47%, transparent 75%),
+      var(--alley) 12% 50% / auto 100% no-repeat, #35145f;
+  }
+  & .svc-sumi {
+    position: absolute;
+    inset: 0;
+    filter: drop-shadow(-.65cqw .35cqw #f4b274) drop-shadow(.9cqw 0 #361859);
+  }
+  & .svc-sumi img {
+    position: absolute;
+    width: auto;
+    max-width: none;
+    height: 259%;
+    top: -3%;
+    left: 68%;
+    translate: -47% 0;
+    image-rendering: pixelated;
+    visibility: hidden;
+  }
+  & .svc-sumi img.ready { visibility: visible; }
+  &:not([data-face="smile"]) img.ready + img, &[data-face="smile"] img:has(+ img.ready) { visibility: hidden; }
+
+  & .svc-clock {
+    position: absolute;
+    top: 12%;
+    left: 5%;
+    width: 33%;
+    color: var(--flash);
+    text-shadow: 0 .05em var(--shade), .035em .09em var(--ink);
+    filter: drop-shadow(0 .5cqw 0 var(--ink)) drop-shadow(0 .2cqw 1cqw var(--ink));
+  }
+  & .svc-clock span {
+    display: block;
+    background: var(--flash);
+    color: var(--ink);
+    font: 900 4.4cqw/1.38 var(--font);
+    letter-spacing: .16em;
+    text-indent: .16em;
+    text-shadow: none;
+    transform: skew(-12deg);
+  }
+  &[data-phase="gameover"] .svc-clock span {
+    font-size: max(4.2cqw, 12px / var(--sv-scale));
+    letter-spacing: .02em;
+    text-indent: 0;
+  }
+  & .svc-clock b {
+    display: block;
+    font: 900 24cqw/1.15 var(--font);
+    letter-spacing: .085em;
+    text-indent: .085em;
+    -webkit-text-stroke: .045em;
+  }
+  & .sv-continue-tip {
+    position: absolute;
+    inset: auto 0 13cqw;
+    display: grid;
+    padding: 1.4cqw 2cqw;
+    font: 800 max(4.4cqw, 13px / var(--sv-scale))/1.32 var(--font);
+    letter-spacing: 0;
+    background: linear-gradient(90deg, #190b34aa, #190b34f5 18% 82%, #190b34aa);
+    & b { color: var(--gold); }
+  }
+  & .svc-talk {
+    position: relative;
+    padding: 2cqw 4cqw 0;
+    background: linear-gradient(110deg, #2e165d, #140a2d 80%);
+    border: .7cqw solid #f7dcff;
+    box-shadow: inset 0 0 0 .8cqw var(--ink), inset 0 0 0 1.15cqw #9352d2, 0 1.3cqw var(--ink);
+    font: 800 5.55cqw/1.46 var(--font);
+    text-wrap: balance;
+  }
+  & .svc-talk mark { background: none; color: var(--gold); }
+  & .svc-name {
+    position: absolute;
+    top: 0;
+    left: 5%;
+    transform: translateY(-60%);
+    padding: .12em 1.3em;
+    color: var(--ink);
+    background: var(--gold);
+    font: 900 4.65cqw/1.35 var(--font);
+    clip-path: polygon(7% 0, 100% 0, 93% 100%, 0 100%);
+  }
+  & .svc-talk:enabled::after {
+    content: "";
+    position: absolute;
+    right: 3cqw;
+    bottom: 2.5cqw;
+    border: 1.4cqw solid transparent;
+    border-top: 1.6cqw solid var(--gold);
+    border-bottom: 0;
+  }
+  & .sv-go, & .sv-back {
+    height: 100%;
+    letter-spacing: .02em;
+    font-size: 5.65cqw;
+    color: var(--ink);
+    background: url("../img/ui/versus/spark.svg") 6.5% center / auto 51% no-repeat,
+      linear-gradient(112deg,transparent 84%,#ffa926 84%),linear-gradient(#fff293,#ffde55 52%,#ffce44 52%);
+    box-shadow: inset 0 2px #fff6c2,inset 0 -4px #c56529;
+  }
+  & .sv-go::after {
+    content: "";
+    right: 5.2%;
+    width: 6cqw;
+    height: 4cqw;
+    background: var(--ink);
+    clip-path: polygon(0 0,26% 0,50% 50%,26% 100%,0 100%,24% 50%,0 0,50% 0,76% 0,100% 50%,76% 100%,50% 100%,74% 50%,50% 0);
+  }
+  & .sv-back {
+    background: linear-gradient(110deg,#432079,#2d1756);
+    color: var(--paper);
+    box-shadow: inset 0 -3px #1b0e37;
+    border-color: #9d6be8;
+    font-size: 4.8cqw;
+  }
+  & .sv-go:focus-visible { outline-color: var(--ink); outline-offset: -7px; }
+}
+#versus.vs-dot-ready .sv-continue :is(h1, .svc-clock b, .sv-go, .sv-back) {
+  font-family: var(--font-dot);
+  font-weight: 400;
+  -webkit-text-stroke: .045em;
+}
+#versus.vs-dot-ready .sv-continue h1 { font-size: 15cqw; }
+@media (prefers-reduced-motion: no-preference) {
+  #versus .sv-continue.urgent .svc-clock b { animation: svc-tick 1s steps(3) 5; }
+  #versus .sv-continue[data-phase="gameover"] h1 { animation: svc-drop .22s steps(5); }
+}
+@keyframes svc-tick { from { scale: 1.12; } 23%, to { scale: 1; } }
+@keyframes svc-drop { from { translate: 0 -3cqw; } }

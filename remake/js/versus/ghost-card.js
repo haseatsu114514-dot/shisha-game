@@ -3,7 +3,7 @@
 import { loadImage } from "../core/share-image.js";
 import { duelFaceUrl } from "./duel-face.js";
 import { graphicIntro } from "../vn/intro-graphic.js";
-import { duelPortrait } from "./guests.js";
+import { cardPortrait } from "./ghost-portraits.js";
 
 const W = 1080;
 const INK = "#150c32";
@@ -12,7 +12,7 @@ const PINK = "#bf246b";
 
 // 顔絵は選手選択の立ち絵を本命に、無ければ紹介絵、最後に顔アイコンへ倒す。
 async function loadPortrait(icon, face) {
-  const urls = [duelPortrait(icon, face), graphicIntro(icon, "vertical-poster")?.portrait, duelFaceUrl(icon)];
+  const urls = [cardPortrait(icon, face), graphicIntro(icon, "vertical-poster")?.portrait, duelFaceUrl(icon)];
   for (const url of urls) {
     if (!url) continue;
     const image = await loadImage(url, { timeoutMs: 4000 }).catch(() => null);
@@ -22,8 +22,9 @@ async function loadPortrait(icon, face) {
 }
 
 export async function drawGhostCard({ name, icon, face, quote, headline, format }, isCurrent) {
-  const [portrait] = await Promise.all([
+  const [portrait, logo] = await Promise.all([
     loadPortrait(icon, face),
+    loadImage("img/ui/versus/logo.svg", { timeoutMs: 4000 }).catch(() => null),
     Promise.race([
       document.fonts?.load('900 64px "Suien Gothic"', headline + quote + name + format).catch(() => {}),
       new Promise(resolve => setTimeout(resolve, 4000)),
@@ -77,7 +78,8 @@ export async function drawGhostCard({ name, icon, face, quote, headline, format 
   // 上の帯
   rect(0, 0, W, 92, "#170d34");
   rect(0, 92, W, 5, GOLD);
-  text("水煙VS", 48, 66, 54, "#fff", "left", 300);
+  if (logo) ctx.drawImage(logo, 48, 3, 157, 86);
+  else text("水煙VS", 48, 66, 54, "#fff", "left", 300);
   text("ゴーストからの挑戦状", W - 48, 66, 50, GOLD, "right", 560);
 
   // 顔。頭が帯に被らないよう、上端を帯の下に置いて下端を見出しの裏へ逃がす。

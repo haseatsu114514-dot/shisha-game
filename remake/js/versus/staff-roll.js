@@ -1,4 +1,4 @@
-// 水煙VSのスタッフロール。いちばん最後に、記念カードから開く（途中で閉じられても、予告・特典・共有は見た後。entry.js の finish）。
+// 水煙VSのスタッフロール。「もっと遊ぶ」から開き、最後に同じメニューへ戻る。
 // 倒した順に勝利のスチルを見せながら、店主と常連の「それから」、続けて制作の名前を流す。
 import { isInterrupted, watchGameVisibility } from "../core/rotate-guard.js";
 import { el } from "../core/util.js";
@@ -7,18 +7,17 @@ import { FINAL, TRUE_FINAL, RIVALS, shortFlavor } from "./rules.js";
 
 const TIME = 43; // 流れきるまでの秒数。長くしない（2026-12-26 オーナー）。一行は4秒ほど見えている
 // それぞれの店の会話とドラマ（script.js）の続きになる一言だけにする。常連は席順（rules.js の judges）。
-// 一行は折り返さない。幅320の画面でも右で切れないよう、全角13字ほどまで。
 const REGULARS = {
-  naru: ["ブロンドを なるに褒められた", "なるとの仲を また自慢した", "三段アイスも 計量済み"],
+  naru: ["ブロンドリーフを なるに褒められた", "なるとの仲を また自慢した", "三段アイスも 計量済み"],
   ageha: ["応援団 ふたりになった", "アイスの味で まだ迷ってる", "充電満タン ……容量がない"],
-  adam: ["新しい味を ひとつ認可した", "南の島の本を 読み終えた", "屋上で また炭を焼いている"],
-  minto: ["みんとちゃんの写真が 増えた", "ブロンドの話は 聞き流した", "週14回 きっちり通った"],
+  adam: ["新しい味も ひとつだけ認可した", "南の島の本を 読み終えた", "屋上で また炭を焼いている"],
+  minto: ["みんとちゃんの写真 また増えた", "ブロンドリーフの話は 聞かなかったことにした", "週14回 きっちり通った"],
 };
 // 博士戦の審査員は四人の店主なので、店主の一言は最後にまとめる。
 const OWNERS = {
   naru: ["なる", "盗んだ味を 新作にした"],
   ageha: ["あげは", "三段アイスを 四段にした"],
-  adam: ["アダム", "ランドの土地を 探し始めた"],
+  adam: ["アダム", "ダブルアップルランドの土地を 探し始めた"],
   minto: ["みんと", "はじめくんを また指名した"],
   dr_charcoal: ["博士", "翌朝 やっぱり測りに来た"],
   dark_mecha: ["ダークメカ", "角に 上着を掛けられている"],
@@ -48,7 +47,7 @@ const notes = (title, ...lines) => el("div.sv-roll-notes", { dataset: { still: "
   el("h3", title), ...lines.map(line => el("p", line)),
 ]);
 
-/** progress.defeated＝倒した順。done＝記念カードへ戻る。 */
+/** progress.defeated＝倒した順。done＝「もっと遊ぶ」へ戻る。 */
 export function staffRoll(progress, done, sound) {
   const winning = Object.entries(progress.mix || {}).sort(([, a], [, b]) => b - a).map(([id]) => shortFlavor(id));
   const leave = () => {
@@ -59,7 +58,7 @@ export function staffRoll(progress, done, sound) {
     done();
   };
   const skip = el("button.sv-film-skip", { type: "button", text: "とばす", onclick: leave });
-  const home = el("button.sv-go", { type: "button", text: "記念カードに戻る", onclick: leave });
+  const home = el("button.sv-go", { type: "button", text: "メニューに戻る", onclick: leave });
   // 一つの研究室には博士と試作機がいる。後日談と勝利絵は店ごとに一度だけ。
   const shops = progress.defeated.filter(id => id !== TRUE_FINAL.id);
   const blocks = [
@@ -81,8 +80,8 @@ export function staffRoll(progress, done, sound) {
     credit("勝利の一台", "あなた", winning.join("・")),
     el("div.sv-roll-end", { dataset: { still: "tonari" } }, [
       el("h2", "またのご来店を お待ちしております"),
-      el("img", { src: "../promo/img/logo-s.webp", alt: "水煙前線 -EN:CODE-" }),
-      el("p", "本編は2027年初頭リリース予定"),
+      el("img", { src: "img/ui/versus/logo.svg", alt: "水煙VS（シーシャバーサス）" }),
+      el("p", "次の一台は どんな味にしますか？"),
       home,
     ]),
   ];

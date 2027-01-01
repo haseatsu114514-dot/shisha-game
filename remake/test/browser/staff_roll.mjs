@@ -469,11 +469,13 @@ await sourceStageSuite("staff-roll", async check => {
     for (const title of ["Funky House", "Sewer Nightclub", "Magpie", "Trance City", "Chronos", "Goodnightmare",
       "Shenzhen Nightlife", "Espelhar", "Synthwave House", "Housecopter", "Straight & Ruff", "Technomania 101",
       "Disco Boogie", "Electro Swing", "Dawn of Hope", "Sky Trance", "Keep On Movin'"]) assert(dj.includes(`「${title}」`), title);
-    // #3726 B-9: 同梱している書体・BudouX・QRコードのライセンス。
+    // #3726 B-9: 同梱しているアイコン・書体・BudouX・QRコードのライセンス。
     assert.deepEqual(await page.locator(".staff-roll-licenses p").allTextContents(),
-      ["フォント：Noto Sans JP（Adobe・Google）／Zen Old Mincho（The Zen Old Mincho Project Authors）／DotGothic16（The DotGothic16 Project Authors） – SIL Open Font License 1.1",
+      ["操作のアイコン：Phosphor Icons – MIT License",
+        "フォント：Noto Sans JP（Adobe・Google）／Zen Old Mincho（The Zen Old Mincho Project Authors）／DotGothic16（The DotGothic16 Project Authors） – SIL Open Font License 1.1",
         "フォント：Zen Kaku Gothic New（The Zen Kaku Gothic Project Authors）／Yomogi（The Yomogi Project Authors） – SIL Open Font License 1.1",
-        "フォント：Mochiy Pop One（The MochiyPop Project Authors） – SIL Open Font License 1.1",
+        "フォント：Mochiy Pop One（The MochiyPop Project Authors）／Barlow Condensed（The Barlow Project Authors） – SIL Open Font License 1.1",
+        "フォント：PixelMplus12（itouhiro・M+ FONTS PROJECT） – M+ FONTS License",
         "日本語の改行：BudouX（Google LLC） – Apache License 2.0",
         "復旧カードのQRコード生成：uqr（Project Nayuki・Anthony Fu） – MIT License",
         "復旧カードのQRコード読取：jsQR – Apache License 2.0"]);

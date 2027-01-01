@@ -46,6 +46,7 @@ async function stopGaugeOnFrame(page, value) {
   // control in the same frame. A Playwright round trip can miss this window.
   await page.evaluate(value => new Promise((resolve, reject) => {
     const deadline = performance.now() + 12000;
+    let last = NaN;
     const seek = () => {
       const root = document.querySelector('[data-test="axe-game"]');
       const button = root?.querySelector('[data-test="axe-action"]');
@@ -53,8 +54,13 @@ async function stopGaugeOnFrame(page, value) {
       // The small blue outer ring only allows about .01 of gauge timing error.
       if (button && !button.disabled && n >= value - .009 && n <= value + .009) {
         button.click(); resolve();
-      } else if (performance.now() < deadline) requestAnimationFrame(seek);
-      else reject(new Error(`Visible gauge never reached ${value}`));
+      } else if (performance.now() < deadline) {
+        // A slow runner draws every 50 ms, which divides the 3.6 s sweep evenly: every pass shows the needle at
+        // the same spots and can step over the window each time. Hold one frame after a miss to shift those spots.
+        if ((last - value) * (n - value) < 0) { const until = performance.now() + 17; while (performance.now() < until); }
+        last = n;
+        requestAnimationFrame(seek);
+      } else reject(new Error(`Visible gauge never reached ${value}`));
     };
     requestAnimationFrame(seek);
   }), value);

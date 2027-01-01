@@ -307,7 +307,7 @@ html, body { overscroll-behavior: none; }
 .sv-difficulty footer { display: grid; grid-template-columns: 1fr 2fr; gap: .5em; margin-top: 1.1em; }
 #versus .sv-difficulty .sv-go, #versus .sv-difficulty .sv-back { height: clamp(45px,8dvh,58px); font-size: 1.08em; }
 #versus .sv-difficulty .sv-go { padding-right: .85em; }
-.sv-level-tag { padding: .08em .55em; color: var(--night); background: var(--yellow); font-size: max(var(--judge-min),3.5cqw); }
+.sv-course-tag { padding: .08em .55em; color: var(--night); background: var(--yellow); font-size: max(12px / var(--sv-scale),3.5cqw); }
 .sv-select header { display: flex; align-items: center; justify-content: space-between; }
 #versus .sv-select {
   --u: min(2.56cqw, 1.43cqh);
@@ -1049,9 +1049,7 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   .sv-select header { height: 100%; margin-bottom: 0; }
   .sv-rival[aria-pressed="true"]::before { font-size: 12px; }
   .sv-select .sv-hint, .sv-final-judges, .sv-select .sv-pad { display: contents; }
-  .sv-pad .vt-dpad, .sv-player span, .sv-judges-title { display: none; }
-  .sv-pad .sv-player { position: absolute; top: 5px; left: 56%; width: 16cqw; }
-  .sv-pad .sv-player b { position: static; display: block; font-size: 12px; }
+  .sv-pad .vt-dpad, .sv-pad .sv-player, .sv-judges-title { display: none; }
   #versus .sv-select .vt-a { position: relative; inset: auto; height: 100%; width: 100%; z-index: 2; }
   .sv-stakes { grid-template-rows: minmax(0,1fr); }
   .sv-stakes .sv-reward { height: 100%; grid-template-rows: minmax(0,1fr) minmax(0,.72fr); }
@@ -1896,26 +1894,16 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   --at-x: 52%;
   --at-y: 39%;
 }
-.sv-exp {
-  display: grid;
-  grid-template-columns: 16% 1fr auto;
-  gap: 1cqw 2.2cqw;
+.sv-story-record {
+  display: flex;
   align-items: center;
-  text-align: left;
-  font-variant-numeric: tabular-nums;
-  background: linear-gradient(100deg, #553482, #32205b);
-  padding: 2.2cqw 3.4cqw;
-  border-left: 1cqw solid #cdacff;
+  gap: .7em;
+  padding: 1.8cqw 3.4cqw;
+  font-size: max(var(--result-label), 4cqw);
+  background: linear-gradient(112deg, #442676 19%, #2f1858 19% 75%, #26134b 75%);
+  border-left: 3px solid #b992ff;
 }
-.sv-exp > img { grid-row: 1 / 4; width: 100%; border-radius: 50%; background: var(--yellow); border: .4cqw solid white; }
-.sv-exp > span { white-space: nowrap; }
-.sv-exp[data-up="true"] { border-color: var(--yellow); }
-.sv-exp small, .sv-meter { grid-column: 2 / -1; }
-
-.sv-exp span b { color: var(--yellow); font-size: 1.18em; }
-.sv-meter { width: 100%; height: .7em; background: #150e2e; mask: repeating-linear-gradient(90deg,#000 0 calc(12.5% - 2px), transparent 0 12.5%); }
-.sv-meter i { display: block; height: 100%; background: linear-gradient(#fff4a9 32%,var(--yellow) 32% 75%,#ffb032 75%); transform: scaleX(var(--to)); transform-origin: 0 0; }
-.sv-exp small { font-size: max(13px,3.74cqw); width: 100%; text-wrap: balance; }
+.sv-story-record b { margin-left: auto; color: var(--yellow); font-size: 1.2em; }
 .sv-tip { text-wrap: balance; }
 /* 端末の保存警告は、表示設定と同じ赤い注意札で戦績や再挑戦の案内から区別する。 */
 .sv-save-warning {
@@ -1942,12 +1930,6 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
     radial-gradient(circle at 50% 81%,white 8%,transparent 10%),#b20d3b;
   clip-path: polygon(50% 0,100% 100%,0 100%);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .sv-meter i { animation: sv-gain .55s .22s ease-out backwards; }
-}
-@keyframes sv-gain { from { transform: scaleX(var(--from)); } }
-/* 単体版は本編の daily.css を読まない。 */
-#screen > .end-screen.gameover { position: absolute; inset: 0; }
 .sv-result footer { display: grid; gap: 1cqw; }
 #versus .sv-result footer .sv-back { grid-area: 1/1; letter-spacing: -.03em; }
 #versus .sv-result footer .sv-go { letter-spacing: 0; }
@@ -1957,9 +1939,7 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
 }
 @container versus (height < 600px) {
   .sv-report li { padding-block: 1.8cqw; }
-  .sv-exp { padding: 1.5cqw 2cqw; gap: .8cqw 1.65cqw; }
   #versus .sv-result footer .sv-back { font-size: 14px; }
-  .sv-exp small { font-size: max(12px, 3.85cqw); letter-spacing: -.025em; }
   .sv-totals.is-doctor b { font-size: 10cqw; }
   #versus .sv-result footer .sv-go:not(:only-child) { padding-right: 5cqw; }
   .sv-report header { padding-top: 1.1cqw; }
@@ -1970,14 +1950,12 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
 @container versus (width < 300px) {
   #versus .sv-score { padding-inline: 2.1cqw; }
   .sv-quality span { font-size: 12px; letter-spacing: -.05em; }
-  .sv-exp { grid-template-columns: 13% 1fr auto; }
-  .sv-exp span b { font-size: 1.05em; }
 }
 /* 結果は本体と一緒に縮む。投票ダイアログは等倍なので実画面の寸法で詰める。 */
 @media (max-width: 370px), (max-height: 780px) {
   #versus .sv-all-clear { --space: 1.15cqh; }
   .sv-all-clear :is(.sv-score .sv-totals > span, .sv-quality span, .sv-quality small,
-    .sv-time small, .sv-exp > b, .sv-exp > span, .sv-exp small, .sv-shop, .sv-winner h1 small),
+    .sv-time small, .sv-shop, .sv-winner h1 small),
   #versus .sv-all-clear .sv-score strong,
   #versus .sv-result.sv-all-clear .sv-tip {
     font-size: max(var(--result-label), 3.8cqw);
@@ -1989,8 +1967,6 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
     row-gap: 1.2cqw;
   }
   .sv-all-clear .sv-voters { gap: 1.05cqw; }
-  .sv-all-clear .sv-exp { grid-template-columns: 13% 1fr auto; padding: 1.5cqw 2cqw; }
-  .sv-all-clear .sv-exp small { line-height: 1.25; }
   #versus .sv-all-clear footer .sv-go { min-height: calc(44px / var(--sv-scale)); }
 }
 @media (max-width: 350px), (max-height: 610px) {
@@ -2825,6 +2801,130 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   --neutral: #45244e;
   & .frame { fill: #fff4ce; stroke: #240e37; }
 }
+
+/* 配合では全体の人気を印と言葉で示す。0gの案内と1gからの内訳は同じ高さ。 */
+.vtc[data-step="mix"] {
+  --mix-text: max(12px / var(--sv-scale), 1.3 * var(--u));
+  --scale-bottom: max(56px / var(--sv-scale), 7.5 * var(--u));
+  --coach-gap: var(--u);
+  & .vtc-genres button {
+    font-size: var(--mix-text);
+    line-height: 1.24;
+    row-gap: 3px;
+  }
+  & .vtc-genres .sv-overall {
+    --mark: 1.2em;
+    gap: .15em;
+    white-space: nowrap;
+    font-weight: 900;
+  }
+  & .vtc-genres .sv-overall:is([data-status="hot"], [data-status="even"]) { --mark: 1em; }
+  & .vtc-genres [aria-pressed="false"] {
+    & [data-status="hot"] { color: #ffdf84; }
+    & [data-status="liked"] { color: #ffabcd; }
+    & [data-status="low"] { color: #dbcaff; }
+    & [data-status="mixed"] { color: #ffda9e; }
+  }
+  & .vtc-mix-list > span:not([hidden]) {
+    text-align: center;
+    font-size: var(--mix-text);
+    line-height: 1.32;
+  }
+  & .vtc-mix-list > span b { display: block; color: #ffe49a; }
+  & .vtc-mix-list .vtc-mix-name {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  & .vtc-mix-summary {
+    font-size: var(--mix-text);
+    grid-template-rows: max(38px / var(--sv-scale), 4.6 * var(--u)) calc(.6 * var(--u));
+  }
+  /* 選手名と2行の助言を秤の下に収める。 */
+  & .vtc-telop .vtc-coach .vtc-say:has(.vd-maker) {
+    & .vd-maker { height: 1.52em; }
+    & .vtc-say-text { line-height: 1.22; margin-block: .12em; }
+  }
+  & .vtc-scale-digits { font-size: max(var(--mix-text), .075 * var(--scale-w)); }
+  & .vtc-mix-controls .vtc-mix-ok { font-size: max(var(--mix-text), 1.46 * var(--u)); }
+
+  /* 最終ページが1〜3箱なら、絞り込みと同じく実際の箱数で棚を分ける。 */
+  & .vtc-mix-shelf .vtc-leaves:not(:has(.vtc-leaf:nth-child(4 of :not([hidden])))) {
+    --vs-columns: var(--shelf-columns);
+  }
+  /* 絞り込んで1段になっても名前は小さくしない。 */
+  & .vtc-mix-shelf .vtc-leaves:not(:has(.vtc-leaf:nth-child(5 of :not([hidden])))) .vtc-leaf {
+    font-size: max(var(--mix-text), 1.47 * var(--u));
+    & .vtc-leaf-name { font-size: inherit; }
+  }
+  /* 2段の棚は箱を中央に。味の印と量は左右に分け、名前の行数に合わせて絵を広げる。 */
+  & .vtc-mix-shelf .vtc-leaves:has(.vtc-leaf:nth-child(5 of :not([hidden]))):not(:has(.vtc-leaf:nth-child(9 of :not([hidden])))) {
+    & .vtc-leaf {
+      --tag: max(11px / var(--sv-scale), 1.4 * var(--u));
+      grid-template-columns: minmax(0,1fr);
+      grid-template-rows: minmax(0,1fr) auto;
+      padding: 2px 1px;
+      font-size: max(12px / var(--sv-scale), 1.42 * var(--u));
+    }
+    & .vtc-leaf .fr-package { grid-area: 1 / 1; width: 60%; transform: none; }
+    & .vtc-leaf-name { line-height: 1.1; }
+    & .vtc-leaf-tags, & .vtc-leaf-grams:not(:empty) {
+      position: absolute;
+      grid-area: auto;
+      inset: 2px auto auto 1px;
+    }
+    & .vtc-leaf-grams:not(:empty) {
+      inset-inline: auto 1px;
+      font-size: var(--mix-text);
+      line-height: 1.2;
+      width: auto;
+      min-width: 1.15em;
+    }
+  }
+}
+
+/* 縦が短いX表示では、倍率を秤の左に置いて棚にもう一行分の余裕を作る。 */
+:root[data-vs-size="x"] .vtc[data-step="mix"] {
+  --cp: max(35.6 * var(--u), 318px / var(--sv-scale));
+  --low: calc(.6 * var(--u));
+  & .vtc-scale { left: 50%; }
+  & .vtc-mix-controls:has(.vtc-mix-weights) {
+    grid-template-rows: auto auto minmax(0,1fr) auto;
+    gap: calc(.3 * var(--u));
+  }
+  & .vtc-mix-weights {
+    position: absolute;
+    left: calc(.45 * var(--u));
+    bottom: calc(100% + var(--scale-bottom) + var(--u));
+    width: calc(9 * var(--u));
+    flex-direction: column;
+    padding: .2em 0;
+    background: #1a1124d9;
+    border-block: 1px solid #c59460;
+    letter-spacing: -.04em;
+    pointer-events: none;
+  }
+}
+@media (max-height: 670px) {
+  :root[data-vs-size="normal"] .vtc[data-step="mix"] {
+    --mix-shelf-h: calc(294px / var(--sv-scale));
+    --low: calc(.6 * var(--u));
+    & .vtc-mix-controls { gap: calc(.25 * var(--u)); }
+    & .vtc-genres button { flex-flow: column nowrap; }
+    & .vtc-genres button > svg { display: none; }
+    & .vtc-genres button > b, & .vtc-genres .sv-overall {
+      flex: none;
+      white-space: nowrap;
+      transform: scaleX(.83);
+    }
+    & .vtc-genres .sv-overall { width: 110%; }
+    & .vtc-mix-shelf .vtc-leaves .vtc-leaf-name {
+      min-width: 120%;
+      transform: scaleX(.83);
+    }
+  }
+}
+
 .sv-demand-line {
   display: flex; align-items: center; justify-content: center;
   line-height: 1.25; letter-spacing: -.05em;
@@ -2962,20 +3062,6 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   }
 }
 
-/* 「灯火」の台詞を遮らず、選択肢のすぐ上に再戦の一手を残す。 */
-:root[data-vt-continue] #screen > .gameover:not([data-choice], [data-timed-out=true]):has(.sv-continue-tip) {
-  .go-dialogue, .go-look-name { translate: 0 -36px; }
-  .sv-continue-tip {
-    display: grid;
-    font-size: max(24px, calc(12px / var(--page-scale)));
-    line-height: 1.35;
-    font-weight: 900;
-    letter-spacing: 0;
-    color: #ffdb8c;
-    & span { color: white; }
-  }
-}
-
 /* 爆煙王者ケムキング。ダイアログ内は端末幅に合わせ、上部のロゴと下部の案内は動かさない。 */
 .sv-gacha {
   --kk-brass: linear-gradient(105deg,#a45d38,#fff4bd 26%,#f8b441 48%,#ffeab4 78%,#90512d);
@@ -3062,6 +3148,12 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
   color: #f4f2ff;
   font-size: max(12px, 4.05cqw);
   font-variant-numeric: tabular-nums;
+}
+.kk-season {
+  display: block;
+  margin-top: .35em;
+  color: #ffe084;
+  font-size: max(12px, 3.5cqw);
 }
 .kk-fee {
   font-size: max(13px, 5cqw);

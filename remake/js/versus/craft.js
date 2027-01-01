@@ -59,7 +59,8 @@ function coachFor(cs, { first, retry, judges, avatar, review = false }) {
   const lessonHelp = {
     water: lesson(line("water", "点線の間で指を離すッ！ 多ければ「こぼす」！", "点線の間まで「注ぐ」 多ければ「こぼす」だ"), [
       ["band", first ? "黄色い点線の間が適量です♪ 多いほど 重い吸い感ですッ！" : "水が多いほど吸い感は重くなる"],
-      ["suction", first ? "三角の印に近いほど 審査員好みの吸い感ですッ♪" : "三角の印に近いほど 審査員好みの吸い感だ"],
+      ["suction", first ? "三角は審査員の好みですッ♪ ピッタリじゃなくても大丈夫！" : "三角は審査員の好みだ 少しずれても大丈夫だぞ"],
+      ["suction", first ? "三角の近くなら高得点！ お隣の段でも加点ですよ〜♪" : "三角の近くなら高得点だ 隣の段でも加点されるぞ"],
       [() => judges.button, first ? "審査員の好みを見たい時は ここですッ！" : "審査員の好みは ここでいつでも見られる"],
       ["hold", first ? "「注ぐ」も「こぼす」も長押しですッ！ 離すと止まります" : "長押しで注ぐ 多ければ少しこぼそう"],
     ]),
@@ -213,7 +214,7 @@ function coachFor(cs, { first, retry, judges, avatar, review = false }) {
   return { lessonCoach, lessonHelp, onMixSelection };
 }
 
-export async function runVersusCraft({ rival, again = false, judges, flavorIds, stats, first, retry, final = false, equipment, stage, difficulty, refreshBonus = 0, duelOpponent, avatar, previousMix, local }) {
+export async function runVersusCraft({ rival, again = false, judges, flavorIds, stats, first, retry, final = false, equipment, stage, difficulty, duelOpponent, avatar, previousMix, local }) {
   // 専用ページの一時状態。連戦しても前の一台の疲労を持ち越さない。
   Object.assign(state.stats, stats);
   state.stamina = maxStamina();
@@ -229,9 +230,9 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
   if (previousMix) cs.preparation = { previous: { mix: previousMix } };
   Object.assign(cs, {
     practiceKind: "versus", roomMatch, steamRival: !first && !duelOpponent ? rival.id : null,
-    // 配合履歴を作ると本編のレベル制が有効になる。試合の成長分は一台にだけ渡す。
+    // 配合履歴を作ると本編のレベル制が有効になる。ストーリーの固定能力は一台にだけ渡す。
     audienceIds: [], stage,
-    ...(!duelOpponent && { versusStats: stats, refreshBonus, storyPace: storyDifficulty(difficulty, first) }),
+    ...(!duelOpponent && { versusStats: stats, storyPace: storyDifficulty(difficulty, first) }),
     previewDuel: !final, previewCup: final,
     orderFlavorIds: [...flavorIds], mixLimit: MIX_LIMIT,
     setupGenreTabs: tabs => markGenreTabs(rival.judges, tabs),
@@ -263,7 +264,7 @@ export async function runVersusCraft({ rival, again = false, judges, flavorIds, 
     const checkCurrent = () => {
       if (roomEnded?.aborted) throw new DOMException("Room closed", "AbortError");
     };
-    const served = await makeToServing(cs, { signal: roomEnded, checkCurrent,
+    const served = await makeToServing(cs, { signal: roomEnded, checkCurrent, waitForOpponent: duelOpponent?.waitForOpponent,
       onStep: (step, craft) => opponent.react(step, craft) });
     if (!served) throw new Error("Versus craft interrupted");
     const shisha = cs.failed ? null : computeShisha(cs);

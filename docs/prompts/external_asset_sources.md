@@ -157,3 +157,9 @@
 - **Zen Old Mincho Regular** — The Zen Old Mincho Project Authors。[公式配布TTF](https://github.com/google/fonts/blob/main/ofl/zenoldmincho/ZenOldMincho-Regular.ttf)、SIL Open Font License 1.1。商用利用・ゲーム同梱・GitHub再配布可、ライセンスを同梱。
 - 保管先：`remake/fonts/ZenOldMincho-Blue-Regular.woff2`、ライセンス：`remake/fonts/OFL-ZenOldMincho.txt`。TTFからWOFF2へ可逆圧縮、文字マップと横幅メトリクスの一致を確認。
 - 使用位置：R2「平成の青いADV」の名前・本文・操作文字（会話プレビュー専用）。青い光沢と銀縁へ明朝体を合わせるため採用。出典・元ファイルと同梱版のSHA-256は `asset_sources/ui/vn-smoke-11/retro-variants/blue-character-preview/generation.json`。
+
+## 2026-12-28 採用記録：操作のアイコン（#6372）
+
+- **Phosphor Icons 2.1.1** — Phosphor Icons。[配布元](https://github.com/phosphor-icons/core)（npm の `@phosphor-icons/core` 2.1.1 を取得）、[公式サイト](https://phosphoricons.com/)、MIT License（確認日 2026-12-28）。商用利用・改変・ゲーム同梱・GitHubでの再配布可。画面上の作者表示は不要だが、著作権表示と許諾文の同梱が必要。クレジットは設定の「使用素材」とスタッフロールにも載せる。
+- 保管先：`remake/js/core/ui-icons.js`（共通の印）、`remake/css/base.css` の `--ic-*` と記号の書体（`remake/tools/build_symbol_font.py` で作る）。ライセンス：`remake/js/core/LICENSE-PhosphorIcons.txt`。一覧は [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md)。
+- 使用位置：設定・音量・セーブ・戻る・閉じる・ホーム・再生・スキップなど、操作と状態を伝える共通の印。線と塗りの両方があり、同じ太さで全画面をそろえられるため採用。新しい操作の印も、この組から選ぶ。

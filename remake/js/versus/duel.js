@@ -1,11 +1,11 @@
-// 対戦モードはタイトルから独立して出入りする。攻略の進行、経験値、時計には触れない。
+// 対戦モードはタイトルから独立して出入りする。攻略の進行、時計には触れない。
 import { el } from "../core/util.js";
 import { withDuelPortraits } from "./duel-judge-art.js";
 import { duelFaceUrl } from "./duel-face.js";
 import { playBattleVersus } from "../chapters/battle-versus.js";
 import { CRAFT_GRADES } from "../craft/rank-hud.js";
 import { state } from "../core/state.js";
-import { FLAVORS, duelStage, loadProgress, stagesFor, stats } from "./rules.js";
+import { FLAVORS, duelStage, loadProgress, stagesFor, DUEL_STATS } from "./rules.js";
 import { castArt } from "./cast.js";
 import { createJudgeData } from "./judge-data.js";
 import { rivalTools } from "./duel-tools.js";
@@ -16,13 +16,12 @@ import { playChallenges, ghostRound } from "./ghost.js";
 import { nextGhostSeries, nextSeries, scoreSeries, seriesWinner, startingSeries } from "./duel-series.js";
 import { matchScore, showDuelResult } from "./duel-result.js";
 import { drawVenue, duelVenue } from "./duel-panel.js";
+import { ROOM_STAGES as stages, ROOM_PARTS as parts } from "./duel-room.js";
 import { createStamps } from "./duel-stamps.js";
 
 import { names, shortName, errors, button, playableProfile, makerTag, poster, showVenue, venue } from "./duel-menu.js";
 
 const readyCaption = `1戦勝負　葉${Object.keys(FLAVORS).length}種と機材3組は共通`;
-const stages = { water: "水入れ", mix: "配合", pack: "詰め", holes: "穴あけ", heat: "炭焼き", timer: "蒸らし", steam: "雑念回避", pull: "吸い出し" };
-const parts = Object.keys(stages);
 // くじで引いた店も含め、自分が持っている店。CPU戦の二戦目からは、この中から選ぶ。
 const ownShops = () => stagesFor(loadProgress()).map(shop => shop.id);
 
@@ -71,6 +70,32 @@ function liveOpponent(other, seat, room) {
   return { root, update };
 }
 
+// 完了したパートの操作をもう一度受け付けず、次の見出し・説明・時計も始めない。
+async function waitForPart(room, finished) {
+  let dialog;
+  const status = el("p", { role: "status" });
+  try {
+    await room.waitForOpponent(finished, other => {
+      const { text } = liveStatus(other, room);
+      if (status.textContent !== text) status.textContent = text;
+      if (dialog) return;
+      const exit = button("vd-wait-exit", "退室", () => {
+        if (window.confirm("退室すると二人の対戦が終了します。退室しますか？")) room.requestLeave();
+      });
+      dialog = el("dialog.vd-part-wait", { "aria-label": "相手の進行待ち", oncancel: e => e.preventDefault() }, [
+        el("img.vd-wait-face", { src: duelFaceUrl(other.character), alt: shortName(other.character), draggable: "false" }),
+        // 決定キーを押したままでも、退室ボタンにはフォーカスを移さない。
+        el("strong", { tabindex: -1, autofocus: true, text: "相手を待っています" }), status, exit,
+      ]);
+      document.body.append(dialog);
+      dialog.showModal();
+    });
+  } finally {
+    dialog?.close();
+    dialog?.remove();
+  }
+}
+
 function opponent(other, seat, judges, room, stamps, ghost) {
   const live = room && liveOpponent(other, seat, room);
   const root = el("div.vs-foe.vd-opponent", { style: { "--foe": seat ? "#ffdb5d" : "#ff6395" } });
@@ -87,6 +112,7 @@ function opponent(other, seat, judges, room, stamps, ghost) {
   let step, grade;
   return {
     root, roomEnded: room?.ended, react() {},
+    waitForOpponent: room && (finished => waitForPart(room, finished)),
     sync(now) {
       const next = now.step === "dodge" ? "steam" : now.step;
       if (step !== next) stamps.step(next);
@@ -113,7 +139,7 @@ async function make(ui, { players, rival, side, stamps, previousMix, local }, ro
     const avatar = { id, mixLabel: makerTag(id), tools: rivalTools(id), name: names[id], face: duelFaceUrl(id), intro: castArt(id, ".vd-fighter") };
     // 未完成の配合を12gに換算しない。正負の幅は投票と同じ計算のみを使う。
     if (SPECIALTIES[id]) avatar.mixEdge = mix => flavorEdge(id, mix);
-    return await runVersusCraft({ rival, equipment, judges, avatar, previousMix, local, flavorIds: state.flavors, stats: stats(400),
+    return await runVersusCraft({ rival, equipment, judges, avatar, previousMix, local, flavorIds: state.flavors, stats: DUEL_STATS,
       first: false, retry: true, stage: "local", duelOpponent: opponent(players[1 - side], 1 - side, judges.button, room, stamps, rival.seat === "ghost") });
   } finally { judges.dispose(); }
 }
@@ -351,7 +377,7 @@ async function friendBattle(ui, room) {
         stamps ??= createStamps(players, side, room);
         const previousMix = previous?.shop === rival.id ? previous.mix : null;
         const entry = players[side].submitted ? null : await match(ui, { players, rival, side, series, stamps, previousMix, local }, room);
-        if (!await roomPanel(ui, room, "submit", entry)) break;
+        if (room.ended.reason === "left" || !await roomPanel(ui, room, "submit", entry)) break;
       } else {
         // 結果を開いた後に相手が退室しても、自分の一台はこの開票のものを使う。
         previous = { shop: rival.id, mix: room.state.entries[side].mix };
@@ -365,6 +391,7 @@ async function friendBattle(ui, room) {
         if (!await roomPanel(ui, room, "rematch")) break;
       }
     }
-    room.close();
+    // 同じ合言葉で作り直す前に退室の応答を待つ。
+    await room.close();
   } finally { stamps?.dispose(); room.dispose(); }
 }

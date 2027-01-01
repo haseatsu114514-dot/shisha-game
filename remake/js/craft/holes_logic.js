@@ -138,21 +138,42 @@ const median = (values) => {
   const mid = sorted.length >> 1;
   return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 };
+// 合言葉以外のVS。中央値から外れた標準穴を大穴に変えても点が増えないよう、
+// 既存の長さ点の合計が最大になる基準を選ぶ。各穴は基準に対して台形の点数を持つ。
+// 合計の傾きが下がるのは各台形の上辺両端だけ。最大36穴のため両端を全て試す。
+function bestSizePoints(samples) {
+  let best = 0;
+  for (const { ms, cap } of samples) {
+    const margin = 120 - cap;
+    for (const center of [ms - margin, ms + margin]) {
+      let sum = 0;
+      for (const sample of samples) sum += clamp(120 - Math.abs(sample.ms - center), 0, sample.cap);
+      best = Math.max(best, sum);
+    }
+  }
+  return best;
+}
 /**
- * サイズ安定性（FB §3-5）。small/wide の押下時間の中央値からの偏差で見る。少し長い wide は最高70点。
+ * サイズ安定性（FB §3-5）。small/wide の押下時間の中央値（合言葉以外のVSは上記の基準）からの偏差で見る。少し長い wide は最高70点。
  * shallow・large・MISS は0点で、中央値にも含めない。
  * 合言葉対戦は従来の中央値、wide の上限100点、large の50点を維持する。
  * 分母は成功した穴だけではなく全目印。
  */
-export function holeSizeScore(rings, roomMatch = false) {
+export function holeSizeScore(rings, roomMatch = false, versus = false) {
   const targets = rings.reduce((sum, ring) => sum + (ring.targets ?? ring.holes.length), 0);
   if (!targets) return { score: 0, medianMs: null };
   const holds = [];
+  const samples = versus && !roomMatch ? [] : null;
   rings.forEach((ring) => ring.holes.forEach((hole) => {
     const depth = holeDepthOf(hole);
-    if ((depth === "small" || depth === "wide") && (roomMatch || holeJudgeOf(hole) !== "MISS")) holds.push(holeHoldSeconds(hole) * 1000);
+    if ((depth === "small" || depth === "wide") && (roomMatch || holeJudgeOf(hole) !== "MISS")) {
+      const ms = holeHoldSeconds(hole) * 1000;
+      holds.push(ms);
+      samples?.push({ ms, cap: depth === "wide" ? 70 : 100 });
+    }
   }));
   const medianMs = median(holds);
+  if (samples) return { score: bestSizePoints(samples) / targets, medianMs };
   let points = 0;
   rings.forEach((ring) => ring.holes.forEach((hole) => {
     const depth = holeDepthOf(hole);
@@ -205,7 +226,7 @@ export function foilWarmupLevel(holes) {
 }
 
 // 押す位置の実績はそのまま表示。押し切って大穴になった一刺しは、工程点への寄与だけをOK相当までに抑える。
-function foilPoints(rings, targets, roomMatch, resolved = targets, pending = 0) {
+function foilPoints(rings, targets, roomMatch, versus, resolved = targets, pending = 0) {
   const judges = { excellent: 0, good: 0, ok: 0, miss: 0 };
   let timing = 0, credited = 0;
   for (const ring of rings) for (const hole of ring.holes) {
@@ -214,7 +235,7 @@ function foilPoints(rings, targets, roomMatch, resolved = targets, pending = 0) 
     timing += points;
     credited += !roomMatch && holeDepthOf(hole) === "large" ? Math.min(points, TIMING_POINTS.OK) : points;
   }
-  const size = holeSizeScore(rings, roomMatch);
+  const size = holeSizeScore(rings, roomMatch, versus);
   const timingScore = targets ? timing / targets : 0;
   // 合言葉対戦では丸め境界も従来の式に合わせる。
   const score = roomMatch ? Math.round(timingScore * .7 + size.score * .3)
@@ -227,7 +248,7 @@ function foilPoints(rings, targets, roomMatch, resolved = targets, pending = 0) 
  * 割合で割り戻した見積もりにする（#4567）。全目印が解決した時点で確定時の点と一致するので、
  * 確定の瞬間にランクが下がって見えない。timeRatio は確定時と同じ「残り時間／制限時間」。
  */
-export function liveFoilProgress(rings, timeRatio = 1, pressing = null, roomMatch = false) {
+export function liveFoilProgress(rings, timeRatio = 1, pressing = null, roomMatch = false, versus = false) {
   const targets = rings.reduce((sum, ring) => sum + (ring.targets ?? ring.holes.length), 0);
   // 押し始めで決まるタイミングの7割だけ先に加える。離したら穴の記録に置き換わる。
   const timing = TIMING_POINTS[pressing] || 0;
@@ -236,7 +257,7 @@ export function liveFoilProgress(rings, timeRatio = 1, pressing = null, roomMatc
   if (!resolved || !targets) return { score: 0, progress: 0 };
   // 途中経過は「解決済みの目印だけの平均」を最終スコアの見込みとして出す（#4567 の物差しを新採点でも維持）。
   // 全て解決すれば確定スコアと一致する。
-  const ev = foilPoints(rings, targets, roomMatch, resolved, timing);
+  const ev = foilPoints(rings, targets, roomMatch, versus, resolved, timing);
   const score = roomMatch ? Math.min(100, Math.round(
     ((ev.timingScore * targets + timing) / resolved) * .7 + (ev.size.score * targets / resolved) * .3)) : ev.score;
   return { score, progress: resolved / targets };
@@ -268,7 +289,7 @@ function partialRingEvenness(ring) {
  * 熱の計算用に、実際の穴の間隔から見た均等度（evenness / outerEven）は従来どおり残す。
  * projected は進行中の見積もり用で、途中のリングの間隔を目印からのずれで見る（確定時は使わない）。
  */
-export function evaluateFoil(rings, tally, timeRatio, _goodWin, { projected = false, roomMatch = false } = {}) {
+export function evaluateFoil(rings, tally, timeRatio, _goodWin, { projected = false, roomMatch = false, versus = false } = {}) {
   const total = rings.reduce((sum, ring) => sum + ring.holes.length, 0);
   const per = rings.map((ring) => {
     const angles = ring.holes.map((hole) => normalizeAngle(hole.a)).sort((a, b) => a - b);
@@ -292,7 +313,7 @@ export function evaluateFoil(rings, tally, timeRatio, _goodWin, { projected = fa
   const targets = per.reduce((sum, ring) => sum + ring.targets, 0);
   const completion = targets ? per.reduce((sum, ring) => sum + ring.taken, 0) / targets : 0;
   // タイミング精度: 判定点の合計 ÷ 全目印。未入力の目印は MISS（0点）として分母に残る。
-  const { score, judges, timingScore, size } = foilPoints(rings, targets, roomMatch);
+  const { score, judges, timingScore, size } = foilPoints(rings, targets, roomMatch, versus);
   judges.miss += Math.max(0, targets - total - judges.miss);
   const sizeScore = size.score;
   const precision = timingScore / 100;

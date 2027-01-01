@@ -1,7 +1,7 @@
 // 水煙VS。進行とプレイ時間は本編の state と切り離す。対戦中は挑戦先だけを残し、制作の途中経過は残さない。
 import { craftRankProgress } from "../craft/rank-hud.js";
 import { visitorOf } from "./guests.js";
-import { validDifficulty } from "./story-difficulty.js";
+import { storyDifficulty, validDifficulty } from "./story-difficulty.js";
 import { MOB_ART } from "../../previews/portrait-stage/mob-art.mjs";
 import { DRAW_MAX, WEIGHTS, judgeWeights, drawPoints } from "../core/judge-preferences.js";
 import { GENRES } from "../core/flavor-genres.js";
@@ -157,7 +157,7 @@ export const stageById = (id, progress = freshProgress()) =>
   byId(id) ?? storyBoss(id) ?? stagesFor(progress).find(stage => stage.id === id);
 
 // 博士戦とダークメカ戦の審査員は、四人の店主とスミさん。ほかの勝負は店の常連三人。
-// 吸い感は全員「普通」、苦手な味は無し。好物（flavor）は、自分がはじめに渡した葉。四人ぶん揃えるのが、いちばん確かな一台。
+// 博士戦は全員「普通」。店主の好物（flavor）は、自分がはじめに渡した葉。四人ぶん揃えるのが、いちばん確かな一台。
 // treat・hitLoss は自分の味の名前を言うので、その葉が入った一台にだけ使う。
 function owner(id, camp, weights, offset, taste, lines) {
   const rival = byId(id);
@@ -198,41 +198,41 @@ export const FINAL = {
   ],
 };
 
-// 博士に勝ったあとだけ出る真のラスボス。選手にはならない。審査は博士戦と同じ五人で、ひとことの相手の呼び名だけ変える。
+// 博士に勝ったあとだけ出る真のラスボス。選手にはならない。同じ五人に別のお題を出し、花と果実を半々にすると両派に届く。
+// 重い派は三人。吸い感と味の好みは審査員データと作業台にもこのまま表示する。絵は灰色の鉄の体なので、相手のことは色ではなく「メカ」と呼ぶ。
+const mechaOrders = {
+  naru: { camp: "果実派", feel: "普通", taste: { fruit: "大好き" }, flavor: "peach",
+    treat: "ピーチの甘さが ちゃんと残ってるな", win: "後味まで 計算したのか？", lose: "悪い メカのほうが 一枚上だな",
+    hitLoss: "桃はいいんだが 仕上がりはあっちだな" },
+  ageha: { camp: "花派", feel: "重い", taste: { deep: "大好き" }, flavor: "rose",
+    treat: "バラの香り！ めっちゃ華やかじゃん♪", win: "えっ もう一口いい？", lose: "メカのくせに いい香りするんだけど！",
+    hitLoss: "バラは好き！ でも今日はメカのほう！" },
+  minto: { camp: "果実派", feel: "重い", taste: { fruit: "大好き" }, flavor: "blueberry",
+    treat: "ブルーベリー 濃くて甘いね♡", win: "みんと こっちを指名しまーす♡", lose: "今日はメカちゃんを指名しちゃう♡",
+    hitLoss: "ベリーの香り 惜しかったね♡" },
+  adam: { camp: "花派", feel: "普通", taste: { deep: "大好き" }, flavor: "lavender",
+    treat: "ラベンダーか ……落ち着くな", win: "……見事な香りだ", lose: "メカのほうに 威厳がある",
+    hitLoss: "ラベンダーはいい だがメカが上だ", cold: "冷めたか 熱は メカの勝ちだ" },
+  sumi: { camp: "師匠", feel: "重い", taste: { deep: "好き", fruit: "好き" }, flavor: "rose",
+    treat: "バラの余韻が いいな" },
+};
+
 export const TRUE_FINAL = {
   id: "dark_mecha", name: "ダークメカチャコール博士", title: "試作一号", who: "試作一号",
   shop: "SMOKE LAB", bg: "bg_smoke_lab_duel_day", reward: null,
-  hint: "研究室の奥の扉が 開いた……",
-  judges: FINAL.judges.map(guest => Object.fromEntries(Object.entries(guest).map(([key, value]) =>
-    [key, typeof value === "string" ? value.replace("博士", "メカ") : value]))),
+  hint: "花と果実の香りを 重めの一台に",
+  judges: FINAL.judges.map(guest => ({ ...guest, ...mechaOrders[guest.id] })),
 };
 
 export const isFinalBattle = id => id === FINAL.id || id === TRUE_FINAL.id;
 export const storyBoss = id => id === TRUE_FINAL.id ? TRUE_FINAL : id === FINAL.id ? FINAL : null;
 
-const UPGRADES = [
-  ["sense", "穴あけと炭焼きの判定が 少し広がった"],
-  ["guts", "雑念に 少し当たりにくくなった"],
-  ["technique", "穴あけの針が 少しゆっくりになった"],
-  ["insight", "蒸らしで結晶が出る間隔が 少し延びた"],
-];
+// 試合中の能力は周回数・勝敗に左右されない。対戦モードは従来の固定値を保つ。
+export const STORY_STATS = Object.freeze({ sense: 30, guts: 40, technique: 30, insight: 30 });
+export const DUEL_STATS = Object.freeze({ sense: 60, guts: 60, technique: 60, insight: 60 });
 
-export const level = xp => Math.min(9, 1 + Math.floor(xp / 100));
-export const levelGain = xp => UPGRADES[(level(xp) - 2) % UPGRADES.length]?.[1] ?? "";
-
-const WIN_XP = 100, LOSS_XP = 60;
-
-// 同じ周では各相手に一度だけ勝てる。勝利分を除けば以前の記録からも敗戦数を復元できる。
-export function lossCount(progress) {
-  const lossXp = progress.xp - progress.defeated.length * WIN_XP;
-  return lossXp / LOSS_XP;
-}
-
-export function stats(xp) {
-  const result = { sense: 20, guts: 20, technique: 20, insight: 20 };
-  for (let i = 0; i < level(xp) - 1; i++) result[UPGRADES[i % UPGRADES.length][0]] += 40;
-  return result;
-}
+export const lossCount = progress => progress.losses ?? 0;
+export const isFirstMatch = progress => !progress.defeated.length && !lossCount(progress);
 
 // 中断した相手がまだ選べる時だけその札へ戻す。通常は相性を示さず、左上から選ぶ。
 export function nextOpponent({ defeated, challenger }, rivals = RIVALS) {
@@ -242,12 +242,12 @@ export function nextOpponent({ defeated, challenger }, rivals = RIVALS) {
   return open.find(r => r.id === challenger) ?? open[0] ?? FINAL;
 }
 
-// ストーリーの訪問順ごとの合格点。後半は蒸らしも難しくなるので、4店目の上げ幅は小さくする。
-const LINES = [69, 77, 83, 85];
-const FINAL_LINE = 94;
+// ストーリーの投票だけに適用。順路によらず同じ訪問数なら同じ基準で、再戦でも下げない。
 function lineFor(rival, progress) {
-  if (isFinalBattle(rival.id)) return FINAL_LINE;
-  return LINES[Math.min(LINES.length - 1, progress.defeated.length)];
+  const { lines } = storyDifficulty(progress.difficulty);
+  if (rival.id === TRUE_FINAL.id) return lines.mecha;
+  if (rival.id === FINAL.id) return lines.doctor;
+  return lines.shops[Math.min(lines.shops.length - 1, progress.defeated.length)];
 }
 
 // 蒸らしの雑念も、撃破した人数で一段ずつ激しくなる（craft/steam-patterns.js の STEAM_STAGES）。
@@ -282,6 +282,32 @@ export const popularity = (judges, taste) => judges.reduce((sum, guest) => sum +
 /** いちばん好きな味。 */
 export const favoriteTaste = guest => ["大好き", "好き"].flatMap(level => Object.keys(guest.taste).filter(id => guest.taste[id] === level))[0];
 
+const tasteScore = liking => Math.max(TASTE.worst, Math.min(TASTE.best, TASTE.slope * (liking - TASTE.even)));
+
+// 敗因の助言だけに使う。今出せる葉で吸い感満点、味と好物もそれぞれ最大と見積もる。
+// 同じ一台で同時に満たせない条件も足し、配合や吸い感だけで挽回できる可能性を残す。
+export function needsMoreStoryWork(rival, progress, score) {
+  if (!Number.isFinite(score)) return false;
+  const leaves = (progress.flavors ?? []).filter(id => Object.hasOwn(LEAF_TASTES, id));
+  if (!leaves.length || !rival.judges.length) return false;
+  const stock = new Set(leaves);
+  const need = lineFor(rival, progress);
+  return rival.judges.every(guest => {
+    const hasTreat = stock.has(guest.flavor);
+    const bestLiking = Math.max(...leaves.map(id => {
+      const tastes = LEAF_TASTES[id];
+      return tastes.reduce((sum, taste) => sum + preference(guest, taste), 0) / tastes.length;
+    }));
+    const taste = hasTreat && isGift(guest) ? TASTE.best : tasteScore(bestLiking);
+    const weights = judgeWeights(guest);
+    const tasteLoss = (TASTE.best - taste) * weights.taste / weights.tech * STORY_TASTE_WEIGHT;
+    const around = !isFinalBattle(rival.id) && rival.judges.some(other =>
+      other !== guest && isGift(other) && stock.has(other.flavor)) ? TREAT.around : 0;
+    const maximum = score + PREFERENCE_BONUS + (hasTreat ? treatOf(guest) : 0) + around - tasteLoss;
+    return maximum < need - 1e-8;
+  });
+}
+
 /** 一台に占める四つの味の割合。 */
 function tasteShare(mix) {
   const share = Object.fromEntries(Object.keys(GENRES).map(taste => [taste, 0]));
@@ -299,7 +325,7 @@ export function appraise(guest, { score, feel, resistance, mix }) {
   const treat = treated(guest, mix), gift = treat && isGift(guest);
   const w = judgeWeights(guest);
   const draw = drawPoints(guest, feel, resistance);
-  const taste = gift ? TASTE.best : Math.max(TASTE.worst, Math.min(TASTE.best, TASTE.slope * (liked - TASTE.even)));
+  const taste = gift ? TASTE.best : tasteScore(liked);
   return {
     share, treat, work: score, feel: draw, taste,
     feelLoss: (DRAW_MAX - draw) * w.draw / w.tech,
@@ -333,15 +359,15 @@ export function judge(rival, progress, craft) {
     const around = lively && !(treat && isGift(guest)) ? TREAT.around : 0;
     const value = work + PREFERENCE_BONUS + bonus + around - (feelLoss + tasteLoss);
     const winner = value >= need ? "hajime" : value > need - 3 ? null : rival.id;
-    // 店主は、自分の葉が入った時だけ好みが当たったと言う。常連は、いちばん好きな味がはっきり出ていればいい。
+    // 決勝の審査員は、好物の葉が入った時だけ好みが当たったと言う。常連は、いちばん好きな味がはっきり出ていればいい。
     const pleased = treat || (guest.code && taste >= 0 && share[favoriteTaste(guest)] >= 1 / 3);
     const spoiled = taste < 0 && Object.keys(guest.taste).some(id => guest.taste[id] === "苦手" && share[id] >= 1 / 6);
     const mood = !winner ? "draw"
       : winner === "hajime" ? (treat ? "treat" : value - around < need ? "swayed" : pleased ? "hit" : "win")
       : spoiled ? "spoiled" : pleased ? "hitLoss" : "lose";
     // 内訳には三つとも出す。出来は、好みも好物も全部合わせても届かない点なら×。好物に当たった票は、味の代わりに「好物」と明かす。
-    // 博士戦は三角とのずれも含め、味の◎が最低点（0点）でも票が入る出来から◎にする。
-    const most = PREFERENCE_BONUS + treatOf(guest) + (isGift(guest) ? 0 : TREAT.around);
+    // 決勝は三角とのずれも含め、味の◎が最低点（0点）でも票が入る出来から◎にする。
+    const most = PREFERENCE_BONUS + treatOf(guest) + (isFinalBattle(rival.id) || isGift(guest) ? 0 : TREAT.around);
     const mark = (points, good, fair) => points >= good ? "◎" : points >= fair ? "△" : "×";
     const w = judgeWeights(guest);
     const goodWork = isFinalBattle(rival.id) ? need - PREFERENCE_BONUS + feelLoss + TASTE.best * w.taste / w.tech * STORY_TASTE_WEIGHT : need;
@@ -371,7 +397,7 @@ function storyFlavors(defeated, extra = []) {
 const emptyMeta = () => ({ coins: 0, unlocks: [], stages: [], extraFlavors: [], gachaTutorial: false, rosterV: 2 });
 
 export function freshProgress(clears = 0) {
-  return { xp: 0, defeated: [], flavors: storyFlavors([]), clears, mix: {}, gramsUsed: {}, elapsedMs: 0, ...emptyMeta() };
+  return { losses: 0, defeated: [], flavors: storyFlavors([]), clears, mix: {}, gramsUsed: {}, elapsedMs: 0, ...emptyMeta() };
 }
 
 // 記念カードの「最初から」。今周の戦績と店の報酬だけを戻し、コインとくじの獲得分は残す。
@@ -413,6 +439,7 @@ export function canSelectFighter(progress, id) {
   return STARTER_FIGHTERS.includes(id) || (Object.hasOwn(FIGHTER_NAMES, id) && (progress.unlocks ?? []).includes(id));
 }
 
+// フリー対戦の報酬。ストーリーは completeMatch で撃破と同時に精算する。
 export function coinsForBattle({ won, score = 0 }) {
   return 1 + (won || score >= 90 ? 1 : 0);
 }
@@ -439,15 +466,18 @@ export function completeMatch(progress, rival, won, mix) {
     const grams = count(mix[id]);
     if (grams) gramsUsed[id] = (gramsUsed[id] ?? 0) + grams;
   }
+  const clear = won && rival.id === TRUE_FINAL.id;
   const defeated = won ? [...progress.defeated, rival.id] : progress.defeated;
   const extraFlavors = progress.extraFlavors ?? [];
   const { challenger, ...kept } = progress;
   return {
     ...kept,
-    xp: progress.xp + (won ? WIN_XP : LOSS_XP),
+    losses: lossCount(progress) + (won ? 0 : 1),
+    // この周で未撃破の相手に勝つと1枚。最後の勝利にはクリア分をもう1枚。
+    coins: progress.coins + (won ? 1 : 0) + (clear ? 1 : 0),
     defeated, flavors: storyFlavors(defeated, extraFlavors),
     extraFlavors,
-    clears: progress.clears + (won && rival.id === TRUE_FINAL.id ? 1 : 0),
+    clears: progress.clears + (clear ? 1 : 0),
     // 未選択の旧周回は普通で継続し、次の勝敗から記録する。読込だけで旧カードを書き換えない。
     difficulty: validDifficulty(progress.difficulty) ? progress.difficulty : "normal",
     mix: { ...mix }, gramsUsed,
@@ -467,6 +497,10 @@ export function loadProgress(unavailable = freshProgress()) {
     if (!Array.isArray(data?.defeated)) return freshProgress();
     // 破損した記録でも、報酬の重複や博士の早期解禁を避ける。味は撃破順から復元できる。
     const defeated = [...new Set(data.defeated)].filter(id => byId(id) || isFinalBattle(id));
+    // 旧版の勝利100・敗戦60から一度だけ復元。後から補うダークメカは勝数に含めない。
+    const losses = data.losses == null
+      ? Math.max(0, Math.floor((count(data.xp) - defeated.length * 100) / 60))
+      : count(data.losses);
     const extraFlavors = Array.isArray(data.extraFlavors)
       ? [...new Set(data.extraFlavors)].filter(id => typeof id === "string" && Object.hasOwn(FLAVORS, id)) : [];
     const flavors = storyFlavors(defeated, extraFlavors);
@@ -486,7 +520,7 @@ export function loadProgress(unavailable = freshProgress()) {
     const total = Object.values(mix).reduce((sum, g) => sum + g, 0);
     // 計測開始前から続く周回は、途中からの時間をクリアタイムとして扱わない。
     const elapsedMs = Number.isSafeInteger(data.elapsedMs) && data.elapsedMs >= 0
-      ? data.elapsedMs : defeated.length || data.xp ? null : 0;
+      ? data.elapsedMs : defeated.length || losses ? null : 0;
     const lastMix = total === 12 ? mix : {};
     // 集計前のセーブは、残っている最後の一台から数え始める。
     const gramsUsed = {};
@@ -501,7 +535,7 @@ export function loadProgress(unavailable = freshProgress()) {
     if (data.rosterV !== 2 && !unlocks.includes("kuraudo")) unlocks.push("kuraudo");
     // 選手を引くと店も一緒に開いていた頃のセーブは、使えていた店をそのまま引き継ぐ。
     const stages = [...new Set(Array.isArray(data.stages) ? data.stages : unlocks)].filter(id => STAGE_CAST.some(row => row.id === id));
-    const progress = { xp: count(data.xp), defeated, flavors, clears, mix: lastMix, gramsUsed, elapsedMs,
+    const progress = { losses, defeated, flavors, clears, mix: lastMix, gramsUsed, elapsedMs,
       coins: count(data.coins), unlocks, stages, extraFlavors, gachaTutorial: data.gachaTutorial === true, rosterV: 2 };
     if (validDifficulty(data.difficulty)) progress.difficulty = data.difficulty;
     // 未確認の札は表示だけを復元する。獲得済みのIDを最大10件、重複なしで受け取る。
