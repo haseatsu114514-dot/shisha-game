@@ -440,7 +440,7 @@ body:has(.sv-duel-result) .vd-stamps > .vd-bubble:not(:empty) {
   .sv-duel-result:has(.sv-dr-blend tr:nth-child(12)) { --dr-header: 22%; }
 }
 @container versus (height >= 630px) {
-  #versus .sv-duel-result:has(.sv-dr-blend.short:not([hidden])) {
+  #versus .sv-duel-result:has(.sv-dr-blend.short:where(:not([hidden]))) {
     grid-template-rows: minmax(0,40%) minmax(0,1fr) max(var(--tap),6cqh) max(var(--tap),7cqh);
   }
 }
@@ -866,8 +866,61 @@ body:has(.sv-duel-result) .vd-stamps > .vd-bubble:not(:empty) {
   clip-path: polygon(14% 0,100% 0,100% 100%,0 100%);
 }
 
+.sv-duel-result.is-comparing .sv-dr-talk { display: none; }
+/* 二人の名札の下で一往復。操作列の高さを保ち、投票札の余白を少しずつ借りる。 */
+#versus .sv-duel-result:has(.sv-dr-talk):not(.is-comparing) {
+  --space: clamp(3px,.85cqh,10px);
+  grid-template-rows: minmax(0,1fr) 30cqh max(var(--tap),6cqh) max(var(--tap),7cqh);
+  /* 長い選手名も、吹き出しと同じ側に収める。 */
+  .sv-dr-tag { flex-wrap: wrap; }
+  .sv-dr-hint { grid-row: 5; padding: .15em .6em; line-height: 1.25; }
+  .sv-dr-coins { grid-area: auto / 1 / auto / -1; }
+}
+.sv-dr-talk {
+  grid-area: 4 / 1 / 5 / -1;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 4cqw minmax(0,1fr);
+  padding: 9px 1cqw 4px;
+  background: var(--base);
+  color: var(--base);
+  font: 900 max(var(--caption),4.15cqw)/1.25 var(--font);
+  text-align: center;
+  white-space: pre-line;
+  & p {
+    grid-row: 1;
+    position: relative;
+    margin: 0;
+    background: #fffaf0;
+    border: 2px solid var(--color);
+    border-radius: .7em;
+    padding: .15em 0;
+    &::before {
+      content: "";
+      position: absolute;
+      left: calc(50% - 8px);
+      bottom: 100%;
+      border: 8px solid transparent;
+      border-top: 0;
+      border-bottom-color: var(--color);
+    }
+  }
+  & [data-seat="0"] { grid-column: 1; }
+  & [data-seat="1"] { grid-column: 3; }
+  /* 開票を飛ばした時も、勝者から返事を読む方向を示す。 */
+  &::before {
+    content: "";
+    grid-area: 1 / 2;
+    place-self: center;
+    width: 2cqw;
+    height: 3.5cqw;
+    background: var(--one);
+    clip-path: polygon(0 0,40% 0,100% 50%,40% 100%,0 100%,55% 50%);
+  }
+  &:has([data-seat="1"]:first-child)::before { background: var(--two); scale: -1 1; }
+}
+
 /* 開票が済んだら選手名の下に入れる。比較中は表に高さを戻す。 */
-.sv-duel-result:not(.is-comparing) header:has(.sv-dr-hint) {
+.sv-duel-result:not(.is-comparing) header:has(.sv-dr-hint, .sv-dr-talk) {
   grid-template-rows: minmax(0,1fr) auto auto auto;
   .sv-dr-player { grid-row: 1 / 4; }
 }

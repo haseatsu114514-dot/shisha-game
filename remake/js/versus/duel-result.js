@@ -11,6 +11,7 @@ import { flavorPackageArt } from "../daily/shop-product-art.js";
 import { fighterArt } from "./cast.js";
 import { victoryMark } from "./victory-mark.js";
 import { seriesWinner } from "./duel-series.js";
+import { resultTalk } from "./duel-talk.js";
 import { flavorEdge, qualityOf, voteGaps } from "./duel-rules.js";
 import { drawCenter, drawLabel } from "../core/judge-preferences.js";
 import { failureHint, lossHint } from "./feedback.js";
@@ -263,6 +264,22 @@ function reaction(character, won, side) {
   const art = expressionArt(character, face, ".sv-dr-reaction");
   if (art && (character === "hajime") === (side === 1)) art.classList.add("vd-mirror");
   return art;
+}
+
+// 読み上げと登場は勝者から。左右は得票・表情と同じ席のまま。
+function exchange(players, winner, splitVote, fast) {
+  const seats = [winner, 1 - winner];
+  const [first, second] = seats.map(i => players[i].character);
+  const lines = resultTalk(first, second, splitVote);
+  if (!lines) return null;
+  return el("div.sv-dr-talk", seats.map((i, index) => {
+    const bubble = el("p", {
+      dataset: { seat: i }, role: "group", "aria-label": names[players[i].character], text: lines[index],
+    });
+    if (!fast) bubble.animate?.([{ opacity: 0, transform: "translateY(-4px)" }, { opacity: 1, transform: "none" }],
+      { delay: index * 550, duration: 180, easing: "ease-out", fill: "backwards" });
+    return bubble;
+  }));
 }
 
 export function roundLabel(series) {
@@ -544,6 +561,13 @@ export async function showDuelResult({ canSelect, players, entries, result, riva
     const outcome = winner === null ? "draw" : winner === side ? "win" : "loss";
     // 票が揃う前に曲で勝敗を知らせない。スキップ時も同じ位置で切り替える。
     music(outcome === "win" ? "win" : "result");
+    // 両者が提供したCPU戦の決着だけ。三本勝負の通算勝数を票差と取り違えない。
+    if (!friend && !ghost && winner !== null && (!series || seriesWinner(series) === winner)
+        && entries.every(entry => !entry.failed)) {
+      const split = !series && totals[winner] === 2 && totals[1 - winner] === 1;
+      const talk = exchange(players, winner, split, fast);
+      if (talk) title.parentElement.append(talk);
+    }
     title.replaceChildren(outcome === "draw" ? "引き分け" : outcome === "win" ? victoryMark(swept ? "完全勝利" : "勝利") : "敗北");
     title.classList.add("is-done", "is-" + outcome);
     if (gameCoins) {
