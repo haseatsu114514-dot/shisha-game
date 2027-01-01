@@ -55,7 +55,7 @@
 .sv-roll dl > div { display: contents; }
 .sv-roll dt { text-align: right; color: var(--accent, #e8d6bd); }
 .sv-roll dt.is-long { font-size: max(var(--roll-label), .88em); letter-spacing: -.04em; }
-.sv-roll dd { text-align: left; word-break: keep-all; overflow-wrap: anywhere; }
+.sv-roll dd { text-align: left; text-wrap: balance; overflow-wrap: anywhere; }
 .sv-roll h3 { font-size: max(var(--roll-label), 3.6cqw); letter-spacing: .2em; color: var(--yellow); margin-bottom: .7em; }
 .sv-roll-credit p { font-size: max(var(--roll-label), 3.5cqw); line-height: 1.8; }
 .sv-roll-credit strong { margin-top: .3em; font: 700 7.6cqw/1.4 "Suien Reel", var(--font); letter-spacing: .14em; }
