@@ -214,6 +214,12 @@
     <div id="wipe"><i></i><i></i><i></i><i></i><i></i><i></i></div><div id="modal"></div>
   </div></div>
   <div id="rotate-hint"><div class="portrait-required" role="status">縦向きにしてください</div></div>
+  <template id="page-boot-error">
+    <section class="sv-error">
+      <p role="alert">水煙VSを読み込めませんでした<br>通信を確認してください</p>
+      <button type="button" class="sv-go">読み直す</button>
+    </section>
+  </template>
   <script>
     // タイトルの比較用。選んだ案の絵だけを先に配置し、ゲーム側の状態には残さない。
     const titleButton = document.querySelector(".sv-title");
@@ -363,6 +369,20 @@
       event.currentTarget.dataset.start = "pending";
       event.currentTarget.querySelector(".sv-start").textContent = "LOADING…";
     };
+
+    // 起動用スクリプト自体が届かない場合にも、挑戦状のURLを保ったまま再試行できるようにする。
+    document.addEventListener("error", function bootFailed({ target }) {
+      if (!(target instanceof HTMLScriptElement) || !target.src) return;
+      const path = new URL(target.src).pathname;
+      if (!path.endsWith("/js/page-boot.js") && !path.endsWith("/versus/entry.js")) return;
+      document.removeEventListener("error", bootFailed, true);
+      const root = document.getElementById("versus");
+      root.replaceChildren(document.getElementById("page-boot-error").content);
+      const retry = root.querySelector("button");
+      retry.onclick = () => location.reload();
+      root.hidden = false;
+      retry.focus();
+    }, true);
   </script>
   <script src="js/page-boot.js" data-page="js/versus/entry.js"></script>
 </body>

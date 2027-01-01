@@ -111,7 +111,8 @@
       openBuild(info.build);
       return;
     }
-    run(page.replace(/^js\//, `js-${BUILD}/`), page);
+    // 読み直しを案内できるページでは、別の版の入口を混ぜない。古いHTMLは従来のまま。
+    run(page.replace(/^js\//, `js-${BUILD}/`), document.getElementById("page-boot-error") ? null : page);
     showBuildTag();
     // 3秒で確かめられなかった時と、配信の切り替え待ちで古い版のまま開いた時は、少し後に裏で確かめ直す。
     // 新しい版が出ていれば上に知らせるだけで、勝手には読み直さない（遊んでいる途中を壊さない）
