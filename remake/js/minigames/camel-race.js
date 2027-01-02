@@ -12,6 +12,7 @@ import { el } from "../core/util.js";
 import { TIER_LABEL } from "../core/play-tiers.js";
 import { levelGrowth } from "../core/growth-mode.js";
 import { SE, currentBgm, playBgm, preloadBgm, unlockAudio, playCamelRaceSe, preloadCamelRaceSe, setBgmPlaybackRate, resetBgmTempo, tickBgmPlaybackRate } from "../core/audio.js";
+import { uiIcon } from "../core/ui-icons.js";
 import { imgFileUrl } from "../core/img-file.js";
 import { withMinigameLoading } from "./minigame-loading.js";
 import { faceIconUrl } from "../core/data.js";
@@ -87,8 +88,8 @@ const CALLS = Object.freeze({
   finish: ["勝った！ 1着だ ハジメ！", "2着！ あと少しだった！", "3着か 次はもっといける", "最下位……でも ちゃんと走りきった"],
 });
 const ICONS = Object.freeze({
-  voice: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2v5.6h3.8l5 4.2V5l-5 4.2z" fill="currentColor"/><path d="M15.6 8.6a4.8 4.8 0 0 1 0 6.8M18.2 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-  signal: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2 4.5 13.6h6.3L9.9 22l8.8-11.8h-6.4z" fill="currentColor"/></svg>',
+  voice: uiIcon("voice", "camel-ic"),
+  signal: uiIcon("bolt", "camel-ic"),
   camel: '<svg viewBox="0 0 48 32" aria-hidden="true"><path d="M5 30l3-9c-2-1-3-3-3-6 0-4 3-7 7-7 2-4 6-6 10-3 3 2 5 2 7 0l4-6c2-1 5 0 6 2l2 4-4 1-4 7c-1 4-4 7-8 8l1 9h-3l-2-8h-6l-3 8H9l2-8-3-1-1 9z" fill="currentColor"/></svg>',
 });
 const TUTORIAL = [
@@ -292,7 +293,6 @@ const UI_ART_CLASSES = Object.freeze([
   ["cr-gauge-frame", "ui/camel_race/ui/gauge-frame.webp"],
   ["cr-gauge-fill", "ui/camel_race/ui/gauge-fill.webp"],
   ["cr-call", "ui/camel_race/ui/call-plate.webp"],
-  ["cr-finish", "ui/camel_race/ui/finish-post.webp"],
   ["cr-stamp-s", "ui/camel_race/ui/stamp-s.webp"],
   ["cr-stamp-a", "ui/camel_race/ui/stamp-a.webp"],
   ["cr-stamp-b", "ui/camel_race/ui/stamp-b.webp"],
@@ -604,7 +604,7 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
   const progressNode = el("div.camel-progress", { "aria-hidden": "true" }, [el("div.camel-progress-track", [
     el("div.camel-progress-spurt", { style: { "--x": RACE.spurtFrom } }, [el("span", { text: "SPURT" })]),
     ...[0.25, 0.5].map(x => el("i.camel-progress-tick", { style: { "--x": x } })),
-    el("i.camel-progress-flag"), ...dots.values(),
+    el("i.camel-progress-flag", { html: uiIcon("goal", "camel-ic") }), ...dots.values(),
   ])]);
   // 画面いっぱいにコースを出し、見出し・時計・順位・ボタンはコースの上に重ねる（上下の帯でコースを狭めない）。
   // 左上: 題名と時計、上の中央: 進み具合、右上: やめる と順位（縦）、左下: 声（調子の棒つき）、右下: ムチ（スタミナつき）。
@@ -642,9 +642,9 @@ function startCamelRace({ host = document.getElementById("stage"), signal = null
   const pacingNode = el("div.camel-pacing", { hidden: true, dataset: { test: "camel-pacing" } }, [pacingText, reserveText]);
   // 息の予告はムチのボタンのすぐ上に積む（2026-11-11。画面の中央下は SUV とはじめを見せる）。読み込み中は隠す。
   const controls = el("div.camel-controls", { hidden: true }, [voiceButton, el("div.camel-control-stack", [pacingNode, signalButton])]);
-  const closeButton = el("button.camel-close", { type: "button", text: "✕", title: "やめる", "aria-label": "やめる", dataset: { test: "camel-close" } });
+  const closeButton = el("button.camel-close", { type: "button", html: uiIcon("close", "camel-ic"), title: "やめる", "aria-label": "やめる", dataset: { test: "camel-close" } });
   // 一時停止（2026-11-13・CRF13）。走っている間と合図の間だけ出す。Esc・P でも止まる。
-  const pauseButton = el("button.camel-close.camel-pause", { type: "button", html: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.6" height="12" rx="1" fill="currentColor"/><rect x="9.4" y="2" width="3.6" height="12" rx="1" fill="currentColor"/></svg>', "aria-label": "一時停止", title: "一時停止（Esc）", hidden: true, dataset: { test: "camel-pause" } });
+  const pauseButton = el("button.camel-close.camel-pause", { type: "button", html: uiIcon("pause", "camel-ic"), "aria-label": "一時停止", title: "一時停止（Esc）", hidden: true, dataset: { test: "camel-pause" } });
   // 助手席のファーリスの声（上の中央、進み具合の下）。顔のアイコンが読めなければ名前だけ。
   const callText = el("span.camel-call-text");
   const callIcon = el("img.camel-call-icon", { src: faceIconUrl("faris") || FARIS_ICON, alt: "", onerror: event => { event.currentTarget.hidden = true; } });

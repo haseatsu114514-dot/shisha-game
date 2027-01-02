@@ -159,14 +159,13 @@ def fit_width(im, width):
 UI_PARTS = {
     "ui_tk_token": ("ui_tk_token_candidate2.png", 320), "ui_tk_token_pressed": ("ui_tk_token_pressed_candidate2.png", 320), "ui_tk_token_active": ("ui_tk_token_active_candidate2.png", 320),
     "ui_tk_tab": ("ui_tk_tab_candidate2.png", 360), "ui_tk_tab_pressed": ("ui_tk_tab_pressed_candidate2.png", 360), "ui_tk_tab_door": ("ui_tk_tab_door_candidate2.png", 360),
-    "ui_tk_heart": ("ui_tk_heart_candidate2.png", 112), "ui_tk_heart_empty": ("ui_tk_heart_empty_candidate2.png", 112),
     "ui_tk_pill": ("ui_tk_pill_candidate2.png", 480), "ui_tk_wish": ("ui_tk_wish_candidate2.png", 240),
     "ui_tk_caption": ("ui_tk_caption_candidate2.png", 1200), "ui_tk_title": ("ui_tk_title_candidate2.png", 720),
 }
-UI_GROUPS = [("ui_tk_token", "ui_tk_token_pressed", "ui_tk_token_active"), ("ui_tk_tab", "ui_tk_tab_pressed", "ui_tk_tab_door"),
-             ("ui_tk_heart", "ui_tk_heart_empty")]
+UI_GROUPS = [("ui_tk_token", "ui_tk_token_pressed", "ui_tk_token_active"), ("ui_tk_tab", "ui_tk_tab_pressed", "ui_tk_tab_door")]
 # シートの並び（左上から）。アイコンは 6×2、粒は 4×2。1つずつ切り出し、正方形の透明な台の真ん中に置く。
-ICON_NAMES = ["hand", "teaser", "brush", "treat", "decor", "book", "photo", "back", "heart", "wish", "tap", "watch"]
+# None の所は、共通の印（remake/js/core/ui-icons.js）に替えたので書き出さない（#6372）。
+ICON_NAMES = ["hand", "teaser", "brush", "treat", "decor", "book", "photo", None, None, "wish", None, "watch"]
 FX_NAMES = ["heart", "spark", "note", "sweat", "fur", "paw", "purr", "puff"]
 
 
@@ -174,6 +173,8 @@ def sheet_cells(path, cols, rows, names, stem, size):
     rgba = key_tolerant(SRC / path)
     h, w = rgba.shape[:2]
     for i, name in enumerate(names):
+        if name is None:
+            continue
         cx, cy = i % cols, i // cols
         cell = rgba[round(cy * h / rows):round((cy + 1) * h / rows), round(cx * w / cols):round((cx + 1) * w / cols)].copy()
         x0, y0, x1, y1 = crop_box(cell)

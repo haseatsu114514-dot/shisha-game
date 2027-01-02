@@ -32,8 +32,10 @@ export const KUJI_ART = {
   ...Object.fromEntries(["s", "a", "b", "c", "last"].map((k) => [`ball-${k}`, { url: img(`ball-${k}`) }])),
 };
 
-/** 賞の玉の絵（S＝金・A＝赤・B＝青・C＝白・LAST＝黒地に銀の輪）。ショップのくじの「当たる物」の一覧にも使う */
+/** 演出で転がる玉の絵（S＝金・A＝赤・B＝青・C＝白・LAST＝黒地に銀の輪） */
 export const kujiBallUrl = (rank) => KUJI_ART[`ball-${String(rank).toLowerCase()}`]?.url;
+/** 賞の印（S＝金・A＝赤・B＝青・C＝白・LAST＝黒地に銀の輪と星）。転がる玉と同じ色に等級の文字を入れ、色だけに頼らず見分けられるようにする。ショップのくじの「当たる物」で使う（#6372） */
+export const kujiMarkUrl = (rank) => new URL(`../../img/ui/kuji/mark-${String(rank).toLowerCase()}.svg`, import.meta.url).href;
 
 /**
  * くじのランク（店）ごとの抽選器の見た目（data/kuji.json の machine。2026-11-11 オーナー「くじのランクによってガラガラの見た目を変えたり豪華に」GCH16）。

@@ -9,12 +9,12 @@ import { formatPlayTime } from "./timer.js";
 import { DESIGNS, prepareCard, printCard } from "./card-art.js";
 import { titleRecord } from "./epithet.js";
 import { coinIcon } from "./coins.js";
+import { dot, zoomBadge } from "./dot-icons.js";
 import { chooseDifficulty } from "./difficulty-menu.js";
 import { storyDifficulty } from "./story-difficulty.js";
 
-const mark = path => el("span", { "aria-hidden": "true",
-  html: `<svg viewBox="0 0 24 24"><path d="${path}"/></svg>` });
-const loupe = () => mark("M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6M7 10h6M10 7v6");
+const mark = name => el("span", { "aria-hidden": "true", html: dot(name) });
+const next = () => el("i.sv-next", { "aria-hidden": "true" });
 
 export async function showCard(progress, {
   sound, current, onTitle, onDuel, onGacha, onRestart, onExtra, onEnding, hasCredits,
@@ -50,11 +50,11 @@ export async function showCard(progress, {
       ]),
       el("div.sv-ledger", [
         el("div.sv-pace", [
-          el("small", [mark("M10 2h4M12 6V3M18 7l2-2M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M12 10v4l3 2"), "クリアタイム"]),
+          el("small", [mark("clock"), "クリアタイム"]),
           el("b", time),
         ]),
         el("div.sv-taste", [
-          el("small", [mark("M4 18C3 8 10 5 21 4c-1 11-4 17-15 15M3 22l12-12"), reason]),
+          el("small", [mark("leaf"), reason]),
           favorites.length === 1 && el("b", shortFlavor(favorites[0])),
         ]),
         ranked.length > 0 && el("ol", { "aria-label": "この周回で使ったフレーバー" }, ranked.map(id => el("li", {
@@ -64,7 +64,7 @@ export async function showCard(progress, {
           el("button", { type: "button", "aria-haspopup": "dialog", onclick: e => inspectFlavor(id, e.currentTarget) }, [
             el("span.sv-tally-pack", [
               flavorPackageArt(id, 1, { unit: "em", fallback: () => el("i") }),
-              loupe(),
+              el("span", { "aria-hidden": "true", html: zoomBadge() }),
             ]),
             el("span.sv-leaf-name", shortFlavor(id)), el("i.sv-amount"), el("b", grams[id] + "g"),
           ]),
@@ -72,7 +72,7 @@ export async function showCard(progress, {
       ]),
       ranked.length > 0 && el("small", "タイムと使った葉の量で称号が変わる！"),
     ]));
-  } }, [mark("M5 4h14v4a7 7 0 0 1-14 0ZM5 6H2v2a5 5 0 0 0 5 5M19 6h3v2a5 5 0 0 1-5 5M12 15v5M7 21h10"), "称号の由来", mark("M9 5l7 7-7 7")]);
+  } }, [mark("trophy"), "称号の由来", next()]);
   const status = el("p", { role: "status" });
   let restore;
   function notify(text) {
@@ -104,14 +104,14 @@ export async function showCard(progress, {
   const home = el("button.sv-card-title", { type: "button", onclick: () => {
     sound("confirm");
     onTitle();
-  } }, [mark("M3 10 12 3l9 7v11h-6v-7H9v7H3Z"), "タイトルへ"]);
+  } }, [mark("home"), "タイトルへ"]);
   const gift = el("button.sv-card-gift", { type: "button", onclick: () => {
     sound("confirm");
     onExtra(gift, true);
-  } }, [mark("M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9C2 9 5 0 9 4l3 5 3-5c4-4 7 5-3 5"), "クリア特典"]);
+  } }, [mark("gift"), "クリア特典"]);
   const more = el("button.sv-card-more", {
     type: "button", "aria-haspopup": "dialog", onclick: openMenu,
-  }, ["もっと遊ぶ", mark("M9 5l7 7-7 7")]);
+  }, ["もっと遊ぶ", next()]);
   const tools = el("div.sv-card-tools", [home, gift, more]);
 
   function openMenu() {
@@ -145,9 +145,9 @@ export async function showCard(progress, {
       el("span", [el("b", "もう一周"), el("small", "難易度を選び直す")]),
       el("i", [art("faces/dr_charcoal")]),
     ], chooseNextRound);
-    const replay = option("sv-card-ending", [mark("M4 6h16v14H4zM8 2l4 4 4-4M10 10l5 3-5 3z"), "エンディング"], button => onEnding(button, true));
-    const roll = hasCredits && option("sv-card-credits", [mark("M4 4h16v16H4zM8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"), "スタッフロール"], button => onEnding(button, false));
-    const preview = option("sv-replay-promo", [mark("M4 3l16 9-16 9z"), "『水煙前線』の予告を見る"], button => onExtra(button, false));
+    const replay = option("sv-card-ending", [mark("film"), "エンディング"], button => onEnding(button, true));
+    const roll = hasCredits && option("sv-card-credits", [mark("staff"), "スタッフロール"], button => onEnding(button, false));
+    const preview = option("sv-replay-promo", [mark("play"), "『水煙前線』の予告を見る"], button => onExtra(button, false));
     const menu = el("div.sv-postgame", { role: "dialog", "aria-modal": "true", "aria-label": "もっと遊ぶ" }, [
       el("div.sv-postgame-head", [el("h2", "もっと遊ぶ"), el("span", [coinIcon(), coins])]),
       el("div.sv-postgame-play", [duel, draw, restart]),
@@ -227,8 +227,8 @@ export async function showCard(progress, {
     return section;
   }
 
-  const save = el("button.sv-back", { type: "button" }, [mark("M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"), "画像を保存"]);
-  const share = el("button.sv-go", { type: "button" }, [mark("M12 15V3M7 8l5-5 5 5M6 12H4v9h16v-9h-2"), "Xに投稿"]);
+  const save = el("button.sv-back", { type: "button" }, [mark("save"), "画像を保存"]);
+  const share = el("button.sv-go", { type: "button" }, [mark("post"), "Xに投稿"]);
   const hashtag = "#水煙VS";
   const text = buildShareText({
     lead: [title + " 全員撃破！" + (progress.elapsedMs == null ? "" : " クリアタイム " + time),
@@ -255,7 +255,7 @@ export async function showCard(progress, {
       ]));
       selectText();
     }
-  } }, [mark("M8 8h12v13H8zM4 16V3h12"), "投稿文をコピー"]);
+  } }, [mark("copy"), "投稿文をコピー"]);
   async function exportCard(post) {
     sound("confirm");
     clearTimeout(restore);
@@ -320,7 +320,7 @@ export async function showCard(progress, {
       options.hidden = detail;
       frame.toggleAttribute("data-detail", detail);
       frame.tabIndex = detail ? 0 : -1;
-      toggle.replaceChildren(...(detail ? [mark("M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"), "全体"] : [loupe(), "拡大"]));
+      toggle.replaceChildren(...(detail ? [mark("whole"), "全体"] : [mark("zoom"), "拡大"]));
       if (!detail) return;
       frame.scrollLeft = frame.scrollWidth * x - frame.clientWidth / 2;
       frame.scrollTop = frame.scrollHeight * y - frame.clientHeight / 2;
@@ -348,7 +348,7 @@ export async function showCard(progress, {
     } else zoom(detail);
   }
   const inspect = el("button.sv-enlarge", { type: "button", onclick: enlarge,
-    "aria-label": "記念カードを拡大", "aria-haspopup": "dialog" }, [loupe()]);
+    "aria-label": "記念カードを拡大", "aria-haspopup": "dialog" }, [mark("zoom")]);
   const photo = el("button.sv-photo", { type: "button", onclick: enlarge, "aria-haspopup": "dialog",
     "aria-label": "拡大　" + canvas.getAttribute("aria-label") }, [canvas]);
   section.append(el("div.sv-album", [

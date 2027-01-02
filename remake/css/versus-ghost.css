@@ -238,6 +238,8 @@
 .vg-classic small { color: #ffdb5d; }
 .vg-lines { display: grid; grid-template-columns: 44px 1fr 44px; align-items: stretch; min-height: 60px; }
 .vg-lines button { color: #ffdb5d; }
+.vg-lines .sv-next { width: 12px; height: 22px; }
+.vg-lines button:first-child .sv-next { transform: scaleX(-1); }
 .vg-lines b { align-self: center; text-wrap: balance; }
 .vg-classic label { min-height: 44px; font-size: 15px; background: var(--enamel); cursor: pointer; }
 .vg-classic input[type="checkbox"] { accent-color: #ffdb5d; width: 22px; height: 22px; }

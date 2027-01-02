@@ -8,6 +8,7 @@ import { openMinigamePause } from "./minigame-pause.js";
 // 本番はスタートの合図のあと、ヌール（rivalRun）が横で滑る。
 import { withMinigameStyles } from "./minigame-styles.js";
 import { el } from "../core/util.js";
+import { uiIcon } from "../core/ui-icons.js";
 import { SE, unlockAudio, createDesertRideSe, desertZapGap, currentBgm, playBgm, preloadBgm, resetBgmTempo } from "../core/audio.js";
 import { BOOST, CARVE, EDGE, SPEED, COURSE_PACKS, generateCourse, practiceCourse, pickCourse, buildCourse, createGame, step, press, boost, chargeBoost, canRecover, summary, curveAt, headingAt, lateralAt, botControl,
   rivalRun, rivalAt, desertBestKey, desertDisplayBests, RULES_VERSION, DISPLAY, toKmh, toMeters, JUMP, SCORE, RANKS, PLAYER, NEAR, PRACTICE_LESSONS, PRACTICE_WALL, PRACTICE_CURVE, PRACTICE_FLOW, FLOW } from "./desert-ride-model.js";
@@ -1763,7 +1764,7 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
       // 2026-11-17 オーナー「リザルト画面がなんか CSS 感強い」→ #3713 の絵を敷く: 左に評価のメダル（文字はコード）と合計、
       // 右に記録の板（9-slice）とボタンの絵（ラベルはコード）。中身・文言・data-test は前と同じ
       let rowIndex = 0;
-      const statRow = (label, value, test) => { const node = row(label, value, test); node.style.setProperty("--i", rowIndex++); return node; };
+      const statRow = (label, value, test, mark = "") => { const node = row(label, value, test); node.style.setProperty("--i", rowIndex++); if (mark) node.prepend(el("i.dr-stat-mark", { "aria-hidden": "true", html: (mark === "chain" ? "<b>COMBO</b>" : "") + uiIcon(mark) })); return node; };
       panel.replaceChildren(el("div.dr-card.dr-result", { dataset: { test: "desert-result", rank: result.rank } }, [
         el("div.dr-result-hero", [
           el("p.dr-kicker", { text: "RESULT" }),
@@ -1787,14 +1788,14 @@ function startDesertRide({ host = document.getElementById("stage"), signal = nul
             // 初級の「評価報酬の対象外」の注記は、結果の札からも外した（2026-11-27 オーナー「全て推奨で適応」・DSR111。決まりは同じ）
           ]) : null,
           el("div.dr-rows", [
-            statRow("滑走時間", `${result.time.toFixed(1)} 秒`, "desert-time"),
-            statRow("最高コンボ", `${result.maxCombo}`, "desert-combo"),
-            statRow("転倒", `${result.falls} 回`, "desert-falls"),
+            statRow("滑走時間", `${result.time.toFixed(1)} 秒`, "desert-time", "timer"),
+            statRow("最高コンボ", `${result.maxCombo}`, "desert-combo", "chain"),
+            statRow("転倒", `${result.falls} 回`, "desert-falls", "warn"),
             statRow("大ジャンプ", `${result.bigJumps} 回`, "desert-jumps"),
-            statRow("着地", `完璧 ${result.perfect} ／ 良い ${result.good}`, "desert-landings"),
+            statRow("着地", `完璧 ${result.perfect} ／ 良い ${result.good}`, "desert-landings", "land"),
             statRow("岩をかすめた", `${result.nearMiss} 回`, "desert-near"),
-            statRow("トリック", result.tricks ? `${result.tricks} 回（最高 ${result.bestTrick}°）` : "0 回", "desert-tricks"),
-            statRow("ブースト", `${result.boosts} 回${result.smashed ? `（岩を ${result.smashed} 個粉砕）` : ""}`, "desert-boosts"),
+            statRow("トリック", result.tricks ? `${result.tricks} 回（最高 ${result.bestTrick}°）` : "0 回", "desert-tricks", "again"),
+            statRow("ブースト", `${result.boosts} 回${result.smashed ? `（岩を ${result.smashed} 個粉砕）` : ""}`, "desert-boosts", "bolt"),
             result.recoveries ? statRow("立て直し", `${result.recoveries} 回`, "desert-recoveries") : null,
             result.carves ? statRow("カービング", `${result.carves} 回`, "desert-carves") : null,
             result.courseName ? statRow("コース", result.courseName, "desert-result-course") : null,

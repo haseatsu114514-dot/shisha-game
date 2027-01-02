@@ -307,7 +307,7 @@ html, body { overscroll-behavior: none; }
 #versus .sv-course[data-difficulty="normal"] { --ink: var(--yellow); }
 #versus .sv-course[data-difficulty="hard"] { --ink: #ff8dac; }
 #versus .sv-course[aria-pressed="true"] { background: #432676; border-color: var(--ink); }
-.sv-course[aria-pressed="true"]::after { content: "✓"; position: absolute; top: .35em; right: .8em; color: var(--ink); font-size: 1.25em; }
+.sv-course[aria-pressed="true"]::after { content: ""; position: absolute; top: .9em; right: .9em; width: 24px; height: 18px; background: var(--ink); -webkit-mask: var(--dot-check) center / 100% 100% no-repeat; mask: var(--dot-check) center / 100% 100% no-repeat; }
 .sv-course > i { grid-row: span 2; display: flex; justify-content: center; gap: .22em; transform: skew(-15deg); }
 .sv-course > i i { width: .42em; height: 1.2em; background: var(--ink); }
 .sv-course > i i:nth-child(2) { height: 1.7em; margin-top: -.5em; }

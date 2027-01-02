@@ -4,6 +4,7 @@
 // 友だち一覧はこの演出の中だけの画面で、ゲーム内のLIME（トーク一覧）は変えない。
 // DOMの初期値は「終わった画面」。動きは最初にまとめて予約し、fill で途中の見た目を作る（動きを減らす設定はそのまま見せる）。
 import { el, sleep } from "../core/util.js";
+import { uiIcon } from "../core/ui-icons.js";
 import { state } from "../core/state.js";
 import { DB, displayName, limeAccountName, faceIconUrl } from "../core/data.js";
 import { customLimeIconUrl } from "../daily/lime-icons.js";
@@ -87,7 +88,7 @@ function buildPhone(charId, context, url) {
   const check = svgCheck();
   const addButton = el("div.mo-lime-add", [ripple, label, check.svg]);
   const profile = el("div.mo-lime-page.profile", [
-    el("div.mo-lime-bar", [el("span.mo-lime-back", { text: "‹" }), el("span", { text: "友だち追加" })]),
+    el("div.mo-lime-bar", [el("span.mo-lime-back", { html: uiIcon("prev") }), el("span", { text: "友だち追加" })]),
     el("div.mo-lime-cover"), ring, ...sparks, nameLine, addButton,
   ]);
 
@@ -107,7 +108,7 @@ function buildPhone(charId, context, url) {
   const pages = el("div.mo-lime-pages", [friends, profile, big, toast]);
   const phone = el("div.mo-lime-phone", [
     el("div.mo-lime-notch"),
-    el("div.mo-lime-status", [el("span", { text: state.slot >= 1 ? "夜" : "昼" }), el("span"), el("span", { text: "●●●▱" })]),
+    el("div.mo-lime-status", [el("span", { text: state.slot >= 1 ? "夜" : "昼" }), el("span"), el("span.mo-lime-power", { html: uiIcon("signal") + uiIcon("battery") })]),
     pages,
   ]);
   const finger = el("div.mo-lime-finger");

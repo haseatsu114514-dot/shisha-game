@@ -2,6 +2,7 @@ import { faceIconStyle } from "./face-crops.js";
 import { storeLogo } from "../core/store-logos.js";
 import { spendableMoney } from "../core/travel-budget.js";
 import { el, yen } from "../core/util.js";
+import { uiIcon, uiIconNode } from "../core/ui-icons.js";
 import { chapterDay } from "../core/chapter-clock.js";
 import { venueHost } from "../core/venue-host.js";
 import { diceTier } from "../core/hobby-gear.js";
@@ -169,7 +170,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
       ]);
       if (trial) {
         panel.append(el("div.trpg-trial-score", { "aria-live": "polite" }, [
-          el("span.trpg-trial-die", { text: trial.rolls.length ? "⚀⚁⚂⚃⚄⚅"[trial.rolls.at(-1) - 1] : "◇", "aria-hidden": "true" }),
+          el("span.trpg-trial-die", { "aria-hidden": "true", html: uiIcon(trial.rolls.length ? `die${trial.rolls.at(-1)}` : "cube") }),
           el("strong", { text: `${trial.total} / 7`, dataset: { test: "trpg-trial-total" } }),
           el("span", { text: trial.done ? trial.total > 7 ? "あふれた！" : trial.total === 7 ? "ぴったり！" : "ここで確定" : "" }),
         ]), el("p", { text: trial.rolls.length ? "出た目：" + trial.rolls.join(" → ") : "最初の一振りをどうぞ" }),
@@ -265,7 +266,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
       const card = el("article.trpg-campaign-book", { title: locked ? null : scenario.presentation.tagline,
         dataset: { theme: scenario.presentation.theme, test: "trpg-book-" + book.id, locked: String(locked), state: memory ? "cleared" : locked ? "locked" : owned ? "owned" : "stock" } });
       const art = el("div.trpg-campaign-book-art", [
-        el("span.trpg-campaign-book-badge", { text: memory ? "遊んだ記録" : owned ? "購入済み" : stocked ? "入荷しました" : "🔒 未解放" })]);
+        el("span.trpg-campaign-book-badge", memory ? "遊んだ記録" : owned ? "購入済み" : stocked ? "入荷しました" : [uiIconNode("lock"), " 未解放"])]);
       const faces = el("span.trpg-cast-faces", { "aria-hidden": "true" });
       // 未解放の本は、鎖と錠の掛かった本の絵（CSS）。場面の絵は読み込まない
       fills.set(card, () => {
@@ -304,7 +305,7 @@ export function mountTrpgCampaign(host, { getState, save = () => {}, nightBusy =
         // もう一度遊ぶ（TMX14）: 夜の行動を1つ使う。記録は良い方（星、同じなら盛り上がり）を残す。
         if (owned) copy.append(castLine(), ...playButtons(book, scenario, cast, "もう一度遊ぶ"));
       } else if (locked) {
-        copy.append(el("p.trpg-campaign-book-locked", { text: book.finale ? progress.reason : "🔒 まだ選べません" }));
+        copy.append(el("p.trpg-campaign-book-locked", { text: book.finale ? progress.reason : "まだ選べません" }));
       } else if (!owned) {
         copy.append(button("本を買う · " + yen(book.price), "trpg-buy-" + book.id, () => {
             if (buyTrpgBook(getState(), catalog, book.id)) { save(); render(`「${scenario.title}」を購入しました`); }

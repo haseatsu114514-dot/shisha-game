@@ -452,14 +452,16 @@ function startAxeThrow({ host = document.getElementById("stage") || document.get
   const bladePx = BLADE.halfLength * R;
   // The white blade marker is the 4 in cutting edge: the highest zone it touches scores.
   // A dark outline under the white blade keeps it readable on light and dark wood alike.
-  const bladeShape = `M0 ${-bladePx}V${bladePx} M-7 ${-bladePx}H7 M-7 ${bladePx}H7 M-16 0H-7 M7 0H16`;
-  const crosshairLines = [svg("path", { d: `M0 ${-bladePx}V${bladePx}`, stroke: "#fff5d9", "stroke-width": 4, "stroke-linecap": "round" }),
-    svg("path", { d: `M-7 ${-bladePx}H7 M-7 ${bladePx}H7 M-16 0H-7 M7 0H16`, stroke: "#fff5d9", "stroke-width": 2.5, "stroke-linecap": "round" }),
-    svg("circle", { r: 3.6, fill: "none", stroke: "#fff5d9", "stroke-width": 2.2 })];
-  for (const node of crosshairLines) node.setAttribute("stroke", "currentColor");
+  // まわりの細い輪と4つの目盛りは見つけやすくするためだけの物で、得点には関わらない（#6372）。
+  const sightR = bladePx + 7, tickIn = sightR - 1, tickOut = sightR + 8;
+  const bladeLine = `M0 ${-bladePx}V${bladePx}`, bladeEnds = `M-7 ${-bladePx}H7 M-7 ${bladePx}H7`;
+  const sightTicks = `M0 ${-tickOut}V${-tickIn} M0 ${tickIn}V${tickOut} M${-tickOut} 0H${-tickIn} M${tickIn} 0H${tickOut}`;
+  const outline = (width, opacity) => ({ class: "axe-crosshair-outline", stroke: "#160f0a", "stroke-width": width, "stroke-linecap": "round", fill: "none", opacity });
+  const bright = width => ({ stroke: "currentColor", "stroke-width": width, "stroke-linecap": "round", fill: "none" });
   const crosshair = svg("g", { class: "axe-crosshair" }, [
-    svg("path", { class: "axe-crosshair-outline", d: bladeShape, stroke: "#160f0a", "stroke-width": 8, "stroke-linecap": "round", fill: "none", opacity: .8 }),
-    svg("circle", { class: "axe-crosshair-outline", r: 3.6, fill: "none", stroke: "#160f0a", "stroke-width": 6, opacity: .8 }), ...crosshairLines]);
+    svg("circle", { ...outline(5, .5), r: sightR }), svg("path", { ...outline(8, .8), d: `${bladeLine} ${bladeEnds} ${sightTicks}` }), svg("circle", { ...outline(6, .8), r: 3.6 }),
+    svg("circle", { ...bright(1.8), r: sightR }), svg("path", { ...bright(2.6), d: sightTicks }),
+    svg("path", { ...bright(4), d: bladeLine }), svg("path", { ...bright(2.5), d: bladeEnds }), svg("circle", { ...bright(2.2), r: 3.6 })]);
   // 弾き方の小さな見本（指摘13）: はじめの一投の構えで、狙いの下から指が「上へ弾く」動きを2回だけ見せる。読む代わりに見せる
   const flickHint = svg("g", { class: "axe-flick-hint", opacity: 0, "aria-hidden": "true", "pointer-events": "none", "data-test": "axe-flick-hint" });
   function playFlickHint() {

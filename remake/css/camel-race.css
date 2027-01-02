@@ -40,8 +40,8 @@
 .camel-progress-spurt { position: absolute; top: -.25em; bottom: -.25em; left: calc(var(--x) * 100%); right: 0; border-radius: 99px; background: linear-gradient(90deg, rgba(255,179,71,.15), rgba(255,179,71,.55)); }
 .camel-progress-spurt span { position: absolute; left: .2em; bottom: 100%; margin-bottom: .1em; font-size: .7em; font-weight: 900; letter-spacing: .12em; color: var(--cr-amber); line-height: 1; }
 .camel-progress-tick { position: absolute; left: calc(var(--x) * 100%); top: -.3em; width: 1px; height: 1em; background: rgba(255,243,220,.35); }
-.camel-progress-flag { position: absolute; right: -1.3em; top: 50%; width: 1em; height: .8em; transform: translateY(-50%); border-radius: 2px;
-  background: conic-gradient(#1a110a 25%, #fff 0 50%, #1a110a 0 75%, #fff 0) 0 0 / .4em .4em; box-shadow: 0 0 0 1px rgba(255,255,255,.6); }
+.camel-progress-flag { position: absolute; right: -2.35em; top: 50%; width: 2.1em; height: 2.1em; transform: translateY(-74%); color: #22150b; filter: drop-shadow(0 0 1px #fff6e2) drop-shadow(0 0 1px #fff6e2) drop-shadow(0 0 1px #fff6e2); }
+.camel-progress-flag svg { display: block; width: 100%; height: 100%; }
 .camel-dot { position: absolute; left: 0; top: 50%; width: .8em; height: .8em; transform: translate3d(calc(var(--x, 0) * 100cqi - 50%), -50%, 0); border-radius: 50%; background: var(--camel-color); box-shadow: 0 0 0 2px rgba(18,11,6,.9); }
 .camel-dot[data-who="player"] { z-index: 1; width: 1.25em; height: 1.25em; background: radial-gradient(circle at 35% 35%, #fff6d6, var(--cr-gold) 55%, var(--cr-gold-deep)); box-shadow: 0 0 0 2px #fff, 0 0 10px rgba(255,215,122,.8); }
 
@@ -385,9 +385,6 @@ html:root[data-density="phone"] .camel-game .camel-cup strong { font-size: max(2
 .camel-game.cr-dash .camel-clock { border: 12px solid transparent; border-radius: 0;
   border-image: url("../img/ui/camel_race/ui/dash-panel.webp") 56 fill / 12px / 0 stretch;
   background: none; padding: .4em .7em .45em; }
-.camel-game.cr-finish .camel-progress-flag { right: -2.5em; top: -1.7em; width: 3em; height: 3.75em;
-  transform: none; border-radius: 0; box-shadow: none;
-  background: url("../img/ui/camel_race/ui/finish-post.webp") center / contain no-repeat; }
 .camel-game.cr-btn-secondary .camel-sheet .camel-card .camel-card-actions .btn:not(.primary) { border: 12px solid transparent; border-radius: 10px;
   border-image: url("../img/ui/camel_race/ui/button-secondary.webp") 60 64 fill / 12px 16px / 0 stretch;
   background: none; color: #31210f; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
@@ -683,7 +680,7 @@ html:root[data-density="phone"] .camel-game .camel-cup strong { font-size: max(2
    位置は丸の隣接（--q-dot + 6px）が基本。ただし箱（--q-hit）が /k で膨らむ小さい画面では、
    箱の重なりが深くなって互いの中心を覆うため、中心が覆われない下限（--q-hit / 2 + 7px）も保証する */
 .camel-pause { right: calc(1.6cqw + max(var(--q-dot) + 6px, var(--q-hit) / 2 + 7px)); display: grid; place-items: center; min-width: var(--q-hit); padding-inline: 0; }
-.camel-pause svg { width: 1.25em; height: 1.25em; display: block; }
+.camel-close svg { width: 1.2em; height: 1.2em; display: block; }
 .camel-pause[hidden] { display: none; }
 /* 遊び方の再読中は、説明が指す操作盤だけ見せる。入力は案内側で止める。 */
 .camel-game[data-paused="true"]:not(:has(> .activity-tutorial)) .camel-controls,

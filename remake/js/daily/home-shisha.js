@@ -507,8 +507,8 @@ export async function runHomeShisha({ eve = false } = {}) {
       save();
     }
   }
-  if (result.info.golden === "hit") toast(`✨ 黄金比！ ${goldenLabel(result.info.recipe)}`, { kind: "good", se: "twinkle" });
-  if (result.rainBonus) toast("☔ 雨の夜に適温で仕上げた 熟練度が多めに育つ", { kind: "good" });
+  if (result.info.golden === "hit") toast(`黄金比！ ${goldenLabel(result.info.recipe)}`, { kind: "good", se: "twinkle" });
+  if (result.rainBonus) toast("雨の夜に適温で仕上げた 熟練度が多めに育つ", { kind: "good" });
   if (result.freshBonus && result.masteryGains.length) toast("新しい配合を試した 熟練度が多めに育つ", { kind: "good" });
   const idea = await homeMixIdea(result.mix, { rain: rainy });
   if (state !== owner) return true;

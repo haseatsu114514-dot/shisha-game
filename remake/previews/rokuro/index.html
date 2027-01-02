@@ -9,7 +9,7 @@
       <p class="workshop-name"><b>雲窯</b> <span>東京工房</span></p>
       <div class="top-btns">
         <button id="shelf-open" type="button" class="round" aria-haspopup="dialog" aria-controls="shelf" hidden>見本棚 <b id="shelf-count"></b></button>
-        <button id="help" type="button" class="round guide-button" aria-controls="howto" aria-expanded="false">手びき</button>
+        <button id="help" type="button" class="round guide-button" aria-controls="howto" aria-expanded="false"><svg data-ic="ask" class="ic" viewBox="0 0 24 24" aria-hidden="true"></svg>手びき</button>
         <button id="exit" type="button" class="round" aria-label="ろくろをやめて戻る" hidden>戻る</button>
       </div>
     </div>
@@ -43,7 +43,7 @@
     </div>
     <div class="pedal" id="pedal" role="slider" tabindex="0" aria-label="ろくろの回転（ペダル）" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-state="ok">
       <div class="pedal-track"><i class="band" id="pedal-band"></i><i class="needle" id="pedal-needle"></i><b class="knob" id="pedal-knob"></b></div>
-      <span class="pedal-cap"><i class="hint" aria-hidden="true"></i>回転</span>
+      <span class="pedal-cap"><svg data-ic="spin" class="ic spin" viewBox="0 0 24 24" aria-hidden="true"></svg><i class="hint" aria-hidden="true"></i>回転</span>
     </div>
     <div class="cue" id="cue">
       <b class="pad-word" id="pad-word" aria-live="polite"></b>
@@ -112,7 +112,7 @@
   <dialog id="tier-picker" aria-labelledby="tier-heading">
     <div class="guide-header">
       <h2 id="tier-heading">難しさ</h2>
-      <button type="button" id="tier-close" class="round" aria-label="閉じる">×</button>
+      <button type="button" id="tier-close" class="round" aria-label="閉じる"><svg data-ic="close" class="ic" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
     </div>
     <div class="tiers" id="tiers" role="group" aria-labelledby="tier-heading"></div>
     <p class="tier-note" id="tier-note"></p>
@@ -120,7 +120,7 @@
   <section id="howto" class="card howto" role="dialog" aria-modal="true" aria-labelledby="guide-heading" hidden>
     <div class="guide-header">
       <h2 id="guide-heading">手元の解説</h2>
-      <button id="howto-close" type="button" class="round close" aria-label="閉じる">×</button>
+      <button id="howto-close" type="button" class="round close" aria-label="閉じる"><svg data-ic="close" class="ic" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
     </div>
     <ol aria-label="工程">
       <li><button type="button" data-guide-step="center"><i aria-hidden="true"></i>芯出し</button></li>

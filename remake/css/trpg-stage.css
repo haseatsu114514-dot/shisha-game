@@ -55,7 +55,6 @@
 .trpg-root.trpg-cinematic .trpg-tools .trpg-button::before { content: none; display: none; }
 .trpg-root.trpg-cinematic .trpg-tool-symbol { display: grid; place-items: center; width: 34px; height: 34px; pointer-events: none; }
 .trpg-root.trpg-cinematic .trpg-tool-symbol svg { display: block; width: 20px; height: 20px; }
-.trpg-root.trpg-cinematic .trpg-tools [data-test="trpg-audio"][aria-pressed="false"] .trpg-tool-symbol { opacity: .5; }
 .trpg-root.trpg-cinematic .trpg-tool-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .trpg-root.trpg-cinematic .trpg-tools .trpg-button:is(:hover, :focus-visible) .trpg-tool-label { top: 44px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 160px; height: auto; padding: 5px 9px; margin: 0; overflow: visible; clip-path: none; background: #102a30e8; color: #f3e9d1; font-size: 12px; line-height: 1.5; border-radius: 3px; }
 .trpg-root.trpg-cinematic .trpg-tools .trpg-button:last-child:is(:hover, :focus-visible) .trpg-tool-label { right: 0; left: auto; transform: none; }
