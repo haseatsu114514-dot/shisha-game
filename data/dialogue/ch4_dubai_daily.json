@@ -101,7 +101,7 @@
         { "speaker": "hajime", "face": "normal", "text": "炭 一人で回してるんですか" },
         { "speaker": "shop_clerk", "face": "", "text": "三人で順番です 太陽さんは 前に出る係なんで" },
         { "speaker": "", "face": "", "text": "籠の炭は 左右に分けて積まれていた" },
-        { "speaker": "shop_clerk", "face": "", "text": "舞台の近くは煙の減りが早いので 先にそっち 奥はその後です" },
+        { "speaker": "shop_clerk", "face": "", "text": "舞台の近くは炭の減りが早いので 先にそっち 奥はその後です" },
         { "speaker": "shop_clerk", "face": "", "text": "でも閉めたあと 最後まで残って床を拭くのは あの人です" },
         { "speaker": "", "face": "", "text": "舞台の方で ひときわ大きな歓声が上がった 太陽の煙の輪が 天井の近くでほどけていく" },
         { "speaker": "", "face": "", "text": "店員は歓声の方を見もせずに 籠へ次の炭を足した" }
@@ -162,7 +162,7 @@
       "dialogue_id": "ch4_festa_talk_g",
       "comment": "FESTA再訪。どの台にも挿す手作りの紙の旗（裏に一本ずつポルトガル語の一語）。はじめのは「Alegria（喜び）」。太陽は舞台で遠く見えるだけで、はじめとは話さない。審査員だと分かる言葉なし。時間帯に触れない。",
       "lines": [
-        { "speaker": "", "face": "", "text": "運ばれてきた一台のボウルの縁に 指ほどの紙の旗が一本挿してあった" },
+        { "speaker": "", "face": "", "text": "運ばれてきた一台のトレイの縁に 指ほどの紙の旗が一本挿してあった" },
         { "speaker": "", "face": "", "text": "緑と黄色を 手で塗った旗だ" },
         { "speaker": "hajime", "face": "normal", "text": "この旗 全部の台に付いてるんですか" },
         { "speaker": "shop_clerk", "face": "", "text": "付いてます 太陽さんの手作りです 店を開ける前に 一人で作ってるんですよ" },
@@ -299,7 +299,7 @@
         { "speaker": "", "face": "", "text": "甘いミントの茶が 小さなグラスで出てきた 店員も自分の分を注いで 向かいに座る" },
         { "speaker": "shop_clerk", "face": "", "text": "手が空いたら これを一杯 台たちと 私の休憩です" },
         { "speaker": "", "face": "", "text": "棚に戻された台は どれも炭を下ろされて 静かに冷めていた" },
-        { "speaker": "", "face": "", "text": "グラスを流しに返し 店員に会釈して席に戻った" }
+        { "speaker": "", "face": "", "text": "空いたグラスを置いて 店員に会釈した" }
       ]
     },
     {
@@ -417,7 +417,7 @@
         { "speaker": "naru", "face": "serious", "text": "食べた 三つ目だ ……分からねえんだよ" },
         { "speaker": "hajime", "face": "normal", "text": "何が" },
         { "speaker": "naru", "face": "normal", "text": "甘いのに 最後に残らねえ 黒糖みたいな顔して 喉の手前で引いていく" },
-        { "speaker": "", "face": "", "text": "なるは四つ目をつまんで 明かりにかざした 種のまわりを じっと見ている" },
+        { "speaker": "", "face": "", "text": "なるは四つ目をひと口かじって 明かりにかざした 種のまわりを じっと見ている" },
         { "speaker": "naru", "face": "normal", "text": "学校で習った菓子は だいたい甘さを残す方に組むんだよ バターとか 焼き色とかで" },
         { "speaker": "naru", "face": "normal", "text": "こいつは逆だ 甘さが 自分から帰っていく" },
         { "speaker": "hajime", "face": "normal", "text": "（帰っていく甘さ か）" },
@@ -564,7 +564,7 @@
         { "speaker": "hajime", "face": "surprise", "text": "（……煙の量が 見えない）" },
         { "speaker": "", "face": "", "text": "tonariでは 吐いた煙の厚みで 炭の具合をだいたい読んでいた" },
         { "speaker": "", "face": "", "text": "ここでは その目印が先に消える" },
-        { "speaker": "", "face": "", "text": "目を閉じて もう一口吸ってみた 喉に当たる温かさと ホースの重さだけを数える" },
+        { "speaker": "", "face": "", "text": "目を閉じて もう一口吸ってみた 喉に当たる温かさと ホースの重さだけを確かめる" },
         { "speaker": "hajime", "face": "normal", "text": "（軽い ……煙が消えても 吸い心地は残ってる）" },
         { "speaker": "", "face": "", "text": "ノートに「見ない」と一行書いた その下に 「吸った重さで読む」と続けた" },
         { "speaker": "", "face": "", "text": "向かいの作り手も 目を閉じたまま吸っていた 前から そうしていたのかもしれない" },
@@ -939,7 +939,7 @@
       "comment": "カフェ・ランタンの現地のシーシャ文化の話（2026-11-02 オーナー「現地のシーシャ文化の会話」）。一台を味わった後に読む。ホースの渡し方は、隣の席の常連（customer）が「うちではそう教わった」と自分の家の作法として話す（一般論・理由の断定にしない）。",
       "lines": [
         { "speaker": "", "face": "", "text": "隣の席の客が 連れにホースを渡していた 吸い口を くるりと自分の方へ折り返してから" },
-        { "speaker": "hajime", "face": "normal", "text": "今の渡し方 何か決まりがあるんですか" },
+        { "speaker": "hajime", "face": "normal", "text": "こっちでも 吸い口を折り返して渡すんですね" },
         { "speaker": "customer", "face": "", "text": "吸い口を 相手に向けないんだ うちでは そう教わった" },
         { "speaker": "customer", "face": "", "text": "折り返して渡すか 卓に置いて取ってもらう 理由は 人によって言うことが違うけどね" },
         { "speaker": "", "face": "", "text": "客は 自分の吸い口を卓に置いた 連れは笑って それを手に取った" },
@@ -1025,8 +1025,8 @@
         { "speaker": "", "face": "", "text": "会計を済ませると 店員が少し迷ってから 日本語で「ありがとう」と言った" },
         { "speaker": "hajime", "face": "normal", "text": "上手ですね" },
         { "speaker": "shop_clerk", "face": "", "text": "日本のお客さんに習いました 合っていますか？" },
-        { "speaker": "hajime", "face": "normal", "text": "はい じゃあ こちらの言葉では 何て言うんですか" },
-        { "speaker": "shop_clerk", "face": "", "text": "シュクラン 短く 軽く" },
+        { "speaker": "hajime", "face": "normal", "text": "はい じゃあ 俺もこちらの言葉で……「シュクラン」で 合っていますか？" },
+        { "speaker": "shop_clerk", "face": "", "text": "ええ シュクラン 短く 軽く" },
         { "speaker": "hajime", "face": "normal", "text": "シュクラン" },
         { "speaker": "", "face": "", "text": "店員は 満足そうにうなずいた" },
         { "speaker": "hajime", "face": "normal", "text": "（言葉一つで 店を出る時の気分がずいぶん違う）" }
@@ -1096,7 +1096,7 @@
       "comment": "スークの屋台の二度目から（#3097 で品ごとに3本を買った回数で巡回。ch4-dubai-local.js の STALL_TALKS）。体力の文・報酬は書かない（コード側）。時間帯・天気・大会に触れない。",
       "lines": [
         { "speaker": "", "face": "", "text": "今日もカラクチャイを頼んだ 屋台の男は こちらの顔を見るなり もう鍋をかき混ぜていた" },
-        { "speaker": "", "face": "", "text": "紙コップを受け取ると 男が指を一本立てて 砂糖の瓶を軽く振ってみせた" },
+        { "speaker": "", "face": "", "text": "男が紙コップに注ぐと 指を一本立てて 砂糖の瓶を軽く振ってみせた" },
         { "speaker": "hajime", "face": "normal", "text": "（……砂糖 少なめにするかって聞いてる？）" },
         { "speaker": "", "face": "", "text": "首を横に振ると 男はにやりと笑って いつもの量を入れた" },
         { "speaker": "", "face": "", "text": "甘さの奥で カルダモンが今日もきちんと立っている" },
@@ -1353,7 +1353,7 @@
         { "speaker": "", "face": "", "text": "スークの香水屋の前で 店主に手招きされた 黒っぽい香油を一滴 手首に塗られる" },
         { "speaker": "", "face": "", "text": "甘くて 煙のように重い香り アプリが「ウード 木の香りだ」と読み上げた" },
         { "speaker": "hajime", "face": "smile", "text": "いい香りですね" },
-        { "speaker": "", "face": "", "text": "店主は満足そうにうなずき もう片方の手首にも別の瓶を塗った 断る間もなかった" },
+        { "speaker": "", "face": "", "text": "店主は満足そうにうなずき もう片方の手首にも別の瓶の香油を塗った 断る間もなかった" },
         { "speaker": "", "face": "", "text": "宿に戻ると 廊下ですれ違ったなるが 足を止めて鼻をひくつかせた" },
         { "speaker": "naru", "face": "surprise", "text": "……お前 今日は作るなよ" },
         { "speaker": "hajime", "face": "surprise", "text": "えっ" },
@@ -1403,7 +1403,7 @@
         { "speaker": "", "face": "", "text": "騒ぎが収まるまでの短い間に 店員が台から台へ回って 炭を一つずつ足していった" },
         { "speaker": "hajime", "face": "surprise", "text": "（みんながいっせいにホースを置いた その間に……）" },
         { "speaker": "", "face": "", "text": "席に戻った常連たちは 何事もなかったように次の一口を吸った" },
-        { "speaker": "", "face": "", "text": "炭が替わったことに 誰も気づいていない" },
+        { "speaker": "", "face": "", "text": "炭が足されたことに 誰も気づいていない" },
         { "speaker": "shop_clerk", "face": "", "text": "ゴールは 炭を替える時間です" },
         { "speaker": "hajime", "face": "smile", "text": "（店じゅうが一度に休む瞬間を 待ってたんだ）" }
       ]
@@ -1420,7 +1420,7 @@
         { "type": "choice", "prompt": "派手なシャツについて聞かれている", "id": "ch4_naru_shirt", "choices": [{ "text": "ちょっとだけ似合うと言う", "next": "shirt_little" }, { "text": "白の方がなるらしい", "next": "shirt_white" }] },
         { "speaker": "", "face": "", "text": "なるは刺繍のシャツを鏡の前で一度だけ当てて 黙って店員に返した" },
         { "speaker": "naru", "face": "normal", "text": "白でいい 煙の色が ちゃんと見える" },
-        { "speaker": "", "face": "", "text": "包んでもらう間 なるは襟のボタンを留めたり外したりしていた" },
+        { "speaker": "", "face": "", "text": "包んでもらう前 なるは襟のボタンを留めたり外したりしていた" },
         { "speaker": "hajime", "face": "normal", "text": "（着慣れない服に緊張してるのは 俺だけじゃないんだな）" }
       ],
       "branches": {

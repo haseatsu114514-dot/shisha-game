@@ -1858,12 +1858,39 @@ const FOIL_VOICING = Object.freeze({
   large: { rate: .78, gain: 1.1, body: .85, bodyRate: .88 },
 });
 const foilLayerFiles = () => [...FOIL_BODY, ...Object.values(FOIL_CONFIRM).map(({ file }) => file)];
+// VSは刺す音＋結果音を1回。位置がEXCELLENTでも、押す長さを外したら成功音は重ねない。
+// 録音がまだ無い時だけ同じ方向の短い合成音で知らせる。読み込み後の追い鳴らしはしない。
+const VS_FOIL_RESPONSE = {
+  perfect: { file: FOIL_CONFIRM.perfect.file, rate: 1.2, gain: .30, freq: 940, to: 1510 },
+  good:    { file: FOIL_CONFIRM.good.file, rate: 1.16, gain: .20, freq: 590, to: 820 },
+  rough:   { file: FOIL_BODY[1], rate: 1.55, gain: .68, freq: 410, to: 380 },
+  wide:    { file: FOIL_BODY[1], rate: .96, gain: .88, freq: 290, to: 190 },
+  shallow: { file: CAMEL_RACE_SE.miss.files[0], rate: 1.42, gain: .23, freq: 1040, to: 450 },
+  large:   { file: CAMEL_RACE_SE.miss.files[0], rate: .68, gain: .32, freq: 340, to: 110 },
+};
+let lastFoilResponse;
+function versusFoilPunch({ depth, kind }, voicing) {
+  if (rotateHeld) return;
+  const cue = VS_FOIL_RESPONSE[depth === "small" ? kind : depth] ?? VS_FOIL_RESPONSE.rough;
+  if (!recordedVoice(FOIL_FILE, { gain: voicing.gain, rate: voicing.rate })) loadSeBuffer(FOIL_FILE);
+  lastFoilResponse?.stop(.008);
+  lastFoilResponse = recordedVoice(cue.file, { gain: cue.gain, rate: cue.rate, delay: .02 });
+  if (!lastFoilResponse) {
+    loadSeBuffer(cue.file);
+    tone({ freq: cue.freq, to: cue.to, type: "triangle", vol: .12, dur: .1 });
+  }
+}
 const plainFoilPunch = SE.foilPunch;
-SE.foilPunchWarm = () => { if (seEnabled()) foilLayerFiles().forEach(loadSeBuffer); };
-SE.foilPunch = (info) => {
+SE.foilPunchWarm = (versus = false) => {
+  if (!seEnabled()) return;
+  if (versus) new Set([FOIL_FILE, ...Object.values(VS_FOIL_RESPONSE).map(cue => cue.file)]).forEach(loadSeBuffer);
+  else foilLayerFiles().forEach(loadSeBuffer);
+};
+SE.foilPunch = (info, versus = false) => {
   const voicing = info && FOIL_VOICING[info.depth];
   if (!voicing) return plainFoilPunch();
   if (!seEnabled()) return;
+  if (versus) return versusFoilPunch(info, voicing);
   if (!seBuffers.has(FOIL_FILE)) { foilLayerFiles().forEach(loadSeBuffer); return plainFoilPunch(); }
   const jitter = () => 1 + (Math.random() - .5) * .06; // 連打しても同じ音の繰り返しに聞こえないよう、高さを少しだけ揺らす
   recordedVoice(FOIL_FILE, { gain: voicing.gain, rate: voicing.rate * jitter() });
@@ -2808,18 +2835,24 @@ export function playBgm(key, { resumeFading = false, continueCraft = false } = {
       if (!isCurrent()) return;
       elFades.get(a)?.(false);
       retiringBgm.delete(a);
-      const prevSrc = reusableTrackActive ? a.src : "";
+      const prevSrc = a.src || "";
+      // タイトル曲は entry.js が開いた瞬間から同じ要素で鳴らしている場合がある。
+      // そのまま引き継ぎ、src の差し替えで頭に戻したり音量を落としたりしない。
+      const sameTitle = key === "bgm_vs_title"
+        && prevSrc.split(/[?#]/)[0].endsWith("/bgm_vs_title.mp3");
       a.preload = "auto";
       a.muted = bgmSilences > 0;
       a.loop = key !== "bgm_staff_roll";
-      a.volume = 0;
+      if (!sameTitle) a.volume = 0;
       resetBgmTempo();
       a.playbackRate = key === "bgm_continue_urgent" && !packed ? 1.08 : 1;
       a.preservesPitch = keepBgmPitch(key);
       // VS選択曲は初回タップで解禁した同じ要素に渡す。次の店へ進めば残りの取得も止める。
-      a.src = (key === "bgm_vs_select" || key === "bgm_vs_duel") && /\.mp3$/i.test(sourceUrl) ? streamMp3(a, sourceUrl, key) : sourceUrl;
+      if (!sameTitle) {
+        a.src = (key === "bgm_vs_title" || key === "bgm_vs_select" || key === "bgm_vs_duel") && /\.mp3$/i.test(sourceUrl) ? streamMp3(a, sourceUrl, key) : sourceUrl;
+      }
       reusableTrackActive = true;
-      if (prevSrc && prevSrc !== sourceUrl) releasePacked(prevSrc);
+      if (prevSrc && prevSrc !== sourceUrl && !sameTitle) releasePacked(prevSrc);
       start();
     };
     if (cached && !cached.loaded && key === "title" && !packed) {

@@ -232,9 +232,9 @@ try {
         await daily.playHiyoriEvent("work_talk");
         const story = { count: s.story.hiyori, known: !!s.flags._hiyori_real_self_known, contact: s.contacts.includes("hiyori"), done: route.hiyoriStoriesDone() };
         s.affinity.hiyori = 66;
-        data.DB.hiyori.route.finale.gift = null; // 未登録時の拒否を明示するfixture。正式登録はhiyori_hagal.mjsで検証。
-        const withoutGift = bonds.finaleDue("hiyori");
-        data.DB.hiyori.route.finale.gift = original.route.finale.gift; // 登録済みの贈り主とマウスピースを使う
+        data.DB.hiyori.route.finale = null; // 未登録時の拒否を明示するfixture。正式登録はhiyori_hagal.mjsで検証。
+        const withoutFinale = bonds.finaleDue("hiyori");
+        data.DB.hiyori.route.finale = { ...original.route.finale }; // 正式な登録へ戻す
         add("hiyori_bond_finale", [{ type: "condition", condition_type: "romance_open", char_id: "hiyori", next_true: "question", next_false: "friend" }], {
           question: [{ type: "choice", id: "bond_q2_hiyori", romance_char: "hiyori", choices: [
             { text: "恋愛として伝える", romance: 1 }, { text: "友人のまま", romance: 0 },
@@ -274,7 +274,7 @@ try {
         await bonds.playFriendHangout("hiyori");
         // 1回目の友人の一服は hangouts[0]。#3546 の添削で並びが入れ替わり、1本目は「休演」の回（心の声は空いたグラス）になった
         const friendInner = vn.backlog().some((l) => l.inner?.includes("空いたグラス見つけちゃった"));
-        return { missing, workTooEarly, beforeEnd, concurrent, replay, stablePts, story, heartsDone, withoutGift, romantic, lovers, publicUnchanged, dateInner, friendRoute, noConfession, friendLime, friendInner };
+        return { missing, workTooEarly, beforeEnd, concurrent, replay, stablePts, story, heartsDone, withoutFinale, romantic, lovers, publicUnchanged, dateInner, friendRoute, noConfession, friendLime, friendInner };
       } finally {
         data.DB.hiyori = original;
         for (const id of added) {
@@ -289,7 +289,7 @@ try {
     assert.equal(result.concurrent, false); assert.equal(result.replay, false); assert(result.stablePts);
     // 仕事の話の時点では♥4・♥5（#2025）が未読なので、まだ締めくくりの前提は揃わない。
     assert.deepEqual(result.story, { count: 4, known: true, contact: true, done: false }); assert(result.heartsDone);
-    assert.equal(result.withoutGift, false); assert.equal(result.romantic, "romance");
+    assert.equal(result.withoutFinale, false); assert.equal(result.romantic, "romance");
     assert.deepEqual(result.lovers, ["hiyori"]); assert(result.publicUnchanged && result.dateInner);
     assert.equal(result.friendRoute, "friend"); assert(result.noConfession && result.friendInner);
     assert.deepEqual(result.friendLime, ["hiyori"]);
@@ -410,8 +410,7 @@ try {
     assert.equal(result.finale?.chapter, 5);
     assert.equal(result.finale?.route, "romance");
     assert(!result.bowl);
-    assert.equal(result.tips.bond_hiyori_a, true);
-    assert.equal(result.tips.bond_hiyori_b, undefined); // #5922: ひよりの贈り物は採用A「桃のまどろみ」1本だけ
+    assert.deepEqual(result.tips ?? {}, {}, "finale grants no mouthpiece"); // 贈り物は 2027-01-02 廃止
     assert(result.eligible && result.open, "the walk-home confession is open after the chapter 5 finale");
     assert.equal(result.left, null);
     assert.equal(result.seatAfter, false, "no friend-only after-scenes for the romance route before the confession");

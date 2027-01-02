@@ -8,6 +8,7 @@ import { accentOf } from "../looks/vertical/talk.js";
 import { dialoguePages } from "../vn/layout.js";
 import { formatHtml, visibleLength } from "../vn/text.js";
 import { createTypedHtml } from "../vn/typed-html.js";
+import { characterCrest } from "../vn/intro-graphic.js";
 import { standingFrame } from "../core/standing-frames.js";
 import { backdrop, mountBackdrop } from "./backdrop.js";
 import { duelFaceUrl } from "./duel-face.js";
@@ -73,11 +74,11 @@ export function intro(rival) {
   preload(rival.id === TRUE_FINAL.id
     ? ["lose", "win"].map(pose => selectionPortrait(rival.id, pose))
     : [victory, loss[0]].map(([id, , face]) => actorSource(portraitInfo(id, face))), 0);
-  return play(rival, withGuest(rival, lines, "talk"), { leap: "バトルへ", introduce: true, ready });
+  return play(rival, withGuest(rival, lines, "talk"), { back: "相手選択へ", leap: "バトルへ", introduce: true, ready });
 }
 
 /** 初めての勝負で、水入れを教わる前に。店の会話を飛ばしても、誰が教えるのかは必ず分かるようにする。 */
-export const meetCoach = rival => play(rival, openingLines(coach.hello, coach.brief), { leap: "水入れへ", debut: true });
+export const meetCoach = rival => play(rival, openingLines(coach.hello, coach.brief), { back: "機材選択へ", leap: "水入れへ", debut: true });
 
 export const beforeVote = rival => play(rival, coach.vote, { leap: "投票へ" });
 
@@ -232,7 +233,7 @@ function speedSample(line) {
   return { button, preview, stop };
 }
 
-// 札を開いたときだけ顔を読む。
+// ログでも発言時と同じ顔を使う。
 function logLine({ name, note, line, icon, tint }, share) {
   return el(share ? "button.vs-log-line" : "p.vs-log-line", { onclick: share, style: { "--speaker": tint } }, [
     el("span.vs-log-face", { "aria-hidden": "true" }, [
@@ -347,14 +348,21 @@ const FAST_MS = 140;
 const READ = "read"; // 最後の一枚まで進めて閉じた印
 // 自動で進む二つは、補助ボタンの ID をそのまま状態に使う。同時には働かない。
 const AUTO = "vn-auto", FAST = "vn-skip";
+// 左のパッドと補助ボタンは同じ操作。並びも上・左・右・下で揃える。
+const shortcuts = {
+  up:    { id: "vn-log", label: "LOG", name: "会話ログ" },
+  left:  { id: AUTO, label: "AUTO", name: "オート" },
+  right: { id: FAST, label: "早送り", name: "早送り" },
+  down:  { id: "vn-config", label: "設定", name: "会話の設定" },
+};
 const LEAP_ICON = '<svg class="vt-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14l11-7z" fill="currentColor"/><path d="M18.5 5.5v13" stroke="currentColor" stroke-width="2.25" stroke-linecap="round"/></svg>';
 
 /**
  * 会話を一場面。leap＝全部とばすボタンの行き先、introduce＝店主とはじめも、初めて話すときに肩書きを出す、
  * debut＝最初の立ち絵をゆっくり見せる、ready＝先に用意した一枚目、title＝幕が上がる前に暗い画面へ出す一行。
- * 最後の一枚まで進めた時だけ true を返す（とばした時は false）。
+ * 最後まで読めば true、とばせば false。勝負前に back の行き先へ戻るときだけ null。
  */
-async function play(rival, lines, { leap, introduce = false, debut = false, ready = null, brief = false, title = "" }) {
+async function play(rival, lines, { back, leap, introduce = false, debut = false, ready = null, brief = false, title = "" }) {
   // 立ち絵は少し先の台詞の分だけ用意する。全員ぶんを一度に頼むと、いま話す人の絵が後回しになる。
   const cast = [];
   function summon(last) {
@@ -364,13 +372,16 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
     }
   }
   summon(3);
-  const frame = createFrame({ a: advance, tapPicture: advance, tapTelop: advance, chip });
+  const frame = createFrame({
+    a: advance, tapPicture: advance, tapTelop: advance,
+    chip, dir: dir => chip(shortcuts[dir].id),
+  });
   const actors = el("div.vt-actors.vs-story-stage");
   const name = el("div.vt-name");
   const text = el("p.vt-text", { "aria-live": "polite" });
   const write = createTypedHtml(text);
   const next = el("i.vt-next", { "aria-hidden": "true" });
-  const glass = el("div.vt-glass", [text, next]);
+  const glass = el("div.vt-glass", [text]);
   const bg = ready?.bg || backdrop(rival);
   if (brief) {
     // 短縮時は一言だけ。送りと結果を兼ねるボタンを親指の位置に残す。
@@ -379,7 +390,15 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
     frame.buttonA.parentElement.append(el("strong.sv-cleared", "撃破"));
   } else {
     frame.setHud("place", { place: rival.shop, sub: rival.sub });
-    frame.setPad({ a: { face: "next" } });
+    frame.setPad({ dirs: Object.keys(shortcuts), a: { face: "ok", label: "次へ", text: "次へ" } });
+    frame.buttonA.append(next);
+    for (const key of frame.dpad.children) {
+      key.setAttribute("aria-label", key.getAttribute("aria-label") + "　" + shortcuts[key.dataset.dir].name);
+    }
+    // 試作機と夜の研究所は博士の紋、終幕のtonariはスミさんの紋。
+    const owner = rival.id === TRUE_FINAL.id || rival.night ? FINAL.id : rival.id ?? "sumi";
+    const crest = characterCrest(owner);
+    if (crest) frame.ctrl.style.setProperty("--shop-crest", `url("${new URL(crest, document.baseURI)}")`);
   }
   frame.buttonA.classList.add("vs-story-next");
   frame.buttonA.autofocus = true;
@@ -391,6 +410,9 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
   frame.root.hidden = false;
   frame.root.dataset.scene = "vn";
   // 絵のタップは台詞送りなので、とばすボタンは絵の外（外枠の直下）に置く。
+  if (back) frame.root.append(el("button.sv-story-back", {
+    type: "button", text: back, onclick: () => dialog.close("back"),
+  }));
   if (!brief) frame.root.append(el("button.vt-chip.vs-story-leap", {
     type: "button", "aria-label": "会話をとばして" + leap, onclick: () => dialog.close(),
   }, [el("span", leap), el("i", { html: LEAP_ICON })]));
@@ -402,12 +424,13 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
   function setPace(value) {
     const touched = value ?? pace;
     pace = value;
-    frame.setChips([
-      { id: "vn-log", icon: "log", label: "LOG" },
-      { id: AUTO, icon: "auto", label: "AUTO", on: pace === AUTO },
-      { id: FAST, icon: "skip", label: "早送り", on: pace === FAST },
-      { id: "vn-config", icon: "gear", label: "設定" },
-    ], touched);
+    frame.setChips(Object.values(shortcuts).map(item => ({
+      ...item, icon: "tri", on: item.id === AUTO || item.id === FAST ? item.id === pace : null,
+    })), touched);
+    for (const key of frame.dpad.children) {
+      const { id } = shortcuts[key.dataset.dir];
+      if (id === AUTO || id === FAST) key.setAttribute("aria-pressed", String(id === pace));
+    }
   }
   function chip(id) {
     if (id === AUTO || id === FAST) {
@@ -481,18 +504,13 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
         frame.setAccent(who.tint);
       }
       name.classList.toggle("thought", thought);
-      name.classList.toggle("vs-mecha", speaker === TRUE_FINAL.id);
-      name.innerHTML = thought ? icon("think") : "";
-      if (regular) {
-        const faces = speaker === "all" ? rival.judges.map(judgePortrait) : [who.icon];
-        name.style.setProperty("--acc", who.tint);
-        name.append(el("span.vs-speaker-faces", { "aria-hidden": "true" }, faces.map(src =>
-          el("img", { src, alt: "", decoding: "async", onerror: event => event.currentTarget.remove() }))));
-      } else {
-        name.style.removeProperty("--acc");
-      }
-      name.append(el("b", who.name));
-      if (note) name.append(el("small", { class: regular ? "alias" : "", text: note }));
+      frame.telop.dataset.speaker = regular ? "regular" : speaker;
+      frame.telop.style.setProperty("--acc", who.tint);
+      const faces = speaker === "all" ? rival.judges.map(judgePortrait) : [who.icon];
+      const badge = el("span.vs-speaker-faces", { "aria-hidden": "true" }, faces.filter(Boolean).map(src =>
+        el("img", { src, alt: "", decoding: "async", onerror: event => event.currentTarget.remove() })));
+      name.replaceChildren(badge, el("b", [thought && el("i", { html: icon("think") }), who.name]));
+      if (note) name.append(el("small", note));
       glass.dataset.kind = thought ? "thought" : "say";
       log.push({ ...who, note, line });
       pages = dialoguePages(line, "", text);
@@ -529,6 +547,10 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
     // 丸ボタンにフォーカス中は、押しっぱなしでもブラウザが click を繰り返す。
     if (event.repeat && event.key === "Enter") event.preventDefault();
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || frame.root.querySelector("dialog[open]")) return;
+    if (!brief && !frame.root.inert && event.key.startsWith("Arrow")) {
+      const dir = event.key.slice(5).toLowerCase();
+      if (Object.hasOwn(shortcuts, dir)) { event.preventDefault(); return chip(shortcuts[dir].id); }
+    }
     const nextKey = ["Enter", " "].includes(event.key) && !event.target.closest("button");
     if (nextKey || event.key.toLowerCase() === "z") { event.preventDefault(); advance(); }
   };
@@ -550,5 +572,5 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
     stopWatching();
     dialog.remove();
   }
-  return dialog.returnValue === READ;
+  return dialog.returnValue === "back" ? null : dialog.returnValue === READ;
 }

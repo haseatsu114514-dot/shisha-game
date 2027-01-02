@@ -414,7 +414,7 @@ const offered = (value) => wiring.availableOptionalScenes(routes, value).map(sce
   assert(lines('ch3_volk_second').some(row => row.type === 'remember' && row.memory_id === 'volk_conditions'));
   assert(lines('ch3_volk_fourth').some(row => row.type === 'remember' && row.memory_id === 'volk_update'));
   for (const id of ['ch3_volk_second', 'ch3_volk_third', 'ch3_volk_fourth']) {
-    assert(lines(id).some(row => row.type === 'apply' && row.affinity?.volk > 0 && Object.keys(row.stats || {}).length), id);
+    assert(lines(id).some(row => row.type === 'apply' && row.affinity?.volk > 0), id);
   }
 }
 {

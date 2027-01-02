@@ -142,7 +142,7 @@ for (const [file, id] of [["ch5_shops", "ch5_kuraudo_shop"], ["ch5_shops", "ch5_
     assert(!contact.next_true);
     if (id === "naru") assert.equal(contact.threshold, 2, "旧保存の物語数による交換済み判定");
     assert(scene.branches[contact.next_false].some(line => line.type === "set_flag" && line.flag === "_lime_contact_" + id));
-    assert.equal(scene.lines.filter(line => line.type === "apply").length, 1);
+    assert.equal(scene.lines.filter(line => line.type === "apply").length, 0);
     assert(scene.lines.every(line => line.type !== "choice" && !line.affinity));
   }
   for (let i = 1; i <= 5; i++) {

@@ -13,11 +13,7 @@
     "background_secret": "一人っ子で共働きの平凡な家庭。夕食は一人が多く、大学卒業後はバイトを転々とし、tonariで働き始めて3ヶ月で物語が始まる。大学時代に友達と行った初シーシャが、店への憧れのきっかけ。平凡な生い立ちや他人から始まった憧れは、人格の欠落ではない。成功後は評価に急ぎすぎ、なるの話を遮り、頼ることも難しくなっていく。第2章DAY5から味の輪郭が遠くなる不調が始まり、受診して経過を見ながら東京へ向かう。第3章では分かったふりをやめ、mukaiで作れない日も座れる時間を過ごす。味覚の回復や勝利の前から仲間との連絡と居場所を取り戻す。回復は一度の気づきや恋愛成立で完了させない。詳細は brand/story_and_structure.md。",
     "favorite_flavor": "特に推しフレーバーなし",
     "specialty_flavor": "ミックス全般（特に客に合わせた味）",
-    "growth_stats": {
-      "primary": "可変",
-      "secondary": "可変",
-      "notes": "決まった才能を開花させる形ではなく、プレイヤーの選択と出会いで伸び方が変わる。素直に驚き、試しているうちに、いつの間にか誰かの手つきが自分の指でも動くようになる。借りたものを消した後の核ではなく、その出会いを含めて今のはじめ。交流の記憶は台詞を変え、人数や恋愛成立による大会ボーナスにはしない。"
-    },
+    "growth_arc": "決まった才能を開花させる形ではなく、プレイヤーの選択と出会いで伸び方が変わる。素直に驚き、試しているうちに、いつの間にか誰かの手つきが自分の指でも動くようになる。借りたものを消した後の核ではなく、その出会いを含めて今のはじめ。交流の記憶は台詞を変え、人数や恋愛成立による大会ボーナスにはしない。",
     "visual_concepts": [
       "22s japanese young man, ordinary and friendly face, short messy black hair, wearing a simple white t-shirt and a tonari logo apron, relaxed posture, casual cafe staff aesthetic",
       "young japanese male cafe worker, plain looking but empathetic eyes, dark hair, wearing a casual apron, with an unadorned neckline as in the approved portrait, warm and welcoming atmosphere"
@@ -49,11 +45,7 @@
     "background_secret": "15年前の世界大会準優勝者。味覚は失っていない。吸い出しの味を説明できても客の顔を思い出せなくなり、競技を離れた。旧友は千翠。ドバイの路地裏で働いた頃、客の一人だったシェイクが作る側へ回るきっかけを作った。はじめの優勝を自分の雪辱にせず、店を続ける仲間として迎える。 千翠とは「勝った方が作る」と約束して競った。点を気にするあまり、彼の店の話を敗者の説教と受け取った晩がある。今も交流はあるが、その話だけは避けてきた。第4章帰国後に自分から誘い直し、話を聞きながら炭を見る。 tonariは20代で開いた店（約20年。日本のシーシャ屋としては老舗）。場所は、若い頃に背伸びして通った小さな葉巻のバー（店主はマスター）の跡。働いてはおらず、奥の席の常連だった（今のつむぎの席）。そこで、マスターの古い友人で来日のたびに寄る異国の旅人（名も素性も知らず「葡萄の兄さん」と呼んでいた。6歳上で、当時は30歳前後。正体はシェイク）がシーシャの台を持ち込み、異国の煙の文化とシーシャの作法を教わって『葉巻より、こっちをやりたい』と決めた。兄さんが置いていった台で、終電を逃して入った若い千翠に最初の一台を出し、炭を袖に落とした（千翠は、むせながら笑った）。マスターが癌で店を閉める時、鍵をスミに預け、スミはそのまま借りてtonariを開き、カウンターも残した。マスターから受け継いだのは店の作法（葉より先に客の顔を見ること、入口の灯りを一つ残すこと、戸締まりの鍵とカウンター）。異国の煙の文化ともてなしは兄さんから: 兄さんの家の作法『砂漠では、旅人を三日もてなしてから、名と用件を聞く』を、マスターが『葉巻屋に三日いる客はいねえ』と一台に縮めて訳し、スミの口癖『名前なんざ、吸い終わってから聞け』になった（第1章の冒頭、鉄仮面さんの名前の話）。鉄仮面さんも名前を聞かないまま常連として迎え、終幕で本人が『表です』と名乗る。『燃やす』『蒸らす』はスミ自身の技術の授業。15年前の路地裏の客がその兄さんだとは、第4章の帰国後にはじめから聞くまで知らなかった（どこかで見た顔だとは思ったが、教わったとおり名前は聞かなかった）。大学時代のひよりがtonariのバイトで、その後がはじめ、第5章でつむぎ（マスター・スミ・ひより・はじめ・つむぎの五人。2026-11-27 オーナー）。",
     "favorite_flavor": "カルダモン",
     "specialty_flavor": "クラシックスパイス系",
-    "growth_stats": {
-      "primary": "技術",
-      "secondary": "洞察",
-      "notes": "はじめの成長を見守る中で、かつて彼自身が忘れていた『シーシャの楽しさ』をいつの間にか取り戻し、閉店後に作る自分用の煙が昔のように軽やかになっていた。"
-    },
+    "growth_arc": "はじめの成長を見守る中で、かつて彼自身が忘れていた『シーシャの楽しさ』をいつの間にか取り戻し、閉店後に作る自分用の煙が昔のように軽やかになっていた。",
     "visual_concepts": [
       "46 year old japanese man, shisha shop owner, black newsboy cap over short messy black hair, square black-framed glasses, thick brows, full short beard, healthy tan skin, charcoal shirt with rolled sleeves, brown waist apron, black trousers and shoes, seasoned and calm aura, refined high-resolution fine pixel-art style",
       "same man thinking at the counter, hand on chin under the square glasses, arm folded, warm low light of a small shisha bar, quiet mentor vibe"
@@ -87,11 +79,7 @@
     "background_secret": "実家は商店街の洋菓子屋だったが、中学のときに潰れた。「店を続けることの重さ」を体で知っている。はじめが軽々しく語る「店を持ちたい」という夢に厳しいのはそのため。本人は多くを語らないが、KEMURIYAを自分の店として営みながら、「潰れない店の作り方」を探し続けている。 第2章の対峙後はKEMURIYAを長期休業し、行き先を告げず修行へ出る。旅先の店や借りた作業場で、違う器具や客の吸う速度に合わせて甘さを出し直す練習を積む。第3章では、はじめの東京での歩みと並行してラストチャンス予選を勝ち抜く。推薦や救済ではなく本人が勝ち取る枠。 はじめとの「勝った方が作る」という約束は、スミと千翠の昔の競争に重なる。話を聞き直す電話を経て、帰国後は互いの一台を作る。千翠と同じ引退を辿るのではなく、現役の好敵手として自分の甘さを磨く。 はじめとは物語の前に一度、はじめのバイト先tonariで顔を合わせている（なるが店に寄った際。第1章の初来店で「前に店に寄ったとき見た顔だ」と言うのはこのため。場面としては描かない）。",
     "favorite_flavor": "バニラ",
     "specialty_flavor": "激甘お菓子系（パン・バニラ系）",
-    "growth_stats": {
-      "primary": "技術",
-      "secondary": "根性",
-      "notes": "第1章の地元大会ではじめに敗れ、通常の県・全国には出場しない。第2章の対峙後は店を長期休業して修行へ。通常ルートと並行する独立シリーズ、ラストチャンス予選に挑み、第3章DAY7の地域大会を通過。はじめの全国大会と同日の代表決定大会で優勝し、日本第二代表になる。各大会は一試合。"
-    },
+    "growth_arc": "第1章の地元大会ではじめに敗れ、通常の県・全国には出場しない。第2章の対峙後は店を長期休業して修行へ。通常ルートと並行する独立シリーズ、ラストチャンス予選に挑み、第3章DAY7の地域大会を通過。はじめの全国大会と同日の代表決定大会で優勝し、日本第二代表になる。各大会は一試合。",
     "visual_concepts": [
       "23 year old slim japanese man, warm golden amber eyes, short tousled silver-ash hair with an asymmetric long fringe, small silver ear piercing, open black stand-collar bomber jacket with white shoulder and sleeve panels, plain black t-shirt, two fine silver chains, black cargo trousers with hip chain, chunky white sneakers, quiet earned confidence and a warm honest smile",
       "sincere and helpful rival shisha craftsman, former pastry-school cook, building a sweet vanilla and baked-goods mix like a dessert recipe, generous and ready to teach, warm cafe counter with pastry and cream motifs"
@@ -124,11 +112,7 @@
     "background_secret": "私生活は少しポンコツだが、ダブルアップルだけは誰よりも真剣。一つの味を愛し続けたから、同じ味の中に、メーカー・熱・年月ごとの無数の「顔」を見てきた。器用でない自分が続けた年月を、その顔の数で肯定している。混ぜる側のはじめの舌から、一人では見えなかった顔を受け取る。",
     "favorite_flavor": "ダブルアップル",
     "specialty_flavor": "ダブルアップル（アニス強め）",
-    "growth_stats": {
-      "primary": "技術",
-      "secondary": "センス",
-      "notes": "はじめの『誰にでも合わせる』シーシャに触れたことで、頑固な彼もいつの間にか、客のコンディションに合わせてダブルアップルの強さを微調整する柔軟さを覚えていた。"
-    },
+    "growth_arc": "はじめの『誰にでも合わせる』シーシャに触れたことで、頑固な彼もいつの間にか、客のコンディションに合わせてダブルアップルの強さを微調整する柔軟さを覚えていた。",
     "visual_concepts": [
       "28-year-old Japanese male, eccentric but lovable expression, stylish Eden shop outfit, surrounded by red and green apples and anise props, performing grandly while preparing a shisha bowl. Hair is green-apple green on HIS OWN LEFT and red-apple red on HIS OWN RIGHT: in a front-facing view SCREEN LEFT is red and SCREEN RIGHT is green. Keep those anatomical sides when he turns or appears in profile; do not divide a side view into arbitrary screen halves, and do not use blue for green. Preserve the adopted face, expression, pose, short hairstyle, plain white short-sleeved crew-neck T-shirt, long black waist apron and black trousers.",
       "Japanese double apple specialist, dramatic self-styled Adam persona, playful confidence, slightly messy private-life vibe, modern shisha lounge Eden background. Paired apples and corresponding EDEN or intro motifs are SCREEN LEFT red apple and SCREEN RIGHT green apple, aligned with front-facing Adam. Preserve adopted names, labels, lettering, poses, faces, clothing, composition and apple count; leave extra apples outside the pair and already-correct art unchanged."
@@ -159,11 +143,7 @@
     "background_secret": "【公式隠し設定】自称20歳だが実年齢は29歳のアラサー。実家は看板メニューが「チョコミントのパフェ」の純喫茶だったが自己破産で消滅し、居抜きで「精肉店」に改造されてしまった。精肉店が辞めるタイミングで物件を買い戻すため死に物狂いで資金を貯め、買い戻して今の店を開いた頃には29歳になっていた。すでにクリーニングされ実際の匂いは残っていないにも関わらず、心にこびりついた「生々しい肉（ミンチ）の幻臭」が消えない。頭では分かっていても鼻の奥に焼きついたあの匂いを「ミント」の煙で完全に上書きしなければ気が済まないという強迫観念が、コンカフェシーシャ嬢になった真の理由。",
     "favorite_flavor": "ミント",
     "specialty_flavor": "清涼感特化のミントミックス",
-    "growth_stats": {
-      "primary": "魅力",
-      "secondary": "洞察",
-      "notes": "映えや計算だけで客をコントロールしていたが、はじめの『相手をそのまま受け入れる』接客を見た後、いつの間にか客の本当の悩みに寄り添うような深い煙を出すようになっていた。"
-    },
+    "growth_arc": "映えや計算だけで客をコントロールしていたが、はじめの『相手をそのまま受け入れる』接客を見た後、いつの間にか客の本当の悩みに寄り添うような深い煙を出すようになっていた。",
     "visual_concepts": [
       "adult japanese woman aged 29 with a youthful idol-like appearance, long straight black hair and blunt bangs, green eyes, small black devil horns and bat-wing hair accessories, wearing a black and neon-green off-shoulder concept cafe dress with a large green ribbon and heart choker, winking playfully",
       "same adult concept cafe owner, long straight black hair and green eyes, devil horns, bat-wing accessories and a devil tail, black and neon-green off-shoulder dress, playful smile showing a small fang, secretly calculating eyes behind the cheerful idol persona"
@@ -214,11 +194,7 @@
     "background_secret": "博士や過去の職人の仕事が積み重なって動いている。試合後も破壊されず、名職人の手順や新しい観察を比較し、学ぶ道具としてSMOKE LABで稼働を続ける。対戦で異なった調整も記録に残す。終幕は学習の続きを示し、宛先も意味もない存在と断定しない。",
     "favorite_flavor": "ランダム（何でもいける）",
     "specialty_flavor": "観測した環境・吸引に応じた熱管理と、記録された手順の精密な再現",
-    "growth_stats": {
-      "primary": "技術",
-      "secondary": "センス",
-      "notes": "対戦後、いつの間にか記録に新しい待ち方が加わっている。何を観測し、誰と試し、どこまで更新するかで次の煙も変わる。"
-    },
+    "growth_arc": "対戦後、いつの間にか記録に新しい待ち方が加わっている。何を観測し、誰と試し、どこまで更新するかで次の煙も変わる。",
     "visual_concepts": [
       "bipedal humanoid AI robot, sleek white and metallic silver armor plating with gold joints, glowing blue and violet sensor eyes, articulated humanoid hands precisely handling glowing charcoal, clean cyber-tech lab",
       "humanoid robot standing at a shisha table in a sci-fi lab, holographic interface displaying heat levels and flavor combinations, cybernetic and sterile mood"
@@ -246,11 +222,7 @@
     "background_secret": "幼い頃は体調を崩しやすく、絵に描いた菓子の味をお茶に感じると言って「嘘つき」と笑われた。ましろだけは味を合わせず「お茶。でも好き」と言い、隣にいてくれた。今も彼女が好きだが、優勝を恋の返事と交換する気はない。福岡で技術を磨き、彼女に自分の足で立つ姿を見せたい。同時に、想像の味を熱の技術として証明し世界一になるのは洞吹自身の夢。彼女への思いと独立した勝負への欲が混じり、大会では同じ答えへ誘導したくなる。福岡へ移ってからは疎遠で、ましろは昔の優しさと勝負で無理をする姿の両方を知るから警戒し心配する。試すことを嫌がる客には材料を明かし、店で嘘の助言はしない。親切を勝負に利用した責任は相手へ押しつけず認める。敗北は本気で悔しがる。",
     "favorite_flavor": "アフサール アールグレイ",
     "specialty_flavor": "フローズンシトラスの立ち上がりとアールグレイの余韻",
-    "growth_stats": {
-      "primary": "洞察",
-      "secondary": "技術",
-      "notes": "予想と実際の感想を並べて記録する。客の記憶まで自分の技術と呼びたかった弱さを知り、はじめが策を読んでも自分の一台を作り切った経験を次の勝負の材料にする。"
-    },
+    "growth_arc": "予想と実際の感想を並べて記録する。客の記憶まで自分の技術と呼びたかった弱さを知り、はじめが策を読んでも自分の一台を作り切った経験を次の勝負の材料にする。",
     "visual_concepts": [
       "23 year old adult Japanese shisha shop owner with a slim compact silhouette, uneven espresso-brown hair and warm amber eyes, short soot-black work jacket with three diagonal closure tabs, a glimpse of burgundy lining, blank tasting cards in a broken-stitch chest pocket, cream open-neck henley with no scarf, practical charcoal trousers, indigo notebook pouch, soft rounder amber eyes and an inviting but faintly knowing uneven smile",
       "the same young adult competitor on stage, one hand spread by his face and notebook in the other, eyebrows uneven and amber eyes suddenly wide in a delighted crooked grin; his kindness remains real while he reads the opponent's next choice"
@@ -283,11 +255,7 @@
     "background_secret": "かつて急いで炭を足し、柑橘の輪郭を飛ばしてしまった。以来、熱を急がないためのタイマーと記録を続けるが、慎重すぎて香りの山を逃すこともある。予想外に軽い二口目を客が喜ぶと、レシピカードの余白へその反応を書き足す。 自分の待ち方を静かな自店の中だけの正解にしたくなくて、全国へ来た。負けたくない気持ちもあり、待つことを余裕の演技や勝負からの逃げにはしない。 低温の原点（2026-12-19 オーナー「設定の割に薄いので盛りたい」→「低温の原点とアメリカの家」・RDP02）: 実家はテキサスの小さな町の、祖父の代からのバーベキュー屋。今は父が火の番で、口癖は「蓋を開けるな」（スモーカーの蓋を開けるたびに熱が逃げ、肉は半日をやり直す）。子どもの頃から焼け具合が気になって蓋を開け、十六の夏に店の肉を一人で任された日に三回開けて外だけ焦がし、その日の客に出せなかった。父は怒らず、次の週から火の番を隣の家の幼なじみ（時計も見ず蓋も開けず、肉の色で半日待てる。今は自分の店を持つ）に替えた。待てない自分が煙の店にいても火の邪魔だと家を出た。東京へはただの旅行で来て、店員が炭を数ミリずつ動かし二口目の感想を聞くシーシャ屋で、レモンのあとからライムが来るのを知り、半日でなく十分なら自分でも待てるかもしれないと、帰り道でキッチンタイマーを買った（今も使う一つ）。帰りの飛行機を一度遅らせたまま東京に残っている。父は毎年、肉にすり込むスパイスと一行だけの手紙「蓋を開けるな」を送ってくる。父との不和や勘当にはしない。",
     "favorite_flavor": "フォースフェクタ マウンテンミスト（レモンライム系）",
     "specialty_flavor": "マウンテンミストのレモンとライムを低温で順に立たせる一台",
-    "growth_stats": {
-      "primary": "技術",
-      "secondary": "センス",
-      "notes": "柑橘の香りを飛ばす怖さから低温に固執していたが、はじめの『今の一口を見て調整する』姿勢を受け、タイマーの数字だけでなく客の二口目も見るようになる。"
-    },
+    "growth_arc": "柑橘の香りを飛ばす怖さから低温に固執していたが、はじめの『今の一口を見て調整する』姿勢を受け、タイマーの数字だけでなく客の二口目も見るようになる。",
     "visual_concepts": [
       "30-year-old obese white American shisha craftsman, round body and warm focused eyes behind vintage glasses, short dark hair and neat beard, colorful retro patterned camp shirt under a dark work apron, a tiny analog timer in one large hand and a handwritten recipe card in the other",
       "lemon-lime shisha craftsman in a Tokyo diner-like lounge, cheerful when serving guests but exacting about seconds and millimeters of low-temperature heat; never a caricature of his size or nationality"
@@ -325,11 +293,7 @@
     "background_secret": "扉を開けるたびに部屋の熱が変わる極寒の国の冬で、客に温かい煙を途切れさせないため、炭の熱と部屋を測る癖がついた。軍で身につけた観察・記録を熱管理へ活かし、紙のノートに日付・室温・湿度・炭の数・HMDの温度を書く。客の体温や口数は数えず、客のことは尋ねてから言葉で一行書く（2026-11-13 オーナー訂正「計測を盛りすぎない」）。店の壁の計器は使っているが、置く前に一度見る補助で、主役は温度計と客への問い（2026-11-13 オーナー指示「計器は使ってることにしよう　メインではないけど」）。メーカーの計測条件では揃った袋が、店の客には違って届くことを見落としたくない。温度が合っていても客が吸うのをやめると動揺するが、失敗と決めつけず、本人の言葉と休憩の間を記録へ加える。第2章では名乗らず試煙会・県大会を調べる。第3章でナイトサイドの経営と凛想との関係、市場調査という目的を話す。精度を捨てて感情だけへ転向する人物にはしない。 ナイトサイドの成り立ち（2026-12-19 オーナー「設定の割に薄いので盛りたい」→「ナイトサイドを作った理由」・RDP01）: 軍を出たあと、冬は日がほとんど昇らない北の街で小さな店を開き、NIGHTSIDEと名付けた（冬の街は昼も夜の側にあり、客が来るのはいつも夜の側だったから）。向こうでは濃いダークリーフが好まれ、客は熱をたっぷり入れて重い煙を一晩じゅう吸う（冬の夜が長い街の過ごし方）。ダークリーフは熱を入れないと濃さが出ないが、買った葉は夜の終わりまで熱に持たず、濃い香りが途中から焦げて苦くなった。閉店後に毎晩配合を変えて自分で吸い、最後まで熱に耐える葉を作った（2026-12-19 RDP06・RDP07: 寒さのために強い火が要った、という理屈はやめた）（ノートの一冊目はこの記録で、書き方は今と同じ日付・室温・炭の数＋配合）。常連が家でも吸いたいと袋を分けてもらい、隣の街の店も欲しがり、店の名を書いた袋がそのまま会社になった。数字は工場でも揃うが、客の長い夜は店でしか分からないので、経営者になっても店に立つ（鉄の煙もその続き）。開店の日（外気は零下21度）の客三人は帰りに手袋を忘れ、翌晩取りに来てそのまま座った。当時は数字しか書かなかったので、その話はノートに一行もない。故郷の街の名・軍での任務・祖母の人物像は決めない。",
     "favorite_flavor": "発売されたばかりのナイトサイド ブラストミント",
     "specialty_flavor": "ナイトサイド ブラストミントを使った、測ってから決める熱管理",
-    "growth_stats": {
-      "primary": "技術",
-      "secondary": "根性",
-      "notes": "熱と部屋の数字を先に見る順番を崩さなかったが、はじめのアナログな即興調整に敗北後、いつの間にか客の息の間も聞いて吸い感をわずかに変える『揺らぎのある精度』を取り入れていた。"
-    },
+    "growth_arc": "熱と部屋の数字を先に見る順番を崩さなかったが、はじめのアナログな即興調整に敗北後、いつの間にか客の息の間も聞いて吸い感をわずかに変える『揺らぎのある精度』を取り入れていた。",
     "visual_concepts": [
       "37s russian man, cold and sharp facial features, short blonde hair, wearing a sleek black turtleneck sweater, robotic precision in his posture, using an advanced high-tech metal hookah pipe",
       "steely-eyed russian shisha expert, pale skin, wearing a dark tailored overcoat, operating a modern minimalist shisha setup with a single thin probe thermometer, icy cool lighting"
@@ -390,11 +354,7 @@
         "desc": "ダークリーフ×アンバー（琥珀）×チェリー。腐敗と甘美が交差するクラウド最大の問題作。"
       }
     ],
-    "growth_stats": {
-      "primary": "魅力",
-      "secondary": "センス",
-      "notes": "見た目で距離を置かれることに慣れていたが、はじめの等身大の接客を見て、自分から客に好きな曲の話をして、ミスにも照れ笑いを見せるようになっていた。"
-    },
+    "growth_arc": "見た目で距離を置かれることに慣れていたが、はじめの等身大の接客を見て、自分から客に好きな曲の話をして、ミスにも照れ笑いを見せるようになっていた。",
     "visual_concepts": [
       "25-year-old Japanese man, handsome slightly androgynous owner of a shisha bar where visual-kei fans gather (not a concept cafe), an ordinary music and fashion enthusiast. Match the approved chr_rei_normal.png: layered black hair with irregular deep burgundy mesh/streaks interspersed on both sides, never left/right split dye; embroidered black long coat with red lining, black shirt and waistcoat, black trousers and boots, existing silver accents and waist chain. Preserve the approved face, restrained eye makeup, pose, and visible neck and hand tattoos without adding makeup, tattoos or costume decorations. Full-body standing portrait, same rendering as the approved sprite, transparent background, no stage performance, microphone-like hose pose, spotlight, text or logos",
       "Face icon of the same 25-year-old owner of a shisha bar for visual-kei fans, matching the approved chr_rei_normal.png and face_rei.png. Same slightly androgynous face and layered black hair with irregular deep burgundy mesh/streaks across both sides, not a half-black half-red division. Retain the approved black embroidered coat collar and visible neck tattoo details only as shown; do not intensify makeup or add tattoo coverage or accessories. Quiet, approachable normal expression, same rendering as the approved portrait, transparent background, no stage lighting, text or logos"
@@ -425,11 +385,7 @@
     "background_secret": "シェイクに観察と客を待つ流儀を教えた師。アジア圏シーシャ協会の推薦で世界大会へ。スミの弟子・旧友ではない。前夜祭で正面からはじめを見定める。路地裏の変装人物ではない。 称号と武人の誇り（2026-12-19 オーナー「設定の割に薄いので盛りたい」→「称号の重みと武人の誇り」・RDP03）: 若い頃、水煙袋一つで世界の古い店（カイロ・イスタンブール・ベイルートなど）を回り、店主に「一台、並べさせてほしい」と頼んで同じ客に一台ずつ出し、客に選ばせた（台並べ）。茶も飲まずに座る無礼な若者だった。負けた店の主人が看板の横に龍を描いたことがあり（描けと言ったことは一度もない。そういう店が三つある）、英語の客がマスターフーカーと呼び始めた。名乗ったことはないが、呼ばれた名からは逃げず、名を聞いて台を並べに来る者には名に足りる台を出す（今も年に何人か来る。受ける時だけ袖を一つ折り、目が笑わない。終われば穏やかに戻る）。いちばん長く負け続けたのは日本の小さな店で、言葉を覚えるほど通い、台を並べている間も客は息をしていると分かった（客の呼吸を見る流儀の出どころ。その店の名・店主は決めない）。 シェイクの師として（RDP04）: 十五年前、路地裏で吸った一台が忘れられず作る側になりたいというシェイクに、ドバイの屋敷へ呼ばれた。自信のある顔で出された一台を一口でホースを置き、「この炭は誰が起こした」と聞いた（答えは「家の誰か」。sheikh_bond の段階4と同じ出来事）。王族と分かっていたが、台の前には客と作り手しかいないとして、炭起こしと冷めた炭を壺へ戻す片づけからやらせた。シェイクは一年、一度も文句を言わず、聞いたのは「いつ、台に触れますか」の一度だけ（答えは「炭が冷める音が聞こえたら」）。王者になった弟子に本気で向かってくる者がいなくなり（王座ゆえの孤独）、遠慮された台は育たない、放っておくのは教えた者の手落ちだとして、五十八で協会に頭を下げて推薦をもらった。弟子を負かすためではなく、向かうため。大会前は本人が名乗る日を待ち、店で師弟であることを明かさない（lime_wang_09）。大会後、遠慮しない若者がいたことに師として礼を言う（弟子には内緒）。第5章、十五年ぶりに弟子の屋敷へ客として呼ばれ、弟子が起こした炭の一台に、今度はホースを置かずに最後まで座る。",
     "favorite_flavor": "ライチ",
     "specialty_flavor": "ウッディ・和モダン系",
-    "growth_stats": {
-      "primary": "洞察",
-      "secondary": "センス",
-      "notes": "完成された己の精神論で完結していたが、はじめの『全く異なる思想をそのまま享受する』若い柔軟さに触れ、いつの間にか自分の古いレシピにも新しい機材を取り入れる無邪気さを取り戻していた。"
-    },
+    "growth_arc": "完成された己の精神論で完結していたが、はじめの『全く異なる思想をそのまま享受する』若い柔軟さに触れ、いつの間にか自分の古いレシピにも新しい機材を取り入れる無邪気さを取り戻していた。",
     "visual_concepts": [
       "58 year old chinese master craftsman with the dignity of an old martial artist, short (165cm) but proud upright stance, long white hair in a single long braid down the back, long white beard tied at the end, thick sharp white eyebrows, deep wrinkles, tanned skin, sharp yet calm eyes, large knotted craftsman hands",
       "veteran shisha grandmaster in a deep crimson high-collared martial arts long jacket with black frog-knot buttons and dark-gold smoke-swirl and shisha-bowl hem embroidery, short crimson half-cape with charcoal lining and ember-orange stitching, wide black sash wrapped by a coiled braided shisha hose with the brass mouthpiece hanging at the hip, loose black trousers and cloth shoes, arms folded, fiercely sizing up his opponent (2026-10-31 owner redesign #2068); wears the same crimson outfit at the eve-of-tournament party; no hermit staff, no talismans, no glowing aura, no yin-yang magic smoke"
@@ -462,11 +418,7 @@
     "background_secret": "子どもの頃から煙や湯気に色が見える共感覚の持ち主。友達に嘘つきと言われ、色の話をしなくなった。ローズの赤は安心できる色、スミさんの煙は落ち着ける色。色や線は彼女がその時に感じたもので、人格や魂の判定能力にはしない。火事の夜、猫の絵が詰まったタブレットを抱えて家を出た。ドアを開けた拍子に飼い猫が夜へ飛び出し、そのまま帰ってこなかった（生死は決めない）。タブレットの焦げと熱の歪みはその夜のもの。それ以来、火を見ることはできても、描きたくない。だから絵にも光を描けない。猫の絵は残り、猫は帰らなかった。それ以来、なくしたくないもの（店、人の手、はじめの横顔）を描き留めておかないと落ち着かない。猫を描き続けるのは、大好きだった猫が頭の中からもいなくならないでほしいから。猫の話は、第3章の帰郷の夜（ch3_tsumugi_result）に一度、自分から全部話す（TSG54）。それまでは自分からはしない。一人で描く猫の絵は続けるが、遊び（TRPG）の中で猫を演じたり語ったりはしない。第4章のドバイ世界大会では、描く手を止めて最後の煙まで見届ける。決勝を見守る横顔と、優勝後に「おめでとうございます」と笑いかける正面のスチルで、瞳に白いハイライトが戻る。第5章も目にハイライトはない。以前より少し前向きになり、時間ができたことと新しいタブレットや絵の機材を買う貯金のために、在学中に自分からtonariのバイトに応募して炭の番を覚える。ゲーム中はひびと焦げの入った今のタブレットを使い続ける。絵の先輩に「心がない」と評され、机を叩かれてタブレットが落ちた経験は怖かった（画面のひびはこの時のもの）。それでも、自分の絵は見てきたものが混ざったものとして既に受け入れている。痛みや言葉を話しにくいことと、自分のあり方の肯定は両立する。はじめが彼女に心や個性を与える構成にはしない。主人公は、彼女が絵や自分を当然のように受け入れる様子に触れ、混ざったままでよいと少しずつ感じる。SNSの支持はその肯定の根拠ではない。深い愛情と失う怖さは描くが、独占を正しさにはしない。",
     "favorite_flavor": "ローズ",
     "specialty_flavor": "フローラル・お茶系",
-    "growth_stats": {
-      "primary": "魅力",
-      "secondary": "根性",
-      "notes": "日々見た煙や、誰かの小さな手つきを、なくしたくない店の景色と一緒に描き留める。絵も本人も出会いの集合として受け入れたまま、話せる相手が増えるにつれ、色のことや今日見た景色を言葉にもできるようになる。"
-    },
+    "growth_arc": "日々見た煙や、誰かの小さな手つきを、なくしたくない店の景色と一緒に描き留める。絵も本人も出会いの集合として受け入れたまま、話せる相手が増えるにつれ、色のことや今日見た景色を言葉にもできるようになる。",
     "visual_concepts": [
       "21-year-old petite Japanese art student, pale skin, wavy dark hair past her shoulders, matte dark brown eyes without catchlights, bare earlobes, plum cardigan without a badge, holding a cracked tablet and stylus, quiet expression",
       "reticent young art student at a window seat of a small shisha cafe, drawing her lost cat from memory on a cracked tablet, matte dark brown eyes without catchlights, soft rose-red smoke"
@@ -521,11 +473,7 @@
     "background_secret": "業界の上流で商材（コード）を扱い続けてきたのに、自分の卸した香りが店で誰かに吸われる瞬間を見たことがない——客の顔を知らない側の人間。はじめが「あなたのフレーバー、tonariでこう吸われてますよ」と外の世界を持って帰ってくることが関係の軸になる（EN:CODEテーマの恋愛側の変奏）。ch2では香りの専門家として、はじめの味覚の異変に誰より早く気づく（「……君、今日は煙の褒め方が嘘だね」）。",
     "favorite_flavor": "ブルーベリー（仕事柄 世界中の限定品が吸えるのに結局これに帰ってくる）",
     "specialty_flavor": "未発売の試作ロット全般",
-    "growth_stats": {
-      "primary": "センス",
-      "secondary": "洞察",
-      "notes": "モルモット相手に商売の説明をするうちに、いつの間にか『誰かに吸わせたい香り』を基準にロットを選ぶようになっていた。"
-    },
+    "growth_arc": "モルモット相手に商売の説明をするうちに、いつの間にか『誰かに吸わせたい香り』を基準にロットを選ぶようになっていた。",
     "visual_concepts": [
       "27 year old japanese woman, very dark long wolf-cut hair with subtle slate-blue undertones ending below the bust and above the waist, thick sweeping bangs and cheek-hugging layers, mature languid half-lidded blue-gray eyes, a subtle cool smile, curvy adult figure, black camisole under an open white shirt worn over both shoulders with rolled sleeves and a clean collar without paper scent strips, black slacks, no earrings and no necklace, holding a clipboard, dim showroom shelves of unlabeled flavor tins, refined high-resolution fine pixel-art style",
       "same woman at midnight, loose dark slate-blue long wolf-cut hair ending above the waist, black-framed glasses, leaning on a counter with a jar of coffee beans, blueberry shisha bowl beside her, neon glow leaking through black-filmed windows, relaxed private mood, refined high-resolution fine pixel-art style"
@@ -558,11 +506,7 @@
     "background_secret": "幼い頃から体調に波があり、今も手が震える日がある。味覚喪失ではない。周りを不安にさせまいと、相手ごとに明るく振る舞ううち、自分の希望を言いにくくなった。モデルとしてのあげはも店長としてのあげはも本人。第2章の県大会で負けても、はじめを拒絶したり姿を消したりしない。悔しさのまま祝い、友人関係は続く。第3章の帰郷で、手が震えていた日のことを自分から話す。はじめに救われるだけでなく、してほしいことを言葉にする練習を続ける。周りからは天才に見えるが、崩れた日に直し方が分からない感覚派の弱さを本人が一番知っている。調子が悪くても手順と言葉で戻ってくるはじめの才能に壁を感じており、県大会の夜に心の中でだけ嫉妬する（本人には言わない）。",
     "favorite_flavor": "しろくまグミとあかくまグミ",
     "specialty_flavor": "トロピカルフルーツ系",
-    "growth_stats": {
-      "primary": "センス",
-      "secondary": "根性",
-      "notes": "直感頼りだったが、はじめが真摯にフレーバーの相性をメモする姿を見て、いつの間にか彼女も隠れて温度変化の時間をスマホに記録するような地道な『理論化』を試みるようになっていた。"
-    },
+    "growth_arc": "直感頼りだったが、はじめが真摯にフレーバーの相性をメモする姿を見て、いつの間にか彼女も隠れて温度変化の時間をスマホに記録するような地道な『理論化』を試みるようになっていた。",
     "visual_concepts": [
       "same approved 22 year old Japanese woman as assets/sprites/characters/ageha/chr_ageha_normal.png, bright friendly youthful adult face with the sprite's amber eyes, eye spacing, soft cheeks, small nose and short gentle chin, honey-blonde twin ponytails with the same pink and cream bear hair clips, leopard jacket over a pink heart crop top, black pleated skirt and thigh-high stockings, black choker and gold heart necklace, fine pixel-painterly game rendering; preserve the exact approved face rather than a generic older or aloof gyaru model, no added heavy makeup, glossy enlarged lips or hollow cheek shadows",
       "same approved Ageha and the expression-specific chr_ageha sprites, age 22, cheerful approachable gyaru shisha player and reader model; preserve the original face and youthful adult age impression, joyful closed-eye smile from chr_ageha_smile.png when laughing, same twin ponytails, bear accessories and adopted outfit; do not redesign her as a cool distant older fashion model; everyday gestures and lighting remain consistent with the fine pixel-painterly game style"
@@ -608,11 +552,7 @@
     "background_secret": "社内政治や家族との軋轢で完全に心が摩耗しきっている。tonariの煙だけが彼にとって唯一「何者でもない自分」に戻れる呼吸の場所となっている。",
     "favorite_flavor": "ダブルアップルにミント少し",
     "specialty_flavor": "N/A",
-    "growth_stats": {
-      "primary": "洞察",
-      "secondary": "魅力",
-      "notes": "常に張り詰めた顔をしていたが、はじめの出す優しいシーシャを日々吸ううちに、いつの間にか退店時の『ごちそうさん』の声色が少しだけ温かく、穏やかに変わっていた。"
-    },
+    "growth_arc": "常に張り詰めた顔をしていたが、はじめの出す優しいシーシャを日々吸ううちに、いつの間にか退店時の『ごちそうさん』の声色が少しだけ温かく、穏やかに変わっていた。",
     "visual_concepts": [
       "41s japanese salaryman, tired and expressionless face, wearing a slightly loosened necktie and a wrinkled grey suit, sitting alone looking at his smartphone, office worker relaxing after hours",
       "middle-aged corporate worker, short neat but exhausted hair, wearing a business suit without the jacket, blowing a slow cloud of smoke with a heavy sigh, realistic dim moody cafe lighting"
@@ -646,11 +586,7 @@
     "background_secret": "かつて抗争で若衆を失った後悔から、穏やかな時間を提供する店を大切にしている。普段は過去を詳しく話さないが、県大会の入場時に肩書きを問われると、正体には触れずにこう返す。「今日は、いち職人として来た。文句なら、俺の煙に言いな」。迫力ある顔も丁寧に接客する顔も本人。どちらかを本性と断定しない。",
     "favorite_flavor": "ドラゴンフルーツ",
     "specialty_flavor": "ドラゴンフルーツ",
-    "growth_stats": {
-      "primary": "根性",
-      "secondary": "技術",
-      "notes": "力と威圧感で自分を保っていたが、はじめの『相手を否定しない』姿勢に触れ、いつの間にか若衆の失敗を怒鳴るのではなく、静かに煙を分かち合って諭すような度量を持っていた。"
-    },
+    "growth_arc": "力と威圧感で自分を保っていたが、はじめの『相手を否定しない』姿勢に触れ、いつの間にか若衆の失敗を怒鳴るのではなく、静かに煙を分かち合って諭すような度量を持っていた。",
     "visual_concepts": [
       "53歳の日本人男性。細め〜普通の中年体格、短い黒白髪、険しい眉間と口ひげ、色付き眼鏡。白系大柄チェックのダブルスーツ、黒シャツ、紫のネクタイとポケットチーフ。小指はポケットや身体で自然に隠し有無を断定しない。"
     ],
@@ -686,11 +622,7 @@
     "background_secret": "かつては店のカウンターに立ち、自分の舌で確かめた一台を客に出す職人だった。味の感覚を失った時期に厳しい批評が重なり、職人を離れた。原因を批評一つと診断しない。何を吸っても砂のように感じる経験から、誰でも失敗を怖がらずに作れる道具を目指す。大会記録には作れない日の生活が映らないことをはじめとの対話で考え、9000を育て続ける。はじめの不調を知るのは県大会の頃。",
     "favorite_flavor": "コーラ",
     "specialty_flavor": "酸味・シトラス系の変わり種",
-    "growth_stats": {
-      "primary": "技術",
-      "secondary": "洞察",
-      "notes": "データを守りにしてきた博士が、はじめと一台を確かめるうち、いつの間にか分からないところも口に出して待てるようになる。数字を捨てず、自分の感覚と相手の言葉も並べて使っていく。"
-    },
+    "growth_arc": "データを守りにしてきた博士が、はじめと一台を確かめるうち、いつの間にか分からないところも口に出して待てるようになる。数字を捨てず、自分の感覚と相手の言葉も並べて使っていく。",
     "appearance": "乱れた茶髪に黒縁の四角いメガネ、緑の瞳、顎に短い無精ひげ。ネクタイなしの開襟の白シャツに、緑と茶色の染みがついた白衣（胸ポケットに3色のペン）。黒いベルトにベージュのチノパン、素足に黒いサンダル。物腰は柔らかく、どこか少し抜けた印象がある。",
     "visual_concepts": [
       "38 year old japanese male researcher, messy layered dark brown hair, black square-framed glasses, green eyes, short stubble on the chin, white open-collar button shirt with no tie, white lab coat with green and brown stains and three pens in the breast pocket, black belt, beige chino pants, black slide sandals without socks, gentle and slightly disheveled appearance, surrounded by shisha data equipment and clipboards",
@@ -726,11 +658,7 @@
     "favorite_flavor": "ガムシナモン",
     "specialty_flavor": "N/A",
     "spriteAnchor": "body",
-    "growth_stats": {
-      "primary": "魅力",
-      "secondary": "洞察",
-      "notes": "ただの盛り上げ役として振る舞っていたが、はじめの全てを肯定するようなプレイを見て、いつの間にか参加者へのイジリが減り、敗者の魅力を引き出すような温かい実況スタイルに変わっていた。"
-    },
+    "growth_arc": "ただの盛り上げ役として振る舞っていたが、はじめの全てを肯定するようなプレイを見て、いつの間にか参加者へのイジリが減り、敗者の魅力を引き出すような温かい実況スタイルに変わっていた。",
     "visual_concepts": [
       "Cocotan, a cute rabbit mascot and shisha tournament MC whose head-and-body is one smooth black coconut charcoal cube with rounded corners and thin glowing orange edges. His two long ears are the arms of one pair of bare silver steel charcoal tongs joined by a gold rivet, one ear standing up and the other flopping down, with saw teeth and one dark grey slot each, never pink. Large round black eyes, small pink blush, a red bow tie, white gloves, chunky white shoes and a short gold microphone",
       "A cheeky, cheerful showman with short cartoon limbs, thick dark outlines and flat cel shading. When the commentary heats up the charcoal glows red-orange from below. Only an exceptional shisha leaves him speechless, the microphone lowered while rainbow smoke rises between his ears."
@@ -758,11 +686,7 @@
     "background_secret": "かつてスミさんと同じ大会を戦った元選手（勝てないまま選手を退き、経営の道へ・2026-07-19確定）。根底にあるのは『かつて自分が救われたあの小さな古びたシーシャ屋のような空間を、全国どこでも味わえるようにしたい』という泥臭く熱い理念。スミさんとは旧知の仲で、真逆の道を歩んだライバル関係でもある。お忍びで自社チェーンの若手の煙を吸いに行きひっそり評価する「不器用だが泥臭い親父」の側面を持つ。 スミと「勝った方が作る」と約束したが、店を増やす話をした晩、次の大会の点ばかり数えられた。「勝ち負けの話はしてない」と言った先を互いに待ちすぎ、今もその晩の話だけ避けてきた。第4章の競技後、はじめとなるの同じ約束を聞いて過去を話す。経営は競技で勝てなかった代わりではなく、自分で選んだ仕事。友情を審査の便宜にはしない。 救われた『古い小さな店』は、若いスミが常連で通っていた葉巻のバー（今のtonariの場所）。終電を逃して入ると、客のはずの若いスミが、マスターの旧友が置いていったシーシャの台で炭を見ていた。それがスミの最初の一台で、袖に炭を落とされ、むせながら笑った（第1章のスミの昔話「煙を吐きながら笑うやつ」）。座った席は今もtonariのカウンターの端にある（2026-11-27 オーナー）。",
     "favorite_flavor": "シガー（葉巻系）",
     "specialty_flavor": "N/A（審査のため作らない）",
-    "growth_stats": {
-      "primary": "洞察",
-      "secondary": "魅力",
-      "notes": "効率的なチェーン展開を至上としていたが、はじめの個人店ならではの密な接客に心を打たれ、いつの間にか自社マニュアルに『スタッフ個人の判断による会話の余白時間』を設ける改訂を行っていた。"
-    },
+    "growth_arc": "効率的なチェーン展開を至上としていたが、はじめの個人店ならではの密な接客に心を打たれ、いつの間にか自社マニュアルに『スタッフ個人の判断による会話の余白時間』を設ける改訂を行っていた。",
     "visual_concepts": [
       "45s japanese business man, sharp and authoritative, short cleanly cut hair, wearing a very expensive tailored three-piece navy suit, examining a shisha with a critical and intimidating eye",
       "corporate executive judge, mature alpha male, silver tie and luxury watch, sitting imposingly at a judge's table, looking analytical but with a hidden passionate glint in his eyes, upscale lounge aesthetic"
@@ -791,11 +715,7 @@
     "background_secret": "千翠と職人交流会で知り合ったナルギレ職人。家族の店と各地の修理職人から手順を受け継ぎ、若い職人の工夫も試す。伝説の日本人としてスミを探す設定は持たない。",
     "favorite_flavor": "ピスタチオ",
     "specialty_flavor": "N/A",
-    "growth_stats": {
-      "primary": "洞察",
-      "secondary": "センス",
-      "notes": "古い手順を守るだけでなく、若い職人の修理や新しい道具を試す。家族や同業者との仕事を持ち寄る。"
-    },
+    "growth_arc": "古い手順を守るだけでなく、若い職人の修理や新しい道具を試す。家族や同業者との仕事を持ち寄る。",
     "visual_concepts": [
       "48s turkish man, rugged and distinguished, thick mustache and short dark hair with greying temples, wearing a smart casual vest and rolled-up shirtsleeves, deep intense eyes evaluating smoke",
       "experienced turkish nargile craftsman, weathered face with lines of wisdom, wearing a simple collared shirt and suspenders, observing shisha smoke with profound concentration, traditional coffeehouse background hints"
@@ -824,11 +744,7 @@
     "background_secret": "莫大な富と権力ゆえに、誰も自分に本音で接してくれないという絶望的な孤独を抱えている。15年前のスミさんだけが、王族としてではなく『ただの疲れた一人の客』として彼を扱い、極上の煙を出してくれた。 若い頃、日本の古い友（葉巻のバーのマスター）の店へ素性を伏せて通い、シーシャの台を持ち込んで、奥の席の常連の若者に異国の煙の文化を教えた。名は聞かずじまいで、その若者がスミだとは知らなかった。マスターが癌で店を閉めてからは日本へ行っていない。教えたのは異国の煙の文化と、祖父から教わった家の作法『砂漠では、旅人を三日もてなしてから、名と用件を聞く』。マスターがそれを一台に縮めて訳し、スミの口癖『名前なんざ、吸い終わってから聞け』になった。自分も、奥の席の青年（スミ）の名は聞かずじまいだった。スミより6歳上（当時30歳前後）で、スミから見れば少し年上の兄さん（「葡萄の兄さん」）。路地裏の一台も、はじめの一台も、自分の家の作法で迎えられたので、理由も分からず懐かしい。第4章、路地裏で名を聞かないはじめが『名前は吸い終わってから聞け、ってスミさんに言われてて』と言うのを聞いて懐かしみ、屋敷で自分の家の作法だったと気づく。tonariがマスターの店の跡だと聞いて『あいつは、三日を一台に縮めて訳した』とマスターを思い出す（2026-11-27 オーナー。水を出すことは作法に数えない）。",
     "favorite_flavor": "グレープ",
     "specialty_flavor": "究極に洗練された単一フレーバー",
-    "growth_stats": {
-      "primary": "洞察",
-      "secondary": "魅力",
-      "notes": "ひたすら『あの日のスミさんの味』という過去ばかりを追い求めていた彼だが、はじめとの対戦を経て、いつの間にか王宮に現代日本の安価なフレーバーを置き、新しい出会いを楽しむようになっていた。"
-    },
+    "growth_arc": "ひたすら『あの日のスミさんの味』という過去ばかりを追い求めていた彼だが、はじめとの対戦を経て、いつの間にか王宮に現代日本の安価なフレーバーを置き、新しい出会いを楽しむようになっていた。",
     "visual_concepts": [
       "52s middle eastern royalty, regal and commanding presence, wearing an immaculate white kandura and a golden-trimmed ghutra, smoking from an extravagant pure gold hookah, luxurious palace surroundings",
       "wealthy arab sheikh, neatly trimmed beard, majestic and wealthy aura, adorned with subtle but incredibly expensive jewelry, standing confidently next to a jeweled masterpiece shisha pipe"
@@ -858,11 +774,7 @@
     "background_secret": "日系ブラジル人としてブラジルのスラム（ファヴェーラ）で、貧困と暴力の中で育った。悲惨な現実から一瞬でも仲間を解き放つため、『煙のある場所だけは最高の祝祭（フェスタ）にする』という悲痛なまでの明るさを持つ。かつてエンターテイナーとしての夢に挫折した時期もあるが、シーシャを通じた『言葉不要のパフォーマンス』に自分の居場所と救いを見出した。",
     "favorite_flavor": "パッションフルーツ",
     "specialty_flavor": "パッションフルーツ。南国フルーツを重ねたお祭りミックスで場を盛り上げる",
-    "growth_stats": {
-      "primary": "魅力",
-      "secondary": "根性",
-      "notes": "『とにかく明るく楽しく、派手に盛り上げる』という信念だったが、はじめの『相手の沈黙さえも受け入れる』シーシャ作りを知り、いつの間にか落ち込んだ客には静かに寄り添うチルな煙も出せるようになっていた。"
-    },
+    "growth_arc": "『とにかく明るく楽しく、派手に盛り上げる』という信念だったが、はじめの『相手の沈黙さえも受け入れる』シーシャ作りを知り、いつの間にか落ち込んだ客には静かに寄り添うチルな煙も出せるようになっていた。",
     "visual_concepts": [
       "28s brazilian male, tanned skin, athletic build, sunny and overwhelmingly cheerful expression, wearing a vibrant tropical shirt open at the chest, surrounded by lively festival energy and colorful smoke",
       "passionate brazilian shisha player, dark curly hair, wide joyful smile, wearing colorful street carnival-inspired clothing, performing flashy smoke tricks while dancing, festive warm sunshine lighting"
@@ -894,11 +806,7 @@
     "background_secret": "シガーマンの正体。噂が大柄な男性像へ膨らんだため、本人は別に怖い人がいると思っている。濃く重い葉を好むがブロンドも作れる。東京で一緒に育った洞吹陣とは幼なじみで、一歳違い。彼が福岡へ移ってから疎遠になり、大会の間借り店「煙幕」で久しぶりに会う。昔の優しさを覚えているからこそ、人の答えを読もうと無理をする彼を警戒し、心配もしている。期待された菓子の名を無理には言わない。感じ方にむらはあっても、味覚喪失の人物ではない。はじめの回復を一台で起こすのではなく、作れない日の席と、答えを急がない日々を一緒に過ごす。噂の正体は初日に明かさない。",
     "favorite_flavor": "ブラックティー",
     "specialty_flavor": "ブラックティー。他の葉を消さない配合を探り、その考え方をブロンドにも教える",
-    "growth_stats": {
-      "primary": "技術",
-      "secondary": "魅力",
-      "notes": "一緒に作り、吸った人の言葉を聞いているうち、いつの間にか重い煙にもゆっくり楽しめる間を残すようになる。"
-    },
+    "growth_arc": "一緒に作り、吸った人の言葉を聞いているうち、いつの間にか重い煙にもゆっくり楽しめる間を残すようになる。",
     "visual_concepts": [
       "22 year old japanese woman, pale ash-blonde hair in two long braids with soft bangs, sleepy half-lidded golden eyes, beige oversized knit cardigan over a white blouse with a small ribbon, long sage-green skirt, brown shoes, relaxed and gently sleepy, same-age peer vibe rather than older-sister type, refined high-resolution fine pixel-art style",
       "same young woman puffing a massive cloud of heavy cigar-scented smoke while looking completely unbothered and sweet, contrasting gap moe, boku-pronoun casual energy, peer-friend rather than older-sister"
@@ -932,11 +840,7 @@
     "background_secret": "店内には入らず、裏口でよく壁にもたれて「スコ座り」をしている。人の食べ物、特にお菓子に目がなく、食べている人の手元をじっと見ては隙をうかがう。気になるものをのぞいたり、甘えたり、ねだったりするとき、たまに前足をだらんと垂らして後ろ足だけでひょいと立つ。猫らしくマイペースで気まぐれだが、なぜかましろにだけはよく懐いている。飼い主はムカイさんだが、ムカイさんには普通の距離感で、撫でられても目を閉じて流す程度。名前は鉄虎（てつこ）。ましろがお世話に通うはじめに漢字と男の子であることを教える。呼び名は「てつこ」で、旧あだ名「ヤニネコ」は使わない。東京編では裏口へ通ううちに、はじめにも少しずつ慣れていく。",
     "favorite_flavor": "N/A",
     "specialty_flavor": "N/A",
-    "growth_stats": {
-      "primary": "N/A",
-      "secondary": "N/A",
-      "notes": "餌をあげたり撫でたりすると、気持ちが少し回復する。猫なので成長しない。"
-    },
+    "growth_arc": "餌をあげたり撫でたりすると、気持ちが少し回復する。猫なので成長しない。",
     "visual_concepts": [
       "brown and white scottish fold cat, sitting with back against the wall (scottish fold sit / suko-zuwari), very relaxed and lazy aura, resting near the back door of a shisha cafe"
     ]
@@ -956,11 +860,7 @@
     "background_secret": "渋い見た目からシガーマンと思われがちだが、重い葉は苦手。低い声も甘いラテ好きも、どちらも本人。スミとは仕入れの共同発注で知り合った同業者で、師弟ではない。姉妹店とは人手や仕入れを助け合う関係。独自に店と常連の居場所を築いてきた。",
     "favorite_flavor": "ブラックコーヒーなど",
     "specialty_flavor": "お茶・コーヒー系のビターミックス",
-    "growth_stats": {
-      "primary": "洞察",
-      "secondary": "魅力",
-      "notes": "東京という激戦区で疲弊する若者たちの『止まり木』として寄り添う。彼自身が成長するというより、主人公とましろの相互作用を優しく見守る役割を果たす。"
-    },
+    "growth_arc": "東京という激戦区で疲弊する若者たちの『止まり木』として寄り添う。彼自身が成長するというより、主人公とましろの相互作用を優しく見守る役割を果たす。",
     "visual_concepts": [
       "48s japanese male, extreme dandy and hard-boiled style, similar to Daisuke Jigen, wearing a deep fedora hat covering his eyes, well-trimmed beard, dark tailored suit, holding a classic hookah hose elegantly",
       "mature cool middle-aged cafe master, smoking quietly in the shadows, deep voice aura, wearing a hat and vintage attire, actually very gentle despite his intimidatingly cool appearance"
@@ -997,11 +897,7 @@
     "background_secret": "新しい物好きで、常に刺激的なシーシャ体験を求めている。\n実は超がつく平和主義者で、誰かが負けるシーンが見ていられないため、大会後は必ず全出場者を「それぞれに良さがあった」とフォローするコラムを書く。\nシーシャ以外にも「美味しいもの全般」が大好きで、大会の隙間に地元グルメを開拓するのが趣味。出張大会のたびにご当地グルメレポートをSNSにあげており、料理系フォロワーの方が多いのが悩み。",
     "favorite_flavor": "レモン",
     "specialty_flavor": "N/A",
-    "growth_stats": {
-      "primary": "洞察",
-      "secondary": "魅力",
-      "notes": "「美味しい」の語彙がシーシャ以外でも増えていた。はじめの煙を吸ってから、なぜかコラムに食事の描写が入るようになった。"
-    },
+    "growth_arc": "「美味しい」の語彙がシーシャ以外でも増えていた。はじめの煙を吸ってから、なぜかコラムに食事の描写が入るようになった。",
     "visual_concepts": [
       "39s friendly japanese male journalist, round cheerful face with a warm welcoming smile, slightly pudgy build, wearing smart casual (shirt with blazer, no tie), always holding a notepad and a shisha hose, genuinely excited expression while tasting",
       "enthusiastic shisha media person, expressive happy face, wearing glasses and a press lanyard, leaning forward eagerly over the judge table, looking like he's about to declare something delicious at any moment"
@@ -1283,11 +1179,7 @@
     "background_secret": "店長に日本語で褒められるのが嬉しくて、接客の日本語だけ上達した。レースの朝は必ず叔父の車に乗る。",
     "favorite_flavor": "ジンジャー",
     "specialty_flavor": "N/A（接客担当）",
-    "growth_stats": {
-      "primary": "N/A",
-      "secondary": "N/A",
-      "notes": "好感度・恋愛の対象ではない。ラクダレースへの誘い役。"
-    },
+    "growth_arc": "好感度・恋愛の対象ではない。ラクダレースへの誘い役。",
     "visual_concepts": [
       "24歳のエミラティの青年。背が高く細身、浅黒い肌、短く刈った黒髪に細い整えた髭。大きな目でよく笑う。Dr.fookah のスタッフの黒いポロシャツ（胸に小さな店のロゴの位置だけ、文字は描かない）と砂色のチノパン、手首に細い革の紐。片手に葉の缶。実在の人物に似せない。",
       "same person at the camel track in the early morning: white kandura is NOT worn at work; at the track he wears a light grey hoodie over the polo and a cap, holding a small key-fob sized remote controller"
@@ -1312,11 +1204,7 @@
     "background_secret": "子どもの騎手の時代を知っている世代。ロボット騎手になった経緯を聞かれると短く「よくないことも多かった。だから変わった」とだけ言う。",
     "favorite_flavor": "N/A",
     "specialty_flavor": "N/A",
-    "growth_stats": {
-      "primary": "N/A",
-      "secondary": "N/A",
-      "notes": "好感度の対象ではない。練習レースの監督役。"
-    },
+    "growth_arc": "好感度の対象ではない。練習レースの監督役。",
     "visual_concepts": [
       "56歳のエミラティの男性。日に焼けた顔に深いしわ、白いものが混じる短い髭。白いカンドゥーラの上に古い砂色のベスト、頭に白と赤の格子のグトラを無造作に巻く。片手に小さなリモコン（車のキーのような大きさ）、もう片手を車の窓枠に置く。実在の人物に似せない。"
     ],
@@ -1376,11 +1264,7 @@
     "favorite_flavor": "アフサール スプリングウォーター",
     "specialty_flavor": null,
     "spriteScale": 0.91,
-    "growth_stats": {
-      "primary": "洞察",
-      "secondary": "センス",
-      "notes": "競技の評価ではなく、客が過ごしやすい店を作るために試し、直す。大会のライバル枠へは追加しない。"
-    },
+    "growth_arc": "競技の評価ではなく、客が過ごしやすい店を作るために試し、直す。大会のライバル枠へは追加しない。",
     "visual_notes": "若々しく可愛らしい顔立ち。柔らかな半目、青い瞳のハイライト、笑うと目立つギザ歯。サメのフードと、右手に着けた、王冠をつけたサメのパペット、コロンブレ。",
     "future_romance_id": "samechan",
     "age": 20,

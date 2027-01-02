@@ -212,7 +212,7 @@ for (const routeVersion of [1, 3]) {
     isFirstMatch, STORY_STATS, DUEL_STATS, nextOpponent, canSelectFighter, judge, lossCount, steamStage, shortFlavor, favoriteTaste } = await import("../js/versus/rules.js");
   const { GENRES } = await import("../js/core/flavor-genres.js");
   const { scenes, coach } = await import("../js/versus/script.js");
-  const hints = { naru: "歯みがき", ageha: "白いやつ", adam: "南の島", minto: "赤いのを 二つ", dr_charcoal: "四人", dark_mecha: "花ト果実" };
+  const hints = { naru: "緑の葉っぱ", ageha: "白いやつ", adam: "南の島", minto: "赤いのを 二つ", dr_charcoal: "四人", dark_mecha: "花ト果実" };
   for (const { id } of [...RIVALS, FINAL, TRUE_FINAL]) {
     const { brief, intro, win } = scenes[id];
     const lines = brief.map(index => intro[index]);
@@ -1100,6 +1100,22 @@ for (const routeVersion of [1, 3]) {
   peekClock += 2500;
   peekTimer.checkpoint();
   assert.equal(peekRun.elapsedMs, 5500, "閉じた後から計測を再開する");
+
+  // 勝負前に引き返す。相手と経過時間を残し、タイトルでタブを切り替えても計測しない。
+  peekTimer.challenge("ageha");
+  peekClock += 500;
+  peekTimer.stop();
+  assert.equal(loadProgress().elapsedMs, 6000);
+  peekClock += 3000;
+  peekPage.dispatchEvent(new Event("pageshow"));
+  peekClock += 1000;
+  peekRun = peekTimer.atTitle();
+  assert.equal(peekRun.elapsedMs, 6000);
+  assert.equal(peekRun.challenger, "ageha");
+  peekTimer.start();
+  peekClock += 1200;
+  peekTimer.stop();
+  assert.equal(loadProgress().elapsedMs, 7200, "再開後の時間だけを足す");
 
   // 作業台の時計も data-versus-paused / versuspausechange で即座に一時停止・再開する。
   const { createCraftClock } = await import("../js/craft/clock.js");

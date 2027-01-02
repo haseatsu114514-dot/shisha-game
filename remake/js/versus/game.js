@@ -86,10 +86,9 @@ export async function fight(rival, progress, retry, sound, onPause) {
     if (showMoves()) void preloadVersusAudio(null, {
       rushOnly: true, duel: ["hajime", rival.id], clearCalls: true, skipNames: profile?.skipNames,
     });
-    await intro(rival);
+    if (await intro(rival) === null) return null;
   }
   await playDuel(rival.id, undefined, "タップでスキップ", profile);
-  bgm("gear");
   // SHISHA MAKE START の風切りと打音。機材を選んでいる間に読んでおく。
   for (const file of ["ui_whoosh.wav", "axe_throw/cue_drum.wav"]) loadSeBuffer(file);
   const judges = createJudgeData(rival, { sound, onPause, beginner: learning && !progress.clears });
@@ -97,10 +96,14 @@ export async function fight(rival, progress, retry, sound, onPause) {
   try {
     // 作業中にこの店の常連だけを順に読む。決勝の店主は本編の bustOf が描く。
     preload(rival.judges.filter(guest => guest.code).map(guest => regularArt(guest).src), 0);
-    const equipment = await chooseEquipment(rival, first, sound, judges);
-    bgm("craft");
-    // 二周目の初戦でも作り方は教えるが、もう知っている相手なので名乗らない。
-    if (first && !progress.clears) await meetCoach(rival);
+    let equipment;
+    do {
+      bgm("gear");
+      // 説明から戻ったら、直前に選んだ機材にカーソルを合わせる。
+      equipment = await chooseEquipment(rival, first && !equipment, sound, judges);
+      if (!equipment) return null;
+      bgm("craft");
+    } while (first && !progress.clears && await meetCoach(rival) === null);
     craft = await runVersusCraft({
       rival, judges, again: retry, previousMix: retry ? progress.mix : null,
       equipment, stage: steamStage(progress), difficulty: progress.difficulty,

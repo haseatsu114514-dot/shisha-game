@@ -346,12 +346,7 @@ html:root[data-density="phone"][data-layout="portrait"] .trpg-root { --phone-tex
 /* 行動の宣言の札: 技能は、その技能の印＋名前＋数（名前は残す）。見込みの帯は札の幅いっぱいに太く（金＝うまくいく・緑＝ひと手間） */
 #stage .trpg-root.trpg-cinematic .trpg-approach-meta { display: flex; align-items: center; gap: 12px; }
 #stage .trpg-root.trpg-cinematic .trpg-approach-meta > b[data-stat] { display: inline-flex; align-items: center; gap: 6px; font-size: 22px; white-space: nowrap; }
-#stage .trpg-root.trpg-cinematic .trpg-approach-meta > b[data-stat]::before { content: ""; flex: none; width: 28px; height: 28px; background: currentColor;
-  -webkit-mask: var(--stat-icon) center / contain no-repeat; mask: var(--stat-icon) center / contain no-repeat; }
-#stage .trpg-root.trpg-cinematic .trpg-approach-meta > b[data-stat="eye"] { --stat-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5C6.5 5 2.6 9 1.5 12c1.1 3 5 7 10.5 7s9.4-4 10.5-7C21.4 9 17.5 5 12 5zm0 11.2a4.2 4.2 0 1 1 0-8.4 4.2 4.2 0 0 1 0 8.4zm0-2.3a1.9 1.9 0 1 0 0-3.8 1.9 1.9 0 0 0 0 3.8z'/%3E%3C/svg%3E"); }
-#stage .trpg-root.trpg-cinematic .trpg-approach-meta > b[data-stat="talk"] { --stat-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 3.5h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8.2L6.5 21v-4.5H4a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zm3 6a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm5 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zm5 0a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z'/%3E%3C/svg%3E"); }
-#stage .trpg-root.trpg-cinematic .trpg-approach-meta > b[data-stat="hand"] { --stat-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 11V4.8a1.6 1.6 0 0 1 3.2 0V10h.5V3.3a1.6 1.6 0 0 1 3.2 0V10h.5V4.6a1.6 1.6 0 0 1 3.2 0v9c0 4.6-2.9 8.4-7.4 8.4-3 0-4.8-1.6-6.3-4.2L2.6 13a1.6 1.6 0 0 1 2.7-1.7L8 14.6z'/%3E%3C/svg%3E"); }
-#stage .trpg-root.trpg-cinematic .trpg-approach-meta > b[data-stat="nerve"] { --stat-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.8 21 5v6.4c0 5.4-3.8 9.6-9 10.8-5.2-1.2-9-5.4-9-10.8V5zm-1.4 5.4-1.1 6h2.7l-1.2 5.4 5-7.2h-2.9l1.4-4.2z'/%3E%3C/svg%3E"); }
+#stage .trpg-root.trpg-cinematic .trpg-approach-meta > b[data-stat] > svg { width: 28px; height: 28px; }
 #stage .trpg-root.trpg-cinematic .trpg-approach-meta > .trpg-odds-bar { flex: 1 1 0; min-width: 60px; height: 14px; border-radius: 999px; }
 #stage .trpg-root.trpg-cinematic .trpg-approach-meta > small { font-size: 22px; white-space: nowrap; }
 /* 判定の結果: サイコロの目と「＋4」はすぐ上に並んでいるので、「13 ＋ 3 ＋ 補正4 ＝」の式は出さない（合計と出来を大きく） */

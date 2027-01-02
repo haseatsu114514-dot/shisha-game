@@ -26,6 +26,27 @@ console.log('PASS: five red leaves, one-at-a-time red→brown→black→gone, un
 // ---- #1106: ダメージ蓄積・体力合成・長時間蒸らし・帯の縮み ----
 import {applyLeafDamage,leafDamageRatio,flavorMixLife,steamDamageMult,leafDamagePerPull,LEAF_FAIL_STEPS,LEAF_DAMAGE} from '../js/craft/flavor-life.js';
 import {temperatureBands} from '../js/craft/temperature-model.js';
+import {leafHpPercent,versusSteamedLeaf} from '../js/craft/flavor-life.js';
+import {steamPresets,steamSecondsOf} from '../js/craft/steam-time.js';
+
+{
+  const cup = { practiceKind: "versus" };
+  const initial = ensureFlavorLife(cup);
+  const original = structuredClone(initial);
+  assert.deepEqual(steamPresets(cup), [3, 5, 8]);
+  for (const [seconds, allowed] of [[180, 180], [300, 300], [480, 480], [490, 480], [540, 480], [600, 480]]) {
+    const selection = { ...cup, steamSeconds: seconds };
+    assert.equal(steamSecondsOf(selection), allowed);
+    const forecast = versusSteamedLeaf(selection);
+    assert.equal(forecast.dmg, 0);
+    assert.equal(leafHpPercent(forecast), 100);
+    assert.deepEqual(initial, original, "changing the timer never spends leaf HP");
+  }
+  applyLeafDamage(initial, 12.99);
+  assert.equal(leafHpPercent(initial), 1);
+  applyLeafDamage(initial, 1);
+  assert.equal(leafHpPercent(initial), 0);
+}
 
 // amount=1 は従来の1段階ずつと同じ。13回で赤が尽きて失敗域に達する。
 {

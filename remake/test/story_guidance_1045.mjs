@@ -48,7 +48,7 @@ async function timerFixture(mode, experienced=false, growth={}) {
     ['craft/steam-forecast.js',port('forecast',{buildSteamTemperature:()=>({root:node()}),buildSteamForecast:()=>({root:node(),update(){}})})],
     ['craft/practice-history.js',port('history',{basicsExperienced:()=>experienced})],
   ]);
-  for(const path of ['craft/timer.js','craft/steam-time.js'])mods.set(path,new vm.SourceTextModule(read(path),{context:ctx,identifier:path}));
+  for(const path of ['craft/timer.js','craft/steam-time.js','craft/versus-balance.js'])mods.set(path,new vm.SourceTextModule(read(path),{context:ctx,identifier:path}));
   const entry=mods.get('craft/timer.js');
   await entry.link((s,ref)=>mods.get(new URL(s,'https://fixture/'+ref.identifier).pathname.slice(1)));
   await entry.evaluate();

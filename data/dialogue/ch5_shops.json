@@ -326,7 +326,7 @@
         { "speaker": "", "face": "", "text": "できた一台を 窓際の常連の席へ運ぶ しばらくして 客がカウンターへ顔を向けた" },
         { "speaker": "", "face": "", "text": "「あげはちゃん 今日の おいしい」" },
         { "speaker": "ageha", "face": "smile", "text": "でしょ！ 今日のは とくべつ" },
-        { "speaker": "", "face": "", "text": "客が席に戻ると あげはは俺の袖を カウンターの陰で引いた" },
+        { "speaker": "", "face": "", "text": "客が向き直ると あげはは俺の袖を カウンターの陰で引いた" },
         { "speaker": "ageha", "face": "normal", "text": "……二人で作ったの 内緒ね うちの店 うちの手で回してることになってるから" },
         { "speaker": "hajime", "face": "smile", "text": "言わないよ フォイル係は 裏方だから" },
         { "speaker": "ageha", "face": "smile", "text": "裏方 最強 ……震える日 また頼むかも" }
@@ -348,7 +348,7 @@
         { "speaker": "", "face": "", "text": "並んで座ると カウンターの向こうの 誰もいない客席がよく見えた" },
         { "speaker": "ageha", "face": "normal", "text": "震える日だけじゃなくて 震えない日も ここ座ってていいから" },
         { "speaker": "hajime", "face": "smile", "text": "じゃあ 毎回ここに座る" },
-        { "speaker": "ageha", "face": "smile", "text": "毎回は 客の時もあって ……うちの一台 外から吸ってほしい日もあるし" },
+        { "speaker": "ageha", "face": "smile", "text": "毎回はちょっと 客の時もあってほしいし ……うちの一台 外から吸ってほしい日もあるし" },
         { "speaker": "", "face": "", "text": "あげはは笑って 二つの丸椅子の脚を そっと揃えた" }
       ]
     },
@@ -733,7 +733,7 @@
         { "speaker": "", "face": "", "text": "カウンターには 紙のおしぼりが並んでいた" },
         { "speaker": "naru", "face": "normal", "text": "開け口どっちに向ける？ 客の右？" },
         { "speaker": "hajime", "face": "normal", "text": "右にすると 俺は楽だけど" },
-        { "speaker": "naru", "face": "normal", "text": "俺もそう思ってた 左手の客が 毎回ひっくり返すまでな" },
+        { "speaker": "naru", "face": "normal", "text": "俺もそう思ってた 左利きの客が 毎回ひっくり返すまでな" },
         { "speaker": "hajime", "face": "normal", "text": "じゃあ こっちは端を折って分かるようにしよう" },
         { "speaker": "naru", "face": "smile", "text": "親指でつまめるな ……これなら向きは任せられる" }
       ]
@@ -746,7 +746,7 @@
         { "speaker": "hajime", "face": "normal", "text": "注文を取る時に 見えるんだね" },
         { "speaker": "minto", "face": "normal", "text": "うん 顔を上げる前に 来たって分かるでしょ？" },
         { "speaker": "hajime", "face": "normal", "text": "……先にツノに会釈しそう" },
-        { "speaker": "minto", "face": "smile", "text": "あら ツノだけ接客してもらおっかな♪" }
+        { "speaker": "minto", "face": "smile", "text": "あら ツノだけに接客してもらおっかな♪" }
       ]
     },
     {
@@ -810,7 +810,7 @@
         { "speaker": "", "face": "", "text": "凛想さんが窓を少しだけ開けた" },
         { "speaker": "rio", "face": "normal", "text": "じゃあ どっちの試香紙から嗅ぐ？" },
         { "speaker": "hajime", "face": "normal", "text": "手前ので あ 風が来ました" },
-        { "speaker": "rio", "face": "normal", "text": "そう 風下だと 開ける前から二枚とも同じ匂い" },
+        { "speaker": "rio", "face": "normal", "text": "そう 風下だと 嗅ぐ前から二枚とも同じ匂い" },
         { "speaker": "hajime", "face": "normal", "text": "俺 嗅ぐ順番より座る位置を考えた方がいいですね" },
         { "speaker": "rio", "face": "smile", "text": "うん 知らずに採った感想も残すよ 「風あり」って" }
       ]
@@ -854,7 +854,7 @@
         { "speaker": "", "face": "", "text": "SHISHARKの壁で 水の模様が揺れていた" },
         { "speaker": "samechan", "face": "normal", "text": "お主 いつもより海が浅いと思わんか" },
         { "speaker": "hajime", "face": "normal", "text": "足元が明るいです" },
-        { "speaker": "samechan", "face": "normal", "text": "うむ 卓の上だけ明るくすると 足が怖いと聞いての" },
+        { "speaker": "samechan", "face": "normal", "text": "うむ 卓の上だけ明るくすると 足元が怖いと聞いての" },
         { "speaker": "hajime", "face": "normal", "text": "海の底でつまずくの ちょっと嫌ですね" },
         { "speaker": "samechan", "face": "smile", "text": "じゃから椅子の脚まで照らした 無事 着席じゃ" }
       ]
@@ -942,7 +942,7 @@
         { "speaker": "", "face": "", "text": "あげはがスピーカーの向きを壁へ変えた" },
         { "speaker": "ageha", "face": "normal", "text": "座ってて 今の 音遠くなった？" },
         { "speaker": "hajime", "face": "normal", "text": "近くないけど 隣の声はよく聞こえる" },
-        { "speaker": "ageha", "face": "normal", "text": "よし 曲は好きだけど 話してる子の口も見たいし" },
+        { "speaker": "ageha", "face": "normal", "text": "よし 曲は好きだけど 話してる子の声も聞きたいし" },
         { "speaker": "hajime", "face": "normal", "text": "音量は同じ？" },
         { "speaker": "ageha", "face": "smile", "text": "同じ！ 壁がいい感じに間に入ってくれたわ" }
       ]
@@ -950,7 +950,7 @@
     {
       "dialogue_id": "ch5_ageha_shop_h",
       "lines": [
-        { "speaker": "", "face": "", "text": "明るいテーブルに 色の違うストローが並んだ" },
+        { "speaker": "", "face": "", "text": "明るいテーブルに 色合いの違うストローが並んだ" },
         { "speaker": "ageha", "face": "normal", "text": "ハジメっち うちの選んだやつどれだと思う？" },
         { "speaker": "hajime", "face": "normal", "text": "ピンク あ でも全部ピンクだね" },
         { "speaker": "ageha", "face": "smile", "text": "正解！ いちばんピカっとするの選んだら全部だった" },
@@ -964,7 +964,7 @@
         { "speaker": "", "face": "", "text": "EDENの棚で 赤い箱が一つだけ横を向いていた" },
         { "speaker": "adam", "face": "normal", "text": "同志よ なぜあれだけ横か分かるか" },
         { "speaker": "hajime", "face": "normal", "text": "ラベルが剥がれたんですか？" },
-        { "speaker": "adam", "face": "normal", "text": "裏の方が 林檎の絵が大きい" },
+        { "speaker": "adam", "face": "normal", "text": "横の方が 林檎の絵が大きい" },
         { "speaker": "hajime", "face": "normal", "text": "……それで全部横にしないのが不思議です" },
         { "speaker": "adam", "face": "smile", "text": "客に読ませるものも要る 俺が見る箱はあれだ" }
       ]
@@ -1087,7 +1087,7 @@
         { "speaker": "hajime", "face": "normal", "text": "癖なんですかね" },
         { "speaker": "kumicho", "face": "normal", "text": "おう 俺も敷物があると 足を止めるんでさ" },
         { "speaker": "hajime", "face": "normal", "text": "じゃあ 今はもう少し外で止まりますね" },
-        { "speaker": "kumicho", "face": "smile", "text": "へい 戸を開ける前に 一息つけるでしょ" }
+        { "speaker": "kumicho", "face": "smile", "text": "へい 戸を開ける前に 一息つけやすぜ" }
       ]
     },
     {
@@ -1119,7 +1119,7 @@
         { "speaker": "kumicho", "face": "normal", "text": "そこだけ手を伸ばしてみてくんな" },
         { "speaker": "hajime", "face": "normal", "text": "届きますけど 袖が盆に触れます" },
         { "speaker": "kumicho", "face": "normal", "text": "やっぱ近えか 盆を外すと客の腕が楽になる" },
-        { "speaker": "hajime", "face": "normal", "text": "俺なら 皿はもう外してもらいたいです" },
+        { "speaker": "hajime", "face": "normal", "text": "俺なら 盆はもう外してもらいたいです" },
         { "speaker": "kumicho", "face": "smile", "text": "へい 用が済んだものから 静かに引きやす" }
       ]
     },
@@ -1131,7 +1131,7 @@
         { "speaker": "hajime", "face": "normal", "text": "何かの目印ですか？" },
         { "speaker": "kumicho", "face": "normal", "text": "石が通りへ出てたら 開けっぱなしを誰かが直した証拠" },
         { "speaker": "hajime", "face": "normal", "text": "閉じてくれた人がいるって分かるんですね" },
-        { "speaker": "kumicho", "face": "smile", "text": "へい おかげで覚えてらんない日でも 礼が言えやす" }
+        { "speaker": "kumicho", "face": "smile", "text": "へい おかげで覚えてられねえ日でも 礼が言えやす" }
       ]
     },
     {
@@ -1175,7 +1175,7 @@
         { "speaker": "hajime", "face": "normal", "text": "あ 目が待っちゃうからですかね" },
         { "speaker": "kuraudo", "face": "normal", "text": "……俺は途中の音を抜かしてしまう" },
         { "speaker": "hajime", "face": "normal", "text": "時計 横にできますよ" },
-        { "speaker": "kuraudo", "face": "smile", "text": "……ありがとう これなら音から帰ってこられる" }
+        { "speaker": "kuraudo", "face": "smile", "text": "……ありがとう これなら音に戻ってこられる" }
       ]
     },
     {
@@ -1285,7 +1285,7 @@
     {
       "dialogue_id": "ch5_tonari_tsumugi_c",
       "lines": [
-        { "speaker": "", "face": "", "text": "つむぎが二つの空のグラスを並べた" },
+        { "speaker": "", "face": "", "text": "つむぎが二つのグラスを並べた" },
         { "speaker": "tsumugi", "face": "normal", "text": "……こっち 少なく見えます ……注いだ量 同じなのに" },
         { "speaker": "hajime", "face": "normal", "text": "飲み物の色は よく見えるね" },
         { "speaker": "tsumugi", "face": "normal", "text": "……そうなんです 全部 同じにしなくていいかも" },
@@ -1318,7 +1318,7 @@
     {
       "dialogue_id": "ch5_tonari_tsumugi_f",
       "lines": [
-        { "speaker": "", "face": "", "text": "つむぎは温かい布巾を 両手で絞った" },
+        { "speaker": "", "face": "", "text": "つむぎは温かいおしぼりを 両手で絞った" },
         { "speaker": "tsumugi", "face": "normal", "text": "……これ すぐ冷たくなります ……もっと もつと思ってました" },
         { "speaker": "hajime", "face": "normal", "text": "配る分だけ 出しておこうか" },
         { "speaker": "tsumugi", "face": "normal", "text": "……はい 席に着く人 見てから 絞ります" },
@@ -1367,7 +1367,7 @@
         { "speaker": "hajime", "face": "normal", "text": "はい 色 変わってないですよ" },
         { "speaker": "sumi", "face": "normal", "text": "もうちょい下から見ろ 光るとこだけ濡れてる" },
         { "speaker": "hajime", "face": "normal", "text": "……入口から来ると 見えますね" },
-        { "speaker": "sumi", "face": "smile", "text": "だから客から先に 椅子を引いてくれるんだ" }
+        { "speaker": "sumi", "face": "smile", "text": "だから客の方が先に 気づいて椅子を引くんだ" }
       ]
     },
     {
@@ -1508,7 +1508,7 @@
         { "speaker": "", "face": "", "text": "王煙楼は画面を少し下へ向けた" },
         { "speaker": "master_hookah", "face": "normal", "text": "ここに 道具より先に布を置くことにした" },
         { "speaker": "hajime", "face": "normal", "text": "水が落ちるからですか" },
-        { "speaker": "master_hookah", "face": "normal", "text": "ああ 拾いに行く間に 客の手が濡れてね" },
+        { "speaker": "master_hookah", "face": "normal", "text": "ああ 取りに行く間に 客の手が濡れてね" },
         { "speaker": "hajime", "face": "normal", "text": "最初から置いてあれば取れますね" },
         { "speaker": "master_hookah", "face": "smile", "text": "私が届くところより 客の手の近くがいい" }
       ]
@@ -1517,7 +1517,7 @@
       "dialogue_id": "ch5_tonari_master_hookah_h",
       "lines": [
         { "speaker": "", "face": "", "text": "画面の向こうで 王煙楼が空の皿を掲げた" },
-        { "speaker": "master_hookah", "face": "normal", "text": "今日は戸口に 客が手を置く場所を探していた" },
+        { "speaker": "master_hookah", "face": "normal", "text": "今日は戸口に 客が手荷物を置く場所を探していた" },
         { "speaker": "hajime", "face": "normal", "text": "その皿を置くんですか？" },
         { "speaker": "master_hookah", "face": "normal", "text": "上に何か載せるとふさがる 空のままにしておく" },
         { "speaker": "hajime", "face": "normal", "text": "置いてもいいか 先に分かる形だといいですね" },
@@ -1528,8 +1528,8 @@
       "dialogue_id": "ch5_naru_bond_finale",
       "metadata": { "bond_finale": "naru" },
       "lines": [
-        { "speaker": "", "face": "", "text": "KEMURIYAのカウンターで なるが泡立て器を回す音がした" },
-        { "speaker": "naru", "face": "normal", "text": "目ぇ閉じてみろ 俺がクリーム作る音だ" },
+        { "speaker": "", "face": "", "text": "KEMURIYAのカウンターの奥から 何かを回す音がした" },
+        { "speaker": "naru", "face": "normal", "text": "当ててみろ 俺がクリーム作る時に使うやつだ" },
         { "speaker": "hajime", "face": "normal", "text": "音で？ 目 閉じて当てようか" },
         { "speaker": "naru", "face": "smile", "text": "やってみろ" },
         { "speaker": "", "face": "", "text": "細い輪が何本も こすれる音がした クリームの甘い匂いもする" },
@@ -1546,8 +1546,7 @@
         { "speaker": "hajime", "face": "smile", "text": "今度は俺が作る ここで 目 閉じて待ってて" },
         { "speaker": "naru", "face": "normal", "text": "ああ ……片目くらいは開けとくけどな" },
         { "speaker": "", "face": "", "text": "差し出された拳に 俺の拳を合わせた" },
-        { "type": "hide_cg", "portrait_only": true },
-        { "type": "apply", "stats": {"insight": 2} }
+        { "type": "hide_cg", "portrait_only": true }
       ],
       "branches": {
         "lime_exchange": [
@@ -1572,9 +1571,9 @@
         { "speaker": "kumicho", "face": "normal", "text": "この一台は 俺が店を閉めた後の楽しみでね" },
         { "speaker": "kumicho", "face": "normal", "text": "たまにゃあ 誰かと分けたくなる" },
         { "type": "hide_cg", "portrait_only": true },
-        { "speaker": "", "face": "", "text": "番茶の湯呑みが 二つ並んだ" },
-        { "speaker": "", "face": "", "text": "神崎さんが湯呑みを 俺の前へ滑らせた" },
-        { "speaker": "kumicho", "face": "normal", "text": "あんちゃんのぶんでさ 遠慮なく飲んなせえ" },
+        { "speaker": "", "face": "", "text": "神崎さんが 二つの湯呑みに番茶を注いだ" },
+        { "speaker": "", "face": "", "text": "片方を 俺の前へ滑らせる" },
+        { "speaker": "kumicho", "face": "normal", "text": "あんちゃんのぶんでさ 遠慮なく飲みなせえ" },
         { "speaker": "hajime", "face": "surprise", "text": "いいんですか 俺 今日もごちそうになったばっかりで……" },
         { "speaker": "kumicho", "face": "smile", "text": "今度は俺が 兄弟の作った煙を吸う番でさ" },
         { "speaker": "hajime", "face": "normal", "text": "……兄弟？" },
@@ -1583,8 +1582,7 @@
         { "speaker": "kumicho", "face": "normal", "text": "そいつは 兄弟の一台を吸ってから決めやす" },
         { "type": "condition", "condition_type": "contact", "char_id": "kumicho", "next_false": "lime_exchange" },
         { "speaker": "hajime", "face": "smile", "text": "じゃあ次は 俺が神崎さんを待ちます ここで一台 作らせてください" },
-        { "speaker": "kumicho", "face": "smile", "text": "おう 兄弟 湯呑みはここに出しときやす" },
-        { "type": "apply", "stats": {"guts": 2} }
+        { "speaker": "kumicho", "face": "smile", "text": "おう 兄弟 湯呑みはここに出しときやす" }
       ],
       "branches": {
         "lime_exchange": [
@@ -1618,8 +1616,7 @@
         { "speaker": "kuraudo", "face": "smile", "text": "……うん 途中で 止めるかも" },
         { "speaker": "hajime", "face": "smile", "text": "何回でもどうぞ" },
         { "speaker": "", "face": "", "text": "同じイントロが もう一度流れた 今度は二人で最後まで聴いた" },
-        { "type": "hide_cg", "portrait_only": true },
-        { "type": "apply", "stats": {"charm": 2} }
+        { "type": "hide_cg", "portrait_only": true }
       ],
       "branches": {
         "lime_exchange": [

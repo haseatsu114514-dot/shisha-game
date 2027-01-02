@@ -61,7 +61,7 @@
 .judge-chip.held { background: linear-gradient(110deg, #3a2a0c, #140f19 75%); }
 .judge-chip.held .judge-pips b { background: repeating-linear-gradient(135deg, #f6c95e33 0 3px, #f6c95e12 3px 6px); }
 .judge-chip.held .judge-left { color: #f6d68e; font-weight: 700; }
-.judge-chip.held::after { content: "🔒"; position: absolute; right: 10px; top: 8px; font-size: 13px; filter: grayscale(.2); }
+.judge-chip.held::after { content: ""; position: absolute; right: 10px; top: 8px; width: 14px; height: 14px; background: currentColor; -webkit-mask: var(--ic-lock) center / contain no-repeat; mask: var(--ic-lock) center / contain no-repeat; }
 
 /* ---- 中間投票 */
 .standings.tournament-board { width: 1040px; padding: 22px 30px 18px; overflow: hidden; border: 1px solid #e8c27a55; border-radius: 14px; background: linear-gradient(135deg, #1b1228f5, #0d0a15f7 60%), #0d0a15; box-shadow: 0 24px 80px #000c, inset 0 1px 0 #ffe7b322; }

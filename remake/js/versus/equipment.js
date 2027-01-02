@@ -15,7 +15,7 @@ import { addActivityTutorial } from "../core/activity-tutorial.js";
 const kits = ["silicone_bowl", "hagal_80beat", "suyaki_hagal"]
   .map(id => EQUIPMENT_STYLES.find(style => style.bowl === id));
 const tips = {
-  silicone_bowl: "熱がゆっくり入る\n初めてならこれ！",
+  silicone_bowl: "熱がゆっくり入る\n香りを守りやすい",
   hagal_80beat: "温まったら\nなかなか冷めない",
   suyaki_hagal: "ひと吸いで\n温度が上がりやすい",
 };
@@ -91,6 +91,10 @@ export function chooseEquipment(rival, first, sound, judges, player = null, room
       screen.remove();
       resolve(null);
     };
+    const back = !player && el("button.sv-story-back", { type: "button", text: "相手選択へ", onclick: () => {
+      sound("cursor");
+      cancel();
+    } });
     const go = el("button.sv-go", { type: "button", text: "この機材で水入れへ", onclick: () => {
       guide?.destroy();
       roomEnded?.removeEventListener("abort", cancel);
@@ -104,6 +108,7 @@ export function chooseEquipment(rival, first, sound, judges, player = null, room
     const screen = el("section.sv-gear", {
       style: { "--shop": 'url("' + new URL(bgUrl(rival.bg), document.baseURI) + '")' },
       onkeydown: event => {
+        if (back && event.key === "Escape" && !event.repeat && !guide?.showing) return back.click();
         const next = event.key === "ArrowRight" || event.key === "ArrowDown";
         if (next || event.key === "ArrowLeft" || event.key === "ArrowUp") {
           event.preventDefault();
@@ -113,6 +118,7 @@ export function chooseEquipment(rival, first, sound, judges, player = null, room
       },
     }, [
       el("header", [
+        back,
         player ? el("small.vd-gear-side", { dataset: { side: player.side } }, [
           el("b", (player.side + 1) + "P"), rival.shop,
         ]) : el("small", "GEAR SELECT"),

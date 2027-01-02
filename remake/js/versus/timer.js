@@ -153,6 +153,12 @@ export function createPlayTimer(current, page = window) {
     commit(current()); // ページ離脱時は非同期処理を待てない。
     since = null;
   }
+  // タイトルではタブを開き直しても計測しない。再び相手を選ぶと start で再開する。
+  function stop() {
+    pause();
+    playing = false;
+    held = false;
+  }
   page.document.addEventListener("visibilitychange", () => page.document.hidden ? pause() : resume());
   page.document.addEventListener("rotateguardchange", () => {
     if (!interrupted()) return resume();
@@ -161,5 +167,5 @@ export function createPlayTimer(current, page = window) {
   });
   page.addEventListener("pagehide", pause);
   page.addEventListener("pageshow", resume);
-  return { start, checkpoint, sync, atTitle, challenge, save, rewardDuel, playWithoutSaving, setPaused };
+  return { start, stop, checkpoint, sync, atTitle, challenge, save, rewardDuel, playWithoutSaving, setPaused };
 }

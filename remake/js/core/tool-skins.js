@@ -206,6 +206,8 @@ export function paletteSkinsFor(tool) {
   return Object.values(skinsFor(tool) ?? {});
 }
 
+const legacyId = from => from === "kuraudo" ? "rei" : from === "ayatori" ? "saku" : from;
+
 export function ownsSkin(state, id) {
   if (!knownSkin(id)) return false;
   const unlocked = state?.flags?._kuji_tool_skins?.unlocked;
@@ -216,7 +218,10 @@ export function ownsSkin(state, id) {
   if (RIG_SKINS[id]?.finish) return !!state?.owned?.includes(id);
   // 更新前に限定台くじのラストワン賞を受け取った人も、漆夜を使える。
   if (id === "shitsuya") return !!state?.owned?.includes("ruby_straight");
-  return false;
+  // 贈り物の廃止前に専用ハガルを受け取った人の柄は没収しない（スキンになる前のセーブは、ハガルの所持だけが印）。
+  const from = allSkins[id].from;
+  if (!from) return false;
+  return !!state?.owned?.includes(`suyaki_${legacyId(from)}`);
 }
 
 // 所持記録から次の特典を決める。補充や周回をまたいでも再配布しない。

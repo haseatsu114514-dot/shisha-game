@@ -791,12 +791,6 @@
           "speaker": "",
           "face": "",
           "text": "ページの端に 「吸う顔まで見て作れ」と書いた"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "technique": 2
-          }
         }
       ],
       "branches": {
@@ -902,7 +896,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "『鉄仮面さん　今日の 良かったよ』"
+          "text": "『鉄仮面さん 今日の 良かったよ』"
         },
         {
           "speaker": "hajime",
@@ -1003,11 +997,6 @@
             "speaker": "hajime",
             "face": "normal",
             "text": "（この最後の反復は 明日の一台に必ず出る）"
-          },
-          {
-            "speaker": "",
-            "face": "",
-            "text": "……【技術】と【センス】が少し上がった。"
           }
         ],
         "talk_sumi": [
@@ -1133,11 +1122,6 @@
             "speaker": "hajime",
             "face": "serious",
             "text": "（腹が据わった 明日は 迷っても手を止めずにいられる気がする）"
-          },
-          {
-            "speaker": "",
-            "face": "",
-            "text": "……【根性】が少し上がった。"
           }
         ],
         "sleep_early": [
@@ -1247,7 +1231,7 @@
         {
           "speaker": "???",
           "face": "",
-          "text": "…炭の寄せ方か 少し 戻しましょう",
+          "text": "……炭の寄せ方か 少し 戻しましょう",
           "shot": "rewind"
         },
         {
@@ -1265,7 +1249,7 @@
         {
           "speaker": "???",
           "face": "",
-          "text": "…すぐには 吐かないんですね 何を待っているんでしょう",
+          "text": "……すぐには 吐かないんですね 何を待っているんでしょう",
           "shot": "face"
         },
         {
@@ -1283,13 +1267,13 @@
         {
           "speaker": "???",
           "face": "",
-          "text": "…なんで これで優勝したんだ",
+          "text": "……なんで これで優勝したんだ",
           "shot": "silent"
         },
         {
           "speaker": "???",
           "face": "",
-          "text": "…失礼 何を詰めたかも 映像には残っていませんね",
+          "text": "……失礼 何を詰めたかも 映像には残っていませんね",
           "shot": "silent"
         },
         {
@@ -1397,7 +1381,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "俺がご案内するのは初めてなので 念のため年齢確認をさせてください"
+          "text": "ご案内するのは初めてなので 念のため年齢確認をさせてください"
         },
         {
           "speaker": "oneesan",
@@ -1518,12 +1502,6 @@
               "next": "op_report"
             }
           ]
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "charm": 2
-          }
         },
         {
           "speaker": "sumi",
@@ -1876,11 +1854,6 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（レモン2g以上 俺は どんな一台でこの3人と戦おう）"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【洞察】が上がった。"
         }
       ],
       "branches": {
@@ -2035,11 +2008,6 @@
         {
           "type": "hide_portrait",
           "char_id": "salaryman"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【洞察】が少し上がった。"
         },
         {
           "speaker": "",

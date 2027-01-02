@@ -353,7 +353,7 @@ window.__remake = {
       if (name) kit.setMotionVariant(name);
       return Object.fromEntries(Object.keys(kit.ADOPTED_VARIANT).map((k) => [k, kit.motionVariant(k)]));
     },
-    // 場面ごとのモーショングラフィックスを本来の背景・会話つきで見る（cheki / gift / shift / shark / sketch / taste / hush / unveil）。
+    // 場面ごとのモーショングラフィックスを本来の背景・会話つきで見る（cheki / shift / shark / sketch / taste / hush / unveil）。
     // 夜明けの天気は dawn-sun / dawn-cloud / dawn-rain / dawn-sick（DAY3→4）。くじのガラガラは garagara-S / -A / -B / -C、ラストワン賞は garagara-LAST（C賞のあとに続けて見るなら garagara-C+LAST）。連続は garagara-10 / -10A / -10S / -10LAST（5回なら garagara-5S）。章題は chapter-1 / -2 / -4 / -5。※今のセーブを上書きする
     async motion(name = "cheki") {
       const core = await import("./core/state.js");

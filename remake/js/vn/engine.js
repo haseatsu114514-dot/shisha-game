@@ -990,7 +990,7 @@ function applyLine(line) {
 
 function onNote(line) {
   state.flags[`_note_${line.note_id}`] = true;
-  toast(`📝 メモした ──「${line.label || "話の要点"}」`, { kind: "good", se: "page" });
+  toast(`メモした ──「${line.label || "話の要点"}」`, { kind: "good", se: "page" });
 }
 
 function runFx(line) {
@@ -1320,6 +1320,7 @@ function showCutin(r, cue, src) {
   cutin?.show(cue, src, { still: reducedMotion(), bg: cutinBackdrop(), typing: !!r.typing });
 }
 
+// Legacy: 旧能力加算の制御行の互換解析。現行台詞には書かない（成長はレベル制、docs/stat-design/README.md）。
 // 能力加算の制御行は句点で区切る。画面とログに残す好感度の文だけ半角スペースでつなぐ。
 // （1〜2=少し／3〜4=無印／5〜7=かなり／8〜=大きく）。台詞側の書式は CLAUDE.md が正本
 const CUE_AMOUNT = [["大きく上がった", 8], ["かなり上がった", 6], ["少し上がった", 2], ["上がった", 3]];

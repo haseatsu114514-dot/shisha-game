@@ -6,6 +6,7 @@ import { storyBgm } from "../core/story-audio.js";
 import { createElementPrimer } from "./audio-prime.js";
 
 const VS_TRACKS = {
+  title: "bgm_vs_title", // 「追跡者」BGM:MusMus（スタッフロールに表記）
   select: "bgm_vs_select",
   duel: "bgm_vs_duel",
   gear: "bgm_vs_plan",
@@ -67,7 +68,7 @@ export function initVersusBgm(early = null) {
   }
 }
 
-export const bgm = scene => playBgm(VS_TRACKS[scene] ?? storyBgm(SCENES[scene]));
+export const bgm = scene => playBgm(scene === null ? null : VS_TRACKS[scene] ?? storyBgm(SCENES[scene]));
 
 // 別のアプリやタブへ移ったら曲を黙らせる。
 let release;

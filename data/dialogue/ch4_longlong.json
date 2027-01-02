@@ -790,7 +790,7 @@
         },
         {
           "speaker": "master_hookah",
-          "text": "「くう」と読む 何も無いのではない 何にでもなれるということだ",
+          "text": "空っぽの「空」と書いて 「くう」と読む 何も無いのではない 何にでもなれるということだ",
           "face": "normal"
         },
         {
@@ -1806,11 +1806,11 @@
         },
         {
           "speaker": "",
-          "text": "水煙袋を置くと 王煙楼は小さな急須を 自分の茶器と並べた"
+          "text": "水煙袋を置くと 王煙楼は棚から 紅茶色の小さな急須を下ろした"
         },
         {
           "speaker": "",
-          "text": "紅茶色の急須が 灯りを拾っていた"
+          "text": "使い込まれた肌が 灯りを拾っていた"
         },
         {
           "type": "hide_cg",
@@ -1818,17 +1818,12 @@
         },
         {
           "speaker": "hajime",
-          "text": "この急須 王煙楼さんの茶器と並んでる",
+          "text": "その急須 ずいぶん使い込んでますね",
           "face": "normal"
         },
         {
           "speaker": "master_hookah",
           "text": "旅のあいだ 日本の店でもこの急須で茶を淹れた 長い付き合いだよ",
-          "face": "normal"
-        },
-        {
-          "speaker": "master_hookah",
-          "text": "客の息に合わせた 静かな一台ばかりだよ",
           "face": "normal"
         },
         {
@@ -1852,18 +1847,13 @@
           "face": "normal"
         },
         {
-          "speaker": "master_hookah",
-          "text": "紅茶は 私がここで吸うのと同じ葉だよ",
-          "face": "normal"
-        },
-        {
           "speaker": "hajime",
           "text": "……こんなに王煙楼さんらしい席が 俺の店にもできるでしょうか",
           "face": "normal"
         },
         {
           "speaker": "master_hookah",
-          "text": "器は まだ空だ 君の店の縁が寄れば 君の席になる",
+          "text": "席も はじめは空の器だ 君の店の縁が寄れば 君の席になる",
           "face": "smile"
         },
         {

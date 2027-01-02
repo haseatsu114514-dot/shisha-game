@@ -117,9 +117,11 @@ for (const event of ["opening", "packed", "waiting", "serve", "tasting"]) {
  const mid=(bands.ideal[0]+bands.ideal[1])/2;
  const hajime=c=>banter(many,{...cs,chapter:2,...c}).lines.filter(l=>l.speaker==='hajime').map(l=>l.text).join('\n');
  assert.match(hajime({pull:{temp:mid}}),/起きてる/);
- assert.match(hajime({pull:{temp:bands.ideal[1]+.05}}),/熱を一段引き/);
+ const hot=hajime({pull:{temp:bands.ideal[1]+.05}});
+ assert.match(hot,/熱が先に走って 苺に火が入りすぎてる/);
+ assert.match(hot,/熱を一段引き/);
  assert.match(hajime({pull:{temp:bands.ideal[0]-.05}}),/熱が足りなくて/);
- assert.match(hajime({pull:{temp:mid},tournamentStory:{servedAroma:40,seen:[]}}),/立ちきってない/);
+ assert.match(hajime({pull:{temp:mid},tournamentStory:{servedAroma:40,seen:[]}}),/熱が回りきってない気がする/);
 }
 const ch2Broadcast=JSON.parse(fs.readFileSync(new URL('../data/broadcast.json',import.meta.url))).chapter2;
 for (const step of ['holes','heat','steam','pull','care']) for (const kind of ['perfect','great','good','miss'])

@@ -290,7 +290,7 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
     return { used, exerted: false };
   }
   if (spot.gym) {
-    // 第3章の東京の サクッとジム と同じ手順（体力・魅力・初めて読んだ場面）。昼と夜で場面が違う。
+    // 第3章の東京の サクッとジム と同じ手順（体力・初めて読んだ場面）。昼と夜で場面が違う。
     if (staminaGuard && !(await staminaGuard(spot.stamina))) return { used: false, exerted: false };
     const turn = quietScene(spot.id, GYM_SCENES), scene = turn.id;
     if (!await read(scene, spot.preview, owner)) return { used: false, exerted: false };
@@ -400,7 +400,7 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
   }
   if (staminaGuard && !(await staminaGuard(spot.stamina))) return { used: false, exerted: false };
   // 洞吹・スティーブ・ヴォルクの♥5の締めくくり（#2705・2026-11-07）: 第3章で見ていない人は、店に通って♥5になった次の来店で一度だけ。
-  // 小会話の巡回は進めず、好感度は足さず、代金も取らない（締めくくりは bonds.js の playFinale が記録・マウスピースを渡す）。
+  // 小会話の巡回は進めず、好感度は足さず、代金も取らない（締めくくりは bonds.js の playFinale が記録する）。
   // ヴォルクの授業の相談（TOKYO_TEACHERS）はこの来店では出さず、次の来店で（締めくくりと授業を一度に重ねない）。
   if (finale) {
     const bg = sceneBg(spot.preview, timeOfDay()).url;

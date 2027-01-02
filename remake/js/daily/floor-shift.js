@@ -154,7 +154,7 @@ export async function runVenueFloorShift({
     const pay = receiveShiftPay(owner, basePay, addMoney);
     if (detail.callingBonus) owner.flags._minto_calling_paid = shiftKey;
     if (detail.callingBonus) toast(`呼び込みの手当 +${detail.callingBonus.toLocaleString("ja-JP")}円`, { kind: "good" });
-    if (detail.bonus) toast(`指名ボーナス（魅力）+${detail.bonus.toLocaleString("ja-JP")}円`, { kind: config.statEffectColors !== false ? "charm-bonus" : "good" });
+    if (detail.bonus) toast(`指名ボーナス +${detail.bonus.toLocaleString("ja-JP")}円`, { kind: config.statEffectColors !== false ? "charm-bonus" : "good" });
     if (detail.extra) toast(`急なシフトの上乗せ +${detail.extra.toLocaleString("ja-JP")}円`, { kind: "good" });
     if (detail.shiftBonus) toast(`仕上げは好調 手当 +${detail.shiftBonus.toLocaleString("ja-JP")}円`, { kind: "good" });
     const commissionExtra = pay.commission - floorVenueShiftPay(v, owner.chapter, result.sales || 0, 0).commission;

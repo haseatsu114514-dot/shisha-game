@@ -492,7 +492,7 @@ test("Noor's finale, confession and gift data line up with bonds.js / romance.js
   const gear = JSON.parse(readFileSync(new URL("../../data/equipment.json", import.meta.url), "utf8")).equipment.find(e => e.id === "suyaki_noor");
   assert.deepEqual([gear.type, gear.art, gear.gift.from, gear.gift.flavor, gear.not_for_sale], ["bowl", "suyaki_hagal", "noor", "double_apple", true]);
   const bonds = readFileSync(new URL("../js/daily/bonds.js", import.meta.url), "utf8");
-  assert.match(bonds, /noor: \{ dialogue: "ch4_noor_bond_finale", gift: "suyaki_noor", question: "bond_q2_noor", ownConfession: true \}/);
+  assert.match(bonds, /noor: \{ dialogue: "ch4_noor_bond_finale", question: "bond_q2_noor", ownConfession: true \}/);
   assert.match(bonds, /id === "noor" && route === "friend"/);
   assert.match(bonds, /state\.flags\._friend_noor = true/);
   const desert = readFileSync(new URL("../js/chapters/ch4-desert.js", import.meta.url), "utf8");

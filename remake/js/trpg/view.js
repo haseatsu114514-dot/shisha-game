@@ -1,5 +1,6 @@
 import { AFTERWORDS, afterwordCard } from "./afterword.js";
 import { el } from "../core/util.js";
+import { uiIcon, uiIconNode } from "../core/ui-icons.js";
 import { addActivityTutorial } from "../core/activity-tutorial.js";
 import { openPractice } from "./practice.js";
 import { TrpgSession, BOOKMARK_ACTIONS, HEAT, heatTier, DICE, STATS, PLAYER_SEAT, approachesOf, approachBase, buildPc, randomPc, grownStats, phasesOf, checkKindsOf, rewardKindOf, nearMissOf, tacticStakeOf, setupFor, interludeHistory, interludeCandidates } from "./session.js";
@@ -30,17 +31,6 @@ const STAKES = {
   finale: { stake: "会心の印", long: "成功すると 結末に「会心のクライマックス」の印がつく" },
 };
 const STAR_MARKS = [["insight", "見立てが的中", ""], ["plan", "提案が届いた", "物語の本来の結末にたどり着いた"], ["dice", "サイコロが味方", "判定で2回以上うまくいった"]];
-const ICONS = {
-  ask: '<path d="M21 10.5a9 7.5 0 0 1-9 7.5l-2-.2L5 21l.9-5A7 7 0 0 1 3 10.5a9 7.5 0 0 1 18 0ZM8 10.5h.1m3.9 0h.1m3.9 0h.1"/>',
-  replay: '<path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/><path d="m11 9 5 3-5 3z" fill="currentColor"/>',
-  lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
-  sound: '<path d="M4 9v6h4l5 4V5L8 9H4Zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
-  log: '<path d="M4 4h16v12H9l-5 4V4Zm4 4h8m-8 4h5"/>',
-  help: '<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4m0 3v.2"/>',
-  exit: '<path d="m10 5-7 7 7 7m-7-7h18"/>',
-  notes: '<path d="M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 0v18m3-13h5m-5 4h5"/>',
-  sheet: '<path d="M5 3h14v18H5zM8 7h8M8 11h8M8 15h5"/><circle cx="16.5" cy="16.5" r="1.5"/>',
-};
 
 /** Mounts one isolated session; finished resolves only after the player leaves the table. */
 export function mountTrpg(host, { scenario, characters, manifest, tableTalk = null, tutorialLines = null, tutorial = false, practice = null, onTutorialDone = () => {},
@@ -218,14 +208,15 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
   const sound = button(audio.enabled ? "音 ON" : "音 OFF", "trpg-audio", async () => {
     sound.disabled = true;
     await audio.setEnabled(!audio.enabled);
-    if (!disposed) { setToolLabel(sound, audio.enabled ? "音 ON" : "音 OFF"); sound.setAttribute("aria-pressed", String(audio.enabled)); sound.disabled = !audio.available; }
+    if (!disposed) { paintSound(); sound.setAttribute("aria-pressed", String(audio.enabled)); sound.disabled = !audio.available; }
   }, { class: "small", "aria-pressed": String(audio.enabled), disabled: !audio.available });
-  decorateTool(sound, "sound");
+  const paintSound = () => decorateTool(sound, audio.enabled ? "sound" : "mute", audio.enabled ? "音 ON" : "音 OFF");
+  paintSound();
   const tools = el("div.trpg-tools", [sound,
     toolButton("会話ログ", "trpg-log", openLog, "log"),
     ...(Object.keys(sheets).length ? [toolButton("キャラクターシート", "trpg-sheets", openSheets, "sheet")] : []),
     toolButton("遊び方", "trpg-help", openHelp, "help"),
-    toolButton("本棚へ戻る", "trpg-exit", exit, "exit"),
+    toolButton("本棚へ戻る", "trpg-exit", exit, "back"),
   ]);
   // 見出しの小札は、表紙では企画名だけ（作品番号は出さない・#2839）、卓が始まったら「1/7 今の工程」。
   const headingStep = el("small", { dataset: { test: "trpg-heading-step" }, text: "小さな卓の冒険" });
@@ -249,15 +240,14 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       onclick: () => { if (!disposed) { audio.play("tap"); action(); } }, ...attrs });
   }
   function icon(kind) {
-    return el("span.trpg-tool-symbol", { "aria-hidden": "true", html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + ICONS[kind] + '</svg>' });
+    return el("span.trpg-tool-symbol", { "aria-hidden": "true", html: uiIcon(kind) });
   }
   function setToolLabel(node, label) {
     node.setAttribute("aria-label", label); node.title = label;
     const caption = node.querySelector(".trpg-tool-label");
     if (caption) caption.textContent = label;
   }
-  function decorateTool(node, kind) {
-    const label = node.textContent;
+  function decorateTool(node, kind, label = node.textContent) {
     node.classList.add("trpg-icon-tool");
     node.replaceChildren(icon(kind), el("span.trpg-tool-label", { text: label }));
     setToolLabel(node, label);
@@ -389,8 +379,8 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
     heatMeter.dataset.tier = String(tier);
     heatMeter.setAttribute("aria-valuenow", String(state.heat));
     heatMeter.setAttribute("aria-label", "卓の盛り上がり " + state.heat + "/" + HEAT.max + " · " + HEAT.names[tier]);
-    // 盛り上がりは🔥のメーターだけ（文字なし・#2839）。段の名前は読み上げのラベルに残す。
-    heatMeter.replaceChildren(...[el("span.trpg-heat-label", { text: "\u{1F525}", "aria-hidden": "true" }),
+    // 盛り上がりは炎の印のメーターだけ（文字なし・#2839）。段の名前は読み上げのラベルに残す。
+    heatMeter.replaceChildren(...[el("span.trpg-heat-label", { html: uiIcon("fire"), "aria-hidden": "true" }),
       el("span.trpg-heat-pips", { "aria-hidden": "true" }, Array.from({ length: HEAT.max }, (_, i) =>
         el("i", { class: [i < state.heat ? "lit" : "", HEAT.tiers.includes(i + 1) ? "tier" : ""].filter(Boolean).join(" ") }))),
       state.momentum && state.phase !== "ending" ? el("b.trpg-heat-momentum", { text: "勢い＋" + state.momentum * DICE.momentum, dataset: { test: "trpg-momentum" } }) : null].filter(Boolean));
@@ -895,7 +885,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
           "aria-label": label + (review && heardReviews.has(review) ? "を再読" : "") + (gain ? "。盛り上がり＋1" : "") + "。調査回数は使いません", title: label + "（調査回数は使いません）",
         });
         node.append(el("span.trpg-companion-face", pcFace(seatOf(id), id)),
-          el("span.trpg-consult-copy", [name(id), el("small", { class: gain ? "gain" : review ? "review" : "", text: gain ? action + " 🔥＋1" : detail })]));
+          el("span.trpg-consult-copy", [name(id), el("small", { class: gain ? "gain" : review ? "review" : "" }, gain ? [action + " ", uiIconNode("fire"), "＋1"] : detail)]));
         return node;
       }));
       scene.append(companions);
@@ -1182,7 +1172,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
             if (heard.fresh) { clueFx?.cancel(); clueFx = playClueCard(root, { kicker: "聞いた話", title: heard.answer.title }); stageFx(clueFx); }
             talk(heard.answer.lines, () => renderBody(), "trpg-topic-" + topic.id);
           },
-        }, [icon(asked ? "replay" : spent ? "lock" : "ask"), el("strong", { text: topic.label }),
+        }, [icon(asked ? "again" : spent ? "lock" : "talk"), el("strong", { text: topic.label }),
           asked ? el("small", { text: answer }) : null, asked ? el("span.trpg-topic-repeat", { text: "聞き直す" }) : null]);
       })),
     ]);
@@ -1590,7 +1580,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
           el("strong", [pcText(approach.label), setup ? el("b.trpg-setup", { text: setupLabel }) : null]),
         ]),
         el("span.trpg-approach-meta", [
-          el("b", { text: statLabel(approach.stat) + " ＋" + base, dataset: { stat: approach.stat } }),
+          el("b", { dataset: { stat: approach.stat } }, [uiIconNode(approach.stat), statLabel(approach.stat) + " ＋" + base]),
           // 金の成功だけがごほうびを得る確率。的中の行がある場合は役名の隣に範囲を表示する。
           el("span.trpg-odds-bar", { "aria-hidden": "true", dataset: { test: "trpg-approach-odds" }, style: { "--success": odds.success + "%", "--mixed": odds.mixed + "%" } }),
           el("small", { text: labels.success, dataset: { test: "trpg-choice-success" } }),
@@ -1599,7 +1589,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
           aided ? el("small.trpg-choice-aid", { text: "助力で成功 約" + chanceRange(aided, "success"), title: skillLabel(check.helper) + "（連携札1枚）で" + CHANCE_LABEL + " 約" + chanceRange(aided), dataset: { test: "trpg-choice-aid" } }) : null,
           recommended || tied ? el("i.trpg-approach-best", { text: tied ? "同率" : "おすすめ", title: tied ? "おすすめと同じ成功率" : "いちばん成功しやすい",
             dataset: { test: tied ? "trpg-approach-tie" : "trpg-approach-best" } }) : null,
-          first ? el("i.trpg-approach-first", { text: "🔥＋1", title: "この役が初めて前に出る 盛り上がり＋1" }) : null,
+          first ? el("i.trpg-approach-first", { title: "この役が初めて前に出る 盛り上がり＋1" }, [uiIconNode("fire"), "＋1"]) : null,
         ].filter(Boolean)),
       ]);
     });
@@ -1614,7 +1604,7 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
           el("span", { text: presentation.declareHint || "" }),
           el("span.trpg-declare-rule", { text: presentation.target || ("目標値" + DICE.success) }),
           el("span.trpg-declare-rule", { text: "20の目が出たらクリティカル 必ず成功" }),
-          el("span", { text: "札の下の帯は見込みを表す 金は成功 緑はひと手間 ごほうびは金の成功だけ 「同率」はおすすめと同じ成功率 「🔥＋1」は初めての見せ場 選ぶと盛り上がりが1上がる" }),
+          el("span", ["札の下の帯は見込みを表す 金は成功 緑はひと手間 ごほうびは金の成功だけ 「同率」はおすすめと同じ成功率 「", uiIconNode("fire"), "＋1」は初めての見せ場 選ぶと盛り上がりが1上がる"]),
           ...(STAKES[rewardKindOf(scenario, kind)] ? [el("span", { text: "「成功で ○○」は 成功した時のごほうび " + STAKES[rewardKindOf(scenario, kind)].long })] : []),
         ]),
         included.length ? el("small.trpg-declare-included", { text: included.join("・"), dataset: { test: "trpg-declare-included" } }) : null,
@@ -1974,12 +1964,12 @@ export function mountTrpg(host, { scenario, characters, manifest, tableTalk = nu
       el("div.trpg-recap-heading", [el("small", { text: scenario.title }),
         el("h3", { text: scenario.endings[result.ending].title }),
         el("div.trpg-recap-stats", [
-          ["手がかり", result.clues.length, '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>'],
-          ["判定", result.checks.length, '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 7h.2M12 12h.2M17 17h.2"/>'],
-          ["使用札", Object.values(state.used).filter(Boolean).length, '<path d="M5 18 2 5l12-3 1 3M8 7h13v15H8zM12 14l2.5-3 2.5 3-2.5 3z"/>'],
-          ["盛り上がり", result.heat.value + "/" + result.heat.max, '<path d="M12 22C1 22 3 11 7 8q0 4 2 4 5-5 2-10 10 6 9 13 0 7-8 7Z"/>'],
-        ].map(([label, value, shape]) => el("span", [
-          el("b", [el("i", { "aria-hidden": "true", html: '<svg viewBox="0 0 24 24" class="trpg-icon">' + shape + '</svg>' }), String(value)]),
+          ["手がかり", result.clues.length, "search"],
+          ["判定", result.checks.length, "dice"],
+          ["使用札", Object.values(state.used).filter(Boolean).length, "cards"],
+          ["盛り上がり", result.heat.value + "/" + result.heat.max, "fire"],
+        ].map(([label, value, mark]) => el("span", [
+          el("b", [el("i", { "aria-hidden": "true", html: uiIcon(mark) }), String(value)]),
           label,
         ])))]),
       ...afterwordCard(session, result, presentation, background),

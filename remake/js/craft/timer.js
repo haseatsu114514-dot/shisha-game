@@ -1,3 +1,4 @@
+import { usesVersusBalance } from "./versus-balance.js";
 // 生成した小物の液晶・物理ボタンに、実際の表示と操作を重ねる。
 import { el } from "../core/util.js";
 import { SE } from "../core/audio.js";
@@ -12,24 +13,26 @@ import { growthLesson } from "../core/growth-effects.js";
 import { basicsExperienced } from "./practice-history.js";
 
 export async function runSteamTimer(cs) {
-  const panel = stepPanel("steam", "蒸らし", "分・秒ボタンか下の時間で蒸らし時間を設定し スタートで開始する", { brief: "", lessonStep: "timer" });
+  const presetsOnly = cs.practiceKind === "versus";
+  const presets = steamPresets(cs);
+  const hint = presetsOnly ? "下の3分・5分・8分から選んで スタートで開始する" : "分・秒ボタンか下の時間で蒸らし時間を設定し スタートで開始する";
+  const panel = stepPanel("steam", "蒸らし", hint, { brief: "", lessonStep: "timer" });
   // スマホで画面から外した補足の2文は「?」で読む（PHN）
-  const canShorten = cs.mode !== "tutorial" && basicsExperienced();
+  const canShorten = !presetsOnly && cs.mode !== "tutorial" && basicsExperienced();
   const note = (canShorten ? "雑念回避だけ短くしても 蒸らし時間・温度・採点は変わりません\n" : "蒸らし時間はゲーム内の時間\n待つ間は雑念の弾を避けます\n")
     + "蒸らし後の温度は 気温や炭の状態で目安から前後します";
   if (panel.directCraft) panel.addGuideExtra([note]);
   else panel.closest?.(".bench")?.querySelector?.(".bench-guide-tip > p")?.after?.(el("div.bench-guide-extra.bench-guide-phone", [el("p", { text: note })]));
-  let seconds = normalizeSteamSeconds(cs.steamSeconds ?? 0);
-  const canZero = cs.mode !== "tutorial" && state.growth?.legacyZeroSteam === true;
+  let seconds = presetsOnly ? 0 : normalizeSteamSeconds(cs.steamSeconds ?? 0);
+  const canZero = !presetsOnly && cs.mode !== "tutorial" && state.growth?.legacyZeroSteam === true;
   const steveTimer = cs.mode !== "tutorial" && growthLesson(state, "M-S5");
-  const minimumSeconds = cs.mode === "tutorial" ? 180 : canZero ? 0 : 10;
+  const minimumSeconds = presetsOnly || cs.mode === "tutorial" ? 180 : canZero ? 0 : 10;
   const thermometer = panel.directCraft ? null : buildSteamTemperature(cs);
   const forecast = buildSteamForecast(cs, thermometer, { canZero });
-  const presets = steamPresets(cs);
   let run, render;
   const started = new Promise(resolve => { run = resolve; });
   const step = panel.craftStep = {
-    id: "timer", presets, canShorten,
+    id: "timer", presets, presetsOnly, canShorten,
     press(key) {
       if (step.disabled[key] || step.started) return;
       if (key === "start") {
@@ -37,8 +40,11 @@ export async function runSteamTimer(cs) {
         SE.select();
         if (canZero && seconds === 0) cs.zeroSteam = true;
         else delete cs.zeroSteam;
+        if (presetsOnly) delete cs.steamShorten;
         cs.steamSeconds = seconds;
         cs.steamMin = seconds / 60;
+        // start は一度だけ。タイマーの予告で使った葉をそのまま雑念回避・吸い出しへ渡す。
+        if (usesVersusBalance(cs)) cs.leaf = step.forecast.selected.leaf;
         run();
         return;
       }
@@ -63,9 +69,9 @@ export async function runSteamTimer(cs) {
       : steveHint || shortened
         ? [steveHint || `雑念回避は約${Math.ceil(effective)}秒に短縮`, "蒸らし時間・温度・採点はそのままです"]
         : [`雑念回避は約${Math.ceil(effective)}秒`, "選んだ蒸らし時間をこの長さに縮めて遊びます"];
-    const full = seconds >= MAX_STEAM_SECONDS;
+    const full = presetsOnly || seconds >= MAX_STEAM_SECONDS;
     Object.assign(step, { seconds, shortened, dodgeSeconds: Math.ceil(effective), steveHint, main, more, forecast: forecast.update(seconds),
-      disabled: { min: full, sec: full, start: seconds < minimumSeconds, reset: false } });
+      disabled: { min: full, sec: full, start: seconds < minimumSeconds, reset: presetsOnly } });
     render?.();
   }
   if (!panel.directCraft) render = mountTimer(panel, step, thermometer, forecast);
@@ -74,7 +80,7 @@ export async function runSteamTimer(cs) {
   const auto = autoSkill();
   if (auto) {
     // 焦がすテストは、炭の出来にばらつきがあっても温度が上がるよう最長まで蒸らす。
-    seconds = auto === "burn" ? MAX_STEAM_SECONDS : 300;
+    seconds = auto === "burn" ? (presetsOnly ? presets.at(-1) * 60 : MAX_STEAM_SECONDS) : 300;
     update();
     setTimeout(() => step.press("start"), 40);
   }
@@ -99,9 +105,9 @@ function mountTimer(panel, step, thermometer, forecast) {
   panel.append(el("div.steam-timer", [
     el("div.steam-clock", { dataset: { test: "kitchen-timer" } }, [
       artImg("kitchen_timer.png", 520, "steam-clock-skin", { h: 348 }), clock.root,
-      button("分", "timer-minute-up", 1, "min"),
-      button("秒", "timer-second-up", 2, "sec"), start,
-      button("リセット", "timer-reset", 4, "reset"),
+      !step.presetsOnly && button("分", "timer-minute-up", 1, "min"),
+      !step.presetsOnly && button("秒", "timer-second-up", 2, "sec"), start,
+      !step.presetsOnly && button("リセット", "timer-reset", 4, "reset"),
     ]),
     el("div.steam-timer-actions", [
       el("div.steam-presets", step.presets.map(minutes => el("button.btn.small", {

@@ -167,7 +167,7 @@ export async function startNewGame() {
   await dailyPart();
 }
 
-// 能力の報酬の規定フレーズ（vn/engine.js の parseCue が読む「……【技術】が少し上がった。」）の行。
+// 旧能力報酬の制御行（互換解析用。現行台詞には書かない）。
 // 自分で選んだ訪問の段階会話を、強制の冒頭で流す時だけ除く（台詞の規範: 強制イベントに能力報酬を付けない）。
 const isRewardCue = line => typeof line?.text === "string" && line.text.startsWith("……【") && line.text.includes("上がった");
 

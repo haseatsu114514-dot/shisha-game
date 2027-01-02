@@ -9,6 +9,7 @@ import { characterCrest } from "../vn/intro-graphic.js";
 import { FIGHTER_NAMES as names, RIVALS, loadProgress, stagesFor } from "./rules.js";
 import { STARTER_FIGHTERS } from "./roster.js";
 import { fighterArt } from "./cast.js";
+import { guestPortrait, selectionPortrait } from "./guests.js";
 import { tasteDot } from "./dot-icons.js";
 import { withDuelPortraits } from "./duel-judge-art.js";
 import { judgeEntries, openJudgeSheet } from "./judges.js";
@@ -32,7 +33,7 @@ export const errors = {
   full: "この部屋は満席です", invalid: "名前と合言葉を確認してください",
   busy: "少し待ってから もう一度お試しください", phase: "部屋の状況を確認しています",
   network: "対戦サーバーに接続できません 通信を確認してください",
-  version: "対戦ルールが更新されました ページを再読み込みしてください",
+  version: "ゲームの版が違います　2人とも再読み込みして部屋を作り直してください",
   locked: "くじで解放",
 };
 const key = "suien_versus_player_v1";
@@ -89,13 +90,16 @@ export function makerTag(id, seat, inMatch = false) {
   ]);
 }
 
-// 選手選択と通信対戦の待機画面で使う立ち絵。
-function duelArt(id, seat) {
-  const face = id === "minto" || id === "sumi" ? "normal" : "serious";
-  return fighterArt(id, seat, face);
-}
+// 選手選択と通信対戦の待機画面で使う絵の表情。ここにない選手は真剣な顔。
+const artFaces = {
+  minto: "normal", sumi: "normal", mashiro: "normal", kumicho: "smug",
+  samechan: "smile", rio: "smile", hiyori: "smile", ayatori: "smile",
+};
+// 待機画面では、くじの選手も紹介絵にせず、会話と同じ立ち絵で店主とそろえる。
+const lobbyPortrait = (id, face) => selectionPortrait(id, face) ?? guestPortrait(id, face);
 
 export function poster(players, { cpu = false, select, side, preview = false } = {}) {
+  const picking = preview || select;
   return el("div.vd-versus", [
     ...players.map((p, i) => {
       const char = p?.character;
@@ -103,10 +107,10 @@ export function poster(players, { cpu = false, select, side, preview = false } =
         type: select && "button", "aria-pressed": select && String(i === side),
         onclick: select && (() => select(i)), dataset: { side: i, char: char ?? "" },
       }, [
-        el("span.vd-art", char ? [duelArt(char, i)] : "？"),
+        el("span.vd-art", char ? [fighterArt(char, i, artFaces[char] ?? "serious", picking ? undefined : lobbyPortrait)] : "？"),
         el("b.vd-side", preview ? (i === side ? "あなた" : "相手") : [(i + 1) + "P", i === 1 && cpu ? " CPU" : "",
           i === side && (select ? " 選択中" : " あなた")]),
-        p && (preview || select) ? styleTag(char) : nameTag(p),
+        p && picking ? styleTag(char) : nameTag(p),
       ]);
     }),
     el("em", "VS"),
@@ -119,18 +123,16 @@ const shopLines = shop => shop.split(/(?<=為ノ)/).map((part, _, parts) => part
 export function venue(shop, change, sound, maker) {
   const rival = withDuelPortraits(shop);
   const bench = judgeEntries(rival);
-  const special = rival.seat === "balance";
-  const label = special ? "レア！採点基準を見る" : "審査員を見る";
   const move = delta => el("button.vd-arrow", { type: "button", class: delta < 0 ? "prev" : "next",
     "aria-label": delta < 0 ? "前のお店" : "次のお店", onclick: () => change(delta) });
   return el("div.vd-venue", [
     change && move(-1),
-    el("button.vd-shop", { type: "button", class: special && "is-rare", "aria-label": rival.shop + "の審査員データ" + (special ? "、半分先生が登場。" + label : ""), "aria-haspopup": "dialog",
+    el("button.vd-shop", { type: "button", "aria-label": rival.shop + "の審査員データ" + (rival.seat === "balance" ? "、半分先生が登場" : ""), "aria-haspopup": "dialog",
       onclick: () => { sound("cursor"); openJudgeSheet(rival, { maker: maker() }); } }, [
       el("img.vd-scene", { src: shopScene(rival.bg), alt: "" }),
       el("img.vd-crest", { src: characterCrest(rival.id), alt: "" }),
       el("b", shopLines(rival.shop)), el("span", bench.map(g => el("img", { src: g.portrait, alt: "" }))),
-      el("small", label),
+      el("small", "審査員を見る"),
     ]),
     change && move(1),
   ]);

@@ -14,7 +14,7 @@ const { coalWarmth } = await import("../js/craft/coals.js");
 const { flavorFamilyGrams, giftBowlEffect, computeShisha, bonusOf, finalize } = await import("../js/craft/score.js");
 const { hasStartupShortfall } = await import("../js/craft/pull.js");
 const { temperatureAfterSteam } = await import("../js/craft/conditions.js");
-const { HEAT_GRADES, evaluateCoalTiming } = await import("../js/craft/heat_logic.js");
+const { HEAT_GRADES, evaluateCoalTiming, coalJustSeconds, phaseOf } = await import("../js/craft/heat_logic.js");
 const { craftRankThresholds } = await import("../js/craft/common.js");
 const { skippedFoilResult } = await import("../js/craft/holes_logic.js");
 const { improvementOf } = await import("../js/craft/advice.js");
@@ -211,6 +211,23 @@ for (const [mix, bonus] of [[{ chili_sauce: 12 }, 4], [{ midsummer: 12 }, 4], [{
 }
 // 規定量による難しさは蒸らしと試喫の時間側にある。量だけで工程点は上下させない。
 const standardCup = computeShisha({ ...baseCraftState, tastingVersion: 1, mix: { lemon: 12 } });
+{
+  const quality = (practiceKind, dmg, roomMatch = false) => computeShisha({ ...baseCraftState, practiceKind, roomMatch, mix: { lemon: 12 },
+    pull: { ...baseCraftState.pull, inRainbow: false, inZone: true }, leaf: { dmg } }).craftQualityRaw;
+  assert.equal(quality("versus", 0) - quality("versus", 6.5), 30); // 葉HP半減で5工程平均が6点低下
+  assert.equal(quality("practice", 0), quality("practice", 6.5));
+  assert.equal(quality("versus", 0, true), quality("versus", 6.5, true));
+  for (const [multiplier, tutorial, expected] of [[1.15, false, .345], [1.4375, false, .43125], [1.05, true, .4725]]) {
+    const start = 6.386234176903963;
+    const width = coalJustSeconds(multiplier, tutorial, [], true);
+    assert(Math.abs(width - expected) < 1e-12);
+    assert.equal(coalJustSeconds(multiplier, tutorial), .5 * multiplier * (tutorial ? 1.5 : 1));
+    for (const [at, phase] of [[start - .001, "pre"], [start, "just"], [start + width - .001, "just"], [start + width, "hot"]]) {
+      assert.equal(phaseOf(at, width, start), phase);
+      assert.equal(evaluateCoalTiming(at, start, width, { versusBalance: true }).phase, phase);
+    }
+  }
+}
 for (const chapter of [1, 2, 3, 4]) {
   const tournamentFormat = formatForChapter(chapter);
   const { grams } = tournamentFormat;

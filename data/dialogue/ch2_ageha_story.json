@@ -680,7 +680,7 @@
         {
           "speaker": "ageha",
           "face": "sad",
-          "text": "…えっと……なんか 顔見て ぱっと……いや これじゃダメだよね"
+          "text": "……えっと……なんか 顔見て ぱっと……いや これじゃダメだよね"
         },
         {
           "type": "choice",
@@ -1008,22 +1008,22 @@
         {
           "speaker": "",
           "face": "",
-          "text": "カウンターに 赤と白のくまグミが並んでいた"
+          "text": "開いた手のひらに 赤と白のくまグミが並んだマウスピース"
         },
         {
           "speaker": "ageha",
           "face": "smile",
-          "text": "じゃーん ハジメっち専用の並び！ 白と赤 見て見て"
+          "text": "じゃーん うちの新作！ ハジメっちの白と赤 見て見て"
         },
         {
           "speaker": "ageha",
           "face": "normal",
-          "text": "クマの顔がちゃんとこっち向くようにさ 何回も並べ直したんだよね"
+          "text": "クマの顔がちゃんとこっち向くようにさ 何回も貼り直したんだよね"
         },
         {
           "speaker": "hajime",
           "face": "surprise",
-          "text": "え……俺のために 並べてくれたんですか"
+          "text": "え……俺の一台の色で 作ったんですか"
         },
         {
           "speaker": "ageha",
@@ -1033,7 +1033,7 @@
         {
           "speaker": "ageha",
           "face": "serious",
-          "text": "うれしいけど もらっていいのか分かんない"
+          "text": "うれしいけど 喜んでいいのか分かんない"
         },
         {
           "speaker": "ageha",
@@ -1064,7 +1064,7 @@
         {
           "speaker": "ageha",
           "face": "smile",
-          "text": "答え合わせ係の 正式な席ね お礼とも言う"
+          "text": "答え合わせ係の 正式な相棒ね"
         },
         {
           "type": "hide_cg",
@@ -1073,17 +1073,17 @@
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "係の 席ですか"
+          "text": "係の 相棒ですか"
         },
         {
           "speaker": "ageha",
           "face": "smile",
-          "text": "そ 今度もこの席座ってよ ハジメっちの白と赤 うちが答え合わせするから"
+          "text": "そゆこと！ ハジメっちの白と赤 これで吸って答え合わせすんの"
         },
         {
           "speaker": "",
           "face": "",
-          "text": "席を立とうとすると あげはが手を伸ばした"
+          "text": "借りて眺めていると あげはが手を伸ばした"
         },
         {
           "speaker": "ageha",
@@ -1098,7 +1098,7 @@
         {
           "speaker": "ageha",
           "face": "smile",
-          "text": "……うん 今度こそ どうぞ"
+          "text": "……うん いい顔 今日の記念ね"
         },
         {
           "type": "condition",
@@ -1112,12 +1112,6 @@
           "char_id": "ageha",
           "next_true": "romance",
           "next_false": "not_romance"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "sense": 2
-          }
         }
       ],
       "branches": {
@@ -1156,12 +1150,12 @@
           {
             "speaker": "ageha",
             "face": "smile",
-            "text": "彼氏に専用の席って 変？ ……ま いいや うちの相棒だし"
+            "text": "彼氏の色で作るの 変？ ……ま いいや うちの相棒だし"
           },
           {
             "speaker": "hajime",
             "face": "smile",
-            "text": "大事に座ります ……今日から 俺の席ですね"
+            "text": "変じゃないです ……ちょっと 照れますけど"
           },
           {
             "speaker": "ageha",
@@ -1183,7 +1177,7 @@
           {
             "speaker": "hajime",
             "face": "normal",
-            "text": "大事に覚えます ……この白いクマ ちゃんとこっちに向けて"
+            "text": "覚えておきます ……この白いクマ ちゃんとこっちを向いてます"
           },
           {
             "speaker": "ageha",
@@ -1323,7 +1317,7 @@
         {
           "speaker": "ageha",
           "face": "smile",
-          "text": "……今日のうちは 見なかったことにして [pause]ハジメっちだから 言うんだよ"
+          "text": "……今日のうちは 見なかったことにして ……ハジメっちだから 言うんだよ"
         },
         {
           "type": "set_flag",
@@ -1609,7 +1603,7 @@
         {
           "speaker": "shop_clerk",
           "face": "sad",
-          "text": "…すみません 炭 熱を入れすぎました すぐ替えます……"
+          "text": "……すみません 炭 熱を入れすぎました すぐ替えます……"
         },
         {
           "speaker": "kumicho",

@@ -166,10 +166,11 @@ await sourceStageSuite("lesson-consult-coverage", async (check) => {
     assert.deepEqual(friendLime, [["steve", "chat"], ["volk", "chat"]], "friend LIMEs can arrive from both afterwards");
     assert.deepEqual(volkAgain.result, { used: true, exerted: true });
     assert.equal(volkAgain.spent, 3500, "the next visit is an ordinary paid visit");
-    // #3693: 締めくくりの次の来店は、小会話の代わりに♥5後の一本目（締めくくりで受け取ったマウスピースと木箱の話）。小会話の巡回は進めない
+    // #3693: 締めくくりの次の来店は、小会話の代わりに♥5後の一本目（はじめが配合を変えた一台をヴォルクが吸う話）。小会話の巡回は進めない
     assert.equal(volkAgain.talks, 0, "the bond-after scene replaces the small talk without advancing the rotation");
-    assert.deepEqual(volkAgain.bondAfter, ["bond_after_volk_1"], "Volk's first bond-after scene with the new pair");
-    assert.match(volkAgain.text, /マウスピースの入った木箱/);
+    assert.deepEqual(volkAgain.bondAfter, ["bond_after_volk_1"], "Volk's first bond-after scene");
+    assert.match(volkAgain.text, /ブラストミントを 少しだけ弱く/);
+    assert.doesNotMatch(volkAgain.text, /マウスピース/, "no gift to talk about");
     assert.doesNotMatch(volkAgain.text, /祖母に言われたこと|連絡先を登録し/, "the finale and the exchange play once");
     assert.deepEqual(volkAgain.tips, volk.tips);
     assert.deepEqual(volkAgain.bowls, []);

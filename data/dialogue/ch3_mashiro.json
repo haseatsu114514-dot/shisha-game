@@ -328,10 +328,6 @@
       "metadata": {
         "bg": "res://assets/backgrounds/bg_mukai_shop.png"
       },
-      "growth_stats": {
-        "technique": 2,
-        "sense": 2
-      },
       "lines": [
         {
           "speaker": "",
@@ -497,11 +493,6 @@
         {
           "type": "remember",
           "memory_id": "mashiro_practice"
-        },
-        {
-          "speaker": "",
-          "text": "……【技術】と【センス】が上がった。",
-          "face": ""
         }
       ],
       "branches": {
@@ -761,12 +752,6 @@
           "text": "ましろはグラスを置いた 布巾を指に巻いたまま こちらの返事を待っている"
         },
         {
-          "type": "apply",
-          "stats": {
-            "charm": 1
-          }
-        },
-        {
           "type": "choice",
           "prompt": "お茶の意味について聞かれている",
           "id": "bond_q1_mashiro",
@@ -852,7 +837,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "カウンターには紺色のティーポット 星がついて 小さな夜空みたいだった"
+          "text": "ケースの中に 紺色のティーポットをかたどったマウスピース"
         },
         {
           "speaker": "hajime",
@@ -862,7 +847,7 @@
         {
           "speaker": "mashiro",
           "face": "normal",
-          "text": "ふふ 僕のポットだよ ケースは お古だけど"
+          "text": "ふふ 僕のだよ ケースは お古だけど"
         },
         {
           "speaker": "mashiro",
@@ -944,12 +929,6 @@
           "speaker": "",
           "face": "",
           "text": "店を出る 高架の下で もう一度 三つの印を思い出した"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "technique": 2
-          }
         }
       ],
       "branches": {
@@ -1052,12 +1031,12 @@
           {
             "speaker": "hajime",
             "face": "smile",
-            "text": "ありがとう 大事に覚えるよ"
+            "text": "ありがとう 覚えておくよ"
           },
           {
             "speaker": "mashiro",
             "face": "normal",
-            "text": "うん 同僚から ……ううん 友達からの話"
+            "text": "うん 同僚の ……ううん 友達の約束だからねぇ"
           },
           {
             "speaker": "",
@@ -1347,7 +1326,7 @@
         {
           "speaker": "mashiro",
           "face": "normal",
-          "text": "はじめくん まだいるんだ 明かり 消す前だと思ってた"
+          "text": "はじめくん まだいるんだ もう明かり 消したと思ってた"
         },
         {
           "speaker": "hajime",
@@ -1678,12 +1657,12 @@
         {
           "speaker": "",
           "face": "",
-          "text": "カップを渡すとき ましろは底を自分の手のひらで一度温めた"
+          "text": "カップを渡すとき ましろは底を自分の手のひらで一度確かめた"
         },
         {
           "speaker": "mashiro",
           "face": "normal",
-          "text": "冷たいまま渡すと びっくりするから 底だけね"
+          "text": "熱すぎないか 確かめたの 底だけね"
         },
         {
           "speaker": "hajime",
@@ -2292,12 +2271,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "ムカイさんが箱を開けると シロップの瓶が一本出てきた"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "ラベルの横に 太いペンで「店用」と書いてある"
+          "text": "ムカイさんが箱からシロップの瓶を一本出し ラベルの横に太いペンで「店用」と書いた"
         },
         {
           "speaker": "mukai_master",
@@ -2472,7 +2446,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "蓋の隙間から 濃い葉の匂いがした 重い ダークの匂いだ"
+          "text": "蓋の隙間から 濃い葉の匂いがした 今の俺にも分かるくらい 重いダークの匂いだ"
         },
         {
           "speaker": "mashiro",
@@ -3099,6 +3073,11 @@
           "text": "今日ははじめくんの星座 僕の分も同じのを淹れるねぇ"
         },
         {
+          "speaker": "",
+          "face": "",
+          "text": "蓋を開けると 甘い香りの奥から 少しだけ鋭い香りが立った"
+        },
+        {
           "speaker": "hajime",
           "face": "normal",
           "text": "俺のおひつじ座 赤い粒が入ってる"
@@ -3107,11 +3086,6 @@
           "speaker": "mashiro",
           "face": "normal",
           "text": "胡椒の粒だよぉ 紅茶にシナモンとカルダモンも入ってるの"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "蓋を開けると 甘い香りの奥から 少しだけ鋭い香りが立った"
         },
         {
           "speaker": "hajime",
@@ -3184,14 +3158,14 @@
           "text": "俺のとは ずいぶん違うな"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "紅茶の葉の間に ラズベリーと紅花の花びらが見えた"
-        },
-        {
           "speaker": "mashiro",
           "face": "normal",
           "text": "ベルガモットの香りもするよぉ 蓋 開けてみて"
+        },
+        {
+          "speaker": "",
+          "face": "",
+          "text": "蓋を開けると 紅茶の葉の間に ラズベリーと紅花の花びらが見えた"
         },
         {
           "speaker": "hajime",

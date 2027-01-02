@@ -196,7 +196,6 @@ MINTO = {
         ("所属", "コンカフェ「ぺぱーみんと」オーナー兼唯一のキャスト"),
         ("プレイスタイル", "客商売（魅せ方）の極意"),
         ("得意フレーバー", "清涼感特化のミントミックス"),
-        ("成長の軸", "魅力 / 洞察"),
         ("LIME", "みんと＠ぺぱーみんと（私用は「栞」）"),
         ("表示倍率", "spriteScale 0.91"),
     ],
@@ -367,15 +366,12 @@ def make_cfg(cid, chars, light=False):
         nm = entry.get("display_name") or entry["name"]
         title = nm.split(" / ", 1)[0]
         full = entry.get("full_name") or (nm.split(" / ", 1)[1] if " / " in nm else "")
-        g = entry.get("growth_stats") or {}
-        growth = " / ".join(x for x in (g.get("primary"), g.get("secondary")) if x and x != "N/A")
         age = entry.get("age")
         profile = [
             ("年齢", f"{age}歳" if str(age).isdigit() else age),
             ("所属", entry.get("affiliation")),
             ("プレイスタイル", (entry.get("play_style") or "").strip("「」")),
             ("得意フレーバー", entry.get("specialty_flavor")),
-            ("成長の軸", growth),
             ("表示倍率", f"spriteScale {entry['spriteScale']}" if entry.get("spriteScale") else None),
         ]
         cfg = {

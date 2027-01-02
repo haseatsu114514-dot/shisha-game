@@ -9,7 +9,8 @@ import { loverCallName } from '../js/core/romance-hesitation.js';
 import { chapterFiveTalkIds } from '../js/chapters/ch5-talks.js';
 const root = fileURLToPath(new URL('../js/', import.meta.url));
 const sourceRoot = process.env.AFFINITY_SOURCE_ROOT || root;
-const realPaths = ['core/story-context.js', 'core/tool-skins.js', 'core/recipe-book.js', 'chapters/ch5-shops.js','chapters/ch3-romance-entry.js','core/bond-after.js','core/chapter-data.js','core/cinema-discovery.js','core/travel-budget.js','daily/cinema.js','core/chapter-save.js', 'core/state.js', 'core/home-rig-pick.js', 'core/rules.js', 'core/growth-lessons.js', 'core/legacy-cast-save.js','core/portrait-style.js','core/gallery-progress.js','core/minto-cheki-data.js','core/stats.js','core/stat-step-tables.js','core/affinity-stages.js','core/condition.js','core/hiyori-route.js','daily/spots.js','daily/bonds.js','daily/phone.js','daily/lime-pacing.js','daily/invitations.js','core/chapter-clock.js','core/chapter-features.js','daily/samechan.js','daily/romance.js','daily/samechan-bonds.js','chapters/ch4-desert-progress.js','minigames/desert-ride-model.js'];
+const realPaths = ['daily/taste-distant.js', 'chapters/ch3-scenes.js',
+  'core/story-context.js', 'core/tool-skins.js', 'core/recipe-book.js', 'chapters/ch5-shops.js','chapters/ch3-romance-entry.js','core/bond-after.js','core/chapter-data.js','core/cinema-discovery.js','core/travel-budget.js','daily/cinema.js','core/chapter-save.js', 'core/state.js', 'core/home-rig-pick.js', 'core/rules.js', 'core/growth-lessons.js', 'core/legacy-cast-save.js','core/portrait-style.js','core/gallery-progress.js','core/minto-cheki-data.js','core/stats.js','core/stat-step-tables.js','core/affinity-stages.js','core/condition.js','core/hiyori-route.js','daily/spots.js','daily/bonds.js','daily/phone.js','daily/lime-pacing.js','daily/invitations.js','core/chapter-clock.js','core/chapter-features.js','daily/samechan.js','daily/romance.js','daily/samechan-bonds.js','chapters/ch4-desert-progress.js','minigames/desert-ride-model.js'];
 const scripts = ['ch1_sumi','ch1_tsumugi','ch1_minto','ch1_naru','ch1_adam','ch1_rio','ch1_bonds','samechan','hiyori','lover_events','confession','cinema','ch5_shops','ch3_mashiro'];
 const data = scripts.map(name => JSON.parse(fs.readFileSync(new URL(`../../data/dialogue/${name}.json`, import.meta.url))));
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -109,15 +110,18 @@ await check('♥5: finales grant no mouthpiece, bowl or leaf (abolished 2027-01-
     assert(equipSkin(s, 'mouthpiece', 'lagoon'));
     assert(!ownsSkin(s, skin), 'unearned legacy skins remain locked');
     assert(!equipSkin(s, 'mouthpiece', skin));
-    // 旧版で受け取った専用ハガルだけではスキンは解放されない。ハガル自体は残る。
+    // 旧版で受け取ったスキンは没収されず、装備し直せる。
+    const received = f.fresh();
+    claimSkin(received, skin);
+    assert(ownsSkin(f.roundTrip(), skin));
+    // さらに前の版で受け取った専用ハガルも残り、その人の柄も使い続けられる。
+    s = f.fresh();
     s.owned.push(legacy.id);
     s.equip.bowl = legacy.id;
     s = f.roundTrip();
-    assert(!ownsSkin(s, skin));
     assert.equal(s.equip.bowl, legacy.id);
     assert.deepEqual(clone(s.flavorStock), {});
-    // 旧版で受け取ったスキンは没収されず、装備し直せる。
-    claimSkin(s, skin);
+    assert.equal(s.flags._kuji_tool_skins?.unlocked?.[skin], undefined);
     assert(ownsSkin(s, skin));
     assert(equipSkin(s, 'mouthpiece', skin));
     s = f.roundTrip();

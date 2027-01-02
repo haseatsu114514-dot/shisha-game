@@ -1,6 +1,7 @@
 // 縦専用の LIME（#5702）。daily/phone.js の一覧・トーク・返信から、そのままシートに置く行を作る。
 // 行が増えた時も、既に読んだ吹き出し・読み込み中の画像・好感度の通知は付け替えない。
 import { el } from "../../core/util.js";
+import { uiIcon } from "../../core/ui-icons.js";
 
 const testId = test => test ? { test: `sheet-${test}` } : {};
 const block = (cls, text, children, test) => el("div", {
@@ -11,6 +12,9 @@ const button = (cls, test, run, children, flow = "col") => el("button", {
   type: "button", class: `rs-btn rs-${flow} ${cls}`, dataset: { kind: "btn", ...testId(test) },
   onclick: event => { event.stopPropagation(); if (event.currentTarget.isConnected) run(); },
 }, children);
+
+/** 共通の印（core/ui-icons.js）。字の代わりに置く */
+const mark = (name, cls) => el("span", { class: cls, "aria-hidden": "true", html: uiIcon(name) });
 
 function face(info, small = false, onBlank = null) {
   if (!info) return null;
@@ -56,7 +60,7 @@ export function createLimeSheet(clean, affinitySlots) {
 
   function contact(item) {
     return button(`s-lime-chat-row${item.shortcut ? " s-lime-shortcut" : item.unread ? " s-unread" : ""}`, item.test, item.run, [
-      block("s-lcr-face", null, [face(item.face), item.dot ? block("s-lcr-dot") : null]),
+      block("s-lcr-face", null, [item.shortcut ? mark(item.icon || "call", "s-lime-face s-lime-mark") : face(item.face), item.dot ? block("s-lcr-dot") : null]),
       block("s-lcr-main", null, [block("s-lcr-name", item.name), block("s-lcr-preview", item.preview)]),
       item.day || item.shortcut ? block("s-lcr-side", null, [
         item.day ? block("", clean(item.day)) : null,
@@ -114,7 +118,9 @@ export function createLimeSheet(clean, affinitySlots) {
       ...item.options.map(option => el("option", { text: option.label, value: option.id })),
     ]);
     const cls = `s-lime-reply${item.ghost ? " s-ghost" : ""}${item.disabled ? " s-disabled" : ""}${item.wrap ? " s-multiline" : ""}`;
-    const node = button(cls, item.test, item.run, clean(item.label));
+    // 「‹ トーク一覧へ」の ‹ は、上の戻ると同じ印で出す
+    const back = item.label.startsWith("‹ ");
+    const node = button(cls, item.test, item.run, back ? [mark("prev", "s-lime-back-mark"), clean(item.label.slice(2))] : clean(item.label), back ? "row" : "col");
     node.disabled = !!item.disabled;
     return node;
   }

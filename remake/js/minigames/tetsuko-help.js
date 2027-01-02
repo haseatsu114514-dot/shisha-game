@@ -38,7 +38,7 @@ export const HELP = Object.freeze([
     Object.freeze({ icon: "teaser", name: "じゃらし", text: "何度か押す 指で振るなら そばで止める" }),
     Object.freeze({ icon: "brush", name: "ブラシ", text: "2回目の訪問から借りられる 背中をなぞる" }),
     Object.freeze({ icon: "treat", name: "おやつ", text: "1日1回 カリカリかささみ" }),
-    Object.freeze({ icon: "dots", name: "ほか", text: "撮影や手帳などを開く" }),
+    Object.freeze({ icon: "bag", name: "ほか", text: "撮影や手帳などを開く" }),
   ]) }),
   Object.freeze({ title: "画面のしるし", rows: Object.freeze([
     // ごきげん（その日のハート）は上がり下がりする。なかよし（肉球）は来訪をまたいで溜まり、減らない。
@@ -91,12 +91,12 @@ export function helpCard({ el, icon, mood = "", visitors = false, onReplay, onCl
   const groups = [...HELP, visitors === true ? VISITOR_HELP.known : VISITOR_HELP.open];
   return el("div.tt-help-card", [
     el("header.tt-help-head", [el("h3", { text: HELP_TITLE }), mood ? el("p.tt-help-mood", { dataset: { test: "tetsuko-help-mood" }, text: mood }) : null,
-      onReplay ? el("button.btn.small.tt-help-replay", { type: "button", dataset: { test: "tetsuko-help-replay" }, onclick: onReplay }, [el("span", { "aria-hidden": "true", text: "？ " }), "ましろの説明"]) : null,
+      onReplay ? el("button.btn.small.tt-help-replay", { type: "button", dataset: { test: "tetsuko-help-replay" }, onclick: onReplay }, [el("span", { "aria-hidden": "true", html: icon("help") }), "ましろの説明"]) : null,
     ]),
     el("div.tt-help-groups", groups.map(group => el("section.tt-help-group", [
       el("h4", { text: group.title }),
       el("ul.tt-help-rows", group.rows.map(row => el("li.tt-help-row", { dataset: { test: `tetsuko-help-${row.id || row.icon}` } }, [
-        el("span.tt-help-ico", { html: icon(row.icon) }), el("b.tt-help-name", { text: row.name }), el("span.tt-help-text", { text: row.text }),
+        el("span.tt-help-ico", { dataset: { icon: row.icon }, html: icon(row.icon) }), el("b.tt-help-name", { text: row.name }), el("span.tt-help-text", { text: row.text }),
       ]))),
     ]))),
     el("p.tt-help-note", [el("i.tt-stamp", { "aria-hidden": "true" }), HELP_NOTE]),

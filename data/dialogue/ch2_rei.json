@@ -834,11 +834,6 @@
           "text": "……でも シーシャは作れる 言葉の代わりに 煙で伝えられる ……好きな音楽と同じで"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "……【洞察】が上がった。"
-        },
-        {
           "type": "condition",
           "condition_type": "tournament_finished",
           "tournament_chapter": 2,
@@ -1060,11 +1055,6 @@
         {
           "type": "remember",
           "memory_id": "kuraudo_smile"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【魅力】が上がった。"
         }
       ],
       "comment": "#4010 で増補（♥3が短かった）: 笑顔の練習の話のあと、次の客にクラウドが笑いかけるのをやめて香りを勧めると、客のほうが笑う（練習より香りの話のほうが早い）。思い出の remember と報酬の行はそのまま最後。"
@@ -1239,11 +1229,6 @@
         {
           "type": "remember",
           "memory_id": "kuraudo_voice"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【センス】と【根性】が上がった。"
         }
       ],
       "branches": {
@@ -1645,14 +1630,14 @@
           "text": "クラウドの手が 一度だけジャケットに触れて 離れる"
         },
         {
-          "speaker": "kuraudo",
-          "face": "normal",
-          "text": "……十字架の真ん中 カシスの色みたいだろ"
-        },
-        {
           "speaker": "",
           "face": "",
           "text": "CDを表に返して こちらへ滑らせた 黒い翼の十字架が描かれていた"
+        },
+        {
+          "speaker": "kuraudo",
+          "face": "normal",
+          "text": "……十字架の真ん中 カシスの色なんだ"
         },
         {
           "speaker": "kuraudo",
@@ -1763,12 +1748,6 @@
         {
           "type": "hide_cg",
           "portrait_only": true
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "charm": 2
-          }
         }
       ],
       "branches": {
@@ -1800,7 +1779,7 @@
     },
     {
       "dialogue_id": "ch2_kuraudo_group_concert_prep",
-      "comment": "候補A14。既存 ch2_kuraudo_group_concert_prep（♥2の特別回・余りチケット）の改稿案。IDは維持。フラグ _ch2_kuraudo_ticket も維持（前夜の分岐の前提）。常連がライブの話で盛り上がり、クラウドが一言返すのに力がいること、客が帰ったあと余った一枚を渡す流れは残す。画面に出す『【洞察】が上がった』と、地の文の『仲間の認定』は外す（報酬キューの警告、説明で着地しない）。ミックス名のイエス・月光花は現行のオマージュ名のまま。鎧やステージの人格は出さない。#5268: ライブの夜（ch3_prep_kuraudo_live）にもう来られない時期（第3章の出発前の最後の夜・第4章の出発前など。ch2-preparation.js の kuraudoLiveAhead）に読むと、客が帰った後の余りチケットの話（kuraudo_ticket_offer の行から最後まで）を branches.no_live に替える（kuraudoTicketScript）。隣の席は渡さず、二曲目の予想に三票目を入れて終える。チケット（_ch2_kuraudo_ticket）は立てず、♥2の既読だけを残す。常連の予想にクラウドが小声で「新曲」と答えるくだりは共通。",
+      "comment": "候補A14。既存 ch2_kuraudo_group_concert_prep（♥2の特別回・余りチケット）の改稿案。IDは維持。フラグ _ch2_kuraudo_ticket も維持（前夜の分岐の前提）。常連がライブの話で盛り上がり、クラウドが一言返すのに力がいること、客が帰ったあと余った一枚を渡す流れは残す。画面に出す旧能力上昇の表示と、地の文の『仲間の認定』は外す（報酬キューの警告、説明で着地しない）。ミックス名のイエス・月光花は現行のオマージュ名のまま。鎧やステージの人格は出さない。#5268: ライブの夜（ch3_prep_kuraudo_live）にもう来られない時期（第3章の出発前の最後の夜・第4章の出発前など。ch2-preparation.js の kuraudoLiveAhead）に読むと、客が帰った後の余りチケットの話（kuraudo_ticket_offer の行から最後まで）を branches.no_live に替える（kuraudoTicketScript）。隣の席は渡さず、二曲目の予想に三票目を入れて終える。チケット（_ch2_kuraudo_ticket）は立てず、♥2の既読だけを残す。常連の予想にクラウドが小声で「新曲」と答えるくだりは共通。",
       "metadata": {
         "bg": "res://assets/backgrounds/bg_ch2_rei_entry.webp"
       },

@@ -1,7 +1,9 @@
+import { usesVersusBalance } from "./versus-balance.js";
 // タイマー設定・蒸らしで共通の温度計。予測は現在地の矢印と別の、幅のある点線で示す。
 import { el } from "../core/util.js";
 import { temperatureBands, isIdealTemperature, isRainbowTemperature, DANGER_TEMP, temperatureAfterSteam, steamTemperatureRange } from "./conditions.js";
 import { steamClimate } from "./steam-climate.js";
+import { versusSteamedLeaf } from "./flavor-life.js";
 import { buildThermometer } from "./thermometer.js";
 import { hasStartupShortfall } from "./pull.js";
 import { effectBadge } from "./effect-visual.js";
@@ -47,10 +49,14 @@ export function buildSteamForecast(cs, thermometer, { canZero = false } = {}) {
   // 縦のタイマーは予測の幅と文だけを受け取る。目盛り・時計は縦画面側で組む。
   const read = seconds => {
     const selected = { ...cs, steamSeconds: seconds, zeroSteam: canZero && seconds === 0 };
+    const versusBalance = usesVersusBalance(cs);
+    if (versusBalance) selected.leaf = versusSteamedLeaf(cs);
     const bounds = steamTemperatureRange(selected, seconds);
-    const bands = temperatureBands(cs);
+    const bands = temperatureBands(versusBalance ? selected : cs);
     const low = bounds && temperatureName(bounds.low, bands), high = bounds && temperatureName(bounds.high, bands);
-    return { selected, bounds, bands, text: !bounds ? "—" : low === high ? `${low}のあたり` : `${low}〜${high}` };
+    // 水煙VSは時計に「蒸らし後の目安」と出すので、予想が一帯に収まったら温度名だけを示す。
+    const text = !bounds ? "—" : low !== high ? `${low}〜${high}` : cs.practiceKind === "versus" ? low : `${low}のあたり`;
+    return { selected, bounds, bands, text };
   };
   if (!thermometer) return { update: read };
   const rangeText = el("b.steam-forecast-value", { dataset: { test: "steam-forecast-text" } });

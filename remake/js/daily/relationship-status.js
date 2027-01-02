@@ -230,7 +230,7 @@ export function relationshipStatus(id) {
         : state.chapter >= 3 ? "帰郷してMELTY PUFFを訪ねた翌日に 本人の言葉を聞ける"
         : "県大会のあとも 店に通う約束は続く 本人の言葉は そのあとで")
       : state.finales?.[id] ? "相手との大切な交流を見届けた"
-      : id === "hiyori" && !bondFinale(id)?.gift ? "ひよりとの交流を続けよう 関係の続きは これからの物語で"
+      : id === "hiyori" && !bondFinale(id) ? "ひよりとの交流を続けよう 関係の続きは これからの物語で"
       : id === "hiyori" && !hiyoriFinaleReady() ? (state.chapter === 5 ? HIYORI_CH5_SEAT + " まだ聞いていない話の続きを読める"
         : "まだ聞いていないひよりの話がある 斧投げや仕事の話の後に 次の節目へ")
       : id === "ageha" ? (lv >= 5 && (state.chapter === 2 || beforeTokyoDeparture()) ? finaleHint(id) : "")

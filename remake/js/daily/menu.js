@@ -1028,7 +1028,7 @@ function growthCards(select, openBoard, seen) {
   ];
 }
 
-/** 盤の公開前（GROWTH_BOARD=false）: 旧5能力の段と呼称を同じ紙の行で出す（設計 §4）。レーダーは出さない */
+/** Legacy: 旧成長モード・互換検査用。現行本編はレベル制（docs/stat-design/README.md）で通常プレイでは到達しない。新規実装の仕様にしない。 */
 function statRows(select) {
   return el("section.dm-card.dm-stats", STAT_KEYS.map((k) => {
     const progress = nextStepProgress(k);

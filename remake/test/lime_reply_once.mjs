@@ -9,6 +9,7 @@ import { addressHajime } from '../js/core/story-context.js';
 import { chapterDay } from '../js/core/chapter-clock.js';
 import { chapterFeatureEnabled } from '../js/core/chapter-features.js';
 import { invitationSlots, invitationReminderMessages } from '../js/daily/invitations.js';
+import { uiIcon } from '../js/core/ui-icons.js';
 
 const source = await fs.readFile(new URL('../js/daily/phone.js', import.meta.url), 'utf8');
 const mediaCatalog = JSON.parse(await fs.readFile(new URL('../data/lime_media.json', import.meta.url), 'utf8'));
@@ -38,7 +39,7 @@ async function fixture({ lover = false, reply = response, invitation = false, co
     'util.js': { el: element, sleep: async () => {}, fitOneLine: noop, yen: String },
     'phrase-wrap.js': { wrapPhrases: node => wrapped.push(node) },
     'data.js': { DB: { lime: [], limeTemplates, manifest: { limeMedia: mediaCatalog } }, displayName: String, limeAccountName: String, faceIconUrl: noop },
-    'lime-icons.js': { customLimeIconUrl: () => null },
+    'lime-icons.js': { customLimeIconUrl: () => null }, 'ui-icons.js': { uiIcon },
     'ui.js': { layers: { modal: element('modal') }, toast: noop }, 'tsumugi-schedule.js': { tsumugiAtTonari: () => false, TSUMUGI_STORY: [] }, 'casual-lime.js': { casualMessages: () => [] }, 'state.js': { state: current }, 'rules.js': { TOURNAMENT_DAY: 14 },
     'chapter-clock.js': { chapterDay },
     'story-context.js': { addressHajime },

@@ -181,7 +181,7 @@ await sourceStageSuite("ch5-home-talks", async check => {
     assert(!state.owned.includes("suyaki_kumicho"));
     assert.equal(state.flags._kuji_tool_skins?.unlocked?.bond_kumicho_a, undefined, "finale grants no mouthpiece");
     assert.equal(state.flags._kuji_tool_skins?.unlocked?.bond_kumicho_b, undefined);
-    assert.equal(state.flavorStock.dragonfruit, (before.flavorStock?.dragonfruit || 0) + 50);
+    assert.equal(state.flavorStock?.dragonfruit || 0, before.flavorStock?.dragonfruit || 0, "finale hands over no leaf either");
     assert(state.flags._lime_contact_kumicho);
     assert.equal(state.flags._ch2_read_ch2_kumicho_fifth, undefined, "過去の会話を既読にしない");
   });

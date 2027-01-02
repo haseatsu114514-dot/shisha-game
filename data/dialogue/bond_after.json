@@ -155,7 +155,7 @@
         {"speaker": "kuraudo", "face": "normal", "text": "……実家 農家 毎月 来る"},
         {"speaker": "hajime", "face": "smile", "text": "爆煙の堕天使に キャベツ"},
         {"speaker": "kuraudo", "face": "serious", "text": "……その名前で キャベツの話をしないで"},
-        {"speaker": "", "face": "", "text": "手紙の一行目に「健太へ　ちゃんと食べてる？」と見えた クラウドは素早く畳んだ"},
+        {"speaker": "", "face": "", "text": "手紙の一行目に「健太へ ちゃんと食べてる？」と見えた クラウドは素早く畳んだ"},
         {"speaker": "kuraudo", "face": "normal", "text": "……半分 持って帰って 一人だと 食べきれない"},
         {"speaker": "hajime", "face": "normal", "text": "ありがとうございます ……ちゃんと食べてくださいね"},
         {"speaker": "kuraudo", "face": "smile", "text": "……キミまで 母さんみたいなこと言う"}
@@ -245,7 +245,7 @@
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。はじめの台詞は、第3章の和解（tournament_finished 3）の前は敬語・後はタメ口に分ける（締めくくり ch1_naru_bond_finale と同じ）。一本目は締めくくりのお互いの一台を吸う約束の回収。",
       "lines": [
         {"speaker": "", "face": "", "text": "KEMURIYAに入ると なるがカウンターを空けて 腕を組んで待っていた"},
-        {"speaker": "naru", "face": "normal", "text": "おっ 来たな 約束通り お前の一台を吸わせろよ"},
+        {"speaker": "naru", "face": "normal", "text": "来たな 約束通り お前の一台を吸わせろよ"},
         {"type": "condition", "condition_type": "tournament_finished", "next_true": "reconciled_1", "next_false": "keigo_1", "tournament_chapter": 3},
         {"speaker": "", "face": "", "text": "葉を詰める バニラはほんの少し 下の方に忍ばせた"},
         {"speaker": "", "face": "", "text": "なるは黙って一口吸い もう一口吸って 天井を見た"},
@@ -678,7 +678,7 @@
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。バイト上がりの会話。帳簿の途中で寝ているスミさん。",
       "lines": [
         {"speaker": "", "face": "", "text": "シフト上がり 奥の席で帳簿をつけていたスミさんの手が 止まっていた"},
-        {"speaker": "", "face": "", "text": "腕を組んだまま 静かに寝息を立てている 奥から膝掛けを持ってきて そっと肩に掛けた"},
+        {"speaker": "", "face": "", "text": "腕を組んだまま 小さくいびきをかいている 奥から膝掛けを持ってきて そっと肩に掛けた"},
         {"speaker": "sumi", "face": "normal", "text": "……寝てねえぞ"},
         {"speaker": "hajime", "face": "surprise", "text": "起きてたんですか"},
         {"speaker": "sumi", "face": "normal", "text": "目を閉じて 帳簿の数字を考えてただけだ"},
@@ -721,7 +721,7 @@
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。PEPPERMINTの来店（営業中なので営業の姿の表情だけ。ura_* は私服の立ち絵なので使わない。小さな声の時も normal）。はじめは店では「みんと」とタメ口。一本目は締めくくりの店でみんとに一台作る約束の回収。チョコミントは実家の喫茶店の看板パフェ（character_profiles）。",
       "lines": [
         {"speaker": "", "face": "", "text": "PEPPERMINTのカウンターに座ると みんとが顔を上げた"},
-        {"speaker": "minto", "face": "surprise", "text": "あっ はじめくん！ ちゃんと来てくれたんだ♡"},
+        {"speaker": "minto", "face": "surprise", "text": "あっ はじめくん！ 待ってたよ♡"},
         {"speaker": "minto", "face": "smile", "text": "約束 覚えててくれたんだ♡ じゃあ今日は みんとがお客さんね♪"},
         {"speaker": "", "face": "", "text": "ミントを詰める 最後にチョコレートをひとつまみ足した"},
         {"speaker": "", "face": "", "text": "一口吸ったみんとの声が すっと小さくなった"},
@@ -848,10 +848,10 @@
     },
     {
       "dialogue_id": "bond_after_rio_3",
-      "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。Dr.fookah の2階（夜のショールーム）。凛想ははじめを「モルモットくん」、はじめは「凛想さん」と敬語。吸う人の顔を知らない側の人（characters.json の秘密）が、1階の試飲席で自分の卸した香りを吸う客の顔を見る。はじめがいつも持って帰る「外の顔」の答え合わせ。",
+      "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。Dr.fookah の2階（夜のショールーム）。凛想ははじめを「モルモットくん」、はじめは「凛想さん」と敬語。吸う人の顔を知らない側の人（characters.json の秘密）が、1階の試煙席で自分の卸した香りを吸う客の顔を見る。はじめがいつも持って帰る「外の顔」の答え合わせ。",
       "metadata": {"bg": "res://assets/backgrounds/bg_shop.png"},
       "lines": [
-        {"speaker": "", "face": "", "text": "珍しく 凛想さんが1階の試飲席の隅に座っていた"},
+        {"speaker": "", "face": "", "text": "珍しく 凛想さんが1階の試煙席の隅に座っていた"},
         {"speaker": "hajime", "face": "surprise", "text": "凛想さんが下にいるの 初めて見ました"},
         {"speaker": "rio", "face": "serious", "text": "しーっ 今 あそこの人がうちの新作を吸うとこ"},
         {"speaker": "", "face": "", "text": "カウンターの客が一口吸って 首をかしげ もう一口吸った それから 連れに何か言って笑った"},
@@ -927,7 +927,7 @@
         {"speaker": "hajime", "face": "normal", "text": "この前 家で作ってみた一台の配合 書いてきました"},
         {"speaker": "samechan", "face": "excited", "text": "おお！ 見せるのじゃ 見せるのじゃ"},
         {"speaker": "", "face": "", "text": "メモをテーブルに広げると サメちゃんが身を乗り出した"},
-        {"speaker": "samechan", "face": "normal", "text": "……柑橘と 何かの花じゃな それから ほんの少しだけ スプリングウォーター"},
+        {"speaker": "samechan", "face": "normal", "text": "……柑橘と 花の葉じゃな それから ほんの少しだけ スプリングウォーター"},
         {"speaker": "hajime", "face": "smile", "text": "はい 一回だけ 真似してみたんです"},
         {"speaker": "samechan", "face": "surprise", "text": "……わしの好きな葉を 家でも覚えておったのか…… お主 ずるいのじゃ"},
         {"speaker": "samechan", "face": "ventriloquism", "text": "側近 耳まで赤いのである", "voice": "korochan"},
@@ -1271,7 +1271,7 @@
         {"speaker": "mashiro", "face": "surprise", "text": "……え また？ こわいねぇ 僕 まだ一回も会えてないの"},
         {"speaker": "hajime", "face": "normal", "text": "（この前の夜 いちばん重い一台を出してたの ましろちゃんだったような）"},
         {"speaker": "mashiro", "face": "normal", "text": "はじめくんも 気をつけてね ……あ 炭 持ってくるね"},
-        {"speaker": "", "face": "", "text": "ましろは片手に炭を五つ載せて のんびり奥へ歩いていった"},
+        {"speaker": "", "face": "", "text": "ましろは炭を五つ載せたトレイを片手に のんびり奥へ歩いていった"},
         {"speaker": "hajime", "face": "surprise", "text": "（……五つ）"}
       ]
     },
@@ -1335,7 +1335,7 @@
       "dialogue_id": "bond_after_mashiro_short_c",
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。第3章・第5章の東京の mukai で、友人の「ましろちゃんと話す」から読む（締めくくりは味覚が戻った後）。はじめは「ましろちゃん」とタメ口、ましろは「はじめくん」「僕」で、ゆっくり話す。5本の後の短い汎用。",
       "lines": [
-        {"speaker": "", "face": "", "text": "ましろは配合メモから顔を上げて ペンの先で小さく手を振った"},
+        {"speaker": "", "face": "", "text": "ましろは配合メモから顔を上げて ペンの先を小さく振った"},
         {"speaker": "mashiro", "face": "smile", "text": "おつかれさまぁ"}
       ]
     },
@@ -1404,7 +1404,7 @@
       "lines": [
         {"speaker": "hajime", "face": "normal", "text": "洞吹さん その仕事着 ステッチがずれてますね"},
         {"speaker": "ayatori", "face": "smug", "text": "気づいた？ これ わざとなんだ 読めない男の演出"},
-        {"speaker": "ayatori", "face": "nervous", "text": "……っていうのは嘘で 取れたボタンを自分で付け直したら ずれた"},
+        {"speaker": "ayatori", "face": "nervous", "text": "……っていうのは嘘で ほつれたところを自分で縫い直したら ずれた"},
         {"speaker": "hajime", "face": "smile", "text": "器用そうなのに"},
         {"speaker": "ayatori", "face": "normal", "text": "熱の順番は数ミリで合わせられるのに 針はだめなんだよね"},
         {"speaker": "ayatori", "face": "smile", "text": "でも ずれたままでいいや お客さんが ここから話しかけてくれるから"}
@@ -1474,7 +1474,7 @@
         { "type": "sfx", "id": "tick" },
         {"speaker": "", "face": "", "text": "ピッと小さく鳴って スティーブのタイマーの画面が消えた"},
         {"speaker": "steve", "face": "surprise", "text": "……オーノー 電池だ"},
-        {"speaker": "hajime", "face": "normal", "text": "俺の予備 使いますか"},
+        {"speaker": "hajime", "face": "normal", "text": "借りてる予備 使いますか"},
         {"speaker": "steve", "face": "serious", "text": "……いや 今日は こいつ無しでやる"},
         {"speaker": "", "face": "", "text": "スティーブは炭の前で腕を組み 客席の二口目をじっと待った 客が ふっと肩を落として笑った"},
         {"speaker": "steve", "face": "smile", "text": "……今だ"},
@@ -1646,7 +1646,7 @@
         {"speaker": "master_hookah", "face": "normal", "text": "……私の息に 合わせたね"},
         {"speaker": "master_hookah", "face": "smile", "text": "静かな一台だ ……ゆっくり 茶を淹れたくなる"},
         {"speaker": "hajime", "face": "normal", "text": "日本に寄った時も また吸ってください"},
-        {"speaker": "master_hookah", "face": "smile", "text": "ああ その時は 私が火種を立てよう"}
+        {"speaker": "master_hookah", "face": "smile", "text": "ああ その時は 私が火種を起こそう"}
       ]
     },
     {
@@ -1734,8 +1734,8 @@
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。第4章ドバイのカフェ・オアシス（chapters/ch4-desert.js の雑談の代わり）。はじめは「ヌールさん」と敬語、ヌールは「ハジメ」「私」。友だちに教わった変わった日本語は、その部分だけ片仮名で、ときどき。はじめの大会・味覚・恋愛には踏み込まない（character_profiles）。お父さんは台詞を持たない。一本目は締めくくりの父の席でダブルアップルを一台。店では三口しか吸えない彼女（character_profiles）と、父の席（締めくくり）。",
       "lines": [
         {"speaker": "", "face": "", "text": "カフェ・オアシスのテーブルに座ると ヌールさんが顔を上げた"},
-        {"speaker": "noor", "face": "surprise", "text": "あ 来てくれたの？ 日本に帰る前に もう一台吸いたくて"},
-        {"speaker": "hajime", "face": "normal", "text": "最初の一口は ここで吸いたくて お父さんの席で いいですか"},
+        {"speaker": "noor", "face": "surprise", "text": "あ 来てくれたの？ もうすぐ 日本に帰っちゃうのに"},
+        {"speaker": "hajime", "face": "normal", "text": "帰る前に もう一台 作らせてください お父さんの席で いいですか"},
         {"speaker": "noor", "face": "surprise", "text": "父の席？"},
         {"speaker": "", "face": "", "text": "奥の席で ダブルアップルを詰める いつもより ほんの少しだけ火を弱くした"},
         {"speaker": "", "face": "", "text": "ゆっくり蒸らす 吸い出してから吸い口を新品に替えてホースを渡した"},

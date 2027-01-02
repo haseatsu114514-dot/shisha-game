@@ -46,7 +46,7 @@
 | C6 | 物語LIME・誘い・雑談・噂・大会の応援／お祝い | `data/lime_messages.json`（`lime_<id>_*`、`encourage_<id>`、`ch2_congrats_*`） |
 | C7 | 味の会話（フレーバーの温度の話） | 台本の `metadata.flavor_lesson` |
 | C8 | ♥3の質問（恋愛か友情か）と♥3の外出 | `ch1_bonds.json`、`lime_outing_<id>_1` → `outing_<id>_1` → `lime_after_outing_<id>` |
-| C9 | ♥5の締めくくり＋専用ハガル | `bonds.js` の `BOND_FINALES`、`equipment.json` の `suyaki_<id>` |
+| C9 | ♥5の締めくくり（専用ハガル・マウスピースの贈り物は 2027-01-02 に廃止。以前に受け取った人の所持品としてだけ残る） | `bonds.js` の `BOND_FINALES` |
 | C10 | 友人になった後のLIME・一服 | `remake/data/friends.json` |
 | C11 | （ヒロイン）告白＋告白CG、恋人LIME・デート、恋人の節目 Lv1〜5、CONTINUE恋人版 | `confession.json`、`remake/data/lover.json`、`lover_events.json`、`continue-premium.js` |
 | C12 | 心得の盤の授業（台本つき） | `growth-board-data.js` の `LESSONS`＋`growth_lessons.json` |

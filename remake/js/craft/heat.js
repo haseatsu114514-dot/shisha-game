@@ -1,3 +1,4 @@
+import { usesVersusBalance } from "./versus-balance.js";
 // 炭焼き（master_spec 第2部 §2）
 // オレンジに焼け上がった炭がフラッシュしたら、タッチして取る。
 import { el, sleep, clamp, rand } from "../core/util.js";
@@ -104,9 +105,12 @@ function heatAdvice(res) {
 export async function burnCoals(cs, panel, { count = 3, compact = false, onPick = null } = {}) {
   const tutorial = cs.mode === "tutorial";
   const types = coalTypes(cs, count);
-  const justSec = coalJustSeconds(skill.window(cs), tutorial, state?.goods || []);
-  const baseJustSec = coalJustSeconds(skill.window(cs) / (1 + 0.45 * effectTier("sense")), tutorial, state?.goods || []);
-  const plainBase = coalJustSeconds(skill.window(cs) / (1 + 0.45 * effectTier("sense")), tutorial, []);
+  const versusBalance = usesVersusBalance(cs);
+  const multiplier = skill.window(cs);
+  const baseWindow = multiplier / (1 + 0.45 * effectTier("sense"));
+  const justSec = coalJustSeconds(multiplier, tutorial, state?.goods || [], versusBalance);
+  const baseJustSec = coalJustSeconds(baseWindow, tutorial, state?.goods || [], versusBalance);
+  const plainBase = coalJustSeconds(baseWindow, tutorial, [], versusBalance);
   const clarity = skill.clarity(cs);
 
   await waitBenchReady(cs, "heat", { count });
@@ -133,7 +137,7 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
 
   const pick = (c, elapsedSeconds = (gameClock.now() - t0) / 1000, automatic = false) => {
     if (c.picked || finished || t0 === null || gameClock.paused) return;
-    const timing = evaluateCoalTiming(elapsedSeconds, c.tj, justSec, { automatic });
+    const timing = evaluateCoalTiming(elapsedSeconds, c.tj, justSec, { automatic, versusBalance });
     const g = timing.phase;
     c.p = elapsedSeconds / c.tj;
     c.picked = g;
@@ -206,7 +210,7 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
       if (c.picked) continue;
       c.p = t / c.tj;
       const jw = justSec / c.tj;
-      const ph = phaseOf(c.p, jw);
+      const ph = versusBalance ? phaseOf(t, justSec, c.tj) : phaseOf(c.p, jw);
       const n = c.node;
       // 一時停止中は進まない制作の時計を使う。取り頃の合図にかぶせない。
       if (c.p >= c.nextEmber && c.p < .94) {
@@ -219,7 +223,7 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
       c.phase = ph;
       if (n) {
         if (n.dataset.phase !== ph) n.dataset.phase = ph;
-        // 洞察★: ジャスト直前に「察」の札を表示する
+        // ジャスト直前に「察」の札を表示する
         const soon = clarity > 0 && ph === "pre" && c.p > 1 - 0.1 * clarity;
         if (n.classList.contains?.("soon") !== soon) n.classList.toggle("soon", soon);
         if (effectVisible("insight") && soon && !n.querySelector(".effect-badge")) n.append(effectBadge("insight", "察"));

@@ -330,7 +330,7 @@
         },
         {
           "sender": "minto",
-          "text": "渡したいものがあるの お店の棚には並べられない 私の個人的なもの"
+          "text": "話したいことがあるの お店では言えない 私の個人的な話"
         }
       ],
       "accept_event": "ch1_minto_bond_finale",
@@ -339,7 +339,7 @@
       "reminder_replaces_opening": true,
       "decline_response": {
         "sender": "minto",
-        "text": "……うん わかった ちゃんと取っておくね 渡せる日が来るまで"
+        "text": "……うん わかった ちゃんと取っておくね 話せる日が来るまで"
       }
     },
     {

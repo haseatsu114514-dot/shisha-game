@@ -214,7 +214,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "俺は 空の杯を手の中で少し回した"
+          "text": "俺は 少し考えてから口を開いた"
         },
         {
           "speaker": "hajime",
@@ -616,7 +616,7 @@
         {
           "speaker": "sheikh",
           "face": "normal",
-          "text": "白くなった「角から返す 黒いところが残るうちは 触らない」だそうだ"
+          "text": "「白くなった角から返す 黒いところが残るうちは 触らない」だそうだ"
         },
         {
           "speaker": "sheikh",
@@ -840,12 +840,12 @@
         {
           "speaker": "sheikh",
           "face": "normal",
-          "text": "この器は この店に預けてある 旅装で来る時だけ使う"
+          "text": "次からは 君が来た時も この器を出すように言ってある"
         },
         {
           "speaker": "hajime",
           "face": "surprise",
-          "text": "え……でも 今日は俺も一緒に"
+          "text": "え……俺にも ですか"
         },
         {
           "speaker": "sheikh",
@@ -860,7 +860,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "王族の席なのに 預けておいたのは この路地裏なんですね"
+          "text": "王族の器なのに 預けてあるのは この路地裏なんですね"
         },
         {
           "speaker": "sheikh",
@@ -1038,7 +1038,7 @@
         {
           "speaker": "sheikh",
           "face": "smile",
-          "text": "ハジメへ 路地裏の棚に 葡萄の缶の隣が一つ分 空いた"
+          "text": "ハジメへ 路地裏の棚の 葡萄の缶の隣が一つ分 空いた"
         },
         {
           "speaker": "sheikh",

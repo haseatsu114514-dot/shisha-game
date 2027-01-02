@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {uiIcon} from '../js/core/ui-icons.js';
 const source = fs.readFileSync(new URL('../js/motions/lime.js', import.meta.url), 'utf8');
 async function fixture(width, height, fail = false) {
   const context = vm.createContext({console});
@@ -15,7 +16,7 @@ async function fixture(width, height, fail = false) {
   const values = {
     'util.js': {el, sleep:async()=>{if(fail) throw Error('animation failure');}}, 'state.js':{state:{}},
     'data.js':{DB:{}, displayName:()=> 'なる', limeAccountName:()=> 'なる', faceIconUrl:()=> 'existing-face'},
-    'lime-icons.js':{customLimeIconUrl:()=> null},
+    'lime-icons.js':{customLimeIconUrl:()=> null}, 'ui-icons.js':{uiIcon},
     'ui.js':{imageReady:async()=>true, withSceneLoading:(task)=>task}, 'audio.js':{SE:{phone(){phones++;}}},
     'transition-kit.js':{svg:el,move:async()=>{ transforms.push(scene?.style.transform); }},
     'mg-kit.js':{MG_EASE:{out:'out',in:'in',inOut:'inOut',back:'back'},motionVariant:()=> 'a'},

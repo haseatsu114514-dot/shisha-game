@@ -34,6 +34,7 @@
 .trpg-trial-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .trpg-trial-score { display: flex; align-items: center; gap: 20px; margin: 14px 0; font-size: 30px; color: #ffe6a3; }
 .trpg-trial-die { font-size: 48px; line-height: 1; }
+.trpg-trial-die svg { width: 1em; height: 1em; display: block; }
 .axe-bar-menu .axe-bar-divisions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; margin: 10px auto 0; max-width: 760px; font-size: 13px; line-height: 1.4; }
 .axe-bar-menu .axe-bar-divisions .btn { min-height: 32px; padding: 4px 12px; }
 .axe-bar-menu .axe-bar-divisions .btn[aria-pressed="true"] { border-color: #e8b772; background: rgba(204,150,77,.22); color: #ffe3b5; }

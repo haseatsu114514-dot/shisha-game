@@ -55,7 +55,7 @@ export const timerView = {
     ];
     return [...lines.map((say) => ({ target: "ctrl", say })), ...extra];
   },
-  create({ sync, cs, presetMinutes = steamPresets() }) {
+  create({ sync, cs, presetMinutes = steamPresets(cs) }) {
     const versus = cs?.practiceKind === "versus";
     let panel = null, sig = "", started = false, seconds = 0;
     let shownDigits = "";
@@ -64,33 +64,31 @@ export const timerView = {
       style: { left: pc(KTIMER.lcd[0]), top: pc(KTIMER.lcd[1]), width: pc(KTIMER.lcd[2]), height: pc(KTIMER.lcd[3]) } });
     const digitGroups = [...lcd.querySelectorAll("g")];
     const keys = {};
-    for (const [id, [x, y, w, h, fs]] of Object.entries(KTIMER.keys)) {
-      // 水煙VSは押すとすぐ雑念回避へ進む。実機の「ストップ」は使わない。
-      const captions = versus && INCREMENTS[id] ? ["＋" + INCREMENTS[id]]
-        : versus && id === "start" ? ["スタート"] : KEY_TEXT[id];
+    // 水煙VSの本体は表示専用。キーの場所で蒸らし後の予想と実際に避ける秒数を見比べる。
+    const forecast = versus && el("strong");
+    const duration = versus && el("span");
+    if (!versus) for (const [id, [x, y, w, h, fs]] of Object.entries(KTIMER.keys)) {
       keys[id] = el(`button.vtc-kt.vtc-kt-${id}`, { type: "button",
-        "aria-label": versus && INCREMENTS[id] ? INCREMENTS[id] + "足す" : null,
         dataset: { key: id, test: `vt-timer-key-${id}` },
         style: { left: pc(x), top: pc(y), width: pc(w), height: pc(h), fontSize: `${fs}cqw` } },
-        captions.flatMap((line, i) => (i ? [el("br"), line] : [line])));
+        KEY_TEXT[id].flatMap((line, i) => (i ? [el("br"), line] : [line])));
     }
     const ktimer = el("div.vtc-ktimer", { style: { "--ar": String(KTIMER.ar[0] / KTIMER.ar[1]), aspectRatio: `${KTIMER.ar[0]} / ${KTIMER.ar[1]}` } }, [
       el("img", { src: imgFileUrl("ui/vertical-craft/ui-ktimer-tall.webp"), alt: "", draggable: "false" }), lcd, ...Object.values(keys),
+      versus && el("div.vtc-timer-forecast", { role: "status" }, ["蒸らし後の目安", forecast, duration]),
     ]);
-    const shorten = el("button.vtc-shorten", { type: "button", hidden: true, dataset: { test: "vt-timer-shorten" } });
+    const shorten = !versus && el("button.vtc-shorten", { type: "button", hidden: true, dataset: { test: "vt-timer-shorten" } });
     const stage = el("div.vtc-timer", [ktimer]);
     const pic = el("div.vtc-timer-pic", [stage, shorten]);
     const presets = presetMinutes.map((m) => el("button.vtc-preset", { type: "button", text: `${m}分`, dataset: { key: `p${m}`, test: `vt-timer-preset-${m}` } }));
-    const presetReset = el("button.vtc-preset.reset", { type: "button", text: "リセット", dataset: { key: "reset", test: "vt-timer-preset-reset" } });
+    const presetReset = !versus && el("button.vtc-preset.reset", { type: "button", text: "リセット", dataset: { key: "reset", test: "vt-timer-preset-reset" } });
     const presetRow = el("div.vtc-presets", [...presets, presetReset]);
     const round = (key, label, text, lab) => el(`button.vtc-ok.vtc-t-${key}`, { type: "button", "aria-label": label, dataset: { key, test: `vt-timer-${key}` } }, [
       el("span.vtc-ok-t", { text }), lab ? el("small.vtc-lab", { text: lab }) : null,
     ]);
-    const tMin = round("min", INCREMENTS.min + "足す", "分", "＋" + INCREMENTS.min);
-    const tSec = round("sec", INCREMENTS.sec + "足す", "秒", "＋" + INCREMENTS.sec);
+    const tMin = !versus && round("min", INCREMENTS.min + "足す", "分", "＋" + INCREMENTS.min);
+    const tSec = !versus && round("sec", INCREMENTS.sec + "足す", "秒", "＋" + INCREMENTS.sec);
     const tStart = round("start", "スタート", "スタート");
-    const duration = versus && el("small.vtc-lab", { hidden: true });
-    if (duration) tStart.append(duration);
     const ctrl = el("div.vtc-timer-ctrl", [presetRow, tMin, tSec, tStart]);
 
     const hitMotion = new Map();
@@ -100,8 +98,8 @@ export const timerView = {
       if (!kt) return;
       hitMotion.get(key)?.cancel();
       hitMotion.set(key, kt.animate([
-        { ...(versus ? { filter: "brightness(.82)" } : { backgroundColor: "#0003" }), transform: "translate(-50%, calc(-50% + 0.25cqw))" },
-        { ...(versus ? { filter: "none" } : { backgroundColor: "transparent" }), transform: "translate(-50%, -50%)" },
+        { backgroundColor: "#0003", transform: "translate(-50%, calc(-50% + 0.25cqw))" },
+        { backgroundColor: "transparent", transform: "translate(-50%, -50%)" },
       ], { duration: 200, easing: "ease-out" }));
     };
     function press(key) {
@@ -113,14 +111,14 @@ export const timerView = {
       step.press(key);
       sync();
     }
-    for (const button of [...Object.values(keys), ...presets, presetReset, tMin, tSec, tStart]) {
+    for (const button of [...Object.values(keys), ...presets, presetReset, tMin, tSec, tStart].filter(Boolean)) {
       button.addEventListener("click", () => press(button.dataset.key));
     }
-    shorten.addEventListener("click", () => press("shorten"));
+    if (shorten) shorten.addEventListener("click", () => press("shorten"));
 
     return {
       pic, ctrl,
-      spots: { timer: ktimer, lcd, dial: [tMin, tSec], presets: presetRow, set: [presetRow, tMin, tSec], start: tStart },
+      spots: { timer: ktimer, lcd, dial: versus ? presetRow : [tMin, tSec], presets: presetRow, set: versus ? presetRow : [presetRow, tMin, tSec], start: tStart },
       // 大会とリハーサルは、本編も練習の決まった時間を案内しない（craft/session.js の explainStepOnce）。
       // 雨の日は、湿気で熱が入りにくい（RNY02。蒸らし後の温度が晴れの日より低い）ので、長めに蒸らすよう言う
       coach: (bench) => {
@@ -146,11 +144,9 @@ export const timerView = {
         const next = JSON.stringify([clock, state, step?.canShorten, step?.shortened, started]);
         if (next === sig) return;
         sig = next;
-        if (duration) {
-          const show = !state.start && step?.dodgeSeconds > 0;
-          duration.hidden = !show;
-          duration.textContent = show ? "約" + step.dodgeSeconds + "秒" : "";
-          tStart.setAttribute("aria-label", show ? "スタート、回避は" + duration.textContent : "スタート");
+        if (versus) {
+          forecast.textContent = step?.forecast?.text ?? "—";
+          duration.textContent = seconds ? `雑念回避　約${step.dodgeSeconds}秒` : "下の時間を選択";
         }
         const digits = clock.replace(":", "").padStart(4, "0");
         if (digits !== shownDigits) {
@@ -164,13 +160,13 @@ export const timerView = {
         }
         for (const button of presets) button.setAttribute("aria-pressed", String(seconds === Number(button.dataset.key.slice(1)) * 60));
         for (const [key, off] of Object.entries(state)) {
-          keys[key].disabled = off || started;
-          const button = { min: tMin, sec: tSec, start: tStart }[key];
+          if (keys[key]) keys[key].disabled = off || started;
+          const button = { min: tMin, sec: tSec, start: tStart, reset: presetReset }[key];
           if (button) button.disabled = off || started;
         }
-        presetReset.disabled = state.reset || started;
         for (const button of presets) button.disabled = started;
         // 慣れた人だけの「雑念回避を短めにする」（本編の steam-shorten。初回・チュートリアルには無い）
+        if (!shorten) return;
         shorten.hidden = !step?.canShorten;
         if (step?.canShorten) {
           const on = !!step.shortened;

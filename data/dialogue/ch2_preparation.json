@@ -65,24 +65,12 @@
             "text": "俺 つい台ばっかり見ちゃって 次は 相手の顔も見てみます"
           },
           {
-            "type": "apply",
-            "stats": {
-              "charm": 1
-            }
-          },
-          {
             "speaker": "ageha",
             "face": "normal",
             "text": "そそ！ ずっと見つめるのはダメだけどね 困ってたら声かけるくらいで"
           }
         ],
         "b": [
-          {
-            "type": "apply",
-            "stats": {
-              "insight": 1
-            }
-          },
           {
             "speaker": "ageha",
             "face": "normal",
@@ -188,12 +176,6 @@
       "branches": {
         "a": [
           {
-            "type": "apply",
-            "stats": {
-              "technique": 1
-            }
-          },
-          {
             "speaker": "kumicho",
             "face": "normal",
             "text": "ああ 俺の真似だけじゃ あんちゃんの卓には合わねえ 実際に手を伸ばしてみな"
@@ -205,12 +187,6 @@
           }
         ],
         "b": [
-          {
-            "type": "apply",
-            "stats": {
-              "insight": 1
-            }
-          },
           {
             "speaker": "kumicho",
             "face": "normal",
@@ -325,12 +301,6 @@
       "branches": {
         "a": [
           {
-            "type": "apply",
-            "stats": {
-              "sense": 1
-            }
-          },
-          {
             "speaker": "kuraudo",
             "face": "normal",
             "text": "……俺も 最初は知らなかった 好きになってから覚えた"
@@ -342,12 +312,6 @@
           }
         ],
         "b": [
-          {
-            "type": "apply",
-            "stats": {
-              "insight": 1
-            }
-          },
           {
             "speaker": "kuraudo",
             "face": "normal",
@@ -1437,7 +1401,7 @@
         {
           "speaker": "customer",
           "face": "surprise",
-          "text": "…こうですか"
+          "text": "……こうですか"
         },
         {
           "speaker": "ageha",
@@ -2020,7 +1984,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "炭も 着けたてより 少し置いた方が落ち着きます"
+          "text": "炭も 点けたてより 少し置いた方が落ち着きます"
         },
         {
           "speaker": "kuraudo",

@@ -137,12 +137,6 @@
           "text": "いつものからかう声なのに クリップボードを取らずに返事を待っていた"
         },
         {
-          "type": "apply",
-          "stats": {
-            "insight": 1
-          }
-        },
-        {
           "type": "choice",
           "prompt": "会いに来る理由について聞かれている",
           "id": "bond_q1_rio",
@@ -512,6 +506,11 @@
           "text": "……次は 俺が疲れてなくても その一台でいい"
         },
         {
+          "speaker": "hajime",
+          "face": "normal",
+          "text": "……はい ありがとうございます"
+        },
+        {
           "speaker": "sumi",
           "face": "normal",
           "text": "明日も頼むぞ 俺が客の時は また「お任せ」だ"
@@ -554,12 +553,6 @@
         {
           "type": "hide_cg",
           "portrait_only": true
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "technique": 2
-          }
         }
       ]
     },
@@ -612,7 +605,7 @@
         {
           "speaker": "hajime",
           "face": "surprise",
-          "text": "それ 俺に話すこと？"
+          "text": "え その話 俺に？"
         },
         {
           "speaker": "naru",
@@ -673,12 +666,6 @@
           "speaker": "naru",
           "face": "smile",
           "text": "半分な"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "insight": 2
-          }
         }
       ],
       "branches": {
@@ -847,7 +834,7 @@
         {
           "speaker": "adam",
           "face": "normal",
-          "text": "そして これを見せよう"
+          "text": "そして これを授ける"
         },
         {
           "speaker": "adam",
@@ -964,12 +951,6 @@
           "speaker": "",
           "face": "",
           "text": "七頁目まで読み返して 紙の束を木箱に戻した 帰りの信号待ちで 最後の一行をそらんじた"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "guts": 2
-          }
         }
       ],
       "branches": {
@@ -1124,12 +1105,6 @@
           "char_id": "tsumugi",
           "next_true": "lover",
           "next_false": "check"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "sense": 2
-          }
         }
       ],
       "branches": {
@@ -1300,12 +1275,12 @@
         {
           "speaker": "minto",
           "face": "ura_normal",
-          "text": "お店の「みんと」の羽ね 私が選んだの"
+          "text": "お店の『みんと』の羽ね 私が選んだの"
         },
         {
           "speaker": "minto",
           "face": "ura_normal",
-          "text": "衣装の写真 作ってくれる人に送ったの ……羽の先まで そっくりでしょ"
+          "text": "見本の写真 何枚も見くらべて ……羽の先まで こだわったの"
         },
         {
           "speaker": "hajime",
@@ -1335,7 +1310,7 @@
         {
           "speaker": "minto",
           "face": "ura_normal",
-          "text": "だから 今日は「みんと」じゃなくて 栞として お礼を言いたくて"
+          "text": "だから 今日は『みんと』じゃなくて 栞として お礼を言いたくて"
         },
         {
           "speaker": "",
@@ -1352,12 +1327,6 @@
           "char_id": "minto",
           "next_true": "lover",
           "next_false": "check"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "charm": 2
-          }
         }
       ],
       "branches": {
@@ -1465,7 +1434,7 @@
           {
             "speaker": "minto",
             "face": "ura_normal",
-            "text": "次はお店で 「みんと」に作ってね 素の私も 連れてくから"
+            "text": "次はお店で 『みんと』に作ってね 素の私も 連れてくから"
           },
           {
             "speaker": "",
@@ -1511,7 +1480,7 @@
           "speaker": "rio",
           "face": "normal",
           "beat": 500,
-          "text": "……個人から 君への話 それだけ"
+          "text": "……仕事じゃなくて 私個人の話 それだけ"
         },
         {
           "speaker": "hajime",
@@ -1588,12 +1557,6 @@
           "char_id": "rio",
           "next_true": "lover",
           "next_false": "check"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "insight": 2
-          }
         }
       ],
       "branches": {
@@ -1701,12 +1664,12 @@
           {
             "speaker": "hajime",
             "face": "smile",
-            "text": "ありがとうございます 大事に覚えます"
+            "text": "ありがとうございます 覚えておきます"
           },
           {
             "speaker": "rio",
             "face": "normal",
-            "text": "うん 仕事仲間からの話ってことで 大事に覚えててね"
+            "text": "うん 仕事仲間からの話ってことで ちゃんと覚えててね"
           },
           {
             "speaker": "",

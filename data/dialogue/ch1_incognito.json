@@ -20,14 +20,12 @@
       "branches": {
         "honest": [
           { "speaker": "hajime", "face": "normal", "text": "甘さの輪郭をはっきりさせたくて 熱は 少し控えめにしてます" },
-          { "speaker": "???", "face": "smile", "text": "……なるほどね 言ったとおりの味がする それ ちゃんとすごいことだよ" },
-          { "speaker": "", "face": "", "text": "……【洞察】が上がった。" }
+          { "speaker": "???", "face": "smile", "text": "……なるほどね 言ったとおりの味がする それ ちゃんとすごいことだよ" }
         ],
         "brag": [
           { "speaker": "hajime", "face": "smug", "text": "全部計算です ……ま うちの若手だと 俺が一番うまいんで" },
           { "speaker": "", "face": "", "text": "言った瞬間 男の人の手が止まった 「ふうん」……それきり 何も聞かれなかった" },
-          { "speaker": "hajime", "face": "normal", "text": "（……なんで盛ったんだろう 俺 別に 嘘じゃないけど）" },
-          { "speaker": "", "face": "", "text": "……【根性】が少し上がった。" }
+          { "speaker": "hajime", "face": "normal", "text": "（……なんで盛ったんだろう 俺 別に 嘘じゃないけど）" }
         ]
       }
     },
@@ -42,8 +40,7 @@
         { "speaker": "", "face": "", "text": "急かさず 話しかけず 気づけば こっちまで呼吸が深くなっていた" },
         { "speaker": "???", "face": "smile", "text": "……うん おいしいねえ" },
         { "speaker": "hajime", "face": "smile", "text": "（……なんだろう 今の一言 やけに染みるな）" },
-        { "speaker": "", "face": "", "text": "男性は丁寧に頭を下げて 静かに店を出ていった" },
-        { "speaker": "", "face": "", "text": "……【センス】が上がった。" }
+        { "speaker": "", "face": "", "text": "男性は丁寧に頭を下げて 静かに店を出ていった" }
       ]
     },
     {
@@ -57,7 +54,7 @@
         { "speaker": "", "face": "", "text": "あの日のハンチング帽を思い出す ……そうか あの人だったんだ" },
         { "type": "motion", "id": "c_station_judges" },
         { "speaker": "", "face": "", "text": "その夜 記事を読んだスミさんが 給料とは別に売上ボーナスを渡してくれた" },
-        { "type": "apply", "stats": { "charm": 3 }, "money": 5000 }
+        { "type": "apply", "money": 5000 }
       ]
     }
   ]
