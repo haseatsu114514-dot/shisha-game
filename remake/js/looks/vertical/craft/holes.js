@@ -10,7 +10,7 @@ import { imgFileUrl } from "../../../core/img-file.js";
 import { el } from "../../../core/util.js";
 import { onDrawScale, drawLabel } from "../../../core/judge-preferences.js";
 import { drawResistance } from "../../../craft/draw-feel.js";
-import { PRESS, RINGS, STANDARD_OPENINGS, foilWarmupLevel } from "../../../craft/holes_logic.js";
+import { PRESS, RINGS, foilWarmupLevel } from "../../../craft/holes_logic.js";
 import { HOLE_TEMPLATES, DEFAULT_HOLE_TEMPLATE, ringsForTemplate } from "../../../craft/holes_templates.js";
 import { TUTORIAL_STEP_HELP } from "../../../craft/bench-ui.js";
 import { sayLines, speech } from "./tutorial.js";
@@ -63,15 +63,14 @@ function patternSvg(id) {
   return `<svg class="vtc-ht-mark" viewBox="0 0 48 48" aria-hidden="true"><circle class="vtc-ht-disc" cx="24" cy="24" r="21"/>${dots}</svg>`;
 }
 
-// ガイドと実際の選択肢で同じ配置図・効果を使う。24穴は今の吸い感を変えない。
+// ガイドと実際の選択肢で同じ配置図・効果を使う。大きな字は本編と同じ「軽くする・普通・重くする」、数は下に添える。
 function fillFoilCard(card, template) {
-  const { counts } = template;
+  const { counts, feel, label } = template;
   const total = Object.values(counts).reduce((sum, n) => sum + n, 0);
-  const feel = total > STANDARD_OPENINGS ? "軽く" : total < STANDARD_OPENINGS ? "重く" : "そのまま";
   const heat = ["遅い", "標準", "早い"][foilWarmupLevel({ ...counts, total }) + 1];
-  card.setAttribute("aria-label", `${template.label}。吸い感は${feel}。温まりは${heat}`);
-  card.append(el("b", `${total}穴`),
-    el("span.vtc-pack-stat", ["吸い感", el("strong", feel)]),
+  card.setAttribute("aria-label", `${feel}。${label}。温まりは${heat}`);
+  card.append(el("b", feel),
+    el("span.vtc-pack-stat", ["穴の数", el("strong", String(total))]),
     el("span.vtc-pack-stat", ["温まり", el("strong", heat)]));
 }
 
