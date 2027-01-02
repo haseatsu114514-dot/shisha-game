@@ -74,11 +74,11 @@ export function intro(rival) {
   preload(rival.id === TRUE_FINAL.id
     ? ["lose", "win"].map(pose => selectionPortrait(rival.id, pose))
     : [victory, loss[0]].map(([id, , face]) => actorSource(portraitInfo(id, face))), 0);
-  return play(rival, withGuest(rival, lines, "talk"), { leap: "バトルへ", introduce: true, ready });
+  return play(rival, withGuest(rival, lines, "talk"), { back: "相手選択へ", leap: "バトルへ", introduce: true, ready });
 }
 
 /** 初めての勝負で、水入れを教わる前に。店の会話を飛ばしても、誰が教えるのかは必ず分かるようにする。 */
-export const meetCoach = rival => play(rival, openingLines(coach.hello, coach.brief), { leap: "水入れへ", debut: true });
+export const meetCoach = rival => play(rival, openingLines(coach.hello, coach.brief), { back: "機材選択へ", leap: "水入れへ", debut: true });
 
 export const beforeVote = rival => play(rival, coach.vote, { leap: "投票へ" });
 
@@ -360,9 +360,9 @@ const LEAP_ICON = '<svg class="vt-ic" viewBox="0 0 24 24" aria-hidden="true"><pa
 /**
  * 会話を一場面。leap＝全部とばすボタンの行き先、introduce＝店主とはじめも、初めて話すときに肩書きを出す、
  * debut＝最初の立ち絵をゆっくり見せる、ready＝先に用意した一枚目、title＝幕が上がる前に暗い画面へ出す一行。
- * 最後の一枚まで進めた時だけ true を返す（とばした時は false）。
+ * 最後まで読めば true、とばせば false。勝負前に back の行き先へ戻るときだけ null。
  */
-async function play(rival, lines, { leap, introduce = false, debut = false, ready = null, brief = false, title = "" }) {
+async function play(rival, lines, { back, leap, introduce = false, debut = false, ready = null, brief = false, title = "" }) {
   // 立ち絵は少し先の台詞の分だけ用意する。全員ぶんを一度に頼むと、いま話す人の絵が後回しになる。
   const cast = [];
   function summon(last) {
@@ -410,6 +410,9 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
   frame.root.hidden = false;
   frame.root.dataset.scene = "vn";
   // 絵のタップは台詞送りなので、とばすボタンは絵の外（外枠の直下）に置く。
+  if (back) frame.root.append(el("button.sv-story-back", {
+    type: "button", text: back, onclick: () => dialog.close("back"),
+  }));
   if (!brief) frame.root.append(el("button.vt-chip.vs-story-leap", {
     type: "button", "aria-label": "会話をとばして" + leap, onclick: () => dialog.close(),
   }, [el("span", leap), el("i", { html: LEAP_ICON })]));
@@ -569,5 +572,5 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
     stopWatching();
     dialog.remove();
   }
-  return dialog.returnValue === READ;
+  return dialog.returnValue === "back" ? null : dialog.returnValue === READ;
 }

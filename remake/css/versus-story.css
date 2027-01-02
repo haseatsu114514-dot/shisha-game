@@ -570,6 +570,17 @@
   z-index: -1;
 }
 .vs-story .vs-story-leap .vt-ic { display: block; }
+.vs-story .vt-shell > .sv-story-back {
+  position: absolute;
+  z-index: 6;
+  top: var(--story-top);
+  left: 2cqw;
+  width: 27cqw;
+  height: max(calc(4.4 * var(--u)), 44px / var(--sv-scale));
+}
+.vs-story .vt-shell:has(.sv-story-back) .vt-hud { left: 30cqw; }
+.vs-story .vt-shell:has(.sv-story-back) .vt-where::before { display: none; }
+.vs-story .vt-shell:has(.sv-story-back) .vt-where b { font-size: 4cqw; }
 
 /* 顔札と本文を一枚の紙にまとめる。窓の角だけを落とし、顔と影は切らない。 */
 .vs-story .vs-story-lines {
