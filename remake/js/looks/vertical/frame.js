@@ -8,7 +8,8 @@ import { UI_ICONS, uiIcon } from "../../core/ui-icons.js";
 import { state } from "../../core/state.js";
 import { currentCity } from "../../core/city-locations.js";
 import { equippedSkin } from "../../core/tool-skins.js";
-import { sourceVisible } from "../../core/portrait-mode.js";
+import { bindSmokeMirror } from "../../core/transitions.js";
+import { stageParked, sourceVisible } from "../../core/portrait-mode.js";
 import { el } from "../../core/util.js";
 import { dotVerticalFocus } from "../../core/dot-art.js";
 import { addHomeWindowRain, frameHeldRig, lightHomeRig } from "./home-light.js";
@@ -335,6 +336,20 @@ export function mirrorBackground(host, scene = {}, node = liveBackground()) {
     copy.classList.toggle("out", node.classList.contains("out"));
     copy.style.setProperty("--opening-scale", Math.max(host.clientWidth / 1280, host.clientHeight / 720));
     return "";
+  }
+  // 台詞待ちの覆いに移ると会話の背景は外れる。現在の表示先で幕を受け取る。
+  if (node && stageParked() && host.parentElement?.classList.contains("vt-pic")) {
+    bindSmokeMirror(node, (source, haze) => {
+      if (!host.isConnected || host.hidden || !host.firstElementChild || source !== liveBackground()) return null;
+      const old = el("div.vt-bg");
+      old.append(...host.childNodes);
+      host.after(old);
+      if (haze) old.after(haze);
+      source.remove();
+      host.dataset.sig = "";
+      mirrorBackground(host, scene);
+      return old;
+    });
   }
   const cs = node ? getComputedStyle(node) : null;
   const art = node?.querySelector(":scope > svg.scene-art");

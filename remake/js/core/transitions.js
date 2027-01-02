@@ -142,6 +142,12 @@ export async function smokeOut(node, ms = 780, { reverse = false } = {}) {
 /** smokeOut の逆。消えている node を煙の形で現す */
 export const smokeIn = (node, ms = 780) => smokeOut(node, ms, { reverse: true });
 
+// 縦専用の会話では、背景の実体が #bg の外にある。前の一枚だけを幕へ受け渡す。
+const smokeMirrors = new WeakMap();
+export function bindSmokeMirror(source, take) {
+  if (source) smokeMirrors.set(source, take);
+}
+
 /**
  * 煙のにじみの幕。覆わないので covered はすぐ解決し、ui.setBg が次の背景を前の背景の下に置いて dissolve() で前の背景を渡す。
  * release() で前の背景を煙の形にほどいて消す。通常 約0.8秒、SKIP中・短い幕（brief）は 約0.42秒、
@@ -157,6 +163,7 @@ function smokeCurtain(host, { fast = false, reduced = false } = {}) {
   const unhold = holdKeys();
   host.append(node);
   const covered = nextFrame();
+  let mirror = null;
   let olds = [];
   let released = false;
   return {
@@ -170,11 +177,14 @@ function smokeCurtain(host, { fast = false, reduced = false } = {}) {
         await covered;
         // 次の背景・画面・台詞を描いてから、前の背景をほどき始める。
         await nextFrame(); await nextFrame();
-        const old = olds.at(-1);
+        const source = olds.at(-1);
         olds.slice(0, -1).forEach((o) => o.remove());
-        if (!old) return;
+        if (!source) return;
+        const quiet = calmFlash();
+        mirror = smokeMirrors.get(source)?.(source, quiet ? null : haze);
+        const old = mirror || source;
         old.dataset.dissolving = "1";
-        if (!masked) {
+        if (!masked || (mirror && quiet)) {
           await move(old, [{ opacity: 1 }, { opacity: 0 }], ms, { easing: "ease" });
         } else {
           const mask = `url("${art.a}"), url("${art.b}")`;
@@ -197,6 +207,8 @@ function smokeCurtain(host, { fast = false, reduced = false } = {}) {
         }
         old.remove();
       } finally {
+        mirror?.remove();
+        haze?.remove();
         olds.forEach((o) => o.isConnected && o.remove());
         node.remove();
         unhold();
