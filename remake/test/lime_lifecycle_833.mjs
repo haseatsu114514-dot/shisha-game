@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { uiIcon } from '../js/core/ui-icons.js';
 
 const read = path => fs.readFileSync(new URL(path, import.meta.url), 'utf8');
 const sources = {
@@ -50,6 +51,7 @@ async function fixture({ waitAt = null, faceReady = true } = {}) {
     'util.js': { el, sleep: async () => {}, nextFrame: async () => wait('frame') },
     'data.js': { DB: {}, displayName: () => 'なる', limeAccountName: () => 'なる', faceIconUrl: () => 'existing-face' },
     'lime-icons.js': { customLimeIconUrl: () => null },
+    'ui-icons.js': { uiIcon },
     'ui.js': { imageReady: async () => { counters.images++; await wait('image'); return faceReady; }, loadingNotice: () => ({}), withSceneLoading: (task) => task },
     'module-loading.js': { withLoadingNotice: async (task, _opts) => await task, LOADING_NOTICE_DELAY_MS: 500 },
     'audio.js': { SE: { phone() { counters.phones++; } } },
