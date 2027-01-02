@@ -2835,18 +2835,24 @@ export function playBgm(key, { resumeFading = false, continueCraft = false } = {
       if (!isCurrent()) return;
       elFades.get(a)?.(false);
       retiringBgm.delete(a);
-      const prevSrc = reusableTrackActive ? a.src : "";
+      const prevSrc = a.src || "";
+      // タイトル曲は entry.js が開いた瞬間から同じ要素で鳴らしている場合がある。
+      // そのまま引き継ぎ、src の差し替えで頭に戻したり音量を落としたりしない。
+      const sameTitle = key === "bgm_vs_title"
+        && prevSrc.split(/[?#]/)[0].endsWith("/bgm_vs_title.mp3");
       a.preload = "auto";
       a.muted = bgmSilences > 0;
       a.loop = key !== "bgm_staff_roll";
-      a.volume = 0;
+      if (!sameTitle) a.volume = 0;
       resetBgmTempo();
       a.playbackRate = key === "bgm_continue_urgent" && !packed ? 1.08 : 1;
       a.preservesPitch = keepBgmPitch(key);
       // VS選択曲は初回タップで解禁した同じ要素に渡す。次の店へ進めば残りの取得も止める。
-      a.src = (key === "bgm_vs_select" || key === "bgm_vs_duel") && /\.mp3$/i.test(sourceUrl) ? streamMp3(a, sourceUrl, key) : sourceUrl;
+      if (!sameTitle) {
+        a.src = (key === "bgm_vs_title" || key === "bgm_vs_select" || key === "bgm_vs_duel") && /\.mp3$/i.test(sourceUrl) ? streamMp3(a, sourceUrl, key) : sourceUrl;
+      }
       reusableTrackActive = true;
-      if (prevSrc && prevSrc !== sourceUrl) releasePacked(prevSrc);
+      if (prevSrc && prevSrc !== sourceUrl && !sameTitle) releasePacked(prevSrc);
       start();
     };
     if (cached && !cached.loaded && key === "title" && !packed) {

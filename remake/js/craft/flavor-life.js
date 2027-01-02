@@ -26,8 +26,7 @@ export const LEAF_DAMAGE = Object.freeze({
   longSteamFrom: 480,    // ここ（8分）までは長時間蒸らしのダメージ増がない。
   longSteamTo: 600,      // 10分で蒸らしダメージ倍率が最大。
   longSteamMult: 1.5,    // 10分蒸らしでの過吸いダメージ倍率。
-  versusSecondsPerStep: 20, // VSは8分を超えた時間だけ、20秒あたり1段階傷む。
-  versusQualityLoss: 20,   // VSの完成品質から、消耗率に比例して最大20点引く。
+  versusQualityLoss: 60,   // VSは葉HPが半分で完成品質−30点。5工程平均では−6点。
   // 調整の炭替え（2026-12-11 オーナー「一気に4個変えても大幅に温度は上がるので、大幅な変化は葉っぱへのダメージになる」）。
   // 交換で上がる温度（0〜1の物差し）が swapJumpFrom 以上なら吸いすぎ1回分、そこから swapJumpPerStep 上がるごとにもう1回分、葉を傷める。
   // 目安（標準の焼き炭の上がり幅: 2個≈0.10・3個≈0.20・4個≈0.27）: 3個までは傷まず、4個で吸いすぎ swapHits 回分。
@@ -204,13 +203,12 @@ export function leafHpPercent(leaf) {
   return leaf?.hp === 0 ? 0 : Math.max(1, Math.round(100 * (1 - leafDamageRatio(leaf))));
 }
 
-// 水煙VSの蒸らし予測。配合で容量を決めてから、8分を超えた10秒ごとに半段階傷む。
-// 時間の選び直しで消耗しないよう、確定まではコピーだけを更新する。
-export function versusSteamedLeaf(cs, seconds) {
-  const leaf = ensureFlavorLife({ ...cs, leaf: cs.leaf && { ...cs.leaf } });
-  const extra = Math.max(0, seconds - LEAF_DAMAGE.longSteamFrom);
-  if (extra) applyLeafDamage(leaf, extra / LEAF_DAMAGE.versusSecondsPerStep);
-  return leaf;
+// 端数の傷みも累積してから一度だけ丸める。吸い出し中の札と完成時の採点で共用する。
+export const versusLeafPenalty = leaf => Math.round(LEAF_DAMAGE.versusQualityLoss * leafDamageRatio(leaf));
+
+// 水煙VSは最長8分。蒸らしでは傷めず、確定までは予測用のコピーにだけ配合の容量を適用する。
+export function versusSteamedLeaf(cs) {
+  return ensureFlavorLife({ ...cs, leaf: cs.leaf && { ...cs.leaf } });
 }
 
 /** 配合のグラム比で合成した体力（mix_life）。未設定の葉は既定1.0。高いほど傷みにくい。 */

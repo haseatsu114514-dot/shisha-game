@@ -15,7 +15,7 @@ import { addActivityTutorial } from "../core/activity-tutorial.js";
 const kits = ["silicone_bowl", "hagal_80beat", "suyaki_hagal"]
   .map(id => EQUIPMENT_STYLES.find(style => style.bowl === id));
 const tips = {
-  silicone_bowl: "熱がゆっくり入る\n初めてならこれ！",
+  silicone_bowl: "熱がゆっくり入る\n香りを守りやすい",
   hagal_80beat: "温まったら\nなかなか冷めない",
   suyaki_hagal: "ひと吸いで\n温度が上がりやすい",
 };

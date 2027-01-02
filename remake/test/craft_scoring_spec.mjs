@@ -214,7 +214,7 @@ const standardCup = computeShisha({ ...baseCraftState, tastingVersion: 1, mix: {
 {
   const quality = (practiceKind, dmg, roomMatch = false) => computeShisha({ ...baseCraftState, practiceKind, roomMatch, mix: { lemon: 12 },
     pull: { ...baseCraftState.pull, inRainbow: false, inZone: true }, leaf: { dmg } }).craftQualityRaw;
-  assert.equal(quality("versus", 0) - quality("versus", 6.5), 10);
+  assert.equal(quality("versus", 0) - quality("versus", 6.5), 30); // 葉HP半減で5工程平均が6点低下
   assert.equal(quality("practice", 0), quality("practice", 6.5));
   assert.equal(quality("versus", 0, true), quality("versus", 6.5, true));
   for (const [multiplier, tutorial, expected] of [[1.15, false, .345], [1.4375, false, .43125], [1.05, true, .4725]]) {
