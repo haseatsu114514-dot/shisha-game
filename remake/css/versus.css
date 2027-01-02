@@ -483,6 +483,14 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
 [data-boss="dark_mecha"][data-face="win"] { --x: 57; --y: 24; }
 [data-boss="dark_mecha"][data-face="lose"] { --x: 47; --y: 58; }
 [data-boss="dr_charcoal"] { --x: 43.8; --y: 17; --h: 21.9; }
+/* くじの選手は待機画面で使う表情に合わせる。 */
+[data-boss="sumi"] { --x: 46.2; --y: 17.2; --h: 22.2; }
+[data-boss="samechan"] { --x: 51.9; --y: 19.8; --h: 27.5; }
+[data-boss="rio"] { --x: 47.3; --y: 15.7; --h: 20.4; }
+[data-boss="hiyori"] { --x: 56.7; --y: 27.3; --h: 21; }
+[data-boss="mashiro"] { --x: 49.6; --y: 19.6; --h: 28.9; }
+[data-boss="kumicho"] { --x: 51.8; --y: 17.6; --h: 24.1; }
+[data-boss="ayatori"] { --x: 47.4; --y: 17.4; --h: 22.8; }
 /* 選手のドット絵は外周を髪や服の色に合わせている。濃い二重線にならない影を共用する。 */
 .sv-cast[src*="/versus/dot/"] { --sv-cast-shadow: drop-shadow(.35cqw .6cqw .45cqw #210f3d66); }
 .sv-portrait {
