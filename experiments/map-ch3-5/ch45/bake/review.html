@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第5章 ｜ 東京・ドバイの地図比較</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#151425;color:#fff9ee;font:16px/1.65 system-ui,sans-serif}
+main{max-width:1050px;margin:auto;padding:clamp(12px,3vw,32px)}
+header,nav,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #51485e;padding-bottom:14px}
+h1,h2,p{margin:0}h1{font-size:clamp(20px,3vw,28px);font-family:serif}h2{font-size:19px}
+mark{background:none;color:#f3ce8c;font-size:14px;letter-spacing:.1em}
+button,select{font:inherit;font-size:15px;color:inherit;cursor:pointer;border-radius:8px;border:1px solid #605576;background:#2a273f;padding:8px 13px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #a6e8ff;outline-offset:1px}
+button[aria-pressed=true]{background:#f2ce98;color:#352039;border-color:#f2ce98}
+button:hover,select:hover{border-color:#f2ce98}
+section{display:grid;grid-template-columns:minmax(0,1fr) 294px;gap:24px;margin-top:16px}
+article{touch-action:pan-y;user-select:none;cursor:ew-resize;position:relative;overflow:hidden;aspect-ratio:1;border-radius:10px;background:#231d34;isolation:isolate}
+#pan{position:absolute;aspect-ratio:1}
+#pan.exact img,#pan:not(.exact) canvas{display:none}
+img,canvas{pointer-events:none;display:block;width:100%;height:100%}
+#base{position:absolute;inset:0;pointer-events:none;clip-path:inset(0 50% 0 0)}
+#base img{position:absolute;height:auto}
+#split{position:absolute;top:0;bottom:0;width:2px;background:#fff8de;box-shadow:0 0 3px #261729;pointer-events:none;transform:translateX(-1px)}
+#split:after{content:'◂ ▸';white-space:pre;display:grid;place-items:center;background:#fff7e3;color:#28183d;position:absolute;top:79%;left:50%;transform:translate(-50%,-50%);border-radius:50%;width:34px;height:34px}
+#control{margin-top:8px;display:flex;align-items:center;gap:12px}
+input{width:100%;height:26px;accent-color:#f2ce98;cursor:ew-resize;margin:0}label{white-space:nowrap}
+aside{padding:20px;background:#211e35;border-radius:12px;align-self:start}
+aside p{color:#e3daeb;margin:5px 0 12px}small{display:block;font-size:14px;color:#c3bace;border-top:1px solid #51485e;padding-top:12px}
+nav{padding:14px 0 0;gap:12px}nav .row:last-child{margin-left:auto}#mode{display:flex;gap:5px;margin:0 0 9px}#mode button{flex:1}#method{font-size:14px;color:#c3bace}
+#freeze{width:100%;margin-bottom:14px}button:disabled{opacity:.75;cursor:default}
+#location{margin:6px 0 15px}#scene{flex:1;min-width:0}
+#title{color:#f3ce8c;font-size:14px}
+#loading{position:absolute;inset:0;margin:0;background:#211e35;text-align:center;padding:30% 1rem 0}
+@media(prefers-reduced-motion:no-preference){
+ .water .shore:before,.water .shore:after{content:"";position:absolute;width:1.4%;height:.55%;opacity:0;
+ background:radial-gradient(ellipse 50% 14% at 50% 30%,var(--glow),transparent),
+ radial-gradient(ellipse 30% 12% at 37% 72%,var(--glow),transparent);
+ animation:shoreLight 6.4s ease-in-out .32s infinite}
+ .shore:before{left:var(--x);top:var(--y)}
+ .shore:after{left:var(--u);top:var(--v);animation-delay:3.32s!important}
+ .paused .shore:before,.paused .shore:after{animation-play-state:paused!important}
+}
+@keyframes shoreLight{0%,100%{opacity:0;transform:translate(-10%,0)}44%{opacity:.94}85%{opacity:0;transform:translate(10%,40%)}}
+@media(max-width:740px){
+ section{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+ aside{width:100%;padding:12px}button,select{padding:7px 10px}
+ aside p{margin:7px 0}nav{padding:10px 0 0;gap:8px;justify-content:space-between}header{padding-bottom:10px}
+ #location{margin:0 0 8px}main{max-width:570px}nav .row:last-child{width:100%}
+ nav .row:last-child button{flex:1}mark{font-size:13px}
+}
+</style>
+<main>
+<header><h1>東京・ドバイの地図比較</h1><mark>第5章</mark></header>
+<nav aria-label="比較条件">
+<div class="row"><button id="tokyo">東京</button><button id="dubai">ドバイ</button></div>
+<div class="row"><button id="day">昼</button><button id="late">夜</button></div>
+<div class="row"><button id="before">現行</button><button id="half">左右比較</button><button id="after">合成後</button></div>
+</nav>
+<section><div>
+<article aria-label="地図の左右比較">
+<div id="pan"><img alt="合成後の地図"><div class="shore" aria-hidden="true"></div></div>
+<div id="base"><img alt="現行の地図"></div><div id="split"></div>
+<p id="loading" role="status">読み込み中</p>
+</article>
+<div id="control"><label for="line">現行</label><input id="line" type="range" min="0" max="100" value="50" aria-label="左側に表示する現行地図の割合"><label id="right" for="line">原寸合成</label></div>
+</div><aside>
+<div id="location" class="row"><select id="scene" aria-label="比較する場所"></select><span id="title"></span></div>
+<h2 id="headline"></h2><p id="note"></p>
+<button hidden id="freeze">反射を一時停止</button>
+<div role="group" id="mode" aria-label="右側の合成方法"><button id="exact">原寸合成</button><button id="baked">再圧縮</button></div>
+<p id="method"></p>
+<small>地図を左右にスワイプして見比べられます。どちらの案も背景は2048×2048です。施設の札と操作パネルは省いています。</small>
+</aside></section>
+</main>
+<script>
+const sources={"tokyo_day": ["../../../../remake/img/backgrounds/bg_tokyo_map_tall_day.webp", "baked/bg_tokyo_map_tall_day.webp"], "tokyo_night": ["../../../../remake/img/backgrounds/bg_tokyo_map_tall_night.webp", "baked/bg_tokyo_map_tall_night.webp"], "dubai_day": ["../../../../remake/img/backgrounds/bg_dubai_map_tall_day.webp", "baked/bg_dubai_map_tall_day.webp"], "dubai_dusk": ["../../../../remake/img/backgrounds/bg_dubai_map_tall_dusk.webp", "baked/bg_dubai_map_tall_dusk.webp"]};
+const get=id=>document.getElementById(id);
+const map=document.querySelector('article'),pan=get('pan'),img=pan.firstElementChild,base=get('base').firstElementChild;
+const lowMotion=matchMedia('(prefers-reduced-motion:reduce)');
+const scenes={
+ tokyo:[
+ [480,395,9,'駐車場','駅北西に並ぶ3台','車の向きと並びを保ち、窓やホイールを描き分けました。白い車の後輪と路面の境目に注目してください。'],
+ [780,926,7,'バス乗り場','駅前の路面標示','バスの後ろの白線を整え、駐車枠と横断帯を引き直しました。'],
+ [1350,935,8,'公園の池','池の反射','池の中央で2か所の光が交互に明滅します。夜は街灯に合わせた金色です。'],
+ [1024,1024,1,'全体','東京を再訪','駐車場は左上、バス乗り場は中央よりやや左にあります。全体表示では池の反射を止めています。']],
+ dubai:[
+ [1720,1122,4,'空港の柵','カフェと駐機場の境界','建物まで柵を延ばしました。係員と街灯の後ろを通る支柱の輪郭を確認できます。'],
+ [1824,326,10,'運河の花壇','水際の歩道と花壇','白線が水際まで続いて見えた場所に、縁石と植え込みを描きました。'],
+ [574,1213,8,'クリーク','水路の反射','船の近くにある2か所の光が、6.4秒周期で交互に明滅します。'],
+ [1024,1024,1,'全体','ドバイを再訪','空港は右端の中央、花壇は右上の運河沿いにあります。全体表示では水路の反射を止めています。']]
+};
+let city='tokyo',late=false,paused=false,active='';
+function position(){
+ const n=Number(get('line').value);
+ get('base').style.clipPath='inset(0 '+(100-n)+'% 0 0)';
+ get('split').style.left=n+'%';get('split').hidden=n===0||n===100;
+ for(const [id,v] of [['before',100],['half',50],['after',0]])get(id).setAttribute('aria-pressed',n===v);
+ get('freeze').disabled=lowMotion.matches||n===100;
+ get('freeze').textContent=lowMotion.matches?'動き軽減設定で停止中':n===100?'現行の地図には反射なし':paused?'反射を再開':'反射を一時停止';
+}
+// flatten.js と同じ原寸描画。表示用の画像は一度だけ合成する。
+function flatten(img,tokyo,late){
+  const tone = (day,night) => late ? night : day;
+  const sheet = document.createElement('canvas');
+  sheet.width = sheet.height = 2048;
+  const dst = sheet.getContext('2d', {alpha:false});
+  if (!dst) return;
+  dst.drawImage(img,0,0);
+  let g;
+  function finish() {
+    if (g) dst.drawImage(g.canvas,-g.getTransform().e,-g.getTransform().f);
+  }
+  // 原画座標で小区画だけ一度描く。フレームごとの再描画は行わない。
+  function tile(x,y,w,h) {
+    finish();
+    const c = document.createElement('canvas');
+    c.width=w; c.height=h;
+    g=c.getContext('2d'); g.translate(-x,-y);
+    g.lineJoin='round'; g.lineCap='round';
+  }
+  function paint(d,color,width=0) {
+    const path=new Path2D(d);
+    if (width) { g.strokeStyle=color; g.lineWidth=width; g.stroke(path); }
+    else { g.fillStyle=color; g.fill(path); }
+  }
+  function dot(x,y,r,color) {
+    g.fillStyle=color; g.beginPath(); g.arc(x,y,r,0,Math.PI*2); g.fill();
+  }
+  function car(x,y,body,roof) {
+    g.save(); g.translate(x,y);
+    const glass=tone('#35445b','#25203a');
+    paint('M-1 1L29 -17L46 -9L15 11Z','#291c358a');
+    paint('M0 0V-5L7 -9L14 -17L25 -23L31 -22L42 -16V-9L13 8Z',body);
+    paint('M13 8V0L42 -16V-9Z','#201a3659');
+    paint('M13 1L20 -9L36 -18L40 -15Z',glass);
+    paint('M6 -9L14 -16L26 -10L18 -2Z',glass);
+    paint('M13 -16L25 -23L37 -17L25 -10Z',roof);
+    paint('M8 -9L19 -3M30 -13L29 -9M1 -4L13 2',roof,1);
+    for (const u of [18,36]) {
+      const v=15.5-u*.565;
+      dot(u,v,2.9,'#231e34');dot(u,v,1.45,'#9a94a1');
+    }
+    paint('M1 -2L3 0M9 2L12 4',tone('#fff6dd','#ffcc62'),1.6);
+    paint('M14 1L28 -6M29 -5L33 -7M2 -5L12 0', '#ffffff70',.85);
+    paint('M12 -10l6 -4M24 -7l4 -2', '#a6dbfa7a',1.2);
+    paint('M4 0l4 2M14 0l-1 6', '#282030ab',1.1);
+    paint('M40 -12v2','#ff7557',1.6);
+    g.restore();
+  }
+  function barrier(x,y,u,v,n) {
+    const dx=u-x,dy=v-y;
+    paint(`M${x} ${y}l${dx} ${dy}v-17l${-dx} ${-dy}Z`,'#3d596e33');
+    for (const k of [0,5,18]) {
+      const line=`M${x} ${y-k}L${u} ${v-k}`;
+      paint(line,'#42364d',1.9);
+      if(k)paint(line,tone('#ffedca','#ffcb96'),1);
+    }
+    for(let i=0;i<=n;i++){
+      const a=x+i*dx/n,b=y+i*dy/n;
+      paint(`M${a} ${b}l7 3`,'#34283565',2);
+      paint(`M${a} ${b}v-18`,'#403849',2.6);
+      paint(`M${a+.6} ${b-1}v-17`,'#ffe5bc',1);
+      dot(a,b-19,1.6,'#eda042');
+    }
+  }
+  if(tokyo){
+    tile(430,350,120,90);
+    car(444,394,tone('#dfdce1','#9e93b6'),tone('#fffaf4','#d0c9ee'));
+    car(470,406,tone('#d84c3b','#b63139'),tone('#ff7954','#ee6255'));
+    car(491,420,tone('#4674a5','#395787'),tone('#8baee2','#6c7eaf'));
+    tile(720,850,144,144);
+    const line=tone('#fff5df','#e3cfc1');
+    g.save();g.translate(781,886);g.rotate(-.56);g.scale(1.05,.64);
+    const fill=g.createRadialGradient(0,0,18,0,0,26);
+    fill.addColorStop(0,tone('#a89091','#503746'));fill.addColorStop(1,tone('#a8909100','#50374600'));
+    g.fillStyle=fill;g.fillRect(-26,-26,52,52);g.restore();
+    paint('M763 901L804 875M784 879l9 6M778 884l9 6',line,1.45);
+    g.lineCap='butt';
+    paint('M737 983l35 -22',tone('#797488','#473e5c'),10);
+    g.setLineDash([4,3]);g.lineCap='butt';g.globalAlpha=.82;
+    paint('M737 983l35 -22',line,7);
+  } else {
+    tile(1786,288,87,72);
+    paint('M1805 333L1843 309L1852 315L1814 339Z',tone('#d4b7aa','#b4797b'));
+    paint('M1805 334L1843 310','#594050',2.6);
+    paint('M1805 332L1843 308',tone('#ffedcc','#ffba84'),1.9);
+    paint('M1807 331l23 -14 11 6v6l-23 14 -11 -6Z','#584452');
+    paint('M1807 330l23 -14 11 6 -23 14Z',tone('#fff0d5','#f7bb9d'));
+    paint('M1808 332l10 6v4l-10 -6Z',tone('#d8b894','#c68065'));
+    paint('M1819 338l20 -12M1826 333v3M1836 327v3','#fff6d475',.8);
+    paint('M1805 333l12 7 21 -13 -11 -8Z','#35452e');
+    for(let i=0;i<45;i++){
+      const x=1811+i%9*2.45+Math.floor(i/9)*1.35,y=328-i%9*1.55+Math.floor(i/9)*.88+Math.sin(i*3)*1.7;
+      const leaf=i%3===1?'#586c38':tone('#97a740','#8d7032');
+      dot(x,y,2.6,'#394224');dot(x-.4,y-1,1.85,leaf);
+      if(i%5===2)dot(x-1,y-2,1.18,i%2?'#ffa574':'#ffe4af');
+    }
+    tile(1560,940,324,372);
+    g.clip(new Path2D('M1560 940h324v372h-324Z M1791 1243h9v10h-3v32h-3v-32h-3Z'),'evenodd');
+    barrier(1585,1147,1777,1021,12);
+    barrier(1777,1021,1743,999,2);
+    barrier(1585,1147,1837,1287,14);
+    barrier(1837,1287,1850,1279,1);
+  }
+
+  finish();
+  return sheet;
+}
+let exact=true;
+function method(value){
+ exact=value;
+ pan.classList.toggle('exact',exact);
+ get('right').textContent=exact?'原寸合成':'再圧縮';
+ get('method').textContent=exact?'背景を読み込んだ後、その場で補修を重ねます。画像を再圧縮せずに描画します。':'補修を重ねてからWebPに再圧縮した画像です。補修箇所以外でも輪郭や色が変わることがあります。';
+ get('exact').setAttribute('aria-pressed',exact);
+ get('baked').setAttribute('aria-pressed',!exact);
+ if(get('line').value==='100')reveal(50);
+}
+let version=0;
+async function load(key){
+ const current=++version;
+ active=key;
+ const loading=get('loading');
+ loading.hidden=false;loading.textContent='読み込み中';
+ [base.src,img.src]=sources[key];
+ try{
+  await Promise.all([base.decode(),img.decode()]);
+  if(current!==version)return;
+  const sheet=flatten(base,city==='tokyo',late);
+  sheet.setAttribute('aria-label','原寸合成した地図');
+  pan.querySelector('canvas')?.remove();
+  img.after(sheet);
+  loading.hidden=true;
+ }catch{
+  if(current===version)loading.textContent='画像を開けません。背景ファイルの場所を確認してください。';
+ }
+}
+function show(){
+ const tokyo=city==='tokyo',key=city+'_'+(late?(tokyo?'night':'dusk'):'day');
+ if(active!==key)load(key);
+ const i=get('scene').selectedIndex;
+ const [x,y,z,label,heading,note]=scenes[city][i];
+ const off=v=>Math.max(1-z,Math.min(0,.5-v*z/2048))*100+'%';
+ for(const el of [pan,base])Object.assign(el.style,{width:100*z+'%',left:off(x),top:off(y)});
+ const point=tokyo?[1328,914,1370,950]:[580,1206,536,1240];
+ for(const [k,v] of point.entries())pan.style.setProperty('--'+'xyuv'[k],v*100/2048+'%');
+ pan.style.setProperty('--glow',late?(tokyo?'#ffcc57':'#ffd869'):'#fffbd4');
+ map.classList.toggle('water',i===2);
+ map.classList.toggle('paused',paused);
+ get('freeze').hidden=i!==2;
+ get('title').textContent='×'+z;
+ get('headline').textContent=heading;get('note').textContent=note;
+ get('late').textContent=tokyo?'夜':'夕方';
+ for(const [id,v] of Object.entries({dubai:!tokyo,tokyo,day:!late,late}))get(id).setAttribute('aria-pressed',v);
+ position();
+}
+function region(v){
+ city=v;
+ const i=Math.max(0,get('scene').selectedIndex);
+ get('scene').replaceChildren(...scenes[city].map((a,j)=>new Option(a[3],j)));
+ get('scene').selectedIndex=i;show();
+}
+function reveal(n){get('line').value=n;position()}
+for(const id of ['dubai','tokyo'])get(id).onclick=()=>region(id);
+get('line').oninput=position;
+function slide(e){
+ const r=map.getBoundingClientRect();
+ reveal(Math.round(100*(e.clientX-r.left)/r.width));
+}
+map.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ map.setPointerCapture(e.pointerId);slide(e);
+};
+map.onpointermove=e=>{if(map.hasPointerCapture(e.pointerId))slide(e)};
+get('scene').onchange=()=>{reveal(get('scene').selectedIndex===2?0:50);show()};
+get('before').onclick=()=>reveal(100);get('half').onclick=()=>reveal(50);get('after').onclick=()=>reveal(0);
+get('freeze').onclick=()=>{paused=!paused;show()};
+get('day').onclick=()=>{late=false;show()};get('late').onclick=()=>{late=true;show()};
+lowMotion.addEventListener('change',position);
+get('exact').onclick=()=>method(true);
+get('baked').onclick=()=>method(false);
+method(true);
+region(city);
+</script></html>
