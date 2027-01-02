@@ -5,6 +5,8 @@ import { imgFileUrl } from "./img-file.js";
 const stillUrl = id => imgFileUrl("atelier/" + id + ".webp");
 const clipUrl = id => new URL("../../media/atelier/" + id + ".mp4", import.meta.url).href;
 const clips = new Set(["sign", "phone", "ice", "train", "page", "receipt-roll", "vote"]);
+// 静止画が動画の終盤を描くカットは、再生待ちだけ先頭コマを中央に置く。
+const openingFrames = new Set(["train", "receipt-roll", "phone", "sign"]);
 export const motionOK = () => !document.body.classList.contains("reduce-shake")
   && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -12,11 +14,11 @@ export function renderObject(id, name = "") {
   const root = el("span.atelier-shot", { dataset: { object: id } });
   const background = { light: "tonari-lamp", lights: "tonari-night" };
   const animate = motionOK();
-  // この2枚の静止画は動画の終盤。再生待ちだけ先頭コマを動画と同じ中央位置に置く。
-  const opening = animate && (id === "train" || id === "receipt-roll");
+  const opening = animate && openingFrames.has(id);
   let playing = false;
   const image = el("img.atelier-image", {
-    alt: name, draggable: "false", src: stillUrl(opening ? id + "-start" : background[id] || id),
+    alt: name, draggable: "false", fetchpriority: opening ? "low" : null,
+    src: stillUrl(opening ? id + "-start" : background[id] || id),
     style: opening ? { objectPosition: "center" } : null,
     onload: () => { root.dataset.ready = "yes"; },
     onerror: () => { if (!playing) root.dataset.ready = "no"; },
@@ -37,6 +39,7 @@ export function renderObject(id, name = "") {
       playing = false;
       film.remove();
       if (opening) {
+        image.removeAttribute("fetchpriority");
         image.style.objectPosition = "";
         image.src = stillUrl(id);
       }
