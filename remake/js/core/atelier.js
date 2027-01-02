@@ -14,6 +14,7 @@ export function renderObject(id, name = "", { autoplay = true } = {}) {
   const root = el("span.atelier-shot", { dataset: { object: id } });
   const background = { light: "tonari-lamp", lights: "tonari-night" };
   const animate = motionOK();
+  const lighting = animate && id === "lights";
   const opening = animate && openingFrames.has(id);
   // 手帳と氷は先頭画像の方が動画より重い。すぐ再生できるときは取得しない。
   const deferImage = opening && (id === "page" || id === "ice");
@@ -22,8 +23,8 @@ export function renderObject(id, name = "", { autoplay = true } = {}) {
     alt: name, draggable: "false", fetchpriority: opening ? "low" : null,
     src: deferImage ? null : stillUrl(opening ? id + "-start" : background[id] || id),
     style: opening ? { objectPosition: "center" } : null,
-    onload: () => { root.dataset.ready = "yes"; },
-    onerror: () => { if (!playing) root.dataset.ready = "no"; },
+    onload: lighting ? null : () => { root.dataset.ready = "yes"; },
+    onerror: lighting ? null : () => { if (!playing) root.dataset.ready = "no"; },
   });
   root.append(image);
   if (!animate) return root;
@@ -55,16 +56,45 @@ export function renderObject(id, name = "", { autoplay = true } = {}) {
     film.src = clipUrl(id);
     root.append(film);
     if (autoplay) film.play().catch(fallback);
-  } else if (id === "lights") {
-    const steps = ["tonari-lit2", "tonari-lit1", "tonari-closed"].map(key =>
-      el("img.atelier-step", { alt: "", src: stillUrl(key) }));
-    root.append(...steps);
-    Promise.all([image, ...steps].map(n => n.decode())).then(() => {
-      steps.reverse().forEach((node, i) => node.animate([{ opacity: 1 }, { opacity: 0 }],
-        { duration: 550, delay: 250 + i * 470, fill: "forwards" }));
-    }).catch(() => steps.forEach(node => node.remove()));
+  } else if (lighting) {
+    lightRoom(root, image);
   } else if (id === "light") {
     root.append(el("img.atelier-haze", { src: stillUrl(id), alt: "", draggable: "false" }));
   }
   return root;
+}
+
+// 消灯から全点灯まで。すでに見せた店内より暗いコマには戻らない。
+function lightRoom(root, image) {
+  const steps = ["tonari-closed", "tonari-lit1", "tonari-lit2"].map(key =>
+    el("img.atelier-step", { alt: "", src: stillUrl(key) }));
+  const frames = [...steps, image];
+  root.style.visibility = "hidden";
+  root.append(...steps.slice().reverse());
+
+  const loaded = new Set();
+  let timer, started = false;
+  const ready = frames.map((node, i) => node.decode().then(() => {
+    loaded.add(node);
+    if (started) return;
+    // 先に明るい画像が届いたら、最初の点灯までの時間だけ消灯画像を待つ。
+    if (i === 0) start();
+    else timer ??= setTimeout(start, 250);
+  }, () => node.remove()));
+
+  async function start() {
+    started = true;
+    clearTimeout(timer);
+    const first = frames.findIndex(node => loaded.has(node));
+    frames.slice(0, first).forEach(node => node.remove());
+    root.style.visibility = "";
+    root.dataset.ready = "yes";
+    await Promise.all(ready.slice(first));
+    const visible = frames.slice(first).filter(node => loaded.has(node));
+    // 読み込みに失敗した段を飛ばし、最後に使える店内を残す。
+    for (const node of visible.slice(0, -1)) {
+      node.animate([{ opacity: 1 }, { opacity: 0 }],
+        { duration: 550, delay: 250 + frames.indexOf(node) * 470, fill: "forwards" });
+    }
+  }
 }

@@ -4215,7 +4215,7 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
   opacity: .68;
 }
 .vt-pic .atelier-shot:not([data-ready="yes"]):not([data-object="lights"]) { opacity: 0; }
-.vt-pic .atelier-image { object-position: 50% 44%; }
+.vt-pic .atelier-image, .vt-pic .atelier-step { object-position: 50% 44%; }
 .vt-pic .atelier-shot[data-object^="tonari-"] .atelier-image { object-position: 50% 34%; }
 /* 既存の台紙に店の写真を載せる。未読込時はロゴだけで従来どおり移動する。 */
 .vt-motion .store-arrival-card > .atelier-shot:not([data-ready="yes"]) { display: none; }
