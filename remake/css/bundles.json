@@ -102,7 +102,6 @@
    "out": "motions/bundle.css",
    "files": [
     "motions/cheki.css",
-    "motions/gift.css",
     "motions/shift.css",
     "motions/shark.css",
     "motions/sketch.css",

@@ -136,7 +136,7 @@ export function myShisha(owner, back) {
 
   function openDetail() {
     const series = TOOL_SERIES.find(set => tip ? set.mouthpiece === tip.id : set.tongs === kit.tongs);
-    const source = tip?.from ? "交流の贈り物" : series ? series.name + "シリーズ"
+    const source = tip?.from ? "所持品" : series ? series.name + "シリーズ"
       : kit.tongs === "silver" && !tip ? "標準" : "シーシャくじ";
     const close = el("button", { type: "button", dataset: test("detail-close"), onclick: closeDetail }, ["閉じる"]);
     showPanel(inspect, "detail", "装備中の" + part, el("div", [

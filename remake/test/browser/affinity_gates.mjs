@@ -190,9 +190,8 @@ await sourceStageSuite("affinity-gates", async check => {
         // 質問の直後はどの相手も締めくくりにならない。凛想も #1752 で4つ目の固有会話が質問の後に入った。
         assert.equal(r.earlyFinale, false, JSON.stringify({ id: r.id, value: r.value, ...r.earlyWhy })); assert(r.ready); assert.equal(r.finale.route, r.value ? "romance" : "friend");
         assert.equal(r.finale.due, r.value ? r.id : null); assert.equal(r.finale.open, !!r.value);
-        // 採用スキンだけが届く（#5922）。つむぎは作り直し候補から採用済み（#5931）
-        const adoptedTips = { tsumugi: { bond_tsumugi_a: true }, minto: { bond_minto_a: true }, rio: { bond_rio_a: true } };
-        assert.deepEqual(r.finale.gift, { tips: adoptedTips[r.id], bowl: false });
+        // 2027-01-02 廃止: 締めくくりでマウスピースは渡らない
+        assert.deepEqual(r.finale.gift, { tips: {}, bowl: false });
         assert(!r.replay && r.stable); assert.equal(r.held,0);
       }
     }, { ...options, reducedMotion: "reduce" });
@@ -381,9 +380,8 @@ await sourceStageSuite("affinity-gates", async check => {
             replay, unchanged: JSON.stringify(s) === before };
         }, id);
         assert.equal(event.route, "friend", id);
-        // 採用スキンだけが届く（#5922・全19人確定）
-        const adoptedTips = { sumi: { bond_sumi_b: true }, naru: { bond_naru_b: true }, adam: { bond_adam_a: true } };
-        assert.deepEqual(event.gift, { tips: adoptedTips[id], bowl: false }, id);
+        // 2027-01-02 廃止: 締めくくりでマウスピースは渡らない
+        assert.deepEqual(event.gift, { tips: {}, bowl: false }, id);
         assert(!event.replay && event.unchanged, id);
         await page.locator('[data-tab="people"]').click();
         const shown = await page.evaluate(id => {

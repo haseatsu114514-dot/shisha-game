@@ -219,12 +219,12 @@ assert.match(k.samechanVisitDialogue(),/^samechan_shop_repeat_/,'開店祝いの
   assert.match(k.samechanVisitDialogue(),/^samechan_shop_repeat_/,'三本とも一度だけ');
   for(const id of k.SAMECHAN_CH2_TALKS)delete data.DB.dialogues[id];
 }
-// #3693: 締めくくりを友人として迎えた後は、いつもの小会話の代わりに♥5後の場面を一度ずつ。素焼きが無ければ一本目を飛ばす。好感度はいつもの来店と同じ
+// #3693: 締めくくりを友人として迎えた後は、いつもの小会話の代わりに♥5後の場面を一度ずつ。持ち物に関係なく一本目から読む。好感度はいつもの来店と同じ
 state.finales={samechan:{chapter:2,day:3,route:'friend'}};state.owned=[];
-state.day++;await k.visitSamechan(open);assert.equal(played.at(-1),'bond_after_samechan_2');
-assert.deepEqual([...state.flags._bond_after.samechan],['bond_after_samechan_2']);assert.deepEqual([...rewards.at(-1)],['samechan',8]);
+state.day++;await k.visitSamechan(open);assert.equal(played.at(-1),'bond_after_samechan_1');
+assert.deepEqual([...state.flags._bond_after.samechan],['bond_after_samechan_1']);assert.deepEqual([...rewards.at(-1)],['samechan',8]);
 assert.match(k.samechanVisitDialogue(),/^samechan_shop_repeat_/,'新着の判定はいつもの小会話のまま');
-state.owned=['suyaki_samechan'];state.day++;await k.visitSamechan(open);assert.equal(played.at(-1),'bond_after_samechan_1','素焼きを持てば一本目');
+state.day++;await k.visitSamechan(open);assert.equal(played.at(-1),'bond_after_samechan_2','次の来店で二本目');
 state.lovers=['samechan'];state.day++;await k.visitSamechan(open);assert.match(played.at(-1),/^samechan_shop_repeat_/,'恋人には出さない');
 delete state.lovers;delete state.finales;delete state.flags._bond_after;state.owned=[];
 for(const id of ['samechan_shop_first','samechan_shop_quiet_seat','samechan_shop_closing_check','samechan_shop_heart4','samechan_shop_heart5','samechan_shop_own_seat','samechan_shop_look_away','samechan_bond_finale'])assert.equal(k.samechanVisitAffinityKind(id),'story',id);

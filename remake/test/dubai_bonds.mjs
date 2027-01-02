@@ -185,8 +185,8 @@ const save = (extra = {}) => ({ chapter: 5, flags: {}, finales: {}, lovers: [], 
 // ---- 配線: 締めくくり・贈り物・前提・保存の分類 ------------------------------------------------------
 {
   const bonds = text("../js/daily/bonds.js");
-  assert.match(bonds, /da_silva: \{ dialogue: DUBAI_BOND_FINALES\.da_silva, gift: "suyaki_da_silva" \}/);
-  assert.match(bonds, /sheikh: \{ dialogue: DUBAI_BOND_FINALES\.sheikh, gift: "suyaki_sheikh" \}/);
+  assert.match(bonds, /da_silva: \{ dialogue: DUBAI_BOND_FINALES\.da_silva \}/);
+  assert.match(bonds, /sheikh: \{ dialogue: DUBAI_BOND_FINALES\.sheikh \}/);
   assert.match(bonds, /id === "da_silva" \|\| id === "sheikh" \? dubaiBondStoriesDone\(state, id\)/);
   const gear = read("../../data/equipment.json").equipment;
   const flavors = new Set((read("../../data/flavors.json").flavors || read("../../data/flavors.json")).map(f => f.id));

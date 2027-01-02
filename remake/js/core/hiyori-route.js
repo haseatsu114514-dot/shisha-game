@@ -76,7 +76,7 @@ export function hiyoriEventPrereqsMet(id) {
   return true;
 }
 
-/** 贈り物と正式な締めくくりを揃えるまで、既存の恋愛／友人ルートを起動しない。 */
+/** 正式な締めくくりが揃うまで、既存の恋愛／友人ルートを起動しない。 */
 export function hiyoriFinaleReady() {
   const { finale, question } = hiyoriRoute();
   // 締めくくりは第5章の終わりまで（RMC04・2026-12-13 オーナー「付き合うかどうかって好感度5のイベントの最後に発生するはず
@@ -87,6 +87,6 @@ export function hiyoriFinaleReady() {
     && state.romanceChoices[question?.choice]?.char === "hiyori"
     && Number.isFinite(state.romanceChoices[question?.choice]?.value) && state.romanceChoices[question.choice].value >= 0
     && !!state.flags[question?.flag]
-    && !!finale?.gift && !!DB.equipById[finale.gift] && !!DB.dialogues[finale.dialogue]?.lines?.length
+    && !!finale && !!DB.dialogues[finale.dialogue]?.lines?.length
     && !DB.dialogues[finale.dialogue].metadata?.preview_only;
 }

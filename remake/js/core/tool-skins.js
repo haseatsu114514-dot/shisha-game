@@ -1,4 +1,4 @@
-// くじの限定色とマウスピース、交流の贈り物。スキンの所持と道具ごとの選択だけを保存し、機材・所持品・性能には触れない。
+// くじの限定色とマウスピース。スキンの所持と道具ごとの選択だけを保存し、機材・所持品・性能には触れない。
 export const TOOL_SKINS = Object.freeze({
   lilac: { id: "lilac", name: "夜藤", light: "#ead9ff", base: "#a571ef", dark: "#502690" },
   peach: { id: "peach", name: "白桃", light: "#fff1ed", base: "#ff9db9", dark: "#b74675" },
@@ -149,14 +149,13 @@ function mouthpiece(id, name, from = null) {
   };
 }
 
-// くじの20柄とラストワン限定の玄晶。交流の贈り物は別に管理する。
+// くじの20柄とラストワン限定の玄晶。
 export const MOUTHPIECES = Object.freeze(Object.fromEntries(
   Object.entries(mouthpieceNames).map(([id, name]) => [id, mouthpiece(id, name)]),
 ));
 
-// 交流の贈り物は、オーナー選定（2026-12-21・#5922）で採用された一本だけを登録する。
-// スミさん・アダム・つむぎ・洞吹・サメちゃんは作り直し候補から 2026-12-22 に採用が決まった（#5931）。
-// 全19人の採用が揃い、作り直し待ちはいない。
+// 旧・好感度贈り物のマウスピース（2027-01-02 廃止）。新規の取得経路はない。
+// 既に受け取ったセーブの所持・装備表示と、VSの意匠参照のためだけに定義を残す。
 const bondNames = {
   sumi: [["b", "店の灯り"]],
   adam: [["a", "双子の林檎"]],
@@ -218,15 +217,10 @@ export function ownsSkin(state, id) {
   if (RIG_SKINS[id]?.finish) return !!state?.owned?.includes(id);
   // 更新前に限定台くじのラストワン賞を受け取った人も、漆夜を使える。
   if (id === "shitsuya") return !!state?.owned?.includes("ruby_straight");
-  // 以前の贈り物を受け取った人も使える。所持中・装備中のハガルはそのまま。
+  // 贈り物の廃止前に専用ハガルを受け取った人の柄は没収しない（スキンになる前のセーブは、ハガルの所持だけが印）。
   const from = allSkins[id].from;
   if (!from) return false;
   return !!state?.owned?.includes(`suyaki_${legacyId(from)}`);
-}
-
-/** 締めくくりの贈り物を受け取ったか（採用スキンの所持、または以前の専用ハガル所持）。 */
-export function ownsBondGift(state, from) {
-  return ownsBondPair(state, from) || !!state?.owned?.includes(`suyaki_${legacyId(from)}`);
 }
 
 // 所持記録から次の特典を決める。補充や周回をまたいでも再配布しない。
@@ -237,10 +231,6 @@ function nextSkin(state, ids, catalog) {
 
 export function nextToolSkin(state, grade) {
   return nextSkin(state, grade.aSkins, TOOL_SKINS);
-}
-
-export function ownsBondPair(state, from) {
-  return !!BOND_MOUTHPIECES[from]?.every(tip => ownsSkin(state, tip.id));
 }
 
 function skinInventory(state) {
@@ -332,7 +322,7 @@ export function seriesParts(state, series) {
 export function equipSeries(state, id) {
   const series = TOOL_SERIES.find(entry => entry.id === id);
   if (!series) return false;
-  // 未入手の部位やシリーズ外の部位は、別のシリーズや交流の贈り物を着けていても維持する。
+  // 未入手の部位やシリーズ外の部位は、別のシリーズや旧贈り物を着けていても維持する。
   const parts = seriesParts(state, series).filter(part => part.owned);
   if (parts.length < 2 || parts.every(part => part.equipped)) return false;
   for (const { tool, skin } of parts) {

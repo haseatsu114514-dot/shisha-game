@@ -6,31 +6,11 @@ import { sourceStageSuite, assertFits } from './support.mjs';
 
 const gift = 'suyaki_hiyori'; // Legacy save equipment ID and gift metadata.
 const pair = ['bond_hiyori_a'];
-const titles = '桃のまどろみ';
+// 2027-01-02 廃止: 締めくくりでハガルもマウスピースも渡らない。
 function assertGift(state) {
   assert(!state.owned.includes(gift), 'New finales must not issue a bowl');
-  for (const id of pair) assert.equal(state.flags._kuji_tool_skins.unlocked[id], true, id);
+  for (const id of pair) assert.notEqual(state.flags._kuji_tool_skins?.unlocked?.[id], true, id);
 }
-async function assertPairImages(page, label) {
-  const pairArt = page.locator('.mo-gift-pair');
-  await pairArt.waitFor();
-  const sources = await pairArt.locator('img').evaluateAll(async images => {
-    await Promise.all(images.map(image => image.decode()));
-    return images.map(image => image.getAttribute('src'));
-  });
-  assert.deepEqual(sources, pair.map(id => `img/mouthpieces/${id}.webp`));
-  // Each tip rotates out of the flex box. Check the painted bounds, including rotation.
-  await assertFits(page, '.mo-gift-pair img');
-  const apart = await pairArt.locator('img').evaluateAll((images, selector) => {
-    const name = document.querySelector(selector).getBoundingClientRect();
-    return images.every(image => {
-      const tip = image.getBoundingClientRect();
-      return tip.bottom <= name.top || name.bottom <= tip.top || tip.right <= name.left;
-    });
-  }, label);
-  assert(apart, 'The name must not overlap the mouthpiece');
-}
-
 async function assertBowlImage(locator, file, filter = null) {
   const shown = await locator.evaluate(async n => {
     const source = n.style.backgroundImage.match(/^url\("([^"]+)"\)$/)?.[1];
@@ -62,7 +42,7 @@ async function setup(page, answer = 0) {
       score: await import('./js/craft/score.js'), art: await import('./js/craft/art.js'),
       session: await import('./js/craft/session.js'), steps: await import('./js/craft/steps.js'),
       shop: await import('./js/daily/shop.js'), status: await import('./js/daily/status.js'),
-      motions: await import('./js/motions/gift.js'), ui: await import('./js/core/ui.js'),
+      ui: await import('./js/core/ui.js'),
     };
     await H.data.loadDeferredDialogues();
     (await import('./js/chapters/ch1.js')).setupHooks();
@@ -99,30 +79,31 @@ await sourceStageSuite('hiyori-hagal', async allCheck => {
       const s = H.core.state, gear = H.data.DB.equipById.suyaki_hiyori;
       const nativeGift = H.data.DB.hiyori.route.finale.gift;
       const cases = [];
-      for (const kind of ['unread', 'only-owned', 'unanswered', 'missing-gear']) {
+      const finale = H.data.DB.hiyori.route.finale;
+      for (const kind of ['unread', 'only-owned', 'unanswered', 'unregistered-finale']) {
         const flags = { ...s.flags }, choices = structuredClone(s.romanceChoices), owned = [...s.owned];
         if (kind === 'only-owned') s.owned.push(gear.id);
-        if (kind === 'unanswered' || kind === 'missing-gear') {
+        if (kind === 'unanswered' || kind === 'unregistered-finale') {
           s.flags._hiyori_work_talk_done = true; s.flags._hiyori_bond_question_done = true;
           s.flags._hiyori_peach_talk_done = true; s.flags._hiyori_promise_done = true;
         }
-        if (kind === 'missing-gear') {
+        if (kind === 'unregistered-finale') {
           s.romanceChoices.bond_q1_hiyori = { char: 'hiyori', value: 0, day: s.day };
-          delete H.data.DB.equipById[gear.id];
+          H.data.DB.hiyori.route.finale = null;
         }
         const before = JSON.stringify(s);
         cases.push(!H.bonds.finaleDue('hiyori') && before === JSON.stringify(s));
-        H.data.DB.equipById[gear.id] = gear; s.flags = flags; s.romanceChoices = choices; s.owned = owned;
+        H.data.DB.hiyori.route.finale = finale; s.flags = flags; s.romanceChoices = choices; s.owned = owned;
       }
       return { nativeGift, cases, gear, forSale: H.shop.forSale(gear) };
     });
-    assert.equal(r.nativeGift, gift); assert(r.cases.every(Boolean));
+    assert.equal(r.nativeGift, undefined, 'finale definition carries no gift'); assert(r.cases.every(Boolean));
     assert.equal(r.gear.capacity, 20); assert(!r.forSale && r.gear.unsellable);
     assert.deepEqual({ flavor: r.gear.gift.flavor, min: r.gear.gift.min_grams,
       aroma: r.gear.gift.aroma, bonus: r.gear.gift.bonus }, { flavor: 'peach', min: 3, aroma: 4, bonus: 1 });
   });
   for (const [q1, q2, route] of [[0, 0, 'friend'], [1, 0, 'friend'], [1, 1, 'romance']]) {
-    await check(`real-gift-${q1}-${q2}-${route}-save-and-no-replay`, async page => {
+    await check(`real-finale-${q1}-${q2}-${route}-save-and-no-replay`, async page => {
       await setup(page, q1); assert(await work(page));
       const r = await page.evaluate(async ({ q2 }) => {
         const s = H.core.state;
@@ -137,7 +118,7 @@ await sourceStageSuite('hiyori-hagal', async allCheck => {
         const lime = JSON.stringify({ inbox: s.inbox, pending: s.pendingInvite });
         H.vn.vnTest.choose = () => q2;
         const done = await H.bonds.playFinale('hiyori'), before = H.snapshot();
-        const replay = await H.bonds.playFinale('hiyori'), duplicate = H.bonds.grantGift('suyaki_hiyori');
+        const replay = await H.bonds.playFinale('hiyori'), duplicate = false;
         const stable = JSON.stringify(before) === JSON.stringify(H.snapshot());
         H.core.saveToSlot('suien_remake_slot1'); H.core.newGame(); H.core.loadFromSlot('suien_remake_slot1');
         return { done, before, after: H.snapshot(), replay, duplicate, stable, payment,
@@ -166,7 +147,7 @@ await sourceStageSuite('hiyori-hagal', async allCheck => {
       assert.equal(await page.evaluate(id => {
         const s = H.core.state;
         return H.skins.equipSkin(s, 'mouthpiece', id) && H.skins.equippedSkin(s, 'mouthpiece')?.id;
-      }, id), id);
+      }, id), id, 'someone who received the bowl before the abolition keeps using the matching skin');
     }
     assert(await work(page));
     const r = await page.evaluate(async () => {
@@ -183,7 +164,7 @@ await sourceStageSuite('hiyori-hagal', async allCheck => {
     const r = await page.evaluate(() => {
       const s = H.core.state, effect = mix => H.score.giftBowlEffect({ equip: { bowl: 'suyaki_hiyori' }, mix });
       const unowned = effect({ peach: 20 });
-      const claimed = H.bonds.grantGift('suyaki_hiyori');
+      const claimed = H.skins.claimSkin(s, 'bond_hiyori_a');
       const worn = H.skins.equipSkin(s, 'mouthpiece', 'bond_hiyori_a');
       const cosmetic = effect({ peach: 20 });
       s.owned.push('suyaki_hiyori');
@@ -196,7 +177,7 @@ await sourceStageSuite('hiyori-hagal', async allCheck => {
     assert.equal(r.positive.aroma, 4); assert.equal(r.positive.bonus, 1);
     assert.equal(r.samechan.flavor, undefined, 'Do not alter another character’s uninfused gift');
   });
-  await check('interrupted-q2-zero-resumes-once-with-real-gift', async page => {
+  await check('interrupted-q2-zero-resumes-once-without-gift', async page => {
     await setup(page, 1); assert(await work(page));
     await page.evaluate(() => {
       H.vn.vnTest.choose = () => 0;
@@ -258,7 +239,7 @@ await sourceStageSuite('hiyori-hagal', async allCheck => {
   });
   for (const [device, touch, options] of [['pc', false, {}], ['touch', true,
     { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }]]) {
-    await check(`${device}-receive-select-pack-and-save`, async page => {
+    await check(`${device}-finale-pack-and-save`, async page => {
       await setup(page, 1); assert(await work(page));
       const press = selector => touch ? page.locator(selector).tap() : page.locator(selector).click();
       await page.evaluate(() => { H.vn.vnTest.turbo = false; H.running = H.daily.meetHiyoriAtTonari(); });
@@ -272,7 +253,11 @@ await sourceStageSuite('hiyori-hagal', async allCheck => {
       assert.equal(received.answer, answer); assert.equal(received.route, touch ? 'romance' : 'friend');
       assertGift(received);
       const selected = pair[0];
-      assert(await page.evaluate(id => H.skins.equipSkin(H.core.state, 'mouthpiece', id), selected));
+      assert.equal(await page.evaluate(id => H.skins.equipSkin(H.core.state, 'mouthpiece', id), selected), false,
+        'finale no longer grants the skin');
+      // 旧セーブで受け取っていた人の装備は残る（互換確認として解錠済みにする）。
+      assert(await page.evaluate(id => H.skins.claimSkin(H.core.state, id)
+        && H.skins.equipSkin(H.core.state, 'mouthpiece', id), selected));
       await page.evaluate(async () => {
         // Keep the old bowl selection/packing checks using a legacy inventory fixture.
         H.core.state.owned.push('suyaki_hiyori');
@@ -331,61 +316,5 @@ await sourceStageSuite('hiyori-hagal', async allCheck => {
       assert.equal(saved.mouthpiece, selected);
       assert.equal(saved.bowl, gift); assert.equal(saved.count, 1);
     }, { ...options, recordVideo: { dir: process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser' } });
-    for (const variant of ['a', 'b']) await check(`${device}-gift-${variant}-art-and-bounds`, async page => {
-      await setup(page); await page.emulateMedia({ reducedMotion: 'no-preference' });
-      await page.evaluate(variant => {
-        // Hold the completed title entrance for visual QA. A fixed wall-clock delay
-        // can otherwise capture the exit on a busy runner, hiding the pair.
-        H.nativeAnimate = Element.prototype.animate;
-        Element.prototype.animate = function(frames, options) {
-          const animation = H.nativeAnimate.call(this, frames, options);
-          if (this.matches('.mo-gift-title .mg-char:last-child') && frames.at(-1)?.opacity === 1) {
-            Object.defineProperty(animation, 'finished', { value: animation.finished.then(() =>
-              new Promise(resolve => { H.releasePresentation = resolve; })) });
-          }
-          return animation;
-        };
-        H.running = H.motions[variant](H.data.DB.equipById.suyaki_hiyori);
-      }, variant);
-      await page.waitForFunction(() => H.releasePresentation);
-      await assertPairImages(page, '.mo-gift-name');
-      assert.equal(await page.locator('.mo-gift-title').textContent(), titles);
-      assert.equal(await page.locator('.mo-gift-hero').evaluate(n => Number(getComputedStyle(n).opacity)), 1);
-      await assertFits(page, '.mo-gift-name');
-      await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser'}/hiyori-hagal-${device}-gift-${variant}-visible.png` });
-      await page.evaluate(() => { Element.prototype.animate = H.nativeAnimate; H.releasePresentation(); });
-      await page.evaluate(() => H.running);
-    }, options);
-    // c（本編の既定・2026-12-22「手渡しの距離」）: 暗い舞台に贈り主の名前→品物→贈り物名の順で静かに出し、閉じるボタンで戻る
-    await check(`${device}-gift-c-art-and-bounds`, async page => {
-      await setup(page); await page.emulateMedia({ reducedMotion: 'no-preference' });
-      await page.evaluate(() => { H.vn.vnTest.turbo = false; H.running = H.motions.c(H.data.DB.equipById.suyaki_hiyori); });
-      await page.locator('.mo-gift-h-item img').waitFor();
-      // 全ビート（約8秒＋余韻）を見届けてから、閉じるボタンが出るのを待つ
-      await page.waitForFunction(() => {
-        const btn = document.querySelector('.mo-gift-h-close');
-        return btn && !btn.disabled && Number(getComputedStyle(btn).opacity) > 0.9;
-      }, null, { timeout: 45000 });
-      const shown = await page.evaluate(async () => {
-        const img = document.querySelector('.mo-gift-h-item img');
-        await img.decode();
-        const name = document.querySelector('.mo-gift-h-name').getBoundingClientRect();
-        return { src: img.getAttribute('src'),
-          giver: document.querySelector('.mo-gift-h-giver').textContent,
-          name: document.querySelector('.mo-gift-h-name').textContent,
-          msg: document.querySelector('.mo-gift-h-msg').textContent,
-          nameOnScreen: name.right <= innerWidth + 1 && name.left >= 0 };
-      });
-      assert.equal(shown.src, `img/mouthpieces/${pair[0]}.webp`);
-      assert.match(shown.giver, /ひよりから あなたへ/);
-      assert.equal(shown.name, `「${titles}」`);
-      assert.equal(shown.msg, 'マウスピースを両手で受け取った');
-      assert(shown.nameOnScreen, 'The gift name must fit on screen');
-      await assertFits(page, '.mo-gift-h-name');
-      await savePortrait(page, { path: `${process.env.ARTIFACT_DIR || '.codex/artifacts/remake-browser'}/hiyori-hagal-${device}-gift-c-visible.png` });
-      await page.locator('.mo-gift-h-close').click();
-      await page.evaluate(() => H.running);
-      assert.equal(await page.locator('.mo').count(), 0, 'The gift motion cleaned up');
-    }, options);
   }
 });

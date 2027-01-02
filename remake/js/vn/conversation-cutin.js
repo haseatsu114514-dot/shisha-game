@@ -53,8 +53,8 @@ export const CUES = [
   // 序盤のアピール（#3660）は、台本に元からある「その顔」の行へ置き直した（CCR04。冒頭の「なんか、負けられないなあ」と、つむぎ初回の「……猫です」は外した）
   { id: "2c", kind: "2c", dialogue: "ch1_adam_first", speaker: "adam", art: "flustered", portraitWidth: 0.53, text: "ふっ……その顔 ダブルアップルの魔力に堕ちたようだな" },
   { id: "2c", kind: "2c", dialogue: "ch1_tsumugi_third", reaction: "fluster", speaker: "tsumugi", art: "flustered", text: "……急に そんな顔しないでください" },
-  { id: "5", kind: "5", dialogue: "samechan_bond_finale", speaker: "hajime", art: "grateful", text: "大事に使います ありがとうございます" },
-  { id: "5b", kind: "5", dialogue: "ch1_sumi_bond_finale", reaction: "nod", speaker: "hajime", art: "grateful", text: "……ありがとうございます 大事に使います" },
+  { id: "5", kind: "5", dialogue: "samechan_bond_finale", speaker: "hajime", art: "grateful", text: "ありがとうございます 座ります" },
+  { id: "5b", kind: "5", dialogue: "ch1_sumi_bond_finale", reaction: "nod", speaker: "hajime", art: "grateful", text: "……はい ありがとうございます" },
   { id: "5", kind: "5", dialogue: "ch1_adam_bond_finale", speaker: "hajime", art: "grateful", text: "……また 明日の一台も吸いに来ます アダムさん ありがとうございます" },
   { id: "4", kind: "4", dialogue: "ch4_defeat", speaker: "hajime", art: "downcast", text: "……届かなかった 悔しいな" },
   { id: "4", kind: "4", dialogue: "ch1_tournament_defeat", speaker: "hajime", art: "downcast", text: "（……そうか 届かなかった）" },
@@ -64,7 +64,7 @@ export const CUES = [
   // #3417: 置き場を全章へ広げる（各章3回前後・1会話1回・会話演出の印と同じ行には置かない）。同じ型の別場面
   { id: "3", kind: "3", dialogue: "ch2_tournament_stations", speaker: "hajime", art: "resolve", text: "……よろしくお願いします 最後まで 手順通りに作ります" },
   { id: "3", kind: "3", dialogue: "ch3_tournament_day", speaker: "hajime", art: "resolve", text: "「大会が終わっても友達で」って話 俺 本気です" },
-  { id: "5", kind: "5", dialogue: "ch3_volk_bond_finale", reaction: "nod", speaker: "hajime", art: "grateful", text: "はい 大事に使います" },
+  { id: "5", kind: "5", dialogue: "ch3_volk_bond_finale", reaction: "nod", speaker: "hajime", art: "grateful", text: "はい 覚えておきます" },
   { id: "4", kind: "4", dialogue: "ch3_national_defeat", reaction: "hesitate", speaker: "hajime", art: "downcast", text: "……もう少し 待てた気がする" },
   { id: "2a", kind: "2a", dialogue: "ch4_rehearsal_good", reaction: "nod", speaker: "naru", art: "resolve", text: "その顔なら大丈夫だ" },
   { id: "3", kind: "3", dialogue: "ch5_relationship_before_second_cup", reaction: "focus", speaker: "hajime", art: "resolve", text: "……はい" },

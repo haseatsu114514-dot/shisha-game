@@ -1,6 +1,5 @@
 import { CH2_NIGHTS } from "../chapters/ch2-story-data.js";
 import { deliveryPending, chapterTwoDeliveriesDone } from "../chapters/ch2-deliveries.js";
-import { giftCase } from "../looks/vertical/keepsakes.js";
 import { renderObject } from "../core/atelier.js";
 // 全画面MENU（DUI03・#2097。設計 docs/design/daily-ui-menu-design.md §4）。
 // 手帳／人間関係／持ち物／育成。盤を灯すときは既存の盤の確定・保存を使う。
@@ -14,7 +13,7 @@ import { uiIcon, uiIconNode } from "../core/ui-icons.js";
 import { el as dom, yen } from "../core/util.js";
 import { menuPart, menuPips } from "../looks/vertical/menu-sheet.js";
 import { toolColors } from "../looks/vertical/tool-colors.js";
-import { BOND_MOUTHPIECES, equipSkin, equipHandleSkin, equipSeries, ownsBondPair } from "../core/tool-skins.js";
+import { equipSkin, equipHandleSkin, equipSeries } from "../core/tool-skins.js";
 import { shopGuideEl } from "./shop-guide.js";
 import { layers, modal, heartRow, statBadge, ghostOut, toast } from "../core/ui.js";
 import { SE } from "../core/audio.js";
@@ -1061,7 +1060,6 @@ function statRows(select) {
 
 function peopleTab(choose, seen) {
   const ids = STATUS_PEOPLE.filter((id) => state.met[id] || id === "sumi");
-  const owned = (state.owned || []).map((id) => DB.equipById[id]).filter(Boolean);
   const rows = ids.map((id) => {
     const lv = affinityLevel(id);
     const lover = (state.lovers || []).includes(id);
@@ -1073,8 +1071,6 @@ function peopleTab(choose, seen) {
       if (detail.childElementCount) return;
       const memory = recentMemoryEcho(id);
       const hint = relation.hint;
-      const gifts = owned.filter(e => e.gift?.from === id).map(e => e.name);
-      if (ownsBondPair(state, id)) gifts.push(...BOND_MOUTHPIECES[id].map(tip => tip.name));
       if (memory) detail.append(el("p.dm-memory", { text: memory }));
       if (hint) detail.append(el("p.dm-hint", { text: hint }));
       if (state.chapter === 3 && state.flags._ch3_delivery_return && chapterDay(state) === 2 && ["ayatori", "steve", "volk"].includes(id)) {
@@ -1083,7 +1079,6 @@ function peopleTab(choose, seen) {
       if (state.chapter === 3 && id === "ayatori" && !lv && state.flags._ch3_read_ch3_ayatori_bakery) {
         detail.append(el("p.dm-hint", { text: "煙幕では♥が変わらない話もあります パン屋の話は「交流の記録」の「置いてきた組」で振り返れます" }));
       }
-      if (gifts.length) detail.append(el("p.dm-gift", { text: `贈り物：${gifts.join("・")}` }));
       if (!detail.childElementCount) detail.append(el("p.dm-hint", { text: "まだ思い出は少ない" }));
     };
     if (!detail.hidden) fillDetail();
@@ -1128,7 +1123,7 @@ function peopleTab(choose, seen) {
     ]),
     menuDetails("details.dm-reading-key", el("summary.dm-btn", { text: "親しさの見方" }), seen, "peopleHelp", () => [
       state.chapter === 5 ? el("p", { text: "第5章で迎える節目でも 恋愛か友情かを選べる 前の章から持ち越した告白は 帰郷後の夜に LIMEの「こちらから誘う」で 今日会える友達や恋人を確かめよう" }) : null,
-      el("p", { text: "♥は親しさ（好感度） まずは街で相手を訪ねて 話を重ねよう 進み方は相手によって違う 恋愛・友情の分岐がある相手は♥3で方向を選ぶ 恋愛ルートでも ♥5で友達のままを選べる相手がいる 特別なイベントと贈り物がある相手は どちらの道でも♥5で受け取れる" }),
+      el("p", { text: "♥は親しさ（好感度） まずは街で相手を訪ねて 話を重ねよう 進み方は相手によって違う 恋愛・友情の分岐がある相手は♥3で方向を選ぶ 恋愛ルートでも ♥5で友達のままを選べる相手がいる ♥5で特別なイベントがあり 成長盤の授業も解放される相手がいる" }),
       el("p", { text: "恋愛ルートはまだ交際前で 付き合うと「恋人」に変わる 交際後はデートやLIMEで絆がLv5まで深まる" }),
     ]),
   ];
@@ -1366,7 +1361,7 @@ function itemsTab(openRecipe, openGear, openMyShisha, openConsumable, seen, chan
     const art = renderObject("equipment", "装備中の機材");
     const ids = [state.equip?.bowl, state.equip?.hms, state.equip?.charcoal, equippedRigId(state)];
     art.append(dom("span.atelier-slots.gear", ids.map(id => dom("span", [equipmentProductArt(id, 70)]))));
-    return [card("装備中の機材", [art]), card("交流の贈り物", [giftCase(state)])];
+    return [card("装備中の機材", [art])];
   }
   const group = (id, title, count, cards, image = imgFileUrl(`ui/menu-notebook/${id}.webp`)) => menuDetails("details.dm-item-group",
     el("summary.dm-btn", { dataset: { test: `menu-group-${id}` } }, [
@@ -1413,7 +1408,7 @@ function itemsTab(openRecipe, openGear, openMyShisha, openConsumable, seen, chan
       portraitOnly() ? menuDetails("details.dm-item-group", el("summary.dm-btn", {
         dataset: { test: "menu-cases" } }, [
         el("img.dm-group-art", { src: imgFileUrl("atelier/equipment.webp"), alt: "" }),
-        el("span", { text: "機材と贈り物のケース" }),
+        el("span", { text: "機材のケース" }),
       ]), seen, "cases", cases) : null,
     ]),
     menuDetails("details.dm-reading-key", el("summary.dm-btn", { text: "在庫・熟練度の見方" }), seen, "itemHelp", () => [

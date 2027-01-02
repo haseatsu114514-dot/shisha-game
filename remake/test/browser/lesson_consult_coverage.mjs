@@ -144,9 +144,9 @@ await sourceStageSuite("lesson-consult-coverage", async (check) => {
     assert.equal(steve.spent, 0, "the finale is not a paid cup");
     assert.equal(steve.talks, 0, "the small-talk rotation does not advance");
     assert.deepEqual([steve.finales.steve?.chapter, steve.finales.steve?.route], [5, "friend"]);
-    assert.deepEqual(steve.tips, { bond_steve_a: true });
+    assert.deepEqual(steve.tips, {}, "finale grants no mouthpiece");
     assert.deepEqual(steve.bowls, []);
-    assert.match(steve.text, /袋の中に 十分を指した小さな丸いタイマー よく見たら マウスピースだ/, "Steve's chapter 5 text");
+    assert.doesNotMatch(steve.text, /マウスピースだ/, "Steve's chapter 5 text has no gift");
     // 第3章でLIMEを交換していない人: 「顔の知らせ」を頼まれたその場で交換してから「送ります」と言い、友人のLIMEが届くようになる
     assert.match(steve.text, /LIMEを交換しておきませんか[\s\S]*連絡先を交換した[\s\S]*送ります 気づいた日だけ/, "no LIME yet: exchange it before promising to send");
     assert.equal(steve.steveLime, true, "the exchange is recorded");
@@ -154,9 +154,9 @@ await sourceStageSuite("lesson-consult-coverage", async (check) => {
     assert.equal(volk.spent, 0, "the finale is not a paid cup");
     assert.equal(volk.talks, 0, "the small-talk rotation does not advance");
     assert.deepEqual([volk.finales.volk?.chapter, volk.finales.volk?.route], [5, "friend"]);
-    assert.deepEqual(volk.tips, { ...steve.tips, bond_volk_a: true });
+    assert.deepEqual(volk.tips, {}, "finale grants no mouthpiece");
     assert.deepEqual(volk.bowls, []);
-    assert.equal(volk.mint, steve.mint + 50, "one box of Blast Mint with Volk's mouthpieces");
+    assert.equal(volk.mint, steve.mint, "no enclosed leaf");
     assert.match(volk.text, /祖母に言われたこと/, "Volk's chapter 5 text");
     assert.doesNotMatch(volk.text, /布の包み/, "not the chapter 3 text");
     // ヴォルクも、第3章でLIMEを交換していない人とは「書いたら、送れ」と頼まれたその場で交換し、「また来い」で着地する
@@ -166,10 +166,11 @@ await sourceStageSuite("lesson-consult-coverage", async (check) => {
     assert.deepEqual(friendLime, [["steve", "chat"], ["volk", "chat"]], "friend LIMEs can arrive from both afterwards");
     assert.deepEqual(volkAgain.result, { used: true, exerted: true });
     assert.equal(volkAgain.spent, 3500, "the next visit is an ordinary paid visit");
-    // #3693: 締めくくりの次の来店は、小会話の代わりに♥5後の一本目（締めくくりで受け取ったマウスピースと木箱の話）。小会話の巡回は進めない
+    // #3693: 締めくくりの次の来店は、小会話の代わりに♥5後の一本目（はじめが配合を変えた一台をヴォルクが吸う話）。小会話の巡回は進めない
     assert.equal(volkAgain.talks, 0, "the bond-after scene replaces the small talk without advancing the rotation");
-    assert.deepEqual(volkAgain.bondAfter, ["bond_after_volk_1"], "Volk's first bond-after scene with the new pair");
-    assert.match(volkAgain.text, /マウスピースの入った木箱/);
+    assert.deepEqual(volkAgain.bondAfter, ["bond_after_volk_1"], "Volk's first bond-after scene");
+    assert.match(volkAgain.text, /ブラストミントを 少しだけ弱く/);
+    assert.doesNotMatch(volkAgain.text, /マウスピース/, "no gift to talk about");
     assert.doesNotMatch(volkAgain.text, /祖母に言われたこと|連絡先を登録し/, "the finale and the exchange play once");
     assert.deepEqual(volkAgain.tips, volk.tips);
     assert.deepEqual(volkAgain.bowls, []);
@@ -251,7 +252,7 @@ await sourceStageSuite("lesson-consult-coverage", async (check) => {
     const s = await page.evaluate(() => structuredClone(window.__remake.state));
     assert.equal(s.finales.ayatori.route, "friend");
     assert(!s.owned.includes("suyaki_saku"));
-    assert.equal(s.flags._kuji_tool_skins?.unlocked?.bond_ayatori_a, true);
+    assert.equal(s.flags._kuji_tool_skins?.unlocked?.bond_ayatori_a, undefined, "finale grants no mouthpiece");
     assert.equal(s.flags._kuji_tool_skins?.unlocked?.bond_ayatori_b, undefined);
     const backlog = await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map((row) => row.text).join("\n"));
     assert.match(backlog, /今日の議題は 勝ち負けとは別の話/, "read after the tournament: the after-tournament branch");
@@ -275,8 +276,8 @@ await sourceStageSuite("lesson-consult-coverage", async (check) => {
     const s = await page.evaluate(() => structuredClone(window.__remake.state));
     assert.equal(s.finales.volk.route, "friend");
     assert(!s.owned.includes("suyaki_volk"));
-    assert.equal(s.flags._kuji_tool_skins.unlocked.bond_volk_a, true);
-    assert.equal(s.flags._kuji_tool_skins.unlocked.bond_volk_b, undefined);
+    assert.equal(s.flags._kuji_tool_skins?.unlocked?.bond_volk_a, undefined, "finale grants no mouthpiece");
+    assert.equal(s.flags._kuji_tool_skins?.unlocked?.bond_volk_b, undefined);
     const backlog = await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map((row) => row.text).join("\n"));
     assert.match(backlog, /温度計は 今も先に見る ……その隣で 客の息の間も聞くようにした/, "read after the tournament: the after-tournament branch");
     assert.match(backlog, /友人と過ごした時間は 書かなくても覚えている/);

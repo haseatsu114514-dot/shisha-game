@@ -264,7 +264,6 @@
 .dmenu .dm-memory { color: #5a5068; }
 .dmenu .dm-memory::before { content: "思い出　"; font-size: max(13px, var(--dm-min)); font-weight: 700; color: var(--dm-lav); }
 .dmenu .dm-hint { color: var(--dm-muted); }
-.dmenu .dm-gift { color: var(--dm-lav-ink); }
 
 /* ---------------------------------------------------------------- 持ち物 */
 .dmenu .dm-items { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }

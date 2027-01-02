@@ -9,6 +9,12 @@
 > - 2026-09-28 以前の節（旧 `web/` 時代）は [archive/owner_requests_2026-06_09.md](archive/owner_requests_2026-06_09.md) へ移した（2026-11-02）。そこで使った接頭辞（A・AA・AXT・B・ER・F・G・GG・H・J・K・KZ・N・O・P・Q・R・RM・T・TM・V・W・X・Y・Z）は新しい節で再利用しない。
 > - 2026-11-02 以前の節は [archive/owner_requests_2026-11.md](archive/owner_requests_2026-11.md) へ移した（2026-12-03）。そこで使った接頭辞（AB・AFB・AG914・AXR・BG・BGM・BT・C2P・C2T・CFE・CFO・CHB・CI・CIG・CITYG・CL・CR・CUI・CV・DBG・DBS・DEVQA・DJS・DL・DSR・DUI・DXM・FEX・FIN・FML・FPC・GAL・GP・GR・GUI・HF・HHG・HS・HY・IR・KAF・KJ・LD・LDC・LM・MAP・MG931・MG939・MN・MPB・MPI・MSP・NF・NM・OPC・PF・PKV・PRG・PRT・PT・PTY・PU・RFS・RM・ROAM・RTP・RUI・S564・S929・SB・SBD・SC660・SF・SHR・SK・SLG・SRV・STP・TA・TEST・TH・THE・TKP・TP・TRB・TRP・TS・TSC・TX・URA・UX・VEN・VOL）は別の題材に再利用しない。同じ題材を追記するときは本体と archive の両方を確認し、次の空き番号を使う。
 
+## 2027-01-02 好感度のマウスピースの贈り物を廃止する（MPC01）
+
+| ID | 状態 | オーナー要望・対応 |
+|---|---|---|
+| MPC01 | ✅ #6549 | **「好感度でマウスピースもらえるシステムは廃止したはず　まだ残ってるなら消す本編から　そしてそれ関連のイベントも　代わりにスキルが解放になったはず」** → ♥5の締めくくり（19人）で、マウスピース・専用ハガル・同封の葉が渡る仕組みと受け取りの演出を消した。締めくくりの場面・スキル（成長盤の授業）の解放・恋愛と友情の分かれ目はそのまま。台詞は、もらう前提の所を締めくくり・後日談・LIME・交流の記録まで読み直し、もらわなくても話が通る文に替えた。場面の絵にマウスピースが描かれているあげは・ひより・ましろ・ヌールは、**本人の持ち物を見せてもらう話**にした（絵は変えていない）。前に受け取った人のマウスピースの柄と専用ハガルは取り上げず、そのまま使える。アダムの「手入れ大全」、つむぎとサメちゃんの包み、シェイクの手紙の切符は別の話なので残した |
+
 ## 2027-01-02 本編添削の選別結果（全19パック）
 
 | ID | 状態 | オーナー要望・対応 |

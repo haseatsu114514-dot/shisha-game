@@ -755,7 +755,7 @@
     },
     {
       "dialogue_id": "confession_mashiro",
-      "comment": "第3章の寄り道（ch3-story-wiring.js）。締めくくり（ch3_mashiro_bond_finale）の後に読み、そこで部屋での一台の誘いを受けていた時だけ（finale_seen かつ romance_open）、もらったハガルと約束のお茶に触れる2行（invited）を読む。締めくくりの前に読む場合は読まない。",
+      "comment": "第3章の寄り道（ch3-story-wiring.js）。締めくくり（ch3_mashiro_bond_finale）の後に読み、そこで部屋での一台の誘いを受けていた時だけ（finale_seen かつ romance_open）、約束のお茶に触れる2行（invited）を読む。締めくくりの前に読む場合は読まない。",
       "lines": [
         {
           "speaker": "",
@@ -875,7 +875,7 @@
           {
             "speaker": "",
             "face": "",
-            "text": "ましろちゃんにもらった星のポットのマウスピース 約束の一台のために鞄に入れてきた"
+            "text": "約束の一台のために 葉を鞄に入れてきた"
           },
           {
             "speaker": "mashiro",

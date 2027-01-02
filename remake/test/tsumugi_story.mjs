@@ -122,13 +122,13 @@ try {
   assert.equal(early.first.filter(t => t.includes("QRコード")).length, 1);
   assert.deepEqual(early.later, []); assert.equal(early.stories, 2); assert(early.hasContact);
 
-  // 本筋の後でも全ての固有会話を読める。友情と恋愛を同じ贈り物まで確かめる。
+  // 本筋の後でも全ての固有会話を読める。友情と恋愛のどちらの締めくくりでも、贈り物が渡らないことまで確かめる。
   for (const friend of [false, true]) {
     const route = await page.evaluate(async friend => {
       const s = T.fresh(); s.day = 12;
       await T.story.playTsumugiStory(12); T.vn.backlog().length = 0;
       T.vn.vnTest.choose = (_, labels) => Math.max(0, labels.findIndex(l => friend
-        ? /ゆっくり|思い出ごと|友達/.test(l) : /会いたい|二人|想いを伝え|付き合/.test(l)));
+        ? /ゆっくり|席の思い出|友達/.test(l) : /会いたい|二人|想いを伝え|付き合/.test(l)));
       // #814: k本目は♥k で開く。各回の前にそのハートへ届いた状態を作る（読む順と内容を検査する）。
       for (let i = 0; i < 6; i++) {
         s.affinity.tsumugi = Math.max(s.affinity.tsumugi || 0, T.stats.AFFINITY_RANK_PTS[Math.min(5, s.story.tsumugi || 0)]);
@@ -143,7 +143,7 @@ try {
         tips: s.flags._kuji_tool_skins?.unlocked, legacy: s.owned.includes("suyaki_tsumugi"),
         q1: s.romanceChoices.bond_q1_tsumugi.value, stories: s.story.tsumugi, lines: T.lines() };
     }, friend);
-    assert.equal(route.stories, 6); assert.deepEqual(route.tips, { bond_tsumugi_a: true }); assert(!route.legacy);
+    assert.equal(route.stories, 6); assert.deepEqual(route.tips ?? {}, {}, "finale grants no mouthpiece"); assert(!route.legacy);
     assert(!route.visits.some(t => t.includes("ああ つむぎか") || t.includes("QRコード")));
     // DAY11提出後、まだ大会前のDAY12に♥1を読んでも、課題の絵を描き始めない。
     assert(!route.visits.some(t => t.includes("課題の絵に 入れたい")));

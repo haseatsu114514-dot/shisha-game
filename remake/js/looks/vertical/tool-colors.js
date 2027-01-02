@@ -1,6 +1,5 @@
 // 持ち物のシーシャ用品。所持した見た目を道具ごとに選び、標準にも戻せる。
 import { el } from "../../core/util.js";
-import { displayName } from "../../core/data.js";
 import { equippedRigId, rigStageName } from "../../core/home-rig-pick.js";
 import {
   BOND_MOUTHPIECES, TOOL_SKINS, MOUTHPIECES, HANDLE_SKINS, ownsSkin, equippedSkin, paletteSkinsFor, rigAppearance,
@@ -112,14 +111,7 @@ export function toolColors(owner, apply) {
       return el("div.vt-skin-row.vt-mouthpieces", group, [
         el("div.vt-skins-head", [label, prizes.length ? el("span", { text: `くじ　${prizes.length} / ${pieces.length}` }) : null]),
         el("div.vt-skin-sample", [buttons[0], art, name]),
-        prizes.length ? el("div.vt-mouthpiece-options", buttons.slice(1, 1 + prizes.length)) : null,
-        gifts.length ? el("div.vt-skins-head.vt-gift-heading", ["交流の贈り物", el("span", { text: `${gifts.length}本` })]) : null,
-        ...Object.keys(BOND_MOUTHPIECES).flatMap(id => {
-          const pair = options.flatMap((skin, i) => skin?.from === id ? [buttons[i]] : []);
-          return pair.length ? [el("div.vt-gift-pair", [
-            el("span", { text: displayName(id, owner) }), ...pair,
-          ])] : [];
-        }),
+        tips.length ? el("div.vt-mouthpiece-options", buttons.slice(1)) : null,
       ]);
     }
     if (handle) {

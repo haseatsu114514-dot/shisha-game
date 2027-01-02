@@ -11,9 +11,9 @@ const dt = name => `[data-test="${name}"]`;
 const get = page => page.evaluate(() => structuredClone(window.__remake.state));
 function checkBondGift(state, charId, oldId = charId) {
   assert(!state.owned.includes(`suyaki_${oldId}`));
-  const { unlocked } = state.flags._kuji_tool_skins;
-  // #5922: 贈り物は採用1本（この3人はA）だけが締めくくりで渡る。
-  assert.equal(unlocked[`bond_${charId}_a`], true);
+  const unlocked = state.flags._kuji_tool_skins?.unlocked || {};
+  // 2027-01-02 廃止: 締めくくりでマウスピースは渡らない。
+  assert.equal(unlocked[`bond_${charId}_a`], undefined);
   assert.equal(unlocked[`bond_${charId}_b`], undefined);
 }
 const arm = page => page.evaluate(async () => {
@@ -539,7 +539,7 @@ await sourceStageSuite("ch3-tokyo-daily", async check => {
     const state = await get(page);
     assert.equal(state.finales.volk.route, "friend");
     checkBondGift(state, "volk");
-    assert.equal(state.flavorStock.nightside_blast_mint, before + 50, "a box of Blast Mint comes with the mouthpieces");
+    assert.equal(state.flavorStock?.nightside_blast_mint || 0, before, "the finale hands over no leaf either");
     assert.equal(state.money, 1000, "being called by Volk costs nothing, even short of the shop fee");
     const backlog = await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map(row => row.text).join("\n"));
     assert.match(backlog, /この時間は 測らない/);
