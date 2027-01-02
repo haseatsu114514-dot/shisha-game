@@ -32,15 +32,7 @@
 }
 /* 印はドット（js/versus/dot-icons.js）。1粒＝1pxを崩さないよう、大きさは粒の数のまま出す。 */
 .sv-card svg { display: block; }
-.sv-card .sv-next {
-  flex: none;
-  width: 6px;
-  height: 11px;
-  margin-left: 2px;
-  background: currentColor;
-  -webkit-mask: var(--dot-next) center / 100% 100% no-repeat;
-  mask: var(--dot-next) center / 100% 100% no-repeat;
-}
+.sv-card .sv-next { margin-left: 2px; }
 #versus .sv-card h1 {
   display: flex;
   align-items: center;

@@ -40,7 +40,16 @@
 .vd-menu h1 { margin: 0; font: italic 900 max(16px,5.65cqw)/1 "DejaVu Sans", sans-serif; letter-spacing: -.06em; text-shadow: 2px 2px #7534da; }
 .vd-menu h1::before { content: ""; display: inline-block; width: .6em; height: .7em; transform: skew(-17deg); background: linear-gradient(90deg,var(--pink) 35%, transparent 35% 48%,var(--gold) 48%); margin-right: .4em; }
 #versus .vd-mode { min-height: var(--tap); font-weight: 900; color: var(--gold); padding-inline: 8px; }
-.vd-mode::after { content: " ▶"; font-size: .75em; }
+.vd-mode::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 11px;
+  margin-left: 6px;
+  background: currentColor;
+  -webkit-mask: var(--dot-next) center / 100% 100% no-repeat;
+  mask: var(--dot-next) center / 100% 100% no-repeat;
+}
 .vd-menu .vd-body {
   min-height: 0;
   display: flex;

@@ -798,6 +798,8 @@
   touch-action: manipulation;
 }
 .sv-letter button:active { transform: translateY(2px); }
+.sv-letter button:has(.sv-next) { display: flex; align-items: center; justify-content: center; gap: .5em; }
+.sv-letter .sv-next { width: 12px; height: 22px; }
 .sv-letter button:focus-visible { outline: 3px solid white; outline-offset: 2px; }
 .sv-letter-actions { display: grid; gap: clamp(7px, 1.25cqh, 12px); }
 .sv-letter button.sv-letter-quick {
