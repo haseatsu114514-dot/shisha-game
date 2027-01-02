@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { equipmentFinish, mountedEquipmentArt } from "../js/craft/equipment-style.js";
-import { TOOL_SKINS, MOUTHPIECES, BOND_MOUTHPIECES, HANDLE_SKINS, ownsSkin, nextToolSkin, claimSkin, equipSkin, equippedSkin, ownsHandleSkin, claimHandleSkin, equipHandleSkin, equippedHandleSkin, ownsAnySkin, claimAnySkin } from "../js/core/tool-skins.js";
+import { TOOL_SKINS, MOUTHPIECES, BOND_MOUTHPIECES, HANDLE_SKINS, BOND_MOUTHPIECE_BY_ID, ownsSkin, nextToolSkin, claimSkin, equipSkin, equippedSkin, ownsHandleSkin, claimHandleSkin, equipHandleSkin, equippedHandleSkin, ownsAnySkin, claimAnySkin } from "../js/core/tool-skins.js";
 import { COAL_BOX_PIECES, addCoalBoxes, addCoalPieces, isCoal } from "../js/core/coal-stock.js";
 
 const read = file => JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8"));
@@ -358,12 +358,13 @@ assert.deepEqual(["home", "widehanga", "tokyo", "dubai"].map(shop => kuji.grades
 const grantSource = source.match(/^const duplicateCash = [\s\S]*?^function grant\(prize, price = 0\) \{[\s\S]*?^\}\n/m)?.[0];
 const dupeSource = source.match(/^const withDupe = [^\n]*\n/m)?.[0];
 assert(grantSource && dupeSource, "kuji.js の duplicateCash・grant()・withDupe が見つかる");
-function setup(owned = []) {
+function setup(owned = [], chapter = 4) {
   const ctx = {
-    DB: { equipById: equipment },
-    state: { flags: {}, owned: [...owned], goods: [], flavorStock: {}, coalStock: {}, money: 0 },
+    DB: { equipById: equipment, kuji },
+    state: { chapter, flags: {}, owned: [...owned], goods: [], flavorStock: {}, coalStock: {}, money: 0 },
     FLAVOR_BOX_GRAMS: 50,
-    TOOL_SKINS, MOUTHPIECES, ownsSkin, claimSkin, isCoal,
+    TOOL_SKINS, MOUTHPIECES, BOND_MOUTHPIECE_BY_ID, ownsSkin, claimSkin, isCoal,
+    displayName: id => id,
     addCoalBoxes: (id, boxes) => addCoalBoxes(id, boxes, ctx.state),
     addCoalPieces: (id, pieces) => addCoalPieces(id, pieces, ctx.state),
     addMoney(n) { ctx.state.money += n; },
@@ -476,8 +477,14 @@ for (const [id, g] of Object.entries(kuji.grades)) {
     const ctx = setup();
     if (p.type === "skin") {
       const ids = p.mouthpieceId ? [p.skinId, p.mouthpieceId] : [p.skinId];
-      assert.equal(ctx.grant(p), null);
-      assert.deepEqual(Object.keys(ctx.state.flags._kuji_tool_skins.unlocked).sort(), [...ids].sort());
+      const bonusId = p.characterMouthpieceBonus?.primary;
+      const granted = ctx.grant(p);
+      // 特典は別の札で見せるので、セットの説明（desc）や炭との交換（dupText）には混ぜない。
+      if (bonusId) assert.deepEqual([granted.charBonus.id, granted.charBonus.pattern, granted.desc, granted.dupText],
+        [bonusId, BOND_MOUTHPIECE_BY_ID[bonusId].name, undefined, undefined], `${p.name}: 特典の柄も渡す`);
+      else assert.equal(granted, null);
+      assert.deepEqual(Object.keys(ctx.state.flags._kuji_tool_skins.unlocked).sort(),
+        [...ids, ...(bonusId ? [bonusId] : [])].sort());
       assert.deepEqual(ctx.state.coalStock, {});
       if (p.mouthpieceId) for (const have of ids) {
         const partial = setup();
@@ -509,6 +516,40 @@ for (const [id, g] of Object.entries(kuji.grades)) {
     assert.deepEqual(ctx.state.goods, []);
     assert.equal(ctx.state.money, 0);
   }
+}
+// キャラマウスピース特典（v17）: 既得者は再取得不要で、セット本体の炭交換は特典の所持に左右されない。
+// 柚ヶ谷は第5章から未所持柄を復刻で順に渡し、未登場キャラの柄は獲得予約になる。
+{
+  const set = kuji.grades.g1000.prizes.find(p => p.characterMouthpieceBonus?.primary === "bond_minto_a");
+  const owned = setup();
+  claimSkin(owned.state, "bond_minto_a"); // 旧贈り物で入手済み
+  owned.grant(set);
+  assert(ownsSkin(owned.state, set.skinId), "既得者でもセット本体は手に入る");
+  const again = owned.grant(set);
+  assert.equal(owned.state.coalStock.flat_charcoal, set.dupeCoal, "全被りは従来どおり炭交換のみ");
+  assert.equal(again.charBonus, undefined, "特典の被りに追加補償や札は出ない");
+  assert(again.dupText.includes("フラット炭"), "被りの文は炭交換だけ");
+
+  const rerunSet = kuji.grades.g3000.prizes.find(p => p.characterMouthpieceBonus?.primary === "bond_naru_b");
+  const ch4 = setup([], 4);
+  ch4.grant(rerunSet);
+  assert(ownsSkin(ch4.state, "bond_naru_b") && !ownsSkin(ch4.state, "bond_adam_a"), "第4章では復刻しない");
+  const ch5 = setup([], 5);
+  for (const id of ["bond_naru_b", "bond_adam_a", "bond_kumicho_a", "bond_ayatori_a", "bond_master_hookah_b"]) {
+    const got = ch5.grant(rerunSet);
+    assert.equal(got.charBonus?.id, id, `復刻は未所持を順に渡す: ${id}`);
+    assert(ownsSkin(ch5.state, id));
+  }
+  const done = ch5.grant(rerunSet);
+  assert.equal(done.charBonus, undefined, "列を集め切ったら特典は出ない");
+
+  const future = setup([], 1);
+  const tokyoSet = kuji.grades.g5000.prizes.find(p => p.characterMouthpieceBonus?.primary === "bond_kumicho_a");
+  const reserved = future.grant(tokyoSet);
+  assert.deepEqual([reserved.charBonus.title, reserved.charBonus.pattern, reserved.charBonus.image],
+    ["謎のマウスピース", undefined, undefined], "未登場キャラは名前も絵も出さない");
+  assert(!ownsSkin(future.state, "bond_kumicho_a"), "獲得予約中はまだ使えない");
+  assert.equal(future.state.flags._kuji_tool_skins.pendingCharacterMouthpieces.bond_kumicho_a, true);
 }
 // 炭の箱（COAL06）: 持っていても何度でも在庫に加わり、お金にはならない
 const coalBoxes = {

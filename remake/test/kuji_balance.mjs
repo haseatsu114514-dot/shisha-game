@@ -214,6 +214,47 @@ for (const rank of ['B', 'C']) {
   assert(grams.every((n, i) => i === 0 || n > grams[i - 1]), `${rank}賞の葉は高いくじほど多い: ${grams.join(' < ')}`);
   console.log(`[kuji balance] GCH28 ${rank}賞の葉（g）: ${grams.join(' < ')}`);
 }
+// v17: キャラマウスピース19柄はA賞セットへの追加特典。1柄5,000円相当の参考価値だが、
+// 売却不可・定価換算0円・被りの追加補償なしで、既存の釣り合いは一切変えない。専用ハガルは同梱しない。
+{
+  const cm = data.characterMouthpieces;
+  assert.equal(data.meta.version, 17);
+  assert.equal(cm.referenceValue, 5000, 'キャラ柄の参考価値は1柄5,000円相当');
+  assert.equal(Object.keys(cm.items).length, 19, 'キャラ柄は全19柄');
+  const perGrade = {};
+  const primaries = [];
+  for (const [id, grade] of Object.entries(data.grades)) {
+    const bonuses = grade.prizes.filter(p => p.characterMouthpieceBonus);
+    perGrade[id] = bonuses.length;
+    for (const p of bonuses) {
+      assert.deepEqual([p.rank, p.type], ['A', 'skin'], `${id}: 特典はA賞セットに付く`);
+      assert(!p.sell, `${id}: 特典付きセットに売値を付けない`);
+      primaries.push(p.characterMouthpieceBonus.primary);
+    }
+    assert(!grade.prizes.some(p => p.equipId?.startsWith('suyaki_') && p.equipId !== 'suyaki_hagal'),
+      `${id}: 専用ハガルは景品に入れない（汎用ストレートハガルは既存景品）`);
+  }
+  assert.deepEqual(perGrade, { g1000: 4, g3000: 4, g5000: 4, g10000: 4, g20000: 3 }, '店舗別の配置は4・4・4・4・3');
+  assert.equal(new Set(primaries).size, 19, 'primaryは19柄すべて一度ずつ');
+  assert.deepEqual([...primaries].sort(), Object.keys(cm.items).sort(), 'primaryとマスターが一致する');
+  assert.equal(data.grades.g20000.prizes.filter(p => p.characterMouthpieceBonus)[2].characterMouthpieceBonus.primary,
+    'bond_sheikh_a', 'シェイクは限定台くじの3枠目');
+  // 柚ヶ谷の復刻（第5章から）で全19柄に届き、列どうしで重ならない。
+  const rerunCols = data.grades.g3000.prizes.filter(p => p.characterMouthpieceBonus)
+    .map(p => [p.characterMouthpieceBonus.primary, ...(p.characterMouthpieceBonus.rerunIds || [])]);
+  for (const p of data.grades.g3000.prizes.filter(p => p.characterMouthpieceBonus)) {
+    assert.equal(p.characterMouthpieceBonus.rerunFromChapter, 5, '復刻は第5章から');
+  }
+  const rerunAll = rerunCols.flat();
+  assert.equal(rerunAll.length, 19, '復刻候補はprimary込みで19柄');
+  assert.equal(new Set(rerunAll).size, 19, '復刻候補の列間重複なし');
+  assert.deepEqual([...rerunAll].sort(), Object.keys(cm.items).sort(), '復刻で全19柄が揃う');
+  for (const [skinId, item] of Object.entries(cm.items)) {
+    assert(skinId.startsWith('bond_') && item.characterId && item.debutChapter >= 1 && item.debutChapter <= 5,
+      `${skinId}: マスター定義`);
+  }
+  console.log(`[kuji balance] character mouthpieces: 19 patterns, reference ¥${cm.referenceValue * 19}, rerun columns ${rerunCols.map(c => c.length).join('/')}`);
+}
 assert.deepEqual(Object.keys(data.legacyGrades), ['g1000'], '旧箱が残るのは本店の1,000円だけ');
 assert.equal(data.legacyGrades.g1000.boxSize, 12);
 for (const g of Object.values(data.legacyGrades)) assert.equal(g.prizes.reduce((n,p) => n+p.count, 0), g.boxSize);

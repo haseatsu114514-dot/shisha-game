@@ -413,12 +413,23 @@ await sourceStageSuite("kuji-gacha", async check => {
       } else {
         await win.locator(".kj-art-img img").waitFor();
       }
+      // キャラクター特典はセットの絵に混ぜず、持ち主の名前と絵の札で見せる。機材だけの玉には付かない。
+      const bonus = win.locator(".kuji-mouthpiece-reward");
+      assert.equal(await bonus.count(), i % 2);
+      if (i % 2) {
+        const [tip, pattern] = i === 1 ? ["bond_kumicho_a", "兄弟の盃"] : ["bond_kuraudo_a", "月下の十字"];
+        assert((await bonus.innerText()).includes(`「${pattern}」`));
+        assert(await bonus.locator("img").evaluate(async (img, tip) => {
+          await img.decode();
+          return img.naturalWidth > 0 && img.src.endsWith(`/mouthpieces/${tip}.webp`);
+        }, tip), `${pattern}の絵`);
+      }
       assert.equal(await win.locator(".kuji-name").textContent(), name);
       assert.equal(await win.locator(".kuji-skin-reward").count(), 0, "機材とセットは別の玉");
       const state = await saved(page);
       assert.deepEqual(state.flags._kuji_tool_skins?.unlocked || {}, i === 0 ? {} : i < 3
-        ? { azure: true, seigaiha: true }
-        : { azure: true, seigaiha: true, lime: true, torque: true });
+        ? { azure: true, seigaiha: true, bond_kumicho_a: true }
+        : { azure: true, seigaiha: true, bond_kumicho_a: true, lime: true, torque: true, bond_kuraudo_a: true });
       assert.equal(state.owned.includes("moon_phunnel"), true);
       assert.equal(state.owned.includes("crown_lid"), i >= 2);
       await tap(page, "kuji-close");
@@ -438,7 +449,7 @@ await sourceStageSuite("kuji-gacha", async check => {
     const pressed = test => page.locator(`[data-test="${test}"]`).getAttribute("aria-pressed");
     assert.equal(await pressed("skin-hose-default"), "true");
     assert.equal(await pressed("skin-tongs-default"), "true");
-    assert.equal(await page.locator(".vt-skins .vt-skin-option").count(), 9, "ホース・トング・マウスピースの標準と所持分だけを並べる");
+    assert.equal(await page.locator(".vt-skins .vt-skin-option").count(), 11, "ホース・トング・マウスピースの標準と所持分だけを並べる");
     await tap(page, "skin-hose-azure");
     assert.equal(await pressed("skin-hose-azure"), "true");
     assert.equal(await pressed("skin-tongs-default"), "true");
@@ -449,7 +460,8 @@ await sourceStageSuite("kuji-gacha", async check => {
     assert.equal(await pressed("skin-tongs-lime"), "true");
     await page.evaluate(() => G.core.flushPendingSave());
     const state = await saved(page);
-    assert.deepEqual(state.flags._kuji_tool_skins, { unlocked: { azure: true, seigaiha: true, lime: true, torque: true }, hose: null, tongs: "lime" });
+    assert.deepEqual(state.flags._kuji_tool_skins, { unlocked: { azure: true, seigaiha: true, bond_kumicho_a: true,
+      lime: true, torque: true, bond_kuraudo_a: true }, hose: null, tongs: "lime" });
     assert.deepEqual([state.money, state.kuji.g5000.drawn], [38000, 4]);
   }, { ...portrait, pageEntry: portrait.pageEntry + "&verticalOnly=1", viewport: { width: 320, height: 568 } });
 

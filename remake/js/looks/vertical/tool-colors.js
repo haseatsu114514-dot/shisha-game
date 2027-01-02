@@ -1,5 +1,6 @@
 // 持ち物のシーシャ用品。所持した見た目を道具ごとに選び、標準にも戻せる。
 import { el } from "../../core/util.js";
+import { displayName } from "../../core/data.js";
 import { equippedRigId, rigStageName } from "../../core/home-rig-pick.js";
 import {
   BOND_MOUTHPIECES, TOOL_SKINS, MOUTHPIECES, HANDLE_SKINS, ownsSkin, equippedSkin, paletteSkinsFor, rigAppearance,
@@ -18,8 +19,9 @@ export function toolColors(owner, apply) {
   const rigs = owned("rig"), hoseColors = owned("hose"), tongColors = owned("tongs");
   const pieces = Object.values(MOUTHPIECES);
   const prizes = pieces.filter(skin => ownsSkin(owner, skin.id));
-  const gifts = Object.values(BOND_MOUTHPIECES).flat().filter(skin => ownsSkin(owner, skin.id));
-  const tips = [...prizes, ...gifts];
+  const characters = Object.values(BOND_MOUTHPIECES).flat();
+  const characterTips = characters.filter(skin => ownsSkin(owner, skin.id));
+  const tips = [...prizes, ...characterTips];
   const handles = Object.values(HANDLE_SKINS).filter(skin => ownsHandleSkin(owner, skin.id));
   if (!colors.length && !rigs.length && !hoseColors.length && !tongColors.length && !tips.length && !handles.length) return null;
 
@@ -80,7 +82,7 @@ export function toolColors(owner, apply) {
             refreshSets();
           }
         },
-      }, [swatch(tool, skin), skin?.shortName ?? title]);
+      }, [swatch(tool, skin), skin?.from ? el("small", { text: displayName(skin.from, owner) }) : null, skin?.shortName ?? title]);
     });
     function refresh() {
       const current = currentOf();
@@ -111,7 +113,9 @@ export function toolColors(owner, apply) {
       return el("div.vt-skin-row.vt-mouthpieces", group, [
         el("div.vt-skins-head", [label, prizes.length ? el("span", { text: `くじ　${prizes.length} / ${pieces.length}` }) : null]),
         el("div.vt-skin-sample", [buttons[0], art, name]),
-        tips.length ? el("div.vt-mouthpiece-options", buttons.slice(1)) : null,
+        prizes.length ? el("div.vt-mouthpiece-options", buttons.slice(1, 1 + prizes.length)) : null,
+        characterTips.length ? el("div.vt-skins-head.vt-character-tips", ["キャラクター", el("span", { text: `くじ　${characterTips.length} / ${characters.length}` })]) : null,
+        characterTips.length ? el("div.vt-mouthpiece-options", buttons.slice(1 + prizes.length)) : null,
       ]);
     }
     if (handle) {

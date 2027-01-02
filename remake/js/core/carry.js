@@ -588,7 +588,7 @@ export const FLAG_EXACT_RULES = [
   ["_kuji_seen", "ui"],
   ["_gift_claims", "unlock"], // 侠煙堂の合言葉。消耗品を使い切った後や次の周回でも再配布しない。
   ["_kuji_s_ramune", "unlock"], // S賞のラムネを受け取ったくじ。限定台の箱をリセットしても初回特典は復活しない。
-  ["_kuji_tool_skins", "unlock"], // 台の外観、ホース・トングの色、B賞と交流のマウスピースの所持・選択。
+  ["_kuji_tool_skins", "unlock"], // 台の外観、ホース・トングの色、くじのマウスピース（キャラ柄の獲得予約を含む）の所持・選択。
   ["_kuji_handle_skin", "unlock"], // ラストワンのハンドルスキンの所持・選択。
   ["_kuji_last_one_retro_v1", "unlock"], // 黒宵スキンの遡及付与を一度だけにする印。周回で消えると降格賞品が別入手経路になる。
   ["_kumicho_sento_introduced", "person"],

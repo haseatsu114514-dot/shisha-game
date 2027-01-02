@@ -49,7 +49,7 @@ const growthFn = name => {
   assert(fn, name);
   return fn;
 };
-assert.equal(meta.version, 16);
+assert.equal(meta.version, 17);
 // v13〜15ではこのC賞の葉が各1玉多かった。初回と補充済みの両方で移行を試す。
 const oldExtraLeaves = {
   g1000: ["blueberry", "grapefruit", "cinnamon"], g3000: ["caramel", "cappuccino"],
@@ -909,7 +909,8 @@ try {
     assert.match(cards[0], /A賞.*夜藤セット/);
     const after = (await run("K.finishBatch(); picked.delete('g1000'); K.load()")).state;
     assert.deepEqual(after.kuji.g1000, { ...expected, drawn: 3 });
-    assert.deepEqual(after.flags._kuji_tool_skins.unlocked, { peach: true, soda: true, lilac: true, mirage: true });
+    // v17: 移行した箱のA賞セットにはキャラマウスピース特典（アダム）も付く。
+    assert.deepEqual(after.flags._kuji_tool_skins.unlocked, { peach: true, soda: true, lilac: true, mirage: true, bond_adam_a: true });
     assert.equal(after.flags._kuji_tool_skins.hose, "peach");
     console.log("PASS v13 partial box preserves order and received skins across migration and reload");
   }
@@ -975,6 +976,9 @@ try {
       assert.equal(previous.prizes[previous.order[1+i]].mouthpieceId, tip);
       assert(cards[i].includes("A賞") && cards[i].includes(TOOL_SKINS[id].name + "セット"));
       expected[id] = expected[tip] = true;
+      // v17: 移行したA賞セットのキャラマウスピース特典も受け取る。
+      const bonusId = after.kuji[grade].prizes[after.kuji[grade].order[1 + i]].characterMouthpieceBonus?.primary;
+      if (bonusId) expected[bonusId] = true;
     }
     assert.deepEqual(after.flags._kuji_tool_skins.unlocked, expected);
     assert.deepEqual(after.coalStock, old.state.coalStock);
@@ -1013,8 +1017,12 @@ try {
     assert.equal(after.money, old.money - n * box.price);
     if (gear) assert(after.owned.includes(gear));
     const expected = structuredClone(old.flags._kuji_tool_skins);
-    for (const p of pairs) expected.unlocked[p.skinId] = true;
-    assert.deepEqual(after.flags._kuji_tool_skins, expected, grade + " 2点セットにマウスピースは付かない");
+    for (const p of pairs) {
+      expected.unlocked[p.skinId] = true;
+      // v17: 2点セットにもキャラマウスピース特典が付く（通常マウスピース柄は付かない）。
+      if (p.characterMouthpieceBonus) expected.unlocked[p.characterMouthpieceBonus.primary] = true;
+    }
+    assert.deepEqual(after.flags._kuji_tool_skins, expected, grade + " 2点セットに通常マウスピースは付かない");
     assert.deepEqual(after.coalStock, old.coalStock);
   }
   console.log("PASS v15 refilled boxes: only excess C leaves become A gear or two-piece sets across save/load");
@@ -1044,7 +1052,7 @@ try {
     assert(after.owned.includes("hagal_80beat"));
     assert.equal(equippedSkin(after, "mouthpiece").id, "taffy");
     assert.deepEqual(after.flags._kuji_tool_skins.unlocked,
-      { taffy: true, peach: true, soda: true, lilac: true, mirage: true, rosewood: true });
+      { taffy: true, peach: true, soda: true, lilac: true, mirage: true, rosewood: true, bond_adam_a: true, bond_ageha_a: true });
     assert.equal(after.coalStock.flat_charcoal, before.state.coalStock.flat_charcoal + 9);
     assert.equal(after.money, 2000);
     console.log("PASS A set and gear, B growth reward, duplicate C/A skins and charcoal survive a batch save/load");
@@ -1066,7 +1074,7 @@ try {
     assert.equal(resumed.kuji.g3000.drawn, 4);
     assert.match(cards[0], /柚葉セット/);
     assert.match(cards[1], /蜜柑セット/);
-    assert.deepEqual(resumed.flags._kuji_tool_skins.unlocked, {mint:true, lagoon:true, orange:true, citron:true});
+    assert.deepEqual(resumed.flags._kuji_tool_skins.unlocked, {mint:true, lagoon:true, orange:true, citron:true, bond_naru_b:true, bond_rio_a:true});
     assert.equal(equippedSkin(resumed, "hose").id, "mint");
     assert.equal(equippedSkin(resumed, "tongs"), null);
     assert.deepEqual(resumed.coalStock, old.state.coalStock);

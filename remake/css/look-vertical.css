@@ -2862,9 +2862,11 @@ body.reduce-shake .vt-cv.out { animation: vt-cv-fade-out var(--cv-out) ease-in b
 .vt-skin-sample .vt-skin-option {
   min-width: 56px; min-height: 42px; border-color: var(--r-line); background: var(--paper);
 }
-.vt-mouthpiece-options .vt-skin-option { align-content: start; }
+.vt-character-tips { margin-top: 12px; }
+.vt-mouthpiece-options .vt-skin-option { align-content: start; text-align: center; }
+.vt-mouthpiece-options small { color: var(--violet); font-size: 12px; }
 .vt-mouthpiece-options {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
   gap: 3px; margin-top: 5px;
 }
 /* 本文でも見出しの斜めの紙と、操作の目印の黄を繰り返す。 */
