@@ -365,6 +365,19 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-actor.active { z-index: 2; transform: scale(1.03); }
 .vt-actor.back { filter: brightness(0.56) saturate(0.82) drop-shadow(0 calc(var(--u)) calc(2 * var(--u)) #0009); transform: translateY(calc(0.9 * var(--u))) scale(0.97); }
 .vt-actor.hush { filter: brightness(0.8) saturate(0.92) drop-shadow(0 calc(var(--u)) calc(2 * var(--u)) #0009); }
+/* ヨル単独時は拡大後の輪郭から影を作る。顔を影と一緒に再拡大しない。 */
+@media (resolution: 1dppx) {
+  @supports selector(:has(*)) {
+    .vt-actors:is([data-tetsuko=""],:not([data-tetsuko])):has(> .vt-actor[data-id="yoru"]:only-child) {
+      filter: drop-shadow(0 var(--u) calc(2 * var(--u)) #0009);
+    }
+    .vt-actors:is([data-tetsuko=""],:not([data-tetsuko])) > .vt-actor[data-id="yoru"]:only-child:not(.hush) { filter: none; }
+    .vt-actors:is([data-tetsuko=""],:not([data-tetsuko])) > .vt-actor[data-id="yoru"]:only-child.hush { filter: brightness(.8) saturate(.92); }
+    @media (prefers-reduced-motion: no-preference) {
+      body:not(.reduce-shake) .vt-actors:has(> .vt-actor[data-id="yoru"]) { transition: opacity .26s ease, filter .3s; }
+    }
+  }
+}
 .vt-actor.enter { opacity: 0; transform: translateY(calc(2.6 * var(--u))) scale(1.03); }
 .vt-actor.flip { scale: -1 1; }
 .vt-actor.hop { animation: var(--vt-actor-breath) var(--vt-breath-dur) ease-in-out infinite, vt-hop 0.34s var(--ease-out); animation-composition: replace, add; }
