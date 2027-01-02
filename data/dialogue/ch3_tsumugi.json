@@ -97,13 +97,6 @@
           "speaker": "",
           "face": "",
           "text": "トングを置く 考えるのは それからでもよかった"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "guts": 3,
-            "sense": 3
-          }
         }
       ],
       "comment": "ch3-story-wiring.js の CH3_OPTIONAL_SCENES から寄り道として接続済み。友人は東京へ来られない規則のため、東京滞在中のつむぎとはビデオ通話で話す（#1737 仮判断）。"

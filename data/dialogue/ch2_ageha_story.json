@@ -1112,12 +1112,6 @@
           "char_id": "ageha",
           "next_true": "romance",
           "next_false": "not_romance"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "sense": 2
-          }
         }
       ],
       "branches": {

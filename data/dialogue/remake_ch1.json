@@ -66,12 +66,6 @@
           "speaker": "sumi",
           "face": "normal",
           "text": "俺も 米は残ってるぞ"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "technique": 2
-          }
         }
       ]
     },
@@ -100,12 +94,6 @@
           "speaker": "",
           "face": "",
           "text": "入口へ傘を移す ほどなく 慌てた足音が戻ってきた"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "technique": 2
-          }
         }
       ]
     },
@@ -139,12 +127,6 @@
           "speaker": "sumi",
           "face": "normal",
           "text": "言うようになったな"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "technique": 2
-          }
         }
       ]
     },
@@ -173,12 +155,6 @@
           "speaker": "",
           "face": "",
           "text": "二人で座って確かめる スミさんの腹が鳴り 今度は俺が笑った"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "technique": 2
-          }
         }
       ]
     },
@@ -207,12 +183,6 @@
           "speaker": "",
           "face": "",
           "text": "返すと つむぎは猫のひげを一本描き足した"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "sense": 2
-          }
         }
       ]
     },
@@ -241,12 +211,6 @@
           "speaker": "",
           "face": "",
           "text": "鏡を借りて直した つむぎは何も言わず 少し笑っていた"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "sense": 2
-          }
         }
       ]
     },
@@ -289,12 +253,6 @@
           "speaker": "",
           "face": "",
           "text": "ページをめくると 働く手と休む手が並んでいた"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "sense": 2
-          }
         }
       ]
     },
@@ -327,12 +285,6 @@
           "speaker": "",
           "face": "",
           "text": "小鳥が飛び去るまで 二人ともホースを置いていた"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "sense": 2
-          }
         }
       ]
     },
@@ -361,12 +313,6 @@
           "speaker": "",
           "face": "",
           "text": "なるはボウルを横へずらし 俺の手元を空けた"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "insight": 2
-          }
         }
       ]
     },
@@ -400,12 +346,6 @@
           "speaker": "",
           "face": "",
           "text": "店の話より先に 袋が空になった"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "insight": 2
-          }
         }
       ]
     },
@@ -434,12 +374,6 @@
           "speaker": "",
           "face": "",
           "text": "同じところをもう一度見せてもらう 今度は自分の言葉で書き足した"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "insight": 2
-          }
         }
       ]
     },
@@ -468,12 +402,6 @@
           "speaker": "",
           "face": "",
           "text": "なるが笑う 俺は伸ばした手を ゆっくり戻した"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "insight": 2
-          }
         }
       ]
     },
@@ -507,12 +435,6 @@
           "speaker": "",
           "face": "",
           "text": "アダムは答えず ボタンを上から全部掛け直した"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "guts": 2
-          }
         }
       ]
     },
@@ -546,12 +468,6 @@
           "speaker": "",
           "face": "",
           "text": "麺の蓋を開ける アダムは妙に真剣な顔で湯気を見た"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "guts": 2
-          }
         }
       ]
     },
@@ -585,12 +501,6 @@
           "speaker": "",
           "face": "",
           "text": "アダムは首を振り 代わりにホースを渡してきた"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "guts": 2
-          }
         }
       ]
     },
@@ -619,12 +529,6 @@
           "speaker": "",
           "face": "",
           "text": "袋を間違えないよう 二人で日付のラベルを貼った"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "guts": 2
-          }
         }
       ]
     },
@@ -648,12 +552,6 @@
           "speaker": "adam",
           "face": "normal",
           "text": "中身を見たら ずいぶんお得だな 俺も寄ってみるか"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "guts": 2
-          }
         }
       ]
     },
@@ -687,12 +585,6 @@
           "speaker": "minto",
           "face": "normal",
           "text": "消しちゃった！ 証拠隠滅♡"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "charm": 2
-          }
         }
       ]
     },
@@ -726,12 +618,6 @@
           "speaker": "minto",
           "face": "normal",
           "text": "みんと 今月こそ溜めないって誓ったのに……"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "charm": 2
-          }
         }
       ]
     },
@@ -765,12 +651,6 @@
           "speaker": "",
           "face": "",
           "text": "みんとはケーキを寄せ 皿だけを画面に収めた"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "charm": 2
-          }
         }
       ]
     },
@@ -804,12 +684,6 @@
           "speaker": "",
           "face": "",
           "text": "二人で笑った 次の客のベルが鳴るまで 声も少し静かだった"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "charm": 2
-          }
         }
       ]
     },
@@ -941,13 +815,6 @@
           "speaker": "sumi",
           "face": "normal",
           "text": "……毎日一台だ それだけでいい"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "technique": 2,
-            "sense": 2
-          }
         }
       ]
     },
@@ -994,12 +861,6 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "はい （あと{daysLeft}日 ……何を どこまで持っていけるか）"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "insight": 2
-          }
         }
       ],
       "branches": {
@@ -1077,12 +938,6 @@
           "speaker": "sumi",
           "face": "normal",
           "text": "リハーサルの出来は 本番の落ち着きになる 今夜はよく食って よく寝ろ"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "guts": 2
-          }
         }
       ]
     },
@@ -1106,12 +961,6 @@
           "speaker": "sumi",
           "face": "normal",
           "text": "リハーサルの出来は 本番の落ち着きになる 今夜はよく食って よく寝ろ"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "guts": 2
-          }
         }
       ]
     },
@@ -1135,12 +984,6 @@
           "speaker": "sumi",
           "face": "normal",
           "text": "リハーサルで詰まった分だけ 本番の落ち着きになる 今夜はよく食って よく寝ろ"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "guts": 2
-          }
         }
       ]
     },
@@ -1206,12 +1049,6 @@
           "speaker": "hajime",
           "face": "serious",
           "text": "（……今日は届かなかった でも 帰ってこられた もう1回 あの舞台で）"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "guts": 2
-          }
         }
       ],
       "branches": {
@@ -1249,12 +1086,6 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（今回は軽く済んだ ……次に無理をしたら 丸一日寝込む気がする）"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "guts": 1
-          }
         }
       ]
     },
@@ -1278,12 +1109,6 @@
           "speaker": "",
           "face": "",
           "text": "水だけ飲んで 布団に戻る 一日 ゆっくり眠った"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "guts": 1
-          }
         }
       ]
     },
@@ -1302,12 +1127,6 @@
           "speaker": "",
           "face": "",
           "text": "天井を眺めているうちに うとうとしていた ……体が 軽い"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "guts": 1
-          }
         }
       ]
     },
@@ -1996,12 +1815,6 @@
           "speaker": "",
           "face": "",
           "text": "雨音と水の音だけの店内で いつもより長く 隣に座っていた"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "sense": 2
-          }
         }
       ]
     },
@@ -2108,12 +1921,6 @@
           "speaker": "hajime",
           "face": "serious",
           "text": "（炭より先に 俺が焼かれそうだ ……集中しろ 今は一台に）"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "guts": 2
-          }
         }
       ]
     },
@@ -2207,12 +2014,6 @@
           "speaker": "hajime",
           "face": "serious",
           "text": "（炭より先に 俺が焼かれそうだ ……集中しろ 今は一台に）"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "guts": 2
-          }
         }
       ]
     },
@@ -2296,12 +2097,6 @@
           "speaker": "hajime",
           "face": "serious",
           "text": "（炭より先に 俺が焼かれそうだ ……集中しろ 今は一台に）"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "guts": 2
-          }
         }
       ]
     },
@@ -2400,12 +2195,6 @@
           "speaker": "hajime",
           "face": "serious",
           "text": "（炭より先に 俺が焼かれそうだ ……集中しろ 今は一台に）"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "guts": 2
-          }
         }
       ]
     },
@@ -2508,12 +2297,6 @@
           "speaker": "hajime",
           "face": "serious",
           "text": "（炭より先に 俺が焼かれそうだ ……集中しろ 今は一台に）"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "guts": 2
-          }
         }
       ]
     },
@@ -2615,12 +2398,6 @@
           "speaker": "hajime",
           "face": "serious",
           "text": "（炭より先に 俺が焼かれそうだ ……集中しろ 今は一台に）"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "guts": 2
-          }
         }
       ]
     },
@@ -2728,12 +2505,6 @@
           "speaker": "hajime",
           "face": "serious",
           "text": "（炭より先に 俺が焼かれそうだ ……集中しろ 今は一台に）"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "guts": 2
-          }
         }
       ]
     },
@@ -2859,12 +2630,6 @@
           "speaker": "hajime",
           "face": "serious",
           "text": "（炭より先に 俺が焼かれそうだ ……集中しろ 今は一台に）"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "guts": 2
-          }
         }
       ],
       "branches": {
@@ -2947,12 +2712,6 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（体が重い…… 今日は 手元をいつも以上に確かめよう）"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "insight": 1
-          }
         }
       ]
     },
@@ -3427,12 +3186,6 @@
           "speaker": "sumi",
           "face": "normal",
           "text": "ただし 寝ること それも仕込みのうちだ"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "insight": 2
-          }
         }
       ],
       "branches": {
@@ -3610,12 +3363,6 @@
           "speaker": "sumi",
           "face": "normal",
           "text": "ただし 寝ること それも仕込みのうちだ"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "insight": 2
-          }
         }
       ],
       "branches": {

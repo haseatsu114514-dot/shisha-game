@@ -61,14 +61,14 @@ for (const reason of ["burnt", "cold", "leaf"]) {
 assert.equal(text({ result: "lose", score: 0, heat: "failed", served: "unknown", failed: true }), text(judgeNaruMatch({ failed: "cold" })));
 assert.match(text({ result: "win", heat: "hajime", served: "ideal" }), /今日の一台は はじめだ/);
 assert.match(text({ result: "draw", heat: "naru", served: "hot" }), /引き分け/);
-// なるが店を出てからスミさんが締める。報酬は従来のDAY7と同じ洞察+2の一度だけ。
+// なるが店を出てからスミさんが締める。旧能力報酬は付けない。
 for (const result of ["win", "draw", "lose"]) {
   const lines = naruMatchReviewLines(review, { result, heat: "naru", served: "ideal" });
   const left = lines.findIndex(l => /店を出ていった/.test(l.text || ""));
   assert(left > 0);
   assert(lines.slice(left + 1).every(l => l.speaker !== "naru"), "退店後になるは話さない");
   assert(lines.slice(left + 1).some(l => l.speaker === "sumi"));
-  assert.deepEqual(lines.filter(l => l.type === "apply").map(l => l.stats), [{ insight: 2 }]);
+  assert.deepEqual(lines.filter(l => l.type === "apply" && l.stats), []);
 }
 
 // #5938: はじめがKEMURIYAへ挑みに行く流れ。ここから上の講評は、旧版を読み始めた保存だけが読む。
@@ -93,7 +93,7 @@ for (const result of ["win", "draw", "lose"]) {
     const lines = report({ result: outcome, heat, served });
     assert(lines.every(l => l.speaker !== "naru"), "講評はtonariでスミさんと二人");
     assert(lines.some(l => /ほかの店の連中とも.*勝負の約束/.test(l.text || "")), "ほかの店主とも約束できると伝える");
-    assert.deepEqual(lines.filter(l => l.type === "apply").map(l => l.stats), [{ insight: 2 }]);
+    assert.deepEqual(lines.filter(l => l.type === "apply" && l.stats), []);
     said.add(lines.map(l => l.text).join());
   }
   assert.equal(said.size, 2 * 2 * 4);

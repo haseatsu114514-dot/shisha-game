@@ -1546,8 +1546,7 @@
         { "speaker": "hajime", "face": "smile", "text": "今度は俺が作る ここで 目 閉じて待ってて" },
         { "speaker": "naru", "face": "normal", "text": "ああ ……片目くらいは開けとくけどな" },
         { "speaker": "", "face": "", "text": "銀の泡立て器をホースにはめてから 差し出された拳に 俺の拳を合わせた" },
-        { "type": "hide_cg", "portrait_only": true },
-        { "type": "apply", "stats": {"insight": 2} }
+        { "type": "hide_cg", "portrait_only": true }
       ],
       "branches": {
         "lime_exchange": [
@@ -1583,8 +1582,7 @@
         { "speaker": "kumicho", "face": "normal", "text": "そいつは 兄弟の一台を吸ってから決めやす" },
         { "type": "condition", "condition_type": "contact", "char_id": "kumicho", "next_false": "lime_exchange" },
         { "speaker": "hajime", "face": "smile", "text": "じゃあ次は 俺が神崎さんを待ちます ここで一台 作らせてください" },
-        { "speaker": "kumicho", "face": "smile", "text": "おう 兄弟 湯呑みはここに出しときやす" },
-        { "type": "apply", "stats": {"guts": 2} }
+        { "speaker": "kumicho", "face": "smile", "text": "おう 兄弟 湯呑みはここに出しときやす" }
       ],
       "branches": {
         "lime_exchange": [
@@ -1618,8 +1616,7 @@
         { "speaker": "kuraudo", "face": "smile", "text": "……うん 途中で 止めるかも" },
         { "speaker": "hajime", "face": "smile", "text": "何回でもどうぞ" },
         { "speaker": "", "face": "", "text": "同じイントロが もう一度流れた 今度は二人で最後まで聴いた" },
-        { "type": "hide_cg", "portrait_only": true },
-        { "type": "apply", "stats": {"charm": 2} }
+        { "type": "hide_cg", "portrait_only": true }
       ],
       "branches": {
         "lime_exchange": [

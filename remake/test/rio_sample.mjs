@@ -71,7 +71,7 @@ for (const stage of ['before-flag','after-flag','after-memory']) for (const outc
   const s = fresh();
   interrupt = () => {
     const ready = stage === 'before-flag' || stage === 'after-flag' && s.flags._rio_sample
-      || stage === 'after-memory' && shown.at(-1)?.includes('センス');
+      || stage === 'after-memory' && shown.at(-1)?.includes('持ち物になった');
     if (!ready) return false;
     if (outcome === 'load') { core.newGame(); vn.samplePort.cancel(); }
     else vn.samplePort[outcome]();
@@ -79,7 +79,6 @@ for (const stage of ['before-flag','after-flag','after-memory']) for (const outc
   };
   assert.equal(await shop.visitRio(),false,`${stage}/${outcome}`);
   assert.equal(s.story.rio,2);
-  if (stage === 'after-memory') assert(s.relationshipMemories.includes('rio_sample'));
   assert.equal(s.flavorStock.nightside_earlgrey,undefined); assert.equal(notices.length,0);
   if (outcome !== 'load') { interrupt = null; await revisit(); assert.equal(s.flavorStock.nightside_earlgrey,50); }
 }

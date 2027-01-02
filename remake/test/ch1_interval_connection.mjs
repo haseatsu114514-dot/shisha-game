@@ -39,7 +39,7 @@ function stringify(value) {
   return JSON.stringify(value);
 }
 assert.equal(createHash('sha256').update(stringify(sortKeys(sumi))).digest('hex'),
-  'cf0fb52a6ed2f5bcbf9bfd19d3adb212d847aa69ee11a63e6f4681755d971825');
+  '99ae89653695355efcc1dc0efb6706bafa7810f1bf5af74e0865f4813c7e10a5');
 
 const data = read('remake/js/core/data.js');
 const files = data.match(/const DIALOGUE_FILES = \[([\s\S]*?)\];/);

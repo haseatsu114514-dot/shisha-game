@@ -679,10 +679,6 @@
         },
         {
           "type": "apply",
-          "stats": {
-            "technique": 2,
-            "sense": 2
-          },
           "affinity": {
             "volk": 2
           }
@@ -930,9 +926,6 @@
           "type": "apply",
           "affinity": {
             "volk": 2
-          },
-          "stats": {
-            "sense": 3
           }
         }
       ],
@@ -1158,9 +1151,6 @@
           "type": "apply",
           "affinity": {
             "volk": 2
-          },
-          "stats": {
-            "insight": 3
           }
         }
       ]
@@ -1411,11 +1401,6 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（大会の数字の隣にも こうして一言ずつ並んでいくんだろうな）"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【技術】が上がった。"
         },
         {
           "type": "apply",
@@ -1752,12 +1737,6 @@
         {
           "type": "hide_cg",
           "portrait_only": true
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "technique": 2
-          }
         }
       ]
     },

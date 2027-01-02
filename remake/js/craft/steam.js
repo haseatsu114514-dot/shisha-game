@@ -1152,7 +1152,7 @@ export async function runSteamDodge(cs) {
       rainy ? "雨の日は熱の立ち上がりが少し遅い 吸い出しで温度を確かめよう" : "",
       `${steamTimeLabel(seconds)}蒸らした ${hits === 0 ? "最後まで一度も揺れなかった" : `雑念に${hits}回つかまった`}`,
       cs.steam.refreshesUsed ? `リフレッシュで${cs.steam.refreshesUsed}回 雑念を吹き払った` : "",
-      effectLine("insight", "察", "洞察で雑念が少し減っていた"),
+      effectLine("insight", "察", "雑念が少し減っていた"),
       "",
       clearSeconds >= 2 ? "途中から雑念が遠のいて 無心で待てた" : peakMind === "shaken" && STEAM_STAGES[stage].pressure >= .15 ? "舞台の大きさに 心が呑まれかけた" : "",
       "吸い出しで熱を整える 温度計は緑で合格 虹が理想",

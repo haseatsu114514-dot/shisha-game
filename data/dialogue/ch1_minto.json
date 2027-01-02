@@ -325,12 +325,6 @@
         {
           "type": "remember",
           "memory_id": "minto_welcome"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "charm": 2
-          }
         }
       ],
       "branches": {
@@ -732,11 +726,6 @@
           "next_true": "after_local_match",
           "next_false": "before_local_match",
           "tournament_chapter": 1
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【魅力】が少し上がった。"
         }
       ],
       "branches": {
@@ -1083,11 +1072,6 @@
           "speaker": "",
           "face": "",
           "text": "店の飾りはどれも新しいのに その一本だけ 傷だらけで古かった"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【センス】が少し上がった。"
         }
       ],
       "metadata": {
@@ -1171,11 +1155,6 @@
           "speaker": "",
           "face": "",
           "text": "帰りぎわ 看板の前で足が止まった 昨日までとは 少し違って見えた"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【洞察】が少し上がった。"
         },
         {
           "type": "set_flag",
@@ -1393,19 +1372,10 @@
           "text": "……ばか ……気をつけて 帰ってね"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "……【洞察】が上がった。【魅力】が少し上がった。"
-        },
-        {
           "type": "set_flag",
           "flag": "_minto_phantom_shared"
         }
       ],
-      "growth_stats": {
-        "insight": 3,
-        "charm": 2
-      },
       "branches": {
         "smell_new": [
           {
@@ -1667,19 +1637,10 @@
           "memory_id": "minto_faces"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "……【洞察】が少し上がった。【魅力】が上がった。"
-        },
-        {
           "type": "set_flag",
           "flag": "_minto_fifth_done"
         }
       ],
-      "growth_stats": {
-        "insight": 2,
-        "charm": 3
-      },
       "branches": {
         "wait_known": [
           {
@@ -1968,11 +1929,6 @@
           "memory_id": "minto_rest"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "……【魅力】が上がった。"
-        },
-        {
           "type": "set_flag",
           "flag": "_minto_private_done"
         }
@@ -2118,11 +2074,6 @@
           "speaker": "",
           "face": "",
           "text": "出してくれたシーシャは いつもと変わらず強くて甘かった でも今日は どこかほっとする味がした"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【魅力】が上がった。"
         },
         {
           "type": "set_flag",
@@ -2313,11 +2264,6 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（……みんとが楽しそうにシーシャを作っているのを見ると 不思議と安心する）"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【魅力】が少し上がった。"
         }
       ]
     },
