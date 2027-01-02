@@ -76,11 +76,6 @@
         {
           "type": "remember",
           "memory_id": "kumicho_hands"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【技術】が少し上がった。"
         }
       ],
       "branches": {
@@ -366,11 +361,6 @@
         {
           "type": "remember",
           "memory_id": "kumicho_welcome"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【根性】が少し上がった。"
         }
       ],
       "branches": {
@@ -589,11 +579,6 @@
           "speaker": "",
           "face": "",
           "text": "隅の二人が 静かに頭を下げた 神崎さんは気づいていないようだった"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【洞察】が上がった。"
         }
       ],
       "branches": {
@@ -742,11 +727,6 @@
         {
           "type": "remember",
           "memory_id": "kumicho_time"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【根性】と【洞察】が上がった。"
         }
       ],
       "branches": {
@@ -1405,12 +1385,6 @@
           "speaker": "",
           "face": "",
           "text": "店を出た 湯呑みの温かさが まだ手に残っていた"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "guts": 2
-          }
         }
       ],
       "branches": {

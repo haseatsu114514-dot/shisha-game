@@ -29,7 +29,8 @@ function sortKeys(value) {
   return value;
 }
 const sumi = scenes.find(scene => scene.dialogue_id === 'interval_day3_sumi_call');
-// The supplied digest uses UTF-8 JSON with spaces after commas and colons
+// pack02-10 で県大会の説明を縮めた台本を、場面全体で照合する。
+// The digest uses UTF-8 JSON with spaces after commas and colons
 // (json.dumps(sort_keys=True, ensure_ascii=False) separators).
 function stringify(value) {
   if (Array.isArray(value)) return `[${value.map(stringify).join(', ')}]`;
@@ -39,7 +40,7 @@ function stringify(value) {
   return JSON.stringify(value);
 }
 assert.equal(createHash('sha256').update(stringify(sortKeys(sumi))).digest('hex'),
-  'cf0fb52a6ed2f5bcbf9bfd19d3adb212d847aa69ee11a63e6f4681755d971825');
+  'e3c2bb74b4273d45386f06b4ce1c064ae841aeaf700e63450cd266a36601c4ea');
 
 const data = read('remake/js/core/data.js');
 const files = data.match(/const DIALOGUE_FILES = \[([\s\S]*?)\];/);
@@ -133,4 +134,4 @@ function scan(directory) {
 scan('data');
 scan('remake/js');
 assert.deepEqual(remaining, [], 'No references matching /interval_day1_morning(?!\\w)/');
-console.log('PASS: Chapter 1 interval IDs, unchanged Sumi, loader, victory order, rewards and trophy continuity');
+console.log('PASS: Chapter 1 interval IDs, approved Sumi dialogue, loader, victory order, rewards and trophy continuity');

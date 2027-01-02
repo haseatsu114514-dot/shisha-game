@@ -1410,6 +1410,7 @@
         "python3 tools/check_active_json.py",
         "python3 tools/audit_dialogue_art.py",
         "node --experimental-vm-modules remake/test/data_loading.mjs",
+        "node remake/test/old_status_removed.mjs",
         "node --experimental-vm-modules remake/test/daily_consistency.mjs",
         "node --experimental-vm-modules remake/test/after_shift_b05_b06.mjs",
         "node --experimental-vm-modules remake/test/naru_chapter_context.mjs",

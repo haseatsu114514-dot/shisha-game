@@ -73,7 +73,7 @@ const decisions = {
     mark: "no",
     lines: {
       "ブロンドマン": "ブロンド まだかな",
-      "自称オーナーと仲良い": "仲良しでも 待てるさ",
+      "自称オーナーと仲良い": "仲良しだから 待てるさ",
       "グラム警察": "提供 ゼロ台か…",
       "ひとり応援団": "二人とも次だ！",
       "あげはのギャル友": "あれ 両方？",
@@ -91,7 +91,7 @@ const decisions = {
     mark: "flame",
     lines: {
       "ブロンドマン": "この腕 まぶしいね",
-      "自称オーナーと仲良い": "なるの見る目は確かだ",
+      "自称オーナーと仲良い": "友達になりたい腕だ",
       "グラム警察": "腕前 異常なし",
       "ひとり応援団": "ブラボーッ！",
       "あげはのギャル友": "腕で決めた！",
@@ -684,7 +684,7 @@ export async function showDuelResult({ canSelect, players, entries, result, riva
       const focused = document.activeElement === again;
       back.textContent = "戻る";
       again.replaceWith(el("span.sv-dr-ended", { role: "status" },
-        roomEnded.reason === "version" ? "対戦ルール更新のため再読み込みしてください"
+        roomEnded.reason === "version" ? "版が違います　2人とも再読み込みして部屋を作り直してください"
           : roomEnded.reason === "forbidden" ? "席に戻れません" : "部屋が閉じました"));
       if (focused) back.focus({ preventScroll: true });
     }

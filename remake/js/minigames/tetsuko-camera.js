@@ -1,17 +1,12 @@
 import { isInterrupted } from "../core/rotate-guard.js";
 // ゲーム内のカメラ。庭の絵だけを撮る。端末カメラや画面の共有権限は使わない。
 import { IMAGE_DOWNLOAD_STARTED, canvasToBlob, exportFilename, saveImageBlob } from "../core/share-image.js";
+import { uiIcon } from "../core/ui-icons.js";
 
 const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
 const WIDTH = 1080, HEIGHT = 1440;
 const ZOOMS = [1, 1.5, 2];
-const icons = {
-  close: "M6 6l12 12M18 6 6 18",
-  grid: "M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18",
-  save: "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5",
-  retake: "M4 10a8 8 0 1 1 1 7M4 4v6h6",
-};
-const icon = id => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="' + icons[id] + '"/></svg>';
+const icon = id => uiIcon({ retake: "again" }[id] || id);
 
 // 背景の object-position は座面を合わせるための calc(割合 ± 論理px)。
 function offset(position, space, scale) {

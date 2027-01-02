@@ -138,7 +138,11 @@
           "face": "serious",
           "text": "せっかく落ち着ける店にしたいのに 客を入口でつまずかせては 王の名がすたる"
         },
-        {"speaker": "samechan", "face": "normal", "text": "この紙も 明日は低いところに貼り直すのじゃ 子どもの目にも入るようにな"},
+        {
+          "speaker": "samechan",
+          "face": "normal",
+          "text": "この紙も 明日は低いところに貼り直すのじゃ 通る者の目にも入るようにな"
+        },
         {
           "speaker": "samechan",
           "face": "normal",
@@ -1623,7 +1627,7 @@
         {
           "speaker": "samechan",
           "face": "serious",
-          "text": "……今のは わしの声で言う 顔色の悪い客を 立たせたまま帰すわけにはいかん"
+          "text": "……ここは わしの声で言う 顔色の悪い客を 立たせたまま帰すわけにはいかん"
         },
         {
           "speaker": "",
@@ -1812,7 +1816,7 @@
         {
           "speaker": "samechan",
           "face": "serious",
-          "text": "「一人で回す店は 自分が転ばぬ道から作るものじゃ」と"
+          "text": "「一人で回す店は 自分が転ばない道から作るんだよ」と"
         },
         {
           "speaker": "hajime",
@@ -2823,9 +2827,6 @@
         "add_affinity": {
           "samechan": 1
         },
-        "add_stat": {
-          "insight": 2
-        },
         "topic": "サメ映画の特集上映",
         "private_scene": true,
         "setting": "♥3の外出（lime_outing_samechan_1 の承諾）。閉店後、路地裏シネマのサメ映画特集。路地裏シネマの紹介を読んだ後にだけ誘いが届く。",
@@ -2995,11 +2996,6 @@
           "speaker": "",
           "face": "",
           "text": "並んで歩く帰り道 サメちゃんは次の特集の話を 別れる角のぎりぎりまで続けた"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【洞察】が少し上がった。"
         }
       ],
       "branches": {

@@ -1526,7 +1526,6 @@ function voiceSession({ affection, meal, foodDay, treatDay }) {
     tk_fx: ["heart", "spark", "note", "sweat", "fur", "paw", "purr", "puff"].map(name => `ui_tk_fx_${name}.webp`),
     tk_token: ["ui_tk_token.webp", "ui_tk_token_pressed.webp", "ui_tk_token_active.webp"],
     tk_tab: ["ui_tk_tab.webp", "ui_tk_tab_pressed.webp", "ui_tk_tab_door.webp"],
-    tk_heart: ["ui_tk_heart.webp", "ui_tk_heart_empty.webp"],
     tk_book: ["ui_tk_book.webp", "ui_tk_book_spine.webp"],
     tk_flap: ["ui_tk_flap.webp", "ui_tk_packtape.webp"],
   };

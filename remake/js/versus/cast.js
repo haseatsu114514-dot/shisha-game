@@ -15,8 +15,8 @@ export function castName(id, label) {
   return name;
 }
 
-// 立ち絵を取得できなければ従来の紹介絵。
-export function castArt(id, cls = "", face) {
+// 立ち絵がないか、取得できなければ従来の紹介絵。
+export function castArt(id, cls = "", face, dot = selectionPortrait) {
   const image = el("img.sv-cast" + cls, { alt: "" });
   function poster() {
     if (id === "dark_mecha") {
@@ -31,7 +31,7 @@ export function castArt(id, cls = "", face) {
     image.style.setProperty("--h", height);
     image.src = graphicIntro(id, "vertical-poster").portrait;
   }
-  const src = selectionPortrait(id, face);
+  const src = dot(id, face);
   if (!src) poster();
   else {
     image.dataset.boss = id;
@@ -43,10 +43,11 @@ export function castArt(id, cls = "", face) {
 }
 
 // 左右で同じ人物を選んでも向き合う。試合中は結果まで席順と向きを保つ。
-export const mirrorFighter = (id, seat) => (id === "hajime" || id === "kuraudo") === (seat === 1);
+const facingRight = ["hajime", "kuraudo", "kumicho"];
+export const mirrorFighter = (id, seat) => facingRight.includes(id) === (seat === 1);
 
-export function fighterArt(id, seat, face) {
-  const portrait = castArt(id, ".vd-fighter", face);
+export function fighterArt(id, seat, face, dot) {
+  const portrait = castArt(id, ".vd-fighter", face, dot);
   if (mirrorFighter(id, seat)) portrait.classList.add("vd-mirror");
   return portrait;
 }

@@ -37,7 +37,7 @@ export async function keepOwnRecipe(mix, { day } = {}) {
   const name = await askName({ title: "名前をつける", mix, confirm: "レシピ帳に残す", cancel: "残さない", test: "own-recipe" });
   if (name === null || state !== owner) return null;
   const entry = addOwnRecipe(owner, { name, mix, ...(day ? { day } : {}) });
-  if (entry) toast(`📖 オリジナルレシピ「${entry.name}」をレシピ帳に残した`, { kind: "good", se: "page" });
+  if (entry) toast(`オリジナルレシピ「${entry.name}」をレシピ帳に残した`, { kind: "good", se: "page" });
   else toast("オリジナルレシピがいっぱい 使わない一台を外すと残せる", { kind: "warn" });
   return entry;
 }

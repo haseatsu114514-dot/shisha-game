@@ -151,7 +151,7 @@ check("Hiyori and Minto: Minto plays along and never says so to her; her own age
   assert(!/29|二十九|アラサー|年上|演技|芝居/.test(whole), "nothing gives either of them away");
   // ひよりの本心はプレイヤーだけに見える inner で。みんとが気づいたことは、ひよりの前では言わない
   assert(rows.filter((l) => l.speaker === "hiyori").every((l) => l.inner), "each of Hiyori's lines carries her inner voice");
-  const leftAt = rows.findIndex((l) => l.text.includes("ひよりが帰ったあと"));
+  const leftAt = rows.findIndex((l) => l.text.includes("ひよりさんが帰ったあと"));
   assert(leftAt > 0 && rows.slice(leftAt).every((l) => l.speaker !== "hiyori"), "Minto's remark comes after Hiyori has gone");
 });
 
@@ -173,11 +173,11 @@ check("Hiyori and Minto, the back seat (#3468 B): Minto lets her keep the mood a
   const hands = rows.findIndex((l) => l.text.includes("バッグ")), cup = rows.findIndex((l) => l.text.includes("コースターの上"));
   assert(hands > 0 && cup > hands);
   // はじめが聞いても、ひよりが帰った後に、はぐらかすだけ
-  const leftAt = rows.findIndex((l) => l.text.includes("ひよりが帰ったあと"));
+  const leftAt = rows.findIndex((l) => l.text.includes("ひよりさんが帰ったあと"));
   assert(leftAt > cup && rows.slice(leftAt).every((l) => l.speaker !== "hiyori"));
   // #4691 ペア2: 山場に縦専用の二人スチル（portrait_only）と恋人分岐（既存の lover 判定のみ・新規フラグなし）を配線する
   const rawCup = seat.lines.findIndex((l) => l.text?.includes("コースターの上"));
-  const rawLeft = seat.lines.findIndex((l) => l.text?.includes("ひよりが帰ったあと"));
+  const rawLeft = seat.lines.findIndex((l) => l.text?.includes("ひよりさんが帰ったあと"));
   const showAt = seat.lines.findIndex((l) => l.type === "show_cg" && l.cg_id === "cg_hiyori_minto_seat");
   const hideAt = seat.lines.findIndex((l, i) => i > showAt && l.type === "hide_cg");
   assert(showAt > rawCup && hideAt > showAt && hideAt < rawLeft, "pair-2 still spans the climax before Hiyori leaves");

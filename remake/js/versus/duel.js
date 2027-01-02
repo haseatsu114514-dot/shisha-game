@@ -16,6 +16,7 @@ import { playChallenges, ghostRound } from "./ghost.js";
 import { nextGhostSeries, nextSeries, scoreSeries, seriesWinner, startingSeries } from "./duel-series.js";
 import { matchScore, showDuelResult } from "./duel-result.js";
 import { drawVenue, duelVenue } from "./duel-panel.js";
+import { ROOM_BUILD } from "./room-version.js";
 import { ROOM_STAGES as stages, ROOM_PARTS as parts } from "./duel-room.js";
 import { createStamps } from "./duel-stamps.js";
 
@@ -111,7 +112,7 @@ function opponent(other, seat, judges, room, stamps, ghost) {
   const interval = live && setInterval(live.update, 1000);
   let step, grade;
   return {
-    root, roomEnded: room?.ended, react() {},
+    root, roomEnded: room?.ended, sameBuild: !!room?.state.build, react() {},
     waitForOpponent: room && (finished => waitForPart(room, finished)),
     sync(now) {
       const next = now.step === "dodge" ? "steam" : now.step;
@@ -258,7 +259,7 @@ function roomPanel(ui, room, action, entry) {
     const codeButton = button("vd-code", null, async () => {
       const url = new URL("versus.html", location.href);
       url.username = url.password = "";
-      url.hash = "room=" + code;
+      url.hash = "room=" + code + (ROOM_BUILD === "dev" ? "" : "&build=" + ROOM_BUILD);
       try {
         await navigator.clipboard.writeText(url.href);
         how.textContent = "招待URLをコピーしました";

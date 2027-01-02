@@ -3,6 +3,7 @@ import { openMinigamePause } from "./minigame-pause.js";
 import { recordPlayMastery, syncPlayMastery, masteryLine } from "../core/play-mastery.js";
 import { withMinigameStyles } from "./minigame-styles.js";
 import { emit } from "../core/bus.js";
+import { uiIcon } from "../core/ui-icons.js";
 import { levelGrowth } from "../core/growth-mode.js";
 import { MAX_LEVEL } from "../core/rules.js";
 import { phraseChunks } from "../vn/text.js";
@@ -146,11 +147,8 @@ const DOCK = Object.freeze([
   { kind: "brush", tool: "brush", label: "ブラシ", locked: "まだ早い", icon: "brush" },
   { kind: "treat", label: "おやつ", locked: "今日はもう", icon: "treat" },
 ]);
-// 線のアイコン（Codex のアイコンが届くまで。currentColor の細い線で描く）
+// 道具の線のアイコン（Codex のアイコンが届くまで。currentColor の細い線で描く）。ここに無い名前は、共通の印（core/ui-icons.js）を使う。
 const ICONS = Object.freeze({
-  ticket: '<rect x="1.5" y="5" width="21" height="14" rx="3"/><path d="M5 12h.1M12 12h.1M19 12h.1" stroke-width="3.5" stroke-linecap="round"/>',
-  save: '<path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/>',
-  help: '<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3v.1"/>',
   catalog: '<path fill="#ffc67b" d="M3 11 4 3l5 3a11 11 0 0 1 6 0l5-3 1 8a9 8 0 1 1-18 0Z"/><path d="M8 11v1m8-1v1m-6 3q1 1.5 2 0 1 1.5 2 0M2 14l3 .5m14 0 3-.5M2 17l3-1m14 0 3 1"/>',
   hand: '<path d="M8.5 13V6.2a1.4 1.4 0 0 1 2.8 0V12m0-1.6V4.6a1.4 1.4 0 0 1 2.8 0v6.2m0-5a1.4 1.4 0 0 1 2.8 0v6m0-3.6a1.4 1.4 0 0 1 2.8 0v5.6c0 4-2.6 6.8-6.4 6.8-2.7 0-4.4-1.3-5.7-3.4L4.6 14.4a1.5 1.5 0 0 1 2.4-1.8L8.5 14"/>',
   teaser: '<path d="M4 20 15.5 8.5"/><path d="M15.5 8.5c1.6-3.4 3.3-4.6 5-4.5-.2 1.9-1.2 3.6-4.3 5.3"/><path d="M15.2 8.8c3.5-.4 5 .5 5.6 1.8-1.7.8-3.6.6-5.8-1.4"/><circle cx="16.5" cy="7.5" r="1.1"/>',
@@ -160,26 +158,23 @@ const ICONS = Object.freeze({
   decor: '<path d="M4 9.5 12 6l8 3.5v8.5L12 21.5 4 18z"/><path d="M4 9.5 12 13l8-3.5M12 13v8.5"/><path d="M4 9.5 2 6.4 9.8 3.2 12 6m8 3.5 2-3.1L14.2 3.2 12 6"/>',
   book: '<path d="M4.5 4.5h10.5a2.5 2.5 0 0 1 2.5 2.5v13H7a2.5 2.5 0 0 1-2.5-2.5z"/><path d="M4.5 17.5A2.5 2.5 0 0 1 7 15h10.5"/><circle cx="11" cy="10.6" r="1.6"/><circle cx="8.6" cy="8.2" r=".8"/><circle cx="10.4" cy="7.3" r=".8"/><circle cx="12.4" cy="7.4" r=".8"/><circle cx="13.9" cy="8.6" r=".8"/>',
   photo: '<rect x="3.5" y="6.5" width="17" height="13" rx="2"/><path d="M8.5 6.5 10 4h4l1.5 2.5"/><circle cx="12" cy="13" r="3.6"/><path d="M17.3 9.3h.01"/>',
-  back: '<path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21"/><path d="M4 21h16"/><rect x="9" y="6" width="6" height="5" rx=".5"/><path d="M14.8 15.2h.01"/>',
-  heart: '<path d="M12 20.3C7.4 17 3 13.4 3 8.9 3 6 5.1 3.9 7.8 3.9c1.7 0 3.2.9 4.2 2.3 1-1.4 2.5-2.3 4.2-2.3C18.9 3.9 21 6 21 8.9c0 4.5-4.4 8.1-9 11.4z"/>',
   wish: '<path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-8L8 20.5v-4H4A1.5 1.5 0 0 1 2.5 15V7A1.5 1.5 0 0 1 4 5.5z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/>',
-  turns: '<circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>',
   bag: '<g stroke="#502519" stroke-width="1.3"><path d="M8 6V4q0-2 2-2h4q2 0 2 2v2" stroke-width="2.1"/><rect x="2" y="6" width="20" height="15" rx="3.5" fill="#c9763b"/><rect x="3.5" y="7" width="17" height="12" rx="2.5" fill="#f4ae53" stroke="none"/><path fill="#ffd782" d="M2 8Q2 5 5 5h14q3 0 3 3v3l-10 3-10-3Z"/><path d="M4 8h16" stroke="#fff4c8"/><rect x="9.6" y="11" width="4.8" height="5.5" rx="1.4" fill="#fff6cd"/><path d="M12 13v1"/></g>',
-  tap: '<circle cx="12" cy="13" r="3.2"/><path d="M12 3.5v3M5.3 6.3l2.1 2.1M18.7 6.3l-2.1 2.1M3.5 13h3M17.5 13h3"/>',
-  paw: '<path d="M12 12.2c-2.8 0-5 2.2-5 4.6 0 1.6 1.2 2.6 2.7 2.6.9 0 1.5-.4 2.3-.4s1.4.4 2.3.4c1.5 0 2.7-1 2.7-2.6 0-2.4-2.2-4.6-5-4.6z"/><ellipse cx="6" cy="10.4" rx="1.7" ry="2.2"/><ellipse cx="9.7" cy="6.6" rx="1.7" ry="2.3"/><ellipse cx="14.3" cy="6.6" rx="1.7" ry="2.3"/><ellipse cx="18" cy="10.4" rx="1.7" ry="2.2"/>',
 });
 // 怒りのしるし（嫌がった時に頭のそばへ出す）と、火種のしるし（手帳の「なかよし」の節目）。
 const ANGER_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3c0 4-2.5 6.5-6.5 6.5M14.5 3c0 4 2.5 6.5 6.5 6.5M9.5 21c0-4-2.5-6.5-6.5-6.5M14.5 21c0-4 2.5-6.5 6.5-6.5"/></svg>';
 const BOND_REWARD_SVG = levelGrowth()
   ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 15 8.5 22 9.4 17 14.4 18.2 21.5 12 18 5.8 21.5 7 14.4 2 9.4 9 8.5Z"/></svg>'
   : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C12.6 6 9 8 7.6 11.6 6.3 15 8 20.5 12 21c4-.5 5.7-5.1 4.6-8.6-.6-1.4-1.6-2.4-2-3.6-.8 1.2-1.4 1.7-2.4 1.9.8-3.2.8-5.7-.2-8.2z"/></svg>';
-// 専用テーマのアイコンの絵（#3213）が届いていれば絵、無ければ線の SVG。
+// 専用テーマのアイコンの絵（#3213）が届いていれば絵、無ければ線の SVG。操作の印は、ほかの画面と同じ共通の印。
+const MARKS = Object.freeze({ back: "leave", turns: "dots" });
 const icon = name => {
   const art = tkIconUrl(name);
   if (art) return `<img class="tt-ico tt-ico-art" src="${art}" alt="" aria-hidden="true" draggable="false" decoding="async">`;
-  return `<svg class="tt-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ""}</svg>`;
+  if (!ICONS[name]) return uiIcon(MARKS[name] || name, "ui-ic tt-ico");
+  return `<svg class="tt-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`;
 };
-const HEART_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS.heart}</svg>`;
+const HEART_SVG = uiIcon("heart", "tt-heart-ic");
 // おねだりの吹き出しに出すアイコン（見守る＝隣に座る。何もせず待つ）
 const WISH_ICON = Object.freeze({ pet: "hand", play: "teaser", brush: "brush", treat: "treat", watch: "watch", decor: "decor" });
 const WISH_LABEL = Object.freeze({ pet: "なでてほしい", play: "じゃらしで遊びたい", brush: "ブラシをかけてほしい", treat: "おやつがほしい", watch: "そばにいてほしい", decor: "何か置いてほしい" });
@@ -342,7 +337,7 @@ async function startTetsukoTime({ value = null, visitKey = null, bg = null, isCu
     const pops = el("div.tt-pops", { "aria-hidden": "true" });
     const visitors = el("div.tt-visitors", { role: "group", "aria-label": "裏口に来ている猫", dataset: { test: "tetsuko-visitors" } });
     const pawprints = el("i.tt-visitor-tracks", { hidden: true, "aria-label": "小皿のそばの足あと", role: "img",
-      html: `<svg viewBox="0 0 24 24">${ICONS.paw}</svg>`.repeat(2) });
+      html: icon("paw").repeat(2) });
     // 絵と遊びの層は庭の実寸に揃える。陰とごきげんの明かりは猫の後ろに置く。
     const camPlay = el("div.tt-cam.tt-cam-play", [...Object.values(slots), lap, plate, visitorFood, pawprints, blackCat, visitors, cat, toy, ...Object.values(slotHits), pops]);
     const yard = el("div.tt-yard", { dataset: { opening: "1" } }, [

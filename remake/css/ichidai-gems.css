@@ -3,7 +3,6 @@
   width: 1.28em; height: 1.28em; display: inline-block; vertical-align: -.25em;
   fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8;
 }
-#blend .g-heart { fill: currentColor; stroke: none; }
 #blend .suit { color: var(--tone); font-weight: 700; white-space: nowrap; }
 #blend .suit .glyph { margin-right: .2em; }
 #blend .jewel {

@@ -61,7 +61,7 @@ for (const chapter of [2, 3]) {
   assert.doesNotMatch(text("ch1_naru_fifth"), beforeText); assert.doesNotMatch(text("ch1_naru_bond_finale"), /大会前/);
   assert.equal(JSON.stringify(state), before, "Reading chapter context cannot mutate state");
   assert(rows("ch1_naru_fifth").some(r => r.type === "remember" && r.memory_id === "naru_inherit"));
-  assert(rows("ch1_naru_bond_finale").some(r => r.type === "apply" && r.stats.insight === 2));
+  assert(!rows("ch1_naru_bond_finale").some(r => r.type === "apply" && r.stats), "旧能力報酬なし");
 }
 results.push("later chapters with no new flags preserve memory/effects and avoid pre-match lines");
 for (const phase of ["aftermath", "cleared"]) { reset(1, phase); assert.doesNotMatch(text("ch1_naru_fifth"), beforeText); }

@@ -545,7 +545,7 @@
   border-width: 2px 2px 0 0;
   filter: drop-shadow(0 1px 1px #05112e);
 }
-.vt-sheet-pane .s-kuji-prize .s-kuji-ball { width: calc(1.72 * var(--u)); }
+.vt-sheet-pane .s-kuji-prize .s-kuji-ball { width: calc(2.05 * var(--u)); }
 .vt-sheet-pane .s-kuji-prize-rank {
   font: 900 calc(1.62 * var(--u))/1.2 var(--font);
   white-space: nowrap;
@@ -822,7 +822,7 @@
   border-color: var(--ui);
   background: var(--shop-key);
 }
-.vt-sheet-pane .s-kuji-catalog-tab .s-kuji-ball { width: calc(2.1 * var(--u)); }
+.vt-sheet-pane .s-kuji-catalog-tab .s-kuji-ball { width: calc(2.4 * var(--u)); }
 .vt-sheet-pane .s-kuji-catalog.s-rank-S { --kr-light: #ffdf9f; --kr-dark: #332037; --kr-color: #bb752a; }
 .vt-sheet-pane .s-kuji-catalog {
   display: grid;

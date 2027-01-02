@@ -2,6 +2,7 @@
 // テンプレートの配置を選び、光る目印の近くを動く針が重なった瞬間に押して刺す。見送った目印は何度でも狙える。
 // タイミング判定は押した瞬間に時間窓（holes_logic.js の TIMING_WINDOWS_MS）で確定し、押している長さで穴の大きさが決まる。
 // 採点はタイミング精度70%＋押し時間の中央値偏差によるサイズ安定性30%。実際の穴数・リング配置を後工程の熱へ渡す。
+import { legacyRoom } from "./versus-balance.js";
 import { onDrawScale } from "../core/judge-preferences.js";
 import { updateDrawGauge } from "./draw-gauge.js";
 import { drawFeel, drawLabel, drawResistance, lightDrawLesson } from "./draw-feel.js";
@@ -299,7 +300,9 @@ export async function runHoles(cs) {
   const renewal = renewalCraft(cs);
   stepPanel("holes", "アルミ穴あけ", "目印で長押し 金色で離す", { directDraw: true });
   const rings = ringsForTemplate(template);
-  SE.foilPunchWarm?.(); // 刺す音に重ねる既存の録音を先に読んでおく
+  const versus = cs.practiceKind === "versus";
+  const oldRoom = legacyRoom(cs);
+  SE.foilPunchWarm?.(versus); // 刺す音に重ねる既存の録音を先に読んでおく
   const slow = skill.slow(cs) * (tutorial ? HOLES_TUNING.lessonSlow : 1);
   const perfWin = HOLES_TUNING.perfectDeg * skill.window(cs, "holes") * (tutorial ? HOLES_TUNING.lessonPerfect : 1);
   const basePerfWin = perfWin / (1 + 0.45 * effectTier("sense"));
@@ -312,7 +315,7 @@ export async function runHoles(cs) {
     ["押し加減", "金色で離すと穴が揃う\n浅い穴と大穴は減点だ"],
     ["次へ", renewal ? "リングが埋まると次へ進む" : "輪を埋めたら「次のリングへ」 最後は「結果へ」"],
     ["吸い感", "穴が多い・大きいほど軽く 少ないほど重く熱もこもる\n白い点は現在 点線の輪は完成予想"],
-    ["採点", cs.roomMatch ? "タイミングが70点 大きさの揃いが30点\n浅い穴を除きGOOD以上が3回続くと加速 見送ると元に戻る"
+    ["採点", oldRoom ? "タイミングが70点 大きさの揃いが30点\n浅い穴を除きGOOD以上が3回続くと加速 見送ると元に戻る"
       : `タイミングが70点 押し加減が30点\n基本はEXCELLENT ±${TIMING_WINDOWS_MS.excellent}ms／GOOD ±${TIMING_WINDOWS_MS.good}ms／OK ±${TIMING_WINDOWS_MS.ok}ms\n大穴はタイミングもOK分まで 浅い穴と大穴はコンボが切れる\nGOOD以上が3回続くと加速 見送ると元に戻る`],
     ...rings.map(ring => [ring.label, ring.role]),
     // スマホの右の列は狭く、能力の効果は「技」「感」の札だけを出す。中身はここで読む（css/craft-phone.css。PC は今までどおり画面に出る）
@@ -386,7 +389,9 @@ export async function runHoles(cs) {
   };
   showDraw();
   const countsForCombo = (depth, kind) =>
-    depth !== "shallow" && (cs.roomMatch || depth !== "large") && (kind === "perfect" || kind === "good");
+    depth !== "shallow" && (oldRoom || depth !== "large") && (kind === "perfect" || kind === "good");
+  // VSの金縁と成功演出は標準の穴だけ。加速条件・工程点・通信の入力は変えない。
+  const goodPunch = (depth, kind) => (!versus || depth === "small") && countsForCombo(depth, kind);
   const countHole = (ring, { size, kind }) => {
     const key = sizeNames.get(size) || "small";
     actualHoles.holeSizes[key] = (actualHoles.holeSizes[key] || 0) + 1;
@@ -413,7 +418,7 @@ export async function runHoles(cs) {
   // 確定時と同じ式と残り時間で見積もる。最後の一刺しの時点で確定の点と一致する（#4567）。
   const publishRank = (pulse = false, at = elapsed, miss = false) => {
     const timeRatio = Math.max(0, limit - (previousElapsed + at)) / limit;
-    setBenchRankProgress(cs, { step: "holes", ...liveFoilProgress(state, timeRatio, press?.judge, cs.roomMatch, cs.practiceKind === "versus") }, { pulse, miss, preview: !!press?.judged });
+    setBenchRankProgress(cs, { step: "holes", ...liveFoilProgress(state, timeRatio, press?.judge, oldRoom, cs.practiceKind === "versus") }, { pulse, miss, preview: !!press?.judged });
   };
   let ri = Math.max(0, state.findIndex(ring => ring.taken.includes(false)));
   const gameClock = createCraftClock(panel);
@@ -513,8 +518,10 @@ export async function runHoles(cs) {
     if (!press) seenNeedle = { at: t, ring: ri, aim: ring.aim, errMs: sweep.errMs, offset };
     const angle = targetAngle(ring, ring.aim) + offset;
     const held = press ? heldSeconds(t, press.start) : 0;
-    const pressed = press ? clamp(held / pressLimit(slow), 0, 1).toFixed(3) : "0";
     const depth = press ? pressDepth(held, slow) : "";
+    // 丸めだけで円が先に満タンになるのを避ける。判定時刻には手を入れない。
+    const ceiling = versus && depth !== "large" ? .999 : 1;
+    const pressed = press ? clamp(held / pressLimit(slow), 0, ceiling).toFixed(3) : "0";
     if (lastNeedle && lastNeedle.angle === angle && lastNeedle.radius === ring.r
       && lastNeedle.resting === resting && lastNeedle.pressing === !!press
       && lastNeedle.pressed === pressed && lastNeedle.depth === depth) return;
@@ -569,10 +576,11 @@ export async function runHoles(cs) {
     highlightNext();
   };
   const addHoleDot = (a, r, kind, depth, reference) => {
-    step.holes.push({ ...point(a, r), depth, good: countsForCombo(depth, kind) });
+    step.holes.push({ ...point(a, r), depth, good: goodPunch(depth, kind) });
     changed();
     if (!holesLayer) return;
-    const h = el(`i.foil-hole.${kind}.${depth}${reference ? ".reference" : ""}`);
+    const mark = versus && !goodPunch(depth, kind) ? "rough" : kind;
+    const h = el(`i.foil-hole.${mark}.${depth}${reference ? ".reference" : ""}`);
     h.style.setProperty("--scratch-angle", `${(holesLayer.childElementCount * 137) % 180 - 90}deg`);
     place(h, a, r);
     holesLayer.append(h);
@@ -622,7 +630,7 @@ export async function runHoles(cs) {
         sparks(plane, { x: `${50 + rx * 50}%`, y: `${50 + ry * 50}%`, color: gold, n: 3, spread: 50 });
       }
     } else if (plane) sparks(plane, { color: gold, n: 8, spread: 90 });
-    SE.perfect();
+    if (!versus) SE.perfect();
     tickerSay(clean ? "ココタン「きれいに揃ったーッ！ 見てくださいこの輪！」" : "ココタン「リング完成！ 手が止まりませんね〜♪」");
   };
 
@@ -689,15 +697,16 @@ export async function runHoles(cs) {
     const depth = pressDepth(held, slow);
     const size = HOLE_SIZES[depth];
     const kind = JUDGE_KIND[pending.judge];
-    SE.foilPunch({ depth, kind }); // 深さと判定で音の組み方を変える（#4874・audio.js の FOIL_VOICING。録音は既存のものだけ）
+    SE.foilPunch({ depth, kind }, versus); // 深さと判定で音の組み方を変える（#4874・audio.js の FOIL_VOICING。録音は既存のものだけ）
     ring.taken[k] = true;
     const hole = { a, d: Math.abs(pending.errMs), size, kind, k, judge: pending.judge, errMs: pending.errMs, dur: held, depth };
     ring.holes.push(hole);
     // 前回の配置から引き継いだ穴は数えず、今回自分で刺した穴だけ。
     const clean = countsForCombo(depth, kind);
-    if ((cs.roomMatch || clean) && pending.source !== "auto" && pending.judge === "EXCELLENT") manualJusts++;
+    if ((oldRoom || clean) && pending.source !== "auto" && pending.judge === "EXCELLENT") manualJusts++;
     countHole(ring, hole);
-    publishRank(clean, t, !clean);
+    const success = goodPunch(depth, kind);
+    publishRank(success, t, !success);
     // 開け直しでは、前の一台から残した穴を飛ばして次の空きだけを狙う。
     const next = ring.taken.indexOf(false);
     combo = clean && held >= RHYTHM.minHold ? combo + 1 : 0;
@@ -712,12 +721,12 @@ export async function runHoles(cs) {
     showPunch(pending.judge, depth);
     if (depth === "shallow") {
       judged(firstHole ? "浅い穴 次は少し長く" : "浅い穴 少し長く", "rough", a, ring.r);
-    } else if (!cs.roomMatch && depth === "large") {
+    } else if (!oldRoom && depth === "large") {
       judged("大きな穴 金色で離そう", "rough", a, ring.r);
     }
     firstHole = false;
-    addHoleDot(a, ring.r, clean || (cs.roomMatch && depth !== "shallow") ? kind : "rough", depth, ri === 0 && k === 0);
-    if (clean) {
+    addHoleDot(a, ring.r, clean || (oldRoom && depth !== "shallow") ? kind : "rough", depth, ri === 0 && k === 0);
+    if (success) {
       // 刺した点に、小さな閃光・輪・火の粉を重ねる（CRN05）
       const [hx, hy] = posOf(a, ring.r), at = { x: `${50 + hx * 50}%`, y: `${50 + hy * 50}%` };
       if (plane && !renewal) sparks(plane, { ...at, n: 5, spread: 55 }); // 桜井版: リニューアル前の小さな火の粉だけ
@@ -821,7 +830,7 @@ export async function runHoles(cs) {
   if (recalled) {
     for (const ring of state) for (const hole of ring.holes) {
       const depth = depthOf(hole.size);
-      addHoleDot(hole.a, ring.r, depth === "shallow" || (!cs.roomMatch && depth === "large") ? "rough" : hole.kind, depth, ring === state[0] && hole.k === 0);
+      addHoleDot(hole.a, ring.r, depth === "shallow" || (!oldRoom && depth === "large") ? "rough" : hole.kind, depth, ring === state[0] && hole.k === 0);
     }
     drawTime();
     publishRank();
@@ -844,7 +853,7 @@ export async function runHoles(cs) {
   // ---- 目印ごとのタイミングと押す長さの揃いで採点。
   if (redo.size) for (const ring of state) ring.holes.sort((a, b) => a.k - b.k);
   const totalElapsed = previousElapsed + elapsed;
-  const res = evaluate(state, tally, Math.max(0, limit - totalElapsed) / limit, goodWin, cs.roomMatch, cs.practiceKind === "versus");
+  const res = evaluate(state, tally, Math.max(0, limit - totalElapsed) / limit, goodWin, oldRoom, cs.practiceKind === "versus");
   res.manualJusts = manualJusts;
   res.templateId = template.id;
   res.templateLabel = template.label;
@@ -870,7 +879,7 @@ export async function runHoles(cs) {
   } else if (disc) panel.replaceChildren(); // 桜井版: 結果を出す前に穴あけ操作を片付け、完了ボタンとの重なりを防ぐ（リニューアル前のとおり）
   const accuracy = `タイミング精度 ${Math.round(res.precision * 100)}%・大きさの揃い ${Math.round(res.sizeStab * 100)}%`;
   const shallowAdvice = "短いタップで穴が浅くなった 少し長く押してから離そう";
-  const depthAdvice = !cs.roomMatch && res.holeSizes.large ? `大きな穴が${res.holeSizes.large}個で減点 金色で離そう`
+  const depthAdvice = !oldRoom && res.holeSizes.large ? `大きな穴が${res.holeSizes.large}個で減点 金色で離そう`
     : res.holeSizes.shallow && res.holeSizes.shallow * 2 >= res.total ? shallowAdvice : "";
   const spacingAdvice = res.precision > 0.8 ? "目印の中心に合わせられた" : "針が目印に重なる瞬間を見て押そう";
   const lessonAdvice = depthAdvice || (res.precision <= 0.8 ? spacingAdvice

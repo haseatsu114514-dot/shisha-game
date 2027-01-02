@@ -85,7 +85,7 @@ export function inviteView(only = null) {
 }
 
 export function inviteShortcut() {
-  return { id: "ch5_invite", label: "こちらから誘う", icon: "約", sub: "友達との一服・恋人とのデート",
+  return { id: "ch5_invite", label: "こちらから誘う", icon: "calendar", sub: "友達との一服・恋人とのデート",
     run: () => openLime({ contactView: inviteView() }) };
 }
 

@@ -21,6 +21,7 @@ import { maybeTutorial, openGacha } from "./gacha.js";
 import { coinIcon, coinReward } from "./coins.js";
 import { VS_OFFICIAL_X_URL } from "./links.js";
 import { canSaveHere, showSaveGuide } from "./save-guide.js";
+import { roomInvite } from "./room-version.js";
 import { roomOrigin, roomStatus } from "./room-api.js";
 
 installRotateGuard();
@@ -175,7 +176,7 @@ const free = el("button.sv-free", { type: "button" }, [el("span", "対戦モー�
 function syncInvite() {
   const direct = titleNotes?.querySelector(".sv-direct");
   if (direct) direct.hash = location.hash;
-  invite = roomOrigin === null ? null : /^#room=([a-z0-9]{6})$/i.exec(location.hash)?.[1];
+  invite = roomOrigin === null ? null : roomInvite()?.[1];
   if (invite) free.dataset.invite = "1";
   else delete free.dataset.invite;
   free.lastElementChild.textContent = invite ? "招待を開く" : "対戦モード";
@@ -227,7 +228,7 @@ function replaceInviteHash(hash = "") {
   }
 }
 function consumeInvite() {
-  if (invite && location.hash.toLowerCase() === "#room=" + invite.toLowerCase()) replaceInviteHash();
+  if (invite && roomInvite()?.[1].toLowerCase() === invite.toLowerCase()) replaceInviteHash();
   invite = null;
 }
 free.onclick = () => startFree();
@@ -259,6 +260,8 @@ async function startFree(challenge = false, done = () => returnToTitle(free)) {
 }
 let cardAtTitle;
 function returnToTitle(focusTarget = title) {
+  timer.stop();
+  music(null);
   // 選んだ絵柄と印刷済みの画像を、このタイトル滞在中だけ持つ。
   const sheet = root.querySelector(".sv-card");
   if (sheet?.querySelector("canvas")) cardAtTitle = { sheet, progress };
@@ -291,7 +294,6 @@ function resumeLabel() {
 resumeLabel();
 window.addEventListener("storage", resumeLabel);
 title.onclick = async () => {
-  // 全画面化に失敗した時の「このまま遊ぶ」もタイトルの click を呼ぶ。
   if (root.querySelector(".sv-difficulty")) return;
   window.removeEventListener("storage", resumeLabel);
   delete title.dataset.start;
@@ -504,12 +506,14 @@ function choose(fresh = false) {
       ]), judges,
     ]));
   }
+  const home = action("タイトルへ", () => returnToTitle(), "sv-story-back");
   const menu = el(final ? "section.sv-select.is-final" : "section.sv-select", [
-    el("header", [el("h1", selected.id === TRUE_FINAL.id ? "最終決戦" : final ? "決勝戦" : "相手を選べ"),
+    el("header", [home, el("h1", selected.id === TRUE_FINAL.id ? "最終決戦" : final ? "決勝戦" : "相手を選べ"),
       el("span.sv-course-tag", storyDifficulty(progress.difficulty).label), tally]),
     el("div.sv-roster", [grid, final && finalCard()]), hint, controls,
   ]);
   menu.onkeydown = event => {
+    if (event.key === "Escape" && !event.repeat) return home.click();
     const dir = event.key.replace("Arrow", "").toLowerCase();
     if (directions.includes(dir)) {
       event.preventDefault();
@@ -532,7 +536,11 @@ function choose(fresh = false) {
     const letter = document.querySelector(".sv-letter");
     letter.querySelector(".sv-letter-rivals").replaceChildren(...rivals.map(({ id, name }) =>
       el("span", [castArt(id), el("b", name)])));
-    letter.onclose = () => sound("confirm");
+    letter.returnValue = ""; // 周回で同じダイアログを再利用する。Esc では先に進めない。
+    letter.onclose = () => {
+      sound("confirm");
+      if (letter.returnValue !== "select") returnToTitle();
+    };
     letter.showModal();
   }
 }
@@ -652,6 +660,7 @@ async function battle(rival, retry = false) {
     await curtain();
     root.hidden = true;
     const match = await game.fight(rival, progress, retry, sound, timer.setPaused);
+    if (!match) return choose(); // 勝負前の選び直しは勝敗・コインに数えない。
     const finished = completeMatch(progress, rival, match.won, match.mix);
     match.coins = finished.coins - progress.coins;
     const saved = await timer.save(finished);
@@ -863,11 +872,13 @@ function result(rival, match, saved, game) {
     !won && (match.failed ? retryGuide(match.failed, match.hint) : rematchNote(rival, match.hint, game)),
     won && el("p.sv-tip", victoryTip(rival)),
     !saved && el("small.sv-save-warning", { role: "alert", text: "この端末では進行を保存できません" }),
-    el("footer", won ? [action(clear ? "エンディングへ" : "次の相手へ", proceed)] :
-      [action("コンティニューへ", () => {
+    el("footer", [
+      !clear && action("タイトルへ", () => returnToTitle(), "sv-back"),
+      won ? action(clear ? "エンディングへ" : "次の相手へ", proceed) : action("コンティニューへ", () => {
         root.hidden = true;
         game.continueMatch(rival, lossCount(progress), () => battle(rival, true), choose, match.hint);
-      })]),
+      }),
+    ]),
   ]);
   if (clear) {
     // 専用絵が届くまでは通常の勝利ポーズを残す。読み込みに失敗しても空席にしない。

@@ -790,7 +790,7 @@
         },
         {
           "speaker": "master_hookah",
-          "text": "「くう」と読む 何も無いのではない 何にでもなれるということだ",
+          "text": "空っぽの「空」と書いて 「くう」と読む 何も無いのではない 何にでもなれるということだ",
           "face": "normal"
         },
         {
@@ -1824,11 +1824,6 @@
         {
           "speaker": "master_hookah",
           "text": "旅のあいだ 日本の店でもこの急須で茶を淹れた 長い付き合いだよ",
-          "face": "normal"
-        },
-        {
-          "speaker": "master_hookah",
-          "text": "客の息に合わせた 静かな一台ばかりだよ",
           "face": "normal"
         },
         {

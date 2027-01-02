@@ -336,6 +336,7 @@ html:root .trpg-root.trpg-cinematic .trpg-teamwork i {
 html:root .trpg-root.trpg-cinematic .trpg-teamwork i.spent { opacity: .35; text-shadow: none; }
 html:root .trpg-root.trpg-cinematic .trpg-heat { flex: 0 0 auto; gap: 8px; margin-left: 0; }
 html:root .trpg-root.trpg-cinematic .trpg-heat-label { font-size: max(36px, var(--tt-min)); line-height: 1; }
+html:root .trpg-root.trpg-cinematic :is(.trpg-heat-label, .trpg-consult-copy, .trpg-approach-first) svg { color: #ff9a4a; }
 html:root .trpg-root.trpg-cinematic .trpg-heat-pips { gap: 4px; }
 /* 消えている目盛も、地の上で形が分かるよう明るい縁を付ける。灯った目盛は既存の橙のまま。 */
 html:root .trpg-root.trpg-cinematic .trpg-heat-pips i { width: 11px; height: 28px; border-radius: 3px; background: #f4dda42e; box-shadow: inset 0 0 0 1.5px #f4dda4a6; }
@@ -347,7 +348,7 @@ html:root .trpg-root.trpg-cinematic .trpg-tools { gap: 12px; }
 html:root .trpg-root.trpg-cinematic .trpg-tools .trpg-button { width: 66px; min-width: 66px; height: 66px; min-height: 66px; }
 html:root .trpg-root.trpg-cinematic .trpg-tool-symbol { width: 64px; height: 64px; color: #fff1c8; }
 /* アイコンの線は太く（舞台約5px＝実寸2.7px）、丸は暗い地＋明るい真鍮の縁で、背景の絵に沈ませない。 */
-html:root .trpg-root.trpg-cinematic .trpg-tool-symbol svg { width: 40px; height: 40px; stroke-width: 2.4; filter: drop-shadow(0 1px 2px #000c); }
+html:root .trpg-root.trpg-cinematic .trpg-tool-symbol svg { width: 40px; height: 40px; filter: drop-shadow(0 1px 2px #000c); }
 @media not all and (pointer: coarse) {
   html:root .trpg-root.trpg-cinematic .trpg-tools .trpg-button { border-color: #f4dda4d9; background: #241508e0; box-shadow: 0 2px 8px #0009; }
 }
@@ -517,8 +518,7 @@ html:root .trpg-root.trpg-cinematic .trpg-tools .trpg-button[data-test="trpg-hel
 html:root .trpg-root.trpg-cinematic .trpg-tools .trpg-button[data-test="trpg-help"] .trpg-tool-symbol {
   width: var(--q-dot); height: var(--q-dot); box-sizing: border-box; border: 1.5px solid #d2ae66b3; border-radius: 50%; background: #2f1c10cc; box-shadow: none;
 }
-html:root .trpg-root.trpg-cinematic .trpg-tools .trpg-button[data-test="trpg-help"] .trpg-tool-symbol svg { width: calc(var(--q-dot) * .9); height: calc(var(--q-dot) * .9); stroke-width: 2.6; }
-html:root .trpg-root.trpg-cinematic .trpg-tools .trpg-button[data-test="trpg-help"] .trpg-tool-symbol svg circle { display: none; }
+html:root .trpg-root.trpg-cinematic .trpg-tools .trpg-button[data-test="trpg-help"] .trpg-tool-symbol svg { width: calc(var(--q-dot) * .9); height: calc(var(--q-dot) * .9); }
 
 /* スマホで常に出す文をもう一段減らす（情報は「？」・表紙・title に残る）:
    棚の「今は遊べる本と仲間が揃っていません…」（「？」の「夜の卓」「本を買う」「部活と勧誘」と同じ）、まだ部員でない仲間の興味の一言（札の title へ）、
@@ -1326,7 +1326,7 @@ html:root .trpg-campaign[data-view="shelf"] .trpg-book-tab[data-ready="true"] { 
 html:root .trpg-campaign[data-view="shelf"] .trpg-book-tab[data-state="stock"] { color: #fff3d4; background: linear-gradient(180deg, #b8454a, #7c2428); }
 html:root .trpg-campaign[data-view="shelf"] .trpg-book-tab[data-state="locked"] { color: #aeb9b6; background: linear-gradient(180deg, #4a5a5e, #303e42); }
 html:root .trpg-campaign[data-view="shelf"] .trpg-book-tab[data-state="locked"] > span { font-size: 0; }
-html:root .trpg-campaign[data-view="shelf"] .trpg-book-tab[data-state="locked"] > span::before { content: "🔒"; font-size: 16px; }
+html:root .trpg-campaign[data-view="shelf"] .trpg-book-tab[data-state="locked"] > span::before { content: ""; display: block; width: 18px; height: 18px; background: currentColor; -webkit-mask: var(--ic-lock) center / contain no-repeat; mask: var(--ic-lock) center / contain no-repeat; }
 html:root .trpg-campaign[data-view="shelf"] .trpg-book-tab[data-state="cleared"] > span::after { content: "★"; margin-left: 2px; font-size: .7em; vertical-align: .15em; }
 html:root .trpg-campaign[data-view="shelf"] .trpg-book-tab[aria-current="true"] { height: 100%; }
 html:root .trpg-campaign[data-view="shelf"] .trpg-book-tab:not([aria-current="true"]) { filter: brightness(.82) saturate(.85); }

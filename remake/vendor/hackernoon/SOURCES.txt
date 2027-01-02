@@ -17,6 +17,18 @@ heart          一人ずつの「好き」      js/versus/dot-icons.js（明る�
 angle-right    左右の送り              css/versus-dot.css（左は左右反転）
 pencil         名前の変更              css/versus-dot.css
 
+記念カードと「もっと遊ぶ」（js/versus/dot-icons.js）
+clock          クリアタイム
+home           タイトルへ
+download       画像を保存
+upload         Xに投稿
+copy           投稿文をコピー
+search         拡大（中に＋を抜いた）
+expand         全体
+video-camera   エンディング
+users          スタッフロール
+play           予告を見る
+
 ライセンス（配布元の README より）
   アイコン（.svg / .png）は「CC 4.0」で、作者の表記・ライセンスへのリンク・変更の有無を求めている
   （Creative Commons Attribution 4.0 International の条件）。アイコン以外のファイルは MIT（LICENSE.txt）。

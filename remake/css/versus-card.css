@@ -30,16 +30,9 @@
   margin: 0 -4cqw 0 -2cqw;
   padding-block: .65cqh;
 }
-.sv-card svg {
-  display: block;
-  width: 1.2em;
-  height: 1.2em;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
+/* 印はドット（js/versus/dot-icons.js）。1粒＝1pxを崩さないよう、大きさは粒の数のまま出す。 */
+.sv-card svg { display: block; }
+.sv-card .sv-next { margin-left: 2px; }
 #versus .sv-card h1 {
   display: flex;
   align-items: center;
@@ -74,8 +67,7 @@
   clip-path: polygon(12% 0,100% 0,97% 100%,0 100%);
   border-block: 2px solid #f3cbffb0;
 }
-.sv-earned svg { color: var(--foil); }
-.sv-earned span:last-child svg { width: .8em; }
+.sv-earned :is(svg, .sv-next) { color: var(--foil); }
 .sv-plain-card {
   background: #221337;
   margin-block: auto;
@@ -126,7 +118,6 @@
   border-bottom: 2px solid #a16de4;
   clip-path: var(--menu-cut);
 }
-.sv-enlarge svg { width: 24px; height: 24px; }
 .sv-card-zoom {
   position: absolute;
   inset: 0;
@@ -311,7 +302,7 @@
   font-weight: 900;
   font-size: max(16px,5cqw);
 }
-#versus .sv-card-more svg { color: inherit; width: 1em; }
+.sv-card .sv-card-more .sv-next { width: 12px; height: 22px; margin-left: .25em; }
 #versus .sv-card-more:focus-visible { outline-color: var(--night); }
 
 /* 記念カードから選ぶ次の遊び。下段の映像は、遊びの選択を挟まずに見返せる。 */
@@ -374,15 +365,26 @@
   background: linear-gradient(111deg,var(--ink) 0 57%, #fff5 57.3% 58%,transparent 58.3%),
     var(--menu-mark), var(--base);
 }
-#versus .sv-postgame-play button::after {
-  content: "▶";
+#versus .sv-postgame-play button::before {
+  content: "";
   position: absolute;
+  z-index: 1;
   right: 4%;
-  padding: 2.5cqh 1.45cqw;
-  color: var(--night);
-  font-size: 3.1cqw;
+  width: 6cqw;
+  height: 50%;
   background: var(--yellow);
   clip-path: var(--menu-cut);
+}
+#versus .sv-postgame-play button::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  right: calc(4% + 3cqw - 6px);
+  width: 12px;
+  height: 22px;
+  background: var(--night);
+  -webkit-mask: var(--dot-next) center / 100% 100% no-repeat;
+  mask: var(--dot-next) center / 100% 100% no-repeat;
 }
 .sv-card-duel { --ink: #a6103b; --base: #f44c4f; }
 .sv-card-draw { --ink: #44239c; --base: #9a59eb; }
@@ -547,9 +549,8 @@
   position: absolute;
   bottom: 5%;
   right: 0;
-  font-size: max(9px, .18em);
   color: white;
-  padding: .1em;
+  padding: 2px;
   background: var(--night);
   border-radius: 50%;
 }

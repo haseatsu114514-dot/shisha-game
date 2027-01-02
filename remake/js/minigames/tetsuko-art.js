@@ -23,7 +23,7 @@ export const ART_READY = Object.freeze({
   // 置き場所のしるし・「新」のシール・名前の札・まだ見つけていないしぐさの札。
   // tk_logo はひらがなと毛糸玉の題字。てつこは別に描き、路地で歩けるようにする。
   // 届いていれば、題の札（tk_title の札に字を書く形）の代わりに出す。字は読み上げ用に残して見えなくする。
-  ui: Object.freeze(["tk_icons", "tk_token", "tk_tab", "tk_heart", "tk_pill", "tk_wish", "tk_caption", "tk_title", "tk_logo", "tk_fx",
+  ui: Object.freeze(["tk_icons", "tk_token", "tk_tab", "tk_pill", "tk_wish", "tk_caption", "tk_title", "tk_logo", "tk_fx",
     "tk_tray", "tk_card", "tk_panel", "tk_book", "tk_photo", "tk_tape", "tk_frame", "tk_flap", "tk_slot", "tk_badge", "tk_nametag", "tk_unknown"]),
   // 一枚絵の場面（2026-11-27・gpt-image-2.6-sunburst・asset_sources/ui/minigame-visuals-20261127/tetsuko/）: 膝の上のてつこ。
   // 膝の絵に猫の絵を重ねると浮いて見えるので、膝ごと描いた1枚に差し替える（lap_nap＝寝ている、lap_sit＝乗ってきた・なでている時）。
@@ -49,8 +49,8 @@ export const poseUrl = name => hasPose(name)
   ? imgFileUrl(`ui/tetsuko/cat_${name}.${name === "suko" || name === "stand" ? "svg" : "webp"}`) : null;
 export const propUrl = (id, part = "") => hasProp(id) ? imgFileUrl(`ui/tetsuko/prop_${id}${part ? `_${part}` : ""}.${id === "cage" ? "svg" : "webp"}`) : null;
 export const uiUrl = name => hasUi(name) ? imgFileUrl(name === "tk_logo" ? "ui/tetsuko/ui_tk_wordmark.svg" : `ui/tetsuko/ui_${name}.webp`) : null;
-/** 専用テーマのアイコン（#3213 のシートから1つずつ切り出した絵）。名前は tetsuko-time.js の ICONS と同じ。 */
-export const TK_ICONS = Object.freeze(["hand", "teaser", "brush", "treat", "decor", "book", "photo", "back", "heart", "wish", "tap", "watch"]);
+/** 専用テーマの道具の絵（#3213 のシートから1つずつ切り出した絵）。帰る・ハート・タップなど操作の印は、共通の印（core/ui-icons.js）を使う（#6372）。 */
+export const TK_ICONS = Object.freeze(["hand", "teaser", "brush", "treat", "decor", "book", "photo", "wish", "watch"]);
 export function tkIconUrl(name) {
   if (!hasUi("tk_icons") || !TK_ICONS.includes(name)) return null;
   return imgFileUrl(name === "treat" ? "ui/tetsuko/meal_kibble.webp" : `ui/tetsuko/ui_tk_icon_${name}.webp`);

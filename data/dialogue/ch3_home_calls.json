@@ -260,7 +260,7 @@
         {
           "speaker": "samechan",
           "face": "surprise",
-          "text": "…お主か ……いや わしがかけたのじゃから お主じゃな"
+          "text": "……お主か ……いや わしがかけたのじゃから お主じゃな"
         },
         {
           "speaker": "samechan",
@@ -275,7 +275,7 @@
         {
           "speaker": "samechan",
           "face": "serious",
-          "text": "…別に どうもせぬ 店を閉めて 映画を見ておるだけじゃ"
+          "text": "……別に どうもせぬ 店を閉めて 映画を見ておるだけじゃ"
         },
         {"speaker": "samechan", "face": "normal", "text": "店の戸に上映中の札を出してみたのじゃ 閉店の二文字より わくわくするじゃろ"},
         {
@@ -292,7 +292,7 @@
         {
           "speaker": "samechan",
           "face": "surprise",
-          "text": "…コロちゃん！ 言わぬ約束じゃろう"
+          "text": "……コロちゃん！ 言わぬ約束じゃろう"
         },
         {
           "speaker": "hajime",
@@ -333,7 +333,7 @@
         {
           "speaker": "samechan",
           "face": "surprise",
-          "text": "…うるさい ……お主が戻ったら 二作目を店で流す"
+          "text": "……うるさい ……お主が戻ったら 二作目を店で流す"
         },
         {
           "speaker": "samechan",
@@ -929,7 +929,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "通話が切れた 冷蔵庫の奥に同じプリンが一つ並ぶところを なんとなく思い浮かべた"
+          "text": "通話が切れた 冷蔵庫の奥に同じプリンが一つ置かれているところを なんとなく思い浮かべた"
         }
       ]
     },
@@ -976,7 +976,7 @@
         {
           "speaker": "samechan",
           "face": "surprise",
-          "text": "…違う！ わしは見た目も中身も怖いのじゃ！"
+          "text": "……違う！ わしは見た目も中身も怖いのじゃ！"
         },
         {
           "speaker": "hajime",
@@ -1097,7 +1097,7 @@
         {
           "speaker": "tsumugi",
           "face": "normal",
-          "text": "……煙 黄色です そわそわしてる ……この人も 待ち合わせかも"
+          "text": "……まだ注文の前なのに そわそわしてる ……この人も 待ち合わせかも"
         },
         {
           "speaker": "hajime",
@@ -1427,7 +1427,7 @@
         {
           "speaker": "adam",
           "face": "normal",
-          "text": "エデンのメニューの話だ 表の下に こう書いてみた"
+          "text": "EDENのメニューの話だ 表の下に こう書いてみた"
         },
         {
           "type": "sfx",

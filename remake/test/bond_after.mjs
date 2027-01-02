@@ -3,6 +3,7 @@
 // 柚ヶ谷の店（第2〜4章の visitPreparationSpot・第5章の visitCityRegular）が remake/test/browser/ で見る。
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { chapterThreeScenes } from "../js/chapters/ch3-scenes.js";
 import { BOND_AFTER, BOND_AFTER_SCENE_IDS, bondAfterEligible, bondAfterNext, markBondAfterRead } from "../js/core/bond-after.js";
 
 const data = JSON.parse(fs.readFileSync(new URL("../../data/dialogue/bond_after.json", import.meta.url), "utf8"));
@@ -54,6 +55,29 @@ for (const [id, item] of Object.entries(BOND_AFTER)) {
 
 const save = (fields = {}) => ({ finales: {}, lovers: [], owned: [], flags: {}, ...fields });
 const friendOf = (id, extra = {}) => save({ finales: { [id]: { day: 20, chapter: 2, route: "friend" } }, ...extra });
+
+// 利き味の回を飛ばさず、第3章の旧行程・現行程ともに味覚回復から再開する。
+for (const [id, number] of [["adam", 2], ["adam", 4], ["minto", 3], ["naru", 2]]) {
+  const read = BOND_AFTER[id].scenes.slice(0, number - 1).map(item => item.id);
+  const s = friendOf(id, { chapter: 2, flags: { _bond_after: { [id]: read } } });
+  const next = { kind: "story", scene: `bond_after_${id}_${number}` };
+  assert.deepEqual(bondAfterNext(s, id), next);
+  s.flags._ch2_taste_distant = true;
+  const saved = JSON.stringify(s);
+  assert.equal(bondAfterNext(s, id), null);
+  assert.equal(JSON.stringify(s), saved);
+  for (const routeVersion of [1, 3]) {
+    const loaded = JSON.parse(saved);
+    loaded.chapter = 3;
+    const intro = loaded.flags._ch3_intro = { routeVersion };
+    intro.stage = chapterThreeScenes(loaded).findIndex(scene => scene.id === "ch3_taste_return");
+    assert.equal(bondAfterNext(loaded, id), null);
+    intro.stage++;
+    assert.deepEqual(bondAfterNext(loaded, id), next);
+    markBondAfterRead(loaded, id, next);
+    assert.equal(bondAfterNext(loaded, id).scene, `bond_after_${id}_${number + 1}`);
+  }
+}
 
 // 対象: 締めくくり前・恋人・恋愛ルートは出さない。友人ルート（または _friend_<id>）だけ
 assert.equal(bondAfterNext(save(), "kumicho"), null, "締めくくりの前は出さない");

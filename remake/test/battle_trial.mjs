@@ -1101,6 +1101,22 @@ for (const routeVersion of [1, 3]) {
   peekTimer.checkpoint();
   assert.equal(peekRun.elapsedMs, 5500, "閉じた後から計測を再開する");
 
+  // 勝負前に引き返す。相手と経過時間を残し、タイトルでタブを切り替えても計測しない。
+  peekTimer.challenge("ageha");
+  peekClock += 500;
+  peekTimer.stop();
+  assert.equal(loadProgress().elapsedMs, 6000);
+  peekClock += 3000;
+  peekPage.dispatchEvent(new Event("pageshow"));
+  peekClock += 1000;
+  peekRun = peekTimer.atTitle();
+  assert.equal(peekRun.elapsedMs, 6000);
+  assert.equal(peekRun.challenger, "ageha");
+  peekTimer.start();
+  peekClock += 1200;
+  peekTimer.stop();
+  assert.equal(loadProgress().elapsedMs, 7200, "再開後の時間だけを足す");
+
   // 作業台の時計も data-versus-paused / versuspausechange で即座に一時停止・再開する。
   const { createCraftClock } = await import("../js/craft/clock.js");
   const fakeBench = Object.assign(new EventTarget(), { dataset: {}, querySelector: () => null });

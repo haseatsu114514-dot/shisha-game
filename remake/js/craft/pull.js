@@ -1,3 +1,4 @@
+import { usesVersusBalance } from "./versus-balance.js";
 import { careRounds, elapsedMinutes, tournamentFormat } from "./tournament-format.js";
 import { computeShisha } from "./score.js";
 import { faceIconUrl } from "../core/data.js";
@@ -307,10 +308,11 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   setBenchLeaf(cs);
   let lastRing = false, doubleRing = false;
   let pulls = 0, justs = 0, criticals = 0, smokeRings = 0, failed = null, coals = null;
+  let firstRainbow = false;
   // 吐く瞬間に龍を見せる。もう一口吸うと条件から外れ、最初の提供を確定するまで加点しない。
   const dragonReady = () => mode.store === "pull" && !!context.serving && !tutorial && cs.mode !== "drill"
     && !auto && !cs.pullDone && !cs.failed && pulls >= mode.min && pulls <= 2 && growthLesson(state, "M-S7");
-  // 熱管理だけ: 炭が燃え進んで熱が落ちる速さと、洞察で小さくなる揺らぎ
+  // 熱管理だけ: 炭が燃え進んで熱が落ちる速さと、小さくなる揺らぎ
   const clarity = mode.drift ? skill.clarity(cs) : 1;
   const baseCool = mode.drift ? rand(0.008, 0.011) : 0;
   let coolRate = 0, elapsed = 0;
@@ -496,6 +498,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   };
   moveNeedle(0);
   thermometer.update(T);
+  if (cs.practiceKind === "versus") step.showLeaves = true;
   if (tutorial && !mode.drift && !await explainTutorialStep(cs, mode.store)) return false;
   const gameClock = createCraftClock(panel);
   step.showLeaves = true;
@@ -857,6 +860,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     aimKey = key;
     destKey = "";
     const nextBands = ready ? nextPullBands() : null;
+    step.leafWillFail = ready && !nextBands;
     guidanceBands = nextBands;
     const moves = nextBands ? cellMoves() : [];
     rainbowStop = nextBands ? rainbowTargetAt(coreTemp, nextBands, moves, bands) : null;
@@ -959,7 +963,11 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const attackBand = attacking ? attackRange(bands) : null;
     const attack = !!attackBand && inAttackRange(temperature, attackBand);
     const baseScore = attack ? Math.max(result.score, attackScore(pulls, safeLimit)) : result.score;
-    const score = Math.min(100, baseScore + (criticals ? Math.min(SKILL_TUNING.criticalCap, criticals * SKILL_TUNING.critical) : 0));
+    // VSは提供時の虹か、1口目で虹に届いて最短の2口で適温提供した場合だけ満点候補。
+    // 予告の星・初期温度・吸引途中の通過は数えず、従来の温度点と吸いすぎ減点は残す。
+    const cap = usesVersusBalance(cs) && !mode.drift && !isRainbowTemperature(temperature, bands)
+      && !(firstRainbow && pulls === mode.min && result.inZone) ? 99 : 100;
+    const score = Math.min(cap, baseScore + (criticals ? Math.min(SKILL_TUNING.criticalCap, criticals * SKILL_TUNING.critical) : 0));
     return { ...result, attackBand, attack, score };
   };
   let rankBonus = 0, rankProgress = null, rankScore = null, rankAt = 0;
@@ -1170,6 +1178,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       if (failed) return;
       // 通過した帯や次の針の予告ではなく、葉の傷みまで反映した一口だけを祝う。
       const tone = runawayLanding ? "" : temperatureWord(T)[1];
+      if (pulls === 1 && !mode.drift && usesVersusBalance(cs)) firstRainbow = isRainbowTemperature(T, bands);
       emit("pull-exhale", {
         temp: T, zone: bands.ideal, best: bands.optimal, danger: DANGER_TEMP, color: mixColor(cs.mix), last: pulls === MAX_PULLS, tone,
         leafWear: tournamentFormat(cs) && mode.drift ? leafDamageRatio(cs.leaf) : 0,

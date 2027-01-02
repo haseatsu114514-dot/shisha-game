@@ -7,6 +7,7 @@ import { spendableMoney } from "../core/travel-budget.js";
 // 物語の節目（大会の朝・優勝の夜）では、章が指定した連絡を必ず読ませる。
 // 見た目は旧版の LIME（ノッチ付きの端末・緑のヘッダー・白と黄緑の吹き出し・明るい返信欄）を踏襲する。
 import { el, sleep, fitOneLine, yen } from "../core/util.js";
+import { uiIcon } from "../core/ui-icons.js";
 import { wrapPhrases } from "../core/phrase-wrap.js";
 import { DB, displayName, limeAccountName, faceIconUrl } from "../core/data.js";
 import { customLimeIconUrl } from "./lime-icons.js";
@@ -1085,11 +1086,11 @@ function phoneShell({ time, title, signal }) {
   };
   ui.contact = ({ account, shortcut, unread, name, preview, day, tag, xp, test, run }) => {
     if (sheet) {
-      append({ type: "contact", face: shortcut ? null : faceInfo(account), shortcut: !!shortcut, dot: unread || shortcut?.attention,
+      append({ type: "contact", face: shortcut ? null : faceInfo(account), shortcut: !!shortcut, icon: shortcut?.icon, dot: unread || shortcut?.attention,
         unread, name, preview, day, tag, xp, test, run });
       return;
     }
-    const face = shortcut ? el("span.lime-shortcut-icon", { text: shortcut.icon || "☎", "aria-hidden": "true" }) : avatar(account);
+    const face = shortcut ? el("span.lime-shortcut-icon", { "aria-hidden": "true", html: uiIcon(shortcut.icon || "call") }) : avatar(account);
     chat.append(el(`button.lime-chat-row${shortcut ? ".lime-shortcut" : unread ? ".unread" : ""}`, { dataset: { test }, onclick: run }, [
       el("div.lcr-face", [face, unread || shortcut?.attention ? el("i.lcr-dot") : null]),
       el("div.lcr-main", [el("div.lcr-name", { text: name }), el("div.lcr-preview", { text: preview })]),
@@ -1616,7 +1617,7 @@ function drawHistory(items, ui) {
  * 戻り値: この間に乗った誘い [{event, sender, slot}]（state.pendingInvite にも入る）
  * @param opts.tutorial 地図から初めて雑談に返せる時に返信期限を案内する
  * @param opts.sender   最初に開くトーク（アカウント。みんとの私用は "minto_private"）
- * @param shortcuts 章が足す入口の行（トーク一覧の一番上）。[{ id, label, sub?, tag?, attention?, icon?, run }]。
+ * @param shortcuts 章が足す入口の行（トーク一覧の一番上）。[{ id, label, sub?, tag?, attention?, icon?（共通の印の名前）, run }]。
  *   押すとスマホを閉じてから run() を呼ぶ（例: 第3章の東京の「地元との連絡」）。
  * @param contactView 章の連絡先一覧。訪問の履歴と章の操作だけを表示し、受信箱の未読・招待には触れない。
  * @param story 物語の節目。今回届けた受信箱の項目だけを、その場面の時刻と見出しで読む。

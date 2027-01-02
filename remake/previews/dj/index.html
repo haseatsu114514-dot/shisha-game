@@ -14,19 +14,19 @@
       <div class="title-head">
         <h1><img src="../../img/ui/dj/logo.webp" alt="SEAM / DJ MIX"></h1>
         <button type="button" id="title-sound" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9v6h4l6 5V4L6 9Z"/><path class="sound-waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="sound-off" d="m16 10 5 5m0-5-5 5"/></svg>
+          <svg data-ic="sound" class="sound-waves" viewBox="0 0 24 24" aria-hidden="true"></svg><svg data-ic="mute" class="sound-off" viewBox="0 0 24 24" aria-hidden="true"></svg>
           <span class="sr"></span>
         </button>
-        <button id="title-exit" type="button" aria-label="戻る" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
-        <button type="button" id="change-course" aria-label="パーティ一覧" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
+        <button id="title-exit" type="button" aria-label="戻る" hidden><svg data-ic="close" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
+        <button type="button" id="change-course" aria-label="パーティ一覧" aria-haspopup="dialog" hidden><svg data-ic="tiles" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
       </div>
       <button type="button" id="yoru">
         <img id="yoru-face" alt="">
         <span class="yoru-talk">
           <span class="yoru-byline">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10v4m4-8v12m4-15v18m4-13v8m4-11v14m4-9v4"/></svg>
+            <svg data-ic="beat" viewBox="0 0 24 24" aria-hidden="true"></svg>
             針間ヨル
-            <span>コツを聞く<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></span>
+            <span>コツを聞く<svg data-ic="next" viewBox="0 0 24 24" aria-hidden="true"></svg></span>
           </span>
           <span id="yoru-line" aria-live="polite"></span>
         </span>
@@ -39,19 +39,19 @@
         <div class="party-meta"><span id="party-genre"></span><span id="party-goal"></span></div>
       </div>
       <button type="button" id="title-library" aria-haspopup="dialog">
-        <span class="opening-head">オープニング <strong>選曲 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></strong></span>
+        <span class="opening-head">オープニング <strong>選曲 <svg data-ic="next" viewBox="0 0 24 24" aria-hidden="true"></svg></strong></span>
         <span class="opening-slot a"><img alt=""><span><i>A</i><b></b></span></span>
         <span class="opening-slot b"><img alt=""><span><i>B</i><b></b></span></span>
       </button>
       <div class="title-actions">
         <button type="button" id="title-tutorial">遊び方</button>
         <button type="button" id="title-start">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18l15-9Z"/></svg>プレイ
+          <svg data-ic="auto" viewBox="0 0 24 24" aria-hidden="true"></svg>プレイ
         </button>
       </div>
     </div>
     <dialog id="party-list" aria-labelledby="bill-heading">
-      <button type="button" id="bills-back" aria-label="タイトルに戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4 8 12l8 8"/></svg> 戻る</button>
+      <button type="button" id="bills-back" aria-label="タイトルに戻る"><svg data-ic="back" viewBox="0 0 24 24" aria-hidden="true"></svg> 戻る</button>
       <p>CLUB SEAM　/　TOKYO</p>
       <h2 id="bill-heading">パーティを選ぶ</h2>
       <div class="seam-bills"></div>
@@ -62,10 +62,10 @@
     <div class="floor-art" id="floor-art" aria-hidden="true"><i class="room"></i><div class="band" id="band"><i class="base"></i></div></div>
     <canvas id="crowd" width="390" height="180" aria-hidden="true"></canvas>
     <div class="floor-hud">
-      <button id="exit" type="button" hidden aria-label="DJをやめて戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+      <button id="exit" type="button" hidden aria-label="DJをやめて戻る"><svg data-ic="back" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
       <img class="logo" src="../../../assets/ui/store_logos/ch3-seam.webp" alt="SEAM">
       <div class="set-info"><b id="set-name"></b><span id="set-progress"></span><span id="set-next" class="sr"></span></div>
-      <div class="credits"><details><summary aria-label="収録曲とクレジット"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17V6l11-2v11M9 9l11-2"/><ellipse cx="6" cy="17" rx="3" ry="2.5"/><ellipse cx="17" cy="15" rx="3" ry="2.5"/></svg></summary><div class="pop">
+      <div class="credits"><details><summary aria-label="収録曲とクレジット"><svg data-ic="note" viewBox="0 0 24 24" aria-hidden="true"></svg></summary><div class="pop">
         <strong>TRACK CREDITS</strong>
         <p><a href="https://opengameart.org/content/funky-house" target="_blank" rel="noopener">Funky House</a> ／ Of Far Different Nature</p>
         <p><a href="https://opengameart.org/content/sewer-nightclub" target="_blank" rel="noopener">Sewer Nightclub</a> ／ Section 31 - Tech</p>
@@ -90,8 +90,8 @@
         <p>Coast Light ／ High Wire ／ Prism Rush</p>
         <p>このゲームのために制作したインストゥルメンタル9曲。</p>
       </div></details></div>
-      <button id="restart" type="button" aria-label="DJのタイトルに戻る"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.7 7M4 4v6h6"/></svg></button>
-      <button id="help" type="button" aria-label="遊び方" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1 .7-1.5 1-1.5 2.5M12 16.5v.1"/></svg></button>
+      <button id="restart" type="button" aria-label="DJのタイトルに戻る"><svg data-ic="again" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
+      <button id="help" type="button" aria-label="遊び方" aria-haspopup="dialog"><svg data-ic="help" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
     </div>
     <span id="set-gear"></span>
     <div class="heat" aria-label="フロアの熱">

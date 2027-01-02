@@ -1,4 +1,5 @@
 import { isInterrupted, watchGameVisibility } from '../../js/core/rotate-guard.js';
+import { uiIcon } from '../../js/core/ui-icons.js';
 import { TRACKS, courseTracks, artUrl } from './tracks.mjs';
 import { stretchTempo } from './master-tempo.mjs';
 import { loadClip } from './audio.mjs';
@@ -16,7 +17,7 @@ export function createLibrary(titleEl, { party, opening, volume, muted, onToggle
   panel.setAttribute('aria-labelledby', 'library-title');
   panel.innerHTML = `
     <div class="library-heading">
-      <button type="button" id="library-back" aria-label="変更せずにタイトルへ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+      <button type="button" id="library-back" aria-label="変更せずにタイトルへ戻る">${uiIcon("back")}</button>
       <h2 id="library-title">最初にかける曲</h2><span>${crate.length}曲</span>
     </div>
     <div class="library-party"><b></b><span></span></div>
@@ -27,12 +28,12 @@ export function createLibrary(titleEl, { party, opening, volume, muted, onToggle
     <div class="library-tools">
       <p class="library-hint" aria-live="polite"></p>
       <button type="button" id="library-more" aria-controls="library-grid">
-        <span>続きを見る</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+        <span>続きを見る</span>${uiIcon("down")}
       </button>
     </div>
     <div class="library-grid" id="library-grid" role="group" aria-label="曲の一覧"></div>
     <div class="library-actions">
-      <button type="button" id="library-reset" aria-label="初期の2曲に戻す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1.7 7M4 4v6h6"/></svg>初期に戻す</button>
+      <button type="button" id="library-reset" aria-label="初期の2曲に戻す">${uiIcon("again")}初期に戻す</button>
       <button type="button" id="library-apply">この曲順に決定</button>
     </div>`;
   titleEl.append(panel);

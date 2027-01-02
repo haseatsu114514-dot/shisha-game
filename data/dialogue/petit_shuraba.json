@@ -224,7 +224,7 @@
         { "speaker": "minto", "face": "ura_normal", "text": "……あのね この前 偵察に出たの よその店の 看板を見に" },
         { "speaker": "minto", "face": "ura_normal", "text": "そしたら はじめくんに似た人がいて ……誰かと 歩いてた", "beat": 400 },
         { "speaker": "hajime", "face": "surprise", "text": "（……見られてた）" },
-        { "speaker": "minto", "face": "ura_smile", "text": "……似た人 だよね 帽子の人なんて たくさんいるし" },
+        { "speaker": "minto", "face": "ura_smile", "text": "……似た人 だよね 似た格好の人なんて たくさんいるし" },
         {
           "type": "choice",
           "prompt": "誰と歩いていたかについて聞かれている",

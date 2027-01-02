@@ -1,5 +1,6 @@
 import { installStandaloneRotateGuard, isInterrupted, watchGameVisibility } from '../../js/core/rotate-guard.js';
 import { installPhraseWrap } from '../../js/core/phrase-wrap.js';
+import { UI_ICONS } from '../../js/core/ui-icons.js';
 import { flyerButton, flyerUrl } from './flyers.mjs';
 import { titleMusic } from './title-music.mjs';
 import { beatGrid, padCue } from './cues.mjs';
@@ -18,6 +19,8 @@ import { celebrate, drawCelebration, resetCelebration } from './celebration.mjs'
 // Rules and scoring live in model.mjs; nothing here changes them.
 installStandaloneRotateGuard();
 installPhraseWrap();
+// 見出しとボタンの印は、ほかの画面と同じ共通の印（core/ui-icons.js）。index.html には名前（data-ic）だけを書く。
+for (const slot of document.querySelectorAll('svg[data-ic]')) slot.innerHTML = UI_ICONS[slot.dataset.ic];
 
 const $ = id => document.getElementById(id);
 // The host (main game) picks the set with ?set=1..3 (?stage= is the old name); default SET 1.

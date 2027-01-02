@@ -245,7 +245,7 @@ function tokyoContactsShortcut() {
   const reminder = tokyoSocial?.tokyoVisitReminder();
   const summary = state.contacts?.includes("ageha") ? "地元の恋人との相談・あげはとの雑談" : "地元の恋人との相談・連絡の記録";
   return {
-    id: "tokyo_contacts", label: "地元との連絡", icon: "☎",
+    id: "tokyo_contacts", label: "地元との連絡", icon: "call",
     sub: reminder || (offers ? "東京へ来る相談が届いている" : unread ? "恋人から新しいLIME" : summary),
     tag: reminder || offers ? "相談" : null, attention: !!reminder || offers > 0 || unread > 0,
     run: async () => {
@@ -720,7 +720,7 @@ const chainOptions = place => {
   const due = chainStageAt(state, place);
   return due?.stage.label ? [{ label: due.stage.label, value: `chain:${due.id}` }] : [];
 };
-/** 一段を読む。寄り道と同じく行動を一つ・体力10を使い、常連さんの話を聞く洞察が伸びる。読み終えた時だけ記録する。 */
+/** 一段を読む。寄り道と同じく行動を一つ・体力10を使い、常連さんの話を聞く。読み終えた時だけ記録する。 */
 async function readChainHere(place, staminaGuard, owner) {
   const due = await chainVisitDue(place);
   if (state !== owner) return unused;

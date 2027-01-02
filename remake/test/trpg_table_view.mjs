@@ -47,6 +47,7 @@ let decodeImage = () => Promise.resolve(), now = 0;
 const documentPort = { createElement(tag) {
   const node = new Dom(tag);
   if (tag === 'img') node.decode = () => decodeImage(node);
+  if (tag === 'template') node.content = { firstChild: new Dom('svg') }; // 共通の印（core/ui-icons.js）は template から取り出す
   return node;
 }, createTextNode: text => new Dom('#text', text), addEventListener() {}, removeEventListener() {}, hidden: false };
 const timers = [];

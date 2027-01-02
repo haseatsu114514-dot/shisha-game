@@ -98,7 +98,7 @@ function openSquare(ghost, sound, canSelect) {
       ghost.line = (ghost.line + step + n) % n;
       update();
     },
-  }, step < 0 ? "◀" : "▶");
+  }, [el("i.sv-next", { "aria-hidden": "true" })]);
   const status = el("p.vg-status", { role: "status" });
   const manual = el("input", { type: "text", readonly: true, "aria-label": "挑戦用URL", hidden: true, onclick: e => e.target.select() });
   const post = el("a", { target: "_blank", rel: "noopener noreferrer" }, "Xで共有");

@@ -157,7 +157,10 @@
   <!-- 開店前の一枚。相手の札と作業台はこの下で通常どおり準備する。 -->
   <dialog class="sv-letter" aria-labelledby="sv-letter-title">
     <form method="dialog">
-      <header>開店前　はじめのバイト先</header>
+      <header>
+        <button class="sv-story-back" value="title">タイトルへ</button>
+        <span>開店前　はじめのバイト先</span>
+      </header>
       <div class="sv-letter-paper">
         <div class="sv-letter-to">逢縁 はじめ 様</div>
         <h2 id="sv-letter-title">挑戦状</h2>
@@ -174,7 +177,7 @@
         <button type="button" class="sv-quick sv-letter-quick" aria-pressed="false">
           <span>会話を短く</span><b aria-hidden="true">OFF</b>
         </button>
-        <button autofocus>最初の相手を選ぶ ▶</button>
+        <button value="select" autofocus>最初の相手を選ぶ<i class="sv-next" aria-hidden="true"></i></button>
       </div>
     </form>
   </dialog>
@@ -354,11 +357,8 @@
       }
     }
     const stay = browserSheet.querySelector(".sv-stay");
-    stay.onclick = () => {
-      browserSheet.close();
-      // 開始タップでの全画面化に失敗した場合はすでに選択画面へ進んでいる。
-      if (titleButton.isConnected && !titleButton.dataset.start) titleButton.click();
-    };
+    // 手動で案内を開いた場合はモード選択に戻す。開始済みならその画面で続ける。
+    stay.onclick = () => browserSheet.close();
     browserSheet.querySelector(".sv-iphone-tip").hidden = !/iPhone|iPod/.test(navigator.userAgent);
     function showBrowser() {
       if (browserSheet.open) return;

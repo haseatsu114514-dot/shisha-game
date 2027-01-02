@@ -63,7 +63,6 @@
         { "speaker": "", "face": "", "text": "搭乗口で切符を見せて 東京行きの便に乗った" },
         { "speaker": "", "face": "", "text": "座席に身を預けると 荷物は来た時と変わらないのに 肩の力だけが少し抜けていた" },
         { "speaker": "", "face": "", "text": "雲を抜けると 暗い海の縁に 小さな灯りが細く並んでいる" },
-        { "speaker": "", "face": "", "text": "ずっと探していた形に やっと会えた気がした" },
         { "speaker": "", "face": "", "text": "窓の下に 東京湾の海岸線が近づいてくる" }
       ]
     },
@@ -464,7 +463,7 @@
         { "speaker": "", "face": "", "text": "ヌールさんは 俺の手の甲を指で一回 軽く叩いた" },
         { "speaker": "noor", "face": "smile", "text": "おやすみ ハジメ 明日の線は 朝に送る" },
         { "speaker": "hajime", "face": "smile", "text": "はい 今日は 時差なしで寝ます" },
-        { "speaker": "", "face": "", "text": "門をくぐって振り返ると 車のライトが 角を曲がるまで二回点滅した" }
+        { "speaker": "", "face": "", "text": "門をくぐって振り返ると 車のライトが 角を曲がるまでに二回点滅した" }
       ]
     },
     {
@@ -591,7 +590,7 @@
         },
         {
           "speaker": "noor",
-          "text": "それ 聞きたい 写真にない方の日本",
+          "text": "それ 見たい 写真にない方の日本",
           "face": "smile"
         },
         {
@@ -653,7 +652,7 @@
       "lines": [
         { "speaker": "", "face": "", "text": "板を抱えて砂丘を登り切ると 太陽が低くなっていた 砂の影が 長く伸びている" },
         { "speaker": "noor", "face": "smile", "text": "お疲れさま！ 座って座って この時間のために ここに来てるようなものだから" },
-        { "speaker": "", "face": "", "text": "二人で砂の上に座る 昼の熱が残った砂が 背中に温かい" },
+        { "speaker": "", "face": "", "text": "二人で砂の上に座る 昼の熱が残った砂が 手のひらに温かい" },
         { "speaker": "hajime", "face": "normal", "text": "……砂の上を滑るなんて 思いつきもしなかった" },
         { "speaker": "noor", "face": "normal", "text": "日本には雪があるものね こっちには砂しかない だから滑る" },
         { "speaker": "hajime", "face": "smile", "text": "単純で いいな" },
@@ -748,7 +747,7 @@
         { "speaker": "hajime", "face": "normal", "text": "折った分だけ 中身が減ったのかと" },
         { "speaker": "sheikh", "face": "normal", "text": "それでも通じる よく使う袋ほど 折り目が増えるからな" },
         { "speaker": "hajime", "face": "normal", "text": "中身を見なくても減り具合が分かるんですね" },
-        { "speaker": "sheikh", "face": "smile", "text": "使う者にはね 初めて来た人には 開けた日付も書こう" }
+        { "speaker": "sheikh", "face": "smile", "text": "使う者にはな 初めて来た人には 開けた日付も書こう" }
       ]
     },
     {
@@ -759,7 +758,7 @@
         { "speaker": "hajime", "face": "normal", "text": "水の音です さっき 庭を通った時の" },
         { "speaker": "sheikh", "face": "normal", "text": "そう どちらでも客は眠れると言うがね" },
         { "speaker": "hajime", "face": "normal", "text": "俺なら 水が聞こえる方が好きです" },
-        { "speaker": "sheikh", "face": "smile", "text": "では 開け方を教えておこう 君が閉めたくなる時のために" }
+        { "speaker": "sheikh", "face": "smile", "text": "では 閉め方も教えておこう 君が閉めたくなる時のために" }
       ]
     },
     {
@@ -781,7 +780,7 @@
         { "speaker": "hajime", "face": "normal", "text": "……どこまで引いたか 見なくても分かります？" },
         { "speaker": "sheikh", "face": "normal", "text": "最後に 指に軽い抵抗が来る 触ってみるといい" },
         { "speaker": "hajime", "face": "normal", "text": "ほんとですね ここで止まるって 手で分かります" },
-        { "speaker": "sheikh", "face": "smile", "text": "作った人は たぶん私より先に使い方を知っていたね" }
+        { "speaker": "sheikh", "face": "smile", "text": "作った人は たぶん私より先に使い方を知っていたのだろう" }
       ]
     },
     {
@@ -792,7 +791,7 @@
         { "speaker": "hajime", "face": "normal", "text": "席を移しますか？" },
         { "speaker": "sheikh", "face": "normal", "text": "客に聞いたら 椅子はこのままがいいそうだ" },
         { "speaker": "hajime", "face": "normal", "text": "じゃあ 水を先に移せば済むんですね" },
-        { "speaker": "sheikh", "face": "smile", "text": "そうだね 椅子まで動かす話にしたのは 私だった" }
+        { "speaker": "sheikh", "face": "smile", "text": "そうだな 椅子まで動かす話にしたのは 私だった" }
       ]
     },
     {

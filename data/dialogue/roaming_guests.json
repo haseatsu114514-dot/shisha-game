@@ -2933,7 +2933,7 @@
         {
           "speaker": "hajime",
           "face": "smile",
-          "text": "新しい椅子 今度座りに行きますね"
+          "text": "広くしたら 今度座りに行きますね"
         },
         {
           "speaker": "samechan",
@@ -6279,10 +6279,10 @@
       "dialogue_id": "roam_hiyori_h",
       "lines": [
         { "speaker": "", "face": "", "text": "ひよりさんは小机を見てから 椅子を少し引いた" },
-        { "speaker": "hiyori", "face": "normal", "text": "鞄 ここまで寄せると気づくね 椅子と脚がぶつかる" },
+        { "speaker": "hiyori", "face": "normal", "text": "鞄 ここまで寄せると気づくね 椅子の脚とぶつかる" },
         { "speaker": "hajime", "face": "normal", "text": "無理に奥へ入れなくていいですよ" },
         { "speaker": "hiyori", "face": "normal", "text": "でも 通る人が引っかからない所がいいの" },
-        { "speaker": "hajime", "face": "normal", "text": "だったら 膝の内側で立ててみましょうか" },
+        { "speaker": "hajime", "face": "normal", "text": "だったら 膝の内側に立ててみましょうか" },
         { "speaker": "hiyori", "face": "smile", "text": "うん 手を離しても倒れない 今度もやってみる", "inner": "明日もこの鞄 持つことにしよ" }
       ]
     },
@@ -6403,7 +6403,7 @@
         {
           "speaker": "naru",
           "face": "normal",
-          "text": "だから甘くねえのを頼もうと思ってたんだけどな"
+          "text": "いや 甘くねえのを頼もうと思ってたんだけどな"
         },
         {
           "speaker": "hajime",
@@ -7257,7 +7257,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "太陽の前に小銭が三枚並んでいた 一枚ずつ指で押すと 短い線になる"
+          "text": "太陽の前に小銭が五枚並んでいた 一枚ずつ指で押すと 短い線になる"
         },
         {
           "speaker": "hajime",
@@ -7299,7 +7299,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "太陽が俺の前にも一枚置いた 代金を数え直すのを 今度は俺も手伝った"
+          "text": "太陽が自分と俺の前に一枚ずつ置いた 代金を数え直すのを 今度は俺も手伝った"
         }
       ],
       "branches": {
@@ -7505,7 +7505,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "もう一枚 要りそうです"
+          "text": "もう一折り 要りそうです"
         },
         {
           "speaker": "sheikh",
@@ -7515,7 +7515,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "紙をもう一折りした 腰をずらしても 今度は器の水が揺れない"
+          "text": "紙をもう一折りした 腰をずらしても 今度は椅子が揺れない"
         },
         {
           "speaker": "hajime",
