@@ -53,7 +53,7 @@ assert(byId("hiyori").hiyori_clockout.lines.length > 0);
 assert.equal(classifyFlag("_hiyori_clockout_done"), "person");
 
 const bonds = text("../js/daily/bonds.js");
-assert.match(bonds, /master_hookah: \{ dialogue: "ch4_longlong_bond_finale", gift: "suyaki_master_hookah" \}/);
+assert.match(bonds, /master_hookah: \{ dialogue: "ch4_longlong_bond_finale" \}/);
 assert.match(bonds, /id === "master_hookah" \? longlongStoriesDone\(state\)/);
 assert.equal(LONGLONG_FINALE, "ch4_longlong_bond_finale");
 const gift = read("../../data/equipment.json").equipment.find(e => e.id === "suyaki_master_hookah");

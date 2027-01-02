@@ -313,10 +313,9 @@ try {
   log("HF03 samechan height 156cm / adult age kept / formal romance enabled (#442)");
 
   // ================================================================ HF04/HF05 途中の質問と締めくくり
-  // つむぎ: 友情寄りの答え → 締めくくりは友情の着地、贈り物あり、告白なし。再読で恋愛値を稼げない
-  // 採用スキン（#5922・全19人確定）。このスイートで扱う人の採用分
-  const ADOPTED = { sumi: "b", adam: "a", tsumugi: "a", naru: "b", minto: "a", rio: "a" };
-  const pair = id => ({ tips: ADOPTED[id] ? { [`bond_${id}_${ADOPTED[id]}`]: true } : {}, bowls: [] });
+  // つむぎ: 友情寄りの答え → 締めくくりは友情の着地、贈り物なし（2027-01-02 廃止）、告白なし。再読で恋愛値を稼げない
+  // マウスピース・専用ハガル・同封の葉は、どの締めくくりでも渡らない。
+  const noGift = { tips: {}, bowls: [] };
   const friend = await page.evaluate(async () => {
     const { fresh, spots, bonds, romance, vn, pick, core } = window.T;
     const state = fresh({ met: { tsumugi: true }, story: { tsumugi: 3 }, affinity: { tsumugi: 33 }, slot: 1 });
@@ -365,10 +364,10 @@ try {
   assert(friend.finaleText.includes("描き終わった絵 いちばん最初に見てほしくて"));
   assert(friend.finaleText.includes("この子の続きも ここで描きます"), "friendship landing missing");
   assert(!friend.finaleText.includes("今度は二人で"), "romance question shown after a friendly answer");
-  assert.equal(friend.record.route, "friend"); assert.deepEqual(friend.owned, pair("tsumugi")); assert.equal(friend.rose, 50);
+  assert.equal(friend.record.route, "friend"); assert.deepEqual(friend.owned, noGift); assert.equal(friend.rose ?? 0, 0);
   assert.equal(friend.confessed, false); assert.equal(friend.due, null);
-  assert.deepEqual(friend.again, pair("tsumugi")); assert.equal(friend.roseAfter, 50); assert.equal(friend.after, false);
-  log("HF04/05 tsumugi friendship: question once, no re-read gain, stories before MAX finale, night only, gift once, no confession");
+  assert.deepEqual(friend.again, noGift); assert.equal(friend.roseAfter ?? 0, 0); assert.equal(friend.after, false);
+  log("HF04/05 tsumugi friendship: question once, no re-read gain, stories before MAX finale, night only, no gift, no confession");
 
   // つむぎ: 恋愛寄りに答え続けた → 締めくくりの最後の質問 → 恋愛ルート → 夜の帰り道で告白 → 恋人
   const love = await page.evaluate(async () => {
@@ -391,8 +390,8 @@ try {
     return { q1, text, route, due, confessed, lovers: state.lovers.slice(), romance: bonds.romanceValue("tsumugi"), owned: window.T.gifts(state) };
   });
   assert.equal(love.q1, 1); assert(love.text.includes("二人で ですか")); assert.equal(love.route, "romance"); assert.equal(love.due, "tsumugi");
-  assert.equal(love.confessed, true); assert.deepEqual(love.lovers, ["tsumugi"]); assert.equal(love.romance, 2); assert.deepEqual(love.owned, pair("tsumugi"));
-  log("HF04/05 tsumugi romance: two romantic answers -> romance route -> confession at night -> lovers, gift too");
+  assert.equal(love.confessed, true); assert.deepEqual(love.lovers, ["tsumugi"]); assert.equal(love.romance, 2); assert.deepEqual(love.owned, noGift);
+  log("HF04/05 tsumugi romance: two romantic answers -> romance route -> confession at night -> lovers, no gift");
 
   // 恋愛寄り→最後に友情寄り: 友情の着地・告白なし ／ 未回答の旧セーブ: 実際の質問・応募を経て締めくくる
   const mixed = await page.evaluate(async () => {
@@ -450,9 +449,9 @@ try {
       due: state.flags._confession_due ?? null, text, asked: Object.keys(state.romanceChoices) };
   });
   assert.deepEqual(loverSave.lovers, ["tsumugi"]); assert.equal(loverSave.level, 3); assert.equal(loverSave.route, "lover");
-  assert.deepEqual(loverSave.owned, pair("tsumugi")); assert.equal(loverSave.due, null); assert(loverSave.text.includes("会えない日も 少し近い"));
+  assert.deepEqual(loverSave.owned, noGift); assert.equal(loverSave.due, null); assert(loverSave.text.includes("会えない日も 少し近い"));
   assert.deepEqual(loverSave.asked, []);
-  log("HF04/05 existing-lover save: relationship kept, lover landing once, gift, no confession reservation");
+  log("HF04/05 existing-lover save: relationship kept, lover landing once, no gift, no confession reservation");
 
   // 凛想: 3つ目の固有会話の後の最初の訪問で質問 → 4つ目の固有会話 → MAXの締めくくり（友情寄り）
   const rio = await page.evaluate(async () => {
@@ -488,11 +487,11 @@ try {
   assert(rio.late[0].includes("角のすり切れた 黒い手帳だ")); assert(rio.late[0].includes("共同研究ってことにしよう"));
   assert(rio.late[1].includes("袋しか見えないの")); assert(rio.late[1].includes("代わりなんて もう探さないからね"));
   assert(rio.late.every((text) => !text.includes("ラベルも同意書もついてないやつ")));
-  assert(rio.second.includes("ラベルも同意書もついてないやつ")); assert(rio.second.includes("仕事仲間からのプレゼント"));
-  assert.equal(rio.answer, 0); assert.equal(rio.route, "friend"); assert.deepEqual(rio.owned, pair("rio"));
-  log("HF04/05 rio: question visit, heart4/5 stages, then the MAX finale with a friendship landing and a personal gift");
+  assert(rio.second.includes("ラベルも同意書もついてないやつ")); assert(rio.second.includes("仕事仲間からの話ってことで"));
+  assert.equal(rio.answer, 0); assert.equal(rio.route, "friend"); assert.deepEqual(rio.owned, noGift);
+  log("HF04/05 rio: question visit, heart4/5 stages, then the MAX finale with a friendship landing and no gift");
 
-  // スミ・なる・アダム（友情）: 締めくくりと贈り物。スミさんは閉店後だけ
+  // スミ・なる・アダム（友情）: 締めくくりを読めて、贈り物は渡らない。スミさんは閉店後だけ
   const friends = await page.evaluate(async () => {
     const { fresh, spots, vn } = window.T;
     const out = {};
@@ -505,12 +504,12 @@ try {
     }
     return out;
   });
-  assert.equal(friends.sumi_0.route, null); assert.deepEqual(friends.sumi_0.gift, { tips: {}, bowls: [] });
-  assert.equal(friends.sumi_1.route, "friend"); assert.deepEqual(friends.sumi_1.gift, pair("sumi")); assert.equal(friends.sumi_1.cardamom, 50);
+  assert.equal(friends.sumi_0.route, null); assert.deepEqual(friends.sumi_0.gift, noGift);
+  assert.equal(friends.sumi_1.route, "friend"); assert.deepEqual(friends.sumi_1.gift, noGift); assert.equal(friends.sumi_1.cardamom, 0);
   assert(friends.sumi_1.text.includes("金を取るなら半額だな"));
-  assert.equal(friends.naru_0.route, "friend"); assert.deepEqual(friends.naru_0.gift, pair("naru")); assert(friends.naru_0.text.includes("次はお前の煙を吸わせろ"));
-  assert.equal(friends.adam_0.route, "friend"); assert.deepEqual(friends.adam_0.gift, pair("adam")); assert(friends.adam_0.text.includes("手入れ大全"));
-  log("HF04 sumi(night only)/naru/adam: friendship finales with their own mouthpiece pairs");
+  assert.equal(friends.naru_0.route, "friend"); assert.deepEqual(friends.naru_0.gift, noGift); assert(friends.naru_0.text.includes("次はお前の煙を吸わせろ"));
+  assert.equal(friends.adam_0.route, "friend"); assert.deepEqual(friends.adam_0.gift, noGift); assert(friends.adam_0.text.includes("手入れ大全"));
+  log("HF04 sumi(night only)/naru/adam: friendship finales without gifts");
 
   // みんと: 私的な約束（LIMEの誘い）で締めくくり。休日は午後・それ以外は仕事後、断っても二日後に改めて届く
   const minto = await page.evaluate(async () => {
@@ -563,7 +562,7 @@ try {
   assert.equal(minto.temporaryRetry.time_slot, "noon"); assert(minto.temporaryRetry.temporary_closed);
   assert.equal(minto.temporaryRetry.messages.length, 2); assert.match(minto.temporaryRetry.messages[0], /臨時のお休みだから 午後 少し会えない？/);
   assert.equal(minto.temporaryRetry.messages[1].text, minto.retry.messages[1].text);
-  assert.deepEqual(minto.gift, pair("minto"));
+  assert.deepEqual(minto.gift, noGift);
   assert.deepEqual(minto.scene, ["栞"]); assert.equal(minto.afterSeen, false); assert.equal(minto.noName, false);
   log("HF04/05 minto: private invitation (holiday noon / after close / temporary holiday on fixed nights), re-offered after decline, private 栞 scene");
 

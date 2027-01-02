@@ -110,15 +110,18 @@ await check('♥5: finales grant no mouthpiece, bowl or leaf (abolished 2027-01-
     assert(equipSkin(s, 'mouthpiece', 'lagoon'));
     assert(!ownsSkin(s, skin), 'unearned legacy skins remain locked');
     assert(!equipSkin(s, 'mouthpiece', skin));
-    // 旧版で受け取った専用ハガルだけではスキンは解放されない。ハガル自体は残る。
+    // 旧版で受け取ったスキンは没収されず、装備し直せる。
+    const received = f.fresh();
+    claimSkin(received, skin);
+    assert(ownsSkin(f.roundTrip(), skin));
+    // さらに前の版で受け取った専用ハガルも残り、その人の柄も使い続けられる。
+    s = f.fresh();
     s.owned.push(legacy.id);
     s.equip.bowl = legacy.id;
     s = f.roundTrip();
-    assert(!ownsSkin(s, skin));
     assert.equal(s.equip.bowl, legacy.id);
     assert.deepEqual(clone(s.flavorStock), {});
-    // 旧版で受け取ったスキンは没収されず、装備し直せる。
-    claimSkin(s, skin);
+    assert.equal(s.flags._kuji_tool_skins?.unlocked?.[skin], undefined);
     assert(ownsSkin(s, skin));
     assert(equipSkin(s, 'mouthpiece', skin));
     s = f.roundTrip();

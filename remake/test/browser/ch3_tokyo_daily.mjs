@@ -539,7 +539,7 @@ await sourceStageSuite("ch3-tokyo-daily", async check => {
     const state = await get(page);
     assert.equal(state.finales.volk.route, "friend");
     checkBondGift(state, "volk");
-    assert.equal(state.flavorStock.nightside_blast_mint, before + 50, "a box of Blast Mint comes with the mouthpieces");
+    assert.equal(state.flavorStock?.nightside_blast_mint || 0, before, "the finale hands over no leaf either");
     assert.equal(state.money, 1000, "being called by Volk costs nothing, even short of the shop fee");
     const backlog = await page.evaluate(async () => (await import("./js/vn/engine.js")).backlog().map(row => row.text).join("\n"));
     assert.match(backlog, /この時間は 測らない/);

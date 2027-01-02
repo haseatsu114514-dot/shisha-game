@@ -245,7 +245,7 @@
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。はじめの台詞は、第3章の和解（tournament_finished 3）の前は敬語・後はタメ口に分ける（締めくくり ch1_naru_bond_finale と同じ）。一本目は締めくくりのお互いの一台を吸う約束の回収。",
       "lines": [
         {"speaker": "", "face": "", "text": "KEMURIYAに入ると なるがカウンターを空けて 腕を組んで待っていた"},
-        {"speaker": "naru", "face": "normal", "text": "おっ 来たな 約束通り お前の一台を吸わせろよ"},
+        {"speaker": "naru", "face": "normal", "text": "来たな 約束通り お前の一台を吸わせろよ"},
         {"type": "condition", "condition_type": "tournament_finished", "next_true": "reconciled_1", "next_false": "keigo_1", "tournament_chapter": 3},
         {"speaker": "", "face": "", "text": "葉を詰める バニラはほんの少し 下の方に忍ばせた"},
         {"speaker": "", "face": "", "text": "なるは黙って一口吸い もう一口吸って 天井を見た"},
@@ -721,7 +721,7 @@
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。PEPPERMINTの来店（営業中なので営業の姿の表情だけ。ura_* は私服の立ち絵なので使わない。小さな声の時も normal）。はじめは店では「みんと」とタメ口。一本目は締めくくりの店でみんとに一台作る約束の回収。チョコミントは実家の喫茶店の看板パフェ（character_profiles）。",
       "lines": [
         {"speaker": "", "face": "", "text": "PEPPERMINTのカウンターに座ると みんとが顔を上げた"},
-        {"speaker": "minto", "face": "surprise", "text": "あっ はじめくん！ ちゃんと来てくれたんだ♡"},
+        {"speaker": "minto", "face": "surprise", "text": "あっ はじめくん！ 待ってたよ♡"},
         {"speaker": "minto", "face": "smile", "text": "約束 覚えててくれたんだ♡ じゃあ今日は みんとがお客さんね♪"},
         {"speaker": "", "face": "", "text": "ミントを詰める 最後にチョコレートをひとつまみ足した"},
         {"speaker": "", "face": "", "text": "一口吸ったみんとの声が すっと小さくなった"},
@@ -1734,8 +1734,8 @@
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。第4章ドバイのカフェ・オアシス（chapters/ch4-desert.js の雑談の代わり）。はじめは「ヌールさん」と敬語、ヌールは「ハジメ」「私」。友だちに教わった変わった日本語は、その部分だけ片仮名で、ときどき。はじめの大会・味覚・恋愛には踏み込まない（character_profiles）。お父さんは台詞を持たない。一本目は締めくくりの父の席でダブルアップルを一台。店では三口しか吸えない彼女（character_profiles）と、父の席（締めくくり）。",
       "lines": [
         {"speaker": "", "face": "", "text": "カフェ・オアシスのテーブルに座ると ヌールさんが顔を上げた"},
-        {"speaker": "noor", "face": "surprise", "text": "あ 来てくれたの？ 日本に帰る前に もう一台吸いたくて"},
-        {"speaker": "hajime", "face": "normal", "text": "最初の一口は ここで吸いたくて お父さんの席で いいですか"},
+        {"speaker": "noor", "face": "surprise", "text": "あ 来てくれたの？ もうすぐ 日本に帰っちゃうのに"},
+        {"speaker": "hajime", "face": "normal", "text": "帰る前に もう一台 作らせてください お父さんの席で いいですか"},
         {"speaker": "noor", "face": "surprise", "text": "父の席？"},
         {"speaker": "", "face": "", "text": "奥の席で ダブルアップルを詰める いつもより ほんの少しだけ火を弱くした"},
         {"speaker": "", "face": "", "text": "ゆっくり蒸らす 吸い出してから吸い口を新品に替えてホースを渡した"},

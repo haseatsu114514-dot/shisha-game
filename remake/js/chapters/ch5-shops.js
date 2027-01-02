@@ -208,7 +208,7 @@ export async function performChapterFiveShop(spot, { staminaGuard } = {}) {
     const bg = entry.bgUrl || sceneBg(entry.bg, timeOfDay()).url;
     await setBg(bg);
     if (state !== owner || !await playFinale(entry.talkWith, { bg, deferSave: true }) || state !== owner) return unused;
-    // 通常の一台と同じ精算。贈り物と個別の能力は締めくくりで付くので重ねない。
+    // 通常の一台と同じ精算。個別の能力は締めくくりで付くので重ねない。
     if (entry.cost) addMoney(-entry.cost, { shishaShop: true });
     addStamina(entry.stamina || -16);
     if (entry.regular) recordRegularVisit(entry);

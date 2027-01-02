@@ -151,7 +151,7 @@ async function readDetour(owner, id) {
 }
 
 /**
- * 大会後の締めくくり（IR22）。条件・記録・贈り物は daily/bonds.js（一度だけ。中断・LOADでは何も残さない）。
+ * 大会後の締めくくり（IR22）。条件・記録は daily/bonds.js（一度だけ。中断・LOADでは何も残さない）。
  * 寄り道と同じく stage・日時は進めない。
  */
 async function readAftermathFinale(owner, who) {
