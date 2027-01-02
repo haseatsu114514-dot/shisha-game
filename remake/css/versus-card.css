@@ -373,15 +373,26 @@
   background: linear-gradient(111deg,var(--ink) 0 57%, #fff5 57.3% 58%,transparent 58.3%),
     var(--menu-mark), var(--base);
 }
-#versus .sv-postgame-play button::after {
-  content: "▶";
+#versus .sv-postgame-play button::before {
+  content: "";
   position: absolute;
+  z-index: 1;
   right: 4%;
-  padding: 2.5cqh 1.45cqw;
-  color: var(--night);
-  font-size: 3.1cqw;
+  width: 6cqw;
+  height: 50%;
   background: var(--yellow);
   clip-path: var(--menu-cut);
+}
+#versus .sv-postgame-play button::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  right: calc(4% + 3cqw - 6px);
+  width: 12px;
+  height: 22px;
+  background: var(--night);
+  -webkit-mask: var(--dot-next) center / 100% 100% no-repeat;
+  mask: var(--dot-next) center / 100% 100% no-repeat;
 }
 .sv-card-duel { --ink: #a6103b; --base: #f44c4f; }
 .sv-card-draw { --ink: #44239c; --base: #9a59eb; }
