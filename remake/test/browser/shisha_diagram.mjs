@@ -61,7 +61,7 @@ await sourceStageSuite("shisha-diagram", async check => {
     await advanceTo(page, stepText.hose);
     assert.equal(await count(page), 1);
     await advanceTo(page, stepText.hide);
-    await advanceTo(page, "まず 今ここにある一台を見ろ");
+    await advanceTo(page, "まあ 難しく考える前に 今ここにある一台を見ろ");
     for (let i = 0; i < 8; i++) {
       if (await page.evaluate(() => document.querySelector("#preview-status")?.textContent.includes("会話終了"))) break;
       await page.locator(".vn-text").click({ force: true });
