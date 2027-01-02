@@ -155,7 +155,7 @@
         {"speaker": "kuraudo", "face": "normal", "text": "……実家 農家 毎月 来る"},
         {"speaker": "hajime", "face": "smile", "text": "爆煙の堕天使に キャベツ"},
         {"speaker": "kuraudo", "face": "serious", "text": "……その名前で キャベツの話をしないで"},
-        {"speaker": "", "face": "", "text": "手紙の一行目に「健太へ　ちゃんと食べてる？」と見えた クラウドは素早く畳んだ"},
+        {"speaker": "", "face": "", "text": "手紙の一行目に「健太へ ちゃんと食べてる？」と見えた クラウドは素早く畳んだ"},
         {"speaker": "kuraudo", "face": "normal", "text": "……半分 持って帰って 一人だと 食べきれない"},
         {"speaker": "hajime", "face": "normal", "text": "ありがとうございます ……ちゃんと食べてくださいね"},
         {"speaker": "kuraudo", "face": "smile", "text": "……キミまで 母さんみたいなこと言う"}
@@ -1335,7 +1335,7 @@
       "dialogue_id": "bond_after_mashiro_short_c",
       "comment": "#3693 好感度MAX（♥5）の締めくくりの後の会話（友人ルートだけ・恋人には出さない）。core/bond-after.js が、締めくくりの次の来店から一度ずつ順に出す。大会の前後・どの章でも読めるよう、大会や章の出来事を前提にしない。第3章・第5章の東京の mukai で、友人の「ましろちゃんと話す」から読む（締めくくりは味覚が戻った後）。はじめは「ましろちゃん」とタメ口、ましろは「はじめくん」「僕」で、ゆっくり話す。5本の後の短い汎用。",
       "lines": [
-        {"speaker": "", "face": "", "text": "ましろは配合メモから顔を上げて ペンの先で小さく手を振った"},
+        {"speaker": "", "face": "", "text": "ましろは配合メモから顔を上げて ペンの先を小さく振った"},
         {"speaker": "mashiro", "face": "smile", "text": "おつかれさまぁ"}
       ]
     },
