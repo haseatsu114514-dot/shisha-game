@@ -581,7 +581,7 @@
   letter-spacing: 0;
 }
 .vs-story-lines .vt-name.vs-mecha small { white-space: nowrap; }
-.vs-story .vs-story-lines .vt-glass {
+.versus .vs-story .vt-shell .vs-story-lines .vt-glass {
   border-radius: 4px;
   border-color: #361854;
   background: repeating-linear-gradient(0deg, #180e3900 0 2px,#13073221 2px 4px),
@@ -637,3 +637,81 @@
   color: #ffe681;
   background: #291347;
 }
+
+/* D案「対戦台」（#6547 オーナー採用）: 相手選択と同じ夜景を操作盤の後ろに敷き、
+   黄色い丸ボタンはドット書体の「次へ」、名札は話者の色の斜め札、十字キー4方向に会話操作。 */
+.vs-story .vt-shell:not(.vs-concession) .vt-ctrl {
+  background:
+    linear-gradient(#1d0d48d9, #2c145dcc 34%, #170b34e6),
+    var(--alley, url("../img/ui/versus/midnight.svg")) center bottom / 100% auto no-repeat,
+    #1a0c38;
+  box-shadow: inset 0 2px #8d72c2;
+}
+.vs-story .vt-shell:not(.vs-concession) .vt-dpad { opacity: 1; }
+.vs-story .vt-shell:not(.vs-concession) .vt-dp.live { color: #fff; }
+.vs-story .vt-shell:not(.vs-concession) .vt-dp .vt-ic { display: none; }
+.vs-story .vs-story-flame {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--pad-top) + var(--ring) * .52);
+  width: calc(2.6 * var(--u));
+  height: calc(3.4 * var(--u));
+  translate: -50% -50%;
+  background: url("../img/ui/versus/spark-32.svg") center / contain no-repeat;
+  filter: drop-shadow(1px 1px #241040);
+  pointer-events: none;
+}
+.vs-story .vt-shell:not(.vs-concession) .vt-a {
+  background: var(--vs-go-face, linear-gradient(#fff293, #ffde55 52%, #ffce44 52%));
+  box-shadow: inset 0 0 0 2px #fff3cd, inset 0 -4px #d78128, 0 4px #150a29;
+}
+.vs-story .vt-shell:not(.vs-concession) .vt-a .vt-a-t {
+  display: grid;
+  justify-items: center;
+  color: #211236;
+  font-family: var(--font-dot, var(--font));
+  font-size: calc(3.4 * var(--u));
+  letter-spacing: .04em;
+  text-shadow: 0 1px #fff8bb;
+}
+.vs-story .vt-shell:not(.vs-concession) .vt-a .vt-a-t::after {
+  content: "▼";
+  font-size: calc(1.2 * var(--u));
+  line-height: 1;
+}
+/* 斜めの名札: 話者の色の札に名前、続きの紫の帯に肩書き。 */
+.vs-story .vs-story-lines .vt-name {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  gap: calc(.8 * var(--u));
+  background: linear-gradient(100deg, #3b1a67, #2b134f 70%);
+  box-shadow: inset 0 2px #9165c1, 0 0 0 2px #1c082f;
+  overflow: hidden;
+}
+.vs-story .vs-story-lines .vt-name b {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding: .18em 1.1em .24em .55em;
+  background: var(--acc, #ffda58);
+  color: #211236;
+  text-shadow: none;
+  clip-path: polygon(0 0, 100% 0, calc(100% - .55em) 100%, 0 100%);
+}
+.vs-story .vs-story-lines .vt-name.thought b { background: #cfc3ea; }
+.vs-story .vs-story-lines .vt-name .vs-speaker-faces { padding-left: calc(.5 * var(--u)); }
+.vs-story .vs-story-lines .vt-name small { padding-right: .6em; }
+/* 店名の札も斜めに切る。 */
+.vs-story .vt-where {
+  clip-path: polygon(0 0, 100% 0, calc(100% - .7em) 100%, 0 100%);
+  padding-right: 1.4em;
+}
+.versus .vs-story .vt-shell .vs-story-lines .vt-name { background: linear-gradient(100deg, #51237f, #3b1a67 70%); box-shadow: inset 0 2px #9165c1, 0 0 0 2px #1c082f; }
+.versus .vs-story .vt-shell[data-scene="vn"] .vs-story-lines .vt-glass:not(.prompting) {
+  background: radial-gradient(#ffffff14 1px, transparent 1.3px) 0 0 / 5px 5px,
+    linear-gradient(#51237f, #34165e 55%, #2b134f);
+}
+.versus .vs-story .vt-shell .vt-chips .vt-chip:not(.on,.vt-down,:active) { background: #543080; box-shadow: inset 2px 2px #ac89cc, inset -2px -2px #412167, 0 2px #140623; }
+.vs-story .vt-chips .vt-chip .vt-ic { display: none; }

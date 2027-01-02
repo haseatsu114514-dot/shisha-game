@@ -364,7 +364,9 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
     }
   }
   summon(3);
-  const frame = createFrame({ a: advance, tapPicture: advance, tapTelop: advance, chip });
+  // D案「対戦台」: 十字キー4方向に会話操作を割り当てる（上=ログ、左=オート、右=早送り、下=設定）。
+  const frame = createFrame({ a: advance, tapPicture: advance, tapTelop: advance, chip,
+    dir: dir => chip({ up: "vn-log", left: AUTO, right: FAST, down: "vn-config" }[dir]) });
   const actors = el("div.vt-actors.vs-story-stage");
   const name = el("div.vt-name");
   const text = el("p.vt-text", { "aria-live": "polite" });
@@ -379,7 +381,11 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
     frame.buttonA.parentElement.append(el("strong.sv-cleared", "撃破"));
   } else {
     frame.setHud("place", { place: rival.shop, sub: rival.sub });
-    frame.setPad({ a: { face: "next" } });
+    frame.setPad({ dirs: ["up", "left", "right", "down"],
+      marks: { up: ["log", "上　ログ"], left: ["auto", "左　オート"], right: ["skip", "右　早送り"], down: ["gear", "下　設定"] },
+      a: { face: "ok", label: "次へ", text: "次へ" } });
+    // 左右のボタンの間にタイトルの炎を置く（D案）。
+    frame.ctrl.append(el("i.vs-story-flame", { "aria-hidden": "true" }));
   }
   frame.buttonA.classList.add("vs-story-next");
   frame.buttonA.autofocus = true;
@@ -403,10 +409,10 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
     const touched = value ?? pace;
     pace = value;
     frame.setChips([
-      { id: "vn-log", icon: "log", label: "LOG" },
-      { id: AUTO, icon: "auto", label: "AUTO", on: pace === AUTO },
-      { id: FAST, icon: "skip", label: "早送り", on: pace === FAST },
-      { id: "vn-config", icon: "gear", label: "設定" },
+      { id: "vn-log", icon: "log", label: "▲ LOG" },
+      { id: AUTO, icon: "auto", label: "◀ AUTO", on: pace === AUTO },
+      { id: FAST, icon: "skip", label: "▶ 早送り", on: pace === FAST },
+      { id: "vn-config", icon: "gear", label: "▼ 設定" },
     ], touched);
   }
   function chip(id) {
@@ -483,13 +489,13 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
       name.classList.toggle("thought", thought);
       name.classList.toggle("vs-mecha", speaker === TRUE_FINAL.id);
       name.innerHTML = thought ? icon("think") : "";
-      if (regular) {
+      // 斜めの名札は話者の色を引き継ぎ、画面外の話者は顔も添える（D案）。
+      name.style.setProperty("--acc", who.tint);
+      const offscreen = regular || speaker === "hajime" || speaker === "walkIn";
+      if (offscreen && who.icon) {
         const faces = speaker === "all" ? rival.judges.map(judgePortrait) : [who.icon];
-        name.style.setProperty("--acc", who.tint);
         name.append(el("span.vs-speaker-faces", { "aria-hidden": "true" }, faces.map(src =>
           el("img", { src, alt: "", decoding: "async", onerror: event => event.currentTarget.remove() }))));
-      } else {
-        name.style.removeProperty("--acc");
       }
       name.append(el("b", who.name));
       if (note) name.append(el("small", { class: regular ? "alias" : "", text: note }));
@@ -529,6 +535,8 @@ async function play(rival, lines, { leap, introduce = false, debut = false, read
     // 丸ボタンにフォーカス中は、押しっぱなしでもブラウザが click を繰り返す。
     if (event.repeat && event.key === "Enter") event.preventDefault();
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey || frame.root.querySelector("dialog[open]")) return;
+    const dirKey = { ArrowUp: "vn-log", ArrowLeft: AUTO, ArrowRight: FAST, ArrowDown: "vn-config" }[event.key];
+    if (dirKey && !brief) { event.preventDefault(); chip(dirKey); return; }
     const nextKey = ["Enter", " "].includes(event.key) && !event.target.closest("button");
     if (nextKey || event.key.toLowerCase() === "z") { event.preventDefault(); advance(); }
   };
