@@ -38,6 +38,7 @@ export const hasAffinity = id => affinitySet.has(id);
 export const KNOWN_AT_START = Object.freeze(["sumi", "tsumugi"]);
 export const FIRST_HEART_POINTS = 9;
 
+// Legacy: 旧5能力は旧セーブ互換・VS指定能力用。現行本編の成長はレベル制（docs/stat-design/README.md）。
 export const STAT_KEYS = ["technique", "sense", "guts", "charm", "insight"];
 export const STAT_JA = { technique: "技術", sense: "センス", guts: "根性", charm: "魅力", insight: "洞察" };
 export const STAT_EN = Object.fromEntries(Object.entries(STAT_JA).map(([en, ja]) => [ja, en]));

@@ -791,12 +791,6 @@
           "speaker": "",
           "face": "",
           "text": "ページの端に 「吸う顔まで見て作れ」と書いた"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "technique": 2
-          }
         }
       ],
       "branches": {
@@ -1003,11 +997,6 @@
             "speaker": "hajime",
             "face": "normal",
             "text": "（この最後の反復は 明日の一台に必ず出る）"
-          },
-          {
-            "speaker": "",
-            "face": "",
-            "text": "……【技術】と【センス】が少し上がった。"
           }
         ],
         "talk_sumi": [
@@ -1133,11 +1122,6 @@
             "speaker": "hajime",
             "face": "serious",
             "text": "（腹が据わった 明日は 迷っても手を止めずにいられる気がする）"
-          },
-          {
-            "speaker": "",
-            "face": "",
-            "text": "……【根性】が少し上がった。"
           }
         ],
         "sleep_early": [
@@ -1520,12 +1504,6 @@
           ]
         },
         {
-          "type": "apply",
-          "stats": {
-            "charm": 2
-          }
-        },
-        {
           "speaker": "sumi",
           "face": "normal",
           "text": "終わったなら 洗い物 頼む"
@@ -1876,11 +1854,6 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（レモン2g以上 俺は どんな一台でこの3人と戦おう）"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【洞察】が上がった。"
         }
       ],
       "branches": {
@@ -2035,11 +2008,6 @@
         {
           "type": "hide_portrait",
           "char_id": "salaryman"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【洞察】が少し上がった。"
         },
         {
           "speaker": "",

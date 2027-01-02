@@ -328,10 +328,6 @@
       "metadata": {
         "bg": "res://assets/backgrounds/bg_mukai_shop.png"
       },
-      "growth_stats": {
-        "technique": 2,
-        "sense": 2
-      },
       "lines": [
         {
           "speaker": "",
@@ -497,11 +493,6 @@
         {
           "type": "remember",
           "memory_id": "mashiro_practice"
-        },
-        {
-          "speaker": "",
-          "text": "……【技術】と【センス】が上がった。",
-          "face": ""
         }
       ],
       "branches": {
@@ -761,12 +752,6 @@
           "text": "ましろはグラスを置いた 布巾を指に巻いたまま こちらの返事を待っている"
         },
         {
-          "type": "apply",
-          "stats": {
-            "charm": 1
-          }
-        },
-        {
           "type": "choice",
           "prompt": "お茶の意味について聞かれている",
           "id": "bond_q1_mashiro",
@@ -944,12 +929,6 @@
           "speaker": "",
           "face": "",
           "text": "包みを抱えて店を出る 高架の下で もう一度 指先で三つの印をたどった"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "technique": 2
-          }
         }
       ],
       "branches": {

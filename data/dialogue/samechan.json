@@ -2827,9 +2827,6 @@
         "add_affinity": {
           "samechan": 1
         },
-        "add_stat": {
-          "insight": 2
-        },
         "topic": "サメ映画の特集上映",
         "private_scene": true,
         "setting": "♥3の外出（lime_outing_samechan_1 の承諾）。閉店後、路地裏シネマのサメ映画特集。路地裏シネマの紹介を読んだ後にだけ誘いが届く。",
@@ -2999,11 +2996,6 @@
           "speaker": "",
           "face": "",
           "text": "並んで歩く帰り道 サメちゃんは次の特集の話を 別れる角のぎりぎりまで続けた"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【洞察】が少し上がった。"
         }
       ],
       "branches": {

@@ -489,7 +489,7 @@ export const mixView = {
               })));
             } else info.replaceChildren(caption, el("span.vtc-mix-feature", { text: "特徴を見る" }));
             const stockText = row.stock.replace(/^残り/, "手持ち ");
-            // 熱の向きは熟練度★2から分かる（FMI01・craft/flavor-knowledge.js）。洞察3段か、盤の「葉の熱の向き」があれば★1から
+            // 熱の向きは熟練度★2から分かる（FMI01・craft/flavor-knowledge.js）。盤の「葉の熱の向き」があれば★1から
             const level = masteryLevel(state, id, DB.flavorById);
             if (level === 5) tile.append(el("span.vt-master-mark", { text: "MASTER" }));
             const heatKnown = level >= 2 || heatInsight;

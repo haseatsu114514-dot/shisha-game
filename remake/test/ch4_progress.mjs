@@ -468,13 +468,10 @@ assert.equal(completeChapterFourScene(value, "ch4_two_tables"), false, "A cleare
   assert.equal(chapterFourMapModel(restored).background, "bg_dubai_map_dusk", "A restored save keeps the dusk map");
 }
 
-// #1660 回帰: スポットの「上がった」表示は、エンジンの報酬解析（文頭が「……」の1文）に必ず乗る。
-// 説明文の途中に埋めると解析が null になり、表示だけで加算されなかった。
+// 旧能力の上昇文は廃止（2027-01-02）。スポット台詞に旧能力キューが戻らない。
 for (const dialogue of files.ch4_spots.filter(row => ["ch4_dubai_souq", "ch4_dubai_cafe"].includes(row.dialogue_id))) {
-  const cues = dialogue.lines.map(line => line.text || "").filter(text => text.includes("上がった"));
-  assert.equal(cues.length, 1, `${dialogue.dialogue_id} has one reward cue`);
-  assert(cues[0].startsWith("……"), `${dialogue.dialogue_id}: the cue must start the line: ${cues[0]}`);
-  assert(/^……【(技術|センス|根性|魅力|洞察)】(と【(技術|センス|根性|魅力|洞察)】)?が少し上がった。$/.test(cues[0]), cues[0]);
+  const cues = dialogue.lines.map(line => line.text || "").filter(text => /【(技術|センス|根性|魅力|洞察)】/.test(text));
+  assert.equal(cues.length, 0, `${dialogue.dialogue_id} has no old stat cue`);
 }
 {
   // 台本報酬は paidAction の中で読んだ時だけ、最大2能力各1P実際に入る。外では入らない。

@@ -137,12 +137,6 @@
           "text": "いつものからかう声なのに クリップボードを取らずに返事を待っていた"
         },
         {
-          "type": "apply",
-          "stats": {
-            "insight": 1
-          }
-        },
-        {
           "type": "choice",
           "prompt": "会いに来る理由について聞かれている",
           "id": "bond_q1_rio",
@@ -564,12 +558,6 @@
         {
           "type": "hide_cg",
           "portrait_only": true
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "technique": 2
-          }
         }
       ]
     },
@@ -688,12 +676,6 @@
           "speaker": "naru",
           "face": "smile",
           "text": "半分な"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "insight": 2
-          }
         }
       ],
       "branches": {
@@ -984,12 +966,6 @@
           "speaker": "",
           "face": "",
           "text": "七頁目まで読み返して 紙の束を木箱に戻した 帰りの信号待ちで 最後の一行をそらんじた"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "guts": 2
-          }
         }
       ],
       "branches": {
@@ -1149,12 +1125,6 @@
           "char_id": "tsumugi",
           "next_true": "lover",
           "next_false": "check"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "sense": 2
-          }
         }
       ],
       "branches": {
@@ -1382,12 +1352,6 @@
           "char_id": "minto",
           "next_true": "lover",
           "next_false": "check"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "charm": 2
-          }
         }
       ],
       "branches": {
@@ -1628,12 +1592,6 @@
           "char_id": "rio",
           "next_true": "lover",
           "next_false": "check"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "insight": 2
-          }
         }
       ],
       "branches": {

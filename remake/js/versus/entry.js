@@ -21,6 +21,7 @@ import { maybeTutorial, openGacha } from "./gacha.js";
 import { coinIcon, coinReward } from "./coins.js";
 import { VS_OFFICIAL_X_URL } from "./links.js";
 import { canSaveHere, showSaveGuide } from "./save-guide.js";
+import { roomInvite } from "./room-version.js";
 import { roomOrigin, roomStatus } from "./room-api.js";
 
 installRotateGuard();
@@ -175,7 +176,7 @@ const free = el("button.sv-free", { type: "button" }, [el("span", "対戦モー�
 function syncInvite() {
   const direct = titleNotes?.querySelector(".sv-direct");
   if (direct) direct.hash = location.hash;
-  invite = roomOrigin === null ? null : /^#room=([a-z0-9]{6})$/i.exec(location.hash)?.[1];
+  invite = roomOrigin === null ? null : roomInvite()?.[1];
   if (invite) free.dataset.invite = "1";
   else delete free.dataset.invite;
   free.lastElementChild.textContent = invite ? "招待を開く" : "対戦モード";
@@ -227,7 +228,7 @@ function replaceInviteHash(hash = "") {
   }
 }
 function consumeInvite() {
-  if (invite && location.hash.toLowerCase() === "#room=" + invite.toLowerCase()) replaceInviteHash();
+  if (invite && roomInvite()?.[1].toLowerCase() === invite.toLowerCase()) replaceInviteHash();
   invite = null;
 }
 free.onclick = () => startFree();

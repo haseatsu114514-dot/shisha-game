@@ -7,9 +7,6 @@
         "add_affinity": {
           "naru": 1
         },
-        "add_stat": {
-          "technique": 2
-        },
         "topic": "機材探し"
       },
       "lines": [
@@ -117,11 +114,6 @@
           "speaker": "",
           "face": "",
           "text": "帰り道も なるは紙袋の中の箱を何度も覗いていた"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【技術】が少し上がった。"
         }
       ]
     },
@@ -131,9 +123,6 @@
         "bg": "res://assets/backgrounds/bg_street_night.png",
         "add_affinity": {
           "adam": 1
-        },
-        "add_stat": {
-          "insight": 2
         },
         "topic": "夜の散歩"
       },
@@ -212,11 +201,6 @@
           "speaker": "",
           "face": "",
           "text": "帰り際 アダムは芯まで食べ終えて 種だけをハンカチに大事そうに包んでいた"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【洞察】が少し上がった。"
         }
       ]
     },
@@ -226,9 +210,6 @@
         "bg": "res://assets/backgrounds/bg_street_day.png",
         "add_affinity": {
           "minto": 1
-        },
-        "add_stat": {
-          "charm": 2
         },
         "topic": "フレーバー買い出しの案内",
         "private_scene": true
@@ -382,11 +363,6 @@
           "speaker": "",
           "face": "",
           "text": "一緒に選んだラベルを思い返す 店で聞くおすすめとは また違う時間だった"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【魅力】が少し上がった。"
         }
       ],
       "branches": {
@@ -482,11 +458,6 @@
           "speaker": "",
           "face": "",
           "text": "営業時間外の店で 煙の立ち上がりについて遅くまで話し込んだ"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【技術】と【洞察】が上がった。"
         }
       ],
       "branches": {
@@ -577,11 +548,6 @@
           "text": "みんとは満足げに写真を差し出した 「営業用じゃない笑顔だからね 大事にしてよー？」"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "……【センス】と【魅力】が上がった。"
-        },
-        {
           "type": "hide_cg"
         }
       ],
@@ -608,9 +574,6 @@
         "bg": "res://assets/backgrounds/bg_street_day.png",
         "add_affinity": {
           "tsumugi": 1
-        },
-        "add_stat": {
-          "sense": 2
         },
         "topic": "絵の取材"
       },
@@ -691,11 +654,6 @@
           "speaker": "",
           "face": "",
           "text": "いろんな店の煙と それを見るつむぎの横顔を見た一日だった"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【センス】が少し上がった。"
         }
       ],
       "branches": {
@@ -721,9 +679,6 @@
         "bg": "res://assets/backgrounds/bg_street_day.png",
         "add_affinity": {
           "rio": 1
-        },
-        "add_stat": {
-          "sense": 2
         },
         "topic": "豆の仕入れ",
         "private_scene": true,
@@ -849,11 +804,6 @@
           "speaker": "",
           "face": "",
           "text": "紙袋から まだ温かい豆の匂いがした"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【センス】が少し上がった。"
         }
       ],
       "branches": {
@@ -899,9 +849,6 @@
         "bg": "res://assets/backgrounds/bg_street_day.png",
         "add_affinity": {
           "hiyori": 1
-        },
-        "add_stat": {
-          "charm": 2
         },
         "topic": "代休の付き添い",
         "private_scene": true,
@@ -1069,11 +1016,6 @@
           "speaker": "",
           "face": "",
           "text": "鍵の束で 小さな雪だるまが揺れた"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【魅力】が少し上がった。"
         }
       ],
       "branches": {
@@ -1231,11 +1173,6 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（あの人 味を曲みたいに覚えるんだろうか）"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【洞察】が少し上がった。"
         }
       ]
     },
