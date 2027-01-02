@@ -324,22 +324,6 @@ body.reduce-shake .vs-story .vt-actor { --vt-actor-breath: none; }
   92%,100% { opacity: 0; scale: 1.3 .08; }
 }
 
-/* 店内では名札の店色だけを残す。台詞を送っても本文の位置はずらさない。 */
-.versus .vs-story .vt-where, .versus .vs-story .vs-story-lines .vt-name {
-  background: #18151b;
-  box-shadow: inset 0 2px var(--acc), inset 3px 0 var(--acc), 2px 2px #090809;
-}
-.versus .vs-story .vs-story-lines .vt-glass {
-  border: 1px solid #b98b54;
-  border-radius: 2px;
-  background: linear-gradient(105deg,#161418fa,#211b1cef);
-  box-shadow: inset 0 2px #fff2,0 3px #090809;
-}
-.versus .vs-story .vt-shell .vt-chip:not(.on,.vt-down,:active) {
-  border-radius: 0;
-  background: #302a2d;
-  box-shadow: inset 0 2px #a38460, inset 0 -3px #15131a;
-}
 .versus .vtc[data-step] .vtc-coach .vtc-say {
   border-radius: 3px;
   box-shadow: 0 0 0 2px #98603a,0 3px 0 1px var(--sv-coal);
