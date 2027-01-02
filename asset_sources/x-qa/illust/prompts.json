@@ -45,5 +45,184 @@
    "hajime"
   ],
   "prompt": "The young man in the reference image (black cap with a small smoke mark, messy black hair, black zip hoodie, cargo trousers), drawn as a simple cartoon about three heads tall, kneeling upright in formal Japanese seiza, seen from the front: knees together, both hands placed flat on his thighs, back straight, head slightly lowered, blank face, several drops of cold sweat. His smartphone lies on the floor in front of his knees. Above him float exactly eight chat bubbles arranged in two loose rows of four, all pointing down at him. The first bubble at the top left contains one red heart. Each of the other seven bubbles contains one red manga anger mark (the cross-shaped popping vein symbol). Nothing else is in the bubbles. The heart and the anger marks are the only red."
+ },
+ "dodge": {
+  "refs": [
+   "hajime",
+   "hero_line"
+  ],
+  "quality": "medium",
+  "prompt": "The young man from the reference images (black cap with a small smoke mark, messy black hair, black zip hoodie, cargo trousers), drawn as a simple cartoon about three heads tall in exactly the same line style as the reference cartoon, sitting cross-legged on the floor in meditation, eyes closed, hands on knees, completely calm face. One small red heart floats in front of his chest. About forty large solid black round balls, each as big as his fist, fly around him from every side in neat curved rows like a shoot-em-up video game, all just missing him. The heart is the only red."
+ },
+ "slash": {
+  "refs": [
+   "hajime",
+   "hero_line"
+  ],
+  "quality": "medium",
+  "prompt": "The young man from the reference images (black cap with a small smoke mark, messy black hair, black zip hoodie, cargo trousers), drawn as a simple cartoon about three heads tall in exactly the same line style as the reference cartoon, in a low samurai sword-drawing pose, sweeping long metal charcoal tongs sideways like a katana with both hands. One single bold red curved slash line follows the tongs. Four solid black round balls near the slash are cut cleanly in half. His face is deadly serious. The slash is the only red."
+ },
+ "coal": {
+  "refs": [],
+  "quality": "medium",
+  "prompt": "A pair of long metal tongs held by one hand in a black hoodie sleeve coming from the upper right, gripping one single small cube charcoal exactly in the middle of the picture. The cube has red glowing cracks on every side. Three short plain surprise lines around the cube. Below it, a plain round kitchen stopwatch with a blank face, one hand and no digits. The cracks are the only red."
+ },
+ "blast": {
+  "refs": [
+   "hookah_line"
+  ],
+  "quality": "medium",
+  "prompt": "A comic explosion on top of a hookah. The lower part is one hookah copied exactly in structure and proportions from the reference line drawing (small low metal cup with a short side handle on top, slim small bowl, wide thin tray, long thin straight stem, glass base with a little water at the bottom, exactly one hose from the side port ending in a straight rigid handle; bowl and cup stay small, about one sixth of the total height), but the small cup, the bowl and everything above the wide tray is hidden behind one big spiky cartoon explosion cloud with a red core. A few tiny cube charcoals and one small metal lid fly away in arcs. The hookah below stands perfectly still and undamaged. The core of the explosion is the only red."
+ },
+ "nibble": {
+  "refs": [
+   "hajime",
+   "hero_line",
+   "hookah_line"
+  ],
+  "quality": "high",
+  "prompt": "On the left stands one hookah copied in structure and proportions from the reference line drawing (small low metal cup with a short side handle on top, slim small bowl, wide thin tray, long thin straight stem, glass base with a little water at the bottom; bowl and cup stay small, about one sixth of the total height). On the right, with a clear gap between them, the young man from the reference images (black cap with a small smoke mark, messy black hair, black zip hoodie, cargo trousers), drawn as a simple cartoon about three heads tall in exactly the same line style as the reference cartoon, sits cross-legged on the floor facing left. He holds the straight rigid hose handle to his lips and looks away sideways with a guilty face, like someone caught eating a snack at night; one drop of sweat. The top of the hookah reaches his shoulder. The hookah has exactly ONE hose. It starts at the port on the RIGHT side of the hookah, sags once in a single simple U-shaped curve through the empty space between the hookah and the man, and ends in the straight rigid handle in his hand. The whole hose is visible from end to end. The hose never passes behind or touches the glass base, there is no other hose, no loop and nothing lying on the floor. The only red is his slightly blushing cheeks."
+ },
+ "kata": {
+  "refs": [
+   "hajime",
+   "hero_line"
+  ],
+  "quality": "medium",
+  "prompt": "The young man from the reference images (black cap with a small smoke mark, messy black hair, black zip hoodie, cargo trousers), drawn as a simple cartoon about three heads tall in exactly the same line style as the reference cartoon, in a wide kung-fu fighting stance seen from the side, one palm pushed forward, the other hand pulled back at his hip holding a straight rigid metal hookah hose handle. The one single black hose hangs from the back of that handle and trails off along the floor. A small red spiral of energy in front of his palm. Very serious face. The spiral is the only red."
+ },
+ "rainbow": {
+  "refs": [],
+  "quality": "medium",
+  "prompt": "A big old-fashioned glass thermometer with a round bulb at the bottom, standing upright, plain short tick marks and no digits. Its bulb and column are red. A simple hand-drawn rainbow of four bold arcs, alternately black and red, rises from the top end of the column and curves down to a small puffy cloud beside the thermometer."
+ },
+ "camera": {
+  "refs": [
+   "hookah_line"
+  ],
+  "quality": "medium",
+  "prompt": "A large video camera on a tripod on the left films one hookah copied exactly in structure and proportions from the reference line drawing (small low metal cup with a short side handle on top, slim small bowl, wide thin tray, long thin straight stem, glass base with a little water at the bottom, exactly one hose from the side port ending in a straight rigid handle; bowl and cup stay small, about one sixth of the total height) standing on the right. The hookah stands proudly alone like a celebrity on stage. One small red recording lamp is lit on the camera. The camera is about as tall as the hookah. The lamp is the only red."
+ },
+ "foil": {
+  "refs": [],
+  "quality": "medium",
+  "prompt": "A ceramic hookah bowl on a slim neck, seen from high above so that its round mouth looks almost like a full circle. A sheet of aluminium foil is stretched flat over the mouth and folded down neatly over the rim. The foil has exactly 24 pin holes: exactly 12 large round dots evenly spaced in an outer ring, at the hour positions of a clock face, and exactly 12 more large round dots evenly spaced in a smaller inner ring. Wide gaps between the dots. One hand from the upper right holds a thin needle tool touching one outer hole; that one hole is red. No charcoal, no lid, nothing else on the bowl."
+ },
+ "listen": {
+  "refs": [
+   "hajime",
+   "hero_line"
+  ],
+  "quality": "medium",
+  "prompt": "The young man from the reference images (black cap with a small smoke mark, messy black hair, black zip hoodie, cargo trousers), drawn as a simple cartoon about three heads tall in exactly the same line style as the reference cartoon, crouching and cupping one hand behind his ear, eyes closed, listening very intently to a round electric coil burner on the floor with three small cube charcoals on it. Thin red cracks glow on the cubes. Nothing else. The cracks and the coil are the only red."
+ },
+ "chest": {
+  "refs": [],
+  "quality": "medium",
+  "prompt": "An open wooden role-playing-game treasure chest seen from the front and slightly above, thick iron bands. Inside, instead of gold, it is filled only with small black cube charcoals. Three cubes lie on the floor in front. One single cube on top has a thin red glowing crack; that is the only red."
+ },
+ "price": {
+  "refs": [
+   "hajime",
+   "hero_line",
+   "hookah_line"
+  ],
+  "quality": "high",
+  "prompt": "The young man from the reference images (black cap with a small smoke mark, messy black hair, black zip hoodie, cargo trousers), drawn as a simple cartoon about three heads tall in exactly the same line style as the reference cartoon, standing with slumped shoulders, holding his wallet open upside down; one single coin falls out. He looks up at one hookah copied exactly in structure and proportions from the reference line drawing (small low metal cup with a short side handle on top, slim small bowl, wide thin tray, long thin straight stem, glass base with a little water at the bottom, exactly one hose from the side port ending in a straight rigid handle; bowl and cup stay small, about one sixth of the total height), which stands on a tall round display pedestal with a velvet rope in front. The hose of the hookah is fully visible: it leaves the port on the right side, curves down in front of the glass base and lies along the top of the pedestal, ending in its straight handle. The velvet rope is the only red."
+ },
+ "lid": {
+  "refs": [],
+  "quality": "medium",
+  "prompt": "A mossy rock pedestal in the style of a legendary sword stuck in a stone, with straight rays of light behind it. But instead of a sword, one low round metal hookah heat-management cup with a flat domed lid, three small curved vents and one short side handle rests on top of the rock like a holy relic. A small red cushion lies under it. The cushion is the only red."
+ },
+ "tanuki": {
+  "refs": [],
+  "quality": "medium",
+  "prompt": "A round chubby Japanese raccoon dog (tanuki) standing upright facing the viewer with a blank innocent face, wearing one low cylindrical metal hookah lid with a small knob on top as a hat, tilted slightly. He has a short fluffy tail in one plain colour, without any rings or stripes (he is a tanuki, not a raccoon). In one paw he holds long metal tongs. One small red maple leaf sits beside the knob. The leaf is the only red."
+ },
+ "garapon": {
+  "refs": [],
+  "quality": "medium",
+  "prompt": "A Japanese shopping-street lottery drum (garapon): an octagonal wooden drum on a small stand with a crank handle, seen from the front at a slight angle. One hand in a black hoodie sleeve turns the crank. One single small red ball has just dropped into the little tray in front. The ball is the only red."
+ },
+ "warped": {
+  "refs": [
+   "hajime",
+   "hero_line"
+  ],
+  "quality": "medium",
+  "prompt": "The young man from the reference images (black cap with a small smoke mark, messy black hair, black zip hoodie, cargo trousers), drawn as a simple cartoon about three heads tall in exactly the same line style as the reference cartoon, sitting behind a potter's wheel with his arms folded and his chin raised, extremely proud like a famous old master. On the wheel stands a clay hookah bowl on a slim neck that is badly crooked and lopsided, leaning to one side with a wavy rim. A few clay smears on his face. One round red seal mark without any letters hangs on the wall behind the bowl; it is the only red."
+ },
+ "salt": {
+  "refs": [],
+  "quality": "medium",
+  "prompt": "A big half slice of watermelon standing on a plate. Above it one hand tips a small glass spice jar, and round green cardamom pods (drawn as small ribbed oval pods in black line) tumble out onto the watermelon instead of salt. Next to the plate stands an untouched plain salt shaker. The flesh of the watermelon is red with black seeds; nothing else is red."
+ },
+ "bath": {
+  "refs": [],
+  "quality": "medium",
+  "prompt": "A round Japanese cypress wooden bathtub with metal hoops, full of hot water, steam rising in three simple curls. Six whole oranges with a tiny leaf each float in the water, and one of them wears a small folded towel on top. A small wooden bucket stands beside the tub. The oranges are filled red; nothing else is red."
+ },
+ "tubs": {
+  "refs": [],
+  "quality": "medium",
+  "prompt": "A tall, dangerously leaning tower of many small clear plastic food tubs with lids, all full of dark shredded tobacco leaf, stacked much too high. One hand in a black hoodie sleeve stretches in from the right and is about to place one more tub on top. That one tub has a red lid; it is the only red. No labels."
+ },
+ "date": {
+  "refs": [
+   "hajime",
+   "hero_line"
+  ],
+  "quality": "medium",
+  "prompt": "The young man from the reference images (black cap with a small smoke mark, messy black hair, black zip hoodie, cargo trousers), drawn as a simple cartoon about three heads tall in exactly the same line style as the reference cartoon, kneeling on one knee like in a marriage proposal and holding out one single red rose to a small clear plastic tub full of shredded tobacco leaf that stands on a stool. The tub is just a plain tub with no face. His face is completely serious. The rose is the only red."
+ },
+ "relax": {
+  "refs": [
+   "hajime",
+   "hero_line",
+   "hookah_line"
+  ],
+  "quality": "high",
+  "prompt": "On the left stands one hookah copied in structure and proportions from the reference line drawing (small low metal cup with a short side handle on top, slim small bowl, wide thin tray, long thin straight stem, glass base with a little water at the bottom; bowl and cup stay small, about one sixth of the total height). On the right, with a clear gap between them, the young man from the reference images (black cap with a small smoke mark, messy black hair, black zip hoodie, cargo trousers), drawn as a simple cartoon about three heads tall in exactly the same line style as the reference cartoon, is completely sunk into a big soft armchair, arms and legs hanging limp, eyes closed, with a blissful blank face. His hand nearest to the hookah hangs over the armrest and loosely holds the straight rigid hose handle. The top of the hookah is no higher than the back of the armchair. The hookah has exactly ONE hose. It starts at the port on the RIGHT side of the hookah, sags once in a single simple U-shaped curve through the empty space between the hookah and the man, and ends in the straight rigid handle in his hand. The whole hose is visible from end to end. The hose never passes behind or touches the glass base, there is no other hose, no loop and nothing lying on the floor. The seat cushion is the only red."
+ },
+ "nametag": {
+  "refs": [
+   "hookah_line"
+  ],
+  "quality": "medium",
+  "prompt": "In the middle stands one hookah copied exactly in structure and proportions from the reference line drawing (small low metal cup with a short side handle on top, slim small bowl, wide thin tray, long thin straight stem, glass base with a little water at the bottom, exactly one hose from the side port ending in a straight rigid handle; bowl and cup stay small, about one sixth of the total height). A big blank pet name tag on a red dog collar is fastened around the neck of its glass base. One hand from the left gently pats the round side of the glass base as if stroking a pet. The collar is the only red."
+ },
+ "solo": {
+  "refs": [
+   "hajime",
+   "hero_line",
+   "hookah_line"
+  ],
+  "quality": "high",
+  "prompt": "On the left, on the floor, stands one hookah copied in structure and proportions from the reference line drawing (small low metal cup with a short side handle on top, slim small bowl, wide thin tray, long thin straight stem, glass base with a little water at the bottom; bowl and cup stay small, about one sixth of the total height). On the right, with a clear gap between them, the young man from the reference images (black cap with a small smoke mark, messy black hair, black zip hoodie, cargo trousers), drawn as a simple cartoon about three heads tall in exactly the same line style as the reference cartoon, sits alone on a bar stool facing left, legs crossed, holding the straight rigid hose handle near his mouth. A big puffy white cloud of smoke he has just breathed out hides his whole face; only the black cap shows above the cloud. The top of the hookah reaches his waist. The hookah has exactly ONE hose. It starts at the port on the RIGHT side of the hookah, sags once in a single simple U-shaped curve through the empty space between the hookah and the man, and ends in the straight rigid handle in his hand. The whole hose is visible from end to end. The hose never passes behind or touches the glass base, there is no other hose, no loop and nothing lying on the floor. The seat of the stool is the only red."
+ },
+ "drop": {
+  "refs": [
+   "hajime",
+   "hero_line"
+  ],
+  "quality": "medium",
+  "prompt": "The young man from the reference images (black cap with a small smoke mark, messy black hair, black zip hoodie, cargo trousers), drawn as a simple cartoon about three heads tall in exactly the same line style as the reference cartoon, standing frozen with long open metal tongs in his right hand, looking down with a blank shocked face. On the floor in front of his feet lies one small cube charcoal with red glowing cracks and three small impact lines. One drop of sweat on his cheek. The cracks are the only red."
+ },
+ "campfire": {
+  "refs": [
+   "hajime",
+   "hero_line"
+  ],
+  "quality": "medium",
+  "prompt": "The young man from the reference images (black cap with a small smoke mark, messy black hair, black zip hoodie, cargo trousers), drawn as a simple cartoon about three heads tall in exactly the same line style as the reference cartoon, sitting on the floor hugging his knees with half-closed sleepy eyes, warming one hand in front of three small cube charcoals that glow on a round electric coil burner, as if it were a camp fire at night. Three small stars above. Red glowing cracks on the cubes are the only red."
+ },
+ "sniff": {
+  "refs": [
+   "hajime",
+   "hero_line"
+  ],
+  "quality": "medium",
+  "prompt": "The young man from the reference images (black cap with a small smoke mark, messy black hair, black zip hoodie, cargo trousers), drawn as a simple cartoon about three heads tall in exactly the same line style as the reference cartoon, holding a smartphone right up to his nose with both hands and sniffing its blank screen as hard as he can, eyes squeezed shut. A small swirly line comes from his stomach to show that he is hungry. Red blush on his cheeks is the only red."
  }
 }

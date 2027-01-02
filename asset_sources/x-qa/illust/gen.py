@@ -15,6 +15,8 @@ def ref(name):
     if name == "hajime":
         im = Image.open(ROOT / "assets/sprites/character_variants/new/hajime/chr_hajime_normal.png").convert("RGBA")
         base = Image.new("RGBA", im.size, "white"); base.alpha_composite(im); im = base
+    elif name.endswith("_line"):  # 採用済みの挿絵の原画（hero_line・hookah_line）。線と頭身、台の形をそろえる
+        im = Image.open(sorted((HERE / "raw").glob(name[:-5] + "_*.png"))[0])
     else:  # タイトル背景に写っている、採用済みの一台
         im = Image.open(ROOT / "remake/img/backgrounds/bg_title.webp").resize((1600, 900)).crop((880, 30, 1540, 840))
     buf = io.BytesIO(); im.convert("RGB").save(buf, "PNG")
@@ -23,7 +25,7 @@ def ref(name):
 
 def one(key):
     t = time.time(); item = P[key]
-    data = {"model": MODEL, "prompt": item["prompt"] + "\n\n" + P["_style"], "size": item.get("size", "1024x1024"), "quality": "high"}
+    data = {"model": MODEL, "prompt": item["prompt"] + "\n\n" + P["_style"], "size": item.get("size", "1024x1024"), "quality": item.get("quality", "high")}
     head = {"Authorization": "Bearer " + os.environ.get("OPENAI_API_KEY", "proxy")}
     if item["refs"]:
         r = requests.post("https://api.openai.com/v1/images/edits", headers=head, data=data, files=[ref(n) for n in item["refs"]], timeout=550)
@@ -37,6 +39,6 @@ def one(key):
     return f"{out.name} {time.time() - t:.0f}s"
 
 
-with ThreadPoolExecutor(6) as ex:
+with ThreadPoolExecutor(10) as ex:
     for line in ex.map(one, sys.argv[1:]):
         print(line, flush=True)
