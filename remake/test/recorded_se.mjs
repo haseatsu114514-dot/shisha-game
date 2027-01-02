@@ -440,6 +440,53 @@ for (const elapsed of [.86, 1.05]) {
   vs.stop();
 }
 
+// VSの穴あけは、位置が同じでも押す長さで結果音を変える。
+{
+  const { audio, sources, requests, config, visibility, context } = await boot();
+  const punch = (depth, kind = "perfect") => audio.SE.foilPunch({ depth, kind }, true);
+  punch("small");
+  assert.equal(sources.length, 0);
+  audio.unlockAudio({ warm: false });
+  const files = ["foil_puncture.wav", "hms_knock_02.wav", "camel_race/perfect_confirm.wav",
+    "camel_race/good_confirm.wav", "camel_race/miss_error.wav"];
+  audio.SE.foilPunchWarm(true);
+  audio.SE.foilPunchWarm(true);
+  assert.deepEqual(requests.slice().sort(), files.map(f => "../assets/audio/se/" + f).sort());
+  await Promise.all(files.map(audio.loadSeBuffer));
+  let previous;
+  for (const [depth, kind, file, rate] of [
+    ["small", "perfect", "perfect_confirm.wav", 1.2], ["small", "good", "good_confirm.wav", 1.16],
+    ["small", "rough", "hms_knock_02.wav", 1.55], ["wide", "perfect", "hms_knock_02.wav", .96],
+    ["shallow", "perfect", "miss_error.wav", 1.42], ["large", "perfect", "miss_error.wav", .68],
+  ]) {
+    const start = sources.length;
+    context().currentTime += .15;
+    punch(depth, kind);
+    assert.deepEqual(sources.slice(start).map(s => s.buffer.file), ["foil_puncture.wav", file]);
+    if (previous) assert.equal(previous.stops.at(-1), context().currentTime + .008);
+    previous = sources.at(-1);
+    assert.equal(previous.playbackRate.value, rate);
+    assert.equal(previous.destination.destination.gain.value, config.seVolume);
+  }
+  const count = sources.length;
+  config.mute = true; punch("large");
+  config.mute = false; config.seVolume = 0; punch("small");
+  config.seVolume = .4; visibility(true); punch("wide");
+  assert.equal(sources.length, count);
+  assert.equal(requests.length, files.length);
+}
+{
+  const { audio, sources, release } = await boot({ deferred: true });
+  audio.unlockAudio({ warm: false });
+  for (const depth of ["small", "wide", "shallow", "large"]) audio.SE.foilPunch({ depth, kind: "perfect" }, true);
+  assert.equal(sources.length, 4, "one fallback per unbuffered punch");
+  assert.equal(new Set(sources.map(s => s.frequency.value)).size, 4);
+  release();
+  await audio.loadSeBuffer("camel_race/miss_error.wav");
+  assert.equal(sources.length, 4, "late decoding must not replay a hole");
+}
+console.log("PASS VS foil: depth, timing, one response, prefetch, mute, volume, visibility and late decode");
+
 const loaded = await boot();
 assert.equal(await loaded.audio.preloadSe(), false);
 loaded.audio.preloadBubbling();

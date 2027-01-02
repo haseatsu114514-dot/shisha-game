@@ -1,3 +1,4 @@
+import { usesVersusBalance } from "./versus-balance.js";
 import { careRounds, careRecords, tournamentFormat } from "./tournament-format.js";
 import { drawFeel } from "./draw-feel.js";
 import { mixMasteryProfile } from "../core/flavor-mastery.js";
@@ -24,7 +25,7 @@ import { coalWarmth } from "./coals.js";
 import { waterComfort } from "./water.js";
 import { calculateDrawWeight, drawWeightLabel, hagalTypeOf, waterWeightRatio } from "./weight.js";
 import { mixFinish } from "./mix-impression.js";
-import { leafKeepBonus } from "./flavor-life.js";
+import { LEAF_DAMAGE, leafDamageRatio, leafKeepBonus } from "./flavor-life.js";
 
 const WATER_TASTE_FACTOR = .5;
 
@@ -127,8 +128,10 @@ export function computeShisha(cs) {
   // 提供の一口だけで判定。途中のランク予想ではその時点の温度を使う。
   const rainbowFinish = cs.pull && !cs.failed && !p.failed && !p.skipped
     && (p.inRainbow ?? isRainbowTemperature(p.temp, bands));
+  // VSは葉の残量を完成品質にだけ反映。蒸らしの被弾点・吸い出しの温度点とは分ける。
+  const leafPenalty = usesVersusBalance(cs) ? LEAF_DAMAGE.versusQualityLoss * leafDamageRatio(cs.leaf) : 0;
   const rawQuality = aroma * 0.25 + heatStability * 0.15 + (100 - burnRisk) * 0.15 + flavorQuality * 0.10 + smoke * 0.10
-    + duration * 0.05 + draw * 0.05 + mixScore * 0.08 + p.score * 0.07 + (rainbowFinish ? maker.rainbowBonus : 0);
+    + duration * 0.05 + draw * 0.05 + mixScore * 0.08 + p.score * 0.07 + (rainbowFinish ? maker.rainbowBonus : 0) - leafPenalty;
   const craftQuality = Math.round(clamp(rawQuality, 0, 100));
   // 重さ drawWeight（DESIGN-FA）。既存 draw とは独立で、後工程では再補正しない。
   // 水入れ未確定の一台は中立（補正0）、実効開口は穴あけ確定時点の値をそのまま使う。

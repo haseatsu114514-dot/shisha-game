@@ -7,6 +7,7 @@
 export const HEAT_TUNING = {
   startBurn: 0.82,          // 開始時に着火画像を重ねる割合（見た目）
   windowBase: 0.5,          // 取り出し窓（ジャスト帯）の基準の広さ（秒）。能力・体調・チュートリアルで変わる
+  versusWindowBase: 0.30,   // 水煙VS。補正は本編と同じ順で掛ける
   superiorTongBonus: 0.05,  // 上物トング（くじ景品）所持で窓へ加える秒。「取り頃が少し長くなる」効果
   earlyPenalty: { raw: 15, early: 45 }, // 早取りの得点（黒い面が残る＝重め）
   autoDropScore: 14,       // 自動落下は生焼けの早取りより低い
@@ -57,24 +58,27 @@ export function replacementCoals(batch, count, { fireKeeper = false } = {}) {
 }
 
 /** 旧goodsの正式名も保持。複数所持で重複せず、通常幅への加算は倍率計算後に1回だけ。 */
-export function coalJustSeconds(windowMultiplier, tutorial = false, goods = []) {
+export function coalJustSeconds(windowMultiplier, tutorial = false, goods = [], versus = false) {
   const superior = goods.some(good => good?.name === "ステンレストング（上物）");
-  return HEAT_TUNING.windowBase * windowMultiplier * (tutorial ? 1.5 : 1) + (superior ? HEAT_TUNING.superiorTongBonus : 0);
+  const base = versus ? HEAT_TUNING.versusWindowBase : HEAT_TUNING.windowBase;
+  return base * windowMultiplier * (tutorial ? 1.5 : 1) + (superior ? HEAT_TUNING.superiorTongBonus : 0);
 }
 
-/** 経過比 p（1.0 でジャスト開始）と、ジャストの幅 jw から既存の状態を返す */
-export function phaseOf(p, jw) {
-  if (p < 0.35) return "raw";
-  if (p < 0.7) return "early";
-  if (p < 1) return "pre";
-  if (p < 1 + jw) return "just";
-  if (p < 1.3 + jw) return "hot";
+/** 光と入力を同じ秒数で比較。終了ちょうどが比率への変換誤差でジャストに戻らないようにする。 */
+export function phaseOf(elapsed, width, start = 1) {
+  if (elapsed < 0.35 * start) return "raw";
+  if (elapsed < 0.7 * start) return "early";
+  if (elapsed < start) return "pre";
+  if (elapsed < start + width) return "just";
+  if (elapsed < 1.3 * start + width) return "hot";
   return "over";
 }
 
 /** 理想は既存のジャスト判定帯の中央。体調・能力・チュートリアルの幅も共通で使う。 */
-export function evaluateCoalTiming(elapsedSeconds, justStartSeconds, justSeconds, { automatic = false } = {}) {
-  const phase = automatic ? "over" : phaseOf(elapsedSeconds / justStartSeconds, justSeconds / justStartSeconds);
+export function evaluateCoalTiming(elapsedSeconds, justStartSeconds, justSeconds, { automatic = false, versusBalance = false } = {}) {
+  // 本編・旧APIの合言葉は境界での浮動小数点の丸め方も従来どおり。
+  const phase = automatic ? "over" : versusBalance ? phaseOf(elapsedSeconds, justSeconds, justStartSeconds)
+    : phaseOf(elapsedSeconds / justStartSeconds, justSeconds / justStartSeconds);
   const idealSeconds = justStartSeconds + justSeconds / 2;
   const grade = HEAT_GRADES[phase];
   return {

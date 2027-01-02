@@ -684,7 +684,7 @@ export async function showDuelResult({ canSelect, players, entries, result, riva
       const focused = document.activeElement === again;
       back.textContent = "戻る";
       again.replaceWith(el("span.sv-dr-ended", { role: "status" },
-        roomEnded.reason === "version" ? "対戦ルール更新のため再読み込みしてください"
+        roomEnded.reason === "version" ? "版が違います　2人とも再読み込みして部屋を作り直してください"
           : roomEnded.reason === "forbidden" ? "席に戻れません" : "部屋が閉じました"));
       if (focused) back.focus({ preventScroll: true });
     }
