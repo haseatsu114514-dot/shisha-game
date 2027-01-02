@@ -10,7 +10,7 @@ const openingFrames = new Set(["train", "receipt-roll", "phone", "sign", "page",
 export const motionOK = () => !document.body.classList.contains("reduce-shake")
   && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export function renderObject(id, name = "") {
+export function renderObject(id, name = "", { autoplay = true } = {}) {
   const root = el("span.atelier-shot", { dataset: { object: id } });
   const background = { light: "tonari-lamp", lights: "tonari-night" };
   const animate = motionOK();
@@ -54,7 +54,7 @@ export function renderObject(id, name = "") {
     film.onerror = fallback;
     film.src = clipUrl(id);
     root.append(film);
-    film.play().catch(fallback);
+    if (autoplay) film.play().catch(fallback);
   } else if (id === "lights") {
     const steps = ["tonari-lit2", "tonari-lit1", "tonari-closed"].map(key =>
       el("img.atelier-step", { alt: "", src: stillUrl(key) }));

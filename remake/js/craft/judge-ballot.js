@@ -137,6 +137,24 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   function setStep(text) { step.querySelector(".ballot-next-label").textContent = text; }
 
   let index = 0, phase = "", voteTimer, commentTimer, resolve;
+  let ballotBox, boxTimer;
+  const canShowBox = () => index === 0 && chapter === 1 && !regulars && motion && motionOK();
+
+  function releaseBox() {
+    if (!ballotBox) return;
+    clearTimeout(boxTimer);
+    const film = ballotBox.querySelector("video");
+    if (film) {
+      film.pause();
+      if (!ballotBox.isConnected || film.readyState < 2) {
+        film.removeAttribute("src");
+        film.load();
+      }
+    }
+    ballotBox.remove();
+    ballotBox = null;
+  }
+
   const flights = new Set();
   const done = new Promise(r => { resolve = r; });
   const observer = new MutationObserver(() => { if (!dialog.isConnected) finish(false); });
@@ -145,6 +163,7 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   function finish(completed = true) {
     if (phase === "done") return;
     phase = "done";
+    releaseBox();
     observer.disconnect();
     if (ownerCheck) clearInterval(ownerCheck);
     clearTimeout(voteTimer);
@@ -282,10 +301,15 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     const color = colorOf(judge);
     const spent = to.reduce((sum, gift) => sum + gift.points, 0);
     const from = takeFromPurse(spent);
-    if (index === 0 && spent && motion && !regulars && chapter === 1 && motionOK()) {
-      const ballot = renderObject("vote");
-      stage.append(ballot);
-      setTimeout(() => ballot.remove(), 1350);
+    if (spent && canShowBox()) {
+      // 顔の表示中に設定が変わった場合も、開票時の設定を優先する。
+      ballotBox ??= renderObject("vote", "", { autoplay: false });
+      stage.append(ballotBox);
+      const film = ballotBox.querySelector("video");
+      film?.play().catch(() => film.remove());
+      boxTimer = setTimeout(releaseBox, 1350);
+    } else if (index === 0) {
+      releaseBox();
     }
     purse.dataset.left = String(remainingOf(judge) - spent);
     purse.querySelector(".ballot-hold").hidden = spent > 0 || remainingOf(judge) === 0;
@@ -329,6 +353,10 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
     });
     const portrait = bustOf(judge, { cls: ".ballot-bust", closeup: true, zoom: 2.1, headTop: 0.035, name: nameOf(judge) });
     hero.replaceChildren(portrait);
+    // 先頭の審査員の立ち絵と並行して読み込み、再生は開票まで待つ。
+    if (canShowBox() && to.some(gift => gift.points > 0)) {
+      ballotBox = renderObject("vote", "", { autoplay: false });
+    }
     role.textContent = regulars ? regulars.preferences[judge] : judge === "sensu" ? "審査員長" : judge === "samechan" ? "ゲスト審査員" : "審査員";
     speaker.textContent = regulars ? regulars.names[judge] : nameOf(judge);
     fillPurse(judge, remainingOf(judge));
