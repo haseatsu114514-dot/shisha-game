@@ -994,8 +994,6 @@
   clip-path: polygon(9% 0,100% 0,91% 100%,0 100%);
 }
 .vd-opponent .vs-foe-say.is-away span { color: #ffad88; }
-/* 共通のカウント位置を保ち、数字が重なる間だけパッドの表示を抑える。 */
-.vtc[data-step="dodge"]:has(.vd-opponent):has(> .vtc-count:not([hidden])) .vtc-dodge-layouts { opacity: .06; }
 
 /* 配合だけ相手と接続状況を操作ボタンの下へ。中央の器と右の自分の評価を空ける。 */
 .vtc[data-step="mix"] .vs-foe.vd-opponent {

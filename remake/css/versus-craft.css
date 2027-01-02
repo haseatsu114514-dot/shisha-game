@@ -747,27 +747,26 @@
 .vtc[data-step="timer"] .vtc-ktimer { width: min(94%, 100cqh * var(--ar)); }
 .vtc[data-step="timer"] .vtc-th-note { font-size: max(12px, calc(1.3 * var(--u))); }
 
-/* 水煙VSでは時計のキーを予報表示に置き換え、下段の3択だけで設定する。 */
+/* 水煙VSでは時計のキーを予報表示に置き換え、下段の3択だけで設定する。上の液晶と同じ色・字の色で、本体の一部に見せる。 */
 .vtc-timer-forecast {
   position: absolute;
   inset: 51% 10% 12%;
   display: grid;
   align-content: center;
   gap: 2cqw;
-  color: var(--sv-edge, #ffe4a2);
-  background: linear-gradient(130deg, #483d41, #211f26 55%, #2f2c33);
-  border: 1.2cqw solid #a69484;
-  border-radius: 6cqw;
-  box-shadow: inset 0 .9cqw 2cqw #07030dc4, 0 .8cqw 1cqw #fff8f1;
+  color: #192e28;
+  background: linear-gradient(121deg, #ffffff38 19%, transparent 19.4%), linear-gradient(#a2ab98, #8f9984);
+  border: .9cqw solid #77746a;
+  border-radius: 4.6cqw;
+  box-shadow: inset 0 .8cqw 1.8cqw #2b362e85, 0 0 0 .55cqw #d8ccc2, 0 1.1cqw .5cqw #fffaf4;
   text-align: center;
   font: 800 max(12px, 6cqw)/1.15 var(--font);
   white-space: nowrap;
-  & strong { font-size: max(13px, 8.3cqw); color: #fffdf3; }
+  & strong { font-size: max(13px, 8.3cqw); }
   & span {
     margin-inline: 7%;
     padding-top: 3cqw;
-    border-top: 1px solid #ecceb56b;
-    color: #fff4dc;
+    border-top: 1px solid #192e2859;
   }
 }
 .versus .vtc[data-step="timer"] .vtc-t-start:enabled { background: var(--timer-go); }
@@ -1695,8 +1694,10 @@
   line-height: 1.42;
   padding: .35em .5em;
 }
+/* 「軽くする・普通・重くする」を穴の数より先に読ませる。 */
+.vtc[data-step="holes"] .vtc-ht-cards .vtc-ht-card b { font-size: max(16px, calc(1.9 * var(--u))); line-height: 1.3; }
 .vtc[data-step="holes"] .vtc-ht-art {
-  height: calc(var(--card-h) - max(72px, 7.6 * var(--u)));
+  height: calc(var(--card-h) - max(76px, 8 * var(--u)));
   background: url("../img/ui/versus/dot/equipment/ui/making/foil_interactive_top.webp") center / contain no-repeat;
   image-rendering: auto;
 }
@@ -2010,6 +2011,8 @@ body.reduce-shake .vtc[data-step="holes"] :is(.vtc-poke, .vtc-poke .vtc-fill) { 
 .vs-judges:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .vs-judges:active .vs-judges-face { translate: 0 2px; }
 .vtc:has(> .vtc-count:not([hidden])) .vs-judges { opacity: .5; }
+/* 始まりの数字はどの工程も同じ場所に出す。雑念回避では、重なる間だけパッドの配置ボタンを引っ込める。 */
+.vtc[data-step="dodge"]:has(> .vtc-count:not([hidden])) .vtc-dodge-layouts { opacity: .06; }
 @media (prefers-reduced-motion: no-preference) {
   /* 一度押すまで、時々プルッと動く。押せない 3・2・1 と、よけるのに集中する蒸らしの間は動かさない。 */
   body:not(.reduce-shake) .vtc:not([data-step="dodge"], :has(> .vtc-count:not([hidden]))) .vs-judges[data-new] .vs-judges-face svg { animation: vs-judges-wiggle 3.4s 1.2s ease-in-out infinite; }

@@ -53,16 +53,17 @@
   box-shadow: 0 0 0 2px var(--sv-brass), 0 4px #bf441e;
 }
 .sv-rival:enabled .sv-face { inset: 0; }
+/* 札が縦に長い画面では服まで、低い画面では顔を大きく見せる。 */
 .sv-rival:enabled .sv-cast {
-  --head: min(77cqw, var(--room) * .96);
+  --head: min(66cqw, var(--room) * .9);
   --at-y: calc(var(--room) * .43);
 }
-.sv-rival:enabled [data-boss="ageha"] { --at-y: calc(var(--room) * .35); }
+.sv-rival:enabled [data-boss="ageha"] { --at-y: calc(var(--room) * .38); }
 .sv-rival[aria-pressed="true"] .sv-cast {
-  --head: min(86cqw, var(--room) * 1.03);
+  --head: min(73cqw, var(--room) * .98);
 }
 .sv-rival:enabled .sv-label {
-  inset: auto 0 0;
+  inset: auto -.5px -.5px; /* 枠との間に絵の端を残さない */
   padding-top: 1.8cqw;
   background: var(--sv-coal);
   clip-path: polygon(0 1.8cqw,100% 0,100% 100%,0 100%);
@@ -73,6 +74,10 @@
   transform: skew(-9deg);
 }
 .sv-rival:enabled .sv-label small { text-align: right; padding-right: 7%; }
+/* 名前は左、店名は右。段を少し重ねて、絵の見える高さに回す。 */
+@container versus (height >= 630px) {
+  .sv-rival:enabled .sv-label small { margin-top: -.36em; }
+}
 .sv-rival[aria-pressed="true"] .sv-label {
   background: linear-gradient(106deg,var(--accent) 0 56%,var(--sv-coal) 56.5%) top / 100% 67% no-repeat, var(--sv-coal);
 }
@@ -163,7 +168,6 @@
 #versus .sv-kit[aria-pressed="true"] .sv-kit-art {
   background: repeating-conic-gradient(at 50% 38%,#a7351a 0deg 10deg,#dd5e21 10deg 20deg);
 }
-.sv-next-judge { background: #f5d4a6; }
 #versus .sv-gear .sv-judges-open { background: #ffebc6; box-shadow: var(--sv-gilt); }
 .sv-gear-tip p { border-color: #965528; border-radius: 2px; }
 

@@ -171,10 +171,10 @@ function lineup(cast) {
   ]);
 }
 
-function overture(cast, title, poster = false) {
+function overture(cast, title) {
   return el("div.vs-overture", [
     title?.card,
-    !poster && lineup(cast),
+    lineup(cast),
     el("div.vs-shutter", { "aria-hidden": "true" }, [
       el("div.vs-clock", [
         el("img.vs-dial", { src: SCALE, alt: "" }),
@@ -261,16 +261,15 @@ export async function playBattleVersus(ids, entrance, chapter = null, canStart =
   const duration = still ? lead + 1800 : 8000;
   const colors = four ? CUP_COLORS : DUEL_COLORS;
   const cast = ids.map((id, i) => fighter(id, colors[i], id === profile?.id ? profile : undefined));
-  // 水煙VSの名乗りは後段と同じポスターに直接入れる。音の起点になる時計の幕は共通。
+  // 水煙VSも本編と同じく、顔の大写し → 紋と「対戦開始」→ 決めの一枚の順に見せる。違うのは掛け声の予約だけ。
   const versusDuel = !!duel && document.body.classList.contains("versus");
-  const intro = still ? title?.card : overture(cast, title, versusDuel);
+  const intro = still ? title?.card : overture(cast, title);
   const urls = [
     SMOKE_RING, MARK, MEDALLION, SCROLLS, FILIGREE, ...(still ? [] : [SCALE, NEEDLE]),
     ...(title?.urls || []), ...cast.flatMap(p => p.urls),
   ].filter(Boolean);
   const audio = still ? null : createVersusAudio(chapter, { rushOnly: true, duel, clearCalls: versusDuel, skipNames: profile?.skipNames });
   const { node, canvas } = versusStage(cast, mode, intro, duration);
-  if (versusDuel && !still) node.classList.add("sv-poster-duel");
   if (skipLabel) node.append(el("span.sv-duel-skip", skipLabel));
   const events = new AbortController();
   const timers = [];
