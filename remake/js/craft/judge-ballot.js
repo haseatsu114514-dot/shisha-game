@@ -176,13 +176,18 @@ export function showJudgeBallots({ host, gifts, contestants, rankBefore, rankAft
   // ---- 光の粒が飛ぶ（持ち点のゲージの目盛り → 出場者のゲージの先端）
   function flyOrb(from, to, color, delay) {
     const token = el("i.ballot-orb", { style: { "--c": color } });
+    // 票を置く座標系に戻す。水煙VSでは画面幅に応じて開票画面全体が縮小・中央寄せされる。
+    token.style.left = token.style.top = "0px";
     dialog.append(token);
-    const size = token.getBoundingClientRect().width || 14;
+    const origin = token.getBoundingClientRect();
+    const size = origin.width || 14;
+    const ratio = parseFloat(getComputedStyle(dialog).scale) || 1;
     const x0 = from.left + from.width / 2 - size / 2, y0 = from.top + from.height / 2 - size / 2;
-    token.style.left = `${x0}px`;
-    token.style.top = `${y0}px`;
-    const dx = to.left + to.width / 2 - (x0 + size / 2), dy = to.top + to.height / 2 - (y0 + size / 2);
-    const lift = Math.min(0, dy) - 46;
+    token.style.left = `${(x0 - origin.left) / ratio}px`;
+    token.style.top = `${(y0 - origin.top) / ratio}px`;
+    const dx = (to.left + to.width / 2 - from.left - from.width / 2) / ratio;
+    const dy = (to.top + to.height / 2 - from.top - from.height / 2) / ratio;
+    const lift = Math.min(0, dy) - (dialog.classList.contains("sv-ballots") ? 30 : 46);
     const animation = token.animate([
       { transform: "translate(0, 0) scale(.6)", opacity: 0, easing: "cubic-bezier(.25,.7,.4,1)" },
       { transform: "translate(0, 0) scale(1.2)", opacity: 1, offset: .12 },
