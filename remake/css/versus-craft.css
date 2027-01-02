@@ -734,8 +734,8 @@
 .vtc[data-step="timer"] {
   --timer-top: calc(var(--work-top) + 5 * var(--u));
   --timer-tip: max(calc(8.4 * var(--u)), 50px);
-  --preset-h: max(40px, calc(5.2 * var(--u)));
-  --cp: calc(var(--low) + var(--ok) + var(--preset-h) + 2.2 * var(--u));
+  --preset-h: max(48px, calc(.7 * var(--ok)));
+  --cp: calc(var(--low) + var(--ok) + var(--u));
   --timer-adjust: linear-gradient(#48315a, #2a1837);
   --timer-go: linear-gradient(#ffe477, #ffb95b);
 }
@@ -747,31 +747,35 @@
 .vtc[data-step="timer"] .vtc-ktimer { width: min(94%, 100cqh * var(--ar)); }
 .vtc[data-step="timer"] .vtc-th-note { font-size: max(12px, calc(1.3 * var(--u))); }
 
-/* キーの絵と押し込みの位置を動かさず、隣のキーとの隙間までタッチを拾う。 */
-.vtc-kt { white-space: nowrap; }
-.vtc-kt::after { content: ""; position: absolute; inset: -18% -7%; }
-.vtc-kt-min::after, .vtc-kt-sec::after { top: -42%; }
-.vtc-kt-reset::after, .vtc-kt-start::after { bottom: -42%; }
-/* 本体の寸法に連動するインライン指定に可読下限を設ける。 */
-.vtc-kt-min, .vtc-kt-sec { font-size: max(14px, 8.4cqw) !important; }
-.vtc-kt-reset, .vtc-kt-start { font-size: max(12px, 5cqw) !important; }
-.versus .vtc .vtc-kt {
-  mix-blend-mode: normal;
-  color: #fff7f4;
-  background: var(--timer-adjust);
-  box-shadow: inset 0 0 0 1px #cda7df, inset 0 -2px #211229;
+/* 水煙VSでは時計のキーを予報表示に置き換え、下段の3択だけで設定する。 */
+.vtc-timer-forecast {
+  position: absolute;
+  inset: 51% 10% 12%;
+  display: grid;
+  align-content: center;
+  gap: 2cqw;
+  color: var(--sv-edge, #ffe4a2);
+  background: linear-gradient(130deg, #483d41, #211f26 55%, #2f2c33);
+  border: 1.2cqw solid #a69484;
+  border-radius: 6cqw;
+  box-shadow: inset 0 .9cqw 2cqw #07030dc4, 0 .8cqw 1cqw #fff8f1;
+  text-align: center;
+  font: 800 max(12px, 6cqw)/1.15 var(--font);
+  white-space: nowrap;
+  & strong { font-size: max(13px, 8.3cqw); color: #fffdf3; }
+  & span {
+    margin-inline: 7%;
+    padding-top: 3cqw;
+    border-top: 1px solid #ecceb56b;
+    color: #fff4dc;
+  }
 }
-.versus .vtc :is(.vtc-kt-min, .vtc-kt-sec) { font-size: max(14px, 6.8cqw) !important; }
-.versus .vtc .vtc-kt-reset { background: #261e30; }
-.versus .vtc .vtc-kt-start:enabled {
-  color: #301c14;
-  background: var(--timer-go);
-  box-shadow: inset 0 0 0 1px #fff0bc, inset 0 -2px #ee8c40;
-}
-.versus .vtc .vtc-kt:disabled { opacity: 1; color: #c5bbcd; background: #312837; }
-.versus .vtc[data-step="timer"] :is(.vtc-t-min, .vtc-t-sec)::before { background: var(--timer-adjust); }
 .versus .vtc[data-step="timer"] .vtc-t-start:enabled { background: var(--timer-go); }
-.vtc[data-step="timer"] .vtc-presets { top: var(--u); }
+.vtc[data-step="timer"] .vtc-presets {
+  top: auto;
+  bottom: calc(var(--low) + (var(--ok) - var(--preset-h)) / 2);
+  right: calc(var(--edge) + var(--ok) + 1.5 * var(--u));
+}
 .vtc[data-step="timer"] .vtc-preset {
   height: var(--preset-h);
   font-size: max(15px, calc(2 * var(--u)));
@@ -796,19 +800,7 @@
   background: #851344;
   clip-path: polygon(0 50%, 20% 34%, 41% 57%, 82% 0, 100% 15%, 43% 100%);
 }
-.vtc[data-step="timer"] .vtc-preset.reset {
-  flex: 1;
-  font-size: max(12px, calc(1.5 * var(--u)));
-  color: #e9e1ef;
-  background: #261e30;
-}
 .vtc[data-step="timer"] .vtc-t-start .vtc-ok-t { font-size: max(13px, calc(var(--ok) * .17)); }
-.vtc[data-step="timer"] .vtc-t-start:has(.vtc-lab:not([hidden])) {
-  & .vtc-ok-t { margin-bottom: calc(.2 * var(--ok)); }
-  & .vtc-lab { color: #401d29; text-shadow: none; bottom: 21%; letter-spacing: 0; }
-}
-.vtc[data-step="timer"] :is(.vtc-t-min, .vtc-t-sec) .vtc-ok-t { line-height: 1.1; margin-bottom: calc(.2 * var(--ok)); }
-.vtc[data-step="timer"] .vtc-timer-ctrl .vtc-lab { font-size: max(12px, calc(var(--ok) * .12)); }
 .vtc[data-step="timer"] .vtc-coach { padding-right: max(36px, calc(4.2 * var(--u))); }
 .vtc[data-step="timer"] .vtc-help {
   width: max(28px, calc(3.2 * var(--u)));
@@ -818,24 +810,9 @@
 .vtc[data-step="timer"] .vtc-help::after { content: ""; position: absolute; inset: -8px -6px; }
 @container vtshell (width < 340px) {
   .vtc[data-step="timer"] .vtc-coach .vtc-say { font-size: 12px; line-height: 1.45; padding-inline: var(--u); letter-spacing: 0; }
-  .vtc[data-step="timer"] .vtc-preset.reset { letter-spacing: -.04em; }
-  .vtc-kt-reset, .vtc-kt-start { letter-spacing: -.06em; }
 }
-/* 背の低い画面は早見を左手に寄せ、本体の4キーと温度計の高さを確保する。 */
 @container vtshell (height < 540px) {
-  .vtc[data-step="timer"] { --ok: calc(11 * var(--u)); --cp: calc(var(--low) + var(--ok)); }
-  .vtc[data-step="timer"] .vtc-timer { left: calc(9.6 * var(--u)); }
-  .vtc[data-step="timer"] .vtc-ktimer { width: min(100%, 100cqh * var(--ar)); }
-  .vtc[data-step="timer"] .vtc-presets {
-    top: auto;
-    bottom: calc(100% + var(--timer-tip) + var(--coach-gap));
-    right: auto;
-    width: calc(8.2 * var(--u));
-    height: calc(100cqh - var(--timer-top) - var(--cp) - var(--safe-b) - var(--timer-tip) - var(--coach-gap));
-    flex-direction: column;
-    justify-content: center;
-  }
-  .vtc[data-step="timer"] .vtc-preset { max-height: 54px; }
+  .vtc[data-step="timer"] { --ok: max(62px, calc(11 * var(--u))); }
 }
 
 /* 詰め方。装備中のハガルと実際の葉を、次の穴あけと同じ紫と金の札で見比べる。 */
@@ -1497,6 +1474,51 @@
 .vtc[data-step="pull"] .vtc-pull-life .flavor-leaf {
   width: max(11px, calc(1.65 * var(--u)));
   height: max(11px, calc(1.65 * var(--u)));
+}
+.vtc[data-step="pull"] .vtc-pull-life[data-loss]:not([data-loss=""]) {
+  &::before { color: #ffba8b; }
+  &::after { content: attr(data-loss); color: #ff9b86; font-weight: 900; }
+}
+/* 傷んだ瞬間は胸元に飛び出す。温度計と、すぐに冷まし直せるダイヤルは空けておく。 */
+.vs-leaf-hit {
+  position: absolute;
+  z-index: 6;
+  bottom: calc(100% + 1.8 * var(--u));
+  left: 40%;
+  translate: -50% 0;
+  pointer-events: none;
+  white-space: nowrap;
+  filter: drop-shadow(0 .3em .24em #120914ad);
+}
+.vtc-pull-controls:has(.vs-leaf-hit:not(:empty)) .vtc-runaway-alert { visibility: hidden; }
+.vs-leaf-burst {
+  display: flex; align-items: center; gap: .43em;
+  padding: .32em 1.05em .36em .85em;
+  background: linear-gradient(105deg, #7e142c, #400c27 72%, #961f2c);
+  border-block: .13em solid #ff794b;
+  clip-path: polygon(4% 0, 100% 0, 95% 100%, 0 100%);
+  color: #fff3d8;
+  font: 900 max(18px, calc(2.35 * var(--u)))/1.16 var(--font);
+  text-shadow: 0 2px #590d20;
+  & > img { width: 1.85em; height: 1.85em; object-fit: contain; filter: drop-shadow(0 0 3px #ff943c); }
+  & strong, & span { display: block; }
+  & span { margin-top: .15em; color: #ffcf78; font-size: .78em; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.reduce-shake) .vs-leaf-burst {
+    animation: vs-leaf-damage 2.1s both;
+    & > img { animation: vs-leaf-scorch .65s both; }
+  }
+}
+@keyframes vs-leaf-damage {
+  0% { opacity: 0; transform: translateX(-12%) scale(.8); }
+  9% { transform: scale(1.07) rotate(-3deg); }
+  18%, 82% { opacity: 1; transform: rotate(-2deg); }
+  100% { opacity: 0; transform: translateY(-.65em) rotate(-2deg); }
+}
+@keyframes vs-leaf-scorch {
+  0% { filter: brightness(3) drop-shadow(0 0 8px #ffb949); transform: scale(1.25) rotate(25deg); }
+  100% { filter: brightness(.58) sepia(.8) drop-shadow(0 0 2px #ffbd62); }
 }
 /* キープは針の後ろの文字ではなく、左右の凡例と同じ行に出す。 */
 .vtc[data-step="pull"] .vtc-pull-face text { display: none; }

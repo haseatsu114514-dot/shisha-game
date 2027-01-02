@@ -10,8 +10,8 @@ import { mountMouthpiece } from "./mouthpiece.js";
 import { renderPullLeaves } from "./pull-leaves.js";
 import { dragonBreath, portraitBreath } from "../../../craft/portrait-breath.js";
 import { smokeAllowed, smokeLayer } from "../../../core/smoke.js";
-import { legacyRoom } from "../../../craft/versus-balance.js";
-import { flavorLeafDescription, leafHpPercent } from "../../../craft/flavor-life.js";
+import { legacyRoom, usesVersusBalance } from "../../../craft/versus-balance.js";
+import { flavorLeafDescription, leafHpPercent, versusLeafPenalty } from "../../../craft/flavor-life.js";
 import { setAttr, setData, setFlag, setText } from "../../../core/dom-write.js";
 import { RUNAWAY_ALERT_MS, runawayDesign } from "../../../craft/runaway-cells.js";
 import { PULL_DIAL_CELLS, pullRainbowGradient } from "../../../craft/art.js";
@@ -72,6 +72,20 @@ const DIAL_GLASS = `<svg viewBox="${DIAL_BOX}" class="vtc-pull-glass" aria-hidde
 // 本編が目盛りを差し替えた時だけ、虹の中心に印を追加。位置や幅の再判定は行わない。
 function decorateMeter(meter, step, gauge) {
   meter.setAttribute("viewBox", DIAL_BOX);
+  // 暴走の「！」や針を隠さないよう、過熱するマスの外周だけに赤い縁と刻みを付ける。
+  if (step.hotCells?.length) {
+    const arc = step.hotCells.map(i => {
+      const a = i / step.cellCount, b = (i + 1) / step.cellCount;
+      return `M${dialXY(a, 95)}A95 95 0 0 1 ${dialXY(b, 95)}`;
+    }).join("");
+    const ticks = step.hotCells.map(i => {
+      const at = (i + .5) / step.cellCount;
+      return `M${dialXY(at - .009, 98)}L${dialXY(at, 92)}L${dialXY(at + .009, 98)}Z`;
+    }).join("");
+    meter.insertAdjacentHTML("beforeend", `<g class="vs-heat-risk">
+      <path d="${arc}" stroke="#ff2447" stroke-width="7" fill="none"/>
+      <path d="${ticks}" fill="#fff2ba" stroke="#780415" stroke-width=".7"/></g>`);
+  }
   const arcs = ratio => step.bounds.flatMap((from, i, bounds) => {
     if (i % 2) return [];
     const to = bounds[i + 1];
@@ -119,6 +133,7 @@ export const pullView = {
   ],
   create({ cs } = {}) {
     const versus = cs?.practiceKind === "versus";
+    const showDamage = versus && usesVersusBalance(cs);
     const art = new URL("previews/portrait-stage/img/", document.baseURI);
     const skin = equippedSkin(state, "hose");
     function portrait(pose, file) {
@@ -154,7 +169,7 @@ export const pullView = {
     ]);
     const life = el("span.vtc-pull-life", { role: "img" });
     if (versus) life.title = legacyRoom(cs) ? "葉HPが0%になると失敗します。"
-      : "葉HPが減ると適温が狭まり、完成品質が下がります。0%で失敗します。";
+      : "赤い縁は過熱。葉HPが減ると適温が狭まり、完成品質が下がります。冷ましても葉HPは戻りません。0%で失敗します。";
     const statusWord = el("strong"), statusTarget = el("span.vtc-pull-target");
     const omen = el("strong", { dataset: { tone: "danger", test: "vt-pull-omen" } });
     const showOmen = word => setText(omen, word ? "→ " + word : "");
@@ -207,6 +222,19 @@ export const pullView = {
     const actions = el("div.vtc-pull-actions");
     const rig = el("span.vtc-pull-rig", { hidden: true });
     const ctrl = el("div.vtc-pull-controls", [rig, legend, runawayAlert, gauge, life, status, countBox, actions]);
+    const leafHit = showDamage && el("div.vs-leaf-hit", { role: "status", "aria-atomic": "true" });
+    if (leafHit) ctrl.append(leafHit);
+    let hitTimer;
+    function flashDamage({ cause, hpLoss }) {
+      clearTimeout(hitTimer);
+      const leaf = life.querySelector("img");
+      const burst = el("div.vs-leaf-burst", [
+        leaf?.cloneNode(),
+        el("div", [el("strong", "香りが飛んだ！"), el("span", `${cause}で葉HP −${hpLoss}％`)]),
+      ]);
+      leafHit.replaceChildren(burst);
+      hitTimer = setTimeout(() => leafHit.replaceChildren(), 2100);
+    }
     let panel, step, buttons = [], layer, poseTimer;
     let lastDeg = "", bestCue = 0;
     const rotatePointer = (at) => {
@@ -247,6 +275,7 @@ export const pullView = {
     }
     function exhale(detail) {
       clearPlume();
+      if (leafHit && detail.leafHit) flashDamage(detail.leafHit);
       const fullPlume = panel?.dataset.step === "pull";
       // 演出軽減時にも、次の一口まで今回の手応えを残す。残りの口数・提供の案内はそのまま。
       const ring = detail.rings === 2 ? "双煙" : detail.rings ? "煙の輪" : "";
@@ -359,6 +388,7 @@ export const pullView = {
       leave() {
         lights?.dispose();
         unmountMouthpiece?.();
+        clearTimeout(hitTimer);
         clearAlertTimers();
         clearPlume();
         document.removeEventListener("visibilitychange", leaveHiddenPull);
@@ -387,8 +417,10 @@ export const pullView = {
           renderPullLeaves(life, cs.leaf);
           if (versus && cs.leaf) {
             const hp = leafHpPercent(cs.leaf);
+            const loss = showDamage && versusLeafPenalty(cs.leaf);
             setData(life, "hp", `葉HP ${hp}%`);
-            setAttr(life, "aria-label", `葉のHPは残り${hp}%。${flavorLeafDescription(cs.leaf)}`);
+            if (showDamage) setData(life, "loss", loss ? `品質 −${loss}` : "");
+            setAttr(life, "aria-label", `葉のHPは残り${hp}%。${loss ? `完成品質マイナス${loss}点。` : ""}${flavorLeafDescription(cs.leaf)}`);
           }
         }
         setText(countNum, `${completed} / ${limit}`);

@@ -38,7 +38,7 @@ import { impact, exhale, smokeRing } from "./fx.js";
 import { coalCount } from "./coals.js";
 import { careCoalLimit, hasCareLid } from "./coal-capacity.js";
 import { mixColor, PULL_DIAL_CELLS, pullHeatGradient, pullRainbowGradient, pullRainbowStars, pullPlatinumSectors } from "./art.js";
-import { ensureFlavorLife, advanceTastingTime, leafDamageRatio, applyLeafDamage, leafDamageForPull, leafDamageForSwap, restoreLeafForInsurance } from "./flavor-life.js";
+import { ensureFlavorLife, advanceTastingTime, leafDamageRatio, leafHpPercent, versusLeafPenalty, applyLeafDamage, leafDamageForPull, leafDamageForSwap, restoreLeafForInsurance } from "./flavor-life.js";
 import { isCoal, useTournamentCoals, SUPPLIED_COAL } from "../core/coal-stock.js";
 import { makerMixProfile, nearRainbowSide, handlingFactor } from "./temperature-model.js";
 import { captureImpression, mixFinishLine } from "./mix-impression.js";
@@ -102,6 +102,9 @@ const dialSector = (p0, p1, r0 = DIAL.r0, r1 = DIAL.r1) =>
 const RAINBOW_MISS_MARGIN = .003;
 // 温度計の全長の3%を、吸い出しの虹1目盛りの基準にする。
 const RAINBOW_TEMPERATURE_PER_CELL = .03;
+// 水煙VSは適温の上端を少し越えた程度なら無傷。吸い終わった時の熱で判定する。
+const OVERHEAT_MARGIN = .03;
+const heatWear = (temp, upper) => temp >= DANGER_TEMP ? 2 : temp > upper + OVERHEAT_MARGIN ? 1 : 0;
 let dials = 0;
 export { LEAF_MAX } from "./flavor-life.js";
 /**
@@ -183,6 +186,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   if(state!==owner)return false;
   const tutorial = cs.mode === "tutorial";
   const pullLesson = tutorial && mode.store === "pull";
+  const versusPull = !mode.drift && usesVersusBalance(cs);
   const cellCount = PULL_DIAL_CELLS;
   const steamHits = mode.drift ? 0 : Math.max(0, Math.floor(Number(cs.steam?.hits) || 0));
   const pullCells = Array.from({ length: cellCount }, (_, i) => ({
@@ -343,7 +347,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     id: "pull", care: mode.drift, criticalRatio: criticalRatio(state, tutorial), thermometer, rigBonus, steamHits, design,
     min: mode.min, limit: MAX_PULLS, safeLimit, serveLabel: serveBtnLabel, cellCount, edges: [zones[0].to, zones[1].to],
     pos: 0, completed: 0, canPull: false, canServe: false, cue: false, draw: "", drawStatus: "",
-    word: "", tone: "", rainbowStops: [], platinumStops: [], runawayCells: [],
+    word: "", tone: "", rainbowStops: [], platinumStops: [], runawayCells: [], hotCells: [],
     pull: () => doPull(), deep: canDeep ? () => doPull(.83, true) : null, serve: () => finish(),
     /** 次の一口で葉が減る量。0 なら減らない。 */
     nextWear: () => pullWear(step.completed + 1),
@@ -877,13 +881,18 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         setTimeout(() => { runawayAlert.hidden = true; }, RUNAWAY_ALERT_MS);
       }
     }
+    // 星への吸着や白金の補助を反映した着地点で予告する。暴走は固有の警告を優先。
+    if (versusPull && direct) {
+      step.hotCells = moves.flatMap(({ cell, heat }, i) =>
+        !runawayCells?.includes(i) && heatWear(predictPullTemperature(cell.center, heat, false, coreTemp), ideal[1]) ? [i] : []);
+    }
     const runLen = runawayCells?.length || 0;
     let platSig = "";
     for (let i = 0; i < platinumStops.length; i++) {
       const p = platinumStops[i];
       platSig += (i ? ";" : "") + p[0] + "," + p[1] + "," + p[2];
     }
-    const stopsKey = `${rainbow ? rainbow[0] : -1}|${rainbow ? rainbow[1] : -1}|${platSig}|${runLen}`;
+    const stopsKey = `${rainbow ? rainbow[0] : -1}|${rainbow ? rainbow[1] : -1}|${platSig}|${runLen}|${step.hotCells}`;
     if (stopsKey !== lastStopsKey) {
       lastStopsKey = stopsKey;
       step.rainbowStops = rainbow ? [rainbow] : [];
@@ -940,15 +949,16 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       : Math.min(targetBands.ideal[1], high + RAINBOW_MISS_MARGIN);
   }
   // 吸いすぎと、調整の一口ごとにフレーバーが減る（flavor-life.js の careSip）。文字は出さず、ダメージの音と揺れ、葉の傷みで伝える（TH27・TH28）。
-  const damageLeaf = () => {
-    const wear = pullWear(pulls);
+  const damageLeaf = heatDamage => {
+    // 過熱と吸いすぎが重なっても、葉には大きい方の傷みだけを残す。
+    const wear = Math.max(pullWear(pulls), heatDamage);
     if (!wear) return;
     applyLeafDamage(cs.leaf, wear);
     // 傷んだ分だけ適温帯を取り直す。温度計側も同じダメージ量から細くなる。
     bands = temperatureBands(cs); ideal = bands.ideal;
     setBenchLeaf(cs, true);
     // 適温を合わせたときは成功の絵を保ち、消耗した葉だけで吸いすぎを示す。
-    if (pulls > safeLimit && !isIdealTemperature(T, bands)) { SE.hit(); shake(undefined, 380); }
+    if (heatDamage || (pulls > safeLimit && !isIdealTemperature(T, bands))) { SE.hit(); shake(undefined, 380); }
     if (cs.leaf.hp <= 0) fail("leaf");
   };
   // 吸いすぎ・過熱の吸い出しで、はじめが疲れる。針と成功帯にすぐ反映する（TH29）。
@@ -965,7 +975,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     const baseScore = attack ? Math.max(result.score, attackScore(pulls, safeLimit)) : result.score;
     // VSは提供時の虹か、1口目で虹に届いて最短の2口で適温提供した場合だけ満点候補。
     // 予告の星・初期温度・吸引途中の通過は数えず、従来の温度点と吸いすぎ減点は残す。
-    const cap = usesVersusBalance(cs) && !mode.drift && !isRainbowTemperature(temperature, bands)
+    const cap = versusPull && !isRainbowTemperature(temperature, bands)
       && !(firstRainbow && pulls === mode.min && result.inZone) ? 99 : 100;
     const score = Math.min(cap, baseScore + (criticals ? Math.min(SKILL_TUNING.criticalCap, criticals * SKILL_TUNING.critical) : 0));
     return { ...result, attackBand, attack, score };
@@ -998,6 +1008,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     if (state!==owner || failed || !running || drawing || finished || pulls >= MAX_PULLS || gameClock.paused) return;
     updateRainbowAim(true);
     const before = T;
+    const hpBefore = versusPull ? leafHpPercent(cs.leaf) : 0;
     // 針をセル中心に止め、虹の範囲内なら虹全体の中心に吸着させる。
     // 温度変化と芯の判定は actionAt で改めてセル中心にそろえる。
     const stopped = stopPosition(at);
@@ -1169,19 +1180,23 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
         step.lessonAdvice = advice;
         if (!direct) play.dataset.lessonAdvice = advice;
       }
-      const missedTarget = runawayLanding || (!atIdeal && Math.abs(T - center) > Math.abs(before - center));
+      // 暴走は既に葉を傷めた。途中の通過や、傷みで狭くなった帯では再判定しない。
+      const heatDamage = versusPull && !runawayLanding ? heatWear(T, ideal[1]) : 0;
+      const missedTarget = runawayLanding || heatDamage > 0 || (!atIdeal && Math.abs(T - center) > Math.abs(before - center));
       reactAudience(cs, missedTarget ? "bad" : "good",
         { text: runawayLanding ? "暴走マスで温度が乱れ 葉が傷んだ" : advice, force: runawayLanding || !!advice });
       sourceThermo?.pop(runawayLanding ? "!" : z.id === "keep" ? z.mark : isJust ? z.mark.repeat(2) : z.mark, z.id);
       if (overdone || T >= harshTemp) strain();
-      damageLeaf();
+      damageLeaf(heatDamage);
       if (failed) return;
       // 通過した帯や次の針の予告ではなく、葉の傷みまで反映した一口だけを祝う。
       const tone = runawayLanding ? "" : temperatureWord(T)[1];
-      if (pulls === 1 && !mode.drift && usesVersusBalance(cs)) firstRainbow = isRainbowTemperature(T, bands);
+      if (pulls === 1 && versusPull) firstRainbow = isRainbowTemperature(T, bands);
+      const hpLoss = versusPull ? hpBefore - leafHpPercent(cs.leaf) : 0;
       emit("pull-exhale", {
         temp: T, zone: bands.ideal, best: bands.optimal, danger: DANGER_TEMP, color: mixColor(cs.mix), last: pulls === MAX_PULLS, tone,
-        leafWear: tournamentFormat(cs) && mode.drift ? leafDamageRatio(cs.leaf) : 0,
+        leafWear: versusPull || (tournamentFormat(cs) && mode.drift) ? leafDamageRatio(cs.leaf) : 0,
+        leafHit: hpLoss > 0 ? { hpLoss, cause: runawayLanding ? "暴走" : heatDamage ? "過熱" : "吸いすぎ" } : null,
         dragonSmoke: dragonReady(), critical, rings: twin ? 2 : ringHit ? 1 : 0,
       });
       if (!mode.drift && !deep && !runawayLanding) {
@@ -1189,7 +1204,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
       }
       // 提供できる口数で温度の評価を出し切る。以降の一口は温度と葉の傷みで評価が変わる。
       // 口数の減点や温度を外した一口も、ランクが実際に下がるときだけヌールの対象。
-      publishDrawRank(nextProgress, { miss: overdone, rankMiss: overdone || missedTarget || (!mode.drift && pulls > 2) });
+      publishDrawRank(nextProgress, { miss: overdone || hpLoss > 0, rankMiss: overdone || missedTarget || (!mode.drift && pulls > 2) });
     } finally {
       stopBubbles();
       setBenchDraw(cs, null);
@@ -1580,7 +1595,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     if (failed === "burnt") cs.burnt = true;
     if (mode.store === "pull") { cs.pullDone = true; refreshBench(); }
     tickerSay(text.ticker);
-    const summary = [review?.()].filter(Boolean);
+    const summary = [versusPull && failed === "leaf" && "葉HP 0％　香りが抜け切った", review?.()].filter(Boolean);
     await resultCard(panel, { title: text.title, summary, lines: [text.line, `${pulls}回吸った`], holdUntilExit: holdFailedResult });
     return true;
   }
@@ -1620,12 +1635,16 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
     if (!direct) exhale(panel.closest?.(".bench") || panel, { color: mixColor(cs.mix), grand: inZone && (inRainbow || criticals > 0), quality: inZone ? "good" : T > ideal[1] ? "harsh" : "thin" });
     // CRN08・CRN03: ボタンを押す前に、出来（温度の一語）と、この温度がこの後どう効くかを読めるようにする
     const [servedWord] = temperatureWord(T);
+    const penalty = versusPull && versusLeafPenalty(cs.leaf);
+    const leafSummary = versusPull && (penalty
+      ? `葉HP ${leafHpPercent(cs.leaf)}％　完成品質 −${penalty}点`
+      : "葉HP 100％　香りを守り切った！");
     const careFollows = panel.closest?.(".bench")?.craftProgress?.phases.some(phase => phase.id === "care");
     await resultCard(panel, {
       title: context.title,
       // 攻めの帯の上積み（桜井式）は、畳まれた「詳しく見る」ではなくカードの表に出す（#095 ほめてやれ）。
       summary: [cs.pull.dragonSmoke && "龍の煙で総合評価が少し上昇",
-        context.summary, ...(renewal ? [`${servedWord}（${pulls}回吸った）${careFollows ? " この温度から調整が始まる" : ""}`] : []), attackLine, review?.()].filter(Boolean),
+        context.summary, ...(renewal ? [`${servedWord}（${pulls}回吸った）${careFollows ? " この温度から調整が始まる" : ""}`] : []), leafSummary, attackLine, review?.()].filter(Boolean),
       lines: [
         inRainbow && maker.rainbowBonus > 0 ? "OPの一撃！ 虹で完成品質アップ"
           : inRainbow ? "最適温に合わせられた" : inZone && bands.expressionWeight >= .999 ? "適温で 味の表情を整えられた" : inZone ? "適温に整えられた" : T > ideal[1] ? "少し熱いままだった" : "まだぬるかった",

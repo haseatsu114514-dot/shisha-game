@@ -2,7 +2,7 @@
 import { clamp } from "../core/util.js";
 
 const PRESET_MINUTES = Object.freeze([3, 5, 8]);
-export const steamPresets = cs => cs?.steamPresets ?? PRESET_MINUTES;
+export const steamPresets = cs => cs?.practiceKind === "versus" ? PRESET_MINUTES : cs?.steamPresets ?? PRESET_MINUTES;
 export const STEAM_MINUTE_STEP = 60;
 export const STEAM_SECOND_STEP = 10;
 export const MAX_STEAM_SECONDS = 10 * 60;
@@ -10,6 +10,8 @@ export const normalizeSteamSeconds = (seconds) => clamp(Math.round((Number.isFin
 
 export function steamSecondsOf(cs) {
   const seconds = cs?.steamSeconds ?? cs?.steam?.seconds ?? (cs?.steamMin != null ? cs.steamMin * 60 : (cs?.steam?.min ?? 5) * 60);
+  // 水煙VSは旧設定を読み込んでも、予測・回避・採点を同じ3択にそろえる。
+  if (cs?.practiceKind === "versus") return (PRESET_MINUTES.findLast(m => m * 60 <= seconds) ?? PRESET_MINUTES[0]) * 60;
   return Math.max(cs?.zeroSteam === true && cs?.mode !== "tutorial" ? 0 : 10, normalizeSteamSeconds(seconds));
 }
 
