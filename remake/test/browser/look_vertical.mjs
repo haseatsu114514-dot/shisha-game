@@ -7244,6 +7244,9 @@ await sourceStageSuite(part ? `look_vertical_${part}` : "look_vertical", async (
       assert(m.free.bottom <= m.notes.top + 1, `${context}: above .sv-title-notes`);
     };
     await page.emulateMedia({ reducedMotion: "reduce" });
+    // 縦長の端末も自動で画面を使い切るため、固定のX用は明示して確認する。
+    await page.locator(".sv-settings").tap();
+    await page.locator('.sv-sizing [data-size="x"]').tap();
     const initial = await measure();
     assert.equal(initial.label, "対戦モード");
     assertAligned(initial, "x-size");
