@@ -137,12 +137,24 @@ function sound(name) {
 // タイトルの最初のタップで iOS Safari の自動再生制限を同期的に解禁し、読込完了後に引き渡す。
 const earlyAudio = createEarlyAudioUnlock();
 let scene, bgm;
+// 対戦側の読込前でも音楽設定（なし／小さめ／ふつう）に合わせる。versus/bgm.js の復元と同じ読み方。
+function titleVolume() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("suien_remake_config") ?? "{}");
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) return 0;
+    if (saved.bgmVolume !== undefined
+      && !(Number.isFinite(saved.bgmVolume) && saved.bgmVolume >= 0 && saved.bgmVolume <= 1)) return 0;
+    if (saved.mute || saved.muted || history.state?.vsBgmSilent) return 0;
+    return saved.bgmVolume ?? .5;
+  } catch { return 0; }
+}
 function music(name) {
   scene = name;
-  bgm?.(name);
+  if (bgm) bgm(name);
+  // 対戦側がまだなら、タイトル曲だけ先に鳴らす（開いた瞬間の自動再生を試み、
+  // ブロックされたら最初の操作で鳴り始める）。準備完了後は同じ要素を引き継ぐ。
+  else if (name === "title") earlyAudio.playTitle("../assets/audio/bgm/bgm_vs_title.mp3", titleVolume());
 }
-// タイトル曲は最初の操作で対戦側の準備を始めてから鳴らす（自動再生制限のため初回は無音）。
-// 準備が終わる前に別の画面へ進んでいたら、prepare がその画面の曲を鳴らす。
 music("title");
 for (const type of ["pointerdown", "keydown"]) {
   addEventListener(type, () => { if (title.isConnected) prepare().catch(() => {}); },
