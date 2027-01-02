@@ -46,7 +46,7 @@
   width: 86px;
   min-height: 44px;
   font: 900 14px/1 var(--font);
-  background: #fffef9;
+  background: var(--vs-paper);
   color: var(--ink-night);
   clip-path: polygon(6% 4%, 100% 0, 94% 95%, 0 100%);
 }
