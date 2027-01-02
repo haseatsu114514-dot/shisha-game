@@ -281,6 +281,10 @@ def scan_file(path: Path, errors: list, warnings: list, *, current_names_only: b
 
         for term, fix in LEGACY_ERROR.items():
             if term in line:
+                # mukaiでの初対面。場面と話者は lint_dialogue.py でも検査する。
+                if (term == "ましろさん" and rel.as_posix() == "data/dialogue/ch3_double_apple.json"
+                        and line.strip() == '"text": "よろしくお願いします ましろさん"'):
+                    continue
                 errors.append(f"{rel}:{i}: 旧名 '{term}' → {fix}")
 
         if current_names_only:

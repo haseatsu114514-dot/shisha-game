@@ -231,6 +231,11 @@ def main() -> int:
 
         for dlg in data.get("dialogues", []) or []:
             did = dlg.get("dialogue_id", "?")
+            greeting = None
+            if path.name == "ch3_double_apple.json" and did == "ch3_mukai_arrival":
+                lines = dlg.get("lines") or []
+                greeting = next((line for prev, line in zip(lines, lines[1:])
+                                 if isinstance(prev, dict) and prev.get("flag") == "_met_mashiro"), None)
             for loc, ln in iter_lines(dlg):
                 if not isinstance(ln, dict):
                     continue
@@ -262,8 +267,11 @@ def main() -> int:
                 if not isinstance(text, str):
                     continue
 
+                # 初対面で呼び方を教わるまでの挨拶だけは「さん」付け。
+                first_greeting = (ln is greeting and sp == "hajime"
+                                  and text == "よろしくお願いします ましろさん")
                 for bad in BANNED_ERROR:
-                    if bad in text:
+                    if bad in text and not (bad == "ましろさん" and first_greeting):
                         errors.append(f"{where}: 旧名/旧設定 '{bad}' が混入")
                 if DA_RE.search(text):
                     errors.append(f"{where}: 略記「DA」は禁止（必ず「ダブルアップル」と書く）")

@@ -95,7 +95,7 @@
         { "speaker": "hajime", "face": "normal", "text": "……負けて来ても ですか" },
         { "speaker": "mukai_master", "face": "normal", "text": "棚の場所は 勝ち負けで変えない" },
         { "speaker": "", "face": "", "text": "ムカイさんはそれだけ言って コーヒーの豆を量りに載せた" },
-        { "speaker": "", "face": "", "text": "戸の向こうを 電車が通る グラスは 全部いつもの棚に収まっていた" }
+        { "speaker": "", "face": "", "text": "高架の上を 電車が通る グラスは 全部いつもの棚に収まっていた" }
       ]
     },
     {
@@ -206,7 +206,7 @@
         { "speaker": "volk", "face": "normal", "text": "……熱いか それとも 休んでいるだけか" },
         { "speaker": "", "face": "", "text": "客が首を振ると ヴォルクは炭に触れず 水のグラスだけを寄せた" },
         { "speaker": "volk", "face": "serious", "text": "数字は正常だ 直すのは 炭ではなかった" },
-        { "speaker": "hajime", "face": "normal", "text": "数字が合ってるのに 手を出さないんですね" },
+        { "speaker": "hajime", "face": "normal", "text": "数字が合ってるのに ちゃんと人を見るんですね" },
         { "speaker": "volk", "face": "normal", "text": "合っている時こそ 人を見る 数字は そのための道具だ" },
         { "speaker": "", "face": "", "text": "客はグラスを受け取り また窓の外を見た ヴォルクは手帳に一行だけ足した" }
       ]
@@ -520,7 +520,7 @@
         { "speaker": "volk", "face": "normal", "text": "席ごとに測った こっちは足元だけ冷える" },
         { "speaker": "hajime", "face": "normal", "text": "座った途端 分かりました" },
         { "speaker": "volk", "face": "normal", "text": "台の高さでは同じだ そっちしか測ってなかった" },
-        { "speaker": "hajime", "face": "normal", "text": "客が分かるのは 俺より早かったんですね" },
+        { "speaker": "hajime", "face": "normal", "text": "客が分かるのは ヴォルクさんより早かったんですね" },
         { "speaker": "volk", "face": "normal", "text": "ああ 客は座っている 俺はずっと立っていた" }
       ]
     },
@@ -542,7 +542,7 @@
         { "speaker": "volk", "face": "normal", "text": "袋を閉じてから量ってみてくれ" },
         { "speaker": "hajime", "face": "normal", "text": "……片方だけ 軽いです" },
         { "speaker": "volk", "face": "normal", "text": "空気を抜こうと押した 袋の端が 量りからはみ出して机に触れてる" },
-        { "speaker": "hajime", "face": "normal", "text": "量りより まず袋を広げた方がよさそうですね" },
+        { "speaker": "hajime", "face": "normal", "text": "量りより まず袋をたたんだ方がよさそうですね" },
         { "speaker": "volk", "face": "normal", "text": "ああ 今日は詰め直してから記録する" }
       ]
     },
@@ -670,7 +670,7 @@
         { "speaker": "", "face": "", "text": "湯呑みの間に 洞吹が布包みを置いた 今度こそ聞いた" },
         { "speaker": "hajime", "face": "normal", "text": "何を隠してるんですか" },
         { "speaker": "ayatori", "face": "smile", "text": "遅いよ もうバツつけちゃった" },
-        { "speaker": "", "face": "", "text": "布の下には 洞吹のノート 開いた頁の向こうから 紅茶の香りがした" },
+        { "speaker": "", "face": "", "text": "布の下には 洞吹のノート 開いたページの向こうから 紅茶の香りがした" },
         { "speaker": "hajime", "face": "normal", "text": "……今度は俺が当てていいですか この香り アールグレイですよね？" },
         { "speaker": "ayatori", "face": "normal", "text": "正解 さすがに 僕がいつも詰めてる葉は分かるか" },
         { "speaker": "ayatori", "face": "normal", "text": "柑橘が先で 茶があと 僕が詰めると ずっとその順番なんだよね" },

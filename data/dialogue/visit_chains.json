@@ -3625,7 +3625,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "若い男の手は速い 炭を置き 葉を詰めながら 何度も王煙楼の台を横目で見ている"
+          "text": "若い男の手は速い 葉を詰め 炭を置きながら 何度も王煙楼の台を横目で見ている"
         },
         {
           "speaker": "",
@@ -4108,7 +4108,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "うん ……でも袋ごと皿がついてきた"
+          "text": "うん ……でも皿ごとついてきた"
         },
         {
           "speaker": "naru",
@@ -4153,7 +4153,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "指をかける場所がないね"
+          "text": "指をかける場所がないですね"
         },
         {
           "speaker": "minto",
@@ -4168,7 +4168,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "……こうすると 葉っぱが裏に隠れるね"
+          "text": "……こうすると 葉っぱが裏に隠れますね"
         },
         {
           "speaker": "minto",
@@ -4188,12 +4188,12 @@
         {
           "speaker": "minto",
           "face": "normal",
-          "text": "見て ちょっと引くと 葉っぱが揃うんです♡"
+          "text": "見て ちょっと引くと 葉っぱが揃うの♡"
         },
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "最初から揃ってるより 触りたくなるね"
+          "text": "最初から揃ってるより 触りたくなりますね"
         },
         {
           "speaker": "minto",
@@ -4208,7 +4208,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "あ ここを持てばいいって分かるよ"
+          "text": "あ ここを持てばいいって分かりますよ"
         },
         {
           "speaker": "minto",
@@ -4428,7 +4428,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "あ ストローがこっちを向いてますね 手は届きませんけど"
+          "text": "あ ストローがこっちを向いてますね 手は伸ばしにくいですけど"
         },
         {
           "speaker": "ageha",
@@ -4553,7 +4553,7 @@
         {
           "speaker": "volk",
           "face": "normal",
-          "text": "見せるだけだと俺の説明が先になる 葉を開けてみるか"
+          "text": "見せるだけだと俺の説明が先になる 缶を開けてみるか"
         },
         {
           "speaker": "",
@@ -4789,7 +4789,7 @@
         {
           "speaker": "kumicho",
           "face": "normal",
-          "text": "閉めてくれた人は 最後の音を聞いてたんですな"
+          "text": "直してくれた人は 最後の音を聞いてたんですな"
         },
         {
           "speaker": "hajime",
@@ -4804,7 +4804,7 @@
         {
           "speaker": "kumicho",
           "face": "smile",
-          "text": "へい 次に会ったら 湯の音も聞いてもらいやす"
+          "text": "ええ 次に会ったら 湯の音も聞いてもらいやす"
         }
       ]
     },
@@ -5256,7 +5256,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "デスクの後ろに 低い写真立てが置いてあった"
+          "text": "デスクの奥に 低い写真立てが置いてあった"
         },
         {
           "speaker": "noor",
@@ -5653,7 +5653,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "浅い方を上にすると 皿より台に見えるかも"
+          "text": "浅い方を上にすると 皿より台に見えるかもしれません"
         },
         {
           "speaker": "master_hookah",

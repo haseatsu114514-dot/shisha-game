@@ -142,7 +142,7 @@
         {
           "speaker": "naru",
           "face": "smile",
-          "text": "お疲れ 今日の一台 いい煙だった",
+          "text": "お疲れ 昨日の一台 いい煙だった",
           "portrait": false
         },
         {
@@ -280,17 +280,7 @@
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "ああ 地元大会とは比べものにならない"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "参加者のレベルも 審査も 観客の数も 全部が一段上になる"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "レギュレーションも変わる 使えるフレーバーも増えるし 形式も相手も段違いだ"
+          "text": "ああ 地元とは別物だ 相手も客の数も一段上がる"
         },
         {
           "speaker": "hajime",
@@ -300,32 +290,7 @@
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "でだ やり方は二つある"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "一つは このまま地元で修行を続けること tonariで実戦経験を積むのは悪くない"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "俺も教えられることはまだある"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "もう一つは 会場エリアに通うこと あっちの店を回って 大会の空気を先に掴む"
-        },
-        {
-          "speaker": "sumi",
-          "face": "normal",
-          "text": "……まあ 今すぐ決めなくていい まだ準備期間はある"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "県大会 この街のシーシャ屋で始まった物語が 一段大きなステージへ向かおうとしている"
+          "text": "ここで腕を磨くか あっちの店を回って空気を掴むか やり方はお前が決めろ"
         },
         {
           "speaker": "hajime",

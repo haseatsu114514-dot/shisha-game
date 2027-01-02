@@ -9,6 +9,10 @@
 // あげは（chapters/ch2-story-data.js の agehaLaterScene）が先にこの形を始めた。締めくくりのある人は全員ここにいる（#3693）。
 import { ownsBondGift } from "./tool-skins.js";
 import { readDialogues } from "./chapter-data.js";
+import { tasteDistant } from "../daily/taste-distant.js";
+
+// はじめが味や香りを言い当てる回。回復までは通常の来店に戻し、未読の順を保つ。
+const TASTING_SCENES = new Set(["bond_after_adam_2", "bond_after_adam_4", "bond_after_minto_3", "bond_after_naru_2"]);
 
 export const BOND_AFTER_FILE = "bond_after";
 const FLAG = "_bond_after"; // { 人のID: [読んだ場面のID…] }
@@ -154,6 +158,7 @@ export function bondAfterNext(value, id) {
   if (!bondAfterEligible(value, id)) return null;
   const item = BOND_AFTER[id], read = readList(value, id);
   const story = item.scenes.find(scene => !read.includes(scene.id) && (!scene.requiresGift || ownsBondGift(value, id)));
+  if (story && TASTING_SCENES.has(story.id) && tasteDistant(value)) return null;
   if (story) return { kind: "story", scene: story.id };
   if (!item.shorts.length) return null;
   const shortCount = Number(value.flags?.[FLAG]?.[`${id}_short`]) || 0;

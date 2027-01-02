@@ -78,7 +78,8 @@ const mocks = {
   "remake/js/chapters/visit-chain-play.js": { chainVisitDue: async place => chainDue?.stage.place === place ? chainDue : null,
     playChainStage: async (due, read) => !!(await read(due.stage.id)) },
 };
-const REAL = ["remake/js/chapters/ch2-preparation.js", "remake/js/chapters/ch2-story.js", "remake/js/chapters/ch2-story-data.js", "remake/js/chapters/ch2-outings.js",
+const REAL = ["remake/js/chapters/ch2-preparation.js", "remake/js/daily/taste-distant.js", "remake/js/chapters/ch3-scenes.js",
+  "remake/js/chapters/ch2-story.js", "remake/js/chapters/ch2-story-data.js", "remake/js/chapters/ch2-outings.js",
   "remake/js/core/bond-after.js", "remake/js/core/ryuji-visit.js"]; // ♥5後の会話（#3693）の判定は実物。台本の読み込みは上の chapter-data の差し替えを使う
 const modules = new Map([["remake/js/core/state.js", statePort]]);
 async function moduleAt(p) {
