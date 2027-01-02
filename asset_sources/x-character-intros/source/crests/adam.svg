@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">
+  <title>アダム・二つの林檎を縫うEDENの蛇と八角</title>
+  <defs>
+    <g id="anise">
+      <path fill-rule="evenodd" d="M0 0Q-17-15 0-39Q17-15 0 0ZM0-8Q6-18 0-27Q-6-18 0-8Z"/>
+      <path d="M0-13L-2-17L0-21L2-17Z"/>
+    </g>
+    <g id="four">
+      <use href="#anise"/><use href="#anise" transform="rotate(90)"/>
+      <use href="#anise" transform="rotate(180)"/><use href="#anise" transform="rotate(-90)"/>
+    </g>
+    <g id="leaf">
+      <path fill-rule="evenodd" d="M0 0C8-59 68-33 107-67C79-31 56 10 0 0ZM9-6C53-35 76-26 88-51Q80-41 60-41Q12-35 9-6ZM18-6Q55-4 75-38Q62-26 40-22Z"/>
+      <path d="M15-8Q19-28 45-29L27-15L28-21ZM35-11L44-18L60-24Q58-16 35-11Z"/>
+      <path d="M4 8Q35 16 78-25Q36 21 4 8Z"/>
+    </g>
+    <path id="scale" d="M-6-5L0-1L6-5L0 6Z"/>
+  </defs>
+  <!-- 先の実はつや、手前の実は種と断面を見せる。葉も異なる向きにする。 -->
+  <path fill-rule="evenodd" d="M279 76C346 48 367 109 327 163C309 185 298 172 280 179C257 190 228 196 212 131C205 102 229 62 279 76ZM277 84C230 67 212 105 220 132C242 197 258 179 279 172C311 166 307 186 332 137C357 85 318 62 278 91Q291 84 310 83Q288 88 275 99Q263 91 243 91Q257 84 277 84Z"/>
+  <path d="M227 135Q216 91 251 97Q230 103 227 135ZM305 157Q336 128 326 106Q332 155 305 157ZM233 135Q230 113 243 113Z"/>
+  <path d="M271 96C276 53 279 39 262 22L273 16Q285 37 280 61L277 90Z"/>
+  <use href="#leaf" transform="translate(279 62) rotate(3) scale(.94 .86)"/>
+  <path fill-rule="evenodd" d="M101 216C48 176 14 224 48 297Q64 338 97 325Q147 355 179 296C202 242 184 206 101 216ZM98 224C54 187 22 231 55 300C76 339 81 308 101 319C134 337 157 315 173 289Q198 207 114 222L131 226Q110 235 93 226Z"/>
+  <path d="M98 224Q96 188 120 174L126 179Q104 188 105 225ZM69 191C35 185 27 177 14 137C52 179 68 128 95 213Q70 170 31 157L65 191L57 184Z"/>
+  <path d="M71 304C27 253 68 207 107 242C165 195 192 270 139 306Q178 249 143 235Q124 229 106 248C72 218 40 250 71 304Z"/>
+  <path d="M107 277Q92 269 92 252Q104 258 107 277ZM112 266Q116 248 131 245Q127 263 112 266ZM125 279Q138 269 149 273Q137 287 125 279ZM120 286Q132 297 124 309Q114 300 120 286ZM106 286Q99 301 80 299Q85 286 106 286ZM100 279Q80 286 72 266Q85 266 100 279Z"/>
+  <circle cx="112" cy="278" r="5" fill="none" stroke="#fff" stroke-width="2"/>
+  <!-- 蛇の背から腹までの幅と、鱗の刻みが尾に向かって細くなる。 -->
+  <path fill-rule="evenodd" d="M173 29C35 52 45 152 214 218C359 273 335 331 102 389C321 352 409 269 229 191C73 121 134 68 178 58Q183 73 208 56L242 55L240 46L210 24Q211 16 228 5L193 19ZM178 39C51 54 71 152 217 211C364 269 356 321 173 373C364 322 378 261 236 202C47 121 124 57 178 39ZM187 38L207 34L216 44L208 48ZM199 39L205 40L205 45ZM177 34L196 25L189 32Z"/>
+  <path d="M217 51L240 46L228 37L212 36L238 51ZM212 53Q225 71 247 60Q223 67 224 56ZM239 54Q258 69 262 89L255 77L253 88Q256 69 239 54Z"/>
+  <path d="M143 43Q155 21 193 10L176 24ZM165 57L188 41L178 55ZM179 52Q158 66 145 81Q159 75 188 69Z"/>
+  <g fill="none" stroke="#fff">
+    <path stroke-width="2.2" d="M158 28C68 38 19 118 151 197M156 77Q110 112 181 160M292 214C369 251 363 300 288 336M283 178Q331 194 345 147M128 374Q180 360 209 341M124 376L86 392L154 381"/>
+    <path stroke-width="4.8" stroke-dasharray="1.6 4" d="M329 288Q320 315 261 345M311 163Q348 134 330 99M51 260Q50 286 75 308"/>
+    <path stroke-width="1.8" d="M149 31Q107 31 79 63M227 22L246 34M174 45L149 55M111 201Q145 198 184 222M164 207L196 219M43 195Q63 195 79 204M22 164L52 179M245 103L262 101M192 225Q195 240 202 246M184 293Q163 339 131 342M91 338Q74 344 60 338M226 72Q248 65 267 71M300 79Q337 77 334 113"/>
+  </g>
+  <g>
+    <use href="#scale" transform="translate(141 50) rotate(61) scale(0.58)"/>
+    <use href="#scale" transform="translate(131 55) rotate(60) scale(0.77)"/>
+    <use href="#scale" transform="translate(121 61) rotate(50) scale(0.9)"/>
+    <use href="#scale" transform="translate(114 69) rotate(40) scale(0.96)"/>
+    <use href="#scale" transform="translate(108 79) rotate(22) scale(1.12)"/>
+    <use href="#scale" transform="translate(105 91) rotate(3) scale(1.23)"/>
+    <use href="#scale" transform="translate(105 103) rotate(-5) scale(1.12)"/>
+    <use href="#scale" transform="translate(108 114) rotate(-18) scale(1)"/>
+    <use href="#scale" transform="translate(113 124) rotate(-30) scale(0.97)"/>
+    <use href="#scale" transform="translate(119 134) rotate(-35) scale(0.9)"/>
+    <use href="#scale" transform="translate(125 142) rotate(-40) scale(0.84)"/>
+    <use href="#scale" transform="translate(133 150) rotate(-41) scale(0.84)"/>
+    <use href="#scale" transform="translate(142 158) rotate(-47) scale(0.9)"/>
+    <use href="#scale" transform="translate(151 165) rotate(-50) scale(0.88)"/>
+    <use href="#scale" transform="translate(160 171) rotate(-53) scale(0.82)"/>
+    <use href="#scale" transform="translate(169 177) rotate(-53) scale(0.8)"/>
+    <use href="#scale" transform="translate(178 183) rotate(-55) scale(0.78)"/>
+    <use href="#scale" transform="translate(187 188) rotate(-56) scale(0.74)"/>
+    <use href="#scale" transform="translate(196 193) rotate(-57) scale(0.73)"/>
+    <use href="#scale" transform="translate(205 197) rotate(-58) scale(0.7)"/>
+    <use href="#scale" transform="translate(214 201) rotate(-62) scale(0.65)"/>
+    <use href="#scale" transform="translate(223 205) rotate(-62) scale(0.62)"/>
+    <use href="#scale" transform="translate(232 209) rotate(-63) scale(0.6)"/>
+    <use href="#scale" transform="translate(240 213) rotate(-62) scale(0.56)"/>
+    <use href="#scale" transform="translate(248 217) rotate(-60) scale(0.51)"/>
+    <use href="#scale" transform="translate(256 221) rotate(-60) scale(0.44)"/>
+    <use href="#scale" transform="translate(263 224) rotate(-57) scale(0.4)"/>
+    <use href="#scale" transform="translate(270 227) rotate(-56) scale(0.35)"/>
+  </g>
+  <!-- 八角の実と果梗を、蛇の流れに添わせる。 -->
+  <g transform="translate(228 273) rotate(13) scale(.86)">
+    <use href="#four"/><use href="#four" transform="rotate(45)"/>
+  </g>
+  <g transform="translate(198 314) rotate(-16) scale(.48)">
+    <use href="#four"/><use href="#four" transform="rotate(45)"/>
+  </g>
+  <path d="M164 350Q249 318 263 283Q269 315 164 350ZM193 349Q272 325 273 283Q282 312 193 349Z"/>
+  <use href="#leaf" transform="translate(63 324) scale(-.54 -.74) rotate(-8)"/>
+  <use href="#leaf" transform="translate(330 198) rotate(-10) scale(.62 .78)"/>
+  <path d="M347 178Q325 209 263 194Q314 207 352 203L321 203Z"/>
+</svg>

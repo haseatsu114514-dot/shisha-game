@@ -1,0 +1,304 @@
+/* 通常は初版と同じ文字だけを読み込み、文章変更時は同梱の全文字版で補う。 */
+@font-face {
+  font-family: zenAll;
+  src: url(source/fonts/ZenOldMincho.woff2);
+  font-weight: 700;
+}
+@font-face {
+  font-family: gosAll;
+  src: url(source/fonts/ZenKakuGothicNew.woff2);
+  font-weight: 700;
+}
+@font-face {
+  font-family: memoAll;
+  src: url(source/fonts/KleeOne.ttf);
+  font-weight: 600;
+}
+@font-face {
+  font-family: zen;
+  src: url(source/fonts/Mincho.ttf);
+  font-weight: 700;
+}
+@font-face {
+  font-family: gos;
+  src: url(source/fonts/Sans.ttf);
+  font-weight: 700;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+body {
+  font:
+    700 40px zen,
+    zenAll;
+  color: #fffaed;
+  -webkit-font-smoothing: antialiased;
+}
+article {
+  width: 1120px;
+  height: 1280px;
+  background: #111520;
+  position: relative;
+  overflow: hidden;
+}
+img,
+.name,
+.word,
+.caption,
+.fog,
+.sketch,
+.bn,
+.paper,
+.halo {
+  position: absolute;
+  display: block;
+}
+.wall {
+  inset: 0;
+  width: 100%;
+  height: var(--bg-height);
+  object-fit: cover;
+  object-position: var(--bg-position);
+}
+.bn {
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(7, 8, 15, 0.82),
+    rgba(6, 7, 14, 0.69) 17%,
+    rgba(10, 9, 22, 0.04) 57%,
+    transparent 84%
+  );
+}
+.hero {
+  filter: drop-shadow(0 3px 5px #0b0a0e80) drop-shadow(-3px 8px 25px #0b081270);
+}
+.fog {
+  inset: 0;
+  background:
+    linear-gradient(0deg, #080612aa 30%, transparent 54%),
+    radial-gradient(ellipse 350px 246px at 140px 682px, rgba(5, 7, 16, 0.45), transparent);
+}
+.logo {
+  width: 204px;
+  left: 41px;
+  top: 562px;
+  filter: drop-shadow(0 2px 5px #0005);
+}
+.name {
+  top: 46px;
+  left: 70px;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  line-height: 1;
+  letter-spacing: 0.055em;
+  font-size: 138px;
+  text-shadow: 0 3px 16px #0b0d13a3;
+  line-break: strict;
+}
+.name div {
+  line-height: 1.23;
+}
+.name div + div {
+  padding-top: 0.44em;
+}
+.name div rt {
+  font-size: 24px;
+}
+rt {
+  font-size: 30px;
+  letter-spacing: 0.04em;
+  text-align: center;
+  ruby-align: center;
+  line-height: 1.18;
+}
+i {
+  display: inline-block;
+  height: 0.26em;
+}
+b {
+  text-combine-upright: all;
+}
+.paper,
+.halo {
+  top: 650px;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  clip-path: var(--cut);
+  background: #fbf5eb;
+}
+.halo {
+  transform: translate(-1px, -4px);
+  background: #eddfc9cc;
+}
+.sketch {
+  bottom: 106px;
+  left: 19px;
+  transform: scale(0.876);
+  transform-origin: 50% 96%;
+  width: 414px;
+  height: 518px;
+  mask-image:
+    linear-gradient(90deg, transparent, black 1%, black 99%, transparent),
+    linear-gradient(0deg, transparent, black 1%, black 99%, transparent);
+  mask-composite: intersect;
+}
+.sketch img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.caption {
+  top: 766px;
+  height: 413px;
+  left: 462px;
+  width: 618px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: #241f21;
+}
+.role {
+  font-size: 38px;
+  color: var(--ink);
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.crest {
+  margin-left: -5px;
+  width: 67px;
+  height: 67px;
+  flex-shrink: 0;
+  background: var(--ink);
+  mask: var(--crest) center/contain no-repeat;
+}
+.bio {
+  font:
+    700 39px/1.51 zen,
+    zenAll;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  margin-top: 10px;
+}
+.word {
+  font-size: 60px;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  position: relative;
+  white-space: nowrap;
+  color: var(--ink);
+  margin-bottom: 20px;
+}
+.word div + div {
+  padding-left: 0.51em;
+}
+.tasted .caption {
+  left: 459px;
+  width: 620px;
+}
+.tasted .word {
+  font-size: 56px;
+  margin-bottom: 8px;
+  line-height: 1.16;
+  letter-spacing: 0.02em;
+}
+.tasted .bio {
+  margin-top: 5px;
+  font-size: 38px;
+  line-height: 1.37;
+}
+.taste {
+  display: flex;
+  align-items: baseline;
+  gap: 19px;
+  margin: 11px 0 0;
+  white-space: nowrap;
+  line-height: 1.24;
+}
+.taste label {
+  font-size: 29px;
+  font-family: gos, gosAll;
+  color: #564d49;
+  letter-spacing: 0.005em;
+  flex-shrink: 0;
+}
+.taste strong {
+  font-size: 42px;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+  line-height: 1.22;
+}
+.taste small {
+  font-size: 0.7em;
+}
+@font-face {
+  font-family: memo;
+  src: url(source/fonts/Notes.ttf);
+  font-weight: 600;
+}
+.tasted .crest {
+  width: 58px;
+  height: 58px;
+}
+.fact {
+  position: absolute;
+  left: 43px;
+  right: 41px;
+  bottom: 13px;
+  height: 81px;
+  border-top: 2px dashed color-mix(in srgb, var(--ink) 40%, transparent);
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.fact span {
+  font:
+    600 38px/1.2 memo,
+    memoAll;
+  letter-spacing: 0.01em;
+  -webkit-text-stroke: 0.45px;
+  color: #302724;
+}
+.fact label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: 0;
+  font:
+    700 31px/1.2 zen,
+    zenAll;
+  letter-spacing: 0.04em;
+  transform: rotate(-3deg);
+  z-index: 1;
+  flex-shrink: 0;
+}
+.fact label:after {
+  z-index: -1;
+  position: absolute;
+  content: "";
+  bottom: -3px;
+  left: 33px;
+  right: -7px;
+  height: 15px;
+  background: var(--ink);
+  opacity: 0.12;
+  clip-path: polygon(3% 0, 100% 18%, 98% 90%, 0 95%, 3% 56%, 0 55%);
+}
+.fact svg {
+  width: 35px;
+  height: 38px;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}

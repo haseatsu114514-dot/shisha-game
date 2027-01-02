@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">
+  <title>ヌール・ザイン・ムハンマド　夕刻の砂丘を映すサングラスとサンドボード</title>
+  <defs>
+    <g id="lens">
+      <path d="M-19 -35C-53 -49 -148 -54 -157 -23C-166 12 -145 64 -107 62C-59 59 -8 0 -9 -17Q-9 -31 -19 -35M-22 -30C-55 -41 -144 -49 -151 -21C-159 18 -139 60 -106 56C-65 51 -1 -18 -22 -30" fill-rule="evenodd"/>
+      <path d="M-143 -4Q-153 52 -104 47Q-139 43 -143 -4M-158 -17H-170V-29L-149 -32Z"/>
+      <circle cx="-164" cy="-24" r="2.5"/>
+    </g>
+    <g id="binding">
+      <path d="M-20 -14C-20 -46 17 -49 21 -14H14Q1 -40 -10 -14ZM-26 -14H26V-9H-26Z"/>
+      <path d="M-13 -15L9 -36M-5 -13L15 -31M-15 -25L-4 -14M-11 -32L7 -14" stroke="#fff" fill="none" stroke-width="1.8"/>
+    </g>
+    <g id="frond">
+      <path d="M0 0C23 -36 71 -14 81 6C67 -5 55 -5 44 -5L57 -2L38 -2L46 3L31 -2L36 4L23 -2L26 4L18 0L20 5L9 0Z"/>
+      <path d="M11 -6Q34 -37 66 -12Q34 -31 11 -6"/>
+    </g>
+    <g id="dune">
+      <path d="M0 -44L-8 -21L0 -12L8 -21ZM0 -31L-3 -22L0 -18L3 -22Z" fill-rule="evenodd"/>
+      <circle cy="-10" r="1.8"/>
+      <path d="M-17 -23L-10 -24L0 -40L10 -24L17 -23" fill="none" stroke="#fff" stroke-width="1.5"/>
+    </g>
+    <g id="oasis">
+      <use href="#dune"/>
+      <use href="#dune" transform="rotate(45)"/>
+      <use href="#dune" transform="rotate(90)"/>
+      <use href="#dune" transform="rotate(135)"/>
+    </g>
+    <g id="rose">
+      <use href="#oasis"/>
+      <use href="#oasis" transform="rotate(180)"/>
+      <circle r="5"/>
+    </g>
+  </defs>
+  <g transform="translate(195 173) rotate(-9)">
+    <use href="#lens"/>
+    <use href="#lens" transform="scale(-1 1)"/>
+    <path d="M-103 -46Q0 -67 103 -46Q0 -56 -103 -46M-34 -38H34V-32H-34M-19 -8Q0 -27 19 -8L13 2Q0 -15 -13 2Z"/>
+    <path d="M-140 10C-94 -25 -72 30 -35 1C-62 34 -103 -12 -140 10M-133 16Q-105 -3 -55 21Q-91 9 -115 24Q-106 15 -133 16M-122 29Q-91 32 -74 26Q-92 44 -115 36Z" fill-rule="evenodd"/>
+    <path d="M-113 6Q-98 -29 -67 -15Q-53 -9 -51 4Q-67 -7 -73 -7Q-103 -11 -113 6M-123 -3L-132 -4L-124 -9M-114 -16L-124 -24L-108 -22M-98 -22L-92 -29L-90 -23M-70 -22L-68 -30L-62 -20M-52 -15L-41 -20L-46 -10"/>
+    <path d="M34 1Q80 -30 144 -6Q93 -21 44 9M57 17Q84 -10 133 -4Q87 -3 64 22M71 27Q111 -7 139 1Q106 2 79 33M85 37Q117 29 142 11Q123 38 85 37M116 34Q127 32 137 22M38 -25L72 -27L45 -21M60 -18L129 -28L97 -32Z"/>
+  </g>
+  <use href="#rose" transform="translate(201 226) rotate(-16) scale(.92)"/>
+  <use href="#rose" transform="translate(169 52) scale(.7)"/>
+  <g fill="none" stroke="#fff" stroke-width="1.9">
+    <circle cx="201" cy="226" r="30"/>
+    <path d="M155 52Q179 25 208 28Q235 32 247 50M72 262Q118 267 174 236M243 212Q285 221 323 194M120 327Q246 298 362 250M135 360L307 300"/>
+    <path d="M117 115Q144 74 197 80M196 80Q226 47 287 34M140 66Q195 97 240 40M305 54Q352 53 383 106M277 229Q331 220 361 176" stroke-dasharray="2.6 4"/>
+  </g>
+  <g transform="translate(87 79) rotate(-17) scale(.73) translate(0 10)">
+    <path d="M-1 -7Q-22 27 1 69L13 71Q-9 34 5 -6M-3 10L3 17L-4 12M-6 24L2 28L-9 26M-5 38L3 44L-7 40M-3 50L6 55L-5 52" fill-rule="evenodd"/>
+    <use href="#frond" transform="rotate(-12)"/>
+    <use href="#frond" transform="rotate(-47) scale(.83)"/>
+    <use href="#frond" transform="rotate(15) scale(.9 .66)"/>
+    <use href="#frond" transform="scale(-.83 .89) rotate(-19)"/>
+    <use href="#frond" transform="scale(-.92 .99) rotate(20)"/>
+    <use href="#frond" transform="scale(-.79 .82) rotate(61)"/>
+  </g>
+  <path d="M154 103C217 102 261 42 370 65Q263 52 241 90Q327 57 376 83C277 61 250 116 154 103M203 101Q239 90 264 72Q220 88 203 101" fill-rule="evenodd"/>
+  <path d="M168 83Q196 65 245 58Q212 75 168 83M142 102Q165 89 174 93M247 47Q279 25 339 54Q293 38 247 47"/>
+  <g transform="translate(213 285) rotate(-16)">
+    <path d="M-167 -24Q-145 -8 -112 -8H120Q159 -8 171 -36Q170 6 120 8H-121Q-151 8 -167 -24M-119 -5H129Q139 -5 152 -12Q143 2 119 2H-121Q-143 -1 -145 -9Q-130 -5 -119 -5" fill-rule="evenodd"/>
+    <use href="#binding" transform="translate(-59 0)"/>
+    <use href="#binding" transform="translate(59 0)"/>
+    <path d="M-141 16Q19 11 121 16Q157 16 170 -4Q151 26 110 27L-70 18L-22 17ZM-108 24Q27 24 73 37Q46 38 -43 52L34 34L-136 51L-50 36L24 32Z"/>
+    <path d="M-71 57Q81 31 132 34Q101 40 49 56Q92 47 159 45Q49 56 -22 81L42 54L96 38ZM61 75Q84 63 148 54Q99 73 61 75"/>
+    <path d="M-173 16l14 7 -8 3M-146 37l26 -4 -18 9M-160 1l19 8 -13 2"/>
+    <circle cx="173" cy="13" r="3"/>
+    <circle cx="162" cy="24" r="2"/>
+    <circle cx="151" cy="27" r="4.5"/>
+  </g>
+</svg>

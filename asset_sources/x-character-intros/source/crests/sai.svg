@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">
+  <title>六角サイ・六面ダイスとシナリオから現れる城</title>
+  <defs>
+    <g id="realm">
+      <!-- 六角の真鍮ピンを外枠に、シナリオの舞台を本から立ち上げる -->
+      <path d="M200 8L43 99V247L47 239V102L200 13Z M50 298L200 393L200 387L50 295Z"/>
+      <path d="M166 37L58 101V222M123 79L66 111V143M40 100L28 107V205M40 193H33V121M40 218L28 231V252L40 240Z
+        M57 307L177 383M49 310L104 346M80 334L111 354" fill="none" stroke="#fff" stroke-width="2.5"/>
+      <path d="M59 82L71 75V55L59 61Z M119 47L143 15L143 32Z M155 26L167 12V21Z"/>
+      <clipPath id="castle-bound"><path d="M0 0H179V142L131 170V242L64 219H0Z"/></clipPath>
+      <g clip-path="url(#castle-bound)">
+      <g transform="translate(55 165)">
+        <path d="M21 -17V-45H31V-37H40V-45H50V-37H59V-45H69V-17L63 -9V44L38 25L27 27V-9Z M28 -24H62V-32H28Z M33 1V21L43 20L57 29V-11H33Z" fill-rule="evenodd"/>
+        <path d="M41 14V1L45 -5L49 1V19ZM12 39V16L24 -2V27Z"/>
+        <path d="M59 38L78 17V-49L88 -59L98 -49V59Z M83 -46L88 -51L93 -46V48L83 40ZM61 -50L88 -94L110 -50L88 -76Z" fill-rule="evenodd"/>
+        <path d="M71 -41V12M106 -39V64M111 -48L116 -42V-17M88 -92V-108L74 -101L88 -98" stroke="#fff" stroke-width="2.5" fill="none"/>
+        <path d="M87 -24L88 -32L89 -24V11L87 10Z" fill-rule="evenodd"/>
+      </g>
+      <path d="M77 214L79 196L106 209L105 229L100 210L84 203Z M116 222L126 216V235L115 232Z"/>
+      </g>
+      <path d="M63 234Q124 216 200 284V344Q127 278 24 289L37 283Q131 279 196 336V287Q130 226 63 234Z"/>
+      <g fill="none" stroke="#fff" stroke-width="2.1">
+        <path d="M187 295Q131 239 55 241L24 277Q103 254 186 315M179 297Q124 250 31 258L11 282L19 279M116 248Q88 237 46 249"/>
+        <path d="M28 294Q99 271 194 344M40 296Q116 281 186 345M185 357L155 332L172 353Z"/>
+      </g>
+      <path d="M55 264Q112 241 163 291Q112 253 55 264Z M19 290L31 303L10 310Z"/>
+    </g>
+  </defs>
+  <g transform="translate(8 8) scale(.96)">
+  <use href="#realm"/><use href="#realm" transform="translate(400) scale(-1 1)"/>
+  <path d="M200 37L228 86L200 74L172 86Z M200 49L186 75L200 67L214 75Z" fill-rule="evenodd"/>
+  <path d="M199 20H201V40H199Z M184 88L200 81L216 88V139L209 135V92L200 87L191 92V135L184 139Z M197 128V98L200 93L203 98V128Z"/>
+  <g transform="translate(200 207)">
+    <path d="M0 -70L61 -35V35L0 70L-61 35V-35Z M0 -63L-55 -31V31L0 63L55 31V-31Z" fill-rule="evenodd"/>
+    <path d="M0 -50L43 -25V25L0 50L-43 25V-25Z M-43 -25L0 0L43 -25M0 0V50" fill="none" stroke="#fff" stroke-width="3.5"/>
+    <g transform="translate(0 -25) scale(1 .65)"><circle cx="17" r="6"/><circle cx="-17" r="6"/><circle cy="-15" r="6"/><circle cy="15" r="6"/></g>
+    <g transform="translate(-22 12) matrix(.86 .5 0 1 0 0)">
+      <circle cx="-10" cy="-13" r="4.5"/><circle cx="-10" r="4.5"/><circle cx="-10" cy="13" r="4.5"/>
+      <circle cx="10" cy="-13" r="4.5"/><circle cx="10" r="4.5"/><circle cx="10" cy="13" r="4.5"/>
+    </g>
+    <g transform="translate(22 12) matrix(.86 -.5 0 1 0 0)">
+      <circle cx="-10" cy="12" r="5"/><circle r="5"/><circle cx="10" cy="-12" r="5"/>
+    </g>
+  </g>
+  <path d="M200 339L190 348L200 376L210 348Z M200 344L194 349L200 364L206 349Z" fill-rule="evenodd"/>
+  </g>
+</svg>

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="#fff">
+  <title>エミル・トプハーネの職人の時を刻む振り子時計とチューリップ</title>
+  <defs>
+    <g id="hour">
+      <path d="M-2-62H2V-45H-2ZM-4-64H4V-62H-4ZM-4-45H4V-43H-4Z"/>
+      <use href="#minute"/>
+    </g>
+    <g id="minute">
+      <path d="M-7-65L-6-60M-14-64L-12-57M-20-62L-18-57M-27-60L-24-53" fill="none" stroke="#fff" stroke-width="1.7"/>
+    </g>
+    <g id="quarter">
+      <use href="#minute"/><use href="#hour" transform="rotate(30)"/><use href="#hour" transform="rotate(60)"/>
+    </g>
+    <g id="tulip">
+      <path d="M0 0C-3-11-29 0-28-53Q-24-42-13-40Q-22-31-5-22C-15-38-3-52 0-72Q3-52 13-40Q9-32 5-22Q22-31 13-40Q24-42 28-53C29 0 3-11 0 0ZM-20-34Q-23-16-6-11Q-12-21-20-34ZM20-34Q23-16 6-11Q12-21 20-34ZM0-17Q7-32 0-54Q-7-32 0-17Z" fill-rule="evenodd"/>
+      <path d="M-16-43Q-23-61-31-60Q-10-59-16-43M16-43Q23-61 31-60Q10-59 16-43"/>
+    </g>
+    <g id="gear">
+      <circle r="14" fill="none" stroke="#fff" stroke-width="5"/>
+      <circle r="19" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="5.99 5.95"/>
+      <path d="M-2-14H2V14H-2ZM-14-2H14V2H-14Z"/>
+    </g>
+    <g id="chain" stroke="#fff" stroke-width="2" fill="none">
+      <path d="M0 0V76" stroke-dasharray="8 4"/>
+      <path d="M-3 2H3V11H-3ZM-3 15H3V24H-3ZM-3 28H3V37H-3ZM-3 41H3V50H-3ZM-3 54H3V63H-3ZM-3 67H3V76H-3Z"/>
+    </g>
+    <g id="bob">
+      <path fill-rule="evenodd" d="M0-5Q4-5 7 1L5 9Q17 13 4 40L0 54L-4 40Q-17 13-5 9L-7 1Q-4-5 0-5ZM-2 2V6H2V2ZM-2 13Q-8 18-2 35ZM2 13Q8 18 2 35Z"/>
+    </g>
+    <g id="case">
+      <path d="M197 75C173 35 104 93 95 28C102 50 112 57 137 54C161 49 188 57 197 75M172 60Q116 74 111 108Q118 66 159 61Z"/>
+      <path d="M110 24C112 54 136-22 159 42Q145 14 132 35Q110 55 110 24M121 43C137 50 145 37 154 40Q135 54 121 43" fill-rule="evenodd"/>
+      <path d="M102 49Q98 67 114 77Q107 60 115 66Q128 75 118 82L100 83Q104 64 88 58Q101 61 102 49M96 91Q108 100 120 91V98Q108 108 96 98Z"/>
+      <path d="M98 104Q106 109 116 104L114 201L109 209L109 113L103 113L102 201L98 206ZM94 211L115 204L118 211L101 217ZM110 216Q124 236 153 234Q126 241 104 226L108 233L100 241L98 219Z"/>
+      <path d="M119 189Q141 219 184 218Q149 229 133 211L137 224C126 219 116 210 119 189M148 224Q173 229 198 215L197 226L165 239L185 225L149 236Z"/>
+      <g fill="none" stroke="#fff">
+        <path stroke-width="1.9" d="M90 75Q90 93 111 89Q153 81 168 67M125 103V181M119 110V190M92 109V204M85 121H94M85 190H94M91 205Q74 230 102 249Q107 253 112 247Q118 237 109 240M133 222Q146 253 190 224M150 247Q181 245 192 233M148 283Q162 256 178 253"/>
+        <path stroke-width="2.4" stroke-dasharray="1.4 4" d="M106 116V196M95 80V71M121 208Q132 225 157 225M159 242L186 238"/>
+      </g>
+      <path d="M166 34C150 50 167 58 197 69Q171 56 166 34M121 19Q146 6 160 25Q153 2 121 19M167 250Q145 251 140 272Z"/>
+      <path d="M174 263Q145 304 150 330Q150 304 159 302L160 291Z"/>
+      <path d="M173 252Q136 270 134 329Q140 281 173 252M137 302Q111 336 156 373Q126 340 137 302M153 355Q180 372 193 386Q160 379 153 355"/>
+      <use href="#chain" x="110" y="251"/>
+      <use href="#bob" x="110" y="325"/>
+      <use href="#gear" transform="translate(129 252) scale(.5)"/>
+      <use href="#tulip" transform="translate(154 357) rotate(-27) scale(.36)"/>
+    </g>
+  </defs>
+  <use href="#case"/>
+  <use href="#case" transform="translate(400 0) scale(-1 1)"/>
+  <use href="#tulip" transform="translate(200 68) scale(.82)"/>
+  <g transform="translate(200 145)">
+    <circle r="73" stroke="#fff" fill="none" stroke-width="5.5"/>
+    <circle r="68" stroke="#fff" fill="none" stroke-width="1.8"/>
+    <circle r="39" stroke="#fff" fill="none" stroke-width="2" stroke-dasharray="1.7 4.7"/>
+    <use href="#quarter"/><use href="#quarter" transform="rotate(90)"/>
+    <use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
+    <g fill="none" stroke="#fff" stroke-width="2.65">
+      <path d="M-9-59L-2-45M-2-59L-9-45M3-60V-45M8-60V-45"/>
+      <path d="M45-5H60M45 0H60M45 5H60"/>
+      <path d="M-7 45V60M-2 60L2 45L7 60"/>
+      <path d="M-45 6H-60M-45 1L-60-6M-45-6L-60 1"/>
+    </g>
+    <path d="M-1-7Q-32-14-32-30Q-15-30-1-7ZM-25-26L-19-16L-11-13ZM3-6L43-22L8 0ZM-5 6L-19 15L-13 8Z" fill-rule="evenodd"/>
+    <circle r="8" stroke="#fff" stroke-width="4" fill="none"/>
+    <circle r="2.8"/>
+    <use href="#gear" transform="translate(0 24) scale(.44)"/>
+  </g>
+  <g transform="rotate(3 200 220)">
+    <path d="M191 220H209L205 243H195ZM197 236L196 291H204L203 236Z"/>
+    <path d="M191 233V278Q186 289 200 291Q214 289 209 278V233M190 240H210M190 244H210" fill="none" stroke="#fff" stroke-width="2"/>
+    <g transform="translate(200 321)">
+      <circle r="32" fill="none" stroke="#fff" stroke-width="5"/>
+      <circle r="26" fill="none" stroke="#fff" stroke-width="1.8" stroke-dasharray="2.4 3.5"/>
+      <use href="#tulip" transform="translate(0 20) scale(.61)"/>
+      <path d="M-8 34Q-17 40-4 47L0 51L4 47Q17 40 8 34Q0 45-8 34"/>
+    </g>
+  </g>
+</svg>
