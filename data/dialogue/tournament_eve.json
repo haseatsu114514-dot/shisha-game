@@ -112,11 +112,11 @@
     {
       "dialogue_id": "ch4_night_talk",
       "lines": [
-        {"speaker": "hajime", "face": "normal", "text": "なるさん 明日 俺の台 そっちから見えますよね"},
+        {"speaker": "hajime", "face": "normal", "text": "なる 明日 俺の台 そっちから見えるよね"},
         {"speaker": "naru", "face": "normal", "text": "ああ 俺の台も丸見えだぞ"},
-        {"speaker": "hajime", "face": "smile", "text": "見ますよ 今度は 俺も隠すとこないですから"},
+        {"speaker": "hajime", "face": "smile", "text": "見るよ 今度は 俺も隠すとこないから"},
         {"speaker": "naru", "face": "smile", "text": "じゃあ 先に目ぇそらしたほうが負けな"},
-        {"speaker": "hajime", "face": "surprise", "text": "それじゃ二人とも作れないですよ"}
+        {"speaker": "hajime", "face": "surprise", "text": "それじゃ二人とも作れないよ"}
       ]
     },
     {

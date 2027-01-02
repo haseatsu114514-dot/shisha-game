@@ -733,7 +733,7 @@
         { "speaker": "", "face": "", "text": "カウンターには 紙のおしぼりが並んでいた" },
         { "speaker": "naru", "face": "normal", "text": "開け口どっちに向ける？ 客の右？" },
         { "speaker": "hajime", "face": "normal", "text": "右にすると 俺は楽だけど" },
-        { "speaker": "naru", "face": "normal", "text": "俺もそう思ってた 左手の客が 毎回ひっくり返すまでな" },
+        { "speaker": "naru", "face": "normal", "text": "俺もそう思ってた 左利きの客が 毎回ひっくり返すまでな" },
         { "speaker": "hajime", "face": "normal", "text": "じゃあ こっちは端を折って分かるようにしよう" },
         { "speaker": "naru", "face": "smile", "text": "親指でつまめるな ……これなら向きは任せられる" }
       ]
@@ -854,7 +854,7 @@
         { "speaker": "", "face": "", "text": "SHISHARKの壁で 水の模様が揺れていた" },
         { "speaker": "samechan", "face": "normal", "text": "お主 いつもより海が浅いと思わんか" },
         { "speaker": "hajime", "face": "normal", "text": "足元が明るいです" },
-        { "speaker": "samechan", "face": "normal", "text": "うむ 卓の上だけ明るくすると 足が怖いと聞いての" },
+        { "speaker": "samechan", "face": "normal", "text": "うむ 卓の上だけ明るくすると 足元が怖いと聞いての" },
         { "speaker": "hajime", "face": "normal", "text": "海の底でつまずくの ちょっと嫌ですね" },
         { "speaker": "samechan", "face": "smile", "text": "じゃから椅子の脚まで照らした 無事 着席じゃ" }
       ]
@@ -964,7 +964,7 @@
         { "speaker": "", "face": "", "text": "EDENの棚で 赤い箱が一つだけ横を向いていた" },
         { "speaker": "adam", "face": "normal", "text": "同志よ なぜあれだけ横か分かるか" },
         { "speaker": "hajime", "face": "normal", "text": "ラベルが剥がれたんですか？" },
-        { "speaker": "adam", "face": "normal", "text": "裏の方が 林檎の絵が大きい" },
+        { "speaker": "adam", "face": "normal", "text": "横の方が 林檎の絵が大きい" },
         { "speaker": "hajime", "face": "normal", "text": "……それで全部横にしないのが不思議です" },
         { "speaker": "adam", "face": "smile", "text": "客に読ませるものも要る 俺が見る箱はあれだ" }
       ]
@@ -1318,7 +1318,7 @@
     {
       "dialogue_id": "ch5_tonari_tsumugi_f",
       "lines": [
-        { "speaker": "", "face": "", "text": "つむぎは温かい布巾を 両手で絞った" },
+        { "speaker": "", "face": "", "text": "つむぎは温かいおしぼりを 両手で絞った" },
         { "speaker": "tsumugi", "face": "normal", "text": "……これ すぐ冷たくなります ……もっと もつと思ってました" },
         { "speaker": "hajime", "face": "normal", "text": "配る分だけ 出しておこうか" },
         { "speaker": "tsumugi", "face": "normal", "text": "……はい 席に着く人 見てから 絞ります" },
@@ -1508,7 +1508,7 @@
         { "speaker": "", "face": "", "text": "王煙楼は画面を少し下へ向けた" },
         { "speaker": "master_hookah", "face": "normal", "text": "ここに 道具より先に布を置くことにした" },
         { "speaker": "hajime", "face": "normal", "text": "水が落ちるからですか" },
-        { "speaker": "master_hookah", "face": "normal", "text": "ああ 拾いに行く間に 客の手が濡れてね" },
+        { "speaker": "master_hookah", "face": "normal", "text": "ああ 取りに行く間に 客の手が濡れてね" },
         { "speaker": "hajime", "face": "normal", "text": "最初から置いてあれば取れますね" },
         { "speaker": "master_hookah", "face": "smile", "text": "私が届くところより 客の手の近くがいい" }
       ]
