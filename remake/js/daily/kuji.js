@@ -392,7 +392,8 @@ function showLineup(g, box, initial) {
     const list = rankItems(box, rank).sort((a, b) => priority(b) - priority(a));
     const items = list.map(({ p, i, gear, kind }) => {
       const skinInfo = p.type === "skin" && skinPrizeStatus(p, rest[i]);
-      const charBonusId = resolveCharBonus(p), charTip = charBonusId && charTipView(charBonusId);
+      // 引き終わったセットには、次に付くはずの復刻の柄を出さない。
+      const charBonusId = rest[i] ? resolveCharBonus(p) : null, charTip = charBonusId && charTipView(charBonusId);
       const coal = isCoal(p.equipId);
       const price = gear && forSale(gear, state.chapter) && gear.buy_price > 0
         ? `${coal ? "1箱" : "定価"} ${yen2(gear.buy_price)}` : flavorValueText(p);
