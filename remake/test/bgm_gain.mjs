@@ -211,3 +211,68 @@ for (const resume of [audio.applyVolumes, () => audio.unlockAudio({ warm: false 
   assert.equal(raw, "{", "読めない本編設定を上書きしない");
   console.log("[VS BGM level] PASS: 音楽設定が保存され、中間の値は近い段で表示される");
 }
+
+// タイトル曲は対戦側の読込前に開いた瞬間の再生を試み、ブロックされたら最初の操作で鳴り始める。
+// 準備完了後は同じ要素・同じ位置のまま引き継ぎ、頭に戻らない。
+{
+  const handlers = new Map();
+  const media = [];
+  let blocked = true;
+  class TitleAudio {
+    constructor() { this.src = ""; this.volume = 0; this.paused = true; this.currentTime = 0; media.push(this); }
+    setAttribute(name, value) { if (name === "src") this.src = value; }
+    getAttribute(name) { return name === "src" ? this.src : null; }
+    play() {
+      if (blocked) return Promise.reject(new Error("autoplay blocked"));
+      this.paused = false;
+      return Promise.resolve();
+    }
+    pause() { this.paused = true; }
+    addEventListener() {}
+    removeEventListener() {}
+  }
+  const titleContext = vm.createContext({
+    Audio: TitleAudio,
+    window: {},
+    navigator: { connection: {} },
+    document: { hidden: false, documentElement: { dataset: {} }, addEventListener() {}, removeEventListener() {} },
+    addEventListener(type, fn) { handlers.set(type, fn); },
+    removeEventListener(type) { handlers.delete(type); },
+    performance: { now: () => now },
+    requestAnimationFrame: (fn) => frames.push(fn),
+    btoa: (s) => Buffer.from(s, "binary").toString("base64"),
+    console,
+  });
+  const primeModule = new vm.SourceTextModule(
+    await fs.readFile(new URL("../js/versus/audio-prime.js", import.meta.url), "utf8"), { context: titleContext });
+  await primeModule.link(() => { throw new Error("audio-prime must stay dependency-free"); });
+  await primeModule.evaluate();
+  const early = primeModule.namespace.createEarlyAudioUnlock();
+  early.playTitle("../assets/audio/bgm/bgm_vs_title.mp3", .5);
+  assert.equal(media.length, 1, "開いた時点でタイトル曲の要素を用意する");
+  assert(media[0].src.endsWith("/bgm_vs_title.mp3"), "開いた時点でタイトル曲を読み始める");
+  assert.equal(media[0].paused, true, "自動再生がブロックされる環境では無音のまま待つ");
+  await Promise.resolve();
+  blocked = false;
+  handlers.get("wheel")();
+  await Promise.resolve();
+  assert.equal(media[0].paused, false, "最初の操作（ホイール等）で鳴り始める");
+  step(1500);
+  assert.equal(media[0].volume, .5, "音楽設定の音量までフェードインする");
+  media[0].currentTime = 12;
+  const handed = early.handoff();
+  assert.equal(handed.element, media[0], "同じ要素を引き渡す");
+  assert.equal(handed.unlocked, true);
+  // 対戦側（core/audio.js）が同じ要素でタイトル曲を引き継ぐ。src・位置・音量を保つ。
+  config.bgmVolume = .5;
+  context.setTimeout = setTimeout;
+  audio.adoptBgmPlayer({ element: handed.element, unlocked: handed.unlocked });
+  const srcBefore = media[0].src;
+  audio.playBgm("bgm_vs_title");
+  step(1500);
+  assert.equal(media[0].src, srcBefore, "引き継ぎで src を差し替えない");
+  assert.equal(media[0].currentTime, 12, "引き継ぎで曲が頭に戻らない");
+  assert.equal(media[0].paused, false, "引き継ぎ後も鳴り続ける");
+  assert.equal(media[0].volume, .5, "引き継ぎで音量が落ちない");
+  console.log("[VS title BGM] PASS: 開いた瞬間に再生を試み、最初の操作で鳴り、準備完了後も頭に戻らない");
+}
