@@ -197,6 +197,7 @@ export function tierFx(k) {
 }
 
 function meTab() {
+  // 現行本編はレベル制（docs/stat-design/README.md）。以下の旧5能力レーダーは旧成長モード・互換検査用で、通常プレイでは到達しない。新規実装の仕様にしない。
   if (levelGrowth()) return el("div.st-me", [
     el("div.st-radar", [chapterGrowthChart()]),
     el("div.st-side", [el("p.st-note", { text: "章のはじめからの成長 次の習得はメニューの「育成」で確認できる" })]),

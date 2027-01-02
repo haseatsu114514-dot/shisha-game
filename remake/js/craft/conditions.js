@@ -48,18 +48,18 @@ export function temperatureAfterSteam(cs, seconds, variation = 0) {
   return temp + clamp((bands.center - temp) * .1, -.03, .03) * Math.min(1, elapsed / 180);
 }
 
-/** 洞察で部分的に読んだ炭の状態から粗い範囲を描く。実温度をこの範囲へ制限しない。 */
+/** 部分的に読んだ炭の状態から粗い範囲を描く。実温度をこの範囲へ制限しない。 */
 export function steamTemperatureRange(cs, seconds) {
   if (!seconds) return null;
   const selected = { ...cs, steamSeconds: seconds };
   const prediction = cs.steamPrediction ?? { precision: 0, offset: 0, transfer: 1 };
-  // 雲窯の器の示温釉: 形ごとの洞察★の数だけ、目安が細かくなる（椀は★2つ・ほかは★1つ。core/rokuro.js の SHAPES）
+  // 雲窯の器の示温釉: 形ごとの補正の分だけ、目安が細かくなる（椀が最大。core/rokuro.js の SHAPES）
   const glazeBonus = (SHAPES[rokuroShape(cs.equip?.bowl)]?.insightBonus ?? 0) / 9;
   const basePrecision = clamp((prediction.precision ?? 0) + glazeBonus, 0, 1);
   const mastery = mixMasteryProfile(cs.masteryAtStart ? { flavorMastery: cs.masteryAtStart } : state, cs.mix, DB.flavorById);
   const precision = basePrecision + (1 - basePrecision) * mastery.forecastGain;
   const readBonus = clamp(prediction.readBonus || 0, 0, .3), observedRead = Math.min(.9, precision * .6 + readBonus);
-  // 洞察と慣れで読み取れる分だけ予測へ反映。実温度や許容帯そのものは変えない。
+  // 読み取れる分だけ予測へ反映。実温度や許容帯そのものは変えない。
   const observed = cs.steamVariation ? {
     offset: cs.steamVariation.offset * observedRead,
     transfer: 1 + (cs.steamVariation.transfer - 1) * observedRead,
@@ -67,8 +67,8 @@ export function steamTemperatureRange(cs, seconds) {
   const nominal = temperatureAfterSteam(selected, seconds, observed);
   const margin = (steamClimate(cs.environment).rainy ? .085 : .075) - precision * .04 - readBonus * .05;
   const step = .05 - .025 * precision - readBonus * .025;
-  // 端で片側だけを切ると、予測の中心が移る際に上位の洞察ほど幅が広く見えてしまう。
-  // 範囲を丸ごと物理的な上限・下限へ収め、どの温度でも洞察による幅の縮小を保つ。
+  // 端で片側だけを切ると、予測の中心が移る際に補正が大きいほど幅が広く見えてしまう。
+  // 範囲を丸ごと物理的な上限・下限へ収め、どの温度でも補正による幅の縮小を保つ。
   const center = clamp(Math.round(nominal / step) * step, .08 + margin, STEAM_LIMIT - margin);
   return {
     low: center - margin,

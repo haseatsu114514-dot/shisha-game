@@ -1,4 +1,4 @@
-import { cardPortrait, renderActor } from "./ghost-portraits.js";
+import { cardPortrait, originalPortrait, renderActor } from "./ghost-portraits.js";
 import { designs } from "./ghost-designs.js";
 
 // [顔中心x, 目の高さy, 顔枠の辺] を元画像の幅に対する百分率で指定。
@@ -20,7 +20,7 @@ const alternatePositions = {
   kuraudo_serious: [54.6, 18.6, 23], dr_charcoal_evil: [40.8, 20.4, 21.9],
   samechan_ventriloquism: [53.1, 23.2, 27.5], mashiro_surprise: [49.7, 21.3, 28.9],
   ayatori_smug: [42.1, 23, 22.8], kumicho_smile: [51.9, 17.1, 24.1],
-  rio_serious: [47.2, 18.8, 20.4], hiyori_sad: [56, 31.7, 21], sumi_serious: [46.5, 18.5, 22.2],
+  rio_serious: [47.2, 18.8, 20.4], hiyori_sad: [56, 31.7, 21], sumi_serious: [45.9, 18.5, 22.2],
 };
 
 const cssColors = ["#ffdc55", "#ff72b7", "#77ffed"];
@@ -35,12 +35,23 @@ async function image(path) {
   return pic;
 }
 
+async function actorImage(icon, face) {
+  const src = cardPortrait(icon, face);
+  try {
+    return await image(src.slice(4));
+  } catch (error) {
+    const original = originalPortrait(icon, face);
+    if (src === original) throw error;
+    return image(original.slice(4));
+  }
+}
+
 // URL に保存される既存のひとことは変更せず、画像の上段だけを指定する。
 const upperLines = [
   "今までで", "最後のひと吸いまで", "おい 勝ち方は", "こいつはちょっと", "お前の一台も",
   "真っ向勝負と", "どんな香りか", "ほう 勝てると", "みんとに", "負けたら泣いちゃうかも",
   "さあ 限界を", "君の仮説を", "勝利は", "コロちゃんも", "七つの海から", "お主の分も",
-  "負けたらわしが", "負けたら……", "葉の声を", "君の一口目の", "私が煙に", "勝負？ 受けて立つに",
+  "負けたら わしが", "負けたら……", "葉の声を", "君の一口目の", "私が煙に", "勝負？ 受けて立つに",
   "負けたら儚く散るの", "お前の一台", "いい火が", "師匠に遠慮なんて", "店を開ける前に",
 ];
 function headline(line, variants) {
@@ -82,7 +93,7 @@ export async function paintCard(canvas, {
   const mainRow = !hero && (mode === "lead" || (!mode && !showRows)) ? recipe : "";
   const fonts = document.fonts?.load('900 48px "Suien Gothic"', text + mixName + lead + recipe + "挑む種").catch(() => {});
   const [person, vessel, bowl, lid, brand, city, plume, sky] = await Promise.all([
-    image(cardPortrait(icon, chosen.face).slice(4)).then(renderActor), image("ui/served/served_pro.webp"),
+    actorImage(icon, chosen.face).then(renderActor), image("ui/served/served_pro.webp"),
     image("ui/served/hagal_80beat-deep.webp"), image("ui/served/tanukish_lid.webp"),
     image(!hero && "ui/versus/logo.svg"),
     image(skin !== 2 && "ui/versus/midnight.svg"), image(skin === 1 && "ui/versus/plume.svg"),

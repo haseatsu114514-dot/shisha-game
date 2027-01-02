@@ -1,5 +1,5 @@
 // #6148 二つの席と、いま作っている一台だけを預かる。攻略のセーブは読まない。
-import { ROOM_RULES } from "../../remake/js/versus/room-version.js";
+import { ROOM_RULES, validBuild } from "../../remake/js/versus/room-version.js";
 import { CRAFT_GRADES } from "../../remake/js/craft/rank-hud.js";
 import { MAX_TAPS, STAMP_WINDOW, validStamp } from "../../remake/js/versus/stamps.js";
 import { FIGHTER_NAMES, RIVALS, duelStage } from "../../remake/js/versus/rules.js";
@@ -35,7 +35,7 @@ function check(valid, status = 400, kind = "invalid") {
 
 export function checkRules(data) {
   check(data && typeof data === "object" && !Array.isArray(data));
-  check(data.rules === ROOM_RULES, 409, "version");
+  check(data.rules === ROOM_RULES && validBuild(data.build), 409, "version");
 }
 
 function roomCode(value) {
@@ -107,7 +107,7 @@ function snapshot(room, side, now) {
   const countdownMs = Math.max(0, (start ?? now) - now);
   const phase = result ? "result" : start === null ? "lobby" : countdownMs ? "countdown" : "playing";
   return {
-    code, side, token: players[side].token, round, shop: rival.id, seat: rival.seat, phase, countdownMs,
+    code, build: room.build, side, token: players[side].token, round, shop: rival.id, seat: rival.seat, phase, countdownMs,
     ...(rival.bench && { bench: rival.bench, stages: sharedStages(room) }),
     ...(stamp && now - stamp.at < 5000 && { stamp: { id: stamp.id, seq: stamp.seq, count: stamp.count } }),
     ...(room.series && { series: room.series }),
@@ -139,6 +139,7 @@ export function createRooms(rooms = new Map()) {
       if (data.attempt) {
         for (const room of rooms.values()) {
           if (room.createAttempt !== data.attempt) continue;
+          check(room.build === data.build, 409, "version");
           // 席の再取得を終えた後も、部屋が残る間は遅れて届いた同じ作成要求を拒む。
           check(room.players[0].attempt, 409, "forbidden");
           // 店は入室後に替えられるので、作成時に頼まれた内容どうしで比べる。
@@ -152,7 +153,7 @@ export function createRooms(rooms = new Map()) {
       while (!code || rooms.has(code)) {
         code = Array.from({ length: 6 }, () => LETTERS[randomInt(LETTERS.length)]).join("");
       }
-      const room = { code, asked, createAttempt: data.attempt, round: 0, players: [seat(data, now), null] };
+      const room = { code, build: data.build, asked, createAttempt: data.attempt, round: 0, players: [seat(data, now), null] };
       if (bestOf === 3) room.series = startingSeries(rival.id);
       reset(room, rival, now);
       rooms.set(code, room);
@@ -165,6 +166,8 @@ export function createRooms(rooms = new Map()) {
       rooms.delete(code);
       throw new RoomError(410, "expired");
     }
+    // 参加・復帰・試合中の全操作で、席・期限・提出内容を変更する前に照合する。
+    check(room.build === data.build, 409, "version");
     const { players } = room;
     if (action === "join") {
       if (players[1]) return retry(room, 1, data, now);

@@ -198,7 +198,7 @@ for (const [label,flags] of sumiCases) for (const [chapter,phase] of [[1,'daily'
     ['show','heat','smoke','bubble','hose','hide'], label);
   assert(rows.some(r=>r.text?.includes('『燃やす』んじゃねえ 『蒸らす』んだ')), `${label}: 蒸らす説明を見せる`);
   assert(rows.some(r=>r.text?.includes('グリセリンと熱の仕事')), `${label}: 爆煙の説明を見せる`);
-  assert.equal(effects(rows).filter(r=>r.text && /【技術】.*上がった/.test(r.text)).length, 1, `${label}: 技術報酬は1回`);
+  assert.equal(effects(rows).filter(r=>r.text && /【技術】.*上がった/.test(r.text)).length, 0, `${label}: 旧能力報酬なし`);
   assert.equal(rows.filter(r=>r.type==='remember' && r.memory_id==='sumi_heat').length, 1, `${label}: 記憶は1回`);
   assert(rows.some(r=>r.text?.includes('今ここにある一台を見ろ')), `${label}: 記憶が参照する言葉を保持`);
   assert.deepEqual(rows, sumiFirst, `${label}: 同じ全文`);

@@ -1112,12 +1112,6 @@
           "char_id": "ageha",
           "next_true": "romance",
           "next_false": "not_romance"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "sense": 2
-          }
         }
       ],
       "branches": {
@@ -1323,7 +1317,7 @@
         {
           "speaker": "ageha",
           "face": "smile",
-          "text": "……今日のうちは 見なかったことにして [pause]ハジメっちだから 言うんだよ"
+          "text": "……今日のうちは 見なかったことにして ……ハジメっちだから 言うんだよ"
         },
         {
           "type": "set_flag",

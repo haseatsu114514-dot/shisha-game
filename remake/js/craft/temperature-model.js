@@ -492,7 +492,7 @@ export const EQUIP_THERMAL_SPECS = Object.freeze({
   ...Object.fromEntries(rokuroSpecs.map(spec => {
     const structure = spec.family === "phunnel" ? "中央1穴のファンネル" : "底に5穴あるストレート";
     return [spec.id, Object.freeze({ ...spec, type: "bowl", bowlType: spec.family, warmup: `容量${spec.capacity}g`, hold: `示温釉・${spec.quirk}`,
-      summary: `自分で挽いた${structure} 熱で藍から朱へ色が移る示温釉で 蒸らし温度の目安が洞察★${spec.insightBonus}つ分細かく読める ${spec.quirkNote}` })];
+      summary: `自分で挽いた${structure} 熱で藍から朱へ色が移る示温釉で 蒸らし温度の目安が細かく読める ${spec.quirkNote}` })];
   })),
   silicone_bowl: Object.freeze({
     id: "silicone_bowl", type: "bowl", bowlType: "phunnel", capacity: 12, widthFactor: 1.00,

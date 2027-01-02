@@ -562,6 +562,64 @@ export function createMapScene(frame) {
     return el("span.vt-pin-dot", { html: icon(symbol), title: label, "aria-hidden": "true" });
   }
 
+  // 全体表示では選択中の札が手前に出る。ボタンの端では elementsFromPoint の候補も
+  // 直前の拡大で変わるので、重なった部分は画面上の寸法と CSS の角丸で判定する。
+  function overlappingPinAt(x, y) {
+    const hits = [];
+    for (const hit of pins.querySelectorAll(".vt-pin-hit")) {
+      const rect = hit.getBoundingClientRect();
+      if (x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom) hits.push({ hit, rect });
+    }
+    if (hits.length < 2) return null;
+    const stack = document.elementsFromPoint(x, y);
+    let nearest = null, best = Infinity;
+    for (const { hit, rect } of hits) {
+      const style = getComputedStyle(hit);
+      if (style.pointerEvents === "none") continue;
+      const dx = Math.abs(x - rect.left - rect.width / 2);
+      const dy = Math.abs(y - rect.top - rect.height / 2);
+      // ブラウザが拾い損ねた端だけ補う。円形の点と角丸の隅はブラウザの判定を保つ。
+      if (!stack.includes(hit)) {
+        const radius = style.borderTopLeftRadius;
+        if (radius.endsWith("%")) continue;
+        const r = parseFloat(radius) * rect.width / parseFloat(style.width);
+        if (dx > rect.width / 2 - r && dy > rect.height / 2 - r) continue;
+      }
+      // 中心までの距離が同じ時も、前後順に依存しないよう ID で決める。
+      const id = hit.closest(".vt-pin").dataset.spot;
+      const distance = Math.hypot(dx, dy);
+      if (distance < best || (distance === best && id < nearest)) {
+        nearest = id;
+        best = distance;
+      }
+    }
+    return nearest;
+  }
+
+  // click では座標が丸められるため、押した時の小数座標で判定し、選択は click で確定する。
+  let press = null;
+  pins.addEventListener("pointerdown", event => {
+    press = null;
+    if (!overview || !event.isPrimary || !event.target.closest(".vt-pin-hit")) return;
+    const { clientX: x, clientY: y } = event;
+    const id = overlappingPinAt(x, y);
+    if (id) press = { id, x, y };
+  });
+  pins.addEventListener("pointercancel", () => { press = null; });
+  pins.addEventListener("click", event => {
+    const hit = event.target.closest(".vt-pin-hit");
+    // 押し込みで指の下の札が入れ替わると、同じ点でも click は共通の親に届く。
+    // 親へのクリックは丸め誤差の範囲だけ拾い、ドラッグやキー操作には引き継がない。
+    const tapped = overview && press && event.detail > 0 && (hit ||
+      (Math.abs(event.clientX - press.x) <= 1 && Math.abs(event.clientY - press.y) <= 1));
+    const id = tapped ? press.id : hit?.closest(".vt-pin").dataset.spot;
+    press = null;
+    if (!id) return;
+    event.stopPropagation();
+    if (!overview && id === sel) go();
+    else select(id);
+  });
+
   function renderPins() {
     const mapK = (viewBox?.mw || 0) / 1280 || 0.7;
     const highlight = revealSpot ? null : sel;
@@ -588,8 +646,7 @@ export function createMapScene(frame) {
       ]) : null;
       const badge = pin.closed ? el("em.vt-pin-badge.off", { text: "休" })
         : pin.badge ? el(`em.vt-pin-badge${pin.badge === "!" ? ".event" : ""}`, { text: pin.badge }) : null;
-      const hit = el("button.vt-pin-hit", { type: "button", "aria-label": pin.speech, dataset: { test: `vt-pin-${pin.id}` },
-        onclick: (event) => { event.stopPropagation(); if (pin.id === sel && !overview) go(); else select(pin.id); } });
+      const hit = el("button.vt-pin-hit", { type: "button", "aria-label": pin.speech, dataset: { test: `vt-pin-${pin.id}` } });
       return el(`div.vt-pin${pin.off ? ".off" : ""}${pin.closed ? ".closed" : ""}${pin.guide ? ".guide" : ""}${pin.art || pin.storeSign ? ".has-art" : ""}${pin.newActivity ? ".new-activity" : ""}${pin.finale ? ".finale" : ""}`, {
         style: { left: `${pin.x}%`, top: `${pin.y}%` }, dataset: { spot: pin.id }, "aria-current": String(pin.id === highlight),
       }, [

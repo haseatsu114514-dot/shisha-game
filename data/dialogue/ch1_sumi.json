@@ -59,11 +59,6 @@
           "speaker": "",
           "face": "",
           "text": "スミさんはそれだけ言って またカウンターの奥に戻った"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【洞察】が少し上がった。"
         }
       ]
     },
@@ -164,7 +159,7 @@
         {
           "speaker": "sumi",
           "face": "normal",
-          "text": "まず 今ここにある一台を見ろ"
+          "text": "まあ 難しく考える前に 今ここにある一台を見ろ"
         },
         {
           "speaker": "tsumugi",
@@ -184,11 +179,6 @@
         {
           "type": "remember",
           "memory_id": "sumi_heat"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【技術】が少し上がった。"
         }
       ]
     },
@@ -357,11 +347,6 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（……もう一個ってことだ）"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【技術】が少し上がった。"
         }
       ],
       "branches": {
@@ -524,11 +509,6 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（煙を吐きながら笑う人 ……その人の話なら いつか聞ける気がする）"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【洞察】が少し上がった。"
         }
       ],
       "branches": {
@@ -659,11 +639,6 @@
         {
           "type": "remember",
           "memory_id": "sumi_quiet"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【洞察】が少し上がった。"
         }
       ]
     },
@@ -754,11 +729,6 @@
           "speaker": "hajime",
           "face": "normal",
           "text": "（あの写真のことは 今日は聞かないでおこう）"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【根性】が少し上がった。"
         }
       ]
     },
@@ -818,7 +788,7 @@
         {
           "speaker": "",
           "face": "",
-          "text": "丁寧にボウルを詰める いつもよりずっと真剣に 一つまみずつ 炭を置いて 蒸らしを待つ"
+          "text": "いつもよりずっと真剣に 一つまみずつ丁寧にボウルを詰める 炭を置いて 蒸らしを待つ"
         },
         {
           "type": "sfx",
@@ -883,11 +853,6 @@
         {
           "type": "remember",
           "memory_id": "sumi_return"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【根性】と【技術】が上がった。"
         }
       ]
     },

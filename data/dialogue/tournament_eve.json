@@ -18,7 +18,7 @@
       "lines": [
         {"speaker": "", "face": "", "text": "『もう少しだけ』と返して 手順を書いた紙を裏返す"},
         {"speaker": "hajime", "face": "serious", "text": "苺を量って 残りを合わせて……"},
-        {"speaker": "", "face": "", "text": "指先だけで十五グラムの一台を作った 二度目の調整まで もう紙を見なかった"}
+        {"speaker": "", "face": "", "text": "指先だけで十二グラムの一台を作った 二度目の調整まで もう紙を見なかった"}
       ]
     },
     {
@@ -61,7 +61,7 @@
     {
       "dialogue_id": "ch3_night_review",
       "lines": [
-        {"speaker": "hajime", "face": "normal", "text": "四十五分 三回目の調整で まだチョコが残っててほしいんだよな"},
+        {"speaker": "hajime", "face": "normal", "text": "四十五分 二回目の調整で まだチョコが残っててほしいんだよな"},
         {"speaker": "", "face": "", "text": "ノートの端に線を一本引いた 最後の一口から逆にたどって 炭を替えるところに印を打つ"}
       ]
     },

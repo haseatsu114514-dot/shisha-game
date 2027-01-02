@@ -290,7 +290,7 @@ export async function performTokyoSpot(spot, { staminaGuard, holdSaveUntilAction
     return { used, exerted: false };
   }
   if (spot.gym) {
-    // 第3章の東京の サクッとジム と同じ手順（体力・魅力・初めて読んだ場面）。昼と夜で場面が違う。
+    // 第3章の東京の サクッとジム と同じ手順（体力・初めて読んだ場面）。昼と夜で場面が違う。
     if (staminaGuard && !(await staminaGuard(spot.stamina))) return { used: false, exerted: false };
     const turn = quietScene(spot.id, GYM_SCENES), scene = turn.id;
     if (!await read(scene, spot.preview, owner)) return { used: false, exerted: false };

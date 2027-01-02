@@ -90,6 +90,7 @@ await samechanModule.link(async spec=>{
  if(modulePorts.has(spec))return modulePorts.get(spec);
  let mod;
  if(spec==='./tool-skins.js')mod=new vm.SourceTextModule(await read('js/core/tool-skins.js'),{context});
+ else if(spec==='../daily/taste-distant.js'||spec==='../chapters/ch3-scenes.js')mod=new vm.SourceTextModule(await read(spec.replace('../','js/')),{context});
  else if(spec==='../core/cinema-discovery.js'||spec==='./cinema.js'||spec==='../core/affinity-stages.js'||spec==='../core/bond-after.js')mod=new vm.SourceTextModule(await read(spec==='./cinema.js'?'js/daily/cinema.js':spec.replace('../','js/')),{context});
  // ♥5後の会話（#3693）は実 bond-after.js。台本の読み込みだけ、手元の bond_after.json を返す
  else if(spec==='./chapter-data.js')mod=new vm.SyntheticModule(['readDialogues'],function(){this.setExport('readDialogues',async()=>Object.fromEntries(JSON.parse(await fs.readFile(new URL('../../data/dialogue/bond_after.json',import.meta.url),'utf8')).dialogues.map(d=>[d.dialogue_id,d])));},{context});

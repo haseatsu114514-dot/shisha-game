@@ -160,6 +160,8 @@ synthetic("chapter-data.js", { readDialogues: async (name, ids) => {
   return Object.fromEntries(ids.map((id) => [id, { dialogue_id: id, lines: [{ speaker: "sumi", face: "normal", text: id }] }]));
 } });
 await realModule("tool-skins.js", "remake/js/core/tool-skins.js");
+await realModule("ch3-scenes.js", "remake/js/chapters/ch3-scenes.js");
+await realModule("taste-distant.js", "remake/js/daily/taste-distant.js");
 await realModule("bond-after.js", "remake/js/core/bond-after.js");
 await realModule("spot-encounters.js", "remake/js/daily/spot-encounters.js");
 await realModule("hiyori-route.js", "remake/js/core/hiyori-route.js");
