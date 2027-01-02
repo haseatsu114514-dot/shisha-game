@@ -641,7 +641,8 @@
 .vs-speaker-faces:empty { display: none; }
 .vs-story .vs-story-lines .vt-name .vs-speaker-faces:empty + b { margin-left: 0; padding-left: 1em; }
 .vs-story .vt-shell .vs-story-lines[data-speaker="regular"] .vt-name b { font-size: calc(2.1 * var(--u)); }
-/* 博士のフルネームと「試作一号」を一行に収める。 */
+/* 長い名前でも博士の肩書きは2行、試作機の「試作一号」は1行に収める。 */
+.vs-story .vt-shell .vs-story-lines[data-speaker="dr_charcoal"] .vt-name:has(small) b { font-size: calc(1.9 * var(--u)); }
 .vs-story .vt-shell .vs-story-lines[data-speaker="dark_mecha"] .vt-name b {
   font-size: calc(1.6 * var(--u));
   letter-spacing: 0;
