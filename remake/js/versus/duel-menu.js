@@ -123,18 +123,16 @@ const shopLines = shop => shop.split(/(?<=為ノ)/).map((part, _, parts) => part
 export function venue(shop, change, sound, maker) {
   const rival = withDuelPortraits(shop);
   const bench = judgeEntries(rival);
-  const special = rival.seat === "balance";
-  const label = special ? "レア！採点基準を見る" : "審査員を見る";
   const move = delta => el("button.vd-arrow", { type: "button", class: delta < 0 ? "prev" : "next",
     "aria-label": delta < 0 ? "前のお店" : "次のお店", onclick: () => change(delta) });
   return el("div.vd-venue", [
     change && move(-1),
-    el("button.vd-shop", { type: "button", class: special && "is-rare", "aria-label": rival.shop + "の審査員データ" + (special ? "、半分先生が登場。" + label : ""), "aria-haspopup": "dialog",
+    el("button.vd-shop", { type: "button", "aria-label": rival.shop + "の審査員データ" + (rival.seat === "balance" ? "、半分先生が登場" : ""), "aria-haspopup": "dialog",
       onclick: () => { sound("cursor"); openJudgeSheet(rival, { maker: maker() }); } }, [
       el("img.vd-scene", { src: shopScene(rival.bg), alt: "" }),
       el("img.vd-crest", { src: characterCrest(rival.id), alt: "" }),
       el("b", shopLines(rival.shop)), el("span", bench.map(g => el("img", { src: g.portrait, alt: "" }))),
-      el("small", label),
+      el("small", "審査員を見る"),
     ]),
     change && move(1),
   ]);
