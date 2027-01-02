@@ -67,7 +67,7 @@ export function initVersusBgm(early = null) {
   }
 }
 
-export const bgm = scene => playBgm(VS_TRACKS[scene] ?? storyBgm(SCENES[scene]));
+export const bgm = scene => playBgm(scene === null ? null : VS_TRACKS[scene] ?? storyBgm(SCENES[scene]));
 
 // 別のアプリやタブへ移ったら曲を黙らせる。
 let release;
