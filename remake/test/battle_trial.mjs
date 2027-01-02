@@ -212,7 +212,7 @@ for (const routeVersion of [1, 3]) {
     isFirstMatch, STORY_STATS, DUEL_STATS, nextOpponent, canSelectFighter, judge, lossCount, steamStage, shortFlavor, favoriteTaste } = await import("../js/versus/rules.js");
   const { GENRES } = await import("../js/core/flavor-genres.js");
   const { scenes, coach } = await import("../js/versus/script.js");
-  const hints = { naru: "歯みがき", ageha: "白いやつ", adam: "南の島", minto: "赤いのを 二つ", dr_charcoal: "四人", dark_mecha: "花ト果実" };
+  const hints = { naru: "緑の葉っぱ", ageha: "白いやつ", adam: "南の島", minto: "赤いのを 二つ", dr_charcoal: "四人", dark_mecha: "花ト果実" };
   for (const { id } of [...RIVALS, FINAL, TRUE_FINAL]) {
     const { brief, intro, win } = scenes[id];
     const lines = brief.map(index => intro[index]);
