@@ -6,7 +6,7 @@ const stillUrl = id => imgFileUrl("atelier/" + id + ".webp");
 const clipUrl = id => new URL("../../media/atelier/" + id + ".mp4", import.meta.url).href;
 const clips = new Set(["sign", "phone", "ice", "train", "page", "receipt-roll", "vote"]);
 // 静止画が動画の終盤を描くカットは、再生待ちだけ先頭コマを中央に置く。
-const openingFrames = new Set(["train", "receipt-roll", "phone", "sign"]);
+const openingFrames = new Set(["train", "receipt-roll", "phone", "sign", "page", "ice"]);
 export const motionOK = () => !document.body.classList.contains("reduce-shake")
   && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -15,10 +15,12 @@ export function renderObject(id, name = "") {
   const background = { light: "tonari-lamp", lights: "tonari-night" };
   const animate = motionOK();
   const opening = animate && openingFrames.has(id);
+  // 手帳と氷は先頭画像の方が動画より重い。すぐ再生できるときは取得しない。
+  const deferImage = opening && (id === "page" || id === "ice");
   let playing = false;
   const image = el("img.atelier-image", {
     alt: name, draggable: "false", fetchpriority: opening ? "low" : null,
-    src: stillUrl(opening ? id + "-start" : background[id] || id),
+    src: deferImage ? null : stillUrl(opening ? id + "-start" : background[id] || id),
     style: opening ? { objectPosition: "center" } : null,
     onload: () => { root.dataset.ready = "yes"; },
     onerror: () => { if (!playing) root.dataset.ready = "no"; },
@@ -27,15 +29,20 @@ export function renderObject(id, name = "") {
   if (!animate) return root;
   if (clips.has(id)) {
     const film = el("video.atelier-film", { playsinline: true, "aria-hidden": "true", preload: "auto" });
+    const pending = deferImage ? setTimeout(() => {
+      if (root.isConnected) image.src = stillUrl(id + "-start");
+    }, 150) : null;
     film.muted = true;
     film.defaultMuted = true;
     film.onplaying = () => {
+      clearTimeout(pending);
       playing = true;
       film.style.opacity = "1";
       root.dataset.ready = "yes";
     };
     function fallback() {
       if (!film.parentNode) return;
+      clearTimeout(pending);
       playing = false;
       film.remove();
       if (opening) {
