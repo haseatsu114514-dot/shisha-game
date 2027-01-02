@@ -421,11 +421,8 @@ function choose(fresh = false) {
     }
     comment.dataset.seat = String(seat);
     comment.style.setProperty("--judge-color", entry.color);
-    comment.replaceChildren(
-      el("small", [el("b", { class: [...entry.role].length >= 8 ? "is-long" : [...entry.role].length >= 5 ? "is-mid" : "" }, entry.role)]),
-      el("span.sv-next-judge", { "aria-hidden": "true", text: "次の審査員" }),
-      el("span.sv-line", entry.comment),
-    );
+    // 名前はすぐ上の選択中の札で分かる。欄を2行に収め、そのぶん4人の札を高く取る。
+    comment.replaceChildren(el("span.sv-line", { class: [...entry.comment].length > 40 ? "is-long" : "" }, entry.comment));
     comment.setAttribute("aria-label",
       entry.role + "（" + entry.preference + "）「" + entry.comment + "」 次の審査員の話を聞く");
   }
@@ -892,12 +889,17 @@ function result(rival, match, saved, game) {
     !won && (match.failed ? retryGuide(match.failed, match.hint) : rematchNote(rival, match.hint, game)),
     won && el("p.sv-tip", victoryTip(rival)),
     !saved && el("small.sv-save-warning", { role: "alert", text: "この端末では進行を保存できません" }),
-    el("footer", [
+    // 負けた時は一度押すだけで再戦。スミさんのひとことと相手の選び直しは、いつものCONTINUE画面に残す。
+    el("footer", won ? [
       !clear && action("タイトルへ", () => returnToTitle(), "sv-back"),
-      won ? action(clear ? "エンディングへ" : "次の相手へ", proceed) : action("コンティニューへ", () => {
+      action(clear ? "エンディングへ" : "次の相手へ", proceed),
+    ] : [
+      action("もう一回", () => battle(rival, true)),
+      action("コンティニューへ", () => {
         root.hidden = true;
         game.continueMatch(rival, lossCount(progress), () => battle(rival, true), choose, match.hint);
-      }),
+      }, "sv-back"),
+      action("タイトルへ", () => returnToTitle(), "sv-back"),
     ]),
   ]);
   if (clear) {
@@ -913,6 +915,11 @@ function result(rival, match, saved, game) {
   if (won) music("win");
   const next = screen.querySelector(".sv-go");
   next.focus({ preventScroll: true });
+  // 直前の会話を送る連打で、結果を見ないまま再戦を始めない。
+  if (!won) {
+    next.inert = true;
+    setTimeout(() => { next.inert = false; next.focus({ preventScroll: true }); }, 450);
+  }
   // 初回ガチャが閉じてから、まだ決勝結果にいる場合だけ8秒を数え始める。
   if (saved && maybeTutorial(progress) && canSaveHere()) drawCards(true).then(startCountdown).catch(failed);
   else startCountdown();
