@@ -99,7 +99,12 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "よろしく ましろちゃん"
+          "text": "よろしくお願いします ましろさん"
+        },
+        {
+          "speaker": "mashiro",
+          "face": "normal",
+          "text": "ましろちゃんでいいよぉ"
         },
         {
           "speaker": "mashiro",
@@ -123,7 +128,7 @@
         {
           "speaker": "hajime",
           "face": "normal",
-          "text": "猫 飼ってるんですか"
+          "text": "あ スミさんが言ってた猫ですか"
         },
         {
           "speaker": "mukai_master",
