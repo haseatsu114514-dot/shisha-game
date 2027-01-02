@@ -89,7 +89,7 @@
 }
 /* 待機画面の二人。枠の高さが変わっても頭の上が空かないよう、置く高さは頭の大きさから決める。 */
 .vd-art img { --head: min(88cqw, 92cqh); --at-x: 44%; --at-y: calc(var(--head) * .5 + 5cqh); filter: var(--sv-cast-shadow, drop-shadow(1cqw .5cqw #210f3d)); }
-/* ドット絵のない選手は、髪が絵の上端まである。絵の上端を枠にそろえ、髪の切れ目を見せない。 */
+/* 立ち絵を読み込めない時に出す紹介絵は、髪が絵の上端まである。絵の上端を枠にそろえ、髪の切れ目を見せない。 */
 .vd-lobby .vd-art img:not([data-boss]) { --head: min(77cqw, 84cqh); top: -1cqh; }
 [data-side="1"] .vd-art img { --at-x: 56%; }
 .vd-player[aria-pressed="false"] .vd-art { filter: saturate(.83) brightness(.9); }

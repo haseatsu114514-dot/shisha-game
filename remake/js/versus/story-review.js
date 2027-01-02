@@ -19,6 +19,9 @@ export function noteStoryLoss(mix, ballots) {
   return note;
 }
 
+// 常連のあだ名は、そのままだと文に溶けて人の名前に見えないので「」で囲む。決勝の店主たちは、はじめの呼び方にする。
+const called = ({ code, name }) => code ? `「${name}」` : name.endsWith("さん") ? name : name + "さん";
+
 // 前回と今回の確定した票だけを見る。配合や工程のどれが効いたかは決めつけない。
 export function retryThought({ mix, ballots, failed }) {
   const previous = notes.get(mix)?.previous;
@@ -28,14 +31,14 @@ export function retryThought({ mix, ballots, failed }) {
   const favorite = ({ now, before }) => mark(now, "好物") && !mark(before, "好物");
   const gained = pairs.filter(({ now, before }) => now.winner === "hajime" && before.winner !== "hajime");
   const pick = gained.find(favorite) ?? gained[0];
-  if (pick) return `（今度は${pick.now.name}が 俺に一票くれた！）`;
+  if (pick) return `（今度は${called(pick.now)}が 俺に一票くれた！）`;
   const held = pairs.find(({ now, before }) => !now.winner && before.winner && before.winner !== "hajime");
-  if (held) return `（前は相手に入れた${held.now.name}が 今度は見送りか）`;
+  if (held) return `（${called(held.now)}が 今度は相手に入れずに見送りか）`;
   const hit = pairs.find(favorite);
-  if (hit) return `（${hit.now.name}の「好物」に 今度は◎がついた！）`;
+  if (hit) return `（${called(hit.now)}の「好物」に 今度は◎がついた！）`;
   for (const label of ["吸い感", "味", "出来"]) {
     const better = pairs.find(({ now, before }) => mark(now, label) === "◎" && ["×", "△", "○"].includes(mark(before, label)));
-    if (better) return `（${better.now.name}が 今度は「${label}」に◎をくれた！）`;
+    if (better) return `（${called(better.now)}が 今度は「${label}」に◎をくれた！）`;
   }
   return null;
 }
