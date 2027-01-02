@@ -1,0 +1,858 @@
+diff --git a/remake/css/look-vertical-craft.css b/remake/css/look-vertical-craft.css
+index 732c0e9..f723758 100644
+--- a/remake/css/look-vertical-craft.css
++++ b/remake/css/look-vertical-craft.css
+@@ -1426,11 +1426,13 @@ body.reduce-shake .vtc-intro .vtc-intro-title { animation: vtc-intro-still 1.4s
+   pointer-events: none;
+ }
+ .vtc[data-step="pull"][data-result] .vtc-pull-sky { display: none; }
++/* 吐煙用の低解像度キャンバスだけを補間し、口元と煙の縁の段差を抑える。 */
++.vtc[data-step="pull"] .vtc-pull-smoke canvas.pull-smoke { image-rendering: auto !important; }
+ .vtc[data-step="pull"] .vtc-pull-smoke canvas { filter: blur(calc(.45 * var(--u))); opacity: .8; }
+ /* 厚い房は唇より右で見せる。左の目元と右の温度計へは、境目が線にならないように消す。 */
+ .vtc[data-step="pull"] .vtc-pull-smoke[data-full-plume] canvas {
+   opacity: calc(.8 + 0.16 * var(--plume-strength));
+-  filter: blur(calc((.45 - 0.30 * var(--plume-strength)) * var(--u)));
++  filter: blur(calc((.45 - 0.28 * var(--plume-strength)) * var(--u)));
+   -webkit-mask-image: linear-gradient(90deg, transparent 29%, #0004 35%, #000 42%, #000 53%, transparent 60%);
+   mask-image: linear-gradient(90deg, transparent 29%, #0004 35%, #000 42%, #000 53%, transparent 60%);
+ }
+diff --git a/remake/css/look-vertical-tournament.css b/remake/css/look-vertical-tournament.css
+index 9de1599..97e837b 100644
+--- a/remake/css/look-vertical-tournament.css
++++ b/remake/css/look-vertical-tournament.css
+@@ -750,7 +750,7 @@ html:root[data-vt-tournament] body:not(:root) #stage :is(#screen > .ch2-contest:
+   }
+   .rf-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: inherit; }
+   .rf-face .rf-pixel {
+-    image-rendering: pixelated; padding: 3%;
++    image-rendering: auto; padding: 3%;
+     background: linear-gradient(#f7edff, #b795ed);
+   }
+   .rf-hit .rf-pixel, .rf-hub .rf-pixel { background: linear-gradient(#fff9dc, var(--sun)); }
+diff --git a/remake/css/look-vertical.css b/remake/css/look-vertical.css
+index 81dc9a4..ccebf2e 100644
+--- a/remake/css/look-vertical.css
++++ b/remake/css/look-vertical.css
+@@ -371,6 +371,17 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
+ .vt-actor.hop { animation: var(--vt-actor-breath) var(--vt-breath-dur) ease-in-out infinite, vt-hop 0.34s var(--ease-out); }
+ .vt-actor.leave { opacity: 0; transform: translateY(calc(1.6 * var(--u))); pointer-events: none; }
+ @keyframes vt-hop { 0% { translate: 0 0; } 38% { translate: 0 calc(-1 * var(--u)); } 100% { translate: 0 0; } }
++/* 会話の立ち絵では横幅を固定し、呼吸中の目元のちらつきを抑える。 */
++.vt-actor[src*="/character_variants/dot/"] { image-rendering: auto; }
++.vt-actor { --vt-breath-name: comfort-rise; --vt-breath-name-flip: comfort-rise; --vt-breath-dur: 4.2s; }
++@keyframes comfort-rise {
++  0%, 100% { translate: 0 0; }
++  50% { translate: 0 -.2%; }
++}
++body.reduce-shake .vt-actor { --vt-actor-breath: none; }
++@media (prefers-reduced-motion: reduce) {
++  .vt-actor { --vt-actor-breath: none; }
++}
+ @keyframes vt-breathe { 0%, 100% { translate: 0 0; scale: 1; } 50% { translate: 0 -0.6%; scale: 1.011; } }
+ @keyframes vt-breathe-flip { 0%, 100% { translate: 0 0; scale: -1 1; } 50% { translate: 0 -0.6%; scale: -1.011 1.011; } }
+ /* 香りの霞（本編 .vn-scent の写し）。中身の色・ぼかし・動きは本編の CSS（css/vn.css）のまま、置き場所だけ絵の場所に合わせる。 */
+diff --git a/remake/css/versus-midnight.css b/remake/css/versus-midnight.css
+index cf86b0a..a5c2c93 100644
+--- a/remake/css/versus-midnight.css
++++ b/remake/css/versus-midnight.css
+@@ -23,6 +23,8 @@
+   background: var(--sv-cabinet);
+ }
+ 
++.sv-duel-result .sv-dr-face { --screentone: radial-gradient(#36156722 .80px, transparent 1.74px) 0 0 / 5px 5px; }
++
+ /* 顔と瓶の間に細い金の見切り。下段は夜景にメニューを載せる。 */
+ #versus .sv-play[data-poster="table"] .sv-display {
+   background: var(--alley) center bottom / 100% 40% no-repeat,#301868;
+@@ -35,7 +37,7 @@
+ #versus .sv-play[data-poster="table"] .sv-sides span::before {
+   background:
+     linear-gradient(var(--sv-slice),transparent 69%,#ffebb9 69.3% 70%,#170b35 70.4% 72%,#d19bff 72.3% 73%,transparent 73.3%),
+-    radial-gradient(#1b0d44aa 1px,transparent 1.2px) 0 0 / 4px 4px,
++    radial-gradient(#1b0d446b .82px,transparent 1.68px) 0 0 / 4px 4px,
+     repeating-conic-gradient(at 46% 44%,#fff1 0deg 5deg,transparent 5deg 13deg),
+     linear-gradient(145deg,#291554,var(--accent) 165%);
+ }
+@@ -639,7 +641,7 @@ body.versus .sv-poster-duel .vs-back:not(:has(.vs-personal))::before { opacity:.
+ }
+ 
+ /* くじの残高と、ストーリー・対戦の一戦分の報酬。 */
+-.sv-coin { display: block; image-rendering: pixelated; }
++.sv-coin { display: block; image-rendering: auto; }
+ #versus .sv-gacha-open .sv-coin { margin-inline: .9em .3em; }
+ .sv-balance { color: var(--vs-p2); letter-spacing: 0; }
+ .sv-gacha header > span {
+@@ -654,7 +656,7 @@ body.versus .sv-poster-duel .vs-back:not(:has(.vs-personal))::before { opacity:.
+   width: 24px;
+   height: 24px;
+   image-rendering: pixelated;
+-  background: url("../img/ui/versus/coin-24.png") center / contain no-repeat;
++  background: url("../img/ui/versus/coin-24.webp") center / contain no-repeat;
+ }
+ #versus .sv-coins {
+   display: flex;
+diff --git a/remake/css/versus-story.css b/remake/css/versus-story.css
+index 5d29728..74ea0c1 100644
+--- a/remake/css/versus-story.css
++++ b/remake/css/versus-story.css
+@@ -28,7 +28,7 @@
+ }
+ .vs-story::backdrop { background: var(--sv-surround, #160d26); }
+ .vs-story .vt-bgimg { width: 100%; height: 100%; object-fit: cover; }
+-.vs-story .vt-bgimg[data-room] { image-rendering: pixelated; }
++.vs-story .vt-bgimg[data-room] { image-rendering: auto; }
+ .vs-story .vt-bgimg[data-room="kemurikusa"] { filter: contrast(.84) brightness(1.1); }
+ /* 灯りを落とした研究所（予告の研究所と同じ色合い）。 */
+ .vs-story .vt-bgimg[data-night] { filter: grayscale(.8) brightness(.36); }
+@@ -119,6 +119,10 @@
+   top: 0;
+   height: 122%;
+ }
++.vs-story .vt-actor[data-id="dark_mecha"][src*="dark_mecha_serious"] {
++  top: 5.7%;
++  height: 109%;
++}
+ .vs-story .vt-actor[data-id="dark_mecha"]:is([data-face="win"], [data-face="lose"]) {
+   /* 一番下の靴を台詞枠の上に置く。着地時はネジの上の余白が大きい。 */
+   top: calc(4.4 * var(--u));
+diff --git a/remake/css/versus.css b/remake/css/versus.css
+index fca119a..ca75c45 100644
+--- a/remake/css/versus.css
++++ b/remake/css/versus.css
+@@ -3173,7 +3173,6 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
+ .kk-machine.pan { transition: transform 600ms cubic-bezier(.36,0,.22,1); }
+ .sv-gacha img { display: block; -webkit-user-drag: none; pointer-events: none; image-rendering: auto; }
+ .kk-layer, .sv-gacha-card img, .kk-front, .kk-foil { position: absolute; inset: 0; width: 100%; height: 100%; }
+-.sv-gacha .kk-layer:first-child { image-rendering: pixelated; }
+ .kk-machine:not(.guiding) .kk-guide, .kk-machine.guiding :is(.kk-standby, .kk-offer) { display: none; }
+ .kk-offer {
+   pointer-events: none;
+@@ -3424,3 +3423,10 @@ img[src*="/versus/dot/"]:where(:not([src*="/dot/equipment/"], [src$="/title/rig.
+   .feeding .kk-slide, .lit .kk-lights i, .smoke .kk-ring::before, .smoke .kk-ring::after { animation: none; }
+   .kk-foil { animation: none; background-position-x: 50%; opacity: .34; }
+ }
++
++/* 境界を絵ごとに補間済みの立ち絵。最後の端数はブラウザに任せる。 */
++.vt-actor[src*="/character_variants/dot/hajime/"], img:is([src*="/versus/dot/guests/"],[src*="/versus/dot/naru_"],[src*="/versus/dot/adam_"],[src*="/versus/dot/minto_"],[src*="/versus/dot/kuraudo_"],[src*="/versus/dot/dr_charcoal_"],[src*="/versus/dot/ageha_"],[src*="/versus/dot/hajime_"],[src*="/versus/dot/dark_mecha_"],[src*="/versus/dot/comfort/"]) { image-rendering: auto; }
++/* Comfort poses and rig */
++/* ノズル・指・ホースは同一座標を維持する。 */
++.vtc img[src*="/versus/dot/poses/"], .vd-calm[src*="/versus/dot/poses/"] { image-rendering: auto; }
++.sv-rig img, img[src*="/dot/equipment/"] { image-rendering:auto !important; }
+diff --git a/remake/js/core/comfort-art.js b/remake/js/core/comfort-art.js
+new file mode 100644
+index 0000000..db72a3b
+--- /dev/null
++++ b/remake/js/core/comfort-art.js
+@@ -0,0 +1,313 @@
++// 水煙VSの会話用。小画面用とセルの境界を補間した可逆WebPから各1枚だけを読む。
++// 390×844、390×690 の枠と操作部を除いた絵の高さから、必要な画素数を見積もる。
++function picturePixels() {
++  const compact = globalThis.document?.documentElement.dataset.vsSize === "x";
++  const ratio = (compact ? 690 : 844) / 390;
++  const width = Math.min(560, globalThis.innerWidth || 390, (globalThis.innerHeight || 844) / ratio);
++  const scale = Math.min(1, width / 390);
++  const pad = (148.92 / 390) * width + Math.max(55 / 390 * width, 46) + 12 * scale;
++  return (width * ratio - pad) * (globalThis.devicePixelRatio || 1);
++}
++
++
++const additional = new Set([
++  "adam_intense",
++  "adam_normal",
++  "adam_serious",
++  "adam_smile",
++  "adam_surprise",
++  "ageha_normal",
++  "ageha_sad",
++  "ageha_serious",
++  "ageha_smile",
++  "ageha_surprise",
++  "dark_mecha_lose",
++  "dark_mecha_win",
++  "dr_charcoal_evil",
++  "dr_charcoal_normal",
++  "dr_charcoal_serious",
++  "dr_charcoal_smile",
++  "dr_charcoal_surprise",
++  "hajime_excited",
++  "hajime_sad",
++  "hajime_serious",
++  "hajime_smile",
++  "hajime_smug",
++  "hajime_surprise",
++  "minto_normal",
++  "minto_sad",
++  "minto_smile",
++  "minto_surprise",
++  "minto_wink",
++  "naru_excited",
++  "naru_normal",
++  "naru_sad",
++  "naru_serious",
++  "naru_smile",
++  "naru_surprise"
++]);
++
++// DPR別の絵は会話にだけ使い、カード一覧で大きな画像を先読みしない。
++export function comfortPortrait(id, face, main = false) {
++  if (!globalThis.document) return null;
++  const key = id + "_" + face;
++  const mecha = id === "dark_mecha";
++  const reference = key === "dark_mecha_serious" || key === "hajime_normal";
++  if (!reference && !additional.has(key)) return null;
++  const ratio = mecha ? (face === "serious" ? 1.09 : 1.22) / 938 : 1.35 / 900;
++  const scale = picturePixels() * ratio;
++  const n = scale < .69 ? "compact" : scale < .86 ? "medium" : scale <= 1.2 ? 1 : scale <= 2.1 ? 2 : 3;
++  if (n === 1 && main) return null;
++  const folder = "img/ui/versus/dot/";
++  return n === 1 ? folder + key + ".webp" : folder + "comfort/" + key + "-" + n + ".webp";
++}
++
++// Main cast sizes
++const storySizes = {
++  "naru": [
++    "excited",
++    "normal",
++    "sad",
++    "serious",
++    "smile",
++    "surprise"
++  ],
++  "ageha": [
++    "normal",
++    "sad",
++    "serious",
++    "smile",
++    "surprise"
++  ],
++  "adam": [
++    "intense",
++    "normal",
++    "serious",
++    "smile",
++    "surprise"
++  ],
++  "minto": [
++    "normal",
++    "sad",
++    "smile",
++    "surprise",
++    "wink"
++  ],
++  "dr_charcoal": [
++    "evil",
++    "normal",
++    "serious",
++    "smile",
++    "surprise"
++  ],
++  "sumi": [
++    "normal",
++    "serious",
++    "smile",
++    "surprise",
++    "thinking"
++  ],
++  "hiyori": [
++    "normal",
++    "sad",
++    "serious",
++    "smile",
++    "surprise",
++    "tears",
++    "axe_rage",
++    "axe_rage_tears",
++    "axe_laugh",
++    "axe_normal",
++    "axe_shout",
++    "axe_throw",
++    "love_blush",
++    "office_mukii",
++    "student_smile",
++    "swim_normal",
++    "swim_sad",
++    "swim_serious",
++    "swim_smile",
++    "swim_surprise"
++  ],
++  "sensu": [
++    "normal",
++    "serious",
++    "smile",
++    "surprise",
++    "thinking"
++  ],
++  "uezono": [
++    "excited",
++    "normal",
++    "serious",
++    "smile",
++    "surprise"
++  ],
++  "salaryman": [
++    "normal",
++    "smile"
++  ],
++  "pakki": [
++    "angry",
++    "blaze",
++    "evil",
++    "excited",
++    "normal",
++    "rainbow",
++    "smile",
++    "smoke",
++    "surprise"
++  ],
++  "ayatori": [
++    "nervous",
++    "normal",
++    "sad",
++    "serious",
++    "smile",
++    "smug",
++    "surprise",
++    "swim_normal",
++    "swim_smile",
++    "swim_smug",
++    "wild"
++  ],
++  "kumicho": [
++    "normal",
++    "sad",
++    "serious",
++    "smile",
++    "smug",
++    "surprise",
++    "swim_normal",
++    "swim_serious",
++    "swim_smile"
++  ],
++  "kuraudo": [
++    "normal",
++    "sad",
++    "serious",
++    "smile",
++    "surprise",
++    "swim_normal",
++    "swim_smile"
++  ],
++  "maki": [
++    "excited",
++    "normal",
++    "serious",
++    "smile",
++    "surprise"
++  ],
++  "mashiro": [
++    "normal",
++    "sad",
++    "serious",
++    "sleep",
++    "smile",
++    "surprise",
++    "swim_normal",
++    "swim_sleep",
++    "swim_smile",
++    "swim_yawn",
++    "yawn"
++  ],
++  "noor": [
++    "blush",
++    "normal",
++    "sad",
++    "serious",
++    "smile",
++    "surprise",
++    "swim_normal",
++    "swim_smile"
++  ],
++  "rio": [
++    "normal",
++    "sad",
++    "serious",
++    "shock",
++    "smile",
++    "smug",
++    "surprise",
++    "swim_normal",
++    "swim_smug"
++  ],
++  "sai": [
++    "normal",
++    "serious",
++    "smile",
++    "surprise",
++    "thinking"
++  ],
++  "samechan": [
++    "excited",
++    "normal",
++    "serious",
++    "smile",
++    "surprise",
++    "swim_normal",
++    "swim_serious",
++    "swim_smile",
++    "swim_surprise",
++    "ventriloquism"
++  ],
++  "steve": [
++    "normal",
++    "sad",
++    "serious",
++    "smile",
++    "surprise",
++    "swim_normal",
++    "swim_serious",
++    "swim_smile"
++  ],
++  "tsumugi": [
++    "baito_bow",
++    "baito_evil",
++    "baito_mouthsmile",
++    "baito_normal",
++    "baito_sad",
++    "baito_serious",
++    "baito_smile",
++    "baito_surprise",
++    "baito_yandere",
++    "bottom",
++    "bow",
++    "dark",
++    "evil",
++    "fake_smile",
++    "mouthsmile",
++    "normal",
++    "sad",
++    "serious",
++    "smile",
++    "surprise",
++    "swim_normal",
++    "swim_smile",
++    "vacant",
++    "vacant_smile",
++    "yandere"
++  ],
++  "volk": [
++    "normal",
++    "sad",
++    "serious",
++    "smile",
++    "surprise",
++    "swim_normal",
++    "swim_serious",
++    "swim_smile"
++  ]
++};
++
++// 本編と水煙VSの衣装色・表情は別の原画に合わせた。はじめだけ採用見本を共有する。
++export function mainPortrait(id, face) {
++  if (id === "hajime") return comfortPortrait(id, face, true);
++  if (!globalThis.document || !storySizes[id]?.includes(face)) return null;
++  const pixels = picturePixels();
++  const t = pixels * (id === "ageha" ? 1.45 : 1.35) / 900;
++  const n = id === "pakki" ? (t < .9 ? "compact" : t < 1.67 ? 1 : 2)
++    : t < .69 ? "compact" : t < .86 ? "medium" : t <= 1.2 ? 1 : t <= 2.1 ? 2 : 3;
++  if (n === 1) return null;
++  return "img/sprites/character_variants/dot/comfort/" + id + "/" + face + "-" + n + ".webp";
++}
+diff --git a/remake/js/core/data.js b/remake/js/core/data.js
+index 294452f..9ff2ad1 100644
+--- a/remake/js/core/data.js
++++ b/remake/js/core/data.js
+@@ -1,3 +1,4 @@
++import { mainPortrait } from "./comfort-art.js";
+ // データローダとアセット解決。
+ // 正本は リポジトリの data/*.json（台詞・キャラ・フレーバー等）。リメイク版はそれを
+ // 実行時に fetch するだけで、書き換えも二重コピーもしない。
+@@ -429,7 +430,8 @@ export function portraitInfo(speaker, face, style = portraitStyle(true), costume
+   if (!resolved) return null;
+   const { folder } = resolved;
+   return {
+-    ...resolved, src: resolved.rel.endsWith(".webp") ? `img/${resolved.rel}` : img(resolved.rel),
++    ...resolved, src: (resolved.dot ? mainPortrait(folder, resolved.face) : null)
++      ?? (resolved.rel.endsWith(".webp") ? `img/${resolved.rel}` : img(resolved.rel)),
+     scale: (resolved.style === "new" ? DB.characters[folder]?.spriteScaleVariants?.new : null)
+       || DB.characters[folder]?.spriteScale || DB.characters[speaker]?.spriteScale || 1,
+   };
+diff --git a/remake/js/core/dot-art.js b/remake/js/core/dot-art.js
+index 11ae27a..491a042 100644
+--- a/remake/js/core/dot-art.js
++++ b/remake/js/core/dot-art.js
+@@ -1,17 +1,31 @@
+ // ドット絵の素材一覧（第1〜5章の背景・第1章の立ち絵）。画風はデバッグメニューで切り替えられる。
+ // 絵は remake/img/ に直接置く（manifest の自動生成とは別。再生成しても消えない）。
+-// 立ち絵は新版と同じ 896×1200 の枠・同じ人物の高さ／足元／中心で描いたので、
++// 立ち絵は新版と同じ縦横比の枠・同じ人物の高さ／足元／中心で描いたので、
+ // 配置（h・b・ax）と拡大率は新版（portraitVariants.new・spriteScaleVariants.new）をそのまま使う。
+ // 身長をそろえる作業で新版の数値が変わっても、ドット絵も同じ数値に従う。
+ import { characterArtStem } from "./portrait-resolver.js";
+ 
+ // 入切の状態は data.js の setDotArtSource が持つ（ここは絵の一覧と差し替えだけ）。
+ 
+-// 第1章で立ち絵が出る人物（人物 id）。表情は通常だけ描いた
++// 完成した差分だけを登録し、未制作の表情は従来の通常顔を使う。
++const expressions = {
++  hajime: ["normal", "serious", "sad", "smile", "excited", "surprise", "smug"],
++  naru: ["excited", "normal", "sad", "serious", "smile", "surprise"],
++  ageha: ["normal", "sad", "serious", "smile", "surprise"],
++  adam: ["intense", "normal", "serious", "smile", "surprise"],
++  minto: ["normal", "sad", "smile", "surprise", "wink"],
++  dr_charcoal: ["evil", "normal", "serious", "smile", "surprise"],
++  sumi: ["normal", "serious", "smile", "surprise", "thinking"],
++  hiyori: ["normal", "sad", "serious", "smile", "surprise", "tears"],
++  sensu: ["normal", "serious", "smile", "surprise", "thinking"],
++  uezono: ["excited", "normal", "serious", "smile", "surprise"],
++  salaryman: ["normal", "smile"],
++  pakki: ["angry", "blaze", "evil", "excited", "normal", "rainbow", "smile", "smoke", "surprise"],
++};
+ export const DOT_PORTRAITS = Object.freeze(Object.fromEntries([
+   "hajime", "minto", "naru", "sumi", "adam", "ageha", "pakki",
+   "dr_charcoal", "hiyori", "sensu", "salaryman", "uezono",
+-].map(id => [id, Object.freeze(["normal"])])));
++].map(id => [id, Object.freeze(expressions[id] ?? ["normal"])])));
+ 
+ // 背景（時間帯の差分ごと）。章ごとに足していく
+ const DOT_BACKGROUNDS_CH1 = [
+@@ -49,13 +63,180 @@ const DOT_BACKGROUNDS_CH5 = [
+ ];
+ export const DOT_BACKGROUNDS = new Set([...DOT_BACKGROUNDS_CH1, ...DOT_BACKGROUNDS_CH2, ...DOT_BACKGROUNDS_CH3, ...DOT_BACKGROUNDS_CH4, ...DOT_BACKGROUNDS_CH5].map(name => `${name}.png`));
+ 
++// Additional dialogue art
++const additionalExpressions = {
++  "ayatori": [
++    "nervous",
++    "normal",
++    "sad",
++    "serious",
++    "smile",
++    "smug",
++    "surprise",
++    "swim_normal",
++    "swim_smile",
++    "swim_smug",
++    "wild"
++  ],
++  "hiyori": [
++    "axe_rage",
++    "axe_rage_tears",
++    "axe_laugh",
++    "axe_normal",
++    "axe_shout",
++    "axe_throw",
++    "love_blush",
++    "office_mukii",
++    "student_smile",
++    "swim_normal",
++    "swim_sad",
++    "swim_serious",
++    "swim_smile",
++    "swim_surprise"
++  ],
++  "kumicho": [
++    "normal",
++    "sad",
++    "serious",
++    "smile",
++    "smug",
++    "surprise",
++    "swim_normal",
++    "swim_serious",
++    "swim_smile"
++  ],
++  "kuraudo": [
++    "normal",
++    "sad",
++    "serious",
++    "smile",
++    "surprise",
++    "swim_normal",
++    "swim_smile"
++  ],
++  "maki": [
++    "excited",
++    "normal",
++    "serious",
++    "smile",
++    "surprise"
++  ],
++  "mashiro": [
++    "normal",
++    "sad",
++    "serious",
++    "sleep",
++    "smile",
++    "surprise",
++    "swim_normal",
++    "swim_sleep",
++    "swim_smile",
++    "swim_yawn",
++    "yawn"
++  ],
++  "noor": [
++    "blush",
++    "normal",
++    "sad",
++    "serious",
++    "smile",
++    "surprise",
++    "swim_normal",
++    "swim_smile"
++  ],
++  "rio": [
++    "normal",
++    "sad",
++    "serious",
++    "shock",
++    "smile",
++    "smug",
++    "surprise",
++    "swim_normal",
++    "swim_smug"
++  ],
++  "sai": [
++    "normal",
++    "serious",
++    "smile",
++    "surprise",
++    "thinking"
++  ],
++  "samechan": [
++    "excited",
++    "normal",
++    "serious",
++    "smile",
++    "surprise",
++    "swim_normal",
++    "swim_serious",
++    "swim_smile",
++    "swim_surprise",
++    "ventriloquism"
++  ],
++  "steve": [
++    "normal",
++    "sad",
++    "serious",
++    "smile",
++    "surprise",
++    "swim_normal",
++    "swim_serious",
++    "swim_smile"
++  ],
++  "tsumugi": [
++    "baito_bow",
++    "baito_evil",
++    "baito_mouthsmile",
++    "baito_normal",
++    "baito_sad",
++    "baito_serious",
++    "baito_smile",
++    "baito_surprise",
++    "baito_yandere",
++    "bottom",
++    "bow",
++    "dark",
++    "evil",
++    "fake_smile",
++    "mouthsmile",
++    "normal",
++    "sad",
++    "serious",
++    "smile",
++    "surprise",
++    "swim_normal",
++    "swim_smile",
++    "vacant",
++    "vacant_smile",
++    "yandere"
++  ],
++  "volk": [
++    "normal",
++    "sad",
++    "serious",
++    "smile",
++    "surprise",
++    "swim_normal",
++    "swim_serious",
++    "swim_smile"
++  ]
++};
++// End dialogue art
+ /**
+  * 解決済みの立ち絵（resolvePortrait の結果）をドット絵へ差し替える。
+- * ドット絵の無い人物・衣装（水着・お姉さんの姿など）は元のまま。表情はドット絵の通常絵に寄せる。
++ * ドット絵の無い人物・衣装（水着・お姉さんの姿など）は元のまま。未登録の表情はドット絵の通常絵に寄せる。
+  * 新版の計測値が無い人物も元のまま（配置を新版の数値に頼るため）
+  */
+ export function applyDotPortrait(manifest, resolved) {
+   if (!resolved) return resolved;
++  if (resolved.style === "new" && resolved.rel?.startsWith("sprites/character_variants/new/")
++      && manifest?.portraitVariants?.new?.[resolved.folder]
++      && additionalExpressions[resolved.folder]?.includes(resolved.face)) {
++    const art = characterArtStem(resolved.folder);
++    return { ...resolved, dot: true, dotSource: resolved.rel.includes("/handdrawn/") ? "handdrawn" : "new",
++      rel: "sprites/character_variants/dot/" + art + "/chr_" + art + "_" + resolved.face + ".webp" };
++  }
+   const faces = DOT_PORTRAITS[resolved.folder];
+   if (!faces || String(resolved.face).includes("_")) return resolved;
+   const metrics = manifest?.portraitVariants?.new?.[resolved.folder];
+diff --git a/remake/js/core/standing-frames.js b/remake/js/core/standing-frames.js
+index b8eaa9d..3032bf9 100644
+--- a/remake/js/core/standing-frames.js
++++ b/remake/js/core/standing-frames.js
+@@ -622,8 +622,14 @@ const frames = {
+ };
+ 
+ export function standingFrame(info, src) {
+-  if (!info || !src || !src.includes("/character_variants/new/")) return null;
+-  const style = src.includes("/handdrawn/") ? "handdrawn" : "new";
++  if (!info || !src) return null;
++  // 表情を替えても目線がずれないよう、原画と同じ比率のドット絵は原画の座標を引き継ぐ。
++  // 独自の枠を持つ主人公・ココタン・猫はこれまでの配置を保つ。
++  const aligned = info.dot && src.includes("/character_variants/dot/")
++    && !["hajime", "pakki", "tetsuko"].includes(info.folder);
++  if (!aligned && !src.includes("/character_variants/new/")) return null;
++  const style = aligned ? (info.dotSource || "new")
++    : src.includes("/handdrawn/") ? "handdrawn" : "new";
+   const coordinates = frames[style]?.[info.folder]?.[info.face];
+   if (!coordinates) return null;
+   const [x, y, shiftY] = coordinates;
+diff --git a/remake/js/craft/winner-roulette.js b/remake/js/craft/winner-roulette.js
+index 5089d49..4b29ff9 100644
+--- a/remake/js/craft/winner-roulette.js
++++ b/remake/js/craft/winner-roulette.js
+@@ -13,14 +13,19 @@ const PIXEL_FACES = new Set([
+   "ayatori", "steve", "volk", "sheikh", "master_hookah", "dr_charcoal",
+ ]);
+ 
+-function face(id, name, fallback = faceIconUrl(id)) {
++function face(id, name, fallback = faceIconUrl(id), large = false) {
+   const pixel = PIXEL_FACES.has(id);
+-  const src = pixel ? imgFileUrl(`ui/winner-roulette/${id}.png`) : fallback;
++  const original = pixel ? imgFileUrl(`ui/winner-roulette/${id}.png`) : fallback;
++  // 小さな席は等倍の絵を優先。中央の勝者と高密度画面は同じドットの角を整えた3倍版。
++  const dense = pixel && (large || (globalThis.devicePixelRatio || 1) > 1.25);
++  const src = dense ? imgFileUrl(`ui/winner-roulette/comfort/${id}.webp`) : original;
+   const icon = el("span.rf-face", [el("b", { text: Array.from(name)[0] })]);
+   if (src) icon.append(el(pixel ? "img.rf-pixel" : "img", { src, alt: "", draggable: "false",
+     onerror: e => {
+       const image = e.currentTarget;
+-      if (fallback && image.classList.contains("rf-pixel")) {
++      if (dense && image.src === src) {
++        image.src = original;
++      } else if (fallback && image.classList.contains("rf-pixel")) {
+         image.classList.remove("rf-pixel");
+         image.src = fallback;
+       } else image.hidden = true;
+@@ -38,7 +43,7 @@ export async function showWinnerRoulette({ finalists, winner, runoff, duel, prof
+   const stop = finalists.indexOf(winner);
+   const travel = (Math.round((34 + stop) / slots) * slots - stop) * step;
+   const sectors = [], faces = [];
+-  const playerFace = id => face(id, nameOf(id), id === profile?.id ? profile.face : undefined);
++  const playerFace = (id, large = false) => face(id, nameOf(id), id === profile?.id ? profile.face : undefined, large);
+   const cells = Array.from({ length: slots }, (_, i) => {
+     const k = i % count, id = finalists[k];
+     sectors.push(INKS[k] + " " + i * step + "deg " + ((i + 1) * step - 1) + "deg", "#0d061a 0 " + (i + 1) * step + "deg");
+@@ -110,7 +115,7 @@ export async function showWinnerRoulette({ finalists, winner, runoff, duel, prof
+     if (!active()) return;
+     screen.dataset.reveal = "winner";
+     screen.dataset.winner = winner;
+-    hub.replaceChildren(playerFace(winner), crestSvg({ laurel: false }));
++    hub.replaceChildren(playerFace(winner, true), crestSvg({ laurel: false }));
+     banner.replaceChildren(el("span", { text: duel ? "勝者" : "優勝" }), el("strong", { text: nameOf(winner) }));
+     skip.hidden = true;
+     if (mode !== "off") {
+diff --git a/remake/js/versus/coins.js b/remake/js/versus/coins.js
+index d47feb2..8312760 100644
+--- a/remake/js/versus/coins.js
++++ b/remake/js/versus/coins.js
+@@ -1,7 +1,7 @@
+ import { el } from "../core/util.js";
+ 
+ export function coinIcon(size = 24) {
+-  return el("img.sv-coin", { src: "img/ui/versus/coin-" + size + ".png", width: size, height: size, alt: "コイン" });
++  return el("img.sv-coin", { src: "img/ui/versus/coin-" + size + ".webp", width: size, height: size, alt: "コイン" });
+ }
+ 
+ export function coinReward({ earned, total }) {
+diff --git a/remake/js/versus/kemking.js b/remake/js/versus/kemking.js
+index 29b4241..489d55f 100644
+--- a/remake/js/versus/kemking.js
++++ b/remake/js/versus/kemking.js
+@@ -4,7 +4,7 @@ import { STAGE_CAST } from "./roster.js";
+ import { shopScene } from "./shop-scene.js";
+ 
+ export const art = "img/ui/versus/gacha/";
+-const part = name => art + "kemking/" + name + ".png";
++const part = name => art + "kemking/" + name + (name === "cabinet" ? ".webp" : ".png");
+ const layer = (name, alt = "", cls) => el("img.kk-layer", { src: part(name), alt, class: cls });
+ 
+ export function cabinet({ setState, onResult, play, reduced }) {
+diff --git a/remake/js/versus/story.js b/remake/js/versus/story.js
+index 00aaecd..23a7db8 100644
+--- a/remake/js/versus/story.js
++++ b/remake/js/versus/story.js
+@@ -1,3 +1,4 @@
++import { comfortPortrait } from "../core/comfort-art.js";
+ import { isInterrupted, watchGameVisibility } from "../core/rotate-guard.js";
+ // 水煙VSの会話の画面。台本は script.js、その回のゲストの掛け合いは guests.js。
+ import { DB, faceFrame, faceIconUrl, realName, portraitInfo, preload } from "../core/data.js";
+@@ -72,7 +73,7 @@ export function intro(rival) {
+   const lines = ready?.lines ?? shopIntro(rival.id, false, shortMode());
+   const victory = shortMode() && briefWin ? briefWin : win[0];
+   preload(rival.id === TRUE_FINAL.id
+-    ? ["lose", "win"].map(pose => selectionPortrait(rival.id, pose))
++    ? ["lose", "win"].map(pose => comfortPortrait(rival.id, pose) ?? selectionPortrait(rival.id, pose))
+     : [victory, loss[0]].map(([id, , face]) => actorSource(portraitInfo(id, face))), 0);
+   return play(rival, withGuest(rival, lines, "talk"), { leap: "バトルへ", introduce: true, ready });
+ }
+@@ -131,7 +132,7 @@ const gaze = (rival, ids) => el("div.vs-gaze", { style: { "--beat": GAZE_MS + "m
+ ]);
+ 
+ // 会話の配置は standingFrame が参照する元絵のまま、先読みと表示で同じ差分を引く。
+-const actorSource = info => selectionPortrait(info.folder, info.face) ?? guestPortrait(info.folder, info.face) ?? info.src;
++const actorSource = info => comfortPortrait(info.folder, info.face) ?? selectionPortrait(info.folder, info.face) ?? guestPortrait(info.folder, info.face) ?? info.src;
+ 
+ // 通常立ち絵の頭頂（portrait_metrics.json の原画1200px）と靴底（ドット絵750px）。
+ // 帽子・角・跳ね毛は身長に含めない。表情が変わっても拡大率は固定。
+@@ -153,7 +154,7 @@ function actor(speaker, face) {
+   // はじめの視点で進める。自分やお客さんの台詞では、直前の相手を画面に残す。
+   if (speaker === "hajime" || speaker === "walkIn" || speaker in SEATS) return null;
+   if (speaker === TRUE_FINAL.id) {
+-    const src = selectionPortrait(speaker, face);
++    const src = comfortPortrait(speaker, face) ?? selectionPortrait(speaker, face);
+     const pose = el("img.vt-actor", { src, alt: "", dataset: { id: speaker, face } });
+     if (src !== selectionPortrait(speaker)) pose.addEventListener("error", () => {
+       delete pose.dataset.face;
+diff --git a/remake/test/dot_art.mjs b/remake/test/dot_art.mjs
+index 37f9dfa..3e8ee1a 100644
+--- a/remake/test/dot_art.mjs
++++ b/remake/test/dot_art.mjs
+@@ -71,7 +71,7 @@ test('switching backgrounds on keeps dot art after saving and reloading', () =>
+ test('portrait and background switches work independently through data.js', () => {
+   data.setDotArtSource(() => ({ portraits: true, backgrounds: false }));
+   const p = data.portraitInfo('naru', 'smile', 'new');
+-  assert.equal(p.src, 'img/sprites/character_variants/dot/naru/chr_naru_normal.webp');
++  assert.equal(p.src, 'img/sprites/character_variants/dot/naru/chr_naru_smile.webp');
+   assert.equal(p.scale, .9, 'dot uses the new-variant scale');
+   assert.doesNotMatch(data.sceneBg('bg_street_day.png', 'day').url, /\/dot\//);
+   data.setDotArtSource(() => ({ portraits: false, backgrounds: true }));
+@@ -86,12 +86,13 @@ test('portrait and background switches work independently through data.js', () =
+ });
+ 
+ 
+-test('dot portrait reuses new-variant placement and folds expressions into normal', () => {
++test('dot portrait reuses new-variant placement and preserves authored expressions', () => {
+   const p = dot.applyDotPortrait(manifest, resolved('naru', 'smile'));
+   assert.equal(p.dot, true);
+   assert.equal(p.style, 'new');
+-  assert.equal(p.face, 'normal');
+-  assert.equal(p.rel, 'sprites/character_variants/dot/naru/chr_naru_normal.webp');
++  assert.equal(p.face, 'smile');
++  assert.equal(dot.applyDotPortrait(manifest, resolved('naru', 'unlisted')).face, 'normal');
++  assert.equal(p.rel, 'sprites/character_variants/dot/naru/chr_naru_smile.webp');
+   for (const k of ['h', 'b', 'ax', 'aspect', 'topOverhang']) assert.equal(p[k], manifest.portraitVariants.new.naru[k]);
+ });
+ 
