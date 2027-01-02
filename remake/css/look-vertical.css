@@ -4319,6 +4319,17 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
   background: linear-gradient(180deg, transparent, #0b081244 17%, #0b0812b8 41%, #0b0812d9 86%);
 }
 .vt-detail :is(.mirrorball, .notice) img { width: 2400%; }
+/* ミラーボールの24コマを整数幅で送り、周回時の金具のちらつきを防ぐ。
+   元の枠の中心と画像の縦横比を保つ。round 非対応時は上の幅を使う。 */
+@supports (width: round(nearest, 100%, 1px)) {
+  .vt-detail .mirrorball img {
+    --frame-width: round(nearest, 100%, 1px);
+    position: relative;
+    left: calc((100% - var(--frame-width)) / 2);
+    width: calc(24 * var(--frame-width));
+    height: auto;
+  }
+}
 /* 湿度計は0〜100%を264度で刻む。通常51%、雨の日の来店時は台詞どおり68%。 */
 .vt-detail .needle { transform: rotate(2.64deg); }
 .vt-detail .needle.jump { transform: rotate(47.52deg); }
