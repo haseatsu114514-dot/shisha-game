@@ -901,6 +901,26 @@
   background: #4b3663;
   color: #f8e7ff;
 }
+/* A賞セットに付くキャラクターのマウスピース。セットの中身とは別の札にして、絵と持ち主の名前を見せる。 */
+.vt-sheet-pane .s-kuji-char-bonus {
+  display: grid;
+  grid-template-columns: 2.2em 1fr;
+  align-items: center;
+  gap: .7em;
+  width: 100%;
+  padding: .45em .6em;
+  border: 1px solid #b795d8;
+  border-radius: .55em;
+  background: linear-gradient(110deg, #563a75, #2b2452);
+  color: #f8e7ff;
+  font-size: max(12px, 1.3 * var(--u));
+  line-height: 1.4;
+}
+.vt-sheet-pane .s-kuji-char-bonus .s-kuji-mouthpiece-art { justify-self: center; height: 4.6em; }
+.vt-sheet-pane .s-kuji-char-copy > :first-child { color: #ffe19b; }
+.vt-sheet-pane .s-kuji-char-copy > :last-child:not(:first-child) { font-weight: 500; }
+.vt-sheet-pane .s-kuji-char-bonus.s-is-claimed { display: block; border-color: #737da0; background: #242747; }
+.vt-sheet-pane .s-kuji-char-bonus.s-is-claimed .s-kuji-char-copy > * { color: #cdd4ee; }
 .vt-sheet-pane :is(.s-kuji-first-s, .s-kuji-skins, .s-kuji-mouthpieces, .s-kuji-first-b) {
   display: grid;
   grid-template-columns: 2.1em max-content 1fr;
