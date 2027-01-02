@@ -214,7 +214,7 @@ await sourceStageSuite("kuji-gacha", async check => {
       return [growth.xp, growth.hidane.any, ramuneStock];
     });
     // 5種類のくじを同じセーブで巡る。B賞の葉ではスキンが増えず、B賞のキャラのマウスピースとC賞の単品をすべて装備できる。
-    const unlocked = {};
+    const unlocked = {}, knownOwners = { bond_sumi_b: "スミさん", bond_tsumugi_a: "つむぎ", bond_rio_a: "凛想" };
     for (const [chapter, branch, grade] of [[1, "home", "g1000"], [2, "widehanga", "g3000"], [3, "tokyo", "g5000"],
       [4, "dubai", "g10000"], [5, "home", "g20000"]]) {
       await page.evaluate(([chapter, branch]) => {
@@ -286,8 +286,8 @@ await sourceStageSuite("kuji-gacha", async check => {
       assert.equal(await page.locator(".kuji-card.rank-C").count(), singles.length);
       const names = await page.locator(".kuji-card.rank-B .kuji-name").allInnerTexts();
       for (const [i, id] of characters.entries()) {
-        // 会った人の物は誰の物かを、まだ会っていない人の物は柄の名前を出す。絵はその柄。
-        assert.equal(names[i].replace(/\s/g, ""), id === "bond_rio_a" ? "凛想のマウスピース" : BOND_MOUTHPIECE_BY_ID[id].name, id);
+        // 名前を知っている人の物は誰の物かを、まだ会っていない人の物は柄の名前を出す。絵はその柄。
+        assert.equal(names[i].replace(/\s/g, ""), knownOwners[id] ? knownOwners[id] + "のマウスピース" : BOND_MOUTHPIECE_BY_ID[id].name, id);
         assert(await page.locator(".kuji-card.rank-B .kj-art img").nth(i).evaluate(async (img, id) => {
           await img.decode();
           return img.naturalWidth > 0 && img.src.endsWith(`/mouthpieces/${id}.webp`);
