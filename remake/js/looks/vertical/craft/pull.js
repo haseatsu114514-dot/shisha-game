@@ -10,6 +10,8 @@ import { mountMouthpiece } from "./mouthpiece.js";
 import { renderPullLeaves } from "./pull-leaves.js";
 import { dragonBreath, portraitBreath } from "../../../craft/portrait-breath.js";
 import { smokeAllowed, smokeLayer } from "../../../core/smoke.js";
+import { legacyRoom } from "../../../craft/versus-balance.js";
+import { flavorLeafDescription, leafHpPercent } from "../../../craft/flavor-life.js";
 import { setAttr, setData, setFlag, setText } from "../../../core/dom-write.js";
 import { RUNAWAY_ALERT_MS, runawayDesign } from "../../../craft/runaway-cells.js";
 import { PULL_DIAL_CELLS, pullRainbowGradient } from "../../../craft/art.js";
@@ -99,9 +101,10 @@ function serveSignal(step, wear) {
   if (step.draw) return ["drawing", "吸い出し中"];
   if (step.completed < step.min) return ["locked", `提供まで あと${step.min - step.completed}口`];
   if (!step.canServe) return ["", ""];
+  if (step.canPull && step.leafWillFail) return ["wear", "次の一口で葉HPが0に！"];
   if (step.tone === "optimal") return ["best", "今が出しどき！"];
   if (!step.canPull) return ["last", "吸い出し完了"];
-  if (wear) return ["wear", "次の一口で葉が減る"];
+  if (wear) return ["wear", "次の一口で葉が傷む"];
   return ["open", "提供できます"];
 }
 export const pullView = {
@@ -150,6 +153,8 @@ export const pullView = {
       el("span", { text: "温める ▶" }),
     ]);
     const life = el("span.vtc-pull-life", { role: "img" });
+    if (versus) life.title = legacyRoom(cs) ? "葉HPが0%になると失敗します。"
+      : "葉HPが減ると適温が狭まり、完成品質が下がります。0%で失敗します。";
     const statusWord = el("strong"), statusTarget = el("span.vtc-pull-target");
     const omen = el("strong", { dataset: { tone: "danger", test: "vt-pull-omen" } });
     const showOmen = word => setText(omen, word ? "→ " + word : "");
@@ -350,7 +355,7 @@ export const pullView = {
       decorateMeter(bands.firstElementChild, step, gauge);
     }
     return {
-      pic, ctrl, spots: { gauge: [legend, gauge], actions },
+      pic, ctrl, spots: { gauge: [legend, gauge], actions, life },
       leave() {
         lights?.dispose();
         unmountMouthpiece?.();
@@ -378,7 +383,14 @@ export const pullView = {
         showDial();
         // 盤はカウントダウン中に決まる。個数の通知は「吸う」が使えるようになってから4秒。
         if (canPull && step.steamHits && !alertKey) showRunawayAlert(step.steamHits, step.runawayCells.length);
-        if (step.showLeaves) renderPullLeaves(life, cs.leaf);
+        if (step.showLeaves) {
+          renderPullLeaves(life, cs.leaf);
+          if (versus && cs.leaf) {
+            const hp = leafHpPercent(cs.leaf);
+            setData(life, "hp", `葉HP ${hp}%`);
+            setAttr(life, "aria-label", `葉のHPは残り${hp}%。${flavorLeafDescription(cs.leaf)}`);
+          }
+        }
         setText(countNum, `${completed} / ${limit}`);
         const wearNext = canPull && step.nextWear() > 0;
         if (versus) {

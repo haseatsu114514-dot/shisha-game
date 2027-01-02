@@ -1,6 +1,6 @@
-import { ROOM_RULES } from "./room-version.js";
+import { ROOM_RULES, LEGACY_ROOM_RULES, ROOM_BUILD, roomInvite } from "./room-version.js";
 import { duelStage, FIGHTER_NAMES } from "./rules.js";
-import { fetchRoom } from "./room-api.js";
+import { fetchRoom, roomOrigin, roomStatus } from "./room-api.js";
 import { validBench } from "./duel-panel.js";
 
 export const ROOM_STAGES = { water: "水入れ", mix: "配合", pack: "詰め", holes: "穴あけ", heat: "炭焼き", timer: "蒸らし", steam: "雑念回避", pull: "吸い出し" };
@@ -15,7 +15,7 @@ const ended = reason => ["expired", "forbidden"].includes(reason);
 export function savedRoom() {
   try {
     const seat = JSON.parse(sessionStorage.getItem(KEY));
-    if (validSeat(seat)) return { code: seat.code, token: seat.token };
+    if (validSeat(seat) && (seat.build == null || seat.build === ROOM_BUILD)) return { code: seat.code, token: seat.token };
   } catch { /* 保存できないブラウザでは、開いている間だけ遊ぶ。 */ }
   return null;
 }
@@ -26,13 +26,40 @@ function forget(seat) {
   try { sessionStorage.removeItem(KEY); } catch { /* 保存不可 */ }
 }
 
-async function request(action, data) {
+// ゲームとAPIは別配信。旧APIだと明示された場合だけ既存の部屋ルールで接続する。
+// 新APIの拒否・通信エラーで旧ルールに切り替えない。
+async function connectionRules(action, body) {
+  const invite = roomInvite();
+  if (action === "join" && invite?.[2] && invite[1].toUpperCase() === body.code.trim().toUpperCase()
+      && invite[2] !== ROOM_BUILD) throw new Error("version");
+  if (!roomOrigin) return ROOM_RULES;
+  const api = await roomStatus();
+  if (!api) throw new Error("network");
+  if (api.rules === ROOM_RULES) return ROOM_RULES;
+  if (api.rules !== LEGACY_ROOM_RULES) throw new Error("version");
+  // 旧APIは相手の版を返せない。少なくとも古いタブで新しく対戦を始めない。
+  await checkLatest();
+  return LEGACY_ROOM_RULES;
+}
+
+async function checkLatest() {
+  let latest;
+  try {
+    const response = await fetch("build.json?t=" + Date.now(), { cache: "no-store", signal: AbortSignal.timeout(3000) });
+    if (response.ok) latest = (await response.json()).build;
+  } catch { /* 通信失敗を版違いとして扱わない */ }
+  if (!latest) throw new Error("network");
+  if (latest !== ROOM_BUILD) throw new Error("version");
+}
+
+async function request(action, data, rules) {
+  if (rules === LEGACY_ROOM_RULES && (action === "ready" || action === "rematch")) await checkLatest();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 6000);
   let reply;
   try {
     const response = await fetchRoom(action, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...data, rules: ROOM_RULES }),
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...data, rules, build: ROOM_BUILD }),
       signal: controller.signal, keepalive: action === "leave",
     });
     reply = await response.json();
@@ -43,7 +70,10 @@ async function request(action, data) {
     clearTimeout(timeout);
   }
   if (typeof reply?.error === "string") throw new Error(reply.error);
-  if (reply?.rules !== ROOM_RULES) throw new Error("version");
+  if (reply?.rules !== rules) throw new Error("version");
+  if (action !== "leave" && (rules === ROOM_RULES ? reply.build !== ROOM_BUILD : reply.build !== undefined)) {
+    throw new Error("version");
+  }
   if (action !== "leave") {
     if (!validSeat(reply) || !Array.isArray(reply.players) || !reply.players[reply.side]) throw new Error("network");
     if (!duelStage(reply.shop) || reply.players.some(p => p && !Object.hasOwn(FIGHTER_NAMES, p.character))) {
@@ -74,7 +104,8 @@ function pending() {
   if (pendingOpen == null) return null;
   const { action, body, attempt, until } = pendingOpen;
   const left = until - Date.now();
-  if (Number.isFinite(until) && left > 0 && left <= RETRY_WINDOW
+  if ((pendingOpen.build == null || pendingOpen.build === ROOM_BUILD)
+      && Number.isFinite(until) && left > 0 && left <= RETRY_WINDOW
       && typeof attempt === "string" && /^[0-9a-f]{48}$/.test(attempt)
       && typeof body?.name === "string" && typeof body.character === "string"
       && (action === "join" ? validCode(body.code)
@@ -109,16 +140,17 @@ function opening(action, body) {
   if (current?.action !== action || JSON.stringify(current.body) !== JSON.stringify(choice)) {
     const bytes = crypto.getRandomValues(new Uint8Array(24));
     const attempt = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
-    remember({ action, body: choice, attempt, until: Date.now() + RETRY_WINDOW });
+    remember({ action, body: choice, attempt, build: ROOM_BUILD, until: Date.now() + RETRY_WINDOW });
   }
   return { ...body, attempt: pendingOpen.attempt };
 }
 
 export async function openRoom(action, body) {
   let state;
+  const rules = await connectionRules(action, body);
   const data = opening(action, body);
   try {
-    state = await request(action, data);
+    state = await request(action, data, rules);
   } catch (e) {
     if (pendingOpen && pendingOpen.attempt === data.attempt) {
       // 再送の応答も失った場合は、サーバーが席を更新した可能性がある。混雑中は元の試行を残す。
@@ -130,7 +162,7 @@ export async function openRoom(action, body) {
   }
   if (data.attempt && pendingOpen?.attempt === data.attempt) remember(null);
   const seat = { code: state.code, token: state.token };
-  try { sessionStorage.setItem(KEY, JSON.stringify(seat)); } catch { /* 保存不可 */ }
+  try { sessionStorage.setItem(KEY, JSON.stringify({ ...seat, build: ROOM_BUILD })); } catch { /* 保存不可 */ }
 
   // 一時的な切断では開票後も再戦できる。席が無効になった時だけ結果画面に知らせる。
   const endedSeat = new AbortController();
@@ -187,7 +219,7 @@ export async function openRoom(action, body) {
         const started = performance.now();
         // 申込の応答が届く前に退室した場合も、どの試合で再戦を押したか区別する。
         if (kind === "rematch") rematchRound = data.round;
-        const next = await request(kind, data);
+        const next = await request(kind, data, rules);
         if (disposed) throw new Error("expired");
         const roundChanged = state.round !== next.round;
         if (roundChanged || next.players[next.side]?.submitted) progress = null;
@@ -241,7 +273,7 @@ export async function openRoom(action, body) {
       if (disposed || error || navigator.onLine === false) return false;
       const round = state.round;
       try {
-        const reply = await request("stamp", { ...seat, round, id });
+        const reply = await request("stamp", { ...seat, round, id }, rules);
         return !disposed && reply.round === round && state.round === round && reply.sentStamp;
       } catch (e) {
         stopIfEnded(e.message);
@@ -285,12 +317,12 @@ export async function openRoom(action, body) {
       const { round, side, phase } = state;
       const afterRematch = phase === "result" && (rematchRound === round || state.players[side].rematch);
       try {
-        const reply = await request("leave", { ...seat, round, afterRematch });
+        const reply = await request("leave", { ...seat, round, afterRematch }, rules);
         // 更新前の対戦APIは古い番号に現在の状態を返す。直後のロビーで本人が未準備の時だけ一度送り直す。
         if (afterRematch && reply.round === round + 1 && reply.phase === "lobby"
             && reply.code === seat.code && reply.token === seat.token && reply.side === side
             && reply.players?.[side]?.ready === false) {
-          await request("leave", { ...seat, round: reply.round });
+          await request("leave", { ...seat, round: reply.round }, rules);
         }
       } catch { /* 通信できなくてもこのタブでは退室する。 */ }
     },

@@ -553,6 +553,44 @@ assert.equal(logic.holeSizeStability(sized([.15, .15, .15])), 1); assert.equal(l
 assert(logic.holeSizeStability(sized([.15, .27, .15, .27])) < logic.holeSizeStability(sized([.15, .15, .15, .27])));
 assert.equal(logic.holeSizeStability([{ holes: [{ a: 0, d: 0 }] }]), 1, "legacy holes without a size count as standard");
 assert.equal(logic.holeSizeStability([{ holes: [] }]), 0);
+// 同じ操作の表示と音だけをそろえる。合言葉の従来のコンボと配点は維持。
+for (const [roomMatch, sameBuild] of [[false, false], [true, false], [true, true]]) {
+  const legacy = roomMatch && !sameBuild;
+  const vs = await start(null, "outer24", "practice", undefined, true, { practiceKind: "versus", roomMatch, sameBuild });
+  const firstSound = seArgs.length;
+  for (let i = 0; i < 6; i++) {
+    await pressDownAt(idealAt(legacy ? i : 0));
+    await frame(now + 299.999);
+    assert.equal(panel.craftStep.cursor.depth, "wide");
+    assert.equal(panel.craftStep.cursor.pressed, .999);
+    assert.equal(visualHoles.length, i);
+    await frame(now + .002);
+    assert.equal(visualHoles.length, i + 1);
+    await releaseAfter(0);
+    assert.equal(visualHoles.length, i + 1);
+    assert.equal(find("hole-feedback").dataset.combo, String(legacy ? i + 1 : 0));
+  }
+  assert(panel.craftStep.holes.every(hole => !hole.good));
+  await punchRing(18, { hold: 155, combo: legacy ? 6 : 0 });
+  assert(panel.craftStep.holes.slice(6).every(hole => hole.good));
+  await advance();
+  await vs.running;
+  assert.equal(vs.cs.holes.score, legacy ? 96 : 82);
+  assert.equal(vs.cs.holes.timingScore, 100);
+  assert.equal(seArgs.slice(firstSound).filter(([id, , versus]) => id === "foilPunch" && versus).length, 24);
+  assert(!seArgs.slice(firstSound).some(([id]) => id === "perfect"));
+  const more = await start(null, "outer12", "practice", undefined, true, { practiceKind: "versus", roomMatch, sameBuild });
+  for (const [hold, depth, combo, good] of [[45, "shallow", 0, false], [270, "wide", 1, false], [155, "small", 2, true]]) {
+    await punchAt(idealAt(), hold);
+    const dot = panel.craftStep.holes.at(-1);
+    assert.equal(dot.depth, depth);
+    assert.equal(dot.good, good);
+    assert.equal(find("hole-feedback").dataset.combo, String(combo));
+  }
+  await punchRing(9, { combo: 2 });
+  await advance();
+  await more.running;
+}
 const tallyMiss = { ...tally, miss: 9, tooClose: 9 };
 assert.equal(holes.evaluate(rings([12, 0]), tallyMiss, 1, 11).sizeStab, .5, "size stability also divides by all targets: unpressed markers score 0 (FB)");
 

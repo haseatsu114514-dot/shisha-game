@@ -32,7 +32,7 @@ export const errors = {
   full: "この部屋は満席です", invalid: "名前と合言葉を確認してください",
   busy: "少し待ってから もう一度お試しください", phase: "部屋の状況を確認しています",
   network: "対戦サーバーに接続できません 通信を確認してください",
-  version: "対戦ルールが更新されました ページを再読み込みしてください",
+  version: "ゲームの版が違います　2人とも再読み込みして部屋を作り直してください",
   locked: "くじで解放",
 };
 const key = "suien_versus_player_v1";

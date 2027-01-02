@@ -97,6 +97,7 @@ async function harness({ noWobble = false, lessons = [], skills = [], auto = nul
     "./heat.js": { HEAT_GRADES },
     "./heat_logic.js": { replacementCoals },
     "./conditions.js": conditions,
+    "./versus-balance.js": await import("../js/craft/versus-balance.js"),
     "./score.js": await import("../js/craft/score.js"),
     "./tournament-format.js": await import("../js/craft/tournament-format.js"),
     "./fx.js": { impact: noop, exhale: async () => false, smokeRing: () => false },
@@ -220,6 +221,29 @@ const fresh = steamSeconds => {
   cs.steam = { score: 100, temp: model.temperatureBands(cs).ideal[0] + .0001 };
   return cs;
 };
+
+// VSのレモンは従来の温度点だけなら適温全域で100。着地した虹と口数で上限を判定する。
+for (const [practiceKind, positions, first, final, expected, roomMatch = false, sameBuild = false] of [
+  ["versus", [.5, .5], false, false, 100, true],
+  ["versus", [.5, .5], false, false, 99, true, true],
+  ["practice", [.5, .5], false, false, 100],
+  ["versus", [.5, .5], false, false, 99],
+  ["versus", [.5, .725], false, true, 100],
+  ["versus", [.725, .55], true, false, 100],
+  ["versus", [.725, .55, .5], true, false, 99],
+]) {
+  const h = await harness({ noWobble: true }), cs = fresh(480);
+  cs.practiceKind = practiceKind;
+  cs.roomMatch = roomMatch;
+  cs.sameBuild = sameBuild;
+  const bands = model.temperatureBands(cs);
+  cs.steam.temp = (bands.nearRainbow[0] + bands.rainbow[0]) / 2;
+  await h.run(cs, 0, positions);
+  assert.equal(model.isRainbowTemperature(h.metrics.rank[0].pull.temp, bands), first);
+  assert.equal(cs.pull.inRainbow, final);
+  assert.equal(cs.pull.score, expected);
+  assert.equal(h.metrics.rank.at(-1).pull.score, expected);
+}
 
 // 縦画面には操作盤も温度計も作らず、同じ自動入力で吸い出しと調整の記録が一致する。
 {

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
-import { ROOM_RULES } from "../../remake/js/versus/room-version.js";
+import { ROOM_RULES, ROOM_BUILD } from "../../remake/js/versus/room-version.js";
 import { createRoomServer } from "./server.mjs";
 import { nextSeries, scoreSeries, seriesWinner, startingSeries } from "../../remake/js/versus/duel-series.js";
 
@@ -24,7 +24,7 @@ async function local(t) {
   async function post(action, payload, status = 200, headers = {}) {
     const response = await fetch(url + action, {
       method: "POST", headers: { "Content-Type": "application/json", ...headers },
-      body: JSON.stringify({ rules: ROOM_RULES, ...payload }),
+      body: JSON.stringify({ rules: ROOM_RULES, build: "dev", ...payload }),
     });
     assert.equal(response.status, status, action);
     assert.equal(response.headers.get("Cache-Control"), "no-store");
@@ -165,6 +165,12 @@ test("作成・参加の未着応答は再読込後も同じ席へ戻り、成�
       throw new TypeError("connection reset");
     };
     await assert.rejects((await reload()).openRoom(action, body), /network/);
+    const pendingKey = "suien_versus_open_v2";
+    const pending = storage.get(pendingKey);
+    assert.equal(JSON.parse(pending).build, ROOM_BUILD);
+    storage.set(pendingKey, JSON.stringify({ ...JSON.parse(pending), build: "beef123" }));
+    assert.equal((await reload()).pendingSelection(), null);
+    storage.set(pendingKey, pending);
     const client = await reload();
     assert.deepEqual(client.pendingSelection(), body);
     assert.equal(client.pendingSelection(first.code === "ABCDEF" ? "BCDEFG" : "ABCDEF"), null);
@@ -175,6 +181,11 @@ test("作成・参加の未着応答は再読込後も同じ席へ戻り、成�
     const next = await reload();
     assert.equal(next.pendingSelection(), null);
     assert.deepEqual(next.savedRoom(), { code, token: first.token });
+    const key = "suien_versus_room_v2";
+    const saved = JSON.parse(storage.get(key));
+    assert.equal(saved.build, ROOM_BUILD);
+    storage.set(key, JSON.stringify({ ...saved, build: "beef123" }));
+    assert.equal((await reload()).savedRoom(), null);
   }
 });
 
@@ -452,6 +463,31 @@ test("回線が戻るまで開始を待つ。提供した席は離れても一�
   tick(1000);
   await post("state", c, 410);
   await post("state", d, 410);
+});
+
+test("異なる配信版では入室・再試行・復帰・提出・退室できず、元の両席は同じ版で続けられる", async t => {
+  const { post, tick } = await local(t);
+  for (const build of [undefined, "", "invalid", 1234567]) {
+    assert.deepEqual(await post("create", { ...player, build }, 409), { error: "version" });
+  }
+  const create = { ...player, build: "abc1234", attempt: "a".repeat(48) };
+  const a = await post("create", create);
+  const join = { ...create, code: a.code, attempt: "b".repeat(48) };
+  const wrong = async (action, data) =>
+    assert.deepEqual(await post(action, { ...data, build: "bac1234" }, 409), { error: "version" });
+  await wrong("create", create);
+  await wrong("join", join);
+  const b = await post("join", join);
+  assert.equal(b.build, create.build);
+  await wrong("join", join);
+  for (const action of ["state", "ready", "stage", "stamp", "step", "rematch", "leave"]) await wrong(action, auth(a));
+  const send = (action, seat, extra) => post(action, { ...auth(seat), build: create.build, ...extra });
+  assert.equal((await send("state", a)).players[0].ready, false);
+  await send("ready", a); await send("ready", b); tick(3001);
+  await wrong("submit", { ...auth(a), entry: failed });
+  assert.equal((await send("state", b)).players[0].submitted, false);
+  await send("submit", a, { entry });
+  assert.equal((await send("submit", b, { entry: failed })).result.winner, 0);
 });
 
 test("APIは部屋一覧を返さず、意図しない送信元・形式・プロフィールを拒否", async t => {
@@ -795,7 +831,7 @@ test("別々のリクエストで同時に作成・提供・再戦しても同�
     },
   };
   let now = 10_000;
-  const call = (action, data) => actStored(db, action, data, now);
+  const call = (action, data) => actStored(db, action, { build: "123abcd", ...data }, now);
   // まだ誰も取得していない合言葉を別々の人が同時に指定しても、作成できるのは一人。
   const custom = { ...player, code: "PUFF23" };
   const rivals = ["c", "d"].map(id => ({ ...custom, attempt: id.repeat(48) }));
@@ -803,6 +839,11 @@ test("別々のリクエストで同時に作成・提供・再戦しても同�
   const winners = claims.filter(r => r.status === "fulfilled");
   assert.equal(winners.length, 1);
   const owner = winners[0].value;
+  assert.equal(owner.build, "123abcd");
+  for (const [action, body] of [["create", rivals[claims.indexOf(winners[0])]], ["join", { ...player, code: owner.code }],
+    ["state", auth(owner)], ["ready", auth(owner)], ["submit", { ...auth(owner), entry }], ["leave", auth(owner)]]) {
+    await assert.rejects(call(action, { ...body, build: "abcdef0" }), { status: 409, message: "version" });
+  }
   const conflict = claims.find(r => r.status === "rejected").reason;
   assert.equal(conflict.status, 409);
   assert.equal(conflict.message, "taken");

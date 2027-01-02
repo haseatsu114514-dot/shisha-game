@@ -1,3 +1,4 @@
+import { usesVersusBalance } from "./versus-balance.js";
 // 生成した小物の液晶・物理ボタンに、実際の表示と操作を重ねる。
 import { el } from "../core/util.js";
 import { SE } from "../core/audio.js";
@@ -39,6 +40,8 @@ export async function runSteamTimer(cs) {
         else delete cs.zeroSteam;
         cs.steamSeconds = seconds;
         cs.steamMin = seconds / 60;
+        // start は一度だけ。タイマーの予告で使った葉をそのまま雑念回避・吸い出しへ渡す。
+        if (usesVersusBalance(cs)) cs.leaf = step.forecast.selected.leaf;
         run();
         return;
       }
