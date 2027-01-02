@@ -124,7 +124,6 @@ function prizeCard(prize, short = false) {
   const rig = !short && !dupe && rigStageName(prize.equipId);
   const rigSkin = RIG_SKINS[prize.rigSkin];
   const photo = photoReward(prize, short);
-  const tip = prize.charBonus;
   const id = prize.skinId;
   const tool = short && prize.rank === "LAST" && id && !dupe
     ? HANDLE_SKINS[id] ? "ハンドル" : MOUTHPIECES[id] ? "マウスピース"
@@ -152,14 +151,6 @@ function prizeCard(prize, short = false) {
         short ? `限定色「${skin.name}」` : el("div", [
           el("b", { text: `限定色「${skin.name}」獲得` }),
           el("div", { text: "持ち物で着せ替え" }),
-        ]),
-      ]) : null,
-      tip ? el("div.kuji-hidane.kuji-mouthpiece-reward", [
-        tip.image ? el("img", { src: tip.image, alt: "" }) : null,
-        el("div", [
-          el("div.kuji-mouthpiece-label", { text: short ? "キャラ特典" : "キャラクター特典" }),
-          el("b", short ? { text: tip.pattern || "？？？" } : [tip.title, tip.pattern ? el("span.kj-nowrap", { text: `「${tip.pattern}」` }) : null]),
-          tip.note && !short ? el("div", { text: tip.note }) : null,
         ]),
       ]) : null,
       photo ? el("div.kuji-hidane.kuji-photo-reward", { text: photo }) : null,
