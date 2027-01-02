@@ -154,8 +154,8 @@ export const MOUTHPIECES = Object.freeze(Object.fromEntries(
   Object.entries(mouthpieceNames).map(([id, name]) => [id, mouthpiece(id, name)]),
 ));
 
-// キャラマウスピース19柄。好感度贈り物は2027-01-02に廃止し、くじのA賞追加特典
-// （data/kuji.json の characterMouthpieceBonus）で入手する。既得者の所持も同じ記録を使う。
+// キャラのマウスピース19柄。好感度の贈り物は2027-01-02に廃止し、くじのB賞（data/kuji.json）で手に入る。
+// 前に受け取った人の所持も同じ記録を使う。
 const bondNames = {
   sumi: [["b", "店の灯り"]],
   adam: [["a", "双子の林檎"]],

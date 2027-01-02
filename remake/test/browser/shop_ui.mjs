@@ -786,7 +786,7 @@ await sourceStageSuite("shop-ui", async check => {
       // 第2章の柚ヶ谷店: 機材くじ（1回1,000円）だけ。
       assert.deepEqual(await branchLabels(2, "widehanga"), ["機材くじ（1回 ¥1,000）"]);
       assert.match(await page.locator('.kuji-row').first().innerText(), /S賞[\s\S]*ステンレス削り出しの台[\s\S]*玉の残り\s*40\/40/);
-      assert.match(await page.locator('[data-test="kuji-prizes-g3000"]').innerText(), /A賞.*11\/11.*B賞.*3\/3.*3種セット 各15g.*C賞.*お試しの葉 10g/s, "柚ヶ谷店はB賞・C賞の葉が本店より多い");
+      assert.match(await page.locator('[data-test="kuji-prizes-g3000"]').innerText(), /A賞.*11\/11.*B賞.*7\/7.*3種セット 各15g.*マウスピース.*C賞.*お試しの葉 10g/s, "柚ヶ谷店はB賞・C賞の葉が本店より多い");
       // 柚ヶ谷店はステンレスの抽選器
       assert.equal(await page.locator('[data-test="kuji-row-g3000"]').evaluate(n => n.classList.contains('kuji-look-steel')), true);
       // S賞の絵の足元が、重ねたS賞の帯に隠れない

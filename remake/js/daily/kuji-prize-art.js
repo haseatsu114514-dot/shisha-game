@@ -6,7 +6,7 @@ import { equipmentArtFilter, equipmentArtwork, flavorPackageArt } from "./shop.j
 import { shopEl, shopCrop } from "./shop-elements.js";
 import { generatedFlavorArt } from "./shop-product-art.js";
 import { COAL_BOX_ART } from "./coal-box-art.js";
-import { TOOL_SKINS, MOUTHPIECES, HANDLE_SKINS, paletteSkinsFor } from "../core/tool-skins.js";
+import { TOOL_SKINS, MOUTHPIECES, BOND_MOUTHPIECE_BY_ID, HANDLE_SKINS, paletteSkinsFor } from "../core/tool-skins.js";
 import { hosePreview } from "../looks/vertical/hose-preview.js";
 import { tongPreview } from "../looks/vertical/craft/heat-tongs.js";
 
@@ -94,8 +94,8 @@ export function prizeArt(prize, size = 220, sheet = false) {
   const make = sheet ? shopEl : el;
   if (prize.type === "skin" && prize.skinId) {
     const paint = TOOL_SKINS[prize.skinId];
-    if (prize.rank === "A" || prize.rank === "C") {
-      const tip = MOUTHPIECES[prize.mouthpieceId ?? prize.skinId];
+    if (prize.rank !== "LAST") {
+      const id = prize.mouthpieceId ?? prize.skinId, tip = MOUTHPIECES[id] || BOND_MOUTHPIECE_BY_ID[id];
       if (tip || paint) return skinPrize(paint, tip, size, sheet);
     }
     // ラストワンのスキン札は、装備画面と同じ見せ方（マウスピース・ハンドルは絵、色はプレビュー）で出す。
