@@ -1,0 +1,930 @@
+[
+ {
+  "id": "naru",
+  "face": "excited",
+  "eye": [
+   414,
+   169
+  ],
+  "source": "remake/img/sprites/character_variants/new/naru/chr_naru_excited.webp",
+  "output": "remake/img/sprites/character_variants/dot/naru/chr_naru_excited.webp",
+  "existing": "remake/img/sprites/character_variants/dot/naru/chr_naru_normal.webp",
+  "line": {
+   "text": "言ったな 次は 俺の番だ",
+   "source": "bond_after.json",
+   "id": "bond_after_naru_1"
+  }
+ },
+ {
+  "id": "naru",
+  "face": "normal",
+  "eye": [
+   431,
+   165
+  ],
+  "source": "remake/img/sprites/character_variants/new/naru/chr_naru_normal.webp",
+  "output": "remake/img/sprites/character_variants/dot/naru/chr_naru_normal.webp",
+  "existing": "remake/img/sprites/character_variants/dot/naru/chr_naru_normal.webp",
+  "line": {
+   "text": "お前のノートと 一晩だけ交換しねえか",
+   "source": "bond_after.json",
+   "id": "bond_after_naru_3"
+  }
+ },
+ {
+  "id": "naru",
+  "face": "sad",
+  "eye": [
+   420,
+   166
+  ],
+  "source": "remake/img/sprites/character_variants/new/naru/chr_naru_sad.webp",
+  "output": "remake/img/sprites/character_variants/dot/naru/chr_naru_sad.webp",
+  "existing": "remake/img/sprites/character_variants/dot/naru/chr_naru_normal.webp",
+  "line": {
+   "text": "負けた 完敗だ",
+   "source": "ch1_tournament.json",
+   "id": "ch1_tournament_after"
+  }
+ },
+ {
+  "id": "naru",
+  "face": "serious",
+  "eye": [
+   430,
+   166
+  ],
+  "source": "remake/img/sprites/character_variants/new/naru/chr_naru_serious.webp",
+  "output": "remake/img/sprites/character_variants/dot/naru/chr_naru_serious.webp",
+  "existing": "remake/img/sprites/character_variants/dot/naru/chr_naru_normal.webp",
+  "line": {
+   "text": "……甘さの置き方が 俺と違う 後ろに隠すんだな",
+   "source": "bond_after.json",
+   "id": "bond_after_naru_1"
+  }
+ },
+ {
+  "id": "naru",
+  "face": "smile",
+  "eye": [
+   432,
+   164
+  ],
+  "source": "remake/img/sprites/character_variants/new/naru/chr_naru_smile.webp",
+  "output": "remake/img/sprites/character_variants/dot/naru/chr_naru_smile.webp",
+  "existing": "remake/img/sprites/character_variants/dot/naru/chr_naru_normal.webp",
+  "line": {
+   "text": "悔しいけど 旨い ……台は丸見えにしとけよ 盗むから",
+   "source": "bond_after.json",
+   "id": "bond_after_naru_1"
+  }
+ },
+ {
+  "id": "naru",
+  "face": "surprise",
+  "eye": [
+   429,
+   158
+  ],
+  "source": "remake/img/sprites/character_variants/new/naru/chr_naru_surprise.webp",
+  "output": "remake/img/sprites/character_variants/dot/naru/chr_naru_surprise.webp",
+  "existing": "remake/img/sprites/character_variants/dot/naru/chr_naru_normal.webp",
+  "line": {
+   "text": "……割れたな",
+   "source": "bond_after.json",
+   "id": "bond_after_naru_2"
+  }
+ },
+ {
+  "id": "ageha",
+  "face": "normal",
+  "eye": [
+   478,
+   335
+  ],
+  "source": "remake/img/sprites/character_variants/new/ageha/chr_ageha_normal.webp",
+  "output": "remake/img/sprites/character_variants/dot/ageha/chr_ageha_normal.webp",
+  "existing": "remake/img/sprites/character_variants/dot/ageha/chr_ageha_normal.webp",
+  "line": {
+   "text": "ハジメっち ちょい見て 説明 自分で書いてみたの",
+   "source": "bond_after.json",
+   "id": "bond_after_ageha_2"
+  }
+ },
+ {
+  "id": "ageha",
+  "face": "sad",
+  "eye": [
+   482,
+   353
+  ],
+  "source": "remake/img/sprites/character_variants/new/ageha/chr_ageha_sad.webp",
+  "output": "remake/img/sprites/character_variants/dot/ageha/chr_ageha_sad.webp",
+  "existing": "remake/img/sprites/character_variants/dot/ageha/chr_ageha_normal.webp",
+  "line": {
+   "text": "ハジメっち 助けて 今度うちに 雑誌の取材が来んの",
+   "source": "ch2_ageha_story.json",
+   "id": "remake_ch2_ageha_magazine"
+  }
+ },
+ {
+  "id": "ageha",
+  "face": "serious",
+  "eye": [
+   479,
+   343
+  ],
+  "source": "remake/img/sprites/character_variants/new/ageha/chr_ageha_serious.webp",
+  "output": "remake/img/sprites/character_variants/dot/ageha/chr_ageha_serious.webp",
+  "existing": "remake/img/sprites/character_variants/dot/ageha/chr_ageha_normal.webp",
+  "line": {
+   "text": "……誰に かぁ",
+   "source": "bond_after.json",
+   "id": "bond_after_ageha_2"
+  }
+ },
+ {
+  "id": "ageha",
+  "face": "smile",
+  "eye": [
+   483,
+   345
+  ],
+  "source": "remake/img/sprites/character_variants/new/ageha/chr_ageha_smile.webp",
+  "output": "remake/img/sprites/character_variants/dot/ageha/chr_ageha_smile.webp",
+  "existing": "remake/img/sprites/character_variants/dot/ageha/chr_ageha_normal.webp",
+  "line": {
+   "text": "っしゃ！ 答え合わせ係 うちも名乗っていい？",
+   "source": "bond_after.json",
+   "id": "bond_after_ageha_1"
+  }
+ },
+ {
+  "id": "ageha",
+  "face": "surprise",
+  "eye": [
+   481,
+   338
+  ],
+  "source": "remake/img/sprites/character_variants/new/ageha/chr_ageha_surprise.webp",
+  "output": "remake/img/sprites/character_variants/dot/ageha/chr_ageha_surprise.webp",
+  "existing": "remake/img/sprites/character_variants/dot/ageha/chr_ageha_normal.webp",
+  "line": {
+   "text": "あ！ 支給品じゃん！ 持ってきたの？",
+   "source": "bond_after.json",
+   "id": "bond_after_ageha_1"
+  }
+ },
+ {
+  "id": "adam",
+  "face": "intense",
+  "eye": [
+   426,
+   174
+  ],
+  "source": "remake/img/sprites/character_variants/new/adam/chr_adam_intense.webp",
+  "output": "remake/img/sprites/character_variants/dot/adam/chr_adam_intense.webp",
+  "existing": "remake/img/sprites/character_variants/dot/adam/chr_adam_normal.webp",
+  "line": {
+   "text": "来たか 同志よ 手入れ大全 七頁目までの試問を行う",
+   "source": "bond_after.json",
+   "id": "bond_after_adam_1"
+  }
+ },
+ {
+  "id": "adam",
+  "face": "normal",
+  "eye": [
+   431,
+   170
+  ],
+  "source": "remake/img/sprites/character_variants/new/adam/chr_adam_normal.webp",
+  "output": "remake/img/sprites/character_variants/dot/adam/chr_adam_normal.webp",
+  "existing": "remake/img/sprites/character_variants/dot/adam/chr_adam_normal.webp",
+  "line": {
+   "text": "第一問 道具を洗ったあと 棚に戻すのはいつだ",
+   "source": "bond_after.json",
+   "id": "bond_after_adam_1"
+  }
+ },
+ {
+  "id": "adam",
+  "face": "serious",
+  "eye": [
+   449,
+   167
+  ],
+  "source": "remake/img/sprites/character_variants/new/adam/chr_adam_serious.webp",
+  "output": "remake/img/sprites/character_variants/dot/adam/chr_adam_serious.webp",
+  "existing": "remake/img/sprites/character_variants/dot/adam/chr_adam_normal.webp",
+  "line": {
+   "text": "……第二問 手入れが済んだら 最後に何をする",
+   "source": "bond_after.json",
+   "id": "bond_after_adam_1"
+  }
+ },
+ {
+  "id": "adam",
+  "face": "smile",
+  "eye": [
+   414,
+   166
+  ],
+  "source": "remake/img/sprites/character_variants/new/adam/chr_adam_smile.webp",
+  "output": "remake/img/sprites/character_variants/dot/adam/chr_adam_smile.webp",
+  "existing": "remake/img/sprites/character_variants/dot/adam/chr_adam_normal.webp",
+  "line": {
+   "text": "満点だ では 第十三頁を読み上げよう",
+   "source": "bond_after.json",
+   "id": "bond_after_adam_1"
+  }
+ },
+ {
+  "id": "adam",
+  "face": "surprise",
+  "eye": [
+   432,
+   169
+  ],
+  "source": "remake/img/sprites/character_variants/new/adam/chr_adam_surprise.webp",
+  "output": "remake/img/sprites/character_variants/dot/adam/chr_adam_surprise.webp",
+  "existing": "remake/img/sprites/character_variants/dot/adam/chr_adam_normal.webp",
+  "line": {
+   "text": "……正解だ",
+   "source": "bond_after.json",
+   "id": "bond_after_adam_2"
+  }
+ },
+ {
+  "id": "minto",
+  "face": "normal",
+  "eye": [
+   418,
+   191
+  ],
+  "source": "remake/img/sprites/character_variants/new/minto/chr_minto_normal.webp",
+  "output": "remake/img/sprites/character_variants/dot/minto/chr_minto_normal.webp",
+  "existing": "remake/img/sprites/character_variants/dot/minto/chr_minto_normal.webp",
+  "line": {
+   "text": "……喫茶店だった頃の 何枚か 取ってあるの",
+   "source": "bond_after.json",
+   "id": "bond_after_minto_5"
+  }
+ },
+ {
+  "id": "minto",
+  "face": "sad",
+  "eye": [
+   417,
+   205
+  ],
+  "source": "remake/img/sprites/character_variants/new/minto/chr_minto_sad.webp",
+  "output": "remake/img/sprites/character_variants/dot/minto/chr_minto_sad.webp",
+  "existing": "remake/img/sprites/character_variants/dot/minto/chr_minto_normal.webp",
+  "line": {
+   "text": "……ごめん なんでもない",
+   "source": "ch1_minto.json",
+   "id": "ch1_minto_phantom_smell"
+  }
+ },
+ {
+  "id": "minto",
+  "face": "smile",
+  "eye": [
+   418,
+   196
+  ],
+  "source": "remake/img/sprites/character_variants/new/minto/chr_minto_smile.webp",
+  "output": "remake/img/sprites/character_variants/dot/minto/chr_minto_smile.webp",
+  "existing": "remake/img/sprites/character_variants/dot/minto/chr_minto_normal.webp",
+  "line": {
+   "text": "……あのね 上書きしたくない匂い 久しぶりにした",
+   "source": "bond_after.json",
+   "id": "bond_after_minto_1"
+  }
+ },
+ {
+  "id": "minto",
+  "face": "surprise",
+  "eye": [
+   420,
+   193
+  ],
+  "source": "remake/img/sprites/character_variants/new/minto/chr_minto_surprise.webp",
+  "output": "remake/img/sprites/character_variants/dot/minto/chr_minto_surprise.webp",
+  "existing": "remake/img/sprites/character_variants/dot/minto/chr_minto_normal.webp",
+  "line": {
+   "text": "あっ みんとの羽！ ちゃんと連れてきてくれたんだ♡",
+   "source": "bond_after.json",
+   "id": "bond_after_minto_1"
+  }
+ },
+ {
+  "id": "minto",
+  "face": "wink",
+  "eye": [
+   418,
+   191
+  ],
+  "source": "remake/img/sprites/character_variants/new/minto/chr_minto_wink.webp",
+  "output": "remake/img/sprites/character_variants/dot/minto/chr_minto_wink.webp",
+  "existing": "remake/img/sprites/character_variants/dot/minto/chr_minto_normal.webp",
+  "line": {
+   "text": "二位からは いつでも募集中だよ♡ はじめくん どう？",
+   "source": "bond_after.json",
+   "id": "bond_after_minto_2"
+  }
+ },
+ {
+  "id": "dr_charcoal",
+  "face": "evil",
+  "eye": [
+   366,
+   183
+  ],
+  "source": "remake/img/sprites/character_variants/new/dr_kemuri/chr_dr_kemuri_evil.webp",
+  "output": "remake/img/sprites/character_variants/dot/dr_kemuri/chr_dr_kemuri_evil.webp",
+  "existing": "remake/img/sprites/character_variants/dot/dr_kemuri/chr_dr_kemuri_normal.webp",
+  "line": {
+   "text": "……二口目で咳 喉に来るのは左だね 記録する",
+   "source": "ch1_spots.json",
+   "id": "cs_kemuri_sample"
+  }
+ },
+ {
+  "id": "dr_charcoal",
+  "face": "normal",
+  "eye": [
+   394,
+   173
+  ],
+  "source": "remake/img/sprites/character_variants/new/dr_kemuri/chr_dr_kemuri_normal.webp",
+  "output": "remake/img/sprites/character_variants/dot/dr_kemuri/chr_dr_kemuri_normal.webp",
+  "existing": "remake/img/sprites/character_variants/dot/dr_kemuri/chr_dr_kemuri_normal.webp",
+  "line": {
+   "text": "……二口目で咳 喉に来るのは左だね 記録する",
+   "source": "ch1_spots.json",
+   "id": "cs_kemuri_sample"
+  }
+ },
+ {
+  "id": "dr_charcoal",
+  "face": "serious",
+  "eye": [
+   375,
+   171
+  ],
+  "source": "remake/img/sprites/character_variants/new/dr_kemuri/chr_dr_kemuri_serious.webp",
+  "output": "remake/img/sprites/character_variants/dot/dr_kemuri/chr_dr_kemuri_serious.webp",
+  "existing": "remake/img/sprites/character_variants/dot/dr_kemuri/chr_dr_kemuri_normal.webp",
+  "line": {
+   "text": "作れるのは 君だけです 新人は動画をなぞって 外す",
+   "source": "ch5_main.json",
+   "id": "ch5_opening"
+  }
+ },
+ {
+  "id": "dr_charcoal",
+  "face": "smile",
+  "eye": [
+   328,
+   172
+  ],
+  "source": "remake/img/sprites/character_variants/new/dr_kemuri/chr_dr_kemuri_smile.webp",
+  "output": "remake/img/sprites/character_variants/dot/dr_kemuri/chr_dr_kemuri_smile.webp",
+  "existing": "remake/img/sprites/character_variants/dot/dr_kemuri/chr_dr_kemuri_normal.webp",
+  "line": {
+   "text": "そのための道具を作ってきた ボウルの上のそれ 見覚えは？",
+   "source": "ch1_spots.json",
+   "id": "cs_kemuri_sample"
+  }
+ },
+ {
+  "id": "dr_charcoal",
+  "face": "surprise",
+  "eye": [
+   354,
+   188
+  ],
+  "source": "remake/img/sprites/character_variants/new/dr_kemuri/chr_dr_kemuri_surprise.webp",
+  "output": "remake/img/sprites/character_variants/dot/dr_kemuri/chr_dr_kemuri_surprise.webp",
+  "existing": "remake/img/sprites/character_variants/dot/dr_kemuri/chr_dr_kemuri_normal.webp",
+  "line": {
+   "text": "データを見ながらでも？",
+   "source": "ch5_main.json",
+   "id": "ch5_doctor_cocreation"
+  }
+ },
+ {
+  "id": "sumi",
+  "face": "normal",
+  "eye": [
+   414,
+   162
+  ],
+  "source": "remake/img/sprites/character_variants/new/sumi/chr_sumi_normal.webp",
+  "output": "remake/img/sprites/character_variants/dot/sumi/chr_sumi_normal.webp",
+  "existing": "remake/img/sprites/character_variants/dot/sumi/chr_sumi_normal.webp",
+  "line": {
+   "text": "裏通りに斧投げBarがあるの 知ってるか？",
+   "source": "axe_bar_discovery.json",
+   "id": "axe_bar_rumor"
+  }
+ },
+ {
+  "id": "sumi",
+  "face": "serious",
+  "eye": [
+   417,
+   166
+  ],
+  "source": "remake/img/sprites/character_variants/new/sumi/chr_sumi_serious.webp",
+  "output": "remake/img/sprites/character_variants/dot/sumi/chr_sumi_serious.webp",
+  "existing": "remake/img/sprites/character_variants/dot/sumi/chr_sumi_normal.webp",
+  "line": {
+   "text": "……年寄り扱いすんな",
+   "source": "bond_after.json",
+   "id": "bond_after_sumi_3"
+  }
+ },
+ {
+  "id": "sumi",
+  "face": "smile",
+  "eye": [
+   416,
+   155
+  ],
+  "source": "remake/img/sprites/character_variants/new/sumi/chr_sumi_smile.webp",
+  "output": "remake/img/sprites/character_variants/dot/sumi/chr_sumi_smile.webp",
+  "existing": "remake/img/sprites/character_variants/dot/sumi/chr_sumi_normal.webp",
+  "line": {
+   "text": "正直だな ……そこの壁が空いてる 好きに掛けろ",
+   "source": "bond_after.json",
+   "id": "bond_after_tsumugi_5"
+  }
+ },
+ {
+  "id": "sumi",
+  "face": "surprise",
+  "eye": [
+   420,
+   160
+  ],
+  "source": "remake/img/sprites/character_variants/new/sumi/chr_sumi_surprise.webp",
+  "output": "remake/img/sprites/character_variants/dot/sumi/chr_sumi_surprise.webp",
+  "existing": "remake/img/sprites/character_variants/dot/sumi/chr_sumi_normal.webp",
+  "line": {
+   "text": "……それでか",
+   "source": "ch1_tournament.json",
+   "id": "ch1_tournament_after"
+  }
+ },
+ {
+  "id": "sumi",
+  "face": "thinking",
+  "eye": [
+   407,
+   165
+  ],
+  "source": "remake/img/sprites/character_variants/new/sumi/chr_sumi_thinking.webp",
+  "output": "remake/img/sprites/character_variants/dot/sumi/chr_sumi_thinking.webp",
+  "existing": "remake/img/sprites/character_variants/dot/sumi/chr_sumi_normal.webp",
+  "line": {
+   "text": "……俺の背中 こんなに丸いか",
+   "source": "bond_after.json",
+   "id": "bond_after_tsumugi_5"
+  }
+ },
+ {
+  "id": "hiyori",
+  "face": "normal",
+  "eye": [
+   502,
+   277
+  ],
+  "source": "remake/img/sprites/character_variants/new/hiyori/chr_hiyori_normal.webp",
+  "output": "remake/img/sprites/character_variants/dot/hiyori/chr_hiyori_normal.webp",
+  "existing": "remake/img/sprites/character_variants/dot/hiyori/chr_hiyori_normal.webp",
+  "line": {
+   "text": "そりゃあ 儚い女は 高くつくの",
+   "source": "bond_after.json",
+   "id": "bond_after_hiyori_1"
+  }
+ },
+ {
+  "id": "hiyori",
+  "face": "sad",
+  "eye": [
+   502,
+   284
+  ],
+  "source": "remake/img/sprites/character_variants/new/hiyori/chr_hiyori_sad.webp",
+  "output": "remake/img/sprites/character_variants/dot/hiyori/chr_hiyori_sad.webp",
+  "existing": "remake/img/sprites/character_variants/dot/hiyori/chr_hiyori_normal.webp",
+  "line": {
+   "text": "拾ったの 行き場のない子だったから……",
+   "source": "bond_after.json",
+   "id": "bond_after_hiyori_3"
+  }
+ },
+ {
+  "id": "hiyori",
+  "face": "serious",
+  "eye": [
+   502,
+   282
+  ],
+  "source": "remake/img/sprites/character_variants/new/hiyori/chr_hiyori_serious.webp",
+  "output": "remake/img/sprites/character_variants/dot/hiyori/chr_hiyori_serious.webp",
+  "existing": "remake/img/sprites/character_variants/dot/hiyori/chr_hiyori_normal.webp",
+  "line": {
+   "text": "はじめくん 今の 三回目",
+   "source": "bond_after.json",
+   "id": "bond_after_hiyori_4"
+  }
+ },
+ {
+  "id": "hiyori",
+  "face": "smile",
+  "eye": [
+   508,
+   281
+  ],
+  "source": "remake/img/sprites/character_variants/new/hiyori/chr_hiyori_smile.webp",
+  "output": "remake/img/sprites/character_variants/dot/hiyori/chr_hiyori_smile.webp",
+  "existing": "remake/img/sprites/character_variants/dot/hiyori/chr_hiyori_normal.webp",
+  "line": {
+   "text": "いいや 友達の前で儚くしても 元が取れないし",
+   "source": "bond_after.json",
+   "id": "bond_after_hiyori_1"
+  }
+ },
+ {
+  "id": "hiyori",
+  "face": "surprise",
+  "eye": [
+   504,
+   280
+  ],
+  "source": "remake/img/sprites/character_variants/new/hiyori/chr_hiyori_surprise.webp",
+  "output": "remake/img/sprites/character_variants/dot/hiyori/chr_hiyori_surprise.webp",
+  "existing": "remake/img/sprites/character_variants/dot/hiyori/chr_hiyori_normal.webp",
+  "line": {
+   "text": "そこは 覚えてなくていいから！",
+   "source": "bond_after.json",
+   "id": "bond_after_hiyori_1"
+  }
+ },
+ {
+  "id": "hiyori",
+  "face": "tears",
+  "eye": [
+   507,
+   286
+  ],
+  "source": "remake/img/sprites/character_variants/new/hiyori/chr_hiyori_tears.webp",
+  "output": "remake/img/sprites/character_variants/dot/hiyori/chr_hiyori_tears.webp",
+  "existing": "remake/img/sprites/character_variants/dot/hiyori/chr_hiyori_normal.webp",
+  "line": {
+   "text": "じゃあ……それがいい",
+   "source": "hiyori.json",
+   "id": "hiyori_tonari_return"
+  }
+ },
+ {
+  "id": "sensu",
+  "face": "normal",
+  "eye": [
+   404,
+   157
+  ],
+  "source": "remake/img/sprites/character_variants/new/sui/chr_sui_normal.webp",
+  "output": "remake/img/sprites/character_variants/dot/sui/chr_sui_normal.webp",
+  "existing": "remake/img/sprites/character_variants/dot/sui/chr_sui_normal.webp",
+  "line": {
+   "text": "ファミレスで結構 誰かの最初の一台が うちならな",
+   "source": "ch1_spots.json",
+   "id": "cs_sensu_glimpse"
+  }
+ },
+ {
+  "id": "sensu",
+  "face": "serious",
+  "eye": [
+   401,
+   162
+  ],
+  "source": "remake/img/sprites/character_variants/new/sui/chr_sui_serious.webp",
+  "output": "remake/img/sprites/character_variants/dot/sui/chr_sui_serious.webp",
+  "existing": "remake/img/sprites/character_variants/dot/sui/chr_sui_normal.webp",
+  "line": {
+   "text": "……お手並み拝見といこう",
+   "source": "ch1_tournament.json",
+   "id": "ch1_tournament_opening"
+  }
+ },
+ {
+  "id": "sensu",
+  "face": "smile",
+  "eye": [
+   393,
+   163
+  ],
+  "source": "remake/img/sprites/character_variants/new/sui/chr_sui_smile.webp",
+  "output": "remake/img/sprites/character_variants/dot/sui/chr_sui_smile.webp",
+  "existing": "remake/img/sprites/character_variants/dot/sui/chr_sui_normal.webp",
+  "line": {
+   "text": "……懐かしい約束だ",
+   "source": "ch4_main.json",
+   "id": "ch4_sensu_old_rival"
+  }
+ },
+ {
+  "id": "sensu",
+  "face": "surprise",
+  "eye": [
+   400,
+   151
+  ],
+  "source": "remake/img/sprites/character_variants/new/sui/chr_sui_surprise.webp",
+  "output": "remake/img/sprites/character_variants/dot/sui/chr_sui_surprise.webp",
+  "existing": "remake/img/sprites/character_variants/dot/sui/chr_sui_normal.webp",
+  "line": {
+   "text": "ファミレスで結構 誰かの最初の一台が うちならな",
+   "source": "ch1_spots.json",
+   "id": "cs_sensu_glimpse"
+  }
+ },
+ {
+  "id": "sensu",
+  "face": "thinking",
+  "eye": [
+   381,
+   151
+  ],
+  "source": "remake/img/sprites/character_variants/new/sui/chr_sui_thinking.webp",
+  "output": "remake/img/sprites/character_variants/dot/sui/chr_sui_thinking.webp",
+  "existing": "remake/img/sprites/character_variants/dot/sui/chr_sui_normal.webp",
+  "line": {
+   "text": "会えば今の店の話はする だが あの晩の話はしていない",
+   "source": "ch4_main.json",
+   "id": "ch4_sensu_old_rival"
+  }
+ },
+ {
+  "id": "uezono",
+  "face": "excited",
+  "eye": [
+   398,
+   174
+  ],
+  "source": "remake/img/sprites/character_variants/new/maezono/chr_maezono_excited.webp",
+  "output": "remake/img/sprites/character_variants/dot/maezono/chr_maezono_excited.webp",
+  "existing": "remake/img/sprites/character_variants/dot/maezono/chr_maezono_normal.webp",
+  "line": {
+   "text": "「おいしいねえ」って",
+   "source": "ch2_home.json",
+   "id": "cafe_ch2_uezono"
+  }
+ },
+ {
+  "id": "uezono",
+  "face": "normal",
+  "eye": [
+   413,
+   165
+  ],
+  "source": "remake/img/sprites/character_variants/new/maezono/chr_maezono_normal.webp",
+  "output": "remake/img/sprites/character_variants/dot/maezono/chr_maezono_normal.webp",
+  "existing": "remake/img/sprites/character_variants/dot/maezono/chr_maezono_normal.webp",
+  "line": {
+   "text": "ええ 今日は おいしいもののほうの記事でねえ",
+   "source": "ch2_home.json",
+   "id": "cafe_ch2_uezono"
+  }
+ },
+ {
+  "id": "uezono",
+  "face": "serious",
+  "eye": [
+   364,
+   176
+  ],
+  "source": "remake/img/sprites/character_variants/new/maezono/chr_maezono_serious.webp",
+  "output": "remake/img/sprites/character_variants/dot/maezono/chr_maezono_serious.webp",
+  "existing": "remake/img/sprites/character_variants/dot/maezono/chr_maezono_normal.webp",
+  "line": {
+   "text": "ええ 今日は おいしいもののほうの記事でねえ",
+   "source": "ch2_home.json",
+   "id": "cafe_ch2_uezono"
+  }
+ },
+ {
+  "id": "uezono",
+  "face": "smile",
+  "eye": [
+   428,
+   138
+  ],
+  "source": "remake/img/sprites/character_variants/new/maezono/chr_maezono_smile.webp",
+  "output": "remake/img/sprites/character_variants/dot/maezono/chr_maezono_smile.webp",
+  "existing": "remake/img/sprites/character_variants/dot/maezono/chr_maezono_normal.webp",
+  "line": {
+   "text": "うん うまい もう一口いきたくなるねえ",
+   "source": "ch1_spots.json",
+   "id": "cs_uezono_taste"
+  }
+ },
+ {
+  "id": "uezono",
+  "face": "surprise",
+  "eye": [
+   412,
+   167
+  ],
+  "source": "remake/img/sprites/character_variants/new/maezono/chr_maezono_surprise.webp",
+  "output": "remake/img/sprites/character_variants/dot/maezono/chr_maezono_surprise.webp",
+  "existing": "remake/img/sprites/character_variants/dot/maezono/chr_maezono_normal.webp",
+  "line": {
+   "text": "……写真 食べる前に撮るつもりだったんです",
+   "source": "ch1_spots.json",
+   "id": "cafe_uezono_break"
+  }
+ },
+ {
+  "id": "salaryman",
+  "face": "normal",
+  "eye": [
+   430,
+   138
+  ],
+  "source": "remake/img/sprites/character_variants/new/salaryman/chr_salaryman_normal.webp",
+  "output": "remake/img/sprites/character_variants/dot/salaryman/chr_salaryman_normal.webp",
+  "existing": "remake/img/sprites/character_variants/dot/salaryman/chr_salaryman_normal.webp",
+  "line": {
+   "text": "……もしもし うん 今から出る",
+   "source": "ch1_main.json",
+   "id": "ch1_salaryman_change"
+  }
+ },
+ {
+  "id": "salaryman",
+  "face": "smile",
+  "eye": [
+   430,
+   139
+  ],
+  "source": "remake/img/sprites/character_variants/new/salaryman/chr_salaryman_smile.webp",
+  "output": "remake/img/sprites/character_variants/dot/salaryman/chr_salaryman_smile.webp",
+  "existing": "remake/img/sprites/character_variants/dot/salaryman/chr_salaryman_normal.webp",
+  "line": {
+   "text": "……気にしないで",
+   "source": "ch2_main.json",
+   "id": "ch2_sofa_burn"
+  }
+ },
+ {
+  "id": "pakki",
+  "face": "angry",
+  "eye": [
+   419,
+   778
+  ],
+  "source": "remake/img/sprites/character_variants/new/pakki/chr_pakki_angry.webp",
+  "output": "remake/img/sprites/character_variants/dot/pakki/chr_pakki_angry.webp",
+  "existing": "remake/img/sprites/character_variants/dot/pakki/chr_pakki_normal.webp",
+  "line": {
+   "text": "MCはココタンが務めますッ！ ぷぷぷっ！",
+   "source": "ch1_tournament.json",
+   "id": "ch1_tournament_opening"
+  }
+ },
+ {
+  "id": "pakki",
+  "face": "blaze",
+  "eye": [
+   428,
+   746
+  ],
+  "source": "remake/img/sprites/character_variants/new/pakki/chr_pakki_blaze.webp",
+  "output": "remake/img/sprites/character_variants/dot/pakki/chr_pakki_blaze.webp",
+  "existing": "remake/img/sprites/character_variants/dot/pakki/chr_pakki_normal.webp",
+  "line": {
+   "text": "MCはココタンが務めますッ！ ぷぷぷっ！",
+   "source": "ch1_tournament.json",
+   "id": "ch1_tournament_opening"
+  }
+ },
+ {
+  "id": "pakki",
+  "face": "evil",
+  "eye": [
+   419,
+   792
+  ],
+  "source": "remake/img/sprites/character_variants/new/pakki/chr_pakki_evil.webp",
+  "output": "remake/img/sprites/character_variants/dot/pakki/chr_pakki_evil.webp",
+  "existing": "remake/img/sprites/character_variants/dot/pakki/chr_pakki_normal.webp",
+  "line": {
+   "text": "でもね 出して終わりじゃないんですよ〜",
+   "source": "ch1_tournament.json",
+   "id": "ch1_tournament_r2_end"
+  }
+ },
+ {
+  "id": "pakki",
+  "face": "excited",
+  "eye": [
+   428,
+   736
+  ],
+  "source": "remake/img/sprites/character_variants/new/pakki/chr_pakki_excited.webp",
+  "output": "remake/img/sprites/character_variants/dot/pakki/chr_pakki_excited.webp",
+  "existing": "remake/img/sprites/character_variants/dot/pakki/chr_pakki_normal.webp",
+  "line": {
+   "text": "千翠豪（せんすい ごう）会長ッ！",
+   "source": "ch1_tournament.json",
+   "id": "ch1_tournament_opening"
+  }
+ },
+ {
+  "id": "pakki",
+  "face": "normal",
+  "eye": [
+   424,
+   774
+  ],
+  "source": "remake/img/sprites/character_variants/new/pakki/chr_pakki_normal.webp",
+  "output": "remake/img/sprites/character_variants/dot/pakki/chr_pakki_normal.webp",
+  "existing": "remake/img/sprites/character_variants/dot/pakki/chr_pakki_normal.webp",
+  "line": {
+   "text": "MCはココタンが務めますッ！ ぷぷぷっ！",
+   "source": "ch1_tournament.json",
+   "id": "ch1_tournament_opening"
+  }
+ },
+ {
+  "id": "pakki",
+  "face": "rainbow",
+  "eye": [
+   414,
+   746
+  ],
+  "source": "remake/img/sprites/character_variants/new/pakki/chr_pakki_rainbow.webp",
+  "output": "remake/img/sprites/character_variants/dot/pakki/chr_pakki_rainbow.webp",
+  "existing": "remake/img/sprites/character_variants/dot/pakki/chr_pakki_normal.webp",
+  "line": {
+   "text": "MCはココタンが務めますッ！ ぷぷぷっ！",
+   "source": "ch1_tournament.json",
+   "id": "ch1_tournament_opening"
+  }
+ },
+ {
+  "id": "pakki",
+  "face": "smile",
+  "eye": [
+   424,
+   760
+  ],
+  "source": "remake/img/sprites/character_variants/new/pakki/chr_pakki_smile.webp",
+  "output": "remake/img/sprites/character_variants/dot/pakki/chr_pakki_smile.webp",
+  "existing": "remake/img/sprites/character_variants/dot/pakki/chr_pakki_normal.webp",
+  "line": {
+   "text": "みなさん おまたせしましたーーーッ！！",
+   "source": "ch1_tournament.json",
+   "id": "ch1_tournament_opening"
+  }
+ },
+ {
+  "id": "pakki",
+  "face": "smoke",
+  "eye": [
+   424,
+   783
+  ],
+  "source": "remake/img/sprites/character_variants/new/pakki/chr_pakki_smoke.webp",
+  "output": "remake/img/sprites/character_variants/dot/pakki/chr_pakki_smoke.webp",
+  "existing": "remake/img/sprites/character_variants/dot/pakki/chr_pakki_normal.webp",
+  "line": {
+   "text": "MCはココタンが務めますッ！ ぷぷぷっ！",
+   "source": "ch1_tournament.json",
+   "id": "ch1_tournament_opening"
+  }
+ },
+ {
+  "id": "pakki",
+  "face": "surprise",
+  "eye": [
+   414,
+   774
+  ],
+  "source": "remake/img/sprites/character_variants/new/pakki/chr_pakki_surprise.webp",
+  "output": "remake/img/sprites/character_variants/dot/pakki/chr_pakki_surprise.webp",
+  "existing": "remake/img/sprites/character_variants/dot/pakki/chr_pakki_normal.webp",
+  "line": {
+   "text": "MCはココタンが務めますッ！ ぷぷぷっ！",
+   "source": "ch1_tournament.json",
+   "id": "ch1_tournament_opening"
+  }
+ }
+]
