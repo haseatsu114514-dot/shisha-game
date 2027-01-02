@@ -4,7 +4,7 @@ import { maxStamina } from "../core/stats.js";
 import { retireScreen } from "../core/ui.js";
 import { faceIconUrl } from "../core/data.js";
 import { imgFileUrl } from "../core/img-file.js";
-import { leafHpPercent } from "../craft/flavor-life.js";
+import { LEAF_DAMAGE } from "../craft/flavor-life.js";
 import { legacyRoom } from "../craft/versus-balance.js";
 import { newSession } from "../craft/session.js";
 import { makeToServing } from "../craft/practice.js";
@@ -93,9 +93,9 @@ function coachFor(cs, { first, retry, judges, avatar, review = false }) {
       ["coals", first ? "三つとも焼きますよ〜♪" : "三つとも光った順に取ろう"],
     ]),
     timer: lesson(line("timer", "迷ったら8分ですッ！", "何分蒸らそう 迷ったら8分だな"), [
-      ["presets", first ? "迷ったら8分ですッ！" : "何分蒸らそうか", "3分以上でスタート"],
+      ["presets", first ? "迷ったら8分ですッ！" : "何分蒸らそうか", "下の3分・5分・8分から選択"],
       ["thermo", first ? "長く蒸らすほど熱が入ります♪" : "長く蒸らすほど熱が入る", "温度計は蒸らし後の目安"],
-      ...(!legacy ? [["lcd", first ? "葉が傷むと適温が狭くなりますッ！" : "葉が傷むと適温が狭くなる", "8分を超えると葉HPと完成品質が低下"]] : []),
+      ["start", first ? "時間を決めたらスタートですッ！" : "決まったらスタートだ", "長く蒸らすほど回避も長くなる"],
     ]),
     steam: lesson(line("steam", "深呼吸して 集中ですッ♪", "落ち着いて 息を整えよう"), [
       ["core", first ? "心を乱されないでねッ！" : "気を散らさずにいこう", cs.roomMatch ? "被弾1回で吸い出しに暴走マス1個" : RUNAWAY_HIT_GUIDE],
@@ -104,10 +104,12 @@ function coachFor(cs, { first, retry, judges, avatar, review = false }) {
       ["refresh", first ? "一息ついてくださいね♪" : "囲まれたら一息つこう", `リフレッシュで${clearArea}の弾を消去　使い切ると${REFRESH_RECHARGE_SECONDS}秒で補充`],
     ]),
     pull: lesson(line("pull", "まず一口 熱を確かめましょうッ！", "まず一口 熱を確かめよう"), [
-      ["gauge", first ? "急に熱が変わると葉が傷みます！" : "急に熱が変わると葉が傷む", "「吸う」で針を止める　暴走マスに注意"],
+      ["gauge", legacy ? "急に熱が変わると葉が傷む" : first ? "赤いふちで止めると香りが飛びますッ！" : "赤いふちで止めると香りが飛ぶ",
+        "「吸う」で針を止める　暴走マスに注意"],
       ["thermo", first ? "熱の加減を確かめてね♪" : "熱の加減を確かめよう", "青で冷ます　オレンジで加熱　虹が最適"],
       ...(!legacy ? [["thermo", first ? "1口目が虹なら2口目は適温でもOKです♪" : "1口目が虹なら2口目は適温でもいい", "満点を狙うなら虹で提供"]] : []),
-      ["life", first ? "吸いすぎや暴走で葉が傷みます！" : "吸いすぎや暴走は葉を傷める", legacy ? "葉HPが0％で失敗" : "葉HP低下で品質も低下　0％で失敗"],
+      ["life", first ? "吸いすぎや暴走でも葉が傷みます！" : "吸いすぎや暴走でも葉が傷む",
+        legacy ? "葉HPが0％で失敗" : `葉HP半減で完成品質−${LEAF_DAMAGE.versusQualityLoss / 2}点　0％で失敗`],
       ["actions", first ? "いい香りがしたらお客さんへ♪" : "いい香りがしたら客に出そう", "2口から提供可能　虹の星が狙い目"],
     ]),
   };
@@ -171,15 +173,14 @@ function coachFor(cs, { first, retry, judges, avatar, review = false }) {
         if (step.holes?.length && !step.ring?.filled) return line("inner", "内側もそろえてね♪", "内側もそろえよう");
       }
       if (id === "timer" && step?.disabled?.start === false) {
-        if (!legacy && step.forecast?.selected.leaf) {
-          const hp = leafHpPercent(step.forecast.selected.leaf);
-          return `蒸らし後の葉HP ${hp}%　回避約${step.dodgeSeconds}秒\n8分を超えると葉が傷む`;
-        }
         return line("timed", "葉に熱をなじませますよ〜♪", "じっくり熱をなじませよう");
       }
       if (id === "pull" && step) {
         if (step.canServe && step.canPull && step.leafWillFail) return "次の一口で葉HPが0に！\n今のうちに提供しよう";
         if (step.drawStatus) return (voice ?? DUEL_LINES.hajime).draw[step.drawCue] ?? step.drawStatus;
+        if (step.canPull && step.hotCells?.length && (step.tone === "hot" || step.tone === "danger")) {
+          return first ? "赤いふちは過熱ですッ！ 左の青で冷まして！" : "赤いふちは過熱だ　左の青で冷まそう";
+        }
         if (step.canServe && step.tone === "optimal") return line("serve", "今が出しどきですッ♪", "よし 今が出しどきだ");
         if (step.canServe && !step.canPull) {
           if (step.tone === "cool" || step.tone === "cold") return first ? "少しぬるいまま お出しします" : "少しぬるいけど ここまでだ";

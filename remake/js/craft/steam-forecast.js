@@ -50,11 +50,13 @@ export function buildSteamForecast(cs, thermometer, { canZero = false } = {}) {
   const read = seconds => {
     const selected = { ...cs, steamSeconds: seconds, zeroSteam: canZero && seconds === 0 };
     const versusBalance = usesVersusBalance(cs);
-    if (versusBalance) selected.leaf = versusSteamedLeaf(cs, seconds);
+    if (versusBalance) selected.leaf = versusSteamedLeaf(cs);
     const bounds = steamTemperatureRange(selected, seconds);
     const bands = temperatureBands(versusBalance ? selected : cs);
     const low = bounds && temperatureName(bounds.low, bands), high = bounds && temperatureName(bounds.high, bands);
-    return { selected, bounds, bands, text: !bounds ? "—" : low === high ? `${low}のあたり` : `${low}〜${high}` };
+    // 水煙VSは時計に「蒸らし後の目安」と出すので、予想が一帯に収まったら温度名だけを示す。
+    const text = !bounds ? "—" : low !== high ? `${low}〜${high}` : cs.practiceKind === "versus" ? low : `${low}のあたり`;
+    return { selected, bounds, bands, text };
   };
   if (!thermometer) return { update: read };
   const rangeText = el("b.steam-forecast-value", { dataset: { test: "steam-forecast-text" } });
