@@ -1,4 +1,4 @@
-import { cardPortrait, renderActor } from "./ghost-portraits.js";
+import { cardPortrait, originalPortrait, renderActor } from "./ghost-portraits.js";
 import { designs } from "./ghost-designs.js";
 
 // [顔中心x, 目の高さy, 顔枠の辺] を元画像の幅に対する百分率で指定。
@@ -20,7 +20,7 @@ const alternatePositions = {
   kuraudo_serious: [54.6, 18.6, 23], dr_charcoal_evil: [40.8, 20.4, 21.9],
   samechan_ventriloquism: [53.1, 23.2, 27.5], mashiro_surprise: [49.7, 21.3, 28.9],
   ayatori_smug: [42.1, 23, 22.8], kumicho_smile: [51.9, 17.1, 24.1],
-  rio_serious: [47.2, 18.8, 20.4], hiyori_sad: [56, 31.7, 21], sumi_serious: [46.5, 18.5, 22.2],
+  rio_serious: [47.2, 18.8, 20.4], hiyori_sad: [56, 31.7, 21], sumi_serious: [45.9, 18.5, 22.2],
 };
 
 const cssColors = ["#ffdc55", "#ff72b7", "#77ffed"];
@@ -33,6 +33,17 @@ async function image(path) {
   pic.src = new URL("../../img/" + path, import.meta.url).href;
   await pic.decode();
   return pic;
+}
+
+async function actorImage(icon, face) {
+  const src = cardPortrait(icon, face);
+  try {
+    return await image(src.slice(4));
+  } catch (error) {
+    const original = originalPortrait(icon, face);
+    if (src === original) throw error;
+    return image(original.slice(4));
+  }
 }
 
 // URL に保存される既存のひとことは変更せず、画像の上段だけを指定する。
@@ -82,7 +93,7 @@ export async function paintCard(canvas, {
   const mainRow = !hero && (mode === "lead" || (!mode && !showRows)) ? recipe : "";
   const fonts = document.fonts?.load('900 48px "Suien Gothic"', text + mixName + lead + recipe + "挑む種").catch(() => {});
   const [person, vessel, bowl, lid, brand, city, plume, sky] = await Promise.all([
-    image(cardPortrait(icon, chosen.face).slice(4)).then(renderActor), image("ui/served/served_pro.webp"),
+    actorImage(icon, chosen.face).then(renderActor), image("ui/served/served_pro.webp"),
     image("ui/served/hagal_80beat-deep.webp"), image("ui/served/tanukish_lid.webp"),
     image(!hero && "ui/versus/logo.svg"),
     image(skin !== 2 && "ui/versus/midnight.svg"), image(skin === 1 && "ui/versus/plume.svg"),
