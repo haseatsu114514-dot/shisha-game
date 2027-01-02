@@ -270,9 +270,8 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-bar.st[data-health="red"] > i { background-color: #ff6b5e; }
 
 /* ───────── 立ち絵と一枚絵 ───────── */
-/* 立ち絵の呼吸アニメ（#4809）。独立プロパティ translate / scale を使い、既存の transform（enter / leave / active / back）と合成する。
-   動きは「よく動く」（4.2s・-0.6%・1.011）で確定（2026-12-19 オーナー。デバッグで比べた「落ち着いた」は削除）。 */
-:root { --vt-breath-name: vt-breathe; --vt-breath-name-flip: vt-breathe-flip; --vt-breath-dur: 4.2s; }
+/* 会話・水煙VS共通。4.2秒周期で画像の高さの0.2%だけ上下する。 */
+:root { --vt-breath-name: vt-breathe; --vt-breath-dur: 4.2s; }
 .vt-actors { position: absolute; inset: 0; }
 /* 裏口の短い訪問。膝は一枚絵、箱は手前の縁と奥の間に猫を置く。 */
 .vt-actors:where([data-tetsuko]:not([data-tetsuko=""]))::after {
@@ -366,13 +365,30 @@ html:root[data-look="vertical"][data-vt="on"] body:not(:root) #stage #vn .vn-box
 .vt-actor.active { z-index: 2; transform: scale(1.03); }
 .vt-actor.back { filter: brightness(0.56) saturate(0.82) drop-shadow(0 calc(var(--u)) calc(2 * var(--u)) #0009); transform: translateY(calc(0.9 * var(--u))) scale(0.97); }
 .vt-actor.hush { filter: brightness(0.8) saturate(0.92) drop-shadow(0 calc(var(--u)) calc(2 * var(--u)) #0009); }
+/* ヨル、ムカイの店主が単独の時は拡大後の輪郭から影を作る。顔を影と一緒に再拡大しない。 */
+@media (resolution: 1dppx) {
+  @supports selector(:has(*)) {
+    .vt-actors:is([data-tetsuko=""],:not([data-tetsuko])):has(> .vt-actor:is([data-id="yoru"], [data-id="mukai_master"]):only-child) {
+      filter: drop-shadow(0 var(--u) calc(2 * var(--u)) #0009);
+    }
+    .vt-actors:is([data-tetsuko=""],:not([data-tetsuko])) > .vt-actor:is([data-id="yoru"], [data-id="mukai_master"]):only-child:not(.hush) { filter: none; }
+    .vt-actors:is([data-tetsuko=""],:not([data-tetsuko])) > .vt-actor:is([data-id="yoru"], [data-id="mukai_master"]):only-child.hush { filter: brightness(.8) saturate(.92); }
+    @media (prefers-reduced-motion: no-preference) {
+      body:not(.reduce-shake) .vt-actors:has(> .vt-actor:is([data-id="yoru"], [data-id="mukai_master"])) { transition: opacity .26s ease, filter .3s; }
+    }
+  }
+}
 .vt-actor.enter { opacity: 0; transform: translateY(calc(2.6 * var(--u))) scale(1.03); }
-.vt-actor.flip { --vt-actor-breath: var(--vt-breath-name-flip); scale: -1 1; }
-.vt-actor.hop { animation: var(--vt-actor-breath) var(--vt-breath-dur) ease-in-out infinite, vt-hop 0.34s var(--ease-out); }
+.vt-actor.flip { scale: -1 1; }
+.vt-actor.hop { animation: var(--vt-actor-breath) var(--vt-breath-dur) ease-in-out infinite, vt-hop 0.34s var(--ease-out); animation-composition: replace, add; }
 .vt-actor.leave { opacity: 0; transform: translateY(calc(1.6 * var(--u))); pointer-events: none; }
 @keyframes vt-hop { 0% { translate: 0 0; } 38% { translate: 0 calc(-1 * var(--u)); } 100% { translate: 0 0; } }
-@keyframes vt-breathe { 0%, 100% { translate: 0 0; scale: 1; } 50% { translate: 0 -0.6%; scale: 1.011; } }
-@keyframes vt-breathe-flip { 0%, 100% { translate: 0 0; scale: -1 1; } 50% { translate: 0 -0.6%; scale: -1.011 1.011; } }
+/* 反転は .flip の scale に任せ、呼吸で目や口を伸縮させない。 */
+@keyframes vt-breathe { 0%, 100% { translate: 0 0; } 50% { translate: 0 -0.2%; } }
+body.reduce-shake .vt-actor { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .vt-actors .vt-actor { animation: none; }
+}
 /* 香りの霞（本編 .vn-scent の写し）。中身の色・ぼかし・動きは本編の CSS（css/vn.css）のまま、置き場所だけ絵の場所に合わせる。 */
 .vt-scent { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .vt-cg { position: absolute; inset: 0; transition: opacity 0.3s; }
@@ -4212,7 +4228,7 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
   opacity: .68;
 }
 .vt-pic .atelier-shot:not([data-ready="yes"]):not([data-object="lights"]) { opacity: 0; }
-.vt-pic .atelier-image { object-position: 50% 44%; }
+.vt-pic .atelier-image, .vt-pic .atelier-step { object-position: 50% 44%; }
 .vt-pic .atelier-shot[data-object^="tonari-"] .atelier-image { object-position: 50% 34%; }
 /* 既存の台紙に店の写真を載せる。未読込時はロゴだけで従来どおり移動する。 */
 .vt-motion .store-arrival-card > .atelier-shot:not([data-ready="yes"]) { display: none; }
@@ -4316,6 +4332,17 @@ body[data-screen="trpg"] .vt-scroll-cues { --cue-ink: #8a4f24; --cue-halo: #f5e8
   background: linear-gradient(180deg, transparent, #0b081244 17%, #0b0812b8 41%, #0b0812d9 86%);
 }
 .vt-detail :is(.mirrorball, .notice) img { width: 2400%; }
+/* ミラーボールの24コマを整数幅で送り、周回時の金具のちらつきを防ぐ。
+   元の枠の中心と画像の縦横比を保つ。round 非対応時は上の幅を使う。 */
+@supports (width: round(nearest, 100%, 1px)) {
+  .vt-detail .mirrorball img {
+    --frame-width: round(nearest, 100%, 1px);
+    position: relative;
+    left: calc((100% - var(--frame-width)) / 2);
+    width: calc(24 * var(--frame-width));
+    height: auto;
+  }
+}
 /* 湿度計は0〜100%を264度で刻む。通常51%、雨の日の来店時は台詞どおり68%。 */
 .vt-detail .needle { transform: rotate(2.64deg); }
 .vt-detail .needle.jump { transform: rotate(47.52deg); }

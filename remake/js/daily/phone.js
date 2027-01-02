@@ -1216,20 +1216,34 @@ function phoneShell({ time, title, signal }) {
     }
     // 本文の終端は、添付の高さを確保してから合わせる。
     ui.scroll();
+    // 縦画面ではスタンプが最大で画面幅の約7割になる。通信量を抑える設定では標準画像を使う。
+    const density = sheet && !globalThis.navigator?.connection?.saveData ? globalThis.devicePixelRatio : 1;
+    const large = density > 2 ? asset.src3x : density > 1 ? asset.src2x : null;
     await new Promise((resolve) => {
       let settled = false;
+      let retryTimer;
       const finish = (ok) => {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
+        clearTimeout(retryTimer);
         image.onload = image.onerror = null;
         if (live() && !ok) fallback();
         resolve();
       };
       const timer = setTimeout(() => finish(false), 3000);
       image.onload = () => finish(true);
-      image.onerror = () => finish(false);
-      image.src = asset.src;
+      const standard = () => {
+        clearTimeout(retryTimer);
+        image.onerror = () => finish(false);
+        image.src = asset.src;
+      };
+      if (large) {
+        // 元の3秒の制限内で標準画像の読み込み時間を残す。
+        retryTimer = setTimeout(standard, 1500);
+        image.onerror = standard;
+        image.src = large;
+      } else standard();
       if (!animate) resolve(); // 履歴同士の読込待機を積まない
     });
   };

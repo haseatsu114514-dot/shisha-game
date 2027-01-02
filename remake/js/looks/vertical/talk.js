@@ -154,11 +154,19 @@ export function createTalkScene(frame, refresh) {
       // 未測定の素材は従来の配置へ戻す。ココタンとてつこは体の軸の代わりに目録の ax を使う。
       const axis = measured ? measured.x / 896 : pakki || cat ? c.ax : bodyAxis(art, c.ax);
       const ax = flipped ? 1 - axis : axis;
-      img.dataset.face = face;
       img.classList.toggle("flip", flipped);
-      if (art.naturalWidth) {
+      // 読込中は前の絵の座標を保ち、onload で新しい顔と軸を同時に切り替える。
+      if (art.naturalWidth && (!view || img.complete)) {
+        const changedFace = img.dataset.face != null && img.dataset.face !== face;
+        img.dataset.face = face;
         img.style.transformOrigin = `${ax * 100}% ${pakki || cat ? (1 - c.b) * 100 : 32}%`;
         Object.assign(img.style, { height: `${imgH}px`, left: `${w * 0.5 - imgW * ax}px`, top: `${top}px` });
+        // 差分ごとの余白の違いを移動として見せない。呼吸・跳ね・入退場には触れない。
+        if (changedFace && measured) {
+          for (const motion of img.getAnimations()) {
+            if (motion.transitionProperty === "left" || motion.transitionProperty === "top") motion.finish();
+          }
+        }
       }
       const live = !!speaker && id === speaker;
       img.classList.toggle("active", live);

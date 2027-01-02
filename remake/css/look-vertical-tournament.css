@@ -195,6 +195,10 @@ dialog.judge-ballot {
 .ballot-hero .ballot-bust img { animation: ballot-arrive .52s ease-out both; transform-origin: center top; }
 .ballot-bust[data-who="dr_charcoal"] { --ballot-eye-x: 53%; }
 .ballot-bust[data-who="sensu"] { --ballot-eye-x: 52%; }
+/* サメちゃんのフードとヒレを上の顔札から離す。縦長では共通の目の高さを保つ。 */
+.judge-ballot:not([data-test="rival-ballots"]) .ballot-bust[data-who="samechan"] {
+  --ballot-eye-y: max(35%, min(48.5cqw, 46cqh));
+}
 .ballot-hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(0deg, #120c1d 0%, #120c1d99 14%, transparent 34%); }
 
 /* ---- 持ち点のゲージ（絵の右）。10目盛りを下から積み、投じた分は上から消えて光の粒が飛ぶ。 */

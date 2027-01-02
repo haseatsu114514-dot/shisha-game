@@ -292,6 +292,12 @@ def lime_media():
         with Image.open(ROOT / "remake" / entry["src"]) as image:
             if image.size != (entry["width"], entry["height"]):
                 raise ValueError(f"LIME素材の寸法が不一致: {entry['src']}")
+        for key in ("src2x", "src3x"):
+            if key in entry:
+                with Image.open(ROOT / "remake" / entry[key]) as variant:
+                    if (variant.width <= entry["width"]
+                            or variant.width * entry["height"] != variant.height * entry["width"]):
+                        raise ValueError(f"LIME高解像度素材の寸法が不正: {entry[key]}")
     return catalog
 
 
