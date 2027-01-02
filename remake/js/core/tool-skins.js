@@ -154,8 +154,8 @@ export const MOUTHPIECES = Object.freeze(Object.fromEntries(
   Object.entries(mouthpieceNames).map(([id, name]) => [id, mouthpiece(id, name)]),
 ));
 
-// 旧・好感度贈り物のマウスピース（2027-01-02 廃止）。新規の取得経路はない。
-// 既に受け取ったセーブの所持・装備表示と、VSの意匠参照のためだけに定義を残す。
+// キャラマウスピース19柄。好感度贈り物は2027-01-02に廃止し、くじのA賞追加特典
+// （data/kuji.json の characterMouthpieceBonus）で入手する。既得者の所持も同じ記録を使う。
 const bondNames = {
   sumi: [["b", "店の灯り"]],
   adam: [["a", "双子の林檎"]],
@@ -184,10 +184,11 @@ export const BOND_MOUTHPIECES = Object.freeze(Object.fromEntries(
   ]),
 ));
 
-const allTips = { ...MOUTHPIECES };
-for (const pair of Object.values(BOND_MOUTHPIECES)) {
-  for (const tip of pair) allTips[tip.id] = tip;
-}
+export const BOND_MOUTHPIECE_BY_ID = Object.freeze(Object.fromEntries(
+  Object.values(BOND_MOUTHPIECES).flat().map(tip => [tip.id, tip]),
+));
+
+const allTips = { ...MOUTHPIECES, ...BOND_MOUTHPIECE_BY_ID };
 // 限定色はホース・トングと同じ報酬なので、取得時は色データを返す。
 const allSkins = { ...RIG_SKINS, ...toolColors, ...allTips };
 const knownSkin = id => typeof id === "string" && Object.hasOwn(allSkins, id);

@@ -12,7 +12,7 @@ import { treeDom } from "../core/sheet-tree.js";
 import { state, save } from "../core/state.js";
 import { addMoney } from "../core/stats.js";
 import { RAMUNE, giveRamune } from "../core/ramune.js";
-import { TOOL_SKINS, RIG_SKINS, MOUTHPIECES, rigBackdropName, claimSkin, nextToolSkin, ownsSkin, claimAnySkin, ownsAnySkin } from "../core/tool-skins.js";
+import { TOOL_SKINS, RIG_SKINS, MOUTHPIECES, BOND_MOUTHPIECE_BY_ID, rigBackdropName, claimSkin, nextToolSkin, ownsSkin, claimAnySkin, ownsAnySkin } from "../core/tool-skins.js";
 import { hosePreview } from "../looks/vertical/hose-preview.js";
 import { settleGrowth, firstBOffer, claimFirstB } from "../core/growth.js";
 import { SE } from "../core/audio.js";
@@ -83,7 +83,7 @@ function migrateSkinPrizes(box, grade) {
   }
   box.order = order;
   box.prizes = structuredClone(prizes);
-  box.version = 16;
+  box.version = DB.kuji.meta.version;
   return true;
 }
 
@@ -159,12 +159,70 @@ function grantSkinPrize(prize) {
   return null;
 }
 
+// キャラマウスピース特典（v17・2027-01-02）。A賞セット本体の被り判定とは分け、
+// 特典だけが被っても追加補償は出さない（1柄5,000円相当のコレクション参考価値、売却不可）。
+// 柚ヶ谷のくじは第5章から、未所持の柄を順に復刻取得できる（rerunIds）。
+const charBonusOf = p => p.characterMouthpieceBonus || null;
+const charTipItem = id => DB.kuji?.characterMouthpieces?.items?.[id];
+const pendingCharTips = () => state.flags._kuji_tool_skins?.pendingCharacterMouthpieces || {};
+const hasCharTip = id => ownsSkin(state, id) || pendingCharTips()[id] === true;
+
+function resolveCharBonus(p) {
+  const bonus = charBonusOf(p);
+  if (!bonus) return null;
+  const rerun = (state.chapter || 1) >= (bonus.rerunFromChapter ?? Infinity);
+  const candidates = [bonus.primary, ...(rerun ? bonus.rerunIds || [] : [])];
+  return candidates.find(id => id && charTipItem(id) && !hasCharTip(id)) ?? null;
+}
+
+function charTipLabel(id) {
+  const item = charTipItem(id);
+  const tip = BOND_MOUTHPIECE_BY_ID[id];
+  if (!item || !tip) return "謎のマウスピース";
+  if ((state.chapter || 1) < item.debutChapter) return "謎のマウスピース";
+  return `${displayName(item.characterId, state)}のマウスピース「${tip.name}」`;
+}
+
+// 未登場キャラの柄は獲得予約として保存し、登場章に着いた時点で解放する。
+function releasePendingCharTips() {
+  const pending = state.flags._kuji_tool_skins?.pendingCharacterMouthpieces;
+  if (!pending) return;
+  for (const id of Object.keys(pending)) {
+    const item = charTipItem(id);
+    if (!item || (state.chapter || 1) >= item.debutChapter) {
+      if (item) claimSkin(state, id);
+      delete pending[id];
+    }
+  }
+}
+
+function grantCharBonus(prize) {
+  const id = resolveCharBonus(prize);
+  if (!id) return null;
+  const item = charTipItem(id);
+  if ((state.chapter || 1) < item.debutChapter) {
+    const record = state.flags._kuji_tool_skins ??= { unlocked: {} };
+    (record.pendingCharacterMouthpieces ??= {})[id] = true;
+    return { desc: `謎のマウスピースの獲得権を保存した 第${item.debutChapter}章で解放される`, charBonusId: id };
+  }
+  claimSkin(state, id);
+  const rerun = id !== prize.characterMouthpieceBonus.primary;
+  return { desc: `${rerun ? "復刻" : ""}キャラクターマウスピース ${charTipLabel(id)} を手に入れた`, charBonusId: id };
+}
+
 /** 景品を実体化。goods は売れる小物、flavor は手持ちに加わる、台・機材（equipId）は持ち物に入る、consumable（旧箱）は演出のみ。
  * 機材は同じ物を二つ持てないので、持っている物が当たったら中古買い取りの額をお金で渡す（非売品で買い取りの無い台は景品評価の半額）。
  * くじ限定の台（kuji_only・KJ05）は売れないので、持っていたらお金ではなく、そのくじ1回分のくじ券（限定台くじの新箱は40枚・GCH25）に替える（上限を超える分は渡さない）。
  * 戻り値は渡した額か、券の枚数やスキンの受取内容など札への追記。追記がなければ null。 */
 function grant(prize, price = 0) {
-  if ((prize.rank === "A" || prize.rank === "C") && prize.type === "skin") return grantSkinPrize(prize);
+  if ((prize.rank === "A" || prize.rank === "C") && prize.type === "skin") {
+    const base = grantSkinPrize(prize);
+    const bonus = grantCharBonus(prize);
+    if (!bonus) return base;
+    if (!base) return bonus;
+    const key = base.desc ? "desc" : "dupText";
+    return { ...base, [key]: `${base[key]} ${bonus.desc}`, charBonusId: bonus.charBonusId };
+  }
   if (prize.type === "coal") {
     const n = addCoalPieces(prize.coalId, prize.pieces);
     if (n === prize.pieces) return null;
@@ -339,6 +397,10 @@ function showLineup(g, box, initial) {
     const list = rankItems(box, rank).sort((a, b) => priority(b) - priority(a));
     const items = list.map(({ p, i, gear, kind }) => {
       const skinInfo = p.type === "skin" && skinPrizeStatus(p, rest[i]);
+      const charBonusId = p.type === "skin" ? resolveCharBonus(p) : null;
+      const charBonusText = !charBonusOf(p) ? null
+        : charBonusId ? `＋キャラクター特典 ${charTipLabel(charBonusId)}（5,000円相当・売却不可）`
+        : "＋キャラクター特典 コンプリート";
       const coal = isCoal(p.equipId);
       const price = gear && forSale(gear, state.chapter) && gear.buy_price > 0
         ? `${coal ? "1箱" : "定価"} ${yen2(gear.buy_price)}` : flavorValueText(p);
@@ -354,7 +416,7 @@ function showLineup(g, box, initial) {
       const owned = gear && !coal && state.owned.includes(gear.id);
       const cash = rest[i] && owned && !gear.kuji_only && duplicateCash(gear, p);
       return el(`div.kuji-catalog-item${list.length === 1 ? ".is-single" : ""}${rest[i] ? "" : ".is-out"}`, [
-        el("span.kuji-lineup-art", [prizeArt(p, 96, sheet)]),
+        el("span.kuji-lineup-art", [prizeArt(charBonusId ? { ...p, charBonusId } : p, 96, sheet)]),
         el("div.kuji-catalog-copy", [
           el(sheet ? "span.kuji-catalog-name" : "b.kuji-catalog-name", { text: p.name }),
           p.type === "skin" ? el("small.kuji-catalog-contents", { text: isSkinSet(p) ? skinSetDescription(p) : p.desc }) : null,
@@ -368,6 +430,7 @@ function showLineup(g, box, initial) {
           ]),
           p.bonusTickets ? el("span.kuji-catalog-owned", { text: `くじ券${p.bonusTickets}枚付き` }) : null,
           skinInfo ? el("span.kuji-catalog-owned", { text: skinInfo }) : null,
+          charBonusText ? el("span.kuji-catalog-owned", { text: charBonusText }) : null,
           owned ? el("span.kuji-catalog-owned", { text: cash ? `所持済み・当選で${yen2(cash)}` : "所持済み" }) : null,
         ]),
       ]);
@@ -620,6 +683,12 @@ function openKujiGuide({ g, box }) {
   const sets = box.prizes.filter(isSkinSet);
   if (sets.length) {
     lines.push(paragraph(`A賞はハガルなどの機材かスキンセットのどちらか1点 セットは${sets.map(p => p.name).join("・")} 一部を持っていれば残りが手に入り すべて所持済みならフラット炭${sets[0].dupeCoal}個に替わる`));
+    if (sets.some(p => charBonusOf(p))) {
+      lines.push(paragraph("スキンセットにはキャラクターのマウスピースが1柄付く 1柄5,000円相当のコレクション品で 売却や換金はできない 柄は店ごとに違い 全19柄ある"));
+      if (sets.some(p => charBonusOf(p)?.rerunIds?.length)) {
+        lines.push(paragraph("第5章からは このくじで まだ持っていない柄を順番に復刻で手に入れられる"));
+      }
+    }
   } else if (usesLegacyABonus(box) && g.aSkins?.length) {
     const names = g.aSkins.map(id => `「${TOOL_SKINS[id].name}」`).join(" ");
     const tools = g.aSkins.every(id => RIG_SKINS[id]) ? "ホースとトング 台の外観" : "ホースとトング";
@@ -654,6 +723,7 @@ function openKujiGuide({ g, box }) {
 
 /** ショップの「くじ」タブの中身。shop はその店（grades を参照） */
 export function kujiRows(rerender, shop = "home", budget = () => spendableMoney(state)) {
+  releasePendingCharTips();
   migrateRetroLastOneSkins();
   const view = currentRows = {};
   const session = state, boxes = state.kuji;

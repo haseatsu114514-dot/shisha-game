@@ -6,7 +6,7 @@ import { equipmentArtFilter, equipmentArtwork, flavorPackageArt } from "./shop.j
 import { shopEl, shopCrop } from "./shop-elements.js";
 import { generatedFlavorArt } from "./shop-product-art.js";
 import { COAL_BOX_ART } from "./coal-box-art.js";
-import { TOOL_SKINS, MOUTHPIECES, HANDLE_SKINS, paletteSkinsFor } from "../core/tool-skins.js";
+import { TOOL_SKINS, MOUTHPIECES, BOND_MOUTHPIECE_BY_ID, HANDLE_SKINS, paletteSkinsFor } from "../core/tool-skins.js";
 import { hosePreview } from "../looks/vertical/hose-preview.js";
 import { tongPreview } from "../looks/vertical/craft/heat-tongs.js";
 
@@ -56,12 +56,12 @@ export function skinSetDescription(prize) {
 }
 
 // 明細・当選札とも、同じ色の道具を一つの窓に並べる。台の外観が付く色だけ左に台を置く。
-function skinPrize(paint, tip, size, sheet) {
+function skinPrize(paint, tip, size, sheet, charTip = null) {
   const rig = paint && rigForColor(paint.id);
   const frame = sheet
     ? el("span.rs-crop.s-kj-art-img.s-kj-skin", { dataset: { kind: "crop" }, style: { aspectRatio: "1" } })
     : el("span.kj-art-img.kj-skin", { style: { width: `${size}px`, height: `${size}px` } });
-  if (!sheet) frame.kujiSkinPreview = () => skinPrize(paint, tip, size, true);
+  if (!sheet) frame.kujiSkinPreview = () => skinPrize(paint, tip, size, true, charTip);
   function place(node, x, y, w, h, angle = 0) {
     Object.assign(node.style, {
       position: "absolute", left: x + "%", top: y + "%", width: w + "%", height: h + "%",
@@ -86,6 +86,8 @@ function skinPrize(paint, tip, size, sheet) {
   place(preview(hosePreview(paint)), left, 9, (tip ? 77 : 100) - left, 43, -10);
   place(preview(tongPreview(paint)), left, 57, 100 - left, 39, -13);
   if (tip) place(picture(tip), 74, 0, 24, 65, 10);
+  // キャラマウスピース特典は左下に小さく添える。
+  if (charTip) place(picture(charTip), 2, 52, 22, 46, -12);
   return frame;
 }
 
@@ -96,7 +98,8 @@ export function prizeArt(prize, size = 220, sheet = false) {
     const paint = TOOL_SKINS[prize.skinId];
     if (prize.rank === "A" || prize.rank === "C") {
       const tip = MOUTHPIECES[prize.mouthpieceId ?? prize.skinId];
-      if (tip || paint) return skinPrize(paint, tip, size, sheet);
+      const charTip = BOND_MOUTHPIECE_BY_ID[prize.charBonusId || prize.characterMouthpieceBonus?.primary];
+      if (tip || paint) return skinPrize(paint, tip, size, sheet, charTip);
     }
     // ラストワンのスキン札は、装備画面と同じ見せ方（マウスピース・ハンドルは絵、色はプレビュー）で出す。
     const skin = MOUTHPIECES[prize.skinId] || HANDLE_SKINS[prize.skinId];
