@@ -141,6 +141,13 @@ function music(name) {
   scene = name;
   bgm?.(name);
 }
+// タイトル曲は最初の操作で対戦側の準備を始めてから鳴らす（自動再生制限のため初回は無音）。
+// 準備が終わる前に別の画面へ進んでいたら、prepare がその画面の曲を鳴らす。
+music("title");
+for (const type of ["pointerdown", "keydown"]) {
+  addEventListener(type, () => { if (title.isConnected) prepare().catch(() => {}); },
+    { capture: true, passive: true });
+}
 const title = root.querySelector(".sv-title");
 // 先に台とロゴを描画。背景の二巡目に使う絵と選択札は同じファイルを使っている。
 // 途中でタイトルを離れても、戻ったときには二巡目を再生できるようにしておく。
@@ -265,6 +272,7 @@ function returnToTitle(focusTarget = title) {
   if (sheet?.querySelector("canvas")) cardAtTitle = { sheet, progress };
   // 要素と同じページを使い続け、全画面と表示設定、保存不可の端末での手元の記録を保つ。
   show(...[title, free, gachaBtn, sizes, titleNotes].filter(Boolean));
+  music("title"); // 前の画面の曲をタイトルへ漏らさない（#6429）
   syncInvite();
   resumeLabel();
   window.addEventListener("storage", resumeLabel);

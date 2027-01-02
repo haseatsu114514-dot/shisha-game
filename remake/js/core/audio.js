@@ -2844,7 +2844,7 @@ export function playBgm(key, { resumeFading = false, continueCraft = false } = {
       a.playbackRate = key === "bgm_continue_urgent" && !packed ? 1.08 : 1;
       a.preservesPitch = keepBgmPitch(key);
       // VS選択曲は初回タップで解禁した同じ要素に渡す。次の店へ進めば残りの取得も止める。
-      a.src = (key === "bgm_vs_select" || key === "bgm_vs_duel") && /\.mp3$/i.test(sourceUrl) ? streamMp3(a, sourceUrl, key) : sourceUrl;
+      a.src = (key === "bgm_vs_title" || key === "bgm_vs_select" || key === "bgm_vs_duel") && /\.mp3$/i.test(sourceUrl) ? streamMp3(a, sourceUrl, key) : sourceUrl;
       reusableTrackActive = true;
       if (prevSrc && prevSrc !== sourceUrl) releasePacked(prevSrc);
       start();
