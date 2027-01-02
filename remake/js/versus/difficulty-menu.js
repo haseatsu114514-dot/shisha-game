@@ -5,11 +5,11 @@ import { STORY_DIFFICULTIES } from "./story-difficulty.js";
 export function chooseDifficulty(root, sound) {
   return new Promise(resolve => {
     let selected = "normal";
-    const options = Object.entries(STORY_DIFFICULTIES).map(([id, { label, hint }], index) =>
+    const options = Object.entries(STORY_DIFFICULTIES).map(([id, { label }], index) =>
       el("button.sv-course", { type: "button", dataset: { difficulty: id },
         onclick: () => pick(id) }, [
         el("i", { "aria-hidden": "true" }, Array.from({ length: index + 1 }, () => el("i"))),
-        el("b", label), el("small", hint),
+        el("b", label),
       ]));
     const start = el("button.sv-go", { type: "button", onclick: () => {
       sound("confirm");
@@ -23,8 +23,6 @@ export function chooseDifficulty(root, sound) {
       onclose: () => { dialog.remove(); resolve(dialog.returnValue || null); } }, [
       el("header", [el("small", "STORY MODE"), el("h1", { id: "sv-difficulty-title", text: "難易度を選べ" })]),
       el("div.sv-courses", { role: "group", "aria-label": "難易度" }, options),
-      el("p", "穴あけ・炭焼き・弾幕と審査が変わります"),
-      el("p", "再戦もクリアまで同じ難易度です"),
       el("footer", [back, start]),
     ]);
     function pick(id) {
