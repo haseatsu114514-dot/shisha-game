@@ -447,7 +447,7 @@ async function visit(owner, id) {
   }
   for (const sceneId of destination.scenes) {
     if (CH4_SPOT_SCENES.includes(sceneId)) {
-      // スポット初回は「……【センス】が少し上がった。」の台詞報酬を実際に加算する（通常の自由行動と同じ最大2能力各1P）。
+      // スポット初回は通常の自由行動として精算する。
       // 最後まで読んだ時だけ精算し、中断では何も付けない。
       const { value: done } = await paidAction(() => readAndCommit(owner, sceneId), {
         consumed: ok => ok, exp: { key: `dubai:${destination.id}`, place: `dubai:${destination.id}` },

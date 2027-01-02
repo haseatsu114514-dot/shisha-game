@@ -219,7 +219,7 @@ export async function burnCoals(cs, panel, { count = 3, compact = false, onPick 
       c.phase = ph;
       if (n) {
         if (n.dataset.phase !== ph) n.dataset.phase = ph;
-        // 洞察★: ジャスト直前に「察」の札を表示する
+        // ジャスト直前に「察」の札を表示する
         const soon = clarity > 0 && ph === "pre" && c.p > 1 - 0.1 * clarity;
         if (n.classList.contains?.("soon") !== soon) n.classList.toggle("soon", soon);
         if (effectVisible("insight") && soon && !n.querySelector(".effect-badge")) n.append(effectBadge("insight", "察"));

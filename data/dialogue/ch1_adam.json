@@ -792,11 +792,6 @@
           "flag": "_lime_contact_adam",
           "next_true": "",
           "next_false": "early_lime_exchange"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【洞察】が少し上がった。"
         }
       ],
       "branches": {
@@ -996,11 +991,6 @@
         {
           "type": "remember",
           "memory_id": "adam_practice"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【技術】が少し上がった。"
         }
       ],
       "metadata": {
@@ -1393,11 +1383,6 @@
           "speaker": "adam",
           "face": "normal",
           "text": "教えぬ 総督の機密だ"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【センス】が少し上がった。"
         }
       ],
       "comment": "#4010 で増補（♥2が短かった）: 常連の注文を書かずに「客の顔と葉の顔を並べて覚えている」アダムと、はじめの顔ももう棚に一つある（どれかは総督の機密）。報酬の行はそのまま最後に残す。"
@@ -1545,11 +1530,6 @@
           "speaker": "",
           "face": "",
           "text": "量りの数字は 俺が帰るまで一度も同じにならなかった"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【センス】が上がった。"
         },
         {
           "type": "set_flag",

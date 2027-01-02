@@ -310,7 +310,7 @@ async function pullGame(cs, mode, { holdFailedResult = false, review = null } = 
   // 吐く瞬間に龍を見せる。もう一口吸うと条件から外れ、最初の提供を確定するまで加点しない。
   const dragonReady = () => mode.store === "pull" && !!context.serving && !tutorial && cs.mode !== "drill"
     && !auto && !cs.pullDone && !cs.failed && pulls >= mode.min && pulls <= 2 && growthLesson(state, "M-S7");
-  // 熱管理だけ: 炭が燃え進んで熱が落ちる速さと、洞察で小さくなる揺らぎ
+  // 熱管理だけ: 炭が燃え進んで熱が落ちる速さと、小さくなる揺らぎ
   const clarity = mode.drift ? skill.clarity(cs) : 1;
   const baseCool = mode.drift ? rand(0.008, 0.011) : 0;
   let coolRate = 0, elapsed = 0;

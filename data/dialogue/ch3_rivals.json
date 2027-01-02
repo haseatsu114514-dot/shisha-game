@@ -1576,12 +1576,6 @@
         {
           "type": "hide_cg",
           "portrait_only": true
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "insight": 2
-          }
         }
       ],
       "branches": {
@@ -1929,12 +1923,6 @@
         {
           "type": "hide_cg",
           "portrait_only": true
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "technique": 2
-          }
         }
       ],
       "branches": {

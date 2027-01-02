@@ -141,11 +141,6 @@
         {
           "type": "remember",
           "memory_id": "rio_feedback"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【センス】が少し上がった。"
         }
       ],
       "branches": {
@@ -354,11 +349,6 @@
           "speaker": "",
           "face": "",
           "text": "鼻の奥に残る香りを覚えたまま 階段を下りた"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【センス】と【洞察】が上がった。"
         }
       ],
       "branches": {
@@ -497,11 +487,6 @@
         {
           "type": "remember",
           "memory_id": "rio_sample"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【センス】が大きく上がった。"
         }
       ],
       "branches": {
@@ -1085,12 +1070,6 @@
           "speaker": "",
           "face": "",
           "text": "海外の市場の話は 聞いているだけで鼻が良くなる気がする"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "insight": 1
-          }
         }
       ]
     },
@@ -1149,12 +1128,6 @@
           "speaker": "",
           "face": "",
           "text": "メモを取る凛想さんの横顔は 少し楽しそうだった"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "sense": 1
-          }
         }
       ]
     },
@@ -1203,12 +1176,6 @@
           "speaker": "",
           "face": "",
           "text": "気だるげな横顔の奥に プロの顔を見た気がした"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "insight": 1
-          }
         }
       ]
     },
@@ -1318,12 +1285,6 @@
           "speaker": "",
           "face": "",
           "text": "凛想さんは真顔のまま メモに一行書き足した"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "sense": 1
-          }
         }
       ]
     },
@@ -1423,12 +1384,6 @@
           "speaker": "rio",
           "face": "smile",
           "text": "ふふ ……今の君の顔は レポートには書かないでおいてあげる"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "sense": 1
-          }
         }
       ]
     },
@@ -1709,12 +1664,6 @@
           "speaker": "rio",
           "face": "smile",
           "text": "ふうん 「静かなほう」ね ……欄の端に 鉛筆で書いとく ここだけの呼び名"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "sense": 1
-          }
         }
       ]
     },
@@ -1807,12 +1756,6 @@
           "char_id": "rio",
           "next_true": "name_lover",
           "next_false": "name_plain"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "sense": 1
-          }
         }
       ],
       "branches": {
@@ -1966,12 +1909,6 @@
           "speaker": "rio",
           "face": "smile",
           "text": "うん ……次は 押してから待ってみる"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "sense": 1
-          }
         }
       ],
       "branches": {
@@ -2108,12 +2045,6 @@
           "speaker": "",
           "face": "",
           "text": "ペンが短く走って 紙がクリップの下に入った"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "sense": 1
-          }
         }
       ]
     },
@@ -2234,12 +2165,6 @@
           "speaker": "",
           "face": "",
           "text": "手首から ようやく手が離れた 閉じた袋は棚に戻さず デスクの端へ寄せられる"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "sense": 1
-          }
         }
       ]
     },
@@ -2350,12 +2275,6 @@
           "speaker": "rio",
           "face": "smile",
           "text": "帰るときは声をかけて 黙っていなくなられるの ちょっと寂しいから"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "sense": 1
-          }
         }
       ]
     },
@@ -2448,12 +2367,6 @@
           "speaker": "rio",
           "face": "smile",
           "text": "……急いだ自分も 残しておく 消した線が見えるようにね"
-        },
-        {
-          "type": "apply",
-          "stats": {
-            "sense": 1
-          }
         }
       ],
       "branches": {

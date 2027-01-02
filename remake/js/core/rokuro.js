@@ -7,13 +7,13 @@ import { TIERS } from "./play-tiers.js";
  * （×1.08〜1.12）より下の ×0.92〜1.00 にし、代わりに形ごとのくせ（handlingFactor の係数・示温釉の読みやすさ）を付ける。
  * 出来の評価と挽いた段は器の記録で、性能は変えない（前は評価で広さに +0.06 まで上乗せしていた）。
  * - steamRate: 蒸らしの温まり方、coolingRate: 冷め方、pullRate: ひと口で動く熱（1 が基準。conditions.js の handlingFactor）
- * - insightBonus: 示温釉で読める蒸らし温度の目安（洞察★の数。conditions.js）
+ * - insightBonus: 示温釉で読める蒸らし温度の目安の補正（conditions.js）
  */
 export const SHAPES = Object.freeze({
   tsutsu: Object.freeze({ x: -0.7, label: '筒', capacity: 18, widthFactor: 0.92, steamRate: 1.12, coolingRate: 0.8, insightBonus: 1,
     quirk: '熱がこもる', quirkNote: '深い筒に熱がこもる 蒸らしで早く温まり 冷めにくい' }),
   wan: Object.freeze({ x: 0, label: '椀', capacity: 15, widthFactor: 0.96, insightBonus: 2,
-    quirk: '色がよく見える', quirkNote: '丸い胴に示温釉が厚くのり 熱の色がいちばん読みやすい（目安が洞察★2つ分細かい）' }),
+    quirk: '色がよく見える', quirkNote: '丸い胴に示温釉が厚くのり 熱の色がいちばん読みやすい（温度の目安がいちばん細かく読める）' }),
   hira: Object.freeze({ x: 0.75, label: '平', capacity: 13, widthFactor: 1.0, pullRate: 1.2, coolingRate: 1.15, insightBonus: 1,
     quirk: 'ひと口で熱が動く', quirkNote: '浅く口が開いて 吸うたびに熱が大きく動き すぐ冷める' }),
 });
@@ -60,7 +60,7 @@ export function hagalSpec(result) {
     ...(shape.steamRate ? { steamRate: shape.steamRate } : {}),
     ...(shape.coolingRate ? { coolingRate: shape.coolingRate } : {}),
     ...(shape.pullRate ? { pullRate: shape.pullRate } : {}),
-    // 示温釉: 熱で藍から朱へ色が移る。器の色で熱が読めるので、温度の目安（点線）が洞察★の分だけ狭くなる
+    // 示温釉: 熱で藍から朱へ色が移る。器の色で熱が読めるので、温度の目安（点線）が補正の分だけ狭くなる
     glaze: 'thermo',
     insightBonus: shape.insightBonus,
     quirk: shape.quirk,

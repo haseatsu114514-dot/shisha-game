@@ -421,11 +421,6 @@
           "memory_id": "tsumugi_smoke"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "……【洞察】が少し上がった。"
-        },
-        {
           "type": "condition",
           "condition_type": "tournament_finished",
           "tournament_chapter": 1,
@@ -1179,11 +1174,6 @@
           "memory_id": "tsumugi_change"
         },
         {
-          "speaker": "",
-          "face": "",
-          "text": "……【魅力】が少し上がった。"
-        },
-        {
           "type": "set_flag",
           "flag": "_tsumugi_contest_art_seen"
         }
@@ -1409,16 +1399,8 @@
           "speaker": "",
           "face": "",
           "text": "つむぎはそれだけ言うと 耳まで赤くして またタブレットに目を落とした"
-        },
-        {
-          "speaker": "",
-          "face": "",
-          "text": "……【センス】が少し上がった。"
         }
       ],
-      "growth_stats": {
-        "sense": 1
-      },
       "branches": {
         "color_before": [
           {

@@ -175,8 +175,7 @@
         {
           "type": "hide_cg",
           "portrait_only": true
-        },
-        { "type": "apply", "stats": { "technique": 2 } }
+        }
       ],
       "branches": {
         "lime_exchange": [
@@ -324,8 +323,7 @@
           "portrait_only": true
         },
         { "speaker": "hajime", "face": "smile", "text": "来ます 次は 俺のお客さんの話も持ってきます" },
-        { "speaker": "", "face": "", "text": "木箱の内側は 最後の刻みの隣だけ 木目がまっすぐに通っていた" },
-        { "type": "apply", "stats": { "technique": 2 } }
+        { "speaker": "", "face": "", "text": "木箱の内側は 最後の刻みの隣だけ 木目がまっすぐに通っていた" }
       ],
       "branches": {
         "lime_exchange": [
@@ -687,8 +685,7 @@
         { "speaker": "ayatori", "face": "normal", "text": "ここだけ 丸もらえる？" },
         { "speaker": "hajime", "face": "smile", "text": "はい ペン 貸してください" },
         { "speaker": "", "face": "", "text": "俺はそこに 二重丸をつけた" },
-        { "type": "hide_cg", "portrait_only": true },
-        { "type": "apply", "stats": {"insight": 2} }
+        { "type": "hide_cg", "portrait_only": true }
       ],
       "branches": {
         "lime_exchange": [
