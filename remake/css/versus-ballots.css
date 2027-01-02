@@ -456,6 +456,16 @@
   .sv-vote-total { animation: vt-ballot-rise .22s .12s both; }
   .versus:not(.reduce-shake) .sv-ballots .ballot-lane.hit { animation: sv-won-point .28s ease-out; }
 }
+/* ゲーム内の「揺れ・閃光を減らす」でも、開票結果は最初から静止した完成形を見せる。 */
+body.reduce-shake .sv-ballots .ballot-next i,
+body.reduce-shake .sv-verdict,
+body.reduce-shake .sv-verdict::before,
+body.reduce-shake .sv-verdict :is(.sv-cuts > div, .sv-cuts img, .sv-call strong, .sv-call strong b, .sv-vote-total) {
+  animation: none;
+}
+body.reduce-shake .sv-verdict::after,
+body.reduce-shake .sv-verdict .sv-cuts > div::after { content: none; animation: none; }
+body.reduce-shake .sv-verdict .sv-confetti { display: none; }
 @keyframes sv-mint { from { transform: rotateY(270deg) scale(.6); } }
 @keyframes sv-cast {
   from { translate: var(--enter); scale: 1.25; opacity: 0; }
