@@ -319,8 +319,8 @@ try {
       assert(final.state.flags._hiyori_bond_finale_done);
       assert.equal(final.state.finales.hiyori.route, 'friend');
       assert(!final.state.owned.includes('suyaki_hiyori'));
-      assert.equal(final.state.flags._kuji_tool_skins.unlocked.bond_hiyori_a, true);
-      assert.equal(final.state.flags._kuji_tool_skins.unlocked.bond_hiyori_b, undefined);
+      assert.equal(final.state.flags._kuji_tool_skins?.unlocked?.bond_hiyori_a, undefined, "finale grants no mouthpiece");
+      assert.equal(final.state.flags._kuji_tool_skins?.unlocked?.bond_hiyori_b, undefined);
       assert.equal(final.state.romanceChoices.bond_q2_hiyori, undefined);
       assert.equal(final.state.slot,2);
       const opening=final.events.find(e=>e.id==='hiyori_axe_reveal');

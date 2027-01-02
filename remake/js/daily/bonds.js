@@ -1,15 +1,15 @@
 import { shareCatSouvenir } from "./tetsuko-souvenirs.js";
-// 交友の締めくくり（好感度MAXイベント）・途中の恋愛／友情の質問・マウスピースの贈呈（HF04〜HF06）。
-// 文面の正本: data/dialogue/ch1_bonds.json（質問・締めくくり）、贈り物: core/tool-skins.js、同封する葉: data/equipment.json（gift）、
+// 交友の締めくくり（好感度MAXイベント）・途中の恋愛／友情の質問（HF04〜HF06）。
+// 文面の正本: data/dialogue/ch1_bonds.json（質問・締めくくり）、
 // 私的な約束の誘い: data/lime_messages.json（delivery: "bond_finale"・ここで日付つきに複製して届ける）。
 //
 // - 固有会話を全部読み、好感度MAX（恋人を含む）になった相手は、次に会うと締めくくりの場面になる。
-//   MAXだけを理由に前半の固有会話は飛ばさない。締めくくりは一度だけで、終わりにマウスピースのスキンを1本受け取る（以前の専用ハガルは新規には贈らない）。
+//   MAXだけを理由に前半の固有会話は飛ばさない。締めくくりは一度だけ。好感度の報酬は成長盤の授業解放で、物品の贈呈はない（2027-01-02 廃止）。
 // - 恋愛対象には途中で人物ごとの質問がある（choice.romance＝隠し恋愛値・選択肢 id ごとに一度だけ数える）。
 //   友情寄りに答えた相手は、締めくくりも友情の着地になり告白は起きない。答えた質問がすべて恋愛寄りで、
 //   締めくくりの最後の質問でも恋愛を選んだ相手だけが恋愛ルートに入り、告白を予約する（再生時も romance.js で確かめる）。
 //   旧セーブで読み終えていた質問は推測で埋めない（答えていない質問は数えないだけ）。
-// - 友情ルートでも締めくくりの場面と贈り物は同じだけ受け取れる。
+// - 友情ルートでも締めくくりの場面は同じだけ読める。
 // - 友人になった後（友情の締めくくり・告白で友達のまま）は、たまにシーシャのお誘いか雑談のLIMEが届く（HF09）。
 //   文面と間隔は remake/data/friends.json。友人のLIMEは全員あわせて数日に1通、お誘いは全員あわせて週に1回ほど、
 //   物語・恋人の誘いと同じ朝には重ねない（スミさんのバイトの誘いとは重なってよい）。恋人と告白待ちの相手には届かない。
@@ -21,8 +21,6 @@ import { emit } from "../core/bus.js";
 import { friendFinaleReached } from "../core/bond-after.js";
 import { chapterFeatureEnabled } from "../core/chapter-features.js";
 import { play } from "../vn/engine.js";
-import { BOND_MOUTHPIECES, claimSkin, ownsBondGift, ownsBondPair } from "../core/tool-skins.js";
-import { giftOpen } from "../core/scene-motions.js";
 import { isLover, romanceRouteOpen } from "./romance.js";
 import { invitationReminderMessages } from "./invitations.js";
 import { VISIT_SEQ, storyCount, hasContact } from "./spots.js";
@@ -35,52 +33,52 @@ const naruRiftActive = (save) => (save?.chapter || 1) >= 2 && !!(save?.flags?._c
   || save?.flags?._ch2_night_11_done || save?.flags?._ch2_naru_listened || save?.flags?._ch2_naru_hurt);
 
 /**
- * 締めくくり（好感度MAXイベント）。gift=贈り主・同封の葉と旧セーブの対応ID（equipment.json）、question=最後の質問の選択肢 id。
+ * 締めくくり（好感度MAXイベント）。question=最後の質問の選択肢 id。
  * night=閉店後の場面（夜の訪問でだけ始まる）。invite=店ではなく私的な約束（LIMEの誘い）で会う
  */
 export const BOND_FINALES = {
-  sumi: { dialogue: "ch1_sumi_bond_finale", gift: "suyaki_sumi", night: true },
-  naru: { dialogue: "ch1_naru_bond_finale", homeDialogue: "ch5_naru_bond_finale", gift: "suyaki_naru" },
-  adam: { dialogue: "ch1_adam_bond_finale", gift: "suyaki_adam" },
-  tsumugi: { dialogue: "ch1_tsumugi_bond_finale", gift: "suyaki_tsumugi", night: true, question: "bond_q2_tsumugi" },
-  minto: { dialogue: "ch1_minto_bond_finale", gift: "suyaki_minto", invite: "lime_minto_bond_finale", question: "bond_q2_minto" },
-  rio: { dialogue: "ch1_rio_bond_finale", gift: "suyaki_rio", question: "bond_q2_rio" },
+  sumi: { dialogue: "ch1_sumi_bond_finale", night: true },
+  naru: { dialogue: "ch1_naru_bond_finale", homeDialogue: "ch5_naru_bond_finale" },
+  adam: { dialogue: "ch1_adam_bond_finale" },
+  tsumugi: { dialogue: "ch1_tsumugi_bond_finale", night: true, question: "bond_q2_tsumugi" },
+  minto: { dialogue: "ch1_minto_bond_finale", invite: "lime_minto_bond_finale", question: "bond_q2_minto" },
+  rio: { dialogue: "ch1_rio_bond_finale", question: "bond_q2_rio" },
   // 第2章の店（柚ヶ谷）で会う。訪問列（CH2_VISIT_STORIES）を読み終えた♥5の次の来店で一度だけ（#2027）
-  kumicho: { dialogue: "ch2_kumicho_bond_finale", homeDialogue: "ch5_kumicho_bond_finale", gift: "suyaki_kumicho" },
-  kuraudo: { dialogue: "ch2_kuraudo_bond_finale", homeDialogue: "ch5_kuraudo_bond_finale", gift: "suyaki_rei" },
-  samechan: { dialogue: "samechan_bond_finale", gift: "suyaki_samechan", night: true, question: "bond_q2_samechan" },
+  kumicho: { dialogue: "ch2_kumicho_bond_finale", homeDialogue: "ch5_kumicho_bond_finale" },
+  kuraudo: { dialogue: "ch2_kuraudo_bond_finale", homeDialogue: "ch5_kuraudo_bond_finale" },
+  samechan: { dialogue: "samechan_bond_finale", night: true, question: "bond_q2_samechan" },
   // あげは（#2023）: 第2章のMELTY PUFFで。方向は♥3の答え（bond_q1_ageha）だけで決まり、最後の質問は置かない。
   // 告白は日常の予約ではなく、第3章の帰郷後に ch3-romance-entry.js が出す（laterConfession）。
-  ageha: { dialogue: "ch2_ageha_bond_finale", gift: "suyaki_ageha", laterConfession: true },
+  ageha: { dialogue: "ch2_ageha_bond_finale", laterConfession: true },
   // ましろ（#2022）: 第3章の場面カードから（chapters/ch3.js）。告白は寄り道 confession_mashiro（#1930・IR20）が担うので予約しない。
   // 第5章の東京では、mukai に客として入ると、問い・締めくくり・告白を順に読む（RMC05・chapters/ch5-tokyo.js）。
-  mashiro: { dialogue: "ch3_mashiro_bond_finale", gift: "suyaki_mashiro", question: "bond_q2_mashiro", ownConfession: true },
+  mashiro: { dialogue: "ch3_mashiro_bond_finale", question: "bond_q2_mashiro", ownConfession: true },
   // 洞吹（#2028）: 第3章の煙幕への来店（ch3-tokyo-daily.js）・旧行程の場面カード（chapters/ch3.js）・
   // 大会後の寄り道（ch3-aftermath.js）から。恋愛対象外なので友情の着地だけ。条件はほかの人物と同じ♥5（IR22）。
   // 煙幕には何度でも通えて♥5に届く（AFB02・#2347）ので、仮の♥1（#2281）は外した。
-  ayatori: { dialogue: "ch3_ayatori_bond_finale", tokyoDialogue: "ch5_ayatori_bond_finale", gift: "suyaki_saku" },
+  ayatori: { dialogue: "ch3_ayatori_bond_finale", tokyoDialogue: "ch5_ayatori_bond_finale" },
   // ヌール（DSR20）: 第4章ドバイのカフェ・オアシスで（chapters/ch4-desert.js）。店の段階の会話と♥3の問いを読んだ♥5で一度だけ。
   // 告白は次の砂丘（ツアー代なし）の夕日の場面 confession_noor が担うので、夜の帰り道には予約しない。
-  noor: { dialogue: "ch4_noor_bond_finale", gift: "suyaki_noor", question: "bond_q2_noor", ownConfession: true },
+  noor: { dialogue: "ch4_noor_bond_finale", question: "bond_q2_noor", ownConfession: true },
   // スティーブ（#2028）: 洞吹と同じく第3章の東京で、Smoke & Glory への来店（ch3-tokyo-daily.js）・旧行程の場面カード
   // （chapters/ch3.js）・大会後の寄り道（ch3-aftermath.js）から。恋愛対象外なので友情の着地だけ。条件は♥5。
   // 第5章の東京の Smoke & Glory でも届け直せる（#2705）。第3章で♥5に届かなかった人用の書き出し（tokyoDialogue）で、
   // 第3章で見た人は finales.steve があるので二度は出ない。
-  steve: { dialogue: "ch3_steve_bond_finale", tokyoDialogue: "ch5_steve_bond_finale", gift: "suyaki_steve" },
+  steve: { dialogue: "ch3_steve_bond_finale", tokyoDialogue: "ch5_steve_bond_finale" },
   // ヴォルク（#2028）: 洞吹・スティーブと同じく第3章の東京で、鉄の煙への来店（ch3-tokyo-daily.js）・旧行程の場面カード
   // （chapters/ch3.js）・大会後の寄り道（ch3-aftermath.js）から。恋愛対象外なので友情の着地だけ。条件は♥5。
   // 鉄の煙は初来店（DAY12夜）から大会まで行動が一つしかないので、実際は大会後の寄り道で読むことが多い。
   // 第5章の東京の鉄の煙でも届け直せる（2026-11-07 オーナー指示「スティーブと揃える」）。スティーブと同じく第3章で見逃した人用の
   // 書き出し（tokyoDialogue）で、第3章で見た人は finales.volk があるので二度は出ない。
-  volk: { dialogue: "ch3_volk_bond_finale", tokyoDialogue: "ch5_volk_bond_finale", gift: "suyaki_volk" },
+  volk: { dialogue: "ch3_volk_bond_finale", tokyoDialogue: "ch5_volk_bond_finale" },
   // 王煙楼: 第4章ドバイの龍々水煙館で、段階5本を読み終えた♥5の次の来店で一度だけ。恋愛対象外なので友情の着地だけ。
-  master_hookah: { dialogue: "ch4_longlong_bond_finale", gift: "suyaki_master_hookah" },
+  master_hookah: { dialogue: "ch4_longlong_bond_finale" },
   // 太陽・シェイク（2026-11-11 オーナー「ルートを新設」RVE03）: 第5章のシェイクの屋敷で、屋敷の段階を読み終えた♥5の次の来店で一度だけ。
   // 恋愛対象外なので友情の着地だけ。太陽は第4章のFESTAで仲良くなれるが、審査員だと明かすのは大会当日なので、締めくくりは大会の後の中庭で。
   // シェイクの連絡は手紙（chapters/ch5-travel.js）。締めくくりの後にも一通届く（chapters/dubai-bonds.js の SHEIKH_BOND_LETTERS）。
-  da_silva: { dialogue: DUBAI_BOND_FINALES.da_silva, gift: "suyaki_da_silva" },
-  sheikh: { dialogue: DUBAI_BOND_FINALES.sheikh, gift: "suyaki_sheikh" },
-  hiyori: { dialogue: "hiyori_bond_finale", gift: "suyaki_hiyori", question: "bond_q2_hiyori", flag: "_hiyori_bond_finale_done", night: true },
+  da_silva: { dialogue: DUBAI_BOND_FINALES.da_silva },
+  sheikh: { dialogue: DUBAI_BOND_FINALES.sheikh },
+  hiyori: { dialogue: "hiyori_bond_finale", question: "bond_q2_hiyori", flag: "_hiyori_bond_finale_done", night: true },
 };
 
 /**
@@ -275,7 +273,7 @@ const finaleDialogue = (id) => {
 export const finaleHeart = (id) => BOND_FINALES[id]?.heart || 5;
 /** 鉄の煙の再訪三つ（chapters/ch3-story-wiring.js の任意場面。既読は _ch3_read_<id>）。 */
 const VOLK_VISITS = Object.freeze(["ch3_volk_second", "ch3_volk_third", "ch3_volk_fourth", "ch3_volk_fifth", "ch3_volk_revisit"]);
-// かつての店の通い話は未読のままにする。地元で再会してから、次の来店で贈り物を受け取る。
+// かつての店の通い話は未読のままにする。地元で再会してから、次の来店で締めくくりを読む。
 const homeReunionRead = id => id === "naru" ? state.flags._ch5_shop_talks?.naru > 0
   : id === "kumicho" ? !!state.flags.ch2_kumicho_after_ch2_done
   : id === "kuraudo" && !!state.flags._talk_seen_ch5_kuraudo_shop;
@@ -377,7 +375,7 @@ export const isFinaleEvent = (dialogueId) => Object.keys(BOND_FINALES).some((id)
   return (def?.dialogue ?? "") === dialogueId || def?.tokyoDialogue === dialogueId || def?.homeDialogue === dialogueId;
 });
 
-/** 締めくくりを再生し、ルート（恋人／恋愛／友情）を記録して贈り物を渡す。一度だけ */
+/** 締めくくりを再生し、ルート（恋人／恋愛／友情）を記録する。一度だけ */
 export async function playFinale(id, { bg = null, deferSave = false, signal = null } = {}) {
   if ((state.chapter === 5 && bondFinale(id)?.homeDialogue
     || ["hiyori", "samechan", "mashiro", "ayatori", "noor", "steve", "volk", "master_hookah", "da_silva", "sheikh"].includes(id)) && !finaleDue(id)) return false;
@@ -401,10 +399,6 @@ export async function playFinale(id, { bg = null, deferSave = false, signal = nu
   const result = await play(script, { ...(bg && !scene.metadata?.bg ? { bg } : {}), signal, growthScene: true });
   if (state !== owner || (!result || result.cancelled) || signal?.aborted) return false;
   const route = isLover(id) ? "lover" : romanceChosen(id) ? "romance" : "friend";
-  // 二周目以降もこの周の贈り物として演出を見せる。所持と同封の葉は重複させない。
-  // 全19人に採用スキンがあるので、贈呈演出は全員に出る。
-  if (BOND_MOUTHPIECES[id] && (!ownsBondPair(state, id) || (state.cycle || 1) > 1)) await giftOpen(def.gift);
-  if (state !== owner || signal?.aborted) return false;
   const reserve = route === "romance" && !def.laterConfession && !def.ownConfession && !state.flags._confession_due;
   if (reserve && !DB.dialogues[`confession_${id}`]) {
     try { await loadConfessionDialogue(); } catch { /* 締めくくりは確定し、帰り道で告白の候補を引き直す */ }
@@ -418,35 +412,10 @@ export async function playFinale(id, { bg = null, deferSave = false, signal = nu
     state.flags._friend_noor = true;
     if (state.flags._lime_contact_noor && !(state.contacts || []).includes("noor")) (state.contacts ||= []).push("noor");
   }
-  grantGift(def.gift);
   // 恋愛ルート: 告白を予約（一日の終わりに、再生前にもう一度ルートを確かめる）
   if (reserve && romanceRouteOpen(id) && !state.flags._confession_due) state.flags._confession_due = id;
   if (!deferSave) save(); // 有料訪問はcalendarの支払い/行動確定と同時に保存する。
   return true;
-}
-
-/** 着せ替えのスキンを一度だけ解放。対象のフレーバーが店に並んでいない相手は、葉も一箱ぶん添える */
-export function grantGift(giftId) {
-  const gear = DB.equipById[giftId];
-  if (!gear) return false;
-  const pair = BOND_MOUTHPIECES[gear?.gift?.from];
-  // スキンが登録されていない相手には贈らない（現在は全19人分が登録済み・#5922／#5931）
-  if (!pair) return false;
-  if (ownsBondPair(state, gear.gift.from)) return false;
-  for (const tip of pair) claimSkin(state, tip.id);
-  addGiftLeaf(gear);
-  emit("notice", { text: `マウスピース${pair.map(tip => `「${tip.name}」`).join("")}を受け取った（持ち物の着せ替えで選べる）` });
-  return true;
-}
-
-function addGiftLeaf(gear) {
-  const leaf = gear.gift?.flavor;
-  const grams = gear.gift?.leaf_grams || 0;
-  if (leaf && grams > 0 && DB.flavorById[leaf]) {
-    state.flavorStock ||= {};
-    state.flavorStock[leaf] = Math.max(0, state.flavorStock[leaf] || 0) + grams;
-    if (!state.flavors.includes(leaf)) state.flavors.push(leaf);
-  }
 }
 
 // ---------------------------------------------------------------- 私的な約束で会う相手の誘い（LIME）
@@ -550,11 +519,10 @@ const lastDay = items => items.reduce((last, item) => Math.max(last, item.day ??
 function friendChat(id, sent, last) {
   const f = friendData(id);
   const previous = sent.at(-1);
-  const hasGift = ownsBondGift(state, id);
   const intro = !sent.length && state.day - last <= 7;
   const base = { id: `${FRIEND_PREFIX}chat_${id}_d${state.day}`, sender: id, type: "chat", friend: true, friendIntro: intro };
   let note;
-  if (intro && hasGift) note = f.greeting;
+  if (intro) note = f.greeting;
   else if (previous?.completed && previous.msg.type === "invitation") {
     note = f.hangouts?.[state.friendHangouts?.[id] - 1]?.followup;
   }
@@ -562,9 +530,9 @@ function friendChat(id, sent, last) {
   if (!f.chats?.length) return null;
   const count = sent.filter(i => i.msg.type === "chat" && !i.msg.friendNote).length;
   let topic = f.chats[count % f.chats.length];
-  // 贈り物や正体の開示が記録されていない旧セーブでは、先の話をしない。
-  if (topic.requiresGift && !hasGift || topic.requiresIdentity && !state.flags._minto_identity_revealed) {
-    topic = f.chats.find(chat => !chat.requiresGift && !chat.requiresIdentity);
+  // 正体の開示が記録されていない旧セーブでは、先の話をしない。
+  if (topic.requiresIdentity && !state.flags._minto_identity_revealed) {
+    topic = f.chats.find(chat => !chat.requiresIdentity);
   }
   return { ...base, messages: topic.m.slice(),
     replies: topic.r?.map(reply => reply.reopened && state.chapter === 5 ? { ...reply, text: reply.reopened } : reply) };

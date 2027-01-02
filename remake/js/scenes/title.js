@@ -95,7 +95,7 @@ export function startPackageFromMeta(meta) {
 const CYCLE_GROUPS = [
   ["stats", "レベル・能力・習得スキル", "引き継ぐ強さに応じて 第1〜4章の大会の相手も強くなります", "growth"],
   ["money", "所持金", "", "coin"],
-  ["items", "所持品", "好感度でもらった贈り物も含みます", "bag"],
+  ["items", "所持品", "所持している機材と着せ替え", "bag"],
   ["knowledge", "知識・記録", "", "book"],
 ];
 let nextCycleStarting = false;

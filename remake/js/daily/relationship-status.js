@@ -44,7 +44,7 @@ export function prepareRelationshipStatus() {
     || (mashiroLover && beforeMashiro !== mashiroMilestonePending()));
 }
 
-// 段階の仕組み（♥3で方向を選ぶ・♥5で特別なイベントと贈り物）は人間関係タブの全体ガイドに一度だけ置く。
+// 段階の仕組み（♥3で方向を選ぶ・♥5で特別なイベントと授業解放）は人間関係タブの全体ガイドに一度だけ置く。
 // ここでは次の一手だけを示し、各人の行では反復しない。
 function finaleHint(id) {
   const def = bondFinale(id);
@@ -235,7 +235,7 @@ export function relationshipStatus(id) {
         : "まだ聞いていないひよりの話がある 斧投げや仕事の話の後に 次の節目へ")
       : id === "ageha" ? (lv >= 5 && (state.chapter === 2 || beforeTokyoDeparture()) ? finaleHint(id) : "")
       : lv >= 5 ? finaleHint(id)
-      : ""; // ♥5までの道のりと贈り物の説明は全体ガイドにまとめ、各人の行では直近の思い出を前に出す
+      : ""; // ♥5までの道のりの説明は全体ガイドにまとめ、各人の行では直近の思い出を前に出す
     return summary(romance ? "romance" : "friend", romance ? "恋愛ルート" : "友人ルート", hint);
   }
 

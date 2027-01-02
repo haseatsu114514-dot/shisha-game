@@ -280,7 +280,6 @@
         "from": "sumi",
         "reason": "手になじんだ道具を託された",
         "flavor": "cardamom",
-        "leaf_grams": 50,
         "min_grams": 3,
         "aroma": 4,
         "bonus": 1
@@ -306,7 +305,6 @@
         "from": "tsumugi",
         "reason": "持って帰れる香り",
         "flavor": "rose",
-        "leaf_grams": 50,
         "min_grams": 3,
         "aroma": 4,
         "bonus": 1
@@ -483,7 +481,6 @@
         "from": "kumicho",
         "reason": "兄弟の盃の代わり",
         "flavor": "dragonfruit",
-        "leaf_grams": 50,
         "min_grams": 3,
         "aroma": 4,
         "bonus": 1
@@ -509,7 +506,6 @@
         "from": "kuraudo",
         "reason": "友達のしるし",
         "flavor": "cassis",
-        "leaf_grams": 50,
         "min_grams": 3,
         "aroma": 4,
         "bonus": 1
@@ -535,7 +531,6 @@
         "from": "ayatori",
         "reason": "返事の欄の続きを 別の台で",
         "flavor": "absal_earlgrey",
-        "leaf_grams": 50,
         "min_grams": 3,
         "aroma": 4,
         "bonus": 1
@@ -586,7 +581,6 @@
         "from": "steve",
         "reason": "待つ練習台を 顔を見る手に",
         "flavor": "mountain_mist",
-        "leaf_grams": 0,
         "min_grams": 3,
         "aroma": 4,
         "bonus": 1
@@ -612,7 +606,6 @@
         "from": "volk",
         "reason": "測ってきた火を 頷く手に",
         "flavor": "nightside_blast_mint",
-        "leaf_grams": 50,
         "min_grams": 3,
         "aroma": 4,
         "bonus": 1
@@ -638,7 +631,6 @@
         "from": "master_hookah",
         "reason": "見せ物ではない一台を 残る息に",
         "flavor": "black_tea",
-        "leaf_grams": 50,
         "min_grams": 3,
         "aroma": 4,
         "bonus": 1
@@ -664,7 +656,6 @@
         "from": "da_silva",
         "reason": "祭りのあとの一台を 次の客に",
         "flavor": "passion_fruit",
-        "leaf_grams": 50,
         "min_grams": 3,
         "aroma": 4,
         "bonus": 1
@@ -690,7 +681,6 @@
         "from": "sheikh",
         "reason": "ただの客でいられた夜を 友に",
         "flavor": "grape",
-        "leaf_grams": 50,
         "min_grams": 3,
         "aroma": 4,
         "bonus": 1

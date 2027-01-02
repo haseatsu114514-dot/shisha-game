@@ -266,7 +266,7 @@ await sourceStageSuite("daily-menu", async (check) => {
     assert.match(await page.locator(t("menu-person-detail-sumi")).innerText(), /今の一台を見ろ/);
     await page.locator(t("menu-person-minto")).click();
     assert.equal(await page.locator(t("menu-person-detail-sumi")).isVisible(), false, "one row open at a time");
-    assert.match(await page.locator(t("menu-person-detail-minto")).innerText(), /贈り物：みんとが育てたミント専用ハガル/);
+    assert.doesNotMatch(await page.locator(t("menu-person-detail-minto")).innerText(), /贈り物：/, "贈り物欄は廃止");
     await savePortrait(page, { path: path.join(out, "daily-menu-pc-people-open.png") });
     // 常連図鑑は人間関係タブの中（#4871）。左の帯には出さない
     assert.equal(await page.locator(`.dmenu .dm-panel ${t("menu-floor-guest-book")}`).count(), 1);

@@ -1,9 +1,8 @@
 // 場面ごとの一度きりのモーショングラフィックス（CI107〜CI109）。中身は remake/js/motions/ の場面ごとのファイル。
-// チェキ（PEPPERMINT）／締めくくりの贈り物／バイトの終わり／サメちゃんとの出会い／つむぎのスケッチ。
+// チェキ（PEPPERMINT）／バイトの終わり／サメちゃんとの出会い／つむぎのスケッチ。
 // 各場面に a／b の2パターン（作り直した場面は c も）があり、本編は場面ごとの採用（mg-kit.js の ADOPTED_VARIANT）。比べるときは ?movar=b か __remake.dev.motionVariant("b")、配色は紫1色／場面ごとの色（?mopal=free）。
 // 動きを減らす設定では省く（背景を替える mid() だけは呼ぶ）。SKIP中は省かず最後まで見せる（#1081 H05・一度きりの演出を飛ばして見逃さない）。
 import { state, config } from "./state.js";
-import { DB } from "./data.js";
 import { move, reducedMotion } from "./transition-kit.js";
 import { holdCover } from "./transitions.js";
 import { mountMotion } from "./motion-frame.js";
@@ -22,7 +21,6 @@ const markSeen = (key) => { if (state) state.flags[seenFlag(key)] = true; };
 
 // 場面のファイルは使うときに読む（一つの場面の不具合がほかの場面やゲームの起動を止めないように）
 const cheki = () => import("../motions/cheki.js");
-const gift = () => import("../motions/gift.js");
 const shift = () => import("../motions/shift.js");
 const shark = () => import("../motions/shark.js");
 const sketch = () => import("../motions/sketch.js");
@@ -71,12 +69,6 @@ export async function purikuraShot() {
   const run = await variant("purikura", purikura);
   if (state !== owner) return; // 読み込み中のLOADから、前のセーブのプリクラを始めない。
   if (run) await run();
-}
-
-export async function giftOpen(giftId) {
-  const gear = DB.equipById?.[giftId];
-  const run = omitMotion() || !gear?.gift?.from ? null : await variant("gift", gift);
-  if (run) await run(gear);
 }
 
 export async function shiftClose() {

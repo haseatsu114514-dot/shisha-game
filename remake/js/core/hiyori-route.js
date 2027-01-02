@@ -87,6 +87,6 @@ export function hiyoriFinaleReady() {
     && state.romanceChoices[question?.choice]?.char === "hiyori"
     && Number.isFinite(state.romanceChoices[question?.choice]?.value) && state.romanceChoices[question.choice].value >= 0
     && !!state.flags[question?.flag]
-    && !!finale?.gift && !!DB.equipById[finale.gift] && !!DB.dialogues[finale.dialogue]?.lines?.length
+    && !!finale && !!DB.dialogues[finale.dialogue]?.lines?.length
     && !DB.dialogues[finale.dialogue].metadata?.preview_only;
 }

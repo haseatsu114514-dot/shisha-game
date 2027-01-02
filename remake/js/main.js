@@ -381,10 +381,6 @@ window.__remake = {
         await setBg(bgUrl("bg_tonari_inside", "night"));
         return motions.limeExchange(id, context);
       }
-      if (name === "gift") {
-        await setBg(bgUrl("bg_tonari_inside", "night"));
-        return motions.giftOpen("suyaki_tsumugi");
-      }
       if (name === "shift") {
         Object.assign(state, { slot: 0 });
         await play("remake_baito_start", { bg: "res://assets/backgrounds/bg_tonari_inside.png" });

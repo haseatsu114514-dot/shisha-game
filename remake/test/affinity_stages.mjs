@@ -18,12 +18,13 @@ const friendData = JSON.parse(fs.readFileSync(new URL('../data/friends.json', im
 const giftGear = JSON.parse(fs.readFileSync(new URL('../../data/equipment.json', import.meta.url))).equipment.filter(e => e.gift?.from);
 // 採用されたスキン（#5922・全19人確定）。
 const ADOPTED_SKIN_SUFFIX = { samechan: 'a', sumi: 'b', adam: 'a', tsumugi: 'a', ayatori: 'a', naru: 'b', minto: 'a', rio: 'a', kumicho: 'a', kuraudo: 'a', ageha: 'a', mashiro: 'a', noor: 'a', steve: 'a', volk: 'a', master_hookah: 'b', da_silva: 'a', sheikh: 'a', hiyori: 'a' };
-function assertMouthpieces(state, from, received = true) {
+// 2027-01-02 廃止: 締めくくりでマウスピースも専用ハガルも渡らない。
+function assertMouthpieces(state, from) {
   const legacy = giftGear.find(e => e.gift.from === from);
   assert(!state.owned.includes(legacy.id), `${from}: no extra bowl`);
   for (const suffix of ['a', 'b']) {
     const key = `bond_${from}_${suffix}`;
-    assert.equal(state.flags._kuji_tool_skins?.unlocked?.[key] === true, received && ADOPTED_SKIN_SUFFIX[from] === suffix, key);
+    assert.notEqual(state.flags._kuji_tool_skins?.unlocked?.[key], true, `${key}: not granted`);
   }
 }
 async function fixture() {
@@ -48,7 +49,7 @@ async function fixture() {
     maybeRecruitTrpgMember: async () => false, sharkSwim: async swap => swap(),
     withScenePreparation: task => task, imageReady: async () => false, toast() {}, setBg: async () => {}, sceneBg: () => ({}),
     hiyoriFirstMeetingReady: () => true,
-    casualMessages: () => [], hooks: {}, giftOpen: async () => {},
+    casualMessages: () => [], hooks: {},
     openingStatus: () => ({ok:true}), refreshPlaceCue() {}, playBgm() {}, hiyoriShopEncounterDue: () => false,
     receiveRioSample: () => events.push({ type: 'rioSample' }), loadCinemaDialogue: async () => {},
   };
@@ -90,60 +91,38 @@ async function check(name,run) {
 }
 const done = { id:'port-scene',visited:[] };
 
-await check('♥5: each finale unlocks its adopted mouthpiece skin once (all 19 adopted, #5922), preserving equipment and previous gifts', async f => {
-  const { BOND_FINALES, grantGift } = f.bonds;
+await check('♥5: finales grant no mouthpiece, bowl or leaf (abolished 2027-01-02); legacy owned skins stay usable', async f => {
+  const { BOND_FINALES } = f.bonds;
   const { BOND_MOUTHPIECES, MOUTHPIECES, claimSkin, ownsSkin, equipSkin, equippedSkin } = f.skins;
   assert.deepEqual(Object.keys(BOND_MOUTHPIECES).sort(), Object.keys(ADOPTED_SKIN_SUFFIX).sort());
   assert.equal(Object.keys(BOND_FINALES).length, 19);
-  const { flavors } = JSON.parse(fs.readFileSync(new URL('../../data/flavors.json', import.meta.url)));
-  f.db.flavorById = Object.fromEntries(flavors.map(leaf => [leaf.id, leaf]));
-  for (const [id, { gift }] of Object.entries(BOND_FINALES)) {
-    const { from, flavor, leaf_grams: grams = 0 } = f.db.equipById[gift].gift;
-    assert.equal(from, id);
-    const skin = ADOPTED_SKIN_SUFFIX[id] ? `bond_${id}_${ADOPTED_SKIN_SUFFIX[id]}` : null;
-    if (skin) assert.deepEqual(Array.from(BOND_MOUTHPIECES[id], tip => tip.id), [skin]);
+  for (const [id, def] of Object.entries(BOND_FINALES)) {
+    assert.equal(def.gift, undefined, `${id}: no gift in finale definition`);
+    const skin = `bond_${id}_${ADOPTED_SKIN_SUFFIX[id]}`;
+    assert.deepEqual(Array.from(BOND_MOUTHPIECES[id], tip => tip.id), [skin]);
+    assert(!Object.hasOwn(MOUTHPIECES, skin), 'legacy bond skins stay out of the lottery');
+    const legacy = giftGear.find(e => e.gift.from === id);
+    assert.equal(legacy.gift.leaf_grams, undefined, `${id}: no enclosed leaf`);
     let s = f.fresh();
     const gear = clone(s.owned);
     claimSkin(s, 'lagoon');
     assert(equipSkin(s, 'mouthpiece', 'lagoon'));
-    if (skin) {
-      assert(!Object.hasOwn(MOUTHPIECES, skin), 'bond skins stay out of the lottery');
-      assert(!equipSkin(s, 'mouthpiece', skin), 'unearned skins remain locked');
-    }
-    if (!skin) {
-      // 作り直し待ちの人は贈り物なし（スキンは採用案と一緒に後で足す。オーナー決定 2026-12-22）
-      assert(!grantGift(gift));
-      assert.deepEqual(Object.keys(s.flags._kuji_tool_skins.unlocked), ['lagoon']);
-      assert.deepEqual(clone(s.flavorStock), {});
-      s.owned.push(gift);
-      assert(!grantGift(gift), 'no skin to deliver, with or without the legacy bowl');
-      continue;
-    }
-    assert(grantGift(gift));
-    assertMouthpieces(s, id);
-    assert.deepEqual(Object.keys(s.flags._kuji_tool_skins.unlocked).sort(), [skin, 'lagoon'].sort());
+    assert(!ownsSkin(s, skin), 'unearned legacy skins remain locked');
+    assert(!equipSkin(s, 'mouthpiece', skin));
+    // 旧版で受け取った専用ハガルだけではスキンは解放されない。ハガル自体は残る。
+    s.owned.push(legacy.id);
+    s.equip.bowl = legacy.id;
     s = f.roundTrip();
-    assert.equal(equippedSkin(s, 'mouthpiece').id, 'lagoon', 'the player chooses when to switch');
-    assert(!grantGift(gift), 'reloading cannot deliver the gift again');
-    assert.deepEqual(clone(s.owned), gear);
-    assert.deepEqual(clone(s.flavorStock), grams ? { [flavor]: grams } : {});
-    if (grams) assert.equal(s.flavors.filter(leaf => leaf === flavor).length, 1);
-    assert(equipSkin(s, 'mouthpiece', skin));
-    assert.equal(equippedSkin(s, 'mouthpiece').id, skin);
-
-    // 旧版で受け取った専用ハガルは使用中でも残す。同封の葉は配り直さない。
-    s = f.fresh();
-    s.owned.push(gift);
-    s.equip.bowl = gift;
-    s = f.roundTrip();
-    assert(!grantGift(gift));
+    assert(!ownsSkin(s, skin));
+    assert.equal(s.equip.bowl, legacy.id);
     assert.deepEqual(clone(s.flavorStock), {});
+    // 旧版で受け取ったスキンは没収されず、装備し直せる。
+    claimSkin(s, skin);
     assert(ownsSkin(s, skin));
     assert(equipSkin(s, 'mouthpiece', skin));
     s = f.roundTrip();
     assert.equal(equippedSkin(s, 'mouthpiece').id, skin);
-    assert.equal(s.equip.bowl, gift);
-    assert.equal(s.owned.filter(gearId => gearId === gift).length, 1);
+    assert.deepEqual(clone(s.owned).sort(), [...gear, legacy.id].sort());
   }
 });
 
@@ -543,7 +522,7 @@ await check('samechan shop cancellation keeps receipt unpaid/unread, retry compl
 await check('#2035 hiyori bond definitions match the released scenes and save keys', async f => {
   const { BOND_FINALES, BOND_QUESTIONS } = f.bonds;
   assert.deepEqual({ ...BOND_FINALES.hiyori }, {
-    dialogue: 'hiyori_bond_finale', gift: 'suyaki_hiyori', question: 'bond_q2_hiyori',
+    dialogue: 'hiyori_bond_finale', question: 'bond_q2_hiyori',
     flag: '_hiyori_bond_finale_done', night: true,
   });
   const { dialogue, choice, host, when } = BOND_QUESTIONS.hiyori;
@@ -641,9 +620,8 @@ await check('chapter2 actual flags: chat/followup/ageha three visits are indepen
     }
   }
 });
-await check('chapter2 kumicho/kuraudo finale (#2027): after every visit story and ♥5 only, once, with the gift', async f => {
+await check('chapter2 kumicho/kuraudo finale (#2027): after every visit story and ♥5 only, once, without a gift', async f => {
   for (const id of ['kumicho','kuraudo']) {
-    assert.equal(f.bonds.BOND_FINALES[id].gift, id === 'kuraudo' ? 'suyaki_rei' : 'suyaki_kumicho');
     const s=f.core.state;s.chapter=2;s.met[id]=true;s.affinity[id]=66;
     f.db.dialogues[`ch2_${id}_bond_finale`]={dialogue_id:`ch2_${id}_bond_finale`,lines:[{speaker:'',face:'',text:'x'}]};
     assert.equal(f.bonds.finaleDue(id),false,'no visit story has been read');
@@ -697,7 +675,7 @@ await check('ageha ♥3 question (#1988): after the newcomer visit, once, record
   assert.equal(t.romanceChoices.bond_q1_ageha.value,0);assert.equal(f.bonds.questionVisitDue('ageha'),false);
   assert.equal(f.stages.pendingAffinityStage(t,'ageha').scene,'remake_ch2_ageha_magazine');
 });
-await check('ageha ♥5 gummy stage and MELTY PUFF finale (#2023): once, gift, route from the ♥3 answer, no chapter-2 confession', async f => {
+await check('ageha ♥5 gummy stage and MELTY PUFF finale (#2023): once, no gift, route from the ♥3 answer, no chapter-2 confession', async f => {
   f.db.dialogues.ch2_ageha_bond_finale={dialogue_id:'ch2_ageha_bond_finale',lines:[{speaker:'ageha',face:'smile',text:'x'}]};
   const ready=(romance)=>{
     const s=f.fresh();s.chapter=2;s.met.ageha=true;s.affinity.ageha=48;s.flags._ch2_talks={ageha:1};s.flags._ch2_followup_done={ageha:true};
@@ -1202,7 +1180,7 @@ await check('Minto finale invitations keep prerequisites, tournament and non-dai
     assert.equal(f.bonds.bondInvites({ tournamentDay: blocked === 'tournament' }).length, 0, blocked);
   }
 });
-await check('Minto later-chapter finale grants gift and romance reservation once (a chapter 5 finale too, RMC01), friendship remains available', async f => {
+await check('Minto later-chapter finale grants no gift and romance reservation once (a chapter 5 finale too, RMC01), friendship remains available', async f => {
   for (const chapter of [1, 2, 3, 4, 5]) for (const value of [0, 1]) {
     let s = readyMinto(f, chapter, 13 + (chapter - 1) * 14);
     f.setPlay(async () => {
@@ -1272,13 +1250,12 @@ await check('Mashiro (#2022): chapter 3 optional reads are the ladder, ♥3 ques
   assert.equal(after.flags._confession_due, undefined);
   assert.equal(beat, null);
 });
-await check('Ayatori (#2028): chapter 3 finale after the LIME detour and the answer outing, friendship only, mouthpiece skin once, then friend LIME', async f => {
+await check('Ayatori (#2028): chapter 3 finale after the LIME detour and the answer outing, friendship only, no mouthpiece, then friend LIME', async f => {
   const rivals = JSON.parse(fs.readFileSync(new URL('../../data/dialogue/ch3_rivals.json', import.meta.url))).dialogues;
   for (const d of rivals) f.db.dialogues[d.dialogue_id] = d;
   const gear = f.db.equipById.suyaki_saku;
   assert.equal(gear.gift.from, 'ayatori');
   f.db.flavorById.absal_earlgrey = { id: 'absal_earlgrey' };
-  assert.equal(f.bonds.BOND_FINALES.ayatori.gift, 'suyaki_saku');
   // IR22: 煙幕に何度でも通えて♥5に届く（AFB02）ので、仮の♥1をやめてほかの人物と同じ♥5
   assert.equal(f.bonds.finaleHeart('ayatori'), 5, 'the same ♥5 gate as everyone else');
   assert.equal(f.bonds.BOND_FINALES.ayatori.heart, undefined);
@@ -1306,7 +1283,7 @@ await check('Ayatori (#2028): chapter 3 finale after the LIME detour and the ans
   assert.equal(after.finales.ayatori.route, 'friend');
   assert.equal(after.flags._confession_due, undefined);
   assertMouthpieces(after, 'ayatori');
-  assert.equal(after.flavorStock.absal_earlgrey, 50);
+  assert.equal(after.flavorStock.absal_earlgrey, undefined, 'no enclosed leaf');
   assert.equal(await f.bonds.playFinale('ayatori'), false, 'once');
   assert.equal(f.bonds.settledFriend('ayatori'), true);
   after.day += 10;
@@ -1322,7 +1299,6 @@ for (const [id, reunion] of [
     .find(row => row.dialogue_id === 'ch5_' + id + '_bond_finale');
   assert.equal(scene?.metadata?.bond_finale, id);
   f.db.dialogues[scene.dialogue_id] = scene;
-  assert.equal(f.db.equipById[f.bonds.BOND_FINALES[id].gift].gift.from, id);
 
   const s = f.fresh();
   s.chapter = 5; s.met[id] = true; s.affinity[id] = 66;
@@ -1340,7 +1316,7 @@ for (const [id, reunion] of [
   assert(f.bonds.settledFriend(id));
   assert(!await f.bonds.playFinale(id));
 });
-await check('Ayatori: fifth chapter Tokyo recovers a missed finale, without repeating an earlier gift', async f => {
+await check('Ayatori: fifth chapter Tokyo recovers a missed finale, without any gift', async f => {
   const scene = JSON.parse(fs.readFileSync(new URL('../../data/dialogue/ch5_tokyo.json', import.meta.url))).dialogues
     .find(row => row.dialogue_id === 'ch5_ayatori_bond_finale');
   assert.equal(scene?.metadata?.bond_finale, 'ayatori');
@@ -1362,13 +1338,12 @@ await check('Ayatori: fifth chapter Tokyo recovers a missed finale, without repe
   assert(f.bonds.settledFriend('ayatori'));
   assert(!await f.bonds.playFinale('ayatori'));
 });
-await check('Steve (#2028): ♥5 finale after the LIME detour and the timer outing, only while he can be met in Tokyo, mouthpiece pair once, then friend LIME', async f => {
+await check('Steve (#2028): ♥5 finale after the LIME detour and the timer outing, only while he can be met in Tokyo, no mouthpiece, then friend LIME', async f => {
   const rivals = JSON.parse(fs.readFileSync(new URL('../../data/dialogue/ch3_rivals.json', import.meta.url))).dialogues;
   for (const d of rivals) f.db.dialogues[d.dialogue_id] = d;
   const gear = f.db.equipById.suyaki_steve;
   assert.deepEqual([gear.gift.from, gear.gift.flavor, gear.type, gear.not_for_sale], ['steve', 'mountain_mist', 'bowl', true]);
   f.db.flavorById.mountain_mist = { id: 'mountain_mist' };
-  assert.equal(f.bonds.BOND_FINALES.steve.gift, 'suyaki_steve');
   assert.equal(f.bonds.finaleHeart('steve'), 5, 'the same ♥5 gate as Ayatori');
   const s = f.core.state; s.chapter = 3; s.met.steve = true; s.affinity.steve = 66;
   assert.equal(f.bonds.finaleDue('steve'), false, 'affinity alone does not open the finale');
@@ -1426,14 +1401,13 @@ await check('Steve (#2028): ♥5 finale after the LIME detour and the timer outi
   assert.deepEqual(clone(lime.map(m => [m.sender, m.type])), [['steve', 'chat']], 'chat only on the scene-card chapters');
   assert.deepEqual(clone(lime[0].messages), f.db.friends.friends.steve.chats[0].m);
 });
-await check('Volk (#2028): ♥5 finale after the three Iron Smoke visits and the LIME detour, until the cleanup morning, mouthpiece pair once, then friend LIME', async f => {
+await check('Volk (#2028): ♥5 finale after the three Iron Smoke visits and the LIME detour, until the cleanup morning, no mouthpiece, then friend LIME', async f => {
   const volk = JSON.parse(fs.readFileSync(new URL('../../data/dialogue/ch3_volk.json', import.meta.url))).dialogues;
   for (const d of volk) f.db.dialogues[d.dialogue_id] = d;
   const gear = f.db.equipById.suyaki_volk;
   assert.deepEqual([gear.gift.from, gear.gift.flavor, gear.gift.leaf_grams, gear.type, gear.not_for_sale, gear.chapter_min],
-    ['volk', 'nightside_blast_mint', 50, 'bowl', true, 99]);
+    ['volk', 'nightside_blast_mint', undefined, 'bowl', true, 99]);
   f.db.flavorById.nightside_blast_mint = { id: 'nightside_blast_mint' };
-  assert.equal(f.bonds.BOND_FINALES.volk.gift, 'suyaki_volk');
   assert.equal(f.bonds.finaleHeart('volk'), 5, 'the same ♥5 gate as Ayatori and Steve');
   const s = f.core.state; s.chapter = 3; s.met.volk = true; s.affinity.volk = 66;
   assert.equal(f.bonds.finaleDue('volk'), false, 'affinity alone does not open the finale');
@@ -1483,7 +1457,7 @@ await check('Volk (#2028): ♥5 finale after the three Iron Smoke visits and the
   assert.equal(after.finales.volk.route, 'friend');
   assert.equal(after.flags._confession_due, undefined);
   assertMouthpieces(after, 'volk');
-  assert.equal(after.flavorStock.nightside_blast_mint, 50);
+  assert.equal(after.flavorStock.nightside_blast_mint, undefined, 'no enclosed leaf');
   assert.equal(await f.bonds.playFinale('volk'), false, 'once');
   assert.equal(f.bonds.settledFriend('volk'), true);
   after.day += 10;
@@ -1536,7 +1510,7 @@ await check('Volk and Steve (#2705・2026-11-07): chapter 5 Tokyo finale on ♥5
   assert.deepEqual([after.finales.volk.chapter, after.finales.volk.route], [5, 'friend']);
   assert.equal(after.flags._confession_due, undefined);
   assertMouthpieces(after, 'volk');
-  assert.equal(after.flavorStock.nightside_blast_mint, 50);
+  assert.equal(after.flavorStock.nightside_blast_mint, undefined, 'no enclosed leaf');
   assert.equal(await bonds.playFinale('volk'), false, 'once');
   assert.equal(bonds.finaleAtVisit('volk'), false);
   // 友人のLIMEは #2705 と同じくLIMEを交換した人だけ（第3章の寄り道か、第5章の締めくくりのその場で）。第5章の朝は雑談だけ
@@ -1612,7 +1586,6 @@ await check('Noor (DSR20): chapter 4 cafe finale after the cafe stages and the �
   assert.equal(gear.gift.flavor, 'double_apple');
   f.db.flavorById.double_apple = { id: 'double_apple' };
   const { bonds, romance } = f;
-  assert.equal(bonds.BOND_FINALES.noor.gift, 'suyaki_noor');
   assert.equal(bonds.BOND_FINALES.noor.question, 'bond_q2_noor');
   assert.equal(bonds.BOND_FINALES.noor.ownConfession, true);
   const s = f.core.state; s.chapter = 4; s.met.noor = true; s.affinity.noor = 66;
