@@ -6,7 +6,7 @@ import { expressionFrame } from "./duel-portraits.js";
 import { buildShareText, buildXIntentUrl, exportFilename, IMAGE_DOWNLOAD_STARTED,
   saveCanvasImage, shareCanvasImage } from "../core/share-image.js";
 import { voices } from "./ghost-designs.js";
-import { cardPortrait, displayActor } from "./ghost-portraits.js";
+import { cardPortrait, originalPortrait, displayActor } from "./ghost-portraits.js";
 import { mountEditor, banner, revealNow, recipeList } from "./ghost-cards.js";
 import { drawGhostCard } from "./ghost-card.js";
 import { castArt } from "./cast.js";
@@ -19,16 +19,19 @@ const format = "3本勝負・2本先取";
 
 const button = (cls, text, onclick) => el("button." + cls, { type: "button", text, onclick });
 const quote = ghost => "「" + voices[ghost.icon].lines[ghost.line] + "」";
-function portrait(icon, serious = false) {
+function portrait(icon, serious = false, resolve = cardPortrait) {
   const face = voices[icon].faces[Number(serious)];
-  const frame = expressionFrame(icon, face, cardPortrait);
+  const frame = expressionFrame(icon, face, resolve);
   const fallback = () => castArt(icon, ".vg-portrait", face);
   if (!frame) return fallback();
   const { src, eye: [x, y], side } = frame;
   return displayActor(el("img.sv-cast.vg-portrait", {
     src, alt: "", draggable: false, dataset: { character: icon, face },
     style: { "--x": x * 100 / 896, "--y": y * 100 / 896, "--h": side * 100 / 896 },
-    onerror(event) { event.target.replaceWith(fallback()); },
+    onerror(event) {
+      event.target.replaceWith(src === originalPortrait(icon, face)
+        ? fallback() : portrait(icon, serious, originalPortrait));
+    },
   }));
 }
 const emblem = () => el("span.vg-mark", { "aria-hidden": "true", html:

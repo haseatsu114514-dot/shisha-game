@@ -3,10 +3,17 @@
 import { hasDotPortrait, selectionPortrait } from "./guests.js";
 import { characterArtStem } from "../core/portrait-resolver.js";
 
+// 挑戦状とゴースト戦でだけ使う専用差分。スミさんの真剣は手描き版が元絵。
+const ghostDots = new Set(["rio_serious", "ayatori_smug", "sumi_serious"]);
 export function cardPortrait(id, face) {
+  const key = id + "_" + face;
+  return ghostDots.has(key) ? `img/ui/versus/ghost-dots/${key}.webp` : originalPortrait(id, face);
+}
+
+export function originalPortrait(id, face) {
   if (hasDotPortrait(id) || id === "kuraudo") return selectionPortrait(id, face);
   const stem = characterArtStem(id);
-  const dir = id === "rio" || id === "sumi" ? stem : "handdrawn/" + stem;
+  const dir = id === "rio" || (id === "sumi" && face !== "serious") ? stem : "handdrawn/" + stem;
   return "img/sprites/character_variants/new/" + dir + "/chr_" + stem + "_" + face + ".webp";
 }
 
