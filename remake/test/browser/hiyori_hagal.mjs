@@ -79,20 +79,21 @@ await sourceStageSuite('hiyori-hagal', async allCheck => {
       const s = H.core.state, gear = H.data.DB.equipById.suyaki_hiyori;
       const nativeGift = H.data.DB.hiyori.route.finale.gift;
       const cases = [];
-      for (const kind of ['unread', 'only-owned', 'unanswered', 'missing-gear']) {
+      const finale = H.data.DB.hiyori.route.finale;
+      for (const kind of ['unread', 'only-owned', 'unanswered', 'unregistered-finale']) {
         const flags = { ...s.flags }, choices = structuredClone(s.romanceChoices), owned = [...s.owned];
         if (kind === 'only-owned') s.owned.push(gear.id);
-        if (kind === 'unanswered' || kind === 'missing-gear') {
+        if (kind === 'unanswered' || kind === 'unregistered-finale') {
           s.flags._hiyori_work_talk_done = true; s.flags._hiyori_bond_question_done = true;
           s.flags._hiyori_peach_talk_done = true; s.flags._hiyori_promise_done = true;
         }
-        if (kind === 'missing-gear') {
+        if (kind === 'unregistered-finale') {
           s.romanceChoices.bond_q1_hiyori = { char: 'hiyori', value: 0, day: s.day };
-          delete H.data.DB.equipById[gear.id];
+          H.data.DB.hiyori.route.finale = null;
         }
         const before = JSON.stringify(s);
         cases.push(!H.bonds.finaleDue('hiyori') && before === JSON.stringify(s));
-        H.data.DB.equipById[gear.id] = gear; s.flags = flags; s.romanceChoices = choices; s.owned = owned;
+        H.data.DB.hiyori.route.finale = finale; s.flags = flags; s.romanceChoices = choices; s.owned = owned;
       }
       return { nativeGift, cases, gear, forSale: H.shop.forSale(gear) };
     });
@@ -143,8 +144,10 @@ await sourceStageSuite('hiyori-hagal', async allCheck => {
       return H.bonds.playFinale('hiyori');
     }));
     for (const id of pair) {
-      assert.equal(await page.evaluate(id => H.skins.equipSkin(H.core.state, 'mouthpiece', id), id), false,
-        'owning the legacy bowl alone does not unlock the skin');
+      assert.equal(await page.evaluate(id => {
+        const s = H.core.state;
+        return H.skins.equipSkin(s, 'mouthpiece', id) && H.skins.equippedSkin(s, 'mouthpiece')?.id;
+      }, id), id, 'someone who received the bowl before the abolition keeps using the matching skin');
     }
     assert(await work(page));
     const r = await page.evaluate(async () => {
@@ -153,7 +156,7 @@ await sourceStageSuite('hiyori-hagal', async allCheck => {
       return { done, count: s.owned.filter(id => id === 'suyaki_hiyori').length, route: s.finales.hiyori.route,
         bowl: s.equip.bowl, selected: H.skins.equippedSkin(s, 'mouthpiece')?.id };
     });
-    assert.equal(r.bowl, gift); assert.equal(r.selected, undefined);
+    assert.equal(r.bowl, gift); assert.equal(r.selected, pair[0]);
     assert(r.done); assert.equal(r.count, 1); assert.equal(r.route, 'friend');
   });
   await check('effect-requires-ownership-equipment-and-three-grams', async page => {

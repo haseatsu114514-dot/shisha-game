@@ -401,7 +401,7 @@ try {
     await spots.visitChar("tsumugi");
     state.story.tsumugi = 6; state.affinity.tsumugi = 90;
     await window.T.submitTsumugi();
-    pick("大事に使うよ");
+    pick("思い出 大事にするよ");
     await spots.visitChar("tsumugi");
     const lateFriend = { route: state.finales.tsumugi.route, due: state.flags._confession_due ?? null };
     state.slot = 2;
