@@ -11,21 +11,40 @@ export const motionOK = () => !document.body.classList.contains("reduce-shake")
 export function renderObject(id, name = "") {
   const root = el("span.atelier-shot", { dataset: { object: id } });
   const background = { light: "tonari-lamp", lights: "tonari-night" };
+  const animate = motionOK();
+  // この2枚の静止画は動画の終盤。再生待ちだけ先頭コマを動画と同じ中央位置に置く。
+  const opening = animate && (id === "train" || id === "receipt-roll");
+  let playing = false;
   const image = el("img.atelier-image", {
-    alt: name, draggable: "false", src: stillUrl(background[id] || id),
+    alt: name, draggable: "false", src: stillUrl(opening ? id + "-start" : background[id] || id),
+    style: opening ? { objectPosition: "center" } : null,
     onload: () => { root.dataset.ready = "yes"; },
-    onerror: () => { root.dataset.ready = "no"; },
+    onerror: () => { if (!playing) root.dataset.ready = "no"; },
   });
   root.append(image);
-  if (!motionOK()) return root;
+  if (!animate) return root;
   if (clips.has(id)) {
     const film = el("video.atelier-film", { playsinline: true, "aria-hidden": "true", preload: "auto" });
     film.muted = true;
     film.defaultMuted = true;
-    film.onplaying = () => { film.style.opacity = "1"; root.dataset.ready = "yes"; };
+    film.onplaying = () => {
+      playing = true;
+      film.style.opacity = "1";
+      root.dataset.ready = "yes";
+    };
+    function fallback() {
+      if (!film.parentNode) return;
+      playing = false;
+      film.remove();
+      if (opening) {
+        image.style.objectPosition = "";
+        image.src = stillUrl(id);
+      }
+    }
+    film.onerror = fallback;
     film.src = clipUrl(id);
     root.append(film);
-    film.play().catch(() => film.remove());
+    film.play().catch(fallback);
   } else if (id === "lights") {
     const steps = ["tonari-lit2", "tonari-lit1", "tonari-closed"].map(key =>
       el("img.atelier-step", { alt: "", src: stillUrl(key) }));
