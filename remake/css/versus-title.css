@@ -821,3 +821,290 @@
   font-size: .9em;
 }
 .sv-letter-quick[aria-pressed="true"] b { color: #281240; background: #ffe375; }
+
+/* スマホの表紙では説明を案内にまとめ、4人の顔と台に高さを使う。 */
+#versus :is(.sv-guide-open, .sv-settings span) { display: none; }
+@media (orientation: portrait) and (max-width: 430px) {
+  :root[data-vs-size] #versus:has(> .sv-play[data-poster="table"]) {
+    inset: 0;
+    margin: 0;
+    width: 100%;
+    height: var(--sv-height);
+    scale: 1;
+    --sv-scale: 1;
+    --bleed: 0px;
+    --lower: 0px;
+    --title-top: max(10px, env(safe-area-inset-top));
+    --title-gap: clamp(8px, 1.6cqh, 13px);
+    --title-tools: clamp(54px, 9cqh, 64px);
+    --title-bottom: calc(max(5px, env(safe-area-inset-bottom)) + 22px);
+    --title-margin: 7%;
+    /* 2段の主操作と同じ左右端に、ガチャ・全画面・設定・案内を置く。 */
+    &:not([hidden]) {
+      display: grid;
+      grid-template: 1fr var(--title-tools) var(--title-bottom) /
+        27.2% 24% 15% 15%;
+      justify-content: center;
+      column-gap: 1.6%;
+    }
+    &:has(.sv-full[hidden]) { grid-template-columns: 36% 23.4% 23.4%; }
+    & :is(.sv-play, .sv-free) {
+      --cta-h: clamp(44px, 7.6cqh, 62px);
+      --cta-gap: var(--title-gap);
+      --free: calc(var(--title-bottom) + var(--title-tools) + var(--title-gap));
+    }
+    & .sv-play {
+      --stage: calc(100cqh - var(--start) - var(--cta-h) - var(--title-gap));
+      --mark-width: min(75cqw, 32cqw + (var(--stage) - var(--title-top)) * .34);
+      --pipe-height: min(115cqw, (var(--stage) - var(--title-top)) * .96);
+    }
+    & .sv-rig { bottom: calc(100% - (var(--stage) + var(--title-top) + var(--pipe-height)) / 2); }
+    & .sv-scenes { mask-image: linear-gradient(transparent, #000 var(--title-top)); }
+    & .sv-display::after {
+      background: linear-gradient(#1f0d40, #251551cc var(--title-top), #210c3880 calc(var(--stage) - 4px), #170832a8 var(--stage), #100723ed 96%),
+        var(--alley) center bottom / 100% calc(100% - var(--stage)) no-repeat;
+    }
+    & .sv-sides {
+      padding-top: var(--title-top);
+      box-sizing: border-box;
+      mask-image: linear-gradient(#000 91%, transparent 100%);
+    }
+    /* 顔の中心は各コマの座標。背が高いほど、下段をホースから少し離す。 */
+    & .sv-sides span:nth-child(-n+2)::before { top: calc(-1 * var(--title-top)); }
+    & .sv-sides img[data-boss="naru"] { --at-x: 49%; --at-y: 44%; --head: min(95cqw, 92cqh); }
+    & .sv-sides img[data-boss="ageha"] { --at-x: 50%; --at-y: 39%; --head: min(76cqw, 77cqh); }
+    & .sv-sides img[data-boss="adam"] { --at-x: clamp(42%, 76% - 28cqh, 48%); --at-y: 49%; --head: min(80cqw, 86cqh); }
+    & .sv-sides img[data-boss="minto"] { --at-x: clamp(57%, 35% + 25cqh, 63%); --at-y: 42%; --head: min(78cqw, 84cqh); }
+    & .sv-title-mark {
+      top: calc((var(--stage) + var(--title-top)) / 2 - var(--mark-width) * .265);
+    }
+    & .sv-catch { display: none; }
+    & :is(.sv-start, .sv-free) {
+      inset-inline: var(--title-margin);
+      font-size: 5.6cqw;
+    }
+    & .sv-start:has(small) {
+      flex-direction: column;
+      gap: 2px;
+      font-size: clamp(15px, 3cqh, 18px);
+      font-style: normal;
+    }
+    & .sv-start small {
+      margin: 0;
+      font-size: max(13px, 3.4cqw);
+      font-weight: 700;
+      text-shadow: none;
+      padding: 0 .5em;
+      line-height: 1.2;
+    }
+    /* 読み込み後に左端のガチャが加わっても、ほかの操作は動かさない。 */
+    & .sv-size { display: contents; }
+    & .sv-full { grid-column: 2; }
+    & .sv-settings { grid-column: -3; }
+    & .sv-title-notes { grid-column: -2; }
+    & :is(.sv-size button, .sv-title-notes, .sv-gacha-open) {
+      position: relative;
+      inset: auto;
+      translate: none;
+      width: auto;
+      height: 100%;
+      min-width: 0;
+      grid-row: 2;
+      padding: 0;
+      background: none;
+    }
+    & :is(.sv-size button, .sv-guide-open, .sv-gacha-open) {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 4px;
+      border: 0;
+      clip-path: var(--sv-notches);
+      box-shadow: inset 0 -4px #11062999, inset 0 2px #d8bdff96, inset 0 0 0 2px #b593ec99;
+      font: 800 max(12px, 3.6cqw)/1.2 var(--font);
+      letter-spacing: 0;
+      background: linear-gradient(#35215a, #231447);
+      color: var(--silver);
+    }
+    & .sv-size .sv-full[hidden] { display: none; }
+    & .sv-full:not([aria-pressed="true"]) .sv-full-action {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    & .sv-size button::before { content: none; }
+    & :is(.sv-size, .sv-guide-open) svg {
+      display: block;
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+    }
+    & button.sv-gacha-open {
+      display: grid;
+      grid-column: 1;
+      grid-template: 20px auto / auto auto;
+      align-content: center;
+      color: #fff2c3;
+      background: linear-gradient(#523387, #3b2368);
+    }
+    & .sv-gacha-open span { grid-row: 2; grid-column: 1 / -1; }
+    & .sv-settings span { display: block; }
+    & .sv-gacha-open .sv-coin { width: 20px; height: 20px; margin: 0; justify-self: end; }
+    & .sv-balance { justify-self: start; }
+    & .sv-title-notes > .sv-guide-copy { display: none; }
+    /* 保存できない時だけ、既存の警告の一行目を表紙にも残す。詳細は案内から開く。 */
+    &:has(.sv-env-note[role="status"]) {
+      --title-top: calc(max(10px, env(safe-area-inset-top)) + 28px);
+      & .sv-title-notes { position: static; }
+      & .sv-guide-open { color: var(--yellow); }
+      & .sv-title-notes > .sv-guide-copy {
+        display: block;
+        position: absolute;
+        inset: calc(var(--title-top) - 28px) 0 auto;
+        background: #541831;
+        & :is(.sv-contact-note, br, a) { display: none; }
+        & .sv-env-note { font-size: 0; }
+        & .sv-env-note strong { font-size: 14px; line-height: 26px; }
+      }
+    }
+    & .sv-guide-open { width: 100%; height: 100%; }
+    & .sv-guide-open:active { scale: .96; }
+  }
+  .versus:has(#versus > .sv-play[data-poster="table"]) #build-tag {
+    left: 0;
+    right: 0 !important;
+    bottom: calc(100dvh - var(--sv-height) + max(5px, env(safe-area-inset-bottom))) !important;
+    text-align: center;
+    color: #bbafd2 !important;
+  }
+}
+
+#sv-guide {
+  inset: max(8px,env(safe-area-inset-top)) 0 calc(100dvh - var(--sv-height) + max(8px,env(safe-area-inset-bottom)));
+  margin: auto;
+  box-sizing: border-box;
+  max-width: none;
+  background: linear-gradient(145deg, #362060, #170c33);
+  color: white;
+  border: 2px solid #b594e9;
+  box-shadow: 0 6px #100526, inset 0 3px #e0c3ff33;
+  width: min(94vw, 380px);
+  max-height: calc(var(--sv-height) - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));
+  padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  font: 700 15px/1.6 var(--font);
+  text-align: center;
+}
+#sv-guide::backdrop { background: #0d0626c9; }
+#sv-guide h2 { margin: 0 0 14px; color: #ffe477; font-size: 21px; }
+#versus .sv-guide-only { display: none; }
+#sv-guide .sv-guide-only { display: inline; }
+#sv-guide :is(.sv-env-note:not([role="status"]) br, .sv-contact-note > span) { display: none; }
+#sv-guide .sv-env-note > span:first-child { display: block; margin-bottom: .65em; }
+#sv-guide .sv-env-note { text-align: left; text-wrap: pretty; line-break: strict; }
+#sv-guide .sv-contact-note { border-top: 1px solid #8f69c4; padding-top: 14px; margin: 16px 0; color: #e7dafa; font-size: 14px; }
+#sv-guide .sv-official-x {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+  min-height: 44px;
+  color: white;
+  font-size: 16px;
+  background: #473076;
+  border: 1px solid #9777cc;
+  text-decoration: none;
+}
+#sv-guide .sv-official-x::after { content: "↗"; margin-left: .55em; }
+#sv-guide button {
+  width: 100%;
+  min-height: 46px;
+  background: var(--vs-go-face);
+  color: #211236;
+  font-weight: 900;
+  clip-path: var(--sv-notches);
+}
+@media (max-height: 460px) {
+  #sv-guide { padding-block: 10px; line-height: 1.4; }
+  #sv-guide .sv-contact-note { margin-block: 10px; padding-top: 10px; }
+}
+
+@media (orientation: portrait) and (max-width: 430px) {
+  /* 手紙はゲーム枠の外のダイアログ。短い表示域でも本文と2つの操作を縮めない。 */
+  .sv-letter {
+    width: min(100vw, max(360px, var(--sv-width)));
+    height: min(var(--sv-height), max(660px, var(--sv-frame)));
+  }
+  .sv-letter form {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    gap: 7px;
+    /* 中央に置いた手紙の外側に確保済みの余白を、安全域から引く。 */
+    --letter-inset: (var(--sv-height) - 100cqh) / 2;
+    padding: max(8px, env(safe-area-inset-top) - var(--letter-inset)) 4cqw
+      max(12px, env(safe-area-inset-bottom) - var(--letter-inset) + 5px);
+  }
+  .sv-letter form > * { flex-shrink: 0; }
+  .sv-letter-talk { font-size: max(14px, 4cqw); }
+  .sv-letter-paper { font-size: max(14px, 4.3cqw); }
+  .sv-letter-rivals b, .sv-letter header { font-size: max(12px, 3.65cqw); }
+  /* X用の縦横比では幅430px時の高さも約761px。 */
+  @container (height < 780px) {
+    .sv-letter header { padding-block: 1px; }
+    .sv-letter-paper { padding: 8px 3cqw; transform: rotate(-1deg); }
+    .sv-letter h2 { font-size: clamp(23px, 5cqh, 9cqw); margin-bottom: 0; }
+    .sv-letter-paper strong { font-size: max(16px, 4.5cqw); }
+    .sv-letter-rivals { margin: 5px 0; }
+    .sv-letter-rivals span { height: min(20cqw, 12cqh); }
+    .sv-letter-rivals .sv-cast { --head: min(15cqw, 9cqh); }
+    .sv-letter-paper p { line-height: 1.35; }
+    .sv-letter-paper p + p { margin-top: 3px; padding-top: 3px; }
+    .sv-letter-talk { padding: 6px 2cqw; line-height: 1.35; }
+    .sv-letter-talk p + p { margin-top: 4px; }
+    .sv-letter button { padding-block: 5px; font-size: 16px; }
+  }
+  @container (height < 625px) {
+    .sv-letter-actions { grid-template-columns: 43% 1fr; gap: 6px; }
+    .sv-letter button { font-size: 14px; }
+    .sv-letter button.sv-letter-quick { gap: 2px; padding-inline: 5px; }
+    .sv-letter-quick b { min-width: 2.75em; padding-inline: 0; }
+    .sv-letter h2 { margin: -6px 0 0; }
+    .sv-letter-to { font-size: 12px; line-height: 1.1; }
+    .sv-letter-rivals span { height: 10.6cqh; }
+    .sv-letter-rivals .sv-cast { --head: 6.6cqh; --at-y: 30%; }
+    .sv-letter-rivals b { line-height: 1.22; }
+  }
+  /* 320幅でも追伸を一行で読めるよう、会話欄だけ左右を広げる。 */
+  @container (width < 340px) {
+    .sv-letter-talk { padding-inline: 1cqw; }
+  }
+  @container (height < 510px) {
+    .sv-letter form { gap: 4px; }
+    .sv-letter-paper { padding-block: 5px; font-size: 14px; }
+    .sv-letter-paper p { line-height: 1.26; }
+    .sv-letter-talk { padding-block: 4px; line-height: 1.29; }
+    .sv-letter-rivals { margin-block: 4px; }
+  }
+  /* ブラウザの上下のバーで高さが足りないときは、宛名と見出しを横に並べる。 */
+  @container (height < 480px) {
+    .sv-letter header { font-size: 12px; line-height: 1.25; padding-block: 2px 0; }
+    .sv-letter-paper { transform: none; display: grid; grid-template-columns: 1fr 1fr; align-items: center; box-shadow: 1px 3px #c5a980; }
+    .sv-letter-paper > :not(.sv-letter-to,h2) { grid-column: 1/-1; }
+    .sv-letter h2 { margin: 0; font-size: 21px; }
+    .sv-letter-paper strong { line-height: 1.25; }
+    .sv-letter-rivals { margin-block: 3px; }
+    .sv-letter-rivals span { height: 22px; }
+    .sv-letter-rivals .sv-cast { --head: 17px; --at-x: 17%; --at-y: 42%; }
+    .sv-letter-rivals b { left: 33%; line-height: 18px; font-size: 12px; }
+    .sv-letter-paper p + p { margin-top: 1px; padding-top: 1px; }
+    .sv-letter-talk { padding-block: 2px; font-size: 14px; line-height: 1.24; }
+    .sv-letter-talk p + p { margin-top: 3px; }
+  }
+}

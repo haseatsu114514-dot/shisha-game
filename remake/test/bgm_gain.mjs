@@ -137,17 +137,30 @@ for (const resume of [audio.applyVolumes, () => audio.unlockAudio({ warm: false 
 {
   const vsConfig = { bgmVolume: .35 };
   const saved = [];
+  const CONFIG_KEY = "suien_remake_config";
+  let raw = JSON.stringify({ bgmVolume: .35, textSpeed: 3, seVolume: .13 });
+  let full = false;
   let applied = 0;
   const vsContext = vm.createContext({
     document: { hidden: false, addEventListener() {} },
     addEventListener() {},
+    history: { state: null, replaceState(value) { this.state = value; } },
+    localStorage: {
+      getItem(key) { assert.equal(key, CONFIG_KEY); return raw; },
+      setItem(key, value) {
+        assert.equal(key, CONFIG_KEY);
+        if (full) throw new Error("storage full");
+        raw = value;
+        saved.push(JSON.parse(value).bgmVolume);
+      },
+    },
     console,
   });
   const vsModule = new vm.SourceTextModule(
     await fs.readFile(new URL("../js/versus/bgm.js", import.meta.url), "utf8"), { context: vsContext });
   await vsModule.link((specifier) => {
     const exports = specifier.endsWith("core/state.js")
-      ? { config: vsConfig, saveConfig: () => saved.push(vsConfig.bgmVolume) }
+      ? { config: vsConfig, CONFIG_KEY }
       : specifier.endsWith("core/audio.js")
         ? { adoptBgmPlayer() {}, applyVolumes: () => { applied += 1; }, playBgm() {}, silenceBgm: () => () => {}, syncUnlockBgm() {} }
         : specifier.endsWith("core/story-audio.js")
@@ -159,10 +172,21 @@ for (const resume of [audio.applyVolumes, () => audio.unlockAudio({ warm: false 
   });
   await vsModule.evaluate();
   const vsBgm = vsModule.namespace;
+  vsConfig.bgmVolume = .5;
+  vsBgm.initVersusBgm();
+  assert.equal(vsConfig.bgmVolume, .35, "本編の中間音量を丸めずに復元する");
   assert.equal(vsBgm.bgmLevel(), 1, "中間の音量は近い段（小さめ）として表示する");
+  raw = JSON.stringify({ bgmVolume: .05 });
+  vsBgm.initVersusBgm();
+  assert.equal(vsBgm.bgmLevel(), 1, "小さく鳴っているときに「なし」と表示しない");
+  raw = JSON.stringify({ bgmVolume: .35, textSpeed: 1, seVolume: .13, unknown: true });
   vsBgm.setBgmLevel(0);
   assert.equal(vsConfig.bgmVolume, 0);
   assert.deepEqual(saved, [0], "「なし」が保存される");
+  assert.deepEqual(JSON.parse(raw), { bgmVolume: 0, textSpeed: 1, seVolume: .13, unknown: true }, "他タブでの変更も残す");
+  vsConfig.bgmVolume = .5;
+  vsBgm.initVersusBgm();
+  assert.equal(vsConfig.bgmVolume, 0, "再初期化しても消音を維持");
   vsBgm.setBgmLevel(2);
   assert.equal(vsConfig.bgmVolume, .5);
   assert.deepEqual(saved, [0, .5], "「ふつう」が保存される");
@@ -171,5 +195,19 @@ for (const resume of [audio.applyVolumes, () => audio.unlockAudio({ warm: false 
   vsBgm.setBgmLevel(9);
   assert.equal(vsConfig.bgmVolume, .5, "範囲外の段では変えない");
   assert.deepEqual(saved, [0, .5], "範囲外の段では保存しない");
+  full = true;
+  vsBgm.setBgmLevel(0);
+  vsConfig.bgmVolume = .5;
+  vsBgm.initVersusBgm();
+  assert.equal(vsConfig.bgmVolume, 0, "書込失敗時は同一履歴で消音を保持");
+  full = false;
+  vsBgm.setBgmLevel(1);
+  vsBgm.initVersusBgm();
+  assert.equal(vsConfig.bgmVolume, .22, "保存復旧後に消音を解除できる");
+  raw = "{";
+  vsBgm.initVersusBgm();
+  assert.equal(vsConfig.bgmVolume, 0);
+  vsBgm.setBgmLevel(2);
+  assert.equal(raw, "{", "読めない本編設定を上書きしない");
   console.log("[VS BGM level] PASS: 音楽設定が保存され、中間の値は近い段で表示される");
 }
